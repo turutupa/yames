@@ -367,6 +367,8 @@ export const DOUBLE_STOPS_IN_E: StepSpec = {
     "Mute the lower strings with the heel of the picking hand and hit only the two strings you want. Keep every double stop short and punchy except the held ones.",
   ],
   payoff: "Twelve bars of double stops that follow E, A and B: a rock and roll chorus.",
+  difficultyException:
+    "The same eighth-note double stops as the Step before, without its single-note runs, whose string crossings the metric counts, so the number sits a little lower. The demand is a figure for each of three chords around the twelfth fret, and twelve bars of them in the order of the form.",
   exercises: [
     {
       id: "stops-on-e",
@@ -524,7 +526,7 @@ export const CHORD_TONES_ADE: StepSpec = {
     {
       id: "ade-thirds",
       title: "The thirds: C#, F#, G#",
-      purpose: "One note a bar, the third of each chord: C# over A, F# over D, G# over E, and C# again. When the band goes from D up to E, the third goes up two frets with it.",
+      purpose: "One note a bar, the third of each chord: C# over A, F# over D, G# over E, and C# again. When the chord goes from D up to E, the third goes up two frets with it.",
       howTo: [
         "Whole notes, one a bar, 60 BPM up to a pass at 80.",
         "C# at 6 on the G string, F# at 7 on the B string, G# at 9 on the B string, C# again. Listen for each one making its chord major.",

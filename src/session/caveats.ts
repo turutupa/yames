@@ -51,6 +51,19 @@ const COACH_SAYS_PICK = new Set([
   "economy.descending-economy",
   "eighths.eighth-riff",
   "gallop.gallop-one",
+  "gallop-changes.gallop-bar-changes",
+  "gallop-changes.reverse-bar-changes",
+  "gallop-changes.two-beat-changes",
+  "gallop-changes.band-changes",
+  "two-part-riff.pedal-part",
+  "two-part-riff.gallop-part",
+  "two-part-riff.two-parts-joined",
+  "other-strings.d-string-tune",
+  "pedal-from-a.a-pedal-both",
+  "pedal-from-a.pedal-a-to-e",
+  "verse-and-chorus.verse-riff",
+  "verse-and-chorus.verse-into-chorus",
+  "verse-and-chorus.song-form",
 ]);
 
 export function coachSaysPick(exercise: Pick<Exercise, "id">): boolean {

@@ -384,7 +384,8 @@ const sameShape = (a: Said, b: Said) => a.chord === b.chord && a.strings.join() 
 function readForm(sentence: string): string[] {
   const plain = /^The (\w+) bars are (.+)\.$/.exec(sentence);
   if (plain) {
-    const names = plain[2].split(/, | and /);
+    // "E, A, B, A, then E, B, A, E": a form said in two lines of four.
+    const names = plain[2].split(/, then | and |, /);
     expect(names.length, sentence).toBe(NUMBER_WORDS.indexOf(plain[1]));
     return names;
   }
@@ -505,9 +506,9 @@ function checkStarts(lines: readonly string[], bars: readonly PackBar[], where: 
 }
 
 describe.each([
-  ["triads", triads, 7],
+  ["triads", triads, 8],
   ["chords-in-a-key", chordsInAKey, 8],
-  ["arpeggios-over-changes", arpeggiosOverChanges, 4],
+  ["arpeggios-over-changes", arpeggiosOverChanges, 5],
 ] as const)("%s: every line moved to other keys", (_id, spec, count) => {
   const doc: PathDoc = buildPath(spec);
   const moved: Exercise[] = doc.steps
@@ -529,7 +530,8 @@ describe.each([
 
   it("keeps the tempo sentence, names its own key, and never says 'first version' or measures from another key", () => {
     for (const ex of moved) {
-      expect(ex.howTo[ex.howTo.length - 1], ex.id).toMatch(/for the first version/);
+      // Every moved line has its own how-to, so the Exercise no longer says its words are the first version's.
+      expect(ex.howTo.join(" "), ex.id).not.toMatch(/for the first version/);
       for (const v of ex.variation!.variants.slice(1)) {
         const [tempo, own] = v.howTo!;
         const where = `${ex.id}#${v.id}`;

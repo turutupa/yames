@@ -1362,11 +1362,18 @@ pub async fn start_evaluation(
     state: State<'_, SharedState>,
     tempo_ctx: State<'_, SharedTempoContext>,
     cal_cache: State<'_, crate::calibration_cache::SharedCalibrationCache>,
+    harmony: State<'_, crate::harmony::worker::SharedHarmony>,
     app_handle: AppHandle,
 ) -> Result<(), String> {
     let mut slow = SlowInputCall::new("start_evaluation");
     let _turn = EVALUATION_TURN.lock().await;
     slow.got_turn();
+    // `ai.start` below puts a new ring in the old one's place, at the new
+    // device's rate. The free-play worker was started on the old one: it
+    // ends here, as in `stop_evaluation`, and the page asks again.
+    if crate::harmony::worker::end(&harmony) {
+        let _ = app_handle.emit("harmony-reading", None::<crate::harmony::worker::Live>);
+    }
     let coach_mode = match coach_mode.as_deref().unwrap_or("default") {
         "pro" => CoachMode::Pro,
         _ => CoachMode::Default,
@@ -1653,11 +1660,18 @@ pub async fn stop_evaluation(
     midi: State<'_, SharedMidi>,
     session_acc: State<'_, SharedSessionAccumulator>,
     state: State<'_, SharedState>,
+    harmony: State<'_, crate::harmony::worker::SharedHarmony>,
     app_handle: AppHandle,
 ) -> Result<(), String> {
     let mut slow = SlowInputCall::new("stop_evaluation");
     let _turn = EVALUATION_TURN.lock().await;
     slow.got_turn();
+    // The free-play worker reads this input: it ends with it (not waited
+    // for), and the page is told, so a device change can start it again.
+    // It says nothing once ended, so this `null` is the last word.
+    if crate::harmony::worker::end(&harmony) {
+        let _ = app_handle.emit("harmony-reading", None::<crate::harmony::worker::Live>);
+    }
     // Idempotency guard — if the analyzer is already stopped (e.g. double-call
     // from a device change racing an explicit Stop), skip silently. The first
     // call already drained telemetry and persisted the log.
@@ -2100,6 +2114,102 @@ pub fn clear_score_schedule(timing_analyzer: State<SharedTimingAnalyzer>) -> Res
         .map_err(|e| format!("Lock failed: {e}"))?;
     ta.clear_score_schedule();
     Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Free play: the key and the chord heard in a jam (`harmony/`, M7)
+// ---------------------------------------------------------------------------
+
+/// Start reading the key and chords of what the player plays, from the input
+/// that is already listening. The worker's id, for `harmony_stop`; `None` and
+/// nothing started when the input is not listening, or this build has no
+/// note model.
+///
+/// **The page is the gate.** "Hear what I play" (`jamHear`, off by default)
+/// is not checked here: every caller asks only while it is on and a jam
+/// plays (`useHeard`'s `active`).
+///
+/// `clear_stale`: the page is beginning free play (not asking again after a
+/// worker ended by itself), so a schedule still loaded is one some screen
+/// forgot, and is cleared: under a jam's click it would pass for a Take and
+/// keep the reading paused. Not on a retry, which may come late, after the
+/// page has moved on and the next Take's schedule is loaded.
+///
+/// `chart` is the jam's key and chords in concert pitch, when it has them:
+/// the engine then takes them as given and estimates only what is missing.
+/// The reading arrives as `harmony-reading` events (`harmony::worker::Live`,
+/// or `null` when the worker ended by itself or the input was restarted or
+/// stopped). A worker that was stopped or replaced sends nothing more.
+///
+/// Nothing here is on a real-time path: the worker is a thread below normal
+/// priority that gives way to a Take (`harmony/worker.rs`).
+#[tauri::command]
+pub async fn harmony_start(
+    chart: Option<crate::harmony::Chart>,
+    bpm: f64,
+    clear_stale: bool,
+    audio_input: State<'_, SharedAudioInput>,
+    timing_analyzer: State<'_, SharedTimingAnalyzer>,
+    harmony: State<'_, crate::harmony::worker::SharedHarmony>,
+    app_handle: AppHandle,
+) -> Result<Option<u64>, String> {
+    // In turn with the input's start and stop: the ring and its rate are read
+    // from an input that is not half-way through opening.
+    let _turn = EVALUATION_TURN.lock().await;
+    // One worker: an earlier one is silent from here and ends by itself (it
+    // is not waited for).
+    crate::harmony::worker::end(&harmony);
+    let (ring, rate, listening) = {
+        let ai = audio_input.lock().unwrap_or_else(|e| e.into_inner());
+        (ai.ring(), ai.sample_rate(), ai.is_active())
+    };
+    if !listening || !crate::detect::model::enabled() {
+        return Ok(None);
+    }
+    if clear_stale && timing_analyzer.lock().unwrap_or_else(|e| e.into_inner()).forget_stale_schedule() {
+        eprintln!("[yames] free play started with a schedule still loaded: cleared");
+    }
+    // (The worker loads the note model itself, before its first look at the
+    // ring: `Hooks::warm`.)
+    let worker = crate::harmony::worker::Worker::start(ring, rate, chart, beat_seconds(bpm), move |live| {
+        let _ = app_handle.emit("harmony-reading", live);
+    })?;
+    let id = worker.id();
+    *harmony.lock().unwrap_or_else(|e| e.into_inner()) = Some(worker);
+    Ok(Some(id))
+}
+
+fn beat_seconds(bpm: f64) -> f64 {
+    60.0 / if bpm.is_finite() { bpm.clamp(20.0, 400.0) } else { 120.0 }
+}
+
+/// Bar `bar` of the jam's form starts now, at `bpm`: with a chart, how the
+/// engine knows which of its chords is sounding.
+#[tauri::command]
+pub fn harmony_mark_bar(bar: u32, bpm: f64, harmony: State<crate::harmony::worker::SharedHarmony>) {
+    if let Some(worker) = harmony.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        worker.mark_bar(bar, beat_seconds(bpm));
+    }
+}
+
+/// The jam's tempo is now `bpm`. A jam with no chart sends no bar marks, so
+/// this is how the engine's beat follows a tempo change.
+#[tauri::command]
+pub fn harmony_set_tempo(bpm: f64, harmony: State<crate::harmony::worker::SharedHarmony>) {
+    if let Some(worker) = harmony.lock().unwrap_or_else(|e| e.into_inner()).as_ref() {
+        worker.set_beat(beat_seconds(bpm));
+    }
+}
+
+/// Stop worker `id` (what `harmony_start` returned), and say what it heard.
+/// `None` when it is no longer the app's worker: it was replaced, or ended
+/// with the input. A stop that arrives after the next start (a chart change
+/// sends both at once) therefore does not stop the new worker.
+#[tauri::command]
+pub async fn harmony_stop(id: u64, harmony: State<'_, crate::harmony::worker::SharedHarmony>) -> Result<Option<crate::harmony::worker::Summary>, String> {
+    let Some(worker) = crate::harmony::worker::take_if(&harmony, id) else { return Ok(None) };
+    // `stop` waits for the window that is running: not on a runtime thread
+    tauri::async_runtime::spawn_blocking(move || worker.stop()).await.map_err(|e| format!("the harmony worker did not stop: {e}"))
 }
 
 /// The bands the review colours a note by — the scorer's own, not the

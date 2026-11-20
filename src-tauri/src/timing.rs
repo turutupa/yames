@@ -626,6 +626,27 @@ impl TimingAnalyzer {
             .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     }
 
+    /// Free play is starting (the key and chord reading of a jam): the page
+    /// that asks for it only does so where no Take is being played, so a
+    /// schedule still loaded here was left by a screen that did not clear
+    /// it. Cleared, and `true`; with none loaded nothing is touched.
+    ///
+    /// Without this a forgotten schedule under a jam's click looks exactly
+    /// like a Take to `harmony::worker::TakeWatch`, and the reading would
+    /// stay paused for the whole jam.
+    pub fn forget_stale_schedule(&self) -> bool {
+        // looked at and emptied under one lock: a schedule loaded a moment
+        // later is not the one that was found
+        if self.schedule.lock().unwrap_or_else(|e| e.into_inner()).take().is_none() {
+            return false;
+        }
+        self.notes.forget();
+        self.notes.tap.disarm();
+        self.schedule_version
+            .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        true
+    }
+
     /// Back to free play. Whatever the current attempt had accumulated
     /// is dropped — the caller has already been given it on the last
     /// segment-ended event.
@@ -1035,6 +1056,10 @@ impl TimingAnalyzer {
         // does not mention it.
         let mut schedule_run: Option<ScheduleRun> = None;
         let mut seen_schedule_version = u64::MAX;
+        // Whether a Take is running, for the free-play worker, which keeps
+        // off the note model and the input ring while one is. A schedule
+        // that is loaded and not played is not a Take (`harmony/worker.rs`).
+        let mut take_watch = crate::harmony::worker::TakeWatch::new();
         // The pitch pass this run's Take already has, from its first close.
         // A Take is closed twice as a rule (the Session's own stop and the
         // coach's mini-report each ask), and the second close finds the tap
@@ -1175,6 +1200,7 @@ impl TimingAnalyzer {
                 if version != seen_schedule_version {
                     seen_schedule_version = version;
                     take_notes_serial = None;
+                    take_watch.forget();
                     schedule_run = schedule_slot
                         .lock()
                         .unwrap()
@@ -1192,6 +1218,10 @@ impl TimingAnalyzer {
                         });
                 }
             }
+
+            // Here, above the early `continue` of a pass with no beats: a Take
+            // whose click stopped must stop counting as one.
+            take_watch.tell(schedule_run.is_some(), std::time::Instant::now());
 
             // D4 — Signal A poll. If the JS layer called
             // `notify_settings_change`, close the open segment with
@@ -1556,6 +1586,9 @@ impl TimingAnalyzer {
             // beat happened.
             if let Some(run) = schedule_run.as_mut() {
                 let counting_in = !run.has_started();
+                if beats.iter().any(|b| b.subdivision_index == 0) {
+                    take_watch.quarter(std::time::Instant::now());
+                }
                 for beat in beats.iter().filter(|b| b.subdivision_index == 0) {
                     run.note_quarter_in_bar(
                         beat.is_downbeat,
@@ -2447,6 +2480,7 @@ impl TimingAnalyzer {
         }
 
         // ─── Session-end segment close ───────────────────────────────
+        take_watch.end();
         // Fires when ta.stop() sets `alive = false`, the while loop
         // drains its final flush iteration, and this thread exits.
         // Mirrors Signal-B scoring but skips the silence-threshold
@@ -2975,6 +3009,9 @@ fn start_notes_pass(run: &ScheduleRun, weights: ScoreWeights, notes: &NotesPass,
         .name("yames-take-notes".into())
         .spawn(move || {
             crate::coach::lower_current_thread_priority();
+            // The model is this pass's first: the free-play worker runs no
+            // new window while this is held (`harmony/worker.rs`).
+            let _model_first = crate::harmony::worker::verifier_hold();
             let closed = std::time::Instant::now();
             let graded = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                 let take = crate::score::notes::TakeAudio {
@@ -6438,6 +6475,23 @@ mod notes_pass_tests {
         // the next Take's load starts clean
         analyzer.load_exercise_with_notes(schedule, bars, vec![crate::pitch::ScoreNote { id: 0, midi: 60.0 }], Some(48_000));
         assert!(!notes.midi_seen.load(Ordering::Acquire));
+    }
+
+    /// Review M7, B1: a schedule a screen left loaded, then a jam with the
+    /// reading on. Free play starting clears it, once, and touches nothing
+    /// when there is none (the version the analyzer's thread watches).
+    #[test]
+    fn free_play_starting_clears_a_schedule_that_was_left_loaded() {
+        let ta = TimingAnalyzer::new(Arc::new(Mutex::new(VecDeque::new())));
+        let version = |ta: &TimingAnalyzer| ta.schedule_version.load(std::sync::atomic::Ordering::SeqCst);
+        let v0 = version(&ta);
+        assert!(!ta.forget_stale_schedule());
+        assert_eq!(version(&ta), v0, "nothing loaded: nothing touched");
+        ta.load_score_schedule(ScoreSchedule { onsets: Vec::new(), length_beats: 4.0, loops: false });
+        assert!(ta.forget_stale_schedule());
+        assert!(ta.schedule.lock().unwrap().is_none());
+        assert!(version(&ta) > v0 + 1, "the analyzer's thread is told");
+        assert!(!ta.forget_stale_schedule());
     }
 
     /// B2, end to end through the analyzer: a Take closed twice, the second
