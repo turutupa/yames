@@ -63,8 +63,14 @@ const CHOKED_ACT: f32 = 0.04;
 /// before, and its own "just started" under this (a chord tone, also with
 /// no string of its chord plainly starting), nothing started there: it only
 /// rang on from the stroke before. That is a note left out, said as such,
-/// not "couldn't tell". Any trace of a start, or any attack, stays unsure.
+/// not "couldn't tell". It needs the stroke it rings from: the last written
+/// note of the same pitch started [`RANG_ON_AFTER`] or more before (a quick
+/// repeat on one string, funk sixteenths, can be re-picked under its own
+/// ring with little to show) and is not still written to sound (a unison on
+/// another string, an overlapping voice: that one may be all that is
+/// heard). Any trace of a start, or any attack, stays unsure.
 const RANG_ON_RISE: f32 = 0.10;
+const RANG_ON_AFTER: f64 = 0.25;
 /// Evidence over this share of a threshold, but short of it, is "couldn't
 /// tell" rather than "no".
 const UNSURE_SHARE: f32 = 0.5;
@@ -328,6 +334,14 @@ pub fn verify(ev: &Evidence, expected: &[Expected], lag: Option<f64>) -> Verifie
         *r = r.max(rise_in(e).2);
     }
 
+    // the stroke a pitch can have rung on from: the last written note of the
+    // same pitch before this one, well before, and written to have ended
+    let rings_from_stroke_before = |e: &Expected| {
+        let same = expected.iter().filter(|o| o.note_id != e.note_id && (o.midi - e.midi).abs() < 0.5 && o.t < e.t - 1e-3);
+        let last = same.clone().map(|o| o.t).fold(f64::MIN, f64::max);
+        last > f64::MIN && last <= e.t - RANG_ON_AFTER && same.into_iter().all(|o| o.t + o.dur <= e.t + 0.03)
+    };
+
     let fr = |t: f64| (t / dt).round() as i64;
     let mut verdicts = Vec::with_capacity(expected.len());
     for e in expected {
@@ -482,7 +496,8 @@ pub fn verify(ev: &Evidence, expected: &[Expected], lag: Option<f64>) -> Verifie
                 // before: the string rang on from the stroke before (#119)
                 let rang_on = pre >= RINGING_SHARE * act
                     && rise_peak < RANG_ON_RISE
-                    && (!e.chord || strum_unclear(0.0));
+                    && (!e.chord || strum_unclear(0.0))
+                    && rings_from_stroke_before(e);
                 heard = if act >= UNSURE_SHARE * ACT_THRESHOLD && !rang_on {
                     // the pitch is there, or half there, and nothing says
                     // whether it STARTED here: a repeat with no attack but
@@ -596,6 +611,18 @@ mod tests {
         let k = (1.25 / ev.dt).round() as usize;
         ev.rise[k * NP + Evidence::col(64.0)] = 0.2;
         assert_eq!(verify(&ev, &exp, Some(0.0)).verdicts[3].heard, Heard::Unsure);
+        // rung on from a stroke too close before (a quick repeat on one
+        // string can be re-picked under its own ring with little to show)
+        let ev = evidence(3.0, &[(0.5, 0.7, 60, true), (1.1, 1.6, 64, true)]);
+        let quick = [want(0, 0.5, 60), want(2, 1.1, 64), want(3, 1.25, 64)];
+        let v = verify(&ev, &quick, Some(0.0));
+        assert_eq!(v.verdicts[2].heard, Heard::Unsure, "{:?}", v.verdicts[2]);
+        // the pitch is still written to sound from another note (a unison on
+        // another string): that may be all that is heard
+        let ev = evidence(3.0, &[(0.5, 0.7, 60, true), (1.0, 1.6, 64, true)]);
+        let held = [want(0, 0.5, 60), Expected { dur: 0.6, ..want(2, 1.0, 64) }, want(3, 1.25, 64)];
+        let v = verify(&ev, &held, Some(0.0));
+        assert_eq!(v.verdicts[2].heard, Heard::Unsure, "{:?}", v.verdicts[2]);
     }
 
     /// Card #116: sounding is not starting. A pitch still ringing from the

@@ -10,7 +10,10 @@ onset loss is weighted up where a pitch is sounding but did not start (a
 string held or ringing on from the stroke before, which is also where a note
 was left out), at re-strikes of a pitch that was already sounding (so the
 head does not learn to go quiet on every ringing pitch), and on every pitch
-around a dead string's attack (a thump with no pitch). `--init <run>` starts
+around a dead string's attack (a thump with no pitch); `--octave-neg` weights
+both losses where a pitch is silent while the one an octave below sounds (a
+strummed string's second harmonic decoded as a note: the false "inside"
+notes of the key/chord engine). `--init <run>` starts
 the head from that run's checkpoint (fine-tuning; the teacher stays Basic
 Pitch).
 
@@ -76,6 +79,7 @@ def main():
     ap.add_argument("--ring-neg", type=float, default=1.0)
     ap.add_argument("--restrike-pos", type=float, default=1.0)
     ap.add_argument("--dead-neg", type=float, default=1.0)
+    ap.add_argument("--octave-neg", type=float, default=1.0)
     ap.add_argument("--init", default="")
     a = ap.parse_args()
     out = MODELS / a.run
@@ -156,7 +160,13 @@ def main():
         head.train()
         return res
 
-    hard = (a.ring_neg, a.restrike_pos, a.dead_neg) != (1.0, 1.0, 1.0)
+    hard = (a.ring_neg, a.restrike_pos, a.dead_neg, a.octave_neg) != (1.0, 1.0, 1.0, 1.0)
+
+    def octave_ghost(yn):
+        # [B, T, 88]: not sounding, while the pitch an octave below is (the
+        # second harmonic of a strummed string, heard as a note of its own)
+        below = F.pad(yn, (12, 0))[:, :, :-12] > 0.5
+        return (yn < 0.5) & below
 
     def onset_weights(yn, yo, dead):
         ring, restrike = ring_masks(yn, yo)
@@ -164,6 +174,8 @@ def main():
         w = torch.where(ring, torch.full_like(w, a.ring_neg), w)
         w = torch.where(restrike, torch.full_like(w, a.restrike_pos), w)
         w = torch.where((dead[:, :, None] > 0) & (yo <= 0), torch.maximum(w, torch.full_like(w, a.dead_neg)), w)
+        if a.octave_neg != 1.0:
+            w = torch.where(octave_ghost(yn) & (yo <= 0), torch.maximum(w, torch.full_like(w, a.octave_neg)), w)
         return w
 
     t0 = time.time()
@@ -182,7 +194,12 @@ def main():
                 lo_loss = F.binary_cross_entropy_with_logits(lo, yo, weight=w, pos_weight=torch.tensor(a.onset_pos, device=dev))
             else:
                 lo_loss = bce(lo, yo, a.onset_pos)
-            loss = bce(ln, yn, a.note_pos) + lo_loss
+            if a.octave_neg != 1.0:
+                wn = torch.where(octave_ghost(yn), torch.full_like(yn, a.octave_neg), torch.ones_like(yn))
+                ln_loss = F.binary_cross_entropy_with_logits(ln, yn, weight=wn, pos_weight=torch.tensor(a.note_pos, device=dev))
+            else:
+                ln_loss = bce(ln, yn, a.note_pos)
+            loss = ln_loss + lo_loss
             if a.anchor > 0 and real.sum() > 0:
                 with torch.no_grad():
                     tn, to = teacher(h)
