@@ -3,14 +3,17 @@
  "sets": {
   "synth-v1": {"make": "tools.ml.factory.render --name synth-v1 --jobs 16", "seed": 20261119},
   "guitarset-v1": {"make": "tools.ml.factory.real --set guitarset --jobs 6", "seed": 20261119},
-  "techs-v1": {"make": "tools.ml.factory.real --set techs --jobs 6", "seed": 20261119}
+  "techs-v1": {"make": "tools.ml.factory.real --set techs --jobs 6", "seed": 20261119},
+  "egipt-v1": {"make": "tools.ml.factory.real --set egipt --jobs 6", "seed": 20261119}
  },
  "runs": {
   "n1a": {"trainer": "tools.ml.train.n1", "args": "--arch a --steps 16000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5"},
   "n1a-p1": {"trainer": "tools.ml.train.n1", "args": "--arch a --steps 16000 --note-pos 1.0 --onset-pos 3.0 --anchor 1.0"},
   "n1b": {"trainer": "tools.ml.train.n1", "args": "--arch b --steps 24000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5"},
   "n1b-p1": {"trainer": "tools.ml.train.n1", "args": "--arch b --steps 16000 --note-pos 1.0 --onset-pos 3.0 --anchor 1.0"},
-  "t1": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.3"}
+  "n1b-clean": {"trainer": "tools.ml.train.n1", "args": "--arch b --steps 24000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5"},
+  "t1": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.3 --sets synth-v1,techs-v1"},
+  "t1b": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.3 --sets synth-v1,techs-v1,egipt-v1"}
  },
  "note": "Every trainer's --seed defaults to `seed`. A run's data is drawn from (seed + the step its 1000-step block started at, index), so a run that was stopped and resumed sees different windows after the resume than an uninterrupted one. plans/ml/PROGRESS.md says which measured runs were resumed."
 }

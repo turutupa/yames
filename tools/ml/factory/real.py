@@ -10,6 +10,13 @@ Two sets, both CC BY 4.0:
                 Items per take: the microphone, the pickup mix, and (train and
                 val only) the pickup mix re-recorded through one drawn chain
                 of `chains.MIC_SAFE`.
+  egipt-v1      EG-IPT (Fiorini et al., 2025): single gestures, one player, one
+                guitar, three pickup positions, the DI, the close amplifier
+                microphone and the room microphone. Technique labels for T1
+                (see `EGIPT`); not used for N1. The bridge and middle pickup
+                positions train (every 15th gesture val), the neck is "heldout".
+                Needs the archive unpacked under eg-ipt/unpacked/ (DI, dyn, room;
+                ordinario, staccato, muted, harmonics, hammer-on, pull-off, slide).
   techs-v1      Guitar-TECHS (Pedroza et al., ICASSP 2025). Labels from its
                 MIDI files, shifted by a lag measured per file against the
                 direct-input audio (see `align`). P1 and P2 train (every 15th
@@ -333,6 +340,112 @@ def run_techs(job: dict):
     return meta, labels, [({"kind": "real_di"}, no_clip(di)), ({"kind": "real_amp_mic"}, no_clip(mic))]
 
 
+# --------------------------------------------------------------------- EG-IPT
+
+# EG-IPT folder -> (group, class of the note the file starts with, class of the
+# event inside it). One file is one gesture by one player on one guitar: a
+# picked note, then for hammer-on, pull-off and slide the technique about half
+# a second in (found here as the moment the pitch changes). "muted" is a
+# pitched note damped within a third of a second: taken as palm mute.
+# Artificial harmonics are left out (not the natural harmonic the app teaches).
+EGIPT = {"ordinario": ("picked", "picked", None), "staccato": ("staccato", "picked", None), "muted": ("palm_mute", "palm_mute", None),
+         "harmonics": ("harmonic", "harmonic", None), "hammer-on": ("hammer", "picked", "hammer"), "pull-off": ("pull", "picked", "pull"),
+         "slide": ("slide", "picked", "slide")}
+EGIPT_KEEP_S = 3.0  # of a file (an ordinario note rings for up to 24 s)
+
+
+def egipt_jobs(seed: int):
+    """One job a gesture: the DI file and the same take through the close amplifier mic
+    and the room mic. The neck pickup is "heldout"; of the rest every 15th is val."""
+    root = datasets() / "eg-ipt" / "unpacked" / "EG-IPT"
+    jobs, k = [], 0
+    for pickup in ("HB-bridge", "HB-couple", "HB-neck"):
+        for tech, (group, first, event) in EGIPT.items():
+            for j, di in enumerate(sorted((root / pickup / "DI" / tech).glob("*_DI.wav"))):
+                if tech == "harmonics" and "nat-harmonic" not in di.name:
+                    continue
+                held = pickup == "HB-neck"
+                jobs.append({"set": "egipt", "job": len(jobs), "seed": seed * 1_000_003 + len(jobs), "name": f"{pickup}/{tech}/{di.name[:-7]}", "player": pickup,
+                             "split": split_of(held, k), "group": group, "first": first, "event": event, "di": str(di),
+                             "mics": {m: str(root / pickup / m / tech / (di.name[:-7] + f"_{m}.wav")) for m in ("dyn", "room")}})
+                k += 0 if held else 1
+    return jobs
+
+
+def _pitch_change(y: np.ndarray, t0: float):
+    """Seconds where the pitch settles a semitone or more away from the first note's, or None."""
+    import librosa
+
+    hop = 64
+    f0 = librosa.yin(y.astype(np.float32), fmin=70, fmax=1500, sr=store.RATE, frame_length=1024, hop_length=hop)
+    midi = 69 + 12 * np.log2(np.maximum(f0, 1.0) / 440.0)
+    t = np.arange(len(midi)) * hop / store.RATE
+    first = midi[(t >= t0 + 0.08) & (t <= t0 + 0.25)]
+    if len(first) < 5:
+        return None
+    p0 = float(np.median(first))
+    away = (np.abs(midi - p0) >= 0.6) & (np.abs(midi - p0) <= 5.0) & (t > t0 + 0.2)
+    need = int(0.05 * store.RATE / hop)  # held for 50 ms
+    run = np.convolve(away.astype(float), np.ones(need), "valid")
+    idx = np.flatnonzero(run >= need - 0.5)
+    if not len(idx):
+        return None
+    return float(t[idx[0]]), int(round(p0)), int(round(float(np.median(midi[idx[0]:idx[0] + need]))))
+
+
+def run_egipt(job: dict):
+    if not os.path.exists(job["di"]):
+        return {"dropped": job["name"], "why": "no DI file"}
+    _, _, di = read_mono(job["di"])
+    di = di[:int(EGIPT_KEEP_S * store.RATE)]
+    if len(di) < store.RATE // 4 or float(np.max(np.abs(di))) < 1e-4:
+        return {"dropped": job["name"], "why": "empty"}
+    env = onset_envelope(di)
+    dt = ENV_HOP / store.RATE
+    rms = np.sqrt(np.convolve(di * di, np.ones(ENV_WIN) / ENV_WIN, "same"))[::ENV_HOP]
+    lim = int(0.5 / dt)
+    loud = np.flatnonzero(rms[:lim] > 0.15 * rms[:lim].max())
+    if not len(loud):
+        return {"dropped": job["name"], "why": "no attack in the first half second"}
+    a, b = max(0, loud[0] - int(0.03 / dt)), loud[0] + int(0.01 / dt) + 1
+    t0 = float((a + int(np.argmax(env[a:b]))) * dt)  # the steepest rise into the note
+    seconds = len(di) / store.RATE
+    midi0, labels, info = 0, [], {}
+    change = _pitch_change(di, t0) if job["event"] else None
+    if job["event"] and change is None:
+        info["event"] = "not found"
+    if change:
+        tc, midi0, midi1 = change
+        if job["event"] == "slide":
+            te = tc  # a slide "starts" when it arrives
+        else:
+            a, b = int((tc - 0.045) / dt), int((tc + 0.02) / dt)
+            te = float((a + int(np.argmax(env[a:b]))) * dt) if b > a >= 0 else tc
+        labels.append(label(t0, te, midi0, None, takes.CLASSES.index(job["first"]), None))
+        labels.append(label(te, seconds, midi1, None, takes.CLASSES.index(job["event"]), None))
+        info["event_ms"] = round((te - t0) * 1000, 1)
+    else:
+        import librosa
+
+        seg = di[int(t0 * store.RATE):int((t0 + 0.4) * store.RATE)].astype(np.float32)
+        f0 = librosa.yin(seg, fmin=70, fmax=2000, sr=store.RATE, frame_length=1024, hop_length=128) if len(seg) > 2048 else np.array([110.0])
+        midi0 = int(round(69 + 12 * np.log2(float(np.median(f0)) / 440.0)))
+        labels.append(label(t0, seconds, midi0, None, takes.CLASSES.index(job["first"]), None))
+    out = [({"kind": "real_di"}, no_clip(di))]
+    for name, path in job["mics"].items():
+        if not os.path.exists(path):
+            continue
+        _, _, mic = read_mono(path)
+        mlag, _ = xcorr_lag(onset_envelope(mic[:len(di) + store.RATE // 10]), env, int(round(0.05 / dt)))
+        shift = int(round(mlag * ENV_HOP))  # cable, amplifier, air: onto the DI's clock
+        mic = mic[shift:] if shift > 0 else np.concatenate([np.zeros(-shift), mic])
+        mic = np.concatenate([mic, np.zeros(max(0, len(di) - len(mic)))])[:len(di)]
+        out.append(({"kind": "real_amp_mic" if name == "dyn" else "real_room_mic", "lag_ms": round(float(mlag * dt * 1000), 2)}, no_clip(mic)))
+    meta = {"source": "eg-ipt", "licence": LICENCE, "split": job["split"], "name": job["name"], "player": job["player"], "group": job["group"], "seed": job["seed"],
+            "seconds": round(seconds, 3), **info}
+    return meta, labels, out
+
+
 # ----------------------------------------------------------------------- main
 
 SETS = {
@@ -340,11 +453,13 @@ SETS = {
                       citation="Q. Xi, R. M. Bittner, J. Pauwels, X. Ye, J. P. Bello: GuitarSet: A Dataset for Guitar Transcription. ISMIR 2018."),
     "techs": dict(name="techs-v1", jobs=techs_jobs, source="guitar-techs", url="https://zenodo.org/records/14963133",
                   citation="H. Pedroza, W. Abreu, R. Corey, I. Roman: Guitar-TECHS: An Electric Guitar Dataset Covering Techniques, Musical Excerpts, Chords and Scales Using a Diverse Array of Hardware. ICASSP 2025."),
+    "egipt": dict(name="egipt-v1", jobs=egipt_jobs, source="eg-ipt", url="https://zenodo.org/records/15205644",
+                  citation="M. Fiorini, N. Brochec, J. Borg, R. Pasini: EG-IPT Dataset (Electric Guitar Instrumental Playing Techniques). Zenodo, 2025. doi:10.5281/zenodo.15205644"),
 }
 
 
 def run(job: dict):
-    return run_guitarset(job) if job["set"] == "guitarset" else run_techs(job)
+    return {"guitarset": run_guitarset, "techs": run_techs, "egipt": run_egipt}[job["set"]](job)
 
 
 def main():

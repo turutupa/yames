@@ -4,13 +4,15 @@ One example is one labelled onset: 46 ms before it to 140 ms after, from any
 recording of its take, with the onset time moved by up to 12 ms either way
 (the app will ask at the time its own detector heard, not at the label).
 Classes are drawn evenly; a class that has real recordings (Guitar-TECHS:
-picked, palm mute, harmonic) takes `--real` of its examples from them.
+picked, palm mute, harmonic; EG-IPT: all but tap) takes `--real` of its
+examples from them, the sets in turn. `--sets` names the sets to train on
+(the evaluation always reads all three).
 
 An onset is left out when another one of a DIFFERENT class starts within
 40 ms of it (the window would hold two answers), and when it is a dead note.
 
 Resumable and stoppable like `train/n1.py`. `--eval` prints the confusion
-tables of the saved checkpoint (validation takes; Guitar-TECHS P3, held out)
+tables of the saved checkpoint (validation takes; held out: EG-IPT's neck pickup)
 and writes them to `<run>/eval.json`.
 """
 from __future__ import annotations
@@ -31,7 +33,7 @@ from ..factory import store
 from ..factory.takes import CLASSES
 
 MODELS = pathlib.Path(os.environ.get("YAMES_ML_MODELS", pathlib.Path.home() / "projects/.models/yames-ml"))
-SETS = ("synth-v1", "techs-v1")
+SETS = ("synth-v1", "techs-v1", "egipt-v1")  # the first is synthetic, the rest real recordings
 NEAR = 0.040
 JITTER = 0.012
 
@@ -59,14 +61,15 @@ def onsets(reader: store.Reader, split: str):
 
 
 class Onsets(torch.utils.data.Dataset):
-    def __init__(self, split: str, length: int, seed: int, real: float = 0.3, balanced: bool = True):
-        self.readers = [store.Reader(s) for s in SETS]
+    def __init__(self, split: str, length: int, seed: int, real: float = 0.3, balanced: bool = True, sets=SETS):
+        self.sets = tuple(sets)
+        self.readers = [store.Reader(s) for s in self.sets]
         self.rows = []  # (set, item, t, cls)
         for k, r in enumerate(self.readers):
             self.rows += [(k, i, t, c) for i, t, c in onsets(r, split)]
         cls = np.array([r[3] for r in self.rows])
         src = np.array([r[0] for r in self.rows])
-        self.pool = {(c, k): np.flatnonzero((cls == c) & (src == k)) for c in range(len(CLASSES)) for k in range(len(SETS))}
+        self.pool = {(c, k): np.flatnonzero((cls == c) & (src == k)) for c in range(len(CLASSES)) for k in range(len(self.sets))}
         self.length, self.seed, self.real, self.balanced = length, seed, real, balanced
 
     def __len__(self):
@@ -91,7 +94,8 @@ class Onsets(torch.utils.data.Dataset):
             return self.window(self.rows[idx], 0.0, 1.0)
         rng = np.random.default_rng((self.seed, idx))
         c = int(rng.integers(len(CLASSES)))
-        k = 1 if (len(self.pool[(c, 1)]) and rng.random() < self.real) or not len(self.pool[(c, 0)]) else 0
+        real = [k for k in range(1, len(self.sets)) if len(self.pool[(c, k)])]
+        k = int(rng.choice(real)) if real and (rng.random() < self.real or not len(self.pool[(c, 0)])) else 0
         row = self.rows[int(rng.choice(self.pool[(c, k)]))]
         return self.window(row, float(rng.uniform(-JITTER, JITTER)), float(rng.uniform(0.25, 1.0)))
 
@@ -110,8 +114,8 @@ def confusion(model, ds, dev, batch=512, workers=6, limit=None):
             p = torch.softmax(model(x.to(dev)), -1).cpu().numpy()
             for j in range(len(y)):
                 row = ds.rows[idx[k]]; k += 1
-                key = SETS[row[0]] + "|" + ds.chain(row)
-                for kk in (key, SETS[row[0]] + "|all"):
+                key = ds.sets[row[0]] + "|" + ds.chain(row)
+                for kk in (key, ds.sets[row[0]] + "|all"):
                     conf.setdefault(kk, np.zeros((n, n), int))[int(y[j]), int(p[j].argmax())] += 1
                     if p[j].max() >= 0.9:
                         sure.setdefault(kk, np.zeros((n, n), int))[int(y[j]), int(p[j].argmax())] += 1
@@ -142,6 +146,7 @@ def main():
     ap.add_argument("--batch", type=int, default=128)
     ap.add_argument("--lr", type=float, default=2e-3)
     ap.add_argument("--real", type=float, default=0.3)
+    ap.add_argument("--sets", default=",".join(SETS))
     ap.add_argument("--seed", type=int, default=20261119)
     ap.add_argument("--workers", type=int, default=7)
     ap.add_argument("--eval-every", type=int, default=2000)
@@ -158,14 +163,15 @@ def main():
     if ckpt.exists():
         s = torch.load(str(ckpt), map_location=dev, weights_only=False)
         model.net.load_state_dict(s["net"]); opt.load_state_dict(s["opt"]); step = s["step"]
-        print("resumed at step", step, flush=True)
+        if not a.eval:
+            print("resumed at step", step, flush=True)
 
     if a.eval:
         model.eval()
         res = {}
         for split in ("val", "heldout"):
             ds = Onsets(split, 0, 0, balanced=False)
-            if ds.rows:  # Guitar-TECHS P3 (held out) is music only: no technique labels there yet
+            if ds.rows:
                 res[split] = confusion(model, ds, dev, workers=a.workers, limit=60000)
         json.dump({"step": step, "classes": CLASSES, **res}, open(out / "eval.json", "w"))
         for split in res:
@@ -173,7 +179,7 @@ def main():
                 print(f"\n### {split}: " + table(res[split], key))
         return
 
-    json.dump({**vars(a), "sets": SETS, "device": dev, "torch": torch.__version__}, open(out / "config.json", "w"), indent=1)
+    json.dump({**vars(a), "device": dev, "torch": torch.__version__}, open(out / "config.json", "w"), indent=1)
 
     def save():
         tmp = out / "ckpt.tmp"
@@ -182,7 +188,7 @@ def main():
 
     stop = {"now": False}
     signal.signal(signal.SIGTERM, lambda *_: stop.update(now=True))
-    train = Onsets("train", a.eval_every * a.batch, a.seed, real=a.real)
+    train = Onsets("train", a.eval_every * a.batch, a.seed, real=a.real, sets=a.sets.split(","))
     val = Onsets("val", 0, 0, balanced=False)
     t0 = time.time()
     log = open(out / "train.jsonl", "a")

@@ -81,3 +81,29 @@ Source: guitar-techs. Licence: CC BY 4.0 (104 takes).
 | unlabelled | 2165 |
 | palm_mute | 282 |
 | harmonic | 62 |
+
+## egipt-v1
+
+Source: eg-ipt. Licence: CC BY 4.0 (5022 takes).
+5022 takes, 15066 recordings, 4.5 h.
+
+| split | hours |
+|---|---|
+| heldout | 1.51 |
+| train | 2.79 |
+| val | 0.20 |
+
+| chain | hours |
+|---|---|
+| real_amp_mic | 1.50 |
+| real_di | 1.50 |
+| real_room_mic | 1.50 |
+
+| technique label | notes (per take, before chains) |
+|---|---|
+| picked | 4464 |
+| slide | 1476 |
+| hammer | 1079 |
+| pull | 1078 |
+| palm_mute | 414 |
+| harmonic | 144 |
