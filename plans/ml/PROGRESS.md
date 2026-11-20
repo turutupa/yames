@@ -57,7 +57,8 @@ Known gaps:
 
 ### N1, the note and onset model: trained and measured (leg 2, 2026-11-19 night)
 
-**Recommendation (leg 2, consolidated): promote nothing. Keep `n1b-clean` as
+**Recommendation (leg 2, consolidated; see the verifier section below for
+leg 3, which fixes the false credit): promote nothing. Keep `n1b-clean` as
 the candidate** (the uninterrupted run `reproduce.sh` makes; within a point of
 `n1b` everywhere). No candidate passes the rule "beats Basic Pitch across
 chains with no regression": every one beats it on every "played as written"
@@ -71,6 +72,88 @@ timing scatter (n=4). That is false credit, the same kind of error as "a
 wrong pitch counted right", so it is a real regression for the player even
 though its cause is the verifier's attack rule (below). Unblocking it is the
 verifier owners' decision (M4/M6), then a re-baseline with the candidate.
+
+### Verifier onset rule (card #116, leg 3, 2026-11-20): false credit fixed
+
+Decision (card #116): a note is heard only with evidence it STARTED where the
+Exercise put it; ambiguous evidence is "couldn't tell", never "missed". Now in
+`src-tauri/src/detect/verifier.rs` (on `mvp-ml`, after the merge of `revamp`
+80abba1c, M7). On the attack path a Yes becomes Unsure when:
+
+- **ringing**: the pitch sounded just before the attack at 0.7 or more of
+  its level over the note, and its own "just started" (onset posterior, or the
+  note posterior's climb) peaks under 0.25 (`RINGING_SHARE`, `RESTRIKE_RISE`);
+- **strum unclear** (chord tones, also on the no-attack path): the attack is
+  under 0.2 of the Take's typical pick and no written pitch of the chord shows
+  "just started" at 0.6 (`STRUM_ATTACK`, `STRUM_RISE`). A noise or AGC bump
+  under a ringing chord is not a strum; a soft real strum has a string that
+  plainly starts;
+- **choked** (chord tones written 0.6 s or longer): "sounding" over 0.25 to
+  0.5 s after the attack is under 0.04 (`CHOKED_*`): a dead string.
+
+Nothing else changes: no Yes becomes No or Wrong. The experiment patch
+(`experiments/verifier-ringing-chord.patch`) is superseded. How the
+thresholds were picked: per-note pre/rise/attack/sustain dumped for every
+fast-bench and GuitarSet-05 note with both models, and each rule simulated on
+both before it was written; an attack-strength rule alone for chords cost 12
+points of real GuitarSet chord tones (soft comping), hence the "one string
+plainly started" escape, and the choked rule fires on 0 of 1,291 real chord
+tones written 0.6 s or longer.
+
+Fast bench, all chains pooled (%):
+
+| | n | Basic Pitch before | Basic Pitch after | n1b-clean before | n1b-clean after |
+|---|---|---|---|---|---|
+| chord tones confirmed | 168 | 57 | 57 | 99 | 99 |
+| slid-to notes confirmed | 28 | 75 | 75 | 100 | 100 |
+| palm mute confirmed | 280 | 95 | 95 | 100 | 100 |
+| picked confirmed | 1897 | 100 | 100 | 100 | 100 |
+| weak hammer-ons confirmed (info) | 168 | 77 | 77 | 92 | 92 |
+| left-out note caught | 707 | 85 | 85 | 82 | 82 |
+| **left-out note counted heard** | 707 | 0 | 0 | 2 | 0 |
+| **left-out chord tone counted heard** | 42 | 2 | 0 | 26 | 0 |
+| **dead chord tone counted heard** | 14 | 0 | 0 | 21 | 0 |
+| **left-out note counted heard, phone_agc** | 101 | 1 | 0 | 7 | 1 |
+| **left-out note counted heard, laptop_noisy** | 101 | 0 | 0 | 5 | 0 |
+| **a wrong pitch counted right** (verifier) | 805 | 0 | 0 | 0 | 0 |
+| **a wrong pitch counted right** (final grade) | 798 | 0 | 0 | 0 | 0 |
+
+GuitarSet player 05, held out, pooled (%):
+
+| | n | Basic Pitch before | Basic Pitch after | n1b-clean before | n1b-clean after |
+|---|---|---|---|---|---|
+| picked confirmed | 6926 | 91.0 | 91.0 | 91.1 | 90.9 |
+| chord tones confirmed | 10504 | 83.1 | 82.7 | 89.2 | 88.3 |
+| chord tones wrongly declined | 10504 | 3.9 | 3.9 | 3.7 | 3.7 |
+| left-out note caught | 2466 | 87.6 | 87.6 | 90.5 | 90.5 |
+| **left-out note counted heard** | 2466 | 0.9 | 0.9 | 0.8 | 0.7 |
+| wrong pitch caught | 1144 | 98.3 | 98.3 | 98.8 | 98.8 |
+| **a wrong pitch counted right** (verifier) | 1144 | 1.0 | 1.0 | 0.6 | 0.5 |
+| **a wrong pitch counted right** (final grade) | 1144 | 0.9 | 0.9 | 0.5 | 0.4 |
+
+`detect:check` (1,704 gated metrics, against the baseline of the merged code):
+Basic Pitch 0 worse / 0 better before and after; the baseline was re-made with
+Basic Pitch in the same commit (only `omitted` cells moved: chord tone counted
+heard 2.4 to 0%, phone AGC left-out heard 1.0 to 0%, the rest to "couldn't
+tell"). n1b-clean: 20 worse / 50 better before, **14 worse / 50 better
+after**. Every false-credit cell is now at or under Basic Pitch's. Against
+n1b-clean's own run before the rule, only `omitted` and `dead` cells moved: no
+note played as written lost its Yes on the fast bench. On GuitarSet the cost
+is chord tones confirmed 89.2 to 88.3 (Basic Pitch 83.1 to 82.7): real
+re-strums whose own start is too weak to show, now "couldn't tell".
+
+**Promotion: still not recommended** (the rule is 0 worse; n1b-clean is not).
+Its 14 worse: 9 are "left-out note caught" (82 against 85 pooled; chord tones
+33 to 2%, sweeps 43 to 6%): where a note is left out while the same pitch
+still rings, n1b-clean hears the ringing (true) and says "couldn't tell";
+Basic Pitch does not hear it and says "missed". Under the card #116 rule that
+is the honest answer, so it cannot be fixed in the verifier; the gate would
+need those cells re-based on a model that hears ringing strings (owner's
+call). The other 5 are not this rule: slid-to timing scatter on four mic
+chains (n=4 each, 0 to 1 ms up to 2.5 to 9.8 ms) and `harmony|di|strummed|
+inside_precision` 98.9 to 96.5% (the key/chord engine, off by default).
+Everything else n1b-clean beats or matches Basic Pitch on, with the numbers
+above.
 
 What was trained (`tools/ml/config.json`; all seed 20261119):
 
