@@ -57,6 +57,7 @@ if [ "$WHAT" = t1 ] || [ "$WHAT" = all ]; then
     nice -n 10 $PY -m tools.ml.train.t1 --run $RUN --eval > "$M/$RUN/eval.txt"   # writes $M/$RUN/eval.json
   done
   { echo "# T1, the technique classifier: per class"; echo
+    echo "\`python -m tools.ml.scripts.t1_table t1 t1b\` (from each run's \`eval.json\`, written by \`train.t1 --run <run> --eval\`). t1: synthetic + Guitar-TECHS. t1b: the same + EG-IPT bridge and middle pickups. EG-IPT's neck pickup is held out from both, but it is the same player, guitar and gestures as the training pickups: a held-out pickup, not a held-out player."; echo
     $PY -m tools.ml.scripts.t1_table t1 t1b; } > plans/ml/results/t1.md
 fi
 if [ "$WHAT" = fiveguitar ] || [ "$WHAT" = all ]; then

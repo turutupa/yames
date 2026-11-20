@@ -1,8 +1,6 @@
 # Five guitar: one performance through an interface, a phone and a laptop
 
-`python -m tools.ml.scripts.fiveguitar n1a=~/projects/.models/yames-ml/n1a/n1a-final.onnx n1b=~/projects/.models/yames-ml/n1b/n1b-final.onnx n1b-clean=~/projects/.models/yames-ml/n1b-clean/n1b-clean-final.onnx` (what it measures and what it does not: the script's header). Agreement, not correctness: there are no note labels.
-
-30 performances. Precision / recall / F1 of the note frames against the DI's, % (mean over performances).
+Agreement, not correctness (no note labels; the script's header). 30 performances, % (mean over performances).
 
 | model | device | against its own DI: P | R | F1 | against Basic Pitch's DI: P | R | F1 | active on the device | active on the DI |
 |---|---|---|---|---|---|---|---|---|---|
