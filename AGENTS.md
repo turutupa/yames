@@ -225,6 +225,42 @@ supplies; without it the binary dies at load with
 `test:highbpm` need nothing special — `src-tauri/build.rs` covers the
 integration-test harnesses.
 
+## Local test builds (no GitHub Actions)
+
+Two scripts build what the beta builds, on our own machines:
+
+- **`scripts/build-windows-arm64.ps1`**: a native `aarch64-pc-windows-msvc`
+  NSIS installer for Windows on ARM (the beta only ships x86_64, which an
+  ARM PC runs emulated). Same features as the beta (`coach-llm-vulkan,
+  detect-tract`). It differs from the x86_64 build in four ways, all
+  forced by the platform: **clang-cl** is the C/C++ compiler (llama.cpp's
+  CPU backend refuses MSVC on ARM; ring and tract's arm64 assembly want
+  clang too), with `/EHsc` passed by hand; ggml's **OpenMP is off**
+  (`CMAKE_DISABLE_FIND_PACKAGE_OpenMP`: clang-cl's OpenMP needs
+  `libomp.dll` shipped beside the exe; ggml uses its own thread pool
+  instead, which only matters for CPU inference); the updater artifact is
+  not signed (`createUpdaterArtifacts: false`); and the version is
+  `<next minor>-local.<stamp>`. OpenSSL stays out as in CI. Needs LLVM
+  (clang-cl and libclang; clang 23 works with aubio's bindgen 0.58 here),
+  VS Build Tools with the ARM64 tools, and LunarG's **ARM64** Vulkan SDK.
+  Only `Include\`, `Lib\vulkan-1.lib` and `Bin\glslc.exe` are needed:
+  `7zz x` the 7z archives embedded in the SDK installer gets them without
+  an admin install. A warm rebuild takes about 4 minutes on the 20-core N1X.
+  Run it hidden (the header shows how) and keep `-Priority BelowNormal`
+  while someone is using the PC.
+- **`scripts/build-android-local.sh`**: the arm64 APK, signed with the
+  TEST key (`~/secrets/yames-android-test.txt`; it refuses any alias other
+  than `yames-test`), built as the beta: `YAMES_CHANNEL=beta`, version
+  `X.Y.0-beta.<last beta.yml run + 1>` (`BETA_N` to override), so it
+  installs over the current beta. On the DGX (aarch64 Linux, where Google
+  ships no host tools) it builds an NDK shim around the host's clang-18
+  (`~/android-ndk-local`, linked into `$ANDROID_HOME/ndk/`, which is the
+  only place the Tauri CLI looks), and runs the SDK's x86_64 `aapt2` under
+  qemu-user with an x86_64 glibc at `$ANDROID_HOME/x86_64-root`. Needs a
+  JDK 17 with `javac` (`~/tools/jdk-17*`), `platforms;android-36` and
+  `build-tools;35.0.0`. It copies the APK to the RTX by scp unless
+  `RTX_DEST=` is empty.
+
 ## Audio-safety gate — the click-jitter probe
 
 ROADMAP §1 principle 1 says nothing may add jitter to the metronome, and
@@ -351,11 +387,11 @@ the three read one governor, `src/stage3d/takeRate.ts`:
 - **The lane and the cursor follow the display**, up to 120 frames a second
   (`TAKE_FPS_MAX`; a 144 or 165 Hz display is drawn in full, a 240 Hz one
   every other frame, so the spacing is always even).
-- **The neck is still held to 30 (`TAKE_FPS_LOW`) during a Take**, behind one
-  switch: `NECK_FOLLOWS_DISPLAY` in `takeRate.ts`. On, it follows the display
-  as the lane does, and everything below applies to it. **It is off because
-  the gate that may turn it on has not been passed**, not because a
-  measurement said no: see the numbers under this list.
+- **The neck follows the display too** since 2026-11-20 (`NECK_FOLLOWS_DISPLAY`
+  in `takeRate.ts`, on since the gate below passed on a quiet machine: p99
+  0.82 and 0.98 ms at 60 against 0.84 and 1.04 ms at 30, zero missed beats,
+  allocations or dropped notifications; runs in
+  `~/projects/.preview/smooth/beta9-1120-0231/`). Everything below applies to it.
   `"stage.takeFps": "display"` in a machine's settings store turns it on for
   that machine alone (`?takefps=display` in the shot harness).
 - **Everything starts at 30 where the machine says it should**

@@ -464,6 +464,58 @@
       "title": "Sorun giderme için son çekimlerimi sakla",
       "hint": "Bir çekim yanlış puanlanırsa, sesi ve Yames'in beklediği şey nedenini bulmak için yeniden oynatılabilir. Son 20 çekiminin ham mikrofon kaydını bu cihazda saklar (yaklaşık 460 MB'a kadar); hiçbir şey gönderilmez. Varsayılan olarak kapalı.",
       "folder": "Klasör: {{folder}}"
+    },
+    "recordingSession": {
+      "title": "Kayıt oturumu (test verisi)",
+      "hint": "Yames'i test etmek için: açıkken her Çekimin, jamin ve serbest çalmanın ham mikrofon veya enstrüman girişini, her Çekimin ne beklediği ve nasıl notlandığıyla birlikte bu cihazdaki bir klasöre kaydeder. Hiçbir şey gönderilmez; klasörü siz gönderirsiniz. Başlarken ve biterken kısa bir sinyal çalar; böylece aynı anda telefonla yapılan bir kayıt hizalanabilir. Bir Çekim yanlış notlanmış gibi gelirse M'ye basın (veya \"Yanlış geldi\"ye dokunun). Yames kapanınca kendiliğinden kapanır.",
+      "status": "Kaydediliyor: {{takes}} Çekim, {{size}}. Klasör: {{folder}}",
+      "stopped": "Boyut sınırında durdu: artık Çekim saklanmıyor.",
+      "warn": "{{size}} üzerinde: boş alanınızı kontrol edin.",
+      "cap": "Kaydı şu boyutta durdur (GB)",
+      "capHint": "Oturum bu boyutta Çekim saklamayı bırakır. 48 kHz'de bir Çekim 30 sn için yaklaşık 6 MB'tır.",
+      "open": "Klasörü aç",
+      "zip": "Oturumu sıkıştır",
+      "share": "Oturumu paylaş",
+      "zipped": "Sıkıştırıldı: {{path}}",
+      "noSession": "Henüz kayıt oturumu yok.",
+      "failed": "Kayıt oturumu başlatılamadı.",
+      "pill": "REC · {{takes}} Çekim · {{size}}",
+      "pillStopped": "REC durdu: boyut sınırı",
+      "mark": "Yanlış geldi (M)",
+      "marked": "İşaretlendi"
+    },
+    "testInbox": {
+      "title": "Test oturumlarımı bilgisayarıma gönder",
+      "hint": "Yalnızca test sürümlerinde. Bir kayıt oturumu bittiğinde Yames onu zip'ler ve burada eşlediğin bilgisayara yükler. Her Çekimin işlenmemiş mikrofon kaydını, sesler dahil, içerir ve yalnızca belirlediğin adrese gider; bu kapalıyken hiçbir yere bir şey gönderilmez. Android'de bir kopya da Documents/Yames/capture içinde kalır.",
+      "address": "Bilgisayarının gelen kutusu (adres veya eşleme bağlantısı)",
+      "code": "Eşleme kodu",
+      "pair": "Eşle",
+      "pairing": "Eşleniyor…",
+      "paired": "{{host}} adresine gönderiliyor",
+      "forget": "Unut",
+      "sendNow": "Şimdi gönder",
+      "pairFailed": "Eşlenemedi: {{why}}",
+      "status": {
+        "none": "Henüz oturum gönderilmedi.",
+        "uploaded": "Son oturum {{id}}: yüklendi.",
+        "waiting": "Son oturum {{id}}: bekliyor ({{why}}).",
+        "failed": "Son oturum {{id}}: başarısız ({{why}}).",
+        "sending": "{{id}} gönderiliyor: %{{pct}}"
+      },
+      "reasons": {
+        "offline": "bilgisayara ulaşılamadı; Yames açılınca yeniden dener",
+        "notPaired": "henüz eşlenmedi",
+        "token": "bilgisayar bu cihazı kabul etmedi, yeniden eşle",
+        "tooBig": "gelen kutusu için fazla büyük",
+        "refused": "bilgisayar dosyayı reddetti",
+        "server": "bilgisayarda bir sorun oldu",
+        "full": "bilgisayarın diski dolu",
+        "tooMany": "çok fazla deneme, on dakika bekle",
+        "zip": "oturum zip'lenemedi",
+        "badAddress": "bu bir https adresi değil",
+        "badCode": "kod yanlış, kullanılmış ya da süresi dolmuş",
+        "noCode": "eşleme kodunu gir"
+      }
     }
   },
   "keybindings": {

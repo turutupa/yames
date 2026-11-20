@@ -464,6 +464,58 @@
       "title": "Mijn laatste takes bewaren voor probleemoplossing",
       "hint": "Als een take verkeerd wordt beoordeeld, kunnen de audio en wat Yames verwachtte opnieuw worden afgespeeld om te zien waarom. Bewaart de onbewerkte microfoonopname van je laatste 20 takes op dit apparaat (tot ongeveer 460 MB); er wordt niets verzonden. Standaard uit.",
       "folder": "Map: {{folder}}"
+    },
+    "recordingSession": {
+      "title": "Opnamesessie (testgegevens)",
+      "hint": "Om Yames te testen: zolang hij aan staat, neemt hij de onbewerkte microfoon- of instrumentingang van elke Take, jam en vrij spel op, met wat elke Take verwachtte en hoe hij beoordeeld werd, in een map op dit apparaat. Er wordt niets verstuurd; de map stuur je zelf. Bij het starten en stoppen klinkt een korte piep, zodat een tegelijk gemaakte telefoonopname kan worden uitgelijnd. Druk op M (of tik op \"Voelde fout\") als een Take verkeerd beoordeeld leek. Gaat uit als Yames sluit.",
+      "status": "Opname: {{takes}} Takes, {{size}}. Map: {{folder}}",
+      "stopped": "Gestopt bij de groottegrens: er worden geen Takes meer bewaard.",
+      "warn": "Meer dan {{size}}: controleer je vrije ruimte.",
+      "cap": "Stop met opnemen bij (GB)",
+      "capHint": "Vanaf deze grootte bewaart de sessie geen Takes meer. Een Take op 48 kHz is ongeveer 6 MB per 30 s.",
+      "open": "Map openen",
+      "zip": "Sessie zippen",
+      "share": "Sessie delen",
+      "zipped": "Gezipt: {{path}}",
+      "noSession": "Nog geen opnamesessie.",
+      "failed": "De opnamesessie kon niet starten.",
+      "pill": "REC · {{takes}} Takes · {{size}}",
+      "pillStopped": "REC gestopt: groottegrens",
+      "mark": "Voelde fout (M)",
+      "marked": "Gemarkeerd"
+    },
+    "testInbox": {
+      "title": "Mijn testsessies naar mijn computer sturen",
+      "hint": "Alleen in testversies. Als een opnamesessie eindigt, pakt Yames die in als zip en uploadt hem naar de computer die je hier koppelt. Hij bevat de onbewerkte microfoonopname van elke Take, stemmen inbegrepen, en gaat alleen naar het adres dat je instelt; zolang dit uit staat, wordt niets verstuurd. Op Android blijft ook een kopie in Documents/Yames/capture.",
+      "address": "Inbox van je computer (adres of koppellink)",
+      "code": "Koppelcode",
+      "pair": "Koppelen",
+      "pairing": "Koppelen…",
+      "paired": "Verstuurt naar {{host}}",
+      "forget": "Vergeten",
+      "sendNow": "Nu versturen",
+      "pairFailed": "Koppelen mislukt: {{why}}",
+      "status": {
+        "none": "Nog geen sessie verstuurd.",
+        "uploaded": "Laatste sessie {{id}}: geüpload.",
+        "waiting": "Laatste sessie {{id}}: wacht ({{why}}).",
+        "failed": "Laatste sessie {{id}}: mislukt ({{why}}).",
+        "sending": "{{id}} versturen: {{pct}}%"
+      },
+      "reasons": {
+        "offline": "de computer was niet bereikbaar; opnieuw bij het openen van Yames",
+        "notPaired": "nog niet gekoppeld",
+        "token": "de computer accepteerde dit apparaat niet, koppel opnieuw",
+        "tooBig": "te groot voor de inbox",
+        "refused": "de computer weigerde het bestand",
+        "server": "de computer had een probleem",
+        "full": "de schijf van de computer is vol",
+        "tooMany": "te veel pogingen, wacht tien minuten",
+        "zip": "de sessie kon niet worden ingepakt",
+        "badAddress": "dat is geen https-adres",
+        "badCode": "de code is fout, gebruikt of verlopen",
+        "noCode": "vul de koppelcode in"
+      }
     }
   },
   "keybindings": {
