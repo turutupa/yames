@@ -1,11 +1,13 @@
 #!/bin/sh
 # The ML track from nothing: environment, training sets, models, measurements.
-#   tools/ml/reproduce.sh [env|data|baseline|n1|t1|all]     (default: all)
+#   tools/ml/reproduce.sh [env|data|baseline|n1|t1|fiveguitar|all]     (default: all)
 # Seeds and each run's arguments: tools/ml/config.json. What came out of it,
 # and which runs were interrupted: plans/ml/PROGRESS.md.
 # Needs, outside the repo (PLAN.md, "Rules"): GuitarSet in
 # ~/projects/.datasets/guitarset, Guitar-TECHS in ~/projects/.datasets/guitar-techs,
-# the bench's GuitarSet Takes in ~/projects/.datasets/guitarset-bench.
+# the bench's GuitarSet Takes in ~/projects/.datasets/guitarset-bench, EG-IPT's
+# EG-IPT.zip in ~/projects/.datasets/eg-ipt (Zenodo 15205644), the Five guitar
+# dataset in ~/projects/.datasets/fiveguitar (Zenodo 4988354).
 # Heavy steps run through guarded_train.sh: after hours, 20 GB free to start,
 # paused under 8 GB.
 set -e
@@ -30,7 +32,10 @@ if [ "$WHAT" = data ] || [ "$WHAT" = all ]; then
   [ -f "$D/synth-v1/manifest.json" ] || nice -n 10 $PY -m tools.ml.factory.render --name synth-v1 --jobs 16
   [ -f "$D/guitarset-v1/manifest.json" ] || nice -n 10 $PY -m tools.ml.factory.real --set guitarset --jobs 6
   [ -f "$D/techs-v1/manifest.json" ] || nice -n 10 $PY -m tools.ml.factory.real --set techs --jobs 6
-  $PY -m tools.ml.scripts.stats synth-v1 guitarset-v1 techs-v1
+  E=${YAMES_DATASETS:-$HOME/projects/.datasets}/eg-ipt
+  [ -d "$E/unpacked/EG-IPT" ] || (mkdir -p "$E/unpacked" && cd "$E/unpacked" && unzip -q ../EG-IPT.zip)
+  [ -f "$D/egipt-v1/manifest.json" ] || nice -n 10 $PY -m tools.ml.factory.real --set egipt --jobs 6
+  $PY -m tools.ml.scripts.stats synth-v1 guitarset-v1 techs-v1 egipt-v1
 fi
 if [ "$WHAT" = baseline ] || [ "$WHAT" = all ]; then
   # the shipped model through the same two measurements every candidate gets
@@ -38,20 +43,26 @@ if [ "$WHAT" = baseline ] || [ "$WHAT" = all ]; then
   [ -f .detect-bench/gs05-base/results.json ] || npm run -s detect:bench -- run --dir "$HOME/projects/.datasets/guitarset-bench" --only 05_ --jobs 4 --out .detect-bench/gs05-base
 fi
 if [ "$WHAT" = n1 ] || [ "$WHAT" = all ]; then
-  for RUN in n1a n1a-p1 n1b n1b-p1; do
+  for RUN in n1a n1a-p1 n1b n1b-p1 n1b-clean; do
     train $RUN
     # checkpoint -> ONNX -> NNEF -> fast bench + detect:check + GuitarSet player 05, against the baseline
     tools/ml/scripts/final_eval.sh $RUN | tee "$M/$RUN/final_eval.txt"
-    mkdir -p plans/ml/results
-    { echo "# $RUN against Basic Pitch (base>candidate, %; bold: moved)"; echo; echo "## Fast bench (synthetic guitar, production path)"; echo
-      $PY -m tools.ml.scripts.compare .detect-bench/base-bp .detect-bench/$RUN-final --md | tail -n +2
-      echo; echo "## GuitarSet player 05 (held out)"; echo
-      $PY -m tools.ml.scripts.compare .detect-bench/gs05-base .detect-bench/gs05-$RUN-final --md | tail -n +2
-      echo; echo "## detect:check"; echo; echo '```'; tail -1 "$M/$RUN/$RUN-final.bench.log"; grep "^WORSE" "$M/$RUN/$RUN-final.bench.log" | sed 's/WORSE *//'; echo '```'; } > plans/ml/results/$RUN.md
+    tools/ml/scripts/result_md.sh $RUN
   done
 fi
 if [ "$WHAT" = t1 ] || [ "$WHAT" = all ]; then
-  train t1
   mkdir -p plans/ml/results
-  nice -n 10 $PY -m tools.ml.train.t1 --run t1 --eval > plans/ml/results/t1.md
+  for RUN in t1 t1b; do
+    train $RUN
+    nice -n 10 $PY -m tools.ml.train.t1 --run $RUN --eval > "$M/$RUN/eval.txt"   # writes $M/$RUN/eval.json
+  done
+  { echo "# T1, the technique classifier: per class"; echo
+    $PY -m tools.ml.scripts.t1_table t1 t1b; } > plans/ml/results/t1.md
+fi
+if [ "$WHAT" = fiveguitar ] || [ "$WHAT" = all ]; then
+  # agreement of each note model across an interface, a phone and a laptop (no labels); after n1
+  nice -n 10 $PY -m tools.ml.scripts.fiveguitar n1a=$M/n1a/n1a-final.onnx n1b=$M/n1b/n1b-final.onnx n1b-clean=$M/n1b-clean/n1b-clean-final.onnx > "$M/fiveguitar.txt"
+  { echo "# Five guitar: one performance through an interface, a phone and a laptop"; echo
+    echo "Agreement, not correctness (no note labels; the script's header). 30 performances, % (mean over performances)."; echo
+    grep '^|' "$M/fiveguitar.txt"; } > plans/ml/results/fiveguitar.md
 fi
