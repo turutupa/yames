@@ -15,9 +15,14 @@ def frame_labels(notes: list, t0: float, frames: int = FRAMES):
     the model's own frame offset to keep Basic Pitch's timing)."""
     note = np.zeros((frames, PITCHES), np.float32)
     onset = np.zeros((frames, PITCHES), np.float32)
+    dead = np.zeros(frames, np.float32)  # frames at a dead (pitchless) string's attack
     t1 = t0 + frames * DT
     for n in notes:
-        if n["end"] < t0 or n["t"] > t1 or n["midi"] is None:
+        if n["end"] < t0 or n["t"] > t1:
+            continue
+        if n["midi"] is None:
+            j = int(round((n["t"] - t0) / DT))
+            dead[max(0, j - 2):max(0, min(frames, j + 4))] = 1.0
             continue
         for a, b, m in n["segs"]:
             c = m - MIDI_LOW
@@ -33,13 +38,13 @@ def frame_labels(notes: list, t0: float, frames: int = FRAMES):
                 for d, v in ((0, 1.0), (-1, 0.6), (1, 0.3)):  # Basic Pitch peaks half a frame early
                     if 0 <= j + d < frames:
                         onset[j + d, c] = max(onset[j + d, c], v)
-    return note, onset
+    return note, onset, dead
 
 
 class Windows(torch.utils.data.Dataset):
     """Random two-second windows; an epoch is `length` draws, seeded per index."""
 
-    def __init__(self, sets: dict, split: str, length: int, seed: int = 0, shift_frames=0.0, keep=None):
+    def __init__(self, sets: dict, split: str, length: int, seed: int = 0, shift_frames=0.0, keep=None, with_dead=False):
         # shift_frames: a number, or name -> frames (see train/n1.py SHIFT)
         # sets: name -> sampling weight
         self.readers, self.pools, self.weights, self.shifts = [], [], [], []
@@ -54,6 +59,7 @@ class Windows(torch.utils.data.Dataset):
             self.shifts.append((shift_frames.get(name, 0.0) if isinstance(shift_frames, dict) else shift_frames) * DT)
         self.weights = np.array(self.weights) / np.sum(self.weights)
         self.length, self.seed = length, seed
+        self.with_dead = with_dead
 
     def __len__(self):
         return self.length
@@ -69,6 +75,8 @@ class Windows(torch.utils.data.Dataset):
         x = np.zeros(WINDOW, np.float32)
         x[a - s0:b - s0] = r.audio[it["offset"] + a:it["offset"] + b].astype(np.float32) / 32768.0
         x *= float(rng.uniform(0.3, 1.0)) / (np.max(np.abs(x)) + 1e-3) if rng.random() < 0.5 else 1.0
-        note, onset = frame_labels(r.takes[it["take"]]["notes"], s0 / RATE + self.shifts[k])
+        note, onset, dead = frame_labels(r.takes[it["take"]]["notes"], s0 / RATE + self.shifts[k])
         real = 1.0 if str(it["chain"].get("kind", "")).startswith("real_") else 0.0
+        if self.with_dead:
+            return torch.from_numpy(x), torch.from_numpy(note), torch.from_numpy(onset), k, real, torch.from_numpy(dead)
         return torch.from_numpy(x), torch.from_numpy(note), torch.from_numpy(onset), k, real

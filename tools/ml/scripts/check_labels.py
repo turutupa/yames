@@ -15,7 +15,7 @@ for it in r.items[::step]:
     with torch.no_grad(): n,o=m(torch.from_numpy(xs).cuda())
     n=n.cpu().numpy(); o=o.cpu().numpy()
     for i in range(nw):
-        ln,lo=frame_labels(tk['notes'], i*WINDOW/RATE)
+        ln,lo,_=frame_labels(tk["notes"], i*WINDOW/RATE)
         p=n[i]>0.4; t=ln>0.5
         agg[key][:3]+= [(p&t).sum(), p.sum(), t.sum()]
         po=o[i]>0.4; 

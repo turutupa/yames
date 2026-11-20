@@ -58,6 +58,13 @@ const STRUM_RISE: f32 = 0.6;
 /// 0.25 to 0.5 s after the attack is under [`CHOKED_ACT`] was choked at once.
 const CHOKED_MIN_DUR: f64 = 0.6;
 const CHOKED_ACT: f32 = 0.04;
+/// Rang on, not played (card #119): with no attack at all where a note is
+/// written, its pitch already sounding at least [`RINGING_SHARE`] as strongly
+/// before, and its own "just started" under this (a chord tone, also with
+/// no string of its chord plainly starting), nothing started there: it only
+/// rang on from the stroke before. That is a note left out, said as such,
+/// not "couldn't tell". Any trace of a start, or any attack, stays unsure.
+const RANG_ON_RISE: f32 = 0.10;
 /// Evidence over this share of a threshold, but short of it, is "couldn't
 /// tell" rather than "no".
 const UNSURE_SHARE: f32 = 0.5;
@@ -471,10 +478,15 @@ pub fn verify(ev: &Evidence, expected: &[Expected], lag: Option<f64>) -> Verifie
             } else {
                 how = How::None;
                 t_est = None;
-                heard = if act >= UNSURE_SHARE * ACT_THRESHOLD {
-                    // the pitch is there, or half there, and nothing says it
-                    // STARTED here: a note still ringing, a repeat with no
-                    // attack, a weak capture
+                // no attack, no trace of a start, and the pitch was as loud
+                // before: the string rang on from the stroke before (#119)
+                let rang_on = pre >= RINGING_SHARE * act
+                    && rise_peak < RANG_ON_RISE
+                    && (!e.chord || strum_unclear(0.0));
+                heard = if act >= UNSURE_SHARE * ACT_THRESHOLD && !rang_on {
+                    // the pitch is there, or half there, and nothing says
+                    // whether it STARTED here: a repeat with no attack but
+                    // a trace of a start, a weak capture
                     Heard::Unsure
                 } else {
                     Heard::No
@@ -576,7 +588,14 @@ mod tests {
         let v = verify(&ev, &exp, Some(0.0));
         assert_eq!(v.verdicts[1].heard, Heard::No);
         assert_eq!(v.verdicts[2].heard, Heard::Yes);
-        assert_eq!(v.verdicts[3].heard, Heard::Unsure, "a pitch already sounding cannot be said to have started");
+        // card #119: no attack and no trace of a start: it only rang on
+        assert_eq!(v.verdicts[3].heard, Heard::No, "rang on, not played: {:?}", v.verdicts[3]);
+        // a trace of a start (a soft re-pick the attack envelope missed) is
+        // not enough to credit it, nor to call it missed
+        let mut ev = evidence(3.0, &[(0.5, 0.7, 60, true), (1.0, 1.6, 64, true)]);
+        let k = (1.25 / ev.dt).round() as usize;
+        ev.rise[k * NP + Evidence::col(64.0)] = 0.2;
+        assert_eq!(verify(&ev, &exp, Some(0.0)).verdicts[3].heard, Heard::Unsure);
     }
 
     /// Card #116: sounding is not starting. A pitch still ringing from the

@@ -14,6 +14,12 @@ native torch:
   and onset logits and its 32 onset features and adds a correction to both
   logits. Its last layer starts at zero, so training starts exactly at Basic
   Pitch.
+- `c` (N1c, card #119): `b` plus attack features: how far each bin of the
+  harmonic stack rose over the frame before and over the loudest of the three
+  before (energy rise, spectral flux at the pitch), through one strided
+  convolution into the refinement stack. A re-picked string that is still
+  ringing rises there; a string ringing on does not. Their weights into the
+  stack start at zero, so it starts exactly at the `b` run it is started from.
 
 `export` writes one ONNX file with Basic Pitch's contract (same input, the
 same two output names), which `tools/basic-pitch-nnef` turns into the NNEF
@@ -87,6 +93,19 @@ class Front(nn.Module):
         return self._traced[key](x)
 
 
+ATTACK = 8  # attack feature channels (arch c)
+
+
+def attack_features(h):
+    """[B, 8, T, 264] -> [B, 16, T, 264]: the rise of each bin over the frame
+    before, and over the loudest of the three before (the first frame is
+    repeated before the window, so a window's start is not an attack)."""
+    hp = torch.cat([h[:, :, :1], h[:, :, :1], h[:, :, :1], h], 2)
+    t = h.shape[2]
+    p1, p2, p3 = hp[:, :, 2:2 + t], hp[:, :, 1:1 + t], hp[:, :, 0:t]
+    return torch.cat([torch.relu(h - p1), torch.relu(h - torch.maximum(torch.maximum(p1, p2), p3))], 1)
+
+
 class Head(nn.Module):
     def __init__(self, arch: str = "a", width: int = 24):
         super().__init__()
@@ -106,9 +125,11 @@ class Head(nn.Module):
         self.c3 = conv((1, 32, 7, 3), padding=(3, 1))
         self.c4 = conv((32, 8, 5, 5), stride=(1, 3), padding=(2, 1))
         self.c5 = conv((1, 33, 3, 3), padding=(1, 1))
-        if arch == "b":
+        if arch in "bc":
             k = width
-            self.r1 = nn.Conv2d(66, k, (3, 5), padding=(1, 2))
+            self.r1 = nn.Conv2d(66 + (ATTACK if arch == "c" else 0), k, (3, 5), padding=(1, 2))
+            if arch == "c":
+                self.ra = nn.Conv2d(16, ATTACK, (3, 5), stride=(1, 3), padding=(1, 1))
             self.r2 = nn.Conv2d(k, k, (3, 3), padding=(1, 12), dilation=(1, 12))  # an octave either side
             self.r3 = nn.Conv2d(k, k, (3, 3), padding=(1, 1))
             self.r4 = nn.Conv2d(k, 2, (1, 1))
@@ -126,8 +147,11 @@ class Head(nn.Module):
         note = self.c3(f2)
         f4 = torch.relu(self.c4(h))
         onset = self.c5(torch.cat([torch.sigmoid(note), f4], 1))
-        if self.arch == "b":
-            r = torch.relu(self.r1(torch.cat([note, onset, f2, f4], 1)))
+        if self.arch in "bc":
+            feats = [note, onset, f2, f4]
+            if self.arch == "c":
+                feats.append(torch.relu(self.ra(attack_features(h))))
+            r = torch.relu(self.r1(torch.cat(feats, 1)))
             r = torch.relu(self.r2(r))
             r = torch.relu(self.r3(r))
             d = self.r4(r)
@@ -191,6 +215,19 @@ def export(head: Head, path: pathlib.Path, note: str = ""):
         onnx.save(merged, str(path))
 
 
+def init_from(head: Head, state: dict):
+    """Start `head` from another run's weights; a `c` head from a `b` run gets
+    its attack inputs at zero, so it starts as that run."""
+    own = head.state_dict()
+    for k, v in state.items():
+        if k == "r1.weight" and own[k].shape != v.shape:
+            w = torch.zeros_like(own[k])
+            w[:, :v.shape[1]] = v
+            v = w
+        own[k] = v
+    head.load_state_dict(own)
+
+
 def load_head(ckpt: pathlib.Path, note_bias: float = 0.0, onset_bias: float = 0.0) -> Head:
     s = torch.load(str(ckpt), map_location="cpu", weights_only=False)
     h = Head(s["arch"], s.get("width", 24))
@@ -221,7 +258,7 @@ if __name__ == "__main__":
     x[0] += 0.3 * np.sin(2 * np.pi * 220 * np.arange(WINDOW) / 22050) * np.exp(-2 * np.arange(WINDOW) / 22050)
     s = ort.InferenceSession(str(BP_ONNX))
     ref = [s.run([OUT_NOTE, OUT_ONSET], {s.get_inputs()[0].name: x[b:b + 1, :, None]}) for b in range(2)]
-    for arch in "ab":
+    for arch in "abc":
         h = Head(arch)
         n, o = h(f(torch.from_numpy(x)))
         print(arch, "weights", sum(p.numel() for p in h.parameters()), "vs shipped: note", max(float(np.abs(ref[b][0][0] - n[b].detach().numpy()).max()) for b in range(2)),

@@ -12,6 +12,7 @@
   "n1b": {"trainer": "tools.ml.train.n1", "args": "--arch b --steps 24000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5"},
   "n1b-p1": {"trainer": "tools.ml.train.n1", "args": "--arch b --steps 16000 --note-pos 1.0 --onset-pos 3.0 --anchor 1.0"},
   "n1b-clean": {"trainer": "tools.ml.train.n1", "args": "--arch b --steps 24000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5"},
+  "n1c": {"trainer": "tools.ml.train.n1", "args": "--arch b --steps 8000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5 --lr 1.5e-4 --lr-new 5e-4 --ring-neg 4 --restrike-pos 2 --dead-neg 3 --init n1b-clean"},
   "t1": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.3 --sets synth-v1,techs-v1"},
   "t1b": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.3 --sets synth-v1,techs-v1,egipt-v1"}
  },

@@ -5,6 +5,15 @@ labels, plus, on real recordings as they were recorded (not re-chained), the
 shipped Basic Pitch's own answer as a soft target (`--anchor`), so behaviour
 on real guitar does not drift from the model the verifier was tuned on.
 
+Hard negatives (card #119, `--ring-neg`, `--restrike-pos`, `--dead-neg`): the
+onset loss is weighted up where a pitch is sounding but did not start (a
+string held or ringing on from the stroke before, which is also where a note
+was left out), at re-strikes of a pitch that was already sounding (so the
+head does not learn to go quiet on every ringing pitch), and on every pitch
+around a dead string's attack (a thump with no pitch). `--init <run>` starts
+the head from that run's checkpoint (fine-tuning; the teacher stays Basic
+Pitch).
+
 Resumable: `--run` names a folder in `~/projects/.models/yames-ml/`; a
 `ckpt.pt` there is picked up. SIGTERM saves and exits (the 7 AM rule).
 Deterministic data: every window is drawn from (seed, epoch, index).
@@ -64,6 +73,10 @@ def main():
     ap.add_argument("--seed", type=int, default=20261119)
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--eval-every", type=int, default=1000)
+    ap.add_argument("--ring-neg", type=float, default=1.0)
+    ap.add_argument("--restrike-pos", type=float, default=1.0)
+    ap.add_argument("--dead-neg", type=float, default=1.0)
+    ap.add_argument("--init", default="")
     a = ap.parse_args()
     out = MODELS / a.run
     out.mkdir(parents=True, exist_ok=True)
@@ -78,6 +91,10 @@ def main():
     base_lrs = [g["lr"] for g in opt.param_groups]
     step = 0
     ckpt = out / "ckpt.pt"
+    if a.init and not ckpt.exists():
+        s0 = torch.load(str(MODELS / a.init / "ckpt.pt"), map_location=dev, weights_only=False)
+        n1.init_from(head, s0["head"])
+        print("init from", a.init, "step", s0["step"], flush=True)
     if ckpt.exists():
         s = torch.load(str(ckpt), map_location=dev, weights_only=False)
         head.load_state_dict(s["head"]); opt.load_state_dict(s["opt"]); step = s["step"]
@@ -97,10 +114,18 @@ def main():
     def loader(split, length, seed, sets=SETS):
         key = (split, tuple(sets))
         if key not in cache:
-            cache[key] = Windows(sets, split, length, seed=seed, shift_frames=SHIFT, keep=keep)
+            cache[key] = Windows(sets, split, length, seed=seed, shift_frames=SHIFT, keep=keep, with_dead=True)
         ds = cache[key]
         ds.length, ds.seed = length, seed
         return torch.utils.data.DataLoader(ds, batch_size=a.batch, num_workers=a.workers, drop_last=split == "train", persistent_workers=False)
+
+    def ring_masks(yn, yo):
+        # [B, T, 88]: frames near a labelled start (two either side)
+        started = (yo > 0).float()
+        near = F.max_pool1d(started.transpose(1, 2), 5, 1, 2).transpose(1, 2) > 0
+        ring = (yn > 0.5) & ~near  # sounding, not starting: held or ringing on
+        before = F.pad(yn, (0, 0, 3, 0))[:, :-3] > 0.5  # sounding three frames earlier
+        return ring, (yo >= 1) & before  # and re-strikes of a pitch already sounding
 
     def evaluate():
         head.eval()
@@ -108,34 +133,56 @@ def main():
         for name in SETS:
             agg = np.zeros(6)
             base = np.zeros(6)
+            ring = np.zeros(7)  # ring frames: onset sum (model, BP), count, count >= 0.1; re-strikes: count > 0.4, count, peak (+-2 frames) >= 0.1
             loss = 0.0
             nb = 0
             with torch.no_grad():
-                for x, yn, yo, _, _ in loader("val", 640, 7, {name: 1.0}):
+                for x, yn, yo, _, _, _ in loader("val", 640, 7, {name: 1.0}):
                     x, yn, yo = x.to(dev), yn.to(dev), yo.to(dev)
                     h = front(x)
                     ln, lo = head.logits(h)
                     tn, to = teacher(h)
                     loss += (bce(ln, yn, a.note_pos) + bce(lo, yo, a.onset_pos)).item(); nb += 1
                     agg += np.concatenate([scores(torch.sigmoid(ln), yn), scores(torch.sigmoid(lo), (yo >= 1).float())])
+                    m_ring, m_re = ring_masks(yn, yo)
+                    po = torch.sigmoid(lo)
+                    peak = F.max_pool1d(po.transpose(1, 2), 5, 1, 2).transpose(1, 2)
+                    ring += np.array([po[m_ring].sum().item(), to[m_ring].sum().item(), m_ring.sum().item(), (po[m_ring] >= 0.1).sum().item(),
+                                      (po[m_re] > 0.4).sum().item(), m_re.sum().item(), (peak[m_re] >= 0.1).sum().item()])
                     base += np.concatenate([scores(tn, yn), scores(to, (yo >= 1).float())])
             f = lambda v: [round(v[0] / max(1, v[1]), 3), round(v[0] / max(1, v[2]), 3)]
-            res[name] = {"loss": round(loss / max(1, nb), 4), "note_PR": f(agg[:3]), "onset_PR": f(agg[3:]), "bp_note_PR": f(base[:3]), "bp_onset_PR": f(base[3:])}
+            res[name] = {"ring_onset": [round(ring[0] / max(1, ring[2]), 4), round(ring[1] / max(1, ring[2]), 4)], "ring_over_0.1": round(ring[3] / max(1, ring[2]), 4),
+                         "restrike_R": round(ring[4] / max(1, ring[5]), 3), "restrike_seen_0.1": round(ring[6] / max(1, ring[5]), 3), "loss": round(loss / max(1, nb), 4), "note_PR": f(agg[:3]), "onset_PR": f(agg[3:]), "bp_note_PR": f(base[:3]), "bp_onset_PR": f(base[3:])}
         head.train()
         return res
+
+    hard = (a.ring_neg, a.restrike_pos, a.dead_neg) != (1.0, 1.0, 1.0)
+
+    def onset_weights(yn, yo, dead):
+        ring, restrike = ring_masks(yn, yo)
+        w = torch.ones_like(yo)
+        w = torch.where(ring, torch.full_like(w, a.ring_neg), w)
+        w = torch.where(restrike, torch.full_like(w, a.restrike_pos), w)
+        w = torch.where((dead[:, :, None] > 0) & (yo <= 0), torch.maximum(w, torch.full_like(w, a.dead_neg)), w)
+        return w
 
     t0 = time.time()
     log = open(out / "train.jsonl", "a")
     epoch_len = a.eval_every * a.batch
     while step < a.steps and not stop["now"]:
         run_loss = []
-        for x, yn, yo, _, real in loader("train", epoch_len, a.seed + step):
+        for x, yn, yo, _, real, dead in loader("train", epoch_len, a.seed + step):
             if step >= a.steps or stop["now"]:
                 break
-            x, yn, yo, real = x.to(dev), yn.to(dev), yo.to(dev), real.to(dev)
+            x, yn, yo, real, dead = x.to(dev), yn.to(dev), yo.to(dev), real.to(dev), dead.to(dev)
             h = front(x)
             ln, lo = head.logits(h)
-            loss = bce(ln, yn, a.note_pos) + bce(lo, yo, a.onset_pos)
+            if hard:
+                w = onset_weights(yn, yo, dead)
+                lo_loss = F.binary_cross_entropy_with_logits(lo, yo, weight=w, pos_weight=torch.tensor(a.onset_pos, device=dev))
+            else:
+                lo_loss = bce(lo, yo, a.onset_pos)
+            loss = bce(ln, yn, a.note_pos) + lo_loss
             if a.anchor > 0 and real.sum() > 0:
                 with torch.no_grad():
                     tn, to = teacher(h)
