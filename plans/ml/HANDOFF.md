@@ -1,61 +1,59 @@
-# ML track: handoff after leg 3 (2026-11-20, 02:30 PT)
+# ML track: handoff after leg 4 (2026-11-20, 10:00 PT)
 
-Branch `mvp-ml`, worktree `~/projects/yames-mvp-ml`, card #103. Not pushed.
-State and numbers: `PROGRESS.md`; full tables: `results/`. Rules: `PLAN.md`.
+Branch `mvp-ml`, worktree `~/projects/yames-mvp-ml`, cards #103, #119, #117.
+Not pushed. State and numbers: `PROGRESS.md`; full tables: `results/`.
+Rules: `PLAN.md`.
 
 ## Where it stands
 
-- **N1 (note model)**: five runs trained and measured through the production
-  path. `n1b-clean` (uninterrupted, `reproduce.sh n1`) is the candidate. It
-  beats Basic Pitch on every "played as written" cell on every chain, on
-  GuitarSet player 05 and on Five guitar, with no rise in "a wrong pitch
-  counted right". It fails `detect:check` (19 worse / 28 better) on "a note
-  that was not played" counted heard: ringing strings plus the verifier's
-  attack rule. **Promoted: nothing.**
-- **T1 (technique)**: `t1b` (with EG-IPT) is right on 97.4% of held-out
-  EG-IPT onsets; at p >= 0.9 it called 0 of 3,588 real legato onsets "picked" (0 of 1,482 synthetic phone/noisy). `t1`
-  (no real legato) is not usable. It is not wired anywhere.
-- **EG-IPT**: ingested (`egipt-v1`, CC BY 4.0, manifest in
-  `tools/ml/manifests/egipt-v1.json`), T1 only.
-- Checkpoints: `~/projects/.models/yames-ml/{n1a,n1a-p1,n1b,n1b-p1,n1b-clean,t1,t1b}`.
-  `.detect-bench/` holds every measured run's bench output (not in git).
+- **Revamp** 05644eec merged (9741adad), no conflicts.
+- **Verifier, card #119** (9284a763): a note that only rang on from the
+  stroke before (no attack, pitch plainly sounding before, no start, the
+  stroke it rings from 0.25 s or more back and written to have ended, no
+  legato neighbour in between) is now No, not "couldn't tell". Basic Pitch:
+  0 worse / 4 better, baseline `plans/detection/baselines/fast.json` re-made
+  with Basic Pitch (only `omitted` cells moved), GuitarSet unchanged.
+  Reviewed (opus): 2 bugs and 4 risks found and fixed. Gates green:
+  test:rust, test:rust:detect, detect:check. **Ready to go to revamp**
+  (it is Basic-Pitch-safe on its own; cherry-pick 9284a763 after its gates).
+- **N1**: n1b-clean is the candidate, now **5 worse / 71 better** (was 14
+  worse): left-out caught 82 to 92% pooled (BP 86), chord tones 2 to 45%,
+  sweeps 6 to 83%; GuitarSet picked wrongly declined 2.5 to 2.6%. The 5:
+  four slide-timing scatter cells (n=4, a measurement artefact: spread over
+  the notes each model confirms) and `harmony|di|strummed|inside_precision`
+  98.9 to 96.5 (octave-up ghost notes in the free-play decoder). **Promoted:
+  nothing.** Trained and measured, none better than n1b-clean: n1c (hard
+  negatives), n1d (arch c, attack features), n1e (n1d + octave negatives).
+- **T1 (card #117)**: t1b on AG-PT-set (second-player check, acoustic):
+  picked called legato at p >= 0.9 is 2 of 14,884; legato itself is not
+  labelled there, so still open. NNEF via `tools/t1-nnef`: 1.55 ms an onset
+  on an A725 core (0.37 s a minute at 4 onsets/s).
+- Checkpoints: `~/projects/.models/yames-ml/{n1c,n1d,n1e}` (+ the earlier
+  ones). Bench outputs `.detect-bench/v7-*` (final rule), `v5-n1{c,d,e}`.
 
-## Leg 3 (card #116): the verifier's onset rule is in
+## Waiting on others
 
-`revamp` (80abba1c, M7) merged into `mvp-ml`. The verifier now asks whether a
-note STARTED (ringing / strum-unclear / choked rules, `PROGRESS.md`, section
-"Verifier onset rule"). Basic Pitch: `detect:check` 0 worse, baseline re-made
-(only `omitted` cells moved, all toward less false credit). n1b-clean: every
-false-credit cell to 0 (left-out chord tone 26 to 0%, dead chord tone 21 to
-0%, phone AGC left-out 7 to 1%, noisy laptop 5 to 0%), gains kept (chord
-tones 99%, slid-to 100%, GuitarSet chord tones 88.3% against 82.7%), but still
-14 worse: 9 "left-out note caught" (it hears the ringing string and says
-"couldn't tell"; unfixable under the rule), 4 slide timing scatter (n=4), 1
-harmony precision. Not promoted.
+1. **Owner / orchestrator**: the slide scatter cells (n=4) can only pass if
+   the gate compares the notes both models confirm; the key/chord cell is
+   M7's free-play decoder (an octave check on decoded onsets is the likely
+   fix). Until one of those moves, n1b-clean cannot be 0 worse.
+2. **Owner corpus (card #85)**: the only real legato from a second player.
+   `tools/corpus/ingest.py` arrived with revamp: check whether it covers
+   PLAN.md A.4 before writing `tools/ml/factory/ingest_corpus.py`.
 
-## Waiting on others (not this track's to decide)
+## Next leg, in order
 
-1. **Owner / orchestrator**: whether the gate should hold "left-out note
-   caught" to Basic Pitch's level for a model that hears ringing strings (the
-   9 worse cells above), and what to do with the slide scatter (n=4). Only
-   then can n1b-clean pass `detect:check`.
-2. **Owner corpus (card #85)**: the only second player on real legato, and
-   the real phone/laptop test N1 lacks. `ingest_corpus.py` is not written.
-
-## Next leg, in order (after hours only)
-
-1. Write `tools/ml/factory/ingest_corpus.py` (PLAN.md A.4) so card #85 drops
-   in; until then, ingest AG-PT-set (CC BY 4.0) as a second real player for T1.
-2. Re-measure `t1b` on that second player: legato called "picked" at p >= 0.9
-   must stay near 0 before T1 is offered to M4/M6.
-3. Export `t1b` to NNEF and measure its cost through tract
-   (`detect-bench cost`-style, one A725-class core); 1.5 MB ONNX today.
-4. If the owner re-bases the caught cells: re-run
-   `tools/ml/scripts/final_eval.sh n1b-clean` and write the promotion case.
-5. Later: C1 (chord/key), M10 coach LoRA (needs a GPU slot with dgx-delgado).
+1. If the gate or the decoder moves: re-run `tools/ml/scripts/final_eval.sh
+   n1b-clean` and write the promotion case.
+2. A decode-side octave-ghost check in `harmony/notes.rs` (M7 owner's file)
+   measured with n1b-clean and BP; or train against the bench synth's
+   timbre family (not the bench itself).
+3. T1 on owner-corpus legato when card #85 lands.
 
 ## Reproduce
 
-`tools/ml/reproduce.sh [env|data|baseline|n1|t1|fiveguitar|all]`; it skips
-whatever is already there. Training runs through `guarded_train.sh` (after
-hours, 20 GB free, pause under 8 GB).
+`tools/ml/reproduce.sh [env|data|baseline|n1|t1|fiveguitar|all]`; new runs
+n1c/n1d/n1e are in `config.json` (each `--init n1b-clean` or `n1d`). Table:
+`python -m tools.ml.scripts.table119 <label>=<fast dir>,<gs05 dir> ...`.
+Local debug patch for per-note pre/rise/attack: `/tmp/l4/debug-local.patch`
+(not committed; /tmp may not survive).

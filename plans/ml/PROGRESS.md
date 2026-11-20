@@ -57,8 +57,9 @@ Known gaps:
 
 ### N1, the note and onset model: trained and measured (leg 2, 2026-11-19 night)
 
-**Recommendation (leg 2, consolidated; see the verifier section below for
-leg 3, which fixes the false credit): promote nothing. Keep `n1b-clean` as
+**Recommendation (leg 2, consolidated; see the verifier sections below:
+leg 3 fixes the false credit, leg 4 the left-out notes; n1b-clean is now 5
+worse / 71 better): promote nothing. Keep `n1b-clean` as
 the candidate** (the uninterrupted run `reproduce.sh` makes; within a point of
 `n1b` everywhere). No candidate passes the rule "beats Basic Pitch across
 chains with no regression": every one beats it on every "played as written"
@@ -285,6 +286,111 @@ writes `plans/ml/results/`). A run that was stopped and resumed draws different
 windows after the resume than an uninterrupted one, and GPU arithmetic is not
 bit-exact: expect the same table within a point or two, not the same file.
 
+### Rang on, not played (card #119, leg 4, 2026-11-20): left-out notes caught
+
+**Recommendation: do not promote yet; n1b-clean stays the candidate, Basic
+Pitch stays the default.** Against Basic Pitch's re-made baseline, n1b-clean
+is now **5 worse / 71 better** (was 14 worse): every "left-out note caught"
+cell passes (pooled 82 to 92% against Basic Pitch's 86%), with no rise in
+false credit or in "a wrong pitch counted right". The 5 left are not about
+ringing strings (below); 0 worse is not met, so no promotion.
+
+What was wrong. The 9 worse cells were all on the verifier's soft path (no
+attack in the note's window): a left-out chord, sweep note or palm-muted
+note while the same pitch rang on from the stroke before. n1b-clean hears
+the ringing (pre 0.8 to 1.0, act 0.6 to 1.0) and shows no start (rise 0.01
+to 0.1 on DI, 0.1 to 0.45 on phone chains); the verifier had no path from
+that evidence to "No", only to "couldn't tell". Basic Pitch's "missed" there
+is mic deafness: on the DI it says "couldn't tell" for the same notes.
+So the fix needs the verifier to ask it, not only the model to answer it.
+
+The rule (`verifier.rs`, `RANG_ON_*`, 9284a763; reviewed by an independent
+opus reviewer, its 2 bugs and 4 risks fixed): on the soft path, a note whose
+pitch was plainly sounding before (>= 0.28 and >= 0.7 of its own level) with
+its own "just started" under 0.10 (a chord tone: chord unstruck by the strum
+rule) is No when the last written note of that pitch (unbent) started 0.25 s
+or more before, is not still written to sound, and no note 1 to 4 semitones
+away is written in between. The guards come from GuitarSet: without them it
+called 66 played notes missed (funk repeats on one string 0.1 to 0.19 s
+apart: "picked wrongly declined" 2.5 to 2.9%); with them 0.1 point.
+
+The model side (all fine-tuned from n1b-clean, 6 to 8k steps, anchor 0.5,
+seed 20261119; `config.json`): `n1c` hard negatives (onset loss x4 on
+held/ringing frames, x2 on re-strikes, x3 around dead strings); `n1d` arch
+`c`, attack features (rise of each harmonic-stack bin over the frame before
+and the loudest of three before, 4.8k weights, starts exactly at n1b-clean)
+with re-strikes x6; `n1e` = n1d + octave-ghost negatives x4. On validation
+they halve the onset on ringing frames (GuitarSet 0.062 to 0.03 to 0.046) and
+n1d raises re-strike recall (0.75 to 0.81), but none is better than
+n1b-clean where it counts (table): more played notes called missed on
+GuitarSet (2.7 to 2.8% against 2.6) and a worse key/chord engine cell.
+n1b-clean already separates a new start from a ringing string well enough
+once the verifier asks with the stroke-before guard.
+
+Fast bench (all chains pooled, %; "now" = the rule above, n1c to n1e
+measured with it before the review fixes, which moved no fast-bench cell
+of n1b-clean) and GuitarSet player 05 (held out):
+
+Fast bench, all chains pooled (%):
+
+| | n | BP, leg 3 | BP, now | n1b-clean, leg 3 | n1b-clean, now | n1c | n1d | n1e |
+|---|---|---|---|---|---|---|---|---|
+| left-out note caught | 707 | 85 | 86 | 82 | 92 | 92 | 92 | 92 |
+| left-out chord tone caught | 42 | 33 | 38 | 2 | 45 | 50 | 45 | 50 |
+| left-out sweep note caught | 35 | 43 | 51 | 6 | 83 | 80 | 86 | 83 |
+| left-out palm-muted note caught | 49 | 41 | 41 | 39 | 92 | 92 | 92 | 90 |
+| **left-out note counted heard** | 707 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **left-out chord tone counted heard** | 42 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **dead chord tone counted heard** | 14 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| chord tones confirmed | 168 | 57 | 57 | 99 | 99 | 99 | 99 | 96 |
+| slid-to notes confirmed | 28 | 75 | 75 | 100 | 100 | 100 | 100 | 100 |
+| picked confirmed | 1897 | 100 | 100 | 100 | 100 | 100 | 100 | 100 |
+| **a wrong pitch counted right** (verifier) | 805 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| **a wrong pitch counted right** (final grade) | 798 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| key/chord engine, DI strummed, inside precision | 350 to 489 | 98.9 | 98.9 | 96.5 | 96.5 | 95.9 | 92.6 | 95.6 |
+
+GuitarSet player 05, held out, pooled (%):
+
+| | n | BP, leg 3 | BP, now | n1b-clean, leg 3 | n1b-clean, now | n1c | n1d | n1e |
+|---|---|---|---|---|---|---|---|---|
+| picked confirmed | 6926 | 91.0 | 91.0 | 90.9 | 90.9 | 90.7 | 90.9 | 90.9 |
+| picked wrongly declined | 6926 | 2.5 | 2.5 | 2.5 | 2.6 | 2.8 | 2.7 | 2.8 |
+| chord tones confirmed | 10504 | 82.7 | 82.7 | 88.3 | 88.3 | 88.3 | 88.9 | 87.5 |
+| chord tones wrongly declined | 10504 | 3.9 | 3.9 | 3.7 | 3.7 | 3.6 | 3.7 | 4.9 |
+| left-out note caught | 2466 | 87.6 | 87.6 | 90.5 | 90.5 | 90.8 | 90.7 | 90.7 |
+| **left-out note counted heard** | 2466 | 0.9 | 0.9 | 0.7 | 0.7 | 0.6 | 0.7 | 0.7 |
+| **a wrong pitch counted right** (verifier) | 1144 | 1.0 | 1.0 | 0.5 | 0.5 | 0.4 | 0.4 | 0.5 |
+
+
+What still fails for n1b-clean (5 of 1,704 gated metrics):
+
+- `good|{laptop_noisy,laptop_reverb,phone_agc,phone_mic}|slide_to|verifier_scatter_ms`
+  (n=4 each): a measurement artefact. The spread is over the notes the
+  verifier confirms; Basic Pitch confirms 1 to 3 of the 4 slid-to notes on
+  those chains (spread over one note is 0), n1b-clean all 4. Where both
+  confirm a note, the times are the same frame (arrivals 50 to 76 ms after
+  the written start, the slides' own lengths), except one note one frame
+  (11.6 ms) earlier. No model can pass it without confirming fewer slides.
+  The gate would have to compare the notes both confirm (owner's call).
+- `harmony|di|strummed|inside_precision` 98.9 to 96.5% (n=461; the key/chord
+  engine, off by default): all 16 false "inside" notes on the DI are
+  octave-up ghosts of a strummed string (F4 over an F chord with F2/F3, A4
+  over A3), decoded by `harmony/notes.rs` from onset peaks >= 0.5. Octave
+  negatives in training (n1e) did not move it (the bench's synth timbre is
+  not the training synth's). It is the free-play decoder's cell, M7's to
+  weigh; a decode-side octave check is the likelier fix.
+
+Five guitar (agreement, phone against its own DI, F1): BP 86.9, n1b-clean
+91.3, n1c 91.3, n1d 91.2, n1e 91.6 (laptop 86.2, 91.1, 91.1, 91.0, 91.4).
+Rule cost: Basic Pitch 0 worse, GuitarSet unchanged; the verifier tests
+cover rang-on, a trace of a start, a quick repeat, a unison held by another
+note, a legato return and a weak capture.
+
+Reproduce: `tools/ml/scripts/bench_candidate.sh <onnx> <tag>`, then
+`python -m tools.ml.scripts.table119 <label>=<fast dir>,<gs05 dir> ...`.
+Per-note pre/rise/attack were read with a local debug patch (not committed;
+`VerifiedNote` gets a `#[serde(skip)]` field and `notes.jsonl` a `dbg`).
+
 ### T1, the technique classifier: trained and measured (leg 2)
 
 Per onset, 46 ms before to 140 ms after, log mel, a CNN (`train/t1.py`, width
@@ -335,6 +441,26 @@ gestures, not a different player. Before it reaches a player it needs a second
 player's real legato: the owner corpus (card #85) or AG-PT-set. Not wired into
 the verifier (that is M4/M6's, and needs an export to NNEF and a cost
 measurement; 1.5 MB ONNX at `~/projects/.models/yames-ml/t1b/t1b.onnx`).
+
+**Leg 4 (card #117): a second player and the cost on a phone core.**
+
+- AG-PT-set (Zenodo 10159492, CC BY 4.0; 7 players, 7 acoustic steel-string
+  guitars through built-in pickups, a domain T1 never saw), every labelled
+  onset, scoring only (`tools/ml/scripts/agpt_t1.py`; tables:
+  `results/t1b-agpt.md`). Picked (14,884 onsets): recall 89% pooled (73 to
+  94% per player), **called legato at p >= 0.9: 2 of 14,884 (0.01%)**, 0 for
+  six of the seven players. Palm mute recall 67% (39 to 81%; mostly taken for
+  harmonic), harmonics 90%. At p >= 0.9 it answers 37% of onsets, 96.8% right.
+  The set labels no legato (its hammer-on takes have no onset labels; an
+  unscored look: 17.5% "picked" and 3.9% "hammer" at p >= 0.9 of 10,836
+  detected onsets, which start with a picked note each), so "legato called
+  picked" on a second player is still open: that needs the owner corpus
+  (card #85). Audio: `~/projects/.datasets/ag-pt/` (not in git).
+- NNEF and cost (`tools/t1-nnef`: ONNX to NNEF, checked on tract, max diff
+  0, 1.50 MB archive): one onset window through tract on one thread, three
+  runs each, load 7 to 9: **A725 (phone mid core) 1.55 ms an onset**, X925
+  0.60 ms; load 18 to 22 ms. At 4 onsets a second that is 0.37 s per minute
+  of audio on a mid phone, an eighth of Basic Pitch's 2.9 s.
 
 ## C. Wiring: done
 
