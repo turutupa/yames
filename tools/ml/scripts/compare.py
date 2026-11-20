@@ -1,4 +1,4 @@
-"""Two bench runs side by side: `python -m tools.ml.scripts.compare <base dir> <cand dir> [--all]`.
+"""Two bench runs side by side: `python -m tools.ml.scripts.compare <base dir> <cand dir> [--all | --rows | --line | --gs | --md]`.
 
 Prints the note-model metrics (group|chain|kind|metric) that moved, in points,
 and a per-chain summary of the cells the note model is trained for.
@@ -36,6 +36,26 @@ if "--line" in sys.argv:  # the cells that decide, pooled over chains
 if "--brief" in sys.argv:  # pooled over chains only, one line
     pooled = [(k.split("|", 2)[2].replace("|all|", "|") if False else k, b, c) for k, b, c, n in rows if k.split("|")[1] == "all"]
     print("; ".join(f"{k.replace('|all|', '|')} {b * (1 if 'ms' in k else 100):.0f}>{c * (1 if 'ms' in k else 100):.0f}" for k, b, c in pooled))
+    sys.exit(0)
+if "--md" in sys.argv:  # the before/after table for PROGRESS.md: every technique and chain, base>cand in %
+    chains = ["all"] + sorted({k.split("|")[1] for k in base} - {"all"})
+    kinds = sorted({k.split("|")[2] for k in base} - {"all"})
+    ROWS = [("confirmed", "good", kinds, "verifier_yes"), ("wrongly declined", "good", kinds, "verifier_no"),
+            ("left-out note caught", "omitted", ["all", "chord_tone"], "verifier_caught"), ("left-out note counted heard", "omitted", ["all", "chord_tone"], "verifier_yes"),
+            ("wrong pitch caught", "wrong", ["all"], "verifier_caught"), ("a wrong pitch counted right (verifier)", "wrong", ["all"] + kinds, "verifier_yes"),
+            ("a wrong pitch counted right (final grade)", "wrong", ["all"], "final_right"), ("dead chord tone counted heard", "dead", ["chord_tone"], "verifier_yes"),
+            ("weak legato confirmed", "weak", ["hammer", "pull", "tap"], "verifier_yes")]
+    print("| what | kind | n | " + " | ".join(chains) + " |\n|---|---|---|" + "---|" * len(chains))
+    for label, g, ks, metric in ROWS:
+        for kind in ks:
+            if f"{g}|all|{kind}|{metric}" not in base:
+                continue
+            cells = []
+            for ch in chains:
+                k = f"{g}|{ch}|{kind}|{metric}"
+                b, c = base.get(k, {}).get("value"), cand.get(k, {}).get("value")
+                cells.append("-" if b is None or c is None else (f"{100 * b:.0f}" if round(100 * b) == round(100 * c) else f"**{100 * b:.0f}>{100 * c:.0f}**"))
+            print(f"| {label} | {kind} | {base[f'{g}|all|{kind}|{metric}'].get('n')} | " + " | ".join(cells) + " |")
     sys.exit(0)
 chains = ["all", "di", "di_gain", "laptop_mic", "phone_mic", "phone_agc", "laptop_noisy", "laptop_reverb"]
 CELLS = [("good", "chord_tone", "verifier_yes"), ("good", "chord_tone", "verifier_no"), ("good", "slide_to", "verifier_yes"), ("good", "palm_mute", "verifier_yes"),

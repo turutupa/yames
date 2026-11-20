@@ -1,0 +1,223 @@
+"""Train T1 (`tools/ml/t1.py`): `python -m tools.ml.train.t1 --run t1`.
+
+One example is one labelled onset: 46 ms before it to 140 ms after, from any
+recording of its take, with the onset time moved by up to 12 ms either way
+(the app will ask at the time its own detector heard, not at the label).
+Classes are drawn evenly; a class that has real recordings (Guitar-TECHS:
+picked, palm mute, harmonic) takes `--real` of its examples from them.
+
+An onset is left out when another one of a DIFFERENT class starts within
+40 ms of it (the window would hold two answers), and when it is a dead note.
+
+Resumable and stoppable like `train/n1.py`. `--eval` prints the confusion
+tables of the saved checkpoint (validation takes; Guitar-TECHS P3, held out)
+and writes them to `<run>/eval.json`.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import pathlib
+import signal
+import time
+
+import numpy as np
+import torch
+import torch.nn.functional as F
+
+from .. import t1
+from ..factory import store
+from ..factory.takes import CLASSES
+
+MODELS = pathlib.Path(os.environ.get("YAMES_ML_MODELS", pathlib.Path.home() / "projects/.models/yames-ml"))
+SETS = ("synth-v1", "techs-v1")
+NEAR = 0.040
+JITTER = 0.012
+
+
+def onsets(reader: store.Reader, split: str):
+    """(item index, onset second, class) for every usable onset of `split`."""
+    by_take = {}
+    for tid, take in enumerate(reader.takes):
+        if take["split"] != split:
+            continue
+        ev = sorted((n["on"][0][0], n["cls"]) for n in take["notes"] if n.get("on") and n.get("cls") is not None and n["cls"] >= 0)
+        ts = np.array([e[0] for e in ev])
+        keep = []
+        for k, (t, c) in enumerate(ev):
+            lo, hi = np.searchsorted(ts, t - NEAR), np.searchsorted(ts, t + NEAR)
+            if all(ev[j][1] == c for j in range(lo, hi)):
+                keep.append((t, c))
+        by_take[tid] = keep
+    out = []
+    for i, it in enumerate(reader.items):
+        for t, c in by_take.get(it["take"], ()):
+            if t * store.RATE + t1.WINDOW < it["samples"]:
+                out.append((i, t, c))
+    return out
+
+
+class Onsets(torch.utils.data.Dataset):
+    def __init__(self, split: str, length: int, seed: int, real: float = 0.3, balanced: bool = True):
+        self.readers = [store.Reader(s) for s in SETS]
+        self.rows = []  # (set, item, t, cls)
+        for k, r in enumerate(self.readers):
+            self.rows += [(k, i, t, c) for i, t, c in onsets(r, split)]
+        cls = np.array([r[3] for r in self.rows])
+        src = np.array([r[0] for r in self.rows])
+        self.pool = {(c, k): np.flatnonzero((cls == c) & (src == k)) for c in range(len(CLASSES)) for k in range(len(SETS))}
+        self.length, self.seed, self.real, self.balanced = length, seed, real, balanced
+
+    def __len__(self):
+        return self.length if self.balanced else len(self.rows)
+
+    def chain(self, row):
+        return self.readers[row[0]].items[row[1]]["chain"].get("kind", "?")
+
+    def window(self, row, shift: float, gain: float):
+        k, i, t, c = row
+        r = self.readers[k]
+        it = r.items[i]
+        s0 = int(round((t + shift) * store.RATE)) - t1.PRE
+        a, b = max(0, s0), min(it["samples"], s0 + t1.WINDOW)
+        x = np.zeros(t1.WINDOW, np.float32)
+        if b > a:
+            x[a - s0:b - s0] = r.audio[it["offset"] + a:it["offset"] + b].astype(np.float32) / 32768.0
+        return torch.from_numpy(x * gain), c
+
+    def __getitem__(self, idx):
+        if not self.balanced:
+            return self.window(self.rows[idx], 0.0, 1.0)
+        rng = np.random.default_rng((self.seed, idx))
+        c = int(rng.integers(len(CLASSES)))
+        k = 1 if (len(self.pool[(c, 1)]) and rng.random() < self.real) or not len(self.pool[(c, 0)]) else 0
+        row = self.rows[int(rng.choice(self.pool[(c, k)]))]
+        return self.window(row, float(rng.uniform(-JITTER, JITTER)), float(rng.uniform(0.25, 1.0)))
+
+
+def confusion(model, ds, dev, batch=512, workers=6, limit=None):
+    """rows: true class; columns: answer. Also per chain, and at a 0.9 threshold."""
+    n = len(CLASSES)
+    idx = np.arange(len(ds.rows))
+    if limit and len(idx) > limit:
+        idx = np.random.default_rng(7).choice(idx, limit, replace=False)
+    sub = torch.utils.data.Subset(ds, idx.tolist())
+    conf, sure = {}, {}
+    k = 0
+    with torch.no_grad():
+        for x, y in torch.utils.data.DataLoader(sub, batch_size=batch, num_workers=workers):
+            p = torch.softmax(model(x.to(dev)), -1).cpu().numpy()
+            for j in range(len(y)):
+                row = ds.rows[idx[k]]; k += 1
+                key = SETS[row[0]] + "|" + ds.chain(row)
+                for kk in (key, SETS[row[0]] + "|all"):
+                    conf.setdefault(kk, np.zeros((n, n), int))[int(y[j]), int(p[j].argmax())] += 1
+                    if p[j].max() >= 0.9:
+                        sure.setdefault(kk, np.zeros((n, n), int))[int(y[j]), int(p[j].argmax())] += 1
+    return {"conf": {k: v.tolist() for k, v in conf.items()}, "sure": {k: v.tolist() for k, v in sure.items()}}
+
+
+def table(res, key):
+    """Markdown: recall, precision, and at 0.9 how often it answers and how often that answer is right."""
+    c, s = np.array(res["conf"][key]), np.array(res["sure"].get(key, np.zeros((len(CLASSES),) * 2)))
+    lines = [f"`{key}`: {int(c.sum())} onsets, {100 * np.trace(c) / max(1, c.sum()):.1f}% right", "",
+             "| played | n | recall | precision | answers at 0.9 | right when it answers | most often taken for |", "|---|---|---|---|---|---|---|"]
+    for i, name in enumerate(CLASSES):
+        if c[i].sum() == 0:
+            continue
+        off = c[i].copy(); off[i] = 0
+        other = f"{CLASSES[int(off.argmax())]} ({100 * off.max() / c[i].sum():.0f}%)" if off.max() else "-"
+        said = s[:, i].sum()
+        lines.append(f"| {name} | {c[i].sum()} | {100 * c[i, i] / c[i].sum():.0f}% | {100 * c[i, i] / max(1, c[:, i].sum()):.0f}% | {100 * s[i].sum() / c[i].sum():.0f}% | "
+                     f"{100 * s[i, i] / max(1, s[i].sum()):.0f}% | {other} |")
+    return "\n".join(lines)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--run", required=True)
+    ap.add_argument("--width", type=int, default=40)
+    ap.add_argument("--steps", type=int, default=20000)
+    ap.add_argument("--batch", type=int, default=128)
+    ap.add_argument("--lr", type=float, default=2e-3)
+    ap.add_argument("--real", type=float, default=0.3)
+    ap.add_argument("--seed", type=int, default=20261119)
+    ap.add_argument("--workers", type=int, default=7)
+    ap.add_argument("--eval-every", type=int, default=2000)
+    ap.add_argument("--eval", action="store_true")
+    a = ap.parse_args()
+    out = MODELS / a.run
+    out.mkdir(parents=True, exist_ok=True)
+    torch.manual_seed(a.seed)
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    model = t1.T1(a.width).to(dev)
+    opt = torch.optim.AdamW(model.net.parameters(), lr=a.lr, weight_decay=1e-3)
+    step = 0
+    ckpt = out / "ckpt.pt"
+    if ckpt.exists():
+        s = torch.load(str(ckpt), map_location=dev, weights_only=False)
+        model.net.load_state_dict(s["net"]); opt.load_state_dict(s["opt"]); step = s["step"]
+        print("resumed at step", step, flush=True)
+
+    if a.eval:
+        model.eval()
+        res = {}
+        for split in ("val", "heldout"):
+            ds = Onsets(split, 0, 0, balanced=False)
+            if ds.rows:  # Guitar-TECHS P3 (held out) is music only: no technique labels there yet
+                res[split] = confusion(model, ds, dev, workers=a.workers, limit=60000)
+        json.dump({"step": step, "classes": CLASSES, **res}, open(out / "eval.json", "w"))
+        for split in res:
+            for key in sorted(res[split]["conf"]):
+                print(f"\n### {split}: " + table(res[split], key))
+        return
+
+    json.dump({**vars(a), "sets": SETS, "device": dev, "torch": torch.__version__}, open(out / "config.json", "w"), indent=1)
+
+    def save():
+        tmp = out / "ckpt.tmp"
+        torch.save({"net": model.net.state_dict(), "opt": opt.state_dict(), "step": step, "width": a.width, "args": vars(a)}, str(tmp))
+        os.replace(tmp, ckpt)
+
+    stop = {"now": False}
+    signal.signal(signal.SIGTERM, lambda *_: stop.update(now=True))
+    train = Onsets("train", a.eval_every * a.batch, a.seed, real=a.real)
+    val = Onsets("val", 0, 0, balanced=False)
+    t0 = time.time()
+    log = open(out / "train.jsonl", "a")
+    while step < a.steps and not stop["now"]:
+        train.seed = a.seed + step
+        model.train()
+        losses = []
+        for x, y in torch.utils.data.DataLoader(train, batch_size=a.batch, num_workers=a.workers, drop_last=True):
+            if step >= a.steps or stop["now"]:
+                break
+            x, y = x.to(dev), y.to(dev)
+            for g in opt.param_groups:
+                g["lr"] = a.lr * min(1.0, (step + 1) / 300) * 0.5 * (1 + np.cos(np.pi * step / a.steps))
+            loss = F.cross_entropy(model(x), y, label_smoothing=0.05)
+            opt.zero_grad(set_to_none=True)
+            loss.backward()
+            opt.step()
+            step += 1
+            losses.append(loss.item())
+        save()
+        model.eval()
+        res = confusion(model, val, dev, workers=a.workers, limit=20000)
+        acc = {k: round(float(np.trace(np.array(v)) / max(1, np.sum(v))), 4) for k, v in res["conf"].items() if k.endswith("|all")}
+        recall = {k: [round(float(np.array(v)[i, i] / max(1, np.sum(v[i]))), 3) for i in range(len(CLASSES))] for k, v in res["conf"].items() if k.endswith("|all")}
+        rec = {"step": step, "train_loss": round(float(np.mean(losses)), 4) if losses else None, "minutes": round((time.time() - t0) / 60, 1), "val_acc": acc, "val_recall": recall}
+        log.write(json.dumps(rec) + "\n"); log.flush()
+        print(json.dumps(rec), flush=True)
+    save()
+    if step >= a.steps:
+        t1.export(t1.load(ckpt), out / f"{a.run}.onnx")
+        (out / "done").write_text(str(step))
+        print("done", flush=True)
+    else:
+        print("stopped at step", step, "- run the same command to resume", flush=True)
+
+
+if __name__ == "__main__":
+    main()
