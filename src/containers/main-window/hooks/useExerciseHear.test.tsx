@@ -8,7 +8,11 @@ import { act, renderHook } from "@testing-library/react";
 
 const calls: string[] = [];
 const ended: { jam: (() => void) | null } = { jam: null };
-const slow: { load: null | (() => Promise<void>) } = { load: null };
+const slow: {
+  load: null | (() => Promise<void>);
+  play: null | (() => Promise<void>);
+  clear: null | (() => Promise<void>);
+} = { load: null, play: null, clear: null };
 
 vi.mock("../../../ipc", async () => {
   // The real gate: `setPlaying(true)` tells it a Start is on its way, as `ipc.ts` does.
@@ -21,7 +25,7 @@ vi.mock("../../../ipc", async () => {
     setPlaying: vi.fn((on: boolean) => {
       calls.push(`setPlaying(${on})`);
       if (on) gate.soundStarting();
-      return Promise.resolve();
+      return on && slow.play ? slow.play() : Promise.resolve();
     }),
     loadSong: vi.fn(() => {
       calls.push("loadSong");
@@ -33,7 +37,7 @@ vi.mock("../../../ipc", async () => {
     }),
     clearSong: vi.fn(() => {
       calls.push("clearSong");
-      return Promise.resolve();
+      return slow.clear ? slow.clear() : Promise.resolve();
     }),
     clearScoreSchedule: vi.fn(() => {
       calls.push("clearScoreSchedule");
@@ -56,11 +60,11 @@ vi.mock("../../../ipc", async () => {
   };
 });
 
-import { HEAR_BOUND_MS, useExerciseHear } from "./useExerciseHear";
+import { HEAR_BOUND_MS, HEAR_LET_GO_MS, HEAR_START_MS, useExerciseHear } from "./useExerciseHear";
 import type { ExerciseHearInput } from "./useExerciseHear";
 import { soundStarting } from "../../../soundGate";
 import { buildListenDemo } from "../../../session/listenDemo";
-import { __resetHearHoldForTests, hearHeld, whenHearFree } from "../../../session/hearHold";
+import { __resetHearHoldForTests, hearClaim, hearHeld, whenHearFree } from "../../../session/hearHold";
 import { ALT } from "../../../session/testKit";
 
 const EXERCISE = ALT.steps[0].exercises[0];
@@ -110,6 +114,8 @@ beforeEach(() => {
   calls.length = 0;
   ended.jam = null;
   slow.load = null;
+  slow.play = null;
+  slow.clear = null;
   __resetHearHoldForTests();
 });
 
@@ -289,5 +295,191 @@ describe("useExerciseHear: the hold", () => {
     await flush();
     expect(free).toBe(true);
     expect(hearHeld()).toBe(false);
+  });
+});
+
+/** With the clock faked: `ms` on, every promise behind it run. */
+async function advance(ms: number) {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms);
+  });
+}
+
+async function fakeClock() {
+  // Loaded before the clock is faked, so the press's dynamic import answers in microtasks.
+  await import("../../../songs/import");
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+}
+
+describe("useExerciseHear: another starter claims the engine (hear1b, M1)", () => {
+  it("while its load is in flight: it lets go as a cut, and the claim answers only once the late load is cleared", async () => {
+    let answer: () => void = () => {};
+    slow.load = () => new Promise<void>((r) => (answer = r));
+    const { hook, flush } = setup();
+    act(() => hook.result.current.press("a", SOURCE));
+    await flush();
+    calls.length = 0;
+    // What `ipc.ts` does before the Jam's table, a ramp's start, the click's Play.
+    let claimed = false;
+    const box: { claim: Promise<void> | null } = { claim: null };
+    act(() => {
+      box.claim = hearClaim();
+    });
+    expect(box.claim).not.toBeNull();
+    void box.claim!.then(() => (claimed = true));
+    // A cut: the claimant owns the transport, only the song goes.
+    expect(calls).toEqual(["clearSong"]);
+    await flush();
+    expect(claimed).toBe(false);
+    await act(async () => answer());
+    await flush();
+    expect(claimed).toBe(true);
+    // The load that landed after the first clear went again, before the claimant's send.
+    expect(calls.filter((c) => c === "clearSong")).toHaveLength(2);
+    expect(calls).not.toContain("setPlaying(true)");
+    expect(calls).not.toContain("setPlaying(false)");
+    expect(hook.result.current.chipFor("a")).toBe("hear");
+  });
+
+  it("while it plays: only its song goes, then the claimant sends", async () => {
+    const { flush, playing } = setup();
+    await playing();
+    calls.length = 0;
+    let claimed = false;
+    act(() => {
+      void hearClaim()!.then(() => (claimed = true));
+    });
+    await flush();
+    expect(calls).toEqual(["clearSong", "gate(off,now)"]);
+    expect(claimed).toBe(true);
+  });
+
+  it("with no preview out a claim is nothing: the send leaves at once", () => {
+    setup();
+    expect(hearClaim()).toBeNull();
+    expect(calls).toEqual([]);
+  });
+});
+
+describe("useExerciseHear: the hold always goes (hear1b, M2)", () => {
+  it("a load that never answers: stopped by the deadline from the press, let go, and the chip works again", async () => {
+    await fakeClock();
+    slow.load = () => new Promise<void>(() => {});
+    const { hook } = setup();
+    act(() => hook.result.current.press("a", SOURCE));
+    await advance(0);
+    expect(calls).toContain("loadSong");
+    calls.length = 0;
+    await advance(HEAR_START_MS - 10);
+    expect(calls).toEqual([]);
+    await advance(10);
+    expect(calls).toEqual(["setPlaying(false)", "clearSong"]);
+    expect(hearHeld()).toBe(true);
+    await advance(HEAR_LET_GO_MS);
+    expect(hearHeld()).toBe(false);
+    expect(hook.result.current.chipFor("a")).toBe("hear");
+    expect(hook.result.current.chipFor("b")).toBe("hear");
+    // And a new press plays: the stuck send no longer blocks the hook's line.
+    slow.load = null;
+    calls.length = 0;
+    act(() => hook.result.current.press("b", SOURCE));
+    await advance(0);
+    expect(calls).toContain("setPlaying(true)");
+  });
+
+  it("a Start that never answers: the same deadline", async () => {
+    await fakeClock();
+    slow.play = () => new Promise<void>(() => {});
+    const { hook } = setup();
+    act(() => hook.result.current.press("a", SOURCE));
+    await advance(HEAR_START_MS + HEAR_LET_GO_MS);
+    expect(hearHeld()).toBe(false);
+    expect(hook.result.current.chipFor("a")).toBe("hear");
+  });
+
+  it("a stop whose clear never answers: a Session's prepare waits HEAR_LET_GO_MS at most, and no stray clear follows", async () => {
+    await fakeClock();
+    const { hook, set } = setup();
+    act(() => hook.result.current.press("a", SOURCE));
+    await advance(0);
+    set({ isPlaying: true });
+    let answer: () => void = () => {};
+    slow.clear = () => new Promise<void>((r) => (answer = r));
+    // Loaded before: a late answer would have cleared it again.
+    let free = false;
+    set({ view: "session" });
+    void whenHearFree().then(() => (free = true));
+    set({ isPlaying: false });
+    await advance(HEAR_LET_GO_MS - 1);
+    expect(free).toBe(false);
+    await advance(1);
+    expect(free).toBe(true);
+    calls.length = 0;
+    slow.clear = null;
+    await act(async () => answer());
+    await advance(0);
+    expect(calls).not.toContain("clearSong");
+  });
+
+  it("a start whose IPC fails: it stops, lets go, and the chip is back", async () => {
+    slow.play = () => Promise.reject(new Error("no stream"));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { hook, flush } = setup();
+    act(() => hook.result.current.press("a", SOURCE));
+    await flush();
+    expect(calls).toContain("clearSong");
+    expect(hearHeld()).toBe(false);
+    expect(hook.result.current.chipFor("a")).toBe("hear");
+    slow.play = null;
+    slow.load = () => Promise.reject(new Error("bad song"));
+    calls.length = 0;
+    act(() => hook.result.current.press("a", SOURCE));
+    await flush();
+    expect(calls).not.toContain("setPlaying(true)");
+    expect(calls).toContain("clearSong");
+    expect(hearHeld()).toBe(false);
+    warn.mockRestore();
+  });
+
+  it("a lost transport stop: no dead chip is left once the deadline passes (L4)", async () => {
+    await fakeClock();
+    const { hook, set } = setup();
+    act(() => hook.result.current.press("a", SOURCE));
+    await advance(0);
+    set({ isPlaying: true });
+    act(() => hook.result.current.press("a", SOURCE));
+    await advance(0);
+    // The engine never says it stopped: a "Hear it" that does nothing would sit here.
+    expect(hook.result.current.chipFor("a")).toBe("hear");
+    await advance(HEAR_LET_GO_MS);
+    // The transport is someone's now: nothing offered while it sounds.
+    expect(hook.result.current.chipFor("a")).toBeNull();
+  });
+});
+
+describe("useExerciseHear: the review's small ones (hear1b)", () => {
+  it("a Start from elsewhere the engine has not reported yet: a press is refused (L1)", async () => {
+    const { hook, flush, set } = setup();
+    act(() => soundStarting());
+    act(() => hook.result.current.press("a", SOURCE));
+    await flush();
+    expect(calls).toEqual([]);
+    expect(hearHeld()).toBe(false);
+    // Reported (playing, then stopped): presses again.
+    set({ isPlaying: true });
+    set({ isPlaying: false });
+    act(() => hook.result.current.press("a", SOURCE));
+    await flush();
+    expect(calls).toContain("loadSong");
+  });
+
+  it("another key's press while it plays does nothing (L3)", async () => {
+    const { hook, flush, playing } = setup();
+    await playing();
+    calls.length = 0;
+    act(() => hook.result.current.press("b", SOURCE));
+    await flush();
+    expect(calls).toEqual([]);
+    expect(hook.result.current.chipFor("a")).toBe("stop");
   });
 });
