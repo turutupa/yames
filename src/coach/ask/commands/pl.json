@@ -194,5 +194,17 @@
     },
     "barFrom": ["od"],
     "barPlace": ["# takcie", "# taktu"]
+  },
+  "finisher": {
+    "this": [
+      "zrób z tego jamu mój finał", "zrób z tego jamu finał", "zrób z tego jamu dzisiejszy finał", "zrób z tego jamu mój dzisiejszy finał",
+      "zrób z tego mój finał", "zrób z tego finał", "ustaw ten jam jako mój finał", "ustaw ten jam jako finał",
+      "ustaw ten jam jako dzisiejszy finał", "użyj tego jamu jako finału", "użyj tego jamu na finał", "wybierz ten jam na finał",
+      "wybierz ten jam jako mój finał", "zakończ tym jamem", "skończ tym jamem", "zakończ dziś tym jamem"
+    ],
+    "named": [
+      "zrób z # mój finał", "zrób z # finał", "zrób z # dzisiejszy finał", "ustaw # jako mój finał",
+      "ustaw # jako finał", "użyj # jako finał", "wybierz # na finał", "zakończ jamem #"
+    ]
   }
 }

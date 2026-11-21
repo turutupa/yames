@@ -192,5 +192,17 @@
     },
     "fret": ["case #", "# case", "frette #", "# frette"],
     "numberSuffixes": ["e", "ème", "eme"]
+  },
+  "finisher": {
+    "this": [
+      "fais de ce jam mon final", "fais de ce jam le final", "fais de ce jam le final d'aujourd'hui", "fais de ce jam mon final d'aujourd'hui",
+      "fais de ceci mon final", "prends ce jam comme final", "prends ce jam comme mon final", "utilise ce jam comme final",
+      "utilise ce jam comme mon final", "mets ce jam en final", "termine avec ce jam", "finis avec ce jam",
+      "termine par ce jam", "finis par ce jam", "termine avec ceci"
+    ],
+    "named": [
+      "fais de # mon final", "fais de # le final", "fais de # le final d'aujourd'hui", "utilise # comme final",
+      "utilise # comme mon final", "mets # en final", "termine avec le jam #", "finis avec le jam #"
+    ]
   }
 }

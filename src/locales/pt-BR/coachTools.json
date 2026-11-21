@@ -35,7 +35,12 @@
       "makeExercise": "{{what}} foi adicionado a Meus exercícios.",
       "makeExerciseAdding": "Adicionando {{what}} a Meus exercícios…",
       "undoMakeExercise": "Foi tirado de Meus exercícios.",
-      "undoMakeExerciseDoing": "Tirando de Meus exercícios…"
+      "undoMakeExerciseDoing": "Tirando de Meus exercícios…",
+      "makeFinisher": "{{jam}} é o final de hoje: a última parte da sua sessão, sem nota.",
+      "makeFinisherShort": "{{jam}} é o final de hoje. Hoje são {{minutes}} minutos, e um final vem aos {{slot}}: escolha {{slot}} minutos para tocá-lo.",
+      "makeFinisherDoing": "Fazendo de {{jam}} o final de hoje…",
+      "undoMakeFinisher": "O final de hoje voltou a ser como antes.",
+      "undoMakeFinisherDoing": "Devolvendo o final de hoje ao que era…"
     },
     "propose": {
       "goTo": "Abrir {{screen}}?",
@@ -68,7 +73,10 @@
       "setGoal": "Guardar como sua meta: “{{to}}”",
       "setGoalFrom": "Mudar sua meta de “{{from}}” para “{{to}}”",
       "makeExercise": "Adicione a Meus exercícios",
-      "undoMakeExercise": "Tire de Meus exercícios"
+      "undoMakeExercise": "Tire de Meus exercícios",
+      "makeFinisher": "Faça de {{jam}} o final de hoje: a última parte da sessão de hoje, sem nota",
+      "makeFinisherReplaces": "Faça de {{jam}} o final de hoje no lugar de {{before}}: a última parte da sessão de hoje, sem nota",
+      "undoMakeFinisher": "Deixe o final de hoje como estava"
     },
     "stops": {
       "click": "O clique para.",
@@ -110,8 +118,10 @@
       "twoClicks": "Dois cliques por tempo",
       "oneClick": "Um clique por tempo",
       "openSettings": "Abrir Ajustes · {{section}}",
-      "showBars": "Mostrar compassos {{from}} a {{to}}"
+      "showBars": "Mostrar compassos {{from}} a {{to}}",
+      "makeFinisher": "Fazer deste o meu final"
     },
+    "finisherTag": "Final de hoje",
     "verb": {
       "start": "Começar",
       "play": "Tocar",
@@ -222,6 +232,17 @@
         },
         "tooManyNotes_many": "Uma passada precisa de {{count}} compassos.",
         "tooFewNotes_many": "São poucas notas para tantos compassos: elas preenchem {{count}} compassos."
+      },
+      "finisher": {
+        "noJam": "Diga qual jam, ou abra uma antes em Jam.",
+        "already": "{{jam}} já é o final de hoje.",
+        "unreadable": "Não foi possível ler o final de hoje agora, então nada foi alterado.",
+        "failed": "Não foi possível salvar o final de hoje agora, então nada foi alterado.",
+        "undo": {
+          "gone": "O final de hoje mudou desde então, por isso ficou como está.",
+          "unreadable": "Não foi possível ler o final de hoje agora, então nada foi devolvido.",
+          "failed": "Não foi possível salvar o final de hoje agora, então continua como está."
+        }
       }
     },
     "yours": {

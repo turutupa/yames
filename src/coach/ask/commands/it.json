@@ -193,5 +193,17 @@
       "words": ["e"],
       "rootAfter": ["in", "di", "su"]
     }
+  },
+  "finisher": {
+    "this": [
+      "fai di questo jam il mio finale", "fai di questo jam il finale", "fai di questo jam il finale di oggi", "fai di questo jam il mio finale di oggi",
+      "fai di questo il mio finale", "fai di questo il finale", "usa questo jam come mio finale", "usa questo jam come finale",
+      "usa questo jam per il finale", "usa questo come finale", "metti questo jam come finale", "metti questo jam come mio finale",
+      "chiudi con questo jam", "finisci con questo jam", "concludi con questo jam", "chiudi con questo"
+    ],
+    "named": [
+      "fai di # il mio finale", "fai di # il finale", "fai di # il finale di oggi", "usa # come finale",
+      "usa # come mio finale", "metti # come finale", "chiudi con la jam #", "finisci con la jam #"
+    ]
   }
 }
