@@ -1,7 +1,7 @@
 # Leg rules1c: the typed never-list rules, third round (`/tmp/coach-orch/rules1b-review.md`)
 
-Branch `coach-rules1` (worktree `/home/dgx-delgado/yames-coach-rules1`); `coach` merged first (4a merge commit on
-top of 0a5d4a19). Logs `/tmp/coach-rules1/rules1c-*`.
+Branch `coach-rules1` (worktree `/home/dgx-delgado/yames-coach-rules1`); `coach` (ff2788fb) merged first, on top
+of 0a5d4a19. Logs `/tmp/coach-rules1/rules1c-*`.
 
 ## Try lines yourself (item 5)
 
@@ -69,7 +69,18 @@ Known, not in the table:
 
 ## Gates
 
-(see below; filled as they finish)
+All after `git merge coach` (coach at ff2788fb), on dfd8b0a3:
+- `npx tsc --noEmit`: pass (coach-rules1c-tsc).
+- Ask suites (`src/coach/ask`, askTyped, askTools): pass (coach-rules1c-ask-2). The first run (coach-rules1c-ask,
+  `/tmp/coach-rules1/rules1c-ask.log`) caught "öffne Noten" becoming a call; fixed (a note of music is "about").
+- `npm run test`: 52208 passed; `TabStage.render.test.tsx` (known, symlink) and `ToolCoach.test.tsx` "hides the
+  note when the next run starts" failed in a run with vitest worker RPC timeouts (load); ToolCoach alone passes
+  (coach-rules1c-toolcoach). Not in this leg's files. Log `/tmp/coach-rules1/rules1c-test.log`.
+- `npm run build`: pass (coach-rules1c-build).
+- Layout `ask ask-tools ask-typed` (the filter also takes `ask-cards`), `--workers=4`, lock coach-layout: 58
+  passed, 2 ask-cards tests timed out (a typed "How far is the pass mark?" card, a chip click) on a loaded queue
+  (`/tmp/coach-rules1/rules1c-layout.log`); the router passes those lines on (tryer, `try-cards.txt`), and
+  `ask-cards.spec.ts` alone passes 4 of 4 (coach-rules1c-layout-cards).
 
 ## Chain figures
 
