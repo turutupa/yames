@@ -2088,7 +2088,8 @@ body[data-sheet-maximized] .rail {
    c2a2 changed nothing on the context bar. The word stays for a screen reader
    and in the button's title. */
 @container presetbar (max-width: 150px) {
-  .preset-save-btn .preset-save-btn-label {
+  /* Not on a phone: its bar has rules of its own (the name says what is on the stage). */
+  .main-window:not(.is-mobile) .preset-save-btn .preset-save-btn-label {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -2097,15 +2098,15 @@ body[data-sheet-maximized] .rail {
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .preset-save-btn {
+  .main-window:not(.is-mobile) .preset-save-btn {
     position: relative;
     flex: none;
     justify-content: center;
     padding-inline: 8px;
   }
   /* "Unsaved metronome" had a sliver of its first letter left: the lit tab
-     says which mode this is (as on a phone), the button says the state. */
-  .preset-active-name--unsaved {
+     says which mode this is, the button says the state. */
+  .main-window:not(.is-mobile) .preset-active-name--unsaved {
     display: none;
   }
 }
