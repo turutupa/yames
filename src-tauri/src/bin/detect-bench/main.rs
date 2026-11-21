@@ -35,11 +35,11 @@ use harness::{run_take, Job, Options};
 
 const USAGE: &str = "\
 usage:
-  detect-bench run [--fast | --full] [--chains a,b,..] [--dir <folder>]... [--only <substr>]
+  detect-bench run [--fast | --full | --suite dead-strings] [--chains a,b,..] [--dir <folder>]... [--only <substr>]
                    [--out <dir>] [--notes] [--jobs N] [--no-model]
                    [--check] [--update-baseline] [--baseline <file>]
   detect-bench replay <audio> [--job <sidecar.json>] [--out <dir>] [--no-model]
-  detect-bench render <out-dir> [--fast | --full] [--chains a,b,..] [--only <substr>]
+  detect-bench render <out-dir> [--fast | --full | --suite dead-strings] [--chains a,b,..] [--only <substr>]
   detect-bench cost [--seconds N] [--runtime tract|ort]
   detect-bench parity [--fast | --full] [--chains a,b,..] [--only <substr>] [--a tract] [--b ort]
   detect-bench harmony --guitarset <dir> [--limit N] [--jobs N] [--out <dir>]
@@ -149,9 +149,20 @@ fn collect_cases(args: &mut Args) -> Result<(Vec<Case>, String, Vec<String>), St
     };
     let only = args.value("--only");
     let dirs = args.values("--dir");
+    let suite = args.value("--suite");
     let mut cases = Vec::new();
     let mode_name;
-    if dirs.is_empty() {
+    if let Some(suite) = suite {
+        // a suite of its own: its own Takes, cells and baseline (MEASURE.md)
+        if suite != "dead-strings" || !dirs.is_empty() {
+            return Err(format!("unknown suite `{suite}` (there is `dead-strings`, without --dir)"));
+        }
+        mode_name = suite;
+        cases = cases::dead_strings(&Mode { fast: !full, chains: chains.clone() });
+        if let Some(o) = &only {
+            cases.retain(|c| c.meta.name.contains(o.as_str()));
+        }
+    } else if dirs.is_empty() {
         mode_name = if full { "full" } else { "fast" }.to_string();
         let packs = repo_root().join("src/paths/packs");
         cases = cases::synthetic(&packs, &Mode { fast: !full, chains: chains.clone() })?;
@@ -189,7 +200,7 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
     let has_model = model::compiled() && !no_model;
     // The free-play engine's cases (M7): synthetic runs only, and they need
     // the note model, so a `--no-model` run and its baseline have none.
-    let harmony_chains: Vec<String> = if mode_name == "recordings" || !has_model { Vec::new() } else if chains.is_empty() { synth::CHAINS.iter().map(|c| c.to_string()).collect() } else { chains.clone() };
+    let harmony_chains: Vec<String> = if mode_name == "recordings" || mode_name == "dead-strings" || !has_model { Vec::new() } else if chains.is_empty() { synth::CHAINS.iter().map(|c| c.to_string()).collect() } else { chains.clone() };
     let want_harmony = !harmony_chains.is_empty() && only.as_deref().is_none_or(|o| "harmony".contains(o) || o.contains("harmony"));
     if cases.is_empty() && !want_harmony {
         return Err("no Takes to run".into());

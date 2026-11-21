@@ -288,7 +288,7 @@ fn scatter(v: &mut [f64]) -> f64 {
 pub fn verifier_times(rows: &[Row]) -> BTreeMap<String, BTreeMap<u32, f64>> {
     let mut out: BTreeMap<String, BTreeMap<u32, f64>> = BTreeMap::new();
     let mut repeated = std::collections::BTreeSet::new();
-    for r in rows.iter().filter(|r| r.style == "good" && r.fault.is_none() && r.kind != "chord_tone") {
+    for r in rows.iter().filter(|r| r.style == "good" && r.fault.is_none() && !r.kind.starts_with("chord_tone")) {
         if let (Some(t), Some(truth)) = (r.verifier_t, r.t_played) {
             // a tenth of a millisecond: the file stays small, the spread does not move
             if out.entry(r.take.clone()).or_default().insert(r.note_id, ((t - truth) * 10_000.0).round() / 10.0).is_some() {
@@ -350,7 +350,7 @@ pub fn metrics(rows: &[Row], takes: &[TakeRow], has_verifier: bool) -> BTreeMap<
         for (name, get) in [("onset_scatter_ms", (|r: &Row| r.onset_t) as fn(&Row) -> Option<f64>), ("verifier_scatter_ms", |r: &Row| r.verifier_t)] {
             let errs: Vec<(&Row, f64)> = rs
                 .iter()
-                .filter(|r| r.style == "good" && r.fault.is_none() && r.kind != "chord_tone")
+                .filter(|r| r.style == "good" && r.fault.is_none() && !r.kind.starts_with("chord_tone"))
                 .filter_map(|r| Some((*r, (get(r)? - r.t_played?) * 1000.0)))
                 .collect();
             if errs.len() < 4 {
@@ -369,7 +369,7 @@ pub fn metrics(rows: &[Row], takes: &[TakeRow], has_verifier: bool) -> BTreeMap<
         // left in (+25 ms) or taken out twice (-25 ms) shows here whatever the
         // pitch verdicts happen to do.
         for (name, get) in [("lookup_bias_ms", (|r: &Row| r.onset_t) as fn(&Row) -> Option<f64>), ("cut_bias_ms", |r: &Row| r.cut_t)] {
-            for r in rs.iter().filter(|r| r.style == "good" && r.fault.is_none() && r.kind != "chord_tone" && r.kind != "slide_to") {
+            for r in rs.iter().filter(|r| r.style == "good" && r.fault.is_none() && !r.kind.starts_with("chord_tone") && r.kind != "slide_to") {
                 if let (Some(t), Some(truth)) = (get(r), r.t_played) {
                     acc.bias(format!("good|{}|all|{name}", r.chain), (t - truth) * 1000.0);
                     acc.bias(format!("good|all|all|{name}"), (t - truth) * 1000.0);
@@ -379,7 +379,7 @@ pub fn metrics(rows: &[Row], takes: &[TakeRow], has_verifier: bool) -> BTreeMap<
     }
     // Bends and vibrato read as curves (M5). Only notes the matcher heard are
     // read, so `read` says how many got a reading at all.
-    for r in rows.iter().filter(|r| r.present && r.kind != "chord_tone") {
+    for r in rows.iter().filter(|r| r.present && !r.kind.starts_with("chord_tone")) {
         for chain in [r.chain.as_str(), "all"] {
             let good = r.style == "good" && r.fault.is_none();
             if r.bend_written > 0.0 {
@@ -428,11 +428,11 @@ pub fn metrics(rows: &[Row], takes: &[TakeRow], has_verifier: bool) -> BTreeMap<
             match (r.style.as_str(), r.fault.as_deref()) {
                 ("good", None) if r.present => {
                     put("good", r.kind, "onset_heard", r.onset == "hit", Better::Higher);
-                    if r.kind != "chord_tone" {
+                    if !r.kind.starts_with("chord_tone") {
                         put("good", r.kind, "pitch_right", r.pitch == Some("right"), Better::Info);
                         put("good", r.kind, "pitch_wrong", matches!(r.pitch, Some("wrong") | Some("octave")), Better::Lower);
                     }
-                    if has_verifier && r.kind != "chord_tone" {
+                    if has_verifier && !r.kind.starts_with("chord_tone") {
                         put("good", r.kind, "final_right", r.r#final == Some("right"), Better::Higher);
                         put("good", r.kind, "final_wrong", matches!(r.r#final, Some("wrong") | Some("octave")), Better::Lower);
                     }
@@ -463,11 +463,11 @@ pub fn metrics(rows: &[Row], takes: &[TakeRow], has_verifier: bool) -> BTreeMap<
                 }
                 (_, Some("wrong")) => {
                     for kind in [r.kind, "all"] {
-                        if r.kind != "chord_tone" {
+                        if !r.kind.starts_with("chord_tone") {
                             put("wrong", kind, "pitch_right", r.pitch == Some("right"), Better::Lower);
                             put("wrong", kind, "pitch_caught", matches!(r.pitch, Some("wrong") | Some("octave")), Better::Info);
                         }
-                        if has_verifier && r.kind != "chord_tone" {
+                        if has_verifier && !r.kind.starts_with("chord_tone") {
                             put("wrong", kind, "final_right", r.r#final == Some("right"), Better::Lower);
                             put("wrong", kind, "final_caught", matches!(r.r#final, Some("wrong") | Some("octave")), Better::Higher);
                         }
@@ -481,6 +481,30 @@ pub fn metrics(rows: &[Row], takes: &[TakeRow], has_verifier: bool) -> BTreeMap<
                 (_, Some("dead")) if has_verifier => {
                     put("dead", r.kind, "verifier_yes", v == Some(Heard::Yes), Better::Lower);
                     put("dead", r.kind, "verifier_caught", v == Some(Heard::No), Better::Info);
+                }
+                _ => {}
+            }
+        }
+    }
+    // The dead-string suite's two kinds pooled (`--suite dead-strings`)
+    for r in rows.iter().filter(|r| r.kind.starts_with("chord_tone_")) {
+        let v = r.verifier;
+        for chain in [r.chain.as_str(), "all"] {
+            let mut put = |group: &str, metric: &str, hit: bool, better: Better| {
+                acc.share(format!("{group}|{chain}|chord_tone_any|{metric}"), hit, better);
+            };
+            match (r.style.as_str(), r.fault.as_deref()) {
+                ("good", None) if r.present => {
+                    put("good", "onset_heard", r.onset == "hit", Better::Higher);
+                    if has_verifier {
+                        put("good", "verifier_yes", v == Some(Heard::Yes), Better::Higher);
+                        put("good", "verifier_unsure", v == Some(Heard::Unsure), Better::Info);
+                        put("good", "verifier_no", matches!(v, Some(Heard::No) | Some(Heard::Wrong)), Better::Lower);
+                    }
+                }
+                (_, Some("dead")) if has_verifier => {
+                    put("dead", "verifier_yes", v == Some(Heard::Yes), Better::Lower);
+                    put("dead", "verifier_caught", v == Some(Heard::No), Better::Info);
                 }
                 _ => {}
             }
@@ -771,6 +795,11 @@ pub fn markdown(about: &serde_json::Value, metrics: &BTreeMap<String, Metric>, t
         table(&mut s, "A wrong pitch confirmed by the verifier", "Lower is better.", metrics, "wrong", "verifier_yes", &kk, chains);
         table(&mut s, "A wrong pitch caught by the verifier", "Called wrong or not sounded.", metrics, "wrong", "verifier_caught", &kk, chains);
         table(&mut s, "A dead string in a chord confirmed by the verifier", "Lower is better.", metrics, "dead", "verifier_yes", &["chord_tone"], chains);
+        let ds: &[&str] = &["chord_tone_octave", "chord_tone_plain", "chord_tone_any"];
+        table(&mut s, "Dead-string suite: a dead string confirmed by the verifier", "Lower is better. `octave`: another string of the shape sounds this pitch's octave.", metrics, "dead", "verifier_yes", ds, chains);
+        table(&mut s, "Dead-string suite: a dead string called not sounded", "The rest are couldn't-tell.", metrics, "dead", "verifier_caught", ds, chains);
+        table(&mut s, "Dead-string suite: the same shapes played clean, confirmed", "Higher is better.", metrics, "good", "verifier_yes", ds, chains);
+        table(&mut s, "Dead-string suite: the same shapes played clean, wrongly declined", "Lower is better.", metrics, "good", "verifier_no", ds, chains);
         s.push_str("## Weak legato (a tenth of a pick's strength)\n\n");
         table(&mut s, "Confirmed by the verifier", "Information: a hammer-on this weak arguably should read as weak.", metrics, "weak", "verifier_yes", k, chains);
     }
