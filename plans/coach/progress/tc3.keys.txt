@@ -1,0 +1,179 @@
+# tc3: every toolTips.json key this leg changed (en + 14 locales), its group, and what fires it.
+# G = src/coach/gatekeeper.ts. Groups: 1 = credited a hand / limb / drum or instructed the body;
+# 2 = the lines tc2b left (generic.check_in.neutral.5; drums.fatigue.encouragement.1 is cut with group 3);
+# 3 = fatigue: nothing fires it (no detector; only tests force it). Instrument slots cut (80 keys,
+# listed below as CUT, not in the key list), generic's reduced to 9 plain break tips with no measurement.
+# A sentence says no more than its trigger measures. The onset stream is one stream: no hand, limb or drum.
+
+catalog.generic.session_start_cold.neutral.1  # g1; not fired in production; a greeting, states nothing measured
+catalog.generic.accuracy_drop.encouragement.0  # g1; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before (two evaluations running)
+catalog.generic.accuracy_drop.encouragement.5  # g1; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before (two evaluations running)
+catalog.generic.accuracy_drop.neutral.5  # g1; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before (two evaluations running)
+catalog.generic.rushing_trend.encouragement.0  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.generic.rushing_trend.encouragement.1  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.generic.rushing_trend.encouragement.4  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.generic.rushing_trend.encouragement.5  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.generic.rushing_trend.neutral.7  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.generic.rushing_trend.correction.4  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.generic.dragging_trend.encouragement.0  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.generic.dragging_trend.encouragement.1  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.generic.dragging_trend.encouragement.3  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.generic.dragging_trend.neutral.5  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.generic.dragging_trend.correction.1  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.generic.dragging_trend.correction.7  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.generic.personal_best_streak.correction.3  # g1; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.generic.personal_best_streak.correction.4  # g1; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.generic.recovery.encouragement.6  # g1; not fired in production (union only, G:288); line kept to what a recovery would mean
+catalog.generic.tempo_milestone.encouragement.4  # g1; not fired in production (G:292); the line states only the BPM in {bpmLow}
+catalog.generic.tempo_milestone.correction.7  # g1; not fired in production (G:292); the line states only the BPM in {bpmLow}
+catalog.generic.low_confidence.encouragement.7  # g1; G:1308-1359 mean calibration confidence of the last 32 beats < 0.5 for 30 s
+catalog.generic.boundary_signal_a.encouragement.5  # g1; useToolCoach.ts:872-1004 the player changed BPM / preset / meter / grouping / instrument ({change})
+catalog.generic.boundary_signal_b.encouragement.7  # g1; not fired as a tip in production; Rust ends a segment after 30 s played then 4 s of silence (timing.rs:260)
+catalog.generic.grid_discontinuity.neutral.3  # g1; timing.rs:2438-2462 grid correlation was >= 0.7, then <= 0.3 for 4 beats
+catalog.generic.ic_spacing_drift.neutral.1  # g1; useSegmentCoach.ts:241-243 at segment end, gaps between onsets uneven (IC < 0.70) with placement >= 0.75
+catalog.generic.check_in.neutral.5  # g2; G:1283-1295 five minutes since the coach last spoke
+catalog.drums.session_start_cold.neutral.0  # g1; not fired in production; a greeting, states nothing measured
+catalog.drums.session_start_cold.neutral.2  # g1; not fired in production; a greeting, states nothing measured
+catalog.drums.session_start_cold.neutral.5  # g1; not fired in production; a greeting, states nothing measured
+catalog.drums.session_start_returning.neutral.1  # g1; last session's score and BPM ({lastScore}, {lastBpm})
+catalog.drums.accuracy_drop.correction.0  # g1; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before (two evaluations running)
+catalog.drums.accuracy_drop.correction.2  # g1; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before (two evaluations running)
+catalog.drums.accuracy_drop.correction.4  # g1; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before (two evaluations running)
+catalog.drums.accuracy_drop.correction.6  # g1; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before (two evaluations running)
+catalog.drums.accuracy_drop.correction.7  # g1; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before (two evaluations running)
+catalog.drums.rushing_trend.correction.0  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.drums.rushing_trend.correction.1  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.drums.rushing_trend.correction.2  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.drums.rushing_trend.correction.3  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.drums.rushing_trend.correction.4  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.drums.rushing_trend.correction.7  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.drums.dragging_trend.correction.0  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.drums.dragging_trend.correction.1  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.drums.dragging_trend.correction.5  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.drums.personal_best_streak.encouragement.0  # g1; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.drums.personal_best_streak.encouragement.3  # g1; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.drums.personal_best_streak.encouragement.7  # g1; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.drums.new_band_locked.encouragement.0  # g1; G:1229-1281 hit rate of the last 16 beats >= 85% held 60 s inside one 10-BPM band
+catalog.drums.new_band_locked.encouragement.3  # g1; G:1229-1281 hit rate of the last 16 beats >= 85% held 60 s inside one 10-BPM band
+catalog.drums.recovery.encouragement.1  # g1; not fired in production (union only, G:288); line kept to what a recovery would mean
+catalog.drums.recovery.encouragement.2  # g1; not fired in production (union only, G:288); line kept to what a recovery would mean
+catalog.drums.recovery.encouragement.5  # g1; not fired in production (union only, G:288); line kept to what a recovery would mean
+catalog.drums.recovery.encouragement.6  # g1; not fired in production (union only, G:288); line kept to what a recovery would mean
+catalog.drums.recovery_confirmed.encouragement.2  # g1; G:1216-1227 after accuracy_drop, a trailing streak of 3+ non-miss beats
+catalog.drums.tempo_milestone.encouragement.1  # g1; not fired in production (G:292); the line states only the BPM in {bpmLow}
+catalog.drums.tempo_milestone.encouragement.6  # g1; not fired in production (G:292); the line states only the BPM in {bpmLow}
+catalog.drums.ramp_complete.neutral.1  # g1; useToolCoach.ts:374-401 a drill ramp ended at its target ({startBpm} -> {endBpm}); nothing about how it was played
+catalog.drums.ramp_complete.neutral.2  # g1; useToolCoach.ts:374-401 a drill ramp ended at its target ({startBpm} -> {endBpm}); nothing about how it was played
+catalog.drums.check_in.neutral.1  # g1; G:1283-1295 five minutes since the coach last spoke
+catalog.electric-guitar.session_start_cold.neutral.3  # g1; not fired in production; a greeting, states nothing measured
+catalog.electric-guitar.session_start_cold.neutral.5  # g1; not fired in production; a greeting, states nothing measured
+catalog.electric-guitar.accuracy_drop.correction.0  # g1; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before (two evaluations running)
+catalog.electric-guitar.rushing_trend.neutral.0  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.electric-guitar.rushing_trend.correction.1  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.electric-guitar.rushing_trend.correction.5  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.electric-guitar.rushing_trend.correction.6  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.electric-guitar.dragging_trend.correction.1  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.electric-guitar.dragging_trend.correction.6  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.electric-guitar.personal_best_streak.encouragement.3  # g1; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.electric-guitar.new_band_locked.encouragement.0  # g1; G:1229-1281 hit rate of the last 16 beats >= 85% held 60 s inside one 10-BPM band
+catalog.electric-guitar.new_band_locked.encouragement.1  # g1; G:1229-1281 hit rate of the last 16 beats >= 85% held 60 s inside one 10-BPM band
+catalog.electric-guitar.recovery.encouragement.0  # g1; not fired in production (union only, G:288); line kept to what a recovery would mean
+catalog.electric-guitar.recovery.encouragement.1  # g1; not fired in production (union only, G:288); line kept to what a recovery would mean
+catalog.electric-guitar.recovery.encouragement.4  # g1; not fired in production (union only, G:288); line kept to what a recovery would mean
+catalog.electric-guitar.recovery.encouragement.5  # g1; not fired in production (union only, G:288); line kept to what a recovery would mean
+catalog.electric-guitar.tempo_milestone.encouragement.3  # g1; not fired in production (G:292); the line states only the BPM in {bpmLow}
+catalog.electric-guitar.ramp_complete.neutral.1  # g1; useToolCoach.ts:374-401 a drill ramp ended at its target ({startBpm} -> {endBpm}); nothing about how it was played
+catalog.electric-guitar.ic_spacing_drift.neutral.1  # g1; useSegmentCoach.ts:241-243 at segment end, gaps between onsets uneven (IC < 0.70) with placement >= 0.75
+catalog.acoustic-guitar.session_start_cold.neutral.3  # g1; not fired in production; a greeting, states nothing measured
+catalog.acoustic-guitar.session_start_cold.neutral.5  # g1; not fired in production; a greeting, states nothing measured
+catalog.acoustic-guitar.accuracy_drop.correction.0  # g1; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before (two evaluations running)
+catalog.acoustic-guitar.accuracy_drop.correction.6  # g1; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before (two evaluations running)
+catalog.acoustic-guitar.rushing_trend.neutral.1  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.acoustic-guitar.rushing_trend.correction.0  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.acoustic-guitar.rushing_trend.correction.1  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.acoustic-guitar.rushing_trend.correction.5  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.acoustic-guitar.rushing_trend.correction.6  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.acoustic-guitar.dragging_trend.neutral.1  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.acoustic-guitar.dragging_trend.correction.1  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.acoustic-guitar.dragging_trend.correction.6  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.acoustic-guitar.personal_best_streak.encouragement.3  # g1; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.acoustic-guitar.recovery.encouragement.1  # g1; not fired in production (union only, G:288); line kept to what a recovery would mean
+catalog.acoustic-guitar.recovery.encouragement.4  # g1; not fired in production (union only, G:288); line kept to what a recovery would mean
+catalog.acoustic-guitar.recovery.encouragement.5  # g1; not fired in production (union only, G:288); line kept to what a recovery would mean
+catalog.acoustic-guitar.pace_coaching.neutral.1  # g1; useRealtimeTips.ts:101-111,176-195 this band's median score < 70 over 3+ past sessions; suggests 10 BPM lower
+catalog.acoustic-guitar.grid_discontinuity.neutral.3  # g1; timing.rs:2438-2462 grid correlation was >= 0.7, then <= 0.3 for 4 beats
+catalog.acoustic-guitar.ic_spacing_drift.neutral.1  # g1; useSegmentCoach.ts:241-243 at segment end, gaps between onsets uneven (IC < 0.70) with placement >= 0.75
+catalog.bass.session_start_cold.neutral.2  # g1; not fired in production; a greeting, states nothing measured
+catalog.bass.session_start_cold.neutral.3  # g1; not fired in production; a greeting, states nothing measured
+catalog.bass.session_start_cold.neutral.5  # g1; not fired in production; a greeting, states nothing measured
+catalog.bass.accuracy_drop.correction.0  # g1; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before (two evaluations running)
+catalog.bass.rushing_trend.neutral.0  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.bass.rushing_trend.correction.0  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.bass.rushing_trend.correction.1  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.bass.rushing_trend.correction.4  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.bass.rushing_trend.correction.6  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.bass.dragging_trend.correction.1  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.bass.dragging_trend.correction.2  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.bass.dragging_trend.correction.7  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.bass.personal_best_streak.encouragement.4  # g1; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.bass.new_band_locked.encouragement.3  # g1; G:1229-1281 hit rate of the last 16 beats >= 85% held 60 s inside one 10-BPM band
+catalog.bass.recovery.encouragement.3  # g1; not fired in production (union only, G:288); line kept to what a recovery would mean
+catalog.bass.recovery.encouragement.5  # g1; not fired in production (union only, G:288); line kept to what a recovery would mean
+catalog.bass.muddy_hits.neutral.0  # g1; useSegmentCoach.ts:199-211 at segment end, onset confidence (amplitude over noise, peak sharpness) < 0.70 with hit ratio >= 0.85
+catalog.bass.muddy_hits.neutral.1  # g1; useSegmentCoach.ts:199-211 at segment end, onset confidence (amplitude over noise, peak sharpness) < 0.70 with hit ratio >= 0.85
+catalog.bass.ic_spacing_drift.neutral.1  # g1; useSegmentCoach.ts:241-243 at segment end, gaps between onsets uneven (IC < 0.70) with placement >= 0.75
+catalog.piano.session_start_cold.neutral.1  # g1; not fired in production; a greeting, states nothing measured
+catalog.piano.session_start_cold.neutral.3  # g1; not fired in production; a greeting, states nothing measured
+catalog.piano.session_start_cold.neutral.5  # g1; not fired in production; a greeting, states nothing measured
+catalog.piano.accuracy_drop.correction.0  # g1; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before (two evaluations running)
+catalog.piano.accuracy_drop.correction.1  # g1; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before (two evaluations running)
+catalog.piano.accuracy_drop.correction.2  # g1; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before (two evaluations running)
+catalog.piano.accuracy_drop.correction.3  # g1; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before (two evaluations running)
+catalog.piano.accuracy_drop.correction.4  # g1; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before (two evaluations running)
+catalog.piano.accuracy_drop.correction.5  # g1; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before (two evaluations running)
+catalog.piano.accuracy_drop.correction.6  # g1; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before (two evaluations running)
+catalog.piano.rushing_trend.neutral.0  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.piano.rushing_trend.neutral.2  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.piano.rushing_trend.correction.0  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.piano.rushing_trend.correction.5  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.piano.rushing_trend.correction.6  # g1; G:1037-1079 mean offset of the last 16 hits < -5 ms (early), the 16 before >= -2 ms
+catalog.piano.dragging_trend.neutral.0  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.piano.dragging_trend.neutral.2  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.piano.dragging_trend.correction.0  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.piano.dragging_trend.correction.1  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.piano.dragging_trend.correction.6  # g1; G:1082-1105 mean offset of the last 16 hits > +5 ms (late), the 16 before <= +2 ms
+catalog.piano.personal_best_streak.encouragement.0  # g1; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.piano.personal_best_streak.encouragement.1  # g1; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.piano.personal_best_streak.encouragement.3  # g1; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.piano.personal_best_streak.encouragement.5  # g1; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.piano.new_band_locked.encouragement.0  # g1; G:1229-1281 hit rate of the last 16 beats >= 85% held 60 s inside one 10-BPM band
+catalog.piano.new_band_locked.encouragement.1  # g1; G:1229-1281 hit rate of the last 16 beats >= 85% held 60 s inside one 10-BPM band
+catalog.piano.new_band_locked.encouragement.3  # g1; G:1229-1281 hit rate of the last 16 beats >= 85% held 60 s inside one 10-BPM band
+catalog.piano.new_band_locked.encouragement.6  # g1; G:1229-1281 hit rate of the last 16 beats >= 85% held 60 s inside one 10-BPM band
+catalog.piano.recovery.encouragement.0  # g1; not fired in production (union only, G:288); line kept to what a recovery would mean
+catalog.piano.recovery.encouragement.1  # g1; not fired in production (union only, G:288); line kept to what a recovery would mean
+catalog.piano.recovery.encouragement.4  # g1; not fired in production (union only, G:288); line kept to what a recovery would mean
+catalog.piano.recovery_confirmed.encouragement.1  # g1; G:1216-1227 after accuracy_drop, a trailing streak of 3+ non-miss beats
+catalog.piano.tempo_milestone.encouragement.0  # g1; not fired in production (G:292); the line states only the BPM in {bpmLow}
+catalog.piano.tempo_milestone.encouragement.1  # g1; not fired in production (G:292); the line states only the BPM in {bpmLow}
+catalog.piano.tempo_milestone.encouragement.2  # g1; not fired in production (G:292); the line states only the BPM in {bpmLow}
+catalog.piano.tempo_milestone.encouragement.3  # g1; not fired in production (G:292); the line states only the BPM in {bpmLow}
+catalog.piano.ramp_complete.neutral.0  # g1; useToolCoach.ts:374-401 a drill ramp ended at its target ({startBpm} -> {endBpm}); nothing about how it was played
+catalog.piano.ramp_complete.neutral.2  # g1; useToolCoach.ts:374-401 a drill ramp ended at its target ({startBpm} -> {endBpm}); nothing about how it was played
+catalog.piano.pace_coaching.neutral.1  # g1; useRealtimeTips.ts:101-111,176-195 this band's median score < 70 over 3+ past sessions; suggests 10 BPM lower
+catalog.piano.muddy_hits.neutral.0  # g1; useSegmentCoach.ts:199-211 at segment end, onset confidence (amplitude over noise, peak sharpness) < 0.70 with hit ratio >= 0.85
+catalog.piano.grid_discontinuity.neutral.2  # g1; timing.rs:2438-2462 grid correlation was >= 0.7, then <= 0.3 for 4 beats
+catalog.piano.ic_spacing_drift.neutral.1  # g1; useSegmentCoach.ts:241-243 at segment end, gaps between onsets uneven (IC < 0.70) with placement >= 0.75
+catalog.piano.boundary_signal_b.neutral.1  # g1; not fired as a tip in production; Rust ends a segment after 30 s played then 4 s of silence (timing.rs:260)
+catalog.generic.fatigue.encouragement.0  # g3; nothing fires it: a plain break tip, no measurement, no body
+catalog.generic.fatigue.encouragement.1  # g3; nothing fires it: a plain break tip, no measurement, no body
+catalog.generic.fatigue.encouragement.2  # g3; nothing fires it: a plain break tip, no measurement, no body
+catalog.generic.fatigue.neutral.0  # g3; nothing fires it: a plain break tip, no measurement, no body
+catalog.generic.fatigue.neutral.1  # g3; nothing fires it: a plain break tip, no measurement, no body
+catalog.generic.fatigue.neutral.2  # g3; nothing fires it: a plain break tip, no measurement, no body
+catalog.generic.fatigue.correction.0  # g3; nothing fires it: a plain break tip, no measurement, no body
+catalog.generic.fatigue.correction.1  # g3; nothing fires it: a plain break tip, no measurement, no body
+catalog.generic.fatigue.correction.2  # g3; nothing fires it: a plain break tip, no measurement, no body
+
+# CUT (removed in every locale): catalog.generic.fatigue.{encouragement,neutral,correction}.3-7 (15),
+# catalog.{drums,electric-guitar,acoustic-guitar,bass,piano}.fatigue.* (80).

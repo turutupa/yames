@@ -68,8 +68,12 @@ const SECTIONS = ["generic", "defaultMode", "proMode", "words", "electric-guitar
 
 describe("toolTips: every locale has English's slots, variants and placeholders", () => {
   const enLeaves = leaves(en);
-  it("English has the 1,305 lines of the catalogue and its 13 words", () => {
-    expect(enLeaves.length).toBe(1318);
+  // Leg tc3: 1,305 -> 1,210 lines. The five instruments' `fatigue` slots are
+  // cut (80 lines) and generic's goes from 24 lines to 9 plain break tips
+  // (15 cut):
+  // nothing in the app detects fatigue, so no line may sound as if it did.
+  it("English has the 1,210 lines of the catalogue and its 13 words", () => {
+    expect(enLeaves.length).toBe(1223);
   });
   for (const lang of langs) {
     it(`${lang}`, () => {
@@ -254,6 +258,35 @@ const BODY_WORD =
 const STAMINA_PER_MINUTE =
   /\bminute \{staminaMinutes\}|\{staminaMinutes\}[- ]minute (mark|point)|\b(around|at|past|after|by) (the )?minute\b|\bat this tempo\b/i;
 
+/**
+ * A hand, a limb or the body, anywhere in the catalogue (leg tc3). The app
+ * hears one stream of onsets and times it against the click: it cannot tell
+ * which hand, foot or finger played a note, so no line credits one ("Picking
+ * hand is landing before the click", "Left and right re-synced"), and no line
+ * instructs the body ("breathe", "stay loose", "tap your foot", "drop your
+ * hands to your lap"). Music may breathe: "let the pulse breathe" is allowed;
+ * "take the numbers loosely" is not about the body.
+ */
+const HAND_BODY =
+  /\b(hands?|fingers?|fingertips?|wrists?|arms?|forearms?|elbows?|shoulders?|palms?|thumbs?|feet|foot|legs?|limbs?|body|grip\w*|muscles?|relax\w*|loose|loosen\w*|breath|breaths|breather|breathing)\b|(?<!\blet(ting)? (it|the \w+) )\bbreathe\b|\b(left|right) and (left|right)\b/i;
+/**
+ * A drum of the kit named as the one that rushed, dragged or locked (leg
+ * tc3): kick, snare and hi-hat are one onset stream to the app, as the limbs
+ * that play them are. An instruction naming a drum ("play just the kick") is
+ * fine; a timing claim about one is not.
+ */
+const DRUM_VOICE =
+  /\b(kick|snare|hi-?hat|hat)(-snare)?('s| is| are) (rushing|racing|dragging|drifting|behind|ahead|pushing|lagging|leading|locked|lock|held)\b|\bkick-snare (lock|relationship|locked)\b|\bkick held\b|\btracking the kick\b|\bkick's got\b|\bthe kick, the hat\b/i;
+/**
+ * The `fatigue` slot (leg tc3, the owner's rule of 2026-11-21): nothing in
+ * the app detects fatigue (the gatekeeper has no detector; only tests force
+ * the scenario), so its lines are plain break tips. None says what was played
+ * ("misses are up", "same tempo, falling accuracy") or what the player seems
+ * to feel, and only `generic` has the slot.
+ */
+const FATIGUE_DETECT =
+  /\b(you seem|seems?|sounds? like|you're getting|getting|same tempo|accuracy|misses|scores?|slipping|dropping|falling|drifting)\b|\bminutes?\b/i;
+
 /** A pitch word in a line about timing ("a half-step earlier"). */
 const PITCH_WORD = /\bhalf[- ]steps?\b|\bwhole[- ]steps?\b|\bsemitones?\b/i;
 const TIMING_SCENARIO = /^(rushing|dragging|rushing_trend|dragging_trend|bias_only|oscillating|grid_lost|grid_discontinuity|pace_coaching|ic_placement_drift|ic_spacing_drift|accuracy_drop|recovery)$/;
@@ -263,7 +296,8 @@ const GUITAR_WORD = /\bpick(ing)? attack\b|\bpick hand\b|\bstrum/i;
 // Empty since leg tc1 (2026-11-21), which reworded the 42 lines this lint and
 // the second readers caught (plans/coach/progress/tc1.md); leg tc2 widened it
 // to BODY_STATE and the break slots' BODY_WORD and reworded the 98 lines those
-// caught (plans/coach/progress/tc2.md). A new hit is a line to reword, not a
+// caught (plans/coach/progress/tc2.md); leg tc3 added HAND_BODY, DRUM_VOICE
+// and FATIGUE_DETECT, reworded 169 lines and cut 95 (tc3.md). A new hit is a line to reword, not a
 // line to list here.
 const LINT_KNOWN: string[] = [];
 
@@ -277,6 +311,9 @@ describe("toolTips: the English honesty lint", () => {
         // catalog.<vocabulary>.<scenario>... and <overlay>.generic.<scenario>...
         const [, vocabulary, scenario] = p.split(".");
         if (BODY_STATE.test(s)) return true;
+        if (HAND_BODY.test(s)) return true;
+        if (vocabulary === "drums" && DRUM_VOICE.test(s)) return true;
+        if (scenario === "fatigue" && (vocabulary !== "generic" || FATIGUE_DETECT.test(s))) return true;
         if (BREAK_SCENARIO.test(scenario) && BODY_WORD.test(s)) return true;
         if (scenario === "stamina" && STAMINA_PER_MINUTE.test(s)) return true;
         if (TIMING_SCENARIO.test(scenario) && PITCH_WORD.test(s)) return true;
@@ -318,5 +355,36 @@ describe("toolTips: the English honesty lint", () => {
     ])
       expect(STAMINA_PER_MINUTE.test(s), s).toBe(true);
     expect(STAMINA_PER_MINUTE.test("Your sessions here run about {staminaMinutes} minutes, and the recent ones scored lower.")).toBe(false);
+  });
+
+  // Leg tc3's edges.
+  it("catches a hand, a limb, a drum credited with timing, and a fatigue line that sounds measured", () => {
+    for (const s of [
+      "Picking hand is landing before the click.",
+      "Left and right re-synced. Stay there.",
+      "Limbs talking. Keep it.",
+      "Stay loose.",
+      "Take a breath and lock in.",
+      "Take a breather.",
+      "Tap your foot on every subdivision.",
+      "Let it become muscle memory.",
+      "Stop, breathe, and lock back in.",
+    ])
+      expect(HAND_BODY.test(s), s).toBe(true);
+    for (const s of [
+      "Let the pulse breathe.",
+      "Try letting the downbeats breathe a little.",
+      "Take the numbers loosely.",
+      "Lead with the bass, not the melody.",
+      "Play just the kick on every click for four bars.",
+    ])
+      expect(HAND_BODY.test(s), s).toBe(false);
+    for (const s of ["Snare's rushing.", "Kick-snare locked.", "Hi-hat's behind.", "Kick held the ramp."])
+      expect(DRUM_VOICE.test(s), s).toBe(true);
+    for (const s of ["Push the hi-hat ahead; the kick should sit ON the click.", "Lock the kick to the click before adding the snare."])
+      expect(DRUM_VOICE.test(s), s).toBe(false);
+    for (const s of ["Same tempo, falling accuracy. A short rest is an option.", "Misses are up. Brief rest, then back in.", "You seem tired."])
+      expect(FATIGUE_DETECT.test(s), s).toBe(true);
+    expect(FATIGUE_DETECT.test("A short break between runs is an option.")).toBe(false);
   });
 });
