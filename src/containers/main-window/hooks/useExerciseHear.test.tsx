@@ -3,7 +3,7 @@
  * per line of the brief's list. The engine is the mock below; the order of
  * the sends is the subject.
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook } from "@testing-library/react";
 
 const calls: string[] = [];
@@ -100,6 +100,11 @@ function setup(over: Partial<ExerciseHearInput> = {}) {
   };
   return { hook, set, flush, playing };
 }
+
+// The press imports the song builder; loaded once here so a test's few ticks are enough.
+beforeAll(async () => {
+  await import("../../../songs/import");
+});
 
 beforeEach(() => {
   calls.length = 0;
