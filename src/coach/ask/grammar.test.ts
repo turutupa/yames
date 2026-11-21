@@ -62,7 +62,8 @@ describe("choiceGrammar", () => {
     for (const m of full.matchAll(/\{(\d+),(\d+)\}/g)) expect(Number(m[2])).toBeLessThanOrEqual(60);
   });
 
-  it("offers the three answers, and cards only when there are some", () => {
+  it("offers the four answers, and cards only when there are some", () => {
+    expect([...CHOICE_ANSWERS]).toEqual(["none", "which", "yours", "advice"]);
     for (const a of CHOICE_ANSWERS) expect(full).toContain(`"\\"${a}\\""`);
     expect(full.includes('"\\"card\\""')).toBe(EVAL_CARDS.length > 0);
     const withCards = choiceGrammar(catalogue, [{ id: "best_tempo", note: "x" }]);
@@ -248,6 +249,11 @@ describe("the grammar against the calls the runner takes (leg c3bp)", () => {
     expect(accepts(full, '{"answer":"which"}')).toBe(true);
     expect(accepts(full, '{ "answer": "none" }')).toBe(true);
     expect(accepts(full, '{"answer":"maybe"}')).toBe(false);
+    // "advice" is a bare choice (leg c3c): the model writes no text into it.
+    expect(accepts(full, '{"answer":"advice"}')).toBe(true);
+    expect(accepts(full, '{"answer":"advice","text":"Relax your hand"}')).toBe(false);
+    expect(accepts(choiceGrammar(catalogue, EVAL_CARDS, { possible: {} }), '{"answer":"advice"}')).toBe(true);
+    expect(parseChoice('{"answer":"advice"}')).toEqual({ kind: "answer", answer: "advice" });
     expect(accepts(full, '{"tool":"go_to","args":{"screen":"paths"}}')).toBe(true);
     expect(accepts(full, '{"tool":"go_to","args":{"screen":"devices"}}')).toBe(false);
     expect(accepts(full, '{"tool":"show_chord","args":{"chord":"Am7"}}')).toBe(true);
