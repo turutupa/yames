@@ -63,6 +63,34 @@ stock-4b, stock-8b, b1-06b-full, b2-17b-lora on part 1 (447). The 4B (`coach-c3d
 training. In the chain: B2 right tool 149/183 (81.4%), wrong action 8/447 (1.8%), 0.23 s median; B1
 78.7% / 1.6% / 0.07 s. Neither meets the right-tool gate.
 
+## 5. For the next session: scoring b1c (and b2c / ac) on parts 1, 2 and 3
+
+`coach-c3d2b-b1c-06b-full` (started 12:52, est 8 h, training at hand-off) runs its own held-out stage
+from 41e568ef on parts 1+2 (alone + both chains; its `heldout/alone/outcomes.jsonl`). Part 3 needs this
+branch's code: frozen as **`~/scratch/yames-c3d/code/26f74242/`** (`git archive` of 26f74242,
+`node_modules` linked to the main checkout's; tar beside it; part-3 render smoke-checked). Its parts 1+2
+requests are byte-identical to 41e568ef's, so the pipeline's outcomes are joined, not re-run:
+
+1. `cat ~/scratch/yames-c3d/runs/b1c-06b-full-41e568ef/STATUS` ends with `pipeline ... finished`;
+   `cat .../SELECTED` gives `<snapshot>-q8_0 <gguf path>`.
+2. Part 3 only, joined to the pipeline's parts 1+2 (one queue job, ~5 min, 0.6B):
+   `job submit --name coach-<leg>-b1c-p3 --ram 6G --gpu 4G --est 15m --lock coach-c3d2bt-measure --cwd /home/dgx-delgado/scratch/yames-c3d/code/26f74242 -- bash /home/dgx-delgado/yames-coach-build/plans/coach/tools/run.sh env MODEL_PART=3 PREV_OUTCOMES=/home/dgx-delgado/scratch/yames-c3d/runs/b1c-06b-full-41e568ef/heldout/alone/outcomes.jsonl bash /home/dgx-delgado/scratch/yames-c3d/code/26f74242/evals/coach/train/env/measure-parts.sh b1c-06b-full <gguf path from SELECTED> /home/dgx-delgado/scratch/yames-c3d2bt/runs`
+   then `job wait coach-<leg>-b1c-p3 --timeout 9m`. Also append a line to the candidate's own
+   `heldout/COUNT` (its held-out set was run a second time, on part 3 only).
+3. `node /home/dgx-delgado/scratch/yames-c3d/code/26f74242/evals/coach/train/env/tabulate-parts.mjs <worktree>/evals/coach/results/<date>-c3d2b-b1c.md /home/dgx-delgado/scratch/yames-c3d2bt/runs stock-4b stock-8b b1c-06b-full`
+   and commit it. The same three steps for `b2c-17b-lora-41e568ef` / `ac-4b-lora-41e568ef` if they run.
+4. **Read part 3 with de-p3-009, de-p3-010 and zh-CN-p3-021 named**: the training data holds a record
+   within the leak guard's distance of each (gates above), so for these candidates they are not blind.
+
+The one table to fill (from the results file; chain = rules first, part-1 chain not blind):
+
+| | parts 1+2 right tool | parts 1+2 wrong action | languages at the gate (of 15) | part 3 cards / advice / calls right tool (make_finisher and the rest) / wrong action | median |
+|---|---|---|---|---|---|
+| stock 4B chain* | 271/375 (72.3%) | 102/900 (11.3%) | 0 | 67/227 / 38/45 / 39/45 / 49 | 1.41 s (GPU shared) |
+| stock 8B chain* | 316/375 (84.3%) | 187/900 (20.8%) | 0 | 31/227 / 20/45 / 42/45 / 161 | 2.54 s (GPU shared) |
+| b1c alone | | | | | |
+| b1c chain* | | | | | |
+
 ## 3. B1's old model on part 2: skipped
 
 The old snapshot `code/b5170fca` has no `--part` and no `tools/part2/`: rendering part 2 with the old
