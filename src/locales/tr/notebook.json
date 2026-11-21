@@ -110,7 +110,14 @@
       "lineGuitar": "Hatırlatıcın: gitar, saat {{time}}.",
       "lineBass": "Hatırlatıcın: bas gitar, saat {{time}}.",
       "lineDrums": "Hatırlatıcın: davul, saat {{time}}.",
-      "linePiano": "Hatırlatıcın: piyano, saat {{time}}."
+      "linePiano": "Hatırlatıcın: piyano, saat {{time}}.",
+      "instrument": {
+        "ask": "Gitar mı, bas gitar mı?",
+        "guitar": "Gitar",
+        "bass": "Bas gitar",
+        "savedGuitar": "Kaydedildi: gitar. Araçlar daha önce olduğu gibi hâlâ elektro gitarı dinliyor; hatırlatıcın ve koç artık gitarı adıyla anıyor.",
+        "savedBass": "Kaydedildi: bas gitar. Araçlar bas gitarı dinliyor; koç, hatırlatıcın, Jam’deki teller ve grup ile oturum demoları buna uyuyor. Yollar gitar için yazılmış olarak kalıyor, Bugün ve Yollar bunu belirtiyor."
+      }
     }
   }
 }

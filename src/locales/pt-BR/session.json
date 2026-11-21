@@ -311,7 +311,7 @@
       "stripLabel": "As últimas notas, contra a grade",
       "countIn": "Contando a entrada",
       "honest": "Escuto as notas e o tempo delas. A direção da palheta eu não ouço, então essa fica com você.",
-      "noInput": "Ainda não estou ouvindo sua guitarra. Para dar nota é preciso um microfone ou uma entrada direta.",
+      "noInput": "Ainda não estou ouvindo você tocar. Para dar nota é preciso um microfone ou uma entrada direta.",
       "checkSound": "Testar meu som",
       "engineTrouble": "O motor de áudio não aceitou este exercício. Saia e comece de novo.",
       "hearing": "Estou ouvindo você",

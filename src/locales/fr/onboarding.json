@@ -111,7 +111,27 @@
           "desc": "Un câble de la guitare vers une interface audio. Le signal le plus propre."
         }
       },
-      "noInterface": "Aucune interface audio trouvée. Branche-la et elle apparaîtra dans la liste ci-dessous, ou utilise le micro.",
+      "anyInstrument": {
+        "subtitle": "Choisis comment ton instrument arrive jusqu'à l'ordinateur, puis joue quelques notes. Le vumètre montre ce qu'entend Yames.",
+        "mode": {
+          "label": "Comment ton instrument est branché",
+          "mic": {
+            "desc": "Ton instrument dans la pièce, via le micro de l'ordinateur ou un micro USB. Les notes seules marchent le mieux."
+          },
+          "direct": {
+            "desc": "Un câble de l'instrument vers une interface audio. Le signal le plus propre."
+          }
+        },
+        "silent": {
+          "direct": "Monte le volume de l'instrument et le gain de l'interface, et choisis le canal d'entrée où ton câble est branché."
+        },
+        "phone": {
+          "subtitle": "Choisis comment ton instrument arrive au téléphone, puis joue quelques notes. Le vumètre montre ce que Yames entend.",
+          "micDesc": "Ton instrument dans la pièce, par le micro du téléphone. Les notes seules marchent le mieux ; tiens le téléphone près de l'instrument.",
+          "guidance": "Une interface ou un adaptateur jack, c'est mieux, mais le micro du téléphone marche : pose-le près de l'instrument, pas dans ta poche."
+        }
+      },
+      "noInterface":"Aucune interface audio trouvée. Branche-la et elle apparaîtra dans la liste ci-dessous, ou utilise le micro.",
       "device": "Périphérique d'entrée",
       "guidance": {
         "electric-guitar": "Branche-toi sur une interface ou joue devant le micro du portable — le micro suffit, l'interface est meilleure.",
@@ -189,6 +209,7 @@
       "controlFootswitch": "Pédale",
       "coachTiming": "Désactivé : réponses tirées de tes prises et de tes parcours",
       "inputNone": "Non configurée",
+      "instrumentNone": "Pas encore choisi",
       "alwaysOnTop": "Toujours au premier plan",
       "start": "Aller à Aujourd'hui",
       "tour": "Faites-moi visiter",

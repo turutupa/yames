@@ -110,7 +110,14 @@
       "lineGuitar": "Il tuo promemoria: chitarra alle {{time}}.",
       "lineBass": "Il tuo promemoria: basso alle {{time}}.",
       "lineDrums": "Il tuo promemoria: batteria alle {{time}}.",
-      "linePiano": "Il tuo promemoria: pianoforte alle {{time}}."
+      "linePiano": "Il tuo promemoria: pianoforte alle {{time}}.",
+      "instrument": {
+        "ask": "Chitarra o basso?",
+        "guitar": "Chitarra",
+        "bass": "Basso",
+        "savedGuitar": "Salvato: chitarra. Gli strumenti continuano ad ascoltare una chitarra elettrica, come prima; il tuo promemoria e il coach ora la nominano.",
+        "savedBass": "Salvato: basso. Gli strumenti ascoltano un basso; il coach, il tuo promemoria, le corde e la band di Jam e le demo della sessione si adattano. I Percorsi restano scritti per chitarra, e Oggi e Percorsi lo segnalano."
+      }
     }
   }
 }

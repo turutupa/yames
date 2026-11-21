@@ -13,13 +13,14 @@
  *
  * Electric is preselected on a true first run, so Next is open from the start:
  * it used to stay disabled until a click, and with nothing highlighted the
- * owner read the step as stuck. Skipping persists nothing and the shell falls
+ * owner read the step as stuck. Next without a press on a card stores that
+ * electric guitar as the fallback, not as picked (inst1b). Skipping persists nothing and the shell falls
  * back to the same electric guitar (`DEFAULT_INSTRUMENT`). A re-run keeps the
  * live instrument: a guitar starts selected, and anything else (a drummer who
  * chose drums in Settings) starts with no card selected and is kept unless a
  * guitar is picked.
  */
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { InstrumentPickerGrid } from "../../../components/InstrumentPickerModal";
 import { DEFAULT_INSTRUMENT, isGuitar } from "../../../constants/instruments";
@@ -32,19 +33,32 @@ export function InstrumentStep(_props: WizardStepProps) {
   const {
     instrument,
     instrumentChosen,
+    instrumentUnread = false,
     setInstrument,
     setStepCommit,
     setNextEnabled,
   } = useWizardEnv();
   const keepsOther = instrumentChosen && !isGuitar(instrument);
+  // inst1c, M-1: when the stored instrument could not be read, nothing is
+  // staged, so Next writes nothing over it; a press saves, as in Settings.
+  const unread = instrumentUnread && !instrumentChosen;
   const [staged, setStaged] = useState<string | undefined>(() =>
-    !instrumentChosen ? DEFAULT_INSTRUMENT : isGuitar(instrument) ? instrument : undefined,
+    unread ? undefined : !instrumentChosen ? DEFAULT_INSTRUMENT : isGuitar(instrument) ? instrument : undefined,
   );
+  // inst1b, M3: W1 offers no bass, so Next on the untouched preselection is not
+  // a choice. A press on a card in this run is (the preselected one included);
+  // a re-run that keeps an earlier choice keeps it picked.
+  const [touched, setTouched] = useState(false);
+  const pick = useCallback((id: string) => {
+    setTouched(true);
+    setStaged(id);
+  }, []);
+  const picked = touched || instrumentChosen;
 
   useEffect(() => {
     setNextEnabled(true);
-    setStepCommit(staged ? () => setInstrument(staged) : null);
-  }, [staged, setNextEnabled, setStepCommit, setInstrument]);
+    setStepCommit(staged ? () => setInstrument(staged, picked) : null);
+  }, [staged, picked, setNextEnabled, setStepCommit, setInstrument]);
 
   return (
     <div className="onboarding-step onboarding-instrument">
@@ -54,10 +68,15 @@ export function InstrumentStep(_props: WizardStepProps) {
       <p className="onboarding-step-subtitle">
         {t(IS_MOBILE ? "instrumentPicker.subtitleMobile" : "instrumentPicker.subtitle")}
       </p>
-      <InstrumentPickerGrid selectedId={staged} onPick={setStaged} />
+      <InstrumentPickerGrid selectedId={staged} onPick={pick} />
       {keepsOther && !staged && (
         <p className="onboarding-instrument-note" data-testid="instrument-keep-current">
           {t("instrumentPicker.keepCurrent", { instrument: t(`instrument.${instrument}`) })}
+        </p>
+      )}
+      {unread && (
+        <p className="onboarding-instrument-note" role="status" data-testid="instrument-unreadable">
+          {t("instrumentPicker.unreadable")}
         </p>
       )}
       <p className="onboarding-instrument-note">{t("instrumentPicker.otherInstruments")}</p>

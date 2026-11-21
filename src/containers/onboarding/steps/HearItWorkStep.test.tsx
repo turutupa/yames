@@ -104,7 +104,7 @@ const BASE_EVALUATION: WizardEvaluationEnv = {
   avgDeviation: 0,
 };
 
-function mount() {
+function mount(instrumentChosen = true) {
   const dispatch = vi.fn();
   const setListening = vi.fn();
   const evaluation: WizardEvaluationEnv = { ...BASE_EVALUATION, setListening };
@@ -115,7 +115,7 @@ function mount() {
       dispatch={dispatch as never}
       appVersion="1.0.4"
       instrument="electric-guitar"
-      instrumentChosen
+      instrumentChosen={instrumentChosen}
       onInstrumentChange={vi.fn()}
       soundType="wood"
       themeId="obsidian"
@@ -254,6 +254,23 @@ describe("W6 — the take", () => {
     expect(result).toHaveTextContent("Mostly on top of the beat.");
     // One sentence, not the whole paragraph.
     expect(result).not.toHaveTextContent("every session");
+  });
+
+  // inst1c (inst1b re-read, M-2): the fallback, never chosen, is not named to the model.
+  it.each([
+    [true, true],
+    [false, false],
+  ])("names the instrument in the report's prompt only when it was chosen (chosen: %s)", async (chosen, named) => {
+    setInvokeResponse("get_session_report", REPORT);
+    setInvokeResponse("coach_generate", "Solid.");
+    const { beat, countIn } = mount(chosen);
+    await start();
+    await countIn();
+    for (let i = 0; i < TAKE_BEATS; i++) await beat(feedback(i, "good"));
+    await screen.findByTestId("hiw-result");
+    const call = mockInvoke.mock.calls.find(([name]) => name === "coach_generate");
+    const context = (call?.[1] as { context: string }).context;
+    expect(/guitar/i.test(context)).toBe(named);
   });
 
   it("falls back to the measured line when the coach cannot answer", async () => {
