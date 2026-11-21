@@ -50,12 +50,14 @@ describe("the training files", () => {
       expect(readme, `${lng}.jsonl changed`).toContain(`| ${lng}.jsonl | ${hash} |`);
       for (const item of parseSetFile(raw.toString("utf8"))) guard.add(lng, item.text);
       expect(guard.size(lng), lng).toBeGreaterThan(0);
-      // Part 2 (leg ho2), hashed on its own row: guarded the same way.
-      const part2 = join(EVALS, "tools", "part2", `${lng}.jsonl`);
-      if (!existsSync(part2)) continue;
-      const raw2 = readFileSync(part2);
-      expect(readme, `part2/${lng}.jsonl changed`).toContain(`| part2/${lng}.jsonl | ${createHash("sha256").update(raw2).digest("hex")} |`);
-      for (const item of parseSetFile(raw2.toString("utf8"))) guard.add(lng, item.text);
+      // Parts 2 (leg ho2) and 3 (leg ho3), each hashed on its own row: guarded the same way.
+      for (const part of ["part2", "part3"]) {
+        const file = join(EVALS, "tools", part, `${lng}.jsonl`);
+        if (!existsSync(file)) continue;
+        const rawN = readFileSync(file);
+        expect(readme, `${part}/${lng}.jsonl changed`).toContain(`| ${part}/${lng}.jsonl | ${createHash("sha256").update(rawN).digest("hex")} |`);
+        for (const item of parseSetFile(rawN.toString("utf8"))) guard.add(lng, item.text);
+      }
     }
     const leaks = ALL.filter((r) => guard.leak(r.language, r.text) !== null).map((r) => `${r.id}: ${r.text}`);
     expect(leaks).toEqual([]);

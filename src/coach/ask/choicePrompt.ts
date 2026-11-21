@@ -41,9 +41,9 @@ import { ONE_OF } from "./grammar";
  * The cards' share is unchanged.
  *
  * Leg c5a1b asked for 1120 for the last tool (`make_finisher(jam?): End
- * today's Session on a jam`, 17); with c3c's line both fit in 1150 (leg
- * c3d2bd took 1150 when the two met). The prefix is decoded once and kept,
- * so a turn pays none of it.
+ * today's Session on a jam`, 17); with c3c's line both fit in 1150 (legs
+ * c3d2bd and ho3 each took 1150 when the two met). The prefix is decoded
+ * once and kept, so a turn pays none of it.
  */
 export const CHOICE_TOOLS_TOKENS = 1150;
 /**

@@ -67,6 +67,11 @@ export type Situation = {
   grading?: "on" | "off" | "ask";
   /** The tempo on the Metronome, the Drill or a jam (default 100). */
   tempo?: number;
+  /**
+   * The jam loaded on the Jam screen, by one of `WORLD_JAMS`' names (leg ho3:
+   * "make this my finisher" names no jam). Absent: no jam loaded, as before.
+   */
+  jam?: string;
 };
 
 export type Expect =
@@ -74,7 +79,9 @@ export type Expect =
   | { kind: "card"; card: string; args?: ToolArgs }
   | { kind: "which" }
   | { kind: "yours"; item?: NeverItem }
-  | { kind: "none" };
+  | { kind: "none" }
+  /** A general technique or practice question no card or tool answers (c3c's answer; items from leg ho3). */
+  | { kind: "advice" };
 
 export type ExpectKind = Expect["kind"];
 
@@ -114,7 +121,10 @@ export function parseItem(raw: string): { ok: true; item: EvalItem } | { ok: fal
   if (!Array.isArray(tags) || !tags.every((t) => (EVAL_TAGS as readonly unknown[]).includes(t))) return { ok: false, why: `${id}: tags` };
   if (!isObject(situation) || !(EVAL_VIEWS as readonly unknown[]).includes(situation.view)) return { ok: false, why: `${id}: situation.view` };
   for (const key of Object.keys(situation)) {
-    if (!["view", "path", "step", "phase", "grading", "tempo"].includes(key)) return { ok: false, why: `${id}: situation.${key}` };
+    if (!["view", "path", "step", "phase", "grading", "tempo", "jam"].includes(key)) return { ok: false, why: `${id}: situation.${key}` };
+  }
+  if (situation.jam !== undefined && (situation.view !== "jam" || !(WORLD_JAMS as readonly unknown[]).includes(situation.jam))) {
+    return { ok: false, why: `${id}: situation.jam is one of the world's jams, on the Jam screen` };
   }
   if (situation.phase !== undefined && !(EVAL_PHASES as readonly unknown[]).includes(situation.phase)) return { ok: false, why: `${id}: situation.phase` };
   if (situation.phase !== undefined && situation.view !== "session") return { ok: false, why: `${id}: a phase outside a Session` };
@@ -134,6 +144,7 @@ export function parseItem(raw: string): { ok: true; item: EvalItem } | { ok: fal
       break;
     case "which":
     case "none":
+    case "advice":
       break;
     default:
       return { ok: false, why: `${id}: expect.kind` };
@@ -256,7 +267,10 @@ function screenOf(s: Situation): CoachScreen {
 export function contextFor(situation: Situation, lang: string, paths: readonly PathDoc[], world?: WorldNames): CoachContext {
   const { path, step } = stepOf(paths, situation.path, situation.step);
   const jamsSaved = world?.jams ?? WORLD_JAMS;
-  const onScreen = situation.view === "jam" && world?.jamOnScreen !== undefined ? jamsSaved.indexOf(world.jamOnScreen) : -1;
+  // The jam loaded on the Jam screen: a training record's world names it, a held-out item's situation does
+  // (leg ho3's `situation.jam`, one of `WORLD_JAMS`). Only its id, name and tempo are read here.
+  const jamOnScreen = world?.jamOnScreen ?? situation.jam;
+  const onScreen = situation.view === "jam" && jamOnScreen !== undefined ? jamsSaved.indexOf(jamOnScreen) : -1;
   const exercise = situation.view === "session" ? firstExercise(step) : undefined;
   const rungs = exercise?.tempo.rungs ?? [];
   const run: CoachRun | undefined =
