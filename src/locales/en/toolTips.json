@@ -44,7 +44,7 @@
             "Some misses stacking up. Find a clean bar, then keep going.",
             "Quality's drifting. Lock in with the click for one full bar.",
             "Misses creeping up. Hear the click for a bar, then play.",
-            "Drift showing. Sit one bar quiet with the click before coming back.",
+            "Drift showing. Stay quiet for one bar with the click before coming back.",
             "Hits dropping off. Wait for the strong beat and re-set."
           ],
           "correction": [
@@ -62,17 +62,17 @@
           "encouragement": [
             "Sitting just ahead of the click. Let it come to you.",
             "Slight rush creeping in. Let the metronome lead.",
-            "A little early — settle into the next click.",
+            "A little early. Wait for the next click.",
             "You're a hair ahead. Wait for the click instead of chasing it.",
             "Just a tiny bit hot. Let the click pull you back.",
             "Pulse is creeping up. Let the next click meet you.",
-            "Edge of rushing. Lean back into the seat and ride the click.",
+            "Edge of rushing. Ride the click, don't chase it.",
             "A touch early. Hear the click first, then play."
           ],
           "neutral": [
             "Trending a touch early — try riding the back of the beat.",
             "You're nudging ahead of the click — let it come to you.",
-            "Drifting early. Sit deeper into each click.",
+            "Drifting early. Aim each note a little later, right onto the click.",
             "Each note's landing a little early. Wait for the click.",
             "You're leading the metronome. Let it lead you instead.",
             "Pace is creeping up. Match the click, don't push it.",
@@ -80,7 +80,7 @@
             "Drifting forward. Let the click set the pace."
           ],
           "correction": [
-            "Still leaning early — count the in-betweens and land each note right on the click.",
+            "Still early. Count the in-betweens and land each note right on the click.",
             "The rush is sticking. Slow down, count the offbeat between each click.",
             "Pause, count yourself in slow, then start playing again.",
             "Drop a few BPM. Get the click to lead before bringing it back up.",
@@ -94,10 +94,10 @@
           "encouragement": [
             "Sitting just behind the click. Nudge the next notes forward.",
             "Slight drag. Push back into the beat.",
-            "A little behind — lean forward, you're close.",
+            "A little behind. Aim a hair earlier, you're close.",
             "You're a hair late. Meet the click on top.",
             "Just barely lagging. Push gently — the click will meet you.",
-            "Drift back is small. Lean in and ride the front of each click.",
+            "Drift back is small. Aim for the front of each click.",
             "Touch late. Imagine playing slightly ahead and you'll land in time.",
             "Notes are arriving just after the click. Push a little."
           ],
@@ -131,7 +131,7 @@
             "Riding it clean. Stay.",
             "That's the pocket — hold on to it.",
             "Beautiful. Just keep doing that.",
-            "Eyes closed, keep going."
+            "Long clean run. Keep going."
           ],
           "neutral": [
             "New session best — locked in.",
@@ -141,14 +141,14 @@
             "Top streak of today. Stay there.",
             "Tightest stretch yet — hold this feel.",
             "Best timing of the session right here.",
-            "This is your session high — sit in it."
+            "This is your session high. Stay with it."
           ],
           "correction": [
             "Locked in — hold tempo, don't push faster yet.",
             "Streak's clean. Stay at this BPM until it's automatic.",
             "Exactly where you want to live for a minute.",
             "Don't speed up yet. Stay at this tempo a while longer.",
-            "Stay flat — no climbing yet. Repeat it at this tempo.",
+            "Stay at this tempo, no climbing yet. Repeat it here.",
             "Hold this for another minute before adding speed.",
             "Park here. Speed comes after this gets boring.",
             "Resist the urge to push. Burn this tempo in first."
@@ -240,7 +240,7 @@
             "Nice save — stay here.",
             "Pulled it back. Hold it.",
             "Recovered — keep this exact feel.",
-            "Got it back. Sit in this for a minute.",
+            "Got it back. Stay with this for a minute.",
             "Back from the dip. Don't change anything now.",
             "You felt it slip and brought it back. That's the skill.",
             "Solid recovery. Stay at this tempo.",
@@ -258,9 +258,9 @@
           ],
           "correction": [
             "Recovery's holding. Don't push the tempo yet.",
-            "Back from the dip — stay flat, no climbing yet.",
+            "Back from the dip. Stay at this tempo, no climbing yet.",
             "You salvaged it. Hold this exact BPM for a full minute.",
-            "Don't reward the recovery with a tempo bump. Sit here.",
+            "Don't reward the recovery with a tempo bump. Stay here.",
             "Back on track. Resist the urge to speed up.",
             "Recovery is fresh — let it become habit before pushing.",
             "Stay at this BPM. Build a couple of clean bars before changing anything.",
@@ -313,7 +313,7 @@
             "Earn {bpmLow} BPM before chasing the next mark. Hold it.",
             "Park at {bpmLow} BPM. The next jump comes after a clean minute here.",
             "Hit {bpmLow} BPM — now lock it in before the next ramp.",
-            "{bpmLow} BPM is new. Stay flat for a while before climbing."
+            "{bpmLow} BPM is new. Stay at it for a while before climbing."
           ]
         },
         "low_confidence": {
@@ -587,7 +587,7 @@
             "Pulse is creeping up. Play the backbeat a shade later than feels right."
           ],
           "correction": [
-            "You're landing ahead of the click. Lay it back.",
+            "You're landing ahead of the click. Wait a hair longer for it.",
             "You're rushing. Count the in-between 16ths and place beat 2 right on the click.",
             "You're driving the click. Let it lead the groove.",
             "Hits are pushing ahead. Let the click set the pace.",
@@ -604,7 +604,7 @@
             "You're a little behind. Play the snare where you think it is, not after."
           ],
           "correction": [
-            "You're landing behind the click. Lean into the next beat.",
+            "You're landing behind the click. Aim a little earlier on the next beat.",
             "You're dragging. Lead beats 2 and 4 a touch, don't wait for the click.",
             "Push the hi-hat ahead; the kick should sit ON the click, not after.",
             "Stick attack's heavy. Lift earlier — meet the click on top.",
@@ -621,7 +621,7 @@
             "Streak going — stay there.",
             "Kit's locked. Keep it.",
             "Yes. Don't change a thing.",
-            "That's the groove. Sit in it.",
+            "That's the groove. Stay with it.",
             "Tight. Keep going.",
             "Locked to the click. Hold."
           ]
@@ -644,9 +644,9 @@
             "Lock on the click recovered. Hold it.",
             "Groove's back on the click. Keep it.",
             "You pulled the groove back. Don't change anything.",
-            "Pocket recovered. Sit in it.",
+            "Pocket recovered. Stay with it.",
             "Back on the click. Hold.",
-            "Back in the seat. Stay there.",
+            "Back in the groove. Stay there.",
             "Caught the slip before it ran away. Nice."
           ]
         },
@@ -665,7 +665,7 @@
             "{bpmLow} BPM is fresh. Lock the kick on every click before adding fills.",
             "Park at {bpmLow} BPM. The next jump comes after a clean minute.",
             "Hit {bpmLow} BPM — now build a couple of clean bars before going higher.",
-            "{bpmLow}-{bpmHigh} BPM is brand new. Stay flat for a while before climbing.",
+            "{bpmLow}-{bpmHigh} BPM is brand new. Stay at it for a while before climbing.",
             "Earn {bpmLow} BPM before chasing more. Hold it until it feels easy."
           ]
         },
@@ -834,7 +834,7 @@
           "neutral": [
             "Notes are landing before the click. Let it come to you.",
             "You're a touch ahead — hear the click, then pick.",
-            "Notes are arriving early. Sit further back in each beat."
+            "Notes are arriving early. Place each one a little later in the beat."
           ],
           "correction": [
             "You're landing ahead of the click. Put each note right on it.",
@@ -873,7 +873,7 @@
             "That's the feel — keep it.",
             "Pick attack is even. Yes.",
             "Tight and clean. Don't speed up yet.",
-            "Eyes closed. Keep going."
+            "Long clean run. Keep going."
           ]
         },
         "new_band_locked": {
@@ -896,7 +896,7 @@
             "You felt the slip and brought it back. That's the skill.",
             "Back in sync with the click. Don't change anything.",
             "Back from the dip. Keep it there.",
-            "Pocket recovered. Sit in it.",
+            "Pocket recovered. Stay with it.",
             "Caught the drift. Hold this exact feel."
           ]
         },
@@ -912,7 +912,7 @@
             "At {bpmLow} BPM — make sure the up-picks are as loud as the downs before pushing.",
             "{bpmLow} BPM milestone. Hold this until the pick attack is even.",
             "New band: {bpmLow}-{bpmHigh}. Pick down-up on a single open string before climbing.",
-            "{bpmLow} BPM is new. Stay flat and let it settle.",
+            "{bpmLow} BPM is new. Stay at this tempo and let it settle.",
             "Park at {bpmLow} BPM. The next jump comes after a clean minute.",
             "Earn {bpmLow} BPM before chasing more. Hold it until it feels boring.",
             "Hit {bpmLow} BPM — now build a couple of clean bars before going higher.",
@@ -1123,7 +1123,7 @@
             "That's the feel — keep it.",
             "Down-up balance is right. Yes.",
             "Tight and even. Don't speed up yet.",
-            "Eyes closed. Keep going."
+            "Long clean run. Keep going."
           ]
         },
         "new_band_locked": {
@@ -1146,7 +1146,7 @@
             "You felt the slip and brought it back. That's the skill.",
             "Back in sync with the click. Don't change anything.",
             "Back from the dip. Keep it there.",
-            "Pattern's clean again. Sit in this.",
+            "Pattern's clean again. Stay with it.",
             "Caught the drift. Hold this exact feel."
           ]
         },
@@ -1162,7 +1162,7 @@
             "At {bpmLow} BPM — make sure each strum has equal weight before climbing.",
             "{bpmLow} BPM milestone. Hold here until the down-up balance is even.",
             "New band: {bpmLow}-{bpmHigh}. Try the pattern on one chord first, then move.",
-            "{bpmLow} BPM is fresh. Stay flat until the strum feels easy.",
+            "{bpmLow} BPM is fresh. Stay at this tempo until the strum feels easy.",
             "Park at {bpmLow} BPM. The next jump comes after a clean minute.",
             "Hit {bpmLow} BPM — now build a couple of clean bars before going higher.",
             "{bpmLow}-{bpmHigh} BPM is brand new. Hold it until it feels boring.",
@@ -1324,7 +1324,7 @@
             "Stop, play just root notes to the click, then add the line.",
             "Drop everything but the root and the click for a bar, then come back to the line.",
             "Pull back to one note per click. Build the line back up from there.",
-            "Pause the line. Sit with the click for four beats, then come back in.",
+            "Pause the line. Listen to the click for four beats, then come back in.",
             "Drop the tempo a few BPM and play it clean.",
             "Slow it down. Get the root note on every click before adding anything fancy."
           ]
@@ -1337,7 +1337,7 @@
           ],
           "correction": [
             "Notes are landing ahead of the click — hold them back.",
-            "You're rushing. Sit back into the beat.",
+            "You're rushing. Aim a little later on the next beat.",
             "Count the in-betweens — place each pluck right on the click, not before.",
             "Drop the tempo five BPM and let the click pull each note out of you.",
             "Pull back. Put each note on the click, not before it.",
@@ -1371,7 +1371,7 @@
             "Yes. Don't change anything.",
             "Line's in the pocket. Hold.",
             "Bass and click are one thing now. Keep it.",
-            "Tight. Sit in this.",
+            "Tight. Stay with this.",
             "That's the groove — stay there."
           ]
         },
@@ -1393,7 +1393,7 @@
             "Pulled the line back. Hold it.",
             "Lock on the click recovered. Keep it.",
             "Back in sync with the click. Don't change anything.",
-            "You caught the slip. Sit in this.",
+            "You caught the slip. Stay with this.",
             "Pocket's back. Stay there.",
             "Recovery's clean. Hold this exact feel.",
             "Brought it home. Stay there a minute."
@@ -1415,7 +1415,7 @@
             "Park at {bpmLow} BPM. The next jump comes after a clean minute.",
             "Hit {bpmLow} BPM — now build a couple of clean bars before going higher.",
             "{bpmLow}-{bpmHigh} BPM is brand new. Hold it until it feels easy.",
-            "Earn {bpmLow} BPM before chasing more. Stay flat."
+            "Earn {bpmLow} BPM before chasing more. Stay at this tempo."
           ]
         },
         "check_in": {
@@ -1582,11 +1582,11 @@
           "neutral": [
             "Your notes are arriving before the click. Let it come to you.",
             "You're a touch ahead — hear the click, then drop the chord.",
-            "You're ahead of the click. Sit further back in each beat."
+            "You're ahead of the click. Place each note a little later in the beat."
           ],
           "correction": [
             "You're landing ahead of the click — land the bass note right on it.",
-            "Rushing — sit deeper into the keys; let the click pull each note.",
+            "Rushing. Wait for the click and let it pull each note.",
             "Count the in-betweens — place each note where the click lands, not before.",
             "Pull the tempo back five BPM and let the click pull each note out of you.",
             "Pause one bar. Hear the click, then come in on beat 1.",
@@ -1620,8 +1620,8 @@
             "Clean lock on the click. Hold.",
             "Yes. Don't change anything.",
             "Right with the click. Keep going.",
-            "Tight. Sit in this.",
-            "Eyes closed. Keep going."
+            "Tight. Stay with this.",
+            "Long clean run. Keep going."
           ]
         },
         "new_band_locked": {
@@ -1641,7 +1641,7 @@
             "Back in sync with the click. Hold it.",
             "Lock's back. Don't change anything.",
             "Recovered — keep it steady.",
-            "You caught the drift. Sit in this.",
+            "You caught the drift. Stay with this.",
             "Re-synced with the click. Stay there.",
             "Back from the dip. Don't change anything.",
             "Pocket recovered. Hold this exact feel.",
@@ -1660,11 +1660,11 @@
             "At {bpmLow} BPM — make sure the bass notes are rock-solid before climbing.",
             "{bpmLow} BPM milestone. Hold here a while before climbing.",
             "New band: {bpmLow}-{bpmHigh}. Each part on its own first, then together.",
-            "{bpmLow} BPM is new. Stay flat until both parts sit together.",
+            "{bpmLow} BPM is new. Stay at this tempo until both parts sit together.",
             "Park at {bpmLow} BPM. The next jump comes after a clean minute.",
             "Hit {bpmLow} BPM — now build a couple of clean bars before going higher.",
             "{bpmLow}-{bpmHigh} BPM is brand new. Hold it until it feels easy.",
-            "Earn {bpmLow} BPM before chasing more. Stay flat."
+            "Earn {bpmLow} BPM before chasing more. Stay at this tempo."
           ]
         },
         "check_in": {
@@ -1850,8 +1850,8 @@
         },
         "rushing": {
           "neutral": [
-            "You're leaning into the beat a little — try letting it come to you.",
-            "Arriving a touch early — sit back and let the pulse breathe.",
+            "You're a little ahead of the beat. Try letting it come to you.",
+            "Arriving a touch early. Wait for the click and let the pulse breathe.",
             "The tempo is pushing forward — ease off the attack slightly.",
             "You're ahead of the beat — try staying back with it.",
             "A bit of a rush happening — slow your attack, not your tempo."
