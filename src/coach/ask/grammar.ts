@@ -7,7 +7,11 @@
  *
  *     {"tool": "<name>", "args": {...}}    a player tool, its arguments typed
  *     {"card": "<id>", "args": {...}}      a fact card (when there are any)
- *     {"answer": "none" | "which" | "yours"}
+ *     {"answer": "none" | "which" | "yours" | "advice"}
+ *
+ * "advice" (leg c3c) is a general technique or practice question no card or
+ * tool answers: the app may then make one prose call, labelled general
+ * advice (`proseGuard.ts`). The choice itself carries no text.
  *
  * Nothing is written by hand: the tools, their arguments and every closed set
  * come from `toolCatalogue()` (player tools only, so the app's own undo and
@@ -25,8 +29,8 @@ import { CHORD_SUFFIXES, ROOT_NAMES } from "../blocks/spec";
 import type { ArgField, ArgType, ToolCatalogue, ToolSpec } from "../tools/types";
 import type { EvalCard } from "./evalCards";
 
-/** The three answers that are not an action or a card. */
-export const CHOICE_ANSWERS = ["none", "which", "yours"] as const;
+/** The answers that are not an action or a card ("advice": leg c3c). */
+export const CHOICE_ANSWERS = ["none", "which", "yours", "advice"] as const;
 export type ChoiceAnswer = (typeof CHOICE_ANSWERS)[number];
 
 /** What the grammar may be narrowed to: the tools that can run where the player is. */
@@ -198,7 +202,7 @@ function cardsRule(cards: readonly EvalCard[], rules: Rules): string {
 /**
  * The grammar for one choice. `situation` narrows the tools to those that can
  * run where the player is (`possible`, from `commandFacts`); left out, every
- * player tool is allowed. The cards and the three answers are always there.
+ * player tool is allowed. The cards and the four answers are always there.
  */
 export function choiceGrammar(catalogue: ToolCatalogue, cards: readonly EvalCard[], situation?: GrammarSituation): string {
   const rules = new Rules();
