@@ -608,7 +608,7 @@
             "You're dragging. Lead beats 2 and 4 a touch, don't wait for the click.",
             "Push the hi-hat ahead; the kick should sit ON the click, not after.",
             "Stick attack's heavy. Lift earlier — meet the click on top.",
-            "Backbeat's late. Push beats 2 and 4 forward.",
+            "You're late on the click. Push beats 2 and 4 forward.",
             "You're behind the click. Come in earlier and play with more bounce.",
             "Drop the tempo and play with more lift. The drag clears when it feels easy.",
             "Sticks landing late. Imagine the click is a hair earlier than it is."
@@ -837,7 +837,7 @@
             "Notes are arriving early. Sit further back in each beat."
           ],
           "correction": [
-            "Down-picks are leading — land the up-picks right on the click.",
+            "You're landing ahead of the click. Put each note right on it.",
             "You're rushing. Let the metronome lead each down-stroke.",
             "Count the in-between eighths and feel the gap between each click.",
             "Pull the tempo back five BPM and let the click pull each note out of you.",
@@ -854,7 +854,7 @@
             "Each note is a little behind. Aim at the front of the click."
           ],
           "correction": [
-            "Up-picks are lagging — meet the click on the down.",
+            "You're landing behind the click. Meet it on the down-pick.",
             "You're dragging. Play with the click, don't wait for it.",
             "Let the pick lead — meet each note rather than reaching for it.",
             "Each note's landing late. Aim for the front edge of every click.",
@@ -1082,7 +1082,7 @@
         },
         "rushing_trend": {
           "neutral": [
-            "The down-strum is arriving before the click. Let it wait.",
+            "Strums are arriving before the click. Let them wait for it.",
             "Strums are ahead a touch. Hear the click, then strum.",
             "You're a shade early. Let the click pull the strum out of you."
           ],
