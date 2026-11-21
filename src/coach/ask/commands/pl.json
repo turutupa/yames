@@ -141,6 +141,7 @@
     "model": ["pobierz", "pobrać", "pobieranie", "pobierania", "ściągnij", "ściągnąć", "model", "modelu", "modelem", "llm"],
     "grades": ["oceny", "ocenę", "ocena", "ocen", "oceną", "wyniki", "wyników", "wynik", "punkty", "punktów", "czyste tempo", "czystego tempa"]
   },
+  "neverActs": ["wyłączyć", "włączyć", "dezaktywuj", "aktywuj", "zatrzymaj", "przestań", "pomiń", "podnieś", "podwyższ", "obniż", "zwiększ", "zmniejsz", "popraw", "edytuj", "zresetuj", "wyzeruj", "ukryj", "anuluj", "daj mi", "oceń", "oceniaj", "oceń mnie"],
   "questions": [
     "czy", "dlaczego", "czemu", "po co", "co", "jak", "jaki", "jaka", "jakie", "jakiego", "jaką", "jakim", "kiedy", "gdzie", "kto", "który", "która", "które",
     "ile", "skąd", "dokąd", "czyj", "możesz", "mógłbyś", "mogę", "można", "powinienem", "powinnam", "czy możesz", "jest", "są", "był", "była", "było"

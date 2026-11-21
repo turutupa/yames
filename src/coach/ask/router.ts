@@ -24,6 +24,9 @@
  *    `notCommand` ("I", "it", "later", "not", "yesterday", "than").
  * 3. A never-list word answers `yours`, before any verb is looked at, so
  *    "start recording" or "open grading settings" can never become a call.
+ *    Grades and grading are "yours" only with a word that asks for
+ *    something (a verb, on / off, `neverActs`); without one the line is a
+ *    question about them, and not a command at all (leg rules1).
  * 4. Then the command itself, matched whole: a verb first (anywhere, in a
  *    language written without spaces; first or last in one whose table says
  *    `verbFinal`) and everything else accounted for.
@@ -46,6 +49,8 @@ import type { NeverItem } from "../../containers/coach/neverList";
 import { ROOT_NAMES } from "../blocks/spec";
 import { chordNamePattern } from "../blocks/schema";
 import { COACH_TOOLS } from "../tools/registry";
+import type { CoachToolHost } from "../tools/host";
+import { matchByTitle } from "../tools/resolve";
 import { perBeatOf } from "../tools/make";
 import type { RecipeSubdivision } from "../../paths/custom";
 import { line, type CoachTool, type Line, type ToolArgs, type ToolCall, type ToolChoice } from "../tools/types";
@@ -77,6 +82,12 @@ export type CommandFacts = {
   minutes: boolean;
   /** A Session is on its ready or result screen. */
   betweenTakes: boolean;
+  /**
+   * Optional (leg rules1): the names of the player's jams and presets, when
+   * known (a list missing: not known). "load <name>" with no noun then
+   * proposes the one kind that has the name instead of asking which.
+   */
+  names?: { jams?: readonly string[]; presets?: readonly string[] };
 };
 
 export type RouteResult =
@@ -90,7 +101,12 @@ export type RouteResult =
  * Settings is a view the context reports as Today). Every player tool's
  * `when` is asked once; one that throws counts as "cannot run".
  */
-export function commandFacts(ctx: CoachContext, view?: string | null, registry: readonly CoachTool[] = COACH_TOOLS): CommandFacts {
+export function commandFacts(
+  ctx: CoachContext,
+  view?: string | null,
+  registry: readonly CoachTool[] = COACH_TOOLS,
+  host?: Pick<CoachToolHost, "jams" | "presets"> | null,
+): CommandFacts {
   const possible: Record<string, boolean> = {};
   for (const tool of registry) {
     if (tool.audience !== "player") continue;
@@ -102,13 +118,32 @@ export function commandFacts(ctx: CoachContext, view?: string | null, registry: 
   }
   const at = view ?? ctx.screen;
   const phase = ctx.run?.phase;
-  return {
+  const facts: CommandFacts = {
     view: at,
     possible,
     tempo: possible.set_tempo === true,
     minutes: possible.set_minutes === true && at === "today",
     betweenTakes: phase === "ready" || phase === "result",
   };
+  if (host) facts.names = namesOf(host);
+  return facts;
+}
+
+/** The player's jam and preset names, read once; a list the host cannot read is left out (not known). */
+function namesOf(host: Pick<CoachToolHost, "jams" | "presets">): NonNullable<CommandFacts["names"]> {
+  const names: { jams?: readonly string[]; presets?: readonly string[] } = {};
+  try {
+    names.jams = host.jams().map((j) => j.name);
+  } catch {
+    // not known
+  }
+  try {
+    const presets = host.presets();
+    if (Array.isArray(presets)) names.presets = presets.map((p) => p.name);
+  } catch {
+    // not known
+  }
+  return names;
 }
 
 const NONE: RouteResult = { kind: "none" };
@@ -148,6 +183,8 @@ type Compiled = {
   positions: Array<{ id: string; words: Toks }>;
   swapChoices: Array<{ id: string; words: Toks }>;
   never: Array<{ id: NeverItem; words: Toks }>;
+  /** What makes a line naming grades or grading a request (`neverActs`, leg rules1). */
+  acts: Phrases;
   units: Record<UnitId, Phrases>;
   nouns: Record<NounId, Phrases>;
   connectors: Record<ConnectorId, Phrases>;
@@ -221,6 +258,13 @@ function compile(table: CommandTable): Compiled {
     positions: entries(table.positions),
     swapChoices: entries(table.swapChoices),
     never: entries(table.never),
+    acts: [
+      ...phrases(table.neverActs),
+      // Any verb but "explain" ("open grading settings" stays yours), and on / off; without spaces only
+      // phrases of two characters or more ("关" is inside "关于", about).
+      ...entries(table.verbs).filter((v) => v.id !== "explain").map((v) => v.words),
+      ...entries(table.onOff).map((v) => v.words),
+    ].filter((p) => !ns || p.length >= 2),
     units,
     nouns: record(NOUN_IDS, table.nouns),
     connectors: record(CONNECTOR_IDS, table.connectors),
@@ -370,9 +414,27 @@ function isQuestion(t: Toks, c: Compiled): boolean {
   return c.noSpaces ? contains(t, c.questions) : lead(t, c.questions) !== null;
 }
 
-function neverItem(t: Toks, c: Compiled): NeverItem | null {
-  for (const e of c.never) if (indexOf(t, e.words) >= 0) return e.id;
-  return null;
+/**
+ * The never-list items a player also asks ABOUT: "what is the score made of", "does it grade the groove"
+ * name them with no wish to change anything, and the cards and help answer those (leg rules1). Every
+ * other item (recording, the microphone, deleting…) is "yours" on its word alone, as before.
+ */
+const ASKED_ABOUT: ReadonlySet<NeverItem> = new Set<NeverItem>(["grades", "grading"]);
+
+/**
+ * The never-list item the text names; `"about"` when it names only grades or grading and asks for nothing
+ * (no act word, verb or on / off: `Compiled.acts`). That is not a command at all, so it can never become
+ * a call either: the caller ends the routing there.
+ */
+function neverItem(t: Toks, c: Compiled): NeverItem | "about" | null {
+  let asked: NeverItem | null = null;
+  for (const e of c.never) {
+    if (indexOf(t, e.words) < 0) continue;
+    if (!ASKED_ABOUT.has(e.id)) return e.id;
+    asked ??= e.id;
+  }
+  if (asked === null) return null;
+  return contains(t, c.acts) ? asked : "about";
 }
 
 // ---------------------------------------------------------------------------
@@ -741,7 +803,15 @@ function parseVerb(id: VerbId, rest: Toks, c: Compiled, f: CommandFacts, ordinal
         return name ? [call("load_preset", { preset: name })] : null;
       }
       const name = query(q, c);
-      return name ? [call("load_jam", { jam: name }), call("load_preset", { preset: name })] : null;
+      if (!name) return null;
+      // No noun: the kind that has the name, when the facts say exactly one does (leg rules1).
+      const owns = (names: readonly string[] | undefined): boolean | null =>
+        names === undefined ? null : !("none" in matchByTitle(name, names, (n) => n));
+      const jamHas = owns(f.names?.jams);
+      const presetHas = owns(f.names?.presets);
+      if (jamHas === true && presetHas === false) return [call("load_jam", { jam: name })];
+      if (presetHas === true && jamHas === false) return [call("load_preset", { preset: name })];
+      return [call("load_jam", { jam: name }), call("load_preset", { preset: name })];
     }
     case "set":
       return parseSet(skip(rest, c.fillers), c, f);
@@ -1142,6 +1212,7 @@ export function routeCommand(text: string, table: CommandTable, facts: CommandFa
   if (isQuestion(t, c)) return NONE;
   if (contains(t, c.notCommand)) return NONE;
   const never = neverItem(t, c);
+  if (never === "about") return NONE;
   if (never) return { kind: "yours", item: never };
   // "a bit faster": a filler may come before the verb.
   const verb = verbAt(t, c) ?? verbAt(skip(t, c.fillers), c);

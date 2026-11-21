@@ -134,12 +134,13 @@
     "input": ["micro", "mic", "micrô", "đầu vào", "nghe", "lắng nghe"],
     "devices": ["thiết bị âm thanh", "thiết bị", "đầu ra âm thanh", "đầu ra", "loa", "tai nghe", "giao diện âm thanh", "card âm thanh"],
     "grading": ["chấm điểm", "chấm"],
-    "recording": ["ghi âm", "thu âm", "bản ghi", "bản thu", "ghi"],
+    "recording": ["ghi âm", "thu âm", "ghi hình", "thu hình", "bản ghi", "bản thu"],
     "deleting": ["xóa", "xoá", "xóa bỏ", "loại bỏ", "dọn dẹp", "dọn", "quên", "gỡ", "bỏ"],
     "unfollowing": ["bỏ theo dõi", "bỏ theo", "ngừng theo dõi", "ngừng theo", "hủy theo dõi", "rời khỏi lộ trình", "bỏ lộ trình"],
     "model": ["tải xuống", "tải về", "mô hình", "model", "llm"],
     "grades": ["điểm số", "điểm", "bảng điểm", "kết quả", "tempo sạch"]
   },
+  "neverActs": ["tắt đi", "tắt giúp", "bật lên", "bật giúp", "dừng lại", "tạm dừng", "bỏ qua đi", "tăng giúp", "tăng lên đi", "giảm giúp", "giảm xuống đi", "sửa giúp", "sửa lại", "chỉnh giúp", "chỉnh lại", "đặt lại", "xóa đi", "xóa giúp", "ẩn đi", "hủy đi", "chấm giúp", "vô hiệu hóa"],
   "questions": [
     "tại sao", "vì sao", "sao", "làm sao", "như thế nào", "thế nào", "khi nào", "bao giờ", "bao nhiêu", "ở đâu", "đâu", "ai", "cái gì", "gì", "có thể", "có", "liệu", "nên", "phải",
     "tôi", "mình"

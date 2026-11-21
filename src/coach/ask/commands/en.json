@@ -141,6 +141,7 @@
     "model": ["download", "model", "llm"],
     "grades": ["grades", "grade", "scores", "score", "clean tempo"]
   },
+  "neverActs": ["turn off", "turn on", "switch off", "switch on", "disable", "enable", "stop", "pause", "skip", "raise", "lower", "increase", "decrease", "bump", "boost", "improve", "fix", "edit", "adjust", "correct", "reset", "clear", "hide", "cancel", "undo", "give me", "grade me", "score me", "mark me"],
   "questions": [
     "why", "what", "what's", "whats", "how", "when", "where", "who", "which", "whose",
     "is", "are", "am", "was", "were", "do", "does", "did", "can", "could", "would",

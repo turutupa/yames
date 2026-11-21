@@ -142,6 +142,7 @@
     "model": ["download", "downloaden", "model", "modellen", "llm", "taalmodel", "binnenhalen"],
     "grades": ["cijfers", "cijfer", "score", "scores", "punten", "resultaten", "resultaat", "schoon tempo"]
   },
+  "neverActs": ["schakel", "uitschakelen", "inschakelen", "uitzetten", "aanzetten", "stop", "stoppen", "pauzeer", "sla over", "overslaan", "verhoog", "verlaag", "verbeter", "corrigeer", "pas aan", "aanpassen", "reset", "resetten", "verberg", "annuleer", "geef me", "geef mij", "beoordeel", "beoordeel me"],
   "questions": [
     "waarom", "wat", "hoe", "wanneer", "waar", "waarheen", "wie", "wiens", "welke", "welk", "waarvoor", "waarmee", "waarop",
     "is", "zijn", "ben", "bent", "was", "waren", "heb", "heeft", "hebben", "had", "hadden",
@@ -158,7 +159,7 @@
     "kan", "kun", "kunt", "kon", "zou", "zal", "moet", "moeten", "wil", "wilt", "willen", "wou", "nodig", "hoef", "hoeft", "denk", "denkt", "dacht", "voel", "voelt", "voelde", "gevoel",
     "voor mij", "met mij", "bij mij", "mezelf", "heb", "heeft", "had"
   ],
-  "polite": ["alsjeblieft", "alsjeblief", "alstublieft", "aub", "ok", "oké", "okay", "hey coach", "hé", "hoi", "nu", "bedankt", "dankjewel", "dank je", "even", "gewoon"],
+  "polite": ["alsjeblieft", "alsjeblief", "alstublieft", "aub", "ok", "oké", "okay", "hey coach", "hé", "hoi", "nu", "bedankt", "dankjewel", "dank je", "even", "gewoon", "graag"],
   "fillers": ["me", "mij", "de", "het", "een", "mijn", "m'n", "iets", "een beetje", "beetje", "een klein beetje"],
   "recipe": {
     "shapes": {

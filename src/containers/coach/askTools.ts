@@ -152,7 +152,7 @@ function where(): { host: CoachToolHost; ctx: CoachContext } | null {
  */
 export function askCommandFacts(): CommandFacts | null {
   const at = where();
-  return at ? commandFacts(at.ctx, viewOf(at.host)) : null;
+  return at ? commandFacts(at.ctx, viewOf(at.host), undefined, at.host) : null;
 }
 
 /** The coach's context now, as the tools read it (the fact cards read it too, leg c2b1a); null without one. */

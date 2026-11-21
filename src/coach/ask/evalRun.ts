@@ -84,7 +84,7 @@ export function rulesAnswer(item: EvalItem, paths: readonly PathDoc[]): EngineAn
   const host = evalHost(item.situation, paths, item.lang);
   const table = commandTableFor(item.lang);
   if (table) {
-    const routed = routeCommand(said, table, commandFacts(ctx, viewFor(item.situation), COACH_TOOLS));
+    const routed = routeCommand(said, table, commandFacts(ctx, viewFor(item.situation), COACH_TOOLS, host));
     const go = (call: ToolCall): "none" | "which" | "run" => {
       const pathName = typeof call.args.path === "string" ? call.args.path : undefined;
       const query = typeof call.args.query === "string" ? call.args.query : undefined;

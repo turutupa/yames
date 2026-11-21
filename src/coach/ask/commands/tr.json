@@ -66,8 +66,8 @@
   "nouns": {
     "tempo": ["tempo", "tempoyu", "hız", "hızı"],
     "path": ["yolunu", "yolu", "yol"],
-    "jam": ["jam", "jamı"],
-    "preset": ["ön ayarı", "ön ayar", "preset"],
+    "jam": ["jam", "jamı", "jami", "jamını", "jamini", "jamımı", "jamimi"],
+    "preset": ["ön ayarını", "ön ayarımı", "ön ayarı", "ön ayar", "preset", "preseti", "presetini", "presetimi"],
     "chord": ["akor", "akoru"],
     "scale": ["gam", "gamı"],
     "exercise": ["alıştırmayı", "alıştırma"],
@@ -145,6 +145,7 @@
     "model": ["indir", "i̇ndir", "indirme", "i̇ndirme", "indirmek", "i̇ndirmek", "indirin", "model", "modeli", "modelleri", "llm", "dil modeli"],
     "grades": ["not", "notlar", "notu", "notlarım", "notlarımı", "puan", "puanlar", "puanları", "puanım", "skor", "skorlar", "temiz tempo"]
   },
+  "neverActs": ["kapat", "kapatın", "devre dışı bırak", "devre dışı bırakın", "durdur", "duraklat", "atla", "yükselt", "artır", "azalt", "düşür", "iyileştir", "düzelt", "düzeltin", "değiştir", "sıfırla", "sıfırlayın", "temizle", "gizle", "iptal et", "beni puanla", "beni notla", "değerlendir", "puanla", "notlandır"],
   "questions": [
     "neden", "niçin", "niye", "ne", "nasıl", "nerede", "nereye", "nereden", "kim", "kimin", "hangi", "hangisi", "kaç", "nedir", "ne zaman",
     "mi", "mı", "mu", "mü"

@@ -150,6 +150,7 @@
     "model": ["herunterladen", "lade herunter", "runterladen", "lade runter", "download", "downloaden", "modell", "modelle", "modells", "modellen", "llm", "sprachmodell"],
     "grades": ["noten", "note", "zensur", "zensuren", "punkte", "punktzahl", "ergebnis", "ergebnisse", "bewertungen", "score", "scores", "sauberes tempo"]
   },
+  "neverActs": ["schalte", "schalt", "abschalten", "ausschalten", "einschalten", "anschalten", "deaktiviere", "deaktivieren", "aktiviere", "aktivieren", "stopp", "stoppe", "stoppen", "hör auf", "pausiere", "überspringe", "überspring", "erhöhe", "erhöh", "senke", "verbessere", "verbessern", "korrigiere", "korrigieren", "bearbeite", "zurücksetzen", "setze zurück", "setz zurück", "streiche", "gib mir", "bewerte", "benote", "bewerte mich", "benote mich"],
   "questions": [
     "warum", "wieso", "weshalb", "weswegen", "was", "wie", "wann", "wo", "wohin", "woher", "wer", "wen", "wem", "wessen",
     "welche", "welcher", "welches", "welchen", "welchem", "wozu", "womit", "wofür", "wodurch", "woran", "worauf",

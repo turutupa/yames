@@ -109,6 +109,15 @@ export type CommandTable = {
   positions: Partial<WordsOf<string>>;
   /** The never-list: these words are answered "that one is yours", never with a call. */
   never: WordsOf<NeverItem>;
+  /**
+   * Optional (leg rules1). The words that make a line naming `grades` or
+   * `grading` a request about them ("turn off", "raise", "grade me"): a
+   * question about how the score is made names them too, and is not one.
+   * Without one of these (or a verb, or an on / off word) such a line is not
+   * a command at all. Only forms that cannot also be read as the statement a
+   * question is made of ("it grades").
+   */
+  neverActs?: Words;
   /** A text that starts with one of these (contains one, without spaces) is a question, not a command. */
   questions: Words;
   /** A text that contains one of these is about something, not a command ("I", "it", "later", "not"). */
@@ -252,6 +261,7 @@ function lists(table: CommandTable): Array<[string, Words]> {
     }
   }
   out.push(["questions", table.questions], ["notCommand", table.notCommand], ["polite", table.polite], ["fillers", table.fillers]);
+  if (table.neverActs !== undefined) out.push(["neverActs", table.neverActs]);
   for (const [id, words] of Object.entries(table.ordinalPlaces ?? {})) if (words) out.push([`ordinalPlaces.${id}`, words]);
   return out;
 }

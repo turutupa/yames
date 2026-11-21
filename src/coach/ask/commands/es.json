@@ -147,6 +147,7 @@
     "model": ["descargar", "descarga", "descargo", "modelo", "modelos", "llm"],
     "grades": ["nota", "notas", "puntuación", "puntuacion", "puntuaciones", "puntaje", "puntajes", "calificación", "calificacion", "calificaciones", "calificar", "califica", "tempo limpio"]
   },
+  "neverActs": ["desactivar", "activar", "apaga", "apagar", "enciende", "encender", "quita", "quitar", "detén", "deten", "salta", "sáltate", "sube", "subir", "baja", "bajar", "aumenta", "mejora", "corrige", "corregir", "modifica", "edita", "reinicia", "resetea", "oculta", "anula", "dame", "evalúame", "evaluame", "califícame", "calificame", "puntúame", "puntuame"],
   "questions": [
     "por qué", "por que", "porqué", "qué", "que", "cuál", "cual", "cuáles", "cuales", "cuándo", "cuando", "cómo", "como",
     "dónde", "donde", "quién", "quien", "quiénes", "quienes", "cuánto", "cuanto", "cuánta", "cuántos", "cuántas", "para qué",
