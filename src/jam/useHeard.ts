@@ -64,8 +64,10 @@ export function useHeard({
   const chartKey = chart ? JSON.stringify(chart) : "";
   const chartRef = useRef(chart);
   chartRef.current = chart;
-  // The last stop of hearing in this jam run: what `jamStopped` carries.
-  const heardInRun = useRef<Promise<HeardSummary | null> | null>(null);
+  // The jam run now, with the last stop of hearing in it: what `jamStopped`
+  // carries. One holder per run, so the next run's start replaces the holder
+  // and never clears the one a stopping run is about to read (review c5a1c L1).
+  const currentRun = useRef<{ heard: Promise<HeardSummary | null> | null } | null>(null);
 
   useEffect(() => {
     if (!active) return;
@@ -111,7 +113,7 @@ export function useHeard({
       setLive(null);
       void unlisten.then((off) => off()).catch(() => {});
       const stopped = inTurn(async () => (id === null ? null : harmonyStop(id))).catch(() => null);
-      heardInRun.current = stopped;
+      if (currentRun.current) currentRun.current.heard = stopped;
       void stopped.then(rememberHeard);
     };
   }, [active, chartKey]);
@@ -130,13 +132,14 @@ export function useHeard({
   // runs them in (review c5a1 L1).
   useEffect(() => {
     if (!jamRun) return;
-    heardInRun.current = null;
+    const run: { heard: Promise<HeardSummary | null> | null } = { heard: null };
+    currentRun.current = run;
     return () => {
       const at = Date.now();
       const jam = runKeyRef.current ?? undefined;
       void Promise.resolve().then(() => {
-        const heard = heardInRun.current;
-        heardInRun.current = null;
+        const heard = run.heard;
+        if (currentRun.current === run) currentRun.current = null;
         return (heard ?? Promise.resolve(null)).then((summary) =>
           publish({ type: "jamStopped", at, ...(jam ? { jam } : {}), ...(summary ? { heard: summary } : {}) }),
         );

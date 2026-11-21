@@ -1587,6 +1587,18 @@ span.meter-grouping-chip {
   align-items: flex-start;
 }
 
+/* A short window (1024 x 700): the stage's sections and the tools' coach row
+   under it close up, so the beat row stays whole above the coach's line
+   instead of being cut mid-circle by the scroll edge (pol3a, brief item 6;
+   tool-coach.spec's beatRowWhole). The gap is inherited by the stage's own
+   column (transitions.css), so this is one number for both. Listen off or on,
+   the same: the page does not jump when the coach's row appears. */
+@media (min-width: 621px) and (max-height: 760px) {
+  .main-content[data-view="beat"] {
+    gap: 12px;
+  }
+}
+
 .main-content[data-view="beat"] .tap-btn {
   margin-left: 12px;
   align-self: flex-start;
