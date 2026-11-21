@@ -70,4 +70,11 @@ focus"), pt-BR ("batida" for strum and beat).
 ## Status
 - [x] English + lint + interventions + keys file
 - [x] fourteen locales (translators, second readers), plus de / es / fr "Stay here / there"
-- [ ] gates on the RTX
+- [x] merged `coach` (clean), then gates on the RTX at 398cda53 (`gates-rtx.sh coach-tc4 tool-coach`, 2026-11-21):
+  tsc PASS; vitest PASS (52008 passed, 10 skipped); build PASS; layout tool-coach PASS (57 passed).
+  Earlier on the DGX: `toolTips.locales.test.ts` + `interventions.test.ts` 82/82 (coach-tc4-vt1).
+
+## Left (not this leg's)
+- The intervention lines (`interventions.ts`) are English only: they are not in the locale files.
+- `useToolCoach.ts:607-612` lists a "rest" scenario among the non-urgent ones; no such scenario exists (harmless).
+- Native reads (above). `drums.tempo_milestone.encouragement.0` "until the kick is automatic" (not fired) left.
