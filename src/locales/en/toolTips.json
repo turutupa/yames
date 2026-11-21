@@ -203,7 +203,7 @@
             "Quiet from me for a while. Anything you want feedback on?",
             "Five minutes deep. No issues to call out — keep going.",
             "Steady session. Want a different angle, or stay the course?",
-            "Five minutes since my last tip. What's next?",
+            "Five-plus minutes in. What's next?",
             "You've been in the pocket. Take stock and pick a next focus.",
             "Quiet session so far. Pick a target if you want sharper feedback."
           ],
@@ -212,8 +212,8 @@
             "Five-plus minutes in. Want a short break before you push more?",
             "Sustained session — a short break is fine here, then come back.",
             "Want a 60-second pause before the next pass?",
-            "Long stretch since my last tip. A short break is an option before you continue.",
-            "Five minutes since my last tip. A quick break is an option.",
+            "Long stretch of playing. A short break is an option before you continue.",
+            "Five-plus minutes in. A quick break is an option.",
             "Pause here if you like. Two minutes off, then pick it back up.",
             "Sustained run — take a short rest before pushing further."
           ]
