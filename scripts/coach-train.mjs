@@ -330,6 +330,19 @@ function sampleOne(opt, lang, out) {
     const copy = [...list];
     for (let i = 0; i < per && copy.length; i++) picked.push(copy.splice(Math.floor(rnd() * copy.length), 1)[0]);
   }
+  // --blind (leg c3d2bd): what a second reader needs to answer, without the answer.
+  if (opt.blind) {
+    const blind = picked.slice(0, n).map((r) => ({
+      id: r.id,
+      text: r.text,
+      situation: r.situation,
+      toolsShown: r.tools,
+      ...(r.world ? { jams: r.world.jams, presets: r.world.presets, ...(r.world.jamOnScreen ? { jamOpen: r.world.jamOnScreen } : {}) } : {}),
+    }));
+    writeJsonl(out, blind);
+    console.log(`${lang}: sampled ${blind.length} of ${records.length} (blind)`);
+    return;
+  }
   const rows = picked.slice(0, n).map((r) => ({
     id: r.id,
     wording: r.wording,
