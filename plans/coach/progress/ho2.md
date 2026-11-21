@@ -28,5 +28,40 @@ harness that reads it; no app code, no training record.
 
 ## Status
 
-| lng | written | check | blind read | disagreements | settled | committed |
-|---|---|---|---|---|---|---|
+All twelve written (453 items: 37 in fr / ru / vi, 38 in the rest), `check --part 2` clean, read blind,
+settled, `leak.mjs` clean (0 within distance 3 of a training record or a part-1 item).
+
+| lng | items | blind disagreements | unnatural flags | rewritten for leaks | settled by |
+|---|---|---|---|---|---|
+| fr | 37 | 1 (card which) | 0 | 5 | the line rewritten |
+| it | 38 | 1 (card which) | 1 | 1 | rewritten |
+| pt-BR | 38 | 3 (find_edge args not the typed words; a vague "the path at beginner level"; card which) | 0 | 4 | rewritten |
+| nl | 38 | 4 (two name `which` that equal one title; card which; one same-action arg spelling) | 2 | 1 | rewritten (the arg one kept) |
+| pl | 38 | 2 (a `which` equal to a Path title; card which) | 1 | 0 | rewritten |
+| tr | 38 | 1 (preset vs Step) | 0 | 0 | rewritten (+ the two-questions card line) |
+| ru | 37 | 1 (card which) | 0 | 1 | rewritten |
+| vi | 37 | 1 (card which) | 0 | 0 | rewritten |
+| ja | 38 | 2 (a `which` on a word one Path has; card which) | 0 | 4 | rewritten |
+| ko | 38 | 0 | 0 | 4 | - |
+| zh-CN | 38 | 1 (an Exercise title in two Paths) | 1 | 3 | rewritten (path added) |
+| zh-TW | 38 | 0 | 0 | 4 | - |
+
+**17 disagreements in 453 (3.8%; 16 that change the action)**, none dropped: every one was a line to fix,
+not an item to give up. The pattern: the card `which` (8 of 17) was written as "what went wrong" or
+"better or worse", which one card answers; all are now "how far off was I" (off the beat or off the pass
+mark), as en / es / de's. And 5 name `which` lines whose words equal one title exactly. Also changed on
+the leg's own reading: fr "métro" (subway slang) and two "open sweep" lines (a Path is titled Sweep
+picking). The 50 changed lines were re-read blind by a fresh reader: **0 disagreements**, 0 unnatural,
+11 unsure (10 of them the "how far off" card `which`, which that reader answered `which` partly
+because the kit describes that pattern: weaker evidence than the first reading).
+
+Every line then got `reader: sonnet-ho2-reader-<lng>` (`finalize.mjs`) and its hash row in the README.
+
+## How to check
+
+- Validator: `node scripts/coach-eval.mjs check --part 2` (parse, the runner judges every call, cards by
+  id and args, counts per file); `--part 1` / default `all` for the rest.
+- Hashes: `evalSet.test.ts` "is held out" (every file, both parts); `coach-eval.mjs requests|model`
+  refuse to run on a file whose hash does not match. Part 1 unchanged: `git diff --stat coach --
+  evals/coach/tools` lists only `part2/`.
+- Leak / near-duplicate: `node /tmp/coach-ho2/leak.mjs` (not committed: it prints ids only).

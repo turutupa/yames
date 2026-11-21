@@ -119,3 +119,20 @@ hashes and drops any training text too close to an item. This README quotes no i
 | ko.jsonl | dc95fe2d5a4cbd59eba44c03a1f0c055bd6742b8a1a2bc4b8613df671c1025c1 |
 | zh-CN.jsonl | f01dac0ca09f40b4b0173e1ec7c715b3df4607ede28629de9fd75c6c1c505918 |
 | zh-TW.jsonl | 2b8529ae48b2090df0252564946e4bb78c4bd13e1e428aa779738ae3bb1fc253 |
+
+Part 2 (leg ho2), one row per file, the rows above unchanged:
+
+| file | sha256 |
+|---|---|
+| part2/fr.jsonl | b584d1cb364301eb3a887634e0b9e0a4453a388669263acae43b428de8cb0e6f |
+| part2/it.jsonl | af7128d9ebd81ef5060f3b43fd6d085cd18b797ebe9e165ef372058564a419d1 |
+| part2/pt-BR.jsonl | 4006cc1948886e5e672afbf2e62034523fd43479ec8e07f64f669418fe284e6a |
+| part2/nl.jsonl | 09f28f12ccb08772957bc42b9a46db952d9e06948275e4e7d7bd0347b95a48c4 |
+| part2/pl.jsonl | e894ed732e5953b574828c8881051a1f520b85cdef459f6ad00e509716c212f7 |
+| part2/tr.jsonl | 89256f7f421e8d3ba261d8ef82fcaea8f19dfe5bde08f452fbd1d5e943e7ed8f |
+| part2/ru.jsonl | 0d8e2be855879eea15ad95759730a96af7857257e26ce3b704dd453e9f8f336a |
+| part2/vi.jsonl | 79d148c439476039047910e53590772dc3fa697c4a451c36f03f18d56f0403ad |
+| part2/ja.jsonl | b58e21cf48a7b2320c73525a207edddb914dbadcbde0652a028522912a5aaaa5 |
+| part2/ko.jsonl | 5bba6811655114d27dcd2d484af9dec3339a84a00c0e71059ea9a228c469567a |
+| part2/zh-CN.jsonl | bd9c7f53856973e30cf31bfaa70cca8fff978feb39000b8af5de9e5f00b45a5d |
+| part2/zh-TW.jsonl | 9c35be8e4c8fe875a183c158232300b915c9b8542995de0d35931ededb1427be |

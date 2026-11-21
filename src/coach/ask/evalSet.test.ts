@@ -134,8 +134,8 @@ describe("the tool test set", () => {
       expect(n.call, `${lng} calls`).toBeGreaterThanOrEqual(25);
       expect(n.which, `${lng} which`).toBeGreaterThanOrEqual(5);
       expect(n.yours, `${lng} yours`).toBeGreaterThanOrEqual(4);
-      expect(n.none, `${lng} none`).toBeGreaterThanOrEqual(5);
-      expect(n.card, `${lng} cards`).toBeGreaterThanOrEqual(19);
+      expect(n.none, `${lng} none`).toBeGreaterThanOrEqual(6);
+      expect(n.card, `${lng} cards`).toBeGreaterThanOrEqual(20);
     }
   });
 
