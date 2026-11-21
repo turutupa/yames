@@ -29,3 +29,57 @@ Session 7, leg rtx3. Branch `coach-rtx3`. Tooling only, no app code. Everything 
 | coach-rtx3-versions | `setup versions` | PASS (table below) |
 | coach-rtx3-pw | `setup pw-install` (`--only-shell chromium`) | PASS, 0.1 min: `C:\yt-coach\pw\chromium_headless_shell-1255`, `ffmpeg-1013`, `winldd-1007` |
 | coach-rtx3-tsc | `gate tsc 2f6eb7b2` | PASS, 0.2 min |
+| coach-rtx3-rust-lib | `gate rust-lib 2f6eb7b2` in the clone (target `C:\yt-coach\target`) | PASS, 6 min: 1276 passed, 0 failed, 4 ignored (tests 226 s) |
+| coach-rtx3-owner-before | `setup owner-look` (read-only, `git --no-optional-locks`) | PASS; output below |
+
+## The owner's repository `C:\Users\delgado\src\yames`, before (09:49 PT)
+
+```
+== git status --short | head
+ M scripts/build-windows-arm64.ps1
+ M src-tauri/Cargo.toml
+== git branch -vv
+* revamp 9970a23e [origin/revamp] merge(inbox): test sessions upload themselves to a tailnet-only inbox on the DGX (test builds only, off by default); Android copies to Documents for adb
+== git worktree list
+C:/Users/delgado/src/yames 9970a23e [revamp]
+C:/yt-coach/wt             e9f63895 (detached HEAD)
+C:/yt-mmcss/wt             6cd8f788 (detached HEAD)
+== git for-each-ref refs/remotes/dgx
+e9f638957c5ac58c4303f1f7eb3bfff4ac73727a commit	refs/remotes/dgx/coach
+6cd8f78889c013b48d154084653e7c9d6661f45d commit	refs/remotes/dgx/win-mmcss
+== HEAD
+9970a23ecf9cf464a63eb07373cf9bf5c5e16efe
+refs/heads/revamp
+```
+
+**Different from rtx1.md:** a second worktree `C:/yt-mmcss/wt` and a second ref `refs/remotes/dgx/win-mmcss`
+(6cd8f788). Nothing in the coach's plans names either (grep of `plans/` and the design-out folder): they are
+another effort's, made the same way. The coach's two items are as rtx1/rtx2 describe them (`C:/yt-coach/wt`
+detached at e9f63895, the commit rtx2's last sync left; `refs/remotes/dgx/coach` at the same sha). So the
+undo removes **only the coach's two** (`git worktree remove C:\yt-coach\wt`, `git update-ref -d
+refs/remotes/dgx/coach e9f63895...`) and leaves `win-mmcss` and `C:/yt-mmcss/wt` exactly as they are; that
+one is for the owner / relay to decide.
+
+| coach-rtx3-owner-undo | copy scripts; `setup owner-undo` | PASS: `C:\yt-coach\wt` had no tracked or untracked changes; `git worktree remove C:\yt-coach\wt` (no `--force`), `git update-ref -d refs/remotes/dgx/coach e9f63895...` (old value checked). No gc, no prune |
+| coach-rtx3-owner-after | `setup owner-look` | PASS; output below |
+
+## After (09:51 PT)
+
+```
+== git status --short | head
+ M scripts/build-windows-arm64.ps1
+ M src-tauri/Cargo.toml
+== git branch -vv
+* revamp 9970a23e [origin/revamp] merge(inbox): test sessions upload themselves to a tailnet-only inbox on the DGX (test builds only, off by default); Android copies to Documents for adb
+== git worktree list
+C:/Users/delgado/src/yames 9970a23e [revamp]
+C:/yt-mmcss/wt             6cd8f788 (detached HEAD)
+== git for-each-ref refs/remotes/dgx
+6cd8f78889c013b48d154084653e7c9d6661f45d commit	refs/remotes/dgx/win-mmcss
+== HEAD
+9970a23ecf9cf464a63eb07373cf9bf5c5e16efe
+refs/heads/revamp
+```
+
+Equal to "before" apart from the two removed lines (`C:/yt-coach/wt ...` in the worktree list,
+`refs/remotes/dgx/coach` in the refs): status, branches, HEAD unchanged.

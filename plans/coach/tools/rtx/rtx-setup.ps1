@@ -9,7 +9,8 @@
                        its refs/remotes/dgx/* (the thin bundles' base), origin removed, detached checkout of
                        refs/remotes/dgx/coach. Reads the owner's repository, writes nothing there.
     -Step owner-undo   in the owner's repository: `git worktree remove C:\yt-coach\wt` (refused unless that
-                       tree is clean) and `git update-ref -d` of every refs/remotes/dgx/* ref. Nothing else.
+                       tree is clean) and `git update-ref -d refs/remotes/dgx/coach` (-CoachRefs). Nothing
+                       else: refs/remotes/dgx/win-mmcss and C:/yt-mmcss/wt are not the coach's.
     -Step npm-install  npm install --no-save --no-package-lock in C:\yt-coach\repo (cache and temp under
                        C:\yt-coach\); nothing global
     -Step pw-install   Playwright's headless Chromium into PLAYWRIGHT_BROWSERS_PATH=C:\yt-coach\pw
@@ -20,7 +21,8 @@ param(
   [Parameter(Mandatory = $true)][ValidateSet("look", "owner-look", "clone", "owner-undo", "npm-install", "pw-install", "versions")][string]$Step,
   [string]$Owner = "C:\Users\delgado\src\yames",
   [string]$Repo = "C:\yt-coach\repo",
-  [string]$OldWt = "C:\yt-coach\wt"
+  [string]$OldWt = "C:\yt-coach\wt",
+  [string]$CoachRefs = "refs/remotes/dgx/coach"
 )
 $ErrorActionPreference = "Continue"
 try { (Get-Process -Id $PID).PriorityClass = "BelowNormal" } catch {}
@@ -137,16 +139,18 @@ switch ($Step) {
     } else {
       Say "no worktree C:/yt-coach/wt registered (already removed?)"
     }
-    # 2. each refs/remotes/dgx/* ref, by name
-    $refs = OwnerGit "for-each-ref --format=%(refname) refs/remotes/dgx"
-    foreach ($r in $refs) {
-      $r = "$r".Trim()
-      if (-not $r.StartsWith("refs/remotes/dgx/")) { continue }
-      if (Run "git -C `"$Owner`" update-ref -d $r") { Done $false "update-ref -d $r" }
+    # 2. the coach's own ref only. refs/remotes/dgx/win-mmcss (with its worktree C:/yt-mmcss/wt) was
+    #    found there too on 2026-11-21; it is not the coach's (rtx1.md never made it) and is left alone.
+    foreach ($r in $CoachRefs -split ",") {
+      $r = $r.Trim()
+      if (-not $r.StartsWith("refs/remotes/dgx/")) { Done $false "refusing a ref outside refs/remotes/dgx: $r" }
+      $exists = (OwnerGit "rev-parse --verify --quiet $r") -join ""
+      if (-not $exists) { Say "${r}: not there"; continue }
+      if (Run "git -C `"$Owner`" update-ref -d $r $exists") { Done $false "update-ref -d $r" }
     }
     $left = (OwnerGit "for-each-ref refs/remotes/dgx") -join " | "
-    if ($left.Trim()) { Done $false "refs left: $left" }
-    Done $true "worktree registration and refs/remotes/dgx/* removed"
+    Say "refs/remotes/dgx now: [$left]"
+    Done $true "worktree registration C:/yt-coach/wt and $CoachRefs removed"
   }
   "npm-install" {
     if (-not (Test-Path (Join-Path $Repo "package.json"))) { Done $false "no package.json in $Repo" }
