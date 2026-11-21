@@ -27,4 +27,6 @@ L5, the missing tests). Logs: `/tmp/coach-hear1/`.
 ## Gates
 
 - Named vitest (4 files, 77 tests): pass (`/tmp/coach-hear1/vt-c.log`). tsc: pass.
-- After `merge coach`, the RTX gates: see below.
+- After `merge coach`, the RTX gates at 630540bb (`gates-rtx.sh --summary 630540bb`): sync, tsc,
+  vitest (52,090 passed, 10 skipped), build, layout `ask-make ask-make-phone my-exercises
+  short-window jam` in two shards (74 + 74 passed): all PASS.
