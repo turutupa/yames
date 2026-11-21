@@ -1,3 +1,18 @@
+# T1-3 (card #131, 2026-11-21 night): branch `mvp-ml-t1`
+
+Worktree `~/projects/yames-mvp-ml-t1`; not pushed. Commits f6c7644e (second-review polish: R1, R2, N1-N4),
+4efec1a2 (`--tech-shift-ms`, trainer `--jitter`/`--clean-di`, t1e recipe), then the t1e report.
+
+- Gates green: test:rust 1239, test:rust:detect 1243, test:rust:bench 5; detect:check 0 worse off, with t1d on
+  (357 Takes ran, 0 failed) and against a t1d baseline (1,784 gated incl. tech| cells).
+- DI: the window offset is not the cause (`results/t1e.md`); t1e (wider jitter, clean DI) passes the gates but
+  does not move DI picked caught (1 of 24). **t1d stays the flag candidate.**
+
+Next: dump p(picked) for the 24 bench DI picked_legato notes before more training (near 0.9 or far?); then
+either a DI-specific hard-negative set (legato played picked rendered clean, more of it) or accept DI as the
+verifier's quiet chain. Still open from `results/t1-wiring-fixes.md`: slid-to soft starts +55 ms; per-thread
+technique model in the bench; tap in `is_legato`.
+
 # T1-2 leg (card #117, 2026-11-20 evening): branch `mvp-ml-t1`
 
 Worktree `~/projects/yames-mvp-ml-t1`, cut from `mvp-ml` 6542911d; not pushed, not merged. Numbers:

@@ -514,6 +514,18 @@ metrics, **0 worse / 0 better with the flag off, and the same with t1b, t1c or t
 onsets/s if every onset were legato** (0.024 s of it the resample); load 20 ms. Basic Pitch alone is 2.65 s a
 minute on the same core. Review request: `results/t1-wiring-review.md`.
 
+**T1-3 (card #131, 2026-11-21 night, `mvp-ml-t1`): the second review's polish, and the DI experiment.**
+
+- Review polish (f6c7644e): the bench records `techniqueRanTakes` / `techniqueFailedNotes` and the check fails on
+  fewer Takes than an on baseline or any failed note; a different model from an on baseline fails unless
+  `--allow-other-tech-model`; skipped `tech|` cells are not counted; the model is named by the bytes it loaded. With
+  the flag unset no window is cut; no test touches the environment; `npm run test:rust:bench`.
+- DI experiment (`results/t1e.md`): moving the window +5/+10/+15 ms on di/di_gain moves at most 1 of 12 picked
+  notes (the offset is not the cause). **t1e** (t1d + `--jitter 0.020 --clean-di 0.25`): gates better than t1d
+  (legato called picked 0 of 10,764; AG-PT picked called legato 0.007%), 0 of 354 wrong on the bench, but DI picked
+  caught only 0 to 1 of 12 (di), 0 of 12 (di_gain), and legato coverage on real audio 4 to 7 points lower.
+  **Not accepted; t1d stays the candidate.**
+
 ## C. Wiring: done
 
 `YAMES_NOTE_MODEL=<file.nnef.tar>` makes `detect::model::load()` read a
