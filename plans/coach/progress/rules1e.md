@@ -91,4 +91,8 @@ off my score". `recipe.router.test.ts`: "turn off grading a minor pentatonic eig
 
 ## Gates
 
-`coach-rules1e-vt3` (DGX, `npx vitest run src/coach/ask`): 22 files pass.
+`coach-rules1e-vt3` (DGX, `npx vitest run src/coach/ask`): 22 files pass. `coach-rules1e-tsc` (DGX) pass.
+
+On 0f0eff97 (coach e9f63895 merged, nothing newer on `coach`), on the RTX (`gates-rtx.sh coach-rules1
+--shards 2 ask ask-tools ask-typed ask-cards`): tsc PASS; vitest PASS (52251 passed, 10 skipped);
+build PASS; layout ask ask-tools ask-typed ask-cards PASS (25 + 24).
