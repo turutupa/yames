@@ -18,4 +18,5 @@ Branch `coach-pol3a` (from `coach` 54c8aad9), worktree `/home/dgx-delgado/yames-
 | A9 L1: a stop and Play in one task loses the stop's heard | done: one holder per run in `useHeard.ts` (**diff for review**) | `useHeard.test.ts` "stop and Play in the same task" |
 | A9 L3: "not during a Take" stays under a live Undo after the Take | done: `pinNoteShown`, read at render | `pinShape.test.ts` "goes when the Take ends" |
 | A10 L3: focus re-reads not debounced | done: one read per coming back (1 s) | `CoachReminderRow.test.tsx` "one read for the pair" |
+| Brief 12, 15b; A4, A6 rest of L5, A10 L5, A11, C13 | left: `pol3a-HANDOFF.md` | - |
 | Italian Take gender in ask.json | done: masculine throughout, as the other ~100 uses | `src/locales/itTakeGender.test.ts` |
