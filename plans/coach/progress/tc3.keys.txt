@@ -177,3 +177,73 @@ catalog.generic.fatigue.correction.2  # g3; nothing fires it: a plain break tip,
 
 # CUT (removed in every locale): catalog.generic.fatigue.{encouragement,neutral,correction}.3-7 (15),
 # catalog.{drums,electric-guitar,acoustic-guitar,bass,piano}.fatigue.* (80).
+
+# --- tc3b (the review's must-fix findings, /tmp/coach-orch/tc3-review.md; tc3b.md) ---
+# English changed, all fourteen locales re-translated and second-read. Some keys were already in tc3's list above
+# (tc3 changed them once; tc3b changed them again). H1 bass timed against a kick; H2 a stroke / beat credited with
+# timing; M1 "since my last tip"; M6 a body instruction or an idiom a translator made literal.
+catalog.bass.accuracy_drop.correction.1  # tc3b H1; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before (two evaluations running)
+catalog.bass.dragging_trend.correction.0  # tc3b H1; G:1082-1105 ONE mean offset of the last 16 hits > +5 ms, the 16 before neutral (no stroke direction, no beat position)
+catalog.bass.personal_best_streak.encouragement.0  # tc3b H1; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.bass.new_band_locked.encouragement.0  # tc3b H1; G:1229-1281 hit rate >= 85% over 16 beats held 60 s in one 10-BPM band
+catalog.bass.recovery_confirmed.encouragement.1  # tc3b H1; G:1216-1227 3 non-miss beats after an accuracy_drop
+catalog.bass.check_in.neutral.1  # tc3b H1; G:1283-1295 5 min since the last SPOKEN event (session start counts; written / segment tips do not reset it)
+catalog.bass.ramp_complete.neutral.0  # tc3b H1; useToolCoach.ts:374-401 the ramp reached its target
+catalog.bass.recovery.encouragement.2  # tc3b H1; not fired in production
+catalog.electric-guitar.rushing_trend.correction.0  # tc3b H2; G:1037-1079 ONE mean offset of the last 16 hits < -5 ms, the 16 before neutral (no stroke direction, no beat position)
+catalog.electric-guitar.dragging_trend.correction.0  # tc3b H2; G:1082-1105 ONE mean offset of the last 16 hits > +5 ms, the 16 before neutral (no stroke direction, no beat position)
+catalog.acoustic-guitar.rushing_trend.neutral.0  # tc3b H2; G:1037-1079 ONE mean offset of the last 16 hits < -5 ms, the 16 before neutral (no stroke direction, no beat position)
+catalog.drums.dragging_trend.correction.4  # tc3b H2; G:1082-1105 ONE mean offset of the last 16 hits > +5 ms, the 16 before neutral (no stroke direction, no beat position)
+catalog.generic.check_in.neutral.5  # tc3b M1; G:1283-1295 5 min since the last SPOKEN event (session start counts; written / segment tips do not reset it)
+catalog.generic.check_in.correction.4  # tc3b M1; G:1283-1295 5 min since the last SPOKEN event (session start counts; written / segment tips do not reset it)
+catalog.generic.check_in.correction.5  # tc3b M1; G:1283-1295 5 min since the last SPOKEN event (session start counts; written / segment tips do not reset it)
+catalog.generic.rushing_trend.encouragement.6  # tc3b M6; G:1037-1079 ONE mean offset of the last 16 hits < -5 ms, the 16 before neutral
+catalog.generic.rushing_trend.encouragement.2  # tc3b M6; G:1037-1079 ONE mean offset of the last 16 hits < -5 ms, the 16 before neutral
+catalog.generic.rushing_trend.neutral.2  # tc3b M6; G:1037-1079 ONE mean offset of the last 16 hits < -5 ms, the 16 before neutral
+catalog.generic.rushing_trend.correction.0  # tc3b M6; G:1037-1079 ONE mean offset of the last 16 hits < -5 ms, the 16 before neutral
+catalog.generic.dragging_trend.encouragement.2  # tc3b M6; G:1082-1105 ONE mean offset of the last 16 hits > +5 ms, the 16 before neutral
+catalog.generic.dragging_trend.encouragement.5  # tc3b M6; G:1082-1105 ONE mean offset of the last 16 hits > +5 ms, the 16 before neutral
+catalog.generic.accuracy_drop.neutral.6  # tc3b M6; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before
+catalog.generic.personal_best_streak.encouragement.7  # tc3b M6; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.generic.personal_best_streak.neutral.7  # tc3b M6; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.generic.personal_best_streak.correction.4  # tc3b M6; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.generic.recovery.encouragement.3  # tc3b M6; not fired in production
+catalog.generic.recovery.correction.1  # tc3b M6; not fired in production
+catalog.generic.recovery.correction.3  # tc3b M6; not fired in production
+catalog.generic.tempo_milestone.correction.7  # tc3b M6; not fired in production
+catalog.drums.rushing_trend.correction.0  # tc3b M6; G:1037-1079 ONE mean offset of the last 16 hits < -5 ms, the 16 before neutral
+catalog.drums.dragging_trend.correction.0  # tc3b M6; G:1082-1105 ONE mean offset of the last 16 hits > +5 ms, the 16 before neutral
+catalog.drums.personal_best_streak.encouragement.5  # tc3b M6; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.drums.recovery.encouragement.4  # tc3b M6; not fired in production
+catalog.drums.recovery.encouragement.6  # tc3b M6; not fired in production
+catalog.drums.tempo_milestone.encouragement.6  # tc3b M6; not fired in production
+catalog.electric-guitar.rushing_trend.neutral.2  # tc3b M6; G:1037-1079 ONE mean offset of the last 16 hits < -5 ms, the 16 before neutral
+catalog.electric-guitar.personal_best_streak.encouragement.7  # tc3b M6; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.electric-guitar.recovery.encouragement.6  # tc3b M6; not fired in production
+catalog.electric-guitar.tempo_milestone.encouragement.3  # tc3b M6; not fired in production
+catalog.acoustic-guitar.personal_best_streak.encouragement.7  # tc3b M6; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.acoustic-guitar.recovery.encouragement.6  # tc3b M6; not fired in production
+catalog.acoustic-guitar.tempo_milestone.encouragement.3  # tc3b M6; not fired in production
+catalog.bass.accuracy_drop.correction.5  # tc3b M6; G:976-1012 hit rate of the last 16 beats >= 25 points below the 16 before
+catalog.bass.rushing_trend.correction.1  # tc3b M6; G:1037-1079 ONE mean offset of the last 16 hits < -5 ms, the 16 before neutral
+catalog.bass.personal_best_streak.encouragement.6  # tc3b M6; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.bass.recovery.encouragement.4  # tc3b M6; not fired in production
+catalog.bass.tempo_milestone.encouragement.7  # tc3b M6; not fired in production
+catalog.piano.rushing_trend.neutral.2  # tc3b M6; G:1037-1079 ONE mean offset of the last 16 hits < -5 ms, the 16 before neutral
+catalog.piano.rushing_trend.correction.1  # tc3b M6; G:1037-1079 ONE mean offset of the last 16 hits < -5 ms, the 16 before neutral
+catalog.piano.personal_best_streak.encouragement.6  # tc3b M6; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.piano.personal_best_streak.encouragement.7  # tc3b M6; G:1014-1035 24+ consecutive non-miss beats, 8+ longer than the session's best
+catalog.piano.recovery.encouragement.3  # tc3b M6; not fired in production
+catalog.piano.tempo_milestone.encouragement.3  # tc3b M6; not fired in production
+catalog.piano.tempo_milestone.encouragement.7  # tc3b M6; not fired in production
+defaultMode.generic.rushing.neutral.0  # tc3b M6; defaultMode rushing: not fired in production
+defaultMode.generic.rushing.neutral.1  # tc3b M6; defaultMode rushing: not fired in production
+# tc3b translation-only fixes (English unchanged; the review's de / es / fr meaning shifts):
+# de: catalog.bass.rushing_trend.correction.4 ("Zieh dich zurück" = withdraw).
+# es: catalog.{drums,electric-guitar,bass}.dragging_trend.correction.1 ("Te estás arrastrando" = crawling),
+#     catalog.drums.session_start_cold.neutral.0 ("seguir tu tiempo").
+# fr: catalog.generic.accuracy_drop.encouragement.0 ("Calme-toi"); "la gratte" (the guitar, not the strum) in
+#     catalog.acoustic-guitar.{rushing_trend.correction.1, dragging_trend.correction.1,
+#     personal_best_streak.encouragement.0/.3, new_band_locked.encouragement.0/.1, recovery.encouragement.0,
+#     recovery_confirmed.encouragement.1, check_in.neutral.1, ramp_complete.neutral.0, grid_discontinuity.neutral.0,
+#     boundary_signal_b.neutral.1}.

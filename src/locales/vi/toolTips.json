@@ -44,7 +44,7 @@
             "Một số lần trượt đang dồn lại. Hãy tìm một ô nhịp sạch, rồi chơi tiếp.",
             "Chất lượng đang trôi. Hãy bám theo tiếng click trong trọn một ô nhịp.",
             "Các lần trượt đang tăng. Hãy nghe tiếng click một ô nhịp, rồi chơi.",
-            "Đang trôi nhịp. Hãy ngồi yên một ô nhịp cùng tiếng click trước khi quay lại.",
+            "Đang trôi nhịp. Hãy im lặng một ô nhịp cùng tiếng click trước khi quay lại.",
             "Các lần đánh đang giảm. Hãy chờ phách mạnh rồi đặt lại."
           ],
           "correction": [
@@ -62,17 +62,17 @@
           "encouragement": [
             "Đang đứng ngay trước tiếng click. Hãy để nó đến với bạn.",
             "Có chút vội đang len vào. Hãy để máy đếm nhịp dẫn.",
-            "Hơi sớm — hãy ổn định vào tiếng click tiếp theo.",
+            "Hơi sớm. Hãy chờ tiếng click tiếp theo.",
             "Bạn đi trước một chút. Hãy chờ tiếng click thay vì đuổi theo nó.",
             "Chỉ hơi nóng một chút. Hãy để tiếng click kéo bạn lại.",
             "Nhịp đang nhích lên. Hãy để tiếng click tiếp theo gặp bạn.",
-            "Ở mép của việc vội. Hãy ngả người ra sau trên ghế và bám theo tiếng click.",
+            "Sát mép việc vội. Hãy bám theo tiếng click, đừng đuổi theo nó.",
             "Hơi sớm một chút. Hãy nghe tiếng click trước, rồi mới chơi."
           ],
           "neutral": [
             "Đang có xu hướng hơi sớm — hãy thử bám vào phần sau của phách.",
             "Bạn đang nhích lên trước tiếng click — hãy để nó đến với bạn.",
-            "Đang trôi sớm. Hãy ngồi sâu hơn vào mỗi tiếng click.",
+            "Đang trôi sớm. Hãy nhắm mỗi nốt muộn hơn một chút, đúng vào tiếng click.",
             "Mỗi nốt đang rơi hơi sớm. Hãy chờ tiếng click.",
             "Bạn đang dẫn máy đếm nhịp. Hãy để nó dẫn bạn.",
             "Nhịp đang nhích lên. Hãy khớp với tiếng click, đừng đẩy nó.",
@@ -80,7 +80,7 @@
             "Đang trôi về phía trước. Hãy để tiếng click định nhịp."
           ],
           "correction": [
-            "Vẫn đang nghiêng sớm — hãy đếm các nhịp giữa và đặt mỗi nốt đúng vào tiếng click.",
+            "Vẫn còn sớm. Hãy đếm các nhịp giữa và đặt mỗi nốt đúng vào tiếng click.",
             "Việc vội vẫn còn. Hãy chậm lại, đếm phách lửng giữa mỗi tiếng click.",
             "Dừng lại, đếm vào chậm, rồi bắt đầu chơi lại.",
             "Giảm vài BPM. Hãy để tiếng click dẫn trước khi tăng lại.",
@@ -94,10 +94,10 @@
           "encouragement": [
             "Đang đứng ngay sau tiếng click. Hãy đẩy các nốt tiếp theo lên trước.",
             "Hơi kéo chậm. Hãy đẩy lại vào phách.",
-            "Hơi sau một chút — hãy nghiêng về phía trước, bạn đã gần rồi.",
+            "Hơi sau một chút. Hãy nhắm sớm hơn một chút xíu, bạn đã gần rồi.",
             "Bạn trễ một chút. Hãy gặp tiếng click ở trên đỉnh.",
             "Chỉ trễ chút xíu. Hãy đẩy nhẹ — tiếng click sẽ gặp bạn.",
-            "Độ trôi về sau nhỏ. Hãy nghiêng vào và bám phần đầu của mỗi tiếng click.",
+            "Độ trôi về sau nhỏ. Hãy nhắm vào phần đầu của mỗi tiếng click.",
             "Hơi trễ. Hãy hình dung chơi hơi trước một chút và bạn sẽ rơi đúng nhịp.",
             "Các nốt đang đến ngay sau tiếng click. Hãy đẩy lên một chút."
           ],
@@ -131,7 +131,7 @@
             "Chơi sạch. Cứ ở đó.",
             "Đó là pocket — hãy giữ lấy nó.",
             "Đẹp. Cứ tiếp tục như vậy.",
-            "Nhắm mắt lại, cứ tiếp tục."
+            "Một đoạn dài sạch sẽ. Cứ tiếp tục."
           ],
           "neutral": [
             "Tốt nhất buổi tập — đang khớp.",
@@ -141,14 +141,14 @@
             "Chuỗi cao nhất hôm nay. Ở lại đó.",
             "Đoạn chặt nhất cho đến giờ — hãy giữ cảm giác này.",
             "Nhịp tốt nhất của buổi tập là ngay đây.",
-            "Đây là mức cao nhất buổi tập của bạn — hãy ở lại trong đó."
+            "Đây là mức cao nhất buổi tập của bạn. Hãy giữ như vậy."
           ],
           "correction": [
             "Đang khớp — giữ tempo, chưa đẩy nhanh vội.",
             "Chuỗi đang sạch. Ở mức BPM này cho đến khi nó thành tự động.",
             "Đúng chỗ bạn muốn ở lại một phút.",
             "Chưa tăng tốc vội. Hãy ở lại tempo này thêm một lúc.",
-            "Giữ nguyên — chưa leo lên. Hãy lặp lại ở tempo này.",
+            "Giữ ở tempo này, chưa leo lên. Hãy lặp lại ở đây.",
             "Giữ mức này thêm một phút nữa trước khi tăng tốc.",
             "Đậu lại đây. Tốc độ đến sau khi mức này trở nên nhàm.",
             "Cưỡng lại ý muốn đẩy nhanh. Hãy khắc tempo này vào trước."
@@ -203,7 +203,7 @@
             "Tôi đã im lặng một lúc rồi. Bạn có muốn nhận xét về điều gì không?",
             "Đã năm phút. Không có vấn đề gì để nêu — cứ tiếp tục.",
             "Buổi tập đều. Bạn muốn một góc nhìn khác, hay giữ hướng hiện tại?",
-            "Đã năm phút từ gợi ý trước của tôi. Tiếp theo là gì?",
+            "Đã hơn năm phút. Tiếp theo là gì?",
             "Bạn đã ở trong pocket. Hãy nhìn lại và chọn trọng tâm tiếp theo.",
             "Đến giờ buổi tập vẫn yên. Hãy chọn một mục tiêu nếu bạn muốn nhận xét sắc hơn."
           ],
@@ -212,8 +212,8 @@
             "Đã hơn năm phút rồi. Bạn muốn nghỉ ngắn trước khi chơi tiếp không?",
             "Buổi tập kéo dài — nghỉ ngắn lúc này cũng ổn, rồi quay lại.",
             "Bạn muốn nghỉ 60 giây trước lượt tiếp theo không?",
-            "Một đoạn dài kể từ gợi ý trước của tôi. Nghỉ ngắn một chút là một lựa chọn trước khi bạn tiếp tục.",
-            "Năm phút kể từ gợi ý trước của tôi. Bạn có thể nghỉ ngắn.",
+            "Đã chơi một đoạn dài. Nghỉ ngắn một chút là một lựa chọn trước khi bạn tiếp tục.",
+            "Đã hơn năm phút. Bạn có thể nghỉ ngắn.",
             "Nếu muốn, hãy dừng ở đây. Nghỉ hai phút, rồi chơi tiếp.",
             "Chơi liên tục — hãy nghỉ ngắn trước khi đẩy tiếp."
           ]
@@ -240,7 +240,7 @@
             "Cứu hay — ở lại đây.",
             "Đã kéo lại được. Giữ nó.",
             "Đã hồi lại — giữ đúng cảm giác này.",
-            "Lấy lại rồi. Ngồi trong đó một phút.",
+            "Lấy lại rồi. Hãy giữ như vậy một phút.",
             "Đã thoát khỏi chỗ tụt. Đừng đổi gì bây giờ.",
             "Bạn đã cảm thấy nó trượt và kéo nó lại. Đó mới là kỹ năng.",
             "Hồi lại vững. Ở lại tempo này.",
@@ -258,9 +258,9 @@
           ],
           "correction": [
             "Hồi phục đang giữ. Chưa đẩy tempo vội.",
-            "Đã thoát khỏi chỗ tụt — giữ nguyên, chưa leo.",
+            "Đã thoát khỏi chỗ tụt. Giữ ở tempo này, chưa leo lên.",
             "Bạn đã cứu được nó. Giữ đúng mức BPM này trọn một phút.",
-            "Đừng thưởng cho việc hồi phục bằng cách tăng tempo. Ngồi lại đây.",
+            "Đừng thưởng cho việc hồi phục bằng cách tăng tempo. Hãy ở lại tempo này.",
             "Đã trở lại đúng đường. Cưỡng lại ý muốn tăng tốc.",
             "Hồi phục còn mới — hãy để nó thành thói quen trước khi đẩy.",
             "Ở lại mức BPM này. Xây vài ô nhịp sạch trước khi đổi gì.",
@@ -313,7 +313,7 @@
             "Hãy giành lấy {bpmLow} BPM trước khi đuổi theo mốc kế tiếp. Giữ nó.",
             "Đậu ở {bpmLow} BPM. Bước nhảy kế tiếp đến sau một phút sạch ở đây.",
             "Đã chạm {bpmLow} BPM — giờ hãy khớp nó vào trước đợt tăng kế tiếp.",
-            "{bpmLow} BPM là mới. Giữ nguyên một lúc trước khi leo lên."
+            "{bpmLow} BPM là mới. Hãy ở lại mức này một lúc trước khi leo lên."
           ]
         },
         "low_confidence": {
@@ -587,7 +587,7 @@
             "Nhịp đang nhích lên. Hãy đánh backbeat trễ hơn một chút so với cảm giác đúng."
           ],
           "correction": [
-            "Bạn đang rơi trước tiếng click. Hãy thả lùi lại.",
+            "Bạn đang rơi trước tiếng click. Hãy chờ tiếng click lâu hơn một chút xíu.",
             "Bạn đang vội. Hãy đếm các nốt móc kép ở giữa và đặt phách 2 đúng vào tiếng click.",
             "Bạn đang đẩy tiếng click. Hãy để nó dẫn groove.",
             "Các nhát đánh đang đẩy lên trước. Hãy để tiếng click định nhịp.",
@@ -604,11 +604,11 @@
             "Bạn hơi sau một chút. Hãy đánh snare ở chỗ bạn nghĩ nó nằm, không phải sau đó."
           ],
           "correction": [
-            "Bạn đang rơi sau tiếng click. Hãy nghiêng vào phách tiếp theo.",
+            "Bạn đang rơi sau tiếng click. Hãy nhắm sớm hơn một chút ở phách tiếp theo.",
             "Bạn đang kéo chậm. Hãy dẫn phách 2 và 4 một chút, đừng chờ tiếng click.",
             "Đẩy hi-hat lên trước; kick phải nằm ĐÚNG trên tiếng click, không phải sau.",
             "Lực đánh dùi đang nặng. Hãy nhấc sớm hơn — gặp tiếng click ở trên đỉnh.",
-            "Backbeat đang trễ. Hãy đẩy phách 2 và 4 về phía trước.",
+            "Bạn đang trễ so với tiếng click. Hãy đẩy phách 2 và 4 về phía trước.",
             "Bạn đang sau tiếng click. Hãy vào sớm hơn và đánh với nhiều độ nảy hơn.",
             "Giảm tempo và chơi với nhiều lực nâng hơn. Việc kéo chậm sẽ hết khi bạn thấy nhẹ nhàng.",
             "Dùi trống đang rơi trễ. Hãy hình dung tiếng click sớm hơn thực tế một chút."
@@ -621,7 +621,7 @@
             "Chuỗi đang chạy — ở lại đó.",
             "Bộ trống đã khớp. Giữ nó.",
             "Đúng rồi. Đừng đổi gì cả.",
-            "Đó là groove. Ngồi trong đó.",
+            "Đó là groove. Hãy giữ như vậy.",
             "Chặt. Cứ tiếp tục.",
             "Khớp với tiếng click. Giữ."
           ]
@@ -644,9 +644,9 @@
             "Đã khớp lại với tiếng click. Giữ nó.",
             "Groove đã về lại tiếng click. Giữ nó.",
             "Bạn đã kéo groove về lại. Đừng đổi gì cả.",
-            "Pocket đã hồi lại. Ngồi trong đó.",
+            "Pocket đã hồi lại. Hãy giữ như vậy.",
             "Đã về lại tiếng click. Giữ.",
-            "Đã về lại chỗ ngồi. Ở lại đó.",
+            "Đã về lại groove. Ở lại đó.",
             "Bắt kịp chỗ trượt trước khi nó chạy mất. Tốt."
           ]
         },
@@ -665,7 +665,7 @@
             "{bpmLow} BPM còn mới. Khóa kick trên mỗi tiếng click trước khi thêm fill.",
             "Đậu ở {bpmLow} BPM. Bước nhảy kế tiếp đến sau một phút sạch.",
             "Đã chạm {bpmLow} BPM — giờ hãy xây vài ô nhịp sạch trước khi lên cao hơn.",
-            "{bpmLow}-{bpmHigh} BPM còn mới tinh. Giữ ngang một lúc trước khi leo lên.",
+            "{bpmLow}-{bpmHigh} BPM còn mới tinh. Hãy ở lại mức này một lúc trước khi leo lên.",
             "Giành lấy {bpmLow} BPM trước khi đuổi theo mốc cao hơn. Giữ cho đến khi thấy dễ."
           ]
         },
@@ -834,10 +834,10 @@
           "neutral": [
             "Các nốt đang rơi trước tiếng click. Hãy để nó đến với bạn.",
             "Bạn đang hơi đi trước — nghe tiếng click rồi hãy gảy.",
-            "Các nốt đang đến sớm. Hãy ngồi lùi sâu hơn trong mỗi phách."
+            "Các nốt đang đến sớm. Hãy đặt mỗi nốt muộn hơn một chút trong phách."
           ],
           "correction": [
-            "Các nhát gảy xuống đang dẫn đầu — hãy đặt các nhát gảy lên đúng vào tiếng click.",
+            "Bạn đang rơi trước tiếng click. Hãy đặt mỗi nốt đúng vào tiếng click.",
             "Bạn đang vội. Hãy để máy đếm nhịp dẫn từng nhát gảy xuống.",
             "Hãy đếm các nốt móc đơn ở giữa và cảm nhận khoảng cách giữa hai tiếng click.",
             "Giảm tempo năm BPM và để tiếng click kéo từng nốt ra khỏi bạn.",
@@ -854,7 +854,7 @@
             "Mỗi nốt đang hơi sau. Hãy nhắm vào phần đầu của tiếng click."
           ],
           "correction": [
-            "Các nhát gảy lên đang chậm — hãy gặp tiếng click ở nhát gảy xuống.",
+            "Bạn đang rơi sau tiếng click. Hãy gặp nó ở nhát gảy xuống.",
             "Bạn đang kéo chậm. Hãy chơi cùng tiếng click, đừng chờ nó.",
             "Hãy để phím gảy dẫn — gặp từng nốt thay vì với tới nó.",
             "Mỗi nốt đang rơi trễ. Hãy nhắm vào mép đầu của mọi tiếng click.",
@@ -873,7 +873,7 @@
             "Đó là cảm giác ấy — hãy giữ nó.",
             "Lực gảy đang đều. Đúng rồi.",
             "Chặt và sạch. Chưa tăng tốc vội.",
-            "Nhắm mắt lại. Cứ tiếp tục."
+            "Một đoạn dài sạch sẽ. Cứ tiếp tục."
           ]
         },
         "new_band_locked": {
@@ -896,7 +896,7 @@
             "Bạn đã cảm thấy nó trượt và kéo nó lại. Đó mới là kỹ năng.",
             "Đã khớp lại với tiếng click. Đừng đổi gì cả.",
             "Đã thoát khỏi chỗ tụt. Giữ nó ở đó.",
-            "Pocket đã hồi lại. Ngồi trong đó.",
+            "Pocket đã hồi lại. Hãy giữ như vậy.",
             "Bắt kịp độ trôi. Giữ đúng cảm giác này."
           ]
         },
@@ -912,7 +912,7 @@
             "Ở {bpmLow} BPM — hãy chắc các nhát gảy lên to bằng nhát gảy xuống trước khi đẩy.",
             "Mốc {bpmLow} BPM. Giữ ở đây cho đến khi lực gảy đều.",
             "Dải mới: {bpmLow}-{bpmHigh}. Gảy xuống-lên trên một dây buông trước khi leo.",
-            "{bpmLow} BPM là mới. Giữ ngang và để nó ổn định.",
+            "{bpmLow} BPM là mới. Giữ ở tempo này và để nó ổn định.",
             "Đậu ở {bpmLow} BPM. Bước nhảy kế tiếp đến sau một phút sạch.",
             "Giành lấy {bpmLow} BPM trước khi đuổi theo mốc cao hơn. Giữ cho đến khi thấy nhàm.",
             "Đã chạm {bpmLow} BPM — giờ hãy xây vài ô nhịp sạch trước khi lên cao hơn.",
@@ -1082,7 +1082,7 @@
         },
         "rushing_trend": {
           "neutral": [
-            "Nhát quạt xuống đang đến trước tiếng click. Hãy để nó chờ.",
+            "Các nhát quạt đang đến trước tiếng click. Hãy để chúng chờ tiếng click.",
             "Các nhát quạt đang trước một chút. Nghe tiếng click rồi hãy quạt.",
             "Bạn hơi sớm một chút. Hãy để tiếng click kéo nhát quạt ra khỏi bạn."
           ],
@@ -1123,7 +1123,7 @@
             "Đó là cảm giác ấy — hãy giữ nó.",
             "Độ cân bằng xuống-lên đúng rồi. Đúng vậy.",
             "Chặt và đều. Chưa tăng tốc vội.",
-            "Nhắm mắt lại. Cứ tiếp tục."
+            "Một đoạn dài sạch sẽ. Cứ tiếp tục."
           ]
         },
         "new_band_locked": {
@@ -1146,7 +1146,7 @@
             "Bạn đã cảm thấy nó trượt và kéo nó lại. Đó mới là kỹ năng.",
             "Đã khớp lại với tiếng click. Đừng đổi gì cả.",
             "Đã thoát khỏi chỗ tụt. Giữ nó ở đó.",
-            "Mẫu quạt lại sạch. Ngồi trong đó.",
+            "Mẫu quạt lại sạch. Hãy giữ như vậy.",
             "Bắt kịp độ trôi. Giữ đúng cảm giác này."
           ]
         },
@@ -1162,7 +1162,7 @@
             "Ở {bpmLow} BPM — hãy chắc mỗi nhát quạt có lực ngang nhau trước khi leo.",
             "Mốc {bpmLow} BPM. Giữ ở đây cho đến khi độ cân bằng xuống-lên đều.",
             "Dải mới: {bpmLow}-{bpmHigh}. Thử mẫu quạt trên một hợp âm trước, rồi mới chuyển.",
-            "{bpmLow} BPM còn mới. Giữ ngang cho đến khi nhát quạt thấy dễ.",
+            "{bpmLow} BPM còn mới. Giữ ở tempo này cho đến khi nhát quạt thấy dễ.",
             "Đậu ở {bpmLow} BPM. Bước nhảy kế tiếp đến sau một phút sạch.",
             "Đã chạm {bpmLow} BPM — giờ hãy xây vài ô nhịp sạch trước khi lên cao hơn.",
             "{bpmLow}-{bpmHigh} BPM còn mới tinh. Giữ cho đến khi thấy nhàm.",
@@ -1320,11 +1320,11 @@
         "accuracy_drop": {
           "correction": [
             "Các nốt đang trôi khỏi tiếng click. Hãy đặt lại ở phách 1.",
-            "Các lần đánh đang tản mát. Làm chậm cách bấm ngón và khóa vào tiếng kick.",
+            "Các lần đánh đang tản mát. Làm chậm dòng bass lại và khóa vào tiếng click.",
             "Dừng lại, chỉ chơi các nốt gốc theo tiếng click, rồi thêm dòng bass vào.",
             "Bỏ hết, chỉ giữ nốt gốc và tiếng click trong một ô nhịp, rồi quay lại dòng bass.",
             "Lùi về một nốt mỗi tiếng click. Xây lại dòng bass từ đó.",
-            "Tạm dừng dòng bass. Ngồi cùng tiếng click bốn phách, rồi vào lại.",
+            "Tạm dừng dòng bass. Hãy nghe tiếng click bốn phách, rồi vào lại.",
             "Giảm tempo vài BPM và chơi cho sạch.",
             "Chậm lại. Chơi nốt gốc trên mỗi tiếng click cho chắc trước khi thêm bất cứ thứ gì cầu kỳ."
           ]
@@ -1337,7 +1337,7 @@
           ],
           "correction": [
             "Các nốt đang rơi trước tiếng click — hãy giữ chúng lại.",
-            "Bạn đang vội. Hãy ngồi lùi vào phách.",
+            "Bạn đang vội. Hãy nhắm muộn hơn một chút ở phách tiếp theo.",
             "Đếm các nốt ở giữa — đặt mỗi lần búng dây đúng vào tiếng click, không phải trước nó.",
             "Giảm tempo năm BPM và để tiếng click kéo từng nốt ra khỏi bạn.",
             "Kéo lại. Đặt mỗi nốt đúng vào tiếng click, không phải trước nó.",
@@ -1353,7 +1353,7 @@
             "Mỗi nốt gốc đang đến sau phách. Hãy nhắm vào phần đầu của nó."
           ],
           "correction": [
-            "Các lần búng dây đang chậm so với tiếng kick — hãy đẩy nhẹ vào mỗi nốt.",
+            "Các nốt đang rơi sau tiếng click. Hãy bắt đầu mỗi nốt sớm hơn một chút.",
             "Bạn đang kéo chậm. Hãy chơi cùng tiếng click, đừng chờ nó.",
             "Hãy bắt đầu mỗi nốt sớm hơn — gặp tiếng click ở phần đầu của nốt.",
             "Mỗi nốt đang rơi trễ. Hãy nhắm vào mép đầu của mọi tiếng click.",
@@ -1365,19 +1365,19 @@
         },
         "personal_best_streak": {
           "encouragement": [
-            "Khớp với tiếng kick.",
+            "Khớp với tiếng click.",
             "Pocket. Ở lại.",
             "Chuỗi đang chạy — ở lại đó.",
             "Đúng rồi. Đừng đổi gì cả.",
             "Đường bass đang ở trong pocket. Giữ.",
             "Bass và tiếng click giờ là một. Giữ nó.",
-            "Chặt. Ngồi trong đó.",
+            "Chặt. Hãy giữ như vậy.",
             "Đó là groove — ở lại đó."
           ]
         },
         "new_band_locked": {
           "encouragement": [
-            "Dải {bpmLow}–{bpmHigh} BPM được giữ vững — bass và kick khớp chắc.",
+            "Dải {bpmLow}–{bpmHigh} BPM được giữ vững. Dòng bass khớp với tiếng click.",
             "Pocket của nốt gốc giữ vững ở {bpmLow}–{bpmHigh} BPM.",
             "Giữ vững ở {bpmLow}–{bpmHigh} BPM — mốc nền mới cho groove này.",
             "Giữ sạch {bpmLow}–{bpmHigh} BPM. Đường bass đã ổn định.",
@@ -1391,9 +1391,9 @@
           "encouragement": [
             "Đã về lại pocket. Ở lại.",
             "Đã kéo dòng bass về lại. Giữ nó.",
-            "Bass và kick đã khớp lại. Giữ nó.",
+            "Đã khớp lại với tiếng click. Giữ nó.",
             "Đã khớp lại với tiếng click. Đừng đổi gì cả.",
-            "Bạn đã bắt kịp chỗ trượt. Ngồi trong đó.",
+            "Bạn đã bắt kịp chỗ trượt. Hãy giữ như vậy.",
             "Pocket đã trở lại. Ở lại đó.",
             "Hồi phục sạch. Giữ đúng cảm giác này.",
             "Đã đưa nó về nhà. Ở lại đó một phút."
@@ -1402,7 +1402,7 @@
         "recovery_confirmed": {
           "encouragement": [
             "Groove đã trở lại.",
-            "Bass và kick khớp — giữ nó.",
+            "Đã về lại tiếng click. Giữ nó.",
             "Đã về lại pocket. Ở lại."
           ]
         },
@@ -1415,13 +1415,13 @@
             "Đậu ở {bpmLow} BPM. Bước nhảy kế tiếp đến sau một phút sạch.",
             "Đã chạm {bpmLow} BPM — giờ hãy xây vài ô nhịp sạch trước khi lên cao hơn.",
             "{bpmLow}-{bpmHigh} BPM còn mới tinh. Giữ cho đến khi thấy dễ.",
-            "Giành lấy {bpmLow} BPM trước khi đuổi theo mốc cao hơn. Giữ ngang."
+            "Giành lấy {bpmLow} BPM trước khi đuổi theo mốc cao hơn. Giữ ở tempo này."
           ]
         },
         "check_in": {
           "neutral": [
             "Đã chơi bass một đoạn dài — dòng bass, groove, hay điều gì cụ thể?",
-            "Hơn năm phút khớp với tiếng kick. Bạn có muốn chỉnh điều gì không?",
+            "Đã hơn năm phút. Bạn có muốn chỉnh điều gì không?",
             "Bạn đã ở sâu trong pocket. Tiếp theo là gì?",
             "Đang chơi vững. Bạn có muốn nhận xét sắc hơn ở một phần cụ thể không?",
             "Bạn đã chơi một lúc rồi. Dòng walking? Nốt gốc? Hãy cho tôi biết nghe ở đâu.",
@@ -1432,7 +1432,7 @@
         },
         "ramp_complete": {
           "neutral": [
-            "Xong đợt tăng — {startBpm} đến {endBpm}. Bass và kick khớp vững suốt đợt leo.",
+            "Xong đợt tăng: {startBpm} đến {endBpm}.",
             "Đã tới {endBpm} BPM. Bạn đã búng dây xuyên suốt đợt tăng từ {startBpm}.",
             "Đạt mục tiêu: {endBpm} BPM. Đợt tăng từ {startBpm} hoàn tất — groove vẫn giữ.",
             "Đã đạt {endBpm} BPM. Đợt tăng từ {startBpm} trên cây bass vững."
@@ -1582,11 +1582,11 @@
           "neutral": [
             "Các nốt của bạn đang đến trước tiếng click. Hãy để nó đến với bạn.",
             "Bạn đang đi trước một chút — nghe tiếng click rồi hãy thả hợp âm.",
-            "Bạn đang ở trước tiếng click. Hãy ngồi lùi sâu hơn trong mỗi phách."
+            "Bạn đang ở trước tiếng click. Hãy đặt mỗi nốt muộn hơn một chút trong phách."
           ],
           "correction": [
             "Bạn đang rơi trước tiếng click — hãy đặt nốt bass đúng vào nó.",
-            "Đang vội — hãy ngồi sâu vào phím đàn; để tiếng click kéo từng nốt.",
+            "Đang vội. Hãy chờ tiếng click và để nó kéo từng nốt.",
             "Đếm các nốt ở giữa — đặt mỗi nốt ở chỗ tiếng click rơi, không phải trước nó.",
             "Giảm tempo năm BPM và để tiếng click kéo từng nốt ra khỏi bạn.",
             "Dừng một ô nhịp. Nghe tiếng click, rồi vào ở phách 1.",
@@ -1620,8 +1620,8 @@
             "Khớp với tiếng click rất sạch. Giữ.",
             "Đúng rồi. Đừng đổi gì cả.",
             "Ăn khớp với tiếng click. Cứ tiếp tục.",
-            "Chặt. Ngồi trong đó.",
-            "Nhắm mắt lại. Cứ tiếp tục."
+            "Chặt. Hãy giữ như vậy.",
+            "Một đoạn dài sạch sẽ. Cứ tiếp tục."
           ]
         },
         "new_band_locked": {
@@ -1641,7 +1641,7 @@
             "Đã khớp lại với tiếng click. Giữ nó.",
             "Đã khớp lại. Đừng đổi gì cả.",
             "Đã hồi lại — giữ cho đều.",
-            "Bạn đã bắt kịp độ trôi. Ngồi trong đó.",
+            "Bạn đã bắt kịp độ trôi. Hãy giữ như vậy.",
             "Đã đồng bộ lại với tiếng click. Ở lại đó.",
             "Đã thoát khỏi chỗ tụt. Đừng đổi gì cả.",
             "Pocket đã hồi lại. Giữ đúng cảm giác này.",
@@ -1660,11 +1660,11 @@
             "Ở {bpmLow} BPM — hãy chắc các nốt bass thật vững trước khi leo.",
             "Mốc {bpmLow} BPM. Giữ ở đây một lúc trước khi leo lên.",
             "Dải mới: {bpmLow}-{bpmHigh}. Từng phần riêng trước, rồi mới ghép lại.",
-            "{bpmLow} BPM là mới. Giữ ngang cho đến khi các phần khớp vào nhau.",
+            "{bpmLow} BPM là mới. Giữ ở tempo này cho đến khi các phần khớp vào nhau.",
             "Đậu ở {bpmLow} BPM. Bước nhảy kế tiếp đến sau một phút sạch.",
             "Đã chạm {bpmLow} BPM — giờ hãy xây vài ô nhịp sạch trước khi lên cao hơn.",
             "{bpmLow}-{bpmHigh} BPM còn mới tinh. Giữ cho đến khi thấy dễ.",
-            "Giành lấy {bpmLow} BPM trước khi đuổi theo mốc cao hơn. Giữ ngang."
+            "Giành lấy {bpmLow} BPM trước khi đuổi theo mốc cao hơn. Giữ ở tempo này."
           ]
         },
         "check_in": {
@@ -1850,8 +1850,8 @@
         },
         "rushing": {
           "neutral": [
-            "Bạn đang hơi nhào vào phách — hãy thử để phách đến với bạn.",
-            "Đến sớm một chút — hãy lùi lại và để nhịp thở.",
+            "Bạn đang hơi trước phách. Hãy thử để phách đến với bạn.",
+            "Đến sớm một chút. Hãy chờ tiếng click và để nhịp thở.",
             "Tempo đang bị đẩy lên — hãy giảm lực đánh một chút.",
             "Bạn đang đi trước phách — hãy thử ở lại cùng phách.",
             "Đang hơi vội — hãy chậm lực đánh lại, đừng chậm tempo."

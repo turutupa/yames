@@ -44,7 +44,7 @@
             "Bazı kaçırmalar birikiyor. Temiz bir ölçü bul, sonra devam et.",
             "Kalite kayıyor. Bir tam ölçü boyunca tıkla kilitlen.",
             "Kaçırmalar artıyor. Bir ölçü boyunca tıkı dinle, sonra çal.",
-            "Kayma görünüyor. Dönmeden önce bir ölçü tıkla birlikte sessiz bekle.",
+            "Kayma görünüyor. Dönmeden önce bir ölçü boyunca tıkla birlikte sessiz kal.",
             "Vuruşlar azalıyor. Güçlü vuruşu bekle ve yeniden ayarla."
           ],
           "correction": [
@@ -62,17 +62,17 @@
           "encouragement": [
             "Tıkın biraz önündesin. Tık sana gelsin.",
             "Hafif bir acele sızıyor. Metronom yol göstersin.",
-            "Biraz erken — sonraki tıka otur.",
+            "Biraz erken. Sonraki tıkı bekle.",
             "Kıl payı öndesin. Tıkın peşinden koşma, onu bekle.",
             "Azıcık hızlısın. Tık seni geri çeksin.",
             "Nabız yükseliyor. Sonraki tık seninle buluşsun.",
-            "Acelenin kıyısındasın. Arkana yaslan ve tıkın üstüne bin.",
+            "Acelenin kıyısındasın. Tıkı takip et, onu kovalama.",
             "Biraz erken. Önce tıkı duy, sonra çal."
           ],
           "neutral": [
             "Biraz erkene gidiyor — vuruşun arkasına binmeyi dene.",
             "Tıkın önüne geçiyorsun — sana gelmesine izin ver.",
-            "Erkene kayıyor. Her tıka daha derin otur.",
+            "Erkene kayıyorsun. Her notayı biraz daha geç, tam tıkın üstüne hedefle.",
             "Her nota biraz erken düşüyor. Tıkı bekle.",
             "Metronomu sen yönlendiriyorsun. Bırak o seni yönlendirsin.",
             "Hız yükseliyor. Tıka uy, onu itme.",
@@ -80,7 +80,7 @@
             "İleri kayıyorsun. Hızı tık belirlesin."
           ],
           "correction": [
-            "Hâlâ erkene yaslanıyorsun — aradakileri say ve her notayı tam tıkın üstüne indir.",
+            "Hâlâ erkensin. Aradakileri say ve her notayı tam tıkın üstüne indir.",
             "Acele yerleşiyor. Yavaşla, her tık arasındaki zayıf vuruşu say.",
             "Dur, yavaş say, sonra yeniden çalmaya başla.",
             "Birkaç BPM düş. Tekrar yükseltmeden önce tıkın önde gitmesini sağla.",
@@ -94,10 +94,10 @@
           "encouragement": [
             "Tıkın biraz gerisindesin. Sonraki notaları biraz ileri çek.",
             "Hafif sürükleme. Vuruşa geri it.",
-            "Biraz geride — öne eğil, yakınsın.",
+            "Biraz geride. Biraz daha erken hedefle, yakınsın.",
             "Kıl payı geç kalıyorsun. Tıkla üstünde buluş.",
             "Zar zor geride. Nazikçe it — tık seninle buluşur.",
-            "Geriye kayma küçük. Öne yaslan ve her tıkın önüne bin.",
+            "Geriye kayma küçük. Her tıkın başlangıcını hedefle.",
             "Biraz geç. Azıcık önden çaldığını hayal et, zamanında düşersin.",
             "Notalar tıkın hemen ardından geliyor. Biraz it."
           ],
@@ -131,7 +131,7 @@
             "Temiz gidiyor. Kal.",
             "İşte cep bu — sıkı tut.",
             "Çok güzel. Sadece bunu yapmaya devam et.",
-            "Gözler kapalı, devam et."
+            "Uzun ve temiz bir seri. Devam et."
           ],
           "neutral": [
             "Yeni oturum rekoru — yerine oturdun.",
@@ -141,14 +141,14 @@
             "Bugünün en uzun serisi. Orada kal.",
             "Şimdiye kadarki en sıkı bölüm — bu hissi tut.",
             "Oturumun en iyi zamanlaması tam burada.",
-            "Bu senin oturum zirven — içinde kal."
+            "Bu senin oturum zirven. Böyle devam et."
           ],
           "correction": [
             "Yerine oturdun — tempoyu koru, henüz hızlanma.",
             "Seri temiz. Otomatikleşene kadar bu BPM'de kal.",
             "Bir dakika boyunca tam yaşamak isteyeceğin yer burası.",
             "Henüz hızlanma. Bu tempoda biraz daha kal.",
-            "Düz kal — henüz tırmanma. Bunu bu tempoda tekrarla.",
+            "Bu tempoda kal, henüz tırmanma. Bunu burada tekrarla.",
             "Hız eklemeden önce bunu bir dakika daha tut.",
             "Burada park et. Hız, bu sıkıcı gelince gelir.",
             "İtme isteğine karşı dur. Önce bu tempoyu iyice işle."
@@ -203,7 +203,7 @@
             "Bir süredir benden ses çıkmadı. Hakkında geri bildirim istediğin bir şey var mı?",
             "Beş dakikadır devam ediyorsun. Söylenecek bir sorun yok — devam et.",
             "Sabit bir oturum. Farklı bir açı ister misin, yoksa aynı yolda mı?",
-            "Son ipucumdan beri beş dakika geçti. Sırada ne var?",
+            "Beş dakikadan fazla oldu. Sırada ne var?",
             "Cebin içindeydin. Durumu gözden geçir ve sıradaki odağı seç.",
             "Şimdilik sessiz bir oturum. Daha keskin geri bildirim istersen bir hedef seç."
           ],
@@ -212,8 +212,8 @@
             "Beş dakikayı geçti. Daha fazla ilerlemeden önce kısa bir mola ister misin?",
             "Uzun bir oturum — burada kısa bir mola verebilirsin, sonra geri dön.",
             "Sonraki geçişten önce 60 saniyelik bir ara ister misin?",
-            "Son ipucumdan beri uzun bir bölüm geçti. Devam etmeden önce kısa bir ara verebilirsin.",
-            "Son ipucumdan beri beş dakika geçti. Kısa bir mola verebilirsin.",
+            "Uzun bir çalma bölümü. Devam etmeden önce kısa bir ara verebilirsin.",
+            "Beş dakikadan fazla oldu. Kısa bir mola verebilirsin.",
             "İstersen burada ara ver. İki dakika ara, sonra kaldığın yerden devam et.",
             "Kesintisiz seri — daha fazla ilerlemeden önce kısa bir mola ver."
           ]
@@ -240,7 +240,7 @@
             "Güzel kurtarış — burada kal.",
             "Geri çektin. Tut.",
             "Toparladın — tam bu hissi koru.",
-            "Geri aldın. Bir dakika bunun içinde kal.",
+            "Geri aldın. Bir dakika böyle devam et.",
             "Düşüşten döndün. Şimdi hiçbir şeyi değiştirme.",
             "Kaydığını hissettin ve geri getirdin. Beceri bu.",
             "Sağlam toparlanma. Bu tempoda kal.",
@@ -258,9 +258,9 @@
           ],
           "correction": [
             "Toparlanma tutuyor. Tempoyu henüz itme.",
-            "Düşüşten döndün — düz kal, henüz tırmanma.",
+            "Düşüşten döndün. Bu tempoda kal, henüz tırmanma.",
             "Kurtardın. Tam bu BPM'yi bir tam dakika tut.",
-            "Toparlanmayı tempo artışıyla ödüllendirme. Burada otur.",
+            "Toparlanmayı tempo artışıyla ödüllendirme. Burada kal.",
             "Yoldasın. Hızlanma isteğine karşı dur.",
             "Toparlanma taze — itmeden önce alışkanlığa dönüşsün.",
             "Bu BPM'de kal. Bir şeyi değiştirmeden önce birkaç temiz ölçü oluştur.",
@@ -313,7 +313,7 @@
             "Sonraki işarete koşmadan önce {bpmLow} BPM'i hak et. Tut.",
             "{bpmLow} BPM'de park et. Sonraki sıçrama burada temiz bir dakikadan sonra gelir.",
             "{bpmLow} BPM'e ulaştın — şimdi sonraki yükselişten önce oturt.",
-            "{bpmLow} BPM yeni. Tırmanmadan önce bir süre düz kal."
+            "{bpmLow} BPM yeni. Tırmanmadan önce bir süre bu tempoda kal."
           ]
         },
         "low_confidence": {
@@ -587,7 +587,7 @@
             "Nabız yükseliyor. Arka vuruşu doğru hissettirenden biraz daha geç çal."
           ],
           "correction": [
-            "Tıkın önüne düşüyorsun. Geriye yasla.",
+            "Tıkın önüne düşüyorsun. Tıkı biraz daha uzun bekle.",
             "Acele ediyorsun. Aradaki onaltılıkları say ve 2. vuruşu tam tıkın üstüne koy.",
             "Tıkı sen sürüyorsun. Groove'u tık yönlendirsin.",
             "Vuruşlar öne atılıyor. Tempoyu tık belirlesin.",
@@ -604,11 +604,11 @@
             "Biraz geridesin. Trampeti olduğunu düşündüğün yerde çal, ondan sonra değil."
           ],
           "correction": [
-            "Tıkın gerisine düşüyorsun. Sonraki vuruşa doğru yaslan.",
+            "Tıkın gerisine düşüyorsun. Sonraki vuruşta biraz daha erken hedefle.",
             "Sürükleniyorsun. 2. ve 4. vuruşlarda biraz önde ol, tıkı bekleme.",
             "Hi-hat'i öne it; bas davul tıkın ÜSTÜNDE olmalı, sonrasında değil.",
             "Baget vuruşu ağır. Daha erken kaldır — tıkla üstte buluş.",
-            "Arka vuruş geç. 2. ve 4. vuruşları öne it.",
+            "Tıkın gerisinde kalıyorsun. 2. ve 4. vuruşları öne it.",
             "Tıkın gerisindesin. Daha erken gir ve daha fazla sekmeyle çal.",
             "Tempoyu düşür ve daha çok kaldırarak çal. Kolay gelince sürükleme geçer.",
             "Bagetler geç iniyor. Tıkın gerçekte olduğundan bir kıl payı önde olduğunu düşün."
@@ -621,7 +621,7 @@
             "Seri sürüyor — orada kal.",
             "Set kilitli. Bunu koru.",
             "Evet. Hiçbir şeyi değiştirme.",
-            "İşte groove bu. İçinde otur.",
+            "İşte groove bu. Böyle devam et.",
             "Sıkı. Devam et.",
             "Tıka kilitli. Sürdür."
           ]
@@ -644,9 +644,9 @@
             "Tıka kilitlenme geri geldi. Sürdür.",
             "Groove yine tıkta. Bunu koru.",
             "Groove'u geri çektin. Hiçbir şeyi değiştirme.",
-            "Cep geri geldi. İçinde otur.",
+            "Cep geri geldi. Böyle devam et.",
             "Yine tıktasın. Sürdür.",
-            "Yine yerindesin. Orada kal.",
+            "Yine groove'dasın. Orada kal.",
             "Kayma kaçmadan yakalandı. Güzel."
           ]
         },
@@ -665,7 +665,7 @@
             "{bpmLow} BPM taze. Dolgu eklemeden önce bas davulu her tıka kilitle.",
             "{bpmLow} BPM'de park et. Sonraki sıçrama temiz bir dakikadan sonra gelir.",
             "{bpmLow} BPM'e ulaştın — şimdi daha yükseğe çıkmadan önce birkaç temiz ölçü oluştur.",
-            "{bpmLow}-{bpmHigh} BPM tamamen yeni. Tırmanmadan önce bir süre düz kal.",
+            "{bpmLow}-{bpmHigh} BPM tamamen yeni. Tırmanmadan önce bir süre bu tempoda kal.",
             "Daha fazlasının peşine düşmeden önce {bpmLow} BPM'i hak et. Kolay gelene kadar tut."
           ]
         },
@@ -834,10 +834,10 @@
           "neutral": [
             "Notalar tıktan önce düşüyor. Tık sana gelsin.",
             "Biraz öndesin — önce tıkı duy, sonra mızrapla vur.",
-            "Notalar erken geliyor. Her vuruşta biraz daha geriye otur."
+            "Notalar erken geliyor. Her birini vuruşta biraz daha geç yerleştir."
           ],
           "correction": [
-            "Aşağı vuruşlar öne geçiyor — yukarı vuruşları tam tıkın üstüne indir.",
+            "Tıkın önüne düşüyorsun. Her notayı tam tıkın üstüne koy.",
             "Acele ediyorsun. Her aşağı vuruşta metronom yol göstersin.",
             "Aradaki sekizlikleri say ve her tık arasındaki boşluğu hisset.",
             "Tempoyu beş BPM geri çek ve tıkın her notayı senden çekip çıkarmasına izin ver.",
@@ -854,7 +854,7 @@
             "Her nota biraz geride. Tıkın ön kenarını hedefle."
           ],
           "correction": [
-            "Yukarı vuruşlar geride kalıyor — tıkla aşağı vuruşta buluş.",
+            "Tıkın gerisine düşüyorsun. Onunla aşağı vuruşta buluş.",
             "Sürükleniyorsun. Tıkla birlikte çal, onu bekleme.",
             "Mızrap öncülük etsin — her notayı uzanıp almak yerine karşıla.",
             "Her nota geç iniyor. Her tıkın ön kenarını hedefle.",
@@ -873,7 +873,7 @@
             "İşte his bu — koru.",
             "Mızrap vuruşu eşit. Evet.",
             "Sıkı ve temiz. Henüz hızlanma.",
-            "Gözler kapalı. Devam et."
+            "Uzun ve temiz bir seri. Devam et."
           ]
         },
         "new_band_locked": {
@@ -896,7 +896,7 @@
             "Kaydığını hissettin ve geri getirdin. Beceri bu.",
             "Tıkla yine senkrondasın. Hiçbir şeyi değiştirme.",
             "Düşüşten döndün. Orada tut.",
-            "Cep geri geldi. İçinde otur.",
+            "Cep geri geldi. Böyle devam et.",
             "Kaymayı yakaladın. Tam bu hissi tut."
           ]
         },
@@ -912,7 +912,7 @@
             "{bpmLow} BPM'de — itmeden önce yukarı vuruşların aşağı vuruşlar kadar yüksek olduğundan emin ol.",
             "{bpmLow} BPM kilometre taşı. Mızrap vuruşu eşit olana kadar burada kal.",
             "Yeni aralık: {bpmLow}-{bpmHigh}. Tırmanmadan önce tek bir açık telde aşağı-yukarı mızrap çal.",
-            "{bpmLow} BPM yeni. Düz kal ve oturmasına izin ver.",
+            "{bpmLow} BPM yeni. Bu tempoda kal ve yerleşmesine izin ver.",
             "{bpmLow} BPM'de park et. Sonraki sıçrama temiz bir dakikadan sonra gelir.",
             "Daha fazlasının peşine düşmeden önce {bpmLow} BPM'i hak et. Sıkıcı gelene kadar tut.",
             "{bpmLow} BPM'e ulaştın — şimdi daha yükseğe çıkmadan önce birkaç temiz ölçü oluştur.",
@@ -1082,7 +1082,7 @@
         },
         "rushing_trend": {
           "neutral": [
-            "Aşağı strum tıktan önce geliyor. Beklesin.",
+            "Strumlar tıktan önce geliyor. Tıkı beklesinler.",
             "Strum'lar biraz önde. Tıkı duy, sonra strum yap.",
             "Biraz erkensin. Tıkın strum'ı senden çekip çıkarmasına izin ver."
           ],
@@ -1123,7 +1123,7 @@
             "İşte his bu — koru.",
             "Aşağı-yukarı dengesi doğru. Evet.",
             "Sıkı ve eşit. Henüz hızlanma.",
-            "Gözler kapalı. Devam et."
+            "Uzun ve temiz bir seri. Devam et."
           ]
         },
         "new_band_locked": {
@@ -1146,7 +1146,7 @@
             "Kaydığını hissettin ve geri getirdin. Beceri bu.",
             "Tıkla yine senkrondasın. Hiçbir şeyi değiştirme.",
             "Düşüşten döndün. Orada tut.",
-            "Kalıp yine temiz. Bunun içinde otur.",
+            "Kalıp yine temiz. Böyle devam et.",
             "Kaymayı yakaladın. Tam bu hissi tut."
           ]
         },
@@ -1162,7 +1162,7 @@
             "{bpmLow} BPM'de — tırmanmadan önce her strum'ın eşit ağırlıkta olduğundan emin ol.",
             "{bpmLow} BPM kilometre taşı. Aşağı-yukarı dengesi eşit olana kadar burada kal.",
             "Yeni aralık: {bpmLow}-{bpmHigh}. Önce kalıbı tek bir akorda dene, sonra ilerle.",
-            "{bpmLow} BPM taze. Strum kolay gelene kadar düz kal.",
+            "{bpmLow} BPM taze. Strum kolay gelene kadar bu tempoda kal.",
             "{bpmLow} BPM'de park et. Sonraki sıçrama temiz bir dakikadan sonra gelir.",
             "{bpmLow} BPM'e ulaştın — şimdi daha yükseğe çıkmadan önce birkaç temiz ölçü oluştur.",
             "{bpmLow}-{bpmHigh} BPM yepyeni. Sıkıcı gelene kadar tut.",
@@ -1320,11 +1320,11 @@
         "accuracy_drop": {
           "correction": [
             "Notalar tıktan kayıyor. 1. vuruşta sıfırla.",
-            "Vuruşlar dağılıyor. Parmak düzenini yavaşlat ve bas davula kilitlen.",
+            "Vuruşlar dağılıyor. Hattı yavaşlat ve tıka kilitlen.",
             "Dur, tıkla birlikte sadece ana notaları çal, sonra hattı ekle.",
             "Bir ölçü boyunca ana nota ve tık dışında her şeyi bırak, sonra hatta geri dön.",
             "Tık başına bir notaya çekil. Hattı oradan yeniden kur.",
-            "Hattı durdur. Dört vuruş boyunca tıkla otur, sonra geri gir.",
+            "Hattı durdur. Dört vuruş boyunca tıkı dinle, sonra geri gir.",
             "Tempoyu birkaç BPM düşür ve temiz çal.",
             "Yavaşla. Süslü bir şey eklemeden önce her tıkta ana notayı oturt."
           ]
@@ -1337,7 +1337,7 @@
           ],
           "correction": [
             "Notalar tıkın önüne düşüyor — onları geride tut.",
-            "Acele ediyorsun. Vuruşun içinde geriye otur.",
+            "Acele ediyorsun. Sonraki vuruşta biraz daha geç hedefle.",
             "Aradakileri say — her teli çekişi tam tıkın üstüne koy, ondan önce değil.",
             "Tempoyu beş BPM düşür ve tık her notayı senden çekip çıkarsın.",
             "Geri çek. Her notayı tıkın üstüne koy, önüne değil.",
@@ -1353,7 +1353,7 @@
             "Her ana nota vuruştan sonra geliyor. Vuruşun önünü hedefle."
           ],
           "correction": [
-            "Tel çekişler bas davulun gerisinde kalıyor — her notaya hafifçe it.",
+            "Notalar tıktan sonra geliyor. Her birine biraz daha erken başla.",
             "Sürükleniyorsun. Tıkla birlikte çal; onu bekleme.",
             "Her notaya daha erken başla — tıkla notanın ön kısmında buluş.",
             "Her nota geç iniyor. Her tıkın ön kenarını hedefle.",
@@ -1365,19 +1365,19 @@
         },
         "personal_best_streak": {
           "encouragement": [
-            "Bas davulla kilitlendin.",
+            "Tıkla kilitlendin.",
             "Cep. Kal.",
             "Seri sürüyor — orada kal.",
             "Evet. Hiçbir şeyi değiştirme.",
             "Hat pocket'ta. Sürdür.",
             "Bas ve tık artık tek şey. Koru.",
-            "Sıkı. Bunun içinde otur.",
+            "Sıkı. Böyle devam et.",
             "İşte groove bu — orada kal."
           ]
         },
         "new_band_locked": {
           "encouragement": [
-            "{bpmLow}–{bpmHigh} BPM aralığı sürdürüldü — bas-bas davul kilidi sağlam.",
+            "{bpmLow}–{bpmHigh} BPM aralığı sürdürüldü. Hat tıka kilitli.",
             "Ana nota cebi {bpmLow}–{bpmHigh} BPM'de tutuyor.",
             "{bpmLow}–{bpmHigh} BPM'de sürdürüldü — bu groove için yeni taban.",
             "{bpmLow}–{bpmHigh} BPM temiz korundu. Hat oturdu.",
@@ -1391,9 +1391,9 @@
           "encouragement": [
             "Yine cebin içindesin. Kal.",
             "Hattı geri çektin. Tut.",
-            "Bas-bas davul kilidi geri geldi. Koru.",
+            "Tıkla kilit geri geldi. Koru.",
             "Tıkla yine senkrondasın. Hiçbir şeyi değiştirme.",
-            "Kaymayı yakaladın. Bunun içinde otur.",
+            "Kaymayı yakaladın. Böyle devam et.",
             "Pocket geri geldi. Orada kal.",
             "Toparlanma temiz. Tam bu hissi tut.",
             "Yerine getirdin. Bir dakika orada kal."
@@ -1402,7 +1402,7 @@
         "recovery_confirmed": {
           "encouragement": [
             "Groove geri geldi.",
-            "Bas-bas davul kilidi — tut.",
+            "Tıka geri döndün. Koru.",
             "Yine cebin içindesin. Kal."
           ]
         },
@@ -1415,13 +1415,13 @@
             "{bpmLow} BPM'de park et. Sonraki sıçrama temiz bir dakikadan sonra gelir.",
             "{bpmLow} BPM'e ulaştın — şimdi daha yükseğe çıkmadan önce birkaç temiz ölçü oluştur.",
             "{bpmLow}-{bpmHigh} BPM yepyeni. Kolay gelene kadar tut.",
-            "Daha fazlasının peşine düşmeden önce {bpmLow} BPM'i hak et. Düz kal."
+            "Daha fazlasının peşine düşmeden önce {bpmLow} BPM'i hak et. Bu tempoda kal."
           ]
         },
         "check_in": {
           "neutral": [
             "Basta uzun bir bölüm — hat, groove, belirli bir şey mi?",
-            "Beş dakikadan fazla bas davulla kilitlisin. Ayarlamak istediğin bir şey var mı?",
+            "Beş dakikadan fazla oldu. Ayarlamak istediğin bir şey var mı?",
             "Cebin derinlerindeydin. Sırada ne var?",
             "Sağlam bir seri sürüyor. Belirli bir bölüm için daha keskin geri bildirim ister misin?",
             "Bir süredir buradasın. Yürüyen hat mı? Ana notalar mı? Nereyi dinlemem gerektiğini söyle.",
@@ -1432,7 +1432,7 @@
         },
         "ramp_complete": {
           "neutral": [
-            "Rampa bitti — {startBpm} - {endBpm}. Bas-bas davul kilidi tırmanışı taşıdı.",
+            "Rampa bitti: {startBpm} - {endBpm}.",
             "{endBpm} BPM'e ulaştın. {startBpm}'den başlayan rampa boyunca tel çektin.",
             "Hedefe ulaşıldı: {endBpm} BPM. {startBpm}'den başlayan rampa tamam — groove bozulmadı.",
             "{endBpm} BPM'e ulaşıldı. Basta {startBpm}'den başlayan sağlam bir rampa."
@@ -1582,11 +1582,11 @@
           "neutral": [
             "Notaların tıktan önce geliyor. Tık sana gelsin.",
             "Biraz öndesin — önce tıkı duy, sonra akoru bırak.",
-            "Tıkın önündesin. Her vuruşta biraz daha geriye otur."
+            "Tıkın önündesin. Her notayı vuruşta biraz daha geç yerleştir."
           ],
           "correction": [
             "Tıkın önüne düşüyorsun — bas notayı tam tıkın üstüne koy.",
-            "Acele ediyorsun — tuşların içine daha derin otur; her notayı tık çeksin.",
+            "Acele ediyorsun. Tıkı bekle ve her notayı o çeksin.",
             "Aradakileri say — her notayı tıkın indiği yere koy, ondan önce değil.",
             "Tempoyu beş BPM geri çek ve tık her notayı senden çekip çıkarsın.",
             "Bir ölçü dur. Tıkı duy, sonra 1. vuruşta gir.",
@@ -1620,8 +1620,8 @@
             "Tıka temiz kilitlenme. Sürdür.",
             "Evet. Hiçbir şeyi değiştirme.",
             "Tam tıkla birlikte. Devam et.",
-            "Sıkı. Bunun içinde otur.",
-            "Gözler kapalı. Devam et."
+            "Sıkı. Böyle devam et.",
+            "Uzun ve temiz bir seri. Devam et."
           ]
         },
         "new_band_locked": {
@@ -1641,7 +1641,7 @@
             "Tıkla yine senkrondasın. Sürdür.",
             "Kilitlenme geri geldi. Hiçbir şeyi değiştirme.",
             "Toparladın — böyle düzenli devam et.",
-            "Kaymayı yakaladın. Bunun içinde otur.",
+            "Kaymayı yakaladın. Böyle devam et.",
             "Tıkla yine senkrondasın. Orada kal.",
             "Düşüşten döndün. Hiçbir şeyi değiştirme.",
             "Cep geri geldi. Tam bu hissi tut.",
@@ -1660,11 +1660,11 @@
             "{bpmLow} BPM'de — tırmanmadan önce bas notaların kaya gibi sağlam olduğundan emin ol.",
             "{bpmLow} BPM dönüm noktası. Tırmanmadan önce bir süre burada kal.",
             "Yeni bant: {bpmLow}-{bpmHigh}. Önce her parti ayrı, sonra birlikte.",
-            "{bpmLow} BPM yeni. İki parti birbirine oturana kadar düz kal.",
+            "{bpmLow} BPM yeni. İki parti birbirine uyana kadar bu tempoda kal.",
             "{bpmLow} BPM'de park et. Sonraki sıçrama temiz bir dakikadan sonra gelir.",
             "{bpmLow} BPM'e ulaştın — şimdi daha yükseğe çıkmadan önce birkaç temiz ölçü oluştur.",
             "{bpmLow}-{bpmHigh} BPM yepyeni. Kolay gelene kadar tut.",
-            "Daha fazlasının peşine düşmeden önce {bpmLow} BPM'i hak et. Düz kal."
+            "Daha fazlasının peşine düşmeden önce {bpmLow} BPM'i hak et. Bu tempoda kal."
           ]
         },
         "check_in": {
@@ -1850,8 +1850,8 @@
         },
         "rushing": {
           "neutral": [
-            "Vuruşa biraz yaslanıyorsun — onun sana gelmesine izin vermeyi dene.",
-            "Azıcık erken geliyorsun — geride dur, nabız nefes alsın.",
+            "Vuruşun biraz önündesin. Onun sana gelmesine izin vermeyi dene.",
+            "Azıcık erken geliyorsun. Tıkı bekle, nabız nefes alsın.",
             "Tempo ileri doğru itiyor — vuruşu biraz yumuşat.",
             "Vuruşun önündesin — onunla birlikte geride durmayı dene.",
             "Biraz acele var — temponu değil, vuruşunu yavaşlat."

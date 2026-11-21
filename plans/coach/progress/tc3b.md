@@ -15,6 +15,21 @@ English edits applied with `/tmp/coach-tc3/apply.mjs en <file>` (sets by key, re
 - [x] H2 English
 - [x] M1 English
 - [x] M6 / idioms English
-- [ ] fourteen locales re-translated for the 56 changed keys, second-read; de / es / fr translation-only fixes (`extra-keys.txt`)
-- [ ] lint
+- [x] fourteen locales re-translated for the 56 changed keys, second-read; de / es / fr translation-only fixes (`extra-keys.txt`)
+- [x] lint (`coach-tc3b-lint`: toolTips.locales.test.ts 54/54, 0 hits over English)
+
+## Translation
+Four sonnet translators (de fr es / it nl pl ru / tr pt-BR vi / ja ko zh-CN zh-TW; brief `/tmp/coach-tc3/tc3b/HELPER.md`,
+told about the literal-body trap), inputs `/tmp/coach-tc3/tc3b/i18n/in-<lng>.json` (old English, new English, current
+line, reviewer notes), checked by `/tmp/coach-tc3/tc3b/check.mjs` (placeholders, no "!", not English, a per-language
+posture-word warning), applied by `/tmp/coach-tc3/apply.mjs` (sets by key, refuses a file that does not round-trip).
+Then four sonnet second readers who had not translated (`PROOF.md`; fixes in `<lng>.proof.txt`): de 1, fr 1, es 4
+("Vas arrastrando el tempo" -> "Vas con retraso": it could read as dragging the click), it 3, nl 3, pl 4, ru 1, tr 4
+("oturmak" = sit, in two lines), pt-BR / vi / ja / ko / zh-CN / zh-TW 0.
+Lines set per locale: 56 everywhere; de 57, es 60, fr 69 (with the translation-only fixes: "la gratte" -> "le
+grattage" in 12 acoustic lines, "Calme-toi" -> "Laisse passer une mesure", "Te estás arrastrando" x3, "seguir tu
+tiempo", "Zieh dich zurück" -> "Nimm dich zurück").
+Open, for a native reader: "Stay here" / "Stay there" (generic.recovery.correction.3 after "tempo bump",
+drums.recovery.encouragement.6 after "back in the groove") translated literally in de / es / fr (it, pl, ru say
+"at this tempo"); zh-CN says 节拍声 and zh-TW 節拍器 for the click (as their files already did).
 - [ ] gates

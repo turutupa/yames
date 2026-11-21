@@ -44,7 +44,7 @@
             "Gromadzą się pudła. Znajdź czysty takt, potem graj dalej.",
             "Jakość dryfuje. Zgraj się z klikiem na jeden pełny takt.",
             "Pudła narastają. Posłuchaj klika przez jeden takt, potem zagraj.",
-            "Widać dryf. Posiedź jeden takt cicho z klikiem, zanim wrócisz.",
+            "Widać dryf. Pozostań w ciszy przez jeden takt z klikiem, zanim wrócisz.",
             "Uderzeń ubywa. Poczekaj na mocne uderzenie i zacznij od nowa."
           ],
           "correction": [
@@ -62,17 +62,17 @@
           "encouragement": [
             "Siedzisz tuż przed klikiem. Pozwól, by sam do ciebie przyszedł.",
             "Wkrada się lekkie spieszenie. Pozwól metronomowi prowadzić.",
-            "Trochę za wcześnie — usiądź w następnym kliku.",
+            "Trochę za wcześnie. Poczekaj na następny klik.",
             "Jesteś o włos przed. Poczekaj na klik zamiast go gonić.",
             "Tylko odrobinę za gorąco. Pozwól, by klik cię przytrzymał.",
             "Puls się podkrada do przodu. Pozwól, by następny klik cię spotkał.",
-            "Na granicy spieszenia. Odchyl się w siedzeniu i jedź z klikiem.",
+            "Na granicy spieszenia. Jedź z klikiem, nie goń go.",
             "Odrobinę za wcześnie. Najpierw usłysz klik, potem zagraj."
           ],
           "neutral": [
             "Skłaniasz się odrobinę za wcześnie — spróbuj jechać na tyle uderzenia.",
             "Podsuwasz się przed klik — pozwól, by przyszedł do ciebie.",
-            "Dryfujesz za wcześnie. Siadaj głębiej w każdy klik.",
+            "Dryfujesz za wcześnie. Celuj każdą nutą odrobinę później, dokładnie w klik.",
             "Każda nuta ląduje trochę za wcześnie. Poczekaj na klik.",
             "Prowadzisz metronom. Pozwól, by to on prowadził ciebie.",
             "Tempo się podkrada. Dopasuj się do klika, nie pchaj go.",
@@ -80,7 +80,7 @@
             "Dryf do przodu. Pozwól, by klik wyznaczał tempo."
           ],
           "correction": [
-            "Nadal skłaniasz się za wcześnie — licz przerwy pomiędzy i kładź każdą nutę dokładnie na kliku.",
+            "Nadal za wcześnie. Licz przerwy pomiędzy i kładź każdą nutę dokładnie na kliku.",
             "Spieszenie się utrzymuje. Zwolnij, licz uderzenie między każdym klikiem.",
             "Zatrzymaj się, odliczaj sobie powoli, potem zacznij grać znowu.",
             "Zmniejsz tempo o kilka BPM. Niech klik prowadzi, zanim je podniesiesz z powrotem.",
@@ -94,10 +94,10 @@
           "encouragement": [
             "Siedzisz tuż za klikiem. Przesuń następne nuty odrobinę do przodu.",
             "Lekkie ciągnięcie. Dociśnij z powrotem w uderzenie.",
-            "Trochę z tyłu — pochyl się do przodu, jesteś blisko.",
+            "Trochę z tyłu. Celuj o włos wcześniej, jesteś blisko.",
             "Jesteś o włos za późno. Spotkaj klik na górze.",
             "Ledwo zostajesz w tyle. Pchnij delikatnie — klik cię spotka.",
-            "Dryf do tyłu jest niewielki. Pochyl się i jedź na przodzie każdego klika.",
+            "Dryf do tyłu jest niewielki. Celuj w przód każdego klika.",
             "Odrobinę późno. Wyobraź sobie, że grasz nieco przed, a wpadniesz w czas.",
             "Nuty przychodzą tuż po kliku. Pchnij trochę."
           ],
@@ -131,7 +131,7 @@
             "Jedziesz czysto. Zostań.",
             "To jest ten rytm — trzymaj się go.",
             "Pięknie. Po prostu rób to dalej.",
-            "Z zamkniętymi oczami, graj dalej."
+            "Długa czysta seria. Graj dalej."
           ],
           "neutral": [
             "Nowy rekord sesji — zgrane.",
@@ -141,14 +141,14 @@
             "Najlepsza seria dzisiaj. Zostań w niej.",
             "Najciaśniejszy odcinek do tej pory — trzymaj to wyczucie.",
             "Najlepszy rytm w sesji jest właśnie tutaj.",
-            "To jest szczyt twojej sesji — siedź w nim."
+            "To jest szczyt twojej sesji. Trzymaj tak dalej."
           ],
           "correction": [
             "Zgrane — trzymaj tempo, nie przyspieszaj jeszcze.",
             "Seria jest czysta. Zostań przy tym BPM, aż stanie się automatyczne.",
             "Dokładnie tam, gdzie chcesz zostać na minutę.",
             "Nie przyspieszaj jeszcze. Zostań przy tym tempie jeszcze chwilę.",
-            "Zostań na płasko — jeszcze bez wspinania. Powtórz to w tym tempie.",
+            "Zostań przy tym tempie, jeszcze bez wspinania. Powtórz to tutaj.",
             "Trzymaj to jeszcze minutę, zanim dodasz prędkości.",
             "Zaparkuj tutaj. Prędkość przyjdzie, gdy to się znudzi.",
             "Oprzyj się chęci popychania. Najpierw wypal to tempo."
@@ -203,7 +203,7 @@
             "Od dłuższego czasu milczę. Chcesz uwag do czegoś?",
             "Pięć minut w głąb. Nie ma problemów do wskazania — graj dalej.",
             "Stała sesja. Chcesz innego spojrzenia czy trzymać kurs?",
-            "Pięć minut od mojej ostatniej wskazówki. Co dalej?",
+            "Ponad pięć minut od startu. Co dalej?",
             "Byłeś w rytmie. Podsumuj i wybierz następny cel.",
             "Na razie cicha sesja. Wybierz cel, jeśli chcesz ostrzejszych uwag."
           ],
@@ -212,8 +212,8 @@
             "Minęło ponad pięć minut. Chcesz krótką przerwę, zanim pójdziesz dalej?",
             "Długa sesja — krótka przerwa jest tu w porządku, potem wróć.",
             "Chcesz 60 sekund przerwy przed następnym przejściem?",
-            "Długi odcinek od mojej ostatniej wskazówki. Krótka przerwa to opcja, zanim będziesz kontynuować.",
-            "Pięć minut od mojej ostatniej wskazówki. Możesz zrobić krótką przerwę.",
+            "Długi odcinek grania. Krótka przerwa to opcja, zanim będziesz kontynuować.",
+            "Ponad pięć minut od startu. Możesz zrobić krótką przerwę.",
             "Jeśli chcesz, zrób tu pauzę. Dwie minuty przerwy, potem wróć do gry.",
             "Długa seria — zrób krótką przerwę, zanim pójdziesz dalej."
           ]
@@ -240,7 +240,7 @@
             "Ładny ratunek — zostań tu.",
             "Wyciągnięte z powrotem. Trzymaj to.",
             "Odzyskane — trzymaj dokładnie to wyczucie.",
-            "Odzyskane. Posiedź w tym przez minutę.",
+            "Odzyskane. Trzymaj tak przez minutę.",
             "Wyszedłeś ze spadku. Niczego teraz nie zmieniaj.",
             "Poczułeś, jak się wymyka, i przywróciłeś to. To jest umiejętność.",
             "Pewne odzyskanie. Zostań przy tym tempie.",
@@ -258,9 +258,9 @@
           ],
           "correction": [
             "Odzyskanie się trzyma. Jeszcze nie przyspieszaj tempa.",
-            "Po spadku — zostań na płasko, jeszcze bez wspinania.",
+            "Po spadku. Zostań przy tym tempie, jeszcze bez wspinania.",
             "Uratowałeś to. Trzymaj dokładnie to BPM przez pełną minutę.",
-            "Nie nagradzaj odzyskania podbiciem tempa. Zostań tutaj.",
+            "Nie nagradzaj odzyskania podbiciem tempa. Zostań przy tym tempie.",
             "Znowu na torze. Oprzyj się chęci przyspieszenia.",
             "Odzyskanie jest świeże — pozwól mu stać się nawykiem, zanim zaczniesz pchać.",
             "Zostań przy tym BPM. Zbuduj kilka czystych taktów, zanim cokolwiek zmienisz.",
@@ -313,7 +313,7 @@
             "Zasłuż na {bpmLow} BPM, zanim pogonisz za następną granicą. Trzymaj to.",
             "Zaparkuj przy {bpmLow} BPM. Następny skok przyjdzie po jednej czystej minucie tutaj.",
             "Trafione {bpmLow} BPM — teraz utrwal je przed następnym podbiciem.",
-            "{bpmLow} BPM jest nowe. Zostań chwilę na płasko, zanim zaczniesz się wspinać."
+            "{bpmLow} BPM jest nowe. Zostań przy nim chwilę, zanim zaczniesz się wspinać."
           ]
         },
         "low_confidence": {
@@ -587,7 +587,7 @@
             "Puls się podkrada. Zagraj backbeat odrobinę później, niż się wydaje słuszne."
           ],
           "correction": [
-            "Lądujesz przed klikiem. Cofnij to do tyłu.",
+            "Lądujesz przed klikiem. Poczekaj na niego odrobinę dłużej.",
             "Spieszysz się. Licz szesnastki pomiędzy i połóż uderzenie 2 dokładnie na kliku.",
             "Gonisz klik. Niech to on prowadzi groove.",
             "Uderzenia wysuwają się do przodu. Niech klik wyznacza tempo.",
@@ -604,11 +604,11 @@
             "Jesteś trochę z tyłu. Zagraj werbel tam, gdzie myślisz, że jest, nie po nim."
           ],
           "correction": [
-            "Lądujesz za klikiem. Oprzyj się na następnym uderzeniu.",
+            "Lądujesz za klikiem. Celuj odrobinę wcześniej na następnym uderzeniu.",
             "Ciągniesz. Prowadź uderzenia 2 i 4 odrobinę, nie czekaj na klik.",
             "Pchnij hi-hat do przodu; stopa powinna siedzieć NA kliku, nie po nim.",
             "Atak pałki jest ciężki. Unieś ją wcześniej — spotkaj klik na górze.",
-            "Backbeat jest spóźniony. Pchnij uderzenia 2 i 4 do przodu.",
+            "Spóźniasz się względem klika. Pchnij uderzenia 2 i 4 do przodu.",
             "Jesteś za klikiem. Wejdź wcześniej i graj z większym odbiciem.",
             "Zmniejsz tempo i graj z większym uniesieniem. Ciągnięcie ustępuje, gdy zrobi się łatwo.",
             "Pałki lądują za późno. Wyobraź sobie, że klik jest o włos wcześniej, niż jest."
@@ -621,7 +621,7 @@
             "Seria trwa — zostań tam.",
             "Zestaw jest zgrany. Zachowaj to.",
             "Tak. Niczego nie zmieniaj.",
-            "To jest groove. Siedź w nim.",
+            "To jest groove. Trzymaj tak dalej.",
             "Ciasno. Graj dalej.",
             "Zgrane z klikiem. Trzymaj."
           ]
@@ -644,9 +644,9 @@
             "Zgranie z klikiem odzyskane. Trzymaj.",
             "Groove znowu na kliku. Zachowaj to.",
             "Przywróciłeś groove. Niczego nie zmieniaj.",
-            "Pocket odzyskany. Siedź w nim.",
+            "Pocket odzyskany. Trzymaj tak dalej.",
             "Znowu na kliku. Trzymaj.",
-            "Z powrotem w siodle. Zostań tam.",
+            "Znowu w groove. Zostań tam.",
             "Złapane potknięcie, zanim uciekło. Ładnie."
           ]
         },
@@ -665,7 +665,7 @@
             "{bpmLow} BPM jest świeże. Zgraj stopę z każdym klikiem, zanim dodasz przejścia.",
             "Zaparkuj przy {bpmLow} BPM. Następny skok przyjdzie po jednej czystej minucie.",
             "Trafione {bpmLow} BPM — teraz zbuduj kilka czystych taktów, zanim pójdziesz wyżej.",
-            "{bpmLow}-{bpmHigh} BPM jest zupełnie nowe. Zostań chwilę na płasko, zanim zaczniesz się wspinać.",
+            "{bpmLow}-{bpmHigh} BPM jest zupełnie nowe. Zostań przy nim chwilę, zanim zaczniesz się wspinać.",
             "Zasłuż na {bpmLow} BPM, zanim pogonisz za więcej. Trzymaj to, aż zrobi się łatwo."
           ]
         },
@@ -834,10 +834,10 @@
           "neutral": [
             "Nuty lądują przed klikiem. Pozwól, by sam do ciebie przyszedł.",
             "Jesteś odrobinę z przodu — usłysz klik, potem uderz kostką.",
-            "Nuty przychodzą za wcześnie. Usiądź głębiej w każdym uderzeniu."
+            "Nuty przychodzą za wcześnie. Umieszczaj każdą odrobinę później w uderzeniu."
           ],
           "correction": [
-            "Uderzenia w dół prowadzą — niech uderzenia w górę lądują dokładnie na kliku.",
+            "Lądujesz przed klikiem. Połóż każdą nutę dokładnie na nim.",
             "Spieszysz się. Niech metronom prowadzi każde uderzenie w dół.",
             "Licz ósemki pomiędzy i poczuj odstęp między klikami.",
             "Zmniejsz tempo o pięć BPM i niech klik wyciąga z ciebie każdą nutę.",
@@ -854,7 +854,7 @@
             "Każda nuta jest trochę z tyłu. Celuj w przód klika."
           ],
           "correction": [
-            "Uderzenia w górę się opóźniają — spotkaj klik na uderzeniu w dół.",
+            "Lądujesz za klikiem. Spotkaj go na uderzeniu w dół.",
             "Ciągniesz. Graj z klikiem, nie czekaj na niego.",
             "Niech kostka prowadzi — spotykaj każdą nutę, zamiast się po nią wyciągać.",
             "Każda nuta ląduje za późno. Celuj w przedni brzeg każdego klika.",
@@ -873,7 +873,7 @@
             "To jest to wyczucie — zachowaj je.",
             "Atak kostki jest równy. Tak.",
             "Ciasno i czysto. Jeszcze nie przyspieszaj.",
-            "Z zamkniętymi oczami. Graj dalej."
+            "Długa czysta seria. Graj dalej."
           ]
         },
         "new_band_locked": {
@@ -896,7 +896,7 @@
             "Poczułeś potknięcie i przywróciłeś to. To jest umiejętność.",
             "Znowu zgrane z klikiem. Niczego nie zmieniaj.",
             "Wyszedłeś ze spadku. Zostań tam.",
-            "Rytm odzyskany. Siedź w nim.",
+            "Rytm odzyskany. Trzymaj tak dalej.",
             "Złapane, zanim uciekło. Trzymaj dokładnie to wyczucie."
           ]
         },
@@ -912,7 +912,7 @@
             "Przy {bpmLow} BPM — upewnij się, że uderzenia w górę są tak głośne jak w dół, zanim zaczniesz pchać.",
             "Kamień milowy {bpmLow} BPM. Trzymaj to, aż atak kostki będzie równy.",
             "Nowe pasmo: {bpmLow}-{bpmHigh}. Zagraj kostką dół-góra na jednej pustej strunie, zanim zaczniesz się wspinać.",
-            "{bpmLow} BPM jest nowe. Zostań na płasko i pozwól temu się ułożyć.",
+            "{bpmLow} BPM jest nowe. Zostań przy tym tempie i pozwól temu się ułożyć.",
             "Zaparkuj przy {bpmLow} BPM. Następny skok przyjdzie po jednej czystej minucie.",
             "Zasłuż na {bpmLow} BPM, zanim pogonisz za więcej. Trzymaj to, aż zrobi się nudno.",
             "Trafione {bpmLow} BPM — teraz zbuduj kilka czystych taktów, zanim pójdziesz wyżej.",
@@ -1082,7 +1082,7 @@
         },
         "rushing_trend": {
           "neutral": [
-            "Uderzenie w dół przychodzi przed klikiem. Niech poczeka.",
+            "Uderzenia akordów przychodzą przed klikiem. Niech na niego poczekają.",
             "Uderzenia są odrobinę do przodu. Usłysz klik, potem uderzaj.",
             "Jesteś o odcień za wcześnie. Niech klik wyciągnie z ciebie uderzenie."
           ],
@@ -1123,7 +1123,7 @@
             "To jest to wyczucie — zachowaj je.",
             "Balans dół-góra jest dobry. Tak.",
             "Ciasno i równo. Jeszcze nie przyspieszaj.",
-            "Z zamkniętymi oczami. Graj dalej."
+            "Długa czysta seria. Graj dalej."
           ]
         },
         "new_band_locked": {
@@ -1146,7 +1146,7 @@
             "Poczułeś potknięcie i przywróciłeś to. To jest umiejętność.",
             "Znowu zgrane z klikiem. Niczego nie zmieniaj.",
             "Wyszedłeś ze spadku. Zostań tam.",
-            "Wzór znowu czysty. Siedź w tym.",
+            "Wzór znowu czysty. Trzymaj tak dalej.",
             "Złapane, zanim uciekło. Trzymaj dokładnie to wyczucie."
           ]
         },
@@ -1162,7 +1162,7 @@
             "Przy {bpmLow} BPM — upewnij się, że każde uderzenie ma równy ciężar, zanim zaczniesz się wspinać.",
             "Kamień milowy {bpmLow} BPM. Trzymaj tutaj, aż balans dół-góra będzie równy.",
             "Nowe pasmo: {bpmLow}-{bpmHigh}. Najpierw spróbuj wzoru na jednym akordzie, potem przechodź dalej.",
-            "{bpmLow} BPM jest świeże. Zostań na płasko, aż uderzanie zrobi się łatwe.",
+            "{bpmLow} BPM jest świeże. Zostań przy tym tempie, aż uderzanie zrobi się łatwe.",
             "Zaparkuj przy {bpmLow} BPM. Następny skok przyjdzie po jednej czystej minucie.",
             "Trafione {bpmLow} BPM — teraz zbuduj kilka czystych taktów, zanim pójdziesz wyżej.",
             "{bpmLow}-{bpmHigh} BPM jest zupełnie nowe. Trzymaj to, aż zrobi się nudno.",
@@ -1320,11 +1320,11 @@
         "accuracy_drop": {
           "correction": [
             "Nuty odpływają od klika. Zresetuj się na uderzeniu 1.",
-            "Uderzenia się rozpraszają. Zwolnij palcowanie i zgraj się ze stopą.",
+            "Uderzenia się rozpraszają. Zwolnij linię i zgraj się z klikiem.",
             "Zatrzymaj się, zagraj tylko prymy do klika, potem dołóż linię.",
             "Zostaw wszystko poza prymą i klikiem na jeden takt, potem wróć do linii.",
             "Cofnij się do jednej nuty na klik. Odbuduj linię od tego miejsca.",
-            "Zatrzymaj linię. Posiedź z klikiem przez cztery uderzenia, potem wejdź z powrotem.",
+            "Zatrzymaj linię. Posłuchaj klika przez cztery uderzenia, potem wejdź z powrotem.",
             "Zmniejsz tempo o kilka BPM i zagraj to czysto.",
             "Zwolnij. Zagraj prymę na każdy klik, zanim dodasz cokolwiek ozdobnego."
           ]
@@ -1337,7 +1337,7 @@
           ],
           "correction": [
             "Nuty lądują przed klikiem — przytrzymaj je.",
-            "Spieszysz się. Usiądź głębiej w uderzeniu.",
+            "Spieszysz się. Celuj odrobinę później na następnym uderzeniu.",
             "Licz to, co pomiędzy — kładź każde szarpnięcie dokładnie na kliku, nie przed nim.",
             "Zmniejsz tempo o pięć BPM i niech klik wyciąga z ciebie każdą nutę.",
             "Cofnij się. Połóż każdą nutę na kliku, nie przed nim.",
@@ -1353,7 +1353,7 @@
             "Każda pryma przychodzi po uderzeniu. Celuj w jego przód."
           ],
           "correction": [
-            "Szarpnięcia opóźniają się względem stopy — dociśnij lekko w każdą nutę.",
+            "Nuty lądują po kliku. Zaczynaj każdą odrobinę wcześniej.",
             "Ciągniesz. Graj z klikiem; nie czekaj na niego.",
             "Zacznij każdą nutę wcześniej — spotkaj klik na przodzie nuty.",
             "Każda nuta ląduje za późno. Celuj w przedni brzeg każdego klika.",
@@ -1365,19 +1365,19 @@
         },
         "personal_best_streak": {
           "encouragement": [
-            "Zgrane ze stopą.",
+            "Zgrane z klikiem.",
             "Pocket. Zostań.",
             "Seria trwa — zostań tam.",
             "Tak. Niczego nie zmieniaj.",
             "Linia jest w pocket. Trzymaj.",
             "Bas i klik są teraz jednym. Zachowaj to.",
-            "Ciasno. Siedź w tym.",
+            "Zwarcie. Trzymaj tak dalej.",
             "To jest groove — zostań tam."
           ]
         },
         "new_band_locked": {
           "encouragement": [
-            "Pasmo {bpmLow}–{bpmHigh} BPM utrzymane — zgranie basu ze stopą jest solidne.",
+            "Pasmo {bpmLow}–{bpmHigh} BPM utrzymane. Linia jest zgrana z klikiem.",
             "Pocket na prymach trzyma się przy {bpmLow}–{bpmHigh} BPM.",
             "Utrzymane przy {bpmLow}–{bpmHigh} BPM — nowa podłoga dla tego groove'u.",
             "Czysto utrzymane {bpmLow}–{bpmHigh} BPM. Linia siedzi stabilnie.",
@@ -1391,9 +1391,9 @@
           "encouragement": [
             "Z powrotem w pocket. Zostań.",
             "Linia wróciła. Trzymaj ją.",
-            "Zgranie basu ze stopą odzyskane. Zachowaj je.",
+            "Zgranie z klikiem odzyskane. Zachowaj je.",
             "Znowu zgrane z klikiem. Niczego nie zmieniaj.",
-            "Złapałeś potknięcie. Siedź w tym.",
+            "Złapałeś potknięcie. Trzymaj tak dalej.",
             "Pocket wrócił. Zostań tam.",
             "Odzyskanie czyste. Trzymaj dokładnie to wyczucie.",
             "Doprowadzone do domu. Zostań tam minutę."
@@ -1402,7 +1402,7 @@
         "recovery_confirmed": {
           "encouragement": [
             "Groove wrócił.",
-            "Zgranie basu ze stopą — trzymaj.",
+            "Z powrotem na kliku. Trzymaj.",
             "Z powrotem w pocket. Zostań."
           ]
         },
@@ -1415,13 +1415,13 @@
             "Zaparkuj przy {bpmLow} BPM. Następny skok przyjdzie po jednej czystej minucie.",
             "Trafione {bpmLow} BPM — teraz zbuduj kilka czystych taktów, zanim pójdziesz wyżej.",
             "{bpmLow}-{bpmHigh} BPM jest zupełnie nowe. Trzymaj to, aż zrobi się łatwo.",
-            "Zasłuż na {bpmLow} BPM, zanim pogonisz za więcej. Zostań na płasko."
+            "Zasłuż na {bpmLow} BPM, zanim pogonisz za więcej. Zostań przy tym tempie."
           ]
         },
         "check_in": {
           "neutral": [
             "Długi odcinek na basie — linia, groove, coś konkretnego?",
-            "Ponad pięć minut zgrania ze stopą. Chcesz coś dopracować?",
+            "Ponad pięć minut od startu. Chcesz coś dopracować?",
             "Byłeś głęboko w pocket. Co dalej?",
             "Dobra seria trwa. Chcesz ostrzejszych uwag do konkretnej partii?",
             "Grasz już jakiś czas. Walking bass? Prymy? Powiedz, gdzie mam słuchać.",
@@ -1432,7 +1432,7 @@
         },
         "ramp_complete": {
           "neutral": [
-            "Rampa skończona — od {startBpm} do {endBpm}. Zgranie basu ze stopą wytrzymało wspinaczkę.",
+            "Rampa skończona: od {startBpm} do {endBpm}.",
             "Doszedłeś do {endBpm} BPM. Przeszarpałeś rampę od {startBpm}.",
             "Cel osiągnięty: {endBpm} BPM. Rampa od {startBpm} ukończona — groove się utrzymał.",
             "Osiągnięto {endBpm} BPM. Solidna rampa od {startBpm} na basie."
@@ -1582,11 +1582,11 @@
           "neutral": [
             "Twoje nuty przychodzą przed klikiem. Pozwól, by sam do ciebie przyszedł.",
             "Jesteś odrobinę z przodu — usłysz klik, potem zagraj akord.",
-            "Jesteś przed klikiem. Usiądź głębiej w każdym uderzeniu."
+            "Jesteś przed klikiem. Umieszczaj każdą nutę odrobinę później w uderzeniu."
           ],
           "correction": [
             "Lądujesz przed klikiem — połóż nutę basową dokładnie na nim.",
-            "Spieszysz się — usiądź głębiej w klawisze; niech klik pociąga każdą nutę.",
+            "Spieszysz się. Poczekaj na klik i niech pociąga każdą nutę.",
             "Licz to, co pomiędzy — kładź każdą nutę tam, gdzie ląduje klik, nie przed nim.",
             "Zmniejsz tempo o pięć BPM i niech klik wyciąga z ciebie każdą nutę.",
             "Zatrzymaj się na jeden takt. Usłysz klik, potem wejdź na uderzeniu 1.",
@@ -1620,8 +1620,8 @@
             "Czyste zgranie z klikiem. Trzymaj.",
             "Tak. Niczego nie zmieniaj.",
             "Dokładnie z klikiem. Graj dalej.",
-            "Ciasno. Siedź w tym.",
-            "Z zamkniętymi oczami. Graj dalej."
+            "Zwarcie. Trzymaj tak dalej.",
+            "Długa czysta seria. Graj dalej."
           ]
         },
         "new_band_locked": {
@@ -1641,7 +1641,7 @@
             "Znowu w synchronie z klikiem. Trzymaj.",
             "Zgranie wróciło. Niczego nie zmieniaj.",
             "Odzyskane — trzymaj równe tempo.",
-            "Złapałeś dryf. Siedź w tym.",
+            "Złapałeś dryf. Trzymaj tak dalej.",
             "Znowu zsynchronizowane z klikiem. Zostań tam.",
             "Wyszedłeś ze spadku. Niczego nie zmieniaj.",
             "Rytm odzyskany. Trzymaj dokładnie to wyczucie.",
@@ -1660,11 +1660,11 @@
             "Przy {bpmLow} BPM — upewnij się, że nuty basowe są pewne jak skała, zanim zaczniesz się wspinać.",
             "Kamień milowy {bpmLow} BPM. Zostań tu chwilę, zanim zaczniesz się wspinać.",
             "Nowe pasmo: {bpmLow}-{bpmHigh}. Najpierw każda partia osobno, potem razem.",
-            "{bpmLow} BPM jest nowe. Zostań na płasko, aż obie partie będą razem.",
+            "{bpmLow} BPM jest nowe. Zostań przy tym tempie, aż obie partie będą razem.",
             "Zaparkuj przy {bpmLow} BPM. Następny skok przyjdzie po jednej czystej minucie.",
             "Trafione {bpmLow} BPM — teraz zbuduj kilka czystych taktów, zanim pójdziesz wyżej.",
             "{bpmLow}-{bpmHigh} BPM jest zupełnie nowe. Trzymaj to, aż zrobi się łatwo.",
-            "Zasłuż na {bpmLow} BPM, zanim pogonisz za więcej. Zostań na płasko."
+            "Zasłuż na {bpmLow} BPM, zanim pogonisz za więcej. Zostań przy tym tempie."
           ]
         },
         "check_in": {
@@ -1850,8 +1850,8 @@
         },
         "rushing": {
           "neutral": [
-            "Trochę wyprzedzasz uderzenie — spróbuj pozwolić, by przyszło do ciebie.",
-            "Przychodzisz odrobinę za wcześnie — odchyl się i pozwól pulsowi oddychać.",
+            "Jesteś odrobinę przed uderzeniem. Spróbuj pozwolić, by przyszło do ciebie.",
+            "Przychodzisz odrobinę za wcześnie. Poczekaj na klik i pozwól pulsowi oddychać.",
             "Tempo pcha do przodu — lekko odpuść atak.",
             "Jesteś przed uderzeniem — spróbuj zostać z nim z tyłu.",
             "Trochę się spieszysz — zwolnij atak, nie tempo."
