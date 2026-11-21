@@ -249,6 +249,56 @@ async function cmdStats(ev, opt) {
   console.log(JSON.stringify({ total: out.total, perKind: out.perKind }));
 }
 
+/** The answer JSON as one comparable string: kind, tool or card, args with strings folded. */
+function answerKey(a) {
+  if (!a || typeof a !== "object") return "?";
+  const args = Object.entries(a.args ?? {})
+    .filter(([k, v]) => k !== "take" && !(k === "what" && v === "take"))
+    .sort(([x], [y]) => x.localeCompare(y))
+    .map(([k, v]) => `${k}=${typeof v === "string" ? v.toLowerCase().trim() : v}`)
+    .join(",");
+  if (a.tool) return `tool:${a.tool}(${args})`;
+  if (a.card) return `card:${a.card}(${args})`;
+  if (a.kind === "call") return `tool:${a.tool}(${args})`;
+  return `answer:${a.answer ?? a.kind}`;
+}
+
+/** `blind-compare --keys DIR --answers DIR --out FILE` (leg c3d2bd): the blind readers against the records' answers. */
+async function cmdBlindCompare(_ev, opt) {
+  if (typeof opt.keys !== "string" || typeof opt.answers !== "string" || typeof opt.out !== "string") fail("--keys DIR --answers DIR --out FILE");
+  const per = {};
+  const disagreements = [];
+  for (const f of readdirSync(opt.keys).filter((x) => x.endsWith(".jsonl")).sort()) {
+    const lng = f.replace(/\.jsonl$/, "");
+    const af = path.join(opt.answers, f);
+    if (!existsSync(af)) {
+      per[lng] = { missing: true };
+      continue;
+    }
+    const answers = new Map(readJsonl(af).map((r) => [r.id, r]));
+    let n = 0;
+    let same = 0;
+    let kindSame = 0;
+    for (const k of readJsonl(path.join(opt.keys, f))) {
+      const a = answers.get(k.id);
+      n++;
+      const want = k.expect.kind === "call" ? answerKey({ tool: k.expect.tool, args: k.expect.args }) : k.expect.kind === "card" ? answerKey({ card: k.expect.card, args: k.expect.args }) : `answer:${k.expect.kind}`;
+      const got = answerKey(a?.answer);
+      // The kind of answer: "answer:which" etc. whole, a tool or a card by its name.
+      const kindOf = (key) => (key.startsWith("answer:") ? key : key.replace(/\(.*$/, ""));
+      if (want === got) same++;
+      if (kindOf(want) === kindOf(got)) kindSame++;
+      if (want !== got) {
+        disagreements.push({ id: k.id, lang: lng, text: k.text, where: k.where, want, got, sure: a?.sure ?? null, why: a?.why ?? null, argsOnly: kindOf(want) === kindOf(got) });
+      }
+    }
+    per[lng] = { n, exact: same, sameKind: kindSame };
+  }
+  const tot = Object.values(per).reduce((s, x) => ({ n: s.n + (x.n ?? 0), exact: s.exact + (x.exact ?? 0), sameKind: s.sameKind + (x.sameKind ?? 0) }), { n: 0, exact: 0, sameKind: 0 });
+  writeFileSync(opt.out, `${JSON.stringify({ total: tot, per, disagreements }, null, 1)}\n`);
+  console.log(JSON.stringify({ total: tot, per }));
+}
+
 /** `check-wordings --lang L[,L...]`: leg c3d2bd's new file for each language, line by line. */
 async function cmdCheckWordings(ev, opt) {
   if (typeof opt.lang !== "string") fail("--lang L[,L...] is required");
@@ -357,7 +407,7 @@ function sampleOne(opt, lang, out) {
 }
 
 const opt = args(process.argv.slice(2));
-const commands = { generate: cmdGenerate, render: cmdRender, sample: cmdSample, stats: cmdStats, "check-wordings": cmdCheckWordings };
+const commands = { generate: cmdGenerate, render: cmdRender, sample: cmdSample, stats: cmdStats, "blind-compare": cmdBlindCompare, "check-wordings": cmdCheckWordings };
 if (!commands[opt._[0]]) fail(`usage: coach-train.mjs <${Object.keys(commands).join("|")}> ...`);
 const ev = await loadTrain();
 await commands[opt._[0]](ev, opt);
