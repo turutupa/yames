@@ -1,59 +1,57 @@
-# ML track: handoff after leg 4 (2026-11-20, 10:00 PT)
+# ML track: handoff after leg 5 (2026-11-20, evening PT)
 
-Branch `mvp-ml`, worktree `~/projects/yames-mvp-ml`, cards #103, #119, #117.
-Not pushed. State and numbers: `PROGRESS.md`; full tables: `results/`.
-Rules: `PLAN.md`.
+Branch `mvp-ml`, worktree `~/projects/yames-mvp-ml`, cards #103, #119, #130.
+Not pushed. State and numbers: `PROGRESS.md` ("Leg 5"); tables:
+`results/n1f.md`. Rules: `PLAN.md`.
 
 ## Where it stands
 
-- **Revamp** 05644eec merged (9741adad), no conflicts.
-- **Verifier, card #119** (9284a763): a note that only rang on from the
-  stroke before (no attack, pitch plainly sounding before, no start, the
-  stroke it rings from 0.25 s or more back and written to have ended, no
-  legato neighbour in between) is now No, not "couldn't tell". Basic Pitch:
-  0 worse / 4 better, baseline `plans/detection/baselines/fast.json` re-made
-  with Basic Pitch (only `omitted` cells moved), GuitarSet unchanged.
-  Reviewed (opus): 2 bugs and 4 risks found and fixed. Gates green:
-  test:rust, test:rust:detect, detect:check. **Ready to go to revamp**
-  (it is Basic-Pitch-safe on its own; cherry-pick 9284a763 after its gates).
-- **N1**: n1b-clean is the candidate, now **5 worse / 71 better** (was 14
-  worse): left-out caught 82 to 92% pooled (BP 86), chord tones 2 to 45%,
-  sweeps 6 to 83%; GuitarSet picked wrongly declined 2.5 to 2.6%. The 5:
-  four slide-timing scatter cells (n=4, a measurement artefact: spread over
-  the notes each model confirms) and `harmony|di|strummed|inside_precision`
-  98.9 to 96.5 (octave-up ghost notes in the free-play decoder). **Promoted:
-  nothing.** Trained and measured, none better than n1b-clean: n1c (hard
-  negatives), n1d (arch c, attack features), n1e (n1d + octave negatives).
-- **T1 (card #117)**: t1b on AG-PT-set (second-player check, acoustic):
-  picked called legato at p >= 0.9 is 2 of 14,884; legato itself is not
-  labelled there, so still open. NNEF via `tools/t1-nnef`: 1.55 ms an onset
-  on an A725 core (0.37 s a minute at 4 onsets/s).
-- Checkpoints: `~/projects/.models/yames-ml/{n1c,n1d,n1e}` (+ the earlier
-  ones). Bench outputs `.detect-bench/v7-*` (final rule), `v5-n1{c,d,e}`.
+- **Revamp 3deffd59c9 merged** (6542911d; `verifier.rs` conflict, revamp's
+  side). Gates green: test:rust, test:rust:detect, detect:check 0 worse.
+- **Timing gate** (1f0221e6, owner's decision): a `*_ms` cell is gated only
+  with n >= 10 notes (paired n where paired), else `advisory`.
+  `eval::TIMING_MIN_N`, 4 unit tests (`cargo test --release --features
+  detect-tract --bin detect-bench`). Gated 1704 -> 1653; Basic Pitch 0
+  worse. **Needs an independent review before it goes to revamp** (it is
+  `detect-bench` code, M7/M4's bench; small: `eval.rs` check + main.rs print).
+- **Octave ghosts (card #130), model-side**: new drill `stacks` and set
+  `synth-oct-v1` (the octave above a stack labelled silent), `--octave-attack`.
+  n1f / n1g / n1h from n1b-clean: key/chord DI strummed 96.5 -> 100.0 for all
+  three. **n1f: final_eval 0 worse / 72 better** (promotion case in
+  PROGRESS). Its cost: GuitarSet 05 chord tones wrongly declined 3.9 (BP) ->
+  4.5% (n1b-clean 3.7); bench chord tones confirmed 99 -> 94 (BP 57).
+  n1g: 2 worse (dead chord tone counted heard 3/14, pooled slide timing);
+  n1h: 0 worse but dead chord tone 1/14 and GuitarSet 4.1.
+- **Promoted: nothing.** No shipped build sets `YAMES_NOTE_MODEL`.
+- Checkpoints `~/projects/.models/yames-ml/{n1f,n1g,n1h}` (`*-final.nnef.tar`).
+  Bench outputs `.detect-bench/{n1f,n1g,n1h}-final`, `gs05-*-final`,
+  fresh references `l5-base-bp`, `l5-gs05-bp`, `l5-n1b-clean-check`,
+  `l5-gs05-n1bc` (all with the merged verifier).
 
 ## Waiting on others
 
-1. **Owner / orchestrator**: the slide scatter cells (n=4) can only pass if
-   the gate compares the notes both models confirm; the key/chord cell is
-   M7's free-play decoder (an octave check on decoded onsets is the likely
-   fix). Until one of those moves, n1b-clean cannot be 0 worse.
-2. **Owner corpus (card #85)**: the only real legato from a second player.
-   `tools/corpus/ingest.py` arrived with revamp: check whether it covers
-   PLAN.md A.4 before writing `tools/ml/factory/ingest_corpus.py`.
+1. **Owner**: promote n1f as is (gate 0 worse; +0.6 pt real chord tones
+   declined against BP), or ask for a variant that keeps GuitarSet <= 3.9.
+2. Independent review of 1f0221e6 (timing gate) before cherry-picking to
+   revamp.
+3. Owner corpus (card #85) for T1 legato, unchanged.
 
 ## Next leg, in order
 
-1. If the gate or the decoder moves: re-run `tools/ml/scripts/final_eval.sh
-   n1b-clean` and write the promotion case.
-2. A decode-side octave-ghost check in `harmony/notes.rs` (M7 owner's file)
-   measured with n1b-clean and BP; or train against the bench synth's
-   timbre family (not the bench itself).
-3. T1 on owner-corpus legato when card #85 lands.
+1. If the owner wants GuitarSet kept: one run between n1f and n1g, e.g.
+   n1f's args with `--octave-neg 1` (attack weight only) and synth-oct 0.12,
+   or n1f plus a GuitarSet-weighted anchor on chord frames; accept only if
+   detect:check 0 worse, dead chord tone 0, GuitarSet chord declined <= 3.9.
+   `tools/ml/scripts/final_eval.sh <run>`, then the table:
+   `python -m tools.ml.scripts.table119 BP=l5-base-bp,l5-gs05-bp n1f=n1f-final,gs05-n1f-final <run>=<run>-final,gs05-<run>-final`.
+2. Five guitar agreement for n1f (`tools/ml/reproduce.sh fiveguitar`), not
+   yet measured.
 
 ## Reproduce
 
-`tools/ml/reproduce.sh [env|data|baseline|n1|t1|fiveguitar|all]`; new runs
-n1c/n1d/n1e are in `config.json` (each `--init n1b-clean` or `n1d`). Table:
-`python -m tools.ml.scripts.table119 <label>=<fast dir>,<gs05 dir> ...`.
-Local debug patch for per-note pre/rise/attack: `/tmp/l4/debug-local.patch`
-(not committed; /tmp may not survive).
+`tools/ml/reproduce.sh [env|data|baseline|n1|t1|fiveguitar|all]`; the new set
+and runs n1f/n1g/n1h are in `config.json`. Heavy jobs on the shared box: one
+at a time, `flock /tmp/yames-ml-heavy.lock`, memory guard >= 20 GB, a
+`systemd-run --user --scope -p MemoryMax=40G` cap (wrapper used this leg:
+`/tmp/ml5-heavy.sh`, not committed). `guarded_train.sh` needs
+`YAMES_ML_ANYTIME=1` outside 20:00-06:50 PT weekdays.

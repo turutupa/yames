@@ -34,6 +34,32 @@ Source: synth. Licence: own (procedural string model; tabs from the app's packs)
 | harmonic | 2678 |
 | slide | 2580 |
 
+## synth-oct-v1
+
+Source: synth. Licence: own (procedural string model; tabs from the app's packs) (1000 takes).
+1000 takes, 3000 recordings, 15.6 h.
+
+| split | hours |
+|---|---|
+| train | 14.86 |
+| val | 0.77 |
+
+| chain | hours |
+|---|---|
+| bt | 1.74 |
+| di | 3.52 |
+| di_gain | 1.69 |
+| laptop_mic | 1.79 |
+| laptop_noisy | 1.75 |
+| laptop_reverb | 1.74 |
+| phone_agc | 1.72 |
+| phone_mic | 1.67 |
+
+| technique label | notes (per take, before chains) |
+|---|---|
+| picked | 143648 |
+| unlabelled | 5303 |
+
 ## guitarset-v1
 
 Source: guitarset. Licence: CC BY 4.0 (360 takes).

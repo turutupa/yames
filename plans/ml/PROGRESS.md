@@ -391,6 +391,72 @@ Reproduce: `tools/ml/scripts/bench_candidate.sh <onnx> <tag>`, then
 Per-note pre/rise/attack were read with a local debug patch (not committed;
 `VerifiedNote` gets a `#[serde(skip)]` field and `notes.jsonl` a `dbg`).
 
+### Leg 5 (2026-11-20 evening): the timing gate, octave ghosts fixed model-side (cards #119, #130)
+
+- **Merge**: revamp 3deffd59c9 into mvp-ml (6542911d). One conflict,
+  `verifier.rs`: revamp's side taken (the rang-on port plus its octave guard,
+  a superset of 9284a763). Gates green: test:rust (1221), test:rust:detect,
+  detect:check 0 worse.
+- **Timing gate (owner's decision; 1f0221e6)**: `detect-bench`'s check gates
+  a timing cell (`*_ms`: onset/verifier scatter, slide timing, cut and lookup
+  bias) only when it has n >= 10 notes (`eval::TIMING_MIN_N`; paired n where
+  the check pairs it, else the smaller of the two runs); below that it prints
+  `advisory` and never counts worse or better. Same for every model. Unit
+  tests: `cargo test --release --features detect-tract --bin detect-bench`
+  (4, in `eval.rs`). Gated cells **1704 -> 1653** (51 advisory). Basic Pitch
+  0 worse against `baselines/fast.json`. n1b-clean: 2 -> **1 worse** (the
+  laptop_reverb slide cell, n=4, now advisory; left: the octave-ghost cell).
+- **Why n1e did not move the octave cell, and what did**: the bench's
+  strummed voicing is an E-shape minus its top string (R 5 R8 3 5). In
+  training every full shape has R16 on the top string, so the model learnt
+  "R and R8 ringing: R16 is there too", a label prior that loss weights on the
+  same data (n1e) cannot undo; n1e also sat on n1d's attack features, whose
+  rise at a strum is the same for a ghost as for the string below (n1d alone
+  fell to 92.6; n1e won 3 points back from there). On n1b-clean's arch and
+  init, with data where the octave above a stack is a labelled silence, it
+  should (and did) differ. New: drill `stacks` (`factory/takes.py`; full
+  shapes with the top one or two strings, sometimes the bass, left off),
+  set **`synth-oct-v1`** (1,000 drills x 3 chains, 15.6 h, own; rendered by
+  the factory synth with its random timbres, not the bench's audio or seeds),
+  `--sets`, `--octave-attack` (onset weight on a silent pitch an octave above
+  a labelled start, +-2 frames) and validation `ghost_onset_0.5` /
+  `octave_start_R` in `train/n1.py`. A decode-side check was already measured
+  and rejected by M7 (detection PROGRESS: 5 of 21 ghosts, 12 real octaves
+  lost), so `harmony/notes.rs` is untouched.
+- **Runs** (from n1b-clean, arch b, 8,000 steps, seed 20261119; `config.json`):
+  `n1f` synth-oct 0.12, octave-neg 3, octave-attack 8; `n1g` synth-oct 0.20,
+  octave-attack 4; `n1h` = n1f with octave-neg 2 and anchor 1.0. Full tables:
+  `results/n1f.md`. Key/chord DI strummed inside precision: BP 98.9,
+  n1b-clean 96.5, **n1f/n1g/n1h 100.0** (pooled strummed 95.4 -> 98.6 for
+  n1f; chord root 100 -> 99.7).
+
+| | BP | n1b-clean | n1f | n1g | n1h |
+|---|---|---|---|---|---|
+| detect:check worse / better (1653 gated) | 0 / 0 | 1 / 70 | **0 / 72** | 2 / 74 | 0 / 70 |
+| chord tones confirmed (fast, n=168) | 57 | 99 | 94 | 98 | 94 |
+| dead chord tone counted heard (n=14) | 0 | 0 | 0 | 21 | 7 |
+| left-out note caught (n=707) | 86 | 92 | 92 | 92 | 92 |
+| GuitarSet 05: chord tones confirmed (n=10504) | 82.7 | 88.3 | 87.8 | 88.8 | 87.5 |
+| GuitarSet 05: chord tones wrongly declined | 3.9 | 3.7 | **4.5** | 3.6 | 4.1 |
+| GuitarSet 05: picked wrongly declined (n=6926) | 2.5 | 2.6 | 2.6 | 2.6 | 2.5 |
+| GuitarSet 05: a wrong pitch counted right (n=1144) | 1.0 | 0.5 | 0.4 | 0.4 | 0.6 |
+
+**Promotion case: n1f (final_eval: 0 worse under the new gate). Promoted:
+nothing; no shipped build sets `YAMES_NOTE_MODEL`.** For: detect:check 0 worse
+/ 72 better over 1,653 gated cells; every safety cell at 0 (left-out or dead
+chord tone counted heard, a wrong pitch counted right, both on the bench and
+0.4% on GuitarSet against BP's 1.0); chord tones confirmed 57 -> 94% bench,
+82.7 -> 87.8% GuitarSet; left-out caught 86 -> 92%; slid-to 75 -> 100%; the
+key/chord engine's DI precision 98.9 -> 100; cost as n1b (50,950 weights,
+4.10 s a minute on an A725 core, 1.54x BP). Against, and the owner's call:
+on real guitar it **wrongly declines more chord tones than BP** (3.9 -> 4.5%
+of 10,504, about 60 more; mic comping 4.3 -> 5.1, pickup 3.4 -> 3.7), where
+n1b-clean was better than BP (3.7). It is not in the gate (GuitarSet is
+reported, not gated), but it is the "app wrongs the player" direction. n1g
+keeps GuitarSet (3.6) but lets 3 of 14 dead chord tones through; n1h is in
+between on both. Artefacts: `~/projects/.models/yames-ml/n1f/n1f-final.{onnx,nnef.tar}`,
+logs `n1f-final.bench.log`, `n1f-final.gs05.log`.
+
 ### T1, the technique classifier: trained and measured (leg 2)
 
 Per onset, 46 ms before to 140 ms after, log mel, a CNN (`train/t1.py`, width

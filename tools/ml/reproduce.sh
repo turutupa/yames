@@ -30,12 +30,13 @@ fi
 if [ "$WHAT" = data ] || [ "$WHAT" = all ]; then
   D=${YAMES_ML_DATA:-$HOME/projects/.datasets/yames-synth}
   [ -f "$D/synth-v1/manifest.json" ] || nice -n 10 $PY -m tools.ml.factory.render --name synth-v1 --jobs 16
+  [ -f "$D/synth-oct-v1/manifest.json" ] || nice -n 10 $PY -m tools.ml.factory.render --name synth-oct-v1 --variants 0 --drills 1000 --kinds stacks --jobs 10  # card #130
   [ -f "$D/guitarset-v1/manifest.json" ] || nice -n 10 $PY -m tools.ml.factory.real --set guitarset --jobs 6
   [ -f "$D/techs-v1/manifest.json" ] || nice -n 10 $PY -m tools.ml.factory.real --set techs --jobs 6
   E=${YAMES_DATASETS:-$HOME/projects/.datasets}/eg-ipt
   [ -d "$E/unpacked/EG-IPT" ] || (mkdir -p "$E/unpacked" && cd "$E/unpacked" && unzip -q ../EG-IPT.zip)
   [ -f "$D/egipt-v1/manifest.json" ] || nice -n 10 $PY -m tools.ml.factory.real --set egipt --jobs 6
-  $PY -m tools.ml.scripts.stats synth-v1 guitarset-v1 techs-v1 egipt-v1
+  $PY -m tools.ml.scripts.stats synth-v1 synth-oct-v1 guitarset-v1 techs-v1 egipt-v1
 fi
 if [ "$WHAT" = baseline ] || [ "$WHAT" = all ]; then
   # the shipped model through the same two measurements every candidate gets

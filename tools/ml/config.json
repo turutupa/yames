@@ -4,7 +4,8 @@
   "synth-v1": {"make": "tools.ml.factory.render --name synth-v1 --jobs 16", "seed": 20261119},
   "guitarset-v1": {"make": "tools.ml.factory.real --set guitarset --jobs 6", "seed": 20261119},
   "techs-v1": {"make": "tools.ml.factory.real --set techs --jobs 6", "seed": 20261119},
-  "egipt-v1": {"make": "tools.ml.factory.real --set egipt --jobs 6", "seed": 20261119}
+  "egipt-v1": {"make": "tools.ml.factory.real --set egipt --jobs 6", "seed": 20261119},
+  "synth-oct-v1": {"make": "tools.ml.factory.render --name synth-oct-v1 --variants 0 --drills 1000 --kinds stacks --jobs 10", "seed": 20261119}
  },
  "runs": {
   "n1a": {"trainer": "tools.ml.train.n1", "args": "--arch a --steps 16000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5"},
@@ -16,7 +17,10 @@
   "n1d": {"trainer": "tools.ml.train.n1", "args": "--arch c --steps 8000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5 --lr 1.5e-4 --lr-new 5e-4 --ring-neg 3 --restrike-pos 6 --dead-neg 3 --init n1b-clean"},
   "n1e": {"trainer": "tools.ml.train.n1", "args": "--arch c --steps 6000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5 --lr 1e-4 --lr-new 3e-4 --ring-neg 3 --restrike-pos 6 --dead-neg 3 --octave-neg 4 --init n1d"},
   "t1": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.3 --sets synth-v1,techs-v1"},
-  "t1b": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.3 --sets synth-v1,techs-v1,egipt-v1"}
+  "t1b": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.3 --sets synth-v1,techs-v1,egipt-v1"},
+  "n1f": {"trainer": "tools.ml.train.n1", "args": "--arch b --steps 8000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5 --lr 1.5e-4 --lr-new 5e-4 --init n1b-clean --sets synth-v1:0.45,synth-oct-v1:0.12,guitarset-v1:0.25,techs-v1:0.18 --octave-neg 3 --octave-attack 8"},
+  "n1g": {"trainer": "tools.ml.train.n1", "args": "--arch b --steps 8000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5 --lr 1.5e-4 --lr-new 5e-4 --init n1b-clean --sets synth-v1:0.40,synth-oct-v1:0.20,guitarset-v1:0.24,techs-v1:0.16 --octave-attack 4"},
+  "n1h": {"trainer": "tools.ml.train.n1", "args": "--arch b --steps 8000 --note-pos 2.0 --onset-pos 5.0 --anchor 1.0 --lr 1.5e-4 --lr-new 5e-4 --init n1b-clean --sets synth-v1:0.45,synth-oct-v1:0.12,guitarset-v1:0.25,techs-v1:0.18 --octave-neg 2 --octave-attack 8"}
  },
  "note": "Every trainer's --seed defaults to `seed`. A run's data is drawn from (seed + the step its 1000-step block started at, index), so a run that was stopped and resumed sees different windows after the resume than an uninterrupted one. plans/ml/PROGRESS.md says which measured runs were resumed."
 }

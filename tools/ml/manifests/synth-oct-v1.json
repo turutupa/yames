@@ -1,0 +1,15 @@
+{
+ "name": "synth-oct-v1",
+ "source": "synth",
+ "licence": "own",
+ "seed": 20261119,
+ "variants": 0,
+ "drills": 1000,
+ "kinds": "stacks",
+ "renderer": "tools/ml/factory/synth.py (extended Karplus-Strong), chains.py",
+ "packs": "src/paths/packs/*.json",
+ "rate": 22050,
+ "takes": 1000,
+ "items": 3000,
+ "hours": 15.631
+}
