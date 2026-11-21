@@ -99,6 +99,46 @@ Settled, the data stands on all of them but two wordings:
   reads as advice); vi "thay phần 2 bằng kiểu khác" (style vs different).
 Excluding `which`, the disagreement is 68 / 450 (15%), all upheld after reading.
 
-## Status
+## The snapshot and the three trainings (NOT submitted: the orchestrator picks)
 
-(filled in below as the steps land)
+Snapshot `~/scratch/yames-c3d/code/41e568ef/` (`git archive` of 41e568ef, `node_modules` linked to
+the main checkout's; the tar beside it), laid out as c3d2's b5170fca. Rendered with `--check
+--with-grammar` from that snapshot (jobs 1751 / 1752): **train 9,975, validation 525, 0 failing the
+grammar or checkCall**, in `code/41e568ef/rendered/` and copied into each candidate's
+`runs/<candidate>/data/`, so the pipeline skips its render stage. Later commits on the branch are
+docs only.
+
+```sh
+job submit --name coach-c3d2b-b1c-06b-full --ram 16G --gpu 16G --est 8h --lock coach-c3d2b-b1c --cwd /home/dgx-delgado/scratch/yames-c3d/code/41e568ef -- bash /home/dgx-delgado/yames-coach-build/plans/coach/tools/run.sh bash /home/dgx-delgado/scratch/yames-c3d/code/41e568ef/evals/coach/train/env/pipeline.sh b1c-06b-full-41e568ef /home/dgx-delgado/scratch/yames-c3d/code/41e568ef/evals/coach/train/env/configs/b1c-06b-full.sh
+job submit --name coach-c3d2b-b2c-17b-lora --ram 16G --gpu 12G --est 7h --lock coach-c3d2b-b2c --cwd /home/dgx-delgado/scratch/yames-c3d/code/41e568ef -- bash /home/dgx-delgado/yames-coach-build/plans/coach/tools/run.sh bash /home/dgx-delgado/scratch/yames-c3d/code/41e568ef/evals/coach/train/env/pipeline.sh b2c-17b-lora-41e568ef /home/dgx-delgado/scratch/yames-c3d/code/41e568ef/evals/coach/train/env/configs/b2c-17b-lora.sh
+job submit --name coach-c3d2b-ac-4b-lora --ram 20G --gpu 24G --est 24h --priority low --lock coach-c3d2b-ac --cwd /home/dgx-delgado/scratch/yames-c3d/code/41e568ef -- bash /home/dgx-delgado/yames-coach-build/plans/coach/tools/run.sh bash /home/dgx-delgado/scratch/yames-c3d/code/41e568ef/evals/coach/train/env/pipeline.sh ac-4b-lora-41e568ef /home/dgx-delgado/scratch/yames-c3d/code/41e568ef/evals/coach/train/env/configs/ac-4b-lora.sh
+```
+
+Where the numbers come from: B1 on b5170fca trained 2 epochs in 3.86 h (2,494 steps, 5.9 s/step,
+11.2 GiB allocated); three epochs and rows ~8% longer (the prefix 1,337 -> 1,449 estimated tokens)
+give ~6.3 h of training plus ~40 min of converts and validation (three snapshots). B2 on b5170fca:
+7.15 s/step, 2,494 steps in 4.95 h, peak 6.5 GiB allocated / 7.0 reserved. A was never measured at
+this length (c3d2's guess ~30 s/step, ~20 h); `--gpu 24G` is a guess for a 4B bf16 base with LoRA and
+gradient checkpointing, read its `logs/train.log` peak after the first window. Each its own lock, so
+the orchestrator decides whether they run side by side (`job state` for the GPU's room).
+The held-out stage (HELDOUT=yes) uses the frozen CUDA eval binary as before; the new grammar's
+`advice` alternative and `make_finisher` reach it as text.
+
+## Gates
+
+- B12: vitest choicePrompt / intents / grammar / evalCards / parity, 390 passed (job 1689).
+- tsc on the DGX: pass (1707). vitest `src/coach/train src/coach/ask`: 2831 passed, 10 skipped (1725:
+  the data test over all 10,500 records: 0 leaks, every answer the runner's, grammar and checkCall).
+- RTX on 41e568ef (`gates-rtx.sh --summary 41e568ef`): tsc pass; full vitest 52,269 passed, 10
+  skipped; build pass.
+- render `--check --with-grammar` from the snapshot: 9,975 + 525, 0 failing (1751, 1752).
+
+## Open points
+
+- c3da item 1 (a titles line for Exercises / Steps, so `which` is readable): an app change, not done.
+- Theory questions stay `none` (c3c's advice line names technique and practice only); decide if the
+  prose model should take them.
+- tr's helper used "çıta" for the pass mark in one `card_score_made_of` line (the app's own Turkish
+  word, literally "bar"); left as the app says it.
+- If c5a1b's review changes `make_finisher`'s line: re-render (and re-snapshot); no record changes.
+- The stock re-measure on the new prompt and the trainings are c3d2b-train's.
