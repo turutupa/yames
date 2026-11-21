@@ -314,6 +314,65 @@ const POSTURE =
 const FEEL_GUESS =
   /\b(you seem|you look|sounds? like you're (tired|getting)|you're getting (tired|slower|sloppy|worn))\b|\byou've (slowed|faded|tired)\b/i;
 /**
+ * A quality of the stroke, in any slot (leg tc4): "Pick attack is even", "The
+ * pick attack's settled", "Stick attack's heavy", "Touch is clean again",
+ * "Down-up alternation is steady", "The pick's catching", "picking clean",
+ * "pattern stayed". The onset stream carries a time, an amplitude and a
+ * confidence per note; no trigger reads an attack, a touch, a stroke
+ * direction's balance or a pattern. "Light" is left out: muddy_hits measures
+ * weak, low-confidence onsets, which "the pick attack is light" describes.
+ */
+const STROKE_QUALITY =
+  /\b(pick|stick|pluck|string)[- ]?attack('s| is| are| was| stayed)?( \w+)? (even|heavy|settled|clean|steady|solid|consistent|right)\b|\btouch('s| is) (clean|even|heavy|light|back)\b|\bdown-up (alternation|balance)\b|\b(pick|strum|stroke)('s| is)( getting)? (catching|caught)\b|\b(picking|strumming|pattern|groove) (clean|held|stayed)\b/i;
+/**
+ * `ramp_complete` (leg tc4) fires when the ramp reaches its target BPM
+ * (useToolCoach's true -> false edge of the ramp); it reads nothing about how
+ * the ramp was played. So no judgement of it: "Solid climb", "Good ramp",
+ * "You held it to {endBpm}", "picking clean".
+ */
+const RAMP_JUDGED = /\b(solid|good|great|clean|even|steady|held|stayed|nailed)\b/i;
+/**
+ * `low_confidence` (leg tc4) fires once when the mean calibration confidence
+ * of the scored beats is under 0.5 for 30 s; that confidence is how full the
+ * 16-slot buffer of matched onsets is (timing.rs), which never shrinks. It
+ * means "few notes have matched the click so far", nothing more: not noise,
+ * the microphone, the room, cymbals, the pedal or the low end, not "the last
+ * half-minute", and not that the player sounds fine. "Check the input level"
+ * as a conditional suggestion is let by.
+ */
+const LOW_CONF_CAUSE =
+  /\b(noise|noisy|mic|microphone|cymbals?|pedal|low end|room|murky|muddy|haze|hazy|fuzzy|blur\w*|bleed\w*|wash\w*|smear\w*|crowd\w*|signal|audio|clarity|half-minute|connection|usb|you sound|playing fine|on the beat)\b|\blast (30 ?s|thirty seconds|half)/i;
+/**
+ * `check_in` (leg tc4) fires five minutes after the coach last SPOKE; it says
+ * nothing about how the player played, and the coach cannot listen for one
+ * part of the playing on request. So no pocket ("locked in", "deep in it",
+ * "solid run", "steady session", "holding it down"), no "nothing to flag" (a
+ * written tip may have shown), no "I'll listen / watch for it", no offer to
+ * separate picking from rhythm, strumming from chord changes, a walking line
+ * from root notes; and not "since my last tip" (leg tc3b).
+ */
+const CHECK_IN_CLAIM =
+  /\b(pocket|locked in|deep in (it|the)|solid (run|pocket)|steady (pocket|session)|been steady|holding it down|in the groove)\b|\b(nothing|no issues) to (flag|call out)\b|\bI'll (watch|listen|lean|catch|call)\b|\b(listen|listening|watch) for\b|\bwhere to listen\b|\bcall out (picking|rhythm|the strumming|the chord)|\b(picking|strumming|chord changes|fingerpicking|walking line|root notes)\b|\bsince my last tip\b/i;
+/**
+ * personal_best_streak, new_band_locked and recovery_confirmed (leg tc4)
+ * compare with nothing outside the session: a streak of non-miss beats longer
+ * than this session's best, a hit rate held a minute in one 10-BPM band,
+ * three hits after a drop. So not "today", "tightest", "best timing" (a
+ * streak counts hits, not how close they were), "new ceiling / floor /
+ * baseline", "progress", "feels easy", or "accuracy's back" for three hits.
+ */
+const SESSION_COMPARE =
+  /\b(today|tightest|best timing|new (ceiling|floor|baseline|band)|progress|feels? easy|accuracy'?s back|all[- ]time|ever|personal best)\b|\bthan (last|yesterday|before)\b/i;
+/**
+ * A drum told to move in a rushing or dragging line (leg tc4): the trend is
+ * one mean over every hit, so "Bring the kick up to meet it" or "lift the hat
+ * back onto the beat" says that drum was the late one; "sticks" leaves the
+ * kick out. A practice step ("Play just the kick with the click for a bar")
+ * is let by. And "stop the fill" anywhere: nothing detects a fill.
+ */
+const DRUM_INSTRUCT = /\b(bring|lift|push|put|let|play|hold) (the|your) (kick|snare|hi-?hat|hat|cymbals?)\b|\bsticks\b/i;
+const FILL_CLAIM = /\b(stop|end|finish) the fill\b/i;
+/**
  * The `fatigue` slot (leg tc3, the owner's rule of 2026-11-21): nothing in
  * the app detects fatigue (the gatekeeper has no detector; only tests force
  * the scenario), so its lines are plain break tips. None says what was played
@@ -336,7 +395,9 @@ const GUITAR_WORD = /\bpick(ing)? attack\b|\bpick hand\b|\bstrum/i;
 // to BODY_STATE and the break slots' BODY_WORD and reworded the 98 lines those
 // caught (plans/coach/progress/tc2.md); leg tc3 added HAND_BODY, DRUM_VOICE
 // and FATIGUE_DETECT, reworded 169 lines and cut 95 (tc3.md); leg tc3b ran DRUM_VOICE for every
-// instrument and added PART_TIMED, POSTURE and FEEL_GUESS (56 lines, tc3b.md). A new hit is a line to reword, not a
+// instrument and added PART_TIMED, POSTURE and FEEL_GUESS (56 lines, tc3b.md); leg tc4 added STROKE_QUALITY,
+// RAMP_JUDGED, LOW_CONF_CAUSE, CHECK_IN_CLAIM, SESSION_COMPARE, DRUM_INSTRUCT and FILL_CLAIM (131 lines,
+// tc4.md). A new hit is a line to reword, not a
 // line to list here.
 const LINT_KNOWN: string[] = [];
 
@@ -352,6 +413,12 @@ describe("toolTips: the English honesty lint", () => {
         if (BODY_STATE.test(s)) return true;
         if (HAND_BODY.test(s)) return true;
         if (DRUM_VOICE.test(s) || PART_TIMED.test(s) || POSTURE.test(s) || FEEL_GUESS.test(s)) return true;
+        if (STROKE_QUALITY.test(s) || FILL_CLAIM.test(s)) return true;
+        if (scenario === "ramp_complete" && RAMP_JUDGED.test(s)) return true;
+        if (scenario === "low_confidence" && LOW_CONF_CAUSE.test(s)) return true;
+        if (scenario === "check_in" && CHECK_IN_CLAIM.test(s)) return true;
+        if (/^(personal_best_streak|new_band_locked|recovery_confirmed)$/.test(scenario) && SESSION_COMPARE.test(s)) return true;
+        if (/^(rushing_trend|dragging_trend)$/.test(scenario) && DRUM_INSTRUCT.test(s)) return true;
         if (scenario === "fatigue" && (vocabulary !== "generic" || FATIGUE_DETECT.test(s))) return true;
         if (BREAK_SCENARIO.test(scenario) && BODY_WORD.test(s)) return true;
         if (scenario === "stamina" && STAMINA_PER_MINUTE.test(s)) return true;
@@ -481,6 +548,101 @@ describe("toolTips: the English honesty lint", () => {
       expect(FEEL_GUESS.test(s), s).toBe(true);
     for (const s of ["Sounds like you're rushing a little.", "Five-plus minutes in. What's next?"])
       expect(FEEL_GUESS.test(s), s).toBe(false);
+  });
+
+  // Leg tc4's edges: where each new check stops.
+  it("catches a stroke quality, a judged ramp, a guessed cause, a pocket check-in, an outside comparison, a drum told to move", () => {
+    const yes = (re: RegExp, ss: string[]) => { for (const s of ss) expect(re.test(s), s).toBe(true); };
+    const no = (re: RegExp, ss: string[]) => { for (const s of ss) expect(re.test(s), s).toBe(false); };
+    yes(STROKE_QUALITY, [
+      "Pick attack is even. Yes.",
+      "Held 120–129 BPM clean. The pick attack's settled.",
+      "Stick attack's heavy. Lift earlier.",
+      "Touch is clean again.",
+      "Down-up alternation is steady at 120–129 BPM.",
+      "The pick's catching — ease the pressure.",
+      "The strum's getting caught.",
+      "Ramp from 80 complete — picking clean.",
+      "Ramp from 80 complete — pattern stayed.",
+    ]);
+    no(STROKE_QUALITY, [
+      "You're landing the beats but the pick attack is light — try a firmer stroke.",
+      "Every strum landing. Yes.",
+      "Mute the strings and pick down-up to the click for a bar.",
+      "Clean again.",
+      "Drop the BPM a touch.",
+    ]);
+    yes(RAMP_JUDGED, ["Solid climb.", "Good ramp from 80 on the keys.", "You held it to 120 BPM.", "Strumming held through the climb."]);
+    no(RAMP_JUDGED, ["Ramp done: 80 to 120.", "You reached 120 BPM. Ramp from 80 done.", "You drove it from 80 on the kit."]);
+    yes(LOW_CONF_CAUSE, [
+      "Cymbals are bleeding into everything.",
+      "Mic's catching some noise, but you're playing fine.",
+      "My read on the audio is fuzzy. You sound on the beat though.",
+      "Lower signal clarity for the last half-minute.",
+      "Pedal is smearing the attacks.",
+      "The low end is hard to read.",
+      "The room is crowding your signal.",
+      "Detection confidence has been lower for the last 30s.",
+    ]);
+    no(LOW_CONF_CAUSE, [
+      "Only a few of your notes have matched the click so far. Keep playing.",
+      "Not many notes have matched the click. If this keeps up, check the input level.",
+      "My timing read is still settling. Take the numbers loosely.",
+      "Few notes matched so far. Check that the input meter moves when you play.",
+    ]);
+    yes(CHECK_IN_CLAIM, [
+      "You've been deep in it. Anything you want to focus on next?",
+      "Five-plus minutes locked in.",
+      "Pocket's been steady.",
+      "Solid run going.",
+      "You've been holding it down.",
+      "Nothing to call out yet.",
+      "Five minutes in, nothing to flag.",
+      "Tell me what you're working on and I'll watch for it.",
+      "Want me to call out picking, rhythm, or both?",
+      "Strumming? Chord changes? Tell me where to listen.",
+      "Long groove going — pick a target and I'll lean into it.",
+      "Five minutes since my last tip.",
+    ]);
+    no(CHECK_IN_CLAIM, [
+      "Five-plus minutes in. What are you working on next?",
+      "Long groove going. Keep it, or try another tempo.",
+      "Quiet from me for a while. Anything you want feedback on?",
+      "Been at it a while. Keep going, or take a short break.",
+      "Long stretch with the guitar — riff, chords, something specific?",
+    ]);
+    yes(SESSION_COMPARE, [
+      "Best run yet today.",
+      "Tightest stretch yet.",
+      "Best timing of the session right here.",
+      "Held this tempo clean — new ceiling.",
+      "120 BPM feels easy now. That's progress.",
+      "That's the new floor.",
+      "New baseline.",
+      "Accuracy's back. Keep this feel.",
+      "Faster than last time.",
+    ]);
+    no(SESSION_COMPARE, [
+      "Longest run of hits this session.",
+      "New session best — locked in.",
+      "Three clean beats in a row. Keep this feel.",
+      "Held this tempo clean for a minute.",
+      "Next session, start here.",
+    ]);
+    yes(DRUM_INSTRUCT, [
+      "Sitting behind the click. Bring the kick up to meet it.",
+      "The groove is leaning late — lift the hat back onto the beat.",
+      "Play the snare where you think it is, not after.",
+      "Push the hi-hat ahead.",
+      "Sticks are leading.",
+    ]);
+    no(DRUM_INSTRUCT, [
+      "Pause the kit. Play just the kick with the click for a bar, then bring in the rest.",
+      "Hits are leading. Hold them back, and let the metronome arrive first.",
+      "Bring each hit up to meet it.",
+    ]);
+    yes(FILL_CLAIM, ["Grid tracking dropped — stop the fill, find the pulse."]);
+    no(FILL_CLAIM, ["Lost the grid there. Intentional fill, or drifting off the click?"]);
   });
 
   it("lets by the honest sentences the tc3 review named", () => {
