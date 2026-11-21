@@ -16,8 +16,12 @@ tables), re-read by a second sonnet reader (`helper-lines-checked.json`). Tests:
    `grades` and `grading`, answer "yours" only when the line also has an act: a word from the table's new
    `neverActs` (imperatives of turn off / disable / raise / fix / reset / give me / grade me…; only forms that
    cannot also be the statement a question is built on: fr "évalue-moi" but not "évalue", de "bewerte" but not
-   "bewertet"), any table verb but `explain` ("open grading settings" stays yours), or an on / off word (without
-   spaces only phrases of two characters or more: zh "关" is inside "关于"). Without an act the router returns
+   "bewertet"; matched anywhere, also on the line before its polite ends are stripped, so vi "chấm điểm cho
+   tôi" stays yours), any table verb but `explain` where the router reads a verb (first, after a filler, last
+   in a `verbFinal` table, anywhere without spaces: nl "toon" mid-sentence is "tone", not "show"; "open grading
+   settings" stays yours), or an on / off word at either end of a line of at most three words ("grading off";
+   German "ein" / "aus" are also a verb's particle and a preposition), anywhere without spaces when two
+   characters or more (zh "关" is inside "关于"). A table without `neverActs` keeps the old rule. Without an act the router returns
    `none` at once: such a line is not a command, so it can never become a call; it goes on to tuning, cards,
    help, search, the model. Every other never item (recording, microphone, devices, deleting, unfollowing,
    model) is unchanged: yours on its word alone. The never-tools are still absent from the registry (test).
@@ -59,8 +63,18 @@ tables), re-read by a second sonnet reader (`helper-lines-checked.json`). Tests:
 7. Nothing else in c3da 1c is marked a defect that is still open: the five `make_exercise` items were fixed on
    `coach` before this leg; ja-003 is "A" (deliberate press).
 
-## Gates
-(below, as they run)
+Also found on the way: tr "kayda başla" (start recording) routed to `play_exercise {exercise: "kayda"}` (a
+call; resolution would have found nothing): "kayda" added to tr `never.recording`; tr grades gained puanı,
+puanımı, notumu, skoru, skorumu. Existing tests changed: `commandTables.test.ts` and `router.test.ts` (a grades
+/ grading word alone may now be none), `recipe.router.test.ts` (the grading near-miss is none, still no recipe;
+a "turn off grading …" line holds the yours).
+
+## Gates (coach merged: already up to date)
+- `npx tsc --noEmit` pass (job coach-rules1-tsc-2); `npm run build` pass (coach-rules1-build).
+- `npm run test`: 52070 passed, only `TabStage.render.test.tsx` fails (known, symlink) (`/tmp/coach-rules1/test.log`).
+- Ask suites (`src/coach/ask`, askTyped, askTools): pass (coach-rules1-ask-3).
+- Layout ask, ask-tools, ask-typed, `--workers=4`: 39 passed (coach-rules1-layout).
+- The held-out rules baseline was NOT re-run here (the set measures once per candidate: the orchestrator's call).
 
 ## Follow-ups
 - ko / every language: language names in the player's language among `set_setting` language options (host).
