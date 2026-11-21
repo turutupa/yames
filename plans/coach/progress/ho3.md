@@ -26,8 +26,40 @@ the harness that reads it; no app code, no training record.
 
 ## Status
 
-Writers done: en es de fr it pt-BR nl pl. Read blind: en es de fr (0 disagreements; 1 unnatural de line
-fixed). Next: tr ru vi ja (writing), it pt-BR nl pl (reading), then ko zh-CN zh-TW.
+All fifteen written (345 items, 23 a language), `check --part 3` clean, read blind (shuffled, masked ids),
+settled, `leak.mjs` clean, `reader: sonnet-ho3-reader-<lng>` set, hash rows in the README.
+
+| lng | items | cards (14 + near-miss / look-alike) | calls | none | advice | yours | blind disagreements | unnatural | unsure | changed |
+|---|---|---|---|---|---|---|---|---|---|---|
+| en | 23 | 15 | 3 | 2 | 3 | 0 | 0 | 0 | 0 | 0 |
+| es | 23 | 15 | 4 | 1 | 3 | 0 | 0 | 0 | 0 | 0 |
+| de | 23 | 15 | 3 | 1 | 3 | 1 | 0 | 1 | 0 | 1 (wording, re-read twice) |
+| fr | 23 | 15 | 2 | 3 | 3 | 0 | 0 | 0 | 1 | 0 |
+| it | 23 | 15 | 4 | 1 | 3 | 0 | 0 | 0 | 1 | 0 |
+| pt-BR | 23 | 15 | 3 | 1 | 3 | 1 | 0 | 0 | 1 | 0 |
+| nl | 23 | 15 | 3 | 2 | 3 | 0 | 0 | 1 (a deliberate typo, kept) | 0 | 0 |
+| pl | 23 | 16 | 3 | 1 | 3 | 0 | 0 | 1 | 1 | 2 (a gender error; one line equal to a part-2 line, rewritten; both re-read) |
+| tr | 23 | 14 | 3 | 2 | 3 | 1 | 0 | 0 | 1 | 0 |
+| ru | 23 | 15 | 3 | 2 | 3 | 0 | 0 | 0 | 1 | 0 |
+| vi | 23 | 16 | 3 | 1 | 3 | 0 | 0 | 0 | 0 | 0 |
+| ja | 23 | 15 | 2 | 2 | 3 | 1 | 0 | 0 | 1 | 0 |
+| ko | 23 | 14 | 4 | 2 | 3 | 0 | 0 | 0 | 0 | 0 |
+| zh-CN | 23 | 16 | 3 | 1 | 3 | 0 | 0 | 0 | 1 | 0 |
+| zh-TW | 23 | 16 | 2 | 1 | 3 | 1 | 0 | 1 | 2 | 1 (wording) |
+
+**0 disagreements in 345** (every expected answer matched the blind reader's), 4 unnatural flags (3 fixed,
+1 a deliberate typo), 11 unsure. The unsure ones cluster on two near-miss kinds: "what key is this song in"
+(`none`; readers weighed `advice` or `which`) and "is my tone and touch graded" (`why_not_counted` tone;
+readers weighed `feel`). Both kept: the expected answer is the one the kit's rules give, and an unsure
+reader still chose it. A clean blind reading is weaker evidence than ho2's (its readers had the same kit
+as the writers, so a shared misreading of the kit would not show): the cards' wording was the point of
+the set, and the readers were not told which card each line was for.
+
+The one leak: pl's look-alike was a part-2 line word for word (the plan's register examples come from
+parts 1 and 2); rewritten, `leak.mjs` now 0 within distance 3 for all fifteen.
+
+Smoke: `coach-eval.mjs rules --part 3` (345 items: right 25, wrong actions 0, the rules answer no newer
+card) and `requests --part 3` (every situation, the loaded jam included, builds a request; hashes accepted).
 
 ## How to check
 
