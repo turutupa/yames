@@ -1734,6 +1734,11 @@
       "store": "settings.json",
       "read": true,
       "written": true
+    },
+    "instrumentPicked": {
+      "store": "settings.json",
+      "read": true,
+      "written": true
     }
   },
   "tools": [

@@ -91,3 +91,28 @@ No "you chose"-shaped sentence names the instrument (`focusChosen`, `ask ... cho
   own key beside `instrument` in `settings.json` (the parity manifest gains `instrumentPicked`, and
   `onboarding.skipped` becomes read). No hunk in `coach/store.ts`, so no conflict with c5a1b / mso1 there;
   the manifest is shared.
+
+## Built
+
+| File | What |
+|---|---|
+| `src/instrumentChoice.ts` (new) | `INSTRUMENT_PICKED_KEY`, `instrumentPickedFrom` (the reading above), the module state (`publishInstrumentChoice`, `useInstrumentChoice`, `registerInstrumentApplier`), `instrumentAskDue`, `answerInstrument` (refused unless owed, read, an applier exists and nothing is held; publishes at once so a second press finds it answered), `instrumentUndoGood`, `undoInstrumentAnswer` (only from the value the answer left, never while held; puts back `electric-guitar`, unpicked) |
+| `MainWindow.tsx` | `applyInstrument(id, picked = true)` writes both keys and returns whether the store took them; the mount read loads `instrument`, `instrumentPicked`, `onboarding.skipped` (a press or fallback that landed first wins; a failed read leaves nothing named or asked); the wizard's fallback only when no instrument is known, as `picked: false`; Settings' dropdown goes through `pickInstrumentInSettings` (marks picked); publishes the state and registers the applier |
+| `SettingsView.tsx`, `DevicesSettingsSection.tsx` | `setInstrument` typed `(id: string) => void` |
+| `containers/coach/InstrumentAsk.tsx` (new) | the question (`.coach-answer`, two `.coach-chip`s), the receipt (`role="status"`) with Undo; hidden while held (click, Session, or its host's `held`); a hold retires the Undo; Undo gone once the instrument moved; a save that does not land says `notebook.ui.notSaved` |
+| `TodayReminder.tsx` | `<InstrumentAsk>` under the line (so only on a reminder day after its time, no practice, nothing held) |
+| `CoachReminderRow.tsx` | `<InstrumentAsk>` under the row's hints while the reminder is On |
+| `ReadyStep.tsx` | W7's instrument row "Not chosen yet" unless chosen |
+| CSS | `coach.css` (the coach vars on `.instrument-ask`; 44 px on coarse pointers), `session.css` (indent under the line) |
+| `shots/mockIpc.ts` | `?instrumentPicked=0` |
+| Strings | `notebook.reminder.instrument.{ask,guitar,bass,savedGuitar,savedBass}`, `onboarding.ready.instrumentNone`; 14 locales by a sonnet translator, read by a second sonnet (it/ru "practice tools" to avoid "the instruments listen", ja 聞き取り, zh 即兴伴奏 as the screen's name) |
+
+Native read wanted: ja ネック vs 指板 and the question form; tr "sap"; ru Джем; zh 工具 vs 练习工具.
+
+## Open points
+
+- The jam's lane label (`jam.band.youPlay`) and the guitar-first copy ("I can't hear your guitar yet", W5)
+  still say the electric guitar / "guitar" to a fallback player; they are labels and app-wide guitar-first
+  copy, not a sentence about a choice. Same for the tool coach's vocabulary (`useSession` maps the instrument
+  to tip words). Left; for the owner.
+- Ambiguous legacy cases read as picked (above).
