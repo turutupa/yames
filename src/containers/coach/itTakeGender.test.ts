@@ -4,7 +4,8 @@
  * relay's note on the Italian Take gender).
  */
 import { describe, expect, it } from "vitest";
-import ask from "./it/ask.json";
+// Not beside the locales: a file there reads as a language (choicePrompt.test lists the folder).
+import ask from "../../locales/it/ask.json";
 
 function strings(node: unknown, out: string[] = []): string[] {
   if (typeof node === "string") out.push(node);
