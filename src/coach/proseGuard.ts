@@ -25,6 +25,7 @@ export type ProseRejection =
   | "theBar"
   | "tuning"
   | "markup"
+  | "aboutApp"
   | "notEnglish"
   | "tooLong";
 
@@ -185,6 +186,13 @@ const ABOUT_PLAYER: readonly RegExp[] = [
   /\b(?:well done|great job|good job|nice work|you've got this)\b/i,
 ];
 
+/**
+ * The app itself: general advice knows nothing of its screens or settings (the
+ * prose run had "adjust the tempo settings in Yames" and "use the app's
+ * features"); the app's own help and tools answer about the app.
+ */
+const ABOUT_APP = /\b(?:yames|the app|this app|app's|apps?\b|settings?|menu|button|screen)\b/i;
+
 /** Markup and links, which Ask shows as the characters they are. */
 const MARKUP = /[*`_<>[\]{}|\\~^=]|https?:|www\.|^\s*[-•]\s/mu;
 
@@ -220,8 +228,15 @@ export function proseOk(text: string | null | undefined): ProseVerdict {
   if (namesANote(said)) return { ok: false, why: "noteName" };
   if (bannedClaimsIn(said, true).length > 0) return { ok: false, why: "bannedClaim" };
   if (ABOUT_PLAYER.some((re) => re.test(said))) return { ok: false, why: "aboutPlayer" };
-  const kept = sentencesOf(said).slice(0, PROSE_MAX_SENTENCES).join(" ");
+  if (ABOUT_APP.test(said)) return { ok: false, why: "aboutApp" };
+  // Each sentence starts with a capital (the 4B model wrote some in lower case).
+  const kept = sentencesOf(said)
+    .slice(0, PROSE_MAX_SENTENCES)
+    .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
+    .join(" ");
   if (!kept) return { ok: false, why: "empty" };
+  // A capital can make a letter a note ("e.g. a" cut at its stops gives "G."): read what is shown again.
+  if (namesANote(kept)) return { ok: false, why: "noteName" };
   return { ok: true, text: kept };
 }
 

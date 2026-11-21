@@ -81,6 +81,11 @@ const REJECTED: ReadonlyArray<[string, ProseRejection]> = [
   ["   ", "empty"],
   ["...", "empty"],
   ["Slow down. ".repeat(80), "tooLong"],
+  // The app itself (the 4B prose run wrote both of these shapes).
+  ["You can adjust the tempo settings in Yames.", "aboutApp"],
+  ["Use the app's features to repeat it.", "aboutApp"],
+  // A capital added at a sentence's start must not make a note of a letter.
+  ["Loop a phrase, e.g. a riff, until it sits.", "noteName"],
 ];
 
 const SHOWN: readonly string[] = [
@@ -159,6 +164,9 @@ describe("what is kept", () => {
   });
   it("a fourth sentence that breaks a rule rejects the whole answer", () => {
     expect(proseOk("Slow down. Breathe. Count aloud. Then play at 90.").ok).toBe(false);
+  });
+  it("each sentence shown starts with a capital", () => {
+    expect(proseOk("practise slowly. stay relaxed.")).toEqual({ ok: true, text: "Practise slowly. Stay relaxed." });
   });
   it("splits sentences on . ! ? and …", () => {
     expect(sentencesOf("One! Two? Three… Four.")).toEqual(["One!", "Two?", "Three…", "Four."]);
