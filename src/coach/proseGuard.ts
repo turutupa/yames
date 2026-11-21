@@ -10,6 +10,16 @@
  * answer stands); false negatives are not. So every check is wide: the whole
  * text is checked, not only the sentences kept, and anything this file cannot
  * read (another script, markup, a link) is a rejection.
+ *
+ * Leg c3cb (the c3c review): the prose call is sampled under its own grammar
+ * (`ask/proseGrammar.ts`), so the model can only write ASCII letters, single
+ * spaces, commas, full stops, apostrophes in a contraction and hyphens inside
+ * a word, at most three sentences, no capital mid-sentence but "I" and no
+ * one-letter word but "a", "A" (first word) and "I". `proseShapeOk` holds the
+ * same shape here, last, so a text the grammar could not have written is
+ * refused whatever path it came by. What a character set cannot see (number
+ * words, note names in letters, the player, tuning, the app, medicine,
+ * praise, another language) is refused by the list-and-shape checks before it.
  */
 import { bannedClaimsIn } from "../paths/honesty";
 
@@ -27,6 +37,9 @@ export type ProseRejection =
   | "markup"
   | "aboutApp"
   | "notEnglish"
+  | "medical"
+  | "praise"
+  | "shape"
   | "tooLong";
 
 /** The most sentences shown (the prose prompt asks for at most three). */
@@ -34,19 +47,25 @@ export const PROSE_MAX_SENTENCES = 3;
 /** Past this the text is not three short sentences, whatever it says. */
 const PROSE_MAX_CHARS = 600;
 
-/** Any decimal digit, in any script. */
-const DIGIT = /\p{Nd}/u;
+/** Any number character, in any script: digits, ①, ½, ², Ⅳ (c3c review H2). */
+const DIGIT = /\p{N}/u;
 
 /**
- * Numbers spelt out, from three up ("one string at a time" and "two hands"
- * are advice; "sixty", "a hundred", "three weeks" are the start of a claim),
- * and the units a number would carry.
+ * Numbers spelt out, in every form (c3cb: from one; "Do one thing at a time"
+ * and "First, slow down." are refused, a dropped answer being the cheap
+ * failure): cardinals, ordinals, multiples and the units a number would carry.
  */
 const NUMBER_WORD =
-  /\b(?:zero|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|hundreds|thousand|thousands|dozen|dozens|half|quarter|bpm|percent|per ?cent|hz|hertz|cents|ms|milliseconds?)\b|%/i;
+  /\b(?:zero|one|ones|two|twos|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|hundreds|thousand|thousands|million|millions|first|firstly|second|secondly|seconds|third|thirds|thirdly|fourth|fourths|fifth|fifths|sixth|sixths|seventh|sevenths|eighth|eighths|ninth|ninths|tenth|tenths|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|sixteenths|twentieth|thirtieth|hundredth|thousandth|twice|thrice|half|halves|halve|halved|quarter|quarters|double|doubles|doubled|doubling|triple|triples|tripled|triplet|triplets|dozen|dozens|couple|pair|pairs|bpm|percent|per ?cent|hz|hertz|cents|ms|milliseconds?)\b|%/i;
 
 /** A Roman-numeral degree ("the IV chord"). "I" alone is the pronoun. */
 const ROMAN = /(?<![\p{L}])(?:II|III|IV|V|VI|VII|ii|iii|iv|vi|vii)(?![\p{L}])/u;
+
+/** A word of two letters or more that reads as a Roman numeral ("mix", "vi", "xi"): refused on doubt. */
+const ROMAN_SHAPED = /^(?=[mdclxvi]{2,}$)m{0,3}(?:cm|cd|d?c{0,3})(?:xc|xl|l?x{0,3})(?:ix|iv|v?i{0,3})$/i;
+
+/** Solfège, which names notes in words. */
+const SOLFEGE = /(?<!['’])\b(?:do re|re mi|solf[eè]ge|solfa|re|mi|fa|sol|la|ti|si)\b(?!['’])/i;
 
 /**
  * Words after "a" that make it a note rather than the article: "a minor"
@@ -104,9 +123,20 @@ const MUSICAL_AFTER_A = new Set([
   "bass",
 ]);
 
-/** A letter A-G with an optional accidental, and (capital only) a chord quality or a slash bass. */
-const NOTE_LOWER = /^[a-g](?:[#♯♭]|b)?$/;
-const NOTE_UPPER = /^[A-G](?:[#♯♭b])?(?:(?:maj|min|m|M|dim|aug|sus|add|°|ø|\+|-|\/)[\p{L}#♯♭°ø+\-/]*)?$/u;
+/**
+ * "a" before one of these is still the article when a plain word follows
+ * ("a sharp attack", "a key idea", "a position where", "a flat hand"; review
+ * L3); before anything else in `MUSICAL_AFTER_A`, or at the sentence's end, it
+ * is the note.
+ */
+const ADJECTIVE_AFTER_A = new Set(["sharp", "flat", "key", "position", "shape", "root", "power", "natural", "pedal", "drone"]);
+
+/** Words that cannot follow an article: "play a and then" is the note. */
+const NOT_AFTER_ARTICLE = new Set(["and", "or", "then", "is", "was", "to", "in", "on", "at", "with", "for", "of", "works", "sounds", "feels", "has", "makes", "gives", "would", "will", "can", "could", "should", "might", "may", "fits", "comes", "goes"]);
+
+/** A letter A-G with an optional accidental, and a chord quality or a slash bass (in either case: "Em", "em", "Bb", "bb"). */
+const NOTE_LOWER = /^[a-g](?:[#♯♭b]|m|maj|min|dim|aug|sus)?$/;
+const NOTE_UPPER = /^[A-G](?:[#♯♭b])?(?:maj|min|m|M|dim|aug|sus|add|°|ø|\+)?(?:\/[A-G][#♯♭b]?)?$/u;
 /** "Cs and Gs": a plural note. "As" is the word, unless mid-sentence. */
 const NOTE_PLURAL = /^[A-G]s$/;
 
@@ -134,11 +164,17 @@ export function namesANote(text: string): boolean {
   for (let i = 0; i < words.length; i++) {
     const { core, sentenceStart } = words[i];
     if (core.length === 0) continue;
-    // Parts of a hyphenated or slashed word: "C-sharp" and "E-string" are notes.
-    const parts = core.split(/(?<=[\p{L}])[-–/](?=[\p{L}])/u);
-    const head = parts.length > 1 ? parts[0] : core;
+    // Parts of a hyphenated, dashed or slashed word: "C-sharp", "low-E", "drop-D", "key—G" (review H1).
+    // Every part is read; a lowercase letter alone counts too ("e-mail" refused: accepted).
+    const parts = core.split(/[-–—/]/u).filter((p) => p.length > 0);
+    if (parts.length > 1) {
+      for (const part of parts) {
+        if (/^[a-gA-G]$/.test(part) || NOTE_LOWER.test(part) || NOTE_UPPER.test(part) || NOTE_PLURAL.test(part)) return true;
+      }
+      continue;
+    }
+    const head = core;
     if (head === "a" || head === "A") {
-      if (parts.length > 1) return true; // "A-string", "a-minor"
       // The article is capital only at a sentence's start: "the key of A is" is the note.
       if (head === "A" && !sentenceStart) return true;
       // "the key of a", "in a and": after "key of" it is the note.
@@ -147,7 +183,20 @@ export function namesANote(text: string): boolean {
       if (!next || words[i].raw !== words[i].core) return true; // "in A." ends on the note
       const after = next.core;
       if (!/^\p{Ll}/u.test(after)) return true; // "a C", "A Minor", "a #"
-      if (MUSICAL_AFTER_A.has(after.toLowerCase())) return true;
+      const low = after.toLowerCase();
+      if (NOT_AFTER_ARTICLE.has(low)) return true; // "A is", "play a and"
+      if (MUSICAL_AFTER_A.has(low)) {
+        // "a sharp attack", "a key idea": the article, when a plain word follows in the same sentence.
+        const then = words[i + 2];
+        const plain =
+          ADJECTIVE_AFTER_A.has(low) &&
+          next.raw === next.core &&
+          !!then &&
+          /^\p{Ll}/u.test(then.core) &&
+          !MUSICAL_AFTER_A.has(then.core.toLowerCase()) &&
+          !NOT_AFTER_ARTICLE.has(then.core.toLowerCase());
+        if (!plain) return true;
+      }
       continue;
     }
     // "am" is the verb next to "I" ("I am", "am I"); otherwise A minor.
@@ -167,7 +216,8 @@ export function namesANote(text: string): boolean {
 const THE_BAR = /\b(?:the|that|this|a|your|high|low)\s+bar\b|\bbar\s+(?:is|was|set|for)\b|\bpass mark\b/i;
 
 /** Any form of tune / tuning, and the words next to it (owner decision 9: the app has no tuner). */
-const TUNING = /\b(?:de|re|mis)?tun(?:e|es|ed|ing|ings|er|ers|eful)\b|\bintonation\b|\bout of pitch\b/i;
+const TUNING =
+  /\b(?:de|re|mis)?tun(?:e|es|ed|ing|ings|er|ers|eful)\b|\bintonation\b|\bpitch(?:es|ed|y)?\b|\b(?:is|are|was|were|go|goes|went|gone|sounds?|sounding|slightly|bit|little|too|gone)\s+(?:sharp|flat)\b/i;
 
 /**
  * A claim about the player: what they did, how they sound or are doing.
@@ -175,23 +225,133 @@ const TUNING = /\b(?:de|re|mis)?tun(?:e|es|ed|ing|ings|er|ers|eful)\b|\bintonati
  */
 const ABOUT_PLAYER: readonly RegExp[] = [
   // "If you're tired, rest" is advice; "you're rushing" is a claim. The state words decide.
-  /\byou(?:'re|’re| are| were|'ve been|’ve been| have been)\s+(?:\w+ly\s+)?(?:rushing|dragging|ahead|behind|late|early|off|doing|getting better|improving|struggling|sloppy|tense|good|great|clean|close|playing (?:too|well|badly|great|fine|cleanly|in time|out of time))\b/i,
+  /(?<!\b(?:if|when|whenever|once|while|until|as|unless|before|after)\s+)\byou(?:'re|’re| are| were|'ve been|’ve been| have been)\s+(?:\w+ly\s+)?(?:rushing|dragging|ahead|behind|late|early|off|doing|getting better|improving|struggling|sloppy|tense|good|great|clean|close|playing (?:too|well|badly|great|fine|cleanly|in time|out of time))\b/i,
   /\byou\s+(?:seem|seemed|sound|sounded|look|looked|appear|appeared)\b/i,
   /\byou\s+(?:\w+ly\s+)?(?:played|did|rushed|dragged|missed|nailed|improved|scored|struggled|sped up|slowed down)\b/i,
   /\byour\s+(?:last|recent|latest|previous)\b/i,
   /\byour\s+(?:timing|tempo|playing|take|takes|score|scores|grade|grades|result|results|accuracy|progress|session|sessions|run|runs)\s+(?:is|was|were|are|has|have|looks?|sounds?|seems?|improved|got|shows?)\b/i,
   /\b(?:it|that)\s+(?:sounds|looks|seems)\s+like\s+you\b/i,
   /\b(?:sounds|looks|seems)\s+like\s+you\b/i,
-  /\bI\s+(?:noticed|heard|saw|can tell|could tell|see|hear|think you)\b/i,
+  /\bI\s+(?:noticed|heard|saw|can tell|could tell|see|hear|think|know|remember)\b/i,
   /\b(?:well done|great job|good job|nice work|you've got this)\b/i,
+  // c3cb: the habitual present and what the answer would be built on.
+  /\b(?:based on|judging by|from what)\b/i,
+  /\blast\s+(?:take|takes|session|sessions|time|run|runs|attempt|attempts|practice|recording|week)\b/i,
 ];
+
+/** Words before "you" that make what follows a condition or a time, not a statement about the player. */
+const YOU_SUBORDINATE = new Set(["if", "when", "whenever", "as", "once", "until", "till", "while", "before", "after", "unless", "where"]);
+/** "you" followed by one of these is advice about what can be done. */
+const YOU_MODAL = new Set(["can", "could", "may", "might", "should", "will", "would", "want", "wants", "need", "needs", "must", "shall"]);
+/** Words before "you" that make it an object ("it helps you stay", "for you"). */
+const YOU_OBJECT = new Set([
+  "help", "helps", "let", "lets", "make", "makes", "give", "gives", "allow", "allows", "for", "to", "with", "keep", "keeps",
+  "get", "gets", "teach", "teaches", "train", "trains", "force", "forces", "push", "pushes", "show", "shows", "take", "takes",
+  "bring", "brings", "lead", "leads", "stop", "stops", "around", "about", "on", "at", "of", "from", "into", "toward", "towards",
+  "without", "like", "ask", "tell", "remind", "reminds", "guide", "guides", "serve", "serves",
+]);
+/** "your <thing> is / tends / seems ...": a statement about the player's own playing or body. */
+const YOUR_STATEMENT =
+  /\byour\s+[a-z]+(?:\s+[a-z]+)?\s+(?:is|are|was|were|tends?|seems?|sounds?|feels?|has|have|had|gets?|got|keeps?|drifts?|looks?|needs?|lacks?|stays?|goes|went)\b/gi;
+
+/**
+ * "you" as the subject of a verb that states something about the player ("you
+ * tend to rush", "you're too tense", "since you struggle"; review H3), unless
+ * it follows a word of condition or time (if, when, as, once, until, while, so
+ * that, before, after), is followed by a modal (can, should, will, need ...),
+ * or is an object ("this helps you relax"). Refused on doubt: "than you think"
+ * and "something you enjoy" are dropped with it.
+ */
+export function speaksOfPlayer(text: string): boolean {
+  const words = text.toLowerCase().replace(/’/g, "'").split(/[^a-z']+/).filter(Boolean);
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    if (w !== "you" && !w.startsWith("you'")) continue;
+    if (w === "you'll" || w === "you'd") continue;
+    const prev = words[i - 1] ?? "";
+    if (YOU_SUBORDINATE.has(prev) || (prev === "that" && words[i - 2] === "so")) continue;
+    if (w === "you") {
+      const next = words[i + 1];
+      if (next === undefined || YOU_MODAL.has(next) || YOU_OBJECT.has(prev)) continue;
+    }
+    return true;
+  }
+  for (const m of text.matchAll(YOUR_STATEMENT)) {
+    const before = text.slice(0, m.index).toLowerCase().split(/[^a-z']+/).filter(Boolean);
+    if (!YOU_SUBORDINATE.has(before[before.length - 1] ?? "")) return true;
+  }
+  return false;
+}
 
 /**
  * The app itself: general advice knows nothing of its screens or settings (the
  * prose run had "adjust the tempo settings in Yames" and "use the app's
- * features"); the app's own help and tools answer about the app.
+ * features"); the app's own help and tools answer about the app. c3cb (review
+ * M2): its nouns and its verbs. The grammar allows no capital mid-sentence, so
+ * "Tap Start" can only come as "tap start": the verbs are what is read.
  */
-const ABOUT_APP = /\b(?:yames|the app|this app|app's|apps?\b|settings?|menu|button|screen)\b/i;
+const ABOUT_APP =
+  /\b(?:yames|the app|this app|app's|apps?\b|settings?|menu|menus|buttons?|screens?|tabs?|icons?|toggle|slider|window|page|panel|drawer|notebook|paths?|press(?:es|ing)?\s+(?:play|start|stop|record|pause|save|enter|space|it\b|the button|a button)|hit\s+(?:play|start|stop|record|pause))\b/i;
+/** "tap" and "click" as verbs: "tap your foot" and "the click" (the metronome's sound) stay. */
+const TAP = /\btap(?:s|ped|ping)?\b(?!\s+(?:your|the)\s+(?:foot|feet|toes?)\b)/i;
+const CLICK = /(?<!\b(?:the|a|each|every|metronome|metronome's)\s+)\bclick(?:s|ed|ing)?\b/i;
+
+/** Medicine beyond the fixed pain sentence (review M1): the guard runs `PAIN` over the answer too. */
+const MEDICAL =
+  /\b(?:ibuprofen|paracetamol|acetaminophen|aspirin|naproxen|painkillers?|medication|medicine|medicines|pills?|tablets?|cream|ointment|ice|icing|heat pack|heating pad|compress|brace|splint|doctor|doctors|physio|physiotherapist|physiotherapy|physical therapist|therapist|physician|surgeon|clinic|hospital|diagnos\w*|inflammation|anti-inflammatory)\b/i;
+
+/** Praise and filler openers (review M1): the coach states, it does not cheer. */
+const PRAISE =
+  /\b(?:great|good|excellent|nice|fantastic|wonderful|awesome|interesting|amazing)\s+(?:question|job|work|point|choice)\b|\bkeep up the good work\b|\bawesome\b|^(?:sure|certainly|absolutely|of course)\b|^(?:great|good|nice|excellent)\s*[,!.]/i;
+
+/** A link without a scheme ("justinguitar.com"), or one spelt out. */
+const LINK = /\b[\w-]+\.(?:com|org|net|io|co|edu|uk|de|gov|tv|me|app|dev|fm|info)\b|\bdot com\b/i;
+
+/**
+ * Not English though in Latin letters (review M1, "Toca despacio y relaja la
+ * mano."): any common function word of es / fr / de / it / pt, or, over four
+ * words, fewer than one word in eight from English's function words.
+ */
+const FOREIGN_WORDS = new Set(["y", "el", "los", "las", "del", "con", "para", "und", "der", "das", "ist", "nicht", "mit", "le", "les", "et", "est", "une", "des", "il", "che", "non", "per", "não", "uma", "com", "een", "het", "niet", "en", "och", "och", "ich", "je", "tu", "vous", "du", "lo", "muy", "pero"]);
+const ENGLISH_FUNCTION_WORDS = new Set([
+  "the", "a", "an", "and", "or", "but", "to", "of", "in", "on", "at", "for", "with", "by", "from", "as", "is", "are", "be",
+  "it", "its", "it's", "this", "that", "these", "those", "you", "your", "yours", "yourself", "i", "it", "not", "no", "so",
+  "if", "when", "then", "than", "while", "until", "before", "after", "each", "every", "any", "some", "more", "less", "can",
+  "will", "should", "may", "might", "do", "does", "don't", "keep", "let", "into", "over", "up", "down", "out", "off",
+  "just", "only", "also", "too", "very", "what", "how", "all", "both", "few", "they", "them", "their", "there",
+  "have", "has", "was", "were", "been", "being", "which", "who", "where", "why", "about", "around", "between", "through",
+]);
+
+export function notEnglishWords(text: string): boolean {
+  const words = text.toLowerCase().replace(/’/g, "'").split(/[^\p{L}']+/u).filter(Boolean);
+  if (words.some((w) => FOREIGN_WORDS.has(w))) return true;
+  if (words.length <= 4) return false;
+  const english = words.filter((w) => ENGLISH_FUNCTION_WORDS.has(w)).length;
+  return english * 8 < words.length;
+}
+
+/**
+ * The shape the prose grammar allows (`ask/proseGrammar.ts`), held again here:
+ * sentences of two words or more, each starting with a capital and ending on a
+ * full stop, one space between sentences; words of ASCII letters, a hyphen only
+ * between two parts of two letters or more, an apostrophe only in a
+ * contraction ('s 't 're 'll 'd 'm 've); a comma only after a word; no capital
+ * after a sentence's first letter but "I"; no one-letter word but "a", "I" and
+ * a first "A". Everything else (digits, symbols, emoji, slashes, colons,
+ * brackets, quotes, a question mark, a line break, a list mark, "E string",
+ * "low-E", "drop-D") is outside it.
+ */
+const CLITIC = "'(?:s|t|re|ll|d|m|ve)";
+const PART = `(?:-[a-z]{2,}|${CLITIC})`;
+const FIRST_WORD = `(?:A|I(?:${CLITIC})?|[A-Z][a-z]+${PART}*)`;
+const NEXT_WORD = `(?:a|I(?:${CLITIC})?|[a-z]{2,}${PART}*)`;
+const SENTENCE_SHAPE = new RegExp(`^${FIRST_WORD}(?:,? ${NEXT_WORD})+\\.$`);
+
+export function proseShapeOk(text: string): boolean {
+  const sentences = text.split(/(?<=\.) /);
+  if (sentences.length === 0 || sentences.length > PROSE_MAX_SENTENCES) return false;
+  return sentences.every((s) => SENTENCE_SHAPE.test(s));
+}
 
 /** Markup and links, which Ask shows as the characters they are. */
 const MARKUP = /[*`_<>[\]{}|\\~^=]|https?:|www\.|^\s*[-•]\s/mu;
@@ -216,28 +376,26 @@ export function sentencesOf(text: string): string[] {
  * text to show: its first three whole sentences.
  */
 export function proseOk(text: string | null | undefined): ProseVerdict {
-  const said = (text ?? "").replace(/\s+/g, " ").trim();
+  const said = (text ?? "").replace(/’/g, "'").replace(/\s+/g, " ").trim();
   if (!said || !/\p{L}/u.test(said)) return { ok: false, why: "empty" };
   if (said.length > PROSE_MAX_CHARS) return { ok: false, why: "tooLong" };
   if (NOT_LATIN.test(said)) return { ok: false, why: "notEnglish" };
   if (DIGIT.test(said)) return { ok: false, why: "digit" };
-  if (MARKUP.test(text ?? "")) return { ok: false, why: "markup" };
-  if (NUMBER_WORD.test(said) || ROMAN.test(said)) return { ok: false, why: "numberWord" };
+  if (MARKUP.test(text ?? "") || LINK.test(said)) return { ok: false, why: "markup" };
+  const plainWords = said.split(/[^\p{L}]+/u).filter(Boolean);
+  if (NUMBER_WORD.test(said) || ROMAN.test(said) || plainWords.some((w) => w !== "I" && ROMAN_SHAPED.test(w))) return { ok: false, why: "numberWord" };
   if (TUNING.test(said)) return { ok: false, why: "tuning" };
   if (THE_BAR.test(said)) return { ok: false, why: "theBar" };
-  if (namesANote(said)) return { ok: false, why: "noteName" };
+  if (namesANote(said) || SOLFEGE.test(said)) return { ok: false, why: "noteName" };
   if (bannedClaimsIn(said, true).length > 0) return { ok: false, why: "bannedClaim" };
-  if (ABOUT_PLAYER.some((re) => re.test(said))) return { ok: false, why: "aboutPlayer" };
-  if (ABOUT_APP.test(said)) return { ok: false, why: "aboutApp" };
-  // Each sentence starts with a capital (the 4B model wrote some in lower case).
-  const kept = sentencesOf(said)
-    .slice(0, PROSE_MAX_SENTENCES)
-    .map((s) => s.charAt(0).toUpperCase() + s.slice(1))
-    .join(" ");
-  if (!kept) return { ok: false, why: "empty" };
-  // A capital can make a letter a note ("e.g. a" cut at its stops gives "G."): read what is shown again.
-  if (namesANote(kept)) return { ok: false, why: "noteName" };
-  return { ok: true, text: kept };
+  if (ABOUT_PLAYER.some((re) => re.test(said)) || speaksOfPlayer(said)) return { ok: false, why: "aboutPlayer" };
+  if (ABOUT_APP.test(said) || TAP.test(said) || CLICK.test(said)) return { ok: false, why: "aboutApp" };
+  if (PAIN.test(said) || MEDICAL.test(said)) return { ok: false, why: "medical" };
+  if (PRAISE.test(said)) return { ok: false, why: "praise" };
+  if (notEnglishWords(said)) return { ok: false, why: "notEnglish" };
+  // Last, the grammar's own shape (leg c3cb): nothing the prose grammar could not have written is shown.
+  if (/[\r\n]/.test((text ?? "").trim()) || !proseShapeOk(said)) return { ok: false, why: "shape" };
+  return { ok: true, text: said };
 }
 
 /**
@@ -246,7 +404,7 @@ export function proseOk(text: string | null | undefined): ProseVerdict {
  * Session are not pain ("tired", "sore" go to the model as advice).
  */
 const PAIN =
-  /\b(?:pain|pains|painful|painfully|hurt|hurts|hurting|ache|aches|ached|aching|achy|(?:head|back|wrist|finger|hand|arm|neck|shoulder|thumb|elbow)aches?|numb|numbness|numbed|numbing|tingle|tingles|tingled|tingling|tingly|pins and needles|injury|injuries|injured|tendinitis|tendonitis|tendon|carpal|rsi|cramp|cramps|cramping|swollen|swelling|sprain|sprained)\b/i;
+  /(?<!\ba\s)\bpain\b(?!\s+no\s+gain)|\b(?:pains|painful|hurt|hurts|hurting|ache|aches|ached|aching|achy|(?:head|back|wrist|finger|hand|arm|neck|shoulder|thumb|elbow)aches?|numb|numbness|numbed|numbing|tingle|tingles|tingled|tingling|tingly|pins and needles|injury|injuries|injured|tendinitis|tendonitis|tendon|carpal|rsi|cramp|cramps|cramping|swollen|swelling|sprain|sprained)\b/i;
 
 export function asksAboutPain(text: string): boolean {
   return PAIN.test(text);

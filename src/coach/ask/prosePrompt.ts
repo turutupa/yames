@@ -21,13 +21,16 @@ export const PROSE_CONTEXT_TOKENS = 450;
 export const PROSE_OUTPUT_TOKENS = 96;
 
 const PREFIX = [
-  "Answer the player's question with general advice about playing the guitar or the bass, or about practice.",
+  "Answer the player's question with general advice about playing their instrument, or about practice.",
   "Rules:",
-  "- At most three short sentences, the answer first.",
-  "- Plain words only: no numbers or digits, no note names, no chord names, no keys, no lists, no markdown.",
-  "- Say nothing about how this player plays, sounds or is doing: you have not heard them.",
-  "- Nothing about tuning.",
-  "- Never praise or judge the player.",
+  "- At most three short sentences, the answer first. Plain English words, commas and full stops only.",
+  "- Write each sentence as an instruction, for example: Keep your wrist straight and loose.",
+  "- No numbers in any form: no digits and no number words such as one, two, first, second, half or twice.",
+  "- No note names, chord names, keys, string names or letters standing alone.",
+  "- Never say what this player does, is or tends to do, and never describe their hands or timing: you have not heard them.",
+  "- Nothing about tuning or pitch. Nothing about this app, its screens or buttons, and no tapping or clicking.",
+  "- Nothing about medicine, injuries or doctors.",
+  "- No questions, no praise, no greetings.",
   "- If the question is not about playing or practice, say in one sentence that you can only help with playing and practice.",
 ].join("\n");
 

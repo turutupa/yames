@@ -14,6 +14,7 @@ import { getCoachModelSnapshot } from "../../hooks/coachLoader";
 import { IS_MOBILE } from "../../platform";
 import { isEnglish } from "./askAnswerers";
 import { askNothingKey } from "./askEmpty";
+import { proseOffered } from "../../coach/ask/model";
 import { answerWithProse, proseTurnWanted } from "./askModelTurn";
 import {
   appendAskTurn,
@@ -68,6 +69,7 @@ export async function answerAsk(
     model,
     english: isEnglish(language),
     canRunModel: !snap.rows.some((r) => r.why === "noLlm"),
+    prose: proseOffered(language),
   };
   appendAskTurn({ id: askTurnId(), kind: "app", text: t(askNothingKey(where)) });
 }
@@ -81,8 +83,9 @@ export type CoachPanel = {
 };
 
 /**
- * The panel, for the host. `contextText` is called when a question is sent
- * (never in a render): the context the model reads, `contextForModel`'s text.
+ * The panel, for the host. `contextText` is kept for the host's call but is
+ * read by nothing since leg c3c: the prose call reads no screen context, only
+ * a Path passage (review c3c L6).
  */
 export function useCoachPanel({ contextText }: { contextText: () => string }): CoachPanel {
   const { t, i18n } = useTranslation();

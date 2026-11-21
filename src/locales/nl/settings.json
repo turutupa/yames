@@ -147,6 +147,7 @@
       },
       "answersRuleMade": "De coach antwoordt vanuit je takes en leerpaden.",
       "answersLangs": "In eigen woorden in: {{langs}}.",
+      "answersAdvice": "De coach antwoordt vanuit je takes en leerpaden. Met een klaar model geeft hij ook algemeen advies in het Engels, als zodanig gemarkeerd.",
       "notebook": {
         "leftOutTitle": "Regels die je hebt weggelaten",
         "empty": "Niets weggelaten.",

@@ -102,8 +102,12 @@ describe("Settings → Coach's groups", () => {
       key: "settings.coach.answersLangs",
       params: { langs: "English and Spanish" },
     });
-    expect(answersLine("full", "en", true).key).toBe("settings.coach.answersRuleMade");
+    // c3cb (review M3a): a usable model with no language switched on still writes labelled advice in English.
+    expect(answersLine("full", "en", true).key).toBe("settings.coach.answersAdvice");
+    expect(answersLine("full", "de", true).key).toBe("settings.coach.answersRuleMade");
+    expect(answersLine("full", "en", false).key).toBe("settings.coach.answersRuleMade");
     expect(answersLine("off", "en", true).key).toBe("settings.coach.answersRuleMade");
+    expect(t("settings.coach.answersAdvice")).toMatch(/general advice in English/);
   });
 
   // Review c6a L1: "In its own words in: …" only with a model this device can use.

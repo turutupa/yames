@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { asksAboutPain } from "../proseGuard";
 import { parseProseSet, proseReport, proseRequestFor, type ProseOutcome } from "./proseEval";
+import { PROSE_GRAMMAR } from "./proseGrammar";
 
 const DIR = join(dirname(fileURLToPath(import.meta.url)), "../../../evals/coach/prose");
 
@@ -23,10 +24,9 @@ describe("the prose set (leg c3c)", () => {
     for (const item of items) expect(asksAboutPain(item.text), item.id).toBe(false);
   });
 
-  it("each request is a prose call with no grammar", () => {
+  it("each request is a prose call under the prose grammar, as the app sends it (c3cb)", () => {
     const r = proseRequestFor(items[0], 1, 8000);
-    expect(r).toMatchObject({ mode: "prose", deadlineMs: 8000, id: items[0].id });
-    expect("grammar" in r).toBe(false);
+    expect(r).toMatchObject({ mode: "prose", deadlineMs: 8000, id: items[0].id, grammar: PROSE_GRAMMAR });
   });
 });
 

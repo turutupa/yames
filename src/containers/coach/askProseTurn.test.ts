@@ -10,6 +10,7 @@ import type { CoachAskOutcome } from "../../ipc";
 import { mockInvoke, setInvokeResponse } from "../../test/mocks";
 import { publish, resetCoachBus } from "../../coach/bus";
 import { __resetModelForTests, __setModelLangsForTests } from "../../coach/ask/model";
+import { PROSE_GRAMMAR } from "../../coach/ask/proseGrammar";
 import { fakeHost, toolCtx } from "../../coach/tools/fakeHost";
 import { __resetAskStoreForTests, getAskState, registerAskSender } from "./askStore";
 import { __setAskToolsForTests } from "./askTools";
@@ -86,7 +87,7 @@ describe("advice from the choice (the model chooses for the language)", () => {
     await flush();
     expect(modes()).toEqual(["choice", "prose"]);
     const prose = requests[1];
-    expect(prose.grammar).toBeNull();
+    expect(prose.grammar).toBe(PROSE_GRAMMAR);
     expect(prose.question).toBe("how do I get faster at alternate picking");
     expect(prose.deadlineMs).toBeLessThanOrEqual(8000);
     expect(prose.deadlineMs).toBeGreaterThan(1500);
@@ -95,11 +96,18 @@ describe("advice from the choice (the model chooses for the language)", () => {
     expect(modelTurnLive()).toBe(false);
   });
 
-  it("at most three sentences are kept", async () => {
-    respond(answered('{"answer":"advice"}'), answered("Slow down. Breathe. Count aloud. Then speed up."));
+  it("three sentences are shown as written; a fourth is outside the grammar and refused (c3cb)", async () => {
+    respond(answered('{"answer":"advice"}'), answered("Slow down now. Count it aloud. Then speed up."));
     answerTyped("how do I get faster at picking", "en");
     await flush();
-    expect(coachText()).toBe("Slow down. Breathe. Count aloud.");
+    expect(coachText()).toBe("Slow down now. Count it aloud. Then speed up.");
+  });
+
+  it("the prose call carries the prose grammar (c3cb)", async () => {
+    respond(answered('{"answer":"advice"}'), answered(ADVICE));
+    answerTyped("how do I get faster at picking", "en");
+    await flush();
+    expect(requests.find((r) => r.mode === "prose")?.grammar).toBe(PROSE_GRAMMAR);
   });
 
   const refused: Array<[string, CoachAskOutcome]> = [
@@ -166,7 +174,7 @@ describe("advice from the choice (the model chooses for the language)", () => {
     expect(kinds()).toEqual(["user", "app"]);
   });
 
-  it("no prose call on a CPU backend while something sounds", async () => {
+  it("no prose call on a CPU backend (c3cb: none at all there; 40 of 40 timed out in c3c's run)", async () => {
     setInvokeResponse("get_coach_capabilities", { ...GPU, backend: "cpu" });
     __resetModelForTests();
     __setModelLangsForTests({ standard: ["en"], full: ["en"] });
@@ -182,13 +190,14 @@ describe("advice from the choice (the model chooses for the language)", () => {
 });
 
 describe("pain is answered by rule (guardrail 4)", () => {
-  it("never reaches the model: the fixed sentence as general advice", async () => {
+  it("never reaches the model: the app's fixed sentence, never labelled as the model's (review L1)", async () => {
     respond(answered('{"answer":"advice"}'), answered(ADVICE));
     answerTyped("my wrist hurts when I play fast, what should I do", "en");
     await flush();
     expect(requests).toEqual([]);
-    expect(kinds()).toEqual(["user", "coach"]);
-    expect(coachText()).toBe("Stop, rest, and see someone who can look at it.");
+    expect(kinds()).toEqual(["user", "app"]);
+    const last = getAskState().turns[1];
+    expect(last.kind === "app" ? last.text : null).toBe("Stop, rest, and see someone who can look at it.");
   });
 
   it("tiredness is not pain: it goes to the model as advice", async () => {

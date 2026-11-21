@@ -29,6 +29,7 @@ import { proseOk } from "../proseGuard";
 import { EVAL_CARDS } from "./evalCards";
 import { choiceGrammar, parseChoice } from "./grammar";
 import { proseContext, prosePrefix } from "./prosePrompt";
+import { PROSE_GRAMMAR } from "./proseGrammar";
 
 // ---------------------------------------------------------------------------
 // The switch
@@ -304,7 +305,7 @@ export function noteProseTime(ms: number): void {
 }
 
 function proseMedianMs(): number | null {
-  if (proseTimes.length === 0) return null;
+  if (proseTimes.length < PROSE_MEDIAN_MIN_SAMPLES) return null;
   const sorted = [...proseTimes].sort((a, b) => a - b);
   const mid = sorted.length >> 1;
   return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
@@ -320,13 +321,42 @@ export function proseUsesModel(caps: GateCaps | null | undefined, tier: BrainTie
   if (!caps || !caps.modelResident || caps.backend === "none") return false;
   if (tier === "off") return false;
   if (!proseLang(lang)) return false;
+  // c3cb (review M3c): on a CPU build every prose call of the c3c run timed out (40 of 40 at 8 s), so
+  // none is made there and nothing on that backend promises one (`proseOffered`).
+  if (caps.backend === "cpu") return false;
   const median = opts.medianMs === undefined ? proseMedianMs() : opts.medianMs;
   if (median !== null && median > ASK_DEADLINE_MS) return false;
-  if (caps.backend === "cpu" && sounding) return false;
+  void sounding;
   return true;
 }
 
-/** One prose request: the static prefix, the passage (if any), the question; no grammar; the time left. */
+/**
+ * The run's prose median, read only from three calls on (review L4: one cold
+ * or contended call no longer turns prose off until a restart).
+ */
+const PROSE_MEDIAN_MIN_SAMPLES = 3;
+
+let lastBackend: GateCaps["backend"] | null = null;
+
+/** The backend last read from the worker's capabilities (Ask reads them once a model is ready). */
+export function noteProseBackend(backend: GateCaps["backend"] | null | undefined): void {
+  lastBackend = backend ?? null;
+}
+
+/**
+ * Whether Ask's empty state and footer may say a model adds general advice
+ * here (review M3c): English, not a CPU build, and this run's prose calls not
+ * measured too slow. Before the backend is known, the model is taken at its
+ * word (a shipped build is never "cpu").
+ */
+export function proseOffered(lang: string): boolean {
+  // "none" (no model loaded, or no LLM in the build) is left to the model's own state and `canRunModel`.
+  if (!proseLang(lang) || lastBackend === "cpu") return false;
+  const median = proseMedianMs();
+  return median === null || median <= ASK_DEADLINE_MS;
+}
+
+/** One prose request: the static prefix, the passage (if any), the question; the prose grammar (c3cb); the time left. */
 export function proseRequest(question: string, passage: string | null, generationId: number, deadlineMs: number): CoachAskRequest {
   return {
     generationId,
@@ -334,6 +364,7 @@ export function proseRequest(question: string, passage: string | null, generatio
     prefix: prosePrefix(),
     context: proseContext(passage),
     question: question.trim(),
+    grammar: PROSE_GRAMMAR,
     deadlineMs: Math.max(0, Math.min(ASK_DEADLINE_MS, Math.floor(deadlineMs))),
   };
 }
@@ -376,6 +407,7 @@ export function cancelChoice(generationId: number): void {
 export function __resetModelForTests(): void {
   times = [];
   proseTimes = [];
+  lastBackend = null;
   warned.clear();
   langsOverride = null;
   prefixMemo = null;

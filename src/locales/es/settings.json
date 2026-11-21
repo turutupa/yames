@@ -147,6 +147,7 @@
       },
       "answersRuleMade": "El coach responde a partir de tus tomas y rutas.",
       "answersLangs": "Con sus propias palabras en: {{langs}}.",
+      "answersAdvice": "El coach responde a partir de tus tomas y rutas. Con un modelo listo, también da consejos generales en inglés, marcados como tales.",
       "notebook": {
         "leftOutTitle": "Líneas que dejaste fuera",
         "empty": "Nada dejado fuera.",

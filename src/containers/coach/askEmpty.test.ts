@@ -62,3 +62,12 @@ describe("askNothingKey", () => {
     expect(words("help.ui.reply.search")).not.toMatch(/Takes|help/);
   });
 });
+
+describe("where a model writes no advice (c3cb, review M3c: a CPU build, or prose measured too slow)", () => {
+  it("the empty state and the reply promise none", () => {
+    expect(askEmptyKey(at({ model: "ready", prose: false }))).toBe("help.ui.empty.local");
+    expect(askEmptyKey(at({ model: "loading", prose: false }))).toBe("help.ui.empty.local");
+    expect(askNothingKey(at({ prose: false }))).toBe("help.ui.reply.phone");
+    expect(askEmptyKey(at({ model: "ready", prose: true }))).toBe("ask.empty.model");
+  });
+});

@@ -24,9 +24,15 @@ import {
   fitContext,
   modelLangOn,
   noteChoiceTime,
+  noteProseBackend,
+  noteProseTime,
+  proseOffered,
+  proseRequest,
+  proseUsesModel,
   readChoice,
   type GateCaps,
 } from "./model";
+import { PROSE_GRAMMAR } from "./proseGrammar";
 import type { ChoiceFacts } from "./choicePrompt";
 
 beforeEach(() => __resetModelForTests());
@@ -198,5 +204,33 @@ describe("askModelChoice, against the typed mock", () => {
     }
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
+  });
+});
+
+describe("the prose gate (c3cb)", () => {
+  const GPU: GateCaps = { modelResident: true, backend: "vulkan" };
+  it("English, a model resident, not Off", () => {
+    expect(proseUsesModel(GPU, "standard", "en", false)).toBe(true);
+    expect(proseUsesModel(GPU, "off", "en", false)).toBe(false);
+    expect(proseUsesModel(GPU, "standard", "de", false)).toBe(false);
+  });
+  it("never on a CPU build (review M3c)", () => {
+    expect(proseUsesModel({ modelResident: true, backend: "cpu" }, "standard", "en", false)).toBe(false);
+    noteProseBackend("cpu");
+    expect(proseOffered("en")).toBe(false);
+    noteProseBackend("vulkan");
+    expect(proseOffered("en")).toBe(true);
+    expect(proseOffered("de")).toBe(false);
+  });
+  it("one slow call does not turn prose off; the median of three does (review L4)", () => {
+    noteProseTime(ASK_DEADLINE_MS + 1);
+    expect(proseUsesModel(GPU, "standard", "en", false)).toBe(true);
+    noteProseTime(ASK_DEADLINE_MS + 1);
+    noteProseTime(900);
+    expect(proseUsesModel(GPU, "standard", "en", false)).toBe(false);
+    expect(proseOffered("en")).toBe(false);
+  });
+  it("the request carries the prose grammar", () => {
+    expect(proseRequest("how do I relax", null, 7, 5000).grammar).toBe(PROSE_GRAMMAR);
   });
 });

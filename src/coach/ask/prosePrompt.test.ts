@@ -20,9 +20,14 @@ describe("the prose prompt (leg c3c)", () => {
   it("asks for the rules the guard holds", () => {
     const p = prosePrefix();
     expect(p).toContain("At most three short sentences, the answer first");
-    expect(p).toContain("no numbers or digits, no note names, no chord names");
-    expect(p).toContain("Say nothing about how this player plays");
-    expect(p).toContain("Nothing about tuning");
+    expect(p).toContain("No numbers in any form");
+    expect(p).toContain("No note names, chord names, keys, string names");
+    expect(p).toContain("Never say what this player does, is or tends to do");
+    expect(p).toContain("Nothing about tuning or pitch");
+    expect(p).toContain("Nothing about this app");
+    expect(p).toContain("No questions, no praise");
+    // c3cb (review L7): no instrument named, so a drummer's question is not framed as guitar.
+    expect(p).not.toMatch(/guitar|bass/);
   });
 
   it("puts the passage in the context, cut to 450, and nothing without one", () => {

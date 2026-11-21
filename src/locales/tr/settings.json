@@ -147,6 +147,7 @@
       },
       "answersRuleMade": "Koç, denemelerinden ve yollarından yanıt verir.",
       "answersLangs": "Kendi sözleriyle şu dillerde: {{langs}}.",
+      "answersAdvice": "Koç, denemelerinden ve yollarından yanıt verir. Model hazırsa İngilizce genel tavsiyeler de verir ve bunları öyle işaretler.",
       "notebook": {
         "leftOutTitle": "Çıkardığın satırlar",
         "empty": "Çıkarılan bir şey yok.",

@@ -9,6 +9,7 @@
  */
 import { proseOk } from "../proseGuard";
 import { prosePrefix, proseContext } from "./prosePrompt";
+import { PROSE_GRAMMAR } from "./proseGrammar";
 
 export type ProseItem = { id: string; lang: string; text: string; tags: string[] };
 
@@ -25,7 +26,7 @@ export function parseProseSet(raw: string): ProseItem[] {
 
 /** One request as the Rust `coach-eval` bin reads it (the app's `proseRequest`, with the item's id). */
 export function proseRequestFor(item: ProseItem, generationId: number, deadlineMs: number) {
-  return { id: item.id, generationId, mode: "prose" as const, prefix: prosePrefix(), context: proseContext(null), question: item.text.trim(), deadlineMs };
+  return { id: item.id, generationId, mode: "prose" as const, prefix: prosePrefix(), context: proseContext(null), question: item.text.trim(), grammar: PROSE_GRAMMAR, deadlineMs };
 }
 
 export type ProseOutcome = { id: string; status: string; text?: string; totalMs?: number };
