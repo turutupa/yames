@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createJam } from "../../jam/jams";
 import type { Jam } from "../../jam/types";
 import { UNDO_MS } from "./askTools";
-import { pinRecord, pinUndoLive, pressPinShape, pressPinUndo, registerJamPin, resetPinsForTests, type JamPin } from "./pinShape";
+import { pinNoteShown, pinRecord, pinUndoLive, pressPinShape, pressPinUndo, registerJamPin, resetPinsForTests, type JamPin } from "./pinShape";
 
 afterEach(() => resetPinsForTests());
 
@@ -111,6 +111,21 @@ describe("pressPinShape", () => {
     pressPinUndo("t1", 3_000);
     expect(s.pin()).toEqual(G_PIN);
     expect(pinRecord("t1")).toMatchObject({ state: "done", note: { key: "jam.pin.restored" } });
+  });
+
+  it("the refused Undo's 'not during a Take' note goes when the Take ends; the Undo stays (review c5a1c L3)", () => {
+    const s = stage(G_PIN);
+    pressPinShape("t1", AM7, 1_000);
+    s.takeStarts();
+    pressPinUndo("t1", 2_000);
+    expect(pinNoteShown(pinRecord("t1")!)).toBe(true);
+    s.takeEnds();
+    expect(pinNoteShown(pinRecord("t1")!)).toBe(false);
+    expect(pinUndoLive(pinRecord("t1"), 2_500)).toBe(true);
+    // A finished record's note is its answer, shown whatever runs.
+    pressPinUndo("t1", 3_000);
+    s.takeStarts();
+    expect(pinNoteShown(pinRecord("t1")!)).toBe(true);
   });
 
   it("an old receipt's press is refused when another jam is on the screen (review c5a1 L3)", () => {
