@@ -11,6 +11,7 @@ import { useTranslation } from "react-i18next";
 import { reminderLine, reminderTimeText } from "../../coach/reminder";
 import { useReminderPractised, useStoredReminder } from "../../coach/useReminder";
 import { CoachLine } from "../coach/CoachLine";
+import { InstrumentAsk } from "../coach/InstrumentAsk";
 
 export const TodayReminder = memo(function TodayReminder({
   takes,
@@ -34,6 +35,9 @@ export const TodayReminder = memo(function TodayReminder({
       <CoachLine testId="today-reminder">
         {t(line.key, { time: reminderTimeText(String(line.values.time), i18n.language) })}
       </CoachLine>
+      {/* inst1: the line names no instrument for the wizard's fallback; the
+          one place it matters asks, once ("Guitar or bass?"). */}
+      <InstrumentAsk testId="today-instrument-ask" held={held} />
     </div>
   );
 });

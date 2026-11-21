@@ -602,6 +602,7 @@
     "subtitleMobile": "Las Rutas y las Sesiones están escritas para guitarra, por ahora. Elige la que tocas.",
     "skip": "Saltar: elijo luego",
     "otherInstruments": "¿Bajo, batería o piano? Elígelo en Ajustes: el metrónomo, los ejercicios y el jam funcionan con cualquier instrumento.",
-    "keepCurrent": "Tu instrumento ahora: {{instrument}}. Elige una guitarra para cambiar, o sigue para conservarlo."
+    "keepCurrent": "Tu instrumento ahora: {{instrument}}. Elige una guitarra para cambiar, o sigue para conservarlo.",
+    "unreadable": "No se pudo leer tu instrumento esta vez, así que la configuración lo deja como está; al pulsar una guitarra se guarda."
   }
 }

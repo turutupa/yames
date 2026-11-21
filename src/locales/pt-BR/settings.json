@@ -602,6 +602,7 @@
     "subtitleMobile": "As Trilhas e as Sessões são escritas para violão e guitarra, por enquanto. Escolha o que você toca.",
     "skip": "Pular — escolho depois",
     "otherInstruments": "Baixo, bateria ou piano? Escolha em Configurações: o metrônomo, os exercícios e o jam funcionam com qualquer instrumento.",
-    "keepCurrent": "Seu instrumento agora: {{instrument}}. Escolha uma guitarra ou violão para trocar, ou siga em frente para mantê-lo."
+    "keepCurrent": "Seu instrumento agora: {{instrument}}. Escolha uma guitarra ou violão para trocar, ou siga em frente para mantê-lo.",
+    "unreadable": "Seu instrumento não pôde ser lido desta vez, então a configuração o deixa como está; ao pressionar uma guitarra, ela é salva."
   }
 }

@@ -288,6 +288,18 @@ describe("W5 — guidance", () => {
       /An interface is better, but the laptop mic works/,
     );
   });
+
+  // inst1b, M5: a player who chose bass is never told "guitar".
+  it("never says guitar to a player who chose bass", () => {
+    mount({ instrument: "bass" });
+    expect(screen.getByTestId("audio-input-setup").textContent ?? "").not.toMatch(/guitar/i);
+    expect(screen.getByTestId("audio-input-setup")).toHaveTextContent(/your instrument reaches the computer/);
+  });
+
+  it("keeps the guitar-first copy for a guitar", () => {
+    mount();
+    expect(screen.getByTestId("audio-input-setup")).toHaveTextContent(/your guitar reaches the computer/);
+  });
 });
 
 describe("W5/W6 — the isEnabled matrix", () => {

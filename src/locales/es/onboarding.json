@@ -111,7 +111,27 @@
           "desc": "Un cable de la guitarra a una interfaz de audio. La señal más limpia."
         }
       },
-      "noInterface": "No se encontró ninguna interfaz de audio. Conéctala y aparecerá en la lista de abajo, o usa el micrófono.",
+      "anyInstrument": {
+        "subtitle": "Elige cómo llega tu instrumento al ordenador y toca unas notas. El medidor muestra lo que oye Yames.",
+        "mode": {
+          "label": "Cómo está conectado tu instrumento",
+          "mic": {
+            "desc": "Tu instrumento en la habitación, por el micrófono del ordenador o uno USB. Las notas sueltas funcionan mejor."
+          },
+          "direct": {
+            "desc": "Un cable del instrumento a una interfaz de audio. La señal más limpia."
+          }
+        },
+        "silent": {
+          "direct": "Sube el volumen del instrumento y la ganancia de la interfaz, y elige el canal de entrada donde está conectado el cable."
+        },
+        "phone": {
+          "subtitle": "Elige cómo llega tu instrumento al móvil y toca unas notas. El medidor muestra lo que oye Yames.",
+          "micDesc": "Tu instrumento en la sala, a través del micrófono del móvil. Mejor notas sueltas; acerca el móvil al instrumento.",
+          "guidance": "Una interfaz o un adaptador de minijack es mejor, pero el micrófono del móvil funciona: ponlo cerca del instrumento, no en el bolsillo."
+        }
+      },
+      "noInterface":"No se encontró ninguna interfaz de audio. Conéctala y aparecerá en la lista de abajo, o usa el micrófono.",
       "device": "Dispositivo de entrada",
       "guidance": {
         "electric-guitar": "Conéctate a una interfaz o toca delante del micrófono del portátil: el micro sirve, la interfaz es mejor.",
@@ -189,6 +209,7 @@
       "controlFootswitch": "Pedal",
       "coachTiming": "Desactivado: respuestas a partir de tus tomas y rutas",
       "inputNone": "Sin configurar",
+      "instrumentNone": "Aún sin elegir",
       "alwaysOnTop": "Siempre visible",
       "start": "Ir a Hoy",
       "tour": "Enséñame",

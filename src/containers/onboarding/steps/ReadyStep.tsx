@@ -33,6 +33,7 @@ export function ReadyStep(_props: WizardStepProps) {
   const { t, i18n } = useTranslation();
   const {
     instrument,
+    instrumentChosen,
     soundType,
     themeId,
     coachTier,
@@ -85,7 +86,8 @@ export function ReadyStep(_props: WizardStepProps) {
     {
       key: "instrument",
       label: t("onboarding.ready.rows.instrument"),
-      value: t(`instrument.${instrument}`),
+      // inst1: the fallback is not shown as the player's (Skip on W1).
+      value: instrumentChosen ? t(`instrument.${instrument}`) : t("onboarding.ready.instrumentNone"),
       target: "instrument",
     },
     {

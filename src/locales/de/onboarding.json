@@ -111,7 +111,27 @@
           "desc": "Ein Kabel von der Gitarre in ein Audio-Interface. Das sauberste Signal."
         }
       },
-      "noInterface": "Kein Audio-Interface gefunden. Schließ es an, dann erscheint es in der Liste unten, oder nimm das Mikrofon.",
+      "anyInstrument": {
+        "subtitle": "Wähle, wie dein Instrument in den Computer kommt, und spiel ein paar Töne. Die Anzeige zeigt, was Yames hört.",
+        "mode": {
+          "label": "Wie dein Instrument angeschlossen ist",
+          "mic": {
+            "desc": "Dein Instrument im Raum, über das Mikrofon des Computers oder ein USB-Mikrofon. Einzeltöne klappen am besten."
+          },
+          "direct": {
+            "desc": "Ein Kabel vom Instrument in ein Audio-Interface. Das sauberste Signal."
+          }
+        },
+        "silent": {
+          "direct": "Dreh den Lautstärkeregler des Instruments und den Gain des Interfaces auf und wähle den Eingangskanal, in dem dein Kabel steckt."
+        },
+        "phone": {
+          "subtitle": "Wähle, wie dein Instrument das Handy erreicht, und spiel ein paar Töne. Die Anzeige zeigt, was Yames hört.",
+          "micDesc": "Dein Instrument im Raum, über das Mikrofon des Handys. Einzeltöne funktionieren am besten; halte das Handy nah an das Instrument.",
+          "guidance": "Ein Interface oder ein Klinkenadapter ist besser, aber das Mikrofon des Handys geht auch: leg es nah an das Instrument, nicht in die Tasche."
+        }
+      },
+      "noInterface":"Kein Audio-Interface gefunden. Schließ es an, dann erscheint es in der Liste unten, oder nimm das Mikrofon.",
       "device": "Eingabegerät",
       "guidance": {
         "electric-guitar": "Über ein Interface anschließen oder vor dem Laptop-Mikrofon spielen — das Mikro geht, ein Interface ist besser.",
@@ -189,6 +209,7 @@
       "controlFootswitch": "Fußschalter",
       "coachTiming": "Aus: Antworten aus deinen Takes und Pfaden",
       "inputNone": "Nicht eingerichtet",
+      "instrumentNone": "Noch nicht gewählt",
       "alwaysOnTop": "Immer im Vordergrund",
       "start": "Weiter zu Heute",
       "tour": "Zeig mir alles",

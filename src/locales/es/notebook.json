@@ -110,7 +110,14 @@
       "lineGuitar": "Tu recordatorio: guitarra a las {{time}}.",
       "lineBass": "Tu recordatorio: bajo a las {{time}}.",
       "lineDrums": "Tu recordatorio: batería a las {{time}}.",
-      "linePiano": "Tu recordatorio: piano a las {{time}}."
+      "linePiano": "Tu recordatorio: piano a las {{time}}.",
+      "instrument": {
+        "ask": "¿Guitarra o bajo?",
+        "guitar": "Guitarra",
+        "bass": "Bajo",
+        "savedGuitar": "Guardado: guitarra. Las herramientas siguen escuchando una guitarra eléctrica, como antes; tu recordatorio y el coach ahora la nombran.",
+        "savedBass": "Guardado: bajo. Las herramientas escuchan un bajo; el coach, tu recordatorio, las cuerdas y la banda de Jam y las demos de la sesión se ajustan a él. Las Rutas siguen escritas para guitarra, y Hoy y Rutas lo indican."
+      }
     }
   }
 }

@@ -111,6 +111,26 @@
           "desc": "A cable from the guitar into an audio interface. The cleanest signal."
         }
       },
+      "anyInstrument": {
+        "subtitle": "Pick how your instrument reaches the computer, then play a few notes. The meter shows what Yames hears.",
+        "mode": {
+          "label": "How your instrument is connected",
+          "mic": {
+            "desc": "Your instrument in the room, through the computer's mic or a USB mic. Single notes work best."
+          },
+          "direct": {
+            "desc": "A cable from the instrument into an audio interface. The cleanest signal."
+          }
+        },
+        "silent": {
+          "direct": "Turn up the instrument's volume and the interface's gain, and pick the input channel your cable is plugged into."
+        },
+        "phone": {
+          "subtitle": "Pick how your instrument reaches the phone, then play a few notes. The meter shows what Yames hears.",
+          "micDesc": "Your instrument in the room, through the phone's own mic. Single notes work best; hold the phone near it.",
+          "guidance": "An interface or a jack adapter is better, but the phone's mic works: put it close to the instrument, not in your pocket."
+        }
+      },
       "noInterface": "No audio interface found. Plug it in and it appears in the list below, or use the microphone.",
       "device": "Input device",
       "guidance": {
@@ -189,6 +209,7 @@
       "controlFootswitch": "Footswitch",
       "coachTiming": "Off: answers from your Takes and Paths",
       "inputNone": "Not set up",
+      "instrumentNone": "Not chosen yet",
       "alwaysOnTop": "Always on top",
       "start": "Go to Today",
       "tour": "Show me around",

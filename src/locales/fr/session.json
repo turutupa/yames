@@ -311,7 +311,7 @@
       "stripLabel": "Les dernières notes, sur la grille",
       "countIn": "Décompte",
       "honest": "J'écoute les notes et leur placement. Le sens du médiator, je ne l'entends pas : à toi d'y veiller.",
-      "noInput": "Je n'entends pas encore ta guitare. La notation a besoin d'un micro ou d'une entrée directe.",
+      "noInput": "Je ne t'entends pas encore jouer. La notation a besoin d'un micro ou d'une entrée directe.",
       "checkSound": "Vérifier mon son",
       "engineTrouble": "Le moteur audio n'a pas accepté cet exercice. Quitte et recommence.",
       "hearing": "Je t'entends",

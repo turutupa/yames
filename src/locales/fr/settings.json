@@ -602,6 +602,7 @@
     "subtitleMobile": "Les Parcours et les Sessions sont écrits pour la guitare, pour l'instant. Choisis celle que tu joues.",
     "skip": "Passer — je choisirai plus tard",
     "otherInstruments": "Basse, batterie ou piano ? Choisis-le dans les Réglages : le métronome, les exercices et le jam marchent avec tous les instruments.",
-    "keepCurrent": "Ton instrument actuel : {{instrument}}. Choisis une guitare pour changer, ou continue pour le garder."
+    "keepCurrent": "Ton instrument actuel : {{instrument}}. Choisis une guitare pour changer, ou continue pour le garder.",
+    "unreadable": "Ton instrument n'a pas pu être lu cette fois, donc la configuration le laisse tel quel ; appuyer sur une guitare l'enregistre."
   }
 }

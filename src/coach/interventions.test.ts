@@ -8,7 +8,6 @@ import {
   INTERVENTION_CATALOG,
   INTERVENTION_RATE_CAP,
   INTERVENTION_WINDOW_MS,
-  REST_MIN_SESSION_MS,
   buildInterventionPlaceholders,
   createInterventionState,
   pickIntervention,
@@ -56,15 +55,30 @@ function findById(id: Intervention["id"]): Intervention {
 // ---------------------------------------------------------------------------
 
 describe("INTERVENTION_CATALOG", () => {
-  it("contains the five v1 interventions", () => {
+  // Leg tc4: `rest` and `posture-reset` are cut. Both were keyed on
+  // `fatigue`, which nothing detects, and posture-reset's line told the
+  // body what to do.
+  it("contains the three shipping interventions", () => {
     const ids = INTERVENTION_CATALOG.map((c) => c.id).sort();
-    expect(ids).toEqual([
-      "bpm-bump",
-      "bpm-drop",
-      "calibration-retry",
-      "posture-reset",
-      "rest",
-    ]);
+    expect(ids).toEqual(["bpm-bump", "bpm-drop", "calibration-retry"]);
+  });
+
+  it("no intervention answers `fatigue`, at any session length", () => {
+    for (const segmentsCompleted of [0, 5])
+      for (const minutes of [1, 13, 30])
+        expect(
+          pickIntervention(
+            ev("fatigue"),
+            ctx({ sessionDurationMs: minutes * 60_000, segmentsCompleted }),
+            createInterventionState(),
+            Date.now(),
+          ),
+        ).toBeNull();
+  });
+
+  it("no intervention line tells the body what to do or guesses a cause", () => {
+    for (const c of INTERVENTION_CATALOG)
+      expect(c.template).not.toMatch(/\b(shoulders?|breathe|stand up|unsteady|noise|mic)\b/i);
   });
 
   it("each intervention has non-empty template + actionLabel + dismissLabel", () => {
@@ -160,28 +174,6 @@ describe("pickIntervention — qualification gates", () => {
     expect(result).toBeNull();
   });
 
-  it("rest fires on fatigue after the minimum session duration", () => {
-    const event = ev("fatigue");
-    const result = pickIntervention(
-      event,
-      ctx({ sessionDurationMs: REST_MIN_SESSION_MS + 1_000 }),
-      createInterventionState(),
-      Date.now(),
-    );
-    expect(result?.intervention.id).toBe("rest");
-  });
-
-  it("rest does NOT fire before the minimum session duration", () => {
-    const event = ev("fatigue");
-    const result = pickIntervention(
-      event,
-      ctx({ sessionDurationMs: REST_MIN_SESSION_MS - 1_000 }),
-      createInterventionState(),
-      Date.now(),
-    );
-    expect(result).toBeNull();
-  });
-
   it("returns null when the gatekeeper event doesn't map to any intervention", () => {
     // `check_in` is a scenario the catalog deliberately ignores — it's
     // a sentinel/inline note, never an intervention surface.
@@ -218,42 +210,6 @@ describe("pickIntervention — qualification gates", () => {
       Date.now(),
     );
     expect(result).toBeNull();
-  });
-
-  // ---- posture-reset vs rest priority ----
-
-  it("posture-reset wins over rest on long sessions with enough segments", () => {
-    const event = ev("fatigue");
-    const result = pickIntervention(
-      event,
-      ctx({ sessionDurationMs: 26 * 60_000, segmentsCompleted: 5 }),
-      createInterventionState(),
-      Date.now(),
-    );
-    expect(result?.intervention.id).toBe("posture-reset");
-  });
-
-  it("rest falls through when posture-reset's stricter gate isn't met", () => {
-    const event = ev("fatigue");
-    // Long enough for rest but not posture (fewer segments)
-    const result = pickIntervention(
-      event,
-      ctx({ sessionDurationMs: 26 * 60_000, segmentsCompleted: 2 }),
-      createInterventionState(),
-      Date.now(),
-    );
-    expect(result?.intervention.id).toBe("rest");
-  });
-
-  it("posture-reset action is a 60-second take-break", () => {
-    const event = ev("fatigue");
-    const result = pickIntervention(
-      event,
-      ctx({ sessionDurationMs: 30 * 60_000, segmentsCompleted: 5 }),
-      createInterventionState(),
-      Date.now(),
-    );
-    expect(result?.action).toEqual({ kind: "take-break", durationMs: 60_000 });
   });
 });
 
@@ -293,8 +249,8 @@ describe("pickIntervention — rate limiting", () => {
     state = recordIntervention(state, "bpm-bump", now + 1);
     // Two interventions already in the 5-min window → cap hit
     const blocked = pickIntervention(
-      ev("fatigue"),
-      ctx({ sessionDurationMs: REST_MIN_SESSION_MS + 1_000 }),
+      ev("low_confidence"),
+      ctx(),
       state,
       now + 2,
     );
@@ -309,12 +265,12 @@ describe("pickIntervention — rate limiting", () => {
     // Wait the full window — both records should be expired
     const future = now + INTERVENTION_WINDOW_MS + 1_000;
     const result = pickIntervention(
-      ev("fatigue"),
-      ctx({ sessionDurationMs: REST_MIN_SESSION_MS + 1_000 }),
+      ev("low_confidence"),
+      ctx(),
       state,
       future,
     );
-    expect(result?.intervention.id).toBe("rest");
+    expect(result?.intervention.id).toBe("calibration-retry");
   });
 
   it("cap is per window — not lifetime", () => {
@@ -375,14 +331,9 @@ describe("buildInterventionPlaceholders", () => {
     expect(phHigh.newBpm).toBe(300);
   });
 
-  it("adds minutes for the rest intervention", () => {
-    const rest = findById("rest");
-    const ph = buildInterventionPlaceholders(
-      rest,
-      ctx({ sessionDurationMs: REST_MIN_SESSION_MS + 65_000 }),
-    );
-    // 12 minutes + ~1.08 minutes → 13 floor'd
-    expect(ph.minutes).toBe(13);
+  it("adds no minutes: no intervention speaks of time played", () => {
+    for (const c of INTERVENTION_CATALOG)
+      expect(buildInterventionPlaceholders(c, ctx({ sessionDurationMs: 13 * 60_000 })).minutes).toBeUndefined();
   });
 });
 
@@ -408,17 +359,16 @@ describe("pickIntervention — end-to-end output shape", () => {
     expect(result.action).toEqual({ kind: "set-bpm", bpmDelta: -10 });
   });
 
-  it("rest intervention renders the minute count and break action", () => {
+  it("calibration-retry says only that few notes have matched", () => {
     const result = pickIntervention(
-      ev("fatigue"),
-      ctx({ sessionDurationMs: REST_MIN_SESSION_MS + 30_000 }),
+      ev("low_confidence"),
+      ctx(),
       createInterventionState(),
       Date.now(),
     );
-    expect(result).not.toBeNull();
-    if (!result) return;
-    expect(result.text).toContain("12 minutes in");
-    expect(result.action).toEqual({ kind: "take-break", durationMs: 30_000 });
-    expect(result.actionLabel).toBe("Start 30s rest");
+    expect(result?.text).toBe(
+      "Only a few notes have matched the click so far — want me to forget the cached offset and re-learn it from scratch?",
+    );
+    expect(result?.actionLabel).toBe("Recalibrate");
   });
 });
