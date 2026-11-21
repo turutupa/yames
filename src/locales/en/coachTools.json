@@ -38,6 +38,7 @@
       "undoMakeExerciseDoing": "Taking it back out of My exercises…",
       "makeFinisher": "{{jam}} is today's finisher: the last part of your Session, not graded.",
       "makeFinisherShort": "{{jam}} is today's finisher. Today is {{minutes}} minutes, and a finisher comes at {{slot}}: choose {{slot}} minutes to play it.",
+      "makeFinisherNoSlot": "{{jam}} is today's finisher. Today's plan doesn't end with the band, and a finisher only takes the band's place: never a review, a tempo push or an exercise you added.",
       "makeFinisherDoing": "Making {{jam}} today's finisher…",
       "undoMakeFinisher": "Today's finisher is back as it was.",
       "undoMakeFinisherDoing": "Putting today's finisher back…"
@@ -76,6 +77,10 @@
       "undoMakeExercise": "Take it back out of My exercises",
       "makeFinisher": "Make {{jam}} today's finisher: the last part of today's Session, not graded",
       "makeFinisherReplaces": "Make {{jam}} today's finisher instead of {{before}}: the last part of today's Session, not graded",
+      "makeFinisherShort": "Make {{jam}} today's finisher: not graded, and it comes at {{slot}} minutes (today is {{minutes}})",
+      "makeFinisherShortReplaces": "Make {{jam}} today's finisher instead of {{before}}: not graded, and it comes at {{slot}} minutes (today is {{minutes}})",
+      "makeFinisherNoSlot": "Make {{jam}} today's finisher: not graded, and it plays when the plan ends with the band (today's doesn't)",
+      "makeFinisherNoSlotReplaces": "Make {{jam}} today's finisher instead of {{before}}: not graded, and it plays when the plan ends with the band (today's doesn't)",
       "undoMakeFinisher": "Put today's finisher back as it was"
     },
     "stops": {
@@ -233,12 +238,14 @@
       },
       "finisher": {
         "noJam": "Say which jam, or open one on Jam first.",
+        "draft": "Save this jam first.",
+        "unsaved": "Save your changes to this jam first.",
         "already": "{{jam}} is today's finisher already.",
-        "unreadable": "Today's finisher couldn't be read just now, so nothing was changed.",
+        "unreadable": "Today's finisher couldn't be read, so nothing was changed.",
         "failed": "Today's finisher couldn't be saved just now, so nothing was changed.",
         "undo": {
           "gone": "Today's finisher has changed since, so it was left as it is.",
-          "unreadable": "Today's finisher couldn't be read just now, so nothing was put back.",
+          "unreadable": "Today's finisher couldn't be read, so nothing was put back.",
           "failed": "Today's finisher couldn't be saved just now, so it stays as it is."
         }
       }

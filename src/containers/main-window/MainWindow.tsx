@@ -654,6 +654,7 @@ export function MainWindow() {
     listening: evaluation.enabled,
     isPlaying: state.isPlaying,
     jam: jamSession.jam,
+    jamUnsaved: jamSession.dirty,
     song: songsSession.song,
   });
   // Listen (DESIGN 7): the tools' coach, on by the player's press only, ended

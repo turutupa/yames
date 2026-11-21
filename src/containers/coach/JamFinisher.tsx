@@ -12,11 +12,12 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import type { Jam } from "../../jam/types";
-import { finisherOn, useFinisherStored } from "../../session/finisherToday";
+import { useFinisherStored } from "../../session/finisherToday";
 import {
   dropFinisherPress,
   finisherPressNow,
-  finisherUndoLive,
+  finisherRow,
+  finisherTodayForRow,
   pressFinisherUndo,
   pressMakeFinisher,
   subscribeFinisherPress,
@@ -27,9 +28,9 @@ export function JamFinisher({ jam, isPlaying }: { jam: Pick<Jam, "id" | "name">;
   const { t } = useTranslation();
   const record = useSyncExternalStore(subscribeFinisherPress, finisherPressNow, finisherPressNow);
   const stored = useFinisherStored();
-  // Re-drawn once when the Undo's time is up.
+  // Re-drawn once when the receipt's time is up: the row is then the tag or the button.
   const [, setTick] = useState(0);
-  const until = record?.state === "live" ? record.until : null;
+  const until = record && record.state !== "settling" ? record.until : null;
   useEffect(() => {
     if (until === null) return;
     const left = until - Date.now();
@@ -37,19 +38,20 @@ export function JamFinisher({ jam, isPlaying }: { jam: Pick<Jam, "id" | "name">;
     const timer = setTimeout(() => setTick((n) => n + 1), left + 20);
     return () => clearTimeout(timer);
   }, [until]);
-  // The band starting, or another jam on the stage, ends the receipt and spends its Undo.
-  useEffect(() => {
-    if (isPlaying) dropFinisherPress();
-  }, [isPlaying]);
+  // Another jam on the stage ends the receipt and spends its Undo. The band
+  // starting does too: `ToolCoach` drops it, since this row is not mounted then.
   useEffect(() => {
     const r = finisherPressNow();
     if (r && r.jamId !== jam.id) dropFinisherPress();
   }, [jam.id]);
 
   if (isPlaying) return null;
-  const mine = record && record.jamId === jam.id ? record : null;
-  if (mine) {
-    const live = finisherUndoLive(mine, Date.now());
+  const now = Date.now();
+  // Derived at every render (review H1): the stored key, today's day, the record's time.
+  const row = finisherRow(record, finisherTodayForRow(stored, now), jam.id, now);
+  if (row.kind === "receipt") {
+    const mine = row.record;
+    const live = row.undo;
     return (
       <div className="tool-coach-row jam-finisher" data-testid="jam-finisher">
         <p className="tool-coach-line jam-finisher-receipt" data-testid="jam-finisher-receipt" aria-live="polite">
@@ -69,8 +71,7 @@ export function JamFinisher({ jam, isPlaying }: { jam: Pick<Jam, "id" | "name">;
       </div>
     );
   }
-  const today = finisherOn(stored, Date.now());
-  if (today?.jamId === jam.id) {
+  if (row.kind === "tag") {
     return (
       <div className="tool-coach-row jam-finisher" data-testid="jam-finisher">
         <span className="tool-coach-spacer" />

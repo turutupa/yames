@@ -129,6 +129,8 @@
       "chosenLeftOutGraded_other": "{{count}} exercises you added didn't fit: a Session plays {{max}} exercises at most, and your Paths have {{taken}} of them today. More minutes won't make room; take one off in My exercises.",
       "chosenUnbuilt": "{{count}} exercise you added for today can't be built any more, so it's left out.",
       "chosenUnbuilt_other": "{{count}} exercises you added for today can't be built any more, so they're left out.",
+      "finisherShort": "{{jam}}, today's finisher, comes at {{slot}} minutes: choose {{slot}} to play it.",
+      "finisherNoSlot": "{{jam}}, today's finisher, isn't in this plan: a finisher takes the band's place at the end, never a review, a tempo push or an exercise you added.",
       "reason": {
         "firstEver": "Your first one. Sit right on the click; speed comes later.",
         "newExercise": "New to you. Take it slow and keep it clean.",

@@ -42,6 +42,8 @@ export type AskHostInput = {
   /** The engine is playing: the click, a demo, a band. */
   isPlaying: boolean;
   jam: Jam | null;
+  /** The jam on the stage has edits not saved (c5a1bb, review M3). */
+  jamUnsaved?: boolean;
   song: SongRecord | null;
 };
 
@@ -112,7 +114,10 @@ export function useAskHost(input: AskHostInput): { panel: CoachPanel; lookingAt:
       const same = event.outcome === last || (!!last.takeId && event.outcome.takeId === last.takeId);
       return same ? (event.review ?? undefined) : undefined;
     },
-    jam: () => (latest.current.view === "jam" && latest.current.jam ? { jam: latest.current.jam } : undefined),
+    jam: () =>
+      latest.current.view === "jam" && latest.current.jam
+        ? { jam: latest.current.jam, ...(latest.current.jamUnsaved ? { unsaved: true } : {}) }
+        : undefined,
     song: () => {
       const song = latest.current.song;
       return latest.current.view === "songs" && song ? { song, range: wholeSong(song.score) } : undefined;

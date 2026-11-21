@@ -1946,6 +1946,16 @@ export const SHOTS: Shot[] = [
     settleMs: 300,
   },
   {
+    // c5a1bb (review M1): the same finisher on a fifteen-minute plan: Today says it comes at twenty.
+    id: "today-finisher-short",
+    suffix: "today-finisher-short",
+    window: "main",
+    session: { seed: "returning", minutes: 15, stop: "today", finisherJam: 0 },
+    width: 1440,
+    height: 900,
+    settleMs: 300,
+  },
+  {
     id: "today-mine",
     suffix: "today-mine",
     window: "main",

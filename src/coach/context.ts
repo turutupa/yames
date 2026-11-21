@@ -105,7 +105,8 @@ export type CoachContext = {
   /** The 500-Take window the app keeps in memory. */
   progress: PlayerProgress;
   due?: DueItem[];
-  jam?: { jam: Jam; heard?: HeardSummary };
+  /** `unsaved`: the jam on the stage has edits not saved to the library (c5a1bb, review M3). */
+  jam?: { jam: Jam; heard?: HeardSummary; unsaved?: boolean };
   song?: { song: SongRecord; range: BarRange; review?: SongAttemptReview };
   tool?: { info: ToolsInfo; report?: SessionReport };
 };
@@ -134,7 +135,7 @@ export type CoachSources = {
   lastTake?: Get<TakeOutcome>;
   review?: Get<SongAttemptReview>;
   due?: Get<readonly DueItem[]>;
-  jam?: Get<{ jam: Jam; heard?: HeardSummary }>;
+  jam?: Get<{ jam: Jam; heard?: HeardSummary; unsaved?: boolean }>;
   song?: Get<{ song: SongRecord; range: BarRange; review?: SongAttemptReview }>;
   tool?: Get<{ info: ToolsInfo; report?: SessionReport }>;
 };

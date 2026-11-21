@@ -100,4 +100,21 @@ for (const lng of ["en", "de"] as const) {
     await noSidewaysScroll(page, `today-finisher (${lng})`);
     await shot(page, `ember-today-finisher-${lng}`);
   });
+
+  // c5a1bb (review M1 / M2): a plan with no finisher says so under the plan, inside the window.
+  test(`Today at fifteen minutes says the finisher comes at twenty (${lng})`, async ({ page }) => {
+    await openShot(page, "today-finisher-short", SIZES["1440"], "ember", { lng });
+    const plan = page.locator('[data-testid="today-plan"]');
+    await expect(plan).toHaveCount(1);
+    await expect(plan.locator('.session-plan-item[data-role="finisher"]')).toHaveCount(0);
+    const note = page.getByTestId("today-finisher-left-out");
+    await expect(note).toHaveCount(1);
+    await expect(note).toContainText("Slow blues in A");
+    await expect(note).toContainText("20");
+    await note.scrollIntoViewIfNeeded();
+    await insideViewport(page, "[data-testid=today-finisher-left-out]", `the finisher's note (${lng})`, SIZES["1440"]);
+    await settleAnimations(page);
+    await noSidewaysScroll(page, `today-finisher-short (${lng})`);
+    await shot(page, `ember-today-finisher-short-${lng}`);
+  });
 }
