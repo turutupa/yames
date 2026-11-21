@@ -79,5 +79,5 @@ CPU backend a prose call is effectively never answered in time; the turn ends on
 - tsc on the head pass (coach-c3c-tsc-5).
 - Layout `ask ask-tools smooth` (1591): 43 passed, 14 failed, all 30 s timeouts under a queue of six
   heavy jobs (ask drawer opening, ask-tools scroll) and the four smooth long-task tests. Re-run of ask and
-  ask-tools, two workers (1647): 39 passed. smooth alone: coach-c3c-smooth.
+  ask-tools, two workers (1647): 39 passed. smooth alone, one worker (1683): 18 passed.
 - No new scene: the shot harness has no `coach_ask` mock (c3b2a's open point); phones never have prose.
