@@ -147,12 +147,12 @@
     "model": ["descargar", "descarga", "descargo", "modelo", "modelos", "llm"],
     "grades": ["nota", "notas", "puntuación", "puntuacion", "puntuaciones", "puntaje", "puntajes", "calificación", "calificacion", "calificaciones", "calificar", "califica", "tempo limpio"]
   },
-  "neverActs": ["desactivar", "activar", "apaga", "apagar", "enciende", "encender", "detén", "deten", "salta", "sáltate", "evalúame", "evaluame", "califícame", "calificame", "puntúame", "puntuame", "sin evaluar", "no quiero", "no me evalúes", "no me evalues", "no me califiques", "desactiva", "deja de", "para de", "dejar de", "parar de", "no me", "no quiero que me", "no me pongas", "no me des", "no quiero ser"],
+  "neverActs": ["desactivar", "activar", "apaga", "apagar", "enciende", "encender", "detén", "deten", "salta", "sáltate", "evalúame", "evaluame", "califícame", "calificame", "puntúame", "puntuame", "sin evaluar", "no quiero", "no me evalúes", "no me evalues", "no me califiques", "desactiva", "deja de", "para de", "dejar de", "parar de", "no me puntúes", "no me puntues", "no me evalúe", "no me evalue", "no quiero que me", "no me pongas", "no me des", "no quiero ser"],
   "neverChange": ["quita", "quitar", "sube", "subir", "súbeme", "subeme", "baja", "bajar", "aumenta", "mejora", "corrige", "corregir", "modifica", "edita", "reinicia", "resetea", "oculta", "anula", "dame", "ponme", "pon", "cambia", "cambiar"],
   "neverWithout": { "before": ["sin", "no quiero", "nada de"] },
   "gradesRule": {
     "ambiguous": ["nota", "notas"],
-    "mine": ["mi", "mis", "súbeme la", "subeme la", "mejor"],
+    "mine": ["mi", "mis", "súbeme la", "subeme la"],
     "music": ["semitono", "medio tono", "tono", "traste", "trastes", "cuerda", "cuerdas", "octava", "ejercicio", "canción", "cancion", "pieza", "acorde", "acordes", "escala", "solo", "frase", "vibrato", "bending", "al aire", "falsa", "falsas", "referencia", "do", "re", "fa", "sol", "sostenido", "bemol", "partitura", "compás", "compases", "riff"],
     "leads": ["esta toma", "en esta toma", "para esta toma", "que", "ya", "quiero tocar", "déjame tocar", "dejame tocar", "puedes", "podrías", "podrias"],
     "advice": ["ayúdame", "ayudame", "quiero", "quisiera", "consejos", "dime cómo", "dime como"],

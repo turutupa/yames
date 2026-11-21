@@ -209,8 +209,10 @@ describe("Vietnamese: 'ghi' alone is writing down, not recording (rules1, defect
  */
 // Leg rules1c: de "Note erhöhen" became "meine Note erhöhen": bare, it is also "raise the note" (a pitch), and a
 // grades word that is also a note of music names a grade only as "my note" or "no note" (`musicNotes`).
+// Leg rules1d: "can you stop grading me?" lost its question mark: a question passes on whatever it holds
+// (the orchestrator's decision: precision first); typed without the mark it is a request and stays here.
 const YOURS_B: Readonly<Record<string, readonly string[]>> = {
-  en: ["without grades today", "I don't want to be graded", "please turn the grading off for now", "grading off for today", "no grading for this take", "ungraded take please", "can you stop grading me?", "turn grading off for this take"],
+  en: ["without grades today", "I don't want to be graded", "please turn the grading off for now", "grading off for today", "no grading for this take", "ungraded take please", "can you stop grading me", "turn grading off for this take"],
   de: ["ohne bewertung bitte", "ich will nicht bewertet werden", "meine Note erhöhen", "Bewertung überspringen", "unbewertet spielen", "keine Noten heute", "Bewertung abstellen"],
   fr: ["sans notation", "sans évaluation aujourd'hui", "je ne veux pas de note aujourd'hui", "désactive la notation pour cette prise", "pas de note pour cette prise"],
   it: ["senza voto", "senza valutazione oggi", "disattiva la valutazione per oggi", "non voglio un voto", "niente voto per questa take"],

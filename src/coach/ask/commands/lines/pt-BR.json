@@ -37,6 +37,7 @@
     { "id": "followPath", "text": "segue a trilha blues", "args": { "path": "blues" } }
   ],
   "nearMissNone": [
+    "mostra minhas notas",
     "por que cheguei atrasado?",
     "por que cheguei atrasado a 80",
     "o que é uma pentatônica menor",
@@ -79,7 +80,6 @@
     ["ativa o microfone", "input"],
     ["muda meu dispositivo de áudio", "devices"],
     ["me avalia", "grading"],
-    ["mostra minhas notas", "grades"],
     ["baixa o modelo", "model"],
     ["deixa de seguir blues", "unfollowing"],
     ["usa outro microfone", "input"],

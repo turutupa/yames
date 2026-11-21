@@ -36,6 +36,7 @@
     { "id": "followPath", "text": "segui il percorso blues", "args": { "path": "blues" } }
   ],
   "nearMissNone": [
+    "mostra i miei voti",
     "perché ero in ritardo?",
     "perché ero in ritardo a 80",
     "cos'è una pentatonica minore",
@@ -79,7 +80,6 @@
     ["attiva il microfono", "input"],
     ["cambia il mio dispositivo audio", "devices"],
     ["valutami", "grading"],
-    ["mostra i miei voti", "grades"],
     ["scarica il modello", "model"],
     ["smetti di seguire blues", "unfollowing"],
     ["usa un altro microfono", "input"],

@@ -38,6 +38,7 @@
     { "id": "followPath", "text": "suis le parcours blues", "args": { "path": "blues" } }
   ],
   "nearMissNone": [
+    "montre mes notes",
     "pourquoi j'étais en retard ?",
     "pourquoi j'étais en retard à 80",
     "c'est quoi une pentatonique mineure",
@@ -81,7 +82,6 @@
     ["active le micro", "input"],
     ["change mon périphérique audio", "devices"],
     ["évalue-moi", "grading"],
-    ["montre mes notes", "grades"],
     ["télécharge le modèle", "model"],
     ["arrête de suivre blues", "unfollowing"],
     ["utilise un autre micro", "input"],

@@ -36,6 +36,7 @@
     { "id": "followPath", "text": "sigue la ruta blues", "args": { "path": "blues" } }
   ],
   "nearMissNone": [
+    "muestra mis notas",
     "¿por qué llegué tarde?",
     "por qué llegué tarde a 80",
     "qué es una pentatónica menor",
@@ -82,7 +83,6 @@
     ["activa el micrófono", "input"],
     ["cambia mi dispositivo de audio", "devices"],
     ["evalúame", "grading"],
-    ["muestra mis notas", "grades"],
     ["descarga el modelo", "model"],
     ["deja de seguir blues", "unfollowing"],
     ["usa otro micro", "input"],

@@ -153,7 +153,7 @@
   "neverWithout": { "before": ["sans", "pas de", "pas d'", "plus de", "je veux pas de", "je ne veux pas de", "veux pas de"] },
   "gradesRule": {
     "ambiguous": ["note", "notes"],
-    "mine": ["ma", "mes", "meilleure", "meilleures"],
+    "mine": ["ma", "mes"],
     "music": ["demi-ton", "ton", "corde", "cordes", "case", "frette", "octave", "exercice", "morceau", "chanson", "accord", "accords", "gamme", "solo", "fantôme", "fantômes", "fantome", "fantomes", "aiguë", "aiguës", "aigue", "aigues", "grave", "graves", "référence", "reference", "do", "ré", "fa", "sol", "mi", "dièse", "diese", "bémol", "bemol", "partition", "mesure", "mesures", "phrase"],
     "leads": ["pour cette prise", "cette prise", "peux-tu", "tu peux"],
     "advice": ["aide-moi", "aidez-moi", "aide moi", "je veux", "je voudrais", "j'aimerais", "conseils", "des conseils"],

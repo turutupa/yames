@@ -236,6 +236,8 @@ type GradesRule = {
   acts: Phrases;
   /** `neverActs` alone (off, stop, "don't want"): with "without", what a bare "no grade" line is made of. */
   neg: Phrases;
+  /** The table's verbs (not `explain`) and on / off words: they ask only toward a `never.grading` word. */
+  verbs: Phrases;
   without: Phrases;
   after: Phrases;
   mine: Phrases;
@@ -249,6 +251,8 @@ type GradesRule = {
   questionWords: Phrases;
   /** What ends an act's reach toward its word: `notCommand` and `questions` ("stop rushing so my score…"). */
   breaks: Phrases;
+  /** `gradesRule.not`: phrases whose grades word names no grade. */
+  not: Phrases;
   fillers: Phrases;
   elision: readonly string[];
 };
@@ -284,6 +288,14 @@ function compileGrades(table: CommandTable, ns: boolean): GradesRule | null {
     words,
     acts: long(phrases([...table.neverActs, ...(table.neverChange ?? [])])),
     neg: long(phrases(table.neverActs)),
+    // Every verb but "explain" ("explain the grading" asks about it), and the on / off words.
+    verbs: long(
+      phrases([
+        ...(Object.entries(table.verbs) as Array<[string, readonly string[] | undefined]>).filter(([id]) => id !== "explain").flatMap(([, w]) => w ?? []),
+        ...(table.onOff.on ?? []),
+        ...(table.onOff.off ?? []),
+      ]),
+    ),
     // Read only next to a grades word, so a single character is safe here ("不打分", "採点なし").
     without: phrases(table.neverWithout?.before),
     after: phrases(table.neverWithout?.after),
@@ -296,7 +308,8 @@ function compileGrades(table: CommandTable, ns: boolean): GradesRule | null {
     tail: phrases(r.tail),
     questions: phrases(table.questions),
     questionWords: phrases(r.questionWords),
-    breaks: phrases([...table.notCommand, ...table.questions]),
+    breaks: phrases([...table.notCommand, ...table.questions, ...(r.breaks ?? [])]),
+    not: phrases(r.not),
     fillers: phrases(table.fillers).filter((f) => f.length === 1),
     elision,
   };
@@ -586,7 +599,7 @@ function reaches(u: Toks, from: number, to: number, c: Compiled, g: GradesRule):
  * exercise"); or the line is only a "without" / `neverActs` word and it (and `tail`): "sin nota", "keine
  * Noten", "no grades please".
  */
-function gradesRule(t: Toks, question: boolean, c: Compiled): NeverItem | null {
+function gradesRule(t: Toks, typed: Toks, question: boolean, c: Compiled): NeverItem | null {
   const g = c.grades;
   if (!g) return null;
   let u = splitElided(t, g.elision);
@@ -625,9 +638,20 @@ function gradesRule(t: Toks, question: boolean, c: Compiled): NeverItem | null {
   if (question || lead(u, g.questions) || contains(u, g.questionWords) || (c.noSpaces && contains(u, g.questions))) return null;
   const a = lead(u, g.acts);
   // "je veux pas" is an act, "je veux" a wish: the longer lead decides.
-  const advice = lead(u, g.advice);
+  // Read on the line as typed too: vi "giúp tôi" (help me) is also a polite word, taken off before.
+  const advice = lead(u, g.advice) ?? lead(splitElided(typed, g.elision), g.advice);
   if (advice && !(a && a.length > advice.length)) return null;
-  // 3. An act leading the line.
+  // 3. An act leading the line. The whole line as typed may be one ("chấm điểm cho tôi": "cho tôi" is also polite).
+  const typedSplit = splitElided(typed, g.elision);
+  const whole = occurrences(typedSplit, g)[0];
+  if (whole && g.acts.some((p) => equals(typedSplit, p))) return yours(whole);
+  // A verb or an on / off word leading toward the grading word itself ("open grading settings", "włącz
+  // ocenianie"): grading consent is a never item, and the grading words name no music. Not grades ("show my score").
+  const verb = lead(u, g.verbs);
+  if (verb) {
+    const o = occ.find((x) => x.id === "grading" && !x.ambiguous && reaches(u, verb.length, x.at, c, g));
+    if (o) return yours(o);
+  }
   if (a) {
     const inside = occ.find((o) => o.at < a.length);
     if (inside) return yours(inside);
@@ -656,7 +680,10 @@ function gradesRule(t: Toks, question: boolean, c: Compiled): NeverItem | null {
       const act = aw ?? lead(r, g.acts);
       if (!act) continue;
       const ends = tailOnly(r.slice(act.length), g, c);
-      const ok = aw ? ends || atStart(o) : (ends && (c.verbFinal || c.noSpaces)) || (objectLead && atStart(o));
+      // Not ending the line, the rest must not make it a sentence ("die Bewertung aus dem letzten Take war gut").
+      // Without spaces the verb after it is the order itself ("採点なしで練習したい").
+      const free = c.noSpaces || !contains(r.slice(act.length), g.breaks);
+      const ok = aw ? ends || (atStart(o) && free) : (ends && (c.verbFinal || c.noSpaces)) || (objectLead && atStart(o) && free);
       if (!ok) continue;
       // A bare ambiguous word only as the whole line with an off / "without" word: "Noten aus", "puan olmasın".
       if (names(o) || (ends && atStart(o) && (aw !== null || g.neg.some((p) => equals(p, act))))) return yours(o);
@@ -668,7 +695,8 @@ function gradesRule(t: Toks, question: boolean, c: Compiled): NeverItem | null {
 type Occ = { id: NeverItem; at: number; len: number; ambiguous: boolean };
 
 /** Every place the line names grades or grading, in order; the longest word at each place first. */
-function occurrences(u: Toks, g: GradesRule): Occ[] {
+function occurrences(line: Toks, g: GradesRule): Occ[] {
+  const u = g.not.length === 0 ? line : maskPhrases(line, g.not);
   const out: Occ[] = [];
   for (const e of g.words) {
     for (let i = 0; i + e.words.length <= u.length; i++) {
@@ -1457,7 +1485,7 @@ export function routeCommand(text: string, table: CommandTable, facts: CommandFa
   // Grades and grading: an act in command position governing the word (leg rules1d). Before the question
   // and `notCommand` checks, which it makes itself: "no grading?" asks, and "nâng điểm của tôi lên",
   // "把我的分数提高" ask although "tôi" and "我" are `notCommand` words.
-  const asks = gradesRule(t, typed.question, c);
+  const asks = gradesRule(t, typed.toks, typed.question, c);
   if (asks) return { kind: "yours", item: asks };
   if (typed.question) return NONE;
   if (isQuestion(t, c)) return NONE;

@@ -165,6 +165,10 @@ export type CommandTable = {
     questionWords?: Words;
     /** Elided articles and pronouns split off a word's start before matching (fr, it: "l'", "d'"). */
     elision?: Words;
+    /** Words that end an act's reach toward its word, beside `notCommand` and `questions` (vi "để", so that). */
+    breaks?: Words;
+    /** Phrases whose grades word names no grade (vi "điểm yếu", a weak point). */
+    not?: Words;
   };
   /**
    * Optional (leg rules1d). Phrases that hold a never-list word and mean

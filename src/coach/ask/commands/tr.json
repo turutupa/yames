@@ -149,7 +149,7 @@
   "neverChange": ["yükselt", "artır", "azalt", "düşür", "iyileştir", "düzelt", "düzeltin", "değiştir", "sıfırla", "sıfırlayın", "temizle", "gizle", "ver"],
   "neverWithout": { "after": ["olmadan"] },
   "gradesRule": {
-    "ambiguous": ["not", "notlar", "notu"],
+    "ambiguous": ["not", "notlar"],
     "mine": ["daha iyi", "daha yüksek"],
     "music": ["nota", "notayı", "perde", "tel", "akor", "alıştırma", "şarkı", "oktav", "gam", "solo"],
     "leads": ["bu denemeyi", "bu deneme"],

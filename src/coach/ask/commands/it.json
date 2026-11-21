@@ -145,7 +145,7 @@
     "model": ["scarica", "scaricare", "scaricalo", "download", "modello", "modelli", "llm"],
     "grades": ["voto", "voti", "punteggio", "punteggi", "tempo pulito"]
   },
-  "neverActs": ["disattivare", "attivare", "spegni", "accendi", "ferma", "fermare", "salta", "valutami", "dammi un voto", "niente voto", "nessun voto", "non voglio", "non valutarmi", "disattiva", "smetti di", "smettila di", "non darmi", "non mi", "basta"],
+  "neverActs": ["disattivare", "attivare", "spegni", "accendi", "ferma", "fermare", "salta", "valutami", "dammi un voto", "niente voto", "nessun voto", "non voglio", "non valutarmi", "disattiva", "smetti di", "smettila di", "non darmi", "non mi valutare", "non mi dare", "basta"],
   "neverChange": ["togli", "alza", "abbassa", "aumenta", "diminuisci", "migliora", "correggi", "modifica", "resetta", "azzera", "nascondi", "annulla", "dammi", "metti", "cambia"],
   "neverWithout": { "before": ["senza", "niente", "nessun", "nessuna", "basta"] },
   "gradesRule": {

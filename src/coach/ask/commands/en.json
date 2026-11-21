@@ -141,7 +141,7 @@
     "model": ["download", "model", "llm"],
     "grades": ["grades", "grade", "scores", "score", "clean tempo"]
   },
-  "neverActs": ["turn off", "turn on", "switch off", "switch on", "disable", "enable", "stop", "pause", "skip", "hide", "cancel", "grade me", "score me", "mark me", "ungraded", "don't want", "dont want", "do not want", "don't grade", "dont grade", "do not grade", "don't score", "dont score", "do not score", "i don't want", "i dont want", "i do not want", "i don't want to be", "i dont want to be", "don't want to be", "dont want to be"],
+  "neverActs": ["turn off", "turn on", "switch off", "switch on", "disable", "enable", "stop", "pause", "skip", "hide", "cancel", "grade me", "score me", "mark me", "ungraded", "don't want", "dont want", "don't grade", "dont grade", "don't score", "dont score", "i don't want", "i dont want", "i do not want", "i don't want to be", "i dont want to be", "don't want to be", "dont want to be"],
   "neverChange": ["raise", "lower", "increase", "decrease", "bump", "boost", "improve", "fix", "edit", "adjust", "correct", "reset", "clear", "undo", "give me", "change", "set", "make"],
   "neverWithout": { "before": ["no", "no more", "without", "i don't want", "i dont want", "i do not want"], "after": ["off"] },
   "gradesRule": {
@@ -150,7 +150,7 @@
     "music": ["exercise", "song", "piece", "tab", "chord", "chords", "fret", "string", "semitone", "half step", "whole step", "octave", "bar", "bars", "solo", "scale", "riff", "lick", "note", "notes", "key", "sheet"],
     "leads": ["can you", "could you", "would you", "will you", "let me play", "let me", "for this take", "this take", "play this one", "play this take", "play"],
     "advice": ["help me", "i want to", "i'd like to", "id like to", "tips", "tip", "how to", "teach me", "show me how"],
-    "tail": ["today", "this time", "for this take", "for this one", "on this one", "this one", "for now", "pls", "thx"]
+    "tail": ["today", "this time", "for this take", "for this one", "on this one", "this one", "for now", "for", "pls", "thx"]
   },
   "questions": [
     "why", "what", "what's", "whats", "how", "when", "where", "who", "which", "whose",

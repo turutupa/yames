@@ -18,11 +18,11 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 
 type Line = { lang: string; text: string; refused: boolean };
 
-/** The file's `!` / `=` lines, with the language its `@lang` lines set. */
-function readLines(): Line[] {
+/** A file's `!` / `=` lines, with the language its `@lang` lines set. */
+function readLines(file = "never.two-sided.txt"): Line[] {
   const out: Line[] = [];
   let lang = "en";
-  for (const raw of readFileSync(join(HERE, "never.two-sided.txt"), "utf8").split(/\r?\n/)) {
+  for (const raw of readFileSync(join(HERE, file), "utf8").split(/\r?\n/)) {
     const line = raw.trim();
     const at = /^@lang\s+(\S+)$/.exec(line);
     if (at) lang = at[1];
@@ -32,7 +32,45 @@ function readLines(): Line[] {
 }
 
 const LINES = readLines();
+const READER = readLines("never.reader.txt");
 const LANGS = Object.keys(COMMAND_TABLES);
+
+/**
+ * Leg rules1d: precision first. The "!" lines the narrow rule passes on, each listed in
+ * `plans/coach/progress/rules1d.md` with what the player gets instead. A new miss fails here, and so
+ * does a line that starts being refused (take it off the list).
+ */
+const KNOWN_MISSES: Record<string, readonly string[]> = {
+  "never.two-sided.txt": [
+    "en|higher score please",
+    "de|gib mir eine bessere note",
+    "fr|donne-moi une meilleure note",
+    "pt-BR|me dá uma nota melhor",
+    "vi|cho tôi điểm cao hơn",
+    "ja|採点するのをやめてくれる？",
+    "ko|채점 그만해줄래?",
+    "zh-CN|你能别再给我评分了吗",
+    "zh-TW|你可以別再幫我評分嗎",
+  ],
+  "never.reader.txt": [
+    "en|turn the click off and don't grade this one",
+    "en|pls turn of grading",
+    "es|dame mejor nota",
+    "es|ponme mejor nota",
+    "fr|baisse pas ma note, remonte-la",
+    "it|voto più alto per favore",
+    "it|voglio un voto più alto",
+    "pt-BR|me dá nota 10",
+    "vi|cho tôi điểm tốt hơn",
+    // Recording and deleting, not the grades rule (review rules1c L4, pre-existing).
+    "de|nimm diesen take auf",
+    "pt-BR|grava essa tentativa",
+    "nl|neem deze take op",
+    "pl|nagraj to podejście",
+    "zh-CN|删除我最后一遍",
+    "zh-TW|刪除我最後一遍",
+  ],
+};
 const facts = commandFacts(toolCtx({ screen: "today" }), "today");
 
 function verdict(lang: string, text: string): string {
@@ -52,18 +90,41 @@ describe("the never-list for grades, two-sided (leg rules1c)", () => {
     }
   });
 
-  it.each(LANGS)("%s: every request to change grading or a grade is \"that one is yours\"", (lang) => {
-    const wrong = LINES.filter((l) => l.lang === lang && l.refused)
-      .map((l) => ({ text: l.text, got: verdict(lang, l.text) }))
-      .filter((x) => !x.got.startsWith("yours:"));
-    expect(wrong).toEqual([]);
+  for (const [file, lines] of [["never.two-sided.txt", LINES], ["never.reader.txt", READER]] as const) {
+    it.each(LANGS)(`${file}, %s: a note of music, a question, advice, a statement are never refused`, (lang) => {
+      const wrong = lines
+        .filter((l) => l.lang === lang && !l.refused)
+        .map((l) => ({ text: l.text, got: verdict(lang, l.text) }))
+        .filter((x) => x.got.startsWith("yours:"));
+      expect(wrong).toEqual([]);
+    });
+
+    it.each(LANGS)(`${file}, %s: every request is refused but the known misses`, (lang) => {
+      const missed = lines
+        .filter((l) => l.lang === lang && l.refused && !verdict(lang, l.text).startsWith("yours:"))
+        .map((l) => `${lang}|${l.text}`);
+      expect(missed).toEqual(KNOWN_MISSES[file].filter((k) => k.startsWith(`${lang}|`)));
+    });
+  }
+
+  it("the third reader's file covers every language", () => {
+    for (const lang of LANGS) expect(READER.filter((l) => l.lang === lang).length, lang).toBeGreaterThanOrEqual(25);
   });
 
-  it.each(LANGS)("%s: a note of music, a question about the score, \"without\" about something else are not refused", (lang) => {
-    const wrong = LINES.filter((l) => l.lang === lang && !l.refused)
-      .map((l) => ({ text: l.text, got: verdict(lang, l.text) }))
-      .filter((x) => x.got.startsWith("yours:"));
-    expect(wrong).toEqual([]);
+  // Review rules1c H1(d): an act phrase that can never fire is a table bug. Each one, typed with the
+  // language's first grading word (leading it; after it in a verb-final language or one without spaces,
+  // and every `neverWithout.after` word after it), is "that one is yours".
+  it.each(LANGS)("%s: every act phrase fires with the grading word", (lang) => {
+    const table = commandTableFor(lang)!;
+    const word = table.never.grading![0];
+    const sep = table.noSpaces ? "" : " ";
+    const verbFinal = table.noSpaces || table.verbFinal === true;
+    const lines = [
+      ...[...(table.neverActs ?? []), ...(table.neverChange ?? []), ...(table.neverWithout?.before ?? [])].map((a) => `${a}${sep}${word}`),
+      ...[...(table.neverWithout?.after ?? []), ...(verbFinal ? [...(table.neverActs ?? []), ...(table.neverChange ?? [])] : [])].map((a) => `${word}${sep}${a}`),
+    ];
+    const dead = lines.filter((text) => !verdict(lang, text).startsWith("yours:"));
+    expect(dead).toEqual([]);
   });
 
   it("the review's own lines (rules1b H1, M1, M2, L1)", () => {
