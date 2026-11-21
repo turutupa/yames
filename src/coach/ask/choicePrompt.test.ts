@@ -54,9 +54,11 @@ describe("choicePrefix", () => {
     const cards = Array.from({ length: 40 }, (_, i) => ({ id: `card_${i}`, note: "What the player's best clean tempo is here." }));
     const prefix = choicePrefix(catalogue(), cards);
     expect(prefix).toContain("card_39: ");
-    // The orchestrator's budget (c3int): tools and format 1150 (c3c), the cards' section 300, 1450 in all.
-    // Rust does not cap the prefix (it is decoded once and kept); past 300, cards go by id and three
-    // words. 40 one-liners are reported, not gated: they would not fit.
+    // The orchestrator's budget (c3int): tools and format 1150 (c3c), the cards' section 320 (c3d2bd),
+    // 1470 in all. Rust does not cap the prefix (it is decoded once and kept); past 320, cards go by id
+    // and their short line. 40 one-liners are reported, not gated: they would not fit.
+    expect(CHOICE_CARDS_TOKENS).toBe(320);
+    expect(CHOICE_PREFIX_TOKENS).toBe(1470);
     const tools = estimateTokens(choicePrefix(catalogue(), EVAL_CARDS).split("\n\nCards:")[0]);
     const cardsPart = estimateTokens(choicePrefix(catalogue(), EVAL_CARDS).split("\n\nCards:")[1] ?? "");
     console.info(
@@ -74,7 +76,8 @@ describe("choicePrefix", () => {
       expect(s.trim().split(/\s+/).length, s).toBeLessThanOrEqual(6);
     }
     expect(new Set(shorts.map((s) => s.toLowerCase())).size).toBe(shorts.length);
-    // The twenty cards' notes do not fit their 300: every card goes by its short line, never three words of its note.
+    // The cards' notes do not fit their 320: every card goes by its short line, never three words of its note.
+    expect(prefix).toMatch(/\nsuggest_path(\(\))?: which Path to try next(\n|$)/);
     for (const c of EVAL_CARDS) expect(prefix).toMatch(new RegExp(`\\n${c.id}(\\([^)]*\\))?: ${c.short}(\\n|$)`));
     expect(prefix).toContain("\nplan_why(): why this part is planned\n");
     expect(prefix).toContain("\nscale_fits(root=ROOT, suffix=SUFFIX): scales that hold a chord\n");
