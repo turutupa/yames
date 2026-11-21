@@ -68,9 +68,9 @@
     "coach": {
       "title": "Oefencoach",
       "what1": "De coach leest je takes en je leerpaden: hij geeft je de regel van Vandaag, een notitie na een take en antwoorden als je iets vraagt.",
-      "question": "Moet de coach ook in eigen woorden antwoorden?",
+      "question": "Moet een model de notities van de coach ook in eigen woorden zetten?",
       "withoutModel": "Uit geeft je nog steeds de regel, de notitie, de tools en antwoorden vanuit je takes en leerpaden.",
-      "modelBuys": "Voorlopig schrijft het model alleen in het Engels. In deze taal komen de antwoorden van Vraag en de tips van de coach uit de eigen regels van de app. Alles wat gemeten is komt hoe dan ook uit de app.",
+      "modelBuys": "Met een model kunnen de notitie na een take en de samenvatting na een sessie in de eigen woorden van het model staan, en in het Engels ook de tips terwijl je speelt. Vraag antwoordt nog steeds vanuit de eigen regels van de app, en alles wat gemeten is komt hoe dan ook uit de app.",
       "privacy": "Alles draait op deze computer. Je audio verlaat hem nooit en releasebuilds nemen niets op.",
       "recommended": "Aanbevolen",
       "off": {

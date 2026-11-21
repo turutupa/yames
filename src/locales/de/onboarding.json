@@ -68,9 +68,9 @@
     "coach": {
       "title": "Übungscoach",
       "what1": "Der Coach liest deine Takes und deine Pfade: Er gibt dir die Zeile für Heute, eine Notiz nach einem Take und antwortet, wenn du fragst.",
-      "question": "Soll der Coach auch mit eigenen Worten antworten?",
+      "question": "Soll ein Modell die Notizen des Coachs auch mit eigenen Worten formulieren?",
       "withoutModel": "Aus gibt dir trotzdem die Zeile, die Notiz, die Werkzeuge und Antworten aus deinen Takes und Pfaden.",
-      "modelBuys": "Das Modell schreibt vorerst nur auf Englisch. In dieser Sprache kommen die Antworten von Fragen und die Tipps des Coachs aus den eigenen Regeln der App. Alles Gemessene kommt in jedem Fall aus der App.",
+      "modelBuys": "Mit einem Modell können die Notiz nach einem Take und die Zusammenfassung nach einer Session in den eigenen Worten des Modells stehen, auf Englisch auch die Tipps während des Spielens. Fragen antwortet weiterhin aus den eigenen Regeln der App, und alles Gemessene kommt in jedem Fall aus der App.",
       "privacy": "Alles läuft auf diesem Rechner. Dein Audio verlässt ihn nie, und Release-Builds nehmen nichts auf.",
       "recommended": "Empfohlen",
       "off": {

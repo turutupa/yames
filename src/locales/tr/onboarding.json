@@ -68,9 +68,9 @@
     "coach": {
       "title": "Çalışma koçu",
       "what1": "Koç denemelerini ve yollarını okur: sana Bugün'ün satırını, her denemeden sonra bir not verir ve sorduğunda yanıt verir.",
-      "question": "Koç kendi sözleriyle de yanıt versin mi?",
+      "question": "Bir model koçun notlarını kendi sözleriyle de yazsın mı?",
       "withoutModel": "Kapalıyken de satırı, notu, araçları ve denemelerine ve yollarına dayanan yanıtları alırsın.",
-      "modelBuys": "Şimdilik model yalnızca İngilizce yazar. Bu dilde Sor'un yanıtları ve koçun ipuçları uygulamanın kendi kurallarından gelir. Ölçülen her şey her iki durumda da uygulamadan gelir.",
+      "modelBuys": "Bir modelle, denemeden sonraki not ve oturumdan sonraki özet modelin kendi sözleriyle yazılabilir; İngilizcede çalarken verilen ipuçları da öyle. Sor yine uygulamanın kendi kurallarından yanıt verir ve ölçülen her şey her iki durumda da uygulamadan gelir.",
       "privacy": "Her şey bu bilgisayarda çalışır. Sesin dışarı çıkmaz, yayın sürümleri kayıt yapmaz.",
       "recommended": "Önerilen",
       "off": {
