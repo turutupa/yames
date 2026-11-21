@@ -110,63 +110,48 @@ export type CommandTable = {
   /** The never-list: these words are answered "that one is yours", never with a call. */
   never: WordsOf<NeverItem>;
   /**
-   * Optional (leg rules1). The words that make a line naming `grades` or
-   * `grading` a request about them ("turn off", "raise", "grade me"): a
-   * question about how the score is made names them too, and is not one.
-   * Without one of these (or a verb, or an on / off word) such a line is not
-   * a command at all. Only forms that cannot also be read as the statement a
-   * question is made of ("it grades").
+   * Optional (leg rules1). The off acts that, with a grades or grading word
+   * and nothing else, make a line a request about them: off, stop, skip,
+   * "don't want", "grade me" ("turn off grading", "grading off"). Read by the
+   * grades rule's shape (a), see `gradesRule`.
    */
   neverActs?: Words;
   /**
-   * Optional (leg rules1c). Change words: raise, lower, improve, fix, reset,
-   * "give me", and the comparatives ("better", "higher"). They make a line
-   * naming grades a request only where it is not a question and not a
-   * sentence about something (after the `questions` and `notCommand` checks):
-   * "how do I improve my score?" asks for advice, "raise my score" for a change.
-   * `neverActs` are the rest: off, stop, skip, "don't want", "grade me", read
-   * whatever the line's shape ("can you stop grading me?").
+   * Optional (leg rules1c, narrowed in rules1e). The change verbs of shape
+   * (b): raise, lower, reset, set, change, "give me". Never an "improve" verb
+   * ("improve my score" asks for help, in every language).
    */
   neverChange?: Words;
   /**
-   * Optional (leg rules1c, narrowed in rules1d). "Without" and "no": `before`
-   * asks only where it starts the line (after `gradesRule.leads`), right
-   * before a grades or grading word, one `fillers` word between allowed
-   * ("sin nota", "без оценки", "without a grade"; not "toca la nota sin
-   * vibrato"). `after` asks right after the word, where that word starts the
-   * line or `after` ends it (Turkish "puanlama olmadan", Korean "채점 없이",
-   * English "grading off").
+   * Optional (leg rules1c). "Without" and "no": `before` the word ("sin nota",
+   * "без оценки"), `after` it (Turkish "puanlama olmadan", Korean "채점 없이",
+   * English "grading off"), in shape (a) only.
    */
   neverWithout?: { before?: Words; after?: Words };
   /**
-   * Optional (leg rules1d). The never-list's rule for grades and grading is
-   * narrow: a line is "yours" only when an act (`neverActs`, `neverChange`,
-   * `neverWithout`) stands in command position and governs a grades word. A
-   * word of `ambiguous` (a note of music, sheet music, points, a level) must
-   * also carry one of `mine` right before it or `mineAfter` right after it, in
-   * a line holding none of `music` and with no number right after the word;
-   * or the line is only "no" / "don't want" and that word (and `tail`).
-   * Questions, statements and `advice` leads pass on, whatever follows.
+   * Optional (leg rules1d, shapes since rules1e). The never-list's rule for
+   * grades and grading refuses a line only when, after `leads`, the whole of
+   * it is (a) an off act (`neverActs`, `neverWithout`) and the word, or (b) a
+   * change verb (`neverChange`) and a word not in `ambiguous`; only `fillers`
+   * and `mine` between them and only `tail`, polite and filler words around.
+   * A word of `ambiguous` (a note of music, sheet music, points, a level)
+   * counts in (a) only, with one of `mine` beside it or nothing at all.
    */
   gradesRule?: {
     ambiguous?: Words;
     mine?: Words;
-    mineAfter?: Words;
+    /** Words that make an ambiguous grades word a note of music ("raise my note a half step"; `neverItem`). */
     music?: Words;
-    /** Skipped before the command position: a take ("esta toma"), "can you", "let me play". */
+    /** Skipped before the request: a take ("esta toma"), "can you", "let me play". */
     leads?: Words;
-    /** A lead after which the grades word and then its verb is an order (zh "把"). */
-    objectLeads?: Words;
-    /** A request for advice or talk ("help me", "I want to", "tips"): the line passes on. */
-    advice?: Words;
-    /** Time and take words that may follow a bare "no grade" ("today", "this time"). */
+    /** What may open a line an act after the word closes: en "turn" ("turn grading off"). */
+    openers?: Words;
+    /** The words a number for a grade comes with in shape (b): "to", "auf", "にして", "yap". */
+    setTo?: Words;
+    /** Time and take words that may come before or after the request ("today", "for this take", "anymore"). */
     tail?: Words;
-    /** Question words wherever they stand (Turkish, Vietnamese, Korean put them last). */
-    questionWords?: Words;
     /** Elided articles and pronouns split off a word's start before matching (fr, it: "l'", "d'"). */
     elision?: Words;
-    /** Words that end an act's reach toward its word, beside `notCommand` and `questions` (vi "để", so that). */
-    breaks?: Words;
     /** Phrases whose grades word names no grade (vi "điểm yếu", a weak point). */
     not?: Words;
   };

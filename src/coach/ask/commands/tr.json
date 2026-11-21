@@ -145,17 +145,16 @@
     "model": ["indir", "i̇ndir", "indirme", "i̇ndirme", "indirmek", "i̇ndirmek", "indirin", "model", "modeli", "modelleri", "llm", "dil modeli"],
     "grades": ["not", "notlar", "notu", "notlarım", "notlarımı", "puan", "puanlar", "puanları", "puanım", "puanı", "puanımı", "notumu", "skor", "skoru", "skorumu", "skorlar", "temiz tempo"]
   },
-  "neverActs": ["kapat", "kapatın", "devre dışı bırak", "devre dışı bırakın", "durdur", "duraklat", "atla", "iptal et", "beni puanla", "beni notla", "değerlendir", "puanla", "notlandır", "puansız", "notsuz", "istemiyorum", "olmasın", "bırak", "bırakabilir", "beni değerlendirme", "beni puanlama", "verme"],
-  "neverChange": ["yükselt", "artır", "azalt", "düşür", "iyileştir", "düzelt", "düzeltin", "değiştir", "sıfırla", "sıfırlayın", "temizle", "gizle", "ver"],
+  "neverActs": ["kapat", "kapatın", "devre dışı bırak", "devre dışı bırakın", "durdur", "duraklat", "atla", "iptal et", "beni puanla", "beni notla", "değerlendir", "puanla", "notlandır", "puansız", "notsuz", "istemiyorum", "olmasın", "bırak", "bırakabilir", "beni değerlendirme", "beni puanlama", "verme", "gizle"],
+  "neverChange": ["yükselt", "artır", "azalt", "düşür", "düzelt", "düzeltin", "değiştir", "sıfırla", "sıfırlayın", "temizle", "ver"],
   "neverWithout": { "after": ["olmadan"] },
   "gradesRule": {
     "ambiguous": ["not", "notlar"],
     "mine": ["daha iyi", "daha yüksek"],
     "music": ["nota", "notayı", "perde", "tel", "akor", "alıştırma", "şarkı", "oktav", "gam", "solo"],
     "leads": ["bu denemeyi", "bu deneme"],
-    "advice": ["yardım et", "bana yardım et", "ipucu", "ipuçları"],
-    "tail": ["bugün", "bu sefer", "bu kez", "bu denemede", "misin", "mısın", "musun", "müsün"],
-    "questionWords": ["ne", "neden", "nasıl", "niye", "niçin", "kaç", "hangi", "nedir", "mi", "mı", "mu", "mü"]
+    "setTo": ["yap"],
+    "tail": ["bugün", "bu sefer", "bu kez", "bu denemede", "şimdilik", "artık", "bundan sonra", "çalayım", "çalacağım", "çal", "misin", "mısın", "musun", "müsün"]
   },
   "neverNot": ["girişi atla", "girişi geç"],
   "questions": [

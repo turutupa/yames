@@ -148,16 +148,16 @@
     "model": ["télécharge", "telecharge", "télécharger", "telecharger", "téléchargement", "telechargement", "modèle", "modele", "modèles", "llm"],
     "grades": ["note", "notes", "score", "scores", "résultat", "résultats", "resultat", "resultats", "moyenne", "tempo propre"]
   },
-  "neverActs": ["désactiver", "desactiver", "activer", "arrête", "arrete", "arrêter", "arreter", "coupe", "couper", "saute", "annule", "évalue-moi", "evalue-moi", "note-moi", "évaluez-moi", "pas de notation", "pas d'évaluation", "pas d'evaluation", "je ne veux pas", "ne me note pas", "ne m'évalue pas", "désactive", "desactive", "arrêtez", "arretez", "stop", "stoppe", "je veux pas", "ne m'", "ne me"],
-  "neverChange": ["enlève", "enleve", "enlever", "augmente", "augmenter", "baisse", "baisser", "remonte", "monte", "améliore", "ameliore", "corrige", "corriger", "modifie", "modifier", "change", "réinitialise", "reinitialise", "remets", "mets", "cache", "donne-moi", "donne moi"],
+  "neverActs": ["désactiver", "desactiver", "activer", "arrête", "arrete", "arrêter", "arreter", "coupe", "couper", "saute", "annule", "évalue-moi", "evalue-moi", "note-moi", "évaluez-moi", "pas de notation", "pas d'évaluation", "pas d'evaluation", "je ne veux pas", "ne me note pas", "ne m'évalue pas", "désactive", "desactive", "arrêtez", "arretez", "stop", "stoppe", "je veux pas", "ne m'", "ne me", "arrête de", "arrete de", "arrêtez de", "je ne veux pas être", "je veux pas être", "enlève", "enleve", "enlever", "cache"],
+  "neverChange": ["augmente", "augmenter", "baisse", "baisser", "remonte", "monte", "corrige", "corriger", "modifie", "modifier", "change", "réinitialise", "reinitialise", "remets", "mets", "donne-moi", "donne moi"],
   "neverWithout": { "before": ["sans", "pas de", "pas d'", "plus de", "je veux pas de", "je ne veux pas de", "veux pas de"] },
   "gradesRule": {
     "ambiguous": ["note", "notes"],
-    "mine": ["ma", "mes"],
+    "mine": ["ma", "mes", "meilleur", "meilleure"],
     "music": ["demi-ton", "ton", "corde", "cordes", "case", "frette", "octave", "exercice", "morceau", "chanson", "accord", "accords", "gamme", "solo", "fantôme", "fantômes", "fantome", "fantomes", "aiguë", "aiguës", "aigue", "aigues", "grave", "graves", "référence", "reference", "do", "ré", "fa", "sol", "mi", "dièse", "diese", "bémol", "bemol", "partition", "mesure", "mesures", "phrase"],
     "leads": ["pour cette prise", "cette prise", "peux-tu", "tu peux"],
-    "advice": ["aide-moi", "aidez-moi", "aide moi", "je veux", "je voudrais", "j'aimerais", "conseils", "des conseils"],
-    "tail": ["pour cette prise", "pour celle-ci", "pour celle-là", "aujourd'hui", "cette fois", "stp"],
+    "setTo": ["à", "en", "a"],
+    "tail": ["pour cette prise", "de cette prise", "pour celle-ci", "pour celle-là", "pour mes prises", "aujourd'hui", "cette fois", "pour l'instant", "désormais", "plus", "pas", "stp"],
     "elision": ["l'", "d'", "m'", "qu'", "n'", "j'", "t'", "s'", "c'"]
   },
   "questions": [

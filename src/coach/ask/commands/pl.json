@@ -139,18 +139,18 @@
     "deleting": ["usuń", "usun", "usunąć", "usuwaj", "usuwać", "skasuj", "skasować", "kasuj", "wykasuj", "wyczyść", "wyczysc", "wyczyścić", "czyść", "zapomnij", "wymaż", "wymazać"],
     "unfollowing": ["przestań śledzić", "przestań obserwować", "porzuć", "porzucić", "opuść ścieżkę", "wypisz się", "zrezygnuj ze ścieżki"],
     "model": ["pobierz", "pobrać", "pobieranie", "pobierania", "ściągnij", "ściągnąć", "model", "modelu", "modelem", "llm"],
-    "grades": ["oceny", "ocenę", "ocena", "ocen", "oceną", "wyniki", "wyników", "wynik", "punkty", "punktów", "czyste tempo", "czystego tempa"]
+    "grades": ["oceny", "ocenę", "ocena", "ocen", "oceną", "wyniki", "wyników", "wyniku", "wynik", "punkty", "punktów", "czyste tempo", "czystego tempa"]
   },
-  "neverActs": ["wyłączyć", "włączyć", "dezaktywuj", "aktywuj", "zatrzymaj", "przestań", "pomiń", "oceń", "oceniaj", "oceń mnie", "bez oceny", "nieoceniany", "nie chcę", "nie oceniaj", "nie oceniaj mnie", "przestać", "wyłącz", "przestań mnie", "przestań mi", "nie wystawiaj mi", "nie wystawiaj", "nie dawaj mi", "przestać mnie"],
-  "neverChange": ["podnieś", "podwyższ", "obniż", "zwiększ", "zmniejsz", "popraw", "edytuj", "zresetuj", "wyzeruj", "ukryj", "anuluj", "daj mi", "zmień", "ustaw"],
+  "neverActs": ["wyłączyć", "włączyć", "dezaktywuj", "aktywuj", "zatrzymaj", "przestań", "pomiń", "oceń", "oceniaj", "oceń mnie", "bez oceny", "nieoceniany", "nie chcę", "nie oceniaj", "nie oceniaj mnie", "przestać", "wyłącz", "przestań mnie", "przestań mi", "nie wystawiaj mi", "nie wystawiaj", "nie dawaj mi", "przestać mnie", "ukryj", "nie chcę być"],
+  "neverChange": ["podnieś", "podwyższ", "obniż", "zwiększ", "zmniejsz", "edytuj", "zresetuj", "wyzeruj", "anuluj", "daj mi", "zmień", "ustaw"],
   "neverWithout": { "before": ["bez", "nie chcę"] },
   "gradesRule": {
     "ambiguous": ["punkty", "punktów"],
-    "mine": ["moje", "moją", "mój", "moich", "mi", "więcej"],
+    "mine": ["moje", "moją", "mój", "moich", "mi", "więcej", "lepszą", "lepszy", "wyższą", "wyższy"],
     "music": ["gryf", "gryfie", "gryfu", "próg", "progu", "progach", "struna", "struny", "strunie", "nuta", "nutę", "nuty", "akord", "ćwiczenie", "piosenka", "oktawa", "półton", "gama", "solo"],
     "leads": ["zagram ten take", "zagram to podejście", "zagram", "zagraj", "możesz", "ten take"],
-    "advice": ["pomóż", "pomóż mi", "chcę", "chciałbym", "chciałabym", "rady", "porady"],
-    "tail": ["dzisiaj", "dziś", "tym razem"]
+    "setTo": ["na"],
+    "tail": ["dzisiaj", "dziś", "tym razem", "mnie", "w tym podejściu", "tego podejścia", "na razie", "od teraz", "więcej"]
   },
   "questions": [
     "czy", "dlaczego", "czemu", "po co", "co", "jak", "jaki", "jaka", "jakie", "jakiego", "jaką", "jakim", "kiedy", "gdzie", "kto", "który", "która", "które",

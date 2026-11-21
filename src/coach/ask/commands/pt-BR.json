@@ -145,16 +145,16 @@
     "model": ["download", "descarregar", "descarrega", "descarregue", "modelo", "modelos", "llm"],
     "grades": ["nota", "notas", "pontuação", "pontuacao", "pontuações", "pontuacoes", "andamento limpo", "tempo limpo"]
   },
-  "neverActs": ["desativar", "desative", "ativar", "ative", "desliga", "desligue", "desligar", "liga", "ligue", "pare", "para de", "pula", "pule", "me avalia", "me avalie", "avalie-me", "não quero", "nao quero", "não me avalie", "nao me avalie", "desativa", "não me dê", "nao me de", "não me dá", "nao me da", "pare de dar", "para de dar", "para de me dar", "pare de me dar", "não precisa avaliar", "nao precisa avaliar", "não precisa me avaliar", "não quero ser", "nao quero ser"],
-  "neverChange": ["tira", "tire", "aumente", "abaixa", "abaixe", "melhore", "corrige", "corrija", "zera", "zere", "reseta", "resete", "esconde", "esconda", "cancela", "cancele", "me dá", "me da", "me dê", "me de", "aumenta", "melhora", "sobe", "suba", "diminui", "diminua", "coloca", "coloque", "muda", "mude"],
+  "neverActs": ["desativar", "desative", "ativar", "ative", "desliga", "desligue", "desligar", "liga", "ligue", "pare", "para de", "pula", "pule", "me avalia", "me avalie", "avalie-me", "não quero", "nao quero", "não me avalie", "nao me avalie", "desativa", "não me dê", "nao me de", "não me dá", "nao me da", "pare de dar", "para de dar", "para de me dar", "pare de me dar", "não precisa avaliar", "nao precisa avaliar", "não precisa me avaliar", "não quero ser", "nao quero ser", "tira", "tire", "esconde", "esconda"],
+  "neverChange": ["aumente", "abaixa", "abaixe", "corrige", "corrija", "zera", "zere", "reseta", "resete", "cancela", "cancele", "me dá", "me da", "me dê", "me de", "aumenta", "sobe", "suba", "diminui", "diminua", "coloca", "coloque", "muda", "mude"],
   "neverWithout": { "before": ["sem", "não quero", "nao quero"] },
   "gradesRule": {
     "ambiguous": ["nota", "notas"],
     "mine": ["minha", "minhas"],
     "music": ["meio tom", "tom", "semitom", "traste", "trastes", "corda", "cordas", "oitava", "exercício", "exercicio", "música", "musica", "acorde", "acordes", "escala", "solo", "errada", "erradas", "abafada", "abafadas", "referência", "referencia", "lá", "ré", "fá", "sol", "mi", "dó", "partitura", "compasso", "compassos", "longa", "final"],
     "leads": ["essa tentativa", "nessa tentativa", "quero tocar", "deixa", "você pode", "voce pode", "pode"],
-    "advice": ["ajuda", "me ajuda", "quero", "queria", "dicas"],
-    "tail": ["hoje", "dessa vez", "nessa tentativa", "pfv"]
+    "setTo": ["pra", "para", "em"],
+    "tail": ["hoje", "dessa vez", "nessa tentativa", "dessa tentativa", "nas minhas tentativas", "por enquanto", "de agora em diante", "mais", "não", "pfv"]
   },
   "questions": [
     "por que", "porque", "por quê", "porquê", "o que", "que", "qual", "quais", "quando", "como", "onde", "quem", "quanto", "quanta", "quantos", "quantas",

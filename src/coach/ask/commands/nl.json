@@ -142,16 +142,17 @@
     "model": ["download", "downloaden", "model", "modellen", "llm", "taalmodel", "binnenhalen"],
     "grades": ["cijfers", "cijfer", "score", "scores", "punten", "resultaten", "resultaat", "schoon tempo"]
   },
-  "neverActs": ["schakel", "uitschakelen", "inschakelen", "uitzetten", "aanzetten", "stop", "stoppen", "pauzeer", "sla over", "overslaan", "annuleer", "beoordeel", "beoordeel me", "onbeoordeeld", "niet beoordelen", "beoordeel me niet", "stop met", "stop met mij te", "stop met me te", "hou op met", "zet uit", "ik wil niet"],
-  "neverChange": ["verhoog", "verlaag", "verbeter", "corrigeer", "pas aan", "aanpassen", "reset", "resetten", "verberg", "geef me", "geef mij", "zet", "verander"],
+  "neverActs": ["schakel", "uitschakelen", "inschakelen", "uitzetten", "aanzetten", "stop", "stoppen", "pauzeer", "sla over", "overslaan", "annuleer", "beoordeel", "beoordeel me", "onbeoordeeld", "niet beoordelen", "beoordeel me niet", "stop met", "stop met mij te", "stop met me te", "hou op met", "zet uit", "ik wil niet", "verberg"],
+  "neverChange": ["verhoog", "verlaag", "corrigeer", "pas aan", "aanpassen", "reset", "resetten", "geef me", "geef mij", "zet", "verander"],
   "neverWithout": { "before": ["zonder", "geen", "ik wil geen", "wil geen"], "after": ["uit"] },
   "gradesRule": {
-    "ambiguous": ["punten"],
-    "mine": ["mijn", "m'n", "meer"],
-    "music": ["hals", "snaar", "snaren", "noot", "noten", "akkoord", "akkoorden", "oefening", "liedje", "nummer", "fret", "fretten", "octaaf", "halve toon", "toonladder", "solo"],
+    "ambiguous": ["punten", "cijfers", "cijfer"],
+    "mine": ["mijn", "m'n", "meer", "betere", "hogere"],
+    "music": ["hals", "snaar", "snaren", "noot", "noten", "akkoord", "akkoorden", "oefening", "liedje", "nummer", "fret", "fretten", "octaaf", "halve toon", "toonladder", "solo", "tab", "tabulatuur"],
     "leads": ["deze take", "voor deze take", "kun je", "kan je", "kunt u"],
-    "advice": ["help me", "help mij", "ik wil", "tips"],
-    "tail": ["deze keer", "vandaag", "voor deze take"]
+    "openers": ["zet"],
+    "setTo": ["op"],
+    "tail": ["deze keer", "vandaag", "voor deze take", "voor mijn takes", "voorlopig", "vanaf nu", "meer", "worden"]
   },
   "questions": [
     "waarom", "wat", "hoe", "wanneer", "waar", "waarheen", "wie", "wiens", "welke", "welk", "waarvoor", "waarmee", "waarop",

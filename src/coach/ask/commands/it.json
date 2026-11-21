@@ -145,13 +145,13 @@
     "model": ["scarica", "scaricare", "scaricalo", "download", "modello", "modelli", "llm"],
     "grades": ["voto", "voti", "punteggio", "punteggi", "tempo pulito"]
   },
-  "neverActs": ["disattivare", "attivare", "spegni", "accendi", "ferma", "fermare", "salta", "valutami", "dammi un voto", "niente voto", "nessun voto", "non voglio", "non valutarmi", "disattiva", "smetti di", "smettila di", "non darmi", "non mi valutare", "non mi dare", "basta"],
-  "neverChange": ["togli", "alza", "abbassa", "aumenta", "diminuisci", "migliora", "correggi", "modifica", "resetta", "azzera", "nascondi", "annulla", "dammi", "metti", "cambia"],
+  "neverActs": ["disattivare", "attivare", "spegni", "accendi", "ferma", "fermare", "salta", "valutami", "dammi un voto", "niente voto", "nessun voto", "non voglio", "non valutarmi", "disattiva", "smetti di", "smettila di", "non darmi", "non mi valutare", "non mi dare", "basta", "togli", "nascondi", "non voglio essere", "smettila di darmi", "smetti di darmi"],
+  "neverChange": ["alza", "abbassa", "aumenta", "diminuisci", "correggi", "modifica", "resetta", "azzera", "annulla", "dammi", "metti", "cambia"],
   "neverWithout": { "before": ["senza", "niente", "nessun", "nessuna", "basta"] },
   "gradesRule": {
     "leads": ["questa prova", "per questa prova", "puoi", "potresti", "fammi suonare"],
-    "advice": ["aiutami", "voglio", "vorrei", "consigli", "dammi consigli"],
-    "tail": ["oggi", "questa volta", "stavolta", "per questa prova"],
+    "setTo": ["a"],
+    "tail": ["oggi", "questa volta", "stavolta", "per questa prova", "in questa prova", "per le mie prove", "per ora", "d'ora in poi", "più", "più alto", "migliore"],
     "elision": ["l'", "d'", "un'", "dell'", "all'", "nell'", "com'", "cos'", "dov'", "c'"]
   },
   "questions": [

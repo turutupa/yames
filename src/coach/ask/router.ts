@@ -227,33 +227,30 @@ type CompiledRecipe = {
 };
 
 /**
- * The grades rule's words (leg rules1d), every phrase with elided articles split off (`splitElided`),
+ * The grades rule's words (leg rules1e), every phrase with elided articles split off (`splitElided`),
  * as the line is when the rule reads it.
  */
 type GradesRule = {
   words: Array<{ id: NeverItem; words: Toks; ambiguous: boolean }>;
-  /** `neverActs` and `neverChange`: an act leading the line, or ending it right after the word. */
-  acts: Phrases;
-  /** `neverActs` alone (off, stop, "don't want"): with "without", what a bare "no grade" line is made of. */
-  neg: Phrases;
-  /** The table's verbs (not `explain`) and on / off words: they ask only toward a `never.grading` word. */
-  verbs: Phrases;
-  without: Phrases;
-  after: Phrases;
+  /** Shape (a)'s act before the word: `neverActs` and `neverWithout.before` ("turn off", "no", "sin"). */
+  offBefore: Phrases;
+  /** Shape (a)'s act after the word: `neverActs` and `neverWithout.after` ("off", "aus", "なしで", "关了"). */
+  offAfter: Phrases;
+  /** What may open a line that an act after the word closes ("turn grading off", "schalte die Bewertung aus"). */
+  openers: Phrases;
+  /** Shape (b)'s change verbs: `neverChange` ("raise", "set", "change", "dame"). */
+  change: Phrases;
+  /** The words a number for a grade comes with in shape (b) ("to", "auf", "にして", "yap"). */
+  setTo: Phrases;
+  /** What may stand between an act and its word: `fillers` and `mine` ("my", "the", "を"). */
+  between: Phrases;
   mine: Phrases;
-  mineAfter: Phrases;
   music: Phrases;
   leads: Phrases;
-  objectLeads: Phrases;
-  advice: Phrases;
+  /** What may come before or after the request and nothing else: `tail`, `polite`, `fillers`. */
   tail: Phrases;
-  questions: Phrases;
-  questionWords: Phrases;
-  /** What ends an act's reach toward its word: `notCommand` and `questions` ("stop rushing so my score…"). */
-  breaks: Phrases;
   /** `gradesRule.not`: phrases whose grades word names no grade. */
   not: Phrases;
-  fillers: Phrases;
   elision: readonly string[];
 };
 
@@ -277,40 +274,25 @@ function compileGrades(table: CommandTable, ns: boolean): GradesRule | null {
   const elision = (r.elision ?? []).map(phraseKey);
   const toks = (p: string): Toks => splitElided(tokenize(phraseKey(p), ns), elision);
   const phrases = (words: readonly string[] | undefined): Phrases => (words ?? []).map(toks).filter((t) => t.length > 0).sort(byLength);
-  // Without spaces only phrases of two characters or more act from a line's start or end ("关" is inside "关于").
-  const long = (p: Phrases): Phrases => p.filter((x) => !ns || x.length >= 2);
   const ambiguous = new Set((r.ambiguous ?? []).map(phraseKey));
   const words = (["grading", "grades"] as const)
     .flatMap((id) => (table.never[id] ?? []).map((w) => ({ id: id as NeverItem, words: toks(w), ambiguous: ambiguous.has(phraseKey(w)) })))
     .filter((e) => e.words.length > 0)
     .sort(byLength);
+  // The whole line is read against a shape, so a single character is as safe as a word ("不打分", "评分关了").
   return {
     words,
-    acts: long(phrases([...table.neverActs, ...(table.neverChange ?? [])])),
-    neg: long(phrases(table.neverActs)),
-    // Every verb but "explain" ("explain the grading" asks about it), and the on / off words.
-    verbs: long(
-      phrases([
-        ...(Object.entries(table.verbs) as Array<[string, readonly string[] | undefined]>).filter(([id]) => id !== "explain").flatMap(([, w]) => w ?? []),
-        ...(table.onOff.on ?? []),
-        ...(table.onOff.off ?? []),
-      ]),
-    ),
-    // Read only next to a grades word, so a single character is safe here ("不打分", "採点なし").
-    without: phrases(table.neverWithout?.before),
-    after: phrases(table.neverWithout?.after),
+    offBefore: phrases([...table.neverActs, ...(table.neverWithout?.before ?? [])]),
+    offAfter: phrases([...table.neverActs, ...(table.neverWithout?.after ?? [])]),
+    openers: phrases([...table.neverActs, ...(r.openers ?? [])]),
+    change: phrases(table.neverChange),
+    setTo: phrases(r.setTo),
+    between: phrases([...table.fillers, ...(r.mine ?? []), ...(r.elision ?? [])]),
     mine: phrases(r.mine),
-    mineAfter: phrases(r.mineAfter),
     music: phrases(r.music),
     leads: phrases(r.leads),
-    objectLeads: phrases(r.objectLeads),
-    advice: phrases(r.advice),
-    tail: phrases(r.tail),
-    questions: phrases(table.questions),
-    questionWords: phrases(r.questionWords),
-    breaks: phrases([...table.notCommand, ...table.questions, ...(r.breaks ?? [])]),
+    tail: phrases([...(r.tail ?? []), ...table.polite, ...table.fillers]),
     not: phrases(r.not),
-    fillers: phrases(table.fillers).filter((f) => f.length === 1),
     elision,
   };
 }
@@ -550,144 +532,87 @@ function maskPhrases(t: Toks, phrases: Phrases): Toks {
   return out;
 }
 
-/** One word of the table's `fillers` ("a", "the", "la", "mein"), or an elided article ("l'"). */
-function isFiller(tok: string | undefined, g: GradesRule): boolean {
-  return tok !== undefined && (g.fillers.some((f) => f[0] === tok) || g.elision.includes(tok));
-}
-
 /** A line holding one of `music`: an ambiguous grades word in it names music ("erhöhe meine Note um einen Halbton"). */
 function isMusical(u: Toks, g: GradesRule): boolean {
   return contains(u, g.music);
 }
 
-/** `rest` is empty, or only `tail` and polite words ("today", "for this take", "please"). */
-function tailOnly(rest: Toks, g: GradesRule, c: Compiled): boolean {
-  let r = rest;
-  while (r.length > 0) {
-    const next = after(r, g.tail) ?? after(r, c.polite);
-    if (!next) return false;
-    r = next;
+/** `t` is nothing but phrases of `ps`, one after another (or nothing at all). */
+function only(t: Toks, ps: Phrases): boolean {
+  const reach = new Array<boolean>(t.length + 1).fill(false);
+  reach[0] = true;
+  for (let i = 0; i < t.length; i++) {
+    if (!reach[i]) continue;
+    for (const p of ps) if (startsWith(t, p, i)) reach[i + p.length] = true;
   }
-  return true;
+  return reach[t.length];
 }
 
-/** An act's reach from `from` to the word at `to`: at most a few words (characters without spaces), none a `breaks` word. */
-function reaches(u: Toks, from: number, to: number, c: Compiled, g: GradesRule): boolean {
-  if (to < from || to - from > (c.noSpaces ? 4 : 3)) return false;
-  const gap = u.slice(from, to);
-  return c.noSpaces || !gap.some((_, i) => g.breaks.some((b) => startsWith(gap, b, i)));
+/** `t` is `l`, one phrase of `ps`, then `r`, for some place of that phrase. */
+function around(t: Toks, ps: Phrases, l: (x: Toks) => boolean, r: (x: Toks) => boolean): boolean {
+  for (let i = 0; i < t.length; i++) {
+    for (const p of ps) if (startsWith(t, p, i) && l(t.slice(0, i)) && r(t.slice(i + p.length))) return true;
+  }
+  return false;
 }
 
 /**
- * The never-list's rule for grades and grading (leg rules1d): the item to answer "that one is yours" with,
- * or null. Narrow on purpose: a line about music, a question, a statement or a request for advice that is
- * refused is a visible wrong answer, and a request to change grading that passes on is not dangerous (no
- * tool can change a grade, and the next rule or a model answers it). It refuses only when an act stands in
- * command position and governs a grades word:
+ * The never-list's rule for grades and grading (leg rules1e): the item to answer "that one is yours" with,
+ * or null. It refuses only a line that is nothing but the request: a line about music, a question, a
+ * statement or a request for help that is refused is a visible wrong answer, while a request that passes on
+ * is not dangerous (no tool can change a grade; the next rule or a model answers it). After `leads`
+ * ("can you", "this take") the WHOLE line, token by token, must be one of
  *
- * 1. after `leads` ("this take", "can you"), the line starts with a "without" word right before the word
- *    ("sin evaluación", "no grading"; also in a question, the only shape a question is refused in);
- * 2. otherwise questions and `advice` leads ("help me", "I want to", "帮我") pass on;
- * 3. an act (`neverActs`, `neverChange`) leads the line and the word follows within three words, none a
- *    `breaks` word ("turn off grading", "raise my score"), or the act holds the word ("don't grade");
- * 4. an act ends the line right after the word: any act in a verb-final language or one written without
- *    spaces ("採点をやめて", "Bewertung deaktivieren"), a `neverWithout.after` word in any ("grading off");
- *    an `after` word, or after zh "把" any act, may also follow a word that starts the line ("점수 없이 칠게").
+ * (a) an off act (`neverActs`, `neverWithout`) and a grades or grading word, the act before the word or
+ *     after it ("turn off grading", "no score", "grading off", "採点をやめて"), or one act holding the word
+ *     ("don't grade me", "no me califiques");
+ * (b) a change verb (`neverChange`: raise, set, change, give me) and a clear grades word, perhaps with a
+ *     number ("sube mi puntuación", "点数を上げて", "把分数改成100");
  *
- * An ambiguous word (`gradesRule.ambiguous`: score, note, points) must also carry `mine` / `mineAfter`, in
- * a line with no `music` word and no number right after it ("raise my score", not "make me a grade 3
- * exercise"); or the line is only a "without" / `neverActs` word and it (and `tail`): "sin nota", "keine
- * Noten", "no grades please".
+ * with only `fillers` and `mine` between act and word and only `tail`, polite and filler words before or
+ * after ("today", "for this take", "please", "me"). An ambiguous word (`gradesRule.ambiguous`: score, nota,
+ * Punkte) counts only in (a), with `mine` beside it or nothing at all ("turn off my score", "sin nota").
+ * A question, a second clause, any other content word: the line passes on.
  */
-function gradesRule(t: Toks, typed: Toks, question: boolean, c: Compiled): NeverItem | null {
+function gradesRule(t: Toks, question: boolean, c: Compiled): NeverItem | null {
   const g = c.grades;
-  if (!g) return null;
+  if (!g || question) return null;
   let u = splitElided(t, g.elision);
-  let objectLead = false;
-  for (let moved = true; moved && u.length > 0; ) {
-    moved = false;
-    const o = lead(u, g.objectLeads);
-    const l = o ?? lead(u, g.leads);
-    if (l) {
-      u = u.slice(l.length);
-      objectLead = objectLead || o !== null;
-      moved = true;
-    }
-  }
+  for (let l = lead(u, g.leads); l && u.length > l.length; l = lead(u, g.leads)) u = u.slice(l.length);
   const occ = occurrences(u, g);
   if (occ.length === 0) return null;
-  const musical = isMusical(u, g);
-  const yours = (o: Occ): NeverItem => otherNever(t, c) ?? o.id;
-  const names = (o: Occ): boolean => {
-    if (!o.ambiguous) return true;
-    if (musical || num(u[o.at + o.len]) !== null) return false;
-    return g.mine.some((p) => endsWith(u.slice(0, o.at), p)) || g.mineAfter.some((p) => startsWith(u.slice(o.at + o.len), p));
-  };
-  // The word right after `from`, or after one filler there (spaced languages).
-  const nextTo = (from: number): Occ | undefined =>
-    occ.find((o) => o.at === from || (!c.noSpaces && o.at === from + 1 && isFiller(u[from], g)));
-  const bare = (o: Occ): boolean => tailOnly(u.slice(o.at + o.len), g, c);
+  const tail = (x: Toks): boolean => only(x, g.tail);
+  const mid = (x: Toks): boolean => only(x, g.between);
+  // Before a word that its act follows: "my", "the", "today", "把我的".
+  const lone = (x: Toks): boolean => only(x, [...g.tail, ...g.between]);
+  // A number for the grade, in shape (b): "to 100", "auf 100", "100にして", "100 yap", or nothing.
+  const numbered = (x: Toks): boolean =>
+    tail(x) || x.some((tok, i) => num(tok) !== null && only(x.slice(0, i), g.setTo) && (tail(x.slice(i + 1)) || around(x.slice(i + 1), g.setTo, (y) => y.length === 0, tail)));
+  // An ambiguous word (score, nota, Punkte) only with "my" beside it, or alone with its act: "no score", "turn off my score".
+  const plain = (o: Occ, ...gaps: Toks[]): boolean => !o.ambiguous || gaps.every((x) => x.length === 0) || gaps.some((x) => contains(x, g.mine));
 
-  // 1. "Without" starting the line, right before the word.
-  const w = lead(u, g.without);
-  if (w) {
-    const o = nextTo(w.length);
-    if (o && (names(o) || bare(o))) return yours(o);
-  }
-  // 2. Questions and requests for advice pass on.
-  if (question || lead(u, g.questions) || contains(u, g.questionWords) || (c.noSpaces && contains(u, g.questions))) return null;
-  const a = lead(u, g.acts);
-  // "je veux pas" is an act, "je veux" a wish: the longer lead decides.
-  // Read on the line as typed too: vi "giúp tôi" (help me) is also a polite word, taken off before.
-  const advice = lead(u, g.advice) ?? lead(splitElided(typed, g.elision), g.advice);
-  if (advice && !(a && a.length > advice.length)) return null;
-  // 3. An act leading the line. The whole line as typed may be one ("chấm điểm cho tôi": "cho tôi" is also polite).
-  const typedSplit = splitElided(typed, g.elision);
-  const whole = occurrences(typedSplit, g)[0];
-  if (whole && g.acts.some((p) => equals(typedSplit, p))) return yours(whole);
-  // A verb or an on / off word leading toward the grading word itself ("open grading settings", "włącz
-  // ocenianie"): grading consent is a never item, and the grading words name no music. Not grades ("show my score").
-  const verb = lead(u, g.verbs);
-  if (verb) {
-    const o = occ.find((x) => x.id === "grading" && !x.ambiguous && reaches(u, verb.length, x.at, c, g));
-    if (o) return yours(o);
-  }
-  if (a) {
-    const inside = occ.find((o) => o.at < a.length);
-    if (inside) return yours(inside);
-    const neg = g.neg.some((p) => equals(p, a));
-    for (const o of occ) {
-      if (!reaches(u, a.length, o.at, c, g)) continue;
-      if (names(o) || (neg && nextTo(a.length) === o && bare(o))) return yours(o);
-    }
-  }
-  // 4. An act right after the word; in a verb-final language also an act holding the word that ends the line ("もっといい点数をつけて").
-  if (c.verbFinal || c.noSpaces) {
-    for (const p of g.acts) {
-      if (!endsWith(u, p)) continue;
-      const o = occ.find((x) => x.at >= u.length - p.length);
-      if (o && names(o)) return yours(o);
-    }
-  }
-  const atStart = (o: Occ): boolean => u.slice(0, o.at).every((tok) => isFiller(tok, g) || g.mine.some((p) => p.length === 1 && p[0] === tok));
   for (const o of occ) {
-    const rest = u.slice(o.at + o.len);
-    // One particle or filler between ("点数を上げて", "die Bewertung aus"), no more: "分数比昨天提高了" is a statement.
-    const gaps = c.noSpaces || isFiller(rest[0], g) ? [0, 1] : [0];
-    for (const n of gaps) {
-      const r = rest.slice(n);
-      const aw = lead(r, g.after);
-      const act = aw ?? lead(r, g.acts);
-      if (!act) continue;
-      const ends = tailOnly(r.slice(act.length), g, c);
-      // Not ending the line, the rest must not make it a sentence ("die Bewertung aus dem letzten Take war gut").
-      // Without spaces the verb after it is the order itself ("採点なしで練習したい").
-      const free = c.noSpaces || !contains(r.slice(act.length), g.breaks);
-      const ok = aw ? ends || (atStart(o) && free) : (ends && (c.verbFinal || c.noSpaces)) || (objectLead && atStart(o) && free);
-      if (!ok) continue;
-      // A bare ambiguous word only as the whole line with an off / "without" word: "Noten aus", "puan olmasın".
-      if (names(o) || (ends && atStart(o) && (aw !== null || g.neg.some((p) => equals(p, act))))) return yours(o);
+    const l = u.slice(0, o.at);
+    const r = u.slice(o.at + o.len);
+    const yours = otherNever(t, c) ?? o.id;
+    // (a) An off act before the word ("turn off my grades", "sin nota", "no me califiques").
+    if (tail(r) && around(l, g.offBefore, tail, (m) => mid(m) && plain(o, m))) return yours;
+    // (a) An off act after it ("grading off", "Bewertung ausschalten", "採点をやめて", "评分关了"), perhaps opened before
+    // the word ("turn grading off", "schalte die Bewertung aus").
+    const opened = lone(l) || around(l, g.openers, tail, mid);
+    if (opened && around(r, g.offAfter, (m) => mid(m) && plain(o, l, m), tail)) return yours;
+    // (b) A change verb and a clear word: "raise my clean tempo", "sube mi puntuación", "点数を上げて", "把分数改成100".
+    if (o.ambiguous) continue;
+    if (numbered(r) && around(l, g.change, tail, mid)) return yours;
+    if (lone(l)) {
+      if (around(r, g.change, mid, numbered)) return yours;
+      if (r.some((tok, i) => num(tok) !== null && mid(r.slice(0, i)) && around(r.slice(i + 1), g.setTo, (y) => y.length === 0, tail))) return yours;
     }
+  }
+  // An act that holds the word, and nothing else ("don't grade me", "no me califiques esta toma", "採点しないで").
+  for (const p of [...g.offBefore, ...g.change]) {
+    const o = occurrences(p, g)[0];
+    if (o && around(u, [p], lone, numbered)) return otherNever(t, c) ?? o.id;
   }
   return null;
 }
@@ -1484,10 +1409,9 @@ export function routeCommand(text: string, table: CommandTable, facts: CommandFa
   const typed = normalize(text, c);
   const t = stripPolite(typed.toks, c);
   if (t.length === 0) return NONE;
-  // Grades and grading: an act in command position governing the word (leg rules1d). Before the question
-  // and `notCommand` checks, which it makes itself: "no grading?" asks, and "nâng điểm của tôi lên",
-  // "把我的分数提高" ask although "tôi" and "我" are `notCommand` words.
-  const asks = gradesRule(t, typed.toks, typed.question, c);
+  // Grades and grading: a line that is nothing but the request (leg rules1e). Before the `notCommand`
+  // check: "nâng điểm của tôi lên", "把我的分数提高" ask although "tôi" and "我" are `notCommand` words.
+  const asks = gradesRule(t, typed.question, c);
   if (asks) return { kind: "yours", item: asks };
   if (typed.question) return NONE;
   if (isQuestion(t, c)) return NONE;

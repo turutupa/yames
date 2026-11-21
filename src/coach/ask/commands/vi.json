@@ -145,13 +145,11 @@
   "neverWithout": { "before": ["không", "tôi không muốn", "mình không muốn", "không muốn", "tôi không muốn bị", "không muốn bị"] },
   "gradesRule": {
     "leads": ["tôi chơi", "chơi", "tập mà", "tập", "hôm nay", "lượt này", "lần này", "bạn có thể", "có thể"],
-    "advice": ["tôi muốn", "muốn", "làm sao để", "mẹo", "giúp tôi", "giúp mình"],
-    "tail": ["lần này", "nữa", "hôm nay"],
-    "questionWords": ["gì", "thế nào", "sao", "bao nhiêu", "nào"],
-    "breaks": ["để", "thì", "khi", "nên"],
+    "setTo": ["lên", "thành"],
+    "tail": ["lần này", "nữa", "hôm nay", "tôi", "mình", "của tôi", "của mình", "từ giờ", "bây giờ", "lượt này", "lên"],
     "not": ["điểm chấm", "các điểm", "điểm yếu", "điểm mạnh", "điểm bấm", "điểm nhấn", "điểm dừng", "điểm bắt đầu"]
   },
-  "neverNot": ["bỏ qua"],
+  "neverNot": ["bỏ qua", "nghe sai", "nghe đúng", "nghe hay", "nghe lạ", "nghe như"],
   "questions": [
     "tại sao", "vì sao", "sao", "làm sao", "như thế nào", "thế nào", "khi nào", "bao giờ", "bao nhiêu", "ở đâu", "đâu", "ai", "cái gì", "gì", "có thể", "có", "liệu", "nên", "phải",
     "tôi", "mình"
