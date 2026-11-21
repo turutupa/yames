@@ -136,11 +136,11 @@
           "neutral": [
             "Tốt nhất buổi tập — đang khớp.",
             "Đoạn sạch nhất cho đến giờ. Hãy giữ nó.",
-            "Lượt tốt nhất hôm nay. Đừng đổi gì cả.",
+            "Chuỗi lần đánh trúng dài nhất của buổi tập này. Đừng đổi gì cả.",
             "Chuỗi sạch dài nhất của buổi tập. Hãy giữ nó.",
-            "Chuỗi cao nhất hôm nay. Ở lại đó.",
-            "Đoạn chặt nhất cho đến giờ — hãy giữ cảm giác này.",
-            "Nhịp tốt nhất của buổi tập là ngay đây.",
+            "Chuỗi dài nhất của bạn trong buổi tập này. Cứ tiếp tục.",
+            "Chuỗi dài nhất từ đầu buổi tập này. Hãy giữ nguyên như vậy.",
+            "Chuỗi dài nhất của buổi tập, ngay đây.",
             "Đây là mức cao nhất buổi tập của bạn. Hãy giữ như vậy."
           ],
           "correction": [
@@ -158,19 +158,19 @@
           "encouragement": [
             "{bpmLow} BPM — giờ là của bạn.",
             "Đã khớp ở {bpmLow} BPM. Tốt.",
-            "Giữ tempo này sạch — trần mới.",
-            "{bpmLow} BPM giờ thấy dễ rồi. Đó là tiến bộ.",
+            "Giữ tempo này sạch trong một phút.",
+            "{bpmLow} BPM, sạch trong một phút.",
             "Bạn làm chủ {bpmLow} BPM. Đừng để mất nó.",
-            "Vững ở {bpmLow}. Đó là sàn mới.",
+            "Đều ở {bpmLow} trong một phút.",
             "Sạch ở {bpmLow} BPM — hãy giữ cho nó còn ấm.",
             "{bpmLow} BPM — vững. Hãy ở lại đây thêm chút nữa."
           ],
           "neutral": [
             "Chơi sạch liên tục ở {bpmLow}–{bpmHigh} BPM trong một phút.",
             "Dải {bpmLow}–{bpmHigh} BPM: đã khớp.",
-            "Làm chủ dải BPM mới: {bpmLow}–{bpmHigh}.",
+            "Dải BPM giữ sạch: {bpmLow}–{bpmHigh}.",
             "Sạch trọn một phút ở {bpmLow}–{bpmHigh} BPM.",
-            "{bpmLow}–{bpmHigh} BPM giữ vững. Đó là mốc nền mới.",
+            "{bpmLow}–{bpmHigh} BPM giữ đều trong một phút.",
             "Khớp vào {bpmLow}–{bpmHigh} BPM trong một đoạn dài.",
             "Giữ sạch dải {bpmLow}–{bpmHigh} — đó là một chiến thắng thật sự.",
             "Pocket được giữ ở {bpmLow}–{bpmHigh} BPM. Đừng để mất nó lúc này."
@@ -181,30 +181,30 @@
             "{bpmLow}–{bpmHigh} đã thành của bạn. Buổi tập sau, hãy bắt đầu từ đây.",
             "{bpmLow}–{bpmHigh} BPM đã khớp. Chưa tăng tốc vội.",
             "Bạn có thể leo từ {bpmLow}–{bpmHigh}, nhưng phải giành lấy — trước hết thêm hai phút sạch nữa.",
-            "{bpmLow}–{bpmHigh} BPM là sàn mới. Đừng tụt xuống dưới nó.",
+            "{bpmLow}–{bpmHigh} BPM giữ được một phút. Giữ tempo này trước khi tăng tiếp.",
             "Ổn định ở {bpmLow}–{bpmHigh}. Chỉ tăng lên khi nó thấy nhàm.",
             "Làm chủ {bpmLow}–{bpmHigh} BPM. Hãy xây vài phút ở đây trước khi leo."
           ]
         },
         "check_in": {
           "encouragement": [
-            "Bạn đã chơi rất sâu rồi. Có điều gì bạn muốn tập trung tiếp theo không?",
-            "Hơn năm phút liền khớp nhịp. Bạn có muốn tôi chỉ ra điều gì cụ thể không?",
+            "Hơn năm phút rồi. Bạn có muốn tập trung vào điều gì tiếp theo không?",
+            "Hơn năm phút rồi. Cứ tiếp tục, hoặc đổi tempo nếu bạn muốn.",
             "Một đoạn dài — hãy dừng nếu bạn muốn, tôi ở đây.",
-            "Đang chơi vững. Bạn có muốn tôi nghe điều gì cụ thể không?",
+            "Bạn đã chơi một lúc rồi. Cứ tiếp tục, hoặc chọn một tempo mới.",
             "Bạn đã chơi một lúc rồi. Nghỉ ngắn cũng được, nếu bạn muốn.",
-            "Đến giờ vẫn yên. Hãy cho tôi biết bạn đang luyện gì, tôi sẽ để ý.",
-            "Chưa có gì để nêu. Bạn muốn tôi nghe điều gì?",
-            "Pocket vững. Cứ tiếp tục, hoặc đổi hướng nếu bạn sẵn sàng."
+            "Đã một lúc rồi. Cứ tiếp tục với tốc độ của bạn.",
+            "Bạn đã chơi một lúc rồi. Tiếp theo bạn muốn luyện gì?",
+            "Cứ tiếp tục, hoặc đổi hướng nếu bạn sẵn sàng."
           ],
           "neutral": [
-            "Năm phút rồi, không có gì để báo. Pocket vững. Tiếp tục hay đổi trọng tâm?",
+            "Hơn năm phút rồi. Tiếp tục hay đổi trọng tâm?",
             "Một đoạn yên. Hãy cho tôi biết bạn đang luyện gì.",
             "Tôi đã im lặng một lúc rồi. Bạn có muốn nhận xét về điều gì không?",
-            "Đã năm phút. Không có vấn đề gì để nêu — cứ tiếp tục.",
-            "Buổi tập đều. Bạn muốn một góc nhìn khác, hay giữ hướng hiện tại?",
+            "Đã năm phút. Cứ tiếp tục, hoặc nghỉ một chút.",
+            "Bạn đã chơi một lúc rồi. Thử điều gì khác, hay giữ hướng hiện tại?",
             "Đã hơn năm phút. Tiếp theo là gì?",
-            "Bạn đã ở trong pocket. Hãy nhìn lại và chọn trọng tâm tiếp theo.",
+            "Bạn đã chơi một lúc rồi. Hãy nhìn lại và chọn trọng tâm tiếp theo.",
             "Đến giờ buổi tập vẫn yên. Hãy chọn một mục tiêu nếu bạn muốn nhận xét sắc hơn."
           ],
           "correction": [
@@ -275,7 +275,7 @@
             "Đã kéo lại. Ở lại đây."
           ],
           "neutral": [
-            "Độ chính xác đã về. Giữ cảm giác này.",
+            "Ba phách sạch liên tiếp. Hãy giữ nguyên như vậy.",
             "Sạch lại sau chỗ tụt.",
             "Hồi phục được xác nhận. Giữ vững."
           ],
@@ -318,34 +318,34 @@
         },
         "low_confidence": {
           "encouragement": [
-            "Tín hiệu hơi mờ ở phía tôi — cứ chơi, tôi sẽ bắt kịp.",
-            "Âm thanh khó đọc hơn ở đoạn này, nhưng bạn nghe ổn.",
-            "Tôi đọc bạn hơi khó — cứ tiếp tục.",
-            "Khó nghe bạn rõ từ đây — đừng để điều đó làm bạn phân tâm.",
-            "Micro đang bắt một ít tạp âm, nhưng bạn chơi ổn.",
-            "Tín hiệu có chút mờ — cứ tiếp tục, tôi đang nghe.",
-            "Tôi đọc âm thanh hơi nhòe. Nhưng bạn nghe có vẻ đúng phách.",
-            "Lúc này tôi nghe kém rõ hơn bình thường. Cứ tiếp tục chơi."
+            "Cho đến giờ mới có vài nốt của bạn khớp với tiếng click. Cứ tiếp tục chơi.",
+            "Cách tôi đọc nhịp vẫn đang ổn định dần. Cứ tiếp tục.",
+            "Cho đến giờ tôi mới bắt được vài nốt, nên số đọc còn thô. Cứ tiếp tục.",
+            "Mới có ít nốt khớp. Đừng để điều đó làm bạn phân tâm.",
+            "Chưa có nhiều nốt khớp với tiếng click. Cứ tiếp tục chơi.",
+            "Tôi vẫn đang học độ lệch nhịp của bạn. Cứ tiếp tục.",
+            "Số đọc của tôi còn thô cho đến khi có thêm nốt khớp. Cứ tiếp tục chơi.",
+            "Lúc này số đọc của tôi còn thô. Cứ tiếp tục chơi."
           ],
           "neutral": [
-            "Độ tin cậy nhận diện thấp hơn trong 30 giây qua — số đọc có thể nhiễu hơn bình thường.",
-            "Độ tin cậy nhận điểm bắt đầu thấp hơn — nhận xét có thể kém chính xác ở đoạn này.",
-            "Tín hiệu âm thanh kém rõ hơn; các chỉ số kém tin cậy hơn một chút.",
-            "Chất lượng đọc giảm một chút. Số liệu có thể dao động nhiều hơn bình thường.",
-            "Đầu vào micro khó phân tích hơn — số đọc độ chính xác có thể trôi.",
-            "Tạp âm nền đang len vào; nhận xét có thể trễ một chút.",
-            "Độ rõ tín hiệu thấp hơn trong nửa phút qua.",
-            "Âm thanh khó đọc hơn — hãy xem các chỉ số với một chút dè dặt."
+            "Chưa có nhiều nốt khớp với tiếng click. Hãy xem các số đọc một cách lỏng lẻo.",
+            "Cho đến giờ mới có vài nốt khớp. Lúc này nhận xét có thể kém chính xác.",
+            "Cách tôi đọc nhịp vẫn đang ổn định dần. Lúc này các con số kém tin cậy hơn.",
+            "Mới có ít nốt khớp. Các con số có thể dao động nhiều hơn bình thường.",
+            "Cho đến giờ tôi mới khớp được vài nốt. Lúc này số đọc độ chính xác có thể trôi.",
+            "Tôi vẫn đang học độ lệch nhịp của bạn. Lúc này nhận xét có thể còn thô.",
+            "Mới có ít nốt khớp. Số đọc của tôi còn thô.",
+            "Số đọc của tôi vẫn đang ổn định dần. Hãy xem các chỉ số với một chút dè dặt."
           ],
           "correction": [
-            "Khó đọc tín hiệu của bạn — hãy kiểm tra mức đầu vào hoặc vị trí micro.",
-            "Tín hiệu khó đọc. Hãy tăng độ lợi đầu vào hoặc lại gần micro hơn.",
-            "Nhận diện nốt không chắc chắn — có thể phòng quá ồn.",
-            "Cách tôi đọc bạn không đáng tin. Hãy lại gần micro hơn nếu bạn có thể.",
-            "Mức đầu vào có thể quá thấp. Hãy kiểm tra đồng hồ đo trước khi tiếp tục.",
-            "Khó phân biệt lần đánh với tạp âm. Hãy tắt mọi thứ trong phòng rồi thử lại.",
-            "Tín hiệu đang mất. Cắm dây hay micro USB — hãy kiểm tra kết nối.",
-            "Chất lượng âm thanh kém đến mức việc chấm điểm có thể sai. Hãy sửa đầu vào trước."
+            "Cho đến giờ mới có vài nốt khớp với tiếng click. Nếu cứ thế này, hãy kiểm tra mức đầu vào.",
+            "Chưa có nhiều nốt đến được. Nếu đồng hồ đầu vào hầu như không nhúc nhích, hãy tăng mức.",
+            "Số đọc nhịp của tôi vẫn còn thô. Cứ tiếp tục chơi để nó ổn định dần.",
+            "Cho đến giờ số đọc của tôi chưa đáng tin. Cứ tiếp tục chơi, và nếu vẫn thế thì hãy kiểm tra mức đầu vào.",
+            "Cho đến giờ mới có ít nốt khớp. Hãy kiểm tra xem đồng hồ đầu vào có nhúc nhích khi bạn chơi không.",
+            "Cho đến giờ mới có vài nốt khớp. Lúc này hãy xem các con số một cách lỏng lẻo.",
+            "Chưa có nhiều nốt khớp với tiếng click. Nếu cứ thế này, hãy kiểm tra mức đầu vào.",
+            "Cho đến giờ mới có ít nốt khớp, nên điểm có thể lệch. Lúc này hãy xem nó một cách lỏng lẻo."
           ]
         },
         "boundary_signal_a": {
@@ -393,7 +393,7 @@
             "Đã xong đợt tăng — {startBpm} đến {endBpm}. Bạn đã làm được.",
             "Đạt mục tiêu: {endBpm} BPM. Bạn đã leo từ {startBpm}.",
             "Đợt tăng kết thúc. {startBpm} → {endBpm} BPM hoàn tất.",
-            "Bạn đã giữ được đến {endBpm} BPM. Đợt tăng từ {startBpm} xong."
+            "Bạn đã đạt {endBpm} BPM. Đợt tăng từ {startBpm} xong."
           ]
         },
         "pace_coaching": {
@@ -582,8 +582,8 @@
         },
         "rushing_trend": {
           "neutral": [
-            "Dùi trống đang đến trước tiếng click. Hãy để hi-hat chờ nó.",
-            "Bạn đang đi trước phách — hãy đặt kick đúng vào tiếng click, không phải ngay trước nó.",
+            "Các lần đánh đang đến trước tiếng click. Hãy để chúng chờ tiếng click.",
+            "Bạn đang đi trước phách. Hãy đặt mỗi lần đánh đúng vào tiếng click, không phải ngay trước nó.",
             "Nhịp đang nhích lên. Hãy đánh backbeat trễ hơn một chút so với cảm giác đúng."
           ],
           "correction": [
@@ -592,26 +592,26 @@
             "Bạn đang đẩy tiếng click. Hãy để nó dẫn groove.",
             "Các nhát đánh đang đẩy lên trước. Hãy để tiếng click định nhịp.",
             "Groove đang chạy đua. Hãy nhẹ lại và để nó thở.",
-            "Giảm vài BPM. Làm cho kick-snare nằm ĐÚNG trên tiếng click trước khi tăng lại.",
-            "Dùi trống đang dẫn trước. Hãy giữ chúng lại — để máy đếm nhịp đến trước.",
+            "Giảm vài BPM. Làm cho groove nằm ĐÚNG trên tiếng click trước khi tăng lại.",
+            "Các lần đánh đang dẫn trước. Hãy đánh chúng trễ hơn một chút, để máy đếm nhịp đến trước.",
             "Tạm dừng bộ trống. Chỉ chơi tiếng kick theo tiếng click trong một ô nhịp, rồi mới đưa phần còn lại vào."
           ]
         },
         "dragging_trend": {
           "neutral": [
-            "Đang ngồi sau tiếng click. Hãy đưa kick lên để gặp nó.",
-            "Groove đang nghiêng về trễ — hãy nâng hi-hat trở lại đúng phách.",
-            "Bạn hơi sau một chút. Hãy đánh snare ở chỗ bạn nghĩ nó nằm, không phải sau đó."
+            "Đang chậm hơn tiếng click. Hãy đưa mỗi lần đánh lên cho kịp nó.",
+            "Groove đang trễ dần. Hãy đưa nó trở lại đúng phách.",
+            "Bạn hơi chậm một chút. Hãy đánh mỗi lần đúng chỗ bạn nghĩ phách nằm, không phải sau đó."
           ],
           "correction": [
             "Bạn đang rơi sau tiếng click. Hãy nhắm sớm hơn một chút ở phách tiếp theo.",
             "Bạn đang kéo chậm. Hãy dẫn phách 2 và 4 một chút, đừng chờ tiếng click.",
-            "Đẩy hi-hat lên trước; kick phải nằm ĐÚNG trên tiếng click, không phải sau.",
-            "Lực đánh dùi đang nặng. Hãy nhấc sớm hơn — gặp tiếng click ở trên đỉnh.",
+            "Đẩy groove lên trước; mỗi lần đánh phải nằm ĐÚNG trên tiếng click, không phải sau.",
+            "Bạn đang trễ. Hãy vào sớm hơn và gặp tiếng click ở ngay đỉnh nhịp.",
             "Bạn đang trễ so với tiếng click. Hãy đẩy phách 2 và 4 về phía trước.",
             "Bạn đang sau tiếng click. Hãy vào sớm hơn và đánh với nhiều độ nảy hơn.",
             "Giảm tempo và chơi với nhiều lực nâng hơn. Việc kéo chậm sẽ hết khi bạn thấy nhẹ nhàng.",
-            "Dùi trống đang rơi trễ. Hãy hình dung tiếng click sớm hơn thực tế một chút."
+            "Các lần đánh đang rơi trễ. Hãy hình dung tiếng click sớm hơn thực tế một chút."
           ]
         },
         "personal_best_streak": {
@@ -630,11 +630,11 @@
           "encouragement": [
             "Dải {bpmLow}–{bpmHigh} BPM được giữ vững — groove khớp với tiếng click.",
             "Pocket giữ vững ở {bpmLow}–{bpmHigh} BPM.",
-            "Giữ vững ở {bpmLow}–{bpmHigh} BPM — đó là mốc nền mới.",
+            "Giữ vững ở {bpmLow}–{bpmHigh} BPM trong một phút.",
             "Giữ sạch {bpmLow}–{bpmHigh} BPM. Groove đã ổn định.",
             "Groove khớp ở {bpmLow}–{bpmHigh} BPM. Đừng để mất nó.",
             "Làm chủ {bpmLow}–{bpmHigh} BPM. Ở lại đây.",
-            "Bộ trống nghe lời ở {bpmLow}–{bpmHigh} BPM. Mốc nền mới.",
+            "Đúng theo tiếng click ở {bpmLow}–{bpmHigh} BPM suốt một phút.",
             "Pocket giữ vững ở {bpmLow}–{bpmHigh} BPM trong trọn một phút."
           ]
         },
@@ -672,18 +672,18 @@
         "check_in": {
           "neutral": [
             "Đã chơi bộ trống một đoạn dài — bạn đang luyện điều gì cụ thể không?",
-            "Hơn năm phút rồi. Bạn muốn tôi lắng nghe điều gì cụ thể không?",
-            "Bạn đã ở sâu trong pocket. Hãy cho tôi biết bạn muốn gì tiếp theo.",
-            "Chơi vững trên bộ trống. Bạn có muốn nhận xét sắc hơn về điều gì không?",
-            "Bạn đã chơi một lúc rồi. Bạn muốn tôi nghe điều gì cụ thể không?",
-            "Pocket đã vững suốt. Trọng tâm từ đây là gì?",
-            "Groove dài đang chạy — hãy chọn một mục tiêu và tôi sẽ tập trung vào đó.",
-            "Hơn năm phút. Hãy cho tôi biết bạn muốn nhận xét tiếp theo ở đâu."
+            "Hơn năm phút rồi. Tiếp theo bạn muốn luyện gì?",
+            "Bạn đã chơi trống một lúc rồi. Tiếp theo bạn muốn gì?",
+            "Đã chơi trống một đoạn dài. Bạn có muốn nhận xét về điều gì không?",
+            "Bạn đã chơi một lúc rồi. Đổi tempo, hay tiếp tục?",
+            "Hơn năm phút rồi. Từ đây trọng tâm là gì?",
+            "Groove dài đang chạy. Cứ giữ nó, hoặc thử tempo khác.",
+            "Hơn năm phút. Cứ tiếp tục, hoặc nghỉ một chút."
           ]
         },
         "ramp_complete": {
           "neutral": [
-            "Xong đợt tăng — {startBpm} đến {endBpm} trên bộ trống. Một đợt leo vững.",
+            "Xong đợt tăng: {startBpm} đến {endBpm} trên bộ trống.",
             "Đã tới {endBpm} BPM. Đợt tăng từ {startBpm} đã hoàn tất.",
             "Đợt tăng kết thúc. {startBpm} → {endBpm} BPM.",
             "Đạt mục tiêu: {endBpm} BPM. Bạn đã dẫn nhịp từ {startBpm} trên bộ trống."
@@ -727,7 +727,7 @@
         "grid_discontinuity": {
           "neutral": [
             "Bộ trống của bạn đã lang thang khỏi tiếng click. Hãy vào lại ở phách mạnh và khóa nó.",
-            "Theo dõi lưới đã đứt — dừng fill, tìm nhịp, rồi vào lại cho sạch.",
+            "Theo dõi lưới đã đứt. Hãy tìm nhịp, rồi vào lại cho sạch.",
             "Tempo đã trôi khỏi tiếng click. Hãy đặt lại mẫu kick và khớp lại.",
             "Vừa ra khỏi lưới. Nghỉ một chút, rồi vào lại với hi-hat đúng phách."
           ]
@@ -766,9 +766,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Bộ trống đang hòa lẫn vào nhau ở phía tôi — tôi đọc nó kém rõ hơn thường lệ.",
-            "Cymbal đang tràn vào mọi thứ. Số đọc của tôi trong nửa phút qua khá thô.",
-            "Lúc này khó tách từng lần đánh khỏi bộ trống. Hãy xem các con số một cách lỏng lẻo."
+            "Cho đến giờ mới có vài lần đánh khớp với tiếng click. Số đọc của tôi còn thô.",
+            "Chưa có nhiều lần đánh khớp. Lúc này hãy xem các con số một cách lỏng lẻo.",
+            "Cách tôi đọc nhịp trên bộ trống vẫn đang ổn định dần. Hãy xem các con số một cách lỏng lẻo."
           ]
         },
         "boundary_signal_a": {
@@ -861,7 +861,7 @@
             "Giảm tempo một chút và chơi với nhiều lực nâng hơn. Việc kéo chậm sẽ hết khi bạn thấy nhẹ nhàng.",
             "Hãy hình dung tiếng click sớm hơn thực tế một chút, và gặp nó.",
             "Dừng lại, đếm một ô nhịp, rồi vào lại với chút đẩy về phía trước.",
-            "Phím gảy đang vướng — hãy giảm lực ép và để nó chảy."
+            "Bạn đang trễ. Hãy bắt đầu mỗi nốt sớm hơn một chút."
           ]
         },
         "personal_best_streak": {
@@ -871,7 +871,7 @@
             "Chuỗi đang giữ — đừng đổi gì cả.",
             "Riff đang ở trong pocket. Giữ.",
             "Đó là cảm giác ấy — hãy giữ nó.",
-            "Lực gảy đang đều. Đúng rồi.",
+            "Phách nào cũng khớp. Đúng rồi.",
             "Chặt và sạch. Chưa tăng tốc vội.",
             "Một đoạn dài sạch sẽ. Cứ tiếp tục."
           ]
@@ -880,11 +880,11 @@
           "encouragement": [
             "Dải {bpmLow}–{bpmHigh} BPM được giữ vững — khớp với tiếng click.",
             "Pocket giữ vững ở {bpmLow}–{bpmHigh} BPM trên riff.",
-            "Giữ vững ở {bpmLow}–{bpmHigh} BPM — mốc nền mới cho riff này.",
-            "Giữ sạch {bpmLow}–{bpmHigh} BPM. Lực gảy đã ổn định.",
-            "Khớp ở {bpmLow}–{bpmHigh} BPM. Mốc nền mới cho đoạn này.",
+            "Giữ vững ở {bpmLow}–{bpmHigh} BPM trong một phút.",
+            "Giữ sạch {bpmLow}–{bpmHigh} BPM trong một phút.",
+            "Khớp ở {bpmLow}–{bpmHigh} BPM trong một phút.",
             "Làm chủ {bpmLow}–{bpmHigh} BPM. Đừng tụt xuống dưới nó.",
-            "Gảy xuống-lên luân phiên đều ở {bpmLow}–{bpmHigh} BPM.",
+            "Đều theo tiếng click ở {bpmLow}–{bpmHigh} BPM.",
             "Cách gảy vào groove ở {bpmLow}–{bpmHigh} BPM trong trọn một phút."
           ]
         },
@@ -910,7 +910,7 @@
         "tempo_milestone": {
           "encouragement": [
             "Ở {bpmLow} BPM — hãy chắc các nhát gảy lên to bằng nhát gảy xuống trước khi đẩy.",
-            "Mốc {bpmLow} BPM. Giữ ở đây cho đến khi lực gảy đều.",
+            "Mốc {bpmLow} BPM. Giữ tempo này cho đến khi chơi sạch.",
             "Dải mới: {bpmLow}-{bpmHigh}. Gảy xuống-lên trên một dây buông trước khi leo.",
             "{bpmLow} BPM là mới. Giữ ở tempo này và để nó ổn định.",
             "Đậu ở {bpmLow} BPM. Bước nhảy kế tiếp đến sau một phút sạch.",
@@ -922,21 +922,21 @@
         "check_in": {
           "neutral": [
             "Đã chơi guitar một đoạn dài — riff, hợp âm, hay điều gì cụ thể?",
-            "Hơn năm phút rồi. Bạn muốn tôi nhận xét cách gảy, nhịp điệu, hay cả hai?",
-            "Bạn đã tập trung rất lâu. Hãy cho tôi biết bạn muốn nhận xét về điều gì.",
-            "Đang chơi vững. Bạn có muốn nhận xét sắc hơn ở một đoạn cụ thể không?",
-            "Bạn đã chơi một lúc rồi. Cách gảy? Quạt chả? Hãy cho tôi biết nghe ở đâu.",
-            "Pocket đã vững suốt. Hãy chọn một mục tiêu nếu bạn muốn nhận xét kỹ hơn.",
+            "Hơn năm phút rồi. Tiếp theo bạn muốn luyện gì?",
+            "Bạn đã chơi một lúc rồi. Tiếp theo bạn muốn luyện gì?",
+            "Đã chơi một đoạn dài. Cứ tiếp tục, hay thử tempo khác?",
+            "Bạn đã chơi một lúc rồi. Cứ tiếp tục, hoặc nghỉ một chút.",
+            "Hơn năm phút rồi. Cứ tiếp tục, hoặc đổi tempo.",
             "Đã chơi guitar một đoạn dài. Bạn muốn tôi nêu điều gì không?",
-            "Bạn đã chơi rất sâu. Hãy cho tôi biết tiếp theo nên nghe điều gì."
+            "Đã một đoạn dài. Tiếp theo là gì?"
           ]
         },
         "ramp_complete": {
           "neutral": [
-            "Đã tới {endBpm}. Đợt tăng từ {startBpm} vững — lực gảy giữ đều.",
+            "Đã tới {endBpm}. Đợt tăng từ {startBpm} hoàn tất.",
             "Xong đợt tăng — {startBpm} đến {endBpm}.",
             "Đạt mục tiêu: {endBpm} BPM. Bạn đã gảy xuyên suốt đợt tăng từ {startBpm}.",
-            "Đã đạt {endBpm} BPM. Đợt tăng từ {startBpm} hoàn tất — gảy sạch."
+            "Đã đạt {endBpm} BPM. Đợt tăng từ {startBpm} đã xong."
           ]
         },
         "stamina": {
@@ -1016,9 +1016,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Tín hiệu của bạn đang nhiễu ở phía tôi — tôi đang đọc đoạn này kém rõ hơn.",
-            "Lúc này khó phân biệt nốt được gảy với tạp âm của dây. Hãy xem các con số một cách lỏng lẻo.",
-            "Đầu vào bị đục trong nửa phút qua. Số đọc của tôi mềm hơn thường lệ."
+            "Cho đến giờ mới có vài nốt khớp với tiếng click. Số đọc của tôi còn thô.",
+            "Chưa có nhiều nốt khớp. Lúc này hãy xem các con số một cách lỏng lẻo.",
+            "Cách tôi đọc nhịp vẫn đang ổn định dần. Nó sẽ chắc hơn khi có thêm nốt khớp."
           ]
         },
         "boundary_signal_a": {
@@ -1111,7 +1111,7 @@
             "Giảm tempo và chơi với nhiều lực nâng hơn. Việc kéo chậm sẽ hết khi bạn thấy nhẹ nhàng.",
             "Hãy hình dung tiếng click sớm hơn thực tế một chút, và gặp nó.",
             "Dừng lại, đếm một ô nhịp, rồi vào lại với chút đẩy về phía trước.",
-            "Nhát quạt đang bị vướng — hãy nới lực và để nó chảy."
+            "Bạn đang trễ. Hãy bắt đầu mỗi nhát quạt sớm hơn một chút."
           ]
         },
         "personal_best_streak": {
@@ -1121,7 +1121,7 @@
             "Chuỗi đang giữ — cứ ở đó.",
             "Nhát quạt đang ở trong pocket. Giữ.",
             "Đó là cảm giác ấy — hãy giữ nó.",
-            "Độ cân bằng xuống-lên đúng rồi. Đúng vậy.",
+            "Nhát quạt nào cũng khớp. Đúng rồi.",
             "Chặt và đều. Chưa tăng tốc vội.",
             "Một đoạn dài sạch sẽ. Cứ tiếp tục."
           ]
@@ -1130,11 +1130,11 @@
           "encouragement": [
             "Dải {bpmLow}–{bpmHigh} BPM được giữ vững — cách quạt đã khớp.",
             "Pocket của cách quạt giữ vững ở {bpmLow}–{bpmHigh} BPM.",
-            "Giữ vững ở {bpmLow}–{bpmHigh} BPM — mốc nền mới cho mẫu quạt này.",
+            "Giữ vững ở {bpmLow}–{bpmHigh} BPM trong một phút.",
             "Giữ sạch {bpmLow}–{bpmHigh} BPM. Cách quạt đã ổn định.",
-            "Khớp ở {bpmLow}–{bpmHigh} BPM. Mốc nền mới cho mẫu quạt này.",
+            "Khớp ở {bpmLow}–{bpmHigh} BPM trong một phút.",
             "Làm chủ {bpmLow}–{bpmHigh} BPM. Đừng tụt xuống dưới nó.",
-            "Quạt xuống-lên luân phiên đều ở {bpmLow}–{bpmHigh} BPM.",
+            "Đều theo tiếng click ở {bpmLow}–{bpmHigh} BPM.",
             "Mẫu quạt vào groove ở {bpmLow}–{bpmHigh} BPM trong trọn một phút."
           ]
         },
@@ -1160,7 +1160,7 @@
         "tempo_milestone": {
           "encouragement": [
             "Ở {bpmLow} BPM — hãy chắc mỗi nhát quạt có lực ngang nhau trước khi leo.",
-            "Mốc {bpmLow} BPM. Giữ ở đây cho đến khi độ cân bằng xuống-lên đều.",
+            "Mốc {bpmLow} BPM. Giữ tempo này cho đến khi chơi sạch.",
             "Dải mới: {bpmLow}-{bpmHigh}. Thử mẫu quạt trên một hợp âm trước, rồi mới chuyển.",
             "{bpmLow} BPM còn mới. Giữ ở tempo này cho đến khi nhát quạt thấy dễ.",
             "Đậu ở {bpmLow} BPM. Bước nhảy kế tiếp đến sau một phút sạch.",
@@ -1171,22 +1171,22 @@
         },
         "check_in": {
           "neutral": [
-            "Đã chơi acoustic một đoạn dài — hợp âm, fingerpicking, hay điều gì cụ thể?",
-            "Hơn năm phút rồi. Bạn muốn tôi nhận xét cách quạt hay các lần chuyển hợp âm?",
-            "Bạn đã tập trung rất lâu. Hãy cho tôi biết bạn muốn nhận xét về điều gì.",
-            "Đang chơi vững. Bạn có muốn nhận xét sắc hơn ở một đoạn cụ thể không?",
-            "Bạn đã chơi một lúc rồi. Cách quạt? Chuyển hợp âm? Hãy cho tôi biết nghe ở đâu.",
-            "Pocket đã vững suốt. Hãy chọn một mục tiêu nếu bạn muốn nhận xét kỹ hơn.",
+            "Đã chơi acoustic một đoạn dài. Bạn đang luyện điều gì cụ thể không?",
+            "Hơn năm phút rồi. Tiếp theo bạn muốn luyện gì?",
+            "Bạn đã chơi một lúc rồi. Tiếp theo bạn muốn luyện gì?",
+            "Đã chơi một đoạn dài. Cứ tiếp tục, hay thử tempo khác?",
+            "Bạn đã chơi một lúc rồi. Cứ tiếp tục, hoặc nghỉ một chút.",
+            "Hơn năm phút rồi. Cứ tiếp tục, hoặc đổi tempo.",
             "Đã chơi acoustic một đoạn dài. Bạn muốn tôi nêu điều gì không?",
-            "Bạn đã chơi rất sâu. Hãy cho tôi biết tiếp theo nên nghe điều gì."
+            "Đã một đoạn dài. Tiếp theo là gì?"
           ]
         },
         "ramp_complete": {
           "neutral": [
-            "Xong đợt tăng — {startBpm} đến {endBpm}. Cách quạt giữ được suốt đợt leo.",
+            "Xong đợt tăng: {startBpm} đến {endBpm}.",
             "Đã tới {endBpm} BPM. Bạn đã quạt xuyên suốt đợt tăng từ {startBpm}.",
-            "Đạt mục tiêu: {endBpm} BPM. Đợt tăng từ {startBpm} hoàn tất — mẫu quạt vẫn giữ.",
-            "Đã đạt {endBpm} BPM. Đợt tăng từ {startBpm} trên cây acoustic tốt."
+            "Đạt mục tiêu: {endBpm} BPM. Đợt tăng từ {startBpm} hoàn tất.",
+            "Đã đạt {endBpm} BPM. Đợt tăng từ {startBpm} trên cây acoustic đã xong."
           ]
         },
         "stamina": {
@@ -1265,9 +1265,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Căn phòng đang lấn tín hiệu của bạn — tôi đang đọc đoạn này kém rõ hơn.",
-            "Lúc này khó phân biệt nhát quạt với tạp âm phòng. Hãy xem các con số một cách lỏng lẻo.",
-            "Âm thanh của bạn đến chỗ tôi bị đục trong nửa phút qua. Số đọc của tôi mềm hơn thường lệ."
+            "Cho đến giờ mới có vài nhát quạt khớp với tiếng click. Số đọc của tôi còn thô.",
+            "Chưa có nhiều nhát quạt khớp. Lúc này hãy xem các con số một cách lỏng lẻo.",
+            "Cách tôi đọc nhịp vẫn đang ổn định dần. Nó sẽ chắc hơn khi có thêm nhát quạt khớp."
           ]
         },
         "boundary_signal_a": {
@@ -1379,10 +1379,10 @@
           "encouragement": [
             "Dải {bpmLow}–{bpmHigh} BPM được giữ vững. Dòng bass khớp với tiếng click.",
             "Pocket của nốt gốc giữ vững ở {bpmLow}–{bpmHigh} BPM.",
-            "Giữ vững ở {bpmLow}–{bpmHigh} BPM — mốc nền mới cho groove này.",
+            "Giữ vững ở {bpmLow}–{bpmHigh} BPM trong một phút.",
             "Giữ sạch {bpmLow}–{bpmHigh} BPM. Đường bass đã ổn định.",
             "Khớp ở {bpmLow}–{bpmHigh} BPM. Đừng tụt xuống dưới nó.",
-            "Làm chủ {bpmLow}–{bpmHigh} BPM. Mốc nền mới.",
+            "{bpmLow}–{bpmHigh} BPM giữ được một phút.",
             "Bass và tiếng click đi cùng nhau ở {bpmLow}–{bpmHigh} BPM. Vững.",
             "Pocket giữ vững ở {bpmLow}–{bpmHigh} BPM trong trọn một phút."
           ]
@@ -1422,20 +1422,20 @@
           "neutral": [
             "Đã chơi bass một đoạn dài — dòng bass, groove, hay điều gì cụ thể?",
             "Đã hơn năm phút. Bạn có muốn chỉnh điều gì không?",
-            "Bạn đã ở sâu trong pocket. Tiếp theo là gì?",
-            "Đang chơi vững. Bạn có muốn nhận xét sắc hơn ở một phần cụ thể không?",
-            "Bạn đã chơi một lúc rồi. Dòng walking? Nốt gốc? Hãy cho tôi biết nghe ở đâu.",
-            "Pocket đã vững suốt. Hãy chọn một mục tiêu nếu bạn muốn nhận xét kỹ hơn.",
+            "Bạn đã chơi bass một lúc rồi. Tiếp theo là gì?",
+            "Đã chơi một đoạn dài. Cứ tiếp tục, hay thử tempo khác?",
+            "Bạn đã chơi một lúc rồi. Cứ tiếp tục, hoặc nghỉ một chút.",
+            "Hơn năm phút rồi. Cứ tiếp tục, hoặc đổi tempo.",
             "Đã chơi bass một đoạn dài. Bạn muốn tôi nêu điều gì không?",
-            "Bạn đã giữ nền rất vững. Hãy cho tôi biết tiếp theo nên nghe điều gì."
+            "Đã một đoạn dài. Tiếp theo là gì?"
           ]
         },
         "ramp_complete": {
           "neutral": [
             "Xong đợt tăng: {startBpm} đến {endBpm}.",
             "Đã tới {endBpm} BPM. Bạn đã búng dây xuyên suốt đợt tăng từ {startBpm}.",
-            "Đạt mục tiêu: {endBpm} BPM. Đợt tăng từ {startBpm} hoàn tất — groove vẫn giữ.",
-            "Đã đạt {endBpm} BPM. Đợt tăng từ {startBpm} trên cây bass vững."
+            "Đạt mục tiêu: {endBpm} BPM. Đợt tăng từ {startBpm} hoàn tất.",
+            "Đã đạt {endBpm} BPM. Đợt tăng từ {startBpm} trên cây bass đã xong."
           ]
         },
         "stamina": {
@@ -1514,9 +1514,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Phần âm trầm khó đọc ở phía tôi — tôi kém chắc về đoạn này.",
-            "Tín hiệu của bạn bị đục ở dải trầm. Hãy xem các con số của nửa phút qua chỉ như ước chừng.",
-            "Lúc này khó tách các lần búng khỏi dải trầm. Số đọc của tôi mềm hơn thường lệ."
+            "Cho đến giờ mới có vài nốt khớp với tiếng click. Số đọc của tôi còn thô.",
+            "Chưa có nhiều nốt khớp. Lúc này hãy xem các con số một cách lỏng lẻo.",
+            "Cách tôi đọc nhịp trên cây bass vẫn đang ổn định dần. Nó sẽ chắc hơn khi có thêm nốt khớp."
           ]
         },
         "boundary_signal_a": {
@@ -1628,9 +1628,9 @@
           "encouragement": [
             "Dải {bpmLow}–{bpmHigh} BPM được giữ vững — khớp với tiếng click.",
             "Pocket giữ vững ở {bpmLow}–{bpmHigh} BPM trên phím đàn.",
-            "Giữ vững ở {bpmLow}–{bpmHigh} BPM — mốc nền mới cho cách xếp hợp âm này.",
+            "Giữ vững ở {bpmLow}–{bpmHigh} BPM trong một phút.",
             "Giữ sạch {bpmLow}–{bpmHigh} BPM. Bản nhạc đã ổn định.",
-            "Khớp ở {bpmLow}–{bpmHigh} BPM. Mốc nền mới cho bài này.",
+            "Khớp ở {bpmLow}–{bpmHigh} BPM trong một phút.",
             "Làm chủ {bpmLow}–{bpmHigh} BPM. Đừng tụt xuống dưới nó.",
             "Nhịp đều ở {bpmLow}–{bpmHigh} BPM.",
             "Pocket giữ vững ở {bpmLow}–{bpmHigh} BPM trong trọn một phút."
@@ -1650,7 +1650,7 @@
         },
         "recovery_confirmed": {
           "encouragement": [
-            "Lực chạm phím lại sạch.",
+            "Lại sạch rồi.",
             "Đã về lại tiếng click. Giữ nó.",
             "Đã trở lại trên phím đàn. Ở lại."
           ]
@@ -1671,12 +1671,12 @@
           "neutral": [
             "Đã chơi phím đàn một đoạn dài — bài, bài tập, hay điều gì cụ thể?",
             "Hơn năm phút rồi. Bạn muốn tôi nhận xét đoạn nào trong bản nhạc không?",
-            "Bạn đã tập trung rất lâu. Hãy cho tôi biết bạn muốn nhận xét về điều gì.",
-            "Đang chơi vững. Bạn có muốn nhận xét sắc hơn ở một đoạn cụ thể không?",
-            "Bạn đã chơi một lúc rồi. Một đoạn? Một tempo? Hãy cho tôi biết nghe ở đâu.",
-            "Pocket đã vững suốt. Hãy chọn một mục tiêu nếu bạn muốn nhận xét kỹ hơn.",
+            "Bạn đã chơi một lúc rồi. Tiếp theo bạn muốn luyện gì?",
+            "Đã chơi một đoạn dài. Cứ tiếp tục, hay thử tempo khác?",
+            "Bạn đã chơi một lúc rồi. Cứ tiếp tục, hoặc nghỉ một chút.",
+            "Hơn năm phút rồi. Cứ tiếp tục, hoặc đổi tempo.",
             "Đã chơi phím đàn một đoạn dài. Bạn muốn tôi nêu điều gì không?",
-            "Bạn đã chơi rất sâu. Hãy cho tôi biết tiếp theo nên nghe điều gì."
+            "Đã một đoạn dài. Tiếp theo là gì?"
           ]
         },
         "ramp_complete": {
@@ -1684,7 +1684,7 @@
             "Xong đợt tăng — {startBpm} đến {endBpm} trên phím đàn.",
             "Đã tới {endBpm} BPM. Bạn đã chơi xuyên suốt đợt tăng từ {startBpm}.",
             "Đạt mục tiêu: {endBpm} BPM. Đợt tăng từ {startBpm} hoàn tất.",
-            "Đã đạt {endBpm} BPM. Đợt tăng từ {startBpm} trên phím đàn tốt."
+            "Đã đạt {endBpm} BPM. Đợt tăng từ {startBpm} trên phím đàn đã xong."
           ]
         },
         "stamina": {
@@ -1763,9 +1763,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Các nốt đang nhòe vào nhau ở phía tôi — tôi đang đọc đoạn này kém rõ hơn.",
-            "Pedal đang làm nhòe các lần chạm phím. Hãy xem các con số của nửa phút qua một cách lỏng lẻo.",
-            "Lúc này khó tách từng lần chạm phím khỏi các hợp âm. Số đọc của tôi mềm hơn thường lệ."
+            "Cho đến giờ mới có vài nốt khớp với tiếng click. Số đọc của tôi còn thô.",
+            "Chưa có nhiều nốt khớp. Lúc này hãy xem các con số một cách lỏng lẻo.",
+            "Cách tôi đọc nhịp trên phím đàn vẫn đang ổn định dần. Nó sẽ chắc hơn khi có thêm nốt khớp."
           ]
         },
         "boundary_signal_a": {
