@@ -177,7 +177,9 @@ describe("the near-miss table: a wrong action is the failure that matters", () =
             const text = `${verb} ${word}`;
             // "slow it down record": "it" makes it a sentence, not a command; either is no call.
             const sentence = EN.notCommand.some((w) => ` ${verb} `.includes(` ${w} `));
-            const expected = sentence || (askedAbout.has(item) && verbId === "explain" && !acted(word)) ? "none" : "yours";
+            // A grades / grading line with an act word asks whatever its shape (rules1b): "slow it down ungraded".
+            const asks = askedAbout.has(item) && acted(text);
+            const expected = !asks && (sentence || (askedAbout.has(item) && verbId === "explain" && !acted(word))) ? "none" : "yours";
             expect(route(text, facts.beat).kind, text).toBe(expected);
           }
         }

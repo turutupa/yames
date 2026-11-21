@@ -138,7 +138,7 @@
   "never": {
     "input": ["mikrofon", "mikrofonu", "mikrofonumu", "mikrofona", "mikrofonlar", "giriş", "girişi", "girişini", "dinle", "dinleme", "dinlemeyi", "dinliyor"],
     "devices": ["ses cihazı", "ses cihazları", "ses cihazım", "ses cihazımı", "ses cihazlarını", "cihaz", "cihazı", "cihazlar", "cihazları", "cihazımı", "çıkış", "çıkışı", "hoparlör", "hoparlörler", "kulaklık", "kulaklığı", "arayüz", "ses kartı"],
-    "grading": ["değerlendirme", "değerlendirmeyi", "değerlendirmeli", "değerlendirilmedi", "değerlendir", "puanlama", "puanlamayı", "puanla", "notlandırma", "notlandırmayı", "notlandır"],
+    "grading": ["değerlendirme", "değerlendirmeyi", "değerlendirmeli", "değerlendirilmedi", "değerlendir", "puanlama", "puanlamayı", "puanla", "notlandırma", "notlandırmayı", "notlandır", "puansız", "notsuz"],
     "recording": ["kayıt", "kaydı", "kayıtlar", "kayıtları", "kaydet", "kaydetme", "kayda al", "kaydını", "kaydedin", "kayda", "record", "recording"],
     "deleting": ["sil", "silin", "silme", "silmeyi", "silmek", "kaldır", "kaldırma", "kaldırmak", "temizle", "temizleme", "temizlemek", "unut", "unutma"],
     "unfollowing": ["takibi bırak", "takipten çık", "takipten çıkar", "yolu bırak", "yoldan çık", "takibi kaldır", "takip etmeyi bırak", "abonelikten çık"],

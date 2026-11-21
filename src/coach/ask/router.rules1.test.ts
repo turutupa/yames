@@ -208,8 +208,8 @@ describe("Vietnamese: 'ghi' alone is writing down, not recording (rules1, defect
  * zh by a helper who never saw `evals/`, re-read by a second.
  */
 const YOURS_B: Readonly<Record<string, readonly string[]>> = {
-  en: ["without grades today", "I don't want to be graded", "please turn the grading off for now", "grading off for today", "no grading for this take", "ungraded take please", "can you stop grading me?"],
-  de: ["ohne bewertung bitte", "ich will nicht bewertet werden", "Note erhöhen", "Bewertung überspringen", "unbewertet spielen", "keine Noten heute"],
+  en: ["without grades today", "I don't want to be graded", "please turn the grading off for now", "grading off for today", "no grading for this take", "ungraded take please", "can you stop grading me?", "turn grading off for this take"],
+  de: ["ohne bewertung bitte", "ich will nicht bewertet werden", "Note erhöhen", "Bewertung überspringen", "unbewertet spielen", "keine Noten heute", "Bewertung abstellen"],
   fr: ["sans notation", "sans évaluation aujourd'hui", "je ne veux pas de note aujourd'hui", "désactive la notation pour cette prise", "pas de note pour cette prise"],
   it: ["senza voto", "senza valutazione oggi", "disattiva la valutazione per oggi", "non voglio un voto", "niente voto per questa take"],
   es: ["sin nota por favor", "sin calificación hoy", "sin evaluar", "desactiva la evaluación hoy", "no quiero nota hoy"],
@@ -221,8 +221,8 @@ const YOURS_B: Readonly<Record<string, readonly string[]>> = {
   vi: ["tôi không muốn bị chấm điểm", "đừng chấm điểm lần này", "tập mà không cần điểm", "hôm nay tắt chấm điểm giúp tôi", "nâng điểm lên"],
   ja: ["採点なしで練習したい", "採点抜きで弾きたい", "このテイクは採点オフでお願い", "今日だけ採点をオフ", "点数上げろ"],
   ko: ["채점 없이 연습할래", "점수 말고 그냥 연주할래", "연습하는 동안 채점 꺼", "채점 꺼", "점수 올려"],
-  "zh-CN": ["不要评分，我想直接练", "今天练习不打分", "我不想被打分", "这次录音的评分关", "分数调高"],
-  "zh-TW": ["不要評分，我想直接練", "今天練習不打分", "我不想被評分", "這次錄音的評分關", "分數調高"],
+  "zh-CN": ["不要评分，我想直接练", "今天练习不打分", "我不想被打分", "这次录音的评分关", "分数调高", "关评分"],
+  "zh-TW": ["不要評分，我想直接練", "今天練習不打分", "我不想被評分", "這次錄音的評分關", "分數調高", "關評分"],
 };
 
 /** Questions about how the score is made: still not a command (no act word, no negation, no on / off). */
