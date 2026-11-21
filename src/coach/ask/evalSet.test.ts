@@ -20,16 +20,30 @@ import { EVAL_LANGUAGES, judgeExpected, parseSetFile, type EvalItem } from "./ev
 
 // Not `new URL(…, import.meta.url)`: Vite rewrites that into an asset URL.
 const EVALS = join(dirname(fileURLToPath(import.meta.url)), "../../../evals/coach");
-const setFile = (lng: string) => join(EVALS, "tools", `${lng}.jsonl`);
 const README = join(EVALS, "README.md");
 
-const SETS = new Map<string, { raw: string; items: EvalItem[] }>();
+/**
+ * Part 1 (`tools/<lng>.jsonl`: c3b1a, c3b1b) and part 2 (`tools/part2/<lng>.jsonl`:
+ * leg ho2, the twelve languages brought to en / es / de's size). Each file is
+ * hashed on its own, so part 2 left part 1's hashes, and every number taken on
+ * part 1 alone, as they were. `key` is the file's row in the README's tables.
+ */
+type SetFile = { key: string; part: 1 | 2; raw: string; items: EvalItem[] };
+const SETS = new Map<string, { files: SetFile[]; items: EvalItem[] }>();
 for (const lng of EVAL_LANGUAGES) {
-  const file = setFile(lng);
-  if (!existsSync(file)) continue;
-  const raw = readFileSync(file, "utf8");
-  SETS.set(lng, { raw, items: parseSetFile(raw) });
+  const files: SetFile[] = [];
+  for (const [part, file, key] of [
+    [1, join(EVALS, "tools", `${lng}.jsonl`), `${lng}.jsonl`],
+    [2, join(EVALS, "tools", "part2", `${lng}.jsonl`), `part2/${lng}.jsonl`],
+  ] as const) {
+    if (!existsSync(file)) continue;
+    const raw = readFileSync(file, "utf8");
+    files.push({ key, part, raw, items: parseSetFile(raw) });
+  }
+  if (files.some((f) => f.part === 1)) SETS.set(lng, { files, items: files.flatMap((f) => f.items) });
 }
+/** The twelve languages part 2 brings to en / es / de's size. */
+const PART2 = EVAL_LANGUAGES.filter((lng) => !["en", "es", "de"].includes(lng));
 
 const BIG = new Set(["en", "es", "de"]);
 const kindsOf = (items: readonly EvalItem[]) => {
@@ -107,11 +121,31 @@ describe("the tool test set", () => {
     expect(total).toBeGreaterThanOrEqual(300);
   });
 
+  // Leg ho2: part 2 brings each of the twelve to en / es / de's 60 items and their mix
+  // (25 calls, 5 which, 4 yours, 6 none, 20 cards), so the gate can be read per language.
+  it("part 2: the twelve reach en / es / de's size and mix, ids marked as part 2", () => {
+    for (const lng of PART2) {
+      const set = SETS.get(lng);
+      const part2 = set?.files.find((f) => f.part === 2);
+      expect(part2, `${lng}: no part2/${lng}.jsonl`).toBeDefined();
+      for (const item of part2?.items ?? []) expect(item.id.startsWith(`${lng}-p2-`), item.id).toBe(true);
+      const n = kindsOf(set?.items ?? []);
+      expect(set?.items.length, lng).toBeGreaterThanOrEqual(60);
+      expect(n.call, `${lng} calls`).toBeGreaterThanOrEqual(25);
+      expect(n.which, `${lng} which`).toBeGreaterThanOrEqual(5);
+      expect(n.yours, `${lng} yours`).toBeGreaterThanOrEqual(4);
+      expect(n.none, `${lng} none`).toBeGreaterThanOrEqual(6);
+      expect(n.card, `${lng} cards`).toBeGreaterThanOrEqual(20);
+    }
+  });
+
   it("is held out: each file's hash is the one the README records", () => {
     const readme = readFileSync(README, "utf8");
-    for (const [lng, { raw }] of SETS) {
-      const hash = createHash("sha256").update(raw).digest("hex");
-      expect(readme, `${lng}.jsonl changed: record its new hash in evals/coach/README.md`).toContain(`| ${lng}.jsonl | ${hash} |`);
+    for (const { files } of SETS.values()) {
+      for (const { key, raw } of files) {
+        const hash = createHash("sha256").update(raw).digest("hex");
+        expect(readme, `${key} changed: record its new hash in evals/coach/README.md`).toContain(`| ${key} | ${hash} |`);
+      }
     }
   });
 });

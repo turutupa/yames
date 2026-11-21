@@ -11,6 +11,9 @@
 //   node scripts/coach-eval.mjs check    [--lang L,...]   (each expected call judged by the runner)
 //   node scripts/coach-eval.mjs try      --file LINES.txt [--lang L] [--view V] [--quiet]   (typed lines through the rules; see cmdTry)
 //
+// Every command that reads the set takes `--part 1|2|all` (default all): part 1
+// is `tools/<lng>.jsonl`, part 2 `tools/part2/<lng>.jsonl` (leg ho2).
+//
 // `rules` runs the set through the rule chain every device has today (no
 // model). `model` writes one `coach::ask` choice request per item, runs the
 // Rust bin `coach-eval` (built with `--features coach-llm`) over them, and
@@ -18,7 +21,7 @@
 // Every result goes to `--out` (results.json, summary.md): there is no
 // default folder, so nothing lands in a fixed place.
 //
-// The set is `evals/coach/tools/<lng>.jsonl` (see evals/coach/README.md): held
+// The set is `evals/coach/tools/<lng>.jsonl` and `tools/part2/<lng>.jsonl` (see evals/coach/README.md): held
 // out, never used for training. All of the logic is TypeScript in
 // src/coach/ask (evalEntry.ts) and pure; this file bundles it with esbuild,
 // reads the files and runs the process.
@@ -147,12 +150,28 @@ function loadPacks(ev, lng) {
   return docs;
 }
 
-function loadSet(ev, langs) {
+/**
+ * The held-out files of a language, by part (leg ho2): part 1 is
+ * `tools/<lng>.jsonl` (c3b1a, c3b1b), part 2 is `tools/part2/<lng>.jsonl`
+ * (ho2: the twelve languages brought to en / es / de's size). Each file has
+ * its own hash row in the README, keyed as `key` reads. `--part 1|2|all`
+ * (default all); `--part 1` reproduces every number taken before part 2.
+ */
+function setFiles(lng, opt = {}) {
+  const part = opt.part === undefined ? "all" : String(opt.part);
+  if (!["1", "2", "all"].includes(part)) fail(`--part ${part}: 1, 2 or all`);
+  const files = [];
+  if (part !== "2") files.push({ file: path.join(setDir, `${lng}.jsonl`), key: `${lng}.jsonl` });
+  if (part !== "1") files.push({ file: path.join(setDir, "part2", `${lng}.jsonl`), key: `part2/${lng}.jsonl` });
+  return files.filter((f) => existsSync(f.file));
+}
+
+function loadSet(ev, langs, opt = {}) {
   const sets = [];
   for (const lng of langs) {
-    const file = path.join(setDir, `${lng}.jsonl`);
-    if (!existsSync(file)) continue;
-    sets.push({ lng, items: ev.parseSetFile(readFileSync(file, "utf8")) });
+    const files = setFiles(lng, opt);
+    if (!files.length) continue;
+    sets.push({ lng, items: files.flatMap(({ file }) => ev.parseSetFile(readFileSync(file, "utf8"))) });
   }
   return sets;
 }
@@ -203,7 +222,7 @@ function writeResults(dir, title, note, ev, scored) {
 async function cmdRules(ev, opt) {
   const dir = outDir(opt);
   const scored = [];
-  for (const { lng, items } of limitItems(loadSet(ev, langsOf(ev, opt)), Number(opt.limit) || 0)) {
+  for (const { lng, items } of limitItems(loadSet(ev, langsOf(ev, opt), opt), Number(opt.limit) || 0)) {
     const paths = loadPacks(ev, lng);
     const scores = items.map((item) => ev.scoreItem(item, ev.rulesAnswer(item, paths), paths));
     scored.push({ lng, items, scores });
@@ -228,22 +247,21 @@ function armNote(opt) {
 }
 
 /** The set's files against the hashes in evals/coach/README.md: a run on an edited set is refused. */
-function checkHashes(langs) {
+function checkHashes(langs, opt = {}) {
   const readme = readFileSync(path.join(root, "evals/coach/README.md"), "utf8");
   for (const lng of langs) {
-    const file = path.join(setDir, `${lng}.jsonl`);
-    if (!existsSync(file)) continue;
-    const m = readme.match(new RegExp(`\\| ${lng.replace(/[-]/g, "\\-")}\\.jsonl \\| ([0-9a-f]{64}) \\|`));
-    const sha = createHash("sha256").update(readFileSync(file)).digest("hex");
-    if (!m || m[1] !== sha) fail(`${lng}.jsonl does not match its hash in evals/coach/README.md`);
+    for (const { file, key } of setFiles(lng, opt)) {
+      const sha = createHash("sha256").update(readFileSync(file)).digest("hex");
+      if (!readme.includes(`| ${key} | ${sha} |`)) fail(`${key} does not match its hash in evals/coach/README.md`);
+    }
   }
 }
 
 function writeRequests(ev, opt, dir) {
   const { grammar, prompt } = armsOf(opt);
   const deadlineMs = Number(opt["deadline-ms"]) || 8000;
-  checkHashes(langsOf(ev, opt));
-  const sets = limitItems(loadSet(ev, langsOf(ev, opt)), Number(opt.limit) || 0);
+  checkHashes(langsOf(ev, opt), opt);
+  const sets = limitItems(loadSet(ev, langsOf(ev, opt), opt), Number(opt.limit) || 0);
   const lines = [];
   let id = 1;
   for (const { lng, items } of sets) {
@@ -293,7 +311,7 @@ async function cmdChain(ev, opt) {
   const order = opt.order === undefined ? "rules-first" : opt.order;
   if (!["rules-first", "model-first"].includes(order)) fail(`--order ${order}: rules-first or model-first`);
   const outcomes = readOutcomes(opt.outcomes);
-  const sets = limitItems(loadSet(ev, langsOf(ev, opt)), Number(opt.limit) || 0);
+  const sets = limitItems(loadSet(ev, langsOf(ev, opt), opt), Number(opt.limit) || 0);
   const scored = [];
   let reached = 0;
   for (const { lng, items } of sets) {
@@ -323,7 +341,7 @@ async function cmdRequests(ev, opt) {
 async function cmdScore(ev, opt) {
   const dir = outDir(opt);
   if (typeof opt.outcomes !== "string") fail("--outcomes FILE is required");
-  const sets = limitItems(loadSet(ev, langsOf(ev, opt)), Number(opt.limit) || 0);
+  const sets = limitItems(loadSet(ev, langsOf(ev, opt), opt), Number(opt.limit) || 0);
   scoreOutcomes(ev, sets, opt.outcomes, dir, "Tool eval: a model", `${armNote(opt)} Outcomes from ${path.basename(opt.outcomes)}.`);
 }
 
@@ -356,31 +374,39 @@ async function cmdTitles(ev, opt) {
 async function cmdCheck(ev, opt) {
   let bad = 0;
   for (const lng of langsOf(ev, opt)) {
-    const file = path.join(setDir, `${lng}.jsonl`);
-    if (!existsSync(file)) continue;
-    let items;
-    try {
-      items = ev.parseSetFile(readFileSync(file, "utf8"));
-    } catch (error) {
-      console.log(`${lng}: ${error.message}`);
-      bad++;
-      continue;
-    }
+    const files = setFiles(lng, opt);
+    if (!files.length) continue;
     const paths = loadPacks(ev, lng);
-    const kinds = {};
     const ids = new Set();
-    for (const item of items) {
-      kinds[item.expect.kind] = (kinds[item.expect.kind] ?? 0) + 1;
-      if (ids.has(item.id)) console.log(`${item.id}: duplicate id`);
-      ids.add(item.id);
-      if (item.lang !== lng) console.log(`${item.id}: lang ${item.lang} in ${lng}.jsonl`);
-      const why = ev.judgeExpected(item, paths);
-      if (why) {
+    for (const { file, key } of files) {
+      let items;
+      try {
+        items = ev.parseSetFile(readFileSync(file, "utf8"));
+      } catch (error) {
+        console.log(`${key}: ${error.message}`);
         bad++;
-        console.log(`${item.id}: ${why}  <- ${JSON.stringify(item.expect)} in ${JSON.stringify(item.situation)}`);
+        continue;
       }
+      const kinds = {};
+      for (const item of items) {
+        kinds[item.expect.kind] = (kinds[item.expect.kind] ?? 0) + 1;
+        if (ids.has(item.id)) {
+          bad++;
+          console.log(`${item.id}: duplicate id`);
+        }
+        ids.add(item.id);
+        if (item.lang !== lng) {
+          bad++;
+          console.log(`${item.id}: lang ${item.lang} in ${key}`);
+        }
+        const why = ev.judgeExpected(item, paths);
+        if (why) {
+          bad++;
+          console.log(`${item.id}: ${why}  <- ${JSON.stringify(item.expect)} in ${JSON.stringify(item.situation)}`);
+        }
+      }
+      console.log(`${key}: ${items.length} items ${JSON.stringify(kinds)}`);
     }
-    console.log(`${lng}: ${items.length} items ${JSON.stringify(kinds)}`);
   }
   process.exit(bad === 0 ? 0 : 1);
 }
