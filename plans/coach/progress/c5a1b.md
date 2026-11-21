@@ -5,8 +5,9 @@
 - Name: `make_finisher`, kind `confirm`, audience `player`. Args: `jam` (query, optional, max 80): the jam as
   the player named it; left out, the jam on the Jam screen.
 - `when(ctx)`: outside a Session and no Take (`outsideSession`), on screen `jam` or `today` only.
-- Its line in the choice prompt: `make_finisher(jam?): Make a jam the last part of today's Session`
-  (about 15 tokens by `estimateTokens`; the cards' share untouched).
+- Its line in the choice prompt: `make_finisher(jam?): End today's Session on a jam` (17 tokens by
+  `estimateTokens`). The tools' section stood at 1095 of 1100, so even the bare signature (7) did not fit:
+  `CHOICE_TOOLS_TOKENS` raised 1100 -> 1120 (prefix 1400 -> 1420); the cards' 300 untouched.
 - App-only Undo: `undo_make_finisher { at: appId }` (never in the catalogue or the grammar).
 - Command words: a new optional table group `finisher: { this: [...], named: ["make # my finisher", ...] }`, read
   as whole lines after the never-list and before the verbs (`router.ts` `finisherCall`).

@@ -100,7 +100,7 @@ const makeFinisher = defineConfirmTool<Chosen>({
   kind: "confirm",
   audience: "player",
   // The first sentence is what the model reads (`choicePrompt.shortNote`): kept short for DESIGN 5.5's budget.
-  note: "Make a jam the last part of today's Session. Left out: the jam on the Jam screen. Stored for today only; never graded.",
+  note: "End today's Session on a jam. Left out: the jam on the Jam screen. Stored for today only; never graded.",
   args: [
     {
       name: "jam",

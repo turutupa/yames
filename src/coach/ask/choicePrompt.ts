@@ -35,8 +35,13 @@ import { ONE_OF } from "./grammar";
  * at most 1400. Worst case of a turn, by `estimateTokens`: ~100 of Rust's
  * system text and ChatML, 1400 prefix, 450 context, ~150 question, 96 answer
  * (a prose one; a choice is 48): ~2,200 of the 4,096 window.
+ *
+ * Leg c5a1b: raised to 1120 for the last tool. The tools' section stood at
+ * 1095 of 1100; `make_finisher(jam?): End today's Session on a jam` costs 17,
+ * and even its bare signature (7) did not fit. The prefix is decoded once and
+ * kept, so a turn pays none of it; the window's worst case is ~2,220.
  */
-export const CHOICE_TOOLS_TOKENS = 1100;
+export const CHOICE_TOOLS_TOKENS = 1120;
 /**
  * The "Cards:" section of the prefix (leg c3int). The seven cards take 245;
  * a one-line card costs ~18, so about three more fit. Past that, every card

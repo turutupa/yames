@@ -805,7 +805,9 @@ function finisherCall(t: Toks, c: Compiled): ToolCall | null {
   if (f.this.some((p) => equals(t, p))) return call("make_finisher", {});
   for (const place of f.named) {
     if (t.length <= place.pre.length + place.post.length) continue;
-    if (!startsWith(t, place.pre) || !endsWith(t, place.post)) continue;
+    // A name at either end of the line: an empty side always fits.
+    if (place.pre.length > 0 && !startsWith(t, place.pre)) continue;
+    if (place.post.length > 0 && !endsWith(t, place.post)) continue;
     let named = skip(t.slice(place.pre.length, t.length - place.post.length), c.fillers);
     named = skip(named, c.nouns.jam);
     named = before(named, c.nouns.jam) ?? named;
