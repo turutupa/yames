@@ -77,6 +77,26 @@ Also asked by the brief:
   un-says nor re-says…".
 - **`my-exercises`** still earns none (`milestonesNow` unchanged; existing tests).
 
-## Gates
+## Gates (on 72c355b9, `coach` merged in)
 
-(filled in below as they run)
+- tsc: pass (job `coach-mso1-tsc-2`, `/home/dgx-delgado/scratch/jobq/1497-coach-mso1-tsc-2.log`).
+- vitest, full: 52,099 passed, 10 skipped, 2 failed + 1 file not loaded
+  (`/home/dgx-delgado/scratch/jobq/1498-coach-mso1-test.log`): `TabStage.render.test.tsx` (the
+  known symlink one); `ToolCoach.test.tsx` "hides the note when the next run starts" and "after
+  Listen goes off…": not this leg's (ToolCoach is untouched), and both pass alone, 26/26, on this
+  branch (`1548-coach-mso1-toolcoach-mine.log`) and on `coach` untouched
+  (`1547-coach-mso1-toolcoach-coach.log`): a failure under the full run's load only.
+- vitest, the leg's files (store, milestones, CompanionCard, cardBudget, parity surface): 381 pass
+  after the one expectation fixed (`1491-coach-mso1-vt.log` is the run before that fix).
+- build: pass (`1499-coach-mso1-build.log`).
+- layout `companion short-window`: 108 passed (`1500-coach-mso1-layout.log`). The Progress scenes
+  that show milestones are in `companion.spec.ts` (first Exercise passed in two themes, a Level
+  finished, the phone's milestone card); none reloads the page, so none needed a change.
+
+## Open points
+
+- The weekly look-back's "+20 BPM" lines (`companion.weekly.milestone`, inside the look-back card)
+  are not milestone cards and are not stored: they repeat with the look-back, which keeps its own
+  memory-only rule (a week's card returns on each launch until hidden). If the owner's "said once"
+  covers them too, that is a separate decision.
+- A milestone shown before this update (memory only) is said once more after it, then never.
