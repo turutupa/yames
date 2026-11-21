@@ -493,6 +493,31 @@ describe("Today's reminder line across midnight (rem2b M1)", () => {
     expect(screen.queryByTestId("today-reminder")).toBeNull();
   });
 
+  it("the window brought forward fires visibilitychange and focus: one read for the pair (review rem2c L3)", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    vi.setSystemTime(new Date(2026, 10, 23, 18, 30));
+    store.disk.set("coach.reminder", { on: true, time: "18:00", days: [1], since: Date.now() - DAY });
+    render(today([]));
+    await loaded();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    const before = store.runReads;
+    await act(async () => {
+      document.dispatchEvent(new Event("visibilitychange"));
+      window.dispatchEvent(new Event("focus"));
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(store.runReads).toBe(before + 1);
+    // A later coming back reads again.
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(2_000);
+      window.dispatchEvent(new Event("focus"));
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    expect(store.runReads).toBe(before + 2);
+  });
+
   it("a sleep across midnight: the window's focus reads again before the late timer, with the new day's bound (rem2c L4)", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
     vi.setSystemTime(new Date(2026, 10, 23, 23, 59));

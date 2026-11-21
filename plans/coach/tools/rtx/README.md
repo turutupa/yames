@@ -90,6 +90,22 @@ $J submit --name coach-<leg>-score-<label> --ram 3G --est 3m --cwd ~/scratch/yam
 The first turn after a model loads on a cold Vulkan shader cache takes 5-8+ s (pipeline compile; the
 eval's 8 s deadline timed it out once). Run a quant once before measuring it, or read the second run.
 
+## The click-jitter probe's quiet-machine runs (leg rtx4)
+
+| File | Where it runs | What |
+|---|---|---|
+| `probe-rtx.sh` | DGX | submits the jobs below one at a time (`--lock coach-rtx`), waits for each, prints its summary |
+| `rtx-probe.sh` | RTX WSL (`C:\yt-coach\tools\`, copied by the build job, not by line 0) | `build <sha>`, `run <sha> <label> [probe flags]` |
+| `rtx-probe.ps1` | RTX Windows | `build`: a second checkout `C:\yt-coach\probe-wt` (`git worktree` of the clone; `C:\yt-coach\repo` is never moved), `cargo build --release --bin click-jitter-probe` with no feature, BelowNormal, target `C:\yt-coach\target` -> `C:\yt-coach\bin\click-jitter-probe-<sha8>.exe`. `run`: waits for the CPU to average under 25 % over 10 s (six looks 20 s apart, else SKIP, exit 3), runs 60 s at `--volume 0` on the default output device at Normal priority (never lowered: it measures the callback), reads the CPU for 10 s after; exit = the probe's. Logs `C:\yt-coach\logs\probe\` |
+
+The one line that repeats them (the clone must have the sha: a `gates-rtx.sh` sync brings it):
+
+```sh
+bash plans/coach/tools/rtx/probe-rtx.sh build <sha8> && bash plans/coach/tools/rtx/probe-rtx.sh runs <sha8> p1
+#   five runs: baseline --no-llm; hear (+ --hear-take); hear-song (+ --song-loop --song-take); jam (--jam-swap --jam-move --jam-take); song (--song-loop --song-take)
+#   a second pass: `runs <sha8> p2`; one run: `one <sha8> <pass> <label> <flags...>`; PREFIX=coach-<leg> names the jobs
+```
+
 ## Known limits (2026-11-21, rtx3)
 
 - `C:\yt-coach\wt` is gone: rtx2's `rtx-eval.ps1 build` now builds in `C:\yt-coach\repo` (its `-Wt`

@@ -45,6 +45,8 @@ import {
 const TOOL_RUNS_READ = 30;
 /** A timer a little after the minute, so the clock read when it fires is past it. */
 const AFTER_MS = 500;
+/** A window brought forward again within this is the same coming back. */
+const REFOCUS_MS = 1000;
 
 export function useStoredReminder(): { reminder: CoachReminder | null; state: CoachKeyState } {
   const stored = useSyncExternalStore(subscribeCoachStored, coachStored, coachStored);
@@ -102,9 +104,15 @@ export function useReminderPractised(
   // change can fire late; a read is cheap since the Songs read is bounded.
   useEffect(() => {
     if (!on || held) return;
+    // Bringing the window forward fires `visibilitychange` and `focus` both:
+    // one read for the pair, not two (review rem2c L3).
+    let last = -Infinity;
     const onVisible = () => {
       if (document.visibilityState !== "visible") return;
-      setNow(Date.now());
+      const at = Date.now();
+      if (at - last < REFOCUS_MS) return;
+      last = at;
+      setNow(at);
       setTick((n) => n + 1);
     };
     document.addEventListener("visibilitychange", onVisible);

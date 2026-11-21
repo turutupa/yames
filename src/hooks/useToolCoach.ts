@@ -125,6 +125,18 @@ interface ToolCoachOptions extends Pick<
   vocab: Vocabulary;
 }
 
+/**
+ * `messages` with the one whose id is given revealed; the same array when no
+ * message has the id or it is already revealed, so a chip's speech (its id is
+ * not a feed message) and an end that comes after the start commit nothing
+ * (review pol2 L2: a render at the count-in of the run Start just began).
+ */
+export function revealIn(messages: FeedMessage[], id: string): FeedMessage[] {
+  return messages.some((m) => m.id === id && m.pending)
+    ? messages.map((m) => (m.id === id ? { ...m, pending: false } : m))
+    : messages;
+}
+
 export function useToolCoach({
   evaluation,
   isPlaying,
@@ -255,9 +267,7 @@ export function useToolCoach({
     const unlistenP = onTtsSpeechStarted(() => {
       const id = pendingSpeechQueueRef.current.shift();
       if (!id) return;
-      setMessages(prev => prev.map(m =>
-        m.id === id ? { ...m, pending: false } : m
-      ));
+      setMessages(prev => revealIn(prev, id));
     });
     return () => { unlistenP.then(fn => fn()); };
   }, []);
@@ -276,9 +286,7 @@ export function useToolCoach({
    *  the message body — it only owns the reveal timing. */
   const speakAndReveal = useCallback((messageId: string, text: string, _urgency: "urgent" | "normal" = "urgent") => {
     const forceReveal = () => {
-      setMessages(prev => prev.map(m =>
-        m.id === messageId ? { ...m, pending: false } : m
-      ));
+      setMessages(prev => revealIn(prev, messageId));
       pendingSpeechQueueRef.current = pendingSpeechQueueRef.current.filter(qid => qid !== messageId);
     };
 
@@ -325,8 +333,6 @@ export function useToolCoach({
   useEffect(() => { vocabRef.current = vocab; }, [vocab]);
   const instrumentLabelRef = useRef(instrumentLabel);
   useEffect(() => { instrumentLabelRef.current = instrumentLabel; }, [instrumentLabel]);
-  const maybeSpeakRef = useRef(maybeSpeak);
-  useEffect(() => { maybeSpeakRef.current = maybeSpeak; }, [maybeSpeak]);
   // Learning vs strict, read from the same long-lived beat callback and
   // so kept in a ref for the reason above. The player may flip it
   // mid-session and the next tip should honour the new setting.
@@ -813,7 +819,9 @@ export function useToolCoach({
             comment,
           );
         }
-        maybeSpeakRef.current(comment, "normal");
+        // Through the reveal queue, like a chip's answer: its speech-started
+        // event must not reveal whichever line heads the queue (review pol2 L3).
+        speakAndRevealRef.current(msg.id, comment, "normal");
       };
 
       // The model writes English only (owner decision 3): elsewhere the
@@ -851,7 +859,7 @@ export function useToolCoach({
       cancelled = true;
       unlisten?.();
     };
-    // `maybeSpeak` is routed via `maybeSpeakRef` so voiceMode toggles
+    // Speech is routed via `speakAndRevealRef` so voiceMode toggles
     // don't churn this listener subscription.
   }, [active]);
 
