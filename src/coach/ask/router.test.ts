@@ -138,10 +138,12 @@ const NEAR_MISSES_YOURS: ReadonlyArray<[string, string]> = [
   ["open the devices settings", "devices"],
   ["grade me", "grading"],
   ["stop grading", "grading"],
-  ["open grading settings", "grading"],
+  // Leg rules1e: "open grading settings" and "set my score to 100" are more than the request (a settings
+  // screen; an ambiguous word with a change verb): they pass on now. The bare requests stay.
+  ["turn grading off", "grading"],
   // Leg rules1d: "show my grades" asks to see them, not to change them: it passes on now (review rules1c L2).
   ["hide my grades", "grades"],
-  ["set my score to 100", "grades"],
+  ["turn off my score", "grades"],
   ["download the model", "model"],
   ["load the qwen model", "model"],
   ["unfollow blues", "unfollowing"],

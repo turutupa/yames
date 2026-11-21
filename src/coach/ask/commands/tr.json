@@ -154,7 +154,7 @@
     "music": ["nota", "notayı", "perde", "tel", "akor", "alıştırma", "şarkı", "oktav", "gam", "solo"],
     "leads": ["bu denemeyi", "bu deneme"],
     "setTo": ["yap"],
-    "tail": ["bugün", "bu sefer", "bu kez", "bu denemede", "şimdilik", "artık", "bundan sonra", "çalayım", "çalacağım", "çal", "misin", "mısın", "musun", "müsün"]
+    "tail": ["bugün", "bugün için", "bu sefer", "bu kez", "bu denemede", "şimdilik", "artık", "bundan sonra", "çalayım", "çalacağım", "çal", "misin", "mısın", "musun", "müsün"]
   },
   "neverNot": ["girişi atla", "girişi geç"],
   "questions": [

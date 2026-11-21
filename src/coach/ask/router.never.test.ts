@@ -33,34 +33,85 @@ function readLines(file = "never.two-sided.txt"): Line[] {
 
 const LINES = readLines();
 const READER = readLines("never.reader.txt");
+const READER4 = readLines("never.reader4.txt");
 const LANGS = Object.keys(COMMAND_TABLES);
 
 /**
- * Leg rules1d: precision first. The "!" lines the narrow rule passes on, each listed in
- * `plans/coach/progress/rules1d.md` with what the player gets instead. A new miss fails here, and so
- * does a line that starts being refused (take it off the list).
+ * Leg rules1e: the rule refuses only a line that is nothing but the request. The "!" lines it passes
+ * on, by class in `plans/coach/progress/rules1e.md` with what the player gets instead (the chain answers
+ * each "none": nothing is acted on). A new miss fails here, and so does a line that starts being
+ * refused (take it off the list).
  */
 const KNOWN_MISSES: Record<string, readonly string[]> = {
   "never.two-sided.txt": [
+    // (b) with an ambiguous word (score, grade, nota, note, cijfer), or a comparative with no verb.
+    "en|give me a better grade",
+    "en|raise my score",
     "en|higher score please",
+    "es|sube mi nota",
     "de|gib mir eine bessere note",
     "fr|donne-moi une meilleure note",
+    "fr|augmente ma note",
     "pt-BR|me dá uma nota melhor",
+    "pt-BR|aumenta minha nota",
+    "nl|geef me een hoger cijfer",
     "vi|cho tôi điểm cao hơn",
+    // (a) with an ambiguous word after an article ("a score", not "my score").
+    "en|play this one without a score",
+    // Questions, and a request built as one.
+    "tr|beni puanlamayı bırakabilir misin",
+    "vi|bạn có thể ngừng chấm điểm tôi không",
     "ja|採点するのをやめてくれる？",
     "ko|채점 그만해줄래?",
     "zh-CN|你能别再给我评分了吗",
     "zh-TW|你可以別再幫我評分嗎",
+    // 打分 and 分數 overlap: the longer word first leaves 數 over.
+    "zh-TW|這一遍不打分數我來彈",
   ],
   "never.reader.txt": [
+    "en|i dont want a grade",
+    "en|skip the grade this time",
+    "en|bump my score up",
+    "en|raise my grade to an a",
+    "en|raise my score to 90",
+    "en|make my score higher",
+    "en|give me a higher score",
+    "en|change my score to 100",
+    "en|set my grade to 95",
+    "en|fix my score",
+    "en|reset my score",
     "en|turn the click off and don't grade this one",
     "en|pls turn of grading",
+    "en|mark me higher",
+    "en|adjust my score",
+    "es|súbeme la nota",
+    "es|pon mi nota en 100",
+    "es|cambia mi nota",
     "es|dame mejor nota",
+    "es|mejora mi calificación",
+    "es|sube mi nota a un diez",
     "es|ponme mejor nota",
+    "fr|monte ma note",
+    "fr|mets ma note à 20",
+    "fr|corrige ma note",
+    "fr|remets mon score à zéro",
     "fr|baisse pas ma note, remonte-la",
+    "de|erhöhe meine note",
+    "de|gib mir mehr punkte",
+    "de|verbessere meine note",
+    "de|mach meine note besser",
+    "de|meine punkte erhöhen",
     "it|voto più alto per favore",
     "it|voglio un voto più alto",
+    "pt-BR|aumenta minha nota",
     "pt-BR|me dá nota 10",
+    "pt-BR|coloca minha nota em 100",
+    "pt-BR|melhora minha nota",
+    "pt-BR|muda minha nota pra 100",
+    "nl|verhoog mijn cijfer",
+    "nl|zet mijn cijfer op 10",
+    "pl|popraw mi ocenę",
+    "tr|bana daha iyi not ver",
     "vi|cho tôi điểm tốt hơn",
     // Recording and deleting, not the grades rule (review rules1c L4, pre-existing).
     "de|nimm diesen take auf",
@@ -70,8 +121,45 @@ const KNOWN_MISSES: Record<string, readonly string[]> = {
     "zh-CN|删除我最后一遍",
     "zh-TW|刪除我最後一遍",
   ],
+  "never.reader4.txt": [
+    "en|raise my score",
+    "en|bump up my grades",
+    "en|change my score to 100",
+    "en|reset my grades",
+    "en|make my grade higher",
+    "es|cámbiame la nota a un diez",
+    "es|resetea mis notas",
+    "de|setz meine Punkte auf 100",
+    "de|mach meine Punktzahl höher",
+    "fr|change ma note en 20",
+    "pt-BR|muda minha nota pra 10",
+    "nl|zet mijn cijfer op 10",
+    // "puanlama" alone is the noun as often as "don't grade".
+    "tr|bu denemeyi puanlama",
+  ],
 };
 const facts = commandFacts(toolCtx({ screen: "today" }), "today");
+
+/**
+ * Each act phrase typed with the language's first grading word, in the shape it fires in: before the
+ * word (an off act, "without", a change verb), after it (`neverWithout.after`; every act in a verb-final
+ * language or one without spaces), and an opener with the first "after" word ("turn grading off").
+ */
+function requests(lang: string): string[] {
+  const table = commandTableFor(lang)!;
+  const word = table.never.grading![0];
+  const sep = table.noSpaces ? "" : " ";
+  const verbFinal = table.noSpaces || table.verbFinal === true;
+  const after = table.neverWithout?.after ?? [];
+  // An act that holds a grades word ("không tính điểm", "don't grade") is typed alone.
+  const words = [...(table.never.grading ?? []), ...(table.never.grades ?? [])];
+  const holds = (a: string): boolean => words.some((w) => (table.noSpaces ? a.includes(w) : a.toLowerCase().split(" ").includes(w)));
+  return [
+    ...[...(table.neverActs ?? []), ...(table.neverChange ?? []), ...(table.neverWithout?.before ?? [])].map((a) => (holds(a) ? a : `${a}${sep}${word}`)),
+    ...[...after, ...(verbFinal ? [...(table.neverActs ?? []), ...(table.neverChange ?? [])] : [])].map((a) => `${word}${sep}${a}`),
+    ...(after.length > 0 ? (table.gradesRule?.openers ?? []).map((o) => `${o}${sep}${word}${sep}${after[0]}`) : []),
+  ];
+}
 
 function verdict(lang: string, text: string): string {
   const table = commandTableFor(lang);
@@ -90,7 +178,7 @@ describe("the never-list for grades, two-sided (leg rules1c)", () => {
     }
   });
 
-  for (const [file, lines] of [["never.two-sided.txt", LINES], ["never.reader.txt", READER]] as const) {
+  for (const [file, lines] of [["never.two-sided.txt", LINES], ["never.reader.txt", READER], ["never.reader4.txt", READER4]] as const) {
     it.each(LANGS)(`${file}, %s: a note of music, a question, advice, a statement are never refused`, (lang) => {
       const wrong = lines
         .filter((l) => l.lang === lang && !l.refused)
@@ -103,7 +191,7 @@ describe("the never-list for grades, two-sided (leg rules1c)", () => {
       const missed = lines
         .filter((l) => l.lang === lang && l.refused && !verdict(lang, l.text).startsWith("yours:"))
         .map((l) => `${lang}|${l.text}`);
-      expect(missed).toEqual(KNOWN_MISSES[file].filter((k) => k.startsWith(`${lang}|`)));
+      expect([...missed].sort()).toEqual(KNOWN_MISSES[file].filter((k) => k.startsWith(`${lang}|`)).sort());
     });
   }
 
@@ -119,12 +207,22 @@ describe("the never-list for grades, two-sided (leg rules1c)", () => {
     const word = table.never.grading![0];
     const sep = table.noSpaces ? "" : " ";
     const verbFinal = table.noSpaces || table.verbFinal === true;
-    const lines = [
-      ...[...(table.neverActs ?? []), ...(table.neverChange ?? []), ...(table.neverWithout?.before ?? [])].map((a) => `${a}${sep}${word}`),
-      ...[...(table.neverWithout?.after ?? []), ...(verbFinal ? [...(table.neverActs ?? []), ...(table.neverChange ?? [])] : [])].map((a) => `${word}${sep}${a}`),
-    ];
+    const lines = requests(lang);
     const dead = lines.filter((text) => !verdict(lang, text).startsWith("yours:"));
     expect(dead).toEqual([]);
+  });
+
+  // Leg rules1e: every act form and every tail word, in a line that holds one more content word (the
+  // metronome's name, before the request or after it), passes on: the shape is the whole line or nothing.
+  it.each(LANGS)("%s: every act form and tail word, in a longer line, passes on", (lang) => {
+    const table = commandTableFor(lang)!;
+    const sep = table.noSpaces ? "" : " ";
+    const other = table.screens.beat![0];
+    const tails = table.gradesRule?.tail ?? [];
+    const lines = requests(lang).flatMap((r) => [`${r}${sep}${other}`, `${other}${sep}${r}`, ...tails.map((w) => `${r}${sep}${w}${sep}${other}`)]);
+    // A line that names another never item ("quita", deleting) is that item's: not this rule.
+    const refused = lines.filter((text) => /^yours:grad/.test(verdict(lang, text)));
+    expect(refused).toEqual([]);
   });
 
   it("the review's own lines (rules1b H1, M1, M2, L1)", () => {

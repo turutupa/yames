@@ -151,9 +151,10 @@
   "gradesRule": {
     "leads": ["questa prova", "per questa prova", "puoi", "potresti", "fammi suonare"],
     "setTo": ["a"],
-    "tail": ["oggi", "questa volta", "stavolta", "per questa prova", "in questa prova", "per le mie prove", "per ora", "d'ora in poi", "più", "più alto", "migliore"],
+    "tail": ["oggi", "questa volta", "stavolta", "per questa prova", "in questa prova", "per questa take", "per oggi", "per le mie prove", "per ora", "d'ora in poi", "più", "più alto", "migliore"],
     "elision": ["l'", "d'", "un'", "dell'", "all'", "nell'", "com'", "cos'", "dov'", "c'"]
   },
+  "neverNot": ["togli la nota", "togli le note", "togliere la nota", "togliere le note"],
   "questions": [
     "perché", "perche", "cosa", "che", "che cosa", "come", "quando", "dove", "chi", "quale", "quali", "quanto", "quanta", "quanti", "quante",
     "cos'è", "cos'e", "com'è", "com'era", "dov'è", "puoi", "può", "potresti", "posso", "possiamo", "devo", "dovrei", "dobbiamo",

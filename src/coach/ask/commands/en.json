@@ -151,7 +151,7 @@
     "leads": ["can you", "could you", "would you", "will you", "let me play", "let me", "for this take", "this take", "play this one", "play this take", "play"],
     "openers": ["turn", "switch"],
     "setTo": ["to"],
-    "tail": ["today", "this time", "for this take", "this take", "for my takes", "my takes", "for this one", "on this one", "this one", "this", "for now", "from now on", "anymore", "any more", "for", "pls", "thx"]
+    "tail": ["today", "this time", "for this take", "this take", "for my takes", "my takes", "for this one", "on this one", "this one", "this", "take", "for now", "from now on", "anymore", "any more", "for", "pls", "thx"]
   },
   "questions": [
     "why", "what", "what's", "whats", "how", "when", "where", "who", "which", "whose",

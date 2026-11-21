@@ -282,8 +282,9 @@ function compileGrades(table: CommandTable, ns: boolean): GradesRule | null {
   // The whole line is read against a shape, so a single character is as safe as a word ("不打分", "评分关了").
   return {
     words,
-    offBefore: phrases([...table.neverActs, ...(table.neverWithout?.before ?? [])]),
-    offAfter: phrases([...table.neverActs, ...(table.neverWithout?.after ?? [])]),
+    // The on / off words too: turning grading on is grading consent ("włącz ocenianie", "включи оценивание").
+    offBefore: phrases([...table.neverActs, ...(table.neverWithout?.before ?? []), ...(table.onOff.on ?? []), ...(table.onOff.off ?? [])]),
+    offAfter: phrases([...table.neverActs, ...(table.neverWithout?.after ?? []), ...(table.onOff.on ?? []), ...(table.onOff.off ?? [])]),
     openers: phrases([...table.neverActs, ...(r.openers ?? [])]),
     change: phrases(table.neverChange),
     setTo: phrases(r.setTo),
@@ -574,7 +575,7 @@ function around(t: Toks, ps: Phrases, l: (x: Toks) => boolean, r: (x: Toks) => b
  * Punkte) counts only in (a), with `mine` beside it or nothing at all ("turn off my score", "sin nota").
  * A question, a second clause, any other content word: the line passes on.
  */
-function gradesRule(t: Toks, question: boolean, c: Compiled): NeverItem | null {
+function gradesRule(t: Toks, typed: Toks, question: boolean, c: Compiled): NeverItem | null {
   const g = c.grades;
   if (!g || question) return null;
   let u = splitElided(t, g.elision);
@@ -609,10 +610,12 @@ function gradesRule(t: Toks, question: boolean, c: Compiled): NeverItem | null {
       if (r.some((tok, i) => num(tok) !== null && mid(r.slice(0, i)) && around(r.slice(i + 1), g.setTo, (y) => y.length === 0, tail))) return yours;
     }
   }
-  // An act that holds the word, and nothing else ("don't grade me", "no me califiques esta toma", "採点しないで").
+  // An act that holds the word, and nothing else ("don't grade me", "no me califiques esta toma", "採点しないで");
+  // read on the line as typed too: vi "chấm điểm cho tôi" is an act, and "cho tôi" also a polite word.
+  const typedSplit = splitElided(typed, g.elision);
   for (const p of [...g.offBefore, ...g.change]) {
     const o = occurrences(p, g)[0];
-    if (o && around(u, [p], lone, numbered)) return otherNever(t, c) ?? o.id;
+    if (o && (around(u, [p], lone, numbered) || equals(typedSplit, p))) return otherNever(t, c) ?? o.id;
   }
   return null;
 }
@@ -1411,7 +1414,7 @@ export function routeCommand(text: string, table: CommandTable, facts: CommandFa
   if (t.length === 0) return NONE;
   // Grades and grading: a line that is nothing but the request (leg rules1e). Before the `notCommand`
   // check: "nâng điểm của tôi lên", "把我的分数提高" ask although "tôi" and "我" are `notCommand` words.
-  const asks = gradesRule(t, typed.question, c);
+  const asks = gradesRule(t, typed.toks, typed.question, c);
   if (asks) return { kind: "yours", item: asks };
   if (typed.question) return NONE;
   if (isQuestion(t, c)) return NONE;

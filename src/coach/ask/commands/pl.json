@@ -150,7 +150,7 @@
     "music": ["gryf", "gryfie", "gryfu", "próg", "progu", "progach", "struna", "struny", "strunie", "nuta", "nutę", "nuty", "akord", "ćwiczenie", "piosenka", "oktawa", "półton", "gama", "solo"],
     "leads": ["zagram ten take", "zagram to podejście", "zagram", "zagraj", "możesz", "ten take"],
     "setTo": ["na"],
-    "tail": ["dzisiaj", "dziś", "tym razem", "mnie", "w tym podejściu", "tego podejścia", "na razie", "od teraz", "więcej"]
+    "tail": ["dzisiaj", "dziś", "tym razem", "mnie", "w tym podejściu", "tego podejścia", "na dzisiaj", "na razie", "od teraz", "więcej"]
   },
   "questions": [
     "czy", "dlaczego", "czemu", "po co", "co", "jak", "jaki", "jaka", "jakie", "jakiego", "jaką", "jakim", "kiedy", "gdzie", "kto", "który", "która", "które",

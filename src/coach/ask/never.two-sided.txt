@@ -492,3 +492,61 @@
 = 我不再搶拍之後分數就變高了
 = 昨天的評分好像怪怪的
 = 我把節拍器關掉之後分數就掉了
+
+# rules1e: one "=" line for each tail word, act form and neverNot phrase this leg added, used about
+# music or in a longer line (router.never.test.ts also types every act form and tail word with one more
+# content word). Written by the leg.
+@lang en
+= stop the band, this take my score is fine
+= no grading makes me lazy anymore
+= from now on no grades means i practise less
+= turn the click off, the take with my score was good
+@lang es
+= sin nota más alta el solo suena mejor
+= quita la nota del final del riff
+= sube mi puntuación con más práctica
+@lang de
+= hör auf mich zu loben, spiel den Takt
+= ich will nicht bewertet werden, wenn ich übe, sagt mein Lehrer
+= keine Bewertung mehr nötig, spielen wir das Riff
+= die Bewertung ist nicht wichtig
+@lang fr
+= arrête de jouer la note fausse
+= je ne veux pas être évalué, dit mon élève, c'est normal
+= pas de note plus haute que le la
+@lang it
+= non voglio essere valutato ma voglio suonare meglio
+= smettila di darmi consigli sul voto, alza il tempo
+= togli la nota più alta dall'assolo
+@lang pt-BR
+= sem nota mais aguda no solo
+= não quero nota alta, quero tocar limpo
+= tira a nota repetida do riff
+@lang nl
+= geen beoordeling meer nodig, laten we spelen
+= zet de klik uit en verberg de tab
+@lang pl
+= nie chcę być oceniany przez innych, tylko grać
+= ukryj tabulaturę i daj mnie więcej czasu
+@lang ru
+= не хочу оценку больше чем за технику
+= выключи метроном, меня не волнует оценка
+@lang tr
+= puan artık önemli değil, sadece çal
+= notumu bugün için merak ediyorum
+@lang vi
+= nốt này nghe sai quá
+= nốt kia nghe lạ khi chơi nhanh
+= tăng điểm của tôi lên bằng cách tập chậm
+@lang ja
+= 採点なしでもう一度弾く練習をしたい
+= 点数を気にせず弾く
+@lang ko
+= 점수 없이 연습할래 아니면 템포를 올릴까
+= 점수 신경 안 쓰고 할게 대신 루프 켜줘
+@lang zh-CN
+= 不打分的时候我来弹得更放松
+= 关于评分的问题练习之后再说
+@lang zh-TW
+= 不打分的時候我來彈得更放鬆
+= 關於評分的問題練習之後再說

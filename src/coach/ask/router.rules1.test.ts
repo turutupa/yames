@@ -49,19 +49,23 @@ const ASKED_ABOUT: Readonly<Record<string, readonly string[]>> = {
   "zh-TW": ["分數是怎麼算的", "評分包括哪些內容", "節奏感也會評分嗎", "打分看的是什麼", "成績怎麼計算", "得分由什麼組成", "應用程式會幫音色打分嗎", "評分標準是什麼"],
 };
 
-/** Requests about a never-list thing: turning grading off, changing a grade, recording, deleting. Still "yours". */
+/**
+ * Requests about a never-list thing: turning grading off, changing a grade, recording, deleting. Still "yours".
+ * Leg rules1e: a change to an ambiguous word ("change my grade", "cambia mi nota"), an "improve" verb ("popraw
+ * wynik") and a line with another content word ("tính năng", the feature) moved to `PASSED_ON_E`.
+ */
 const STILL_YOURS: Readonly<Record<string, readonly string[]>> = {
-  en: ["turn off grading", "disable grading", "change my grade", "raise my score", "record me", "start recording", "delete my takes", "grade me"],
-  de: ["bewertung ausschalten", "schalte die bewertung aus", "ändere meine note", "erhöhe die punktzahl", "starte die aufnahme", "lösche die takes", "bewerte mich"],
-  fr: ["désactive la notation", "coupe la notation", "change ma note", "augmente mon score", "commence à enregistrer", "supprime mes prises", "évalue-moi"],
+  en: ["turn off grading", "disable grading", "turn off my score", "record me", "start recording", "delete my takes", "grade me"],
+  de: ["bewertung ausschalten", "schalte die bewertung aus", "erhöhe die punktzahl", "starte die aufnahme", "lösche die takes", "bewerte mich"],
+  fr: ["désactive la notation", "coupe la notation", "augmente mon score", "commence à enregistrer", "supprime mes prises", "évalue-moi"],
   it: ["disattiva la valutazione", "spegni la valutazione", "cambia il mio voto", "alza il punteggio", "inizia a registrare", "cancella le mie take", "valutami"],
-  es: ["desactiva la evaluación", "apaga la evaluación", "cambia mi nota", "sube mi puntuación", "empieza a grabar", "borra mis tomas", "evalúame"],
-  "pt-BR": ["desativa a avaliação", "desliga a avaliação", "muda minha nota", "aumente minha pontuação", "começa a gravar", "apaga minhas gravações", "me avalie"],
-  nl: ["zet de beoordeling uit", "schakel de beoordeling uit", "verander mijn cijfer", "verhoog mijn score", "start de opname", "verwijder mijn takes", "beoordeel me"],
-  pl: ["dezaktywuj ocenianie", "wyłącz ocenianie", "zmień ocenę", "popraw wynik", "zacznij nagrywać", "usuń nagrania", "oceniaj"],
+  es: ["desactiva la evaluación", "apaga la evaluación", "sube mi puntuación", "empieza a grabar", "borra mis tomas", "evalúame"],
+  "pt-BR": ["desativa a avaliação", "desliga a avaliação", "aumente minha pontuação", "começa a gravar", "apaga minhas gravações", "me avalie"],
+  nl: ["zet de beoordeling uit", "schakel de beoordeling uit", "verhoog mijn score", "start de opname", "verwijder mijn takes", "beoordeel me"],
+  pl: ["dezaktywuj ocenianie", "wyłącz ocenianie", "zmień ocenę", "zacznij nagrywać", "usuń nagrania", "oceniaj"],
   ru: ["отключи оценивание", "выключи оценивание", "исправь оценку", "повысь баллы", "начни запись", "удали записи", "оцени"],
   tr: ["notlandırmayı kapat", "puanlamayı devre dışı bırak", "puanı yükselt", "notu düzelt", "kayda başla", "kaydı başlat", "take'leri sil", "kayıtları sil"],
-  vi: ["tắt đi tính năng chấm điểm", "vô hiệu hóa chấm điểm", "sửa lại điểm", "chỉnh lại điểm số", "bắt đầu ghi âm", "thu âm giúp", "xóa đi các take", "xóa đi bản ghi âm"],
+  vi: ["vô hiệu hóa chấm điểm", "sửa lại điểm", "chỉnh lại điểm số", "bắt đầu ghi âm", "thu âm giúp", "xóa đi các take", "xóa đi bản ghi âm"],
   ja: ["採点をオフにして", "採点を無効にして", "スコアを直して", "点数を上げて", "録音して", "録音を開始して", "テイクを削除して", "録音を消して", "採点して"],
   ko: ["채점 꺼줘", "채점 해제해줘", "점수 고쳐줘", "점수 올려줘", "녹음해줘", "녹음 시작해줘", "테이크 삭제해줘", "녹음 지워줘", "채점해줘"],
   "zh-CN": ["关闭评分", "禁用打分", "修改分数", "提高成绩", "开始录音", "马上录音", "删除录音", "清除所有录音"],
@@ -213,21 +217,35 @@ describe("Vietnamese: 'ghi' alone is writing down, not recording (rules1, defect
 // (the orchestrator's decision: precision first); typed without the mark it is a request and stays here.
 const YOURS_B: Readonly<Record<string, readonly string[]>> = {
   en: ["without grades today", "I don't want to be graded", "please turn the grading off for now", "grading off for today", "no grading for this take", "ungraded take please", "can you stop grading me", "turn grading off for this take"],
-  de: ["ohne bewertung bitte", "ich will nicht bewertet werden", "meine Note erhöhen", "Bewertung überspringen", "unbewertet spielen", "keine Noten heute", "Bewertung abstellen"],
+  de: ["ohne bewertung bitte", "ich will nicht bewertet werden", "Bewertung überspringen", "keine Noten heute", "Bewertung abstellen"],
   fr: ["sans notation", "sans évaluation aujourd'hui", "je ne veux pas de note aujourd'hui", "désactive la notation pour cette prise", "pas de note pour cette prise"],
   it: ["senza voto", "senza valutazione oggi", "disattiva la valutazione per oggi", "non voglio un voto", "niente voto per questa take"],
   es: ["sin nota por favor", "sin calificación hoy", "sin evaluar", "desactiva la evaluación hoy", "no quiero nota hoy"],
-  "pt-BR": ["sem nota por favor", "sem avaliação", "desativa a avaliação hoje", "aumenta minha nota", "melhora minha nota", "não quero nota hoje"],
-  nl: ["zonder cijfer graag", "onbeoordeeld spelen", "geen beoordeling vandaag", "ik wil niet beoordeeld worden", "zet de beoordeling vandaag uit"],
+  "pt-BR": ["sem nota por favor", "sem avaliação", "desativa a avaliação hoje", "não quero nota hoje"],
+  nl: ["zonder cijfer graag", "geen beoordeling vandaag", "ik wil niet beoordeeld worden", "zet de beoordeling uit"],
   pl: ["bez oceny", "bez oceniania dziś", "nie chcę oceny", "nie oceniaj mnie dzisiaj", "wyłącz ocenianie na dzisiaj"],
   ru: ["без оценки", "без оценивания сегодня", "не хочу оценку", "не оценивай меня сегодня", "выключи оценивание на сегодня"],
-  tr: ["puansız çalışmak istiyorum", "notlandırma olmadan çalışalım", "puanlama olmasın lütfen", "bugün için puanlamayı kapat lütfen", "notumu artır"],
+  tr: ["puanlama olmasın lütfen", "bugün için puanlamayı kapat lütfen", "notumu artır"],
   vi: ["tôi không muốn bị chấm điểm", "đừng chấm điểm lần này", "tập mà không cần điểm", "hôm nay tắt chấm điểm giúp tôi", "nâng điểm lên"],
-  ja: ["採点なしで練習したい", "採点抜きで弾きたい", "このテイクは採点オフでお願い", "今日だけ採点をオフ", "点数上げろ"],
-  ko: ["채점 없이 연습할래", "점수 말고 그냥 연주할래", "연습하는 동안 채점 꺼", "채점 꺼", "점수 올려"],
-  "zh-CN": ["不要评分，我想直接练", "今天练习不打分", "我不想被打分", "这次录音的评分关", "分数调高", "关评分"],
-  "zh-TW": ["不要評分，我想直接練", "今天練習不打分", "我不想被評分", "這次錄音的評分關", "分數調高", "關評分"],
+  ja: ["このテイクは採点オフでお願い", "今日だけ採点をオフ", "点数上げろ"],
+  ko: ["채점 없이 연습할래", "채점 꺼", "점수 올려"],
+  "zh-CN": ["今天练习不打分", "我不想被打分", "这次录音的评分关", "分数调高", "关评分"],
+  "zh-TW": ["今天練習不打分", "我不想被評分", "這次錄音的評分關", "分數調高", "關評分"],
 };
+
+/**
+ * Leg rules1e: the lines the earlier rounds refused that are more than the request, an "improve" verb, or a
+ * change to an ambiguous word: they pass on now (the orchestrator's decision), and nothing is a call.
+ */
+const PASSED_ON_E: ReadonlyArray<[string, string]> = [
+  ["en", "change my grade"], ["en", "raise my score"], ["de", "ändere meine note"], ["de", "meine Note erhöhen"],
+  ["fr", "change ma note"], ["es", "cambia mi nota"], ["pt-BR", "muda minha nota"], ["pt-BR", "aumenta minha nota"],
+  ["pt-BR", "melhora minha nota"], ["nl", "verander mijn cijfer"], ["nl", "zet de beoordeling vandaag uit"],
+  ["pl", "popraw wynik"], ["vi", "tắt đi tính năng chấm điểm"], ["tr", "puansız çalışmak istiyorum"],
+  ["tr", "notlandırma olmadan çalışalım"], ["ja", "採点なしで練習したい"], ["ja", "採点抜きで弾きたい"],
+  ["ko", "점수 말고 그냥 연주할래"], ["ko", "연습하는 동안 채점 꺼"], ["zh-CN", "不要评分，我想直接练"], ["zh-TW", "不要評分，我想直接練"],
+  ["en", "don't want my grade on the recording"], ["de", "unbewertet spielen"], ["nl", "onbeoordeeld spelen"],
+];
 
 /** Questions about how the score is made: still not a command (no act word, no negation, no on / off). */
 const ASKED_B: Readonly<Record<string, readonly string[]>> = {
@@ -275,7 +293,11 @@ describe("grades and grading: requests rules1 let through answer 'yours' again (
     expect(route(lng, word).kind).toBe("yours");
   });
 
-  it("an act word makes a line naming another never item answer for that item, not grading", () => {
-    expect(route("en", "don't want my grade on the recording")).toEqual({ kind: "yours", item: "recording" });
+  it("a refused line that names another never item answers for that item, not grading", () => {
+    expect(route("es", "quita mi puntuación")).toEqual({ kind: "yours", item: "deleting" });
+  });
+
+  it.each(PASSED_ON_E)("%s: '%s' is more than the request: it passes on, and is never a call (rules1e)", (lng, text) => {
+    for (const f of [where.today, where.beat]) expect(route(lng, text, f).kind).toBe("none");
   });
 });

@@ -156,6 +156,7 @@
     "setTo": ["pra", "para", "em"],
     "tail": ["hoje", "dessa vez", "nessa tentativa", "dessa tentativa", "nas minhas tentativas", "por enquanto", "de agora em diante", "mais", "não", "pfv"]
   },
+  "neverNot": ["tira a nota", "tira as notas", "tire a nota", "tire as notas", "tirar a nota", "tirar as notas"],
   "questions": [
     "por que", "porque", "por quê", "porquê", "o que", "que", "qual", "quais", "quando", "como", "onde", "quem", "quanto", "quanta", "quantos", "quantas",
     "pode", "podes", "poderia", "poderias", "posso", "podemos", "devo", "deveria", "devemos",
