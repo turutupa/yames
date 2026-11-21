@@ -25,4 +25,14 @@ jobs `coach-inst1c-*`.
 
 ## Gates
 
-(filled in below as they run)
+After `git merge coach` (pol3a, tc3, rtx4: no conflict). On the RTX, commit d6215d21:
+
+- tsc PASS; vitest PASS (52088 passed, 10 skipped, 6.8 min).
+- DGX, the six touched files before the merge (job 1724): 229 passed; two unhandled rejections from the new
+  wiring test's teardown (the songs' shelf seeding after the environment closed), fixed by a settle in `afterEach`.
+- build and layout, first try: FAIL without running ("HEAD is not d6215d21 and it cannot be checked out here"): another
+  leg's sync (41e568ef) took the RTX clone between this batch's jobs; resubmitted (build, layout-1, layout-2; the
+  repeated tsc and vitest cancelled): build PASS (0.4 min); layout shard 1 PASS (189 passed, 8.7 min), shard 2 PASS
+  (188 passed, 6.6 min), specs reminder today-line firstrun coach-settings settings short-window phone-learning.
+- Locales: one sonnet translator, one sonnet second reader (changed zh-CN, zh-TW: "this time" dropped). Native read
+  wanted: ru savedBass (long), ko "설정에서는", pl / tr slightly stiff, ja 聞き取り.
