@@ -104,6 +104,7 @@ def main():
     ap.add_argument("--ckpt", required=True)
     ap.add_argument("--out", required=True, type=pathlib.Path, help="prefix: writes <out>.md and <out>.json")
     ap.add_argument("--hammer", action="store_true")
+    ap.add_argument("--chain", default=None, help="put every take through this capture chain (factory/chains.py kind; seed fixed per file)")
     a = ap.parse_args()
     t0 = time.time()
     run = Runner(a.ckpt)
@@ -132,6 +133,13 @@ def main():
             continue
         pl = files[fn]["player_id"]
         y = read_22k(wavs[fn])
+        if a.chain:
+            import zlib
+
+            from tools.ml.factory import chains
+
+            rng = np.random.default_rng((zlib.crc32(fn.encode()), chains.KINDS.index(a.chain)))
+            y = chains.apply(y.astype(np.float64), 22050, chains.draw(rng, a.chain))
         on = np.array([round(s * 22050 / 48000) for s, *_ in notes])
         pr = run.probs(windows(y, on, run.t1.PRE, run.t1.WINDOW))
         am, mx = pr.argmax(1), pr.max(1)

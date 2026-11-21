@@ -29,13 +29,18 @@ import torch
 import torch.nn.functional as F
 
 from .. import t1
-from ..factory import store
+from ..factory import chains, store
 from ..factory.takes import CLASSES
 
 MODELS = pathlib.Path(os.environ.get("YAMES_ML_MODELS", pathlib.Path.home() / "projects/.models/yames-ml"))
 SETS = ("synth-v1", "techs-v1", "egipt-v1")  # the first is synthetic, the rest real recordings
 NEAR = 0.040
 JITTER = 0.012
+# capture-chain augmentation (t1c): a recording that went straight in (a DI) may be put through any microphone-like
+# chain; one that is already a microphone only through those that go on top of one (`chains.MIC_SAFE`)
+AUG_KINDS = ("laptop_mic", "phone_mic", "phone_agc", "laptop_noisy", "laptop_reverb", "bt")
+DI_KINDS = ("di", "di_gain", "real_di")
+CTX = int(0.5 * store.RATE)  # audio before the window the chain runs over (room tail, AGC settling)
 
 
 def onsets(reader: store.Reader, split: str):
@@ -61,12 +66,16 @@ def onsets(reader: store.Reader, split: str):
 
 
 class Onsets(torch.utils.data.Dataset):
-    def __init__(self, split: str, length: int, seed: int, real: float = 0.3, balanced: bool = True, sets=SETS):
+    def __init__(self, split: str, length: int, seed: int, real: float = 0.3, balanced: bool = True, sets=SETS, aug: float = 0.0, through: str | None = None):
+        """`aug`: share of training examples put through a random capture chain (on top of the one they were
+        recorded through). `through`: evaluation only, every row from a DI recording, put through that chain kind
+        with a seed fixed per row (rows from other recordings are dropped)."""
+        self.aug, self.through = aug, through
         self.sets = tuple(sets)
         self.readers = [store.Reader(s) for s in self.sets]
         self.rows = []  # (set, item, t, cls)
         for k, r in enumerate(self.readers):
-            self.rows += [(k, i, t, c) for i, t, c in onsets(r, split)]
+            self.rows += [(k, i, t, c) for i, t, c in onsets(r, split) if through is None or r.items[i]["chain"].get("kind") in DI_KINDS]
         cls = np.array([r[3] for r in self.rows])
         src = np.array([r[0] for r in self.rows])
         self.pool = {(c, k): np.flatnonzero((cls == c) & (src == k)) for c in range(len(CLASSES)) for k in range(len(self.sets))}
@@ -76,18 +85,35 @@ class Onsets(torch.utils.data.Dataset):
         return self.length if self.balanced else len(self.rows)
 
     def chain(self, row):
+        if self.through:
+            return "via_" + self.through
         return self.readers[row[0]].items[row[1]]["chain"].get("kind", "?")
 
-    def window(self, row, shift: float, gain: float):
+    def window(self, row, shift: float, gain: float, rng=None):
         k, i, t, c = row
         r = self.readers[k]
         it = r.items[i]
         s0 = int(round((t + shift) * store.RATE)) - t1.PRE
-        a, b = max(0, s0), min(it["samples"], s0 + t1.WINDOW)
-        x = np.zeros(t1.WINDOW, np.float32)
+        kinds = []
+        if self.through:
+            rng = np.random.default_rng((k, i, int(round(t * 1000)), AUG_KINDS.index(self.through)))
+            kinds = [self.through]
+        elif rng is not None and rng.random() < self.aug:
+            kind = it["chain"].get("kind", "?")
+            kinds = [str(rng.choice(AUG_KINDS if kind in DI_KINDS else chains.MIC_SAFE))]
+            if rng.random() < 0.25:  # a second one on top: a phone's AGC in a reverberant room, a headset in noise
+                kinds.append(str(rng.choice(chains.MIC_SAFE)))
+        pre = CTX if kinds else 0
+        a, b = max(0, s0 - pre), min(it["samples"], s0 + t1.WINDOW)
+        x = np.zeros(t1.WINDOW + pre, np.float32)
         if b > a:
-            x[a - s0:b - s0] = r.audio[it["offset"] + a:it["offset"] + b].astype(np.float32) / 32768.0
-        return torch.from_numpy(x * gain), c
+            x[a - s0 + pre:b - s0 + pre] = r.audio[it["offset"] + a:it["offset"] + b].astype(np.float32) / 32768.0
+        if kinds and np.any(x):
+            y = x.astype(np.float64)
+            for kind in kinds:
+                y = chains.apply(y, store.RATE, chains.draw(rng, kind))
+            x = y[pre:].astype(np.float32)
+        return torch.from_numpy(np.ascontiguousarray(x[-t1.WINDOW:]) * gain), c
 
     def __getitem__(self, idx):
         if not self.balanced:
@@ -97,7 +123,7 @@ class Onsets(torch.utils.data.Dataset):
         real = [k for k in range(1, len(self.sets)) if len(self.pool[(c, k)])]
         k = int(rng.choice(real)) if real and (rng.random() < self.real or not len(self.pool[(c, 0)])) else 0
         row = self.rows[int(rng.choice(self.pool[(c, k)]))]
-        return self.window(row, float(rng.uniform(-JITTER, JITTER)), float(rng.uniform(0.25, 1.0)))
+        return self.window(row, float(rng.uniform(-JITTER, JITTER)), float(rng.uniform(0.25, 1.0)), rng)
 
 
 def confusion(model, ds, dev, batch=512, workers=6, limit=None):
@@ -151,6 +177,8 @@ def main():
     ap.add_argument("--workers", type=int, default=7)
     ap.add_argument("--eval-every", type=int, default=2000)
     ap.add_argument("--eval", action="store_true")
+    ap.add_argument("--aug", type=float, default=0.0, help="share of training examples put through a random capture chain")
+    ap.add_argument("--init", default=None, help="start from this run's weights (not its optimiser)")
     a = ap.parse_args()
     out = MODELS / a.run
     out.mkdir(parents=True, exist_ok=True)
@@ -165,6 +193,10 @@ def main():
         model.net.load_state_dict(s["net"]); opt.load_state_dict(s["opt"]); step = s["step"]
         if not a.eval:
             print("resumed at step", step, flush=True)
+    elif a.init and not a.eval:
+        s = torch.load(str(MODELS / a.init / "ckpt.pt"), map_location=dev, weights_only=False)
+        model.net.load_state_dict(s["net"])
+        print("initialised from", a.init, "step", s["step"], flush=True)
 
     if a.eval:
         model.eval()
@@ -173,6 +205,14 @@ def main():
             ds = Onsets(split, 0, 0, balanced=False)
             if ds.rows:
                 res[split] = confusion(model, ds, dev, workers=a.workers, limit=60000)
+            # the same held-out and validation recordings, each DI put through every microphone-like chain
+            # (fixed seeds, the same for every run): real legato through a phone
+            for kind in AUG_KINDS:
+                ds = Onsets(split, 0, 0, balanced=False, sets=("synth-v1", "egipt-v1") if split == "val" else ("egipt-v1",), through=kind)
+                if ds.rows:
+                    got = confusion(model, ds, dev, workers=a.workers, limit=20000)
+                    for part in ("conf", "sure"):
+                        res[split][part].update({key: v for key, v in got[part].items() if not key.endswith("|all")})
         json.dump({"step": step, "classes": CLASSES, **res}, open(out / "eval.json", "w"))
         for split in res:
             for key in sorted(res[split]["conf"]):
@@ -188,7 +228,7 @@ def main():
 
     stop = {"now": False}
     signal.signal(signal.SIGTERM, lambda *_: stop.update(now=True))
-    train = Onsets("train", a.eval_every * a.batch, a.seed, real=a.real, sets=a.sets.split(","))
+    train = Onsets("train", a.eval_every * a.batch, a.seed, real=a.real, sets=a.sets.split(","), aug=a.aug)
     val = Onsets("val", 0, 0, balanced=False)
     t0 = time.time()
     log = open(out / "train.jsonl", "a")
