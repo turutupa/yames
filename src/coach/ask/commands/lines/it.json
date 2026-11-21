@@ -36,6 +36,7 @@
     { "id": "followPath", "text": "segui il percorso blues", "args": { "path": "blues" } }
   ],
   "nearMissNone": [
+    "mostra il mio punteggio",
     "mostra i miei voti",
     "perché ero in ritardo?",
     "perché ero in ritardo a 80",
@@ -83,7 +84,6 @@
     ["scarica il modello", "model"],
     ["smetti di seguire blues", "unfollowing"],
     ["usa un altro microfono", "input"],
-    ["mostra il mio punteggio", "grades"],
     ["elimina tutte le take", "deleting"]
   ],
   "notes": "Da controllare per un madrelingua: la nota 'la' è anche un articolo, quindi la tonica si scrive con la lettera (a, c#, d diesis); 'voto/voti' sono nella lista di ciò che è tuo; 'no' vale come negazione, non come 'disattivo' (si usa disattivo/spento/off); 'prova' (test out) e 'suona' (start) sono i verbi più brevi accettati. Second reader: added 12 nearMissNone lines (past, complaints, dropped subject, 'senza accelerare', 'il tempo accelera da solo') and 3 nearMissYours (microfono, punteggio, elimina tutte le take); none routed, so the table is unchanged. The dozen read as natural."

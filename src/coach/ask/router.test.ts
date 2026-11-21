@@ -139,7 +139,8 @@ const NEAR_MISSES_YOURS: ReadonlyArray<[string, string]> = [
   ["grade me", "grading"],
   ["stop grading", "grading"],
   ["open grading settings", "grading"],
-  ["show my grades", "grades"],
+  // Leg rules1d: "show my grades" asks to see them, not to change them: it passes on now (review rules1c L2).
+  ["hide my grades", "grades"],
   ["set my score to 100", "grades"],
   ["download the model", "model"],
   ["load the qwen model", "model"],
@@ -180,7 +181,10 @@ describe("the near-miss table: a wrong action is the failure that matters", () =
             // A grades / grading line with an act word asks whatever its shape (rules1b): "slow it down ungraded".
             const asks = askedAbout.has(item) && acted(text);
             const expected = !asks && (sentence || (askedAbout.has(item) && verbId === "explain" && !acted(word))) ? "none" : "yours";
-            expect(route(text, facts.beat).kind, text).toBe(expected);
+            // Leg rules1d: a grades word after any verb is narrow now ("play the score", "show my grades" pass
+            // on); `router.never.test.ts` holds the requests. Never a call either way.
+            if (askedAbout.has(item)) expect(["none", "yours"], text).toContain(route(text, facts.beat).kind);
+            else expect(route(text, facts.beat).kind, text).toBe(expected);
           }
         }
       }
