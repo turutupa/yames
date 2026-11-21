@@ -12,6 +12,7 @@ import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { useSession, __resetHistoryNoticeForTests } from "./useSession";
 import { __resetCoachLoaderForTests } from "./coachLoader";
+import { __resetAskStoreForTests, getAskState } from "../containers/coach/askStore";
 import { mockInvoke, setInvokeResponse } from "../test/mocks";
 import type { SessionReport } from "../types";
 
@@ -76,11 +77,13 @@ describe("whose feed it is", () => {
   beforeEach(() => {
     __resetCoachLoaderForTests();
     __resetHistoryNoticeForTests();
+    __resetAskStoreForTests();
     setInvokeResponse("save_session", () => "stored");
   });
   afterEach(() => {
     __resetCoachLoaderForTests();
     __resetHistoryNoticeForTests();
+    __resetAskStoreForTests();
   });
 
   it("a session that heard nothing posts no end card", async () => {
@@ -103,7 +106,7 @@ describe("whose feed it is", () => {
       await result.current.startSession({ quiet: true });
     });
     expect(result.current.active).toBe(true);
-    expect(result.current.cardOpen).toBe(false);
+    expect(getAskState().open).toBe(false);
     expect(result.current.messages).toEqual([]);
     await act(async () => {
       await result.current.endSession();
@@ -132,14 +135,16 @@ describe("whose feed it is", () => {
     expect(result.current.messages.some((m) => m.type === "session-start")).toBe(false);
   });
 
-  it("the player's own session still greets and still ends with its report", async () => {
+  it("the player's own session (Listen) opens no panel, greets nobody and still ends with its report", async () => {
     setInvokeResponse("get_final_session_report", () => REPORT);
     const { result } = renderSession();
     await act(async () => {
       await result.current.startSession();
     });
-    expect(result.current.cardOpen).toBe(true);
-    expect(result.current.messages.some((m) => m.type === "session-start")).toBe(true);
+    // Listen turned on (DESIGN 7, leg c2a2): no panel, no feed, no greeting;
+    // the line and the note under the stage read the messages.
+    expect(getAskState().open).toBe(false);
+    expect(result.current.messages.some((m) => m.type === "session-start")).toBe(false);
     await act(async () => {
       await result.current.endSession();
     });

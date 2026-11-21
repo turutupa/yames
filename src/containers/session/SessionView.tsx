@@ -9,17 +9,16 @@ import { heardRecap, heardSince } from "../../jam/heard";
 import type { HeardKeyName } from "../../jam/heard";
 import { useEffect, useRef, useState } from "react";
 import { useFitOneLine, useFitScale } from "./hooks/useFitOneLine";
+import { setCoachSessionBusy } from "../../hooks/coachLoadGate";
 import { useTranslation } from "react-i18next";
 import {
   barLine,
-  barStrip,
   decidingCheck,
   displayBar,
   displayValue,
   metricKey,
   notCaughtHint,
   reasonLine,
-  takeLine,
 } from "../../session/coachWords";
 import type { BarCheck } from "../../session/grade";
 import { EDGE_MINUTES, planSession } from "../../session/planner";
@@ -36,7 +35,21 @@ import {
 } from "../../session/runner";
 import type { TakeOutcome } from "../../session/runner";
 import { PORTRAIT_PHONE_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
-import { AskStart, CoachLine, ReadyInput, TempoNudges, bigLabel, startButton, takeCanStart, timedHowKey } from "./parts";
+import { AskStart, LoopButton, ReadyInput, TempoNudges, bigLabel, startButton, takeCanStart, timedHowKey } from "./parts";
+import { TakeOrder } from "../coach/CoachLine";
+import {
+  CoachAnswerLine,
+  ReadyNote,
+  RecapLine,
+  ResultNote,
+  SessionAsk,
+  UngradedNote,
+  takeOrderText,
+  useNextCue,
+  useNoCatchVoice,
+} from "./SessionCoach";
+import { askCoach } from "../coach/askStore";
+import { IS_MOBILE } from "../../platform";
 import { RunwayTakeScreen, isTheoryTake } from "./highway/RunwayTake";
 import { categoryTagKey } from "../../session/kind";
 import { KeyChooser } from "./practice/KeyChooser";
@@ -57,8 +70,8 @@ import type { TimingMark } from "../songs/review/marks";
 import type { BeatPosition } from "../../songs/position";
 import type { NeckKind, NeckView } from "../../stage3d/api";
 import { lineText } from "./lineText";
+import { loopTitleLine } from "../../coach/loopLine";
 import { exerciseWords, plannedPurpose } from "../../session/exerciseWords";
-import { readyHonestLineKey } from "../../session/caveats";
 import { ContextLine, StepTag, rise, stepTitle } from "./TodayView";
 import { roleKey } from "./todayPlan";
 import { factsOf } from "../../session/progress";
@@ -67,6 +80,7 @@ import { totalsFrom } from "./ProgressView";
 import type { MainView } from "../main-window/MainHeader";
 import { LeaveSessionDialog } from "./LeaveSessionDialog";
 import { LiveLevelBars } from "../../components/LiveLevelBars";
+import { CoachGlyph } from "../coach/CoachGlyph";
 import "../../styles/session.css";
 
 const WHOLE: NeckView = { kind: "whole" };
@@ -103,6 +117,8 @@ function SessionBar({
   listening,
   hasSignal,
   onTestInput,
+  onAsk,
+  askLater = false,
 }: {
   session: SessionRun;
   /** "Skip this" on a Take's ready screen (UX audit TODAY-2), with its key. */
@@ -113,6 +129,10 @@ function SessionBar({
   listening: boolean;
   hasSignal: boolean;
   onTestInput: () => void;
+  /** Ask's pill (leg c2a1). Absent while a Take runs: nothing of Ask then. */
+  onAsk?: () => void;
+  /** The Ask key was pressed during this Take: one static label instead. */
+  askLater?: boolean;
 }) {
   const { t } = useTranslation();
   const { run, actions } = session;
@@ -206,7 +226,26 @@ function SessionBar({
           {skipKey && <kbd>{skipKey}</kbd>}
         </button>
       )}
+      {askLater ? (
+        <span className="session-coach-ask-later" role="status" data-testid="session-coach-ask-later">
+          {t("ask.later")}
+        </span>
+      ) : (
+        onAsk && <AskPill onAsk={onAsk} />
+      )}
     </div>
+  );
+}
+
+/** Ask, from the Session (leg c2a1): an outlined pill, the coach's colour on its glyph only. */
+function AskPill({ onAsk }: { onAsk: () => void }) {
+  const { t } = useTranslation();
+  return (
+    // Not `session-ask`: that is the grading question's block (parts.tsx).
+    <button type="button" className="session-coach-ask" onClick={onAsk} data-testid="session-coach-ask">
+      <CoachGlyph size={15} />
+      {t("ask.button")}
+    </button>
   );
 }
 
@@ -403,6 +442,93 @@ function TimingStrip({ deviations }: { deviations: readonly number[] }) {
   );
 }
 
+/** P1's "Up to N BPM": the rung the pass would have gone to, one tap away. */
+function UpToButton({ session }: { session: SessionRun }) {
+  const { t } = useTranslation();
+  const { big } = session;
+  if (big.kind !== "again" || !big.onceMore) return null;
+  return (
+    <button className="session-secondary" onClick={session.actions.upTo} data-testid="session-up-to">
+      {t("session.result.upTo", { bpm: big.onceMore.up })}
+    </button>
+  );
+}
+
+/**
+ * A loop (DESIGN 4.2, "Loop a bar"): the bar or two on repeat, slow, with its
+ * own Slower and Faster, the early / late strip when it is graded, and one
+ * button to stop it. Nothing here is graded or kept.
+ */
+function LoopScreen({
+  session,
+  beat,
+  isPlaying,
+  viewKey,
+}: {
+  session: SessionRun;
+  beat: PracticeBeat | null;
+  isPlaying: boolean;
+  viewKey: string;
+}) {
+  const { t } = useTranslation();
+  const { run, loopPlan, live, big, actions } = session;
+  const loop = run.loop;
+  if (!loop || !loopPlan) return null;
+  const view = session.practiceView;
+  // The strip only when something is listening: with grading off nothing is
+  // said about the playing, not even a dot.
+  const graded = !run.ungraded;
+  const countingIn = isPlaying && !!beat?.songCountIn;
+  const picture =
+    view === "tab" ? (
+      <PracticeTab take={loopPlan} running beat={beat} playing={isPlaying} loopTicks={takeTicks(loopPlan)} />
+    ) : view === "runway" ? (
+      <Runway take={loopPlan} beat={beat} playing={isPlaying} lights={NO_LIGHTS} />
+    ) : (
+      <NeckInstruction
+        take={loopPlan}
+        running
+        beat={beat}
+        playing={isPlaying}
+        theory={isTheoryTake(session)}
+        className="session-practice-hero"
+      />
+    );
+  return (
+    <div className="session-body" data-testid="session-loop-screen" data-phase={run.phase} data-view={view}>
+      <PracticeHead
+        kick={t("session.loop.kick")}
+        title={lineText(t, loopTitleLine(loop))}
+        aside={<PracticeViewSwitch view={view} onChange={session.setPracticeView} locked={false} keyLabel={viewKey} />}
+        meta={
+          <>
+            <MetaTempo bpm={loop.bpm} onSlower={actions.slower} onFaster={actions.faster} slowerKey="↓" fasterKey="↑" />
+            {graded && (
+              <span className="session-row session-live practice-live" data-testid="session-loop-strip">
+                <TimingStrip deviations={live.deviations} />
+              </span>
+            )}
+          </>
+        }
+        status={countingIn ? t("session.run.countIn") : null}
+        statusTone="live"
+      />
+      {picture}
+      <div className="practice-foot">
+        <span className="practice-note" data-testid="session-loop-how">
+          {t(graded ? "session.loop.how" : "session.loop.howUngraded")}
+        </span>
+        <span className="practice-grow" />
+        <div className="practice-go" data-testid="practice-go">
+          <button className="session-big" data-size="mid" onClick={actions.go} data-testid="session-big">
+            {bigLabel(big, t)}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** One line for each thing the pedal does, so nobody has to remember. */
 function PedalCard() {
   const { t } = useTranslation();
@@ -461,6 +587,9 @@ function TakeScreen({
     isPlaying,
     view: session.practiceView,
   });
+  const howRef = useRef<HTMLDetailsElement>(null);
+  // The cue for this Take: the ready note's headline and the running order, one sentence.
+  const cue = useNextCue(session);
   if (!exercise || !take || !step) return null;
 
   const pathTitle = session.paths.find((p) => p.id === take.pathId);
@@ -469,28 +598,37 @@ function TakeScreen({
   const scored = live.heard + live.missed;
   const canStart = takeCanStart(session, listening);
   const start = startButton(session, listening, t);
-  // Said once a Session, before its first Take (UX audit SES-14), and not at
-  // all where the coach's own line already says it (acceptance P1-4).
-  // Played without grading by choice: no bar to meet and nothing listening,
-  // so the coach's line is the Exercise's own tip (owner, 2026-11-18).
+  // Played without grading by choice: no pass mark to meet and nothing
+  // listening (owner, 2026-11-18).
   const byChoice = run.ungraded === "gradingOff" || run.ungraded === "chosen";
-  const honest = run.outcomes.length === 0 && !byChoice ? readyHonestLineKey(exercise) : null;
   // The ready screen says three things (acceptance pass 2, P1-4): where the
-  // hand goes, what is graded, and a folded "how". The bar IS what is graded,
-  // so it is the coach's line; the Exercise's own tip and caveat go in the
-  // fold, and any sentence naming the fret or the tempo the screen already
-  // shows is left out of it.
-  const gradedLine = bar && !byChoice ? lineText(t, bar) : exercise.coachLine;
+  // hand goes, what is graded, and a folded "how". Since the coach's note
+  // (DESIGN 4.1) the Exercise's cue is the note's headline and the honest
+  // line its quiet line, so the fold is the how-to alone; the pass mark sits
+  // beside the tempo, as in the mock (03).
+  const gradedLine = bar && !byChoice ? lineText(t, bar) : null;
   // The words of the notes on screen: the Take's variant's own when it has
   // some (a key-moved Exercise names its key), the Exercise's otherwise.
   const played = take.exercise ?? exercise;
   const words = exerciseWords(exercise, played);
-  const how = howText(
-    words.howTo[0],
-    played.position,
-    [bar && !byChoice ? exercise.coachLine : null, honest ? t(honest) : null],
-    [exercise.tempo.passAtBpm, exercise.tempo.rungs[0]?.bpm, run.bpm],
-  );
+  const how = howText(words.howTo[0], played.position, [], [
+    exercise.tempo.passAtBpm,
+    exercise.tempo.rungs[0]?.bpm,
+    run.bpm,
+  ]);
+  const hasHow = !!how || words.howTo.length > 1;
+  // The one order of a running Take: fixed before the count-in (DESIGN 3.4).
+  const order = run.ungraded === "eyes" ? t("session.eyes.watch") : takeOrderText(exercise, cue);
+  // "What should I try?": the How, open, at the line the cue points to when it names one.
+  const openHow = (more?: number) => {
+    const fold = howRef.current;
+    if (!fold) return;
+    fold.open = true;
+    const lines = fold.querySelectorAll<HTMLElement>("[data-how-line]");
+    lines.forEach((line) => line.toggleAttribute("data-pointed", more !== undefined && line.dataset.howLine === String(more)));
+    const pointed = more === undefined ? null : fold.querySelector<HTMLElement>(`[data-how-line="${more}"]`);
+    (pointed ?? fold).scrollIntoView({ block: "nearest" });
+  };
 
   return (
     <div className="session-body" data-testid="session-take" data-phase={run.phase}>
@@ -525,6 +663,11 @@ function TakeScreen({
         meta={
           <>
             <MetaTempo bpm={run.bpm} />
+            {!running && gradedLine && (
+              <span className="session-why practice-meta-note" data-testid="session-passmark">
+                {gradedLine}
+              </span>
+            )}
             {running && (
               <span className="session-row session-live practice-live" data-testid="session-live">
                 {/* Nothing scored yet: a quiet "–%", not a green dash that
@@ -591,19 +734,35 @@ function TakeScreen({
 
       <div className="session-mechlow" data-single="">
         <div className="session-col">
+          {/* Ready: the coach's note, one thing to do (DESIGN 4.1). Running:
+              the one order, fixed, or nothing when the cue is too long for
+              it (DESIGN 3.4). */}
+          {running ? (
+            order && <TakeOrder text={order} />
+          ) : (
+            <ReadyNote
+              session={session}
+              step={step}
+              stepNumber={stepNumber}
+              watch={watch}
+              onTry={hasHow ? openHow : undefined}
+            />
+          )}
           {!running && <HandLine position={handOf(played)} />}
-          {/* Ready: what is graded. Running: the Exercise's own tip. */}
-          <CoachLine>{running ? exercise.coachLine : gradedLine}</CoachLine>
-          {/* One hand line, one coach line, one "how", folded: the how-to, the
-              tip and the pick caveat, with nothing the lines above or the
-              picture already said (acceptance P1-4). */}
-          {!running && (how || words.howTo.length > 1) && (
-            <HowLines>
-              {how && <div className="session-why session-how-text" data-testid="session-how-text">{how}</div>}
+          {/* One hand line, one note, one "how", folded: the how-to, with
+              nothing the lines above or the picture already said
+              (acceptance P1-4). */}
+          {!running && hasHow && (
+            <HowLines detailsRef={howRef}>
+              {how && (
+                <div className="session-why session-how-text" data-testid="session-how-text" data-how-line="0">
+                  {how}
+                </div>
+              )}
               {/* The how-to's further lines (a variant's key and frets among
                   them), whole and quieter: the numbers in them are the point. */}
               {words.howTo.slice(1).map((line, i) => (
-                <div key={i} className="session-why session-how-more" data-testid="session-how-more">
+                <div key={i} className="session-why session-how-more" data-testid="session-how-more" data-how-line={i + 1}>
                   {line}
                 </div>
               ))}
@@ -646,6 +805,9 @@ function TakeScreen({
               compact
             />
           )}
+          {/* "Loop the first bar" with the tempo controls: first in the row
+              the second time at the same spot (DESIGN 4.2). */}
+          {!running && session.loop?.front && <LoopButton session={session} />}
           {!running && tabView && portraitPhone && watch.canWatch ? (
             <WatchFooterRow watch={watch}>
               <TempoNudges run={run} exercise={exercise} session={session} />
@@ -653,6 +815,7 @@ function TakeScreen({
           ) : (
             !running && <TempoNudges run={run} exercise={exercise} session={session} />
           )}
+          {!running && session.loop && !session.loop.front && <LoopButton session={session} />}
           {/* `aria-disabled`, not `disabled`, while the next Take loads: ↓ or
               ↑ reloads it, and a disabled button drops the keyboard's focus
               to the page (acceptance pass 2, P2-9). */}
@@ -729,12 +892,19 @@ export function howText(
  * acceptance pass 2 on every screen): three paragraphs there pushed the Start button a screen down and
  * read as a wall; the coach's line stays open, the rest is one tap away.
  */
-function HowLines({ children }: { children: React.ReactNode }) {
+function HowLines({
+  children,
+  detailsRef,
+}: {
+  children: React.ReactNode;
+  /** The coach's "What should I try?" opens it. */
+  detailsRef?: React.Ref<HTMLDetailsElement>;
+}) {
   const { t } = useTranslation();
   // Folded everywhere since acceptance pass 2 (P1-4): open, it was the wall
   // of text the owner keeps asking to be rid of.
   return (
-    <details className="session-how" data-testid="session-how">
+    <details className="session-how" data-testid="session-how" ref={detailsRef}>
       <summary>{t("session.paths.howTo")}</summary>
       <div className="session-how-body">{children}</div>
     </details>
@@ -807,126 +977,6 @@ function DecidingNumber({ outcome }: { outcome: TakeOutcome }) {
           </span>
         )}
       </div>
-    </div>
-  );
-}
-
-/**
- * Everything else the bar asked for, each with its own ✓ or ✗, and what could
- * not be checked this time, said plainly in one place (UX audit SES-2, SES-3).
- */
-function OtherChecks({ outcome }: { outcome: TakeOutcome }) {
-  const { t } = useTranslation();
-  const deciding = decidingCheck(outcome.grade);
-  const others = outcome.grade.checks.filter((c) => c !== deciding && c.met !== null && c.value !== null);
-  // Only the pitch check is ever left unmeasured by this build; it is said
-  // plainly here, in one place (UX audit SES-2).
-  const unchecked = outcome.grade.unmeasured.includes("noteIdentity");
-  // Hammer-ons, pull-offs and taps the note verifier heard: reported, not
-  // graded (owner decision 3), so it carries no ✓ or ✗.
-  const legato = outcome.measures.legato;
-  // Bends and vibrato read as curves: reported, not graded either (M5).
-  const { bends, vibrato } = outcome.measures;
-  if (others.length === 0 && !unchecked && !legato && !bends && !vibrato) return null;
-  return (
-    <ul className="session-checks" data-testid="session-checks">
-      {others.map((c, i) => {
-        const value = displayValue(c);
-        const bar = barText(c, t);
-        return (
-          <li key={i} data-met={c.met ? "" : undefined} data-missed={c.met === false ? "" : undefined}>
-            <span className="session-check-mark" aria-hidden="true">{c.met ? "✓" : "✗"}</span>
-            <span>
-              <b>
-                {value}
-                {c.metric !== "extraNotes" ? "%" : ""}
-              </b>{" "}
-              {t(`session.metric.${metricKey(c.metric)}`)}
-            </span>
-            {bar && <span className="session-check-bar">{bar}</span>}
-          </li>
-        );
-      })}
-      {unchecked && (
-        <li data-unchecked="">
-          <span className="session-check-mark" aria-hidden="true">–</span>
-          <span>{t("session.result.notesNotChecked")}</span>
-        </li>
-      )}
-      {legato && (
-        <li data-reported="" data-testid="session-legato">
-          <span className="session-check-mark" aria-hidden="true">·</span>
-          <span>
-            {t(legato.notSounded > 0 ? "session.result.legatoSome" : "session.result.legatoAll", {
-              sounded: legato.sounded,
-              due: legato.due,
-              silent: legato.notSounded,
-            })}
-          </span>
-        </li>
-      )}
-      {bends && (
-        <li data-reported="" data-testid="session-bends">
-          <span className="session-check-mark" aria-hidden="true">·</span>
-          <span>
-            {t(bends.flat > 0 ? "session.result.bendsSomeFlat" : "session.result.bendsAll", {
-              onPitch: bends.onPitch,
-              due: bends.due,
-              flat: bends.flat,
-            })}
-          </span>
-        </li>
-      )}
-      {vibrato && (
-        <li data-reported="" data-testid="session-vibrato">
-          <span className="session-check-mark" aria-hidden="true">·</span>
-          <span>{t("session.result.vibratoHeard", { present: vibrato.present, due: vibrato.due })}</span>
-        </li>
-      )}
-    </ul>
-  );
-}
-
-/**
- * Bar by bar (UX audit SES-3): every bar of the Take, green with ✓ where it
- * held, red with ✗ where it slipped, from the scorer's own per-bar figures;
- * the stretch that counted underlined.
- */
-function BarByBar({ session, outcome }: { session: SessionRun; outcome: TakeOutcome }) {
-  const { t } = useTranslation();
-  const exercise = session.exercise;
-  if (!exercise) return null;
-  const strip = barStrip(exercise, outcome.measures);
-  if (!strip || strip.cells.length < 2) return null;
-  const { cells, held } = strip;
-  const inHeld = (n: number) => !!held && n >= held.from && n < held.from + held.count;
-  const met = cells.filter((c) => c.state === "met").length;
-  return (
-    <div className="session-bars" data-testid="session-bars">
-      <div className="session-bars-head">
-        <span className="session-kick">{t("session.result.barsTitle")}</span>
-        <span className="session-why">
-          {held && outcome.grade.verdict === "passed"
-            ? t("session.result.barsHeld", { count: held.count })
-            : t("session.result.barsMet", { count: met, of: cells.length })}
-        </span>
-      </div>
-      <ol className="session-bars-row" style={{ gridTemplateColumns: `repeat(${cells.length}, minmax(0, 1fr))` }}>
-        {cells.map((c) => (
-          <li
-            key={c.n}
-            data-state={c.state}
-            data-held={inHeld(c.n) ? "" : undefined}
-            aria-label={t(
-              c.state === "met" ? "session.result.barHeld" : c.state === "missed" ? "session.result.barSlipped" : "session.result.barThin",
-              { n: c.n },
-            )}
-          >
-            <span aria-hidden="true">{c.state === "met" ? "✓" : c.state === "missed" ? "✗" : "·"}</span>
-            <small aria-hidden="true">{c.n}</small>
-          </li>
-        ))}
-      </ol>
     </div>
   );
 }
@@ -1137,7 +1187,7 @@ function ResultScreen({ session, pedalMapped }: { session: SessionRun; pedalMapp
   if (!outcome) return null;
   const onEdge = isEdgeStep(currentStep(run));
   const edgeDone = onEdge && edgeOf(run, exercise).done;
-  const line = takeLine(outcome.grade, outcome.measures, outcome.bpm);
+  const words = exerciseWords(exercise, session.take?.exercise);
   return (
     <div className="session-body" data-testid={passed ? "session-result" : "session-between"} data-verdict={outcome.grade.verdict}>
       <div className="session-between">
@@ -1155,16 +1205,29 @@ function ResultScreen({ session, pedalMapped }: { session: SessionRun; pedalMapp
           <DecidingNumber outcome={outcome} />
           <CleanTempoLine outcome={outcome} />
           {onEdge && <EdgePanel session={session} />}
-          <CoachLine good={passed}>{lineText(t, line)}</CoachLine>
-          <OtherChecks outcome={outcome} />
-          <BarByBar session={session} outcome={outcome} />
+          {/* The coach's note: the finding, the Take bar by bar and one fact
+              line, all in one place (DESIGN 4.2; UI_DECISIONS U4.2). The
+              number above carries the grade; the note never turns its colour. */}
+          <ResultNote session={session} outcome={outcome} howTo={words.howTo} />
           {/* There at once, with no fade: a pedal tap the moment the result
               lands must find it (UX audit SES-15). */}
           <button ref={bigRef} className="session-big" data-size="mid" data-fit="" onClick={actions.go} data-testid="session-big">
             {bigText}
           </button>
-          <div className="session-nudges">
+          {/* The tonal row: every other way on, the one the big button is not
+              (DESIGN 4.2). P1 puts "Up to N" first; the loop leads the second
+              time at the same spot; after P2 going again is still here. */}
+          <div className="session-nudges" data-testid="session-tonal">
+            <UpToButton session={session} />
+            {session.loop?.front && <LoopButton session={session} />}
             <TempoNudges run={run} exercise={exercise} session={session} />
+            {session.loop && !session.loop.front && <LoopButton session={session} />}
+            {/* Every fifth Take where the pick matters: one ungraded Take to watch it. */}
+            {session.eyes && (
+              <button className="session-secondary" onClick={actions.eyesTake} data-testid="session-eyes">
+                {t("session.eyes.offer")}
+              </button>
+            )}
             {big.kind !== "again" && (
               <button className="session-secondary" onClick={actions.again} data-testid="session-again">
                 {t("session.run.goAgain", { bpm: run.bpm })}
@@ -1216,6 +1279,8 @@ function NoCatchScreen({
   const outcome = run.outcomes[run.outcomes.length - 1];
   // The neck quiet: nothing on it was heard well enough to colour.
   const slot = useExerciseSlot(session, "dim");
+  // The title is the finding here: what the voice says and the explain key repeats.
+  useNoCatchVoice(outcome, t("session.noCatch.title"));
   if (!outcome) return null;
   const { measures } = outcome;
   return (
@@ -1234,6 +1299,7 @@ function NoCatchScreen({
         <div className="session-why session-rise" style={rise(3)}>
           {t("session.noCatch.noGuess")} {lineText(t, notCaughtHint(measures))}
         </div>
+        <CoachAnswerLine />
       </div>
       <div className="session-slot" ref={slot} aria-hidden="true" data-exercise="" />
       <div className="session-center">
@@ -1287,11 +1353,25 @@ function UngradedResultScreen({ session }: { session: SessionRun }) {
         {/* By choice it is simply practice, said as such: no word of the
             input, and nothing about what grading would have done. */}
         <h1 className="session-h1 session-rise" style={rise(1)}>
-          {t(outcome.ungraded === "inputOff" ? "session.ungraded.result" : "session.ungraded.resultOff")}
+          {t(
+            outcome.ungraded === "inputOff"
+              ? "session.ungraded.result"
+              : outcome.ungraded === "eyes"
+                ? "session.eyes.result"
+                : "session.ungraded.resultOff",
+          )}
         </h1>
         <div className="session-why session-rise" style={rise(2)}>
-          {t(outcome.ungraded === "inputOff" ? "session.ungraded.body" : "session.ungraded.bodyOff")}
+          {t(
+            outcome.ungraded === "inputOff"
+              ? "session.ungraded.body"
+              : outcome.ungraded === "eyes"
+                ? "session.eyes.body"
+                : "session.ungraded.bodyOff",
+          )}
         </div>
+        {/* What the player listened for, and their answer (DESIGN 4.4). */}
+        <UngradedNote session={session} outcome={outcome} />
       </div>
       <div className="session-slot" ref={slot} aria-hidden="true" data-exercise="" />
       <div className="session-center">
@@ -1299,6 +1379,8 @@ function UngradedResultScreen({ session }: { session: SessionRun }) {
           {bigText}
         </button>
         <div className="session-nudges">
+          {/* "Not yet" twice: the loop first (DESIGN 4.4). Nothing about the playing. */}
+          <LoopButton session={session} />
           {big.kind !== "again" && (
             <button className="session-secondary" onClick={actions.again} data-testid="session-again">
               {t("session.run.goAgain", { bpm: run.bpm })}
@@ -1831,6 +1913,8 @@ function RecapScreen({ session }: { session: SessionRun }) {
             </div>
           )}
         </dl>
+        {/* The coach's one line: what moved, and when it comes back (DESIGN 4.1). */}
+        <RecapLine session={session} />
       </div>
       <div className="session-split">
         <div className="session-col">
@@ -1922,6 +2006,8 @@ export function SessionView({
   onTestInput,
   onChooseInput,
   inputDevice: _inputDevice = null,
+  onAsk,
+  askLater = false,
 }: {
   session: SessionRun;
   /** The theme. The Session's tab strip draws in its own palette; kept for the caller. */
@@ -1951,9 +2037,20 @@ export function SessionView({
   onChooseInput?: () => void;
   /** The device the input is on, when known. Kept for the caller; the Session reads its own. */
   inputDevice?: string | null;
+  /** Open Ask (leg c2a1): the bar's pill on ready, result, a timed step and the recap. */
+  onAsk?: () => void;
+  /** The Ask key was pressed during the Take: the bar says Ask opens after it. */
+  askLater?: boolean;
 }) {
   const { t } = useTranslation();
   const { run, actions } = session;
+  // The coach model's loader starts no load while a Session is in progress,
+  // between Takes included: a load begun there runs into the next one (ms1).
+  const sessionBusy = run.phase !== "idle" && run.phase !== "recap";
+  useEffect(() => {
+    setCoachSessionBusy(sessionBusy);
+    return () => setCoachSessionBusy(false);
+  }, [sessionBusy]);
   // A listen demo through the speakers is not a signal from the player (card #28).
   const hasSignal = heardSignal && !session.listen?.active;
   const testInput = onTestInput ?? onCheckSound;
@@ -1972,8 +2069,16 @@ export function SessionView({
       ((run.phase === "timedReady" || run.phase === "timed") &&
         (step?.kind === "metronome" || (step?.kind === "jam" && !!step.exerciseId))));
 
+  // The coach's words open Ask where the Session offers it, never during a
+  // Take. Not on a phone: a one-line sentence and a bar cell are under a
+  // thumb's 44 px (phone-learning.spec), and the phone's Ask has no model to
+  // say anything about them; its bar's Ask pill is the way in there.
+  const takeRuns = run.phase === "playing" || run.phase === "listening";
+  const notesAsk = onAsk && !takeRuns && !IS_MOBILE ? askCoach : undefined;
+
   return (
-    // The recap draws no neck either (UX audit SES-10): the page's own backdrop.
+    <SessionAsk.Provider value={notesAsk}>
+    {/* The recap draws no neck either (UX audit SES-10): the page's own backdrop. */}
     <div
       className="session-page session-run"
       data-testid="session"
@@ -1989,7 +2094,15 @@ export function SessionView({
           listening={listening}
           hasSignal={hasSignal}
           onTestInput={testInput}
+          // Nothing of Ask while a Take runs (or its result is worked out).
+          onAsk={run.phase === "playing" || run.phase === "listening" ? undefined : onAsk}
+          askLater={askLater && (run.phase === "playing" || run.phase === "listening")}
         />
+      )}
+      {run.phase === "recap" && onAsk && (
+        <div className="session-recap-coach-ask">
+          <AskPill onAsk={onAsk} />
+        </div>
       )}
       {askedStep && (
         <LeaveSessionDialog
@@ -2028,6 +2141,9 @@ export function SessionView({
           onChooseInput={chooseInput}
         />
       )}
+      {run.phase === "looping" && (
+        <LoopScreen session={session} beat={beat} isPlaying={isPlaying} viewKey={viewKey} />
+      )}
       {run.phase === "listening" && <ListeningScreen session={session} />}
       {run.phase === "result" &&
         (last?.ungraded ? (
@@ -2050,6 +2166,7 @@ export function SessionView({
       )}
       {run.phase === "recap" && <RecapScreen session={session} />}
     </div>
+    </SessionAsk.Provider>
   );
 }
 

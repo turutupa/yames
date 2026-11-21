@@ -14,20 +14,83 @@
     }
   },
   "coachCard": {
-    "end": "Beenden",
-    "start": "Start",
     "clearAll": "Alles löschen",
-    "collapse": "Einklappen",
-    "feed": "Feed",
-    "history": "Verlauf",
-    "emptyTitle": "Dein Coach hört zu, während du zum Klick spielst.",
-    "emptyHint": "Drück oben in diesem Bereich auf Start und spiel los. Er kommentiert dein Timing unterwegs und fasst zusammen, wenn du auf Beenden drückst.",
-    "askPlaceholder": "Frag den Coach…",
-    "send": "Senden",
     "today": "Heute",
     "yesterday": "Gestern",
     "noteSpacingTrend": "Notenabstands-Trend",
     "historyKeptInSettings": "Your history couldn't be opened, so today's sessions are being kept separately. They'll join your history the next time it opens."
+  },
+  "toolCoach": {
+    "runScore": "Score {{score}} bei {{bpm}} BPM",
+    "runScoreNoBpm": "Score {{score}}",
+    "sessionScore": "Session-Score {{score}} · {{word}}",
+    "openRuns": "Tool-Läufe unter Fortschritt öffnen"
+  },
+  "coachModel": {
+    "label": "Coach-Modell",
+    "button": "Coach-Modell: {{choice}}, {{state}}",
+    "entry": "{{tier}} · {{model}} · {{size}}",
+    "offHint": "Kein Sprachmodell geladen. Der Coach arbeitet weiter mit seinen eigenen Regeln.",
+    "memory": "Belegt mindestens {{used}} von {{total}} Arbeitsspeicher dieses Computers",
+    "memoryUnknown": "Belegt mindestens {{used}} Arbeitsspeicher",
+    "short": {
+      "off": "aus",
+      "ready": "bereit",
+      "loading": "lädt",
+      "waiting": "wartet aufs Laden",
+      "failed": "konnte nicht laden",
+      "notDownloaded": "nicht heruntergeladen",
+      "notOnThisDevice": "nicht auf diesem Gerät",
+      "downloading": "lädt herunter {{percent}}",
+      "downloadingNoPercent": "lädt herunter",
+      "checking": "prüft den Download"
+    },
+    "state": {
+      "ready": "Geladen und bereit",
+      "loading": "Lädt…",
+      "waiting": "Lädt, wenn die App ruhig ist, nie während eines Takes",
+      "onDisk": "Heruntergeladen, nicht geladen",
+      "failed": "Konnte nicht laden. Wähl es aus, um es noch einmal zu versuchen",
+      "failedWhy": "Konnte nicht laden ({{reason}}). Wähl es aus, um es noch einmal zu versuchen",
+      "notDownloaded": "Nicht heruntergeladen",
+      "update": "Eine ältere Version. Aktualisiere sie in Einstellungen → Coach",
+      "unplaced": "Nicht heruntergeladen. Ein Modell auf diesem Computer ließ sich nicht zuordnen; verwalte es in Einstellungen → Coach",
+      "noRoom": "Nicht heruntergeladen. Braucht {{need}}, {{free}} frei",
+      "downloading": "Lädt herunter",
+      "checking": "Prüft den Download",
+      "lowMemory": "Dieser Computer hat weniger Arbeitsspeicher, als dieses Modell möchte; es kann langsam sein oder nicht laden"
+    },
+    "why": {
+      "phone": "Nicht auf diesem Gerät",
+      "noLlm": "Nicht auf diesem Gerät: Diese Version kann kein Modell ausführen"
+    },
+    "download": {
+      "start": "Herunterladen",
+      "pause": "Pausieren",
+      "pauseHint": "Vorerst anhalten und das Heruntergeladene behalten; Fortsetzen geht dort weiter",
+      "cancel": "Abbrechen",
+      "cancelHint": "Anhalten und das bisher Heruntergeladene entfernen",
+      "resume": "Fortsetzen",
+      "retry": "Nochmal versuchen",
+      "anyway": "Trotzdem herunterladen",
+      "notNow": "Jetzt nicht",
+      "running": "Lädt herunter… {{percent}}",
+      "runningNoPercent": "Lädt herunter…",
+      "runningBytes": "Lädt herunter… {{done}} von {{total}}",
+      "bytes": "{{done}} von {{total}}",
+      "checking": "Prüft den Download anhand seiner veröffentlichten Prüfsumme… {{percent}}",
+      "voices": "Die Stimmen des Coachs werden geholt…",
+      "paused": "Bei {{percent}} pausiert. Mit Fortsetzen geht es dort weiter.",
+      "pausedBytes": "Bei {{done}} von {{total}} pausiert. Mit Fortsetzen geht es dort weiter.",
+      "pausedNoPercent": "Pausiert. Mit Fortsetzen geht es dort weiter, wo es aufgehört hat.",
+      "cancelled": "Abgebrochen. Das Heruntergeladene wurde entfernt.",
+      "failed": "Der Download wurde abgebrochen: {{reason}}",
+      "failedNoReason": "Der Download wurde abgebrochen.",
+      "checksumFailed": "Die heruntergeladene Datei passte nicht zu ihrer veröffentlichten Prüfsumme und wurde entfernt. Nichts, was du schon hattest, wurde geändert.",
+      "noRoom": "Nicht genug Platz: Es braucht {{need}}, frei sind {{free}}. Schaffe etwas Platz und versuche es dann noch einmal.",
+      "meteredWarn": "Du scheinst mobile Daten zu nutzen. {{size}} sind dafür viel zum Herunterladen.",
+      "spaceWarn": "Nur {{free}} sind frei und dafür braucht es {{need}}. Es passt, mit wenig Reserve."
+    }
   },
   "coachDetail": {
     "exercises": "Übungen",
@@ -36,8 +99,6 @@
     "beatPlacement": "Beat-Platzierung"
   },
   "coachReport": {
-    "segment": "Abschnitt",
-    "thinkingAria": "Der Coach bereitet sich vor, zu sprechen",
     "qualifier": {
       "excellent": "Ausgezeichnet",
       "good": "Gut",

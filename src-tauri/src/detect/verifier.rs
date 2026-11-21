@@ -72,7 +72,8 @@ const CHOKED_ACT: f32 = 0.04;
 /// little to show), is not still written to sound (a unison on another
 /// string, an overlapping voice: that one may be all that is heard), and no
 /// note one to four semitones away is written in between (a trill, or a
-/// hammer-on and a pull-off back: legato returns to a pitch with no attack).
+/// hammer-on and a pull-off back: legato returns to a pitch with no attack),
+/// nor its octave (a model can read an octave's sound in this pitch's column).
 /// Anything short of that stays unsure; a bent note never takes this path.
 const RANG_ON_RISE: f32 = 0.10;
 const RANG_ON_AFTER: f64 = 0.25;
@@ -342,7 +343,7 @@ pub fn verify(ev: &Evidence, expected: &[Expected], lag: Option<f64>) -> Verifie
     // the stroke a pitch can have rung on from: the last written note of the
     // same pitch before this one (by time, not id: a looped Take repeats ids),
     // well before, unbent, written to have ended, with no legato neighbour
-    // written in between
+    // written in between (nor its octave: the column can read an octave's sound)
     let rings_from_stroke_before = |e: &Expected| {
         let earlier = || expected.iter().filter(|o| o.t < e.t - 1e-3);
         let same = || earlier().filter(|o| (o.midi - e.midi).abs() < 0.5);
@@ -350,7 +351,11 @@ pub fn verify(ev: &Evidence, expected: &[Expected], lag: Option<f64>) -> Verifie
         last.bend <= 0.0
             && last.t <= e.t - RANG_ON_AFTER + 1e-6
             && same().all(|o| o.t + o.dur <= e.t + 0.03)
-            && !earlier().any(|o| o.t > last.t + 1e-3 && (1.0..=4.0).contains(&(o.midi - e.midi).abs().round()))
+            && !earlier().any(|o| {
+                // a legato neighbour, or the octave a model can hear this pitch in
+                let apart = (o.midi - e.midi).abs().round();
+                o.t > last.t + 1e-3 && ((1.0..=4.0).contains(&apart) || apart == 12.0)
+            })
     };
 
     let fr = |t: f64| (t / dt).round() as i64;
@@ -640,6 +645,11 @@ mod tests {
         let ev = evidence(3.0, &[(0.5, 0.7, 60, true), (1.0, 1.6, 64, true), (1.12, 1.24, 66, false)]);
         let trill = [want(0, 0.5, 60), Expected { dur: 0.12, ..want(2, 1.0, 64) }, Expected { dur: 0.12, ..want(4, 1.12, 66) }, want(3, 1.25, 64)];
         let v = verify(&ev, &trill, Some(0.0));
+        assert_eq!(v.verdicts[3].heard, Heard::Unsure, "{:?}", v.verdicts[3]);
+        // its octave written in between: the column may be reading that
+        let ev = evidence(3.0, &[(0.5, 0.7, 60, true), (1.0, 1.6, 64, true), (1.12, 1.24, 52, true)]);
+        let octave = [want(0, 0.5, 60), Expected { dur: 0.12, ..want(2, 1.0, 64) }, Expected { dur: 0.12, ..want(4, 1.12, 52) }, want(3, 1.25, 64)];
+        let v = verify(&ev, &octave, Some(0.0));
         assert_eq!(v.verdicts[3].heard, Heard::Unsure, "{:?}", v.verdicts[3]);
         // barely there before (a weak capture): unsure, not left out
         let mut ev = evidence(3.0, &[(0.5, 0.7, 60, true), (1.0, 1.6, 64, true)]);

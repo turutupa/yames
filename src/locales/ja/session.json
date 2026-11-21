@@ -37,14 +37,55 @@
       "minutes": "{{minutes}} 分",
       "start": "始める",
       "howLong": "時間はどれくらいありますか？ 分数：",
-      "leftOff": "前回の続き",
-      "leftOffValue": {
-        "even": "{{bpm}} BPM で均等さ {{value}}%。今日は少し遅めから始めます。",
-        "heard": "{{bpm}} BPM で音の {{value}}% を聞き取り。今日は少し遅めから始めます。",
-        "accents": "{{bpm}} BPM でアクセントの {{value}}% が正確。今日は少し遅めから始めます。",
-        "notes": "{{bpm}} BPM で正しい音 {{value}}%。今日は少し遅めから始めます。"
+      "line": {
+        "first": "最初のセッションで、どこから始めるかを見つけます。準備は要りません。",
+        "slipped": {
+          "today": {
+            "bar": "{{exercise}}：今日これまでに、曲の {{bar}} 小節目が {{of}} 回中 {{count}} 回で崩れました。",
+            "bars": "{{exercise}}：今日これまでに、曲の {{from}}〜{{to}} 小節目が {{of}} 回中 {{count}} 回で崩れました。",
+            "all": "{{exercise}}：今日これまでに、曲全体が {{of}} 回中 {{count}} 回で崩れました。"
+          },
+          "yesterday": {
+            "bar": "{{exercise}}：昨日、曲の {{bar}} 小節目が {{of}} 回中 {{count}} 回で崩れました。",
+            "bars": "{{exercise}}：昨日、曲の {{from}}〜{{to}} 小節目が {{of}} 回中 {{count}} 回で崩れました。",
+            "all": "{{exercise}}：昨日、曲全体が {{of}} 回中 {{count}} 回で崩れました。"
+          },
+          "lastSession": {
+            "bar": "{{exercise}}：前回のセッションで、曲の {{bar}} 小節目が {{of}} 回中 {{count}} 回で崩れました。",
+            "bars": "{{exercise}}：前回のセッションで、曲の {{from}}〜{{to}} 小節目が {{of}} 回中 {{count}} 回で崩れました。",
+            "all": "{{exercise}}：前回のセッションで、曲全体が {{of}} 回中 {{count}} 回で崩れました。"
+          }
+        },
+        "startsThere": "今日はそこから始めます。",
+        "earned": {
+          "today": "{{exercise}}：今日これまでに、クリーンテンポが {{bpm}} BPM に上がりました。",
+          "yesterday": "{{exercise}}：昨日、クリーンテンポが {{bpm}} BPM に上がりました。",
+          "lastSession": "{{exercise}}：前回のセッションで、クリーンテンポが {{bpm}} BPM に上がりました。"
+        },
+        "earnedThen": {
+          "review": "今日は短い復習をします。",
+          "climb": "今日はテンポを上げます。",
+          "keep": "今日は定着させるために 1 回だけ通します。"
+        },
+        "back": {
+          "even": "前回のセッション、{{exercise}}：{{bpm}} BPM で均等さ {{value}}%。",
+          "heard": "前回のセッション、{{exercise}}：{{bpm}} BPM で音の {{value}}% を聞き取り。",
+          "accents": "前回のセッション、{{exercise}}：{{bpm}} BPM でアクセントの {{value}}% が正確。",
+          "notes": "前回のセッション、{{exercise}}：{{bpm}} BPM で正しい音 {{value}}%。",
+          "plain": "前回のセッションは {{exercise}} の {{bpm}} BPM で終わりました。"
+        },
+        "backRungs": "今日は、本来より 1 段階遅いところから始めます。",
+        "backRungs_other": "今日は、本来より {{count}} 段階遅いところから始めます。",
+        "ungraded": {
+          "today": "今日これまでに、テイクを {{count}} 分。最後は {{exercise}} の {{bpm}} BPM でした。",
+          "today_other": "今日これまでに、テイクを {{count}} 分。最後は {{exercise}} の {{bpm}} BPM でした。",
+          "yesterday": "昨日、テイクを {{count}} 分。最後は {{exercise}} の {{bpm}} BPM でした。",
+          "yesterday_other": "昨日、テイクを {{count}} 分。最後は {{exercise}} の {{bpm}} BPM でした。",
+          "lastSession": "前回のセッションで、テイクを {{count}} 分。最後は {{exercise}} の {{bpm}} BPM でした。",
+          "lastSession_other": "前回のセッションで、テイクを {{count}} 分。最後は {{exercise}} の {{bpm}} BPM でした。"
+        },
+        "samePlace": "今日も同じところからです。"
       },
-      "leftOffPlain": "{{bpm}} BPM。今日は少し遅めから始めます。",
       "whatsIn": "内容とその理由",
       "min": "分",
       "nothing": "まだ弾くものがありません。",
@@ -268,30 +309,22 @@
       "cleanFirst": "クリーンテンポ：{{bpm}} BPM。",
       "cleanMoved": "クリーンテンポ：{{from}} → {{bpm}} BPM。",
       "moveOn": "次へ進む",
+      "upTo": "{{bpm}} BPM に上げる",
       "fairAsk": "この判定は妥当でしたか？",
       "fairYes": "はい",
       "fairNo": "いいえ",
       "fairThanksYes": "ありがとう：「妥当」として保存しました。変えるには「いいえ」をタップ。",
       "fairThanksNo": "ありがとう：「妥当でない」として保存しました。変えるには「はい」をタップ。",
-      "barChip": "合格ライン {{bar}}%",
-      "barChipCount": "合格ライン：{{bar}} 以下",
+      "barChip": "{{bar}}% 以上",
+      "barChipCount": "{{bar}} 以下",
       "barMissed": "合格ライン未達",
       "decidedPass": "合格",
       "lastTime": "前回",
       "decidedMiss": "足りなかったところ",
-      "notesNotChecked": "正しい音：今回は確認できず",
       "barsTitle": "小節ごと",
-      "barsHeld": "{{count}} 小節続けてキープ",
-      "barsHeld_other": "{{count}} 小節続けてキープ",
-      "barsMet": "{{of}} 小節中 {{count}} 小節キープ",
       "barHeld": "{{n}} 小節目：キープ",
       "barSlipped": "{{n}} 小節目：崩れた",
-      "barThin": "{{n}} 小節目：判定するには音が少なすぎ",
-      "legatoAll": "ハンマリング・プリング・タッピング：{{due}}音中{{sounded}}音が鳴りました。参考のみで採点しません。",
-      "legatoSome": "ハンマリング・プリング・タッピング：{{due}}音中{{sounded}}音が鳴り、{{silent}}音は鳴りませんでした。参考のみで採点しません。",
-      "bendsAll": "チョーキング：{{due}}回中{{onPitch}}回が目標の音程に届きました。参考のみで採点しません。",
-      "bendsSomeFlat": "チョーキング：{{due}}回中{{onPitch}}回が目標の音程に届き、{{flat}}回は届きませんでした。参考のみで採点しません。",
-      "vibratoHeard": "ビブラート：{{due}}音中{{present}}音で聞こえました。参考のみで採点しません。"
+      "barThin": "{{n}} 小節目：判定するには音が少なすぎ"
     },
     "edge": {
       "kick": "限界に挑戦",
@@ -496,6 +529,9 @@
     },
     "progress": {
       "title": "上達",
+      "toolRuns": "ツールの記録",
+      "toolRunsIntro": "コーチが聴いた演奏を、ツールでもセッションでも、新しい順にすべて並べています。",
+      "toolRunsDeleteFailed": "削除できなかったため、何も消えていません。少し待ってからもう一度お試しください。",
       "intro": "ここにあるのはすべてあなたの演奏から測ったものです：聞き取れた音、タイミングの均等さ、クリーンテンポ。",
       "cleanMeans": "どこでもよいので 8 小節続けて合格ラインに届いた最速のテンポです。",
       "sparkLabel": "テイクごとの均等さ、{{title}}",
@@ -701,6 +737,143 @@
       "harmony": "ハーモニー",
       "technique": "テクニック",
       "style": "スタイル"
+    },
+    "note": {
+      "passedAt": "{{bpm}} で合格。",
+      "nextTime": "次は：",
+      "finding": {
+        "ceiling": "{{holds}} BPM まではキープし、{{breaks}} で崩れます。"
+      },
+      "place": {
+        "slipped": {
+          "bar": "曲の {{bar}} 小節目が {{of}} 回中 {{count}} 回で崩れました。",
+          "bars": "曲の {{from}}〜{{to}} 小節目が {{of}} 回中 {{count}} 回で崩れました。",
+          "loop": "パターンが {{of}} 回中 {{count}} 回で崩れました。",
+          "fromRound": "{{of}} 回中 {{round}} 回目まではキープし、そこから崩れました。",
+          "all": "曲全体が {{of}} 回中 {{count}} 回で崩れました。"
+        },
+        "caught": {
+          "bar": "曲の {{bar}} 小節目が {{of}} 回中 {{count}} 回で引っかかりました。",
+          "bars": "曲の {{from}}〜{{to}} 小節目が {{of}} 回中 {{count}} 回で引っかかりました。",
+          "loop": "パターンが {{of}} 回中 {{count}} 回で引っかかりました。",
+          "all": "曲全体が {{of}} 回中 {{count}} 回で引っかかりました。"
+        },
+        "lastTake": "前回のテイクでは {{count}} 回でした。",
+        "lastTakeHeld": "前回のテイクではキープできていました。"
+      },
+      "direction": {
+        "early": "そこの音は走っていました。",
+        "late": "そこの音は遅れていました。",
+        "earlyOpen": "そこの開放弦の {{note}} は走っていました。",
+        "lateOpen": "そこの開放弦の {{note}} は遅れていました。",
+        "earlyNote": "{{fret}} フレットの {{note}} は走っていました。",
+        "lateNote": "{{fret}} フレットの {{note}} は遅れていました。"
+      },
+      "history": {
+        "newClean": "新しいクリーンテンポ：{{bpm}} BPM。",
+        "tooEasy": "2 セッション続けて、最初のテイクに余裕を持って合格しました。",
+        "goingDown": "{{bpm}} での 3 テイク連続で下がっています。",
+        "stuck": "{{bpm}} での 3 テイクは、すべて 2 ポイント以内です。",
+        "closer": "このテンポで {{from}}% から {{to}}% に上がりました。"
+      },
+      "repeat": {
+        "leaveIt": "同じ場所で 3 回目です。今日はここまでにしましょう。たいてい明日のほうが良くなります。",
+        "onceMore": "前のテイクでその小節が崩れたので、{{up}} に上げる前に {{bpm}} でもう一度。"
+      },
+      "fact": {
+        "heard": "{{expected}} 音中 {{heard}} 音を聞き取り",
+        "noExtras": "余分な音なし",
+        "extras": "余分な音 {{count}} 個",
+        "extras_other": "余分な音 {{count}} 個",
+        "rightNotes": "正しい音 {{value}}%（音程を判定できた {{base}} 音中）",
+        "notesUnchecked": {
+          "notRun": "正しい音：今回は未確認",
+          "tooFast": "正しい音：速すぎて音程を判定できず",
+          "tooFew": "正しい音：判定できる音が少なすぎ",
+          "notesRing": "正しい音：音が重なり合って判定できず",
+          "octaveUnsure": "正しい音：オクターブを判定できず"
+        },
+        "legato": "ハンマリング・プリング：{{due}} 音中 {{sounded}} 音が鳴った（参考のみ、採点なし）",
+        "bends": "チョーキング：{{due}} 回中 {{onPitch}} 回が目標の音程に届いた（参考のみ、採点なし）",
+        "vibrato": "ビブラート：{{due}} 音中 {{present}} 音（参考のみ、採点なし）"
+      },
+      "mark": {
+        "check": "達成：",
+        "cross": "未達成：",
+        "dash": "判定できず："
+      },
+      "strip": {
+        "held": "{{count}} 小節続けてキープ",
+        "held_other": "{{count}} 小節続けてキープ",
+        "roundEvery": "曲は {{count}} 小節で一巡",
+        "plain": "演奏どおり"
+      },
+      "ready": {
+        "lastValue": "前回のテイク：{{metric}} {{value}}%。",
+        "lastCount": "前回のテイク：{{metric}} {{value}}。",
+        "lastPassed": "前回のテイク：{{bpm}} で合格。",
+        "lastNotCaught": "前回のテイク：十分に聞き取れませんでした。"
+      },
+      "chip": {
+        "hear": "先に聴く",
+        "try": "何を試せばいいですか？"
+      },
+      "ungraded": {
+        "listenFor": "今回は 1 点だけ聴いてください：{{question}}",
+        "notListening": "今回は聴いていないので、判断はあなたです。",
+        "didThey": "最後に：{{question}}",
+        "yourAnswer": "あなたの答え：",
+        "yes": "はい",
+        "notYet": "まだ",
+        "tryFaster": "2 回続けてはい。{{bpm}} で試しますか？"
+      },
+      "recap": {
+        "passed": "{{bpm}} BPM で合格。",
+        "held": "クリーンテンポは今も {{bpm}} BPM。",
+        "played": "最後は {{bpm}} BPM で演奏。",
+        "backNext": "{{title}} は次のセッションに戻ってきます。",
+        "backReview": "{{title}} は {{count}} 日後に復習で戻ってきます。",
+        "backReview_other": "{{title}} は {{count}} 日後に復習で戻ってきます。",
+        "backParked": "{{title}} は {{count}} 日休んで、新鮮な状態で戻ってきます。",
+        "backParked_other": "{{title}} は {{count}} 日休んで、新鮮な状態で戻ってきます。"
+      }
+    },
+    "loop": {
+      "kick": "ループ・採点なし",
+      "title": {
+        "bar": "曲の {{bar}} 小節目をくり返し",
+        "bars": "曲の {{from}} 小節目と {{to}} 小節目をくり返し"
+      },
+      "button": {
+        "first": "最初の小節をループ",
+        "bar": "{{bar}} 小節目をループ",
+        "bars": "{{from}}・{{to}} 小節目をループ"
+      },
+      "stop": "ループを止める",
+      "how": "止めるまでくり返します。ここは採点も記録もされません。ドットは走りと遅れを示します。",
+      "howUngraded": "止めるまでくり返します。ここは採点も記録もされません。",
+      "after": {
+        "lastBar": "ループでは、曲の {{bar}} 小節目が直近 {{count}} 回とも決まりました。",
+        "lastBars": "ループでは、曲の {{from}} 小節目と {{to}} 小節目が直近 {{count}} 回とも決まりました。",
+        "ofBar": "ループでは、曲の {{bar}} 小節目が {{count}} 回中 {{landed}} 回決まりました。",
+        "ofBars": "ループでは、曲の {{from}} 小節目と {{to}} 小節目が {{count}} 回中 {{landed}} 回決まりました。"
+      }
+    },
+    "eyes": {
+      "offer": "目で確かめる 1 テイク",
+      "watch": "今回は、ピックを見てください。",
+      "result": "目で確かめるテイクでした",
+      "body": "採点も、聴き取りもしていません。ピックの動きは見えましたね。",
+      "question": "アップストロークで始まった拍はありましたか？",
+      "yes": "はい",
+      "no": "いいえ"
+    },
+    "keys": {
+      "noTakeYet": "まだテイクがないので、お伝えできることがありません。",
+      "ungradedLast": "直前のテイクは採点なしだったので、何も測っていません。",
+      "lastBelow": "直前のテイク：{{bpm}} BPM で合格ラインに届きませんでした。",
+      "whatNext": "{{action}}。{{why}}",
+      "whatNextAlone": "{{action}}。"
     }
   }
 }

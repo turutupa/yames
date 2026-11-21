@@ -14,20 +14,83 @@
     }
   },
   "coachCard": {
-    "end": "Terminar",
-    "start": "Empezar",
     "clearAll": "Borrar todo",
-    "collapse": "Contraer",
-    "feed": "Comentarios",
-    "history": "Historial",
-    "emptyTitle": "Tu entrenador te escucha mientras tocas con el clic.",
-    "emptyHint": "Pulsa Empezar en la parte de arriba de este panel y toca. Comenta tu tempo sobre la marcha y lo resume cuando pulsas Terminar.",
-    "askPlaceholder": "Pregúntale al entrenador…",
-    "send": "Enviar",
     "today": "Hoy",
     "yesterday": "Ayer",
     "noteSpacingTrend": "Tendencia del espaciado de notas",
     "historyKeptInSettings": "Your history couldn't be opened, so today's sessions are being kept separately. They'll join your history the next time it opens."
+  },
+  "toolCoach": {
+    "runScore": "Puntuación {{score}} a {{bpm}} BPM",
+    "runScoreNoBpm": "Puntuación {{score}}",
+    "sessionScore": "Puntuación de la sesión {{score}} · {{word}}",
+    "openRuns": "Abrir Pasadas de herramientas en Progreso"
+  },
+  "coachModel": {
+    "label": "Modelo del coach",
+    "button": "Modelo del coach: {{choice}}, {{state}}",
+    "entry": "{{tier}} · {{model}} · {{size}}",
+    "offHint": "Ningún modelo de lenguaje cargado. El coach sigue funcionando con sus propias reglas.",
+    "memory": "Ocupa al menos {{used}} de los {{total}} de memoria de este equipo",
+    "memoryUnknown": "Ocupa al menos {{used}} de memoria",
+    "short": {
+      "off": "desactivado",
+      "ready": "listo",
+      "loading": "cargando",
+      "waiting": "esperando para cargar",
+      "failed": "no se pudo cargar",
+      "notDownloaded": "sin descargar",
+      "notOnThisDevice": "no disponible en este dispositivo",
+      "downloading": "descargando {{percent}}",
+      "downloadingNoPercent": "descargando",
+      "checking": "comprobando la descarga"
+    },
+    "state": {
+      "ready": "Cargado y listo",
+      "loading": "Cargando…",
+      "waiting": "Se carga cuando la app está libre, nunca durante una toma",
+      "onDisk": "Descargado, sin cargar",
+      "failed": "No se pudo cargar. Elígelo para reintentarlo",
+      "failedWhy": "No se pudo cargar ({{reason}}). Elígelo para reintentarlo",
+      "notDownloaded": "Sin descargar",
+      "update": "Una versión anterior. Actualízala en Ajustes → Coach",
+      "unplaced": "Sin descargar. No se pudo identificar un modelo de este equipo; gestiónalo en Ajustes → Coach",
+      "noRoom": "Sin descargar. Necesita {{need}}, hay {{free}} libres",
+      "downloading": "Descargando",
+      "checking": "Comprobando la descarga",
+      "lowMemory": "Este equipo tiene menos memoria de la que quiere este modelo; puede ir lento o no cargar"
+    },
+    "why": {
+      "phone": "No disponible en este dispositivo",
+      "noLlm": "No disponible en este dispositivo: esta versión no puede ejecutar un modelo"
+    },
+    "download": {
+      "start": "Descargar",
+      "pause": "Pausar",
+      "pauseHint": "Parar por ahora y conservar lo descargado; Reanudar sigue desde ahí",
+      "cancel": "Cancelar",
+      "cancelHint": "Parar y eliminar lo descargado hasta ahora",
+      "resume": "Reanudar",
+      "retry": "Reintentar",
+      "anyway": "Descargar igualmente",
+      "notNow": "Ahora no",
+      "running": "Descargando… {{percent}}",
+      "runningNoPercent": "Descargando…",
+      "runningBytes": "Descargando… {{done}} de {{total}}",
+      "bytes": "{{done}} de {{total}}",
+      "checking": "Comprobando la descarga con su suma de comprobación publicada… {{percent}}",
+      "voices": "Obteniendo las voces del coach…",
+      "paused": "En pausa al {{percent}}. Al reanudar, sigue desde ahí.",
+      "pausedBytes": "En pausa en {{done}} de {{total}}. Al reanudar, sigue desde ahí.",
+      "pausedNoPercent": "En pausa. Al reanudar, sigue donde se quedó.",
+      "cancelled": "Cancelada. Lo descargado se eliminó.",
+      "failed": "La descarga se detuvo: {{reason}}",
+      "failedNoReason": "La descarga se detuvo.",
+      "checksumFailed": "El archivo descargado no coincidía con su suma de comprobación publicada, así que se eliminó. No se cambió nada de lo que ya tenías.",
+      "noRoom": "No hay espacio suficiente: necesita {{need}} y hay {{free}} libres. Libera espacio y vuelve a intentarlo.",
+      "meteredWarn": "Parece que usas datos móviles. {{size}} es mucho para descargar con ellos.",
+      "spaceWarn": "Solo hay {{free}} libres y esto necesita {{need}}. Cabe, con poco margen."
+    }
   },
   "coachDetail": {
     "exercises": "Ejercicios",
@@ -36,8 +99,6 @@
     "beatPlacement": "Colocación del pulso"
   },
   "coachReport": {
-    "segment": "Segmento",
-    "thinkingAria": "El entrenador se está preparando para hablar",
     "qualifier": {
       "excellent": "Excelente",
       "good": "Bien",

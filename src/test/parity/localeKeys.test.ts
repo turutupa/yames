@@ -26,6 +26,15 @@ const SNAPSHOT = path.resolve(process.cwd(), "src/test/parity/locale-keys.en.jso
  * in the commit. A key listed here must really be gone, so this cannot go stale.
  */
 const DELIBERATELY_REMOVED: readonly string[] = [
+  // Today's line (c1b2a, DESIGN 6.1) absorbs "Where you left off": its last
+  // number moved into the line's "back" sentence, and "Today starts slower"
+  // (said whatever the plan did) went.
+  "session.today.leftOff",
+  "session.today.leftOffValue.even",
+  "session.today.leftOffValue.heard",
+  "session.today.leftOffValue.accents",
+  "session.today.leftOffValue.notes",
+  "session.today.leftOffPlain",
   // Grading is a choice, not a switch (owner, 2026-11-18). Played ungraded
   // on purpose, the ready screen says nothing about the input ("Not graded:
   // grading is off in Settings." is gone), and the bar's chip is the quiet
@@ -84,6 +93,47 @@ const DELIBERATELY_REMOVED: readonly string[] = [
   "session.today.toolsOffer",
   "session.today.toolsOfferOpen",
   "session.today.toolsOfferAlways",
+  // Ask is the coach panel (leg c2a1, DESIGN 7): its close button, its text
+  // box and its Send are Ask's own (`ask.close`, `ask.placeholder`,
+  // `ask.send`); the old card's collapse, chat placeholder and send went.
+  "coachCard.collapse",
+  "coachCard.askPlaceholder",
+  "coachCard.send",
+  // The coach's note (DESIGN 4.2, leg c1b1, 2026-11-20): the result's list of
+  // other checks and its own bar strip are one note now, with the strip inside
+  // it and one fact line under it (`session.note.fact.*`, `session.note.strip.*`).
+  // The "Bar by bar" title and each cell's spoken label stay.
+  "session.result.notesNotChecked",
+  "session.result.barsHeld",
+  "session.result.barsHeld_other",
+  "session.result.barsMet",
+  "session.result.legatoAll",
+  "session.result.legatoSome",
+  "session.result.bendsAll",
+  "session.result.bendsSomeFlat",
+  "session.result.vibratoHeard",
+  // No Start button (DESIGN 7, leg c2a2, 2026-11-20). "Coach listens when you
+  // press play" was never how the code worked (Play never turned the input
+  // on); the slot is the Listen switch now (`transport.listen`), in every
+  // tool, the drill's "stays quiet mid-step" with it.
+  "transport.coachOnPlay",
+  "transport.coachQuiet",
+  // With it, the panel's Start and End, its Feed and History tabs and its
+  // empty state ("Press Start at the top of this panel…") went (DESIGN 7):
+  // the tools' coach is Listen, a line and a note under the stage, and the
+  // History is Progress → Tool runs (`session.progress.toolRuns`). The feed's
+  // "Segment" label and its spinner's "Coach is preparing to speak" went with
+  // the feed renderer; Ask's "Ask | Tools coach" sections with the section.
+  "coachCard.end",
+  "coachCard.start",
+  "coachCard.feed",
+  "coachCard.history",
+  "coachCard.emptyTitle",
+  "coachCard.emptyHint",
+  "coachReport.segment",
+  "coachReport.thinkingAria",
+  "ask.sections.ask",
+  "ask.sections.tools",
 ];
 
 function englishKeys(): string[] {

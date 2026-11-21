@@ -74,6 +74,9 @@
       "statusReadyNotLoaded": "Coachmodel klaar — het laadt zodra je gaat oefenen",
       "statusLegacyWeights": "Het gedownloade model is van een oudere generatie en wordt niet geladen — werk het hieronder bij",
       "statusWarmingUp": "Coachmodel laden — tot dan geschreven tips",
+      "statusOnDiskOff": "Coachmodel op de schijf, niet geladen",
+      "statusWaitingToLoad": "Coachmodel op de schijf — het laadt op de achtergrond als de app niets doet, nooit tijdens een Take",
+      "statusLoadFailed": "Het coachmodel kon niet laden. Kies het opnieuw om het nog eens te proberen",
       "statusActive": "Coachmodel actief — {{model}} op {{backend}}",
       "tiersAllModel": "Tips, rapporten en chat gebruiken allemaal de AI",
       "tiersTipsTemplate": "Tips: directe sjablonen · Rapporten en chat: AI",
@@ -121,6 +124,10 @@
       "downloadVoices": "Stemmen downloaden",
       "installed": "{{tier}}-coach geïnstalleerd ({{size}})",
       "removing": "Verwijderen…",
+      "removeTier": "Verwijderen",
+      "removeTierLabel": "{{name}} verwijderen",
+      "olderCopy": "Er staat ook een oudere kopie van dit model op de schijf · {{size}}",
+      "removeOlderCopyLabel": "De oudere kopie van {{name}} verwijderen",
       "removeModels": "Modellen verwijderen",
       "stance": "Manier van coachen",
       "stanceHint": "Hoe streng de coach is terwijl je in de tools speelt",
@@ -230,6 +237,7 @@
         "settings": "Instellingen",
         "toggle-sidebar": "Presetpaneel",
         "toggle-coach": "Coachpaneel",
+        "ask-coach": "De coach iets vragen",
         "jam-next-groove": "Volgende groove",
         "jam-prev-groove": "Vorige groove",
         "jam-trade": "Wisselen",
@@ -263,7 +271,10 @@
         "session-pause": "Pauze / verder",
         "session-restart": "Take opnieuw starten",
         "session-prev": "Terug naar het vorige blok",
-        "session-watch": "Volgorde bekijken"
+        "session-watch": "Volgorde bekijken",
+        "ask-explain-last": "De laatste take uitleggen",
+        "ask-what-next": "Wat nu",
+        "accept-suggestion": "De suggestie nemen"
       },
       "descs": {
         "play": "Start of stop de metronoom",
@@ -289,6 +300,7 @@
         "settings": "Instellingen openen of sluiten",
         "toggle-sidebar": "De linkerzijbalk in- of uitklappen",
         "toggle-coach": "Open of sluit het oefencoach-paneel",
+        "ask-coach": "Opent Vraag met de cursor in het tekstvak. Bij een tool stopt eerst de klik; tijdens een take opent Vraag bij het resultaat",
         "jam-next-groove": "Naar de volgende groove zonder je handen van het instrument te halen",
         "jam-prev-groove": "Terug naar de vorige groove",
         "jam-trade": "Wisselen aan of uit — vier maten de band, vier maten jij",
@@ -322,7 +334,10 @@
         "session-pause": "Tijdens een warming-up of een getimed blok: pauzeren, of doorgaan",
         "session-restart": "Tijdens een warming-up of een getimed blok: vanaf het begin. Na een take: dezelfde take nog eens",
         "session-prev": "In een sessie: terug naar het blok hiervoor",
-        "session-watch": "Voor een take, op de hals: de noten op volgorde in het tempo laten oplichten, of stoppen. Zonder geluid, zonder beoordeling"
+        "session-watch": "Voor een take, op de hals: de noten op volgorde in het tempo laten oplichten, of stoppen. Zonder geluid, zonder beoordeling",
+        "ask-explain-last": "In een sessie: de coach zegt in één regel wat hij in je laatste take vond",
+        "ask-what-next": "In een sessie: de coach zegt wat de grote knop gaat doen, en waarom",
+        "accept-suggestion": "In een sessie: de suggestie van de coach op het scherm indrukken, als er precies één is"
       },
       "scope": {
         "in": {

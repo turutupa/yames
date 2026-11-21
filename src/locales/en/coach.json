@@ -14,20 +14,83 @@
     }
   },
   "coachCard": {
-    "end": "End",
-    "start": "Start",
     "clearAll": "Clear all",
-    "collapse": "Collapse",
-    "feed": "Feed",
-    "history": "History",
-    "emptyTitle": "Your coach listens while you play to the click.",
-    "emptyHint": "Press Start at the top of this panel, then play. It comments on your timing as you go and sums it up when you press End.",
-    "askPlaceholder": "Ask the coach...",
-    "send": "Send",
     "today": "Today",
     "yesterday": "Yesterday",
     "noteSpacingTrend": "Note spacing trend",
     "historyKeptInSettings": "Your history couldn't be opened, so today's sessions are being kept separately. They'll join your history the next time it opens."
+  },
+  "toolCoach": {
+    "runScore": "Score {{score}} at {{bpm}} BPM",
+    "runScoreNoBpm": "Score {{score}}",
+    "sessionScore": "Session score {{score}} · {{word}}",
+    "openRuns": "Open Tool runs in Progress"
+  },
+  "coachModel": {
+    "label": "Coach model",
+    "button": "Coach model: {{choice}}, {{state}}",
+    "entry": "{{tier}} · {{model}} · {{size}}",
+    "offHint": "No language model loaded. The coach still works from its own rules.",
+    "memory": "Takes at least {{used}} of this computer's {{total}} of memory",
+    "memoryUnknown": "Takes at least {{used}} of memory",
+    "short": {
+      "off": "off",
+      "ready": "ready",
+      "loading": "loading",
+      "waiting": "waiting to load",
+      "failed": "couldn't load",
+      "notDownloaded": "not downloaded",
+      "notOnThisDevice": "not on this device",
+      "downloading": "downloading {{percent}}",
+      "downloadingNoPercent": "downloading",
+      "checking": "checking the download"
+    },
+    "state": {
+      "ready": "Loaded and ready",
+      "loading": "Loading…",
+      "waiting": "Loads when the app is idle, never during a Take",
+      "onDisk": "Downloaded, not loaded",
+      "failed": "Couldn't load. Choose it to try again",
+      "failedWhy": "Couldn't load ({{reason}}). Choose it to try again",
+      "notDownloaded": "Not downloaded",
+      "update": "An older version. Update it in Settings → Coach",
+      "unplaced": "Not downloaded. A model on this computer could not be identified; manage it in Settings → Coach",
+      "noRoom": "Not downloaded. Needs {{need}}, {{free}} free",
+      "downloading": "Downloading",
+      "checking": "Checking the download",
+      "lowMemory": "This computer has less memory than this model wants; it may be slow or fail to load"
+    },
+    "why": {
+      "phone": "Not on this device",
+      "noLlm": "Not on this device: this build can't run a model"
+    },
+    "download": {
+      "start": "Download",
+      "pause": "Pause",
+      "pauseHint": "Stop for now and keep what has downloaded; Resume carries on from there",
+      "cancel": "Cancel",
+      "cancelHint": "Stop and remove what has downloaded so far",
+      "resume": "Resume",
+      "retry": "Try again",
+      "anyway": "Download anyway",
+      "notNow": "Not now",
+      "running": "Downloading… {{percent}}",
+      "runningNoPercent": "Downloading…",
+      "runningBytes": "Downloading… {{done}} of {{total}}",
+      "bytes": "{{done}} of {{total}}",
+      "checking": "Checking the download against its published checksum… {{percent}}",
+      "voices": "Getting the coach's voices…",
+      "paused": "Paused at {{percent}}. Resume carries on from there.",
+      "pausedBytes": "Paused at {{done}} of {{total}}. Resume carries on from there.",
+      "pausedNoPercent": "Paused. Resume carries on where it stopped.",
+      "cancelled": "Cancelled. What had downloaded was removed.",
+      "failed": "The download stopped: {{reason}}",
+      "failedNoReason": "The download stopped.",
+      "checksumFailed": "The downloaded file didn't match its published checksum, so it was removed. Nothing you already had was changed.",
+      "noRoom": "Not enough room: it needs {{need}} and {{free}} is free. Free some space, then try again.",
+      "meteredWarn": "You seem to be on mobile data. {{size}} is a lot to download over it.",
+      "spaceWarn": "Only {{free}} is free and this needs {{need}}. It fits, with little to spare."
+    }
   },
   "coachDetail": {
     "exercises": "Exercises",
@@ -36,8 +99,6 @@
     "beatPlacement": "Beat placement"
   },
   "coachReport": {
-    "segment": "Segment",
-    "thinkingAria": "Coach is preparing to speak",
     "qualifier": {
       "excellent": "Excellent",
       "good": "Good",

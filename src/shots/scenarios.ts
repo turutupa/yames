@@ -37,7 +37,8 @@ export type ShotTheme = (typeof SHOT_THEMES)[number];
 
 /** What the mocked scorer reports for one Session Take. */
 /** `nearMiss`: 83% against a bar of 85, the result the fairness question is for. */
-export type TakeRecipe = "pass" | "below" | "nearMiss" | "noCatch";
+/** `passSlip`: a pass in which the tune's first bar still slipped (bars 1 and 5), for P1's scene. */
+export type TakeRecipe = "pass" | "below" | "nearMiss" | "noCatch" | "passSlip";
 
 export interface Shot {
   /** `?shot=` value, and the folder under docs/img/. */
@@ -63,7 +64,8 @@ export interface Shot {
      * `none`: played Alternate Picking once, then unsubscribed from it, so no
      * Path is subscribed (QA 2026-11-17 #7).
      */
-    seed: "first" | "returning" | "back" | "three" | "none" | "ungraded";
+    /** `slipped`: `returning`, its last Take with per-bar figures in which the tune's first bar slipped (Today's line). */
+    seed: "first" | "returning" | "back" | "three" | "none" | "ungraded" | "slipped";
     /** Today's focus (`session.todayFocus`): "mix" or a Path's id. Absent: the mix. */
     focus?: string;
     /** Paths switched out of the daily mix (`session.offMix`). */
@@ -72,6 +74,12 @@ export interface Shot {
     unsubscribed?: string[];
     /** On a result, answer "Was this grade fair?" before the photograph. */
     fair?: "yes" | "no";
+    /**
+     * After the first Take's verdict, press the big button ("Go again") this
+     * many more times, each Take to its verdict (`take` as a list gives each
+     * its recipe): the second and third time at the same place (c1c).
+     */
+    again?: number;
     minutes?: 5 | 10 | 15 | 20;
     /** One recipe for every Take, or one per Take in order, the last repeating. */
     take?: TakeRecipe | TakeRecipe[];
@@ -82,6 +90,14 @@ export interface Shot {
       | "between"
       | "result"
       | "noCatch"
+      /** One Take played, then the same again: the ready screen of a later Take, with the coach's note on the last one. */
+      | "readyAgain"
+      /** The Takes played, then Go again: the next Take running, with the order the last one chose (c4c). */
+      | "playingAgain"
+      /** After the Takes, "Loop the first bar" pressed: the loop running (c1c). */
+      | "loop"
+      /** The loop stopped again: back on the ready screen of the same Exercise. */
+      | "afterLoop"
       /** A timed step (the warm-up), up and waiting for its Start. */
       | "timedReady"
       /** A timed step after its Start: the clock and the click running. */
@@ -367,6 +383,21 @@ export interface Shot {
    */
   settings?: { update?: "available" };
   /**
+   * The coach model selector's world (ms1): a build that can run a model,
+   * nothing on disk, both tiers allowed. The mocked download answers a
+   * press with progress at 42% and a pause with "cancelled", the way Rust
+   * does. The scene itself only opens the window: the spec opens the coach
+   * panel and the selector, and presses Download, as a person would.
+   *
+   * ms2's worlds, the same build: `bothOnDisk` (both tiers side by side),
+   * `lowStorage` (3.1 GB free: Studio does not fit, Standard only just),
+   * `paused` (1.2 GB of Studio kept from before; Cancel removes it), and
+   * `checking` (a press answers with the checksum stage at 60%).
+   * ms2b: `olderCopy`, both on disk and an older copy of Studio (5.0 GB) left
+   * in the old place, which Settings → Coach lists with its own Remove.
+   */
+  coachModel?: "notDownloaded" | "bothOnDisk" | "lowStorage" | "paused" | "checking" | "olderCopy";
+  /**
    * The first-run wizard, over a store with no player in it (MVP, 2026-11-16).
    *
    * `welcome` is W0; `input` is W5 with a guitar heard through the mocked
@@ -496,6 +527,40 @@ export const SHOTS: Shot[] = [
     suffix: "metronome",
     window: "main",
     tab: "beat",
+    width: 1400,
+    height: 900,
+    settleMs: 400,
+  },
+  {
+    // The coach model selector (ms1): `tests/layout/coach-model.spec.ts`.
+    id: "coach-model",
+    suffix: "coach-model",
+    window: "main",
+    tab: "beat",
+    coachModel: "notDownloaded",
+    width: 1400,
+    height: 900,
+    settleMs: 400,
+  },
+  // ms2's selector scenes, the same spec.
+  ...(["bothOnDisk", "lowStorage", "paused", "checking"] as const).map((coachModel) => ({
+    id: `coach-model-${coachModel}`,
+    suffix: `coach-model-${coachModel}`,
+    window: "main" as const,
+    tab: "beat" as const,
+    coachModel,
+    width: 1400,
+    height: 900,
+    settleMs: 400,
+  })),
+  {
+    // ms2b: Settings → Coach with an older copy of a model on disk.
+    id: "coach-model-olderCopy",
+    suffix: "coach-model-olderCopy",
+    window: "main",
+    tab: "beat",
+    coachModel: "olderCopy",
+    settings: {},
     width: 1400,
     height: 900,
     settleMs: 400,
@@ -888,6 +953,17 @@ export const SHOTS: Shot[] = [
     window: "main",
     session: { seed: "back", stop: "today" },
     width: 1400,
+    height: 900,
+    settleMs: 300,
+  },
+  {
+    // Today's line (c1b2a, mock 01): the last Take's first bar slipped
+    // yesterday, and today's plan starts on that Exercise.
+    id: "today-line",
+    suffix: "today-line",
+    window: "main",
+    session: { seed: "slipped", minutes: 15, stop: "today" },
+    width: 1440,
     height: 900,
     settleMs: 300,
   },
@@ -1509,6 +1585,155 @@ export const SHOTS: Shot[] = [
     height: 900,
     settleMs: 300,
   },
+  // The coach in a Session (coach leg c1b1, DESIGN 4.1 to 4.4; mocks 03 to 07).
+  // A later Take's ready screen: one thing to do, then the last Take in a line.
+  {
+    id: "coach-ready-again",
+    suffix: "coach-ready-again",
+    window: "main",
+    session: { seed: "returning", minutes: 5, take: "below", stop: "readyAgain" },
+    width: 1440,
+    height: 900,
+    // The neck glides from the result's frame back to the ready one.
+    settleMs: 2500,
+  },
+  // c1c: the second time at the same place, "Loop the first bar" leads the tonal row.
+  {
+    id: "coach-loop-front",
+    suffix: "coach-loop-front",
+    window: "main",
+    session: { seed: "returning", minutes: 5, take: "below", again: 1, stop: "between" },
+    width: 1440,
+    height: 900,
+    settleMs: 600,
+  },
+  // c1c: P2, the third time at the same place: the solid button is Move on.
+  {
+    id: "coach-leave-it",
+    suffix: "coach-leave-it",
+    window: "main",
+    session: { seed: "returning", minutes: 5, take: "below", again: 2, stop: "between" },
+    width: 1440,
+    height: 900,
+    settleMs: 600,
+  },
+  // c1c: P1, a pass that still held the bar that slipped: once more here, "Up to N" one tap away.
+  {
+    id: "coach-once-more",
+    suffix: "coach-once-more",
+    window: "main",
+    session: { seed: "returning", minutes: 5, take: ["below", "passSlip"], again: 1, stop: "result" },
+    width: 1440,
+    height: 900,
+    settleMs: 600,
+  },
+  // c1c: the loop running, and the ready screen after it.
+  {
+    id: "coach-loop",
+    suffix: "coach-loop",
+    window: "main",
+    session: { seed: "returning", minutes: 5, take: "below", stop: "loop" },
+    width: 1440,
+    height: 900,
+    settleMs: 1500,
+  },
+  {
+    id: "coach-after-loop",
+    suffix: "coach-after-loop",
+    window: "main",
+    session: { seed: "returning", minutes: 5, take: "below", stop: "afterLoop" },
+    width: 1440,
+    height: 900,
+    settleMs: 2500,
+  },
+  // The one order during a Take: an Exercise whose cue fits it (48 characters).
+  {
+    id: "coach-take-order",
+    suffix: "coach-take-order",
+    window: "main",
+    session: {
+      seed: "returning",
+      stop: "playing",
+      practiceView: "neck",
+      path: "alternate-picking",
+      exercise: "even-sixteenths.four-fingers-16",
+    },
+    width: 1440,
+    height: 900,
+    settleMs: 900,
+  },
+  // Ungraded, an Exercise whose author wrote a question to listen for (DESIGN
+  // 4.4, mock 04): asked before the Take, and "Yes / Not yet" after it.
+  {
+    id: "coach-ungraded-ready",
+    suffix: "coach-ungraded-ready",
+    window: "main",
+    session: { seed: "returning", stop: "ready", grading: "off", path: "alternate-picking", exercise: "speed-bursts.one-beat" },
+    width: 1440,
+    height: 900,
+    settleMs: 900,
+  },
+  {
+    id: "coach-ungraded-result",
+    suffix: "coach-ungraded-result",
+    window: "main",
+    session: { seed: "returning", stop: "result", grading: "off", path: "alternate-picking", exercise: "speed-bursts.one-beat" },
+    width: 1440,
+    height: 900,
+    settleMs: 300,
+  },
+  {
+    id: "coach-take-order-runway",
+    suffix: "coach-take-order-runway",
+    window: "main",
+    session: {
+      seed: "returning",
+      stop: "playing",
+      practiceView: "runway",
+      path: "alternate-picking",
+      exercise: "even-sixteenths.four-fingers-16",
+    },
+    width: 1440,
+    height: 900,
+    settleMs: 900,
+  },
+  // c4c: one thing to try. A Take below the pass mark on an Exercise with cues:
+  // the result says "Next time: {cue}" under the finding, from the Path...
+  {
+    id: "coach-next",
+    suffix: "coach-next",
+    window: "main",
+    session: { seed: "returning", take: "below", stop: "between", path: "alternate-picking", exercise: "other-strings.b-string-tune" },
+    width: 1440,
+    height: 900,
+    settleMs: 600,
+  },
+  // ...and Go again runs the next Take with that same sentence as its order.
+  {
+    id: "coach-next-order",
+    suffix: "coach-next-order",
+    window: "main",
+    session: { seed: "returning", take: "below", stop: "playingAgain", path: "alternate-picking", exercise: "other-strings.b-string-tune" },
+    width: 1440,
+    height: 900,
+    settleMs: 900,
+  },
+  {
+    id: "coach-next-order-runway",
+    suffix: "coach-next-order-runway",
+    window: "main",
+    session: {
+      seed: "returning",
+      take: "below",
+      stop: "playingAgain",
+      practiceView: "runway",
+      path: "alternate-picking",
+      exercise: "other-strings.b-string-tune",
+    },
+    width: 1440,
+    height: 900,
+    settleMs: 900,
+  },
   // Grading not decided yet: the ready screen asks (owner, 2026-11-18).
   {
     id: "session-ask-ready",
@@ -2026,6 +2251,7 @@ export const PHONE_LEARNING_SCENES = [
   "today-first",
   "today-drums",
   "today-returning",
+  "today-line",
   "today-no-paths",
   "today-focus-two",
   "today-focus-three-one",
@@ -2059,6 +2285,17 @@ export const PHONE_LEARNING_SCENES = [
   "session-ask-ready",
   "session-ask-ready-runway",
   "session-ready-signal",
+  "coach-ready-again",
+  "coach-take-order",
+  "coach-ungraded-ready",
+  "coach-ungraded-result",
+  "coach-next",
+  "coach-next-order",
+  "coach-loop-front",
+  "coach-leave-it",
+  "coach-once-more",
+  "coach-loop",
+  "coach-after-loop",
   "progress-ungraded",
   "paths",
   "path-alternate",

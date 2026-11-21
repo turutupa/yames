@@ -74,6 +74,9 @@
       "statusReadyNotLoaded": "コーチのモデルは準備完了 — 練習を始めると読み込まれます",
       "statusLegacyWeights": "ダウンロード済みのモデルは旧世代のため読み込まれません — 下で更新してください",
       "statusWarmingUp": "コーチのモデルを読み込み中 — それまでは文字のヒント",
+      "statusOnDiskOff": "コーチのモデルはダウンロード済み、未読み込み",
+      "statusWaitingToLoad": "コーチのモデルはダウンロード済み — アプリがアイドル状態のときにバックグラウンドで読み込まれ、テイク中には読み込まれません",
+      "statusLoadFailed": "コーチのモデルを読み込めませんでした。もう一度選ぶと再試行します",
       "statusActive": "コーチのモデル稼働中 — {{model}}（{{backend}}）",
       "tiersAllModel": "ヒント、レポート、チャットはすべてAIを使用します",
       "tiersTipsTemplate": "ヒント: 即時テンプレート · レポートとチャット: AI",
@@ -121,6 +124,10 @@
       "downloadVoices": "ボイスをダウンロード",
       "installed": "{{tier}}コーチをインストール済み（{{size}}）",
       "removing": "削除中…",
+      "removeTier": "削除",
+      "removeTierLabel": "{{name}}を削除",
+      "olderCopy": "このモデルの古いコピーもディスクに残っています · {{size}}",
+      "removeOlderCopyLabel": "{{name}}の古いコピーを削除",
       "removeModels": "モデルを削除",
       "stance": "コーチのスタイル",
       "stanceHint": "ツールで演奏中、コーチがどれだけ厳しいか",
@@ -230,6 +237,7 @@
         "settings": "設定",
         "toggle-sidebar": "プリセットパネル",
         "toggle-coach": "コーチパネル",
+        "ask-coach": "コーチに聞く",
         "jam-next-groove": "次のグルーヴ",
         "jam-prev-groove": "前のグルーヴ",
         "jam-trade": "4バース",
@@ -263,7 +271,10 @@
         "session-pause": "一時停止 / 再開",
         "session-restart": "テイクをやり直す",
         "session-prev": "前のブロックに戻る",
-        "session-watch": "順番を見る"
+        "session-watch": "順番を見る",
+        "ask-explain-last": "直前のテイクを説明",
+        "ask-what-next": "次は何か",
+        "accept-suggestion": "提案を受け入れる"
       },
       "descs": {
         "play": "メトロノームを開始または停止",
@@ -289,6 +300,7 @@
         "settings": "設定を開くまたは閉じる",
         "toggle-sidebar": "左サイドバーを折りたたむ／展開する",
         "toggle-coach": "練習コーチパネルを開くまたは閉じる",
+        "ask-coach": "カーソルをテキストボックスに置いて「聞く」を開きます。ツールでは先にクリックが止まり、テイク中は結果の画面で「聞く」が開きます",
         "jam-next-groove": "楽器から手を離さずに次のグルーヴへ進む",
         "jam-prev-groove": "ひとつ前のグルーヴに戻る",
         "jam-trade": "交替のオン・オフ — バンドが4小節、あなたが4小節",
@@ -322,7 +334,10 @@
         "session-pause": "ウォームアップや時間制ブロック中：一時停止、または続行",
         "session-restart": "ウォームアップや時間制ブロック中：最初から。テイクの後：同じテイクをもう一度",
         "session-prev": "セッション中：ひとつ前のブロックに戻る",
-        "session-watch": "テイクの前に、ネック上で：音を順番にテンポどおり光らせる、または止める。音なし、採点なし"
+        "session-watch": "テイクの前に、ネック上で：音を順番にテンポどおり光らせる、または止める。音なし、採点なし",
+        "ask-explain-last": "セッション中：直前のテイクで見つけたことを、コーチが一言で伝える",
+        "ask-what-next": "セッション中：大きいボタンが何をするか、その理由とあわせてコーチが伝える",
+        "accept-suggestion": "セッション中：画面上のコーチの提案を押す（提案がちょうど 1 つのときだけ）"
       },
       "scope": {
         "in": {

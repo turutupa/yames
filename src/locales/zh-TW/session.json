@@ -37,14 +37,55 @@
       "minutes": "{{minutes}} 分鐘",
       "start": "開始",
       "howLong": "你有多少時間？分鐘數：",
-      "leftOff": "上次練到哪裡",
-      "leftOffValue": {
-        "even": "{{bpm}} BPM 時均勻度 {{value}}%。今天從慢一點開始。",
-        "heard": "{{bpm}} BPM 時聽到 {{value}}% 的音。今天從慢一點開始。",
-        "accents": "{{bpm}} BPM 時 {{value}}% 的重音到位。今天從慢一點開始。",
-        "notes": "{{bpm}} BPM 時音準 {{value}}%。今天從慢一點開始。"
+      "line": {
+        "first": "你的第一次練習會找出你從哪裡開始。不用準備。",
+        "slipped": {
+          "today": {
+            "bar": "{{exercise}}：今天稍早，曲子第 {{bar}} 小節在 {{of}} 輪中有 {{count}} 輪亂了。",
+            "bars": "{{exercise}}：今天稍早，曲子第 {{from}} 到 {{to}} 小節在 {{of}} 輪中有 {{count}} 輪亂了。",
+            "all": "{{exercise}}：今天稍早，整段曲子在 {{of}} 輪中有 {{count}} 輪亂了。"
+          },
+          "yesterday": {
+            "bar": "{{exercise}}：昨天，曲子第 {{bar}} 小節在 {{of}} 輪中有 {{count}} 輪亂了。",
+            "bars": "{{exercise}}：昨天，曲子第 {{from}} 到 {{to}} 小節在 {{of}} 輪中有 {{count}} 輪亂了。",
+            "all": "{{exercise}}：昨天，整段曲子在 {{of}} 輪中有 {{count}} 輪亂了。"
+          },
+          "lastSession": {
+            "bar": "{{exercise}}：上次練習中，曲子第 {{bar}} 小節在 {{of}} 輪中有 {{count}} 輪亂了。",
+            "bars": "{{exercise}}：上次練習中，曲子第 {{from}} 到 {{to}} 小節在 {{of}} 輪中有 {{count}} 輪亂了。",
+            "all": "{{exercise}}：上次練習中，整段曲子在 {{of}} 輪中有 {{count}} 輪亂了。"
+          }
+        },
+        "startsThere": "今天就從那裡開始。",
+        "earned": {
+          "today": "{{exercise}}：今天稍早，你的乾淨速度升到了 {{bpm}} BPM。",
+          "yesterday": "{{exercise}}：昨天，你的乾淨速度升到了 {{bpm}} BPM。",
+          "lastSession": "{{exercise}}：上次練習中，你的乾淨速度升到了 {{bpm}} BPM。"
+        },
+        "earnedThen": {
+          "review": "今天會安排一次簡短的複習。",
+          "climb": "今天會更快一些。",
+          "keep": "今天安排一遍來保持它。"
+        },
+        "back": {
+          "even": "上次練習，{{exercise}}：{{bpm}} BPM 時均勻度 {{value}}%。",
+          "heard": "上次練習，{{exercise}}：{{bpm}} BPM 時聽到 {{value}}% 的音。",
+          "accents": "上次練習，{{exercise}}：{{bpm}} BPM 時 {{value}}% 的重音到位。",
+          "notes": "上次練習，{{exercise}}：{{bpm}} BPM 時音準 {{value}}%。",
+          "plain": "上次練習結束在 {{exercise}}，{{bpm}} BPM。"
+        },
+        "backRungs": "今天比原本低一檔開始。",
+        "backRungs_other": "今天比原本低 {{count}} 檔開始。",
+        "ungraded": {
+          "today": "今天稍早彈了 {{count}} 分鐘，最後一遍是 {{exercise}}，{{bpm}} BPM。",
+          "today_other": "今天稍早彈了 {{count}} 分鐘，最後一遍是 {{exercise}}，{{bpm}} BPM。",
+          "yesterday": "昨天彈了 {{count}} 分鐘，最後一遍是 {{exercise}}，{{bpm}} BPM。",
+          "yesterday_other": "昨天彈了 {{count}} 分鐘，最後一遍是 {{exercise}}，{{bpm}} BPM。",
+          "lastSession": "上次練習中彈了 {{count}} 分鐘，最後一遍是 {{exercise}}，{{bpm}} BPM。",
+          "lastSession_other": "上次練習中彈了 {{count}} 分鐘，最後一遍是 {{exercise}}，{{bpm}} BPM。"
+        },
+        "samePlace": "今天還是從同一個地方開始。"
       },
-      "leftOffPlain": "{{bpm}} BPM。今天從慢一點開始。",
       "whatsIn": "練什麼，為什麼",
       "min": "分鐘",
       "nothing": "還沒有可以彈的內容。",
@@ -163,7 +204,7 @@
       "belowBar": {
         "even": "因為 {{bpm}} BPM 時均勻度是 {{value}}%。及格線是 {{bar}}%。",
         "heard": "因為 {{bpm}} BPM 時我只聽到 {{value}}% 的音。及格線是 {{bar}}%。",
-        "extras": "因為 {{bpm}} BPM 時有多餘的音。及格線是每四小節 {{bar}} 個。",
+        "extras": "因為 {{bpm}} BPM 時有多餘的音。及格線是每四小節不超過 {{bar}} 個。",
         "accents": "因為 {{bpm}} BPM 時有 {{value}}% 的重音到位。及格線是 {{bar}}%。",
         "plain": "因為上一遍 {{bpm}} BPM 沒過及格線。",
         "notes": "因為 {{bpm}} BPM 時，我能聽出音高的音裡有 {{value}}% 是譜上的音。及格線是 {{bar}}%。"
@@ -268,6 +309,7 @@
       "cleanFirst": "乾淨速度：{{bpm}} BPM。",
       "cleanMoved": "乾淨速度：從 {{from}} 到 {{bpm}} BPM。",
       "moveOn": "繼續",
+      "upTo": "升到 {{bpm}} BPM",
       "fairAsk": "這個評分公平嗎？",
       "fairYes": "是",
       "fairNo": "否",
@@ -279,19 +321,10 @@
       "decidedPass": "通過",
       "lastTime": "上次",
       "decidedMiss": "卡在這裡",
-      "notesNotChecked": "音準：這次沒有檢查",
       "barsTitle": "逐小節",
-      "barsHeld": "連續 {{count}} 小節穩住",
-      "barsHeld_other": "連續 {{count}} 小節穩住",
-      "barsMet": "{{of}} 小節裡穩住 {{count}} 小節",
       "barHeld": "第 {{n}} 小節：穩住",
       "barSlipped": "第 {{n}} 小節：亂了",
-      "barThin": "第 {{n}} 小節：音太少，無法判斷",
-      "legatoAll": "搥弦、勾弦和點弦：{{due}} 個音中響了 {{sounded}} 個。僅供參考，不計分。",
-      "legatoSome": "搥弦、勾弦和點弦：{{due}} 個音中響了 {{sounded}} 個，{{silent}} 個沒響。僅供參考，不計分。",
-      "bendsAll": "推弦：{{due}} 次中有 {{onPitch}} 次推到了目標音高。僅供參考，不計分。",
-      "bendsSomeFlat": "推弦：{{due}} 次中有 {{onPitch}} 次推到了目標音高，{{flat}} 次沒推夠。僅供參考，不計分。",
-      "vibratoHeard": "揉弦：{{due}} 個音中有 {{present}} 個聽到了揉弦。僅供參考，不計分。"
+      "barThin": "第 {{n}} 小節：音太少，無法判斷"
     },
     "edge": {
       "kick": "挑戰極限",
@@ -496,6 +529,9 @@
     },
     "progress": {
       "title": "進度",
+      "toolRuns": "工具紀錄",
+      "toolRunsIntro": "教練聆聽過的每一段演奏，無論在工具裡還是在練習中，按時間從新到舊排列。",
+      "toolRunsDeleteFailed": "沒能刪除，所以什麼都沒有被移除。過一會兒再試一次。",
       "intro": "這裡的一切都是從你的演奏中測出來的：聽到的音、節奏均勻度、乾淨速度。",
       "cleanMeans": "在任意連續八個小節內過及格線的最快速度。",
       "sparkLabel": "各遍的均勻度，{{title}}",
@@ -701,6 +737,143 @@
       "harmony": "和聲",
       "technique": "技術",
       "style": "風格"
+    },
+    "note": {
+      "passedAt": "在 {{bpm}} 通過。",
+      "nextTime": "下次：",
+      "finding": {
+        "ceiling": "{{holds}} BPM 能穩住，{{breaks}} 開始亂。"
+      },
+      "place": {
+        "slipped": {
+          "bar": "曲子第 {{bar}} 小節在 {{of}} 輪中有 {{count}} 輪亂了。",
+          "bars": "曲子第 {{from}} 到 {{to}} 小節在 {{of}} 輪中有 {{count}} 輪亂了。",
+          "loop": "這段循環在 {{of}} 輪中有 {{count}} 輪亂了。",
+          "fromRound": "穩到第 {{round}} 輪（共 {{of}} 輪），之後就亂了。",
+          "all": "整段曲子在 {{of}} 輪中有 {{count}} 輪亂了。"
+        },
+        "caught": {
+          "bar": "曲子第 {{bar}} 小節在 {{of}} 輪中有 {{count}} 輪絆住了你。",
+          "bars": "曲子第 {{from}} 到 {{to}} 小節在 {{of}} 輪中有 {{count}} 輪絆住了你。",
+          "loop": "這段循環在 {{of}} 輪中有 {{count}} 輪絆住了你。",
+          "all": "整段曲子在 {{of}} 輪中有 {{count}} 輪絆住了你。"
+        },
+        "lastTake": "上一遍是 {{count}} 輪。",
+        "lastTakeHeld": "上一遍穩住了。"
+      },
+      "direction": {
+        "early": "那裡的音偏早。",
+        "late": "那裡的音偏晚。",
+        "earlyOpen": "那裡的空弦 {{note}} 偏早。",
+        "lateOpen": "那裡的空弦 {{note}} 偏晚。",
+        "earlyNote": "第 {{fret}} 格的 {{note}} 偏早。",
+        "lateNote": "第 {{fret}} 格的 {{note}} 偏晚。"
+      },
+      "history": {
+        "newClean": "新的乾淨速度：{{bpm}} BPM。",
+        "tooEasy": "連續兩次練習，第一遍都輕鬆通過，還有餘裕。",
+        "goingDown": "{{bpm}} 下連續三遍的分數在下降。",
+        "stuck": "{{bpm}} 下三遍，分數都在兩分以內。",
+        "closer": "這個速度下從 {{from}}% 升到了 {{to}}%。"
+      },
+      "repeat": {
+        "leaveIt": "同一個地方第三次了。今天先放下，明天通常會更好。",
+        "onceMore": "上一遍那一小節亂了，所以升到 {{up}} 之前，先用 {{bpm}} 再來一遍。"
+      },
+      "fact": {
+        "heard": "{{expected}} 個音中聽到 {{heard}} 個",
+        "noExtras": "沒有多餘的音",
+        "extras": "{{count}} 個多餘的音",
+        "extras_other": "{{count}} 個多餘的音",
+        "rightNotes": "正確的音 {{value}}%（我能判斷音高的 {{base}} 個音中）",
+        "notesUnchecked": {
+          "notRun": "正確的音：這次沒有檢查",
+          "tooFast": "正確的音：太快，我判斷不了音高",
+          "tooFew": "正確的音：音太少，我判斷不了音高",
+          "notesRing": "正確的音：音連在一起，我判斷不了",
+          "octaveUnsure": "正確的音：我判斷不了八度"
+        },
+        "legato": "搥弦和勾弦 {{due}} 個中響了 {{sounded}} 個（僅供參考，不計分）",
+        "bends": "推弦 {{due}} 次中有 {{onPitch}} 次推到了目標音高（僅供參考，不計分）",
+        "vibrato": "{{due}} 個音中 {{present}} 個有揉弦（僅供參考，不計分）"
+      },
+      "mark": {
+        "check": "達到：",
+        "cross": "未達到：",
+        "dash": "判斷不了："
+      },
+      "strip": {
+        "held": "連續 {{count}} 小節穩住",
+        "held_other": "連續 {{count}} 小節穩住",
+        "roundEvery": "曲子每 {{count}} 小節一輪",
+        "plain": "按實際演奏"
+      },
+      "ready": {
+        "lastValue": "上一遍：{{metric}} {{value}}%。",
+        "lastCount": "上一遍：{{metric}} {{value}}。",
+        "lastPassed": "上一遍：在 {{bpm}} 通過。",
+        "lastNotCaught": "上一遍：我聽到的不夠。"
+      },
+      "chip": {
+        "hear": "先聽一下",
+        "try": "我該試什麼？"
+      },
+      "ungraded": {
+        "listenFor": "這一遍請只聽一件事：{{question}}",
+        "notListening": "這次我沒在聽，所以由你來判斷。",
+        "didThey": "最後一個：{{question}}",
+        "yourAnswer": "你的回答：",
+        "yes": "是",
+        "notYet": "還沒有",
+        "tryFaster": "連續兩次是。試試 {{bpm}}？"
+      },
+      "recap": {
+        "passed": "在 {{bpm}} BPM 通過。",
+        "held": "乾淨速度仍是 {{bpm}} BPM。",
+        "played": "最近一次彈在 {{bpm}} BPM。",
+        "backNext": "{{title}} 下次練習會回來。",
+        "backReview": "{{title}} 將在 {{count}} 天後回來複習。",
+        "backReview_other": "{{title}} 將在 {{count}} 天後回來複習。",
+        "backParked": "{{title}} 先歇 {{count}} 天，再重新回來。",
+        "backParked_other": "{{title}} 先歇 {{count}} 天，再重新回來。"
+      }
+    },
+    "loop": {
+      "kick": "循環 · 不評分",
+      "title": {
+        "bar": "曲子第 {{bar}} 小節，反覆循環",
+        "bars": "曲子第 {{from}}、{{to}} 小節，反覆循環"
+      },
+      "button": {
+        "first": "循環第一小節",
+        "bar": "循環第 {{bar}} 小節",
+        "bars": "循環第 {{from}}、{{to}} 小節"
+      },
+      "stop": "停止循環",
+      "how": "一直循環，直到你停下。這裡不評分，也不保留；圓點顯示偏早和偏晚。",
+      "howUngraded": "一直循環，直到你停下。這裡不評分，也不保留。",
+      "after": {
+        "lastBar": "循環中，曲子第 {{bar}} 小節最近 {{count}} 輪都到位了。",
+        "lastBars": "循環中，曲子第 {{from}}、{{to}} 小節最近 {{count}} 輪都到位了。",
+        "ofBar": "循環中，曲子第 {{bar}} 小節在 {{count}} 輪中有 {{landed}} 輪到位。",
+        "ofBars": "循環中，曲子第 {{from}}、{{to}} 小節在 {{count}} 輪中有 {{landed}} 輪到位。"
+      }
+    },
+    "eyes": {
+      "offer": "這一遍用眼睛看",
+      "watch": "這次，看著你的撥片。",
+      "result": "剛才這一遍是用眼睛看的",
+      "body": "沒有評分，我也沒有聽。你已經看到撥片做了什麼。",
+      "question": "有沒有哪一拍是上撥開始的？",
+      "yes": "有",
+      "no": "沒有"
+    },
+    "keys": {
+      "noTakeYet": "還沒有練過一遍，所以我沒有可依據的內容。",
+      "ungradedLast": "你上一遍沒有評分，所以我什麼也沒量測。",
+      "lastBelow": "上一遍：{{bpm}} BPM 時沒有達到及格線。",
+      "whatNext": "{{action}}。{{why}}",
+      "whatNextAlone": "{{action}}。"
     }
   }
 }

@@ -14,20 +14,83 @@
     }
   },
   "coachCard": {
-    "end": "終了",
-    "start": "開始",
     "clearAll": "すべて消去",
-    "collapse": "折りたたむ",
-    "feed": "フィード",
-    "history": "履歴",
-    "emptyTitle": "クリックに合わせて弾いている間、コーチが聴いています。",
-    "emptyHint": "このパネル上部の「開始」を押して弾き始めてください。演奏中にタイミングについてコメントし、「終了」を押すとまとめます。",
-    "askPlaceholder": "コーチに質問…",
-    "send": "送信",
     "today": "今日",
     "yesterday": "昨日",
     "noteSpacingTrend": "音符間隔の推移",
     "historyKeptInSettings": "Your history couldn't be opened, so today's sessions are being kept separately. They'll join your history the next time it opens."
+  },
+  "toolCoach": {
+    "runScore": "スコア {{score}}、{{bpm}} BPM",
+    "runScoreNoBpm": "スコア {{score}}",
+    "sessionScore": "セッションスコア {{score}} · {{word}}",
+    "openRuns": "「上達」でツールの記録を開く"
+  },
+  "coachModel": {
+    "label": "コーチのモデル",
+    "button": "コーチのモデル: {{choice}}、{{state}}",
+    "entry": "{{tier}} · {{model}} · {{size}}",
+    "offHint": "言語モデルは読み込まれていません。コーチは独自のルールで引き続き動作します。",
+    "memory": "このコンピューターのメモリ {{total}} のうち、最低 {{used}} を使用します",
+    "memoryUnknown": "メモリを最低 {{used}} 使用します",
+    "short": {
+      "off": "オフ",
+      "ready": "準備完了",
+      "loading": "読み込み中",
+      "waiting": "読み込み待ち",
+      "failed": "読み込めませんでした",
+      "notDownloaded": "未ダウンロード",
+      "notOnThisDevice": "この端末では使えません",
+      "downloading": "ダウンロード中 {{percent}}",
+      "downloadingNoPercent": "ダウンロード中",
+      "checking": "ダウンロードを確認中"
+    },
+    "state": {
+      "ready": "読み込み済みで準備完了",
+      "loading": "読み込み中…",
+      "waiting": "アプリがアイドル状態のときに読み込まれます。テイク中には読み込まれません",
+      "onDisk": "ダウンロード済み、未読み込み",
+      "failed": "読み込めませんでした。選び直すと再試行します",
+      "failedWhy": "読み込めませんでした（{{reason}}）。選び直すと再試行します",
+      "notDownloaded": "未ダウンロード",
+      "update": "古いバージョンです。設定 → コーチ で更新してください",
+      "unplaced": "未ダウンロード。このコンピューター上のモデルを識別できませんでした。設定 → コーチ で管理してください",
+      "noRoom": "未ダウンロード。{{need}} 必要、空き {{free}}",
+      "downloading": "ダウンロード中",
+      "checking": "ダウンロードを確認中",
+      "lowMemory": "このコンピューターのメモリは、このモデルに必要な量より少ないため、動作が遅くなったり、読み込めなかったりすることがあります"
+    },
+    "why": {
+      "phone": "この端末では使えません",
+      "noLlm": "この端末では使えません: このビルドではモデルを実行できません"
+    },
+    "download": {
+      "start": "ダウンロード",
+      "pause": "一時停止",
+      "pauseHint": "いったん止めて、ダウンロード済みの分は残します。再開すると続きから始まります",
+      "cancel": "キャンセル",
+      "cancelHint": "止めて、ここまでにダウンロードした分を削除します",
+      "resume": "再開",
+      "retry": "再試行",
+      "anyway": "それでもダウンロード",
+      "notNow": "今はしない",
+      "running": "ダウンロード中… {{percent}}",
+      "runningNoPercent": "ダウンロード中…",
+      "runningBytes": "ダウンロード中… {{done}} / {{total}}",
+      "bytes": "{{done}} / {{total}}",
+      "checking": "公開されているチェックサムでダウンロードを確認中… {{percent}}",
+      "voices": "コーチのボイスを取得中…",
+      "paused": "{{percent}} で一時停止中。再開すると続きから始まります。",
+      "pausedBytes": "{{done}} / {{total}} で一時停止中。再開すると続きから始まります。",
+      "pausedNoPercent": "一時停止中。再開すると止まったところから続きます。",
+      "cancelled": "キャンセルしました。ダウンロード済みの分は削除しました。",
+      "failed": "ダウンロードが止まりました: {{reason}}",
+      "failedNoReason": "ダウンロードが止まりました。",
+      "checksumFailed": "ダウンロードしたファイルが公開されているチェックサムと一致しなかったため、削除しました。もともとあったものは変更されていません。",
+      "noRoom": "空き容量が足りません。{{need}} 必要で、空きは {{free}} です。容量を空けてから、もう一度お試しください。",
+      "meteredWarn": "モバイルデータ通信のようです。{{size}} をダウンロードするには大きすぎます。",
+      "spaceWarn": "空きは {{free}} で、{{need}} 必要です。収まりますが、余裕はほとんどありません。"
+    }
   },
   "coachDetail": {
     "exercises": "エクササイズ",
@@ -36,8 +99,6 @@
     "beatPlacement": "ビートの位置"
   },
   "coachReport": {
-    "segment": "セグメント",
-    "thinkingAria": "コーチが話す準備をしています",
     "qualifier": {
       "excellent": "素晴らしい",
       "good": "いいね",

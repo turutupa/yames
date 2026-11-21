@@ -37,14 +37,55 @@
       "minutes": "{{minutes}} dk",
       "start": "Başla",
       "howLong": "Ne kadar vaktin var? Dakika:",
-      "leftOff": "Kaldığın yer",
-      "leftOffValue": {
-        "even": "{{bpm}} BPM'de %{{value}} düzgün. Bugün daha yavaş başlıyor.",
-        "heard": "{{bpm}} BPM'de notaların %{{value}}'i duyuldu. Bugün daha yavaş başlıyor.",
-        "accents": "{{bpm}} BPM'de vurguların %{{value}}'i yerinde. Bugün daha yavaş başlıyor.",
-        "notes": "{{bpm}} BPM'de %{{value}} doğru nota. Bugün daha yavaş başlıyor."
+      "line": {
+        "first": "İlk oturumun nereden başladığını bulur. Hazırlanacak bir şey yok.",
+        "slipped": {
+          "today": {
+            "bar": "{{exercise}}: bugün daha önce melodinin {{bar}}. ölçüsü {{of}} geçişin {{count}} tanesinde kaydı.",
+            "bars": "{{exercise}}: bugün daha önce melodinin {{from}}. ile {{to}}. ölçüleri {{of}} geçişin {{count}} tanesinde kaydı.",
+            "all": "{{exercise}}: bugün daha önce melodinin tamamı {{of}} geçişin {{count}} tanesinde kaydı."
+          },
+          "yesterday": {
+            "bar": "{{exercise}}: dün melodinin {{bar}}. ölçüsü {{of}} geçişin {{count}} tanesinde kaydı.",
+            "bars": "{{exercise}}: dün melodinin {{from}}. ile {{to}}. ölçüleri {{of}} geçişin {{count}} tanesinde kaydı.",
+            "all": "{{exercise}}: dün melodinin tamamı {{of}} geçişin {{count}} tanesinde kaydı."
+          },
+          "lastSession": {
+            "bar": "{{exercise}}: son oturumunda melodinin {{bar}}. ölçüsü {{of}} geçişin {{count}} tanesinde kaydı.",
+            "bars": "{{exercise}}: son oturumunda melodinin {{from}}. ile {{to}}. ölçüleri {{of}} geçişin {{count}} tanesinde kaydı.",
+            "all": "{{exercise}}: son oturumunda melodinin tamamı {{of}} geçişin {{count}} tanesinde kaydı."
+          }
+        },
+        "startsThere": "Bugün oradan başlıyor.",
+        "earned": {
+          "today": "{{exercise}}: bugün daha önce temiz tempon {{bpm}} BPM'e çıktı.",
+          "yesterday": "{{exercise}}: dün temiz tempon {{bpm}} BPM'e çıktı.",
+          "lastSession": "{{exercise}}: son oturumunda temiz tempon {{bpm}} BPM'e çıktı."
+        },
+        "earnedThen": {
+          "review": "Bugün kısa bir tekrar alıyor.",
+          "climb": "Bugün daha hızlı çalınıyor.",
+          "keep": "Bugün korumak için bir tur alıyor."
+        },
+        "back": {
+          "even": "Son oturum, {{exercise}}: {{bpm}} BPM'de %{{value}} düzgün.",
+          "heard": "Son oturum, {{exercise}}: {{bpm}} BPM'de notaların %{{value}}'i duyuldu.",
+          "accents": "Son oturum, {{exercise}}: {{bpm}} BPM'de vurguların %{{value}}'i yerinde.",
+          "notes": "Son oturum, {{exercise}}: {{bpm}} BPM'de %{{value}} doğru nota.",
+          "plain": "Son oturum şunda bitti: {{exercise}}, {{bpm}} BPM'de."
+        },
+        "backRungs": "Bugün olacağından {{count}} basamak aşağıdan başlıyor.",
+        "backRungs_other": "Bugün olacağından {{count}} basamak aşağıdan başlıyor.",
+        "ungraded": {
+          "today": "Bugün daha önce {{count}} dakikalık deneme, sonuncusu: {{exercise}}, {{bpm}} BPM'de.",
+          "today_other": "Bugün daha önce {{count}} dakikalık deneme, sonuncusu: {{exercise}}, {{bpm}} BPM'de.",
+          "yesterday": "Dün {{count}} dakikalık deneme, sonuncusu: {{exercise}}, {{bpm}} BPM'de.",
+          "yesterday_other": "Dün {{count}} dakikalık deneme, sonuncusu: {{exercise}}, {{bpm}} BPM'de.",
+          "lastSession": "Son oturumunda {{count}} dakikalık deneme, sonuncusu: {{exercise}}, {{bpm}} BPM'de.",
+          "lastSession_other": "Son oturumunda {{count}} dakikalık deneme, sonuncusu: {{exercise}}, {{bpm}} BPM'de."
+        },
+        "samePlace": "Bugün aynı yerden."
       },
-      "leftOffPlain": "{{bpm}} BPM. Bugün daha yavaş başlıyor.",
       "whatsIn": "İçinde ne var, neden",
       "min": "DK",
       "nothing": "Henüz çalınacak bir şey yok.",
@@ -163,7 +204,7 @@
       "belowBar": {
         "even": "Çünkü {{bpm}} BPM'de düzgünlük %{{value}} idi. Çıta %{{bar}}.",
         "heard": "Çünkü {{bpm}} BPM'de notaların %{{value}} kadarını duydum. Çıta %{{bar}}.",
-        "extras": "Çünkü {{bpm}} BPM'de fazla notalar vardı. Çıta dört ölçüde {{bar}}.",
+        "extras": "Çünkü {{bpm}} BPM'de fazla notalar vardı. Çıta dört ölçüde en fazla {{bar}}.",
         "accents": "Çünkü {{bpm}} BPM'de aksanların %{{value}} kadarı oturdu. Çıta %{{bar}}.",
         "plain": "Çünkü {{bpm}} BPM'deki son deneme çıtayı geçemedi.",
         "notes": "Çünkü {{bpm}} BPM'de perdesini seçebildiğim notaların %{{value}}'i yazılanlardı. Çıta %{{bar}}."
@@ -268,6 +309,7 @@
       "cleanFirst": "Temiz tempo: {{bpm}} BPM.",
       "cleanMoved": "Temiz tempo: {{from}} → {{bpm}} BPM.",
       "moveOn": "Devam et",
+      "upTo": "Yukarı: {{bpm}} BPM",
       "fairAsk": "Bu not adil miydi?",
       "fairYes": "Evet",
       "fairNo": "Hayır",
@@ -279,19 +321,10 @@
       "decidedPass": "Geçti",
       "lastTime": "geçen sefer",
       "decidedMiss": "Geri tutan",
-      "notesNotChecked": "Doğru notalar: bu sefer kontrol edilmedi",
       "barsTitle": "Ölçü ölçü",
-      "barsHeld": "Art arda {{count}} ölçü tutuldu",
-      "barsHeld_other": "Art arda {{count}} ölçü tutuldu",
-      "barsMet": "{{of}} ölçüden {{count}} tanesi tutuldu",
       "barHeld": "{{n}}. ölçü: tutuldu",
       "barSlipped": "{{n}}. ölçü: kaydı",
-      "barThin": "{{n}}. ölçü: değerlendirmek için nota az",
-      "legatoAll": "Hammer-on, pull-off ve tap: {{due}} notadan {{sounded}} tanesi duyuldu. Bilgi amaçlı, puanlanmaz.",
-      "legatoSome": "Hammer-on, pull-off ve tap: {{due}} notadan {{sounded}} tanesi duyuldu, {{silent}} tanesi duyulmadı. Bilgi amaçlı, puanlanmaz.",
-      "bendsAll": "Bend: {{due}} bend'den {{onPitch}} tanesi hedef sese ulaştı. Bilgi amaçlı, puanlanmaz.",
-      "bendsSomeFlat": "Bend: {{due}} bend'den {{onPitch}} tanesi hedef sese ulaştı, {{flat}} tanesi kısa kaldı. Bilgi amaçlı, puanlanmaz.",
-      "vibratoHeard": "Vibrato: {{due}} notadan {{present}} tanesinde duyuldu. Bilgi amaçlı, puanlanmaz."
+      "barThin": "{{n}}. ölçü: değerlendirmek için nota az"
     },
     "edge": {
       "kick": "Sınırımı bul",
@@ -496,6 +529,9 @@
     },
     "progress": {
       "title": "İlerleme",
+      "toolRuns": "Araç çalışmaları",
+      "toolRunsIntro": "Koçun dinlediği her bölüm, araçlarda ve seanslarda, en yeniden başlayarak.",
+      "toolRunsDeleteFailed": "Bu silinemedi, bu yüzden hiçbir şey kaldırılmadı. Birazdan tekrar dene.",
       "intro": "Buradaki her şey senin çalışından ölçüldü: duyulan notalar, zamanlama düzgünlüğü, temiz tempo.",
       "cleanMeans": "Herhangi art arda sekiz ölçü boyunca çıtayı geçtiğin en hızlı tempo.",
       "sparkLabel": "Denemeler boyunca düzgünlük, {{title}}",
@@ -701,6 +737,143 @@
       "harmony": "Armoni",
       "technique": "Teknik",
       "style": "Stiller"
+    },
+    "note": {
+      "passedAt": "Geçti: {{bpm}}.",
+      "nextTime": "Bir dahaki sefere:",
+      "finding": {
+        "ceiling": "{{holds}} BPM'de tutuyor, {{breaks}} BPM'de kayıyor."
+      },
+      "place": {
+        "slipped": {
+          "bar": "Melodinin {{bar}}. ölçüsü {{of}} geçişin {{count}} tanesinde kaydı.",
+          "bars": "Melodinin {{from}}. ile {{to}}. ölçüleri {{of}} geçişin {{count}} tanesinde kaydı.",
+          "loop": "Kalıp {{of}} geçişin {{count}} tanesinde kaydı.",
+          "fromRound": "{{of}} geçişten {{round}}. geçişe kadar tuttu, sonra dağıldı.",
+          "all": "Melodinin tamamı {{of}} geçişin {{count}} tanesinde kaydı."
+        },
+        "caught": {
+          "bar": "Melodinin {{bar}}. ölçüsü {{of}} geçişin {{count}} tanesinde seni yakaladı.",
+          "bars": "Melodinin {{from}}. ile {{to}}. ölçüleri {{of}} geçişin {{count}} tanesinde seni yakaladı.",
+          "loop": "Kalıp {{of}} geçişin {{count}} tanesinde seni yakaladı.",
+          "all": "Melodinin tamamı {{of}} geçişin {{count}} tanesinde seni yakaladı."
+        },
+        "lastTake": "Geçen denemede {{count}}.",
+        "lastTakeHeld": "Geçen denemede tuttu."
+      },
+      "direction": {
+        "early": "Oradaki notalar erken düştü.",
+        "late": "Oradaki notalar geç düştü.",
+        "earlyOpen": "Oradaki boş {{note}} notaları erken düştü.",
+        "lateOpen": "Oradaki boş {{note}} notaları geç düştü.",
+        "earlyNote": "Oradaki {{fret}}. perdedeki {{note}} notaları erken düştü.",
+        "lateNote": "Oradaki {{fret}}. perdedeki {{note}} notaları geç düştü."
+      },
+      "history": {
+        "newClean": "Yeni temiz tempo: {{bpm}} BPM.",
+        "tooEasy": "İlk denemede rahatça geçti, art arda iki oturum.",
+        "goingDown": "{{bpm}} tempoda art arda üç deneme aşağı gitti.",
+        "stuck": "{{bpm}} tempoda üç deneme, hepsi iki puan farkın içinde.",
+        "closer": "Bu tempoda %{{from}} seviyesinden %{{to}} seviyesine çıktı."
+      },
+      "repeat": {
+        "leaveIt": "Aynı yer üç kez. Bugünlük bırak; genelde yarın daha iyi olur.",
+        "onceMore": "{{up}} öncesinde {{bpm}} tempoda bir kez daha, çünkü o ölçü geçen denemede kaydı."
+      },
+      "fact": {
+        "heard": "{{expected}} notanın {{heard}} tanesi duyuldu",
+        "noExtras": "fazladan nota yok",
+        "extras": "{{count}} fazla nota",
+        "extras_other": "{{count}} fazla nota",
+        "rightNotes": "%{{value}} doğru nota (sesini belirleyebildiğim {{base}} notadan)",
+        "notesUnchecked": {
+          "notRun": "doğru notalar: bu sefer kontrol edilmedi",
+          "tooFast": "doğru notalar: sesini belirlemek için çok hızlı",
+          "tooFew": "doğru notalar: sesini belirlemek için çok az",
+          "notesRing": "doğru notalar: birbirine karıştı, söyleyemedim",
+          "octaveUnsure": "doğru notalar: oktavı söyleyemedim"
+        },
+        "legato": "{{due}} hammer-on ve pull-off'tan {{sounded}} tanesi duyuldu (bilgi amaçlı, puanlanmaz)",
+        "bends": "{{due}} bend'den {{onPitch}} tanesi hedef sese ulaştı (bilgi amaçlı, puanlanmaz)",
+        "vibrato": "{{due}} notadan {{present}} tanesinde vibrato (bilgi amaçlı, puanlanmaz)"
+      },
+      "mark": {
+        "check": "karşılandı:",
+        "cross": "karşılanmadı:",
+        "dash": "söyleyemedim:"
+      },
+      "strip": {
+        "held": "art arda {{count}} ölçü tutuldu",
+        "held_other": "art arda {{count}} ölçü tutuldu",
+        "roundEvery": "melodi her {{count}} ölçüde bir başa dönüyor",
+        "plain": "çalındığı gibi"
+      },
+      "ready": {
+        "lastValue": "Son deneme: %{{value}} {{metric}}.",
+        "lastCount": "Son deneme: {{value}} {{metric}}.",
+        "lastPassed": "Son deneme: {{bpm}} tempoda geçti.",
+        "lastNotCaught": "Son deneme: yeterince duyamadım."
+      },
+      "chip": {
+        "hear": "Önce dinle",
+        "try": "Ne denemeliyim?"
+      },
+      "ungraded": {
+        "listenFor": "Bu sefer tek bir şeye kulak ver: {{question}}",
+        "notListening": "Bu sefer dinlemiyorum, yani hakem sensin.",
+        "didThey": "Son soru: {{question}}",
+        "yourAnswer": "Cevabın:",
+        "yes": "Evet",
+        "notYet": "Henüz değil",
+        "tryFaster": "İki kez evet. {{bpm}} dener misin?"
+      },
+      "recap": {
+        "passed": "Geçti: {{bpm}} BPM.",
+        "held": "Temiz tempo hâlâ {{bpm}} BPM.",
+        "played": "Son çalınan tempo: {{bpm}} BPM.",
+        "backNext": "{{title}} bir sonraki oturumda geri geliyor.",
+        "backReview": "{{title}} {{count}} gün sonra tekrar için geri geliyor.",
+        "backReview_other": "{{title}} {{count}} gün sonra tekrar için geri geliyor.",
+        "backParked": "{{title}} {{count}} gün dinleniyor, sonra yeniden geliyor.",
+        "backParked_other": "{{title}} {{count}} gün dinleniyor, sonra yeniden geliyor."
+      }
+    },
+    "loop": {
+      "kick": "Döngü · değerlendirilmedi",
+      "title": {
+        "bar": "Melodinin {{bar}}. ölçüsü, döngüde",
+        "bars": "Melodinin {{from}}. ve {{to}}. ölçüleri, döngüde"
+      },
+      "button": {
+        "first": "İlk ölçüyü döngüye al",
+        "bar": "{{bar}}. ölçüyü döngüye al",
+        "bars": "{{from}}. ve {{to}}. ölçüyü döngüye al"
+      },
+      "stop": "Döngüyü durdur",
+      "how": "Sen durdurana kadar daire çizer. Burada hiçbir şey değerlendirilmez ya da saklanmaz; noktalar erken ve geç olduğunu gösterir.",
+      "howUngraded": "Sen durdurana kadar daire çizer. Burada hiçbir şey değerlendirilmez ya da saklanmaz.",
+      "after": {
+        "lastBar": "Döngüde melodinin {{bar}}. ölçüsü son {{count}} geçişte temiz çıktı.",
+        "lastBars": "Döngüde melodinin {{from}}. ve {{to}}. ölçüleri son {{count}} geçişte temiz çıktı.",
+        "ofBar": "Döngüde melodinin {{bar}}. ölçüsü {{count}} geçişin {{landed}} tanesinde temiz çıktı.",
+        "ofBars": "Döngüde melodinin {{from}}. ve {{to}}. ölçüleri {{count}} geçişin {{landed}} tanesinde temiz çıktı."
+      }
+    },
+    "eyes": {
+      "offer": "Bu sefer gözlerin için",
+      "watch": "Bu sefer penana bak.",
+      "result": "Bu deneme gözlerin içindi",
+      "body": "Değerlendirilmedi, dinlenmedi. Penanın ne yaptığını gördün.",
+      "question": "Herhangi bir vuruş yukarı vuruşla mı başladı?",
+      "yes": "Evet",
+      "no": "Hayır"
+    },
+    "keys": {
+      "noTakeYet": "Henüz deneme yok, o yüzden elimde dayanacak bir şey yok.",
+      "ungradedLast": "Son denemen değerlendirilmedi, o yüzden içinde hiçbir şey ölçmedim.",
+      "lastBelow": "Son deneme: {{bpm}} BPM'de çıtanın altında.",
+      "whatNext": "{{action}}. {{why}}",
+      "whatNextAlone": "{{action}}."
     }
   }
 }

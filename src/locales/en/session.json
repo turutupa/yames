@@ -37,14 +37,55 @@
       "minutes": "{{minutes}} min",
       "start": "Start",
       "howLong": "How long have you got? Minutes:",
-      "leftOff": "Where you left off",
-      "leftOffValue": {
-        "even": "{{value}}% even at {{bpm}} BPM. Today starts slower.",
-        "heard": "{{value}}% of the notes heard at {{bpm}} BPM. Today starts slower.",
-        "accents": "{{value}}% of the accents landed at {{bpm}} BPM. Today starts slower.",
-        "notes": "{{value}}% right notes at {{bpm}} BPM. Today starts slower."
+      "line": {
+        "first": "Your first Session finds where you start. Nothing to prepare.",
+        "slipped": {
+          "today": {
+            "bar": "{{exercise}}: bar {{bar}} of the tune slipped on {{count}} of {{of}} rounds earlier today.",
+            "bars": "{{exercise}}: bars {{from}} to {{to}} of the tune slipped on {{count}} of {{of}} rounds earlier today.",
+            "all": "{{exercise}}: the whole tune slipped on {{count}} of {{of}} rounds earlier today."
+          },
+          "yesterday": {
+            "bar": "{{exercise}}: bar {{bar}} of the tune slipped on {{count}} of {{of}} rounds yesterday.",
+            "bars": "{{exercise}}: bars {{from}} to {{to}} of the tune slipped on {{count}} of {{of}} rounds yesterday.",
+            "all": "{{exercise}}: the whole tune slipped on {{count}} of {{of}} rounds yesterday."
+          },
+          "lastSession": {
+            "bar": "{{exercise}}: bar {{bar}} of the tune slipped on {{count}} of {{of}} rounds in your last Session.",
+            "bars": "{{exercise}}: bars {{from}} to {{to}} of the tune slipped on {{count}} of {{of}} rounds in your last Session.",
+            "all": "{{exercise}}: the whole tune slipped on {{count}} of {{of}} rounds in your last Session."
+          }
+        },
+        "startsThere": "Today starts there.",
+        "earned": {
+          "today": "{{exercise}}: your clean tempo went up to {{bpm}} BPM earlier today.",
+          "yesterday": "{{exercise}}: your clean tempo went up to {{bpm}} BPM yesterday.",
+          "lastSession": "{{exercise}}: your clean tempo went up to {{bpm}} BPM in your last Session."
+        },
+        "earnedThen": {
+          "review": "Today it gets a short review.",
+          "climb": "Today it goes faster.",
+          "keep": "Today it gets one run to keep it."
+        },
+        "back": {
+          "even": "Last Session, {{exercise}}: {{value}}% even at {{bpm}} BPM.",
+          "heard": "Last Session, {{exercise}}: {{value}}% of the notes heard at {{bpm}} BPM.",
+          "accents": "Last Session, {{exercise}}: {{value}}% of the accents landed at {{bpm}} BPM.",
+          "notes": "Last Session, {{exercise}}: {{value}}% right notes at {{bpm}} BPM.",
+          "plain": "Last Session ended on {{exercise}} at {{bpm}} BPM."
+        },
+        "backRungs": "Today starts a rung lower than it would have.",
+        "backRungs_other": "Today starts {{count}} rungs lower than it would have.",
+        "ungraded": {
+          "today": "{{count}} minute of Takes earlier today, ending with {{exercise}} at {{bpm}} BPM.",
+          "today_other": "{{count}} minutes of Takes earlier today, ending with {{exercise}} at {{bpm}} BPM.",
+          "yesterday": "{{count}} minute of Takes yesterday, ending with {{exercise}} at {{bpm}} BPM.",
+          "yesterday_other": "{{count}} minutes of Takes yesterday, ending with {{exercise}} at {{bpm}} BPM.",
+          "lastSession": "{{count}} minute of Takes in your last Session, ending with {{exercise}} at {{bpm}} BPM.",
+          "lastSession_other": "{{count}} minutes of Takes in your last Session, ending with {{exercise}} at {{bpm}} BPM."
+        },
+        "samePlace": "Same place today."
       },
-      "leftOffPlain": "{{bpm}} BPM. Today starts slower.",
       "whatsIn": "What's in it, and why",
       "min": "MIN",
       "nothing": "There's nothing to play yet.",
@@ -161,23 +202,23 @@
       "newStep": "Next up: {{step}}. It starts at {{bpm}} BPM.",
       "nextInStep": "Next in {{step}}. It starts at {{bpm}} BPM.",
       "belowBar": {
-        "even": "Because evenness was {{value}}% at {{bpm}} BPM. The bar is {{bar}}%.",
-        "heard": "Because I heard {{value}}% of the notes at {{bpm}} BPM. The bar is {{bar}}%.",
-        "extras": "Because of extra notes at {{bpm}} BPM. The bar is {{bar}} over four bars.",
-        "accents": "Because {{value}}% of the accents landed at {{bpm}} BPM. The bar is {{bar}}%.",
-        "plain": "Because the last Take at {{bpm}} BPM didn't meet the bar.",
-        "notes": "Because {{value}}% of the notes I could pitch were the written ones at {{bpm}} BPM. The bar is {{bar}}%."
+        "even": "Because evenness was {{value}}% at {{bpm}} BPM. The pass mark is {{bar}}%.",
+        "heard": "Because I heard {{value}}% of the notes at {{bpm}} BPM. The pass mark is {{bar}}%.",
+        "extras": "Because of extra notes at {{bpm}} BPM. The pass mark is {{bar}} or fewer in four bars.",
+        "accents": "Because {{value}}% of the accents landed at {{bpm}} BPM. The pass mark is {{bar}}%.",
+        "plain": "Because the last Take at {{bpm}} BPM didn't meet the pass mark.",
+        "notes": "Because {{value}}% of the notes I could pitch were the written ones at {{bpm}} BPM. The pass mark is {{bar}}%."
       },
       "easing": {
-        "even": "Evenness was {{value}}% at {{bpm}} BPM and the bar is {{bar}}%, so this is {{next}} BPM.",
-        "heard": "I heard {{value}}% of the notes at {{bpm}} BPM and the bar is {{bar}}%, so this is {{next}} BPM.",
+        "even": "Evenness was {{value}}% at {{bpm}} BPM and the pass mark is {{bar}}%, so this is {{next}} BPM.",
+        "heard": "I heard {{value}}% of the notes at {{bpm}} BPM and the pass mark is {{bar}}%, so this is {{next}} BPM.",
         "extras": "There were extra notes at {{bpm}} BPM, so this is {{next}} BPM.",
-        "accents": "{{value}}% of the accents landed at {{bpm}} BPM and the bar is {{bar}}%, so this is {{next}} BPM.",
-        "plain": "The last Takes at {{bpm}} BPM didn't meet the bar, so this is {{next}} BPM.",
-        "notes": "{{value}}% of the notes I could pitch were the written ones at {{bpm}} BPM and the bar is {{bar}}%, so this is {{next}} BPM."
+        "accents": "{{value}}% of the accents landed at {{bpm}} BPM and the pass mark is {{bar}}%, so this is {{next}} BPM.",
+        "plain": "The last Takes at {{bpm}} BPM didn't meet the pass mark, so this is {{next}} BPM.",
+        "notes": "{{value}}% of the notes I could pitch were the written ones at {{bpm}} BPM and the pass mark is {{bar}}%, so this is {{next}} BPM."
       },
-      "climb": "Because you met the bar at {{bpm}} BPM. Next rung: {{next}}.",
-      "climbFast": "Because evenness was {{value}}% at {{bpm}} BPM, well over the bar. This skips to {{next}}.",
+      "climb": "Because you met the pass mark at {{bpm}} BPM. Next rung: {{next}}.",
+      "climbFast": "Because evenness was {{value}}% at {{bpm}} BPM, well over the pass mark. This skips to {{next}}.",
       "notCaught": "Last time I didn't catch enough at {{bpm}} BPM, so that didn't count. Same tempo.",
       "passedKeepGoing": "You've passed this at {{bpm}} BPM. This is to keep it.",
       "review": "You haven't played this for a while.",
@@ -187,9 +228,9 @@
       "warmUp": "Just you and the click at {{bpm}} BPM, before anything counts.",
       "warmUpClean": "A warm-up at {{bpm}} BPM, under your clean tempo of {{clean}}.",
       "jam": "Not graded. Ends the Session on some music.",
-      "edge": "From the tempo you reached, {{bpm}} BPM. It goes up a step after every Take that meets the bar.",
+      "edge": "From the tempo you reached, {{bpm}} BPM. It goes up a step after every Take that meets the pass mark.",
       "edgeCheck": "To check your clean tempo. Last time it was {{clean}} BPM.",
-      "edgeFirst": "To find your clean tempo. It starts at {{bpm}} BPM and goes up while you meet the bar.",
+      "edgeFirst": "To find your clean tempo. It starts at {{bpm}} BPM and goes up while you meet the pass mark.",
       "chosen": "Your pick, from {{step}}.",
       "focusTurn": "{{path}} leads today: its turn.",
       "focusTurnAway": "{{path}} leads today: you haven't played it for {{days}} days.",
@@ -215,7 +256,7 @@
       "playedUngraded": "Where you left it: {{bpm}} BPM."
     },
     "bar": {
-      "summary": "The bar: {{even}}% even and {{heard}}% of the notes heard, at {{bpm}} BPM."
+      "summary": "The pass mark: {{even}}% even and {{heard}}% of the notes heard, at {{bpm}} BPM."
     },
     "run": {
       "exit": "Exit",
@@ -264,45 +305,37 @@
     },
     "result": {
       "kick": "Take {{take}} · {{title}} · {{bpm}} BPM · {{bars}} bars",
-      "barMet": "Pass bar met",
+      "barMet": "Pass mark met",
       "cleanFirst": "Clean tempo: {{bpm}} BPM.",
       "cleanMoved": "Clean tempo: {{from}} to {{bpm}} BPM.",
       "moveOn": "Move on",
+      "upTo": "Up to {{bpm}} BPM",
       "fairAsk": "Was this grade fair?",
       "fairYes": "Yes",
       "fairNo": "No",
       "fairThanksYes": "Thanks: kept as fair. Tap No to change it.",
       "fairThanksNo": "Thanks: kept as not fair. Tap Yes to change it.",
-      "barChip": "Bar {{bar}}%",
-      "barChipCount": "Bar: {{bar}} or fewer",
-      "barMissed": "Bar not met",
+      "barChip": "Needs {{bar}}%",
+      "barChipCount": "Needs {{bar}} or fewer",
+      "barMissed": "Pass mark not met",
       "decidedPass": "Passed",
       "lastTime": "last time",
       "decidedMiss": "What held it back",
-      "notesNotChecked": "Right notes: not checked this time",
       "barsTitle": "Bar by bar",
-      "barsHeld": "{{count}} bar in a row held",
-      "barsHeld_other": "{{count}} bars in a row held",
-      "barsMet": "{{count}} of {{of}} bars held",
       "barHeld": "Bar {{n}}: held",
       "barSlipped": "Bar {{n}}: slipped",
-      "barThin": "Bar {{n}}: too few notes to judge",
-      "legatoAll": "Hammer-ons, pull-offs and taps: {{sounded}} of {{due}} sounded. Reported, not graded.",
-      "legatoSome": "Hammer-ons, pull-offs and taps: {{sounded}} of {{due}} sounded, {{silent}} didn't. Reported, not graded.",
-      "bendsAll": "Bends: {{onPitch}} of {{due}} reached the pitch. Reported, not graded.",
-      "bendsSomeFlat": "Bends: {{onPitch}} of {{due}} reached the pitch, {{flat}} fell short. Reported, not graded.",
-      "vibratoHeard": "Vibrato: heard on {{present}} of {{due}} notes. Reported, not graded."
+      "barThin": "Bar {{n}}: too few notes to judge"
     },
     "edge": {
       "kick": "Find my edge",
-      "how": "It goes up a step after every Take that meets the bar, and holds when one doesn't. Two misses at one tempo end it.",
+      "how": "It goes up a step after every Take that meets the pass mark, and holds when one doesn't. Two misses at one tempo end it.",
       "climb": "The climb so far",
       "reached": "Your edge so far: {{bpm}} BPM",
       "done": "Your edge today: {{bpm}} BPM",
-      "slipped": "The bar wasn't met at {{bpm}} BPM.",
-      "none": "No Take met the bar this time, so your clean tempo stays as it was.",
+      "slipped": "The pass mark wasn't met at {{bpm}} BPM.",
+      "none": "No Take met the pass mark this time, so your clean tempo stays as it was.",
       "offerTitle": "Find my edge from here",
-      "offerBody": "Goes up from {{bpm}} BPM while you meet the bar, and keeps your clean tempo. Adds {{minutes}} minutes.",
+      "offerBody": "Goes up from {{bpm}} BPM while you meet the pass mark, and keeps your clean tempo. Adds {{minutes}} minutes.",
       "start": "Find my edge",
       "recap": "Edge",
       "rungLabel": "{{bpm}} BPM: {{met}} met, {{missed}} missed",
@@ -316,12 +349,12 @@
       "tooShort": "That was {{bars}} bars, too short to judge. It takes the whole Take.",
       "ungraded": "This one isn't graded. You're the judge.",
       "below": {
-        "even": "{{value}}% even against a bar of {{bar}}%. Every note was there; it's the spacing between them. Same notes, same tempo.",
+        "even": "{{value}}% even against a pass mark of {{bar}}%. Every note was there; it's the spacing between them. Same notes, same tempo.",
         "heard": "I heard {{heard}} of {{expected}} notes, and timing can't pass without them.",
         "extras": "{{extras}} notes I wasn't expecting. Keep the idle strings quiet if they're ringing.",
         "accents": "{{value}}% of the marked accents came out louder than the notes around them.",
         "notes": "{{value}}% of the notes I could pitch were the written ones. Same notes, same tempo, and watch the frets.",
-        "evenSome": "{{value}}% even against a bar of {{bar}}%, and {{missed}} notes didn't sound. Same notes, same tempo, every one of them."
+        "evenSome": "{{value}}% even against a pass mark of {{bar}}%, and {{missed}} notes didn't sound. Same notes, same tempo, every one of them."
       },
       "passedSome": "{{heard}} of {{expected}} notes landed, even across {{bars}} bars in a row at {{bpm}} BPM.",
       "passedTiming": "All {{heard}} notes on time, {{bars}} bars in a row. I couldn't check the pitches this time.",
@@ -496,8 +529,11 @@
     },
     "progress": {
       "title": "Progress",
+      "toolRuns": "Tool runs",
+      "toolRunsIntro": "Every stretch the coach listened to, in the tools and in Sessions, newest first.",
+      "toolRunsDeleteFailed": "That could not be deleted, so nothing was removed. Try again in a moment.",
       "intro": "Everything here was measured from your playing: notes heard, timing evenness, clean tempo.",
-      "cleanMeans": "The fastest you met the bar, over any eight bars in a row.",
+      "cleanMeans": "The fastest you met the pass mark, over any eight bars in a row.",
       "sparkLabel": "Evenness across Takes, {{title}}",
       "statMinutes": "Minutes in Takes",
       "statSessions": "Sessions",
@@ -701,6 +737,143 @@
       "harmony": "Harmony",
       "technique": "Technique",
       "style": "Styles"
+    },
+    "note": {
+      "passedAt": "Passed at {{bpm}}.",
+      "nextTime": "Next time:",
+      "finding": {
+        "ceiling": "It holds at {{holds}} BPM and slips at {{breaks}}."
+      },
+      "place": {
+        "slipped": {
+          "bar": "Bar {{bar}} of the tune slipped on {{count}} of {{of}} rounds.",
+          "bars": "Bars {{from}} to {{to}} of the tune slipped on {{count}} of {{of}} rounds.",
+          "loop": "The pattern slipped on {{count}} of {{of}} rounds.",
+          "fromRound": "It held until round {{round}} of {{of}}, then came apart.",
+          "all": "The whole tune slipped on {{count}} of {{of}} rounds."
+        },
+        "caught": {
+          "bar": "Bar {{bar}} of the tune caught you on {{count}} of {{of}} rounds.",
+          "bars": "Bars {{from}} to {{to}} of the tune caught you on {{count}} of {{of}} rounds.",
+          "loop": "The pattern caught you on {{count}} of {{of}} rounds.",
+          "all": "The whole tune caught you on {{count}} of {{of}} rounds."
+        },
+        "lastTake": "Last Take it was {{count}}.",
+        "lastTakeHeld": "Last Take it held."
+      },
+      "direction": {
+        "early": "The notes there landed early.",
+        "late": "The notes there landed late.",
+        "earlyOpen": "The open {{note}}s there landed early.",
+        "lateOpen": "The open {{note}}s there landed late.",
+        "earlyNote": "The {{note}}s at fret {{fret}} there landed early.",
+        "lateNote": "The {{note}}s at fret {{fret}} there landed late."
+      },
+      "history": {
+        "newClean": "New clean tempo: {{bpm}} BPM.",
+        "tooEasy": "Passed with room to spare on your first Take, two Sessions running.",
+        "goingDown": "Three Takes in a row at {{bpm}} have gone down.",
+        "stuck": "Three Takes at {{bpm}}, all within two points.",
+        "closer": "Up from {{from}}% to {{to}}% at this tempo."
+      },
+      "repeat": {
+        "leaveIt": "Same place three times. Leave it for today; it is usually better tomorrow.",
+        "onceMore": "Once more at {{bpm}} before {{up}}, since that bar slipped last Take."
+      },
+      "fact": {
+        "heard": "{{heard}} of {{expected}} notes heard",
+        "noExtras": "no extras",
+        "extras": "{{count}} extra note",
+        "extras_other": "{{count}} extra notes",
+        "rightNotes": "{{value}}% right notes (of {{base}} I could pitch)",
+        "notesUnchecked": {
+          "notRun": "right notes: not checked this time",
+          "tooFast": "right notes: too fast for me to pitch",
+          "tooFew": "right notes: too few for me to pitch",
+          "notesRing": "right notes: they rang into each other, so I couldn't tell",
+          "octaveUnsure": "right notes: I couldn't tell the octave"
+        },
+        "legato": "{{sounded}} of {{due}} hammer-ons and pull-offs sounded (reported, not graded)",
+        "bends": "{{onPitch}} of {{due}} bends reached the pitch (reported, not graded)",
+        "vibrato": "vibrato on {{present}} of {{due}} notes (reported, not graded)"
+      },
+      "mark": {
+        "check": "met:",
+        "cross": "not met:",
+        "dash": "couldn't tell:"
+      },
+      "strip": {
+        "held": "{{count}} bar in a row held",
+        "held_other": "{{count}} bars in a row held",
+        "roundEvery": "the tune comes round every {{count}}",
+        "plain": "as played"
+      },
+      "ready": {
+        "lastValue": "Last Take: {{value}}% {{metric}}.",
+        "lastCount": "Last Take: {{value}} {{metric}}.",
+        "lastPassed": "Last Take: passed at {{bpm}}.",
+        "lastNotCaught": "Last Take: I didn't catch enough."
+      },
+      "chip": {
+        "hear": "Hear it first",
+        "try": "What should I try?"
+      },
+      "ungraded": {
+        "listenFor": "This time, listen for one thing: {{question}}",
+        "notListening": "I'm not listening this time, so you're the judge.",
+        "didThey": "Last one: {{question}}",
+        "yourAnswer": "Your answer:",
+        "yes": "Yes",
+        "notYet": "Not yet",
+        "tryFaster": "Twice yes. Try {{bpm}}?"
+      },
+      "recap": {
+        "passed": "Passed at {{bpm}} BPM.",
+        "held": "Clean tempo still {{bpm}} BPM.",
+        "played": "Last played at {{bpm}} BPM.",
+        "backNext": "{{title}} comes back next Session.",
+        "backReview": "{{title}} comes back for review in {{count}} day.",
+        "backReview_other": "{{title}} comes back for review in {{count}} days.",
+        "backParked": "{{title}} rests for {{count}} day and comes back fresh.",
+        "backParked_other": "{{title}} rests for {{count}} days and comes back fresh."
+      }
+    },
+    "loop": {
+      "kick": "Loop · not graded",
+      "title": {
+        "bar": "Bar {{bar}} of the tune, on repeat",
+        "bars": "Bars {{from}} and {{to}} of the tune, on repeat"
+      },
+      "button": {
+        "first": "Loop the first bar",
+        "bar": "Loop bar {{bar}}",
+        "bars": "Loop bars {{from}} and {{to}}"
+      },
+      "stop": "Stop the loop",
+      "how": "Round and round until you stop it. Nothing here is graded or kept; the dots show early and late.",
+      "howUngraded": "Round and round until you stop it. Nothing here is graded or kept.",
+      "after": {
+        "lastBar": "In the loop, bar {{bar}} of the tune landed on the last {{count}} rounds.",
+        "lastBars": "In the loop, bars {{from}} and {{to}} of the tune landed on the last {{count}} rounds.",
+        "ofBar": "In the loop, bar {{bar}} of the tune landed on {{landed}} of {{count}} rounds.",
+        "ofBars": "In the loop, bars {{from}} and {{to}} of the tune landed on {{landed}} of {{count}} rounds."
+      }
+    },
+    "eyes": {
+      "offer": "This one is for your eyes",
+      "watch": "This time, watch your pick.",
+      "result": "That one was for your eyes",
+      "body": "Not graded and not listened to. You saw what the pick did.",
+      "question": "Did any beat start on an upstroke?",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "keys": {
+      "noTakeYet": "No Take yet, so I have nothing to go on.",
+      "ungradedLast": "Your last Take wasn't graded, so I measured nothing in it.",
+      "lastBelow": "Last Take: under the pass mark at {{bpm}} BPM.",
+      "whatNext": "{{action}}. {{why}}",
+      "whatNextAlone": "{{action}}."
     }
   }
 }

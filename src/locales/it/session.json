@@ -37,14 +37,59 @@
       "minutes": "{{minutes}} min",
       "start": "Inizia",
       "howLong": "Quanto tempo hai? Minuti:",
-      "leftOff": "Dove eri rimasto",
-      "leftOffValue": {
-        "even": "{{value}}% di regolarità a {{bpm}} BPM. Oggi si parte più piano.",
-        "heard": "{{value}}% delle note sentite a {{bpm}} BPM. Oggi si parte più piano.",
-        "accents": "{{value}}% degli accenti a segno a {{bpm}} BPM. Oggi si parte più piano.",
-        "notes": "{{value}}% di note giuste a {{bpm}} BPM. Oggi si parte più piano."
+      "line": {
+        "first": "La tua prima sessione trova il punto da cui parti. Non c'è niente da preparare.",
+        "slipped": {
+          "today": {
+            "bar": "{{exercise}}: la battuta {{bar}} della melodia è scivolata in {{count}} giri su {{of}} oggi.",
+            "bars": "{{exercise}}: le battute da {{from}} a {{to}} della melodia sono scivolate in {{count}} giri su {{of}} oggi.",
+            "all": "{{exercise}}: tutta la melodia è scivolata in {{count}} giri su {{of}} oggi."
+          },
+          "yesterday": {
+            "bar": "{{exercise}}: la battuta {{bar}} della melodia è scivolata in {{count}} giri su {{of}} ieri.",
+            "bars": "{{exercise}}: le battute da {{from}} a {{to}} della melodia sono scivolate in {{count}} giri su {{of}} ieri.",
+            "all": "{{exercise}}: tutta la melodia è scivolata in {{count}} giri su {{of}} ieri."
+          },
+          "lastSession": {
+            "bar": "{{exercise}}: la battuta {{bar}} della melodia è scivolata in {{count}} giri su {{of}} nella tua ultima sessione.",
+            "bars": "{{exercise}}: le battute da {{from}} a {{to}} della melodia sono scivolate in {{count}} giri su {{of}} nella tua ultima sessione.",
+            "all": "{{exercise}}: tutta la melodia è scivolata in {{count}} giri su {{of}} nella tua ultima sessione."
+          }
+        },
+        "startsThere": "Oggi si parte da lì.",
+        "earned": {
+          "today": "{{exercise}}: il tuo tempo pulito è salito a {{bpm}} BPM oggi.",
+          "yesterday": "{{exercise}}: il tuo tempo pulito è salito a {{bpm}} BPM ieri.",
+          "lastSession": "{{exercise}}: il tuo tempo pulito è salito a {{bpm}} BPM nella tua ultima sessione."
+        },
+        "earnedThen": {
+          "review": "Oggi ha un breve ripasso.",
+          "climb": "Oggi va più veloce.",
+          "keep": "Oggi ha un passaggio per mantenerlo."
+        },
+        "back": {
+          "even": "Ultima sessione, {{exercise}}: {{value}}% di regolarità a {{bpm}} BPM.",
+          "heard": "Ultima sessione, {{exercise}}: {{value}}% delle note sentite a {{bpm}} BPM.",
+          "accents": "Ultima sessione, {{exercise}}: {{value}}% degli accenti a segno a {{bpm}} BPM.",
+          "notes": "Ultima sessione, {{exercise}}: {{value}}% di note giuste a {{bpm}} BPM.",
+          "plain": "L'ultima sessione è finita su {{exercise}} a {{bpm}} BPM."
+        },
+        "backRungs": "Oggi si parte un gradino più in basso del previsto.",
+        "backRungs_many": "Oggi si parte {{count}} gradini più in basso del previsto.",
+        "backRungs_other": "Oggi si parte {{count}} gradini più in basso del previsto.",
+        "ungraded": {
+          "today": "{{count}} minuto di take oggi, l'ultima su {{exercise}} a {{bpm}} BPM.",
+          "today_many": "{{count}} minuti di take oggi, l'ultima su {{exercise}} a {{bpm}} BPM.",
+          "today_other": "{{count}} minuti di take oggi, l'ultima su {{exercise}} a {{bpm}} BPM.",
+          "yesterday": "{{count}} minuto di take ieri, l'ultima su {{exercise}} a {{bpm}} BPM.",
+          "yesterday_many": "{{count}} minuti di take ieri, l'ultima su {{exercise}} a {{bpm}} BPM.",
+          "yesterday_other": "{{count}} minuti di take ieri, l'ultima su {{exercise}} a {{bpm}} BPM.",
+          "lastSession": "{{count}} minuto di take nella tua ultima sessione, l'ultima su {{exercise}} a {{bpm}} BPM.",
+          "lastSession_many": "{{count}} minuti di take nella tua ultima sessione, l'ultima su {{exercise}} a {{bpm}} BPM.",
+          "lastSession_other": "{{count}} minuti di take nella tua ultima sessione, l'ultima su {{exercise}} a {{bpm}} BPM."
+        },
+        "samePlace": "Oggi, nello stesso punto."
       },
-      "leftOffPlain": "{{bpm}} BPM. Oggi si parte più piano.",
       "whatsIn": "Cosa c'è dentro, e perché",
       "min": "MIN",
       "nothing": "Non c'è ancora niente da suonare.",
@@ -164,7 +209,7 @@
       "belowBar": {
         "even": "Perché la regolarità era del {{value}}% a {{bpm}} BPM. L'asticella è al {{bar}}%.",
         "heard": "Perché ho sentito il {{value}}% delle note a {{bpm}} BPM. L'asticella è al {{bar}}%.",
-        "extras": "Per le note in più a {{bpm}} BPM. L'asticella è {{bar}} su quattro battute.",
+        "extras": "Per le note in più a {{bpm}} BPM. L'asticella è {{bar}} al massimo su quattro battute.",
         "accents": "Perché il {{value}}% degli accenti è andato a segno a {{bpm}} BPM. L'asticella è al {{bar}}%.",
         "plain": "Perché l'ultima take a {{bpm}} BPM non ha superato l'asticella.",
         "notes": "Perché il {{value}}% delle note di cui ho riconosciuto l'altezza erano quelle scritte a {{bpm}} BPM. L'asticella è al {{bar}}%."
@@ -269,6 +314,7 @@
       "cleanFirst": "Tempo pulito: {{bpm}} BPM.",
       "cleanMoved": "Tempo pulito: da {{from}} a {{bpm}} BPM.",
       "moveOn": "Vai avanti",
+      "upTo": "Sali a {{bpm}} BPM",
       "fairAsk": "Questo voto era giusto?",
       "fairYes": "Sì",
       "fairNo": "No",
@@ -280,20 +326,10 @@
       "decidedPass": "Superato",
       "lastTime": "l'ultima volta",
       "decidedMiss": "Cosa l'ha frenato",
-      "notesNotChecked": "Note giuste: non controllate stavolta",
       "barsTitle": "Battuta per battuta",
-      "barsHeld": "{{count}} battuta di fila tenuta",
-      "barsHeld_many": "{{count}} battute di fila tenute",
-      "barsHeld_other": "{{count}} battute di fila tenute",
-      "barsMet": "{{count}} battute su {{of}} tenute",
       "barHeld": "Battuta {{n}}: tenuta",
       "barSlipped": "Battuta {{n}}: scivolata",
-      "barThin": "Battuta {{n}}: troppe poche note per giudicare",
-      "legatoAll": "Hammer-on, pull-off e tapping: {{sounded}} su {{due}} hanno suonato. Solo segnalato, non valutato.",
-      "legatoSome": "Hammer-on, pull-off e tapping: {{sounded}} su {{due}} hanno suonato, {{silent}} no. Solo segnalato, non valutato.",
-      "bendsAll": "Bending: {{onPitch}} su {{due}} hanno raggiunto la nota. Solo segnalato, non valutato.",
-      "bendsSomeFlat": "Bending: {{onPitch}} su {{due}} hanno raggiunto la nota, {{flat}} sono rimasti corti. Solo segnalato, non valutato.",
-      "vibratoHeard": "Vibrato: sentito su {{present}} note su {{due}}. Solo segnalato, non valutato."
+      "barThin": "Battuta {{n}}: troppe poche note per giudicare"
     },
     "edge": {
       "kick": "Trova il mio limite",
@@ -509,6 +545,9 @@
     },
     "progress": {
       "title": "Progressi",
+      "toolRuns": "Esecuzioni degli strumenti",
+      "toolRunsIntro": "Ogni tratto che il coach ha ascoltato, negli strumenti e nelle sessioni, dal più recente.",
+      "toolRunsDeleteFailed": "Non è stato possibile eliminarlo, quindi non è stato rimosso nulla. Riprova tra un momento.",
       "intro": "Tutto qui è stato misurato da come suoni: note sentite, regolarità del tempo, tempo pulito.",
       "cleanMeans": "Il tempo più veloce a cui hai superato l'asticella, per otto battute di fila qualsiasi.",
       "sparkLabel": "Regolarità nelle varie take, {{title}}",
@@ -715,6 +754,147 @@
       "harmony": "Armonia",
       "technique": "Tecnica",
       "style": "Stili"
+    },
+    "note": {
+      "passedAt": "Superato a {{bpm}}.",
+      "nextTime": "La prossima volta:",
+      "finding": {
+        "ceiling": "Tiene a {{holds}} BPM e scivola a {{breaks}}."
+      },
+      "place": {
+        "slipped": {
+          "bar": "La battuta {{bar}} della melodia è scivolata in {{count}} giri su {{of}}.",
+          "bars": "Le battute da {{from}} a {{to}} della melodia sono scivolate in {{count}} giri su {{of}}.",
+          "loop": "Il pattern è scivolato in {{count}} giri su {{of}}.",
+          "fromRound": "Ha tenuto fino al giro {{round}} su {{of}}, poi si è sfaldato.",
+          "all": "Tutta la melodia è scivolata in {{count}} giri su {{of}}."
+        },
+        "caught": {
+          "bar": "La battuta {{bar}} della melodia ti ha fatto inciampare in {{count}} giri su {{of}}.",
+          "bars": "Le battute da {{from}} a {{to}} della melodia ti hanno fatto inciampare in {{count}} giri su {{of}}.",
+          "loop": "Il pattern ti ha fatto inciampare in {{count}} giri su {{of}}.",
+          "all": "Tutta la melodia ti ha fatto inciampare in {{count}} giri su {{of}}."
+        },
+        "lastTake": "Nell'ultima take erano {{count}}.",
+        "lastTakeHeld": "Nell'ultima take ha tenuto."
+      },
+      "direction": {
+        "early": "Le note lì sono arrivate in anticipo.",
+        "late": "Le note lì sono arrivate in ritardo.",
+        "earlyOpen": "I {{note}} a vuoto lì sono arrivati in anticipo.",
+        "lateOpen": "I {{note}} a vuoto lì sono arrivati in ritardo.",
+        "earlyNote": "I {{note}} al tasto {{fret}} lì sono arrivati in anticipo.",
+        "lateNote": "I {{note}} al tasto {{fret}} lì sono arrivati in ritardo."
+      },
+      "history": {
+        "newClean": "Nuovo tempo pulito: {{bpm}} BPM.",
+        "tooEasy": "Superato con margine alla prima take, per due sessioni di fila.",
+        "goingDown": "Tre take di fila a {{bpm}} sono andate peggio.",
+        "stuck": "Tre take a {{bpm}}, tutte entro due punti.",
+        "closer": "Dal {{from}}% al {{to}}% a questo tempo."
+      },
+      "repeat": {
+        "leaveIt": "Tre volte nello stesso punto. Lascialo per oggi; di solito domani va meglio.",
+        "onceMore": "Ancora una volta a {{bpm}} prima di {{up}}, perché quella battuta è scivolata nell'ultima take."
+      },
+      "fact": {
+        "heard": "{{heard}} note su {{expected}} sentite",
+        "noExtras": "nessuna nota in più",
+        "extras": "{{count}} nota in più",
+        "extras_many": "{{count}} note in più",
+        "extras_other": "{{count}} note in più",
+        "rightNotes": "{{value}}% note giuste (su {{base}} di cui ho potuto sentire l'altezza)",
+        "notesUnchecked": {
+          "notRun": "note giuste: non controllate stavolta",
+          "tooFast": "note giuste: troppo veloci perché ne senta l'altezza",
+          "tooFew": "note giuste: troppo poche perché ne senta l'altezza",
+          "notesRing": "note giuste: risuonavano l'una sull'altra, non ho saputo dirlo",
+          "octaveUnsure": "note giuste: non ho saputo dire l'ottava"
+        },
+        "legato": "{{sounded}} hammer-on e pull-off su {{due}} hanno suonato (solo segnalato, non valutato)",
+        "bends": "{{onPitch}} bending su {{due}} hanno raggiunto la nota (solo segnalato, non valutato)",
+        "vibrato": "vibrato su {{present}} note su {{due}} (solo segnalato, non valutato)"
+      },
+      "mark": {
+        "check": "raggiunto:",
+        "cross": "non raggiunto:",
+        "dash": "non ho saputo dire:"
+      },
+      "strip": {
+        "held": "{{count}} battuta di fila tenuta",
+        "held_many": "{{count}} battute di fila tenute",
+        "held_other": "{{count}} battute di fila tenute",
+        "roundEvery": "la melodia ricomincia ogni {{count}} battute",
+        "plain": "come suonato"
+      },
+      "ready": {
+        "lastValue": "Ultima take: {{value}}% {{metric}}.",
+        "lastCount": "Ultima take: {{value}} {{metric}}.",
+        "lastPassed": "Ultima take: superata a {{bpm}}.",
+        "lastNotCaught": "Ultima take: non ho sentito abbastanza."
+      },
+      "chip": {
+        "hear": "Ascoltala prima",
+        "try": "Cosa dovrei provare?"
+      },
+      "ungraded": {
+        "listenFor": "Stavolta ascolta una cosa sola: {{question}}",
+        "notListening": "Stavolta non ascolto, quindi giudichi tu.",
+        "didThey": "Ultima domanda: {{question}}",
+        "yourAnswer": "La tua risposta:",
+        "yes": "Sì",
+        "notYet": "Non ancora",
+        "tryFaster": "Due sì. Provi {{bpm}}?"
+      },
+      "recap": {
+        "passed": "Superato a {{bpm}} BPM.",
+        "held": "Tempo pulito ancora {{bpm}} BPM.",
+        "played": "Suonato per ultimo a {{bpm}} BPM.",
+        "backNext": "{{title}} torna alla prossima sessione.",
+        "backReview": "{{title}} torna per il ripasso tra {{count}} giorno.",
+        "backReview_many": "{{title}} torna per il ripasso tra {{count}} giorni.",
+        "backReview_other": "{{title}} torna per il ripasso tra {{count}} giorni.",
+        "backParked": "{{title}} riposa per {{count}} giorno e torna come nuovo.",
+        "backParked_many": "{{title}} riposa per {{count}} giorni e torna come nuovo.",
+        "backParked_other": "{{title}} riposa per {{count}} giorni e torna come nuovo."
+      }
+    },
+    "loop": {
+      "kick": "Loop · non valutato",
+      "title": {
+        "bar": "La battuta {{bar}} della melodia, in loop",
+        "bars": "Le battute {{from}} e {{to}} della melodia, in loop"
+      },
+      "button": {
+        "first": "Ripeti la prima battuta",
+        "bar": "Ripeti la battuta {{bar}}",
+        "bars": "Ripeti le battute {{from}} e {{to}}"
+      },
+      "stop": "Ferma il loop",
+      "how": "Giro dopo giro finché non lo fermi. Qui niente viene valutato o salvato; i puntini mostrano in anticipo e in ritardo.",
+      "howUngraded": "Giro dopo giro finché non lo fermi. Qui niente viene valutato o salvato.",
+      "after": {
+        "lastBar": "Nel loop, la battuta {{bar}} della melodia è andata bene negli ultimi {{count}} giri.",
+        "lastBars": "Nel loop, le battute {{from}} e {{to}} della melodia sono andate bene negli ultimi {{count}} giri.",
+        "ofBar": "Nel loop, la battuta {{bar}} della melodia è andata bene in {{landed}} giri su {{count}}.",
+        "ofBars": "Nel loop, le battute {{from}} e {{to}} della melodia sono andate bene in {{landed}} giri su {{count}}."
+      }
+    },
+    "eyes": {
+      "offer": "Questa è per i tuoi occhi",
+      "watch": "Stavolta guarda il plettro.",
+      "result": "Quella era per i tuoi occhi",
+      "body": "Non valutata e non ascoltata. Hai visto cosa faceva il plettro.",
+      "question": "Qualche colpo è partito in risalita?",
+      "yes": "Sì",
+      "no": "No"
+    },
+    "keys": {
+      "noTakeYet": "Ancora nessuna take, quindi non ho niente su cui basarmi.",
+      "ungradedLast": "La tua ultima take non è stata valutata, quindi non ci ho misurato niente.",
+      "lastBelow": "Ultima take: sotto l'asticella a {{bpm}} BPM.",
+      "whatNext": "{{action}}. {{why}}",
+      "whatNextAlone": "{{action}}."
     }
   }
 }

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { getFinalSessionReport, getSessionHistory, queryHistory, saveSession, clearSession, coachGenerate, isCoachLoaded, ttsSpeak, onBeatFeedback, onAdaptiveEval, notifySettingsChange, clearCalibrationCacheEntry, onTtsSpeechStarted, onPracticeSegmentEnded } from "../ipc";
+import { getFinalSessionReport, getSessionHistory, queryHistory, saveSession, clearSession, coachGenerate, ttsSpeak, onBeatFeedback, onAdaptiveEval, notifySettingsChange, clearCalibrationCacheEntry, onTtsSpeechStarted, onPracticeSegmentEnded } from "../ipc";
 import type { AdaptiveEvalRequest } from "../ipc";
 import type { BeatFeedback, BrainTier, FeedChip, FeedMessage, SessionReport, SessionSegment } from "../types";
 import type { useEvaluation } from "./useEvaluation";
@@ -7,10 +7,9 @@ import i18n from "../i18n";
 import {
   coachLoadPending,
   coachResident,
-  ensureCoachLoaded,
-  scheduleCoachIdleUnload,
+  subscribeCoachModel,
 } from "./coachLoader";
-import { loadHistoryWithBudget, renderGreeting } from "../coach/greeting";
+import { loadHistoryWithBudget } from "../coach/historyBudget";
 import { safeRephrase } from "../coach/rephraseGuard";
 import {
   appendCoachUtterance,
@@ -24,14 +23,11 @@ import {
 } from "../coach/narrative";
 import {
   detectRecurringIssues,
-  detectStaminaPattern,
-  formatPresetSummaryForLLM,
   summarizePreset,
 } from "../coach/presetAwareness";
 import {
   createGatekeeper,
   evaluate as gatekeeperEvaluate,
-  resetCooldowns,
   shouldDropForStaleness,
   type GatekeeperEvent,
   type GatekeeperContext,
@@ -71,6 +67,7 @@ import { coachDebug } from "../utils/debug";
 import { meterKey } from "../utils/meter";
 import { useRealtimeTips } from "../containers/practice-coach/hooks/useRealtimeTips";
 import { useSegmentCoach } from "../containers/practice-coach/hooks/useSegmentCoach";
+import { appendAskTurn, askCoach, askTurnId } from "../containers/coach/askStore";
 
 // ── Realtime-tip evaluation window ──────────────────────────────────
 // The gatekeeper consumes the last N BeatFeedback entries when deciding
@@ -154,9 +151,9 @@ interface UseSessionOptions {
    *  Defaults to `"strict"` — today's behaviour — if absent. */
   coachStance?: CoachStance;
   /**
-   * The user's brain-tier setting. `"off"` means no model is wanted, so
-   * `startSession` does not load one — residency is a cost the user
-   * opted into, not a default.
+   * The user's brain-tier setting. No longer read: since the model selector
+   * a session neither loads nor unloads the model (`hooks/coachLoader.ts`
+   * owns it). Kept so callers need not change in this step.
    */
   brainTier?: BrainTier;
   instrument?: string;
@@ -211,7 +208,7 @@ interface UseSessionOptions {
   hushed?: boolean;
 }
 
-export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGroups, presetId, presetName, voiceMode = "silent", coachVerbosity = "default", coachMode = "default", coachStance = "strict", brainTier = "off", instrument = "electric-guitar", setBpm, inDrillRamp = false, drillStartBpm, drillTargetBpm, drillCompleted = false, jamMode = false, hushed = false }: UseSessionOptions) {
+export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGroups, presetId, presetName, voiceMode = "silent", coachVerbosity = "default", coachMode = "default", coachStance = "strict", instrument = "electric-guitar", setBpm, inDrillRamp = false, drillStartBpm, drillTargetBpm, drillCompleted = false, jamMode = false, hushed = false }: UseSessionOptions) {
   const instrumentLabel = instrument === "drums" ? "drums/percussion"
     : instrument === "electric-guitar" ? "electric guitar"
     : instrument === "acoustic-guitar" ? "acoustic guitar"
@@ -233,7 +230,6 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
   const [startedAt, setStartedAt] = useState<number | null>(null);
   /** `startedAt`, for the end of a session queued behind its start. */
   const startedAtRef = useRef<number | null>(null);
-  const [cardOpen, setCardOpen] = useState(false);
   // Step 5 — play-style derived from onset_efficiency each mini-report.
   // 'structured' = ≥0.65 ratio of matched onsets; 'noodling' = <0.65.
   // undefined until the first scoreable segment lands.
@@ -244,11 +240,10 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
   // Residency is owned by `hooks/coachLoader.ts`, which is module state
   // rather than hook state: whether a multi-gigabyte model is in RAM is a
   // property of the process, not of this component tree. This ref is a
-  // local mirror kept in sync at the few points that change it, so the
-  // hot paths below stay synchronous.
-  const coachLoadedRef = useRef(false);
+  // local mirror, kept in sync by a subscription below, so the hot paths
+  // stay synchronous. Sessions never load or unload the model.
+  const coachLoadedRef = useRef(coachResident());
   const sessionIdRef = useRef(0);
-  const messagesRef = useRef<FeedMessage[]>([]);
   // ── activeRef: synchronous mirror of `active` ─────────────────
   // React state updates are batched / async; async callbacks (LLM
   // results, late event-listener firings) that close over a stale
@@ -303,16 +298,6 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
   // refreshed on session start (so each new session sees the latest
   // history) and is null until the first history fetch lands.
   const prevSessionBestRef = useRef<number | undefined>(undefined);
-  // `chatInputFocusRef` is a callback ref the CoachCard can register so
-  // the chip "Ask something else…" can focus the input from inside the
-  // hook. We use a ref-to-a-callback (not a DOM ref) because the input
-  // lives in the CoachCard, not here — the card calls
-  // `registerChatFocus(fn)` when it mounts and the hook invokes the
-  // stored fn when an open-chat chip fires.
-  const chatInputFocusRef = useRef<(() => void) | null>(null);
-  const registerChatFocus = useCallback((fn: (() => void) | null) => {
-    chatInputFocusRef.current = fn;
-  }, []);
 
   // ── D4 Signal A: settings-change tracking refs ────────────────
   // Previous values used to detect BPM / preset / time-signature /
@@ -473,9 +458,6 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
   const drillCompletedRef = useRef(drillCompleted);
   useEffect(() => { drillCompletedRef.current = drillCompleted; }, [drillCompleted]);
 
-  // Keep messagesRef in sync for use in callbacks
-  useEffect(() => { messagesRef.current = messages; }, [messages]);
-
   // Keep activeRef in sync — see the ref's declaration site for the
   // rationale (synchronous "is the session still alive?" check from
   // async callbacks that close over stale state).
@@ -497,27 +479,18 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
     if (isPlaying && activeRef.current) playedBpmRef.current = bpm;
   }, [bpm, isPlaying]);
 
-  // Nothing is loaded at mount.
-  //
-  // This effect used to call `loadCoachModel()` here *and* `startSession`
-  // called it again while the first was still in flight — and the Rust
-  // side unconditionally dropped the resident worker before spawning a
-  // replacement, so the second call tore down a working brain. It also
-  // meant every launch paid 4 GB of RAM and a multi-second load for a
-  // model the user might never ask anything of. The brain is loaded when
-  // a session starts (see `startSession`) and dropped when the app has
-  // been idle (see `endSession`), through the one deduped helper in
-  // `hooks/coachLoader.ts`.
-  //
-  // We do still ask whether something is already resident — a second
-  // window, or a session that ended less than the idle timeout ago.
+  // Nothing is loaded here, at mount or at a session's start or end. The
+  // model selector's loader (`hooks/coachLoader.ts`) owns the model's whole
+  // life; this hook only follows whether one is resident.
   useEffect(() => {
-    isCoachLoaded()
-      .then((loaded) => {
-        coachLoadedRef.current = loaded;
-      })
-      .catch(() => {});
+    coachLoadedRef.current = coachResident();
+    return subscribeCoachModel(() => {
+      coachLoadedRef.current = coachResident();
+    });
   }, []);
+  // The model is never asked anything for a quiet session (a Path Session's
+  // history writer): no tip, report or drill line from it, resident or not.
+  const modelMaySpeak = () => coachLoadedRef.current && !quietRef.current;
 
   // ── Segment coaching: rising-edge start tracking + falling-edge
   // mini-report generation. wasPlayingRef lives inside the hook.
@@ -526,7 +499,7 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
     coachVerbosity, coachMode,
     segmentReportsRef, segmentStartRef, prevSessionBestRef,
     narrativeRef, sessionIdRef, activeRef, playBpmRef,
-    beatsInSegmentRef, jamModeRef, setMessages, setPlayMode,
+    beatsInSegmentRef, jamModeRef, quietRef, setMessages, setPlayMode,
   });
 
   // Drill ramp-complete detection: fires when inDrillRamp transitions
@@ -801,7 +774,7 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
         // ships immediately. While a load IS in flight the coach card
         // reads "warming up" and tips are templates — the grace window
         // only buys the paraphrase when the load is nearly done.
-        if (!intervention && !coachLoadedRef.current && coachLoadPending()) {
+        if (!intervention && !quietRef.current && !coachLoadedRef.current && coachLoadPending()) {
           const COACH_LOAD_GRACE_MS = 1000;
           const POLL_MS = 50;
           const start = Date.now();
@@ -830,7 +803,7 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
             });
           }
         }
-        if (!intervention && coachLoadedRef.current) {
+        if (!intervention && modelMaySpeak()) {
           try {
             const narrativeBlock = narrativeRef.current
               ? `\n${formatForLLM(narrativeRef.current)}\n`
@@ -975,7 +948,7 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
         maybeSpeakRef.current(comment, "normal");
       };
 
-      if (!coachLoadedRef.current) {
+      if (!modelMaySpeak()) {
         emit(fallback);
         return;
       }
@@ -1307,8 +1280,8 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
     startedAtRef.current = now;
     setStartedAt(now);
     if (!quiet) {
-      setCardOpen(true);
-
+      // Listen turned on (DESIGN 7) opens no panel: the line and the note
+      // under the stage read this feed.
       // Clear the feed synchronously BEFORE awaiting history. Without this,
       // any messages from a prior session stay visible for up to 500ms
       // while `loadHistoryWithBudget` races, producing a "stale state" flash
@@ -1321,32 +1294,14 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
     // Clear backend session data in background — don't block UI
     clearSession().catch(() => {});
 
-    // THE load point. The brain is resident only while somebody is
-    // practising, so this is where it comes into memory — not at mount,
-    // and not when the weights finish downloading. `ensureCoachLoaded`
-    // dedupes concurrent callers and cancels any armed idle unload; the
-    // Rust command is idempotent for the same weights and reloads only
-    // when the file on disk has actually changed (path + size + mtime),
-    // which is what makes an "Update brain" take effect on the next
-    // session without ever tearing down a healthy worker.
-    //
-    // Skipped entirely when the user has the brain switched off: that
-    // setting means "no model", and loading one anyway would be both a
-    // 4 GB surprise and a lie about what the app is doing.
-    if (brainTier !== "off") {
-      ensureCoachLoaded().then((ok) => {
-        coachLoadedRef.current = ok;
-      });
-    }
+    // No model load here: the selector's loader keeps the chosen model
+    // resident across the app (`hooks/coachLoader.ts`).
 
-    // ── C2: Context-Aware Greetings ────────────────────────────
-    // Race session-history loading against a 500ms budget. If history
-    // arrives in time we pick from the 4-tier hierarchy; if not, we
-    // ship the tier-4 ("cold") greeting and DO NOT replace it once
-    // history finally arrives (avoids "greeting flicker" bug).
-    const greetingId = crypto.randomUUID();
-    // Two reads, one budget. The greeting is about the last thing the player
-    // did, whatever they did it on, so it keeps the thirty-session slice.
+    // Race session-history loading against a 500ms budget. No greeting any
+    // more (DESIGN 7: Today's line replaced it, leg c2a2); the history is
+    // still read for the chips, the tips and the narrative below.
+    // Two reads, one budget. The chips' "last session" is about the last thing
+    // the player did, whatever they did it on, so it keeps the thirty-session slice.
     // Everything in `presetAwareness` is about THIS preset, and the slice was
     // starving it: thirty sessions across every preset in the app routinely
     // hold one or two of any given one, and its gates need three at the
@@ -1390,14 +1345,6 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
       return bpmCeiling ?? undefined;
     })();
 
-    const greeting = renderGreeting({
-      presetId,
-      presetName,
-      bpm: playBpmRef.current,
-      history,
-      now,
-    });
-
     // ── C1: Seed session narrative ────────────────────────────
     // Compact 2KB running log of the session arc. Prefer a real
     // prior-session summary when history is available; falls back to
@@ -1413,38 +1360,6 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
       now,
     });
 
-    if (!quiet) setMessages([{
-      id: greetingId,
-      type: "session-start",
-      timestamp: now,
-      content: greeting.text,
-      // Spinner-until-audio: hide the text until the matching
-      // `tts-speech-started` event fires (or until `speakAndReveal`
-      // safety-net force-reveals). Without this the user reads the
-      // greeting seconds before they hear it — see the comment on
-      // `speakAndReveal`.
-      pending: true,
-    }]);
-
-    // Defer TTS until we know whether the LLM is going to rephrase the
-    // greeting — otherwise we'd speak the template, then speak the
-    // rephrased version a moment later, and the user hears the
-    // greeting twice. When no LLM is loaded, speak the template right
-    // away since it's all we'll get; the spinner reveals in lockstep
-    // with the audio.
-    if (!quiet && !coachLoadedRef.current) {
-      speakAndReveal(greetingId, greeting.text);
-    }
-
-    // Record the greeting as the first coach utterance in the narrative.
-    if (!quiet && narrativeRef.current) {
-      narrativeRef.current = appendCoachUtterance(
-        narrativeRef.current,
-        greeting.text,
-        now,
-      );
-    }
-
     // Awaited, inside the lifecycle queue: an end asked for now runs after
     // the input is on, so its stop cannot overtake this start (B1).
     if (options?.listen !== false) {
@@ -1452,61 +1367,7 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
         console.error("[startSession] the input would not start:", e);
       });
     }
-
-    // LLM paraphrase path — the coach LLM (when available) gets the
-    // already-filled template + structured context and is asked to
-    // rephrase for variety while preserving every number. The plan
-    // calls this "LLM as paraphraser, never deciding what to say."
-    // If the model is unavailable or times out, the template greeting
-    // above ships as-is and is spoken via the fallback branches below.
-    if (!quiet && coachLoadedRef.current) {
-      const token = createSessionToken(sessionIdRef, activeRef);
-      const tierGreeting = greeting; // capture for the closure
-      (async () => {
-        try {
-          // Tier-1 paraphrase keeps the rich structured context so the
-          // LLM has the same numbers to anchor on. Lower tiers feed a
-          // minimal hint.
-          let context: string;
-          if (tierGreeting.tier === "preset-with-history") {
-            context = `Rephrase this practice-coach greeting for a player of ${instrumentLabel} starting a session. Preserve every number and the preset name exactly. Keep it to 1-2 sentences, warm but specific.\n\nOriginal: "${tierGreeting.text}"\n\nStructured facts (do NOT add new ones):\n${JSON.stringify(tierGreeting.context, null, 2)}`;
-          } else {
-            context = `Rephrase this practice-coach greeting for a player of ${instrumentLabel}. Preserve every number; keep it warm and short (1-2 sentences).\n\nOriginal: "${tierGreeting.text}"`;
-          }
-          // The model may reword the greeting, never add to it: a rephrase
-          // that brings a number or a unit of its own is dropped for the
-          // template (it once invented "this week's 120 BPM reps").
-          const rephrased = safeRephrase(tierGreeting.text, await coachGenerate("greeting", context));
-          if (token.isStaleOrInactive()) return;
-          if (rephrased === tierGreeting.text) {
-            // LLM returned nothing useful — fall back to speaking the
-            // template greeting we've already shown in the feed. The
-            // message stays `pending: true` until the audio starts.
-            speakAndRevealRef.current(greetingId, tierGreeting.text);
-            return;
-          }
-          setMessages((prev) => prev.map((m) =>
-            m.id === greetingId ? { ...m, content: rephrased } : m
-          ));
-          speakAndRevealRef.current(greetingId, rephrased);
-          // Replace the template coach utterance with the LLM rephrase
-          // so downstream LLM calls see the actual greeting the user heard.
-          if (narrativeRef.current) {
-            narrativeRef.current = appendCoachUtterance(
-              narrativeRef.current,
-              rephrased,
-            );
-          }
-        } catch {
-          // LLM errored — fall back to the template greeting, but only
-          // if the session is still live (same sid AND still active).
-          if (!token.isStaleOrInactive()) {
-            speakAndRevealRef.current(greetingId, tierGreeting.text);
-          }
-        }
-      })();
-    }
-  }, [evaluation, presetId, presetName, maybeSpeak, instrumentLabel, speakAndReveal, brainTier]);
+  }, [evaluation, presetId, presetName, maybeSpeak, instrumentLabel, speakAndReveal]);
 
   const endSessionNow = useCallback(async () => {
     if (!activeRef.current) {
@@ -1790,10 +1651,7 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
     // if the user ended without ever stopping playback first).
     // Shuffle-state and chip-recency intentionally persist across
     // sessions — see their declaration sites.
-    // Arm the idle unload: if no new session starts within
-    // COACH_IDLE_UNLOAD_MS the worker is dropped and its RAM returned.
-    // Cancelled by the next `ensureCoachLoaded()`.
-    scheduleCoachIdleUnload();
+    // No idle unload: the model stays until the player picks Off or another.
 
     narrativeRef.current = null;
     gatekeeperRef.current = null;
@@ -1829,160 +1687,50 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
     lifecycle.current = next.catch(() => {});
     return next;
   }, []);
-  const startSession = useCallback(
-    (options?: StartSessionOptions) => inTurn(() => startNowRef.current(options)),
+  /**
+   * The last start or end asked for and not yet finished. `isActive()` answers
+   * as of the calls made: a session whose end is queued is ending, not
+   * someone's to ride (Listen's end on leaving the tools, then Today's Start
+   * inside the start's window, used to make the Session take the ending
+   * session as the player's and run with the input off). Once the queue has
+   * drained, `activeRef` is the answer again.
+   */
+  const queuedRef = useRef<{ op: "start" | "end" } | null>(null);
+  const queue = useCallback(
+    (op: "start" | "end", work: () => Promise<void>): Promise<void> => {
+      const mark = { op };
+      queuedRef.current = mark;
+      const p = inTurn(work);
+      const settle = () => {
+        if (queuedRef.current === mark) queuedRef.current = null;
+      };
+      p.then(settle, settle);
+      return p;
+    },
     [inTurn],
   );
-  const isActive = useCallback(() => activeRef.current, []);
-  const endSession = useCallback(() => inTurn(() => endNowRef.current()), [inTurn]);
-
-  // Chat: send a user question to the coach
-  const sendChat = useCallback((question: string) => {
-    if (!question.trim()) return;
-
-    // Add user message to feed immediately
-    const userMsg: FeedMessage = {
-      id: crypto.randomUUID(),
-      type: "user-chat",
-      timestamp: Date.now(),
-      content: question,
-    };
-    setMessages((prev) => [...prev, userMsg]);
-
-    // Log the user's question in the narrative so the coach LLM sees
-    // recent chat turns inline with the session arc.
-    if (narrativeRef.current) {
-      narrativeRef.current = appendUserAction(
-        narrativeRef.current,
-        `User asked: "${question.trim()}"`,
-      );
-    }
-
-    // C4 cooldown reset — user engagement signal. The plan calls for
-    // a clean cooldown slate when the player types because they've
-    // told us they're listening. Trend confirmations and bestStreak
-    // are preserved.
-    if (gatekeeperRef.current) {
-      gatekeeperRef.current = resetCooldowns(
-        gatekeeperRef.current,
-        Date.now(),
-      );
-    }
-
-    // Capture a token so the reply is dropped if the user starts a new
-    // session before the LLM responds (sid bump) OR ends the session
-    // without restarting (activeRef flip). Without either guard, the
-    // answer to the OLD session's question would land in a new/ended
-    // feed (and be spoken aloud over silence or a fresh greeting).
-    const token = createSessionToken(sessionIdRef, activeRef);
-
-    // Generate reply in background
-    (async () => {
-      const segments = segmentReportsRef.current;
-      const aggregated = segments.length > 0 ? aggregateReports(segments.map(s => s.report)) : null;
-      // Scored-beat denominator (not totalBeats) — same denominator as
-      // the Rust score and every other accuracy surface. See
-      // `src/coach/reportStats.ts` for the regression history.
-      const accuracy = aggregated ? accuracyPct(aggregated) : 0;
-      // v0.10: dropped `Grade:` from the chat session context. The UI
-      // no longer surfaces letter grades, so feeding them to the LLM
-      // just nudges it toward grade-flavoured language ("Tough
-      // session", "rough patch") which contradicts the warmer framing
-      // we're going for. Score (0-100) carries the same signal.
-      const sessionData = aggregated
-        ? `BPM: ${bpm}, Accuracy: ${accuracy}%, Score: ${aggregated.score}, Avg deviation: ${aggregated.meanDeviationMs.toFixed(1)}ms, Streak: ${aggregated.longestStreak}`
-        : "No session data yet.";
-
-      let reply = "I don't have enough session data to answer that yet. Start playing and I'll have more to work with!";
-      try {
-        let historyContext = "";
-        if (presetId) {
-          try {
-            // This preset's whole history. The thirty-session slice used to
-            // be the source here, and a player asking "am I getting better
-            // at this?" was answered from whatever rows of it happened to
-            // belong to the exercise they were sitting at.
-            const history = await queryHistory({ presetId });
-            const summary = summarizePreset(presetId, presetName, history);
-            if (summary.sessionCount > 0) {
-              const issues = detectRecurringIssues(summary);
-              const stamina = detectStaminaPattern(history, presetId);
-              historyContext =
-                "\n" +
-                formatPresetSummaryForLLM(summary, { ...issues, stamina }) +
-                "\n";
-            }
-          } catch { /* skip history */ }
-        }
-
-        const recentMsgs = messagesRef.current.slice(-6);
-        const conversationContext = recentMsgs.length > 0
-          ? "\nConversation so far:\n" + recentMsgs.map((m) =>
-              m.type === "user-chat" ? `User: ${m.content}` : `Coach: ${m.content}`
-            ).join("\n") + "\n"
-          : "";
-
-        const narrativeBlock = narrativeRef.current
-          ? `\n${formatForLLM(narrativeRef.current)}\n`
-          : "";
-
-        const context = `Current session data:\n${sessionData}\nInstrument: ${instrumentLabel}${historyContext}${narrativeBlock}${conversationContext}\nUser asks: ${question}\nAnswer concisely based only on the data above.`;
-        const answer = (await coachGenerate("chat", context))?.trim();
-        // Empty answer → keep the "not enough data yet" line above
-        // rather than showing the user a blank chat bubble.
-        if (answer) reply = answer;
-      } catch { /* use fallback */ }
-
-      // Drop stale chat replies — either the user is in a new session
-      // (sid bump, answer was generated against OLD context) or they
-      // ended without restarting (speaking the reply after the
-      // session-end card landed would be jarring).
-      if (token.isStaleOrInactive()) {
-        coachDebug("chat.discard-stale-or-inactive", { capturedAt: token.capturedAt, current: sessionIdRef.current, active: activeRef.current });
-        return;
-      }
-
-      const replyId = crypto.randomUUID();
-      const replyMsg: FeedMessage = {
-        id: replyId,
-        type: "coach-chat",
-        timestamp: Date.now(),
-        content: reply,
-        // Hide chat replies behind a spinner until voice arrives so
-        // the user doesn't read the answer seconds before they hear
-        // it. When voice mode is off, speakAndReveal force-reveals
-        // immediately.
-        pending: voiceMode === "voice",
-      };
-      setMessages((prev) => [...prev, replyMsg]);
-      if (narrativeRef.current) {
-        narrativeRef.current = appendCoachUtterance(
-          narrativeRef.current,
-          reply,
-        );
-      }
-      speakAndRevealRef.current(replyId, reply);
-    })();
-  }, [bpm, presetId, presetName, maybeSpeak, instrumentLabel, voiceMode]);
+  const startSession = useCallback(
+    (options?: StartSessionOptions) => queue("start", () => startNowRef.current(options)),
+    [queue],
+  );
+  const isActive = useCallback(
+    () => (queuedRef.current ? queuedRef.current.op === "start" : activeRef.current),
+    [],
+  );
+  const endSession = useCallback(() => queue("end", () => endNowRef.current()), [queue]);
 
   /**
    * Phase 5 — route a chip tap (or its follow-up affordance) into the feed.
    *
    * Three actions are supported:
-   *   - `answer`: appends a user-chat bubble (the chip label, so the
-   *     transcript reads naturally) and a coach-chat bubble (the
-   *     pre-resolved answer text). For LLM chips (`answer === null`)
-   *     the chip is routed into the existing chat pipeline so the
-   *     model gets to handle it.
+   *   - `answer`: opens Ask with the chip's label and its pre-resolved
+   *     answer in the thread (leg c2a2: the feed is gone). For LLM chips
+   *     (`answer === null`) the chip's label is asked in Ask (`askCoach`),
+   *     where the conversation lives since leg c2a1.
    *   - `set-bpm`: applies a delta to the current BPM via the optional
    *     `setBpm` callback (no-op when not wired). The delta is clamped
    *     to the metronome's safe range to mirror chip rendering.
-   *   - `open-chat`: focuses the input via the registered callback so
-   *     the user can type a free-form question.
-   *
-   * The chip pathway is the ONLY way LLM chips reach `sendChat` — the
-   * pre-built `chip.label` becomes the user's "question" so the model
-   * sees what the user actually clicked.
+   *   - `open-chat`: opens Ask with the caret in its text box.
    */
   const handleChipAction = useCallback((action: {
     kind: "answer" | "set-bpm" | "open-chat" | "take-break" | "clear-calibration" | "dismiss-affordance";
@@ -1995,14 +1743,6 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
       case "answer": {
         const chip = action.chip;
         if (!chip) return;
-        // User-chat bubble first so the transcript reads naturally.
-        const userMsg: FeedMessage = {
-          id: crypto.randomUUID(),
-          type: "user-chat",
-          timestamp: Date.now(),
-          content: chip.label,
-        };
-        setMessages((prev) => [...prev, userMsg]);
         if (narrativeRef.current) {
           narrativeRef.current = appendUserAction(
             narrativeRef.current,
@@ -2011,28 +1751,23 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
         }
         if (chip.answer != null) {
           // Canned / template-fill — answer was resolved at chip
-          // selection time. Land it immediately, but spin until voice
-          // arrives so the text doesn't beat the audio.
-          const coachMsgId = crypto.randomUUID();
-          const coachMsg: FeedMessage = {
-            id: coachMsgId,
-            type: "coach-chat",
-            timestamp: Date.now(),
-            content: chip.answer,
-            pending: voiceMode === "voice",
-          };
-          setMessages((prev) => [...prev, coachMsg]);
+          // selection time. The note's chips open Ask (DESIGN 7, leg
+          // c2a2): the question and its answer land in Ask's thread, the
+          // answer as the app's own words, and are spoken as before.
+          askCoach();
+          appendAskTurn({ id: askTurnId(), kind: "user", text: chip.label });
+          appendAskTurn({ id: askTurnId(), kind: "app", text: chip.answer });
           if (narrativeRef.current) {
             narrativeRef.current = appendCoachUtterance(
               narrativeRef.current,
               chip.answer,
             );
           }
-          speakAndRevealRef.current(coachMsgId, chip.answer, "normal");
+          maybeSpeak(chip.answer, "normal");
         } else {
-          // LLM pathway — fall through to the chat pipeline so the
-          // model can handle the chip label as a question.
-          sendChatRef.current?.(chip.label);
+          // LLM pathway — the chip label is asked in Ask, where the
+          // model can handle it as a question.
+          askCoach({ question: chip.label });
         }
         break;
       }
@@ -2103,37 +1838,20 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
         break;
       }
       case "open-chat": {
-        chatInputFocusRef.current?.();
+        askCoach();
         break;
       }
     }
   }, [bpm, setBpm, maybeSpeak, instrument, evaluation.selectedDevice, voiceMode]);
 
-  // `sendChatRef` lets `handleChipAction` reach `sendChat` without
-  // declaring a circular `useCallback` dependency (handleChipAction →
-  // sendChat → handleChipAction). The ref is patched on every render
-  // below.
-  const sendChatRef = useRef<((q: string) => void) | null>(null);
-
   const clearMessages = useCallback(() => {
     setMessages([]);
   }, []);
-
-  const toggleCard = useCallback(() => {
-    setCardOpen((v) => !v);
-  }, []);
-
-  // Keep the chat-send ref in sync so chip LLM actions can route into
-  // it without forcing a circular hook dependency.
-  useEffect(() => {
-    sendChatRef.current = sendChat;
-  }, [sendChat]);
 
   return {
     active,
     messages,
     startedAt,
-    cardOpen,
     /**
      * Whether a session is on as of the calls already made, not as of the
      * last render: false from the moment an end begins, true from the moment
@@ -2142,11 +1860,8 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
     isActive,
     startSession,
     endSession,
-    sendChat,
     clearMessages,
-    toggleCard,
     handleChipAction,
-    registerChatFocus,
     /** Step 5 — current play style, updated each mini-report. */
     playMode,
   };

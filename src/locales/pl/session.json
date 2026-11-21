@@ -37,14 +37,63 @@
       "minutes": "{{minutes}} min",
       "start": "Zaczynamy",
       "howLong": "Ile masz czasu? Minuty:",
-      "leftOff": "Gdzie skończyłeś",
-      "leftOffValue": {
-        "even": "{{value}}% równo przy {{bpm}} BPM. Dziś zaczynamy wolniej.",
-        "heard": "{{value}}% nut usłyszanych przy {{bpm}} BPM. Dziś zaczynamy wolniej.",
-        "accents": "{{value}}% akcentów trafionych przy {{bpm}} BPM. Dziś zaczynamy wolniej.",
-        "notes": "{{value}}% właściwych nut przy {{bpm}} BPM. Dziś zaczynamy wolniej."
+      "line": {
+        "first": "Pierwsza sesja pokaże, od czego zaczynasz. Nie musisz się przygotowywać.",
+        "slipped": {
+          "today": {
+            "bar": "{{exercise}}: wcześniej dziś takt {{bar}} melodii rozjechał się w {{count}} z {{of}} razy.",
+            "bars": "{{exercise}}: wcześniej dziś takty {{from}} do {{to}} melodii rozjechały się w {{count}} z {{of}} razy.",
+            "all": "{{exercise}}: wcześniej dziś cała melodia rozjechała się w {{count}} z {{of}} razy."
+          },
+          "yesterday": {
+            "bar": "{{exercise}}: wczoraj takt {{bar}} melodii rozjechał się w {{count}} z {{of}} razy.",
+            "bars": "{{exercise}}: wczoraj takty {{from}} do {{to}} melodii rozjechały się w {{count}} z {{of}} razy.",
+            "all": "{{exercise}}: wczoraj cała melodia rozjechała się w {{count}} z {{of}} razy."
+          },
+          "lastSession": {
+            "bar": "{{exercise}}: w ostatniej sesji takt {{bar}} melodii rozjechał się w {{count}} z {{of}} razy.",
+            "bars": "{{exercise}}: w ostatniej sesji takty {{from}} do {{to}} melodii rozjechały się w {{count}} z {{of}} razy.",
+            "all": "{{exercise}}: w ostatniej sesji cała melodia rozjechała się w {{count}} z {{of}} razy."
+          }
+        },
+        "startsThere": "Dziś zaczynamy od niego.",
+        "earned": {
+          "today": "{{exercise}}: wcześniej dziś twoje czyste tempo wzrosło do {{bpm}} BPM.",
+          "yesterday": "{{exercise}}: wczoraj twoje czyste tempo wzrosło do {{bpm}} BPM.",
+          "lastSession": "{{exercise}}: w ostatniej sesji twoje czyste tempo wzrosło do {{bpm}} BPM."
+        },
+        "earnedThen": {
+          "review": "Dziś czeka je krótka powtórka.",
+          "climb": "Dziś pójdzie szybciej.",
+          "keep": "Dziś jedno przejście, żeby je utrzymać."
+        },
+        "back": {
+          "even": "Ostatnia sesja, {{exercise}}: {{value}}% równo przy {{bpm}} BPM.",
+          "heard": "Ostatnia sesja, {{exercise}}: {{value}}% nut usłyszanych przy {{bpm}} BPM.",
+          "accents": "Ostatnia sesja, {{exercise}}: {{value}}% akcentów trafionych przy {{bpm}} BPM.",
+          "notes": "Ostatnia sesja, {{exercise}}: {{value}}% właściwych nut przy {{bpm}} BPM.",
+          "plain": "Ostatnia sesja skończyła się tak: {{exercise}} przy {{bpm}} BPM."
+        },
+        "backRungs": "Dziś zaczynamy o {{count}} szczebel niżej, niż zaczęlibyśmy.",
+        "backRungs_few": "Dziś zaczynamy o {{count}} szczeble niżej, niż zaczęlibyśmy.",
+        "backRungs_many": "Dziś zaczynamy o {{count}} szczebli niżej, niż zaczęlibyśmy.",
+        "backRungs_other": "Dziś zaczynamy o {{count}} szczebla niżej, niż zaczęlibyśmy.",
+        "ungraded": {
+          "today": "{{count}} minuta podejść wcześniej dziś, ostatnie: {{exercise}} przy {{bpm}} BPM.",
+          "today_few": "{{count}} minuty podejść wcześniej dziś, ostatnie: {{exercise}} przy {{bpm}} BPM.",
+          "today_many": "{{count}} minut podejść wcześniej dziś, ostatnie: {{exercise}} przy {{bpm}} BPM.",
+          "today_other": "{{count}} minuty podejść wcześniej dziś, ostatnie: {{exercise}} przy {{bpm}} BPM.",
+          "yesterday": "{{count}} minuta podejść wczoraj, ostatnie: {{exercise}} przy {{bpm}} BPM.",
+          "yesterday_few": "{{count}} minuty podejść wczoraj, ostatnie: {{exercise}} przy {{bpm}} BPM.",
+          "yesterday_many": "{{count}} minut podejść wczoraj, ostatnie: {{exercise}} przy {{bpm}} BPM.",
+          "yesterday_other": "{{count}} minuty podejść wczoraj, ostatnie: {{exercise}} przy {{bpm}} BPM.",
+          "lastSession": "{{count}} minuta podejść w ostatniej sesji, ostatnie: {{exercise}} przy {{bpm}} BPM.",
+          "lastSession_few": "{{count}} minuty podejść w ostatniej sesji, ostatnie: {{exercise}} przy {{bpm}} BPM.",
+          "lastSession_many": "{{count}} minut podejść w ostatniej sesji, ostatnie: {{exercise}} przy {{bpm}} BPM.",
+          "lastSession_other": "{{count}} minuty podejść w ostatniej sesji, ostatnie: {{exercise}} przy {{bpm}} BPM."
+        },
+        "samePlace": "Dziś zaczynamy w tym samym miejscu."
       },
-      "leftOffPlain": "{{bpm}} BPM. Dziś zaczynamy wolniej.",
       "whatsIn": "Co w niej jest i dlaczego",
       "min": "MIN",
       "nothing": "Na razie nie ma nic do zagrania.",
@@ -165,7 +214,7 @@
       "belowBar": {
         "even": "Bo równość wyniosła {{value}}% przy {{bpm}} BPM. Poprzeczka to {{bar}}%.",
         "heard": "Bo przy {{bpm}} BPM usłyszałem {{value}}% nut. Poprzeczka to {{bar}}%.",
-        "extras": "Przez dodatkowe nuty przy {{bpm}} BPM. Poprzeczka to {{bar}} na cztery takty.",
+        "extras": "Przez dodatkowe nuty przy {{bpm}} BPM. Poprzeczka to najwyżej {{bar}} na cztery takty.",
         "accents": "Bo przy {{bpm}} BPM trafiło {{value}}% akcentów. Poprzeczka to {{bar}}%.",
         "plain": "Bo ostatnie podejście przy {{bpm}} BPM nie przeskoczyło poprzeczki.",
         "notes": "Bo {{value}}% nut, których wysokość rozpoznałem, było zapisanymi przy {{bpm}} BPM. Poprzeczka to {{bar}}%."
@@ -270,6 +319,7 @@
       "cleanFirst": "Czyste tempo: {{bpm}} BPM.",
       "cleanMoved": "Czyste tempo: z {{from}} na {{bpm}} BPM.",
       "moveOn": "Idź dalej",
+      "upTo": "W górę do {{bpm}} BPM",
       "fairAsk": "Czy ta ocena była uczciwa?",
       "fairYes": "Tak",
       "fairNo": "Nie",
@@ -281,21 +331,10 @@
       "decidedPass": "Zaliczone",
       "lastTime": "ostatnio",
       "decidedMiss": "Co zatrzymało",
-      "notesNotChecked": "Właściwe nuty: tym razem niesprawdzone",
       "barsTitle": "Takt po takcie",
-      "barsHeld": "{{count}} takt z rzędu utrzymany",
-      "barsHeld_few": "{{count}} takty z rzędu utrzymane",
-      "barsHeld_many": "{{count}} taktów z rzędu utrzymanych",
-      "barsHeld_other": "{{count}} taktu z rzędu utrzymanego",
-      "barsMet": "Utrzymane takty: {{count}} z {{of}}",
       "barHeld": "Takt {{n}}: utrzymany",
       "barSlipped": "Takt {{n}}: rozjechał się",
-      "barThin": "Takt {{n}}: za mało nut, by ocenić",
-      "legatoAll": "Hammer-ony, pull-offy i tapping: zabrzmiało {{sounded}} z {{due}}. Tylko informacja, bez oceny.",
-      "legatoSome": "Hammer-ony, pull-offy i tapping: zabrzmiało {{sounded}} z {{due}}, {{silent}} nie. Tylko informacja, bez oceny.",
-      "bendsAll": "Podciągnięcia: {{onPitch}} z {{due}} sięgnęło dźwięku. Tylko informacja, bez oceny.",
-      "bendsSomeFlat": "Podciągnięcia: {{onPitch}} z {{due}} sięgnęło dźwięku, {{flat}} za nisko. Tylko informacja, bez oceny.",
-      "vibratoHeard": "Wibrato: słychać na {{present}} z {{due}} nut. Tylko informacja, bez oceny."
+      "barThin": "Takt {{n}}: za mało nut, by ocenić"
     },
     "edge": {
       "kick": "Znajdź mój limit",
@@ -522,6 +561,9 @@
     },
     "progress": {
       "title": "Postępy",
+      "toolRuns": "Przebiegi narzędzi",
+      "toolRunsIntro": "Każdy fragment, którego trener słuchał, w narzędziach i w sesjach, od najnowszego.",
+      "toolRunsDeleteFailed": "Nie udało się tego usunąć, więc nic nie zostało usunięte. Spróbuj ponownie za chwilę.",
       "intro": "Wszystko tutaj zmierzono na podstawie twojej gry: usłyszane nuty, równość rytmu, czyste tempo.",
       "cleanMeans": "Najszybsze tempo, przy którym przeskoczyłeś poprzeczkę przez dowolne osiem taktów z rzędu.",
       "sparkLabel": "Równość w kolejnych podejściach, {{title}}",
@@ -729,6 +771,151 @@
       "harmony": "Harmonia",
       "technique": "Technika",
       "style": "Style"
+    },
+    "note": {
+      "passedAt": "Zaliczone w {{bpm}}.",
+      "nextTime": "Następnym razem:",
+      "finding": {
+        "ceiling": "Trzyma się w {{holds}} BPM i rozjeżdża w {{breaks}}."
+      },
+      "place": {
+        "slipped": {
+          "bar": "Takt {{bar}} melodii rozjechał się w {{count}} z {{of}} razy.",
+          "bars": "Takty {{from}} do {{to}} melodii rozjechały się w {{count}} z {{of}} razy.",
+          "loop": "Wzorzec rozjechał się w {{count}} z {{of}} razy.",
+          "fromRound": "Trzymało się do razu {{round}} z {{of}}, potem się rozpadło.",
+          "all": "Cała melodia rozjechała się w {{count}} z {{of}} razy."
+        },
+        "caught": {
+          "bar": "Takt {{bar}} melodii zaskoczył cię w {{count}} z {{of}} razy.",
+          "bars": "Takty {{from}} do {{to}} melodii zaskoczyły cię w {{count}} z {{of}} razy.",
+          "loop": "Wzorzec zaskoczył cię w {{count}} z {{of}} razy.",
+          "all": "Cała melodia zaskoczyła cię w {{count}} z {{of}} razy."
+        },
+        "lastTake": "W ostatnim podejściu: {{count}}.",
+        "lastTakeHeld": "W ostatnim podejściu trzymało się."
+      },
+      "direction": {
+        "early": "Nuty tam wypadły za wcześnie.",
+        "late": "Nuty tam wypadły za późno.",
+        "earlyOpen": "Nuty {{note}} na pustych strunach wypadły tam za wcześnie.",
+        "lateOpen": "Nuty {{note}} na pustych strunach wypadły tam za późno.",
+        "earlyNote": "Nuty {{note}} na progu {{fret}} wypadły tam za wcześnie.",
+        "lateNote": "Nuty {{note}} na progu {{fret}} wypadły tam za późno."
+      },
+      "history": {
+        "newClean": "Nowe czyste tempo: {{bpm}} BPM.",
+        "tooEasy": "Zaliczone z zapasem w pierwszym podejściu, dwie sesje z rzędu.",
+        "goingDown": "Trzy podejścia z rzędu w {{bpm}} wypadły coraz niżej.",
+        "stuck": "Trzy podejścia w {{bpm}}, wszystkie w granicach dwóch punktów.",
+        "closer": "Wzrost z {{from}}% do {{to}}% w tym tempie."
+      },
+      "repeat": {
+        "leaveIt": "To samo miejsce trzy razy. Zostaw je na dziś; zwykle jutro idzie lepiej.",
+        "onceMore": "Jeszcze raz w {{bpm}} przed {{up}}, bo ten takt rozjechał się w ostatnim podejściu."
+      },
+      "fact": {
+        "heard": "usłyszano {{heard}} z {{expected}} nut",
+        "noExtras": "bez nadmiarowych nut",
+        "extras": "{{count}} nadmiarowa nuta",
+        "extras_few": "{{count}} nadmiarowe nuty",
+        "extras_many": "{{count}} nadmiarowych nut",
+        "extras_other": "{{count}} nadmiarowej nuty",
+        "rightNotes": "{{value}}% właściwych nut (z {{base}}, których wysokość dało się określić)",
+        "notesUnchecked": {
+          "notRun": "właściwe nuty: tym razem niesprawdzone",
+          "tooFast": "właściwe nuty: za szybko, by określić wysokość",
+          "tooFew": "właściwe nuty: za mało nut, by określić wysokość",
+          "notesRing": "właściwe nuty: zlały się ze sobą, więc nie dało się stwierdzić",
+          "octaveUnsure": "właściwe nuty: nie dało się stwierdzić oktawy"
+        },
+        "legato": "zabrzmiało {{sounded}} z {{due}} hammer-onów i pull-offów (tylko informacja, bez oceny)",
+        "bends": "{{onPitch}} z {{due}} podciągnięć sięgnęło dźwięku (tylko informacja, bez oceny)",
+        "vibrato": "wibrato na {{present}} z {{due}} nut (tylko informacja, bez oceny)"
+      },
+      "mark": {
+        "check": "spełnione:",
+        "cross": "niespełnione:",
+        "dash": "nie dało się stwierdzić:"
+      },
+      "strip": {
+        "held": "{{count}} takt z rzędu utrzymany",
+        "held_few": "{{count}} takty z rzędu utrzymane",
+        "held_many": "{{count}} taktów z rzędu utrzymanych",
+        "held_other": "{{count}} taktu z rzędu utrzymanego",
+        "roundEvery": "melodia wraca co {{count}}. takt",
+        "plain": "jak zagrano"
+      },
+      "ready": {
+        "lastValue": "Ostatnie podejście: {{value}}% {{metric}}.",
+        "lastCount": "Ostatnie podejście: {{value}} {{metric}}.",
+        "lastPassed": "Ostatnie podejście: zaliczone w {{bpm}}.",
+        "lastNotCaught": "Ostatnie podejście: nie udało mi się wychwycić wystarczająco dużo."
+      },
+      "chip": {
+        "hear": "Posłuchaj najpierw",
+        "try": "Co mam spróbować?"
+      },
+      "ungraded": {
+        "listenFor": "Tym razem słuchaj jednej rzeczy: {{question}}",
+        "notListening": "Tym razem nie słucham, więc to ty oceniasz.",
+        "didThey": "Ostatnie: {{question}}",
+        "yourAnswer": "Twoja odpowiedź:",
+        "yes": "Tak",
+        "notYet": "Jeszcze nie",
+        "tryFaster": "Dwa razy tak. Spróbuj {{bpm}}?"
+      },
+      "recap": {
+        "passed": "Zaliczone w {{bpm}} BPM.",
+        "held": "Czyste tempo nadal {{bpm}} BPM.",
+        "played": "Ostatnio grane w {{bpm}} BPM.",
+        "backNext": "{{title}} wraca w następnej sesji.",
+        "backReview": "{{title}} wraca do powtórki za {{count}} dzień.",
+        "backReview_few": "{{title}} wraca do powtórki za {{count}} dni.",
+        "backReview_many": "{{title}} wraca do powtórki za {{count}} dni.",
+        "backReview_other": "{{title}} wraca do powtórki za {{count}} dnia.",
+        "backParked": "{{title}} robi przerwę na {{count}} dzień i wraca od nowa.",
+        "backParked_few": "{{title}} robi przerwę na {{count}} dni i wraca od nowa.",
+        "backParked_many": "{{title}} robi przerwę na {{count}} dni i wraca od nowa.",
+        "backParked_other": "{{title}} robi przerwę na {{count}} dnia i wraca od nowa."
+      }
+    },
+    "loop": {
+      "kick": "Pętla · bez oceny",
+      "title": {
+        "bar": "Takt {{bar}} melodii w pętli",
+        "bars": "Takty {{from}} i {{to}} melodii w pętli"
+      },
+      "button": {
+        "first": "Zapętl pierwszy takt",
+        "bar": "Zapętl takt {{bar}}",
+        "bars": "Zapętl takty {{from}} i {{to}}"
+      },
+      "stop": "Zatrzymaj pętlę",
+      "how": "Kółko za kółkiem, aż to zatrzymasz. Nic tu nie jest oceniane ani zapisywane; kropki pokazują za wcześnie i za późno.",
+      "howUngraded": "Kółko za kółkiem, aż to zatrzymasz. Nic tu nie jest oceniane ani zapisywane.",
+      "after": {
+        "lastBar": "W pętli takt {{bar}} melodii udał się w ostatnich {{count}} razach.",
+        "lastBars": "W pętli takty {{from}} i {{to}} melodii udały się w ostatnich {{count}} razach.",
+        "ofBar": "W pętli takt {{bar}} melodii udał się w {{landed}} z {{count}} razy.",
+        "ofBars": "W pętli takty {{from}} i {{to}} melodii udały się w {{landed}} z {{count}} razy."
+      }
+    },
+    "eyes": {
+      "offer": "Ten raz jest dla twoich oczu",
+      "watch": "Tym razem patrz na kostkę.",
+      "result": "To podejście było dla twoich oczu",
+      "body": "Bez oceny i bez słuchania. Sam widzisz, co robiła kostka.",
+      "question": "Czy któreś uderzenie zaczęło się ruchem w górę?",
+      "yes": "Tak",
+      "no": "Nie"
+    },
+    "keys": {
+      "noTakeYet": "Nie było jeszcze podejścia, więc nie mam na czym się oprzeć.",
+      "ungradedLast": "Ostatnie podejście było bez oceny, więc niczego w nim nie zmierzyłem.",
+      "lastBelow": "Ostatnie podejście: poniżej poprzeczki przy {{bpm}} BPM.",
+      "whatNext": "{{action}}. {{why}}",
+      "whatNextAlone": "{{action}}."
     }
   }
 }

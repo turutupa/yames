@@ -265,7 +265,7 @@
         },
         "coach": {
           "title": "Coach d'entraînement",
-          "body": "Il écoute, note et parle. Posez-lui vos questions dans son chat."
+          "body": "Posez-lui toutes vos questions ici. Dans les outils, activez Écouter dans la barre du bas et il vous entend jouer."
         },
         "zenWidget": {
           "title": "Zen et widget",
@@ -305,9 +305,9 @@
         },
         "progress": {
           "title": "Tempo propre",
-          "body": "Progrès compte le tempo propre : le plus rapide auquel tu as atteint la barre, pas seulement le plus rapide que tu as joué. C'est ce chiffre qu'il faut faire monter.",
+          "body": "Progrès compte le tempo propre : le plus rapide auquel tu as atteint le seuil, pas seulement le plus rapide que tu as joué. C'est ce chiffre qu'il faut faire monter.",
           "bodyOff": "Progrès garde tes minutes, ta série et les tempos joués. Avec l'évaluation, il ajoute ton tempo propre.",
-          "bodyAsk": "Progrès compte le tempo propre : le plus rapide auquel tu as atteint la barre, pas seulement le plus rapide que tu as joué. C'est ce chiffre qu'il faut faire monter."
+          "bodyAsk": "Progrès compte le tempo propre : le plus rapide auquel tu as atteint le seuil, pas seulement le plus rapide que tu as joué. C'est ce chiffre qu'il faut faire monter."
         }
       }
     },

@@ -22,7 +22,9 @@ import type { SessionRun } from "../hooks/useSessionRun";
 import { fingeredNotes, kindOfMark, useNeckSlot, useNeckTake, zoomOf } from "../hooks/useNeck";
 import type { TimingMark } from "../../songs/review/marks";
 import { lineText } from "../lineText";
-import { AskStart, CoachLine, ReadyInput, TempoNudges, bigLabel, startButton, takeCanStart } from "../parts";
+import { AskStart, LoopButton, ReadyInput, TempoNudges, bigLabel, startButton, takeCanStart } from "../parts";
+import { TakeOrder } from "../../coach/CoachLine";
+import { ReadyNote, takeOrderText, useNextCue } from "../SessionCoach";
 import { Runway } from "./Runway";
 import { ghostNeck, runwayModel } from "./runwayModel";
 import type { Judged } from "./runwayModel";
@@ -148,6 +150,8 @@ export function RunwayTakeScreen({
     playing: theoryWatch && watch.playing,
     onTick: onWatchTick,
   });
+  // The cue for this Take: the same sentence as the ready note's headline.
+  const cue = useNextCue(session);
 
   const step = currentStep(run);
   if (!exercise || !take || !step) return null;
@@ -161,6 +165,7 @@ export function RunwayTakeScreen({
   const scored = live.heard + live.missed;
   const canStart = takeCanStart(session, listening);
   const start = startButton(session, listening, t);
+  const order = takeOrderText(exercise, cue);
   const kind = isEdgeStep(step)
     ? t("session.edge.kick")
     : t(categoryTagKey(session.paths, take.pathId));
@@ -218,11 +223,19 @@ export function RunwayTakeScreen({
               </b>
               <span>{t("session.run.bars")}</span>
             </span>
-            <span className="session-compact-coach session-why">{exercise.coachLine}</span>
+            {/* The one order, fixed for the Take (DESIGN 3.4); nothing when
+                the cue is too long for it. */}
+            {order && (
+              <span className="session-compact-coach">
+                <TakeOrder text={order} />
+              </span>
+            )}
           </>
         ) : (
+          // The coach's note: one thing to do before the Take (DESIGN 4.1),
+          // where the coach's line sat beside the tempo.
           <div className="session-brief">
-            <CoachLine>{exercise.coachLine}</CoachLine>
+            <ReadyNote session={session} step={step} stepNumber={stepNumber} watch={watch} />
           </div>
         )}
         <span className="session-compact-stat session-compact-bpm">
@@ -269,7 +282,7 @@ export function RunwayTakeScreen({
             ))}
           {/* The bar is what is graded: not said to a player who chose to just play. */}
           {!running && bar && run.ungraded !== "gradingOff" && run.ungraded !== "chosen" && (
-            <span className="session-why">{lineText(t, bar)}</span>
+            <span className="session-why session-runway-passmark">{lineText(t, bar)}</span>
           )}
           {!running && (
             <ReadyInput
@@ -291,7 +304,9 @@ export function RunwayTakeScreen({
             is on the first screen under the runway's notes too (owner,
             2026-11-18). A plain run of the row on a desktop. */}
         <div className="session-go" data-testid="session-go">
+          {!running && session.loop?.front && <LoopButton session={session} />}
           {!running && <TempoNudges run={run} exercise={exercise} session={session} />}
+          {!running && session.loop && !session.loop.front && <LoopButton session={session} />}
           {!running && start.ask ? (
             <AskStart session={session} label={start.label} canStart={canStart} />
           ) : (

@@ -14,20 +14,83 @@
     }
   },
   "coachCard": {
-    "end": "Zakończ",
-    "start": "Start",
     "clearAll": "Wyczyść wszystko",
-    "collapse": "Zwiń",
-    "feed": "Na żywo",
-    "history": "Historia",
-    "emptyTitle": "Trener słucha, gdy grasz do kliku.",
-    "emptyHint": "Naciśnij Start u góry tego panelu i graj. Komentuje twój timing na bieżąco i podsumowuje, gdy naciśniesz Zakończ.",
-    "askPlaceholder": "Zapytaj trenera...",
-    "send": "Wyślij",
     "today": "Dziś",
     "yesterday": "Wczoraj",
     "noteSpacingTrend": "Trend odstępów nut",
     "historyKeptInSettings": "Your history couldn't be opened, so today's sessions are being kept separately. They'll join your history the next time it opens."
+  },
+  "toolCoach": {
+    "runScore": "Ocena {{score}} przy {{bpm}} BPM",
+    "runScoreNoBpm": "Ocena {{score}}",
+    "sessionScore": "Ocena sesji {{score}} · {{word}}",
+    "openRuns": "Otwórz Przebiegi narzędzi w Postępach"
+  },
+  "coachModel": {
+    "label": "Model trenera",
+    "button": "Model trenera: {{choice}}, {{state}}",
+    "entry": "{{tier}} · {{model}} · {{size}}",
+    "offHint": "Żaden model językowy nie jest wczytany. Trener nadal działa według własnych reguł.",
+    "memory": "Zajmuje co najmniej {{used}} z {{total}} pamięci tego komputera",
+    "memoryUnknown": "Zajmuje co najmniej {{used}} pamięci",
+    "short": {
+      "off": "wyłączony",
+      "ready": "gotowy",
+      "loading": "wczytywanie",
+      "waiting": "czeka na wczytanie",
+      "failed": "nie udało się wczytać",
+      "notDownloaded": "niepobrany",
+      "notOnThisDevice": "niedostępny na tym urządzeniu",
+      "downloading": "pobieranie {{percent}}",
+      "downloadingNoPercent": "pobieranie",
+      "checking": "sprawdzanie pobranego pliku"
+    },
+    "state": {
+      "ready": "Wczytany i gotowy",
+      "loading": "Wczytywanie…",
+      "waiting": "Wczytuje się, gdy aplikacja jest bezczynna, nigdy podczas podejścia",
+      "onDisk": "Pobrany, niewczytany",
+      "failed": "Nie udało się wczytać. Wybierz go, aby spróbować ponownie",
+      "failedWhy": "Nie udało się wczytać ({{reason}}). Wybierz go, aby spróbować ponownie",
+      "notDownloaded": "Niepobrany",
+      "update": "Starsza wersja. Zaktualizuj w Ustawienia → Trener",
+      "unplaced": "Niepobrany. Nie udało się rozpoznać modelu na tym komputerze; zarządzaj nim w Ustawienia → Trener",
+      "noRoom": "Niepobrany. Potrzeba {{need}}, wolne {{free}}",
+      "downloading": "Pobieranie",
+      "checking": "Sprawdzanie pobranego pliku",
+      "lowMemory": "Ten komputer ma mniej pamięci, niż potrzebuje ten model; może działać wolno albo się nie wczytać"
+    },
+    "why": {
+      "phone": "Niedostępny na tym urządzeniu",
+      "noLlm": "Niedostępny na tym urządzeniu: ta wersja nie potrafi uruchomić modelu"
+    },
+    "download": {
+      "start": "Pobierz",
+      "pause": "Wstrzymaj",
+      "pauseHint": "Zatrzymaj na razie i zachowaj pobrane dane; Wznów kontynuuje od tego miejsca",
+      "cancel": "Anuluj",
+      "cancelHint": "Zatrzymaj i usuń dotychczas pobrane dane",
+      "resume": "Wznów",
+      "retry": "Spróbuj ponownie",
+      "anyway": "Pobierz mimo to",
+      "notNow": "Nie teraz",
+      "running": "Pobieranie… {{percent}}",
+      "runningNoPercent": "Pobieranie…",
+      "runningBytes": "Pobieranie… {{done}} z {{total}}",
+      "bytes": "{{done}} z {{total}}",
+      "checking": "Sprawdzanie pobranego pliku z opublikowaną sumą kontrolną… {{percent}}",
+      "voices": "Pobieranie głosów trenera…",
+      "paused": "Wstrzymano na {{percent}}. Wznowienie kontynuuje od tego miejsca.",
+      "pausedBytes": "Wstrzymano na {{done}} z {{total}}. Wznowienie kontynuuje od tego miejsca.",
+      "pausedNoPercent": "Wstrzymano. Wznowienie kontynuuje od miejsca, w którym przerwano.",
+      "cancelled": "Anulowano. Pobrane dane zostały usunięte.",
+      "failed": "Pobieranie zostało przerwane: {{reason}}",
+      "failedNoReason": "Pobieranie zostało przerwane.",
+      "checksumFailed": "Pobrany plik nie zgadzał się z opublikowaną sumą kontrolną, więc został usunięty. Nic z tego, co już było na komputerze, nie zostało zmienione.",
+      "noRoom": "Za mało miejsca: potrzeba {{need}}, wolne jest {{free}}. Zwolnij miejsce i spróbuj ponownie.",
+      "meteredWarn": "Wygląda na to, że korzystasz z danych mobilnych. {{size}} to dużo do pobrania w ten sposób.",
+      "spaceWarn": "Wolne jest tylko {{free}}, a potrzeba {{need}}. Mieści się, ale z małym zapasem."
+    }
   },
   "coachDetail": {
     "exercises": "Ćwiczenia",
@@ -36,8 +99,6 @@
     "beatPlacement": "Pozycja na bicie"
   },
   "coachReport": {
-    "segment": "Segment",
-    "thinkingAria": "Trener przygotowuje się do wypowiedzi",
     "qualifier": {
       "excellent": "Świetnie",
       "good": "Dobrze",

@@ -11,6 +11,7 @@ import {
 import { useMidi } from "../../hooks/useMidi";
 import { useMetronome } from "../../hooks/useMetronome";
 import { useStableHandlers } from "../../hooks/useStableHandlers";
+import { useCoachModelDriver } from "../../hooks/useCoachModel";
 import { useKeybindings } from "../../hooks/useKeybindings";
 import { useCoachDownload } from "../../hooks/useCoachDownload";
 import { useActionDispatcher } from "../../hooks/useActionDispatcher";
@@ -52,9 +53,17 @@ import {
   storeSave,
   togglePlayback,
   openFeedback,
+  listPresets,
   MIC_PERMISSION_TIMEOUT_MS,
 } from "../../ipc";
-import CoachCard from "../practice-coach/CoachCard";
+import { AskPanel } from "../coach/AskPanel";
+import { askShownOn, useAskHost } from "../coach/useAskHost";
+import { useCoachToolHost } from "../coach/useCoachToolHost";
+import { loadPresetAfterReRead } from "../coach/coachPresetLoad";
+import { askCoach, closeAsk, getAskState, useAskState } from "../coach/askStore";
+import { ToolCoach } from "../coach/ToolCoach";
+import { revealToolRuns } from "../coach/ToolRuns";
+import { LISTEN_VIEWS, useToolListen } from "./hooks/useToolListen";
 import "../../styles/main-window.css";
 import "../../styles/transitions.css";
 import "../../styles/evaluation.css";
@@ -101,6 +110,8 @@ import { ViewTransition } from "../../components/ViewTransition";
 import { ZenTransition } from "../zen/ZenTransition";
 import { useEvaluation } from "../../hooks/useEvaluation";
 import { useSession } from "../../hooks/useSession";
+import { useCoachVoice } from "../../coach/useCoachVoice";
+import { useCoachKeys } from "../session/hooks/useCoachKeys";
 import AudioInputTestModal from "../settings/AudioInputTestModal";
 import SettingsTimeline from "../settings/SettingsTimeline";
 import { InputTesterModal } from "../settings/InputTesterModal";
@@ -129,7 +140,7 @@ import { useLibraryFit } from "./hooks/useLibraryFit";
 import { useSetlistSession } from "./hooks/useSetlistSession";
 import { useJamSession } from "./hooks/useJamSession";
 import { useSongsSession } from "./hooks/useSongsSession";
-import { isLearnTab, isPlayTab, type PlayTab } from "./hooks/useTabRouting";
+import { isLearnTab, isPlayTab, sessionIsTheView, type PlayTab } from "./hooks/useTabRouting";
 import { useSessionRun } from "../session/hooks/useSessionRun";
 import { startSessionInput } from "../../session/inputStart";
 import { useSessionPedal } from "../session/hooks/useSessionPedal";
@@ -267,7 +278,7 @@ export function MainWindow() {
   // way the rail and the tab bar are away: a click on them would walk out of
   // the Session and end it without a word (UX audit NAV-2). Settings' own Back
   // and Escape return to the Session.
-  const inSession = view === "session" || (view === "settings" && mode === "session");
+  const inSession = sessionIsTheView(view, mode);
   const pathsUpOne = pathsPlace.back;
   // Paths reopens where the player was (UX audit NAV-3); the door pressed again
   // while on Paths goes one page up, Step to Path to the list (QA 2026-11-17 #8
@@ -356,7 +367,7 @@ export function MainWindow() {
     coachVerbosity: coach.coachVerbosity,
     coachMode: coach.coachMode,
     coachStance: coach.coachStance,
-    // "off" means no model: `startSession` skips the load entirely.
+    // No longer read: the model selector's loader owns the model (ms1).
     brainTier: coach.coachBrainTier,
     instrument,
     // Phase 5 — chip "set-bpm" affordances delegate to the canonical
@@ -374,6 +385,9 @@ export function MainWindow() {
     jamMode: jamModeActive,
     hushed: view === "session",
   });
+  // The coach's voice at a Session's boundaries, and the coach keys' slot (leg c1b2b).
+  // Settings opened over the Session is not leaving it (review c1b2c, 5).
+  useCoachVoice(coach.coachVoiceMode, state.isPlaying, inSession);
 
   /**
    * Re-send the whole ramp with one or two fields changed.
@@ -570,6 +584,9 @@ export function MainWindow() {
   // closes; not when Settings opens over it (the mode stays).
   useScheduleLeavesWithSong(mode === "songs" && !!songsSession.score);
 
+  /** Ask, the coach panel: open or not, and the Ask key held over a Take (leg c2a1). */
+  const askState = useAskState();
+
   /**
    * Today's Session, and everything that runs it (`src/session/`).
    *
@@ -583,6 +600,8 @@ export function MainWindow() {
     isPlaying: state.isPlaying,
     beat: currentBeat,
     state,
+    // The panel's open state is Ask's since leg c2a1 (`askStore`), and a
+    // Session's teardown leaves it alone (Ask's own rules close it).
     coach: session,
     listening: evaluation.enabled,
     // A Session turns the input on by itself, and says why when it cannot
@@ -605,6 +624,35 @@ export function MainWindow() {
     // "Where do you start?" lists the Paths, over whichever screen the wizard opened on.
     preload: onboarding.isOpen,
   });
+
+  // Ask (leg c2a1): the panel, the coach's context for it, and the drawer's
+  // rules in a Session. The conversation lives for the app run.
+  const ask = useAskHost({
+    view,
+    session: sessionRun,
+    listening: evaluation.enabled,
+    isPlaying: state.isPlaying,
+    jam: jamSession.jam,
+    song: songsSession.song,
+  });
+  // Listen (DESIGN 7): the tools' coach, on by the player's press only, ended
+  // when they turn it off, leave the tools or leave it idle ten minutes.
+  const listen = useToolListen({
+    view,
+    isPlaying: state.isPlaying,
+    coach: session,
+    sessionRunning: sessionRun.run.phase !== "idle" && sessionRun.run.phase !== "recap",
+  });
+  const listenSwitch = useMemo(
+    () => ({ on: listen.on, onToggle: listen.toggle }),
+    [listen.on, listen.toggle],
+  );
+  const openToolRuns = useCallback(() => {
+    revealToolRuns();
+    setView("progress");
+  }, [setView]);
+  // Changes when the matcher locks or unlocks, never at a beat.
+  const inferredDivisor = evaluation.inferredGrid?.locked ? evaluation.inferredGrid.divisor : undefined;
 
   // "Hear what I play" (detection M7): the key and the chord heard while a
   // jam plays and the input listens. Off, nothing below invokes anything.
@@ -903,12 +951,17 @@ export function MainWindow() {
    * is. Stopped, it is the start of the current portion — a player who has
    * not pressed play yet is at the top of what they chose.
    */
+  // The beat, read when a key is pressed rather than named in the memo below:
+  // with `currentBeat` in its deps the dispatcher, and the window's keydown
+  // listener behind it, were rebuilt on every beat (review of leg c2a1).
+  const songsBeat = useRef(currentBeat);
+  songsBeat.current = currentBeat;
   const songsActions = useMemo(
     () => {
       const score = songsSession.score;
       const barNow = () => {
         if (!score) return null;
-        return songPosition(score, songsSession.range, currentBeat, {
+        return songPosition(score, songsSession.range, songsBeat.current, {
           playing: state.isPlaying,
         }).bar;
       };
@@ -968,7 +1021,6 @@ export function MainWindow() {
       songsSession.setSelection,
       songsSession.setLoop,
       songsSession.clearSelection,
-      currentBeat,
       state.isPlaying,
     ],
   );
@@ -1395,6 +1447,9 @@ export function MainWindow() {
       );
     }
   }, [voicePrompt, setView]);
+  // The model's one owner, driven from here: its startup gate after first
+  // paint, and the click's state, so no load starts during a Take.
+  useCoachModelDriver(state.isPlaying);
 
   /**
    * The wizard closed. Restore the preview click, make sure an instrument is
@@ -1677,7 +1732,9 @@ export function MainWindow() {
   // preset applied its BPM and nothing else. `presetBeatGroups` maps 0 to
   // [4] and `presetFreeMode` turns that preset into FREE mode (same rule
   // as the Rust store migration); the try/catch contains the rest.
-  const handleLoadPreset = useCallback(async (preset: Preset) => {
+  // Resolves true when every step was applied (the coach's receipt reads it).
+  const handleLoadPreset = useCallback(async (preset: Preset): Promise<boolean> => {
+    let allApplied = true;
     const steps: Array<[string, () => Promise<unknown>]> = [
       ["bpm", () => setBpm(preset.bpm)],
       ["subdivision", () => setSubdivision(preset.subdivision as Subdivision)],
@@ -1704,6 +1761,7 @@ export function MainWindow() {
       try {
         await run();
       } catch (err) {
+        allApplied = false;
         coachDebug("loadPreset.step-failed", { preset: preset.id, step: name, err });
       }
     }
@@ -1713,7 +1771,56 @@ export function MainWindow() {
     // left loaded goes on writing its table to the engine.
     setlistSession.closeSetlist();
     closeJamRef.current();
+    return allApplied;
   }, [setView, setlistSession.closeSetlist]);
+
+  // The coach's tools (legs t1a1, t1a2): one host, built once and read
+  // through a ref, so the per-beat render rebuilds nothing
+  // (`useCoachToolHost`). Here, below the unsaved-work gate and the preset
+  // loader it goes through.
+  useCoachToolHost({
+    view,
+    mode,
+    setView,
+    pathsPlace,
+    session: sessionRun,
+    instrument,
+    jams: jamSession.jams,
+    // The gate runs the action now, or opens its question and runs it on the answer: say which.
+    loadJam: (jam) => {
+      let ran = false;
+      guarded(() => {
+        ran = true;
+        jamSession.loadJam(jam);
+        setView("jam");
+      });
+      return ran ? "done" : "asked";
+    },
+    isPlaying: state.isPlaying,
+    tempo: state.bpm,
+    setTempo: handleBpmChange,
+    subdivision: state.subdivision,
+    setSubdivision: (subdivision) => void setSubdivision(subdivision).catch(() => {}),
+    loadPreset: (preset, applied) => {
+      let ran = false;
+      guarded(() => {
+        ran = true;
+        // Re-read at the press: a preset deleted since the coach proposed it is not applied,
+        // and the receipt hears which it was (`applied`), once the preset has been applied.
+        void loadPresetAfterReRead(preset.id, listPresets, handleLoadPreset, applied);
+      });
+      return ran ? "done" : "asked";
+    },
+    settings: {
+      theme: state.theme,
+      setTheme: (theme) => void setTheme(theme).catch(() => {}),
+      countIn: countInOn,
+      toggleCountIn,
+      coachVoice: coach.coachVoiceMode,
+      setCoachVoice: coach.setCoachVoiceMode,
+      voiceAvailable: coach.coachBrainTier !== "off" && coach.availableVoices.length > 0,
+    },
+  });
 
 
   // Close dropdown on outside click
@@ -1734,6 +1841,7 @@ export function MainWindow() {
   // A press of the single footswitch. Through a ref because the pedal needs the
   // MIDI bindings, which are built from the dispatcher this hands to.
   const pedalPress = useRef<() => void>(() => {});
+  const coachKeys = useCoachKeys(sessionRun);
   // The Watch button shows its key as the player has it bound.
   useEffect(() => setWatchKeyLabel(platformKey(keyBindings["session-watch"] || "")), [keyBindings]);
   const sessionActions = useMemo(
@@ -1753,8 +1861,13 @@ export function MainWindow() {
       restart: sessionRun.actions.restart,
       // The neck's Watch preview, which listens for it while it is on screen.
       watch: toggleWatch,
+      // The coach's keys (leg c1b2b): stable, they read the latest Session themselves.
+      explainLast: coachKeys.explainLast,
+      whatNext: coachKeys.whatNext,
+      acceptSuggestion: coachKeys.acceptSuggestion,
     }),
     [
+      coachKeys,
       sessionRun.actions.togglePause,
       sessionRun.actions.restart,
       sessionRun.actions.previous,
@@ -1767,6 +1880,19 @@ export function MainWindow() {
       sessionRun.actions.next,
     ],
   );
+
+  // `?` (plan OQ8, as the old card's listener did): on a tool the click stops
+  // first, then Ask opens with the caret in its box. Stable, reading the
+  // latest values from a ref: it is one of the dispatcher's deps, and an
+  // inline function rebuilt `dispatchAction` (and re-registered the window's
+  // keydown listener) on every beat.
+  const askKeyLatest = useRef({ isPlaying: state.isPlaying, view, togglePlayback });
+  askKeyLatest.current = { isPlaying: state.isPlaying, view, togglePlayback };
+  const askCoachKey = useCallback(() => {
+    const { isPlaying, view: on, togglePlayback: toggle } = askKeyLatest.current;
+    if (isPlaying && on !== "session") void toggle();
+    askCoach();
+  }, []);
 
   // Shared action dispatcher — called by keyboard handler and gamepad hook
   // Nothing on a phone dispatches an action: no keyboard, no pedal, no
@@ -1792,7 +1918,8 @@ export function MainWindow() {
     setIsFullscreen,
     setIsOsFullscreen,
     setSidebarOpen,
-    toggleCard: session.toggleCard,
+    toggleCard: ask.panel.toggle,
+    askCoach: askCoachKey,
     forceWebviewFocus,
   });
 
@@ -1826,6 +1953,16 @@ export function MainWindow() {
         if (isFullscreen) {
           e.preventDefault();
           setIsFullscreen(false);
+          return;
+        }
+        // Ask open over the screen: Escape puts it away before it means
+        // anything to the screen (in a Session, Exit).
+        // Read from the store, not the render: opening Ask must not
+        // re-register this listener (its order is what Settings' Escape
+        // handling relies on).
+        if (getAskState().open && view !== "settings") {
+          e.preventDefault();
+          closeAsk();
           return;
         }
         if (view === "settings") {
@@ -2121,7 +2258,8 @@ export function MainWindow() {
     },
     onDeleteSong: songsSession.deleteSong,
     onRenameSong: songsSession.renameSong,
-    onToggleCoach: session.toggleCard,
+    // The rail's "Ask the coach" row: Ask, with the caret in its box.
+    onToggleCoach: () => ask.panel.toggle({ focus: true }),
     onZen: () => setIsFullscreen(true),
   });
 
@@ -2263,7 +2401,12 @@ export function MainWindow() {
       )}
 
       <LearningNeck view={view}>
-      <div className="main-body" data-session={inSession ? "" : undefined}>
+      <div
+        className="main-body"
+        data-session={inSession ? "" : undefined}
+        // A phone's Ask is a sheet over everything: nothing moves for it.
+        data-ask={!IS_MOBILE && askState.open && askShownOn(view) ? "" : undefined}
+      >
         {/* A phone gets a bottom tab bar instead (below): 252px of rail on a
             360px screen is two thirds of the app. See MobileTabBar.tsx. */}
         {!IS_MOBILE && (
@@ -2284,7 +2427,7 @@ export function MainWindow() {
           songFiles={songsSession.songFiles}
           activeSongId={songsSession.song?.id ?? null}
           dueSongs={songsDue}
-          coachOpen={session.cardOpen}
+          coachOpen={askState.open}
           coachActive={session.active}
           coachListening={evaluation.enabled}
           keyBindings={keyBindings}
@@ -2421,6 +2564,8 @@ export function MainWindow() {
                 !!coach.modelStatus?.voiceReady
           }
           onOpenHelp={help?.openMenu}
+          // The phone's way into Ask: a labelled 44 px button (DESIGN 3.2).
+          onAsk={IS_MOBILE ? () => ask.panel.toggle() : undefined}
         />
         )}
 
@@ -2711,6 +2856,8 @@ export function MainWindow() {
               midi.bindings.some((b) => b.action === "session-pedal")
             }
             onCheckSound={openAudioSettings}
+            onAsk={() => ask.panel.show({ focus: true })}
+            askLater={askState.deferred}
           />
           </>
         ) : view === "songs" ? (
@@ -2874,6 +3021,23 @@ export function MainWindow() {
             containerRef={contentRef}
           />
         )}
+        {/* The tools' coach, under the stage (DESIGN 7): the line and the note
+            while Listen is on. Keyed by the tool, so what it said under one
+            does not follow the player to the next. Not on a phone. */}
+        {!IS_MOBILE && LISTEN_VIEWS.has(view) && (
+          <ToolCoach
+            key={view}
+            messages={session.messages}
+            listenOn={listen.on}
+            isPlaying={state.isPlaying}
+            inputOn={evaluation.enabled}
+            playMode={session.playMode}
+            inferredDivisor={inferredDivisor}
+            onChipAction={session.handleChipAction}
+            onAsk={askCoach}
+            onOpenRuns={openToolRuns}
+          />
+        )}
         {/* Nothing to transport on an empty setlist tab. */}
         {(view === "beat" ||
           view === "drill" ||
@@ -2889,6 +3053,7 @@ export function MainWindow() {
             elapsedSeconds={elapsedSeconds}
             listening={evaluation.enabled}
             hasSignal={evaluation.hasSignal}
+            listen={LISTEN_VIEWS.has(view) ? listenSwitch : undefined}
             playShortcut={platformKey(keyBindings["play"] || "")}
             startBpm={state.speedRamp.startBpm}
             countIn={countInOn}
@@ -2937,33 +3102,12 @@ export function MainWindow() {
           />
         )}
       </div>
-      {!IS_MOBILE &&
-        (view === "beat" ||
-        view === "drill" ||
-        view === "setlist" ||
-        view === "jam" ||
-        view === "today" ||
-        view === "paths" ||
-        view === "progress" ||
-        view === "tools") && (
-      <CoachCard
-        open={session.cardOpen}
-        active={session.active}
-        messages={session.messages}
-        onToggle={session.toggleCard}
-        onStartSession={session.startSession}
-        onEndSession={session.endSession}
-        onSendChat={session.sendChat}
-        onChipAction={session.handleChipAction}
-        onRegisterChatFocus={session.registerChatFocus}
-        listening={evaluation.enabled}
-        hasSignal={evaluation.hasSignal}
-        spectrum={evaluation.spectrum}
-        isPlaying={state.isPlaying}
-        onPause={() => state.isPlaying && togglePlayback()}
-        inferredGrid={evaluation.inferredGrid}
-        playMode={session.playMode}
-      />
+      {/* Ask: the one coach panel, a dock or a drawer by the window's width
+          and the screen (ask.css), a sheet on a phone. Not mounted while it
+          is closed, so nothing of it runs during a Take. Only Ask: the tools'
+          coach is Listen, the line and the note under the stage (leg c2a2). */}
+      {askState.open && askShownOn(view) && (
+        <AskPanel lookingAt={ask.lookingAt} onClose={ask.panel.close} />
       )}
       </div>{/* main-body */}
       </LearningNeck>
@@ -3117,7 +3261,12 @@ export function MainWindow() {
         <DownloadProgressBar
           downloadProgress={coach.downloadProgress}
           downloadingTier={coach.downloadingTier}
-          onCancel={() => coach.cancelDownload()}
+          onPause={() => coach.cancelDownload()}
+          onCancel={
+            coach.downloadingTier && (!coach.downloadProgress || coach.downloadProgress.component === "brain")
+              ? () => coach.discardDownload(coach.downloadingTier!)
+              : undefined
+          }
         />
       )}
 

@@ -37,14 +37,55 @@
       "minutes": "{{minutes}} phút",
       "start": "Bắt đầu",
       "howLong": "Bạn có bao nhiêu thời gian? Số phút:",
-      "leftOff": "Chỗ bạn dừng lần trước",
-      "leftOffValue": {
-        "even": "Đều {{value}}% ở {{bpm}} BPM. Hôm nay bắt đầu chậm hơn.",
-        "heard": "Nghe được {{value}}% số nốt ở {{bpm}} BPM. Hôm nay bắt đầu chậm hơn.",
-        "accents": "{{value}}% nhấn đúng chỗ ở {{bpm}} BPM. Hôm nay bắt đầu chậm hơn.",
-        "notes": "{{value}}% nốt đúng ở {{bpm}} BPM. Hôm nay bắt đầu chậm hơn."
+      "line": {
+        "first": "Buổi tập đầu tiên sẽ tìm ra điểm bạn bắt đầu. Không cần chuẩn bị gì.",
+        "slipped": {
+          "today": {
+            "bar": "{{exercise}}: trước đó hôm nay, ô nhịp {{bar}} của giai điệu bị lệch ở {{count}}/{{of}} vòng.",
+            "bars": "{{exercise}}: trước đó hôm nay, ô nhịp {{from}} đến {{to}} của giai điệu bị lệch ở {{count}}/{{of}} vòng.",
+            "all": "{{exercise}}: trước đó hôm nay, cả giai điệu bị lệch ở {{count}}/{{of}} vòng."
+          },
+          "yesterday": {
+            "bar": "{{exercise}}: hôm qua, ô nhịp {{bar}} của giai điệu bị lệch ở {{count}}/{{of}} vòng.",
+            "bars": "{{exercise}}: hôm qua, ô nhịp {{from}} đến {{to}} của giai điệu bị lệch ở {{count}}/{{of}} vòng.",
+            "all": "{{exercise}}: hôm qua, cả giai điệu bị lệch ở {{count}}/{{of}} vòng."
+          },
+          "lastSession": {
+            "bar": "{{exercise}}: trong buổi tập gần nhất, ô nhịp {{bar}} của giai điệu bị lệch ở {{count}}/{{of}} vòng.",
+            "bars": "{{exercise}}: trong buổi tập gần nhất, ô nhịp {{from}} đến {{to}} của giai điệu bị lệch ở {{count}}/{{of}} vòng.",
+            "all": "{{exercise}}: trong buổi tập gần nhất, cả giai điệu bị lệch ở {{count}}/{{of}} vòng."
+          }
+        },
+        "startsThere": "Hôm nay bắt đầu từ đó.",
+        "earned": {
+          "today": "{{exercise}}: trước đó hôm nay, tempo sạch của bạn tăng lên {{bpm}} BPM.",
+          "yesterday": "{{exercise}}: hôm qua, tempo sạch của bạn tăng lên {{bpm}} BPM.",
+          "lastSession": "{{exercise}}: trong buổi tập gần nhất, tempo sạch của bạn tăng lên {{bpm}} BPM."
+        },
+        "earnedThen": {
+          "review": "Hôm nay bài này được ôn lại ngắn.",
+          "climb": "Hôm nay bài này chạy nhanh hơn.",
+          "keep": "Hôm nay bài này có một lượt để giữ vững."
+        },
+        "back": {
+          "even": "Buổi tập trước, {{exercise}}: đều {{value}}% ở {{bpm}} BPM.",
+          "heard": "Buổi tập trước, {{exercise}}: nghe được {{value}}% số nốt ở {{bpm}} BPM.",
+          "accents": "Buổi tập trước, {{exercise}}: {{value}}% nhấn đúng chỗ ở {{bpm}} BPM.",
+          "notes": "Buổi tập trước, {{exercise}}: {{value}}% nốt đúng ở {{bpm}} BPM.",
+          "plain": "Buổi tập trước kết thúc ở {{exercise}}, {{bpm}} BPM."
+        },
+        "backRungs": "Hôm nay bắt đầu thấp hơn {{count}} nấc so với lẽ ra.",
+        "backRungs_other": "Hôm nay bắt đầu thấp hơn {{count}} nấc so với lẽ ra.",
+        "ungraded": {
+          "today": "{{count}} phút các lượt chơi trước đó hôm nay, lượt cuối: {{exercise}} ở {{bpm}} BPM.",
+          "today_other": "{{count}} phút các lượt chơi trước đó hôm nay, lượt cuối: {{exercise}} ở {{bpm}} BPM.",
+          "yesterday": "{{count}} phút các lượt chơi hôm qua, lượt cuối: {{exercise}} ở {{bpm}} BPM.",
+          "yesterday_other": "{{count}} phút các lượt chơi hôm qua, lượt cuối: {{exercise}} ở {{bpm}} BPM.",
+          "lastSession": "{{count}} phút các lượt chơi trong buổi tập gần nhất, lượt cuối: {{exercise}} ở {{bpm}} BPM.",
+          "lastSession_other": "{{count}} phút các lượt chơi trong buổi tập gần nhất, lượt cuối: {{exercise}} ở {{bpm}} BPM."
+        },
+        "samePlace": "Hôm nay bắt đầu đúng chỗ đó."
       },
-      "leftOffPlain": "{{bpm}} BPM. Hôm nay bắt đầu chậm hơn.",
       "whatsIn": "Có gì trong buổi tập, và vì sao",
       "min": "PHÚT",
       "nothing": "Chưa có gì để chơi.",
@@ -163,7 +204,7 @@
       "belowBar": {
         "even": "Vì độ đều là {{value}}% ở {{bpm}} BPM. Mức đạt là {{bar}}%.",
         "heard": "Vì tôi nghe được {{value}}% số nốt ở {{bpm}} BPM. Mức đạt là {{bar}}%.",
-        "extras": "Vì có nốt thừa ở {{bpm}} BPM. Mức đạt là {{bar}} trong bốn ô nhịp.",
+        "extras": "Vì có nốt thừa ở {{bpm}} BPM. Mức đạt là tối đa {{bar}} trong bốn ô nhịp.",
         "accents": "Vì {{value}}% số nhấn rơi đúng ở {{bpm}} BPM. Mức đạt là {{bar}}%.",
         "plain": "Vì lượt gần nhất ở {{bpm}} BPM chưa đạt mức.",
         "notes": "Vì ở {{bpm}} BPM, {{value}}% số nốt tôi nhận ra cao độ là đúng nốt đã viết. Mức đạt là {{bar}}%."
@@ -268,6 +309,7 @@
       "cleanFirst": "Tempo sạch: {{bpm}} BPM.",
       "cleanMoved": "Tempo sạch: từ {{from}} lên {{bpm}} BPM.",
       "moveOn": "Đi tiếp",
+      "upTo": "Lên {{bpm}} BPM",
       "fairAsk": "Điểm này có công bằng không?",
       "fairYes": "Có",
       "fairNo": "Không",
@@ -279,19 +321,10 @@
       "decidedPass": "Đạt",
       "lastTime": "lần trước",
       "decidedMiss": "Điều kéo lại",
-      "notesNotChecked": "Đúng nốt: lần này chưa kiểm tra",
       "barsTitle": "Từng ô nhịp",
-      "barsHeld": "Giữ được {{count}} ô nhịp liền",
-      "barsHeld_other": "Giữ được {{count}} ô nhịp liền",
-      "barsMet": "Giữ được {{count}} trên {{of}} ô nhịp",
       "barHeld": "Ô nhịp {{n}}: giữ được",
       "barSlipped": "Ô nhịp {{n}}: bị lệch",
-      "barThin": "Ô nhịp {{n}}: quá ít nốt để đánh giá",
-      "legatoAll": "Hammer-on, pull-off và tap: {{sounded}}/{{due}} nốt đã kêu. Chỉ thông báo, không chấm điểm.",
-      "legatoSome": "Hammer-on, pull-off và tap: {{sounded}}/{{due}} nốt đã kêu, {{silent}} nốt không kêu. Chỉ thông báo, không chấm điểm.",
-      "bendsAll": "Bend: {{onPitch}}/{{due}} lần lên tới cao độ. Chỉ thông báo, không chấm điểm.",
-      "bendsSomeFlat": "Bend: {{onPitch}}/{{due}} lần lên tới cao độ, {{flat}} lần bị thiếu. Chỉ thông báo, không chấm điểm.",
-      "vibratoHeard": "Vibrato: nghe thấy ở {{present}}/{{due}} nốt. Chỉ thông báo, không chấm điểm."
+      "barThin": "Ô nhịp {{n}}: quá ít nốt để đánh giá"
     },
     "edge": {
       "kick": "Tìm giới hạn",
@@ -496,6 +529,9 @@
     },
     "progress": {
       "title": "Tiến bộ",
+      "toolRuns": "Lần chạy công cụ",
+      "toolRunsIntro": "Mọi đoạn huấn luyện viên đã nghe, trong các công cụ và trong các buổi tập, mới nhất trước.",
+      "toolRunsDeleteFailed": "Không xóa được nên chưa có gì bị gỡ đi. Bạn thử lại sau ít phút nhé.",
       "intro": "Mọi thứ ở đây đều đo từ tiếng đàn của bạn: số nốt nghe được, độ đều của nhịp, tempo sạch.",
       "cleanMeans": "Tempo nhanh nhất bạn đạt mức trong tám ô nhịp liền bất kỳ.",
       "sparkLabel": "Độ đều qua các lượt, {{title}}",
@@ -701,6 +737,143 @@
       "harmony": "Hòa âm",
       "technique": "Kỹ thuật",
       "style": "Phong cách"
+    },
+    "note": {
+      "passedAt": "Đạt ở {{bpm}}.",
+      "nextTime": "Lần sau:",
+      "finding": {
+        "ceiling": "Giữ được ở {{holds}} BPM và bị lệch ở {{breaks}}."
+      },
+      "place": {
+        "slipped": {
+          "bar": "Ô nhịp {{bar}} của giai điệu bị lệch ở {{count}}/{{of}} vòng.",
+          "bars": "Ô nhịp {{from}} đến {{to}} của giai điệu bị lệch ở {{count}}/{{of}} vòng.",
+          "loop": "Mẫu nhịp bị lệch ở {{count}}/{{of}} vòng.",
+          "fromRound": "Giữ được đến vòng {{round}}/{{of}}, rồi vỡ ra.",
+          "all": "Cả giai điệu bị lệch ở {{count}}/{{of}} vòng."
+        },
+        "caught": {
+          "bar": "Ô nhịp {{bar}} của giai điệu làm bạn vấp ở {{count}}/{{of}} vòng.",
+          "bars": "Ô nhịp {{from}} đến {{to}} của giai điệu làm bạn vấp ở {{count}}/{{of}} vòng.",
+          "loop": "Mẫu nhịp làm bạn vấp ở {{count}}/{{of}} vòng.",
+          "all": "Cả giai điệu làm bạn vấp ở {{count}}/{{of}} vòng."
+        },
+        "lastTake": "Lượt trước: {{count}}.",
+        "lastTakeHeld": "Lượt trước thì giữ được."
+      },
+      "direction": {
+        "early": "Các nốt ở đó rơi sớm.",
+        "late": "Các nốt ở đó rơi trễ.",
+        "earlyOpen": "Các nốt {{note}} dây buông ở đó rơi sớm.",
+        "lateOpen": "Các nốt {{note}} dây buông ở đó rơi trễ.",
+        "earlyNote": "Các nốt {{note}} ở phím {{fret}} rơi sớm.",
+        "lateNote": "Các nốt {{note}} ở phím {{fret}} rơi trễ."
+      },
+      "history": {
+        "newClean": "Tempo sạch mới: {{bpm}} BPM.",
+        "tooEasy": "Đạt dư dả ngay lượt đầu, hai buổi tập liền.",
+        "goingDown": "Ba lượt liên tiếp ở {{bpm}} đều đi xuống.",
+        "stuck": "Ba lượt ở {{bpm}}, đều chênh nhau trong hai điểm.",
+        "closer": "Tăng từ {{from}}% lên {{to}}% ở tempo này."
+      },
+      "repeat": {
+        "leaveIt": "Cùng một chỗ ba lần. Để hôm nay nghỉ; thường ngày mai sẽ khá hơn.",
+        "onceMore": "Chơi thêm một lần ở {{bpm}} trước khi lên {{up}}, vì ô nhịp đó bị lệch ở lượt trước."
+      },
+      "fact": {
+        "heard": "nghe thấy {{heard}}/{{expected}} nốt",
+        "noExtras": "không có nốt thừa",
+        "extras": "{{count}} nốt thừa",
+        "extras_other": "{{count}} nốt thừa",
+        "rightNotes": "{{value}}% nốt đúng (trong {{base}} nốt tôi nhận ra được cao độ)",
+        "notesUnchecked": {
+          "notRun": "đúng nốt: lần này chưa kiểm tra",
+          "tooFast": "đúng nốt: nhanh quá nên tôi không nhận ra cao độ",
+          "tooFew": "đúng nốt: quá ít nốt để tôi nhận ra cao độ",
+          "notesRing": "đúng nốt: các nốt ngân chồng lên nhau nên tôi không nói được",
+          "octaveUnsure": "đúng nốt: tôi không nói được quãng tám"
+        },
+        "legato": "{{sounded}}/{{due}} hammer-on và pull-off đã kêu (chỉ thông báo, không chấm điểm)",
+        "bends": "{{onPitch}}/{{due}} lần bend lên tới cao độ (chỉ thông báo, không chấm điểm)",
+        "vibrato": "vibrato ở {{present}}/{{due}} nốt (chỉ thông báo, không chấm điểm)"
+      },
+      "mark": {
+        "check": "đã đạt:",
+        "cross": "chưa đạt:",
+        "dash": "không nói được:"
+      },
+      "strip": {
+        "held": "{{count}} ô nhịp liền được giữ",
+        "held_other": "{{count}} ô nhịp liền được giữ",
+        "roundEvery": "giai điệu quay lại sau mỗi {{count}} ô nhịp",
+        "plain": "như đã chơi"
+      },
+      "ready": {
+        "lastValue": "Lượt trước: {{value}}% {{metric}}.",
+        "lastCount": "Lượt trước: {{value}} {{metric}}.",
+        "lastPassed": "Lượt trước: đạt ở {{bpm}}.",
+        "lastNotCaught": "Lượt trước: tôi không nghe đủ."
+      },
+      "chip": {
+        "hear": "Nghe thử trước",
+        "try": "Tôi nên thử gì?"
+      },
+      "ungraded": {
+        "listenFor": "Lần này, hãy nghe một điều: {{question}}",
+        "notListening": "Lần này tôi không nghe, nên bạn là người đánh giá.",
+        "didThey": "Câu cuối: {{question}}",
+        "yourAnswer": "Câu trả lời của bạn:",
+        "yes": "Có",
+        "notYet": "Chưa",
+        "tryFaster": "Hai lần có. Thử {{bpm}} nhé?"
+      },
+      "recap": {
+        "passed": "Đạt ở {{bpm}} BPM.",
+        "held": "Tempo sạch vẫn là {{bpm}} BPM.",
+        "played": "Lần chơi gần nhất ở {{bpm}} BPM.",
+        "backNext": "{{title}} quay lại ở buổi tập sau.",
+        "backReview": "{{title}} quay lại để ôn sau {{count}} ngày.",
+        "backReview_other": "{{title}} quay lại để ôn sau {{count}} ngày.",
+        "backParked": "{{title}} nghỉ {{count}} ngày rồi quay lại như mới.",
+        "backParked_other": "{{title}} nghỉ {{count}} ngày rồi quay lại như mới."
+      }
+    },
+    "loop": {
+      "kick": "Lặp · không chấm điểm",
+      "title": {
+        "bar": "Ô nhịp {{bar}} của giai điệu, lặp lại",
+        "bars": "Ô nhịp {{from}} và {{to}} của giai điệu, lặp lại"
+      },
+      "button": {
+        "first": "Lặp ô nhịp đầu",
+        "bar": "Lặp ô nhịp {{bar}}",
+        "bars": "Lặp ô nhịp {{from}} và {{to}}"
+      },
+      "stop": "Dừng lặp",
+      "how": "Lặp đi lặp lại cho đến khi bạn dừng. Ở đây không gì được chấm điểm hay lưu; các chấm cho thấy sớm và trễ.",
+      "howUngraded": "Lặp đi lặp lại cho đến khi bạn dừng. Ở đây không gì được chấm điểm hay lưu.",
+      "after": {
+        "lastBar": "Trong phần lặp, ô nhịp {{bar}} của giai điệu chơi trọn ở {{count}} vòng cuối.",
+        "lastBars": "Trong phần lặp, ô nhịp {{from}} và {{to}} của giai điệu chơi trọn ở {{count}} vòng cuối.",
+        "ofBar": "Trong phần lặp, ô nhịp {{bar}} của giai điệu chơi trọn ở {{landed}}/{{count}} vòng.",
+        "ofBars": "Trong phần lặp, ô nhịp {{from}} và {{to}} của giai điệu chơi trọn ở {{landed}}/{{count}} vòng."
+      }
+    },
+    "eyes": {
+      "offer": "Lượt này để bạn nhìn",
+      "watch": "Lần này, hãy nhìn miếng gảy.",
+      "result": "Lượt đó để bạn nhìn",
+      "body": "Không chấm điểm và không nghe. Bạn đã thấy miếng gảy làm gì.",
+      "question": "Có phách nào bắt đầu bằng nhát gảy lên không?",
+      "yes": "Có",
+      "no": "Không"
+    },
+    "keys": {
+      "noTakeYet": "Chưa có lượt nào, nên tôi không có gì để dựa vào.",
+      "ungradedLast": "Lượt cuối của bạn không chấm điểm, nên tôi không đo gì trong đó.",
+      "lastBelow": "Lượt cuối: dưới mức đạt ở {{bpm}} BPM.",
+      "whatNext": "{{action}}. {{why}}",
+      "whatNextAlone": "{{action}}."
     }
   }
 }

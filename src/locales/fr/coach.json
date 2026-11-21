@@ -14,20 +14,83 @@
     }
   },
   "coachCard": {
-    "end": "Terminer",
-    "start": "Démarrer",
     "clearAll": "Tout effacer",
-    "collapse": "Replier",
-    "feed": "Fil",
-    "history": "Historique",
-    "emptyTitle": "Ton coach écoute pendant que tu joues sur le clic.",
-    "emptyHint": "Appuie sur Démarrer en haut de ce panneau, puis joue. Il commente ton placement au fil du jeu et fait le bilan quand tu appuies sur Terminer.",
-    "askPlaceholder": "Demande au Coach…",
-    "send": "Envoyer",
     "today": "Aujourd'hui",
     "yesterday": "Hier",
     "noteSpacingTrend": "Tendance de l'espacement des notes",
     "historyKeptInSettings": "Your history couldn't be opened, so today's sessions are being kept separately. They'll join your history the next time it opens."
+  },
+  "toolCoach": {
+    "runScore": "Score {{score}} à {{bpm}} BPM",
+    "runScoreNoBpm": "Score {{score}}",
+    "sessionScore": "Score de la séance {{score}} · {{word}}",
+    "openRuns": "Ouvrir Passages d'outils dans Progrès"
+  },
+  "coachModel": {
+    "label": "Modèle du coach",
+    "button": "Modèle du coach : {{choice}}, {{state}}",
+    "entry": "{{tier}} · {{model}} · {{size}}",
+    "offHint": "Aucun modèle de langage chargé. Le coach continue de fonctionner avec ses propres règles.",
+    "memory": "Prend au moins {{used}} des {{total}} de mémoire de cet ordinateur",
+    "memoryUnknown": "Prend au moins {{used}} de mémoire",
+    "short": {
+      "off": "désactivé",
+      "ready": "prêt",
+      "loading": "chargement",
+      "waiting": "en attente de chargement",
+      "failed": "échec du chargement",
+      "notDownloaded": "non téléchargé",
+      "notOnThisDevice": "indisponible sur cet appareil",
+      "downloading": "téléchargement {{percent}}",
+      "downloadingNoPercent": "téléchargement",
+      "checking": "vérification du téléchargement"
+    },
+    "state": {
+      "ready": "Chargé et prêt",
+      "loading": "Chargement…",
+      "waiting": "Se charge quand l'app est au repos, jamais pendant une prise",
+      "onDisk": "Téléchargé, non chargé",
+      "failed": "Échec du chargement. Choisis-le pour réessayer",
+      "failedWhy": "Échec du chargement ({{reason}}). Choisis-le pour réessayer",
+      "notDownloaded": "Non téléchargé",
+      "update": "Une version plus ancienne. Mets-la à jour dans Paramètres → Coach",
+      "unplaced": "Non téléchargé. Un modèle sur cet ordinateur n'a pas pu être identifié ; gère-le dans Paramètres → Coach",
+      "noRoom": "Non téléchargé. Demande {{need}}, {{free}} libres",
+      "downloading": "Téléchargement",
+      "checking": "Vérification du téléchargement",
+      "lowMemory": "Cet ordinateur a moins de mémoire que ce modèle n'en demande ; il peut être lent ou ne pas se charger"
+    },
+    "why": {
+      "phone": "Indisponible sur cet appareil",
+      "noLlm": "Indisponible sur cet appareil : cette version ne peut pas exécuter de modèle"
+    },
+    "download": {
+      "start": "Télécharger",
+      "pause": "Pause",
+      "pauseHint": "Arrêter pour l'instant et garder ce qui est téléchargé ; Reprendre repart de là",
+      "cancel": "Annuler",
+      "cancelHint": "Arrêter et supprimer ce qui a été téléchargé jusqu'ici",
+      "resume": "Reprendre",
+      "retry": "Réessayer",
+      "anyway": "Télécharger quand même",
+      "notNow": "Pas maintenant",
+      "running": "Téléchargement… {{percent}}",
+      "runningNoPercent": "Téléchargement…",
+      "runningBytes": "Téléchargement… {{done}} sur {{total}}",
+      "bytes": "{{done}} sur {{total}}",
+      "checking": "Vérification du téléchargement avec sa somme de contrôle publiée… {{percent}}",
+      "voices": "Récupération des voix du coach…",
+      "paused": "En pause à {{percent}}. Reprendre repart de là.",
+      "pausedBytes": "En pause à {{done}} sur {{total}}. Reprendre repart de là.",
+      "pausedNoPercent": "En pause. Reprendre repart là où ça s'est arrêté.",
+      "cancelled": "Annulé. Ce qui avait été téléchargé a été supprimé.",
+      "failed": "Le téléchargement s'est arrêté : {{reason}}",
+      "failedNoReason": "Le téléchargement s'est arrêté.",
+      "checksumFailed": "Le fichier téléchargé ne correspondait pas à sa somme de contrôle publiée, il a donc été supprimé. Rien de ce que tu avais déjà n'a été modifié.",
+      "noRoom": "Pas assez de place : il demande {{need}} et {{free}} sont libres. Libère de l'espace, puis réessaie.",
+      "meteredWarn": "Tu sembles utiliser les données mobiles. {{size}}, c'est beaucoup à télécharger ainsi.",
+      "spaceWarn": "Seuls {{free}} sont libres et il faut {{need}}. Ça tient, avec peu de marge."
+    }
   },
   "coachDetail": {
     "exercises": "Exercices",
@@ -36,8 +99,6 @@
     "beatPlacement": "Placement sur le temps"
   },
   "coachReport": {
-    "segment": "Segment",
-    "thinkingAria": "Le Coach s'apprête à parler",
     "qualifier": {
       "excellent": "Excellent",
       "good": "Bien",

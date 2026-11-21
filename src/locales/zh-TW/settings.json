@@ -74,6 +74,9 @@
       "statusReadyNotLoaded": "教練模型已就緒 — 開始課程時載入",
       "statusLegacyWeights": "已下載的模型屬於舊一代，不會被載入 — 請在下方更新",
       "statusWarmingUp": "正在載入教練模型 — 就緒前使用文字提示",
+      "statusOnDiskOff": "教練模型已在磁碟上，未載入",
+      "statusWaitingToLoad": "教練模型已在磁碟上 — 應用程式閒置時在背景載入，錄音期間絕不載入",
+      "statusLoadFailed": "教練模型載入失敗。再次選擇它以重試",
       "statusActive": "教練模型執行中 — {{model}}，{{backend}}",
       "tiersAllModel": "提示、報告與聊天皆使用 AI",
       "tiersTipsTemplate": "提示：即時範本 · 報告與聊天：AI",
@@ -121,6 +124,10 @@
       "downloadVoices": "下載語音",
       "installed": "已安裝 {{tier}} 教練（{{size}}）",
       "removing": "移除中…",
+      "removeTier": "移除",
+      "removeTierLabel": "移除{{name}}",
+      "olderCopy": "磁碟上還有這個模型的一份舊副本 · {{size}}",
+      "removeOlderCopyLabel": "移除{{name}}的舊副本",
       "removeModels": "移除模型",
       "stance": "教練風格",
       "stanceHint": "在工具中演奏時教練的嚴格程度",
@@ -230,6 +237,7 @@
         "settings": "設定",
         "toggle-sidebar": "預設面板",
         "toggle-coach": "教練面板",
+        "ask-coach": "問教練",
         "jam-next-groove": "下一個律動",
         "jam-prev-groove": "上一個律動",
         "jam-trade": "輪奏",
@@ -263,7 +271,10 @@
         "session-pause": "暫停 / 繼續",
         "session-restart": "重錄這一遍",
         "session-prev": "回到上一個練習區塊",
-        "session-watch": "觀看順序"
+        "session-watch": "觀看順序",
+        "ask-explain-last": "解釋上一遍",
+        "ask-what-next": "接下來做什麼",
+        "accept-suggestion": "採納建議"
       },
       "descs": {
         "play": "開始或停止節拍器",
@@ -289,6 +300,7 @@
         "settings": "開啟或關閉設定",
         "toggle-sidebar": "摺疊或展開左側邊欄",
         "toggle-coach": "開啟或關閉練習教練面板",
+        "ask-coach": "開啟「問」，游標停在輸入框裡。在工具上，點擊聲先停下；在一遍練習中，「問」會在結果畫面開啟",
         "jam-next-groove": "手不離開樂器就切到下一個律動",
         "jam-prev-groove": "退回上一個律動",
         "jam-trade": "開啟或關閉輪奏——樂團四小節，你四小節",
@@ -322,7 +334,10 @@
         "session-pause": "熱身或計時段中：暫停，或繼續",
         "session-restart": "熱身或計時段中：從頭開始。錄製之後：同一段再來一次",
         "session-prev": "練習中：回到此前一個練習區塊",
-        "session-watch": "Take 之前，在琴頸上：依速度逐一點亮各音，或停止。沒有聲音，不評分"
+        "session-watch": "Take 之前，在琴頸上：依速度逐一點亮各音，或停止。沒有聲音，不評分",
+        "ask-explain-last": "練習中：教練用一句話說出它在你上一遍裡發現了什麼",
+        "ask-what-next": "練習中：教練說出大按鈕接下來會做什麼，以及原因",
+        "accept-suggestion": "練習中：按下螢幕上教練的建議，僅在恰好有一則時可用"
       },
       "scope": {
         "in": {

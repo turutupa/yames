@@ -26,6 +26,16 @@ import type { SongRecord } from "../songs/library";
 import { scriptFindings, scriptPass } from "../containers/songs/review/reviewFixtures";
 import type { ScoreSchedule, SongTransport } from "../songs/types";
 import type { ExerciseCeilingRow, PathStateRow, PathTakeRow, ScorerPassBar, ScorerPassResult, ScorerTakeGrade } from "../ipc";
+import {
+  COACH_REPORT_SENTENCE,
+  coachFeedOption,
+  coachReportOption,
+  inputFailOption,
+  lowConfidenceFeedback,
+  reportableRun,
+  toolRunsHistory,
+  toolRunsOption,
+} from "./toolCoachFixtures";
 
 /**
  * The library in the sidebar.
@@ -293,6 +303,44 @@ function songShelfTakes(): ShotSongTake[] {
   return shotSongTakes;
 }
 const SHOT_TAKE_JAM = "shot-song";
+
+/** The coach model scenes' download: whether one runs, and whether a cancel removed its bytes. */
+const coachDl = { running: false, discarded: false };
+/** The `olderCopy` scene: whether its Remove was pressed. */
+const coachOlderCopyRemoved = { value: false };
+
+/**
+ * `get_model_status` as an ms2 backend answers it for the coach model scenes:
+ * each tier on its own, the free space, a paused download's kept bytes.
+ */
+function coachModelStatus(world: NonNullable<Shot["coachModel"]>, discarded: boolean) {
+  const sizes = { standard: 2_497_280_256, full: 5_027_783_488 } as const;
+  const both = world === "bothOnDisk" || world === "olderCopy";
+  const tiers = (["standard", "full"] as const).map((tier) => ({
+    tier,
+    onDisk: both,
+    sizeBytes: both ? sizes[tier] : 0,
+    family: both ? "qwen3" : null,
+    updateRecommended: false,
+    partialBytes: world === "paused" && tier === "full" && !discarded ? 1_200_000_000 : 0,
+    downloadBytes: sizes[tier],
+    checksumPinned: true,
+    olderCopyBytes: world === "olderCopy" && tier === "full" && !coachOlderCopyRemoved.value ? sizes.full : 0,
+  }));
+  return {
+    brainReady: both,
+    brainTier: both ? "standard" : null,
+    brainFamily: both ? "qwen3" : null,
+    brainSizeBytes: both ? sizes.standard + sizes.full : 0,
+    voiceReady: both,
+    voiceSizeBytes: 0,
+    studioRecommended: true,
+    standardRecommended: true,
+    brainUpdateRecommended: false,
+    tiers,
+    freeBytes: world === "lowStorage" ? 3_100_000_000 : 120_000_000_000,
+  };
+}
 
 function baseState(theme: string) {
   return {
@@ -636,11 +684,11 @@ function songLibraryRecords(which: "three" | "longTitle"): SongRecord[] {
  * Bars are four beats: every Exercise a scene plays is in 4/4.
  */
 function mockTakeGrade(
-  recipe: "pass" | "below" | "nearMiss" | "noCatch",
+  recipe: "pass" | "below" | "nearMiss" | "noCatch" | "passSlip",
   onsets: ScoreSchedule["onsets"],
   passBars: readonly ScorerPassBar[] = [],
 ): ScorerTakeGrade {
-  const even = recipe === "pass" ? 0.87 : recipe === "nearMiss" ? 0.83 : 0.74;
+  const even = recipe === "pass" || recipe === "passSlip" ? 0.87 : recipe === "nearMiss" ? 0.83 : 0.74;
   const caught = recipe !== "noCatch";
   const lastBeat = onsets.reduce((most, o) => Math.max(most, o.beat), 0);
   const barCount = Math.floor(lastBeat / 4) + 1;
@@ -661,7 +709,9 @@ function mockTakeGrade(
           ? bar < 4
             ? 0.86 + (bar % 2) * 0.02
             : 0.68 + (bar % 3) * 0.04
-          : Math.min(1, even + ((bar % 3) - 1) * 0.02),
+          : recipe === "passSlip" && bar % 4 === 0 && bar > 0
+            ? 0.7
+            : Math.min(1, even + ((bar % 3) - 1) * 0.02),
       evennessSigmaMs: caught ? 6 : null,
     };
   });
@@ -688,7 +738,7 @@ function mockTakeGrade(
 
 /** What `score/pass.rs` would say of a recipe's Take, for the bars it was loaded with. */
 function mockPass(
-  recipe: "pass" | "below" | "nearMiss" | "noCatch",
+  recipe: "pass" | "below" | "nearMiss" | "noCatch" | "passSlip",
   even: number,
   finishedBars: number,
   passBars: readonly ScorerPassBar[],
@@ -754,7 +804,7 @@ function seededTake(
   };
 }
 
-function sessionSeed(seed: "first" | "returning" | "back" | "three" | "none" | "ungraded"): PathStoreSeed {
+function sessionSeed(seed: "first" | "returning" | "back" | "three" | "none" | "ungraded" | "slipped"): PathStoreSeed {
   if (seed === "first") return { states: [], takes: [], ceilings: [] };
   // The same Takes, every one played without grading (owner, 2026-11-18).
   if (seed === "ungraded") {
@@ -771,6 +821,15 @@ function sessionSeed(seed: "first" | "returning" | "back" | "three" | "none" | "
     };
   }
   if (seed === "none") return sessionSeed("returning");
+  // Today's line (c1b2a): the returning history, its last Take with per-bar
+  // figures in which the tune's first bar slipped, so the line has a place.
+  if (seed === "slipped") {
+    const base = sessionSeed("returning");
+    const [last, ...rest] = base.takes;
+    const facts = last.facts as { measures: Record<string, unknown> };
+    const perBar = Array.from({ length: 8 }, (_u, i) => ({ due: 8, heard: 8, evenness: i % 4 === 0 ? 0.5 : 0.95 }));
+    return { ...base, takes: [{ ...last, facts: { ...facts, measures: { ...facts.measures, perBar } } }, ...rest] };
+  }
   if (seed === "three") return threePaths();
   const away = seed === "back" ? 12 : 1;
   const open = "even-eighths.open-string";
@@ -982,6 +1041,16 @@ export function installFallbackCamera(): void {
   (media as { __shotFallback?: true }).__shotFallback = true;
 }
 
+/** What the harness's speech engine was asked to do (`tts_speak`, `tts_stop`). */
+/** `dim`: whether a speak asked Rust to dim the click (the Session's voice never does). */
+type SpeechEntry = { op: "speak" | "stop" | "play" | "halt"; text: string; at: number; dim?: boolean };
+/** The lines still "playing", ended by a stop. */
+const speechEnds: Array<() => void> = [];
+function speechLog(): SpeechEntry[] {
+  const w = window as unknown as { __yamesSpeech?: SpeechEntry[] };
+  return (w.__yamesSpeech ??= []);
+}
+
 export function installShotMock(shot: Shot, theme: string): void {
   const w = window as unknown as Record<string, unknown>;
   if (w.__TAURI_INTERNALS__) return;
@@ -1016,6 +1085,12 @@ export function installShotMock(shot: Shot, theme: string): void {
   // Every other scene opens on its own tool, the way a player who chose "open on
   // my last tool" does. Only a scene about the learning side uses the front door.
   if (!shot.session && !shot.firstRun) store.set("openOn", "lastTool");
+  // `?voice=1`: the coach's Voice on (Settings > Coach), for the speech scenes.
+  if (new URLSearchParams(window.location.search).get("voice") === "1") store.set("coachVoiceMode", "voice");
+  // `?coachKeys=1`: the coach's three keys bound, as a player would bind them (J, U, Y are free everywhere).
+  if (new URLSearchParams(window.location.search).get("coachKeys") === "1") {
+    store.set("keyBindings", { "ask-explain-last": "J", "ask-what-next": "U", "accept-suggestion": "Y" });
+  }
   // The first run: nobody has used this app. No instrument, no onboarding
   // stamp, no presets (a saved preset alone counts as an existing player).
   if (shot.firstRun) {
@@ -1096,6 +1171,13 @@ export function installShotMock(shot: Shot, theme: string): void {
   /** The first run's mocked input level, while the stream is open. */
   let firstRunMeter: ReturnType<typeof setInterval> | undefined;
   let beatCount = 0;
+  /** The tools' coach options on the query string (`toolCoachFixtures.ts`). */
+  const coachFeed = coachFeedOption();
+  const coachReport = coachReportOption();
+  const toolRuns = toolRunsOption();
+  const inputFail = inputFailOption();
+  /** The input is on: between `start_evaluation` and `stop_evaluation`. */
+  let evaluating = false;
 
   /**
    * The jam the "engine" is carrying, if any.
@@ -1360,6 +1442,8 @@ export function installShotMock(shot: Shot, theme: string): void {
       beatsPerMeasure: total,
       ...song,
     });
+    // `?coachFeed=lowConf`: what the analyzer would say of each beat heard.
+    if (coachFeed === "lowConf" && evaluating) emit("beat-feedback", lowConfidenceFeedback(Math.floor(beatCount)));
     if (!song.songCountIn && songTransport) {
       const tpq = songTransport.ticksPerQuarter;
       const start = songTransport.bars[songTransport.range.startBar]?.startTick ?? 0;
@@ -1419,10 +1503,89 @@ export function installShotMock(shot: Shot, theme: string): void {
       return null;
     },
     app_ready: () => null,
-    get_model_status: () => ({ voiceReady: false, downloaded: [], active: null }),
+    get_model_status: () =>
+      shot.coachModel
+        ? coachModelStatus(shot.coachModel, coachDl.discarded)
+        : { voiceReady: false, downloaded: [], active: null },
+    // The model selector's scene (ms1): a build that can run a model, and a
+    // download that answers a press the way Rust does: progress events, and
+    // a pause (Rust's cancel) as "cancelled".
+    ...(shot.coachModel
+      ? {
+          get_coach_capabilities: () => ({
+            llmCompiled: true,
+            modelResident: false,
+            loading: false,
+            backend: "vulkan",
+            modelName: null,
+            loadError: null,
+            brainDownloaded: false,
+            studioRecommended: true,
+            standardRecommended: true,
+            brainUpdateRecommended: false,
+            tipsUseModel: false,
+            rephraseP50Ms: null,
+          }),
+          start_model_download: (a) => {
+            coachDl.running = true;
+            const total = a?.tier === "full" ? 5_027_783_488 : 2_497_280_256;
+            const checking = shot.coachModel === "checking";
+            const fraction = checking ? 0.6 : 0.42;
+            setTimeout(
+              () =>
+                emit("model-download-progress", {
+                  component: "brain",
+                  downloadedBytes: Math.round(total * fraction),
+                  totalBytes: total,
+                  fraction,
+                  done: false,
+                  stage: checking ? "checking" : "transfer",
+                }),
+              50,
+            );
+            return null;
+          },
+          // ms2b: the older copy's own Remove.
+          delete_models: (a) => {
+            if (a?.olderCopy === true) coachOlderCopyRemoved.value = true;
+            return null;
+          },
+          // Rust's cancel: a pause keeps the bytes; with `discard` it removes
+          // them, through the download's thread when one runs, at once when
+          // it is paused.
+          cancel_model_download: (a) => {
+            const discard = a?.discard === true;
+            if (discard) coachDl.discarded = true;
+            if (coachDl.running) {
+              coachDl.running = false;
+              setTimeout(
+                () => emit("model-download-complete", { success: false, cancelled: true, discarded: discard }),
+                50,
+              );
+            }
+            return null;
+          },
+        }
+      : {}),
     get_system_memory_mb: () => 32768,
     tts_list_voices: () => [],
     tts_voice_diagnostics: () => [],
+    // The coach's voice (leg c1b2b), heard by `?voice=1`: every line asked for
+    // and every stop, in order, on `window.__yamesSpeech` for the layout suite.
+    // A line "plays" for three seconds, or until a stop, as the real engine's does.
+    tts_speak: (a: Record<string, unknown> | undefined) => {
+      speechLog().push({ op: "speak", text: String(a?.text ?? ""), at: performance.now(), dim: a?.dim !== false });
+      return new Promise<null>((resolve) => {
+        const done = () => resolve(null);
+        speechEnds.push(done);
+        setTimeout(done, 3_000);
+      });
+    },
+    tts_stop: () => {
+      speechLog().push({ op: "stop", text: "", at: performance.now() });
+      speechEnds.splice(0).forEach((end) => end());
+      return null;
+    },
     // A bool, not an object — see `get_evaluation_state` in commands.rs. An
     // object here is truthy, and the app drew a live green "Listening" chip
     // over a microphone that was not on.
@@ -1449,7 +1612,15 @@ export function installShotMock(shot: Shot, theme: string): void {
     list_audio_output_devices: () => ["Default"],
     list_midi_devices: () => [],
     get_midi_bindings: () => [],
-    get_session_history: () => [],
+    get_session_history: () => toolRunsHistory(toolRuns),
+    // `?coachReport=1`: a run worth a note, and the coach's sentence on it.
+    ...(coachReport
+      ? {
+          get_session_report: () => reportableRun(),
+          get_final_session_report: () => reportableRun(),
+          coach_generate: () => COACH_REPORT_SENTENCE,
+        }
+      : {}),
     query_history: () => [],
     /*
      * The song library, as the practice store answers it.
@@ -1893,6 +2064,12 @@ export function installShotMock(shot: Shot, theme: string): void {
     if (cmd === "plugin:window|scale_factor") return window.devicePixelRatio || 1;
     if (cmd.startsWith("plugin:")) return null;
 
+    // `?inputFail=1`: no input device, so Listen is on and says "Input off".
+    if (cmd === "start_evaluation" && inputFail) throw "No default input device found";
+    // Whether the input is on, for `?coachFeed` (the answers are below).
+    if (cmd === "start_evaluation" && !shot.session?.input) evaluating = true;
+    if (cmd === "stop_evaluation") evaluating = false;
+
     // The input, made to misbehave (owner, beta 6): it never answers, it is
     // refused, or the device asked for is not there under that name.
     if (cmd === "start_evaluation" && shot.session?.input) {
@@ -1982,7 +2159,8 @@ export function installShotMock(shot: Shot, theme: string): void {
         componentScores: {
           // What each recipe is about. The scorer is not the subject here: what
           // the app does with its report is.
-          intervalConsistency: recipe === "pass" ? 0.87 : recipe === "nearMiss" ? 0.83 : recipe === "below" ? 0.74 : 0.5,
+          intervalConsistency:
+            recipe === "pass" || recipe === "passSlip" ? 0.87 : recipe === "nearMiss" ? 0.83 : recipe === "below" ? 0.74 : 0.5,
           gridAlignment: 0.8,
           hitCompleteness: 1,
           onsetEfficiency: 1,
@@ -2013,6 +2191,8 @@ export function installShotMock(shot: Shot, theme: string): void {
       return null;
     }
     if (cmd === "set_playing" && shot.session) {
+      // In the speech log too, so a spec can see what was said around the sound.
+      speechLog().push({ op: a?.playing === true ? "play" : "halt", text: "", at: performance.now() });
       setPlaying(a?.playing === true);
       return null;
     }

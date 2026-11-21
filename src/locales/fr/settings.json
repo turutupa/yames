@@ -74,6 +74,9 @@
       "statusReadyNotLoaded": "Modèle du coach prêt — il se charge quand tu commences à jouer",
       "statusLegacyWeights": "Le modèle téléchargé est d'une ancienne génération et ne sera pas chargé — mets-le à jour ci-dessous",
       "statusWarmingUp": "Chargement du modèle du coach — conseils écrits en attendant",
+      "statusOnDiskOff": "Modèle du coach sur l'appareil, non chargé",
+      "statusWaitingToLoad": "Modèle du coach sur l'appareil — il se charge en arrière-plan quand l'app est au repos, jamais pendant une prise",
+      "statusLoadFailed": "Le modèle du coach n'a pas pu se charger. Choisis-le de nouveau pour réessayer",
       "statusActive": "Modèle du coach actif — {{model}} sur {{backend}}",
       "tiersAllModel": "Les conseils, les rapports et le chat utilisent tous l'IA",
       "tiersTipsTemplate": "Conseils : modèles instantanés · Rapports et chat : IA",
@@ -121,6 +124,10 @@
       "downloadVoices": "Télécharger les voix",
       "installed": "Coach {{tier}} installé ({{size}})",
       "removing": "Suppression…",
+      "removeTier": "Supprimer",
+      "removeTierLabel": "Supprimer {{name}}",
+      "olderCopy": "Une copie plus ancienne de ce modèle est aussi sur le disque · {{size}}",
+      "removeOlderCopyLabel": "Supprimer la copie plus ancienne de {{name}}",
       "removeModels": "Supprimer les modèles",
       "stance": "Style de coaching",
       "stanceHint": "À quel point le coach est exigeant quand tu joues dans les outils",
@@ -230,6 +237,7 @@
         "settings": "Paramètres",
         "toggle-sidebar": "Panneau des presets",
         "toggle-coach": "Panneau du coach",
+        "ask-coach": "Demander au coach",
         "jam-next-groove": "Groove suivant",
         "jam-prev-groove": "Groove précédent",
         "jam-trade": "Échanges",
@@ -263,7 +271,10 @@
         "session-pause": "Pause / reprendre",
         "session-restart": "Recommencer la prise",
         "session-prev": "Revenir au bloc précédent",
-        "session-watch": "Voir l'ordre"
+        "session-watch": "Voir l'ordre",
+        "ask-explain-last": "Expliquer la dernière prise",
+        "ask-what-next": "Et ensuite",
+        "accept-suggestion": "Accepter la suggestion"
       },
       "descs": {
         "play": "Démarrer ou arrêter le métronome",
@@ -289,6 +300,7 @@
         "settings": "Ouvrir ou fermer les paramètres",
         "toggle-sidebar": "Réduire ou développer la barre latérale gauche",
         "toggle-coach": "Ouvrir ou fermer le panneau du Coach",
+        "ask-coach": "Ouvre Demander avec le curseur dans sa zone de texte. Sur un outil, le clic s'arrête d'abord ; pendant une prise, Demander s'ouvre sur le résultat",
         "jam-next-groove": "Passer au groove suivant sans lâcher l'instrument",
         "jam-prev-groove": "Revenir au groove précédent",
         "jam-trade": "Activer ou couper les échanges : quatre mesures le groupe, quatre mesures toi",
@@ -322,7 +334,10 @@
         "session-pause": "Pendant un échauffement ou un bloc minuté : le mettre en pause, ou continuer",
         "session-restart": "Pendant un échauffement ou un bloc minuté : depuis le début. Après une prise : la même prise encore",
         "session-prev": "Dans une séance : revenir au bloc d'avant",
-        "session-watch": "Avant une prise, sur le manche : allume les notes dans l'ordre au tempo, ou arrête. Sans son, sans note"
+        "session-watch": "Avant une prise, sur le manche : allume les notes dans l'ordre au tempo, ou arrête. Sans son, sans note",
+        "ask-explain-last": "Dans une séance : le coach dit en une ligne ce qu'il a trouvé dans ta dernière prise",
+        "ask-what-next": "Dans une séance : le coach dit ce que fera le grand bouton, et pourquoi",
+        "accept-suggestion": "Dans une séance : appuie sur la suggestion du coach à l'écran, quand il n'y en a qu'une"
       },
       "scope": {
         "in": {

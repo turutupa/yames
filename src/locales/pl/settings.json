@@ -74,6 +74,9 @@
       "statusReadyNotLoaded": "Model trenera gotowy — wczyta się, gdy zaczniesz ćwiczyć",
       "statusLegacyWeights": "Pobrany model jest ze starszej generacji i nie zostanie wczytany — zaktualizuj go poniżej",
       "statusWarmingUp": "Wczytywanie modelu trenera — do tego czasu pisane wskazówki",
+      "statusOnDiskOff": "Model trenera na dysku, niewczytany",
+      "statusWaitingToLoad": "Model trenera na dysku — wczyta się w tle, gdy aplikacja jest bezczynna, nigdy podczas podejścia",
+      "statusLoadFailed": "Nie udało się wczytać modelu trenera. Wybierz go ponownie, aby spróbować jeszcze raz",
       "statusActive": "Model trenera działa — {{model}} na {{backend}}",
       "tiersAllModel": "Wskazówki, raporty i czat korzystają z AI",
       "tiersTipsTemplate": "Wskazówki: natychmiastowe szablony · Raporty i czat: AI",
@@ -121,6 +124,10 @@
       "downloadVoices": "Pobierz głosy",
       "installed": "Zainstalowano trenera {{tier}} ({{size}})",
       "removing": "Usuwanie…",
+      "removeTier": "Usuń",
+      "removeTierLabel": "Usuń {{name}}",
+      "olderCopy": "Na dysku jest też starsza kopia tego modelu · {{size}}",
+      "removeOlderCopyLabel": "Usuń starszą kopię {{name}}",
       "removeModels": "Usuń modele",
       "stance": "Styl prowadzenia",
       "stanceHint": "Jak surowy jest trener, gdy grasz w narzędziach",
@@ -230,6 +237,7 @@
         "settings": "Ustawienia",
         "toggle-sidebar": "Panel presetów",
         "toggle-coach": "Panel trenera",
+        "ask-coach": "Zapytaj trenera",
         "jam-next-groove": "Następny groove",
         "jam-prev-groove": "Poprzedni groove",
         "jam-trade": "Wymiana",
@@ -263,7 +271,10 @@
         "session-pause": "Pauza / wznów",
         "session-restart": "Zacznij nagranie od nowa",
         "session-prev": "Wróć do poprzedniego bloku",
-        "session-watch": "Pokaż kolejność"
+        "session-watch": "Pokaż kolejność",
+        "ask-explain-last": "Wyjaśnij ostatnie podejście",
+        "ask-what-next": "Co dalej",
+        "accept-suggestion": "Przyjmij sugestię"
       },
       "descs": {
         "play": "Uruchom lub zatrzymaj metronom",
@@ -289,6 +300,7 @@
         "settings": "Otwórz lub zamknij ustawienia",
         "toggle-sidebar": "Zwija lub rozwija lewy panel boczny",
         "toggle-coach": "Otwórz lub zamknij panel trenera",
+        "ask-coach": "Otwórz Zapytaj z kursorem w polu tekstowym. Przy narzędziu najpierw zatrzymuje się kliknięcie; podczas podejścia Zapytaj otwiera się na wyniku",
         "jam-next-groove": "Przejść do następnego groove'u bez odrywania rąk od instrumentu",
         "jam-prev-groove": "Wrócić do poprzedniego groove'u",
         "jam-trade": "Włączyć lub wyłączyć wymianę — cztery takty zespół, cztery ty",
@@ -322,7 +334,10 @@
         "session-pause": "W rozgrzewce lub bloku na czas: pauza albo dalej",
         "session-restart": "W rozgrzewce lub bloku na czas: od początku. Po podejściu: to samo podejście jeszcze raz",
         "session-prev": "W sesji: wróć do bloku przed tym",
-        "session-watch": "Przed nagraniem, na gryfie: podświetla dźwięki po kolei w tempie albo zatrzymuje. Bez dźwięku, bez oceny"
+        "session-watch": "Przed nagraniem, na gryfie: podświetla dźwięki po kolei w tempie albo zatrzymuje. Bez dźwięku, bez oceny",
+        "ask-explain-last": "W sesji: trener mówi jednym zdaniem, co znalazł w ostatnim podejściu",
+        "ask-what-next": "W sesji: trener mówi, co zrobi duży przycisk i dlaczego",
+        "accept-suggestion": "W sesji: naciśnij sugestię trenera widoczną na ekranie, gdy jest dokładnie jedna"
       },
       "scope": {
         "in": {
