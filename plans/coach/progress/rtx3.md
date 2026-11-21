@@ -5,7 +5,15 @@ Session 7, leg rtx3. Branch `coach-rtx3`. Tooling only, no app code. Everything 
 `C:\yt-coach\` (plus the removals the brief names in the owner's repository). Scripts:
 `plans/coach/tools/rtx/` (README there).
 
-## Plan
+## State at the end (2026-11-21 ~11:05 PT): done
+
+`C:\yt-coach\repo` (own clone, LF, `node_modules`, at coach 2f6eb7b2, clean), `C:\yt-coach\pw` (headless
+Chromium), `C:\yt-coach\target` (warm). The owner's repository has neither `C:/yt-coach/wt` nor
+`refs/remotes/dgx/coach` any more; `refs/remotes/dgx/win-mmcss` + `C:/yt-mmcss/wt` (not the coach's) left.
+Usage: `bash plans/coach/tools/rtx/gates-rtx.sh <branch> [--rust] [--paths] [--shards N] [specs...]`,
+then `--summary <sha8>`.
+
+## Plan (as run)
 
 1. `rtx-setup.ps1 look` (read-only): bun? how the owner's tree was installed; disk; git config.
 2. `clone`: `C:\yt-coach\repo` = `git clone --no-hardlinks --no-checkout` of the owner's repository, then
@@ -134,7 +142,7 @@ registry the RTX cannot reach; and it is not what either machine has installed (
 | build | PASS 0.3 | PASS 0.9 (coach-rtx3-dgx-build) |
 | paths check | PASS 0.1 (LF) | PASS 0.4 (coach-rtx3-dgx-paths) |
 | layout ask + today-line | PASS 2.9: 39 passed (one job); 1.2 + 0.6 as two shards | FAIL 1.6 (coach-rtx3-dgx-layout): 31 passed, 8 failed, every one a 30 s timeout in `ask.spec.ts` (`locator.count`, `waitForFunction`) with the DGX at 6/6 jobs and twenty queued: load, not the app (the RTX passed the same 39) |
-| rust-lib | PASS 6.0: 1276 passed, 4 ignored (tests 226 s) | see below |
+| rust-lib | PASS 6.0: 1276 passed, 4 ignored (tests 226 s; the clone's first build against the warm `C:\yt-coach\target`) | PASS 8.1 (coach-rtx3-dgx-rust): 1280 passed, 4 ignored (tests 363 s). The 4 are `#[cfg(unix)]` tests in `models.rs` (lines 3206, 3454, 3511, 3577): Unix-only by design |
 
 The DGX's numbers were taken while it ran six jobs (trainings among them) with ~20 queued; its jobs also
 waited 7 to 22 minutes in the queue before starting, the RTX's under a minute.
