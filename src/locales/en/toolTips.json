@@ -1320,7 +1320,7 @@
         "accuracy_drop": {
           "correction": [
             "Notes are drifting from the click. Reset on beat 1.",
-            "Hits are scattering. Slow the fingering and lock to the kick.",
+            "Hits are scattering. Slow the line down and lock to the click.",
             "Stop, play just root notes to the click, then add the line.",
             "Drop everything but the root and the click for a bar, then come back to the line.",
             "Pull back to one note per click. Build the line back up from there.",
@@ -1353,7 +1353,7 @@
             "Each root is arriving after the beat. Aim at the front of it."
           ],
           "correction": [
-            "Plucks are lagging the kick — push slightly into each note.",
+            "Notes are landing after the click. Start each one a touch sooner.",
             "You're dragging. Play with the click; don't wait for it.",
             "Start each note sooner — meet the click on the front of the note.",
             "Each note's landing late. Aim for the front edge of every click.",
@@ -1365,7 +1365,7 @@
         },
         "personal_best_streak": {
           "encouragement": [
-            "Locked with the kick.",
+            "Locked with the click.",
             "Pocket. Stay.",
             "Streak going — stay there.",
             "Yes. Don't change anything.",
@@ -1377,7 +1377,7 @@
         },
         "new_band_locked": {
           "encouragement": [
-            "{bpmLow}–{bpmHigh} BPM band sustained — bass-kick lock is solid.",
+            "{bpmLow}–{bpmHigh} BPM band sustained. The line is locked to the click.",
             "Root-note pocket holding at {bpmLow}–{bpmHigh} BPM.",
             "Sustained at {bpmLow}–{bpmHigh} BPM — new floor for this groove.",
             "Held {bpmLow}–{bpmHigh} BPM clean. The line is settled.",
@@ -1391,7 +1391,7 @@
           "encouragement": [
             "Back in the pocket. Stay.",
             "Pulled the line back. Hold it.",
-            "Bass-kick lock recovered. Keep it.",
+            "Lock on the click recovered. Keep it.",
             "Back in sync with the click. Don't change anything.",
             "You caught the slip. Sit in this.",
             "Pocket's back. Stay there.",
@@ -1402,7 +1402,7 @@
         "recovery_confirmed": {
           "encouragement": [
             "Groove's back.",
-            "Bass-kick lock — hold it.",
+            "Back on the click. Hold it.",
             "Back in the pocket. Stay."
           ]
         },
@@ -1421,7 +1421,7 @@
         "check_in": {
           "neutral": [
             "Long stretch on the bass — line, groove, something specific?",
-            "Five-plus minutes locked with the kick. Anything you want to dial in?",
+            "Five-plus minutes in. Anything you want to dial in?",
             "You've been deep in the pocket. What's next?",
             "Solid run going. Want sharper feedback on a specific part?",
             "Been at it a while. Walking line? Root notes? Tell me where to listen.",
@@ -1432,7 +1432,7 @@
         },
         "ramp_complete": {
           "neutral": [
-            "Ramp done — {startBpm} to {endBpm}. Bass-kick lock held the climb.",
+            "Ramp done: {startBpm} to {endBpm}.",
             "Made it to {endBpm} BPM. You plucked through the ramp from {startBpm}.",
             "Target reached: {endBpm} BPM. Ramp from {startBpm} complete — groove stayed.",
             "{endBpm} BPM reached. Solid ramp from {startBpm} on the bass."
