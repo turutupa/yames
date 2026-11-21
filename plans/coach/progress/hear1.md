@@ -159,6 +159,15 @@ Branch `coach-hear1`, from `coach`. Brief: `plans/tasks/coach/NEXT-LEGS-s7.md` s
 - In the shot harness `set_playing` outside a Session does not move `isPlaying`, so the layout
   test sees "Stop" until the second press (or the bound) rather than the transport.
 
-## Gates
+## Gates (job ids; logs copied under /tmp/coach-hear1/)
 
-(filled in as run)
+- tsc: pass (1512, 1528).
+- vitest, the three named files: pass after the hook's test loads the song builder first (1555).
+- `npm run test` (after `merge coach`): 52,108 pass, 10 skipped; only the known
+  `TabStage.render.test.tsx` fails to load through the symlink, plus 3 vitest RPC timeouts under
+  load (1581, `test.log`).
+- `npm run build`: pass (1582).
+- Layout `ask-make ask-make-phone my-exercises short-window` (1600, `layout.log`): 84 pass, 17
+  failed, every one a 30 s timeout in one cluster under ten workers on a loaded machine (the same
+  scenes passed in Ember); `--last-failed` (1636): 17 of 17 pass.
+- No Rust changed: `npm run test:rust` and the probe's pairs are not owed by this leg.
