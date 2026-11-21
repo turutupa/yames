@@ -490,7 +490,8 @@ logs `n1f-final.bench.log`, `n1f-final.gs05.log`.
   of the top string). Every N1 run puts 0.93-0.96 note activation on it on
   the DI (BP 0.25); whether the verifier says `yes` or `unsure` is decided
   by the onset at the strum. So "0 of 14" is one onset on the edge, not a
-  model that hears the string: n1f's 0 is that edge falling the right way.
+  model that hears the string (n1f holds it across seeds, the
+  synthetic-only n1i does not).
 - **Runs** (all from n1b-clean, arch b, 8,000 steps, n1f's lr and loss
   weights unless named; args in `config.json`). Octave weights on the
   synthetic sets only: n1i (n1f's mix), -b (synth-oct 0.20), -c (0.16,
@@ -521,8 +522,49 @@ All measured with the fixed gate's bench (BP rows: `l5-base-bp`, `l5-gs05-bp`; r
 | n1j-b | 0 | 2 | 0.95 | 94.6 | 3.7 | 88.6 | 0.4 |
 | n1j-c | 0 | 1 | 0.94 | 95.8 | 3.7 | 88.5 | 0.5 |
 
-**Verdict: no n1i passes. Promoted: nothing; no shipped build sets
-`YAMES_NOTE_MODEL`.** The trade-off curve is one knob, how much of the
+**Seeds and two more variants** (same args, `--seed` 20261120/21; n1i-d:
+GuitarSet 0.32 of the mix; n1i-e: 16,000 steps): n1f-s2 reproduces n1f
+exactly (0 worse, dead 0/14, GuitarSet 4.5): its dead 0 is the
+configuration. **n1i-s2 and n1i-s3 pass where n1i did not**: 0 worse,
+dead 0/14, GuitarSet 3.6. So for the synthetic-only configuration the dead
+G3's yes/unsure is decided by the seed (activation 0.94 either way): 2 of 3
+seeds pass, and n1i-d / n1i-e (seed 1) are 0 worse with dead 1/14.
+
+| run | check worse | dead heard /14 | dead G3 act | bench chord tones confirmed | GS05 chord declined | GS05 chord confirmed | GS05 wrong counted right |
+|---|---|---|---|---|---|---|---|
+| n1f-s2 | 0 | 0 | 0.94 | 93.5 | 4.5 | 87.7 | 0.5 |
+| **n1i-s2** | **0** | **0** | 0.94 | 92.9 | **3.6** | 88.8 | 0.4 |
+| n1i-s3 | 0 | 0 | 0.94 | 92.9 | 3.6 | 88.7 | 0.4 |
+| n1i-d | 0 | 1 | 0.95 | 92.9 | 3.6 | 89.1 | 0.4 |
+| n1i-e | 0 | 1 | 0.95 | 93.5 | 3.6 | 89.0 | 0.4 |
+
+**Promotion case: n1i-s2 (the one run that passes all four gates).
+Promoted: nothing; no shipped build sets `YAMES_NOTE_MODEL`.** Args:
+n1i's (n1f's mix and weights, octave weights on synth-v1 and synth-oct-v1
+only) with `--seed 20261120` (`config.json`). For: detect:check 0 worse /
+71 better over 1,653 gated cells (0 cells whose count fell); every safety
+cell 0 on the bench (left-out note / chord tone counted heard, dead chord
+tone counted heard, a wrong pitch counted right by the verifier and the
+grade); GuitarSet 05 chord tones wrongly declined **3.6% against BP's 3.9**
+(about 30 fewer of 10,504; mic comping 4.3 = BP, pickup comping 2.9
+against 3.4), confirmed 82.7 -> 88.8, a wrong pitch counted right 1.0 ->
+0.4, left-out caught 87.6 -> 90.3, picked declined 2.5 -> 2.6 (+0.1);
+bench chord tones confirmed 57 -> 93, left-out caught 86 -> 92, slid-to 75
+-> 100, key/chord DI inside precision 98.9 -> 100; Five guitar F1 against
+its own DI 91.9 / 91.8 (BP 86.9 / 86.2), against BP's DI 87.0 / 86.6 (BP
+86.9 / 86.2). Same cost as n1b (arch b, 50,950 weights). Against: (1) the
+same configuration with the other seed (n1i) leaks the dead G3 on the DI
+(1 of 14) and loses one left-out note on laptop_noisy, so the pass rests
+on an onset edge the seed decides (G3 activation 0.94 in all, BP 0.25):
+seeds 1 / 2 / 3 give 1 / 0 / 0 of 14 (seed 4 and n1j-c's second seed
+were still in the queue when this was written); (2) GuitarSet solo chord tones (n=39)
+declined 10.3 -> 15.4% (2 notes; n1f the same); (3) it is a production
+default change, the owner's call. Artefacts:
+`~/projects/.models/yames-ml/n1i-s2/n1i-s2-final.{onnx,nnef.tar}`, logs
+`n1i-s2-final.{bench,gs05}.log`, `.detect-bench/n1i-s2-final`,
+`gs05-n1i-s2-final`, Five guitar `results/fiveguitar.md`.
+
+Without the seed, the trade-off curve is one knob, how much of the
 octave weight lands on real recordings (GuitarSet, TECHS):
 
 | octave weight on real sets | GuitarSet 05 chord declined | dead chord tone heard /14 | runs |

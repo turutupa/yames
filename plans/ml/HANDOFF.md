@@ -1,4 +1,4 @@
-# ML track: handoff after leg 6 (2026-11-21, early morning PT)
+# ML track: handoff after leg 6 (2026-11-21, late morning PT)
 
 Branch `mvp-ml`, worktree `~/projects/yames-mvp-ml`, cards #103, #119, #130.
 Not pushed. State and numbers: `PROGRESS.md` ("Leg 6"); tables there and in
@@ -17,38 +17,35 @@ Not pushed. State and numbers: `PROGRESS.md` ("Leg 6"); tables there and in
   (1653 gated); n1b-clean/n1f/n1g/n1h verdicts unchanged. With 1f0221e6 it
   is ready to cherry-pick to revamp (`detect-bench` code only, plus
   MEASURE.md).
-- **n1i sweep, 13 runs evaluated, none passes all four gates.** One knob:
-  octave weight on real recordings. 0 -> GuitarSet 3.6-3.7 but the bench's
-  one dead G3 (G shape, G string dead) leaks 1-3 of 14; 0.5-1 -> dead 0 but
-  GuitarSet 4.2-4.5. Nearest miss: **n1j-c** (synth-oct-v2 "gaps" drill):
-  0 worse, GuitarSet 3.7, dead 1/14. Every N1 run puts 0.93-0.96 activation
-  on that dead G3 (BP 0.25); yes/unsure is one onset. Full table and what
-  would move it: PROGRESS "Leg 6".
+- **n1i sweep: one run passes all four gates, n1i-s2** (n1i's args, seed
+  20261120): detect:check 0 worse / 71 better, dead chord tone 0/14,
+  GuitarSet 05 chord declined 3.6% (BP 3.9), Five guitar 91.9/91.8 against
+  its own DI (BP 86.9/86.2) and 87.0/86.6 against BP's (86.9/86.2).
+  Promotion case in PROGRESS "Leg 6". The catch: the same configuration
+  passes on 2 of 3 seeds (seed 1 = n1i leaks 1 dead tone of 14); every N1
+  run puts 0.93-0.96 activation on the bench's one dead G3 (BP 0.25), the
+  verdict is one onset. Without the seed, one knob trades GuitarSet 3.6
+  (dead 1-3/14) against dead 0 (GuitarSet 4.2-4.5).
 - New code (b91cb069 + the leg-6 docs commit): `--octave-sets
   name[:scale]`, drill `gaps`, set `synth-oct-v2` (rendered, 15.6 h).
 
 ## Still running when this was written (no action needed to finish)
 
 `/tmp/ml6-queue2.sh` (log `/tmp/ml6-queue2.log`) trains and final_evals the
-runs in `/tmp/ml6-queue.txt`: left were **n1f-s2, n1i-s2** (seed 20261120:
-how much of the dead-tone 0/1 is noise), **n1i-d** (GuitarSet 0.32 in the
-mix), **n1i-e** (n1i at 16,000 steps), **n1i-j, n1i-k** (synthetic-only
-octave weights at neg 4 / attack 12). It yields the shared lock to any
-waiter (the T1 agent's `/tmp/t1a/worker.sh`). To read them:
-`python3 /tmp/ml6-summary.py BP n1f n1f-s2 n1i n1i-s2 n1i-d n1i-e n1i-j n1i-k`
-(the script is in /tmp; the same columns come from
+runs in `/tmp/ml6-queue.txt`. Left: **n1i-s4** (trained, eval pending),
+**n1j-c-s2** (trained, eval pending), **n1i-j, n1i-k** (synthetic-only octave
+weights at neg 4 / attack 12). It yields the shared lock to any waiter, so
+it is slow when other agents queue jobs. To read them:
+`python3 tools/ml/scripts/leg6_summary.py BP n1i n1i-s2 n1i-s3 n1i-s4 n1j-c n1j-c-s2 n1i-j n1i-k`
+(the same columns, without the G3 activation, come from
 `python -m tools.ml.scripts.table119 <run>=<run>-final,gs05-<run>-final`).
-If one passes all four gates, run Five guitar on it
-(`python -m tools.ml.scripts.fiveguitar <run>=$M/<run>/<run>-final.onnx`)
-and write the promotion case in PROGRESS; still do not set
-`YAMES_NOTE_MODEL` anywhere.
+Add n1i-s4 to the seed line in PROGRESS's promotion case.
 
 ## Waiting on others
 
-1. **Owner**: which way to bend: (a) accept a dead-string onset edge
-   (n1j-c: GuitarSet better than BP, 1 of 14 dead tones heard, inside the
-   check's tolerance) or (b) keep dead 0 and accept GuitarSet ~4.2, or (c)
-   wait for (2)/(3) below.
+1. **Owner**: promote n1i-s2 as it is (all four gates; its configuration
+   passes on 2 of 3 seeds), or keep BP until the dead-string edge is made
+   robust (items 2-3 or the arch-c bet below).
 2. Owner corpus (card #85): real dead-string chords would teach the string,
    not "octaves are ghosts"; also T1 legato.
 3. M7 / detection: a verifier rule for a chord tone an octave from another
@@ -57,7 +54,8 @@ and write the promotion case in PROGRESS; still do not set
 
 ## Next leg, in order
 
-1. Read the six runs above when the queue is done.
+1. Read the four runs above when the queue is done; if n1i-s4 fails, say
+   so in the promotion case (2 of 4).
 2. Model-side bet: arch c (attack features) from n1d's checkpoint or
    n1b-clean with `--octave-sets` synth-only + synth-oct-v2; accept on the
    same four gates.
