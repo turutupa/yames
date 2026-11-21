@@ -18,7 +18,8 @@
   "t1": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.3 --sets synth-v1,techs-v1"},
   "t1b": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.3 --sets synth-v1,techs-v1,egipt-v1"},
   "t1c": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.4 --aug 0.6 --lr 1e-3 --workers 12 --sets synth-v1,techs-v1,egipt-v1 --init t1b"},
-  "t1d": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.4 --aug 0.6 --lr 1e-3 --workers 12 --sets synth-v1,techs-v1,egipt-v1,synth-pl-v1 --init t1c"}
+  "t1d": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.4 --aug 0.6 --lr 1e-3 --workers 12 --sets synth-v1,techs-v1,egipt-v1,synth-pl-v1 --init t1c"},
+  "t1e": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.4 --aug 0.6 --lr 1e-3 --workers 12 --sets synth-v1,techs-v1,egipt-v1,synth-pl-v1 --jitter 0.020 --clean-di 0.25 --init t1d"}
  },
  "note": "Every trainer's --seed defaults to `seed`. A run's data is drawn from (seed + the step its 1000-step block started at, index), so a run that was stopped and resumed sees different windows after the resume than an uninterrupted one. plans/ml/PROGRESS.md says which measured runs were resumed."
 }

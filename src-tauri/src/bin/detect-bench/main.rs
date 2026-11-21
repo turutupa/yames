@@ -38,6 +38,7 @@ usage:
   detect-bench run [--fast | --full] [--chains a,b,..] [--dir <folder>]... [--only <substr>]
                    [--out <dir>] [--notes] [--jobs N] [--no-model]
                    [--check] [--update-baseline] [--baseline <file>] [--allow-other-tech-model]
+                   [--tech-shift-ms <ms> | <chain>=<ms>,..]   (an experiment: the technique window moved)
   detect-bench replay <audio> [--job <sidecar.json>] [--out <dir>] [--no-model]
   detect-bench render <out-dir> [--fast | --full] [--chains a,b,..] [--only <substr>]
   detect-bench cost [--seconds N] [--runtime tract|ort]
@@ -177,6 +178,21 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
     let check = args.flag("--check");
     let update = args.flag("--update-baseline");
     let allow_other_tech_model = args.flag("--allow-other-tech-model");
+    // An experiment: the technique classifier's window moved, for every chain
+    // (`--tech-shift-ms 10`) or some (`di=10,di_gain=10`).
+    let tech_shift_arg = args.value("--tech-shift-ms");
+    let tech_shift: Vec<(Option<String>, f64)> = match &tech_shift_arg {
+        None => Vec::new(),
+        Some(v) => v
+            .split(',')
+            .map(|p| match p.split_once('=') {
+                Some((c, ms)) => ms.trim().parse().map(|ms| (Some(c.trim().to_string()), ms)),
+                None => p.trim().parse().map(|ms| (None, ms)),
+            })
+            .collect::<Result<_, _>>()
+            .map_err(|e| format!("--tech-shift-ms {v}: {e}"))?,
+    };
+    let shift_for = |chain: &str| tech_shift.iter().find(|(c, _)| c.as_deref().is_none_or(|c| c == chain)).map(|s| s.1).unwrap_or(0.0);
     let want_notes = args.flag("--notes");
     let no_model = args.flag("--no-model");
     let jobs: usize = args.value("--jobs").and_then(|v| v.parse().ok()).unwrap_or_else(|| (std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4) / 2).clamp(1, 8));
@@ -233,7 +249,7 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
                         }
                     };
                     let job = job_of(&case.meta);
-                    let out = run_take(&samples, rate, &job, model.as_mut(), &Options { keep_track: false });
+                    let out = run_take(&samples, rate, &job, model.as_mut(), &Options { keep_track: false, tech_shift_ms: shift_for(&case.meta.chain) });
                     let (rows, take) = eval::rows(&case.meta, &out);
                     let mut r = results.lock().unwrap();
                     r.push((i, rows, take));
@@ -263,7 +279,9 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
         "takes": takes.len(),
         "notes": rows.len(),
         "chains": chains,
-        "techniqueModel": eval::describe_technique_model(yames_lib::detect::technique::asked().as_deref(), yames_lib::detect::technique::loaded_bytes()),
+        // a shifted window is not the model's own measurement: never compared as it
+        "techniqueModel": eval::describe_technique_model(yames_lib::detect::technique::asked().as_deref(), yames_lib::detect::technique::loaded_bytes())
+            + &tech_shift_arg.as_ref().map(|v| format!(" (window shifted {v} ms)")).unwrap_or_default(),
         "techniqueRanTakes": takes.iter().filter(|t| t.technique_ran).count(),
         "techniqueFailedNotes": takes.iter().map(|t| t.technique_failed as u64).sum::<u64>(),
         "noteModel": if !has_model { "none".to_string() } else if let Some(p) = yames_lib::detect::candidate::asked() { format!("candidate {p}") } else { "basic-pitch icassp-2022".to_string() },
@@ -439,7 +457,7 @@ fn replay_cmd(mut args: Args) -> Result<ExitCode, String> {
     };
     let (samples, rate) = decode_mono_file(&audio)?;
     let mut loaded = if model::compiled() && !no_model { Some(model::load()?) } else { None };
-    let out = run_take(&samples, rate, &job, loaded.as_mut(), &Options { keep_track: true });
+    let out = run_take(&samples, rate, &job, loaded.as_mut(), &Options { keep_track: true, tech_shift_ms: 0.0 });
     let doc = replay::document(&samples, rate, &job, &out, &audio.display().to_string());
     let out_dir = out_dir.unwrap_or_else(|| audio.parent().unwrap_or(Path::new(".")).to_path_buf());
     std::fs::create_dir_all(&out_dir).map_err(|e| e.to_string())?;
@@ -622,8 +640,8 @@ fn parity(mut args: Args) -> Result<ExitCode, String> {
     for (i, case) in cases.iter().enumerate() {
         let (samples, rate) = audio_of(case)?;
         let job = job_of(&case.meta);
-        let oa = run_take(&samples, rate, &job, Some(&mut a), &Options { keep_track: false });
-        let ob = run_take(&samples, rate, &job, Some(&mut b), &Options { keep_track: false });
+        let oa = run_take(&samples, rate, &job, Some(&mut a), &Options { keep_track: false, tech_shift_ms: 0.0 });
+        let ob = run_take(&samples, rate, &job, Some(&mut b), &Options { keep_track: false, tech_shift_ms: 0.0 });
         ta += oa.cost.model_ms / 1000.0;
         tb += ob.cost.model_ms / 1000.0;
         let (Some(pa), Some(pb)) = (oa.analysis.as_ref(), ob.analysis.as_ref()) else {

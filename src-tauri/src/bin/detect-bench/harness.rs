@@ -158,6 +158,9 @@ pub struct Cost {
 pub struct Options {
     /// Keep the pitch track (the replay tool draws it).
     pub keep_track: bool,
+    /// Move the technique classifier's window this many ms from the start
+    /// the verifier found (`run --tech-shift-ms`, an experiment; 0 normally).
+    pub tech_shift_ms: f64,
 }
 
 pub fn run_take(samples: &[f32], rate: u32, job: &Job, model: Option<&mut Box<dyn NoteModel>>, opts: &Options) -> Outcome {
@@ -206,7 +209,7 @@ pub fn run_take(samples: &[f32], rate: u32, job: &Job, model: Option<&mut Box<dy
     let track_cfg = PitchConfig::guitar();
     if let Some(schedule) = &job.schedule {
         let beats_per_bar = job.beats_per_bar.unwrap_or(4);
-        let mut run = ScheduleRun::new(schedule.clone()).with_lag_correction(true).with_pass_bars(job.pass_bars.clone());
+        let mut run = ScheduleRun::new(schedule.clone()).with_lag_correction(true).with_pass_bars(job.pass_bars.clone()).with_technique_shift_ms(opts.tech_shift_ms);
         if !job.pitches.is_empty() {
             run = run.with_note_pitches(job.pitches.clone()).with_note_details(job.details.clone());
         }

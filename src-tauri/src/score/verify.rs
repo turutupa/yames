@@ -242,8 +242,9 @@ type TechRunner<'a> = &'a mut dyn FnMut(&mut dyn FnMut(&mut dyn crate::detect::t
 /// inside `run` (the classifier's lock); the windows are cut before it.
 ///
 /// `run` is `None` when no classifier is asked for: then nothing here runs,
-/// not even the window cutting.
-fn check_techniques(run: Option<TechRunner<'_>>, notes: &mut [VerifiedNote], verified: &crate::detect::verifier::Verified, audio: &[f32]) -> Option<TechniquePass> {
+/// not even the window cutting. `shift_s` moves every window from the start
+/// found (0 but in a bench experiment).
+fn check_techniques(run: Option<TechRunner<'_>>, notes: &mut [VerifiedNote], verified: &crate::detect::verifier::Verified, audio: &[f32], shift_s: f64) -> Option<TechniquePass> {
     use crate::detect::technique::{answer, window_at, Answer};
     let run = run?;
     let started = std::time::Instant::now();
@@ -252,7 +253,7 @@ fn check_techniques(run: Option<TechRunner<'_>>, notes: &mut [VerifiedNote], ver
         .zip(&verified.verdicts)
         .enumerate()
         .filter(|(_, (n, _))| n.kind.is_legato() && n.heard == Heard::Yes)
-        .filter_map(|(i, (_, v))| Some((i, window_at(audio, v.t? + verified.lag))))
+        .filter_map(|(i, (_, v))| Some((i, window_at(audio, v.t? + verified.lag + shift_s))))
         .collect();
     let answers = run(&mut |m| windows.iter().map(|(_, w)| m.classify(w)).collect())?;
     let mut failed = 0u32;
@@ -286,6 +287,14 @@ impl ScheduleRun {
         self
     }
 
+    /// Move the technique classifier's window `ms` from the start the
+    /// verifier found. A bench experiment only (`detect-bench run
+    /// --tech-shift-ms`); the app never calls it.
+    pub fn with_technique_shift_ms(mut self, ms: f64) -> Self {
+        self.technique_shift_s = ms / 1000.0;
+        self
+    }
+
     /// Where the technique classifier's window was put for each of
     /// `verifier`'s notes, seconds into the Take's audio (the onset the
     /// window is cut around, `technique::window_at`), as
@@ -297,7 +306,7 @@ impl ScheduleRun {
         expected
             .iter()
             .zip(&verifier.notes)
-            .map(|((e, _, _), n)| n.deviation_ms.map(|d| e.t + d / 1000.0 + verifier.lag_ms / 1000.0))
+            .map(|((e, _, _), n)| n.deviation_ms.map(|d| e.t + d / 1000.0 + verifier.lag_ms / 1000.0 + self.technique_shift_s))
             .collect()
     }
 
@@ -427,7 +436,7 @@ impl ScheduleRun {
             });
         }
         let rule_ms = started.elapsed().as_secs_f64() * 1000.0;
-        let technique = check_techniques(technique, &mut notes, &verified, &analysis.audio);
+        let technique = check_techniques(technique, &mut notes, &verified, &analysis.audio, self.technique_shift_s);
         for n in notes.iter().filter(|n| n.played_picked == Some(true)) {
             if let Some(t) = tallies.get_mut(&n.kind) {
                 t.picked += 1;
@@ -718,7 +727,7 @@ mod tests {
             attacks: vec![],
         };
         let mut model = Fake(vec![]);
-        let pass = check_techniques(Some(&mut |job| Some(job(&mut model))), &mut notes, &verified, audio.samples).expect("it ran");
+        let pass = check_techniques(Some(&mut |job| Some(job(&mut model))), &mut notes, &verified, audio.samples, 0.0).expect("it ran");
         assert_eq!((pass.asked, pass.failed), (2, 0));
         assert_eq!(model.0.len(), 2);
         let got: Vec<Option<bool>> = notes.iter().map(|n| n.played_picked).collect();
@@ -758,7 +767,7 @@ mod tests {
     fn without_a_classifier_nothing_is_cut_or_changed() {
         let mut notes = vec![note(NoteKind::Hammer, Heard::Yes)];
         let verified = Verified { verdicts: vec![verdict(Some(1.0), Heard::Yes)], lag: 0.010, attacks: vec![] };
-        assert!(check_techniques(None, &mut notes, &verified, &[0.0; 100]).is_none());
+        assert!(check_techniques(None, &mut notes, &verified, &[0.0; 100], 0.0).is_none());
         assert_eq!(notes[0].played_picked, None);
     }
 
@@ -778,7 +787,7 @@ mod tests {
         // asked at 1.000 s on the grid, 10 ms of lag: 1.010 s into the audio
         let verified = Verified { verdicts: vec![verdict(Some(1.0), Heard::Yes)], lag: 0.010, attacks: vec![] };
         let mut model = Fake(vec![]);
-        check_techniques(Some(&mut |job| Some(job(&mut model))), &mut notes, &verified, &analysis.audio).expect("it ran");
+        check_techniques(Some(&mut |job| Some(job(&mut model))), &mut notes, &verified, &analysis.audio, 0.0).expect("it ran");
         let w = &model.0[0];
         // the loudest of 1 ms (a cycle) from `at`
         let ms = |x: f64| (x * crate::detect::model::MODEL_RATE as f64 / 1000.0).round() as usize;
@@ -904,6 +913,26 @@ mod tests {
             let written_in_audio = 0.5 + first.0.note_id as f64 * 0.25 - start_ms / 1000.0;
             let want = written_in_audio + first.0.deviation_ms.unwrap() / 1000.0 + r.lag_ms / 1000.0;
             assert!((first.1.unwrap() - want).abs() < 1e-9, "{:?} against {want}", first.1);
+        }
+    }
+
+    #[test]
+    fn a_bench_shift_moves_the_window_and_the_time_reported_together() {
+        let (run, report, samples, analysis) = a_take_with_hammer_ons();
+        let audio = TakeAudio { samples: &samples, rate: crate::detect::model::MODEL_RATE, start_ms: 0.0, detection_delay_ms: 0.0 };
+        let cut = |run: &ScheduleRun| {
+            let mut model = Fake(vec![]);
+            let r = run.verify_analysed_with(&report, &audio, &analysis, Some(&mut |job| Some(job(&mut model))));
+            let times = run.technique_window_times(&report, &audio, &r);
+            (model.0.iter().map(|w| w[PRE]).collect::<Vec<f32>>(), times)
+        };
+        let (plain, at) = cut(&run);
+        let (moved, at_moved) = cut(&run.clone().with_technique_shift_ms(10.0));
+        let ten = (0.010 * crate::detect::model::MODEL_RATE as f64).round() as f32;
+        assert!(!plain.is_empty());
+        assert!(plain.iter().zip(&moved).all(|(a, b)| (b - a - ten).abs() <= 1.0), "{plain:?} -> {moved:?}");
+        for (a, b) in at.iter().zip(&at_moved) {
+            assert_eq!(a.map(|a| ((a + 0.010) * 1e9).round()), b.map(|b| (b * 1e9).round()));
         }
     }
 
