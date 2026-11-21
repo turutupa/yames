@@ -396,7 +396,7 @@ export function isFinisherJam(step: PlanStep): boolean {
  * nothing else to end on), or the player's finisher already there. A review,
  * the edge block, an exercise the player added: never.
  */
-export function finisherSlotOf(plan: Pick<SessionPlan, "minutes" | "steps">): number {
+export function finisherSlotOf(plan: { minutes: number; steps: readonly PlanStep[] }): number {
   if (plan.minutes < FINISHER_MINUTES || plan.steps.length === 0) return -1;
   const at = plan.steps.length - 1;
   const last = plan.steps[at];

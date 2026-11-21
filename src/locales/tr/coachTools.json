@@ -38,6 +38,7 @@
       "undoMakeExerciseDoing": "Alıştırmalarım'dan geri çıkarılıyor…",
       "makeFinisher": "{{jam}} bugünün kapanışı: oturumunun son bölümü, notlanmaz.",
       "makeFinisherShort": "{{jam}} bugünün kapanışı. Bugün {{minutes}} dakika, kapanış ise {{slot}} dakikada gelir: çalmak için {{slot}} dakikayı seç.",
+      "makeFinisherNoSlot": "{{jam}} bugünün kapanışı. Bugünün planı grupla bitmiyor ve kapanış yalnızca grubun yerini alır: asla bir tekrarın, bir tempo zorlamanın ya da senin eklediğin bir alıştırmanın yerini almaz.",
       "makeFinisherDoing": "{{jam}} bugünün kapanışı yapılıyor…",
       "undoMakeFinisher": "Bugünün kapanışı eski haline döndü.",
       "undoMakeFinisherDoing": "Bugünün kapanışı geri konuyor…"
@@ -76,6 +77,10 @@
       "undoMakeExercise": "Alıştırmalarım'dan geri çıkar",
       "makeFinisher": "“{{jam}}” jam’ini bugünün kapanışı yap: bugünkü oturumun son bölümü, notlanmaz",
       "makeFinisherReplaces": "“{{jam}}” jam’ini {{before}} yerine bugünün kapanışı yap: bugünkü oturumun son bölümü, notlanmaz",
+      "makeFinisherShort": "“{{jam}}” jam’ini bugünün kapanışı yap: notlanmaz ve {{slot}} dakikada gelir (bugün {{minutes}} dakika)",
+      "makeFinisherShortReplaces": "“{{jam}}” jam’ini {{before}} yerine bugünün kapanışı yap: notlanmaz ve {{slot}} dakikada gelir (bugün {{minutes}} dakika)",
+      "makeFinisherNoSlot": "“{{jam}}” jam’ini bugünün kapanışı yap: notlanmaz ve plan grupla bittiğinde çalınır (bugünün planı grupla bitmiyor)",
+      "makeFinisherNoSlotReplaces": "“{{jam}}” jam’ini {{before}} yerine bugünün kapanışı yap: notlanmaz ve plan grupla bittiğinde çalınır (bugünün planı grupla bitmiyor)",
       "undoMakeFinisher": "Bugünün kapanışını eski haline getir"
     },
     "stops": {
@@ -233,12 +238,14 @@
       },
       "finisher": {
         "noJam": "Hangi jam olduğunu söyle ya da önce Jam'de birini aç.",
+        "draft": "Önce bu jam'i kaydet.",
+        "unsaved": "Önce bu jam'deki değişiklikleri kaydet.",
         "already": "{{jam}} zaten bugünün kapanışı.",
-        "unreadable": "Bugünün kapanışı az önce okunamadı, bu yüzden hiçbir şey değişmedi.",
+        "unreadable": "Bugünün kapanışı okunamadı, bu yüzden hiçbir şey değişmedi.",
         "failed": "Bugünün kapanışı az önce kaydedilemedi, bu yüzden hiçbir şey değişmedi.",
         "undo": {
           "gone": "Bugünün kapanışı o zamandan beri değişti, bu yüzden olduğu gibi bırakıldı.",
-          "unreadable": "Bugünün kapanışı az önce okunamadı, bu yüzden hiçbir şey geri konmadı.",
+          "unreadable": "Bugünün kapanışı okunamadı, bu yüzden hiçbir şey geri konmadı.",
           "failed": "Bugünün kapanışı az önce kaydedilemedi, bu yüzden olduğu gibi duruyor."
         }
       }

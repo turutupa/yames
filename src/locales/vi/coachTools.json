@@ -38,6 +38,7 @@
       "undoMakeExerciseDoing": "Đang gỡ khỏi Bài của tôi…",
       "makeFinisher": "{{jam}} là phần kết hôm nay: phần cuối của buổi tập, không chấm.",
       "makeFinisherShort": "{{jam}} là phần kết hôm nay. Hôm nay tập {{minutes}} phút, và phần kết có ở mốc {{slot}} phút: chọn {{slot}} phút để chơi nó.",
+      "makeFinisherNoSlot": "{{jam}} là phần kết hôm nay. Kế hoạch hôm nay không kết thúc bằng ban nhạc, và phần kết chỉ thế chỗ của ban nhạc: không bao giờ thế chỗ một bài ôn tập, một bài đẩy tempo hay một bài bạn đã thêm.",
       "makeFinisherDoing": "Đang đặt {{jam}} làm phần kết hôm nay…",
       "undoMakeFinisher": "Phần kết hôm nay đã về như cũ.",
       "undoMakeFinisherDoing": "Đang trả phần kết hôm nay về như cũ…"
@@ -76,6 +77,10 @@
       "undoMakeExercise": "Gỡ khỏi Bài của tôi",
       "makeFinisher": "Đặt {{jam}} làm phần kết hôm nay: phần cuối của buổi tập hôm nay, không chấm",
       "makeFinisherReplaces": "Đặt {{jam}} làm phần kết hôm nay thay cho {{before}}: phần cuối của buổi tập hôm nay, không chấm",
+      "makeFinisherShort": "Đặt {{jam}} làm phần kết hôm nay: không chấm, và nó có ở mốc {{slot}} phút (hôm nay {{minutes}} phút)",
+      "makeFinisherShortReplaces": "Đặt {{jam}} làm phần kết hôm nay thay cho {{before}}: không chấm, và nó có ở mốc {{slot}} phút (hôm nay {{minutes}} phút)",
+      "makeFinisherNoSlot": "Đặt {{jam}} làm phần kết hôm nay: không chấm, và nó chơi khi kế hoạch kết thúc bằng ban nhạc (kế hoạch hôm nay thì không)",
+      "makeFinisherNoSlotReplaces": "Đặt {{jam}} làm phần kết hôm nay thay cho {{before}}: không chấm, và nó chơi khi kế hoạch kết thúc bằng ban nhạc (kế hoạch hôm nay thì không)",
       "undoMakeFinisher": "Trả phần kết hôm nay về như cũ"
     },
     "stops": {
@@ -233,12 +238,14 @@
       },
       "finisher": {
         "noJam": "Hãy nói jam nào, hoặc mở một jam ở Jam trước.",
+        "draft": "Hãy lưu jam này trước.",
+        "unsaved": "Hãy lưu các thay đổi của jam này trước.",
         "already": "{{jam}} đã là phần kết hôm nay rồi.",
-        "unreadable": "Lúc này không đọc được phần kết hôm nay, nên chưa đổi gì cả.",
+        "unreadable": "Không đọc được phần kết hôm nay, nên chưa đổi gì cả.",
         "failed": "Lúc này không lưu được phần kết hôm nay, nên chưa đổi gì cả.",
         "undo": {
           "gone": "Phần kết hôm nay đã thay đổi từ đó, nên được giữ nguyên.",
-          "unreadable": "Lúc này không đọc được phần kết hôm nay, nên chưa trả lại gì cả.",
+          "unreadable": "Không đọc được phần kết hôm nay, nên chưa trả lại gì cả.",
           "failed": "Lúc này không lưu được phần kết hôm nay, nên nó giữ nguyên như hiện tại."
         }
       }

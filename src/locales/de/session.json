@@ -129,6 +129,8 @@
       "chosenLeftOutGraded_other": "{{count}} Übungen, die du hinzugefügt hast, haben nicht Platz gefunden: Eine Session spielt höchstens {{max}} Übungen, und deine Pfade belegen heute {{taken}} davon. Mehr Minuten schaffen keinen Platz; nimm eine in Meine Übungen heraus.",
       "chosenUnbuilt": "{{count}} Übung, die du für heute hinzugefügt hast, lässt sich nicht mehr bauen und bleibt deshalb draußen.",
       "chosenUnbuilt_other": "{{count}} Übungen, die du für heute hinzugefügt hast, lassen sich nicht mehr bauen und bleiben deshalb draußen.",
+      "finisherShort": "{{jam}}, der heutige Abschluss, kommt bei {{slot}} Minuten: Wähle {{slot}}, um ihn zu spielen.",
+      "finisherNoSlot": "{{jam}}, der heutige Abschluss, ist nicht in diesem Plan: Ein Abschluss nimmt am Ende den Platz der Band ein, nie eine Wiederholung, eine Tempo-Steigerung oder eine Übung, die du hinzugefügt hast.",
       "reason": {
         "firstEver": "Deine erste. Bleib genau auf dem Klick; das Tempo kommt später.",
         "newExercise": "Neu für dich. Langsam angehen und sauber bleiben.",

@@ -38,6 +38,7 @@
       "undoMakeExerciseDoing": "正在把它从我的练习中移除…",
       "makeFinisher": "{{jam}}已成为今天的收尾：这次练习的最后一部分，不评分。",
       "makeFinisherShort": "{{jam}}已成为今天的收尾。今天是{{minutes}}分钟，而收尾出现在{{slot}}分钟：选{{slot}}分钟才能弹它。",
+      "makeFinisherNoSlot": "{{jam}}已成为今天的收尾。今天的计划不以乐队收尾，而收尾只会取代乐队的位置：绝不会取代复习、提速或你自己添加的练习。",
       "makeFinisherDoing": "正在把{{jam}}设为今天的收尾…",
       "undoMakeFinisher": "今天的收尾已恢复原样。",
       "undoMakeFinisherDoing": "正在恢复今天的收尾…"
@@ -76,6 +77,10 @@
       "undoMakeExercise": "把它从我的练习中移除",
       "makeFinisher": "把{{jam}}设为今天的收尾：今天这次练习的最后一部分，不评分",
       "makeFinisherReplaces": "把{{jam}}设为今天的收尾，取代{{before}}：今天这次练习的最后一部分，不评分",
+      "makeFinisherShort": "把{{jam}}设为今天的收尾：不评分，出现在{{slot}}分钟（今天是{{minutes}}分钟）",
+      "makeFinisherShortReplaces": "把{{jam}}设为今天的收尾，取代{{before}}：不评分，出现在{{slot}}分钟（今天是{{minutes}}分钟）",
+      "makeFinisherNoSlot": "把{{jam}}设为今天的收尾：不评分，计划以乐队收尾时才会弹（今天的计划不是）",
+      "makeFinisherNoSlotReplaces": "把{{jam}}设为今天的收尾，取代{{before}}：不评分，计划以乐队收尾时才会弹（今天的计划不是）",
       "undoMakeFinisher": "把今天的收尾恢复原样"
     },
     "stops": {
@@ -233,12 +238,14 @@
       },
       "finisher": {
         "noJam": "说出是哪个即兴伴奏，或先在即兴伴奏页打开一个。",
+        "draft": "先保存这个即兴伴奏。",
+        "unsaved": "先保存对这个即兴伴奏的修改。",
         "already": "{{jam}}已经是今天的收尾了。",
-        "unreadable": "刚才读不了今天的收尾，所以什么也没改。",
+        "unreadable": "读不了今天的收尾，所以什么也没改。",
         "failed": "刚才保存不了今天的收尾，所以什么也没改。",
         "undo": {
           "gone": "今天的收尾后来变了，所以保持原样。",
-          "unreadable": "刚才读不了今天的收尾，所以什么也没恢复。",
+          "unreadable": "读不了今天的收尾，所以什么也没恢复。",
           "failed": "刚才保存不了今天的收尾，所以它保持原样。"
         }
       }

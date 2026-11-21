@@ -129,6 +129,8 @@
       "chosenLeftOutGraded_other": "{{count}} oefeningen die je toevoegde pasten niet: een sessie speelt hoogstens {{max}} oefeningen, en je paden nemen er vandaag {{taken}} in beslag. Meer minuten maken geen plek vrij; haal er een weg in Mijn oefeningen.",
       "chosenUnbuilt":"{{count}} oefening die je voor vandaag toevoegde kan niet meer worden gemaakt en blijft dus weg.",
       "chosenUnbuilt_other": "{{count}} oefeningen die je voor vandaag toevoegde kunnen niet meer worden gemaakt en blijven dus weg.",
+      "finisherShort": "{{jam}}, de afsluiter van vandaag, komt bij {{slot}} minuten: kies {{slot}} om hem te spelen.",
+      "finisherNoSlot": "{{jam}}, de afsluiter van vandaag, zit niet in dit plan: een afsluiter neemt aan het eind de plek van de band in, nooit een herhaling, een tempo-opvoering of een oefening die je toevoegde.",
       "reason": {
         "firstEver": "Je eerste. Zit precies op de klik; snelheid komt later.",
         "newExercise": "Nieuw voor je. Rustig aan en houd het schoon.",

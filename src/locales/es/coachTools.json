@@ -38,6 +38,7 @@
       "undoMakeExerciseDoing": "Quitándolo de Mis ejercicios…",
       "makeFinisher": "{{jam}} es el cierre de hoy: la última parte de tu sesión, sin nota.",
       "makeFinisherShort": "{{jam}} es el cierre de hoy. Hoy son {{minutes}} minutos, y un cierre llega a los {{slot}}: elige {{slot}} minutos para tocarlo.",
+      "makeFinisherNoSlot": "{{jam}} es el cierre de hoy. El plan de hoy no termina con la banda, y un cierre solo ocupa el lugar de la banda: nunca un repaso, una subida de tempo ni un ejercicio que añadiste.",
       "makeFinisherDoing": "Haciendo de {{jam}} el cierre de hoy…",
       "undoMakeFinisher": "El cierre de hoy vuelve a ser el de antes.",
       "undoMakeFinisherDoing": "Devolviendo el cierre de hoy…"
@@ -76,6 +77,10 @@
       "undoMakeExercise": "Quítalo de Mis ejercicios",
       "makeFinisher": "Haz de {{jam}} el cierre de hoy: la última parte de la sesión de hoy, sin nota",
       "makeFinisherReplaces": "Haz de {{jam}} el cierre de hoy en lugar de {{before}}: la última parte de la sesión de hoy, sin nota",
+      "makeFinisherShort": "Haz de {{jam}} el cierre de hoy: sin nota, y llega a los {{slot}} minutos (hoy son {{minutes}})",
+      "makeFinisherShortReplaces": "Haz de {{jam}} el cierre de hoy en lugar de {{before}}: sin nota, y llega a los {{slot}} minutos (hoy son {{minutes}})",
+      "makeFinisherNoSlot": "Haz de {{jam}} el cierre de hoy: sin nota, y suena cuando el plan termina con la banda (el de hoy no)",
+      "makeFinisherNoSlotReplaces": "Haz de {{jam}} el cierre de hoy en lugar de {{before}}: sin nota, y suena cuando el plan termina con la banda (el de hoy no)",
       "undoMakeFinisher": "Deja el cierre de hoy como estaba"
     },
     "stops": {
@@ -235,12 +240,14 @@
       },
       "finisher": {
         "noJam": "Di qué jam, o abre antes uno en Jam.",
+        "draft": "Guarda este jam primero.",
+        "unsaved": "Guarda primero los cambios de este jam.",
         "already": "{{jam}} ya es el cierre de hoy.",
-        "unreadable": "No se pudo leer el cierre de hoy ahora mismo, así que no se cambió nada.",
+        "unreadable": "No se pudo leer el cierre de hoy, así que no se cambió nada.",
         "failed": "No se pudo guardar el cierre de hoy ahora mismo, así que no se cambió nada.",
         "undo": {
           "gone": "El cierre de hoy ha cambiado desde entonces, así que se dejó como está.",
-          "unreadable": "No se pudo leer el cierre de hoy ahora mismo, así que no se devolvió nada.",
+          "unreadable": "No se pudo leer el cierre de hoy, así que no se devolvió nada.",
           "failed": "No se pudo guardar el cierre de hoy ahora mismo, así que se queda como está."
         }
       }

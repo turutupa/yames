@@ -129,6 +129,8 @@
       "chosenLeftOutGraded_other": "Eklediğin {{count}} alıştırma sığmadı: bir oturum en fazla {{max}} alıştırma çalar ve Yolların bugün bunlardan {{taken}} tanesini alıyor. Daha fazla dakika yer açmaz; Alıştırmalarım'dan birini çıkar.",
       "chosenUnbuilt": "Bugün için eklediğin {{count}} alıştırma artık oluşturulamıyor, o yüzden dışarıda bırakıldı.",
       "chosenUnbuilt_other": "Bugün için eklediğin {{count}} alıştırma artık oluşturulamıyor, o yüzden dışarıda bırakıldı.",
+      "finisherShort": "{{jam}}, bugünün kapanışı, {{slot}} dakikada gelir: çalmak için {{slot}} dakikayı seç.",
+      "finisherNoSlot": "{{jam}}, bugünün kapanışı, bu planda yok: kapanış sonda yalnızca grubun yerini alır, asla bir tekrarın, bir tempo zorlamanın ya da senin eklediğin bir alıştırmanın yerini almaz.",
       "reason": {
         "firstEver": "İlkin. Kliğe tam otur; hız sonra gelir.",
         "newExercise": "Senin için yeni. Yavaş al ve temiz tut.",
