@@ -304,6 +304,8 @@
       "notesLabel": "{{n}} 個音，第 {{from}} 到 {{to}} 琴格",
       "openPaths": "開啟路線",
       "undoLeft": "離開加入它的那個畫面時，復原就失效了。要移除它，請在路線裡的我的練習中點「移除」。",
+      "hearIt": "聽一聽",
+      "hearStop": "停止",
       "chip": {
         "fret": "第 {{fret}} 琴格",
         "bars": "{{count}} 小節",

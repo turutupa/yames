@@ -304,6 +304,8 @@
       "notesLabel": "{{n}} noten, fret {{from}} tot {{to}}",
       "openPaths": "Leerpaden openen",
       "undoLeft": "Het Ongedaan maken is verlopen toen je het scherm verliet waarop dit is toegevoegd. Om het te verwijderen gebruik je Verwijderen bij Mijn oefeningen in Leerpaden.",
+      "hearIt": "Beluisteren",
+      "hearStop": "Stoppen",
       "chip": {
         "fret": "Fret {{fret}}",
         "bars": "{{count}} maat",

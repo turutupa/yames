@@ -304,6 +304,8 @@
       "notesLabel": "{{n}} nốt, phím {{from}} đến {{to}}",
       "openPaths": "Mở Lộ trình",
       "undoLeft": "Hoàn tác đã hết hiệu lực khi bạn rời màn hình nơi bài này được thêm. Để gỡ bài này ra, hãy dùng Xóa trong Bài của tôi, ở Lộ trình.",
+      "hearIt": "Nghe thử",
+      "hearStop": "Dừng",
       "chip": {
         "fret": "Phím {{fret}}",
         "bars": "{{count}} ô nhịp",

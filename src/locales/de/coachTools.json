@@ -304,6 +304,8 @@
       "notesLabel": "{{n}} Töne, Bund {{from}} bis {{to}}",
       "openPaths": "Pfade öffnen",
       "undoLeft": "Das Rückgängig endete, als du den Bildschirm verlassen hast, auf dem das hinzugefügt wurde. Zum Herausnehmen nutze Entfernen in Meine Übungen unter Pfade.",
+      "hearIt": "Anhören",
+      "hearStop": "Stopp",
       "chip": {
         "fret": "Bund {{fret}}",
         "bars": "{{count}} Takt",

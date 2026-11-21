@@ -306,6 +306,8 @@
       "notesLabel": "{{n}} notes, cases {{from}} à {{to}}",
       "openPaths": "Ouvrir Parcours",
       "undoLeft": "L'annulation a pris fin quand tu as quitté l'écran où cela a été ajouté. Pour le retirer, utilise Retirer dans Mes exercices, sous Parcours.",
+      "hearIt": "L'écouter",
+      "hearStop": "Arrêter",
       "chip": {
         "fret": "Case {{fret}}",
         "bars": "{{count}} mesure",

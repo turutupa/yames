@@ -304,6 +304,8 @@
       "notesLabel": "{{n}} nota, {{from}}. ile {{to}}. perde arası",
       "openPaths": "Yolları aç",
       "undoLeft": "Geri al, bunun eklendiği ekrandan ayrıldığında sona erdi. Çıkarmak için Yollar'daki Alıştırmalarım'da Kaldır'ı kullan.",
+      "hearIt": "Dinle",
+      "hearStop": "Durdur",
       "chip": {
         "fret": "{{fret}}. perde",
         "bars": "{{count}} ölçü",

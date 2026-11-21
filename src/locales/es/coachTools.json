@@ -306,6 +306,8 @@
       "notesLabel": "{{n}} notas, trastes {{from}} a {{to}}",
       "openPaths": "Abrir Rutas",
       "undoLeft": "El Deshacer terminó al salir de la pantalla en la que se añadió. Para quitarlo, usa Quitar en Mis ejercicios, en Rutas.",
+      "hearIt": "Escúchalo",
+      "hearStop": "Parar",
       "chip": {
         "fret": "Traste {{fret}}",
         "bars": "{{count}} compás",

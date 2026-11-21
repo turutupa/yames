@@ -306,6 +306,8 @@
       "notesLabel": "{{n}} notas, casas {{from}} a {{to}}",
       "openPaths": "Abrir Trilhas",
       "undoLeft": "O Desfazer terminou quando você saiu da tela em que isto foi adicionado. Para tirar, use Remover em Meus exercícios, em Trilhas.",
+      "hearIt": "Ouvir",
+      "hearStop": "Parar",
       "chip": {
         "fret": "Casa {{fret}}",
         "bars": "{{count}} compasso",
