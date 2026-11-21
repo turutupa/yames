@@ -14,7 +14,9 @@ import {
   ASK_EXCHANGE_TOKENS,
   ASK_PREFIX_TOKENS,
   MODEL_LANGS,
+  PROSE_ENABLED,
   __resetModelForTests,
+  __setProseEnabledForTests,
   askChoicePrefix,
   askModelChoice,
   asksUseModel,
@@ -24,9 +26,16 @@ import {
   fitContext,
   modelLangOn,
   noteChoiceTime,
+  noteProseBackend,
+  noteProseTime,
+  proseEnabled,
+  proseOffered,
+  proseRequest,
+  proseUsesModel,
   readChoice,
   type GateCaps,
 } from "./model";
+import { PROSE_GRAMMAR } from "./proseGrammar";
 import type { ChoiceFacts } from "./choicePrompt";
 
 beforeEach(() => __resetModelForTests());
@@ -54,7 +63,7 @@ describe("the switch", () => {
 });
 
 describe("the budgets (DESIGN 5.5)", () => {
-  it("prefix within CHOICE_PREFIX_TOKENS (1100 since the choice prompt's fixes), byte-identical turn to turn; output 48; deadline 8 s", () => {
+  it("prefix within CHOICE_PREFIX_TOKENS (1150 + 300 since leg c3c), byte-identical turn to turn; output 48; deadline 8 s", () => {
     const a = choiceRequest("slower please", FACTS, 1);
     const b = choiceRequest("what is a clean tempo", { ...FACTS, screen: "today" }, 2, "slower please");
     expect(a.prefix).toBe(b.prefix);
@@ -198,5 +207,48 @@ describe("askModelChoice, against the typed mock", () => {
     }
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
+  });
+});
+
+describe("prose as shipped (c3cc): off", () => {
+  const GPU: GateCaps = { modelResident: true, backend: "vulkan" };
+  it("PROSE_ENABLED is false, and neither gate says yes anywhere", () => {
+    expect(PROSE_ENABLED).toBe(false);
+    expect(proseEnabled()).toBe(false);
+    noteProseBackend("vulkan");
+    for (const lang of ["en", "en-GB", "de"]) {
+      expect(proseUsesModel(GPU, "standard", lang, false)).toBe(false);
+      expect(proseUsesModel(GPU, "full", lang, false, { medianMs: 100 })).toBe(false);
+      expect(proseOffered(lang)).toBe(false);
+    }
+  });
+});
+
+describe("the prose gate (c3cb), with prose switched on for the test", () => {
+  const GPU: GateCaps = { modelResident: true, backend: "vulkan" };
+  beforeEach(() => __setProseEnabledForTests(true));
+  it("English, a model resident, not Off", () => {
+    expect(proseUsesModel(GPU, "standard", "en", false)).toBe(true);
+    expect(proseUsesModel(GPU, "off", "en", false)).toBe(false);
+    expect(proseUsesModel(GPU, "standard", "de", false)).toBe(false);
+  });
+  it("never on a CPU build (review M3c)", () => {
+    expect(proseUsesModel({ modelResident: true, backend: "cpu" }, "standard", "en", false)).toBe(false);
+    noteProseBackend("cpu");
+    expect(proseOffered("en")).toBe(false);
+    noteProseBackend("vulkan");
+    expect(proseOffered("en")).toBe(true);
+    expect(proseOffered("de")).toBe(false);
+  });
+  it("one slow call does not turn prose off; the median of three does (review L4)", () => {
+    noteProseTime(ASK_DEADLINE_MS + 1);
+    expect(proseUsesModel(GPU, "standard", "en", false)).toBe(true);
+    noteProseTime(ASK_DEADLINE_MS + 1);
+    noteProseTime(900);
+    expect(proseUsesModel(GPU, "standard", "en", false)).toBe(false);
+    expect(proseOffered("en")).toBe(false);
+  });
+  it("the request carries the prose grammar", () => {
+    expect(proseRequest("how do I relax", null, 7, 5000).grammar).toBe(PROSE_GRAMMAR);
   });
 });

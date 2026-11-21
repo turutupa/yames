@@ -63,6 +63,9 @@ describe("the help set", () => {
     const w = (id: HelpId) => words(helpKey(id)) as string;
     expect(w("screen.modelSelector")).not.toMatch(/downloads or loads until/);
     expect(w("screen.modelSelector")).toMatch(/loads by itself after the app starts, never during a Take/);
+    // c3cc: Ask's prose ships off, so the help line promises no reply in the model's words.
+    expect(w("screen.modelSelector")).not.toMatch(/general advice|gets a reply/);
+    expect(w("screen.modelSelector")).toMatch(/Ask still answers from the app's own rules/);
     expect(w("screen.progress")).toMatch(/in the tools and in Sessions/);
     expect(w("screen.progress")).toMatch(/milestone/);
     expect(w("word.passMark")).toMatch(/every one it could measure/);

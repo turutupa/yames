@@ -19,7 +19,7 @@
         "jam": "Jam is a band that plays a form while you play over it, and it is never graded. Choose a vibe, the feel, the form and the chords; the practice tools can drop the band out for a few bars, trade bars with you, or raise the tempo each time round.",
         "songs": "Songs opens a Guitar Pro or MusicXML file and shows its tab, keeps time and follows where you are. Choose your part, the bars and the speed, loop a stretch, and set who you hear. The file stays on this device.",
         "settings": "Settings holds the app's choices: General, Practice (including whether your playing is graded), Devices for the audio input, Practice Coach, Appearance, the tools, Songs, Hotkeys and more. Ask is not open there.",
-        "modelSelector": "The coach model chooses whether a language model runs on this computer: Off keeps the coach on its own rules, and Standard or Studio is a model that needs a Download first. Nothing downloads until you press Download; a model you chose loads by itself after the app starts, never during a Take, and stays loaded until you choose Off or another one. With a model loaded, a typed question nothing else here answers gets a reply in its own words, marked as general advice.",
+        "modelSelector": "The coach model chooses whether a language model runs on this computer: Off keeps the coach on its own rules, and Standard or Studio is a model that needs a Download first. Nothing downloads until you press Download; a model you chose loads by itself after the app starts, never during a Take, and stays loaded until you choose Off or another one. With a model loaded, the note after a Take and the summary after a session may be put in its own words, and in English so may the tips while you play; Ask still answers from the app's own rules.",
         "ask": "Ask answers questions about this screen, your Takes and your Paths, from what the app measured and what the Paths say; a chip asks a question in one press. Typed commands such as \"slower\" or \"open Progress\" are carried out, or offered for one press. The Notebook tab keeps what the coach has noticed and your goal."
       },
       "word": {
@@ -57,15 +57,12 @@
       "empty": {
         "local": "Type a question and the app answers from your Takes, your Paths and its own help, with no model needed. Or tap a question below.",
         "phone": "Type a question and the app answers from your Takes, your Paths and its own help. Or tap a question below.",
-        "search": "Type a question and the app searches your Paths for it. Tap a question below for your Takes and this screen.",
-        "searchLoading": "Type a question and the app searches your Paths for it now; tap a question below for your Takes and this screen. The model you chose is getting ready; once it is, it adds general advice in its own words, labelled as such.",
-        "searchModel": "Type a question and the app searches your Paths for it; what they don't answer, the model on this computer answers in its own words, labelled as general advice. Tap a question below for your Takes and this screen."
+        "search": "Type a question and the app searches your Paths for it. Tap a question below for your Takes and this screen."
       },
       "reply": {
         "local": "Nothing in your Takes, your Paths or the app's help answers that. With a model on, chosen at the foot of this panel, it could answer in its own words.",
         "phone": "Nothing in your Takes, your Paths or the app's help answers that.",
-        "search": "Nothing in your Paths answers that.",
-        "searchLocal": "Nothing in your Paths answers that. With a model on, chosen at the foot of this panel, it could answer in its own words."
+        "search": "Nothing in your Paths answers that."
       },
       "footer": {
         "local": "Answers from your Takes and Paths. Nothing you type leaves this computer.",

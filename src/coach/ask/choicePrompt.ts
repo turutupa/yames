@@ -35,8 +35,12 @@ import { ONE_OF } from "./grammar";
  * at most 1400. Worst case of a turn, by `estimateTokens`: ~100 of Rust's
  * system text and ChatML, 1400 prefix, 450 context, ~150 question, 96 answer
  * (a prose one; a choice is 48): ~2,200 of the 4,096 window.
+ *
+ * Leg c3c: 1150. The "advice" answer's line costs ~22 (the tools and format
+ * measured 1125 with it), and the room left is about one more tool's line.
+ * The cards' share is unchanged.
  */
-export const CHOICE_TOOLS_TOKENS = 1100;
+export const CHOICE_TOOLS_TOKENS = 1150;
 /**
  * The "Cards:" section of the prefix (leg c3int). The seven cards take 245;
  * a one-line card costs ~18, so about three more fit. Past that, every card
@@ -151,6 +155,7 @@ export function choicePrefix(
     ...(cards.length > 0 ? ['{"card":ID,"args":{...}} when a card below answers it'] : []),
     '{"answer":"which"} if it could mean two different things, as when "Paths these words name" lists two or more',
     '{"answer":"yours"} for recording, deleting, grading, grades, microphone, devices, the model, unfollowing: the player\'s own',
+    '{"answer":"advice"} for a general technique or practice question no card or tool answers',
     '{"answer":"none"} for anything else, and for a tool that is not in "Tools here"',
     "",
     "Tools:",

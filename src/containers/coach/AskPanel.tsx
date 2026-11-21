@@ -17,6 +17,9 @@ import { pressSource } from "./askSources";
 import { askCardChips, askUngradedHere, withinChipCap } from "./askCards";
 import { isEnglish, typedRuleAnswerer } from "./askAnswerers";
 import { askEmptyKey } from "./askEmpty";
+import { noteProseBackend, proseOffered } from "../../coach/ask/model";
+import { getCoachCapabilities } from "../../ipc";
+import type { CoachModelState } from "../../hooks/coachLoader";
 import { askToolChips, noKeyRepeat, onePress, pressChip } from "./askTools";
 import { lineText } from "./toolWords";
 import "../../styles/ask.css";
@@ -181,6 +184,30 @@ export const AskPanel = memo(function AskPanel({ lookingAt, onClose, place = "" 
 });
 
 /** A press on a button of the thread or of the chip row under it (not the send button). */
+/**
+ * Whether Ask may say a model adds general advice here (c3cb, review M3c):
+ * the worker's backend is read once a model is ready or on its way, and a CPU
+ * build (where c3c's run timed out 40 of 40) promises none. Not per beat: it
+ * runs when the model's state changes.
+ */
+function useProseOffered(language: string, model: CoachModelState): boolean {
+  const [, seen] = useState(0);
+  useEffect(() => {
+    if (IS_MOBILE || (model !== "ready" && model !== "loading" && model !== "waiting")) return;
+    let live = true;
+    getCoachCapabilities()
+      .then((caps) => {
+        noteProseBackend(caps?.backend);
+        if (live) seen((n) => n + 1);
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [model]);
+  return proseOffered(language);
+}
+
 export function pressedInThread(target: EventTarget | null): boolean {
   return target instanceof Element && !!target.closest(".ask-thread button, .ask-chip-row button");
 }
@@ -203,6 +230,7 @@ function AskConversation({
   const model = coachModel.state;
   // A build with no model in it is never offered one (leg c2cc, review L10).
   const canRunModel = !coachModel.rows.some((r) => r.why === "noLlm");
+  const prose = useProseOffered(i18n.language, model);
   // A question typed and not sent survives a visit to the Notebook's tab (c4a2b, L4).
   const [draft, setDraft] = useState(askDraft);
   useEffect(() => keepAskDraft(draft), [draft]);
@@ -266,7 +294,7 @@ function AskConversation({
 
   // Without a model, typed questions are still answered by the rules and search (leg c2cb, DESIGN 5.5);
   // outside English, typed text reaches search alone and the chips the rest (leg c2cc).
-  const emptyKey = askEmptyKey({ mobile: IS_MOBILE, model, english: isEnglish(i18n.language), canRunModel });
+  const emptyKey = askEmptyKey({ mobile: IS_MOBILE, model, english: isEnglish(i18n.language), canRunModel, prose });
   // "About your last Take:" heads the card chips only when one is about a Take, not "What is this screen for?" alone.
   const takeCards = cards.some((c) => c.shape !== "help");
   const placeholder = !IS_MOBILE && model === "ready" ? t("ask.placeholder") : t("help.ui.placeholder");
@@ -379,6 +407,7 @@ function Turn({ turn }: { turn: AskTurn }) {
 function AskFooter({ tab }: { tab: AskTab }) {
   const { t, i18n } = useTranslation();
   const model = useCoachModel().state;
+  const prose = useProseOffered(i18n.language, model);
   const key =
     tab === "notebook"
       ? "notebook.ui.footer"
@@ -387,7 +416,9 @@ function AskFooter({ tab }: { tab: AskTab }) {
         : model === "ready"
           ? modelTurnWanted(i18n.language)
             ? "ask.footer.choice"
-            : "help.ui.footer.model"
+            : isEnglish(i18n.language) && prose
+              ? "help.ui.footer.model"
+              : "help.ui.footer.local"
           : "help.ui.footer.local";
   return <p className="ask-footer">{t(key)}</p>;
 }

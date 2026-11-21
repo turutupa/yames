@@ -147,6 +147,7 @@
       },
       "answersRuleMade": "教練根據你的每一遍和路線來回答。",
       "answersLangs": "用它自己的話回答的語言：{{langs}}。",
+      "answersAdvice": "教練根據你的每一遍和路線來回答。模型就緒時，它還會用英語給出一般建議，並標明。",
       "notebook": {
         "leftOutTitle": "你排除的條目",
         "empty": "沒有排除的條目。",
