@@ -182,14 +182,13 @@ async function cmdGenerate(ev, opt) {
   const all = [];
   const drops = {};
   for (const lng of langs) {
-    const wfile = path.join(trainDir, "wordings", `${lng}.json`);
-    if (!existsSync(wfile)) fail(`no wordings for ${lng} (${wfile})`);
-    const wordings = JSON.parse(readFileSync(wfile, "utf8"));
+    const wordings = readWordings(ev, lng);
     const paths = loadPacks(ev, lng);
     const t0 = Date.now();
     const data = ev.languageData(lng, paths, wordings);
     const t1 = Date.now();
-    const res = ev.generateLanguage(data, wordings, { size, seed, guard, blocked, mix: ev.CARD_MIX });
+    // Leg c3d2bd: c3da section 5's mix (c3int's CARD_MIX before it).
+    const res = ev.generateLanguage(data, wordings, { size, seed, guard, blocked, mix: ev.C3D2B_MIX });
     all.push(...res.records);
     drops[lng] = res.drops;
     console.log(`${lng}: ${res.records.length} records (names ${t1 - t0} ms, records ${Date.now() - t1} ms; names: path ${data.path.unique.length}/${data.path.ambiguous.length}, step ${data.step.unique.length}/${data.step.ambiguous.length}, exercise ${data.exercise.unique.length}/${data.exercise.ambiguous.length})`);
@@ -199,9 +198,83 @@ async function cmdGenerate(ev, opt) {
   mkdirSync(dir, { recursive: true });
   writeJsonl(path.join(dir, "train.jsonl"), train);
   writeJsonl(path.join(dir, "validation.jsonl"), validation);
-  const stats = { seed, size, mix: ev.CARD_MIX, total: all.length, train: train.length, validation: validation.length, counts: ev.countRecords(all), validationCounts: ev.countRecords(validation), reviewed, drops };
+  const leaks = Object.values(drops).reduce((s, d) => s + (d["leak: too close to a held-out item"] ?? 0), 0);
+  const stats = {
+    seed,
+    size,
+    mix: ev.C3D2B_MIX,
+    total: all.length,
+    train: train.length,
+    validation: validation.length,
+    leakDrops: leaks,
+    perKind: ev.countBy(all, (r) => r.kind),
+    perTool: ev.countBy(all, (r) => (r.expect.kind === "call" ? r.expect.tool : null)),
+    perCard: ev.countBy(all, (r) => (r.expect.kind === "card" ? r.expect.card : null)),
+    perIntent: ev.countBy(all, (r) => `${r.kind}:${r.intent}`),
+    counts: ev.countRecords(all),
+    validationCounts: ev.countRecords(validation),
+    reviewed,
+    drops,
+  };
   writeFileSync(path.join(dir, "stats.json"), `${JSON.stringify(stats, null, 1)}\n`);
-  console.log(`total ${all.length}: train ${train.length}, validation ${validation.length}`);
+  console.log(`total ${all.length}: train ${train.length}, validation ${validation.length}; leak guard dropped ${leaks}`);
+}
+
+/** A language's wordings: c3d1's file and leg c3d2bd's `wordings2/<lng>.json` (when there), merged. */
+function readWordings(ev, lng) {
+  const wfile = path.join(trainDir, "wordings", `${lng}.json`);
+  if (!existsSync(wfile)) fail(`no wordings for ${lng} (${wfile})`);
+  const extraFile = path.join(trainDir, "wordings2", `${lng}.json`);
+  const extra = existsSync(extraFile) ? JSON.parse(readFileSync(extraFile, "utf8")) : null;
+  return ev.mergeWordings(JSON.parse(readFileSync(wfile, "utf8")), extra);
+}
+
+/** `stats --in FILE[,FILE...] --out FILE`: counts per answer kind, tool, card and language (leg c3d2bd's before / after). */
+async function cmdStats(ev, opt) {
+  if (typeof opt.in !== "string" || typeof opt.out !== "string") fail("--in FILE[,FILE...] and --out FILE are required");
+  const all = opt.in.split(",").flatMap((f) => readJsonl(f));
+  const out = {
+    total: all.length,
+    perKind: ev.countBy(all, (r) => r.kind),
+    perTool: ev.countBy(all, (r) => (r.expect.kind === "call" ? r.expect.tool : null)),
+    perCard: ev.countBy(all, (r) => (r.expect.kind === "card" ? r.expect.card : null)),
+    perLanguage: ev.countBy(all, (r) => r.language),
+    tempoBpm: all.filter((r) => r.expect.kind === "call" && r.expect.tool === "set_tempo" && r.expect.args.bpm !== undefined).length,
+    noneUnmeasured: all.filter((r) => r.intent === "none_unmeasured").length,
+    whyNotCountedWhat: ev.countBy(all, (r) => (r.expect.kind === "card" && r.expect.card === "why_not_counted" ? String(r.expect.args?.what ?? "(none)") : null)),
+    earlyOrLate: all.filter((r) => r.expect.kind === "card" && r.expect.card === "early_or_late").length,
+    withWorld: all.filter((r) => r.world).length,
+  };
+  writeFileSync(opt.out, `${JSON.stringify(out, null, 1)}\n`);
+  console.log(JSON.stringify({ total: out.total, perKind: out.perKind }));
+}
+
+/** `check-wordings --lang L[,L...]`: leg c3d2bd's new file for each language, line by line. */
+async function cmdCheckWordings(ev, opt) {
+  if (typeof opt.lang !== "string") fail("--lang L[,L...] is required");
+  let bad = 0;
+  for (const lng of opt.lang.split(",")) {
+    const file = path.join(trainDir, "wordings2", `${lng}.json`);
+    if (!existsSync(file)) {
+      console.log(`${lng}: no ${file}`);
+      bad++;
+      continue;
+    }
+    let doc;
+    try {
+      doc = JSON.parse(readFileSync(file, "utf8"));
+    } catch (error) {
+      console.log(`${lng}: not JSON: ${String(error)}`);
+      bad++;
+      continue;
+    }
+    const { rejected, counts } = ev.checkWordings(doc);
+    for (const r of rejected) console.log(`${lng}: REJECTED ${r.intent}: ${JSON.stringify(r.text)} (${r.why})`);
+    console.log(`${lng}: jams ${doc.world?.jams?.length ?? 0}, presets ${doc.world?.presets?.length ?? 0}; per intent ${JSON.stringify(counts)}`);
+    console.log(`${lng}: ${rejected.length} rejected`);
+    bad += rejected.length;
+  }
+  if (bad > 0) process.exit(1);
 }
 
 async function cmdRender(ev, opt) {
@@ -271,7 +344,7 @@ function sampleOne(opt, lang, out) {
 }
 
 const opt = args(process.argv.slice(2));
-const commands = { generate: cmdGenerate, render: cmdRender, sample: cmdSample };
+const commands = { generate: cmdGenerate, render: cmdRender, sample: cmdSample, stats: cmdStats, "check-wordings": cmdCheckWordings };
 if (!commands[opt._[0]]) fail(`usage: coach-train.mjs <${Object.keys(commands).join("|")}> ...`);
 const ev = await loadTrain();
 await commands[opt._[0]](ev, opt);

@@ -81,10 +81,15 @@ describe("the training files", () => {
       }
       // Weighted to the decisions the stock models miss: calls well under the held-out set's two in three.
       expect(mine.filter((r) => r.kind === "call").length / mine.length, lng).toBeLessThan(0.5);
-      // Cards on (leg c3int): about a fifth are card answers, and some card questions are turned away.
+      // Cards on (leg c3int), at c3da's 30% (leg c3d2bd), and some card questions are turned away.
       const cards = mine.filter((r) => r.kind === "card").length / mine.length;
-      expect(cards, `${lng} card share`).toBeGreaterThan(0.15);
-      expect(cards, `${lng} card share`).toBeLessThan(0.25);
+      expect(cards, `${lng} card share`).toBeGreaterThan(0.25);
+      expect(cards, `${lng} card share`).toBeLessThan(0.35);
+      // "which" near the held-out set's share (c3da 5.2), and about 5% advice (c3c's answer).
+      expect(mine.filter((r) => r.kind === "which").length / mine.length, `${lng} which share`).toBeLessThan(0.1);
+      const advice = mine.filter((r) => r.kind === "advice").length / mine.length;
+      expect(advice, `${lng} advice share`).toBeGreaterThan(0.03);
+      expect(advice, `${lng} advice share`).toBeLessThan(0.07);
       expect(mine.some((r) => r.tags.includes("card-near")), `${lng} card near-misses`).toBe(true);
       expect(VALIDATION.some((r) => r.language === lng && r.kind === "card"), `${lng} card validation`).toBe(true);
     }
@@ -102,7 +107,7 @@ describe("the training files", () => {
     it("has every answer from the runner, and no number the player did not say", () => {
       const wrong: string[] = [];
       for (const r of mine) {
-        const e = r.call ? effectOf(r.call, r.situation, lng, paths) : null;
+        const e = r.call ? effectOf(r.call, r.situation, lng, paths, r.world) : null;
         if (r.expect.kind === "call") {
           const ok = e !== null && (e.did !== null || e.refused?.startsWith("notWiredYet:") || (r.tags.includes("already") && ALREADY.test(e.refused ?? "")));
           if (!ok) wrong.push(`${r.id}: not accepted`);

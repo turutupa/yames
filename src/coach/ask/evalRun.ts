@@ -41,6 +41,7 @@ import {
   evalHost,
   type EvalItem,
   type Situation,
+  type WorldNames,
 } from "./evalWorld";
 
 // ---------------------------------------------------------------------------
@@ -176,8 +177,8 @@ function cardArgsKey(args: ToolArgs | undefined): string {
 // ---------------------------------------------------------------------------
 
 /** The facts the choice context states, from the item's world, in the item's language. */
-export function choiceFactsFor(situation: Situation, lang: string, paths: readonly PathDoc[]): ChoiceFacts {
-  const ctx = contextFor(situation, lang, paths);
+export function choiceFactsFor(situation: Situation, lang: string, paths: readonly PathDoc[], world?: WorldNames): ChoiceFacts {
+  const ctx = contextFor(situation, lang, paths, world);
   const facts = commandFacts(ctx, viewFor(situation), COACH_TOOLS);
   const title = (id: string) => paths.find((p) => p.id === id)?.title ?? id;
   return {
@@ -190,8 +191,8 @@ export function choiceFactsFor(situation: Situation, lang: string, paths: readon
     ...(facts.tempo ? { tempo: situation.view === "session" ? ctx.run?.bpm : (situation.tempo ?? WORLD_TEMPO) } : {}),
     ...(situation.view === "today" ? { minutes: WORLD_MINUTES, parts: (ctx.plan?.steps ?? []).map((s) => s.title) } : {}),
     followed: WORLD_FOLLOWED.map(title),
-    jams: [...WORLD_JAMS],
-    presets: [...WORLD_PRESETS],
+    jams: [...(world?.jams ?? WORLD_JAMS)],
+    presets: [...(world?.presets ?? WORLD_PRESETS)],
     possible: Object.keys(facts.possible).filter((name) => facts.possible[name]),
   };
 }
