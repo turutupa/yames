@@ -91,6 +91,12 @@ pub struct VerifiedNote {
     pub deviation_ms: Option<f64>,
     /// The model's "sounding" reading over the note, 0..1: a loudness proxy.
     pub strength: f32,
+    /// The technique classifier on a sounded legato note, when it ran
+    /// (`YAMES_TECH_MODEL`, `detect::technique`): `true` it was picked
+    /// (p >= 0.9), `false` played legato as written (p >= 0.9); absent when
+    /// it did not run or was unsure.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub played_picked: Option<bool>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -104,6 +110,25 @@ pub struct KindTally {
     pub wrong: u32,
     /// "Couldn't tell".
     pub unsure: u32,
+    /// Legato notes that sounded but that the technique classifier is sure
+    /// were picked (`VerifiedNote::played_picked`). Reported, not graded;
+    /// 0 when it did not run.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub picked: u32,
+}
+
+fn is_zero(n: &u32) -> bool {
+    *n == 0
+}
+
+/// The technique classifier's pass over a Take, when it ran.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct TechniquePass {
+    /// Legato notes it was asked about.
+    pub asked: u32,
+    /// Wall time, resampling included.
+    pub ms: f64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
@@ -136,6 +161,8 @@ pub struct VerifierReport {
     pub rule_ms: f64,
     /// Seconds of audio it read.
     pub audio_s: f64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub technique: Option<TechniquePass>,
 }
 
 impl VerifierReport {
@@ -192,6 +219,41 @@ fn slid_to_ids(onsets: &[ExpectedOnset], details: &HashMap<u32, &NoteDetail>) ->
         }
     }
     out
+}
+
+/// The technique classifier over every legato note that sounded
+/// (hammer-on, pull-off, slid-to), at the start the verifier found for it
+/// (lag put back: a time into `audio`). Fills `played_picked`; touches
+/// nothing else. A note it cannot run on is left unanswered.
+fn check_techniques(
+    model: &mut dyn crate::detect::technique::TechModel,
+    notes: &mut [VerifiedNote],
+    verified: &crate::detect::verifier::Verified,
+    audio: &TakeAudio<'_>,
+) -> TechniquePass {
+    use crate::detect::technique::{answer, window_at, Answer};
+    let started = std::time::Instant::now();
+    let mut resampled: Option<Vec<f32>> = None;
+    let mut asked = 0;
+    for (n, v) in notes.iter_mut().zip(&verified.verdicts) {
+        let Some(t) = v.t else { continue };
+        if !n.kind.is_legato() || n.heard != Heard::Yes || audio.rate == 0 {
+            continue;
+        }
+        let at_rate = resampled.get_or_insert_with(|| crate::detect::resample_for_model(audio.samples, audio.rate));
+        asked += 1;
+        match model.classify(&window_at(at_rate, t + verified.lag)) {
+            Ok(p) => {
+                n.played_picked = match answer(&p) {
+                    Answer::Picked => Some(true),
+                    Answer::Legato => Some(false),
+                    Answer::Unsure => None,
+                }
+            }
+            Err(e) => eprintln!("[yames] the technique model could not run: {e}"),
+        }
+    }
+    TechniquePass { asked, ms: started.elapsed().as_secs_f64() * 1000.0 }
 }
 
 impl ScheduleRun {
@@ -295,7 +357,7 @@ impl ScheduleRun {
         let mut tallies: std::collections::BTreeMap<NoteKind, KindTally> = std::collections::BTreeMap::new();
         for ((e, result, kind), v) in expected.iter().zip(&verified.verdicts) {
             let r = &report.results[*result as usize];
-            let t = tallies.entry(*kind).or_insert(KindTally { kind: *kind, due: 0, sounded: 0, not_sounded: 0, wrong: 0, unsure: 0 });
+            let t = tallies.entry(*kind).or_insert(KindTally { kind: *kind, due: 0, sounded: 0, not_sounded: 0, wrong: 0, unsure: 0, picked: 0 });
             t.due += 1;
             match v.heard {
                 Heard::Yes => t.sounded += 1,
@@ -314,7 +376,14 @@ impl ScheduleRun {
                 heard_midi: v.alt_midi,
                 deviation_ms: v.t.map(|t| (t - e.t) * 1000.0),
                 strength: v.act,
+                played_picked: None,
             });
+        }
+        let technique = crate::detect::technique::with_shared(|m| m.map(|m| check_techniques(m.as_mut(), &mut notes, &verified, audio)));
+        for n in notes.iter().filter(|n| n.played_picked == Some(true)) {
+            if let Some(t) = tallies.get_mut(&n.kind) {
+                t.picked += 1;
+            }
         }
         VerifierReport {
             status: VerifierStatus::Ran,
@@ -324,6 +393,7 @@ impl ScheduleRun {
             model_ms: 0.0,
             rule_ms: started.elapsed().as_secs_f64() * 1000.0,
             audio_s: analysis.seconds,
+            technique,
         }
     }
 
@@ -544,5 +614,90 @@ mod late_source_tests {
         assert_eq!(late_source(&merge_states(&tracker, &less), &less), NotesSource::PitchPass);
         // nothing counted at all
         assert_eq!(late_source(&[None, None], &[None, None]), NotesSource::PitchPass);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::detect::technique::{TechModel, PRE, WINDOW};
+    use crate::detect::verifier::{Verdict, Verified};
+
+    /// Answers "picked" when the window's onset sample is loud, "hammer"
+    /// otherwise, and keeps every window it was given.
+    struct Fake(Vec<Vec<f32>>);
+    impl TechModel for Fake {
+        fn classify(&mut self, w: &[f32]) -> Result<[f32; 7], String> {
+            assert_eq!(w.len(), WINDOW);
+            self.0.push(w.to_vec());
+            Ok(if w[PRE] > 0.5 { [0.95, 0.02, 0.01, 0.01, 0.0, 0.01, 0.0] } else { [0.02, 0.95, 0.01, 0.01, 0.0, 0.01, 0.0] })
+        }
+    }
+
+    fn note(kind: NoteKind, heard: Heard) -> VerifiedNote {
+        VerifiedNote { result: 0, onset_id: 0, pass: 0, note_id: 0, kind, heard, how: How::Pick, heard_midi: None, deviation_ms: None, strength: 0.5, played_picked: None }
+    }
+
+    fn verdict(t: Option<f64>, heard: Heard) -> Verdict {
+        Verdict { note_id: 0, heard, t, act: 0.5, pre: 0.0, rise: 0.5, attack: 1.0, alt_midi: None, how: How::Pick }
+    }
+
+    #[test]
+    fn only_sounded_legato_notes_are_asked_at_their_start_with_the_lag_put_back() {
+        let rate = crate::detect::model::MODEL_RATE;
+        // one loud sample at 1.010 s; everything else quiet
+        let mut samples = vec![0.0f32; rate as usize * 2];
+        samples[(1.010 * rate as f64).round() as usize] = 1.0;
+        let audio = TakeAudio { samples: &samples, rate, start_ms: 0.0, detection_delay_ms: 0.0 };
+        let mut notes = vec![
+            note(NoteKind::Hammer, Heard::Yes), // at the loud sample: picked
+            note(NoteKind::Pull, Heard::Yes),   // elsewhere: legato
+            note(NoteKind::Hammer, Heard::No),  // not sounded: not asked
+            note(NoteKind::Picked, Heard::Yes), // not legato: not asked
+            note(NoteKind::SlideTo, Heard::Yes),
+            note(NoteKind::Tap, Heard::Yes), // tap: not this claim
+        ];
+        let verified = Verified {
+            verdicts: vec![
+                verdict(Some(1.0), Heard::Yes),
+                verdict(Some(0.5), Heard::Yes),
+                verdict(Some(1.0), Heard::No),
+                verdict(Some(1.0), Heard::Yes),
+                verdict(None, Heard::Yes), // no start found: not asked
+                verdict(Some(1.0), Heard::Yes),
+            ],
+            lag: 0.010,
+            attacks: vec![],
+        };
+        let mut model = Fake(vec![]);
+        let pass = check_techniques(&mut model, &mut notes, &verified, &audio);
+        assert_eq!(pass.asked, 2);
+        assert_eq!(model.0.len(), 2);
+        let got: Vec<Option<bool>> = notes.iter().map(|n| n.played_picked).collect();
+        assert_eq!(got, vec![Some(true), Some(false), None, None, None, None]);
+        // nothing else moved
+        assert!(notes.iter().all(|n| n.how == How::Pick && n.strength == 0.5));
+        assert_eq!(notes[2].heard, Heard::No);
+    }
+
+    #[test]
+    fn a_report_without_the_classifier_serializes_as_before() {
+        let t = KindTally { kind: NoteKind::Hammer, due: 3, sounded: 2, not_sounded: 1, wrong: 0, unsure: 0, picked: 0 };
+        let v = serde_json::to_value(t).unwrap();
+        assert!(v.get("picked").is_none());
+        let n = serde_json::to_value(note(NoteKind::Hammer, Heard::Yes)).unwrap();
+        assert!(n.get("playedPicked").is_none());
+        let r = serde_json::to_value(VerifierReport::status(VerifierStatus::Ran)).unwrap();
+        assert!(r.get("technique").is_none());
+        // and an old one reads back
+        let back: KindTally = serde_json::from_value(serde_json::json!({"kind": "hammer", "due": 1, "sounded": 1, "notSounded": 0, "wrong": 0, "unsure": 0})).unwrap();
+        assert_eq!(back.picked, 0);
+    }
+
+    #[test]
+    fn without_the_variable_nothing_is_loaded() {
+        if crate::detect::technique::asked().is_none() {
+            assert!(crate::detect::technique::with_shared(|m| m.is_none()));
+        }
     }
 }

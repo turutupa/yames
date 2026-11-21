@@ -524,7 +524,38 @@ fn cost(mut args: Args) -> Result<ExitCode, String> {
     let _ = yames_lib::detect::analyse(&mut Zeros, &samples, rate)?;
     let overhead = thread_cpu_s().zip(c1).map(|(a, b)| a - b);
     let model_cpu = cpu.zip(overhead).map(|(a, b)| a - b);
+    // The technique classifier, when `YAMES_TECH_MODEL` asks for it: one
+    // window per onset at four onsets a second, after a resample of its own
+    // (what `score::verify::check_techniques` does once per Take).
+    let technique = match yames_lib::detect::technique::asked() {
+        None => serde_json::Value::Null,
+        Some(path) => {
+            use yames_lib::detect::technique;
+            let lw = std::time::Instant::now();
+            let mut t = technique::load(&path)?;
+            let load_wall = lw.elapsed().as_secs_f64();
+            let c0 = thread_cpu_s();
+            let at_rate: Vec<f32> = yames_lib::detect::resample_for_model(&samples, rate);
+            let onsets: Vec<f64> = (0..(a.seconds * 4.0) as usize).map(|k| 0.1 + k as f64 * 0.25).collect();
+            let c1 = thread_cpu_s();
+            for at in &onsets {
+                std::hint::black_box(t.classify(&technique::window_at(&at_rate, *at))?);
+            }
+            let c2 = thread_cpu_s();
+            let resample = c1.zip(c0).map(|(a, b)| a - b);
+            let classify = c2.zip(c1).map(|(a, b)| a - b);
+            json!({
+                "model": path,
+                "loadWallSeconds": load_wall,
+                "onsets": onsets.len(),
+                "cpuMsPerOnset": classify.map(|c| c * 1000.0 / onsets.len().max(1) as f64),
+                "resampleCpuSecondsPerMinuteOfAudio": resample.map(per_min),
+                "cpuSecondsPerMinuteOfAudioAt4OnsetsPerSecond": classify.zip(resample).map(|(c, r)| per_min(c + r)),
+            })
+        }
+    };
     println!("{}", json!({
+        "technique": technique,
         "pitchTrackWallSeconds": track_wall,
         "trackerGradeAtSeconds": track_wall,
         "fullGradeAtSeconds": track_wall + wall,

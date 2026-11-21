@@ -45,6 +45,10 @@ pub struct Row {
     pub verifier_t: Option<f64>,
     pub verifier_alt: Option<i32>,
     pub verifier_act: Option<f32>,
+    /// The technique classifier (`YAMES_TECH_MODEL`): whether it ran on this
+    /// Take, and its answer for this note (`VerifiedNote::played_picked`).
+    pub tech_ran: bool,
+    pub played_picked: Option<bool>,
     /// Bends and vibrato (`score::curves`, M5): the truth, and what the
     /// curve reading said.
     pub bend_written: f64,
@@ -142,6 +146,8 @@ pub fn rows(meta: &TakeMeta, out: &Outcome) -> (Vec<Row>, TakeRow) {
             verifier_t: v.and_then(|v| v.deviation_ms).map(|d| n.t_written + d / 1000.0),
             verifier_alt: v.and_then(|v| v.heard_midi),
             verifier_act: v.map(|v| v.strength),
+            tech_ran: out.verifier.technique.is_some(),
+            played_picked: v.and_then(|v| v.played_picked),
             bend_written: n.bend_written,
             bend_played: n.bend,
             vibrato_played: n.vibrato_cents,
@@ -478,11 +484,33 @@ pub fn metrics(rows: &[Row], takes: &[TakeRow], has_verifier: bool) -> BTreeMap<
                         }
                     }
                 }
+                (_, Some("pickedLegato")) => {}
                 (_, Some("dead")) if has_verifier => {
                     put("dead", r.kind, "verifier_yes", v == Some(Heard::Yes), Better::Lower);
                     put("dead", r.kind, "verifier_caught", v == Some(Heard::No), Better::Info);
                 }
                 _ => {}
+            }
+        }
+    }
+    // The technique classifier, only where it ran: written legato that
+    // sounded, as played (`good`) and played picked (`pickedLegato`).
+    for r in rows.iter().filter(|r| r.tech_ran && r.verifier == Some(Heard::Yes) && matches!(r.kind, "hammer" | "pull" | "slide_to")) {
+        let played = match (r.style.as_str(), r.fault.as_deref()) {
+            ("good", None) => "good",
+            (_, Some("pickedLegato")) => "picked_legato",
+            _ => continue,
+        };
+        for chain in [r.chain.as_str(), "all"] {
+            for kind in [r.kind, "all"] {
+                let key = |m: &str| format!("tech|{chain}|{kind}|{m}");
+                if played == "good" {
+                    acc.share(key("called_picked"), r.played_picked == Some(true), Better::Lower);
+                    acc.share(key("legato_answered"), r.played_picked.is_some(), Better::Info);
+                } else {
+                    acc.share(key("picked_caught"), r.played_picked == Some(true), Better::Higher);
+                    acc.share(key("called_legato"), r.played_picked == Some(false), Better::Lower);
+                }
             }
         }
     }
@@ -507,6 +535,8 @@ pub fn metrics(rows: &[Row], takes: &[TakeRow], has_verifier: bool) -> BTreeMap<
     let mut spur: BTreeMap<(&str, &str), (f64, f64, u32)> = BTreeMap::new();
     for t in takes {
         let metric = match t.style.as_str() {
+            // the technique classifier's own Takes: not in the onset counts
+            "picked_legato" => continue,
             "silent" => "silent_spurious_per_min",
             "noises" => "noises_spurious_per_min",
             _ => "spurious_per_min",

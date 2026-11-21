@@ -10,6 +10,7 @@ pub mod candidate;
 pub mod fft;
 pub mod flux;
 pub mod model;
+pub mod technique;
 pub mod verifier;
 
 use model::{NoteModel, Posteriors, MODEL_RATE};
@@ -23,6 +24,11 @@ pub struct Analysis {
     pub posteriors: Posteriors,
     /// Seconds of audio analysed.
     pub seconds: f64,
+}
+
+/// `samples` (mono, any rate) at the models' rate, as [`analyse`] makes it.
+pub fn resample_for_model(samples: &[f32], rate: u32) -> Vec<f32> {
+    crate::pitch::to_analysis_rate(samples, rate).iter().map(|v| *v as f32).collect()
 }
 
 /// Analyse `samples` (mono, any rate).
