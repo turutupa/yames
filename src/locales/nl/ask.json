@@ -41,7 +41,8 @@
       "plain": "Daar heb ik uit je takes of je leerpaden geen kant-en-klaar antwoord op.",
       "working": "Ik zoek meer…",
       "stop": "Stop",
-      "reading": "Zo lees ik je vraag. Er gebeurt niets tot je drukt."
+      "reading": "Zo lees ik je vraag. Er gebeurt niets tot je drukt.",
+      "pain": "Stop, rust uit en laat iemand ernaar kijken die er verstand van heeft."
     },
     "footer": {
       "choice": "Antwoorden uit je takes en leerpaden, met hulp van het model op deze computer. Niets verlaat hem."

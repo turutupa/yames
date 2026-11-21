@@ -10,24 +10,21 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
-import { coachGenerate } from "../../ipc";
 import { getCoachModelSnapshot } from "../../hooks/coachLoader";
 import { IS_MOBILE } from "../../platform";
-import { askPrompt } from "./askContext";
 import { isEnglish } from "./askAnswerers";
 import { askNothingKey } from "./askEmpty";
+import { answerWithProse, proseTurnWanted } from "./askModelTurn";
 import {
   appendAskTurn,
   askTurnId,
   closeAsk,
   dropDeferredAsk,
-  getAskState,
   openAsk,
   openDeferredAsk,
   registerAskSender,
   releaseHeldAsk,
   setAskTakeGate,
-  settleAskTurn,
   toggleAsk,
   useAskState,
   type AskRequest,
@@ -38,50 +35,41 @@ import {
  *
  * A phone has no model, and a computer with the selector on Off (or a model
  * still loading) has none ready: the app says so in one line and fakes no
- * answer. With a model ready the question goes to it exactly as the old chat
- * sent it (`coach_generate`, kind `chat`, its timeout and the Rust side's
- * formatting); an empty or failed answer is said to be one.
+ * answer. With a model ready, in English, the prose turn (leg c3c,
+ * `answerWithProse`): the plain statement, then at most one prose call whose
+ * answer is shown only through `proseOk`, labelled general advice. The old
+ * free chat (`coach_generate`, kind `chat`) is no longer called from Ask: its
+ * text could carry a digit, a note name or a claim about the player.
+ * `_contextText` is kept for the callers; the prose call reads no context but
+ * a Path passage.
  */
 export async function answerAsk(
   question: string,
   t: TFunction,
-  contextText: () => string,
+  _contextText: () => string,
   language = "en",
 ): Promise<void> {
   const q = question.trim();
   if (!q) return;
-  const { turns: before, about } = getAskState();
-  appendAskTurn({ id: askTurnId(), kind: "user", text: q });
   const snap = getCoachModelSnapshot();
   const model = snap.state;
-  if (IS_MOBILE || model !== "ready") {
-    // The rules and search came first (leg c2cb): this is what is left when none of them answered, saying
-    // only what was checked in this language and offering a model only where one can run (leg c2cc).
-    const where = {
-      mobile: IS_MOBILE,
-      model,
-      english: isEnglish(language),
-      canRunModel: !snap.rows.some((r) => r.why === "noLlm"),
-    };
-    appendAskTurn({ id: askTurnId(), kind: "app", text: t(askNothingKey(where)) });
+  // Leg c3c: a ready model writes only labelled general advice, in English, through the prose
+  // guard (`answerWithProse`); the old free chat is gone. Elsewhere nothing is generated.
+  if (!IS_MOBILE && model === "ready" && proseTurnWanted(language)) {
+    answerWithProse(q, language);
     return;
   }
-  const id = askTurnId();
-  appendAskTurn({ id, kind: "coach", text: "", pending: true });
-  let answer = "";
-  try {
-    answer = (await coachGenerate("chat", askPrompt(contextText(), before, q, about)))?.trim() ?? "";
-  } catch {
-    answer = "";
-  }
-  // A question asked at a result can come back during the next Take: the
-  // store holds it until the Take is over. (The generation is not cancelled
-  // when a Take starts; `cancel_generation` arrives with leg c3a, which
-  // should cancel it there.)
-  settleAskTurn(
-    id,
-    answer ? { id, kind: "coach", text: answer } : { id, kind: "app", text: t("ask.reply.nothing") },
-  );
+  appendAskTurn({ id: askTurnId(), kind: "user", text: q });
+  // The rules and search came first (leg c2cb): this is what is left when none of them answered, saying
+  // only what was checked in this language and offering a model only where one can run (leg c2cc) and
+  // would answer (English only since leg c3c).
+  const where = {
+    mobile: IS_MOBILE,
+    model,
+    english: isEnglish(language),
+    canRunModel: !snap.rows.some((r) => r.why === "noLlm"),
+  };
+  appendAskTurn({ id: askTurnId(), kind: "app", text: t(askNothingKey(where)) });
 }
 
 export type CoachPanel = {

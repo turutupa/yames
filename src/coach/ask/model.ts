@@ -25,8 +25,10 @@ import { estimateTokens, type CoachContext } from "../context";
 import { COACH_TOOLS, toolCatalogue } from "../tools/registry";
 import type { ToolArgs, ToolCall } from "../tools/types";
 import { CHOICE_CONTEXT_TOKENS, CHOICE_PREFIX_TOKENS, choiceContext, choicePrefix, type ChoiceFacts } from "./choicePrompt";
+import { proseOk } from "../proseGuard";
 import { EVAL_CARDS } from "./evalCards";
 import { choiceGrammar, parseChoice } from "./grammar";
+import { proseContext, prosePrefix } from "./prosePrompt";
 
 // ---------------------------------------------------------------------------
 // The switch
@@ -161,14 +163,19 @@ export function choiceRequest(question: string, facts: ChoiceFacts, generationId
 // The outcome
 // ---------------------------------------------------------------------------
 
-export type ModelChoice = { kind: "call"; call: ToolCall } | { kind: "card"; card: string; args: ToolArgs } | { kind: "none" };
+export type ModelChoice =
+  | { kind: "call"; call: ToolCall }
+  | { kind: "card"; card: string; args: ToolArgs }
+  /** A general technique or practice question (leg c3c): at most one prose call follows, English only. */
+  | { kind: "advice" }
+  | { kind: "none" };
 
 const NONE: ModelChoice = { kind: "none" };
 
 /**
  * What an outcome means. Only `answered` with one object the grammar allows
- * is a call or a card; "which" and "yours" from the model are `none` here (the
- * router owns both, and the rule-made answer stands).
+ * is a call, a card or "advice"; "which" and "yours" from the model are `none`
+ * here (the router owns both, and the rule-made answer stands).
  */
 export function readChoice(outcome: CoachAskOutcome | null | undefined): ModelChoice {
   if (!outcome || outcome.status !== "answered") return NONE;
@@ -176,6 +183,7 @@ export function readChoice(outcome: CoachAskOutcome | null | undefined): ModelCh
   if (!parsed) return NONE;
   if (parsed.kind === "call") return { kind: "call", call: { tool: parsed.tool, args: parsed.args } };
   if (parsed.kind === "card") return { kind: "card", card: parsed.card, args: parsed.args };
+  if (parsed.answer === "advice") return { kind: "advice" };
   return NONE;
 }
 
@@ -271,6 +279,89 @@ export async function askModelChoice(request: CoachAskRequest): Promise<AskedCho
   return { choice: readChoice(outcome), status: outcome.status };
 }
 
+// ---------------------------------------------------------------------------
+// Prose: labelled general advice, English first (leg c3c)
+// ---------------------------------------------------------------------------
+
+/**
+ * "One model call a turn" (DESIGN 5.5) is, since leg c3c, one choice and at
+ * most one prose call, inside the same 8 s. A prose call is not started with
+ * less than this left: 96 tokens do not fit in less.
+ */
+export const PROSE_MIN_MS = 1_500;
+
+/** The languages prose is written in: English only (owner decision 3; DESIGN 5.5). */
+export function proseLang(lang: string): boolean {
+  return lang === "en" || lang.startsWith("en-");
+}
+
+let proseTimes: number[] = [];
+
+/** A measured prose call (answered `totalMs`; a timed-out one counts as the deadline and a millisecond). */
+export function noteProseTime(ms: number): void {
+  if (!Number.isFinite(ms) || ms < 0) return;
+  proseTimes = [...proseTimes.slice(-(TIMES_KEPT - 1)), ms];
+}
+
+function proseMedianMs(): number | null {
+  if (proseTimes.length === 0) return null;
+  const sorted = [...proseTimes].sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+/**
+ * Whether a prose call may be made: a model resident, the tier not Off, the
+ * language English, this run's prose calls not slower than 8 s at the median,
+ * and, on a `cpu` backend, nothing sounding (as `asksUseModel`, clause 5).
+ * The Take gates are the caller's (`askTakeGate`, `askTakeNow`).
+ */
+export function proseUsesModel(caps: GateCaps | null | undefined, tier: BrainTier, lang: string, sounding: boolean, opts: { medianMs?: number | null } = {}): boolean {
+  if (!caps || !caps.modelResident || caps.backend === "none") return false;
+  if (tier === "off") return false;
+  if (!proseLang(lang)) return false;
+  const median = opts.medianMs === undefined ? proseMedianMs() : opts.medianMs;
+  if (median !== null && median > ASK_DEADLINE_MS) return false;
+  if (caps.backend === "cpu" && sounding) return false;
+  return true;
+}
+
+/** One prose request: the static prefix, the passage (if any), the question; no grammar; the time left. */
+export function proseRequest(question: string, passage: string | null, generationId: number, deadlineMs: number): CoachAskRequest {
+  return {
+    generationId,
+    mode: "prose",
+    prefix: prosePrefix(),
+    context: proseContext(passage),
+    question: question.trim(),
+    deadlineMs: Math.max(0, Math.min(ASK_DEADLINE_MS, Math.floor(deadlineMs))),
+  };
+}
+
+/** What may be shown, if anything: only an `answered` text the guard passes. Truncated, malformed or refused is null. */
+export function readProse(outcome: CoachAskOutcome | null | undefined): { text: string } | { why: string } {
+  if (!outcome) return { why: "noOutcome" };
+  if (outcome.status !== "answered") return { why: outcome.status };
+  const verdict = proseOk(outcome.text);
+  return verdict.ok ? { text: verdict.text } : { why: verdict.why };
+}
+
+/** Ask the worker for one prose answer and read it through the guard. Never throws; null shows nothing. */
+export async function askModelProse(request: CoachAskRequest): Promise<string | null> {
+  let outcome: CoachAskOutcome;
+  try {
+    outcome = await coachAsk(request);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (message === "coach_ask_timeout") noteProseTime(ASK_DEADLINE_MS + 1);
+    return null;
+  }
+  if (outcome.status === "answered") noteProseTime(outcome.totalMs);
+  else if (outcome.status === "timedOut") noteProseTime(ASK_DEADLINE_MS + 1);
+  const read = readProse(outcome);
+  return "text" in read ? read.text : null;
+}
+
 /** A turn's id, from the worker's counter. */
 export function newChoiceId(): number {
   return newGenerationId();
@@ -284,6 +375,7 @@ export function cancelChoice(generationId: number): void {
 /** Tests only. */
 export function __resetModelForTests(): void {
   times = [];
+  proseTimes = [];
   warned.clear();
   langsOverride = null;
   prefixMemo = null;

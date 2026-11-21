@@ -41,7 +41,8 @@
       "plain": "Je n'ai pas de réponse toute prête à cela dans tes prises ou tes parcours.",
       "working": "Je cherche plus loin…",
       "stop": "Arrêter",
-      "reading": "Ma lecture de ta question. Rien ne se passe tant que tu n'appuies pas."
+      "reading": "Ma lecture de ta question. Rien ne se passe tant que tu n'appuies pas.",
+      "pain": "Arrête-toi, repose-toi et fais-le examiner par quelqu'un de compétent."
     },
     "footer": {
       "choice": "Réponses tirées de tes prises et de tes parcours, avec l'aide du modèle de cet ordinateur. Rien n'en sort."

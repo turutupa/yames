@@ -41,7 +41,8 @@
       "plain": "I have no ready answer for that from your Takes or your Paths.",
       "working": "Looking for more…",
       "stop": "Stop",
-      "reading": "My reading of what you asked. Nothing happens until you press."
+      "reading": "My reading of what you asked. Nothing happens until you press.",
+      "pain": "Stop, rest, and see someone who can look at it."
     },
     "footer": {
       "choice": "Answers from your Takes and Paths, with help from the model on this computer. Nothing leaves it."

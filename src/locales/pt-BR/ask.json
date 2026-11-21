@@ -41,7 +41,8 @@
       "plain": "Não tenho uma resposta pronta para isso nas suas tomadas ou trilhas.",
       "working": "Procurando mais…",
       "stop": "Parar",
-      "reading": "Como entendi sua pergunta. Nada acontece até você pressionar."
+      "reading": "Como entendi sua pergunta. Nada acontece até você pressionar.",
+      "pain": "Pare, descanse e procure alguém que possa examinar isso."
     },
     "footer": {
       "choice": "Respostas das suas tomadas e trilhas, com ajuda do modelo neste computador. Nada sai dele."

@@ -37,15 +37,16 @@ export function askEmptyKey(w: AskWhere): string {
     if (loading(model)) return "ask.empty.loading";
     return "help.ui.empty.local";
   }
-  if (model === "ready") return "help.ui.empty.searchModel";
-  if (loading(model)) return "help.ui.empty.searchLoading";
+  // Leg c3c: the model writes words of its own in English only, so no other language is promised
+  // them (`help.ui.empty.searchModel` / `searchLoading` said it would).
   return "help.ui.empty.search";
 }
 
 /** The plain statement when nothing before the model answered and no model is ready. */
 export function askNothingKey(w: AskWhere): string {
+  // Not in another language (leg c3c): no model writes words of its own there, so none is offered.
+  if (!w.english) return "help.ui.reply.search";
   if (!w.mobile && w.canRunModel && loading(w.model)) return "ask.reply.gettingReady";
   const offer = !w.mobile && w.canRunModel;
-  if (w.english) return offer ? "help.ui.reply.local" : "help.ui.reply.phone";
-  return offer ? "help.ui.reply.searchLocal" : "help.ui.reply.search";
+  return offer ? "help.ui.reply.local" : "help.ui.reply.phone";
 }

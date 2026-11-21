@@ -9,6 +9,7 @@
 //   node scripts/coach-eval.mjs titles   --out FILE --lang L
 //   node scripts/coach-eval.mjs prompt   --out FILE
 //   node scripts/coach-eval.mjs check    [--lang L,...]   (each expected call judged by the runner)
+//   node scripts/coach-eval.mjs prose    --out DIR (--bin PATH --gguf FILE | --outcomes FILE) [--deadline-ms MS]   (leg c3c)
 //
 // `rules` runs the set through the rule chain every device has today (no
 // model). `model` writes one `coach::ask` choice request per item, runs the
@@ -337,6 +338,38 @@ async function cmdModel(ev, opt) {
   scoreOutcomes(ev, sets, outcomes, dir, `Tool eval: ${path.basename(opt.gguf)} (grammar ${grammar}, prompt ${prompt})`, armNote(opt));
 }
 
+/**
+ * The prose set (leg c3c): `evals/coach/prose/en.jsonl`, one prose request an
+ * item, run by the bin (or `--outcomes FILE` from an earlier run), reported per
+ * model through the app's own guard (`proseOk`). The set is held out: its hash
+ * is checked against evals/coach/prose/README.md first.
+ */
+async function cmdProse(ev, opt) {
+  const dir = outDir(opt);
+  const proseDir = path.join(root, "evals/coach/prose");
+  const file = path.join(proseDir, "en.jsonl");
+  const raw = readFileSync(file);
+  const sha = createHash("sha256").update(raw).digest("hex");
+  if (!readFileSync(path.join(proseDir, "README.md"), "utf8").includes(`| en.jsonl | ${sha} |`)) fail("prose/en.jsonl does not match its hash in evals/coach/prose/README.md");
+  const items = ev.parseProseSet(raw.toString("utf8"));
+  const deadlineMs = Number(opt["deadline-ms"]) || 8000;
+  let outcomesFile = typeof opt.outcomes === "string" ? opt.outcomes : null;
+  if (!outcomesFile) {
+    if (typeof opt.bin !== "string" || typeof opt.gguf !== "string") fail("--bin and --gguf (or --outcomes FILE) are required");
+    const requests = path.join(dir, "prose-requests.jsonl");
+    writeFileSync(requests, `${items.map((item, i) => JSON.stringify(ev.proseRequestFor(item, i + 1, deadlineMs))).join("\n")}\n`);
+    outcomesFile = path.join(dir, "prose-outcomes.jsonl");
+    const run = spawnSync(opt.bin, ["--gguf", opt.gguf, "--requests", requests, "--outcomes", outcomesFile], { stdio: "inherit" });
+    if (run.status !== 0) fail(`${opt.bin} exited ${run.status}`);
+  }
+  const report = ev.proseReport(items, readOutcomes(outcomesFile));
+  const label = typeof opt.gguf === "string" ? path.basename(opt.gguf) : path.basename(outcomesFile);
+  writeFileSync(path.join(dir, "prose-results.json"), `${JSON.stringify(report, null, 1)}\n`);
+  writeFileSync(path.join(dir, "prose-summary.md"), ev.proseMarkdown(`Prose eval: ${label}`, `Deadline ${deadlineMs} ms a call; ${items.length} items; shown = answered and passed by proseOk.`, report));
+  console.log(`prose: ${report.shown}/${report.items} shown, rejected ${JSON.stringify(report.rejected)}, truncated ${report.truncated}, timed out ${report.timedOut}, median ${report.medianMs} ms, p90 ${report.p90Ms} ms, violations ${report.violations}`);
+  process.exit(report.violations === 0 ? 0 : 1);
+}
+
 async function cmdTitles(ev, opt) {
   if (typeof opt.out !== "string" || typeof opt.lang !== "string") fail("--out FILE and --lang L are required");
   const lines = [];
@@ -401,7 +434,7 @@ async function cmdGrammar(ev, opt) {
   writeFileSync(opt.out, ev.choiceGrammar(ev.toolCatalogue(ev.COACH_TOOLS), ev.EVAL_CARDS));
 }
 
-const commands = { grammar: cmdGrammar, rules: cmdRules, requests: cmdRequests, score: cmdScore, model: cmdModel, chain: cmdChain, titles: cmdTitles, prompt: cmdPrompt, check: cmdCheck };
+const commands = { prose: cmdProse, grammar: cmdGrammar, rules: cmdRules, requests: cmdRequests, score: cmdScore, model: cmdModel, chain: cmdChain, titles: cmdTitles, prompt: cmdPrompt, check: cmdCheck };
 if (!commands[command]) fail(`usage: coach-eval.mjs <${Object.keys(commands).join("|")}> --out ...`);
 const ev = await loadEval();
 await commands[command](ev, opt);

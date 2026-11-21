@@ -387,7 +387,9 @@ function AskFooter({ tab }: { tab: AskTab }) {
         : model === "ready"
           ? modelTurnWanted(i18n.language)
             ? "ask.footer.choice"
-            : "help.ui.footer.model"
+            : isEnglish(i18n.language)
+              ? "help.ui.footer.model"
+              : "help.ui.footer.local"
           : "help.ui.footer.local";
   return <p className="ask-footer">{t(key)}</p>;
 }

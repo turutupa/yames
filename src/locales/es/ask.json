@@ -41,7 +41,8 @@
       "plain": "Para eso no tengo una respuesta lista en tus tomas ni en tus rutas.",
       "working": "Buscando algo más…",
       "stop": "Detener",
-      "reading": "Así he entendido lo que preguntaste. No pasa nada hasta que pulses."
+      "reading": "Así he entendido lo que preguntaste. No pasa nada hasta que pulses.",
+      "pain": "Para, descansa y consulta con alguien que pueda examinarlo."
     },
     "footer": {
       "choice": "Respuestas de tus tomas y tus rutas, con la ayuda del modelo de este ordenador. Nada sale de él."

@@ -16,20 +16,35 @@
  * host's `noteAskTake`), a jam take's recording starts (`noteAskJamTake`),
  * the panel unmounts, the player sends anything else, or Stop is pressed.
  * None starts while a Take or a jam take runs.
+ *
+ * Leg c3c: when the model chooses "advice" (English only), the same turn makes
+ * at most one prose call with what is left of its 8 s, and its answer, only if
+ * `proseOk` passes it, replaces the working line as a `coach` turn, which Ask
+ * labels "General advice · not from your playing". `answerWithProse` is the
+ * same prose step where the choice is dark but a model is ready. A pain
+ * question never reaches the model (`asksAboutPain`): one fixed sentence.
  */
 import i18n from "../../i18n";
 import { subscribe as subscribeCoach } from "../../coach/bus";
 import {
+  ASK_DEADLINE_MS,
   askModelChoice,
+  askModelProse,
   asksUseModel,
   cancelChoice,
   choiceFactsFrom,
   choiceRequest,
   modelLangOn,
   newChoiceId,
+  PROSE_MIN_MS,
+  proseLang,
+  proseRequest,
+  proseUsesModel,
   type GateCaps,
   type ModelChoice,
 } from "../../coach/ask/model";
+import { asksAboutPain } from "../../coach/proseGuard";
+import { findSearch } from "./askAnswerers";
 import type { CoachToolHost } from "../../coach/tools/host";
 import { getCoachModelSnapshot } from "../../hooks/coachLoader";
 import { getCoachCapabilities } from "../../ipc";
@@ -96,7 +111,12 @@ export function answerWithModel(said: string, language: string): void {
   stopModelTurn();
   const previous = lastUserText();
   appendAskTurn({ id: askTurnId(), kind: "user", text: said });
-  appendAskTurn({ id: askTurnId(), kind: "app", text: i18n.t("ask.model.plain") });
+  if (answeredPain(said, language)) return;
+  // The rule-made answer at once: the Path's passage when search finds one, else the plain statement.
+  // The passage ends the turn only when the model says none (leg c3c).
+  const found = findSearch(said, language);
+  if (found) appendAskTurn({ id: askTurnId(), kind: "card", card: found.card });
+  else appendAskTurn({ id: askTurnId(), kind: "app", text: i18n.t("ask.model.plain") });
   const model = getCoachModelSnapshot().state;
   if (model === "loading" || model === "waiting") {
     // The fact, not a promise (review c3b2a L2): nothing asks again when it is ready.
@@ -104,17 +124,96 @@ export function answerWithModel(said: string, language: string): void {
     return;
   }
   if (model !== "ready" || askTakeGate() || askTakeNow()) return;
+  // A Take, a count-in or a jam take starting stops it, panel open or not.
+  const turn = startTurn();
+  void choose(turn, said, language, previous, found?.passage ?? null);
+}
+
+/**
+ * A pain question in English (guardrail 4): the fixed sentence, labelled as
+ * general advice, and no model. Only on the model's paths: with the selector
+ * on Off the turn is what it was.
+ */
+function answeredPain(said: string, language: string): boolean {
+  if (!proseLang(language) || !asksAboutPain(said)) return false;
+  appendAskTurn({ id: askTurnId(), kind: "coach", text: i18n.t("ask.model.pain") });
+  return true;
+}
+
+/** Whether a model is ready for prose in this language: what `answerAsk` asks before handing a line here. */
+export function proseTurnWanted(language: string): boolean {
+  if (IS_MOBILE || !proseLang(language)) return false;
+  const snap = getCoachModelSnapshot();
+  return snap.state === "ready" && snap.choice !== "off";
+}
+
+/**
+ * The prose turn where the model does not choose for this language (the
+ * choice ships dark: `MODEL_LANGS`) but a model is ready, English only: the
+ * player's words, the plain statement at once, then (gate yes) "Looking for
+ * more… Stop" and at most one prose call, its answer shown as general advice
+ * only when `proseOk` passes it. The same cancels as a choice.
+ */
+export function answerWithProse(said: string, language: string): void {
+  stopModelTurn();
+  appendAskTurn({ id: askTurnId(), kind: "user", text: said });
+  if (answeredPain(said, language)) return;
+  appendAskTurn({ id: askTurnId(), kind: "app", text: i18n.t("ask.model.plain") });
+  if (getCoachModelSnapshot().state !== "ready" || askTakeGate() || askTakeNow()) return;
+  const turn = startTurn();
+  void (async () => {
+    const started = Date.now();
+    let caps: GateCaps | null = null;
+    try {
+      caps = await getCoachCapabilities();
+    } catch {
+      caps = null;
+    }
+    if (live !== turn) return;
+    if (!proseUsesModel(caps, getCoachModelSnapshot().choice, language, sounding(askToolHost())) || askTakeGate() || askTakeNow()) {
+      stopModelTurn();
+      return;
+    }
+    turn.workingId = askTurnId();
+    appendAskTurn({ id: turn.workingId, kind: "model" });
+    const text = await prose(turn, said, null, ASK_DEADLINE_MS - (Date.now() - started));
+    finish(turn, text);
+  })();
+}
+
+/** A live turn, cancelled by a Take, a count-in or a jam take starting, panel open or not. */
+function startTurn(): Live {
   tokens += 1;
   const turn: Live = { token: tokens, generationId: null, workingId: null, off: [] };
   live = turn;
-  // A Take, a count-in or a jam take starting stops it, panel open or not.
   turn.off.push(
     subscribeCoach((event) => {
       if (event.type === "takeStarted") stopModelTurn();
     }),
     onAskTakeStart(() => stopModelTurn()),
   );
-  void choose(turn, said, language, previous);
+  return turn;
+}
+
+/**
+ * The one prose call of a turn, with what is left of its 8 s. Null when there
+ * is too little time, a Take gate says no, the call is superseded, or the
+ * guard refuses what came back.
+ */
+async function prose(turn: Live, said: string, passage: string | null, leftMs: number): Promise<string | null> {
+  if (leftMs < PROSE_MIN_MS || live !== turn || askTakeGate() || askTakeNow()) return null;
+  const request = proseRequest(said, passage, newChoiceId(), leftMs);
+  turn.generationId = request.generationId;
+  const text = await askModelProse(request);
+  return live === turn ? text : null;
+}
+
+/** The turn ends: the working line becomes the general advice, or goes. Dropped when superseded. */
+function finish(turn: Live, text: string | null): void {
+  if (live !== turn) return;
+  live = null;
+  for (const off of turn.off) off();
+  if (turn.workingId !== null) settleAskTurn(turn.workingId, text ? { id: turn.workingId, kind: "coach", text } : "gone");
 }
 
 function sounding(host: CoachToolHost | null): boolean {
@@ -135,7 +234,8 @@ function names(read: () => unknown): string[] {
   }
 }
 
-async function choose(turn: Live, said: string, language: string, previous: string | null): Promise<void> {
+async function choose(turn: Live, said: string, language: string, previous: string | null, passage: string | null): Promise<void> {
+  const started = Date.now();
   let caps: GateCaps | null = null;
   try {
     caps = await getCoachCapabilities();
@@ -170,6 +270,13 @@ async function choose(turn: Live, said: string, language: string, previous: stri
   const { choice } = await askModelChoice(request);
   // Superseded (another send, Stop, a Take, the panel gone): dropped. Its working line went with the cancel.
   if (live !== turn) return;
+  if (choice.kind === "advice") {
+    // One choice and at most one prose call, inside the same 8 s (leg c3c). English only; the
+    // working line stays through both, and its Stop stops whichever runs.
+    const ok = proseLang(language) && proseUsesModel(caps, tier, language, sounding(host));
+    finish(turn, ok ? await prose(turn, said, passage, ASK_DEADLINE_MS - (Date.now() - started)) : null);
+    return;
+  }
   live = null;
   for (const off of turn.off) off();
   settleAskTurn(turn.workingId, turnFor(turn.workingId, choice) ?? "gone");

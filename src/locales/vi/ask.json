@@ -41,7 +41,8 @@
       "plain": "Tôi chưa có câu trả lời sẵn cho việc này từ các lượt và lộ trình của bạn.",
       "working": "Tôi đang tìm thêm…",
       "stop": "Dừng",
-      "reading": "Đây là cách tôi hiểu câu hỏi của bạn. Sẽ không có gì xảy ra cho đến khi bạn bấm."
+      "reading": "Đây là cách tôi hiểu câu hỏi của bạn. Sẽ không có gì xảy ra cho đến khi bạn bấm.",
+      "pain": "Hãy dừng lại, nghỉ ngơi và nhờ người có thể kiểm tra giúp bạn."
     },
     "footer": {
       "choice": "Trả lời từ các lượt và lộ trình của bạn, với sự trợ giúp của mô hình trên máy tính này. Không gì rời khỏi máy."
