@@ -57,15 +57,12 @@
       "empty": {
         "local": "Typ een vraag en de app antwoordt uit je takes, je leerpaden en zijn eigen help, zonder model. Of tik hieronder op een vraag.",
         "phone": "Typ een vraag en de app antwoordt uit je takes, je leerpaden en zijn eigen help. Of tik hieronder op een vraag.",
-        "search": "Typ een vraag en de app zoekt ernaar in je leerpaden. Tik hieronder op een vraag voor je takes en dit scherm.",
-        "searchLoading": "Typ een vraag en de app zoekt er nu naar in je leerpaden; tik hieronder op een vraag voor je takes en dit scherm. Het model dat je koos, maakt zich klaar; zodra het klaar is, voegt het algemeen advies toe in eigen woorden, als zodanig gemarkeerd.",
-        "searchModel": "Typ een vraag en de app zoekt ernaar in je leerpaden; wat die niet beantwoorden, beantwoordt het model op deze computer in eigen woorden, gemarkeerd als algemeen advies. Tik hieronder op een vraag voor je takes en dit scherm."
+        "search": "Typ een vraag en de app zoekt ernaar in je leerpaden. Tik hieronder op een vraag voor je takes en dit scherm."
       },
       "reply": {
         "local": "Niets in je takes, je leerpaden of de help van de app beantwoordt dat. Met een model aan, onderaan dit paneel gekozen, kan het in eigen woorden antwoorden.",
         "phone": "Niets in je takes, je leerpaden of de help van de app beantwoordt dat.",
-        "search": "Niets in je leerpaden beantwoordt dat.",
-        "searchLocal": "Niets in je leerpaden beantwoordt dat. Met een model aan, onderaan dit paneel gekozen, kan het in eigen woorden antwoorden."
+        "search": "Niets in je leerpaden beantwoordt dat."
       },
       "footer": {
         "local": "Antwoorden uit je takes en leerpaden. Niets wat je typt verlaat deze computer.",

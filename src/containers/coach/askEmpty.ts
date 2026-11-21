@@ -38,7 +38,7 @@ export function askEmptyKey(w: AskWhere): string {
     return "help.ui.empty.local";
   }
   // Leg c3c: the model writes words of its own in English only, so no other language is promised
-  // them (`help.ui.empty.searchModel` / `searchLoading` said it would).
+  // them (the two lines that said it would are gone).
   return "help.ui.empty.search";
 }
 

@@ -37,7 +37,7 @@ describe("askEmptyKey", () => {
     expect(words("ask.empty.loading")).not.toMatch(/once it is, you can ask/i);
     expect(words("ask.empty.loading")).toMatch(/general advice/);
     expect(words("ask.empty.model")).toMatch(/what it measured/);
-    for (const k of ["help.ui.empty.search", "help.ui.empty.searchLoading", "help.ui.empty.searchModel"]) {
+    for (const k of ["help.ui.empty.search"]) {
       expect(words(k), k).toMatch(/searches your Paths/);
       expect(words(k), k).not.toMatch(/answers from your Takes/);
     }

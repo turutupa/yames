@@ -34,8 +34,7 @@
       "loading": "Vraag iets over dit scherm, je takes of je leerpaden: de app antwoordt nu, uit wat ze mat, je leerpaden en haar eigen help. Het model dat je koos, maakt zich klaar; zodra het klaar is, voegt het algemeen advies toe in eigen woorden, als zodanig gemarkeerd."
     },
     "reply": {
-      "gettingReady": "Het model maakt zich nog klaar. Vraag het zo nog eens.",
-      "nothing": "Er kwam dit keer geen antwoord terug."
+      "gettingReady": "Het model maakt zich nog klaar. Vraag het zo nog eens."
     },
     "model": {
       "plain": "Daar heb ik uit je takes of je leerpaden geen kant-en-klaar antwoord op.",

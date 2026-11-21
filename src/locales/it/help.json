@@ -57,15 +57,12 @@
       "empty": {
         "local": "Scrivi una domanda e l'app risponde dalle tue take, dai tuoi percorsi e dal suo aiuto, senza bisogno di un modello. Oppure tocca una domanda qui sotto.",
         "phone": "Scrivi una domanda e l'app risponde dalle tue take, dai tuoi percorsi e dal suo aiuto. Oppure tocca una domanda qui sotto.",
-        "search": "Scrivi una domanda e l'app la cerca nei tuoi percorsi. Tocca una domanda qui sotto per le tue take e questa schermata.",
-        "searchLoading": "Scrivi una domanda e l'app la cerca subito nei tuoi percorsi; tocca una domanda qui sotto per le tue take e questa schermata. Il modello che hai scelto si sta preparando; quando è pronto, aggiunge consigli generali con parole sue, indicati come tali.",
-        "searchModel": "Scrivi una domanda e l'app la cerca nei tuoi percorsi; a ciò a cui non rispondono, risponde il modello su questo computer con parole sue, indicato come consiglio generale. Tocca una domanda qui sotto per le tue take e questa schermata."
+        "search": "Scrivi una domanda e l'app la cerca nei tuoi percorsi. Tocca una domanda qui sotto per le tue take e questa schermata."
       },
       "reply": {
         "local": "Niente nelle tue take, nei tuoi percorsi o nell'aiuto dell'app risponde a questo. Con un modello attivo, scelto in fondo a questo pannello, potrebbe rispondere con parole sue.",
         "phone": "Niente nelle tue take, nei tuoi percorsi o nell'aiuto dell'app risponde a questo.",
-        "search": "Niente nei tuoi percorsi risponde a questo.",
-        "searchLocal": "Niente nei tuoi percorsi risponde a questo. Con un modello attivo, scelto in fondo a questo pannello, potrebbe rispondere con parole sue."
+        "search": "Niente nei tuoi percorsi risponde a questo."
       },
       "footer": {
         "local": "Risposte dalle tue take e dai tuoi percorsi. Niente di ciò che scrivi lascia questo computer.",

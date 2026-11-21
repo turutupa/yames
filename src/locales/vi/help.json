@@ -57,15 +57,12 @@
       "empty": {
         "local": "Gõ một câu hỏi và ứng dụng trả lời từ các lượt chơi, lộ trình và phần trợ giúp riêng của nó, không cần mô hình. Hoặc chạm vào một câu hỏi bên dưới.",
         "phone": "Gõ một câu hỏi và ứng dụng trả lời từ các lượt chơi, lộ trình và phần trợ giúp riêng của nó. Hoặc chạm vào một câu hỏi bên dưới.",
-        "search": "Gõ một câu hỏi và ứng dụng tìm nó trong các lộ trình của bạn. Chạm vào một câu hỏi bên dưới để hỏi về các lượt chơi của bạn và màn hình này.",
-        "searchLoading": "Gõ một câu hỏi và ứng dụng tìm nó trong các lộ trình của bạn ngay bây giờ; chạm vào một câu hỏi bên dưới để hỏi về các lượt chơi của bạn và màn hình này. Mô hình bạn chọn đang được chuẩn bị; khi xong, nó thêm lời khuyên chung bằng lời của chính nó, đánh dấu là như vậy.",
-        "searchModel": "Gõ một câu hỏi và ứng dụng tìm nó trong các lộ trình của bạn; phần chúng không trả lời, mô hình trên máy tính này trả lời bằng lời của chính nó, như lời khuyên chung. Chạm vào một câu hỏi bên dưới để hỏi về các lượt chơi của bạn và màn hình này."
+        "search": "Gõ một câu hỏi và ứng dụng tìm nó trong các lộ trình của bạn. Chạm vào một câu hỏi bên dưới để hỏi về các lượt chơi của bạn và màn hình này."
       },
       "reply": {
         "local": "Không có gì trong các lượt chơi, lộ trình hay phần trợ giúp của ứng dụng trả lời được câu đó. Khi bật một mô hình, chọn ở cuối bảng này, nó có thể trả lời bằng lời của chính nó.",
         "phone": "Không có gì trong các lượt chơi, lộ trình hay phần trợ giúp của ứng dụng trả lời được câu đó.",
-        "search": "Không có gì trong các lộ trình của bạn trả lời được câu đó.",
-        "searchLocal": "Không có gì trong các lộ trình của bạn trả lời được câu đó. Khi bật một mô hình, chọn ở cuối bảng này, nó có thể trả lời bằng lời của chính nó."
+        "search": "Không có gì trong các lộ trình của bạn trả lời được câu đó."
       },
       "footer": {
         "local": "Câu trả lời từ các lượt chơi và lộ trình của bạn. Không có gì bạn gõ rời khỏi máy tính này.",

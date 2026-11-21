@@ -34,8 +34,7 @@
       "loading": "Demande à propos de cet écran, de tes prises ou de tes parcours : l'appli répond tout de suite, d'après ce qu'elle a mesuré, tes parcours et sa propre aide. Le modèle que tu as choisi se prépare ; dès qu'il est prêt, il ajoute des conseils généraux avec ses propres mots, signalés comme tels."
     },
     "reply": {
-      "gettingReady": "Le modèle se prépare encore. Pose ta question de nouveau dans un instant.",
-      "nothing": "Aucune réponse n'est revenue cette fois."
+      "gettingReady": "Le modèle se prépare encore. Pose ta question de nouveau dans un instant."
     },
     "model": {
       "plain": "Je n'ai pas de réponse toute prête à cela dans tes prises ou tes parcours.",

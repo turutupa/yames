@@ -57,15 +57,12 @@
       "empty": {
         "local": "Escribe una pregunta y la app responde con tus tomas, tus rutas y su propia ayuda, sin necesitar un modelo. O toca una pregunta de abajo.",
         "phone": "Escribe una pregunta y la app responde con tus tomas, tus rutas y su propia ayuda. O toca una pregunta de abajo.",
-        "search": "Escribe una pregunta y la app la busca en tus rutas. Toca una pregunta de abajo para saber de tus tomas y de esta pantalla.",
-        "searchLoading": "Escribe una pregunta y la app la busca ahora en tus rutas; toca una pregunta de abajo para saber de tus tomas y de esta pantalla. El modelo que elegiste se está preparando; cuando esté listo, añade consejo general con sus propias palabras, indicado como tal.",
-        "searchModel": "Escribe una pregunta y la app la busca en tus rutas; lo que ellas no responden, lo responde el modelo de este ordenador con sus propias palabras, indicado como consejo general. Toca una pregunta de abajo para saber de tus tomas y de esta pantalla."
+        "search": "Escribe una pregunta y la app la busca en tus rutas. Toca una pregunta de abajo para saber de tus tomas y de esta pantalla."
       },
       "reply": {
         "local": "Nada en tus tomas, tus rutas ni la ayuda de la app responde eso. Con un modelo activado, elegido al pie de este panel, podría responder con sus propias palabras.",
         "phone": "Nada en tus tomas, tus rutas ni la ayuda de la app responde eso.",
-        "search": "Nada en tus rutas responde eso.",
-        "searchLocal": "Nada en tus rutas responde eso. Con un modelo activado, elegido al pie de este panel, podría responder con sus propias palabras."
+        "search": "Nada en tus rutas responde eso."
       },
       "footer": {
         "local": "Respuestas a partir de tus tomas y tus rutas. Nada de lo que escribes sale de este ordenador.",

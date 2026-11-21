@@ -57,15 +57,12 @@
       "empty": {
         "local": "Bir soru yaz; uygulama denemelerinden, yollarından ve kendi yardımından, model olmadan yanıtlar. Ya da aşağıdaki bir soruya dokun.",
         "phone": "Bir soru yaz; uygulama denemelerinden, yollarından ve kendi yardımından yanıtlar. Ya da aşağıdaki bir soruya dokun.",
-        "search": "Bir soru yaz; uygulama onu yollarında arar. Denemelerin ve bu ekran hakkında sormak için aşağıdaki bir soruya dokun.",
-        "searchLoading": "Bir soru yaz; uygulama onu şimdi yollarında arar; denemelerin ve bu ekran hakkında sormak için aşağıdaki bir soruya dokun. Seçtiğin model hazırlanıyor; hazır olunca kendi sözleriyle, öyle işaretlenmiş genel tavsiye ekler.",
-        "searchModel": "Bir soru yaz; uygulama onu yollarında arar; onların yanıtlamadığını bu bilgisayardaki model kendi sözleriyle, genel tavsiye olarak yanıtlar. Denemelerin ve bu ekran hakkında sormak için aşağıdaki bir soruya dokun."
+        "search": "Bir soru yaz; uygulama onu yollarında arar. Denemelerin ve bu ekran hakkında sormak için aşağıdaki bir soruya dokun."
       },
       "reply": {
         "local": "Denemelerinde, yollarında ya da uygulamanın yardımında bunu yanıtlayan bir şey yok. Bu panelin altında seçilen bir model açıkken kendi sözleriyle yanıtlayabilir.",
         "phone": "Denemelerinde, yollarında ya da uygulamanın yardımında bunu yanıtlayan bir şey yok.",
-        "search": "Yollarında bunu yanıtlayan bir şey yok.",
-        "searchLocal": "Yollarında bunu yanıtlayan bir şey yok. Bu panelin altından seçilen bir model açıkken kendi sözleriyle yanıtlayabilir."
+        "search": "Yollarında bunu yanıtlayan bir şey yok."
       },
       "footer": {
         "local": "Yanıtlar denemelerinden ve yollarından. Yazdığın hiçbir şey bu bilgisayardan çıkmaz.",

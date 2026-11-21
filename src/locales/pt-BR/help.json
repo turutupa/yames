@@ -57,15 +57,12 @@
       "empty": {
         "local": "Digite uma pergunta e o app responde a partir das suas tomadas, das suas trilhas e da sua própria ajuda, sem precisar de modelo. Ou toque numa pergunta abaixo.",
         "phone": "Digite uma pergunta e o app responde a partir das suas tomadas, das suas trilhas e da sua própria ajuda. Ou toque numa pergunta abaixo.",
-        "search": "Digite uma pergunta e o app a procura nas suas trilhas. Toque numa pergunta abaixo para saber das suas tomadas e desta tela.",
-        "searchLoading": "Digite uma pergunta e o app a procura agora nas suas trilhas; toque numa pergunta abaixo para saber das suas tomadas e desta tela. O modelo que você escolheu está se preparando; quando estiver pronto, ele acrescenta conselho geral com as próprias palavras, marcado como tal.",
-        "searchModel": "Digite uma pergunta e o app a procura nas suas trilhas; o que elas não respondem, o modelo neste computador responde com as próprias palavras, como conselho geral. Toque numa pergunta abaixo para saber das suas tomadas e desta tela."
+        "search": "Digite uma pergunta e o app a procura nas suas trilhas. Toque numa pergunta abaixo para saber das suas tomadas e desta tela."
       },
       "reply": {
         "local": "Nada nas suas tomadas, nas suas trilhas ou na ajuda do app responde a isso. Com um modelo ligado, escolhido no pé deste painel, ele poderia responder com as próprias palavras.",
         "phone": "Nada nas suas tomadas, nas suas trilhas ou na ajuda do app responde a isso.",
-        "search": "Nada nas suas trilhas responde a isso.",
-        "searchLocal": "Nada nas suas trilhas responde a isso. Com um modelo ligado, escolhido no pé deste painel, ele poderia responder com as próprias palavras."
+        "search": "Nada nas suas trilhas responde a isso."
       },
       "footer": {
         "local": "Respostas das suas tomadas e trilhas. Nada do que você digita sai deste computador.",

@@ -57,15 +57,12 @@
       "empty": {
         "local": "Wpisz pytanie, a aplikacja odpowie na podstawie twoich podejść, ścieżek i własnej pomocy, bez modelu. Albo dotknij pytania poniżej.",
         "phone": "Wpisz pytanie, a aplikacja odpowie na podstawie twoich podejść, ścieżek i własnej pomocy. Albo dotknij pytania poniżej.",
-        "search": "Wpisz pytanie, a aplikacja przeszuka pod jego kątem twoje ścieżki. Dotknij pytania poniżej, by zapytać o swoje podejścia i ten ekran.",
-        "searchLoading": "Wpisz pytanie, a aplikacja przeszuka pod jego kątem twoje ścieżki już teraz; dotknij pytania poniżej, by zapytać o swoje podejścia i ten ekran. Wybrany model się przygotowuje; gdy będzie gotowy, doda ogólną radę własnymi słowami, oznaczoną jako taka.",
-        "searchModel": "Wpisz pytanie, a aplikacja przeszuka pod jego kątem twoje ścieżki; na to, na co one nie odpowiadają, model na tym komputerze odpowie własnymi słowami, jako ogólna rada. Dotknij pytania poniżej, by zapytać o swoje podejścia i ten ekran."
+        "search": "Wpisz pytanie, a aplikacja przeszuka pod jego kątem twoje ścieżki. Dotknij pytania poniżej, by zapytać o swoje podejścia i ten ekran."
       },
       "reply": {
         "local": "Nic w twoich podejściach, ścieżkach ani pomocy aplikacji na to nie odpowiada. Z włączonym modelem, wybranym na dole tego panelu, mogłaby odpowiedzieć własnymi słowami.",
         "phone": "Nic w twoich podejściach, ścieżkach ani pomocy aplikacji na to nie odpowiada.",
-        "search": "Nic w twoich ścieżkach na to nie odpowiada.",
-        "searchLocal": "Nic w twoich ścieżkach na to nie odpowiada. Z włączonym modelem, wybranym na dole tego panelu, mogłaby odpowiedzieć własnymi słowami."
+        "search": "Nic w twoich ścieżkach na to nie odpowiada."
       },
       "footer": {
         "local": "Odpowiedzi z twoich podejść i ścieżek. Nic, co wpiszesz, nie opuszcza tego komputera.",

@@ -57,15 +57,12 @@
       "empty": {
         "local": "Type a question and the app answers from your Takes, your Paths and its own help, with no model needed. Or tap a question below.",
         "phone": "Type a question and the app answers from your Takes, your Paths and its own help. Or tap a question below.",
-        "search": "Type a question and the app searches your Paths for it. Tap a question below for your Takes and this screen.",
-        "searchLoading": "Type a question and the app searches your Paths for it now; tap a question below for your Takes and this screen. The model you chose is getting ready; once it is, it adds general advice in its own words, labelled as such.",
-        "searchModel": "Type a question and the app searches your Paths for it; what they don't answer, the model on this computer answers in its own words, labelled as general advice. Tap a question below for your Takes and this screen."
+        "search": "Type a question and the app searches your Paths for it. Tap a question below for your Takes and this screen."
       },
       "reply": {
         "local": "Nothing in your Takes, your Paths or the app's help answers that. With a model on, chosen at the foot of this panel, it could answer in its own words.",
         "phone": "Nothing in your Takes, your Paths or the app's help answers that.",
-        "search": "Nothing in your Paths answers that.",
-        "searchLocal": "Nothing in your Paths answers that. With a model on, chosen at the foot of this panel, it could answer in its own words."
+        "search": "Nothing in your Paths answers that."
       },
       "footer": {
         "local": "Answers from your Takes and Paths. Nothing you type leaves this computer.",

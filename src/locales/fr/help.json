@@ -57,15 +57,12 @@
       "empty": {
         "local": "Tape une question et l'appli répond d'après tes prises, tes parcours et sa propre aide, sans avoir besoin d'un modèle. Ou touche une question ci-dessous.",
         "phone": "Tape une question et l'appli répond d'après tes prises, tes parcours et sa propre aide. Ou touche une question ci-dessous.",
-        "search": "Tape une question et l'appli la cherche dans tes parcours. Touche une question ci-dessous pour tes prises et cet écran.",
-        "searchLoading": "Tape une question et l'appli la cherche maintenant dans tes parcours ; touche une question ci-dessous pour tes prises et cet écran. Le modèle que tu as choisi se prépare ; dès qu'il est prêt, il ajoute des conseils généraux dans ses propres mots, signalés comme tels.",
-        "searchModel": "Tape une question et l'appli la cherche dans tes parcours ; ce qu'ils ne couvrent pas, le modèle de cet ordinateur y répond dans ses propres mots, signalé comme conseil général. Touche une question ci-dessous pour tes prises et cet écran."
+        "search": "Tape une question et l'appli la cherche dans tes parcours. Touche une question ci-dessous pour tes prises et cet écran."
       },
       "reply": {
         "local": "Rien dans tes prises, tes parcours ou l'aide de l'appli ne répond à ça. Avec un modèle activé, choisi au bas de ce panneau, elle pourrait répondre dans ses propres mots.",
         "phone": "Rien dans tes prises, tes parcours ou l'aide de l'appli ne répond à ça.",
-        "search": "Rien dans tes parcours ne répond à ça.",
-        "searchLocal": "Rien dans tes parcours ne répond à ça. Avec un modèle activé, choisi au bas de ce panneau, elle pourrait répondre dans ses propres mots."
+        "search": "Rien dans tes parcours ne répond à ça."
       },
       "footer": {
         "local": "Réponses tirées de tes prises et de tes parcours. Rien de ce que tu tapes ne quitte cet ordinateur.",

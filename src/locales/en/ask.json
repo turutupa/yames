@@ -34,8 +34,7 @@
       "loading": "Ask about this screen, your Takes or your Paths: the app answers now, from what it measured, your Paths and its own help. The model you chose is getting ready; once it is, it adds general advice in its own words, labelled as such."
     },
     "reply": {
-      "gettingReady": "The model is still getting ready. Ask again in a moment.",
-      "nothing": "No answer came back this time."
+      "gettingReady": "The model is still getting ready. Ask again in a moment."
     },
     "model": {
       "plain": "I have no ready answer for that from your Takes or your Paths.",

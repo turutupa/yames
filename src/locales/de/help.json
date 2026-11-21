@@ -57,15 +57,12 @@
       "empty": {
         "local": "Tippe eine Frage, und die App antwortet aus deinen Takes, deinen Pfaden und ihrer eigenen Hilfe, ohne Modell. Oder tippe unten eine Frage an.",
         "phone": "Tippe eine Frage, und die App antwortet aus deinen Takes, deinen Pfaden und ihrer eigenen Hilfe. Oder tippe unten eine Frage an.",
-        "search": "Tippe eine Frage, und die App durchsucht deine Pfade danach. Tippe unten eine Frage an, um etwas zu deinen Takes und diesem Bildschirm zu erfahren.",
-        "searchLoading": "Tippe eine Frage, und die App durchsucht deine Pfade jetzt danach; tippe unten eine Frage an, um etwas zu deinen Takes und diesem Bildschirm zu erfahren. Das gewählte Modell wird gerade vorbereitet; sobald es bereit ist, ergänzt es allgemeinen Rat in eigenen Worten, als solcher gekennzeichnet.",
-        "searchModel": "Tippe eine Frage, und die App durchsucht deine Pfade danach; was sie nicht beantworten, beantwortet das Modell auf diesem Computer in eigenen Worten, als allgemeiner Rat gekennzeichnet. Tippe unten eine Frage an, um etwas zu deinen Takes und diesem Bildschirm zu erfahren."
+        "search": "Tippe eine Frage, und die App durchsucht deine Pfade danach. Tippe unten eine Frage an, um etwas zu deinen Takes und diesem Bildschirm zu erfahren."
       },
       "reply": {
         "local": "Nichts in deinen Takes, deinen Pfaden oder der Hilfe der App beantwortet das. Mit einem Modell, das du unten in diesem Fenster wählst, könnte es in eigenen Worten antworten.",
         "phone": "Nichts in deinen Takes, deinen Pfaden oder der Hilfe der App beantwortet das.",
-        "search": "Nichts in deinen Pfaden beantwortet das.",
-        "searchLocal": "Nichts in deinen Pfaden beantwortet das. Mit einem Modell, das du unten in diesem Fenster wählst, könnte es in eigenen Worten antworten."
+        "search": "Nichts in deinen Pfaden beantwortet das."
       },
       "footer": {
         "local": "Antworten aus deinen Takes und Pfaden. Nichts, was du tippst, verlässt diesen Computer.",

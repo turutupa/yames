@@ -34,8 +34,7 @@
       "loading": "Chiedi di questa schermata, dei tuoi take o dei tuoi percorsi: l'app risponde subito, da ciò che ha misurato, dai tuoi percorsi e dal suo aiuto. Il modello che hai scelto si sta preparando; quando è pronto, aggiunge consigli generali con parole sue, indicati come tali."
     },
     "reply": {
-      "gettingReady": "Il modello si sta ancora preparando. Chiedi di nuovo tra un attimo.",
-      "nothing": "Questa volta non è arrivata nessuna risposta."
+      "gettingReady": "Il modello si sta ancora preparando. Chiedi di nuovo tra un attimo."
     },
     "model": {
       "plain": "Non ho una risposta pronta a questo dalle tue take o dai tuoi percorsi.",
