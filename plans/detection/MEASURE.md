@@ -104,6 +104,26 @@ Tolerance of the check (`eval.rs::tolerance`): a share may get worse by two
 points, or by two notes on a small sample, whichever is more; a time by 1 ms.
 Costs are reported, not gated: they depend on the machine and its load.
 
+**The 10-note floor for timing** (`eval::TIMING_MIN_N`, owner's decision
+2026-11-20, review fixes the same night). A timing cell (any `*_ms`: onset
+and verifier scatter, slide timing, cut and lookup bias) whose **baseline**
+measured it over fewer than 10 notes is advisory: never worse or better, the
+same for every model, and printed as `advisory <key>: a -> b (n=<baseline
+n>-><run n>, tolerance 1.0 ms): the baseline timed fewer than 10 notes, not
+gated` when it moved past its tolerance (one still inside it is counted, not
+printed). Only the baseline's count can make a cell advisory: when the
+baseline has 10 or more and this run (or, for the paired
+`verifier_scatter_ms`, the notes both confirm) fell under 10, the cell stays
+gated over what is left and its line says `count fell below 10, gated`, so a
+model cannot hide a timing blow-up by losing notes. Shares, `_cents` and
+`_per_min` cells are gated at any n. The summary line reads `<g> gated
+metrics against <baseline> (<a> timing cells under 10 notes in the baseline
+advisory, <f> gated though this run's count fell below it): <w> worse, <b>
+better, <m> missing, <u> timing cells unpaired`; `<g>` is every non-Info
+baseline cell minus the advisory ones (missing and unpaired cells still
+count in it). Unit tests: `cargo test --release --features detect-tract
+--bin detect-bench`.
+
 **"A wrong pitch counted right" is a hard gate**: `wrong|*|final_right` (what
 the grade counts) and `wrong|*|pitch_right` (the tracker alone). It is the one
 mistake that tells a player a wrong note was right. The check gives these the

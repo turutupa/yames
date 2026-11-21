@@ -577,6 +577,10 @@ pub fn tolerance(key: &str, n: u32) -> f64 {
 /// notes, paired where the check pairs it (owner's decision, 2026-11-20).
 /// Below it the spread of a handful of notes is one frame either way:
 /// reported as advisory, never worse or better. The same for every model.
+/// Only the baseline's own count can make a cell advisory: when the baseline
+/// measured it over this many notes or more and this run (or the notes both
+/// confirm) fell below, it stays gated and its line says the count fell, so
+/// a model cannot hide a timing blow-up by losing notes (review of 1f0221e6).
 pub const TIMING_MIN_N: u32 = 10;
 
 /// Whether `key` is a timing cell, gated by [`TIMING_MIN_N`].
@@ -590,17 +594,21 @@ pub struct CheckOutcome {
     pub missing: Vec<String>,
     /// Paired timing cells the two runs share no notes in: not compared.
     pub unpaired: Vec<String>,
-    /// Timing cells under [`TIMING_MIN_N`] notes: how many there were, and
-    /// the lines of those that moved past their tolerance (not counted).
+    /// Timing cells whose baseline has fewer than [`TIMING_MIN_N`] notes: how
+    /// many there were, and the lines of those that moved past their tolerance
+    /// (not counted).
     pub advisory_cells: usize,
     pub advisory: Vec<String>,
+    /// Timing cells the baseline measured over [`TIMING_MIN_N`] notes or more
+    /// and this run (paired: the notes both confirm) below: still gated.
+    pub count_fell: usize,
 }
 
 /// `paired` is [`paired_scatter`]'s (baseline, now): a timing cell measured
 /// in both runs is compared there, over the notes both confirm, and passes
 /// when they share none (confirming is gated by its own cells).
 pub fn check(now: &BTreeMap<String, Metric>, base: &Baseline, paired: Option<&(BTreeMap<String, Metric>, BTreeMap<String, Metric>)>) -> CheckOutcome {
-    let mut out = CheckOutcome { regressions: vec![], improvements: vec![], missing: vec![], unpaired: vec![], advisory_cells: 0, advisory: vec![] };
+    let mut out = CheckOutcome { regressions: vec![], improvements: vec![], missing: vec![], unpaired: vec![], advisory_cells: 0, advisory: vec![], count_fell: 0 };
     for (key, b) in &base.metrics {
         if b.better == Better::Info {
             continue;
@@ -609,6 +617,7 @@ pub fn check(now: &BTreeMap<String, Metric>, base: &Baseline, paired: Option<&(B
             out.missing.push(key.clone());
             continue;
         };
+        let base_n = b.n;
         let (b, m, over) = match paired {
             Some((pb, pn)) if key.ends_with("|verifier_scatter_ms") => match (pb.get(key), pn.get(key)) {
                 (Some(pb), Some(pn)) => (pb, pn, ", over the notes both confirm"),
@@ -626,8 +635,17 @@ pub fn check(now: &BTreeMap<String, Metric>, base: &Baseline, paired: Option<&(B
             Better::Lower => m.value - b.value,
             Better::Info => 0.0,
         };
-        let line = format!("{key}: {} -> {} (n={}{over}, tolerance {})", fmt_value(key, b.value), fmt_value(key, m.value), m.n, fmt_value(key, tol));
-        if is_timing(key) && n < TIMING_MIN_N {
+        // the count the verdict rests on: the smaller side, both shown when they differ
+        let count = if over.is_empty() && b.n != m.n { format!("{}->{}", b.n, m.n) } else { m.n.to_string() };
+        let fell = if is_timing(key) && base_n >= TIMING_MIN_N && n < TIMING_MIN_N {
+            out.count_fell += 1;
+            if over.is_empty() { format!(", count fell below {TIMING_MIN_N}, gated") } else { format!(", baseline {base_n}, count fell below {TIMING_MIN_N}, gated") }
+        } else {
+            String::new()
+        };
+        let line = format!("{key}: {} -> {} (n={count}{over}{fell}, tolerance {})", fmt_value(key, b.value), fmt_value(key, m.value), fmt_value(key, tol));
+        // the compared count is never above the baseline's own (paired: a subset of its notes)
+        if is_timing(key) && base_n < TIMING_MIN_N {
             out.advisory_cells += 1;
             if worse.abs() > tol + 1e-9 {
                 out.advisory.push(line);
@@ -807,38 +825,87 @@ mod tests {
 
     #[test]
     fn a_timing_cell_of_ten_notes_is_gated() {
-        let b = base(&[("good|di|picked|onset_scatter_ms", m(1.0, 10, Better::Lower)), ("cuts|di|all|cut_bias_ms", m(1.0, 12, Better::Lower))]);
-        let now: BTreeMap<_, _> = [("good|di|picked|onset_scatter_ms".to_string(), m(3.0, 10, Better::Lower)), ("cuts|di|all|cut_bias_ms".to_string(), m(-1.5, 12, Better::Lower))].into();
+        // cut_bias_ms is |median|: never negative
+        let b = base(&[("good|di|picked|onset_scatter_ms", m(1.0, 10, Better::Lower)), ("good|di|all|cut_bias_ms", m(3.0, 12, Better::Lower))]);
+        let now: BTreeMap<_, _> = [("good|di|picked|onset_scatter_ms".to_string(), m(3.0, 10, Better::Lower)), ("good|di|all|cut_bias_ms".to_string(), m(1.5, 12, Better::Lower))].into();
         let o = check(&now, &b, None);
         assert_eq!(o.regressions.len(), 1, "{:?}", o.regressions);
         assert_eq!(o.improvements.len(), 1, "{:?}", o.improvements);
+        assert_eq!((o.advisory_cells, o.count_fell), (0, 0));
+    }
+
+    #[test]
+    fn a_run_that_loses_notes_stays_gated() {
+        // the baseline timed 20 notes, this run 6: still gated, and the line says so; a share of 4 notes is not timing
+        let b = base(&[("good|di|picked|onset_scatter_ms", m(1.0, 20, Better::Lower)), ("good|di|slide_to|verifier_yes", m(1.0, 4, Better::Higher))]);
+        let now: BTreeMap<_, _> = [("good|di|picked|onset_scatter_ms".to_string(), m(9.0, 6, Better::Lower)), ("good|di|slide_to|verifier_yes".to_string(), m(0.25, 4, Better::Higher))].into();
+        let o = check(&now, &b, None);
+        assert_eq!(o.regressions.len(), 2, "{:?}", o.regressions);
+        let t = o.regressions.iter().find(|l| l.starts_with("good|di|picked|onset_scatter_ms")).unwrap();
+        assert!(t.contains("n=20->6") && t.contains("count fell below 10"), "{t}");
+        assert_eq!((o.advisory_cells, o.count_fell), (0, 1));
+    }
+
+    #[test]
+    fn a_small_baseline_makes_it_advisory_and_the_line_shows_both_counts() {
+        let b = base(&[("good|di|picked|onset_scatter_ms", m(1.0, 6, Better::Lower))]);
+        let now: BTreeMap<_, _> = [("good|di|picked|onset_scatter_ms".to_string(), m(9.0, 25, Better::Lower))].into();
+        let o = check(&now, &b, None);
+        assert!(o.regressions.is_empty());
+        assert_eq!((o.advisory_cells, o.count_fell), (1, 0));
+        assert!(o.advisory[0].contains("n=6->25"), "{}", o.advisory[0]);
+    }
+
+    #[test]
+    fn an_advisory_cell_inside_its_tolerance_is_counted_not_listed() {
+        let b = base(&[("good|di|slide_to|onset_scatter_ms", m(5.0, 4, Better::Lower))]);
+        let now: BTreeMap<_, _> = [("good|di|slide_to|onset_scatter_ms".to_string(), m(5.5, 4, Better::Lower))].into();
+        let o = check(&now, &b, None);
+        assert_eq!((o.advisory_cells, o.advisory.len()), (1, 0));
+        assert!(o.regressions.is_empty() && o.improvements.is_empty());
+    }
+
+    #[test]
+    fn small_cents_and_per_minute_cells_stay_gated() {
+        let b = base(&[("bends|all|bend|abs_err_cents", m(10.0, 3, Better::Lower)), ("takes|all|all|noises_spurious_per_min", m(0.5, 2, Better::Lower))]);
+        let now: BTreeMap<_, _> = [("bends|all|bend|abs_err_cents".to_string(), m(20.0, 3, Better::Lower)), ("takes|all|all|noises_spurious_per_min".to_string(), m(2.0, 2, Better::Lower))].into();
+        let o = check(&now, &b, None);
+        assert_eq!(o.regressions.len(), 2, "{:?}", o.regressions);
         assert_eq!(o.advisory_cells, 0);
     }
 
     #[test]
-    fn the_smaller_side_decides_and_shares_stay_gated() {
-        // the baseline had 20 notes, this run 6: advisory; a share of 4 notes is not timing
-        let b = base(&[("good|di|picked|onset_scatter_ms", m(1.0, 20, Better::Lower)), ("good|di|slide_to|verifier_yes", m(1.0, 4, Better::Higher))]);
-        let now: BTreeMap<_, _> = [("good|di|picked|onset_scatter_ms".to_string(), m(9.0, 6, Better::Lower)), ("good|di|slide_to|verifier_yes".to_string(), m(0.25, 4, Better::Higher))].into();
-        let o = check(&now, &b, None);
-        assert_eq!(o.regressions.len(), 1);
-        assert!(o.regressions[0].starts_with("good|di|slide_to|verifier_yes"));
-        assert_eq!(o.advisory_cells, 1);
+    fn missing_and_unpaired_small_timing_cells_are_unaffected() {
+        let gone = "good|di|picked|onset_scatter_ms";
+        let key = "good|di|slide_to|verifier_scatter_ms";
+        let b = base(&[(gone, m(1.0, 4, Better::Lower)), (key, m(1.0, 4, Better::Lower))]);
+        let now: BTreeMap<_, _> = [(key.to_string(), m(1.0, 4, Better::Lower))].into();
+        let none = (BTreeMap::new(), BTreeMap::new());
+        let o = check(&now, &b, Some(&none));
+        assert_eq!(o.missing, vec![gone.to_string()]);
+        assert_eq!(o.unpaired, vec![key.to_string()]);
+        assert_eq!(o.advisory_cells, 0);
     }
 
     #[test]
     fn a_paired_cell_counts_the_notes_both_confirm() {
         let key = "good|phone_mic|slide_to|verifier_scatter_ms";
-        let b = base(&[(key, m(2.0, 30, Better::Lower))]);
+        let pair = |n: u32| -> (BTreeMap<String, Metric>, BTreeMap<String, Metric>) { ([(key.to_string(), m(1.0, n, Better::Lower))].into(), [(key.to_string(), m(6.0, n, Better::Lower))].into()) };
         let now: BTreeMap<_, _> = [(key.to_string(), m(2.0, 30, Better::Lower))].into();
-        // 30 confirmed each, 8 shared: advisory
-        let few = ([(key.to_string(), m(1.0, 8, Better::Lower))].into(), [(key.to_string(), m(6.0, 8, Better::Lower))].into());
-        let o = check(&now, &b, Some(&few));
+        // the baseline confirmed 30: gated at any shared count; under 10 shared, the line says the count fell
+        let b = base(&[(key, m(2.0, 30, Better::Lower))]);
+        for (shared, fell) in [(8, true), (9, true), (10, false), (12, false)] {
+            let o = check(&now, &b, Some(&pair(shared)));
+            assert_eq!(o.regressions.len(), 1, "shared {shared}");
+            assert_eq!(o.count_fell, fell as usize, "shared {shared}");
+            assert_eq!(o.regressions[0].contains("count fell"), fell, "{}", o.regressions[0]);
+            assert!(o.regressions[0].contains(&format!("n={shared}, over the notes both confirm")), "{}", o.regressions[0]);
+        }
+        // the baseline confirmed 9 (so 9 or fewer shared): advisory; 10: gated
+        let o = check(&now, &base(&[(key, m(2.0, 9, Better::Lower))]), Some(&pair(9)));
         assert!(o.regressions.is_empty());
         assert_eq!((o.advisory_cells, o.advisory.len()), (1, 1));
-        // 12 shared: gated
-        let many = ([(key.to_string(), m(1.0, 12, Better::Lower))].into(), [(key.to_string(), m(6.0, 12, Better::Lower))].into());
-        let o = check(&now, &b, Some(&many));
-        assert_eq!(o.regressions.len(), 1);
+        let o = check(&now, &base(&[(key, m(2.0, 10, Better::Lower))]), Some(&pair(10)));
+        assert_eq!((o.regressions.len(), o.advisory_cells, o.count_fell), (1, 0, 0));
     }
 }
