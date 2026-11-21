@@ -74,6 +74,32 @@ of 15 and 0 of 3 (the router has no "take it down a notch"). Whole set: 447 item
 actions 0. The English card misses are chatty or indirect wordings (no item is quoted here: the README
 is read by the training leg); one went to a Path search passage (an answer, never an action).
 
+## Part 2: the twelve brought to en / es / de's size (leg ho2, 2026-11-21)
+
+`tools/part2/<lng>.jsonl` for fr, it, pt-BR, nl, pl, tr, ru, vi, ja, ko, zh-CN, zh-TW (ids `<lng>-p2-NNN`):
+with part 1, each of the twelve has en / es / de's 60 items and mix (25 calls, 5 which, 4 yours, 6 none,
+20 cards on the seven fact cards), so the gate (right tool at least 90%, wrong action under 2%) can be read
+per language (`plans/coach/progress/c3da.md` section 4). Part 1 above and its hashes are unchanged: part 2
+is a second file per language with its **own hash row**, so every number taken before it stays comparable
+(`node scripts/coach-eval.mjs <command> --part 1` reads part 1 alone; the default reads both).
+
+- **Written by hand, blind to the training data**: one sonnet writer per language, given the item format,
+  the tool list as the registry has it today, the screens' names, the mix to reach, and six part-1 lines
+  of its own language as register; never shown `evals/coach/train/`, the command tables, the matcher, the
+  locale files or another language's lines.
+- **Read blind**: a second sonnet helper per language answered every line with the expected answer
+  hidden; the leg settled every disagreement (fixed the line or replaced it). Counts in
+  `plans/coach/progress/ho2.md`.
+- **Not near anything else**: no part-2 text is within an edit distance of 3 (normalised, the leak
+  guard's rule) of a training or validation record or of a part-1 item.
+- Not in it: the 14 cards added since part 1 (Path, plan, theory, help), `make_finisher`, the "advice"
+  answer: their items come with c3d2b, for all fifteen languages.
+
+**The wall.** Nobody who writes training data (wordings, records, reviews under `evals/coach/train/`) may
+open `tools/` or `tools/part2/`, or be shown a line of either. The training side only ever reads these
+files through the leak guard (`scripts/coach-train.mjs`, `trainData.test.ts`), which checks both parts'
+hashes and drops any training text too close to an item. This README quotes no item.
+
 ## Hashes (sha256)
 
 | file | sha256 |
