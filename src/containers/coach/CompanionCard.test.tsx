@@ -336,6 +336,10 @@ describe("a milestone is said once, ever (mso1)", () => {
     expect(screen.queryByTestId("companion-milestone-card")).toBeNull();
     expect(screen.getByTestId("card-kind")).toHaveTextContent("none");
     expect(io.saves).toEqual([]);
+    // Let the load finish inside act (no stray update after the test).
+    await act(async () => {
+      await loadCoachStored();
+    });
   });
 
   it("computed during a Session (blocked) is not recorded: only a card on screen is", async () => {

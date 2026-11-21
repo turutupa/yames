@@ -251,7 +251,7 @@ describe("the values in memory and the store", () => {
 
   it("a player who never opened the coach: the load reads defaults and writes nothing", async () => {
     const got = await loadCoachStored();
-    expect(got).toEqual({ suggestions: "on", cards: {}, goal: null, suppressed: {}, reminder: REMINDER_OFF });
+    expect(got).toEqual({ suggestions: "on", cards: {}, goal: null, suppressed: {}, reminder: REMINDER_OFF, milestones: {} });
     expect(coachStoredLoaded()).toBe(true);
     expect(saves).toEqual([]);
   });
