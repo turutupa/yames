@@ -321,14 +321,19 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
         for key in &outcome.unpaired {
             println!("unpaired {key}: no confirmed note shared with the baseline, timing not compared");
         }
+        for line in &outcome.advisory {
+            println!("advisory {line}: timing over fewer than {} notes, not gated", eval::TIMING_MIN_N);
+        }
         for line in &outcome.regressions {
             println!("WORSE    {line}");
         }
-        let gated = base.metrics.values().filter(|m| m.better != eval::Better::Info).count();
+        let gated = base.metrics.values().filter(|m| m.better != eval::Better::Info).count() - outcome.advisory_cells;
         println!(
-            "{} gated metrics against {}: {} worse, {} better, {} missing, {} timing cells unpaired",
+            "{} gated metrics against {} ({} timing cells under {} notes advisory): {} worse, {} better, {} missing, {} timing cells unpaired",
             gated,
             baseline_path.display(),
+            outcome.advisory_cells,
+            eval::TIMING_MIN_N,
             outcome.regressions.len(),
             outcome.improvements.len(),
             outcome.missing.len(),

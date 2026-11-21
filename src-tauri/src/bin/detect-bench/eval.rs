@@ -572,19 +572,35 @@ pub fn tolerance(key: &str, n: u32) -> f64 {
     }
 }
 
+/// A timing cell (`*_ms`: onset and verifier scatter, slide timing, cut and
+/// lookup bias) is gated only when it is measured over at least this many
+/// notes, paired where the check pairs it (owner's decision, 2026-11-20).
+/// Below it the spread of a handful of notes is one frame either way:
+/// reported as advisory, never worse or better. The same for every model.
+pub const TIMING_MIN_N: u32 = 10;
+
+/// Whether `key` is a timing cell, gated by [`TIMING_MIN_N`].
+pub fn is_timing(key: &str) -> bool {
+    key.ends_with("_ms")
+}
+
 pub struct CheckOutcome {
     pub regressions: Vec<String>,
     pub improvements: Vec<String>,
     pub missing: Vec<String>,
     /// Paired timing cells the two runs share no notes in: not compared.
     pub unpaired: Vec<String>,
+    /// Timing cells under [`TIMING_MIN_N`] notes: how many there were, and
+    /// the lines of those that moved past their tolerance (not counted).
+    pub advisory_cells: usize,
+    pub advisory: Vec<String>,
 }
 
 /// `paired` is [`paired_scatter`]'s (baseline, now): a timing cell measured
 /// in both runs is compared there, over the notes both confirm, and passes
 /// when they share none (confirming is gated by its own cells).
 pub fn check(now: &BTreeMap<String, Metric>, base: &Baseline, paired: Option<&(BTreeMap<String, Metric>, BTreeMap<String, Metric>)>) -> CheckOutcome {
-    let mut out = CheckOutcome { regressions: vec![], improvements: vec![], missing: vec![], unpaired: vec![] };
+    let mut out = CheckOutcome { regressions: vec![], improvements: vec![], missing: vec![], unpaired: vec![], advisory_cells: 0, advisory: vec![] };
     for (key, b) in &base.metrics {
         if b.better == Better::Info {
             continue;
@@ -603,14 +619,20 @@ pub fn check(now: &BTreeMap<String, Metric>, base: &Baseline, paired: Option<&(B
             },
             _ => (b, m, ""),
         };
-        let tol = tolerance(key, b.n.min(m.n));
+        let n = b.n.min(m.n);
+        let tol = tolerance(key, n);
         let worse = match b.better {
             Better::Higher => b.value - m.value,
             Better::Lower => m.value - b.value,
             Better::Info => 0.0,
         };
         let line = format!("{key}: {} -> {} (n={}{over}, tolerance {})", fmt_value(key, b.value), fmt_value(key, m.value), m.n, fmt_value(key, tol));
-        if worse > tol + 1e-9 {
+        if is_timing(key) && n < TIMING_MIN_N {
+            out.advisory_cells += 1;
+            if worse.abs() > tol + 1e-9 {
+                out.advisory.push(line);
+            }
+        } else if worse > tol + 1e-9 {
             out.regressions.push(line);
         } else if worse < -tol - 1e-9 {
             out.improvements.push(line);
@@ -759,4 +781,64 @@ pub fn markdown(about: &serde_json::Value, metrics: &BTreeMap<String, Metric>, t
         s.push_str(&format!("\n{} Takes, {:.1} minutes of audio.\n", takes.len(), audio / 60.0));
     }
     s
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn m(value: f64, n: u32, better: Better) -> Metric {
+        Metric { value, n, better }
+    }
+
+    fn base(metrics: &[(&str, Metric)]) -> Baseline {
+        Baseline { about: serde_json::Value::Null, metrics: metrics.iter().map(|(k, v)| (k.to_string(), v.clone())).collect(), verifier_times: BTreeMap::new() }
+    }
+
+    #[test]
+    fn a_small_timing_cell_is_advisory_either_way() {
+        let b = base(&[("good|di|slide_to|verifier_scatter_ms", m(1.0, 4, Better::Lower)), ("good|di|picked|onset_scatter_ms", m(5.0, 9, Better::Lower))]);
+        let now: BTreeMap<_, _> = [("good|di|slide_to|verifier_scatter_ms".to_string(), m(7.4, 4, Better::Lower)), ("good|di|picked|onset_scatter_ms".to_string(), m(1.0, 9, Better::Lower))].into();
+        let o = check(&now, &b, None);
+        assert!(o.regressions.is_empty() && o.improvements.is_empty(), "{:?} {:?}", o.regressions, o.improvements);
+        assert_eq!(o.advisory_cells, 2);
+        assert_eq!(o.advisory.len(), 2);
+    }
+
+    #[test]
+    fn a_timing_cell_of_ten_notes_is_gated() {
+        let b = base(&[("good|di|picked|onset_scatter_ms", m(1.0, 10, Better::Lower)), ("cuts|di|all|cut_bias_ms", m(1.0, 12, Better::Lower))]);
+        let now: BTreeMap<_, _> = [("good|di|picked|onset_scatter_ms".to_string(), m(3.0, 10, Better::Lower)), ("cuts|di|all|cut_bias_ms".to_string(), m(-1.5, 12, Better::Lower))].into();
+        let o = check(&now, &b, None);
+        assert_eq!(o.regressions.len(), 1, "{:?}", o.regressions);
+        assert_eq!(o.improvements.len(), 1, "{:?}", o.improvements);
+        assert_eq!(o.advisory_cells, 0);
+    }
+
+    #[test]
+    fn the_smaller_side_decides_and_shares_stay_gated() {
+        // the baseline had 20 notes, this run 6: advisory; a share of 4 notes is not timing
+        let b = base(&[("good|di|picked|onset_scatter_ms", m(1.0, 20, Better::Lower)), ("good|di|slide_to|verifier_yes", m(1.0, 4, Better::Higher))]);
+        let now: BTreeMap<_, _> = [("good|di|picked|onset_scatter_ms".to_string(), m(9.0, 6, Better::Lower)), ("good|di|slide_to|verifier_yes".to_string(), m(0.25, 4, Better::Higher))].into();
+        let o = check(&now, &b, None);
+        assert_eq!(o.regressions.len(), 1);
+        assert!(o.regressions[0].starts_with("good|di|slide_to|verifier_yes"));
+        assert_eq!(o.advisory_cells, 1);
+    }
+
+    #[test]
+    fn a_paired_cell_counts_the_notes_both_confirm() {
+        let key = "good|phone_mic|slide_to|verifier_scatter_ms";
+        let b = base(&[(key, m(2.0, 30, Better::Lower))]);
+        let now: BTreeMap<_, _> = [(key.to_string(), m(2.0, 30, Better::Lower))].into();
+        // 30 confirmed each, 8 shared: advisory
+        let few = ([(key.to_string(), m(1.0, 8, Better::Lower))].into(), [(key.to_string(), m(6.0, 8, Better::Lower))].into());
+        let o = check(&now, &b, Some(&few));
+        assert!(o.regressions.is_empty());
+        assert_eq!((o.advisory_cells, o.advisory.len()), (1, 1));
+        // 12 shared: gated
+        let many = ([(key.to_string(), m(1.0, 12, Better::Lower))].into(), [(key.to_string(), m(6.0, 12, Better::Lower))].into());
+        let o = check(&now, &b, Some(&many));
+        assert_eq!(o.regressions.len(), 1);
+    }
 }
