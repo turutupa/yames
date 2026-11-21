@@ -111,7 +111,27 @@
           "desc": "Un cavo dalla chitarra a un'interfaccia audio. Il segnale più pulito."
         }
       },
-      "noInterface": "Nessuna interfaccia audio trovata. Collegala e comparirà nell'elenco qui sotto, oppure usa il microfono.",
+      "anyInstrument": {
+        "subtitle": "Scegli come lo strumento arriva al computer, poi suona qualche nota. L'indicatore mostra cosa sente Yames.",
+        "mode": {
+          "label": "Come è collegato il tuo strumento",
+          "mic": {
+            "desc": "Lo strumento nella stanza, tramite il microfono del computer o uno USB. Le note singole funzionano meglio."
+          },
+          "direct": {
+            "desc": "Un cavo dallo strumento a un'interfaccia audio. Il segnale più pulito."
+          }
+        },
+        "silent": {
+          "direct": "Alza il volume dello strumento e il gain dell'interfaccia, e scegli il canale d'ingresso in cui è collegato il cavo."
+        },
+        "phone": {
+          "subtitle": "Scegli come lo strumento arriva al telefono, poi suona qualche nota. L'indicatore mostra cosa sente Yames.",
+          "micDesc": "Lo strumento nella stanza, tramite il microfono del telefono. Le note singole funzionano meglio; tieni il telefono vicino allo strumento.",
+          "guidance": "Un'interfaccia o un adattatore jack è meglio, ma il microfono del telefono funziona: mettilo vicino allo strumento, non in tasca."
+        }
+      },
+      "noInterface":"Nessuna interfaccia audio trovata. Collegala e comparirà nell'elenco qui sotto, oppure usa il microfono.",
       "device": "Dispositivo di ingresso",
       "guidance": {
         "electric-guitar": "Collegati a un'interfaccia o suona davanti al microfono del portatile: il microfono va bene, l'interfaccia è meglio.",

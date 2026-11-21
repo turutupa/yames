@@ -111,7 +111,27 @@
           "desc": "Gitardan bir ses kartına kablo. En temiz sinyal."
         }
       },
-      "noInterface": "Ses kartı bulunamadı. Takarsan aşağıdaki listede görünür; ya da mikrofonu kullan.",
+      "anyInstrument": {
+        "subtitle": "Enstrümanının bilgisayara nasıl bağlandığını seç, sonra birkaç nota çal. Gösterge Yames'in ne duyduğunu gösterir.",
+        "mode": {
+          "label": "Enstrümanın nasıl bağlı",
+          "mic": {
+            "desc": "Odadaki enstrümanın, bilgisayarın mikrofonu ya da bir USB mikrofonla. Tek notalar en iyi sonucu verir."
+          },
+          "direct": {
+            "desc": "Enstrümandan bir ses kartına kablo. En temiz sinyal."
+          }
+        },
+        "silent": {
+          "direct": "Enstrümanın ses düğmesini ve ses kartının kazancını aç, kablonun takılı olduğu giriş kanalını seç."
+        },
+        "phone": {
+          "subtitle": "Enstrümanının telefona nasıl ulaştığını seç ve birkaç nota çal. Gösterge Yames'in ne duyduğunu gösterir.",
+          "micDesc": "Odadaki enstrümanın, telefonun kendi mikrofonuyla. En iyi tek notalar çalışır; telefonu enstrümana yakın tut.",
+          "guidance": "Arabirim ya da kulaklık adaptörü daha iyidir ama telefonun mikrofonu da çalışır: cebine değil, enstrümana yakın koy."
+        }
+      },
+      "noInterface":"Ses kartı bulunamadı. Takarsan aşağıdaki listede görünür; ya da mikrofonu kullan.",
       "device": "Giriş aygıtı",
       "guidance": {
         "electric-guitar": "Bir arayüze bağlan ya da dizüstünün mikrofonunun önünde çal — mikrofon iş görür, arayüz daha iyidir.",

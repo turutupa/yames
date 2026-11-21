@@ -115,8 +115,8 @@
         "ask": "Guitarra ou baixo?",
         "guitar": "Guitarra",
         "bass": "Baixo",
-        "savedGuitar": "Salvo: guitarra. Nada mais mudou: as ferramentas continuam ouvindo uma guitarra elétrica.",
-        "savedBass": "Salvo: baixo. As ferramentas agora ouvem um baixo, e o braço do Jam mostra cordas de baixo."
+        "savedGuitar": "Salvo: guitarra. As ferramentas continuam ouvindo uma guitarra elétrica, como antes; seu lembrete e o coach agora a mencionam.",
+        "savedBass": "Salvo: baixo. As ferramentas agora ouvem um baixo e aprendem a sincronia dele do zero, seu lembrete e o coach o mencionam, no Jam o braço mostra cordas de baixo e a banda é montada em torno de um baixo, as demos da sessão tocam com som de baixo, e Hoje avisa que as Trilhas são escritas para violão e guitarra."
       }
     }
   }

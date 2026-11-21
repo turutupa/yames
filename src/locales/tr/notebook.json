@@ -115,8 +115,8 @@
         "ask": "Gitar mı, bas gitar mı?",
         "guitar": "Gitar",
         "bass": "Bas gitar",
-        "savedGuitar": "Kaydedildi: gitar. Başka bir şey değişmedi: araçlar hâlâ elektro gitarı dinliyor.",
-        "savedBass": "Kaydedildi: bas gitar. Araçlar artık bas gitarı dinliyor ve Jam’deki sap bas gitar tellerini gösteriyor."
+        "savedGuitar": "Kaydedildi: gitar. Araçlar daha önce olduğu gibi hâlâ elektro gitarı dinliyor; hatırlatıcın ve koç artık gitarı adıyla anıyor.",
+        "savedBass": "Kaydedildi: bas gitar. Araçlar artık bas gitarı dinliyor ve zamanlamasını baştan öğreniyor, hatırlatıcın ve koç bas gitarı adıyla anıyor, Jam’deki sap bas gitar tellerini gösterip grubu bas gitara göre kuruyor, oturum demoları bas sesiyle çalıyor ve Bugün, Yolların gitar için yazıldığını belirtiyor."
       }
     }
   }

@@ -111,7 +111,27 @@
           "desc": "Dây cáp từ guitar vào sound card (audio interface). Tín hiệu sạch nhất."
         }
       },
-      "noInterface": "Không tìm thấy sound card. Cắm vào là nó hiện trong danh sách bên dưới, hoặc dùng micro.",
+      "anyInstrument": {
+        "subtitle": "Chọn cách nhạc cụ của bạn vào máy tính, rồi chơi vài nốt. Đồng hồ cho thấy Yames nghe được gì.",
+        "mode": {
+          "label": "Nhạc cụ của bạn được kết nối thế nào",
+          "mic": {
+            "desc": "Nhạc cụ trong phòng, qua micro của máy tính hoặc micro USB. Nốt đơn cho kết quả tốt nhất."
+          },
+          "direct": {
+            "desc": "Dây cáp từ nhạc cụ vào sound card (audio interface). Tín hiệu sạch nhất."
+          }
+        },
+        "silent": {
+          "direct": "Vặn to núm âm lượng trên nhạc cụ và gain trên sound card, rồi chọn kênh đầu vào mà dây cáp đang cắm."
+        },
+        "phone": {
+          "subtitle": "Chọn cách nhạc cụ của bạn vào điện thoại, rồi chơi vài nốt. Đồng hồ cho thấy Yames nghe được gì.",
+          "micDesc": "Nhạc cụ trong phòng, qua micro của điện thoại. Nốt đơn hiệu quả nhất; để điện thoại gần nhạc cụ.",
+          "guidance": "Interface hoặc bộ chuyển cổng tai nghe tốt hơn, nhưng micro điện thoại vẫn được: đặt gần nhạc cụ, đừng để trong túi."
+        }
+      },
+      "noInterface":"Không tìm thấy sound card. Cắm vào là nó hiện trong danh sách bên dưới, hoặc dùng micro.",
       "device": "Thiết bị đầu vào",
       "guidance": {
         "electric-guitar": "Cắm vào sound card, hoặc chơi trước micro laptop — micro vẫn được, sound card thì tốt hơn.",

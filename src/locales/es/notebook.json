@@ -115,8 +115,8 @@
         "ask": "¿Guitarra o bajo?",
         "guitar": "Guitarra",
         "bass": "Bajo",
-        "savedGuitar": "Guardado: guitarra. Nada más ha cambiado: las herramientas siguen escuchando una guitarra eléctrica.",
-        "savedBass": "Guardado: bajo. Las herramientas ahora escuchan un bajo, y el mástil de Jam muestra cuerdas de bajo."
+        "savedGuitar": "Guardado: guitarra. Las herramientas siguen escuchando una guitarra eléctrica, como antes; tu recordatorio y el coach ahora la nombran.",
+        "savedBass": "Guardado: bajo. Ahora las herramientas escuchan un bajo y calibran su sincronía desde cero, tu recordatorio y el coach lo nombran, en Jam el mástil muestra cuerdas de bajo y la banda se planea en torno a un bajo, las demos de la sesión suenan con sonido de bajo, y Hoy avisa de que las Rutas están escritas para guitarra."
       }
     }
   }

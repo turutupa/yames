@@ -115,8 +115,8 @@
         "ask": "Gitara czy bas?",
         "guitar": "Gitara",
         "bass": "Bas",
-        "savedGuitar": "Zapisano: gitara. Nic więcej się nie zmieniło: narzędzia nadal nasłuchują gitary elektrycznej.",
-        "savedBass": "Zapisano: bas. Narzędzia nasłuchują teraz basu, a gryf w Jamie pokazuje struny basowe."
+        "savedGuitar": "Zapisano: gitara. Narzędzia nadal nasłuchują gitary elektrycznej, jak dotąd; przypomnienie i trener wymieniają teraz gitarę.",
+        "savedBass": "Zapisano: bas. Narzędzia nasłuchują teraz basu i kalibrują jego timing od zera, przypomnienie i trener wymieniają bas, gryf w Jamie pokazuje struny basowe, a zespół w Jamie jest układany wokół basu, dema w sesji grają brzmieniem basu, a Dzisiaj zaznacza, że ścieżki są pisane na gitarę."
       }
     }
   }

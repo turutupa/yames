@@ -115,8 +115,8 @@
         "ask": "Guitar hay bass?",
         "guitar": "Guitar",
         "bass": "Bass",
-        "savedGuitar": "Đã lưu: guitar. Không có gì khác thay đổi: các công cụ vẫn nghe theo guitar điện.",
-        "savedBass": "Đã lưu: bass. Các công cụ giờ nghe theo bass, và cần đàn trong Jam hiển thị dây bass."
+        "savedGuitar": "Đã lưu: guitar. Các công cụ vẫn nghe theo guitar điện như trước; lời nhắc luyện tập của bạn và huấn luyện viên giờ gọi tên guitar.",
+        "savedBass": "Đã lưu: bass. Các công cụ giờ nghe theo bass và học lại nhịp của nó từ đầu, lời nhắc và huấn luyện viên gọi tên bass, cần đàn trong Jam hiển thị dây bass và ban nhạc được dựng quanh bass, bản demo của buổi tập phát bằng âm bass, và Hôm nay ghi chú rằng Lộ trình được viết cho guitar."
       }
     }
   }

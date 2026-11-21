@@ -115,8 +115,8 @@
         "ask": "Gitarre oder Bass?",
         "guitar": "Gitarre",
         "bass": "Bass",
-        "savedGuitar": "Gespeichert: Gitarre. Sonst hat sich nichts geändert: Die Werkzeuge hören weiter auf eine E-Gitarre.",
-        "savedBass": "Gespeichert: Bass. Die Werkzeuge hören jetzt auf einen Bass, und das Griffbrett im Jam zeigt Basssaiten."
+        "savedGuitar": "Gespeichert: Gitarre. Die Werkzeuge hören weiter auf eine E-Gitarre, wie bisher; deine Übungserinnerung und der Coach nennen sie jetzt.",
+        "savedBass": "Gespeichert: Bass. Die Werkzeuge hören jetzt auf einen Bass und lernen sein Timing neu, deine Übungserinnerung und der Coach nennen ihn, im Jam zeigt das Griffbrett Basssaiten und die Band wird um einen Bass herum geplant, Session-Demos spielen mit Bass-Sound, und Heute weist darauf hin, dass die Pfade für Gitarre geschrieben sind."
       }
     }
   }

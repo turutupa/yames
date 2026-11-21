@@ -111,7 +111,27 @@
           "desc": "Um cabo da guitarra até uma interface de áudio. O sinal mais limpo."
         }
       },
-      "noInterface": "Nenhuma interface de áudio encontrada. Conecte-a e ela aparece na lista abaixo, ou use o microfone.",
+      "anyInstrument": {
+        "subtitle": "Escolha como seu instrumento chega ao computador e toque algumas notas. O medidor mostra o que o Yames ouve.",
+        "mode": {
+          "label": "Como seu instrumento está conectado",
+          "mic": {
+            "desc": "Seu instrumento no ambiente, pelo microfone do computador ou um microfone USB. Notas soltas funcionam melhor."
+          },
+          "direct": {
+            "desc": "Um cabo do instrumento até uma interface de áudio. O sinal mais limpo."
+          }
+        },
+        "silent": {
+          "direct": "Aumente o volume do instrumento e o ganho da interface, e escolha o canal de entrada onde o cabo está ligado."
+        },
+        "phone": {
+          "subtitle": "Escolha como seu instrumento chega ao celular e toque algumas notas. O medidor mostra o que o Yames ouve.",
+          "micDesc": "Seu instrumento no ambiente, pelo microfone do celular. Notas soltas funcionam melhor; deixe o celular perto do instrumento.",
+          "guidance": "Uma interface ou um adaptador de fone é melhor, mas o microfone do celular funciona: deixe-o perto do instrumento, não no bolso."
+        }
+      },
+      "noInterface":"Nenhuma interface de áudio encontrada. Conecte-a e ela aparece na lista abaixo, ou use o microfone.",
       "device": "Dispositivo de entrada",
       "guidance": {
         "electric-guitar": "Ligue numa interface ou toque na frente do microfone do notebook — o microfone serve, a interface é melhor.",

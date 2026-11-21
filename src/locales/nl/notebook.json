@@ -115,8 +115,8 @@
         "ask": "Gitaar of bas?",
         "guitar": "Gitaar",
         "bass": "Bas",
-        "savedGuitar": "Opgeslagen: gitaar. Verder is er niets veranderd: de tools luisteren nog steeds naar een elektrische gitaar.",
-        "savedBass": "Opgeslagen: bas. De tools luisteren nu naar een bas, en de hals in Jam toont basnaren."
+        "savedGuitar": "Opgeslagen: gitaar. De tools luisteren nog steeds naar een elektrische gitaar, net als eerder; je oefenherinnering en de coach noemen de gitaar nu bij naam.",
+        "savedBass": "Opgeslagen: bas. De tools luisteren nu naar een bas en leren de timing opnieuw, je oefenherinnering en de coach noemen de bas bij naam, in Jam toont de hals basnaren en wordt de band rond een bas gepland, sessiedemo's spelen met een basgeluid, en Vandaag meldt dat de leerpaden voor gitaar zijn geschreven."
       }
     }
   }

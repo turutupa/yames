@@ -131,7 +131,8 @@ test.describe("the reminder on Today, on a phone", () => {
     await reminderWhole(page);
     const ask = page.getByTestId("today-instrument-ask");
     await expect(ask).toHaveText(/Guitar or bass\?/);
-    await askFits(page, ask, 36);
+    // A thumb's 44 px, as the coarse-pointer rule promises (inst1b, L6).
+    await askFits(page, ask, 44);
     await noSidewaysScroll(page, "Today");
     await shot(page, "inst1-phone-today-ask");
   });

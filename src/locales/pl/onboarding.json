@@ -111,7 +111,27 @@
           "desc": "Kabel z gitary do interfejsu audio. Najczystszy sygnał."
         }
       },
-      "noInterface": "Nie znaleziono interfejsu audio. Podłącz go, a pojawi się na liście poniżej, albo użyj mikrofonu.",
+      "anyInstrument": {
+        "subtitle": "Wybierz, jak instrument trafia do komputera, i zagraj kilka dźwięków. Wskaźnik pokazuje, co słyszy Yames.",
+        "mode": {
+          "label": "Jak podłączony jest instrument",
+          "mic": {
+            "desc": "Instrument w pokoju, przez mikrofon komputera lub mikrofon USB. Pojedyncze dźwięki działają najlepiej."
+          },
+          "direct": {
+            "desc": "Kabel z instrumentu do interfejsu audio. Najczystszy sygnał."
+          }
+        },
+        "silent": {
+          "direct": "Podkręć głośność w instrumencie i gain w interfejsie, i wybierz kanał wejściowy, do którego wpięty jest kabel."
+        },
+        "phone": {
+          "subtitle": "Wybierz, jak instrument trafia do telefonu, i zagraj kilka dźwięków. Miernik pokazuje, co słyszy Yames.",
+          "micDesc": "Instrument w pokoju, przez mikrofon telefonu. Najlepiej działają pojedyncze dźwięki; trzymaj telefon blisko instrumentu.",
+          "guidance": "Interfejs lub adapter jack jest lepszy, ale mikrofon telefonu działa: połóż go blisko instrumentu, nie w kieszeni."
+        }
+      },
+      "noInterface":"Nie znaleziono interfejsu audio. Podłącz go, a pojawi się na liście poniżej, albo użyj mikrofonu.",
       "device": "Urządzenie wejściowe",
       "guidance": {
         "electric-guitar": "Podłącz się do interfejsu albo graj przed mikrofonem laptopa — mikrofon wystarczy, interfejs jest lepszy.",

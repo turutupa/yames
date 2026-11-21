@@ -115,8 +115,8 @@
         "ask": "Guitare ou basse ?",
         "guitar": "Guitare",
         "bass": "Basse",
-        "savedGuitar": "Enregistré : guitare. Rien d'autre n'a changé : les outils écoutent toujours une guitare électrique.",
-        "savedBass": "Enregistré : basse. Les outils écoutent maintenant une basse, et le manche du Jam montre des cordes de basse."
+        "savedGuitar": "Enregistré : guitare. Les outils écoutent toujours une guitare électrique, comme avant ; ton rappel et le coach la nomment désormais.",
+        "savedBass": "Enregistré : basse. Les outils écoutent maintenant une basse et apprennent son timing depuis le début, ton rappel et le coach la nomment, dans le Jam le manche montre des cordes de basse et le groupe se construit autour d'une basse, les démos de la séance jouent avec un son de basse, et Aujourd'hui note que les Parcours sont écrits pour la guitare."
       }
     }
   }
