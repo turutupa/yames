@@ -1,3 +1,27 @@
+# T1-2 leg (card #117, 2026-11-20 evening): branch `mvp-ml-t1`
+
+Worktree `~/projects/yames-mvp-ml-t1`, cut from `mvp-ml` 6542911d; not pushed, not merged. Numbers:
+`PROGRESS.md` (T1-2 paragraph under T1), `results/t1cd.md`, `results/t1-bench.md`.
+
+- **t1c** (chain augmentation) and **t1d** (+ `synth-pl-v1`, legato played picked) trained and measured.
+  Through phone-like chains on real legato, "picked" coverage went from 0 to 26% to 64 to 87%, no false accusation
+  through any chain. Candidate for the flag: **t1d** (`~/projects/.models/yames-ml/t1d/t1d.nnef.tar`).
+- **Wired** behind `YAMES_TECH_MODEL` (report only: `KindTally::picked`, `VerifiedNote::playedPicked`).
+  detect:check 0 worse / 0 better with it off and on; test:rust, test:rust:detect, tsc green.
+- **Waiting on**: the independent review of `results/t1-wiring-review.md` (orchestrator runs it).
+
+Next, in order:
+1. Review fixes, then merge `mvp-ml` into `mvp-ml-t1` (leg 5 merges revamp there; expect conflicts only in
+   `PROGRESS.md` / `HANDOFF.md` / `config.json`), re-run `detect:check` off and on.
+2. The weak cell: a picked note inside a legato line is caught 17 to 34% (unsure otherwise). Ideas: more
+   `synth-pl` weight (it is a quarter of the picked class's real share now), a longer pre-window (the ringing
+   note before), or the verifier's own attack strength as a second input.
+3. UI: nothing shows `picked` yet. The legato line in `takeMeasures.ts` could add "K were picked" (owner
+   decision; 15 locales). Not before a real second player's legato (owner corpus, card #85).
+4. Reproduce: `python -m tools.ml.factory.render --name synth-pl-v1 --seed 20261120 --variants 3 --drills 400
+   --picked-legato`; runs `t1c`, `t1d` in `config.json`; `tools/ml/scripts/t1_eval_chain.sh` is the whole
+   chain (train t1d, evals, `agpt_t1.py --chain phone_agc|laptop_noisy`, `tools/t1-nnef`, detect:check on).
+
 # ML track: handoff after leg 4 (2026-11-20, 10:00 PT)
 
 Branch `mvp-ml`, worktree `~/projects/yames-mvp-ml`, cards #103, #119, #117.

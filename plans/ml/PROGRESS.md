@@ -462,6 +462,58 @@ measurement; 1.5 MB ONNX at `~/projects/.models/yames-ml/t1b/t1b.onnx`).
   0.60 ms; load 18 to 22 ms. At 4 onsets a second that is 0.37 s per minute
   of audio on a mid phone, an eighth of Basic Pitch's 2.9 s.
 
+**T1-2 (card #117, 2026-11-20 evening, branch `mvp-ml-t1`): through phones, and wired behind a flag.**
+
+- **t1c** = t1b's weights + 20,000 steps with capture-chain augmentation on the fly (`train/t1.py --aug 0.6`:
+  60% of examples, real EG-IPT bridge/middle and Guitar-TECHS included, go through a random laptop / phone / phone
+  AGC / noisy / reverberant / Bluetooth chain, a quarter of them through a second one on top; 0.5 s of context
+  before the window so rooms and AGC settle). EG-IPT neck and AG-PT-set stay out. 4.4 min on the GB10.
+- **t1d** = t1c + `synth-pl-v1` (new factory style `picked_legato`: 1,075 legato Exercises and drills played
+  picked, 15 h; `factory.render --picked-legato`), the hard negatives for the one claim. 8 min.
+- Evaluation now also puts every held-out / validation DI through each chain with fixed seeds
+  (`via_<kind>` cells) and AG-PT-set through phone AGC and noisy laptop (`agpt_t1.py --chain`). Tables:
+  `results/t1cd.md` (`scripts/t1_gates.py t1b t1c t1d`), `results/t1-bench.md`.
+
+At p >= 0.9 (real legato: EG-IPT neck, 3,588 onsets as recorded, 1,196 per chain):
+
+| | t1b | t1c | t1d |
+|---|---|---|---|
+| legato called picked, EG-IPT neck as recorded | 0 | 1 (0.03%) | 1 (0.03%) |
+| the same, neck DI through the 6 chains (7,176) | 1 | 0 | 1 |
+| picked caught, neck DI via phone mic / AGC / noisy / BT | 26 / 0 / 1 / 0% | 87 / 78 / 69 / 82% | 85 / 76 / 64 / 81% |
+| legato answered (as written), the same four | 22 / 22 / 16 / 21% | 35 / 34 / 24 / 36% | 38 / 37 / 28 / 39% |
+| picked called legato, AG-PT-set (14,884) | 0.013% | **0.007%** | 0.013% |
+| the same through phone AGC / noisy laptop | 0.89 / 4.08% | 0.007 / 0.101% | 0.027 / 0.148% |
+| picked caught, AG-PT-set as recorded / AGC / noisy | 45 / 1 / 1% | 58 / 32 / 21% | 54 / 30 / 20% |
+| synthetic val phone mic / noisy laptop: picked caught | 52 / 44% | 54 / 44% | 57 / 50% |
+| legato played picked (synth-pl val, 13,273): caught | 27% | 24% | **34%** |
+| bench `picked_legato` (bench synth, 84): caught; good legato called picked (354) | 26%; 0 | 17%; 0 | 26%; 0 |
+
+Per class on the neck DI through a phone mic (recall / precision at 0.9 / coverage), t1b to t1c: palm mute
+63/67/4 to 96/100/76, harmonic 17/0/6 to 96/100/58, slide 82/86/32 to 85/100/32 (t1d within 3 points of t1c;
+every chain in `results/t1cd.md`). Guitar-TECHS palm mute recall 61 to 67%.
+
+**Verdict.** On real audio through phone-like chains the gain is large: t1b could say "picked" about 0 to 26% of
+picked notes through a phone, AGC, noise or Bluetooth, t1c 69 to 87%, with no false accusation through any chain
+(0 of 7,176) and 1 of 3,588 as recorded. Synthetic numbers barely move (t1b had already seen chained synthetic
+audio). Gates: legato called picked ~0 (pass, 1 to 2 in 10,764), AG-PT picked called legato <= 0.05% (pass:
+0.007% t1c, 0.013% t1d; through a noisy laptop 0.10 to 0.15%, over, but that error only makes the verifier
+silent). **The weak spot is the claim itself**: a picked note inside a legato line (the string still ringing from
+the note before) is caught only 17 to 34% of the time (bench and synth-pl), the rest unsure; never wrongly.
+t1d is the better verifier for that (34% / 26%) at the cost of one more false accusation in 10,764; **candidate
+for the flag: t1d** (t1c is the most conservative fallback). Both: `~/projects/.models/yames-ml/t1{c,d}/t1{c,d}.nnef.tar`.
+
+**Wiring.** `YAMES_TECH_MODEL=<t1x.nnef.tar>` (`src-tauri/src/detect/technique.rs`, called from
+`score/verify.rs::check_techniques` inside `verify_analysed`): every hammer-on, pull-off and slid-to note the
+verifier heard gets one window at the start it found (lag put back); p(picked) >= 0.9 sets
+`VerifiedNote::playedPicked = true` and counts in `KindTally::picked` (reported, not graded; nothing else
+changes; fields skipped when empty). No shipped build sets it; no UI reads it yet. Bench: new style
+`picked_legato` (legato and slides) and `tech|` cells, only when the flag is on. `detect:check`: 1,704 gated
+metrics, **0 worse / 0 better with the flag off, and the same with t1b, t1c or t1d on**. Cost
+(`taskset -c 3 detect-bench cost`, A725, tract, one thread): **1.6 ms CPU an onset, 0.41 s a minute at 4
+onsets/s if every onset were legato** (0.024 s of it the resample); load 20 ms. Basic Pitch alone is 2.65 s a
+minute on the same core. Review request: `results/t1-wiring-review.md`.
+
 ## C. Wiring: done
 
 `YAMES_NOTE_MODEL=<file.nnef.tar>` makes `detect::model::load()` read a
