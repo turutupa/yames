@@ -59,6 +59,21 @@ function tell(): void {
   for (const fn of [...listeners]) fn();
 }
 
+/**
+ * Whether a record's note is still true: a live Undo's "not during a Take" is
+ * shown only while a Take runs, and goes with it, though the Undo stays
+ * (review c5a1c L3). Read at render; the panel is not mounted during a Take
+ * and mounts again after it.
+ */
+export function pinNoteShown(record: PinRecord): boolean {
+  if (record.state !== "live") return true;
+  try {
+    return door?.takeNow() ?? false;
+  } catch {
+    return false;
+  }
+}
+
 /** Set by `MainWindow` on mount; the returned function clears it. */
 export function registerJamPin(next: JamPinDoor | null): () => void {
   door = next;

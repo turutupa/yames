@@ -146,6 +146,27 @@
   flex-wrap: wrap;
   row-gap: 6px;
 }
+/* The head's view switch (Neck / Runway / Tab) is a control: it moves in too
+   (pol3a, brief item 1). The head's text gives way on its own line, with an
+   ellipsis, rather than wrapping onto another and taking that line from the
+   picture (pol2's try wrapped the kicker in Manuscript at 1024 x 700). The
+   whole title is back when Ask closes, and Ask's "Looking at" line names it. */
+.main-body[data-session][data-ask] .session-run .practice-head .session-viewswitch {
+  margin-right: calc(var(--ask-w) - 12px);
+}
+.main-body[data-session][data-ask] .session-run .practice-head-text > :is(.practice-kick, .practice-title),
+.main-body[data-session][data-ask] .session-run .practice-title-row > .practice-title {
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.main-body[data-session][data-ask] .session-run .practice-title-row {
+  flex-wrap: nowrap;
+  max-width: 100%;
+  min-width: 0;
+}
 /* A result: its text column stays whole. Beside the picture it already is
    when the column ends left of the drawer; one column (980 px and under) it
    moves in like the rest. */

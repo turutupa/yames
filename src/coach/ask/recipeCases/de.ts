@@ -23,6 +23,10 @@ export const CASES: RecipeCases = {
     ["mach c dur achtel ab 5. bund", { root: "C", scale: "major", subdivision: 2, position: 5 }],
     ["mach c# moll pentatonik achtel", { root: "C#", scale: "minorPentatonic", subdivision: 2 }],
     ["erstelle a moll 7 arpeggio", { root: "A", chord: "m7", shape: "arpeggio" }],
+    // "1 takt" is the count form for one bar (review t2dc, L1; pol3a).
+    ["mach a moll pentatonik achtel 1 takt", { root: "A", scale: "minorPentatonic", subdivision: 2, bars: 1 }],
+    // Bars after "ab dem 5. bund" are still a count (review t2dc, L5).
+    ["mach a moll ab dem 5. bund achtel 4 takte", { root: "A", scale: "naturalMinor", subdivision: 2, position: 5, bars: 4 }],
   ],
   none: [
     "was ist a moll pentatonik",
@@ -48,6 +52,9 @@ export const CASES: RecipeCases = {
     "mach a moll pentatonik achtel ab 4 takte",
     "mach a moll pentatonik achtel 4. takt",
     "mach a moll pentatonik achtel 4 takt",
+    // A count equal to an ordinal fret is refused (review t2dc, L2): the ordinals are kept by number, not
+    // by place. A miss, never a wrong count; pinned so it is deliberate (pol3a).
+    "mach a moll pentatonik 4 takte im 4. bund",
   ],
   yours: ["erstelle a moll pentatonik achtel aufnahme"],
 };

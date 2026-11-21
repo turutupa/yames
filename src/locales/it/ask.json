@@ -38,13 +38,13 @@
       "nothing": "Questa volta non è arrivata nessuna risposta."
     },
     "model": {
-      "plain": "Non ho una risposta pronta a questo dalle tue take o dai tuoi percorsi.",
+      "plain": "Non ho una risposta pronta a questo dai tuoi take o dai tuoi percorsi.",
       "working": "Cerco altro…",
       "stop": "Ferma",
       "reading": "Come ho capito la tua domanda. Non succede nulla finché non premi."
     },
     "footer": {
-      "choice": "Risposte dalle tue take e dai tuoi percorsi, con l'aiuto del modello su questo computer. Niente ne esce."
+      "choice": "Risposte dai tuoi take e dai tuoi percorsi, con l'aiuto del modello su questo computer. Niente ne esce."
     },
     "card": {
       "chips": "Sul tuo ultimo take:",
@@ -294,7 +294,7 @@
         "purposeNone": "Il percorso non indica alcuno scopo per questo esercizio.",
         "howIntro": "Come si suona, con le parole del percorso:",
         "howNone": "Il percorso non indica come suonare questo esercizio.",
-        "tryMeasured": "L'indicazione del percorso su ciò che la take {{take}} ha misurato:",
+        "tryMeasured": "L'indicazione del percorso su ciò che il take {{take}} ha misurato:",
         "tryGeneral": "L'indicazione del percorso per questo esercizio:",
         "tryNone": "Il percorso non ha nessuna indicazione per questo esercizio."
       },
@@ -307,7 +307,7 @@
         "next": "Dopo, nel piano di questa sessione: {{title}}, {{minutes}} min.",
         "nextBpm": "Dopo, nel piano di questa sessione: {{title}}, a {{bpm}} BPM, {{minutes}} min.",
         "nextLast": "Questa è l'ultima parte del piano di questa sessione.",
-        "skip": "La verifica suona una take al tempo di superamento di ogni esercizio valutato della tappa che non hai ancora superato (tutti di nuovo, quando li hai superati tutti).",
+        "skip": "La verifica suona un take al tempo di superamento di ogni esercizio valutato della tappa che non hai ancora superato (tutti di nuovo, quando li hai superati tutti).",
         "skipInSession": "La verifica parte dalla pagina di una tappa, non mentre una sessione è in corso.",
         "minutes": "Il piano di oggi esiste in {{list}} minuti.",
         "minutesSnapped": "Il più vicino a {{asked}} minuti è {{to}}.",
@@ -321,7 +321,7 @@
         "returnUngraded": "Questo esercizio non è valutato, quindi non ha un calendario di ripasso.",
         "returnNoPassTempo": "Questo esercizio non ha un tempo di superamento, quindi il calendario di ripasso non lo riporta.",
         "returnMine": "I tuoi esercizi non sono in un percorso, quindi non hanno un calendario di ripasso.",
-        "returnNotFair": "Una take di questo esercizio è segnata come non equa, e il calendario di ripasso non la esclude, quindi non la cito."
+        "returnNotFair": "Un take di questo esercizio è segnato come non equo, e il calendario di ripasso non lo esclude, quindi non lo cito."
       },
       "theory": {
         "chordNotes": "{{chord}} è {{notes}}.",
@@ -350,20 +350,20 @@
         "markOther": "{{value}}% è l'asticella di un altro dei controlli di questo esercizio, non della sua regolarità.",
         "markAlso": "{{value}}% è anche l'asticella di un altro dei controlli di questo esercizio.",
         "evenHow": "La regolarità si misura intorno al tuo tempismo medio, non al click, quindi uno scarto costante non la abbassa.",
-        "clean": "Il tuo tempo pulito è il tempo più alto a cui una take è stata superata con almeno {{need}} battute di fila che hanno retto tutti i controlli.",
+        "clean": "Il tuo tempo pulito è il tempo più alto a cui un take è stato superato con almeno {{need}} battute di fila che hanno retto tutti i controlli.",
         "cleanYours": "Il tuo tempo pulito su questo esercizio è {{bpm}} BPM.",
         "cleanNone": "Non hai ancora un tempo pulito su questo esercizio.",
-        "cleanNotFair": "Le take che hai segnato come non eque non contano per questo.",
+        "cleanNotFair": "I take che hai segnato come non equi non contano per questo.",
         "cleanMine": "I tuoi esercizi non sono in un percorso, quindi non cito un tempo pulito per loro."
       }
     },
     "source": {
-      "measured": "Misurato: l'app l'ha letto dalle tue take.",
+      "measured": "Misurato: l'app l'ha letto dai tuoi take.",
       "path": "Dal percorso: le parole scritte del percorso stesso, citate così come sono.",
       "app": "Calcolato dall'app: calcolato con le sue regole, non scritto da un modello.",
       "general": "Consiglio generale: scritto dal modello di questo computer sul suonare in generale, non dal tuo modo di suonare.",
       "take": "Take {{take}}, come diceva il suo risultato: {{text}}",
-      "takeGone": "Il risultato della take {{take}} non è più quello sullo schermo, quindi non posso aprirlo qui.",
+      "takeGone": "Il risultato del take {{take}} non è più quello sullo schermo, quindi non posso aprirlo qui.",
       "step": "Tappa {{step}}, {{title}}, con le parole del percorso:",
       "stepGone": "Non trovo la tappa {{step}} per citarla qui."
     }
