@@ -8,6 +8,7 @@
     -Step clone        C:\yt-coach\repo: clone --no-hardlinks --no-checkout of the owner's repository, then
                        its refs/remotes/dgx/* (the thin bundles' base), origin removed, detached checkout of
                        refs/remotes/dgx/coach. Reads the owner's repository, writes nothing there.
+    -Step eol          the clone keeps LF (core.autocrlf false, core.eol lf) and rewrites its tracked files
     -Step owner-undo   in the owner's repository: `git worktree remove C:\yt-coach\wt` (refused unless that
                        tree is clean) and `git update-ref -d refs/remotes/dgx/coach` (-CoachRefs). Nothing
                        else: refs/remotes/dgx/win-mmcss and C:/yt-mmcss/wt are not the coach's.
@@ -18,7 +19,7 @@
   Log: C:\yt-coach\logs\gates\setup-<step>.log; the output's last line is PASS/FAIL with the minutes.
 #>
 param(
-  [Parameter(Mandatory = $true)][ValidateSet("look", "owner-look", "clone", "owner-undo", "npm-install", "pw-install", "versions")][string]$Step,
+  [Parameter(Mandatory = $true)][ValidateSet("look", "owner-look", "clone", "eol", "procs", "procs-stop", "owner-undo", "npm-install", "pw-install", "versions")][string]$Step,
   [string]$Owner = "C:\Users\delgado\src\yames",
   [string]$Repo = "C:\yt-coach\repo",
   [string]$OldWt = "C:\yt-coach\wt",
@@ -111,6 +112,9 @@ switch ($Step) {
       if (Run "git clone --no-hardlinks --no-checkout `"$Owner`" `"$Repo`"") { Done $false "git clone" }
     }
     if (Run "git -C `"$Repo`" config core.longpaths true") { Done $false "config core.longpaths" }
+    # LF as on the DGX (see the eol step): set before the first checkout below
+    if (Run "git -C `"$Repo`" config core.autocrlf false") { Done $false "config core.autocrlf" }
+    if (Run "git -C `"$Repo`" config core.eol lf") { Done $false "config core.eol" }
     if (Run "git -C `"$Repo`" fetch --no-tags `"$Owner`" +refs/remotes/dgx/*:refs/remotes/dgx/*") { Done $false "fetch of refs/remotes/dgx/* from the owner's repository" }
     $remotes = (cmd /c "git -C `"$Repo`" remote 2>&1") -join " "
     if ($remotes -match "origin") { if (Run "git -C `"$Repo`" remote remove origin") { Done $false "remote remove origin" } }
@@ -151,6 +155,58 @@ switch ($Step) {
     $left = (OwnerGit "for-each-ref refs/remotes/dgx") -join " | "
     Say "refs/remotes/dgx now: [$left]"
     Done $true "worktree registration C:/yt-coach/wt and $CoachRefs removed"
+  }
+  { $_ -in "procs", "procs-stop" } {
+    # A cancelled RTX job ends its WSL side; the Windows processes it started (powershell, node, cargo)
+    # may outlive it. List every process whose command line names C:\yt-coach; procs-stop ends those
+    # (by PID, the coach's own only), never anything else.
+    $all = Get-CimInstance Win32_Process
+    $mine = @($all | Where-Object { $_.CommandLine -and $_.CommandLine -match 'yt-coach' -and $_.ProcessId -ne $PID })
+    # and their descendants (vitest's main node.exe names only relative paths)
+    do {
+      $ids = @($mine | ForEach-Object { $_.ProcessId })
+      $kids = @($all | Where-Object { $ids -contains $_.ParentProcessId -and $ids -notcontains $_.ProcessId -and $_.ProcessId -ne $PID })
+      $mine += $kids
+    } while ($kids.Count -gt 0)
+    foreach ($p in $mine) {
+      $cl = $p.CommandLine; if ($cl.Length -gt 160) { $cl = $cl.Substring(0, 160) }
+      Say ("{0} {1} parent {2} started {3}: {4}" -f $p.ProcessId, $p.Name, $p.ParentProcessId, $p.CreationDate, $cl)
+    }
+    if ($Step -eq "procs-stop") {
+      foreach ($p in $mine) {
+        if ($p.Name -in "node.exe", "esbuild.exe", "cmd.exe", "chrome-headless-shell.exe", "cargo.exe", "rustc.exe") {
+          # never this job's own chain: only processes older than this job
+          if ($p.CreationDate -lt $t0.AddSeconds(-30)) { Stop-Process -Id $p.ProcessId -Force -ErrorAction SilentlyContinue; Say "stopped $($p.ProcessId) $($p.Name)" }
+        }
+      }
+    }
+    Done $true ("{0} processes name C:\yt-coach" -f @($mine).Count)
+  }
+  "eol" {
+    # Git for Windows' system config has core.autocrlf=true: the clone's checkout then has CRLF, and the
+    # vitest files that compare a checked-in file byte for byte (or by hash) with what the code generates
+    # fail on that alone (20 of them, 2026-11-21). The DGX and the repository's blobs are LF: the clone is
+    # set to keep them, and every tracked file is written again from the index. Refused on tracked changes.
+    Set-Location $Repo
+    $dirty = (cmd /c "git status --porcelain --untracked-files=no 2>&1") -join " | "
+    if ($dirty.Trim()) {
+      # A vitest run on a CRLF checkout rewrites three snapshot files' line endings and nothing else
+      # (AGENTS.md says the same of the owner's laptop). Only that kind of change is written over.
+      cmd /c "git diff --ignore-cr-at-eol --quiet 2>&1" | Out-Null
+      if ($LASTEXITCODE -ne 0) { Done $false "tracked changes in ${Repo} beyond line endings: [$dirty]; nothing done" }
+      Say "tracked changes that are line endings only (a vitest run's snapshots): [$dirty]"
+    }
+    Run "git ls-files --eol package.json src/coach/ask/grammar.test.ts" | Out-Null
+    if (Run "git config core.autocrlf false") { Done $false "config core.autocrlf" }
+    if (Run "git config core.eol lf") { Done $false "config core.eol" }
+    # checkout-index skips a file whose stat matches the index, even with --force: read-tree first drops
+    # the index's stat data (the index = HEAD's tree, which it already was), so every file is written again
+    if (Run "git read-tree HEAD") { Done $false "read-tree HEAD" }
+    if (Run "git checkout-index --all --force -u") { Done $false "checkout-index" }
+    Run "git ls-files --eol package.json src/coach/ask/grammar.test.ts" | Out-Null
+    $dirty = (cmd /c "git status --porcelain --untracked-files=no 2>&1") -join " | "
+    Say "tracked changes after: [$dirty]"
+    Done (-not $dirty.Trim()) "LF checkout"
   }
   "npm-install" {
     if (-not (Test-Path (Join-Path $Repo "package.json"))) { Done $false "no package.json in $Repo" }

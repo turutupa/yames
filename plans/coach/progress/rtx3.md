@@ -83,3 +83,27 @@ refs/heads/revamp
 
 Equal to "before" apart from the two removed lines (`C:/yt-coach/wt ...` in the worktree list,
 `refs/remotes/dgx/coach` in the refs): status, branches, HEAD unchanged.
+
+## Gates on `coach` 2f6eb7b2 (the first `gates-rtx.sh coach --paths ask today-line`)
+
+| job | what | result |
+|---|---|---|
+| coach-rtx-2f6eb7b2-sync | bundle 323 KB (base e9f63895) | PASS, 1 s |
+| coach-rtx-2f6eb7b2-tsc | tsc | PASS, 0.2 min |
+| coach-rtx-2f6eb7b2-vitest | vitest, CRLF checkout | FAIL, 7.3 min: 20 tests, all byte/hash comparisons of checked-in files with generated output (`src/paths/generate.test.ts` x16, `evalSet`, `grammar`, `train`, `trainData`); and the run rewrote 3 `__snapshots__` files' line endings |
+| coach-rtx-2f6eb7b2-build | npm run build | PASS, 0.3 min |
+| coach-rtx-2f6eb7b2-paths | paths check, CRLF checkout | FAIL, 0.1 min: 16 errors (packs vs specs) |
+| coach-rtx-2f6eb7b2-layout | layout `ask` + `today-line`, headless shell, 2 workers | PASS, 2.9 min: 39 passed |
+| coach-rtx3-eol | `setup eol` | FAIL (refused: the 3 rewritten snapshots); nothing done |
+| coach-rtx-2f6eb7b2-vitest-2 | vitest again | cancelled (still CRLF) |
+| coach-rtx3-eol-2 | `setup eol` with the line-endings-only check | PASS at the check, but `checkout-index -f` skips stat-clean files: still CRLF (marked FAIL by the script) |
+| coach-rtx-2f6eb7b2-paths-2 | paths check | FAIL (still CRLF) |
+| coach-rtx-2f6eb7b2-vitest-3 | vitest | cancelled; **its Windows processes outlived the cancel** (found by `procs`, stopped by `procs-stop`) |
+| coach-rtx3-eol-3 | `setup eol`: `read-tree HEAD` + `checkout-index -a -f -u` | PASS: `w/lf` everywhere, no tracked changes |
+| coach-rtx-2f6eb7b2-paths-3 | paths check, LF | PASS, 0.1 min |
+| coach-rtx3-procs / -procs-stop | list / stop processes naming `C:\yt-coach` (and their children) | 9 orphans of vitest-3 stopped by PID |
+
+**Why the CRLF:** Git for Windows' system config has `core.autocrlf=true`; the clone (like the old worktree)
+checked out CRLF, and the tests and `paths check` compare files byte for byte with what the code generates
+(LF). The test is what differs, not the app (the app never reads its own sources). The clone now keeps LF
+(`core.autocrlf false`, `core.eol lf`; the `clone` step sets it before the first checkout).

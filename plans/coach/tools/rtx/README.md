@@ -35,7 +35,7 @@ suite). It prints the names and returns at once; wait with `job wait <name> --ti
 | `rtx-job.sh` | RTX WSL (`C:\yt-coach\tools\`) | `check`, `sync <sha> <bundle>`, `gate <step> <sha> [layout args]`, `setup <step>` |
 | `rtx-sync.ps1` | RTX Windows | fetch the bundle into the clone's `refs/remotes/dgx/*`, refuse on a dirty tree, checkout detached |
 | `rtx-gate.ps1` | RTX Windows | `check`, `tsc`, `vitest` (6 workers), `build`, `paths-check`, `layout <specs / --shard i/n>` (2 workers), `rust-lib`; checks the sha out itself when HEAD moved; log `C:\yt-coach\logs\gates\<step>-<sha8>.log`; last line PASS/FAIL + minutes |
-| `rtx-setup.ps1` | RTX Windows | rtx3's one-off steps: `look`, `owner-look` (read-only), `clone`, `owner-undo`, `npm-install`, `pw-install`, `versions` |
+| `rtx-setup.ps1` | RTX Windows | rtx3's steps: `look`, `owner-look` (read-only), `clone`, `eol`, `owner-undo`, `npm-install`, `pw-install`, `versions`, `procs`, `procs-stop` |
 | `look.sh` | RTX WSL | rtx1's first read-only look (argument of `bash -c`) |
 
 ## The lines by hand
@@ -96,5 +96,12 @@ eval's 8 s deadline timed it out once). Run a quant once before measuring it, or
   default; not re-run by rtx3). Its logs stay in `logs\s6`.
 - node_modules is the owner's lockfile's; if `package.json` changes on `coach`, `rtx-setup.ps1 npm-install`
   falls back to `npm install --no-save --no-package-lock` (delete nothing by hand: `npm ci` replaces the folder).
+- **The clone must stay LF** (`core.autocrlf false`, `core.eol lf` in its config). Git for Windows' system
+  default is CRLF, and then 20 vitest tests and `paths check` fail (they compare checked-in files byte for
+  byte) and a vitest run rewrites three snapshot files, which blocks the next sync. `rtx-setup.ps1 eol`
+  puts it back.
+- **`job cancel` of a running RTX gate ends only its WSL side**: the Windows processes (node, vitest's
+  workers, cargo) run on. `rtx-job.sh setup procs` lists every process naming `C:\yt-coach` and its
+  children; `setup procs-stop` ends them by PID. Run it after any cancel (it takes the lock like the rest).
 - Chromium is the headless shell only (`--only-shell`); a spec that needs headed Chromium fails there.
 - `VULKAN_SDK` is not set machine-wide (pv1 used `yames-tools\VulkanSDK-1.4.313.0` explicitly).

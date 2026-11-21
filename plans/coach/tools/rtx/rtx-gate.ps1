@@ -32,6 +32,8 @@ New-Item -ItemType Directory -Force -Path $logs, $tmp | Out-Null
 $env:TEMP = $tmp; $env:TMP = $tmp
 $env:npm_config_cache = "C:\yt-coach\npm-cache"
 $env:PLAYWRIGHT_BROWSERS_PATH = "C:\yt-coach\pw"
+# plain logs: vitest's summary lines carry colour codes otherwise, and the PASS/FAIL line could not quote them
+$env:NO_COLOR = "1"; $env:FORCE_COLOR = "0"
 Set-Location $Wt
 $t0 = Get-Date
 $moved = ""
@@ -101,6 +103,9 @@ switch ($Step) {
     $code = Run "node node_modules\vitest\vitest.mjs run --maxWorkers=6"
     Grep "^\s*(Test Files|Tests|Duration)\s" 3
     Grep "FAIL " 20
+    # a run that rewrote tracked files (snapshots) would make the next sync refuse: say so here
+    $after = (cmd /c "git status --porcelain --untracked-files=no 2>&1") -join " | "
+    if ($after.Trim()) { Write-Output "tracked files changed by the run: [$after]" }
     Done ($code -eq 0) ("exit $code; " + ((Grep "^\s*Tests\s" 1) -join "").Trim())
   }
   "build" {
