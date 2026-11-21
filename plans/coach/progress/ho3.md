@@ -61,6 +61,20 @@ parts 1 and 2); rewritten, `leak.mjs` now 0 within distance 3 for all fifteen.
 Smoke: `coach-eval.mjs rules --part 3` (345 items: right 25, wrong actions 0, the rules answer no newer
 card) and `requests --part 3` (every situation, the loaded jam included, builds a request; hashes accepted).
 
+## Gates
+
+- tsc: pass (`coach-ho3-tsc`, after the harness; `coach-ho3-tsc-2`, at the end).
+- Eval vitest files (evalSet, grammar, evalRun, choicePrompt, trainData): 5 files, 102 passed
+  (`coach-ho3-vt`; the grammar job `coach-ho3-grammar` regenerated the fixture: unchanged).
+- `coach-eval.mjs check` (all three parts, all fifteen): every line judged, only count lines printed.
+
+## For c3d2b and the orchestrator
+
+- The training side's leak guard (`coach-train.mjs`, `trainData.test.ts`) now reads part 3 and checks its
+  hashes: records written beside this leg are dropped if they fall within distance 3 of a part-3 line.
+- A number taken before this merge is reproduced with `--part 1,2`.
+- This branch carries the merges of `e73a9b55` and `coach-c5a1b`: merge it after (or with) those.
+
 ## How to check
 
 - `node scripts/coach-eval.mjs check --part 3`
