@@ -11,19 +11,22 @@
  *   Written:    same text + structured affordance
  *   Affordance: [Drop to 140 BPM]  [Stay at 150]
  *
- * The plan §"Initial 10" lists ten intervention types. Five ship in v1
- * and the rest are deferred until upstream infrastructure lands:
+ * The plan §"Initial 10" lists ten intervention types. Three ship; the
+ * rest are deferred until upstream infrastructure lands, or cut:
  *
  *   1. BPM drop          ✅ on `accuracy_drop` with sustained low score
  *   2. BPM bump          ✅ on `personal_best_streak` / `tempo_milestone`
  *   3. Subdivision       ⏸  deferred until ACCENT_PATTERN_PLAN lands
  *   4. Click placement   ⏸  needs accent-pattern infrastructure
- *   5. Rest              ✅ on `fatigue` after ≥12 min session
+ *   5. Rest              ✂  cut (leg tc4): keyed on `fatigue`, which nothing
+ *                           detects, so it never fired
  *   6. Calibration retry ✅ on `low_confidence`
  *   7. Instrument switch ⏸  first-launch only; covered by onboarding modal
  *   8. Section isolation ⏸  needs segment-isolation DSP hook
  *   9. Tempo isolation   ⏸  needs segment-isolation DSP hook
- *  10. Posture reset     ✅ on `fatigue` after ≥25 min, ≥4 segments
+ *  10. Posture reset     ✂  cut (leg tc4): keyed on `fatigue` too, and its
+ *                           line told the body what to do ("drop your
+ *                           shoulders, breathe"), which the coach never does
  *
  * Intervention design rules (per plan §"Intervention design rules"):
  *
@@ -35,7 +38,7 @@
  *
  * This module exposes:
  *   - The `Intervention` / `InterventionId` / `InterventionAction` types.
- *   - A catalog of five v1 interventions (see ✅ above).
+ *   - A catalog of the three shipping interventions (see ✅ above).
  *   - `pickIntervention(event, ctx, state) → SelectedIntervention | null`
  *     — pure function that returns an intervention if (a) a matching
  *     entry exists for the gatekeeper event AND (b) the rate cap +
@@ -58,9 +61,7 @@ import type { GatekeeperEvent } from "./gatekeeper";
 export type InterventionId =
   | "bpm-drop"
   | "bpm-bump"
-  | "rest"
-  | "calibration-retry"
-  | "posture-reset";
+  | "calibration-retry";
 
 /**
  * The action the UI dispatches when the user accepts the affordance.
@@ -105,7 +106,8 @@ export interface InterventionContext {
   bpm: number;
   /** Most-recent segment score (0–100). */
   score: number;
-  /** Average score across this session's segments. Used by `rest`. */
+  /** Average score across this session's segments. Read by no
+   *  intervention since `rest` was cut (leg tc4). */
   sessionAvgScore?: number;
   /** Session duration so far in ms. */
   sessionDurationMs: number;
@@ -154,14 +156,6 @@ export const BPM_BUMP_MAX_BPM = 180;
 export const BPM_DROP_SCORE_CEILING = 70;
 /** High-score floor for BPM-bump. */
 export const BPM_BUMP_SCORE_FLOOR = 90;
-/** Session duration (ms) before `rest` qualifies. */
-export const REST_MIN_SESSION_MS = 12 * 60 * 1000;
-/** Session duration (ms) before `posture-reset` qualifies. Stricter than
- *  `rest` because it's a more intrusive ask (60s vs 30s). */
-export const POSTURE_MIN_SESSION_MS = 25 * 60 * 1000;
-/** Minimum number of segments completed before `posture-reset` qualifies.
- *  Prevents triggering on a single long warm-up segment. */
-export const POSTURE_MIN_SEGMENTS = 4;
 
 // ---------------------------------------------------------------------------
 // Catalog
@@ -196,40 +190,6 @@ export const INTERVENTION_CATALOG: readonly Intervention[] = Object.freeze([
     dismissLabel: "Stay at {bpm}",
   },
   {
-    // Plan §"Initial 10" #10 — Posture/breath reset on a long session
-    // with declining accuracy. Distinct from `rest` (30s pause) in:
-    //   - tighter trigger (≥25 min session, ≥4 segments completed)
-    //   - longer break (60s vs 30s)
-    //   - coachier copy targeted at body/breath rather than fatigue
-    // The shared rate cap still limits "one of {rest, posture-reset}
-    // per 5 min" — they don't double-fire.
-    //
-    // Listed BEFORE `rest` in the catalog so the stricter variant wins
-    // when both qualify; `rest` falls through to medium-long sessions.
-    id: "posture-reset",
-    qualifies: (event, ctx) =>
-      event.scenario === "fatigue" &&
-      ctx.sessionDurationMs >= POSTURE_MIN_SESSION_MS &&
-      ctx.segmentsCompleted >= POSTURE_MIN_SEGMENTS,
-    template:
-      "{minutes} minutes in — stand up, drop your shoulders, breathe for a minute?",
-    cooldownMs: 10 * 60_000,
-    action: { kind: "take-break", durationMs: 60_000 },
-    actionLabel: "Start 60s reset",
-    dismissLabel: "Push through",
-  },
-  {
-    id: "rest",
-    qualifies: (event, ctx) =>
-      event.scenario === "fatigue" &&
-      ctx.sessionDurationMs >= REST_MIN_SESSION_MS,
-    template: "{minutes} minutes in — pause for 30 seconds?",
-    cooldownMs: 5 * 60_000,
-    action: { kind: "take-break", durationMs: 30_000 },
-    actionLabel: "Start 30s rest",
-    dismissLabel: "Keep going",
-  },
-  {
     // Plan §"Initial 10" #6 — Calibration retry on low confidence.
     // Fires only when the DSP timing analyzer surfaces a sustained
     // low-confidence event (calibration buffer hasn't converged after a
@@ -238,8 +198,11 @@ export const INTERVENTION_CATALOG: readonly Intervention[] = Object.freeze([
     // start, forcing a fresh learn from real onsets.
     id: "calibration-retry",
     qualifies: (event) => event.scenario === "low_confidence",
+    // Leg tc4: the trigger only knows that few notes have matched the
+    // click so far (the calibration buffer's fill), not that the timing
+    // is unsteady.
     template:
-      "Timing data looks unsteady — want me to forget the cached offset and re-learn it from scratch?",
+      "Only a few notes have matched the click so far — want me to forget the cached offset and re-learn it from scratch?",
     cooldownMs: 10 * 60_000,
     action: { kind: "clear-calibration" },
     actionLabel: "Recalibrate",
@@ -353,10 +316,6 @@ export function buildInterventionPlaceholders(
       20,
       Math.min(300, ctx.bpm + intervention.action.bpmDelta),
     );
-  }
-
-  if (intervention.id === "rest") {
-    out.minutes = Math.floor(ctx.sessionDurationMs / 60_000);
   }
 
   return out;

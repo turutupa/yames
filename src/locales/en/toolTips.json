@@ -136,11 +136,11 @@
           "neutral": [
             "New session best — locked in.",
             "Cleanest stretch so far. Hold it.",
-            "Best run yet today. Don't change a thing.",
+            "Longest run of hits this session. Don't change a thing.",
             "Longest clean run of the session. Keep it.",
-            "Top streak of today. Stay there.",
-            "Tightest stretch yet — hold this feel.",
-            "Best timing of the session right here.",
+            "Your longest streak this session. Keep going.",
+            "Longest streak yet this session. Hold this feel.",
+            "Your session's longest streak, right here.",
             "This is your session high. Stay with it."
           ],
           "correction": [
@@ -158,19 +158,19 @@
           "encouragement": [
             "{bpmLow} BPM — yours now.",
             "Locked at {bpmLow} BPM. Nice.",
-            "Held this tempo clean — new ceiling.",
-            "{bpmLow} BPM feels easy now. That's progress.",
+            "Held this tempo clean for a minute.",
+            "{bpmLow} BPM, clean for a minute.",
             "You own {bpmLow} BPM. Don't lose it.",
-            "Steady at {bpmLow}. That's the new floor.",
+            "Steady at {bpmLow} for a minute.",
             "Clean at {bpmLow} BPM — keep it warm.",
             "{bpmLow} BPM — solid. Stay here a bit longer."
           ],
           "neutral": [
             "Sustained clean play at {bpmLow}–{bpmHigh} BPM for a minute.",
             "{bpmLow}–{bpmHigh} BPM band: locked in.",
-            "New BPM band owned: {bpmLow}–{bpmHigh}.",
+            "BPM band held clean: {bpmLow}–{bpmHigh}.",
             "Clean for a full minute at {bpmLow}–{bpmHigh} BPM.",
-            "{bpmLow}–{bpmHigh} BPM held steady. That's the new baseline.",
+            "{bpmLow}–{bpmHigh} BPM held steady for a minute.",
             "Locked into {bpmLow}–{bpmHigh} BPM for a long stretch.",
             "Held the {bpmLow}–{bpmHigh} band clean — that's a real win.",
             "Pocket sustained at {bpmLow}–{bpmHigh} BPM. Don't lose it now."
@@ -181,30 +181,30 @@
             "{bpmLow}–{bpmHigh} feels owned. Next session, start here.",
             "{bpmLow}–{bpmHigh} BPM is locked in. Don't speed up yet.",
             "You can climb from {bpmLow}–{bpmHigh}, but earn it — two more clean minutes first.",
-            "{bpmLow}–{bpmHigh} BPM is the new floor. Don't drop back below it.",
+            "{bpmLow}–{bpmHigh} BPM held for a minute. Stay at this tempo before climbing.",
             "Stable at {bpmLow}–{bpmHigh}. Move up only when it feels boring.",
             "{bpmLow}–{bpmHigh} BPM owned. Build a couple of minutes here before climbing."
           ]
         },
         "check_in": {
           "encouragement": [
-            "You've been deep in it. Anything you want to focus on next?",
-            "Five-plus minutes locked in. Want me to call out anything specific?",
+            "Five-plus minutes in. Anything you want to focus on next?",
+            "Five-plus minutes in. Keep going, or change the tempo if you want.",
             "Long stretch — pause if you want, I'm here.",
-            "Solid run going. Want me to listen for anything in particular?",
+            "Been at it a while. Keep going, or pick a new tempo.",
             "Been in this a while. A short pause is fine if you want one.",
-            "Quiet so far. Tell me what you're working on and I'll watch for it.",
-            "Nothing to call out yet. What do you want me to listen for?",
-            "Steady pocket. Keep going, or switch gears if you're ready."
+            "A while in. Keep going at your own pace.",
+            "Been at it a while. What are you working on next?",
+            "Keep going, or switch gears if you're ready."
           ],
           "neutral": [
-            "Five minutes in, nothing to flag. Solid pocket. Keep going or switch focus?",
+            "Five-plus minutes in. Keep going, or switch focus?",
             "Quiet stretch. Tell me what you're working on.",
             "Quiet from me for a while. Anything you want feedback on?",
-            "Five minutes deep. No issues to call out — keep going.",
-            "Steady session. Want a different angle, or stay the course?",
+            "Five minutes deep. Keep going, or take a short break.",
+            "Been playing a while. Try something different, or stay the course?",
             "Five-plus minutes in. What's next?",
-            "You've been in the pocket. Take stock and pick a next focus.",
+            "Been at it a while. Take stock and pick a next focus.",
             "Quiet session so far. Pick a target if you want sharper feedback."
           ],
           "correction": [
@@ -275,7 +275,7 @@
             "Pulled it back. Stay here."
           ],
           "neutral": [
-            "Accuracy's back. Keep this feel.",
+            "Three clean beats in a row. Keep this feel.",
             "Back to clean after the dip.",
             "Recovery confirmed. Hold steady."
           ],
@@ -318,34 +318,34 @@
         },
         "low_confidence": {
           "encouragement": [
-            "Signal's a bit murky on my end — keep playing, I'll catch up.",
-            "Audio's harder to read here, but you sound good.",
-            "I'm having a slightly tough time reading you — keep going.",
-            "Hard to hear you clean from here — don't let that distract you.",
-            "Mic's catching some noise, but you're playing fine.",
-            "Picking up some haze on the signal — keep going, I'm listening.",
-            "My read on the audio is fuzzy. You sound on the beat though.",
-            "My read is rougher than usual for now. Keep playing."
+            "Only a few of your notes have matched the click so far. Keep playing.",
+            "My timing read is still settling. Keep going.",
+            "I've caught only a few notes so far, so my read is rough. Keep going.",
+            "Few notes matched yet. Don't let that distract you.",
+            "Not many notes have matched the click yet. Keep playing.",
+            "Still learning your timing offset. Keep going.",
+            "My read stays rough until more notes match. Keep playing.",
+            "My read is rough for now. Keep playing."
           ],
           "neutral": [
-            "Detection confidence has been lower for the last 30s — readings may be noisier than usual.",
-            "Lower onset confidence — feedback might be imprecise this stretch.",
-            "Audio signal less clear; metrics slightly less reliable.",
-            "Read quality's down a bit. Numbers may swing more than usual.",
-            "Mic input's harder to parse — accuracy reading may drift.",
-            "Background noise creeping in; feedback might lag a touch.",
-            "Lower signal clarity for the last half-minute.",
-            "Audio's harder to read — take the metrics with a small grain of salt."
+            "Not many notes have matched the click yet. Take the readings loosely.",
+            "Only a few notes matched so far. Feedback may be imprecise for now.",
+            "My timing read is still settling. The numbers are less reliable for now.",
+            "Few notes matched yet. Numbers may swing more than usual.",
+            "I've matched only a few notes so far. The accuracy reading may drift for now.",
+            "Still learning your timing offset. Feedback may be rough for now.",
+            "Few notes matched so far. My read is rough.",
+            "My read is still settling. Take the metrics with a grain of salt."
           ],
           "correction": [
-            "Hard to read your signal — check your input level or mic position.",
-            "Signal's hard to read. Bump your input gain or move closer to the mic.",
-            "Note detection is uncertain — the room might be too noisy.",
-            "My read on you is unreliable. Move closer to the mic if you can.",
-            "Input level may be too low. Check the meter before continuing.",
-            "Hard to tell hits from noise. Mute anything in the room and try again.",
-            "Signal's dropping out. Plug-in or USB-mic — check the connection.",
-            "Audio quality's poor enough that scoring may be off. Fix the input first."
+            "Only a few notes have matched the click so far. If that keeps up, check the input level.",
+            "Not many notes have come through yet. If the input meter barely moves, raise the level.",
+            "My timing read is still rough. Keep playing so it can settle.",
+            "My read is unreliable so far. Keep playing, and check the input level if it stays this way.",
+            "Few notes matched so far. Check that the input meter moves when you play.",
+            "Only a few notes have matched so far. Take the numbers loosely for now.",
+            "Not many notes have matched the click. If this keeps up, check the input level.",
+            "Few notes matched so far, so the score may be off. Take it loosely for now."
           ]
         },
         "boundary_signal_a": {
@@ -393,7 +393,7 @@
             "Ramp done — {startBpm} to {endBpm}. You made it.",
             "Target reached: {endBpm} BPM. You climbed from {startBpm}.",
             "Ramp finished. {startBpm} → {endBpm} BPM complete.",
-            "You held it to {endBpm} BPM. Ramp from {startBpm} done."
+            "You reached {endBpm} BPM. Ramp from {startBpm} done."
           ]
         },
         "pace_coaching": {
@@ -582,8 +582,8 @@
         },
         "rushing_trend": {
           "neutral": [
-            "Sticks are arriving before the click. Let the hat wait for it.",
-            "You're ahead of the beat — put the kick on the click, not just before it.",
+            "Hits are arriving before the click. Let them wait for it.",
+            "You're ahead of the beat. Put each hit on the click, not just before it.",
             "Pulse is creeping up. Play the backbeat a shade later than feels right."
           ],
           "correction": [
@@ -592,26 +592,26 @@
             "You're driving the click. Let it lead the groove.",
             "Hits are pushing ahead. Let the click set the pace.",
             "The groove is racing. Ease back and let it breathe.",
-            "Drop a few BPM. Get the kick-snare to sit ON the click before bringing it back up.",
-            "Sticks are leading. Hold them back — let the metronome arrive first.",
+            "Drop a few BPM. Get the groove to sit ON the click before bringing it back up.",
+            "Hits are leading. Hold them back, and let the metronome arrive first.",
             "Pause the kit. Play just the kick with the click for a bar, then bring in the rest."
           ]
         },
         "dragging_trend": {
           "neutral": [
-            "Sitting behind the click. Bring the kick up to meet it.",
-            "The groove is leaning late — lift the hat back onto the beat.",
-            "You're a little behind. Play the snare where you think it is, not after."
+            "Sitting behind the click. Bring each hit up to meet it.",
+            "The groove is leaning late. Bring it back onto the beat.",
+            "You're a little behind. Play each hit where you think the beat is, not after."
           ],
           "correction": [
             "You're landing behind the click. Aim a little earlier on the next beat.",
             "You're dragging. Lead beats 2 and 4 a touch, don't wait for the click.",
-            "Push the hi-hat ahead; the kick should sit ON the click, not after.",
-            "Stick attack's heavy. Lift earlier — meet the click on top.",
+            "Push the groove ahead; each hit should sit ON the click, not after.",
+            "You're late. Come in earlier and meet the click on top.",
             "You're late on the click. Push beats 2 and 4 forward.",
             "You're behind the click. Come in earlier and play with more bounce.",
             "Drop the tempo and play with more lift. The drag clears when it feels easy.",
-            "Sticks landing late. Imagine the click is a hair earlier than it is."
+            "Hits landing late. Imagine the click is a hair earlier than it is."
           ]
         },
         "personal_best_streak": {
@@ -630,11 +630,11 @@
           "encouragement": [
             "{bpmLow}–{bpmHigh} BPM band sustained — the groove is locked to the click.",
             "Pocket holding at {bpmLow}–{bpmHigh} BPM.",
-            "Sustained at {bpmLow}–{bpmHigh} BPM — that's the new floor.",
+            "Sustained at {bpmLow}–{bpmHigh} BPM for a minute.",
             "Held {bpmLow}–{bpmHigh} BPM clean. The groove is settled.",
             "Locked groove at {bpmLow}–{bpmHigh} BPM. Don't lose it.",
             "{bpmLow}–{bpmHigh} BPM owned. Stay here.",
-            "Kit's behaving at {bpmLow}–{bpmHigh} BPM. New baseline.",
+            "On the click at {bpmLow}–{bpmHigh} BPM for a full minute.",
             "Pocket sustained at {bpmLow}–{bpmHigh} BPM for a full minute."
           ]
         },
@@ -672,18 +672,18 @@
         "check_in": {
           "neutral": [
             "Long stretch on the kit — anything specific you're working on?",
-            "Five-plus minutes in. Want me to listen for something specific?",
-            "You've been deep in the pocket. Tell me what you want next.",
-            "Solid run on the kit. Anything you want sharper feedback on?",
-            "Been at it a while. Anything specific you want me listening for?",
-            "Pocket's been steady. What's the focus from here?",
-            "Long groove going — pick a target and I'll lean into it.",
-            "Five-plus minutes. Tell me where you want the next note of feedback."
+            "Five-plus minutes in. What are you working on next?",
+            "Been on the kit a while. What do you want next?",
+            "Long run on the kit. Anything you want feedback on?",
+            "Been at it a while. Change the tempo, or keep going?",
+            "Five-plus minutes in. What's the focus from here?",
+            "Long groove going. Keep it, or try another tempo.",
+            "Five-plus minutes. Keep going, or take a short break."
           ]
         },
         "ramp_complete": {
           "neutral": [
-            "Ramp done — {startBpm} to {endBpm} on the kit. Solid climb.",
+            "Ramp done: {startBpm} to {endBpm} on the kit.",
             "Made it to {endBpm} BPM. The ramp from {startBpm} is complete.",
             "Ramp finished. {startBpm} → {endBpm} BPM.",
             "Target reached: {endBpm} BPM. You drove it from {startBpm} on the kit."
@@ -727,7 +727,7 @@
         "grid_discontinuity": {
           "neutral": [
             "Your kit wandered from the click. Come back in on the downbeat and lock it.",
-            "Grid tracking dropped — stop the fill, find the pulse, re-enter clean.",
+            "Grid tracking dropped. Find the pulse, then re-enter clean.",
             "The tempo drifted from the click. Reset your kick pattern and re-lock.",
             "Went off-grid there. Take a rest, then re-enter with your hi-hat on the beat."
           ]
@@ -766,9 +766,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "The kit is washing together on my end — I'm reading it less clearly than usual.",
-            "Cymbals are bleeding into everything. My read on the last half-minute is rough.",
-            "Hard to pick single hits out of the kit right now. Take the numbers loosely."
+            "Only a few hits have matched the click so far. My read is rough.",
+            "Not many hits matched yet. Take the numbers loosely for now.",
+            "My timing read on the kit is still settling. Take the numbers loosely."
           ]
         },
         "boundary_signal_a": {
@@ -861,7 +861,7 @@
             "Drop the tempo a bit and play with more lift. The drag clears when it feels easy.",
             "Imagine the click is a hair earlier than it is, and meet that.",
             "Stop, count a bar, then come in pushing slightly forward.",
-            "The pick's catching — ease the pressure and let it flow."
+            "You're late. Start each note a hair earlier."
           ]
         },
         "personal_best_streak": {
@@ -871,7 +871,7 @@
             "Streak holding — don't change anything.",
             "The riff is in the pocket. Hold.",
             "That's the feel — keep it.",
-            "Pick attack is even. Yes.",
+            "Every beat landing. Yes.",
             "Tight and clean. Don't speed up yet.",
             "Long clean run. Keep going."
           ]
@@ -880,11 +880,11 @@
           "encouragement": [
             "{bpmLow}–{bpmHigh} BPM band sustained — locked to the click.",
             "Pocket holding at {bpmLow}–{bpmHigh} BPM on the riff.",
-            "Sustained at {bpmLow}–{bpmHigh} BPM — new floor for this riff.",
-            "Held {bpmLow}–{bpmHigh} BPM clean. The pick attack's settled.",
-            "Locked at {bpmLow}–{bpmHigh} BPM. New baseline for this part.",
+            "Sustained at {bpmLow}–{bpmHigh} BPM for a minute.",
+            "Held {bpmLow}–{bpmHigh} BPM clean for a minute.",
+            "Locked at {bpmLow}–{bpmHigh} BPM for a minute.",
             "{bpmLow}–{bpmHigh} BPM owned. Don't drop back below it.",
-            "Down-up alternation is steady at {bpmLow}–{bpmHigh} BPM.",
+            "Steady on the click at {bpmLow}–{bpmHigh} BPM.",
             "Picking grooved at {bpmLow}–{bpmHigh} BPM for a full minute."
           ]
         },
@@ -910,7 +910,7 @@
         "tempo_milestone": {
           "encouragement": [
             "At {bpmLow} BPM — make sure the up-picks are as loud as the downs before pushing.",
-            "{bpmLow} BPM milestone. Hold this until the pick attack is even.",
+            "{bpmLow} BPM milestone. Stay at this tempo until it's clean.",
             "New band: {bpmLow}-{bpmHigh}. Pick down-up on a single open string before climbing.",
             "{bpmLow} BPM is new. Stay at this tempo and let it settle.",
             "Park at {bpmLow} BPM. The next jump comes after a clean minute.",
@@ -922,21 +922,21 @@
         "check_in": {
           "neutral": [
             "Long stretch with the guitar — riff, chords, something specific?",
-            "Five-plus minutes in. Want me to call out picking, rhythm, or both?",
-            "You've been locked in. Tell me what you want feedback on.",
-            "Solid run going. Want sharper feedback on a specific section?",
-            "Been at it a while. Picking? Strumming? Tell me where to listen.",
-            "Pocket's been steady. Pick a target if you want closer feedback.",
+            "Five-plus minutes in. What are you working on next?",
+            "Been at it a while. What do you want to work on next?",
+            "Long run going. Keep going, or try another tempo?",
+            "Been at it a while. Keep going, or take a short break.",
+            "Five-plus minutes in. Keep going, or change the tempo.",
             "Long stretch with the guitar. Anything you want me to flag?",
-            "You've been deep in it. Tell me what to listen for next."
+            "Long stretch in. What's next?"
           ]
         },
         "ramp_complete": {
           "neutral": [
-            "Made it to {endBpm}. Solid ramp from {startBpm} — pick attack stayed even.",
+            "Made it to {endBpm}. Ramp from {startBpm} complete.",
             "Ramp done — {startBpm} to {endBpm}.",
             "Target reached: {endBpm} BPM. You picked through the whole ramp from {startBpm}.",
-            "{endBpm} BPM reached. Ramp from {startBpm} complete — picking clean."
+            "{endBpm} BPM reached. The ramp from {startBpm} is done."
           ]
         },
         "stamina": {
@@ -1016,9 +1016,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Your signal is noisy on my end — I'm reading this stretch less clearly.",
-            "Hard to tell picked notes from string noise right now. Take the numbers loosely.",
-            "The input is murky for the last half-minute. My read is softer than usual."
+            "Only a few notes have matched the click so far. My read is rough.",
+            "Not many notes matched yet. Take the numbers loosely for now.",
+            "My timing read is still settling. It firms up as more notes match."
           ]
         },
         "boundary_signal_a": {
@@ -1111,7 +1111,7 @@
             "Drop the tempo and play with more lift. The drag will clear when it feels easy.",
             "Imagine the click is a hair earlier than it is, and meet that.",
             "Stop, count a bar, then come in pushing slightly forward.",
-            "The strum's getting caught — ease off and let it flow."
+            "You're late. Start each strum a hair earlier."
           ]
         },
         "personal_best_streak": {
@@ -1121,7 +1121,7 @@
             "Streak holding — stay there.",
             "Strum's in the pocket. Hold.",
             "That's the feel — keep it.",
-            "Down-up balance is right. Yes.",
+            "Every strum landing. Yes.",
             "Tight and even. Don't speed up yet.",
             "Long clean run. Keep going."
           ]
@@ -1130,11 +1130,11 @@
           "encouragement": [
             "{bpmLow}–{bpmHigh} BPM band sustained — strumming is locked.",
             "Strumming pocket holding at {bpmLow}–{bpmHigh} BPM.",
-            "Sustained at {bpmLow}–{bpmHigh} BPM — new floor for this pattern.",
+            "Sustained at {bpmLow}–{bpmHigh} BPM for a minute.",
             "Held {bpmLow}–{bpmHigh} BPM clean. The strum's settled.",
-            "Locked at {bpmLow}–{bpmHigh} BPM. New baseline for this pattern.",
+            "Locked at {bpmLow}–{bpmHigh} BPM for a minute.",
             "{bpmLow}–{bpmHigh} BPM owned. Don't drop below it.",
-            "Down-up alternation is steady at {bpmLow}–{bpmHigh} BPM.",
+            "Steady on the click at {bpmLow}–{bpmHigh} BPM.",
             "Pattern grooved at {bpmLow}–{bpmHigh} BPM for a full minute."
           ]
         },
@@ -1160,7 +1160,7 @@
         "tempo_milestone": {
           "encouragement": [
             "At {bpmLow} BPM — make sure each strum has equal weight before climbing.",
-            "{bpmLow} BPM milestone. Hold here until the down-up balance is even.",
+            "{bpmLow} BPM milestone. Stay at this tempo until it's clean.",
             "New band: {bpmLow}-{bpmHigh}. Try the pattern on one chord first, then move.",
             "{bpmLow} BPM is fresh. Stay at this tempo until the strum feels easy.",
             "Park at {bpmLow} BPM. The next jump comes after a clean minute.",
@@ -1171,22 +1171,22 @@
         },
         "check_in": {
           "neutral": [
-            "Long stretch on the acoustic — chords, fingerpicking, something specific?",
-            "Five-plus minutes in. Want me to call out the strumming or the chord changes?",
-            "You've been locked in. Tell me what you want feedback on.",
-            "Solid run going. Want sharper feedback on a specific section?",
-            "Been at it a while. Strumming? Chord changes? Tell me where to listen.",
-            "Pocket's been steady. Pick a target if you want closer feedback.",
+            "Long stretch on the acoustic. Anything specific you're working on?",
+            "Five-plus minutes in. What are you working on next?",
+            "Been at it a while. What do you want to work on next?",
+            "Long run going. Keep going, or try another tempo?",
+            "Been at it a while. Keep going, or take a short break.",
+            "Five-plus minutes in. Keep going, or change the tempo.",
             "Long stretch with the acoustic. Anything you want me to flag?",
-            "You've been deep in it. Tell me what to listen for next."
+            "Long stretch in. What's next?"
           ]
         },
         "ramp_complete": {
           "neutral": [
-            "Ramp done — {startBpm} to {endBpm}. Strumming held through the climb.",
+            "Ramp done: {startBpm} to {endBpm}.",
             "Made it to {endBpm} BPM. You strummed through the ramp from {startBpm}.",
-            "Target reached: {endBpm} BPM. Ramp from {startBpm} complete — pattern stayed.",
-            "{endBpm} BPM reached. Good ramp from {startBpm} on the acoustic."
+            "Target reached: {endBpm} BPM. Ramp from {startBpm} complete.",
+            "{endBpm} BPM reached. Ramp from {startBpm} on the acoustic done."
           ]
         },
         "stamina": {
@@ -1265,9 +1265,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "The room is crowding your signal — I'm reading this stretch less clearly.",
-            "Hard to tell strums from room noise right now. Take the numbers loosely.",
-            "Your sound is arriving murky for the last half-minute. My read is softer than usual."
+            "Only a few strums have matched the click so far. My read is rough.",
+            "Not many strums matched yet. Take the numbers loosely for now.",
+            "My timing read is still settling. It firms up as more strums match."
           ]
         },
         "boundary_signal_a": {
@@ -1379,10 +1379,10 @@
           "encouragement": [
             "{bpmLow}–{bpmHigh} BPM band sustained. The line is locked to the click.",
             "Root-note pocket holding at {bpmLow}–{bpmHigh} BPM.",
-            "Sustained at {bpmLow}–{bpmHigh} BPM — new floor for this groove.",
+            "Sustained at {bpmLow}–{bpmHigh} BPM for a minute.",
             "Held {bpmLow}–{bpmHigh} BPM clean. The line is settled.",
             "Locked at {bpmLow}–{bpmHigh} BPM. Don't drop below it.",
-            "{bpmLow}–{bpmHigh} BPM owned. New baseline.",
+            "{bpmLow}–{bpmHigh} BPM held for a minute.",
             "Bass and click together at {bpmLow}–{bpmHigh} BPM. Solid.",
             "Pocket sustained at {bpmLow}–{bpmHigh} BPM for a full minute."
           ]
@@ -1422,20 +1422,20 @@
           "neutral": [
             "Long stretch on the bass — line, groove, something specific?",
             "Five-plus minutes in. Anything you want to dial in?",
-            "You've been deep in the pocket. What's next?",
-            "Solid run going. Want sharper feedback on a specific part?",
-            "Been at it a while. Walking line? Root notes? Tell me where to listen.",
-            "Pocket's been steady. Pick a target if you want closer feedback.",
+            "Been on the bass a while. What's next?",
+            "Long run going. Keep going, or try another tempo?",
+            "Been at it a while. Keep going, or take a short break.",
+            "Five-plus minutes in. Keep going, or change the tempo.",
             "Long stretch on the bass. Anything you want me to flag?",
-            "You've been holding it down. Tell me what to listen for next."
+            "Long stretch in. What's next?"
           ]
         },
         "ramp_complete": {
           "neutral": [
             "Ramp done: {startBpm} to {endBpm}.",
             "Made it to {endBpm} BPM. You plucked through the ramp from {startBpm}.",
-            "Target reached: {endBpm} BPM. Ramp from {startBpm} complete — groove stayed.",
-            "{endBpm} BPM reached. Solid ramp from {startBpm} on the bass."
+            "Target reached: {endBpm} BPM. Ramp from {startBpm} complete.",
+            "{endBpm} BPM reached. Ramp from {startBpm} on the bass done."
           ]
         },
         "stamina": {
@@ -1514,9 +1514,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "The low end is hard to read on my end — I'm less sure of this stretch.",
-            "Your signal is muddy down there. Take the last half-minute's numbers loosely.",
-            "Hard to pick attacks out of the low end right now. My read is softer than usual."
+            "Only a few notes have matched the click so far. My read is rough.",
+            "Not many notes matched yet. Take the numbers loosely for now.",
+            "My timing read on the bass is still settling. It firms up as more notes match."
           ]
         },
         "boundary_signal_a": {
@@ -1628,9 +1628,9 @@
           "encouragement": [
             "{bpmLow}–{bpmHigh} BPM band sustained — locked to the click.",
             "Pocket holding at {bpmLow}–{bpmHigh} BPM at the keys.",
-            "Sustained at {bpmLow}–{bpmHigh} BPM — new floor for this voicing.",
+            "Sustained at {bpmLow}–{bpmHigh} BPM for a minute.",
             "Held {bpmLow}–{bpmHigh} BPM clean. The piece is settled.",
-            "Locked at {bpmLow}–{bpmHigh} BPM. New baseline for this piece.",
+            "Locked at {bpmLow}–{bpmHigh} BPM for a minute.",
             "{bpmLow}–{bpmHigh} BPM owned. Don't drop below it.",
             "Timing steady at {bpmLow}–{bpmHigh} BPM.",
             "Pocket sustained at {bpmLow}–{bpmHigh} BPM for a full minute."
@@ -1650,7 +1650,7 @@
         },
         "recovery_confirmed": {
           "encouragement": [
-            "Touch is clean again.",
+            "Clean again.",
             "Back on the click. Hold it.",
             "Back on the keys. Stay."
           ]
@@ -1671,12 +1671,12 @@
           "neutral": [
             "Long stretch at the keys — piece, exercise, something specific?",
             "Five-plus minutes in. Anything in the piece you want feedback on?",
-            "You've been locked in. Tell me what you want feedback on.",
-            "Solid run going. Want sharper feedback on a specific passage?",
-            "Been at it a while. A passage? A tempo? Tell me where to listen.",
-            "Pocket's been steady. Pick a target if you want closer feedback.",
+            "Been at it a while. What do you want to work on next?",
+            "Long run going. Keep going, or try another tempo?",
+            "Been at it a while. Keep going, or take a short break.",
+            "Five-plus minutes in. Keep going, or change the tempo.",
             "Long stretch at the keys. Anything you want me to flag?",
-            "You've been deep in it. Tell me what to listen for next."
+            "Long stretch in. What's next?"
           ]
         },
         "ramp_complete": {
@@ -1684,7 +1684,7 @@
             "Ramp done — {startBpm} to {endBpm} at the keys.",
             "Made it to {endBpm} BPM. You played through the ramp from {startBpm}.",
             "Target reached: {endBpm} BPM. Ramp from {startBpm} complete.",
-            "{endBpm} BPM reached. Good ramp from {startBpm} on the keys."
+            "{endBpm} BPM reached. Ramp from {startBpm} on the keys done."
           ]
         },
         "stamina": {
@@ -1763,9 +1763,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "The notes are blurring together on my end — I'm reading this stretch less clearly.",
-            "Pedal is smearing the attacks. Take the last half-minute's numbers loosely.",
-            "Hard to pick single attacks out of the chords right now. My read is softer than usual."
+            "Only a few notes have matched the click so far. My read is rough.",
+            "Not many notes matched yet. Take the numbers loosely for now.",
+            "My timing read at the keys is still settling. It firms up as more notes match."
           ]
         },
         "boundary_signal_a": {

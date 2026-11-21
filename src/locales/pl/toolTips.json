@@ -136,11 +136,11 @@
           "neutral": [
             "Nowy rekord sesji — zgrane.",
             "Najczystszy odcinek do tej pory. Trzymaj go.",
-            "Najlepsza seria dzisiaj. Niczego nie zmieniaj.",
+            "Najdłuższa seria trafień w tej sesji. Niczego nie zmieniaj.",
             "Najdłuższa czysta seria w sesji. Zatrzymaj ją.",
-            "Najlepsza seria dzisiaj. Zostań w niej.",
-            "Najciaśniejszy odcinek do tej pory — trzymaj to wyczucie.",
-            "Najlepszy rytm w sesji jest właśnie tutaj.",
+            "Twoja najdłuższa seria w tej sesji. Graj dalej.",
+            "Najdłuższa seria do tej pory w tej sesji. Trzymaj to wyczucie.",
+            "Najdłuższa seria tej sesji, właśnie tutaj.",
             "To jest szczyt twojej sesji. Trzymaj tak dalej."
           ],
           "correction": [
@@ -158,19 +158,19 @@
           "encouragement": [
             "{bpmLow} BPM — teraz twoje.",
             "Zgrane przy {bpmLow} BPM. Ładnie.",
-            "Czyste utrzymanie tego tempa — nowy pułap.",
-            "{bpmLow} BPM wydaje się teraz łatwe. To postęp.",
+            "Czyste utrzymanie tego tempa przez minutę.",
+            "{bpmLow} BPM, czysto przez minutę.",
             "Opanowałeś {bpmLow} BPM. Nie trać tego.",
-            "Stabilnie przy {bpmLow}. To jest nowa podłoga.",
+            "Stabilnie przy {bpmLow} przez minutę.",
             "Czysto przy {bpmLow} BPM — trzymaj to w gotowości.",
             "{bpmLow} BPM — pewnie. Zostań tu jeszcze chwilę."
           ],
           "neutral": [
             "Czysta gra utrzymana przy {bpmLow}–{bpmHigh} BPM przez minutę.",
             "Pasmo {bpmLow}–{bpmHigh} BPM: zgrane.",
-            "Nowe pasmo BPM opanowane: {bpmLow}–{bpmHigh}.",
+            "Pasmo BPM utrzymane czysto: {bpmLow}–{bpmHigh}.",
             "Czysto przez pełną minutę przy {bpmLow}–{bpmHigh} BPM.",
-            "{bpmLow}–{bpmHigh} BPM utrzymane stabilnie. To nowa podstawa.",
+            "{bpmLow}–{bpmHigh} BPM utrzymane stabilnie przez minutę.",
             "Zgranie przy {bpmLow}–{bpmHigh} BPM przez długi odcinek.",
             "Pasmo {bpmLow}–{bpmHigh} utrzymane czysto — to prawdziwy sukces.",
             "Rytm utrzymany przy {bpmLow}–{bpmHigh} BPM. Nie trać go teraz."
@@ -181,30 +181,30 @@
             "{bpmLow}–{bpmHigh} wydaje się opanowane. W następnej sesji zacznij tutaj.",
             "{bpmLow}–{bpmHigh} BPM jest zgrane. Jeszcze nie przyspieszaj.",
             "Możesz się wspinać od {bpmLow}–{bpmHigh}, ale zasłuż na to — najpierw jeszcze dwie czyste minuty.",
-            "{bpmLow}–{bpmHigh} BPM to nowa podłoga. Nie schodź poniżej niej.",
+            "{bpmLow}–{bpmHigh} BPM utrzymane przez minutę. Utrzymaj to tempo, zanim podniesiesz.",
             "Stabilnie przy {bpmLow}–{bpmHigh}. Idź wyżej dopiero, gdy zrobi się nudno.",
             "{bpmLow}–{bpmHigh} BPM opanowane. Zbuduj tu kilka minut, zanim zaczniesz się wspinać."
           ]
         },
         "check_in": {
           "encouragement": [
-            "Jesteś w tym głęboko. Chcesz się skupić na czymś następnym?",
-            "Ponad pięć minut zgrania. Chcesz, żebym wskazał coś konkretnego?",
+            "Ponad pięć minut za nami. Chcesz się skupić na czymś następnym?",
+            "Ponad pięć minut za nami. Graj dalej albo zmień tempo, jeśli chcesz.",
             "Długi odcinek — zrób przerwę, jeśli chcesz, jestem tutaj.",
-            "Dobra seria trwa. Chcesz, żebym nasłuchiwał czegoś szczególnego?",
+            "Grasz już jakiś czas. Graj dalej albo wybierz nowe tempo.",
             "Jesteś w tym już dłuższy czas. Krótka pauza jest w porządku, jeśli masz ochotę.",
-            "Na razie cicho. Powiedz, nad czym pracujesz, a będę tego wypatrywać.",
-            "Na razie nie ma nic do wskazania. Na co mam nasłuchiwać?",
-            "Stały rytm. Graj dalej albo zmień bieg, jeśli jesteś gotowy."
+            "Trochę już za nami. Graj dalej we własnym tempie.",
+            "Grasz już jakiś czas. Nad czym pracujesz dalej?",
+            "Graj dalej albo zrób coś innego, jeśli jesteś gotowy."
           ],
           "neutral": [
-            "Pięć minut za nami, nic do zgłoszenia. Pewny rytm. Grać dalej czy zmienić cel?",
+            "Ponad pięć minut za nami. Grać dalej czy zmienić cel?",
             "Cichy odcinek. Powiedz, nad czym pracujesz.",
             "Od dłuższego czasu milczę. Chcesz uwag do czegoś?",
-            "Pięć minut w głąb. Nie ma problemów do wskazania — graj dalej.",
-            "Stała sesja. Chcesz innego spojrzenia czy trzymać kurs?",
+            "Pięć minut za nami. Graj dalej albo zrób krótką przerwę.",
+            "Grasz już jakiś czas. Spróbować czegoś innego czy grać dalej tak samo?",
             "Ponad pięć minut od startu. Co dalej?",
-            "Byłeś w rytmie. Podsumuj i wybierz następny cel.",
+            "Grasz już jakiś czas. Podsumuj i wybierz następny cel.",
             "Na razie cicha sesja. Wybierz cel, jeśli chcesz ostrzejszych uwag."
           ],
           "correction": [
@@ -275,7 +275,7 @@
             "Wyciągnięte z powrotem. Zostań tu."
           ],
           "neutral": [
-            "Dokładność wróciła. Trzymaj to wyczucie.",
+            "Trzy czyste uderzenia z rzędu. Trzymaj to wyczucie.",
             "Z powrotem czysto po spadku.",
             "Odzyskanie potwierdzone. Trzymaj stabilnie."
           ],
@@ -318,34 +318,34 @@
         },
         "low_confidence": {
           "encouragement": [
-            "Sygnał jest u mnie trochę mętny — graj dalej, dogonię.",
-            "Dźwięk jest tu trudniejszy do odczytania, ale brzmisz dobrze.",
-            "Mam trochę trudności z odczytaniem ciebie — graj dalej.",
-            "Trudno mi cię usłyszeć czysto stąd — niech cię to nie rozprasza.",
-            "Mikrofon łapie trochę szumu, ale grasz dobrze.",
-            "Łapię jakąś mgłę w sygnale — graj dalej, słucham.",
-            "Mój odczyt dźwięku jest rozmyty. Brzmisz jednak w rytmie.",
-            "Mój odczyt jest na razie mniej dokładny niż zwykle. Graj dalej."
+            "Na razie tylko kilka twoich nut zgadza się z klikiem. Graj dalej.",
+            "Mój odczyt rytmu wciąż się ustala. Graj dalej.",
+            "Na razie wychwyciłem tylko kilka nut, więc mój odczyt jest zgrubny. Graj dalej.",
+            "Na razie mało nut się zgadza. Niech cię to nie rozprasza.",
+            "Niewiele nut zgadza się na razie z klikiem. Graj dalej.",
+            "Wciąż uczę się twojego przesunięcia w czasie. Graj dalej.",
+            "Mój odczyt pozostanie zgrubny, dopóki nie zgodzi się więcej nut. Graj dalej.",
+            "Mój odczyt jest na razie zgrubny. Graj dalej."
           ],
           "neutral": [
-            "Pewność wykrywania jest niższa od 30 s — odczyty mogą być bardziej zaszumione niż zwykle.",
-            "Niższa pewność początków dźwięków — uwagi mogą być w tym odcinku nieprecyzyjne.",
-            "Sygnał dźwiękowy mniej wyraźny; wskaźniki nieco mniej wiarygodne.",
-            "Jakość odczytu spadła trochę. Liczby mogą się wahać bardziej niż zwykle.",
-            "Wejście z mikrofonu jest trudniejsze do przetworzenia — odczyt dokładności może dryfować.",
-            "Wkrada się szum w tle; uwagi mogą się trochę spóźniać.",
-            "Niższa wyrazistość sygnału przez ostatnie pół minuty.",
-            "Dźwięk jest trudniejszy do odczytania — traktuj wskaźniki z małą szczyptą soli."
+            "Niewiele nut zgadza się na razie z klikiem. Traktuj odczyty luźno.",
+            "Na razie zgodziło się tylko kilka nut. Uwagi mogą być na razie nieprecyzyjne.",
+            "Mój odczyt rytmu wciąż się ustala. Liczby są na razie mniej wiarygodne.",
+            "Na razie mało nut się zgadza. Liczby mogą się wahać bardziej niż zwykle.",
+            "Na razie dopasowałem tylko kilka nut. Odczyt dokładności może na razie dryfować.",
+            "Wciąż uczę się twojego przesunięcia w czasie. Uwagi mogą być na razie zgrubne.",
+            "Na razie mało nut się zgodziło. Mój odczyt jest zgrubny.",
+            "Mój odczyt wciąż się ustala. Traktuj wskaźniki z przymrużeniem oka."
           ],
           "correction": [
-            "Trudno odczytać twój sygnał — sprawdź poziom wejścia albo położenie mikrofonu.",
-            "Sygnał jest trudny do odczytania. Podnieś wzmocnienie wejścia albo przysuń się do mikrofonu.",
-            "Wykrywanie nut jest niepewne — pomieszczenie może być zbyt głośne.",
-            "Mój odczyt ciebie jest niewiarygodny. Przysuń się do mikrofonu, jeśli możesz.",
-            "Poziom wejścia może być zbyt niski. Sprawdź wskaźnik, zanim będziesz kontynuować.",
-            "Trudno odróżnić uderzenia od szumu. Wycisz wszystko w pomieszczeniu i spróbuj jeszcze raz.",
-            "Sygnał wypada. Wejście kablowe czy mikrofon USB — sprawdź połączenie.",
-            "Jakość dźwięku jest na tyle słaba, że ocena może być zafałszowana. Najpierw napraw wejście."
+            "Na razie tylko kilka nut zgadza się z klikiem. Jeśli tak zostanie, sprawdź poziom wejścia.",
+            "Na razie niewiele nut przeszło. Jeśli wskaźnik wejścia ledwo się rusza, podnieś poziom.",
+            "Mój odczyt rytmu jest wciąż zgrubny. Graj dalej, żeby się ustalił.",
+            "Mój odczyt jest na razie niewiarygodny. Graj dalej i sprawdź poziom wejścia, jeśli to się nie zmieni.",
+            "Na razie mało nut się zgodziło. Sprawdź, czy wskaźnik wejścia rusza się, gdy grasz.",
+            "Na razie tylko kilka nut się zgodziło. Traktuj liczby na razie luźno.",
+            "Niewiele nut zgodziło się z klikiem. Jeśli tak zostanie, sprawdź poziom wejścia.",
+            "Na razie mało nut się zgodziło, więc ocena może być nietrafiona. Traktuj ją na razie luźno."
           ]
         },
         "boundary_signal_a": {
@@ -393,7 +393,7 @@
             "Rampa skończona — od {startBpm} do {endBpm}. Udało się.",
             "Cel osiągnięty: {endBpm} BPM. Wspiąłeś się od {startBpm}.",
             "Rampa zakończona. {startBpm} → {endBpm} BPM ukończone.",
-            "Utrzymałeś to do {endBpm} BPM. Rampa od {startBpm} gotowa."
+            "Osiągnięto {endBpm} BPM. Rampa od {startBpm} gotowa."
           ]
         },
         "pace_coaching": {
@@ -582,8 +582,8 @@
         },
         "rushing_trend": {
           "neutral": [
-            "Pałki przychodzą przed klikiem. Niech hi-hat na niego poczeka.",
-            "Jesteś przed uderzeniem — połóż stopę na kliku, nie tuż przed nim.",
+            "Uderzenia przychodzą przed klikiem. Niech na niego poczekają.",
+            "Wyprzedzasz puls. Zagraj każde uderzenie w klik, nie tuż przed nim.",
             "Puls się podkrada. Zagraj backbeat odrobinę później, niż się wydaje słuszne."
           ],
           "correction": [
@@ -592,26 +592,26 @@
             "Gonisz klik. Niech to on prowadzi groove.",
             "Uderzenia wysuwają się do przodu. Niech klik wyznacza tempo.",
             "Groove goni. Zwolnij i pozwól mu oddychać.",
-            "Zmniejsz tempo o kilka BPM. Niech stopa i werbel siedzą NA kliku, zanim podniesiesz je z powrotem.",
-            "Pałki prowadzą. Przytrzymaj je — niech metronom przyjdzie pierwszy.",
+            "Zmniejsz tempo o kilka BPM. Niech groove wypada NA kliku, zanim podniesiesz tempo z powrotem.",
+            "Uderzenia wyprzedzają klik. Zagraj je odrobinę później i niech metronom będzie pierwszy.",
             "Zatrzymaj zestaw. Zagraj samą stopę do klika przez jeden takt, potem dołóż resztę."
           ]
         },
         "dragging_trend": {
           "neutral": [
-            "Siedzisz za klikiem. Podciągnij stopę, by go spotkać.",
-            "Groove przechyla się do tyłu — unieś hi-hat z powrotem na uderzenie.",
-            "Jesteś trochę z tyłu. Zagraj werbel tam, gdzie myślisz, że jest, nie po nim."
+            "Grasz za klikiem. Zagraj każde uderzenie wcześniej, żeby trafiło w klik.",
+            "Groove wchodzi za późno. Sprowadź go z powrotem na puls.",
+            "Jesteś trochę z tyłu. Zagraj każde uderzenie tam, gdzie według ciebie wypada puls, nie po nim."
           ],
           "correction": [
             "Lądujesz za klikiem. Celuj odrobinę wcześniej na następnym uderzeniu.",
             "Ciągniesz. Prowadź uderzenia 2 i 4 odrobinę, nie czekaj na klik.",
-            "Pchnij hi-hat do przodu; stopa powinna siedzieć NA kliku, nie po nim.",
-            "Atak pałki jest ciężki. Unieś ją wcześniej — spotkaj klik na górze.",
+            "Przesuń groove do przodu; każde uderzenie powinno wypadać NA kliku, nie po nim.",
+            "Spóźniasz się. Wchodź wcześniej i trafiaj dokładnie w klik.",
             "Spóźniasz się względem klika. Pchnij uderzenia 2 i 4 do przodu.",
             "Jesteś za klikiem. Wejdź wcześniej i graj z większym odbiciem.",
             "Zmniejsz tempo i graj z większym uniesieniem. Ciągnięcie ustępuje, gdy zrobi się łatwo.",
-            "Pałki lądują za późno. Wyobraź sobie, że klik jest o włos wcześniej, niż jest."
+            "Uderzenia padają za późno. Wyobraź sobie, że klik jest o włos wcześniej, niż jest."
           ]
         },
         "personal_best_streak": {
@@ -630,11 +630,11 @@
           "encouragement": [
             "Pasmo {bpmLow}–{bpmHigh} BPM utrzymane — groove jest zgrany z klikiem.",
             "Pocket trzyma się przy {bpmLow}–{bpmHigh} BPM.",
-            "Utrzymane przy {bpmLow}–{bpmHigh} BPM — to nowa podłoga.",
+            "Utrzymane przy {bpmLow}–{bpmHigh} BPM przez minutę.",
             "Czysto utrzymane {bpmLow}–{bpmHigh} BPM. Groove siedzi stabilnie.",
             "Zgrany groove przy {bpmLow}–{bpmHigh} BPM. Nie trać go.",
             "{bpmLow}–{bpmHigh} BPM opanowane. Zostań tutaj.",
-            "Zestaw zachowuje się przy {bpmLow}–{bpmHigh} BPM. Nowa podstawa.",
+            "W kliku przy {bpmLow}–{bpmHigh} BPM przez całą minutę.",
             "Pocket utrzymany przy {bpmLow}–{bpmHigh} BPM przez pełną minutę."
           ]
         },
@@ -672,18 +672,18 @@
         "check_in": {
           "neutral": [
             "Długi odcinek przy zestawie — nad czymś konkretnym pracujesz?",
-            "Ponad pięć minut za nami. Mam posłuchać czegoś konkretnego?",
-            "Byłeś głęboko w pocket. Powiedz, czego chcesz dalej.",
-            "Solidna seria przy zestawie. Chcesz ostrzejszych uwag do czegoś?",
-            "Grasz już jakiś czas. Na co konkretnie mam nasłuchiwać?",
-            "Rytm był stały. Na czym się teraz skupiamy?",
-            "Długi groove trwa — wybierz cel, a się na nim skupię.",
-            "Ponad pięć minut. Powiedz, do czego chcesz kolejnej uwagi."
+            "Ponad pięć minut za nami. Nad czym pracujesz dalej?",
+            "Dłuższy czas przy zestawie. Czego chcesz dalej?",
+            "Długa seria przy zestawie. Chcesz uwag do czegoś?",
+            "Grasz już jakiś czas. Zmienić tempo czy grać dalej?",
+            "Ponad pięć minut za nami. Na czym się teraz skupiamy?",
+            "Długi groove trwa. Graj go dalej albo spróbuj innego tempa.",
+            "Ponad pięć minut. Graj dalej albo zrób krótką przerwę."
           ]
         },
         "ramp_complete": {
           "neutral": [
-            "Rampa skończona — od {startBpm} do {endBpm} na zestawie. Solidna wspinaczka.",
+            "Rampa skończona: od {startBpm} do {endBpm} na zestawie.",
             "Doszedłeś do {endBpm} BPM. Rampa od {startBpm} ukończona.",
             "Rampa zakończona. {startBpm} → {endBpm} BPM.",
             "Cel osiągnięty: {endBpm} BPM. Poprowadziłeś to od {startBpm} na zestawie."
@@ -727,7 +727,7 @@
         "grid_discontinuity": {
           "neutral": [
             "Twój zestaw odpłynął od klika. Wejdź ponownie na mocnym uderzeniu i zgraj się.",
-            "Śledzenie siatki spadło — zatrzymaj przejście, znajdź puls, wejdź czysto.",
+            "Śledzenie siatki zostało utracone. Znajdź puls, a potem wejdź czysto.",
             "Tempo odpłynęło od klika. Zresetuj wzór stopy i zgraj się na nowo.",
             "Wyszedłeś z siatki. Zrób pauzę, potem wejdź hi-hatem na uderzeniu."
           ]
@@ -766,9 +766,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Zestaw zlewa mi się w całość — czytam go mniej wyraźnie niż zwykle.",
-            "Talerze przenikają we wszystko. Mój odczyt ostatniej pół minuty jest nierówny.",
-            "Trudno teraz wyłowić pojedyncze uderzenia z zestawu. Traktuj liczby luźno."
+            "Na razie tylko kilka uderzeń zgodziło się z klikiem. Mój odczyt jest zgrubny.",
+            "Niewiele uderzeń się zgodziło. Traktuj liczby na razie luźno.",
+            "Mój odczyt rytmu na zestawie wciąż się ustala. Traktuj liczby luźno."
           ]
         },
         "boundary_signal_a": {
@@ -861,7 +861,7 @@
             "Zmniejsz trochę tempo i graj z większym uniesieniem. Ciągnięcie ustępuje, gdy zrobi się łatwo.",
             "Wyobraź sobie, że klik jest o włos wcześniej, niż jest, i spotkaj go tam.",
             "Zatrzymaj się, odlicz takt, potem wejdź, lekko pchając do przodu.",
-            "Kostka się zacina — poluzuj nacisk i pozwól, żeby płynęło."
+            "Spóźniasz się. Zaczynaj każdą nutę o włos wcześniej."
           ]
         },
         "personal_best_streak": {
@@ -871,7 +871,7 @@
             "Seria się trzyma — niczego nie zmieniaj.",
             "Riff jest w rytmie. Trzymaj.",
             "To jest to wyczucie — zachowaj je.",
-            "Atak kostki jest równy. Tak.",
+            "Każde uderzenie trafia. Tak.",
             "Ciasno i czysto. Jeszcze nie przyspieszaj.",
             "Długa czysta seria. Graj dalej."
           ]
@@ -880,11 +880,11 @@
           "encouragement": [
             "Pasmo {bpmLow}–{bpmHigh} BPM utrzymane — zgrane z klikiem.",
             "Rytm trzyma się przy {bpmLow}–{bpmHigh} BPM w riffie.",
-            "Utrzymane przy {bpmLow}–{bpmHigh} BPM — nowa podłoga dla tego riffu.",
-            "Czysto utrzymane {bpmLow}–{bpmHigh} BPM. Atak kostki się ustabilizował.",
-            "Zgrane przy {bpmLow}–{bpmHigh} BPM. Nowa podstawa dla tej partii.",
+            "Utrzymane przy {bpmLow}–{bpmHigh} BPM przez minutę.",
+            "Czysto utrzymane {bpmLow}–{bpmHigh} BPM przez minutę.",
+            "Przez minutę utrzymane przy {bpmLow}–{bpmHigh} BPM.",
             "{bpmLow}–{bpmHigh} BPM opanowane. Nie schodź poniżej niego.",
-            "Naprzemienne uderzenia dół-góra są stabilne przy {bpmLow}–{bpmHigh} BPM.",
+            "Stabilnie w kliku przy {bpmLow}–{bpmHigh} BPM.",
             "Granie kostką w rytmie przy {bpmLow}–{bpmHigh} BPM przez pełną minutę."
           ]
         },
@@ -910,7 +910,7 @@
         "tempo_milestone": {
           "encouragement": [
             "Przy {bpmLow} BPM — upewnij się, że uderzenia w górę są tak głośne jak w dół, zanim zaczniesz pchać.",
-            "Kamień milowy {bpmLow} BPM. Trzymaj to, aż atak kostki będzie równy.",
+            "Kamień milowy {bpmLow} BPM. Utrzymaj to tempo, aż będzie czysto.",
             "Nowe pasmo: {bpmLow}-{bpmHigh}. Zagraj kostką dół-góra na jednej pustej strunie, zanim zaczniesz się wspinać.",
             "{bpmLow} BPM jest nowe. Zostań przy tym tempie i pozwól temu się ułożyć.",
             "Zaparkuj przy {bpmLow} BPM. Następny skok przyjdzie po jednej czystej minucie.",
@@ -922,21 +922,21 @@
         "check_in": {
           "neutral": [
             "Długi odcinek z gitarą — riff, akordy, coś konkretnego?",
-            "Ponad pięć minut za nami. Mam wskazywać granie kostką, rytm, czy jedno i drugie?",
-            "Jesteś mocno zgrany. Powiedz, do czego chcesz uwag.",
-            "Dobra seria trwa. Chcesz ostrzejszych uwag do konkretnego fragmentu?",
-            "Grasz już jakiś czas. Kostka? Rytmika? Powiedz, gdzie mam słuchać.",
-            "Rytm był stały. Wybierz cel, jeśli chcesz bliższych uwag.",
+            "Ponad pięć minut za nami. Nad czym pracujesz dalej?",
+            "Grasz już jakiś czas. Nad czym chcesz pracować dalej?",
+            "Długa seria trwa. Grać dalej czy spróbować innego tempa?",
+            "Grasz już jakiś czas. Graj dalej albo zrób krótką przerwę.",
+            "Ponad pięć minut za nami. Graj dalej albo zmień tempo.",
             "Długi odcinek z gitarą. Chcesz, żebym coś wskazał?",
-            "Byłeś głęboko w tym. Powiedz, czego mam nasłuchiwać dalej."
+            "Długi odcinek za nami. Co dalej?"
           ]
         },
         "ramp_complete": {
           "neutral": [
-            "Doszedłeś do {endBpm}. Solidna rampa od {startBpm} — atak kostki został równy.",
+            "Udało się dojść do {endBpm}. Rampa od {startBpm} ukończona.",
             "Rampa skończona — od {startBpm} do {endBpm}.",
             "Cel osiągnięty: {endBpm} BPM. Przegrałeś całą rampę od {startBpm} kostką.",
-            "Osiągnięto {endBpm} BPM. Rampa od {startBpm} ukończona — granie kostką czyste."
+            "Osiągnięto {endBpm} BPM. Rampa od {startBpm} jest gotowa."
           ]
         },
         "stamina": {
@@ -1016,9 +1016,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Twój sygnał jest u mnie zaszumiony — ten odcinek czytam mniej wyraźnie.",
-            "Trudno teraz odróżnić zagrane nuty od szumu strun. Traktuj liczby luźno.",
-            "Wejście jest mętne przez ostatnie pół minuty. Mój odczyt jest słabszy niż zwykle."
+            "Na razie tylko kilka nut zgadza się z klikiem. Mój odczyt jest zgrubny.",
+            "Niewiele nut się zgodziło. Traktuj liczby na razie luźno.",
+            "Mój odczyt rytmu wciąż się ustala. Utrwala się, gdy zgadza się więcej nut."
           ]
         },
         "boundary_signal_a": {
@@ -1111,7 +1111,7 @@
             "Zmniejsz tempo i graj z większym uniesieniem. Ciągnięcie ustąpi, gdy zrobi się łatwo.",
             "Wyobraź sobie, że klik jest o włos wcześniej, niż jest, i spotkaj go tam.",
             "Zatrzymaj się, odlicz takt, potem wejdź, lekko pchając do przodu.",
-            "Uderzanie się zacina — odpuść i pozwól mu płynąć."
+            "Spóźniasz się. Zaczynaj każde uderzenie w struny o włos wcześniej."
           ]
         },
         "personal_best_streak": {
@@ -1121,7 +1121,7 @@
             "Seria się trzyma — zostań tam.",
             "Uderzanie jest w rytmie. Trzymaj.",
             "To jest to wyczucie — zachowaj je.",
-            "Balans dół-góra jest dobry. Tak.",
+            "Każde uderzenie w struny trafia. Tak.",
             "Ciasno i równo. Jeszcze nie przyspieszaj.",
             "Długa czysta seria. Graj dalej."
           ]
@@ -1130,11 +1130,11 @@
           "encouragement": [
             "Pasmo {bpmLow}–{bpmHigh} BPM utrzymane — uderzanie zgrane.",
             "Rytm uderzania trzyma się przy {bpmLow}–{bpmHigh} BPM.",
-            "Utrzymane przy {bpmLow}–{bpmHigh} BPM — nowa podłoga dla tego wzoru.",
+            "Utrzymane przy {bpmLow}–{bpmHigh} BPM przez minutę.",
             "Czysto utrzymane {bpmLow}–{bpmHigh} BPM. Uderzanie się ustabilizowało.",
-            "Zgrane przy {bpmLow}–{bpmHigh} BPM. Nowa podstawa dla tego wzoru.",
+            "Przez minutę utrzymane przy {bpmLow}–{bpmHigh} BPM.",
             "{bpmLow}–{bpmHigh} BPM opanowane. Nie schodź poniżej niego.",
-            "Naprzemienne uderzenia dół-góra są stabilne przy {bpmLow}–{bpmHigh} BPM.",
+            "Stabilnie w kliku przy {bpmLow}–{bpmHigh} BPM.",
             "Wzór w rytmie przy {bpmLow}–{bpmHigh} BPM przez pełną minutę."
           ]
         },
@@ -1160,7 +1160,7 @@
         "tempo_milestone": {
           "encouragement": [
             "Przy {bpmLow} BPM — upewnij się, że każde uderzenie ma równy ciężar, zanim zaczniesz się wspinać.",
-            "Kamień milowy {bpmLow} BPM. Trzymaj tutaj, aż balans dół-góra będzie równy.",
+            "Kamień milowy {bpmLow} BPM. Utrzymaj to tempo, aż będzie czysto.",
             "Nowe pasmo: {bpmLow}-{bpmHigh}. Najpierw spróbuj wzoru na jednym akordzie, potem przechodź dalej.",
             "{bpmLow} BPM jest świeże. Zostań przy tym tempie, aż uderzanie zrobi się łatwe.",
             "Zaparkuj przy {bpmLow} BPM. Następny skok przyjdzie po jednej czystej minucie.",
@@ -1171,22 +1171,22 @@
         },
         "check_in": {
           "neutral": [
-            "Długi odcinek na akustyku — akordy, palcówka, coś konkretnego?",
-            "Ponad pięć minut za nami. Mam wskazywać uderzanie czy zmiany akordów?",
-            "Jesteś mocno zgrany. Powiedz, do czego chcesz uwag.",
-            "Dobra seria trwa. Chcesz ostrzejszych uwag do konkretnego fragmentu?",
-            "Grasz już jakiś czas. Uderzanie? Zmiany akordów? Powiedz, gdzie mam słuchać.",
-            "Rytm był stały. Wybierz cel, jeśli chcesz bliższych uwag.",
+            "Długi odcinek na akustyku. Pracujesz nad czymś konkretnym?",
+            "Ponad pięć minut za nami. Nad czym pracujesz dalej?",
+            "Grasz już jakiś czas. Nad czym chcesz pracować dalej?",
+            "Długa seria trwa. Grać dalej czy spróbować innego tempa?",
+            "Grasz już jakiś czas. Graj dalej albo zrób krótką przerwę.",
+            "Ponad pięć minut za nami. Graj dalej albo zmień tempo.",
             "Długi odcinek z akustykiem. Chcesz, żebym coś wskazał?",
-            "Byłeś głęboko w tym. Powiedz, czego mam nasłuchiwać dalej."
+            "Długi odcinek za nami. Co dalej?"
           ]
         },
         "ramp_complete": {
           "neutral": [
-            "Rampa skończona — od {startBpm} do {endBpm}. Uderzanie wytrzymało wspinaczkę.",
+            "Rampa skończona: od {startBpm} do {endBpm}.",
             "Doszedłeś do {endBpm} BPM. Przegrałeś rampę od {startBpm} uderzaniem.",
-            "Cel osiągnięty: {endBpm} BPM. Rampa od {startBpm} ukończona — wzór się utrzymał.",
-            "Osiągnięto {endBpm} BPM. Dobra rampa od {startBpm} na akustyku."
+            "Cel osiągnięty: {endBpm} BPM. Rampa od {startBpm} ukończona.",
+            "Osiągnięto {endBpm} BPM. Rampa od {startBpm} na akustyku gotowa."
           ]
         },
         "stamina": {
@@ -1265,9 +1265,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Pomieszczenie zagłusza twój sygnał — ten odcinek czytam mniej wyraźnie.",
-            "Trudno teraz odróżnić uderzenia od hałasu pomieszczenia. Traktuj liczby luźno.",
-            "Twój dźwięk dociera mętny przez ostatnie pół minuty. Mój odczyt jest słabszy niż zwykle."
+            "Na razie tylko kilka uderzeń strun zgadza się z klikiem. Mój odczyt jest zgrubny.",
+            "Niewiele uderzeń strun się zgodziło. Traktuj liczby na razie luźno.",
+            "Mój odczyt rytmu wciąż się ustala. Utrwala się, gdy zgadza się więcej uderzeń strun."
           ]
         },
         "boundary_signal_a": {
@@ -1379,10 +1379,10 @@
           "encouragement": [
             "Pasmo {bpmLow}–{bpmHigh} BPM utrzymane. Linia jest zgrana z klikiem.",
             "Pocket na prymach trzyma się przy {bpmLow}–{bpmHigh} BPM.",
-            "Utrzymane przy {bpmLow}–{bpmHigh} BPM — nowa podłoga dla tego groove'u.",
+            "Utrzymane przy {bpmLow}–{bpmHigh} BPM przez minutę.",
             "Czysto utrzymane {bpmLow}–{bpmHigh} BPM. Linia siedzi stabilnie.",
             "Zgrane przy {bpmLow}–{bpmHigh} BPM. Nie schodź poniżej niego.",
-            "{bpmLow}–{bpmHigh} BPM opanowane. Nowa podstawa.",
+            "{bpmLow}–{bpmHigh} BPM utrzymane przez minutę.",
             "Bas i klik razem przy {bpmLow}–{bpmHigh} BPM. Solidnie.",
             "Pocket utrzymany przy {bpmLow}–{bpmHigh} BPM przez pełną minutę."
           ]
@@ -1422,20 +1422,20 @@
           "neutral": [
             "Długi odcinek na basie — linia, groove, coś konkretnego?",
             "Ponad pięć minut od startu. Chcesz coś dopracować?",
-            "Byłeś głęboko w pocket. Co dalej?",
-            "Dobra seria trwa. Chcesz ostrzejszych uwag do konkretnej partii?",
-            "Grasz już jakiś czas. Walking bass? Prymy? Powiedz, gdzie mam słuchać.",
-            "Rytm był stały. Wybierz cel, jeśli chcesz bliższych uwag.",
+            "Dłuższy czas na basie. Co dalej?",
+            "Długa seria trwa. Grać dalej czy spróbować innego tempa?",
+            "Grasz już jakiś czas. Graj dalej albo zrób krótką przerwę.",
+            "Ponad pięć minut za nami. Graj dalej albo zmień tempo.",
             "Długi odcinek na basie. Chcesz, żebym coś wskazał?",
-            "Trzymasz fundament. Powiedz, czego mam nasłuchiwać dalej."
+            "Długi odcinek za nami. Co dalej?"
           ]
         },
         "ramp_complete": {
           "neutral": [
             "Rampa skończona: od {startBpm} do {endBpm}.",
             "Doszedłeś do {endBpm} BPM. Przeszarpałeś rampę od {startBpm}.",
-            "Cel osiągnięty: {endBpm} BPM. Rampa od {startBpm} ukończona — groove się utrzymał.",
-            "Osiągnięto {endBpm} BPM. Solidna rampa od {startBpm} na basie."
+            "Cel osiągnięty: {endBpm} BPM. Rampa od {startBpm} ukończona.",
+            "Osiągnięto {endBpm} BPM. Rampa od {startBpm} na basie gotowa."
           ]
         },
         "stamina": {
@@ -1514,9 +1514,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Niskie pasmo jest u mnie trudne do odczytania — jestem mniej pewny tego odcinka.",
-            "Twój sygnał jest tam na dole mętny. Traktuj liczby z ostatnich pół minuty luźno.",
-            "Trudno teraz wyłowić ataki z dołu pasma. Mój odczyt jest słabszy niż zwykle."
+            "Na razie tylko kilka nut zgadza się z klikiem. Mój odczyt jest zgrubny.",
+            "Niewiele nut się zgodziło. Traktuj liczby na razie luźno.",
+            "Mój odczyt rytmu na basie wciąż się ustala. Utrwala się, gdy zgadza się więcej nut."
           ]
         },
         "boundary_signal_a": {
@@ -1628,9 +1628,9 @@
           "encouragement": [
             "Pasmo {bpmLow}–{bpmHigh} BPM utrzymane — zgrane z klikiem.",
             "Rytm trzyma się przy {bpmLow}–{bpmHigh} BPM przy klawiszach.",
-            "Utrzymane przy {bpmLow}–{bpmHigh} BPM — nowe minimum dla tego układu akordów.",
+            "Utrzymane przy {bpmLow}–{bpmHigh} BPM przez minutę.",
             "Czysto utrzymane {bpmLow}–{bpmHigh} BPM. Utwór siedzi stabilnie.",
-            "Zgrane przy {bpmLow}–{bpmHigh} BPM. Nowa podstawa dla tego utworu.",
+            "Przez minutę utrzymane przy {bpmLow}–{bpmHigh} BPM.",
             "{bpmLow}–{bpmHigh} BPM opanowane. Nie schodź poniżej niego.",
             "Timing stabilny przy {bpmLow}–{bpmHigh} BPM.",
             "Rytm utrzymany przy {bpmLow}–{bpmHigh} BPM przez pełną minutę."
@@ -1650,7 +1650,7 @@
         },
         "recovery_confirmed": {
           "encouragement": [
-            "Dotyk znowu czysty.",
+            "Znowu czysto.",
             "Znowu na kliku. Trzymaj.",
             "Z powrotem na klawiszach. Zostań."
           ]
@@ -1671,12 +1671,12 @@
           "neutral": [
             "Długi odcinek przy klawiszach — utwór, ćwiczenie, coś konkretnego?",
             "Ponad pięć minut za nami. Chcesz uwag o czymś konkretnym w utworze?",
-            "Jesteś mocno zgrany. Powiedz, do czego chcesz uwag.",
-            "Dobra seria trwa. Chcesz ostrzejszych uwag do konkretnego fragmentu?",
-            "Grasz już jakiś czas. Jakiś fragment? Jakieś tempo? Powiedz, gdzie mam słuchać.",
-            "Rytm był stały. Wybierz cel, jeśli chcesz bliższych uwag.",
+            "Grasz już jakiś czas. Nad czym chcesz pracować dalej?",
+            "Długa seria trwa. Grać dalej czy spróbować innego tempa?",
+            "Grasz już jakiś czas. Graj dalej albo zrób krótką przerwę.",
+            "Ponad pięć minut za nami. Graj dalej albo zmień tempo.",
             "Długi odcinek przy klawiszach. Chcesz, żebym coś wskazał?",
-            "Byłeś głęboko w tym. Powiedz, czego mam nasłuchiwać dalej."
+            "Długi odcinek za nami. Co dalej?"
           ]
         },
         "ramp_complete": {
@@ -1684,7 +1684,7 @@
             "Rampa skończona — od {startBpm} do {endBpm} przy klawiszach.",
             "Doszedłeś do {endBpm} BPM. Przeszedłeś całą rampę od {startBpm}.",
             "Cel osiągnięty: {endBpm} BPM. Rampa od {startBpm} ukończona.",
-            "Osiągnięto {endBpm} BPM. Dobra rampa od {startBpm} na klawiszach."
+            "Osiągnięto {endBpm} BPM. Rampa od {startBpm} na klawiszach gotowa."
           ]
         },
         "stamina": {
@@ -1763,9 +1763,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Nuty zlewają mi się w całość — ten odcinek czytam mniej wyraźnie.",
-            "Pedał rozmazuje ataki. Traktuj liczby z ostatnich pół minuty luźno.",
-            "Trudno teraz wyłowić pojedyncze ataki z akordów. Mój odczyt jest słabszy niż zwykle."
+            "Na razie tylko kilka nut zgadza się z klikiem. Mój odczyt jest zgrubny.",
+            "Niewiele nut się zgodziło. Traktuj liczby na razie luźno.",
+            "Mój odczyt rytmu na klawiszach wciąż się ustala. Utrwala się, gdy zgadza się więcej nut."
           ]
         },
         "boundary_signal_a": {
