@@ -145,6 +145,9 @@ pub struct Cost {
     pub score_ms: f64,
     pub model_ms: f64,
     pub rule_ms: f64,
+    /// The technique classifier (`YAMES_TECH_MODEL`), lock wait included;
+    /// not in `rule_ms`.
+    pub technique_ms: f64,
     pub pitch_track_ms: f64,
 }
 
@@ -236,7 +239,8 @@ pub fn run_take(samples: &[f32], rate: u32, job: &Job, model: Option<&mut Box<dy
                 Some(a) if !job.pitches.is_empty() => run.verify_analysed(&timed, &audio, a),
                 _ => out.verifier.clone(),
             };
-            out.cost.rule_ms = rule.elapsed().as_secs_f64() * 1000.0;
+            out.cost.technique_ms = verifier.technique.map(|t| t.ms).unwrap_or(0.0);
+            out.cost.rule_ms = rule.elapsed().as_secs_f64() * 1000.0 - out.cost.technique_ms;
             let final_states = if verifier.status == VerifierStatus::Ran { run.late_states(&timed, &audio, &verifier) } else { pitch_states.clone() };
             (pitch_states, verifier, final_states)
         });
@@ -246,7 +250,7 @@ pub fn run_take(samples: &[f32], rate: u32, job: &Job, model: Option<&mut Box<dy
             out.pitch_states = pitch_states;
             out.verifier = verifier;
         }
-        out.cost.score_ms = started.elapsed().as_secs_f64() * 1000.0 - out.cost.rule_ms;
+        out.cost.score_ms = started.elapsed().as_secs_f64() * 1000.0 - out.cost.rule_ms - out.cost.technique_ms;
     }
     if opts.keep_track && out.pitch_track.is_none() {
         let started = Instant::now();

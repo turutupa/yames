@@ -83,29 +83,77 @@ pub fn load(path: &str) -> Result<Box<dyn TechModel>, String> {
     Err(format!("technique model `{path}`: this build has no tract runtime (feature `detect-tract`)"))
 }
 
+/// Not yet asked for; asked for and absent (`Some(None)`); or loaded.
+pub(crate) type Slot = std::sync::Mutex<Option<Option<Box<dyn TechModel>>>>;
+
+static SHARED: Slot = std::sync::Mutex::new(None);
+
 /// The process's one classifier, loaded on first use when [`asked`], and
-/// kept. `f` gets `None` when it is not asked for or would not load (said once
-/// on stderr and remembered). The lock is held while `f` runs.
-pub fn with_shared<R>(f: impl FnOnce(Option<&mut Box<dyn TechModel>>) -> R) -> R {
-    type Slot = std::sync::Mutex<Option<Option<Box<dyn TechModel>>>>;
-    static SHARED: Slot = std::sync::Mutex::new(None);
-    let Some(path) = asked() else { return f(None) };
-    let mut slot = SHARED.lock().unwrap_or_else(|e| e.into_inner());
-    if slot.is_none() {
-        *slot = Some(match load(&path) {
-            Ok(m) => Some(m),
-            Err(e) => {
-                eprintln!("[yames] {e}");
-                None
+/// kept. `None` when it is not asked for, would not load (said once on stderr
+/// and remembered) or panicked; otherwise `f`'s answer. The lock is held while
+/// `f` runs, so `f` should be the classify calls and nothing else.
+///
+/// A panic in the classifier, loading or running, ends here: it retires this
+/// model only (`Some(None)`, said once) and is not passed on. The caller is
+/// inside the note model's lock (`detect::model::with_shared`), whose catch
+/// would otherwise retire the note model for the rest of the process.
+pub fn with_shared<R>(f: impl FnOnce(&mut dyn TechModel) -> R) -> Option<R> {
+    with_slot(&SHARED, asked(), |p| load(p), f)
+}
+
+/// Load the classifier now, when it is asked for and not loaded yet. For the
+/// note model's warm-up thread (`detect::model::warm_in_background`).
+pub fn warm() {
+    let _ = with_shared(|_| ());
+}
+
+/// [`with_shared`] over a given slot, path and loader.
+pub(crate) fn with_slot<R>(
+    slot: &Slot,
+    path: Option<String>,
+    load: impl FnOnce(&str) -> Result<Box<dyn TechModel>, String>,
+    f: impl FnOnce(&mut dyn TechModel) -> R,
+) -> Option<R> {
+    use std::panic::{catch_unwind, AssertUnwindSafe};
+    let path = path?;
+    let mut slot = slot.lock().unwrap_or_else(|e| e.into_inner());
+    let model = slot.get_or_insert_with(|| match catch_unwind(AssertUnwindSafe(|| load(&path))) {
+        Ok(Ok(m)) => Some(m),
+        Ok(Err(e)) => {
+            eprintln!("[yames] {e}");
+            None
+        }
+        Err(_) => {
+            eprintln!("[yames] the technique model `{path}` panicked while loading; it is off for this session");
+            None
+        }
+    });
+    let m = model.as_mut()?;
+    match catch_unwind(AssertUnwindSafe(|| f(m.as_mut()))) {
+        Ok(r) => Some(r),
+        Err(_) => {
+            eprintln!("[yames] the technique model panicked while running; it is off for this session");
+            // Left where it is rather than dropped, as the note model is
+            // (`model::with_slot`): its state is whatever the panic left.
+            if let Some(broken) = slot.replace(None).flatten() {
+                std::mem::forget(broken);
             }
-        });
+            None
+        }
     }
-    f(slot.as_mut().and_then(|m| m.as_mut()))
+}
+
+/// Whether `p` reads as seven class probabilities: each in [0, 1] and summing
+/// to 1, within float error. Logits of the same shape (a graph exported
+/// without its softmax) do not.
+pub fn is_probabilities(p: &[f32]) -> bool {
+    const EPS: f32 = 1e-4;
+    p.len() == 7 && p.iter().all(|v| v.is_finite() && (-EPS..=1.0 + EPS).contains(v)) && (p.iter().sum::<f32>() - 1.0).abs() <= 1e-3
 }
 
 #[cfg(feature = "detect-tract")]
 mod tract_backend {
-    use super::{TechModel, WINDOW};
+    use super::{is_probabilities, TechModel, WINDOW};
     use tract_nnef::prelude::*;
 
     pub struct TractTech {
@@ -128,7 +176,22 @@ mod tract_backend {
                 return Err(format!("the technique model's output is {output:?}, not 1 x 7"));
             }
             let plan = model.into_optimized().map_err(e)?.into_runnable().map_err(e)?;
-            Ok(Self { plan })
+            let mut me = Self { plan };
+            // Probe it once: an archive whose answers are not probabilities
+            // (logits, say) would otherwise load and fill the tallies.
+            let mut noise = 0x2545_f491_u32;
+            let probe: Vec<f32> = (0..WINDOW)
+                .map(|_| {
+                    noise ^= noise << 13;
+                    noise ^= noise >> 17;
+                    noise ^= noise << 5;
+                    (noise as f32 / u32::MAX as f32 - 0.5) * 0.2
+                })
+                .collect();
+            for w in [vec![0.0f32; WINDOW], probe] {
+                me.classify(&w)?;
+            }
+            Ok(me)
         }
     }
 
@@ -141,8 +204,8 @@ mod tract_backend {
             let plain = t.try_as_plain_ram().map_err(e)?;
             let v = plain.as_slice::<f32>().map_err(e)?;
             let mut p = [0f32; 7];
-            if v.len() != 7 || v.iter().any(|x| !x.is_finite()) {
-                return Err(format!("the technique model answered {v:?}"));
+            if !is_probabilities(v) {
+                return Err(format!("the technique model answered {v:?}, not seven class probabilities"));
             }
             p.copy_from_slice(v);
             Ok(p)
@@ -180,5 +243,118 @@ mod tests {
     #[test]
     fn a_missing_file_does_not_load() {
         assert!(load("/nonexistent/t1.nnef.tar").is_err());
+    }
+
+    #[test]
+    fn the_classes_are_the_trainers_in_its_order() {
+        let src = include_str!("../../../tools/ml/factory/takes.py");
+        let line = src.lines().find(|l| l.starts_with("CLASSES = (")).expect("takes.py names its CLASSES");
+        let names: Vec<&str> = line.split('"').skip(1).step_by(2).collect();
+        assert_eq!(names, CLASSES, "tools/ml/factory/takes.py reordered the classes: {line}");
+    }
+
+    #[test]
+    fn probabilities_are_told_from_logits() {
+        assert!(is_probabilities(&[0.95, 0.01, 0.01, 0.01, 0.0, 0.01, 0.01]));
+        assert!(is_probabilities(&[1.0 / 7.0; 7]));
+        assert!(!is_probabilities(&[2.1, -0.3, 0.4, 0.1, -1.0, 0.2, 0.0]), "logits");
+        assert!(!is_probabilities(&[0.5, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]), "does not sum to 1");
+        assert!(!is_probabilities(&[0.9, 0.1, 0.0, 0.0, 0.0, 0.0]), "six");
+        assert!(!is_probabilities(&[f32::NAN, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]));
+    }
+
+    struct Panics(std::sync::Arc<std::sync::atomic::AtomicUsize>);
+    impl TechModel for Panics {
+        fn classify(&mut self, _: &[f32]) -> Result<[f32; 7], String> {
+            self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+            panic!("the test technique model panics")
+        }
+    }
+
+    #[test]
+    fn a_panic_while_running_retires_the_classifier_and_stops_here() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        let slot: Slot = std::sync::Mutex::new(None);
+        let (runs, loads) = (std::sync::Arc::new(AtomicUsize::new(0)), AtomicUsize::new(0));
+        for _ in 0..3 {
+            let got = with_slot(
+                &slot,
+                Some("t1.nnef.tar".into()),
+                |_| {
+                    loads.fetch_add(1, Ordering::SeqCst);
+                    Ok(Box::new(Panics(runs.clone())) as Box<dyn TechModel>)
+                },
+                |m| m.classify(&[0.0; WINDOW]),
+            );
+            assert!(got.is_none(), "no answer, and no panic reaches the caller");
+        }
+        assert_eq!((loads.load(Ordering::SeqCst), runs.load(Ordering::SeqCst)), (1, 1), "loaded once, run once");
+        assert!(matches!(*slot.lock().unwrap(), Some(None)));
+    }
+
+    #[test]
+    fn a_panic_while_loading_is_a_failed_load() {
+        let slot: Slot = std::sync::Mutex::new(None);
+        let loads = std::sync::atomic::AtomicUsize::new(0);
+        for _ in 0..2 {
+            let got = with_slot(
+                &slot,
+                Some("t1.nnef.tar".into()),
+                |_| {
+                    loads.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                    panic!("the test loader panics")
+                },
+                |_| (),
+            );
+            assert!(got.is_none());
+        }
+        assert_eq!(loads.load(std::sync::atomic::Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn not_asked_is_not_loaded() {
+        let slot: Slot = std::sync::Mutex::new(None);
+        let got = with_slot(&slot, None, |_| panic!("loaded without being asked"), |_| ());
+        assert!(got.is_none());
+        assert!(slot.lock().unwrap().is_none(), "not even a failed load is remembered");
+    }
+
+    /// A one-file tar (ustar) of `graph.nnef`: what `tools/t1-nnef` writes,
+    /// minus the weights.
+    #[cfg(feature = "detect-tract")]
+    fn nnef_archive(graph: &str) -> Vec<u8> {
+        let mut h = [0u8; 512];
+        let field = |h: &mut [u8; 512], at: usize, v: &[u8]| h[at..at + v.len()].copy_from_slice(v);
+        field(&mut h, 0, b"graph.nnef");
+        field(&mut h, 100, b"0000644\0");
+        field(&mut h, 108, b"0000000\0");
+        field(&mut h, 116, b"0000000\0");
+        field(&mut h, 124, format!("{:011o}\0", graph.len()).as_bytes());
+        field(&mut h, 136, b"00000000000\0");
+        field(&mut h, 148, b"        ");
+        h[156] = b'0';
+        field(&mut h, 257, b"ustar\000");
+        let sum: u32 = h.iter().map(|b| *b as u32).sum();
+        field(&mut h, 148, format!("{sum:06o}\0 ").as_bytes());
+        let mut out = h.to_vec();
+        out.extend_from_slice(graph.as_bytes());
+        out.resize(512 + graph.len().div_ceil(512) * 512 + 1024, 0);
+        out
+    }
+
+    #[cfg(feature = "detect-tract")]
+    #[test]
+    fn an_archive_that_answers_logits_does_not_load() {
+        let graph = |last: &str| {
+            format!(
+                "version 1.0;\ngraph G(input) -> (output)\n{{\n  input = external<scalar>(shape = [1, {WINDOW}]);\n  s = slice(input, axes = [1], begin = [0], end = [7]);\n  output = {last};\n}}\n"
+            )
+        };
+        // the same seven numbers, through a softmax and not
+        let ok = tract_backend::TractTech::from_nnef(&nnef_archive(&graph("softmax(s, axes = [1])")));
+        assert!(ok.is_ok(), "a softmax output loads: {:?}", ok.err());
+        let logits = tract_backend::TractTech::from_nnef(&nnef_archive(&graph("add(mul(s, 3.0), 2.0)")));
+        let err = logits.err().expect("logits are refused at load");
+        assert!(err.contains("probabilities"), "{err}");
     }
 }

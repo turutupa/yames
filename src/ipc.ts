@@ -918,7 +918,7 @@ export type VerifierReport = {
   modelMs: number;
   ruleMs: number;
   audioS: number;
-  technique?: { asked: number; ms: number };
+  technique?: { asked: number; failed?: number; ms: number };
 };
 
 /** Bends and vibrato of a Take read from the pitch track (`score/curves.rs` `CurveReport`). */

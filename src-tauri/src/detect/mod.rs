@@ -24,11 +24,10 @@ pub struct Analysis {
     pub posteriors: Posteriors,
     /// Seconds of audio analysed.
     pub seconds: f64,
-}
-
-/// `samples` (mono, any rate) at the models' rate, as [`analyse`] makes it.
-pub fn resample_for_model(samples: &[f32], rate: u32) -> Vec<f32> {
-    crate::pitch::to_analysis_rate(samples, rate).iter().map(|v| *v as f32).collect()
+    /// The audio as the models read it: mono, at [`MODEL_RATE`]. Kept so the
+    /// technique classifier (`technique`) reads the same samples without a
+    /// second resample.
+    pub audio: Vec<f32>,
 }
 
 /// Analyse `samples` (mono, any rate).
@@ -45,5 +44,6 @@ pub fn analyse(model: &mut dyn NoteModel, samples: &[f32], rate: u32) -> Result<
         evidence: Evidence::new(&posteriors, flux),
         posteriors,
         seconds: samples.len() as f64 / rate as f64,
+        audio: as_f32,
     })
 }

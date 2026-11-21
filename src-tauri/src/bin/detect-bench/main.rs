@@ -262,6 +262,7 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
         "takes": takes.len(),
         "notes": rows.len(),
         "chains": chains,
+        "techniqueModel": eval::describe_technique_model(yames_lib::detect::technique::asked().as_deref()),
         "noteModel": if !has_model { "none".to_string() } else if let Some(p) = yames_lib::detect::candidate::asked() { format!("candidate {p}") } else { "basic-pitch icassp-2022".to_string() },
     });
     let doc = json!({ "about": about, "metrics": metrics, "takes": takes });
@@ -311,7 +312,7 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
         let base: eval::Baseline = serde_json::from_str(&raw).map_err(|e| format!("{}: {e}", baseline_path.display()))?;
         // timing over the notes both models confirm, when the baseline kept them
         let paired = (!base.verifier_times.is_empty()).then(|| eval::paired_scatter(&rows, &base.verifier_times));
-        let outcome = eval::check(&metrics, &base, paired.as_ref());
+        let outcome = eval::check(&metrics, eval::technique_model(&about), &base, paired.as_ref());
         for line in &outcome.improvements {
             println!("better   {line}");
         }
@@ -320,6 +321,14 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
         }
         for key in &outcome.unpaired {
             println!("unpaired {key}: no confirmed note shared with the baseline, timing not compared");
+        }
+        if !outcome.tech_skipped.is_empty() {
+            println!(
+                "skipped  {} gated tech| cells: the baseline's technique model is `{}`, this run's `{}`",
+                outcome.tech_skipped.len(),
+                eval::technique_model(&base.about),
+                eval::technique_model(&about)
+            );
         }
         for line in &outcome.regressions {
             println!("WORSE    {line}");
@@ -529,30 +538,31 @@ fn cost(mut args: Args) -> Result<ExitCode, String> {
     // (what `score::verify::check_techniques` does once per Take).
     let technique = match yames_lib::detect::technique::asked() {
         None => serde_json::Value::Null,
-        Some(path) => {
+        // an error is reported here, as the app falls back silently: the
+        // rest of `cost` does not depend on it
+        Some(path) => (|| -> Result<serde_json::Value, String> {
             use yames_lib::detect::technique;
             let lw = std::time::Instant::now();
             let mut t = technique::load(&path)?;
             let load_wall = lw.elapsed().as_secs_f64();
-            let c0 = thread_cpu_s();
-            let at_rate: Vec<f32> = yames_lib::detect::resample_for_model(&samples, rate);
+            // the verifier reads the audio `analyse` already resampled
+            // (`Analysis::audio`), so there is no resample of its own
             let onsets: Vec<f64> = (0..(a.seconds * 4.0) as usize).map(|k| 0.1 + k as f64 * 0.25).collect();
             let c1 = thread_cpu_s();
             for at in &onsets {
-                std::hint::black_box(t.classify(&technique::window_at(&at_rate, *at))?);
+                std::hint::black_box(t.classify(&technique::window_at(&a.audio, *at))?);
             }
             let c2 = thread_cpu_s();
-            let resample = c1.zip(c0).map(|(a, b)| a - b);
             let classify = c2.zip(c1).map(|(a, b)| a - b);
-            json!({
+            Ok(json!({
                 "model": path,
                 "loadWallSeconds": load_wall,
                 "onsets": onsets.len(),
                 "cpuMsPerOnset": classify.map(|c| c * 1000.0 / onsets.len().max(1) as f64),
-                "resampleCpuSecondsPerMinuteOfAudio": resample.map(per_min),
-                "cpuSecondsPerMinuteOfAudioAt4OnsetsPerSecond": classify.zip(resample).map(|(c, r)| per_min(c + r)),
-            })
-        }
+                "cpuSecondsPerMinuteOfAudioAt4OnsetsPerSecond": classify.map(per_min),
+            }))
+        })()
+        .unwrap_or_else(|e| json!({ "model": path, "error": e })),
     };
     println!("{}", json!({
         "technique": technique,
