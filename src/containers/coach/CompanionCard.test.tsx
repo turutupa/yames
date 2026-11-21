@@ -52,7 +52,7 @@ vi.mock("./askStore", async (importOriginal) => ({
 import i18n from "../../i18n";
 import { companionBlocked, resetCompanion, useCompanion, useCompanionWatch, useProgressDot } from "../../coach/companion";
 import { resetCardBudget } from "../../coach/cardBudget";
-import { milestonesNow } from "../../coach/milestones";
+import { milestoneSaidId, milestonesNow } from "../../coach/milestones";
 import { loadCoachStored, resetCoachStored } from "../../coach/store";
 import { countsTowardCleanTempo, type PlayerProgress } from "../../session/progress";
 import { ALT, DAY, NOW, progress, take } from "../../session/testKit";
@@ -257,16 +257,97 @@ describe("a milestone (c4b3)", () => {
     await act(async () => {
       vi.advanceTimersByTime(UNDO_MS);
     });
-    expect(io.saves).toEqual([["coach.cards", { milestone: { dismissed: 1, lastDismissed: NOW } }]]);
+    // mso1: the card was put on screen, so it was recorded as said (before the Hide).
+    expect(io.saves).toEqual([
+      ["coach.milestones", { [milestoneSaidId(m)]: NOW }],
+      ["coach.cards", { milestone: { dismissed: 1, lastDismissed: NOW } }],
+    ]);
   });
 
-  it("a milestone hidden within seven days leaves the slot to the look-back", async () => {
+  it("a milestone hidden within seven days leaves the slot to the look-back, and is not recorded as said", async () => {
     io.disk.set("coach.cards", { milestone: { dismissed: 1, lastDismissed: NOW - DAY } });
     const { takes, ceilings } = passTakes();
     io.spans = spansOf(takes);
     await show(sessionOf(progress({ takes, ceilings })));
     expect(screen.getByTestId("card-kind")).toHaveTextContent("weekly");
     expect(screen.queryByTestId("companion-milestone-card")).toBeNull();
+    expect(io.saves).toEqual([]);
+  });
+});
+
+describe("a milestone is said once, ever (mso1)", () => {
+  const passTakes = () => {
+    const passB = B.tempo.passAtBpm ?? 80;
+    return { takes: [...lastWeekTakes(), clean(B.id, passB, NOW - DAY)], ceilings: [{ exerciseKey: `${ALT.id}/${B.id}`, cleanBpm: passB, lastPracticed: NOW - DAY }] };
+  };
+  /** A new app launch: memory forgotten, the disk kept. */
+  const relaunch = () => {
+    resetCoachStored();
+    resetCompanion();
+    resetCardBudget();
+  };
+
+  it("recorded once when its card is on screen, the card stays this run, and the next launch does not say it again", async () => {
+    const { takes, ceilings } = passTakes();
+    io.spans = spansOf(takes);
+    const prog = progress({ takes, ceilings });
+    const [m] = milestonesNow(prog, [ALT], NOW, true);
+    const first = await show(sessionOf(prog));
+    expect(screen.getByTestId("companion-milestone-card")).toBeInTheDocument();
+    // A re-render (new progress object, same Takes) neither writes again nor takes the card away.
+    first.rerender(
+      <>
+        <Shell session={sessionOf(progress({ takes, ceilings }))} />
+        <Card />
+      </>,
+    );
+    await act(async () => {});
+    expect(screen.getByTestId("companion-milestone-card")).toBeInTheDocument();
+    expect(io.saves).toEqual([["coach.milestones", { [milestoneSaidId(m)]: NOW }]]);
+    first.unmount();
+
+    relaunch();
+    await show(sessionOf(progress({ takes, ceilings })));
+    expect(screen.queryByTestId("companion-milestone-card")).toBeNull();
+    // The slot goes to the look-back; nothing more is written about milestones.
+    expect(screen.getByTestId("card-kind")).toHaveTextContent("weekly");
+    expect(io.saves.filter(([key]) => key === "coach.milestones")).toHaveLength(1);
+  });
+
+  it("an unreadable list announces nothing and overwrites nothing", async () => {
+    io.disk.set("coach.milestones", "not a map");
+    const { takes, ceilings } = passTakes();
+    io.spans = spansOf(takes);
+    await show(sessionOf(progress({ takes, ceilings })));
+    expect(screen.queryByTestId("companion-milestone-card")).toBeNull();
+    expect(io.saves).toEqual([]);
+    expect(io.disk.get("coach.milestones")).toBe("not a map");
+  });
+
+  it("nothing is announced or written while the store has not loaded", async () => {
+    const { takes, ceilings } = passTakes();
+    render(
+      <>
+        <Shell session={sessionOf(progress({ takes, ceilings }))} />
+        <Card />
+      </>,
+    );
+    // Before the load's promise has resolved.
+    expect(screen.queryByTestId("companion-milestone-card")).toBeNull();
+    expect(screen.getByTestId("card-kind")).toHaveTextContent("none");
+    expect(io.saves).toEqual([]);
+    // Let the load finish inside act (no stray update after the test).
+    await act(async () => {
+      await loadCoachStored();
+    });
+  });
+
+  it("computed during a Session (blocked) is not recorded: only a card on screen is", async () => {
+    const { takes, ceilings } = passTakes();
+    io.spans = spansOf(takes);
+    await show(sessionOf(progress({ takes, ceilings })), true);
+    expect(screen.queryByTestId("companion-milestone-card")).toBeNull();
+    expect(io.saves).toEqual([]);
   });
 });
 

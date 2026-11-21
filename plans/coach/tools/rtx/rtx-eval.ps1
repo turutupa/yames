@@ -1,7 +1,7 @@
 <#
   Leg rtx2: the coach router's held-out eval on the RTX (Windows 11 ARM64, llama.cpp on Vulkan).
   Started by rtx-eval.sh (WSL) through jobq; hidden, BelowNormal. Writes only under C:\yt-coach\.
-    -Step build  cargo build --release --features coach-llm-vulkan --bin coach-eval in C:\yt-coach\wt
+    -Step build  cargo build --release --features coach-llm-vulkan --bin coach-eval in C:\yt-coach\repo (the coach's own clone, rtx3)
                  (pv1's toolchain: vcvarsarm64, clang-cl, LLVM libclang, Ninja, VULKAN_SDK below),
                  target C:\yt-coach\target, binary copied to C:\yt-coach\bin\coach-eval-vk.exe.
                  -Sha: refuse unless the worktree's HEAD starts with it.
@@ -14,7 +14,7 @@ param(
   [string]$Sha = "",
   [string]$Gguf = "",
   [string]$Label = "",
-  [string]$Wt = "C:\yt-coach\wt",
+  [string]$Wt = "C:\yt-coach\repo",
   [string]$LlvmBin = "C:\Program Files\LLVM\bin",
   [string]$VulkanSdk = "C:\Users\delgado\src\yames-tools\VulkanSDK-1.4.313.0"
 )
