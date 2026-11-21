@@ -24,7 +24,8 @@
   "t1g": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.4 --aug 0.6 --lr 1e-3 --workers 12 --sets synth-v1,techs-v1,egipt-v1,synth-pl-v1,synth-lg-v2 --drop synth-v1@di:hammer+pull+tap --init t1d"},
   "t1h": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.5 --aug 0.6 --lr 3e-4 --workers 12 --sets synth-v1,techs-v1,egipt-v1,synth-pl-v1,synth-lg-v2 --drop synth-v1@di:hammer+pull+tap --init t1d"},
   "t1i": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.5 --aug 0.6 --lr 3e-4 --workers 12 --sets synth-v1,techs-v1,egipt-v1,synth-pl-v1,synth-lg-v2 --drop synth-v1:hammer+pull+tap --init t1d"},
-  "t1j": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.4 --aug 0.6 --lr 1e-3 --workers 12 --sets synth-v1,techs-v1,egipt-v1,synth-pl-v1,synth-lg-v2 --drop synth-v1@di:hammer+tap --init t1d"}
+  "t1j": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.4 --aug 0.6 --lr 1e-3 --workers 12 --sets synth-v1,techs-v1,egipt-v1,synth-pl-v1,synth-lg-v2 --drop synth-v1@di:hammer+tap --init t1d"},
+  "t1j-s2": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.4 --aug 0.6 --lr 1e-3 --workers 12 --sets synth-v1,techs-v1,egipt-v1,synth-pl-v1,synth-lg-v2 --drop synth-v1@di:hammer+tap --init t1d --seed 20261122"}
  },
  "note": "Every trainer's --seed defaults to `seed`. A run's data is drawn from (seed + the step its 1000-step block started at, index), so a run that was stopped and resumed sees different windows after the resume than an uninterrupted one. plans/ml/PROGRESS.md says which measured runs were resumed."
 }

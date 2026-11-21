@@ -111,5 +111,10 @@ Not gated but worth knowing: AG-PT picked called legato through phone AGC 0.027 
 laptop 0.148 to 0.141%; EG-IPT per-class "sure" coverage 64 to 60% (the per-class artefact above); the bench's good
 legato answered 87 to 75% (DI 88 to 52%: the bench's bright DI hammer-ons now sit in the hesitant middle).
 
+**A second seed** (`t1j-s2`, `--seed 20261122`, otherwise t1j): bench 30/84 (DI 5/24), 0/354, detect:check 0 worse;
+EG-IPT legato called picked 3 of 10,764, AG-PT 0.000%, coverage 92.1%. So the gain over t1d holds across seeds (30
+to 38 of 84 against 22; DI 5 to 8 of 24 against 0), and the real-audio false calls move by one or two either way
+(1 to 3 against t1d's 2): seed noise at that level. t1j is the seed that passes every bar.
+
 t1f and t1i are better on the question (DI 15-16 of 24) and on real coverage (+2-3 points), and break only the
 bench's 0/354; whether that bar is fair is in `t1-bench-finger.md` (a proposal for review, not a change).
