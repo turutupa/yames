@@ -13,9 +13,11 @@
  *
  * Each is said once, in this sense: it is on offer only while the Take that
  * earned it is in the player's last Session (`lastSessionOf`) and no more than
- * `MILESTONE_FRESH_DAYS` old. The next Session ends it. Whether a card was
- * shown is memory only (c4a1b: nothing is stored without a press); "Hide"
- * quiets the kind through `coach.cards`, as every proactive card.
+ * `MILESTONE_FRESH_DAYS` old. The next Session ends it. And once its card was
+ * put on screen it is never offered again (leg mso1, OWNER-UPDATES
+ * 2026-11-21: `coach.milestones`, `milestoneSaidId`; the filter is in
+ * `companionFor`, this function stays pure); "Hide" quiets the kind through
+ * `coach.cards`, as every proactive card.
  *
  * What is never read (owner decision 3): a Take the player marked not fair
  * counts for no milestone. "Passed" here is the clean tempo the app shows
@@ -60,6 +62,18 @@ export type Milestone = {
 };
 
 const DAY_MS = 86_400_000;
+
+/**
+ * What identifies a milestone once it is said (leg mso1, stored in
+ * `coach.milestones`): its kind plus what it is about, so "Step 3 finished"
+ * and "Step 4 finished" are two, and a Level or a Path is finished once. The
+ * first Exercise passed is one milestone whatever the Exercise: if the Take
+ * that earned it is later marked not fair, another Exercise becomes "first",
+ * and that is not said again. A benchmark is about its Exercise and its day.
+ */
+export function milestoneSaidId(m: Pick<Milestone, "kind" | "key">): string {
+  return m.kind === "firstPassed" ? "firstPassed" : m.key;
+}
 
 /** When an Exercise was passed, as far as the Takes in memory tell. */
 type Passed = {

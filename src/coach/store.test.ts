@@ -34,7 +34,13 @@ import {
   coachStoredUnread,
   isSuppressed,
   loadCoachStored,
+  milestoneSaid,
   readCards,
+  readSaidMilestones,
+  SAID_BENCHMARK_KEEP_DAYS,
+  SAID_MILESTONES_MAX,
+  saidMilestonesForDisk,
+  saveMilestoneSaid,
   readGoal,
   readReminder,
   readSuggestions,
@@ -59,7 +65,7 @@ import {
 const DAY = 86_400_000;
 const NOW = Date.UTC(2026, 10, 20, 12);
 const MALFORMED: unknown[] = [undefined, null, 0, 1, true, "", "nonsense", [], [1, 2], {}, { a: 1 }, NaN];
-const READ = { suggestions: "read", cards: "read", goal: "read", suppressed: "read", reminder: "read" } as const;
+const READ = { suggestions: "read", cards: "read", goal: "read", suppressed: "read", reminder: "read", milestones: "read" } as const;
 
 beforeEach(() => {
   disk.clear();
@@ -198,11 +204,18 @@ describe("the rules of DESIGN 6.6", () => {
   });
 
   it("the states as the store has them: loading until the load, unreadable after a failed read", async () => {
-    expect(coachKeyStates()).toEqual({ suggestions: "loading", cards: "loading", goal: "loading", suppressed: "loading", reminder: "loading" });
+    expect(coachKeyStates()).toEqual({
+      suggestions: "loading",
+      cards: "loading",
+      goal: "loading",
+      suppressed: "loading",
+      reminder: "loading",
+      milestones: "loading",
+    });
     expect(cardMayShow(coachStored(), "weekly", NOW, coachKeyStates())).toBe(false);
     failLoad = "coach.suggestions";
     await loadCoachStored();
-    expect(coachKeyStates()).toEqual({ suggestions: "unreadable", cards: "read", goal: "read", suppressed: "read", reminder: "read" });
+    expect(coachKeyStates()).toEqual({ ...READ, suggestions: "unreadable" });
     // The same object until something changes (a `useSyncExternalStore` snapshot).
     expect(coachKeyStates()).toBe(coachKeyStates());
     expect(cardMayShow(coachStored(), "weekly", NOW, coachKeyStates())).toBe(false);
@@ -490,6 +503,7 @@ describe("the values in memory and the store", () => {
       goal: "unreadable",
       suppressed: "unreadable",
       reminder: "read",
+      milestones: "read",
     });
     expect(coachGoalKnown()).toBe(false);
     expect(saveGoal("Play in a band", NOW)).toBeNull();
@@ -698,5 +712,119 @@ describe("coach.reminder (leg rem2)", () => {
     } finally {
       quiet.mockRestore();
     }
+  });
+});
+
+describe("coach.milestones (leg mso1): a milestone is said once, ever", () => {
+  const quietly = async (run: () => Promise<void>) => {
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      await run();
+    } finally {
+      quiet.mockRestore();
+    }
+  };
+
+  it("reads a map of id → time; an entry it cannot read is held as said; anything else is empty", () => {
+    expect(readSaidMilestones({ "stepDone:p/s1": NOW, odd: "later build", "": NOW })).toEqual({
+      "stepDone:p/s1": NOW,
+      odd: Number.POSITIVE_INFINITY,
+    });
+    for (const raw of MALFORMED) if (!(typeof raw === "object" && raw !== null && !Array.isArray(raw))) expect(readSaidMilestones(raw)).toEqual({});
+  });
+
+  it("nothing is written before the store was read, and the load writes nothing", async () => {
+    expect(saveMilestoneSaid("firstPassed", NOW)).toBe("notRead");
+    expect(milestoneSaid(coachStored().milestones, "firstPassed")).toBe(false);
+    disk.set("coach.milestones", { "stepDone:p/s1": NOW - DAY });
+    await loadCoachStored();
+    expect(saves).toEqual([]);
+    expect(coachKeyStates().milestones).toBe("read");
+    expect(milestoneSaid(coachStored().milestones, "stepDone:p/s1")).toBe(true);
+  });
+
+  it("an unreadable value (a failed read, or not a map) is not overwritten and nothing is recorded", async () => {
+    failLoad = "coach.milestones";
+    await loadCoachStored();
+    expect(coachKeyStates().milestones).toBe("unreadable");
+    expect(saveMilestoneSaid("firstPassed", NOW)).toBe("notRead");
+    expect(saves).toEqual([]);
+    resetCoachStored();
+    failLoad = null;
+    disk.set("coach.milestones", ["firstPassed"]);
+    await loadCoachStored();
+    expect(coachKeyStates().milestones).toBe("unreadable");
+    expect(saveMilestoneSaid("firstPassed", NOW)).toBe("notRead");
+    expect(saves).toEqual([]);
+    expect(disk.get("coach.milestones")).toEqual(["firstPassed"]);
+  });
+
+  it("records once: a second call (a re-render, StrictMode's double effect) writes nothing more", async () => {
+    await loadCoachStored();
+    expect(saveMilestoneSaid("stepDone:p/s3", NOW)).toBe("saved");
+    expect(saveMilestoneSaid("stepDone:p/s3", NOW + 1)).toBe("unchanged");
+    expect(await coachPressSettled("milestones")).toBe("saved");
+    expect(saves).toEqual([["coach.milestones", { "stepDone:p/s3": NOW }]]);
+    // Step 4 is another milestone.
+    expect(saveMilestoneSaid("stepDone:p/s4", NOW + 2)).toBe("saved");
+    expect(await coachPressSettled("milestones")).toBe("saved");
+    expect(disk.get("coach.milestones")).toEqual({ "stepDone:p/s3": NOW, "stepDone:p/s4": NOW + 2 });
+  });
+
+  it("keeps what another instance wrote since the load, and an entry this build cannot read, as they are", async () => {
+    disk.set("coach.milestones", { odd: { at: NOW, by: "later build" } });
+    await loadCoachStored();
+    disk.set("coach.milestones", { odd: { at: NOW, by: "later build" }, "pathDone:q": NOW - 5 });
+    saveMilestoneSaid("levelDone:p/l1", NOW);
+    expect(await coachPressSettled("milestones")).toBe("saved");
+    expect(disk.get("coach.milestones")).toEqual({ odd: { at: NOW, by: "later build" }, "pathDone:q": NOW - 5, "levelDone:p/l1": NOW });
+  });
+
+  it("a value that turned unreadable on disk since the load is not overwritten (notSaved; said for this run)", async () => {
+    await loadCoachStored();
+    disk.set("coach.milestones", "hand edit");
+    await quietly(async () => {
+      saveMilestoneSaid("firstPassed", NOW);
+      expect(await coachPressSettled("milestones")).toBe("notSaved");
+    });
+    expect(disk.get("coach.milestones")).toBe("hand edit");
+    expect(milestoneSaid(coachStored().milestones, "firstPassed")).toBe(true);
+  });
+
+  it("a failed save says notSaved and the milestone stays said for this run", async () => {
+    await loadCoachStored();
+    failSave = "coach.milestones";
+    await quietly(async () => {
+      saveMilestoneSaid("firstPassed", NOW);
+      expect(await coachPressSettled("milestones")).toBe("notSaved");
+    });
+    expect(milestoneSaid(coachStored().milestones, "firstPassed")).toBe(true);
+  });
+
+  it("is bounded: a benchmark said over eight days ago is dropped, and past the cap the oldest go", () => {
+    const out = saidMilestonesForDisk(
+      { "benchmark:p/e/2026-11-01": NOW - (SAID_BENCHMARK_KEEP_DAYS + 1) * DAY, "benchmark:p/e/2026-11-19": NOW - DAY, "stepDone:p/s1": NOW - 400 * DAY },
+      {},
+      NOW,
+    );
+    expect(Object.keys(out).sort()).toEqual(["benchmark:p/e/2026-11-19", "stepDone:p/s1"]);
+    const many: Record<string, number> = {};
+    for (let i = 0; i < SAID_MILESTONES_MAX + 10; i += 1) many[`stepDone:p/s${i}`] = NOW - (SAID_MILESTONES_MAX + 10 - i);
+    const capped = saidMilestonesForDisk({ odd: "later build" }, many, NOW);
+    // The unreadable entry is kept; the oldest timed ones made room.
+    expect(Object.keys(capped)).toHaveLength(SAID_MILESTONES_MAX);
+    expect(capped.odd).toBe("later build");
+    expect(capped["stepDone:p/s0"]).toBeUndefined();
+    expect(capped[`stepDone:p/s${SAID_MILESTONES_MAX + 9}`]).toBe(NOW - 1);
+  });
+
+  it("an older build never reads or writes the key; this build's other keys load as before beside it", async () => {
+    disk.set("coach.milestones", { firstPassed: NOW });
+    disk.set("coach.suggestions", "asked");
+    await loadCoachStored();
+    expect(coachStored().suggestions).toBe("asked");
+    expect(saveCardDismissed("weekly", NOW)).toBe("saved");
+    // A press on another key does not touch it.
+    expect(saves.map(([key]) => key)).toEqual(["coach.cards"]);
   });
 });
