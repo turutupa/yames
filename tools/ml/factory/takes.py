@@ -271,6 +271,10 @@ def build_take(ex: dict, bpm: float, style: str, seed: int, timbre: gs.Timbre):
         strength = legato_level
         bend = float(n.get("bend") or 0.0) if "bend" in tech else 0.0
         count += 1
+        if style == "picked_legato" and (set(tech) & {"hammer", "pull", "tap", "slide"} or slide_from is not None):
+            # written legato, played picked: the labels say picked (they are of what sounds). T1's hard negatives
+            tech = [x for x in tech if x not in ("hammer", "pull", "tap", "slide")]
+            slide_from = None
         if style == "weak" and set(tech) & {"hammer", "pull", "tap"}:
             strength = float(rng.uniform(0.06, 0.15))
         if style == "omit" and rng.random() < 0.15:

@@ -22,6 +22,27 @@ from . import synth as gs
 _EX = None
 
 
+def picked_legato_jobs(seed: int, variants: int, n_drills: int):
+    """Every pack Exercise with a hammer-on, pull-off, tap or slide, and legato / slide drills, all played picked
+    (`takes.build_take` style `picked_legato`): what T1 must call picked although the tab says legato."""
+    exs = takes.load_pack_exercises()
+    rng = np.random.default_rng(seed)
+    jobs = []
+    for ei, ex in enumerate(exs):
+        if not {t for n in ex["notes"] for t in n["tech"]} & {"hammer", "pull", "tap", "slide"}:
+            continue
+        rungs = [r["bpm"] for r in ex.get("tempo", {}).get("rungs", [])] or [90]
+        for v in range(variants):
+            jobs.append({"kind": "pack", "ex": ei, "bpm": float(rng.choice(rungs)), "style": "picked_legato"})
+    for i in range(n_drills):
+        jobs.append({"kind": "drill", "drill": str(rng.choice(["legato", "legato", "slide", "tap"])), "idx": i, "style": "picked_legato"})
+    for j, job in enumerate(jobs):
+        job["job"] = j
+        job["seed"] = seed * 1_000_003 + j
+        job["split"] = "val" if j % 20 == 7 else "train"
+    return jobs
+
+
 def jobs_of(seed: int, variants: int, n_drills: int):
     exs = takes.load_pack_exercises()
     rng = np.random.default_rng(seed)
@@ -95,8 +116,9 @@ def main():
     ap.add_argument("--drills", type=int, default=1500)
     ap.add_argument("--jobs", type=int, default=16)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--picked-legato", action="store_true", help="only legato-bearing takes, played picked (T1's hard negatives)")
     a = ap.parse_args()
-    jobs = jobs_of(a.seed, a.variants, a.drills)
+    jobs = (picked_legato_jobs if a.picked_legato else jobs_of)(a.seed, a.variants, a.drills)
     if a.limit:
         jobs = jobs[:: max(1, len(jobs) // a.limit)][: a.limit]
     w = store.Writer(a.name)
@@ -111,7 +133,7 @@ def main():
                 w.item(tid, y, {"split": meta["split"], "chain": p})
             if i % 200 == 0:
                 print(f"{i}/{len(jobs)} takes, {w.offset / store.RATE / 3600:.2f} h, {time.time() - t0:.0f} s", flush=True)
-    m = w.close({"name": a.name, "source": "synth", "licence": "own", "seed": a.seed, "variants": a.variants, "drills": a.drills,
+    m = w.close({"name": a.name, "source": "synth", "licence": "own", "seed": a.seed, "picked_legato": a.picked_legato, "variants": a.variants, "drills": a.drills,
                  "renderer": "tools/ml/factory/synth.py (extended Karplus-Strong), chains.py", "packs": "src/paths/packs/*.json"})
     print(json.dumps(m))
 

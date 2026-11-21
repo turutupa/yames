@@ -24,7 +24,9 @@ CELLS = ([("heldout", "egipt-v1|all", "EG-IPT neck (held out), as recorded")] + 
          + [("val", "synth-v1|phone_mic", "synthetic val, phone mic"), ("val", "synth-v1|laptop_noisy", "synthetic val, noisy laptop"),
             ("val", "synth-v1|phone_agc", "synthetic val, phone AGC"), ("val", "synth-v1|bt", "synthetic val, Bluetooth")]
          + [("val", f"synth-v1|via_{k}", f"synthetic val DI via {k}") for k in KINDS]
-         + [("val", "techs-v1|all", "Guitar-TECHS val (real)")])
+         + [("val", "techs-v1|all", "Guitar-TECHS val (real)")]
+         + [("val", "synth-pl-v1|all", "synthetic val, legato played picked (all chains)")]
+         + [("val", f"synth-pl-v1|{k}", f"synthetic val, legato played picked, {k}") for k in ("di", "phone_mic", "phone_agc", "laptop_noisy", "bt")])
 
 
 def pct(k, n, d=1):

@@ -34,6 +34,10 @@ from ..factory.takes import CLASSES
 
 MODELS = pathlib.Path(os.environ.get("YAMES_ML_MODELS", pathlib.Path.home() / "projects/.models/yames-ml"))
 SETS = ("synth-v1", "techs-v1", "egipt-v1")  # the first is synthetic, the rest real recordings
+# evaluated when present: synthetic legato played picked (`factory.render --picked-legato`); in training it is drawn
+# like a real set (from `--real` of a class's examples), so its picked notes are a steady share of the picked class
+if (store.ROOT / "synth-pl-v1" / "manifest.json").exists():
+    SETS = SETS + ("synth-pl-v1",)
 NEAR = 0.040
 JITTER = 0.012
 # capture-chain augmentation (t1c): a recording that went straight in (a DI) may be put through any microphone-like
