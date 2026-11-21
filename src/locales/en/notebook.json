@@ -115,8 +115,8 @@
         "ask": "Guitar or bass?",
         "guitar": "Guitar",
         "bass": "Bass",
-        "savedGuitar": "Saved: guitar. Nothing else changed: the tools still listen for an electric guitar.",
-        "savedBass": "Saved: bass. The tools now listen for a bass, and the jam's neck shows bass strings."
+        "savedGuitar": "Saved: guitar. The tools still listen for an electric guitar, as before; your reminder and the coach now name it.",
+        "savedBass": "Saved: bass. Now the tools listen for a bass and learn its timing afresh, your reminder and the coach name it, the jam shows bass strings and plans its band around a bass, Session demos play on a bass sound, and Today notes that Paths are written for guitar."
       }
     }
   }

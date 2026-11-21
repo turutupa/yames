@@ -347,6 +347,9 @@ export function MainWindow() {
   // Some instrument is stored or was applied this run, chosen or not: the
   // wizard's fallback is applied only when none is.
   const instrumentKnownRef = useRef(false);
+  // The mount read finished (it may have found nothing). Until it has, or when
+  // it failed, the wizard writes no fallback over what may be stored (inst1b, L3).
+  const instrumentStoreReadRef = useRef(false);
   const [instrumentRead, setInstrumentRead] = useState(false);
   // First-launch onboarding (ONBOARDING_PLAN §3). The hook owns first-run
   // detection and the store keys; the wizard replaces the old
@@ -417,6 +420,7 @@ export function MainWindow() {
     // No longer read: the model selector's loader owns the model (ms1).
     brainTier: coach.coachBrainTier,
     instrument,
+    instrumentChosen,
     // Phase 5 — chip "set-bpm" affordances delegate to the canonical
     // BPM IPC. The hook is `setBpm`-agnostic; we pass the IPC fn so
     // chip taps reach the metronome cleanly without going through the
@@ -1351,6 +1355,7 @@ export function MainWindow() {
         // Unread: nothing is named and nothing is asked this run.
         return;
       }
+      instrumentStoreReadRef.current = true;
       // A press or the fallback landed before the read: it is newer.
       if (instrumentKnownRef.current) return;
       // inst1: a fallback is not a choice (`instrumentPickedFrom`).
@@ -1568,9 +1573,19 @@ export function MainWindow() {
       const fromSettings = wizardFromSettingsRef.current;
       wizardFromSettingsRef.current = false;
       void stopSoftClick().then(() => {
-        // The fallback, stored as such (inst1), and only when no instrument is
-        // known at all: never over one already there, chosen or not.
-        if (!instrumentKnownRef.current) void applyInstrument(DEFAULT_INSTRUMENT, false);
+        // The fallback, stored as such (inst1), and only when the store was
+        // read and holds no instrument: never over one already there, chosen
+        // or not, nor over one that could not be read (inst1b, L3).
+        if (instrumentKnownRef.current) {
+          // inst1b, M2: the marker, written at every finish (this follows the
+          // player's own press). The reading of an install with no marker
+          // looks at `onboarding.skipped`, which this finish overwrites; so
+          // what was known is written down first: picked in this run, or what
+          // the launch's reading said before this run.
+          storeSave(INSTRUMENT_PICKED_KEY, instrumentChosenRef.current).catch(() => {});
+        } else if (instrumentStoreReadRef.current) {
+          void applyInstrument(DEFAULT_INSTRUMENT, false);
+        }
         // ONB-08, changed for the MVP (owner, 2026-11-16): a finished setup
         // lands on Today, the learning side's front door, rather than on the
         // Metronome. The click keeps the 80 BPM it was set up at, so the

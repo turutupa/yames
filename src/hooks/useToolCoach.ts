@@ -1387,7 +1387,10 @@ function buildRephrasePrompt(args: {
   // critically — passes the last few utterances so the model has
   // concrete anti-repetition pressure.
   const lines: string[] = [
-    `Rephrase this practice-coach observation for a player of ${args.instrumentLabel}.`,
+    // An empty label: the fallback instrument, never chosen, is not named (inst1b, M5).
+    args.instrumentLabel
+      ? `Rephrase this practice-coach observation for a player of ${args.instrumentLabel}.`
+      : "Rephrase this practice-coach observation for the player.",
     `Scenario: ${args.scenario}. Keep it 1 sentence, conversational, instrument-appropriate.`,
     `Keep all numbers and instrument-specific words. Otherwise rewrite freely in your own voice — vary sentence structure, length, and tone. Do NOT invent new facts or percentages.`,
   ];

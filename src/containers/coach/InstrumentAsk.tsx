@@ -24,7 +24,7 @@ import {
 } from "../../instrumentChoice";
 import "../../styles/coach.css";
 
-type Receipt = { answer: InstrumentAnswer; undo: InstrumentUndo; notSaved: boolean; retired: boolean };
+type Receipt = { answer: InstrumentAnswer; undo: InstrumentUndo; notSaved: boolean };
 
 export function InstrumentAsk({ testId = "instrument-ask", held = false }: { testId?: string; held?: boolean }) {
   const { t } = useTranslation();
@@ -43,15 +43,16 @@ export function InstrumentAsk({ testId = "instrument-ask", held = false }: { tes
   }, []);
 
   // A Take (or a Session) retires the Undo; the receipt stays a plain line.
-  useEffect(() => {
-    if (hold) setReceipt((r) => (r && !r.retired ? { ...r, retired: true } : r));
-  }, [hold]);
+  // Noted during the render the hold arrives in, not by a state update after
+  // it: that would commit a second render once the Take has started (inst1b, L1).
+  const retiredUndo = useRef<InstrumentUndo | null>(null);
+  if (hold && receipt) retiredUndo.current = receipt.undo;
 
   if (hold) return null;
 
   if (receipt) {
     // Gone too once the instrument moved by any other way (Settings, W1).
-    const undoGood = !receipt.retired && instrumentUndoGood(receipt.undo);
+    const undoGood = retiredUndo.current !== receipt.undo && instrumentUndoGood(receipt.undo);
     return (
       <div className="coach-answer instrument-ask" data-testid={`${testId}-receipt`}>
         <span className="coach-answer-q" role="status">
@@ -87,7 +88,7 @@ export function InstrumentAsk({ testId = "instrument-ask", held = false }: { tes
     const done = answerInstrument(answer);
     if (!done) return;
     setUndoNotSaved(false);
-    setReceipt({ answer, undo: done.undo, notSaved: false, retired: false });
+    setReceipt({ answer, undo: done.undo, notSaved: false });
     void done.saved.then((ok) => {
       if (!ok && mounted.current) setReceipt((r) => (r && r.undo === done.undo ? { ...r, notSaved: true } : r));
     });

@@ -113,7 +113,8 @@ export type WizardEnv = {
   instrument: string;
   /** False on a true first run — `instrument` is then just the fallback. */
   instrumentChosen: boolean;
-  setInstrument: (id: string) => void;
+  /** `picked` false: W1's untouched preselection, stored as the fallback (inst1b, M3). */
+  setInstrument: (id: string, picked: boolean) => void;
   soundType: string;
   themeId: string;
   coachTier: string;

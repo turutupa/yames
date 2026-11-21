@@ -115,7 +115,7 @@ export type OnboardingWizardProps = {
   appVersion: string;
   instrument: string;
   instrumentChosen: boolean;
-  onInstrumentChange: (id: string) => void;
+  onInstrumentChange: (id: string, picked: boolean) => void;
   soundType: string;
   themeId: string;
   coachTier: string;

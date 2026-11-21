@@ -3,6 +3,7 @@
  * with a receipt that says what changed and an Undo that puts the fallback
  * back. Never for a player who picked, never during a Take.
  */
+import { Profiler } from "react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import i18n from "../../i18n";
@@ -84,7 +85,7 @@ describe("InstrumentAsk", () => {
     expect(screen.queryByTestId("instrument-ask-receipt")).toBeNull();
   });
 
-  it("Guitar: the receipt says nothing else changed", async () => {
+  it("Guitar: the receipt says what changed (the tools stay as they were)", async () => {
     onFallback();
     render(<InstrumentAsk />);
     await act(async () => {
@@ -146,6 +147,39 @@ describe("InstrumentAsk", () => {
     act(() => setCoachClickPlaying(false));
     expect(screen.getByTestId("instrument-ask-receipt")).toBeInTheDocument();
     expect(screen.queryByTestId("instrument-ask-undo")).toBeNull();
+  });
+
+  // inst1b, L1: the hold is noted in the render it arrives in, with no state update after it.
+  it("a Take that starts over the receipt commits one render, not two", async () => {
+    onFallback();
+    let commits = 0;
+    const tree = (held: boolean) => (
+      <Profiler id="ask" onRender={() => (commits += 1)}>
+        <InstrumentAsk held={held} />
+      </Profiler>
+    );
+    const { rerender } = render(tree(false));
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("instrument-ask-bass"));
+    });
+    commits = 0;
+    act(() => rerender(tree(true)));
+    expect(commits).toBe(1);
+    act(() => rerender(tree(false)));
+    expect(screen.getByTestId("instrument-ask-receipt")).toBeInTheDocument();
+    expect(screen.queryByTestId("instrument-ask-undo")).toBeNull();
+  });
+
+  // inst1b, M4: the receipt names everything a Bass press changes (each checked in the code).
+  it("the Bass receipt names each thing the press changes; Guitar's names what it changes", () => {
+    const bass = t("notebook.reminder.instrument.savedBass");
+    for (const part of [/listen for a bass/, /timing/, /coach/, /reminder/, /bass strings/, /band/, /demos/, /Today/]) {
+      expect(bass).toMatch(part);
+    }
+    const guitar = t("notebook.reminder.instrument.savedGuitar");
+    expect(guitar).not.toMatch(/Nothing else changed/);
+    expect(guitar).toMatch(/coach/);
+    expect(guitar).toMatch(/reminder/);
   });
 
   it("held by its host (Today between Takes): nothing", () => {

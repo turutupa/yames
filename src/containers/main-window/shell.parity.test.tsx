@@ -27,6 +27,7 @@ import {
   visibleToolLabels,
   type Tool,
 } from "../../test/parity/tools";
+import { load } from "@tauri-apps/plugin-store";
 import { instrumentChoice } from "../../instrumentChoice";
 import { MainWindow } from "./MainWindow";
 
@@ -199,6 +200,77 @@ describe("where the wizard lands (ONB-08)", () => {
     await click(i18n.t("onboarding.next"));
     await waitFor(() => expect(store.values.get("instrumentPicked")).toBe(true));
     expect(store.values.get("instrument")).toBe("electric-guitar");
+  });
+
+  // inst1b, M3: W1 offers no bass; Next on the untouched preselection is not a choice.
+  it("W1's Next on the untouched preselection stores the fallback, and the player is asked", async () => {
+    const store = await installSettings({});
+    render(<MainWindow />);
+    await waitFor(() => expect(wizard()).not.toBeNull());
+    await click(i18n.t("onboarding.welcome.setup"));
+    await screen.findByRole("button", { name: new RegExp(i18n.t("instrument.electric-guitar")) });
+    await click(i18n.t("onboarding.next"));
+    await waitFor(() => expect(store.values.get("instrumentPicked")).toBe(false));
+    expect(store.values.get("instrument")).toBe("electric-guitar");
+    expect(instrumentChoice()).toEqual({ read: true, instrument: "electric-guitar", picked: false });
+  });
+});
+
+// inst1b, M2: a later wizard run overwrites `onboarding.skipped`, which the
+// marker-less reading looks at; every finish writes the marker down first.
+describe("a fallback from before inst1, after a later wizard run", () => {
+  const wizard = () => screen.queryByTestId("onboarding-overlay");
+  const click = async (name: string | RegExp) => {
+    const button = await screen.findByRole("button", { name });
+    await act(async () => {
+      fireEvent.click(button);
+    });
+  };
+
+  it("stays the fallback: the finish writes the marker the launch read", async () => {
+    const store = await installSettings({
+      "onboarding.version": 1,
+      instrument: "electric-guitar",
+      "onboarding.skipped": ["instrument", "sound-look", "ready"],
+    });
+    const first = render(<MainWindow />);
+    await waitFor(() => expect(instrumentChoice()).toEqual({ read: true, instrument: "electric-guitar", picked: false }));
+    // The setup chip opens W1; Back to W0, then "Just give me the click":
+    // this run visited W1, so its `onboarding.skipped` no longer lists it.
+    await click(i18n.t("onboarding.chip.label"));
+    await click(i18n.t("onboarding.back"));
+    await click(i18n.t("onboarding.welcome.skip"));
+    await waitFor(() => expect(wizard()).toBeNull());
+    await waitFor(() => expect(store.values.get("instrumentPicked")).toBe(false));
+    await waitFor(() => expect(store.values.get("onboarding.skipped")).not.toContain("instrument"));
+    expect(store.values.get("instrument")).toBe("electric-guitar");
+    first.unmount();
+    // The next launch, on what this one left.
+    await installSettings(Object.fromEntries(store.values));
+    render(<MainWindow />);
+    await waitFor(() => expect(instrumentChoice().read).toBe(true));
+    expect(instrumentChoice()).toEqual({ read: true, instrument: "electric-guitar", picked: false });
+  });
+
+  it("a launch whose read failed writes no fallback over what is stored (L3)", async () => {
+    const store = await installSettings({ "onboarding.version": 1, instrument: "bass" });
+    const raw = (await load("settings.json")) as unknown as { get: (key: string) => Promise<unknown> };
+    const get = raw.get;
+    raw.get = async (key: string) => {
+      if (key === "instrumentPicked") throw new Error("unreadable");
+      return get(key);
+    };
+    render(<MainWindow />);
+    await click(i18n.t("onboarding.chip.label"));
+    await click(i18n.t("onboarding.back"));
+    await click(i18n.t("onboarding.welcome.skip"));
+    await waitFor(() => expect(wizard()).toBeNull());
+    await waitFor(() => expect(store.values.get("onboarding.skipped")).toBeDefined());
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 20));
+    });
+    expect(store.values.get("instrument")).toBe("bass");
+    expect(store.writes.filter(([k]) => k === "instrument" || k === "instrumentPicked")).toEqual([]);
   });
 });
 

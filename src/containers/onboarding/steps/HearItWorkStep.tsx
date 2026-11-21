@@ -65,7 +65,7 @@ export function firstSentence(text: string): string {
 
 export function HearItWorkStep({ onBack, isActive }: WizardStepProps) {
   const { t } = useTranslation();
-  const { evaluation, instrument, beatTick, startSoftClick } = useWizardEnv();
+  const { evaluation, instrument, instrumentChosen, beatTick, startSoftClick } = useWizardEnv();
 
   const [phase, setPhase] = useState<Phase>("idle");
   const [dots, setDots] = useState<BeatFeedback[]>([]);
@@ -172,7 +172,8 @@ export function HearItWorkStep({ onBack, isActive }: WizardStepProps) {
         TAKE_TIME_SIGNATURE,
         accuracyPct(taken),
         taken,
-        t(`instrument.${instrument}`),
+        // The fallback, never chosen, is not named to the model (inst1b, M5).
+        instrumentChosen ? t(`instrument.${instrument}`) : "",
       );
       // A mini-report, so it gets the report kind: the 8 s budget and the
       // Rust phrase-bank branch that matches what this prompt actually is.
@@ -183,7 +184,7 @@ export function HearItWorkStep({ onBack, isActive }: WizardStepProps) {
     }
     setLine(sentence);
     setPhase("result");
-  }, [instrument, t]);
+  }, [instrument, instrumentChosen, t]);
 
   // Beats drive the phases. `beatTick` counts main beats only (the shell
   // filters subdivisions), so the arithmetic is in beats, not events.

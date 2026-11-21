@@ -24,6 +24,7 @@ import {
 } from "../../../components/InputLevelMeter";
 import type { AudioInputDevice } from "../../../types";
 import { IS_MOBILE } from "../../../platform";
+import { isGuitar } from "../../../constants/instruments";
 import { useWizardEnv } from "../WizardContext";
 import type { WizardStepProps } from "./types";
 
@@ -158,7 +159,8 @@ export function AudioInputStep(props: WizardStepProps) {
 /** The input's own setup, once the player said yes to grading. */
 function InputSetup({ onSkip, isActive, onProven }: WizardStepProps & { onProven: (proven: boolean) => void }) {
   const { t } = useTranslation();
-  const { evaluation, instrument } = useWizardEnv();
+  const { evaluation, instrument, instrumentChosen } = useWizardEnv();
+  const anyInstrument = instrumentChosen && !isGuitar(instrument);
 
   // The env object is rebuilt on every spectrum event (it carries the
   // spectrum), so its callbacks must never appear in an effect's deps — the
@@ -272,8 +274,13 @@ function InputSetup({ onSkip, isActive, onProven }: WizardStepProps & { onProven
   // A phone (M7) has its own mic, a USB-C interface or a jack adapter, and
   // Android's own permission screen: its own words for those, everything
   // else shared with the desktop.
+  // A player who chose an instrument that is not a guitar (bass, in Settings)
+  // is never told "your guitar": the same lines without the guitar (inst1b,
+  // M5). The fallback keeps the guitar-first copy, like the rest of the wizard.
+  const w5 = (key: string) =>
+    anyInstrument ? key.replace("onboarding.audioInput.", "onboarding.audioInput.anyInstrument.") : key;
   const guidanceKey = IS_MOBILE
-    ? "onboarding.audioInput.phone.guidance"
+    ? w5("onboarding.audioInput.phone.guidance")
     : GUIDED_INSTRUMENTS.has(instrument)
     ? `onboarding.audioInput.guidance.${instrument}`
     : "onboarding.audioInput.guidance.other";
@@ -283,12 +290,12 @@ function InputSetup({ onSkip, isActive, onProven }: WizardStepProps & { onProven
   return (
     <div className="onboarding-input-setup" data-testid="audio-input-setup">
       <h3 className="onboarding-input-setup-title">{t("onboarding.audioInput.title")}</h3>
-      <p className="onboarding-step-subtitle">{t(IS_MOBILE ? "onboarding.audioInput.phone.subtitle" : "onboarding.audioInput.subtitle")}</p>
+      <p className="onboarding-step-subtitle">{t(w5(IS_MOBILE ? "onboarding.audioInput.phone.subtitle" : "onboarding.audioInput.subtitle"))}</p>
 
       <div
         className="onboarding-input-modes"
         role="group"
-        aria-label={t("onboarding.audioInput.mode.label")}
+        aria-label={t(w5("onboarding.audioInput.mode.label"))}
       >
         <button
           type="button"
@@ -298,7 +305,7 @@ function InputSetup({ onSkip, isActive, onProven }: WizardStepProps & { onProven
           data-testid="audio-input-mode-mic"
         >
           <b>{t("onboarding.audioInput.mode.mic.title")}</b>
-          <span>{t(IS_MOBILE ? "onboarding.audioInput.phone.micDesc" : "onboarding.audioInput.mode.mic.desc")}</span>
+          <span>{t(w5(IS_MOBILE ? "onboarding.audioInput.phone.micDesc" : "onboarding.audioInput.mode.mic.desc"))}</span>
         </button>
         <button
           type="button"
@@ -308,7 +315,7 @@ function InputSetup({ onSkip, isActive, onProven }: WizardStepProps & { onProven
           data-testid="audio-input-mode-direct"
         >
           <b>{t("onboarding.audioInput.mode.direct.title")}</b>
-          <span>{t(IS_MOBILE ? "onboarding.audioInput.phone.directDesc" : "onboarding.audioInput.mode.direct.desc")}</span>
+          <span>{t(IS_MOBILE ? "onboarding.audioInput.phone.directDesc" : w5("onboarding.audioInput.mode.direct.desc"))}</span>
         </button>
       </div>
       {noInterface && (
@@ -405,7 +412,7 @@ function InputSetup({ onSkip, isActive, onProven }: WizardStepProps & { onProven
               <ul>
                 <li>
                   {mode === "direct"
-                    ? t("onboarding.audioInput.silent.direct")
+                    ? t(w5("onboarding.audioInput.silent.direct"))
                     : t("onboarding.audioInput.silent.mic")}
                 </li>
                 <li>{t(IS_MOBILE ? "onboarding.audioInput.phone.permission" : "onboarding.audioInput.silent.permission")}</li>

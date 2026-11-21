@@ -15,6 +15,10 @@ import {
   resetInstrumentChoiceForTests,
   undoInstrumentAnswer,
 } from "./instrumentChoice";
+import i18n from "./i18n";
+import { coachInstrumentLabel } from "./hooks/useSession";
+import { formatMiniReportContext } from "./coach/miniReport";
+import type { SessionReport } from "./types";
 
 describe("instrumentPickedFrom: what the store already says", () => {
   it.each([
@@ -153,5 +157,38 @@ describe("the question's press and its Undo", () => {
     answerInstrument("bass");
     expect(older).not.toHaveBeenCalled();
     expect(applied).toEqual([["bass", true]]);
+  });
+});
+
+// inst1b, M5: the coach never states as known what was never chosen, and never
+// tells a player who chose bass "guitar".
+describe("what the coach is told about the instrument", () => {
+  const report = {
+    score: 70,
+    meanDeviationMs: 0,
+    meanAbsDeviationMs: 5,
+    stdDeviationMs: 5,
+    gridCorrelation: 0.9,
+    totalBeats: 16,
+    skippedBeats: 0,
+    hitsCount: 14,
+    missCount: 2,
+  } as unknown as SessionReport;
+
+  it("the fallback gives the prompts no instrument; a choice names it", () => {
+    expect(coachInstrumentLabel("electric-guitar", false)).toBe("");
+    expect(coachInstrumentLabel("electric-guitar", true)).toBe("electric guitar");
+    expect(coachInstrumentLabel("bass", true)).toBe("bass guitar");
+  });
+
+  it("the mini-report's prompt leaves the instrument out when there is none", () => {
+    const none = formatMiniReportContext(120, 4, 88, report, "");
+    expect(none).toContain("The player just finished a passage.");
+    expect(none).not.toMatch(/guitar|\(\)/);
+    expect(formatMiniReportContext(120, 4, 88, report, "bass guitar")).toContain("The player (bass guitar) just finished");
+  });
+
+  it('"I can\'t hear ..." names no instrument', () => {
+    expect(i18n.t("session.run.noInput")).not.toMatch(/guitar/i);
   });
 });

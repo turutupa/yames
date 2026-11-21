@@ -1382,7 +1382,7 @@
     },
     "onboarding.skipped": {
       "store": "settings.json",
-      "read": false,
+      "read": true,
       "written": true
     },
     "onboarding.version": {

@@ -291,12 +291,28 @@ describe("W1 — instrument (guitar first)", () => {
     expect(screen.getByRole("button", { name: "Next" })).toBeEnabled();
   });
 
-  it("Next on a first run persists the preselected electric guitar", () => {
+  // inst1b, M3: W1 offers no bass, so the untouched preselection is the fallback.
+  it("Next on a first run persists the preselected electric guitar as the fallback, not as picked", () => {
     const onInstrumentChange = vi.fn();
     const { dispatch } = setup({ state: stateAt("instrument"), onInstrumentChange });
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(onInstrumentChange).toHaveBeenCalledWith("electric-guitar");
+    expect(onInstrumentChange).toHaveBeenCalledWith("electric-guitar", false);
     expect(dispatch).toHaveBeenCalledWith({ type: "NEXT" });
+  });
+
+  it("a press on the preselected card, then Next, is a pick", () => {
+    const onInstrumentChange = vi.fn();
+    setup({ state: stateAt("instrument"), onInstrumentChange });
+    fireEvent.click(screen.getByRole("button", { name: /Electric Guitar/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(onInstrumentChange).toHaveBeenCalledWith("electric-guitar", true);
+  });
+
+  it("a re-run's untouched Next keeps an earlier choice picked", () => {
+    const onInstrumentChange = vi.fn();
+    setup({ state: stateAt("instrument"), instrument: "acoustic-guitar", instrumentChosen: true, onInstrumentChange });
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(onInstrumentChange).toHaveBeenCalledWith("acoustic-guitar", true);
   });
 
   it("preselects the current guitar on a re-run", () => {
@@ -348,7 +364,7 @@ describe("W1 — instrument (guitar first)", () => {
     fireEvent.click(screen.getByRole("button", { name: /Acoustic Guitar/ }));
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(onInstrumentChange).toHaveBeenCalledTimes(1);
-    expect(onInstrumentChange).toHaveBeenCalledWith("acoustic-guitar");
+    expect(onInstrumentChange).toHaveBeenCalledWith("acoustic-guitar", true);
     expect(dispatch).toHaveBeenCalledWith({ type: "NEXT" });
   });
 
@@ -365,7 +381,7 @@ describe("W1 — instrument (guitar first)", () => {
     const onInstrumentChange = vi.fn();
     const { dispatch } = setup({ state: stateAt("instrument"), onInstrumentChange });
     fireEvent.keyDown(document, { key: "Enter" });
-    expect(onInstrumentChange).toHaveBeenCalledWith("electric-guitar");
+    expect(onInstrumentChange).toHaveBeenCalledWith("electric-guitar", false);
     expect(dispatch).toHaveBeenCalledWith({ type: "NEXT" });
   });
 });
