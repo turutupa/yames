@@ -103,6 +103,42 @@ Equal to "before" apart from the two removed lines (`C:/yt-coach/wt ...` in the 
 | coach-rtx-2f6eb7b2-paths-3 | paths check, LF | PASS, 0.1 min |
 | coach-rtx3-procs / -procs-stop | list / stop processes naming `C:\yt-coach` (and their children) | 9 orphans of vitest-3 stopped by PID |
 
+| coach-rtx-2f6eb7b2-vitest-4 | vitest, LF | **PASS, 5.8 min**: 497 files, 52090 passed, 10 skipped (52100); no tracked file changed by the run |
+| coach-rtx-2f6eb7b2-layout-1 / -2 | `gates-rtx.sh coach --no-node --shards 2 ask today-line` | PASS 1.2 min (20 passed) / PASS 0.6 min (19 passed) |
+
+## Resolved versions (RTX clone, `npm ci` from the owner's lockfile) beside the DGX's `node_modules`
+
+| package | RTX | DGX |
+|---|---|---|
+| typescript | 5.9.3 | 5.9.3 |
+| vite | 6.4.6 | 6.4.6 |
+| vitest | 3.2.7 | 3.2.7 |
+| @playwright/test (playwright-core) | 1.65.1 | 1.65.1 |
+| react / react-dom | 18.3.1 | 18.3.1 |
+| happy-dom | 20.14.6 | 20.14.6 |
+| esbuild | 0.25.12 | 0.25.12 |
+| @vitejs/plugin-react | 4.7.0 | 4.7.0 |
+| @testing-library/react | 16.3.3 | 16.3.3 |
+| **rollup** | **4.68.7** | **4.68.4** (the one difference: a patch release of vite's bundler) |
+
+node v26.13.0 (arm64) / npm 11.20.0 on the RTX. `bun.lock` was not usable there: no bun, and its URLs name a
+registry the RTX cannot reach; and it is not what either machine has installed (it pins vite 6.4.2, vitest
+3.2.4, happy-dom 20.9.0).
+
+## RTX beside the DGX, `coach` 2f6eb7b2 (minutes are the run's own, queue wait excluded)
+
+| gate | RTX (job) | DGX (job, my worktree = coach + tooling only) |
+|---|---|---|
+| tsc | PASS 0.2 | PASS 0.8 (coach-rtx3-dgx-tsc) |
+| vitest | PASS 5.8: 497 files, 52090 passed, 10 skipped | FAIL 15.8 (coach-rtx3-dgx-vitest): 496 files passed, 52083 passed, 10 skipped; the 1 failed file is the known `TabStage.render.test.tsx` that cannot load through the `node_modules` symlink. Its 7 tests are the whole difference (52090 = 52083 + 7): **the counts are equal**, no test differs on Windows |
+| build | PASS 0.3 | PASS 0.9 (coach-rtx3-dgx-build) |
+| paths check | PASS 0.1 (LF) | PASS 0.4 (coach-rtx3-dgx-paths) |
+| layout ask + today-line | PASS 2.9: 39 passed (one job); 1.2 + 0.6 as two shards | FAIL 1.6 (coach-rtx3-dgx-layout): 31 passed, 8 failed, every one a 30 s timeout in `ask.spec.ts` (`locator.count`, `waitForFunction`) with the DGX at 6/6 jobs and twenty queued: load, not the app (the RTX passed the same 39) |
+| rust-lib | PASS 6.0: 1276 passed, 4 ignored (tests 226 s) | see below |
+
+The DGX's numbers were taken while it ran six jobs (trainings among them) with ~20 queued; its jobs also
+waited 7 to 22 minutes in the queue before starting, the RTX's under a minute.
+
 **Why the CRLF:** Git for Windows' system config has `core.autocrlf=true`; the clone (like the old worktree)
 checked out CRLF, and the tests and `paths check` compare files byte for byte with what the code generates
 (LF). The test is what differs, not the app (the app never reads its own sources). The clone now keeps LF
