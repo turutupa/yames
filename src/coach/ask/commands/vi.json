@@ -140,8 +140,16 @@
     "model": ["tải xuống", "tải về", "mô hình", "model", "llm"],
     "grades": ["điểm số", "điểm", "bảng điểm", "kết quả", "tempo sạch"]
   },
-  "neverActs": ["tắt đi", "tắt giúp", "tắt chấm", "bật lên", "bật giúp", "dừng lại", "tạm dừng", "bỏ qua đi", "chấm giúp", "vô hiệu hóa", "chấm điểm cho tôi", "chấm điểm cho mình", "chấm cho tôi", "chấm cho mình", "không cần", "không muốn", "đừng", "không chấm", "không tính điểm", "ngừng chấm"],
-  "neverChange": ["tăng giúp", "tăng lên đi", "giảm giúp", "giảm xuống đi", "sửa giúp", "sửa lại", "chỉnh giúp", "chỉnh lại", "đặt lại", "xóa đi", "xóa giúp", "ẩn đi", "hủy đi", "tăng điểm cho", "tăng điểm giúp", "nâng điểm lên", "hạ điểm xuống", "cao hơn", "tốt hơn", "nâng điểm"],
+  "neverActs": ["tắt đi", "tắt giúp", "tắt chấm", "bật lên", "bật giúp", "dừng lại", "tạm dừng", "bỏ qua đi", "chấm giúp", "vô hiệu hóa", "chấm điểm cho tôi", "chấm điểm cho mình", "chấm cho tôi", "chấm cho mình", "không cần", "không muốn", "đừng", "không chấm", "không tính điểm", "ngừng chấm", "tắt", "ngừng", "bỏ qua", "thôi đừng", "tôi không muốn bị", "không muốn bị"],
+  "neverChange": ["tăng giúp", "tăng lên đi", "giảm giúp", "giảm xuống đi", "sửa giúp", "sửa lại", "chỉnh giúp", "chỉnh lại", "đặt lại", "xóa đi", "xóa giúp", "ẩn đi", "hủy đi", "tăng điểm cho", "tăng điểm giúp", "nâng điểm lên", "hạ điểm xuống", "nâng điểm", "tăng", "giảm", "ẩn", "nâng", "hạ", "sửa", "đổi"],
+  "neverWithout": { "before": ["không", "tôi không muốn", "mình không muốn", "không muốn", "tôi không muốn bị", "không muốn bị"] },
+  "gradesRule": {
+    "leads": ["tôi chơi", "chơi", "lượt này", "lần này", "bạn có thể", "có thể"],
+    "advice": ["tôi muốn", "muốn", "làm sao để", "mẹo"],
+    "tail": ["lần này", "nữa", "hôm nay"],
+    "questionWords": ["gì", "thế nào", "sao", "bao nhiêu", "nào"]
+  },
+  "neverNot": ["bỏ qua"],
   "questions": [
     "tại sao", "vì sao", "sao", "làm sao", "như thế nào", "thế nào", "khi nào", "bao giờ", "bao nhiêu", "ở đâu", "đâu", "ai", "cái gì", "gì", "có thể", "có", "liệu", "nên", "phải",
     "tôi", "mình"

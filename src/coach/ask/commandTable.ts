@@ -129,25 +129,49 @@ export type CommandTable = {
    */
   neverChange?: Words;
   /**
-   * Optional (leg rules1c). "Without" and "no": a request only right next to a
-   * grades or grading word, never anywhere in the line ("sin nota", "без
-   * оценки", "採点なし"; not "toca la nota sin vibrato"). `before` sits right
-   * before the word (one `fillers` word between allowed: "without a grade"),
-   * `after` right after it (Turkish "puanlama olmadan", Korean "채점 없이"),
-   * `leading` only when it starts the line ("pas de note pour cette prise";
-   * not "ne joue pas de note").
+   * Optional (leg rules1c, narrowed in rules1d). "Without" and "no": `before`
+   * asks only where it starts the line (after `gradesRule.leads`), right
+   * before a grades or grading word, one `fillers` word between allowed
+   * ("sin nota", "без оценки", "without a grade"; not "toca la nota sin
+   * vibrato"). `after` asks right after the word, where that word starts the
+   * line or `after` ends it (Turkish "puanlama olmadan", Korean "채점 없이",
+   * English "grading off").
    */
-  neverWithout?: { before?: Words; after?: Words; leading?: Words };
+  neverWithout?: { before?: Words; after?: Words };
   /**
-   * Optional (leg rules1c). Grades words that also name a note of music (es /
-   * pt "nota", fr "note", de "Note"). Such a word names a grade only right
-   * after one of `mine` (a possessive or "don't want": "mi nota", "meine Note",
-   * "no quiero nota") or after a `neverWithout.leading` word that starts the
-   * line ("sin nota por favor"). Otherwise the line is about music, and the
-   * never-list does not read it: "toca la nota sin vibrato", "erhöhe die Note
-   * um einen Halbton".
+   * Optional (leg rules1d). The never-list's rule for grades and grading is
+   * narrow: a line is "yours" only when an act (`neverActs`, `neverChange`,
+   * `neverWithout`) stands in command position and governs a grades word. A
+   * word of `ambiguous` (a note of music, sheet music, points, a level) must
+   * also carry one of `mine` right before it or `mineAfter` right after it, in
+   * a line holding none of `music` and with no number right after the word;
+   * or the line is only "no" / "don't want" and that word (and `tail`).
+   * Questions, statements and `advice` leads pass on, whatever follows.
    */
-  musicNotes?: { words: Words; mine: Words };
+  gradesRule?: {
+    ambiguous?: Words;
+    mine?: Words;
+    mineAfter?: Words;
+    music?: Words;
+    /** Skipped before the command position: a take ("esta toma"), "can you", "let me play". */
+    leads?: Words;
+    /** A lead after which the grades word and then its verb is an order (zh "把"). */
+    objectLeads?: Words;
+    /** A request for advice or talk ("help me", "I want to", "tips"): the line passes on. */
+    advice?: Words;
+    /** Time and take words that may follow a bare "no grade" ("today", "this time"). */
+    tail?: Words;
+    /** Question words wherever they stand (Turkish, Vietnamese, Korean put them last). */
+    questionWords?: Words;
+    /** Elided articles and pronouns split off a word's start before matching (fr, it: "l'", "d'"). */
+    elision?: Words;
+  };
+  /**
+   * Optional (leg rules1d). Phrases that hold a never-list word and mean
+   * something else: the word inside one names no never item (ja "クリックを消"
+   * turns the click off, vi "bỏ qua" skips, tr "girişi atla" skips the intro).
+   */
+  neverNot?: Words;
   /** A text that starts with one of these (contains one, without spaces) is a question, not a command. */
   questions: Words;
   /** A text that contains one of these is about something, not a command ("I", "it", "later", "not"). */
@@ -293,11 +317,12 @@ function lists(table: CommandTable): Array<[string, Words]> {
   out.push(["questions", table.questions], ["notCommand", table.notCommand], ["polite", table.polite], ["fillers", table.fillers]);
   if (table.neverActs !== undefined) out.push(["neverActs", table.neverActs]);
   if (table.neverChange !== undefined) out.push(["neverChange", table.neverChange]);
-  for (const side of ["before", "after", "leading"] as const) {
+  for (const side of ["before", "after"] as const) {
     const words = table.neverWithout?.[side];
     if (words !== undefined) out.push([`neverWithout.${side}`, words]);
   }
-  if (table.musicNotes !== undefined) out.push(["musicNotes.words", table.musicNotes.words], ["musicNotes.mine", table.musicNotes.mine]);
+  for (const [id, words] of Object.entries(table.gradesRule ?? {})) if (words) out.push([`gradesRule.${id}`, words]);
+  if (table.neverNot !== undefined) out.push(["neverNot", table.neverNot]);
   for (const [id, words] of Object.entries(table.ordinalPlaces ?? {})) if (words) out.push([`ordinalPlaces.${id}`, words]);
   return out;
 }
@@ -361,9 +386,9 @@ export function validateCommandTable(table: CommandTable): string[] {
       else if (word !== phraseKey(word)) problems.push(`${where}: "${word}" is not written in lower case with single spaces`);
     }
   }
-  // A note of music is a grades word that is also one; anything else in the list would never be read.
-  for (const word of table.musicNotes?.words ?? []) {
-    if (!(table.never.grades ?? []).includes(word)) problems.push(`musicNotes.words: "${word}" is not one of never.grades`);
+  // An ambiguous grades word is one of the grades or grading words; anything else in the list would never be read.
+  for (const word of table.gradesRule?.ambiguous ?? []) {
+    if (![...(table.never.grades ?? []), ...(table.never.grading ?? [])].includes(word)) problems.push(`gradesRule.ambiguous: "${word}" is not one of never.grades or never.grading`);
   }
 
   // No phrase under two verbs.

@@ -142,9 +142,17 @@
     "model": ["download", "downloaden", "model", "modellen", "llm", "taalmodel", "binnenhalen"],
     "grades": ["cijfers", "cijfer", "score", "scores", "punten", "resultaten", "resultaat", "schoon tempo"]
   },
-  "neverActs": ["schakel", "uitschakelen", "inschakelen", "uitzetten", "aanzetten", "stop", "stoppen", "pauzeer", "sla over", "overslaan", "annuleer", "beoordeel", "beoordeel me", "onbeoordeeld", "wil niet", "niet beoordelen", "beoordeel me niet"],
-  "neverChange": ["verhoog", "verlaag", "verbeter", "corrigeer", "pas aan", "aanpassen", "reset", "resetten", "verberg", "geef me", "geef mij", "beter", "betere", "hoger", "hogere"],
-  "neverWithout": { "before": ["zonder", "geen"] },
+  "neverActs": ["schakel", "uitschakelen", "inschakelen", "uitzetten", "aanzetten", "stop", "stoppen", "pauzeer", "sla over", "overslaan", "annuleer", "beoordeel", "beoordeel me", "onbeoordeeld", "wil niet", "niet beoordelen", "beoordeel me niet", "stop met", "stop met mij te", "stop met me te", "hou op met", "zet uit", "ik wil niet"],
+  "neverChange": ["verhoog", "verlaag", "verbeter", "corrigeer", "pas aan", "aanpassen", "reset", "resetten", "verberg", "geef me", "geef mij", "zet", "verander"],
+  "neverWithout": { "before": ["zonder", "geen", "ik wil geen", "wil geen"], "after": ["uit"] },
+  "gradesRule": {
+    "ambiguous": ["punten"],
+    "mine": ["mijn", "m'n", "meer"],
+    "music": ["hals", "toets", "snaar", "snaren", "noot", "noten", "akkoord", "akkoorden", "oefening", "liedje", "nummer", "fret", "fretten", "octaaf", "halve toon", "toonladder", "solo"],
+    "leads": ["deze take", "voor deze take", "kun je", "kan je", "kunt u"],
+    "advice": ["help me", "help mij", "ik wil", "tips"],
+    "tail": ["deze keer", "vandaag", "voor deze take"]
+  },
   "questions": [
     "waarom", "wat", "hoe", "wanneer", "waar", "waarheen", "wie", "wiens", "welke", "welk", "waarvoor", "waarmee", "waarop",
     "is", "zijn", "ben", "bent", "was", "waren", "heb", "heeft", "hebben", "had", "hadden",

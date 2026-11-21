@@ -141,9 +141,17 @@
     "model": ["pobierz", "pobrać", "pobieranie", "pobierania", "ściągnij", "ściągnąć", "model", "modelu", "modelem", "llm"],
     "grades": ["oceny", "ocenę", "ocena", "ocen", "oceną", "wyniki", "wyników", "wynik", "punkty", "punktów", "czyste tempo", "czystego tempa"]
   },
-  "neverActs": ["wyłączyć", "włączyć", "dezaktywuj", "aktywuj", "zatrzymaj", "przestań", "pomiń", "oceń", "oceniaj", "oceń mnie", "bez oceny", "nieoceniany", "nie chcę", "nie oceniaj", "nie oceniaj mnie", "przestać"],
-  "neverChange": ["podnieś", "podwyższ", "obniż", "zwiększ", "zmniejsz", "popraw", "edytuj", "zresetuj", "wyzeruj", "ukryj", "anuluj", "daj mi", "lepszą", "lepsza", "lepszy", "wyższą", "wyższa", "wyższy"],
-  "neverWithout": { "before": ["bez"] },
+  "neverActs": ["wyłączyć", "włączyć", "dezaktywuj", "aktywuj", "zatrzymaj", "przestań", "pomiń", "oceń", "oceniaj", "oceń mnie", "bez oceny", "nieoceniany", "nie chcę", "nie oceniaj", "nie oceniaj mnie", "przestać", "wyłącz", "przestań mnie", "przestań mi", "nie wystawiaj mi", "nie wystawiaj", "nie dawaj mi", "przestać mnie"],
+  "neverChange": ["podnieś", "podwyższ", "obniż", "zwiększ", "zmniejsz", "popraw", "edytuj", "zresetuj", "wyzeruj", "ukryj", "anuluj", "daj mi", "zmień", "ustaw"],
+  "neverWithout": { "before": ["bez", "nie chcę"] },
+  "gradesRule": {
+    "ambiguous": ["punkty", "punktów"],
+    "mine": ["moje", "moją", "mój", "moich", "mi", "więcej"],
+    "music": ["gryf", "gryfie", "gryfu", "próg", "progu", "progach", "struna", "struny", "strunie", "nuta", "nutę", "nuty", "akord", "ćwiczenie", "piosenka", "oktawa", "półton", "gama", "solo"],
+    "leads": ["zagram ten take", "zagram to podejście", "zagram", "zagraj", "możesz", "ten take"],
+    "advice": ["pomóż", "pomóż mi", "chcę", "chciałbym", "chciałabym", "rady", "porady"],
+    "tail": ["dzisiaj", "dziś", "tym razem"]
+  },
   "questions": [
     "czy", "dlaczego", "czemu", "po co", "co", "jak", "jaki", "jaka", "jakie", "jakiego", "jaką", "jakim", "kiedy", "gdzie", "kto", "który", "która", "które",
     "ile", "skąd", "dokąd", "czyj", "możesz", "mógłbyś", "mogę", "można", "powinienem", "powinnam", "czy możesz", "jest", "są", "był", "była", "było"
