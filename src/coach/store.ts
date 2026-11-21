@@ -9,6 +9,12 @@
  * | `coach.goal` | `{ text, at }`: one sentence (at most 200 characters) and its date | `null` (no goal) |
  * | `coach.suppressed` | noticed-line id → the date it was left out | `{}` |
  * | `coach.reminder` | `{ on, time: "HH:MM", days: 0..6 (0 = Sunday), since }` (leg rem2) | off, 18:00, every day |
+ * | `coach.milestones` | milestone id → when its card was put on screen (leg mso1) | `{}` |
+ *
+ * `coach.milestones` is the one key written without a press (OWNER-UPDATES
+ * 2026-11-21 ~10:40: "store each announced milestone so it is said once,
+ * ever"; it overrules c4a1b's "shown is memory only" for milestones alone).
+ * See `saveMilestoneSaid` for when it is written and what it never does.
  *
  * Why here and not beside `CoachSettingsSection.tsx`: that section writes its
  * keys inline (`storeSave("coachMode", …)`) and reads none of them; they are
@@ -103,12 +109,20 @@ export type CoachReminder = {
   since: number | null;
 };
 
+/**
+ * The milestones already said (leg mso1): id (`milestoneSaidId`) → when its
+ * card was put on screen (ms). An entry this build cannot read is held as
+ * said (`Infinity` in memory) and goes back to disk as it was.
+ */
+export type SaidMilestones = Readonly<Record<string, number>>;
+
 export type CoachStored = {
   suggestions: Suggestions;
   cards: CoachCards;
   goal: CoachGoal | null;
   suppressed: Suppressed;
   reminder: CoachReminder;
+  milestones: SaidMilestones;
 };
 
 /** As `set_goal` takes it (`tools/settings.ts` `MAX_GOAL`). */
@@ -136,7 +150,19 @@ export const COACH_STORED_DEFAULTS: CoachStored = Object.freeze({
   goal: null,
   suppressed: Object.freeze({}),
   reminder: REMINDER_OFF,
+  milestones: Object.freeze({}),
 }) as CoachStored;
+
+/**
+ * The list of said milestones is bounded (leg mso1). A benchmark's id names
+ * its day and is offered only within `MILESTONE_FRESH_DAYS` (7, milestones.ts)
+ * of it, so one said more than `SAID_BENCHMARK_KEEP_DAYS` ago can never come
+ * back and is dropped at the next write. The others name a Step, a Level, a
+ * Path or the first pass, so the curriculum bounds them; past
+ * `SAID_MILESTONES_MAX` entries the oldest go first.
+ */
+export const SAID_MILESTONES_MAX = 500;
+export const SAID_BENCHMARK_KEEP_DAYS = 8;
 
 // ---------------------------------------------------------------------------
 // Readers: anything in, a valid value out, never a throw
@@ -214,6 +240,38 @@ export function readSuppressed(raw: unknown, now: number): Suppressed {
   if (!isRecord(raw)) return COACH_STORED_DEFAULTS.suppressed;
   const out: Record<string, number> = {};
   for (const [id, at] of Object.entries(raw)) if (id.length > 0 && isTime(at)) out[id] = Math.min(at, now);
+  return out;
+}
+
+/**
+ * The said milestones (leg mso1). Every id is kept: an entry whose value is
+ * not a time fails closed (held as said, `Infinity`), so nothing is said
+ * twice because a value was unreadable. Not a record: `{}` (the load marks
+ * the key unreadable, and then nothing is announced at all).
+ */
+export function readSaidMilestones(raw: unknown): SaidMilestones {
+  if (!isRecord(raw)) return COACH_STORED_DEFAULTS.milestones;
+  const out: Record<string, number> = {};
+  for (const [id, at] of Object.entries(raw)) if (id.length > 0) out[id] = isTime(at) ? at : Number.POSITIVE_INFINITY;
+  return out;
+}
+
+/**
+ * The map as it goes to disk, bounded (`SAID_MILESTONES_MAX`,
+ * `SAID_BENCHMARK_KEEP_DAYS`), pure. `onDisk` is what the store holds now
+ * (read just before the write); its entries are kept as they are, so a value
+ * this build cannot read survives; `said` adds this run's entries.
+ */
+export function saidMilestonesForDisk(onDisk: Record<string, unknown>, said: SaidMilestones, now: number): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...onDisk };
+  for (const [id, at] of Object.entries(said)) if (!Object.prototype.hasOwnProperty.call(out, id) && Number.isFinite(at)) out[id] = at;
+  const forgetBefore = now - SAID_BENCHMARK_KEEP_DAYS * DAY_MS;
+  for (const [id, at] of Object.entries(out)) if (id.startsWith("benchmark:") && isTime(at) && at < forgetBefore) delete out[id];
+  const ids = Object.keys(out);
+  if (ids.length <= SAID_MILESTONES_MAX) return out;
+  // Oldest first; a value this build cannot read is kept (it may be a later build's).
+  const timed = ids.filter((id) => isTime(out[id])).sort((a, b) => (out[a] as number) - (out[b] as number));
+  for (const id of timed.slice(0, ids.length - SAID_MILESTONES_MAX)) delete out[id];
   return out;
 }
 
@@ -375,7 +433,7 @@ const atLoad: Record<MapKey, Record<string, unknown>> = { cards: {}, suppressed:
 const CLOSED_CARD: CardRecord = Object.freeze({ dismissed: CARD_DISMISSALS_TO_STOP, lastDismissed: null });
 const CLOSED_SUPPRESSED = Number.POSITIVE_INFINITY;
 /** The keys whose last press `coachPressSettled` follows: the two maps, the goal, Suggestions (c4a2b, L2) and the reminder. */
-export type CoachSettledKey = CoachMapKey | "goal" | "suggestions" | "reminder";
+export type CoachSettledKey = CoachMapKey | "goal" | "suggestions" | "reminder" | "milestones";
 /** The reminder's value as it is on disk now (the raw value read, then each one saved): its unknown fields survive a press. */
 let reminderOnDisk: unknown = undefined;
 /** Keys holding a press that is not on disk (unread at the load, or a failed save): F4. */
@@ -390,6 +448,7 @@ const ALL_LOADING: CoachKeyStates = Object.freeze({
   goal: "loading",
   suppressed: "loading",
   reminder: "loading",
+  milestones: "loading",
 });
 let keyStates: CoachKeyStates = ALL_LOADING;
 
@@ -436,6 +495,7 @@ export function coachKeyStates(): CoachKeyStates {
     goal: of("goal"),
     suppressed: of("suppressed"),
     reminder: of("reminder"),
+    milestones: of("milestones"),
   };
   const same = (Object.keys(next) as Array<keyof CoachStored>).every((key) => next[key] === keyStates[key]);
   if (!same) keyStates = Object.freeze(next);
@@ -461,7 +521,7 @@ export function subscribeCoachStored(listener: () => void): () => void {
 }
 
 /**
- * Read the five keys once (later calls share the first). A key that cannot be
+ * Read the six keys once (later calls share the first). A key that cannot be
  * read is its default in memory and is marked unread (`coachStoredUnread`).
  * Writes nothing of its own: only a map press queued before it finished is
  * saved, replayed onto what was read. Every key is named as a literal at its
@@ -480,7 +540,8 @@ export function loadCoachStored(): Promise<CoachStored> {
     storeLoad<unknown>("coach.goal").catch(failedAs("goal")),
     storeLoad<unknown>("coach.suppressed").catch(failedAs("suppressed")),
     storeLoad<unknown>("coach.reminder").catch(failedAs("reminder")),
-  ]).then(([rawSuggestions, rawCards, rawGoal, rawSuppressed, rawReminder]) => {
+    storeLoad<unknown>("coach.milestones").catch(failedAs("milestones")),
+  ]).then(([rawSuggestions, rawCards, rawGoal, rawSuppressed, rawReminder, rawMilestones]) => {
     if (generation !== resets) return stored; // a test reset since: this read is stale
     const now = Date.now();
     const raw = (v: unknown): unknown => (v === UNREAD ? undefined : v);
@@ -491,12 +552,14 @@ export function loadCoachStored(): Promise<CoachStored> {
     if (present(rawGoal) && readGoal(rawGoal) === null) failed.push("goal");
     if (present(rawSuppressed) && !isRecord(rawSuppressed)) failed.push("suppressed");
     if (present(rawReminder) && readReminderStrict(rawReminder) === null) failed.push("reminder");
+    if (present(rawMilestones) && !isRecord(rawMilestones)) failed.push("milestones");
     const next: CoachStored = {
       suggestions: readSuggestions(raw(rawSuggestions)),
       cards: readCards(raw(rawCards), now),
       goal: readGoal(raw(rawGoal)),
       suppressed: readSuppressed(raw(rawSuppressed), now),
       reminder: readReminder(raw(rawReminder)),
+      milestones: readSaidMilestones(raw(rawMilestones)),
     };
     goalOnDisk = raw(rawGoal);
     reminderOnDisk = raw(rawReminder);
@@ -739,6 +802,54 @@ export function saveUnsuppressed(id: string): Written {
   return writeMap({ key: "suppressed", op: (suppressed) => withoutSuppressed(suppressed, id) });
 }
 
+/** Has this milestone been said (its card put on screen) on this install? */
+export function milestoneSaid(said: SaidMilestones, id: string): boolean {
+  return Object.prototype.hasOwnProperty.call(said, id);
+}
+
+/**
+ * A milestone's card was put on screen (leg mso1; OWNER-UPDATES 2026-11-21
+ * ~10:40): record it so it is said once, ever. The only caller is the card's
+ * own effect on Progress, after the card rendered (`CompanionCard`).
+ *
+ * - Refused (`"notRead"`, nothing in memory, nothing written) before the load
+ *   has finished or when `coach.milestones` could not be read: the card is
+ *   never offered then either (`companionFor`), and a write would replace a
+ *   list nobody has read.
+ * - `"unchanged"` when it is already said: a second render, a second mount
+ *   or StrictMode's double effect writes once.
+ * - Otherwise in memory at once, then saved: the key is read again just
+ *   before the save and this run's entries are added to what is there (a
+ *   second app instance's entries, or a value this build cannot read, are
+ *   kept as they are), bounded by `saidMilestonesForDisk`. When that read
+ *   fails or is not a map, nothing is written (`coachPressSettled`:
+ *   "notSaved"); the milestone stays said for this run.
+ */
+export function saveMilestoneSaid(id: string, now: number): Written {
+  if (!loaded || unread.has("milestones")) return "notRead";
+  if (id.length === 0 || milestoneSaid(stored.milestones, id)) return "unchanged";
+  set({ ...stored, milestones: { ...stored.milestones, [id]: now } });
+  const generation = resets;
+  const before = lastSave.milestones ?? Promise.resolve();
+  lastSave.milestones = before
+    .then(() => storeLoad<unknown>("coach.milestones"))
+    .then((raw) => {
+      if (generation !== resets) return;
+      if (raw !== undefined && raw !== null && !isRecord(raw)) throw new Error("coach.milestones is not a map");
+      return storeSave("coach.milestones", saidMilestonesForDisk(isRecord(raw) ? raw : {}, stored.milestones, now));
+    })
+    .then(
+      () => {
+        unsaved.delete("milestones");
+      },
+      (err: unknown) => {
+        unsaved.add("milestones");
+        notSaved("coach.milestones")(err);
+      },
+    );
+  return "saved";
+}
+
 /** Tests only: forget what was loaded. */
 export function resetCoachStored(): void {
   resets += 1;
@@ -764,5 +875,6 @@ export function resetCoachStored(): void {
   delete lastSave.goal;
   delete lastSave.suggestions;
   delete lastSave.reminder;
+  delete lastSave.milestones;
   keyStates = ALL_LOADING;
 }

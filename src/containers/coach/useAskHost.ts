@@ -177,7 +177,14 @@ export function useAskHost(input: AskHostInput): { panel: CoachPanel; lookingAt:
   const exerciseId = inSession ? (session.exercise?.id ?? null) : null;
   const outcomes = inSession ? run.outcomes.length : 0;
   useEffect(() => {
-    if (!panel.open) return;
+    // Closed, it looks at nothing: a panel that mounts on the next open must
+    // not note the screen it was last open on before the real one (review
+    // pol2 M1: the divider then landed after a chip's answer). React skips
+    // the render when it is already null.
+    if (!panel.open) {
+      setLookingAt(null);
+      return;
+    }
     const ctx = buildCoachContext(sources);
     const text = lookingAtParts(ctx, t).join(" · ");
     const key = askScreenKey(ctx);

@@ -19,9 +19,9 @@ import type { PathDoc } from "../paths/format";
 import type { PlayerProgress } from "../session/progress";
 import { cardForThisRun, type CardOffer } from "./cardBudget";
 import { plateausNow, type Plateau } from "./nudges";
-import { coachKeyStates, coachStored, loadCoachStored, subscribeCoachStored } from "./store";
+import { coachKeyStates, coachStored, loadCoachStored, milestoneSaid, subscribeCoachStored } from "./store";
 import { lookBack, type LookBack } from "./weekly";
-import { milestonesNow, type Milestone } from "./milestones";
+import { milestoneSaidId, milestonesNow, type Milestone } from "./milestones";
 import { rememberPaths } from "./pathSuggest";
 import type { Weekday } from "../session/totals";
 
@@ -96,11 +96,17 @@ export function companionFor(
   graded: boolean,
   weekStart: Weekday,
   now: number,
+  /** The milestone card this run already put on screen (its `key`): kept while it is on offer, though it is now said. */
+  keep: string | null = null,
 ): { look: LookBack | null; plateau: Plateau | null; milestone: Milestone | null; offers: CardOffer[] } {
   const look = lookBack({ progress, paths, spans: null, now, weekStart, graded, goal: coachStored().goal });
   const plateau = plateausNow(progress, paths, now, graded).find((p) => !answered.has(p.key)) ?? null;
   // The newest milestone of the last Session (c4b3); the others are not queued.
-  const milestone = milestonesNow(progress, paths, now, graded)[0] ?? null;
+  // Said once, ever (leg mso1): none while `coach.milestones` is not read (still
+  // loading, or unreadable), and none whose card was put on screen before; an
+  // older one of the same Session does not step up in its place.
+  const newest = coachKeyStates().milestones === "read" ? (milestonesNow(progress, paths, now, graded)[0] ?? null) : null;
+  const milestone = newest && (newest.key === keep || !milestoneSaid(coachStored().milestones, milestoneSaidId(newest))) ? newest : null;
   const offers: CardOffer[] = [];
   if (milestone) offers.push({ kind: "milestone", key: milestone.key });
   if (look) offers.push({ kind: "weekly", key: `weekly@${look.start}` });
@@ -140,7 +146,8 @@ export function useCompanionWatch(
   useEffect(() => {
     if (blocked) return;
     const now = Date.now();
-    const { look, plateau, milestone, offers } = companionFor(progress, paths, graded, weekStart, now);
+    const keep = state.card?.kind === "milestone" ? state.card.key : null;
+    const { look, plateau, milestone, offers } = companionFor(progress, paths, graded, weekStart, now, keep);
     const card = cardForThisRun(offers, stored, states, now);
     const same = card !== null && state.card !== null && card.kind === state.card.kind && card.key === state.card.key;
     const keptMilestone = milestone && state.milestone && milestone.key === state.milestone.key ? state.milestone : milestone;

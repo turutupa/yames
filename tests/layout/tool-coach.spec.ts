@@ -99,6 +99,31 @@ async function listenOnHolds(page: Page, size: Size, where: string) {
   expect(await notHitTestable(page, `${LISTEN}, .transport-play`), where).toEqual([]);
 }
 
+/**
+ * The Metronome's beat row is whole above the coach's row, not cut mid-circle
+ * by the stage's scroll edge (pol3a, brief item 6). Asked where the window is
+ * 1024 x 700 or larger; a smaller one scrolls the stage as before.
+ */
+async function beatRowWhole(page: Page, where: string) {
+  const boxes = await rect(page, ".group-editor-boxes");
+  const stage = await rect(page, ".main-content > .view-transition-wrapper");
+  expect(boxes.bottom, `${where}: the beat row whole above the coach's row`).toBeLessThanOrEqual(stage.bottom + 1);
+}
+
+/**
+ * The context bar: Save preset is not drawn under the chips (pol3a, brief
+ * item 7: at 620 px with the rail open it read "Sa" behind the sound chip).
+ * Where there is no room for its word it is its icon, as on a phone.
+ */
+async function saveNotUnderChips(page: Page, where: string) {
+  const save = await rect(page, ".preset-save-btn");
+  const actions = await rect(page, ".header-actions");
+  expect(save.right, `${where}: Save preset left of the chips`).toBeLessThanOrEqual(actions.left + 0.5);
+  const header = await rect(page, ".main-header");
+  expect(save.left, `${where}: Save preset inside the bar`).toBeGreaterThanOrEqual(header.left - 0.5);
+  expect(await notHitTestable(page, ".preset-save-btn"), where).toEqual([]);
+}
+
 /** Run the page's clock forward in steps, letting React render between them, until `done`. */
 async function runUntil(page: Page, done: () => Promise<boolean>, maxMs: number, stepMs = 2000) {
   for (let ran = 0; ran < maxMs; ran += stepMs) {
@@ -124,12 +149,14 @@ for (const theme of THEMES) {
         await openShot(page, "metronome", size, theme);
         await listenOffHolds(page, size, `Metronome ${size.width}`);
         await shot(page, `${theme}-listen-off-metronome-${size.width}`);
+        await saveNotUnderChips(page, `Metronome ${size.width}`);
       });
 
       test(`listen-on: the Metronome at ${size.width}x${size.height}`, async ({ page }) => {
         await openShot(page, "metronome", size, theme);
         await listenOnHolds(page, size, `Metronome ${size.width}`);
         await shot(page, `${theme}-listen-on-metronome-${size.width}`);
+        if (size.width >= 1024) await beatRowWhole(page, `Metronome ${size.width}`);
         // And off again: the switch and the row go back.
         await page.locator(LISTEN).click();
         await expect(page.locator(LISTEN)).toHaveAttribute("aria-checked", "false");
@@ -210,6 +237,7 @@ for (const theme of THEMES) {
         expect(await notHitTestable(page, `[data-testid="tool-coach-act"], ${LISTEN}, .transport-play`), where).toEqual([]);
         await noSidewaysScroll(page, where);
         await shot(page, `${theme}-tool-line-button-${size.width}`);
+        await beatRowWhole(page, where);
 
         // One press, and the button has done its work.
         await act.click();

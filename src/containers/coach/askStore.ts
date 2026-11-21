@@ -135,7 +135,9 @@ export function openAsk(request: AskRequest = {}): void {
     // Turns written from here until the panel says where it is (a chip's
     // canned answer is written before the panel mounts) belong after the
     // divider, if one is owed (pol2 item 3; review c2a2, note 5).
-    unplacedFrom = state.turns.length;
+    // Kept as the ids already there, not an index: a turn settled "gone"
+    // before the panel notes its screen would move an index (review pol2 L1).
+    placedAtOpen = new Set(state.turns.map((t) => t.id));
     const from = request.from === undefined ? activeElement() : request.from;
     // Focus that is already inside the panel is not where to come back to.
     returnFocus = from && !(from instanceof Element && from.closest("[data-ask-panel]")) ? from : null;
@@ -205,6 +207,8 @@ export const askCoach: AskHandler = (request) => openAsk({ focus: true, ...reque
 export function closeAsk(options: { restoreFocus?: boolean } = {}): void {
   if (!state.open && !state.deferred) return;
   set({ open: false, deferred: false, focusPending: false, about: null });
+  // An open that never noted its screen leaves nothing for the next one (review pol2 M1).
+  placedAtOpen = null;
   const target = returnFocus;
   returnFocus = null;
   if (options.restoreFocus !== false && target instanceof HTMLElement && target.isConnected) {
@@ -320,10 +324,12 @@ export function releaseHeldAsk(): void {
  * another screen gets a divider first ("Now looking at: Progress").
  */
 export function noteAskScreen(key: string, dividerText: string): void {
-  const at = unplacedFrom;
-  unplacedFrom = null;
+  const placed = placedAtOpen;
+  placedAtOpen = null;
   if (state.screenKey === key) return;
-  const before = at === null ? state.turns.length : Math.min(at, state.turns.length);
+  // Before the first turn written since the open, or at the end.
+  const first = placed === null ? -1 : state.turns.findIndex((t) => !placed.has(t.id));
+  const before = first === -1 ? state.turns.length : first;
   if (before > 0 && state.screenKey !== null) {
     const divider: AskTurn = { id: askTurnId(), kind: "divider", text: dividerText };
     set({ turns: [...state.turns.slice(0, before), divider, ...state.turns.slice(before)], screenKey: key });
@@ -332,8 +338,8 @@ export function noteAskScreen(key: string, dividerText: string): void {
   }
 }
 
-/** Where the turns written since the panel opened begin, until it notes its screen. */
-let unplacedFrom: number | null = null;
+/** The turns there when the panel opened, until it notes its screen; the rest were written since. */
+let placedAtOpen: ReadonlySet<string> | null = null;
 
 function activeElement(): Element | null {
   return typeof document === "undefined" ? null : document.activeElement;
@@ -346,7 +352,7 @@ export function __resetAskStoreForTests(): void {
   sender = null;
   takeRunning = () => false;
   held = [];
-  unplacedFrom = null;
+  placedAtOpen = null;
   nextId = 0;
   notebookSource = null;
   keptDraft = "";

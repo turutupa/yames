@@ -1735,7 +1735,11 @@
       "read": true,
       "written": true
     },
+<<<<<<< HEAD
     "coach.finisher": {
+=======
+    "coach.milestones": {
+>>>>>>> coach
       "store": "settings.json",
       "read": true,
       "written": true
