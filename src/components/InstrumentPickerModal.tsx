@@ -1,6 +1,7 @@
+import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { INSTRUMENTS } from "../constants/metronome";
-import { GUITAR_INSTRUMENTS } from "../constants/instruments";
+import { FIRST_RUN_INSTRUMENTS } from "../constants/instruments";
 import { IS_MOBILE } from "../platform";
 import { INSTRUMENT_ICONS } from "./MetronomeIcons";
 
@@ -25,22 +26,26 @@ import { INSTRUMENT_ICONS } from "./MetronomeIcons";
 export function InstrumentPickerGrid({
   onPick,
   selectedId,
-  ids = GUITAR_INSTRUMENTS,
+  ids = FIRST_RUN_INSTRUMENTS,
 }: {
   onPick: (instrumentId: string) => void;
   selectedId?: string;
   /**
-   * Which instruments to offer. A first run offers the two guitars (guitar
-   * first, 2026-11-17): the Paths are written for guitar, and every other
-   * instrument lives in Settings, where the tools still follow it.
+   * Which instruments to offer. A first run offers the two guitars and the
+   * bass (guitar first, 2026-11-17; bass up front, 2026-11-21): drums and
+   * piano live in Settings, where the tools still follow them.
    */
   ids?: readonly string[];
 }) {
   const { t } = useTranslation();
   const offered = INSTRUMENTS.filter((i) => ids.includes(i.id));
+  // Two or three choices are large cards in one row (`is-pair`), each the same
+  // size; the column count rides on a custom property so a phone can stack them.
+  const few = offered.length === 2 || offered.length === 3;
   return (
     <div
-      className={`instrument-picker-grid${offered.length === 2 ? " is-pair" : ""}`}
+      className={`instrument-picker-grid${few ? " is-pair" : ""}`}
+      style={few ? ({ "--picker-columns": offered.length } as CSSProperties) : undefined}
       role="group"
     >
       {offered.map((inst) => {

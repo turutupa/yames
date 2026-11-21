@@ -134,10 +134,11 @@
   color: var(--accent-text);
 }
 
-/* Two choices (the guitars, guitar first): two large cards side by side, so
-   the step reads as a deliberate either/or rather than a grid with holes. */
+/* Two or three choices (W1: the guitars, then the bass): large cards side by
+   side, one row of equal cards, so the step reads as a deliberate choice
+   rather than a grid with holes. `--picker-columns` is set by the grid. */
 .instrument-picker-grid.is-pair {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--picker-columns, 2), minmax(0, 1fr));
   gap: 16px;
   margin-top: 8px;
 }
@@ -251,8 +252,8 @@
   }
 }
 
-/* A phone: the two guitars stack, each a wide row with the icon beside its
-   name, so both fit above the fold with the footer. */
+/* A phone: the cards stack, each a wide row with the icon beside its name, so
+   all of them fit above the fold with the footer. */
 @media (max-width: 480px) {
   .instrument-picker-grid.is-pair {
     grid-template-columns: minmax(0, 1fr);

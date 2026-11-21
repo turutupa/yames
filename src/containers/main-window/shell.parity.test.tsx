@@ -202,7 +202,22 @@ describe("where the wizard lands (ONB-08)", () => {
     expect(store.values.get("instrument")).toBe("electric-guitar");
   });
 
-  // inst1b, M3: W1 offers no bass; Next on the untouched preselection is not a choice.
+  // inst2: Bass on W1 is the same choice as "Guitar or bass?" → Bass: the bass,
+  // marked picked, pushed to the tools, and nothing asked afterwards.
+  it("W1's Bass, then Next, stores the bass as picked and pushes it to the tools", async () => {
+    const store = await installSettings({});
+    render(<MainWindow />);
+    await waitFor(() => expect(wizard()).not.toBeNull());
+    await click(i18n.t("onboarding.welcome.setup"));
+    await click(new RegExp(i18n.t("instrument.bass")));
+    await click(i18n.t("onboarding.next"));
+    await waitFor(() => expect(store.values.get("instrumentPicked")).toBe(true));
+    expect(store.values.get("instrument")).toBe("bass");
+    expect(wasInvoked("set_instrument", { instrument: "bass" })).toBe(true);
+    expect(instrumentChoice()).toEqual({ read: true, instrument: "bass", picked: true });
+  });
+
+  // inst1b, M3: Next on the untouched preselection is not a choice (Bass on the step or not).
   it("W1's Next on the untouched preselection stores the fallback, and the player is asked", async () => {
     const store = await installSettings({});
     render(<MainWindow />);

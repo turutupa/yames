@@ -246,6 +246,16 @@
   min-width: 64px;
   justify-content: center;
 }
+/* inst2: "Not now", the quieter third answer: no ring, the quiet ink, the
+   same size as the two answers. */
+.instrument-ask-later {
+  border-color: transparent;
+  color: var(--coach-quiet);
+  font-weight: 500;
+}
+.instrument-ask-later:hover {
+  border-color: var(--coach-hair);
+}
 /* inst1: "Guitar or bass?" and its Undo, a thumb's size on a touch screen. */
 @media (pointer: coarse) {
   .instrument-ask .coach-chip {
