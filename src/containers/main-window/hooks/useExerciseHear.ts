@@ -112,6 +112,8 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
   const settling = useRef(false);
   /** When a Start from elsewhere was last announced (L1). */
   const foreignStartAt = useRef(0);
+  /** The let-go deadline outlives an unmount (it still lets go), but shows nothing then. */
+  const mounted = useRef(true);
 
   const stop = useCallback(
     (how: { cut?: boolean } = {}) => {
@@ -145,7 +147,7 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
         await liftGate(!cut);
         done = true;
         free?.();
-        if (generation.current !== mine) return;
+        if (!mounted.current || generation.current !== mine) return;
         if (cut || !latest.current.isPlaying) return show(OFF);
         settling.current = true;
       });
@@ -158,7 +160,7 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
           void liftGate(!cut);
           free?.();
         }
-        if (generation.current !== mine || nowRef.current.phase !== "stopping") return;
+        if (!mounted.current || generation.current !== mine || nowRef.current.phase !== "stopping") return;
         settling.current = false;
         show(OFF);
       }, HEAR_LET_GO_MS);
@@ -289,13 +291,14 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
   }, [view, sessionActive, jamTakeRunning, stop]);
 
   // Unmounted mid-way: let it go.
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
       clearBound();
       stop();
-    },
-    [clearBound, stop],
-  );
+    };
+  }, [clearBound, stop]);
 
   const offered = hearOffered(input);
   const chipFor = useCallback(
