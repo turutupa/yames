@@ -81,6 +81,36 @@ const RANG_ON_AFTER: f64 = 0.25;
 /// tell" rather than "no".
 const UNSURE_SHARE: f32 = 0.5;
 
+/// PROTOTYPE, off by default (leg 7 of the ML track; needs an independent
+/// review before it is turned on anywhere). `YAMES_VERIFY_OCTAVE_ONSET=<t>`
+/// (a "just started" level, e.g. 0.25) turns on one more doubt: a chord
+/// tone with another written tone of its chord an octave (or two) away that
+/// is sounding over the note counts as heard only if its own "just started"
+/// reaches `t` at the strum. Otherwise it is UNSURE. A string struck dead
+/// under its octave (the G string of a G chord: G2's second harmonic and G4
+/// are G3) reads as sounding in its column with no start of its own. Unset,
+/// empty, unparsable or not above 0: off, and the verifier is unchanged.
+pub const OCTAVE_ONSET_ENV: &str = "YAMES_VERIFY_OCTAVE_ONSET";
+
+/// The rules a verification runs with (the prototype's switch, read from
+/// [`OCTAVE_ONSET_ENV`] by [`verify`]).
+#[derive(Debug, Clone, Copy, Default, PartialEq)]
+pub struct Rules {
+    /// The octave-onset rule's "just started" level; `None`: off.
+    pub octave_onset: Option<f32>,
+}
+
+impl Rules {
+    pub fn from_env() -> Self {
+        Rules { octave_onset: std::env::var(OCTAVE_ONSET_ENV).ok().as_deref().and_then(level) }
+    }
+}
+
+/// A rule's level as the environment gives it: a number above 0, else off.
+fn level(v: &str) -> Option<f32> {
+    v.trim().parse::<f32>().ok().filter(|t| t.is_finite() && *t > 0.0)
+}
+
 /// What the model saw, cut to the guitar's range, with the attack envelope.
 pub struct Evidence {
     pub frames: usize,
@@ -276,6 +306,11 @@ pub struct Verified {
 
 /// Verify every expected note. `lag`: `None` to estimate it from the audio.
 pub fn verify(ev: &Evidence, expected: &[Expected], lag: Option<f64>) -> Verified {
+    verify_with(ev, expected, lag, Rules::from_env())
+}
+
+/// [`verify`] with the rules given rather than read from the environment.
+pub fn verify_with(ev: &Evidence, expected: &[Expected], lag: Option<f64>, rules: Rules) -> Verified {
     let mut grid: Vec<f64> = expected.iter().map(|e| (e.t * 1e4).round() / 1e4).collect();
     grid.sort_by(|a, b| a.total_cmp(b));
     grid.dedup();
@@ -386,6 +421,19 @@ pub fn verify(ev: &Evidence, expected: &[Expected], lag: Option<f64>) -> Verifie
         // starting: the strum is not there, whatever is still ringing
         let strum_unclear = |attack: f32| e.chord && attack < STRUM_ATTACK && chord_rise.get(&key(e.t)).copied().unwrap_or(0.0) < STRUM_RISE;
         let t_rise = ((i0 + rk).clamp(0, (frames - 1).max(0))) as f64 * dt;
+        // the octave-onset rule (prototype, off unless asked): another tone of
+        // this chord an octave away sounds over the note, and this pitch's own
+        // start does not show
+        let octave_unstarted = |t0: f64| {
+            rules.octave_onset.is_some_and(|need| {
+                e.chord
+                    && rise_peak < need
+                    && expected.iter().any(|o| {
+                        let apart = (o.midi - e.midi).abs().round() as i32;
+                        o.note_id != e.note_id && key(o.t) == key(e.t) && apart > 0 && apart % 12 == 0 && sounding(t0, Evidence::col(o.midi), false) >= ACT_THRESHOLD
+                    })
+            })
+        };
 
         let mut alt_midi = None;
         let (heard, how, t_est, act, pre, strength);
@@ -442,7 +490,7 @@ pub fn verify(ev: &Evidence, expected: &[Expected], lag: Option<f64>) -> Verifie
                 && e.dur >= CHOKED_MIN_DUR
                 && fr(t_a + 0.5) <= frames // the audio goes on that long
                 && ev.mean_act(fr(t_a + 0.25), fr(t_a + 0.5), c) < CHOKED_ACT;
-            let doubt = yes && (ringing || strum_unclear(st) || choked);
+            let doubt = yes && (ringing || strum_unclear(st) || choked || octave_unstarted(t_a));
             if yes && !doubt {
                 heard = Heard::Yes;
                 how = How::Pick;
@@ -496,8 +544,10 @@ pub fn verify(ev: &Evidence, expected: &[Expected], lag: Option<f64>) -> Verifie
             // one way to know; a pitch that was absent and is now present (a
             // slide arriving, a gentle hammer-on) is the other.
             let yes = act >= ACT_THRESHOLD && pre < 0.5 * act && (rise_peak >= RISE_THRESHOLD || pre < 0.5 * ACT_THRESHOLD);
-            if yes && strum_unclear(0.0) {
+            if yes && (strum_unclear(0.0) || octave_unstarted(t_rise)) {
                 // a chord tone with no attack and no string plainly starting
+                // (or, with the octave-onset rule, under its sounding octave
+                // with no start of its own)
                 how = How::None;
                 t_est = None;
                 heard = Heard::Unsure;
@@ -778,6 +828,36 @@ mod tests {
         let v = verify(&ev, &exp, Some(0.0));
         assert_eq!(v.verdicts[1].heard, Heard::Unsure);
         assert!(v.verdicts[1].attack > 0.5);
+    }
+
+    #[test]
+    fn the_octave_onset_rule_is_off_unless_asked_and_doubts_an_unstarted_octave() {
+        // G2 G3 G4 strummed; G3 sounds in its column (G2's harmonic, G4's
+        // undertone) but its own start is weak (0.15); B3 starts plainly
+        let mut ev = evidence(3.0, &[(1.0, 2.0, 43, true), (1.0, 2.0, 55, true), (1.0, 2.0, 67, true), (1.0, 2.0, 59, true)]);
+        let c = Evidence::col(55.0);
+        for k in 0..ev.frames {
+            ev.rise[k * NP + c] = ev.rise[k * NP + c].min(0.15);
+        }
+        let chord = |id, midi| Expected { chord: true, dur: 1.0, ..want(id, 1.0, midi) };
+        let exp = [chord(0, 43), chord(1, 55), chord(2, 67), chord(3, 59)];
+        let off = verify_with(&ev, &exp, Some(0.0), Rules::default());
+        assert_eq!(off.verdicts[1].heard, Heard::Yes, "off: unchanged {:?}", off.verdicts[1]);
+        let on = verify_with(&ev, &exp, Some(0.0), Rules { octave_onset: Some(0.25) });
+        assert_eq!(on.verdicts[1].heard, Heard::Unsure, "on: {:?}", on.verdicts[1]);
+        // the others started plainly (or have no octave in the chord): untouched
+        for i in [0, 2, 3] {
+            assert_eq!(on.verdicts[i].heard, off.verdicts[i].heard, "{i}");
+        }
+        // a level its own start reaches: heard again
+        assert_eq!(verify_with(&ev, &exp, Some(0.0), Rules { octave_onset: Some(0.1) }).verdicts[1].heard, Heard::Yes);
+    }
+
+    #[test]
+    fn the_octave_onset_rule_reads_its_level_from_the_environment() {
+        for (v, want) in [("0.25", Some(0.25)), ("", None), ("0", None), ("-1", None), ("x", None), ("nan", None)] {
+            assert_eq!(level(v), want, "{v}");
+        }
     }
 
     #[test]
