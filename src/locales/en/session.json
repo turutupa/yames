@@ -302,7 +302,7 @@
       "stripLabel": "The latest notes, against the grid",
       "countIn": "Counting in",
       "honest": "I'm listening for the notes and their timing. Pick direction I can't hear, so that one's yours to watch.",
-      "noInput": "I can't hear your guitar yet. Grading needs a microphone or direct input.",
+      "noInput": "I can't hear you play yet. Grading needs a microphone or direct input.",
       "checkSound": "Check my sound",
       "engineTrouble": "The sound engine wouldn't take this Exercise. Exit and start again.",
       "hearing": "Hearing you",

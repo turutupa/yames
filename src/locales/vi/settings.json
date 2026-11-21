@@ -601,6 +601,7 @@
     "subtitleMobile": "Lộ trình và Buổi tập hiện được viết cho guitar. Hãy chọn cây đàn bạn chơi.",
     "skip": "Bỏ qua — chọn sau",
     "otherInstruments": "Bass, trống hay piano? Hãy chọn trong Cài đặt: máy đếm nhịp, bài luyện và jam đều dùng được với mọi nhạc cụ.",
-    "keepCurrent": "Nhạc cụ hiện tại: {{instrument}}. Chọn một cây guitar để đổi, hoặc tiếp tục để giữ nguyên."
+    "keepCurrent": "Nhạc cụ hiện tại: {{instrument}}. Chọn một cây guitar để đổi, hoặc tiếp tục để giữ nguyên.",
+    "unreadable": "Lần này không đọc được nhạc cụ của bạn nên phần thiết lập giữ nguyên như hiện có; bấm một cây guitar sẽ lưu lại."
   }
 }

@@ -84,7 +84,7 @@ export function rulesAnswer(item: EvalItem, paths: readonly PathDoc[]): EngineAn
   const host = evalHost(item.situation, paths, item.lang);
   const table = commandTableFor(item.lang);
   if (table) {
-    const routed = routeCommand(said, table, commandFacts(ctx, viewFor(item.situation), COACH_TOOLS));
+    const routed = routeCommand(said, table, commandFacts(ctx, viewFor(item.situation), COACH_TOOLS, host));
     const go = (call: ToolCall): "none" | "which" | "run" => {
       const pathName = typeof call.args.path === "string" ? call.args.path : undefined;
       const query = typeof call.args.query === "string" ? call.args.query : undefined;
@@ -137,6 +137,37 @@ export function rulesAnswer(item: EvalItem, paths: readonly PathDoc[]): EngineAn
   const found = answerSearchFor(said, { language: item.lang, paths, progress: ctx.progress });
   if (found) return { kind: "search", step: `${found.hit.pathId}/${found.hit.stepId}` };
   return { kind: "none" };
+}
+
+/**
+ * One typed line, for `coach-eval.mjs try` (leg rules1c): what the router
+ * answers (`routeCommand` with the same table and facts `answerTyped` hands
+ * it: `commandTableFor(language)`, `commandFacts(ctx, view, …, host)`), and
+ * what the rest of the rule chain then does with it (`rulesAnswer`).
+ */
+export function tryLine(
+  text: string,
+  lang: string,
+  situation: Situation,
+  paths: readonly PathDoc[],
+): { router: "noTable" | { kind: "call"; call: ToolCall } | { kind: "which"; choices: ToolCall[] } | { kind: "yours"; item: string } | { kind: "none"; notHere?: ToolCall }; chain: EngineAnswer } {
+  const said = text.trim();
+  const table = commandTableFor(lang);
+  const chain = rulesAnswer({ id: "try", lang, situation, text: said } as unknown as EvalItem, paths);
+  if (!table) return { router: "noTable", chain };
+  const ctx = contextFor(situation, lang, paths);
+  const host = evalHost(situation, paths, lang);
+  const routed = routeCommand(said, table, commandFacts(ctx, viewFor(situation), COACH_TOOLS, host));
+  switch (routed.kind) {
+    case "call":
+      return { router: { kind: "call", call: routed.call }, chain };
+    case "which":
+      return { router: { kind: "which", choices: routed.choices.map((c) => c.call) }, chain };
+    case "yours":
+      return { router: { kind: "yours", item: routed.item }, chain };
+    default:
+      return { router: routed.notHere ? { kind: "none", notHere: routed.notHere } : { kind: "none" }, chain };
+  }
 }
 
 /**

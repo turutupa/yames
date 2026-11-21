@@ -41,6 +41,7 @@
     { "id": "followPath", "text": "blues volgen", "args": { "path": "blues" } }
   ],
   "nearMissNone": [
+    "toon mijn cijfers",
     "waarom was ik te laat?",
     "waarom was ik te laat bij 80?",
     "wat is een mineur pentatonisch",
@@ -85,7 +86,6 @@
     ["zet de microfoon aan", "input"],
     ["wijzig mijn audioapparaat", "devices"],
     ["beoordeel me", "grading"],
-    ["toon mijn cijfers", "grades"],
     ["download het model", "model"],
     ["ontvolg blues", "unfollowing"],
     ["neem op", "recording"],

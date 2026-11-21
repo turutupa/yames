@@ -182,9 +182,14 @@ describe("near-misses: never a recipe", () => {
   });
 
   it("a never-list word is still `yours`", () => {
-    for (const text of ["record a minor pentatonic eighths 5th fret", "delete my a minor pentatonic exercise", "a minor pentatonic eighths grading"]) {
+    for (const text of ["record a minor pentatonic eighths 5th fret", "delete my a minor pentatonic exercise"]) {
       expect(route(text).kind, text).toBe("yours");
     }
+    // Leg rules1e: the grades rule refuses only a line that is nothing but the request; with a recipe in it
+    // the line passes on, and is still no recipe.
+    expect(route("turn off grading a minor pentatonic eighths").kind).toBe("none");
+    // A grading word with nothing that asks for a change is not a command at all (leg rules1): still no recipe.
+    expect(route("a minor pentatonic eighths grading").kind).toBe("none");
   });
 
   it("show still shows the scale; a recipe on a Session's screen still only proposes", () => {

@@ -136,11 +136,11 @@
           "neutral": [
             "Yeni oturum rekoru — yerine oturdun.",
             "Şimdiye kadarki en temiz bölüm. Tut.",
-            "Bugünün en iyi serisi. Hiçbir şeyi değiştirme.",
+            "Bu oturumun en uzun vuruş serisi. Hiçbir şeyi değiştirme.",
             "Oturumun en uzun temiz serisi. Koru.",
-            "Bugünün en uzun serisi. Orada kal.",
-            "Şimdiye kadarki en sıkı bölüm — bu hissi tut.",
-            "Oturumun en iyi zamanlaması tam burada.",
+            "Bu oturumdaki en uzun serin. Devam et.",
+            "Bu oturumda şimdiye kadarki en uzun seri. Bu hissi koru.",
+            "Oturumunun en uzun serisi, tam burada.",
             "Bu senin oturum zirven. Böyle devam et."
           ],
           "correction": [
@@ -158,19 +158,19 @@
           "encouragement": [
             "{bpmLow} BPM — artık senin.",
             "{bpmLow} BPM'de kilitlendi. Güzel.",
-            "Bu tempoyu temiz tuttun — yeni tavan.",
-            "{bpmLow} BPM artık kolay geliyor. Bu ilerleme.",
+            "Bu tempo bir dakika boyunca temiz tutuldu.",
+            "{bpmLow} BPM, bir dakika boyunca temiz.",
             "{bpmLow} BPM sende. Kaybetme.",
-            "{bpmLow}'da sabitsin. Yeni taban bu.",
+            "{bpmLow}'de bir dakika boyunca sabit.",
             "{bpmLow} BPM'de temiz — sıcak tut.",
             "{bpmLow} BPM — sağlam. Burada biraz daha kal."
           ],
           "neutral": [
             "{bpmLow}–{bpmHigh} BPM'de bir dakika boyunca temiz çalma sürdü.",
             "{bpmLow}–{bpmHigh} BPM aralığı: yerine oturdu.",
-            "Yeni BPM aralığı sende: {bpmLow}–{bpmHigh}.",
+            "BPM aralığı temiz tutuldu: {bpmLow}–{bpmHigh}.",
             "{bpmLow}–{bpmHigh} BPM'de tam bir dakika temiz.",
-            "{bpmLow}–{bpmHigh} BPM sabit tutuldu. Yeni başlangıç noktası bu.",
+            "{bpmLow}–{bpmHigh} BPM bir dakika boyunca sabit tutuldu.",
             "Uzun bir süre {bpmLow}–{bpmHigh} BPM'de kilitli kaldın.",
             "{bpmLow}–{bpmHigh} aralığını temiz tuttun — bu gerçek bir kazanım.",
             "Cep {bpmLow}–{bpmHigh} BPM'de sürdü. Şimdi kaybetme."
@@ -181,30 +181,30 @@
             "{bpmLow}–{bpmHigh} sende gibi. Sonraki oturumda buradan başla.",
             "{bpmLow}–{bpmHigh} BPM yerine oturdu. Henüz hızlanma.",
             "{bpmLow}–{bpmHigh}'dan tırmanabilirsin ama hak et — önce iki dakika daha temiz çal.",
-            "{bpmLow}–{bpmHigh} BPM yeni taban. Bunun altına geri düşme.",
+            "{bpmLow}–{bpmHigh} BPM bir dakika tutuldu. Yükselmeden önce bu tempoyu koru.",
             "{bpmLow}–{bpmHigh}'da sabit. Ancak sıkıcı gelince yukarı çık.",
             "{bpmLow}–{bpmHigh} BPM sende. Tırmanmadan önce burada birkaç dakika oluştur."
           ]
         },
         "check_in": {
           "encouragement": [
-            "Epeydir işin içindesin. Sıradaki odağın ne olsun?",
-            "Beş dakikadan fazladır kilitlisin. Özel bir şeyi söylememi ister misin?",
+            "Beş dakikayı geçti. Sonra odaklanmak istediğin bir şey var mı?",
+            "Beş dakikayı geçti. Devam et ya da istersen tempoyu değiştir.",
             "Uzun bir bölüm — istersen dur, buradayım.",
-            "Sağlam bir gidiş var. Özellikle bir şeye kulak vermemi ister misin?",
+            "Bir süredir çalıyorsun. Devam et ya da yeni bir tempo seç.",
             "Bir süredir bunun içindesin. İstersen kısa bir ara vermekte sakınca yok.",
-            "Şimdilik sessiz. Üzerinde çalıştığın şeyi söyle, ona göz kulak olayım.",
-            "Henüz söylenecek bir şey yok. Neye kulak vermemi istersin?",
-            "Sabit cep. Devam et, ya da hazırsan vites değiştir."
+            "Bir süre geçti. Kendi hızında devam et.",
+            "Bir süredir çalıyorsun. Sırada neyle çalışıyorsun?",
+            "Devam et ya da hazırsan başka bir şeye geç."
           ],
           "neutral": [
-            "Beş dakika oldu, işaretlenecek bir şey yok. Sağlam cep. Devam mı, odak değişikliği mi?",
+            "Beş dakikayı geçti. Devam mı, odak değişikliği mi?",
             "Sessiz bir bölüm. Üzerinde çalıştığın şeyi söyle.",
             "Bir süredir benden ses çıkmadı. Hakkında geri bildirim istediğin bir şey var mı?",
-            "Beş dakikadır devam ediyorsun. Söylenecek bir sorun yok — devam et.",
-            "Sabit bir oturum. Farklı bir açı ister misin, yoksa aynı yolda mı?",
+            "Beş dakika oldu. Devam et ya da kısa bir mola ver.",
+            "Bir süredir çalıyorsun. Farklı bir şey mi deneyeceksin, yoksa aynen devam mı?",
             "Beş dakikadan fazla oldu. Sırada ne var?",
-            "Cebin içindeydin. Durumu gözden geçir ve sıradaki odağı seç.",
+            "Bir süredir çalıyorsun. Durumu gözden geçir ve sıradaki odağı seç.",
             "Şimdilik sessiz bir oturum. Daha keskin geri bildirim istersen bir hedef seç."
           ],
           "correction": [
@@ -275,7 +275,7 @@
             "Geri çektin. Burada kal."
           ],
           "neutral": [
-            "Doğruluk geri geldi. Bu hissi koru.",
+            "Arka arkaya üç temiz vuruş. Bu hissi koru.",
             "Düşüşten sonra yine temiz.",
             "Toparlanma doğrulandı. Sabit tut."
           ],
@@ -318,34 +318,34 @@
         },
         "low_confidence": {
           "encouragement": [
-            "Sinyal benim tarafımda biraz bulanık — çalmaya devam et, yetişirim.",
-            "Ses burada okunması daha zor ama iyi duyuluyorsun.",
-            "Seni okumakta biraz zorlanıyorum — devam et.",
-            "Seni buradan temiz duymak zor — bu seni dağıtmasın.",
-            "Mikrofon biraz gürültü alıyor ama gayet iyi çalıyorsun.",
-            "Sinyalde biraz bulanıklık alıyorum — devam et, dinliyorum.",
-            "Sesi okumam bulanık. Yine de vuruşun üstünde duyuluyorsun.",
-            "Şu an okumam her zamankinden kaba. Çalmaya devam et."
+            "Şimdiye kadar notalarının yalnızca birkaçı tıkla eşleşti. Çalmaya devam et.",
+            "Zamanlama okumam hâlâ netleşiyor. Devam et.",
+            "Şimdiye kadar yalnızca birkaç nota yakaladım, bu yüzden okumam kaba. Devam et.",
+            "Henüz az nota eşleşti. Bu dikkatini dağıtmasın.",
+            "Henüz tıkla eşleşen nota çok değil. Çalmaya devam et.",
+            "Zamanlama kaymanı hâlâ öğreniyorum. Devam et.",
+            "Daha fazla nota eşleşene kadar okumam kaba kalır. Çalmaya devam et.",
+            "Okumam şimdilik kaba. Çalmaya devam et."
           ],
           "neutral": [
-            "Algılama güveni son 30 saniyedir daha düşük — okumalar her zamankinden gürültülü olabilir.",
-            "Daha düşük başlangıç güveni — geri bildirim bu bölümde kesin olmayabilir.",
-            "Ses sinyali daha az net; ölçümler biraz daha az güvenilir.",
-            "Okuma kalitesi biraz düştü. Sayılar her zamankinden fazla oynayabilir.",
-            "Mikrofon girişi çözümlemesi daha zor — doğruluk okuması kayabilir.",
-            "Arka plan gürültüsü sızıyor; geri bildirim biraz gecikebilir.",
-            "Son yarım dakikadır sinyal netliği daha düşük.",
-            "Sesi okumak daha zor — ölçümleri biraz şüpheyle karşıla."
+            "Henüz tıkla eşleşen nota çok değil. Okumaları esnek karşıla.",
+            "Şimdiye kadar yalnızca birkaç nota eşleşti. Geri bildirim şimdilik kesin olmayabilir.",
+            "Zamanlama okumam hâlâ netleşiyor. Sayılar şimdilik daha az güvenilir.",
+            "Henüz az nota eşleşti. Sayılar her zamankinden daha çok dalgalanabilir.",
+            "Şimdiye kadar yalnızca birkaç nota eşleştirdim. Doğruluk okuması şimdilik kayabilir.",
+            "Zamanlama kaymanı hâlâ öğreniyorum. Geri bildirim şimdilik kaba olabilir.",
+            "Şimdiye kadar az nota eşleşti. Okumam kaba.",
+            "Okumam hâlâ netleşiyor. Ölçümlere bir tutam tuzla yaklaş."
           ],
           "correction": [
-            "Sinyalini okumak zor — giriş seviyene veya mikrofon konumuna bak.",
-            "Sinyali okumak zor. Giriş kazancını yükselt veya mikrofona yaklaş.",
-            "Nota algılama belirsiz — oda fazla gürültülü olabilir.",
-            "Seni okumam güvenilir değil. Mümkünse mikrofona yaklaş.",
-            "Giriş seviyesi çok düşük olabilir. Devam etmeden önce göstergeye bak.",
-            "Vuruşları gürültüden ayırmak zor. Odadaki her şeyi sustur ve tekrar dene.",
-            "Sinyal kopuyor. Kablo veya USB mikrofon — bağlantıya bak.",
-            "Ses kalitesi puanlamanın yanlış olabileceği kadar kötü. Önce girişi düzelt."
+            "Şimdiye kadar yalnızca birkaç nota tıkla eşleşti. Böyle sürerse giriş seviyesini kontrol et.",
+            "Henüz çok nota gelmedi. Giriş göstergesi neredeyse hiç kıpırdamıyorsa seviyeyi yükselt.",
+            "Zamanlama okumam hâlâ kaba. Netleşebilmesi için çalmaya devam et.",
+            "Okumam şimdilik güvenilir değil. Çalmaya devam et; böyle sürerse giriş seviyesini kontrol et.",
+            "Şimdiye kadar az nota eşleşti. Çalarken giriş göstergesinin hareket ettiğini kontrol et.",
+            "Şimdiye kadar yalnızca birkaç nota eşleşti. Sayıları şimdilik esnek karşıla.",
+            "Tıkla eşleşen nota çok değil. Böyle sürerse giriş seviyesini kontrol et.",
+            "Şimdiye kadar az nota eşleştiği için puan yanlış çıkabilir. Şimdilik esnek karşıla."
           ]
         },
         "boundary_signal_a": {
@@ -393,7 +393,7 @@
             "Rampa bitti — {startBpm} - {endBpm}. Başardın.",
             "Hedefe ulaşıldı: {endBpm} BPM. {startBpm}'den tırmandın.",
             "Rampa tamamlandı. {startBpm} → {endBpm} BPM bitti.",
-            "{endBpm} BPM'e kadar tuttun. {startBpm}'den başlayan rampa tamam."
+            "{endBpm} BPM'e ulaştın. {startBpm}'den başlayan rampa tamam."
           ]
         },
         "pace_coaching": {
@@ -582,8 +582,8 @@
         },
         "rushing_trend": {
           "neutral": [
-            "Bagetler tıktan önce geliyor. Hi-hat onu beklesin.",
-            "Vuruşun önündesin — bas davulu tıkın üstüne koy, hemen öncesine değil.",
+            "Vuruşlar tıktan önce geliyor. Onu beklesinler.",
+            "Vuruşun önündesin. Her vuruşu tıkın üstüne koy, hemen öncesine değil.",
             "Nabız yükseliyor. Arka vuruşu doğru hissettirenden biraz daha geç çal."
           ],
           "correction": [
@@ -592,26 +592,26 @@
             "Tıkı sen sürüyorsun. Groove'u tık yönlendirsin.",
             "Vuruşlar öne atılıyor. Tempoyu tık belirlesin.",
             "Groove hızlanıyor. Biraz geri çekil ve nefes almasına izin ver.",
-            "Birkaç BPM düş. Tekrar yükseltmeden önce bas davul-trampeti tıkın ÜSTÜNE oturt.",
-            "Bagetler öne geçiyor. Geri tut — metronom önce gelsin.",
+            "Tempoyu birkaç BPM düşür. Tempoyu geri çıkarmadan önce groove'un tıkla aynı yere gelmesini sağla.",
+            "Vuruşlar öne geçiyor. Onları biraz geç çal ve metronom önce gelsin.",
             "Seti durdur. Bir ölçü sadece bas davulu tıkla çal, sonra gerisini ekle."
           ]
         },
         "dragging_trend": {
           "neutral": [
-            "Tıkın gerisindesin. Bas davulu yukarı getirip onunla buluştur.",
-            "Groove geçe yaslanıyor — hi-hat'i vuruşun üstüne geri kaldır.",
-            "Biraz geridesin. Trampeti olduğunu düşündüğün yerde çal, ondan sonra değil."
+            "Tıkın gerisinde çalıyorsun. Her vuruşu biraz daha erken çal ki tıkla buluşsun.",
+            "Groove geç geliyor. Onu tekrar vuruşa getir.",
+            "Biraz geridesin. Her vuruşu vuruşun olduğunu düşündüğün yerde çal, sonrasında değil."
           ],
           "correction": [
             "Tıkın gerisine düşüyorsun. Sonraki vuruşta biraz daha erken hedefle.",
             "Sürükleniyorsun. 2. ve 4. vuruşlarda biraz önde ol, tıkı bekleme.",
-            "Hi-hat'i öne it; bas davul tıkın ÜSTÜNDE olmalı, sonrasında değil.",
-            "Baget vuruşu ağır. Daha erken kaldır — tıkla üstte buluş.",
+            "Groove'u öne al; her vuruş tıkın TAM üstüne gelmeli, sonrasına değil.",
+            "Gecikiyorsun. Daha erken gir ve tıkı tam üstünden yakala.",
             "Tıkın gerisinde kalıyorsun. 2. ve 4. vuruşları öne it.",
             "Tıkın gerisindesin. Daha erken gir ve daha fazla sekmeyle çal.",
             "Tempoyu düşür ve daha çok kaldırarak çal. Kolay gelince sürükleme geçer.",
-            "Bagetler geç iniyor. Tıkın gerçekte olduğundan bir kıl payı önde olduğunu düşün."
+            "Vuruşlar geç geliyor. Tıkın olduğundan biraz daha erken geldiğini hayal et."
           ]
         },
         "personal_best_streak": {
@@ -630,11 +630,11 @@
           "encouragement": [
             "{bpmLow}–{bpmHigh} BPM bandı korundu — groove tıka kilitli.",
             "Cep {bpmLow}–{bpmHigh} BPM'de tutuyor.",
-            "{bpmLow}–{bpmHigh} BPM'de sürdürüldü — yeni taban bu.",
+            "{bpmLow}–{bpmHigh} BPM'de bir dakika boyunca sürdürüldü.",
             "{bpmLow}–{bpmHigh} BPM temiz korundu. Groove oturdu.",
             "{bpmLow}–{bpmHigh} BPM'de kilitli groove. Kaybetme.",
             "{bpmLow}–{bpmHigh} BPM sende. Burada kal.",
-            "Set {bpmLow}–{bpmHigh} BPM'de uslu duruyor. Yeni başlangıç noktası.",
+            "{bpmLow}–{bpmHigh} BPM'de tam bir dakika boyunca tıkla birlikte.",
             "Cep {bpmLow}–{bpmHigh} BPM'de tam bir dakika sürdü."
           ]
         },
@@ -672,18 +672,18 @@
         "check_in": {
           "neutral": [
             "Sette uzun bir bölüm — üzerinde çalıştığın belirli bir şey var mı?",
-            "Beş dakikadan fazla oldu. Belirli bir şeyi dinlememi ister misin?",
-            "Cebin derinlerindeydin. Sırada ne istediğini söyle.",
-            "Sette sağlam bir seri. Daha keskin geri bildirim istediğin bir şey var mı?",
-            "Bir süredir buradasın. Özellikle neye kulak vermemi istersin?",
-            "Cep sabit gidiyor. Bundan sonraki odak ne?",
-            "Uzun bir groove sürüyor — bir hedef seç, ona yoğunlaşırım.",
-            "Beş dakikadan fazla. Sıradaki geri bildirimi nerede istediğini söyle."
+            "Beş dakikayı geçti. Sırada neyle çalışıyorsun?",
+            "Bir süredir setin başındasın. Sırada ne istersin?",
+            "Sette uzun bir seri. Bir şey hakkında geri bildirim ister misin?",
+            "Bir süredir çalıyorsun. Tempoyu değiştir mi, devam mı?",
+            "Beş dakikayı geçti. Buradan sonra odak ne?",
+            "Uzun bir groove sürüyor. Devam et ya da başka bir tempo dene.",
+            "Beş dakikadan fazla. Devam et ya da kısa bir mola ver."
           ]
         },
         "ramp_complete": {
           "neutral": [
-            "Rampa bitti — sette {startBpm} - {endBpm}. Sağlam bir tırmanış.",
+            "Rampa bitti: sette {startBpm} - {endBpm}.",
             "{endBpm} BPM'e ulaştın. {startBpm} başlangıçlı rampa tamam.",
             "Rampa tamamlandı. {startBpm} → {endBpm} BPM.",
             "Hedefe ulaşıldı: {endBpm} BPM. {startBpm}'den başlayarak sette sen sürdün."
@@ -727,7 +727,7 @@
         "grid_discontinuity": {
           "neutral": [
             "Setin tıktan uzaklaştı. Ana vuruştan geri gir ve kilitle.",
-            "Izgara takibi düştü — dolguyu durdur, nabzı bul, temiz biçimde yeniden gir.",
+            "Izgara takibi koptu. Nabzı bul, sonra temiz bir şekilde yeniden gir.",
             "Tempo tıktan kaydı. Bas davul kalıbını sıfırla ve yeniden kilitlen.",
             "Orada ızgaradan çıktın. Bir ara ver, sonra hi-hat'inle vuruşa gir."
           ]
@@ -766,9 +766,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Set benim tarafımda birbirine karışıyor — onu her zamankinden daha az net okuyorum.",
-            "Zil sesleri her şeye karışıyor. Son yarım dakikaya dair okumam kaba.",
-            "Şu an setin içinden tek tek vuruşları ayırmak zor. Sayılara gevşek bak."
+            "Şimdiye kadar yalnızca birkaç vuruş tıkla eşleşti. Okumam kaba.",
+            "Henüz çok vuruş eşleşmedi. Sayıları şimdilik esnek karşıla.",
+            "Setteki zamanlama okumam hâlâ netleşiyor. Sayıları esnek karşıla."
           ]
         },
         "boundary_signal_a": {
@@ -861,7 +861,7 @@
             "Tempoyu biraz düşür ve daha çok kaldırarak çal. Kolay gelince sürükleme geçer.",
             "Tıkın gerçekte olduğundan bir kıl payı önde olduğunu düşün ve onunla buluş.",
             "Dur, bir ölçü say, sonra hafifçe ileri iterek gir.",
-            "Mızrap takılıyor — baskıyı azalt ve akmasına izin ver."
+            "Gecikiyorsun. Her notaya biraz daha erken başla."
           ]
         },
         "personal_best_streak": {
@@ -871,7 +871,7 @@
             "Seri sürüyor — hiçbir şeyi değiştirme.",
             "Riff pocket'ta. Sürdür.",
             "İşte his bu — koru.",
-            "Mızrap vuruşu eşit. Evet.",
+            "Her vuruş yerini buluyor. Evet.",
             "Sıkı ve temiz. Henüz hızlanma.",
             "Uzun ve temiz bir seri. Devam et."
           ]
@@ -880,11 +880,11 @@
           "encouragement": [
             "{bpmLow}–{bpmHigh} BPM bandı korundu — tıka kilitli.",
             "Pocket riff'te {bpmLow}–{bpmHigh} BPM'de tutuyor.",
-            "{bpmLow}–{bpmHigh} BPM'de sürdürüldü — bu riff için yeni taban.",
-            "{bpmLow}–{bpmHigh} BPM temiz tutuldu. Mızrap vuruşu oturdu.",
-            "{bpmLow}–{bpmHigh} BPM'de kilitlendi. Bu bölüm için yeni başlangıç noktası.",
+            "{bpmLow}–{bpmHigh} BPM'de bir dakika boyunca sürdürüldü.",
+            "{bpmLow}–{bpmHigh} BPM bir dakika boyunca temiz tutuldu.",
+            "{bpmLow}–{bpmHigh} BPM'de bir dakika boyunca korundu.",
             "{bpmLow}–{bpmHigh} BPM sende. Bunun altına geri düşme.",
-            "Aşağı-yukarı değişimi {bpmLow}–{bpmHigh} BPM'de sabit.",
+            "{bpmLow}–{bpmHigh} BPM'de tıkla birlikte sabit.",
             "Mızrap çalışı {bpmLow}–{bpmHigh} BPM'de tam bir dakika boyunca akıcıydı."
           ]
         },
@@ -910,7 +910,7 @@
         "tempo_milestone": {
           "encouragement": [
             "{bpmLow} BPM'de — itmeden önce yukarı vuruşların aşağı vuruşlar kadar yüksek olduğundan emin ol.",
-            "{bpmLow} BPM kilometre taşı. Mızrap vuruşu eşit olana kadar burada kal.",
+            "{bpmLow} BPM kilometre taşı. Temiz olana kadar bu tempoyu koru.",
             "Yeni aralık: {bpmLow}-{bpmHigh}. Tırmanmadan önce tek bir açık telde aşağı-yukarı mızrap çal.",
             "{bpmLow} BPM yeni. Bu tempoda kal ve yerleşmesine izin ver.",
             "{bpmLow} BPM'de park et. Sonraki sıçrama temiz bir dakikadan sonra gelir.",
@@ -922,21 +922,21 @@
         "check_in": {
           "neutral": [
             "Gitarla uzun bir bölüm — riff, akorlar, belirli bir şey mi?",
-            "Beş dakikadan fazla oldu. Mızrap çalışını, ritmi ya da ikisini birden işaretlememi ister misin?",
-            "İçine kilitlendin. Neyle ilgili geri bildirim istediğini söyle.",
-            "Sağlam bir seri sürüyor. Belirli bir bölüm için daha keskin geri bildirim ister misin?",
-            "Bir süredir buradasın. Mızrap mı? Strum mu? Nereyi dinlemem gerektiğini söyle.",
-            "Cep sabit gidiyor. Daha yakın geri bildirim istersen bir hedef seç.",
+            "Beş dakikayı geçti. Sırada neyle çalışıyorsun?",
+            "Bir süredir çalıyorsun. Sırada ne üzerinde çalışmak istersin?",
+            "Uzun bir seri sürüyor. Devam mı, başka tempo mu?",
+            "Bir süredir çalıyorsun. Devam et ya da kısa bir mola ver.",
+            "Beş dakikayı geçti. Devam et ya da tempoyu değiştir.",
             "Gitarla uzun bir bölüm. İşaretlememi istediğin bir şey var mı?",
-            "Derinlere daldın. Sıradaki dinlenecek şeyi söyle."
+            "Uzun bir süre geçti. Sırada ne var?"
           ]
         },
         "ramp_complete": {
           "neutral": [
-            "{endBpm}'e ulaştın. {startBpm}'den sağlam bir rampa — mızrap vuruşu eşit kaldı.",
+            "{endBpm}'e ulaştın. {startBpm}'den başlayan rampa tamamlandı.",
             "Rampa bitti — {startBpm} - {endBpm}.",
             "Hedefe ulaşıldı: {endBpm} BPM. {startBpm}'den başlayan rampanın tamamında mızrap çaldın.",
-            "{endBpm} BPM'e ulaşıldı. {startBpm}'den başlayan rampa tamam — mızrap çalışı temiz."
+            "{endBpm} BPM'e ulaşıldı. {startBpm}'den başlayan rampa tamam."
           ]
         },
         "stamina": {
@@ -1016,9 +1016,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Sinyalin benim tarafımda gürültülü — bu bölümü daha az net okuyorum.",
-            "Şu an mızraplanan notaları tel gürültüsünden ayırmak zor. Sayılara gevşek bak.",
-            "Giriş son yarım dakikadır bulanık. Okumam her zamankinden daha yumuşak."
+            "Şimdiye kadar yalnızca birkaç nota tıkla eşleşti. Okumam kaba.",
+            "Henüz çok nota eşleşmedi. Sayıları şimdilik esnek karşıla.",
+            "Zamanlama okumam hâlâ netleşiyor. Daha çok nota eşleştikçe netleşir."
           ]
         },
         "boundary_signal_a": {
@@ -1111,7 +1111,7 @@
             "Tempoyu düşür ve daha çok kaldırarak çal. Kolay gelince sürükleme geçer.",
             "Tıkın gerçekte olduğundan bir kıl payı önde olduğunu düşün ve onunla buluş.",
             "Dur, bir ölçü say, sonra hafifçe ileri iterek gir.",
-            "Strum takılıyor — gevşet ve akmasına izin ver."
+            "Gecikiyorsun. Her strum'a biraz daha erken başla."
           ]
         },
         "personal_best_streak": {
@@ -1121,7 +1121,7 @@
             "Seri sürüyor — orada kal.",
             "Strum pocket'ta. Sürdür.",
             "İşte his bu — koru.",
-            "Aşağı-yukarı dengesi doğru. Evet.",
+            "Her strum yerini buluyor. Evet.",
             "Sıkı ve eşit. Henüz hızlanma.",
             "Uzun ve temiz bir seri. Devam et."
           ]
@@ -1130,11 +1130,11 @@
           "encouragement": [
             "{bpmLow}–{bpmHigh} BPM aralığı sürdürüldü — strum kilitlendi.",
             "Strum cebi {bpmLow}–{bpmHigh} BPM'de tutuyor.",
-            "{bpmLow}–{bpmHigh} BPM'de sürdürüldü — bu kalıp için yeni taban.",
+            "{bpmLow}–{bpmHigh} BPM'de bir dakika boyunca sürdürüldü.",
             "{bpmLow}–{bpmHigh} BPM temiz tutuldu. Strum oturdu.",
-            "{bpmLow}–{bpmHigh} BPM'de kilitlendi. Bu kalıp için yeni başlangıç noktası.",
+            "{bpmLow}–{bpmHigh} BPM'de bir dakika boyunca korundu.",
             "{bpmLow}–{bpmHigh} BPM sende. Bunun altına düşme.",
-            "Aşağı-yukarı değişimi {bpmLow}–{bpmHigh} BPM'de sabit.",
+            "{bpmLow}–{bpmHigh} BPM'de tıkla birlikte sabit.",
             "Kalıp {bpmLow}–{bpmHigh} BPM'de tam bir dakika boyunca akıcıydı."
           ]
         },
@@ -1160,7 +1160,7 @@
         "tempo_milestone": {
           "encouragement": [
             "{bpmLow} BPM'de — tırmanmadan önce her strum'ın eşit ağırlıkta olduğundan emin ol.",
-            "{bpmLow} BPM kilometre taşı. Aşağı-yukarı dengesi eşit olana kadar burada kal.",
+            "{bpmLow} BPM kilometre taşı. Temiz olana kadar bu tempoyu koru.",
             "Yeni aralık: {bpmLow}-{bpmHigh}. Önce kalıbı tek bir akorda dene, sonra ilerle.",
             "{bpmLow} BPM taze. Strum kolay gelene kadar bu tempoda kal.",
             "{bpmLow} BPM'de park et. Sonraki sıçrama temiz bir dakikadan sonra gelir.",
@@ -1171,22 +1171,22 @@
         },
         "check_in": {
           "neutral": [
-            "Akustikte uzun bir bölüm — akorlar, parmak çalma, belirli bir şey mi?",
-            "Beş dakikadan fazla oldu. Strum'ı mı yoksa akor geçişlerini mi işaretlememi istersin?",
-            "İçine kilitlendin. Neyle ilgili geri bildirim istediğini söyle.",
-            "Sağlam bir seri sürüyor. Belirli bir bölüm için daha keskin geri bildirim ister misin?",
-            "Bir süredir buradasın. Strum mu? Akor geçişleri mi? Nereyi dinlemem gerektiğini söyle.",
-            "Cep sabit gidiyor. Daha yakın geri bildirim istersen bir hedef seç.",
+            "Akustikte uzun bir süre. Özellikle üzerinde çalıştığın bir şey var mı?",
+            "Beş dakikayı geçti. Sırada neyle çalışıyorsun?",
+            "Bir süredir çalıyorsun. Sırada ne üzerinde çalışmak istersin?",
+            "Uzun bir seri sürüyor. Devam mı, başka tempo mu?",
+            "Bir süredir çalıyorsun. Devam et ya da kısa bir mola ver.",
+            "Beş dakikayı geçti. Devam et ya da tempoyu değiştir.",
             "Akustikle uzun bir bölüm. İşaretlememi istediğin bir şey var mı?",
-            "Derinlere daldın. Sıradaki dinlenecek şeyi söyle."
+            "Uzun bir süre geçti. Sırada ne var?"
           ]
         },
         "ramp_complete": {
           "neutral": [
-            "Rampa bitti — {startBpm} - {endBpm}. Strum tırmanış boyunca tuttu.",
+            "Rampa bitti: {startBpm} - {endBpm}.",
             "{endBpm} BPM'e ulaştın. {startBpm}'den başlayan rampa boyunca strum çaldın.",
-            "Hedefe ulaşıldı: {endBpm} BPM. {startBpm}'den başlayan rampa tamam — kalıp bozulmadı.",
-            "{endBpm} BPM'e ulaşıldı. Akustikte {startBpm}'den başlayan iyi bir rampa."
+            "Hedefe ulaşıldı: {endBpm} BPM. {startBpm}'den başlayan rampa tamamlandı.",
+            "{endBpm} BPM'e ulaşıldı. Akustikte {startBpm}'den başlayan rampa tamam."
           ]
         },
         "stamina": {
@@ -1265,9 +1265,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Oda sinyalini kalabalıklaştırıyor — bu bölümü daha az net okuyorum.",
-            "Şu an strum'ları oda gürültüsünden ayırmak zor. Sayılara gevşek bak.",
-            "Sesin son yarım dakikadır bulanık geliyor. Okumam her zamankinden daha yumuşak."
+            "Şimdiye kadar yalnızca birkaç strum tıkla eşleşti. Okumam kaba.",
+            "Henüz çok strum eşleşmedi. Sayıları şimdilik esnek karşıla.",
+            "Zamanlama okumam hâlâ netleşiyor. Daha çok strum eşleştikçe netleşir."
           ]
         },
         "boundary_signal_a": {
@@ -1379,10 +1379,10 @@
           "encouragement": [
             "{bpmLow}–{bpmHigh} BPM aralığı sürdürüldü. Hat tıka kilitli.",
             "Ana nota cebi {bpmLow}–{bpmHigh} BPM'de tutuyor.",
-            "{bpmLow}–{bpmHigh} BPM'de sürdürüldü — bu groove için yeni taban.",
+            "{bpmLow}–{bpmHigh} BPM'de bir dakika boyunca sürdürüldü.",
             "{bpmLow}–{bpmHigh} BPM temiz korundu. Hat oturdu.",
             "{bpmLow}–{bpmHigh} BPM'de kilitlendi. Bunun altına düşme.",
-            "{bpmLow}–{bpmHigh} BPM sende. Yeni başlangıç noktası.",
+            "{bpmLow}–{bpmHigh} BPM bir dakika boyunca tutuldu.",
             "Bas ve tık {bpmLow}–{bpmHigh} BPM'de bir arada. Sağlam.",
             "Cep {bpmLow}–{bpmHigh} BPM'de tam bir dakika sürdü."
           ]
@@ -1422,20 +1422,20 @@
           "neutral": [
             "Basta uzun bir bölüm — hat, groove, belirli bir şey mi?",
             "Beş dakikadan fazla oldu. Ayarlamak istediğin bir şey var mı?",
-            "Cebin derinlerindeydin. Sırada ne var?",
-            "Sağlam bir seri sürüyor. Belirli bir bölüm için daha keskin geri bildirim ister misin?",
-            "Bir süredir buradasın. Yürüyen hat mı? Ana notalar mı? Nereyi dinlemem gerektiğini söyle.",
-            "Cep sabit gidiyor. Daha yakın geri bildirim istersen bir hedef seç.",
+            "Bir süredir basta çalıyorsun. Sırada ne var?",
+            "Uzun bir seri sürüyor. Devam mı, başka tempo mu?",
+            "Bir süredir çalıyorsun. Devam et ya da kısa bir mola ver.",
+            "Beş dakikayı geçti. Devam et ya da tempoyu değiştir.",
             "Basta uzun bir bölüm. İşaretlememi istediğin bir şey var mı?",
-            "Temeli sen tutuyordun. Sıradaki dinlenecek şeyi söyle."
+            "Uzun bir süre geçti. Sırada ne var?"
           ]
         },
         "ramp_complete": {
           "neutral": [
             "Rampa bitti: {startBpm} - {endBpm}.",
             "{endBpm} BPM'e ulaştın. {startBpm}'den başlayan rampa boyunca tel çektin.",
-            "Hedefe ulaşıldı: {endBpm} BPM. {startBpm}'den başlayan rampa tamam — groove bozulmadı.",
-            "{endBpm} BPM'e ulaşıldı. Basta {startBpm}'den başlayan sağlam bir rampa."
+            "Hedefe ulaşıldı: {endBpm} BPM. {startBpm}'den başlayan rampa tamamlandı.",
+            "{endBpm} BPM'e ulaşıldı. Basta {startBpm}'den başlayan rampa tamam."
           ]
         },
         "stamina": {
@@ -1514,9 +1514,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Pes sesler benim tarafımda okunması zor — bu bölümden daha az eminim.",
-            "Sinyalin orada bulanık. Son yarım dakikanın sayılarına gevşek bak.",
-            "Şu an pes seslerin içinden vuruşları ayırmak zor. Okumam her zamankinden daha yumuşak."
+            "Şimdiye kadar yalnızca birkaç nota tıkla eşleşti. Okumam kaba.",
+            "Henüz çok nota eşleşmedi. Sayıları şimdilik esnek karşıla.",
+            "Bastaki zamanlama okumam hâlâ netleşiyor. Daha çok nota eşleştikçe netleşir."
           ]
         },
         "boundary_signal_a": {
@@ -1628,9 +1628,9 @@
           "encouragement": [
             "{bpmLow}–{bpmHigh} BPM bandı korundu — tıka kilitli.",
             "Pocket tuşlarda {bpmLow}–{bpmHigh} BPM'de tutuyor.",
-            "{bpmLow}–{bpmHigh} BPM'de sürdürüldü — bu dizilim için yeni taban.",
+            "{bpmLow}–{bpmHigh} BPM'de bir dakika boyunca sürdürüldü.",
             "{bpmLow}–{bpmHigh} BPM temiz korundu. Parça oturdu.",
-            "{bpmLow}–{bpmHigh} BPM'de kilitlendi. Bu parça için yeni başlangıç noktası.",
+            "{bpmLow}–{bpmHigh} BPM'de bir dakika boyunca korundu.",
             "{bpmLow}–{bpmHigh} BPM sende. Bunun altına düşme.",
             "Zamanlama {bpmLow}–{bpmHigh} BPM'de sabit.",
             "Cep {bpmLow}–{bpmHigh} BPM'de tam bir dakika sürdü."
@@ -1650,7 +1650,7 @@
         },
         "recovery_confirmed": {
           "encouragement": [
-            "Dokunuş yine temiz.",
+            "Yine temiz.",
             "Yine tıktasın. Sürdür.",
             "Tuşların başına döndün. Kal."
           ]
@@ -1671,12 +1671,12 @@
           "neutral": [
             "Tuşların başında uzun bir bölüm — parça, alıştırma, belirli bir şey mi?",
             "Beş dakikadan fazla oldu. Parçada geri bildirim istediğin bir yer var mı?",
-            "İçine kilitlendin. Neyle ilgili geri bildirim istediğini söyle.",
-            "Sağlam bir seri sürüyor. Belirli bir pasaj için daha keskin geri bildirim ister misin?",
-            "Bir süredir buradasın. Bir pasaj mı? Bir tempo mu? Nereyi dinlemem gerektiğini söyle.",
-            "Cep sabit gidiyor. Daha yakın geri bildirim istersen bir hedef seç.",
+            "Bir süredir çalıyorsun. Sırada ne üzerinde çalışmak istersin?",
+            "Uzun bir seri sürüyor. Devam mı, başka tempo mu?",
+            "Bir süredir çalıyorsun. Devam et ya da kısa bir mola ver.",
+            "Beş dakikayı geçti. Devam et ya da tempoyu değiştir.",
             "Tuşların başında uzun bir bölüm. İşaretlememi istediğin bir şey var mı?",
-            "Derinlere daldın. Sıradaki dinlenecek şeyi söyle."
+            "Uzun bir süre geçti. Sırada ne var?"
           ]
         },
         "ramp_complete": {
@@ -1684,7 +1684,7 @@
             "Rampa bitti — tuşlarda {startBpm} - {endBpm}.",
             "{endBpm} BPM'e ulaştın. {startBpm}'den başlayan rampa boyunca çaldın.",
             "Hedefe ulaşıldı: {endBpm} BPM. {startBpm} başlangıçlı rampa tamam.",
-            "{endBpm} BPM'e ulaşıldı. Tuşlarda {startBpm}'den başlayan iyi bir rampa."
+            "{endBpm} BPM'e ulaşıldı. Tuşlarda {startBpm}'den başlayan rampa tamam."
           ]
         },
         "stamina": {
@@ -1763,9 +1763,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Notalar benim tarafımda birbirine karışıyor — bu bölümü daha az net okuyorum.",
-            "Pedal vuruşları bulandırıyor. Son yarım dakikanın sayılarına gevşek bak.",
-            "Şu an akorların içinden tek tek vuruşları ayırmak zor. Okumam her zamankinden daha yumuşak."
+            "Şimdiye kadar yalnızca birkaç nota tıkla eşleşti. Okumam kaba.",
+            "Henüz çok nota eşleşmedi. Sayıları şimdilik esnek karşıla.",
+            "Tuşlardaki zamanlama okumam hâlâ netleşiyor. Daha çok nota eşleştikçe netleşir."
           ]
         },
         "boundary_signal_a": {

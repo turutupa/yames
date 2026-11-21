@@ -110,7 +110,14 @@
       "lineGuitar": "Your reminder: guitar at {{time}}.",
       "lineBass": "Your reminder: bass at {{time}}.",
       "lineDrums": "Your reminder: drums at {{time}}.",
-      "linePiano": "Your reminder: piano at {{time}}."
+      "linePiano": "Your reminder: piano at {{time}}.",
+      "instrument": {
+        "ask": "Guitar or bass?",
+        "guitar": "Guitar",
+        "bass": "Bass",
+        "savedGuitar": "Saved: guitar. The tools still listen for an electric guitar, as before; your reminder and the coach now name it.",
+        "savedBass": "Saved: bass. The tools listen for a bass; the coach, your reminder, the jam's strings and band, and Session demos follow it. Paths stay written for guitar, and Today and Paths say so."
+      }
     }
   }
 }

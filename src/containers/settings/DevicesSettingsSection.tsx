@@ -74,7 +74,7 @@ export function DevicesSettingsSection({
    * Optional so the section's own tests can leave it out; without it the
    * instrument picker is not drawn.
    */
-  setInstrument?: Dispatch<SetStateAction<string>>;
+  setInstrument?: (id: string) => void;
 }) {
   const { t } = useTranslation();
   // Find the selected input device object to read its channel count.

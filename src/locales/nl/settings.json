@@ -601,6 +601,7 @@
     "subtitleMobile": "Leerpaden en sessies zijn voorlopig voor gitaar geschreven. Kies de gitaar die je speelt.",
     "skip": "Overslaan — kies ik later wel",
     "otherInstruments": "Bas, drums of piano? Kies het in Instellingen: de metronoom, oefeningen en jam werken met elk instrument.",
-    "keepCurrent": "Je instrument nu: {{instrument}}. Kies een gitaar om te wisselen, of ga verder om het te houden."
+    "keepCurrent": "Je instrument nu: {{instrument}}. Kies een gitaar om te wisselen, of ga verder om het te houden.",
+    "unreadable": "Je instrument kon nu niet worden gelezen, dus de installatie laat het zoals het is; als je een gitaar indrukt, wordt die opgeslagen."
   }
 }

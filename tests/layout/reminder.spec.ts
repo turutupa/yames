@@ -77,6 +77,36 @@ test.describe("the reminder on Today, on a computer", () => {
     await expect(page.getByTestId("today-reminder")).toHaveText(/^Your reminder: bass at .+\.$/);
   });
 
+  // inst1: the wizard's fallback is not a choice.
+  for (const size of [
+    { width: 1440, height: 900 },
+    { width: 1024, height: 700 },
+  ]) {
+    test(`a fallback player: no instrument named, "Guitar or bass?" asked once, inside the screen at ${size.width}`, async ({ page }) => {
+      await openShot(page, "today-line", size, "ember", { reminder: "on", instrumentPicked: "0" });
+      await reminderWhole(page);
+      await expect(page.getByTestId("today-reminder")).toHaveText(/^Your reminder: practice at .+\.$/);
+      const ask = page.getByTestId("today-instrument-ask");
+      await expect(ask).toHaveText(/Guitar or bass\?/);
+      await askFits(page, ask, 36);
+      await shot(page, `inst1-today-ask-${size.width}`);
+      await page.getByTestId("today-instrument-ask-bass").click();
+      await expect(page.getByTestId("today-reminder")).toHaveText(/^Your reminder: bass at .+\.$/);
+      await expect(page.getByTestId("today-instrument-ask-receipt")).toContainText("Saved: bass.");
+      await askFits(page, page.getByTestId("today-instrument-ask-receipt"), 36);
+      await shot(page, `inst1-today-receipt-${size.width}`);
+      await page.getByTestId("today-instrument-ask-undo").click();
+      await expect(page.getByTestId("today-reminder")).toHaveText(/^Your reminder: practice at .+\.$/);
+      await expect(ask).toBeVisible();
+    });
+  }
+
+  test("a player who picked is not asked", async ({ page }) => {
+    await openShot(page, "today-line", { width: 1440, height: 900 }, "ember", { reminder: "on" });
+    await reminderWhole(page);
+    await expect(page.getByTestId("today-instrument-ask")).toHaveCount(0);
+  });
+
   test("absent when the reminder is off", async ({ page }) => {
     await openShot(page, "today-line", { width: 1440, height: 900 }, "ember");
     await expect(page.locator(".session-today-line")).toHaveCount(1);
@@ -95,7 +125,38 @@ test.describe("the reminder on Today, on a phone", () => {
     await noSidewaysScroll(page, "Today");
     await shot(page, "reminder-phone-today-ember");
   });
+
+  test("inst1: a fallback player is asked, every answer a thumb's width, inside the screen at 360x800", async ({ page }) => {
+    await openShot(page, "phone-today-line", { width: 360, height: 800 }, "ember", { reminder: "on", instrumentPicked: "0" });
+    await reminderWhole(page);
+    const ask = page.getByTestId("today-instrument-ask");
+    await expect(ask).toHaveText(/Guitar or bass\?/);
+    // A thumb's 44 px, as the coarse-pointer rule promises (inst1b, L6).
+    await askFits(page, ask, 44);
+    await noSidewaysScroll(page, "Today");
+    await shot(page, "inst1-phone-today-ask");
+  });
 });
+
+/** The question (or its receipt): inside the window, each button at least `minTarget` px tall. */
+async function askFits(page: Page, ask: ReturnType<Page["getByTestId"]>, minTarget: number) {
+  await settleAnimations(page);
+  const m = await ask.evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    const buttons = Array.from(el.querySelectorAll("button")).map((b) => {
+      const br = b.getBoundingClientRect();
+      return { id: b.getAttribute("data-testid"), left: br.left, right: br.right, height: br.height };
+    });
+    return { left: r.left, right: r.right, vw: window.innerWidth, buttons };
+  });
+  expect(m.left).toBeGreaterThanOrEqual(0);
+  expect(m.right).toBeLessThanOrEqual(m.vw + 0.5);
+  for (const b of m.buttons) {
+    expect(b.left, `${b.id} starts off the screen`).toBeGreaterThanOrEqual(0);
+    expect(b.right, `${b.id} ends off the screen`).toBeLessThanOrEqual(m.vw + 0.5);
+    expect(b.height, `${b.id} is under ${minTarget} px`).toBeGreaterThanOrEqual(minTarget - 0.5);
+  }
+}
 
 async function rowFits(page: Page, minTarget: number) {
   const row = page.getByTestId("coach-reminder-row");
@@ -160,4 +221,23 @@ test.describe("Settings → Practice reminder on a phone", () => {
     await page.getByTestId("coach-reminder-row").scrollIntoViewIfNeeded();
     await shot(page, "reminder-phone-settings-on");
   });
+
+  test("inst1: a fallback player is asked in the row, every control 44 px, inside the panel", async ({ page }) => {
+    await openShot(page, "metronome", { width: 360, height: 800 }, "ember", { reminder: "on", instrumentPicked: "0" });
+    await page.click('.mobile-tab[data-tab="settings"]');
+    await page.waitForSelector(".settings-section");
+    await expect(page.getByTestId("coach-reminder-instrument-ask")).toHaveText(/Guitar or bass\?/);
+    await rowFits(page, 44);
+    await noSidewaysScroll(page, "Settings");
+    await page.getByTestId("coach-reminder-instrument-ask").scrollIntoViewIfNeeded();
+    await shot(page, "inst1-phone-settings-ask");
+  });
+});
+
+test("inst1: Settings → Coach asks a fallback player in the reminder's row, inside its panel at 1024", async ({ page }) => {
+  await openShot(page, "settings-update", { width: 1024, height: 900 }, "ember", { reminder: "on", instrumentPicked: "0" });
+  await expect(page.getByTestId("coach-reminder-instrument-ask")).toHaveText(/Guitar or bass\?/);
+  await rowFits(page, 20);
+  await page.getByTestId("coach-reminder-row").scrollIntoViewIfNeeded();
+  await shot(page, "inst1-settings-ask-1024");
 });

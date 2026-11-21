@@ -228,7 +228,8 @@ export function formatMiniReportContext(
       ? "dragging"
       : "solid";
 
-  return `${modeInstruction}${noodlingHint}The player (${instrumentLabel}) just finished a passage. Generate a brief coaching comment.
+  // An empty label: the instrument is the fallback, never chosen, so the model is not told one (inst1b, M5).
+  return `${modeInstruction}${noodlingHint}The player${instrumentLabel ? ` (${instrumentLabel})` : ""} just finished a passage. Generate a brief coaching comment.
 BPM: ${bpm}, Time signature: ${timeSignature}/4
 Score: ${report.score} out of 100
 SignedDev: ${report.meanDeviationMs.toFixed(1)}

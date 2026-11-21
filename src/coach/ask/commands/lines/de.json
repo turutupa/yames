@@ -40,6 +40,7 @@
     { "id": "followPath", "text": "blues folgen", "args": { "path": "blues" } }
   ],
   "nearMissNone": [
+    "zeig meine noten",
     "warum war ich zu spät?",
     "warum war ich bei 80 zu spät?",
     "was ist eine moll pentatonik",
@@ -85,7 +86,6 @@
     ["schalte das mikrofon ein", "input"],
     ["ändere mein audiogerät", "devices"],
     ["bewerte mich", "grading"],
-    ["zeig meine noten", "grades"],
     ["lade das modell herunter", "model"],
     ["entfolge blues", "unfollowing"],
     ["nimm auf", "recording"],

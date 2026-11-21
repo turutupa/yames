@@ -17,6 +17,14 @@
  *
  * So the router prefers `none` to a guess, in this order:
  *
+ * 0. A line naming grades or grading with a `neverActs` word ("I don't want
+ *    to be graded", "can you stop grading me?"), or with a "without" word
+ *    right next to the grades word ("no grading", "sin nota"), is `yours`
+ *    before any of the checks below: those words ask, whatever the line's
+ *    shape (leg rules1b). Change words ("improve", "raise", "a better
+ *    grade") are read only after 1 (before 2), so "how do I improve my
+ *    score?" is a question and "raise my score" a request; a grades word that is also a note of music ("nota", "Note")
+ *    names a grade only as "my note" or "no note" (leg rules1c).
  * 1. A question is not a command: a question mark, or a first word from the
  *    table's `questions` ("why", "can", "is"). "Can you open Paths for me
  *    later?" is answered, not obeyed.
@@ -24,6 +32,9 @@
  *    `notCommand` ("I", "it", "later", "not", "yesterday", "than").
  * 3. A never-list word answers `yours`, before any verb is looked at, so
  *    "start recording" or "open grading settings" can never become a call.
+ *    Grades and grading are "yours" only with a word that asks for
+ *    something (a verb, on / off, `neverActs`); without one the line is a
+ *    question about them, and not a command at all (leg rules1).
  * 4. Then the command itself, matched whole: a verb first (anywhere, in a
  *    language written without spaces; first or last in one whose table says
  *    `verbFinal`) and everything else accounted for.
@@ -46,6 +57,8 @@ import type { NeverItem } from "../../containers/coach/neverList";
 import { ROOT_NAMES } from "../blocks/spec";
 import { chordNamePattern } from "../blocks/schema";
 import { COACH_TOOLS } from "../tools/registry";
+import type { CoachToolHost } from "../tools/host";
+import { matchByTitle } from "../tools/resolve";
 import { perBeatOf } from "../tools/make";
 import type { RecipeSubdivision } from "../../paths/custom";
 import { line, type CoachTool, type Line, type ToolArgs, type ToolCall, type ToolChoice } from "../tools/types";
@@ -77,6 +90,12 @@ export type CommandFacts = {
   minutes: boolean;
   /** A Session is on its ready or result screen. */
   betweenTakes: boolean;
+  /**
+   * Optional (leg rules1): the names of the player's jams and presets, when
+   * known (a list missing: not known). "load <name>" with no noun then
+   * proposes the one kind that has the name instead of asking which.
+   */
+  names?: { jams?: readonly string[]; presets?: readonly string[] };
 };
 
 export type RouteResult =
@@ -90,7 +109,12 @@ export type RouteResult =
  * Settings is a view the context reports as Today). Every player tool's
  * `when` is asked once; one that throws counts as "cannot run".
  */
-export function commandFacts(ctx: CoachContext, view?: string | null, registry: readonly CoachTool[] = COACH_TOOLS): CommandFacts {
+export function commandFacts(
+  ctx: CoachContext,
+  view?: string | null,
+  registry: readonly CoachTool[] = COACH_TOOLS,
+  host?: Pick<CoachToolHost, "jams" | "presets"> | null,
+): CommandFacts {
   const possible: Record<string, boolean> = {};
   for (const tool of registry) {
     if (tool.audience !== "player") continue;
@@ -102,13 +126,32 @@ export function commandFacts(ctx: CoachContext, view?: string | null, registry: 
   }
   const at = view ?? ctx.screen;
   const phase = ctx.run?.phase;
-  return {
+  const facts: CommandFacts = {
     view: at,
     possible,
     tempo: possible.set_tempo === true,
     minutes: possible.set_minutes === true && at === "today",
     betweenTakes: phase === "ready" || phase === "result",
   };
+  if (host) facts.names = namesOf(host);
+  return facts;
+}
+
+/** The player's jam and preset names, read once; a list the host cannot read is left out (not known). */
+function namesOf(host: Pick<CoachToolHost, "jams" | "presets">): NonNullable<CommandFacts["names"]> {
+  const names: { jams?: readonly string[]; presets?: readonly string[] } = {};
+  try {
+    names.jams = host.jams().map((j) => j.name);
+  } catch {
+    // not known
+  }
+  try {
+    const presets = host.presets();
+    if (Array.isArray(presets)) names.presets = presets.map((p) => p.name);
+  } catch {
+    // not known
+  }
+  return names;
 }
 
 const NONE: RouteResult = { kind: "none" };
@@ -148,6 +191,10 @@ type Compiled = {
   positions: Array<{ id: string; words: Toks }>;
   swapChoices: Array<{ id: string; words: Toks }>;
   never: Array<{ id: NeverItem; words: Toks }>;
+  /** The grades rule (leg rules1d), or null: a table with no `neverActs` refuses a grades word on its own. */
+  grades: GradesRule | null;
+  /** `neverNot`: phrases holding a never word that mean something else ("bỏ qua", skip). */
+  neverNot: Phrases;
   units: Record<UnitId, Phrases>;
   nouns: Record<NounId, Phrases>;
   connectors: Record<ConnectorId, Phrases>;
@@ -179,7 +226,77 @@ type CompiledRecipe = {
   barPlace: readonly Place[];
 };
 
+/**
+ * The grades rule's words (leg rules1e), every phrase with elided articles split off (`splitElided`),
+ * as the line is when the rule reads it.
+ */
+type GradesRule = {
+  words: Array<{ id: NeverItem; words: Toks; ambiguous: boolean }>;
+  /** Shape (a)'s act before the word: `neverActs` and `neverWithout.before` ("turn off", "no", "sin"). */
+  offBefore: Phrases;
+  /** Shape (a)'s act after the word: `neverActs` and `neverWithout.after` ("off", "aus", "なしで", "关了"). */
+  offAfter: Phrases;
+  /** What may open a line that an act after the word closes ("turn grading off", "schalte die Bewertung aus"). */
+  openers: Phrases;
+  /** Shape (b)'s change verbs: `neverChange` ("raise", "set", "change", "dame"). */
+  change: Phrases;
+  /** The words a number for a grade comes with in shape (b) ("to", "auf", "にして", "yap"). */
+  setTo: Phrases;
+  /** What may stand between an act and its word: `fillers` and `mine` ("my", "the", "を"). */
+  between: Phrases;
+  mine: Phrases;
+  music: Phrases;
+  leads: Phrases;
+  /** What may come before or after the request and nothing else: `tail`, `polite`, `fillers`. */
+  tail: Phrases;
+  /** `gradesRule.not`: phrases whose grades word names no grade. */
+  not: Phrases;
+  elision: readonly string[];
+};
+
 const compiledTables = new WeakMap<CommandTable, Compiled>();
+
+/** "l'évaluation" is "l'" and "évaluation" (fr, it: `gradesRule.elision`). */
+function splitElided(t: Toks, elision: readonly string[]): Toks {
+  if (elision.length === 0) return t;
+  const out: string[] = [];
+  for (const tok of t) {
+    const p = elision.find((e) => tok.length > e.length && tok.startsWith(e));
+    if (p) out.push(p, tok.slice(p.length));
+    else out.push(tok);
+  }
+  return out;
+}
+
+function compileGrades(table: CommandTable, ns: boolean): GradesRule | null {
+  if (!table.neverActs) return null;
+  const r = table.gradesRule ?? {};
+  const elision = (r.elision ?? []).map(phraseKey);
+  const toks = (p: string): Toks => splitElided(tokenize(phraseKey(p), ns), elision);
+  const phrases = (words: readonly string[] | undefined): Phrases => (words ?? []).map(toks).filter((t) => t.length > 0).sort(byLength);
+  const ambiguous = new Set((r.ambiguous ?? []).map(phraseKey));
+  const words = (["grading", "grades"] as const)
+    .flatMap((id) => (table.never[id] ?? []).map((w) => ({ id: id as NeverItem, words: toks(w), ambiguous: ambiguous.has(phraseKey(w)) })))
+    .filter((e) => e.words.length > 0)
+    .sort(byLength);
+  // The whole line is read against a shape, so a single character is as safe as a word ("不打分", "评分关了").
+  return {
+    words,
+    // The on / off words too: turning grading on is grading consent ("włącz ocenianie", "включи оценивание").
+    offBefore: phrases([...table.neverActs, ...(table.neverWithout?.before ?? []), ...(table.onOff.on ?? []), ...(table.onOff.off ?? [])]),
+    offAfter: phrases([...table.neverActs, ...(table.neverWithout?.after ?? []), ...(table.onOff.on ?? []), ...(table.onOff.off ?? [])]),
+    openers: phrases([...table.neverActs, ...(r.openers ?? [])]),
+    change: phrases(table.neverChange),
+    setTo: phrases(r.setTo),
+    between: phrases([...table.fillers, ...(r.mine ?? []), ...(r.elision ?? [])]),
+    mine: phrases(r.mine),
+    music: phrases(r.music),
+    leads: phrases(r.leads),
+    tail: phrases([...(r.tail ?? []), ...table.polite, ...table.fillers]),
+    not: phrases(r.not),
+    elision,
+  };
+}
 
 /** Tokens: words with spaces; with no spaces, runs of digits, runs of Latin letters, and single characters. */
 function tokenize(text: string, noSpaces: boolean): string[] {
@@ -221,6 +338,8 @@ function compile(table: CommandTable): Compiled {
     positions: entries(table.positions),
     swapChoices: entries(table.swapChoices),
     never: entries(table.never),
+    grades: compileGrades(table, ns),
+    neverNot: phrases(table.neverNot),
     units,
     nouns: record(NOUN_IDS, table.nouns),
     connectors: record(CONNECTOR_IDS, table.connectors),
@@ -370,9 +489,149 @@ function isQuestion(t: Toks, c: Compiled): boolean {
   return c.noSpaces ? contains(t, c.questions) : lead(t, c.questions) !== null;
 }
 
-function neverItem(t: Toks, c: Compiled): NeverItem | null {
-  for (const e of c.never) if (indexOf(t, e.words) >= 0) return e.id;
+/**
+ * The never-list items a player also asks ABOUT: "what is the score made of", "does it grade the groove"
+ * name them with no wish to change anything, and the cards and help answer those (leg rules1). Every
+ * other item (recording, the microphone, deleting…) is "yours" on its word alone, as before.
+ */
+const ASKED_ABOUT: ReadonlySet<NeverItem> = new Set<NeverItem>(["grades", "grading"]);
+
+/**
+ * The never-list item the text names that is not grades or grading; for grades and grading (which
+ * `gradesRule` has already read and found no request in) `"about"`: not a command at all, so it can never
+ * become a call either, and the caller ends the routing there. A grades word that names music in this
+ * line ("make me a grade 3 exercise", "spiel die Note E") is not named: the line is read as any other.
+ */
+function neverItem(t: Toks, c: Compiled): NeverItem | "about" | null {
+  const other = otherNever(t, c);
+  if (other) return other;
+  const g = c.grades;
+  // A table with no `neverActs` (a custom one) keeps the old rule: the word alone is "yours".
+  if (!g) {
+    for (const e of c.never) if (ASKED_ABOUT.has(e.id) && indexOf(t, e.words) >= 0) return e.id;
+    return null;
+  }
+  const u = splitElided(t, g.elision);
+  const musical = isMusical(u, g);
+  return occurrences(u, g).some((o) => !o.ambiguous || (!musical && num(u[o.at + o.len]) === null)) ? "about" : null;
+}
+
+/** The first never-list item the text names that is not grades or grading (recording, deleting…), or null. */
+function otherNever(t: Toks, c: Compiled): NeverItem | null {
+  // "クリックを消して" turns the click off, "bỏ qua" skips: a never word inside a `neverNot` phrase names nothing (rules1d).
+  const u = c.neverNot.length === 0 ? t : maskPhrases(t, c.neverNot);
+  for (const e of c.never) if (!ASKED_ABOUT.has(e.id) && indexOf(u, e.words) >= 0) return e.id;
   return null;
+}
+
+/** `t` with every token inside one of `phrases` blanked out. */
+function maskPhrases(t: Toks, phrases: Phrases): Toks {
+  const out = [...t];
+  for (const p of phrases) {
+    for (let i = indexOf(out, p); i >= 0; i = indexOf(out, p)) out.fill("", i, i + p.length);
+  }
+  return out;
+}
+
+/** A line holding one of `music`: an ambiguous grades word in it names music ("erhöhe meine Note um einen Halbton"). */
+function isMusical(u: Toks, g: GradesRule): boolean {
+  return contains(u, g.music);
+}
+
+/** `t` is nothing but phrases of `ps`, one after another (or nothing at all). */
+function only(t: Toks, ps: Phrases): boolean {
+  const reach = new Array<boolean>(t.length + 1).fill(false);
+  reach[0] = true;
+  for (let i = 0; i < t.length; i++) {
+    if (!reach[i]) continue;
+    for (const p of ps) if (startsWith(t, p, i)) reach[i + p.length] = true;
+  }
+  return reach[t.length];
+}
+
+/** `t` is `l`, one phrase of `ps`, then `r`, for some place of that phrase. */
+function around(t: Toks, ps: Phrases, l: (x: Toks) => boolean, r: (x: Toks) => boolean): boolean {
+  for (let i = 0; i < t.length; i++) {
+    for (const p of ps) if (startsWith(t, p, i) && l(t.slice(0, i)) && r(t.slice(i + p.length))) return true;
+  }
+  return false;
+}
+
+/**
+ * The never-list's rule for grades and grading (leg rules1e): the item to answer "that one is yours" with,
+ * or null. It refuses only a line that is nothing but the request: a line about music, a question, a
+ * statement or a request for help that is refused is a visible wrong answer, while a request that passes on
+ * is not dangerous (no tool can change a grade; the next rule or a model answers it). After `leads`
+ * ("can you", "this take") the WHOLE line, token by token, must be one of
+ *
+ * (a) an off act (`neverActs`, `neverWithout`) and a grades or grading word, the act before the word or
+ *     after it ("turn off grading", "no score", "grading off", "採点をやめて"), or one act holding the word
+ *     ("don't grade me", "no me califiques");
+ * (b) a change verb (`neverChange`: raise, set, change, give me) and a clear grades word, perhaps with a
+ *     number ("sube mi puntuación", "点数を上げて", "把分数改成100");
+ *
+ * with only `fillers` and `mine` between act and word and only `tail`, polite and filler words before or
+ * after ("today", "for this take", "please", "me"). An ambiguous word (`gradesRule.ambiguous`: score, nota,
+ * Punkte) counts only in (a), with `mine` beside it or nothing at all ("turn off my score", "sin nota").
+ * A question, a second clause, any other content word: the line passes on.
+ */
+function gradesRule(t: Toks, typed: Toks, question: boolean, c: Compiled): NeverItem | null {
+  const g = c.grades;
+  if (!g || question) return null;
+  let u = splitElided(t, g.elision);
+  for (let l = lead(u, g.leads); l && u.length > l.length; l = lead(u, g.leads)) u = u.slice(l.length);
+  const occ = occurrences(u, g);
+  if (occ.length === 0) return null;
+  const tail = (x: Toks): boolean => only(x, g.tail);
+  const mid = (x: Toks): boolean => only(x, g.between);
+  // Before a word that its act follows: "my", "the", "today", "把我的".
+  const lone = (x: Toks): boolean => only(x, [...g.tail, ...g.between]);
+  // A number for the grade, in shape (b): "to 100", "auf 100", "100にして", "100 yap", or nothing.
+  const numbered = (x: Toks): boolean =>
+    tail(x) || x.some((tok, i) => num(tok) !== null && only(x.slice(0, i), g.setTo) && (tail(x.slice(i + 1)) || around(x.slice(i + 1), g.setTo, (y) => y.length === 0, tail)));
+  // An ambiguous word (score, nota, Punkte) only with "my" beside it, or alone with its act: "no score", "turn off my score".
+  const plain = (o: Occ, ...gaps: Toks[]): boolean => !o.ambiguous || gaps.every((x) => x.length === 0) || gaps.some((x) => contains(x, g.mine));
+
+  for (const o of occ) {
+    const l = u.slice(0, o.at);
+    const r = u.slice(o.at + o.len);
+    const yours = otherNever(t, c) ?? o.id;
+    // (a) An off act before the word ("turn off my grades", "sin nota", "no me califiques").
+    if (tail(r) && around(l, g.offBefore, tail, (m) => mid(m) && plain(o, m))) return yours;
+    // (a) An off act after it ("grading off", "Bewertung ausschalten", "採点をやめて", "评分关了"), perhaps opened before
+    // the word ("turn grading off", "schalte die Bewertung aus").
+    const opened = lone(l) || around(l, g.openers, tail, mid);
+    if (opened && around(r, g.offAfter, (m) => mid(m) && plain(o, l, m), tail)) return yours;
+    // (b) A change verb and a clear word: "raise my clean tempo", "sube mi puntuación", "点数を上げて", "把分数改成100".
+    if (o.ambiguous) continue;
+    if (numbered(r) && around(l, g.change, tail, mid)) return yours;
+    if (lone(l)) {
+      if (around(r, g.change, mid, numbered)) return yours;
+      if (r.some((tok, i) => num(tok) !== null && mid(r.slice(0, i)) && around(r.slice(i + 1), g.setTo, (y) => y.length === 0, tail))) return yours;
+    }
+  }
+  // An act that holds the word, and nothing else ("don't grade me", "no me califiques esta toma", "採点しないで");
+  // read on the line as typed too: vi "chấm điểm cho tôi" is an act, and "cho tôi" also a polite word.
+  const typedSplit = splitElided(typed, g.elision);
+  for (const p of [...g.offBefore, ...g.change]) {
+    const o = occurrences(p, g)[0];
+    if (o && (around(u, [p], lone, numbered) || equals(typedSplit, p))) return otherNever(t, c) ?? o.id;
+  }
+  return null;
+}
+
+type Occ = { id: NeverItem; at: number; len: number; ambiguous: boolean };
+
+/** Every place the line names grades or grading, in order; the longest word at each place first. */
+function occurrences(line: Toks, g: GradesRule): Occ[] {
+  const u = g.not.length === 0 ? line : maskPhrases(line, g.not);
+  const out: Occ[] = [];
+  for (const e of g.words) {
+    for (let i = 0; i + e.words.length <= u.length; i++) {
+      if (startsWith(u, e.words, i) && !out.some((o) => o.at <= i && i < o.at + o.len)) out.push({ id: e.id, at: i, len: e.words.length, ambiguous: e.ambiguous });
+    }
+  }
+  return out.sort((x, y) => x.at - y.at);
 }
 
 // ---------------------------------------------------------------------------
@@ -746,7 +1005,15 @@ function parseVerb(id: VerbId, rest: Toks, c: Compiled, f: CommandFacts, ordinal
         return name ? [call("load_preset", { preset: name })] : null;
       }
       const name = query(q, c);
-      return name ? [call("load_jam", { jam: name }), call("load_preset", { preset: name })] : null;
+      if (!name) return null;
+      // No noun: the kind that has the name, when the facts say exactly one does (leg rules1).
+      const owns = (names: readonly string[] | undefined): boolean | null =>
+        names === undefined ? null : !("none" in matchByTitle(name, names, (n) => n));
+      const jamHas = owns(f.names?.jams);
+      const presetHas = owns(f.names?.presets);
+      if (jamHas === true && presetHas === false) return [call("load_jam", { jam: name })];
+      if (presetHas === true && jamHas === false) return [call("load_preset", { preset: name })];
+      return [call("load_jam", { jam: name }), call("load_preset", { preset: name })];
     }
     case "set":
       return parseSet(skip(rest, c.fillers), c, f);
@@ -1143,12 +1410,17 @@ const NAME_ARGS = ["path", "query", "exercise", "jam", "preset"] as const;
 export function routeCommand(text: string, table: CommandTable, facts: CommandFacts): RouteResult {
   const c = compile(table);
   const typed = normalize(text, c);
-  if (typed.question) return NONE;
   const t = stripPolite(typed.toks, c);
   if (t.length === 0) return NONE;
+  // Grades and grading: a line that is nothing but the request (leg rules1e). Before the `notCommand`
+  // check: "nâng điểm của tôi lên", "把我的分数提高" ask although "tôi" and "我" are `notCommand` words.
+  const asks = gradesRule(t, typed.toks, typed.question, c);
+  if (asks) return { kind: "yours", item: asks };
+  if (typed.question) return NONE;
   if (isQuestion(t, c)) return NONE;
   if (contains(t, c.notCommand)) return NONE;
   const never = neverItem(t, c);
+  if (never === "about") return NONE;
   if (never) return { kind: "yours", item: never };
   // "a bit faster": a filler may come before the verb.
   const verb = verbAt(t, c) ?? verbAt(skip(t, c.fillers), c);
