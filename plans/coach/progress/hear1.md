@@ -108,9 +108,56 @@ Branch `coach-hear1`, from `coach`. Brief: `plans/tasks/coach/NEXT-LEGS-s7.md` s
 - Locales: `coachTools.make.hearIt` / `hearStop` (or the row's file) in fifteen.
 - Tests per held-to item (below).
 
-## Held to, and the test for each
+## Built (as planned; no Rust, no `ipc.ts` change)
 
-(filled in as built)
+- `src/session/hearHold.ts` (new): `holdHear`, `whenHearFree(5 s cap)`, `hearHeld`.
+- `src/containers/main-window/hooks/useExerciseHear.ts` (new): the hook. `HEAR_VIEWS` = today,
+  paths, progress; `HEAR_BOUND_MS` 1.5 s; sends as `useListenDemo` (gate on, `loadSong`,
+  `setSongMix`, `setPlaying(true)` flagged as its own for the sound gate, gate on again); stop sends
+  `setPlaying(false)` + `clearSong` in the same tick (only `clearSong` when a foreign Start cut it),
+  then a second `clearSong` if a load answered after the first, `liftGate`, the hold let go.
+- `src/containers/coach/exerciseHear.ts` (new): the context (`chipFor`, `press`, `leave`); outside
+  the provider nothing is offered. `HearItChip.tsx` (new): the chip; a double click's second click
+  and a held Enter's repeats are not presses; leaving the screen while it plays stops it.
+- `MainWindow.tsx`: the hook mounted once, the provider around the window (inputs: `isPlaying`,
+  `view`, `sessionRun.run.phase !== "idle"`, `jamTakes.recording`, `instrument`).
+- `AskToolTurn.tsx`: `MakeChips`: "Hear it" first in the preview's chip row (the Exercise rebuilt
+  from `proposal.args` with `makeFrom`, at `summary.startBpm`); once the proposal is answered only
+  a chip still playing stays, as "Stop".
+- `MyExercises.tsx`: "Hear it" first in a row's buttons (`my-exercise-hear`).
+- `useSessionRun.ts` (the Take's prepare) and `useSongEngine.ts` (a new song's load):
+  `await whenHearFree()` before `loadSong`.
+- Locales: `coachTools.make.hearIt` / `hearStop` in fifteen.
+
+## Held to, and the test for each (`useExerciseHear.test.tsx` unless named)
+
+| Held to | Test |
+|---|---|
+| Cannot start during a Take | "cannot start during a Take: a press where it is not offered sends nothing"; not offered with a Session open or a jam take written |
+| Not offered while anything sounds | "not while the click (or anything) sounds ..."; "nowhere that holds a song, a band, a Take or a tool" |
+| One press stops | "one press stops it: the transport and the song go back to back, then the gate"; a press while loading stops it with no Start sent |
+| Leaving stops | "leaving the screen stops it, and so do a Session opening and a jam take starting"; "the chip leaving the screen stops it"; "unmounting stops it"; `askMake.test.tsx` "gone from the screen, it stops" |
+| Nothing stored, recorded; the microphone untouched | "plays the pass once ...": every send is in the allowed set (no store, schedule, input or recording command) |
+| Ends by itself | the song's end (`jam-ended`); the transport stopped from elsewhere; the bound of its length + 1.5 s |
+| A second press never stacks | "while it plays every other chip is absent, and a second press never stacks a second playback"; `askMake.test.tsx` double click |
+| A Start from elsewhere wins | "a Start from elsewhere is not stopped: only the preview's song goes" |
+| The next screen's load waits | "the next screen's load waits until the preview's clear has answered" |
+| The chips | `askMake.test.tsx` "Hear it" describe (first in the row, the Exercise and 60 BPM handed over, absent outside the provider, Stop, gone once answered); `MyExercises.test.tsx` "Hear it on a row"; layout: `my-exercises.spec.ts` (two chips, a press, Stop, the other row's chip away, it fits), `ask-make-phone.spec.ts` (first chip is "Hear it") |
+
+## Decisions and open points
+
+- Offered on Today, Paths and Progress only (not over Settings, the tools, Jam, Songs, a
+  Session): the only screens where nothing holds the engine and no hook keys a recording on
+  `isPlaying` (`useJamTakes` writes a jam take whenever Jam is on screen and playing).
+- The preview plays at the Exercise's starting tempo with the click and one bar of count-in, as
+  the Session's Watch does; no band (My exercises have none).
+- Residual edge, named: a press, then Jam within the ~100 ms of `load_song`: the preview's load
+  can take the jam's table away (the same edge the Session's Watch demo has); the jam queue is
+  not touched.
+- Two chips for the same recipe on screen at once (Ask's preview and its own row): one leaving
+  stops the other's preview. Rare; left.
+- In the shot harness `set_playing` outside a Session does not move `isPlaying`, so the layout
+  test sees "Stop" until the second press (or the bound) rather than the transport.
 
 ## Gates
 
