@@ -143,7 +143,7 @@
 ! nie oceniaj tego podejścia
 = zagraj tę nutę bez vibrato
 = nie graj tej nuty
-= nuta siada w dół przy bendzie
+= nuta spada w dół przy bendzie
 = przytrzymaj ostatnią nutę dłużej
 = jak poprawić mój wynik?
 = z czego składa się wynik?

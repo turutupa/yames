@@ -461,8 +461,9 @@ function neverItem(t: Toks, typed: Toks, c: Compiled): NeverItem | "about" | nul
   const other = otherNever(t, c);
   if (other) return other;
   const named = gradesNamed(t, c);
-  // Nothing about grades, or only a note of music: the line is read as any other.
-  if (named.length === 0) return null;
+  // A note of music that names no grade is still never a call ("öffne Noten"): not a command at all,
+  // passed on as a question about grades is. Nothing about either: the line is read as any other.
+  if (named.length === 0) return c.music.words.some((w) => indexOf(t, w) >= 0) ? "about" : null;
   // A table with no `neverActs` (a custom one) keeps the old rule: the word alone is "yours".
   if (c.acts === null) return named[0].id;
   const asks = actWord(t, typed, c) || withoutAct(t, named, c) || changeWord(t, typed, c) || verbAct(t, c) || onOffAct(t, c);
