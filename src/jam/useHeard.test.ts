@@ -142,6 +142,22 @@ describe("useHeard: jamStopped (leg c5a1)", () => {
     expect(events[0].at).toBeLessThanOrEqual(events[1].at);
   });
 
+  it("stop and Play in the same task: the stop still carries its run's heard (review c5a1c L1)", async () => {
+    const events = heard();
+    const first = { ...summary, beats: 11 };
+    const on = { active: true, chart: null, bpm: 100, formBar: 0, jamRun: true };
+    const off = { active: false, chart: null, bpm: 100, formBar: 0, jamRun: false };
+    const view = renderHook((p: Props) => useHeard(p), { initialProps: on });
+    await settle();
+    stopSummary = first;
+    // Two commits, no microtask between them: the stop's cleanups, then the next run's setup.
+    act(() => view.rerender(off));
+    act(() => view.rerender(on));
+    await settle();
+    expect(events).toHaveLength(1);
+    expect(events[0].heard).toEqual(first);
+  });
+
   it("a stop the backend rejects publishes jamStopped without heard (review c5a1 L1)", async () => {
     const events = heard();
     const view = renderHook((p: Props) => useHeard(p), { initialProps: { active: true, chart: null, bpm: 100, formBar: 0, jamRun: true } });

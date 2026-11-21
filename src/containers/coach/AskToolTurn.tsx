@@ -14,7 +14,7 @@ import { memo, useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { CoachBlocks } from "../../coach/blocks/CoachBlocks";
 import type { CoachAction } from "../../coach/blocks/types";
-import { pinRecord, pinsVersion, pinUndoLive, pressPinShape, pressPinUndo, subscribePins, type PinRecord } from "./pinShape";
+import { pinNoteShown, pinRecord, pinsVersion, pinUndoLive, pressPinShape, pressPinUndo, subscribePins, type PinRecord } from "./pinShape";
 import type { SessionPlan } from "../../session/planner";
 import type { ToolChoice } from "../../coach/tools/types";
 import { MakeExercisePreview } from "./MakeExercisePreview";
@@ -128,7 +128,7 @@ function PinReceipt({ id, record }: { id: string; record: PinRecord }) {
           {t("coachTools.undo.generic")}
         </button>
       )}
-      {record.note && (record.state !== "live" || live) && (
+      {record.note && (record.state !== "live" || (live && pinNoteShown(record))) && (
         <p className="ask-tool-note" data-testid="ask-pin-note">
           {record.state === "done" ? `${t("coachTools.ui.undone")} ` : ""}
           {lineText(t, record.note)}
