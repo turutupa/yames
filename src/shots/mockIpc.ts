@@ -18,6 +18,7 @@ import { RUNNABLE_PATH_IDS } from "../session/packs";
 import { storedFocus } from "../session/focus";
 import { dayKey } from "../session/swap";
 import { CHOSEN_TODAY_KEY } from "../session/chosenToday";
+import { FINISHER_KEY } from "../session/finisherToday";
 import { STARTER_JAMS } from "../jam/jams";
 import { jamToSetlistStep } from "../setlist/setlists";
 import { bandStateForBar } from "../jam/practice";
@@ -1307,6 +1308,11 @@ export function installShotMock(shot: Shot, theme: string): void {
   // t2e: recipe keys added to today, on today's day (no generator in the harness:
   // the keys are written out in the scene; `scenarios.chosen.test.ts` holds them true).
   if (shot.session?.chosenToday) store.set(CHOSEN_TODAY_KEY, { day: dayKey(Date.now()), keys: shot.session.chosenToday });
+  // c5a1b: today's finisher, a starter jam, on today's day.
+  if (shot.session?.finisherJam !== undefined) {
+    const jam = STARTER_JAMS[shot.session.finisherJam];
+    if (jam) store.set(FINISHER_KEY, { jamId: jam.id, title: jam.name, day: dayKey(Date.now()) });
+  }
   const pathStore = sessionSeed(shot.session?.seed ?? "first");
   (window as unknown as { __SHOT_PATHS__: PathStoreSeed }).__SHOT_PATHS__ = pathStore;
 

@@ -85,6 +85,7 @@ import {
   yourTurnPicks,
 } from "./rotation";
 import { isCustomTake } from "./myExercises";
+import type { FinisherChoice } from "./finisherToday";
 
 /**
  * Sessions with a Path Take in them (t2bb): which warm-up turns up and the
@@ -148,6 +149,8 @@ export type ReasonCode =
   | "parked"
   | "skippedToday"
   | "finisher"
+  /** The player made one of their jams today's finisher ("Make this my finisher", c5a1b). */
+  | "finisherJam"
   | "placement"
   | "testOut"
   | "benchmark"
@@ -231,6 +234,11 @@ export type PlanStep =
       pathId?: string;
       exerciseId?: string;
       bpm?: number;
+      /**
+       * The player's own jam, by id, made today's finisher (c5a1b): the runner
+       * plays that jam from the library, as saved. Never with `exerciseId`.
+       */
+      jamId?: string;
       minutes: number;
       why: Reason;
     }
@@ -338,7 +346,37 @@ export type PlannerInput = {
    * always was.
    */
   chosen?: readonly ChosenExercise[];
+  /**
+   * One of the player's jams, made today's finisher by a press ("Make this my
+   * finisher", c5a1b; `finisherToday.ts`), its jam known to be in the library.
+   * On a plan with a finisher slot (twenty minutes) the last block is that jam,
+   * ungraded, for the slot's minutes, instead of the planner's own finisher;
+   * the player's chosen exercises make room around it, never from it. Shorter
+   * plans have no slot and are exactly what they always were. Absent: the plan
+   * is exactly what it always was.
+   */
+  finisher?: FinisherChoice | null;
 };
+
+/** The minutes a plan must have for a finisher slot (the last block at twenty). */
+export const FINISHER_MINUTES: PlanMinutes = 20;
+
+/** The finisher block of the player's own jam: ungraded, no Exercise, the jam's name as its title. */
+function finisherJamStep(finisher: FinisherChoice, minutes: number): PlanStep {
+  return {
+    kind: "jam",
+    id: "finisher",
+    title: finisher.title,
+    jamId: finisher.jamId,
+    minutes,
+    why: { code: "finisherJam", values: { jam: finisher.title } },
+  };
+}
+
+/** The player's own jam as today's finisher (c5a1b): kept when the chosen exercises make room. */
+export function isFinisherJam(step: PlanStep): boolean {
+  return step.kind === "jam" && typeof step.jamId === "string";
+}
 
 /** How many rungs to come down after this long away. */
 export function rungsToDrop(daysAway: number): number {
@@ -1032,8 +1070,11 @@ function withChosen(plan: SessionPlan, input: PlannerInput, chosenIn: readonly C
   const leadAt = Math.max(0, rest.findIndex((s) => s.id === "focus"));
   const lead = rest[leadAt];
   const leadGraded = lead && lead.kind === "exercise" ? 1 : 0;
+  // The player's own finisher (c5a1b) is the player's choice too: never made room from.
+  const keep = rest.findIndex(isFinisherJam);
+  const finisherMinutes = keep >= 0 ? rest[keep].minutes : 0;
   // The lead keeps at least a block's minutes (it is never dropped).
-  const reserve = lead ? MIN_BLOCK_MINUTES : 0;
+  const reserve = (lead ? MIN_BLOCK_MINUTES : 0) + finisherMinutes;
   const byMinutes = Math.max(0, Math.floor((budget - reserve) / CHOSEN_MINUTES));
   const pathPlaces = gradedOf(warm) + leadGraded;
   const byGraded = Math.max(0, MAX_GRADED - pathPlaces);
@@ -1053,7 +1094,7 @@ function withChosen(plan: SessionPlan, input: PlannerInput, chosenIn: readonly C
   const dropped = new Set<number>();
   const keptGraded = () => gradedOf(rest.filter((_, i) => !dropped.has(i)));
   for (let i = rest.length - 1; i >= 0; i -= 1) {
-    if (i === leadAt) continue;
+    if (i === leadAt || i === keep) continue;
     if (freed >= need && keptGraded() + gradedOf(warm) + fit <= MAX_GRADED) break;
     dropped.add(i);
     freed += rest[i].minutes;
@@ -1277,6 +1318,12 @@ function planFromPaths(input: PlannerInput): SessionPlan {
     const id = `block-${i + 1}`;
     const last = i === rest.length - 1;
     if (minutes === 20 && last) {
+      // The player's own jam, made today's finisher by a press (c5a1b): the slot is
+      // that jam, ungraded, for the slot's minutes. It passes nothing.
+      if (input.finisher) {
+        steps.push(finisherJamStep(input.finisher, mins));
+        return;
+      }
       const fun = finisherPick(paths, progress, used);
       const full = steps.filter((x) => x.kind === "exercise").length >= MAX_GRADED;
       if (fun && !back) {

@@ -1877,6 +1877,8 @@ function RecapScreen({ session }: { session: SessionRun }) {
     ungraded: session.grading === "off",
     // The exercises the player added to today, less those this Session played (t2eb, M1).
     chosen: chosenNotPlayed(session.chosenToday, run.outcomes),
+    // Today's finisher is the day's choice: the next Session ends on it too (c5a1b).
+    finisher: session.finisherToday,
   });
   const origin = session.origin;
   const lastExercise = [...steps].reverse().find((s) => s.kind === "exercise");

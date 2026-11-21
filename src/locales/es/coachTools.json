@@ -35,7 +35,12 @@
       "makeExercise": "{{what}} se añadió a Mis ejercicios.",
       "makeExerciseAdding": "Añadiendo {{what}} a Mis ejercicios…",
       "undoMakeExercise": "Se quitó de Mis ejercicios.",
-      "undoMakeExerciseDoing": "Quitándolo de Mis ejercicios…"
+      "undoMakeExerciseDoing": "Quitándolo de Mis ejercicios…",
+      "makeFinisher": "{{jam}} es el cierre de hoy: la última parte de tu sesión, sin nota.",
+      "makeFinisherShort": "{{jam}} es el cierre de hoy. Hoy son {{minutes}} minutos, y un cierre llega a los {{slot}}: elige {{slot}} minutos para tocarlo.",
+      "makeFinisherDoing": "Haciendo de {{jam}} el cierre de hoy…",
+      "undoMakeFinisher": "El cierre de hoy vuelve a ser el de antes.",
+      "undoMakeFinisherDoing": "Devolviendo el cierre de hoy…"
     },
     "propose": {
       "goTo": "¿Abrir {{screen}}?",
@@ -68,7 +73,10 @@
       "setGoal": "Guardar como tu objetivo: «{{to}}»",
       "setGoalFrom": "Cambiar tu objetivo de «{{from}}» a «{{to}}»",
       "makeExercise": "Añádelo a Mis ejercicios",
-      "undoMakeExercise": "Quítalo de Mis ejercicios"
+      "undoMakeExercise": "Quítalo de Mis ejercicios",
+      "makeFinisher": "Haz de {{jam}} el cierre de hoy: la última parte de la sesión de hoy, sin nota",
+      "makeFinisherReplaces": "Haz de {{jam}} el cierre de hoy en lugar de {{before}}: la última parte de la sesión de hoy, sin nota",
+      "undoMakeFinisher": "Deja el cierre de hoy como estaba"
     },
     "stops": {
       "click": "El clic se detiene.",
@@ -110,8 +118,10 @@
       "twoClicks": "Dos clics por pulso",
       "oneClick": "Un clic por pulso",
       "openSettings": "Abrir Ajustes · {{section}}",
-      "showBars": "Mostrar compases {{from}} a {{to}}"
+      "showBars": "Mostrar compases {{from}} a {{to}}",
+      "makeFinisher": "Hacer este mi cierre"
     },
+    "finisherTag": "Cierre de hoy",
     "verb": {
       "start": "Empezar",
       "play": "Tócalo",
@@ -222,6 +232,17 @@
         },
         "tooManyNotes_many": "Una pasada necesita {{count}} compases.",
         "tooFewNotes_many": "Son muy pocas notas para tantos compases: llenan {{count}} compases."
+      },
+      "finisher": {
+        "noJam": "Di qué jam, o abre antes uno en Jam.",
+        "already": "{{jam}} ya es el cierre de hoy.",
+        "unreadable": "No se pudo leer el cierre de hoy ahora mismo, así que no se cambió nada.",
+        "failed": "No se pudo guardar el cierre de hoy ahora mismo, así que no se cambió nada.",
+        "undo": {
+          "gone": "El cierre de hoy ha cambiado desde entonces, así que se dejó como está.",
+          "unreadable": "No se pudo leer el cierre de hoy ahora mismo, así que no se devolvió nada.",
+          "failed": "No se pudo guardar el cierre de hoy ahora mismo, así que se queda como está."
+        }
       }
     },
     "yours": {
