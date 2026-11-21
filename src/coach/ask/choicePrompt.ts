@@ -50,8 +50,13 @@ export const CHOICE_TOOLS_TOKENS = 1150;
  * The "Cards:" section of the prefix (leg c3int). The seven cards take 245;
  * a one-line card costs ~18, so about three more fit. Past that, every card
  * goes by its id and its hand-written `short` (at most six words).
+ *
+ * Leg c3d2bd (B12): 320. The 21 cards' short lines had filled the 300, and
+ * `suggest_path` read "a Path"; it now reads "which Path to try next". The
+ * small router is trained on exactly this text, so a change here is a
+ * re-render of its training data.
  */
-export const CHOICE_CARDS_TOKENS = 300;
+export const CHOICE_CARDS_TOKENS = 320;
 export const CHOICE_PREFIX_TOKENS = CHOICE_TOOLS_TOKENS + CHOICE_CARDS_TOKENS;
 /** DESIGN 5.5, and `coach::ASK_CONTEXT_MAX_TOKENS`. */
 export const CHOICE_CONTEXT_TOKENS = 450;
