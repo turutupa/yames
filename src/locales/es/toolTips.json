@@ -5,7 +5,7 @@
         "session_start_cold": {
           "neutral": [
             "Hola: toca cuando quieras y empezaré a seguir tu timing.",
-            "Qué bien tenerte aquí. Empieza cuando hayas entrado en calor.",
+            "Qué bien tenerte aquí. Empieza cuando estés listo.",
             "Listo cuando tú lo estés. Empezaré a escuchar en cuanto toques.",
             "Tómate tu tiempo para prepararte: captaré tu timing desde la primera nota.",
             "Sin prisa. Empieza cuando estés a gusto y seguimos desde ahí.",
@@ -28,12 +28,12 @@
         },
         "accuracy_drop": {
           "encouragement": [
-            "Se han colado algunos fallos: tranquilízate, respira y vuelve a ello.",
+            "Se han colado algunos fallos. Baja el ritmo durante un compás y vuelve a ello.",
             "Estabas clavado y luego un tambaleo. Reinicia en el siguiente pulso fuerte.",
             "Bajón breve. Frena el pulso en tu cabeza y retómalo.",
             "Pequeño desliz, no pasa nada. Encuentra otra vez el clic en el siguiente compás.",
             "Perdiste el hilo un segundo. Coge limpio el siguiente tiempo fuerte.",
-            "Pequeño tropiezo. Respira y entra con el siguiente clic.",
+            "Pequeño tropiezo. Escucha el siguiente clic y entra con él.",
             "Tranquilo: siente cómo cae el siguiente pulso antes de tocar.",
             "Un poco de deriva. Deja que el metrónomo te guíe de vuelta."
           ],
@@ -43,7 +43,7 @@
             "Se va deshaciendo: frénalo en tu cabeza y empieza de nuevo.",
             "Se acumulan algunos fallos. Encuentra un compás limpio y sigue.",
             "La calidad se desvía. Engánchate al clic durante un compás entero.",
-            "Los fallos aumentan: respira, escucha el clic y luego toca.",
+            "Los fallos aumentan. Escucha el clic durante un compás y luego toca.",
             "Se nota la deriva. Quédate un compás en silencio con el clic antes de volver.",
             "Los golpes decaen. Espera al pulso fuerte y reinicia."
           ],
@@ -60,12 +60,12 @@
         },
         "rushing_trend": {
           "encouragement": [
-            "Estás justo por delante del clic: respira y déjate llevar.",
-            "Se cuela una ligera prisa. Planta el pie y deja que el metrónomo lleve.",
+            "Estás justo por delante del clic. Deja que venga a ti.",
+            "Se cuela una ligera prisa. Deja que el metrónomo lleve.",
             "Un poco pronto: acomódate en el siguiente clic.",
             "Vas un pelo por delante. Espera al clic en vez de perseguirlo.",
-            "Solo un poquito acelerado. Relaja las manos y deja que el clic te lleve.",
-            "El pulso se va adelantando. Respira y deja que el siguiente clic te alcance.",
+            "Solo un poquito acelerado. Deja que el clic te vuelva a llevar.",
+            "El pulso se va adelantando. Deja que el siguiente clic te alcance.",
             "Al borde de la prisa. Échate hacia atrás en el asiento y sigue el clic.",
             "Un toque pronto. Oye primero el clic y luego toca."
           ],
@@ -77,14 +77,14 @@
             "Estás guiando al metrónomo. Deja que él te guíe a ti.",
             "El ritmo se va acelerando. Iguala el clic, no lo empujes.",
             "Las notas llegan demasiado pronto. Sostén cada una un pulso más en tu cabeza.",
-            "Deriva hacia delante. Respira y deja que el clic marque el ritmo."
+            "Deriva hacia delante. Deja que el clic marque el ritmo."
           ],
           "correction": [
             "Sigues inclinado hacia pronto: cuenta los intermedios y coloca cada nota justo en el clic.",
             "La prisa persiste. Baja la velocidad y cuenta el contratiempo entre cada clic.",
             "Haz una pausa, cuenta despacio para entrar y luego vuelve a tocar.",
             "Baja unos BPM. Haz que el clic lleve antes de volver a subir.",
-            "Las manos van a toda prisa. Para, respira y empieza en el siguiente pulso fuerte.",
+            "Vas corriendo delante del clic. Para, cuenta un compás y empieza en el siguiente pulso fuerte.",
             "Reinicia: deja un compás en silencio, oye el clic y entra en el pulso 1.",
             "Baja el tempo cinco BPM hasta que puedas quedarte EN el clic.",
             "Deja de intentar conducir al metrónomo. Deja que él te conduzca durante un compás."
@@ -92,10 +92,10 @@
         },
         "dragging_trend": {
           "encouragement": [
-            "Estás justo detrás del clic: devuelve el tempo bajo tus dedos.",
-            "Ligero arrastre. Respira y empuja de vuelta hacia el pulso.",
+            "Estás justo detrás del clic. Empuja las siguientes notas hacia delante.",
+            "Ligero arrastre. Empuja de vuelta hacia el pulso.",
             "Un poco detrás: inclínate hacia delante, estás cerca.",
-            "Vas un pelo tarde. Levanta las manos y encuentra el clic por arriba.",
+            "Vas un pelo tarde. Encuentra el clic por arriba.",
             "Apenas te retrasas. Empuja con suavidad: el clic te alcanzará.",
             "La deriva hacia atrás es pequeña. Inclínate y sigue el frente de cada clic.",
             "Un toque tarde. Imagina tocar un poco por delante y caerás a tiempo.",
@@ -107,19 +107,19 @@
             "Derivando hacia tarde. Alcanza el frente de cada clic.",
             "Cada nota cae justo después del clic. Sal a su encuentro de frente.",
             "El metrónomo te va dejando atrás. Entra en cada clic.",
-            "El ritmo decae. Levanta las manos y toca encima del clic.",
+            "El ritmo decae. Toca encima del clic.",
             "Las notas llegan tarde. Apunta al borde delantero de cada pulso.",
             "Se nota el arrastre. Apunta al borde delantero de cada clic, no al centro."
           ],
           "correction": [
             "Sigues quedándote atrás: toca con el clic, no lo esperes.",
-            "El arrastre persiste. Empuja el tempo con los dedos.",
+            "El arrastre persiste. Apunta cada nota un pelo antes.",
             "Para, reinicia y empieza de nuevo en el pulso 1.",
             "Baja un poco el tempo y engánchate. El arrastre se irá cuando se sienta fácil.",
             "Haz una pausa de un compás. Oye el clic y luego entra justo encima del pulso 1.",
             "Reinicia: cuenta despacio para entrar y toca con más impulso.",
             "Bájalo cinco BPM y apunta al frente de cada clic.",
-            "Para, respira y entra empujando ligeramente hacia delante."
+            "Para, cuenta un compás y entra empujando ligeramente hacia delante."
           ]
         },
         "personal_best_streak": {
@@ -147,8 +147,8 @@
             "Clavado: mantén el tempo, no aceleres todavía.",
             "La racha es limpia. Quédate en este BPM hasta que sea automático.",
             "Justo donde quieres vivir durante un minuto.",
-            "No aceleres todavía. Deja que este tempo se asiente en las manos.",
-            "Quédate plano, sin subir todavía. Deja que se vuelva memoria muscular.",
+            "No aceleres todavía. Quédate un rato más en este tempo.",
+            "Quédate plano, sin subir todavía. Repítelo en este tempo.",
             "Mantén esto un minuto más antes de añadir velocidad.",
             "Aparca aquí. La velocidad llega cuando esto se vuelva aburrido.",
             "Resiste las ganas de empujar. Primero grábate este tempo."
@@ -203,7 +203,7 @@
             "Llevo un rato sin decir nada. ¿Quieres comentarios sobre algo?",
             "Cinco minutos metido en ello. Sin problemas que señalar: sigue.",
             "Sesión estable. ¿Quieres otro ángulo o seguir el rumbo?",
-            "Tramo largo sin deslices. ¿Qué sigue?",
+            "Cinco minutos desde mi último consejo. ¿Qué sigue?",
             "Has estado en el pocket. Haz balance y elige el siguiente enfoque.",
             "Sesión tranquila hasta ahora. Elige un objetivo si quieres comentarios más precisos."
           ],
@@ -220,34 +220,19 @@
         },
         "fatigue": {
           "encouragement": [
-            "La precisión lleva bajando los últimos minutos. Tómate un respiro.",
-            "La precisión baja a este tempo. Pausa rápida y vuelves.",
-            "La calidad está bajando. Pausa, empieza de nuevo, vuelve.",
-            "Los fallos suben con el mismo tempo. Descanso breve y vuelta.",
-            "Llevas un rato: suelta el instrumento 60 segundos.",
-            "Las puntuaciones bajan a un mismo tempo. ¿Pausa rápida?",
-            "¿Una pausa corta? Luego vuelves al mismo tempo.",
-            "Una pausa corta va bien aquí: luego retomas."
+            "Las pausas cortas forman parte de la práctica. Haz una cuando quieras.",
+            "Una pausa entre pasadas siempre es una opción. Vuelve cuando estés listo.",
+            "Apartarte un momento está bien. El clic seguirá aquí."
           ],
           "neutral": [
-            "La precisión bajó en los últimos 3 minutos con el mismo BPM. Una pausa es una opción.",
-            "La puntuación baja sin cambio de tempo. Descansa.",
-            "Caída sostenida de precisión al mismo BPM: llámalo ciclo de descanso.",
-            "Mismo tempo, precisión a la baja. Un descanso corto es una opción.",
-            "La calidad se deteriora pero el tempo no ha cambiado. ¿Quieres una pausa?",
-            "Los fallos suben mientras el clic sigue igual. Hora de una pausa.",
-            "Tres minutos de caída con un solo tempo. Haz un descanso corto.",
-            "BPM estable, precisión a la baja: buen momento para una pausa."
+            "Una pausa corta entre pasadas es una opción.",
+            "Hacer una pausa forma parte de la práctica. Retoma cuando quieras.",
+            "Si quieres una pausa, tómala y luego retoma en los mismos BPM."
           ],
           "correction": [
-            "La precisión sigue bajando: para ahora, 90 segundos de descanso y vuelve.",
-            "Las puntuaciones están por debajo de tu mejor nivel en esta sesión. Descansa antes de que bajen más.",
-            "Haz la pausa. Los últimos minutos puntuaron menos que los anteriores.",
-            "Para, levántate y camina un minuto. Luego vuelve.",
-            "La calidad lleva minutos bajando. Descanso de verdad: 90 segundos como mínimo.",
-            "Las puntuaciones siguen bajando a este tempo. Pausa y vuelve a revisar.",
-            "Los fallos siguen subiendo a un mismo tempo. Para y haz una pausa.",
-            "Deja el instrumento. Dos minutos de descanso y luego vuelve a evaluar."
+            "Practica en bloques cortos con una pausa entre ellos. Haz una ahora si quieres.",
+            "Una pausa entre pasadas es una parte normal de la práctica. Para si algo te duele.",
+            "Las pausas cortas y regulares son un hábito común de práctica. Haz una cuando quieras."
           ]
         },
         "recovery": {
@@ -258,7 +243,7 @@
             "Lo has recuperado. Quédate en esto un minuto.",
             "De vuelta tras el bajón. No cambies nada ahora.",
             "Sentiste que se escapaba y lo recuperaste. Eso es la habilidad.",
-            "Recuperación sólida. Mantente suelto, quédate aquí.",
+            "Recuperación sólida. Quédate en este tempo.",
             "Lo cogiste antes de que se desbocara. Mantén esta sensación."
           ],
           "neutral": [
@@ -305,7 +290,7 @@
             "Pasaste de {bpmLow} BPM, limpio.",
             "{bpmLow}+ y aguantando. Bien.",
             "Primera vez a {bpmLow} BPM hoy. Se siente bien.",
-            "Cruzaste {bpmLow} limpio. Mantente suelto.",
+            "Cruzaste {bpmLow} limpio. Mantenlo estable.",
             "{bpmLow} BPM ya está en el menú.",
             "Estás en territorio de {bpmLow}. Sostenlo con ligereza.",
             "Bienvenido a {bpmLow} BPM. Haz que parezca fácil."
@@ -328,7 +313,7 @@
             "Gánate {bpmLow} BPM antes de perseguir la siguiente marca. Mantenlo.",
             "Aparca en {bpmLow} BPM. El siguiente salto llega tras un minuto limpio aquí.",
             "Llegaste a {bpmLow} BPM: ahora fíjalo antes de la siguiente subida.",
-            "{bpmLow} BPM es reciente. Quédate plano y deja que las manos lo alcancen."
+            "{bpmLow} BPM es nuevo. Quédate plano un rato antes de subir."
           ]
         },
         "low_confidence": {
@@ -340,7 +325,7 @@
             "El micrófono capta algo de ruido, pero estás tocando bien.",
             "Capto algo de neblina en la señal: sigue, estoy escuchando.",
             "Mi lectura del audio es borrosa. Aun así suenas en el pulso.",
-            "La señal es algo ruidosa. Confía en tus manos."
+            "Mi lectura es más imprecisa de lo habitual por ahora. Sigue tocando."
           ],
           "neutral": [
             "La confianza de detección ha sido más baja durante los últimos 30 s: las lecturas pueden ser más ruidosas de lo normal.",
@@ -370,7 +355,7 @@
             "Ajustes cambiados: {change}. A ver cómo se siente esta nueva forma.",
             "{change}. Segmento nuevo, empezar de cero.",
             "{change}: pizarra limpia, puntuación nueva.",
-            "{change}. Respira y engánchate a la nueva sensación.",
+            "{change}. Engánchate a la nueva sensación.",
             "{change}. El segmento anterior ha terminado: este va por su cuenta.",
             "{change}. Reinicia el oído y entra con calma en el cambio."
           ],
@@ -462,7 +447,7 @@
             "Segmento terminado: {score}% a {bpm} BPM. Bien.",
             "Una pausa tranquila lo cerró: {score}% a {bpm} BPM.",
             "Cierre limpio: {score}% a {bpm} BPM.",
-            "{score}% a {bpm} BPM. Tómate un respiro."
+            "{score}% a {bpm} BPM. Una pausa corta es una opción."
           ],
           "neutral": [
             "El segmento terminó tras un silencio: {score}% a {bpm} BPM.",
@@ -498,7 +483,7 @@
             "Te saliste de la rejilla: intenta engancharte de nuevo al clic antes de la siguiente frase.",
             "El pulso se alejó del clic. Reinicia y encuentra el pulso antes de continuar.",
             "Se perdió el seguimiento de la rejilla: tómate un momento y vuelve a entrar en el tiempo fuerte.",
-            "Te alejaste del clic ahí. Para, respira y vuelve a engancharte."
+            "Te alejaste del clic ahí. Para, cuenta un compás y vuelve a engancharte."
           ]
         },
         "low_completeness": {
@@ -512,7 +497,7 @@
         "ic_spacing_drift": {
           "neutral": [
             "Tu colocación en el pulso se ve bien, pero el espacio entre notas sigue vagando. Prueba a contar las subdivisiones en voz alta mientras tocas.",
-            "En el pulso de forma constante, pero el espaciado de notas es desigual. Marca el compás con el pie y cuenta las subdivisiones sobre la marcha.",
+            "En el pulso de forma constante, pero el espaciado de notas es desigual. Cuenta las subdivisiones sobre la marcha.",
             "El timing del pulso está ahí, pero el hueco entre notas va cambiando. Cuenta corcheas (o semicorcheas) en voz alta para fijar el espaciado.",
             "La colocación es sólida, el espaciado se desvía. Prueba a bajar la velocidad hasta que los huecos se sientan iguales y luego vuelve a subirla."
           ]
@@ -561,12 +546,12 @@
       "drums": {
         "session_start_cold": {
           "neutral": [
-            "Listo cuando tú lo estés. Empezaré a seguir el bombo desde tu primer golpe.",
+            "Listo cuando tú lo estés. Empezaré a seguir tu tiempo desde tu primer golpe.",
             "Acomódate y empieza cuando quieras: captaré el timing desde el primer golpe.",
-            "Tómate tu tiempo para calentar las manos. Empezaré a escuchar cuando toques.",
+            "Tómate tu tiempo para calentar. Empezaré a escuchar cuando toques.",
             "Qué bien tenerte aquí. Empieza cuando sientas las baquetas listas.",
             "Cuando estés listo, toca la batería y empezaré a captar tu timing.",
-            "Sin prisa. Suéltate y toca cuando estés listo.",
+            "Sin prisa. Toca cuando estés listo.",
             "Listo cuando tú lo estés. Seguiré desde el primer pulso.",
             "Prepárate cuando quieras: te escucho desde tu primer golpe."
           ]
@@ -574,7 +559,7 @@
         "session_start_returning": {
           "neutral": [
             "Bienvenido de nuevo. La última sesión: {lastScore} a {lastBpm} BPM. A ver si el groove vuelve rápido.",
-            "Qué bien verte. Hiciste {lastScore} a {lastBpm} BPM la última vez: el bombo ya tiene una base.",
+            "Qué bien verte. Hiciste {lastScore} a {lastBpm} BPM la última vez: esa es tu base ahora.",
             "De vuelta a la batería. {lastScore} a {lastBpm} BPM la sesión pasada. Sigamos desde ahí.",
             "Bienvenido de nuevo: {lastScore} / {lastBpm} BPM la última vez. Listo cuando tú lo estés.",
             "Última sesión en la batería: {lastScore} a {lastBpm} BPM. Sigamos con eso.",
@@ -585,14 +570,14 @@
         },
         "accuracy_drop": {
           "correction": [
-            "El bombo se desvía. Engancha el pie derecho al clic antes de la caja.",
+            "Los golpes se desvían. Engancha el bombo al clic antes de añadir la caja.",
             "Los golpes se dispersan. Devuelve el bombo y la caja a la rejilla.",
-            "Para, cuenta un compás y reinicia solo con el pie.",
+            "Para, cuenta un compás y reinicia solo con el bombo.",
             "Retrocede a solo bombo y hi-hat durante un compás y luego añade la caja.",
-            "Baja la velocidad. Toca solo el pie en cada clic durante cuatro compases.",
+            "Baja la velocidad. Toca solo el bombo en cada clic durante cuatro compases.",
             "El patrón se está deshaciendo. Deja todo menos el bombo y luego ve añadiendo el resto.",
-            "Para toda la batería. Un compás solo con el clic y luego entra con el pie.",
-            "Manos y pies han perdido la sincronía. Reinicia en el siguiente tiempo fuerte."
+            "Para toda la batería. Un compás solo con el clic y luego entra con el bombo.",
+            "Los golpes se dispersan alrededor del clic. Reinicia en el siguiente tiempo fuerte."
           ]
         },
         "rushing_trend": {
@@ -602,14 +587,14 @@
             "El pulso se va acelerando. Toca el contratiempo un poco más tarde de lo que parece correcto."
           ],
           "correction": [
-            "La mano derecha va por delante del bombo: échala hacia atrás.",
-            "La caja se apresura. Cuenta las semicorcheas intermedias y coloca el pulso 2 justo en el clic.",
-            "Estás empujando el clic. Frena la mano derecha; el pie la seguirá.",
-            "El hi-hat va empujando hacia delante. Relaja la mano derecha y deja que el clic marque el ritmo.",
-            "La caja va a toda prisa. Entra con calma en el groove y déjalo respirar.",
+            "Estás cayendo por delante del clic. Échalo hacia atrás.",
+            "Te estás apresurando. Cuenta las semicorcheas intermedias y coloca el pulso 2 justo en el clic.",
+            "Estás empujando el clic. Deja que él lleve el groove.",
+            "Los golpes van empujando hacia delante. Deja que el clic marque el ritmo.",
+            "El groove va a toda prisa. Frena con calma y déjalo respirar.",
             "Baja unos BPM. Haz que el bombo y la caja caigan EN el clic antes de volver a subir.",
             "Las baquetas van por delante. Contenlas: deja que el metrónomo llegue primero.",
-            "Pausa la batería. Marca el clic solo con el pie durante un compás y luego suma las manos."
+            "Pausa la batería. Toca solo el bombo con el clic durante un compás y luego suma el resto."
           ]
         },
         "dragging_trend": {
@@ -619,34 +604,34 @@
             "Vas un poco detrás. Toca la caja donde crees que está, no después."
           ],
           "correction": [
-            "La mano derecha se queda atrás respecto al bombo: inclínate hacia el hi-hat.",
-            "La caja se arrastra. Adelanta un poco los pulsos 2 y 4, no esperes al clic.",
+            "Estás cayendo detrás del clic. Inclínate hacia el siguiente pulso.",
+            "Te estás arrastrando. Adelanta un poco los pulsos 2 y 4, no esperes al clic.",
             "Empuja el hi-hat hacia delante; el bombo debe caer EN el clic, no después.",
             "El ataque de las baquetas es pesado. Levántalas antes: encuentra el clic por arriba.",
             "El contratiempo llega tarde. Empuja los pulsos 2 y 4 hacia delante.",
-            "El hi-hat va detrás. Entra antes y toca con más rebote.",
+            "Vas detrás del clic. Entra antes y toca con más rebote.",
             "Baja el tempo y toca con más impulso. El arrastre se irá cuando se sienta fácil.",
             "Las baquetas caen tarde. Imagina que el clic suena un pelo antes de lo que suena."
           ]
         },
         "personal_best_streak": {
           "encouragement": [
-            "Bombo y caja clavados.",
+            "Groove clavado.",
             "En el pocket. Quédate.",
             "La racha continúa: quédate ahí.",
-            "Las extremidades se entienden. Mantenlo.",
+            "La batería está clavada. Mantenlo.",
             "Sí. No cambies nada.",
             "Ese es el groove. Siéntate en él.",
             "Ajustado. Sigue.",
-            "Pies y manos sincronizados. Aguanta."
+            "Clavado al clic. Aguanta."
           ]
         },
         "new_band_locked": {
           "encouragement": [
-            "Banda de {bpmLow}–{bpmHigh} BPM sostenida: la relación entre bombo y caja está fijada.",
+            "Banda de {bpmLow}–{bpmHigh} BPM sostenida: el groove está clavado al clic.",
             "El pocket aguanta a {bpmLow}–{bpmHigh} BPM.",
             "Sostenido a {bpmLow}–{bpmHigh} BPM: ese es el nuevo suelo.",
-            "Mantuviste {bpmLow}–{bpmHigh} BPM limpio. Pie y manos se entienden.",
+            "Mantuviste {bpmLow}–{bpmHigh} BPM limpio. El groove está asentado.",
             "Groove fijado a {bpmLow}–{bpmHigh} BPM. No lo pierdas.",
             "{bpmLow}–{bpmHigh} BPM dominados. Quédate aquí.",
             "La batería se porta bien a {bpmLow}–{bpmHigh} BPM. Nueva base.",
@@ -656,12 +641,12 @@
         "recovery": {
           "encouragement": [
             "El groove ha vuelto. Quédate aquí.",
-            "Vuelve la sincronía entre bombo y caja. Mantenla.",
-            "Las extremidades se vuelven a entender: mantenlo.",
+            "Vuelve el enganche con el clic. Mantenlo.",
+            "El groove vuelve a estar en el clic. Mantenlo.",
             "Recuperaste el groove. No cambies nada.",
             "Pocket recuperado. Siéntate en él.",
-            "Pie y manos vuelven a estar sincronizados. Aguanta.",
-            "De vuelta en el asiento. Mantente suelto.",
+            "De vuelta en el clic. Aguanta.",
+            "De vuelta en el asiento. Quédate ahí.",
             "Cogiste el desliz antes de que se desbocara. Bien."
           ]
         },
@@ -669,47 +654,25 @@
           "encouragement": [
             "De vuelta en el pocket.",
             "El groove ha vuelto. Mantenlo.",
-            "Bombo y caja fijados: quédate ahí."
-          ]
-        },
-        "fatigue": {
-          "encouragement": [
-            "Los golpes se van descolocando al mismo tempo. Baquetas abajo un momento y vuelve.",
-            "La calidad se desvía: levántate de la banqueta 60 segundos.",
-            "Los golpes pierden precisión con el mismo tempo. Pausa breve y vuelves.",
-            "¿Quieres una pausa? Deja las baquetas y vuelve.",
-            "Los fallos suben a este tempo. Aléjate de la batería un minuto.",
-            "La precisión se va resbalando: descanso rápido y sigue.",
-            "La precisión baja a un mismo tempo. Descanso breve.",
-            "Baquetas fuera un momento si quieres, y luego empieza de nuevo."
-          ],
-          "correction": [
-            "La precisión sigue bajando a este tempo. Para ya, baquetas fuera, 90 segundos de descanso.",
-            "Las puntuaciones están por debajo de tu mejor nivel: baquetas fuera, da una vuelta y luego vuelve a evaluar.",
-            "Los golpes siguen perdiendo precisión a este tempo. 90 segundos de pausa y vuelve.",
-            "Los fallos suben en un mismo tempo. Para, baquetas abajo y dos minutos de descanso.",
-            "Para si algo duele. En cualquier caso, descanso de verdad ahora.",
-            "Deja de tocar. Aléjate de la batería un par de minutos.",
-            "Baquetas fuera. Dos minutos de descanso y vuelve cuando quieras.",
-            "Parada total. Dos minutos de descanso antes de volver."
+            "Clavado al clic: quédate ahí."
           ]
         },
         "tempo_milestone": {
           "encouragement": [
             "A {bpmLow} BPM: quédate aquí hasta que el bombo sea automático. No subas todavía.",
-            "Hito de {bpmLow} BPM. Asegúrate de que ambos pies suenan limpios antes de subir.",
+            "Hito de {bpmLow} BPM. Asegúrate de que suena limpio antes de subir.",
             "Nueva banda: {bpmLow}-{bpmHigh}. Toca un golpe por pulso al clic antes de subir.",
             "{bpmLow} BPM es nuevo. Fija el bombo en cada clic antes de añadir fills.",
             "Aparca en {bpmLow} BPM. El siguiente salto llega tras un minuto limpio.",
             "Llegaste a {bpmLow} BPM: ahora construye un par de compases limpios antes de subir más.",
-            "{bpmLow}-{bpmHigh} BPM es nuevo del todo. Quédate plano y deja que las extremidades lo alcancen.",
+            "{bpmLow}-{bpmHigh} BPM es nuevo del todo. Quédate plano un rato antes de subir.",
             "Gánate {bpmLow} BPM antes de perseguir más. Mantenlo hasta que se sienta fácil."
           ]
         },
         "check_in": {
           "neutral": [
             "Tramo largo en la batería: ¿trabajas algo concreto?",
-            "Más de cinco minutos. ¿Quieres que señale el bombo, el hi-hat o ambos?",
+            "Más de cinco minutos. ¿Quieres que escuche algo en concreto?",
             "Llevas un buen rato metido en el pocket. Dime qué quieres después.",
             "Buena pasada en la batería. ¿Quieres comentarios más precisos sobre algo?",
             "Llevas un rato en esto. ¿Hay algo concreto que quieras que escuche?",
@@ -721,8 +684,8 @@
         "ramp_complete": {
           "neutral": [
             "Rampa completada: de {startBpm} a {endBpm} en la batería. Buena subida.",
-            "Llegaste a {endBpm} BPM. El bombo sostuvo la rampa desde {startBpm}.",
-            "Rampa terminada. {startBpm} → {endBpm} BPM: las extremidades se mantuvieron fijas.",
+            "Llegaste a {endBpm} BPM. La rampa desde {startBpm} está completa.",
+            "Rampa terminada. {startBpm} → {endBpm} BPM.",
             "Objetivo alcanzado: {endBpm} BPM. Lo llevaste desde {startBpm} en la batería."
           ]
         },
@@ -836,9 +799,9 @@
             "Listo cuando tú lo estés. Empezaré a seguirte desde tu primera púa.",
             "Entra en calor y dale a reproducir cuando quieras: empezaré a escuchar.",
             "Ponte cómodo, tómate tu tiempo y toca cuando estés listo.",
-            "Qué bien tenerte aquí. Empieza cuando la mano de la púa esté suelta.",
+            "Qué bien tenerte aquí. Empieza cuando estés listo.",
             "Cuando estés listo, toca y empezaré a captar tu timing.",
-            "Sin prisa. Suelta la mano de la púa y empieza cuando quieras.",
+            "Sin prisa. Prepara tu sonido y empieza cuando quieras.",
             "Listo cuando tú lo estés. Te sigo desde la primera nota.",
             "Prepárate cuando quieras: te escucho desde tu primera púa."
           ]
@@ -857,7 +820,7 @@
         },
         "accuracy_drop": {
           "correction": [
-            "La mano de la púa pierde la rejilla. Apoya la palma en el puente.",
+            "Las notas pierden la rejilla. Baja la velocidad y engancha cada una al clic.",
             "Los golpes se dispersan. Baja la velocidad del patrón de picado y acentúa el pulso 1.",
             "Apaga las cuerdas y pica abajo-arriba al clic durante un compás; luego vuelve a entrar.",
             "Para, toca solo una cuerda al aire al clic durante cuatro pulsos y luego añade el riff de nuevo.",
@@ -869,18 +832,18 @@
         },
         "rushing_trend": {
           "neutral": [
-            "La mano de la púa cae antes del clic. Déjala esperar.",
+            "Las notas caen antes del clic. Deja que venga a ti.",
             "Vas un poco por delante: oye el clic y luego pica.",
             "Las notas llegan pronto. Siéntate más atrás en cada pulso."
           ],
           "correction": [
             "Las púas hacia abajo van por delante: coloca las púas hacia arriba justo en el clic.",
-            "La mano de la púa va acelerada. Deja que el metrónomo guíe cada púa hacia abajo.",
+            "Te estás apresurando. Deja que el metrónomo guíe cada púa hacia abajo.",
             "Cuenta las corcheas intermedias y siente el hueco entre cada clic.",
             "Baja el tempo cinco BPM y deja que el clic te saque cada nota.",
             "Haz una pausa de un compás. Oye el clic y entra justo en el pulso 1.",
-            "Deja la mano derecha en el regazo, respira y vuelve a tocar.",
-            "Las manos van a toda prisa. Apaga las cuerdas y marca el clic con la púa durante un compás primero.",
+            "Para un compás, escucha el clic y vuelve a tocar.",
+            "Vas corriendo delante del clic. Apaga las cuerdas y marca el clic con la púa durante un compás primero.",
             "Deja de intentar empujar al metrónomo. Deja que él te lleve durante un compás entero."
           ]
         },
@@ -892,12 +855,12 @@
           ],
           "correction": [
             "Las púas hacia arriba se retrasan: encuentra el clic en la púa hacia abajo.",
-            "La mano de la púa se arrastra. Toca con el clic, no lo esperes.",
+            "Te estás arrastrando. Toca con el clic, no lo esperes.",
             "Deja que la púa guíe: sal al encuentro de cada nota en vez de alcanzarla.",
             "Cada nota cae tarde. Apunta al borde delantero de cada clic.",
             "Baja un poco el tempo y toca con más impulso. El arrastre se va cuando se siente fácil.",
             "Imagina que el clic suena un pelo antes de lo que suena, y sal a su encuentro.",
-            "Para, respira y entra empujando ligeramente hacia delante.",
+            "Para, cuenta un compás y entra empujando ligeramente hacia delante.",
             "La púa se engancha: afloja la presión y deja que fluya."
           ]
         },
@@ -906,7 +869,7 @@
             "El picado está clavado: sigue.",
             "Racha limpia en marcha. Quédate ahí.",
             "La racha aguanta: no cambies nada.",
-            "La mano derecha está en el pocket. Mantén.",
+            "El riff está en el pocket. Mantén.",
             "Esa es la sensación: consérvala.",
             "El ataque de la púa es parejo. Sí.",
             "Apretado y limpio. No aceleres todavía.",
@@ -915,8 +878,8 @@
         },
         "new_band_locked": {
           "encouragement": [
-            "Banda de {bpmLow}–{bpmHigh} BPM sostenida: la mano de la púa está clavada.",
-            "El pocket de la mano de la púa aguanta a {bpmLow}–{bpmHigh} BPM.",
+            "Banda de {bpmLow}–{bpmHigh} BPM sostenida: clavado al clic.",
+            "El pocket aguanta a {bpmLow}–{bpmHigh} BPM en el riff.",
             "Sostenido a {bpmLow}–{bpmHigh} BPM: nuevo suelo para este riff.",
             "Mantuviste {bpmLow}–{bpmHigh} BPM limpio. El ataque de la púa se ha asentado.",
             "Fijado a {bpmLow}–{bpmHigh} BPM. Nueva base para esta parte.",
@@ -927,12 +890,12 @@
         },
         "recovery": {
           "encouragement": [
-            "La mano de la púa ha vuelto: mantenla.",
-            "Lo recuperaste. Sigue suelto.",
+            "De vuelta en el clic: mantenlo.",
+            "Lo recuperaste. Sigue con ello.",
             "Recuperado: conserva esta sensación.",
             "Sentiste el desliz y lo recuperaste. Eso es la habilidad.",
-            "La mano derecha se ha resincronizado. No cambies nada.",
-            "De vuelta tras el bajón. Sigue relajado.",
+            "De nuevo sincronizado con el clic. No cambies nada.",
+            "De vuelta tras el bajón. Mantenlo ahí.",
             "Pocket recuperado. Siéntate en él.",
             "Atrapaste la deriva. Mantén justo esta sensación."
           ]
@@ -944,34 +907,12 @@
             "De vuelta en el clic. Consérvalo."
           ]
         },
-        "fatigue": {
-          "encouragement": [
-            "La precisión baja a un mismo tempo. Pausa corta y vuelves a entrar.",
-            "Llevas unos minutos perdiendo precisión. Pausa rápida y vuelve a entrar.",
-            "Se cuelan los fallos a este tempo: deja la guitarra 60 segundos.",
-            "Rato largo a un mismo tempo. Pausa y retoma.",
-            "Los fallos suben a este tempo. Descanso breve.",
-            "¿Quieres una pausa corta? Luego sigue tocando.",
-            "Las puntuaciones bajan a un mismo tempo: pausa corta y continúa.",
-            "Un descanso de 30 segundos es una opción, y luego a ello."
-          ],
-          "correction": [
-            "La precisión ha ido bajando al mismo tempo: para, guitarra abajo 90 segundos y vuelve a comprobarlo.",
-            "Tus puntuaciones están por debajo de tu mejor nivel: guitarra abajo un minuto y vuelve a entrar.",
-            "La precisión sigue bajando a este tempo. 90 segundos sin tocar las cuerdas.",
-            "Los fallos siguen subiendo a este tempo. Deja la guitarra y dos minutos de descanso.",
-            "Descanso de verdad: la guitarra en el soporte y date un paseo.",
-            "Las puntuaciones siguen bajando. 90 segundos como mínimo y luego vuelve a evaluar.",
-            "Para aquí. Dos minutos lejos de la guitarra y luego vuelves a ella.",
-            "Parada total aquí, y para en cualquier momento si algo duele."
-          ]
-        },
         "tempo_milestone": {
           "encouragement": [
             "A {bpmLow} BPM: asegúrate de que las púas hacia arriba suenan tan fuertes como las de abajo antes de empujar.",
             "Hito de {bpmLow} BPM. Mantén esto hasta que el ataque de la púa sea parejo.",
             "Nueva banda: {bpmLow}-{bpmHigh}. Pica abajo-arriba sobre una sola cuerda al aire antes de subir.",
-            "{bpmLow} BPM es reciente. Quédate plano y deja que la mano derecha se asiente.",
+            "{bpmLow} BPM es nuevo. Quédate plano y deja que se asiente.",
             "Aparca en {bpmLow} BPM. El siguiente salto llega tras un minuto limpio.",
             "Gánate {bpmLow} BPM antes de buscar más. Mantenlo hasta que resulte aburrido.",
             "Llegaste a {bpmLow} BPM: ahora construye un par de compases limpios antes de subir más.",
@@ -993,7 +934,7 @@
         "ramp_complete": {
           "neutral": [
             "Llegaste a {endBpm}. Buena rampa desde {startBpm}: el ataque de la púa se mantuvo parejo.",
-            "Rampa terminada: de {startBpm} a {endBpm}. La mano de la púa aguantó la subida.",
+            "Rampa terminada: de {startBpm} a {endBpm}.",
             "Objetivo alcanzado: {endBpm} BPM. Picaste toda la rampa desde {startBpm}.",
             "{endBpm} BPM alcanzados. Rampa desde {startBpm} completada: picado limpio."
           ]
@@ -1052,7 +993,7 @@
         "ic_spacing_drift": {
           "neutral": [
             "La colocación de tus notas es sólida, pero el espacio entre ellas sigue vagando. Prueba a contar las subdivisiones en voz alta mientras picas.",
-            "En el pulso, bien, pero el hueco entre púas es desigual. Marca cada subdivisión con el pie para fijar el espaciado.",
+            "En el pulso, bien, pero el hueco entre púas es desigual. Cuenta cada subdivisión para fijar el espaciado.",
             "El timing del pulso está ahí, pero el espacio entre notas va cambiando. Cuenta semicorcheas en voz alta mientras tocas y deja que tu boca marque la rejilla.",
             "La colocación está fijada, el espaciado se desvía. Baja la velocidad del riff hasta que los huecos se sientan iguales y luego vuelve a subirla."
           ]
@@ -1108,9 +1049,9 @@
             "Listo cuando tú lo estés. Empezaré a seguirte desde tu primer rasgueo.",
             "Acomódate y empieza cuando quieras: escucharé desde la primera nota.",
             "Rasguea unos acordes al aire y toca cuando estés listo.",
-            "Qué bien tenerte aquí. Empieza cuando la mano del rasgueo esté suelta.",
+            "Qué bien tenerte aquí. Empieza cuando estés listo.",
             "Cuando estés listo, toca y empezaré a captar tu timing.",
-            "Sin prisa. Suelta el brazo del rasgueo y luego empieza.",
+            "Sin prisa. Acomódate y luego empieza.",
             "Listo cuando tú lo estés. Te sigo desde el primer rasgueo.",
             "Prepárate y empieza cuando quieras: te escucho."
           ]
@@ -1129,47 +1070,47 @@
         },
         "accuracy_drop": {
           "correction": [
-            "La mano del rasgueo pierde la rejilla. Fíjate primero en el tiempo fuerte.",
+            "Los rasgueos pierden la rejilla. Fíjate primero en el tiempo fuerte.",
             "Los golpes se dispersan. Suaviza el rasgueo y acentúa el tiempo fuerte.",
             "Solo rasgueos hacia abajo en cuerdas al aire al clic y luego vuelve a entrar.",
             "Para, toca un solo acorde en cada clic durante un compás y luego añade el patrón.",
             "Deja el patrón. Un rasgueo hacia abajo por clic durante cuatro pulsos y luego vuelve a añadir capas.",
             "Baja la velocidad. Saca limpio un acorde por clic antes de añadir los rasgueos hacia arriba.",
-            "Haz una pausa y respira. Encuentra el clic y empieza de nuevo.",
+            "Haz una pausa de un compás. Encuentra el clic y empieza de nuevo.",
             "Baja el tempo cinco BPM y tócalo limpio."
           ]
         },
         "rushing_trend": {
           "neutral": [
             "El rasgueo hacia abajo llega antes del clic. Déjalo esperar.",
-            "El brazo del rasgueo va un poco por delante: oye el clic y luego muévete.",
+            "Los rasgueos van un poco por delante: oye el clic y luego rasguea.",
             "Vas un pelo pronto. Deja que el clic te saque el rasgueo."
           ],
           "correction": [
-            "El brazo del rasgueo va por delante: coloca el rasgueo hacia abajo justo en el clic.",
-            "La mano del rasgueo va acelerada. Deja que el clic lleve el rasgueo.",
+            "Los rasgueos caen pronto. Coloca el rasgueo hacia abajo justo en el clic.",
+            "El rasgueo se apresura. Deja que el clic lo lleve.",
             "Cuenta los intermedios: siente el hueco entre cada clic.",
             "Baja el tempo cinco BPM y deja que el clic te saque cada rasgueo.",
             "Haz una pausa de un compás. Oye el clic y entra en el pulso 1.",
-            "Deja caer el brazo del rasgueo a tu costado, respira y empieza de nuevo.",
-            "Las manos van a toda prisa. Apaga las cuerdas y marca el clic con la púa durante un compás.",
+            "Para un compás, escucha el clic y empieza de nuevo.",
+            "Vas corriendo delante del clic. Apaga las cuerdas y marca el clic con la púa durante un compás.",
             "Deja de intentar empujar al metrónomo. Deja que él te lleve durante un compás entero."
           ]
         },
         "dragging_trend": {
           "neutral": [
             "El rasgueo cae detrás del clic. Tráelo hacia delante.",
-            "El brazo del rasgueo va rezagado: empieza el golpe un poco antes.",
+            "Los rasgueos van rezagados: empieza cada uno un poco antes.",
             "Te quedas tarde. Apunta el rasgueo hacia abajo al frente del clic."
           ],
           "correction": [
             "El rasgueo se retrasa: encuentra el clic en el golpe hacia abajo.",
-            "La mano del rasgueo se arrastra. Toca con el clic; no lo esperes.",
+            "El rasgueo se arrastra. Toca con el clic; no lo esperes.",
             "Dale más impulso al rasgueo y encuentra el clic en el golpe hacia abajo.",
             "Cada rasgueo cae tarde. Apunta al borde delantero de cada clic.",
             "Baja el tempo y toca con más impulso. El arrastre se irá cuando se sienta fácil.",
             "Imagina que el clic suena un pelo antes de lo que suena, y sal a su encuentro.",
-            "Para, respira y entra empujando ligeramente hacia delante.",
+            "Para, cuenta un compás y entra empujando ligeramente hacia delante.",
             "El rasgueo se engancha: afloja y deja que fluya."
           ]
         },
@@ -1178,7 +1119,7 @@
             "El rasgueo está clavado: sigue.",
             "Buen groove. Quédate.",
             "La racha aguanta: quédate ahí.",
-            "La mano derecha en el pocket. Mantén.",
+            "El rasgueo está en el pocket. Mantén.",
             "Esa es la sensación: consérvala.",
             "El equilibrio abajo-arriba es el correcto. Sí.",
             "Apretado y parejo. No aceleres todavía.",
@@ -1200,11 +1141,11 @@
         "recovery": {
           "encouragement": [
             "El rasgueo vuelve a la rejilla. Mantenlo.",
-            "Recuperaste el patrón. Sigue suelto.",
+            "Recuperaste el patrón. Sigue con ello.",
             "Recuperado: conserva esta sensación.",
             "Sentiste el desliz y lo recuperaste. Eso es la habilidad.",
-            "La mano derecha se ha resincronizado. No cambies nada.",
-            "De vuelta tras el bajón. Sigue suelto.",
+            "De nuevo sincronizado con el clic. No cambies nada.",
+            "De vuelta tras el bajón. Mantenlo ahí.",
             "El patrón vuelve a estar limpio. Siéntate en esto.",
             "Atrapaste la deriva. Mantén justo esta sensación."
           ]
@@ -1214,28 +1155,6 @@
             "De nuevo en el camino.",
             "El rasgueo vuelve a estar limpio. Mantenlo.",
             "Lo recuperaste. Quédate ahí."
-          ]
-        },
-        "fatigue": {
-          "encouragement": [
-            "Los rasgueos pierden precisión a un mismo tempo. Pausa corta y vuelves a entrar.",
-            "La precisión se va resbalando a este tempo. Descanso rápido y vuelve a entrar.",
-            "Se cuelan los fallos en el rasgueo: guitarra abajo durante 60 segundos.",
-            "Llevas un rato rasgueando a un mismo tempo. Pausa y continúa.",
-            "Los fallos suben a este tempo. Descanso breve.",
-            "¿Quieres una pausa corta? Luego sigue tocando.",
-            "Las puntuaciones bajan a un mismo tempo: pausa corta y continúa.",
-            "Tómate 30 segundos si los quieres, y vuelve a ello."
-          ],
-          "correction": [
-            "Los rasgueos siguen resbalando a este tempo: para y deja las cuerdas 90 segundos.",
-            "Tus puntuaciones están por debajo de tu mejor nivel: deja la guitarra un minuto y vuelve.",
-            "Las puntuaciones siguen bajando a un mismo tempo. Para, descansa y reinicia.",
-            "Los fallos siguen subiendo a este tempo. Deja la guitarra y descansa dos minutos.",
-            "Descanso de verdad: la guitarra en el soporte y date un paseo.",
-            "La precisión sigue bajando. 90 segundos como mínimo y luego vuelve a evaluar.",
-            "Parada total. Dos minutos de pausa y continúa cuando estés listo.",
-            "Para aquí y haz una pausa de verdad, y para en cualquier momento si algo duele."
           ]
         },
         "tempo_milestone": {
@@ -1287,7 +1206,7 @@
         "pace_coaching": {
           "neutral": [
             "{attemptCount} intentos a {bpm} y no termina de asentarse. Prueba {suggestedBpm} durante dos sesiones y luego lo revisas.",
-            "Techo confirmado a {bpm}: baja a {suggestedBpm} y deja que la mano que pisa las cuerdas te alcance."
+            "Techo confirmado a {bpm}: baja a {suggestedBpm} y vuelve a construirlo desde ahí."
           ]
         },
         "grid_lost": {
@@ -1309,7 +1228,7 @@
             "Tu rasgueo se separó del clic. Para y vuelve a entrar en el tiempo fuerte.",
             "Se perdió el seguimiento de la rejilla: deja correr el clic un compás y vuelve a rasguear.",
             "Te saliste del tempo ahí. Apaga las cuerdas y vuelve a engancharte al clic.",
-            "El patrón de rasgueo se alejó de la rejilla. Respira y vuelve a entrar limpio."
+            "El patrón de rasgueo se alejó de la rejilla. Cuenta un compás y vuelve a entrar limpio."
           ]
         },
         "low_completeness": {
@@ -1323,7 +1242,7 @@
         "ic_spacing_drift": {
           "neutral": [
             "Tu rasgueo cae bien en el pulso, pero el espacio entre golpes sigue cambiando. Prueba a contar las subdivisiones en voz alta mientras rasgueas.",
-            "En el pulso de forma constante, pero el hueco entre rasgueos es desigual. Marca cada subdivisión con el pie para fijar el espaciado.",
+            "En el pulso de forma constante, pero el hueco entre rasgueos es desigual. Cuenta cada subdivisión para fijar el espaciado.",
             "La colocación en el pulso es sólida, pero el espaciado entre rasgueos va vagando. Cuenta las subdivisiones en voz alta y deja que tu voz mantenga el patrón parejo.",
             "Buena colocación en el pulso, pero el espacio entre rasgueos se desvía. Baja la velocidad del patrón hasta que los huecos se sientan iguales y luego vuelve a subirla."
           ]
@@ -1378,10 +1297,10 @@
           "neutral": [
             "Listo cuando tú lo estés. Empezaré a seguirte desde tu primera nota pulsada.",
             "Entra en calor y empieza cuando quieras: escucharé desde la primera nota.",
-            "Suelta la mano que pulsa y toca cuando estés listo.",
-            "Qué bien tenerte aquí. Empieza cuando los dedos estén sueltos.",
+            "Acomódate y toca cuando estés listo.",
+            "Qué bien tenerte aquí. Empieza cuando estés listo.",
             "Cuando estés listo, toca y empezaré a captar tu timing.",
-            "Sin prisa. Suelta la mano derecha y empieza cuando quieras.",
+            "Sin prisa. Empieza cuando estés listo.",
             "Listo cuando tú lo estés. Te sigo desde la primera pulsación.",
             "Prepárate cuando quieras: te escucho desde tu primera nota."
           ]
@@ -1400,7 +1319,7 @@
         },
         "accuracy_drop": {
           "correction": [
-            "La mano derecha se aleja del bombo. Reinicia en el pulso 1.",
+            "Las notas se alejan del clic. Reinicia en el pulso 1.",
             "Los golpes se dispersan. Baja la velocidad de la digitación y engánchate al bombo.",
             "Para, toca solo las fundamentales al clic y luego añade la línea.",
             "Deja todo menos la fundamental y el clic durante un compás, y luego vuelve a la línea.",
@@ -1412,18 +1331,18 @@
         },
         "rushing_trend": {
           "neutral": [
-            "La mano que pulsa llega antes del clic. Deja que el clic venga a ti.",
+            "Las notas llegan antes del clic. Deja que el clic venga a ti.",
             "La línea se adelanta: sostén cada fundamental un momento más.",
             "Vas un poco pronto. Toca la nota donde está el clic, no antes."
           ],
           "correction": [
-            "La mano que pulsa va por delante del bombo: contenla.",
-            "La mano derecha va acelerada. Siéntate más atrás del pulso con el baterista.",
+            "Las notas caen por delante del clic: contenlas.",
+            "Te estás apresurando. Siéntate atrás en el pulso.",
             "Cuenta los intermedios: coloca cada pulsación justo en el clic, no antes.",
             "Baja el tempo cinco BPM y deja que el clic te saque cada nota.",
-            "Echa atrás la mano derecha. El bombo debe caer primero y luego tu nota.",
+            "Echa atrás. Pon cada nota en el clic, no antes.",
             "Para, cuenta despacio para entrar y luego toca justo encima del clic.",
-            "Las manos van a toda prisa. Apaga las cuerdas y marca el clic con un dedo primero.",
+            "Vas corriendo delante del clic. Apaga las cuerdas y marca el clic durante un compás primero.",
             "Haz una pausa de un compás. Oye el clic y entra en el pulso 1."
           ]
         },
@@ -1435,13 +1354,13 @@
           ],
           "correction": [
             "Las pulsaciones se retrasan respecto al bombo: empuja ligeramente dentro de cada nota.",
-            "La mano derecha se arrastra. Toca con el clic; no esperes a que caiga el bombo.",
-            "Levanta antes el dedo que pulsa: sal al encuentro del clic en el frente de la nota.",
+            "Te estás arrastrando. Toca con el clic; no lo esperes.",
+            "Empieza cada nota antes: sal al encuentro del clic en el frente de la nota.",
             "Cada nota cae tarde. Apunta al borde delantero de cada clic.",
             "Las notas caen tarde. Empieza cada nota un poco antes.",
             "Baja un poco el tempo y toca con más impulso. El arrastre se va.",
             "Imagina que el clic suena un pelo antes de lo que suena, y sal a su encuentro.",
-            "Para, respira y entra empujando ligeramente hacia delante."
+            "Para, cuenta un compás y entra empujando ligeramente hacia delante."
           ]
         },
         "personal_best_streak": {
@@ -1450,7 +1369,7 @@
             "Pocket. Quédate.",
             "La racha sigue: quédate ahí.",
             "Sí. No cambies nada.",
-            "La mano derecha en el pocket. Mantén.",
+            "La línea está en el pocket. Mantén.",
             "Bajo y clic son una sola cosa ahora. Consérvalo.",
             "Apretado. Siéntate en esto.",
             "Ese es el groove: quédate ahí."
@@ -1461,7 +1380,7 @@
             "Banda de {bpmLow}–{bpmHigh} BPM sostenida: el enganche bajo-bombo es sólido.",
             "El pocket de las fundamentales aguanta a {bpmLow}–{bpmHigh} BPM.",
             "Sostenido a {bpmLow}–{bpmHigh} BPM: nuevo suelo para este groove.",
-            "Mantuviste {bpmLow}–{bpmHigh} BPM limpio. La mano derecha se ha asentado.",
+            "Mantuviste {bpmLow}–{bpmHigh} BPM limpio. La línea se ha asentado.",
             "Fijado a {bpmLow}–{bpmHigh} BPM. No bajes de ahí.",
             "{bpmLow}–{bpmHigh} BPM dominados. Nueva base.",
             "Bajo y clic juntos a {bpmLow}–{bpmHigh} BPM. Sólido.",
@@ -1473,9 +1392,9 @@
             "De vuelta en el pocket. Quédate.",
             "Recuperaste la línea. Mantenla.",
             "Enganche bajo-bombo recuperado. Consérvalo.",
-            "La mano derecha se ha resincronizado. No cambies nada.",
+            "De nuevo sincronizado con el clic. No cambies nada.",
             "Atrapaste el desliz. Siéntate en esto.",
-            "El pocket ha vuelto. Sigue suelto.",
+            "El pocket ha vuelto. Quédate ahí.",
             "La recuperación es limpia. Mantén justo esta sensación.",
             "Lo trajiste a casa. Quédate ahí un minuto."
           ]
@@ -1485,28 +1404,6 @@
             "El groove ha vuelto.",
             "Enganche bajo-bombo: mantenlo.",
             "De vuelta en el pocket. Quédate."
-          ]
-        },
-        "fatigue": {
-          "encouragement": [
-            "Las notas pierden precisión a un mismo tempo. Pausa rápida y vuelves a entrar.",
-            "Los fallos suben a este tempo. Deja el bajo 60 segundos.",
-            "Las notas se van descolocando al mismo tempo. Pausa breve y vuelve a entrar.",
-            "¿Quieres un momento? Tómalo y continúa.",
-            "La precisión baja a un mismo tempo. Pausa corta y retoma.",
-            "Rato largo a un mismo tempo. Pausa corta y continúa.",
-            "Las puntuaciones bajan a este tempo. Descanso rápido.",
-            "Tómate 30 segundos si los quieres, y vuelve a ello."
-          ],
-          "correction": [
-            "La precisión sigue bajando a este tempo: para, 90 segundos de descanso y vuelve a evaluar.",
-            "Las puntuaciones están por debajo de tu mejor nivel: deja el bajo un minuto y vuelve a entrar.",
-            "Para ya. Los fallos siguen subiendo al mismo tempo.",
-            "Los fallos siguen subiendo a un mismo tempo. Deja el bajo y descansa dos minutos.",
-            "Descanso de verdad: el bajo en el soporte y date un paseo.",
-            "La precisión sigue bajando. 90 segundos como mínimo y luego vuelve a evaluar.",
-            "Parada total. Dos minutos sin el bajo antes de continuar.",
-            "Haz ahora una pausa de verdad, y para si algo duele."
           ]
         },
         "tempo_milestone": {
@@ -1569,8 +1466,8 @@
         },
         "muddy_hits": {
           "neutral": [
-            "Tocas todas las notas, pero la señal es suave: mete más la mano que pulsa.",
-            "Buena cobertura, pero el ataque es flojo. Más presión del dedo en cada pulsación.",
+            "Tocas todas las notas, pero la señal es suave. Prueba a pulsar un poco más fuerte.",
+            "Buena cobertura, pero las notas suenan suaves. Pulsa cada una un poco más fuerte.",
             "Cada pulso está, solo que suave. Prueba a pulsar con más agresividad.",
             "Los pulsos suenan, pero el transitorio es débil: apóyate más fuerte en la cuerda."
           ]
@@ -1594,7 +1491,7 @@
         "ic_spacing_drift": {
           "neutral": [
             "Tus pulsaciones caen bien en el pulso, pero el espacio entre notas sigue cambiando. Prueba a contar las subdivisiones en voz alta mientras tocas.",
-            "La colocación en el pulso es sólida, pero el hueco entre pulsaciones es desigual. Marca cada subdivisión con el pie para fijar el espaciado de las notas.",
+            "La colocación en el pulso es sólida, pero el hueco entre pulsaciones es desigual. Cuenta cada subdivisión para fijar el espaciado de las notas.",
             "En el pulso de forma constante, pero el espaciado entre notas va vagando. Cuenta las subdivisiones en voz alta: deja que tu voz marque la rejilla.",
             "Buena colocación en el pulso, pero el espacio entre pulsaciones se desvía. Baja la velocidad de la línea hasta que los huecos se sientan iguales y luego vuelve a subirla."
           ]
@@ -1648,11 +1545,11 @@
         "session_start_cold": {
           "neutral": [
             "Listo cuando tú lo estés. Empezaré a seguirte desde tu primera nota.",
-            "Calienta las manos y toca cuando quieras: empezaré a escuchar.",
+            "Calienta y toca cuando quieras: empezaré a escuchar.",
             "Acomódate ante el teclado y empieza cuando estés listo.",
-            "Qué bien tenerte aquí. Empieza cuando sientas las manos sueltas.",
+            "Qué bien tenerte aquí. Empieza cuando estés listo.",
             "Cuando estés listo, toca y empezaré a captar tu timing.",
-            "Sin prisa. Deja que las manos entren en calor y empieza cuando quieras.",
+            "Sin prisa. Acomódate ante el teclado y empieza cuando quieras.",
             "Listo cuando tú lo estés. Seguiré desde la primera tecla.",
             "Acomódate y empieza cuando quieras: te escucho."
           ]
@@ -1671,81 +1568,81 @@
         },
         "accuracy_drop": {
           "correction": [
-            "Las manos se separan. Engancha primero la mano izquierda al clic.",
-            "Los golpes se dispersan. Baja la velocidad: la izquierda sola y luego añade la derecha.",
-            "Solo la mano izquierda al clic durante un compás y luego mete la derecha.",
-            "Para las dos manos. Toca el clic solo con la izquierda durante cuatro pulsos y luego suma la derecha.",
-            "Retrocede a una nota por clic con la mano izquierda y luego reconstruye la pieza.",
-            "Baja el tempo y toca las manos por separado antes de juntarlas.",
-            "Haz una pausa y respira. Encuentra el clic y empieza de nuevo.",
+            "Las notas se alejan del clic. Engancha primero las notas del bajo a él.",
+            "Los golpes se dispersan. Baja la velocidad: la línea del bajo sola y luego añade la melodía.",
+            "Solo las notas del bajo al clic durante un compás y luego mete la melodía.",
+            "Para. Toca solo las notas del bajo al clic durante cuatro pulsos y luego suma la melodía.",
+            "Retrocede a una nota del bajo por clic y luego reconstruye la pieza.",
+            "Baja el tempo y toca cada parte por separado antes de juntarlas.",
+            "Haz una pausa de un compás. Encuentra el clic y empieza de nuevo.",
             "Bájalo cinco BPM y tócalo limpio."
           ]
         },
         "rushing_trend": {
           "neutral": [
-            "Tus manos llegan antes que el clic. Deja que venga a ti.",
+            "Tus notas llegan antes que el clic. Deja que venga a ti.",
             "Vas un poco por delante: oye el clic y luego deja caer el acorde.",
-            "La mano derecha va guiando. Siéntate más atrás en cada pulso."
+            "Vas por delante del clic. Siéntate más atrás en cada pulso."
           ],
           "correction": [
-            "La mano derecha va por delante de la izquierda: cae con la nota del bajo justo en el clic.",
+            "Estás cayendo por delante del clic: cae con la nota del bajo justo en él.",
             "Te apresuras: siéntate más hondo en las teclas; deja que el clic tire de cada nota.",
             "Cuenta los intermedios: coloca cada nota donde cae el clic, no antes.",
             "Baja el tempo cinco BPM y deja que el clic saque cada nota de ti.",
             "Haz una pausa de un compás. Oye el clic y entra en el pulso 1.",
-            "Deja las manos en el regazo, respira y vuelve a empezar a tocar.",
-            "La mano derecha va a toda prisa. Toca primero solo la izquierda al clic durante un compás.",
+            "Para un compás, escucha el clic y vuelve a tocar.",
+            "Vas corriendo delante del clic. Toca primero solo las notas del bajo con él durante un compás.",
             "Deja de intentar empujar el metrónomo. Deja que él tire de ti durante un compás entero."
           ]
         },
         "dragging_trend": {
           "neutral": [
-            "Tus manos caen detrás del clic. Tráelas hacia delante.",
+            "Tus notas caen detrás del clic. Tráelas hacia delante.",
             "Te quedas tarde: empieza el acorde un pelo antes.",
-            "La mano izquierda va rezagada. Apunta al frente del pulso."
+            "Vas rezagado respecto al clic. Apunta al frente del pulso."
           ],
           "correction": [
-            "La mano izquierda se queda atrás: guía con el bajo, no con la melodía.",
-            "Te arrastras: guía el tiempo fuerte con la mano izquierda; no esperes al clic.",
+            "Te quedas atrás. Guía con el bajo, no con la melodía.",
+            "Te arrastras: guía el tiempo fuerte con la nota del bajo; no esperes al clic.",
             "Guía con el ataque: encuentra el clic en el frente de cada nota.",
             "Cada nota cae tarde. Apunta al borde delantero de cada clic.",
             "Baja el tempo y toca con más impulso. El arrastre se irá cuando se sienta fácil.",
             "Imagina que el clic suena un pelo antes de lo que suena y encuéntralo ahí.",
-            "Para, respira y entra empujando ligeramente hacia delante.",
+            "Para, cuenta un compás y entra empujando ligeramente hacia delante.",
             "Las notas caen detrás del clic. Apunta cada una un pelín antes."
           ]
         },
         "personal_best_streak": {
           "encouragement": [
-            "Manos fijadas. Quédate.",
-            "Ambas manos sincronizadas.",
+            "Clavado al clic. Quédate.",
+            "Sincronizado con el clic.",
             "La racha continúa: quédate ahí.",
-            "El enganche entre las dos manos es limpio. Aguanta.",
+            "Enganche limpio con el clic. Aguanta.",
             "Sí. No cambies nada.",
-            "Izquierda y derecha se entienden. Sigue.",
+            "Justo en el clic. Sigue.",
             "Ajustado. Quédate en esto.",
             "Con los ojos cerrados. Sigue."
           ]
         },
         "new_band_locked": {
           "encouragement": [
-            "Banda de {bpmLow}–{bpmHigh} BPM sostenida: las dos manos fijadas al clic.",
-            "El pocket de sincronía entre manos aguanta a {bpmLow}–{bpmHigh} BPM.",
+            "Banda de {bpmLow}–{bpmHigh} BPM sostenida: clavado al clic.",
+            "El pocket aguanta a {bpmLow}–{bpmHigh} BPM en el teclado.",
             "Sostenido a {bpmLow}–{bpmHigh} BPM: nuevo suelo para esta voz.",
-            "Mantuviste {bpmLow}–{bpmHigh} BPM limpio. Las dos manos están asentadas.",
+            "Mantuviste {bpmLow}–{bpmHigh} BPM limpio. La pieza está asentada.",
             "Fijado a {bpmLow}–{bpmHigh} BPM. Nueva base para esta pieza.",
             "{bpmLow}–{bpmHigh} BPM dominados. No bajes de ahí.",
-            "Sincronía entre manos estable a {bpmLow}–{bpmHigh} BPM.",
+            "Tiempo estable a {bpmLow}–{bpmHigh} BPM.",
             "Pocket sostenido a {bpmLow}–{bpmHigh} BPM durante un minuto entero."
           ]
         },
         "recovery": {
           "encouragement": [
-            "Las manos vuelven a estar sincronizadas. Mantenlo.",
-            "Vuelve el enganche entre las dos manos. No cambies nada.",
+            "De nuevo sincronizado con el clic. Mantenlo.",
+            "Vuelve el enganche. No cambies nada.",
             "Recuperado: mantenlo estable.",
             "Cogiste la deriva. Quédate en esto.",
-            "Izquierda y derecha vuelven a estar sincronizadas. Quédate ahí.",
+            "Resincronizado con el clic. Quédate ahí.",
             "De vuelta tras el bajón. No cambies nada.",
             "Pocket recuperado. Mantén exactamente esta sensación.",
             "Lo llevaste a buen puerto. Quédate ahí un minuto."
@@ -1754,38 +1651,16 @@
         "recovery_confirmed": {
           "encouragement": [
             "El toque vuelve a ser limpio.",
-            "Las manos vuelven a estar sincronizadas. Mantenlo.",
+            "De vuelta en el clic. Mantenlo.",
             "De vuelta en el teclado. Quédate."
-          ]
-        },
-        "fatigue": {
-          "encouragement": [
-            "La precisión baja a este tempo. Pausa corta y vuelves.",
-            "¿Quieres una pausa corta? Aléjate un momento del teclado.",
-            "Se cuelan los fallos a este tempo: 60 segundos fuera del teclado.",
-            "Las notas pierden precisión a un mismo tempo. Pausa rápida y sigue.",
-            "Los fallos suben a este tempo. Descanso breve.",
-            "Llevas un rato en el teclado. Pausa corta y toca.",
-            "Un descanso de 30 segundos es una opción, y luego a ello.",
-            "La precisión baja a un mismo tempo. Haz una pausa un momento y sigue tocando."
-          ],
-          "correction": [
-            "La precisión sigue bajando a este tempo: para, 90 segundos lejos del teclado.",
-            "Las puntuaciones están por debajo de tu mejor nivel: levántate de la banqueta un minuto y vuelve.",
-            "Las puntuaciones siguen bajando a este tempo. Para, descansa y reinicia.",
-            "Los fallos siguen subiendo a un mismo tempo. Dos minutos lejos del teclado.",
-            "Descanso de verdad: levántate, camina y luego vuelve.",
-            "La precisión sigue bajando. 90 segundos como mínimo y luego revisa.",
-            "Parada total. Dos minutos fuera del teclado antes de continuar.",
-            "Haz ahora una pausa de verdad, y para si algo duele."
           ]
         },
         "tempo_milestone": {
           "encouragement": [
-            "A {bpmLow} BPM: asegúrate de que la mano izquierda está firme como una roca antes de subir.",
-            "Hito de {bpmLow} BPM. Quédate aquí hasta que las dos manos sean independientes.",
-            "Nueva banda: {bpmLow}-{bpmHigh}. Primero las manos por separado y luego juntas.",
-            "{bpmLow} BPM es nuevo. Quédate plano hasta que las dos manos sean independientes.",
+            "A {bpmLow} BPM: asegúrate de que las notas del bajo están firmes como una roca antes de subir.",
+            "Hito de {bpmLow} BPM. Quédate aquí un rato antes de subir.",
+            "Nueva banda: {bpmLow}-{bpmHigh}. Primero cada parte por separado y luego juntas.",
+            "{bpmLow} BPM es nuevo. Quédate plano hasta que las dos partes suenen juntas.",
             "Aparca en {bpmLow} BPM. El siguiente salto llega tras un minuto limpio.",
             "Llegaste a {bpmLow} BPM: ahora construye un par de compases limpios antes de subir más.",
             "{bpmLow}-{bpmHigh} BPM es nuevo del todo. Mantenlo hasta que se sienta fácil.",
@@ -1806,9 +1681,9 @@
         },
         "ramp_complete": {
           "neutral": [
-            "Rampa completada: de {startBpm} a {endBpm} en el teclado. Las dos manos sostuvieron la subida.",
+            "Rampa completada: de {startBpm} a {endBpm} en el teclado.",
             "Llegaste a {endBpm} BPM. Tocaste toda la rampa desde {startBpm}.",
-            "Objetivo alcanzado: {endBpm} BPM. Rampa desde {startBpm} completada: las manos se mantuvieron fijas.",
+            "Objetivo alcanzado: {endBpm} BPM. Rampa desde {startBpm} completada.",
             "{endBpm} BPM alcanzados. Buena rampa desde {startBpm} en el teclado."
           ]
         },
@@ -1829,7 +1704,7 @@
         "pace_coaching": {
           "neutral": [
             "Techo del teclado a {bpm}: {attemptCount} intentos. Dos sesiones a {suggestedBpm} para consolidar.",
-            "{attemptCount} intentos a {bpm} y las manos no se asientan. Aparca en {suggestedBpm} y métetelo en el cuerpo."
+            "{attemptCount} sesiones en torno a {bpm} BPM han puntuado bajo. Aparca en {suggestedBpm} y afiánzalo."
           ]
         },
         "grid_lost": {
@@ -1840,7 +1715,7 @@
         },
         "muddy_hits": {
           "neutral": [
-            "Los pulsos están todos, pero el ataque es suave: prueba un peso de dedo más intencionado.",
+            "Los pulsos están todos, pero las notas suenan suaves. Prueba a tocarlas un poco más fuerte.",
             "Buena cobertura, pero las pulsaciones son suaves. Empuja las teclas con más intención.",
             "Cada pulso cae, pero en voz baja. Pon más peso en cada pulsación.",
             "Caes en todas las notas, pero la señal es débil: aumenta la velocidad hasta el fondo de la tecla."
@@ -1850,7 +1725,7 @@
           "neutral": [
             "Tu interpretación se alejó del clic. Haz una pausa y vuelve a entrar en el tiempo fuerte.",
             "Se perdió el seguimiento de la rejilla: deja correr el clic un compás y luego vuelve a entrar.",
-            "Te saliste del tempo ahí. Levanta las manos, encuentra el pulso y vuelve a entrar.",
+            "Te saliste del tempo ahí. Para, encuentra el pulso y vuelve a entrar.",
             "La frase se alejó de la rejilla. Espera un pulso y vuelve a engancharte al clic."
           ]
         },
@@ -1865,7 +1740,7 @@
         "ic_spacing_drift": {
           "neutral": [
             "La colocación de tus notas es sólida, pero el espacio entre pulsaciones sigue cambiando. Prueba a contar las subdivisiones en voz alta mientras tocas.",
-            "Bien en el pulso, pero el hueco entre notas es desigual. Marca el pie en cada subdivisión para fijar el espacio entre pulsaciones.",
+            "Bien en el pulso, pero el hueco entre notas es desigual. Cuenta cada subdivisión para fijar el espacio entre notas.",
             "La colocación en el pulso está ahí, pero el espacio entre notas va cambiando. Cuenta las subdivisiones en voz alta y deja que tu voz mantenga los huecos iguales.",
             "Buena colocación en el pulso, pero el espaciado entre notas se desvía. Baja la velocidad del pasaje hasta que los huecos se sientan iguales y luego vuelve a subirla."
           ]
@@ -1903,7 +1778,7 @@
         "boundary_signal_b": {
           "neutral": [
             "La pausa cerró ese segmento: {score}% a {bpm} BPM.",
-            "Tus manos se separaron del teclado el tiempo suficiente para terminarlo: {score}% a {bpm} BPM.",
+            "Paraste el tiempo suficiente para terminarlo: {score}% a {bpm} BPM.",
             "{score}% a {bpm} BPM registrado para ese tramo."
           ]
         },
