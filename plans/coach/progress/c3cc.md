@@ -77,4 +77,7 @@ prose off it writes no words of its own.
 
 ## Gates
 
-(filled below)
+- DGX, before the RTX run: vitest on the nine touched files 254/254 (job coach-c3cc-vitest), tsc 0 (coach-c3cc-tsc).
+- RTX at c3adb19b (`gates-rtx.sh --summary c3adb19b`), after `merge coach` (tc4 and inst1 in):
+  sync PASS; tsc PASS; vitest PASS 52,385 passed, 10 skipped; build PASS; layout (ask, ask-tools, ask-help,
+  coach-settings, firstrun, short-window, 2 shards) PASS 87 + 86.
