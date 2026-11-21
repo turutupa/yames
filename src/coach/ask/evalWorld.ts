@@ -23,7 +23,6 @@
 import type { MainView } from "../../containers/main-window/MainHeader";
 import { NEVER_ITEMS, type NeverItem } from "../../containers/coach/neverList";
 import type { PathsAt } from "../../containers/main-window/hooks/usePathsPlace";
-import type { Jam } from "../../jam/types";
 import type { Exercise, PathDoc, Step } from "../../paths/format";
 import type { TodayFocus } from "../../session/focus";
 import type { PlanStep, SessionPlan } from "../../session/planner";
@@ -268,7 +267,10 @@ function screenOf(s: Situation): CoachScreen {
 export function contextFor(situation: Situation, lang: string, paths: readonly PathDoc[], world?: WorldNames): CoachContext {
   const { path, step } = stepOf(paths, situation.path, situation.step);
   const jamsSaved = world?.jams ?? WORLD_JAMS;
-  const onScreen = situation.view === "jam" && world?.jamOnScreen !== undefined ? jamsSaved.indexOf(world.jamOnScreen) : -1;
+  // The jam loaded on the Jam screen: a training record's world names it, a held-out item's situation does
+  // (leg ho3's `situation.jam`, one of `WORLD_JAMS`). Only its id, name and tempo are read here.
+  const jamOnScreen = world?.jamOnScreen ?? situation.jam;
+  const onScreen = situation.view === "jam" && jamOnScreen !== undefined ? jamsSaved.indexOf(jamOnScreen) : -1;
   const exercise = situation.view === "session" ? firstExercise(step) : undefined;
   const rungs = exercise?.tempo.rungs ?? [];
   const run: CoachRun | undefined =
@@ -298,13 +300,7 @@ export function contextFor(situation: Situation, lang: string, paths: readonly P
       ? { step: { id: step.id, order: step.order, title: step.title, goal: step.goal, why: step.why, howTo: step.howTo, payoff: step.payoff } }
       : {}),
     ...(exercise ? { exercise } : {}),
-    // The loaded jam, as the library has it (`evalHost`'s `jams`): only its id and name are read here.
-    // An eval item's `situation.jam` (leg ho3) first; else a training record's jam on screen (leg c3d2bd's `world`).
-    ...(situation.jam !== undefined
-      ? { jam: { jam: { id: `jam-${WORLD_JAMS.indexOf(situation.jam as (typeof WORLD_JAMS)[number])}`, name: situation.jam } as unknown as Jam } }
-      : onScreen >= 0
-        ? { jam: { jam: { id: `jam-${onScreen}`, name: jamsSaved[onScreen], bpm: situation.tempo ?? WORLD_TEMPO } } }
-        : {}),
+    ...(onScreen >= 0 ? { jam: { jam: { id: `jam-${onScreen}`, name: jamsSaved[onScreen], bpm: situation.tempo ?? WORLD_TEMPO } } } : {}),
   } as CoachContext;
 }
 
