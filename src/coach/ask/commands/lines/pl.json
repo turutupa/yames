@@ -28,6 +28,7 @@
     { "id": "followPath", "text": "śledź blues", "args": { "path": "blues" } }
   ],
   "nearMissNone": [
+    "pokaż moje oceny",
     "dlaczego się spóźniłem?",
     "dlaczego byłem spóźniony na 80",
     "co to jest pentatonika molowa",
@@ -73,7 +74,6 @@
     ["włącz mikrofon", "input"],
     ["zmień moje urządzenie audio", "devices"],
     ["włącz ocenianie", "grading"],
-    ["pokaż moje oceny", "grades"],
     ["pobierz model", "model"],
     ["przestań śledzić blues", "unfollowing"],
     ["wyłącz ocenianie", "grading"],

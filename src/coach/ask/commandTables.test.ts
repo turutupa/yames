@@ -153,7 +153,11 @@ describe.each(LANGUAGES)("%s", (lng) => {
     const t = table();
     for (const [item, words] of Object.entries(t.never)) {
       for (const word of words) {
-        expect(routeCommand(word, t, facts.today), word).toEqual({ kind: "yours", item });
+        // Grades and grading alone are "yours" only when the word itself asks ("grade me"); otherwise not a
+        // command (leg rules1: a question names them too). `router.rules1.test.ts` holds the requests.
+        const alone = routeCommand(word, t, facts.today);
+        if (item === "grades" || item === "grading") expect([{ kind: "none" }, { kind: "yours", item }], word).toContainEqual(alone);
+        else expect(alone, word).toEqual({ kind: "yours", item });
         for (const verbs of Object.values(t.verbs)) {
           for (const verb of verbs) {
             for (const text of t.noSpaces ? [`${verb}${word}`, `${word}${verb}`] : [`${verb} ${word}`, `${word} ${verb}`]) {
