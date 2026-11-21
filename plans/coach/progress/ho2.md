@@ -65,3 +65,18 @@ Every line then got `reader: sonnet-ho2-reader-<lng>` (`finalize.mjs`) and its h
   refuse to run on a file whose hash does not match. Part 1 unchanged: `git diff --stat coach --
   evals/coach/tools` lists only `part2/`.
 - Leak / near-duplicate: `node /tmp/coach-ho2/leak.mjs` (not committed: it prints ids only).
+
+## Gates
+
+- tsc: pass (`coach-ho2-tsc-2`).
+- Eval vitest files (evalSet, grammar, evalRun, choicePrompt, trainData): 5 files, 101 passed
+  (`coach-ho2-vt`). trainData's leak test now guards both parts and passes on the committed records.
+- `coach-eval.mjs check` (both parts, all fifteen): every line judged, nothing printed but counts.
+
+## For c3d2b
+
+- `coach-train.mjs` now reads part 2 into the leak guard and refuses a part-2 file whose hash is not
+  in the README: re-rendered training data drops texts near part-2 items as for part 1.
+- Not in part 2: the 14 newer cards, `make_finisher`, "advice" (all fifteen languages owe items).
+- A rule baseline or model run on `coach` before this merge read part 1 only; with `--part 1` the
+  harness reproduces it.
