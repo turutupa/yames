@@ -140,6 +140,37 @@ export function rulesAnswer(item: EvalItem, paths: readonly PathDoc[]): EngineAn
 }
 
 /**
+ * One typed line, for `coach-eval.mjs try` (leg rules1c): what the router
+ * answers (`routeCommand` with the same table and facts `answerTyped` hands
+ * it: `commandTableFor(language)`, `commandFacts(ctx, view, …, host)`), and
+ * what the rest of the rule chain then does with it (`rulesAnswer`).
+ */
+export function tryLine(
+  text: string,
+  lang: string,
+  situation: Situation,
+  paths: readonly PathDoc[],
+): { router: "noTable" | { kind: "call"; call: ToolCall } | { kind: "which"; choices: ToolCall[] } | { kind: "yours"; item: string } | { kind: "none"; notHere?: ToolCall }; chain: EngineAnswer } {
+  const said = text.trim();
+  const table = commandTableFor(lang);
+  const chain = rulesAnswer({ id: "try", lang, situation, text: said } as unknown as EvalItem, paths);
+  if (!table) return { router: "noTable", chain };
+  const ctx = contextFor(situation, lang, paths);
+  const host = evalHost(situation, paths, lang);
+  const routed = routeCommand(said, table, commandFacts(ctx, viewFor(situation), COACH_TOOLS, host));
+  switch (routed.kind) {
+    case "call":
+      return { router: { kind: "call", call: routed.call }, chain };
+    case "which":
+      return { router: { kind: "which", choices: routed.choices.map((c) => c.call) }, chain };
+    case "yours":
+      return { router: { kind: "yours", item: routed.item }, chain };
+    default:
+      return { router: routed.notHere ? { kind: "none", notHere: routed.notHere } : { kind: "none" }, chain };
+  }
+}
+
+/**
  * The fact cards' typed matcher, as the text box runs it after the router
  * (`askCards.ts` `typedCardAnswerer`, leg c3b1b): English only, a card only
  * when `matchCard` is sure, and only when it has something to read here

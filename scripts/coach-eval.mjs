@@ -9,6 +9,7 @@
 //   node scripts/coach-eval.mjs titles   --out FILE --lang L
 //   node scripts/coach-eval.mjs prompt   --out FILE
 //   node scripts/coach-eval.mjs check    [--lang L,...]   (each expected call judged by the runner)
+//   node scripts/coach-eval.mjs try      --file LINES.txt [--lang L] [--view V]   (typed lines through the rules; see cmdTry)
 //
 // `rules` runs the set through the rule chain every device has today (no
 // model). `model` writes one `coach::ask` choice request per item, runs the
@@ -393,6 +394,64 @@ async function cmdPrompt(ev, opt) {
   );
 }
 
+/**
+ * `try --file F [--lang L] [--view V]` (leg rules1c): each line of a text file
+ * through the typed-command router as Ask's text box calls it, and the rest of
+ * the rule chain after it. Prints, per line, what the router answered and what
+ * the chain then did. In the file:
+ *
+ *   # a comment              @lang es     @view beat      (switch language / screen from here on)
+ *   ! a line that must be refused ("that one is yours")
+ *   = a line that must NOT be refused (a command or passed on are both fine)
+ *   any other line           (shown, not judged)
+ *
+ * Exit 1 when a `!` or `=` line came out the other way, 0 otherwise.
+ */
+async function cmdTry(ev, opt) {
+  if (typeof opt.file !== "string") fail("--file FILE is required (one line per sentence; see the head of cmdTry)");
+  let lang = typeof opt.lang === "string" ? opt.lang : "en";
+  let view = typeof opt.view === "string" ? opt.view : "today";
+  const packs = new Map();
+  const pathsOf = (lng) => {
+    if (!packs.has(lng)) packs.set(lng, loadPacks(ev, lng));
+    return packs.get(lng);
+  };
+  const callText = (c) => `${c.tool} ${JSON.stringify(c.args)}`;
+  let judged = 0;
+  const misses = [];
+  for (const raw of readFileSync(opt.file, "utf8").split(/\r?\n/)) {
+    const lineText = raw.trim();
+    if (!lineText || lineText.startsWith("#")) continue;
+    const at = /^@(lang|view)\s+(\S+)$/.exec(lineText);
+    if (at) {
+      if (at[1] === "lang") lang = at[2];
+      else view = at[2];
+      continue;
+    }
+    const want = lineText[0] === "!" ? "refused" : lineText[0] === "=" ? "notRefused" : null;
+    const text = want ? lineText.slice(1).trim() : lineText;
+    // A Session plays the first Step of First Chords, between Takes.
+    const situation = view === "session" ? { view, path: "first-chords", step: 1 } : { view };
+    const { router, chain } = ev.tryLine(text, lang, situation, pathsOf(lang));
+    let said;
+    if (router === "noTable") said = "no command table for this language";
+    else if (router.kind === "yours") said = `REFUSED (yours: ${router.item})`;
+    else if (router.kind === "call") said = `command ${callText(router.call)}`;
+    else if (router.kind === "which") said = `which one? ${router.choices.map(callText).join(" | ")}`;
+    else if (router.notHere) said = `command, not here: ${callText(router.notHere)}`;
+    else said = "passed on";
+    const then =
+      chain.kind === "card" ? `card ${chain.card}` : chain.kind === "search" ? `search ${chain.step}` : chain.kind === "call" ? `run ${callText(chain.call)}` : chain.kind;
+    const refused = router !== "noTable" && router.kind === "yours";
+    const miss = want !== null && (want === "refused") !== refused;
+    if (want) judged++;
+    if (miss) misses.push(`${lang} ${lineText}`);
+    console.log(`${miss ? "MISS " : want ? "ok   " : "     "}[${lang}] ${said}  ->  chain: ${then}  |  ${text}`);
+  }
+  console.log(`\n${judged} judged, ${misses.length} missed${misses.length ? `:\n  ${misses.join("\n  ")}` : ""}`);
+  if (misses.length) process.exit(1);
+}
+
 const opt = args(process.argv.slice(2));
 const command = opt._[0];
 /** The full choice grammar (every player tool, the cards): `src/coach/ask/choice-grammar.gbnf` is this. */
@@ -401,7 +460,7 @@ async function cmdGrammar(ev, opt) {
   writeFileSync(opt.out, ev.choiceGrammar(ev.toolCatalogue(ev.COACH_TOOLS), ev.EVAL_CARDS));
 }
 
-const commands = { grammar: cmdGrammar, rules: cmdRules, requests: cmdRequests, score: cmdScore, model: cmdModel, chain: cmdChain, titles: cmdTitles, prompt: cmdPrompt, check: cmdCheck };
+const commands = { grammar: cmdGrammar, rules: cmdRules, requests: cmdRequests, score: cmdScore, model: cmdModel, chain: cmdChain, titles: cmdTitles, prompt: cmdPrompt, check: cmdCheck, try: cmdTry };
 if (!commands[command]) fail(`usage: coach-eval.mjs <${Object.keys(commands).join("|")}> --out ...`);
 const ev = await loadEval();
 await commands[command](ev, opt);
