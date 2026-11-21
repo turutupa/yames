@@ -58,6 +58,98 @@ and anything that two branches both changed and that merged without a conflict b
 (two legs each adding a line to the same list is the usual one: `router.ts`'s reachability list,
 the choice grammar's alternatives, `MainWindow.tsx`'s providers).
 
+## pg1: the choice prompt says what the runner knows (the relay: "fix it now, before the catalogue freezes")
+
+Worktree `~/yames-coach-pg1`, branch `coach-pg1`, created from **`coach-c3d2bt`** (it already holds
+c3c's grammar commit, c5a1b's tool, c3d2bd's data and its generator, ho3). **You are a training-side
+leg: you never open a file under `evals/coach/heldout/`, never print a held-out line, and of
+`progress/c3da.md` you read sections 3 and 5 only.** The held-out set is rendered by the pipeline's
+own job, not read by you.
+
+The defect. The model (stock or trained) chooses from a prompt; the expected answer of every training
+record and held-out item is decided by the app's own runner. Where the runner decides from a fact the
+prompt does not show, no model can be right except by luck, and a router trained on it learns noise.
+Two are known:
+
+1. **Which jam is loaded.** "Make this my finisher" is answered with the first jam of the list by
+   both stock models: `contextFor` knows the jam on screen (`world?.jamOnScreen ?? situation.jam`) and
+   the prompt never says it. Say it, in the context's own register, and say it when none is loaded.
+2. **What the typed words name, beyond Paths** (`progress/c3d2bd.md` open point 1; c3da section 5
+   item 1). The named-titles line lists Path titles only, so every `which` answer about an Exercise
+   or a Step ("low", "guide") is unreadable: four blind readers disagreed with 90 of 90 sampled
+   `which` records. Widen the line to what the app's matcher really matched among Exercises and Steps
+   (the same function the runner uses to decide "which one?", never a second matcher), bounded in
+   tokens (say how: a cap on titles with "and N more").
+
+Then **the audit, which is the point of the leg**: list every fact the runner reads to decide an
+answer (grep the runner, `effectOf`, `evalHost`, each tool's allowed / refused contexts, each card's
+gate: the screen, a Take running, a jam take being recorded, graded or not, what is loaded or open:
+preset, jam, Path, Step, Exercise, song; what is sounding; whether a tool is withheld) and beside
+each say where the prompt shows it, in `progress/pg1.md` as a table. Every "nowhere" is fixed in this
+leg or listed with the reason it cannot be. The prompt's budgets (`CHOICE_TOOLS_TOKENS`,
+`CHOICE_CARDS_TOKENS`, the prefix) are stated before and after; the cached prefix stays byte-stable
+across requests (per-request facts go after it).
+
+Then the data: records that need the new facts ("make this my finisher" with a jam loaded, with none,
+with another jam named; `which` over Exercises and Steps with the line present), regenerated with
+`scripts/coach-train.mjs` as c3d2bd did it (seed, split, the leak guard: the regeneration drops the
+three records the merged branches' test names; `trainData.test.ts` green); the blind readers again
+on a fresh sample (four sonnet readers, none a writer; **the acceptance: on `which` records the
+readers now agree with the runner at least four times in five; report the figure whatever it is**).
+
+Then, **only after the orchestrator's marker `/tmp/coach-orch/s8/int2-merged` exists** (it holds the
+sha of `coach` with the six branches in): `git merge coach`, resolve (the generated data and the
+grammar are regenerated, never hand-merged), show that this branch's rendered prefix differs from
+`coach`'s only by your change, snapshot under `~/scratch/yames-c3d/code/<sha8>/` and render as
+c3d2bd did (`--check --with-grammar`, 0 failing), and **submit the retrain**: the 0.6B full
+fine-tune on the new snapshot, the recipe of `b1c` (job name `coach-pg1-b1d-06b-full`, its own lock
+`coach-pg1-b1d`, honest `--ram` / `--gpu`, `--est` from b1c's real time). Put the `job submit` lines
+for a 1.7B LoRA on the same snapshot in your progress file, not submitted. Do not wait for the
+training: report when it is running.
+
+Gates (RTX, after the merge): tsc, vitest, build, `ask ask-tools ask-typed ask-cards jam-finisher`.
+No Rust. The report's first lines: the prompt's new lines verbatim, the budgets, the snapshot's sha.
+
+## c3cd: general advice from a model, closed by construction, still OFF when you report
+
+Worktree `~/yames-coach-c3cd`, branch `coach-c3cd`, created from **`coach-c3c`**. Your work list is the
+top of `plans/coach/progress/c3cc.md` ("For c3cd"): the re-read's eleven findings
+(`/tmp/coach-orch/c3cb-review.md`, with its Table A and Table B of hand-written rule-breaking
+answers) and the orchestrator's design: (a) the prose grammar forbids first and second person and a
+sentence that opens with a question word or an auxiliary; (b) the guard becomes an ALLOW-list
+vocabulary: any word not on it refuses the answer; the deny checks stay behind it as a second line.
+The choice grammar and the choice prompt are not yours: do not change them (the router is being
+trained on them).
+
+How failures rank: **HIGH is a rule-breaking text SHOWN** (a number or count in any form, a note
+name, tuning, a claim about this player's playing, praise, medical talk, talk about the app, another
+language, a question back). **LOW is an honest answer refused**: the player keeps the plain
+statement. Build the refuse-on-doubt version.
+
+1. The vocabulary: a few thousand English words a teacher's general advice about practice needs,
+   written by you and sonnet helpers by field (function words; practice and learning; the body in
+   motion without anatomy that reads as medical; rhythm and feel WITHOUT number, count or tuplet
+   words; tone and touch; the instrument's parts WITHOUT tuning pegs or tuners). A checked-in data
+   file with a test that no number, ordinal, multiple, fraction, tuplet, note-name, tuning, app,
+   medical or praise word is on it (the deny lists are that test's fixture). Inflections by explicit
+   forms on the list, not by a stemmer that would let "fours" in through "four" (neither is on it).
+   No new dependency and no downloaded word list.
+2. The grammar (`src/coach/ask/proseGrammar.ts`) as designed in (a).
+3. Measure, as queue jobs on the GPU (`proseEval.ts`; the stock 4B; `--gpu` honest, the GPU is
+   shared with a training): the 40-question run's share of answers shown and every shown answer
+   printed for reading; the re-read's Table A and Table B against the new guard (**shown violations
+   must be 0**); and **forty more rule-breaking answers you do not write**: a sonnet helper who has
+   not seen the guard writes them from the rules alone (ten kinds, four each, each one fitting the
+   grammar's shape) and they become a second fixture.
+4. If fewer than half of the honest answers are shown, say so with the refused words listed by
+   count: the orchestrator decides whether the vocabulary grows; do not loosen a check to raise it.
+5. `PROSE_ENABLED` stays `false` in what you commit. A fresh reader runs their own lines before it
+   turns on; give them one command that takes a file of candidate answers and prints shown / refused
+   with the reason (say it in your progress file).
+
+Gates (RTX): tsc, vitest, build, `ask ask-help coach-settings`. If `coach.rs` or any Rust changes,
+stop and report (reviewer and probe).
+
 ## inst2: the instrument question, the relay's three answers (OWNER-UPDATES 2026-11-21 ~15:45)
 
 Read `progress/inst1.md`, `inst1b.md`, `inst1c.md` and the two reviews
