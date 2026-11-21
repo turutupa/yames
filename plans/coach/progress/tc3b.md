@@ -32,4 +32,12 @@ tiempo", "Zieh dich zurück" -> "Nimm dich zurück").
 Open, for a native reader: "Stay here" / "Stay there" (generic.recovery.correction.3 after "tempo bump",
 drums.recovery.encouragement.6 after "back in the groove") translated literally in de / es / fr (it, pl, ru say
 "at this tempo"); zh-CN says 节拍声 and zh-TW 節拍器 for the click (as their files already did).
-- [ ] gates
+- [x] merged `coach` (clean), then gates (2026-11-21): tsc pass (coach-tc3b-tsc); build pass (coach-tc3b-build);
+  `npm run test` 496/497 files, 51990 tests passed (coach-tc3b-test, `/tmp/coach-tc3/tc3b-test.log`): the one
+  failure is the known TabStage.render symlink file.
+- [ ] Layout `tool-coach.spec.ts`: NOT run. 127.0.0.1:5646 is still listening with no process name visible to this
+  user (`dgx-status ports`), as in tc3's two attempts; not touched. OWED: the orchestrator runs the scene on the RTX.
+
+## Not done here (tc4, per the brief)
+H3 (attack / touch claims), H4 (every `low_confidence` line), H5 (`check_in` pocket claims and offers to separate),
+M2 to M5, LOW (drums "Sticks are leading"). `drums.check_in.neutral.6` "I'll lean into it" is left for H5.
