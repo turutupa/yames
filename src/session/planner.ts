@@ -85,6 +85,7 @@ import {
   yourTurnPicks,
 } from "./rotation";
 import { isCustomTake } from "./myExercises";
+import type { FinisherChoice } from "./finisherToday";
 
 /**
  * Sessions with a Path Take in them (t2bb): which warm-up turns up and the
@@ -148,6 +149,8 @@ export type ReasonCode =
   | "parked"
   | "skippedToday"
   | "finisher"
+  /** The player made one of their jams today's finisher ("Make this my finisher", c5a1b). */
+  | "finisherJam"
   | "placement"
   | "testOut"
   | "benchmark"
@@ -231,6 +234,11 @@ export type PlanStep =
       pathId?: string;
       exerciseId?: string;
       bpm?: number;
+      /**
+       * The player's own jam, by id, made today's finisher (c5a1b): the runner
+       * plays that jam from the library, as saved. Never with `exerciseId`.
+       */
+      jamId?: string;
       minutes: number;
       why: Reason;
     }
@@ -299,6 +307,15 @@ export type SessionPlan = {
   chosenLeftOutWhy?: "minutes" | "graded";
   /** With `graded`: how many of the `MAX_GRADED` places today's Path blocks keep (the warm-up slot's and the lead's). */
   chosenPathPlaces?: number;
+  /**
+   * Today's finisher (`PlannerInput.finisher`) when this plan does not play it,
+   * and why (c5a1bb, review M2): `minutes`, the plan is under
+   * `FINISHER_MINUTES`; `noSlot`, the plan does not end with the band (its end
+   * is a review that is due, the edge block, or the room went to the
+   * exercises the player added), and a finisher never takes their place.
+   * Absent when it plays, or when none was chosen.
+   */
+  finisherLeftOut?: { jam: string; why: "minutes" | "noSlot" };
 };
 
 /** One of the player's own exercises, chosen for today: its one-Step document and the Exercise. */
@@ -338,7 +355,65 @@ export type PlannerInput = {
    * always was.
    */
   chosen?: readonly ChosenExercise[];
+  /**
+   * One of the player's jams, made today's finisher by a press ("Make this my
+   * finisher", c5a1b; `finisherToday.ts`), its jam known to be in the library.
+   * It takes the place of the planner's own band block at the end of the plan
+   * (`finisherSlotOf`: the finisher over the band, or the plain band) and of
+   * nothing else, for that block's minutes, ungraded (c5a1bb, review M2): never
+   * a review that is due, the edge block, the warm-up or the exercises the
+   * player added. A plan with no such block is exactly what it always was, and
+   * says so in `finisherLeftOut`. Absent: the plan is exactly what it always
+   * was.
+   */
+  finisher?: FinisherChoice | null;
 };
+
+/** The minutes a plan must have for a finisher slot (the last block at twenty). */
+export const FINISHER_MINUTES: PlanMinutes = 20;
+
+/** The finisher block of the player's own jam: ungraded, no Exercise, the jam's name as its title. */
+function finisherJamStep(finisher: FinisherChoice, minutes: number): PlanStep {
+  return {
+    kind: "jam",
+    id: "finisher",
+    title: finisher.title,
+    jamId: finisher.jamId,
+    minutes,
+    why: { code: "finisherJam", values: { jam: finisher.title } },
+  };
+}
+
+/** The player's own jam as today's finisher (c5a1b). */
+export function isFinisherJam(step: PlanStep): boolean {
+  return step.kind === "jam" && typeof step.jamId === "string";
+}
+
+/**
+ * Where today's finisher goes in `plan`, or -1 (c5a1bb, review M2): the
+ * planner's own band block at the end of a plan of `FINISHER_MINUTES` or more
+ * (its finisher over the band, `id: "finisher"`, or the plain band when it had
+ * nothing else to end on), or the player's finisher already there. A review,
+ * the edge block, an exercise the player added: never.
+ */
+export function finisherSlotOf(plan: { minutes: number; steps: readonly PlanStep[] }): number {
+  if (plan.minutes < FINISHER_MINUTES || plan.steps.length === 0) return -1;
+  const at = plan.steps.length - 1;
+  const last = plan.steps[at];
+  return last.kind === "jam" && (last.id === "finisher" || last.id === "jam") ? at : -1;
+}
+
+/** Today's finisher in place of the planner's own band block, or said not to fit (`finisherLeftOut`). */
+function withFinisher(plan: SessionPlan, finisher: FinisherChoice): SessionPlan {
+  if (plan.steps.length === 0) return plan;
+  const at = finisherSlotOf(plan);
+  if (at < 0) {
+    return { ...plan, finisherLeftOut: { jam: finisher.title, why: plan.minutes < FINISHER_MINUTES ? "minutes" : "noSlot" } };
+  }
+  const steps = plan.steps.slice();
+  steps[at] = finisherJamStep(finisher, steps[at].minutes);
+  return { ...plan, steps };
+}
 
 /** How many rungs to come down after this long away. */
 export function rungsToDrop(daysAway: number): number {
@@ -974,8 +1049,10 @@ function daysSince(at: number | null, now: number): number | null {
  * warm-up (`withChosen`); with none, this is the plan as it always was.
  */
 export function planSession(input: PlannerInput): SessionPlan {
-  const plan = planFromPaths(input);
-  return input.chosen && input.chosen.length > 0 ? withChosen(plan, input, input.chosen) : plan;
+  const base = planFromPaths(input);
+  const plan = input.chosen && input.chosen.length > 0 ? withChosen(base, input, input.chosen) : base;
+  // Today's finisher last (c5a1bb, review M2): it takes the place the plan, chosen exercises and all, left the band.
+  return input.finisher ? withFinisher(plan, input.finisher) : plan;
 }
 
 /**

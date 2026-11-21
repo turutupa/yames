@@ -256,6 +256,8 @@ const COMMANDS: ReadonlyArray<[string, keyof typeof facts, string, ToolArgs]> = 
   ["focus on the mix", "today", "set_focus", {}],
   ["load jam slow blues", "today", "load_jam", { jam: "slow blues" }],
   ["load the warm up preset", "beat", "load_preset", { preset: "warm up" }],
+  ["make this my finisher", "jam", "make_finisher", {}],
+  ["make slow blues my finisher", "today", "make_finisher", { jam: "slow blues" }],
   ["2 clicks per beat", "beat", "click_subdivision", { subdivision: 2 }],
   ["theme velvet", "today", "set_setting", { key: "theme", value: "velvet" }],
   ["set count in on", "beat", "set_setting", { key: "countIn", value: "on" }],

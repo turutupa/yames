@@ -35,7 +35,13 @@
       "makeExercise": "已把{{what}}加入我的練習。",
       "makeExerciseAdding": "正在把{{what}}加入我的練習…",
       "undoMakeExercise": "已從我的練習中移除。",
-      "undoMakeExerciseDoing": "正在把它從我的練習中移除…"
+      "undoMakeExerciseDoing": "正在把它從我的練習中移除…",
+      "makeFinisher": "{{jam}}已成為今天的收尾：這次練習的最後一部分，不評分。",
+      "makeFinisherShort": "{{jam}}已成為今天的收尾。今天是{{minutes}}分鐘，而收尾出現在{{slot}}分鐘：選{{slot}}分鐘才能彈它。",
+      "makeFinisherNoSlot": "{{jam}}已成為今天的收尾。今天的計畫不以樂團收尾，而收尾只會取代樂團的位置：絕不會取代複習、提速或你自己加入的練習。",
+      "makeFinisherDoing": "正在把{{jam}}設為今天的收尾…",
+      "undoMakeFinisher": "今天的收尾已恢復原樣。",
+      "undoMakeFinisherDoing": "正在恢復今天的收尾…"
     },
     "propose": {
       "goTo": "開啟{{screen}}？",
@@ -68,7 +74,14 @@
       "setGoal": "把這個記為你的目標：「{{to}}」",
       "setGoalFrom": "把你的目標從「{{from}}」改為「{{to}}」",
       "makeExercise": "把它加入我的練習",
-      "undoMakeExercise": "把它從我的練習中移除"
+      "undoMakeExercise": "把它從我的練習中移除",
+      "makeFinisher": "把{{jam}}設為今天的收尾：今天這次練習的最後一部分，不評分",
+      "makeFinisherReplaces": "把{{jam}}設為今天的收尾，取代{{before}}：今天這次練習的最後一部分，不評分",
+      "makeFinisherShort": "把{{jam}}設為今天的收尾：不評分，出現在{{slot}}分鐘（今天是{{minutes}}分鐘）",
+      "makeFinisherShortReplaces": "把{{jam}}設為今天的收尾，取代{{before}}：不評分，出現在{{slot}}分鐘（今天是{{minutes}}分鐘）",
+      "makeFinisherNoSlot": "把{{jam}}設為今天的收尾：不評分，計畫以樂團收尾時才會彈（今天的計畫不是）",
+      "makeFinisherNoSlotReplaces": "把{{jam}}設為今天的收尾，取代{{before}}：不評分，計畫以樂團收尾時才會彈（今天的計畫不是）",
+      "undoMakeFinisher": "把今天的收尾恢復原樣"
     },
     "stops": {
       "click": "節拍點擊會停止。",
@@ -110,8 +123,10 @@
       "twoClicks": "每拍兩下",
       "oneClick": "每拍一下",
       "openSettings": "開啟設定 · {{section}}",
-      "showBars": "顯示第{{from}}到{{to}}小節"
+      "showBars": "顯示第{{from}}到{{to}}小節",
+      "makeFinisher": "把這個設為我的收尾"
     },
+    "finisherTag": "今天的收尾",
     "verb": {
       "start": "開始",
       "play": "播放",
@@ -219,6 +234,19 @@
           "gone": "它已經不在我的練習裡了。",
           "unreadable": "剛才讀不了我的練習，所以什麼也沒移除。",
           "failed": "剛才儲存不了我的練習，所以它還在那裡。"
+        }
+      },
+      "finisher": {
+        "noJam": "說出是哪個即興伴奏，或先在即興伴奏頁開啟一個。",
+        "draft": "先儲存這個即興伴奏。",
+        "unsaved": "先儲存對這個即興伴奏的修改。",
+        "already": "{{jam}}已經是今天的收尾了。",
+        "unreadable": "讀不了今天的收尾，所以什麼也沒改。",
+        "failed": "剛才儲存不了今天的收尾，所以什麼也沒改。",
+        "undo": {
+          "gone": "今天的收尾後來變了，所以保持原樣。",
+          "unreadable": "讀不了今天的收尾，所以什麼也沒復原。",
+          "failed": "剛才儲存不了今天的收尾，所以它保持原樣。"
         }
       }
     },

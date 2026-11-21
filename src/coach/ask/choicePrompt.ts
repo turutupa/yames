@@ -39,6 +39,11 @@ import { ONE_OF } from "./grammar";
  * Leg c3c: 1150. The "advice" answer's line costs ~22 (the tools and format
  * measured 1125 with it), and the room left is about one more tool's line.
  * The cards' share is unchanged.
+ *
+ * Leg c5a1b had raised it to 1120 for `make_finisher(jam?): End today's
+ * Session on a jam` (17). Merged with c3c's advice line (leg int2) the two
+ * come to ~1142, inside c3c's 1150. The prefix is decoded once and kept, so a
+ * turn pays none of it.
  */
 export const CHOICE_TOOLS_TOKENS = 1150;
 /**

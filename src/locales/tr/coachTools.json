@@ -35,7 +35,13 @@
       "makeExercise": "{{what}} Alıştırmalarım'a eklendi.",
       "makeExerciseAdding": "{{what}} Alıştırmalarım'a ekleniyor…",
       "undoMakeExercise": "Alıştırmalarım'dan geri çıkarıldı.",
-      "undoMakeExerciseDoing": "Alıştırmalarım'dan geri çıkarılıyor…"
+      "undoMakeExerciseDoing": "Alıştırmalarım'dan geri çıkarılıyor…",
+      "makeFinisher": "{{jam}} bugünün kapanışı: oturumunun son bölümü, notlanmaz.",
+      "makeFinisherShort": "{{jam}} bugünün kapanışı. Bugün {{minutes}} dakika, kapanış ise {{slot}} dakikada gelir: çalmak için {{slot}} dakikayı seç.",
+      "makeFinisherNoSlot": "{{jam}} bugünün kapanışı. Bugünün planı grupla bitmiyor ve kapanış yalnızca grubun yerini alır: asla bir tekrarın, bir tempo zorlamanın ya da senin eklediğin bir alıştırmanın yerini almaz.",
+      "makeFinisherDoing": "{{jam}} bugünün kapanışı yapılıyor…",
+      "undoMakeFinisher": "Bugünün kapanışı eski haline döndü.",
+      "undoMakeFinisherDoing": "Bugünün kapanışı geri konuyor…"
     },
     "propose": {
       "goTo": "{{screen}} açılsın mı?",
@@ -68,7 +74,14 @@
       "setGoal": "Hedefin olarak kalsın: “{{to}}”",
       "setGoalFrom": "Hedefini “{{from}}” yerine “{{to}}” yap",
       "makeExercise": "Alıştırmalarım'a ekle",
-      "undoMakeExercise": "Alıştırmalarım'dan geri çıkar"
+      "undoMakeExercise": "Alıştırmalarım'dan geri çıkar",
+      "makeFinisher": "“{{jam}}” jam’ini bugünün kapanışı yap: bugünkü oturumun son bölümü, notlanmaz",
+      "makeFinisherReplaces": "“{{jam}}” jam’ini {{before}} yerine bugünün kapanışı yap: bugünkü oturumun son bölümü, notlanmaz",
+      "makeFinisherShort": "“{{jam}}” jam’ini bugünün kapanışı yap: notlanmaz ve {{slot}} dakikada gelir (bugün {{minutes}} dakika)",
+      "makeFinisherShortReplaces": "“{{jam}}” jam’ini {{before}} yerine bugünün kapanışı yap: notlanmaz ve {{slot}} dakikada gelir (bugün {{minutes}} dakika)",
+      "makeFinisherNoSlot": "“{{jam}}” jam’ini bugünün kapanışı yap: notlanmaz ve plan grupla bittiğinde çalınır (bugünün planı grupla bitmiyor)",
+      "makeFinisherNoSlotReplaces": "“{{jam}}” jam’ini {{before}} yerine bugünün kapanışı yap: notlanmaz ve plan grupla bittiğinde çalınır (bugünün planı grupla bitmiyor)",
+      "undoMakeFinisher": "Bugünün kapanışını eski haline getir"
     },
     "stops": {
       "click": "Tık durur.",
@@ -110,8 +123,10 @@
       "twoClicks": "Vuruşta iki tık",
       "oneClick": "Vuruşta bir tık",
       "openSettings": "Ayarlar · {{section}} aç",
-      "showBars": "{{from}}–{{to}}. ölçüleri göster"
+      "showBars": "{{from}}–{{to}}. ölçüleri göster",
+      "makeFinisher": "Bunu kapanışım yap"
     },
+    "finisherTag": "Bugünün kapanışı",
     "verb": {
       "start": "Başlat",
       "play": "Çal",
@@ -219,6 +234,19 @@
           "gone": "Artık Alıştırmalarım'da değil.",
           "unreadable": "Alıştırmalarım az önce okunamadı, bu yüzden hiçbir şey çıkarılmadı.",
           "failed": "Alıştırmalarım az önce kaydedilemedi, bu yüzden hâlâ orada."
+        }
+      },
+      "finisher": {
+        "noJam": "Hangi jam olduğunu söyle ya da önce Jam'de birini aç.",
+        "draft": "Önce bu jam'i kaydet.",
+        "unsaved": "Önce bu jam'deki değişiklikleri kaydet.",
+        "already": "{{jam}} zaten bugünün kapanışı.",
+        "unreadable": "Bugünün kapanışı okunamadı, bu yüzden hiçbir şey değişmedi.",
+        "failed": "Bugünün kapanışı az önce kaydedilemedi, bu yüzden hiçbir şey değişmedi.",
+        "undo": {
+          "gone": "Bugünün kapanışı o zamandan beri değişti, bu yüzden olduğu gibi bırakıldı.",
+          "unreadable": "Bugünün kapanışı okunamadı, bu yüzden hiçbir şey geri konmadı.",
+          "failed": "Bugünün kapanışı az önce kaydedilemedi, bu yüzden olduğu gibi duruyor."
         }
       }
     },

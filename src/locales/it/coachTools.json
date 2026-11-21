@@ -35,7 +35,13 @@
       "makeExercise": "{{what}} aggiunto in “I miei esercizi”.",
       "makeExerciseAdding": "Aggiungo {{what}} in “I miei esercizi”…",
       "undoMakeExercise": "Tolto da “I miei esercizi”.",
-      "undoMakeExerciseDoing": "Lo tolgo da “I miei esercizi”…"
+      "undoMakeExerciseDoing": "Lo tolgo da “I miei esercizi”…",
+      "makeFinisher": "{{jam}} è il finale di oggi: l'ultima parte della tua sessione, senza voto.",
+      "makeFinisherShort": "{{jam}} è il finale di oggi. Oggi sono {{minutes}} minuti, e un finale arriva a {{slot}}: scegli {{slot}} minuti per suonarlo.",
+      "makeFinisherNoSlot": "{{jam}} è il finale di oggi. Il piano di oggi non finisce con la band, e un finale prende solo il posto della band: mai un ripasso, una spinta di tempo o un esercizio che hai aggiunto.",
+      "makeFinisherDoing": "Faccio di {{jam}} il finale di oggi…",
+      "undoMakeFinisher": "Il finale di oggi è tornato com'era.",
+      "undoMakeFinisherDoing": "Rimetto il finale di oggi com'era…"
     },
     "propose": {
       "goTo": "Aprire {{screen}}?",
@@ -68,7 +74,14 @@
       "setGoal": "Tenere questo come obiettivo: «{{to}}»",
       "setGoalFrom": "Cambiare il tuo obiettivo da «{{from}}» a «{{to}}»",
       "makeExercise": "Aggiungilo in “I miei esercizi”",
-      "undoMakeExercise": "Toglilo da “I miei esercizi”"
+      "undoMakeExercise": "Toglilo da “I miei esercizi”",
+      "makeFinisher": "Fai di {{jam}} il finale di oggi: l'ultima parte della sessione di oggi, senza voto",
+      "makeFinisherReplaces": "Fai di {{jam}} il finale di oggi al posto di {{before}}: l'ultima parte della sessione di oggi, senza voto",
+      "makeFinisherShort": "Fai di {{jam}} il finale di oggi: senza voto, e arriva a {{slot}} minuti (oggi sono {{minutes}})",
+      "makeFinisherShortReplaces": "Fai di {{jam}} il finale di oggi al posto di {{before}}: senza voto, e arriva a {{slot}} minuti (oggi sono {{minutes}})",
+      "makeFinisherNoSlot": "Fai di {{jam}} il finale di oggi: senza voto, e si suona quando il piano finisce con la band (quello di oggi no)",
+      "makeFinisherNoSlotReplaces": "Fai di {{jam}} il finale di oggi al posto di {{before}}: senza voto, e si suona quando il piano finisce con la band (quello di oggi no)",
+      "undoMakeFinisher": "Rimetti il finale di oggi com'era"
     },
     "stops": {
       "click": "Il click si ferma.",
@@ -110,8 +123,10 @@
       "twoClicks": "Due click per battito",
       "oneClick": "Un click per battito",
       "openSettings": "Impostazioni · {{section}}",
-      "showBars": "Mostra le battute da {{from}} a {{to}}"
+      "showBars": "Mostra le battute da {{from}} a {{to}}",
+      "makeFinisher": "Fai di questo il mio finale"
     },
+    "finisherTag": "Finale di oggi",
     "verb": {
       "start": "Avvia",
       "play": "Suona",
@@ -222,6 +237,19 @@
         },
         "tooManyNotes_many": "Un giro richiede {{count}} battute.",
         "tooFewNotes_many": "Sono troppo poche note per tante battute: riempiono {{count}} battute."
+      },
+      "finisher": {
+        "noJam": "Dì quale jam, o apri prima un jam in Jam.",
+        "draft": "Salva prima questo jam.",
+        "unsaved": "Salva prima le modifiche a questo jam.",
+        "already": "{{jam}} è già il finale di oggi.",
+        "unreadable": "Non è stato possibile leggere il finale di oggi, quindi non è cambiato nulla.",
+        "failed": "Non è stato possibile salvare il finale di oggi ora, quindi non è cambiato nulla.",
+        "undo": {
+          "gone": "Il finale di oggi è cambiato nel frattempo, quindi è rimasto com'è.",
+          "unreadable": "Non è stato possibile leggere il finale di oggi, quindi non è stato rimesso nulla.",
+          "failed": "Non è stato possibile salvare il finale di oggi ora, quindi resta com'è."
+        }
       }
     },
     "yours": {

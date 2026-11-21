@@ -199,5 +199,17 @@
       "sixteenths": ["onaltılık notalar", "onaltılık nota", "onaltılıklar", "onaltılık", "on altılık"]
     },
     "fret": ["# perde", "# perdede", "# perdeden", "perde #"]
+  },
+  "finisher": {
+    "this": [
+      "bu jamı kapanışım yap", "bu jamı bugünün kapanışı yap", "bu jamı kapanış yap", "bu jamı kapanış olarak ayarla",
+      "bu jamı kapanışım olarak ayarla", "bu jamı bugünün kapanışı olarak ayarla", "bu jamı bugünün kapanışı olarak seç",
+      "bu jamı kapanış olarak seç", "bu jamla bitir", "bu jamla bugünü bitir", "kapanışı bu jam yap",
+      "bu jamı kapanışım olarak kullan", "bu jam kapanışım olsun"
+    ],
+    "named": [
+      "# jamını kapanışım yap", "# jamını bugünün kapanışı yap", "# jamını kapanış olarak ayarla",
+      "# jamını kapanışım olarak seç", "# jamıyla bitir", "# jamıyla bugünü bitir"
+    ]
   }
 }

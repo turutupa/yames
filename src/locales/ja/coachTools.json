@@ -35,7 +35,13 @@
       "makeExercise": "自作の課題に{{what}}を追加しました。",
       "makeExerciseAdding": "自作の課題に{{what}}を追加中…",
       "undoMakeExercise": "自作の課題から取り除きました。",
-      "undoMakeExerciseDoing": "自作の課題から取り除いています…"
+      "undoMakeExerciseDoing": "自作の課題から取り除いています…",
+      "makeFinisher": "{{jam}}を今日の締めくくりにしました。セッションの最後のパートで、採点なしです。",
+      "makeFinisherShort": "{{jam}}を今日の締めくくりにしました。今日は{{minutes}}分で、締めくくりは{{slot}}分のときにあります。弾くには{{slot}}分を選んでください。",
+      "makeFinisherNoSlot": "{{jam}}を今日の締めくくりにしました。今日のプランはバンドで終わらず、締めくくりが入れ替わるのはバンドの枠だけです。復習、テンポを上げる課題、自作の課題の枠には入りません。",
+      "makeFinisherDoing": "{{jam}}を今日の締めくくりにしています…",
+      "undoMakeFinisher": "今日の締めくくりを元に戻しました。",
+      "undoMakeFinisherDoing": "今日の締めくくりを元に戻しています…"
     },
     "propose": {
       "goTo": "{{screen}}を開きますか？",
@@ -68,7 +74,14 @@
       "setGoal": "これを目標として保存：「{{to}}」",
       "setGoalFrom": "目標を「{{from}}」から「{{to}}」に変更",
       "makeExercise": "自作の課題に追加",
-      "undoMakeExercise": "自作の課題から取り除く"
+      "undoMakeExercise": "自作の課題から取り除く",
+      "makeFinisher": "{{jam}}を今日の締めくくりにする：今日のセッションの最後のパート、採点なし",
+      "makeFinisherReplaces": "{{before}}の代わりに{{jam}}を今日の締めくくりにする：今日のセッションの最後のパート、採点なし",
+      "makeFinisherShort": "{{jam}}を今日の締めくくりにする：採点なし、{{slot}}分のときに入ります（今日は{{minutes}}分）",
+      "makeFinisherShortReplaces": "{{before}}の代わりに{{jam}}を今日の締めくくりにする：採点なし、{{slot}}分のときに入ります（今日は{{minutes}}分）",
+      "makeFinisherNoSlot": "{{jam}}を今日の締めくくりにする：採点なし、プランがバンドで終わるときに弾きます（今日のプランは違います）",
+      "makeFinisherNoSlotReplaces": "{{before}}の代わりに{{jam}}を今日の締めくくりにする：採点なし、プランがバンドで終わるときに弾きます（今日のプランは違います）",
+      "undoMakeFinisher": "今日の締めくくりを元に戻す"
     },
     "stops": {
       "click": "クリックが止まります。",
@@ -110,8 +123,10 @@
       "twoClicks": "1拍に2クリック",
       "oneClick": "1拍に1クリック",
       "openSettings": "設定 · {{section}}を開く",
-      "showBars": "{{from}}〜{{to}}小節を表示"
+      "showBars": "{{from}}〜{{to}}小節を表示",
+      "makeFinisher": "これを締めくくりにする"
     },
+    "finisherTag": "今日の締めくくり",
     "verb": {
       "start": "開始",
       "play": "再生",
@@ -219,6 +234,19 @@
           "gone": "もう自作の課題にはありません。",
           "unreadable": "自作の課題を今は読み込めなかったため、何も取り除いていません。",
           "failed": "自作の課題を今は保存できなかったため、まだそこにあります。"
+        }
+      },
+      "finisher": {
+        "noJam": "どのジャムか指定するか、先にジャムで1つ開いてください。",
+        "draft": "先にこのジャムを保存してください。",
+        "unsaved": "先にこのジャムへの変更を保存してください。",
+        "already": "{{jam}}はすでに今日の締めくくりです。",
+        "unreadable": "今日の締めくくりを読み込めなかったため、何も変更していません。",
+        "failed": "今日の締めくくりを今は保存できなかったため、何も変更していません。",
+        "undo": {
+          "gone": "今日の締めくくりはその後変更されたため、そのままにしました。",
+          "unreadable": "今日の締めくくりを読み込めなかったため、何も戻していません。",
+          "failed": "今日の締めくくりを今は保存できなかったため、そのままです。"
         }
       }
     },

@@ -248,7 +248,7 @@ function bodyOf(outcome: RunOutcome, host: CoachToolHost, ctx: CoachContext, chi
  * receipt settles and withdrawn when it settles as a refusal (review t2c,
  * finding 7): another tool's Undo with a `later` joins this list on purpose.
  */
-const UNDO_AFTER_LATER: ReadonlySet<string> = new Set(["undo_make_exercise"]);
+const UNDO_AFTER_LATER: ReadonlySet<string> = new Set(["undo_make_exercise", "undo_make_finisher"]);
 
 /** Whether a receipt's Undo waits for, and may be withdrawn by, the receipt's `later`. */
 export function laterDecidesUndo(undo: UndoState | null): boolean {
