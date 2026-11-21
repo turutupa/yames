@@ -74,6 +74,19 @@ the app's "not sure" reply), except one:
 - Not this rule: de "nimm diesen take auf", pt-BR "grava essa tentativa", nl "neem deze take op", pl
   "nagraj to podejście" (recording), zh "删除我最后一遍" (deleting; "我" is `notCommand`).
 
+## Other tests changed (each because of the decision)
+
+- Near-miss tables (`commands/lines/*.json`, `router.test.ts`): the "show my grades" lines in 15 languages
+  moved from `nearMissYours` to `nearMissNone` (a view request; review L2); en's became "hide my grades".
+  `router.test.ts`'s "every never word after each verb is yours" now asks only "never a call" for grades.
+- `router.rules1.test.ts`: "can you stop grading me?" lost its "?" (a question passes on; without the mark
+  it is still refused).
+- Verbs and on / off words still refuse toward a `never.grading` word ("open grading settings", "włącz
+  ocenianie"): grading consent, and no musical line names it.
+
 ## Gates
 
-(filled in below as they run)
+On fc160645 (coach e9f63895 merged), on the RTX (`gates-rtx.sh coach-rules1 --shards 2 ask ask-tools
+ask-typed ask-cards`): tsc PASS; vitest PASS (52182 passed, 10 skipped); build PASS; layout ask ask-tools
+ask-typed ask-cards PASS (25 + 24). The DGX's Ask-suite runs (coach-rules1d-ask, -ask-2,
+`/tmp/coach-rules1/rules1d-ask*.log`) found the near-miss and dead-act-phrase failures fixed above.
