@@ -26,10 +26,12 @@ describe("choicePrefix", () => {
     expect(first).not.toMatch(/\d{4}-\d{2}-\d{2}|\d{1,2}:\d{2}/);
   });
 
-  it("lists every player tool and fits its 1100 tokens (c3bp), the whole prefix 1400 (c3int)", () => {
+  it("lists every player tool and fits its 1150 tokens (c3bp, c3c), the whole prefix 1450 (c3int)", () => {
     const prefix = choicePrefix(catalogue(), EVAL_CARDS);
     for (const tool of catalogue().tools) expect(prefix).toContain(`\n${tool.name}(`);
     expect(prefix).not.toContain("return_to");
+    // Leg c3c: "advice" is offered, before "none" (whose "anything else" would otherwise take it).
+    expect(prefix).toContain('\n{"answer":"advice"} for a general technique or practice question no card or tool answers\n{"answer":"none"}');
     // The tools and the format. The cards come on top, gated on their own: see below (c3b1b, c3int).
     expect(estimateTokens(prefix.split("\n\nCards:")[0])).toBeLessThanOrEqual(CHOICE_TOOLS_TOKENS);
     expect(estimateTokens(prefix)).toBeLessThanOrEqual(CHOICE_PREFIX_TOKENS);
@@ -52,7 +54,7 @@ describe("choicePrefix", () => {
     const cards = Array.from({ length: 40 }, (_, i) => ({ id: `card_${i}`, note: "What the player's best clean tempo is here." }));
     const prefix = choicePrefix(catalogue(), cards);
     expect(prefix).toContain("card_39: ");
-    // The orchestrator's budget (c3int): tools and format 1100, the cards' section 300, 1400 in all.
+    // The orchestrator's budget (c3int): tools and format 1150 (c3c), the cards' section 300, 1450 in all.
     // Rust does not cap the prefix (it is decoded once and kept); past 300, cards go by id and three
     // words. 40 one-liners are reported, not gated: they would not fit.
     const tools = estimateTokens(choicePrefix(catalogue(), EVAL_CARDS).split("\n\nCards:")[0]);
