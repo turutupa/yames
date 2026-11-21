@@ -25,11 +25,14 @@
  */
 
 /**
- * A backstop only: the preview lets go within `HEAR_LET_GO_MS` of a stop, or
- * within `HEAR_START_MS` (4 s) when its own `load_song` was still unanswered at
- * the stop (hear1c, review M1), whatever its sends do. Kept above the latter.
+ * A backstop only, for a load that never answers: the preview lets go within
+ * `HEAR_LET_GO_MS` of a stop; when its own `load_song` was still unanswered at
+ * the stop it lets go when that load answers and has been cleared, and not on
+ * a short timer (hear1d, review M1: a starter waits for a slow load rather
+ * than receive the preview's song), `HEAR_LOAD_BACKSTOP_MS` (14 s) at most.
+ * Kept above the latter.
  */
-export const HEAR_FREE_CAP_MS = 4_500;
+export const HEAR_FREE_CAP_MS = 15_000;
 
 let holds = 0;
 const listeners = new Set<() => void>();
@@ -44,6 +47,15 @@ let own = 0;
 let pendingClaim: Promise<void> | null = null;
 /** Songs loaded by anyone but the preview (`ipc.ts`'s `loadSong`): a late preview load clears only if none (M1). */
 let foreignLoads = 0;
+/**
+ * Of those, the ones sent and not answered yet (hear1d, review M3): one could
+ * land after a preview's own load and take its slot, so no preview starts
+ * while this is not zero.
+ */
+let foreignInFlight = 0;
+const loadWatchers = new Set<() => void>();
+/** Claims a later `setPlaying(false)` waited on (hear1d, review L1): their Start is not sent. */
+let stoppedClaims = new WeakSet<Promise<void>>();
 /** Bumped by the tests' reset, so a release from an earlier test cannot let go of a later one's hold. */
 let epoch = 0;
 
@@ -119,15 +131,60 @@ export function hearClaim(): Promise<void> | null {
  * after the Start it follows; `null` (send now, same tick) when none waits or
  * the call is the preview's own (its stop answers the claim: waiting on it
  * would deadlock).
+ *
+ * `stops` (only `setPlaying(false)`, hear1d, review L1): the claim it waits on
+ * is marked, so a held `setPlaying(true)` behind it is not sent at all
+ * (`hearSuperseded`). Marked only here, inside a claim that waits: with none
+ * waiting this is the same null check as ever.
  */
-export function hearPending(): Promise<void> | null {
+export function hearPending(stops = false): Promise<void> | null {
   if (pendingClaim === null || own > 0) return null;
+  if (stops) stoppedClaims.add(pendingClaim);
   return pendingClaim;
 }
 
-/** `ipc.ts`'s `loadSong`, at the call: a song not the preview's is on its way (M1). */
-export function noteSongLoad(): void {
-  if (own === 0) foreignLoads += 1;
+/** After a held Start's wait: a Stop made while it waited carries the wanted state, so the Start is dropped (L1). */
+export function hearSuperseded(claim: Promise<void>): boolean {
+  return stoppedClaims.has(claim);
+}
+
+/**
+ * `ipc.ts`'s `loadSong`, at the call: a song not the preview's is on its way
+ * (M1). Returns what to call when that load has answered, either way (M3);
+ * the preview's own load is not counted and gets a no-op.
+ */
+export function noteSongLoad(): () => void {
+  if (own > 0) return noop;
+  foreignLoads += 1;
+  foreignInFlight += 1;
+  if (foreignInFlight === 1) tellLoadWatchers();
+  const at = epoch;
+  let settled = false;
+  return () => {
+    if (settled || at !== epoch) return;
+    settled = true;
+    foreignInFlight = Math.max(0, foreignInFlight - 1);
+    if (foreignInFlight === 0) tellLoadWatchers();
+  };
+}
+
+function noop(): void {}
+
+function tellLoadWatchers(): void {
+  for (const fn of [...loadWatchers]) fn();
+}
+
+/** Songs not the preview's, sent and not answered yet (M3): a preview is not offered while this is not zero. */
+export function songLoadsInFlight(): number {
+  return foreignInFlight;
+}
+
+/** Told when `songLoadsInFlight()` turns non-zero or back to zero. */
+export function onSongLoadsInFlight(fn: () => void): () => void {
+  loadWatchers.add(fn);
+  return () => {
+    loadWatchers.delete(fn);
+  };
 }
 
 /** How many songs not the preview's have been asked for: unchanged means the slot is still the preview's. */
@@ -150,7 +207,10 @@ export function __resetHearHoldForTests(): void {
   holds = 0;
   own = 0;
   pendingClaim = null;
+  foreignInFlight = 0;
+  stoppedClaims = new WeakSet();
   epoch += 1;
   listeners.clear();
   claimers.clear();
+  loadWatchers.clear();
 }

@@ -5,7 +5,7 @@ import { IS_MOBILE } from "./platform";
 import { openUrlNative, requestMicrophone } from "./mobile/native";
 import { load } from "@tauri-apps/plugin-store";
 import { soundStarting } from "./soundGate";
-import { hearClaim, hearPending, noteSongLoad } from "./session/hearHold";
+import { hearClaim, hearPending, hearSuperseded, noteSongLoad } from "./session/hearHold";
 import type { AppState, BeatEvent, ComponentScores, InstrumentId, SegmentEndReason, SpeedRamp, Subdivision } from "./types";
 
 // Shared store instance (lazy singleton)
@@ -81,8 +81,13 @@ export async function togglePlayback(): Promise<void> {
 export async function setPlaying(playing: boolean): Promise<void> {
   // A Stop waits only while a held Start is waiting, so it cannot overtake it
   // (hear1c, H1); none waiting: same tick.
-  const held = playing ? hearClaim() : hearPending();
-  if (held) await held;
+  const held = playing ? hearClaim() : hearPending(true);
+  if (held) {
+    await held;
+    // A Stop made while this Start waited carries the wanted state: the Start
+    // is not sent (hear1d, review L1). Only inside a held claim.
+    if (playing && hearSuperseded(held)) return;
+  }
   // Same order as `togglePlayback`: the Start first, the cut after it.
   const started = invoke<void>("set_playing", { playing });
   if (playing) soundStarting();
@@ -1752,10 +1757,16 @@ export async function loadSong(
   transport: SongTransport,
   backing: SongBacking | null = null,
 ): Promise<SongLoaded> {
-  noteSongLoad();
-  const held = hearClaim();
-  if (held) await held;
-  return invoke<SongLoaded>("load_song", { transport, backing });
+  // Counted in flight until it answers, either way: no preview starts while a
+  // song of someone else's could still land on its slot (hear1d, review M3).
+  const settled = noteSongLoad();
+  try {
+    const held = hearClaim();
+    if (held) await held;
+    return await invoke<SongLoaded>("load_song", { transport, backing });
+  } finally {
+    settled();
+  }
 }
 
 /** Take the song away and leave the plain click. */

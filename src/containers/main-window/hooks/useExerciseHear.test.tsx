@@ -69,11 +69,18 @@ vi.mock("../../../ipc", async () => {
   };
 });
 
-import { HEAR_BOUND_MS, HEAR_LET_GO_MS, HEAR_START_MS, useExerciseHear } from "./useExerciseHear";
+import { HEAR_BOUND_MS, HEAR_LET_GO_MS, HEAR_LOAD_BACKSTOP_MS, HEAR_START_MS, useExerciseHear } from "./useExerciseHear";
 import type { ExerciseHearInput } from "./useExerciseHear";
 import { soundStarting } from "../../../soundGate";
 import { buildListenDemo } from "../../../session/listenDemo";
-import { __resetHearHoldForTests, hearClaim, hearHeld, noteSongLoad, whenHearFree } from "../../../session/hearHold";
+import {
+  __resetHearHoldForTests,
+  HEAR_FREE_CAP_MS,
+  hearClaim,
+  hearHeld,
+  noteSongLoad,
+  whenHearFree,
+} from "../../../session/hearHold";
 import { ALT } from "../../../session/testKit";
 
 const EXERCISE = ALT.steps[0].exercises[0];
@@ -387,19 +394,19 @@ describe("useExerciseHear: the hold always goes (hear1b, M2)", () => {
     await advance(10);
     expect(calls).toEqual(["setPlaying(false)", "clearSong"]);
     expect(hearHeld()).toBe(true);
-    // Its load still unanswered at the stop: the let-go waits for it, HEAR_START_MS at most (hear1c, M1).
-    await advance(HEAR_LET_GO_MS);
+    // Its load still unanswered at the stop: no short timer lets go (hear1d, M1), only the backstop.
+    await advance(HEAR_START_MS);
     expect(hearHeld()).toBe(true);
-    await advance(HEAR_START_MS - HEAR_LET_GO_MS);
+    await advance(HEAR_LOAD_BACKSTOP_MS - HEAR_START_MS);
     expect(hearHeld()).toBe(false);
-    expect(hook.result.current.chipFor("a")).toBe("hear");
-    expect(hook.result.current.chipFor("b")).toBe("hear");
-    // And a new press plays: the stuck send no longer blocks the hook's line.
+    // The load is still unanswered: no chip, and a press sends nothing (hear1d, M2), however long.
+    expect(hook.result.current.chipFor("a")).toBeNull();
+    expect(hook.result.current.chipFor("b")).toBeNull();
     slow.load = null;
     calls.length = 0;
     act(() => hook.result.current.press("b", SOURCE));
     await advance(0);
-    expect(calls).toContain("setPlaying(true)");
+    expect(calls).toEqual([]);
   });
 
   it("a Start that never answers: the same deadline", async () => {
@@ -502,9 +509,12 @@ describe("useExerciseHear: a load that answers late (hear1c, review M1)", () => 
     expect(calls).toEqual(["clearSong", "gate(off,now)"]);
   });
 
-  it("answering after HEAR_START_MS, nothing else loaded since: it clears itself", async () => {
+  it("answering after the backstop, nothing else loaded since: it clears itself", async () => {
     const run = await claimedWhileLoading();
     await advance(HEAR_START_MS);
+    // hear1d, M1: no longer let go at HEAR_START_MS.
+    expect(run.claimed()).toBe(false);
+    await advance(HEAR_LOAD_BACKSTOP_MS - HEAR_START_MS);
     expect(run.claimed()).toBe(true);
     expect(hearHeld()).toBe(false);
     calls.length = 0;
@@ -514,9 +524,9 @@ describe("useExerciseHear: a load that answers late (hear1c, review M1)", () => 
     expect(waited).toEqual([]);
   });
 
-  it("answering after HEAR_START_MS, another song asked for since: it leaves that song alone", async () => {
+  it("answering after the backstop, another song asked for since: it leaves that song alone", async () => {
     const run = await claimedWhileLoading();
-    await advance(HEAR_START_MS);
+    await advance(HEAR_LOAD_BACKSTOP_MS);
     expect(run.claimed()).toBe(true);
     // What `ipc.ts`'s `loadSong` does for a song not the preview's (a Session's prepare, Songs).
     noteSongLoad();
@@ -618,5 +628,138 @@ describe("useExerciseHear: the review's small ones (hear1b)", () => {
     await flush();
     expect(calls).toEqual([]);
     expect(hook.result.current.chipFor("a")).toBe("stop");
+  });
+});
+
+describe("useExerciseHear: the third read's findings (hear1d, review hear1c)", () => {
+  /** Pressed with a load that answers only when told; returns that answer. */
+  async function pressedSlow(over: Partial<ExerciseHearInput> = {}) {
+    await fakeClock();
+    let answer: () => void = () => {};
+    slow.load = () => new Promise<void>((r) => (answer = r));
+    const run = setup(over);
+    act(() => run.hook.result.current.press("a", SOURCE));
+    await advance(0);
+    expect(calls).toContain("loadSong");
+    return { ...run, answer: () => answer() };
+  }
+
+  it("M1: a Session's prepare opened after the stop waits for the preview's slow load and its clear, past HEAR_START_MS", async () => {
+    // 1. Pressed; its load P takes longer than HEAR_START_MS.
+    const run = await pressedSlow({ view: "today" });
+    // 2. The start deadline stops it; the player opens a Session.
+    await advance(HEAR_START_MS);
+    run.set({ sessionActive: true });
+    // 3. The prepare waits before its `loadSong(S)`.
+    void whenHearFree().then(() => calls.push("prepare: loadSong(S)"));
+    // Before hear1d the hold went at HEAR_START_MS after the stop, and S went before P landed.
+    await advance(HEAR_START_MS + HEAR_LET_GO_MS);
+    expect(calls).not.toContain("prepare: loadSong(S)");
+    expect(hearHeld()).toBe(true);
+    // 4. P answers: cleared again, then the prepare's load leaves, so P can never be the Take's song.
+    calls.length = 0;
+    await act(async () => run.answer());
+    await advance(0);
+    expect(calls).toContain("prepare: loadSong(S)");
+    expect(calls.indexOf("prepare: loadSong(S)")).toBeGreaterThan(calls.lastIndexOf("clearSong"));
+    expect(calls).not.toContain("setPlaying(true)");
+  });
+
+  it("M1: a load that never answers holds the starters to the backstop, then each held claim runs once, in the order made", async () => {
+    // Its load is never answered.
+    await pressedSlow();
+    await advance(HEAR_START_MS);
+    const order: string[] = [];
+    for (const name of ["arm", "toggle", "load"]) {
+      act(() => {
+        void hearClaim()!.then(() => order.push(name));
+      });
+      await advance(1_000);
+    }
+    expect(HEAR_FREE_CAP_MS).toBeGreaterThan(HEAR_LOAD_BACKSTOP_MS);
+    await advance(HEAR_LOAD_BACKSTOP_MS - 3_000 - 10);
+    expect(order).toEqual([]);
+    await advance(10);
+    expect(order).toEqual(["arm", "toggle", "load"]);
+    await advance(HEAR_FREE_CAP_MS);
+    expect(order).toEqual(["arm", "toggle", "load"]);
+  });
+
+  it("M2: no second press while the first preview's load is unanswered, even after the let-go; offered again once it answers", async () => {
+    // 1. Press A; its load is slow; the stop lets go at the backstop with it still unanswered.
+    const run = await pressedSlow();
+    await advance(HEAR_START_MS + HEAR_LOAD_BACKSTOP_MS);
+    expect(hearHeld()).toBe(false);
+    // 2. No chip for B, and a press of B sends nothing.
+    expect(run.hook.result.current.chipFor("b")).toBeNull();
+    calls.length = 0;
+    slow.load = null;
+    act(() => run.hook.result.current.press("b", SOURCE));
+    await advance(0);
+    expect(calls).toEqual([]);
+    // 3. A answers: it clears itself, and only then is B offered and played.
+    await act(async () => run.answer());
+    await advance(0);
+    expect(calls).toEqual(["clearSong"]);
+    expect(run.hook.result.current.chipFor("b")).toBe("hear");
+    act(() => run.hook.result.current.press("b", SOURCE));
+    await advance(0);
+    expect(calls).toEqual(["clearSong", "gate(on)", "loadSong", "setSongMix", "setPlaying(true)", "gate(on)"]);
+  });
+
+  it("M3: another screen's song load in flight: no chip, no press; offered again when it answers", async () => {
+    const { hook, flush } = setup({ view: "today" });
+    expect(hook.result.current.chipFor("a")).toBe("hear");
+    // 1. Songs' load A was sent and has not answered (`ipc.ts`'s `loadSong`).
+    let settle: () => void = () => {};
+    act(() => {
+      settle = noteSongLoad();
+    });
+    expect(hook.result.current.chipFor("a")).toBeNull();
+    // 3. A press would send the preview's load ahead of A's landing: refused.
+    act(() => hook.result.current.press("a", SOURCE));
+    await flush();
+    expect(calls).toEqual([]);
+    expect(hearHeld()).toBe(false);
+    // A answers.
+    act(() => settle());
+    expect(hook.result.current.chipFor("a")).toBe("hear");
+    act(() => hook.result.current.press("a", SOURCE));
+    await flush();
+    expect(calls).toContain("loadSong");
+  });
+
+  it("M3: a load going out during a Session renders nothing (the chip is not offered there)", () => {
+    let renders = 0;
+    const hook = renderHook((p: ExerciseHearInput) => {
+      renders += 1;
+      return useExerciseHear(p);
+    }, { initialProps: { isPlaying: false, view: "today", sessionActive: true, jamTakeRunning: false } });
+    const before = renders;
+    let settle: () => void = () => {};
+    act(() => {
+      settle = noteSongLoad();
+    });
+    act(() => settle());
+    expect(renders).toBe(before);
+    hook.unmount();
+  });
+
+  it("L2: the transport starting before its own Start was sent (the floating widget's Play) cuts it: the player's click, never its song", async () => {
+    // 1. Pressed; its load P in flight.
+    const run = await pressedSlow();
+    calls.length = 0;
+    // 2. The widget's Play: no claim, no sound gate here; only the engine's report.
+    run.set({ isPlaying: true });
+    // A cut: the transport is the player's, only the song goes.
+    expect(calls).toEqual(["clearSong"]);
+    // 3. P lands: cleared again at once, and its Start is never sent.
+    await act(async () => run.answer());
+    await advance(0);
+    expect(calls).not.toContain("setPlaying(true)");
+    expect(calls).not.toContain("setPlaying(false)");
+    expect(calls.filter((c) => c === "clearSong")).toHaveLength(2);
+    expect(hearHeld()).toBe(false);
+    expect(run.hook.result.current.chipFor("a")).toBeNull();
   });
 });

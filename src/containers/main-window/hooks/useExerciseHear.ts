@@ -36,7 +36,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { clearSong, loadSong, onJamEnded, setListenDemo, setPlaying, setSongMix } from "../../../ipc";
 import type { ExerciseHear, HearChip, HearSource } from "../../coach/exerciseHear";
 import { buildListenDemo } from "../../../session/listenDemo";
-import { asHear, foreignSongLoads, holdHear, onHearClaimed } from "../../../session/hearHold";
+import {
+  asHear,
+  foreignSongLoads,
+  holdHear,
+  onHearClaimed,
+  onSongLoadsInFlight,
+  songLoadsInFlight,
+} from "../../../session/hearHold";
 import { onSoundStarting } from "../../../soundGate";
 import { liftGate } from "../../session/hooks/useListenDemo";
 
@@ -51,6 +58,13 @@ export const HEAR_START_MS = 4_000;
 
 /** From a stop: the hold goes and the chip is back by then, whatever the sends did (M2, L4). */
 export const HEAR_LET_GO_MS = 1_500;
+
+/**
+ * From a stop made while its own `load_song` was unanswered: the hold goes
+ * when that load answers (and has been cleared), and by this at the latest, for
+ * a load that never answers (hear1d, review M1). Below `HEAR_FREE_CAP_MS`.
+ */
+export const HEAR_LOAD_BACKSTOP_MS = 14_000;
 
 /** A Start from elsewhere not yet reported by the engine: no press for this long (L1). */
 export const HEAR_START_SETTLE_MS = 1_000;
@@ -77,6 +91,15 @@ type Phase = "off" | "on" | "stopping";
 type LoadInFlight = { answered: Promise<void>; orphaned: boolean; loadsBefore: number };
 type Now = { phase: Phase; key: string | null };
 const OFF: Now = { phase: "off", key: null };
+
+/**
+ * A song load is unanswered (hear1d): the preview's own (review M2: it could
+ * land on, or clear, the next preview's song) or someone else's (M3: it could
+ * land on the preview's slot). No press is taken and no chip offered then.
+ */
+function loadBusy(own: LoadInFlight | null): boolean {
+  return own !== null || songLoadsInFlight() > 0;
+}
 
 /** Where the chip may be offered with nothing playing. */
 export function hearOffered(input: ExerciseHearInput): boolean {
@@ -123,6 +146,17 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
   const loadInFlight = useRef<LoadInFlight | null>(null);
   /** Its own Start has been sent (review L1): a claim before the engine reports it stops the transport too. */
   const startSent = useRef(false);
+  /**
+   * Whether the last render took a song load to be in flight (its own, or
+   * someone else's): a render is asked for only when that changes and the
+   * chip could be offered, so never during a Session or a jam take (M2, M3).
+   */
+  const busyShown = useRef(false);
+  const [, setBusyTick] = useState(0);
+  const refreshBusy = useCallback(() => {
+    if (!mounted.current || !hearOffered(latest.current)) return;
+    if (loadBusy(loadInFlight.current) !== busyShown.current) setBusyTick((n) => n + 1);
+  }, []);
 
   const stop = useCallback(
     (how: { cut?: boolean } = {}) => {
@@ -182,10 +216,12 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
         show(OFF);
       };
       if (inFlight) {
-        // Its own load unanswered at the stop (hear1c, M1): the let-go runs
-        // from that answer, so a starter waits a little longer rather than
-        // receive the preview's song; `HEAR_START_MS` from the stop at most.
-        setTimeout(giveUp, HEAR_START_MS);
+        // Its own load unanswered at the stop (hear1d, review M1): no short
+        // timer lets go, since a load that lands after the let-go takes a
+        // jam's table or a Take's song. The chain lets go once that load has
+        // answered and been cleared; `HEAR_LET_GO_MS` from the answer guards
+        // the chain, `HEAR_LOAD_BACKSTOP_MS` a load that never answers.
+        setTimeout(giveUp, HEAR_LOAD_BACKSTOP_MS);
         void inFlight.answered.then(() => setTimeout(giveUp, HEAR_LET_GO_MS));
       } else {
         setTimeout(giveUp, HEAR_LET_GO_MS);
@@ -209,6 +245,8 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
       if (at.phase !== "off" || !hearOffered(latest.current)) return;
       // A Start pressed a moment ago that the engine has not reported yet (L1).
       if (Date.now() - foreignStartAt.current < HEAR_START_SETTLE_MS) return;
+      // A song load still unanswered, its own or another's (M2, M3).
+      if (loadBusy(loadInFlight.current)) return;
       const made = source();
       if (!made) return;
       const demo = buildListenDemo(
@@ -255,6 +293,7 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
             await sending;
           } finally {
             if (loadInFlight.current === flight) loadInFlight.current = null;
+            refreshBusy();
           }
           if (flight.orphaned) {
             // Answered after its stop let go (M1): nobody else will clear it.
@@ -286,14 +325,19 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
         }
       });
     },
-    [clearBound, enqueue, show, stop],
+    [clearBound, enqueue, refreshBusy, show, stop],
   );
 
   // The transport: seen playing, then stopped (its own end, or from elsewhere).
   useEffect(() => {
     if (now.phase !== "on") return;
-    if (input.isPlaying) sawPlaying.current = true;
-    else if (sawPlaying.current) stop();
+    if (input.isPlaying) {
+      // Playing before its own Start was sent: a Start from elsewhere that no
+      // claim saw (the floating widget's Play, review L2). That Start is the
+      // player's: only the preview's song goes, its Start is never sent.
+      if (!startSent.current) return stop({ cut: true });
+      sawPlaying.current = true;
+    } else if (sawPlaying.current) stop();
   }, [input.isPlaying, now.phase, stop]);
 
   // The song played to its end and stopped itself.
@@ -355,14 +399,19 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
   }, [clearBound, stop]);
 
   const offered = hearOffered(input);
+  const busy = loadBusy(loadInFlight.current);
+  busyShown.current = busy;
+  // Told when another screen's load goes out or answers, only while offered (M3).
+  useEffect(() => (offered ? onSongLoadsInFlight(refreshBusy) : undefined), [offered, refreshBusy]);
   const chipFor = useCallback(
     (key: string): HearChip => {
       if (now.phase === "on") return now.key === key ? "stop" : null;
       // Letting go: its own chip stays where it was (a press does nothing), the rest stay away.
       if (now.phase === "stopping") return now.key === key ? "hear" : null;
-      return offered ? "hear" : null;
+      // A load still unanswered (M2, M3): not offered until it answers.
+      return offered && !busy ? "hear" : null;
     },
-    [now, offered],
+    [now, offered, busy],
   );
 
   const leave = useCallback(

@@ -29,6 +29,8 @@ import {
   hearPending,
   holdHear,
   onHearClaimed,
+  onSongLoadsInFlight,
+  songLoadsInFlight,
 } from "./session/hearHold";
 import type { SongTransport } from "./songs/types";
 import type { JamEngineConfig, JamPositionCommand } from "./jam/types";
@@ -133,14 +135,19 @@ describe("a Stop never overtakes a held Start (hear1c, review H1)", () => {
       release();
       await Promise.all([started, stopped]);
       const seen = order();
-      const at = seen.indexOf(command === "set_playing" ? "set_playing(true)" : command);
+      if (command === "set_playing") {
+        // hear1d, review L1: the Start the Stop superseded is not sent at all.
+        expect(seen).toEqual(["set_playing(false)"]);
+        return;
+      }
+      const at = seen.indexOf(command);
       expect(at).toBeGreaterThanOrEqual(0);
       expect(seen.indexOf("set_playing(false)")).toBeGreaterThan(at);
       expect(seen.filter((c) => c.startsWith("set_playing")).at(-1)).toBe("set_playing(false)");
     });
   }
 
-  it("the jam's kit audition: Start requested, Stop requested, Stop lands after Start", async () => {
+  it("the jam's kit audition: Start requested, Stop requested; only the Stop is sent (hear1d, review L1)", async () => {
     const release = holdHear();
     void setPlaying(true);
     void setPlaying(false);
@@ -148,7 +155,7 @@ describe("a Stop never overtakes a held Start (hear1c, review H1)", () => {
     expect(order()).toEqual([]);
     release();
     await ticks();
-    expect(order()).toEqual(["set_playing(true)", "set_playing(false)"]);
+    expect(order()).toEqual(["set_playing(false)"]);
   });
 
   it("the ramp: stopSpeedRamp lands after a held start_speed_ramp", async () => {
@@ -256,5 +263,97 @@ describe("the review's small ones (hear1c)", () => {
     expect(foreignSongLoads()).toBe(before);
     void loadSong(TRANSPORT);
     expect(foreignSongLoads()).toBe(before + 1);
+  });
+});
+
+describe("the third read's findings (hear1d, review hear1c)", () => {
+  /** The next `invoke(command)` answers only when told (or fails, when told so). */
+  const slowCommand = (command: string) => {
+    const box: { answer: () => void; fail: () => void } = { answer: () => {}, fail: () => {} };
+    mockInvoke.mockImplementationOnce(async (cmd: string) => {
+      expect(cmd).toBe(command);
+      await new Promise<void>((resolve, reject) => {
+        box.answer = resolve;
+        box.fail = () => reject(new Error("no song"));
+      });
+      return undefined;
+    });
+    return box;
+  };
+
+  it("M3: a song load not the preview's is in flight until it answers", async () => {
+    const watcher = vi.fn();
+    const off = onSongLoadsInFlight(watcher);
+    const slow = slowCommand("load_song");
+    const done = loadSong(TRANSPORT);
+    // Still the same tick: counted, and on the wire.
+    expect(songLoadsInFlight()).toBe(1);
+    expect(sent("load_song")).toBe(true);
+    expect(watcher).toHaveBeenCalledTimes(1);
+    await ticks();
+    expect(songLoadsInFlight()).toBe(1);
+    slow.answer();
+    await done;
+    expect(songLoadsInFlight()).toBe(0);
+    expect(watcher).toHaveBeenCalledTimes(2);
+    off();
+  });
+
+  it("M3: and until it fails, if it fails", async () => {
+    const slow = slowCommand("load_song");
+    const done = loadSong(TRANSPORT);
+    expect(songLoadsInFlight()).toBe(1);
+    slow.fail();
+    await expect(done).rejects.toThrow("no song");
+    expect(songLoadsInFlight()).toBe(0);
+  });
+
+  it("M3: the preview's own load is not counted", () => {
+    void asHear(() => loadSong(TRANSPORT));
+    expect(songLoadsInFlight()).toBe(0);
+  });
+
+  it("L1: Start, Stop, Start held: the first Start is dropped, the transport ends playing", async () => {
+    const release = holdHear();
+    void setPlaying(true);
+    void setPlaying(false);
+    void setPlaying(true);
+    await ticks();
+    release();
+    await ticks();
+    expect(order()).toEqual(["set_playing(false)", "set_playing(true)"]);
+  });
+
+  it("L1: only a Stop drops a held Start: a song's clear or a ramp's stop does not, nor is a held toggle ever dropped", async () => {
+    const release = holdHear();
+    void setPlaying(true);
+    void clearSong();
+    void togglePlayback();
+    void setPlaying(false);
+    await ticks();
+    release();
+    await ticks();
+    expect(order()).toEqual(["set_playing(true)", "clear_song", "toggle_playback", "set_playing(false)"]);
+  });
+
+  it("L1: with nothing held, a Start and a Stop both leave in the same tick, in order", () => {
+    void setPlaying(true);
+    void setPlaying(false);
+    expect(order()).toEqual(["set_playing(true)", "set_playing(false)"]);
+  });
+
+  it("M1: a hold never released: at the cap every held call runs once, in the order it was made", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    holdHear();
+    void armCountIn(4);
+    void togglePlayback();
+    void setPlaying(false);
+    void loadSong(TRANSPORT);
+    await vi.advanceTimersByTimeAsync(HEAR_FREE_CAP_MS - 1);
+    expect(order()).toEqual([]);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(order()).toEqual(["arm_count_in", "toggle_playback", "set_playing(false)", "load_song"]);
+    await vi.advanceTimersByTimeAsync(HEAR_FREE_CAP_MS);
+    expect(order()).toEqual(["arm_count_in", "toggle_playback", "set_playing(false)", "load_song"]);
   });
 });
