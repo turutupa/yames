@@ -47,7 +47,27 @@ New: STROKE_QUALITY (any slot), RAMP_JUDGED (ramp_complete), LOW_CONF_CAUSE (low
 dragging_trend), FILL_CLAIM (any slot); one test of where each stops. Mirror `/tmp/coach-tc4/lint.mjs`: over
 `coach`'s English 120 hits, over this branch 0.
 
+## Translation
+Four sonnet translators (de fr es it / nl pl ru tr / pt-BR vi ja / ko zh-CN zh-TW; brief `/tmp/coach-tc4/HELPER.md`,
+told that an idiom about time must not become a body instruction and that low_confidence names no mic or noise),
+inputs `/tmp/coach-tc4/i18n/in-<lng>.json`, checked by `/tmp/coach-tc4/check.mjs` (placeholders, no "!", not
+English; body-word and mic / noise warnings), applied by `/tmp/coach-tc4/apply.mjs` (sets by key, refuses a file
+that does not round-trip). Then four sonnet second readers (`PROOF.md`, fixes in `<lng>.proof.txt`): de 3, fr 6
+("coup de grattage" -> "coup de gratte"; "change de vitesse"), es 3, it 6 ("battito" reads as heartbeat), nl 3
+("vastgelockt"), pl 15 ("Zostań przy tym tempie" -> "Utrzymaj to tempo"; "strum" -> "uderzenie w struny"), ru 10
+("Ровно" = exactly; "Отзывы" = reviews; "Оставайтесь" -> "Держите этот темп"), tr 9 ("bu tempoda kal" -> "bu
+tempoyu koru"; "sabitlendi"), pt-BR 4 ("Travado" = stuck), vi 1, ja 2 ("前に出して" physical), ko 3, zh-CN 1 (脉搏 is
+the body's pulse), zh-TW 1.
+"Stay here / there" (tc3b's open point): de / es / fr re-read all 26 English lines that say it; each now reads
+"stay at this tempo" or "keep it like this" ("bleib bei diesem Tempo" / "halte es so", "garde ce tempo" / "garde-le
+comme ça", "mantén este tempo" / "sigue así"). pl / ru / tr changed it in the lines they touched.
+Lines set: 131 per locale; de / es / fr 157.
+
+Native reads wanted: pl ("uderzenie" for hit and strum, "puls" for beat), tr ("vuruş" for beat and hit), ru
+("удар боя" for strum), ko (타이밍 오프셋 loanword), zh-TW (節拍器 for the click, as the file has it), it ("cambia
+focus"), pt-BR ("batida" for strum and beat).
+
 ## Status
 - [x] English + lint + interventions + keys file
-- [ ] fourteen locales (translators, second readers), plus de / es / fr "Stay here / there"
+- [x] fourteen locales (translators, second readers), plus de / es / fr "Stay here / there"
 - [ ] gates on the RTX
