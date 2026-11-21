@@ -74,3 +74,22 @@ taken out again by hand (the tree's diff was only the tests and this file afterw
 | Untested "only the player's press; no coach tool" | | "the press is made by the chip alone, and nothing under src/coach can reach the hook" (a source scan) |
 | Untested "every state put back" | the mocked engine has no state; what the preview could disturb is now held back by M1 | as M1 |
 | Merge commit without the trailer | left (cannot be amended safely); every commit since carries it | |
+
+## Gates (after `merge coach`; logs under /tmp/coach-hear1/)
+
+- tsc: pass (1701; 1723 after the last fix).
+- vitest, full (1726, `test-b2.log`): 52,160 pass, 10 skipped; only the known
+  `TabStage.render.test.tsx` fails to load through the symlink. The first full run (1702,
+  `test-b.log`) found the let-go deadline's setState after teardown (3 uncaught errors from
+  `useExerciseHear.test.tsx`, plus one vitest RPC timeout under load): fixed (`mounted`), gone.
+- Named files after the fix (1722, `vt3.log`): 85 pass.
+- `npm run build`: pass (1703; 1727 after the last fix).
+- Layout `ask-make ask-make-phone my-exercises short-window jam --workers=4` (1708,
+  `layout-b.log`): 194 passed. Run before the `mounted` fix, which only changes what happens
+  after the hook is unmounted.
+- No Rust changed.
+
+## Open
+
+- L2 (two chips for one key) is listed, not fixed.
+- A preview send that answers after the 1.5 s let-go deadline can still land (no Rust).
