@@ -623,7 +623,7 @@ describe("W7 — ready", () => {
   const ready = { state: stateAt("ready", ["welcome", "instrument", "ready"]) };
 
   it("summarises the setup, including steps O2–O5 will own", () => {
-    const { container } = setup({ ...ready, instrument: "bass", soundType: "wood" });
+    const { container } = setup({ ...ready, instrument: "bass", instrumentChosen: true, soundType: "wood" });
     const rows = container.querySelectorAll(".onboarding-summary-row");
     expect(rows).toHaveLength(7); // 6 summary rows + the always-on-top row
     expect(screen.getByText("Bass")).toBeInTheDocument();
@@ -633,6 +633,12 @@ describe("W7 — ready", () => {
     // Leg c6a: the coach row says what Off is now, as the coach step does.
     expect(screen.getByText("Off: answers from your Takes and Paths")).toBeInTheDocument();
     expect(screen.getByText("Not set up")).toBeInTheDocument();
+  });
+
+  it("inst1: the wizard's fallback is not shown as the player's instrument (Skip on W1)", () => {
+    setup({ ...ready, instrument: "electric-guitar", instrumentChosen: false });
+    expect(screen.getByText("Not chosen yet")).toBeInTheDocument();
+    expect(screen.queryByText("Electric Guitar")).toBeNull();
   });
 
   it("a row for a registered step is a button that jumps there", () => {

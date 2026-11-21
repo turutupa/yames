@@ -246,6 +246,12 @@
   min-width: 64px;
   justify-content: center;
 }
+/* inst1: "Guitar or bass?" and its Undo, a thumb's size on a touch screen. */
+@media (pointer: coarse) {
+  .instrument-ask .coach-chip {
+    min-height: 44px;
+  }
+}
 
 /* --- facts --------------------------------------------------------------- */
 

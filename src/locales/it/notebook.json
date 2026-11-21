@@ -115,8 +115,8 @@
         "ask": "Chitarra o basso?",
         "guitar": "Chitarra",
         "bass": "Basso",
-        "savedGuitar": "Salvato: chitarra. Nient'altro è cambiato: gli strumenti continuano ad ascoltare una chitarra elettrica.",
-        "savedBass": "Salvato: basso. Gli strumenti ora ascoltano un basso, e il manico di Jam mostra le corde del basso."
+        "savedGuitar": "Salvato: chitarra. Nient'altro è cambiato: gli strumenti di pratica continuano ad ascoltare una chitarra elettrica.",
+        "savedBass": "Salvato: basso. Gli strumenti di pratica ora ascoltano un basso, e il manico di Jam mostra le corde del basso."
       }
     }
   }
