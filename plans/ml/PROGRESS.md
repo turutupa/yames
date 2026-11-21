@@ -522,12 +522,12 @@ All measured with the fixed gate's bench (BP rows: `l5-base-bp`, `l5-gs05-bp`; r
 | n1j-b | 0 | 2 | 0.95 | 94.6 | 3.7 | 88.6 | 0.4 |
 | n1j-c | 0 | 1 | 0.94 | 95.8 | 3.7 | 88.5 | 0.5 |
 
-**Seeds and two more variants** (same args, `--seed` 20261120/21; n1i-d:
+**Seeds and two more variants** (same args, `--seed` 20261120/21/22; n1i-d:
 GuitarSet 0.32 of the mix; n1i-e: 16,000 steps): n1f-s2 reproduces n1f
 exactly (0 worse, dead 0/14, GuitarSet 4.5): its dead 0 is the
-configuration. **n1i-s2 and n1i-s3 pass where n1i did not**: 0 worse,
+configuration. **n1i-s2, n1i-s3 and n1i-s4 pass where n1i did not**: 0 worse,
 dead 0/14, GuitarSet 3.6. So for the synthetic-only configuration the dead
-G3's yes/unsure is decided by the seed (activation 0.94 either way): 2 of 3
+G3's yes/unsure is decided by the seed (activation 0.94 either way): 3 of 4
 seeds pass, and n1i-d / n1i-e (seed 1) are 0 worse with dead 1/14.
 
 | run | check worse | dead heard /14 | dead G3 act | bench chord tones confirmed | GS05 chord declined | GS05 chord confirmed | GS05 wrong counted right |
@@ -535,6 +535,7 @@ seeds pass, and n1i-d / n1i-e (seed 1) are 0 worse with dead 1/14.
 | n1f-s2 | 0 | 0 | 0.94 | 93.5 | 4.5 | 87.7 | 0.5 |
 | **n1i-s2** | **0** | **0** | 0.94 | 92.9 | **3.6** | 88.8 | 0.4 |
 | n1i-s3 | 0 | 0 | 0.94 | 92.9 | 3.6 | 88.7 | 0.4 |
+| n1i-s4 | 0 | 0 | 0.94 | 92.9 | 3.6 | 88.9 | 0.4 |
 | n1i-d | 0 | 1 | 0.95 | 92.9 | 3.6 | 89.1 | 0.4 |
 | n1i-e | 0 | 1 | 0.95 | 93.5 | 3.6 | 89.0 | 0.4 |
 
@@ -556,8 +557,8 @@ its own DI 91.9 / 91.8 (BP 86.9 / 86.2), against BP's DI 87.0 / 86.6 (BP
 same configuration with the other seed (n1i) leaks the dead G3 on the DI
 (1 of 14) and loses one left-out note on laptop_noisy, so the pass rests
 on an onset edge the seed decides (G3 activation 0.94 in all, BP 0.25):
-seeds 1 / 2 / 3 give 1 / 0 / 0 of 14 (seed 4 and n1j-c's second seed
-were still in the queue when this was written); (2) GuitarSet solo chord tones (n=39)
+seeds 1 / 2 / 3 / 4 give 1 / 0 / 0 / 0 of 14, so a retrain of this
+configuration can land on the wrong side about one time in four; (2) GuitarSet solo chord tones (n=39)
 declined 10.3 -> 15.4% (2 notes; n1f the same); (3) it is a production
 default change, the owner's call. Artefacts:
 `~/projects/.models/yames-ml/n1i-s2/n1i-s2-final.{onnx,nnef.tar}`, logs
