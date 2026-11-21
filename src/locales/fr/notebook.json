@@ -116,7 +116,7 @@
         "guitar": "Guitare",
         "bass": "Basse",
         "savedGuitar": "Enregistré : guitare. Les outils écoutent toujours une guitare électrique, comme avant ; ton rappel et le coach la nomment désormais.",
-        "savedBass": "Enregistré : basse. Les outils écoutent maintenant une basse et apprennent son timing depuis le début, ton rappel et le coach la nomment, dans le Jam le manche montre des cordes de basse et le groupe se construit autour d'une basse, les démos de la séance jouent avec un son de basse, et Aujourd'hui note que les Parcours sont écrits pour la guitare."
+        "savedBass": "Enregistré : basse. Les outils écoutent une basse ; le coach, ton rappel, les cordes et le groupe du Jam et les démos de la séance s'y adaptent. Les Parcours restent écrits pour la guitare, et Aujourd'hui et Parcours le signalent."
       }
     }
   }

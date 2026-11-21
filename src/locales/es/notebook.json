@@ -116,7 +116,7 @@
         "guitar": "Guitarra",
         "bass": "Bajo",
         "savedGuitar": "Guardado: guitarra. Las herramientas siguen escuchando una guitarra eléctrica, como antes; tu recordatorio y el coach ahora la nombran.",
-        "savedBass": "Guardado: bajo. Ahora las herramientas escuchan un bajo y calibran su sincronía desde cero, tu recordatorio y el coach lo nombran, en Jam el mástil muestra cuerdas de bajo y la banda se planea en torno a un bajo, las demos de la sesión suenan con sonido de bajo, y Hoy avisa de que las Rutas están escritas para guitarra."
+        "savedBass": "Guardado: bajo. Las herramientas escuchan un bajo; el coach, tu recordatorio, las cuerdas y la banda de Jam y las demos de la sesión se ajustan a él. Las Rutas siguen escritas para guitarra, y Hoy y Rutas lo indican."
       }
     }
   }
