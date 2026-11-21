@@ -18,6 +18,28 @@ argument, its `when(ctx)` screens, its line in the choice prompt.
 | L7 "just now" on a permanent fault | `why.finisher.unreadable` and `.undo.unreadable` without "just now" | strings only |
 | L8 Rust precheck owed | `npm run test:rust -- the_generated_choice_grammar_passes_the_precheck` | job `coach-c5a1bb-precheck` |
 
+## Merge of coach, and the snapshot
+
+- `git merge coach` (dab0d094): only `src/test/parity/manifest.json` conflicted (`coach.finisher` beside mso1's
+  `coach.milestones`); the merge commit kept the markers by mistake, fixed in 10de0b9b.
+- `src/test/parity/locale-keys.en.json` is back to coach's own (5590d382): c5a1b's regeneration had frozen tc3b's
+  fatigue tips, which tc3b removed on `coach`, so "has lost none of them" failed after the merge. The finisher
+  keys are not frozen in it now (the file is coach's, untouched by this leg).
+- Layout scene `today-finisher` now seeds a first Session (its plan ends with the band); the returning history at
+  twenty does not, and is the new `today-finisher-noslot` scene (Today's note). `today-finisher-short`: fifteen.
+
+## Gates
+
+- Planner tests (`coach-c5a1bb-vplan`): 153 passed. Named tool / row / planner tests (`coach-c5a1bb-vnamed`): 107 passed.
+- Rust precheck (`coach-c5a1bb-precheck`): `coach::ask_tests::the_generated_choice_grammar_passes_the_precheck` ok.
+- After the merge, tsc (`coach-c5a1bb-tsc2`, DGX; `coach-rtx-10de0b9b-tsc`): pass. Build (RTX 10de0b9b): pass.
+- RTX 10de0b9b: vitest 1 failed (the snapshot above), layout shard 2 111 passed, shard 1 2 failed (the Today scene
+  above). Parity tests after the fix (`coach-c5a1bb-vkeys2`): 338 passed. At 57cb0018 (DGX; the RTX queue was an hour deep,
+  its jobs cancelled): tsc pass (`coach-c5a1bb-tsc3`); vitest (`coach-c5a1bb-test`) 52203 passed, 10 skipped, only
+  the known `TabStage.render.test.tsx` load failure; `jam-finisher.spec.ts` (`coach-c5a1bb-layout`) 9 passed;
+  shots scenarios 10 passed. The other layout specs (planner, today-line, jam, jam-coach, ask-tools, ask-typed,
+  short-window) passed at 10de0b9b on the RTX (shard 2 111 passed; shard 1 109 passed plus the two scenes fixed).
+
 ## Decision beyond the orchestrator's words
 
 - M2 says "ONLY the block the planner itself would have made a finisher (finisherPick's Exercise over a band)". The
