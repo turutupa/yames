@@ -9,6 +9,7 @@ import i18n from "../../i18n";
 import { __resetCoachLoaderForTests } from "../../hooks/coachLoader";
 import { AskPanel } from "./AskPanel";
 import { __resetAskStoreForTests, appendAskTurn, openAsk } from "./askStore";
+import { __setProseEnabledForTests } from "../../coach/ask/model";
 
 const t = i18n.t.bind(i18n);
 
@@ -38,7 +39,10 @@ beforeEach(() => {
   turn.stop.mockClear();
   turn.wanted = false;
 });
-afterEach(() => __resetAskStoreForTests());
+afterEach(() => {
+  __resetAskStoreForTests();
+  __setProseEnabledForTests(null);
+});
 
 const panel = () => render(<AskPanel lookingAt={{ text: "Today", key: "today" }} onClose={() => {}} />);
 
@@ -64,9 +68,15 @@ describe("the model's turn in the panel", () => {
 
   it("the footer says the model answers in its own words only where it is on", () => {
     openAsk();
+    // c3cc: as shipped (prose off) a ready model is not said to answer in its own words.
+    const shipped = panel();
+    expect(document.querySelector(".ask-footer")).toHaveTextContent(t("help.ui.footer.local"));
+    shipped.unmount();
+    __setProseEnabledForTests(true);
     const off = panel();
     expect(document.querySelector(".ask-footer")).toHaveTextContent(t("help.ui.footer.model"));
     off.unmount();
+    __setProseEnabledForTests(null);
     turn.wanted = true;
     panel();
     expect(document.querySelector(".ask-footer")).toHaveTextContent(t("ask.footer.choice"));

@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CoachAskOutcome } from "../../ipc";
 import { mockInvoke, setInvokeResponse } from "../../test/mocks";
 import { publish, resetCoachBus } from "../../coach/bus";
-import { __resetModelForTests, __setModelLangsForTests } from "../../coach/ask/model";
+import { __resetModelForTests, __setModelLangsForTests, __setProseEnabledForTests } from "../../coach/ask/model";
 import { PROSE_GRAMMAR } from "../../coach/ask/proseGrammar";
 import { fakeHost, toolCtx } from "../../coach/tools/fakeHost";
 import { __resetAskStoreForTests, getAskState, registerAskSender } from "./askStore";
@@ -65,6 +65,9 @@ beforeEach(() => {
   snapshot.choice = "standard";
   snapshot.state = "ready";
   __setModelLangsForTests({ standard: ["en", "de"], full: ["en"] });
+  // Prose ships off (c3cc, `PROSE_ENABLED`); these tests are the prose turn, switched on for the test.
+  // "prose as shipped" below switches it back.
+  __setProseEnabledForTests(true);
   setInvokeResponse("get_coach_capabilities", GPU);
   requests = [];
   unregister = registerAskSender(() => {});
@@ -177,6 +180,7 @@ describe("advice from the choice (the model chooses for the language)", () => {
   it("no prose call on a CPU backend (c3cb: none at all there; 40 of 40 timed out in c3c's run)", async () => {
     setInvokeResponse("get_coach_capabilities", { ...GPU, backend: "cpu" });
     __resetModelForTests();
+    __setProseEnabledForTests(true);
     __setModelLangsForTests({ standard: ["en"], full: ["en"] });
     // The CPU gate needs a measured median for the choice itself; give it one fast turn.
     const { noteChoiceTime } = await import("../../coach/ask/model");
@@ -266,5 +270,38 @@ describe("prose where the choice is dark (the shipped switch) but a model is rea
     p.answer(answered(ADVICE));
     await flush();
     expect(kinds()).toEqual(["user", "app"]);
+  });
+});
+
+describe("prose as shipped (c3cc: PROSE_ENABLED is false)", () => {
+  beforeEach(() => __setProseEnabledForTests(null));
+
+  it("the choice's \"advice\" is read as \"none\": no prose request leaves the turn, the plain statement stands", async () => {
+    respond(answered('{"answer":"advice"}'), answered(ADVICE));
+    expect(answerTyped("how do I get faster at alternate picking", "en")).toBe("model");
+    await flush();
+    expect(modes()).toEqual(["choice"]);
+    expect(kinds()).toEqual(["user", "app"]);
+    expect(modelTurnLive()).toBe(false);
+  });
+
+  it("the choice dark, a model ready: the plain statement, no model call at all", async () => {
+    __setModelLangsForTests(null);
+    respond(answered('{"answer":"none"}'), answered(ADVICE));
+    await answerAsk("how do I get faster at picking", ((k: string) => k) as never, () => "", "en");
+    answerWithProse("how do I keep my wrist loose", "en");
+    await flush();
+    expect(requests).toEqual([]);
+    expect(kinds()).toEqual(["user", "app", "user", "app"]);
+    expect(modelTurnLive()).toBe(false);
+  });
+
+  it("pain is still answered by rule", async () => {
+    __setModelLangsForTests(null);
+    await answerAsk("my wrist hurts when I play", ((k: string) => k) as never, () => "", "en");
+    await flush();
+    expect(requests).toEqual([]);
+    const last = getAskState().turns.at(-1)!;
+    expect(last.kind === "app" ? last.text : null).toBe("Stop, rest, and see someone who can look at it.");
   });
 });

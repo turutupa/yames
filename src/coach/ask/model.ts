@@ -291,6 +291,28 @@ export async function askModelChoice(request: CoachAskRequest): Promise<AskedCho
  */
 export const PROSE_MIN_MS = 1_500;
 
+/**
+ * Leg c3cc: Ask's prose (the model's own words, labelled general advice) ships
+ * **off**. The c3cb re-read showed 25 of 40 hand-written rule-breaking answers
+ * that fit the grammar would pass the guard, so no prose call is made, the
+ * choice "advice" is read as "none" (the plain statement), and nothing offers
+ * or promises advice. `proseUsesModel` and `proseOffered` read this first.
+ * Turned on only by the leg that closes the guard by construction (c3cd).
+ */
+export const PROSE_ENABLED = false;
+
+/** Tests only: a value other than `PROSE_ENABLED` (null: the shipped one). Never set by the app. */
+let proseEnabledOverride: boolean | null = null;
+
+export function __setProseEnabledForTests(on: boolean | null): void {
+  proseEnabledOverride = on;
+}
+
+/** Whether Ask's prose is switched on in this build (`PROSE_ENABLED`, or a test's override). */
+export function proseEnabled(): boolean {
+  return proseEnabledOverride ?? PROSE_ENABLED;
+}
+
 /** The languages prose is written in: English only (owner decision 3; DESIGN 5.5). */
 export function proseLang(lang: string): boolean {
   return lang === "en" || lang.startsWith("en-");
@@ -318,6 +340,7 @@ function proseMedianMs(): number | null {
  * The Take gates are the caller's (`askTakeGate`, `askTakeNow`).
  */
 export function proseUsesModel(caps: GateCaps | null | undefined, tier: BrainTier, lang: string, sounding: boolean, opts: { medianMs?: number | null } = {}): boolean {
+  if (!proseEnabled()) return false;
   if (!caps || !caps.modelResident || caps.backend === "none") return false;
   if (tier === "off") return false;
   if (!proseLang(lang)) return false;
@@ -350,6 +373,7 @@ export function noteProseBackend(backend: GateCaps["backend"] | null | undefined
  * word (a shipped build is never "cpu").
  */
 export function proseOffered(lang: string): boolean {
+  if (!proseEnabled()) return false;
   // "none" (no model loaded, or no LLM in the build) is left to the model's own state and `canRunModel`.
   if (!proseLang(lang) || lastBackend === "cpu") return false;
   const median = proseMedianMs();
@@ -408,6 +432,7 @@ export function __resetModelForTests(): void {
   times = [];
   proseTimes = [];
   lastBackend = null;
+  proseEnabledOverride = null;
   warned.clear();
   langsOverride = null;
   prefixMemo = null;

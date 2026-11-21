@@ -14,7 +14,9 @@ import {
   ASK_EXCHANGE_TOKENS,
   ASK_PREFIX_TOKENS,
   MODEL_LANGS,
+  PROSE_ENABLED,
   __resetModelForTests,
+  __setProseEnabledForTests,
   askChoicePrefix,
   askModelChoice,
   asksUseModel,
@@ -26,6 +28,7 @@ import {
   noteChoiceTime,
   noteProseBackend,
   noteProseTime,
+  proseEnabled,
   proseOffered,
   proseRequest,
   proseUsesModel,
@@ -207,8 +210,23 @@ describe("askModelChoice, against the typed mock", () => {
   });
 });
 
-describe("the prose gate (c3cb)", () => {
+describe("prose as shipped (c3cc): off", () => {
   const GPU: GateCaps = { modelResident: true, backend: "vulkan" };
+  it("PROSE_ENABLED is false, and neither gate says yes anywhere", () => {
+    expect(PROSE_ENABLED).toBe(false);
+    expect(proseEnabled()).toBe(false);
+    noteProseBackend("vulkan");
+    for (const lang of ["en", "en-GB", "de"]) {
+      expect(proseUsesModel(GPU, "standard", lang, false)).toBe(false);
+      expect(proseUsesModel(GPU, "full", lang, false, { medianMs: 100 })).toBe(false);
+      expect(proseOffered(lang)).toBe(false);
+    }
+  });
+});
+
+describe("the prose gate (c3cb), with prose switched on for the test", () => {
+  const GPU: GateCaps = { modelResident: true, backend: "vulkan" };
+  beforeEach(() => __setProseEnabledForTests(true));
   it("English, a model resident, not Off", () => {
     expect(proseUsesModel(GPU, "standard", "en", false)).toBe(true);
     expect(proseUsesModel(GPU, "off", "en", false)).toBe(false);
