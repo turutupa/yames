@@ -13,7 +13,7 @@ head does not learn to go quiet on every ringing pitch), and on every pitch
 around a dead string's attack (a thump with no pitch); `--octave-neg` weights
 both losses where a pitch is silent while the one an octave below sounds (a
 strummed string's second harmonic decoded as a note: the false "inside"
-notes of the key/chord engine). `--init <run>` starts
+notes of the key/chord engine). `--octave-sets` keeps those two to the named (synthetic) sets. `--init <run>` starts
 the head from that run's checkpoint (fine-tuning; the teacher stays Basic
 Pitch).
 
@@ -84,6 +84,10 @@ def main():
     ap.add_argument("--sets", default="", help="name:weight,... (default: SETS)")
     ap.add_argument("--octave-attack", type=float, default=1.0,
                     help="onset loss weight on a silent pitch an octave above a labelled start (two frames either side): where a ghost onset peaks")
+    ap.add_argument("--octave-sets", default="",
+                    help="name[:scale],...: apply --octave-neg/--octave-attack only to windows from these sets, a scale (0..1, default 1) "
+                         "moving the weight that far from 1 (default: every set at full weight). "
+                         "Real recordings' labels are not exact around a chord's octaves, so weighting them there can teach the head to drop real chord tones")
     a = ap.parse_args()
     global SETS
     if a.sets:
@@ -186,16 +190,29 @@ def main():
         below = F.pad(started, (12, 0))[:, :, :-12] > 0
         return below & (yn < 0.5) & (started <= 0)
 
-    def onset_weights(yn, yo, dead):
+    octave_sets = {kv.split(":")[0]: float(kv.split(":")[1]) if ":" in kv else 1.0 for kv in a.octave_sets.split(",")} if a.octave_sets else None
+
+    def octave_on(k):
+        # [B, 1, 1]: how far the octave weights apply to each window (0: not at all, 1: in full)
+        if octave_sets is None:
+            return torch.ones(k.shape[0], 1, 1, device=dev)
+        names = cache[("train", tuple(SETS))].names  # the training Windows, built by loader() before the first batch
+        return torch.tensor([octave_sets.get(names[int(i)], 0.0) for i in k], dtype=torch.float32, device=dev)[:, None, None]
+
+    def scaled(weight, on):
+        # 1 + on * (weight - 1): the octave weight where on is 1, no extra weight where it is 0
+        return 1.0 + on * (weight - 1.0)
+
+    def onset_weights(yn, yo, dead, on):
         ring, restrike = ring_masks(yn, yo)
         w = torch.ones_like(yo)
         w = torch.where(ring, torch.full_like(w, a.ring_neg), w)
         w = torch.where(restrike, torch.full_like(w, a.restrike_pos), w)
         w = torch.where((dead[:, :, None] > 0) & (yo <= 0), torch.maximum(w, torch.full_like(w, a.dead_neg)), w)
         if a.octave_neg != 1.0:
-            w = torch.where(octave_ghost(yn) & (yo <= 0), torch.maximum(w, torch.full_like(w, a.octave_neg)), w)
+            w = torch.where(octave_ghost(yn) & (yo <= 0), torch.maximum(w, scaled(a.octave_neg, on).expand_as(w)), w)
         if a.octave_attack != 1.0:
-            w = torch.where(octave_attack(yn, yo), torch.maximum(w, torch.full_like(w, a.octave_attack)), w)
+            w = torch.where(octave_attack(yn, yo), torch.maximum(w, scaled(a.octave_attack, on).expand_as(w)), w)
         return w
 
     t0 = time.time()
@@ -203,19 +220,20 @@ def main():
     epoch_len = a.eval_every * a.batch
     while step < a.steps and not stop["now"]:
         run_loss = []
-        for x, yn, yo, _, real, dead in loader("train", epoch_len, a.seed + step):
+        for x, yn, yo, k, real, dead in loader("train", epoch_len, a.seed + step):
             if step >= a.steps or stop["now"]:
                 break
             x, yn, yo, real, dead = x.to(dev), yn.to(dev), yo.to(dev), real.to(dev), dead.to(dev)
             h = front(x)
             ln, lo = head.logits(h)
+            on = octave_on(k)
             if hard:
-                w = onset_weights(yn, yo, dead)
+                w = onset_weights(yn, yo, dead, on)
                 lo_loss = F.binary_cross_entropy_with_logits(lo, yo, weight=w, pos_weight=torch.tensor(a.onset_pos, device=dev))
             else:
                 lo_loss = bce(lo, yo, a.onset_pos)
             if a.octave_neg != 1.0:
-                wn = torch.where(octave_ghost(yn), torch.full_like(yn, a.octave_neg), torch.ones_like(yn))
+                wn = torch.where(octave_ghost(yn), scaled(a.octave_neg, on).expand_as(yn), torch.ones_like(yn))
                 ln_loss = F.binary_cross_entropy_with_logits(ln, yn, weight=wn, pos_weight=torch.tensor(a.note_pos, device=dev))
             else:
                 ln_loss = bce(ln, yn, a.note_pos)

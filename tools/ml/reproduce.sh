@@ -63,7 +63,7 @@ if [ "$WHAT" = t1 ] || [ "$WHAT" = all ]; then
 fi
 if [ "$WHAT" = fiveguitar ] || [ "$WHAT" = all ]; then
   # agreement of each note model across an interface, a phone and a laptop (no labels); after n1
-  nice -n 10 $PY -m tools.ml.scripts.fiveguitar n1a=$M/n1a/n1a-final.onnx n1b=$M/n1b/n1b-final.onnx n1b-clean=$M/n1b-clean/n1b-clean-final.onnx > "$M/fiveguitar.txt"
+  nice -n 10 $PY -m tools.ml.scripts.fiveguitar n1a=$M/n1a/n1a-final.onnx n1b=$M/n1b/n1b-final.onnx n1b-clean=$M/n1b-clean/n1b-clean-final.onnx n1f=$M/n1f/n1f-final.onnx n1g=$M/n1g/n1g-final.onnx n1h=$M/n1h/n1h-final.onnx > "$M/fiveguitar.txt"
   { echo "# Five guitar: one performance through an interface, a phone and a laptop"; echo
     echo "Agreement, not correctness (no note labels; the script's header). 30 performances, % (mean over performances)."; echo
     grep '^|' "$M/fiveguitar.txt"; } > plans/ml/results/fiveguitar.md

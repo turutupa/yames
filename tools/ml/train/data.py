@@ -47,13 +47,14 @@ class Windows(torch.utils.data.Dataset):
     def __init__(self, sets: dict, split: str, length: int, seed: int = 0, shift_frames=0.0, keep=None, with_dead=False):
         # shift_frames: a number, or name -> frames (see train/n1.py SHIFT)
         # sets: name -> sampling weight
-        self.readers, self.pools, self.weights, self.shifts = [], [], [], []
+        self.readers, self.pools, self.weights, self.shifts, self.names = [], [], [], [], []
         for name, weight in sets.items():
             r = store.Reader(name)
             items = [i for i in r.items if i["split"] == split and i["samples"] > WINDOW // 2 and (keep is None or keep(r.takes[i["take"]], i))]
             if not items:
                 continue
             self.readers.append(r)
+            self.names.append(name)  # self.names[k]: the set a window's k came from
             self.pools.append((items, np.cumsum([i["samples"] for i in items], dtype=np.float64)))
             self.weights.append(weight)
             self.shifts.append((shift_frames.get(name, 0.0) if isinstance(shift_frames, dict) else shift_frames) * DT)

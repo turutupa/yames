@@ -1,6 +1,6 @@
 # Five guitar: one performance through an interface, a phone and a laptop
 
-Agreement, not correctness (no note labels; the script's header). 30 performances, % (mean over performances).
+Agreement, not correctness (no note labels; the script's header). 30 performances, % (mean over performances). n1a/n1b rows from leg 2; bp, n1b-clean and n1f/n1g/n1h re-run in leg 6 (2026-11-20; bp and n1b-clean identical to leg 2).
 
 | model | device | against its own DI: P | R | F1 | against Basic Pitch's DI: P | R | F1 | active on the device | active on the DI |
 |---|---|---|---|---|---|---|---|---|---|
@@ -12,3 +12,9 @@ Agreement, not correctness (no note labels; the script's header). 30 performance
 | n1b | laptop | 93.4 | 89.0 | 91.1 | 85.5 | 87.6 | 86.3 | 2.78 | 2.90 |
 | n1b-clean | phone | 93.7 | 89.2 | 91.3 | 86.2 | 87.9 | 86.9 | 2.81 | 2.88 |
 | n1b-clean | laptop | 94.1 | 88.5 | 91.1 | 86.4 | 87.1 | 86.6 | 2.73 | 2.88 |
+| n1f | phone | 94.0 | 89.9 | 91.9 | 87.8 | 86.8 | 87.1 | 2.71 | 2.77 |
+| n1f | laptop | 94.5 | 89.1 | 91.7 | 87.8 | 85.7 | 86.6 | 2.64 | 2.77 |
+| n1g | phone | 93.7 | 89.3 | 91.4 | 85.6 | 88.1 | 86.6 | 2.83 | 2.91 |
+| n1g | laptop | 94.2 | 88.5 | 91.1 | 86.0 | 87.1 | 86.3 | 2.75 | 2.91 |
+| n1h | phone | 94.3 | 89.5 | 91.8 | 87.9 | 87.2 | 87.4 | 2.72 | 2.81 |
+| n1h | laptop | 94.8 | 88.7 | 91.5 | 88.1 | 86.2 | 87.0 | 2.65 | 2.81 |
