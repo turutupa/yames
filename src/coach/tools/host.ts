@@ -249,7 +249,36 @@ export type CoachToolHost = {
    * an app-only tool), so the player's list is never emptied by the coach.
    */
   undoAddedExercise: (key: string, addedAt: number) => Promise<MyExerciseUndo> | NotWired;
+
+  // -- Leg c5a1b: today's finisher -----------------------------------------------
+
+  /**
+   * Today's finisher (`coach.finisher`, `session/finisherToday.ts`) on the day
+   * now falls on: the jam's id and the name it was chosen under, or null for
+   * none. `"notWiredYet"` while the key is not read yet, or could not be read:
+   * unknown, never "none". A read; it changes nothing.
+   */
+  finisherToday: () => FinisherNow | null | NotWired;
+  /**
+   * The press: this jam is today's finisher, through the key's one writer,
+   * dated by the plan's own clock (the runner's `todayNow`). `token` names the
+   * press for its Undo. Answers when the store has answered.
+   */
+  makeFinisher: (jamId: string, title: string, token: string) => Promise<FinisherMade> | NotWired;
+  /**
+   * The Undo of that press, and only of it: the value it replaced, exactly,
+   * while the key still holds what the press wrote. Reached only through the
+   * receipt's issued Undo (`undo_make_finisher`, an app-only tool).
+   */
+  undoFinisher: (token: string) => Promise<FinisherUnmade> | NotWired;
 };
+
+/** Today's finisher as the tools see it. */
+export type FinisherNow = { jamId: string; title: string };
+/** What the press came to (`finisherToday.ts`'s `FinisherWrite`). */
+export type FinisherMade = "saved" | "unchanged" | "unreadable" | "failed";
+/** What its Undo came to (`FinisherUndo`). */
+export type FinisherUnmade = "undone" | "gone" | "unreadable" | "failed";
 
 /** What adding one came to: added, refused by the list (`full`, `already`, `badRecipe`), or not kept. */
 export type MyExerciseAdd = "added" | "full" | "already" | "badRecipe" | "unreadable" | "failed";
@@ -315,6 +344,9 @@ export const HOST_MEMBERS = [
   "loopBars",
   "addMyExercise",
   "undoAddedExercise",
+  "finisherToday",
+  "makeFinisher",
+  "undoFinisher",
 ] as const satisfies readonly (keyof CoachToolHost)[];
 
 type Unlisted = Exclude<keyof CoachToolHost, (typeof HOST_MEMBERS)[number]>;
@@ -400,6 +432,9 @@ export function notWiredHost(): CoachToolHost {
     loopBars: nothing,
     addMyExercise: nothing,
     undoAddedExercise: nothing,
+    finisherToday: nothing,
+    makeFinisher: nothing,
+    undoFinisher: nothing,
   };
 }
 
