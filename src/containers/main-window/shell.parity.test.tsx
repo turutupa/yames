@@ -272,6 +272,56 @@ describe("a fallback from before inst1, after a later wizard run", () => {
     expect(store.values.get("instrument")).toBe("bass");
     expect(store.writes.filter(([k]) => k === "instrument" || k === "instrumentPicked")).toEqual([]);
   });
+
+  // inst1c (inst1b re-read, M-1): W1's Next and the whole way to the finish.
+  async function failedRead() {
+    const store = await installSettings({ "onboarding.version": 1, instrument: "bass", instrumentPicked: true });
+    const raw = (await load("settings.json")) as unknown as { get: (key: string) => Promise<unknown> };
+    const get = raw.get;
+    raw.get = async (key: string) => {
+      if (key === "instrumentPicked") throw new Error("unreadable");
+      return get(key);
+    };
+    render(<MainWindow />);
+    await click(i18n.t("onboarding.chip.label"));
+    return store;
+  }
+
+  it("a launch whose read failed: W1's Next and the finish leave a chosen bass as stored (M-1)", async () => {
+    const store = await failedRead();
+    // W1 says the instrument could not be read and stages no card.
+    expect(await screen.findByTestId("instrument-unreadable")).toHaveTextContent(i18n.t("instrumentPicker.unreadable"));
+    expect(
+      screen.getByRole("button", { name: new RegExp(i18n.t("instrument.electric-guitar")) }).getAttribute("aria-pressed"),
+    ).not.toBe("true");
+    await click(i18n.t("onboarding.next"));
+    for (let i = 0; i < 8 && !screen.queryByRole("button", { name: i18n.t("onboarding.ready.start") }); i++) {
+      if (document.querySelector('[data-step="audio-input"]')) {
+        await act(async () => {
+          fireEvent.click(await screen.findByRole("radio", { name: new RegExp(i18n.t("onboarding.audioInput.ask.no")) }));
+        });
+        await click(i18n.t("onboarding.next"));
+      } else await click(i18n.t("onboarding.skip"));
+    }
+    await click(i18n.t("onboarding.ready.start"));
+    await waitFor(() => expect(wizard()).toBeNull());
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 20));
+    });
+    expect(store.values.get("instrument")).toBe("bass");
+    expect(store.values.get("instrumentPicked")).toBe(true);
+    expect(store.writes.filter(([k]) => k === "instrument" || k === "instrumentPicked")).toEqual([]);
+    expect(wasInvoked("set_instrument")).toBe(false);
+  });
+
+  it("a launch whose read failed: a press on a card saves it, as every setting does (M-1)", async () => {
+    const store = await failedRead();
+    await screen.findByTestId("instrument-unreadable");
+    await click(new RegExp(i18n.t("instrument.acoustic-guitar")));
+    await click(i18n.t("onboarding.next"));
+    await waitFor(() => expect(store.values.get("instrument")).toBe("acoustic-guitar"));
+    expect(store.values.get("instrumentPicked")).toBe(true);
+  });
 });
 
 describe("an install from before inst1: picked or fallen back, read from what is stored", () => {

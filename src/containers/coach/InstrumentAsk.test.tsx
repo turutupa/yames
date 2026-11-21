@@ -173,9 +173,11 @@ describe("InstrumentAsk", () => {
   // inst1b, M4: the receipt names everything a Bass press changes (each checked in the code).
   it("the Bass receipt names each thing the press changes; Guitar's names what it changes", () => {
     const bass = t("notebook.reminder.instrument.savedBass");
-    for (const part of [/listen for a bass/, /timing/, /coach/, /reminder/, /bass strings/, /band/, /demos/, /Today/]) {
+    // inst1c: two short sentences after "Saved: bass." (the input delay is the tools' own business).
+    for (const part of [/listen for a bass/, /coach/, /reminder/, /strings/, /band/, /demos/, /Paths stay written for guitar/, /Today/]) {
       expect(bass).toMatch(part);
     }
+    expect(bass.replace(/^Saved: bass\. /, "").match(/[.!?](\s|$)/g)).toHaveLength(2);
     const guitar = t("notebook.reminder.instrument.savedGuitar");
     expect(guitar).not.toMatch(/Nothing else changed/);
     expect(guitar).toMatch(/coach/);

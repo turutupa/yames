@@ -33,13 +33,17 @@ export function InstrumentStep(_props: WizardStepProps) {
   const {
     instrument,
     instrumentChosen,
+    instrumentUnread = false,
     setInstrument,
     setStepCommit,
     setNextEnabled,
   } = useWizardEnv();
   const keepsOther = instrumentChosen && !isGuitar(instrument);
+  // inst1c, M-1: when the stored instrument could not be read, nothing is
+  // staged, so Next writes nothing over it; a press saves, as in Settings.
+  const unread = instrumentUnread && !instrumentChosen;
   const [staged, setStaged] = useState<string | undefined>(() =>
-    !instrumentChosen ? DEFAULT_INSTRUMENT : isGuitar(instrument) ? instrument : undefined,
+    unread ? undefined : !instrumentChosen ? DEFAULT_INSTRUMENT : isGuitar(instrument) ? instrument : undefined,
   );
   // inst1b, M3: W1 offers no bass, so Next on the untouched preselection is not
   // a choice. A press on a card in this run is (the preselected one included);
@@ -68,6 +72,11 @@ export function InstrumentStep(_props: WizardStepProps) {
       {keepsOther && !staged && (
         <p className="onboarding-instrument-note" data-testid="instrument-keep-current">
           {t("instrumentPicker.keepCurrent", { instrument: t(`instrument.${instrument}`) })}
+        </p>
+      )}
+      {unread && (
+        <p className="onboarding-instrument-note" role="status" data-testid="instrument-unreadable">
+          {t("instrumentPicker.unreadable")}
         </p>
       )}
       <p className="onboarding-instrument-note">{t("instrumentPicker.otherInstruments")}</p>

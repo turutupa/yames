@@ -1346,7 +1346,7 @@ function pickInterventionForEvent(
  * can use for context-aware phrasing (e.g. acknowledging a previous
  * segment), and it doesn't carry stray ambiguous numbers.
  */
-function buildRephrasePrompt(args: {
+export function buildRephrasePrompt(args: {
   template: string;
   scenario: ScenarioTag;
   /**

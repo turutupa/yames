@@ -350,6 +350,8 @@ export function MainWindow() {
   // The mount read finished (it may have found nothing). Until it has, or when
   // it failed, the wizard writes no fallback over what may be stored (inst1b, L3).
   const instrumentStoreReadRef = useRef(false);
+  // The read failed: W1 says so, and only a press on a card saves (inst1c, M-1).
+  const [instrumentUnread, setInstrumentUnread] = useState(false);
   const [instrumentRead, setInstrumentRead] = useState(false);
   // First-launch onboarding (ONBOARDING_PLAN §3). The hook owns first-run
   // detection and the store keys; the wizard replaces the old
@@ -360,8 +362,17 @@ export function MainWindow() {
    * Persist an instrument + push the DSP profile to the backend. `picked` is
    * false only for the wizard's fallback (inst1), and is stored beside it.
    * Resolves true when the store took both keys.
+   *
+   * The one guard every caller goes through (W1's Next, the finish, "Just give
+   * me the click", the question): until the launch's read has finished, or when
+   * it failed, nothing but a press writes an instrument or the marker, so what
+   * may be stored (a chosen bass) is never replaced by the fallback. A press is
+   * a whole value the player chose, saved as every other setting saves one over
+   * a value that could not be read (inst1c, M-1).
    */
   const applyInstrument = useCallback((id: string, picked: boolean = true): Promise<boolean> => {
+    if (!picked && !instrumentStoreReadRef.current) return Promise.resolve(false);
+    if (picked) setInstrumentUnread(false);
     instrumentKnownRef.current = true;
     setInstrument(id);
     setInstrumentChosen(picked);
@@ -381,6 +392,7 @@ export function MainWindow() {
    */
   const pickInstrumentInSettings = useCallback((id: string) => {
     instrumentKnownRef.current = true;
+    setInstrumentUnread(false);
     setInstrument(id);
     setInstrumentChosen(true);
     instrumentChosenRef.current = true;
@@ -1352,7 +1364,8 @@ export function MainWindow() {
           storeLoad<unknown>("onboarding.skipped"),
         ]);
       } catch {
-        // Unread: nothing is named and nothing is asked this run.
+        // Unread: nothing is named and nothing is asked this run, and W1 says so.
+        if (!instrumentKnownRef.current) setInstrumentUnread(true);
         return;
       }
       instrumentStoreReadRef.current = true;
@@ -1575,15 +1588,17 @@ export function MainWindow() {
       void stopSoftClick().then(() => {
         // The fallback, stored as such (inst1), and only when the store was
         // read and holds no instrument: never over one already there, chosen
-        // or not, nor over one that could not be read (inst1b, L3).
+        // or not, nor over one that could not be read (`applyInstrument`'s
+        // guard; inst1b, L3; inst1c, M-1).
         if (instrumentKnownRef.current) {
           // inst1b, M2: the marker, written at every finish (this follows the
           // player's own press). The reading of an install with no marker
-          // looks at `onboarding.skipped`, which this finish overwrites; so
-          // what was known is written down first: picked in this run, or what
-          // the launch's reading said before this run.
+          // looks at `onboarding.skipped`, which the wizard has already
+          // overwritten by now (the window is a stop of the demo click); so
+          // what was known is written here: picked in this run, or what the
+          // launch's reading said before this run.
           storeSave(INSTRUMENT_PICKED_KEY, instrumentChosenRef.current).catch(() => {});
-        } else if (instrumentStoreReadRef.current) {
+        } else {
           void applyInstrument(DEFAULT_INSTRUMENT, false);
         }
         // ONB-08, changed for the MVP (owner, 2026-11-16): a finished setup
@@ -3420,6 +3435,7 @@ export function MainWindow() {
       appVersion={appVersion}
       instrument={instrument}
       instrumentChosen={instrumentChosen}
+      instrumentUnread={instrumentUnread}
       onInstrumentChange={applyInstrument}
       soundType={state.soundType}
       themeId={state.theme}

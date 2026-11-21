@@ -18,6 +18,7 @@ import {
 import i18n from "./i18n";
 import { coachInstrumentLabel } from "./hooks/useSession";
 import { formatMiniReportContext } from "./coach/miniReport";
+import { buildRephrasePrompt } from "./hooks/useToolCoach";
 import type { SessionReport } from "./types";
 
 describe("instrumentPickedFrom: what the store already says", () => {
@@ -186,6 +187,17 @@ describe("what the coach is told about the instrument", () => {
     expect(none).toContain("The player just finished a passage.");
     expect(none).not.toMatch(/guitar|\(\)/);
     expect(formatMiniReportContext(120, 4, 88, report, "bass guitar")).toContain("The player (bass guitar) just finished");
+  });
+
+  // inst1c (inst1b re-read, M-2): the tool coach's rephrase prompt, both branches.
+  it("the rephrase prompt names the instrument only when there is one", () => {
+    const args = { template: "Steady.", scenario: "on-grid" as never, narrativeBlock: "" };
+    const none = buildRephrasePrompt({ ...args, instrumentLabel: "" });
+    expect(none).toContain("Rephrase this practice-coach observation for the player.");
+    expect(none).not.toMatch(/guitar|player of/);
+    expect(buildRephrasePrompt({ ...args, instrumentLabel: "bass guitar" })).toContain(
+      "Rephrase this practice-coach observation for a player of bass guitar.",
+    );
   });
 
   it('"I can\'t hear ..." names no instrument', () => {

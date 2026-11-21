@@ -116,7 +116,7 @@
         "guitar": "Guitar",
         "bass": "Bass",
         "savedGuitar": "Saved: guitar. The tools still listen for an electric guitar, as before; your reminder and the coach now name it.",
-        "savedBass": "Saved: bass. Now the tools listen for a bass and learn its timing afresh, your reminder and the coach name it, the jam shows bass strings and plans its band around a bass, Session demos play on a bass sound, and Today notes that Paths are written for guitar."
+        "savedBass": "Saved: bass. The tools listen for a bass; the coach, your reminder, the jam's strings and band, and Session demos follow it. Paths stay written for guitar, and Today and Paths say so."
       }
     }
   }
