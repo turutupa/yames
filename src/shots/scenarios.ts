@@ -1950,8 +1950,20 @@ export const SHOTS: Shot[] = [
   },
   {
     // c5a1bb (review M1): the same finisher on a fifteen-minute plan: Today says it comes at twenty.
+    // c5a1bc (review H1): a first Session, whose twenty-minute plan does end with the band, so the
+    // promise is true; the returning history's does not (`today-finisher-short-noslot`).
     id: "today-finisher-short",
     suffix: "today-finisher-short",
+    window: "main",
+    session: { seed: "first", minutes: 15, stop: "today", finisherJam: 0 },
+    width: 1440,
+    height: 900,
+    settleMs: 300,
+  },
+  {
+    // c5a1bc (review H1): fifteen minutes, and twenty would not end with the band either: no "choose 20".
+    id: "today-finisher-short-noslot",
+    suffix: "today-finisher-short-noslot",
     window: "main",
     session: { seed: "returning", minutes: 15, stop: "today", finisherJam: 0 },
     width: 1440,
