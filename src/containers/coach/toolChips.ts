@@ -95,7 +95,8 @@ export function chooseToolChips(f: ChipFacts): ToolChip[] {
       list = [slower, faster, ...subdivisionChip(f.subdivision), goTo("today")];
       break;
     case "jam":
-      list = [slower, faster, goTo("today")];
+      // "Make this my finisher" (c5a1b): a proposal, then the press.
+      list = [slower, faster, chip("make-finisher", "makeFinisher", { tool: "make_finisher", args: {} }), goTo("today")];
       break;
     case "setlist":
       list = [goTo("today"), settings("practice")];

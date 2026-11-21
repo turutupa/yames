@@ -161,6 +161,8 @@ type Compiled = {
   fillers: Phrases;
   /** `make_exercise`'s recipe words (leg t2c), or null: the language types no recipe. */
   recipe: CompiledRecipe | null;
+  /** `make_finisher`'s whole lines (leg c5a1b): the jam on screen, and a jam by name (`#`). */
+  finisher: { this: Phrases; named: readonly Place[] };
 };
 
 type CompiledRecipe = {
@@ -249,6 +251,7 @@ function compile(table: CommandTable): Compiled {
           barPlace: places(table.recipe.barPlace),
         }
       : null,
+    finisher: { this: phrases(table.finisher?.this), named: places(table.finisher?.named) },
   };
   compiledTables.set(table, compiled);
   return compiled;
@@ -789,6 +792,32 @@ function parseVerb(id: VerbId, rest: Toks, c: Compiled, f: CommandFacts, ordinal
 }
 
 // ---------------------------------------------------------------------------
+// "Make this my finisher" (leg c5a1b)
+// ---------------------------------------------------------------------------
+
+/**
+ * A whole line from the table's `finisher` group: one of its `this` lines (the
+ * jam on screen), or a `named` line with a jam's name where its `#` is (the
+ * jam noun and the fillers around the name taken off). Anything else: null.
+ */
+function finisherCall(t: Toks, c: Compiled): ToolCall | null {
+  const f = c.finisher;
+  if (f.this.some((p) => equals(t, p))) return call("make_finisher", {});
+  for (const place of f.named) {
+    if (t.length <= place.pre.length + place.post.length) continue;
+    // A name at either end of the line: an empty side always fits.
+    if (place.pre.length > 0 && !startsWith(t, place.pre)) continue;
+    if (place.post.length > 0 && !endsWith(t, place.post)) continue;
+    let named = skip(t.slice(place.pre.length, t.length - place.post.length), c.fillers);
+    named = skip(named, c.nouns.jam);
+    named = before(named, c.nouns.jam) ?? named;
+    const jam = query(named, c);
+    if (jam) return call("make_finisher", { jam });
+  }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
 // A recipe (leg t2c): "a minor pentatonic eighths 5th fret"
 // ---------------------------------------------------------------------------
 
@@ -1148,6 +1177,9 @@ export function routeCommand(text: string, table: CommandTable, facts: CommandFa
   if (contains(t, c.notCommand)) return NONE;
   const never = neverItem(t, c);
   if (never) return { kind: "yours", item: never };
+  // "make this my finisher" (leg c5a1b): a whole line of its own, before the verbs ("make" leads a recipe).
+  const finisher = finisherCall(t, c);
+  if (finisher) return settle([finisher], facts);
   // "a bit faster": a filler may come before the verb.
   const verb = verbAt(t, c) ?? verbAt(skip(t, c.fillers), c);
   if (verb) return pressNamedGo(settle(parseVerb(verb.id, verb.rest, c, facts, typed.ordinals), facts), c);

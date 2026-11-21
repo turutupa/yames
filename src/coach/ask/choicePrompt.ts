@@ -39,6 +39,10 @@ import { ONE_OF } from "./grammar";
  * Leg c3c: 1150. The "advice" answer's line costs ~22 (the tools and format
  * measured 1125 with it), and the room left is about one more tool's line.
  * The cards' share is unchanged.
+ *
+ * Leg c5a1b: the last tool, `make_finisher(jam?): End today's Session on a
+ * jam`, costs 17 (it had asked for 1120 before the advice line). Both meet in
+ * 1150 (leg ho3's merge took c3c's number).
  */
 export const CHOICE_TOOLS_TOKENS = 1150;
 /**
