@@ -149,7 +149,7 @@
         "reviewDueSlipped": "Letztes Mal ist es verrutscht, also eine Stufe tiefer.",
         "reviewDueLeft": "{{step}}: noch offen. Lohnt sich, das abzuschließen.",
         "finisher": "Spiel es mit der Band, in einem Tempo, das du schon draufhast.",
-        "finisherJam": "{{jam}}, der Jam, mit dem du heute abschließen wolltest.",
+        "finisherJam": "{{jam}}, der Jam, mit dem du dich entschieden hast, heute abzuschließen.",
         "placement": "Ein kurzer Anstieg, um zu sehen, wo du anfängst. Bestehst du, springst du einen Schritt weiter.",
         "testOut": "Ein Take im vollen Tempo. Bestanden, und der Schritt ist erledigt.",
         "benchmark": "Kontrolle an Tag {{day}}: jedes Mal derselbe Take, damit du den Unterschied hörst.",

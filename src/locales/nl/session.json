@@ -149,7 +149,7 @@
         "reviewDueSlipped": "Vorige keer gleed het weg, dus een trede lager.",
         "reviewDueLeft": "{{step}}: nog open. De moeite waard om af te ronden.",
         "finisher": "Speel het met de band, op een tempo dat je al beheerst.",
-        "finisherJam": "{{jam}}, de jam waarmee je vandaag wilde afsluiten.",
+        "finisherJam": "{{jam}}, de jam waarmee je vandaag hebt gekozen af te sluiten.",
         "placement": "Een korte klim om te zien waar je begint. Haal je het, dan sla je een stap over.",
         "testOut": "Eén take op vol tempo. Gehaald, en de stap is klaar.",
         "benchmark": "Controle dag {{day}}: elke keer dezelfde take, zodat je het verschil hoort.",

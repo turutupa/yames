@@ -85,6 +85,8 @@ export interface Shot {
     myExercises?: unknown[];
     /** t2e: recipe keys added to today (`myExercises.today`, stamped with today's day). */
     chosenToday?: string[];
+    /** c5a1b: today's finisher, the starter jam with this index (`coach.finisher`, stamped with today's day). */
+    finisherJam?: number;
     /** Paths unsubscribed from (`session.unsubscribed`), on top of what the seed says. */
     unsubscribed?: string[];
     /** On a result, answer "Was this grade fair?" before the photograph. */
@@ -1929,6 +1931,16 @@ export const SHOTS: Shot[] = [
       ],
       chosenToday: [MOCK_17_KEY],
     },
+    width: 1440,
+    height: 900,
+    settleMs: 300,
+  },
+  {
+    // c5a1b: the starter blues made today's finisher, a twenty-minute plan ending on it.
+    id: "today-finisher",
+    suffix: "today-finisher",
+    window: "main",
+    session: { seed: "returning", minutes: 20, stop: "today", finisherJam: 0 },
     width: 1440,
     height: 900,
     settleMs: 300,
