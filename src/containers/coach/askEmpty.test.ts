@@ -28,8 +28,9 @@ describe("askEmptyKey", () => {
   it("outside English, typed text is searched in the Paths only, and the chips are offered for the rest", () => {
     expect(askEmptyKey(at({ english: false }))).toBe("help.ui.empty.search");
     expect(askEmptyKey(at({ english: false, mobile: true }))).toBe("help.ui.empty.search");
-    expect(askEmptyKey(at({ english: false, model: "loading" }))).toBe("help.ui.empty.searchLoading");
-    expect(askEmptyKey(at({ english: false, model: "ready" }))).toBe("help.ui.empty.searchModel");
+    // Leg c3c: the model writes its own words in English only, so no other language is promised them.
+    expect(askEmptyKey(at({ english: false, model: "loading" }))).toBe("help.ui.empty.search");
+    expect(askEmptyKey(at({ english: false, model: "ready" }))).toBe("help.ui.empty.search");
   });
 
   it("the English loading and model lines say the app answers now, and the model adds general advice", () => {
@@ -53,7 +54,9 @@ describe("askNothingKey", () => {
   });
 
   it("outside English it names the Paths alone, the only thing a typed question was checked against", () => {
-    expect(askNothingKey(at({ english: false }))).toBe("help.ui.reply.searchLocal");
+    // Leg c3c: no model is offered outside English (none writes there), loading or not.
+    expect(askNothingKey(at({ english: false }))).toBe("help.ui.reply.search");
+    expect(askNothingKey(at({ english: false, model: "loading" }))).toBe("help.ui.reply.search");
     expect(askNothingKey(at({ english: false, canRunModel: false }))).toBe("help.ui.reply.search");
     expect(askNothingKey(at({ english: false, mobile: true }))).toBe("help.ui.reply.search");
     expect(words("help.ui.reply.search")).not.toMatch(/Takes|help/);

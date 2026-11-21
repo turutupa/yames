@@ -84,9 +84,14 @@ export function findSearch(text: string, language: string): { card: FactCard; pa
   } catch {
     return null;
   }
-  const ctx = askToolContext();
-  const found = answerSearchFor(text, { language, paths, progress: ctx?.progress ?? null, played: playedOf(ctx) });
-  return found ? { card: searchCard(found, paths), passage: found.hit.text } : null;
+  // A throw in search (a malformed pack) is no passage, not a broken turn: the slot used to catch it.
+  try {
+    const ctx = askToolContext();
+    const found = answerSearchFor(text, { language, paths, progress: ctx?.progress ?? null, played: playedOf(ctx) });
+    return found ? { card: searchCard(found, paths), passage: found.hit.text } : null;
+  } catch {
+    return null;
+  }
 }
 
 /** 4. Search of the player's Paths, in the player's language. */
