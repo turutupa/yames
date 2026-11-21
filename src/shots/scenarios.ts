@@ -1937,10 +1937,13 @@ export const SHOTS: Shot[] = [
   },
   {
     // c5a1b: the starter blues made today's finisher, a twenty-minute plan ending on it.
+    // c5a1bb (review M2): a first Session, whose plan ends with the band (the returning
+    // history's plan does not end with the band, and a finisher never replaces its end:
+    // that one is `today-finisher-noslot`).
     id: "today-finisher",
     suffix: "today-finisher",
     window: "main",
-    session: { seed: "returning", minutes: 20, stop: "today", finisherJam: 0 },
+    session: { seed: "first", minutes: 20, stop: "today", finisherJam: 0 },
     width: 1440,
     height: 900,
     settleMs: 300,
@@ -1951,6 +1954,16 @@ export const SHOTS: Shot[] = [
     suffix: "today-finisher-short",
     window: "main",
     session: { seed: "returning", minutes: 15, stop: "today", finisherJam: 0 },
+    width: 1440,
+    height: 900,
+    settleMs: 300,
+  },
+  {
+    // c5a1bb (review M2): twenty minutes whose plan does not end with the band: kept, and Today says so.
+    id: "today-finisher-noslot",
+    suffix: "today-finisher-noslot",
+    window: "main",
+    session: { seed: "returning", minutes: 20, stop: "today", finisherJam: 0 },
     width: 1440,
     height: 900,
     settleMs: 300,

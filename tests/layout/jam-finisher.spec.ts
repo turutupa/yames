@@ -117,4 +117,18 @@ for (const lng of ["en", "de"] as const) {
     await noSidewaysScroll(page, `today-finisher-short (${lng})`);
     await shot(page, `ember-today-finisher-short-${lng}`);
   });
+
+  test(`Today at twenty minutes not ending with the band keeps its end and says the finisher isn't in it (${lng})`, async ({ page }) => {
+    await openShot(page, "today-finisher-noslot", SIZES["1440"], "ember", { lng });
+    const plan = page.locator('[data-testid="today-plan"]');
+    await expect(plan).toHaveCount(1);
+    await expect(plan.locator('.session-plan-item[data-role="finisher"]')).toHaveCount(0);
+    const note = page.getByTestId("today-finisher-left-out");
+    await expect(note).toHaveCount(1);
+    await expect(note).toContainText("Slow blues in A");
+    await note.scrollIntoViewIfNeeded();
+    await insideViewport(page, "[data-testid=today-finisher-left-out]", `the finisher's note, no slot (${lng})`, SIZES["1440"]);
+    await noSidewaysScroll(page, `today-finisher-noslot (${lng})`);
+    await shot(page, `ember-today-finisher-noslot-${lng}`);
+  });
 }
