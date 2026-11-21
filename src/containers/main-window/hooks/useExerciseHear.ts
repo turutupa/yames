@@ -168,6 +168,7 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
           if (generation.current !== mine) return;
           await loadSong(transport, demo.backing);
           loaded.current = true;
+          if (generation.current !== mine) return;
           await setSongMix(demo.mix);
           if (generation.current !== mine) return;
           selfStart.current = true;

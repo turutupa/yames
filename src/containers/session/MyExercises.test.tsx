@@ -17,6 +17,7 @@ import { load } from "@tauri-apps/plugin-store";
 import { loadMyExercisesList } from "./MyExercisesSection";
 import { CHOSEN_TODAY_KEY, resetChosenTodayForTest } from "../../session/chosenToday";
 import { dayKey } from "../../session/swap";
+import { ExerciseHearContext, type ExerciseHear, type HearSource } from "../coach/exerciseHear";
 
 afterEach(() => {
   cleanup();
@@ -77,6 +78,41 @@ describe("My exercises on the Paths screen", () => {
     // After the Paths: the last section on the page.
     const sections = screen.getByTestId("paths").querySelectorAll("section");
     expect(sections[sections.length - 1]).toBe(screen.getByTestId("my-exercises"));
+  });
+
+  it("Hear it on a row (hear1): that row's Exercise at its starting tempo; Stop on the one playing, the others absent", async () => {
+    await withStored([
+      { recipe: MOCK_17, addedAt: NOW },
+      { recipe: CHROMATIC, addedAt: NOW - 1 },
+    ]);
+    const { session, actions } = fake();
+    const pressed: { key: string; source: HearSource | null }[] = [];
+    const hear = (playing: string | null): ExerciseHear => ({
+      chipFor: (key) => (playing === null ? "hear" : key === playing ? "stop" : null),
+      press: (key, source) => pressed.push({ key, source: source() }),
+      leave: () => {},
+    });
+    const view = render(
+      <ExerciseHearContext.Provider value={hear(null)}>
+        <PathsView session={session} />
+      </ExerciseHearContext.Provider>,
+    );
+    const rows = await screen.findAllByTestId("my-exercise");
+    const chip = within(rows[1]).getByTestId("my-exercise-hear");
+    expect(chip).toHaveTextContent("Hear it");
+    act(() => fireEvent.click(chip));
+    expect(pressed).toHaveLength(1);
+    expect(pressed[0].source?.exercise.id).toBe(rows[1].getAttribute("data-id"));
+    expect(pressed[0].source?.bpm).toBe(60);
+    // Nothing else was asked of the Session: no Session, no Take.
+    expect(actions.playExercise).not.toHaveBeenCalled();
+    view.rerender(
+      <ExerciseHearContext.Provider value={hear(pressed[0].key)}>
+        <PathsView session={session} />
+      </ExerciseHearContext.Provider>,
+    );
+    expect(within(rows[1]).getByTestId("my-exercise-hear")).toHaveTextContent("Stop");
+    expect(within(rows[0]).queryByTestId("my-exercise-hear")).toBeNull();
   });
 
   it("Play starts a Session on it, from a one-Step document of its own, in the player's words", async () => {
