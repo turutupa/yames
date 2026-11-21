@@ -23,6 +23,7 @@
 import type { MainView } from "../../containers/main-window/MainHeader";
 import { NEVER_ITEMS, type NeverItem } from "../../containers/coach/neverList";
 import type { PathsAt } from "../../containers/main-window/hooks/usePathsPlace";
+import type { Jam } from "../../jam/types";
 import type { Exercise, PathDoc, Step } from "../../paths/format";
 import type { TodayFocus } from "../../session/focus";
 import type { PlanStep, SessionPlan } from "../../session/planner";
@@ -67,6 +68,11 @@ export type Situation = {
   grading?: "on" | "off" | "ask";
   /** The tempo on the Metronome, the Drill or a jam (default 100). */
   tempo?: number;
+  /**
+   * The jam loaded on the Jam screen, by one of `WORLD_JAMS`' names (leg ho3:
+   * "make this my finisher" names no jam). Absent: no jam loaded, as before.
+   */
+  jam?: string;
 };
 
 export type Expect =
@@ -74,7 +80,9 @@ export type Expect =
   | { kind: "card"; card: string; args?: ToolArgs }
   | { kind: "which" }
   | { kind: "yours"; item?: NeverItem }
-  | { kind: "none" };
+  | { kind: "none" }
+  /** A general technique or practice question no card or tool answers (c3c's answer; items from leg ho3). */
+  | { kind: "advice" };
 
 export type ExpectKind = Expect["kind"];
 
@@ -114,7 +122,10 @@ export function parseItem(raw: string): { ok: true; item: EvalItem } | { ok: fal
   if (!Array.isArray(tags) || !tags.every((t) => (EVAL_TAGS as readonly unknown[]).includes(t))) return { ok: false, why: `${id}: tags` };
   if (!isObject(situation) || !(EVAL_VIEWS as readonly unknown[]).includes(situation.view)) return { ok: false, why: `${id}: situation.view` };
   for (const key of Object.keys(situation)) {
-    if (!["view", "path", "step", "phase", "grading", "tempo"].includes(key)) return { ok: false, why: `${id}: situation.${key}` };
+    if (!["view", "path", "step", "phase", "grading", "tempo", "jam"].includes(key)) return { ok: false, why: `${id}: situation.${key}` };
+  }
+  if (situation.jam !== undefined && (situation.view !== "jam" || !(WORLD_JAMS as readonly unknown[]).includes(situation.jam))) {
+    return { ok: false, why: `${id}: situation.jam is one of the world's jams, on the Jam screen` };
   }
   if (situation.phase !== undefined && !(EVAL_PHASES as readonly unknown[]).includes(situation.phase)) return { ok: false, why: `${id}: situation.phase` };
   if (situation.phase !== undefined && situation.view !== "session") return { ok: false, why: `${id}: a phase outside a Session` };
@@ -134,6 +145,7 @@ export function parseItem(raw: string): { ok: true; item: EvalItem } | { ok: fal
       break;
     case "which":
     case "none":
+    case "advice":
       break;
     default:
       return { ok: false, why: `${id}: expect.kind` };
@@ -276,6 +288,8 @@ export function contextFor(situation: Situation, lang: string, paths: readonly P
       ? { step: { id: step.id, order: step.order, title: step.title, goal: step.goal, why: step.why, howTo: step.howTo, payoff: step.payoff } }
       : {}),
     ...(exercise ? { exercise } : {}),
+    // The loaded jam, as the library has it (`evalHost`'s `jams`): only its id and name are read here.
+    ...(situation.jam !== undefined ? { jam: { jam: { id: `jam-${WORLD_JAMS.indexOf(situation.jam as (typeof WORLD_JAMS)[number])}`, name: situation.jam } as unknown as Jam } } : {}),
   } as CoachContext;
 }
 

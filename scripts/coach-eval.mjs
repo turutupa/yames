@@ -12,8 +12,9 @@
 //   node scripts/coach-eval.mjs try      --file LINES.txt [--lang L] [--view V] [--quiet]   (typed lines through the rules; see cmdTry)
 //   node scripts/coach-eval.mjs prose    --out DIR (--bin PATH --gguf FILE | --outcomes FILE) [--deadline-ms MS]   (leg c3c)
 //
-// Every command that reads the set takes `--part 1|2|all` (default all): part 1
-// is `tools/<lng>.jsonl`, part 2 `tools/part2/<lng>.jsonl` (leg ho2).
+// Every command that reads the set takes `--part 1|2|3|1,2|all` (default all): part 1
+// is `tools/<lng>.jsonl`, part 2 `tools/part2/<lng>.jsonl` (leg ho2), part 3
+// `tools/part3/<lng>.jsonl` (leg ho3).
 //
 // `rules` runs the set through the rule chain every device has today (no
 // model). `model` writes one `coach::ask` choice request per item, runs the
@@ -157,13 +158,17 @@ function loadPacks(ev, lng) {
  * (ho2: the twelve languages brought to en / es / de's size). Each file has
  * its own hash row in the README, keyed as `key` reads. `--part 1|2|all`
  * (default all); `--part 1` reproduces every number taken before part 2.
+ * Part 3 is `tools/part3/<lng>.jsonl` (leg ho3: the fourteen newer cards,
+ * `make_finisher`, "advice"); `--part 1,2` reproduces every number before it.
  */
 function setFiles(lng, opt = {}) {
-  const part = opt.part === undefined ? "all" : String(opt.part);
-  if (!["1", "2", "all"].includes(part)) fail(`--part ${part}: 1, 2 or all`);
+  const asked = opt.part === undefined ? "all" : String(opt.part);
+  const parts = asked === "all" ? ["1", "2", "3"] : asked.split(",");
+  if (!parts.every((p) => ["1", "2", "3"].includes(p))) fail(`--part ${asked}: 1, 2, 3, a list of them (1,2) or all`);
   const files = [];
-  if (part !== "2") files.push({ file: path.join(setDir, `${lng}.jsonl`), key: `${lng}.jsonl` });
-  if (part !== "1") files.push({ file: path.join(setDir, "part2", `${lng}.jsonl`), key: `part2/${lng}.jsonl` });
+  if (parts.includes("1")) files.push({ file: path.join(setDir, `${lng}.jsonl`), key: `${lng}.jsonl` });
+  if (parts.includes("2")) files.push({ file: path.join(setDir, "part2", `${lng}.jsonl`), key: `part2/${lng}.jsonl` });
+  if (parts.includes("3")) files.push({ file: path.join(setDir, "part3", `${lng}.jsonl`), key: `part3/${lng}.jsonl` });
   return files.filter((f) => existsSync(f.file));
 }
 

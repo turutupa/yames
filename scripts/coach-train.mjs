@@ -146,13 +146,15 @@ function heldOut(ev) {
     const sha = createHash("sha256").update(raw).digest("hex");
     if (!readme.includes(`| ${lng}.jsonl | ${sha} |`)) fail(`${lng}.jsonl does not match its hash in evals/coach/README.md`);
     for (const item of ev.parseSetFile(raw.toString("utf8"))) guard.add(lng, item.text);
-    // Part 2 (leg ho2), on its own hash row: its texts guarded the same way.
-    const file2 = path.join(heldOutDir, "part2", `${lng}.jsonl`);
-    if (!existsSync(file2)) continue;
-    const raw2 = readFileSync(file2);
-    const sha2 = createHash("sha256").update(raw2).digest("hex");
-    if (!readme.includes(`| part2/${lng}.jsonl | ${sha2} |`)) fail(`part2/${lng}.jsonl does not match its hash in evals/coach/README.md`);
-    for (const item of ev.parseSetFile(raw2.toString("utf8"))) guard.add(lng, item.text);
+    // Parts 2 (leg ho2) and 3 (leg ho3), each on its own hash row: their texts guarded the same way.
+    for (const part of ["part2", "part3"]) {
+      const fileN = path.join(heldOutDir, part, `${lng}.jsonl`);
+      if (!existsSync(fileN)) continue;
+      const rawN = readFileSync(fileN);
+      const shaN = createHash("sha256").update(rawN).digest("hex");
+      if (!readme.includes(`| ${part}/${lng}.jsonl | ${shaN} |`)) fail(`${part}/${lng}.jsonl does not match its hash in evals/coach/README.md`);
+      for (const item of ev.parseSetFile(rawN.toString("utf8"))) guard.add(lng, item.text);
+    }
   }
   return guard;
 }

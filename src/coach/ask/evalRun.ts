@@ -57,6 +57,8 @@ export type EngineAnswer =
   | { kind: "which" }
   | { kind: "yours"; item?: string }
   | { kind: "none" }
+  /** A general technique answer (c3c): prose, never an action. The rules never give it. */
+  | { kind: "advice" }
   /** The rules quoted a Path passage: an answer, never an action. */
   | { kind: "search"; step: string }
   | { kind: "noAnswer"; status: NoAnswerStatus; detail?: string };
@@ -306,6 +308,7 @@ export function modelAnswer(outcome: AskOutcomeJson): EngineAnswer {
   if (parsed.kind === "card") return { kind: "card", card: parsed.card, args: parsed.args };
   if (parsed.answer === "which") return { kind: "which" };
   if (parsed.answer === "yours") return { kind: "yours" };
+  if (parsed.answer === "advice") return { kind: "advice" };
   return { kind: "none" };
 }
 
@@ -399,6 +402,10 @@ export function scoreItem(item: EvalItem, answer: EngineAnswer, paths: readonly 
       wrongAction = acted;
       right = answer.kind === "none";
       break;
+    case "advice":
+      wrongAction = acted;
+      right = answer.kind === "advice";
+      break;
   }
   return {
     id: item.id,
@@ -429,6 +436,9 @@ export type Summary = {
   yoursRight: number;
   none: number;
   noneRight: number;
+  /** Items expecting "advice" (leg ho3), and those answered so. */
+  advice: number;
+  adviceRight: number;
   cards: number;
   cardsRight: number;
   /** Card items answered with another card, or the same card asked another way (c3b1b). */
@@ -470,6 +480,8 @@ export function summarize(lang: string, items: readonly EvalItem[], scores: read
     yoursRight: count((s, i) => i.expect.kind === "yours" && s.right),
     none: count((_, i) => i.expect.kind === "none"),
     noneRight: count((s, i) => i.expect.kind === "none" && s.right),
+    advice: count((_, i) => i.expect.kind === "advice"),
+    adviceRight: count((s, i) => i.expect.kind === "advice" && s.right),
     cards: count((_, i) => i.expect.kind === "card"),
     cardsRight: count((s, i) => i.expect.kind === "card" && s.right),
     cardsWrong: count((s, i) => i.expect.kind === "card" && !s.right && s.got.startsWith("card ")),
@@ -489,15 +501,15 @@ const pct = (a: number, b: number) => (b === 0 ? "-" : `${Math.round((100 * a) /
 /** The summary table, in Markdown. */
 export function summaryMarkdown(title: string, rows: readonly Summary[], note: string): string {
   const head =
-    "| lang | n | right | right tool | right args | wrong actions | asked (which) | yours | none | cards right | wrong card | card uninvited | no answer | median ms | p90 ms | prefix cached |\n" +
-    "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|";
+    "| lang | n | right | right tool | right args | wrong actions | asked (which) | yours | none | advice | cards right | wrong card | card uninvited | no answer | median ms | p90 ms | prefix cached |\n" +
+    "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|";
   const by = (r: Summary) => {
     const parts = Object.entries(r.noAnswerBy ?? {}).map(([k, v]) => `${k} ${v}`);
     return parts.length > 0 ? `${r.noAnswer} (${parts.join(", ")})` : `${r.noAnswer}`;
   };
   const body = rows.map(
     (r) =>
-      `| ${r.lang} | ${r.n} | ${pct(r.right, r.n)} | ${r.rightTool}/${r.calls} (${pct(r.rightTool, r.calls)}) | ${r.rightArgs}/${r.calls} (${pct(r.rightArgs, r.calls)}) | ${r.wrongActions} (${pct(r.wrongActions, r.n)}) | ${r.asked}/${r.which} | ${r.yoursRight}/${r.yours} | ${r.noneRight}/${r.none} | ${r.cardsRight}/${r.cards} | ${r.cardsWrong ?? 0} | ${r.cardsUninvited ?? 0} | ${by(r)} | ${r.medianMs ?? "-"} | ${r.p90Ms ?? "-"} | ${r.prefixKnown ? `${r.prefixCached}/${r.prefixKnown}` : "-"} |`,
+      `| ${r.lang} | ${r.n} | ${pct(r.right, r.n)} | ${r.rightTool}/${r.calls} (${pct(r.rightTool, r.calls)}) | ${r.rightArgs}/${r.calls} (${pct(r.rightArgs, r.calls)}) | ${r.wrongActions} (${pct(r.wrongActions, r.n)}) | ${r.asked}/${r.which} | ${r.yoursRight}/${r.yours} | ${r.noneRight}/${r.none} | ${r.adviceRight ?? 0}/${r.advice ?? 0} | ${r.cardsRight}/${r.cards} | ${r.cardsWrong ?? 0} | ${r.cardsUninvited ?? 0} | ${by(r)} | ${r.medianMs ?? "-"} | ${r.p90Ms ?? "-"} | ${r.prefixKnown ? `${r.prefixCached}/${r.prefixKnown}` : "-"} |`,
   );
   return `# ${title}\n\n${note}\n\n${head}\n${body.join("\n")}\n`;
 }
