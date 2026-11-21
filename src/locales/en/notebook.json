@@ -110,7 +110,14 @@
       "lineGuitar": "Your reminder: guitar at {{time}}.",
       "lineBass": "Your reminder: bass at {{time}}.",
       "lineDrums": "Your reminder: drums at {{time}}.",
-      "linePiano": "Your reminder: piano at {{time}}."
+      "linePiano": "Your reminder: piano at {{time}}.",
+      "instrument": {
+        "ask": "Guitar or bass?",
+        "guitar": "Guitar",
+        "bass": "Bass",
+        "savedGuitar": "Saved: guitar. Nothing else changed: the tools still listen for an electric guitar.",
+        "savedBass": "Saved: bass. The tools now listen for a bass, and the jam's neck shows bass strings."
+      }
     }
   }
 }

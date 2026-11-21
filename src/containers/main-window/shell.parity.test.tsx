@@ -27,6 +27,7 @@ import {
   visibleToolLabels,
   type Tool,
 } from "../../test/parity/tools";
+import { instrumentChoice } from "../../instrumentChoice";
 import { MainWindow } from "./MainWindow";
 
 const [METRONOME, SETLIST, DRILL, JAM, SONGS] = TOOLS as unknown as [Tool, Tool, Tool, Tool, Tool];
@@ -176,6 +177,43 @@ describe("where the wizard lands (ONB-08)", () => {
     await waitFor(() => expect(wizard()).toBeNull());
     await expectOnTool(METRONOME);
     expect(screen.queryByTestId("today")).toBeNull();
+  });
+
+  // inst1: a fallback is not a choice.
+  it('"Just give me the click" stores the electric guitar as the fallback, not as picked', async () => {
+    const store = await installSettings({});
+    render(<MainWindow />);
+    await waitFor(() => expect(wizard()).not.toBeNull());
+    await click(i18n.t("onboarding.welcome.skip"));
+    await waitFor(() => expect(store.values.get("instrumentPicked")).toBe(false));
+    expect(store.values.get("instrument")).toBe("electric-guitar");
+    expect(instrumentChoice()).toEqual({ read: true, instrument: "electric-guitar", picked: false });
+  });
+
+  it("W1's Next stores the guitar as picked", async () => {
+    const store = await installSettings({});
+    render(<MainWindow />);
+    await waitFor(() => expect(wizard()).not.toBeNull());
+    await click(i18n.t("onboarding.welcome.setup"));
+    await click(new RegExp(i18n.t("instrument.electric-guitar")));
+    await click(i18n.t("onboarding.next"));
+    await waitFor(() => expect(store.values.get("instrumentPicked")).toBe(true));
+    expect(store.values.get("instrument")).toBe("electric-guitar");
+  });
+});
+
+describe("an install from before inst1: picked or fallen back, read from what is stored", () => {
+  it.each([
+    ["W1 listed as skipped: the fallback", { "onboarding.skipped": ["instrument", "ready"] }, false],
+    ["W1 not skipped: a pick", { "onboarding.skipped": ["sound-look"] }, true],
+    ["no wizard record (a pre-wizard pick): a pick", {}, true],
+  ])("%s", async (_name, extra, picked) => {
+    const store = await installSettings({ "onboarding.version": 1, instrument: "electric-guitar", ...extra });
+    render(<MainWindow />);
+    await waitFor(() => expect(instrumentChoice().read).toBe(true));
+    expect(instrumentChoice()).toEqual({ read: true, instrument: "electric-guitar", picked });
+    // Reading writes nothing.
+    expect(store.writes.filter(([k]) => k === "instrument" || k === "instrumentPicked")).toEqual([]);
   });
 });
 

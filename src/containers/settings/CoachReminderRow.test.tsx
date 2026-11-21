@@ -68,6 +68,11 @@ vi.mock("../../ipc", async (importOriginal) => {
 import i18n from "../../i18n";
 import { loadCoachStored, resetCoachStored } from "../../coach/store";
 import { setCoachClickPlaying, setCoachSessionBusy } from "../../hooks/coachLoadGate";
+import {
+  publishInstrumentChoice,
+  registerInstrumentApplier,
+  resetInstrumentChoiceForTests,
+} from "../../instrumentChoice";
 import { CoachReminderRow } from "./CoachReminderRow";
 import { TodayReminder } from "../session/TodayReminder";
 
@@ -107,6 +112,7 @@ beforeEach(() => {
   setCoachSessionBusy(false);
   setCoachClickPlaying(false);
   resetCoachStored();
+  resetInstrumentChoiceForTests();
 });
 
 describe("Practice reminder row", () => {
@@ -272,6 +278,47 @@ describe("Today's reminder line", () => {
     await loaded();
     expect(await screen.findByTestId("today-reminder")).toHaveTextContent(/^Your reminder: guitar at .+\.$/);
     expect(store.saves).toEqual([]);
+  });
+
+  it("inst1: on the wizard's fallback the line names no instrument and asks once; a picked guitar is not asked", async () => {
+    store.disk.set("coach.reminder", { on: true, time: "00:00", days: ALL, since: Date.now() - 30 * DAY });
+    store.takes = [{ startedAt: Date.now() - DAY }];
+    const applied: Array<[string, boolean]> = [];
+    registerInstrumentApplier(async (id, picked) => {
+      applied.push([id, picked]);
+      publishInstrumentChoice({ read: true, instrument: id, picked });
+      return true;
+    });
+    publishInstrumentChoice({ read: true, instrument: "electric-guitar", picked: false });
+    // No instrument handed in: TodayView hands it only when chosen.
+    const { unmount } = render(<TodayReminder takes={store.takes} />);
+    await loaded();
+    expect(await screen.findByTestId("today-reminder")).toHaveTextContent(/^Your reminder: practice at .+\.$/);
+    expect(screen.getByTestId("today-instrument-ask")).toHaveTextContent("Guitar or bass?");
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("today-instrument-ask-bass"));
+    });
+    expect(applied).toEqual([["bass", true]]);
+    expect(screen.getByTestId("today-instrument-ask-receipt")).toHaveTextContent(t("notebook.reminder.instrument.savedBass"));
+    unmount();
+    // A player who picked: the guitar line, no question.
+    publishInstrumentChoice({ read: true, instrument: "electric-guitar", picked: true });
+    render(today());
+    expect(await screen.findByTestId("today-reminder")).toHaveTextContent(/^Your reminder: guitar at .+\.$/);
+    expect(screen.queryByTestId("today-instrument-ask")).toBeNull();
+    expect(store.saves).toEqual([]);
+  });
+
+  it("inst1: Settings asks on the fallback only while the reminder is On", async () => {
+    publishInstrumentChoice({ read: true, instrument: "electric-guitar", picked: false });
+    registerInstrumentApplier(async () => true);
+    render(<CoachReminderRow />);
+    await loaded();
+    expect(screen.queryByTestId("coach-reminder-instrument-ask")).toBeNull();
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("coach-reminder-on"));
+    });
+    expect(screen.getByTestId("coach-reminder-instrument-ask")).toHaveTextContent("Guitar or bass?");
   });
 
   it("says nothing with a saved tool run today; the same without the run says it", async () => {

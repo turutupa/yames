@@ -110,7 +110,14 @@
       "lineGuitar": "Tu recordatorio: guitarra a las {{time}}.",
       "lineBass": "Tu recordatorio: bajo a las {{time}}.",
       "lineDrums": "Tu recordatorio: batería a las {{time}}.",
-      "linePiano": "Tu recordatorio: piano a las {{time}}."
+      "linePiano": "Tu recordatorio: piano a las {{time}}.",
+      "instrument": {
+        "ask": "¿Guitarra o bajo?",
+        "guitar": "Guitarra",
+        "bass": "Bajo",
+        "savedGuitar": "Guardado: guitarra. Nada más ha cambiado: las herramientas siguen escuchando una guitarra eléctrica.",
+        "savedBass": "Guardado: bajo. Las herramientas ahora escuchan un bajo, y el mástil de Jam muestra cuerdas de bajo."
+      }
     }
   }
 }

@@ -12,7 +12,8 @@
  */
 .coach-line,
 .coach-note,
-.coach-order {
+.coach-order,
+.instrument-ask {
   --coach-ink: var(--l-ink, var(--text-primary));
   --coach-quiet: var(--l-quiet, var(--text-secondary));
   --coach-faint: var(--l-faint, var(--text-tertiary));

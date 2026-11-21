@@ -120,7 +120,8 @@ interface SettingsViewProps {
   availableVoices: [string, string][];
   voiceDiagnostics: VoiceDiagnostic[];
   instrument: string;
-  setInstrument: Dispatch<SetStateAction<string>>;
+  /** A press in Settings → Devices (MainWindow marks the instrument as picked, inst1). */
+  setInstrument: (id: string) => void;
   /** Spoken cues on the Jam tab — a preference now (JAM_UX_DECISIONS A4). */
   jamCues: boolean;
   setJamCues: Dispatch<SetStateAction<boolean>>;

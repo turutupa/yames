@@ -189,6 +189,7 @@
       "controlFootswitch": "Footswitch",
       "coachTiming": "Off: answers from your Takes and Paths",
       "inputNone": "Not set up",
+      "instrumentNone": "Not chosen yet",
       "alwaysOnTop": "Always on top",
       "start": "Go to Today",
       "tour": "Show me around",

@@ -110,7 +110,14 @@
       "lineGuitar": "你的提醒：{{time}}練吉他。",
       "lineBass": "你的提醒：{{time}}練貝斯。",
       "lineDrums": "你的提醒：{{time}}練鼓。",
-      "linePiano": "你的提醒：{{time}}練鋼琴。"
+      "linePiano": "你的提醒：{{time}}練鋼琴。",
+      "instrument": {
+        "ask": "吉他還是貝斯？",
+        "guitar": "吉他",
+        "bass": "貝斯",
+        "savedGuitar": "已儲存：吉他。其他沒有變動：工具仍依電吉他來聆聽。",
+        "savedBass": "已儲存：貝斯。工具現在依貝斯來聆聽，即興中的指板會顯示貝斯琴弦。"
+      }
     }
   }
 }

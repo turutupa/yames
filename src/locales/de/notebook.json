@@ -110,7 +110,14 @@
       "lineGuitar": "Deine Erinnerung: Gitarre um {{time}}.",
       "lineBass": "Deine Erinnerung: Bass um {{time}}.",
       "lineDrums": "Deine Erinnerung: Schlagzeug um {{time}}.",
-      "linePiano": "Deine Erinnerung: Klavier um {{time}}."
+      "linePiano": "Deine Erinnerung: Klavier um {{time}}.",
+      "instrument": {
+        "ask": "Gitarre oder Bass?",
+        "guitar": "Gitarre",
+        "bass": "Bass",
+        "savedGuitar": "Gespeichert: Gitarre. Sonst hat sich nichts geändert: Die Werkzeuge hören weiter auf eine E-Gitarre.",
+        "savedBass": "Gespeichert: Bass. Die Werkzeuge hören jetzt auf einen Bass, und das Griffbrett im Jam zeigt Basssaiten."
+      }
     }
   }
 }

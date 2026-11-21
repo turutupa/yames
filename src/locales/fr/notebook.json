@@ -110,7 +110,14 @@
       "lineGuitar": "Ton rappel : guitare à {{time}}.",
       "lineBass": "Ton rappel : basse à {{time}}.",
       "lineDrums": "Ton rappel : batterie à {{time}}.",
-      "linePiano": "Ton rappel : piano à {{time}}."
+      "linePiano": "Ton rappel : piano à {{time}}.",
+      "instrument": {
+        "ask": "Guitare ou basse ?",
+        "guitar": "Guitare",
+        "bass": "Basse",
+        "savedGuitar": "Enregistré : guitare. Rien d'autre n'a changé : les outils écoutent toujours une guitare électrique.",
+        "savedBass": "Enregistré : basse. Les outils écoutent maintenant une basse, et le manche du Jam montre des cordes de basse."
+      }
     }
   }
 }

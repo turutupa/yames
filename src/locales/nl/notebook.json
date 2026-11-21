@@ -110,7 +110,14 @@
       "lineGuitar": "Je herinnering: gitaar om {{time}}.",
       "lineBass": "Je herinnering: bas om {{time}}.",
       "lineDrums": "Je herinnering: drums om {{time}}.",
-      "linePiano": "Je herinnering: piano om {{time}}."
+      "linePiano": "Je herinnering: piano om {{time}}.",
+      "instrument": {
+        "ask": "Gitaar of bas?",
+        "guitar": "Gitaar",
+        "bass": "Bas",
+        "savedGuitar": "Opgeslagen: gitaar. Verder is er niets veranderd: de tools luisteren nog steeds naar een elektrische gitaar.",
+        "savedBass": "Opgeslagen: bas. De tools luisteren nu naar een bas, en de hals in Jam toont basnaren."
+      }
     }
   }
 }

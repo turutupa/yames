@@ -110,7 +110,14 @@
       "lineGuitar": "Lời nhắc của bạn: tập guitar lúc {{time}}.",
       "lineBass": "Lời nhắc của bạn: tập bass lúc {{time}}.",
       "lineDrums": "Lời nhắc của bạn: tập trống lúc {{time}}.",
-      "linePiano": "Lời nhắc của bạn: tập piano lúc {{time}}."
+      "linePiano": "Lời nhắc của bạn: tập piano lúc {{time}}.",
+      "instrument": {
+        "ask": "Guitar hay bass?",
+        "guitar": "Guitar",
+        "bass": "Bass",
+        "savedGuitar": "Đã lưu: guitar. Không có gì khác thay đổi: các công cụ vẫn nghe theo guitar điện.",
+        "savedBass": "Đã lưu: bass. Các công cụ giờ nghe theo bass, và cần đàn trong Jam hiển thị dây bass."
+      }
     }
   }
 }

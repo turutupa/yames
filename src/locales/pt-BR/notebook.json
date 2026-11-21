@@ -110,7 +110,14 @@
       "lineGuitar": "Seu lembrete: guitarra às {{time}}.",
       "lineBass": "Seu lembrete: baixo às {{time}}.",
       "lineDrums": "Seu lembrete: bateria às {{time}}.",
-      "linePiano": "Seu lembrete: piano às {{time}}."
+      "linePiano": "Seu lembrete: piano às {{time}}.",
+      "instrument": {
+        "ask": "Guitarra ou baixo?",
+        "guitar": "Guitarra",
+        "bass": "Baixo",
+        "savedGuitar": "Salvo: guitarra. Nada mais mudou: as ferramentas continuam ouvindo uma guitarra elétrica.",
+        "savedBass": "Salvo: baixo. As ferramentas agora ouvem um baixo, e o braço do Jam mostra cordas de baixo."
+      }
     }
   }
 }

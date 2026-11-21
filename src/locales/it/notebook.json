@@ -110,7 +110,14 @@
       "lineGuitar": "Il tuo promemoria: chitarra alle {{time}}.",
       "lineBass": "Il tuo promemoria: basso alle {{time}}.",
       "lineDrums": "Il tuo promemoria: batteria alle {{time}}.",
-      "linePiano": "Il tuo promemoria: pianoforte alle {{time}}."
+      "linePiano": "Il tuo promemoria: pianoforte alle {{time}}.",
+      "instrument": {
+        "ask": "Chitarra o basso?",
+        "guitar": "Chitarra",
+        "bass": "Basso",
+        "savedGuitar": "Salvato: chitarra. Nient'altro è cambiato: gli strumenti continuano ad ascoltare una chitarra elettrica.",
+        "savedBass": "Salvato: basso. Gli strumenti ora ascoltano un basso, e il manico di Jam mostra le corde del basso."
+      }
     }
   }
 }

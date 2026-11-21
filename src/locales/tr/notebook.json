@@ -110,7 +110,14 @@
       "lineGuitar": "Hatırlatıcın: gitar, saat {{time}}.",
       "lineBass": "Hatırlatıcın: bas gitar, saat {{time}}.",
       "lineDrums": "Hatırlatıcın: davul, saat {{time}}.",
-      "linePiano": "Hatırlatıcın: piyano, saat {{time}}."
+      "linePiano": "Hatırlatıcın: piyano, saat {{time}}.",
+      "instrument": {
+        "ask": "Gitar mı, bas gitar mı?",
+        "guitar": "Gitar",
+        "bass": "Bas gitar",
+        "savedGuitar": "Kaydedildi: gitar. Başka bir şey değişmedi: araçlar hâlâ elektro gitarı dinliyor.",
+        "savedBass": "Kaydedildi: bas gitar. Araçlar artık bas gitarı dinliyor ve Jam’deki sap bas gitar tellerini gösteriyor."
+      }
     }
   }
 }

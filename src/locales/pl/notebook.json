@@ -110,7 +110,14 @@
       "lineGuitar": "Twoje przypomnienie: gitara o {{time}}.",
       "lineBass": "Twoje przypomnienie: bas o {{time}}.",
       "lineDrums": "Twoje przypomnienie: perkusja o {{time}}.",
-      "linePiano": "Twoje przypomnienie: pianino o {{time}}."
+      "linePiano": "Twoje przypomnienie: pianino o {{time}}.",
+      "instrument": {
+        "ask": "Gitara czy bas?",
+        "guitar": "Gitara",
+        "bass": "Bas",
+        "savedGuitar": "Zapisano: gitara. Nic więcej się nie zmieniło: narzędzia nadal nasłuchują gitary elektrycznej.",
+        "savedBass": "Zapisano: bas. Narzędzia nasłuchują teraz basu, a gryf w Jamie pokazuje struny basowe."
+      }
     }
   }
 }
