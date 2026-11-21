@@ -179,5 +179,18 @@
       "sixteenths": ["nốt móc kép", "móc kép"]
     },
     "fret": ["phím thứ #", "phím số #", "phím #"]
+  },
+  "finisher": {
+    "this": [
+      "đặt jam này làm phần kết", "đặt jam này làm phần kết của tôi", "đặt jam này làm phần kết hôm nay",
+      "biến jam này thành phần kết", "biến jam này thành phần kết hôm nay", "dùng jam này làm phần kết",
+      "dùng jam này làm phần kết hôm nay", "chọn jam này làm phần kết", "chọn jam này làm phần kết hôm nay",
+      "kết thúc bằng jam này", "kết thúc với jam này", "kết thúc buổi tập bằng jam này", "lấy jam này làm phần kết",
+      "làm jam này thành phần kết"
+    ],
+    "named": [
+      "đặt # làm phần kết", "đặt # làm phần kết hôm nay", "biến # thành phần kết", "dùng # làm phần kết",
+      "chọn # làm phần kết", "kết thúc bằng jam #", "kết thúc với jam #"
+    ]
   }
 }

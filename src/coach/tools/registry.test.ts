@@ -49,6 +49,8 @@ const SAMPLE_ARGS: Readonly<Record<string, ToolArgs>> = {
   follow_path: { path: "ligado" },
   load_jam: { jam: "slow blues" },
   load_preset: { preset: "warm up" },
+  make_finisher: { jam: "slow blues" },
+  undo_make_finisher: { at: "1700000000000" },
   click_subdivision: { subdivision: 2 },
   set_setting: { key: "theme", value: "velvet" },
   set_goal: { text: "Play the solo at 120" },

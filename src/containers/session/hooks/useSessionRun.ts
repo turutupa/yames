@@ -77,6 +77,8 @@ import {
   useChosenTodayStored,
 } from "../../../session/chosenToday";
 import type { ChosenParts } from "../../../session/chosenToday";
+// Light: today's finisher, one settings key (c5a1b).
+import { finisherInLibrary, finisherOn, useFinisherStored } from "../../../session/finisherToday";
 import { gradeTake } from "../../../session/grade";
 import type { BarCheck, TakeGrade } from "../../../session/grade";
 import { measureTake } from "../../../session/takeMeasures";
@@ -440,6 +442,8 @@ export function useSessionRun(input: SessionRunInput) {
    */
   const [chosenBuilt, setChosenBuilt] = useState<ChosenParts>(NO_CHOSEN_PARTS);
   const chosenStored = useChosenTodayStored();
+  /** Today's finisher as stored ("Make this my finisher", c5a1b): read here, written only by a press. */
+  const finisherStored = useFinisherStored();
   const { i18n } = useTranslation();
   const packLanguage = i18n.resolvedLanguage ?? i18n.language ?? "en";
   const [progress, setProgress] = useState<PlayerProgress>(NO_PROGRESS);
@@ -752,6 +756,20 @@ export function useSessionRun(input: SessionRunInput) {
     [chosenBuilt, chosenStored, planClock],
   );
   const chosen = chosenToday.parts;
+  // Today's finisher (c5a1b), on the plan's own day, and only while its jam is in
+  // the library: every plan below gets the same one, as with `chosen`.
+  const jamLibrary = input.jams;
+  const finisherFound = useMemo(
+    () => finisherInLibrary(finisherOn(finisherStored, planClock), jamLibrary),
+    [finisherStored, planClock, jamLibrary],
+  );
+  // By value: a library saved again with the same jam does not re-plan.
+  const finisherJamId = finisherFound?.jamId ?? null;
+  const finisherTitle = finisherFound?.title ?? null;
+  const finisher = useMemo(
+    () => (finisherJamId !== null && finisherTitle !== null ? { jamId: finisherJamId, title: finisherTitle } : null),
+    [finisherJamId, finisherTitle],
+  );
   const basePlan: SessionPlan = useMemo(
     () =>
       planSession({
@@ -763,8 +781,9 @@ export function useSessionRun(input: SessionRunInput) {
         ungraded: grading === "off",
         ...(today.focusedPath ? { focused: true } : {}),
         chosen,
+        finisher,
       }),
-    [minutes, planClock, today, progress, swapMemory, grading, chosen],
+    [minutes, planClock, today, progress, swapMemory, grading, chosen, finisher],
   );
   // Swaps belong to the plan they were made in: another focus, another plan.
   const todaySwaps = useMemo(() => swapsIn(swapMemory, todayFocus), [swapMemory, todayFocus]);
@@ -790,10 +809,11 @@ export function useSessionRun(input: SessionRunInput) {
         ungraded: grading === "off",
         ...(next.focusedPath ? { focused: true } : {}),
         chosen,
+        finisher,
       });
       return applySwaps(base, swapsIn(swapMemory, next.focus), swapContext);
     },
-    [today, myPaths, offMix, minutes, planClock, progress, swapMemory, grading, swapContext, chosen],
+    [today, myPaths, offMix, minutes, planClock, progress, swapMemory, grading, swapContext, chosen, finisher],
   );
 
   /** What Today's row `index` can be swapped for (owner, 2026-11-18). */
@@ -1227,7 +1247,9 @@ export function useSessionRun(input: SessionRunInput) {
         pushJam(jam, compileJam(jam, { formBar: 0, lineup }));
         await setPlaying(true).catch(() => {});
       } else if (step.kind === "jam") {
-        const first = jams[0];
+        // The player's own finisher (c5a1b): that jam, as saved. Deleted since the
+        // plan was made, the band plays the library's first, as a plain jam block does.
+        const first = (step.jamId ? jams.find((j) => j.id === step.jamId) : undefined) ?? jams[0];
         if (!first) return;
         // The finisher plays at a tempo already passed on its Exercise.
         const jam = step.bpm ? { ...first, bpm: bpmNow || step.bpm } : first;
@@ -2612,6 +2634,8 @@ export function useSessionRun(input: SessionRunInput) {
      */
     chosenToday: chosen,
     chosenUnbuilt: chosenToday.unbuilt,
+    /** Today's finisher, the player's jam, in today's plans (c5a1b), or null. */
+    finisherToday: finisher,
     /** The clock today's plan is read by: Paths reads today's choice by it too (t2eb, M4). */
     planClock,
     todayFocus,

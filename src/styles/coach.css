@@ -649,6 +649,19 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+/* "Make this my finisher" on Jam (leg c5a1b): the button at the row's end, its
+   receipt in its place. */
+.jam-finisher-receipt {
+  margin: 0;
+  font-size: 14px;
+  color: var(--coach-ink);
+  overflow-wrap: anywhere;
+}
+.jam-finisher-tag {
+  flex: none;
+  font-size: 13px;
+  color: var(--coach-quiet);
+}
 .tool-coach .coach-note {
   max-width: none;
   padding-top: 10px;

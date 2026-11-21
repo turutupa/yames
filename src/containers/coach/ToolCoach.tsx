@@ -43,6 +43,7 @@ import type { AskHandler } from "./askStore";
 import { useCoachEvent } from "../../coach/useCoachEvent";
 import { jamStopLine } from "../../jam/heard";
 import type { Jam } from "../../jam/types";
+import { JamFinisher } from "./JamFinisher";
 import "../../styles/coach.css";
 
 /**
@@ -155,7 +156,10 @@ export const ToolCoach = /* @__PURE__ */ memo(function ToolCoach({
   const askHint = useFirstTimeHint("coach-ask", !!note && shouldHintCoachAsk(note.type));
   const jamLine = useJamStopLine(jam, isPlaying, runStartedAt);
 
-  if (!listenOn && !note && !jamLine) return null;
+  // "Make this my finisher" (c5a1b): on Jam, with the band stopped.
+  const finisherRow = jam && !isPlaying ? <JamFinisher jam={jam} isPlaying={isPlaying} /> : null;
+
+  if (!listenOn && !note && !jamLine && !finisherRow) return null;
 
   const action = tip?.affordance && !tip.affordanceResolved ? tip.affordance : null;
   const act = () => {
@@ -198,6 +202,7 @@ export const ToolCoach = /* @__PURE__ */ memo(function ToolCoach({
           )}
         </div>
       )}
+      {finisherRow}
       {note && (
         <CoachNote
           headline={
