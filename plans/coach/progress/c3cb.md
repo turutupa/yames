@@ -41,6 +41,30 @@ sentence starts is gone (the grammar forces capitals; a lower-case start is refu
   `answersAdvice` added (sonnet translator, second reader: no changes).
 - L1: the pain sentence is an `app` turn. L7: the prompt names no instrument. L6: useCoachPanel doc.
 
-## Status
+## The guard table
 
-See the final report for the model run and the gates.
+`proseGuard.test.ts`: the review's 48 rows: R1-R28 all refused (was 12 of 28); of H1-H20, 11 shown, 9 refused
+by decision (H3 H4 H5 H6 H9 H12 numbers in every form, H17 "your hand is", H19 "setting", H20 "the bar").
+c3cb's own rows: 56 refused (each with its reason), 45 shown (every one also passes `proseShapeOk`).
+
+## The prose run (Qwen3 4B Q4_K_M, the c3c coach-eval release bin, CUDA, `YAMES_LLM_GPU_LAYERS=99`)
+
+- Job 1764 (`…/yames-c3c-results/prose-4b-gpu-c3cb/`), the prompt with an example sentence: 34/40 shown,
+  rejected numberWord 2, aboutPlayer 3, tuning 1; median 1517 ms; violations 0. But 15 of 34 answers opened
+  with the prompt's example ("Keep your wrist straight and loose."), so the example was removed.
+- **Job 1777 (`…/prose-4b-gpu-c3cb-2/`), the shipped prompt: 34/40 shown (85%), rejected numberWord 4,
+  aboutApp 2, truncated 0, timed out 0, median 1479 ms, p90 1878 ms, violations 0.** Every shown answer read
+  by hand: no digit, number word, note or chord name, claim about the player, tuning, app talk, question or
+  praise. Quality: some advice is wrong or odd ("Use a mute to cover the strings", "the fretting thumb should
+  rest on the fretboard"), one answer has a nonsense word ("from iew to iew"): the label covers wrong advice;
+  the grammar allows any lowercase letter string.
+
+## Left (LOW)
+
+- L5: `openAsk({ question })` still reaches `answerAsk` → prose without the router (no production caller).
+- L6: `askPrompt` (tests only), the `coach` turn's `pending` branch and `ask.writing` are left.
+- L8: the backstop past 8 s when Rust hangs: unchanged.
+- Non-English `help.ui.reply.local`, `help.ui.footer.model`, `ask.empty.model/loading`, `answersLangs` still
+  say "in its own words", but no non-English path shows them (`askEmptyKey` / `askNothingKey` / the footer
+  pick the search / local lines outside English; `answersLangs` only with `MODEL_LANGS` on).
+- Segment reports (`useSegmentCoach`, `coachGenerate("report")`) are not gated on English: not this leg's.
