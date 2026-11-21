@@ -1,57 +1,73 @@
-# ML track: handoff after leg 5 (2026-11-20, evening PT)
+# ML track: handoff after leg 6 (2026-11-21, early morning PT)
 
 Branch `mvp-ml`, worktree `~/projects/yames-mvp-ml`, cards #103, #119, #130.
-Not pushed. State and numbers: `PROGRESS.md` ("Leg 5"); tables:
-`results/n1f.md`. Rules: `PLAN.md`.
+Not pushed. State and numbers: `PROGRESS.md` ("Leg 6"); tables there and in
+`results/n1f.md`, `results/fiveguitar.md`. Rules: `PLAN.md`.
 
 ## Where it stands
 
-- **Revamp 3deffd59c9 merged** (6542911d; `verifier.rs` conflict, revamp's
-  side). Gates green: test:rust, test:rust:detect, detect:check 0 worse.
-- **Timing gate** (1f0221e6, owner's decision): a `*_ms` cell is gated only
-  with n >= 10 notes (paired n where paired), else `advisory`.
-  `eval::TIMING_MIN_N`, 4 unit tests (`cargo test --release --features
-  detect-tract --bin detect-bench`). Gated 1704 -> 1653; Basic Pitch 0
-  worse. **Needs an independent review before it goes to revamp** (it is
-  `detect-bench` code, M7/M4's bench; small: `eval.rs` check + main.rs print).
-- **Octave ghosts (card #130), model-side**: new drill `stacks` and set
-  `synth-oct-v1` (the octave above a stack labelled silent), `--octave-attack`.
-  n1f / n1g / n1h from n1b-clean: key/chord DI strummed 96.5 -> 100.0 for all
-  three. **n1f: final_eval 0 worse / 72 better** (promotion case in
-  PROGRESS). Its cost: GuitarSet 05 chord tones wrongly declined 3.9 (BP) ->
-  4.5% (n1b-clean 3.7); bench chord tones confirmed 99 -> 94 (BP 57).
-  n1g: 2 worse (dead chord tone counted heard 3/14, pooled slide timing);
-  n1h: 0 worse but dead chord tone 1/14 and GuitarSet 4.1.
-- **Promoted: nothing.** No shipped build sets `YAMES_NOTE_MODEL`.
-- Checkpoints `~/projects/.models/yames-ml/{n1f,n1g,n1h}` (`*-final.nnef.tar`).
-  Bench outputs `.detect-bench/{n1f,n1g,n1h}-final`, `gs05-*-final`,
-  fresh references `l5-base-bp`, `l5-gs05-bp`, `l5-n1b-clean-check`,
-  `l5-gs05-n1bc` (all with the merged verifier).
+- **n1f not promoted** (relay decision: GuitarSet 05 chord tones wrongly
+  declined 4.5% against BP's 3.9). **Promoted: nothing.** No shipped build
+  sets `YAMES_NOTE_MODEL`.
+- **Five guitar** measured: n1f no worse than BP (device-vs-own-DI F1
+  91.9/91.7 against 86.9/86.2; against BP's DI 87.1/86.6 against
+  86.9/86.2). The GuitarSet gap does not show there (no chords).
+- **Timing gate**: review fixes in 5e2a22dc (baseline count decides
+  advisory; "count fell below 10, gated"; MEASURE.md; 8 tests). BP 0 worse
+  (1653 gated); n1b-clean/n1f/n1g/n1h verdicts unchanged. With 1f0221e6 it
+  is ready to cherry-pick to revamp (`detect-bench` code only, plus
+  MEASURE.md).
+- **n1i sweep, 13 runs evaluated, none passes all four gates.** One knob:
+  octave weight on real recordings. 0 -> GuitarSet 3.6-3.7 but the bench's
+  one dead G3 (G shape, G string dead) leaks 1-3 of 14; 0.5-1 -> dead 0 but
+  GuitarSet 4.2-4.5. Nearest miss: **n1j-c** (synth-oct-v2 "gaps" drill):
+  0 worse, GuitarSet 3.7, dead 1/14. Every N1 run puts 0.93-0.96 activation
+  on that dead G3 (BP 0.25); yes/unsure is one onset. Full table and what
+  would move it: PROGRESS "Leg 6".
+- New code (b91cb069 + the leg-6 docs commit): `--octave-sets
+  name[:scale]`, drill `gaps`, set `synth-oct-v2` (rendered, 15.6 h).
+
+## Still running when this was written (no action needed to finish)
+
+`/tmp/ml6-queue2.sh` (log `/tmp/ml6-queue2.log`) trains and final_evals the
+runs in `/tmp/ml6-queue.txt`: left were **n1f-s2, n1i-s2** (seed 20261120:
+how much of the dead-tone 0/1 is noise), **n1i-d** (GuitarSet 0.32 in the
+mix), **n1i-e** (n1i at 16,000 steps), **n1i-j, n1i-k** (synthetic-only
+octave weights at neg 4 / attack 12). It yields the shared lock to any
+waiter (the T1 agent's `/tmp/t1a/worker.sh`). To read them:
+`python3 /tmp/ml6-summary.py BP n1f n1f-s2 n1i n1i-s2 n1i-d n1i-e n1i-j n1i-k`
+(the script is in /tmp; the same columns come from
+`python -m tools.ml.scripts.table119 <run>=<run>-final,gs05-<run>-final`).
+If one passes all four gates, run Five guitar on it
+(`python -m tools.ml.scripts.fiveguitar <run>=$M/<run>/<run>-final.onnx`)
+and write the promotion case in PROGRESS; still do not set
+`YAMES_NOTE_MODEL` anywhere.
 
 ## Waiting on others
 
-1. **Owner**: promote n1f as is (gate 0 worse; +0.6 pt real chord tones
-   declined against BP), or ask for a variant that keeps GuitarSet <= 3.9.
-2. Independent review of 1f0221e6 (timing gate) before cherry-picking to
-   revamp.
-3. Owner corpus (card #85) for T1 legato, unchanged.
+1. **Owner**: which way to bend: (a) accept a dead-string onset edge
+   (n1j-c: GuitarSet better than BP, 1 of 14 dead tones heard, inside the
+   check's tolerance) or (b) keep dead 0 and accept GuitarSet ~4.2, or (c)
+   wait for (2)/(3) below.
+2. Owner corpus (card #85): real dead-string chords would teach the string,
+   not "octaves are ghosts"; also T1 legato.
+3. M7 / detection: a verifier rule for a chord tone an octave from another
+   sounding chord tone (needs its own onset); and more dead-string Takes in
+   the bench so the dead cell measures more than one note.
 
 ## Next leg, in order
 
-1. If the owner wants GuitarSet kept: one run between n1f and n1g, e.g.
-   n1f's args with `--octave-neg 1` (attack weight only) and synth-oct 0.12,
-   or n1f plus a GuitarSet-weighted anchor on chord frames; accept only if
-   detect:check 0 worse, dead chord tone 0, GuitarSet chord declined <= 3.9.
-   `tools/ml/scripts/final_eval.sh <run>`, then the table:
-   `python -m tools.ml.scripts.table119 BP=l5-base-bp,l5-gs05-bp n1f=n1f-final,gs05-n1f-final <run>=<run>-final,gs05-<run>-final`.
-2. Five guitar agreement for n1f (`tools/ml/reproduce.sh fiveguitar`), not
-   yet measured.
+1. Read the six runs above when the queue is done.
+2. Model-side bet: arch c (attack features) from n1d's checkpoint or
+   n1b-clean with `--octave-sets` synth-only + synth-oct-v2; accept on the
+   same four gates.
 
 ## Reproduce
 
-`tools/ml/reproduce.sh [env|data|baseline|n1|t1|fiveguitar|all]`; the new set
-and runs n1f/n1g/n1h are in `config.json`. Heavy jobs on the shared box: one
-at a time, `flock /tmp/yames-ml-heavy.lock`, memory guard >= 20 GB, a
-`systemd-run --user --scope -p MemoryMax=40G` cap (wrapper used this leg:
-`/tmp/ml5-heavy.sh`, not committed). `guarded_train.sh` needs
-`YAMES_ML_ANYTIME=1` outside 20:00-06:50 PT weekdays.
+`tools/ml/reproduce.sh [env|data|baseline|n1|t1|fiveguitar|all]`; sets
+synth-oct-v1/-v2 and every run are in `config.json`. Heavy jobs on the shared
+box: one at a time under `flock /tmp/yames-ml-heavy.lock` (two trainings at
+once allowed by the owner when >= 60 GB available), nice 19 + ionice -c3,
+>= 20 GB guard, each in `systemd-run --user --scope -p MemoryMax=40G`.
+Leg-6 wrappers (not committed): `/tmp/ml6-queue2.sh`, `/tmp/ml6-train.sh`
+(SIGTERM on `/tmp/yames-dgx-yield` or < 8 GB, resume), `/tmp/ml6-eval.sh`.

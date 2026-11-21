@@ -457,6 +457,108 @@ keeps GuitarSet (3.6) but lets 3 of 14 dead chord tones through; n1h is in
 between on both. Artefacts: `~/projects/.models/yames-ml/n1f/n1f-final.{onnx,nnef.tar}`,
 logs `n1f-final.bench.log`, `n1f-final.gs05.log`.
 
+### Leg 6 (2026-11-20 night): Five guitar, the timing-gate fixes, the n1i sweep (cards #103, #119, #130)
+
+- **Relay decision**: n1f is not promoted (it wrongly declines about 60 more of
+  GuitarSet player 05's 10,504 correctly played chord tones than Basic Pitch,
+  4.5 against 3.9%). Acceptance for a successor: detect:check 0 worse; 0 of
+  14 dead chord tones counted heard; GuitarSet 05 chord tones wrongly
+  declined <= 3.9%; no worse than Basic Pitch on Five guitar.
+- **Five guitar** (`results/fiveguitar.md`; agreement, no labels): F1 of the
+  phone's / laptop's note frames against the same model on the DI: BP
+  86.9 / 86.2, n1b-clean 91.3 / 91.1, **n1f 91.9 / 91.7**, n1g 91.4 / 91.1,
+  n1h 91.8 / 91.5; against BP's own DI frames: BP 86.9 / 86.2, n1f 87.1 /
+  86.6 (n1g 86.6 / 86.3, the one cell under BP: phone). The GuitarSet gap
+  does not show here: Five guitar is single-line and frame-level, it has no
+  chord tones to decline.
+- **Timing gate, review fixes** (5e2a22dc; review
+  `results/timing-gate-review-findings.md`): only the baseline's count makes
+  a timing cell advisory; a cell the baseline timed over >= 10 notes stays
+  gated when this run's count (paired: the shared notes) falls under 10,
+  and its line says `count fell below 10, gated`; advisory lines show
+  `n=base->run`; MEASURE.md documents it; 8 unit tests. BP: 1653 gated, 0
+  worse; n1b-clean / n1f / n1g / n1h verdicts unchanged (0 cells fell).
+- **New knobs** (`train/n1.py`): `--octave-sets name[:scale],...` puts the
+  octave weights (`--octave-neg`, `--octave-attack`) on the named sets only,
+  a scale moving the weight that far from 1. Drill `gaps`
+  (`factory/takes.py`): full shapes with an inner string silent, left off or
+  struck dead, preferably one an octave from a sounding string; set
+  **`synth-oct-v2`** (1,000 drills x 3 chains, 15.6 h, own).
+- **The dead chord tone, looked at**: the 14 cells are 2 notes x 7 chains,
+  and every leak is ONE note: the G string of the G shape in
+  `09_chords_dead_string` (G2 B2 D3 [G3] B3 G4, the octave of the bass and
+  of the top string). Every N1 run puts 0.93-0.96 note activation on it on
+  the DI (BP 0.25); whether the verifier says `yes` or `unsure` is decided
+  by the onset at the strum. So "0 of 14" is one onset on the edge, not a
+  model that hears the string: n1f's 0 is that edge falling the right way.
+- **Runs** (all from n1b-clean, arch b, 8,000 steps, n1f's lr and loss
+  weights unless named; args in `config.json`). Octave weights on the
+  synthetic sets only: n1i (n1f's mix), -b (synth-oct 0.20), -c (0.16,
+  neg 2, attack 6), -f (0.20, neg 2, attack 6, anchor 1.0), -g / -h (n1i /
+  -b + dead-neg 3); GuitarSet and TECHS at a fraction: -n (0.25), -m (0.5),
+  -o (0.5, synth-oct 0.08), -p (0.75); with synth-oct-v2 (synthetic-only
+  octave weights): n1j (0.10), -b (+ dead-neg 3), -c (0.16).
+
+All measured with the fixed gate's bench (BP rows: `l5-base-bp`, `l5-gs05-bp`; runs: `.detect-bench/<run>-final`, `gs05-<run>-final`; logs `~/projects/.models/yames-ml/<run>/<run>-final.{bench,gs05}.log`). "dead G3 act": the verifier's note activation on that one dead G3, highest over the 7 chains (the DI).
+
+| run | check worse | dead heard /14 | dead G3 act (max over chains) | bench chord tones confirmed | GS05 chord declined | GS05 chord confirmed | GS05 wrong counted right |
+|---|---|---|---|---|---|---|---|
+| BP | 0 (baseline) | 0 | 0.25 | 56.5 | 3.9 | 82.7 | 1.0 |
+| n1f | 0 | 0 | 0.94 | 94.0 | 4.5 | 87.8 | 0.4 |
+| n1g | 2 (dead chord tone; slide timing) | 3 | 0.94 | 98.2 | 3.6 | 88.8 | 0.4 |
+| n1h | 0 | 1 | 0.93 | 94.0 | 4.1 | 87.5 | 0.6 |
+| n1i | 1 (laptop_noisy left-out caught 79.2 vs BP 82.2, n=101) | 1 | 0.95 | 92.9 | 3.6 | 88.8 | 0.4 |
+| n1i-b | 1 (dead chord tone) | 3 | 0.96 | 91.1 | 3.7 | 88.8 | 0.4 |
+| n1i-c | 1 (laptop_noisy left-out caught 79.2 vs BP 82.2, n=101) | 2 | 0.95 | 94.0 | 3.6 | 88.8 | 0.4 |
+| n1i-f | 1 (dead chord tone) | 3 | 0.95 | 92.9 | 3.6 | 88.0 | 0.6 |
+| n1i-g | 1 (laptop_noisy left-out caught 79.2 vs BP 82.2, n=101) | 1 | 0.95 | 92.9 | 3.6 | 88.8 | 0.4 |
+| n1i-h | 1 (dead chord tone) | 3 | 0.96 | 91.1 | 3.7 | 88.9 | 0.4 |
+| n1i-n | 1 (laptop_noisy left-out caught 79.2 vs BP 82.2, n=101) | 1 | 0.95 | 92.9 | 3.9 | 88.4 | 0.4 |
+| n1i-m | 1 (laptop_noisy left-out caught 79.2 vs BP 82.2, n=101) | 0 | 0.95 | 92.9 | 4.2 | 88.1 | 0.4 |
+| n1i-o | 1 (laptop_noisy left-out caught 79.2 vs BP 82.2, n=101) | 0 | 0.93 | 94.0 | 4.2 | 88.1 | 0.4 |
+| n1i-p | 1 (laptop_noisy left-out caught 79.2 vs BP 82.2, n=101) | 0 | 0.95 | 92.9 | 4.3 | 87.9 | 0.4 |
+| n1j | 0 | 2 | 0.95 | 94.6 | 3.7 | 88.7 | 0.4 |
+| n1j-b | 0 | 2 | 0.95 | 94.6 | 3.7 | 88.6 | 0.4 |
+| n1j-c | 0 | 1 | 0.94 | 95.8 | 3.7 | 88.5 | 0.5 |
+
+**Verdict: no n1i passes. Promoted: nothing; no shipped build sets
+`YAMES_NOTE_MODEL`.** The trade-off curve is one knob, how much of the
+octave weight lands on real recordings (GuitarSet, TECHS):
+
+| octave weight on real sets | GuitarSet 05 chord declined | dead chord tone heard /14 | runs |
+|---|---|---|---|
+| 0 (synthetic only) | 3.6-3.7 | 1-3 | n1i, -b, -c, -f, -g, -h, n1j, -b, -c |
+| 0.25 | 3.9 | 1 | n1i-n |
+| 0.5 | 4.2 | 0 | n1i-m, n1i-o |
+| 0.75 | 4.3 | 0 | n1i-p |
+| 1 (n1f) | 4.5 | 0 | n1f (n1h: neg 2, anchor 1.0: 4.1 / 1) |
+
+Nothing on the synthetic side moves the dead tone: more synth-oct (0.12 ->
+0.20) leaks more (1 -> 3), dead-neg 3 changes nothing, and the inner-string
+drill (`gaps`, n1j) leaves the activation at 0.95. What the real-set weight
+does is quiet the onset head at octaves on real audio: the dead G3 drops to
+`unsure`, and so do real octave doublings in GuitarSet comping, which are
+the chord tones it then declines. And 7 of the 13 leg-6 runs also lose one left-out
+note on laptop_noisy (79.2 against BP 82.2, n=101: one note past the
+two-note tolerance), which n1f and n1j-* do not. n1j-c is the nearest miss:
+0 worse, GuitarSet 3.7 (better than BP), dead tone 1 of 14 (inside the
+check's tolerance, but not 0).
+
+**What would move the curve**: (1) evidence for the string itself, not the
+pitch: the frame head cannot tell a dead G string under a ringing G2 (whose
+second harmonic is G3) and G4 from a played one, and BP's bigger front-end
+can (0.25). An onset head with more capacity on the attack (arch c's attack
+features; n1d's inside precision fell to 92.6 on them, but they were never
+tried with the octave sets or synth-oct) is the model-side bet. (2) Real
+dead-string chords with labels (the owner corpus, card #85): the only data
+that teaches this on real audio without teaching "octaves are ghosts".
+(3) A verifier rule (M7's side, not this track): a chord tone an octave
+from another sounding chord tone needs its own onset to count as heard.
+(4) The pass/fail is one note: the bench's dead-string Take has 2 dead
+notes a chain, one of them the edge case, so `dead|all|chord_tone` moves 7
+points a chain per verdict. More dead-string Takes in the bench would make
+the cell a measurement rather than one onset.
+
 ### T1, the technique classifier: trained and measured (leg 2)
 
 Per onset, 46 ms before to 140 ms after, log mel, a CNN (`train/t1.py`, width

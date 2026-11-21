@@ -5,7 +5,8 @@
   "guitarset-v1": {"make": "tools.ml.factory.real --set guitarset --jobs 6", "seed": 20261119},
   "techs-v1": {"make": "tools.ml.factory.real --set techs --jobs 6", "seed": 20261119},
   "egipt-v1": {"make": "tools.ml.factory.real --set egipt --jobs 6", "seed": 20261119},
-  "synth-oct-v1": {"make": "tools.ml.factory.render --name synth-oct-v1 --variants 0 --drills 1000 --kinds stacks --jobs 10", "seed": 20261119}
+  "synth-oct-v1": {"make": "tools.ml.factory.render --name synth-oct-v1 --variants 0 --drills 1000 --kinds stacks --jobs 10", "seed": 20261119},
+  "synth-oct-v2": {"make": "tools.ml.factory.render --name synth-oct-v2 --variants 0 --drills 1000 --kinds gaps --jobs 6", "seed": 20261119}
  },
  "runs": {
   "n1a": {"trainer": "tools.ml.train.n1", "args": "--arch a --steps 16000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5"},
@@ -34,7 +35,12 @@
   "n1i-m": {"trainer": "tools.ml.train.n1", "args": "--arch b --steps 8000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5 --lr 1.5e-4 --lr-new 5e-4 --init n1b-clean --sets synth-v1:0.45,synth-oct-v1:0.12,guitarset-v1:0.25,techs-v1:0.18 --octave-neg 3 --octave-attack 8 --octave-sets synth-v1,synth-oct-v1,guitarset-v1:0.5,techs-v1:0.5"},
   "n1i-n": {"trainer": "tools.ml.train.n1", "args": "--arch b --steps 8000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5 --lr 1.5e-4 --lr-new 5e-4 --init n1b-clean --sets synth-v1:0.45,synth-oct-v1:0.12,guitarset-v1:0.25,techs-v1:0.18 --octave-neg 3 --octave-attack 8 --octave-sets synth-v1,synth-oct-v1,guitarset-v1:0.25,techs-v1:0.25"},
   "n1f-s2": {"trainer": "tools.ml.train.n1", "args": "--arch b --steps 8000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5 --lr 1.5e-4 --lr-new 5e-4 --init n1b-clean --sets synth-v1:0.45,synth-oct-v1:0.12,guitarset-v1:0.25,techs-v1:0.18 --octave-neg 3 --octave-attack 8 --seed 20261120"},
-  "n1i-s2": {"trainer": "tools.ml.train.n1", "args": "--arch b --steps 8000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5 --lr 1.5e-4 --lr-new 5e-4 --init n1b-clean --sets synth-v1:0.45,synth-oct-v1:0.12,guitarset-v1:0.25,techs-v1:0.18 --octave-neg 3 --octave-attack 8 --octave-sets synth-v1,synth-oct-v1 --seed 20261120"}
+  "n1i-s2": {"trainer": "tools.ml.train.n1", "args": "--arch b --steps 8000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5 --lr 1.5e-4 --lr-new 5e-4 --init n1b-clean --sets synth-v1:0.45,synth-oct-v1:0.12,guitarset-v1:0.25,techs-v1:0.18 --octave-neg 3 --octave-attack 8 --octave-sets synth-v1,synth-oct-v1 --seed 20261120"},
+  "n1i-o": {"trainer": "tools.ml.train.n1", "args": "--arch b --steps 8000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5 --lr 1.5e-4 --lr-new 5e-4 --init n1b-clean --sets synth-v1:0.49,synth-oct-v1:0.08,guitarset-v1:0.25,techs-v1:0.18 --octave-neg 3 --octave-attack 8 --octave-sets synth-v1,synth-oct-v1,guitarset-v1:0.5,techs-v1:0.5"},
+  "n1i-p": {"trainer": "tools.ml.train.n1", "args": "--arch b --steps 8000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5 --lr 1.5e-4 --lr-new 5e-4 --init n1b-clean --sets synth-v1:0.45,synth-oct-v1:0.12,guitarset-v1:0.25,techs-v1:0.18 --octave-neg 3 --octave-attack 8 --octave-sets synth-v1,synth-oct-v1,guitarset-v1:0.75,techs-v1:0.75"},
+  "n1j": {"trainer": "tools.ml.train.n1", "args": "--arch b --steps 8000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5 --lr 1.5e-4 --lr-new 5e-4 --init n1b-clean --octave-neg 3 --octave-attack 8 --octave-sets synth-v1,synth-oct-v1,synth-oct-v2 --sets synth-v1:0.37,synth-oct-v1:0.10,synth-oct-v2:0.10,guitarset-v1:0.25,techs-v1:0.18"},
+  "n1j-b": {"trainer": "tools.ml.train.n1", "args": "--arch b --steps 8000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5 --lr 1.5e-4 --lr-new 5e-4 --init n1b-clean --octave-neg 3 --octave-attack 8 --octave-sets synth-v1,synth-oct-v1,synth-oct-v2 --sets synth-v1:0.37,synth-oct-v1:0.10,synth-oct-v2:0.10,guitarset-v1:0.25,techs-v1:0.18 --dead-neg 3"},
+  "n1j-c": {"trainer": "tools.ml.train.n1", "args": "--arch b --steps 8000 --note-pos 2.0 --onset-pos 5.0 --anchor 0.5 --lr 1.5e-4 --lr-new 5e-4 --init n1b-clean --octave-neg 3 --octave-attack 8 --octave-sets synth-v1,synth-oct-v1,synth-oct-v2 --sets synth-v1:0.31,synth-oct-v1:0.10,synth-oct-v2:0.16,guitarset-v1:0.25,techs-v1:0.18"}
  },
  "note": "Every trainer's --seed defaults to `seed`. A run's data is drawn from (seed + the step its 1000-step block started at, index), so a run that was stopped and resumed sees different windows after the resume than an uninterrupted one. plans/ml/PROGRESS.md says which measured runs were resumed."
 }

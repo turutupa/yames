@@ -196,6 +196,37 @@ def drill(kind: str, rng: np.random.Generator, idx: int) -> dict:
                 notes.append(_n(s, f, tick, dur, [], pick="d" if down else "u"))
             tick += dur
             k += 1
+    elif kind == "gaps":  # leg 6: full shapes with an INNER string not sounding (left off or dead)
+        # The bench's dead chord tone is the G string of a G shape (G2 B2 D3
+        # [G3] B3 G4): the pitch an octave above a sounding string and an
+        # octave below another, which a model fills in from the shape ("R and
+        # R16 ringing: R8 is there too") or from the bass's second harmonic.
+        # Stacks (above) only leave off the top or bottom strings; here a
+        # middle one is silent, preferably one an octave from a sounding
+        # string, so the head learns to hear the string itself.
+        tick = 0
+        pattern = [[960, 960, 960, 960], [960, 480, 480, 960, 480, 480], [1920, 1920], [480] * 8][r(0, 3)]
+        full = [sh for sh in CHORD_SHAPES if sum(v is not None for v in sh) >= 5]
+        k = 0
+        while tick < 4 * 3840:
+            if k % len(pattern) == 0:
+                shape = full[r(0, len(full) - 1)]
+                shift = r(0, 9) if all(v is None or v > 0 for v in shape) or rng.random() < 0.5 else 0
+                strings = [(6 - i, v + shift) for i, v in enumerate(shape) if v is not None]
+                pitch = {s: TUNING[s - 1] + f for s, f in strings}
+                inner = strings[1:-1]
+                octs = [sf for sf in inner if any(abs(pitch[sf[0]] - pitch[o]) in (12, 24) for o, _ in strings if o != sf[0])]
+                pool = octs if octs and rng.random() < 0.8 else inner
+                gap = pool[r(0, len(pool) - 1)] if pool else None
+                dead = rng.random() < 0.5  # struck but fretted dead (a thump), else not struck at all
+            dur = pattern[k % len(pattern)]
+            down = (k % 2 == 0) or dur >= 960
+            for s, f in strings:
+                if (s, f) == gap and not dead:
+                    continue
+                notes.append(_n(s, f, tick, dur, ["dead"] if (s, f) == gap else [], pick="d" if down else "u"))
+            tick += dur
+            k += 1
     elif kind == "arpeggio":  # chord shapes one string at a time, left ringing
         tick = 0
         while tick < 4 * 3840:
@@ -224,7 +255,7 @@ def drill(kind: str, rng: np.random.Generator, idx: int) -> dict:
 
 
 DRILLS = {"melody": 5, "legato": 4, "tap": 2, "slide": 3, "bend": 2, "vibrato": 1, "harmonic": 2, "chords": 8, "arpeggio": 2, "chug": 2}  # relative counts
-EXTRA_DRILLS = {"stacks": 1}  # only with `render --kinds` (synth-v1 is drawn from DRILLS alone)
+EXTRA_DRILLS = {"stacks": 1, "gaps": 1}  # only with `render --kinds` (synth-v1 is drawn from DRILLS alone)
 
 
 def technique_class(tech, legato: bool, slid: bool) -> int:
