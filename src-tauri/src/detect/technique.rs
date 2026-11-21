@@ -69,12 +69,32 @@ pub fn window_at(audio: &[f32], t: f64) -> Vec<f32> {
 
 /// The file asked for, if any.
 pub fn asked() -> Option<String> {
-    std::env::var("YAMES_TECH_MODEL").ok().filter(|v| !v.is_empty())
+    asked_from(std::env::var("YAMES_TECH_MODEL").ok())
 }
+
+/// [`asked`] given the variable's value: unset and empty are both off.
+pub fn asked_from(value: Option<String>) -> Option<String> {
+    value.filter(|v| !v.is_empty())
+}
+
+/// FNV-1a of `bytes`: enough to tell two archives apart, not a security hash.
+pub fn fnv1a(bytes: &[u8]) -> u64 {
+    bytes.iter().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ *b as u64).wrapping_mul(0x100_0000_01b3))
+}
+
+/// The size and [`fnv1a`] of the bytes [`load`] last read, whether or not
+/// they made a model: what a run measured, even if the file is replaced
+/// while it runs (`detect-bench`'s `about.techniqueModel`).
+pub fn loaded_bytes() -> Option<(usize, u64)> {
+    *LOADED.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+static LOADED: std::sync::Mutex<Option<(usize, u64)>> = std::sync::Mutex::new(None);
 
 #[cfg(feature = "detect-tract")]
 pub fn load(path: &str) -> Result<Box<dyn TechModel>, String> {
     let bytes = std::fs::read(path).map_err(|e| format!("technique model `{path}`: {e}"))?;
+    *LOADED.lock().unwrap_or_else(|e| e.into_inner()) = Some((bytes.len(), fnv1a(&bytes)));
     tract_backend::TractTech::from_nnef(&bytes).map(|m| Box::new(m) as Box<dyn TechModel>).map_err(|e| format!("technique model `{path}`: {e}"))
 }
 
@@ -309,6 +329,13 @@ mod tests {
             assert!(got.is_none());
         }
         assert_eq!(loads.load(std::sync::atomic::Ordering::SeqCst), 1);
+    }
+
+    #[test]
+    fn unset_and_empty_are_off() {
+        assert_eq!(asked_from(None), None);
+        assert_eq!(asked_from(Some(String::new())), None);
+        assert_eq!(asked_from(Some("t1d.nnef.tar".into())).as_deref(), Some("t1d.nnef.tar"));
     }
 
     #[test]

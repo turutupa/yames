@@ -157,6 +157,13 @@ npm run detect:bench -- run --fast --update-baseline  # after a change you can e
 npm run detect:bench -- run --fast --no-model --update-baseline
 ```
 
+With `YAMES_TECH_MODEL` set (the technique classifier, T1), `about` records the model (name, size and FNV-1a of the
+bytes it loaded), the Takes it ran on (`techniqueRanTakes`) and the notes it could not run on
+(`techniqueFailedNotes`). The `tech|` cells are compared only against a baseline made with the same model, and are
+not counted as compared when skipped. The check fails when the run's model is on and differs from an on
+baseline's (pass `--allow-other-tech-model` to skip its cells instead), ran on fewer Takes than the baseline's, or
+failed on any note.
+
 Update a baseline in the same commit as the change that moved it, and say in
 the commit message which metrics moved and why. An improvement is not a
 failure, but it is a reason to update: the check prints `better` lines.
@@ -165,9 +172,10 @@ failure, but it is a reason to update: the check prints `better` lines.
 
 | Gate | Command | Covers |
 |---|---|---|
-| **All of the below but the probe** | `npm run test:detect` | `test:rust`, `test:rust:detect`, `test:grading`, `test:pitch`, `test:dsp`, `test:highbpm`, `detect:check`, in that order. Run it for any change to detection or grading |
+| **All of the below but the probe** | `npm run test:detect` | `test:rust`, `test:rust:detect`, `test:rust:bench`, `test:grading`, `test:pitch`, `test:dsp`, `test:highbpm`, `detect:check`, in that order. Run it for any change to detection or grading |
 | Unit tests | `npm run test:rust` | everything in the lib, without the model (includes `score::notes::tests`, the truth-vs-look-up check with the detector's delay in it) |
 | The same with the model | `npm run test:rust:detect` | the whole lib with `detect-tract` (the shipped runtime), including the real model on a plucked A |
+| The bench's own tests | `npm run test:rust:bench` | `cargo test --bin detect-bench`: the check's rules (`eval::tests`: `tech|` cells compared only against the same technique model, a model that ran on fewer Takes or failed on notes fails); not in `test:rust`, whose `--lib` gate keeps bins out on Windows |
 | Runtime parity | `npm run detect:parity` | tract against ONNX Runtime over the fast bench's posteriors (`RUNTIME.md`); after any change to `detect/model.rs`, the NNEF archive or the tract version |
 | Fixture-level grading | `npm run test:grading` | `tests/audio_fixtures.rs`: the scorer on synthetic plucks, **including the M0 production-path tests**; not part of `test:rust` |
 | Detector goldens | `npm run test:dsp`, `npm run test:highbpm` | onset detector and Songs scoring, byte for byte |

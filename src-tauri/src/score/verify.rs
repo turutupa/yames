@@ -240,8 +240,12 @@ type TechRunner<'a> = &'a mut dyn FnMut(&mut dyn FnMut(&mut dyn crate::detect::t
 /// in, and touches nothing else: a classifier that panics or is absent leaves
 /// every note as it was and the pass `None`. Only the classify calls run
 /// inside `run` (the classifier's lock); the windows are cut before it.
-fn check_techniques(run: TechRunner<'_>, notes: &mut [VerifiedNote], verified: &crate::detect::verifier::Verified, audio: &[f32]) -> Option<TechniquePass> {
+///
+/// `run` is `None` when no classifier is asked for: then nothing here runs,
+/// not even the window cutting.
+fn check_techniques(run: Option<TechRunner<'_>>, notes: &mut [VerifiedNote], verified: &crate::detect::verifier::Verified, audio: &[f32]) -> Option<TechniquePass> {
     use crate::detect::technique::{answer, window_at, Answer};
+    let run = run?;
     let started = std::time::Instant::now();
     let windows: Vec<(usize, Vec<f32>)> = notes
         .iter()
@@ -280,6 +284,21 @@ impl ScheduleRun {
     pub fn with_note_details(mut self, details: Vec<NoteDetail>) -> Self {
         self.details = details;
         self
+    }
+
+    /// Where the technique classifier's window was put for each of
+    /// `verifier`'s notes, seconds into the Take's audio (the onset the
+    /// window is cut around, `technique::window_at`), as
+    /// [`check_techniques`] puts it: `None` where the verifier found no
+    /// start. Whether or not a classifier ran. For the bench's
+    /// `window_offset` cells.
+    pub fn technique_window_times(&self, report: &ScheduleReport, audio: &TakeAudio<'_>, verifier: &VerifierReport) -> Vec<Option<f64>> {
+        let expected = self.expected_notes(report, audio);
+        expected
+            .iter()
+            .zip(&verifier.notes)
+            .map(|((e, _, _), n)| n.deviation_ms.map(|d| e.t + d / 1000.0 + verifier.lag_ms / 1000.0))
+            .collect()
     }
 
     /// Whether there is anything for the verifier to check on this run: the
@@ -365,12 +384,15 @@ impl ScheduleRun {
 
     /// The verifier over an analysis already made of `audio`.
     pub fn verify_analysed(&self, report: &ScheduleReport, audio: &TakeAudio<'_>, analysis: &Analysis) -> VerifierReport {
-        self.verify_analysed_with(report, audio, analysis, &mut |job| crate::detect::technique::with_shared(job))
+        let mut shared = |job: &mut dyn FnMut(&mut dyn crate::detect::technique::TechModel) -> Vec<TechAnswer>| crate::detect::technique::with_shared(job);
+        // not asked for: nothing of the classifier's runs, not even the windows
+        let technique: Option<TechRunner<'_>> = if crate::detect::technique::asked().is_some() { Some(&mut shared) } else { None };
+        self.verify_analysed_with(report, audio, analysis, technique)
     }
 
     /// [`Self::verify_analysed`] with the technique classifier reached
     /// through `technique`.
-    fn verify_analysed_with(&self, report: &ScheduleReport, audio: &TakeAudio<'_>, analysis: &Analysis, technique: TechRunner<'_>) -> VerifierReport {
+    fn verify_analysed_with(&self, report: &ScheduleReport, audio: &TakeAudio<'_>, analysis: &Analysis, technique: Option<TechRunner<'_>>) -> VerifierReport {
         let started = std::time::Instant::now();
         let expected = self.expected_notes(report, audio);
         if expected.is_empty() {
@@ -696,7 +718,7 @@ mod tests {
             attacks: vec![],
         };
         let mut model = Fake(vec![]);
-        let pass = check_techniques(&mut |job| Some(job(&mut model)), &mut notes, &verified, audio.samples).expect("it ran");
+        let pass = check_techniques(Some(&mut |job| Some(job(&mut model))), &mut notes, &verified, audio.samples).expect("it ran");
         assert_eq!((pass.asked, pass.failed), (2, 0));
         assert_eq!(model.0.len(), 2);
         let got: Vec<Option<bool>> = notes.iter().map(|n| n.played_picked).collect();
@@ -722,11 +744,22 @@ mod tests {
 
     #[test]
     fn without_the_variable_nothing_is_loaded() {
-        // whatever the shell running the tests exported
-        std::env::remove_var("YAMES_TECH_MODEL");
-        assert!(crate::detect::technique::asked().is_none());
+        // A shell that exported it is running the flag-on path on purpose:
+        // the variable is read, never changed, by the tests
+        // (`technique::unset_and_empty_are_off` covers the reading).
+        if crate::detect::technique::asked().is_some() {
+            return;
+        }
         assert!(crate::detect::technique::with_shared(|_| ()).is_none());
         // (that the loader is not even tried: `technique::not_asked_is_not_loaded`)
+    }
+
+    #[test]
+    fn without_a_classifier_nothing_is_cut_or_changed() {
+        let mut notes = vec![note(NoteKind::Hammer, Heard::Yes)];
+        let verified = Verified { verdicts: vec![verdict(Some(1.0), Heard::Yes)], lag: 0.010, attacks: vec![] };
+        assert!(check_techniques(None, &mut notes, &verified, &[0.0; 100]).is_none());
+        assert_eq!(notes[0].played_picked, None);
     }
 
     #[test]
@@ -745,7 +778,7 @@ mod tests {
         // asked at 1.000 s on the grid, 10 ms of lag: 1.010 s into the audio
         let verified = Verified { verdicts: vec![verdict(Some(1.0), Heard::Yes)], lag: 0.010, attacks: vec![] };
         let mut model = Fake(vec![]);
-        check_techniques(&mut |job| Some(job(&mut model)), &mut notes, &verified, &analysis.audio).expect("it ran");
+        check_techniques(Some(&mut |job| Some(job(&mut model))), &mut notes, &verified, &analysis.audio).expect("it ran");
         let w = &model.0[0];
         // the loudest of 1 ms (a cycle) from `at`
         let ms = |x: f64| (x * crate::detect::model::MODEL_RATE as f64 / 1000.0).round() as usize;
@@ -760,6 +793,14 @@ mod tests {
     /// Eight eighths at 120 bpm from 0.5 s, every second one a hammer-on, and
     /// an analysis painted to hear every one of them as written.
     fn a_take_with_hammer_ons() -> (ScheduleRun, ScheduleReport, Vec<f32>, Analysis) {
+        a_take_with_hammer_ons_from(0.0)
+    }
+
+    /// [`a_take_with_hammer_ons`] in audio that starts `start_ms` into the
+    /// transport (`TakeAudio::start_ms`): every note sits that much earlier in
+    /// it. The audio is a ramp, sample `i` = `i`, so a window tells where it
+    /// was cut.
+    fn a_take_with_hammer_ons_from(start_ms: f64) -> (ScheduleRun, ScheduleReport, Vec<f32>, Analysis) {
         use crate::detect::model::{Posteriors, MIDI_LOW, MODEL_RATE, PITCHES};
         use crate::score::{ExpectedOnset, PlayedOnset, ScoreSchedule};
         let (first, q, n) = (500.0, 500.0, 8u32);
@@ -785,6 +826,7 @@ mod tests {
         let flux_dt = crate::detect::flux::FLUX_HOP as f64 / MODEL_RATE as f64;
         let mut flux = vec![0.0f32; (seconds / flux_dt) as usize + 1];
         for (i, t0) in starts.iter().enumerate() {
+            let t0 = &(t0 - start_ms / 1000.0);
             let c = (midi(i as u32) as i32 - MIDI_LOW) as usize;
             for k in (t0 / dt) as usize..((t0 + 0.25) / dt) as usize {
                 p.note[k * PITCHES + c] = 0.85;
@@ -792,7 +834,7 @@ mod tests {
             p.onset[(t0 / dt).round() as usize * PITCHES + c] = 0.9;
             flux[(t0 / flux_dt).round() as usize] = 3.0;
         }
-        let audio = vec![0.0f32; (seconds * MODEL_RATE as f64) as usize];
+        let audio: Vec<f32> = (0..(seconds * MODEL_RATE as f64) as usize).map(|i| i as f32).collect();
         let analysis = Analysis { evidence: crate::detect::verifier::Evidence::new(&p, flux), posteriors: p, seconds, audio: audio.clone() };
         (run, report, audio, analysis)
     }
@@ -816,14 +858,14 @@ mod tests {
         }
         let (run, report, samples, analysis) = a_take_with_hammer_ons();
         let audio = TakeAudio { samples: &samples, rate: crate::detect::model::MODEL_RATE, start_ms: 0.0, detection_delay_ms: 0.0 };
-        let off = run.verify_analysed_with(&report, &audio, &analysis, &mut |_| None);
+        let off = run.verify_analysed_with(&report, &audio, &analysis, None);
         assert_eq!(off.status, VerifierStatus::Ran);
         assert!(off.technique.is_none());
         assert!(off.kinds.iter().all(|k| k.picked == 0) && off.notes.iter().all(|n| n.played_picked.is_none()));
         let heard_hammers = off.notes.iter().filter(|n| n.kind == NoteKind::Hammer && n.heard == Heard::Yes).count() as u32;
         assert!(heard_hammers >= 3, "the painted Take is heard: {:?}", off.notes);
 
-        let on = run.verify_analysed_with(&report, &audio, &analysis, &mut |job| Some(job(&mut Picked)));
+        let on = run.verify_analysed_with(&report, &audio, &analysis, Some(&mut |job| Some(job(&mut Picked))));
         let pass = on.technique.expect("it ran");
         assert_eq!((pass.asked, pass.failed), (heard_hammers, 0));
         assert_eq!(on.tally(NoteKind::Hammer).unwrap().picked, heard_hammers);
@@ -831,32 +873,69 @@ mod tests {
         assert_eq!(on.notes.iter().filter(|n| n.played_picked == Some(true)).count() as u32, heard_hammers);
         assert_eq!(without_the_classifier(on), without_the_classifier(off.clone()), "verdicts, tallies and lag as without it");
 
-        // the production path, with the variable unset: as off
-        std::env::remove_var("YAMES_TECH_MODEL");
-        let shipped = run.verify_analysed(&report, &audio, &analysis);
-        assert!(shipped.technique.is_none());
-        assert_eq!(without_the_classifier(shipped), without_the_classifier(off));
+        // the production path, with the variable unset (as the tests are
+        // normally run; it is never changed here): as off
+        if crate::detect::technique::asked().is_none() {
+            let shipped = run.verify_analysed(&report, &audio, &analysis);
+            assert!(shipped.technique.is_none());
+            assert_eq!(without_the_classifier(shipped), without_the_classifier(off));
+        }
+    }
+
+    #[test]
+    fn the_window_times_the_bench_reports_are_where_the_windows_were_cut() {
+        // audio that starts 0 and 300 ms into the transport
+        for start_ms in [0.0, 300.0] {
+            let (run, report, samples, analysis) = a_take_with_hammer_ons_from(start_ms);
+            let audio = TakeAudio { samples: &samples, rate: crate::detect::model::MODEL_RATE, start_ms, detection_delay_ms: 0.0 };
+            let mut model = Fake(vec![]);
+            let r = run.verify_analysed_with(&report, &audio, &analysis, Some(&mut |job| Some(job(&mut model))));
+            let times = run.technique_window_times(&report, &audio, &r);
+            assert_eq!(times.len(), r.notes.len());
+            let asked: Vec<f64> = r.notes.iter().zip(&times).filter(|(n, _)| n.kind.is_legato() && n.heard == Heard::Yes).map(|(_, t)| t.expect("a start")).collect();
+            assert!(asked.len() >= 3, "the painted Take is heard: {:?}", r.notes);
+            assert_eq!(model.0.len(), asked.len());
+            for (w, t) in model.0.iter().zip(&asked) {
+                // the ramp: the onset sample of the window is its index in the audio
+                assert_eq!(w[PRE], (t * crate::detect::model::MODEL_RATE as f64).round() as f32, "start {start_ms} ms");
+            }
+            // and on the audio's own clock: written time less the start, plus lag
+            let first = r.notes.iter().zip(&times).find(|(n, _)| n.kind == NoteKind::Hammer && n.heard == Heard::Yes).unwrap();
+            let written_in_audio = 0.5 + first.0.note_id as f64 * 0.25 - start_ms / 1000.0;
+            let want = written_in_audio + first.0.deviation_ms.unwrap() / 1000.0 + r.lag_ms / 1000.0;
+            assert!((first.1.unwrap() - want).abs() < 1e-9, "{:?} against {want}", first.1);
+        }
     }
 
     #[test]
     fn a_classifier_that_panics_costs_only_its_own_answers() {
         use crate::detect::technique::{with_slot, Slot};
-        struct Panics;
+        use std::sync::atomic::{AtomicUsize, Ordering};
+        use std::sync::Arc;
+        /// Sure the first two notes were picked, then panics on the third.
+        struct Panics(Arc<AtomicUsize>);
         impl TechModel for Panics {
             fn classify(&mut self, _: &[f32]) -> Result<[f32; 7], String> {
+                if self.0.fetch_add(1, Ordering::SeqCst) < 2 {
+                    return Ok([0.97, 0.01, 0.01, 0.01, 0.0, 0.0, 0.0]);
+                }
                 panic!("the test technique model panics")
             }
         }
+        let calls = Arc::new(AtomicUsize::new(0));
         let (run, report, samples, analysis) = a_take_with_hammer_ons();
         let audio = TakeAudio { samples: &samples, rate: crate::detect::model::MODEL_RATE, start_ms: 0.0, detection_delay_ms: 0.0 };
-        let off = run.verify_analysed_with(&report, &audio, &analysis, &mut |_| None);
+        let off = run.verify_analysed_with(&report, &audio, &analysis, None);
         let slot: Slot = std::sync::Mutex::new(None);
         for _ in 0..2 {
-            let r = run.verify_analysed_with(&report, &audio, &analysis, &mut |job| with_slot(&slot, Some("t1.nnef.tar".into()), |_| Ok(Box::new(Panics) as Box<dyn TechModel>), job));
+            let r = run.verify_analysed_with(&report, &audio, &analysis, Some(&mut |job| with_slot(&slot, Some("t1.nnef.tar".into()), |_| Ok(Box::new(Panics(calls.clone())) as Box<dyn TechModel>), job)));
             assert_eq!(r.status, VerifierStatus::Ran);
+            // the two "picked" answers it gave before the panic are not applied
             assert!(r.technique.is_none() && r.notes.iter().all(|n| n.played_picked.is_none()));
+            assert!(r.kinds.iter().all(|k| k.picked == 0));
             assert_eq!(without_the_classifier(r), without_the_classifier(off.clone()));
         }
+        assert_eq!(calls.load(Ordering::SeqCst), 3, "picked, picked, panic; then retired");
     }
 
 }

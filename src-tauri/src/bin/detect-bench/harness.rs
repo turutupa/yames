@@ -132,6 +132,10 @@ pub struct Outcome {
     pub pitch_lookups_ms: Vec<Option<f64>>,
     pub pitch_cuts_ms: Vec<f64>,
     pub verifier: VerifierReport,
+    /// Where the technique classifier's window is put for each of
+    /// `verifier.notes`, seconds into the audio
+    /// (`ScheduleRun::technique_window_times`).
+    pub window_times: Vec<Option<f64>>,
     pub analysis: Option<Analysis>,
     pub pitch_track: Option<PitchTrack>,
     /// Milliseconds of work per stage.
@@ -178,6 +182,7 @@ pub fn run_take(samples: &[f32], rate: u32, job: &Job, model: Option<&mut Box<dy
         pitch_lookups_ms: Vec::new(),
         pitch_cuts_ms: Vec::new(),
         verifier: VerifierReport::status(if model.is_some() { VerifierStatus::NoAudio } else { VerifierStatus::NoModel }),
+        window_times: Vec::new(),
         analysis: None,
         pitch_track: None,
         cost,
@@ -242,15 +247,22 @@ pub fn run_take(samples: &[f32], rate: u32, job: &Job, model: Option<&mut Box<dy
             out.cost.technique_ms = verifier.technique.map(|t| t.ms).unwrap_or(0.0);
             out.cost.rule_ms = rule.elapsed().as_secs_f64() * 1000.0 - out.cost.technique_ms;
             let final_states = if verifier.status == VerifierStatus::Ran { run.late_states(&timed, &audio, &verifier) } else { pitch_states.clone() };
-            (pitch_states, verifier, final_states)
+            // the bench's own measurement, not the app's work: out of the cost
+            let measuring = Instant::now();
+            let window_times = run.technique_window_times(&timed, &audio, &verifier);
+            let measured_ms = measuring.elapsed().as_secs_f64() * 1000.0;
+            (pitch_states, verifier, final_states, window_times, measured_ms)
         });
-        if let Some((pitch_states, verifier, final_states)) = verified {
+        let mut measured_ms = 0.0;
+        if let Some((pitch_states, verifier, final_states, window_times, ms)) = verified {
+            measured_ms = ms;
             out.final_states = final_states;
             out.report = run.report_late(&weights, &audio, Some(&verifier));
             out.pitch_states = pitch_states;
+            out.window_times = window_times;
             out.verifier = verifier;
         }
-        out.cost.score_ms = started.elapsed().as_secs_f64() * 1000.0 - out.cost.rule_ms - out.cost.technique_ms;
+        out.cost.score_ms = started.elapsed().as_secs_f64() * 1000.0 - out.cost.rule_ms - out.cost.technique_ms - measured_ms;
     }
     if opts.keep_track && out.pitch_track.is_none() {
         let started = Instant::now();

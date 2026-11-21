@@ -37,7 +37,7 @@ const USAGE: &str = "\
 usage:
   detect-bench run [--fast | --full] [--chains a,b,..] [--dir <folder>]... [--only <substr>]
                    [--out <dir>] [--notes] [--jobs N] [--no-model]
-                   [--check] [--update-baseline] [--baseline <file>]
+                   [--check] [--update-baseline] [--baseline <file>] [--allow-other-tech-model]
   detect-bench replay <audio> [--job <sidecar.json>] [--out <dir>] [--no-model]
   detect-bench render <out-dir> [--fast | --full] [--chains a,b,..] [--only <substr>]
   detect-bench cost [--seconds N] [--runtime tract|ort]
@@ -176,6 +176,7 @@ fn collect_cases(args: &mut Args) -> Result<(Vec<Case>, String, Vec<String>), St
 fn run(mut args: Args) -> Result<ExitCode, String> {
     let check = args.flag("--check");
     let update = args.flag("--update-baseline");
+    let allow_other_tech_model = args.flag("--allow-other-tech-model");
     let want_notes = args.flag("--notes");
     let no_model = args.flag("--no-model");
     let jobs: usize = args.value("--jobs").and_then(|v| v.parse().ok()).unwrap_or_else(|| (std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4) / 2).clamp(1, 8));
@@ -262,7 +263,9 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
         "takes": takes.len(),
         "notes": rows.len(),
         "chains": chains,
-        "techniqueModel": eval::describe_technique_model(yames_lib::detect::technique::asked().as_deref()),
+        "techniqueModel": eval::describe_technique_model(yames_lib::detect::technique::asked().as_deref(), yames_lib::detect::technique::loaded_bytes()),
+        "techniqueRanTakes": takes.iter().filter(|t| t.technique_ran).count(),
+        "techniqueFailedNotes": takes.iter().map(|t| t.technique_failed as u64).sum::<u64>(),
         "noteModel": if !has_model { "none".to_string() } else if let Some(p) = yames_lib::detect::candidate::asked() { format!("candidate {p}") } else { "basic-pitch icassp-2022".to_string() },
     });
     let doc = json!({ "about": about, "metrics": metrics, "takes": takes });
@@ -312,7 +315,7 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
         let base: eval::Baseline = serde_json::from_str(&raw).map_err(|e| format!("{}: {e}", baseline_path.display()))?;
         // timing over the notes both models confirm, when the baseline kept them
         let paired = (!base.verifier_times.is_empty()).then(|| eval::paired_scatter(&rows, &base.verifier_times));
-        let outcome = eval::check(&metrics, eval::technique_model(&about), &base, paired.as_ref());
+        let outcome = eval::check(&metrics, &about, &base, paired.as_ref(), allow_other_tech_model);
         for line in &outcome.improvements {
             println!("better   {line}");
         }
@@ -333,7 +336,11 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
         for line in &outcome.regressions {
             println!("WORSE    {line}");
         }
-        let gated = base.metrics.values().filter(|m| m.better != eval::Better::Info).count();
+        for line in &outcome.tech_failures {
+            println!("FAILED   {line}");
+        }
+        // the skipped tech| cells were not compared
+        let gated = base.metrics.values().filter(|m| m.better != eval::Better::Info).count() - outcome.tech_skipped.len();
         println!(
             "{} gated metrics against {}: {} worse, {} better, {} missing, {} timing cells unpaired",
             gated,
@@ -343,7 +350,7 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
             outcome.missing.len(),
             outcome.unpaired.len()
         );
-        if !outcome.regressions.is_empty() || !outcome.missing.is_empty() {
+        if !outcome.regressions.is_empty() || !outcome.missing.is_empty() || !outcome.tech_failures.is_empty() {
             return Ok(ExitCode::from(1));
         }
         if !outcome.improvements.is_empty() {
