@@ -1340,7 +1340,7 @@
             "Te estás apresurando. Siéntate atrás en el pulso.",
             "Cuenta los intermedios: coloca cada pulsación justo en el clic, no antes.",
             "Baja el tempo cinco BPM y deja que el clic te saque cada nota.",
-            "Echa atrás. Pon cada nota en el clic, no antes.",
+            "Retrásate un poco. Pon cada nota en el clic, no antes.",
             "Para, cuenta despacio para entrar y luego toca justo encima del clic.",
             "Vas corriendo delante del clic. Apaga las cuerdas y marca el clic durante un compás primero.",
             "Haz una pausa de un compás. Oye el clic y entra en el pulso 1."
@@ -1585,7 +1585,7 @@
             "Vas por delante del clic. Siéntate más atrás en cada pulso."
           ],
           "correction": [
-            "Estás cayendo por delante del clic: cae con la nota del bajo justo en él.",
+            "Estás cayendo por delante del clic: pon la nota del bajo justo en él.",
             "Te apresuras: siéntate más hondo en las teclas; deja que el clic tire de cada nota.",
             "Cuenta los intermedios: coloca cada nota donde cae el clic, no antes.",
             "Baja el tempo cinco BPM y deja que el clic saque cada nota de ti.",

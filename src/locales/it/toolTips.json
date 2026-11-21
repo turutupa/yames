@@ -148,7 +148,7 @@
             "La serie è pulita. Resta a questi BPM finché non diventa automatico.",
             "Esattamente dove vuoi vivere per un minuto.",
             "Non accelerare ancora. Resta ancora un po' a questo tempo.",
-            "Resta a questo tempo: ancora nessuna salita. Ripetilo a questo tempo.",
+            "Resta piatto: ancora nessuna salita. Ripetilo a questo tempo.",
             "Mantieni questo per un altro minuto prima di aggiungere velocità.",
             "Parcheggia qui. La velocità viene dopo che questo diventa noioso.",
             "Resisti alla voglia di spingere. Prima consolida questo tempo."
@@ -587,9 +587,9 @@
             "Il passo sta salendo. Suona il backbeat un filo più tardi di come sembra giusto."
           ],
           "correction": [
-            "Stai cadendo davanti al clic. Tieni indietro.",
+            "Stai cadendo davanti al clic. Mettilo più indietro.",
             "Stai correndo. Conta i sedicesimi intermedi e metti il beat 2 proprio sul clic.",
-            "Stai guidando il clic. Lascia che sia lui a guidare il groove.",
+            "Stai spingendo sul clic. Lascia che sia lui a guidare il groove.",
             "I colpi spingono avanti. Lascia che sia il clic a dare il passo.",
             "Il groove corre. Torna indietro con calma e lascialo respirare.",
             "Abbassa di qualche BPM. Fai stare cassa e rullante SUL clic prima di rialzare il tempo.",

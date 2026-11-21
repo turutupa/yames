@@ -912,7 +912,7 @@
             "Bei {bpmLow} BPM – achte darauf, dass die Aufschläge so laut sind wie die Abschläge, bevor du weiter hochgehst.",
             "Meilenstein {bpmLow} BPM. Bleib hier, bis der Plektrumanschlag gleichmäßig ist.",
             "Neues Band: {bpmLow}-{bpmHigh}. Schlag Abwärts-Aufwärts auf einer leeren Saite, bevor du steigst.",
-            "{bpmLow} BPM ist neu. Bleib auf der Stelle und lass es sich setzen.",
+            "{bpmLow} BPM ist neu. Bleib flach und lass es sich setzen.",
             "Bleib bei {bpmLow} BPM. Der nächste Sprung kommt nach einer sauberen Minute.",
             "Verdiene dir {bpmLow} BPM, bevor du mehr willst. Halte es, bis es langweilig wird.",
             "{bpmLow} BPM erreicht – baue jetzt ein paar saubere Takte auf, bevor es höher geht.",
@@ -1778,7 +1778,7 @@
         "boundary_signal_b": {
           "neutral": [
             "Die Pause hat das Segment beendet – {score} % bei {bpm} BPM.",
-            "Du hast lange genug aufgehört, um es zu beenden: {score} % bei {bpm} BPM.",
+            "Du hast lange genug pausiert, um es zu beenden: {score} % bei {bpm} BPM.",
             "{score} % bei {bpm} BPM für diese Strecke gespeichert."
           ]
         },

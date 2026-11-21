@@ -290,7 +290,7 @@
             "{bpmLow} BPM을 넘었어요. 깔끔해요.",
             "{bpmLow} 이상에서 유지하고 있어요. 좋아요.",
             "오늘 처음으로 {bpmLow} BPM이에요. 느낌이 좋아요.",
-            "{bpmLow}을 깔끔하게 넘었어요. 꾸준히 이어 가세요.",
+            "{bpmLow} 지점을 깔끔하게 넘었어요. 꾸준히 이어 가세요.",
             "이제 {bpmLow} BPM이 메뉴에 올랐어요.",
             "{bpmLow} 영역에 들어왔어요. 가볍게 유지하세요.",
             "{bpmLow} BPM에 오신 걸 환영해요. 쉽게 느껴지게 만들어 보세요."
@@ -1206,7 +1206,7 @@
         "pace_coaching": {
           "neutral": [
             "{bpm}에서 {attemptCount}번 시도했는데 자리 잡지 않아요. 두 세션 동안 {suggestedBpm}으로 해 본 다음 다시 보세요.",
-            "{bpm}의 천장이 확인됐어요. {suggestedBpm}으로 내려갔다가 다시 쌓아 올리세요."
+            "{bpm}의 천장이 확인됐어요. {suggestedBpm}까지 내려갔다가 다시 쌓아 올리세요."
           ]
         },
         "grid_lost": {
@@ -1704,7 +1704,7 @@
         "pace_coaching": {
           "neutral": [
             "건반은 {bpm}이 상한이에요. {attemptCount}번 시도했어요. {suggestedBpm}에서 두 세션을 하며 굳히세요.",
-            "{bpm} BPM 부근의 세션 {attemptCount}번이 낮게 나왔어요. {suggestedBpm}에 머물며 몸에 새기세요."
+            "{bpm} BPM 부근의 세션 {attemptCount}번이 낮게 나왔어요. {suggestedBpm}에 머물며 익히세요."
           ]
         },
         "grid_lost": {

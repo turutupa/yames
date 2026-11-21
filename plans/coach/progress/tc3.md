@@ -35,9 +35,27 @@ Keys with what each trigger measures: `tc3.keys.txt` (triggers mapped from code,
 - Mirror `/tmp/coach-tc3/lint.mjs`: over `coach`'s English 165 hits, over this branch 0.
 - Line count 1318 -> 1223 leaves.
 
+## Translation
+Four sonnet translators (de fr it es / nl pl ru tr / pt-BR vi ja / ko zh-CN zh-TW; brief
+`/tmp/coach-tc3/HELPER.md`), inputs `/tmp/coach-tc3/i18n/in-<lng>.json` (old English, new English, current line
+per key), fragments `<lng>.lines.json` + `<lng>.fatigue.json`, checked by `/tmp/coach-tc3/check.mjs`
+(placeholders, no "!", none equal to English; CJK body-character warnings), applied by `/tmp/coach-tc3/apply.mjs`
+(sets by key, refuses a file that does not round-trip). Then one sonnet second reader per group that had not
+translated it (`PROOF.md`, fixes listed in `<lng>.proof.txt`): 34 fixes. de 2, fr 1, it 3 (calques), es 2,
+nl 5 ("racet de klik voorbij" said more than the English), pl 0, ru 1 (grammar), tr 3 ("çalış" not a noun),
+pt-BR 1, vi 0, ja 6 (calques, a body idiom 体に入れて), ko 3 (a particle after a number placeholder twice, a body
+idiom 몸에 새기세요), zh-CN 4 / zh-TW 3 (遍 is the Take word: runs are 轮/輪).
+pl keeps three drum lines unchanged: "stopa" is already the kick drum.
+
+Native reads wanted: pl masculine "gotowy" / "Doszedłeś" (as the file already had); ru "в кармане"; zh-TW mixes
+節拍器 and 滴答 for the click and leaves "pocket" in Latin script; pt-BR / vi "sit back", "lean into" calques;
+de "Bleib flach", es "Quédate plano".
+
 ## Status
 - [x] English (169 changed, 95 cut) + lint + keys file.
-- [ ] Fourteen locales (translators, one second reader per language).
+- [x] Fourteen locales, second-read. Key diff against `coach` with `tc3.keys.txt`: every locale 169 changed, 0
+  listed but unchanged (pl 166: the three "stopa" lines), 95 outside = the 95 removed fatigue keys.
+- [x] Merged `coach` (clean).
 - [ ] Gates: tsc, vitest, build, layout `tool-coach`.
 
 ## Open (not this leg's)

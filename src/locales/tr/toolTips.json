@@ -221,17 +221,17 @@
         "fatigue": {
           "encouragement": [
             "Kısa molalar çalışmanın parçasıdır. İstediğin zaman bir tane ver.",
-            "Çalışlar arasında ara vermek her zaman bir seçenek. Hazır olunca tekrar devam et.",
+            "Çalışmalar arasında ara vermek her zaman bir seçenek. Hazır olunca tekrar devam et.",
             "Bir an uzaklaşmak sorun değil. Tık burada olacak."
           ],
           "neutral": [
-            "Çalışlar arasında kısa bir mola bir seçenek.",
+            "Çalışmalar arasında kısa bir mola bir seçenek.",
             "Ara vermek çalışmanın parçası. İstediğin zaman devam et.",
             "Mola istersen ver, sonra aynı BPM'den devam et."
           ],
           "correction": [
             "Kısa bloklar halinde çalış, aralarında mola ver. İstersen şimdi bir tane ver.",
-            "Çalışlar arasında mola vermek çalışmanın normal bir parçası. Bir şey acıtıyorsa dur.",
+            "Çalışmalar arasında mola vermek çalışmanın normal bir parçası. Bir şey acıtıyorsa dur.",
             "Kısa ve düzenli molalar yaygın bir çalışma alışkanlığı. İstediğin zaman bir tane ver."
           ]
         },
