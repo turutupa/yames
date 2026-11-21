@@ -39,6 +39,7 @@ usage:
                    [--out <dir>] [--notes] [--jobs N] [--no-model]
                    [--check] [--update-baseline] [--baseline <file>] [--allow-other-tech-model]
                    [--tech-shift-ms <ms> | <chain>=<ms>,..]   (an experiment: the technique window moved)
+                   [--dump-tech <file.jsonl>]   (a diagnosis: each legato/picked note's technique window, as cut)
   detect-bench replay <audio> [--job <sidecar.json>] [--out <dir>] [--no-model]
   detect-bench render <out-dir> [--fast | --full] [--chains a,b,..] [--only <substr>]
   detect-bench cost [--seconds N] [--runtime tract|ort]
@@ -174,6 +175,28 @@ fn collect_cases(args: &mut Args) -> Result<(Vec<Case>, String, Vec<String>), St
     Ok((cases, mode_name, seen))
 }
 
+fn dump_tech_rows(w: &Mutex<std::io::BufWriter<std::fs::File>>, rows: &[eval::Row], audio: &[f32]) {
+    use std::io::Write;
+    use yames_lib::detect::technique::window_at;
+    let mut lines = Vec::new();
+    for r in rows {
+        if !matches!(r.category.as_str(), "legato" | "slides" | "picked") || !matches!(r.style.as_str(), "good" | "picked_legato") {
+            continue;
+        }
+        let at_truth = r.t_played.map(|t| window_at(audio, t));
+        let at_window = r.window_t.map(|t| window_at(audio, t));
+        lines.push(json!({
+            "take": r.take, "category": r.category, "style": r.style, "chain": r.chain, "kind": r.kind, "fault": r.fault,
+            "noteId": r.note_id, "tPlayed": r.t_played, "windowT": r.window_t, "verifier": r.verifier, "how": r.verifier_how,
+            "playedPicked": r.played_picked, "techRan": r.tech_ran, "window": at_window, "truthWindow": at_truth,
+        }).to_string());
+    }
+    let mut w = w.lock().unwrap();
+    for l in lines {
+        let _ = writeln!(w, "{l}");
+    }
+}
+
 fn run(mut args: Args) -> Result<ExitCode, String> {
     let check = args.flag("--check");
     let update = args.flag("--update-baseline");
@@ -194,6 +217,14 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
     };
     let shift_for = |chain: &str| tech_shift.iter().find(|(c, _)| c.as_deref().is_none_or(|c| c == chain)).map(|s| s.1).unwrap_or(0.0);
     let want_notes = args.flag("--notes");
+    // A diagnosis (T1, `plans/ml/results/t1-di-diagnosis.md`): every note of
+    // the legato, slides and picked Takes (good and picked_legato) with the
+    // window the technique classifier reads, cut as `check_techniques` cuts
+    // it, and the window at the true attack.
+    let dump_tech: Option<Mutex<std::io::BufWriter<std::fs::File>>> = match args.value("--dump-tech") {
+        None => None,
+        Some(p) => Some(Mutex::new(std::io::BufWriter::new(std::fs::File::create(&p).map_err(|e| format!("{p}: {e}"))?))),
+    };
     let no_model = args.flag("--no-model");
     let jobs: usize = args.value("--jobs").and_then(|v| v.parse().ok()).unwrap_or_else(|| (std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4) / 2).clamp(1, 8));
     let out_dir = args.value("--out").map(PathBuf::from);
@@ -251,6 +282,9 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
                     let job = job_of(&case.meta);
                     let out = run_take(&samples, rate, &job, model.as_mut(), &Options { keep_track: false, tech_shift_ms: shift_for(&case.meta.chain) });
                     let (rows, take) = eval::rows(&case.meta, &out);
+                    if let (Some(w), Some(a)) = (&dump_tech, &out.analysis) {
+                        dump_tech_rows(w, &rows, &a.audio);
+                    }
                     let mut r = results.lock().unwrap();
                     r.push((i, rows, take));
                     if r.len() % 50 == 0 {

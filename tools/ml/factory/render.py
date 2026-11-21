@@ -43,6 +43,28 @@ def picked_legato_jobs(seed: int, variants: int, n_drills: int):
     return jobs
 
 
+def legato_jobs(seed: int, variants: int, n_drills: int):
+    """Every pack Exercise with a hammer-on, pull-off, tap or slide, and legato / tap / slide drills, played as written
+    (some weak, some sloppy): with `--soft-finger`, synth-v1's legato classes again with a fingertip's attack (T1-4)."""
+    exs = takes.load_pack_exercises()
+    rng = np.random.default_rng(seed)
+    jobs = []
+    for ei, ex in enumerate(exs):
+        if not {t for n in ex["notes"] for t in n["tech"]} & {"hammer", "pull", "tap", "slide"}:
+            continue
+        rungs = [r["bpm"] for r in ex.get("tempo", {}).get("rungs", [])] or [90]
+        for v in range(variants):
+            jobs.append({"kind": "pack", "ex": ei, "bpm": float(rng.choice(rungs)), "style": "good" if v == 0 else str(rng.choice(["good", "good", "weak", "sloppy"]))})
+    for i in range(n_drills):
+        jobs.append({"kind": "drill", "drill": str(rng.choice(["legato", "legato", "legato", "tap", "slide"])), "idx": i,
+                     "style": str(rng.choice(["good", "good", "weak", "sloppy"]))})
+    for j, job in enumerate(jobs):
+        job["job"] = j
+        job["seed"] = seed * 1_000_003 + j
+        job["split"] = "val" if j % 20 == 7 else "train"
+    return jobs
+
+
 def jobs_of(seed: int, variants: int, n_drills: int):
     exs = takes.load_pack_exercises()
     rng = np.random.default_rng(seed)
@@ -93,7 +115,7 @@ def _run(job: dict):
     else:
         ex = takes.drill(job["drill"], rng, job["idx"])
         bpm = ex["tempo"]["passAtBpm"]
-    timbre = gs.Timbre.draw(rng)
+    timbre = gs.Timbre.draw(rng, soft_finger=job.get("soft_finger", False))
     notes, labels, seconds = takes.build_take(ex, bpm, job["style"], job["seed"], timbre)
     dry = gs.render_strings(notes, seconds, seed=job["seed"] % (1 << 31), timbre=timbre)
     kinds = [str(rng.choice(["di", "di", "di_gain"]))] + [str(k) for k in rng.choice(chains.KINDS[2:], size=2, replace=False)]
@@ -117,8 +139,13 @@ def main():
     ap.add_argument("--jobs", type=int, default=16)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--picked-legato", action="store_true", help="only legato-bearing takes, played picked (T1's hard negatives)")
+    ap.add_argument("--legato", action="store_true", help="only legato-bearing takes, played as written")
+    ap.add_argument("--soft-finger", action="store_true", help="hammer-ons and pull-offs with a fingertip's dark attack (synth.SOFT)")
     a = ap.parse_args()
-    jobs = (picked_legato_jobs if a.picked_legato else jobs_of)(a.seed, a.variants, a.drills)
+    jobs = (picked_legato_jobs if a.picked_legato else legato_jobs if a.legato else jobs_of)(a.seed, a.variants, a.drills)
+    for job in jobs:
+        if a.soft_finger:
+            job["soft_finger"] = True
     if a.limit:
         jobs = jobs[:: max(1, len(jobs) // a.limit)][: a.limit]
     w = store.Writer(a.name)
@@ -133,7 +160,7 @@ def main():
                 w.item(tid, y, {"split": meta["split"], "chain": p})
             if i % 200 == 0:
                 print(f"{i}/{len(jobs)} takes, {w.offset / store.RATE / 3600:.2f} h, {time.time() - t0:.0f} s", flush=True)
-    m = w.close({"name": a.name, "source": "synth", "licence": "own", "seed": a.seed, "picked_legato": a.picked_legato, "variants": a.variants, "drills": a.drills,
+    m = w.close({"name": a.name, "source": "synth", "licence": "own", "seed": a.seed, "picked_legato": a.picked_legato, "legato": a.legato, "soft_finger": a.soft_finger, "soft": gs.SOFT if a.soft_finger else None, "variants": a.variants, "drills": a.drills,
                  "renderer": "tools/ml/factory/synth.py (extended Karplus-Strong), chains.py", "packs": "src/paths/packs/*.json"})
     print(json.dumps(m))
 

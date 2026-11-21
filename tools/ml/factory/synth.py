@@ -82,9 +82,26 @@ class Timbre:
     click: float = 0.12  # level of the pick's click
     detune_cents: float = 0.0  # the whole guitar
     string_cents: Sequence[float] = (0, 0, 0, 0, 0, 0)
+    # the soft finger (card #137, `render --soft-finger`): a hammer-on and a pull-off excite the string through a
+    # fingertip, not a pick, so their bursts are dark (2nd-order low-pass at these Hz) and `finger_level` of the old
+    # model's. 0: the old model (synth-v1, whose DI hammer-ons are as bright as its picks; results/t1-di-diagnosis.md)
+    finger_cut: float = 0.0
+    finger_drive_cut: float = 0.0
+    pull_cut: float = 0.0
+    finger_level: float = 1.0
 
     @staticmethod
-    def draw(rng: np.random.Generator) -> "Timbre":
+    def draw(rng: np.random.Generator, soft_finger: bool = False) -> "Timbre":
+        t = Timbre._draw(rng)
+        if soft_finger:  # drawn after the old ones, so the rest of a take's timbre is what it always was
+            t.finger_cut = float(rng.uniform(*SOFT["finger_cut"]))
+            t.finger_drive_cut = float(rng.uniform(*SOFT["finger_drive_cut"]))
+            t.pull_cut = float(rng.uniform(*SOFT["pull_cut"]))
+            t.finger_level = float(rng.uniform(*SOFT["finger_level"]))
+        return t
+
+    @staticmethod
+    def _draw(rng: np.random.Generator) -> "Timbre":
         return Timbre(
             sustain=float(rng.uniform(0.6, 2.2)),
             bright=float(rng.uniform(-0.2, 0.3)),
@@ -94,6 +111,21 @@ class Timbre:
             detune_cents=float(rng.normal(0, 6)),
             string_cents=tuple(float(v) for v in rng.normal(0, 3, 6)),
         )
+
+
+# the soft finger's ranges (calibrated against EG-IPT's DI hammer-ons and pull-offs: `scripts/t1_finger_cal.py`)
+# (medians on a DI: hammer jump -0.8 dB, HF +9.7 dB, flux 37; EG-IPT -0.5, +7.9, 31; the old finger +3.2, +27.3, 87)
+SOFT = {"finger_cut": (150.0, 400.0), "finger_drive_cut": (250.0, 700.0), "pull_cut": (300.0, 800.0), "finger_level": (0.2, 0.5)}
+
+
+def _dark_burst(rng: np.random.Generator, n: int, cutoff_hz: float) -> np.ndarray:
+    """A noise burst through a 2nd-order low-pass: a fingertip, not a pick."""
+    x = rng.uniform(-1.0, 1.0, n)
+    if n > 8:
+        b, a = signal.butter(2, min(0.99, cutoff_hz / (SR / 2)))
+        x = signal.lfilter(b, a, x)
+    x -= x.mean()
+    return x / (np.max(np.abs(x)) + 1e-9)
 
 
 @njit(cache=True)
@@ -229,9 +261,17 @@ def render_strings(notes: Sequence[Note], seconds: float, seed: int = 1, timbre:
                 keep = int(min(period * 2, i_next - i0))
                 # the string loses energy when its length changes under a finger
                 gain[i0:i0 + keep] = sustain * (0.80 if "pull" not in tech else 0.72)
+                soft = tb.finger_cut > 0
+                if soft:
+                    strength *= tb.finger_level
                 if "pull" in tech:
                     m = min(period, i_next - i0)
-                    exc[i0:i0 + m] += 0.5 * strength * _burst(rng, m, 2500.0)[:m]
+                    exc[i0:i0 + m] += 0.5 * strength * (_dark_burst(rng, m, tb.pull_cut) if soft else _burst(rng, m, 2500.0))[:m]
+                elif soft:
+                    m = min(int(0.006 * SR), i_next - i0)
+                    exc[i0:i0 + m] += 0.9 * strength * _dark_burst(rng, m, tb.finger_cut) * np.hanning(m)
+                    m2 = min(period, i_next - i0)
+                    exc[i0:i0 + m2] += 0.35 * strength * _dark_burst(rng, m2, tb.finger_drive_cut)[:m2]
                 else:
                     m = min(int(0.004 * SR), i_next - i0)
                     thump = _burst(rng, m, 900.0) * np.hanning(m)

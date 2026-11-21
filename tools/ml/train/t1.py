@@ -39,6 +39,9 @@ SETS = ("synth-v1", "techs-v1", "egipt-v1")  # the first is synthetic, the rest 
 # like a real set (from `--real` of a class's examples), so its picked notes are a steady share of the picked class
 if (store.ROOT / "synth-pl-v1" / "manifest.json").exists():
     SETS = SETS + ("synth-pl-v1",)
+# and synthetic legato with the soft finger (`factory.render --legato --soft-finger`, T1-4)
+if (store.ROOT / "synth-lg-v2" / "manifest.json").exists():
+    SETS = SETS + ("synth-lg-v2",)
 NEAR = 0.040
 JITTER = 0.012
 # capture-chain augmentation (t1c): a recording that went straight in (a DI) may be put through any microphone-like
@@ -72,24 +75,27 @@ def onsets(reader: store.Reader, split: str):
 
 class Onsets(torch.utils.data.Dataset):
     def __init__(self, split: str, length: int, seed: int, real: float = 0.3, balanced: bool = True, sets=SETS, aug: float = 0.0, through: str | None = None,
-                 jitter: float = JITTER, clean_di: float = 0.0):
+                 jitter: float = JITTER, clean_di: float = 0.0, drop: dict | None = None):
         """`aug`: share of training examples put through a random capture chain (on top of the one they were
         recorded through). `through`: evaluation only, every row from a DI recording, put through that chain kind
         with a seed fixed per row (rows from other recordings are dropped). `jitter`: the onset is moved up to this
         many seconds either way. `clean_di` (t1e): share of training examples drawn from a DI recording of their
-        class and set, when it has one, and left as recorded (no chain on top)."""
+        class and set, when it has one, and left as recorded (no chain on top). `drop` (T1-4): {set: classes} left out of
+        that set (synth-v1's hammer-ons, pull-offs and taps, whose DI attack is as bright as a pick's)."""
         self.aug, self.through, self.jitter, self.clean_di = aug, through, jitter, clean_di
         self.sets = tuple(sets)
         self.readers = [store.Reader(s) for s in self.sets]
         self.rows = []  # (set, item, t, cls)
         for k, r in enumerate(self.readers):
-            self.rows += [(k, i, t, c) for i, t, c in onsets(r, split) if through is None or r.items[i]["chain"].get("kind") in DI_KINDS]
+            gone = (drop or {}).get(self.sets[k], ())
+            self.rows += [(k, i, t, c) for i, t, c in onsets(r, split) if (through is None or r.items[i]["chain"].get("kind") in DI_KINDS) and c not in gone]
         cls = np.array([r[3] for r in self.rows])
         src = np.array([r[0] for r in self.rows])
         self.pool = {(c, k): np.flatnonzero((cls == c) & (src == k)) for c in range(len(CLASSES)) for k in range(len(self.sets))}
         di = np.array([self.readers[r[0]].items[r[1]]["chain"].get("kind") in DI_KINDS for r in self.rows], bool)
         self.di_pool = {(c, k): np.flatnonzero((cls == c) & (src == k) & di) for c in range(len(CLASSES)) for k in range(len(self.sets))}
         self.length, self.seed, self.real, self.balanced = length, seed, real, balanced
+        self.drop_any = bool(drop)
 
     def __len__(self):
         return self.length if self.balanced else len(self.rows)
@@ -130,6 +136,8 @@ class Onsets(torch.utils.data.Dataset):
             return self.window(self.rows[idx], 0.0, 1.0)
         rng = np.random.default_rng((self.seed, idx))
         c = int(rng.integers(len(CLASSES)))
+        if self.drop_any and not any(len(self.pool[(c, k)]) for k in range(len(self.sets))):
+            c = int(rng.choice([x for x in range(len(CLASSES)) if any(len(self.pool[(x, k)]) for k in range(len(self.sets)))]))
         real = [k for k in range(1, len(self.sets)) if len(self.pool[(c, k)])]
         k = int(rng.choice(real)) if real and (rng.random() < self.real or not len(self.pool[(c, 0)])) else 0
         # the draw for `clean_di` only when asked, so a run without it sees the windows it always did
@@ -192,6 +200,7 @@ def main():
     ap.add_argument("--aug", type=float, default=0.0, help="share of training examples put through a random capture chain")
     ap.add_argument("--init", default=None, help="start from this run's weights (not its optimiser)")
     ap.add_argument("--jitter", type=float, default=JITTER, help="seconds the onset is moved either way (t1e: 0.020)")
+    ap.add_argument("--drop", default="", help="set:class+class,... left out of training, e.g. synth-v1:hammer+pull+tap (T1-4)")
     ap.add_argument("--clean-di", type=float, default=0.0, help="share of examples drawn from a DI recording and left clean (t1e)")
     a = ap.parse_args()
     out = MODELS / a.run
@@ -242,7 +251,8 @@ def main():
 
     stop = {"now": False}
     signal.signal(signal.SIGTERM, lambda *_: stop.update(now=True))
-    train = Onsets("train", a.eval_every * a.batch, a.seed, real=a.real, sets=a.sets.split(","), aug=a.aug, jitter=a.jitter, clean_di=a.clean_di)
+    train = Onsets("train", a.eval_every * a.batch, a.seed, real=a.real, sets=a.sets.split(","), aug=a.aug, jitter=a.jitter, clean_di=a.clean_di,
+                   drop={d.split(":")[0]: {CLASSES.index(c) for c in d.split(":")[1].split("+")} for d in a.drop.split(",") if d})
     val = Onsets("val", 0, 0, balanced=False)
     t0 = time.time()
     log = open(out / "train.jsonl", "a")
