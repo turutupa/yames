@@ -506,12 +506,13 @@ describe("useExerciseHear: the review's small ones (hear1b)", () => {
     set({ isPlaying: false });
     calls.length = 0;
     act(() => hook.result.current.press("a", SOURCE));
-    act(() => hook.result.current.press("b", SOURCE));
     await flush();
-    expect(calls).not.toContain("loadSong");
+    expect(hook.result.current.chipFor("a")).not.toBe("stop");
     slow.clear = null;
     await act(async () => answer());
     await flush();
+    // Not even once the stop's clear has answered.
+    expect(calls).not.toContain("loadSong");
   });
 
   it("another key's press while it plays does nothing (L3)", async () => {

@@ -53,13 +53,24 @@ and a load that answers after that can still land: no Rust means no way to refus
 
 ## The table
 
-| Finding | Fix | Test |
+Every test below was run against the code with its fix taken out (job `coach-hear1b-mutants`,
+log `/tmp/coach-hear1/mutants.log`: 19 of the 19 targeted tests failed, the rest passed) and
+failed there; with the fix in, it passes. The phase-guard test first passed under the combined
+mutants (the L3 mutant masked it); rewritten and re-run against the phase-guard mutant
+(`coach-hear1b-mutants-3`, `/tmp/coach-hear1/mutants-3.log`): it fails. Every mutant was then
+taken out again by hand (the tree's diff was only the tests and this file afterwards).
+
+| Finding | Fix | Test (fails without the fix) |
 |---|---|---|
-| M1 | (to fill) | |
-| M2 | | |
-| M3 | | |
-| L1 | | |
-| L2 | | |
-| L3 | | |
-| L4 | | |
-| L5 | | |
+| M1 jam / drill / click under a late load | `hearHold.ts`: `hearClaim`, `onHearClaimed`, `asHear`; `ipc.ts`: the eight starters claim first (table above); the hook lets go as a cut on a claim, its own `loadSong` / `setPlaying(true)` through `asHear` | `src/ipc.hearGate.test.ts`: per starter, the preview is told and the command leaves only after the release; with no hold, the same tick; the preview's own sends pass; a transport stop is never held; a hold never released costs the cap (2 s) at most. `useExerciseHear.test.tsx` "another starter claims the engine": a claim while the load is in flight answers only after the late load is cleared (two `clearSong`, no `setPlaying`); a claim while it plays sends only `clearSong` |
+| M2 a send that never answers | the start deadline from the press (`HEAR_START_MS` 4 s); the stop lets go by `HEAR_LET_GO_MS` 1.5 s (queue reset, late work dropped); `whenHearFree` cap 5 s -> 2 s | "a load that never answers ... the chip works again"; "a Start that never answers"; "a stop whose clear never answers: a Session's prepare waits HEAR_LET_GO_MS at most, and no stray clear follows"; "a start whose IPC fails" (the review's untested "Start IPC fails" row) |
+| M3 the Session and Songs wait | (the two awaits from hear1, kept) | `useSessionRun.hearHold.test.tsx` (the `ipc.ts` claim bypassed so the Session's own wait is what is tested); `useSongEngine.countIn.test.ts` "a song opened while a Hear it preview lets go" |
+| L1 stale `isPlaying` | a Start from elsewhere, unreported, refuses a press for up to 1 s (cleared by the engine's next `isPlaying` edge) | "a Start from elsewhere the engine has not reported yet: a press is refused" |
+| L2 two chips share a key | not fixed: needs a mount count per key in the context (more than a few lines); bounded by the length + 1.5 s and the floating button | none |
+| L3 another key's press stops | another key's press while one plays does nothing | "another key's press while it plays does nothing" |
+| L4 lost `setPlaying(false)` | the let-go deadline also ends "stopping" | "a lost transport stop: no dead chip is left once the deadline passes" |
+| L5 the ALLOWED set cannot see `load_song`'s effects | covered by M1's tests (what the late load would spoil cannot be sent before the clear) | as M1 |
+| Weak "never stacks" | | "a press while it is still letting go starts nothing (the phase guard, isolated)" |
+| Untested "only the player's press; no coach tool" | | "the press is made by the chip alone, and nothing under src/coach can reach the hook" (a source scan) |
+| Untested "every state put back" | the mocked engine has no state; what the preview could disturb is now held back by M1 | as M1 |
+| Merge commit without the trailer | left (cannot be amended safely); every commit since carries it | |
