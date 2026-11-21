@@ -145,7 +145,7 @@
     "model": ["scarica", "scaricare", "scaricalo", "download", "modello", "modelli", "llm"],
     "grades": ["voto", "voti", "punteggio", "punteggi", "tempo pulito"]
   },
-  "neverActs": ["disattivare", "attivare", "spegni", "accendi", "togli", "ferma", "fermare", "salta", "alza", "abbassa", "aumenta", "diminuisci", "migliora", "correggi", "modifica", "resetta", "azzera", "nascondi", "annulla", "dammi", "valutami", "dammi un voto"],
+  "neverActs": ["disattivare", "attivare", "spegni", "accendi", "togli", "ferma", "fermare", "salta", "alza", "abbassa", "aumenta", "diminuisci", "migliora", "correggi", "modifica", "resetta", "azzera", "nascondi", "annulla", "dammi", "valutami", "dammi un voto", "senza", "niente voto", "nessun voto", "non voglio", "non valutarmi", "disattiva"],
   "questions": [
     "perché", "perche", "cosa", "che", "che cosa", "come", "quando", "dove", "chi", "quale", "quali", "quanto", "quanta", "quanti", "quante",
     "cos'è", "cos'e", "com'è", "com'era", "dov'è", "puoi", "può", "potresti", "posso", "possiamo", "devo", "dovrei", "dobbiamo",

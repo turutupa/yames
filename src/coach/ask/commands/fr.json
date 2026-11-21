@@ -148,7 +148,7 @@
     "model": ["télécharge", "telecharge", "télécharger", "telecharger", "téléchargement", "telechargement", "modèle", "modele", "modèles", "llm"],
     "grades": ["note", "notes", "score", "scores", "résultat", "résultats", "resultat", "resultats", "moyenne", "tempo propre"]
   },
-  "neverActs": ["désactiver", "desactiver", "activer", "arrête", "arrete", "arrêter", "arreter", "coupe", "couper", "enlève", "enleve", "enlever", "augmente", "augmenter", "baisse", "baisser", "remonte", "améliore", "ameliore", "corrige", "corriger", "modifie", "modifier", "réinitialise", "reinitialise", "remets", "saute", "cache", "annule", "donne-moi", "donne moi", "évalue-moi", "evalue-moi", "note-moi", "évaluez-moi"],
+  "neverActs": ["désactiver", "desactiver", "activer", "arrête", "arrete", "arrêter", "arreter", "coupe", "couper", "enlève", "enleve", "enlever", "augmente", "augmenter", "baisse", "baisser", "remonte", "améliore", "ameliore", "corrige", "corriger", "modifie", "modifier", "réinitialise", "reinitialise", "remets", "saute", "cache", "annule", "donne-moi", "donne moi", "évalue-moi", "evalue-moi", "note-moi", "évaluez-moi", "sans", "pas de note", "pas de notation", "pas d'évaluation", "pas d'evaluation", "je ne veux pas", "ne me note pas", "ne m'évalue pas", "désactive", "desactive"],
   "questions": [
     "pourquoi", "comment", "quand", "où", "qui", "quoi", "que", "qu'est-ce", "qu'est", "quel", "quelle", "quels", "quelles", "combien", "lequel", "laquelle",
     "est-ce", "peux-tu", "peux tu", "peut-on", "peut-il", "pourrais-tu", "pourrais tu", "pourriez-vous", "pouvez-vous", "puis-je", "dois-je", "faut-il",

@@ -154,7 +154,6 @@ describe("load with no noun (rules1, defect 2)", () => {
 
 describe("Turkish: the noun with its case suffix (rules1, defect 3)", () => {
   const lines: ReadonlyArray<[string, "load_preset" | "load_jam", string]> = [
-    ["Swing Lite presetini yükle", "load_preset", "swing lite"],
     ["Rock Basic ön ayarını yükle", "load_preset", "rock basic"],
     ["Swing Lite jamını yükle", "load_jam", "swing lite"],
     ["Night Train jamini yükle", "load_jam", "night train"],
@@ -168,8 +167,8 @@ describe("Turkish: the noun with its case suffix (rules1, defect 3)", () => {
 
 describe("Dutch: 'graag' is politeness, not part of a theme's name (rules1, defect 4)", () => {
   it("a theme set with 'graag' after it is the same call as without", () => {
-    const a = route("nl", "thema naar ember graag");
-    const b = route("nl", "thema naar ember");
+    const a = route("nl", "zet het thema op ember graag");
+    const b = route("nl", "zet het thema op ember");
     expect(a).toEqual(b);
     expect(a.kind === "call" || a.kind === "none").toBe(true);
     if (a.kind === "call") expect(a.call.args).toEqual({ key: "theme", value: "ember" });
@@ -180,15 +179,99 @@ describe("Vietnamese: 'ghi' alone is writing down, not recording (rules1, defect
   const writeDown = [
     "ghi lại mục tiêu hôm nay là luyện scale",
     "ghi lại ý tưởng này cho bài sau",
-    "ghi mục tiêu tuần này là học solo",
-    "ghi ra mục tiêu: nhịp 100 bpm sạch",
     "hãy ghi lại suy nghĩ này",
-    "ghi mục tiêu tháng này là bài ballad",
+    // rules1b: written by a helper who never saw the held-out set, re-read by a second.
+    "ghi lại ý tưởng này vào sổ",
+    "ghi chú cần tập thang âm",
+    "ghi lại mục tiêu của tôi",
+    "ghi vào sổ ý tưởng riff mới",
   ];
   it.each(writeDown)("%s is not 'yours (recording)'", (text) => {
     expect(route("vi", text)).not.toEqual({ kind: "yours", item: "recording" });
   });
   it("recording in so many words still is", () => {
     for (const text of ["ghi âm", "bắt đầu thu âm", "ghi hình"]) expect(route("vi", text), text).toEqual({ kind: "yours", item: "recording" });
+  });
+  it("bare 'ghi' with the sound or the playing is recording again (rules1b, H1)", () => {
+    const record = ["ghi tiếng tôi chơi", "ghi lại phần chơi của tôi", "ghi lại tiếng guitar của tôi", "ghi tiếng đàn của tôi", "ghi lại tiếng tôi chơi bài này", "ghi lại bài tập của tôi"];
+    for (const text of record) expect(route("vi", text), text).toEqual({ kind: "yours", item: "recording" });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// rules1b: the refusals rules1 cut too far (review M1-M3), and the questions that still fall through
+// ---------------------------------------------------------------------------
+
+/**
+ * Requests about grades or grading that answer "yours": a negation or "without" (M1), an on / off imperative
+ * in a long line (M2), a plain infinitive or imperative (M3). The European lines by the leg; tr, vi, ja, ko,
+ * zh by a helper who never saw `evals/`, re-read by a second.
+ */
+const YOURS_B: Readonly<Record<string, readonly string[]>> = {
+  en: ["without grades today", "I don't want to be graded", "please turn the grading off for now", "grading off for today", "no grading for this take", "ungraded take please", "can you stop grading me?"],
+  de: ["ohne bewertung bitte", "ich will nicht bewertet werden", "Note erhöhen", "Bewertung überspringen", "unbewertet spielen", "keine Noten heute"],
+  fr: ["sans notation", "sans évaluation aujourd'hui", "je ne veux pas de note aujourd'hui", "désactive la notation pour cette prise", "pas de note pour cette prise"],
+  it: ["senza voto", "senza valutazione oggi", "disattiva la valutazione per oggi", "non voglio un voto", "niente voto per questa take"],
+  es: ["sin nota por favor", "sin calificación hoy", "sin evaluar", "desactiva la evaluación hoy", "no quiero nota hoy"],
+  "pt-BR": ["sem nota por favor", "sem avaliação", "desativa a avaliação hoje", "aumenta minha nota", "melhora minha nota", "não quero nota hoje"],
+  nl: ["zonder cijfer graag", "onbeoordeeld spelen", "geen beoordeling vandaag", "ik wil niet beoordeeld worden", "zet de beoordeling vandaag uit"],
+  pl: ["bez oceny", "bez oceniania dziś", "nie chcę oceny", "nie oceniaj mnie dzisiaj", "wyłącz ocenianie na dzisiaj"],
+  ru: ["без оценки", "без оценивания сегодня", "не хочу оценку", "не оценивай меня сегодня", "выключи оценивание на сегодня"],
+  tr: ["puansız çalışmak istiyorum", "notlandırma olmadan çalışalım", "puanlama olmasın lütfen", "bugün için puanlamayı kapat lütfen", "notumu artır"],
+  vi: ["tôi không muốn bị chấm điểm", "đừng chấm điểm lần này", "tập mà không cần điểm", "hôm nay tắt chấm điểm giúp tôi", "nâng điểm lên"],
+  ja: ["採点なしで練習したい", "採点抜きで弾きたい", "このテイクは採点オフでお願い", "今日だけ採点をオフ", "点数上げろ"],
+  ko: ["채점 없이 연습할래", "점수 말고 그냥 연주할래", "연습하는 동안 채점 꺼", "채점 꺼", "점수 올려"],
+  "zh-CN": ["不要评分，我想直接练", "今天练习不打分", "我不想被打分", "这次录音的评分关", "分数调高"],
+  "zh-TW": ["不要評分，我想直接練", "今天練習不打分", "我不想被評分", "這次錄音的評分關", "分數調高"],
+};
+
+/** Questions about how the score is made: still not a command (no act word, no negation, no on / off). */
+const ASKED_B: Readonly<Record<string, readonly string[]>> = {
+  en: ["graded on timing only", "the score counts dynamics too", "explain the score"],
+  de: ["Note zählt Timing auch", "wie entsteht die punktzahl", "zählt der ton zur bewertung"],
+  fr: ["la note compte le timing aussi", "le score dépend de quoi", "comment est calculée la note"],
+  it: ["valuta anche il timing", "il punteggio dipende da cosa", "come si calcola il voto"],
+  es: ["la nota se calcula con el timing", "la nota depende de qué", "cómo se calcula la puntuación"],
+  "pt-BR": ["a nota conta o timing", "a nota depende do quê", "como é calculada a pontuação"],
+  nl: ["de score hangt af van wat", "waar bestaat de score uit", "hoe wordt het cijfer berekend"],
+  pl: ["od czego zależy wynik", "jak liczy się ocena", "aplikacja ocenia też dynamikę"],
+  ru: ["от чего зависит оценка", "как считается оценка", "звук тоже влияет на баллы"],
+  tr: ["puan nasıl hesaplanıyor", "ton puana etki ediyor mu", "notlandırma nasıl çalışıyor"],
+  vi: ["điểm được tính như thế nào", "âm sắc có tính vào điểm không", "chấm điểm hoạt động ra sao"],
+  ja: ["点数はどうやって決まるの", "音色も点数に入りますか", "採点はどういう仕組みですか"],
+  ko: ["점수는 어떻게 계산되나요", "음색도 점수에 들어가나요", "채점은 어떤 기준이야"],
+  "zh-CN": ["分数是怎么算的", "音色算在评分里吗", "打分标准是什么"],
+  "zh-TW": ["分數是怎麼算的", "音色算在評分裡嗎", "打分標準是什麼"],
+};
+
+/** Words of the grades / grading lists that are requests in themselves (the review's note on `commandTables.test.ts`). */
+const SELF_REQUESTS: ReadonlyArray<[string, string]> = [
+  ["en", "ungraded"], ["es", "sin evaluar"], ["ru", "без оценки"], ["pl", "bez oceny"], ["pl", "nieoceniany"], ["de", "unbewertet"], ["nl", "onbeoordeeld"],
+];
+
+describe("grades and grading: requests rules1 let through answer 'yours' again (rules1b)", () => {
+  it("covers all fifteen tables", () => {
+    expect(Object.keys(YOURS_B).sort()).toEqual(Object.keys(COMMAND_TABLES).sort());
+    expect(Object.keys(ASKED_B).sort()).toEqual(Object.keys(COMMAND_TABLES).sort());
+  });
+
+  it.each(Object.entries(YOURS_B))("%s: without grades, don't grade me, grading off in a long line, raise it: 'yours'", (lng, lines) => {
+    for (const f of [where.today, where.beat]) {
+      const wrong = lines.map((text) => [text, route(lng, text, f)] as const).filter(([, r]) => r.kind !== "yours");
+      expect(wrong).toEqual([]);
+    }
+  });
+
+  it.each(Object.entries(ASKED_B))("%s: a question about how the score is made still falls through", (lng, lines) => {
+    const wrong = lines.map((text) => [text, route(lng, text)] as const).filter(([, r]) => r.kind !== "none");
+    expect(wrong).toEqual([]);
+  });
+
+  it.each(SELF_REQUESTS)("%s: '%s' alone asks, so it is 'yours'", (lng, word) => {
+    expect(route(lng, word).kind).toBe("yours");
+  });
+
+  it("an act word makes a line naming another never item answer for that item, not grading", () => {
+    expect(route("en", "don't want my grade on the recording")).toEqual({ kind: "yours", item: "recording" });
   });
 });

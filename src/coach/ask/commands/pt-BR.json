@@ -145,7 +145,7 @@
     "model": ["download", "descarregar", "descarrega", "descarregue", "modelo", "modelos", "llm"],
     "grades": ["nota", "notas", "pontuação", "pontuacao", "pontuações", "pontuacoes", "andamento limpo", "tempo limpo"]
   },
-  "neverActs": ["desativar", "desative", "ativar", "ative", "desliga", "desligue", "desligar", "liga", "ligue", "tira", "tire", "pare", "para de", "pula", "pule", "aumente", "abaixa", "abaixe", "melhore", "corrige", "corrija", "zera", "zere", "reseta", "resete", "esconde", "esconda", "cancela", "cancele", "me dá", "me da", "me dê", "me de", "me avalia", "me avalie", "avalie-me", "me dá uma nota"],
+  "neverActs": ["desativar", "desative", "ativar", "ative", "desliga", "desligue", "desligar", "liga", "ligue", "tira", "tire", "pare", "para de", "pula", "pule", "aumente", "abaixa", "abaixe", "melhore", "corrige", "corrija", "zera", "zere", "reseta", "resete", "esconde", "esconda", "cancela", "cancele", "me dá", "me da", "me dê", "me de", "me avalia", "me avalie", "avalie-me", "me dá uma nota", "sem", "não quero", "nao quero", "não me avalie", "nao me avalie", "desativa", "aumenta", "melhora", "sobe", "suba", "diminui", "diminua"],
   "questions": [
     "por que", "porque", "por quê", "porquê", "o que", "que", "qual", "quais", "quando", "como", "onde", "quem", "quanto", "quanta", "quantos", "quantas",
     "pode", "podes", "poderia", "poderias", "posso", "podemos", "devo", "deveria", "devemos",

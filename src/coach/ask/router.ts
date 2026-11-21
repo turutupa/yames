@@ -17,6 +17,10 @@
  *
  * So the router prefers `none` to a guess, in this order:
  *
+ * 0. A line naming grades or grading with a `neverActs` word ("no grading",
+ *    "I don't want to be graded", "can you stop grading me?") is `yours`
+ *    before any of the checks below: those words ask, whatever the line's
+ *    shape (leg rules1b).
  * 1. A question is not a command: a question mark, or a first word from the
  *    table's `questions` ("why", "can", "is"). "Can you open Paths for me
  *    later?" is answered, not obeyed.
@@ -189,6 +193,10 @@ type Compiled = {
   verbActs: Phrases;
   /** On / off words, an act only where `onOffAct` says (German "ein" and "aus" are also an article and a preposition). */
   onOffActs: Phrases;
+  /** The table's "off" words, every length: an act at either end of a line, or right after a grades word (`onOffAct`, rules1b). */
+  offWords: Phrases;
+  /** Its "on" words, every length; one of four letters or more leads a request at any length ("activa la evaluación hoy"). */
+  onWords: Phrases;
   units: Record<UnitId, Phrases>;
   nouns: Record<NounId, Phrases>;
   connectors: Record<ConnectorId, Phrases>;
@@ -272,6 +280,8 @@ function compile(table: CommandTable): Compiled {
     onOffActs: entries(table.onOff)
       .map((v) => v.words)
       .filter((p) => !ns || p.length >= 2),
+    offWords: phrases(table.onOff.off),
+    onWords: phrases(table.onOff.on),
     units,
     nouns: record(NOUN_IDS, table.nouns),
     connectors: record(CONNECTOR_IDS, table.connectors),
@@ -442,8 +452,34 @@ function neverItem(t: Toks, typed: Toks, c: Compiled): NeverItem | "about" | nul
   }
   // A table with no `neverActs` (a custom one) keeps the old rule: the word alone is "yours".
   if (asked === null || c.acts === null) return asked;
-  // `typed` still has its polite ends: vi "chấm điểm cho tôi" (grade me) asks with its "cho tôi".
-  return contains(t, c.acts) || contains(typed, c.acts) || verbAct(t, c) || onOffAct(t, c) ? asked : "about";
+  return actWord(t, typed, c) || verbAct(t, c) || onOffAct(t, c) ? asked : "about";
+}
+
+/**
+ * A `neverActs` word anywhere: a request even in a line built as a question or a sentence about the
+ * player ("can you stop grading me", "I don't want to be graded", "sin nota por favor"), so it is read
+ * before those checks (`routeCommand`, rules1b). `typed` still has its polite ends: vi "chấm điểm cho tôi"
+ * (grade me) asks with its "cho tôi".
+ */
+function actWord(t: Toks, typed: Toks, c: Compiled): boolean {
+  return c.acts !== null && (contains(t, c.acts) || contains(typed, c.acts));
+}
+
+/**
+ * A line naming grades or grading that asks for something with a `neverActs` word, whatever its shape:
+ * the item to answer "yours" with (another never item it names first), or null. Leg rules1b: a wrong
+ * refusal costs a sentence, a missed one lets the request drift to search or a model.
+ */
+function gradesRequest(t: Toks, typed: Toks, c: Compiled): NeverItem | null {
+  if (c.acts === null) return null;
+  let asked: NeverItem | null = null;
+  let other: NeverItem | null = null;
+  for (const e of c.never) {
+    if (indexOf(t, e.words) < 0) continue;
+    if (ASKED_ABOUT.has(e.id)) asked ??= e.id;
+    else other ??= e.id;
+  }
+  return asked !== null && actWord(t, typed, c) ? (other ?? asked) : null;
 }
 
 /**
@@ -457,12 +493,23 @@ function verbAct(t: Toks, c: Compiled): boolean {
 }
 
 /**
- * On / off as a request: anywhere without spaces ("关闭评分"); with spaces only at either end of a line of
- * three words at most ("grading off", "no grading"), since "die note ein" is a verb's particle, not "on".
+ * On / off as a request. Without spaces: one of two characters or more anywhere ("关闭评分"), or any one
+ * ending the line ("评分关", "채점 꺼"; "关" leading is "关于", about). With spaces: any at either end of a
+ * line of three words at most ("grading off", "no grading"); at any length an "off" word at either end or
+ * right after a grades word ("turn grading off for this take", "desactiva la evaluación hoy"), and an "on"
+ * word of four letters or more leading it ("activa la evaluación hoy"). Short "on" words stay inside a
+ * long line: "graded on timing only", "die note ein" is a verb's particle. Questions never get here.
  */
 function onOffAct(t: Toks, c: Compiled): boolean {
-  if (c.noSpaces) return contains(t, c.onOffActs);
-  return t.length <= 3 && (lead(t, c.onOffActs) !== null || before(t, c.onOffActs) !== null);
+  if (c.noSpaces) return contains(t, c.onOffActs) || before(t, [...c.offWords, ...c.onWords]) !== null;
+  if (t.length <= 3 && (lead(t, c.onOffActs) !== null || before(t, c.onOffActs) !== null)) return true;
+  if (lead(t, c.offWords) !== null || before(t, c.offWords) !== null) return true;
+  const on = lead(t, c.onWords);
+  if (on !== null && on.join(" ").length >= 4) return true;
+  return c.offWords.some((off) => {
+    const i = indexOf(t, off);
+    return i > 0 && c.never.some((e) => ASKED_ABOUT.has(e.id) && endsWith(t.slice(0, i), e.words));
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -1234,9 +1281,12 @@ const NAME_ARGS = ["path", "query", "exercise", "jam", "preset"] as const;
 export function routeCommand(text: string, table: CommandTable, facts: CommandFacts): RouteResult {
   const c = compile(table);
   const typed = normalize(text, c);
-  if (typed.question) return NONE;
   const t = stripPolite(typed.toks, c);
   if (t.length === 0) return NONE;
+  // A grades / grading line with an act word asks, even shaped as a question ("can you stop grading me?").
+  const asks = gradesRequest(t, typed.toks, c);
+  if (asks) return { kind: "yours", item: asks };
+  if (typed.question) return NONE;
   if (isQuestion(t, c)) return NONE;
   if (contains(t, c.notCommand)) return NONE;
   const never = neverItem(t, typed.toks, c);
