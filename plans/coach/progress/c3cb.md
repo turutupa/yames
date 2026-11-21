@@ -59,6 +59,12 @@ c3cb's own rows: 56 refused (each with its reason), 45 shown (every one also pas
   rest on the fretboard"), one answer has a nonsense word ("from iew to iew"): the label covers wrong advice;
   the grammar allows any lowercase letter string.
 
+## Gates (RTX, head 58f10f61)
+
+tsc PASS; vitest PASS 52303 passed, 10 skipped; build PASS; layout (ask ask-tools ask-help coach-settings
+firstrun short-window, two shards) PASS 87 + 86. DGX: tsc on the head pass (coach-c3cb-tsc-2); the named
+vitest files 402 passed (coach-c3cb-vt-2).
+
 ## Left (LOW)
 
 - L5: `openAsk({ question })` still reaches `answerAsk` → prose without the router (no production caller).
