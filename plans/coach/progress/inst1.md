@@ -109,6 +109,18 @@ No "you chose"-shaped sentence names the instrument (`focusChosen`, `ask ... cho
 
 Native read wanted: ja ネック vs 指板 and the question form; tr "sap"; ru Джем; zh 工具 vs 练习工具.
 
+## Gates (after `git merge coach`; job logs `/home/dgx-delgado/scratch/jobq/<id>-coach-inst1-*.log`)
+
+- tsc 0 (1552). `npm run build` 0 (1598).
+- `npm run test` (1592): 498 of 499 files, 52142 passed, 10 skipped; the one failure the known
+  `TabStage.render.test.tsx` (symlink).
+- Layout `reminder today-line firstrun coach-settings settings short-window phone-learning` (1597): 377 passed.
+- Parity manifest regenerated (1551, `UPDATE_PARITY_MANIFEST=1`): `instrumentPicked` added. The same run also
+  rewrote `locale-keys.en.json` with ~1800 keys other legs never froze; that file was restored, not committed
+  ("adding strings needs nothing").
+- Pictures (`/tmp/coach-inst1/shots/inst1-*.png`): Today 1440 / 1024 (question, receipt), phone Today,
+  Settings 1024 and phone. Read: `inst1-today-ask-1440.png`, `inst1-phone-today-ask.png`.
+
 ## Open points
 
 - The jam's lane label (`jam.band.youPlay`) and the guitar-first copy ("I can't hear your guitar yet", W5)
