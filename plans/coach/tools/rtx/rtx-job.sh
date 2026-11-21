@@ -7,8 +7,10 @@
 #   rtx-job.sh check                         interop, scp, Windows tools (read-only)
 #   (copying these scripts to C:\yt-coach\tools is NOT a mode of this script: Windows cannot
 #    overwrite the file bash is running. See README.md, line 0.)
-#   rtx-job.sh sync <sha> <dgx-bundle-path>  copy the bundle from the DGX, fetch it, check <sha> out (detached) in C:\yt-coach\wt
-#   rtx-job.sh gate <tsc|vitest|build|rust-lib> [sha]   one gate in C:\yt-coach\wt (refuses if HEAD is not sha)
+#   rtx-job.sh sync <sha> <dgx-bundle-path>  copy the bundle from the DGX, fetch it, check <sha> out (detached) in C:\yt-coach\repo
+#   rtx-job.sh gate <tsc|vitest|build|rust-lib|paths-check|layout> <sha> [specs... | --shard i/n]
+#                                            one gate in C:\yt-coach\repo at <sha> (checked out first if needed)
+#   rtx-job.sh setup <look|owner-look|clone|owner-undo|npm-install|pw-install|versions>   rtx3's one-off steps
 #
 # The DGX is reached only through the Windows side's existing ssh config (host `dgx`, the one
 # dgx-run uses), with scp in batch mode: no prompts, no new keys.
@@ -18,7 +20,7 @@ W=/mnt/c/yt-coach
 SYS=/mnt/c/Windows/System32
 PS="$SYS/WindowsPowerShell/v1.0/powershell.exe"
 SCP="$SYS/OpenSSH/scp.exe"
-mkdir -p "$W/logs/s6" "$W/bundles" "$W/tools"
+mkdir -p "$W/logs/gates" "$W/bundles" "$W/tools"
 # Windows processes need a Windows current directory.
 cd "$W" || exit 2
 
@@ -41,9 +43,20 @@ case "${1:-}" in
     ;;
   gate)
     [ -n "${2:-}" ] || { echo "FAIL gate: which step?"; exit 2; }
-    ps 'C:\yt-coach\tools\rtx-gate.ps1' -Step "$2" -Sha "${3:-}"
+    step=$2; sha=${3:-}
+    shift 3 2>/dev/null || shift $#
+    # layout's specs / --shard i/n travel as one string (PowerShell -File takes no array);
+    # an empty string argument is dropped by -File, so empty ones are not passed at all
+    args=(-Step "$step")
+    [ -n "$sha" ] && args+=(-Sha "$sha")
+    [ -n "$*" ] && args+=(-Extra "$*")
+    ps 'C:\yt-coach\tools\rtx-gate.ps1' "${args[@]}"
+    ;;
+  setup)
+    [ -n "${2:-}" ] || { echo "FAIL setup: which step?"; exit 2; }
+    ps 'C:\yt-coach\tools\rtx-setup.ps1' -Step "$2"
     ;;
   *)
-    echo "usage: rtx-job.sh check | sync <sha> <dgx-bundle> | gate <step> [sha]"; exit 2
+    echo "usage: rtx-job.sh check | sync <sha> <dgx-bundle> | gate <step> [sha] [layout args] | setup <step>"; exit 2
     ;;
 esac
