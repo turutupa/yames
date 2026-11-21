@@ -457,6 +457,29 @@ describe("useExerciseHear: the hold always goes (hear1b, M2)", () => {
   });
 });
 
+describe("useExerciseHear: only the player's press starts it (hear1b, the review's untested row)", () => {
+  it("the press is made by the chip alone, and nothing under src/coach (no coach tool) can reach the hook", async () => {
+    const { readdirSync, readFileSync, statSync } = await import("node:fs");
+    const { dirname, join, relative } = await import("node:path");
+    const { fileURLToPath } = await import("node:url");
+    const src = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
+    const files: string[] = [];
+    const walk = (dir: string) => {
+      for (const name of readdirSync(dir)) {
+        const path = join(dir, name);
+        if (statSync(path).isDirectory()) walk(path);
+        else if (/\.(ts|tsx)$/.test(name) && !/\.test\.tsx?$/.test(name)) files.push(path);
+      }
+    };
+    walk(src);
+    const callers = (pattern: RegExp) =>
+      files.filter((f) => pattern.test(readFileSync(f, "utf8"))).map((f) => relative(src, f).split("\\").join("/")).sort();
+    expect(callers(/\bhear\.press\(/)).toEqual(["containers/coach/HearItChip.tsx"]);
+    expect(callers(/\buseExerciseHear\(/)).toEqual(["containers/main-window/MainWindow.tsx", "containers/main-window/hooks/useExerciseHear.ts"]);
+    expect(callers(/exerciseHear"|useExerciseHear"|HearItChip"|hearHold"/).filter((f) => f.startsWith("coach/"))).toEqual([]);
+  });
+});
+
 describe("useExerciseHear: the review's small ones (hear1b)", () => {
   it("a Start from elsewhere the engine has not reported yet: a press is refused (L1)", async () => {
     const { hook, flush, set } = setup();
@@ -471,6 +494,24 @@ describe("useExerciseHear: the review's small ones (hear1b)", () => {
     act(() => hook.result.current.press("a", SOURCE));
     await flush();
     expect(calls).toContain("loadSong");
+  });
+
+  it("a press while it is still letting go starts nothing (the phase guard, isolated)", async () => {
+    const { hook, flush, playing, set } = setup();
+    await playing();
+    let answer: () => void = () => {};
+    slow.clear = () => new Promise<void>((r) => (answer = r));
+    act(() => hook.result.current.press("a", SOURCE));
+    // The engine already says silent: only the phase keeps a second one out.
+    set({ isPlaying: false });
+    calls.length = 0;
+    act(() => hook.result.current.press("a", SOURCE));
+    act(() => hook.result.current.press("b", SOURCE));
+    await flush();
+    expect(calls).not.toContain("loadSong");
+    slow.clear = null;
+    await act(async () => answer());
+    await flush();
   });
 
   it("another key's press while it plays does nothing (L3)", async () => {
