@@ -156,6 +156,18 @@ export function AudioInputStep(props: WizardStepProps) {
   );
 }
 
+/** W5's guitar lines and their instrument-free twins (inst1b, M5), each key written out. */
+const ANY_INSTRUMENT: Readonly<Record<string, string>> = {
+  "onboarding.audioInput.subtitle": "onboarding.audioInput.anyInstrument.subtitle",
+  "onboarding.audioInput.mode.label": "onboarding.audioInput.anyInstrument.mode.label",
+  "onboarding.audioInput.mode.mic.desc": "onboarding.audioInput.anyInstrument.mode.mic.desc",
+  "onboarding.audioInput.mode.direct.desc": "onboarding.audioInput.anyInstrument.mode.direct.desc",
+  "onboarding.audioInput.silent.direct": "onboarding.audioInput.anyInstrument.silent.direct",
+  "onboarding.audioInput.phone.subtitle": "onboarding.audioInput.anyInstrument.phone.subtitle",
+  "onboarding.audioInput.phone.micDesc": "onboarding.audioInput.anyInstrument.phone.micDesc",
+  "onboarding.audioInput.phone.guidance": "onboarding.audioInput.anyInstrument.phone.guidance",
+};
+
 /** The input's own setup, once the player said yes to grading. */
 function InputSetup({ onSkip, isActive, onProven }: WizardStepProps & { onProven: (proven: boolean) => void }) {
   const { t } = useTranslation();
@@ -277,8 +289,7 @@ function InputSetup({ onSkip, isActive, onProven }: WizardStepProps & { onProven
   // A player who chose an instrument that is not a guitar (bass, in Settings)
   // is never told "your guitar": the same lines without the guitar (inst1b,
   // M5). The fallback keeps the guitar-first copy, like the rest of the wizard.
-  const w5 = (key: string) =>
-    anyInstrument ? key.replace("onboarding.audioInput.", "onboarding.audioInput.anyInstrument.") : key;
+  const w5 = (key: string) => (anyInstrument ? (ANY_INSTRUMENT[key] ?? key) : key);
   const guidanceKey = IS_MOBILE
     ? w5("onboarding.audioInput.phone.guidance")
     : GUIDED_INSTRUMENTS.has(instrument)
