@@ -23,4 +23,15 @@ jobs `coach-inst1b-*`. The orchestrator's decisions on M1 to M5 are binding and 
 
 ## Gates
 
-(filled in below as they run)
+After `git merge coach` (manifest conflict: `instrumentPicked` and mso1's `coach.milestones` both kept). Logs
+`/home/dgx-delgado/scratch/jobq/<id>-coach-inst1b-*.log`.
+
+- tsc 0 (1648 on the merge; 1696 after the last fix).
+- `npm run build` 0 (1661, on the merge; the last fix only writes W5's keys out, tsc 1696 covers it).
+- `npm run test` (1660): 497 of 499 files, 52172 passed; failures: the known `TabStage.render.test.tsx` (symlink) and
+  `i18n.coverage` (W5's keys built by `replace`, not seen by the scanner): fixed by writing each key out; re-run of
+  the six touched files with `i18n.coverage` (1695): 425 passed.
+- Layout `reminder today-line firstrun coach-settings settings short-window phone-learning` (1675): 377 passed
+  (the phone Today question now asserted at 44 px).
+- Locales: one sonnet translator, one sonnet second reader (changed tr, it, ru). Native read wanted: es "sincronía",
+  pl "kalibrują", ru Session (сессия / занятие mixed file-wide), ja/zh 音を出して / 演奏 in W5's twins.
