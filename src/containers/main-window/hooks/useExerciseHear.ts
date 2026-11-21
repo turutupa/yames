@@ -36,7 +36,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { clearSong, loadSong, onJamEnded, setListenDemo, setPlaying, setSongMix } from "../../../ipc";
 import type { ExerciseHear, HearChip, HearSource } from "../../coach/exerciseHear";
 import { buildListenDemo } from "../../../session/listenDemo";
-import { asHear, holdHear, onHearClaimed } from "../../../session/hearHold";
+import { asHear, foreignSongLoads, holdHear, onHearClaimed } from "../../../session/hearHold";
 import { onSoundStarting } from "../../../soundGate";
 import { liftGate } from "../../session/hooks/useListenDemo";
 
@@ -70,6 +70,11 @@ export type ExerciseHearInput = {
 };
 
 type Phase = "off" | "on" | "stopping";
+/**
+ * The preview's own load on its way: `answered` settles with it; `orphaned` is
+ * set when the stop let go before it answered, so nobody else will clear it.
+ */
+type LoadInFlight = { answered: Promise<void>; orphaned: boolean; loadsBefore: number };
 type Now = { phase: Phase; key: string | null };
 const OFF: Now = { phase: "off", key: null };
 
@@ -114,6 +119,10 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
   const foreignStartAt = useRef(0);
   /** The let-go deadline outlives an unmount (it still lets go), but shows nothing then. */
   const mounted = useRef(true);
+  /** Its own `loadSong`, sent and not answered yet (hear1c, M1). */
+  const loadInFlight = useRef<LoadInFlight | null>(null);
+  /** Its own Start has been sent (review L1): a claim before the engine reports it stops the transport too. */
+  const startSent = useRef(false);
 
   const stop = useCallback(
     (how: { cut?: boolean } = {}) => {
@@ -132,16 +141,18 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
       // Now, back to back: on the wire before the next screen's own loads. A
       // Start from elsewhere owns the transport: only the song goes.
       loaded.current = false;
+      // Its own sends (hear1c, H1): a Stop waits on a claim still waiting,
+      // and this stop is what answers that claim, so it must not.
       const sends: Promise<unknown>[] = [];
-      if (!cut) sends.push(setPlaying(false).catch(() => {}));
-      sends.push(clearSong().catch(() => {}));
+      if (!cut) sends.push(asHear(() => setPlaying(false)).catch(() => {}));
+      sends.push(asHear(() => clearSong()).catch(() => {}));
       void enqueue(async () => {
         if (abandoned) return;
         await Promise.all(sends);
         // A load still in flight at the stop answered after the clear: again.
         if (loaded.current && !abandoned) {
           loaded.current = false;
-          await clearSong().catch(() => {});
+          await asHear(() => clearSong()).catch(() => {});
         }
         if (abandoned) return;
         await liftGate(!cut);
@@ -153,9 +164,15 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
       });
       // A send that never answers must not hold the engine, or the chip, for
       // good (review M2), nor a lost `setPlaying(false)` keep it "stopping" (L4).
-      setTimeout(() => {
+      const inFlight = loadInFlight.current;
+      let gaveUp = false;
+      const giveUp = () => {
+        if (gaveUp) return;
+        gaveUp = true;
         if (!done) {
           abandoned = true;
+          // Its load still unanswered: when it answers, it clears itself (hear1c, M1).
+          if (inFlight) inFlight.orphaned = true;
           chain.current = Promise.resolve();
           void liftGate(!cut);
           free?.();
@@ -163,7 +180,16 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
         if (!mounted.current || generation.current !== mine || nowRef.current.phase !== "stopping") return;
         settling.current = false;
         show(OFF);
-      }, HEAR_LET_GO_MS);
+      };
+      if (inFlight) {
+        // Its own load unanswered at the stop (hear1c, M1): the let-go runs
+        // from that answer, so a starter waits a little longer rather than
+        // receive the preview's song; `HEAR_START_MS` from the stop at most.
+        setTimeout(giveUp, HEAR_START_MS);
+        void inFlight.answered.then(() => setTimeout(giveUp, HEAR_LET_GO_MS));
+      } else {
+        setTimeout(giveUp, HEAR_LET_GO_MS);
+      }
     },
     [clearBound, enqueue, show],
   );
@@ -192,6 +218,7 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
       const mine = ++generation.current;
       sawPlaying.current = false;
       loaded.current = false;
+      startSent.current = false;
       release.current?.();
       release.current = holdHear();
       show({ phase: "on", key });
@@ -213,7 +240,29 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
           });
           if (generation.current !== mine) return;
           // Its own sends: the hold's claim lets them through.
-          await asHear(() => loadSong(transport, demo.backing));
+          const loadsBefore = foreignSongLoads();
+          const sending = asHear(() => loadSong(transport, demo.backing));
+          const flight: LoadInFlight = {
+            answered: sending.then(
+              () => {},
+              () => {},
+            ),
+            orphaned: false,
+            loadsBefore,
+          };
+          loadInFlight.current = flight;
+          try {
+            await sending;
+          } finally {
+            if (loadInFlight.current === flight) loadInFlight.current = null;
+          }
+          if (flight.orphaned) {
+            // Answered after its stop let go (M1): nobody else will clear it.
+            // Cleared only if no other song was asked for since: if one was,
+            // that one is in the slot.
+            if (foreignSongLoads() === flight.loadsBefore) void asHear(() => clearSong()).catch(() => {});
+            return;
+          }
           loaded.current = true;
           if (generation.current !== mine) return;
           await setSongMix(demo.mix);
@@ -221,6 +270,7 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
           selfStart.current = true;
           const started = asHear(() => setPlaying(true));
           selfStart.current = false;
+          startSent.current = true;
           await started;
           // Armed again as it starts to sound: the deadline is from now.
           await setListenDemo(true, { lengthMs: demo.lengthMs }).catch(() => {});
@@ -278,7 +328,11 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
   useEffect(
     () =>
       onHearClaimed(() => {
-        if (nowRef.current.phase === "on") stop({ cut: true });
+        if (nowRef.current.phase !== "on") return;
+        // Its Start sent but not reported yet (review L1): the Play the player
+        // sees is a Start, so the transport goes too and the claimant's
+        // toggle starts it. Otherwise only the song goes.
+        stop({ cut: !(startSent.current && !latest.current.isPlaying) });
       }),
     [stop],
   );

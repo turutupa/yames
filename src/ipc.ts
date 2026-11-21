@@ -5,7 +5,7 @@ import { IS_MOBILE } from "./platform";
 import { openUrlNative, requestMicrophone } from "./mobile/native";
 import { load } from "@tauri-apps/plugin-store";
 import { soundStarting } from "./soundGate";
-import { hearClaim } from "./session/hearHold";
+import { hearClaim, hearPending, noteSongLoad } from "./session/hearHold";
 import type { AppState, BeatEvent, ComponentScores, InstrumentId, SegmentEndReason, SpeedRamp, Subdivision } from "./types";
 
 // Shared store instance (lazy singleton)
@@ -79,7 +79,9 @@ export async function togglePlayback(): Promise<void> {
 }
 
 export async function setPlaying(playing: boolean): Promise<void> {
-  const held = playing ? hearClaim() : null;
+  // A Stop waits only while a held Start is waiting, so it cannot overtake it
+  // (hear1c, H1); none waiting: same tick.
+  const held = playing ? hearClaim() : hearPending();
   if (held) await held;
   // Same order as `togglePlayback`: the Start first, the cut after it.
   const started = invoke<void>("set_playing", { playing });
@@ -209,6 +211,8 @@ export async function startSpeedRampFrom(step: number, bpm: number, bar: number 
 }
 
 export async function stopSpeedRamp(): Promise<void> {
+  const held = hearPending();
+  if (held) await held;
   return invoke("stop_speed_ramp");
 }
 
@@ -1748,6 +1752,7 @@ export async function loadSong(
   transport: SongTransport,
   backing: SongBacking | null = null,
 ): Promise<SongLoaded> {
+  noteSongLoad();
   const held = hearClaim();
   if (held) await held;
   return invoke<SongLoaded>("load_song", { transport, backing });
@@ -1755,6 +1760,9 @@ export async function loadSong(
 
 /** Take the song away and leave the plain click. */
 export async function clearSong(): Promise<void> {
+  // After a held `loadSong` it follows, never before (H1); none waiting: same tick.
+  const held = hearPending();
+  if (held) await held;
   return invoke("clear_song");
 }
 
@@ -3066,7 +3074,8 @@ export const jamQueue = (() => {
         }
         try {
           if (job.kind === "table") {
-            const held = hearClaim();
+            // A clear-down cuts no preview (L2): only a band claims.
+            const held = job.config !== null ? hearClaim() : null;
             if (held) await held;
             await invoke("set_jam", { config: job.config });
           }

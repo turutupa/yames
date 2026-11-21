@@ -7,6 +7,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 import { act, renderHook } from "@testing-library/react";
 
 const calls: string[] = [];
+/** The preview's Stops made while a claim waited, outside `asHear`: each would deadlock on the real `ipc.ts`. */
+const waited: string[] = [];
 const ended: { jam: (() => void) | null } = { jam: null };
 const slow: {
   load: null | (() => Promise<void>);
@@ -17,6 +19,11 @@ const slow: {
 vi.mock("../../../ipc", async () => {
   // The real gate: `setPlaying(true)` tells it a Start is on its way, as `ipc.ts` does.
   const gate = await import("../../../soundGate");
+  const hold = await import("../../../session/hearHold");
+  /** What the real `ipc.ts` Stop would do: wait on a claim still waiting (H1). */
+  const wouldWait = (name: string) => {
+    if (hold.hearPending() !== null) waited.push(name);
+  };
   return {
     setListenDemo: vi.fn((on: boolean, o: { tail?: boolean } = {}) => {
       calls.push(on ? "gate(on)" : `gate(off${o.tail === false ? ",now" : ""})`);
@@ -24,6 +31,7 @@ vi.mock("../../../ipc", async () => {
     }),
     setPlaying: vi.fn((on: boolean) => {
       calls.push(`setPlaying(${on})`);
+      if (!on) wouldWait("setPlaying(false)");
       if (on) gate.soundStarting();
       return on && slow.play ? slow.play() : Promise.resolve();
     }),
@@ -37,6 +45,7 @@ vi.mock("../../../ipc", async () => {
     }),
     clearSong: vi.fn(() => {
       calls.push("clearSong");
+      wouldWait("clearSong");
       return slow.clear ? slow.clear() : Promise.resolve();
     }),
     clearScoreSchedule: vi.fn(() => {
@@ -64,7 +73,7 @@ import { HEAR_BOUND_MS, HEAR_LET_GO_MS, HEAR_START_MS, useExerciseHear } from ".
 import type { ExerciseHearInput } from "./useExerciseHear";
 import { soundStarting } from "../../../soundGate";
 import { buildListenDemo } from "../../../session/listenDemo";
-import { __resetHearHoldForTests, hearClaim, hearHeld, whenHearFree } from "../../../session/hearHold";
+import { __resetHearHoldForTests, hearClaim, hearHeld, noteSongLoad, whenHearFree } from "../../../session/hearHold";
 import { ALT } from "../../../session/testKit";
 
 const EXERCISE = ALT.steps[0].exercises[0];
@@ -112,6 +121,7 @@ beforeAll(async () => {
 
 beforeEach(() => {
   calls.length = 0;
+  waited.length = 0;
   ended.jam = null;
   slow.load = null;
   slow.play = null;
@@ -339,6 +349,8 @@ describe("useExerciseHear: another starter claims the engine (hear1b, M1)", () =
     expect(calls).not.toContain("setPlaying(true)");
     expect(calls).not.toContain("setPlaying(false)");
     expect(hook.result.current.chipFor("a")).toBe("hear");
+    // The second clear was made while the claim waited: as the preview's own, it did not wait on it (H1).
+    expect(waited).toEqual([]);
   });
 
   it("while it plays: only its song goes, then the claimant sends", async () => {
@@ -375,7 +387,10 @@ describe("useExerciseHear: the hold always goes (hear1b, M2)", () => {
     await advance(10);
     expect(calls).toEqual(["setPlaying(false)", "clearSong"]);
     expect(hearHeld()).toBe(true);
+    // Its load still unanswered at the stop: the let-go waits for it, HEAR_START_MS at most (hear1c, M1).
     await advance(HEAR_LET_GO_MS);
+    expect(hearHeld()).toBe(true);
+    await advance(HEAR_START_MS - HEAR_LET_GO_MS);
     expect(hearHeld()).toBe(false);
     expect(hook.result.current.chipFor("a")).toBe("hear");
     expect(hook.result.current.chipFor("b")).toBe("hear");
@@ -454,6 +469,86 @@ describe("useExerciseHear: the hold always goes (hear1b, M2)", () => {
     await advance(HEAR_LET_GO_MS);
     // The transport is someone's now: nothing offered while it sounds.
     expect(hook.result.current.chipFor("a")).toBeNull();
+  });
+});
+
+describe("useExerciseHear: a load that answers late (hear1c, review M1)", () => {
+  /** Pressed, its load slow; a Start from elsewhere claims the engine. Returns the load's answer. */
+  async function claimedWhileLoading() {
+    await fakeClock();
+    let answer: () => void = () => {};
+    slow.load = () => new Promise<void>((r) => (answer = r));
+    const { hook } = setup();
+    act(() => hook.result.current.press("a", SOURCE));
+    await advance(0);
+    expect(calls).toContain("loadSong");
+    let claimed = false;
+    act(() => {
+      void hearClaim()!.then(() => (claimed = true));
+    });
+    calls.length = 0;
+    return { hook, answer: () => answer(), claimed: () => claimed };
+  }
+
+  it("answering after HEAR_LET_GO_MS but within HEAR_START_MS: the claimant waits for it, and gets no preview song", async () => {
+    const run = await claimedWhileLoading();
+    await advance(HEAR_LET_GO_MS + 500);
+    // Before hear1c the hold went here, and the load landed after the claimant's send.
+    expect(run.claimed()).toBe(false);
+    expect(hearHeld()).toBe(true);
+    await act(async () => run.answer());
+    await advance(0);
+    expect(run.claimed()).toBe(true);
+    expect(calls).toEqual(["clearSong", "gate(off,now)"]);
+  });
+
+  it("answering after HEAR_START_MS, nothing else loaded since: it clears itself", async () => {
+    const run = await claimedWhileLoading();
+    await advance(HEAR_START_MS);
+    expect(run.claimed()).toBe(true);
+    expect(hearHeld()).toBe(false);
+    calls.length = 0;
+    await act(async () => run.answer());
+    await advance(0);
+    expect(calls).toEqual(["clearSong"]);
+    expect(waited).toEqual([]);
+  });
+
+  it("answering after HEAR_START_MS, another song asked for since: it leaves that song alone", async () => {
+    const run = await claimedWhileLoading();
+    await advance(HEAR_START_MS);
+    expect(run.claimed()).toBe(true);
+    // What `ipc.ts`'s `loadSong` does for a song not the preview's (a Session's prepare, Songs).
+    noteSongLoad();
+    calls.length = 0;
+    await act(async () => run.answer());
+    await advance(0);
+    expect(calls).not.toContain("clearSong");
+  });
+});
+
+describe("useExerciseHear: a claim after its Start was sent, before the engine reports it (hear1c, review L1)", () => {
+  it("the transport goes too, so the claimant's toggle starts it; once reported, only the song goes", async () => {
+    const { hook, flush, set } = setup();
+    act(() => hook.result.current.press("a", SOURCE));
+    await flush();
+    expect(calls).toContain("setPlaying(true)");
+    calls.length = 0;
+    act(() => {
+      void hearClaim();
+    });
+    expect(calls).toEqual(["setPlaying(false)", "clearSong"]);
+    await flush();
+    // Reported playing: a cut, as before.
+    calls.length = 0;
+    act(() => hook.result.current.press("b", SOURCE));
+    await flush();
+    set({ isPlaying: true });
+    calls.length = 0;
+    act(() => {
+      void hearClaim();
+    });
+    expect(calls).toEqual(["clearSong"]);
   });
 });
 

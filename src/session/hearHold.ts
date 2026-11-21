@@ -24,14 +24,26 @@
  * preview is told to let go and the send waits for its clear.
  */
 
-/** A backstop only: the preview lets go within `HEAR_LET_GO_MS` of a stop whatever its sends do. */
-export const HEAR_FREE_CAP_MS = 2_000;
+/**
+ * A backstop only: the preview lets go within `HEAR_LET_GO_MS` of a stop, or
+ * within `HEAR_START_MS` (4 s) when its own `load_song` was still unanswered at
+ * the stop (hear1c, review M1), whatever its sends do. Kept above the latter.
+ */
+export const HEAR_FREE_CAP_MS = 4_500;
 
 let holds = 0;
 const listeners = new Set<() => void>();
 const claimers = new Set<() => void>();
 /** The preview's own sends are being made: a claim from them is not a claim. */
 let own = 0;
+/**
+ * The latest claim still waiting (hear1c, review H1): a Stop that pairs with a
+ * held Start waits on it, so it cannot overtake the Start. `null` when none
+ * waits, which is the normal case: the Stop then leaves in the same tick.
+ */
+let pendingClaim: Promise<void> | null = null;
+/** Songs loaded by anyone but the preview (`ipc.ts`'s `loadSong`): a late preview load clears only if none (M1). */
+let foreignLoads = 0;
 /** Bumped by the tests' reset, so a release from an earlier test cannot let go of a later one's hold. */
 let epoch = 0;
 
@@ -83,8 +95,44 @@ export function onHearClaimed(fn: () => void): () => void {
  */
 export function hearClaim(): Promise<void> | null {
   if (holds === 0 || own > 0) return null;
-  for (const fn of [...claimers]) fn();
-  return whenHearFree();
+  for (const fn of [...claimers]) {
+    // A throwing preview must not cost the starter its send (review L3).
+    try {
+      fn();
+    } catch (err) {
+      console.warn("[yames] a Hear it preview failed to let go", err);
+    }
+  }
+  const wait = whenHearFree();
+  pendingClaim = wait;
+  // Registered before the starter's own `await`, so it runs first; the Stops
+  // that waited on `wait` run after the starter (same promise, FIFO).
+  void wait.then(() => {
+    if (pendingClaim === wait) pendingClaim = null;
+  });
+  return wait;
+}
+
+/**
+ * Called by a Stop in `ipc.ts` (`setPlaying(false)`, `stopSpeedRamp`,
+ * `clearSong`) before its send: the claim still waiting, so the Stop lands
+ * after the Start it follows; `null` (send now, same tick) when none waits or
+ * the call is the preview's own (its stop answers the claim: waiting on it
+ * would deadlock).
+ */
+export function hearPending(): Promise<void> | null {
+  if (pendingClaim === null || own > 0) return null;
+  return pendingClaim;
+}
+
+/** `ipc.ts`'s `loadSong`, at the call: a song not the preview's is on its way (M1). */
+export function noteSongLoad(): void {
+  if (own === 0) foreignLoads += 1;
+}
+
+/** How many songs not the preview's have been asked for: unchanged means the slot is still the preview's. */
+export function foreignSongLoads(): number {
+  return foreignLoads;
 }
 
 /** The preview's own send: `send` is called at once, and a claim it makes on the way is let through. */
@@ -101,6 +149,7 @@ export function asHear<T>(send: () => T): T {
 export function __resetHearHoldForTests(): void {
   holds = 0;
   own = 0;
+  pendingClaim = null;
   epoch += 1;
   listeners.clear();
   claimers.clear();
