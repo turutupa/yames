@@ -1,3 +1,26 @@
+# T1-4 (card #137, 2026-11-21 day): branch `mvp-ml-t1`
+
+Worktree `~/projects/yames-mvp-ml-t1`; not pushed. Results: `results/t1-di-diagnosis.md`, `results/t1f.md`,
+`results/t1-bench-finger.md` (a reviewed proposal waiting on the owner).
+
+- **Diagnosis**: the DI picked notes sit at p(picked) 0.4 to 0.8 (hammer the runner-up); they are plainly picked
+  and the bench truth is fair. Cause: the factory synth's hammer-on and pull-off are, on a DI, as bright as its
+  picks (HF jump +28 dB; a real EG-IPT one +8).
+- **Fix**: a calibrated soft finger in the factory (`factory.render --legato --soft-finger`, set **synth-lg-v2**,
+  seed 20261121, `--variants 3 --drills 1200`), trainer `--drop synth-v1@di:hammer+tap`.
+  **t1j is the new flag candidate** (`~/projects/.models/yames-ml/t1j/t1j.nnef.tar`): bench picked caught 22 to 38
+  of 84, DI 0 to 8 of 24, 0/354 kept, EG-IPT legato called picked 2 to 1 of 10,764, AG-PT 0.000%, detect:check 0
+  worse off and on, real legato coverage (app's sum) 92.2 to 91.8%.
+- `t1_gates.py`'s "legato answered" is per class and under-counts what the app says; use `t1_app_gates.py` for
+  coverage (t1e lost nothing there).
+- Tools: `detect-bench run --dump-tech <jsonl>` (each note's technique window), `--bench-finger soft` (experiment),
+  `scripts/t1_di_diag.py`, `t1_finger_cal.py`, `t1_app_gates.py`; chain `scripts/t1f_chain.sh <run ...>` (one hold
+  of the lock: dumps, render, train, evals, NNEF, bench, dumps).
+
+Next: owner decision on `t1-bench-finger.md` (recommended: keep the bar, revisit the bench's hammer-on with the
+owner corpus, card #85); the slide-start quirk in both synths (separate fix and re-baseline); the verifier hears 21%
+fewer soft hammer-ons; t1f/t1i (DI 15-16 of 24, coverage +2-3 points) are the runs to revisit if the bar changes.
+
 # T1-3 (card #131, 2026-11-21 night): branch `mvp-ml-t1`
 
 Worktree `~/projects/yames-mvp-ml-t1`; not pushed. Commits f6c7644e (second-review polish: R1, R2, N1-N4),

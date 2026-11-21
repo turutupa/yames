@@ -525,6 +525,26 @@ minute on the same core. Review request: `results/t1-wiring-review.md`.
   (legato called picked 0 of 10,764; AG-PT picked called legato 0.007%), 0 of 354 wrong on the bench, but DI picked
   caught only 0 to 1 of 12 (di), 0 of 12 (di_gain), and legato coverage on real audio 4 to 7 points lower.
   **Not accepted; t1d stays the candidate.**
+  (Correction, T1-4: that coverage loss is an artefact of the per-class "sure" table; the app's sum gives 92.2% for
+  both, `results/t1f.md`.)
+
+**T1-4 (card #137, 2026-11-21 day, `mvp-ml-t1`): why DI picked notes are not caught, and the soft finger.**
+
+- Diagnosis (`results/t1-di-diagnosis.md`, `detect-bench run --dump-tech`, `scripts/t1_di_diag.py`): the 24 DI
+  notes sit at p(picked) 0.4 to 0.8 (t1d di median 0.69, max 0.82), hammer the runner-up. They are plainly picked
+  (level-jump AUC 1.0 against the same notes as written on di; HF jump and flux 0.92 to 0.99 on di_gain), and the
+  bench truth is fair (one dry Take through every chain). Cause: the factory synth's hammer-on and pull-off are, on
+  a DI, as bright as its picks (HF jump +28 dB; a real EG-IPT one +8).
+- Fix tried (`results/t1f.md`): a calibrated soft finger in the factory (`render --legato --soft-finger`,
+  synth-lg-v2) in place of synth-v1's legato classes. t1f/t1i: bench picked caught 60-61 of 84 (DI 15-16 of 24),
+  real-audio precision as t1d, coverage +2-3 points, AG-PT 0.000%, but 25-31 of 354 bench good legato called
+  picked (the bench synth's own hammer-ons are as bright as the old factory's). t1g/t1h (old finger kept on mic
+  items): 37-43 of 84 (DI 10-11 of 24), 1 of 354. **t1j** (only synth-v1's DI hammer-ons and taps dropped):
+  38 of 84 (DI 8 of 24), **0 of 354**, EG-IPT 1 of 10,764, AG-PT 0.000%, coverage -0.4 points (app's sum),
+  detect:check 0 worse off and on. **t1j replaces t1d as the flag candidate.**
+- Whether the bench's bright hammer-on is a fair precision bar: `results/t1-bench-finger.md` (reviewed; owner
+  decision; nothing changed). On a bench with a soft hammer-on (`--bench-finger soft`) t1f/t1i hold 0 of 280 and
+  catch 56-57 of 84, but that test shares their training family.
 
 ## C. Wiring: done
 

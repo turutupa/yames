@@ -40,6 +40,7 @@ usage:
                    [--check] [--update-baseline] [--baseline <file>] [--allow-other-tech-model]
                    [--tech-shift-ms <ms> | <chain>=<ms>,..]   (an experiment: the technique window moved)
                    [--dump-tech <file.jsonl>]   (a diagnosis: each legato/picked note's technique window, as cut)
+                   [--bench-finger soft]   (an experiment: the synth's hammer-ons and pull-offs with a fingertip's attack)
   detect-bench replay <audio> [--job <sidecar.json>] [--out <dir>] [--no-model]
   detect-bench render <out-dir> [--fast | --full] [--chains a,b,..] [--only <substr>]
   detect-bench cost [--seconds N] [--runtime tract|ort]
@@ -180,7 +181,7 @@ fn dump_tech_rows(w: &Mutex<std::io::BufWriter<std::fs::File>>, rows: &[eval::Ro
     use yames_lib::detect::technique::window_at;
     let mut lines = Vec::new();
     for r in rows {
-        if !matches!(r.category.as_str(), "legato" | "slides" | "picked") || !matches!(r.style.as_str(), "good" | "picked_legato") {
+        if !matches!(r.category.as_str(), "legato" | "legato_fast" | "tapping" | "slides" | "picked") || !matches!(r.style.as_str(), "good" | "picked_legato") {
             continue;
         }
         let at_truth = r.t_played.map(|t| window_at(audio, t));
@@ -217,8 +218,13 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
     };
     let shift_for = |chain: &str| tech_shift.iter().find(|(c, _)| c.as_deref().is_none_or(|c| c == chain)).map(|s| s.1).unwrap_or(0.0);
     let want_notes = args.flag("--notes");
+    match args.value("--bench-finger").as_deref() {
+        None => {}
+        Some("soft") => synth::SOFT_FINGER.store(true, std::sync::atomic::Ordering::Relaxed),
+        Some(v) => return Err(format!("--bench-finger {v}: only `soft`")),
+    }
     // A diagnosis (T1, `plans/ml/results/t1-di-diagnosis.md`): every note of
-    // the legato, slides and picked Takes (good and picked_legato) with the
+    // the legato, fast legato, tapping, slides and picked Takes (good and picked_legato) with the
     // window the technique classifier reads, cut as `check_techniques` cuts
     // it, and the window at the true attack.
     let dump_tech: Option<Mutex<std::io::BufWriter<std::fs::File>>> = match args.value("--dump-tech") {
@@ -316,6 +322,7 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
         // a shifted window is not the model's own measurement: never compared as it
         "techniqueModel": eval::describe_technique_model(yames_lib::detect::technique::asked().as_deref(), yames_lib::detect::technique::loaded_bytes())
             + &tech_shift_arg.as_ref().map(|v| format!(" (window shifted {v} ms)")).unwrap_or_default(),
+        "benchFinger": if synth::SOFT_FINGER.load(std::sync::atomic::Ordering::Relaxed) { "soft" } else { "synth" },
         "techniqueRanTakes": takes.iter().filter(|t| t.technique_ran).count(),
         "techniqueFailedNotes": takes.iter().map(|t| t.technique_failed as u64).sum::<u64>(),
         "noteModel": if !has_model { "none".to_string() } else if let Some(p) = yames_lib::detect::candidate::asked() { format!("candidate {p}") } else { "basic-pitch icassp-2022".to_string() },

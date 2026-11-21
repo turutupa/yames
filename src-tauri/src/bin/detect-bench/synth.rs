@@ -154,6 +154,35 @@ fn high2(x: &mut [f64], fc: f64) {
     Biquad::high(fc, BUTTER_Q).run(x);
 }
 
+/// An experiment, off unless `detect-bench run --bench-finger soft` asks for it
+/// (card #137, `plans/ml/results/t1-bench-finger.md`): hammer-ons, taps and
+/// pull-offs excited through a fingertip, as the factory's soft finger
+/// (`tools/ml/factory/synth.py`, `SOFT`, near its mid values): a 2nd-order
+/// low-pass at 250 Hz (thump, 4 ms as before), 450 Hz (the drive) and 500 Hz
+/// (a pull-off's pluck), at 0.35 of the level. The random draws are the same
+/// count, so every other note of a Take is the sample it always was.
+pub static SOFT_FINGER: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+fn soft_finger() -> bool {
+    SOFT_FINGER.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// [`burst`] through a 2nd-order low-pass: a fingertip, not a pick.
+fn dark_burst(rng: &mut Rng, n: usize, cutoff: f64) -> Vec<f64> {
+    let mut x: Vec<f64> = (0..n).map(|_| rng.uniform(-1.0, 1.0)).collect();
+    if n > 8 {
+        low2(&mut x, cutoff);
+    }
+    let mean = x.iter().sum::<f64>() / n.max(1) as f64;
+    let mut peak = 1e-9f64;
+    for v in x.iter_mut() {
+        *v -= mean;
+        peak = peak.max(v.abs());
+    }
+    x.iter_mut().for_each(|v| *v /= peak);
+    x
+}
+
 /// A noise burst `n` long, low-passed, zero mean, peak 1.
 fn burst(rng: &mut Rng, n: usize, cutoff: f64) -> Vec<f64> {
     let mut x: Vec<f64> = (0..n).map(|_| rng.uniform(-1.0, 1.0)).collect();
@@ -293,27 +322,30 @@ pub fn render_strings(notes: &[Note], seconds: f64, seed: u64) -> Vec<f64> {
                     exc[i] += 0.01 * note.vel * rng.uniform(-1.0, 1.0);
                 }
             } else if legato {
-                let strength = note.legato_strength * note.vel;
+                let soft = soft_finger();
+                let strength = note.legato_strength * note.vel * if soft { 0.35 } else { 1.0 };
                 let keep = (period * 2).min(room);
                 // the string loses energy when its length changes under a finger
                 let loss = if note.has("pull") { 0.72 } else { 0.80 };
                 gain[i0..i0 + keep].iter_mut().for_each(|g| *g = sustain * loss);
                 if note.has("pull") {
                     let m = period.min(room);
-                    let b = burst(&mut rng, m, 2500.0);
+                    let b = if soft { dark_burst(&mut rng, m, 500.0) } else { burst(&mut rng, m, 2500.0) };
                     for j in 0..m {
                         exc[i0 + j] += 0.5 * strength * b[j];
                     }
                 } else {
+                    // 4 ms either way: the same number of random draws, so the
+                    // notes after it render with the noise they always had
                     let m = ((0.004 * SRF) as usize).min(room);
-                    let b = burst(&mut rng, m, 900.0);
+                    let b = if soft { dark_burst(&mut rng, m, 250.0) } else { burst(&mut rng, m, 900.0) };
                     for j in 0..m {
                         let hann = 0.5 - 0.5 * (2.0 * std::f64::consts::PI * j as f64 / (m.max(2) - 1) as f64).cos();
                         exc[i0 + j] += 0.9 * strength * b[j] * hann;
                     }
                     // the finger landing also drives the new length directly
                     let m2 = period.min(room);
-                    let b2 = burst(&mut rng, m2, 1800.0);
+                    let b2 = if soft { dark_burst(&mut rng, m2, 450.0) } else { burst(&mut rng, m2, 1800.0) };
                     for j in 0..m2 {
                         exc[i0 + j] += 0.35 * strength * b2[j];
                     }

@@ -81,14 +81,17 @@ class Onsets(torch.utils.data.Dataset):
         with a seed fixed per row (rows from other recordings are dropped). `jitter`: the onset is moved up to this
         many seconds either way. `clean_di` (t1e): share of training examples drawn from a DI recording of their
         class and set, when it has one, and left as recorded (no chain on top). `drop` (T1-4): {set: classes} left out of
-        that set (synth-v1's hammer-ons, pull-offs and taps, whose DI attack is as bright as a pick's)."""
+        that set (synth-v1's hammer-ons, pull-offs and taps, whose DI attack is as bright as a pick's); `set@di` only
+        from its DI recordings (which are then never put through a chain either: its microphone items stay)."""
         self.aug, self.through, self.jitter, self.clean_di = aug, through, jitter, clean_di
         self.sets = tuple(sets)
         self.readers = [store.Reader(s) for s in self.sets]
         self.rows = []  # (set, item, t, cls)
         for k, r in enumerate(self.readers):
             gone = (drop or {}).get(self.sets[k], ())
-            self.rows += [(k, i, t, c) for i, t, c in onsets(r, split) if (through is None or r.items[i]["chain"].get("kind") in DI_KINDS) and c not in gone]
+            gone_di = (drop or {}).get(self.sets[k] + "@di", ())
+            self.rows += [(k, i, t, c) for i, t, c in onsets(r, split) if (through is None or r.items[i]["chain"].get("kind") in DI_KINDS) and c not in gone
+                          and not (c in gone_di and r.items[i]["chain"].get("kind") in DI_KINDS)]
         cls = np.array([r[3] for r in self.rows])
         src = np.array([r[0] for r in self.rows])
         self.pool = {(c, k): np.flatnonzero((cls == c) & (src == k)) for c in range(len(CLASSES)) for k in range(len(self.sets))}

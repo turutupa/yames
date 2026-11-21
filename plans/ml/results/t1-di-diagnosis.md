@@ -26,8 +26,11 @@ The 7-class mean on the DI picked notes (t1d): picked 0.65, **hammer 0.29**, the
 
 ## 2. The listening proxy: the bench's DI picked notes are plainly picked
 
-Medians at the true attack. AUC: how well the feature alone tells the 12 picked notes from the same notes played as
-written (the `good` Take of the same Exercise and chain; 1.0 is perfect).
+Medians at the true attack. AUC: how well the feature alone tells the 12 picked notes from the good legato notes
+(hammer, pull, slid-to) of the legato and slides Takes on the same chain (not paired note for note; the paired rows
+are in the script's `pairs`; 1.0 is perfect; with 12 against 12 the difference between 0.98 and 1.00 means little).
+The HF jump is taken over a Hann-tapered 20 ms window, so it reads mostly 3 to 17 ms after the attack and
+under-reads the pick's 2 ms click; the flux peak is searched within about 16 ms of the attack.
 
 | chain | picked_legato: jump / HF jump / flux | as written: jump / HF jump / flux | AUC jump / HF / flux |
 |---|---|---|---|
@@ -54,7 +57,7 @@ The same features on training windows (onset as labelled, no jitter, 600 a cell)
 
 | training onsets | DI: jump / HF jump / flux | mic chains: jump / HF jump / flux | t1d caught (p >= 0.9) |
 |---|---|---|---|
-| EG-IPT hammer (real) | -0.5 / +8.5 / 31 | -0.4 / +8.0 / 27 | 0 |
+| EG-IPT hammer (real; the "mic" column is EG-IPT's own amp and room recordings) | -0.5 / +8.5 / 31 | -0.4 / +8.0 / 27 | 0 |
 | EG-IPT pull (real) | -1.8 / +7.2 / 24 | | |
 | EG-IPT picked (real, mostly from silence) | +34 / +29 / 93 | +33 / +26 / 84 | 95% DI, 91% mic |
 | synth-v1 hammer | **+5.1 / +27.8 / 108** | +4.5 / +5.0 / 48 | 0 |
@@ -64,7 +67,7 @@ The same features on training windows (onset as labelled, no jitter, 600 a cell)
 
 The factory synth's hammer-on (`factory/synth.py`: a 4 ms noise thump through a one-pole low-pass at 900 Hz, plus
 a period of noise at 1800 Hz) and pull-off (a period of noise at 2500 Hz) are, on a DI, as bright as its picks: an
-HF jump of +28 to +30 dB, where a real DI hammer-on has +8. Through a microphone the room and the noise floor hide
+HF jump of +28 to +30 dB (medians), where a real DI hammer-on has +8 (p10 -3.6, p90 +24). Through a microphone the room and the noise floor hide
 that HF and the two separate. So t1d learned that on a clean DI a bright, louder attack on a ringing string is
 often a hammer, and it hedges on exactly the notes the bench asks about. Even inside its own family it catches only
 38% of synth-pl's DI picks. More clean DI (t1e) only showed it more of the same contradiction; the window offset was
@@ -72,8 +75,9 @@ never the problem.
 
 ## 5. What this rules in and out
 
-- **Per-chain or lower thresholds**: on the bench a DI threshold of 0.5 would catch 10 of 12 with no good legato
-  called picked on the DI, but the app does not know its chain, and a global 0.7 to 0.8 needs the real-audio gate
+- **Per-chain or lower thresholds**: on the bench a DI threshold of 0.7 would catch 5 of 12 with no good legato
+  called picked on the DI (at 0.5, 10 of 12 but one slid-to note at 0.53 is called picked), but the app does not
+  know its chain, and a global 0.7 to 0.8 needs the real-audio gate
   re-measured below 0.9 (EG-IPT legato called picked was 2 of 10,764 at 0.9). It treats the symptom: the model's
   hesitation is learned from contradictory data.
 - **An attack-feature input**: the log-mel already carries the jump and the flux (the AUCs are on features of the
@@ -82,3 +86,8 @@ never the problem.
 - **The training data** (chosen): give the factory's hammer-on, pull-off and tap a fingertip's attack, calibrated
   against EG-IPT's DI (`render --legato --soft-finger`, `synth.SOFT`, `scripts/t1_finger_cal.py`), and train with
   that set in place of synth-v1's legato classes. Result: `t1f.md`.
+
+Found on the way (review, `t1-bench-finger.md`): in both synths a note written as the START of a slide, whose string
+still rings, takes the legato branch (its own `slide` tag counts; `slide_from` is not required) and sounds like a
+hammer-on, while its truth (bench) or label (factory: class picked) says picked. A small dose of label noise in the
+factory's picked class (about 131 such notes against 19,578 legato notes in a quarter of synth-lg-v2's jobs).
