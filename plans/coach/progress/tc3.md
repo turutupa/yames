@@ -56,7 +56,15 @@ de "Bleib flach", es "Quédate plano".
 - [x] Fourteen locales, second-read. Key diff against `coach` with `tc3.keys.txt`: every locale 169 changed, 0
   listed but unchanged (pl 166: the three "stopa" lines), 95 outside = the 95 removed fatigue keys.
 - [x] Merged `coach` (clean).
-- [ ] Gates: tsc, vitest, build, layout `tool-coach`.
+- [x] Gates (2026-11-21, after merging `coach`): tsc pass (coach-tc3-tsc); build pass (coach-tc3-build);
+  `npm run test` 495/497 files (coach-tc3-test, `/tmp/coach-tc3/test.log`): the known TabStage.render symlink
+  file, and `useSession.split.test.tsx`'s call-log snapshot, which recorded the old "Right hand is in the
+  pocket" tip: snapshot updated (coach-tc3-snap, only that line in three places changed).
+- [ ] Layout `tool-coach.spec.ts --workers=2`: first run (coach-tc3-layout) failed before any test, port 5646
+  already in use by another run; the re-run coach-tc3-layout-2 (after 50 min waiting for the lock) failed the
+  same way (`/tmp/coach-tc3/layout-2.log`). `dgx-status ports` shows 127.0.0.1:5646 listening with no process
+  name visible to this user: a server outside the `coach-layout` lock. Not killed (not mine). OWED: re-run
+  `npm run test:layout -- tool-coach.spec.ts --workers=2` in this worktree once 5646 is free.
 
 ## Open (not this leg's)
 - bass lines that time against "the kick" (there is no kick, only the click): `bass.accuracy_drop.correction.1`,
