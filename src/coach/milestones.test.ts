@@ -4,14 +4,25 @@
  * fair counts for no milestone, so every milestone has a test in which such a
  * Take alone would have earned it, and it is not earned.
  */
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ExerciseCeilingRow, PathTakeRow } from "../ipc";
+
+const io = vi.hoisted(() => ({ disk: new Map<string, unknown>(), saves: [] as Array<[string, unknown]> }));
+vi.mock("../ipc", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../ipc")>()),
+  storeLoad: vi.fn(async (key: string) => io.disk.get(key)),
+  storeSave: vi.fn(async (key: string, value: unknown) => {
+    io.saves.push([key, value]);
+    io.disk.set(key, value);
+  }),
+}));
 import type { Exercise, Level, PathDoc, Step } from "../paths/format";
 import { ALT, DAY, NOW, progress, take } from "../session/testKit";
 import { heldCleanTempo, shownCleanTempoOf, type TakeFacts } from "../session/progress";
 import { MY_EXERCISES_PATH_ID } from "../session/myExercises";
-import { MILESTONE_FRESH_DAYS, milestonesNow } from "./milestones";
+import { MILESTONE_FRESH_DAYS, milestoneSaidId, milestonesNow } from "./milestones";
 import { companionFor, resetCompanion } from "./companion";
+import { loadCoachStored, resetCoachStored, saveMilestoneSaid } from "./store";
 
 const BASE_STEP = ALT.steps[0];
 const BASE_EX = BASE_STEP.exercises[0];
@@ -203,7 +214,13 @@ describe("milestonesNow", () => {
 });
 
 describe("companionFor: a milestone comes first in the budget", () => {
-  beforeEach(() => resetCompanion());
+  beforeEach(async () => {
+    resetCompanion();
+    io.disk.clear();
+    io.saves.length = 0;
+    resetCoachStored();
+    await loadCoachStored();
+  });
 
   it("offers the newest milestone first", () => {
     const takes = [clean("a", 100, 1), clean("b", 100, 2), clean("c", 100, LAST)];
@@ -216,5 +233,56 @@ describe("companionFor: a milestone comes first in the budget", () => {
     const { milestone, offers } = companionFor(prog([notFair("a", 100, LAST)]), [P], true, 1, NOW);
     expect(milestone).toBeNull();
     expect(offers.some((o) => o.kind === "milestone")).toBe(false);
+  });
+});
+
+describe("said once, ever (mso1): what identifies a milestone, and the filter in companionFor", () => {
+  const STEP_DONE = [clean("a", 100, 1), clean("b", 100, 2), clean("c", 100, LAST)];
+
+  beforeEach(async () => {
+    resetCompanion();
+    io.disk.clear();
+    io.saves.length = 0;
+    resetCoachStored();
+  });
+
+  it("the id is the kind plus what it is about: two Steps are two milestones; the first pass is one, whatever the Exercise", () => {
+    expect(milestoneSaidId({ kind: "stepDone", key: `stepDone:${P.id}/s3` })).not.toBe(milestoneSaidId({ kind: "stepDone", key: `stepDone:${P.id}/s4` }));
+    expect(milestoneSaidId({ kind: "levelDone", key: `levelDone:${P.id}/beginner` })).toBe(`levelDone:${P.id}/beginner`);
+    expect(milestoneSaidId({ kind: "firstPassed", key: `firstPassed:${P.id}/a` })).toBe(milestoneSaidId({ kind: "firstPassed", key: `firstPassed:${P.id}/b` }));
+  });
+
+  it("nothing is offered while the store has not loaded, or when the list cannot be read", async () => {
+    expect(companionFor(prog(STEP_DONE), [P], true, 1, NOW).milestone).toBeNull();
+    io.disk.set("coach.milestones", 42);
+    await loadCoachStored();
+    const { milestone, offers } = companionFor(prog(STEP_DONE), [P], true, 1, NOW);
+    expect(milestone).toBeNull();
+    expect(offers.some((o) => o.kind === "milestone")).toBe(false);
+  });
+
+  it("a milestone said before is not offered; an older one of the same Session does not step up; the card on screen is kept", async () => {
+    io.disk.set("coach.milestones", { [`stepDone:${P.id}/s1`]: NOW - DAY });
+    await loadCoachStored();
+    expect(companionFor(prog(STEP_DONE), [P], true, 1, NOW).milestone).toBeNull();
+    // The card this run put on screen (`keep`) stays while it is on offer.
+    expect(companionFor(prog(STEP_DONE), [P], true, 1, NOW, `stepDone:${P.id}/s1`).milestone?.kind).toBe("stepDone");
+  });
+
+  it("a Take later marked not fair neither un-says nor re-says: re-earned, the same Step is not said again; another first pass is not said", async () => {
+    await loadCoachStored();
+    const [step] = milestonesNow(prog(STEP_DONE), [P], NOW, true);
+    expect(saveMilestoneSaid(milestoneSaidId(step), NOW)).toBe("saved");
+    // c's Take marked not fair, then c passed again in a later Session: Step s1 is finished again.
+    const again = [clean("a", 100, 1), clean("b", 100, 2), notFair("c", 100, LAST - 1), clean("c", 101, LAST)];
+    expect(milestonesNow(prog(again), [P], NOW, true)[0]?.key).toBe(step.key);
+    expect(companionFor(prog(again), [P], true, 1, NOW).milestone).toBeNull();
+    // The first pass: said on a; a's Take marked not fair makes b "first"; b is not said.
+    resetCoachStored();
+    io.disk.set("coach.milestones", { firstPassed: NOW - DAY });
+    await loadCoachStored();
+    const firstB = [notFair("a", 100, 10), clean("b", 100, LAST)];
+    expect(milestonesNow(prog(firstB), [P], NOW, true).map((m) => m.key)).toEqual([`firstPassed:${P.id}/b`]);
+    expect(companionFor(prog(firstB), [P], true, 1, NOW).milestone).toBeNull();
   });
 });

@@ -1,24 +1,23 @@
 <#
-  Bring C:\yt-coach\wt to one commit of the coach build, from a git bundle made on the DGX.
+  Bring C:\yt-coach\repo to one commit of the coach build, from a git bundle made on the DGX.
   Started by rtx-job.sh (WSL) through jobq; hidden, BelowNormal.
 
-  C:\yt-coach\wt is a worktree of the owner's checkout (C:\Users\delgado\src\yames), made by the
-  relay's yames-coach-test.ps1. This does what that script does and no more: the bundle's
-  branches are fetched into remote-style refs (refs/remotes/dgx/*), and the worktree is checked
-  out DETACHED at the sha. The owner's own working tree, branches and HEAD are never touched.
-  It refuses when the worktree has changes to tracked files (no destructive git).
-  Log: C:\yt-coach\logs\s6\sync-<sha8>.log, last line PASS/FAIL.
+  C:\yt-coach\repo is the coach's own clone (leg rtx3; no longer a worktree of the owner's
+  checkout, which this never touches). The bundle's branches are fetched into remote-style refs
+  (refs/remotes/dgx/*), and the clone is checked out DETACHED at the sha. It refuses when the
+  clone has changes to tracked files (no destructive git).
+  Log: C:\yt-coach\logs\gates\sync-<sha8>.log, last line PASS/FAIL.
 #>
 param(
   [Parameter(Mandatory = $true)][string]$Sha,
   [string]$Bundle = "C:\yt-coach\bundles\sync.bundle",
-  [string]$Wt = "C:\yt-coach\wt"
+  [string]$Wt = "C:\yt-coach\repo"
 )
 $ErrorActionPreference = "Continue"
 try { (Get-Process -Id $PID).PriorityClass = "BelowNormal" } catch {}
 # A process started from WSL may not carry the Windows PATH: rebuild it from the registry.
 $env:PATH = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
-$logs = "C:\yt-coach\logs\s6"
+$logs = "C:\yt-coach\logs\gates"
 New-Item -ItemType Directory -Force -Path $logs | Out-Null
 $short = $Sha.Substring(0, [Math]::Min(8, $Sha.Length))
 $log = Join-Path $logs "sync-$short.log"

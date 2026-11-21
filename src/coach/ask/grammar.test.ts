@@ -261,8 +261,9 @@ describe("the grammar against the calls the runner takes (leg c3bp)", () => {
 
   it("accepts every call the held-out set expects (read only: the set is not changed)", () => {
     let calls = 0;
-    for (const lng of EVAL_LANGUAGES) {
-      const file = join(EVAL_DIR, `${lng}.jsonl`);
+    // Both parts of the set (part 2: leg ho2).
+    const files = EVAL_LANGUAGES.flatMap((lng) => [join(EVAL_DIR, `${lng}.jsonl`), join(EVAL_DIR, "part2", `${lng}.jsonl`)]);
+    for (const file of files) {
       if (!existsSync(file)) continue;
       for (const item of parseSetFile(readFileSync(file, "utf8"))) {
         if (item.expect.kind !== "call") continue;

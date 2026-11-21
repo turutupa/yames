@@ -41,8 +41,10 @@ import {
   coachKeyStates,
   coachStored,
   saveCardDismissed,
+  saveMilestoneSaid,
   subscribeCoachStored,
 } from "../../coach/store";
+import { milestoneSaidId } from "../../coach/milestones";
 import { lookBack, playerWeekStart, type LookBack } from "../../coach/weekly";
 import type { SessionRun } from "../session/hooks/useSessionRun";
 import { CoachGlyph } from "./CoachLine";
@@ -312,6 +314,16 @@ export function CompanionCard({ session }: { session: SessionRun }) {
   useEffect(() => {
     if (shown) markCompanionSeen();
   }, [shown]);
+  // Said once, ever (leg mso1): recorded after the milestone's card rendered
+  // (the same condition as its branch below), never when it was only computed
+  // or only offered; the store refuses before it has read `coach.milestones`.
+  const milestoneOnScreen =
+    card?.kind === "milestone" && hiding !== "done" && companion.milestone !== null && companion.milestone.key === card.key
+      ? companion.milestone
+      : null;
+  useEffect(() => {
+    if (milestoneOnScreen) saveMilestoneSaid(milestoneSaidId(milestoneOnScreen), Date.now());
+  }, [milestoneOnScreen]);
 
   const commit = () => {
     if (timer.current) clearTimeout(timer.current);

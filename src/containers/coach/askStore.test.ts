@@ -166,6 +166,40 @@ describe("Ask's store", () => {
     expect(getAskState().turns.at(-1)).toMatchObject({ kind: "divider", text: "Now looking at: Progress" });
   });
 
+  it("an earlier turn settled 'gone' before the panel notes its screen does not move the divider into the chip's turns (review pol2 L1)", () => {
+    openAsk();
+    noteAskScreen("today", "Now looking at: Today");
+    appendAskTurn({ id: askTurnId(), kind: "user", text: "hello" });
+    const working = askTurnId();
+    appendAskTurn({ id: working, kind: "app", text: "working" });
+    closeAsk();
+    askCoach();
+    appendAskTurn({ id: askTurnId(), kind: "user", text: "What is a groove?" });
+    appendAskTurn({ id: askTurnId(), kind: "app", text: "Where the notes sit." });
+    // The model's working line ends with nothing to add, between the open and the panel's effect.
+    settleAskTurn(working, "gone");
+    noteAskScreen("beat", "Now looking at: Metronome");
+    expect(getAskState().turns.map((t) => ("text" in t ? t.text : t.kind))).toEqual([
+      "hello",
+      "Now looking at: Metronome",
+      "What is a groove?",
+      "Where the notes sit.",
+    ]);
+  });
+
+  it("an open that never noted its screen leaves nothing for the next one (review pol2 M1)", () => {
+    openAsk();
+    noteAskScreen("today", "Now looking at: Today");
+    appendAskTurn({ id: askTurnId(), kind: "user", text: "hello" });
+    closeAsk();
+    // Opened and closed with no screen noted (e.g. closed in the same commit).
+    openAsk();
+    closeAsk();
+    appendAskTurn({ id: askTurnId(), kind: "app", text: "late answer" });
+    noteAskScreen("beat", "Now looking at: Metronome");
+    expect(getAskState().turns.at(-1)).toMatchObject({ kind: "divider", text: "Now looking at: Metronome" });
+  });
+
   it("the conversation outlives the panel being closed", () => {
     const sender = vi.fn();
     registerAskSender(sender);

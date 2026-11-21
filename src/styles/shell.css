@@ -2076,6 +2076,39 @@ body[data-sheet-maximized] .rail {
   align-items: center;
   min-width: 0;
   flex: 1;
+  /* Asked about its own room below (pol3a, brief item 7). */
+  container-type: inline-size;
+  container-name: presetbar;
+}
+
+/* Too little room for "Save preset" beside the chips (620 px with the rail
+   open: the half left of the chips is about 70 px wide): the button is its
+   icon, as on a phone (see `.main-window.is-mobile .preset-save-btn` below),
+   rather than its word drawn under the sound chip ("Sa"). Older than leg c2a2:
+   c2a2 changed nothing on the context bar. The word stays for a screen reader
+   and in the button's title. */
+@container presetbar (max-width: 150px) {
+  /* Not on a phone: its bar has rules of its own (the name says what is on the stage). */
+  .main-window:not(.is-mobile) .preset-save-btn .preset-save-btn-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .main-window:not(.is-mobile) .preset-save-btn {
+    position: relative;
+    flex: none;
+    justify-content: center;
+    padding-inline: 8px;
+  }
+  /* "Unsaved metronome" had a sliver of its first letter left: the lit tab
+     says which mode this is, the button says the state. */
+  .main-window:not(.is-mobile) .preset-active-name--unsaved {
+    display: none;
+  }
 }
 
 /* ── The mode's own room on the bar (W36 item 2) ─────────────────────────

@@ -5,7 +5,7 @@
         "session_start_cold": {
           "neutral": [
             "Hé, speel wanneer je zover bent, dan volg ik je timing.",
-            "Fijn dat je er bent. Begin wanneer je warm bent.",
+            "Fijn dat je er bent. Begin wanneer je er klaar voor bent.",
             "Ik ben klaar wanneer jij het bent. Ik luister zodra je speelt.",
             "Neem de tijd om je op te stellen. Ik pik je timing op vanaf de eerste noot.",
             "Geen haast. Begin wanneer je zit en dan gaan we verder.",
@@ -28,12 +28,12 @@
         },
         "accuracy_drop": {
           "encouragement": [
-            "Er zijn een paar missers ingeslopen. Rustig aan, adem en pak het weer op.",
+            "Er zijn een paar missers ingeslopen. Ga een maat rustiger spelen en pak het dan weer op.",
             "Je zat vast, en toen een wankeling. Zet je opnieuw op de volgende sterke tel.",
             "Een kleine dip. Vertraag de pols in je hoofd en pak hem weer op.",
             "Kleine misser, geen ramp. Vind de klik weer op de volgende maat.",
             "Even de draad kwijt. Pak de volgende zware tel schoon.",
-            "Een kleine struikeling. Adem in en rij mee op de volgende klik.",
+            "Een kleine struikeling. Luister naar de volgende klik en rij mee.",
             "Prima: voel de volgende tel landen voordat je speelt.",
             "Een beetje drift. Laat het metronoom je weer binnenleiden."
           ],
@@ -43,8 +43,8 @@
             "Het glipt weg. Vertraag het in je hoofd en begin dan opnieuw.",
             "Er stapelen zich wat missers op. Zoek een schone maat en ga dan door.",
             "De kwaliteit drijft weg. Zet je een hele maat vast op de klik.",
-            "Missers nemen toe. Adem in, hoor de klik en speel dan.",
-            "Er is drift te zien. Zit een maat stil met de klik voordat je terugkomt.",
+            "Missers nemen toe. Luister een maat lang naar de klik en speel dan.",
+            "Er is drift te zien. Wees een maat stil met de klik voordat je terugkomt.",
             "Slagen vallen weg. Wacht op de sterke tel en zet jezelf opnieuw."
           ],
           "correction": [
@@ -60,31 +60,31 @@
         },
         "rushing_trend": {
           "encouragement": [
-            "Je zit net voor de klik. Adem en rij erop mee.",
-            "Er sluipt een lichte haast in. Plant je voet, laat het metronoom leiden.",
-            "Een beetje vroeg. Zak in op de volgende klik.",
+            "Je zit net voor de klik. Laat hem naar je toe komen.",
+            "Er sluipt een lichte haast in. Laat het metronoom leiden.",
+            "Een beetje vroeg. Wacht op de volgende klik.",
             "Je zit een haartje voor. Wacht op de klik in plaats van hem te achtervolgen.",
-            "Maar een klein beetje te heet. Ontspan je handen en laat de klik je trekken.",
-            "De pols kruipt omhoog. Adem in en laat de volgende klik je tegemoetkomen.",
-            "Op de rand van haasten. Leun achterover in de stoel en rij op de klik mee.",
+            "Maar een klein beetje te heet. Laat de klik je terugtrekken.",
+            "De pols kruipt omhoog. Laat de volgende klik je tegemoetkomen.",
+            "Op de rand van haasten. Volg de klik, jaag hem niet na.",
             "Een tikje vroeg. Hoor eerst de klik en speel dan."
           ],
           "neutral": [
             "Het trendt een tikje vroeg. Probeer op de achterkant van de tel te rijden.",
             "Je duwt voor de klik uit. Laat hem naar je toe komen.",
-            "Vroeg wegdrijven. Zak dieper in elke klik.",
+            "Vroeg wegdrijven. Mik elke noot iets later, precies op de klik.",
             "Elke noot landt wat vroeg. Wacht op de klik.",
             "Je leidt het metronoom. Laat het metronoom jou leiden.",
             "Het tempo kruipt omhoog. Volg de klik, duw hem niet.",
             "Noten komen te snel. Houd elke noot in je hoofd een tel langer vast.",
-            "Drift naar voren. Adem in en laat de klik het tempo bepalen."
+            "Je drijft naar voren. Laat de klik het tempo bepalen."
           ],
           "correction": [
-            "Nog steeds vroeg leunen. Tel de tussenslagen en laat elke noot precies op de klik vallen.",
+            "Nog steeds vroeg. Tel de tussenslagen en laat elke noot precies op de klik vallen.",
             "De haast blijft hangen. Vertraag en tel de offbeat tussen elke klik.",
             "Pauzeer, tel jezelf langzaam in en begin dan opnieuw te spelen.",
             "Zet een paar BPM lager. Laat de klik leiden voordat je het weer omhoog brengt.",
-            "Je handen racen. Stop, adem in en begin op de volgende sterke tel.",
+            "Je racet voor de klik uit. Stop, tel een maat en begin op de volgende sterke tel.",
             "Zet jezelf opnieuw: laat één maat stil, hoor de klik en kom dan binnen op tel 1.",
             "Zet het tempo vijf BPM omlaag tot je OP de klik kunt zitten.",
             "Stop met het metronoom te willen aansturen. Laat het jou een maat lang aansturen."
@@ -92,12 +92,12 @@
         },
         "dragging_trend": {
           "encouragement": [
-            "Je zit net achter de klik. Til het tempo weer onder je vingers.",
-            "Licht gesleep. Adem en duw terug in de tel.",
-            "Een beetje achter. Leun naar voren, je bent dichtbij.",
-            "Je bent een haartje te laat. Til je handen op en kom de klik van bovenaf tegemoet.",
+            "Je zit net achter de klik. Duw de volgende noten iets naar voren.",
+            "Licht gesleep. Duw terug in de tel.",
+            "Een beetje achter. Mik een haar eerder, je bent dichtbij.",
+            "Je bent een haartje te laat. Kom de klik van bovenaf tegemoet.",
             "Net een klein beetje achter. Duw zachtjes: de klik komt je tegemoet.",
-            "De drift naar achteren is klein. Leun erin en rij op de voorkant van elke klik.",
+            "De drift naar achteren is klein. Mik op de voorkant van elke klik.",
             "Een tikje laat. Stel je voor dat je iets voor speelt, dan land je op tijd.",
             "Noten komen net na de klik. Duw een beetje."
           ],
@@ -107,19 +107,19 @@
             "Laat wegdrijven. Reik naar de voorkant van elke klik.",
             "Elke noot landt net na de klik. Kom hem juist recht tegemoet.",
             "Het metronoom laat je achter. Stap in elke klik.",
-            "Het tempo zakt in. Til de handen op en speel bovenop de klik.",
+            "Het tempo zakt in. Speel bovenop de klik.",
             "Noten komen laat. Mik op de voorste rand van elke tel.",
             "Er is gesleep te zien. Mik op de voorkant van elke klik, niet op het midden."
           ],
           "correction": [
             "Nog steeds achterblijven. Speel met de klik, wacht er niet op.",
-            "Het gesleep blijft hangen. Duw het tempo vooruit met je vingers.",
+            "Het gesleep blijft hangen. Mik elke noot een haartje eerder.",
             "Stop, zet jezelf opnieuw en begin opnieuw op tel 1.",
             "Zet het tempo wat lager en zet het vast. Het gesleep verdwijnt zodra het makkelijk voelt.",
             "Pauzeer een maat. Hoor de klik en kom dan precies bovenop tel 1 binnen.",
             "Zet jezelf opnieuw: tel jezelf langzaam in en speel met meer lift.",
             "Vertraag het met vijf BPM en mik op de voorkant van elke klik.",
-            "Stop, adem in en kom dan binnen met een lichte duw naar voren."
+            "Stop, tel een maat en kom dan binnen met een lichte duw naar voren."
           ]
         },
         "personal_best_streak": {
@@ -131,7 +131,7 @@
             "Je rijdt het schoon. Blijf.",
             "Dat is de pocket: houd hem vast.",
             "Prachtig. Blijf dat gewoon doen.",
-            "Ogen dicht, ga door."
+            "Lange schone reeks. Ga door."
           ],
           "neutral": [
             "Nieuw sessierecord: vastgelockt.",
@@ -141,14 +141,14 @@
             "Beste reeks van vandaag. Blijf daar.",
             "Strakste stuk tot nu toe: houd dit gevoel vast.",
             "Beste timing van de sessie, precies hier.",
-            "Dit is je sessiehoogte: blijf erin zitten."
+            "Dit is je sessiehoogte. Blijf erbij."
           ],
           "correction": [
             "Vastgelockt: houd het tempo, ga nog niet sneller.",
             "De reeks is schoon. Blijf op deze BPM tot het automatisch gaat.",
             "Precies waar je even wilt blijven.",
-            "Ga nog niet sneller. Laat dit tempo in je handen zakken.",
-            "Blijf vlak: nog niet klimmen. Laat het spiergeheugen worden.",
+            "Ga nog niet sneller. Blijf nog even op dit tempo.",
+            "Blijf op dit tempo, nog niet klimmen. Herhaal het hier.",
             "Houd dit nog een minuut vast voordat je snelheid toevoegt.",
             "Parkeer hier. Snelheid komt nadat dit saai wordt.",
             "Weersta de drang om te duwen. Brand eerst dit tempo in."
@@ -203,7 +203,7 @@
             "Ik heb een tijdje niets gezegd. Wil je ergens feedback op?",
             "Vijf minuten diep erin. Geen problemen te melden: ga door.",
             "Stabiele sessie. Wil je een andere invalshoek, of de koers houden?",
-            "Lange reeks zonder missers. Wat is de volgende stap?",
+            "Meer dan vijf minuten bezig. Wat is de volgende stap?",
             "Je hebt in de pocket gezeten. Maak de balans op en kies een volgende focus.",
             "Tot nu toe een stille sessie. Kies een doel als je scherpere feedback wilt."
           ],
@@ -212,42 +212,27 @@
             "Al meer dan vijf minuten bezig. Wil je een korte pauze voordat je verder gaat?",
             "Langdurige sessie: een korte pauze mag hier, en kom dan terug.",
             "Wil je 60 seconden pauze voor de volgende keer?",
-            "Lange tijd sinds mijn laatste tip. Een korte pauze is een optie voordat je doorgaat.",
-            "Vijf minuten sinds mijn laatste tip. Een korte pauze is een optie.",
+            "Lange tijd gespeeld. Een korte pauze is een optie voordat je doorgaat.",
+            "Meer dan vijf minuten bezig. Een korte pauze is een optie.",
             "Pauzeer hier als je wilt. Twee minuten rust en dan ga je weer verder.",
             "Langdurige reeks: neem een korte pauze voordat je verder gaat."
           ]
         },
         "fatigue": {
           "encouragement": [
-            "De nauwkeurigheid zakt de laatste minuten. Neem even een moment.",
-            "De nauwkeurigheid zakt bij dit tempo. Even pauze en kom dan terug.",
-            "De kwaliteit gaat achteruit. Pauzeer, begin opnieuw en keer terug.",
-            "De missers nemen toe bij hetzelfde tempo. Even pauze en dan weer erin.",
-            "Je bent al een tijd bezig: leg het instrument 60 seconden neer.",
-            "De scores zakken bij één tempo. Even pauzeren?",
-            "Wil je een korte pauze? Kom daarna terug in hetzelfde tempo.",
-            "Een korte pauze mag hier: ga daarna weer verder."
+            "Korte pauzes horen bij oefenen. Neem er een wanneer je wilt.",
+            "Een pauze tussen de rondes kan altijd. Pak het weer op wanneer je er klaar voor bent.",
+            "Even weggaan is prima. De klik is er straks nog."
           ],
           "neutral": [
-            "De nauwkeurigheid daalde de laatste 3 minuten bij een constante BPM. Een pauze is een optie.",
-            "De score daalt zonder tempoverandering. Neem rust.",
-            "Aanhoudende nauwkeurigheidsdaling op dezelfde BPM: noem het een rustcyclus.",
-            "Hetzelfde tempo, dalende nauwkeurigheid. Een korte pauze is een optie.",
-            "De kwaliteit zakt, maar het tempo is niet veranderd. Wil je een pauze?",
-            "Missers nemen toe terwijl de klik gelijk blijft. Tijd voor een pauze.",
-            "Drie minuten daling bij één tempo. Neem een korte pauze.",
-            "Stabiele BPM, dalende nauwkeurigheid: een goed moment voor een pauze."
+            "Een korte pauze tussen de rondes kan.",
+            "Pauzeren hoort bij oefenen. Ga verder wanneer je wilt.",
+            "Als je een pauze wilt, neem die en ga dan verder op dezelfde BPM."
           ],
           "correction": [
-            "De nauwkeurigheid blijft dalen: stop nu, 90 seconden pauze en kom dan terug.",
-            "De scores liggen deze sessie onder je beste niveau. Pauzeer voordat ze verder dalen.",
-            "Neem de pauze. De laatste minuten scoorden lager dan de minuten ervoor.",
-            "Stop, sta op en loop een minuut rond. Kom daarna terug.",
-            "De kwaliteit daalt al minuten. Echte rust: minstens 90 seconden.",
-            "De scores blijven dalen bij dit tempo. Pauzeer en kijk dan opnieuw.",
-            "De missers blijven oplopen bij één tempo. Stop en neem een pauze.",
-            "Leg het instrument neer. Twee minuten rust, beoordeel daarna opnieuw."
+            "Oefen in korte blokken met een pauze ertussen. Neem er nu een als je wilt.",
+            "Een pauze tussen de rondes hoort gewoon bij oefenen. Stop als iets pijn doet.",
+            "Korte, regelmatige pauzes zijn een gangbare oefengewoonte. Neem er een wanneer je wilt."
           ]
         },
         "recovery": {
@@ -255,10 +240,10 @@
             "Mooi opgevangen: blijf hier.",
             "Teruggehaald. Houd het vast.",
             "Hersteld: houd precies dit gevoel.",
-            "Je hebt het terug. Blijf hier een minuut in zitten.",
+            "Je hebt het terug. Blijf hier een minuut bij.",
             "Terug van de dip. Verander nu niets.",
             "Je voelde het wegglippen en haalde het terug. Dat is de vaardigheid.",
-            "Degelijk herstel. Blijf ontspannen, blijf hier.",
+            "Degelijk herstel. Blijf op dit tempo.",
             "Opgevangen voordat het wegliep. Houd dit gevoel vast."
           ],
           "neutral": [
@@ -273,9 +258,9 @@
           ],
           "correction": [
             "Het herstel houdt stand. Duw het tempo nog niet.",
-            "Terug van de dip: blijf vlak, nog niet klimmen.",
+            "Terug van de dip. Blijf op dit tempo, nog niet klimmen.",
             "Je hebt het gered. Houd precies deze BPM een hele minuut vast.",
-            "Beloon het herstel niet met een tempoverhoging. Blijf hier zitten.",
+            "Beloon het herstel niet met een tempoverhoging. Blijf hier.",
             "Weer op koers. Weersta de drang om te versnellen.",
             "Het herstel is vers: laat het een gewoonte worden voordat je duwt.",
             "Blijf op deze BPM. Bouw een paar schone maten op voordat je iets verandert.",
@@ -305,7 +290,7 @@
             "Voorbij {bpmLow} BPM, schoon.",
             "{bpmLow}+ en het houdt stand. Mooi.",
             "Voor het eerst vandaag op {bpmLow} BPM. Voelt goed.",
-            "{bpmLow} schoon gepasseerd. Blijf ontspannen.",
+            "{bpmLow} schoon gepasseerd. Houd het gelijkmatig.",
             "{bpmLow} BPM staat nu op het menu.",
             "Je zit in {bpmLow}-gebied. Houd het licht vast.",
             "Welkom op {bpmLow} BPM. Laat het makkelijk voelen."
@@ -328,7 +313,7 @@
             "Verdien {bpmLow} BPM voordat je de volgende grens najaagt. Houd het vast.",
             "Parkeer op {bpmLow} BPM. De volgende sprong komt na een schone minuut hier.",
             "{bpmLow} BPM geraakt: zet het nu vast voor de volgende ramp.",
-            "{bpmLow} BPM is vers. Blijf vlak en laat de handen bijkomen."
+            "{bpmLow} BPM is nieuw. Blijf even op dit tempo voordat je klimt."
           ]
         },
         "low_confidence": {
@@ -340,7 +325,7 @@
             "De mic vangt wat ruis, maar je speelt prima.",
             "Ik pik wat waas op het signaal op. Ga door, ik luister.",
             "Mijn lezing van het geluid is wazig. Je klinkt wel op de tel.",
-            "Het signaal is een tikje ruisig. Vertrouw op je handen."
+            "Mijn meting is voorlopig ruwer dan normaal. Blijf spelen."
           ],
           "neutral": [
             "Het detectievertrouwen is de laatste 30 s lager geweest: metingen kunnen ruisiger zijn dan gewoonlijk.",
@@ -370,7 +355,7 @@
             "Instellingen veranderd: {change}. Laten we zien hoe deze nieuwe vorm voelt.",
             "{change}. Nieuw segment, nieuwe start.",
             "{change}: schone lei, nieuwe score.",
-            "{change}. Adem in en zet je vast in het nieuwe gevoel.",
+            "{change}. Zet je vast in het nieuwe gevoel.",
             "{change}. Oud segment afgerond: dit staat op zichzelf.",
             "{change}. Zet je oor opnieuw en wen rustig aan de verandering."
           ],
@@ -462,7 +447,7 @@
             "Segment klaar: {score}% op {bpm} BPM. Mooi.",
             "Een stille pauze sloot het af: {score}% op {bpm} BPM.",
             "Schone afronding: {score}% op {bpm} BPM.",
-            "{score}% op {bpm} BPM. Haal even adem."
+            "{score}% op {bpm} BPM. Een korte pauze kan."
           ],
           "neutral": [
             "Segment eindigde na stilte: {score}% op {bpm} BPM.",
@@ -498,7 +483,7 @@
             "Je ging van het raster af: probeer je weer op de klik vast te zetten voor de volgende frase.",
             "De tel dwaalde van de klik af. Zet jezelf opnieuw en vind de pols voordat je verdergaat.",
             "Rastertracking viel weg: neem een moment en kom dan weer binnen op de zware tel.",
-            "Daar van de klik afgedreven. Stop, adem en zet je weer vast."
+            "Daar van de klik afgedreven. Stop, tel een maat en zet je weer vast."
           ]
         },
         "low_completeness": {
@@ -512,7 +497,7 @@
         "ic_spacing_drift": {
           "neutral": [
             "Je plaatsing op de tel ziet er goed uit, maar de ruimte tussen de noten blijft dwalen. Probeer de onderverdelingen hardop te tellen terwijl je speelt.",
-            "Consequent op de tel, maar de afstand tussen de noten is ongelijk. Tik met je voet en tel de onderverdelingen terwijl je speelt.",
+            "Consequent op de tel, maar de afstand tussen de noten is ongelijk. Tel de onderverdelingen terwijl je speelt.",
             "De timing op de tel is er, maar de ruimte tussen de noten verschuift. Tel achtsten (of zestienden) hardop om de afstand vast te zetten.",
             "De plaatsing is degelijk, de afstand drijft weg. Probeer te vertragen tot de tussenruimtes gelijk voelen en ga dan weer sneller."
           ]
@@ -561,12 +546,12 @@
       "drums": {
         "session_start_cold": {
           "neutral": [
-            "Ik ben klaar wanneer jij het bent. Ik volg de kick vanaf je eerste slag.",
+            "Ik ben klaar wanneer jij het bent. Ik volg je timing vanaf je eerste slag.",
             "Zit lekker en begin wanneer je wilt: ik pik de timing op vanaf de eerste slag.",
-            "Neem de tijd om je handen warm te spelen. Ik begin te luisteren zodra je speelt.",
+            "Neem de tijd om warm te spelen. Ik begin te luisteren zodra je speelt.",
             "Fijn dat je er bent. Begin wanneer de sticks goed voelen.",
             "Wanneer je klaar bent: sla op de kit en ik begin je timing op te pikken.",
-            "Geen haast. Maak je los en speel wanneer je er klaar voor bent.",
+            "Geen haast. Speel wanneer je er klaar voor bent.",
             "Ik ben klaar wanneer jij het bent. Ik volg vanaf de eerste tel.",
             "Zet je klaar wanneer je wilt: ik luister vanaf je eerste slag."
           ]
@@ -574,7 +559,7 @@
         "session_start_returning": {
           "neutral": [
             "Welkom terug. Vorige sessie: {lastScore} op {lastBpm} BPM. Laten we zien of de groove snel terugkomt.",
-            "Fijn je te zien. Je haalde de vorige keer {lastScore} op {lastBpm} BPM: de kick heeft nu een uitgangspunt.",
+            "Fijn je te zien. Je haalde de vorige keer {lastScore} op {lastBpm} BPM: dat is nu je uitgangspunt.",
             "Weer achter de kit. {lastScore} op {lastBpm} BPM vorige sessie. Laten we daarop voortbouwen.",
             "Welkom terug: {lastScore} / {lastBpm} BPM de vorige keer. Ik ben klaar wanneer jij het bent.",
             "Vorige sessie op de kit: {lastScore} op {lastBpm} BPM. Laten we dat vasthouden.",
@@ -585,14 +570,14 @@
         },
         "accuracy_drop": {
           "correction": [
-            "De kick drijft weg. Zet de rechtervoet op de klik voordat de snare komt.",
+            "De slagen drijven weg. Zet de kick vast op de klik voordat de snare erbij komt.",
             "De slagen raken verspreid. Breng de kick en snare terug op het raster.",
-            "Stop, tel een maat en begin opnieuw met alleen de voet.",
+            "Stop, tel een maat en begin opnieuw met alleen de kick.",
             "Trek terug naar alleen kick en hi-hat voor een maat en voeg dan de snare toe.",
-            "Vertraag. Speel vier maten lang alleen de voet op elke klik.",
+            "Vertraag. Speel vier maten lang alleen de kick op elke klik.",
             "Het patroon valt uit elkaar. Laat alles weg behalve de kick en bouw het dan weer op.",
-            "Stop de hele kit. Eén maat alleen de klik, en kom dan binnen met de voet.",
-            "Handen en voeten lopen niet gelijk. Zet jezelf opnieuw op de volgende downbeat."
+            "Stop de hele kit. Eén maat alleen de klik, en kom dan binnen met de kick.",
+            "De slagen verspreiden zich rond de klik. Zet jezelf opnieuw op de volgende downbeat."
           ]
         },
         "rushing_trend": {
@@ -602,14 +587,14 @@
             "De pols kruipt omhoog. Speel de backbeat een tikje later dan goed voelt."
           ],
           "correction": [
-            "De rechterhand loopt voor op de kick: leg hem achterover.",
-            "De snare haast. Tel de 16e noten ertussen en zet tel 2 precies op de klik.",
-            "Je jaagt de klik op. Vertraag de rechterhand: de voet volgt vanzelf.",
-            "De hi-hat duwt vooruit. Ontspan de rechterhand en laat de klik het tempo bepalen.",
-            "De snare racet. Zak in de groove en laat hem ademen.",
+            "Je valt voor de klik. Wacht een haar langer op hem.",
+            "Je haast je. Tel de 16e noten ertussen en zet tel 2 precies op de klik.",
+            "Je jaagt de klik op. Laat hem de groove leiden.",
+            "De slagen duwen vooruit. Laat de klik het tempo bepalen.",
+            "De groove racet. Ga wat rustiger aan en laat hem ademen.",
             "Zet een paar BPM lager. Laat de kick en snare OP de klik zitten voordat je weer omhoog gaat.",
             "De sticks lopen voor. Houd ze in: laat eerst het metronoom komen.",
-            "Pauzeer de kit. Tik een maat lang de klik met alleen de voet en neem daarna de handen erbij."
+            "Pauzeer de kit. Speel een maat lang alleen de kick met de klik en neem daarna de rest erbij."
           ]
         },
         "dragging_trend": {
@@ -619,34 +604,34 @@
             "Je zit een beetje achter. Speel de snare waar je denkt dat hij hoort, niet erna."
           ],
           "correction": [
-            "De rechterhand blijft achter bij de kick: leun in de hi-hat.",
-            "De snare sleept. Ga op tel 2 en 4 een tikje voorop, wacht niet op de klik.",
+            "Je valt achter de klik. Mik iets eerder op de volgende tel.",
+            "Je sleept. Ga op tel 2 en 4 een tikje voorop, wacht niet op de klik.",
             "Duw de hi-hat vooruit: de kick hoort OP de klik te zitten, niet erna.",
             "De aanslag van de sticks is zwaar. Til eerder op: ontmoet de klik bovenop.",
-            "De backbeat is laat. Duw tel 2 en 4 naar voren.",
-            "De hi-hat zit achter. Kom eerder binnen en speel met meer bounce.",
+            "Je bent laat op de klik. Duw tel 2 en 4 naar voren.",
+            "Je zit achter de klik. Kom eerder binnen en speel met meer bounce.",
             "Zet het tempo omlaag en speel met meer lift. Het gesleep verdwijnt zodra het makkelijk voelt.",
             "De sticks landen laat. Stel je voor dat de klik een haartje eerder komt dan hij doet."
           ]
         },
         "personal_best_streak": {
           "encouragement": [
-            "Kick en snare vastgelockt.",
+            "Groove vastgelockt.",
             "In de pocket. Blijf.",
             "De reeks loopt: blijf daar.",
-            "De ledematen praten met elkaar. Houd het vast.",
+            "De kit zit vast. Houd het vast.",
             "Ja. Verander niets.",
-            "Dat is de groove. Blijf erin zitten.",
+            "Dat is de groove. Blijf erbij.",
             "Strak. Ga door.",
-            "Voeten en handen synchroon. Houd vast."
+            "Vastgelockt op de klik. Houd vast."
           ]
         },
         "new_band_locked": {
           "encouragement": [
-            "{bpmLow}–{bpmHigh} BPM-band volgehouden: de verhouding tussen kick en snare zit vast.",
+            "{bpmLow}–{bpmHigh} BPM-band volgehouden: de groove zit vast op de klik.",
             "Pocket houdt stand op {bpmLow}–{bpmHigh} BPM.",
             "Volgehouden op {bpmLow}–{bpmHigh} BPM: dat is de nieuwe vloer.",
-            "{bpmLow}–{bpmHigh} BPM schoon vastgehouden. Voet en handen praten met elkaar.",
+            "{bpmLow}–{bpmHigh} BPM schoon vastgehouden. De groove ligt stabiel.",
             "Vastgelockte groove op {bpmLow}–{bpmHigh} BPM. Raak hem niet kwijt.",
             "{bpmLow}–{bpmHigh} BPM is van jou. Blijf hier.",
             "De kit gedraagt zich op {bpmLow}–{bpmHigh} BPM. Nieuwe basis.",
@@ -656,12 +641,12 @@
         "recovery": {
           "encouragement": [
             "De groove is terug. Blijf hier.",
-            "Kick en snare weer vastgelockt. Houd het vast.",
-            "De ledematen praten weer met elkaar: houd het vast.",
+            "Weer vastgelockt op de klik. Houd het vast.",
+            "De groove zit weer op de klik. Houd het vast.",
             "Je hebt de groove teruggehaald. Verander niets.",
-            "Pocket hersteld. Blijf erin zitten.",
-            "Voet en handen weer synchroon. Houd vast.",
-            "Weer op je plek. Blijf ontspannen.",
+            "Pocket hersteld. Blijf erbij.",
+            "Terug op de klik. Houd vast.",
+            "Weer in de groove. Blijf daar.",
             "De misser opgevangen voordat hij wegliep. Mooi."
           ]
         },
@@ -669,47 +654,25 @@
           "encouragement": [
             "Terug in de pocket.",
             "De groove is terug. Houd hem vast.",
-            "Kick en snare vastgelockt: blijf daar."
-          ]
-        },
-        "fatigue": {
-          "encouragement": [
-            "De slagen glippen weg bij hetzelfde tempo. Sticks even neer en kom dan terug.",
-            "De kwaliteit drijft weg: kom 60 seconden van de kruk af.",
-            "De slagen worden onnauwkeuriger bij hetzelfde tempo. Korte pauze en dan weer erin.",
-            "Wil je een pauze? Leg de sticks neer en keer dan terug.",
-            "De missers nemen toe bij dit tempo. Stap een minuut weg van de kit.",
-            "De nauwkeurigheid zakt: even een korte pauze en dan verder.",
-            "De nauwkeurigheid zakt bij één tempo. Even pauze.",
-            "Leg de sticks even neer als je wilt, en begin dan opnieuw."
-          ],
-          "correction": [
-            "De nauwkeurigheid blijft dalen bij dit tempo. Stop nu, sticks neer, 90 seconden rust.",
-            "De scores liggen onder je beste niveau: sticks neer, loop een rondje en beoordeel dan opnieuw.",
-            "De slagen blijven onnauwkeuriger worden bij dit tempo. 90 seconden pauze en keer dan terug.",
-            "De missers lopen op bij één tempo. Stop, sticks neer en neem twee minuten pauze.",
-            "Stop als iets pijn doet. Hoe dan ook: nu een echte pauze.",
-            "Stop met drummen. Loop een paar minuten weg van de kit.",
-            "Sticks neer. Twee minuten pauze en kom terug zodra je er klaar voor bent.",
-            "Harde stop. Twee minuten pauze voordat je terugkomt."
+            "Vastgelockt op de klik: blijf daar."
           ]
         },
         "tempo_milestone": {
           "encouragement": [
             "Op {bpmLow} BPM: blijf hier tot de kick automatisch gaat. Ga nog niet hoger.",
-            "{bpmLow} BPM-mijlpaal. Zorg dat beide voeten schoon zijn voordat je duwt.",
+            "{bpmLow} BPM-mijlpaal. Zorg dat het schoon is voordat je duwt.",
             "Nieuwe band: {bpmLow}-{bpmHigh}. Speel één slag per tel op de klik voordat je klimt.",
             "{bpmLow} BPM is vers. Zet de kick op elke klik vast voordat je fills toevoegt.",
             "Parkeer op {bpmLow} BPM. De volgende sprong komt na een schone minuut.",
             "{bpmLow} BPM geraakt: bouw nu een paar schone maten op voordat je hoger gaat.",
-            "{bpmLow}-{bpmHigh} BPM is gloednieuw. Blijf vlak en laat de ledematen bijkomen.",
+            "{bpmLow}-{bpmHigh} BPM is gloednieuw. Blijf even op dit tempo voordat je klimt.",
             "Verdien {bpmLow} BPM voordat je meer najaagt. Houd het vast tot het makkelijk voelt."
           ]
         },
         "check_in": {
           "neutral": [
             "Lange tijd op de kit: werk je aan iets specifieks?",
-            "Meer dan vijf minuten bezig. Wil je dat ik de kick, de hi-hat of allebei benoem?",
+            "Meer dan vijf minuten bezig. Wil je dat ik naar iets specifieks luister?",
             "Je zat diep in de pocket. Vertel me wat je hierna wilt.",
             "Degelijke reeks op de kit. Wil je op iets scherpere feedback?",
             "Al een tijd bezig. Is er iets specifieks waar ik op moet luisteren?",
@@ -721,8 +684,8 @@
         "ramp_complete": {
           "neutral": [
             "Ramp klaar: {startBpm} naar {endBpm} op de kit. Degelijke klim.",
-            "{endBpm} BPM gehaald. De kick hield de ramp vanaf {startBpm} vast.",
-            "Ramp afgerond. {startBpm} → {endBpm} BPM: de ledematen bleven vastgelockt.",
+            "{endBpm} BPM gehaald. De ramp vanaf {startBpm} is voltooid.",
+            "Ramp afgerond. {startBpm} → {endBpm} BPM.",
             "Doel bereikt: {endBpm} BPM. Je dreef het vanaf {startBpm} op de kit."
           ]
         },
@@ -836,9 +799,9 @@
             "Ik ben klaar wanneer jij het bent. Ik begin te volgen vanaf je eerste aanslag.",
             "Warm je op en start wanneer je wilt: ik begin te luisteren.",
             "Maak het jezelf gemakkelijk, zet je klaar en speel dan wanneer je zover bent.",
-            "Fijn dat je er bent. Begin wanneer je aanslaghand los voelt.",
+            "Fijn dat je er bent. Begin wanneer je er klaar voor bent.",
             "Wanneer je klaar bent: speel, dan begin ik je timing op te vangen.",
-            "Geen haast. Maak je aanslaghand los en begin dan wanneer je klaar bent.",
+            "Geen haast. Stel je geluid in en begin dan wanneer je klaar bent.",
             "Ik ben klaar wanneer jij het bent. Ik volg je vanaf de eerste noot.",
             "Zet je klaar wanneer je wilt: ik luister vanaf je eerste aanslag."
           ]
@@ -857,7 +820,7 @@
         },
         "accuracy_drop": {
           "correction": [
-            "Je aanslaghand raakt het raster kwijt. Laat je handpalm op de brug rusten.",
+            "De noten raken het raster kwijt. Vertraag en zet elke noot vast op de klik.",
             "De slagen raken verspreid. Vertraag het aanslagpatroon en accentueer tel 1.",
             "Demp de snaren en sla neer-op op de klik aan voor een maat, en kom dan weer binnen.",
             "Stop, speel vier tellen lang alleen één lege snaar op de klik en voeg dan de riff weer toe.",
@@ -869,18 +832,18 @@
         },
         "rushing_trend": {
           "neutral": [
-            "Je aanslaghand komt voor de klik. Laat hem wachten.",
+            "De noten vallen voor de klik. Laat hem naar je toe komen.",
             "Je zit een tikje voor: hoor de klik en sla dan aan.",
-            "De noten komen vroeg. Zit verder achterin elke tel."
+            "De noten komen vroeg. Plaats elke noot iets later in de tel."
           ],
           "correction": [
-            "De neerslagen lopen voor: laat de opslagen precies op de klik vallen.",
-            "Je aanslaghand haast zich. Laat het metronoom elke neerslag leiden.",
+            "Je valt voor de klik. Zet elke noot precies op de klik.",
+            "Je haast je. Laat het metronoom elke neerslag leiden.",
             "Tel de achtsten ertussen en voel de ruimte tussen elke klik.",
             "Zet het tempo vijf BPM lager en laat de klik elke noot uit je trekken.",
             "Pauzeer een maat. Hoor de klik en kom dan precies op tel 1 binnen.",
-            "Laat je rechterhand op je schoot zakken, adem in en begin dan opnieuw te spelen.",
-            "De handen racen. Demp de snaren en tik eerst een maat lang de klik mee met het plectrum.",
+            "Stop een maat, luister naar de klik en begin dan opnieuw te spelen.",
+            "Je racet voor de klik uit. Demp de snaren en tik eerst een maat lang de klik mee met het plectrum.",
             "Stop met het metronoom te willen aansturen. Laat het jou een hele maat lang aansturen."
           ]
         },
@@ -891,13 +854,13 @@
             "Elke noot komt een beetje achteraan. Mik op de voorkant van de klik."
           ],
           "correction": [
-            "De opslagen lopen achter: ontmoet de klik op de neerslag.",
-            "Je aanslaghand sleept. Speel met de klik, wacht er niet op.",
+            "Je valt achter de klik. Ontmoet hem op de neerslag.",
+            "Je sleept. Speel met de klik, wacht er niet op.",
             "Laat het plectrum leiden: kom elke noot tegemoet in plaats van ernaar te reiken.",
             "Elke noot landt laat. Mik op de voorste rand van elke klik.",
             "Zet het tempo wat lager en speel met meer lift. Het gesleep verdwijnt zodra het makkelijk voelt.",
             "Stel je voor dat de klik een haartje eerder komt dan hij doet en kom die tegemoet.",
-            "Stop, adem in en kom dan binnen met een lichte duw naar voren.",
+            "Stop, tel een maat en kom dan binnen met een lichte duw naar voren.",
             "Het plectrum blijft haken: neem de druk weg en laat het stromen."
           ]
         },
@@ -906,17 +869,17 @@
             "De aanslag zit vast: ga door.",
             "Een schone reeks loopt. Blijf daar.",
             "De reeks houdt stand: verander niets.",
-            "Je rechterhand zit in de pocket. Houd vast.",
+            "De riff zit in de pocket. Houd vast.",
             "Dat is het gevoel: houd het.",
             "De aanslag is gelijkmatig. Ja.",
             "Strak en schoon. Nog niet sneller.",
-            "Ogen dicht. Ga door."
+            "Lange schone reeks. Ga door."
           ]
         },
         "new_band_locked": {
           "encouragement": [
-            "{bpmLow}–{bpmHigh} BPM-band volgehouden: je aanslaghand zit vast.",
-            "De pocket van je aanslaghand houdt stand op {bpmLow}–{bpmHigh} BPM.",
+            "{bpmLow}–{bpmHigh} BPM-band volgehouden: vastgelockt op de klik.",
+            "De pocket houdt stand op {bpmLow}–{bpmHigh} BPM in de riff.",
             "Volgehouden op {bpmLow}–{bpmHigh} BPM: nieuwe vloer voor deze riff.",
             "{bpmLow}–{bpmHigh} BPM schoon vastgehouden. De aanslag ligt rustig.",
             "Vastgelockt op {bpmLow}–{bpmHigh} BPM. Nieuwe basis voor dit stuk.",
@@ -927,13 +890,13 @@
         },
         "recovery": {
           "encouragement": [
-            "Je aanslaghand is terug: houd vast.",
-            "Teruggehaald. Blijf ontspannen.",
+            "Terug op de klik: houd vast.",
+            "Teruggehaald. Blijf erbij.",
             "Hersteld: houd dit gevoel.",
             "Je voelde het wegglippen en haalde het terug. Dat is de vaardigheid.",
-            "Je rechterhand loopt weer gelijk. Verander niets.",
-            "Terug van de dip. Blijf ontspannen.",
-            "De pocket is hersteld. Blijf erin zitten.",
+            "Weer gelijk met de klik. Verander niets.",
+            "Terug van de dip. Houd het daar.",
+            "De pocket is hersteld. Blijf erbij.",
             "De drift opgevangen. Houd precies dit gevoel."
           ]
         },
@@ -944,34 +907,12 @@
             "Weer op de klik. Houd het."
           ]
         },
-        "fatigue": {
-          "encouragement": [
-            "De nauwkeurigheid zakt bij één tempo. Korte pauze en dan weer erin.",
-            "De nauwkeurigheid zakt al een paar minuten. Korte pauze en dan weer erin.",
-            "Er sluipen missers in bij dit tempo: leg de gitaar 60 seconden neer.",
-            "Lange reeks in één tempo. Pauzeer en ga dan verder.",
-            "De missers nemen toe bij dit tempo. Even pauze.",
-            "Wil je een korte pauze? Speel daarna door.",
-            "De scores zakken bij één tempo: korte pauze en ga dan verder.",
-            "Een pauze van 30 seconden is een optie, en dan weer aan de slag."
-          ],
-          "correction": [
-            "De nauwkeurigheid zakt bij hetzelfde tempo: stop, gitaar 90 seconden neer en check het dan opnieuw.",
-            "Je scores liggen onder je piek: gitaar een minuut neer en kom dan terug.",
-            "De nauwkeurigheid blijft dalen bij dit tempo. 90 seconden van de snaren af.",
-            "De missers blijven oplopen bij dit tempo. Leg de gitaar neer, twee minuten rust.",
-            "Echte rust: gitaar op de standaard, even rondlopen.",
-            "De scores blijven dalen. Minstens 90 seconden en kijk dan opnieuw.",
-            "Stop hier. Twee minuten weg van de gitaar en pak hem dan weer op.",
-            "Harde stop hier, en stop op elk moment als iets pijn doet."
-          ]
-        },
         "tempo_milestone": {
           "encouragement": [
             "Op {bpmLow} BPM: zorg dat de opslagen even luid zijn als de neerslagen voordat je duwt.",
             "{bpmLow} BPM-mijlpaal. Houd dit vast tot de aanslag gelijkmatig is.",
             "Nieuwe band: {bpmLow}-{bpmHigh}. Sla neer-op op één lege snaar voordat je klimt.",
-            "{bpmLow} BPM is vers. Blijf vlak en laat je rechterhand zakken.",
+            "{bpmLow} BPM is nieuw. Blijf op dit tempo en laat het bezinken.",
             "Parkeer op {bpmLow} BPM. De volgende sprong komt na een schone minuut.",
             "Verdien {bpmLow} BPM voordat je meer najaagt. Houd het vast tot het saai voelt.",
             "{bpmLow} BPM gehaald: bouw nu een paar schone maten op voordat je hoger gaat.",
@@ -993,7 +934,7 @@
         "ramp_complete": {
           "neutral": [
             "{endBpm} gehaald. Degelijke ramp vanaf {startBpm}: de aanslag bleef gelijkmatig.",
-            "Ramp klaar: {startBpm} tot {endBpm}. Je aanslaghand hield de klim vol.",
+            "Ramp klaar: {startBpm} tot {endBpm}.",
             "Doel bereikt: {endBpm} BPM. Je speelde de hele ramp vanaf {startBpm} door.",
             "{endBpm} BPM bereikt. Ramp vanaf {startBpm} afgerond: schone aanslag."
           ]
@@ -1052,7 +993,7 @@
         "ic_spacing_drift": {
           "neutral": [
             "Je noten landen goed op de tel, maar de ruimte tussen de noten blijft dwalen. Probeer de onderverdelingen hardop te tellen terwijl je aanslaat.",
-            "Goed op de tel, maar de ruimte tussen de slagen is ongelijk. Tik met je voet op elke onderverdeling om de ruimte vast te zetten.",
+            "Goed op de tel, maar de ruimte tussen de slagen is ongelijk. Tel elke onderverdeling om de ruimte vast te zetten.",
             "De timing op de tel is er, maar de ruimte tussen de noten verschuift. Tel zestienden hardop terwijl je speelt en laat je mond het raster bepalen.",
             "De plaatsing zit vast, de ruimte drijft weg. Vertraag de riff tot de tussenruimtes gelijk voelen en ga dan weer sneller."
           ]
@@ -1108,9 +1049,9 @@
             "Ik ben klaar wanneer jij het bent. Ik begin te volgen vanaf je eerste strum.",
             "Zet je klaar en begin wanneer je wilt: ik luister vanaf de eerste noot.",
             "Strum een paar open akkoorden en speel dan wanneer je zover bent.",
-            "Fijn dat je er bent. Begin wanneer je strumhand los voelt.",
+            "Fijn dat je er bent. Begin wanneer je er klaar voor bent.",
             "Wanneer je klaar bent: speel, dan begin ik je timing op te vangen.",
-            "Geen haast. Maak je strumarm los en begin dan.",
+            "Geen haast. Kom rustig op gang en begin dan.",
             "Ik ben klaar wanneer jij het bent. Ik volg je vanaf de eerste strum.",
             "Zet je klaar en begin wanneer je wilt: ik luister."
           ]
@@ -1129,47 +1070,47 @@
         },
         "accuracy_drop": {
           "correction": [
-            "Je strumhand raakt het raster kwijt. Zet je eerst vast op de zware tel.",
+            "De strums raken het raster kwijt. Zet je eerst vast op de zware tel.",
             "De slagen raken verspreid. Strum zachter en accentueer de zware tel.",
             "Alleen neerslagen op lege snaren op de klik, en kom dan weer binnen.",
             "Stop, speel een maat lang één akkoord op elke klik en voeg dan het patroon toe.",
             "Laat het patroon los. Eén neerslag per klik, vier tellen lang, en bouw het dan weer op.",
             "Vertraag. Krijg één akkoord per klik schoon voordat je de opslagen toevoegt.",
-            "Pauzeer en adem in. Vind de klik en begin dan opnieuw.",
+            "Pauzeer een maat. Vind de klik en begin dan opnieuw.",
             "Zet het tempo vijf BPM lager en speel het schoon."
           ]
         },
         "rushing_trend": {
           "neutral": [
-            "De neerslag komt voor de klik. Laat hem wachten.",
-            "Je strumarm loopt een tikje voor: hoor de klik en beweeg dan.",
+            "De akkoordaanslagen komen voor de klik. Laat ze erop wachten.",
+            "De strums zijn een tikje voor: hoor de klik en strum dan.",
             "Je zit een tikje vroeg. Laat de klik de strum uit je trekken."
           ],
           "correction": [
-            "Je strumarm loopt voor: laat de neerslag precies op de klik vallen.",
-            "Je strumhand haast zich. Laat de klik de strum aansturen.",
+            "De strums vallen te vroeg. Laat de neerslag precies op de klik vallen.",
+            "De strum haast zich. Laat de klik hem aansturen.",
             "Tel de tussenslagen: voel de ruimte tussen elke klik.",
             "Zet het tempo vijf BPM lager en laat de klik elke strum uit je trekken.",
             "Pauzeer een maat. Hoor de klik en kom dan binnen op tel 1.",
-            "Laat je strumarm langs je zij zakken, adem rustig en begin dan opnieuw.",
-            "De handen racen. Demp de snaren en tik een maat lang de klik mee met het plectrum.",
+            "Stop een maat, luister naar de klik en begin dan opnieuw.",
+            "Je racet voor de klik uit. Demp de snaren en tik een maat lang de klik mee met het plectrum.",
             "Stop met het metronoom te willen aansturen. Laat het jou een hele maat lang aansturen."
           ]
         },
         "dragging_trend": {
           "neutral": [
             "De strum landt achter de klik. Breng hem naar voren.",
-            "Je strumarm blijft achter: begin de slag een fractie eerder.",
+            "De strums blijven achter: begin elke slag een fractie eerder.",
             "Je zit laat. Mik de neerslag op de voorkant van de klik."
           ],
           "correction": [
             "De strum loopt achter: ontmoet de klik op de neerslag.",
-            "Je strumhand sleept. Speel met de klik, wacht er niet op.",
+            "De strum sleept. Speel met de klik, wacht er niet op.",
             "Geef de strum meer vaart en ontmoet de klik op de neerslag.",
             "Elke strum landt laat. Mik op de voorste rand van elke klik.",
             "Zet het tempo lager en speel met meer lift. Het gesleep verdwijnt zodra het makkelijk voelt.",
             "Stel je voor dat de klik een haartje eerder komt dan hij doet en kom die tegemoet.",
-            "Stop, adem in en kom dan binnen met een lichte duw naar voren.",
+            "Stop, tel een maat en kom dan binnen met een lichte duw naar voren.",
             "De strum blijft haken: neem de druk weg en laat hem stromen."
           ]
         },
@@ -1178,11 +1119,11 @@
             "De strum zit vast: ga door.",
             "Mooie groove. Blijf.",
             "De reeks houdt stand: blijf daar.",
-            "Je rechterhand zit in de pocket. Houd vast.",
+            "De strum zit in de pocket. Houd vast.",
             "Dat is het gevoel: houd het.",
             "De balans tussen neer en op klopt. Ja.",
             "Strak en gelijkmatig. Nog niet sneller.",
-            "Ogen dicht. Ga door."
+            "Lange schone reeks. Ga door."
           ]
         },
         "new_band_locked": {
@@ -1200,12 +1141,12 @@
         "recovery": {
           "encouragement": [
             "De strum zit weer op het raster. Houd vast.",
-            "Het patroon teruggehaald. Blijf ontspannen.",
+            "Het patroon teruggehaald. Blijf erbij.",
             "Hersteld: houd dit gevoel.",
             "Je voelde het wegglippen en haalde het terug. Dat is de vaardigheid.",
-            "Je rechterhand loopt weer gelijk. Verander niets.",
-            "Terug van de dip. Blijf ontspannen.",
-            "Het patroon is weer schoon. Blijf hierin zitten.",
+            "Weer gelijk met de klik. Verander niets.",
+            "Terug van de dip. Houd het daar.",
+            "Het patroon is weer schoon. Blijf erbij.",
             "De drift opgevangen. Houd precies dit gevoel."
           ]
         },
@@ -1216,34 +1157,12 @@
             "Teruggehaald. Blijf daar."
           ]
         },
-        "fatigue": {
-          "encouragement": [
-            "De strums worden onnauwkeuriger bij één tempo. Korte pauze en dan weer erin.",
-            "De nauwkeurigheid zakt bij dit tempo. Korte pauze en dan weer erin.",
-            "Er sluipen missers in de strum: gitaar 60 seconden neer.",
-            "Je strumt al een tijdje in één tempo. Pauzeer en ga dan verder.",
-            "De missers nemen toe bij dit tempo. Even pauze.",
-            "Wil je een korte pauze? Speel daarna door.",
-            "De scores zakken bij één tempo: korte pauze en ga dan verder.",
-            "Neem 30 seconden als je die wilt en ga dan weer aan de slag."
-          ],
-          "correction": [
-            "De strums blijven wegzakken bij dit tempo: stop, 90 seconden van de snaren af.",
-            "Je scores liggen onder je piek: leg de gitaar een minuut neer en kom dan terug.",
-            "De scores blijven dalen bij één tempo. Stop, neem pauze en begin opnieuw.",
-            "De missers blijven oplopen bij dit tempo. Leg de gitaar neer, twee minuten pauze.",
-            "Echte rust: gitaar op de standaard, even rondlopen.",
-            "De nauwkeurigheid blijft dalen. Minstens 90 seconden en kijk dan opnieuw.",
-            "Harde stop. Twee minuten pauze en ga verder zodra je er klaar voor bent.",
-            "Stop hier voor een echte pauze, en stop op elk moment als iets pijn doet."
-          ]
-        },
         "tempo_milestone": {
           "encouragement": [
             "Op {bpmLow} BPM: zorg dat elke strum even zwaar is voordat je klimt.",
             "{bpmLow} BPM-mijlpaal. Blijf hier tot de balans tussen neer en op gelijkmatig is.",
             "Nieuwe band: {bpmLow}-{bpmHigh}. Probeer het patroon eerst op één akkoord en ga dan verder.",
-            "{bpmLow} BPM is vers. Blijf vlak tot de strum makkelijk voelt.",
+            "{bpmLow} BPM is vers. Blijf op dit tempo tot de strum makkelijk voelt.",
             "Parkeer op {bpmLow} BPM. De volgende sprong komt na een schone minuut.",
             "{bpmLow} BPM gehaald: bouw nu een paar schone maten op voordat je hoger gaat.",
             "{bpmLow}-{bpmHigh} BPM is gloednieuw. Houd het vast tot het saai voelt.",
@@ -1287,7 +1206,7 @@
         "pace_coaching": {
           "neutral": [
             "{attemptCount} pogingen op {bpm} en het wil niet landen. Probeer twee sessies {suggestedBpm} en kom er dan op terug.",
-            "Plafond bevestigd op {bpm}: zak naar {suggestedBpm} en laat je grephand bijkomen."
+            "Plafond bevestigd op {bpm}: zak naar {suggestedBpm} en bouw het weer op."
           ]
         },
         "grid_lost": {
@@ -1309,7 +1228,7 @@
             "Je strum dreef van de klik af. Stop en kom weer binnen op de zware tel.",
             "Rastertracking viel weg: laat de klik een maat lopen en strum dan weer mee.",
             "Daar uit het tempo geraakt. Demp de snaren en zet je weer vast op de klik.",
-            "Het strumpatroon dwaalde van het raster af. Adem in en kom schoon weer binnen."
+            "Het strumpatroon dwaalde van het raster af. Tel een maat en kom schoon weer binnen."
           ]
         },
         "low_completeness": {
@@ -1323,7 +1242,7 @@
         "ic_spacing_drift": {
           "neutral": [
             "Je strum landt goed op de tel, maar de ruimte tussen de slagen blijft verschuiven. Probeer de onderverdelingen hardop te tellen terwijl je strumt.",
-            "Steeds op de tel, maar de ruimte tussen de strums is ongelijk. Tik met je voet op elke onderverdeling om de ruimte vast te zetten.",
+            "Steeds op de tel, maar de ruimte tussen de strums is ongelijk. Tel elke onderverdeling om de ruimte vast te zetten.",
             "De plaatsing op de tel zit goed, maar de ruimte tussen de strums dwaalt. Tel de onderverdelingen hardop en laat je stem het patroon gelijk houden.",
             "Goede plaatsing op de tel, maar de ruimte tussen de strums drijft weg. Vertraag het patroon tot de tussenruimtes gelijk voelen en ga dan weer sneller."
           ]
@@ -1378,10 +1297,10 @@
           "neutral": [
             "Ik ben klaar wanneer jij het bent. Ik begin te volgen vanaf je eerste getokkelde noot.",
             "Warm je op en begin wanneer je wilt: ik begin te luisteren vanaf de eerste noot.",
-            "Maak je tokkelhand los en speel dan wanneer je zover bent.",
-            "Fijn dat je er bent. Begin wanneer je vingers los voelen.",
+            "Kom rustig op gang en speel dan wanneer je zover bent.",
+            "Fijn dat je er bent. Begin wanneer je er klaar voor bent.",
             "Wanneer je klaar bent: speel, dan begin ik je timing op te vangen.",
-            "Geen haast. Maak je rechterhand los en begin dan wanneer je klaar bent.",
+            "Geen haast. Begin wanneer je klaar bent.",
             "Ik ben klaar wanneer jij het bent. Ik volg je vanaf de eerste aanslag.",
             "Zet je klaar wanneer je wilt: ik luister vanaf je eerste noot."
           ]
@@ -1400,30 +1319,30 @@
         },
         "accuracy_drop": {
           "correction": [
-            "Je rechterhand drijft weg van de kick. Zet je opnieuw op tel 1.",
-            "De slagen raken verspreid. Vertraag de vingerzetting en lock op de kick.",
+            "De noten drijven weg van de klik. Zet je opnieuw op tel 1.",
+            "De slagen raken verspreid. Vertraag de lijn en lock op de klik.",
             "Stop, speel alleen grondtonen op de klik en voeg dan de lijn weer toe.",
             "Laat alles weg behalve de grondtoon en de klik, een maat lang, en ga dan terug naar de lijn.",
             "Ga terug naar één noot per klik. Bouw de lijn van daaruit weer op.",
-            "Pauzeer de lijn. Zit vier tellen lang bij de klik en kom dan weer binnen.",
+            "Pauzeer de lijn. Luister vier tellen lang naar de klik en kom dan weer binnen.",
             "Zet het tempo een paar BPM lager en speel het schoon.",
             "Vertraag. Krijg de grondtoon op elke klik schoon voordat je iets bijzonders toevoegt."
           ]
         },
         "rushing_trend": {
           "neutral": [
-            "Je tokkelhand komt voor de klik. Laat de klik naar je toe komen.",
+            "De noten komen voor de klik. Laat de klik naar je toe komen.",
             "De lijn loopt voor: houd elke grondtoon een moment langer vast.",
             "Je zit een tikje vroeg. Speel de noot waar de klik is, niet ervoor."
           ],
           "correction": [
-            "Je tokkelhand loopt voor op de kick: houd hem terug.",
-            "Je rechterhand haast zich. Zit dieper achter de tel met de drummer.",
+            "De noten vallen voor de klik: houd ze terug.",
+            "Je haast je. Mik iets later op de volgende tel.",
             "Tel de tussenslagen: plaats elke getokkelde noot precies op de klik, niet ervoor.",
             "Zet het tempo vijf BPM lager en laat de klik elke noot uit je trekken.",
-            "Trek de rechterhand terug. De kick moet eerst landen, dan jouw noot.",
+            "Trek terug. Zet elke noot op de klik, niet ervoor.",
             "Stop, tel jezelf langzaam in en speel dan precies bovenop de klik.",
-            "De handen racen. Demp de snaren en tik eerst met één vinger de klik mee.",
+            "Je racet voor de klik uit. Demp de snaren en tik eerst een maat lang met de klik mee.",
             "Pauzeer een maat. Hoor de klik en kom dan binnen op tel 1."
           ]
         },
@@ -1434,34 +1353,34 @@
             "Elke grondtoon komt na de tel. Mik op de voorkant ervan."
           ],
           "correction": [
-            "De getokkelde noten lopen achter op de kick: duw lichtjes in elke noot.",
-            "Je rechterhand sleept. Speel met de klik, wacht niet tot de kick landt.",
-            "Til de tokkelvinger eerder op: kom de klik tegemoet op de voorkant van de noot.",
+            "De noten vallen na de klik. Begin elke noot iets eerder.",
+            "Je sleept. Speel met de klik, wacht er niet op.",
+            "Begin elke noot eerder: kom de klik tegemoet op de voorkant van de noot.",
             "Elke noot landt laat. Mik op de voorste rand van elke klik.",
             "De noten vallen te laat. Begin elke tokkel iets eerder.",
             "Zet het tempo wat lager en speel met meer lift. Het gesleep verdwijnt.",
             "Stel je voor dat de klik een haartje eerder komt dan hij doet en kom die tegemoet.",
-            "Stop, adem in en kom dan binnen met een lichte duw naar voren."
+            "Stop, tel een maat en kom dan binnen met een lichte duw naar voren."
           ]
         },
         "personal_best_streak": {
           "encouragement": [
-            "Vastgelockt met de kick.",
+            "Vastgelockt met de klik.",
             "Pocket. Blijf.",
             "De reeks loopt: blijf daar.",
             "Ja. Verander niets.",
-            "Je rechterhand zit in de pocket. Houd vast.",
+            "De lijn zit in de pocket. Houd vast.",
             "Bas en klik zijn nu één. Houd het.",
-            "Strak. Blijf hierin zitten.",
+            "Strak. Blijf erbij.",
             "Dat is de groove: blijf daar."
           ]
         },
         "new_band_locked": {
           "encouragement": [
-            "{bpmLow}–{bpmHigh} BPM-band volgehouden: de lock tussen bas en kick is stevig.",
+            "{bpmLow}–{bpmHigh} BPM-band volgehouden. De lijn is op de klik gelockt.",
             "De pocket op de grondtonen houdt stand op {bpmLow}–{bpmHigh} BPM.",
             "Volgehouden op {bpmLow}–{bpmHigh} BPM: nieuwe vloer voor deze groove.",
-            "{bpmLow}–{bpmHigh} BPM schoon vastgehouden. Je rechterhand ligt rustig.",
+            "{bpmLow}–{bpmHigh} BPM schoon vastgehouden. De lijn ligt stabiel.",
             "Vastgelockt op {bpmLow}–{bpmHigh} BPM. Zak er niet onder.",
             "{bpmLow}–{bpmHigh} BPM is van jou. Nieuwe basis.",
             "Bas en klik samen op {bpmLow}–{bpmHigh} BPM. Stevig.",
@@ -1472,10 +1391,10 @@
           "encouragement": [
             "Terug in de pocket. Blijf.",
             "De lijn teruggehaald. Houd vast.",
-            "De lock tussen bas en kick is hersteld. Houd hem.",
-            "Je rechterhand loopt weer gelijk. Verander niets.",
-            "Je ving het wegglippen op. Blijf hierin zitten.",
-            "De pocket is terug. Blijf ontspannen.",
+            "De lock op de klik is hersteld. Houd hem.",
+            "Weer gelijk met de klik. Verander niets.",
+            "Je ving het wegglippen op. Blijf erbij.",
+            "De pocket is terug. Blijf daar.",
             "Het herstel is schoon. Houd precies dit gevoel.",
             "Thuisgebracht. Blijf daar een minuut."
           ]
@@ -1483,30 +1402,8 @@
         "recovery_confirmed": {
           "encouragement": [
             "De groove is terug.",
-            "Lock tussen bas en kick: houd vast.",
+            "Terug op de klik. Houd vast.",
             "Terug in de pocket. Blijf."
-          ]
-        },
-        "fatigue": {
-          "encouragement": [
-            "De noten worden onnauwkeuriger bij één tempo. Even pauze en dan weer erin.",
-            "De missers nemen toe bij dit tempo. Bas 60 seconden neer.",
-            "De noten glippen weg bij hetzelfde tempo. Korte pauze en kom dan terug.",
-            "Wil je even pauze? Neem die en ga dan verder.",
-            "De nauwkeurigheid zakt bij één tempo. Korte pauze en ga dan verder.",
-            "Lange reeks in één tempo. Korte pauze en ga dan verder.",
-            "De scores zakken bij dit tempo. Even pauze.",
-            "Neem 30 seconden als je die wilt en ga dan weer aan de slag."
-          ],
-          "correction": [
-            "De nauwkeurigheid blijft dalen bij dit tempo: stop, 90 seconden pauze en kijk dan opnieuw.",
-            "De scores liggen onder je beste niveau: bas een minuut neer en kom dan terug.",
-            "Stop nu. De missers blijven oplopen bij hetzelfde tempo.",
-            "De missers blijven oplopen bij één tempo. Leg de bas neer, twee minuten pauze.",
-            "Echte rust: bas op de standaard, even rondlopen.",
-            "De nauwkeurigheid blijft dalen. Minstens 90 seconden en kijk dan opnieuw.",
-            "Harde stop. Twee minuten weg van de bas voordat je verdergaat.",
-            "Neem nu een echte pauze, en stop als iets pijn doet."
           ]
         },
         "tempo_milestone": {
@@ -1518,13 +1415,13 @@
             "Parkeer op {bpmLow} BPM. De volgende sprong komt na een schone minuut.",
             "{bpmLow} BPM gehaald: bouw nu een paar schone maten op voordat je hoger gaat.",
             "{bpmLow}-{bpmHigh} BPM is gloednieuw. Houd het vast tot het makkelijk voelt.",
-            "Verdien {bpmLow} BPM voordat je meer najaagt. Blijf vlak."
+            "Verdien {bpmLow} BPM voordat je meer najaagt. Blijf op dit tempo."
           ]
         },
         "check_in": {
           "neutral": [
             "Lange tijd op de bas: lijn, groove, iets specifieks?",
-            "Meer dan vijf minuten vastgelockt met de kick. Wil je ergens op inzoomen?",
+            "Meer dan vijf minuten bezig. Wil je ergens op inzoomen?",
             "Je zat diep in de pocket. Wat is de volgende stap?",
             "Er loopt een degelijke reeks. Wil je scherpere feedback op een bepaald deel?",
             "Je bent al een tijd bezig. Walking line? Grondtonen? Vertel me waar ik op moet luisteren.",
@@ -1535,7 +1432,7 @@
         },
         "ramp_complete": {
           "neutral": [
-            "Ramp klaar: {startBpm} tot {endBpm}. De lock tussen bas en kick hield de klim vol.",
+            "Ramp klaar: {startBpm} tot {endBpm}.",
             "{endBpm} BPM gehaald. Je tokkelde de ramp vanaf {startBpm} door.",
             "Doel bereikt: {endBpm} BPM. Ramp vanaf {startBpm} afgerond: de groove bleef.",
             "{endBpm} BPM bereikt. Stevige ramp vanaf {startBpm} op de bas."
@@ -1569,8 +1466,8 @@
         },
         "muddy_hits": {
           "neutral": [
-            "Je raakt elke noot, maar het signaal is zacht: ga dieper in met je tokkelhand.",
-            "Goede dekking, maar de aanslag is stil. Meer vingerdruk op elke getokkelde noot.",
+            "Je raakt elke noot, maar het signaal is zacht. Probeer iets steviger te tokkelen.",
+            "Goede dekking, maar de noten komen zacht door. Tokkel elke noot iets steviger.",
             "Elke tel is er, alleen zacht. Probeer steviger te tokkelen.",
             "De tellen landen, maar de transiënt is zwak: zet je steviger op de snaar."
           ]
@@ -1594,7 +1491,7 @@
         "ic_spacing_drift": {
           "neutral": [
             "Je getokkel landt goed op de tel, maar de ruimte tussen de noten blijft verschuiven. Probeer de onderverdelingen hardop te tellen terwijl je speelt.",
-            "De plaatsing op de tel zit goed, maar de ruimte tussen de getokkelde noten is ongelijk. Tik met je voet op elke onderverdeling om de ruimte vast te zetten.",
+            "De plaatsing op de tel zit goed, maar de ruimte tussen de getokkelde noten is ongelijk. Tel elke onderverdeling om de ruimte tussen de noten vast te zetten.",
             "Steeds op de tel, maar de ruimte tussen de noten dwaalt. Tel de onderverdelingen hardop: laat je stem het raster bepalen.",
             "Goede plaatsing op de tel, maar de ruimte tussen de getokkelde noten drijft weg. Vertraag de lijn tot de tussenruimtes gelijk voelen en ga dan weer sneller."
           ]
@@ -1648,11 +1545,11 @@
         "session_start_cold": {
           "neutral": [
             "Ik ben klaar wanneer jij het bent. Ik volg je vanaf je eerste noot.",
-            "Warm je handen op en speel wanneer je wilt: ik begin te luisteren.",
+            "Kom rustig op gang en speel wanneer je wilt: ik begin te luisteren.",
             "Zit lekker achter de toetsen en begin wanneer je er klaar voor bent.",
-            "Fijn dat je er bent. Begin wanneer de handen los voelen.",
+            "Fijn dat je er bent. Begin wanneer je er klaar voor bent.",
             "Wanneer je klaar bent: speel en ik begin je timing op te pikken.",
-            "Geen haast. Laat de handen warm worden en begin wanneer je er klaar voor bent.",
+            "Geen haast. Zit rustig achter de toetsen en begin wanneer je er klaar voor bent.",
             "Ik ben klaar wanneer jij het bent. Ik volg vanaf de eerste toets.",
             "Kom tot rust en begin wanneer je wilt: ik luister."
           ]
@@ -1671,81 +1568,81 @@
         },
         "accuracy_drop": {
           "correction": [
-            "De handen drijven uit elkaar. Zet eerst de linkerhand vast op de klik.",
-            "De slagen raken verspreid. Vertraag: eerst de linkerhand alleen, voeg dan de rechter toe.",
-            "Een maat lang alleen de linkerhand op de klik en neem dan de rechterhand erbij.",
-            "Stop met beide handen. Speel vier tellen lang de klik met alleen de linker en leg dan de rechter eroverheen.",
-            "Trek terug naar één noot per klik met de linkerhand en bouw het stuk dan weer op.",
-            "Zet het tempo omlaag en speel de handen apart voordat je ze samenvoegt.",
-            "Pauzeer en adem. Vind de klik en begin opnieuw.",
+            "De noten drijven weg van de klik. Zet eerst de baknoten vast op de klik.",
+            "De slagen raken verspreid. Vertraag: eerst de baslijn alleen, voeg dan de melodie toe.",
+            "Een maat lang alleen de baknoten op de klik en neem dan de melodie erbij.",
+            "Stop. Speel vier tellen lang alleen de baknoten op de klik en leg dan de melodie eroverheen.",
+            "Trek terug naar één baknoot per klik en bouw het stuk dan weer op.",
+            "Zet het tempo omlaag en speel elk deel apart voordat je ze samenvoegt.",
+            "Pauzeer een maat. Vind de klik en begin opnieuw.",
             "Zet het vijf BPM langzamer en speel het schoon."
           ]
         },
         "rushing_trend": {
           "neutral": [
-            "Je handen komen voor de klik. Laat hem naar je toe komen.",
+            "Je noten komen voor de klik. Laat hem naar je toe komen.",
             "Je zit een tikje voor: hoor de klik en laat dan het akkoord vallen.",
-            "De rechterhand loopt voor. Zit verder achter in elke tel."
+            "Je loopt voor op de klik. Plaats elke noot iets later in de tel."
           ],
           "correction": [
-            "De rechterhand loopt voor op de linker: laat de baknoot precies op de klik landen.",
-            "Haasten: zak dieper in de toetsen en laat de klik elke noot trekken.",
+            "Je valt voor de klik: laat de baknoot precies erop landen.",
+            "Haasten. Wacht op de klik en laat hem elke noot trekken.",
             "Tel de tussenslagen: zet elke noot waar de klik valt, niet ervoor.",
             "Zet het tempo vijf BPM lager en laat de klik elke noot uit je trekken.",
             "Pauzeer een maat. Hoor de klik en kom dan binnen op tel 1.",
-            "Laat je handen op je schoot zakken, adem in en begin dan opnieuw te spelen.",
-            "De rechterhand racet. Speel eerst een maat lang alleen de linkerhand op de klik.",
+            "Stop een maat, luister naar de klik en begin dan opnieuw te spelen.",
+            "Je racet voor de klik uit. Speel eerst een maat lang alleen de baknoten mee.",
             "Probeer het metronoom niet te duwen. Laat het je een hele maat lang trekken."
           ]
         },
         "dragging_trend": {
           "neutral": [
-            "Je handen landen achter de klik. Breng ze naar voren.",
+            "Je noten landen achter de klik. Breng ze naar voren.",
             "Je zit laat: begin het akkoord een fractie eerder.",
-            "De linkerhand blijft achter. Mik op de voorkant van de tel."
+            "Je blijft achter de klik. Mik op de voorkant van de tel."
           ],
           "correction": [
-            "De linkerhand blijft achter: ga voorop met de bas, niet met de melodie.",
-            "Gesleep: leid de downbeat met de linkerhand, wacht niet op de klik.",
+            "Je blijft achter: ga voorop met de bas, niet met de melodie.",
+            "Gesleep: leid de downbeat met de baknoot, wacht niet op de klik.",
             "Ga voorop met de aanslag: ontmoet de klik op de voorkant van elke noot.",
             "Elke noot landt laat. Mik op de voorste rand van elke klik.",
             "Zet het tempo omlaag en speel met meer lift. Het gesleep verdwijnt zodra het makkelijk voelt.",
             "Stel je voor dat de klik een haartje eerder komt dan hij doet, en ontmoet dat.",
-            "Stop, adem in en kom dan binnen met een lichte duw naar voren.",
+            "Stop, tel een maat en kom dan binnen met een lichte duw naar voren.",
             "De noten vallen achter de klik. Mik elke noot een fractie eerder."
           ]
         },
         "personal_best_streak": {
           "encouragement": [
-            "Handen vastgelockt. Blijf.",
-            "Beide handen synchroon.",
+            "Vastgelockt op de klik. Blijf.",
+            "Synchroon met de klik.",
             "De reeks loopt: blijf daar.",
-            "De vergrendeling van twee handen is schoon. Houd vast.",
+            "Schone vergrendeling op de klik. Houd vast.",
             "Ja. Verander niets.",
-            "Links en rechts praten met elkaar. Ga door.",
-            "Strak. Blijf hierin zitten.",
-            "Ogen dicht. Ga door."
+            "Precies met de klik. Ga door.",
+            "Strak. Blijf erbij.",
+            "Lange schone reeks. Ga door."
           ]
         },
         "new_band_locked": {
           "encouragement": [
-            "{bpmLow}–{bpmHigh} BPM-band volgehouden: beide handen vastgelockt op de klik.",
-            "De pocket van de handsynchronisatie houdt stand op {bpmLow}–{bpmHigh} BPM.",
+            "{bpmLow}–{bpmHigh} BPM-band volgehouden: vastgelockt op de klik.",
+            "De pocket houdt stand op {bpmLow}–{bpmHigh} BPM op de toetsen.",
             "Volgehouden op {bpmLow}–{bpmHigh} BPM: nieuwe vloer voor deze voicing.",
-            "{bpmLow}–{bpmHigh} BPM schoon vastgehouden. Beide handen zijn gezet.",
+            "{bpmLow}–{bpmHigh} BPM schoon vastgehouden. Het stuk ligt stabiel.",
             "Vastgelockt op {bpmLow}–{bpmHigh} BPM. Nieuwe basis voor dit stuk.",
             "{bpmLow}–{bpmHigh} BPM is van jou. Zak er niet onder.",
-            "Synchronisatie van twee handen stabiel op {bpmLow}–{bpmHigh} BPM.",
+            "Timing stabiel op {bpmLow}–{bpmHigh} BPM.",
             "Pocket een hele minuut volgehouden op {bpmLow}–{bpmHigh} BPM."
           ]
         },
         "recovery": {
           "encouragement": [
-            "Handen weer synchroon. Houd het vast.",
-            "De vergrendeling van twee handen is terug. Verander niets.",
+            "Weer synchroon met de klik. Houd het vast.",
+            "De vergrendeling is terug. Verander niets.",
             "Hersteld: houd het gelijkmatig.",
-            "Je ving de drift op. Blijf hierin zitten.",
-            "Links en rechts weer synchroon. Blijf daar.",
+            "Je ving de drift op. Blijf erbij.",
+            "Weer synchroon met de klik. Blijf daar.",
             "Terug van de dip. Verander niets.",
             "Pocket hersteld. Houd precies dit gevoel vast.",
             "Thuisgebracht. Blijf daar een minuut."
@@ -1754,42 +1651,20 @@
         "recovery_confirmed": {
           "encouragement": [
             "De aanslag is weer schoon.",
-            "Handen weer synchroon. Houd het vast.",
+            "Terug op de klik. Houd het vast.",
             "Terug op de toetsen. Blijf."
-          ]
-        },
-        "fatigue": {
-          "encouragement": [
-            "De nauwkeurigheid zakt bij dit tempo. Korte pauze en ga dan weer verder.",
-            "Wil je een korte pauze? Stap even weg van de toetsen.",
-            "Er sluipen missers in bij dit tempo: 60 seconden weg van de toetsen.",
-            "De noten worden onnauwkeuriger bij één tempo. Even pauze en dan hervatten.",
-            "De missers nemen toe bij dit tempo. Even pauze.",
-            "Je zit al een tijdje aan de toetsen. Korte pauze en speel dan.",
-            "Een pauze van 30 seconden is een optie, en ga dan weer verder.",
-            "De nauwkeurigheid zakt bij één tempo. Pauzeer even en speel dan door."
-          ],
-          "correction": [
-            "De nauwkeurigheid blijft dalen bij dit tempo: stop, 90 seconden weg van de toetsen.",
-            "De scores liggen onder je beste niveau: ga een minuut van de pianokruk af en keer dan terug.",
-            "De scores blijven zakken bij dit tempo. Stop, rust uit en begin opnieuw.",
-            "De missers blijven oplopen bij één tempo. Twee minuten weg van de toetsen.",
-            "Echte rust: sta op, loop rond en kom dan terug.",
-            "De nauwkeurigheid blijft dalen. Minstens 90 seconden en controleer dan opnieuw.",
-            "Harde stop. Twee minuten weg van de toetsen voordat je verder gaat.",
-            "Neem nu een echte pauze, en stop als iets pijn doet."
           ]
         },
         "tempo_milestone": {
           "encouragement": [
-            "Op {bpmLow} BPM: zorg dat de linkerhand rotsvast is voordat je klimt.",
-            "{bpmLow} BPM-mijlpaal. Blijf hier tot beide handen onafhankelijk zijn.",
-            "Nieuwe band: {bpmLow}-{bpmHigh}. Eerst de handen apart en dan samen.",
-            "{bpmLow} BPM is vers. Blijf vlak tot beide handen onafhankelijk zijn.",
+            "Op {bpmLow} BPM: zorg dat de baknoten rotsvast zijn voordat je klimt.",
+            "{bpmLow} BPM-mijlpaal. Blijf hier even voordat je klimt.",
+            "Nieuwe band: {bpmLow}-{bpmHigh}. Eerst elk deel apart en dan samen.",
+            "{bpmLow} BPM is nieuw. Blijf op dit tempo tot beide delen samen klinken.",
             "Parkeer op {bpmLow} BPM. De volgende sprong komt na een schone minuut.",
             "{bpmLow} BPM geraakt: bouw nu een paar schone maten op voordat je hoger gaat.",
             "{bpmLow}-{bpmHigh} BPM is gloednieuw. Houd het vast tot het makkelijk voelt.",
-            "Verdien {bpmLow} BPM voordat je meer najaagt. Blijf vlak."
+            "Verdien {bpmLow} BPM voordat je meer najaagt. Blijf op dit tempo."
           ]
         },
         "check_in": {
@@ -1806,9 +1681,9 @@
         },
         "ramp_complete": {
           "neutral": [
-            "Ramp klaar: {startBpm} naar {endBpm} op de toetsen. Beide handen hielden de klim vol.",
+            "Ramp klaar: {startBpm} naar {endBpm} op de toetsen.",
             "{endBpm} BPM gehaald. Je speelde de ramp door vanaf {startBpm}.",
-            "Doel bereikt: {endBpm} BPM. Ramp vanaf {startBpm} voltooid: de handen bleven vastgelockt.",
+            "Doel bereikt: {endBpm} BPM. Ramp vanaf {startBpm} voltooid.",
             "{endBpm} BPM bereikt. Goede ramp vanaf {startBpm} op de toetsen."
           ]
         },
@@ -1829,7 +1704,7 @@
         "pace_coaching": {
           "neutral": [
             "Plafond op de toetsen bij {bpm}: {attemptCount} pogingen. Twee sessies op {suggestedBpm} om het te verankeren.",
-            "{attemptCount} pogingen op {bpm} en de handen komen niet tot rust. Parkeer op {suggestedBpm} en speel het erin."
+            "{attemptCount} sessies rond {bpm} BPM scoorden laag. Parkeer op {suggestedBpm} en speel het erin."
           ]
         },
         "grid_lost": {
@@ -1840,7 +1715,7 @@
         },
         "muddy_hits": {
           "neutral": [
-            "De tellen zijn er allemaal, maar de aanslag is zacht: probeer meer bewust vingergewicht.",
+            "De tellen zijn er allemaal, maar de noten komen zacht door. Probeer ze iets steviger te spelen.",
             "Goede dekking, maar de toetsaanslagen zijn zacht. Duw met meer intentie in de toetsen.",
             "Elke tel landt, alleen zacht. Leg meer gewicht in elke toetsaanslag.",
             "Je raakt elke noot, maar het signaal is zwak: verhoog de velocity door de toetsbodem heen."
@@ -1850,7 +1725,7 @@
           "neutral": [
             "Je spel dreef weg van de klik. Pauzeer en kom weer binnen op de downbeat.",
             "De rastervolging viel weg: laat de klik een maat doorlopen en kom dan weer binnen.",
-            "Daar ging je van het tempo af. Til je handen op, vind de pols en kom weer binnen.",
+            "Daar ging je van het tempo af. Stop, vind de pols en kom weer binnen.",
             "De frase dwaalde van het raster af. Neem een tel en zet je weer vast op de klik."
           ]
         },
@@ -1865,7 +1740,7 @@
         "ic_spacing_drift": {
           "neutral": [
             "De plaatsing van je noten is stevig, maar de ruimte tussen de toetsaanslagen blijft dwalen. Probeer de onderverdelingen hardop te tellen terwijl je speelt.",
-            "Goed op de tel, maar de afstand tussen de noten is ongelijk. Tik met je voet op elke onderverdeling om de afstand tussen de toetsaanslagen vast te zetten.",
+            "Goed op de tel, maar de afstand tussen de noten is ongelijk. Tel elke onderverdeling om de afstand tussen de noten vast te zetten.",
             "De plaatsing op de tel klopt, maar de ruimte tussen de noten verschuift. Tel de onderverdelingen hardop en laat je stem de ruimtes gelijk houden.",
             "Goede plaatsing op de tel, maar de afstand tussen de noten drijft weg. Vertraag de passage tot de ruimtes gelijk voelen en bouw dan weer snelheid op."
           ]
@@ -1903,7 +1778,7 @@
         "boundary_signal_b": {
           "neutral": [
             "De pauze sloot dat segment af: {score}% op {bpm} BPM.",
-            "Je handen waren lang genoeg van de toetsen om het af te sluiten: {score}% op {bpm} BPM.",
+            "Je stopte lang genoeg om het af te sluiten: {score}% op {bpm} BPM.",
             "{score}% op {bpm} BPM vastgelegd voor dat stuk."
           ]
         },
@@ -1975,8 +1850,8 @@
         },
         "rushing": {
           "neutral": [
-            "Je leunt een beetje in de tel. Probeer hem naar je toe te laten komen.",
-            "Je komt iets te vroeg. Leun achterover en laat de pols ademen.",
+            "Je loopt een beetje voor op de tel. Probeer hem naar je toe te laten komen.",
+            "Je komt iets te vroeg. Wacht op de klik en laat de pols ademen.",
             "Het tempo duwt vooruit. Neem de aanslag iets terug.",
             "Je loopt voor op de tel. Probeer erachter te blijven.",
             "Er sluipt wat haast in. Vertraag je aanslag, niet je tempo."

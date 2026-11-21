@@ -18,7 +18,7 @@ import { __resetAskStoreForTests } from "../containers/coach/askStore";
 
 type Evaluation = Parameters<typeof useToolCoach>[0]["evaluation"];
 
-function mount() {
+function mount(opts: { active?: boolean } = {}) {
   const evaluation = { enabled: false, toggle: vi.fn(), setListening: vi.fn(async () => {}), selectedDevice: null } as unknown as Evaluation;
   return renderHook(() => {
     const history = usePracticeHistoryState({ bpm: 100, isPlaying: false });
@@ -38,7 +38,7 @@ function mount() {
       hushed: false,
       instrumentLabel: "electric guitar",
       vocab: "electric-guitar",
-      active: history.active,
+      active: opts.active ?? history.active,
       startedAt: history.startedAt,
       playBpmRef: history.playBpmRef,
       segmentReportsRef: history.segmentReportsRef,
@@ -98,5 +98,71 @@ describe("a chip's spoken answer, in the reveal queue", () => {
     // The tip's audio starts: now it shows.
     act(() => started!({ payload: null }));
     expect(hook.result.current.messages.find((m) => m.id === "tip-1")?.pending).toBe(false);
+  });
+
+  it("the chip's speech starting and ending commits nothing: its id is not a feed line (review pol2 L2)", async () => {
+    const hook = mount();
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const started = mockListen.mock.calls.filter(([e]) => e === "tts-speech-started").at(-1)?.[1] as (e: {
+      payload: null;
+    }) => void;
+    act(() => {
+      hook.result.current.handleChipAction({
+        kind: "answer",
+        chip: { id: "c", label: "What is a groove?", answer: "Where the notes sit." },
+      });
+    });
+    expect(speeches).toHaveLength(1);
+    const before = hook.result.current.messages;
+    act(() => started({ payload: null }));
+    expect(hook.result.current.messages).toBe(before);
+    // The voice ends (or Start cuts it at the count-in): still nothing.
+    await act(async () => {
+      speeches[0]();
+      await Promise.resolve();
+    });
+    expect(hook.result.current.messages).toBe(before);
+  });
+
+  it("the drill's tempo line is spoken through the queue too: its start does not reveal the line behind it (review pol2 L3)", async () => {
+    const hook = mount({ active: true });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const started = mockListen.mock.calls.filter(([e]) => e === "tts-speech-started").at(-1)?.[1] as (e: {
+      payload: null;
+    }) => void;
+    const adaptive = mockListen.mock.calls.filter(([e]) => e === "adaptive-eval").at(-1)?.[1] as (e: {
+      payload: unknown;
+    }) => void;
+    expect(adaptive).toBeDefined();
+    act(() =>
+      adaptive({
+        payload: {
+          currentBpm: 100,
+          newBpm: 104,
+          startBpm: 90,
+          targetBpm: 120,
+          accuracyPct: 92,
+          aggressiveness: "normal",
+          currentStep: 2,
+          decision: "up",
+        },
+      }),
+    );
+    expect(speeches).toHaveLength(1);
+    const tip: FeedMessage = { id: "tip-2", type: "coach-tip", content: "Even the eighths.", timestamp: 1, pending: true };
+    act(() => {
+      hook.result.current.setMessages((prev) => [...prev, tip]);
+      hook.result.current.speakAndReveal("tip-2", tip.content, "normal");
+    });
+    expect(speeches).toHaveLength(2);
+    // The tempo line's audio starts: the tip still waits for its own.
+    act(() => started({ payload: null }));
+    expect(hook.result.current.messages.find((m) => m.id === "tip-2")?.pending).toBe(true);
+    act(() => started({ payload: null }));
+    expect(hook.result.current.messages.find((m) => m.id === "tip-2")?.pending).toBe(false);
   });
 });

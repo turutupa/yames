@@ -1,31 +1,56 @@
 <#
-  One gate of the coach build in C:\yt-coach\wt, on the RTX (Windows 11 ARM64). Started by
-  rtx-job.sh (WSL) through jobq; hidden, BelowNormal.
-    -Step check     read-only: tools, versions, HEAD, node_modules, browsers
-    -Step tsc       tsc --noEmit
-    -Step vitest    vitest run (the whole suite)
-    -Step build     npm run build (tsc + vite build)
-    -Step rust-lib  node scripts\rust-test.mjs --lib --no-default-features (= npm run test:rust, the Windows way)
-  -Sha: refuse unless C:\yt-coach\wt's HEAD starts with it (a job runs on the commit it was given).
-  Log: C:\yt-coach\logs\s6\<step>-<sha8>.log; the output's last line is PASS/FAIL with the minutes.
+  One gate of the coach build in C:\yt-coach\repo (the coach's own clone), on the RTX (Windows 11
+  ARM64). Started by rtx-job.sh (WSL) through jobq; hidden, BelowNormal.
+    -Step check        read-only: tools, versions, HEAD, node_modules, browsers
+    -Step tsc          tsc --noEmit
+    -Step vitest       vitest run (the whole suite, 6 workers)
+    -Step build        npm run build (tsc + vite build)
+    -Step paths-check  npm run paths -- check
+    -Step layout       Playwright, headless Chromium from C:\yt-coach\pw, 2 workers. -Extra: spec names
+                       ("ask" = tests/layout/ask.spec.ts) and/or "--shard i/n"; none = the whole suite
+    -Step rust-lib     node scripts\rust-test.mjs --lib --no-default-features (= npm run test:rust, the Windows way)
+  -Sha: the commit the job was given. If HEAD is not it, it is checked out (detached) when the clone has
+  it and no changes to tracked files; otherwise the gate refuses (run a sync first).
+  Log: C:\yt-coach\logs\gates\<step>-<sha8>[-<time>].log; the output's last line is PASS/FAIL with the minutes.
+  Temp, npm's cache and the browsers live under C:\yt-coach\ (nothing in the profile).
   Toolchain set-up for Rust copied from the relay's yames-coach-test.ps1 (vcvarsarm64, clang-cl,
   LLVM's libclang, Ninja, CARGO_TARGET_DIR=C:\yt-coach\target).
 #>
 param(
-  [Parameter(Mandatory = $true)][ValidateSet("check", "tsc", "vitest", "build", "rust-lib")][string]$Step,
+  [Parameter(Mandatory = $true)][ValidateSet("check", "tsc", "vitest", "build", "paths-check", "layout", "rust-lib")][string]$Step,
   [string]$Sha = "",
-  [string]$Wt = "C:\yt-coach\wt",
+  [string]$Extra = "",
+  [string]$Wt = "C:\yt-coach\repo",
   [string]$LlvmBin = "C:\Program Files\LLVM\bin"
 )
 $ErrorActionPreference = "Continue"
 try { (Get-Process -Id $PID).PriorityClass = "BelowNormal" } catch {}
 $env:PATH = [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [Environment]::GetEnvironmentVariable("Path", "User")
-$logs = "C:\yt-coach\logs\s6"
-New-Item -ItemType Directory -Force -Path $logs | Out-Null
+$logs = "C:\yt-coach\logs\gates"
+$tmp = "C:\yt-coach\tmp"
+New-Item -ItemType Directory -Force -Path $logs, $tmp | Out-Null
+$env:TEMP = $tmp; $env:TMP = $tmp
+$env:npm_config_cache = "C:\yt-coach\npm-cache"
+$env:PLAYWRIGHT_BROWSERS_PATH = "C:\yt-coach\pw"
+# plain logs: vitest's summary lines carry colour codes otherwise, and the PASS/FAIL line could not quote them
+$env:NO_COLOR = "1"; $env:FORCE_COLOR = "0"
 Set-Location $Wt
-$head = (cmd /c "git rev-parse HEAD 2>&1").Trim()
-$log = Join-Path $logs ("{0}-{1}.log" -f $Step, $head.Substring(0, [Math]::Min(8, $head.Length)))
 $t0 = Get-Date
+$moved = ""
+if ($Sha) {
+  $head = (cmd /c "git rev-parse HEAD 2>&1").Trim()
+  if (-not $head.StartsWith($Sha)) {
+    $full = "$(cmd /c "git rev-parse --verify --quiet `"$Sha^{commit}`" 2>nul")".Trim()
+    $dirty = (cmd /c "git status --porcelain --untracked-files=no 2>&1") -join " | "
+    if ($full -and -not $dirty.Trim()) {
+      cmd /c "git checkout --quiet --detach $full 2>&1" | Out-Null
+      $moved = " (checked out from $($head.Substring(0, [Math]::Min(8, $head.Length))))"
+    }
+  }
+}
+$head = (cmd /c "git rev-parse HEAD 2>&1").Trim()
+$suffix = if ($Step -eq "layout") { "-{0:HHmmss}" -f (Get-Date) } else { "" }
+$log = Join-Path $logs ("{0}-{1}{2}.log" -f $Step, $head.Substring(0, [Math]::Min(8, $head.Length)), $suffix)
 function Done($ok, $m) {
   $mins = [Math]::Round(((Get-Date) - $t0).TotalMinutes, 1)
   $line = if ($ok) { "PASS $Step $head ($m; $mins min)" } else { "FAIL $Step $head ($m; $mins min)" }
@@ -41,13 +66,13 @@ function Run($cmdline) {
 function Grep($pattern, $n) {
   Select-String -CaseSensitive -Path $log -Pattern $pattern | Select-Object -Last $n | ForEach-Object { $_.Line }
 }
-Set-Content -Path $log -Value ("[{0:HH:mm:ss}] {1} at {2} in {3}" -f (Get-Date), $Step, $head, $Wt)
-if ($Sha -and -not $head.StartsWith($Sha)) { Done $false "HEAD is not ${Sha}; run sync first" }
+Set-Content -Path $log -Value ("[{0:HH:mm:ss}] {1} {2} at {3}{4} in {5}" -f (Get-Date), $Step, $Extra, $head, $moved, $Wt)
+if ($Sha -and -not $head.StartsWith($Sha)) { Done $false "HEAD is not $Sha and it cannot be checked out here; run sync first" }
 
 $nm = Join-Path $Wt "node_modules"
-if ($Step -in "tsc", "vitest", "build") {
+if ($Step -in "tsc", "vitest", "build", "paths-check", "layout") {
   if (-not (Get-Command node -ErrorAction SilentlyContinue)) { Done $false "node is not on PATH" }
-  if (-not (Test-Path $nm)) { Done $false "no node_modules in $Wt (nothing installed; this leg may not install)" }
+  if (-not (Test-Path $nm)) { Done $false "no node_modules in $Wt (rtx-setup.ps1 npm-install)" }
 }
 
 switch ($Step) {
@@ -63,7 +88,7 @@ switch ($Step) {
     Write-Output ("libclang: " + (Test-Path "$LlvmBin\libclang.dll"))
     Write-Output ("node_modules: " + (Test-Path $nm))
     Write-Output ("VULKAN_SDK (machine/user): " + [Environment]::GetEnvironmentVariable("VULKAN_SDK", "Machine") + " / " + [Environment]::GetEnvironmentVariable("VULKAN_SDK", "User"))
-    $pw = Join-Path ([Environment]::GetFolderPath("LocalApplicationData")) "ms-playwright"
+    $pw = $env:PLAYWRIGHT_BROWSERS_PATH
     Write-Output ("playwright browsers ($pw): " + $(if (Test-Path $pw) { (Get-ChildItem $pw -Name) -join ", " } else { "none" }))
     Write-Output ("USERPROFILE=" + $env:USERPROFILE + "  profile=" + [Environment]::GetFolderPath("UserProfile"))
     Write-Output ("free RAM MB: " + [int]((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1024))
@@ -75,15 +100,41 @@ switch ($Step) {
     Done ($code -eq 0) "exit $code"
   }
   "vitest" {
-    $code = Run "node node_modules\vitest\vitest.mjs run"
+    $code = Run "node node_modules\vitest\vitest.mjs run --maxWorkers=6"
     Grep "^\s*(Test Files|Tests|Duration)\s" 3
     Grep "FAIL " 20
+    # a run that rewrote tracked files (snapshots) would make the next sync refuse: say so here
+    $after = (cmd /c "git status --porcelain --untracked-files=no 2>&1") -join " | "
+    if ($after.Trim()) { Write-Output "tracked files changed by the run: [$after]" }
     Done ($code -eq 0) ("exit $code; " + ((Grep "^\s*Tests\s" 1) -join "").Trim())
   }
   "build" {
     $code = Run "npm run build"
     Grep "error|built in" 20
     Done ($code -eq 0) "exit $code"
+  }
+  "paths-check" {
+    $code = Run "node scripts\paths.mjs check"
+    Get-Content $log -Tail 8
+    Done ($code -eq 0) "exit $code"
+  }
+  "layout" {
+    if (-not (Test-Path $env:PLAYWRIGHT_BROWSERS_PATH)) { Done $false "no browsers in $env:PLAYWRIGHT_BROWSERS_PATH (rtx-setup.ps1 pw-install)" }
+    $files = @(); $opts = @()
+    $words = @($Extra -split "\s+" | Where-Object { $_ })
+    for ($i = 0; $i -lt $words.Count; $i++) {
+      $w = $words[$i]
+      if ($w -eq "--shard") { $opts += "--shard=$($words[$i + 1])"; $i++ }
+      elseif ($w -like "--*") { $opts += $w }
+      elseif ($w -match '^[A-Za-z0-9._-]+$' -and -not $w.EndsWith(".ts")) { $files += "tests/layout/$w.spec.ts" }
+      else { $files += $w }
+    }
+    foreach ($f in $files) { if (-not (Test-Path (Join-Path $Wt $f))) { Done $false "no spec $f" } }
+    $code = Run ("node node_modules\@playwright\test\cli.js test " + ($files -join " ") + " " + ($opts -join " ") + " --workers=2 --reporter=list")
+    Grep "^\s+\d+ (passed|failed|flaky|skipped|did not run)" 6
+    Grep "^\s+\d+\) |Error:" 20
+    $sum = ((Grep "^\s+\d+ (passed|failed|flaky)" 3) | ForEach-Object { $_.Trim() }) -join ", "
+    Done ($code -eq 0) "exit $code; $sum"
   }
   "rust-lib" {
     $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
