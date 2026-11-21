@@ -116,7 +116,10 @@
         "guitar": "Guitar",
         "bass": "Bass",
         "savedGuitar": "Đã lưu: guitar. Các công cụ vẫn nghe theo guitar điện như trước; lời nhắc luyện tập của bạn và huấn luyện viên giờ gọi tên guitar.",
-        "savedBass": "Đã lưu: bass. Các công cụ nghe theo bass; huấn luyện viên, lời nhắc, dây đàn và ban nhạc trong Jam cùng bản demo của buổi tập đều theo đó. Lộ trình vẫn được viết cho guitar, và Hôm nay cùng Lộ trình có ghi chú điều này."
+        "savedBass": "Đã lưu: bass. Các công cụ nghe theo bass; huấn luyện viên, lời nhắc, dây đàn và ban nhạc trong Jam cùng bản demo của buổi tập đều theo đó. Lộ trình vẫn được viết cho guitar, và Hôm nay cùng Lộ trình có ghi chú điều này.",
+        "notNow": "Để sau",
+        "notNowHidden": "Ở Hôm nay sẽ không hỏi trong bảy ngày, rồi hỏi thêm một lần nữa. Cài đặt → Huấn luyện viên → Nhắc luyện tập cũng hỏi câu này.",
+        "notNowForGood": "Ở Hôm nay sẽ không hỏi lại nữa. Cài đặt → Huấn luyện viên → Nhắc luyện tập vẫn hỏi câu này."
       }
     }
   }

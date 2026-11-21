@@ -116,7 +116,10 @@
         "guitar": "Guitarra",
         "bass": "Baixo",
         "savedGuitar": "Salvo: guitarra. As ferramentas continuam ouvindo uma guitarra elétrica, como antes; seu lembrete e o coach agora a mencionam.",
-        "savedBass": "Salvo: baixo. As ferramentas ouvem um baixo; o coach, seu lembrete, as cordas e a banda do Jam e as demos da sessão acompanham essa escolha. As Trilhas continuam escritas para guitarra, e Hoje e Trilhas avisam isso."
+        "savedBass": "Salvo: baixo. As ferramentas ouvem um baixo; o coach, seu lembrete, as cordas e a banda do Jam e as demos da sessão acompanham essa escolha. As Trilhas continuam escritas para guitarra, e Hoje e Trilhas avisam isso.",
+        "notNow": "Agora não",
+        "notNowHidden": "Não perguntamos aqui por sete dias, e depois mais uma vez. Configurações → Coach → Lembrete de prática também pergunta.",
+        "notNowForGood": "Não perguntamos mais aqui. Configurações → Coach → Lembrete de prática continua perguntando."
       }
     }
   }

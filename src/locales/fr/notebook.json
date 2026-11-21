@@ -116,7 +116,10 @@
         "guitar": "Guitare",
         "bass": "Basse",
         "savedGuitar": "Enregistré : guitare. Les outils écoutent toujours une guitare électrique, comme avant ; ton rappel et le coach la nomment désormais.",
-        "savedBass": "Enregistré : basse. Les outils écoutent une basse ; le coach, ton rappel, les cordes et le groupe du Jam et les démos de la séance s'y adaptent. Les Parcours restent écrits pour la guitare, et Aujourd'hui et Parcours le signalent."
+        "savedBass": "Enregistré : basse. Les outils écoutent une basse ; le coach, ton rappel, les cordes et le groupe du Jam et les démos de la séance s'y adaptent. Les Parcours restent écrits pour la guitare, et Aujourd'hui et Parcours le signalent.",
+        "notNow": "Pas maintenant",
+        "notNowHidden": "Pas redemandé ici pendant sept jours, puis encore une fois. Réglages → Coach → Rappel de pratique le demande aussi.",
+        "notNowForGood": "Ce n'est plus demandé ici. Réglages → Coach → Rappel de pratique le demande toujours."
       }
     }
   }
