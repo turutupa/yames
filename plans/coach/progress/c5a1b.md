@@ -33,6 +33,33 @@
 - The Jam button's press is the press (no proposal in between); a typed command, the chip and the model get the
   proposal.
 
-## Status
+- `make_finisher` is offered on Jam and Today only (Today: by name). A jam not in the library (a draft) is refused.
+- A finisher at twenty minutes replaces the planner's own last block whatever it was (finisher over the band,
+  review, edge, band), also after a break. The recap's next Session gets today's finisher too.
+- The runner plays the stored jam by id; deleted mid-plan, it falls back to the library's first jam (as a plain
+  jam block does).
+- Command lines: whole lines only. The second reader flagged the bare "finish with this" forms in several languages
+  as readable as "end the Session"; they only ever give a proposal (one press). Left; named.
+- The parity regeneration also wrote 1833 lines into `src/test/parity/locale-keys.en.json` (every key added on
+  `coach` since that file was last regenerated, not only mine).
 
-WIP: code in; tests, locales, scenes, gates to come.
+## Tests
+
+`src/session/finisherToday.test.ts` (store: day, unreadable, Undo exactness, load race, later press),
+`src/session/planner.finisher.test.ts` (with / without, under twenty, chosen exercises around it),
+`src/coach/tools/finisher.test.ts` (the table: allowed and refused contexts, Take, jam take, Session, deleted jam,
+the store's no), `src/coach/ask/finisher.router.test.ts` (every table's lines), router.test / toolChips.test updated.
+Scenes: `tests/layout/jam-finisher.spec.ts` (Jam button en 1440 / de 1024, receipt + Undo, Ask's proposal, Today at
+20 en / de); scenario `today-finisher`.
+
+## Gates (after `git merge coach` at 2f6eb7b2, docs only)
+
+- tsc: pass (`coach-c5a1b-tsc2`; the last commits touch tests, one router line and a constant). Build: pass (`coach-c5a1b-build`).
+- vitest (`coach-c5a1b-test`, copy `/tmp/coach-c5a1b/test.log`): 52241 passed, 10 skipped; only the known
+  `TabStage.render.test.tsx` load failure.
+- Layout, `--workers=4` (`coach-c5a1b-layout`): jam-finisher, planner, today-line, jam, jam-coach, ask-tools,
+  ask-typed, short-window, phone-learning, tool-coach: 476 passed, 2 skipped, 0 failed.
+- Not run: the Rust precheck of the regenerated `choice-grammar.gbnf` (`npm run test:rust -- precheck`): owed;
+  smooth.spec (nothing of this leg runs during a Take or per beat).
+- Pictures: `/tmp/coach-c5a1b/shots/ember-jam-finisher-*.png`, `ember-today-finisher-{en,de}.png`,
+  `ember-ask-finisher-proposal.png`.
