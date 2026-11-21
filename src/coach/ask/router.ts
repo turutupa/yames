@@ -17,10 +17,14 @@
  *
  * So the router prefers `none` to a guess, in this order:
  *
- * 0. A line naming grades or grading with a `neverActs` word ("no grading",
- *    "I don't want to be graded", "can you stop grading me?") is `yours`
+ * 0. A line naming grades or grading with a `neverActs` word ("I don't want
+ *    to be graded", "can you stop grading me?"), or with a "without" word
+ *    right next to the grades word ("no grading", "sin nota"), is `yours`
  *    before any of the checks below: those words ask, whatever the line's
- *    shape (leg rules1b).
+ *    shape (leg rules1b). Change words ("improve", "raise", "a better
+ *    grade") are read only after 1 (before 2), so "how do I improve my
+ *    score?" is a question and "raise my score" a request; a grades word that is also a note of music ("nota", "Note")
+ *    names a grade only as "my note" or "no note" (leg rules1c).
  * 1. A question is not a command: a question mark, or a first word from the
  *    table's `questions` ("why", "can", "is"). "Can you open Paths for me
  *    later?" is answered, not obeyed.
@@ -189,6 +193,12 @@ type Compiled = {
   never: Array<{ id: NeverItem; words: Toks }>;
   /** What makes a line naming grades or grading a request (`neverActs`, leg rules1). */
   acts: Phrases | null;
+  /** Change words (`neverChange`, leg rules1c): an act only after the question and `notCommand` checks. */
+  change: Phrases;
+  /** "Without" / "no" words (`neverWithout`, leg rules1c): an act only right next to a grades word. */
+  without: { before: Phrases; after: Phrases; leading: Phrases };
+  /** Grades words that are also a note of music, and what makes one a grade (`musicNotes`, leg rules1c). */
+  music: { words: Phrases; mine: Phrases };
   /** The verbs that make such a line a request: every one but `explain`. */
   verbActs: Phrases;
   /** On / off words, an act only where `onOffAct` says (German "ein" and "aus" are also an article and a preposition). */
@@ -272,6 +282,10 @@ function compile(table: CommandTable): Compiled {
     never: entries(table.never),
     // Without spaces only phrases of two characters or more ("关" is inside "关于", about).
     acts: !table.neverActs ? null : phrases(table.neverActs).filter((p) => !ns || p.length >= 2),
+    change: phrases(table.neverChange).filter((p) => !ns || p.length >= 2),
+    // Read only next to a grades word, so a single character is safe here ("採点なし").
+    without: { before: phrases(table.neverWithout?.before), after: phrases(table.neverWithout?.after), leading: phrases(table.neverWithout?.leading) },
+    music: { words: phrases(table.musicNotes?.words), mine: phrases(table.musicNotes?.mine) },
     // Any verb but "explain" ("open grading settings" stays yours), where the router reads a verb (`verbAct`).
     verbActs: entries(table.verbs)
       .filter((v) => v.id !== "explain")
@@ -444,15 +458,72 @@ const ASKED_ABOUT: ReadonlySet<NeverItem> = new Set<NeverItem>(["grades", "gradi
  * a call either: the caller ends the routing there.
  */
 function neverItem(t: Toks, typed: Toks, c: Compiled): NeverItem | "about" | null {
-  let asked: NeverItem | null = null;
-  for (const e of c.never) {
-    if (indexOf(t, e.words) < 0) continue;
-    if (!ASKED_ABOUT.has(e.id)) return e.id;
-    asked ??= e.id;
-  }
+  const other = otherNever(t, c);
+  if (other) return other;
+  const named = gradesNamed(t, c);
+  // Nothing about grades, or only a note of music: the line is read as any other.
+  if (named.length === 0) return null;
   // A table with no `neverActs` (a custom one) keeps the old rule: the word alone is "yours".
-  if (asked === null || c.acts === null) return asked;
-  return actWord(t, typed, c) || verbAct(t, c) || onOffAct(t, c) ? asked : "about";
+  if (c.acts === null) return named[0].id;
+  const asks = actWord(t, typed, c) || withoutAct(t, named, c) || changeWord(t, typed, c) || verbAct(t, c) || onOffAct(t, c);
+  return asks ? named[0].id : "about";
+}
+
+/** The first never-list item the text names that is not grades or grading (recording, deleting…), or null. */
+function otherNever(t: Toks, c: Compiled): NeverItem | null {
+  for (const e of c.never) if (!ASKED_ABOUT.has(e.id) && indexOf(t, e.words) >= 0) return e.id;
+  return null;
+}
+
+type Named = { id: NeverItem; at: number; len: number; music: boolean };
+
+/**
+ * Every place the text names grades or grading (leg rules1c). A grades word that is also a note of music
+ * (`musicNotes`) counts only right after a possessive or "don't want" word (`mine`: "mi nota", "meine
+ * Note", "no quiero nota"), or right after a `neverWithout.leading` word that starts the line ("sin nota
+ * por favor"). "toca la nota sin vibrato" and "erhöhe die Note um einen Halbton" name no grade.
+ */
+function gradesNamed(t: Toks, c: Compiled): Named[] {
+  const out: Named[] = [];
+  for (const e of c.never) {
+    if (!ASKED_ABOUT.has(e.id)) continue;
+    const music = c.music.words.some((w) => equals(e.words, w));
+    for (let i = 0; i + e.words.length <= t.length; i++) {
+      if (!startsWith(t, e.words, i)) continue;
+      const head = t.slice(0, i);
+      if (music && !c.music.mine.some((p) => endsWith(head, p)) && !c.without.leading.some((p) => equals(head, p))) continue;
+      out.push({ id: e.id, at: i, len: e.words.length, music });
+    }
+  }
+  return out;
+}
+
+/** One word of the table's `fillers` ("a", "the", "la", "mein"). */
+function isFiller(tok: string | undefined, c: Compiled): boolean {
+  return tok !== undefined && c.fillers.some((f) => f.length === 1 && f[0] === tok);
+}
+
+/**
+ * "Without" / "no" right next to a grades word (leg rules1c, review rules1b H1a): `before` it ("sin
+ * calificación", "without a grade": one filler between, not for a note of music), `after` it ("puanlama
+ * olmadan", "採点なし"), or a `leading` word starting the line right before it ("pas de note…").
+ */
+function withoutAct(t: Toks, named: readonly Named[], c: Compiled): boolean {
+  const w = c.without;
+  return named.some((n) => {
+    const head = t.slice(0, n.at);
+    const tail = t.slice(n.at + n.len);
+    const lastFiller = !n.music && head.length > 0 && isFiller(head[head.length - 1], c);
+    const near = head.slice(0, head.length - 1);
+    if (w.before.some((p) => endsWith(head, p) || (lastFiller && endsWith(near, p)))) return true;
+    if (w.leading.some((p) => equals(head, p) || (lastFiller && equals(near, p)))) return true;
+    return w.after.some((p) => startsWith(tail, p) || (isFiller(tail[0], c) && startsWith(tail.slice(1), p)));
+  });
+}
+
+/** A change word (`neverChange`): raise, improve, "a better grade". Read only on a line that is not a question. */
+function changeWord(t: Toks, typed: Toks, c: Compiled): boolean {
+  return contains(t, c.change) || contains(typed, c.change);
 }
 
 /**
@@ -472,14 +543,18 @@ function actWord(t: Toks, typed: Toks, c: Compiled): boolean {
  */
 function gradesRequest(t: Toks, typed: Toks, c: Compiled): NeverItem | null {
   if (c.acts === null) return null;
-  let asked: NeverItem | null = null;
-  let other: NeverItem | null = null;
-  for (const e of c.never) {
-    if (indexOf(t, e.words) < 0) continue;
-    if (ASKED_ABOUT.has(e.id)) asked ??= e.id;
-    else other ??= e.id;
-  }
-  return asked !== null && actWord(t, typed, c) ? (other ?? asked) : null;
+  const named = gradesNamed(t, c);
+  if (named.length === 0) return null;
+  // Leg rules1c: only off / stop / "don't want" words (`neverActs`) and "without" next to the grades word
+  // ask whatever the shape; change words ("improve", "baja", "erhöhen") wait for the question checks.
+  return actWord(t, typed, c) || withoutAct(t, named, c) ? (otherNever(t, c) ?? named[0].id) : null;
+}
+
+/** A line naming grades or grading with a change word (`neverChange`): read once the line is known not to be a question. */
+function gradesChange(t: Toks, typed: Toks, c: Compiled): NeverItem | null {
+  if (c.acts === null || !changeWord(t, typed, c)) return null;
+  const named = gradesNamed(t, c);
+  return named.length > 0 ? (otherNever(t, c) ?? named[0].id) : null;
 }
 
 /**
@@ -1293,6 +1368,10 @@ export function routeCommand(text: string, table: CommandTable, facts: CommandFa
   if (asks) return { kind: "yours", item: asks };
   if (typed.question) return NONE;
   if (isQuestion(t, c)) return NONE;
+  // A change word on a line that is not a question asks, even said about oneself ("nâng điểm của tôi lên",
+  // "把我的分数提高": "tôi" and "我" are `notCommand`). Leg rules1c, review rules1b H1(b).
+  const changes = gradesChange(t, typed.toks, c);
+  if (changes) return { kind: "yours", item: changes };
   if (contains(t, c.notCommand)) return NONE;
   const never = neverItem(t, typed.toks, c);
   if (never === "about") return NONE;

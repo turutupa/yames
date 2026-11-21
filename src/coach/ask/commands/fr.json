@@ -148,7 +148,10 @@
     "model": ["télécharge", "telecharge", "télécharger", "telecharger", "téléchargement", "telechargement", "modèle", "modele", "modèles", "llm"],
     "grades": ["note", "notes", "score", "scores", "résultat", "résultats", "resultat", "resultats", "moyenne", "tempo propre"]
   },
-  "neverActs": ["désactiver", "desactiver", "activer", "arrête", "arrete", "arrêter", "arreter", "coupe", "couper", "enlève", "enleve", "enlever", "augmente", "augmenter", "baisse", "baisser", "remonte", "améliore", "ameliore", "corrige", "corriger", "modifie", "modifier", "réinitialise", "reinitialise", "remets", "saute", "cache", "annule", "donne-moi", "donne moi", "évalue-moi", "evalue-moi", "note-moi", "évaluez-moi", "sans", "pas de note", "pas de notation", "pas d'évaluation", "pas d'evaluation", "je ne veux pas", "ne me note pas", "ne m'évalue pas", "désactive", "desactive"],
+  "neverActs": ["désactiver", "desactiver", "activer", "arrête", "arrete", "arrêter", "arreter", "coupe", "couper", "saute", "annule", "évalue-moi", "evalue-moi", "note-moi", "évaluez-moi", "pas de notation", "pas d'évaluation", "pas d'evaluation", "je ne veux pas", "ne me note pas", "ne m'évalue pas", "désactive", "desactive"],
+  "neverChange": ["enlève", "enleve", "enlever", "augmente", "augmenter", "baisse", "baisser", "remonte", "améliore", "ameliore", "corrige", "corriger", "modifie", "modifier", "réinitialise", "reinitialise", "remets", "cache", "donne-moi", "donne moi", "meilleure", "meilleur", "plus haute", "plus haut"],
+  "neverWithout": { "before": ["sans"], "leading": ["sans", "pas de", "plus de"] },
+  "musicNotes": { "words": ["note", "notes"], "mine": ["ma", "mes", "ta", "tes", "sa", "ses", "notre", "veux pas de", "veux plus de", "meilleure", "meilleur"] },
   "questions": [
     "pourquoi", "comment", "quand", "où", "qui", "quoi", "que", "qu'est-ce", "qu'est", "quel", "quelle", "quels", "quelles", "combien", "lequel", "laquelle",
     "est-ce", "peux-tu", "peux tu", "peut-on", "peut-il", "pourrais-tu", "pourrais tu", "pourriez-vous", "pouvez-vous", "puis-je", "dois-je", "faut-il",

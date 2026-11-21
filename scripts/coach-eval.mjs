@@ -9,7 +9,7 @@
 //   node scripts/coach-eval.mjs titles   --out FILE --lang L
 //   node scripts/coach-eval.mjs prompt   --out FILE
 //   node scripts/coach-eval.mjs check    [--lang L,...]   (each expected call judged by the runner)
-//   node scripts/coach-eval.mjs try      --file LINES.txt [--lang L] [--view V]   (typed lines through the rules; see cmdTry)
+//   node scripts/coach-eval.mjs try      --file LINES.txt [--lang L] [--view V] [--quiet]   (typed lines through the rules; see cmdTry)
 //
 // `rules` runs the set through the rule chain every device has today (no
 // model). `model` writes one `coach::ask` choice request per item, runs the
@@ -395,7 +395,7 @@ async function cmdPrompt(ev, opt) {
 }
 
 /**
- * `try --file F [--lang L] [--view V]` (leg rules1c): each line of a text file
+ * `try --file F [--lang L] [--view V] [--quiet]` (leg rules1c; `--quiet` prints only the misses): each line of a text file
  * through the typed-command router as Ask's text box calls it, and the rest of
  * the rule chain after it. Prints, per line, what the router answered and what
  * the chain then did. In the file:
@@ -446,7 +446,7 @@ async function cmdTry(ev, opt) {
     const miss = want !== null && (want === "refused") !== refused;
     if (want) judged++;
     if (miss) misses.push(`${lang} ${lineText}`);
-    console.log(`${miss ? "MISS " : want ? "ok   " : "     "}[${lang}] ${said}  ->  chain: ${then}  |  ${text}`);
+    if (miss || !opt.quiet) console.log(`${miss ? "MISS " : want ? "ok   " : "     "}[${lang}] ${said}  ->  chain: ${then}  |  ${text}`);
   }
   console.log(`\n${judged} judged, ${misses.length} missed${misses.length ? `:\n  ${misses.join("\n  ")}` : ""}`);
   if (misses.length) process.exit(1);

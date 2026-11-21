@@ -142,7 +142,9 @@
     "model": ["download", "downloaden", "model", "modellen", "llm", "taalmodel", "binnenhalen"],
     "grades": ["cijfers", "cijfer", "score", "scores", "punten", "resultaten", "resultaat", "schoon tempo"]
   },
-  "neverActs": ["schakel", "uitschakelen", "inschakelen", "uitzetten", "aanzetten", "stop", "stoppen", "pauzeer", "sla over", "overslaan", "verhoog", "verlaag", "verbeter", "corrigeer", "pas aan", "aanpassen", "reset", "resetten", "verberg", "annuleer", "geef me", "geef mij", "beoordeel", "beoordeel me", "zonder", "geen", "onbeoordeeld", "wil niet", "niet beoordelen", "beoordeel me niet"],
+  "neverActs": ["schakel", "uitschakelen", "inschakelen", "uitzetten", "aanzetten", "stop", "stoppen", "pauzeer", "sla over", "overslaan", "annuleer", "beoordeel", "beoordeel me", "onbeoordeeld", "wil niet", "niet beoordelen", "beoordeel me niet"],
+  "neverChange": ["verhoog", "verlaag", "verbeter", "corrigeer", "pas aan", "aanpassen", "reset", "resetten", "verberg", "geef me", "geef mij", "beter", "betere", "hoger", "hogere"],
+  "neverWithout": { "before": ["zonder", "geen"] },
   "questions": [
     "waarom", "wat", "hoe", "wanneer", "waar", "waarheen", "wie", "wiens", "welke", "welk", "waarvoor", "waarmee", "waarop",
     "is", "zijn", "ben", "bent", "was", "waren", "heb", "heeft", "hebben", "had", "hadden",

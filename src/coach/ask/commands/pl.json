@@ -134,14 +134,16 @@
   "never": {
     "input": ["mikrofon", "mikrofonu", "mikrofonem", "mikrofonie", "mikrofony", "wejście", "wejścia", "wejściu", "wejściem", "słuchanie", "słuchania", "słuchaj", "słuchać"],
     "devices": ["urządzenie", "urządzenia", "urządzeń", "urządzeniu", "urządzeniem", "interfejs", "interfejsu", "wyjście", "wyjścia", "głośniki", "głośników", "słuchawki", "słuchawek", "słuchawkami", "karta dźwiękowa", "kartę dźwiękową", "karty dźwiękowej"],
-    "grading": ["z oceną", "bez oceny", "ocenianie", "oceniania", "ocenianiu", "oceniany", "oceniana", "oceniane", "oceń", "oceniaj", "nieoceniany"],
+    "grading": ["z oceną", "bez oceny", "ocenianie", "oceniania", "ocenianiu", "oceniany", "oceniana", "oceniane", "oceń", "oceniaj", "nieoceniany", "oceniać"],
     "recording": ["nagrywanie", "nagrywania", "nagrywaniu", "nagraj", "nagrać", "nagrywaj", "nagrywać", "nagranie", "nagrania", "nagrań", "nagraniu"],
     "deleting": ["usuń", "usun", "usunąć", "usuwaj", "usuwać", "skasuj", "skasować", "kasuj", "wykasuj", "wyczyść", "wyczysc", "wyczyścić", "czyść", "zapomnij", "wymaż", "wymazać"],
     "unfollowing": ["przestań śledzić", "przestań obserwować", "porzuć", "porzucić", "opuść ścieżkę", "wypisz się", "zrezygnuj ze ścieżki"],
     "model": ["pobierz", "pobrać", "pobieranie", "pobierania", "ściągnij", "ściągnąć", "model", "modelu", "modelem", "llm"],
     "grades": ["oceny", "ocenę", "ocena", "ocen", "oceną", "wyniki", "wyników", "wynik", "punkty", "punktów", "czyste tempo", "czystego tempa"]
   },
-  "neverActs": ["wyłączyć", "włączyć", "dezaktywuj", "aktywuj", "zatrzymaj", "przestań", "pomiń", "podnieś", "podwyższ", "obniż", "zwiększ", "zmniejsz", "popraw", "edytuj", "zresetuj", "wyzeruj", "ukryj", "anuluj", "daj mi", "oceń", "oceniaj", "oceń mnie", "bez", "bez oceny", "nieoceniany", "nie chcę", "nie oceniaj", "nie oceniaj mnie"],
+  "neverActs": ["wyłączyć", "włączyć", "dezaktywuj", "aktywuj", "zatrzymaj", "przestań", "pomiń", "oceń", "oceniaj", "oceń mnie", "bez oceny", "nieoceniany", "nie chcę", "nie oceniaj", "nie oceniaj mnie", "przestać"],
+  "neverChange": ["podnieś", "podwyższ", "obniż", "zwiększ", "zmniejsz", "popraw", "edytuj", "zresetuj", "wyzeruj", "ukryj", "anuluj", "daj mi", "lepszą", "lepsza", "lepszy", "wyższą", "wyższa", "wyższy"],
+  "neverWithout": { "before": ["bez"] },
   "questions": [
     "czy", "dlaczego", "czemu", "po co", "co", "jak", "jaki", "jaka", "jakie", "jakiego", "jaką", "jakim", "kiedy", "gdzie", "kto", "który", "która", "które",
     "ile", "skąd", "dokąd", "czyj", "możesz", "mógłbyś", "mogę", "można", "powinienem", "powinnam", "czy możesz", "jest", "są", "był", "była", "było"

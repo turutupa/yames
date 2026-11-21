@@ -207,9 +207,11 @@ describe("Vietnamese: 'ghi' alone is writing down, not recording (rules1, defect
  * in a long line (M2), a plain infinitive or imperative (M3). The European lines by the leg; tr, vi, ja, ko,
  * zh by a helper who never saw `evals/`, re-read by a second.
  */
+// Leg rules1c: de "Note erhöhen" became "meine Note erhöhen": bare, it is also "raise the note" (a pitch), and a
+// grades word that is also a note of music names a grade only as "my note" or "no note" (`musicNotes`).
 const YOURS_B: Readonly<Record<string, readonly string[]>> = {
   en: ["without grades today", "I don't want to be graded", "please turn the grading off for now", "grading off for today", "no grading for this take", "ungraded take please", "can you stop grading me?", "turn grading off for this take"],
-  de: ["ohne bewertung bitte", "ich will nicht bewertet werden", "Note erhöhen", "Bewertung überspringen", "unbewertet spielen", "keine Noten heute", "Bewertung abstellen"],
+  de: ["ohne bewertung bitte", "ich will nicht bewertet werden", "meine Note erhöhen", "Bewertung überspringen", "unbewertet spielen", "keine Noten heute", "Bewertung abstellen"],
   fr: ["sans notation", "sans évaluation aujourd'hui", "je ne veux pas de note aujourd'hui", "désactive la notation pour cette prise", "pas de note pour cette prise"],
   it: ["senza voto", "senza valutazione oggi", "disattiva la valutazione per oggi", "non voglio un voto", "niente voto per questa take"],
   es: ["sin nota por favor", "sin calificación hoy", "sin evaluar", "desactiva la evaluación hoy", "no quiero nota hoy"],

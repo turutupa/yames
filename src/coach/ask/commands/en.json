@@ -141,7 +141,9 @@
     "model": ["download", "model", "llm"],
     "grades": ["grades", "grade", "scores", "score", "clean tempo"]
   },
-  "neverActs": ["turn off", "turn on", "switch off", "switch on", "disable", "enable", "stop", "pause", "skip", "raise", "lower", "increase", "decrease", "bump", "boost", "improve", "fix", "edit", "adjust", "correct", "reset", "clear", "hide", "cancel", "undo", "give me", "grade me", "score me", "mark me", "no", "no more", "without", "ungraded", "don't want", "dont want", "do not want", "don't grade", "dont grade", "do not grade"],
+  "neverActs": ["turn off", "turn on", "switch off", "switch on", "disable", "enable", "stop", "pause", "skip", "hide", "cancel", "grade me", "score me", "mark me", "ungraded", "don't want", "dont want", "do not want", "don't grade", "dont grade", "do not grade"],
+  "neverChange": ["raise", "lower", "increase", "decrease", "bump", "boost", "improve", "fix", "edit", "adjust", "correct", "reset", "clear", "undo", "give me", "better", "higher"],
+  "neverWithout": { "before": ["no", "no more", "without"] },
   "questions": [
     "why", "what", "what's", "whats", "how", "when", "where", "who", "which", "whose",
     "is", "are", "am", "was", "were", "do", "does", "did", "can", "could", "would",

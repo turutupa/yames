@@ -118,6 +118,36 @@ export type CommandTable = {
    * question is made of ("it grades").
    */
   neverActs?: Words;
+  /**
+   * Optional (leg rules1c). Change words: raise, lower, improve, fix, reset,
+   * "give me", and the comparatives ("better", "higher"). They make a line
+   * naming grades a request only where it is not a question and not a
+   * sentence about something (after the `questions` and `notCommand` checks):
+   * "how do I improve my score?" asks for advice, "raise my score" for a change.
+   * `neverActs` are the rest: off, stop, skip, "don't want", "grade me", read
+   * whatever the line's shape ("can you stop grading me?").
+   */
+  neverChange?: Words;
+  /**
+   * Optional (leg rules1c). "Without" and "no": a request only right next to a
+   * grades or grading word, never anywhere in the line ("sin nota", "без
+   * оценки", "採点なし"; not "toca la nota sin vibrato"). `before` sits right
+   * before the word (one `fillers` word between allowed: "without a grade"),
+   * `after` right after it (Turkish "puanlama olmadan", Korean "채점 없이"),
+   * `leading` only when it starts the line ("pas de note pour cette prise";
+   * not "ne joue pas de note").
+   */
+  neverWithout?: { before?: Words; after?: Words; leading?: Words };
+  /**
+   * Optional (leg rules1c). Grades words that also name a note of music (es /
+   * pt "nota", fr "note", de "Note"). Such a word names a grade only right
+   * after one of `mine` (a possessive or "don't want": "mi nota", "meine Note",
+   * "no quiero nota") or after a `neverWithout.leading` word that starts the
+   * line ("sin nota por favor"). Otherwise the line is about music, and the
+   * never-list does not read it: "toca la nota sin vibrato", "erhöhe die Note
+   * um einen Halbton".
+   */
+  musicNotes?: { words: Words; mine: Words };
   /** A text that starts with one of these (contains one, without spaces) is a question, not a command. */
   questions: Words;
   /** A text that contains one of these is about something, not a command ("I", "it", "later", "not"). */
@@ -262,6 +292,12 @@ function lists(table: CommandTable): Array<[string, Words]> {
   }
   out.push(["questions", table.questions], ["notCommand", table.notCommand], ["polite", table.polite], ["fillers", table.fillers]);
   if (table.neverActs !== undefined) out.push(["neverActs", table.neverActs]);
+  if (table.neverChange !== undefined) out.push(["neverChange", table.neverChange]);
+  for (const side of ["before", "after", "leading"] as const) {
+    const words = table.neverWithout?.[side];
+    if (words !== undefined) out.push([`neverWithout.${side}`, words]);
+  }
+  if (table.musicNotes !== undefined) out.push(["musicNotes.words", table.musicNotes.words], ["musicNotes.mine", table.musicNotes.mine]);
   for (const [id, words] of Object.entries(table.ordinalPlaces ?? {})) if (words) out.push([`ordinalPlaces.${id}`, words]);
   return out;
 }
@@ -324,6 +360,10 @@ export function validateCommandTable(table: CommandTable): string[] {
       if (typeof word !== "string" || phraseKey(word) === "") problems.push(`${where} has an empty word`);
       else if (word !== phraseKey(word)) problems.push(`${where}: "${word}" is not written in lower case with single spaces`);
     }
+  }
+  // A note of music is a grades word that is also one; anything else in the list would never be read.
+  for (const word of table.musicNotes?.words ?? []) {
+    if (!(table.never.grades ?? []).includes(word)) problems.push(`musicNotes.words: "${word}" is not one of never.grades`);
   }
 
   // No phrase under two verbs.

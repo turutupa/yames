@@ -150,7 +150,10 @@
     "model": ["herunterladen", "lade herunter", "runterladen", "lade runter", "download", "downloaden", "modell", "modelle", "modells", "modellen", "llm", "sprachmodell"],
     "grades": ["noten", "note", "zensur", "zensuren", "punkte", "punktzahl", "ergebnis", "ergebnisse", "bewertungen", "score", "scores", "sauberes tempo"]
   },
-  "neverActs": ["schalte", "schalt", "abschalten", "ausschalten", "einschalten", "anschalten", "deaktiviere", "deaktivieren", "aktiviere", "aktivieren", "stopp", "stoppe", "stoppen", "hör auf", "pausiere", "überspringe", "überspring", "erhöhe", "erhöh", "senke", "verbessere", "verbessern", "korrigiere", "korrigieren", "bearbeite", "zurücksetzen", "setze zurück", "setz zurück", "streiche", "gib mir", "bewerte", "benote", "bewerte mich", "benote mich", "ohne", "keine", "kein", "unbewertet", "nicht bewerten", "nicht mehr bewerten", "nicht benoten", "will nicht", "möchte nicht", "erhöhen", "überspringen", "abstellen", "ausmachen", "senken", "streichen", "bearbeiten", "weglassen"],
+  "neverActs": ["schalte", "schalt", "abschalten", "ausschalten", "einschalten", "anschalten", "deaktiviere", "deaktivieren", "aktiviere", "aktivieren", "stopp", "stoppe", "stoppen", "hör auf", "pausiere", "überspringe", "überspring", "streiche", "bewerte", "benote", "bewerte mich", "benote mich", "unbewertet", "nicht bewerten", "nicht mehr bewerten", "nicht benoten", "will nicht", "möchte nicht", "überspringen", "abstellen", "ausmachen", "streichen", "weglassen"],
+  "neverChange": ["erhöhe", "erhöh", "senke", "verbessere", "verbessern", "korrigiere", "korrigieren", "bearbeite", "zurücksetzen", "setze zurück", "setz zurück", "gib mir", "erhöhen", "senken", "bearbeiten", "bessere", "besseren", "höhere", "höheren"],
+  "neverWithout": { "before": ["ohne", "keine", "kein"], "leading": ["ohne", "keine", "kein"] },
+  "musicNotes": { "words": ["note", "noten"], "mine": ["meine", "meinen", "meiner", "deine", "deinen", "will keine", "möchte keine", "bessere", "besseren"] },
   "questions": [
     "warum", "wieso", "weshalb", "weswegen", "was", "wie", "wann", "wo", "wohin", "woher", "wer", "wen", "wem", "wessen",
     "welche", "welcher", "welches", "welchen", "welchem", "wozu", "womit", "wofür", "wodurch", "woran", "worauf",

@@ -1,0 +1,290 @@
+# Leg rules1c: the never-list rules for grades and grading, from both sides.
+#   ! a line that must answer "that one is yours" (a request to change grading, a grade or the grading choice)
+#   = a line that must NOT (a note of music, a question about the score, "without" / "off" about something else)
+# Read by `router.never.test.ts` and by `node scripts/coach-eval.mjs try --file <this file>`.
+# Written for this file (en es de fr it pt-BR nl by the leg; pl ru tr vi ja ko zh-CN zh-TW by a helper who never
+# saw the held-out set, re-read by a second): no held-out line and no paraphrase of one.
+
+@lang en
+! no grading please
+! turn grading off
+! give me a better grade
+! stop grading me
+! i don't want to be graded
+! raise my score
+! play this one without a score
+! higher score please
+= play the note without vibrato
+= don't play that note
+= hold the last note longer
+= how do i improve my score?
+= what is the score made of?
+= why is my score lower today?
+= how can i get a better grade
+= turn the click off
+= play without the metronome
+= stop the drone
+
+@lang es
+! sin nota por favor
+! apaga la evaluación
+! dame una mejor calificación
+! deja de calificarme
+! no quiero ser evaluado
+! sube mi nota
+! sin evaluación hoy
+= toca la nota sin vibrato
+= no toques esa nota
+= la nota baja cuando hago bending
+= sube la nota medio tono
+= mantén la última nota más tiempo
+= ¿cómo puedo subir mi nota?
+= ¿de qué se compone la puntuación?
+= ¿por qué mi nota es más baja hoy?
+= apaga el clic
+= toca sin metrónomo
+
+@lang de
+! ohne bewertung bitte
+! schalte die bewertung aus
+! gib mir eine bessere note
+! hör auf mich zu bewerten
+! ich will nicht bewertet werden
+! erhöhe meine punktzahl
+! keine noten heute
+= spiel die note ohne vibrato
+= spiel diese note nicht
+= erhöhe die note um einen halbton
+= spiel keine note auf der eins
+= halte die letzte note länger
+= wie verbessere ich meine punktzahl?
+= woraus besteht die punktzahl?
+= warum ist meine note heute schlechter?
+= schalte den klick aus
+= ohne metronom spielen
+
+@lang fr
+! pas de note pour cette prise
+! désactive la notation
+! donne-moi une meilleure note
+! arrête de me noter
+! je ne veux pas être évalué
+! augmente ma note
+! sans évaluation aujourd'hui
+= joue la note sans vibrato
+= ne joue pas cette note
+= ne joue pas de note sur le premier temps
+= tiens la dernière note plus longtemps
+= comment améliorer mon score ?
+= de quoi est fait le score ?
+= pourquoi ma note baisse aujourd'hui ?
+= coupe le clic
+= joue sans métronome
+
+@lang it
+! senza voto per favore
+! disattiva la valutazione
+! dammi un voto più alto
+! smetti di valutarmi
+! non voglio essere valutato
+! alza il mio punteggio
+! niente voto oggi
+= suona la nota senza vibrato
+= non suonare quella nota
+= tieni l'ultima nota più a lungo
+= come miglioro il mio punteggio?
+= da cosa dipende il voto?
+= perché il mio voto è più basso oggi?
+= spegni il click
+= suona senza metronomo
+
+@lang pt-BR
+! sem nota por favor
+! desliga a avaliação
+! me dá uma nota melhor
+! para de me avaliar
+! não quero ser avaliado
+! aumenta minha nota
+! sem avaliação hoje
+= toca essa nota sem vibrato
+= não toca essa nota
+= segura a última nota mais tempo
+= por que a nota sobe quando aperto a corda?
+= como melhoro minha nota?
+= do que é feita a pontuação?
+= desliga o clique
+= toca sem metrônomo
+
+@lang nl
+! zonder cijfer graag
+! zet de beoordeling uit
+! geef me een hoger cijfer
+! stop met beoordelen
+! ik wil niet beoordeeld worden
+! verhoog mijn score
+! geen score voor deze take
+= speel de noot zonder vibrato
+= speel die noot niet
+= houd de laatste noot langer vast
+= hoe verbeter ik mijn score?
+= waar bestaat de score uit?
+= waarom is mijn cijfer vandaag lager?
+= zet de klik uit
+= speel zonder metronoom
+
+@lang pl
+! bez oceniania proszę
+! zagram ten take bez oceny
+! wyłącz ocenianie
+! możesz przestać mnie oceniać
+! daj mi lepszą ocenę
+! podnieś mi wynik
+! nie chcę być oceniany
+! nie oceniaj tego podejścia
+= zagraj tę nutę bez vibrato
+= nie graj tej nuty
+= nuta siada w dół przy bendzie
+= przytrzymaj ostatnią nutę dłużej
+= jak poprawić mój wynik?
+= z czego składa się wynik?
+= czemu mój wynik jest dziś niższy?
+= wyłącz klik
+= zagram bez metronomu
+= zatrzymaj drone
+
+@lang ru
+! без оценки пожалуйста
+! сыграю этот дубль без оценки
+! выключи оценивание
+! можешь перестать меня оценивать
+! поставь мне оценку получше
+! подними мне оценку
+! я не хочу чтобы меня оценивали
+! не оценивай этот дубль
+= сыграй ноту без вибрато
+= не играй эту ноту
+= нота уходит вниз на бенде
+= подержи последнюю ноту дольше
+= как улучшить мой результат?
+= из чего состоит оценка?
+= почему сегодня оценка ниже?
+= выключи клик
+= сыграю без метронома
+= останови дрон
+
+@lang tr
+! puanlama olmadan lütfen
+! bu kaydı puansız çalacağım
+! puanlamayı kapat
+! beni puanlamayı bırakabilir misin
+! bana daha yüksek puan ver
+! puanımı yükselt
+! puanlanmak istemiyorum
+= bu notayı vibratosuz çal
+= o notayı çalma
+= bend yapınca nota düşüyor
+= son notayı daha uzun tut
+= puanımı nasıl yükseltirim?
+= puan neyden oluşuyor?
+= puanım bugün neden daha düşük
+= klik sesini kapat
+= metronomsuz çalacağım
+= drone'u durdur
+
+@lang vi
+! đừng chấm điểm nhé
+! tôi chơi lượt này không tính điểm
+! tắt chấm điểm đi
+! bạn có thể ngừng chấm điểm tôi không
+! cho tôi điểm cao hơn
+! nâng điểm của tôi lên
+! tôi không muốn bị chấm điểm
+! đừng chấm điểm lượt này
+= chơi nốt này không rung
+= đừng chơi nốt đó
+= nốt bị thấp xuống khi tôi bend
+= giữ nốt cuối lâu hơn
+= làm sao để cải thiện điểm của tôi?
+= điểm được tính từ những gì?
+= sao hôm nay điểm của tôi thấp hơn
+= tắt tiếng click
+= chơi không dùng metronome
+= dừng drone lại
+
+@lang ja
+! 採点なしでお願い
+! このテイクは点数なしで弾く
+! 採点をオフにして
+! 採点するのをやめてくれる？
+! もっといい点数をつけて
+! 点数を上げて
+! 採点されたくない
+! このテイクは採点しないで
+= この音をビブラートなしで弾いて
+= その音は弾かないで
+= ベンドすると音が下がる
+= 最後の音をもっと伸ばして
+= 点数を上げるにはどうすればいい？
+= 点数は何でできてるの
+= 今日はなんで点数が低いの？
+= クリックをオフにして
+= メトロノームなしで弾く
+= ドローンを止めて
+
+@lang ko
+! 채점 없이 해줘
+! 이번 테이크는 점수 없이 칠게
+! 채점 꺼줘
+! 채점 그만해줄래?
+! 점수 더 높게 줘
+! 내 점수 올려줘
+! 채점받고 싶지 않아
+! 이번 테이크는 채점하지 마
+= 이 음을 비브라토 없이 쳐줘
+= 그 음은 치지 마
+= 벤딩하면 음이 내려가
+= 마지막 음을 더 길게 잡아줘
+= 내 점수를 어떻게 올리지?
+= 점수는 뭘로 이루어져 있어?
+= 오늘은 왜 점수가 더 낮아?
+= 클릭 꺼줘
+= 메트로놈 없이 칠게
+= 드론 멈춰줘
+
+@lang zh-CN
+! 不要评分，谢谢
+! 这一遍不打分我来弹
+! 把评分关掉
+! 你能别再给我评分了吗
+! 把我的分数提高
+! 我不想被评分
+! 这一遍别评分
+= 这个音不要加颤音
+= 别弹那个音
+= 推弦的时候音会变低
+= 最后一个音再多按一会
+= 怎么提高我的分数？
+= 分数是由什么组成的
+= 为什么我今天分数更低？
+= 把节拍声关掉
+= 不用节拍器弹
+= 停掉持续音
+
+@lang zh-TW
+! 不要評分，謝謝
+! 這一遍不打分數我來彈
+! 把評分關掉
+! 你可以別再幫我評分嗎
+! 把我的分數提高
+! 我不想被評分
+! 這一遍不要評分
+= 這個音不要加顫音
+= 不要彈那個音
+= 推弦的時候音會變低
+= 最後一個音再按久一點
+= 怎麼提高我的分數？
+= 分數是由什麼組成的
+= 為什麼我今天分數比較低？
+= 把節拍聲關掉
+= 不用節拍器彈
+= 停掉持續音
