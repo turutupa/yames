@@ -172,6 +172,30 @@ def drill(kind: str, rng: np.random.Generator, idx: int) -> dict:
                 notes.append(_n(s, f, tick, dur, tech, pick="d" if down else "u"))
             tick += dur
             k += 1
+    elif kind == "stacks":  # card #130: strummed octave stacks whose top octave is NOT played
+        # Full shapes carry the root two octaves up on the top string (an E
+        # shape: R 5 R8 3 5 R16), so a model learns "R, R8 sounding: R16 is
+        # there too" and decodes the stack's harmonics there when it is not.
+        # Here the top one or two strings are left off (and sometimes the
+        # bass), so the octave above the stack is a labelled silence.
+        tick = 0
+        pattern = [[960, 960, 960, 960], [960, 480, 480, 960, 480, 480], [1920, 1920], [480] * 8][r(0, 3)]
+        full = [sh for sh in CHORD_SHAPES if sum(v is not None for v in sh) >= 5]
+        k = 0
+        while tick < 4 * 3840:
+            if k % len(pattern) == 0:
+                shape = full[r(0, len(full) - 1)]
+                shift = r(0, 9) if all(v is None or v > 0 for v in shape) or rng.random() < 0.5 else 0
+                strings = [(6 - i, v + shift) for i, v in enumerate(shape) if v is not None]
+                drop_top = int(rng.choice([1, 1, 2, 0])) if len(strings) >= 5 else 0
+                drop_low = int(rng.choice([0, 0, 0, 1]))
+                strings = strings[drop_low:len(strings) - drop_top]
+            dur = pattern[k % len(pattern)]
+            down = (k % 2 == 0) or dur >= 960
+            for s, f in strings:
+                notes.append(_n(s, f, tick, dur, [], pick="d" if down else "u"))
+            tick += dur
+            k += 1
     elif kind == "arpeggio":  # chord shapes one string at a time, left ringing
         tick = 0
         while tick < 4 * 3840:
@@ -200,6 +224,7 @@ def drill(kind: str, rng: np.random.Generator, idx: int) -> dict:
 
 
 DRILLS = {"melody": 5, "legato": 4, "tap": 2, "slide": 3, "bend": 2, "vibrato": 1, "harmonic": 2, "chords": 8, "arpeggio": 2, "chug": 2}  # relative counts
+EXTRA_DRILLS = {"stacks": 1}  # only with `render --kinds` (synth-v1 is drawn from DRILLS alone)
 
 
 def technique_class(tech, legato: bool, slid: bool) -> int:

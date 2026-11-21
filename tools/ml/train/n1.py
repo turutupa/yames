@@ -44,7 +44,7 @@ SETS = {"synth-v1": 0.55, "guitarset-v1": 0.25, "techs-v1": 0.20}
 # by it, so a trained head keeps the timing the verifier was tuned on. The real
 # sets are later than the synthetic one because their annotations are (Basic
 # Pitch learnt its timing from GuitarSet's).
-SHIFT = {"synth-v1": 0.5, "guitarset-v1": 0.9, "techs-v1": 0.8}
+SHIFT = {"synth-v1": 0.5, "synth-oct-v1": 0.5, "guitarset-v1": 0.9, "techs-v1": 0.8}
 
 
 def keep(take, item):
@@ -81,7 +81,13 @@ def main():
     ap.add_argument("--dead-neg", type=float, default=1.0)
     ap.add_argument("--octave-neg", type=float, default=1.0)
     ap.add_argument("--init", default="")
+    ap.add_argument("--sets", default="", help="name:weight,... (default: SETS)")
+    ap.add_argument("--octave-attack", type=float, default=1.0,
+                    help="onset loss weight on a silent pitch an octave above a labelled start (two frames either side): where a ghost onset peaks")
     a = ap.parse_args()
+    global SETS
+    if a.sets:
+        SETS = {k: float(v) for k, v in (kv.split(":") for kv in a.sets.split(","))}
     out = MODELS / a.run
     out.mkdir(parents=True, exist_ok=True)
     torch.manual_seed(a.seed)
@@ -137,6 +143,7 @@ def main():
         for name in SETS:
             agg = np.zeros(6)
             base = np.zeros(6)
+            ghost = np.zeros(5)  # octave-up ghost frames: count, model onset >= 0.5, BP onset >= 0.5; real octave starts: count, model onset >= 0.5
             ring = np.zeros(7)  # ring frames: onset sum (model, BP), count, count >= 0.1; re-strikes: count > 0.4, count, peak (+-2 frames) >= 0.1
             loss = 0.0
             nb = 0
@@ -154,19 +161,30 @@ def main():
                     ring += np.array([po[m_ring].sum().item(), to[m_ring].sum().item(), m_ring.sum().item(), (po[m_ring] >= 0.1).sum().item(),
                                       (po[m_re] > 0.4).sum().item(), m_re.sum().item(), (peak[m_re] >= 0.1).sum().item()])
                     base += np.concatenate([scores(tn, yn), scores(to, (yo >= 1).float())])
+                    g = octave_attack(yn, yo)
+                    both = (yo >= 1) & (F.pad((yo >= 1).float(), (12, 0))[:, :, :-12] > 0)
+                    ghost += np.array([g.sum().item(), (po[g] >= 0.5).sum().item(), (to[g] >= 0.5).sum().item(), both.sum().item(), (peak[both] >= 0.5).sum().item()])
             f = lambda v: [round(v[0] / max(1, v[1]), 3), round(v[0] / max(1, v[2]), 3)]
             res[name] = {"ring_onset": [round(ring[0] / max(1, ring[2]), 4), round(ring[1] / max(1, ring[2]), 4)], "ring_over_0.1": round(ring[3] / max(1, ring[2]), 4),
+                         "ghost_onset_0.5": [round(ghost[1] / max(1, ghost[0]), 4), round(ghost[2] / max(1, ghost[0]), 4)], "octave_start_R": round(ghost[4] / max(1, ghost[3]), 3),
                          "restrike_R": round(ring[4] / max(1, ring[5]), 3), "restrike_seen_0.1": round(ring[6] / max(1, ring[5]), 3), "loss": round(loss / max(1, nb), 4), "note_PR": f(agg[:3]), "onset_PR": f(agg[3:]), "bp_note_PR": f(base[:3]), "bp_onset_PR": f(base[3:])}
         head.train()
         return res
 
-    hard = (a.ring_neg, a.restrike_pos, a.dead_neg, a.octave_neg) != (1.0, 1.0, 1.0, 1.0)
+    hard = (a.ring_neg, a.restrike_pos, a.dead_neg, a.octave_neg, a.octave_attack) != (1.0, 1.0, 1.0, 1.0, 1.0)
 
     def octave_ghost(yn):
         # [B, T, 88]: not sounding, while the pitch an octave below is (the
         # second harmonic of a strummed string, heard as a note of its own)
         below = F.pad(yn, (12, 0))[:, :, :-12] > 0.5
         return (yn < 0.5) & below
+
+    def octave_attack(yn, yo):
+        # [B, T, 88]: silent (not sounding, not starting), within two frames
+        # of a labelled start an octave below: where a ghost onset would peak
+        started = F.max_pool1d((yo >= 1).float().transpose(1, 2), 5, 1, 2).transpose(1, 2)
+        below = F.pad(started, (12, 0))[:, :, :-12] > 0
+        return below & (yn < 0.5) & (started <= 0)
 
     def onset_weights(yn, yo, dead):
         ring, restrike = ring_masks(yn, yo)
@@ -176,6 +194,8 @@ def main():
         w = torch.where((dead[:, :, None] > 0) & (yo <= 0), torch.maximum(w, torch.full_like(w, a.dead_neg)), w)
         if a.octave_neg != 1.0:
             w = torch.where(octave_ghost(yn) & (yo <= 0), torch.maximum(w, torch.full_like(w, a.octave_neg)), w)
+        if a.octave_attack != 1.0:
+            w = torch.where(octave_attack(yn, yo), torch.maximum(w, torch.full_like(w, a.octave_attack)), w)
         return w
 
     t0 = time.time()

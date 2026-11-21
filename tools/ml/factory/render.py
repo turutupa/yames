@@ -22,8 +22,8 @@ from . import synth as gs
 _EX = None
 
 
-def jobs_of(seed: int, variants: int, n_drills: int):
-    exs = takes.load_pack_exercises()
+def jobs_of(seed: int, variants: int, n_drills: int, kinds_only=None):
+    exs = takes.load_pack_exercises() if variants else []
     rng = np.random.default_rng(seed)
     jobs = []
     for ei, ex in enumerate(exs):
@@ -42,10 +42,11 @@ def jobs_of(seed: int, variants: int, n_drills: int):
         rungs = [r["bpm"] for r in ex.get("tempo", {}).get("rungs", [])] or [90]
         for v in range(variants):
             jobs.append({"kind": "pack", "ex": ei, "bpm": float(rng.choice(rungs)), "style": "good" if v == 0 else str(rng.choice(styles))})
-    weights = np.array(list(takes.DRILLS.values()), dtype=float)
-    kinds = rng.choice(list(takes.DRILLS.keys()), size=n_drills, p=weights / weights.sum())
+    drills = {k: v for k, v in {**takes.DRILLS, **takes.EXTRA_DRILLS}.items() if k in kinds_only} if kinds_only else takes.DRILLS
+    weights = np.array(list(drills.values()), dtype=float)
+    kinds = rng.choice(list(drills.keys()), size=n_drills, p=weights / weights.sum())
     for i, k in enumerate(kinds):
-        style = str(rng.choice(["good", "good", "sloppy", "omit", "wrong"] + (["weak"] if k in ("legato", "tap") else []) + (["dead"] if k == "chords" else [])))
+        style = str(rng.choice(["good", "good", "sloppy", "omit", "wrong"] + (["weak"] if k in ("legato", "tap") else []) + (["dead"] if k in ("chords", "stacks") else [])))
         jobs.append({"kind": "drill", "drill": str(k), "idx": i, "style": style})
     for j, job in enumerate(jobs):
         job["job"] = j
@@ -95,8 +96,9 @@ def main():
     ap.add_argument("--drills", type=int, default=1500)
     ap.add_argument("--jobs", type=int, default=16)
     ap.add_argument("--limit", type=int, default=0)
+    ap.add_argument("--kinds", default="", help="drill kinds only, comma separated (e.g. stacks,chords)")
     a = ap.parse_args()
-    jobs = jobs_of(a.seed, a.variants, a.drills)
+    jobs = jobs_of(a.seed, a.variants, a.drills, [k for k in a.kinds.split(",") if k])
     if a.limit:
         jobs = jobs[:: max(1, len(jobs) // a.limit)][: a.limit]
     w = store.Writer(a.name)
@@ -111,7 +113,7 @@ def main():
                 w.item(tid, y, {"split": meta["split"], "chain": p})
             if i % 200 == 0:
                 print(f"{i}/{len(jobs)} takes, {w.offset / store.RATE / 3600:.2f} h, {time.time() - t0:.0f} s", flush=True)
-    m = w.close({"name": a.name, "source": "synth", "licence": "own", "seed": a.seed, "variants": a.variants, "drills": a.drills,
+    m = w.close({"name": a.name, "source": "synth", "licence": "own", "seed": a.seed, "variants": a.variants, "drills": a.drills, "kinds": a.kinds,
                  "renderer": "tools/ml/factory/synth.py (extended Karplus-Strong), chains.py", "packs": "src/paths/packs/*.json"})
     print(json.dumps(m))
 
