@@ -52,23 +52,27 @@ function Done($code, $m) {
   Write-Output $line
   exit $code
 }
-function Git($a) { return (cmd /c "git $a 2>&1") }
+# git called directly (no cmd /c: PowerShell 5.1 mangles the quotes cmd would need); paths hold no spaces
+# (not named "Git": a function shadows git.exe and would call itself)
+function GitOut { return (& git.exe @args 2>&1 | ForEach-Object { "$_" }) }
 Set-Content -Path $log -Value ("[{0:HH:mm:ss}] {1} {2} at {3} {4}" -f (Get-Date), $Step, $Label, $Sha, $ProbeArgs)
 
 if ($Step -eq "build") {
   try { (Get-Process -Id $PID).PriorityClass = "BelowNormal" } catch {}
-  $full = "$(cmd /c "git -C `"$Repo`" rev-parse --verify --quiet `"$Sha^{commit}`" 2>nul")".Trim()
+  $full = "$(& git.exe -C $Repo rev-parse --verify --quiet "$Sha^{commit}" 2>$null)".Trim()
   if (-not $full) { Done 1 "the clone has no $Sha; sync it first (rtx-job.sh sync)" }
   if (-not (Test-Path (Join-Path $Wt ".git"))) {
-    Add-Content $log ("worktree add: " + ((Git "-C `"$Repo`" worktree add --detach `"$Wt`" $full") -join " | "))
+    $wa = (GitOut -C $Repo worktree add --quiet --detach $Wt $full) -join " | "
+    Add-Content $log "worktree add: $wa"
+    Write-Output "worktree add: $wa"
   } else {
-    $dirty = (Git "-C `"$Wt`" status --porcelain --untracked-files=no") -join " | "
+    $dirty = (GitOut -C $Wt status --porcelain --untracked-files=no) -join " | "
     if ($dirty.Trim()) { Done 1 "tracked changes in ${Wt}: $dirty" }
-    Add-Content $log ("checkout: " + ((Git "-C `"$Wt`" checkout --quiet --detach $full") -join " | "))
+    Add-Content $log ("checkout: " + ((GitOut -C $Wt checkout --quiet --detach $full) -join " | "))
   }
-  $head = "$(Git "-C `"$Wt`" rev-parse HEAD")".Trim()
-  if ($head -ne $full) { Done 1 "$Wt is at $head, not $full" }
-  $repoHead = "$(Git "-C `"$Repo`" rev-parse HEAD")".Trim()
+  $head = "$(GitOut -C $Wt rev-parse HEAD)".Trim()
+  if ($head -ne $full) { Done 1 "$Wt is at [$head], not $full" }
+  $repoHead = "$(GitOut -C $Repo rev-parse HEAD)".Trim()
   Add-Content $log "probe-wt HEAD $head; repo HEAD $repoHead (not touched)"
   Set-Location $Wt
   $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"

@@ -24,7 +24,7 @@ wait_job() {
     [ "$code" -ne 124 ] && break
   done
   echo "== $1 exit $code"
-  "$J" logs "$1" -n 40 | grep -E '^(mode|p50|p99|max|missed beats|allocations|frees|dropped beats|silent seeks|starts as fresh|PASS|FAIL|SKIP|stderr)'
+  "$J" logs "$1" -n 40 | grep -E '^(mode|p50|p99|max|dropouts|missed beats|allocations|frees|callback heap|dropped beats|silent seeks|starts as fresh|PASS|FAIL|SKIP|stderr)'
   return "$code"
 }
 
