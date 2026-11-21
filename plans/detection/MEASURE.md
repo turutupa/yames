@@ -64,7 +64,7 @@ equal to reverb). They are stress conditions, not measurements of a device.
 
 Playing styles: `good`, `sloppy` (25 ms scatter), `weak` (legato at a tenth of
 a pick), `omit` (every sixth note left out), `wrong` (every fifth a semitone
-or two off), `silent` (nobody plays: the room alone through the chain), `noises` (a correct Take plus a brushed, damped string at -24 dB halfway between notes in every third gap), `dead_string` (a chord's middle string damped), `flat` (every
+or two off), `silent` (nobody plays: the room alone through the chain), `noises` (a correct Take plus a brushed, damped string at -24 dB halfway between notes in every third gap), `dead_string` (a chord's middle string damped; the dead-string suite below strikes one inner string of every strum dead), `flat` (every
 other bend 50 cents short), `ringing`, `no_vibrato`.
 
 Metric names are `group|chain|kind|metric`; `all` pools a dimension.
@@ -180,6 +180,46 @@ npm run detect:bench -- run --fast --no-model --update-baseline
 Update a baseline in the same commit as the change that moved it, and say in
 the commit message which metrics moved and why. An improvement is not a
 failure, but it is a reason to update: the check prints `better` lines.
+
+## The dead-string suite (`--suite dead-strings`)
+
+The fast bench's dead-string cell (`dead|*|chord_tone|verifier_yes`) rests on
+two dead notes a chain in one Take (`09_chords_dead_string`), and one of
+them, the G string of a G chord, is the only one that is hard: its pitch is
+the octave of the low and the high G, so a note model reads it as sounding
+from their harmonics. A verdict on it moves the pooled cell 7 points. The
+suite measures the same failure over many more notes without touching the
+fast or full bench (their Takes, cells and baselines are what they were):
+
+```sh
+npm run detect:bench -- run --suite dead-strings --notes [--check]   # 42 Takes, about a minute
+YAMES_NOTE_MODEL=<model.nnef.tar> npm run detect:bench -- run --suite dead-strings --out .detect-bench/ds-<tag> --check
+```
+
+- **Takes** (`cases.rs::dead_strings`): three progressions written in
+  `cases.rs` (open and barre shapes, one strum a half note, at 80, 100 and 70
+  BPM), each in style `good` (every string sounds) and `dead_string`, through
+  every chain: 3 x 2 x 7 = 42 Takes. In the `dead_string` style one inner
+  string (2 to 5) of every strum is struck dead, rendered as the fast bench's
+  dead string is (`synth`'s `dead` technique: struck, damped at once, a
+  thump), 30 strums a chain; the third progression plays each shape clean
+  and then with the dead string, so the dead string also cuts its own ring.
+  Same synth, same chains, same truth format, own seeds (700 + progression).
+- **Cells**: the kinds are new, so no name meets a fast-bench cell:
+  `chord_tone_octave` (another string of the shape is this pitch's octave or
+  two octaves: 22 of the 30 dead strings a chain, 154 in all, the hard case),
+  `chord_tone_plain` (no octave in the shape: 8 a chain, 56 in all) and
+  `chord_tone_any` (both). Read `dead|all|chord_tone_octave|verifier_yes`
+  (a dead string counted heard: lower) with `good|all|chord_tone_octave|verifier_yes`
+  and `|verifier_no` (the same shapes played clean: confirmed, higher;
+  wrongly declined, lower): a rule or model that silences octaves passes the
+  first and fails the second. `dead|*|*|verifier_caught` (called not
+  sounded) is info; the rest is couldn't-tell.
+- **Baseline**: `plans/detection/baselines/dead-strings.json` (Basic Pitch;
+  `--update-baseline` with `--suite dead-strings` writes it), checked with
+  the same tolerances as the fast bench. A synthetic dead string is one
+  rendering of it; real dead-string chords with labels (the owner corpus,
+  card #85) are still the measurement that counts.
 
 ## The other gates around detection
 
