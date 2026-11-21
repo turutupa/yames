@@ -139,11 +139,11 @@
     "input": ["mikrofon", "mikrofonu", "mikrofonumu", "mikrofona", "mikrofonlar", "giriş", "girişi", "girişini", "dinle", "dinleme", "dinlemeyi", "dinliyor"],
     "devices": ["ses cihazı", "ses cihazları", "ses cihazım", "ses cihazımı", "ses cihazlarını", "cihaz", "cihazı", "cihazlar", "cihazları", "cihazımı", "çıkış", "çıkışı", "hoparlör", "hoparlörler", "kulaklık", "kulaklığı", "arayüz", "ses kartı"],
     "grading": ["değerlendirme", "değerlendirmeyi", "değerlendirmeli", "değerlendirilmedi", "değerlendir", "puanlama", "puanlamayı", "puanla", "notlandırma", "notlandırmayı", "notlandır"],
-    "recording": ["kayıt", "kaydı", "kayıtlar", "kayıtları", "kaydet", "kaydetme", "kayda al", "kaydını", "kaydedin", "record", "recording"],
+    "recording": ["kayıt", "kaydı", "kayıtlar", "kayıtları", "kaydet", "kaydetme", "kayda al", "kaydını", "kaydedin", "kayda", "record", "recording"],
     "deleting": ["sil", "silin", "silme", "silmeyi", "silmek", "kaldır", "kaldırma", "kaldırmak", "temizle", "temizleme", "temizlemek", "unut", "unutma"],
     "unfollowing": ["takibi bırak", "takipten çık", "takipten çıkar", "yolu bırak", "yoldan çık", "takibi kaldır", "takip etmeyi bırak", "abonelikten çık"],
     "model": ["indir", "i̇ndir", "indirme", "i̇ndirme", "indirmek", "i̇ndirmek", "indirin", "model", "modeli", "modelleri", "llm", "dil modeli"],
-    "grades": ["not", "notlar", "notu", "notlarım", "notlarımı", "puan", "puanlar", "puanları", "puanım", "skor", "skorlar", "temiz tempo"]
+    "grades": ["not", "notlar", "notu", "notlarım", "notlarımı", "puan", "puanlar", "puanları", "puanım", "puanı", "puanımı", "notumu", "skor", "skoru", "skorumu", "skorlar", "temiz tempo"]
   },
   "neverActs": ["kapat", "kapatın", "devre dışı bırak", "devre dışı bırakın", "durdur", "duraklat", "atla", "yükselt", "artır", "azalt", "düşür", "iyileştir", "düzelt", "düzeltin", "değiştir", "sıfırla", "sıfırlayın", "temizle", "gizle", "iptal et", "beni puanla", "beni notla", "değerlendir", "puanla", "notlandır"],
   "questions": [

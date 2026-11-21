@@ -140,7 +140,7 @@
     "model": ["tải xuống", "tải về", "mô hình", "model", "llm"],
     "grades": ["điểm số", "điểm", "bảng điểm", "kết quả", "tempo sạch"]
   },
-  "neverActs": ["tắt đi", "tắt giúp", "bật lên", "bật giúp", "dừng lại", "tạm dừng", "bỏ qua đi", "tăng giúp", "tăng lên đi", "giảm giúp", "giảm xuống đi", "sửa giúp", "sửa lại", "chỉnh giúp", "chỉnh lại", "đặt lại", "xóa đi", "xóa giúp", "ẩn đi", "hủy đi", "chấm giúp", "vô hiệu hóa"],
+  "neverActs": ["tắt đi", "tắt giúp", "bật lên", "bật giúp", "dừng lại", "tạm dừng", "bỏ qua đi", "tăng giúp", "tăng lên đi", "giảm giúp", "giảm xuống đi", "sửa giúp", "sửa lại", "chỉnh giúp", "chỉnh lại", "đặt lại", "xóa đi", "xóa giúp", "ẩn đi", "hủy đi", "chấm giúp", "vô hiệu hóa", "chấm điểm cho tôi", "chấm điểm cho mình", "chấm cho tôi", "chấm cho mình"],
   "questions": [
     "tại sao", "vì sao", "sao", "làm sao", "như thế nào", "thế nào", "khi nào", "bao giờ", "bao nhiêu", "ở đâu", "đâu", "ai", "cái gì", "gì", "có thể", "có", "liệu", "nên", "phải",
     "tôi", "mình"

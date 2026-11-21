@@ -184,7 +184,11 @@ type Compiled = {
   swapChoices: Array<{ id: string; words: Toks }>;
   never: Array<{ id: NeverItem; words: Toks }>;
   /** What makes a line naming grades or grading a request (`neverActs`, leg rules1). */
-  acts: Phrases;
+  acts: Phrases | null;
+  /** The verbs that make such a line a request: every one but `explain`. */
+  verbActs: Phrases;
+  /** On / off words, an act only where `onOffAct` says (German "ein" and "aus" are also an article and a preposition). */
+  onOffActs: Phrases;
   units: Record<UnitId, Phrases>;
   nouns: Record<NounId, Phrases>;
   connectors: Record<ConnectorId, Phrases>;
@@ -258,13 +262,16 @@ function compile(table: CommandTable): Compiled {
     positions: entries(table.positions),
     swapChoices: entries(table.swapChoices),
     never: entries(table.never),
-    acts: [
-      ...phrases(table.neverActs),
-      // Any verb but "explain" ("open grading settings" stays yours), and on / off; without spaces only
-      // phrases of two characters or more ("关" is inside "关于", about).
-      ...entries(table.verbs).filter((v) => v.id !== "explain").map((v) => v.words),
-      ...entries(table.onOff).map((v) => v.words),
-    ].filter((p) => !ns || p.length >= 2),
+    // Without spaces only phrases of two characters or more ("关" is inside "关于", about).
+    acts: !table.neverActs ? null : phrases(table.neverActs).filter((p) => !ns || p.length >= 2),
+    // Any verb but "explain" ("open grading settings" stays yours), where the router reads a verb (`verbAct`).
+    verbActs: entries(table.verbs)
+      .filter((v) => v.id !== "explain")
+      .map((v) => v.words)
+      .filter((p) => !ns || p.length >= 2),
+    onOffActs: entries(table.onOff)
+      .map((v) => v.words)
+      .filter((p) => !ns || p.length >= 2),
     units,
     nouns: record(NOUN_IDS, table.nouns),
     connectors: record(CONNECTOR_IDS, table.connectors),
@@ -426,15 +433,36 @@ const ASKED_ABOUT: ReadonlySet<NeverItem> = new Set<NeverItem>(["grades", "gradi
  * (no act word, verb or on / off: `Compiled.acts`). That is not a command at all, so it can never become
  * a call either: the caller ends the routing there.
  */
-function neverItem(t: Toks, c: Compiled): NeverItem | "about" | null {
+function neverItem(t: Toks, typed: Toks, c: Compiled): NeverItem | "about" | null {
   let asked: NeverItem | null = null;
   for (const e of c.never) {
     if (indexOf(t, e.words) < 0) continue;
     if (!ASKED_ABOUT.has(e.id)) return e.id;
     asked ??= e.id;
   }
-  if (asked === null) return null;
-  return contains(t, c.acts) ? asked : "about";
+  // A table with no `neverActs` (a custom one) keeps the old rule: the word alone is "yours".
+  if (asked === null || c.acts === null) return asked;
+  // `typed` still has its polite ends: vi "chấm điểm cho tôi" (grade me) asks with its "cho tôi".
+  return contains(t, c.acts) || contains(typed, c.acts) || verbAct(t, c) || onOffAct(t, c) ? asked : "about";
+}
+
+/**
+ * A verb as a request: where the router reads one (first, after a filler, last in a `verbFinal` language,
+ * anywhere without spaces), not in the middle of a sentence, where nl "toon" (show) is "tone".
+ */
+function verbAct(t: Toks, c: Compiled): boolean {
+  if (c.noSpaces) return contains(t, c.verbActs);
+  if (lead(t, c.verbActs) || lead(skip(t, c.fillers), c.verbActs)) return true;
+  return c.verbFinal && c.verbActs.some((v) => t.length > v.length && endsWith(t, v));
+}
+
+/**
+ * On / off as a request: anywhere without spaces ("关闭评分"); with spaces only at either end of a line of
+ * three words at most ("grading off", "no grading"), since "die note ein" is a verb's particle, not "on".
+ */
+function onOffAct(t: Toks, c: Compiled): boolean {
+  if (c.noSpaces) return contains(t, c.onOffActs);
+  return t.length <= 3 && (lead(t, c.onOffActs) !== null || before(t, c.onOffActs) !== null);
 }
 
 // ---------------------------------------------------------------------------
@@ -1211,7 +1239,7 @@ export function routeCommand(text: string, table: CommandTable, facts: CommandFa
   if (t.length === 0) return NONE;
   if (isQuestion(t, c)) return NONE;
   if (contains(t, c.notCommand)) return NONE;
-  const never = neverItem(t, c);
+  const never = neverItem(t, typed.toks, c);
   if (never === "about") return NONE;
   if (never) return { kind: "yours", item: never };
   // "a bit faster": a filler may come before the verb.

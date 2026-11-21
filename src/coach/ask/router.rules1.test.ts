@@ -58,7 +58,7 @@ const STILL_YOURS: Readonly<Record<string, readonly string[]>> = {
   es: ["desactiva la evaluación", "apaga la evaluación", "cambia mi nota", "sube mi puntuación", "empieza a grabar", "borra mis tomas", "evalúame"],
   "pt-BR": ["desativa a avaliação", "desliga a avaliação", "muda minha nota", "aumente minha pontuação", "começa a gravar", "apaga minhas gravações", "me avalie"],
   nl: ["zet de beoordeling uit", "schakel de beoordeling uit", "verander mijn cijfer", "verhoog mijn score", "start de opname", "verwijder mijn takes", "beoordeel me"],
-  pl: ["dezaktywuj ocenianie", "wyłącz ocenianie", "zmień ocenę", "popraw wynik", "zacznij nagrywać", "usuń nagrania", "oceń mnie"],
+  pl: ["dezaktywuj ocenianie", "wyłącz ocenianie", "zmień ocenę", "popraw wynik", "zacznij nagrywać", "usuń nagrania", "oceniaj"],
   ru: ["отключи оценивание", "выключи оценивание", "исправь оценку", "повысь баллы", "начни запись", "удали записи", "оцени"],
   tr: ["notlandırmayı kapat", "puanlamayı devre dışı bırak", "puanı yükselt", "notu düzelt", "kayda başla", "kaydı başlat", "take'leri sil", "kayıtları sil"],
   vi: ["tắt đi tính năng chấm điểm", "vô hiệu hóa chấm điểm", "sửa lại điểm", "chỉnh lại điểm số", "bắt đầu ghi âm", "thu âm giúp", "xóa đi các take", "xóa đi bản ghi âm"],
