@@ -38,6 +38,24 @@ record, nothing under `src/coach/train` or `evals/coach/train` changed but one t
   them); the test stays red on `coach` until then.
 - The RTX gate line was not used: its lock (`coach-rtx`) had about twenty jobs queued ahead.
 
+## 2. Stock on the new prompt (`evals/coach/results/2026-11-21-c3d2b-stock.md`)
+
+Each model once over all 1,245 items (`measure-parts.sh`, jobs `coach-c3d2bt-stock-4b` 1852, `-8b` 1853,
+lock `coach-c3d2bt-measure`, two trainings on the GPU throughout: latency is not comparable). Chain
+figures on part 1 are not blind (rules1 was fixed from fifteen part-1 misses).
+
+| | parts 1+2 right tool | parts 1+2 wrong action | part 3 cards / advice / wrong action | median |
+|---|---|---|---|---|
+| 4B alone | 282/375 (75.2%) | 127/900 (14.1%) | 71/227 / 39/45 / 52 (15.1%) | 1.49 s |
+| 4B chain* | 271/375 (72.3%) | 102/900 (11.3%) | 67/227 / 38/45 / 49 (14.2%) | 1.41 s |
+| 8B alone | 331/375 (88.3%) | 220/900 (24.4%) | 32/227 / 21/45 / 167 (48.4%) | 2.83 s |
+| 8B chain* | 316/375 (84.3%) | 187/900 (20.8%) | 31/227 / 20/45 / 161 (46.7%) | 2.54 s |
+
+No language meets the gate for either model, alone or in the chain (per-language table in the results
+file). Against the old prompt on part 1: the 4B lost 19 right tools alone, the 8B gained 30 wrong
+actions alone (25 in the chain). The choice context does not say which jam is loaded, so
+`make_finisher` on "this one" gets the first jam from both models (open point for the prompt).
+
 ## 4. The selection run (old prompt; B2 finished 12:32)
 
 `evals/coach/results/2026-11-21-c3d2-selection.md` (`tabulate.mjs --all ~/scratch/yames-c3d/runs`):

@@ -20,7 +20,9 @@ if (!out || !root || labels.length === 0) {
 }
 
 function rows(label, dir) {
-  const f = path.join(root, label, dir, "results.json");
+  // measure.sh writes the model's own run as alone-all and the chain over every part as chain-pall.
+  let f = path.join(root, label, dir, "results.json");
+  if (!existsSync(f)) f = path.join(root, label, dir.replace(/-all$/, "-pall"), "results.json");
   if (!existsSync(f)) return null;
   return JSON.parse(readFileSync(f, "utf8")).rows;
 }
