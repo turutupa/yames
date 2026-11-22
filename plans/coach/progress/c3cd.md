@@ -82,6 +82,9 @@ answers refused for vocabulary (not counted: each answer would also have to pass
 - RTX at 0483c2dc (`gates-rtx.sh --summary 0483c2dc`), on `coach-c3c` + this leg (int2's marker
   `/tmp/coach-orch/s8/int2-merged` was not there, so no `merge coach`): sync PASS; tsc PASS; vitest PASS 52,498
   passed, 10 skipped; build PASS; layout (ask, ask-help, coach-settings) PASS 38.
+- **After `merge coach` (int2 in; one conflict, the command table of `scripts/coach-eval.mjs`: `try`, `prose` and
+  `prose-try` all kept), at 798010e1**: DGX tsc 0 (coach-c3cd-tsc2); RTX (`gates-rtx.sh --summary 798010e1`): sync
+  PASS; tsc PASS; vitest PASS 53,046 passed, 10 skipped; build PASS; layout (ask, ask-help, coach-settings) PASS 38.
 
 ## Before prose turns on
 
