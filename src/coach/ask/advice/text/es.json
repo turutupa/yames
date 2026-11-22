@@ -1,0 +1,309 @@
+{
+  "lng": "es",
+  "entries": {
+    "practice.slowFirst": {
+      "asks": ["por que practicar despacio", "vale la pena tocar lento", "practico lento o a toda velocidad", "que tan lento practico algo nuevo", "tocar despacio sirve", "me aburre practicar lento", "porque tengo que tocar lento", "practica lenta o rapida", "practicar a tempo lento"],
+      "answer": "La práctica lenta deja que las manos aprendan el movimiento correcto antes de aprender uno rápido. Toca una parte nueva tan despacio que cada nota salga limpia y relajada; si no sale así, ve más lento. Después sube el tempo en pasos pequeños: la velocidad se construye sobre un movimiento que ya es correcto."
+    },
+    "practice.shortOften": {
+      "asks": ["es mejor practicar un poco cada dia o mucho una vez por semana", "cuanto tiempo debo practicar al dia", "cada cuanto debo practicar", "cuanto debe durar una sesion de practica", "cuantas horas practicar", "cuanto rato practico por dia", "mejor sesiones cortas o largas", "cuanto tiempo al dia para mejorar", "practicar todos los dias o de vez en cuando"],
+      "answer": "Poco y a menudo vale más que mucho y de vez en cuando. Un cuarto de hora concentrado casi todos los días hace avanzar una habilidad mejor que una sesión larga el fin de semana. Una sesión puede durar lo que dure la atención; cuando se apaga, para y vuelve mañana."
+    },
+    "practice.oneThing": {
+      "asks": ["practico una cosa a la vez", "como enfoco mi practica", "intento practicar todo a la vez", "en que me concentro al practicar", "en que enfocarme cuando practico", "quiero practicar muchas cosas a la vez", "practico mucho pero sin objetivo", "como pongo un objetivo a mi practica", "un solo objetivo por sesion"],
+      "answer": "Trabaja una cosa a la vez y sabe cuál es antes de empezar: un cambio de acorde, un ritmo parejo, un bend limpio. Con un solo objetivo puedes oír si una repetición salió mejor o peor. Mezclar varios objetivos en un mismo ejercicio suele significar que ninguno recibe atención."
+    },
+    "practice.raiseTempo": {
+      "asks": ["cuando subo el tempo", "cuando acelero el metronomo", "como se cuando tocar mas rapido", "cuanto subo el tempo cada vez", "cuando aumentar la velocidad", "cuando le subo los bpm", "cuantos bpm subo cada vez", "cuando paso a un tempo mas rapido", "cuando es momento de subir el tempo"],
+      "answer": "Sube el tempo cuando la parte se sienta fácil al tempo actual: limpia, a tiempo y relajada durante varias repeticiones seguidas. Sube en pasos pequeños, no en saltos grandes. Si un paso hacia arriba deja el toque tenso o sucio, vuelve atrás y afiánzalo primero ahí."
+    },
+    "practice.plateau": {
+      "asks": ["estoy estancado y no mejoro", "que hago en un estancamiento", "por que no toco mas rapido", "llegue a un muro en mi practica", "no avanzo nada", "llevo semanas sin mejorar", "me quede estancado tocando", "como salgo de un estancamiento", "siento que no progreso"],
+      "answer": "Un estancamiento suele significar que la práctica se ha vuelto rutina en lugar de reto. Busca qué limita el toque y cambia una sola cosa: toca la parte mucho más despacio y escucha con atención, pruébala con otro ritmo, o trabaja una habilidad cercana durante unos días."
+    },
+    "practice.endSession": {
+      "asks": ["como termino una sesion de practica", "que hago al final de la practica", "como cierro una sesion", "como acabar de practicar", "como termino mi practica de hoy", "que hago para cerrar la sesion", "final de la sesion de practica", "como dejo la practica al terminar"],
+      "answer": "Termina con algo que sepas tocar bien, para que lo último que hicieron las manos sea correcto. Una pasada lenta y limpia de lo que trabajaste es un buen final. Luego anota en una línea con qué empezar la próxima vez, para que la siguiente sesión empiece con un propósito."
+    },
+    "practice.warmUp": {
+      "asks": ["que toco para calentar", "necesito calentar antes de practicar", "como empiezo una sesion de practica", "calentamiento para tocar", "con que empiezo a practicar", "que hago primero al agarrar la guitarra", "calentar los dedos antes de tocar", "como arranco la practica"],
+      "answer": "Empieza con algo fácil y conocido a un tempo cómodo, para que el pulso y el tacto se asienten antes de pedirles algo difícil. Bastan unos minutos de escalas sencillas, acordes o una canción que ya sepas. Deja el material más difícil para cuando el toque se sienta suelto y parejo."
+    },
+    "practice.routine": {
+      "asks": ["como organizo mi practica", "como debe ser una rutina de practica", "como planifico mi tiempo de practica", "que practico cada dia", "rutina de practica diaria", "como armo una rutina de estudio", "plan de practica para la semana", "como estructuro mis sesiones", "ideas para una rutina de practica"],
+      "answer": "Una rutina sencilla es un comienzo fácil, luego lo único en lo que trabajas, y después algo que disfrutes tocando. La mayor parte del tiempo va a la parte del medio. Mantén la rutina unas semanas antes de cambiarla, para poder ver si funciona."
+    },
+    "practice.mistakes": {
+      "asks": ["siempre cometo el mismo error", "como dejo de cometer el mismo error", "como arreglo un error que siempre hago", "me equivoco siempre en el mismo sitio", "fallo siempre en la misma nota", "me trabo en el mismo compas", "como corrijo un error que se repite", "errores que se repiten al tocar", "siempre me sale mal el mismo pasaje"],
+      "answer": "Un error que se repite es un movimiento que las manos han aprendido. Busca las notas exactas donde ocurre, baja la velocidad solo de ese punto hasta que salga bien siempre, y luego tócalo con una o dos notas a cada lado. Repetir la pieza entera a toda velocidad es, sobre todo, practicar el error."
+    },
+    "practice.recordSelf": {
+      "asks": ["debo grabarme tocando", "para que grabar mi practica", "sirve escucharme grabado", "grabarme al practicar", "me conviene grabar lo que toco", "escucharme para mejorar", "grabar una toma para escucharla", "grabarse tocando sirve"],
+      "answer": "Grabar ayuda porque un músico oye más cuando no está ocupado tocando. Al escucharte, fíjate en una cosa a la vez, como el pulso o las notas limpias. Canciones y Jam pueden grabar una toma para que la escuches."
+    },
+    "practice.littleTime": {
+      "asks": ["solo tengo diez minutos para practicar", "que practico cuando tengo poco tiempo", "como practico si estoy ocupado", "practicar con poco tiempo", "no tengo tiempo para practicar", "practica rapida cuando voy corto de tiempo", "sesion corta de practica", "como aprovecho quince minutos"],
+      "answer": "Elige lo único que más importa esta semana y dedícale el tiempo, despacio y con atención. Salta el calentamiento largo y el repaso de todo lo que sabes. Hoy puede armar una sesión corta para los minutos que tengas."
+    },
+    "practice.hardPart": {
+      "asks": ["como practico una parte dificil de una cancion", "como logro que salga un pasaje dificil", "como aprendo una seccion complicada", "parte dificil de una cancion", "no me sale un pasaje de la cancion", "como estudio un riff dificil", "como saco una parte complicada", "como trabajo un solo pasaje rapido"],
+      "answer": "Busca las notas exactas que fallan, sepáralas y practícalas solas, a un tempo en el que funcionen. Haz un bucle de un compás o dos y añade una nota antes y otra después, para aprender también la entrada y la salida. Luego devuélvelo a la canción."
+    },
+    "metronome.why": {
+      "asks": ["por que practicar con metronomo", "necesito un metronomo", "es importante el metronomo", "para que sirve el click", "para que sirve el metronomo", "por que tengo que usar metronomo", "tocar con click o sin click", "me sirve practicar con metronomo", "metronomo si o no"],
+      "answer": "Un metrónomo muestra dónde está de verdad el pulso, así que cualquier desvío se vuelve audible. Practicar con uno entrena el sentido del tiempo que un músico lleva a la música sin clic. Además da un número a cada tempo, lo que facilita planear un progreso lento y constante."
+    },
+    "metronome.subdivisions": {
+      "asks": ["que son las subdivisiones", "uso subdivisiones en el metronomo", "como ayudan las subdivisiones al ritmo", "el click debe tocar corcheas", "subdivision del metronomo", "para que sirven las semicorcheas en el click", "que es subdividir el tiempo", "como subdivido el pulso", "click a corcheas o a negras"],
+      "answer": "Una subdivisión parte cada tiempo en partes más pequeñas, como dos corcheas o cuatro semicorcheas. Oírlas o contarlas facilita colocar las notas con regularidad entre los tiempos, sobre todo a tempos lentos donde los huecos son largos. El Metrónomo puede tocarlas por ti."
+    },
+    "metronome.offBeats": {
+      "asks": ["como practico los contratiempos", "como toco en la y", "que es un contratiempo", "pongo el click en el contratiempo", "tocar a contratiempo", "como toco en el dos y cuatro", "como practico el offbeat","click solo en las y"],
+      "answer": "Un contratiempo es el punto a medio camino entre dos tiempos, la «y» de «uno y dos y». Cuenta las «y» en voz alta mientras tocas. Luego practica con el clic solo en las «y», de modo que los tiempos los pongas tú. Al principio resulta raro, y afianza el sentido del tiempo."
+    },
+    "metronome.pocket": {
+      "asks": ["que es tocar atrasado", "como toco adelantado al tiempo", "que es el pocket", "como toco relajado", "tocar detras del beat", "tocar atrasado a proposito", "como toco en el pocket con la bateria", "que significa tocar en el groove", "tocar adelantado o atrasado del pulso"],
+      "answer": "El pocket es el lugar donde las notas se asientan junto a la batería y todo se siente en su sitio. Los músicos también colocan las notas un poco detrás, sobre o delante del tiempo a propósito, para dar una sensación relajada, recta o empujada. Cuando tocar sobre el tiempo sea fácil, practica las tres contra el clic y escucha cada una."
+    },
+    "metronome.losingClick": {
+      "asks": ["pierdo el click cuando toco", "no oigo el metronomo mientras toco", "como me mantengo con el metronomo", "me salgo del click", "me pierdo con el metronomo", "se me va el pulso mientras toco", "no puedo seguir el click", "me desfaso del metronomo", "como no perder el tiempo al tocar"],
+      "answer": "Perder el clic suele significar que la atención se fue a las manos. Sube el volumen del clic y simplifica la parte, marca el pulso con el pie y cuenta en voz alta. Haz la parte tan fácil que no pida pensar, y luego hazla más difícil poco a poco."
+    },
+    "metronome.countIn": {
+      "asks": ["como empiezo a tiempo", "como entro en el primer tiempo", "para que sirve la cuenta de entrada", "como arrancar a tiempo", "cuenta de entrada", "como entro a tiempo despues de la cuenta", "siempre entro tarde al empezar", "como se cuando entrar", "count in antes de tocar"],
+      "answer": "Escucha un compás completo de clics antes de tocar y cuenta con ellos por lo bajo, para sentir el tempo antes de la primera nota. Respira en el último tiempo y toca en el siguiente. La cuenta de entrada del Metrónomo y de la Rampa de tempo te da esos clics."
+    },
+    "rhythm.counting": {
+      "asks": ["como cuento el ritmo", "debo contar en voz alta", "como cuento corcheas y semicorcheas", "para que contar cuando toco", "como contar los tiempos", "como cuento un compas", "contar en voz alta al tocar", "como cuento el uno y dos y", "como se cuenta un ritmo dificil"],
+      "answer": "Cuenta los tiempos en voz alta, con las subdivisiones en medio: «uno y dos y» para corcheas, «uno e y a» para semicorcheas. Decirlo convierte el ritmo en algo que se sabe y no se adivina. Cuando sea fácil, cuenta en silencio, y vuelve a contar en voz alta siempre que un ritmo se ponga difícil."
+    },
+    "rhythm.rests": {
+      "asks": ["como toco bien los silencios", "como mantengo el tiempo en el silencio", "que hago durante un silencio", "los silencios me salen mal","como respeto los silencios", "como cuento las pausas", "como toco las pausas en una cancion"],
+      "answer": "Un silencio es parte del ritmo, así que sigue contando a través de él y evita que las cuerdas suenen. Es habitual volver a entrar antes de tiempo tras un silencio porque el silencio parece largo. Mantén la mano del rasgueo o de la púa moviéndose a tempo sobre las cuerdas sin tocarlas, y la nota siguiente caerá donde debe."
+    },
+    "rhythm.triplets": {
+      "asks": ["como toco tresillos", "como cuento tresillos", "que es un tresillo", "mis tresillos suenan desiguales", "tresillos", "ritmo de tres notas por tiempo", "como cuento un tresillo en la guitarra", "no me salen los tresillos parejos", "como siento el ritmo ternario"],
+      "answer": "Un tresillo parte un tiempo en tres partes iguales. Cuenta «tre-si-llo, tre-si-llo», una sílaba por nota, con «tre» sobre el tiempo. Dilo en voz alta con el clic y luego tócalo; si las tres suenan desiguales, baja la velocidad hasta que sean iguales."
+    },
+    "rhythm.syncopation": {
+      "asks": ["que es la sincopa", "como toco ritmos sincopados", "como toco ritmos fuera del tiempo", "como toco anticipaciones", "sincopa", "como toco una sincopa", "no me salen los ritmos sincopados", "que es una anticipacion en el ritmo", "ritmos con acentos fuera de tiempo"],
+      "answer": "La síncopa pone el acento donde el pulso no lo espera, a menudo en un contratiempo. Mantén la mano que rasguea o cuenta moviéndose en subdivisiones constantes y elige solo cuáles de esos momentos suenan. El pulso sigue firme debajo, y una anticipación, una nota tocada justo antes del tiempo al que pertenece, cae en un lugar definido."
+    },
+    "chords.changes": {
+      "asks": ["como cambio de acordes mas rapido", "como practico los cambios de acorde", "mis cambios de acorde son lentos", "como paso de un acorde a otro sin cortes", "cambios de acordes", "cambio de acorde muy lento", "no llego a tiempo al siguiente acorde", "como cambio de acorde sin parar", "como hago transiciones entre acordes", "me tardo en cambiar de acorde"],
+      "answer": "Practica el cambio en sí, no los acordes: muévete entre solo dos acordes, despacio, de ida y vuelta. Baja los dedos juntos como una sola forma y no uno por uno. Un cambio que llega tarde suele significar que los dedos se sueltan tarde, así que empieza a moverte un poco antes del tiempo del acorde nuevo."
+    },
+    "chords.anchor": {
+      "asks": ["que es un dedo ancla", "dejo un dedo apoyado entre acordes", "los dedos se quedan en la cuerda al cambiar de acorde", "que es un dedo pivote en cambios de acorde", "dedo guia en acordes", "dedos comunes entre dos acordes", "como uso el dedo en comun al cambiar", "dedo que no se mueve entre acordes"],
+      "answer": "Cuando dos acordes comparten una nota en el mismo lugar, el dedo que la toca puede quedarse abajo y guiar al resto de la mano. Cuando un dedo solo se desliza a lo largo de una cuerda, puede mantener un contacto ligero y deslizarse. Busca estos dedos compartidos en cada cambio; hacen el movimiento más pequeño."
+    },
+    "chords.cleanChords": {
+      "asks": ["por que suenan apagados mis acordes", "como hago que suenen todas las cuerdas del acorde", "una cuerda del acorde suena muerta", "como toco acordes limpios", "acordes sucios", "mis acordes zumban", "no suenan bien las cuerdas del acorde", "como limpio un acorde", "se apagan cuerdas en mis acordes"],
+      "answer": "Toca el acorde una cuerda a la vez y escucha cuál no suena. Normalmente una yema se apoya en la cuerda de al lado o está demasiado lejos del traste. Arquea los dedos para que las yemas bajen sobre la cuerda desde arriba, y presiona justo detrás del traste."
+    },
+    "chords.barre": {
+      "asks": ["como toco acordes con cejilla", "mi cejilla suena sucia", "las cejillas son muy dificiles", "como hago que la cejilla suene limpia", "como hacer cejilla", "no me salen los acordes con cejilla", "como hago un acorde de fa", "como hago la ceja", "acorde con barre suena mal"],
+      "answer": "Una cejilla necesita un contacto firme en los puntos justos más que un apretón fuerte. Gira un poco el dedo de la cejilla hacia su costado, mantenlo cerca del traste y revisa cada cuerda por separado para encontrar la que zumba. Constrúyelas despacio, y para si duele y consulta a alguien cualificado."
+    },
+    "chords.strumAndChange": {
+      "asks": ["dejo de rasguear al cambiar de acorde", "como sigo rasgueando mientras cambio de acorde", "hay un hueco al cambiar de acorde", "se corta el rasgueo al cambiar", "paro la mano al cambiar de acorde", "como rasgueo sin parar entre acordes", "como mantengo el ritmo cuando cambio de acorde", "silencio al cambiar de acorde"],
+      "answer": "Mantén la mano del rasgueo moviéndose a tiempo pase lo que pase; es el reloj. Si el acorde nuevo no está listo, rasguea las cuerdas al aire en el último golpe antes del cambio. Ese pequeño sonido se nota mucho menos que un hueco, y enseña a la mano del mástil a llegar a tiempo."
+    },
+    "picking.alternate": {
+      "asks": ["que es la pua alterna", "como practico la pua alterna", "toco abajo arriba abajo arriba", "como hago que mi pua suene pareja", "picado alterno", "pua alternada", "como toco con la pua hacia abajo y hacia arriba", "alternate picking", "como mejoro mi picado"],
+      "answer": "Púa alterna significa golpes hacia abajo y hacia arriba en estricto orden alterno, hagan lo que hagan las notas. Mantiene la mano de la púa a tiempo como un péndulo. Practícala primero en una cuerda, despacio y con el metrónomo, con movimientos pequeños y la púa justo pasada la cuerda, y luego cruza a otras cuerdas."
+    },
+    "picking.economy": {
+      "asks": ["que es el economy picking", "uso economy picking o pua alterna", "en que se diferencia el sweep del economy picking", "economy picking", "que es el sweep picking", "como hago sweep", "picado economico", "como toco arpegios con sweep"],
+      "answer": "El economy picking alterna en una cuerda, pero al cambiar de cuerda usa el golpe que ya va en esa dirección en lugar de invertirlo. El sweep picking es la misma idea llevada a través de una serie de cuerdas, un golpe por cuerda. Ambos son válidos; muchos músicos usan la púa alterna como base y el economy donde encaja."
+    },
+    "picking.stringSkipping": {
+      "asks": ["como practico saltar cuerdas", "como salto cuerdas con precision", "fallo la cuerda cuando salto", "salto de cuerdas", "como toco saltando cuerdas", "me cuesta saltar de cuerda a cuerda", "como acierto la cuerda al saltar", "string skipping"],
+      "answer": "Saltar una cuerda pide a la púa recorrer más distancia sin frenarse. Practica el salto solo, entre dos notas, despacio, y mantén el movimiento tan pequeño como la distancia permita. Mantén callada la cuerda saltada con un dedo libre, para que un roce suelto no suene."
+    },
+    "picking.palmMute": {
+      "asks": ["como hago palm mute", "que es el palm mute", "mi palm mute suena demasiado muerto", "donde pongo la mano para el palm mute", "palm mute", "como apago las cuerdas con la palma", "como hago el apagado con la palma", "mi palm mute no suena", "palm muting"],
+      "answer": "Apoya el borde de la mano de la púa con suavidad sobre las cuerdas, justo donde se juntan con el puente. Moverla un poco hacia el mástil apaga más; llevarla atrás apaga menos. Mantén la presión ligera, para que las notas queden amortiguadas y no silenciadas."
+    },
+    "picking.muting": {
+      "asks": ["como evito que suenen otras cuerdas", "como silencio las cuerdas que no toco", "mi toque tiene ruido no deseado", "como quito el ruido de cuerdas", "ruido de cuerdas", "suenan cuerdas que no quiero", "como callo las cuerdas que no uso", "como silenciar cuerdas", "como controlo el ruido al tocar"],
+      "answer": "Tocar limpio depende tanto de las cuerdas que se detienen como de las que se tocan. Los dedos libres de la mano del mástil pueden descansar ligeros sobre las cuerdas de arriba y de abajo, y la palma de la mano de la púa puede cubrir las graves. Practica despacio y escucha todo lo que suene cuando no debe."
+    },
+    "picking.strumming": {
+      "asks": ["como rasgueo bien", "como rasgueo parejo", "mi rasgueo suena rigido", "que tan fuerte debo rasguear", "como rasguear", "como hago para rasguear mejor", "mi rasgueo suena duro", "rasgueo de guitarra", "como muevo la mano al rasguear"],
+      "answer": "Rasguea con un movimiento suelto de muñeca y antebrazo, y mantén la mano moviéndose abajo y arriba a tiempo aunque no toque las cuerdas. Rasguea solo tan fuerte como pida el sonido; empieza suave y deja que la púa roce las cuerdas en lugar de clavarse. Los golpes parejos salen del movimiento constante."
+    },
+    "picking.strumPatterns": {
+      "asks": ["como aprendo un patron de rasgueo", "como rasgueo un patron ritmico", "como mantengo estable un patron de rasgueo", "patron de rasgueo", "como aprendo ritmos de rasgueo", "no me sale el patron de la mano derecha", "como practico un ritmo de rasgueo", "rasgueos para canciones"],
+      "answer": "Mantén la mano siempre moviéndose hacia abajo en los tiempos y hacia arriba en los contratiempos, y forma el patrón eligiendo qué golpes tocan las cuerdas. Di primero el patrón en voz alta, luego tócalo con las cuerdas apagadas, y después con un acorde. Una mano estable hace más fácil cualquier patrón."
+    },
+    "picking.dynamics": {
+      "asks": ["como toco mas suave y mas fuerte", "como agrego dinamica", "como toco con mas expresion", "todo lo que toco suena igual de fuerte", "dinamicas al tocar", "como toco con mas matices", "mi toque suena plano", "como toco piano y forte", "dinamica"],
+      "answer": "La dinámica viene de lo fuerte que golpean la púa o los dedos y de dónde golpean. Practica una frase muy suave y luego fuerte, con el pulso idéntico. Acentuar una sola nota en un grupo también es un buen ejercicio. Una parte con momentos más fuertes y más suaves suena mucho más musical que una de un solo nivel."
+    },
+    "fretting.pressure": {
+      "asks": ["que tan fuerte presiono las cuerdas", "estoy presionando demasiado", "cuanta presion en los trastes", "con cuanta fuerza piso una nota", "presion de la mano izquierda", "cuanta fuerza uso al pisar", "aprieto mucho las cuerdas", "cuanto debo apretar el dedo", "fuerza de los dedos al pisar"],
+      "answer": "Presiona solo tan fuerte como pida la nota. Pisa una nota, luego relaja despacio hasta que zumbe, y después añade justo lo bastante para que suene limpia. Demasiada presión cansa la mano y la frena. Para si duele y consulta a alguien cualificado."
+    },
+    "fretting.placement": {
+      "asks": ["donde pongo el dedo en el traste", "por que zumba mi nota", "en que parte del traste presiono", "como saco una nota limpia", "nota que zumba", "mis notas suenan con zumbido", "donde coloco el dedo para que suene limpio", "las notas suenan apagadas", "posicion del dedo respecto al traste"],
+      "answer": "Coloca la yema justo detrás del traste, cerca de él pero no encima. Cerca del traste, un toque ligero da una nota limpia; en medio del espacio, la cuerda necesita más presión y zumba con más facilidad. Usa la punta del dedo, para que no toque la cuerda de al lado."
+    },
+    "fretting.stretches": {
+      "asks": ["no llego a las notas", "como toco extensiones grandes", "como llego a un traste lejano", "me cuesta alcanzar los trastes", "extension de dedos", "no me alcanzan los dedos", "digitacion para una extension grande", "extensiones grandes en el mastil", "como llego a notas muy separadas"],
+      "answer": "La mayoría de las extensiones grandes tienen una digitación más fácil. Prueba a mover la mano entre notas, usar otra cuerda para la misma nota, o un dedo distinto. Los músicos con manos de todos los tamaños eligen digitaciones que les van bien. Para si duele y consulta a alguien cualificado."
+    },
+    "fretting.lightHands": {
+      "asks": ["deben los dedos quedarse cerca de las cuerdas", "mis dedos se van lejos del mastil", "como mantengo cerca los dedos de la mano izquierda", "dedos pegados al diapason", "levanto mucho los dedos", "como evito levantar los dedos de las cuerdas", "los dedos vuelan lejos al tocar", "mano izquierda ligera y cerca"],
+      "answer": "Los dedos que se levantan lejos de la cuerda tienen más trayecto de vuelta, lo que cuesta tiempo y precisión. Practica una frase lenta y mira los dedos que no usas: déjalos flotar justo encima de las cuerdas. Al principio se siente incómodo, y luego los dedos tienen menos distancia que recorrer."
+    },
+    "fretting.shifts": {
+      "asks": ["como me muevo por el mastil", "como cambio de posicion", "mis cambios de posicion no son precisos", "como salto a otro traste", "cambios de posicion", "como salto de una posicion a otra", "fallo al moverme por el mastil", "como llego al traste correcto sin mirar", "como hago shifts"],
+      "answer": "Practica el cambio de posición como un movimiento propio: la última nota antes y la primera después. Mira el traste de destino antes de moverte, mantén el pulgar suelto para que la mano se deslice, y suelta presión durante el movimiento. Primero lento y preciso; la velocidad del cambio llega después."
+    },
+    "technique.legato": {
+      "asks": ["como toco legato", "como hago que los hammer on y pull off suenen mas fuerte", "mis pull offs suenan flojos", "como hago hammer ons", "legato", "como hago ligados", "como hago martillos y tirones", "tecnica de ligados", "mis ligados suenan debiles"],
+      "answer": "Las notas de legato las produce solo la mano del mástil. Para un hammer-on, baja el dedo rápido y con firmeza justo detrás del traste; para un pull-off, tira de la cuerda un poco hacia un lado al soltar el dedo, para que la puntee en lugar de solo levantarse. Busca que cada nota iguale en volumen a la tocada con púa."
+    },
+    "technique.bends": {
+      "asks": ["como hago un bend", "hasta donde debo subir un bend", "mis bends suenan mal", "como llego a la nota correcta al hacer bend", "tecnica de bends", "como hago un bending", "como estirar la cuerda a la nota", "mis bends quedan bajos", "como subir la cuerda a tono"],
+      "answer": "Un bend llega hasta su nota de destino. Toca primero la nota de destino pisada para tener su altura en el oído, y luego haz el bend hasta que la nota subida coincida. Apoya el dedo que empuja con los dedos de detrás y gira la mano, en lugar de empujar solo con un dedo."
+    },
+    "technique.vibrato": {
+      "asks": ["como hago vibrato", "como hago que mi vibrato suene mejor", "que es el vibrato", "que tan rapido debe ser el vibrato", "vibrato", "como hacer vibrato", "mi vibrato suena nervioso", "como mejoro el vibrato", "vibrato de guitarra"],
+      "answer": "El vibrato es un bend pequeño y regular de la nota, subiendo y soltando. Mantén el movimiento parejo, con velocidad y amplitud constantes, y deja que venga del balanceo de la mano y no solo del dedo. Practícalo despacio a tiempo con el clic, y luego deja que su velocidad y amplitud se asienten en lo que pida la frase."
+    },
+    "technique.slides": {
+      "asks": ["como hago slides", "como deslizo entre notas", "mis slides pierden volumen", "slides en la guitarra", "como hago un glissando", "como deslizo el dedo por la cuerda", "tecnica de slide", "como llego limpio al traste en un slide"],
+      "answer": "Mantén una presión constante sobre la cuerda durante todo el slide, para que siga sonando, y para justo en el traste de destino. Toca con la púa solo la primera nota. Practica caer en el destino con limpieza y a tiempo antes de añadir velocidad."
+    },
+    "technique.cleanPlaying": {
+      "asks": ["como toco mas limpio", "mi toque suena sucio", "como consigo un sonido mas limpio", "como toco con mas precision", "tocar limpio", "como mejoro la limpieza al tocar", "suena sucio lo que toco", "como evito notas sucias", "como toco sin ruidos"],
+      "answer": "Tocar limpio viene de tres cosas que trabajan juntas: el dedo de la mano del mástil ya en su sitio antes de que la púa golpee, las cuerdas que no se tocan calladas, y un pulso constante. Baja la velocidad hasta que las tres ocurran siempre, y luego sube el tempo poco a poco. Escuchar una grabación muestra de dónde viene el ruido."
+    },
+    "technique.syncHands": {
+      "asks": ["mis manos no van sincronizadas", "como coordino las dos manos", "mi mano de la pua y la del mastil no coinciden", "como sincronizo mis manos", "manos desincronizadas", "mis manos no coinciden", "como sincronizo la pua con los dedos", "la pua y los dedos no van juntos", "coordinacion de manos"],
+      "answer": "Unas manos desincronizadas suelen significar que el dedo pisa la cuerda después de que la púa golpea. La nota ya debería estar pisada cuando la púa llega a la cuerda. La práctica lenta y pareja con el clic deja que ambas manos aprendan el mismo pulso."
+    },
+    "speed.build": {
+      "asks": ["como toco mas rapido", "como gano velocidad en la guitarra", "como puedo tocar mas rapido", "como aumento mi velocidad", "ganar velocidad", "quiero tocar mas rapido", "como se toca rapido", "como desarrollo velocidad", "ejercicios de velocidad"],
+      "answer": "La velocidad es control a un tempo más alto, así que se construye tocando limpio y relajado a un tempo que puedas manejar, y subiéndolo en pasos pequeños. Mantén los movimientos pequeños. Cuando un paso hacia arriba se pone tenso o sucio, baja un poco. La Rampa de tempo sube el tempo en pasos por ti."
+    },
+    "speed.bursts": {
+      "asks": ["que es la practica en rafagas", "como rompo un limite de velocidad", "practico mas rapido de lo que puedo tocar", "como ayudan las rafagas cortas a la velocidad", "practica por rafagas", "como practico rafagas cortas rapidas", "tocar unas pocas notas muy rapido", "como supero mi tope de velocidad", "burst practice"],
+      "answer": "Toca un grupo corto de notas, solo unas pocas, algo más rápido de lo que el pasaje se puede tocar limpio, y luego para y relaja. Mantén cada ráfaga limpia; si se pone tensa o sucia, afloja. Une las ráfagas en pasadas más largas solo mientras las notas sigan limpias."
+    },
+    "speed.tension": {
+      "asks": ["me tenso cuando toco rapido", "como me mantengo relajado a velocidad", "se me tensa la mano al tocar mas rapido", "tension al tocar rapido", "como me relajo al tocar rapido", "tocar rapido sin tensar la mano", "me pongo rigido cuando acelero", "relajacion al tocar"],
+      "answer": "La tensión suele limitar la velocidad más que los dedos. Practica justo por debajo del tempo en que el toque deja de sentirse fácil, con un agarre ligero de la púa y movimientos pequeños y suaves. Si duele en lugar de tensarse, para y consulta a alguien cualificado."
+    },
+    "songs.learn": {
+      "asks": ["como aprendo una cancion nueva", "cual es la mejor forma de aprender una cancion", "como enfoco aprender una cancion", "aprender canciones", "como aprendo temas nuevos", "por donde empiezo a aprender una cancion", "como saco una cancion", "como estudio una cancion"],
+      "answer": "Escucha la canción varias veces antes de tocarla, para saber cómo va. Luego divídela en secciones, aprende una a una y despacio, y une secciones solo cuando cada una funcione sola. Canciones permite hacer un bucle de un tramo y tocarlo más lento."
+    },
+    "songs.memorise": {
+      "asks": ["como memorizo una cancion", "siempre olvido las canciones", "como recuerdo lo que tengo que tocar", "como aprendo una cancion de memoria", "memorizar canciones", "se me olvidan las canciones", "como me aprendo una cancion de memoria", "como toco sin partitura", "como no olvidar lo que aprendi"],
+      "answer": "Aprende primero la forma de la canción: sus secciones, su orden y cuántas veces se repite cada una. Luego memoriza una sección a la vez y ponte a prueba tocándola sin mirar. Tocarla de memoria al día siguiente, antes de comprobar, muestra lo que de verdad se quedó."
+    },
+    "songs.sections": {
+      "asks": ["como uno las secciones de una cancion", "toco las partes pero no la cancion entera", "las transiciones en las canciones son dificiles", "unir partes de una cancion", "como paso de una seccion a otra", "me fallan los empalmes entre partes", "como enlazo estrofa y estribillo", "transiciones entre secciones"],
+      "answer": "Las uniones son una habilidad aparte. Practica el último compás de una sección entrando en el primero de la siguiente, como un pequeño ejercicio, hasta que el paso sea fácil. Es frecuente aprender cada sección y nunca los empalmes entre ellas, que es donde las canciones se vienen abajo."
+    },
+    "songs.byEar": {
+      "asks": ["como saco canciones de oido", "como averiguo una cancion sin tablatura", "como saco las notas de una grabacion", "sacar canciones de oido", "como saco una melodia de oido", "como sacar un riff de oido", "como saco una cancion escuchandola", "sacar notas de oido"],
+      "answer": "Empieza con algo corto y sencillo, como un riff o una línea de bajo. Canta las primeras notas, luego búscalas en una cuerda por ensayo y error, escuchando si suben o bajan. Trabaja unas pocas notas a la vez. Al principio es lento y se vuelve más rápido con la práctica."
+    },
+    "songs.keepGoing": {
+      "asks": ["debo parar cuando me equivoco", "como sigo despues de un error", "siempre paro cuando me equivoco", "seguir tocando tras un error", "como sigo tocando si me equivoco", "me detengo cada vez que fallo", "tocar sin parar aunque falle", "paro cuando toco una nota mala"],
+      "answer": "Al practicar un punto difícil, para y arréglalo. Al tocar una canción de principio a fin, sigue: toma el siguiente tiempo y continúa, como harías en un escenario. Las dos son habilidades, y la segunda se practica decidiendo de antemano que no vas a parar."
+    },
+    "ear.train": {
+      "asks": ["como entreno el oido", "como mejoro mi oido", "como mejoro al escuchar musica", "que es el entrenamiento auditivo", "entrenar el oido musical", "como desarrollo el oido", "oido absoluto o relativo como mejoro", "como reconozco notas al oirlas", "ejercicios de oido musical"],
+      "answer": "Entrenar el oído es conectar lo que se oye con lo que se toca. Canta lo que tocas, toca lo que cantas, e intenta sacar en el instrumento melodías cortas de canciones que conozcas. Aquí funciona mejor poco y a menudo que sesiones largas."
+    },
+    "ear.intervals": {
+      "asks": ["que son los intervalos", "como aprendo a oir intervalos", "como reconozco intervalos de oido", "intervalos musicales", "como identifico intervalos", "como distingo una quinta de una cuarta", "ejercicios de intervalos", "intervalos de oido"],
+      "answer": "Un intervalo es la distancia entre dos notas. Asocia cada uno con el comienzo de una canción que conozcas bien, luego toca pares de notas y di el intervalo antes de comprobar. Aprende primero unos pocos comunes, como la octava y la quinta, antes de los demás."
+    },
+    "ear.sing": {
+      "asks": ["debo cantar lo que toco", "para que cantar al practicar guitarra", "cantar ayuda a tocar", "cantar mientras toco", "me ayuda tararear lo que toco", "como tarareo una frase antes de tocarla", "cantar las notas al tocar", "para que sirve cantar la melodia"],
+      "answer": "Cantar una frase, aunque sea bajito y mal, muestra si se puede oír en la cabeza. Una frase que se puede cantar es una que se puede aprender a tocar y a recordar. Prueba a cantar una línea antes de tocarla; el toque suele salir más musical."
+    },
+    "reading.tab": {
+      "asks": ["como leo tablatura", "como funciona la tablatura", "que significan los numeros en la tablatura", "como leer tabs de guitarra", "leer tablaturas", "como se lee una tab", "como interpreto una tablatura", "que significan los numeros de la tab", "tabs para principiantes"],
+      "answer": "La tablatura dibuja las cuerdas como líneas, con la cuerda más grave abajo, y cada número dice en qué traste tocar esa cuerda. Los números apilados se tocan juntos. La tablatura suele dejar fuera el ritmo, así que escucha la grabación para saber cuánto dura cada nota."
+    },
+    "reading.rhythm": {
+      "asks": ["como leo ritmo", "como leo la notacion ritmica", "como aprendo las figuras", "que son las negras y las corcheas", "leer figuras musicales", "como leo el ritmo en una partitura", "cuanto dura una negra", "como leo las duraciones de las notas", "solfeo ritmico"],
+      "answer": "Aprende las figuras como partes de un tiempo: en la mayor parte de la música una negra dura un tiempo, una corchea medio tiempo, una semicorchea un cuarto. Palmea y cuenta ritmos cortos en voz alta antes de tocarlos. Leer un poco cada día funciona mejor que aprender todos los símbolos de golpe."
+    },
+    "reading.neck": {
+      "asks": ["como aprendo las notas del mastil", "como me aprendo el mastil", "como memorizo el diapason", "notas del mastil", "como me aprendo los nombres de las notas", "como encuentro cualquier nota en la guitarra", "como memorizo las notas en las cuerdas", "se el nombre de las notas del diapason"],
+      "answer": "Aprende una cuerda a la vez, empezando por la cuerda más grave o las dos más graves, porque ahí suelen estar las fundamentales. Di el nombre de cada nota al tocarla, y usa las formas de octava para encontrar la misma nota en otras cuerdas. Bastan unos minutos al día."
+    },
+    "jam.backingTrack": {
+      "asks": ["como practico con una pista de acompanamiento", "como uso pistas de acompanamiento", "es bueno tocar con pistas", "tocar sobre una base", "tocar con backing track", "como practico con una banda de fondo", "como toco encima de una progresion", "como uso un backing track"],
+      "answer": "Una pista de acompañamiento permite practicar tocar con una banda: llevar el tiempo, encajar y escuchar. Empieza con una lenta y sencilla y un grupo pequeño de notas, y concéntrate en mantenerte con ella más que en lo que tocas. Jam es una banda que toca una progresión de acordes para que toques encima."
+    },
+    "jam.listen": {
+      "asks": ["como toco mejor con otros musicos", "como escucho mientras toco", "como me acoplo con una banda", "tocar en grupo", "como toco con una banda", "como escucho a los demas al tocar", "como me llevo bien tocando con otros", "como toco en conjunto"],
+      "answer": "Escucha más de lo que tocas. Elige un instrumento, a menudo la batería, y toca con él y no por encima. Tocar menos notas deja espacio para oír a los demás, y eso suele ser lo que hace que una banda suene unida."
+    },
+    "jam.improvise": {
+      "asks": ["como empiezo a improvisar", "como improviso un solo", "como invento mis propias lineas", "que toco cuando improviso", "improvisar", "como se improvisa", "como hago un solo improvisado", "no se que tocar al improvisar", "improvisacion para principiantes"],
+      "answer": "Empieza con muy pocas notas, quizá tres de una escala que conozcas, e inventa frases cortas con ellas sobre una base. Deja espacio entre frases y repite las ideas que te gusten. Un buen ritmo con pocas notas suena mejor que muchas notas sin forma."
+    },
+    "jam.soloStart": {
+      "asks": ["como aprendo a hacer solos", "que escala aprendo primero para solear", "como empiezo a tocar de solista", "primer solo de guitarra", "por donde empiezo a hacer solos", "escala pentatonica para empezar", "como empiezo con la pentatonica", "como armo un solo sencillo"],
+      "answer": "La escala pentatónica menor es donde empiezan casi todos, porque encaja sobre mucho rock y blues. Aprende bien una forma, y luego practica frases cortas con ella sobre una base. Las frases cortas y bien formadas dicen más que los pasajes rápidos."
+    },
+    "jam.mistakes": {
+      "asks": ["que hago si me equivoco en un jam", "como me recupero de un error al tocar con otros", "me da panico tocar una nota equivocada", "nota equivocada tocando con la banda", "me equivoco tocando en un grupo", "que hago si pierdo el lugar en la cancion", "me pierdo tocando con otros", "como sigo si fallo en vivo"],
+      "answer": "Mantén el tiempo, pase lo que pase con las notas. Quien escucha nota mucho más una parada que una nota equivocada. Si te pierdes, toca menos o descansa hasta oír el comienzo de una sección, y luego vuelve a entrar."
+    },
+    "bass.plucking": {
+      "asks": ["como pulso el bajo", "como toco con dos dedos en el bajo", "como alterno los dedos en el bajo", "como saco un sonido parejo en el bajo", "tocar bajo con dedos", "como pulso las cuerdas del bajo", "tecnica de dos dedos en el bajo", "como alterno indice y medio en el bajo", "mis dedos suenan desparejos en el bajo"],
+      "answer": "Alterna los dedos índice y corazón, pulsando a través de la cuerda y dejando que el dedo descanse sobre la siguiente cuerda más grave. Busca que ambos dedos suenen igual de fuerte y caigan igual de a tiempo. Practica despacio en una cuerda con el clic antes de cruzar cuerdas."
+    },
+    "bass.muting": {
+      "asks": ["como silencio en el bajo", "como evito que suenen las cuerdas del bajo", "mi bajo suena embarrado", "como evito que suenen las cuerdas al aire en el bajo", "silenciar el bajo", "como apago las cuerdas en el bajo", "suenan cuerdas sueltas en el bajo", "tecnica de silenciado en el bajo", "como toco limpio en el bajo"],
+      "answer": "Un bajo suena mucho rato, así que silenciar importa aún más que en la guitarra. La mano que pulsa puede apoyar el pulgar o los dedos libres sobre las cuerdas graves, y la mano del mástil puede soltar presión para detener una nota y cubrir las cuerdas de arriba. Una parte de bajo limpia suele ser lo que hace que una banda suene apretada."
+    },
+    "bass.drums": {
+      "asks": ["como me acoplo con la bateria", "como debe tocar el bajo con la bateria", "como toco apretado con un baterista", "bajo y bateria", "como me llevo con el baterista", "como toco con el bombo", "como hago groove con la bateria", "como sonar compacto con la bateria"],
+      "answer": "Escucha el bombo y toca con él: las notas que caen con él hacen firme el groove. Presta atención al hi-hat para las subdivisiones. Practica con un bucle de batería o con una banda, y escucha el momento en que bajo y bombo suenan como uno."
+    },
+    "bass.rootNotes": {
+      "asks": ["que debo tocar en el bajo", "como hago una linea de bajo", "que notas toca el bajo", "como escribo una linea de bajo sencilla", "lineas de bajo", "que toco si soy el bajista", "como armo un bajo para una cancion", "que notas toco en el bajo sobre un acorde", "como empiezo a tocar bajo en una banda"],
+      "answer": "Empieza con la fundamental de cada acorde, tocada en un ritmo constante con la batería. Cuando eso esté firme, añade una nota que conduzca al acorde siguiente o una octava. Una línea sencilla que sostenga el groove es el trabajo principal del bajo, y muchas grandes partes de bajo son sobre todo fundamentales."
+    },
+    "bass.noteLength": {
+      "asks": ["cuanto deben durar las notas del bajo", "las notas del bajo cortas o largas", "como controlo la duracion de las notas en el bajo", "duracion de notas en el bajo", "notas cortas o largas en el bajo", "como corto las notas en el bajo", "staccato en el bajo", "cuanto sostengo una nota de bajo"],
+      "answer": "Donde una nota termina importa tanto como donde empieza. Las notas cortas hacen un groove apretado y con pegada; las largas lo hacen suave. Practica la misma línea de las dos formas, y detén cada nota a propósito con la mano del mástil o con un dedo de la mano que pulsa."
+    },
+    "bass.pick": {
+      "asks": ["uso pua en el bajo", "dedos o pua en el bajo", "esta mal tocar el bajo con pua", "bajo con pua", "puedo tocar el bajo con pua", "pua o dedos en el bajo", "bajista con pua es trampa", "diferencia entre pua y dedos en el bajo"],
+      "answer": "Las dos formas son técnica válida, y muchos estilos usan una u otra. Una púa da un ataque más seco, los dedos uno más redondo. Elige el sonido que pida la música, y practica también la otra forma cuando haya tiempo. El trabajo de pulso es el mismo en ambos casos."
+    },
+    "mind.nerves": {
+      "asks": ["como manejo los nervios al tocar para otros", "me pongo nervioso tocando delante de gente", "como quito el miedo escenico", "miedo escenico", "me da miedo tocar en publico", "como controlo los nervios al tocar en vivo", "me tiemblan las manos al tocar frente a otros", "como toco tranquilo en un concierto"],
+      "answer": "Los nervios son normales y suelen aliviarse con la experiencia. Toca para un oyente amable antes de un grupo, y prepara las piezas mucho más allá de lo necesario, para que aguanten cuando los nervios se lleven parte de la atención. Decidir de antemano seguir adelante pase lo que pase también ayuda."
+    },
+    "mind.motivation": {
+      "asks": ["como me mantengo motivado para practicar", "no tengo ganas de practicar", "como sigo practicando cuando me aburro", "falta de motivacion para tocar", "me da flojera practicar", "como recupero las ganas de tocar", "no me motiva practicar", "como me animo a practicar"],
+      "answer": "Haz fácil empezar a practicar: una hora fija, el instrumento fuera de su funda, una primera tarea pequeña. Incluye algo que disfrutes tocando en cada sesión. Las metas pequeñas que se alcanzan en una semana mantienen todo en marcha mejor que una gran meta lejana."
+    },
+    "mind.tired": {
+      "asks": ["se me cansa la mano al tocar", "cuanto tocar antes de descansar", "mis dedos se cansan rapido", "manos cansadas tocando", "me canso rapido al practicar", "cada cuanto descanso al practicar", "cuantos descansos hago al tocar", "se me agotan las manos"],
+      "answer": "El cansancio suele venir de más esfuerzo del que el toque necesita, así que un agarre más ligero de la púa y menos presión al pisar ayudan. Las tandas cortas de práctica con descansos entre ellas mantienen la atención. Si duele en lugar de cansar, para y consulta a alguien cualificado."
+    },
+    "mind.comparing": {
+      "asks": ["otros musicos son mucho mejores que yo", "siento que no soy lo bastante bueno", "como dejo de compararme con otros", "me comparo con otros guitarristas", "me siento peor que los demas musicos", "como dejo de compararme", "todos tocan mejor que yo", "me desanima ver a otros tocar"],
+      "answer": "Todo músico al que se admira practicó durante años, y lo que se oye es el resultado, no el trabajo. Compara el toque de hoy con el del mes pasado. El progreso en un instrumento es lento y desigual, y suma más de lo que parece día a día."
+    },
+    "mind.talent": {
+      "asks": ["necesito talento para tocar guitarra", "soy muy mayor para aprender guitarra", "cualquiera puede aprender a tocar", "se necesita talento para tocar", "es tarde para empezar a tocar", "tengo que haber nacido con talento", "puedo aprender guitarra de adulto", "se aprende a tocar a cualquier edad"],
+      "answer": "Tocar bien se aprende con práctica regular y concentrada; no está reservado a quien tiene un don. Se aprende un instrumento a cualquier edad. Lo que más importa es practicar con constancia durante mucho tiempo."
+    }
+  }
+}

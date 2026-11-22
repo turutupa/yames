@@ -1,0 +1,309 @@
+{
+  "lng": "vi",
+  "entries": {
+    "practice.slowFirst": {
+      "asks": ["tại sao nên tập chậm", "tập chậm có thật sự cần không", "nên tập chậm hay tập full tốc độ", "bài mới thì tập chậm cỡ nào", "tap cham co ich gi", "vì sao phải tập chậm rồi mới nhanh", "mới học bài mới nên chơi chậm bao nhiêu"],
+      "answer": "Tập chậm giúp đôi tay học đúng động tác trước khi học động tác nhanh. Hãy chơi phần mới đủ chậm để mỗi nốt đều sạch và thả lỏng; nếu chưa được thì chậm hơn nữa. Sau đó tăng tempo từng bước nhỏ: tốc độ được xây trên một động tác vốn đã đúng."
+    },
+    "practice.shortOften": {
+      "asks": ["tập ít mỗi ngày hay tập nhiều một lần mỗi tuần tốt hơn", "mỗi ngày nên tập bao lâu", "nên tập đàn mấy lần một tuần", "một buổi tập nên kéo dài bao lâu", "tap dan moi ngay bao nhieu phut", "mỗi ngày tập bao nhiêu là đủ"],
+      "answer": "Ngắn mà đều đặn hơn dài mà thưa. Mười lăm phút tập trung hầu như mỗi ngày giữ kỹ năng tiến tốt hơn một buổi dài vào cuối tuần. Một buổi tập có thể kéo dài chừng nào sự chú ý còn; khi nó giảm thì dừng và mai quay lại."
+    },
+    "practice.oneThing": {
+      "asks": ["có nên tập từng thứ một không", "làm sao tập trung khi luyện đàn", "mình hay tập mọi thứ cùng lúc", "khi tập nên tập trung vào cái gì", "tap nhieu thu cung luc co sao khong", "luyện tập dàn trải quá phải làm sao", "nên chọn mục tiêu nào cho buổi tập"],
+      "answer": "Mỗi lần hãy làm một việc và biết rõ nó là gì trước khi bắt đầu: một lần chuyển hợp âm, một nhịp đều, một nốt bend sạch. Với một mục tiêu, người chơi nghe ra được lần lặp này tốt hơn hay tệ hơn. Trộn nhiều mục tiêu vào một bài tập thường khiến không mục tiêu nào được chú ý."
+    },
+    "practice.raiseTempo": {
+      "asks": ["khi nào nên tăng tempo", "khi nào tăng tốc máy đếm nhịp", "làm sao biết lúc nào nên chơi nhanh hơn", "mỗi lần tăng bao nhiêu bpm", "bao giờ thì tăng bpm", "tăng tempo bao nhiêu mỗi lần thì hợp lý", "khi nao nen tang toc do"],
+      "answer": "Hãy tăng tempo khi phần đó thấy dễ ở tempo hiện tại: sạch, đúng nhịp và thả lỏng trong nhiều lần lặp liên tiếp. Tăng từng bước nhỏ thay vì nhảy lớn. Nếu một bước tăng làm tiếng đàn căng cứng hoặc lộn xộn, hãy lùi lại và làm quen ở đó trước."
+    },
+    "practice.plateau": {
+      "asks": ["mình bị kẹt không tiến bộ", "làm gì khi đứng yên một chỗ", "sao mình không nhanh hơn được", "tập mãi mà không lên trình", "bị plateau thì làm sao", "tap hoai ma ko tien bo", "bí quá không tiến thêm được"],
+      "answer": "Một giai đoạn đứng yên thường nghĩa là việc tập đã thành thói quen thay vì một thử thách. Hãy tìm điều đang giới hạn tiếng đàn, rồi đổi một thứ: chơi chậm hơn nhiều và nghe kỹ, thử bằng một tiết tấu khác, hoặc luyện một kỹ năng lân cận vài ngày."
+    },
+    "practice.endSession": {
+      "asks": ["kết thúc buổi tập thế nào", "cuối buổi tập nên làm gì", "làm sao kết thúc một buổi luyện đàn cho tốt", "nên dừng buổi tập bằng gì", "ket thuc buoi tap nhu the nao", "chốt buổi tập đàn sao cho hay"],
+      "answer": "Hãy kết thúc bằng điều bạn chơi tốt, để thứ cuối cùng đôi tay làm là đúng. Một lượt chậm và sạch của phần vừa luyện là kết thúc hay. Rồi ghi một dòng xem lần sau bắt đầu từ đâu, để buổi tập sau có mục đích ngay từ đầu."
+    },
+    "practice.warmUp": {
+      "asks": ["khởi động nên chơi gì", "có cần khởi động trước khi tập không", "bắt đầu buổi tập thế nào", "warm up bằng gì trước khi chơi", "khoi dong truoc khi tap dan", "mở đầu buổi tập đàn nên chơi cái gì"],
+      "answer": "Hãy bắt đầu bằng thứ dễ và quen thuộc ở tempo thoải mái, để nhịp và cảm giác tay ổn định trước khi đòi hỏi điều khó. Vài phút gam đơn giản, hợp âm hoặc một bài bạn thuộc là đủ. Để phần khó nhất lại đến khi tiếng đàn thấy lỏng và đều."
+    },
+    "practice.routine": {
+      "asks": ["nên sắp xếp buổi tập thế nào", "lịch tập đàn nên như thế nào", "lên kế hoạch thời gian tập ra sao", "mỗi ngày nên tập những gì", "routine tập đàn hợp lý", "len ke hoach tap dan"],
+      "answer": "Một lịch tập đơn giản là bắt đầu dễ, rồi đến việc đang luyện, rồi một thứ bạn thích chơi. Phần lớn thời gian dành cho đoạn giữa. Hãy giữ lịch đó vài tuần trước khi đổi, để biết nó có hiệu quả không."
+    },
+    "practice.mistakes": {
+      "asks": ["cứ mắc đi mắc lại một lỗi", "làm sao hết mắc lỗi cũ", "sửa lỗi hay sai thế nào", "chơi đoạn này lần nào cũng sai chỗ đó", "lỗi lặp đi lặp lại khi chơi", "sua loi hay sai khi choi dan", "sao cứ sai đúng một chỗ"],
+      "answer": "Một lỗi cứ lặp lại là một động tác đôi tay đã học. Hãy tìm đúng những nốt nơi nó xảy ra, làm chậm riêng chỗ đó cho đến khi lần nào cũng đúng, rồi chơi nó kèm một hai nốt hai bên. Lặp lại cả bài ở tốc độ thật chủ yếu chỉ luyện thêm lỗi."
+    },
+    "practice.recordSelf": {
+      "asks": ["có nên thu âm lúc chơi không", "tại sao phải thu lại bài tập", "nghe lại mình chơi có ích không", "thu âm rồi nghe lại để làm gì", "record lại phần chơi của mình", "thu am roi nghe lai co tot khong"],
+      "answer": "Thu âm có ích vì người chơi nghe được nhiều hơn khi không bận chơi. Hãy nghe lại, mỗi lần chỉ để ý một điều, như nhịp hoặc độ sạch của nốt. Bài hát và Jam có thể ghi một take cho bạn nghe lại."
+    },
+    "practice.littleTime": {
+      "asks": ["mình chỉ có mười phút để tập", "ít thời gian thì nên tập gì", "bận quá thì tập đàn thế nào", "chỉ rảnh một chút thì luyện gì", "chi co muoi phut thoi thi tap gi", "quỹ thời gian eo hẹp thì tập sao"],
+      "answer": "Hãy chọn một điều quan trọng nhất tuần này và dành thời gian cho nó, chậm và chú ý. Bỏ phần khởi động dài và việc chơi lại mọi thứ đã biết. Màn Hôm nay có thể dựng một buổi tập ngắn cho số phút bạn có."
+    },
+    "practice.hardPart": {
+      "asks": ["luyện đoạn khó của bài thế nào", "làm sao chơi đúng một đoạn khó", "học đoạn phức tạp trong bài ra sao", "một đoạn trong bài mãi không qua được", "tập đoạn khó như thế nào", "doan kho trong bai hat phai tap sao"],
+      "answer": "Hãy tìm đúng những nốt bị hỏng, tách chúng ra tập riêng ở tempo mà chúng chơi được. Lặp vòng một hai ô nhịp và thêm một nốt trước và sau, để cả đường vào lẫn đường ra đều được học. Rồi đặt nó lại vào bài."
+    },
+    "metronome.why": {
+      "asks": ["tại sao nên tập với máy đếm nhịp", "có cần metronome không", "metronome có quan trọng không", "tiếng click để làm gì", "tập với click có ích gì", "tai sao phai dung metronome"],
+      "answer": "Máy đếm nhịp cho thấy phách thật sự nằm ở đâu, nên mọi sự lệch khỏi nó đều nghe ra được. Tập cùng nó rèn cảm giác nhịp mà người chơi mang vào âm nhạc không có click. Nó còn cho mỗi tempo một con số, giúp lên kế hoạch tiến bộ chậm và đều dễ hơn."
+    },
+    "metronome.subdivisions": {
+      "asks": ["phân nhịp là gì", "có nên bật chia nhỏ phách trên metronome không", "chia nhỏ phách giúp nhịp thế nào", "click có nên đánh nốt móc đơn không", "subdivision là gì", "phan nhip la gi", "tiếng click chia đôi phách để làm gì"],
+      "answer": "Phân nhịp chia mỗi phách thành các phần nhỏ hơn, như hai nốt móc đơn hoặc bốn nốt móc kép. Nghe hoặc đếm chúng giúp đặt các nốt đều giữa các phách dễ hơn, nhất là ở tempo chậm khi khoảng trống dài. Máy đếm nhịp có thể chơi chúng cho bạn."
+    },
+    "metronome.offBeats": {
+      "asks": ["luyện phách yếu thế nào", "làm sao chơi đúng chữ và", "phách yếu là gì", "có nên để click rơi vào phách yếu không", "tập off beat ra sao", "danh dung phach yeu", "chơi vào chữ và giữa hai phách"],
+      "answer": "Phách yếu là điểm nằm giữa hai phách, tiếng và trong một và hai và. Hãy đếm các chữ và thành tiếng khi chơi. Rồi tập với tiếng click chỉ rơi vào các chữ và, để các phách do bạn tự giữ. Lúc đầu thấy lạ, nhưng nó làm cảm giác nhịp vững hơn."
+    },
+    "metronome.pocket": {
+      "asks": ["chơi trễ phách nghĩa là gì", "làm sao chơi sớm hơn phách", "pocket là gì", "chơi laid back thế nào", "choi tre phach co chu y la gi", "cảm giác groove vào pocket là sao", "đánh lùi nhịp một chút là sao"],
+      "answer": "Pocket là chỗ các nốt ngồi cùng trống và cho cảm giác ổn định. Người chơi cũng cố ý đặt nốt hơi trễ, ngay trên, hoặc hơi sớm so với phách, để có cảm giác thư thả, thẳng hoặc đẩy tới. Khi chơi đúng phách đã dễ, hãy tập cả ba với tiếng click và nghe từng kiểu."
+    },
+    "metronome.losingClick": {
+      "asks": ["chơi là mất tiếng click", "không nghe thấy metronome khi chơi", "làm sao theo kịp máy đếm nhịp", "chơi một lúc là trôi khỏi click", "mat click khi dang choi", "hay lạc nhịp so với metronome", "sao chơi là quên mất nhịp"],
+      "answer": "Mất tiếng click thường nghĩa là sự chú ý đã dồn vào đôi tay. Hãy để click thật to và phần chơi dễ, gõ chân theo nó, và đếm thành tiếng. Làm phần chơi dễ đến mức không cần nghĩ, rồi khó dần từng chút."
+    },
+    "metronome.countIn": {
+      "asks": ["làm sao vào bài đúng nhịp", "vào đúng phách đầu thế nào", "tại sao nên đếm vào trước khi chơi", "đếm vào để làm gì", "vao dung nhip dau tien", "bắt đầu chơi cho đúng tempo", "count in là gì"],
+      "answer": "Hãy nghe trọn một ô nhịp tiếng click trước khi chơi và đếm theo thầm trong miệng, để tempo được cảm nhận trước nốt đầu tiên. Hít vào ở tiếng đếm cuối và chơi ở tiếng kế tiếp. Đếm vào trên Máy đếm nhịp và trong Luyện tempo cho bạn những tiếng click đó."
+    },
+    "rhythm.counting": {
+      "asks": ["đếm nhịp thế nào", "có nên đếm thành tiếng không", "đếm nốt móc đơn và móc kép ra sao", "tại sao phải đếm khi chơi", "dem nhip khi choi dan", "đếm một và hai và có tác dụng gì", "cách đếm tiết tấu"],
+      "answer": "Hãy đếm các phách thành tiếng, kèm các phần chia nhỏ ở giữa: một và hai và cho móc đơn, một e và a cho móc kép. Nói ra làm tiết tấu thành thứ bạn biết chứ không đoán. Khi đã dễ, đếm thầm, và quay lại đếm thành tiếng mỗi khi một tiết tấu khó."
+    },
+    "rhythm.rests": {
+      "asks": ["chơi dấu lặng đúng cách thế nào", "giữ nhịp qua khoảng im lặng ra sao", "làm gì trong lúc nghỉ", "dấu lặng làm mình vào sớm", "nghi giua bai thi lam gi", "sau dấu lặng toàn vào sớm là sao"],
+      "answer": "Dấu lặng là một phần của tiết tấu, nên hãy đếm tiếp qua nó và chặn cho dây ngừng ngân. Người chơi hay vào lại sớm sau dấu lặng vì im lặng nghe dài. Hãy giữ tay quạt hoặc tay gảy chuyển động đúng nhịp phía trên dây mà không chạm vào, và nốt kế tiếp sẽ rơi đúng chỗ."
+    },
+    "rhythm.triplets": {
+      "asks": ["chơi liên ba thế nào", "đếm nốt liên ba ra sao", "liên ba là gì", "liên ba nghe không đều", "triplet đếm như thế nào", "lien ba choi sao cho deu", "nốt chùm ba chơi thế nào"],
+      "answer": "Liên ba chia một phách thành ba phần bằng nhau. Hãy đếm một-hai-ba, hai-hai-ba, mỗi nốt một âm tiết, với con số đầu rơi đúng vào phách. Nói thành tiếng cùng tiếng click, rồi mới chơi; nếu ba nốt nghe không đều thì chậm lại cho đến khi bằng nhau."
+    },
+    "rhythm.syncopation": {
+      "asks": ["đảo phách là gì", "chơi tiết tấu đảo phách thế nào", "chơi nốt lệch phách ra sao", "làm sao chơi các nốt đón phách", "syncopation là gì", "dao phach choi sao", "đánh nốt nhấn vào phách yếu"],
+      "answer": "Đảo phách đặt dấu nhấn ở chỗ phách không chờ đợi, thường là phách yếu. Hãy giữ tay quạt hoặc tay đếm chuyển động đều theo các phần chia nhỏ và chỉ chọn lúc nào phát tiếng. Phách vẫn vững bên dưới, và một nốt đón, nốt chơi ngay trước phách nó thuộc về, rơi vào một chỗ rõ ràng."
+    },
+    "chords.changes": {
+      "asks": ["làm sao chuyển hợp âm nhanh hơn", "luyện chuyển hợp âm thế nào", "chuyển hợp âm chậm quá", "chuyển giữa các hợp âm cho mượt ra sao", "chuyen hop am nhanh hon", "đổi hợp âm bị khựng", "lam sao chuyen hop am muot"],
+      "answer": "Hãy luyện chính lần chuyển chứ không phải các hợp âm: chỉ chuyển qua lại giữa hai hợp âm, chậm. Đặt các ngón xuống cùng lúc như một hình chứ không từng ngón. Một lần chuyển đến muộn thường nghĩa là các ngón rời muộn, nên hãy bắt đầu di chuyển sớm hơn một chút so với phách của hợp âm mới."
+    },
+    "chords.anchor": {
+      "asks": ["ngón neo là gì", "có nên giữ một ngón khi chuyển hợp âm không", "ngón có ở yên trên dây khi đổi hợp âm không", "pivot finger là gì", "giữ ngón chung giữa hai hợp âm", "ngon neo khi chuyen hop am"],
+      "answer": "Khi hai hợp âm có chung một nốt ở cùng chỗ, ngón đặt trên nốt đó có thể giữ yên và dẫn đường cho cả bàn tay. Khi một ngón chỉ trượt dọc một dây, nó có thể giữ chạm nhẹ và lướt đi. Hãy tìm các ngón chung này trong mỗi lần chuyển; chúng làm động tác nhỏ lại."
+    },
+    "chords.cleanChords": {
+      "asks": ["sao hợp âm nghe bị đục", "làm sao cho mọi dây trong hợp âm đều vang", "có một dây trong hợp âm bị tịt", "chơi hợp âm cho sạch thế nào", "hop am bi tit day", "hợp âm nghe rè không rõ tiếng", "bấm hợp âm mà dây không kêu"],
+      "answer": "Hãy chơi hợp âm từng dây một và nghe xem dây nào không vang. Thường là một đầu ngón đang tì vào dây bên cạnh hoặc đặt quá xa phím. Hãy cong các ngón để đầu ngón đặt xuống dây từ phía trên, và bấm ngay sát sau phím."
+    },
+    "chords.barre": {
+      "asks": ["chơi hợp âm chặn thế nào", "hợp âm barre bị rè", "hợp âm chặn khó quá", "làm sao hợp âm barre nghe sạch", "bam barre ko ra tieng", "cách bấm barre cho đúng", "hợp âm chặn nghe rè là sao"],
+      "answer": "Hợp âm barre cần tiếp xúc chắc ở đúng chỗ hơn là siết thật mạnh. Hãy nghiêng ngón barre một chút sang cạnh của nó, giữ sát phím, và kiểm tra từng dây riêng để tìm dây bị rè. Luyện từ từ, và nếu thấy đau thì dừng và gặp người có chuyên môn."
+    },
+    "chords.strumAndChange": {
+      "asks": ["mình ngừng quạt khi chuyển hợp âm", "làm sao vẫn quạt đều khi đổi hợp âm", "có khoảng trống khi chuyển hợp âm", "đổi hợp âm là tay phải khựng", "quat dan bi dung khi doi hop am", "chuyển hợp âm là mất nhịp quạt"],
+      "answer": "Hãy luôn giữ tay quạt chuyển động đúng nhịp; nó là chiếc đồng hồ. Nếu hợp âm mới chưa sẵn sàng, hãy quạt dây buông ở nhát cuối trước khi chuyển. Âm thanh nhỏ đó ít bị để ý hơn nhiều so với một khoảng trống, và nó rèn tay bấm đến đúng lúc."
+    },
+    "picking.alternate": {
+      "asks": ["gảy luân phiên là gì", "luyện gảy luân phiên thế nào", "có nên gảy xuống lên xuống lên không", "làm sao gảy cho đều", "alternate picking la gi", "gảy đều tay xuống lên", "tap alternate picking"],
+      "answer": "Gảy luân phiên nghĩa là gảy xuống và lên theo thứ tự chặt chẽ, dù các nốt thế nào. Nó giữ tay gảy đúng nhịp như một quả lắc. Hãy luyện trước trên một dây, chậm và với máy đếm nhịp, chuyển động nhỏ và phím gảy chỉ qua dây một chút, rồi mới sang các dây khác."
+    },
+    "picking.economy": {
+      "asks": ["economy picking là gì", "nên dùng economy hay alternate picking", "sweep picking khác economy picking thế nào", "gảy tiết kiệm là gì", "economy picking co khac gi alternate", "kỹ thuật sweep và economy khác nhau chỗ nào"],
+      "answer": "Economy picking luân phiên trên một dây, nhưng khi đổi dây thì dùng nhát gảy đang đi sẵn hướng đó thay vì đảo chiều. Sweep picking là cùng ý đó kéo qua một loạt dây, mỗi dây một nhát. Cả hai đều đúng; nhiều người chơi lấy luân phiên làm nền và dùng economy khi hợp."
+    },
+    "picking.stringSkipping": {
+      "asks": ["luyện nhảy dây thế nào", "làm sao nhảy dây cho chính xác", "mình hay trượt dây khi nhảy", "string skipping tập ra sao", "nhay day bi truot", "gảy cách một dây hay sai"],
+      "answer": "Nhảy qua một dây đòi hỏi phím gảy đi xa hơn mà không chậm lại. Hãy luyện riêng cú nhảy, giữa hai nốt, chậm, và giữ chuyển động nhỏ như khoảng cách cho phép. Hãy giữ dây bị bỏ qua im bằng một ngón rảnh, để một cú chạm lạc không phát tiếng."
+    },
+    "picking.palmMute": {
+      "asks": ["chặn tiếng bằng lòng bàn tay thế nào", "palm mute là gì", "palm mute nghe tịt quá", "đặt tay ở đâu để chặn tiếng", "cach palm mute", "chan tieng canh ban tay o dau"],
+      "answer": "Đặt cạnh bàn tay gảy nhẹ lên dây ở chỗ chúng chạm ngựa đàn. Dịch nó một chút về phía cần thì chặn nhiều hơn; dịch về lại thì chặn ít hơn. Giữ lực nhẹ, để nốt bị giảm tiếng chứ không bị tắt hẳn."
+    },
+    "picking.muting": {
+      "asks": ["làm sao chặn các dây khác khỏi kêu", "chặn những dây không chơi thế nào", "tiếng đàn có nhiều tạp âm", "làm sao hết tiếng dây kêu lung tung", "tap am khi choi dan", "chan day ko choi nhu the nao"],
+      "answer": "Chơi sạch phụ thuộc vào những dây bạn dừng cũng nhiều như những dây bạn chơi. Các ngón rảnh của tay bấm có thể đặt nhẹ lên dây phía trên và dưới, còn lòng bàn tay gảy che các dây trầm. Luyện chậm và nghe có gì ngân khi không nên."
+    },
+    "picking.strumming": {
+      "asks": ["quạt đàn đúng cách thế nào", "làm sao quạt cho đều", "tay quạt nghe cứng", "quạt mạnh cỡ nào là vừa", "quat dan cho dung", "quạt đàn bị gồng tay"],
+      "answer": "Hãy quạt bằng chuyển động lỏng từ cổ tay và cẳng tay, và giữ tay đi xuống và lên đúng nhịp ngay cả khi nó không chạm dây. Chỉ quạt mạnh đúng mức âm thanh cần; bắt đầu nhẹ và để phím lướt qua dây chứ không ấn xuống. Các nhát đều đến từ chuyển động đều."
+    },
+    "picking.strumPatterns": {
+      "asks": ["học điệu quạt thế nào", "quạt theo một điệu tiết tấu ra sao", "làm sao giữ điệu quạt đều", "học strumming pattern", "hoc dieu quat dan", "điệu quạt khó nhớ"],
+      "answer": "Hãy luôn giữ tay đi xuống ở các phách và lên ở các phách yếu, và tạo điệu bằng cách chọn nhát nào chạm dây. Nói điệu thành tiếng trước, rồi chơi trên dây đã chặn, rồi với một hợp âm. Một bàn tay đều làm mọi điệu dễ hơn."
+    },
+    "picking.dynamics": {
+      "asks": ["làm sao chơi nhẹ và mạnh", "thêm dynamics vào cách chơi thế nào", "chơi có cảm xúc hơn ra sao", "chơi toàn một âm lượng", "choi to nho cho co hon", "tiếng đàn nghe phẳng lì"],
+      "answer": "Độ mạnh nhẹ đến từ việc phím gảy hoặc ngón gảy mạnh thế nào và gảy ở đâu. Hãy luyện một câu nhạc thật nhỏ, rồi thật to, giữ nhịp y hệt. Nhấn một nốt trong một nhóm cũng là bài tập hay. Một đoạn có lúc to lúc nhỏ nghe giàu nhạc tính hơn nhiều so với đoạn đều một mức."
+    },
+    "fretting.pressure": {
+      "asks": ["bấm dây mạnh cỡ nào", "mình bấm có quá mạnh không", "lực bấm lên phím bao nhiêu", "bấm một nốt chắc cỡ nào là đủ", "luc bam day vua phai", "bấm mạnh tay quá có sao không"],
+      "answer": "Chỉ bấm mạnh đúng mức nốt cần. Hãy bấm một nốt, rồi từ từ thả lỏng cho đến khi nó rè, rồi thêm lại vừa đủ để nó sạch. Bấm quá mạnh làm mỏi tay và làm nó chậm đi. Nếu thấy đau thì dừng và gặp người có chuyên môn."
+    },
+    "fretting.placement": {
+      "asks": ["đặt ngón ở đâu trên ô phím", "sao nốt bị rè", "bấm ở chỗ nào của ô phím", "làm sao có nốt sạch", "nốt nghe rè là do đâu", "bam o dau trong o phim", "vị trí ngón bấm đúng"],
+      "answer": "Hãy đặt đầu ngón ngay sau phím, gần nó nhưng không nằm lên trên. Gần phím, một lực nhẹ cho nốt sạch; ở giữa ô, dây cần lực nhiều hơn và dễ rè hơn. Dùng đầu ngón, để nó không chạm dây bên cạnh."
+    },
+    "fretting.stretches": {
+      "asks": ["mình với không tới các nốt", "chơi các nốt xa nhau thế nào", "làm sao với tới phím xa", "ngón không đủ dài để bấm", "doi tay nho khong voi toi nhung not xa", "dãn ngón rộng quá khó chơi"],
+      "answer": "Hầu hết những cú với xa đều có một cách bấm dễ hơn. Hãy thử dịch bàn tay giữa các nốt, dùng một dây khác cho cùng nốt đó, hoặc một ngón khác. Người chơi với đủ cỡ bàn tay đều chọn cách bấm hợp với mình. Nếu thấy đau thì dừng và gặp người có chuyên môn."
+    },
+    "fretting.lightHands": {
+      "asks": ["ngón có nên ở gần dây không", "ngón bay khỏi cần đàn", "làm sao giữ ngón bấm sát cần", "ngón nhấc cao quá khi chơi", "ngon bay xa khoi day", "ngón tay bấm hay giơ lên cao"],
+      "answer": "Ngón nhấc xa khỏi dây phải đi xa hơn để quay lại, tốn thời gian và độ chính xác. Hãy luyện một câu chậm và nhìn các ngón bạn không dùng: để chúng lơ lửng ngay trên dây. Lúc đầu thấy vụng, rồi các ngón có quãng đường ngắn hơn để đi."
+    },
+    "fretting.shifts": {
+      "asks": ["di chuyển lên xuống cần thế nào", "làm sao đổi vị trí tay", "chuyển vị trí tay không chính xác", "nhảy sang phím khác ra sao", "doi vi tri tay tren can dan", "luyện shift trên cần đàn"],
+      "answer": "Hãy luyện cú chuyển như một động tác riêng: nốt cuối trước nó và nốt đầu sau nó. Nhìn phím đích trước khi di chuyển, giữ ngón cái lỏng để bàn tay lướt đi, và nhả lực trong lúc chuyển. Chậm và chính xác trước; tốc độ của cú chuyển đến sau."
+    },
+    "technique.legato": {
+      "asks": ["chơi legato thế nào", "làm sao hammer on và pull off to hơn", "pull off nghe nhỏ", "cách chơi hammer on", "legato choi sao cho ro", "hammer-on pull-off bị yếu tiếng"],
+      "answer": "Các nốt legato do tay bấm tự phát tiếng. Với hammer-on, hạ ngón xuống nhanh và chắc ngay sau phím; với pull-off, kéo dây hơi sang bên khi ngón rời, để nó gảy chứ không chỉ nhấc lên. Cố làm mỗi nốt to bằng nốt được gảy."
+    },
+    "technique.bends": {
+      "asks": ["bend dây thế nào", "bend bao xa thì đủ", "nốt bend nghe sai", "làm sao bend đúng cao độ", "bend day nhu the nao", "bend lên không đúng nốt"],
+      "answer": "Một nốt bend đi xa đến đúng nốt đích của nó. Hãy chơi nốt đích bằng cách bấm trước để cao độ của nó in trong tai, rồi bend cho đến khi nốt bend khớp với nó. Hãy đỡ ngón bend bằng các ngón phía sau và xoay bàn tay, chứ không chỉ đẩy bằng một ngón."
+    },
+    "technique.vibrato": {
+      "asks": ["làm vibrato thế nào", "làm sao rung cho hay hơn", "vibrato là gì", "rung nhanh cỡ nào thì vừa", "rung nốt ra sao", "vibrato nghe khong deu"],
+      "answer": "Vibrato là một lần bend nhỏ, đều đặn rồi nhả của nốt. Hãy giữ chuyển động đều, để nó có tốc độ và độ rộng ổn định, và để nó đến từ việc bàn tay lắc chứ không chỉ ngón. Luyện chậm theo nhịp click, rồi để tốc độ và độ rộng vào mức hợp với câu nhạc."
+    },
+    "technique.slides": {
+      "asks": ["chơi slide thế nào", "trượt giữa các nốt ra sao", "nốt trượt bị mất tiếng", "slide nhu the nao cho dung", "trượt giữa hai nốt bị tắt", "trượt nốt sao cho tròn tiếng"],
+      "answer": "Hãy giữ lực đều lên dây suốt cú trượt để nó tiếp tục ngân, và dừng đúng ở phím đích. Chỉ gảy nốt đầu. Luyện đáp xuống đích cho sạch và đúng nhịp trước khi thêm tốc độ."
+    },
+    "technique.cleanPlaying": {
+      "asks": ["làm sao chơi sạch hơn", "chơi nghe ẩu quá", "làm sao có tiếng đàn sạch hơn", "chơi chính xác hơn thế nào", "choi sach tieng hon", "chơi cẩu thả phải sửa sao"],
+      "answer": "Chơi sạch đến từ ba thứ cùng hoạt động: ngón bấm đã vào chỗ trước khi phím gảy chạm, những dây không chơi được giữ im, và nhịp đều. Hãy chậm lại cho đến khi cả ba xảy ra lần nào cũng vậy, rồi tăng tempo dần dần. Nghe lại bản thu cho thấy tạp âm đến từ đâu."
+    },
+    "technique.syncHands": {
+      "asks": ["hai tay không khớp nhau", "làm sao phối hợp hai tay", "tay gảy và tay bấm không ăn khớp", "làm sao đồng bộ hai tay", "hai tay lech nhau", "tay trái tay phải không đồng bộ"],
+      "answer": "Hai tay lệch nhau thường nghĩa là ngón bấm đặt xuống sau khi phím gảy đã chạm. Nốt phải được bấm sẵn khi phím gảy đến dây. Luyện chậm, đều với tiếng click giúp cả hai tay học cùng một nhịp."
+    },
+    "speed.build": {
+      "asks": ["làm sao chơi nhanh hơn", "xây tốc độ trên guitar thế nào", "chơi nhanh hơn bằng cách nào", "làm sao tăng tốc độ", "luyen toc do dan guitar", "lam sao tang toc do"],
+      "answer": "Tốc độ là sự kiểm soát ở tempo cao hơn, nên nó được xây từ việc chơi sạch và thả lỏng ở tempo bạn xoay xở được, rồi tăng từng bước nhỏ. Giữ chuyển động nhỏ. Khi một bước tăng trở nên căng hoặc lộn xộn, hãy lùi xuống một chút. Luyện tempo tăng tempo từng bước cho bạn."
+    },
+    "speed.bursts": {
+      "asks": ["burst practice là gì", "làm sao vượt giới hạn tốc độ", "có nên tập nhanh hơn mức chơi được không", "chơi từng cụm ngắn giúp tốc độ ra sao", "tap burst de tang toc", "tập cụm nốt ngắn rất nhanh"],
+      "answer": "Hãy chơi một nhóm nốt ngắn, chỉ vài nốt, nhanh hơn một chút so với mức đoạn đó chơi sạch được, rồi dừng và thả lỏng. Giữ mỗi cụm sạch; nếu nó căng hoặc lộn xộn thì lùi lại. Chỉ nối các cụm thành đoạn dài hơn khi các nốt còn sạch."
+    },
+    "speed.tension": {
+      "asks": ["mình bị gồng khi chơi nhanh", "làm sao giữ thả lỏng khi chơi nhanh", "tay cứng lại khi chơi nhanh hơn", "chơi nhanh là căng tay", "gong tay khi choi nhanh", "làm sao hết căng cứng lúc tăng tốc"],
+      "answer": "Sự căng thẳng thường giới hạn tốc độ nhiều hơn các ngón. Hãy luyện ngay dưới tempo mà tiếng đàn hết thấy dễ, với lực cầm phím nhẹ và chuyển động nhỏ, mềm. Nếu thấy đau chứ không chỉ cứng thì dừng và gặp người có chuyên môn."
+    },
+    "songs.learn": {
+      "asks": ["học một bài hát mới thế nào", "cách tốt nhất để học một bài", "tiếp cận việc học bài hát ra sao", "bắt đầu học bài mới từ đâu", "hoc bai hat moi", "học bài mới nên làm gì trước"],
+      "answer": "Hãy nghe bài vài lần trước khi chơi, để biết nó đi thế nào. Rồi chia thành các đoạn, học từng đoạn một và chậm, và chỉ nối các đoạn khi mỗi đoạn tự chơi được. Bài hát cho phép bạn lặp một đoạn và chơi chậm hơn."
+    },
+    "songs.memorise": {
+      "asks": ["làm sao thuộc một bài hát", "cứ quên bài hoài", "làm sao nhớ cần chơi gì", "học thuộc lòng một bài thế nào", "nho bai hat nhu the nao", "thuộc bài không cần nhìn"],
+      "answer": "Hãy học hình dáng của bài trước: các đoạn, thứ tự của chúng, và mỗi đoạn lặp bao nhiêu lần. Rồi thuộc từng đoạn một và tự kiểm tra bằng cách chơi mà không nhìn. Chơi lại từ trí nhớ vào hôm sau, trước khi xem lại, cho thấy điều gì thật sự đọng lại."
+    },
+    "songs.sections": {
+      "asks": ["làm sao nối các đoạn của bài", "chơi được từng phần mà không chơi được cả bài", "chuyển giữa các đoạn trong bài khó", "nối đoạn trong bài hát bị vấp", "noi cac doan bai hat", "chuyển đoạn bài hát luôn bị khựng"],
+      "answer": "Chỗ nối là một kỹ năng riêng. Hãy luyện ô nhịp cuối của một đoạn nối vào ô nhịp đầu của đoạn sau, như một bài tập nhỏ, cho đến khi lần chuyển dễ. Người chơi hay học mọi đoạn mà không bao giờ học các đường nối giữa chúng, và đó là nơi bài hát hay đổ vỡ."
+    },
+    "songs.byEar": {
+      "asks": ["học bài bằng cách nghe thế nào", "mò bài hát không có tab", "tìm nốt từ một bản thu ra sao", "mò nốt theo tai", "tu mo not bai hat", "nghe rồi dò nốt như thế nào"],
+      "answer": "Hãy bắt đầu bằng thứ ngắn và đơn giản, như một riff hoặc một đường bass. Hát vài nốt đầu, rồi tìm chúng trên một dây bằng cách thử, nghe cao hơn hay thấp hơn. Làm vài nốt mỗi lần. Lúc đầu thì chậm, rồi sẽ nhanh dần khi luyện tập."
+    },
+    "songs.keepGoing": {
+      "asks": ["có nên dừng khi chơi sai không", "làm sao chơi tiếp sau khi sai", "cứ sai là mình dừng", "sai một nốt là ngừng chơi", "choi sai thi co nen choi tiep", "lỡ sai thì dừng hay đánh tiếp", "chơi trọn bài mà sai một chỗ thì xử lý ra sao"],
+      "answer": "Khi luyện một chỗ khó, hãy dừng và sửa. Khi chơi trọn một bài, hãy chơi tiếp: bắt lấy phách kế và đi tiếp, như trên sân khấu. Cả hai đều là kỹ năng, và cái thứ hai được luyện bằng cách quyết định từ trước rằng sẽ không dừng."
+    },
+    "ear.train": {
+      "asks": ["luyện tai nghe thế nào", "làm sao cải thiện tai nghe nhạc", "làm sao nghe nhạc tốt hơn", "ear training là gì", "luyen tai nghe nhac", "rèn thính giác âm nhạc"],
+      "answer": "Luyện tai nghĩa là nối điều bạn nghe với điều bạn chơi. Hãy hát điều bạn chơi, chơi điều bạn hát, và thử tìm trên đàn những giai điệu ngắn từ các bài bạn biết. Ở đây ít mà đều hiệu quả hơn các buổi dài."
+    },
+    "ear.intervals": {
+      "asks": ["quãng là gì", "học nghe các quãng thế nào", "nhận ra quãng bằng tai ra sao", "quang am la gi", "nhận biết quãng nghe bằng tai", "nghe quãng năm quãng tám"],
+      "answer": "Quãng là khoảng cách giữa hai nốt. Hãy gắn mỗi quãng với phần đầu của một bài bạn thuộc kỹ, rồi chơi các cặp nốt và gọi tên quãng trước khi kiểm tra. Học vài quãng thông dụng trước, như quãng tám và quãng năm, rồi mới đến các quãng khác."
+    },
+    "ear.sing": {
+      "asks": ["có nên hát điều mình chơi không", "tại sao hát khi tập guitar", "hát có giúp việc chơi đàn không", "hát theo nốt đang chơi", "hat theo not khi tap dan", "vừa chơi vừa ngân nga có ích không"],
+      "answer": "Hát một câu nhạc, dù nhỏ và dở, cho thấy bạn có nghe được nó trong đầu hay không. Một câu bạn hát được là câu bạn học chơi và nhớ được. Hãy thử hát một đoạn trước khi chơi; tiếng đàn thường nghe nhiều nhạc tính hơn."
+    },
+    "reading.tab": {
+      "asks": ["đọc tab thế nào", "tab hoạt động ra sao", "các con số trong tab nghĩa là gì", "cách đọc tab guitar", "doc tab guitar", "đọc tablature cho người mới"],
+      "answer": "Tab vẽ các dây như những đường kẻ, dây có âm thấp nhất ở dưới cùng, và mỗi con số cho biết bấm ở phím nào trên dây đó. Các con số xếp chồng lên nhau được chơi cùng lúc. Tab thường bỏ qua tiết tấu, nên hãy nghe bản thu để biết mỗi nốt dài bao lâu."
+    },
+    "reading.rhythm": {
+      "asks": ["đọc tiết tấu thế nào", "đọc ký hiệu nhịp ra sao", "học giá trị nốt nhạc thế nào", "nốt đen và nốt móc đơn là gì", "doc tiet tau nhu the nao", "trường độ nốt nhạc"],
+      "answer": "Hãy học các giá trị nốt như các phần của một phách: trong phần lớn âm nhạc, một nốt đen dài một phách, một nốt móc đơn nửa phách, một nốt móc kép một phần tư. Vỗ tay và đếm thành tiếng các tiết tấu ngắn trước khi chơi. Đọc một chút mỗi ngày hiệu quả hơn học hết ký hiệu một lúc."
+    },
+    "reading.neck": {
+      "asks": ["học các nốt trên cần đàn thế nào", "làm sao thuộc cần đàn", "nhớ tên nốt trên cần ra sao", "thuộc nốt trên phím đàn", "hoc not tren can dan", "nhớ vị trí các nốt guitar"],
+      "answer": "Hãy học từng dây một, bắt đầu với một hai dây trầm nhất, vì nốt gốc hay nằm ở đó. Nói tên mỗi nốt khi chơi nó, và dùng các hình quãng tám để tìm cùng nốt đó trên các dây khác. Vài phút mỗi ngày là đủ."
+    },
+    "jam.backingTrack": {
+      "asks": ["tập với backing track thế nào", "dùng backing track ra sao", "chơi theo bản nền có tốt không", "tap voi backing track", "chơi cùng nhạc nền nên bắt đầu thế nào", "play along với track thế nào"],
+      "answer": "Backing track cho phép bạn tập chơi cùng một ban nhạc: giữ nhịp, hòa vào và lắng nghe. Hãy bắt đầu với một bản chậm, đơn giản và một nhóm nốt nhỏ, và chú ý vào việc đi cùng nó hơn là vào điều bạn chơi. Jam là một ban nhạc chơi một vòng hợp âm để bạn chơi lên trên."
+    },
+    "jam.listen": {
+      "asks": ["làm sao chơi hay hơn với các nhạc công khác", "làm sao lắng nghe khi chơi", "làm sao ăn khớp với ban nhạc", "choi chung voi ban nhac", "hòa tấu cùng người khác thế nào", "choi nhom nghe nhau the nao"],
+      "answer": "Hãy nghe nhiều hơn chơi. Chọn một nhạc cụ, thường là trống, và chơi cùng nó chứ không chơi đè lên. Chơi ít nốt hơn chừa chỗ để nghe người khác, và đó thường là điều làm ban nhạc nghe liền khối."
+    },
+    "jam.improvise": {
+      "asks": ["bắt đầu ngẫu hứng thế nào", "làm sao ngẫu hứng một đoạn solo", "tự nghĩ ra câu nhạc thế nào", "improvise nên chơi gì", "bat dau choi ngau hung", "chơi tùy hứng thì chơi nốt nào", "làm sao chơi ứng tác không cần bản nhạc"],
+      "answer": "Hãy bắt đầu với rất ít nốt, có thể ba nốt từ một gam bạn biết, và nghĩ ra các câu ngắn với chúng trên một bản nền. Chừa khoảng trống giữa các câu và lặp lại ý bạn thích. Một tiết tấu hay trên vài nốt nghe hay hơn nhiều nốt không có hình dạng."
+    },
+    "jam.soloStart": {
+      "asks": ["học solo thế nào", "nên học gam nào đầu tiên để solo", "bắt đầu chơi lead guitar ra sao", "hoc solo guitar tu dau", "gam nào dễ solo nhất", "muốn chơi solo thì học gì trước"],
+      "answer": "Gam ngũ cung thứ là nơi hầu hết người chơi bắt đầu, vì nó hợp với rất nhiều rock và blues. Hãy học kỹ một hình, rồi luyện các câu ngắn từ nó trên một bản nền. Các câu ngắn, có hình dạng nói được nhiều hơn các đoạn chạy nhanh."
+    },
+    "jam.mistakes": {
+      "asks": ["làm gì nếu chơi sai trong lúc jam", "sửa sai thế nào khi chơi cùng người khác", "mình hoảng khi lỡ nốt sai", "danh sai not khi jam phai lam sao", "lỡ nốt sai khi chơi với ban nhạc", "hoảng quá khi bấm trật nốt lúc jam"],
+      "answer": "Hãy giữ nhịp, dù các nốt ra sao. Người nghe nhận ra một lần dừng nhiều hơn hẳn một nốt sai. Nếu bị lạc, hãy chơi ít hơn hoặc nghỉ cho đến khi nghe đầu một đoạn, rồi vào lại."
+    },
+    "bass.plucking": {
+      "asks": ["búng bass thế nào", "chơi bass bằng hai ngón ra sao", "luân phiên ngón trên bass", "làm sao búng bass cho tiếng đều", "bung bass hai ngon", "ngón trỏ và ngón giữa trên bass"],
+      "answer": "Hãy luân phiên ngón trỏ và ngón giữa, búng ngang qua dây và để ngón nghỉ trên dây kế bên dưới. Cố làm cho hai ngón to bằng nhau và rơi đều đúng nhịp. Luyện chậm trên một dây với tiếng click trước khi sang các dây khác."
+    },
+    "bass.muting": {
+      "asks": ["chặn tiếng trên bass thế nào", "làm sao dây bass thôi ngân", "bass nghe bị ù đục", "dây buông trên bass cứ kêu", "chan tieng bass", "bass nghe lùng bùng phải làm sao"],
+      "answer": "Bass ngân rất lâu, nên chặn tiếng còn quan trọng hơn trên guitar. Tay búng có thể đặt ngón cái hoặc các ngón rảnh lên các dây trầm, và tay bấm có thể nhả lực để dừng một nốt và che các dây phía trên. Một phần bass sạch thường là điều làm ban nhạc nghe chắc."
+    },
+    "bass.drums": {
+      "asks": ["làm sao ăn khớp với trống", "bass nên chơi thế nào với trống", "làm sao chơi chặt với tay trống", "bass lock voi kick the nao", "bass khớp với trống ra sao", "chơi bass cho khít với kick"],
+      "answer": "Hãy nghe trống kick và chơi cùng nó: các nốt rơi cùng nó làm groove vững. Chú ý hi-hat để nghe các phần chia nhỏ. Luyện với một đoạn trống lặp hoặc một ban nhạc, và nghe lúc bass và kick nghe như một."
+    },
+    "bass.rootNotes": {
+      "asks": ["nên chơi gì trên bass", "làm đường bass thế nào", "bass chơi những nốt nào", "viết đường bass đơn giản ra sao", "choi bass nen choi not nao", "nốt gốc của hợp âm trên bass"],
+      "answer": "Hãy bắt đầu với nốt gốc của mỗi hợp âm, chơi theo một tiết tấu đều cùng trống. Khi đã vững, thêm một nốt dẫn vào hợp âm kế hoặc một nốt quãng tám. Một đường đơn giản giữ được groove là việc chính của bass, và nhiều phần bass hay phần lớn là nốt gốc."
+    },
+    "bass.noteLength": {
+      "asks": ["nốt bass nên dài bao nhiêu", "nốt bass nên ngắn hay dài", "kiểm soát độ dài nốt trên bass thế nào", "do dai not bass", "bass chơi ngắn tiếng hay ngân dài", "cắt nốt bass đúng chỗ thế nào"],
+      "answer": "Chỗ một nốt dừng quan trọng như chỗ nó bắt đầu. Nốt ngắn làm groove chặt và gọn; nốt dài làm nó mượt. Hãy luyện cùng một đường theo cả hai cách, và dừng mỗi nốt có chủ ý bằng tay bấm hoặc một ngón búng."
+    },
+    "bass.pick": {
+      "asks": ["có nên dùng pick trên bass không", "chơi bass bằng ngón hay pick", "chơi bass bằng pick có sai không", "bass finger hay pick", "bass dung pick co duoc khong", "đánh bass bằng phím gảy có bị chê không"],
+      "answer": "Cả hai đều là kỹ thuật đúng, và nhiều thể loại dùng cái nào cũng được. Pick cho tiếng vào sắc hơn, ngón cho tiếng tròn hơn. Hãy chọn âm thanh mà bản nhạc cần, và tập cả cách kia khi có thời gian. Việc luyện nhịp là như nhau ở cả hai."
+    },
+    "mind.nerves": {
+      "asks": ["làm sao bớt run khi chơi cho người khác nghe", "mình run khi chơi trước người khác", "làm sao hết sợ sân khấu", "hồi hộp khi biểu diễn", "run khi choi truoc nhieu nguoi", "lên sân khấu là tay run quên bài"],
+      "answer": "Hồi hộp là bình thường và thường dịu đi theo kinh nghiệm. Hãy chơi cho một người nghe thân thiện trước khi chơi cho cả nhóm, và chuẩn bị bài kỹ hơn nhiều so với mức cần, để chúng vẫn vững khi nỗi lo lấy mất một phần chú ý. Quyết định từ trước là sẽ chơi tiếp dù chuyện gì cũng giúp."
+    },
+    "mind.motivation": {
+      "asks": ["làm sao giữ động lực tập đàn", "mình lười tập", "làm sao tiếp tục tập khi thấy chán", "mất hứng tập đàn", "het dong luc tap dan", "làm sao có hứng tập mỗi ngày"],
+      "answer": "Hãy làm cho việc tập dễ bắt đầu: một giờ cố định, đàn đã để sẵn ngoài, một việc đầu tiên nhỏ. Đưa vào mỗi buổi một thứ bạn thích chơi. Các mục tiêu nhỏ đạt được trong một tuần giữ mọi thứ chuyển động tốt hơn một mục tiêu lớn ở xa."
+    },
+    "mind.tired": {
+      "asks": ["tay mình bị mệt khi chơi", "chơi bao lâu thì nên nghỉ", "ngón tay mau mỏi", "chơi một lúc là mỏi tay", "tay moi nhanh khi choi dan", "nghỉ giải lao giữa lúc tập bao lâu một lần"],
+      "answer": "Mệt mỏi thường đến từ việc dùng sức nhiều hơn tiếng đàn cần, nên cầm phím nhẹ hơn và bấm nhẹ hơn sẽ giúp. Các đợt tập ngắn có nghỉ giữa giữ sự chú ý cao. Nếu thấy đau chứ không chỉ mệt thì dừng và gặp người có chuyên môn."
+    },
+    "mind.comparing": {
+      "asks": ["người khác chơi giỏi hơn mình nhiều", "mình thấy mình chưa đủ giỏi", "làm sao thôi so sánh mình với người khác", "so sanh voi nguoi khac khi tap dan", "thấy mình kém người ta", "ghen tị với người chơi giỏi"],
+      "answer": "Mỗi người chơi bạn ngưỡng mộ đã tập nhiều năm, và bạn nghe kết quả chứ không thấy công sức. Hãy so tiếng đàn hôm nay với tháng trước. Tiến bộ trên một nhạc cụ chậm và không đều, và nó cộng dồn nhiều hơn cảm giác từng ngày."
+    },
+    "mind.talent": {
+      "asks": ["có cần năng khiếu để chơi guitar không", "mình có quá lớn tuổi để học guitar không", "ai cũng học chơi được không", "co can nang khieu de choi dan khong", "học đàn muộn có được không", "không có thiên phú thì học đàn được không"],
+      "answer": "Chơi tốt là điều học được qua luyện tập đều đặn, tập trung; nó không dành riêng cho người có thiên bẩm. Người ta học nhạc cụ ở mọi lứa tuổi. Điều quan trọng nhất là luyện tập đều đặn trong một thời gian dài."
+    }
+  }
+}

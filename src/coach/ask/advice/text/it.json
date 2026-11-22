@@ -1,0 +1,309 @@
+{
+  "lng": "it",
+  "entries": {
+    "practice.slowFirst": {
+      "asks": ["perche devo studiare piano", "vale la pena suonare le cose lentamente", "meglio studiare lento o a tutta velocita", "quanto lento devo suonare un pezzo nuovo", "xke devo andare piano all'inizio", "studio lento serve davvero", "suonare a rilento aiuta", "come studio un passaggio a bassa velocita", "non riesco a suonare lento, parto sempre troppo veloce"],
+      "answer": "Lo studio lento permette alle mani di imparare il movimento giusto prima di quello veloce. Suona una parte nuova abbastanza piano da avere ogni nota pulita e rilassata; se non lo è, rallenta ancora. Poi alza il tempo a piccoli passi: la velocità si costruisce su un movimento che è già giusto."
+    },
+    "practice.shortOften": {
+      "asks": ["meglio studiare poco ogni giorno o tanto una volta a settimana", "quanto devo studiare al giorno", "ogni quanto devo studiare", "quanto dovrebbe durare una sessione di studio", "quante ore devo suonare al giorno", "meglio mezz'ora al giorno o due ore nel weekend", "quante volte a settimana devo studiare", "studio troppo poco ogni giorno"],
+      "answer": "Poco e spesso batte tanto e di rado. Un quarto d'ora concentrato quasi ogni giorno fa progredire un'abilità meglio di una lunga sessione nel fine settimana. Una sessione può durare quanto dura l'attenzione; quando cala, fermati e riprendi domani."
+    },
+    "practice.oneThing": {
+      "asks": ["devo studiare una cosa alla volta", "come concentro lo studio", "provo a studiare tutto insieme", "su cosa mi devo concentrare quando studio", "studio mille cose e non imparo niente", "meglio un obiettivo alla volta", "come scelgo cosa studiare oggi"],
+      "answer": "Lavora su una cosa alla volta e sappi qual è prima di cominciare: un cambio d'accordo, un ritmo regolare, un bending pulito. Con un solo obiettivo senti se una ripetizione è andata meglio o peggio. Mescolare più obiettivi in un esercizio di solito vuol dire che nessuno riceve attenzione."
+    },
+    "practice.raiseTempo": {
+      "asks": ["quando devo alzare il tempo", "quando aumento il metronomo", "come capisco quando suonare piu veloce", "di quanto devo aumentare il tempo", "quando salgo di bpm", "ogni quanto alzo la velocita del metronomo", "quando e ora di accelerare", "come faccio a sapere se sono pronto per andare piu veloce"],
+      "answer": "Alza il tempo quando la parte è facile al tempo attuale: pulita, a tempo e rilassata per diverse ripetizioni di fila. Sali a piccoli passi, non a grandi salti. Se un gradino in più rende il suono teso o impreciso, torna indietro e consolida prima quello."
+    },
+    "practice.plateau": {
+      "asks": ["sono bloccato e non miglioro", "cosa faccio quando non progredisco", "perche non divento piu veloce", "sono arrivato a un muro nello studio", "sono fermo da settimane e non progredisco", "plateau nello studio cosa faccio", "non faccio piu progressi", "come esco da uno stallo"],
+      "answer": "Un periodo di stallo di solito vuol dire che lo studio è diventato una routine e non più una sfida. Trova cosa limita il suono, poi cambia una cosa sola: suona la parte molto più piano e ascolta con attenzione, provala con un altro ritmo, oppure lavora per qualche giorno su un'abilità vicina."
+    },
+    "practice.endSession": {
+      "asks": ["come finisco una sessione di studio", "cosa faccio alla fine dello studio", "come concludo la sessione", "come chiudo lo studio della giornata", "con cosa finisco di suonare", "ultima cosa da fare in una sessione", "come termino una sessione in modo utile", "cosa annoto a fine studio"],
+      "answer": "Finisci con qualcosa che sai suonare bene, così l'ultima cosa fatta dalle mani è giusta. Un passaggio lento e pulito di ciò che hai studiato è una buona chiusura. Poi annota in una riga da dove partire la volta dopo, così la prossima sessione comincia con uno scopo."
+    },
+    "practice.warmUp": {
+      "asks": ["cosa suono per scaldarmi", "serve scaldarsi prima di studiare", "come comincio una sessione di studio", "riscaldamento prima di suonare", "cosa faccio nei primi minuti di studio", "con cosa inizio a suonare", "esercizi di riscaldamento per chitarra", "serve il riscaldamento"],
+      "answer": "Comincia con qualcosa di facile e familiare a un tempo comodo, così il timing e il tocco si assestano prima di chiedere loro qualcosa di difficile. Bastano pochi minuti di scale semplici, accordi o un brano che conosci. Lascia il materiale più difficile per dopo, quando il suono è sciolto e regolare."
+    },
+    "practice.routine": {
+      "asks": ["come strutturo lo studio", "come dovrebbe essere una routine di studio", "come organizzo il tempo di studio", "cosa devo studiare ogni giorno", "routine giornaliera di studio", "come divido il tempo tra esercizi e brani", "piano di studio settimanale", "non so come impostare lo studio"],
+      "answer": "Una routine semplice è un inizio facile, poi la cosa su cui stai lavorando, poi qualcosa che ti piace suonare. La maggior parte del tempo va alla parte centrale. Tieni la routine per qualche settimana prima di cambiarla, così capisci se funziona."
+    },
+    "practice.mistakes": {
+      "asks": ["faccio sempre lo stesso errore", "come smetto di fare lo stesso errore", "come correggo un errore che faccio sempre", "sbaglio sempre lo stesso punto", "come elimino un errore ricorrente", "continuo a sbagliare la stessa nota", "xke ripeto sempre lo stesso sbaglio"],
+      "answer": "Un errore che si ripete è un movimento che le mani hanno imparato. Trova le note esatte dove succede, rallenta solo quel punto finché è giusto ogni volta, poi suonalo con una nota o due prima e dopo. Ripetere tutto il pezzo a velocità piena vuol dire soprattutto esercitare l'errore."
+    },
+    "practice.recordSelf": {
+      "asks": ["devo registrarmi mentre suono", "perche registrare lo studio", "serve riascoltare quello che suono", "conviene registrare quando studio", "mi registro e mi riascolto", "come uso le registrazioni per migliorare", "cosa ascolto quando mi riascolto", "registrare video o audio mentre suono"],
+      "answer": "Registrarsi aiuta perché chi non è occupato a suonare sente di più. Riascolta cercando una cosa alla volta, come il timing o le note pulite. Brani e Jam possono registrare una take da riascoltare."
+    },
+    "practice.littleTime": {
+      "asks": ["ho solo dieci minuti per studiare", "cosa studio quando ho poco tempo", "come studio quando sono occupato", "ho poco tempo per studiare", "pochi minuti al giorno bastano", "come sfrutto una sessione breve", "studio veloce quando non ho tempo"],
+      "answer": "Scegli l'unica cosa che conta di più questa settimana e dedicale il tempo, piano e con attenzione. Salta il lungo riscaldamento e il ripasso di tutto ciò che sai. Oggi può costruire una sessione breve per i minuti che hai."
+    },
+    "practice.hardPart": {
+      "asks": ["come studio una parte difficile di un brano", "come faccio a suonare bene un passaggio difficile", "come imparo una sezione complicata", "come studio un passaggio ostico", "non riesco a suonare un pezzo del brano", "come isolo un punto difficile", "un passaggio mi viene sempre male"],
+      "answer": "Trova le note esatte che non vanno, tirale fuori e studiale da sole, a un tempo in cui funzionano. Fai un loop di una battuta o due e aggiungi una nota prima e una dopo, così si impara anche l'entrata e l'uscita. Poi rimettila nel brano."
+    },
+    "metronome.why": {
+      "asks": ["perche studiare con il metronomo", "mi serve il metronomo", "il metronomo e importante", "a cosa serve il click", "serve studiare col metronomo", "conviene suonare a tempo con il click", "metronomo si o no", "xke tutti dicono di usare il metronomo", "come mi aiuta il metronomo a migliorare"],
+      "answer": "Il metronomo mostra dov'è davvero il beat, così ogni scostamento diventa udibile. Studiare con il metronomo allena il senso del tempo che chi suona si porta nella musica senza click. Dà anche un numero a ogni tempo, e questo rende più facile pianificare un progresso lento e costante."
+    },
+    "metronome.subdivisions": {
+      "asks": ["cosa sono le suddivisioni", "devo usare le suddivisioni nel metronomo", "come mi aiutano le suddivisioni col timing", "il click deve suonare gli ottavi", "suddivisioni del metronomo a cosa servono", "conviene far battere sedicesimi al click", "come uso gli ottavi nel click", "come tengo il tempo tra un beat e l'altro"],
+      "answer": "Una suddivisione divide ogni beat in parti più piccole, come due ottavi o quattro sedicesimi. Sentirle o contarle rende più facile collocare le note in modo regolare tra i beat, soprattutto ai tempi lenti dove gli spazi sono lunghi. Il Metronomo può suonarle per te."
+    },
+    "metronome.offBeats": {
+      "asks": ["come studio il controtempo", "come suono sul levare", "cos'e il levare", "devo mettere il click sul controtempo", "metronomo solo sui tempi deboli", "come sento il levare", "click solo sulle e", "come suono in levare col metronomo", "controtempo cos'e e come lo studio"],
+      "answer": "Il levare è il punto a metà tra due beat, la «e» di uno e due e. Conta le «e» ad alta voce mentre suoni. Poi studia con il click sentito solo sulle «e», così sei tu a mettere i beat. All'inizio sembra strano, e rende più saldo il senso del tempo."
+    },
+    "metronome.pocket": {
+      "asks": ["cosa significa suonare dietro al beat", "come suono davanti al beat", "cos'e il pocket", "come suono rilassato", "cosa vuol dire suonare in the pocket", "come suono in ritardo sul beat di proposito", "come suono laid back", "feeling rilassato o spinto come lo ottengo", "come stare nel groove"],
+      "answer": "Il pocket è il punto in cui le note stanno insieme alla batteria e sembrano assestate. I musicisti collocano anche le note un po' dietro, sopra o davanti al beat di proposito, per un feeling rilassato, dritto o spinto. Quando suonare sul beat è facile, studia tutti e tre contro il click e ascolta ciascuno."
+    },
+    "metronome.losingClick": {
+      "asks": ["perdo il click mentre suono", "non sento il metronomo mentre suono", "come resto col metronomo", "mi stacco dal click", "esco dal tempo mentre suono", "non riesco a stare a tempo col metronomo", "il click mi sfugge quando suono", "mi perdo il beat", "non tengo il tempo"],
+      "answer": "Perdere il click di solito vuol dire che l'attenzione è andata alle mani. Tieni il click a volume alto e la parte facile, batti il piede con lui e conta ad alta voce. Rendi la parte così facile da non richiedere pensiero, poi più difficile a poco a poco."
+    },
+    "metronome.countIn": {
+      "asks": ["come parto a tempo", "come entro sul primo beat", "a cosa serve il conteggio iniziale", "come attacco a tempo", "non riesco a partire a tempo", "come faccio a entrare giusto", "come conto prima di cominciare a suonare", "quante battute di conteggio servono"],
+      "answer": "Ascolta una battuta intera di click prima di suonare e conta sottovoce insieme, così il tempo si sente prima della prima nota. Inspira sull'ultimo conto e suona sul successivo. Il conteggio iniziale sul Metronomo e in Rampa ti dà quei click."
+    },
+    "rhythm.counting": {
+      "asks": ["come si conta il ritmo", "devo contare ad alta voce", "come si contano ottavi e sedicesimi", "perche contare mentre suono", "come conto i tempi", "contare uno e due e", "come imparo a contare i ritmi", "devo contare a voce alta o a mente"],
+      "answer": "Conta i beat ad alta voce, con le suddivisioni in mezzo: uno e due e per gli ottavi, uno e e a per i sedicesimi. Dirlo fa del ritmo qualcosa che conosci invece di qualcosa che indovini. Quando è facile, conta in silenzio, e torna a contare ad alta voce ogni volta che un ritmo si fa difficile."
+    },
+    "rhythm.rests": {
+      "asks": ["come si suonano bene le pause", "come tengo il tempo nel silenzio", "cosa faccio durante una pausa", "rientro in anticipo dopo una pausa", "come conto i silenzi", "come suono le pause nel ritmo", "come fermo le note nelle pause", "sbaglio sempre l'attacco dopo il silenzio"],
+      "answer": "Una pausa fa parte del ritmo, quindi continua a contare e ferma le corde che risuonano. Chi suona spesso rientra in anticipo dopo una pausa perché il silenzio sembra lungo. Tieni la mano che strimpella o plettra in movimento a tempo sulle corde senza colpirle, e la nota dopo cade dove deve."
+    },
+    "rhythm.triplets": {
+      "asks": ["come si suonano le terzine", "come si contano le terzine", "cos'e una terzina", "le mie terzine sono irregolari", "terzine come si contano", "come suono tre note in un beat", "terzine di ottavi e di sedicesimi", "come studio le terzine col metronomo", "le terzine mi vengono zoppe"],
+      "answer": "Una terzina divide un beat in tre parti uguali. Conta una sillaba per nota, con l'accento sul beat: tri-o-la, tri-o-la. Dilla ad alta voce con il click, poi suonala; se le tre suonano irregolari, rallenta finché sono uguali."
+    },
+    "rhythm.syncopation": {
+      "asks": ["cos'e la sincope", "come si suonano i ritmi sincopati", "come suono i ritmi fuori dal beat", "come suono gli anticipi", "sincope come si fa", "come studio i ritmi sincopati", "come suono note tra i beat", "come conto una sincope", "non riesco a suonare i ritmi sincopati"],
+      "answer": "La sincope mette l'accento dove il beat non se lo aspetta, spesso sul levare. Tieni la mano che strimpella o che conta in movimento con suddivisioni regolari e scegli solo quali di quei momenti suonare. Il beat resta solido sotto, e un anticipo, una nota suonata subito prima del beat a cui appartiene, cade in un punto preciso."
+    },
+    "chords.changes": {
+      "asks": ["come cambio accordo piu velocemente", "come studio i cambi di accordo", "i cambi di accordo sono lenti", "come passo da un accordo all'altro in modo fluido", "cambio accordo troppo lentamente", "non riesco a cambiare accordo in tempo", "come faccio i cambi accordo veloci", "arrivo in ritardo sul nuovo accordo", "esercizi per cambiare accordo"],
+      "answer": "Studia il cambio in sé, non gli accordi: muoviti tra due soli accordi, piano, avanti e indietro. Appoggia le dita insieme come un'unica forma, non una alla volta. Un cambio che arriva tardi di solito vuol dire che le dita lasciano tardi, quindi comincia a muoverti un po' prima del beat del nuovo accordo."
+    },
+    "chords.anchor": {
+      "asks": ["cos'e un dito guida", "devo tenere un dito fermo tra gli accordi", "le dita restano sulla corda quando cambio accordo", "cos'e un dito perno nei cambi di accordo", "dita in comune tra due accordi", "come uso la nota comune per cambiare accordo", "quale dito lascio giu quando cambio", "dito ancora negli accordi"],
+      "answer": "Quando due accordi hanno una nota in comune nello stesso punto, il dito su quella nota può restare giù e guidare il resto della mano. Quando un dito si limita a scivolare lungo una corda, può mantenere un contatto leggero e scorrere. Cerca queste dita in comune in ogni cambio: rendono il movimento più piccolo."
+    },
+    "chords.cleanChords": {
+      "asks": ["perche i miei accordi suonano sporchi", "come faccio suonare tutte le corde di un accordo", "una corda del mio accordo e morta", "come suono gli accordi puliti", "alcune corde dell'accordo non suonano", "accordo che frigge", "come faccio a sentire ogni nota dell'accordo", "accordi impastati cosa faccio", "una corda muta quando faccio l'accordo"],
+      "answer": "Suona l'accordo una corda alla volta e ascolta quale non suona. Di solito un polpastrello poggia sulla corda accanto o è troppo lontano dal tasto. Inarca le dita in modo che i polpastrelli scendano sulla corda dall'alto, e premi appena dietro il tasto."
+    },
+    "chords.barre": {
+      "asks": ["come si suonano i barre", "il mio barre frigge", "i barre sono troppo difficili", "come faccio suonare puliti i barre", "barre che non suona", "come faccio il barre sul manico", "accordi con il barre difficili", "come imparo a fare il barre", "il barre mi viene sporco"],
+      "answer": "Un barré chiede un contatto fermo nei punti giusti più che una stretta forte. Ruota leggermente il dito del barré sul fianco, tienilo vicino al tasto e controlla ogni corda separatamente per trovare quella che frigge. Costruiscilo piano e, se fa male, fermati e rivolgiti a una persona qualificata."
+    },
+    "chords.strumAndChange": {
+      "asks": ["smetto di strimpellare quando cambio accordo", "come continuo a strimpellare mentre cambio accordo", "c'e un buco quando cambio accordo", "la mano destra si ferma quando cambio", "come non fermare il ritmo al cambio di accordo", "strumming continuo durante i cambi", "perdo il ritmo quando cambio accordo", "silenzio tra un accordo e l'altro"],
+      "answer": "Tieni la mano che strimpella in movimento a tempo comunque vada: è l'orologio. Se il nuovo accordo non è pronto, strimpella le corde a vuoto sull'ultimo colpo prima del cambio. Quel piccolo suono si nota molto meno di un buco, e allena la mano sulla tastiera ad arrivare in tempo."
+    },
+    "picking.alternate": {
+      "asks": ["cos'e la plettrata alternata", "come studio la plettrata alternata", "devo plettrare giu su giu su", "come rendo regolare la plettrata", "plettrata alternata come si fa", "come suono in giu e in su senza fermarmi", "alternate picking esercizi", "la mano destra non e regolare con il plettro", "come uso il plettro in modo alternato"],
+      "answer": "La plettrata alternata è fatta di colpi in giù e in su in stretta alternanza, qualunque cosa facciano le note. Tiene la mano del plettro a tempo come un pendolo. Studiala prima su una corda, piano e con il metronomo, con movimenti piccoli e il plettro appena oltre la corda, poi passa alle altre corde."
+    },
+    "picking.economy": {
+      "asks": ["cos'e l'economy picking", "meglio economy picking o plettrata alternata", "che differenza c'e tra sweep picking ed economy picking", "come si fa lo sweep picking", "economy o alternata quale uso", "cos'e lo sweep", "come plettro con meno movimenti", "plettrata economica come funziona"],
+      "answer": "L'economy picking alterna su una corda, ma al cambio di corda usa il colpo che già va in quella direzione invece di invertirlo. Lo sweep picking è la stessa idea portata su una serie di corde, un colpo per corda. Entrambi sono validi; molti usano la plettrata alternata come base e l'economy dove conviene."
+    },
+    "picking.stringSkipping": {
+      "asks": ["come studio il salto di corda", "come salto le corde con precisione", "sbaglio la corda quando salto", "come suono passaggi con salti di corda", "string skipping come si studia", "salti di corda impreciso", "come plettro una corda e ne salto un'altra", "non becco la corda giusta quando salto"],
+      "answer": "Saltare una corda chiede al plettro di viaggiare più lontano senza rallentare. Studia il salto da solo, tra due note, piano, e tieni il movimento piccolo quanto la distanza permette. Tieni smorzata la corda saltata con un dito libero, così un tocco involontario non fa rumore."
+    },
+    "picking.palmMute": {
+      "asks": ["come si fa il palm mute", "cos'e il palm mute", "il mio palm mute suona troppo morto", "dove metto la mano per il palm mute", "come smorzo con il palmo della mano", "palm mute che suona male", "come faccio le note attutite", "palm muting come si studia", "il palm mute mi viene spento"],
+      "answer": "Appoggia leggermente il bordo della mano del plettro sulle corde dove incontrano il ponte. Spostarla un po' verso il manico smorza di più; riportarla indietro smorza meno. Tieni la pressione leggera, così le note sono attutite e non spente."
+    },
+    "picking.muting": {
+      "asks": ["come evito che le altre corde suonino", "come smorzo le corde che non suono", "il mio suono ha rumori indesiderati", "come tolgo il rumore delle corde", "corde che risuonano quando non devono", "come faccio il muting", "come tengo zitte le corde che non uso", "rumori di fondo mentre suono", "suono troppo sporco di rumore"],
+      "answer": "Suonare pulito dipende tanto dalle corde che fermi quanto da quelle che suoni. Le dita libere della mano sulla tastiera possono poggiare leggere sulle corde sopra e sotto, e il palmo della mano del plettro può coprire quelle più basse. Studia piano e ascolta se qualcosa risuona quando non dovrebbe."
+    },
+    "picking.strumming": {
+      "asks": ["come si strimpella bene", "come strimpello in modo regolare", "il mio strumming suona rigido", "quanto forte devo strimpellare", "come strimpello meglio", "strimpellata regolare come si fa", "il polso e rigido quando strimpello", "come faccio a strimpellare sciolto", "ritmica con la mano destra"],
+      "answer": "Strimpella con un movimento sciolto da polso e avambraccio e tieni la mano in moto giù e su a tempo anche quando manca le corde. Strimpella forte solo quanto serve al suono; parti leggero e lascia che il plettro sfiori le corde invece di affondare. I colpi regolari vengono dal movimento costante."
+    },
+    "picking.strumPatterns": {
+      "asks": ["come imparo un pattern di strumming", "come strimpello un pattern ritmico", "come tengo stabile un pattern di strumming", "pattern di strumming giu e su", "non riesco a fare il pattern ritmico", "come imparo i ritmi di accompagnamento", "come studio uno schema di strimpellata", "mi perdo nel pattern"],
+      "answer": "Tieni la mano sempre in moto in giù sui beat e in su sul levare, e fai il pattern scegliendo quali colpi toccano le corde. Dì prima il pattern ad alta voce, poi suonalo su corde smorzate, poi con un accordo. Una mano costante rende più facile ogni pattern."
+    },
+    "picking.dynamics": {
+      "asks": ["come suono piu piano e piu forte", "come aggiungo le dinamiche", "come suono con piu espressione", "suono tutto allo stesso volume", "come suono con le dinamiche", "come faccio piano e forte", "suono piatto senza espressione", "come do piu vita a una frase", "come accentare le note"],
+      "answer": "Le dinamiche vengono da quanto forte colpiscono il plettro o le dita e da dove colpiscono. Studia una frase molto piano, poi forte, tenendo il timing identico. Accentare una singola nota in un gruppo è un buon esercizio. Una parte con momenti forti e piano suona molto più musicale di una tutta allo stesso livello."
+    },
+    "fretting.pressure": {
+      "asks": ["quanto forte devo premere le corde", "premo troppo", "quanta pressione sui tasti", "con che forza premo una nota", "quanta forza serve per premere", "stringo troppo la mano sulla tastiera", "come premo con meno forza", "devo premere forte per una nota pulita"],
+      "answer": "Premi solo quanto serve alla nota. Premi una nota, poi rilassa piano finché frigge, poi aggiungi giusto quanto basta a renderla pulita. Troppa pressione stanca la mano e la rallenta. Se fa male, fermati e rivolgiti a una persona qualificata."
+    },
+    "fretting.placement": {
+      "asks": ["dove metto il dito sul tasto", "perche la mia nota frigge", "dove sul tasto devo premere", "come ottengo una nota pulita", "la nota suona sporca", "dove va il dito rispetto al tasto", "nota che frigge cosa faccio", "vicino al tasto o lontano", "posizione del dito sul tasto"],
+      "answer": "Metti il polpastrello appena dietro il tasto, vicino ma non sopra. Vicino al tasto un tocco leggero dà una nota pulita; a metà tra due tasti la corda chiede più pressione e frigge più facilmente. Usa la punta del dito, così non tocca la corda accanto."
+    },
+    "fretting.stretches": {
+      "asks": ["non arrivo alle note", "come suono le estensioni ampie", "come arrivo a un tasto lontano", "ho le mani piccole e non arrivo", "estensioni delle dita come si fanno", "come faccio uno stretch tra le dita", "diteggiatura piu comoda per note lontane", "accordi con grandi aperture"],
+      "answer": "La maggior parte delle estensioni ampie ha una diteggiatura più facile. Prova a spostare la mano tra le note, a usare un'altra corda per la stessa nota o un dito diverso. Chi ha mani di ogni misura sceglie le diteggiature che gli si addicono. Se fa male, fermati e rivolgiti a una persona qualificata."
+    },
+    "fretting.lightHands": {
+      "asks": ["le dita devono restare vicine alle corde", "le mie dita volano via dalla tastiera", "come tengo vicine le dita della mano sinistra", "alzo troppo le dita dalle corde", "dita basse sulla tastiera", "le dita si staccano troppo", "come tengo le dita libere sopra le corde", "movimenti piccoli con la mano sinistra"],
+      "answer": "Le dita che si sollevano lontano dalla corda hanno più strada per tornare, e questo costa tempo e precisione. Studia una frase lenta e guarda le dita che non usi: lasciale sospese appena sopra le corde. All'inizio è scomodo, e poi le dita hanno meno distanza da percorrere."
+    },
+    "fretting.shifts": {
+      "asks": ["come mi muovo su e giu per il manico", "come faccio gli spostamenti di posizione", "i miei cambi di posizione non sono precisi", "come salto a un altro tasto", "come cambio posizione sul manico", "sbaglio quando sposto la mano", "spostamenti lungo la tastiera", "come arrivo al tasto giusto senza guardare", "shift di posizione come si studia"],
+      "answer": "Studia lo spostamento come movimento a sé: l'ultima nota prima e la prima dopo. Guarda il tasto di arrivo prima di muoverti, tieni il pollice sciolto perché la mano scorra e rilascia la pressione durante il movimento. Prima lento e preciso; la velocità dello spostamento viene dopo."
+    },
+    "technique.legato": {
+      "asks": ["come si suona il legato", "come faccio hammer on e pull off piu forti", "i miei pull off sono deboli", "come si fanno gli hammer on", "legato come si studia", "come faccio i pull off puliti", "le note legato suonano piu piano delle plettrate", "hammer on e pull off non si sentono", "come suono veloce solo con la mano sinistra"],
+      "answer": "Le note legato sono suonate dalla sola mano sulla tastiera. Per un hammer-on, abbassa il dito in fretta e con decisione subito dietro il tasto; per un pull-off, tira la corda leggermente di lato mentre il dito se ne va, così la pizzica invece di sollevarsi. Punta a far suonare ogni nota forte quanto quella plettrata."
+    },
+    "technique.bends": {
+      "asks": ["come si fa un bending", "quanto devo piegare la corda", "come becco la nota giusta nel bending", "come arrivo alla nota con il bending", "bending come si studia", "come faccio i bend", "come piego una corda fino alla nota", "il mio bending non arriva alla nota"],
+      "answer": "Un bending va portato fino all'altezza della nota di arrivo. Suona prima la nota di arrivo sul tasto, così ne hai l'altezza nell'orecchio, poi piega finché la nota piegata coincide. Sostieni il dito che piega con le dita dietro e ruota la mano, invece di spingere con un dito solo."
+    },
+    "technique.vibrato": {
+      "asks": ["come faccio il vibrato", "come faccio suonare meglio il vibrato", "cos'e il vibrato", "quanto veloce deve essere il vibrato", "vibrato come si fa", "il mio vibrato e irregolare", "vibrato con il polso o con il dito", "come rendo il vibrato piu musicale", "come studio il vibrato"],
+      "answer": "Il vibrato è un piccolo bending ripetuto, con rilascio, regolare. Tieni il movimento uniforme, con una velocità e un'ampiezza costanti, e lascialo nascere dalla mano che dondola e non dal solo dito. Studialo piano a tempo con il click, poi lascia che velocità e ampiezza si assestino su ciò che serve alla frase."
+    },
+    "technique.slides": {
+      "asks": ["come si suonano gli slide", "come scivolo tra le note", "i miei slide perdono volume", "come faccio gli slide puliti", "slide lungo il manico come si fa", "come scivolo da un tasto all'altro", "come arrivo preciso alla fine dello slide", "glissando sulla chitarra"],
+      "answer": "Mantieni una pressione costante sulla corda per tutto lo slide, così continua a suonare, e fermati esattamente sul tasto di arrivo. Plettra solo la prima nota. Studia l'arrivo pulito e a tempo prima di aggiungere velocità."
+    },
+    "technique.cleanPlaying": {
+      "asks": ["come suono piu pulito", "il mio suono e pasticciato", "come ottengo un suono piu pulito", "come suono con piu precisione", "suono sporco cosa faccio", "come ripulisco il mio modo di suonare", "come faccio a suonare piu preciso", "come suono senza rumori", "come miglioro la pulizia del suono"],
+      "answer": "Suonare pulito viene da tre cose che lavorano insieme: il dito sul tasto già a posto prima che il plettro colpisca, le corde che non suoni tenute zitte e un timing costante. Rallenta finché tutte e tre accadono ogni volta, poi alza il tempo gradualmente. Riascoltare una registrazione mostra da dove viene il rumore."
+    },
+    "technique.syncHands": {
+      "asks": ["le mie mani non sono sincronizzate", "come coordino le due mani", "la mano del plettro e quella sulla tastiera non combaciano", "come sincronizzo le mani", "mano destra e sinistra fuori sincrono", "le due mani non vanno insieme", "come suono le note insieme con le due mani", "sincronizzazione mani chitarra", "il plettro colpisce prima del dito"],
+      "answer": "Mani non sincronizzate di solito vuol dire che il dito sul tasto arriva dopo che il plettro ha colpito. La nota dovrebbe essere già premuta quando il plettro raggiunge la corda. Uno studio lento e regolare con il click fa imparare alle due mani lo stesso timing."
+    },
+    "speed.build": {
+      "asks": ["come divento piu veloce", "come costruisco velocita con la chitarra", "come suono piu veloce", "come aumento la mia velocita", "voglio suonare veloce", "come faccio a suonare assoli veloci", "esercizi per la velocita", "come aumento i bpm", "velocita e precisione come le alleno"],
+      "answer": "La velocità è controllo a un tempo più alto, quindi si costruisce suonando pulito e rilassato a un tempo che gestisci, poi alzandolo a piccoli passi. Tieni i movimenti piccoli. Quando un gradino in più diventa teso o impreciso, scendi un poco. Rampa alza il tempo a gradini per te."
+    },
+    "speed.bursts": {
+      "asks": ["cos'e lo studio a raffiche", "come supero un limite di velocita", "devo studiare piu veloce di come riesco a suonare", "come aiutano le raffiche brevi la velocita", "come rompo il muro della velocita", "burst practice che cos'e", "studio a scatti per andare veloce", "come supero il mio tempo massimo", "suonare poche note molto veloci"],
+      "answer": "Suona un breve gruppo di note, solo poche, un po' più veloce di quanto si riesca a suonare pulito il passaggio, poi fermati e rilassa. Tieni ogni raffica pulita; se diventa tesa o imprecisa, rallenta. Unisci le raffiche in passaggi più lunghi solo finché le note restano pulite."
+    },
+    "speed.tension": {
+      "asks": ["mi irrigidisco quando suono veloce", "come resto rilassato alla velocita", "la mano si contrae quando suono piu veloce", "tensione nella mano quando accelero", "come suono veloce senza stringere", "divento rigido ad alta velocita", "come rilasso la mano mentre suono"],
+      "answer": "La tensione spesso limita la velocità più delle dita. Studia appena sotto il tempo in cui il suono smette di sembrare facile, con una presa leggera sul plettro e movimenti piccoli e morbidi. Se fa male invece di irrigidire, fermati e rivolgiti a una persona qualificata."
+    },
+    "songs.learn": {
+      "asks": ["come imparo un brano nuovo", "qual e il modo migliore per imparare un brano", "come devo affrontare lo studio di un brano", "come imparo una canzone", "da dove parto per imparare un pezzo", "come imparo un pezzo difficile passo per passo", "come studio una canzone intera", "metodo per imparare le canzoni"],
+      "answer": "Ascolta il brano più volte prima di suonarlo, così sai com'è fatto. Poi dividilo in sezioni, imparale una alla volta e piano, e unisci le sezioni solo quando ciascuna funziona da sola. Brani permette di fare il loop di un tratto e suonarlo più lento."
+    },
+    "songs.memorise": {
+      "asks": ["come memorizzo un brano", "dimentico sempre i brani", "come mi ricordo cosa suonare", "come imparo un brano a memoria", "come memorizzo una canzone", "suonare a memoria senza spartito", "mi scordo i pezzi dopo qualche giorno", "come ricordo la struttura del brano", "come imparo a memoria gli accordi di una canzone"],
+      "answer": "Impara prima la forma del brano: le sezioni, il loro ordine e quante volte si ripete ciascuna. Poi memorizza una sezione alla volta e mettiti alla prova suonandola senza guardare. Suonarla a memoria il giorno dopo, prima di controllare, mostra cosa è davvero rimasto."
+    },
+    "songs.sections": {
+      "asks": ["come unisco le sezioni di un brano", "so suonare le parti ma non tutto il brano", "i passaggi tra le sezioni sono difficili", "come collego strofa e ritornello", "mi blocco quando cambio sezione", "come studio i raccordi", "sezioni separate ma non il pezzo intero", "il brano si sfalda tra una parte e l'altra"],
+      "answer": "I raccordi sono un'abilità a sé. Studia l'ultima battuta di una sezione insieme alla prima battuta della successiva, come un piccolo esercizio, finché il passaggio è facile. Spesso si impara ogni sezione e mai i raccordi tra loro, ed è lì che i brani si sfaldano."
+    },
+    "songs.byEar": {
+      "asks": ["come imparo i brani a orecchio", "come ricavo un brano senza tab", "come trovo le note da una registrazione", "come tiro giu una canzone a orecchio", "come ricavo un riff ascoltando", "tirare fuori i pezzi senza spartito", "come trovo gli accordi ascoltando", "imparare a orecchio dai dischi"],
+      "answer": "Comincia con qualcosa di breve e semplice, come un riff o una linea di basso. Canta le prime note, poi trovale su una corda per tentativi, ascoltando se vanno più su o più giù. Lavora su poche note alla volta. All'inizio è lento e con la pratica diventa più veloce."
+    },
+    "songs.keepGoing": {
+      "asks": ["mi devo fermare quando sbaglio", "come vado avanti dopo un errore", "mi fermo sempre quando sbaglio", "come suono senza fermarmi agli errori", "devo andare avanti anche se sbaglio", "mi blocco appena sbaglio una nota", "come imparo a non fermarmi", "andare avanti dopo una nota sbagliata"],
+      "answer": "Quando studi un punto difficile, fermati e sistemalo. Quando suoni un brano per intero, vai avanti: riprendi il beat successivo e prosegui, come faresti su un palco. Sono due abilità, e la seconda si allena decidendo prima che non ti fermerai."
+    },
+    "ear.train": {
+      "asks": ["come alleno l'orecchio", "come miglioro l'orecchio", "come divento migliore nell'ascoltare la musica", "cos'e l'allenamento dell'orecchio", "ear training come si fa", "come sviluppo l'orecchio musicale", "come sento le note senza lo strumento", "esercizi per l'orecchio", "come riconosco le melodie ascoltandole"],
+      "answer": "Allenare l'orecchio vuol dire collegare ciò che senti a ciò che suoni. Canta ciò che suoni, suona ciò che canti e prova a trovare sullo strumento brevi melodie di brani che conosci. Qui poco e spesso funziona meglio di lunghe sessioni."
+    },
+    "ear.intervals": {
+      "asks": ["cosa sono gli intervalli", "come imparo a sentire gli intervalli", "come riconosco gli intervalli a orecchio", "intervalli musicali come si imparano", "come distinguo una quinta da una terza", "riconoscere la distanza tra due note", "come studio gli intervalli"],
+      "answer": "Un intervallo è la distanza tra due note. Collega ciascuno all'inizio di un brano che conosci bene, poi suona coppie di note e nomina l'intervallo prima di controllare. Comincia da alcuni intervalli comuni, come l'ottava e la quinta, prima degli altri."
+    },
+    "ear.sing": {
+      "asks": ["devo cantare quello che suono", "perche cantare mentre studio la chitarra", "cantare aiuta il mio suono", "serve cantare le frasi che suono", "cantare e suonare insieme", "come canto una melodia prima di suonarla", "conviene cantare le note mentre studio", "canto sottovoce quello che suono"],
+      "answer": "Cantare una frase, anche piano e stonando, mostra se la senti nella testa. Una frase che sai cantare è una che puoi imparare a suonare e a ricordare. Prova a cantare una linea prima di suonarla; spesso viene più musicale."
+    },
+    "reading.tab": {
+      "asks": ["come si legge la tab", "come funziona la tablatura", "cosa significano i numeri nella tab", "come leggo la tab per chitarra", "come si leggono le tablature", "tab per principianti", "come capisco le tab", "tab o spartito quale imparo", "cosa indicano le linee e i numeri della tab"],
+      "answer": "La tab disegna le corde come linee, con la corda più grave in basso, e ogni numero dice quale tasto suonare su quella corda. I numeri impilati uno sopra l'altro si suonano insieme. La tab spesso omette il ritmo, quindi ascolta la registrazione per sapere quanto dura ogni nota."
+    },
+    "reading.rhythm": {
+      "asks": ["come leggo il ritmo", "come si legge la notazione ritmica", "come imparo i valori delle note", "cosa sono i quarti e gli ottavi", "come leggo le figure ritmiche", "quanto dura un sedicesimo", "come imparo a leggere lo spartito ritmico", "durata delle note come si legge", "ritmo scritto come si legge"],
+      "answer": "Impara i valori delle note come parti di un beat: nella maggior parte della musica un quarto dura un beat, un ottavo mezzo beat, un sedicesimo un quarto. Batti le mani e conta ad alta voce brevi ritmi prima di suonarli. Leggere un po' ogni giorno funziona meglio che imparare tutti i simboli in una volta."
+    },
+    "reading.neck": {
+      "asks": ["come imparo le note sulla tastiera", "come imparo il manico", "come memorizzo la tastiera", "come imparo i nomi delle note sul manico", "non conosco le note sulla chitarra", "come trovo una nota sul manico", "studiare le note sulla tastiera", "come mi oriento sul manico"],
+      "answer": "Impara una corda alla volta, partendo dalla corda più grave o dalle due più gravi, perché lì spesso si trovano le fondamentali. Di' il nome di ogni nota mentre la suoni e usa le forme di ottava per trovare la stessa nota sulle altre corde. Bastano pochi minuti al giorno."
+    },
+    "jam.backingTrack": {
+      "asks": ["come studio con una base", "come uso le basi", "e utile suonare sopra le basi", "come studio con le backing track", "suonare sopra una base musicale", "come uso le basi per studiare", "backing track come si usa", "cosa faccio con una base"],
+      "answer": "Una base permette di esercitarsi a suonare con una band: tenere il tempo, inserirsi e ascoltare. Comincia con una base lenta e semplice e con poche note, e concentrati sul restare con la base più che su cosa suoni. Jam è una band che suona un giro armonico su cui suonare."
+    },
+    "jam.listen": {
+      "asks": ["come suono meglio con altri musicisti", "come ascolto mentre suono", "come mi incastro con una band", "come suono in gruppo", "come ascolto gli altri mentre suono", "suonare insieme agli altri cosa devo fare", "come suono in una band", "come mi accordo con gli altri strumenti"],
+      "answer": "Ascolta più di quanto suoni. Scegli uno strumento, spesso la batteria, e suona con lui invece che sopra di lui. Suonare meno note lascia spazio per sentire gli altri, ed è di solito ciò che fa suonare insieme una band."
+    },
+    "jam.improvise": {
+      "asks": ["come comincio a improvvisare", "come improvviso un assolo", "come invento le mie linee", "cosa suono quando improvviso", "improvvisazione per principianti", "come faccio a improvvisare sopra una base", "non so cosa suonare quando improvviso", "come invento frasi sul momento", "come si improvvisa"],
+      "answer": "Comincia con pochissime note, magari tre di una scala che conosci, e inventa brevi frasi con quelle su una base. Lascia spazio tra le frasi e ripeti le idee che ti piacciono. Un buon ritmo su poche note suona meglio di molte note senza forma."
+    },
+    "jam.soloStart": {
+      "asks": ["come imparo a fare assoli", "che scala devo imparare per prima per gli assoli", "come comincio a suonare la chitarra solista", "come si fa un assolo", "da dove parto per fare assoli", "scala pentatonica per iniziare", "prima scala da imparare", "come imparo a suonare i soli"],
+      "answer": "Molti cominciano dalla scala pentatonica minore, perché sta bene su molto rock e blues. Impara bene una forma, poi studia brevi frasi con essa su una base. Frasi brevi e ben formate dicono più di passaggi veloci."
+    },
+    "jam.mistakes": {
+      "asks": ["cosa faccio se sbaglio in una jam", "come mi riprendo da un errore suonando con altri", "vado nel panico quando suono una nota sbagliata", "sbaglio mentre suono con la band", "cosa faccio se mi perdo in una jam", "come rientro dopo essermi perso", "nota sbagliata durante una jam", "come reagisco a uno sbaglio mentre suono dal vivo"],
+      "answer": "Tieni il tempo, qualunque cosa succeda con le note. Chi ascolta nota una fermata molto più di una nota sbagliata. Se ti perdi, suona meno o fai una pausa finché senti l'inizio di una sezione, poi rientra."
+    },
+    "bass.plucking": {
+      "asks": ["come pizzico il basso", "come suono con due dita sul basso", "come alterno le dita sul basso", "come ottengo un suono regolare pizzicando il basso", "tecnica a due dita sul basso", "come pizzicare con indice e medio", "il basso con le dita come si suona", "pizzicato alternato sul basso", "le mie dita sul basso non sono uguali"],
+      "answer": "Alterna indice e medio, pizzicando attraverso la corda e lasciando che il dito si fermi sulla corda più grave vicina. Punta a far suonare le due dita ugualmente forti e ad arrivare ugualmente a tempo. Studia piano su una corda con il click prima di cambiare corda."
+    },
+    "bass.muting": {
+      "asks": ["come smorzo sul basso", "come fermo le corde del basso che risuonano", "il mio basso suona impastato", "come fermo le corde a vuoto sul basso", "come faccio il muting sul basso", "basso che rimbomba e risuona", "come tengo pulito il suono del basso", "smorzamento delle corde sul basso", "come evito i rumori sul basso"],
+      "answer": "Un basso risuona a lungo, quindi lo smorzamento conta ancora di più che sulla chitarra. La mano che pizzica può appoggiare il pollice o le dita libere sulle corde più basse, e la mano sulla tastiera può rilasciare la pressione per fermare una nota e coprire le corde sopra. Una parte di basso pulita è spesso ciò che fa suonare compatta una band."
+    },
+    "bass.drums": {
+      "asks": ["come mi incastro con la batteria", "come deve suonare il basso con la batteria", "come suono compatto con un batterista", "basso e batteria come si incastrano", "come suono sulla cassa", "sezione ritmica basso e batteria", "come vado a tempo con il batterista", "come faccio groove con la batteria"],
+      "answer": "Ascolta la cassa e suona con lei: le note che cadono insieme a lei rendono il groove solido. Fai attenzione all'hi-hat per le suddivisioni. Studia con un loop di batteria o una band, e ascolta il momento in cui basso e cassa suonano come uno solo."
+    },
+    "bass.rootNotes": {
+      "asks": ["cosa suono sul basso", "come faccio una linea di basso", "che note suona il basso", "come scrivo una semplice linea di basso", "cosa suono con il basso su una canzone", "come invento un giro di basso", "suonare le fondamentali sul basso", "non so cosa suonare al basso", "come creo una linea di basso"],
+      "answer": "Comincia con la fondamentale di ogni accordo, suonata in un ritmo regolare con la batteria. Quando è solida, aggiungi una nota che porta all'accordo successivo oppure un'ottava. Una linea semplice che regge il groove è il compito principale del basso, e molte grandi parti di basso sono per lo più fondamentali."
+    },
+    "bass.noteLength": {
+      "asks": ["quanto devono durare le note del basso", "le note del basso devono essere corte o lunghe", "come controllo la durata delle note sul basso", "note staccate o lunghe sul basso", "come fermo una nota di basso al momento giusto", "durata delle note nel groove", "note corte e note lunghe nel basso", "il mio basso suona troppo sostenuto"],
+      "answer": "Dove si ferma una nota conta quanto dove comincia. Le note corte rendono un groove compatto e incisivo; quelle lunghe lo rendono scorrevole. Studia la stessa linea nei due modi e ferma ogni nota di proposito con la mano sulla tastiera o con un dito che pizzica."
+    },
+    "bass.pick": {
+      "asks": ["devo usare il plettro sul basso", "dita o plettro sul basso", "e sbagliato suonare il basso col plettro", "basso col plettro o con le dita", "posso usare il plettro sul basso", "meglio dita o plettro per il basso", "bassisti che usano il plettro", "differenza di suono tra dita e plettro sul basso"],
+      "answer": "Entrambi sono tecnica corretta, e molti stili usano l'uno o l'altro. Il plettro dà un attacco più netto, le dita uno più rotondo. Scegli il suono che la musica chiede e studia anche l'altro modo quando c'è tempo. Il lavoro sul timing è lo stesso in entrambi i casi."
+    },
+    "mind.nerves": {
+      "asks": ["come gestisco l'ansia quando suono davanti a gente", "divento nervoso a suonare davanti agli altri", "come smetto di avere paura del palco", "ho paura di suonare davanti a qualcuno", "ansia da palcoscenico", "come mi calmo prima di suonare dal vivo", "mi tremano le mani quando suono davanti agli altri", "come suono in pubblico senza agitarmi"],
+      "answer": "Il nervosismo è normale e di solito si attenua con l'esperienza. Suona per un ascoltatore amico prima di un gruppo e prepara i pezzi molto oltre ciò che serve, così reggono quando il nervosismo si prende un po' di attenzione. Anche decidere prima di andare avanti comunque aiuta."
+    },
+    "mind.motivation": {
+      "asks": ["come resto motivato a studiare", "non ho voglia di studiare", "come continuo a studiare quando diventa noioso", "motivazione per suonare ogni giorno", "mi annoio a studiare", "come mi motivo a prendere in mano lo strumento", "come non mollare la chitarra", "come trovo la voglia di studiare"],
+      "answer": "Rendi facile cominciare: un orario fisso, lo strumento già fuori dalla custodia, un piccolo primo compito. Metti in ogni sessione qualcosa che ti piace suonare. Piccoli obiettivi raggiungibili in una settimana mantengono le cose in moto meglio di un grande obiettivo lontano."
+    },
+    "mind.tired": {
+      "asks": ["la mano si stanca quando suono", "quanto devo suonare prima di una pausa", "le dita si stancano in fretta", "mi stanco subito quando suono", "ogni quanto faccio una pausa mentre studio", "come evito di stancarmi suonando", "stanchezza alla mano dopo poco", "quanto studio senza fermarmi"],
+      "answer": "La stanchezza spesso viene da più sforzo di quanto il suono richieda, quindi aiutano una presa più leggera sul plettro e una pressione più leggera sui tasti. Brevi periodi di studio con pause in mezzo mantengono alta l'attenzione. Se fa male invece di stancare, fermati e rivolgiti a una persona qualificata."
+    },
+    "mind.comparing": {
+      "asks": ["altri musicisti sono molto piu bravi di me", "sento di non essere abbastanza bravo", "come smetto di confrontarmi con gli altri", "mi sento scarso rispetto agli altri", "gli altri suonano meglio di me", "mi scoraggio guardando altri chitarristi", "come non scoraggiarmi quando imparo lentamente", "mi confronto sempre con i bravi"],
+      "answer": "Ogni musicista che ammiri ha studiato per anni, e si sente il risultato, non il lavoro. Confronta il suono di oggi con quello del mese scorso. Il progresso su uno strumento è lento e irregolare, e si accumula più di quanto sembri giorno per giorno."
+    },
+    "mind.talent": {
+      "asks": ["serve il talento per suonare la chitarra", "sono troppo vecchio per imparare la chitarra", "tutti possono imparare a suonare", "ci vuole talento per suonare", "a una certa eta si puo imparare uno strumento", "e troppo tardi per cominciare", "nasce portato o si impara", "senza dote naturale posso suonare"],
+      "answer": "Suonare bene si impara con uno studio regolare e concentrato; non è riservato a chi ha un dono. Si impara uno strumento a ogni età. Ciò che conta di più è studiare con costanza per molto tempo."
+    }
+  }
+}

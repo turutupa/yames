@@ -1,0 +1,309 @@
+{
+  "lng": "nl",
+  "entries": {
+    "practice.slowFirst": {
+      "asks": ["waarom moet ik langzaam oefenen", "heeft langzaam spelen zin", "langzaam of op volle snelheid oefenen", "hoe langzaam moet ik iets nieuws oefenen", "waarom langzaam oefenen", "is rustig spelen echt nuttig", "moet ik eerst traag spelen", "slow oefenen of meteen op tempo", "waarom zou ik het tempo laag houden", "beter rustig beginnen of snel"],
+      "answer": "Langzaam oefenen laat de handen eerst de juiste beweging leren, voordat ze een snelle leren. Speel een nieuw stuk zo langzaam dat elke noot schoon en ontspannen klinkt; lukt dat niet, ga dan nog langzamer. Verhoog het tempo daarna in kleine stappen: snelheid bouw je op een beweging die al goed is."
+    },
+    "practice.shortOften": {
+      "asks": ["liever elke dag een beetje oefenen of één keer per week veel", "hoe lang moet ik per dag oefenen", "hoe vaak moet ik oefenen", "hoe lang duurt een goede oefensessie", "hoelang oefenen per dag", "elke dag even oefenen of in het weekend lang", "hoe lang moet een oefensessie zijn", "hoeveel uur per week oefenen", "is een kwartier per dag genoeg", "hoe vaak moet ik gitaar spelen om beter te worden"],
+      "answer": "Kort en vaak werkt beter dan lang en zelden. Een geconcentreerd kwartiertje op de meeste dagen houdt een vaardigheid beter in beweging dan één lange sessie in het weekend. Een sessie mag zo lang duren als je aandacht blijft; als die wegzakt, stop je en kom je morgen terug."
+    },
+    "practice.oneThing": {
+      "asks": ["moet ik één ding tegelijk oefenen", "hoe richt ik mijn oefening", "ik probeer alles tegelijk te oefenen", "waar moet ik me op richten tijdens het oefenen", "waar focus ik op bij oefenen", "ik wil te veel tegelijk leren", "hoe maak ik mijn oefenen gerichter", "wat moet ik als eerste oefenen", "hoe kies ik een doel voor het oefenen", "beter één ding of alles door elkaar oefenen"],
+      "answer": "Werk aan één ding tegelijk en weet wat het is voordat je begint: een akkoordwissel, een gelijkmatig ritme, een nette bend. Met één doel hoor je of een herhaling beter of slechter was. Meerdere doelen in één oefening betekent meestal dat geen ervan aandacht krijgt."
+    },
+    "practice.raiseTempo": {
+      "asks": ["wanneer moet ik het tempo omhoog doen", "wanneer zet ik de metronoom sneller", "hoe weet ik wanneer ik sneller kan spelen", "hoeveel moet ik het tempo verhogen", "wanneer sneller spelen", "wanneer mag de bpm omhoog", "hoeveel sneller per keer", "wanneer kan ik het tempo opvoeren", "hoe snel mag ik opschuiven met het tempo", "wanneer is een stuk klaar voor een hoger tempo"],
+      "answer": "Verhoog het tempo als het stuk bij het huidige tempo makkelijk voelt: schoon, op tijd en ontspannen, een aantal herhalingen achter elkaar. Ga omhoog in kleine stappen, niet in grote sprongen. Wordt het spel gespannen of rommelig door een stap omhoog, ga dan terug en wen daar eerst."
+    },
+    "practice.plateau": {
+      "asks": ["ik zit vast en word niet beter", "wat doe ik bij een plateau", "waarom word ik niet sneller", "ik zit tegen een muur aan met oefenen", "ik kom niet verder", "ik ga niet vooruit meer", "geen vooruitgang bij gitaar spelen", "hoe kom ik door een stilstand heen", "het schiet niet op met oefenen", "ik blijf hangen op hetzelfde niveau"],
+      "answer": "Een plateau betekent meestal dat oefenen een routine is geworden in plaats van een uitdaging. Zoek uit wat het spel beperkt en verander dan één ding: speel het stuk veel langzamer en luister goed, probeer het in een ander ritme, of werk een paar dagen aan een verwante vaardigheid."
+    },
+    "practice.endSession": {
+      "asks": ["hoe sluit ik een oefensessie af", "wat doe ik aan het eind van het oefenen", "hoe rond ik een sessie af", "oefensessie afsluiten", "hoe eindig ik mijn oefenen", "wat speel ik als laatste", "hoe stop ik met oefenen op een goede manier", "afsluiten van het oefenen"],
+      "answer": "Eindig met iets wat je goed kunt spelen, zodat het laatste wat de handen deden goed was. Een langzame, schone doorloop van wat je geoefend hebt is een goed einde. Schrijf daarna in één regel op waarmee je de volgende keer begint, zodat de volgende sessie met een doel start."
+    },
+    "practice.warmUp": {
+      "asks": ["wat speel ik om op te warmen", "moet ik opwarmen voor het oefenen", "hoe begin ik een oefensessie", "opwarmen gitaar", "warming up voor het spelen", "hoe warm ik mijn handen op", "waar begin ik mee als ik ga oefenen", "opwarmoefeningen voor bas", "moet ik eerst inspelen"],
+      "answer": "Begin met iets makkelijks en bekends in een rustig tempo, zodat timing en aanslag zich zetten voordat je er iets moeilijks van vraagt. Een paar minuten simpele toonladders, akkoorden of een nummer dat je kent is genoeg. Bewaar het moeilijkste voor als het spel los en gelijkmatig voelt."
+    },
+    "practice.routine": {
+      "asks": ["hoe bouw ik mijn oefening op", "hoe ziet een oefenroutine eruit", "hoe plan ik mijn oefentijd", "wat moet ik elke dag oefenen", "oefenschema", "hoe maak ik een oefenplan", "hoe deel ik mijn oefentijd in", "wat is een goede routine voor gitaar", "hoe structureer ik het oefenen", "waar besteed ik mijn oefentijd aan"],
+      "answer": "Een eenvoudige routine is een makkelijk begin, dan het ene ding waar je aan werkt, en dan iets wat je graag speelt. Het grootste deel van de tijd gaat naar het middenstuk. Houd de routine een paar weken vast voordat je hem verandert, zodat je kunt zien of hij werkt."
+    },
+    "practice.mistakes": {
+      "asks": ["ik maak steeds dezelfde fout", "hoe stop ik met dezelfde fout maken", "hoe los ik een fout op die ik altijd maak", "steeds dezelfde fout", "ik speel steeds dezelfde plek fout", "hoe kom ik van een foutje af", "waarom gaat het op dezelfde plek mis", "hoe leer ik een slechte gewoonte af", "fout inslijten", "ik blijf me verspelen op dezelfde noot"],
+      "answer": "Een fout die zich herhaalt is een beweging die de handen geleerd hebben. Zoek de exacte noten waar het misgaat, vertraag alleen die plek tot het elke keer goed is, en speel hem dan met een of twee noten ervoor en erna. Het hele stuk op snelheid herhalen oefent vooral de fout."
+    },
+    "practice.recordSelf": {
+      "asks": ["moet ik mezelf opnemen", "waarom mijn spel opnemen", "heeft terugluisteren zin", "mezelf opnemen tijdens het spelen", "is opnemen van mijn gitaarspel handig", "nut van opnames van mezelf", "luisteren naar een opname van mijn spel", "moet ik mijn oefening opnemen en terugluisteren", "zelf opnemen en beluisteren"],
+      "answer": "Opnemen helpt, omdat een speler meer hoort als hij niet bezig is met spelen. Luister telkens naar één ding terug, zoals timing of schone noten. In Nummers en Jam kun je een take laten opnemen om terug te luisteren."
+    },
+    "practice.littleTime": {
+      "asks": ["ik heb maar tien minuten om te oefenen", "wat oefen ik als ik weinig tijd heb", "hoe oefen ik als ik het druk heb", "weinig tijd om te oefenen", "ik heb weinig tijd voor gitaar", "wat kan ik doen in een kwartiertje", "hoe oefen ik efficiënt", "korte oefensessie wat doe ik", "geen tijd om te oefenen", "snel even oefenen waar begin ik"],
+      "answer": "Kies het ene ding dat deze week het meest telt en besteed de tijd daaraan, langzaam en met aandacht. Sla de lange warming-up en het doorspelen van alles wat je kent over. Vandaag kan een korte sessie samenstellen voor de minuten die je hebt."
+    },
+    "practice.hardPart": {
+      "asks": ["hoe oefen ik een moeilijk stuk van een nummer", "hoe krijg ik een lastige passage goed", "hoe leer ik een lastig gedeelte", "moeilijk stuk oefenen", "ik kan een bepaald stuk niet spelen", "hoe oefen ik een lastige lick", "hoe pak ik een moeilijke maat aan", "dat ene stuk lukt maar niet", "hoe leer ik een moeilijke riff", "hoe studeer ik een lastige passage in"],
+      "answer": "Zoek de exacte noten die mislukken, haal ze eruit en oefen ze apart, in een tempo waarin ze lukken. Speel een maat of twee in een loop en voeg een noot ervoor en erna toe, zodat ook de ingang en de uitgang geleerd worden. Zet het daarna terug in het nummer."
+    },
+    "metronome.why": {
+      "asks": ["waarom met een metronoom oefenen", "heb ik een metronoom nodig", "is de metronoom belangrijk", "wat is het nut van een klik", "metronoom nodig", "moet ik met een click spelen", "waarom oefenen met een metronome", "helpt een metronoom bij timing", "is oefenen met metronoom echt nodig", "wat doet een metronoom voor mijn spel"],
+      "answer": "Een metronoom laat horen waar de beat echt ligt, zodat elke afwijking hoorbaar wordt. Ermee oefenen traint het tijdsgevoel dat een speler meeneemt in muziek zonder klik. Het geeft ook elk tempo een getal, wat langzame, gestage vooruitgang makkelijker te plannen maakt."
+    },
+    "metronome.subdivisions": {
+      "asks": ["wat zijn onderverdelingen", "moet ik onderverdelingen gebruiken op de metronoom", "hoe helpen onderverdelingen mijn timing", "moet de klik achtsten spelen", "onderverdeling metronoom", "wat is subdivision", "klik op achtste noten zetten", "moet de metronoom ook tussen de tellen klikken", "hoe gebruik ik zestienden op de klik", "wat doen onderverdelingen"],
+      "answer": "Een onderverdeling splitst elke beat in kleinere delen, zoals twee achtsten of vier zestienden. Door ze te horen of te tellen plaats je noten makkelijker gelijkmatig tussen de beats, vooral bij langzame tempo's waar de ruimtes tussen de beats groot zijn. De Metronoom kan ze voor je spelen."
+    },
+    "metronome.offBeats": {
+      "asks": ["hoe oefen ik offbeats", "hoe speel ik op de en", "wat is een offbeat", "moet ik de klik op de offbeat zetten", "offbeat oefenen", "hoe speel ik op de tegenslag", "wat zijn de en's tussen de tellen", "klik alleen op de twee en vier", "hoe voel ik de off beat", "tussen de tellen spelen"],
+      "answer": "Een offbeat is het punt precies tussen twee beats, de ‘en’ in ‘een en twee en’. Tel de ‘en’s hardop terwijl je speelt. Oefen dan met de klik alleen op de ‘en’s, zodat jij de beats zelf invult. Het voelt eerst vreemd, en het maakt het tijdsgevoel stabieler."
+    },
+    "metronome.pocket": {
+      "asks": ["wat betekent achter de beat spelen", "hoe speel ik voor de beat", "wat is de pocket", "hoe speel ik laid back", "achter de beat spelen", "wat is in the pocket zitten", "hoe speel ik net achter de tel", "hoe speel ik pushend", "hoe krijg ik meer groove", "wat is een relaxte feel"],
+      "answer": "De pocket is waar de noten samen met de drums zitten en rustig voelen. Spelers plaatsen noten ook bewust een beetje achter, op of voor de beat, voor een ontspannen, strakke of voortdrijvende feel. Als spelen op de beat makkelijk gaat, oefen je alle drie tegen de klik en luister je naar elk."
+    },
+    "metronome.losingClick": {
+      "asks": ["ik raak de klik kwijt tijdens het spelen", "ik hoor de metronoom niet als ik speel", "hoe blijf ik bij de metronoom", "ik drijf weg van de klik", "klik kwijtraken", "ik val uit de maat bij de metronoom", "ik kom los van de click", "hoe blijf ik op de klik zitten", "ik raak steeds de tel kwijt", "de metronoom en ik lopen uit elkaar"],
+      "answer": "De klik kwijtraken betekent meestal dat de aandacht naar de handen ging. Zet de klik hard en het stuk makkelijk, tik met je voet mee en tel hardop. Maak het stuk zo makkelijk dat het geen nadenken kost, en maak het dan stap voor stap moeilijker."
+    },
+    "metronome.countIn": {
+      "asks": ["hoe begin ik op tijd", "hoe stap ik in op de eerste tel", "waarom een inteller gebruiken", "wat is aftellen", "inteller", "hoe val ik goed in", "waarom een maat aftellen voor ik begin", "hoe start ik in het juiste tempo", "ik begin steeds te vroeg of te laat", "wat is een count in"],
+      "answer": "Luister voor je speelt naar een hele maat klikken en tel zachtjes mee, zodat je het tempo voelt voor de eerste noot. Adem in op de laatste tel en speel op de volgende. Aftellen op de Metronoom en in Tempotraining geeft je die klikken."
+    },
+    "rhythm.counting": {
+      "asks": ["hoe tel ik ritme", "moet ik hardop tellen", "hoe tel ik achtsten en zestienden", "waarom tellen tijdens het spelen", "ritme tellen", "hoe tel ik de maat", "moet ik meetellen terwijl ik speel", "hoe zeg ik de tellen op", "hoe tel ik zestiende noten", "ritme hardop zeggen"],
+      "answer": "Tel de beats hardop, met de onderverdelingen ertussen: een en twee en voor achtsten, een e en a voor zestienden. Door het te zeggen wordt het ritme iets wat je weet in plaats van raadt. Tel daarna in stilte als het makkelijk gaat, en tel hardop zodra een ritme moeilijk wordt."
+    },
+    "rhythm.rests": {
+      "asks": ["hoe speel ik rusten goed", "hoe blijf ik in de maat tijdens de stilte", "wat doe ik tijdens een rust", "rusten spelen", "ik kom na een rust te vroeg in", "hoe tel ik pauzes", "wat doe ik bij een pauze in de muziek", "hoe laat ik stiltes goed klinken", "hoe tel ik door tijdens een rust", "stilte in het ritme spelen"],
+      "answer": "Een rust hoort bij het ritme, dus blijf erdoorheen tellen en laat de snaren niet doorklinken. Spelers komen na een rust vaak te vroeg terug, omdat stilte lang voelt. Houd de slag- of tokkelhand in de maat in beweging boven de snaren zonder ze te raken, dan valt de volgende noot waar hij hoort."
+    },
+    "rhythm.triplets": {
+      "asks": ["hoe speel ik triolen", "hoe tel ik triolen", "wat is een triool", "mijn triolen klinken ongelijk", "triolen tellen", "hoe tel ik drie noten op een tel","triolen klinken scheef", "drie noten op een tel spelen", "hoe oefen ik een triolenritme", "wat is een tripletfeel"],
+      "answer": "Een triool verdeelt een beat in drie gelijke delen. Tel tri-o-le, tri-o-le, een lettergreep per noot, met de nadruk op de beat. Zeg het hardop met de klik en speel het dan; klinken de drie ongelijk, ga dan langzamer tot ze gelijk zijn."
+    },
+    "rhythm.syncopation": {
+      "asks": ["wat is syncope", "hoe speel ik gesyncopeerde ritmes", "hoe speel ik ritmes naast de beat", "hoe speel ik pushes en anticipaties", "syncopen spelen", "wat is syncopering", "hoe speel ik een noot net voor de tel", "ritmes tegen de beat in spelen", "hoe oefen ik syncopen", "hoe speel ik funky ritmes"],
+      "answer": "Syncope zet het accent waar de beat het niet verwacht, vaak op een offbeat. Houd de slaghand in gelijkmatige onderverdelingen in beweging en kies alleen welke van die momenten klinken. De beat blijft stevig eronder, en een push, een noot net voor de beat waar hij bij hoort, valt op een vaste plek."
+    },
+    "chords.changes": {
+      "asks": ["hoe wissel ik sneller van akkoord", "hoe oefen ik akkoordwissels", "mijn akkoordwissels zijn traag", "hoe wissel ik soepel tussen akkoorden", "akkoordwissel oefenen", "mijn akkoordwissels gaan te traag", "hoe switch ik snel tussen akkoorden", "hoe ga ik vloeiend van het ene naar het andere akkoord", "ik ben te langzaam met akkoorden wisselen", "akkoorden sneller wisselen"],
+      "answer": "Oefen de wissel zelf, niet de akkoorden: ga langzaam heen en weer tussen precies twee akkoorden. Zet de vingers tegelijk neer als één vorm, niet een voor een. Een wissel die te laat komt, betekent meestal dat de vingers te laat loslaten, dus begin iets voor de beat van het nieuwe akkoord te bewegen."
+    },
+    "chords.anchor": {
+      "asks": ["wat is een ankervinger", "moet ik een vinger laten staan tussen akkoorden", "blijven vingers op de snaar bij akkoordwissels", "wat is een draaivinger bij akkoordwissels", "ankervinger", "wat is een gemeenschappelijke vinger bij akkoorden", "vinger laten liggen bij het wisselen", "hoe maak ik de akkoordwissel kleiner", "welke vinger kan blijven staan", "pivot vinger akkoord"],
+      "answer": "Als twee akkoorden een noot op dezelfde plek delen, kan de vinger daarop blijven staan en de rest van de hand leiden. Als een vinger alleen langs een snaar schuift, kan hij licht contact houden en glijden. Zoek deze gedeelde vingers in elke wissel; ze maken de beweging kleiner."
+    },
+    "chords.cleanChords": {
+      "asks": ["waarom klinken mijn akkoorden dof", "hoe laat ik elke snaar in een akkoord klinken", "een snaar in mijn akkoord is dood", "hoe speel ik akkoorden schoon", "akkoord klinkt dof", "mijn akkoord klinkt gedempt", "er klinkt een snaar niet mee", "hoe krijg ik mijn akkoorden helder", "akkoord klinkt vies", "waarom klinkt een snaar plat in het akkoord"],
+      "answer": "Speel het akkoord snaar voor snaar en luister welke niet klinkt. Meestal leunt een vingertop op de volgende snaar of staat hij te ver van het fret. Buig de vingers, zodat de toppen van boven op de snaar komen, en druk vlak achter het fret."
+    },
+    "chords.barre": {
+      "asks": ["hoe speel ik barré-akkoorden", "mijn barré snort", "barré-akkoorden zijn te moeilijk", "hoe krijg ik barré-akkoorden schoon", "barré spelen", "hoe speel ik een barre akkoord", "mijn barre klinkt niet", "hoe leer ik de F op gitaar", "barrés lukken niet", "hoe druk ik alle snaren tegelijk in met één vinger"],
+      "answer": "Een barré vraagt vooral stevig contact op de juiste plekken, niet hard knijpen. Rol de barrévinger iets op zijn zijkant, houd hem dicht bij het fret en controleer elke snaar apart om de snaar te vinden die snort. Bouw het langzaam op, en stop als het pijn doet en ga naar iemand die er verstand van heeft."
+    },
+    "chords.strumAndChange": {
+      "asks": ["ik stop met strummen als ik van akkoord wissel", "hoe blijf ik strummen tijdens een akkoordwissel", "er valt een gat als ik van akkoord wissel", "gat bij akkoordwissel", "ik val stil bij het wisselen van akkoord", "hoe wissel ik zonder te stoppen met slaan", "de maat valt stil als ik wissel", "doorstrummen bij het wisselen", "hoe houd ik het ritme vast tijdens het wisselen"],
+      "answer": "Houd de slaghand altijd in de maat in beweging; hij is de klok. Is het nieuwe akkoord nog niet klaar, sla dan op de laatste slag voor de wissel de open snaren aan. Dat kleine geluid valt veel minder op dan een gat, en het leert de greephand op tijd aan te komen."
+    },
+    "picking.alternate": {
+      "asks": ["wat is alternate picking", "hoe oefen ik alternate picking", "moet ik neer op neer op spelen", "hoe krijg ik mijn plectrumslagen gelijkmatig", "alternate picking oefenen", "hoe speel ik up en down strokes", "hoe plectrum ik netjes om en om", "neerslag en opslag afwisselen", "waarom om en om picken", "mijn picken klinkt ongelijk"],
+      "answer": "Alternate picking is neer- en opslagen in strikte afwisseling, wat de noten ook doen. Het houdt de plectrumhand in de maat als een slinger. Oefen het eerst op één snaar, langzaam en met de metronoom, met kleine bewegingen en het plectrum net voorbij de snaar, en ga dan naar andere snaren."
+    },
+    "picking.economy": {
+      "asks": ["wat is economy picking", "economy picking of alternate picking", "wat is het verschil tussen sweep picking en economy picking", "economy picking uitleg", "wat is sweepen", "hoe werkt sweep picking", "moet ik economy of strikt alternate picken", "picken met minder bewegingen", "sweep picking uitleg"],
+      "answer": "Economy picking wisselt op één snaar af, maar bij een snaarwissel gebruikt het de slag die al die kant op gaat in plaats van om te keren. Sweep picking is hetzelfde idee door een rij snaren heen, een slag per snaar. Beide zijn goed; veel spelers gebruiken alternate picking als basis en economy waar het past."
+    },
+    "picking.stringSkipping": {
+      "asks": ["hoe oefen ik snaren overslaan", "hoe spring ik nauwkeurig over snaren", "ik mis de snaar als ik er een oversla", "string skipping oefenen", "hoe speel ik sprongen over snaren", "ik raak de verkeerde snaar bij sprongen", "snaren overslaan lukt niet", "hoe pik ik een snaar verderop", "hoe doe ik een snaarsprong"],
+      "answer": "Een snaar overslaan vraagt dat het plectrum verder reist zonder te vertragen. Oefen de sprong los, tussen twee noten, langzaam, en houd de beweging zo klein als de afstand toelaat. Houd de overgeslagen snaar stil met een overgebleven vinger, zodat een verdwaalde aanraking geen geluid geeft."
+    },
+    "picking.palmMute": {
+      "asks": ["hoe doe ik palm mute", "wat is palm muting", "mijn palm mute klinkt te dood", "waar leg ik mijn hand voor palm muting", "palm mute", "hoe speel ik gedempt met mijn handpalm", "palmmuten lukt niet", "hoe krijg ik die chunky metal sound met palm mute", "hoe dempt de rand van mijn hand de snaren", "palm mutes te zacht of te dof"],
+      "answer": "Laat de rand van de plectrumhand licht op de snaren rusten, bij de brug. Iets richting de hals schuiven dempt meer; terug dempt minder. Houd de druk licht, zodat de noten gedempt worden en niet verstommen."
+    },
+    "picking.muting": {
+      "asks": ["hoe voorkom ik dat andere snaren doorklinken", "hoe demp ik snaren die ik niet speel", "mijn spel heeft ongewenste ruis", "hoe stop ik snaarruis", "snaren dempen", "er klinken snaren mee die ik niet wil", "hoe krijg ik minder bijgeluiden", "mijn spel is rommelig door doorklinkende snaren", "snaren stil houden", "hoe demp ik met mijn vingers"],
+      "answer": "Schoon spelen draait net zo veel om de snaren die je stopt als om die je speelt. De overgebleven vingers van de greephand kunnen licht op de snaren boven en onder rusten, en de handpalm van de plectrumhand kan de lagere snaren afdekken. Oefen langzaam en luister naar alles wat klinkt terwijl het niet zou moeten."
+    },
+    "picking.strumming": {
+      "asks": ["hoe strum ik goed", "hoe strum ik gelijkmatig", "mijn strumming klinkt stijf", "hoe hard moet ik strummen", "strummen leren", "hoe sla ik de snaren aan met een ontspannen pols", "mijn slagen klinken houterig", "hoe strum ik losser", "hoe speel ik akkoorden aan met een plectrum", "hoe maak ik mijn ritmegitaar vloeiender"],
+      "answer": "Strum met een losse beweging uit pols en onderarm, en houd de hand in de maat op en neer bewegen, ook als hij de snaren mist. Strum alleen zo hard als het geluid nodig heeft; begin licht en laat het plectrum langs de snaren strijken in plaats van erin te graven. Gelijke slagen komen uit de gestage beweging."
+    },
+    "picking.strumPatterns": {
+      "asks": ["hoe leer ik een strumpatroon", "hoe strum ik een ritmepatroon", "hoe houd ik een strumpatroon constant", "strumpatroon leren", "hoe leer ik een slagpatroon", "hoe speel ik een ritme op akkoorden", "strumpatronen oefenen", "ik raak mijn slagpatroon kwijt", "hoe onthoud ik een strumming pattern", "hoe krijg ik een patroon strak"],
+      "answer": "Houd de hand steeds naar beneden op de beats en omhoog op de offbeats, en maak het patroon door te kiezen welke slagen de snaren raken. Zeg het patroon eerst hardop, speel het dan op gedempte snaren en dan met een akkoord. Een stabiele hand maakt elk patroon makkelijker."
+    },
+    "picking.dynamics": {
+      "asks": ["hoe speel ik zachter en harder", "hoe voeg ik dynamiek toe", "hoe speel ik expressiever", "alles wat ik speel klinkt even hard", "dynamiek gitaar", "mijn spel klinkt vlak", "hoe speel ik met meer gevoel", "hoe maak ik verschil in volume", "hoe speel ik muzikaler", "hoe laat ik accenten horen"],
+      "answer": "Dynamiek komt van hoe hard het plectrum of de vingers aanslaan en waar. Oefen een frase heel zacht en dan hard, met precies dezelfde timing. Eén noot in een groep accentueren is ook een goede oefening. Een stuk met luidere en zachtere momenten klinkt veel muzikaler dan een stuk op één niveau."
+    },
+    "fretting.pressure": {
+      "asks": ["hoe hard moet ik de snaren indrukken", "druk ik te hard", "hoeveel druk op de frets", "hoe stevig druk ik een noot in", "hoe hard indrukken", "hoe hard moet ik knijpen op de hals", "hoeveel kracht heb ik nodig voor een noot", "moet ik zo hard drukken op de snaren", "knijp ik te veel", "hoe licht kan ik een noot indrukken"],
+      "answer": "Druk alleen zo hard als de noot nodig heeft. Druk een noot in, ontspan dan langzaam tot hij snort en geef net genoeg druk terug om hem schoon te maken. Te veel druk vermoeit de hand en maakt hem trager. Stop als het pijn doet en ga naar iemand die er verstand van heeft."
+    },
+    "fretting.placement": {
+      "asks": ["waar zet ik mijn vinger op het fret", "waarom snort mijn noot", "waar op het fret moet ik drukken", "hoe krijg ik een schone noot", "noot snort", "mijn noten ratelen", "waarom klinkt een noot dof of ratelend", "waar zet ik mijn vingertop neer", "mijn noot klinkt met gerammel","mijn snaar rammelt als ik indruk"],
+      "answer": "Zet de vingertop vlak achter het fret, dichtbij maar er niet bovenop. Dicht bij het fret geeft een lichte aanraking een schone noot; midden in de ruimte vraagt de snaar meer druk en snort hij sneller. Gebruik de top van de vinger, zodat hij de volgende snaar niet raakt."
+    },
+    "fretting.stretches": {
+      "asks": ["ik kan de noten niet bereiken", "hoe speel ik grote spreidingen", "hoe bereik ik een ver fret", "spreiding te groot", "mijn vingers reiken niet ver genoeg", "ik kan niet spreiden over de hals", "hoe speel ik een grote vingerspreiding", "welke vingerzetting kies ik bij een grote afstand", "mijn handen zijn te klein voor dit stuk"],
+      "answer": "De meeste grote spreidingen hebben een makkelijkere vingerzetting. Probeer de hand tussen noten te verplaatsen, dezelfde noot op een andere snaar te nemen, of een andere vinger. Spelers met elke handmaat kiezen vingerzettingen die bij hen passen. Stop als het pijn doet en ga naar iemand die er verstand van heeft."
+    },
+    "fretting.lightHands": {
+      "asks": ["moeten mijn vingers dicht bij de snaren blijven", "mijn vingers vliegen weg van de hals", "hoe houd ik mijn greepvingers dichtbij", "vingers dicht bij de snaren", "mijn vingers tillen te hoog op", "hoe houd ik mijn vingers laag boven de toets", "mijn vingers zwaaien ver van de snaren", "hoe beweeg ik mijn vingers zuiniger", "vingers boven de hals houden"],
+      "answer": "Vingers die ver van de snaar tillen, hebben verder terug te komen, wat tijd en nauwkeurigheid kost. Oefen een langzame frase en kijk naar de vingers die je niet gebruikt: laat ze vlak boven de snaren zweven. Het voelt eerst onhandig, en de vingers hebben dan minder afstand af te leggen."
+    },
+    "fretting.shifts": {
+      "asks": ["hoe beweeg ik op en neer over de hals", "hoe wissel ik van positie", "mijn positiewissels zijn niet nauwkeurig", "hoe spring ik naar een ander fret", "positiewissel oefenen", "ik mis het fret als ik schuif", "hoe schuif ik met mijn hand over de hals", "hoe landen mijn vingers op het goede fret", "positiespel oefenen", "hoe verplaats ik mijn hand zonder te zoeken"],
+      "answer": "Oefen de wissel als eigen beweging: de laatste noot ervoor en de eerste erna. Kijk naar het doelfret voordat je beweegt, houd de duim los zodat de hand kan glijden, en laat de druk los tijdens de beweging. Eerst langzaam en nauwkeurig; de snelheid van de wissel komt later."
+    },
+    "technique.legato": {
+      "asks": ["hoe speel ik legato", "hoe laat ik hammer-ons en pull-offs harder klinken", "mijn pull-offs zijn zacht", "hoe speel ik hammer-ons", "legato spelen", "hoe doe ik een hammer on", "mijn hammer ons klinken zwak", "hoe laat ik gebonden noten sterker klinken", "hoe doe ik een pull off", "legato klinkt zachter dan de aangeslagen noten"],
+      "answer": "Legatonoten worden alleen door de greephand aangeslagen. Zet voor een hammer-on de vinger snel en stevig vlak achter het fret neer; trek voor een pull-off de snaar licht opzij terwijl de vinger loslaat, zodat hij de snaar aantokkelt in plaats van er alleen af te tillen. Streef ernaar dat elke noot even hard klinkt als de aangeslagen noot."
+    },
+    "technique.bends": {
+      "asks": ["hoe speel ik een bend", "hoe ver moet ik benden", "mijn bends kloppen niet", "hoe raak ik de juiste noot bij een bend", "bend oefenen", "hoe buig ik een snaar op", "hoe ver trek ik een snaar op", "mijn bends komen niet hoog genoeg", "hoe doe ik een bend zonder te zakken", "snaar optrekken lukt niet"],
+      "answer": "Een bend gaat precies zo ver als zijn doelnoot. Speel eerst de doelnoot ingedrukt, zodat de toonhoogte in het oor zit, en bend dan tot de gebogen noot gelijk klinkt. Ondersteun de vinger die bendt met de vingers erachter en draai de hand, in plaats van met één vinger alleen te duwen."
+    },
+    "technique.vibrato": {
+      "asks": ["hoe doe ik vibrato", "hoe laat ik mijn vibrato beter klinken", "wat is vibrato", "hoe snel moet vibrato zijn", "vibrato leren", "mijn vibrato klinkt zenuwachtig", "hoe krijg ik een mooie vibrato", "hoe laat ik een noot mooi trillen","vibrato met mijn pols", "hoe maak ik een noot levendiger"],
+      "answer": "Vibrato is een kleine, regelmatige bend en terugkeer van de noot. Houd de beweging gelijkmatig, met een vaste snelheid en breedte, en laat hem komen uit het wiegen van de hand, niet alleen uit de vinger. Oefen hem langzaam in de maat met de klik en laat snelheid en breedte dan worden wat bij de frase past."
+    },
+    "technique.slides": {
+      "asks": ["hoe speel ik slides", "hoe slide ik tussen noten", "mijn slides worden zachter", "slide techniek", "hoe glij ik van noot naar noot", "mijn glijders sterven weg", "hoe land ik op het goede fret na een slide", "slides lukken niet", "hoe glij ik over de hals"],
+      "answer": "Houd gelijkmatige druk op de snaar door de hele slide, zodat hij blijft klinken, en stop precies op het doelfret. Sla alleen de eerste noot aan. Oefen het schoon en op tijd landen op de doelnoot voordat je snelheid toevoegt."
+    },
+    "technique.cleanPlaying": {
+      "asks": ["hoe speel ik schoner", "mijn spel klinkt slordig", "hoe krijg ik een schonere klank", "hoe speel ik nauwkeuriger", "slordig spel", "hoe speel ik netter", "mijn spel klinkt rommelig", "hoe word ik preciezer", "hoe speel ik strakker", "hoe krijg ik meer controle over mijn spel"],
+      "answer": "Schoon spelen komt van drie dingen die samenwerken: de greepvinger staat op zijn plek voordat het plectrum aanslaat, snaren die je niet speelt blijven stil, en de timing is gelijkmatig. Ga langzamer tot alle drie elke keer lukken en verhoog dan het tempo geleidelijk. Terugluisteren naar een opname laat zien waar ruis vandaan komt."
+    },
+    "technique.syncHands": {
+      "asks": ["mijn handen zijn niet synchroon", "hoe coördineer ik beide handen", "mijn plectrumhand en greephand lopen niet gelijk", "hoe synchroniseer ik mijn handen", "handen niet synchroon", "mijn linker en rechterhand lopen niet samen", "mijn handen werken niet goed samen", "hoe krijg ik mijn handen op elkaar afgestemd", "de noot klinkt voordat mijn vinger er staat", "coördinatie tussen mijn handen"],
+      "answer": "Handen die niet synchroon lopen, betekenen meestal dat de greepvinger landt nadat het plectrum aanslaat. De noot moet al ingedrukt zijn als het plectrum de snaar bereikt. Langzaam, gelijkmatig oefenen met de klik laat beide handen dezelfde timing leren."
+    },
+    "speed.build": {
+      "asks": ["hoe word ik sneller", "hoe bouw ik snelheid op gitaar", "hoe speel ik sneller", "hoe vergroot ik mijn snelheid", "sneller leren spelen", "hoe krijg ik meer speed", "ik wil sneller kunnen spelen", "hoe kom ik van traag naar snel", "snelheid opbouwen op bas", "hoe krijg ik snellere vingers"],
+      "answer": "Snelheid is controle bij een hoger tempo, dus je bouwt hem op door schoon en ontspannen te spelen in een tempo dat je aankunt en het dan in kleine stappen te verhogen. Houd de bewegingen klein. Wordt een stap omhoog gespannen of rommelig, ga dan een stukje terug. Tempotraining verhoogt het tempo in stappen voor je."
+    },
+    "speed.bursts": {
+      "asks": ["wat is burst-oefenen", "hoe doorbreek ik een snelheidsgrens", "moet ik sneller oefenen dan ik kan spelen", "hoe helpen korte bursts bij snelheid", "bursts oefenen", "wat is een speedburst", "hoe breek ik door mijn tempolimiet heen", "korte stukjes sneller spelen", "hoe pak ik een snelheidsmuur aan", "helpen korte snelle uitbarstingen"],
+      "answer": "Speel een korte groep noten, slechts een paar, iets sneller dan de passage schoon gespeeld kan worden, en stop dan en ontspan. Houd elke burst schoon; wordt hij gespannen of rommelig, ga dan terug. Voeg de bursts alleen samen tot langere runs zolang de noten schoon blijven."
+    },
+    "speed.tension": {
+      "asks": ["ik raak gespannen als ik snel speel", "hoe blijf ik ontspannen op snelheid", "mijn hand verkrampt als ik sneller speel", "gespannen bij snel spelen", "ik word stijf bij hoge snelheid", "hoe speel ik snel zonder te verkrampen", "mijn spel wordt krampachtig", "hoe speel ik losser bij een hoog tempo", "spanning in mijn hand bij snel spelen"],
+      "answer": "Spanning beperkt de snelheid vaak meer dan de vingers. Oefen net onder het tempo waar het spelen niet meer makkelijk voelt, met een lichte greep op het plectrum en kleine, zachte bewegingen. Als het pijn doet in plaats van verkrampt, stop dan en ga naar iemand die er verstand van heeft."
+    },
+    "songs.learn": {
+      "asks": ["hoe leer ik een nieuw nummer", "wat is de beste manier om een nummer te leren", "hoe pak ik het leren van een nummer aan", "nummer leren spelen", "hoe leer ik een liedje spelen", "hoe studeer ik een nummer in", "waar begin ik bij een nieuw nummer", "hoe speel ik een song na", "een nummer instuderen"],
+      "answer": "Luister meerdere keren naar het nummer voordat je het speelt, zodat je weet hoe het gaat. Verdeel het dan in delen, leer ze een voor een en langzaam, en voeg delen pas samen als elk apart werkt. In Nummers kun je een stuk herhalen en langzamer spelen."
+    },
+    "songs.memorise": {
+      "asks": ["hoe onthoud ik een nummer", "ik vergeet steeds nummers", "hoe onthoud ik wat ik moet spelen", "hoe leer ik een nummer uit mijn hoofd", "nummer uit mijn hoofd leren", "hoe speel ik een nummer zonder blad", "mijn nummers blijven niet hangen", "hoe kan ik een liedje van buiten leren", "ik weet het nummer niet meer tijdens het spelen", "een nummer van buiten leren"],
+      "answer": "Leer eerst de vorm van het nummer: de delen, hun volgorde en hoe vaak elk deel herhaalt. Leer dan een deel tegelijk uit je hoofd en test jezelf door het te spelen zonder te kijken. Het de volgende dag uit het hoofd spelen, voordat je kijkt, laat zien wat er echt is blijven hangen."
+    },
+    "songs.sections": {
+      "asks": ["hoe voeg ik delen van een nummer samen", "ik kan de delen maar niet het hele nummer", "de overgangen in nummers zijn moeilijk", "overgangen oefenen", "hoe plak ik de stukken aan elkaar", "het hele nummer doorspelen lukt niet", "ik struikel bij de overgang naar het volgende deel", "hoe oefen ik de overgang van couplet naar refrein", "van het ene deel naar het andere gaan"],
+      "answer": "De overgangen zijn een eigen vaardigheid. Oefen de laatste maat van het ene deel in de eerste maat van het volgende, als kleine oefening, tot de overgang makkelijk is. Spelers leren vaak elk deel en nooit de naden ertussen, en daar vallen nummers uit elkaar."
+    },
+    "songs.byEar": {
+      "asks": ["hoe leer ik nummers op gehoor", "hoe haal ik een nummer eruit zonder tab", "hoe vind ik noten uit een opname", "nummers op gehoor spelen", "hoe pluk ik een nummer van het gehoor", "hoe speel ik iets na zonder bladmuziek", "hoe luister ik de noten uit een liedje", "hoe speel ik een melodie na die ik hoor", "nummer uitzoeken op gehoor"],
+      "answer": "Begin met iets kort en simpels, zoals een riff of een baslijn. Zing de eerste noten, zoek ze dan op één snaar al proberend en luister of het hoger of lager moet. Werk een paar noten per keer. Het gaat eerst langzaam en wordt met oefening sneller."
+    },
+    "songs.keepGoing": {
+      "asks": ["moet ik stoppen als ik een fout maak", "hoe ga ik door na een fout", "ik stop altijd als ik het verpest", "doorspelen na een fout", "hoe blijf ik doorspelen als het misgaat", "ik begin opnieuw bij elke fout", "moet ik doorgaan als ik me verspeel", "hoe herstel ik tijdens het spelen", "stoppen bij een foutje of door"],
+      "answer": "Als je een moeilijke plek oefent, stop je en los je het op. Als je een nummer doorspeelt, ga je door: pak de volgende beat en speel verder, zoals je op het podium zou doen. Beide zijn vaardigheden, en de tweede oefen je door van tevoren te besluiten dat je niet stopt."
+    },
+    "ear.train": {
+      "asks": ["hoe train ik mijn gehoor", "hoe verbeter ik mijn gehoor", "hoe word ik beter in muziek horen", "wat is gehoortraining", "gehoortraining", "hoe ontwikkel ik een muzikaal oor", "hoe leer ik horen wat ik speel", "oortraining voor gitaar", "hoe verbeter ik mijn muzikale oor", "hoe leer ik melodieën herkennen"],
+      "answer": "Gehoortraining betekent verbinden wat je hoort met wat je speelt. Zing wat je speelt, speel wat je zingt, en probeer korte melodieën van nummers die je kent op het instrument te vinden. Kort en vaak werkt hier beter dan lange sessies."
+    },
+    "ear.intervals": {
+      "asks": ["wat zijn intervallen", "hoe leer ik intervallen horen", "hoe herken ik intervallen op gehoor", "intervallen herkennen", "wat is een kwint of een terts", "hoe hoor ik de afstand tussen twee noten", "intervaltraining", "hoe herken ik een octaaf", "hoe benoem ik intervallen"],
+      "answer": "Een interval is de afstand tussen twee noten. Koppel elk interval aan het begin van een nummer dat je goed kent, speel dan paren noten en benoem het interval voordat je controleert. Leer eerst een paar veelgebruikte, zoals het octaaf en de kwint, voor de andere."
+    },
+    "ear.sing": {
+      "asks": ["moet ik zingen wat ik speel", "waarom zingen tijdens gitaar oefenen", "helpt zingen bij mijn spel", "meezingen met spelen", "moet ik meezingen met mijn lijnen", "helpt neuriën bij het spelen", "waarom zou ik zingen als ik gitaar speel", "zingen en spelen tegelijk", "zing ik mijn solo mee"],
+      "answer": "Een frase zingen, ook zachtjes en vals, laat zien of je hem in je hoofd kunt horen. Een frase die je kunt zingen, kun je leren spelen en onthouden. Probeer een lijn te zingen voordat je hem speelt; het spel klinkt dan vaak muzikaler."
+    },
+    "reading.tab": {
+      "asks": ["hoe lees ik tab", "hoe werkt tabulatuur", "wat betekenen de cijfers in tab", "hoe lees ik gitaartab", "tabulatuur lezen", "wat is tabs", "hoe moet ik een tab begrijpen", "wat betekenen de lijnen en getallen in een tab", "hoe speel ik van tab", "basgitaar tab lezen"],
+      "answer": "Tab tekent de snaren als lijnen, met de laagst klinkende snaar onderaan, en elk cijfer zegt welk fret je op die snaar speelt. Cijfers die boven elkaar staan, worden samen gespeeld. Tab laat het ritme vaak weg, dus luister naar de opname om te weten hoe lang elke noot duurt."
+    },
+    "reading.rhythm": {
+      "asks": ["hoe lees ik ritme", "hoe lees ik ritmenotatie", "hoe leer ik notenwaarden", "wat zijn kwart- en achtste noten", "notenwaarden leren", "hoe lees ik een ritme van papier", "hoe lang duurt een kwartnoot", "wat is het verschil tussen kwarten en achtsten", "ritme lezen op noten", "hoe lees ik muziek qua timing"],
+      "answer": "Leer de notenwaarden als delen van een beat: in de meeste muziek duurt een kwartnoot een beat, een achtste een halve beat, een zestiende een kwart beat. Klap en tel korte ritmes hardop voordat je ze speelt. Elke dag een beetje lezen werkt beter dan alle symbolen in één keer leren."
+    },
+    "reading.neck": {
+      "asks": ["hoe leer ik de noten op de hals", "hoe leer ik de hals kennen", "hoe onthoud ik de toets", "noten op de hals leren", "waar vind ik elke noot op de gitaar", "hoe leer ik de naam van elke noot op de toets", "hoe leer ik de fretboard uit mijn hoofd", "noten op de toets onthouden", "hoe weet ik welke noot ik speel"],
+      "answer": "Leer een snaar tegelijk, te beginnen met de laagste snaar of twee, omdat daar vaak de grondtonen liggen. Zeg de naam van elke noot terwijl je hem speelt, en gebruik de octaafvormen om dezelfde noot op andere snaren te vinden. Een paar minuten per dag is genoeg."
+    },
+    "jam.backingTrack": {
+      "asks": ["hoe oefen ik met een backing track", "hoe gebruik ik backing tracks", "is meespelen met tracks goed", "backing track gebruiken", "hoe speel ik mee met een nummer", "meespelen met een band op de computer", "oefenen met een begeleidingstrack", "hoe speel ik over een backingtrack", "wat heb ik aan een backing track"],
+      "answer": "Met een backing track oefen je spelen met een band: de tijd houden, passen en luisteren. Begin met een langzame, simpele track en een kleine set noten, en richt je op erbij blijven in plaats van op wat je speelt. Jam is een band die een akkoordenschema speelt waar je overheen kunt spelen."
+    },
+    "jam.listen": {
+      "asks": ["hoe speel ik beter met andere muzikanten", "hoe luister ik terwijl ik speel", "hoe klink ik strak samen met een band", "samenspelen met een band", "hoe speel ik samen in een groep", "hoe pas ik me aan bij andere spelers", "hoe luister ik naar de band", "wat is goed samenspelen", "hoe klink ik beter in een bandje"],
+      "answer": "Luister meer dan je speelt. Kies één instrument, vaak de drums, en speel met het instrument mee in plaats van erboven. Minder noten spelen laat ruimte om de anderen te horen, en dat is meestal wat een band samen laat klinken."
+    },
+    "jam.improvise": {
+      "asks": ["hoe begin ik met improviseren", "hoe improviseer ik een solo", "hoe verzin ik mijn eigen lijnen", "wat speel ik als ik improviseer", "improviseren leren", "hoe jam ik vrij", "wat speel ik als ik niets weet", "hoe maak ik zelf iets op de plek", "hoe speel ik uit mijn hoofd een melodie", "freestylen op gitaar"],
+      "answer": "Begin met heel weinig noten, bijvoorbeeld drie uit een toonladder die je kent, en verzin er korte frasen mee over een backing. Laat ruimte tussen frasen en herhaal ideeën die je goed vindt. Een goed ritme op een paar noten klinkt beter dan veel noten zonder vorm."
+    },
+    "jam.soloStart": {
+      "asks": ["hoe leer ik solo spelen", "welke toonladder leer ik eerst voor solo's", "hoe begin ik met leadgitaar", "solo spelen leren", "waar begin ik met soleren", "wat is de eerste schaal om te leren", "hoe speel ik een gitaarsolo", "pentatonische toonladder leren", "hoe begin ik met leadspelen"],
+      "answer": "De mineur pentatonische toonladder is waar de meeste spelers mee beginnen, omdat hij past bij veel rock en blues. Leer één vorm goed en oefen er dan korte frasen uit over een backing. Korte, goed gevormde frasen zeggen meer dan snelle runs."
+    },
+    "jam.mistakes": {
+      "asks": ["wat doe ik als ik fout speel in een jam", "hoe herstel ik van een fout als ik met anderen speel", "ik raak in paniek bij een foute noot", "fout in een jam", "ik speel een foute noot met de band", "wat als ik de weg kwijt ben bij het samenspelen", "hoe kom ik terug na een foutje in de band", "ik raak de draad kwijt tijdens het jammen", "een verkeerde noot spelen voor anderen"],
+      "answer": "Houd de tijd vast, wat er ook met de noten gebeurt. Luisteraars merken een stop veel meer op dan een foute noot. Ben je de weg kwijt, speel dan minder of rust tot je het begin van een deel hoort, en kom dan weer binnen."
+    },
+    "bass.plucking": {
+      "asks": ["hoe tokkel ik de bas", "hoe speel ik met twee vingers op bas", "hoe wissel ik vingers af op bas", "hoe krijg ik een gelijkmatig geluid bij bas tokkelen", "bas tokkelen", "hoe sla ik de bas aan met wijs- en middelvinger", "mijn basvingers klinken ongelijk", "hoe speel ik fingerstyle op bas", "welke vinger gebruik ik bij bas", "hoe wissel ik wijsvinger en middelvinger af"],
+      "answer": "Wissel wijsvinger en middelvinger af, tokkel over de snaar heen en laat de vinger op de volgende snaar eronder tot rust komen. Streef ernaar dat beide vingers even luid klinken en even op tijd landen. Oefen langzaam op één snaar met de klik voordat je snaren kruist."
+    },
+    "bass.muting": {
+      "asks": ["hoe demp ik op bas", "hoe stop ik dat bassnaren doorklinken", "mijn bas klinkt modderig", "hoe stop ik dat open snaren doorklinken op bas", "bas dempen", "mijn bas klinkt rommelig", "hoe krijg ik een strakke basklank", "bas klinkt te veel door", "hoe zorg ik dat mijn basnoten stoppen", "ongewenste bastonen dempen"],
+      "answer": "Een bas klinkt lang door, dus dempen telt nog meer dan op gitaar. De tokkelhand kan de duim of overgebleven vingers op de lagere snaren laten rusten, en de greephand kan de druk loslaten om een noot te stoppen en de snaren erboven afdekken. Een schone baspartij maakt vaak dat een band strak klinkt."
+    },
+    "bass.drums": {
+      "asks": ["hoe klink ik strak samen met de drums","hoe moet bas spelen met drums", "hoe speel ik strak met een drummer", "bas en drums samen", "hoe lock ik met de drummer", "hoe sluit ik aan bij de bassdrum", "hoe speel ik tight met de ritmesectie", "hoe maak ik een stevige groove met de drums", "wat doet een bassist bij een drummer"],
+      "answer": "Luister naar de bassdrum en speel ermee: noten die samen met hem vallen, maken de groove stevig. Let op de hi-hat voor de onderverdelingen. Oefen met een drumloop of een band, en luister naar het moment waarop bas en bassdrum als één klinken."
+    },
+    "bass.rootNotes": {
+      "asks": ["wat moet ik spelen op bas", "hoe maak ik een baslijn", "welke noten speelt de bas", "hoe schrijf ik een simpele baslijn", "simpele baslijn", "wat speelt een bassist bij een akkoord", "hoe speel ik de grondtoon", "hoe bedenk ik een basloopje", "waar begin ik met bas spelen", "wat is de taak van de bas"],
+      "answer": "Begin met de grondtoon van elk akkoord, in een gestaag ritme met de drums. Als dat stevig is, voeg je een noot toe die naar het volgende akkoord leidt, of een octaaf. Een simpele lijn die de groove vasthoudt is de hoofdtaak van de bas, en veel geweldige baspartijen bestaan grotendeels uit grondtonen."
+    },
+    "bass.noteLength": {
+      "asks": ["hoe lang moeten bassnoten zijn", "moeten bassnoten kort of lang zijn", "hoe stuur ik de nootlengte op bas", "nootlengte bas", "hoe kort moet ik een basnoot spelen", "hoe laat ik noten staccato klinken op bas", "hoe laat ik basnoten uitklinken", "wanneer moet een basnoot stoppen", "korte of lange noten voor een betere groove"],
+      "answer": "Waar een noot stopt, telt net zo veel als waar hij begint. Korte noten maken een groove strak en pittig; lange maken hem soepel. Oefen dezelfde lijn op beide manieren, en stop elke noot bewust met de greephand of een tokkelvinger."
+    },
+    "bass.pick": {
+      "asks": ["moet ik een plectrum gebruiken op bas", "vingers of plectrum op bas", "is bas met een plectrum spelen fout", "bas met plectrum", "mag je bas met een pick spelen", "bas met vingers of met pick", "klinkt een plectrum beter op bas", "is plectrum op bas valsspelen", "pick of fingerstyle bij bas"],
+      "answer": "Beide zijn goede techniek, en veel stijlen gebruiken een van de twee. Een plectrum geeft een scherpere aanslag, vingers een ronder. Kies het geluid dat de muziek vraagt, en oefen ook de andere manier als er tijd is. Het timingwerk is hetzelfde, hoe dan ook."
+    },
+    "mind.nerves": {
+      "asks": ["hoe ga ik om met zenuwen als ik voor mensen speel", "ik word zenuwachtig als ik voor anderen speel", "hoe stop ik met podiumangst", "podiumangst", "ik raak gespannen als er iemand meekijkt", "hoe speel ik rustig voor publiek", "ik krijg de zenuwen op het podium", "hoe overwin ik plankenkoorts", "spelen voor publiek zonder zenuwen"],
+      "answer": "Zenuwen zijn normaal en nemen meestal af met ervaring. Speel eerst voor één vriendelijke luisteraar voor je voor een groep speelt, en bereid stukken ruim voor, zodat ze standhouden als zenuwen een deel van de aandacht innemen. Van tevoren besluiten door te gaan, wat er ook gebeurt, helpt ook."
+    },
+    "mind.motivation": {
+      "asks": ["hoe blijf ik gemotiveerd om te oefenen", "ik heb geen zin om te oefenen", "hoe blijf ik oefenen als het saai wordt", "motivatie om te oefenen", "hoe houd ik het vol met gitaar spelen", "ik kom er niet toe om te oefenen", "hoe krijg ik zin om te spelen", "oefenen is saai", "hoe blijf ik enthousiast voor gitaar"],
+      "answer": "Maak oefenen makkelijk om te beginnen: een vaste tijd, het instrument al uit de koffer, een kleine eerste taak. Neem in elke sessie iets op wat je graag speelt. Kleine doelen die je binnen een week haalt, houden het in beweging beter dan één groot doel ver weg."
+    },
+    "mind.tired": {
+      "asks": ["mijn hand wordt moe als ik speel", "hoe lang moet ik spelen voor een pauze", "mijn vingers worden snel moe", "moe van gitaar spelen", "mijn hand is snel op", "wanneer neem ik een pauze tijdens het oefenen", "mijn vingers houden het niet lang vol", "ik raak snel uitgeput bij het spelen", "hoe lang kan ik achter elkaar spelen"],
+      "answer": "Moeheid komt vaak van meer inspanning dan het spelen nodig heeft, dus een lichtere greep op het plectrum en minder druk op de frets helpen. Korte oefenrondes met pauzes ertussen houden de aandacht hoog. Als het pijn doet in plaats van moe maakt, stop dan en ga naar iemand die er verstand van heeft."
+    },
+    "mind.comparing": {
+      "asks": ["andere spelers zijn veel beter dan ik", "ik voel me niet goed genoeg", "hoe stop ik met mezelf vergelijken met anderen", "mezelf vergelijken", "iedereen is beter dan ik", "ik word onzeker van betere spelers", "ik ben te slecht om door te gaan", "hoe ga ik om met betere gitaristen", "ik vergelijk mezelf met pro's"],
+      "answer": "Elke speler die je bewondert heeft jaren geoefend, en je hoort het resultaat, niet het werk. Vergelijk het spel van vandaag liever met dat van vorige maand. Vooruitgang op een instrument is langzaam en ongelijk, en het telt op tot meer dan het van dag tot dag voelt."
+    },
+    "mind.talent": {
+      "asks": ["heb ik talent nodig om gitaar te spelen", "ben ik te oud om gitaar te leren", "kan iedereen leren spelen", "talent nodig voor gitaar", "is gitaar leren iets voor oudere mensen", "kan ik nog beginnen op mijn leeftijd", "moet je een gave hebben voor muziek", "ben ik muzikaal genoeg", "kan iedereen bas leren spelen"],
+      "answer": "Goed spelen leer je door regelmatig, gericht oefenen; het is niet voorbehouden aan mensen met een gave. Mensen leren een instrument op elke leeftijd. Wat het meest telt is lang en gestaag oefenen."
+    }
+  }
+}

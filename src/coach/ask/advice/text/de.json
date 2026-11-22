@@ -1,0 +1,309 @@
+{
+  "lng": "de",
+  "entries": {
+    "practice.slowFirst": {
+      "asks": ["warum langsam üben", "lohnt es sich langsam zu spielen", "langsam oder gleich schnell üben", "wie langsam soll ich was neues üben", "langsam üben bringt das was", "bringt langsames spielen was", "soll ich erstmal ganz langsam anfangen", "ich spiele immer zu schnell beim üben", "tempo runter beim lernen", "langsam spielen lernen", "warum soll ich bremsen beim üben"],
+      "answer": "Langsames Üben lässt die Hände die richtige Bewegung lernen, bevor sie eine schnelle lernen. Spiel einen neuen Teil so langsam, dass jede Note sauber und locker kommt; wenn nicht, geh noch langsamer. Dann steigere das Tempo in kleinen Schritten: Tempo baut auf einer Bewegung auf, die schon stimmt."
+    },
+    "practice.shortOften": {
+      "asks": ["lieber jeden tag kurz oder einmal die woche lang üben", "wie lange sollte ich täglich üben", "wie oft üben", "wie lang soll eine übesession sein", "wie lange am tag gitarre üben", "täglich üben oder lieber am wochenende", "wie viele minuten am tag üben", "reicht eine viertelstunde am tag", "ich übe zu selten und zu lang", "kurze einheiten oder lange einheiten"],
+      "answer": "Kurz und oft schlägt lang und selten. Eine konzentrierte Viertelstunde an den meisten Tagen bringt eine Fähigkeit weiter als eine lange Session am Wochenende. Eine Session darf so lange dauern, wie die Aufmerksamkeit hält; lässt sie nach, hör auf und komm morgen wieder."
+    },
+    "practice.oneThing": {
+      "asks": ["eins nach dem anderen üben", "wie fokussiere ich mein üben", "ich übe immer alles gleichzeitig", "worauf soll ich beim üben achten", "zu viel auf einmal üben", "wie setze ich mir ein übeziel", "ich weiß nicht woran ich arbeiten soll", "nur ein ziel pro übung", "ich springe beim üben ständig hin und her"],
+      "answer": "Arbeite an einer Sache nach der anderen und wisse vorher, was es ist: ein Akkordwechsel, ein gleichmäßiger Rhythmus, ein sauberes Bending. Mit einem Ziel hörst du, ob eine Wiederholung besser oder schlechter war. Mehrere Ziele in einer Übung heißen meistens, dass keines Aufmerksamkeit bekommt."
+    },
+    "practice.raiseTempo": {
+      "asks": ["wann soll ich das tempo erhöhen", "wann stelle ich das metronom schneller", "woran merke ich dass ich schneller spielen kann", "um wie viel tempo steigern", "wann schneller werden", "wann darf ich hochschalten", "ab wann tempo steigern", "wann ist ein part bereit für mehr tempo", "metronom hochdrehen wann"],
+      "answer": "Erhöhe das Tempo, wenn der Teil im aktuellen Tempo leicht wirkt: sauber, im Takt und locker, mehrere Wiederholungen hintereinander. Geh in kleinen Schritten hoch statt in großen Sprüngen. Wird das Spiel durch einen Schritt verspannt oder unsauber, geh zurück und bleib erst dort."
+    },
+    "practice.plateau": {
+      "asks": ["ich komme nicht weiter", "was tun bei stillstand", "warum werde ich nicht schneller", "ich stecke fest beim üben", "plateau gitarre", "ich mache keine fortschritte mehr", "es geht nicht voran", "stagnation beim üben", "ich trete auf der stelle", "was tun wenn nichts mehr besser wird"],
+      "answer": "Ein Plateau heißt meistens, dass das Üben zur Routine geworden ist und keine Herausforderung mehr. Finde heraus, was das Spiel bremst, und ändere dann eine Sache: spiel den Teil viel langsamer und hör genau hin, probiere ihn in einem anderen Rhythmus oder arbeite ein paar Tage an einer verwandten Fähigkeit."
+    },
+    "practice.endSession": {
+      "asks": ["wie beende ich eine übesession", "was mache ich zum schluss vom üben", "wie höre ich richtig auf", "übung sinnvoll abschließen", "womit höre ich beim üben auf", "übeeinheit beenden", "wie schließe ich die session ab", "was zum schluss spielen", "abschluss vom üben"],
+      "answer": "Hör mit etwas auf, das du gut spielen kannst, damit das Letzte, was die Hände getan haben, richtig war. Ein langsamer, sauberer Durchlauf von dem, woran du gearbeitet hast, ist ein guter Abschluss. Schreib dann in einer Zeile auf, womit du das nächste Mal anfängst, damit die nächste Session mit einem Ziel beginnt."
+    },
+    "practice.warmUp": {
+      "asks": ["was spiele ich zum aufwärmen", "muss ich mich vorm üben aufwärmen", "wie fange ich eine übesession an", "warm up spielen", "aufwärmübungen gitarre", "womit starte ich beim üben", "wie warm ich mich auf", "einspielen vor dem üben", "brauche ich ein warmup"],
+      "answer": "Fang mit etwas Leichtem und Vertrautem in einem bequemen Tempo an, damit sich Timing und Anschlag einspielen, bevor du ihnen etwas Schweres zumutest. Ein paar Minuten einfache Tonleitern, Akkorde oder ein Song, den du kennst, reichen. Das Schwerste kommt erst, wenn sich das Spiel locker und gleichmäßig anfühlt."
+    },
+    "practice.routine": {
+      "asks": ["wie baue ich mein üben auf", "wie sieht eine gute übe routine aus", "wie plane ich meine übezeit", "was soll ich jeden tag üben", "übeplan", "übungsplan erstellen", "wie teile ich meine übezeit ein", "tagesablauf fürs üben", "übe routine", "wie strukturiere ich das üben"],
+      "answer": "Eine einfache Routine ist ein leichter Einstieg, dann die eine Sache, an der du arbeitest, dann etwas, das du gern spielst. Der größte Teil der Zeit gehört dem mittleren Teil. Behalte die Routine ein paar Wochen bei, bevor du sie änderst, damit du erkennst, ob sie funktioniert."
+    },
+    "practice.mistakes": {
+      "asks": ["immer derselbe fehler", "wie höre ich auf immer den gleichen fehler zu machen", "wie behebe ich einen fehler der immer kommt", "fehler wiederholt sich ständig", "ich verspiele mich immer an derselben stelle", "wie werde ich einen hartnäckigen fehler los", "immer wieder der gleiche patzer", "fehler abgewöhnen"],
+      "answer": "Ein Fehler, der sich wiederholt, ist eine Bewegung, die die Hände gelernt haben. Finde die genauen Noten, an denen er passiert, spiel nur diese Stelle langsam, bis sie jedes Mal stimmt, und dann mit ein oder zwei Noten davor und danach. Das ganze Stück schnell zu wiederholen übt meistens den Fehler."
+    },
+    "practice.recordSelf": {
+      "asks": ["soll ich mich beim spielen aufnehmen", "warum sich selbst aufnehmen", "bringt es was sich anzuhören", "eigenes spiel anhören", "aufnahme von mir selbst machen", "sollte ich mich aufnehmen", "was bringt aufnehmen beim üben", "selbstaufnahme", "mich selbst hören beim gitarre spielen"],
+      "answer": "Aufnehmen hilft, weil man mehr hört, wenn man nicht mit Spielen beschäftigt ist. Hör dir die Aufnahme auf eine Sache hin an, etwa Timing oder saubere Noten. In Songs und im Jam lässt sich ein Take aufnehmen, den du dir anhören kannst."
+    },
+    "practice.littleTime": {
+      "asks": ["ich habe nur zehn minuten zum üben", "was üben wenn man wenig zeit hat", "wie übe ich wenn ich viel zu tun habe", "wenig zeit zum üben", "kurze übesession was üben", "ich habe kaum zeit", "was tun bei knapper zeit", "zeitmangel beim üben", "schnell üben in zehn minuten"],
+      "answer": "Such dir die eine Sache aus, die diese Woche am wichtigsten ist, und widme ihr die Zeit, langsam und aufmerksam. Lass das lange Warm-up und den Durchlauf von allem, was du kannst, weg. Heute kann dir für die Minuten, die du hast, eine kurze Session zusammenstellen."
+    },
+    "practice.hardPart": {
+      "asks": ["wie übe ich eine schwere stelle im song", "wie kriege ich eine schwierige passage hin", "wie lerne ich eine knifflige stelle", "schwere stelle üben", "eine passage klappt nicht", "wie übe ich schwierige parts", "ich scheitere an einer stelle im lied", "knifflige passage", "kritische stelle isoliert üben"],
+      "answer": "Finde die genauen Noten, die nicht klappen, nimm sie heraus und übe sie allein, in einem Tempo, in dem sie funktionieren. Wiederhole einen Takt oder zwei und nimm eine Note davor und danach dazu, damit auch der Weg hinein und hinaus gelernt wird. Dann setz die Stelle zurück in den Song."
+    },
+    "metronome.why": {
+      "asks": ["warum mit metronom üben", "brauche ich ein metronom", "ist das metronom wichtig", "wozu ein klick", "metronom sinn", "soll ich mit klick üben", "wofür braucht man ein metronom", "bringt üben mit metronom was", "ohne metronom spielen okay", "metronom nutzen"],
+      "answer": "Ein Metronom zeigt, wo der Schlag wirklich liegt, sodass jedes Abdriften hörbar wird. Mit Metronom zu üben schult das Zeitgefühl, das man in Musik ohne Klick mitnimmt. Es gibt außerdem jedem Tempo eine Zahl, was langsamen, stetigen Fortschritt leichter planbar macht."
+    },
+    "metronome.subdivisions": {
+      "asks": ["was sind unterteilungen", "soll ich unterteilungen am metronom nutzen", "wie helfen unterteilungen beim timing", "soll der klick achtel spielen", "unterteilung metronom", "subdivision klick", "klick auf achtel stellen", "was bringt es zwischen den schlägen mitzuklicken", "sechzehntel im metronom", "unterteilungen nutzen"],
+      "answer": "Eine Unterteilung teilt jeden Schlag in kleinere Teile, etwa zwei Achtel oder vier Sechzehntel. Sie zu hören oder mitzuzählen macht es leichter, Noten gleichmäßig zwischen die Schläge zu setzen, besonders bei langsamen Tempi, wo die Abstände lang sind. Das Metronom kann sie für dich spielen."
+    },
+    "metronome.offBeats": {
+      "asks": ["wie übe ich off beats", "wie spiele ich auf das und", "was ist ein offbeat", "soll ich den klick auf den offbeat legen", "offbeat üben", "off beat klick", "klick nur auf zwei und vier", "wie spiele ich zwischen den schlägen", "betonung auf das und", "offbeats"],
+      "answer": "Ein Off-Beat ist der Punkt genau zwischen zwei Schlägen, das und in eins und zwei und. Zähle die „und“ beim Spielen laut mit. Übe dann mit dem Klick nur auf den „und“, sodass die Schläge von dir kommen müssen. Das fühlt sich zuerst seltsam an und festigt das Zeitgefühl."
+    },
+    "metronome.pocket": {
+      "asks": ["was heißt hinter dem beat spielen", "wie spiele ich vor dem beat", "was ist die pocket", "wie spiele ich laid back", "pocket groove", "wie finde ich die pocket", "vor oder hinter dem schlag spielen", "groove entspannt spielen", "wie kriege ich mehr groove", "drängend oder laid back spielen"],
+      "answer": "Die Pocket ist der Punkt, an dem die Noten mit dem Schlagzeug zusammensitzen und sich ruhig anfühlen. Spieler setzen Noten auch absichtlich etwas hinter, auf oder vor den Schlag, für ein entspanntes, gerades oder drängendes Gefühl. Wenn das Spielen auf dem Schlag leicht fällt, übe alle drei gegen den Klick und hör bei jedem genau hin."
+    },
+    "metronome.losingClick": {
+      "asks": ["ich verliere den klick beim spielen", "ich höre das metronom beim spielen nicht", "wie bleibe ich beim metronom", "ich drifte vom klick weg", "klick verloren", "ich komme aus dem takt", "ich verspiele mich gegen das metronom", "ich laufe dem klick davon", "wie halte ich den takt", "ich bin ständig neben dem klick"],
+      "answer": "Den Klick zu verlieren heißt meistens, dass die Aufmerksamkeit bei den Händen war. Stell den Klick laut und den Teil leicht, tippe mit dem Fuß mit und zähle laut. Mach den Teil so leicht, dass er keine Gedanken braucht, und mach ihn dann Stück für Stück schwerer."
+    },
+    "metronome.countIn": {
+      "asks": ["wie setze ich im takt ein", "wie komme ich auf der eins richtig rein", "wozu ein einzähler", "einzähler", "wie fange ich pünktlich an", "vorzähler klick", "count in nutzen", "wie steige ich im tempo ein", "ich setze immer zu früh ein", "ein takt vorzählen"],
+      "answer": "Hör dir vor dem Spielen einen ganzen Takt Klicks an und zähle leise mit, damit das Tempo gespürt wird, bevor die erste Note kommt. Atme beim letzten Zählschlag ein und spiel auf dem nächsten. Der Einzähler im Metronom und im Tempo-Training liefert dir diese Klicks."
+    },
+    "rhythm.counting": {
+      "asks": ["wie zähle ich rhythmen", "soll ich laut mitzählen", "wie zähle ich achtel und sechzehntel", "warum beim spielen zählen", "rhythmus zählen", "wie zähle ich beim spielen mit", "zählen lernen", "wie zählt man sechzehntel", "ich verzähle mich ständig", "soll ich beim spielen mitsprechen"],
+      "answer": "Zähle die Schläge laut, mit den Unterteilungen dazwischen: eins und zwei und für Achtel, eins e und e für Sechzehntel. Wer es ausspricht, weiß den Rhythmus, statt ihn zu raten. Wenn es leicht fällt, zähle stumm, und komm zum lauten Zählen zurück, wann immer ein Rhythmus schwer wird."
+    },
+    "rhythm.rests": {
+      "asks": ["wie spiele ich pausen richtig", "wie halte ich den takt in der stille", "was mache ich während einer pause", "pausen im rhythmus", "ich komme nach der pause zu früh", "wie halte ich pausen aus", "pausen zählen", "stille im takt", "wie lang ist eine pause"],
+      "answer": "Eine Pause gehört zum Rhythmus, also zähle durch sie hindurch weiter und dämpfe die Saiten. Spieler kommen nach einer Pause oft zu früh wieder, weil sich Stille lang anfühlt. Halte die Schlag- oder Zupfhand im Takt über den Saiten in Bewegung, ohne sie zu treffen, und die nächste Note landet, wo sie soll."
+    },
+    "rhythm.triplets": {
+      "asks": ["wie spiele ich triolen", "wie zähle ich triolen", "was ist eine triole", "meine triolen klingen ungleichmäßig", "triolen", "triolen üben", "drei noten auf einen schlag", "wie klingen triolen gleichmäßig", "triolenrhythmus", "ich komme mit triolen nicht klar"],
+      "answer": "Eine Triole teilt einen Schlag in drei gleiche Teile. Zähle eins-la-li, zwei-la-li, eine Silbe pro Note, mit der Zahl auf dem Schlag. Sprich es laut zum Klick, dann spiel es; klingen die drei ungleich, geh langsamer, bis sie gleich sind."
+    },
+    "rhythm.syncopation": {
+      "asks": ["was ist synkope", "wie spiele ich synkopierte rhythmen", "wie spiele ich rhythmen neben dem beat", "wie spiele ich antizipationen", "synkopen spielen", "synkopen üben", "synkopierter rhythmus", "wie lerne ich synkopen", "betonung zwischen den schlägen", "vorweggenommene noten"],
+      "answer": "Eine Synkope setzt den Akzent dorthin, wo der Schlag ihn nicht erwartet, oft auf einen Off-Beat. Halte die Schlag- oder Zählhand in gleichmäßigen Unterteilungen in Bewegung und wähle nur, welche dieser Momente erklingen. Der Schlag bleibt darunter fest, und eine Vorwegnahme, eine Note kurz vor dem Schlag, zu dem sie gehört, landet an einer klaren Stelle."
+    },
+    "chords.changes": {
+      "asks": ["wie wechsle ich akkorde schneller", "wie übe ich akkordwechsel", "meine akkordwechsel sind langsam", "wie wechsle ich flüssig zwischen akkorden", "akkordwechsel", "akkordwechsel üben", "ich wechsle zu langsam zwischen akkorden", "wie werden meine wechsel flüssiger", "akkorde wechseln schneller", "wechsel zwischen griffen"],
+      "answer": "Übe den Wechsel selbst, nicht die Akkorde: bewege dich langsam nur zwischen zwei Akkorden hin und her. Setz die Finger zusammen als eine Form auf, nicht einzeln nacheinander. Ein Wechsel, der zu spät kommt, heißt meistens, dass die Finger zu spät loslassen; fang also etwas vor dem Schlag des neuen Akkords an, dich zu bewegen."
+    },
+    "chords.anchor": {
+      "asks": ["was ist ein ankerfinger", "soll ich einen finger zwischen akkorden unten lassen", "bleiben finger beim wechsel auf der saite", "was ist ein pivot finger", "gemeinsamer finger akkordwechsel", "ankerfinger", "finger liegen lassen beim wechsel", "gemeinsame note zwischen akkorden", "wie mache ich den wechsel kleiner", "guide finger"],
+      "answer": "Wenn zwei Akkorde an derselben Stelle eine Note teilen, kann der Finger darauf unten bleiben und die übrige Hand führen. Wenn ein Finger nur an einer Saite entlangrutscht, kann er leichten Kontakt halten und gleiten. Suche diese gemeinsamen Finger in jedem Wechsel; sie machen die Bewegung kleiner."
+    },
+    "chords.cleanChords": {
+      "asks": ["warum klingen meine akkorde dumpf", "wie bringe ich jede saite im akkord zum klingen", "eine saite im akkord klingt tot", "wie spiele ich akkorde sauber", "akkord klingt gedämpft", "akkorde klingen schlecht", "einzelne saiten im akkord klingen nicht", "saubere akkorde greifen", "akkord klingt matt", "warum klingt mein griff nicht"],
+      "answer": "Spiel den Akkord Saite für Saite und hör auf die, die nicht klingt. Meist lehnt eine Fingerspitze an der nächsten Saite oder sitzt zu weit vom Bund. Wölbe die Finger, sodass die Spitzen von oben auf die Saite kommen, und drücke direkt hinter dem Bund."
+    },
+    "chords.barre": {
+      "asks": ["wie spiele ich barré akkorde", "mein barré schnarrt", "barré akkorde sind zu schwer", "wie bekomme ich barré akkorde sauber", "barree", "barre griff", "barré akkorde lernen", "wie klappt der barré", "barrégriff klingt nicht", "barre akkorde sauber"],
+      "answer": "Beim Barré kommt es mehr auf festen Kontakt an den richtigen Stellen an als auf kräftiges Drücken. Roll den Barré-Finger leicht auf die Seite, halte ihn nah am Bund und prüfe jede Saite einzeln, um die zu finden, die schnarrt. Baue sie langsam auf. Wenn es wehtut, hör auf und such dir jemanden mit Fachwissen."
+    },
+    "chords.strumAndChange": {
+      "asks": ["ich höre beim akkordwechsel auf zu schlagen", "wie schlage ich weiter während ich wechsle", "beim akkordwechsel entsteht eine lücke", "lücke beim wechseln", "ich höre beim wechseln auf zu spielen", "pause beim akkordwechsel", "rhythmus bricht beim akkordwechsel ab", "weiterschlagen beim wechsel", "wie bleibe ich im takt beim akkordwechsel"],
+      "answer": "Halte die Schlaghand immer im Takt in Bewegung; sie ist die Uhr. Ist der neue Akkord noch nicht bereit, schlage beim letzten Schlag vor dem Wechsel die leeren Saiten an. Dieser kleine Klang fällt viel weniger auf als eine Lücke, und er trainiert die Griffhand, rechtzeitig anzukommen."
+    },
+    "picking.alternate": {
+      "asks": ["was ist wechselschlag", "wie übe ich wechselschlag", "soll ich runter hoch runter hoch picken", "wie wird mein picking gleichmäßig", "alternate picking", "wechselschlag üben", "abwärts aufwärts im wechsel", "mein picking ist ungleichmäßig", "wie picke ich schneller", "downstroke upstroke abwechselnd"],
+      "answer": "Wechselschlag heißt Abwärts- und Aufwärtsschläge in strenger Folge, egal was die Noten tun. Er hält die Anschlaghand wie ein Pendel im Takt. Übe ihn zuerst auf einer Saite, langsam und mit dem Metronom, mit kleinen Bewegungen und dem Plektrum knapp über die Saite hinaus, dann wechsle zu anderen Saiten."
+    },
+    "picking.economy": {
+      "asks": ["was ist economy picking", "economy oder wechselschlag", "was ist der unterschied zu sweep picking", "economy picking", "economy picking lernen", "ökonomisches picking", "wann economy statt wechselschlag", "ein schlag pro saite", "sweeps oder economy"],
+      "answer": "Economy Picking wechselt auf einer Saite ab, nutzt aber beim Saitenwechsel den Schlag, der schon in diese Richtung läuft, statt umzukehren. Sweep Picking ist dieselbe Idee durch eine Reihe von Saiten, ein Schlag pro Saite. Beides ist richtig; viele Spieler nehmen Wechselschlag als Basis und Economy, wo es passt."
+    },
+    "picking.stringSkipping": {
+      "asks": ["wie übe ich saitensprünge", "wie springe ich genau über saiten", "ich verfehle die saite beim springen", "string skipping üben", "saitenüberspringen", "saiten überspringen beim picken", "ich treffe die falsche saite", "string skipping", "sprünge über mehrere saiten"],
+      "answer": "Eine Saite zu überspringen verlangt, dass das Plektrum einen weiteren Weg zurücklegt, ohne langsamer zu werden. Übe den Sprung allein, zwischen zwei Noten, langsam, und halte die Bewegung so klein, wie die Strecke es zulässt. Halte die übersprungene Saite mit einem freien Finger still, sodass eine zufällige Berührung keinen Ton macht."
+    },
+    "picking.palmMute": {
+      "asks": ["wie spiele ich palm mute", "was ist palm muting", "mein palm mute klingt zu dumpf", "wohin kommt die hand beim palm mute", "handballen dämpfen", "palm mute üben", "palm muting lernen", "gedämpft spielen mit dem handballen", "wie klingt ein guter palm mute", "palm mutes für riffs"],
+      "answer": "Leg die Kante der Anschlaghand leicht auf die Saiten, dort wo sie auf den Steg treffen. Ein Stück Richtung Hals dämpft mehr; zurück dämpft weniger. Halte den Druck leicht, sodass die Noten gedämpft statt erstickt werden."
+    },
+    "picking.muting": {
+      "asks": ["wie verhindere ich dass andere saiten mitklingen", "wie dämpfe ich saiten die ich nicht spiele", "mein spiel hat störgeräusche", "wie stoppe ich saitengeräusche", "mitschwingende saiten", "unerwünschte saiten klingen mit", "saiten abdämpfen", "nebengeräusche beim spielen", "wie spiele ich ohne nebengeräusche", "dämpfen mit der greifhand"],
+      "answer": "Sauberes Spiel hängt ebenso an den Saiten, die man stoppt, wie an denen, die man spielt. Die freien Finger der Griffhand können leicht auf den Saiten darüber und darunter ruhen, und der Handballen der Anschlaghand kann die tieferen bedecken. Übe langsam und hör auf alles, was klingt, wenn es nicht soll."
+    },
+    "picking.strumming": {
+      "asks": ["wie schlage ich richtig an", "wie schlage ich gleichmäßig", "mein anschlag klingt steif", "wie fest soll ich schlagen", "schlagtechnik", "schlagen lernen", "rhythmusgitarre anschlag", "wie bewege ich die schlaghand", "ich schlage zu hart", "gleichmäßig schrummeln"],
+      "answer": "Schlag mit lockerer Bewegung aus Handgelenk und Unterarm und halte die Hand im Takt auf und ab in Bewegung, auch wenn sie die Saiten verfehlt. Schlag nur so fest, wie der Klang es braucht; fang leicht an und lass das Plektrum über die Saiten streichen, statt sich einzugraben. Gleichmäßige Schläge kommen aus der steten Bewegung."
+    },
+    "picking.strumPatterns": {
+      "asks": ["wie lerne ich ein schlagmuster", "wie spiele ich ein rhythmuspattern", "wie halte ich ein schlagmuster stabil", "strumming pattern", "schlagmuster üben", "schlagmuster lernen", "strumming muster", "wie lerne ich begleitrhythmen", "pattern aus auf und ab", "wie behalte ich das muster im takt"],
+      "answer": "Halte die Hand immer auf den Schlägen nach unten und auf den Off-Beats nach oben in Bewegung und bilde das Muster, indem du wählst, welche Schläge die Saiten berühren. Sprich das Muster erst laut, spiel es dann auf gedämpften Saiten, dann mit einem Akkord. Eine stete Hand macht jedes Muster leichter."
+    },
+    "picking.dynamics": {
+      "asks": ["wie spiele ich leiser und lauter", "wie bringe ich dynamik rein", "wie spiele ich ausdrucksvoller", "bei mir klingt alles gleich laut", "dynamik", "dynamik üben", "lautstärke variieren", "leise und laut spielen", "spiel klingt eintönig", "wie spiele ich musikalischer"],
+      "answer": "Dynamik kommt daher, wie fest und wo Plektrum oder Finger anschlagen. Übe eine Phrase ganz leise, dann laut, bei völlig gleichem Timing. Eine einzelne Note in einer Gruppe zu akzentuieren ist auch eine gute Übung. Ein Teil mit lauteren und leiseren Momenten klingt viel musikalischer als einer in gleichbleibender Lautstärke."
+    },
+    "fretting.pressure": {
+      "asks": ["wie fest soll ich die saiten drücken", "drücke ich zu fest", "wie viel druck auf die bünde", "wie fest greife ich eine note", "wie viel kraft beim greifen", "ich greife zu verkrampft", "greifdruck", "so locker wie möglich greifen", "wie stark drücke ich beim spielen"],
+      "answer": "Drück nur so fest, wie die Note es braucht. Greif eine Note, lass dann langsam locker, bis sie schnarrt, und gib gerade so viel wieder dazu, dass sie sauber klingt. Zu viel Druck ermüdet die Hand und macht sie langsamer. Hör auf, wenn es wehtut, und such dir jemanden mit Fachwissen."
+    },
+    "fretting.placement": {
+      "asks": ["wohin setze ich den finger im bund", "warum schnarrt meine note", "wo im bundfeld drücke ich", "wie bekomme ich eine saubere note", "finger direkt hinter den bund", "fingerposition am bund", "noten klingen nicht sauber", "wo setze ich die fingerkuppe", "knapp hinter dem bund greifen", "ton klingt schnarrend"],
+      "answer": "Setz die Fingerspitze direkt hinter den Bund, nah dran, aber nicht darauf. Nah am Bund gibt ein leichter Druck eine saubere Note; in der Mitte des Bundfelds braucht die Saite mehr Druck und schnarrt leichter. Nimm die Fingerspitze, damit sie die nächste Saite nicht berührt."
+    },
+    "fretting.stretches": {
+      "asks": ["ich komme an die töne nicht heran", "wie spiele ich große griffweiten", "wie erreiche ich einen weit entfernten bund", "spannweite zu groß", "meine finger sind zu kurz", "dehnung zwischen den fingern", "weite griffe spielen", "kleine hände große griffe", "wie komme ich an den vierten bund"],
+      "answer": "Die meisten weiten Griffe haben einen leichteren Fingersatz. Probiere, die Hand zwischen den Noten zu versetzen, dieselbe Note auf einer anderen Saite zu nehmen oder einen anderen Finger zu nehmen. Spieler mit jeder Handgröße wählen Fingersätze, die zu ihnen passen. Hör auf, wenn es wehtut, und such dir jemanden mit Fachwissen."
+    },
+    "fretting.lightHands": {
+      "asks": ["sollen die finger nah an den saiten bleiben", "meine finger fliegen vom griffbrett weg", "wie halte ich die greiffinger nah dran", "finger heben zu hoch ab", "finger nah am griffbrett halten", "finger abheben vermeiden", "zu große bewegungen mit den fingern", "greifhand ruhig halten", "hühnerflügel finger"],
+      "answer": "Finger, die weit von der Saite abheben, haben einen längeren Rückweg, was Zeit und Genauigkeit kostet. Übe eine langsame Phrase und beobachte die Finger, die du nicht brauchst: lass sie knapp über den Saiten schweben. Das fühlt sich zuerst ungewohnt an, und die Finger haben dann weniger Weg."
+    },
+    "fretting.shifts": {
+      "asks": ["wie wechsle ich die lage", "wie bewege ich mich am hals rauf und runter", "meine lagenwechsel sind ungenau", "wie springe ich zu einem anderen bund", "lagenwechsel", "lagenwechsel üben", "positionswechsel gitarre", "ich treffe den bund nicht beim rutschen", "wie springe ich zwischen lagen", "shifting"],
+      "answer": "Übe den Lagenwechsel als eigene Bewegung: die letzte Note davor und die erste danach. Schau vor dem Bewegen auf den Zielbund, halte den Daumen locker, damit die Hand gleiten kann, und nimm den Druck während der Bewegung zurück. Erst langsam und genau; das Tempo des Wechsels kommt später."
+    },
+    "technique.legato": {
+      "asks": ["wie spiele ich legato", "wie werden hammer ons und pull offs lauter", "meine pull offs sind leise", "wie spiele ich hammer ons", "hammer on pull off", "legato üben", "gebundene noten spielen", "hammer ons und pull offs gleichmäßig", "legato klingt schwach", "pull offs und hammer ons lernen"],
+      "answer": "Legato-Noten werden allein von der Griffhand erzeugt. Beim Hammer-On setz den Finger schnell und fest direkt hinter dem Bund auf; beim Pull-Off zieh die Saite beim Lösen des Fingers leicht zur Seite, sodass sie gezupft statt nur losgelassen wird. Ziel ist, dass jede Note so laut ist wie die angeschlagene."
+    },
+    "technique.bends": {
+      "asks": ["wie bende ich eine saite", "wie weit soll ich benden", "meine bendings klingen schief", "wie treffe ich beim bending den richtigen ton", "bending", "bendings üben", "saite ziehen", "wie ziehe ich einen ton hoch", "bends sauber spielen", "ich bende zu kurz oder zu weit"],
+      "answer": "Ein Bending geht so weit wie sein Zielton. Spiel zuerst den Zielton gegriffen, damit seine Tonhöhe im Ohr ist, und bende dann, bis die gebendete Note ihm entspricht. Stütze den bendenden Finger mit den Fingern dahinter und drehe die Hand, statt nur mit einem Finger zu drücken."
+    },
+    "technique.vibrato": {
+      "asks": ["wie mache ich vibrato", "wie klingt mein vibrato besser", "was ist vibrato", "wie schnell soll vibrato sein", "vibrato lernen", "vibrato üben", "vibrato technik", "wie wird mein vibrato gleichmäßig", "ton wackeln lassen", "mein vibrato klingt nervös"],
+      "answer": "Vibrato ist ein kleines, regelmäßiges Bending und Zurückgehen der Note. Halte die Bewegung gleichmäßig, mit stetiger Geschwindigkeit und Breite, und lass sie aus einem Wiegen der Hand kommen statt nur aus dem Finger. Übe sie langsam im Takt mit dem Klick und lass Tempo und Breite dann auf das einpendeln, was zur Phrase passt."
+    },
+    "technique.slides": {
+      "asks": ["wie spiele ich slides", "wie rutsche ich zwischen noten", "meine slides werden leiser", "slide technik", "slides üben", "gleiten zwischen bünden", "wie treffe ich beim slide den zielbund", "slide klingt abgehackt", "rutschen auf der saite"],
+      "answer": "Halte während des ganzen Slides gleichmäßigen Druck auf der Saite, damit sie weiterklingt, und halte genau am Zielbund an. Schlag nur die erste Note an. Übe, sauber und pünktlich auf dem Ziel zu landen, bevor du Tempo dazunimmst."
+    },
+    "technique.cleanPlaying": {
+      "asks": ["wie spiele ich sauberer", "mein spiel klingt schlampig", "wie bekomme ich einen saubereren klang", "wie spiele ich präziser", "sauber spielen", "saubereres spiel", "ich spiele unsauber", "mein spiel klingt unsauber", "wie werde ich genauer", "klarer klang beim spielen"],
+      "answer": "Sauberes Spiel entsteht aus drei Dingen im Zusammenspiel: der Greiffinger sitzt, bevor das Plektrum anschlägt, nicht gespielte Saiten sind still, und das Timing ist stabil. Geh im Tempo so weit herunter, bis alle drei jedes Mal stimmen, und steigere das Tempo dann nach und nach. Das Anhören einer Aufnahme zeigt, woher Geräusche kommen."
+    },
+    "technique.syncHands": {
+      "asks": ["meine hände sind nicht synchron", "wie koordiniere ich beide hände", "anschlag und griffhand passen nicht zusammen", "wie synchronisiere ich meine hände", "hände synchron", "beide hände zusammen bringen", "greifhand und anschlaghand im einklang", "hände kommen nicht zusammen", "koordination der hände", "hände auseinander"],
+      "answer": "Wenn die Hände nicht synchron sind, setzt der Greiffinger meistens erst nach dem Anschlag auf. Die Note sollte schon gegriffen sein, wenn das Plektrum die Saite erreicht. Langsames, gleichmäßiges Üben mit dem Klick lässt beide Hände dasselbe Timing lernen."
+    },
+    "speed.build": {
+      "asks": ["wie werde ich schneller", "wie baue ich geschwindigkeit auf", "wie spiele ich schneller", "wie steigere ich mein tempo", "schneller spielen", "geschwindigkeit aufbauen", "wie spiele ich flinker", "ich bin zu langsam", "speed üben", "wie werden meine finger schneller"],
+      "answer": "Schnelligkeit ist Kontrolle bei höherem Tempo, also entsteht sie aus sauberem, lockerem Spiel in einem Tempo, das du beherrschst, und dann kleinen Schritten nach oben. Halte die Bewegungen klein. Wird ein Schritt hoch verspannt oder unsauber, geh ein Stück zurück. Das Tempo-Training erhöht das Tempo für dich in Schritten."
+    },
+    "speed.bursts": {
+      "asks": ["was ist burst training", "wie durchbreche ich eine tempogrenze", "soll ich schneller üben als ich spielen kann", "wie helfen kurze bursts beim tempo", "bursts", "burst übung", "kurze schnelle ausbrüche üben", "schneller als die zielgeschwindigkeit üben", "wie komme ich über meine grenze", "tempo mauer durchbrechen"],
+      "answer": "Spiel eine kurze Gruppe von Noten, nur wenige, etwas schneller, als die Passage sauber gespielt werden kann, dann stopp und lass locker. Halte jeden Burst sauber; wird er verspannt oder unsauber, nimm zurück. Füge die Bursts nur zu längeren Läufen zusammen, solange die Noten sauber bleiben."
+    },
+    "speed.tension": {
+      "asks": ["ich verspanne mich wenn ich schnell spiele", "wie bleibe ich bei tempo locker", "meine hand verkrampft wenn ich schneller spiele", "verspannt beim schnellen spielen", "anspannung bei hohem tempo", "wie bleibe ich entspannt beim schnellen spielen", "ich verkrampfe beim speed", "locker bleiben beim spielen", "verspannung bremst mich"],
+      "answer": "Verspannung begrenzt das Tempo oft mehr als die Finger. Übe knapp unter dem Tempo, ab dem sich das Spiel nicht mehr leicht anfühlt, mit lockerem Griff am Plektrum und kleinen, weichen Bewegungen. Wenn es wehtut, statt sich nur zu verspannen, hör auf und such dir jemanden mit Fachwissen."
+    },
+    "songs.learn": {
+      "asks": ["wie lerne ich einen neuen song", "wie lerne ich am besten einen song", "wie gehe ich ein neues lied an", "song lernen", "neues lied einüben", "wie gehe ich einen song an", "wo fange ich bei einem neuen stück an", "stück lernen", "song in abschnitte teilen"],
+      "answer": "Hör den Song mehrmals an, bevor du ihn spielst, damit du weißt, wie er geht. Teile ihn dann in Abschnitte, lerne sie einzeln und langsam und füge Abschnitte erst zusammen, wenn jeder für sich klappt. In Songs kannst du eine Stelle wiederholen und langsamer spielen lassen."
+    },
+    "songs.memorise": {
+      "asks": ["wie merke ich mir einen song", "ich vergesse ständig songs", "wie behalte ich was ich spielen muss", "wie lerne ich einen song auswendig", "song auswendig", "auswendig spielen lernen", "ich kann mir songs nicht merken", "wie behalte ich songs im kopf", "stück auswendig lernen", "vergessen beim vorspielen eines songs"],
+      "answer": "Lerne zuerst den Aufbau des Songs: seine Abschnitte, ihre Reihenfolge und wie oft sich jeder wiederholt. Dann lerne einen Abschnitt nach dem anderen und teste dich, indem du ihn ohne Hinsehen spielst. Ihn am nächsten Tag aus dem Gedächtnis zu spielen, bevor du nachsiehst, zeigt, was wirklich geblieben ist."
+    },
+    "songs.sections": {
+      "asks": ["wie verbinde ich songteile", "ich kann die teile aber nicht den ganzen song", "die übergänge im song sind schwer", "übergänge üben", "übergang zwischen strophe und refrain", "abschnitte verbinden", "ich scheitere beim wechsel der songteile", "nahtstellen im song", "teile zusammenfügen"],
+      "answer": "Die Übergänge sind eine eigene Fähigkeit. Übe den letzten Takt eines Abschnitts in den ersten Takt des nächsten als kleine Übung, bis der Wechsel leicht fällt. Spieler lernen oft jeden Abschnitt und nie die Nähte dazwischen, und dort fallen Songs auseinander."
+    },
+    "songs.byEar": {
+      "asks": ["wie lerne ich songs nach gehör", "wie finde ich einen song ohne tab heraus", "wie höre ich töne aus einer aufnahme heraus", "nach gehör spielen", "songs raushören", "nach gehör lernen", "einen song heraushören", "ohne noten ein lied finden", "wie höre ich ein riff heraus"],
+      "answer": "Fang mit etwas Kurzem und Einfachem an, etwa einem Riff oder einer Basslinie. Sing die ersten Töne, dann such sie durch Probieren auf einer Saite und achte darauf, ob höher oder tiefer. Nimm dir ein paar Töne auf einmal vor. Am Anfang ist es langsam und wird mit Übung schneller."
+    },
+    "songs.keepGoing": {
+      "asks": ["soll ich bei einem fehler aufhören", "wie spiele ich nach einem fehler weiter", "ich höre immer auf wenn ich mich verspiele", "nach fehler weiterspielen", "weiterspielen trotz fehler", "ich breche ab wenn ich mich verspiele", "durchspielen ohne anzuhalten", "wie spiele ich durch", "nicht stehenbleiben beim spielen"],
+      "answer": "Beim Üben einer schweren Stelle halte an und korrigiere sie. Beim Durchspielen eines Songs mach weiter: fang den nächsten Schlag auf und spiel weiter, wie auf der Bühne. Beides sind Fähigkeiten, und die zweite übt man, indem man vorher entscheidet, nicht anzuhalten."
+    },
+    "ear.train": {
+      "asks": ["wie trainiere ich mein gehör", "wie verbessere ich mein gehör", "wie höre ich musik besser", "was ist gehörbildung", "gehörbildung", "gehör schulen", "ear training", "wie lerne ich besser hören", "gehörtraining", "mein gehör verbessern"],
+      "answer": "Gehörbildung heißt, das, was man hört, mit dem zu verbinden, was man spielt. Sing, was du spielst, spiel, was du singst, und versuche, kurze Melodien aus Songs, die du kennst, auf dem Instrument zu finden. Wenig und oft funktioniert hier besser als lange Sessions."
+    },
+    "ear.intervals": {
+      "asks": ["was sind intervalle", "wie lerne ich intervalle hören", "wie erkenne ich intervalle nach gehör", "intervalle lernen", "intervalle erkennen", "intervalltraining", "wie höre ich eine quinte oder oktave", "abstand zwischen zwei tönen hören", "intervalle merken mit liedern"],
+      "answer": "Ein Intervall ist der Abstand zwischen zwei Noten. Verbinde jedes mit dem Anfang eines Songs, den du gut kennst, spiel dann Notenpaare und benenne das Intervall, bevor du nachprüfst. Lerne erst ein paar gängige, etwa die Oktave und die Quinte, bevor du die anderen angehst."
+    },
+    "ear.sing": {
+      "asks": ["soll ich mitsingen was ich spiele", "warum singen beim gitarre üben", "hilft singen beim spielen", "singen beim üben", "mitsummen beim spielen", "ich kann nicht singen soll ich trotzdem", "singen und spielen gleichzeitig", "melodie singen vor dem spielen", "warum summen beim üben"],
+      "answer": "Eine Phrase zu singen, auch leise und schief, zeigt, ob man sie im Kopf hören kann. Eine Phrase, die man singen kann, kann man auch spielen lernen und sich merken. Sing eine Linie, bevor du sie spielst; das Spiel wird dadurch oft musikalischer."
+    },
+    "reading.tab": {
+      "asks": ["wie lese ich tabs", "wie funktioniert tabulatur", "was bedeuten die zahlen im tab", "wie lese ich gitarren tabs", "tabulatur lesen", "tab lesen", "tabs verstehen", "wie funktionieren gitarrentabs", "was heißen die zahlen auf den linien", "tabulatur für anfänger"],
+      "answer": "Eine Tabulatur zeichnet die Saiten als Linien, mit der tiefsten unten, und jede Zahl sagt, welchen Bund man auf dieser Saite spielt. Übereinanderstehende Zahlen werden zusammen gespielt. Tabs lassen den Rhythmus oft weg, also hör dir die Aufnahme an, um zu wissen, wie lang jede Note dauert."
+    },
+    "reading.rhythm": {
+      "asks": ["wie lese ich rhythmen", "wie lese ich rhythmusnotation", "wie lerne ich notenwerte", "was sind viertel und achtel", "notenwerte", "noten lesen rhythmus", "wie lang ist eine achtel", "rhythmen lesen lernen", "viertelnote achtelnote sechzehntel", "rhythmus vom blatt"],
+      "answer": "Lerne die Notenwerte als Teile eines Schlags: in den meisten Stücken dauert eine Viertelnote einen Schlag, eine Achtel einen halben, eine Sechzehntel einen Viertelschlag. Klatsche und zähle kurze Rhythmen laut, bevor du sie spielst. Jeden Tag ein bisschen zu lesen funktioniert besser, als alle Zeichen auf einmal zu lernen."
+    },
+    "reading.neck": {
+      "asks": ["wie lerne ich die töne auf dem griffbrett", "wie lerne ich den hals", "wie merke ich mir das griffbrett", "griffbrett lernen", "notennamen auf dem griffbrett", "wo liegen die töne", "griffbrett auswendig lernen", "wie finde ich jede note", "griffbrettwissen"],
+      "answer": "Lerne eine Saite nach der anderen, beginnend mit der tiefsten oder den beiden tiefsten, da dort oft die Grundtöne liegen. Sag den Namen jeder Note beim Spielen und nutze die Oktavformen, um dieselbe Note auf anderen Saiten zu finden. Ein paar Minuten am Tag reichen."
+    },
+    "jam.backingTrack": {
+      "asks": ["wie übe ich mit einem backing track", "wie nutze ich backing tracks", "ist es gut zu tracks mitzuspielen", "zu playback spielen", "backing track nutzen", "mit begleitband üben", "zu einer band spielen", "jam tracks zum üben", "über einem backing spielen"],
+      "answer": "Ein Backing Track lässt dich üben, mit einer Band zu spielen: im Takt bleiben, sich einfügen und zuhören. Fang mit einem langsamen, einfachen an, nimm nur wenige Noten und konzentriere dich darauf, dabeizubleiben, nicht darauf, was du spielst. Jam ist eine Band, die eine Form spielt, während du darüber spielst."
+    },
+    "jam.listen": {
+      "asks": ["wie spiele ich besser mit anderen musikern", "wie höre ich beim spielen zu", "wie spiele ich mich mit einer band ein", "zusammenspiel in der band", "wie höre ich auf die anderen", "besser zuhören beim jammen", "wie spiele ich in einer band", "ich spiele zu viel in der band", "bandspiel üben"],
+      "answer": "Hör mehr zu, als du spielst. Such dir ein Instrument aus, oft das Schlagzeug, und spiel mit ihm statt darüber. Weniger Noten zu spielen lässt Raum, die anderen zu hören, und das macht eine Band meistens erst zusammenklingen."
+    },
+    "jam.improvise": {
+      "asks": ["wie fange ich mit improvisieren an", "wie improvisiere ich ein solo", "wie erfinde ich eigene linien", "was spiele ich beim improvisieren", "improvisieren lernen", "improvisation anfangen", "freies spielen über akkorden", "ich weiß nicht was ich beim solo spielen soll", "improvisieren üben", "wie klingt ein solo nach musik"],
+      "answer": "Fang mit sehr wenigen Noten an, etwa drei aus einer Tonleiter, die du kennst, und erfinde damit kurze Phrasen über einem Backing. Lass zwischen den Phrasen Raum und wiederhole Ideen, die dir gefallen. Ein guter Rhythmus auf wenigen Noten klingt besser als viele Noten ohne Form."
+    },
+    "jam.soloStart": {
+      "asks": ["wie lerne ich solospielen", "welche tonleiter zuerst fürs solo", "wie fange ich mit leadgitarre an", "solo lernen", "womit fange ich bei soli an", "pentatonik lernen", "erste tonleiter fürs solospiel", "leadgitarre lernen", "moll pentatonik solo"],
+      "answer": "Mit der Moll-Pentatonik fangen die meisten Spieler an, weil sie über viel Rock und Blues passt. Lerne eine Form gut und übe dann kurze Phrasen daraus über einem Backing. Kurze, gut geformte Phrasen sagen mehr als schnelle Läufe."
+    },
+    "jam.mistakes": {
+      "asks": ["was tue ich wenn ich mich in der jam verspiele", "wie fange ich mich nach einem fehler beim zusammenspielen", "ich gerate in panik bei einem falschen ton", "falscher ton in der band", "ich verspiele mich beim jammen", "was mache ich nach einem falschen ton", "fehler beim zusammenspiel", "raus aus der form beim jammen", "wie finde ich zurück in die jam"],
+      "answer": "Halte den Takt, egal was mit den Noten passiert. Zuhörer bemerken einen Stillstand viel eher als eine falsche Note. Bist du raus, spiel weniger oder pausiere, bis du den Anfang eines Abschnitts hörst, und steig dann wieder ein."
+    },
+    "bass.plucking": {
+      "asks": ["wie zupfe ich den bass", "wie spiele ich mit zwei fingern auf bass", "wie wechsle ich die finger am bass", "wie bekomme ich einen gleichmäßigen klang beim bass zupfen", "bass fingerstyle", "bass zupfen", "zweifingertechnik am bass", "zeigefinger mittelfinger im wechsel", "bass mit den fingern spielen", "meine zupffinger klingen ungleich"],
+      "answer": "Wechsle Zeige- und Mittelfinger ab, zupfe quer über die Saite und lass den Finger auf der nächsttieferen Saite ruhen. Ziel ist, dass beide Finger gleich laut klingen und gleich im Takt landen. Übe langsam auf einer Saite mit dem Klick, bevor du die Saiten wechselst."
+    },
+    "bass.muting": {
+      "asks": ["wie dämpfe ich am bass", "wie stoppe ich dass bass saiten nachklingen", "mein bass klingt matschig", "wie verhindere ich dass leere saiten am bass klingen", "bass dämpfen", "bass klingt zu lange nach", "bass saiten abdämpfen", "bass klingt undeutlich", "sauberer bass klang", "wie spiele ich tighter am bass"],
+      "answer": "Ein Bass klingt lange nach, also ist Dämpfen noch wichtiger als an der Gitarre. Die Zupfhand kann den Daumen oder freie Finger auf die tieferen Saiten legen, und die Griffhand kann den Druck lösen, um eine Note zu stoppen, und die Saiten darüber abdecken. Ein sauberer Basspart ist oft das, was eine Band tight klingen lässt."
+    },
+    "bass.drums": {
+      "asks": ["wie spiele ich mich mit dem schlagzeug ein", "wie soll der bass mit dem schlagzeug spielen", "wie spiele ich tight mit einem drummer", "bass und kick", "bass und schlagzeug zusammen", "wie groovt der bass mit dem drummer", "mit der bassdrum zusammen spielen", "rhythmusgruppe", "wie spiele ich im groove mit dem drummer"],
+      "answer": "Hör auf die Bassdrum und spiel mit ihr: Noten, die mit ihr landen, machen den Groove solide. Achte auf die Hi-Hat für die Unterteilungen. Übe mit einem Drum-Loop oder einer Band und hör auf den Moment, in dem Bass und Bassdrum wie eins klingen."
+    },
+    "bass.rootNotes": {
+      "asks": ["was soll ich auf dem bass spielen", "wie baue ich eine basslinie", "welche noten spielt der bass", "wie schreibe ich eine einfache basslinie", "basslinie", "bassline spielen", "was spielt ein bassist", "grundtöne am bass", "bassparts erfinden", "wie begleite ich als bassist"],
+      "answer": "Fang mit dem Grundton jedes Akkords an, in gleichmäßigem Rhythmus mit dem Schlagzeug gespielt. Wenn das sitzt, füge eine Note hinzu, die in den nächsten Akkord führt, oder eine Oktave. Eine einfache Linie, die den Groove hält, ist die Hauptaufgabe des Basses, und viele großartige Bassparts bestehen größtenteils aus Grundtönen."
+    },
+    "bass.noteLength": {
+      "asks": ["wie lang sollen basstöne sein", "soll der bass kurz oder lang spielen", "wie steuere ich die tonlänge am bass", "notenlänge bass", "kurze oder lange noten am bass", "wie halte ich basstöne", "tonlänge im groove", "bass staccato oder gebunden", "wann stoppe ich eine bassnote"],
+      "answer": "Wo eine Note endet, zählt so viel wie wo sie beginnt. Kurze Noten machen einen Groove straff und knackig; lange machen ihn weich. Übe dieselbe Linie auf beide Arten und stoppe jede Note bewusst mit der Griffhand oder einem Zupffinger."
+    },
+    "bass.pick": {
+      "asks": ["soll ich am bass ein plektrum nehmen", "finger oder plektrum am bass", "ist es falsch bass mit plektrum zu spielen", "bass mit plektrum", "bass picken oder zupfen", "bassspielen mit pick", "pick oder finger beim bass", "ist fingerstyle pflicht am bass", "plektrum bass erlaubt"],
+      "answer": "Beides ist richtige Technik, und viele Stile nutzen das eine oder das andere. Ein Plektrum gibt einen schärferen Anschlag, Finger einen runderen. Wähle den Klang, den die Musik verlangt, und übe auch die andere Art, wenn Zeit ist. Die Timing-Arbeit ist so oder so dieselbe."
+    },
+    "mind.nerves": {
+      "asks": ["wie gehe ich mit nervosität beim vorspielen um", "ich werde nervös wenn andere zuhören", "wie stoppe ich lampenfieber", "lampenfieber", "nervosität beim auftritt", "aufregung beim vorspielen", "ich zittere vor publikum", "angst vor dem auftritt", "nervös vor zuhörern"],
+      "answer": "Nervosität ist normal und lässt mit Erfahrung meistens nach. Spiel erst vor einem freundlichen Zuhörer, bevor du vor einer Gruppe spielst, und bereite Stücke weit über das Nötige hinaus vor, damit sie halten, wenn die Nerven einen Teil der Aufmerksamkeit abziehen. Auch hilft es, vorher zu entscheiden, dass man weiterspielt, egal was passiert."
+    },
+    "mind.motivation": {
+      "asks": ["wie bleibe ich motiviert zum üben", "ich habe keine lust zu üben", "wie übe ich weiter wenn es langweilig wird", "motivation üben", "ich habe keinen bock zu üben", "wie bleibe ich dran", "übemotivation", "lustlos beim gitarre spielen", "wie motiviere ich mich zum üben"],
+      "answer": "Mach den Einstieg leicht: eine feste Zeit, das Instrument schon bereit, eine kleine erste Aufgabe. Nimm in jede Session etwas auf, das du gern spielst. Kleine Ziele, die in einer Woche erreichbar sind, halten besser in Schwung als ein großes Ziel weit weg."
+    },
+    "mind.tired": {
+      "asks": ["meine hand wird beim spielen müde", "wie lange spielen bis zur pause", "meine finger ermüden schnell", "hand ermüdet", "meine hand wird schnell schlapp", "ermüdung beim spielen", "wie oft pausen beim üben", "arme werden müde beim gitarre spielen", "ich werde schnell müde beim üben"],
+      "answer": "Müdigkeit kommt oft von mehr Kraftaufwand, als das Spiel braucht, also helfen ein lockerer Griff am Plektrum und weniger Druck der Griffhand. Kurze Übungsphasen mit Pausen dazwischen halten die Aufmerksamkeit oben. Wenn es wehtut statt zu ermüden, hör auf und such dir jemanden mit Fachwissen."
+    },
+    "mind.comparing": {
+      "asks": ["andere spieler sind viel besser als ich", "ich fühle mich nicht gut genug", "wie höre ich auf mich zu vergleichen", "vergleichen mit anderen", "ich bin schlechter als andere", "ich bin entmutigt weil andere besser sind", "sich nicht vergleichen", "ich werde nie so gut wie die profis", "neid auf gute gitarristen"],
+      "answer": "Jeder Spieler, den man bewundert, hat jahrelang geübt, und man hört das Ergebnis, nicht die Arbeit. Vergleiche das Spiel von heute lieber mit dem vom letzten Monat. Fortschritt auf einem Instrument ist langsam und ungleichmäßig, und er summiert sich stärker, als es sich von Tag zu Tag anfühlt."
+    },
+    "mind.talent": {
+      "asks": ["brauche ich talent für gitarre", "bin ich zu alt um gitarre zu lernen", "kann jeder spielen lernen", "talent nötig", "ist talent wichtig", "ich bin nicht begabt", "zu spät mit gitarre anzufangen", "kann man als erwachsener noch lernen", "muss man musikalisch sein"],
+      "answer": "Gut spielen lernt man durch regelmäßiges, konzentriertes Üben; es ist nicht Menschen mit einer Gabe vorbehalten. Menschen lernen Instrumente in jedem Alter. Am meisten zählt, lange und stetig zu üben."
+    }
+  }
+}
