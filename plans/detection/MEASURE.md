@@ -247,8 +247,11 @@ YAMES_NOTE_MODEL=<model.nnef.tar> npm run detect:bench -- run --suite dead-strin
   wrongly declined, lower): a rule or model that silences octaves passes the
   first and fails the second. `dead|*|*|verifier_caught` (called not
   sounded) is info; the rest is couldn't-tell.
-- **Baseline**: `plans/detection/baselines/dead-strings.json` (Basic Pitch;
-  `--update-baseline` with `--suite dead-strings` writes it), checked with
+- **Baseline**: `plans/detection/baselines/dead-strings-synth2.json` (Basic
+  Pitch, bench synth 2, the default; `--update-baseline` with `--suite
+  dead-strings` writes it). `dead-strings.json` is the same suite on bench
+  synth 1 (`--bench-synth 1`); the suite has no slides, so the two render
+  the same audio and their metrics are equal (checked 2026-11-22). Checked with
   the same tolerances as the fast bench. A synthetic dead string is one
   rendering of it; real dead-string chords with labels (the owner corpus,
   card #85) are still the measurement that counts.
