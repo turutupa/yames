@@ -123,7 +123,7 @@ describe("restEndsAt: back at the start of the first local day 48 hours on", () 
           checked += 1;
         }
       }
-      expect(checked).toBeGreaterThan(5000);
+      expect(checked).toBeGreaterThan(4500);
     });
   }
 

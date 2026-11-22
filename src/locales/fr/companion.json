@@ -35,8 +35,8 @@
     "plateau": {
       "label": "Une question du coach",
       "kick": "Une question du coach",
-      "say": "{{exercise}} : {{sessions}} séances de suite à {{bpm}} BPM sans nouveau tempo propre. Le plan le met au repos jusqu'au {{day}}.",
-      "sayRange": "{{exercise}} : {{sessions}} séances de suite entre {{low}} et {{high}} BPM sans nouveau tempo propre. Le plan le met au repos jusqu'au {{day}}.",
+      "say": "{{exercise}} : {{sessions}} séances de suite à {{bpm}} BPM sans nouveau tempo propre. Le plan le met au repos jusqu'à {{day}}.",
+      "sayRange": "{{exercise}} : {{sessions}} séances de suite entre {{low}} et {{high}} BPM sans nouveau tempo propre. Le plan le met au repos jusqu'à {{day}}.",
       "sayToday": "{{exercise}} : {{sessions}} séances de suite à {{bpm}} BPM sans nouveau tempo propre ; c'est la partie {{n}} du plan d'aujourd'hui.",
       "sayRangeToday": "{{exercise}} : {{sessions}} séances de suite entre {{low}} et {{high}} BPM sans nouveau tempo propre ; c'est la partie {{n}} du plan d'aujourd'hui.",
       "askTwo": "Continuer ou le laisser reposer ?",
@@ -44,8 +44,8 @@
       "askKeep": "Continuer ?",
       "keep": "Continuer",
       "another": "L'essayer autrement",
-      "rest": "Le laisser reposer jusqu'au {{day}}",
-      "rested": "Il repose jusqu'au {{day}}, comme le plan le prévoit déjà. Rien n'a changé."
+      "rest": "Le laisser reposer jusqu'à {{day}}",
+      "rested": "Il repose jusqu'à {{day}}, comme le plan le prévoit déjà. Rien n'a changé."
     },
     "milestone": {
       "label": "Un jalon, par le coach",

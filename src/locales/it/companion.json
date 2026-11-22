@@ -35,8 +35,8 @@
     "plateau": {
       "label": "Una domanda del coach",
       "kick": "Una domanda del coach",
-      "say": "{{exercise}}: {{sessions}} sessioni di fila a {{bpm}} BPM senza un nuovo tempo pulito. Il piano lo lascia a riposo fino al {{day}}.",
-      "sayRange": "{{exercise}}: {{sessions}} sessioni di fila tra {{low}} e {{high}} BPM senza un nuovo tempo pulito. Il piano lo lascia a riposo fino al {{day}}.",
+      "say": "{{exercise}}: {{sessions}} sessioni di fila a {{bpm}} BPM senza un nuovo tempo pulito. Il piano lo lascia a riposo fino a {{day}}.",
+      "sayRange": "{{exercise}}: {{sessions}} sessioni di fila tra {{low}} e {{high}} BPM senza un nuovo tempo pulito. Il piano lo lascia a riposo fino a {{day}}.",
       "sayToday": "{{exercise}}: {{sessions}} sessioni di fila a {{bpm}} BPM senza un nuovo tempo pulito; è la parte {{n}} del piano di oggi.",
       "sayRangeToday": "{{exercise}}: {{sessions}} sessioni di fila tra {{low}} e {{high}} BPM senza un nuovo tempo pulito; è la parte {{n}} del piano di oggi.",
       "askTwo": "Insistere o lasciarlo riposare?",
@@ -44,8 +44,8 @@
       "askKeep": "Insistere?",
       "keep": "Insisti",
       "another": "Provalo in un altro modo",
-      "rest": "Lascialo riposare fino al {{day}}",
-      "rested": "Riposa fino al {{day}}, come il piano già prevede. Nulla è cambiato."
+      "rest": "Lascialo riposare fino a {{day}}",
+      "rested": "Riposa fino a {{day}}, come il piano già prevede. Nulla è cambiato."
     },
     "milestone": {
       "label": "Un traguardo, dal coach",
