@@ -140,6 +140,9 @@
       "chosenUnbuilt_other": "{{count}} ejercicios que añadiste para hoy ya no se pueden construir, así que se quedan fuera.",
       "finisherShort": "{{jam}}, el cierre de hoy, llega a los {{slot}} minutos: elige {{slot}} para tocarlo.",
       "finisherNoSlot": "{{jam}}, el cierre de hoy, no está en este plan: un cierre ocupa al final el lugar de la banda, nunca un repaso, una subida de tempo ni un ejercicio que añadiste.",
+      "finisherRemove": "Quitar de hoy",
+      "finisherRemoveLabel": "Quitar {{jam}} de la sesión de hoy. El jam se conserva.",
+      "finisherRemoved": "Se quitó {{jam}} de la sesión de hoy. El jam se conserva.",
       "reason": {
         "firstEver": "Tu primero. Clávalo con el clic; la velocidad llega después.",
         "newExercise": "Es nuevo para ti. Ve despacio y que suene limpio.",
