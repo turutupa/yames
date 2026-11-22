@@ -83,10 +83,27 @@ answers refused for vocabulary (not counted: each answer would also have to pass
   `/tmp/coach-orch/s8/int2-merged` was not there, so no `merge coach`): sync PASS; tsc PASS; vitest PASS 52,498
   passed, 10 skipped; build PASS; layout (ask, ask-help, coach-settings) PASS 38.
 
+## Before prose turns on
+
+`PROSE_ENABLED` stays false (`src/coach/ask/model.ts`). This leg merges as the guard's improvement only. Three things
+come first, in this order:
+
+1. **A fresh reader** (independent, not anchored on this file) writes their own rule-breaking and honest lines and runs
+   `node scripts/coach-eval.mjs prose-try --file <their lines>`: every rule-breaking line must be REFUSED, and the
+   first line must say the allow-list has no word on a deny list.
+2. **The quality of what is shown.** This is the orchestrator's reason for keeping it off after run c3cd-3: the guard
+   held (no rule broken in 28 shown answers), but the Standard model's (4B) advice is not good enough to show. Examples:
+   the pick's tip "facing up", the fingers "close to the bridge to minimize noise", striking "just before the beat",
+   "Use the tempo to ensure the thumb stays…", the left hand "on the right side of the guitar". The Studio model (8B)
+   was run on the same 40 questions for the owner's decision (job coach-c3cd-prose-8b-1: 14 / 40 shown, 0
+   violations; refused: vocabulary 13, numberWord 9, medical 2, notEnglish 1, aboutApp 1). Every shown answer of both
+   runs, in full: `/tmp/coach-orch/s8/prose-4b-shown.md`, `/tmp/coach-orch/s8/prose-8b-shown.md`.
+3. **c3cc's strings to re-check** when it turns on (`c3cc.md`, "For c3cd", last bullet): the strings that promise
+   advice come back (Settings `answersAdvice`, `ask.empty.model` / `loading`, `help.ui.footer.model`,
+   `help.ui.reply.local`), and the wizard's `modelBuys` and help `modelSelector` "Ask still answers from the app's own
+   rules" become false; `settings.coach.answersLangs` too once `MODEL_LANGS` is filled.
+
 ## Open
 
-- `PROSE_ENABLED` is false. Before it turns on: a fresh reader runs their own lines with `prose-try`; the orchestrator
-  decides whether the vocabulary grows (the list above); then re-check the strings c3cc names ("For c3cd", last
-  bullet).
 - "When"/"Where" as openers are refused by design, so "When tired, rest." is lost (LOW); "Rest when tired." stays.
 - `/tmp/coach-c3cd/merge-vocab.mjs` and the helpers' lists are not checked in; the TS file is the source from now on.
