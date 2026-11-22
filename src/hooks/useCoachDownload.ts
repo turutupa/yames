@@ -5,7 +5,7 @@ import type { DownloadProgress, ModelStatus, VoiceDiagnostic } from "../ipc.desk
 import type { BrainTier, CoachMode, ModelTier, VoiceMode, Verbosity } from "../types";
 import type { CoachStance } from "../coach/learningMode";
 import { needsBrainUpdate, standardAvailable, studioAvailable } from "../coach/brainTiers";
-import { registerCoachDownloadPort, restoreCoachModelChoice, setCoachModelChoice, setCoachModelDisk, setCoachModelDownload, setCoachRouterDownload } from "./coachLoader";
+import { coachRouterDownloadRunning, registerCoachDownloadPort, restoreCoachModelChoice, setCoachModelChoice, setCoachModelDisk, setCoachModelDownload, setCoachRouterDownload } from "./coachLoader";
 import type { CoachChoice } from "./coachLoader";
 import { useCoachModel } from "./useCoachModel";
 
@@ -78,7 +78,14 @@ export function useCoachDownload() {
    * rail's selector all write it, and the loader loads, keeps or unloads the
    * model to match. Off unloads; it never deletes.
    */
-  const coachBrainTier = useCoachModel().choice;
+  const coachModel = useCoachModel();
+  const coachBrainTier = coachModel.choice;
+  /**
+   * The router's download is running (always false while the router is not
+   * offered). The screens outside the selector disable their stock download
+   * buttons on `modelDownloading || routerDownloading`.
+   */
+  const routerDownloading = coachModel.router?.download?.phase === "running";
   const setCoachBrainTier = useCallback((tier: BrainTier) => {
     setCoachModelChoice(tier);
   }, []);
@@ -221,6 +228,12 @@ export function useCoachDownload() {
   const floorGenRef = useRef(0);
 
   const handleStartDownload = useCallback(async (tier: ModelTier, opts?: { select?: boolean }) => {
+    // One download at a time: while the router's runs, a stock one is
+    // refused from every screen (Settings, the wizard, "Update brain"), as
+    // the selector's rows refuse it and as the stock tiers refuse each other
+    // (their buttons are disabled while one runs). Never a silent pause of
+    // the router (review finding 1).
+    if (coachRouterDownloadRunning()) return;
     // Anything numbered before this start is stale from here on, even before
     // Rust answers with this download's own number.
     floorGenRef.current = latestGenRef.current + 1;
@@ -269,8 +282,19 @@ export function useCoachDownload() {
       latestGenRef.current = Math.max(latestGenRef.current, generation);
       return true;
     };
+    /**
+     * The router's events are filed before the stock floor is applied: Rust
+     * sends a router transfer's events until a newer ROUTER download starts
+     * (`models::download_event_current`), so a router paused by a stock
+     * start (numbered below this hook's floor) still reads "paused". Its
+     * number is noted so a later stock start's floor stays above it.
+     */
+    const noteRouter = (generation: number | undefined) => {
+      if (typeof generation === "number") latestGenRef.current = Math.max(latestGenRef.current, generation);
+    };
     const unsubProgress = onDownloadProgress((progress) => {
-      if (!current(progress.generation)) return;
+      if (progress.component === ROUTER_TIER) noteRouter(progress.generation);
+      else if (!current(progress.generation)) return;
       if (progress.component === ROUTER_TIER) {
         // The router's download (leg c3d3b) is its own row's, in the loader;
         // none of the stock tiers' state follows it.
@@ -297,7 +321,8 @@ export function useCoachDownload() {
       }
     });
     const unsubComplete = onDownloadComplete((result) => {
-      if (!current(result.generation)) return;
+      if (result.component === ROUTER_TIER) noteRouter(result.generation);
+      else if (!current(result.generation)) return;
       if (result.component === ROUTER_TIER) {
         // Never the choice, never the stock rows' state: the router's row
         // reads it, and what is on disk is asked again.
@@ -455,6 +480,7 @@ export function useCoachDownload() {
     modelStatus,
     setModelStatus,
     modelDownloading,
+    routerDownloading,
     downloadProgress,
     downloadError,
     setDownloadError,

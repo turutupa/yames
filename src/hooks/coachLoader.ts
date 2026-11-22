@@ -584,6 +584,15 @@ export function setCoachRouterDownload(next: CoachRouterDownload | null): void {
 }
 
 /**
+ * Whether the router's download is running. A stock download is refused
+ * while it is (`useCoachDownload.handleStartDownload`), from every screen,
+ * as the selector's rows already refuse one (review finding 1).
+ */
+export function coachRouterDownloadRunning(): boolean {
+  return routerDownload?.phase === "running";
+}
+
+/**
  * The router row's Download (or Resume) press. Refused, returning false,
  * when its row offers none (not offered, on disk, a download of any model
  * running, no room, a build that cannot run it).

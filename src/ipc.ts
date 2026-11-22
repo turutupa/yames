@@ -2479,9 +2479,12 @@ export type DownloadComplete = {
   generation?: number;
   tier?: string;
   /**
-   * `"router"` on every completion of the router's download (success,
-   * pause, cancel, failure); absent for a brain or a voice. A router's
-   * success also carries `tier: "router"`.
+   * The download it belongs to: `"router"` on every completion of the
+   * router's download (success, pause, cancel, failure, the early "still
+   * stopping" refusal included), `"brain"` for a stock tier's, `"voice"` for
+   * a voice repair. Absent from an older backend. A router's success also
+   * carries `tier: "router"`, and a router transfer stopped by a stock
+   * download still sends its pause (its row reads "paused").
    */
   component?: string;
   /** Paused or cancelled by the player. */

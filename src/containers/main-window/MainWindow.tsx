@@ -3105,7 +3105,7 @@ export function MainWindow() {
             setCoachStance={coach.setCoachStance}
             modelStatus={coach.modelStatus}
             setModelStatus={coach.setModelStatus}
-            modelDownloading={coach.modelDownloading}
+            modelDownloading={coach.modelDownloading || coach.routerDownloading}
             studioAvailable={coach.studioAvailable}
             standardAvailable={coach.standardAvailable}
             brainUpdateAvailable={coach.brainUpdateAvailable}

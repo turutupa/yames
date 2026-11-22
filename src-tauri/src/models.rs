@@ -1417,6 +1417,9 @@ impl DownloadControl {
         let (generation, previous) = {
             let mut live = LIVE_TRANSFERS.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
             let generation = DOWNLOAD_GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
+            if tier.as_deref() == Some(ROUTER_TIER) {
+                ROUTER_GENERATION.store(generation, Ordering::SeqCst);
+            }
             live.retain(|t| !t.has_ended());
             let previous = live.clone();
             live.push(life.clone());
@@ -1452,6 +1455,11 @@ impl DownloadControl {
 
 /// The newest download's number (`DownloadControl::generation`).
 static DOWNLOAD_GENERATION: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+
+/// The newest ROUTER download's number (0: none yet). A router download's
+/// events are sent until a newer router download starts, not merely any
+/// newer download (`download_event_current`).
+static ROUTER_GENERATION: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
 
 /// Download threads that have not exited yet.
 static LIVE_TRANSFERS: std::sync::Mutex<Vec<Arc<TransferLife>>> = std::sync::Mutex::new(Vec::new());
@@ -1544,11 +1552,14 @@ pub fn discard_if_current(brain_root: &Path, tier: &str, url: &str, asked_at: u6
 
 /// The app, as a download thread emits through it: every
 /// `model-download-progress` / `model-download-complete` payload carries the
-/// download's `generation`, and nothing is sent once a newer download has
-/// started. Derefs to the `AppHandle` for everything else.
+/// download's `generation` and its `component` (`"brain"`, `"router"`,
+/// `"voice"` for a repair; a progress event's own component, a voice's say,
+/// is kept), and nothing is sent once a newer download has started
+/// (`download_event_current`). Derefs to the `AppHandle` for everything else.
 pub struct DownloadEvents {
     app: AppHandle,
     generation: u64,
+    component: String,
 }
 
 impl std::ops::Deref for DownloadEvents {
@@ -1560,24 +1571,48 @@ impl std::ops::Deref for DownloadEvents {
 
 impl DownloadEvents {
     fn emit<S: Serialize + Clone>(&self, event: &str, payload: S) -> tauri::Result<()> {
-        match tag_download_event(payload, self.generation) {
+        match tag_download_event(payload, self.generation, &self.component) {
             Some(tagged) => self.app.emit(event, tagged),
             None => Ok(()),
         }
     }
 }
 
-/// The payload with its download's `generation`, or `None` when a newer
-/// download has started since (the event is then not sent).
-fn tag_download_event<S: Serialize>(payload: S, generation: u64) -> Option<serde_json::Value> {
-    if DOWNLOAD_GENERATION.load(Ordering::SeqCst) != generation {
+/// The payload with its download's `generation` and `component` (added
+/// when the payload has none), or `None` when the event is no longer
+/// current (`download_event_current`: it is then not sent).
+fn tag_download_event<S: Serialize>(payload: S, generation: u64, component: &str) -> Option<serde_json::Value> {
+    let current = download_event_current(
+        generation,
+        component,
+        DOWNLOAD_GENERATION.load(Ordering::SeqCst),
+        ROUTER_GENERATION.load(Ordering::SeqCst),
+    );
+    if !current {
         return None;
     }
     let mut value = serde_json::to_value(payload).ok()?;
     if let Some(map) = value.as_object_mut() {
         map.insert("generation".to_string(), serde_json::Value::from(generation));
+        map.entry("component").or_insert_with(|| serde_json::Value::from(component));
     }
     Some(value)
+}
+
+/// Whether a download's event is still worth sending, pure. A stock or voice
+/// download's events stop once any newer download has started (unchanged).
+/// The router's stop only once a newer ROUTER download has started (review
+/// finding 1): a router transfer displaced by a stock download (Settings,
+/// the wizard, "Update brain", a voice repair) still says it was paused, so
+/// its row reads "paused" with its kept bytes instead of "running" for good.
+/// Its events carry `component: "router"` and the frontend files them under
+/// the router's row alone.
+fn download_event_current(generation: u64, component: &str, newest: u64, newest_router: u64) -> bool {
+    if component == ROUTER_COMPONENT {
+        generation == newest_router
+    } else {
+        generation == newest
+    }
 }
 
 /// The URLs `start_model_download` will fetch: the pinned brain file of the
@@ -1733,7 +1768,10 @@ pub fn start_download(
     let cancel = control.cancel.clone();
     std::thread::spawn(move || {
         let _end = TransferEnd(control.life.clone());
-        let app = DownloadEvents { app, generation: control.generation };
+        // Every event this thread sends carries `component` (review finding
+        // 1): the two early failures below too, so a router's lands on the
+        // router's row and not on the stock tiers'.
+        let app = DownloadEvents { app, generation: control.generation, component: component.clone() };
         if !begin_after_previous(&app, &control) {
             return;
         }
@@ -2671,7 +2709,7 @@ pub fn start_voice_repair(app: AppHandle, voice_id: String, control: DownloadCon
     let cancel = control.cancel.clone();
     std::thread::spawn(move || {
         let _end = TransferEnd(control.life.clone());
-        let app = DownloadEvents { app, generation: control.generation };
+        let app = DownloadEvents { app, generation: control.generation, component: "voice".to_string() };
         if !begin_after_previous(&app, &control) {
             return;
         }
@@ -4604,8 +4642,8 @@ mod brain_store_tests {
         assert!(b.previous.iter().any(|t| Arc::ptr_eq(t, &a.life)));
 
         // The old one's events are dropped, the new one's carry its number.
-        assert_eq!(tag_download_event(serde_json::json!({ "cancelled": true }), a.generation), None);
-        let tagged = tag_download_event(serde_json::json!({ "success": true }), b.generation).unwrap();
+        assert_eq!(tag_download_event(serde_json::json!({ "cancelled": true }), a.generation, "brain"), None);
+        let tagged = tag_download_event(serde_json::json!({ "success": true }), b.generation, "brain").unwrap();
         assert_eq!(tagged["generation"], b.generation);
 
         // The new one waits for the old thread's exit, and gives up (rather
@@ -4622,6 +4660,63 @@ mod brain_store_tests {
         old.join().unwrap();
         drop(TransferEnd(b.life.clone()));
         assert!(wait_for_transfers_of("standard", STD_URL, std::time::Duration::from_millis(20)));
+    }
+
+    /// c3d3g-rs, review finding 1: every event names its component, and a
+    /// router transfer displaced by a stock download still says it stopped.
+    #[test]
+    fn every_download_event_names_its_component() {
+        let _turn = generations();
+        let router = DownloadControl::new(Some(ROUTER_TIER.into()), Some("https://r.invalid/r.gguf".into()));
+        // Added when absent: the two early failures and every completion.
+        for (payload, component) in [
+            (serde_json::json!({ "success": false, "error": "the previous download is still stopping" }), ROUTER_COMPONENT),
+            (serde_json::json!({ "success": false, "cancelled": true, "discarded": false }), ROUTER_COMPONENT),
+        ] {
+            let tagged = tag_download_event(payload, router.generation, component).unwrap();
+            assert_eq!(tagged["component"], "router");
+            assert_eq!(tagged["generation"], router.generation);
+        }
+        // A progress event's own component (a voice's name) is kept.
+        let voice = tag_download_event(serde_json::json!({ "component": "lessac" }), router.generation, ROUTER_COMPONENT).unwrap();
+        assert_eq!(voice["component"], "lessac");
+
+        // Settings starts Standard while the router runs: Rust stops the
+        // router, and its pause is still sent, with its component.
+        let stock = DownloadControl::new(Some("standard".into()), Some(STD_URL.into()));
+        let paused = tag_download_event(
+            serde_json::json!({ "success": false, "cancelled": true, "discarded": false }),
+            router.generation,
+            ROUTER_COMPONENT,
+        )
+        .expect("a displaced router's pause is sent");
+        assert_eq!(paused["component"], "router");
+        assert_eq!(paused["cancelled"], true);
+        // The stock download's own events carry "brain".
+        let ok = tag_download_event(serde_json::json!({ "success": true, "tier": "standard" }), stock.generation, "brain").unwrap();
+        assert_eq!(ok["component"], "brain");
+
+        // A newer ROUTER download makes the old router's events stale, and a
+        // newer download of any kind still makes a stock one's stale.
+        let router2 = DownloadControl::new(Some(ROUTER_TIER.into()), Some("https://r.invalid/r.gguf".into()));
+        assert_eq!(tag_download_event(serde_json::json!({ "cancelled": true }), router.generation, ROUTER_COMPONENT), None);
+        assert_eq!(tag_download_event(serde_json::json!({ "cancelled": true }), stock.generation, "brain"), None);
+        assert!(tag_download_event(serde_json::json!({ "success": true }), router2.generation, ROUTER_COMPONENT).is_some());
+
+        for c in [&router, &stock, &router2] {
+            drop(TransferEnd(c.life.clone()));
+        }
+    }
+
+    #[test]
+    fn which_download_events_are_current() {
+        // Stock and voice: only the newest download's (as before).
+        assert!(download_event_current(5, "brain", 5, 3));
+        assert!(!download_event_current(4, "brain", 5, 3));
+        assert!(!download_event_current(4, "voice", 5, 4));
+        // Router: until a newer router download, whatever started since.
+        assert!(download_event_current(3, ROUTER_COMPONENT, 5, 3));
+        assert!(!download_event_current(3, ROUTER_COMPONENT, 5, 4));
     }
 }
 
