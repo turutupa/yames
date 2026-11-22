@@ -42,6 +42,20 @@ inside the advice lookup only; then ONE measurement on fresh sets `en-5.json` / 
 ends with `/tmp/coach-orch/s10/adv7-done`, `adv7-review.diff`, `adv7-new-entries.md`. Then: read
 the new entries, a fresh reviewer on the diff, a STATUS line with the fresh-set number, tell the relay.
 
+**08:20: adv7 is done** (`coach-adv` 6211ac90; `progress/adv7.md`; review `/tmp/coach-orch/s10/adv7-review.md`:
+MERGE for the dark branch, three switch-on blockers). Seven new English entries (83 now; the locales
+owe them: `EN_ONLY_IDS`), 12 to 14 asks per entry, a synonym fold inside the advice lookup only.
+**Fresh sets, measured once: en-5 148 of 166 first (89.2%: over the 80% line), 7 wrong entries (4
+harmless, 2 guitar questions answered from the bass entry, 1 off topic); en-6: 9 of 61 near misses
+get an entry, 2 misleading** (a buzz at a fret / strings too far from the fretboard answered as a
+fretting-hand habit), plus "next song" and "best way to grow tomatoes". **Running: adv8** (same
+worktree): the card gets the entry's own question as its heading (so an off-topic match is visibly an
+answer to another question), a content-word gate, the set-up guard class, the polysemous synonyms
+dropped; then ONE measurement on fresh `en-7.json` / `en-8.json` (80 near misses, 20 of them wholly
+unrelated). It ends with `/tmp/coach-orch/s10/adv8-done`, `adv8.md`, `adv8-review.diff`. **Its diff
+will not have had an independent read** unless this session still has room: session 11 does that
+before any merge. Then a STATUS line with the fresh numbers and a message to the relay.
+
 **Until 17:00:** the owner's feedback (OWNER-UPDATES below the 04:00 entry, or a message) → a small
 fix leg with its review → gates on the DGX → **a new installer only if the app changed**
 (`bash plans/coach/tools/rtx/installer-rtx.sh coach`, 3 minutes; that and the RTX gates of the changed
