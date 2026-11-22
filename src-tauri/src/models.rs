@@ -348,6 +348,8 @@ pub fn router_status_in(dir: &Path, offered: bool, pin: &RouterArtifact) -> Opti
         return None;
     }
     let a = &pin.artifact;
+    // A download stopped between its two renames is finished first.
+    settle_router_marker(dir, a);
     Some(RouterStatus {
         on_disk: router_whole_in(dir, a),
         size_bytes: dir_size(&dir.to_path_buf()),
@@ -2418,6 +2420,9 @@ fn fetch_router_in(
         // Never a router without its hash and size: nothing is fetched.
         return Err(BrainFetchError::Failed("the router's pin has no checksum".to_string()));
     }
+    // A download stopped between its two renames is finished, not fetched
+    // again (review finding 4).
+    settle_router_marker(dir, pin);
     if router_whole_in(dir, pin) {
         // Already exactly this file.
         return Ok(());
@@ -2613,7 +2618,23 @@ fn settle_verified_marker(dir: &Path, tier: &str) {
     let Some(a) = pinned_for_tier(tier) else {
         return;
     };
-    let part = part_path_for(&dir.join("model.bin"), a.url);
+    settle_verified_marker_for(dir, a.url);
+}
+
+/// The router's `settle_verified_marker` (review finding 4), under the
+/// adoption lock `finish_brain_part` renames under. Run at the next status
+/// read (only when offered) and the next download start. No hash: the
+/// record beside the part was written only after the SHA-256 matched, and
+/// it is believed only for weights of the size it records; `router_whole_in`
+/// still wants the pinned size, tier and hash from it before any load.
+fn settle_router_marker(dir: &Path, pin: &BrainArtifact) {
+    let _adoption = ADOPTION.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    settle_verified_marker_for(dir, pin.url);
+}
+
+/// `settle_verified_marker` for the part of `url` in `dir`.
+fn settle_verified_marker_for(dir: &Path, url: &str) {
+    let part = part_path_for(&dir.join("model.bin"), url);
     let sidecar = verified_marker_path(&part);
     if part.exists() || !sidecar.is_file() {
         return;
@@ -3517,6 +3538,56 @@ mod router_tests {
         assert!(!part.exists());
         // The file itself is never a discard's.
         assert!(dir.join("model.bin").exists());
+    }
+
+    /// c3d3g-rs, review finding 4: a stop between the part's rename and the
+    /// marker's is finished at the next status read or download start, never
+    /// by downloading again; a record that does not describe the file is
+    /// dropped and the file does not load.
+    #[test]
+    fn a_stop_between_the_two_renames_is_settled_not_fetched_again() {
+        let tmp = test_dir("settle");
+        let pin = local_pin("https://example.org/settle.gguf", BODY);
+        let no_stop = AtomicBool::new(false);
+        // The state a crash leaves: model.bin renamed, its record still
+        // beside where the part was, no model.json.
+        let crashed = |dir: &Path| {
+            std::fs::create_dir_all(dir).unwrap();
+            let part = part_path_for(&dir.join("model.bin"), pin.artifact.url);
+            std::fs::write(&part, BODY).unwrap();
+            finish_brain_part(dir, &part, pin.artifact.url, ROUTER_TIER, Some(&pin.artifact), pin.artifact.bytes, &no_stop, &mut |_, _| {})
+                .unwrap();
+            std::fs::rename(dir.join(BRAIN_MARKER), verified_marker_path(&part)).unwrap();
+            assert!(!router_whole_in(dir, &pin.artifact), "no marker: not loadable");
+            verified_marker_path(&part)
+        };
+
+        // The status read settles it (offered only).
+        let dir = tmp.path().join("a").join(ROUTER_TIER);
+        let sidecar = crashed(&dir);
+        assert!(router_status_in(&dir, false, &pin).is_none());
+        assert!(sidecar.exists(), "not offered: nothing is read or written");
+        assert!(router_status_in(&dir, true, &pin).unwrap().on_disk);
+        assert!(!sidecar.exists());
+        assert!(router_whole_in(&dir, &pin.artifact));
+
+        // The download start settles it, and fetches nothing (the URL would
+        // fail: example.org is never asked, the file is already whole).
+        let dir = tmp.path().join("b").join(ROUTER_TIER);
+        crashed(&dir);
+        let mut asked = 0;
+        assert_eq!(fetch_router_in(&dir, pin.artifact.url, &pin.artifact, &no_stop, &mut |_, _, _, _| asked += 1), Ok(()));
+        assert_eq!(asked, 0);
+        assert!(router_whole_in(&dir, &pin.artifact));
+
+        // A record for other weights (another size) is removed; the file
+        // still does not load.
+        let dir = tmp.path().join("c").join(ROUTER_TIER);
+        let sidecar = crashed(&dir);
+        std::fs::write(dir.join("model.bin"), b"short").unwrap();
+        assert!(!router_status_in(&dir, true, &pin).unwrap().on_disk);
+        assert!(!sidecar.exists());
+        assert!(!dir.join(BRAIN_MARKER).exists());
     }
 
     #[test]
