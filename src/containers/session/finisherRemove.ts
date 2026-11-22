@@ -215,6 +215,11 @@ export function pressRemoveUndo(now: () => number = Date.now): Promise<void> {
         ? say(r.jamId, "coachTools.receipt.undoMakeFinisher", now)
         : say(r.jamId, `coachTools.why.finisher.undo.${outcome}`, now),
     () => say(r.jamId, "coachTools.why.finisher.undo.failed", now),
+    // Landed after the hold was let go (pol5 review 2, LOW 3): the row came back,
+    // so its line is said, under the same conditions as the Remove's late receipt.
+    (outcome) => {
+      if (outcome === "undone") say(r.jamId, "coachTools.receipt.undoMakeFinisher", now);
+    },
   );
 }
 

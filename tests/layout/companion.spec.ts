@@ -24,6 +24,8 @@ const SHOTS = process.env.YAMES_SHOT_DIR;
 const THEMES = ["ember", "manuscript"] as const;
 const DESKTOP = { width: 1160, height: 800 };
 const PHONE = { width: 360, height: 800 };
+/** The widest desktop window the layout suite uses ("the owner's window"). */
+const WIDEST = { width: 2000, height: 1124 };
 
 async function shot(page: Page, name: string) {
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/companion-${name}.png` });
@@ -164,6 +166,15 @@ test.describe("The companion on a computer", () => {
       await shot(page, `paths-suggestion-1160-${theme}`);
     });
   }
+
+  // pol5 review 2, LOW 5: the widest desktop window the layout suite uses (the owner's).
+  test("the Path suggestion at 2000, its edges with the grid", async ({ page }) => {
+    await openShot(page, "paths-suggestion", WIDEST, "ember");
+    await expect(page.getByTestId("path-suggestion")).toBeVisible({ timeout: 8000 });
+    await lastOnPaths(page, "suggestion 2000");
+    await holds(page, '[data-testid="path-suggestion"]', "suggestion 2000");
+    await shot(page, "paths-suggestion-2000-ember");
+  });
 
   test("a Level finished: its milestone with the Path's own words", async ({ page }) => {
     await openShot(page, "progress-level-done", DESKTOP, "ember");

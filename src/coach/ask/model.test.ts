@@ -69,8 +69,8 @@ describe("choiceFactsFrom (leg pg1): what the runner reads, said", () => {
   const jam = { jam: { id: "j1", name: "Funk 90", bpm: 90 } };
 
   it("the saved jam on the Jam screen, none for a draft or nothing open, no line off Jam and Today", () => {
-    expect(choiceFactsFrom(ctx({ jam }), here, { jams: ["Funk 90"], jamIds: ["j1"] }).jamLoaded).toBe("Funk 90");
-    expect(choiceFactsFrom(ctx({ jam }), here, { jams: [], jamIds: [] }).jamLoaded).toBeNull();
+    expect(choiceFactsFrom(ctx({ jam }), here, { jams: ["Funk 90"], jamNames: new Map([["j1", "Funk 90"]]) }).jamLoaded).toBe("Funk 90");
+    expect(choiceFactsFrom(ctx({ jam }), here, { jams: [], jamNames: new Map() }).jamLoaded).toBeNull();
     expect(choiceFactsFrom(ctx({}), here).jamLoaded).toBeNull();
     expect(choiceFactsFrom(ctx({ screen: "today" }), { ...here, view: "today" }).jamLoaded).toBeNull();
     expect("jamLoaded" in choiceFactsFrom(ctx({ screen: "beat" }), { ...here, view: "beat" })).toBe(false);
@@ -78,10 +78,18 @@ describe("choiceFactsFrom (leg pg1): what the runner reads, said", () => {
 
   // pg1 review LOW 2: the runner names the library's jam and refuses one with edits not saved.
   it("by the library's name, and none while the stage holds edits not saved", () => {
-    const lists = { jams: ["Rock in E", "Funk, slow"], jamIds: ["j0", "j1"] };
+    const lists = { jams: ["Rock in E", "Funk, slow"], jamNames: new Map([["j0", "Rock in E"], ["j1", "Funk, slow"]]) };
     expect(choiceFactsFrom(ctx({ jam }), here, lists).jamLoaded).toBe("Funk, slow");
     expect(choiceFactsFrom(ctx({ jam: { ...jam, unsaved: true } }), here, lists).jamLoaded).toBeNull();
     expect(choiceFactsFrom(ctx({ jam: { ...jam, unsaved: false } }), here, lists).jamLoaded).toBe("Funk, slow");
+  });
+
+  // pol5 review 2, finding 1: the name comes from the loaded jam's own library entry.
+  it("an unnamed jam earlier in the library does not shift the loaded jam's name", () => {
+    const lists = { jams: ["Rock in E", "Funk, slow"], jamNames: new Map([["j0", ""], ["j2", "Rock in E"], ["j1", "Funk, slow"]]) };
+    expect(choiceFactsFrom(ctx({ jam }), here, lists).jamLoaded).toBe("Funk, slow");
+    // The loaded jam itself saved without a usable name: the stage's name, as before pol5.
+    expect(choiceFactsFrom(ctx({ jam }), here, { jams: [], jamNames: new Map([["j1", ""]]) }).jamLoaded).toBe("Funk 90");
   });
 
   it("an ungraded run reads as grading off (the Take cards turn it away alike); the named lines ride along", () => {

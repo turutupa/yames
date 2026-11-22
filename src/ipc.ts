@@ -79,6 +79,14 @@ let waitingToggle: (WaitingCall & { arm: WaitingCall | null }) | null = null;
  * is an arm and then a toggle, so a second such press is merged as a pair.
  */
 let waitingArm: WaitingCall | null = null;
+/**
+ * The arm made to wait in the current synchronous task, cleared at its end
+ * (pol5 review 2, LOW 4): only a toggle made in the same task as an arm (the
+ * Play that counts in calls the two back to back) takes it as its own. An
+ * arm from elsewhere (the setlist runner's between steps) is never adopted by
+ * a later toggle, so a merging second toggle cannot drop it.
+ */
+let armThisTask: WaitingCall | null = null;
 
 export async function togglePlayback(): Promise<void> {
   // A second press while the first still waits on the hold, with nothing else
@@ -91,7 +99,7 @@ export async function togglePlayback(): Promise<void> {
   // `epoch`: a toggle left waiting by one test is never merged into the next's (review L2).
   if (waiting !== null && hearHeld() && waiting.epoch === hearEpoch()) {
     const calls = heldCallsMade();
-    const arm = waitingArm;
+    const arm = waitingArm !== null && waitingArm === armThisTask ? waitingArm : null;
     const armBetween =
       arm !== null && arm.epoch === waiting.epoch && arm.calls === waiting.calls + 1 && calls === arm.calls ? arm : null;
     if (calls === waiting.calls || armBetween !== null) {
@@ -106,7 +114,10 @@ export async function togglePlayback(): Promise<void> {
   const held = hearClaim();
   if (held) {
     const calls = heldCallsMade();
-    const arm = waitingArm !== null && waitingArm.calls === calls - 1 && waitingArm.epoch === hearEpoch() ? waitingArm : null;
+    const arm =
+      waitingArm !== null && waitingArm === armThisTask && waitingArm.calls === calls - 1 && waitingArm.epoch === hearEpoch()
+        ? waitingArm
+        : null;
     const me = { calls, epoch: hearEpoch(), merged: false, arm };
     waitingToggle = me;
     await held;
@@ -618,6 +629,11 @@ export async function armCountIn(beats: number): Promise<void> {
   if (held) {
     const me = { calls: heldCallsMade(), epoch: hearEpoch(), merged: false };
     waitingArm = me;
+    armThisTask = me;
+    // A microtask runs once the current synchronous task is done: past it, no toggle is this arm's press.
+    queueMicrotask(() => {
+      if (armThisTask === me) armThisTask = null;
+    });
     await held;
     if (waitingArm === me) waitingArm = null;
     if (me.merged) return;

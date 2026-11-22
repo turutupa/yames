@@ -398,6 +398,46 @@ describe("the third read's findings (hear1d, review hear1c)", () => {
     expect(order()).toEqual(["arm_count_in", "toggle_playback"]);
   });
 
+  // pol5 review 2, LOW 4: a toggle takes only the arm made in its own task.
+  it("LOW 4 (pol5b): counted-in Plays pressed in separate tasks still merge, arm with toggle", async () => {
+    const release = holdHear();
+    void armCountIn(4);
+    void togglePlayback();
+    await ticks();
+    void armCountIn(4);
+    void togglePlayback();
+    await ticks();
+    release();
+    await ticks();
+    expect(order()).toEqual([]);
+  });
+
+  it("LOW 4 (pol5b): a setlist runner's arm is not adopted by a later toggle, so a merging toggle cannot drop it", async () => {
+    const release = holdHear();
+    void armCountIn(2);
+    await ticks();
+    void togglePlayback();
+    await ticks();
+    void togglePlayback();
+    await ticks();
+    release();
+    await ticks();
+    expect(order()).toEqual(["arm_count_in"]);
+  });
+
+  it("LOW 4 (pol5b): nor taken as the arm between two toggles", async () => {
+    const release = holdHear();
+    void togglePlayback();
+    await ticks();
+    void armCountIn(2);
+    await ticks();
+    void togglePlayback();
+    await ticks();
+    release();
+    await ticks();
+    expect(order()).toEqual(["toggle_playback", "arm_count_in", "toggle_playback"]);
+  });
+
   it("L1 (pol5): an arm that a Start follows, not a toggle, is kept, and so is the waiting toggle", async () => {
     const release = holdHear();
     void togglePlayback();
