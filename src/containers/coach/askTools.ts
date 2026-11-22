@@ -152,7 +152,7 @@ function where(): { host: CoachToolHost; ctx: CoachContext } | null {
  */
 export function askCommandFacts(): CommandFacts | null {
   const at = where();
-  return at ? commandFacts(at.ctx, viewOf(at.host)) : null;
+  return at ? commandFacts(at.ctx, viewOf(at.host), undefined, at.host) : null;
 }
 
 /** The coach's context now, as the tools read it (the fact cards read it too, leg c2b1a); null without one. */
@@ -248,7 +248,7 @@ function bodyOf(outcome: RunOutcome, host: CoachToolHost, ctx: CoachContext, chi
  * receipt settles and withdrawn when it settles as a refusal (review t2c,
  * finding 7): another tool's Undo with a `later` joins this list on purpose.
  */
-const UNDO_AFTER_LATER: ReadonlySet<string> = new Set(["undo_make_exercise"]);
+const UNDO_AFTER_LATER: ReadonlySet<string> = new Set(["undo_make_exercise", "undo_make_finisher"]);
 
 /** Whether a receipt's Undo waits for, and may be withdrawn by, the receipt's `later`. */
 export function laterDecidesUndo(undo: UndoState | null): boolean {

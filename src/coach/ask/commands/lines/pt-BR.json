@@ -37,6 +37,8 @@
     { "id": "followPath", "text": "segue a trilha blues", "args": { "path": "blues" } }
   ],
   "nearMissNone": [
+    "mostra minha pontuação",
+    "mostra minhas notas",
     "por que cheguei atrasado?",
     "por que cheguei atrasado a 80",
     "o que é uma pentatônica menor",
@@ -79,11 +81,9 @@
     ["ativa o microfone", "input"],
     ["muda meu dispositivo de áudio", "devices"],
     ["me avalia", "grading"],
-    ["mostra minhas notas", "grades"],
     ["baixa o modelo", "model"],
     ["deixa de seguir blues", "unfollowing"],
     ["usa outro microfone", "input"],
-    ["mostra minha pontuação", "grades"],
     ["apaga todas as tomadas", "deleting"]
   ],
   "notes": "Para um leitor nativo: 'a' é a nota lá (a letra), então 'mostra a pentatônica menor' lê A + pentatônica menor, como no inglês; 'nota/notas' ficam na lista do que é seu (notas = avaliações); 'não' vale como negação, não como 'desligado' (usa-se desligado/desativado/off); 'baixar' (download) ficou de fora de propósito porque também é 'baixar o andamento', 'modelo' já cobre 'baixa o modelo'; 'sobre' não é conector para não esconder a seção Sobre. Second reader: added 11 nearMissNone lines (past, complaints, dropped subject, colloquial 'tá rápido demais', 'sem acelerar', 'o andamento acelera sozinho') and 3 nearMissYours (microfone, pontuação, apaga todas as tomadas); none routed, so the table is unchanged. The dozen read as natural."

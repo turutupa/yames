@@ -94,6 +94,10 @@ test.describe("on a phone, the keyboard up", () => {
     await expect(page.locator(`${ROOT} [data-testid=ask-make-graded]`).last()).toBeVisible();
     const go = page.locator(`${ROOT} [data-testid=ask-proposal-go]`).last();
     await expect(go).toHaveText("Add it");
+    // Mock 17: "Hear it" first among the chips (hear1); nothing sounds on Today, so it is offered.
+    const hear = page.locator(`${ROOT} [data-testid=ask-make-variants]`).last().locator(".ask-chip").first();
+    await expect(hear).toHaveAttribute("data-testid", "ask-make-hear");
+    await expect(hear).toHaveText("Hear it");
     await toBottom(page);
     await makeHolds(page, "phone preview");
     await shot(page, "make-preview-phone");

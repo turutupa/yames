@@ -306,9 +306,10 @@ export const FACT_CARDS: readonly FactCardTool[] = [
     "suggest_path",
     [],
     "One Path to try next: not started, nothing it builds on missing; a goal the player set orders it.",
-    // Six characters at most: the cards' share of the choice prompt stood at
-    // 292 of its 300 tokens before this card (c2b2ac).
-    "a Path",
+    // The cards' share stood at 292 of its 300 tokens before this card
+    // (c2b2ac), so it read "a Path"; leg c3d2bd (B12) raised the share to 320
+    // and gave it the words the router needs.
+    "which Path to try next",
     () => true,
     (_a, ctx) => suggestPathCard(ctx.progress, coachStored().goal),
   ),

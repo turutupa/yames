@@ -32,7 +32,58 @@ Last update: 13:10. Delivered: **2b** and **2c** (`STATUS.md`).
 - The owner's four 1k decisions were already built (chip1, rem2, nf1, hd1). The relay's answers to
   session 6 are this session's mso1, inst1, tc3 / tc4 (fatigue), rtx3.
 
-## State (worktree `~/yames-coach-<leg>`; check `git branch --no-merged coach`, `job ls`)
+## WHERE SESSION 7 STOPPED (15:30, at its context limit; NO agent running). This section wins over the table below.
+
+**Merged into `coach` since 2c, each gated on its own branch on the RTX; the combined head `acc74396`
+is being gated there now** (jobs `coach-rtx-df6e6e27-*` for tc4 + inst1, then `coach-rtx-acc74396-*`;
+`gates-rtx.sh --summary acc74396`): **tc4**, **inst1** (+ b, c), **rules1** (+ c, d, e). If they are
+green: the STATUS line for **delivery 2d** is already written as "gates pending": edit it, bundle.
+`done-leg.sh tc4 inst1 rules1`.
+
+**Ready on branches, in the order to merge them** (each `git merge coach` first; they share
+`commands/*.json`, `router.ts`, the parity manifest, `MainWindow.tsx`):
+1. **`coach-c3c`** (c3c + c3cb + c3cc): gated on the RTX at c3adb19b (vitest 52,385). **Prose ships
+   OFF** (`PROSE_ENABLED = false` in `src/coach/ask/model.ts`): the re-read (`c3cb-review.md`) got 25
+   of 40 hand-written rule-breaking answers past the guard. In: the "advice" answer in the choice
+   grammar (frozen), the old unguarded free chat removed from Ask, the pain sentence by rule, true
+   wording. Merge it first. Then leg **c3cd** turns prose on: work list at the top of
+   `progress/c3cc.md` (grammar with no first or second person and no question opener; an ALLOW-list
+   vocabulary; the 40-question run; a fresh reader).
+2. **`coach-c5a1b`** (+ c5a1bb): owes **a short re-read** of `planner.ts` (`withFinisher`,
+   `finisherSlotOf`, `withChosen`'s reserve removed), `finisherPress.ts` and the new sentences
+   (`progress/c5a1bb.md`; it also replaces the planner's plain band block: accepted), then
+   `gates-rtx.sh coach-c5a1b --shards 2 jam-finisher planner today-line jam jam-coach ask-tools
+   ask-typed short-window` (its last RTX run was cancelled). Open: L3 Ask's Undo after a later press,
+   L4 no way to clear a finisher, a deleted jam drops out silently. **The choice context never says
+   which jam is loaded** (both stock models answer "make this my finisher" with the first jam in the
+   list): a prompt line for it changes the frozen prompt: decide before the next training.
+3. **`coach-ho3`** (part 3 of the held-out set) and **`coach-c3d2bd`** (the training data; B12),
+   then `coach-c3d2bt` (the stock table, the selection table, the per-part tabulator). **One red
+   test after they meet**: `trainData.test.ts` "never come near the held-out set": three training
+   records (de-00247, de-00332, zh-CN-00524) sit within distance 3 of part-3 items: a training-side
+   agent drops those three records (it may not see part 3: give it only the ids), and the b1c run's
+   numbers on those three part-3 items are not blind.
+4. **`coach-hear1`** (+ b, c): green on the RTX at 630540bb; owes **a third short read** of
+   `git diff 6b5b37bd coach-hear1 -- src/ipc.ts src/session/hearHold.ts` (a Stop now waits behind a
+   held Start; `HEAR_FREE_CAP_MS` 4.5 s; the floating widget's Play never claims: `progress/hear1c.md`).
+
+**The router.** Selection run on the old prompt (part 1, chain): B1 0.6B 78.7% right tool / 1.6%
+wrong action / 0.07 s; B2 1.7B 81.4% / 1.8% / 0.23 s; neither reaches 90%. **Stock on the new prompt,
+parts 1 + 2**: 4B chain 72.3% / 11.3%; 8B chain 84.3% / 20.8%; no language meets the gate
+(`evals/coach/results/2026-11-21-c3d2b-stock.md` on `coach-c3d2bt`). **Training now**: job
+`coach-c3d2b-b1c-06b-full` (0.6B, the new data, 3 epochs, started 12:53, est 7 to 8 h). When it ends:
+`progress/c3d2bt.md` §5 has the three commands (part 3 only, joined to the pipeline's outcomes;
+write the home path in full). The old 4B selection job #960 runs on the shared lock (`job cancel` is
+refused in this permission mode: let it run out, or the owner cancels it); the lines for `b2c` and
+`ac` on the new data are in `progress/c3d2bd.md` (not submitted: B2 gained 2.7 points for three
+times the latency: submit `b2c` only if b1c misses the gate). Then c3d3.
+
+**Not launched:** pol3b (brief in NEXT-LEGS-s7 plus the lists named in the table's row), c6b (docs).
+**Owed:** the e2e probe on a quiet DGX; `smooth.spec.ts` alone on the DGX after hear1 merges.
+**Watch:** two legs' batches interleaved on the one RTX clone (a gate refuses when the sha moved:
+resubmit); a cancelled RTX job leaves Windows processes (`rtx-job.sh setup procs-stop`).
+
+## State before that (kept for the rows' detail)
 
 | Leg | State | Next |
 |---|---|---|

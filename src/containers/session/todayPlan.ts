@@ -83,7 +83,8 @@ export function roleOf(step: PlanStep): RoleWord {
       }
       return "nextUp";
     case "jam":
-      return step.exerciseId ? "finisher" : "jam";
+      // An Exercise over the band, or the player's own jam made today's finisher (c5a1b).
+      return step.exerciseId || step.jamId ? "finisher" : "jam";
     case "drill":
       return "drill";
     case "metronome":
@@ -144,6 +145,7 @@ const SHORT_REASONS = new Set([
   "edgeFirst",
   "reviewDue",
   "finisher",
+  "finisherJam",
   "placement",
   "testOut",
   "benchmark",

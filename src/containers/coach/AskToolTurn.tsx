@@ -10,14 +10,17 @@
  * everywhere. Theme tokens only; no solid button, no coach colour (that is
  * the glyph's, in the head); text wraps.
  */
-import { memo, useEffect, useState, useSyncExternalStore } from "react";
+import { memo, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { CoachBlocks } from "../../coach/blocks/CoachBlocks";
 import type { CoachAction } from "../../coach/blocks/types";
 import { pinNoteShown, pinRecord, pinsVersion, pinUndoLive, pressPinShape, pressPinUndo, subscribePins, type PinRecord } from "./pinShape";
 import type { SessionPlan } from "../../session/planner";
-import type { ToolChoice } from "../../coach/tools/types";
+import type { ToolArgs, ToolChoice } from "../../coach/tools/types";
+import { exerciseGenerator, makeFrom } from "../../coach/tools/make";
 import { MakeExercisePreview } from "./MakeExercisePreview";
+import { HearItChip } from "./HearItChip";
+import { useExerciseHearContext } from "./exerciseHear";
 import { lineText, stopsKey } from "./toolWords";
 import { NEVER_LIST } from "./neverList";
 import { laterDecidesUndo, noKeyRepeat, notNowProposal, onePress, pressProposal, pressUndo, runAskCall, showMeYours, undoLive, type ToolBody, type UndoState } from "./askTools";
@@ -224,7 +227,7 @@ function ProposalCard({ id, body }: { id: string; body: ToolBody & { kind: "prop
           </button>
         </div>
       ) : null}
-      {open && proposal.preview && proposal.preview.variants.length > 0 && <Choices choices={proposal.preview.variants} testId="ask-make-variants" />}
+      {proposal.preview && <MakeChips args={proposal.args} variants={open ? proposal.preview.variants : []} open={open} />}
       {open ? null : state === "expired" ? (
         <p className="ask-tool-note" data-testid="ask-proposal-expired">{t("coachTools.why.refused.proposal")}</p>
       ) : (
@@ -234,11 +237,32 @@ function ProposalCard({ id, body }: { id: string; body: ToolBody & { kind: "prop
   );
 }
 
+/**
+ * The preview's chips (mock 17): "Hear it" first (hear1), then the variants.
+ * Once the proposal is answered only a preview still sounding keeps its chip,
+ * as "Stop".
+ */
+function MakeChips({ args, variants, open }: { args: ToolArgs; variants: readonly ToolChoice[]; open: boolean }) {
+  const hear = useExerciseHearContext();
+  const made = useMemo(() => {
+    const gen = exerciseGenerator();
+    if (!gen) return null;
+    const m = makeFrom(args, gen);
+    if (!("built" in m)) return null;
+    return { key: gen.recipeKey(m.recipe), source: { exercise: m.built.exercise, bpm: m.built.summary.startBpm } };
+  }, [args]);
+  const chip = made ? hear.chipFor(made.key) : null;
+  const hearChip = made && (open || chip === "stop") ? <HearItChip hearKey={made.key} source={() => made.source} className="ask-chip" testId="ask-make-hear" /> : null;
+  if (variants.length === 0 && (hearChip === null || chip === null)) return null;
+  return <Choices choices={variants} testId="ask-make-variants" lead={hearChip} />;
+}
+
 /** Chips that each make a full call (a "Which one?" choice, a variant, where to go next). */
-function Choices({ choices, testId }: { choices: readonly ToolChoice[]; testId: string }) {
+function Choices({ choices, testId, lead }: { choices: readonly ToolChoice[]; testId: string; lead?: ReactNode }) {
   const { t } = useTranslation();
   return (
     <div className="ask-chips" data-testid={testId}>
+      {lead}
       {choices.map((choice, i) => {
         const words = lineText(t, choice.label);
         return (

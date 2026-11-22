@@ -143,12 +143,23 @@
   "never": {
     "input": ["mikrofon", "mikrofone", "mikrofons", "mikro", "eingang", "eingangs", "eingabe", "zuhören", "hör zu", "hört zu", "anhören"],
     "devices": ["audiogerät", "audiogeräte", "audiogeräten", "audiogeräts", "gerät", "geräte", "geräten", "schnittstelle", "audiointerface", "ausgang", "lautsprecher", "kopfhörer", "soundkarte"],
-    "grading": ["bewertung", "bewerten", "bewertet", "bewerte", "unbewertet", "benotung", "benoten", "benotet"],
+    "grading": ["bewertung", "bewerten", "bewertet", "bewerte", "unbewertet", "benotung", "benoten", "benotet", "benote"],
     "recording": ["aufnahme", "aufnahmen", "aufnehmen", "nimm auf", "aufzeichnen", "aufzeichnung", "aufzeichnungen", "aufgenommen", "record", "recording"],
     "deleting": ["löschen", "lösche", "lösch", "gelöscht", "entfernen", "entferne", "entfern", "entfernt", "wegmachen", "vergiss", "vergessen", "leeren", "leere"],
     "unfollowing": ["entfolgen", "entfolge", "verlasse den pfad", "verlasse pfad", "pfad verlassen", "den pfad verlassen", "abbestellen"],
     "model": ["herunterladen", "lade herunter", "runterladen", "lade runter", "download", "downloaden", "modell", "modelle", "modells", "modellen", "llm", "sprachmodell"],
     "grades": ["noten", "note", "zensur", "zensuren", "punkte", "punktzahl", "ergebnis", "ergebnisse", "bewertungen", "score", "scores", "sauberes tempo"]
+  },
+  "neverActs": ["schalte", "schalt", "abschalten", "ausschalten", "einschalten", "anschalten", "deaktiviere", "deaktivieren", "aktiviere", "aktivieren", "stopp", "stoppe", "stoppen", "hör auf", "pausiere", "überspringe", "überspring", "streiche", "bewerte", "benote", "bewerte mich", "benote mich", "unbewertet", "nicht bewerten", "nicht mehr bewerten", "nicht benoten", "überspringen", "abstellen", "ausmachen", "streichen", "weglassen", "hör auf mit", "aufhören", "stell", "stelle", "ich will nicht", "ich möchte nicht", "hör auf mich zu", "aufhören mich zu", "ausblenden", "verstecke"],
+  "neverChange": ["erhöhe", "erhöh", "senke", "korrigiere", "korrigieren", "bearbeite", "zurücksetzen", "setze zurück", "setz zurück", "gib mir", "erhöhen", "senken", "bearbeiten", "setz", "setze", "mach", "mache", "ändere", "ändern"],
+  "neverWithout": { "before": ["ohne", "keine", "kein", "ich will keine", "ich möchte keine", "will keine", "möchte keine"], "after": ["aus", "ab"] },
+  "gradesRule": {
+    "ambiguous": ["note", "noten", "punkte"],
+    "mine": ["meine", "meinen", "meiner", "mehr", "bessere", "höhere"],
+    "music": ["halbton", "ganzton", "bund", "bünde", "saite", "saiten", "oktave", "übung", "song", "lied", "stück", "akkord", "akkorde", "tonleiter", "griffbrett", "solo", "stimmen", "c", "d", "e", "f", "g", "a", "h", "fis", "cis", "partitur", "takt", "takte", "riff", "länger", "kürzer", "lauter", "leiser", "schluss", "ende", "phrase", "melodie", "lick"],
+    "leads": ["diesen take", "für diesen take", "kannst du", "könntest du", "lass mich spielen", "lass mich"],
+    "setTo": ["auf"],
+    "tail": ["heute", "für diesen take", "diesmal", "dieses mal", "bei diesem take", "für meine takes", "vorerst", "ab jetzt", "mehr", "werden", "nicht"]
   },
   "questions": [
     "warum", "wieso", "weshalb", "weswegen", "was", "wie", "wann", "wo", "wohin", "woher", "wer", "wen", "wem", "wessen",
@@ -209,5 +220,17 @@
       "ges": "Gb"
     },
     "barFrom": ["ab", "vom"]
+  },
+  "finisher": {
+    "this": [
+      "mach diesen jam zu meinem abschluss", "mach diesen jam zum abschluss", "mach diesen jam zu meinem heutigen abschluss", "mach diesen jam zum heutigen abschluss",
+      "mach das zu meinem abschluss", "mach das zum abschluss", "nimm diesen jam zum abschluss", "nimm diesen jam zu meinem abschluss",
+      "setze diesen jam zum abschluss", "schließe mit diesem jam ab", "schließ mit diesem jam ab", "beende mit diesem jam",
+      "beende heute mit diesem jam"
+    ],
+    "named": [
+      "mach # zu meinem abschluss", "mach # zum abschluss", "mach # zum heutigen abschluss", "nimm # zum abschluss",
+      "setze # zum abschluss", "schließe mit dem jam # ab", "beende mit dem jam #", "ende mit dem jam #"
+    ]
   }
 }

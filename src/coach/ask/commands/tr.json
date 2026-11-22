@@ -66,8 +66,8 @@
   "nouns": {
     "tempo": ["tempo", "tempoyu", "hız", "hızı"],
     "path": ["yolunu", "yolu", "yol"],
-    "jam": ["jam", "jamı"],
-    "preset": ["ön ayarı", "ön ayar", "preset"],
+    "jam": ["jam", "jamı", "jami", "jamını", "jamini", "jamımı", "jamimi"],
+    "preset": ["ön ayarını", "ön ayarımı", "ön ayarı", "ön ayar", "preset", "preseti", "presetini", "presetimi"],
     "chord": ["akor", "akoru"],
     "scale": ["gam", "gamı"],
     "exercise": ["alıştırmayı", "alıştırma"],
@@ -138,13 +138,25 @@
   "never": {
     "input": ["mikrofon", "mikrofonu", "mikrofonumu", "mikrofona", "mikrofonlar", "giriş", "girişi", "girişini", "dinle", "dinleme", "dinlemeyi", "dinliyor"],
     "devices": ["ses cihazı", "ses cihazları", "ses cihazım", "ses cihazımı", "ses cihazlarını", "cihaz", "cihazı", "cihazlar", "cihazları", "cihazımı", "çıkış", "çıkışı", "hoparlör", "hoparlörler", "kulaklık", "kulaklığı", "arayüz", "ses kartı"],
-    "grading": ["değerlendirme", "değerlendirmeyi", "değerlendirmeli", "değerlendirilmedi", "değerlendir", "puanlama", "puanlamayı", "puanla", "notlandırma", "notlandırmayı", "notlandır"],
-    "recording": ["kayıt", "kaydı", "kayıtlar", "kayıtları", "kaydet", "kaydetme", "kayda al", "kaydını", "kaydedin", "record", "recording"],
+    "grading": ["değerlendirme", "değerlendirmeyi", "değerlendirmeli", "değerlendirilmedi", "değerlendir", "puanlama", "puanlamayı", "puanla", "notlandırma", "notlandırmayı", "notlandır", "puansız", "notsuz", "puanlanmak"],
+    "recording": ["kayıt", "kaydı", "kayıtlar", "kayıtları", "kaydet", "kaydetme", "kayda al", "kaydını", "kaydedin", "kayda", "record", "recording"],
     "deleting": ["sil", "silin", "silme", "silmeyi", "silmek", "kaldır", "kaldırma", "kaldırmak", "temizle", "temizleme", "temizlemek", "unut", "unutma"],
     "unfollowing": ["takibi bırak", "takipten çık", "takipten çıkar", "yolu bırak", "yoldan çık", "takibi kaldır", "takip etmeyi bırak", "abonelikten çık"],
     "model": ["indir", "i̇ndir", "indirme", "i̇ndirme", "indirmek", "i̇ndirmek", "indirin", "model", "modeli", "modelleri", "llm", "dil modeli"],
-    "grades": ["not", "notlar", "notu", "notlarım", "notlarımı", "puan", "puanlar", "puanları", "puanım", "skor", "skorlar", "temiz tempo"]
+    "grades": ["not", "notlar", "notu", "notlarım", "notlarımı", "puan", "puanlar", "puanları", "puanım", "puanı", "puanımı", "notumu", "skor", "skoru", "skorumu", "skorlar", "temiz tempo"]
   },
+  "neverActs": ["kapat", "kapatın", "devre dışı bırak", "devre dışı bırakın", "durdur", "duraklat", "atla", "iptal et", "beni puanla", "beni notla", "değerlendir", "puanla", "notlandır", "puansız", "notsuz", "istemiyorum", "olmasın", "bırak", "bırakabilir", "beni değerlendirme", "beni puanlama", "verme", "gizle"],
+  "neverChange": ["yükselt", "artır", "azalt", "düşür", "düzelt", "düzeltin", "değiştir", "sıfırla", "sıfırlayın", "temizle", "ver"],
+  "neverWithout": { "after": ["olmadan"] },
+  "gradesRule": {
+    "ambiguous": ["not", "notlar"],
+    "mine": ["daha iyi", "daha yüksek"],
+    "music": ["nota", "notayı", "perde", "tel", "akor", "alıştırma", "şarkı", "oktav", "gam", "solo"],
+    "leads": ["bu denemeyi", "bu deneme"],
+    "setTo": ["yap"],
+    "tail": ["bugün", "bugün için", "bu sefer", "bu kez", "bu denemede", "şimdilik", "artık", "bundan sonra", "çalayım", "çalacağım", "çal", "misin", "mısın", "musun", "müsün"]
+  },
+  "neverNot": ["girişi atla", "girişi geç"],
   "questions": [
     "neden", "niçin", "niye", "ne", "nasıl", "nerede", "nereye", "nereden", "kim", "kimin", "hangi", "hangisi", "kaç", "nedir", "ne zaman",
     "mi", "mı", "mu", "mü"
@@ -187,5 +199,17 @@
       "sixteenths": ["onaltılık notalar", "onaltılık nota", "onaltılıklar", "onaltılık", "on altılık"]
     },
     "fret": ["# perde", "# perdede", "# perdeden", "perde #"]
+  },
+  "finisher": {
+    "this": [
+      "bu jamı kapanışım yap", "bu jamı bugünün kapanışı yap", "bu jamı kapanış yap", "bu jamı kapanış olarak ayarla",
+      "bu jamı kapanışım olarak ayarla", "bu jamı bugünün kapanışı olarak ayarla", "bu jamı bugünün kapanışı olarak seç",
+      "bu jamı kapanış olarak seç", "bu jamla bitir", "bu jamla bugünü bitir", "kapanışı bu jam yap",
+      "bu jamı kapanışım olarak kullan", "bu jam kapanışım olsun"
+    ],
+    "named": [
+      "# jamını kapanışım yap", "# jamını bugünün kapanışı yap", "# jamını kapanış olarak ayarla",
+      "# jamını kapanışım olarak seç", "# jamıyla bitir", "# jamıyla bugünü bitir"
+    ]
   }
 }

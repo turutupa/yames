@@ -50,6 +50,7 @@ const READS = new Set<keyof CoachToolHost>([
   "jamTakeRunning",
   "nudges",
   "loopAsk",
+  "finisherToday",
 ]);
 
 export function fakeHost(

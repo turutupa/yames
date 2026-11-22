@@ -35,7 +35,13 @@
       "makeExercise": "{{what}} ajouté à Mes exercices.",
       "makeExerciseAdding": "Ajout de {{what}} à Mes exercices…",
       "undoMakeExercise": "Retiré de Mes exercices.",
-      "undoMakeExerciseDoing": "Retrait de l'exercice de Mes exercices…"
+      "undoMakeExerciseDoing": "Retrait de l'exercice de Mes exercices…",
+      "makeFinisher": "{{jam}} est le final d'aujourd'hui : la dernière partie de ta séance, non noté.",
+      "makeFinisherShort": "{{jam}} est le final d'aujourd'hui. Aujourd'hui dure {{minutes}} minutes, et un final arrive à {{slot}} : choisis {{slot}} minutes pour le jouer.",
+      "makeFinisherNoSlot": "{{jam}} est le final d'aujourd'hui. Le plan d'aujourd'hui ne se termine pas avec le groupe, et un final ne prend que la place du groupe : jamais une révision, une poussée de tempo ou un exercice que tu as ajouté.",
+      "makeFinisherDoing": "{{jam}} devient le final d'aujourd'hui…",
+      "undoMakeFinisher": "Le final d'aujourd'hui est revenu comme avant.",
+      "undoMakeFinisherDoing": "Le final d'aujourd'hui est remis comme avant…"
     },
     "propose": {
       "goTo": "Ouvrir {{screen}} ?",
@@ -68,7 +74,14 @@
       "setGoal": "Garder ceci comme objectif : « {{to}} »",
       "setGoalFrom": "Changer ton objectif de « {{from}} » en « {{to}} »",
       "makeExercise": "Ajoute-le à Mes exercices",
-      "undoMakeExercise": "Retire-le de Mes exercices"
+      "undoMakeExercise": "Retire-le de Mes exercices",
+      "makeFinisher": "Fais de {{jam}} le final d'aujourd'hui : la dernière partie de la séance d'aujourd'hui, non noté",
+      "makeFinisherReplaces": "Fais de {{jam}} le final d'aujourd'hui à la place de {{before}} : la dernière partie de la séance d'aujourd'hui, non noté",
+      "makeFinisherShort": "Fais de {{jam}} le final d'aujourd'hui : non noté, et il arrive à {{slot}} minutes (aujourd'hui : {{minutes}})",
+      "makeFinisherShortReplaces": "Fais de {{jam}} le final d'aujourd'hui à la place de {{before}} : non noté, et il arrive à {{slot}} minutes (aujourd'hui : {{minutes}})",
+      "makeFinisherNoSlot": "Fais de {{jam}} le final d'aujourd'hui : non noté, et il se joue quand le plan se termine avec le groupe (celui d'aujourd'hui non)",
+      "makeFinisherNoSlotReplaces": "Fais de {{jam}} le final d'aujourd'hui à la place de {{before}} : non noté, et il se joue quand le plan se termine avec le groupe (celui d'aujourd'hui non)",
+      "undoMakeFinisher": "Remets le final d'aujourd'hui comme avant"
     },
     "stops": {
       "click": "Le clic s'arrête.",
@@ -110,8 +123,10 @@
       "twoClicks": "Deux clics par temps",
       "oneClick": "Un clic par temps",
       "openSettings": "Réglages · {{section}}",
-      "showBars": "Montrer les mesures {{from}} à {{to}}"
+      "showBars": "Montrer les mesures {{from}} à {{to}}",
+      "makeFinisher": "En faire mon final"
     },
+    "finisherTag": "Final d'aujourd'hui",
     "verb": {
       "start": "Lancer",
       "play": "Jouer",
@@ -222,6 +237,19 @@
         },
         "tooManyNotes_many": "Un passage demande {{count}} mesures.",
         "tooFewNotes_many": "Il y a trop peu de notes pour autant de mesures : elles remplissent {{count}} mesures."
+      },
+      "finisher": {
+        "noJam": "Dis quel jam, ou ouvre-en d'abord un dans Jam.",
+        "draft": "Enregistre d'abord ce jam.",
+        "unsaved": "Enregistre d'abord tes modifications de ce jam.",
+        "already": "{{jam}} est déjà le final d'aujourd'hui.",
+        "unreadable": "Le final d'aujourd'hui n'a pas pu être lu, donc rien n'a été changé.",
+        "failed": "Le final d'aujourd'hui n'a pas pu être enregistré à l'instant, donc rien n'a été changé.",
+        "undo": {
+          "gone": "Le final d'aujourd'hui a changé depuis, donc il est laissé tel quel.",
+          "unreadable": "Le final d'aujourd'hui n'a pas pu être lu, donc rien n'a été remis.",
+          "failed": "Le final d'aujourd'hui n'a pas pu être enregistré à l'instant, donc il reste tel quel."
+        }
       }
     },
     "yours": {
@@ -306,6 +334,8 @@
       "notesLabel": "{{n}} notes, cases {{from}} à {{to}}",
       "openPaths": "Ouvrir Parcours",
       "undoLeft": "L'annulation a pris fin quand tu as quitté l'écran où cela a été ajouté. Pour le retirer, utilise Retirer dans Mes exercices, sous Parcours.",
+      "hearIt": "L'écouter",
+      "hearStop": "Arrêter",
       "chip": {
         "fret": "Case {{fret}}",
         "bars": "{{count}} mesure",

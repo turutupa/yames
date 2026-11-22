@@ -35,7 +35,13 @@
       "makeExercise": "{{what}}을(를) 내 과제에 추가했어요.",
       "makeExerciseAdding": "{{what}}을(를) 내 과제에 추가하는 중…",
       "undoMakeExercise": "내 과제에서 뺐어요.",
-      "undoMakeExerciseDoing": "내 과제에서 빼는 중…"
+      "undoMakeExerciseDoing": "내 과제에서 빼는 중…",
+      "makeFinisher": "{{jam}}을(를) 오늘의 마무리로 정했어요: 세션의 마지막 파트, 채점 없음.",
+      "makeFinisherShort": "{{jam}}을(를) 오늘의 마무리로 정했어요. 오늘은 {{minutes}}분이고, 마무리는 {{slot}}분일 때 들어가요: 연주하려면 {{slot}}분을 선택하세요.",
+      "makeFinisherNoSlot": "{{jam}}을(를) 오늘의 마무리로 정했어요. 오늘 계획은 밴드로 끝나지 않고, 마무리는 밴드 자리만 대신해요: 복습, 템포 올리기, 내가 추가한 과제 자리는 대신하지 않아요.",
+      "makeFinisherDoing": "{{jam}}을(를) 오늘의 마무리로 정하는 중…",
+      "undoMakeFinisher": "오늘의 마무리를 원래대로 되돌렸어요.",
+      "undoMakeFinisherDoing": "오늘의 마무리를 되돌리는 중…"
     },
     "propose": {
       "goTo": "{{screen}}을(를) 열까요?",
@@ -68,7 +74,14 @@
       "setGoal": "이것을 목표로 저장: “{{to}}”",
       "setGoalFrom": "목표를 “{{from}}”에서 “{{to}}”(으)로 변경",
       "makeExercise": "내 과제에 추가",
-      "undoMakeExercise": "내 과제에서 빼기"
+      "undoMakeExercise": "내 과제에서 빼기",
+      "makeFinisher": "{{jam}}을(를) 오늘의 마무리로 정하기: 오늘 세션의 마지막 파트, 채점 없음",
+      "makeFinisherReplaces": "{{before}} 대신 {{jam}}을(를) 오늘의 마무리로 정하기: 오늘 세션의 마지막 파트, 채점 없음",
+      "makeFinisherShort": "{{jam}}을(를) 오늘의 마무리로 정하기: 채점 없음, {{slot}}분에 들어감 (오늘은 {{minutes}}분)",
+      "makeFinisherShortReplaces": "{{before}} 대신 {{jam}}을(를) 오늘의 마무리로 정하기: 채점 없음, {{slot}}분에 들어감 (오늘은 {{minutes}}분)",
+      "makeFinisherNoSlot": "{{jam}}을(를) 오늘의 마무리로 정하기: 채점 없음, 계획이 밴드로 끝날 때 연주함 (오늘 계획은 아님)",
+      "makeFinisherNoSlotReplaces": "{{before}} 대신 {{jam}}을(를) 오늘의 마무리로 정하기: 채점 없음, 계획이 밴드로 끝날 때 연주함 (오늘 계획은 아님)",
+      "undoMakeFinisher": "오늘의 마무리를 원래대로 되돌리기"
     },
     "stops": {
       "click": "클릭이 멈춰요.",
@@ -110,8 +123,10 @@
       "twoClicks": "한 박에 클릭 두 번",
       "oneClick": "한 박에 클릭 한 번",
       "openSettings": "설정 · {{section}} 열기",
-      "showBars": "{{from}}~{{to}}마디 보기"
+      "showBars": "{{from}}~{{to}}마디 보기",
+      "makeFinisher": "이걸 내 마무리로 정하기"
     },
+    "finisherTag": "오늘의 마무리",
     "verb": {
       "start": "시작",
       "play": "재생",
@@ -220,6 +235,19 @@
           "unreadable": "내 과제를 지금 읽지 못해서 아무것도 빼지 않았어요.",
           "failed": "내 과제를 지금 저장하지 못해서 그대로 남아 있어요."
         }
+      },
+      "finisher": {
+        "noJam": "어떤 잼인지 말해 주거나, 먼저 잼에서 하나를 열어 주세요.",
+        "draft": "먼저 이 잼을 저장해 주세요.",
+        "unsaved": "먼저 이 잼의 변경 사항을 저장해 주세요.",
+        "already": "{{jam}}은(는) 이미 오늘의 마무리예요.",
+        "unreadable": "오늘의 마무리를 읽지 못해서 아무것도 바꾸지 않았어요.",
+        "failed": "오늘의 마무리를 지금 저장하지 못해서 아무것도 바꾸지 않았어요.",
+        "undo": {
+          "gone": "오늘의 마무리가 그사이 바뀌어서 그대로 뒀어요.",
+          "unreadable": "오늘의 마무리를 읽지 못해서 아무것도 되돌리지 않았어요.",
+          "failed": "오늘의 마무리를 지금 저장하지 못해서 그대로 남아 있어요."
+        }
       }
     },
     "yours": {
@@ -304,6 +332,8 @@
       "notesLabel": "{{n}}개 음, {{from}}~{{to}}프렛",
       "openPaths": "코스 열기",
       "undoLeft": "실행 취소는 이것을 추가한 화면을 떠나면서 끝났어요. 빼려면 코스의 내 과제에서 삭제를 사용하세요.",
+      "hearIt": "들어 보기",
+      "hearStop": "정지",
       "chip": {
         "fret": "{{fret}}프렛",
         "bars": "{{count}}마디",

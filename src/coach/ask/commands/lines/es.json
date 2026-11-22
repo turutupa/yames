@@ -36,6 +36,8 @@
     { "id": "followPath", "text": "sigue la ruta blues", "args": { "path": "blues" } }
   ],
   "nearMissNone": [
+    "muéstrame mi puntaje",
+    "muestra mis notas",
     "¿por qué llegué tarde?",
     "por qué llegué tarde a 80",
     "qué es una pentatónica menor",
@@ -82,11 +84,9 @@
     ["activa el micrófono", "input"],
     ["cambia mi dispositivo de audio", "devices"],
     ["evalúame", "grading"],
-    ["muestra mis notas", "grades"],
     ["descarga el modelo", "model"],
     ["deja de seguir blues", "unfollowing"],
     ["usa otro micro", "input"],
-    ["muéstrame mi puntaje", "grades"],
     ["borra todas las tomas", "deleting"]
   ],
   "notes": "Un lector nativo: 'a pentatónica menor' es la raíz A (la letra) y no lleva artículo porque el router lee la nota primero; 'nota/notas' está en la lista de lo que es tuyo (notas = calificaciones); 'no' no vale como 'desactivado' (se lee como negación), se usa 'desactivado/apagado/off'. Second reader: added 15 nearMissNone lines (past, complaints, dropped subject, no accents, 'sin acelerar', 'el tempo acelera solo') and 3 nearMissYours (micro, puntaje, borra todas las tomas); none routed, so the table is unchanged. The dozen read as natural."

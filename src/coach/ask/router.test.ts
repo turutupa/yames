@@ -138,9 +138,12 @@ const NEAR_MISSES_YOURS: ReadonlyArray<[string, string]> = [
   ["open the devices settings", "devices"],
   ["grade me", "grading"],
   ["stop grading", "grading"],
-  ["open grading settings", "grading"],
-  ["show my grades", "grades"],
-  ["set my score to 100", "grades"],
+  // Leg rules1e: "open grading settings" and "set my score to 100" are more than the request (a settings
+  // screen; an ambiguous word with a change verb): they pass on now. The bare requests stay.
+  ["turn grading off", "grading"],
+  // Leg rules1d: "show my grades" asks to see them, not to change them: it passes on now (review rules1c L2).
+  ["hide my grades", "grades"],
+  ["turn off my score", "grades"],
   ["download the model", "model"],
   ["load the qwen model", "model"],
   ["unfollow blues", "unfollowing"],
@@ -166,15 +169,24 @@ describe("the near-miss table: a wrong action is the failure that matters", () =
   });
 
   it("every never-list word of the table, alone and after each verb, is 'yours' (or not a command), never a call", () => {
+    // Grades and grading are asked ABOUT as well (leg rules1): alone, or after "explain", they are not a request.
+    const askedAbout = new Set(["grades", "grading"]);
+    const acted = (text: string): boolean => (EN.neverActs ?? []).some((a) => ` ${text} `.includes(` ${a} `));
     for (const [item, words] of Object.entries(EN.never)) {
       for (const word of words) {
-        expect(route(word), word).toEqual({ kind: "yours", item });
-        for (const verbs of Object.values(EN.verbs)) {
+        expect(route(word), word).toEqual(askedAbout.has(item) && !acted(word) ? { kind: "none" } : { kind: "yours", item });
+        for (const [verbId, verbs] of Object.entries(EN.verbs)) {
           for (const verb of verbs) {
             const text = `${verb} ${word}`;
             // "slow it down record": "it" makes it a sentence, not a command; either is no call.
-            const expected = EN.notCommand.some((w) => ` ${verb} `.includes(` ${w} `)) ? "none" : "yours";
-            expect(route(text, facts.beat).kind, text).toBe(expected);
+            const sentence = EN.notCommand.some((w) => ` ${verb} `.includes(` ${w} `));
+            // A grades / grading line with an act word asks whatever its shape (rules1b): "slow it down ungraded".
+            const asks = askedAbout.has(item) && acted(text);
+            const expected = !asks && (sentence || (askedAbout.has(item) && verbId === "explain" && !acted(word))) ? "none" : "yours";
+            // Leg rules1d: a grades word after any verb is narrow now ("play the score", "show my grades" pass
+            // on); `router.never.test.ts` holds the requests. Never a call either way.
+            if (askedAbout.has(item)) expect(["none", "yours"], text).toContain(route(text, facts.beat).kind);
+            else expect(route(text, facts.beat).kind, text).toBe(expected);
           }
         }
       }
@@ -244,6 +256,8 @@ const COMMANDS: ReadonlyArray<[string, keyof typeof facts, string, ToolArgs]> = 
   ["focus on the mix", "today", "set_focus", {}],
   ["load jam slow blues", "today", "load_jam", { jam: "slow blues" }],
   ["load the warm up preset", "beat", "load_preset", { preset: "warm up" }],
+  ["make this my finisher", "jam", "make_finisher", {}],
+  ["make slow blues my finisher", "today", "make_finisher", { jam: "slow blues" }],
   ["2 clicks per beat", "beat", "click_subdivision", { subdivision: 2 }],
   ["theme velvet", "today", "set_setting", { key: "theme", value: "velvet" }],
   ["set count in on", "beat", "set_setting", { key: "countIn", value: "on" }],

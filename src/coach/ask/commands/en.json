@@ -134,12 +134,24 @@
   "never": {
     "input": ["microphone", "mic", "input", "listen", "listening"],
     "devices": ["audio device", "devices", "device", "interface", "output", "speakers", "headphones"],
-    "grading": ["grading", "graded", "ungraded", "grade me"],
+    "grading": ["grading", "graded", "ungraded", "grade me", "scoring", "scored", "unscored", "score me", "mark me"],
     "recording": ["recordings", "recording", "record"],
     "deleting": ["delete", "remove", "erase", "clear", "forget", "wipe"],
     "unfollowing": ["unfollow", "unsubscribe", "stop following", "leave the path", "leave path", "quit path"],
     "model": ["download", "model", "llm"],
     "grades": ["grades", "grade", "scores", "score", "clean tempo"]
+  },
+  "neverActs": ["turn off", "turn on", "switch off", "switch on", "disable", "enable", "stop", "pause", "skip", "hide", "cancel", "grade me", "score me", "mark me", "ungraded", "don't want", "dont want", "don't grade", "dont grade", "don't score", "dont score", "i don't want", "i dont want", "i do not want", "i don't want to be", "i dont want to be", "don't want to be", "dont want to be"],
+  "neverChange": ["raise", "lower", "increase", "decrease", "bump", "fix", "edit", "adjust", "correct", "reset", "clear", "undo", "give me", "change", "set", "make"],
+  "neverWithout": { "before": ["no", "no more", "without", "i don't want", "i dont want", "i do not want"], "after": ["off"] },
+  "gradesRule": {
+    "ambiguous": ["grades", "grade", "scores", "score"],
+    "mine": ["my", "higher", "better"],
+    "music": ["exercise", "song", "piece", "tab", "chord", "chords", "fret", "string", "semitone", "half step", "whole step", "octave", "bar", "bars", "solo", "scale", "riff", "lick", "note", "notes", "key", "sheet"],
+    "leads": ["can you", "could you", "would you", "will you", "let me play", "let me", "for this take", "this take", "play this one", "play this take", "play"],
+    "openers": ["turn", "switch"],
+    "setTo": ["to"],
+    "tail": ["today", "this time", "for this take", "this take", "for my takes", "my takes", "for this one", "on this one", "this one", "this", "take", "for now", "from now on", "anymore", "any more", "for", "pls", "thx"]
   },
   "questions": [
     "why", "what", "what's", "whats", "how", "when", "where", "who", "which", "whose",
@@ -190,5 +202,17 @@
       "rootAfter": ["an", "the", "in"],
       "rootBefore": ["minor pentatonic", "major pentatonic", "minor 7", "minor seventh", "major 7", "major seventh", "minor blues"]
     }
+  },
+  "finisher": {
+    "this": [
+      "make this my finisher", "make this jam my finisher", "make this the finisher", "make this jam the finisher",
+      "make this today's finisher", "make this jam today's finisher", "use this as my finisher", "use this jam as my finisher",
+      "use this as the finisher", "set this as my finisher", "set this jam as my finisher", "finish with this jam",
+      "finish on this jam", "finish with this", "finish on this"
+    ],
+    "named": [
+      "make # my finisher", "make # the finisher", "make # today's finisher", "use # as my finisher",
+      "use # as the finisher", "set # as my finisher", "finish with the jam #", "finish on the jam #"
+    ]
   }
 }

@@ -109,6 +109,58 @@ export type CommandTable = {
   positions: Partial<WordsOf<string>>;
   /** The never-list: these words are answered "that one is yours", never with a call. */
   never: WordsOf<NeverItem>;
+  /**
+   * Optional (leg rules1). The off acts that, with a grades or grading word
+   * and nothing else, make a line a request about them: off, stop, skip,
+   * "don't want", "grade me" ("turn off grading", "grading off"). Read by the
+   * grades rule's shape (a), see `gradesRule`.
+   */
+  neverActs?: Words;
+  /**
+   * Optional (leg rules1c, narrowed in rules1e). The change verbs of shape
+   * (b): raise, lower, reset, set, change, "give me". Never an "improve" verb
+   * ("improve my score" asks for help, in every language).
+   */
+  neverChange?: Words;
+  /**
+   * Optional (leg rules1c). "Without" and "no": `before` the word ("sin nota",
+   * "без оценки"), `after` it (Turkish "puanlama olmadan", Korean "채점 없이",
+   * English "grading off"), in shape (a) only.
+   */
+  neverWithout?: { before?: Words; after?: Words };
+  /**
+   * Optional (leg rules1d, shapes since rules1e). The never-list's rule for
+   * grades and grading refuses a line only when, after `leads`, the whole of
+   * it is (a) an off act (`neverActs`, `neverWithout`) and the word, or (b) a
+   * change verb (`neverChange`) and a word not in `ambiguous`; only `fillers`
+   * and `mine` between them and only `tail`, polite and filler words around.
+   * A word of `ambiguous` (a note of music, sheet music, points, a level)
+   * counts in (a) only, with one of `mine` beside it or nothing at all.
+   */
+  gradesRule?: {
+    ambiguous?: Words;
+    mine?: Words;
+    /** Words that make an ambiguous grades word a note of music ("raise my note a half step"; `neverItem`). */
+    music?: Words;
+    /** Skipped before the request: a take ("esta toma"), "can you", "let me play". */
+    leads?: Words;
+    /** What may open a line an act after the word closes: en "turn" ("turn grading off"). */
+    openers?: Words;
+    /** The words a number for a grade comes with in shape (b): "to", "auf", "にして", "yap". */
+    setTo?: Words;
+    /** Time and take words that may come before or after the request ("today", "for this take", "anymore"). */
+    tail?: Words;
+    /** Elided articles and pronouns split off a word's start before matching (fr, it: "l'", "d'"). */
+    elision?: Words;
+    /** Phrases whose grades word names no grade (vi "điểm yếu", a weak point). */
+    not?: Words;
+  };
+  /**
+   * Optional (leg rules1d). Phrases that hold a never-list word and mean
+   * something else: the word inside one names no never item (ja "クリックを消"
+   * turns the click off, vi "bỏ qua" skips, tr "girişi atla" skips the intro).
+   */
+  neverNot?: Words;
   /** A text that starts with one of these (contains one, without spaces) is a question, not a command. */
   questions: Words;
   /** A text that contains one of these is about something, not a command ("I", "it", "later", "not"). */
@@ -123,7 +175,40 @@ export type CommandTable = {
    * is a number and `units.bar`. Without this group a language types no recipe.
    */
   recipe?: RecipeWords;
+  /**
+   * Optional (leg c5a1b). `make_finisher`'s lines, each read as the whole line
+   * (after the polite words, the questions, the not-a-command words and the
+   * never-list, as every command): `this`, the jam on screen ("make this my
+   * finisher"); `named`, a jam by name, `#` standing for the name ("make # my
+   * finisher"). A table without it types no finisher.
+   */
+  finisher?: FinisherWords;
 };
+
+/** `make_finisher`'s lines (leg c5a1b). */
+export type FinisherWords = { this?: Words; named?: Words };
+
+/** What is wrong with a table's finisher lines (leg c5a1b). */
+function finisherProblems(table: CommandTable): string[] {
+  const finisher = table.finisher;
+  if (finisher === undefined) return [];
+  const problems: string[] = [];
+  for (const group of ["this", "named"] as const) {
+    const words: unknown = finisher[group];
+    if (words === undefined) continue;
+    if (!Array.isArray(words) || words.length === 0) {
+      problems.push(`finisher.${group} is an empty list`);
+      continue;
+    }
+    for (const word of words) {
+      if (typeof word !== "string" || phraseKey(word) === "") problems.push(`finisher.${group} has an empty word`);
+      else if (word !== phraseKey(word)) problems.push(`finisher.${group}: "${word}" is not written in lower case with single spaces`);
+      else if (group === "named" && word.split("#").length !== 2) problems.push(`finisher.named: "${word}" does not have exactly one #`);
+      else if (group === "this" && word.includes("#")) problems.push(`finisher.this: "${word}" has a #`);
+    }
+  }
+  return problems;
+}
 
 /** `make_exercise`'s recipe words (leg t2c). Ids are `make.ts`'s closed sets. */
 export type RecipeWords = {
@@ -252,6 +337,14 @@ function lists(table: CommandTable): Array<[string, Words]> {
     }
   }
   out.push(["questions", table.questions], ["notCommand", table.notCommand], ["polite", table.polite], ["fillers", table.fillers]);
+  if (table.neverActs !== undefined) out.push(["neverActs", table.neverActs]);
+  if (table.neverChange !== undefined) out.push(["neverChange", table.neverChange]);
+  for (const side of ["before", "after"] as const) {
+    const words = table.neverWithout?.[side];
+    if (words !== undefined) out.push([`neverWithout.${side}`, words]);
+  }
+  for (const [id, words] of Object.entries(table.gradesRule ?? {})) if (words) out.push([`gradesRule.${id}`, words]);
+  if (table.neverNot !== undefined) out.push(["neverNot", table.neverNot]);
   for (const [id, words] of Object.entries(table.ordinalPlaces ?? {})) if (words) out.push([`ordinalPlaces.${id}`, words]);
   return out;
 }
@@ -315,6 +408,10 @@ export function validateCommandTable(table: CommandTable): string[] {
       else if (word !== phraseKey(word)) problems.push(`${where}: "${word}" is not written in lower case with single spaces`);
     }
   }
+  // An ambiguous grades word is one of the grades or grading words; anything else in the list would never be read.
+  for (const word of table.gradesRule?.ambiguous ?? []) {
+    if (![...(table.never.grades ?? []), ...(table.never.grading ?? [])].includes(word)) problems.push(`gradesRule.ambiguous: "${word}" is not one of never.grades or never.grading`);
+  }
 
   // No phrase under two verbs.
   const verbOf = new Map<string, string>();
@@ -347,6 +444,7 @@ export function validateCommandTable(table: CommandTable): string[] {
     if (!Number.isInteger(n) || n < 1) problems.push(`ordinals.${word} is not a whole number from 1`);
   }
   problems.push(...recipeProblems(table));
+  problems.push(...finisherProblems(table));
   // An article read as one is passed over only as a filler: without it the whole line fails (review t2cb, LOW 5).
   const fillers = new Set((Array.isArray(table.fillers) ? table.fillers : []).map((w) => phraseKey(String(w))));
   const articleWords: unknown = table.recipe?.article?.words;
