@@ -6,7 +6,7 @@
  */
 import { coachAsk, type CoachAskRequest } from "../../../ipc";
 import { workerBusy } from "../../workerActivity";
-import { noteRelevanceOutcome, readRelevance, type RelevanceVerdict } from "./relevance";
+import { noteRelevanceOutcome, readRelevance, relevanceRecordEpoch, type RelevanceVerdict } from "./relevance";
 
 export type RelevanceResult = { verdict: RelevanceVerdict; status: string };
 
@@ -17,16 +17,19 @@ export type RelevanceResult = { verdict: RelevanceVerdict; status: string };
  * a queue, not a slow model.
  */
 export async function askRelevance(request: CoachAskRequest): Promise<RelevanceResult> {
-  const busy = workerBusy();
+  // Busy when it was sent or when it lands (review adv10 finding 4: a load started meanwhile);
+  // an outcome under an older record (a load or an unload came between) is not counted.
+  const busyAtSend = workerBusy();
+  const epoch = relevanceRecordEpoch();
   try {
     const outcome = await coachAsk(request);
     const totalMs = outcome.status === "answered" || outcome.status === "truncated" ? outcome.totalMs : null;
-    noteRelevanceOutcome(outcome.status, totalMs, request.deadlineMs, busy);
+    noteRelevanceOutcome(outcome.status, totalMs, request.deadlineMs, busyAtSend || workerBusy(), epoch);
     return { verdict: readRelevance(outcome), status: outcome.status };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const status = message === "coach_ask_timeout" ? "timedOut" : "error";
-    noteRelevanceOutcome(status, null, request.deadlineMs, busy);
+    noteRelevanceOutcome(status, null, request.deadlineMs, busyAtSend || workerBusy(), epoch);
     return { verdict: "none", status };
   }
 }

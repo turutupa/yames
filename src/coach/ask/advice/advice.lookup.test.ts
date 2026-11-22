@@ -877,6 +877,9 @@ describe("adv10: a contrast after the cue, the picking cue at a part, \"never\" 
     "my bridge rattles when i strum hard",
     "the pickups rattle when i dig in hard",
     "something in the body rattles when I pick hard",
+    // Review adv10 finding 3: a part named anywhere keeps it hardware, a string named beside it or not.
+    "my bridge rattles when i strum hard on the low e",
+    "the pickups rattle when i dig in hard on the low strings",
     // Finding 4's other side: "never" before on / when / with, or over the hands' own action.
     "the b string buzzes when I play open, never when I fret it",
     "the g string buzzes and i never press hard",
@@ -898,7 +901,12 @@ describe("adv10: a contrast after the cue, the picking cue at a part, \"never\" 
     // Finding 3's other side: picking or strumming hard on a string is the hands.
     "the low e buzzes when I pick hard",
     "the g string rattles when I strum too hard",
-    "my bridge rattles when i strum hard on the low e",
+    // Review adv10 finding 1: a fretting word before the contrast that is no remedy tried still ranks.
+    "i practice my chords every day but they still buzz",
+    "my chords sound bad and still buzz",
+    "my barre chord buzzes and moving my thumb did not help what else can i try",
+    // Review adv10 finding 2: "never ... enough" is the player's own diagnosis.
+    "i never press hard enough so the g string buzzes",
   ];
   for (const q of ADVICE) it(`"${q}" reaches the ranking`, () => expect(adviceRefuses(q)).toBe(false));
 });

@@ -34,6 +34,23 @@ under `src-tauri/`. Logs: `/tmp/coach-adv10/`.
    honest line.
 5. The development sets before and after: below.
 
+## The read (`/tmp/coach-orch/s12/adv10-review.md`, MERGE AFTER 1) and the fixes
+
+| finding | the fix | its test |
+|---|---|---|
+| 1 MEDIUM: any fretting word before the contrast refused ("i practice my chords every day but they still buzz") | `REMEDY_TRIED`: only a remedy tried before the contrast (press, squeeze, grip, push, harder, closer, behind the fret, moved my finger, right place) | the three questions the read named rank; the ten contrast refusals still refused |
+| 2 LOW: "i never press hard enough so the g string buzzes" refused | "never" with the hands' verb keeps its span when it holds "enough" | ranks |
+| 3 LOW: a part named beside a string ("my bridge rattles when i strum hard on the low e") ranked | the pick cue only when a string is named and no part is | moved to refused, with "the pickups rattle when i dig in hard on the low strings" |
+| 4 LOW: a check in flight across a load counted against the new model | `relevanceRecordEpoch()`: an outcome under an older record is dropped; busy is read when the check is sent and when it lands | `relevance.test.ts` (a timeout and a slow answer across a load say nothing) and `askAdviceCheck.test.ts` (a swap mid-check: the new model's first timeout is one, the next question is checked) |
+| E: a new unmarked caller would go unnoticed | `src/coach/workerActivity.test.ts`: every `coachGenerate` / `loadCoachModel` / `unloadCoachModel` call in `src/` (not tests, not `ipc*.ts`) sits inside `workerJob` | it |
+| 5 (an owner decision): under `required` no advice for about 23 to 30 s after every Stop (the report and summary keep the worker busy; each question waits 2 s, then the honest line) | **not changed**: named for the owner. The options the read gives: accept it; say the honest line at once without sending while busy; a longer deadline for a busy check (changes what is sent) | - |
+
+Notes kept: `check:dist-advice` does not build first and is not in `build` or CI (a stale `dist/` passes);
+the 15 s window also excuses idle timeouts after a 3 s tip (it only ever keeps the check on).
+
+After the fixes the development sets are still unchanged: `coach-adv10-items2`, 0 of 1,086 questions
+moved (so every check below is the same request as before; the model rows stand).
+
 ## The development sets, the whole pipeline (the lookup, then the check), before (7ea2dafd) and after (f5c6725f)
 
 `node scripts/advice-relevance-eval.mjs run --sets en,en-2,...,en-10` (GB10, CUDA, `YAMES_LLM_GPU_LAYERS=99`,
@@ -75,3 +92,13 @@ refitted here (no lookup change may target them now: they are what the fresh set
 - Layout: `coach-adv10-layout1`, `ask-help.spec.ts` + `ask.spec.ts` + `ask-tools.spec.ts`: 52 passed.
 - Build: `coach-adv10-build1` exit 0; `npm run check:dist-advice` 259 files, no hit; the same script
   against a stand-in `advice.ts` with the switch on (`--advice-ts`): "ships on purpose", exit 0.
+- After the read's fixes: tsc `coach-adv10-tsc3` exit 0; vitest `coach-adv10-vt2` (the 20 files: 750
+  passed, 9 skipped; the new `workerActivity.test.ts` failed to load on `import.meta.url`, fixed) and
+  `coach-adv10-vt3` (`workerActivity.test.ts`, 1 passed); build and both states of `check:dist-advice`
+  `coach-adv10-build2` exit 0. Layout not re-run: the fixes touch no screen.
+
+## The freeze
+
+The commit after this section's is the freeze: nothing in `lookup.ts`, `text/en.json` (the entries and
+the headings), `relevance.ts`'s prompt, grammar or deadline changes after it. The fresh set `en-11` is
+written by a helper started after it, then measured once.

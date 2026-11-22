@@ -26,6 +26,7 @@ import {
   relevanceMay,
   relevanceMedianMs,
   relevanceOff,
+  relevanceRecordEpoch,
   relevanceRequest,
   tierMayCheck,
 } from "./relevance";
@@ -270,6 +271,20 @@ describe("the run's record does not read a busy worker as a slow one (leg adv10,
     // A new record: one timeout is not two.
     noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);
     expect(relevanceOff()).toBe(false);
+  });
+
+  it("a check sent before a load and landing after it says nothing about the new model (review adv10 finding 4)", async () => {
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);
+    const sentUnder = relevanceRecordEpoch();
+    await workerJob("load", Promise.resolve(true));
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS, false, sentUnder);
+    noteRelevanceOutcome("answered", 1_900, RELEVANCE_DEADLINE_MS, false, sentUnder);
+    expect(relevanceMedianMs()).toBeNull();
+    // The new model's own first timeout is one, not two.
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS, false, relevanceRecordEpoch());
+    expect(relevanceOff()).toBe(false);
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS, false, relevanceRecordEpoch());
+    expect(relevanceOff()).toBe(true);
   });
 
   it(`"off" expires after ${RELEVANCE_OFF_EXPIRY_MS / 60_000} minutes: the next question is checked again`, () => {

@@ -283,6 +283,8 @@ let checkTimes: number[] = [];
 let timeoutsInARow = 0;
 let checkOff = false;
 let checkOffAt = 0;
+/** Which record this is: a check sent under an older one says nothing about this one (review adv10 finding 4). */
+let recordEpoch = 0;
 
 /** A new record: no times, no timeouts, not off. */
 function resetRecord(): void {
@@ -290,6 +292,12 @@ function resetRecord(): void {
   timeoutsInARow = 0;
   checkOff = false;
   checkOffAt = 0;
+  recordEpoch += 1;
+}
+
+/** The record a check is sent under; pass it back to `noteRelevanceOutcome`. */
+export function relevanceRecordEpoch(): number {
+  return recordEpoch;
 }
 
 // A load or an unload: the model the record measured may not be the resident one any more.
@@ -300,9 +308,18 @@ onWorkerModelChange(resetRecord);
  * a `timedOut` at the full deadline on an idle worker counts toward the run of
  * timeouts (one cut short by the model's own turn does not: it had less time;
  * one sent while the worker was `busy` does not: it waited in the queue);
- * everything else (Stop, `noModel`, an error) says nothing about speed.
+ * everything else (Stop, `noModel`, an error) says nothing about speed. An
+ * outcome of a check sent under an older record (`epoch`: a load or an unload
+ * came between) is dropped: it measured another model, or a swap.
  */
-export function noteRelevanceOutcome(status: string, totalMs: number | null, deadlineMs: number = RELEVANCE_DEADLINE_MS, busy: boolean = false): void {
+export function noteRelevanceOutcome(
+  status: string,
+  totalMs: number | null,
+  deadlineMs: number = RELEVANCE_DEADLINE_MS,
+  busy: boolean = false,
+  epoch: number = recordEpoch,
+): void {
+  if (epoch !== recordEpoch) return;
   if (status === "answered" || status === "truncated") {
     if (typeof totalMs === "number" && Number.isFinite(totalMs) && totalMs >= 0) {
       checkTimes = [...checkTimes.slice(-(RELEVANCE_TIMES_KEPT - 1)), totalMs];

@@ -461,7 +461,8 @@ const NEVER_CONTRAST = /^never (on|when|with|in|for)\b/;
 const CUE_VERB = /\b(press\w*|fret|frets|fretted|fretting|squeez\w*|grip\w*|barre\w*|pick|picks|picking|picked|strum\w*|dig|digs|digging|mut\w*|bend\w*|slid\w*|hammer\w*)\b/;
 function cuesLeft(s: string): string {
   const left = CUE_CANCELLED.reduce((t, re) => t.replace(re, " "), s);
-  return left.replace(NEVER_SPAN, (span) => (NEVER_CONTRAST.test(span) || CUE_VERB.test(span) ? " " : span));
+  // Review adv10 finding 2: "I never press hard enough" is the player's own diagnosis, not a contrast.
+  return left.replace(NEVER_SPAN, (span) => (NEVER_CONTRAST.test(span) || (CUE_VERB.test(span) && !/\benough\b/.test(span)) ? " " : span));
 }
 /**
  * adv10 (review adv9c finding 3): picking or strumming hard is a cue only when the place is a
@@ -470,20 +471,27 @@ function cuesLeft(s: string): string {
  */
 function fretCue(s: string): boolean {
   const left = cuesLeft(s);
-  const cue = new RegExp(NAMED_STRING).test(s) ? FRETTING_CUE : FRET_HAND_CUE;
-  return new RegExp(cue).test(left);
+  // Review adv10 finding 3: a part named anywhere ("my bridge rattles when I strum hard on the low e") keeps it hardware.
+  const atAString = new RegExp(NAMED_STRING).test(s) && !new RegExp(NAMED_PLACE).test(s);
+  return new RegExp(atAString ? FRETTING_CUE : FRET_HAND_CUE).test(left);
 }
 const BUZZ_PLACE = new RegExp(`^(?=.*${BUZZ_SOUND})(?=.*(${NAMED_STRING}|${NAMED_PLACE}))`);
 const BUZZ_AT_A_PLACE = { test: (s: string) => BUZZ_PLACE.test(s) && !fretCue(s) };
 /**
  * adv10 (review adv9c finding 2, the owner's "I press hard but it still buzzes"): a contrast AFTER
- * the hands' cue cancels it. "I press hard but the low e still buzzes", "pressing harder does not
+ * a remedy the player tried (`REMEDY_TRIED`) cancels it. "I press hard but the low e still buzzes", "pressing harder does not
  * stop the buzz on my a string", "I moved my finger closer and it still rattles": the player has
  * done what the entry would say and the buzz stayed, which is the set-up's, so no entry, named
  * place or not. The contrast: but / yet / and ... still ... buzz or rattle, or does not / did not /
  * will not (help / stop / fix / change / matter / make a difference). A cue after the contrast
  * ("... but it still buzzes, is my finger in the wrong place") is still a technique question.
  */
+/**
+ * Review adv10 finding 1: only a remedy the entries would give, tried and failed, points to the set-up:
+ * pressing, squeezing, gripping or pushing (harder), a finger moved closer or right behind the fret, in
+ * the right place. "I practise my chords every day but they still buzz" names no remedy and ranks.
+ */
+const REMEDY_TRIED = /\b(press\w*|squeez\w*|grip\w*|push\w*|harder|closer|behind the fret|moved? my fingers?|moving my fingers?|right place|right spot)\b/;
 const DESPITE = /\b(but|yet|and)( \w+){0,5}? still( \w+){0,2}? (buzz\w*|rattl\w*)\b|\b(does|do|did|will|would|can|is|are|has|have) not( even| really| seem to| seems to)? (help|helps|stop|stops|fix|fixes|change|changes|matter|matters|make (a|any) difference)\b/;
 const BUZZ_DESPITE = {
   test: (s: string): boolean => {
@@ -494,7 +502,7 @@ const BUZZ_DESPITE = {
     const tail = s.slice(m.index + m[0].length);
     // After the contrast a chord or a shape is where it buzzes ("the chord buzzes anyway"), not a cue.
     const asked = cuesLeft(tail).replace(/\b(chords?|shapes?)\b/g, " ");
-    return new RegExp(FRETTING_CUE).test(head) && !new RegExp(FRETTING_CUE).test(asked);
+    return REMEDY_TRIED.test(head) && !new RegExp(FRETTING_CUE).test(asked);
   },
 };
 

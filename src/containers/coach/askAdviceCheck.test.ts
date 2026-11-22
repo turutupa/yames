@@ -458,6 +458,31 @@ describe("the speed gate does not read a busy worker as slow (leg adv10, review 
     expect(general()).toEqual([findAdvice(Q, "en")]);
   });
 
+  it("required: a check in flight when the player swaps models, timing out after the load: not counted against the new model (review adv10 finding 4)", async () => {
+    mode("required");
+    respond(timedOut());
+    send(Q);
+    await flush();
+    let land: (o: CoachAskOutcome) => void = () => {};
+    respond(() => new Promise<CoachAskOutcome>((resolve) => (land = resolve)));
+    send(Q);
+    await flush();
+    void workerJob("load", Promise.resolve(true));
+    __resetWorkerActivityForTests();
+    land(timedOut());
+    await flush();
+    // The new model's own first timeout is one, not two: the question after it is still checked.
+    respond(timedOut());
+    send(Q);
+    await flush();
+    respond(answered("yes"));
+    fresh();
+    send(Q);
+    await flush();
+    expect(checks()).toHaveLength(4);
+    expect(general()).toEqual([findAdvice(Q, "en")]);
+  });
+
   it(`required: off after two idle timeouts, then ten minutes later the check is tried again`, async () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2026-11-22T12:00:00Z"));
