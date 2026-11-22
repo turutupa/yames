@@ -53,6 +53,16 @@ with no feedback received (OWNER-UPDATES has no entry after 2026-11-22 04:00; th
    row with `--router` (commands: `progress/rt2.md`, `progress/rg1.md`).
 4. The rest of "Open, in this order" below (items 4 to 6).
 
+**adv8's independent read is in** (`/tmp/coach-orch/s10/adv8-review.md`, 09:15): VERDICT: MERGE for
+the dark branch; **switch-on blockers:** (1) a one-string buzz answered as fingertip placement, and
+headings phrased as remedies; (2) 8 of 80 non-music questions get an entry; (3) the "half" gate
+stopped none of the fresh near misses the floor would not have stopped and cost one right answer:
+replace it (a domain signal, or a loaded model's relevance check) before any switch-on. MEDIUM 4:
+`shake → vibrato` is still folded ("my hands shake"). LOW: some new refusals are over-broad (safe
+direction); the heading "Practising with less effort when the hands tire" names a body state; a
+stale comment at `lookup.ts:274`; the layout scene should log which heading it measured. None of it
+is fixed: one small leg on `coach-adv` before a merge.
+
 **The advice branch in numbers** (STATUS's last line has all of it): `coach-adv` a5350381; 83 English
 entries with headings; fresh-set recall 82.5% and 89.2% first; of 80 fresh near misses 14 get a card
 (8 unrelated questions made of the entries' own words, 1 misleading). The honest reading: recall is
