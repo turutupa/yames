@@ -15,6 +15,7 @@
  * runs without a press.
  */
 import { clearFinisherToday, finisherPressHolds, undoFinisherPress } from "../../session/finisherToday";
+import { dayKey } from "../../session/swap";
 
 /** As long as every other reversible one-step change's Undo (`askTools.UNDO_MS`). */
 export const REMOVE_UNDO_MS = 10_000;
@@ -25,13 +26,16 @@ export type RemoveLine = { key: string; values: Readonly<Record<string, string |
 export type FinisherRemoval =
   /** The press (or its Undo) is with the store: nothing to show yet, a second press is not one. */
   | { state: "settling"; jamId: string }
-  /** Removed: the receipt, with Undo until `until` while the press still stands. */
-  | { state: "live"; jamId: string; title: string; token: string; until: number }
-  /** Nothing more to press: a refusal, or what the Undo came to, said until `until`. */
-  | { state: "said"; jamId: string; said: RemoveLine; until: number };
+  /** Removed: the receipt, with Undo until `until` while the press still stands. `day`: the press's (review L1). */
+  | { state: "live"; jamId: string; title: string; token: string; until: number; day: string }
+  /** Nothing more to press: a refusal, or what the Undo came to, said until `until` on the day `day`. */
+  | { state: "said"; jamId: string; said: RemoveLine; until: number; day: string };
 
 let record: FinisherRemoval | null = null;
 let presses = 0;
+/** Each trip to the store (a press or its Undo), and the one whose answer Today was left before (review L1). */
+let trips = 0;
+let forgotten = 0;
 const listeners = new Set<() => void>();
 
 function tell(next: FinisherRemoval | null): void {
@@ -50,27 +54,60 @@ export function finisherRemovalNow(): FinisherRemoval | null {
   return record;
 }
 
-const say = (jamId: string, key: string, now: () => number, values: Record<string, string | number> = {}) =>
-  tell({ state: "said", jamId, said: { key, values }, until: now() + REMOVE_UNDO_MS });
+const say = (jamId: string, key: string, now: () => number, values: Record<string, string | number> = {}) => {
+  const at = now();
+  tell({ state: "said", jamId, said: { key, values }, until: at + REMOVE_UNDO_MS, day: dayKey(at) });
+};
+
+/**
+ * Whether a press (or its Undo) is with the store right now. Today's plan is
+ * about to change under it, so no Session starts from Today meanwhile (review
+ * M1: `useSessionRun`'s `startToday` / `startTodayAt` read this, and Today's
+ * Start buttons are disabled by it).
+ */
+export function finisherRemovalSettling(): boolean {
+  return record?.state === "settling";
+}
+
+/**
+ * One trip to the store: the record settles, then `answer` says what came of
+ * it, unless Today was left meanwhile (`forgetFinisherRemoval`): the write
+ * goes on, and there is nothing to show.
+ */
+function trip<T>(jamId: string, work: () => Promise<T>, answer: (v: T) => void, failed: () => void): Promise<void> {
+  trips += 1;
+  const mine = trips;
+  tell({ state: "settling", jamId });
+  const left = () => forgotten === mine;
+  return work().then(
+    (v) => (left() ? tell(null) : answer(v)),
+    () => (left() ? tell(null) : failed()),
+  );
+}
 
 /**
  * The press on "Remove from today" for the finisher `jamId` (named `title`).
  * `day` is the plan's clock (the Session runner's `todayNow`): the day the
- * finisher is for. Returns the store's promise, for tests.
+ * finisher is for. `held` is read at the press (review M1): a Session open or
+ * starting refuses it, as `make_finisher` reads `sessionActive()` at commit.
+ * Returns the store's promise, for tests.
  */
 export function pressRemoveFinisher(
   finisher: { jamId: string; title: string },
   day: number,
   now: () => number = Date.now,
+  held: () => boolean = () => false,
 ): Promise<void> {
-  if (record?.state === "settling") return Promise.resolve();
+  if (record?.state === "settling" || held()) return Promise.resolve();
   const { jamId, title } = finisher;
   presses += 1;
   const token = `remove-${now()}-${presses}`;
-  tell({ state: "settling", jamId });
-  return clearFinisherToday(jamId, token, day).then(
+  return trip(
+    jamId,
+    () => clearFinisherToday(jamId, token, day),
     (outcome) => {
-      if (outcome === "saved") tell({ state: "live", jamId, title, token, until: now() + REMOVE_UNDO_MS });
+      const at = now();
+      if (outcome === "saved") tell({ state: "live", jamId, title, token, until: at + REMOVE_UNDO_MS, day: dayKey(at) });
       // Not today's finisher any more (changed elsewhere since the row was drawn): nothing was done, nothing to say.
       else if (outcome === "unchanged") tell(null);
       else say(jamId, `coachTools.why.finisher.${outcome}`, now);
@@ -79,9 +116,20 @@ export function pressRemoveFinisher(
   );
 }
 
-/** Whether the receipt's Undo is offered at `now`: in its time, and nothing written to the key since the press. */
+/**
+ * Today was left (review L1): the receipt does not wait for the player's
+ * return. A trip still with the store is not cancelled; its answer is just
+ * not shown.
+ */
+export function forgetFinisherRemoval(): void {
+  if (!record) return;
+  if (record.state === "settling") forgotten = trips;
+  else tell(null);
+}
+
+/** Whether the receipt's Undo is offered at `now`: on the press's day, in its time, and nothing written to the key since the press. */
 export function removalUndoLive(r: FinisherRemoval | null, now: number): boolean {
-  return !!r && r.state === "live" && now < r.until && finisherPressHolds(r.token);
+  return !!r && r.state === "live" && r.day === dayKey(now) && now < r.until && finisherPressHolds(r.token);
 }
 
 /**
@@ -94,7 +142,8 @@ export function removalShown(
   r: FinisherRemoval | null,
   now: number,
 ): { kind: "receipt"; title: string; undo: boolean } | { kind: "said"; said: RemoveLine } | null {
-  if (!r || r.state === "settling" || now >= r.until) return null;
+  // Another day's (review L1): about a plan that is not today's any more.
+  if (!r || r.state === "settling" || now >= r.until || r.day !== dayKey(now)) return null;
   if (r.state === "said") return { kind: "said", said: r.said };
   if (!finisherPressHolds(r.token)) return null;
   return { kind: "receipt", title: r.title, undo: true };
@@ -103,9 +152,17 @@ export function removalShown(
 /** The press on the receipt's Undo. Returns the store's promise, for tests. */
 export function pressRemoveUndo(now: () => number = Date.now): Promise<void> {
   const r = record;
-  if (!r || r.state !== "live" || !removalUndoLive(r, now())) return Promise.resolve();
-  tell({ state: "settling", jamId: r.jamId });
-  return undoFinisherPress(r.token).then(
+  const at = now();
+  if (!r || r.state !== "live") return Promise.resolve();
+  // Review L2: on another day the record would come back as yesterday's, in no plan; the receipt goes, nothing written.
+  if (r.day !== dayKey(at)) {
+    tell(null);
+    return Promise.resolve();
+  }
+  if (!removalUndoLive(r, at)) return Promise.resolve();
+  return trip(
+    r.jamId,
+    () => undoFinisherPress(r.token),
     (outcome) =>
       outcome === "undone"
         ? say(r.jamId, "coachTools.receipt.undoMakeFinisher", now)
@@ -118,5 +175,7 @@ export function pressRemoveUndo(now: () => number = Date.now): Promise<void> {
 export function resetFinisherRemovalForTests(): void {
   record = null;
   presses = 0;
+  trips = 0;
+  forgotten = 0;
   listeners.clear();
 }

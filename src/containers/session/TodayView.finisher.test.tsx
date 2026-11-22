@@ -15,10 +15,13 @@ import type { SessionRun } from "./hooks/useSessionRun";
 import {
   REMOVE_UNDO_MS,
   finisherRemovalNow,
+  finisherRemovalSettling,
   pressRemoveFinisher,
+  pressRemoveUndo,
   removalShown,
   resetFinisherRemovalForTests,
 } from "./finisherRemove";
+import { load } from "@tauri-apps/plugin-store";
 import { UNDO_MS } from "../coach/askTools";
 
 const NOW = new Date(2026, 10, 21, 15, 0).getTime();
@@ -148,5 +151,94 @@ describe("Today's finisher row: Remove from today (fin1)", () => {
     // Another jam made today's finisher on Jam: the receipt is about a finisher no longer today's.
     await setFinisherToday({ jamId: "j2", title: "Rock" }, "2", NOW);
     expect(removalShown(finisherRemovalNow(), NOW)).toBeNull();
+  });
+});
+
+/** The store's write held until `release` (one round trip that has not come back yet). */
+async function holdWrites(): Promise<() => void> {
+  const store = (await load("settings.json")) as unknown as Record<string, (k: string, v: unknown) => Promise<void>>;
+  const set = store.set;
+  let release = () => {};
+  const gate = new Promise<void>((r) => (release = r));
+  store.set = async (k, v) => {
+    await gate;
+    return set(k, v);
+  };
+  return release;
+}
+
+describe("Remove from today: the review's fixes (fin1b)", () => {
+  it("M1: while the press is with the store, Today's Start and the rows' Start are held", async () => {
+    const fake = await installSettings({ [FINISHER_KEY]: { ...BLUES, day: TODAY } });
+    const release = await holdWrites();
+    render(view(session()));
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("today-finisher-remove-1"), { detail: 1 });
+      await Promise.resolve();
+    });
+    expect(finisherRemovalSettling()).toBe(true);
+    expect((screen.getByTestId("today-start") as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByTestId("today-row-0") as HTMLButtonElement).disabled).toBe(true);
+    await act(async () => {
+      release();
+      await Promise.resolve();
+    });
+    await vi.waitFor(() => expect(fake.writes).toEqual([[FINISHER_KEY, null]]));
+    await vi.waitFor(() => expect(finisherRemovalSettling()).toBe(false));
+    expect((screen.getByTestId("today-start") as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("M1: a press while a Session is open or starting is refused at the press", async () => {
+    const fake = await installSettings({ [FINISHER_KEY]: { ...BLUES, day: TODAY } });
+    await pressRemoveFinisher(BLUES, NOW, () => NOW, () => true);
+    expect(fake.writes).toEqual([]);
+    expect(finisherRemovalNow()).toBeNull();
+    expect(finisherStored()).toBeNull(); // never even read: nothing went to the store
+  });
+
+  it("L1: the receipt is the press's day's only, and goes when Today is left", async () => {
+    await installSettings({ [FINISHER_KEY]: { ...BLUES, day: TODAY } });
+    await pressRemoveFinisher(BLUES, NOW, () => NOW);
+    const nextDay = new Date(2026, 10, 22, 0, 0, 1).getTime();
+    expect(removalShown(finisherRemovalNow(), NOW)).not.toBeNull();
+    expect(removalShown(finisherRemovalNow(), nextDay)).toBeNull();
+    // Leaving Today: the record is dropped.
+    render(view(session({ finisherToday: null, plan: { mood: "first", daysAway: null, minutes: 20, steps: [warm, bandStep] } })));
+    cleanup();
+    expect(finisherRemovalNow()).toBeNull();
+  });
+
+  it("L1: Today left while the press is with the store: the save goes on, no receipt waits for the return", async () => {
+    const fake = await installSettings({ [FINISHER_KEY]: { ...BLUES, day: TODAY } });
+    const release = await holdWrites();
+    render(view(session()));
+    const pressed = pressRemoveFinisher(BLUES, NOW, () => NOW);
+    cleanup();
+    expect(finisherRemovalSettling()).toBe(true);
+    release();
+    await pressed;
+    expect(fake.writes).toEqual([[FINISHER_KEY, null]]);
+    expect(finisherRemovalNow()).toBeNull();
+  });
+
+  it("L2: Undo on another day is refused: nothing written, the receipt goes, no 'back as it was'", async () => {
+    const fake = await installSettings({ [FINISHER_KEY]: { ...BLUES, day: TODAY } });
+    await pressRemoveFinisher(BLUES, NOW, () => NOW);
+    const justAfterMidnight = new Date(2026, 10, 22, 0, 0, 1).getTime();
+    await pressRemoveUndo(() => justAfterMidnight);
+    expect(fake.writes).toEqual([[FINISHER_KEY, null]]);
+    expect(finisherRemovalNow()).toBeNull();
+  });
+
+  it("L4: when the pressed button goes, focus is on the receipt's Undo", async () => {
+    await installSettings({ [FINISHER_KEY]: { ...BLUES, day: TODAY } });
+    render(view(session()));
+    const remove = screen.getByTestId("today-finisher-remove-1");
+    remove.focus();
+    await act(async () => {
+      fireEvent.click(remove, { detail: 1 });
+      await Promise.resolve();
+    });
+    await vi.waitFor(() => expect(document.activeElement).toBe(screen.getByTestId("today-finisher-remove-undo")));
   });
 });

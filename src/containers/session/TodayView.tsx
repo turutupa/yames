@@ -28,7 +28,14 @@ import { canSwap } from "../../session/swap";
 import type { SwapChoice } from "../../session/swap";
 import { showsFocusPicker } from "../../session/focus";
 import { TodayFocusPicker } from "./TodayFocusPicker";
-import { finisherRemovalNow, pressRemoveFinisher, pressRemoveUndo, removalShown, subscribeFinisherRemoval } from "./finisherRemove";
+import {
+  finisherRemovalNow,
+  forgetFinisherRemoval,
+  pressRemoveFinisher,
+  pressRemoveUndo,
+  removalShown,
+  subscribeFinisherRemoval,
+} from "./finisherRemove";
 import "../../styles/session.css";
 
 /** The staggered entrance the mocks give each block. */
@@ -244,6 +251,7 @@ function PlanRow({
           className="session-plan-item session-plan-swap session-plan-go"
           {...look}
           onClick={onStart}
+          disabled={removeBusy}
           aria-label={t("session.today.startHereLabel", { n: index + 1, title: stepTitle(step, t) })}
           data-testid={`today-row-${index}`}
         >
@@ -398,11 +406,27 @@ export function TodayView({
   const finisher = session.finisherToday ?? null;
   const removal = useSyncExternalStore(subscribeFinisherRemoval, finisherRemovalNow, finisherRemovalNow);
   const removeHeld = runPhase !== "idle";
+  // Review M1: the run's phase as last drawn, read at the press (as the coach's host reads `sessionActive`).
+  const phaseNow = useRef(runPhase);
+  phaseNow.current = runPhase;
+  // Review L4: the pressed button goes with its row; focus goes to the receipt's Undo.
+  const pressedEl = useRef<Element | null>(null);
+  const undoRef = useRef<HTMLButtonElement>(null);
   const todayNow = actions.todayNow;
   const removeFinisher = useCallback(() => {
     if (!finisher || removeHeld) return;
-    void pressRemoveFinisher(finisher, typeof todayNow === "function" ? todayNow() : Date.now());
+    pressedEl.current = document.activeElement;
+    void pressRemoveFinisher(finisher, typeof todayNow === "function" ? todayNow() : Date.now(), Date.now, () => phaseNow.current !== "idle");
   }, [finisher, removeHeld, todayNow]);
+  // Review L1: leaving Today leaves the receipt behind (a save in flight goes on).
+  useEffect(() => () => forgetFinisherRemoval(), []);
+  const removalState = removal?.state;
+  useEffect(() => {
+    if (removalState === "settling" || !pressedEl.current) return;
+    const at = document.activeElement;
+    if (removalState === "live" && (!at || at === document.body || at === pressedEl.current)) undoRef.current?.focus();
+    pressedEl.current = null;
+  }, [removalState]);
   // Re-drawn once when the receipt's time is up.
   const [, setRemovalTick] = useState(0);
   const removalUntil = removal && removal.state !== "settling" ? removal.until : null;
@@ -482,7 +506,7 @@ export function TodayView({
               className="session-big session-today-start session-rise"
               style={rise(3)}
               onClick={actions.startToday}
-              disabled={steps.length === 0}
+              disabled={steps.length === 0 || removeBusy}
               data-testid="today-start"
               data-tour="today-start"
             >
@@ -625,6 +649,7 @@ export function TodayView({
               </span>
               {removalSaid.kind === "receipt" && removalSaid.undo && (
                 <button
+                  ref={undoRef}
                   type="button"
                   className="session-link"
                   onClick={(e) => {
