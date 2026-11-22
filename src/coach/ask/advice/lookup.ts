@@ -16,6 +16,7 @@
  * Pure apart from the loader's cache: no React, no store, no i18n.
  */
 import { asksAboutTuning } from "../helpMatch";
+import { matchCard, normalizeQuestion } from "../match";
 import { asksAboutPain } from "../../proseGuard";
 import { BM25_K1, bm25, collection, idfOf, tokenize, type Collection, type SearchFloor } from "../search";
 import { ADVICE_IDS, ADVICE_LANGS, adviceLoaded, adviceOffered, loadAdvice, type AdviceFile, type AdviceId } from "./advice";
@@ -158,9 +159,60 @@ export function rankAdvice(query: string, index: AdviceIndex, floor: SearchFloor
   return hits;
 }
 
-/** The questions no entry may answer whatever it scores: tuning (the owner's rule) and pain (a fixed sentence). */
+/**
+ * The questions no entry may answer whatever it scores: tuning (the owner's
+ * rule), pain (a fixed sentence), and a question a fact card answers
+ * (`matchCard`: the player's own Take, progress or pass mark, a Path, a term).
+ * The card engine runs before the advice engine in Ask's chain anyway; asking
+ * here too keeps the lookup safe wherever it is called from (adv4: "am I
+ * improving at my chord changes" scored 12.3 for `chords.strumAndChange` once
+ * the entries had more asks).
+ */
 export function adviceRefuses(text: string): boolean {
-  return asksAboutTuning(text) || asksAboutPain(text);
+  return asksAboutTuning(text) || asksAboutPain(text) || matchCard(text) !== null || notAdvice(text);
+}
+
+/**
+ * The kinds of question README rule 3 and the design keep out of the set, by
+ * the words that name them (adv4). An entry's words can share a question's
+ * vocabulary ("frets buzz" is fretting technique and set-up alike), so a
+ * question naming one of these gets no entry however it scores. The data test
+ * holds that no ask matches any of them.
+ */
+const NOT_ADVICE: readonly RegExp[] = [
+  // Set-up and repair.
+  /\b(action|string height|truss|relief|saddle|nut|intonation|set ?up|luthier|refret|fret (level|dress|job)|restring|re string|(change|changing|replace|replacing) (my |the )?strings|new strings|gauges?|pickups?|jack|pots|solder\w*|wiring|crackl\w*)\b/,
+  // The body (pain itself is `asksAboutPain`'s).
+  /\b(stretches|exercises?) (should i do |to do )?(for|before) (my )?(hands?|wrists?|fingers|arms?|forearms?)\b/,
+  /\b(hands?|wrists?|fingers|fingertips|arms?|forearms?|thumbs?|shoulders?|back) (are |is |feel |feels |get |gets )?(sore|aching|ache|aches|numb|tingl\w*|cramp\w*|swollen)\b/,
+  /\b(sore|aching|numb) (hands?|wrists?|fingers|fingertips|arms?|thumbs?|shoulders?)\b/,
+  // Gear and buying.
+  /\b(buy|buying|purchase|upgrade|amp|amps|amplifier|pedals?|cables?|audio interface)\b/,
+  /\b(which|what|best) (guitar|bass|strings|picks?|plectrums?|metronome app)\b.*\b(get|buy|use|recommend)\b/,
+  // The player's own numbers and results: the app measures them; a card or Progress answers.
+  /\bmy (\w+ )?(score|scores|grade|grades|result|results|stats|streak|average|accuracy|record)\b/,
+  /\bmy (clean|cleanest|best|top|fastest|highest|max|maximum) (\w+ )?(tempo|speed|bpm)\b/,
+  /\bhow (did|was|were) (my|that|the|this) (last )?(take|takes|session|run|attempt|go)\b/,
+  /\bmy (\w+ )?(take|takes|pass mark)\b/,
+  /\bwhat (is|was) my (\w+ )?(tempo|speed|bpm|time|timing)\b/,
+  /\bhow (many|much|long) .*\b(have|did) i\b/,
+  /\b(did|have) i (pass|passed|practi[cs]ed|improved|get better|got better)\b/,
+  /\bhow (did|am|was) i (do|doing|did)\b/,
+  /^(am|was|did|were) i (\w+ )?(rushing|dragging|rush|drag|rushed|dragged|improving|getting better|ahead|behind|early|late|on time|in time|on the beat|off the beat|in the pocket)\b/,
+  // A command to the app, not a question about playing.
+  // A verb first and something of the app's after it; a bare keyword ask ("mute unused strings") is not one.
+  /^(please )?(turn|switch) .*\b(on|off|up|down)$/,
+  /^(please )?(start|stop|pause|resume|restart|reset|skip|loop|set|mute|unmute) (the |my |a |this |that |today s |todays )?(metronome|click|session|take|exercise|drill|song|jam|loop|recording|today|count ?in|timer|backing|tempo|bpm|bars?|section|part|step|path)\b/,
+  /^(please )?(open|close|show me|go to|take me to) (the |my )?(\w+ )?(page|screen|tab|settings|progress|today|songs|paths|jam|drill|metronome|setlist|menu)\b/,
+  /^(please )?(record (me|this|that|it)|count me in|slow it|speed it)\b/,
+  /^(slower|faster|louder|quieter|next|back|undo)$/,
+  // Theory the app works out, or a fact to look up.
+  /\b(what|which) key\b|\bkey of [a-g]\b|\b(what|which) chord is (this|that|it)\b|\bnotes (are )?(in|of)\b|\bchords (are )?(in|of) (the key|[a-g])\b/,
+];
+
+export function notAdvice(text: string): boolean {
+  const s = normalizeQuestion(text).replace(/\?/g, "").trim();
+  return NOT_ADVICE.some((re) => re.test(s));
 }
 
 /** What Ask shows for an authored entry: its id and its words. */

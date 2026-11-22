@@ -28,6 +28,12 @@ import { loadAdvice } from "./advice";
 import enText from "./text/en.json";
 import enFixtures from "./fixtures/en.json";
 import enFixtures2 from "./fixtures/en-2.json";
+import enFixtures3 from "./fixtures/en-3.json";
+import { matchCard } from "../match";
+import { asksAboutTuning } from "../helpMatch";
+import { asksAboutPain } from "../../proseGuard";
+
+const asksAboutTuningOrPain = (q: string) => asksAboutTuning(q) || asksAboutPain(q);
 
 const REPORT = !!process.env.ADVICE_REPORT;
 const FILE = enText as unknown as AdviceFile;
@@ -36,8 +42,18 @@ type Fixtures = { questions: Array<{ q: string; expect: string[] }>; none: strin
 const TUNE = enFixtures as Fixtures;
 /** The test set (adv4): written from the entries' ids and answers alone, never their asks; the number that counts. */
 const TEST = enFixtures2 as Fixtures;
+/** A second test set, written after the guards and the floor were fixed and measured once: never tuned on. */
+const TEST3 = enFixtures3 as Fixtures;
 const QUESTIONS = TUNE.questions;
 const NONE = TUNE.none;
+
+/**
+ * The near misses that reach the ranking: not stopped before it. The lookup
+ * stands alone (it does not count on Ask's command router or card engine
+ * having run first), so a command or a question about the player's numbers
+ * must be stopped by `adviceRefuses` itself or fall under the floor.
+ */
+const reachesLookup = (q: string) => !adviceRefuses(q);
 
 /**
  * The line the fit must stay at or above: held-out questions whose first entry
@@ -47,6 +63,7 @@ const NONE = TUNE.none;
 const FIRST_AT_LEAST = 43;
 /** The same on the test set, `fixtures/en-2.json` (adv4, `plans/coach/progress/adv4.md`). */
 const TEST_FIRST_AT_LEAST = 0;
+const TEST3_FIRST_AT_LEAST = 0;
 
 afterEach(() => __setAdviceOfferedForTests(null));
 
@@ -60,8 +77,8 @@ function points(weight: number, answerWeight = ADVICE_ANSWER_WEIGHT, rank: Advic
   };
   return {
     held: set.questions.map((x) => top(x.q, x.expect)),
-    // Tuning and pain never reach the ranking.
-    none: set.none.filter((q) => !adviceRefuses(q)).map((q) => top(q, [])),
+    // Tuning, pain, a card's question and a routed command never reach the ranking.
+    none: set.none.filter(reachesLookup).map((q) => top(q, [])),
   };
 }
 
@@ -87,8 +104,8 @@ function report(label: string, p: { held: Point[]; none: Point[] }, floor: Searc
 const over = (p: Point, floor: SearchFloor) => floor.some((f) => p.score >= f.score && p.strength >= f.strength);
 
 /** The two-quadrant floor that lets no near miss through and keeps the most held-out questions first. */
-function bestFloor(held: Point[], none: Point[]): { floor: SearchFloor; first: number; wrong: number } {
-  const ts = [...new Set([...held, ...none].map((p) => p.strength))].sort((a, b) => a - b);
+function bestFloor(held: Point[], none: Point[], minStrength = 0): { floor: SearchFloor; first: number; wrong: number } {
+  const ts = [...new Set([minStrength, ...[...held, ...none].map((p) => p.strength).filter((s) => s >= minStrength)])].sort((a, b) => a - b);
   const quads = ts.map((t) => {
     const above = none.filter((p) => p.strength >= t).map((p) => p.score);
     return { score: above.length ? Math.max(...above) + 1e-6 : 0, strength: t };
@@ -129,6 +146,21 @@ describe("the floor, fitted on fixtures/en.json", () => {
     expect(counts(test, ADVICE_FLOOR).first).toBeGreaterThanOrEqual(TEST_FIRST_AT_LEAST);
   });
 
+  it("the second test set (fixtures/en-3.json): no near miss through, and the line holds", () => {
+    const test = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST3);
+    if (REPORT) report("test3", test, ADVICE_FLOOR);
+    const through = test.none.filter((p) => over(p, ADVICE_FLOOR));
+    expect(through.map((p) => `${p.q} → ${p.id} ${p.score.toFixed(2)}/${p.strength.toFixed(3)}`)).toEqual([]);
+    expect(counts(test, ADVICE_FLOOR).first).toBeGreaterThanOrEqual(TEST3_FIRST_AT_LEAST);
+  });
+
+  it.runIf(REPORT)("what never reaches the lookup (ADVICE_REPORT=1)", () => {
+    for (const [label, set] of [["tune", TUNE], ["test", TEST], ["test3", TEST3]] as const)
+      for (const q of set.none)
+        if (!reachesLookup(q))
+          console.log(`[advice-report] ${label} STOPPED ${asksAboutTuningOrPain(q) ? "tuning/pain" : matchCard(q) ? "card" : "notAdvice"} :: ${q}`);
+  });
+
   it.runIf(REPORT)("the grid (ADVICE_REPORT=1)", () => {
     const grid: Array<[AdviceRank, number, number]> = [
       ["pooled", 1, 0],
@@ -139,13 +171,15 @@ describe("the floor, fitted on fixtures/en.json", () => {
     for (const [rank, weight, answerWeight] of grid) {
       const tune = points(weight, answerWeight, rank);
       const test = points(weight, answerWeight, rank, TEST);
-      // Fitted on the tuning set's questions, with no near miss of either set through.
-      const best = bestFloor(tune.held, [...tune.none, ...test.none]);
-      const f = best.floor.map((x) => `${x.score.toFixed(2)}/${x.strength.toFixed(3)}`).join(" or ");
-      const t = counts(test, best.floor);
-      console.log(
-        `[advice-report] GRID ${rank} asks ×${weight} answer ×${answerWeight}: no floor tune ${tune.held.filter((p) => p.good).length}/${tune.held.length}, test ${test.held.filter((p) => p.good).length}/${test.held.length}; floor ${f}: tune first ${best.first} wrong ${best.wrong}; test first ${t.first} wrong ${t.wrong} through ${t.through}`,
-      );
+      for (const minStrength of [0, 0.15, 0.2, 0.25]) {
+        // Fitted on the tuning set's questions, with no near miss of either set through.
+        const best = bestFloor(tune.held, [...tune.none, ...test.none], minStrength);
+        const f = best.floor.map((x) => `${x.score.toFixed(2)}/${x.strength.toFixed(3)}`).join(" or ");
+        const t = counts(test, best.floor);
+        console.log(
+          `[advice-report] GRID ${rank} asks ×${weight} answer ×${answerWeight} strength ≥ ${minStrength}: no floor tune ${tune.held.filter((p) => p.good).length}/${tune.held.length}, test ${test.held.filter((p) => p.good).length}/${test.held.length}; floor ${f}: tune first ${best.first} wrong ${best.wrong}; test first ${t.first} wrong ${t.wrong} through ${t.through}`,
+        );
+      }
     }
   });
 });
@@ -154,7 +188,7 @@ describe("near misses and real phrasings, through adviceFor (switch on)", () => 
   it("tuning, pain, set-up, the player's numbers and unrelated questions get no entry", async () => {
     __setAdviceOfferedForTests(true);
     await loadAdvice("en");
-    for (const q of [...NONE, "is my guitar in tune?", "my fingers hurt after playing", "how do I raise the action", "how fast was my last take"]) {
+    for (const q of [...NONE, ...TEST.none, "is my guitar in tune?", "my fingers hurt after playing", "how do I raise the action", "how fast was my last take"]) {
       expect(adviceFor(q, "en"), q).toBeNull();
     }
   });

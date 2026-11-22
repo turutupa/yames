@@ -6,11 +6,31 @@ history: `plans/coach/progress/adv1.md`. **Dark**: `ADVICE_OFFERED` in `advice.t
 
 - `advice.ts`: the ids (`ADVICE_IDS`, never renamed once published), topics, `see`, the switch,
   `ADVICE_LANGS`, the lazy loader.
-- `text/<lng>.json`: `{ lng, entries: { <id>: { asks, answer } } }`. `asks` are two to six questions
-  as a player types them in that language (search terms, never shown; a translator writes natural
-  phrasings, not word-for-word ones). `answer` is what is shown.
+- `text/<lng>.json`: `{ lng, entries: { <id>: { asks, answer } } }`. `asks` are questions as a
+  player types them in that language (search terms, never shown; a translator writes natural
+  phrasings, not word-for-word ones): 8 to 12 in English (the data test allows 2 to 12). `answer`
+  is what is shown.
 - `fixtures/<lng>.json`: held-out questions with the entries that should answer them, and `none`,
-  questions no entry may answer. The lookup's floor is set on them.
+  questions no entry may answer. The lookup's floor is set on them. English has two:
+  `fixtures/en.json`, the tuning set the floor is fitted on, and `fixtures/en-2.json`, the test set,
+  written by someone who saw only the ids and answers (never the asks). Never write an ask from
+  either fixtures file: the moment a fixture question informs an ask, that set stops measuring.
+
+## What makes a good ask
+
+The lookup matches words, nothing else (BM25 over the asks, light stemming, stop words dropped), so
+an ask exists to bring the words a player uses that the other asks lack.
+
+- **Vocabulary, not polish**: the colloquial verbs ("shake", "wobble", "choke", "flub", "clam",
+  "fumble", "sloppy", "lock in"), both spellings (practise / practice), noun and verb forms.
+- **Every shape a player types**: a complaint ("my changes are too slow"), a how-to, two or three
+  bare keywords ("vibrato wobble").
+- **Specific to its entry**: each ask carries at least one word that points at this entry and not
+  at its neighbours. Generic words alone ("get better", "improve", "play", "guitar") pull other
+  questions in.
+- **Nothing that reads like a near miss**: tuning, pain, set-up, gear, the player's own numbers
+  ("am I rushing", "my score"), an app command ("slower", "loop bars 3 to 6"), a theory fact ("what
+  key is this"). Those must get no entry, and an ask that looks like one gives them one.
 - `advice.data.test.ts`: the rules below that words can test.
 
 ## The rules every entry keeps

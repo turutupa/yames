@@ -4,6 +4,9 @@
  * lookup and the wiring are adv2's; the other languages adv3's.
  */
 import { describe, expect, it } from "vitest";
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   ADVICE,
   ADVICE_IDS,
@@ -18,7 +21,13 @@ import {
   type AdviceId,
 } from "./advice";
 import en from "./text/en.json";
-import fixtures from "./fixtures/en.json";
+import { adviceRefuses } from "./lookup";
+import fixturesTune from "./fixtures/en.json";
+import fixturesTest from "./fixtures/en-2.json";
+
+type Fixtures = { lng: string; questions: { q: string; expect: string[] }[]; none: string[] };
+const fixtures = fixturesTune as Fixtures;
+const fixtures2 = fixturesTest as Fixtures;
 
 const ENTRIES = en.entries as Record<string, { asks: string[]; answer: string }>;
 const IDS: readonly string[] = ADVICE_IDS;
@@ -94,7 +103,7 @@ describe("each English entry's shape", () => {
       const { asks, answer } = ENTRIES[id];
       expect(Array.isArray(asks)).toBe(true);
       expect(asks.length).toBeGreaterThanOrEqual(2);
-      expect(asks.length).toBeLessThanOrEqual(6);
+      expect(asks.length).toBeLessThanOrEqual(12);
       for (const ask of asks) {
         expect(ask.trim()).toBe(ask);
         expect(ask.length).toBeGreaterThan(5);
@@ -109,6 +118,11 @@ describe("each English entry's shape", () => {
       expect(answer, "no digits: nothing reads as a measurement").not.toMatch(/\p{N}/u);
     });
   }
+
+  it("no ask reads as a question no entry may answer (adviceRefuses: tuning, pain, a card's question, set-up, gear, the player's numbers, a command, a theory fact)", () => {
+    const refused = ADVICE_IDS.flatMap((id) => ENTRIES[id].asks.filter((a) => adviceRefuses(a)).map((a) => `${id}: ${a}`));
+    expect(refused).toEqual([]);
+  });
 
   it("no two entries share an ask", () => {
     const seen = new Map<string, string>();
@@ -167,24 +181,29 @@ describe("the rules as words", () => {
   });
 });
 
-describe("the fixtures for the lookup's floor (adv2)", () => {
-  const questions = fixtures.questions as { q: string; expect: string[] }[];
-  const none = fixtures.none as string[];
+// The tuning set (adv2) and the test set (adv4, written from the ids and answers alone).
+describe.each([
+  ["fixtures/en.json", fixtures],
+  ["fixtures/en-2.json", fixtures2],
+])("the fixtures for the lookup's floor: %s", (_name, file) => {
+  const questions = file.questions;
+  const none = file.none;
 
   it("hold enough of both", () => {
-    expect(fixtures.lng).toBe("en");
+    expect(file.lng).toBe("en");
     expect(questions.length).toBeGreaterThanOrEqual(40);
     expect(none.length).toBeGreaterThanOrEqual(40);
   });
 
   it("expect only entries that exist, and never quote an entry's own ask (they are held out)", () => {
-    const asks = new Set(ADVICE_IDS.flatMap((id) => ENTRIES[id].asks));
+    const plain = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ").trim();
+    const asks = new Set(ADVICE_IDS.flatMap((id) => ENTRIES[id].asks.map(plain)));
     for (const { q, expect: ids } of questions) {
       expect(ids.length, q).toBeGreaterThan(0);
       for (const id of ids) expect(IDS, `${q} → ${id}`).toContain(id);
-      expect(asks.has(q), q).toBe(false);
+      expect(asks.has(plain(q)), q).toBe(false);
     }
-    for (const q of none) expect(asks.has(q), q).toBe(false);
+    for (const q of none) expect(asks.has(plain(q)), q).toBe(false);
   });
 });
 
@@ -196,6 +215,17 @@ describe("the switch", () => {
     expect(adviceOffered()).toBe(true);
     __setAdviceOfferedForTests(null);
     expect(adviceOffered()).toBe(false);
+  });
+
+  it("the test seam is used only by tests and the screenshot harness (src/shots/), so nothing in the app can turn the switch on", () => {
+    const src = resolve(fileURLToPath(new URL("../../..", import.meta.url)));
+    const walk = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : /\.(ts|tsx)$/.test(d.name) ? [join(dir, d.name)] : []));
+    const users = walk(src)
+      .filter((f) => !/\.test\.tsx?$/.test(f) && !f.startsWith(join(src, "shots")) && !f.endsWith(join("advice", "advice.ts")))
+      .filter((f) => readFileSync(f, "utf8").includes("__setAdviceOfferedForTests"))
+      .map((f) => relative(src, f));
+    expect(users).toEqual([]);
   });
 
   it("answers in English only until another language has passing fixtures", () => {
