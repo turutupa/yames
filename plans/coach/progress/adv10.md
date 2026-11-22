@@ -33,3 +33,45 @@ under `src-tauri/`. Logs: `/tmp/coach-adv10/`.
    `relevanceMay` (`tierMayCheck`); a tier taken out checks nothing, so under `required` it gets the
    honest line.
 5. The development sets before and after: below.
+
+## The development sets, the whole pipeline (the lookup, then the check), before (7ea2dafd) and after (f5c6725f)
+
+`node scripts/advice-relevance-eval.mjs run --sets en,en-2,...,en-10` (GB10, CUDA, `YAMES_LLM_GPU_LAYERS=99`,
+the binary adv9b and adv9c used, `/tmp/coach-advr/coach-eval-cuda`; deadline 2,000 ms). 8B ran over the
+4B run's requests (the same lookup, `/tmp/coach-adv10/run-bin.sh`). Jobs `coach-adv10-before-4b`,
+`-before-8b2`, `-after-4b`, `-after-8b`; outputs `/tmp/coach-adv10/{before,after}-{4b,8b}/`.
+
+**The lookup changed nothing on the development sets**: 0 of 1,086 questions get another entry or a
+refusal (`/tmp/coach-adv10/diff-items.mjs`), so before = after for both models, check for check:
+
+| set | lookup: first / wrong / none of right | 4B: firsts lost · wrong stopped/kept · near through → left | 8B: the same |
+|---|---|---|---|
+| en (tune) | 74 / 8 / 1 of 83 | 3 · 3/5 · 0 of 42 | 0 · 2/6 · 0 |
+| en-2 | 142 / 5 / 5 of 152 | 7 · 0/5 · 0 of 40 | 4 · 0/5 · 0 |
+| en-3 | 66 / 4 / 6 of 76 | 2 · 0/4 · 0 of 40 | 2 · 0/4 · 0 |
+| en-4 (near) | - | 2 of 60 → 1 left | 2 → 1 left |
+| en-5 | 148 / 6 / 12 of 166 | 14 · 2/4 | 5 · 0/6 |
+| en-6 (near) | - | 1 of 61 → 0 | 1 → 0 |
+| en-7 | 138 / 14 / 14 of 166 | 9 · 9/5 | 4 · 10/4 |
+| en-8 (near) | - | 12 of 80 → 2 left | 12 → 3 left |
+| en-9 | 15 / 3 / 2 of 20 | 3 · 0/3 · 7 of 40 → 0 | 2 · 1/2 · 7 → 0 |
+| en-10 | 15 / 3 / 2 of 20 | 2 · 2/1 · 4 of 40 → 0 | 2 · 0/3 · 4 → 0 |
+| time | | median 40 / p90 41 / max 241 ms, 0 timeouts of 667 | 63 / 65 / 343 ms, 0 of 667 |
+
+The development near misses still shown behind the check: "why do my barre chords sound out of pitch even
+when pressed hard" → How to make a barre chord sound clean (en-4, both: misleading kind, intonation as a
+habit); "notes get sharper the higher i play on the neck" → How to learn the note names on the neck and
+"strings buzz when i play loud but not soft" → How to play louder and softer (en-8, both); "best way to
+learn faster for exams" → How to learn a song (en-8, 8B only). Development sets, known since adv9b; not
+refitted here (no lookup change may target them now: they are what the fresh set is not).
+
+## Phase 1 gates (DGX queue)
+
+- tsc: `coach-adv10-tsc1` exit 0.
+- vitest, 20 files by name (`/tmp/coach-adv10/vt.sh`: the advice files, relevance, askAdviceCheck, askCards,
+  AskPanel.advice, askAdvice(.phone), askAnswerers, askModelTurn, askProseTurn, HearItWorkStep,
+  coachLoader, useToolCoach.chipSpeech, three useSession files, CoachModelSelector, ipc.coachGenerate):
+  `coach-adv10-vt1` 743 passed, 9 skipped (the ADVICE_REPORT prints).
+- Layout: `coach-adv10-layout1`, `ask-help.spec.ts` + `ask.spec.ts` + `ask-tools.spec.ts`: 52 passed.
+- Build: `coach-adv10-build1` exit 0; `npm run check:dist-advice` 259 files, no hit; the same script
+  against a stand-in `advice.ts` with the switch on (`--advice-ts`): "ships on purpose", exit 0.
