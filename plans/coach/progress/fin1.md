@@ -41,6 +41,22 @@ App button only: nothing in the registry, catalogue, grammar, command tables or 
 `src/shots/scenarios.ts` (`phone-today-finisher`), tests: `finisherToday.test.ts`,
 `TodayView.finisher.test.tsx` (new), `tests/layout/jam-finisher.spec.ts`.
 
-## Gates
+## Gates (DGX queue)
 
-(in progress)
+- tsc `coach-fin1-tsc1`: pass (after the merge `coach-fin1-tsc0`: pass).
+- vitest `coach-fin1-v1` (finisherToday, TodayView.finisher, TodayView): 39 passed. `coach-fin1-v2` (planner.finisher,
+  tools/finisher, JamFinisher, choicePrompt, model "byte-identical"; untouched): 121 passed. `coach-fin1-v3` (i18n,
+  i18n.locales, parity localeKeys / passMarkWord / surface, and the three above) after the locales: 310 passed.
+- Layout `coach-fin1-lay2` (jam-finisher, today-line, planner, `--lock coach-layout`): 72 passed. Pictures in
+  `/tmp/coach-fin1/shots/ember-today-finisher-{remove,removed,undone}-{en,de}-{1440,phone}.png` and
+  `ember-today-finisher-short-undone-{en,de}.png`.
+
+## Locales
+
+Two sonnet translators, each set second-read. es/fr/it receipts rephrased so no participle agrees with the jam's
+name. Each locale reuses its own "take off today" verb (`session.myExercises.takeOffToday`).
+
+## Open
+
+- The Remove cell is wider than Swap's (words, up to 88 px), so the finisher row's minutes sit left of the other
+  rows' minutes. A deliberate trade (no icon that could read as deleting).
