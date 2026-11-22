@@ -191,6 +191,9 @@ async function askUntilAdvice(page: Page, panel: string, where: string): Promise
     skipped.push(title);
   }
   if (measured.length === 0) throw new Error("no advice entry answered its own question");
+  // adv12: the triage entry's heading is the longest, and its first ask is a symptom question the route
+  // sends to it: it must be the one measured, at 360 and at 1440.
+  expect(measured.map((m) => m.title), "the triage heading measured").toContain("Whether a buzz or dead note is the hands or instrument");
   const last = lastCard(page, panel);
   if ((await last.locator('.coach-block-source[data-source="general"]').count()) === 0) {
     // A skipped tie came after the last measured one: ask that one again so the thread ends on it.
