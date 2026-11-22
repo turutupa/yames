@@ -506,15 +506,20 @@ pub fn warm_if_owed(handle: &CoachHandle, warm_since: u64) -> Result<bool, Strin
         }
         // A load running settles the warm-up itself; another warm-up running
         // is this one.
-        if status.loading.load(Ordering::Acquire)
-            || status
-                .warming
-                .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
-                .is_err()
+        // Set first, then check (third read M1b): a load does the mirror
+        // image (`loading` set, then `warming` read), so one always sees the
+        // other.
+        if status
+            .warming
+            .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
+            .is_err()
         {
             return Ok(true);
         }
         let _warming = WarmingGuard(&status);
+        if status.loading.load(Ordering::SeqCst) {
+            return Ok(true);
+        }
         match warm::run(&worker, warm_since) {
             Ok(()) => status.set_router_cold(false),
             Err(llm::AskError::WorkerGone) => {
@@ -594,23 +599,24 @@ pub fn load_model_as(
             }
         }
 
-        // An owed warm-up running on the resident router is stopped: this
-        // load replaces it (re-read M1). One atomic read on a stock-only path.
-        if status.warming.load(Ordering::Acquire) {
-            warm::cancel();
-        }
 
         // Exactly one loader at a time. A second caller is told the truth
         // — a load is happening — rather than starting a rival one that
         // would have to tear down the winner's worker.
         if status
             .loading
-            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+            .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
             .is_err()
         {
             return Ok(true);
         }
         let _loading = LoadingGuard(&status);
+        // `loading` is set: an owed warm-up running on the resident router
+        // is stopped, this load replaces it (re-read M1, third read M1b:
+        // set first, then check, SeqCst). One atomic read on a stock-only path.
+        if status.warming.load(Ordering::SeqCst) {
+            warm::cancel();
+        }
 
         // The incumbent worker, if any. Cloned out under the mutex and
         // driven *outside* it — the reload blocks for as long as the load
@@ -739,11 +745,18 @@ pub mod warm {
 
     /// `hold`, from the frontend's numbered message: applied only when `seq`
     /// is newer than every one applied so far. True when applied.
-    pub fn hold_at(on: bool, seq: u64) -> bool {
+    /// The page (a random id per webview load) whose numbers `HOLD_SEQ`
+    /// counts (third read L2b): a new page's first message always applies,
+    /// so a reload after the wall clock stepped back is never ignored.
+    static HOLD_PAGE: AtomicU64 = AtomicU64::new(0);
+
+    pub fn hold_at(on: bool, page: u64, seq: u64) -> bool {
         let running = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
-        if seq <= HOLD_SEQ.load(Ordering::Acquire) {
+        let same_page = page == HOLD_PAGE.load(Ordering::Acquire);
+        if same_page && seq <= HOLD_SEQ.load(Ordering::Acquire) {
             return false;
         }
+        HOLD_PAGE.store(page, Ordering::Release);
         HOLD_SEQ.store(seq, Ordering::Release);
         apply(&running, on);
         true
@@ -3299,6 +3312,13 @@ mod llm {
                         let _ = reply.send(out);
                     }
                     Job::Warm { stop, reply } => {
+                        // Only the router is warmed: a late warm-up never
+                        // decodes on a stock model, whatever the flags said
+                        // (third read M1b).
+                        if !matches!(role, super::ModelRole::Router { .. }) {
+                            let _ = reply.send(Err(AskError::Refused));
+                            continue;
+                        }
                         let job = AskJob {
                             head: super::ask_prompt_head(WARM_PREFIX),
                             tail: super::ask_prompt_tail("", WARM_QUESTION),
@@ -4486,11 +4506,17 @@ Accuracy: 82\nUser asks: hello?<|im_end|>\n\
 
         // Re-read L2: numbered messages, the newest wins whatever the order.
         let base = 1u64 << 40;
-        assert!(warm::hold_at(true, base + 2));
-        assert!(!warm::hold_at(false, base + 1), "an older message arriving late is dropped");
+        let page = 77;
+        assert!(warm::hold_at(true, page, base + 2));
+        assert!(!warm::hold_at(false, page, base + 1), "an older message arriving late is dropped");
         assert!(warm::held());
-        assert!(!warm::hold_at(false, base + 2), "the same number twice is applied once");
-        assert!(warm::hold_at(false, base + 3));
+        assert!(!warm::hold_at(false, page, base + 2), "the same number twice is applied once");
+        assert!(warm::hold_at(false, page, base + 3));
+        assert!(!warm::held());
+        // Third read L2b: a reloaded page whose clock stepped back still applies.
+        assert!(warm::hold_at(true, page + 1, 5));
+        assert!(warm::held());
+        assert!(warm::hold_at(false, page + 1, 6));
         assert!(!warm::held());
     }
 
@@ -5614,6 +5640,14 @@ ws ::= " "?
         assert_eq!(status.role(), Some(super::ModelRole::Stock));
         assert_eq!(status.last_error(), None);
         assert!(status.model_name().is_some());
+        // Third read M1b: the worker refuses a warm-up on a stock model.
+        let worker = handle.lock().unwrap().llm.clone().expect("resident");
+        let stop = super::AskStop {
+            cancel: std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false)),
+            deadline: std::time::Instant::now() + std::time::Duration::from_secs(30),
+        };
+        assert!(matches!(worker.warm(&stop), Err(super::llm::AskError::Refused)));
+        drop(worker);
         assert!(unload_model(&handle).is_ok());
         assert!(!status.resident() && status.role().is_none());
     }

@@ -236,6 +236,10 @@ describe("the choice and the model's life", () => {
     expect(sent().map((m) => m.held)).toEqual([false, false, true, false]);
     expect([...seqs].sort((a, b) => a - b)).toEqual(seqs);
     expect(new Set(seqs).size).toBe(seqs.length);
+    // One page id for the page's life (third read L2b).
+    const pages = new Set(mockInvoke.mock.calls.filter(([cmd]) => cmd === "set_coach_hold").map(([, args]) => (args as { page: number }).page));
+    expect(pages.size).toBe(1);
+    expect([...pages][0]).toBeGreaterThan(0);
   });
 
   it("a cold router (its warm-up owed) is not asked, and not a model for anything else either (c3d3a, review L3)", async () => {

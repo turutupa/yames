@@ -2621,12 +2621,16 @@ export async function cancelGeneration(generationId: number): Promise<boolean> {
 /** The hold on background model work: up for the whole of a Take or a Path
  *  Session. No router warm-up starts while it is up; lowering it runs one
  *  the resident router is owed. */
+/** This page load's id for the hold's numbers: Rust applies a new page's
+ *  first message whatever its number (a reload after the clock stepped back). */
+const HOLD_PAGE = Math.floor(Math.random() * 2 ** 52) + 1;
+
 export async function setCoachHold(held: boolean, seq: number): Promise<void> {
-  return invoke<void>("set_coach_hold", { held, seq });
+  return invoke<void>("set_coach_hold", { held, seq, page: HOLD_PAGE });
 }
 
-// Increasing for the life of the Rust process, across webview reloads too
-// (Rust drops a hold message older than the newest it applied).
+// Increasing within the page; Rust drops a hold message of this page older
+// than the newest it applied.
 let nextHoldSeq = Date.now() * 1_000;
 
 /** The next number for `setCoachHold`. */

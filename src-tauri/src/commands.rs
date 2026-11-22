@@ -3837,11 +3837,13 @@ pub async fn set_coach_hold(
     engine: State<'_, SharedCoachEngine>,
     held: bool,
     seq: Option<u64>,
+    page: Option<u64>,
 ) -> Result<(), String> {
-    // Numbered by the frontend: an older message arriving late is dropped.
+    // Numbered by the frontend, per page load: an older message of the same
+    // page arriving late is dropped; a new page's always applies.
     match seq {
         Some(seq) => {
-            if !crate::coach::warm::hold_at(held, seq) {
+            if !crate::coach::warm::hold_at(held, page.unwrap_or(0), seq) {
                 return Ok(());
             }
         }

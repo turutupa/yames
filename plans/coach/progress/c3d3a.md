@@ -172,6 +172,20 @@ the quiet-machine run (not run here).
   it with the click playing: `click-jitter-probe --gguf <router.gguf> --router --llm-load` (each load's
   warm-up overlaps the click), on the RTX with `--features coach-llm-vulkan` for the cold-shader case.
 
+## Third read (`/tmp/coach-orch/c3d3ac-review.md`)
+
+- **M1b**: set first, then check, SeqCst, on both sides: `warm_if_owed` CASes `warming`, then returns
+  if `loading`; `load_model_as` CASes `loading`, then cancels if `warming`. The worker refuses a `Warm`
+  job when its model is not the router (`AskError::Refused`; test in `a_stock_only_load_is_as_before`).
+- **L2b**: `set_coach_hold(held, seq, page)`: a random page id per webview load; Rust applies a new
+  page's first message whatever its number (test: the warm-up epoch test; the loader's one page id).
+
+## For c3d3b
+
+**Before `ROUTER_OFFERED` turns true, the whole warm-up / hold path is read once more end to end by a
+fresh reviewer and measured with the probe while the click plays** (three reads each found an ordering
+defect in it).
+
 ## c3d3b's first item
 
 **The router's download with its checksum check, through the existing download path** (`pinned_download`
