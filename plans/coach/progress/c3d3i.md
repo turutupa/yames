@@ -6,7 +6,9 @@ No TypeScript touched (c3d3j owns `src/`); no `c3d3i-needs-ts.md` was needed.
 
 ## Commits
 - 3cf4b008 WIP: the three model tests and the settle test, written against the old code first.
-- c17fc941 fix: findings 1, 2, 4 and L2 (one commit: they share the exit's code).
+- c17fc941 fix: findings 1, 2, 4 and L2 (one commit: 1, 2 and 4 are the same dozen lines of
+  the load's exit).
+- 0795332a test: a stock settle fixture given the `partModified` the real writer puts in.
 
 ## Findings
 1. **c3d3h 1 (a holder letting go unpaid after the exit's look): fixed.** `load_model_as`'s exit
@@ -60,10 +62,27 @@ No TypeScript touched (c3d3j owns `src/`); no `c3d3i-needs-ts.md` was needed.
 
 ## Mutant check (the tests against the old code)
 `coach-c3d3i-mutant`: the tests-only commit 3cf4b008 extracted to `/tmp/coach-c3d3i/old` and run
-there (`/tmp/coach-c3d3i/mutant.sh`). Result: PENDING.
+there (`/tmp/coach-c3d3i/mutant.sh`; the first try, `coach-c3d3i-mutant`, did not compile: the
+extract lacked `src/` and `tools/ml/factory`, which the crate `include_str!`s). `coach-c3d3i-mutant2`:
+all three FAIL on the old code, each at its own assertion: "the load's exit paid the warm-up"
+(finding 1), "the tail ran on the unwind and paid the warm-up" (finding 4, after the expected
+test panic), `!router_status_in(..).on_disk` on the same-size-other-time side (L2). Finding 2's
+test is of a new function; it shows in itself that the old wait (`wait_for_warm_up`) sits out its
+bound behind the same live warm-up that the new one does not wait for.
 
 ## Gates (DGX queue)
-- `npm run test:rust`: PENDING (`coach-c3d3i-testrust1`).
-- `coach-llm` `coach::` with the router GGUF (`/tmp/coach-c3d3i/rustllm.sh`): PENDING
-  (`coach-c3d3i-rustllm1`, `-rustllm2`).
+- `npm run test:rust`: `coach-c3d3i-testrust1` at c17fc941: 1,323 passed, 1 FAILED:
+  `brain_store_tests::a_stop_between_the_two_renames_is_finished_by_the_next_call`, whose
+  hand-made record had no `partModified` (the real writer always puts one). The fixture now
+  records model.bin's time, as `finish_brain_part` does (0795332a); scenario and expectations
+  unchanged. `coach-c3d3i-testrust2` at 0795332a: 1,324 passed, 0 failed, 4 ignored (no new
+  warning: the 8 are engine.rs / score's, as before).
+- `coach-llm` `coach::` with the router GGUF (`/tmp/coach-c3d3i/rustllm.sh`):
+  `coach-c3d3i-rustllm1` at c17fc941: 76 passed, 0 failed (73 before + 3 new).
+  `coach-c3d3i-rustllm2` at c17fc941: 76 passed, 0 failed. (0795332a after them touches a
+  `models.rs` test fixture only, outside `coach::`.)
+
+## Review
+Diff `/tmp/coach-orch/s12/c3d3i-review.diff` (ba844500..HEAD, `src-tauri`), marker
+`/tmp/coach-orch/s12/c3d3i-code`. Waiting for `/tmp/coach-orch/s12/c3d3i-review.md`.
 - tsc: not needed (no TypeScript changed).
