@@ -1,18 +1,30 @@
 # Test this build (Sunday 2026-11-22)
 
-Installer: **`Yames_1.3.0-local.2611220009_arm64-setup_fb12b568.exe`** (in
-`C:\Users\delgado\Desktop\yames-test\`), built at 00:12 from `coach` at fb12b568.
-SHA-256 `CC080BB8073E1BA52F5F25E3D56A551BA104301A67550F860847117811EFA9D7`.
+Both files are in `C:\Users\delgado\Desktop\yames-test\`.
+
+**Windows: `Yames_1.3.0-local.2611220039_arm64-setup_4aaf846b.exe`**, built at 00:42 from
+`coach` at 4aaf846b. SHA-256 `EE699E66108F33B59FAD404BDD2EDF71A1F373105D1A6D5B8050FF59F2A9F5B0`.
 
 - Run it. SmartScreen: "More info" → "Run anyway". It is the same app with a newer version
   stamp, so it should install over the older test build and find your settings (not tried:
   nobody has run it).
-- Ignore the other files in that folder: `…2611200616…9970a23e.exe` (from before any coach
-  work), `…2611212139…d050bd9f.exe` and `…2611212227…8a84c0c2.exe` (last night's rehearsals),
-  and `Yames_1.3.0-beta.11_arm64_9970a23e.apk` unless a newer APK sits beside it (the Android
-  build is made separately).
 - It was built and never started: you are the first to open it. The Windows-only audio code
-  compiled; nothing on this PC was changed besides that one file.
+  compiled; nothing on this PC was changed besides the files in that folder.
+
+**Android: `Yames_1.3.0-beta.13_arm64_539a640b8c.apk`** (72 MB, SHA-256 `6b381d52…f6636aba`),
+built by the relay from the same work one step earlier (it lacks only three reworded sentences:
+the wizard's coach step, Ask's help on the model, Settings' status line). Same test key as the
+beta.11 on your phone, so it installs over it.
+
+- On the phone the coach is rule-made only: no model runs there (the selector's model rows
+  should read "Not on this device"). Check the labelled "Ask" button in the header, a chip and
+  a typed command in the sheet it opens, and Today's "What do you play?" (section 2).
+  Section 5 is for the PC only. (These phone lines were not checked against a phone build.)
+
+Ignore the other files in that folder: `…2611200616…9970a23e.exe` and `…beta.11…9970a23e.apk`
+(from before any coach work), `…2611212139…d050bd9f.exe`, `…2611212227…8a84c0c2.exe` and
+`…2611220009…fb12b568.exe` (last night's rehearsals and the first delivery; the last one is
+this build without the three reworded sentences).
 
 **NEW** = new since the last detailed report (delivery 2d). **NEW tonight** = your three answers of last night.
 
