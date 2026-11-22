@@ -253,9 +253,17 @@ describe("the proposal changes nothing; the press stores; the Undo puts it back"
     }
   });
 
-  it("a host that cannot draw the plan: never \"choose 20\" (under twenty, the no-place lines)", () => {
-    const h = host({ minutes: 15 });
-    expect(proposalOf(runCoachTool({ tool: "make_finisher", args: {} }, h, onJam())).line.key).toBe("coachTools.propose.makeFinisherNoSlot");
+  it("a host that cannot draw the plan: never \"choose 20\", and the no-place lines at any length (c5a1bc LOW-1)", () => {
+    for (const minutes of [5, 10, 15, 20] as const) {
+      const unwired = host({ minutes });
+      expect(proposalOf(runCoachTool({ tool: "make_finisher", args: {} }, unwired, onJam())).line.key, `${minutes}`).toBe(
+        "coachTools.propose.makeFinisherNoSlot",
+      );
+      const throwing = host({ minutes }, { previewPlan: () => { throw new Error("no plan"); } });
+      expect(proposalOf(runCoachTool({ tool: "make_finisher", args: {} }, throwing, onJam())).line.key, `${minutes}`).toBe(
+        "coachTools.propose.makeFinisherNoSlot",
+      );
+    }
   });
 
   it("the store's no is said, never a receipt of a change", async () => {

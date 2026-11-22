@@ -422,5 +422,31 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
     [stop],
   );
 
-  return useMemo(() => ({ chipFor, press, leave }), [chipFor, press, leave]);
+  /**
+   * How many chips show each key (hear1 review L2, pol3b): Ask's chip and the
+   * same recipe's My exercises row can both be on Paths, and one of them going
+   * must not stop what the other still shows. The last to leave stops it.
+   * Stable, so a chip joins once per key, not per render.
+   */
+  const shownKeys = useRef(new Map<string, number>());
+  const leaveNow = useRef(leave);
+  leaveNow.current = leave;
+  const join = useCallback((key: string) => {
+    const shown = shownKeys.current;
+    shown.set(key, (shown.get(key) ?? 0) + 1);
+    let gone = false;
+    return () => {
+      if (gone) return;
+      gone = true;
+      const left = (shown.get(key) ?? 1) - 1;
+      if (left > 0) {
+        shown.set(key, left);
+        return;
+      }
+      shown.delete(key);
+      leaveNow.current(key);
+    };
+  }, []);
+
+  return useMemo(() => ({ chipFor, press, leave, join }), [chipFor, press, leave, join]);
 }

@@ -23,8 +23,46 @@ strings), L3/L4/L5 (no fix needed, per the review).
 
 ## Item 2: the unhandled errors after teardown
 
-In progress.
+The one RTX log on file (`/tmp/coach-orch/vitest.log`) shows a different unhandled error: `[vitest-worker]:
+Timeout calling "onTaskUpdate"` (a worker too busy to answer, during the 28 s training-file tests), not a timer. The
+timers named in session 3 ("window is not defined") were real, and are ended:
 
-## Items 3 to 5
+| What | Where | Test |
+|---|---|---|
+| the tap tempo's 2 s reset outlived the component | `src/hooks/useTapTempo.ts` (unmount clears it) | `useTapTempo.test.ts` "leaves no timer behind once unmounted" |
+| the downbeat pulse's 180 ms timer, the tap's frame and its 300 ms timer | `useDownbeatPulse.ts` (unmount clears all three; the doc already claimed it) | `useDownbeatPulse.test.ts` (new) |
+| "Show me"'s 0.7 s and 2.4 s marks (module timers) | `askTools.ts` `pointAt` tracks them, `__clearPointTimersForTests`; `askTools.test.tsx`'s afterEach ends them | `askTools.test.tsx` "a mark still to come can be ended" |
+| `rtx-gate.ps1`'s vitest step printed only the count lines | it now greps `Errors` and the unhandled-error lines too | - |
 
-Not started.
+**Not copied to the RTX**: the README's line 0 is a `bash -c '...'` job command, which the session's rules forbid in
+an agent's shell; the change is committed and takes effect when the orchestrator runs line 0.
+
+## Item 3: "Hear it" and the sound gate (`src/ipc.ts`, `session/hearHold.ts`)
+
+| What | Where | Test (`ipc.hearGate.test.ts` unless named) |
+|---|---|---|
+| L-b: `setSongRange` is counted in flight as `loadSong` is (`noteSongLoad`, settled in `finally`) | `ipc.ts` `setSongRange` | "L-b (pol3b): a range change installs a song too ..." |
+| L-a, the smaller of the two: a second toggle while the first still waits on the hold, with nothing else made to wait between them, merges with it: neither is sent (start then stop of nothing). A third is one toggle. Nothing held: one null check, same tick | `ipc.ts` `togglePlayback` (`waitingToggle`); `hearHold.ts` `heldCallsMade` (counts every call made to wait) | three "L-a (pol3b)" tests |
+| hear1 review L2 (two chips for one key): the hook counts chips per key (`join`); the last chip to leave stops the preview | `useExerciseHear.ts` `join`; `exerciseHear.ts` (optional `join`); `HearItChip.tsx` | `useExerciseHear.test.tsx` "two chips show one key ..." |
+
+Not built: L-a's other half (the hold dropped on an L2 cut, or a Stop in the main window waiting up to P's answer).
+
+## Item 4: the finisher
+
+| What | Where | Test |
+|---|---|---|
+| c5a1bc LOW-1: a host that cannot draw the plan says the no-place lines at any length | `finisher.ts` `slotToday` | `finisher.test.ts` "a host that cannot draw the plan ... at any length" |
+| c5a1bb L3: Ask's Undo of a finisher press goes once a later press changed the key | `finisherToday.ts` `finisherPressHolds` / `useFinisherPressHolds` (subscribes, loads nothing); `AskToolTurn.tsx` `Receipt` | `finisherToday.test.ts` "whether a press can still be undone ..." |
+
+## Item 5: mso1 review
+
+| What | Where | Test |
+|---|---|---|
+| L1: the docs no longer claim the re-read sees another instance | `store.ts` `saveMilestoneSaid` doc; `store.test.ts` test name | - |
+| L2: a benchmark's id carries its Session's start (`benchmark:<path>/<ex>/<day>@<start>`) | `milestones.ts` | `milestones.test.ts` "the benchmark improved" (the repeated plan's day 7) |
+| L3 + L4: past the cap only benchmarks then Steps go, oldest first; never the first pass, a Level, a Path, or an id this build does not name | `store.ts` `saidMilestonesForDisk` | `store.test.ts` "past the cap, benchmarks then Steps go ..." |
+| L5 (on screen = rendered on Progress), L6 (the upgrade says a fresh milestone once more) | notes only | - |
+
+For the owner (L6): the first build with the stored list says a milestone shown by the memory-only build once more
+if it is still fresh. And L2's new id: a benchmark said under the old id (this build only, never shipped) can be said
+once more within its seven days.

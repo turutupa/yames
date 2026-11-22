@@ -27,6 +27,13 @@ export type ExerciseHear = {
   press: (key: string, source: () => HearSource | null) => void;
   /** The chip for this key left the screen: if it is the one playing, it stops. */
   leave: (key: string) => void;
+  /**
+   * A chip for this key is on screen; the returned call is its leaving
+   * (pol3b, hear1 review L2). Two chips can show one key (Ask's and the My
+   * exercises row on Paths): the preview stops only when the LAST of them
+   * leaves. Without it a chip calls `leave` as it goes.
+   */
+  join?: (key: string) => () => void;
 };
 
 const NONE: ExerciseHear = { chipFor: () => null, press: () => {}, leave: () => {} };

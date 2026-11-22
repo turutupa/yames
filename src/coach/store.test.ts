@@ -771,7 +771,10 @@ describe("coach.milestones (leg mso1): a milestone is said once, ever", () => {
     expect(disk.get("coach.milestones")).toEqual({ "stepDone:p/s3": NOW, "stepDone:p/s4": NOW + 2 });
   });
 
-  it("keeps what another instance wrote since the load, and an entry this build cannot read, as they are", async () => {
+  // mso1 review L1 (pol3b): "another writer" here is this process's store
+  // changed since the load (the mock re-reads its Map); a second app
+  // instance's writes to the file are not seen by the re-read.
+  it("keeps what this process's store gained since the load, and an entry this build cannot read, as they are", async () => {
     disk.set("coach.milestones", { odd: { at: NOW, by: "later build" } });
     await loadCoachStored();
     disk.set("coach.milestones", { odd: { at: NOW, by: "later build" }, "pathDone:q": NOW - 5 });
@@ -816,6 +819,21 @@ describe("coach.milestones (leg mso1): a milestone is said once, ever", () => {
     expect(capped.odd).toBe("later build");
     expect(capped["stepDone:p/s0"]).toBeUndefined();
     expect(capped[`stepDone:p/s${SAID_MILESTONES_MAX + 9}`]).toBe(NOW - 1);
+  });
+
+  it("past the cap, benchmarks then Steps go; the first pass, a Level, a Path and a later build's ids never (mso1 L3, L4; pol3b)", () => {
+    const many: Record<string, number> = {};
+    for (let i = 0; i < SAID_MILESTONES_MAX; i += 1) many[`stepDone:p/s${i}`] = NOW - DAY + i;
+    // Older than every Step: what "oldest first" used to drop.
+    const kept = { firstPassed: NOW - 300 * DAY, "levelDone:p/l1": NOW - 299 * DAY, "pathDone:p": NOW - 298 * DAY, v: 2 };
+    const fresh = { "benchmark:p/e/7@1": NOW - 2 * DAY, "benchmark:p/e/14@2": NOW - 3 * DAY };
+    const capped = saidMilestonesForDisk({ ...kept, ...fresh }, many, NOW);
+    for (const id of Object.keys(kept)) expect(capped[id], id).toBeDefined();
+    // Six over: the two benchmarks first, then the four oldest Steps.
+    for (const id of Object.keys(fresh)) expect(capped[id], id).toBeUndefined();
+    for (let i = 0; i < 4; i += 1) expect(capped[`stepDone:p/s${i}`]).toBeUndefined();
+    expect(capped["stepDone:p/s4"]).toBeDefined();
+    expect(Object.keys(capped)).toHaveLength(SAID_MILESTONES_MAX);
   });
 
   it("an older build never reads or writes the key; this build's other keys load as before beside it", async () => {

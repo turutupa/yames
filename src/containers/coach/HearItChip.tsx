@@ -25,10 +25,14 @@ export function HearItChip({
   const chip = hear.chipFor(hearKey);
   const latest = useRef({ hear, hearKey });
   latest.current = { hear, hearKey };
+  // Counted per key where the hook can (`join`): another chip still showing
+  // this Exercise keeps its preview playing (hear1 review L2, pol3b).
+  const join = hear.join;
+  useEffect(() => (join ? join(hearKey) : undefined), [join, hearKey]);
   useEffect(
     () => () => {
       const { hear: h, hearKey: k } = latest.current;
-      h.leave(k);
+      if (!h.join) h.leave(k);
     },
     [],
   );

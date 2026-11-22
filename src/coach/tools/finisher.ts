@@ -106,8 +106,9 @@ function unsavedOnScreen(jamId: string, ctx: CoachContext): Refusal | null {
  * disagree. `slot`, it ends with the band, which the jam takes the place of;
  * `short`, under `FINISHER_SLOT_MINUTES` and the plan at twenty does end with
  * the band, so "choose 20 minutes" is true; `noSlot`, neither (an empty plan
- * too, review L-b). A plan the host cannot draw is judged by its minutes
- * alone, and never with "choose 20" (under twenty: `noSlot`, which is true).
+ * too, review L-b). A plan the host cannot draw is `noSlot` at any length
+ * (c5a1bc review LOW-1, pol3b): "the last part of your Session" is said only
+ * of a plan that was checked, and "choose 20" never unchecked.
  */
 type Slot = "slot" | "short" | "noSlot";
 const PROPOSE: Record<Slot, string> = {
@@ -120,9 +121,10 @@ const PROPOSE_REPLACES: Record<Slot, string> = {
   short: "coachTools.propose.makeFinisherShortReplaces",
   noSlot: "coachTools.propose.makeFinisherNoSlotReplaces",
 };
-function slotToday(host: CoachToolHost, minutes: number): Slot {
-  // Unchecked, "choose 20" is never said: under twenty the plan never ends with the band, so `noSlot` is true.
-  const byMinutes: Slot = minutes < FINISHER_SLOT_MINUTES ? "noSlot" : "slot";
+function slotToday(host: CoachToolHost): Slot {
+  // Unchecked, nothing is promised: `noSlot` ("it plays on a day the plan
+  // has the band's place") is true whatever the plan turns out to be.
+  const byMinutes: Slot = "noSlot";
   const none = { minutes: FINISHER_SLOT_MINUTES, steps: [] };
   try {
     const plan = host.previewPlan({});
@@ -179,7 +181,7 @@ const makeFinisher = defineConfirmTool<Chosen>({
     const replaces = before ? before.name : null;
     // The proposal says what the receipt will (review M1): no "last part of today's Session" on a plan without one.
     const minutes = host.minutes();
-    const slot = slotToday(host, minutes);
+    const slot = slotToday(host);
     const key = replaces ? PROPOSE_REPLACES[slot] : PROPOSE[slot];
     return {
       ok: true,
@@ -203,7 +205,7 @@ const makeFinisher = defineConfirmTool<Chosen>({
     }
     const minutes = host.minutes();
     // Read before the write: whether the plan ends with the band does not depend on which jam is the finisher.
-    const slot = slotToday(host, minutes);
+    const slot = slotToday(host);
     const token = String(Date.now());
     const asked = host.makeFinisher(jamId, title, token);
     if (asked === "notWiredYet") return notWiredYet("make_finisher");

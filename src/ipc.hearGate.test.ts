@@ -308,6 +308,65 @@ describe("the third read's findings (hear1d, review hear1c)", () => {
     expect(songLoadsInFlight()).toBe(0);
   });
 
+  it("L-b (pol3b): a range change installs a song too, and is counted until it answers or fails", async () => {
+    const before = foreignSongLoads();
+    const slow = slowCommand("set_song_range");
+    const done = setSongRange({ startBar: 1, endBar: 4 }, true, 80);
+    // The same tick: counted, on the wire, and another song for M1's orphan check.
+    expect(songLoadsInFlight()).toBe(1);
+    expect(sent("set_song_range")).toBe(true);
+    expect(foreignSongLoads()).toBe(before + 1);
+    await ticks();
+    expect(songLoadsInFlight()).toBe(1);
+    slow.answer();
+    await done;
+    expect(songLoadsInFlight()).toBe(0);
+    const failing = slowCommand("set_song_range");
+    const refused = setSongRange({ startBar: 1, endBar: 4 }, false, 100);
+    expect(songLoadsInFlight()).toBe(1);
+    failing.fail();
+    await expect(refused).rejects.toThrow("no song");
+    expect(songLoadsInFlight()).toBe(0);
+  });
+
+  it("L-a (pol3b): two toggles while the hold waits are a Start and a Stop of nothing: neither is sent; a third is one toggle", async () => {
+    const release = holdHear();
+    void togglePlayback();
+    void togglePlayback();
+    await ticks();
+    release();
+    await ticks();
+    expect(sent("toggle_playback")).toBe(false);
+    // Three presses from the held state: one toggle, sent once the hold lets go.
+    mockInvoke.mockClear();
+    const again = holdHear();
+    void togglePlayback();
+    void togglePlayback();
+    void togglePlayback();
+    await ticks();
+    expect(sent("toggle_playback")).toBe(false);
+    again();
+    await ticks();
+    expect(order()).toEqual(["toggle_playback"]);
+  });
+
+  it("L-a (pol3b): a call made to wait between two toggles keeps both, in order", async () => {
+    const release = holdHear();
+    void togglePlayback();
+    void setPlaying(true);
+    void togglePlayback();
+    await ticks();
+    release();
+    await ticks();
+    expect(order()).toEqual(["toggle_playback", "set_playing(true)", "toggle_playback"]);
+  });
+
+  it("L-a (pol3b): nothing held, two toggles both leave in the same tick", () => {
+    void togglePlayback();
+    void togglePlayback();
+    expect(order()).toEqual(["toggle_playback", "toggle_playback"]);
+  });
+
   it("M3: the preview's own load is not counted", () => {
     void asHear(() => loadSong(TRANSPORT));
     expect(songLoadsInFlight()).toBe(0);

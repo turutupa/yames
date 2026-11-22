@@ -897,10 +897,32 @@ export function showMeYours(item: NeverItem, said: string): void {
 /** Mark an element for a moment (`[data-coach-point]` in `ask.css`): theme tokens, no layout read. */
 export function pointAt(elementId: string): void {
   if (typeof document === "undefined") return;
-  window.setTimeout(() => {
+  const later = (run: () => void, ms: number) => {
+    const timer = window.setTimeout(() => {
+      pointTimers.delete(timer);
+      run();
+    }, ms);
+    pointTimers.add(timer);
+  };
+  later(() => {
     const el = document.getElementById(elementId);
     if (!el) return;
     el.setAttribute("data-coach-point", "");
-    window.setTimeout(() => el.removeAttribute("data-coach-point"), POINT_FOR_MS);
+    later(() => el.removeAttribute("data-coach-point"), POINT_FOR_MS);
   }, POINT_AFTER_MS);
+}
+
+/** The marks still to come (`pointAt`): a test's window must not outlive them. */
+const pointTimers = new Set<number>();
+
+/**
+ * Tests: end every mark still to come (pol3b). Left running, the 0.7 s and
+ * 2.4 s timers fired after the suite's window was gone ("window is not
+ * defined", an unhandled error after teardown).
+ */
+export function __clearPointTimersForTests(): number {
+  const pending = pointTimers.size;
+  for (const timer of pointTimers) window.clearTimeout(timer);
+  pointTimers.clear();
+  return pending;
 }

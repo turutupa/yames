@@ -269,11 +269,25 @@ export function saidMilestonesForDisk(onDisk: Record<string, unknown>, said: Sai
   for (const [id, at] of Object.entries(out)) if (id.startsWith("benchmark:") && isTime(at) && at < forgetBefore) delete out[id];
   const ids = Object.keys(out);
   if (ids.length <= SAID_MILESTONES_MAX) return out;
-  // Oldest first; a value this build cannot read is kept (it may be a later build's).
-  const timed = ids.filter((id) => isTime(out[id])).sort((a, b) => (out[a] as number) - (out[b] as number));
-  for (const id of timed.slice(0, ids.length - SAID_MILESTONES_MAX)) delete out[id];
+  // Past the cap (mso1 review L3, L4; pol3b): benchmarks go first, then Steps,
+  // each oldest first. The first pass, a Level and a Path are never dropped
+  // (one of them said again would be the repeat that matters most), nor an id
+  // that is no milestone id of this build's or a value it cannot read (both
+  // may be a later build's: `{ v: 2, said: {...} }` must not lose its "v").
+  let over = ids.length - SAID_MILESTONES_MAX;
+  for (const prefix of EVICTED_FIRST) {
+    if (over <= 0) break;
+    const timed = ids
+      .filter((id) => id.startsWith(prefix) && isTime(out[id]))
+      .sort((a, b) => (out[a] as number) - (out[b] as number));
+    for (const id of timed.slice(0, over)) delete out[id];
+    over -= Math.min(over, timed.length);
+  }
   return out;
 }
+
+/** The milestone ids the cap may drop, in the order it drops them (`saidMilestonesForDisk`). */
+const EVICTED_FIRST = ["benchmark:", "stepDone:"] as const;
 
 // ---------------------------------------------------------------------------
 // The rules of DESIGN 6.6 and 6.7, pure
@@ -820,10 +834,14 @@ export function milestoneSaid(said: SaidMilestones, id: string): boolean {
  *   or StrictMode's double effect writes once.
  * - Otherwise in memory at once, then saved: the key is read again just
  *   before the save and this run's entries are added to what is there (a
- *   second app instance's entries, or a value this build cannot read, are
- *   kept as they are), bounded by `saidMilestonesForDisk`. When that read
- *   fails or is not a map, nothing is written (`coachPressSettled`:
- *   "notSaved"); the milestone stays said for this run.
+ *   value this build cannot read is kept as it is), bounded by
+ *   `saidMilestonesForDisk`. That re-read is of THIS process's store (the one
+ *   plugin-store instance `ipc.ts` holds), not of the file: a second app
+ *   instance's entries, or a hand edit while the app runs, are not seen and
+ *   can be written over (mso1 review L1; the same as every other coach.* key,
+ *   and two instances are not expected). When that read fails or is not a
+ *   map, nothing is written (`coachPressSettled`: "notSaved"); the milestone
+ *   stays said for this run.
  */
 export function saveMilestoneSaid(id: string, now: number): Written {
   if (!loaded || unread.has("milestones")) return "notRead";
