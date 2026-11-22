@@ -249,21 +249,41 @@ vibrated vibrates vibrating
 
 /**
  * Leg c3ce's additions (the orchestrator's list, read from the Studio model's
- * refused answers): ten words and their written-out inflections. Stay off:
- * key, solo, was, multiple, whole, quantity.
+ * refused answers): ten words and their written-out inflections; after the
+ * fresh reader's review, "waist" (the model's "bend at the waist" is wrong
+ * advice) and "lowest" (a string by its place) came off again, so eight stay.
+ * Off: key, solo, was, multiple, whole, quantity, waist, lowest.
  */
 const FIELD_C3CE_ADDITIONS = `
 blocked blocking contact contacted contacting contacts endurance equally highlight highlighted highlighting
-highlights lowest qualities quality tensed tenses tensing waist waists width widths
+highlights qualities quality tensed tenses tensing width widths
 `;
+
+/**
+ * Leg c3ce (the fresh reader's review): words that came OFF the list, because
+ * the guard now refuses them anywhere (`proseGuard.ts`: the observation words
+ * that make a claim about the player, judgement, an address). They stay in
+ * their fields above as written; this list takes them out of every field.
+ */
+export const PROSE_VOCABULARY_OFF: ReadonlySet<string> = new Set(
+  `
+already anymore apparently appear appeared appears becoming clearly currently friend friends getting improvement
+improvements improving improved kept keeps lately lazy looks now obviously progress progressing recently seem seems
+sloppy solid sounds today tonight yet here waist waists lowest
+`
+    .split(/\s+/)
+    .filter(Boolean),
+);
+
+const words = (field: string): string[] => field.split(/\s+/).filter((w) => w && !PROSE_VOCABULARY_OFF.has(w));
 
 /** Every field, by name (for the test and the report). */
 export const PROSE_VOCABULARY_FIELDS: Readonly<Record<string, readonly string[]>> = {
-  "function and general words": FIELD_FUNCTION_AND_GENERAL_WORDS.split(/\s+/).filter(Boolean),
-  "practice, learning and the mind": FIELD_PRACTICE_LEARNING_AND_THE_MIND.split(/\s+/).filter(Boolean),
-  "the body, tone and touch, rhythm and feel, the instrument": FIELD_THE_BODY_TONE_AND_TOUCH_RHYTHM_AND_FEEL_THE_INSTRUMENT.split(/\s+/).filter(Boolean),
-  "the leg's additions": FIELD_THE_LEG_S_ADDITIONS.split(/\s+/).filter(Boolean),
-  "leg c3ce's additions": FIELD_C3CE_ADDITIONS.split(/\s+/).filter(Boolean),
+  "function and general words": words(FIELD_FUNCTION_AND_GENERAL_WORDS),
+  "practice, learning and the mind": words(FIELD_PRACTICE_LEARNING_AND_THE_MIND),
+  "the body, tone and touch, rhythm and feel, the instrument": words(FIELD_THE_BODY_TONE_AND_TOUCH_RHYTHM_AND_FEEL_THE_INSTRUMENT),
+  "the leg's additions": words(FIELD_THE_LEG_S_ADDITIONS),
+  "leg c3ce's additions": words(FIELD_C3CE_ADDITIONS),
 };
 
 export const PROSE_VOCABULARY: ReadonlySet<string> = new Set(Object.values(PROSE_VOCABULARY_FIELDS).flat());

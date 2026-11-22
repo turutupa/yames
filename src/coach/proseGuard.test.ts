@@ -315,7 +315,7 @@ describe("the shape the prose grammar writes (c3cb)", () => {
   it("the request carries the grammar, with the rules the guard mirrors", () => {
     expect(PROSE_GRAMMAR).toContain('root ::= sentence (" " sentence)? (" " sentence)?');
     expect(PROSE_GRAMMAR).toContain('word ::= "a" | stem part*');
-    expect(PROSE_GRAMMAR).toContain('first ::= "A" | opener part*');
+    expect(PROSE_GRAMMAR).toContain("first ::= opener");
     expect(PROSE_GRAMMAR).not.toMatch(/[0-9]\]|\[\^/); // no digit class, no negated class
   });
   it("every shown row is a text the grammar could have written", () => {

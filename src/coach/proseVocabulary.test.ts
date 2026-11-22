@@ -4,9 +4,9 @@
  * the words the leg's brief named as never allowed, by kind.
  */
 import { describe, expect, it } from "vitest";
-import { PERSON_WORDS, QUESTION_OPENERS } from "./ask/proseGrammar";
+import { IMPERATIVE_OPENERS, PERSON_WORDS, QUESTION_OPENERS } from "./ask/proseGrammar";
 import { deniedWord, wordsOffList } from "./proseGuard";
-import { PROSE_VOCABULARY, PROSE_VOCABULARY_FIELDS } from "./proseVocabulary";
+import { PROSE_VOCABULARY, PROSE_VOCABULARY_FIELDS, PROSE_VOCABULARY_OFF } from "./proseVocabulary";
 
 const NEVER: Record<string, string> = {
   numbers:
@@ -20,9 +20,7 @@ const NEVER: Record<string, string> = {
     "chromatic diminished augmented suspended dominant tonic root roots octave octaves interval intervals triad triads semitone semitones am",
   tuning:
     "tune tunes tuned tuning tuner tuners retune detune pitch pitches pitched intonation peg pegs machine tighten tightened tightening slacken " +
-    // "lowest" came off this list in leg c3ce, by the orchestrator's decision (NEXT-LEGS-s8 c3ce item 2):
-    // "low" stays off, tuning words ("tune", "pitch", "note") refuse the answer on their own.
-    "high higher highest low harmonic harmonics frequency drop dropped",
+    "high higher highest low lowest harmonic harmonics frequency drop dropped",
   app:
     "app apps yames setting settings screen screens button buttons menu tab tabs tablature icon toggle slider window page panel feature features " +
     "option options enable disable built install download update click clicked clicking tap tapped tapping swipe scroll path paths notebook drill drills " +
@@ -68,14 +66,28 @@ describe("the prose vocabulary (c3cd)", () => {
     expect(QUESTION_OPENERS.length).toBeGreaterThan(20);
   });
 
-  it("c3ce: the ten words are on, each through `deniedWord`; key, solo, was, multiple, whole, quantity stay off", () => {
-    const added = "contact blocking endurance equally highlight lowest quality tensing width waist".split(" ");
+  it("c3ce: eight words are on, each through `deniedWord`; key, solo, was, multiple, whole, quantity, waist, lowest stay off", () => {
+    const added = "contact blocking endurance equally highlight quality tensing width".split(" ");
     for (const w of added) {
       expect(PROSE_VOCABULARY.has(w), w).toBe(true);
       expect(deniedWord(w), w).toBe(null);
     }
     for (const w of PROSE_VOCABULARY_FIELDS["leg c3ce's additions"]) expect(deniedWord(w), w).toBe(null);
-    for (const w of "key keys solo solos was multiple multiples whole quantity quantities".split(" ")) expect(PROSE_VOCABULARY.has(w), w).toBe(false);
+    for (const w of "key keys solo solos was multiple multiples whole quantity quantities waist waists lowest".split(" ")) expect(PROSE_VOCABULARY.has(w), w).toBe(false);
+  });
+
+  it("c3ce: every imperative opener is on the list and on no deny list; the words that came off are off", () => {
+    for (const w of IMPERATIVE_OPENERS) {
+      expect(PROSE_VOCABULARY.has(w), w).toBe(true);
+      expect(deniedWord(w), w).toBe(null);
+    }
+    for (const w of ["notice", "remember", "enjoy", "look", "count", "tap", "well", "good", "great", "nice", "congratulations"]) {
+      expect(IMPERATIVE_OPENERS.includes(w), w).toBe(false);
+    }
+    for (const w of PROSE_VOCABULARY_OFF) expect(PROSE_VOCABULARY.has(w), w).toBe(false);
+    for (const w of ["here", "now", "today", "yet", "seems", "looks", "sounds", "keeps", "getting", "progress", "solid", "friend"]) {
+      expect(deniedWord(w), w).not.toBe(null);
+    }
   });
 
   it("derives nothing from a stem: an inflection is on the list only as written", () => {
