@@ -5963,14 +5963,15 @@ ws ::= " "?
                 std::thread::sleep(std::time::Duration::from_millis(1));
             }
             // Caught is read from the outcome, not from the thread's state
-            // (review of c3d3d, finding 3): the warm-up still held `warming`
-            // right before the Off, and it never finished (`router_cold`
-            // is cleared only by a completed warm-up and set only by a load).
-            let warming_before = handle.status().warming.load(std::sync::atomic::Ordering::SeqCst);
+            // (review of c3d3d, finding 3): the Off itself found `warming`
+            // set after it took the worker, so it cancelled (the epoch moved;
+            // nothing else cancels while `TEST_LOCK` is held) and waited.
+            // That is the path this test is for.
+            let epoch_before = super::warm::epoch();
             let started = std::time::Instant::now();
             assert!(unload_model(&handle).is_ok());
             let took = started.elapsed();
-            let caught = warming_before && handle.status().router_cold();
+            let caught = super::warm::epoch() != epoch_before;
             caught_once |= caught;
             eprintln!("[test] round {round}: off during the warm-up (caught: {caught}) took {} ms", took.as_millis());
             assert!(took < super::WARM_LET_GO, "the wait is bounded and was not needed in full");
