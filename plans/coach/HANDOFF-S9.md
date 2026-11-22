@@ -28,7 +28,32 @@ into `revamp` but the relay, after our delivery.
   `C:\yt-coach\repo`**: the installer leg's first design synced its branch into that clone and
   five gates of the combined head failed ("HEAD is not … and it cannot be checked out here").
 
-## DELIVERED at 00:15 on 2026-11-22 (this section wins over the two below)
+## DELIVERED AGAIN at 00:50: delivery 2h (this section wins over everything below)
+
+**2h = 2g + str1** (three sentences made true, fifteen locales). `coach` at acc62dbd (code =
+4aaf846b), the bundle rewritten, **the installer the owner should run:
+`Yames_1.3.0-local.2611220039_arm64-setup_4aaf846b.exe`** (SHA-256 EE699E66…F2A9F5B0), the
+relay's APK `Yames_1.3.0-beta.13_arm64_539a640b8c.apk` (from 2g) beside it; TEST-TOMORROW.md's
+first section names both. RTX at 4aaf846b: tsc, vitest 53,283, build, layout 135 (seven specs).
+The relay merged 2g into `revamp` (539a640b8c) and was told about 2h; it could not push
+(`git push` refused by its permission mode: the owner pushes). If the relay rebuilds the APK
+it sends the file's name: replace the Android paragraph at the top of TEST-TOMORROW.md.
+
+- **reader3 is in**: `plans/coach/progress/c3ce-reader3.md`: TURN ON: no (68 HIGH of 150
+  shown). Decision 1 in TEST-TOMORROW.md carries it, with the recommendation (an authored set).
+- **c3d3c is done and read** (MERGE, four LOW in `/tmp/coach-orch/s9/c3d3c-review.md`) and
+  **stays on `coach-c3d3c`** (aeff9ae0; worktree `-c3d3c`): merge it at the start of c3d3b,
+  after fixing its LOW A (check the role inside the lock before cloning the worker in
+  `warm_if_owed`: that window exists in the delivered build too) and C (assert `caught`).
+  Owed before c3d3b: the click-jitter probe with `--router … --llm-load` (commands in
+  `progress/c3d3c.md`).
+- **The relay's ML merge** (`relay-ml-merge`, in the other repository) touches
+  `src-tauri/src/detect/`, `src-tauri/src/score/verify.rs`, `score.rs`, `src/ipc.ts` (optional
+  fields), the detect bench, `package.json` scripts. Of ours only `coach-c3d3c` touches
+  `src/ipc.ts` (comments).
+- **Still running: rt1** (below). Nothing else.
+
+## DELIVERED at 00:15 on 2026-11-22 (delivery 2g; superseded by the section above where they differ)
 
 **Delivery 2g is out**: `coach` at 2d53dd9c (code = fb12b568, gated at eff48d39), the bundle at
 `/tmp/yames-coach-out.bundle`, **the installer
