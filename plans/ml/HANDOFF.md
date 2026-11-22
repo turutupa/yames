@@ -5,7 +5,56 @@ handoffs (`mvp-ml-t1`, T1-5 back to T1-2), then the note-model line's (`mvp-ml`,
 
 ## Merged onto the integration head, 2026-11-22
 
-(being written: see the merge commit's message until this is filled in)
+Branch `relay-ml-merge` (worktree `/home/dgx-personal/projects/yames-relay-ml`), cut from `coach-in` 953b60c9,
+not pushed, not merged into `revamp`. `mvp-ml-octave-onset` is NOT in it.
+
+What was merged, in order: `mvp-ml` 49036865 (clean); `mvp-ml-t1` 307e87cd (six conflicts, below); the
+dead-string suite's synth-2 baseline; `coach-in` acc62dbd (clean: locales, a layout spec, coach docs).
+
+Conflicts, both sides kept in each:
+- `detect-bench/eval.rs`: `CheckOutcome` has both sides' fields; `check()` has T1's signature and keeps the order
+  Info skip, tech| skip, missing, paired, then the timing gate (advisory under 10 notes in the baseline). The test
+  modules shared helper names: mvp-ml's are in `mod timing_gate_tests` (a local `check()` calls the new one with
+  the technique model off), T1's in `mod tests`.
+- `detect-bench/main.rs`: both sides' lines (advisory, skipped tech|, FAILED); gated = non-info cells - advisory -
+  tech skipped (disjoint).
+- `tools/ml/factory/render.py`: `--kinds` and `--picked-legato/--legato/--soft-finger/--synth-rev` all work, each
+  side's job list unchanged; `--kinds` with `--picked-legato`/`--legato` is an error (neither side combined them).
+- `tools/ml/config.json`, `tools/ml/reproduce.sh`: both. synth-oct-v1/-v2 now say `--synth-rev 1` (the factory's
+  default is rev 3; those sets were rendered with the old synth = rev 1).
+- This file: both lines' handoffs. An independent review of the three code resolutions found no loss.
+
+Dead-string suite (T1-5 "merge note"): `--bench-synth 1 --check` against `dead-strings.json` 0 worse / 0 better
+(104 gated); `--update-baseline` wrote `dead-strings-synth2.json`; the two files' 152 metrics and `verifierTimes`
+are equal. MEASURE.md names the new file.
+
+Gates, every flag unset (reference: `coach-in` 953b60c9 in the same worktree):
+
+| gate | coach-in | merged |
+|---|---|---|
+| detect:check | 0 worse / 0 better, 1,704 gated (`fast.json`) | 0 worse / 0 better, 1,653 gated (`fast-synth2.json`; 51 timing cells advisory) |
+| test:rust / test:rust:detect | 1,288 / 1,290 | 1,308 / 1,312 |
+| test:rust:bench | (none) | 15 |
+| grading, pitch, dsp, highbpm | pass | pass |
+| detect:parity | not run | ok, 0 verdict flips, 0 late-grade flips |
+| tsc, build | pass | pass |
+| vitest | 53,276 passed, 1 file fails | the same |
+
+The vitest file `TabStage.render.test.tsx` fails on both for the same reason: Vite refuses the alphaTab font
+because `node_modules` is a symlink to another worktree ("Denied ID .../yames-revamp/node_modules/..."): this
+worktree's setup, not code. The 1,704 to 1,653 change is the timing gate (mvp-ml) and synth 2 is T1's default.
+
+With a flag set (one run each): `YAMES_NOTE_MODEL=.../n1i-s2/n1i-s2-final.nnef.tar`, `--bench-synth 1 --check`:
+0 worse / 71 better against `fast.json` (chord tones confirmed 56.5 -> 92.9%), as in leg 6; on the dead-string
+suite dead octave strings heard 7.8 -> 66.2% (102 of 154), others 0 -> 30.4% (17 of 56), as in leg 7.
+`YAMES_TECH_MODEL=.../t1k/t1k.nnef.tar`, `--check` (synth 2): 0 worse / 0 better, ran on 357 Takes, 0 failed;
+picked caught 35 of 84, good legato called picked 0 of 357, as in `results/t1-slide-start.md`.
+
+Env flags, all off by default (unset or empty = as `coach-in`): `YAMES_NOTE_MODEL` (a candidate note model
+file), `YAMES_TECH_MODEL` (the technique classifier, report only: nothing on screen), `YAMES_VERIFY_SOFT_RISE`
+(0.3 to 0.9; an experiment). No threshold, default model or baseline number changed.
+
+Owner's try-it kit for a Windows PC: `/home/dgx-delgado/scratch/yames-test-out/ml-kit/` (not in the repo).
 
 # T1-5, resumed 11-21 evening (cards #140, #141): branch `mvp-ml-t1`
 
