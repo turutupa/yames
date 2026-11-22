@@ -28,7 +28,97 @@ into `revamp` but the relay, after our delivery.
   `C:\yt-coach\repo`**: the installer leg's first design synced its branch into that clone and
   five gates of the combined head failed ("HEAD is not … and it cannot be checked out here").
 
-## State (22:25)
+## FOR SESSION 10: where session 9 stopped (02:00 on 2026-11-22). Read this section first.
+
+**What the owner tests** (TEST-TOMORROW.md's first section, at `coach` c40a9248): the relay's
+newest pair, built from `revamp` at 0a831f20 = `coach` at 9203c39b + the relay's two ML branches
+with every model switch off (installer `…2611220139…0a831f20.exe`, APK beta.15); **our delivery
+2h** (installer `…2611220039…4aaf846b.exe`, APK beta.14) is the fallback and is what the full
+layout suite, the click probe and every checked line of the checklist ran on. The relay gated
+0a831f20 on the RTX with our scripts (tsc, vitest 53,283, build, rust-lib 1,307: read from the
+queue). `relay-revamp` in this repository is now that head (force-updated by the relay).
+**`coach` does not contain the ML branches**: when the owner's test is over, ask the relay
+whether `coach` should take `relay-revamp` in (a clean merge is likely: it only adds to
+`src-tauri/src/detect/`, `score/verify.rs`, six lines of `src/ipc.ts`, tools and plans) before
+the next leg branches from it.
+
+**Open, in order:**
+1. **The owner's answers** to TEST-TOMORROW.md's decisions (general advice: an authored set is
+   recommended; the note model's default is the relay's question) and whatever the test turns up.
+2. **The router** (updated 04:10; `coach-rt1` is merged; STATUS's last line has every number).
+   b1c (old prompt): chain 80.8% / 2.2%, de and zh-CN at the gate. **b1d (the fixed prompt):
+   chain 83.5% / 3.0%, en and zh-CN at the gate; it beats stock on the same prompt (4B 73.9% /
+   12.1%, 8B 84.5% / 20.6%, no language) and misses the gate overall.** Weakest in the chain:
+   vi and ko 72%, pl 76%. **Still training: `coach-pg1-b2d-17b-lora`** (1.7B LoRA, the same
+   snapshot; ends about 07:00 to 08:00): score it with the six commands in
+   `plans/coach/progress/rt1.md` section D (a copy of its held-out outcomes, a re-score job, the
+   tabulation: the model does not run again), then a STATUS line. For the owner, later: offer
+   the router in the languages that pass, or wait. Before anything is offered: the Vulkan run
+   on the RTX (`rtx-eval.sh`), the cost of loading it beside Standard and Studio (the relay's
+   answer 4), `coach-c3d3c` merged, c3d3b with its conditions. No upload before the relay asks
+   the owner. pg1's review LOW 3 (`evalWorld.ts:284`) and the audit rows pg1 listed and did not
+   fix (rungs in a Session the likeliest) are the next prompt changes, with a retrain.
+3. **`coach-c3d3c`** (worktree `-c3d3c`): merge at the start of c3d3b after its LOW A and C.
+4. **Windows-only layout failures** (five, older than this session; list below) and
+   `rtx-gate.ps1`'s self-checkout bug (`progress/win1.md`): one small leg.
+5. The reviews' LOW notes listed under "What the reviews left open".
+
+## DELIVERED AGAIN at 00:50: delivery 2h (this section wins over everything below it)
+
+**2h = 2g + str1** (three sentences made true, fifteen locales). `coach` at acc62dbd (code =
+4aaf846b), the bundle rewritten, **the installer the owner should run:
+`Yames_1.3.0-local.2611220039_arm64-setup_4aaf846b.exe`** (SHA-256 EE699E66…F2A9F5B0), the
+relay's APK `Yames_1.3.0-beta.13_arm64_539a640b8c.apk` (from 2g) beside it; TEST-TOMORROW.md's
+first section names both. RTX at 4aaf846b: tsc, vitest 53,283, build, layout 135 (seven specs).
+The relay merged 2g into `revamp` (539a640b8c) and was told about 2h; it could not push
+(`git push` refused by its permission mode: the owner pushes). If the relay rebuilds the APK
+it sends the file's name: replace the Android paragraph at the top of TEST-TOMORROW.md.
+
+- **reader3 is in**: `plans/coach/progress/c3ce-reader3.md`: TURN ON: no (68 HIGH of 150
+  shown). Decision 1 in TEST-TOMORROW.md carries it, with the recommendation (an authored set).
+- **c3d3c is done and read** (MERGE, four LOW in `/tmp/coach-orch/s9/c3d3c-review.md`) and
+  **stays on `coach-c3d3c`** (aeff9ae0; worktree `-c3d3c`): merge it at the start of c3d3b,
+  after fixing its LOW A (check the role inside the lock before cloning the worker in
+  `warm_if_owed`: that window exists in the delivered build too) and C (assert `caught`).
+  Owed before c3d3b: the click-jitter probe with `--router … --llm-load` (commands in
+  `progress/c3d3c.md`).
+- **The relay's ML merge** (`relay-ml-merge`, in the other repository) touches
+  `src-tauri/src/detect/`, `src-tauri/src/score/verify.rs`, `score.rs`, `src/ipc.ts` (optional
+  fields), the detect bench, `package.json` scripts. Of ours only `coach-c3d3c` touches
+  `src/ipc.ts` (comments).
+- **Still running: rt1** (below). Nothing else.
+
+## DELIVERED at 00:15 on 2026-11-22 (delivery 2g; superseded by the section above where they differ)
+
+**Delivery 2g is out**: `coach` at 2d53dd9c (code = fb12b568, gated at eff48d39), the bundle at
+`/tmp/yames-coach-out.bundle`, **the installer
+`C:\Users\delgado\Desktop\yames-test\Yames_1.3.0-local.2611220009_arm64-setup_fb12b568.exe`**
+(SHA-256 CC080BB8…EFA9D7), `plans/coach/TEST-TOMORROW.md` with its top filled in, STATUS's last
+line with every gate. The relay was told (a cross-session message). Merged worktrees are removed;
+`coach-win1` and `coach-lt1` are merged.
+
+**The gates as they came out**: RTX at eff48d39: tsc, vitest 53,283, build, rust-lib 1,287; the
+full layout suite 1,583 passed, 9 failed, none tonight's: `today-mine` ×2 (stale since 2e, fixed
+by lt1, 12 passed on the RTX at fb12b568), `smooth` ×2 (not gateable there; 18 passed alone on
+the DGX on this head), and **five that fail on the RTX only, at delivery 2f's head as well**
+(details: `job logs coach-s9-rtx-readlog2 -n 130`): `grading.spec.ts:190` (ru at 360: "small"
+where Linux stacks), `session-contrast.spec.ts:68` (an sr-only line measured against #725207 in
+ivory), `songs-seek.spec.ts:372` and `stage.spec.ts:150` (frames), `theme-faces.spec.ts:110`
+(the wizard's Skip in ivory: 4.44 against 4.5). A later leg: make those five true on Windows
+(the last one is a real, tiny contrast miss). The e2e click probe passed on a quiet DGX
+(`/tmp/coach-orch/s9/probe1.md`; it installed `tauri-driver` with cargo, and the probe's GPU
+leg uses passwordless sudo inside `tests/e2e/probe.sh`: both are in STATUS for the relay).
+
+**Running after the delivery** (none of it is in the delivered build):
+
+| Leg | What | If it finishes |
+|---|---|---|
+| str1 (`-str1`) | the sentences on screen that are no longer true (the wizard's coach step and Ask's help: who writes the note after a Take; Settings' "chat"), fifteen locales | merge only if green by about 02:00: then tsc + vitest + build on the RTX (`gates-rtx.sh coach firstrun coach-settings settings ask-help`), a new installer (`installer-rtx.sh coach`, 3 minutes), the new file's name in TEST-TOMORROW.md, a STATUS line, the bundle. Otherwise it stays on `coach-str1`. |
+| c3d3c (`-c3d3c`) | the five router-only Rust findings of `c3d3ad-review.md` | **stays on its branch** (session 10 merges it with c3d3b); when `/tmp/coach-orch/s9/c3d3c-code` exists, send its diff to a fresh Rust reader |
+| reader3 | a third fresh reader of the general-advice guard (150 lines of their own) | `/tmp/coach-orch/s9/reader3/report.md` ends in `TURN ON: …`; put the count under decision 1 in TEST-TOMORROW.md; **nothing is switched on either way** |
+| rt1 (`-rt1`) | the router's scores | b1c is scored (in STATUS). b1d (`coach-pg1-b1d-06b-full`) ends about 02:00 to 03:00, then `/tmp/coach-orch/s9/rt1-b1d.md`; the 1.7B LoRA (`coach-pg1-b2d-17b-lora`) was submitted at 22:15 (7 h). Merge `coach-rt1` (results files only) and add the numbers to STATUS. If b1d reaches the gate (90% right tool, under 2% wrong action, per language, in the chain): the Vulkan run on the RTX (`rtx-eval.sh`), then brief c3d3b with session 8's conditions; no upload before the relay asks the owner. |
+
+## State (22:25; superseded by the section above where they differ)
 
 **Merged into `coach` tonight, in this order** (each line's review or gates in its merge message):
 inst3 (the instrument question's three answers), relay-revamp (revamp's six Rust commits),

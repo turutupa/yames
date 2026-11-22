@@ -132,6 +132,13 @@ pub struct Outcome {
     pub pitch_lookups_ms: Vec<Option<f64>>,
     pub pitch_cuts_ms: Vec<f64>,
     pub verifier: VerifierReport,
+    /// Where the technique classifier's window is put for each of
+    /// `verifier.notes`, seconds into the audio
+    /// (`ScheduleRun::technique_window_times`).
+    pub window_times: Vec<Option<f64>>,
+    /// The verifier's raw verdicts (act, pre, rise, attack), in the order of
+    /// `verifier.notes`: only with [`KEEP_VERDICTS`] (`run --dump-verdicts`).
+    pub verdicts: Vec<yames_lib::detect::verifier::Verdict>,
     pub analysis: Option<Analysis>,
     pub pitch_track: Option<PitchTrack>,
     /// Milliseconds of work per stage.
@@ -145,12 +152,23 @@ pub struct Cost {
     pub score_ms: f64,
     pub model_ms: f64,
     pub rule_ms: f64,
+    /// The technique classifier (`YAMES_TECH_MODEL`), lock wait included;
+    /// not in `rule_ms`.
+    pub technique_ms: f64,
     pub pitch_track_ms: f64,
 }
+
+/// A diagnosis (card #141): keep the verifier's raw verdicts in
+/// [`Outcome::verdicts`]. The same rule over the same evidence, run again
+/// outside the cost; off, nothing is computed.
+pub static KEEP_VERDICTS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 pub struct Options {
     /// Keep the pitch track (the replay tool draws it).
     pub keep_track: bool,
+    /// Move the technique classifier's window this many ms from the start
+    /// the verifier found (`run --tech-shift-ms`, an experiment; 0 normally).
+    pub tech_shift_ms: f64,
 }
 
 pub fn run_take(samples: &[f32], rate: u32, job: &Job, model: Option<&mut Box<dyn NoteModel>>, opts: &Options) -> Outcome {
@@ -175,6 +193,8 @@ pub fn run_take(samples: &[f32], rate: u32, job: &Job, model: Option<&mut Box<dy
         pitch_lookups_ms: Vec::new(),
         pitch_cuts_ms: Vec::new(),
         verifier: VerifierReport::status(if model.is_some() { VerifierStatus::NoAudio } else { VerifierStatus::NoModel }),
+        window_times: Vec::new(),
+        verdicts: Vec::new(),
         analysis: None,
         pitch_track: None,
         cost,
@@ -198,7 +218,7 @@ pub fn run_take(samples: &[f32], rate: u32, job: &Job, model: Option<&mut Box<dy
     let track_cfg = PitchConfig::guitar();
     if let Some(schedule) = &job.schedule {
         let beats_per_bar = job.beats_per_bar.unwrap_or(4);
-        let mut run = ScheduleRun::new(schedule.clone()).with_lag_correction(true).with_pass_bars(job.pass_bars.clone());
+        let mut run = ScheduleRun::new(schedule.clone()).with_lag_correction(true).with_pass_bars(job.pass_bars.clone()).with_technique_shift_ms(opts.tech_shift_ms);
         if !job.pitches.is_empty() {
             run = run.with_note_pitches(job.pitches.clone()).with_note_details(job.details.clone());
         }
@@ -236,17 +256,33 @@ pub fn run_take(samples: &[f32], rate: u32, job: &Job, model: Option<&mut Box<dy
                 Some(a) if !job.pitches.is_empty() => run.verify_analysed(&timed, &audio, a),
                 _ => out.verifier.clone(),
             };
-            out.cost.rule_ms = rule.elapsed().as_secs_f64() * 1000.0;
+            out.cost.technique_ms = verifier.technique.map(|t| t.ms).unwrap_or(0.0);
+            out.cost.rule_ms = rule.elapsed().as_secs_f64() * 1000.0 - out.cost.technique_ms;
             let final_states = if verifier.status == VerifierStatus::Ran { run.late_states(&timed, &audio, &verifier) } else { pitch_states.clone() };
-            (pitch_states, verifier, final_states)
+            // the bench's own measurement, not the app's work: out of the cost
+            let measuring = Instant::now();
+            let window_times = run.technique_window_times(&timed, &audio, &verifier);
+            let verdicts = match &analysis {
+                Some(a) if KEEP_VERDICTS.load(std::sync::atomic::Ordering::Relaxed) && verifier.status == VerifierStatus::Ran => {
+                    let only: Vec<_> = run.expected_notes(&timed, &audio).into_iter().map(|e| e.0).collect();
+                    yames_lib::detect::verifier::verify(&a.evidence, &only, None).verdicts
+                }
+                _ => Vec::new(),
+            };
+            let measured_ms = measuring.elapsed().as_secs_f64() * 1000.0;
+            (pitch_states, verifier, final_states, window_times, verdicts, measured_ms)
         });
-        if let Some((pitch_states, verifier, final_states)) = verified {
+        let mut measured_ms = 0.0;
+        if let Some((pitch_states, verifier, final_states, window_times, verdicts, ms)) = verified {
+            out.verdicts = verdicts;
+            measured_ms = ms;
             out.final_states = final_states;
             out.report = run.report_late(&weights, &audio, Some(&verifier));
             out.pitch_states = pitch_states;
+            out.window_times = window_times;
             out.verifier = verifier;
         }
-        out.cost.score_ms = started.elapsed().as_secs_f64() * 1000.0 - out.cost.rule_ms;
+        out.cost.score_ms = started.elapsed().as_secs_f64() * 1000.0 - out.cost.rule_ms - out.cost.technique_ms - measured_ms;
     }
     if opts.keep_track && out.pitch_track.is_none() {
         let started = Instant::now();

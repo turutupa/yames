@@ -154,6 +154,50 @@ fn high2(x: &mut [f64], fc: f64) {
     Biquad::high(fc, BUTTER_Q).run(x);
 }
 
+/// An experiment, off unless `detect-bench run --bench-finger soft` asks for it
+/// (card #137, `plans/ml/results/t1-bench-finger.md`): hammer-ons, taps and
+/// pull-offs excited through a fingertip, as the factory's soft finger
+/// (`tools/ml/factory/synth.py`, `SOFT`, near its mid values): a 2nd-order
+/// low-pass at 250 Hz (thump, 4 ms as before), 450 Hz (the drive) and 500 Hz
+/// (a pull-off's pluck), at 0.35 of the level. The random draws are the same
+/// count, so every other note of a Take is the sample it always was.
+pub static SOFT_FINGER: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+fn soft_finger() -> bool {
+    SOFT_FINGER.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// The bench synth's version (`detect-bench run --bench-synth 1|2`, card #140,
+/// `plans/detection/MEASURE.md`, "Bench synth versions"). 1: a note written as
+/// the START of a slide whose string still rings takes the legato branch (its
+/// own `slide` mark counted) and sounds like a hammer-on, while its truth says
+/// picked. 2: only a note slid TO (`slide_from`) is legato for its slide mark;
+/// the start is picked. In 2 such a note still draws the old branch's random
+/// numbers from the Take's generator (and drops them) and takes its pick's
+/// noise from its own, so every other string, and the slide's own string before it, is the
+/// sample it was in 1 (later notes on that string ring on from a new state).
+pub static BENCH_SYNTH: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(2);
+
+pub fn bench_synth() -> u8 {
+    BENCH_SYNTH.load(std::sync::atomic::Ordering::Relaxed)
+}
+
+/// [`burst`] through a 2nd-order low-pass: a fingertip, not a pick.
+fn dark_burst(rng: &mut Rng, n: usize, cutoff: f64) -> Vec<f64> {
+    let mut x: Vec<f64> = (0..n).map(|_| rng.uniform(-1.0, 1.0)).collect();
+    if n > 8 {
+        low2(&mut x, cutoff);
+    }
+    let mean = x.iter().sum::<f64>() / n.max(1) as f64;
+    let mut peak = 1e-9f64;
+    for v in x.iter_mut() {
+        *v -= mean;
+        peak = peak.max(v.abs());
+    }
+    x.iter_mut().for_each(|v| *v /= peak);
+    x
+}
+
 /// A noise burst `n` long, low-passed, zero mean, peak 1.
 fn burst(rng: &mut Rng, n: usize, cutoff: f64) -> Vec<f64> {
     let mut x: Vec<f64> = (0..n).map(|_| rng.uniform(-1.0, 1.0)).collect();
@@ -205,6 +249,17 @@ fn smooth_step(x: f64) -> f64 {
 
 /// The dry sum of the six strings, mono.
 pub fn render_strings(notes: &[Note], seconds: f64, seed: u64) -> Vec<f64> {
+    render_strings_as(notes, seconds, seed, bench_synth())
+}
+
+/// [`render_strings`] as bench synth `version` renders it (`BENCH_SYNTH`).
+pub fn render_strings_as(notes: &[Note], seconds: f64, seed: u64, version: u8) -> Vec<f64> {
+    render_strings_core(notes, seconds, seed, version, None)
+}
+
+/// The render, and with `per_string` each string's own output (index 1..=6;
+/// 0 is the pick clicks) for a check that nothing else moved.
+fn render_strings_core(notes: &[Note], seconds: f64, seed: u64, version: u8, mut per_string: Option<&mut Vec<Vec<f64>>>) -> Vec<f64> {
     let mut rng = Rng::new(seed);
     let n = (seconds * SRF) as usize;
     let mut mix = vec![0.0; n];
@@ -282,9 +337,27 @@ pub fn render_strings(notes: &[Note], seconds: f64, seed: u64) -> Vec<f64> {
             let period = ((SRF / f_note).round() as usize).max(2);
             let room = i_next - i0;
             let previous_sounding = k > 0 && (mine[k - 1].ring || mine[k - 1].t + mine[k - 1].dur >= note.t - 0.03);
-            let legato_tech = note.has("hammer") || note.has("pull") || note.has("tap") || note.has("slide");
-            let legato = legato_tech && previous_sounding;
+            let finger = note.has("hammer") || note.has("pull") || note.has("tap");
+            let legato_tech = finger || note.has("slide");
+            // v1's slide-start quirk (`BENCH_SYNTH`): what v1 rendered as a hammer-on, v2 picks
+            let slide_start = !finger && note.has("slide") && note.slide_from.is_none() && previous_sounding;
+            let v2_slide_start = slide_start && version >= 2;
+            let legato = legato_tech && previous_sounding && !v2_slide_start;
             let from_nowhere = (note.has("hammer") || note.has("tap")) && !previous_sounding;
+            // v2: the slide-start's own noise, so the Take's generator moves exactly as in v1
+            let mut own_rng;
+            #[allow(unused_mut)]
+            let mut rng: &mut Rng = if v2_slide_start {
+                let soft = soft_finger();
+                let m = ((0.004 * SRF) as usize).min(room);
+                let _ = if soft { dark_burst(&mut rng, m, 250.0) } else { burst(&mut rng, m, 900.0) };
+                let m2 = period.min(room);
+                let _ = if soft { dark_burst(&mut rng, m2, 450.0) } else { burst(&mut rng, m2, 1800.0) };
+                own_rng = Rng::new(seed ^ (0x5EED_0140u64 << 20) ^ ((s as u64) << 40) ^ (k as u64).wrapping_mul(0x9E37_79B9));
+                &mut own_rng
+            } else {
+                &mut rng
+            };
             if legato && note.has("slide") && note.slide_from.is_some() {
                 // the string keeps sounding; a little friction, a little loss
                 let m = room.min((slide_s * SRF) as usize);
@@ -293,27 +366,30 @@ pub fn render_strings(notes: &[Note], seconds: f64, seed: u64) -> Vec<f64> {
                     exc[i] += 0.01 * note.vel * rng.uniform(-1.0, 1.0);
                 }
             } else if legato {
-                let strength = note.legato_strength * note.vel;
+                let soft = soft_finger();
+                let strength = note.legato_strength * note.vel * if soft { 0.35 } else { 1.0 };
                 let keep = (period * 2).min(room);
                 // the string loses energy when its length changes under a finger
                 let loss = if note.has("pull") { 0.72 } else { 0.80 };
                 gain[i0..i0 + keep].iter_mut().for_each(|g| *g = sustain * loss);
                 if note.has("pull") {
                     let m = period.min(room);
-                    let b = burst(&mut rng, m, 2500.0);
+                    let b = if soft { dark_burst(&mut rng, m, 500.0) } else { burst(&mut rng, m, 2500.0) };
                     for j in 0..m {
                         exc[i0 + j] += 0.5 * strength * b[j];
                     }
                 } else {
+                    // 4 ms either way: the same number of random draws, so the
+                    // notes after it render with the noise they always had
                     let m = ((0.004 * SRF) as usize).min(room);
-                    let b = burst(&mut rng, m, 900.0);
+                    let b = if soft { dark_burst(&mut rng, m, 250.0) } else { burst(&mut rng, m, 900.0) };
                     for j in 0..m {
                         let hann = 0.5 - 0.5 * (2.0 * std::f64::consts::PI * j as f64 / (m.max(2) - 1) as f64).cos();
                         exc[i0 + j] += 0.9 * strength * b[j] * hann;
                     }
                     // the finger landing also drives the new length directly
                     let m2 = period.min(room);
-                    let b2 = burst(&mut rng, m2, 1800.0);
+                    let b2 = if soft { dark_burst(&mut rng, m2, 450.0) } else { burst(&mut rng, m2, 1800.0) };
                     for j in 0..m2 {
                         exc[i0 + j] += 0.35 * strength * b2[j];
                     }
@@ -345,7 +421,20 @@ pub fn render_strings(notes: &[Note], seconds: f64, seed: u64) -> Vec<f64> {
                 }
             }
         }
-        string_loop(&f0, &exc, &gain, &lp, &mut mix);
+        match per_string.as_deref_mut() {
+            None => string_loop(&f0, &exc, &gain, &lp, &mut mix),
+            Some(ps) => {
+                ps.resize(7, Vec::new());
+                let mut one = vec![0.0; n];
+                string_loop(&f0, &exc, &gain, &lp, &mut one);
+                mix.iter_mut().zip(&one).for_each(|(m, y)| *m += y);
+                ps[s as usize] = one;
+            }
+        }
+    }
+    if let Some(ps) = per_string.as_deref_mut() {
+        ps.resize(7, Vec::new());
+        ps[0] = click.clone();
     }
     for i in 0..n {
         mix[i] += click[i];
@@ -463,4 +552,68 @@ pub fn capture(dry: &[f64], chain: &str, seed: u64) -> Result<Vec<f32>, String> 
     let p = peak(&x);
     let g = if p > 0.9 { 0.9 / p } else { 1.0 };
     Ok(x.iter().map(|v| (v * g) as f32).collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn note(t: f64, string: u8, midi: f64, tech: &[&str], slide_from: Option<f64>) -> Note {
+        Note {
+            t,
+            dur: 0.3,
+            string,
+            midi,
+            tech: tech.iter().map(|x| x.to_string()).collect(),
+            vel: 0.9,
+            legato_strength: 0.45,
+            bend: 0.0,
+            bend_ms: 0.0,
+            release: false,
+            prebend: false,
+            slide_from,
+            slide_ms: 70.0,
+            vibrato_cents: 0.0,
+            ring: false,
+            present: true,
+        }
+    }
+
+    /// Card #140: v2 picks a slide's start note on a ringing string; v1 made it a
+    /// hammer-on. The Take's generator moves as in v1, so every other string
+    /// (rendered after it, strings 5 and 6, and before it, string 1) and the
+    /// slide's string before the slide start are the same samples; the start
+    /// itself changes and is a pick.
+    #[test]
+    fn v2_picks_a_slide_start_and_moves_nothing_else() {
+        let notes = vec![
+            note(0.2, 3, 57.0, &[], None),
+            note(0.5, 3, 59.0, &["slide"], None), // starts the slide, string still ringing
+            note(0.8, 3, 62.0, &["slide"], Some(59.0)),
+            note(0.3, 1, 64.0, &[], None),
+            note(1.1, 1, 67.0, &[], None),
+            note(0.4, 5, 45.0, &[], None),
+            note(0.6, 5, 47.0, &["hammer"], None),
+            note(0.9, 6, 40.0, &[], None),
+            note(1.2, 6, 43.0, &[], None),
+        ];
+        let (mut a, mut b) = (Vec::new(), Vec::new());
+        let ya = render_strings_core(&notes, 1.6, 7, 1, Some(&mut a));
+        let yb = render_strings_core(&notes, 1.6, 7, 2, Some(&mut b));
+        assert_eq!(ya, render_strings_as(&notes, 1.6, 7, 1), "the per-string view renders the same mix");
+        let i0 = (0.5 * SRF).round() as usize;
+        for s in [1usize, 5, 6] {
+            assert_eq!(a[s], b[s], "string {s}");
+        }
+        assert_eq!(a[3][..i0], b[3][..i0], "the slide's string before its start");
+        assert_eq!(a[0][..i0], b[0][..i0], "the clicks before it");
+        assert_ne!(ya, yb);
+        // v2's slide start is a pick: its click, and more energy in its first 10 ms than v1's hammer-on
+        assert!(a[0][i0..i0 + 96].iter().all(|v| *v == 0.0) && b[0][i0..i0 + 96].iter().any(|v| *v != 0.0));
+        let e = |x: &[f64]| x[i0..i0 + 480].iter().map(|v| v * v).sum::<f64>();
+        assert!(e(&b[3]) > e(&a[3]), "v2 {} v1 {}", e(&b[3]), e(&a[3]));
+        // a Take without a slide start renders the same in both
+        let plain = vec![note(0.2, 3, 57.0, &[], None), note(0.5, 3, 59.0, &["hammer"], None), note(0.8, 3, 62.0, &["slide"], Some(59.0))];
+        assert_eq!(render_strings_as(&plain, 1.2, 7, 1), render_strings_as(&plain, 1.2, 7, 2));
+    }
 }

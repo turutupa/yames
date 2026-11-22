@@ -951,6 +951,9 @@ export type VerifierKindTally = {
   wrong: number;
   /** "Couldn't tell": never a miss, never part of a pass. */
   unsure: number;
+  /** Legato notes the technique classifier is sure were picked; only when
+   * it ran (`YAMES_TECH_MODEL`, dev builds). Reported, not graded. */
+  picked?: number;
 };
 
 /**
@@ -972,11 +975,14 @@ export type VerifierReport = {
     heardMidi?: number;
     deviationMs?: number;
     strength: number;
+    /** The technique classifier on a sounded legato note, when it ran and was sure. */
+    playedPicked?: boolean;
   }[];
   lagMs: number;
   modelMs: number;
   ruleMs: number;
   audioS: number;
+  technique?: { asked: number; failed?: number; ms: number };
 };
 
 /** Bends and vibrato of a Take read from the pitch track (`score/curves.rs` `CurveReport`). */

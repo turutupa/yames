@@ -183,13 +183,14 @@ describe("W4 — what the screen says", () => {
 
   // Review c6a M1, then c3cc: Ask's prose ships off (`PROSE_ENABLED`), so the
   // question and the line under the tiers say what a model does today: it may
-  // reword the note after a Take, the session summary and (English) the tips;
-  // Ask answers by rule. Nothing promises advice.
+  // reword the tools' note when a Listen run stops, the Listen summary and
+  // (English) the tips; a Path Session's notes are rule-made (takeNote.ts)
+  // and Ask answers by rule. Nothing promises advice.
   it("says under the tiers what a model buys today, and promises no advice", async () => {
     await mount();
     const buys = screen.getByTestId("coach-model-buys");
     expect(buys).toHaveTextContent(
-      "With a model, the note after a Take and the summary after a session may be put in the model's own words, and in English so may the tips while you play. Ask still answers from the app's own rules, and everything measured comes from the app either way.",
+      "With a model, the tools' note when a Listen run stops and the summary when Listen goes off may be in the model's own words, and in English so may the tips while you play. A Session's notes and Ask's answers stay the app's own, and everything measured comes from the app either way.",
     );
     expect(buys.textContent).not.toMatch(/general advice|gets a reply/i);
     expect(screen.getByTestId("coach-question").textContent).not.toMatch(/answer/i);

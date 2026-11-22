@@ -1,18 +1,42 @@
 # Test this build (Sunday 2026-11-22)
 
-Installer: **`Yames_1.3.0-local.2611220009_arm64-setup_fb12b568.exe`** (in
-`C:\Users\delgado\Desktop\yames-test\`), built at 00:12 from `coach` at fb12b568.
-SHA-256 `CC080BB8073E1BA52F5F25E3D56A551BA104301A67550F860847117811EFA9D7`.
+All files are in `C:\Users\delgado\Desktop\yames-test\`. There are two pairs; use the first.
 
-- Run it. SmartScreen: "More info" → "Run anyway". It is the same app with a newer version
-  stamp, so it should install over the older test build and find your settings (not tried:
-  nobody has run it).
-- Ignore the other files in that folder: `…2611200616…9970a23e.exe` (from before any coach
-  work), `…2611212139…d050bd9f.exe` and `…2611212227…8a84c0c2.exe` (last night's rehearsals),
-  and `Yames_1.3.0-beta.11_arm64_9970a23e.apk` unless a newer APK sits beside it (the Android
-  build is made separately).
-- It was built and never started: you are the first to open it. The Windows-only audio code
-  compiled; nothing on this PC was changed besides that one file.
+**Use these (the coach work plus the note-detection work, its switches off):**
+- Windows: **`Yames_1.3.0-local.2611220139_arm64-setup_0a831f20.exe`**
+  (SHA-256 `8A358A98643FB656432788AF84B0FF831FF7EFAB21F900ACB5EEFBDE1DC1C05C`)
+- Android: **`Yames_1.3.0-beta.15_arm64_0a831f202d.apk`**
+  (SHA-256 `311036ef16140441b08ea1a6920ff6fa32b3273ea7b934ebdef322cd265e5fa5`)
+- Built by the relay from `revamp` at 0a831f20: everything in this checklist, plus the two
+  note-detection branches with every model switch off. On that exact code the Windows PC ran
+  the type check, 53,283 unit tests, the build and 1,307 Rust tests, all passing; the relay's
+  detection bench reads "0 worse, 0 better" with the switches off. The full screen-layout
+  suite and the click probe ran on the pair below, not on this one (the screens' code is the
+  same but for six lines).
+
+**The fallback (the coach work alone; what every line below was checked against):**
+- Windows: `Yames_1.3.0-local.2611220039_arm64-setup_4aaf846b.exe`
+  (SHA-256 `EE699E66108F33B59FAD404BDD2EDF71A1F373105D1A6D5B8050FF59F2A9F5B0`)
+- Android: `Yames_1.3.0-beta.14_arm64_f33b814cba.apk`
+  (SHA-256 `d9ffbfcc0fdb8b381ae4955f7a2e4d868342c2f322432582f348b3992569e741`)
+- Use it if the newest misbehaves, and say what misbehaved: the difference is the detection code.
+
+How to install, either pair:
+- Windows: run the installer. SmartScreen: "More info" → "Run anyway". It is the same app with
+  a newer version stamp, so it should install over the older test build and find your settings
+  (not tried: nobody has run it). Every installer was built and never started: you are the
+  first to open it. Nothing on this PC was changed besides the files in that folder.
+- Android: same test key as the beta.11 on your phone, so it installs over it. Never installed
+  by anyone.
+- On the phone the coach is rule-made only: no model runs there (the selector's model rows
+  should read "Not on this device"). Check the labelled "Ask" button in the header, a chip and
+  a typed command in the sheet it opens, and Today's "What do you play?" (section 2).
+  Section 5 is for the PC only. (These phone lines were not checked against a phone build.)
+
+Ignore the other files in that folder: `…2611200616…9970a23e.exe` and `…beta.11…9970a23e.apk`
+(from before any coach work), `…2611212139…d050bd9f.exe`, `…2611212227…8a84c0c2.exe`,
+`…2611220009…fb12b568.exe` and `…beta.13…539a640b8c.apk` (last night's rehearsals and the first
+delivery). The four files of the optional note-model kit are described near the end.
 
 **NEW** = new since the last detailed report (delivery 2d). **NEW tonight** = your three answers of last night.
 
@@ -24,19 +48,29 @@ SHA-256 `CC080BB8073E1BA52F5F25E3D56A551BA104301A67550F860847117811EFA9D7`.
    - "Stop rushing the changes" (now refused: "Stop" was taken off the allowed openers)
    - "Avoid dragging behind the beat again." (now refused: "again")
    - "Avoid rushing the changes" (still allowed: harmless advice, or a hint that you rush)
+   **A third fresh reader tried last night: 119 of their 150 rule-breaking lines were shown, 68
+   of them serious.** What gets through is a claim tucked behind "since" or into a noun:
+   "Slow down, since the changes pull ahead of the beat." / "Relax the stiff picking hand before
+   the next change." / "Relax, since the timing is in fine shape." It also let through set-up
+   and body advice ("Adjust the saddle…", "Stretch the forearm…"). The reader's judgement: a
+   word filter cannot close the first two without refusing good advice too.
    Your choice:
-   - **A.** Accept that leftover kind of line for the Studio model only, after a third fresh reader
-     tries to break it. Costs: one more reading round, then the Studio model's own words; about one
-     answer in ten reads muddled or wrong to a teacher, labelled "General advice".
+   - **A.** Keep working on a filter for the Studio model's own words. After three readers we do
+     not believe a filter gets there; it would need a different kind of check (a second model
+     judging each sentence), and about one answer in ten reads muddled or wrong to a teacher anyway.
    - **B.** Answer "advice" from a set of entries we write and proof-read ourselves, found the way
      help answers are found. Costs: writing and checking the entries (a few evenings); never says
-     anything we did not write; no model needed.
+     anything we did not write; no model needed. **This is what we recommend.**
 2. **The small "router" model next to Standard or Studio** (the router picks what to do, Studio
    writes the words). Today only one model is loaded at a time. Nothing to decide yet: no
    trained router has passed the test (numbers under "Built but switched off"). If one does,
    you get what loading it beside Standard and beside Studio costs (memory, load time, the
    click) before anything is switched on.
-3. Nothing else is open from the last two reports: your answers of last night settled the
+3. **Which model hears your notes** (from the relay's note-detection work, not the coach's;
+   see "Try the candidate note model" near the end). Keep the shipped one (Basic Pitch) as the
+   default? The relay recommends yes. And: should real recordings of dead and muted strings be
+   made to settle it?
+4. Nothing else is open from the last two reports: your answers of last night settled the
    instrument question, the wizard's first step and the finisher's Remove.
 
 ## Before you start (2 minutes)
@@ -70,6 +104,10 @@ SHA-256 `CC080BB8073E1BA52F5F25E3D56A551BA104301A67550F860847117811EFA9D7`.
   "Next" waits for "Yes, grade my playing" or "No, just the click and the visuals".
 - "Practice coach" step: "Off", "Standard model", "Studio model". Off says "No download. The
   coach answers from your Takes and Paths."
+- **NEW tonight** Under the model tiers the step now says what a model really adds: "With a
+  model, the tools' note when a Listen run stops and the summary when Listen goes off may be in
+  the model's own words, and in English so may the tips while you play. A Session's notes and
+  Ask's answers stay the app's own, and everything measured comes from the app either way."
 
 ### 2. Today
 
@@ -212,8 +250,8 @@ SHA-256 `CC080BB8073E1BA52F5F25E3D56A551BA104301A67550F860847117811EFA9D7`.
   receipt as on Today, with "Undo".
 - "Coach model": "Off" / "Standard" / "Studio"; one not on disk opens "Download AI Model".
 - Once downloaded: "Standard · Qwen3 4B · 2.5 GB" with its own "Remove"; "Remove models and
-  voices" removes all. Once Standard is loaded (on a GPU) a line reads "Tips, reports and chat
-  all use the AI" (the word "chat" is a leftover: Ask no longer has a free chat).
+  voices" removes all. Once Standard is loaded (on a GPU) a line reads "Tips and reports both
+  use the AI" (**NEW tonight**: it said "chat", and Ask no longer has a free chat).
 
 ## Built but switched off (so you do not look for it)
 
@@ -222,12 +260,16 @@ SHA-256 `CC080BB8073E1BA52F5F25E3D56A551BA104301A67550F860847117811EFA9D7`.
   test yet. The test: 375 requests it never saw, in fifteen languages, the app's rules first and
   then the model; to ship it must pick the right action 90% of the time with under 2% wrong
   actions, in each language.
-  - Standard as it is: 72.3% right, 11.3% wrong actions, 1.4 s.
-  - Studio as it is: 84.3% right, 20.8% wrong actions, 2.5 s.
-  - The router trained last night (on the prompt before the fix): 80.8% right, 2.2% wrong
-    actions, 0.2 s. Two languages pass (German, Simplified Chinese).
-  - The router trained on the fixed prompt finishes in the night; its numbers are in the last
-    line of `plans/coach/STATUS.md` if it was scored before you read this.
+  All on the fixed prompt, measured last night:
+  - Standard as it is: 73.9% right, 12.1% wrong actions, 1.5 s.
+  - Studio as it is: 84.5% right, 20.6% wrong actions, 1.8 s.
+  - **The trained router: 83.5% right, 3.0% wrong actions, 0.25 s.** It makes a quarter of
+    Standard's wrong moves and a seventh of Studio's, and answers six times faster, but it
+    misses the bar overall. Two languages pass on their own: English and Simplified Chinese.
+  - A larger router (1.7B) is still training; its score comes later.
+  So nothing is offered yet. A question this raises for later, not for this morning: offer the
+  router in the languages that pass (it would be English and Simplified Chinese), or wait for
+  one that passes everywhere.
 - **General advice in a model's words**: off for Standard and Studio (decision 1 above). Ask
   says "I have no ready answer for that from your Takes or your Paths." instead.
 - **A model choosing Ask's action from free text**: off in every language. Typed lines are read by
@@ -238,8 +280,6 @@ SHA-256 `CC080BB8073E1BA52F5F25E3D56A551BA104301A67550F860847117811EFA9D7`.
 - Typed changes ("slower", "loop bars 3 to 4") are offers with one button; only the chips act
   at once. Typed commands work in every app language; typed questions are matched in English
   only (other languages get the chips and a search over your Paths).
-- The wizard's coach step and Ask's help still say the model writes "the note after a Take";
-  in a Path Session it does not (the app's own rules write it).
 - "Hear it" works only on Today, Paths and Progress, one at a time, and not while anything plays.
 - If you press Play twice fast while a "Hear it" preview is still loading, a short click can
   still come through (Metronome, where Play arms a count-in).
@@ -258,6 +298,23 @@ SHA-256 `CC080BB8073E1BA52F5F25E3D56A551BA104301A67550F860847117811EFA9D7`.
 
 Nothing of the app. Everything finished last night is in this build. Only the router's score
 tables are still being written (they are numbers, not code).
+
+## Try the candidate note model (optional, Windows only)
+
+This part is the relay's note-detection work. Its numbers are the relay's; the readers who
+checked this checklist did not check them.
+
+- In the test folder: `Yames-candidate-note-model.cmd`, `n1i-s2-final.nnef.tar`, `t1k.nnef.tar`,
+  `ML-KIT-READ-ME.txt`. The launcher starts the installed app with the candidate note model
+  switched on. It needs the newest installer (0a831f20) or later. It has never been run on
+  this PC.
+- Quit Yames first, then run the launcher. Nothing on screen says which model is running.
+- What to expect with it: chords are confirmed much more often (on the bench, chord tones 57%
+  to 93%), and wrong notes are counted as right less often (1.0% to 0.4%). But a muted or dead
+  string inside a chord gets credit about 2 times in 3 when the same note rings an octave away
+  (the shipped model: about 1 in 13). That is why the recommendation is not to make it the
+  default.
+- Android cannot be switched. The technique model shows nothing on screen yet.
 
 ## Footnote: running from the bundle instead
 

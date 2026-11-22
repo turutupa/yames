@@ -2156,6 +2156,10 @@ pub struct ScheduleRun {
     /// What else is known of each written note (length, bend, technique), for
     /// the verifier (`verify`). Empty when the caller sent none.
     details: Vec<verify::NoteDetail>,
+    /// Seconds the technique classifier's window is moved from the start the
+    /// verifier found: 0 but in a `detect-bench run --tech-shift-ms`
+    /// experiment (`ScheduleRun::with_technique_shift_ms`).
+    technique_shift_s: f64,
     /// Said on the grade: the pitch pass with this serial is running and its
     /// grade will follow.
     notes_pending: Option<u64>,
@@ -2257,6 +2261,7 @@ impl ScheduleRun {
             correct_lag: false,
             pitches: Vec::new(),
             details: Vec::new(),
+            technique_shift_s: 0.0,
             notes_pending: None,
         }
     }
