@@ -99,6 +99,13 @@ describe("start_today", () => {
     expect(h.changes()).toEqual([{ member: "startToday", args: [null] }]);
   });
 
+  // pol4 (fin1b L-b): Today held the start (its plan still settling): no receipt that says it started.
+  it("a start Today held is answered as changed, never as started", () => {
+    const h = host({ startToday: () => "held" });
+    const proposal = proposalOf(runCoachTool(call("start_today"), h, toolCtx()));
+    expect(confirmCoachTool(proposal, h, toolCtx())).toMatchObject({ ok: false, why: "refused", line: { key: "coachTools.why.refused.proposal" } });
+  });
+
   it("says what it stops when the click is playing", () => {
     const h = fakeHost({ paths: TEST_PATHS, sounding: "click" }, { plan: () => PLAN });
     expect(proposalOf(runCoachTool(call("start_today"), h, toolCtx())).line.values).toMatchObject({ stops: "click" });

@@ -110,6 +110,30 @@ describe("the plan as a list", () => {
     expect(session.actions.startToday).not.toHaveBeenCalled();
   });
 
+  // pol4 (t2e L6): while the exercises added to today are built, Start and the rows wait, and a line says why.
+  it("while today's added exercises are still being built: Start and the rows wait, and Today says so", () => {
+    const session = { ...planned(), chosenPending: true } as unknown as SessionRun;
+    render(<TodayView session={session} onOpenTools={vi.fn()} onOpenPaths={vi.fn()} />);
+    expect(screen.getByTestId("today-start")).toBeDisabled();
+    expect(screen.getByTestId("today-row-2")).toBeDisabled();
+    expect(screen.getByTestId("today-chosen-building").textContent).toBe(i18n.t("session.today.chosenBuilding"));
+    cleanup();
+    render(<TodayView session={planned()} onOpenTools={vi.fn()} onOpenPaths={vi.fn()} />);
+    expect(screen.getByTestId("today-start")).not.toBeDisabled();
+    expect(screen.queryByTestId("today-chosen-building")).toBeNull();
+    expect(screen.queryByTestId("today-reviews-moved")).toBeNull();
+  });
+
+  // pol4 (t2e L2): a due review that made room for them is said, never dropped in silence.
+  it("a due review that made room for the added exercises is said", () => {
+    const run = planned();
+    const session = { ...run, plan: { ...run.plan, chosenReviewsMoved: 1 } } as unknown as SessionRun;
+    render(<TodayView session={session} onOpenTools={vi.fn()} onOpenPaths={vi.fn()} />);
+    expect(screen.getByTestId("today-reviews-moved").textContent).toBe(
+      "1 review due today made room for the exercises you added. It stays due.",
+    );
+  });
+
   it("puts the tempo on the right, \"60 → 110 BPM\" for placement, and the Path on the meta line", () => {
     render(<TodayView session={planned()} onOpenTools={vi.fn()} onOpenPaths={vi.fn()} />);
     const rows = [...document.querySelectorAll(".session-plan-item")];

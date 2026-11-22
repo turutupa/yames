@@ -207,9 +207,8 @@ export function buildCoachToolHost(latest: { readonly current: CoachToolHostInpu
     },
     previewPlan: (change) => session().previewPlan(change),
     startToday: (at) => {
-      if (at === null) session().actions.startToday();
-      else session().actions.startTodayAt(at);
-      return "done";
+      const started = at === null ? session().actions.startToday() : session().actions.startTodayAt(at);
+      return started === "held" ? "held" : "done";
     },
     // The Step page's Play has no tempo: `play_exercise` says where it starts, and passes null.
     playExercise: (pathId, exerciseId) => {

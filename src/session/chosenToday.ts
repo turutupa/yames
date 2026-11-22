@@ -217,8 +217,12 @@ export type ChosenPart = { key: string; path: PathDoc; exercise: Exercise };
  * not be built (a recipe this build cannot make any more), left out of the
  * plan and said on Today. A key whose exercise is not on the list is in
  * neither: the player removed it. The runner picks today's keys from these.
+ *
+ * `resolved` (pol4, t2e L6): the keys these were built for once the list was
+ * read. A key today that is not in it is still being built, and Today's Start
+ * waits for it. Absent: every key is resolved (nothing is being built).
  */
-export type ChosenParts = { parts: ChosenPart[]; unbuiltKeys: string[] };
+export type ChosenParts = { parts: ChosenPart[]; unbuiltKeys: string[]; resolved?: readonly string[] };
 
 export const NO_CHOSEN_PARTS: ChosenParts = { parts: [], unbuiltKeys: [] };
 
@@ -230,6 +234,14 @@ export function chosenForToday(
   const parts = keys.flatMap((k) => built.parts.filter((p) => p.key === k).slice(0, 1));
   const unbuilt = keys.filter((k) => built.unbuiltKeys.includes(k)).length;
   return { parts, unbuilt };
+}
+
+/**
+ * How many of today's keys are still being built (pol4): not in what the
+ * builder last said it resolved. `"all"`: it resolved every key it was handed.
+ */
+export function chosenPendingOf(keys: readonly string[], resolved: readonly string[] | "all"): number {
+  return resolved === "all" ? 0 : keys.filter((k) => !resolved.includes(k)).length;
 }
 
 /**

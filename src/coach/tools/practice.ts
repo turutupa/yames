@@ -156,7 +156,10 @@ const startToday = defineConfirmTool<StartToday>({
     const plan = host.plan();
     // Started from what was shown, or not at all.
     if (!plan || plan.steps.length !== parts || plan.steps[at ?? 0]?.id !== stepId) return gone("the plan changed");
-    if (host.startToday(at) === "notWiredYet") return notWiredYet("start_today");
+    const started = host.startToday(at);
+    if (started === "notWiredYet") return notWiredYet("start_today");
+    // pol4 (fin1b L-b): held by Today (its plan still settling): nothing started, and the answer says so.
+    if (started === "held") return gone("today's plan is still settling");
     const title = plan.steps[at ?? 0].title;
     return { ok: true, receipt: line("coachTools.receipt.startToday", { part: (at ?? 0) + 1, title }) };
   },

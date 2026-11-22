@@ -15,7 +15,7 @@ import {
 import type { ChosenExercise, PlannerInput, SessionPlan } from "./planner";
 import { MY_EXERCISES_PATH_ID } from "./myExercises";
 import { CHOSEN_TODAY_MAX } from "./chosenToday";
-import { ALT, DAY, NOW, SWEEP, passed, progress, state, take } from "./testKit";
+import { ALT, DAY, NOW, SWEEP, ceiling, passed, progress, state, take } from "./testKit";
 import type { PlayerProgress } from "./progress";
 
 const BLUES_PACK = import.meta.glob("../paths/packs/blues-pentatonics.json", { eager: true });
@@ -237,6 +237,29 @@ describe("with chosen exercises", () => {
       }
     }
     expect([...seen].sort()).toEqual(["graded", "minutes"]);
+  });
+
+  // pol4 (t2e L2): a due review that made room for the chosen ones is counted, for Today to say so.
+  it("a due review that goes to make room is counted in chosenReviewsMoved, and only then", () => {
+    const ids = ALT.steps[0].exercises.map((e) => e.id);
+    // Three passed a day ago: their first review has come (planner.test's scene).
+    const p = progress({ takes: ids.slice(0, 3).map((id) => passed(id, 100)), ceilings: ids.slice(0, 3).map((id) => ceiling(id, 100)) });
+    const reviews = (x: SessionPlan) => x.steps.filter((s) => s.kind === "exercise" && s.role === "review").length;
+    let moved = 0;
+    for (const minutes of PLAN_MINUTES) {
+      const base = planSession({ minutes, now: NOW, paths: [ALT], progress: p });
+      for (let n = 1; n <= CHOSEN.length; n += 1) {
+        const plan = planSession({ minutes, now: NOW, paths: [ALT], progress: p, chosen: CHOSEN.slice(0, n) });
+        const gone = reviews(base) - reviews(plan);
+        expect(plan.chosenReviewsMoved, `${minutes} min, ${n} chosen`).toBe(gone > 0 ? gone : undefined);
+        moved += gone;
+      }
+    }
+    expect(moved).toBeGreaterThan(0);
+    // Nothing chosen: never said.
+    for (const minutes of PLAN_MINUTES) {
+      expect(planSession({ minutes, now: NOW, paths: [ALT], progress: p }).chosenReviewsMoved).toBeUndefined();
+    }
   });
 
   it("the same exercise twice is one block", () => {

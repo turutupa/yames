@@ -167,8 +167,12 @@ export type CoachToolHost = {
   progress: () => PlayerProgress;
   /** The plan as it would be with these changes, without making them (`set_minutes`'s proposal). */
   previewPlan: (change: { minutes?: PlanMinutes; focus?: TodayFocus }) => SessionPlan | NotWired;
-  /** `sessionRun.actions.startToday` / `startTodayAt(index)` (index from 0). */
-  startToday: (at: number | null) => HostOutcome;
+  /**
+   * `sessionRun.actions.startToday` / `startTodayAt(index)` (index from 0).
+   * `"held"`: nothing started, Today's plan is still settling (a finisher Remove
+   * with the store, or the added exercises still being built; pol4).
+   */
+  startToday: (at: number | null) => HostOutcome | "held";
   /** `sessionRun.actions.playExercise`, ids the app resolved; `bpm` a rung. */
   playExercise: (pathId: string, exerciseId: string, bpm: number | null) => HostOutcome;
   /** The tempo now: the Session's, or the Metronome's. */

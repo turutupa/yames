@@ -127,6 +127,7 @@ function PlanRow({
   swapOpen = false,
   onRemove,
   removeBusy = false,
+  startHeld = false,
 }: {
   step: PlanStep;
   index: number;
@@ -144,6 +145,8 @@ function PlanRow({
   onRemove?: () => void;
   /** The press is with the store: the button waits. */
   removeBusy?: boolean;
+  /** The plan is still settling (pol4: the added exercises being built): the row's Start waits. */
+  startHeld?: boolean;
 }) {
   const { t } = useTranslation();
   const pathTitle = showPath ? pathTitleOf(step, paths) : null;
@@ -251,7 +254,7 @@ function PlanRow({
           className="session-plan-item session-plan-swap session-plan-go"
           {...look}
           onClick={onStart}
-          disabled={removeBusy}
+          disabled={removeBusy || startHeld}
           aria-label={t("session.today.startHereLabel", { n: index + 1, title: stepTitle(step, t) })}
           data-testid={`today-row-${index}`}
         >
@@ -439,6 +442,8 @@ export function TodayView({
   }, [removalUntil]);
   const removalSaid = removeHeld ? null : removalShown(removal, Date.now());
   const removeBusy = removal?.state === "settling";
+  // pol4 (t2e L6): the exercises added to today are still being built; Start waits, and the line below says so.
+  const chosenPending = session.chosenPending === true;
   const isFinisherRow = (step: PlanStep) =>
     !!finisher && step.kind === "jam" && "jamId" in step && step.jamId === finisher.jamId;
 
@@ -506,7 +511,7 @@ export function TodayView({
               className="session-big session-today-start session-rise"
               style={rise(3)}
               onClick={actions.startToday}
-              disabled={steps.length === 0 || removeBusy}
+              disabled={steps.length === 0 || removeBusy || chosenPending}
               data-testid="today-start"
               data-tour="today-start"
             >
@@ -572,6 +577,7 @@ export function TodayView({
                   swapOpen={swapAt?.index === i}
                   onRemove={!removeHeld && isFinisherRow(step) ? removeFinisher : undefined}
                   removeBusy={removeBusy}
+                  startHeld={chosenPending}
                 />
               ))}
             </ol>
@@ -594,7 +600,10 @@ export function TodayView({
             </div>
           )}
           {/* What the player added to today and is not in the plan, said, never dropped in silence (t2e). */}
-          {((plan.chosenLeftOut ?? 0) > 0 || session.chosenUnbuilt > 0) && (
+          {((plan.chosenLeftOut ?? 0) > 0 ||
+            session.chosenUnbuilt > 0 ||
+            (plan.chosenReviewsMoved ?? 0) > 0 ||
+            chosenPending) && (
             <div className="session-footnote" data-testid="today-chosen-left-out">
               {(plan.chosenLeftOut ?? 0) > 0 && (
                 <span className="session-why">
@@ -610,6 +619,18 @@ export function TodayView({
               )}
               {session.chosenUnbuilt > 0 && (
                 <span className="session-why">{t("session.today.chosenUnbuilt", { count: session.chosenUnbuilt })}</span>
+              )}
+              {/* pol4 (t2e L2): a due review that made room for them is said, never dropped in silence. */}
+              {(plan.chosenReviewsMoved ?? 0) > 0 && (
+                <span className="session-why" data-testid="today-reviews-moved">
+                  {t("session.today.chosenReviewsMoved", { count: plan.chosenReviewsMoved })}
+                </span>
+              )}
+              {/* pol4 (t2e L6): Start waits while they are built, and says why. */}
+              {chosenPending && (
+                <span className="session-why" data-testid="today-chosen-building">
+                  {t("session.today.chosenBuilding")}
+                </span>
               )}
             </div>
           )}

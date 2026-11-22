@@ -183,6 +183,42 @@ describe("useSessionRun — exercises added to today", () => {
     });
   });
 
+  // pol4 (t2e L6): a Start before the builder answers no longer plays a plan without the part.
+  it("Start waits while today's added exercises are still being built, and says it was held", async () => {
+    const h = await mount({ day: dayKey(Date.now()), keys: ["k1", "k2"] });
+    expect(h.result.current.chosenPending).toBe(true);
+    let out: string | undefined;
+    act(() => {
+      out = h.result.current.actions.startToday();
+    });
+    expect(out).toBe("held");
+    act(() => {
+      out = h.result.current.actions.startTodayAt(0);
+    });
+    expect(out).toBe("held");
+    expect(h.result.current.run.phase).toBe("idle");
+    // The list not read yet: built from nothing, nothing resolved; still waiting.
+    act(() => h.result.current.actions.setChosenParts({ parts: [], unbuiltKeys: [], resolved: [] }));
+    expect(h.result.current.chosenPending).toBe(true);
+    // Resolved: the part is in the plan, and Start starts it.
+    act(() => h.result.current.actions.setChosenParts({ ...parts(), resolved: ["k1", "k2"] }));
+    await waitFor(() => expect(mineIn(h.result.current.plan.steps)).toHaveLength(1));
+    expect(h.result.current.chosenPending).toBe(false);
+    act(() => {
+      out = h.result.current.actions.startToday();
+    });
+    expect(out).toBe("started");
+    h.toSession();
+    await waitFor(() => expect(h.result.current.run.phase).not.toBe("idle"));
+  });
+
+  it("nothing chosen: nothing pending, before and after the builder's first answer", async () => {
+    const h = await mount(undefined);
+    expect(h.result.current.chosenPending).toBe(false);
+    act(() => h.result.current.actions.setChosenParts({ parts: [], unbuiltKeys: [] }));
+    expect(h.result.current.chosenPending).toBe(false);
+  });
+
   it("nothing chosen, handed in again: the same state, no new plan", async () => {
     const h = await mount(undefined);
     const plan = h.result.current.plan;

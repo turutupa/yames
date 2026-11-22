@@ -7,12 +7,12 @@
  * per-beat renders never reach it: it re-runs only when the stored choice,
  * the list or the language changes, none of which can happen during a Take.
  */
-import { memo, useEffect } from "react";
+import { memo, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NO_CHOSEN_PARTS, useChosenTodayStored } from "../../session/chosenToday";
 import type { ChosenParts, StoredChosenToday } from "../../session/chosenToday";
 import { dayKey } from "../../session/swap";
-import { useMyExercises } from "../../session/myExercises";
+import { myExercisesState, useMyExercises } from "../../session/myExercises";
 
 type Props = { onParts: (parts: ChosenParts) => void };
 
@@ -38,20 +38,36 @@ function ChosenTodayPartsImpl({ onParts }: Props) {
   return keys.length > 0 ? <Build keys={keys} onParts={onParts} /> : null;
 }
 
+/**
+ * How long Today's Start waits for a list the store has not answered for
+ * (pol4): past it the keys count as resolved, and the plan is the one drawn.
+ */
+export const CHOSEN_LIST_WAIT_MS = 5000;
+
 function Build({ keys, onParts }: Props & { keys: readonly string[] }) {
   const { t, i18n } = useTranslation();
   const list = useMyExercises();
   const joined = keys.join("\n");
+  // pol4 (t2e L6): resolved only once the list was read; until then Today's Start waits and says so.
+  const [waited, setWaited] = useState(false);
+  const listRead = myExercisesState() !== "loading" || waited;
+  useEffect(() => {
+    if (listRead) return;
+    const timer = setTimeout(() => setWaited(true), CHOSEN_LIST_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [listRead]);
   useEffect(() => {
     let live = true;
+    const keysNow = joined.split("\n");
+    const resolved = listRead ? keysNow : [];
     import("./chosenTodayBuild").then(
       ({ buildChosenParts }) => {
-        if (live) onParts(buildChosenParts(t, list, joined.split("\n")));
+        if (live) onParts({ ...buildChosenParts(t, list, keysNow), resolved });
       },
       (err) => {
         // No builder, no documents: every one is left out, and Today says so.
         console.warn("[yames] could not load the exercise builder", err);
-        if (live) onParts({ parts: [], unbuiltKeys: joined.split("\n") });
+        if (live) onParts({ parts: [], unbuiltKeys: keysNow, resolved: keysNow });
       },
     );
     return () => {
@@ -59,7 +75,7 @@ function Build({ keys, onParts }: Props & { keys: readonly string[] }) {
     };
     // `t` follows the language; `joined` is the keys.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [joined, list, i18n.language, onParts]);
+  }, [joined, list, i18n.language, onParts, listRead]);
   return null;
 }
 
