@@ -2565,6 +2565,10 @@ export interface CoachAskRequest {
   /** The turn's budget in Rust, queue and generation together.
    *  `COACH_ASK_TIMEOUT_MS` when absent. */
   deadlineMs?: number;
+  /** The tool catalogue version the prefix and grammar were built from
+   *  (`routerCatalogueVersion()`). A stock model ignores it; the router
+   *  answers only a choice carrying the version it learnt. */
+  catalogueVersion?: string | null;
 }
 
 interface CoachAskTimings {
@@ -2612,6 +2616,16 @@ export function newGenerationId(): number {
 /** Stop an Ask turn, queued or running. True when Rust found it. */
 export async function cancelGeneration(generationId: number): Promise<boolean> {
   return invoke<boolean>("cancel_generation", { generationId });
+}
+
+/** The id Rust reserves for the router's warm-up (`coach::warm::GENERATION_ID`):
+ *  `newGenerationId` never reaches it. */
+export const WARM_UP_GENERATION_ID = Number.MAX_SAFE_INTEGER;
+
+/** Stop the router's warm-up, if a load is running one (a Take started).
+ *  The model stays loaded; true when a warm-up was running. */
+export async function cancelModelWarmUp(): Promise<boolean> {
+  return cancelGeneration(WARM_UP_GENERATION_ID);
 }
 
 /** One Ask turn. Rust ends it at its deadline with `timedOut`; if Rust has
@@ -2699,6 +2713,15 @@ export type CoachCapabilities = {
    * has been asked for one. Null means "not measured yet", not "fast".
    */
   rephraseP50Ms: number | null;
+  /**
+   * What the resident model is (leg c3d3a): "stock" (Standard, Studio),
+   * "router" (asked only for Ask's choice: `modelMay`), or null with
+   * nothing resident. Absent from an older Rust side: read as "stock" when
+   * a model is resident.
+   */
+  modelRole?: "stock" | "router" | null;
+  /** The catalogue version the resident router learnt; null otherwise. */
+  routerCatalogue?: string | null;
 };
 
 export async function getCoachCapabilities(): Promise<CoachCapabilities> {

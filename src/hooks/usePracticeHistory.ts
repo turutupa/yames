@@ -14,7 +14,7 @@ import type { BeatFeedback, FeedMessage, SessionReport, SessionSegment } from ".
 import type { useEvaluation } from "./useEvaluation";
 import i18n from "../i18n";
 import {
-  coachResident,
+  coachMayReword,
   subscribeCoachModel,
 } from "./coachLoader";
 import { loadHistoryWithBudget } from "../coach/historyBudget";
@@ -97,7 +97,9 @@ export function usePracticeHistoryState({ bpm, isPlaying }: PracticeHistoryState
   // property of the process, not of this component tree. This ref is a
   // local mirror, kept in sync by a subscription below, so the hot paths
   // stay synchronous. Sessions never load or unload the model.
-  const coachLoadedRef = useRef(coachResident());
+  // Since leg c3d3a: a model resident that may reword the coach's lines (a
+  // router resident is, here, no model at all).
+  const coachLoadedRef = useRef(coachMayReword());
   const sessionIdRef = useRef(0);
   // ── activeRef: synchronous mirror of `active` ─────────────────
   // React state updates are batched / async; async callbacks (LLM
@@ -144,9 +146,9 @@ export function usePracticeHistoryState({ bpm, isPlaying }: PracticeHistoryState
   // model selector's loader (`hooks/coachLoader.ts`) owns the model's whole
   // life; this hook only follows whether one is resident.
   useEffect(() => {
-    coachLoadedRef.current = coachResident();
+    coachLoadedRef.current = coachMayReword();
     return subscribeCoachModel(() => {
-      coachLoadedRef.current = coachResident();
+      coachLoadedRef.current = coachMayReword();
     });
   }, []);
   // The model is never asked anything for a quiet session (a Path Session's

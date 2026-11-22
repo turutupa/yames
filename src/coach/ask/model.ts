@@ -30,6 +30,7 @@ import { EVAL_CARDS } from "./evalCards";
 import { choiceGrammar, parseChoice } from "./grammar";
 import { proseContext, prosePrefix } from "./prosePrompt";
 import { PROSE_GRAMMAR } from "./proseGrammar";
+import { modelMay, residentRole, routerCatalogueVersion, routerLangOn, routerLangs } from "./routerModel";
 
 // ---------------------------------------------------------------------------
 // The switch
@@ -157,6 +158,8 @@ export function choiceRequest(question: string, facts: ChoiceFacts, generationId
     question: question.trim(),
     grammar: choiceGrammar(toolCatalogue(COACH_TOOLS), EVAL_CARDS, { possible }),
     deadlineMs: ASK_DEADLINE_MS,
+    // What the router checks before it answers (a stock model ignores it).
+    catalogueVersion: routerCatalogueVersion(),
   };
 }
 
@@ -214,14 +217,17 @@ export function choiceMedianMs(): number | null {
   return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
-export type GateCaps = Pick<CoachCapabilities, "modelResident" | "backend">;
+export type GateCaps = Pick<CoachCapabilities, "modelResident" | "backend"> & Partial<Pick<CoachCapabilities, "modelRole" | "routerCatalogue">>;
 
 /**
  * Whether Ask asks the model this turn. One function, every clause:
  *
- * 1. a model is resident (`caps.modelResident`);
- * 2. the brain tier is not Off;
- * 3. the language is on for that tier (`MODEL_LANGS`: empty in this build);
+ * 1. a model is resident (`caps.modelResident`) that may make this choice
+ *    (`modelMay`: a stock model, or the router when the catalogue version it
+ *    learnt is this app's, leg c3d3a);
+ * 2. the brain tier is not Off (a stock model);
+ * 3. the language is on for that tier (`MODEL_LANGS`), or, for the router, in
+ *    `ROUTER_LANGS` (both empty in this build);
  * 4. this run's median choice turn is within 8 s; before any is measured,
  *    yes on a GPU backend (Metal, Vulkan) and no on `cpu`, as
  *    `should_use_model` decides for tips (judgement call 4);
@@ -234,11 +240,16 @@ export function asksUseModel(
   tier: BrainTier,
   lang: string,
   sounding: boolean,
-  opts: { medianMs?: number | null; langs?: Readonly<Record<ModelTier, readonly string[]>> } = {},
+  opts: { medianMs?: number | null; langs?: Readonly<Record<ModelTier, readonly string[]>>; routerLangs?: readonly string[] } = {},
 ): boolean {
   if (!caps || !caps.modelResident || caps.backend === "none") return false;
-  if (tier === "off") return false;
-  if (!modelLangOn(tier, lang, opts.langs ?? modelLangs())) return false;
+  if (!modelMay({ kind: "choice" }, caps)) return false;
+  if (residentRole(caps) === "router") {
+    if (!routerLangOn(lang, opts.routerLangs ?? routerLangs())) return false;
+  } else {
+    if (tier === "off") return false;
+    if (!modelLangOn(tier, lang, opts.langs ?? modelLangs())) return false;
+  }
   const cpu = caps.backend === "cpu";
   const median = opts.medianMs === undefined ? choiceMedianMs() : opts.medianMs;
   if (median === null ? cpu : median > ASK_DEADLINE_MS) return false;
@@ -342,6 +353,8 @@ function proseMedianMs(): number | null {
 export function proseUsesModel(caps: GateCaps | null | undefined, tier: BrainTier, lang: string, sounding: boolean, opts: { medianMs?: number | null } = {}): boolean {
   if (!proseEnabled()) return false;
   if (!caps || !caps.modelResident || caps.backend === "none") return false;
+  // The router never writes prose (leg c3d3a): with it resident this is Off.
+  if (!modelMay({ kind: "prose" }, caps)) return false;
   if (tier === "off") return false;
   if (!proseLang(lang)) return false;
   // c3cb (review M3c): on a CPU build every prose call of the c3c run timed out (40 of 40 at 8 s), so

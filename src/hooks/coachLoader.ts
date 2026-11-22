@@ -42,8 +42,9 @@
  * process, not of a React tree, and two mounted components must not each
  * own their own idea of it. `useCoachModel` reads it.
  */
-import { getCoachCapabilities, isCoachLoaded, loadCoachModel, unloadCoachModel } from "../ipc.desktop";
-import type { ModelStatus } from "../ipc.desktop";
+import { cancelModelWarmUp, getCoachCapabilities, isCoachLoaded, loadCoachModel, unloadCoachModel } from "../ipc.desktop";
+import type { CoachCapabilities, ModelStatus } from "../ipc.desktop";
+import { modelMay, type ModelUse } from "../coach/ask/routerModel";
 import type { BrainTier, ModelTier } from "../types";
 import { IS_MOBILE } from "../platform";
 import { partialBytes, tierOnDisk, tiersOnDisk, unplacedBrain } from "../coach/brainDisk";
@@ -230,7 +231,12 @@ function holding(): boolean {
 const listeners = new Set<() => void>();
 let snapshot: CoachModelSnapshot = buildSnapshot();
 // A Session ending (back to idle or at its recap) may let a held load start.
-subscribeCoachSessionBusy(() => reconcile());
+subscribeCoachSessionBusy(() => {
+  // A Session starting while a load runs: the load runs on (it cannot be
+  // stopped), but a router's warm-up after it is cancelled (leg c3d3a).
+  if (coachSessionBusy() && inFlight) void cancelModelWarmUp().catch(() => false);
+  reconcile();
+});
 
 // ── Reading ──────────────────────────────────────────────────────────
 
@@ -242,6 +248,32 @@ export function coachLoadPending(): boolean {
 /** True when a model is resident and nothing has unloaded it since. */
 export function coachResident(): boolean {
   return resident;
+}
+
+/**
+ * What the resident model is, as Rust last said (`modelRole`,
+ * `routerCatalogue`). Empty reads as a stock model (`residentRole`).
+ */
+let residentRoleCaps: Partial<Pick<CoachCapabilities, "modelRole" | "routerCatalogue">> = {};
+
+function noteRole(caps: Partial<Pick<CoachCapabilities, "modelRole" | "routerCatalogue">>): void {
+  residentRoleCaps = { modelRole: caps.modelRole ?? null, routerCatalogue: caps.routerCatalogue ?? null };
+}
+
+/**
+ * True when a model is resident that may do this (`modelMay`, leg c3d3a): a
+ * stock model may do everything, the router only Ask's choice. The tips,
+ * drill lines and reports read this rather than `coachResident()`, so with
+ * the router resident they behave exactly as with Off.
+ */
+export function coachResidentMay(use: ModelUse): boolean {
+  if (!resident) return false;
+  return modelMay(use, { modelResident: true, ...residentRoleCaps });
+}
+
+/** A resident model that may reword the coach's own lines (tips, drill lines): never the router. */
+export function coachMayReword(): boolean {
+  return coachResidentMay({ kind: "generate", gen: "tip" });
 }
 
 export function getCoachModelSnapshot(): CoachModelSnapshot {
@@ -298,6 +330,9 @@ export function setCoachModelDisk(status: ModelStatus | null, memoryMb: number |
 export function setCoachTakeRunning(running: boolean): void {
   if (running === takeRunning) return;
   takeRunning = running;
+  // A load in flight runs on, but a router's warm-up after it is cancelled
+  // like any generation when a Take starts (leg c3d3a).
+  if (running && inFlight) void cancelModelWarmUp().catch(() => false);
   // The click stopping is a moment to ask again after a failed probe.
   if (!running && probeFailed) void probe();
   reconcile();
@@ -335,6 +370,7 @@ async function probe(): Promise<void> {
       residentTier = onDisk.length === 1 ? onDisk[0] : null;
       residentStamp = residentTier ? stampFor(residentTier) : null;
       modelName = caps.modelName;
+      noteRole(caps);
     }
   } catch {
     probeFailed = true;
@@ -572,14 +608,18 @@ async function load(tier: ModelTier, stamp: string): Promise<void> {
   const ok = await inFlight;
   let reason: string | null = null;
   let stillResident: boolean | null = ok ? true : null;
+  // A stock tier was asked for; Rust says otherwise only if it holds another.
+  let roleCaps: Partial<Pick<CoachCapabilities, "modelRole" | "routerCatalogue">> = { modelRole: "stock" };
   try {
     const caps = await getCoachCapabilities();
     stillResident = caps.modelResident;
     modelName = caps.modelName;
     reason = caps.loadError;
+    if (caps.modelRole !== undefined) roleCaps = caps;
   } catch {
     // Keep what the load itself said; after a failure that is nothing.
   }
+  noteRole(roleCaps);
   inFlight = null;
   inFlightTier = null;
   if (ok) {
@@ -647,6 +687,7 @@ async function unload(): Promise<void> {
   residentTier = null;
   residentStamp = null;
   modelName = null;
+  residentRoleCaps = {};
   unloading = true;
   emit();
   try {
@@ -674,6 +715,7 @@ export function __resetCoachLoaderForTests(): void {
   residentTier = null;
   residentStamp = null;
   modelName = null;
+  residentRoleCaps = {};
   failure = null;
   unloading = false;
   download = null;
