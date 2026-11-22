@@ -69,6 +69,14 @@ answer is out.
 Two of my own phrasings missed and were replaced (noted in the test): "how do I get better at bends" →
 ear.train, "what is legato" → none.
 
-## Gates
+## Gates (DGX queue)
 
-See the final report / STATUS.
+- tsc: coach-adv2-tsc2 green.
+- vitest, 15 files by name (the two advice tests, the lookup and data tests, i18n.locales, i18n.coverage,
+  askAnswerers, askModelTurn, askProseTurn, askSources, AskPanel, search, searchFixtures, resolve,
+  CoachBlocks): coach-adv2-vt4, 366 passed, 11 skipped (existing skips).
+- layout `tests/layout/ask-help.spec.ts`: coach-adv2-layout2, 8 passed (the two new advice scenes: 1440
+  Ember and 360 px Manuscript, the longest answer, `picking.economy`, shown whole and inside the panel).
+- build: coach-adv2-build green. With the switch off the minifier folds `adviceOffered()` to false:
+  `adviceFor` compiles to `return null` and the loader and its glob are gone, so no entry's words are in
+  `dist/` at all (grep of an answer: no file; the ids alone are in index-*.js).

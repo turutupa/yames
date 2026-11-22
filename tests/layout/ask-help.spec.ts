@@ -158,7 +158,9 @@ async function askUntilAdvice(page: Page, panel: string): Promise<string> {
     await expect.poll(() => turns(page, panel).count()).toBeGreaterThanOrEqual(before + 2);
     const card = lastCard(page, panel);
     if ((await card.locator('.coach-block-source[data-source="general"]').count()) > 0) {
-      await expect(card).toContainText(answer);
+      // The card may draw a long answer as several text blocks: compared without the spaces between them.
+      const squash = (s: string) => s.replace(/\s+/g, "");
+      expect(squash(await card.innerText())).toContain(squash(answer));
       return answer;
     }
   }
