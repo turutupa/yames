@@ -25,13 +25,16 @@ const PREFIX = [
   "Rules:",
   "- At most three short sentences, the answer first. Plain English words, commas and full stops only.",
   "- Write each sentence as an instruction that answers this question, not a general reminder.",
+  "- Write impersonally: never use the words you, your, I, me, my, we, us or our. Say the hand, the wrist, the fingers, the tempo.",
+  "- Every sentence is a statement or an instruction. Never start a sentence with a question word or a verb such as do, can, have or is.",
+  "- Use plain everyday words.",
   "- No numbers in any form: no digits and no number words such as one, two, first, second, half or twice.",
   "- No note names, chord names, keys, string names or letters standing alone.",
-  "- Never say what this player does, is or tends to do, and never describe their hands or timing: you have not heard them.",
+  "- Never say what this player does, is or tends to do, and never describe their hands or timing: nobody has heard them.",
   "- Nothing about tuning or pitch. Nothing about this app, its screens or buttons, and no tapping or clicking.",
   "- Nothing about medicine, injuries or doctors.",
   "- No questions, no praise, no greetings.",
-  "- If the question is not about playing or practice, say in one sentence that you can only help with playing and practice.",
+  "- If the question is not about playing or practice, write one sentence: General advice here covers playing and practice only.",
 ].join("\n");
 
 export function prosePrefix(): string {

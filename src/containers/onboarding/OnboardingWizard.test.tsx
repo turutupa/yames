@@ -260,20 +260,48 @@ describe("W0 — welcome", () => {
 });
 
 describe("W1 — instrument (guitar first)", () => {
-  it("offers the two guitars and nothing else", () => {
+  // inst2 (the relay, 2026-11-21 ~15:45): Bass is on the step, a card like the guitars.
+  it("offers the two guitars, then the bass, as three cards of one kind, and nothing else", () => {
     const { container } = setup({ state: stateAt("instrument") });
-    expect(container.querySelector(".instrument-picker-grid.is-pair")).not.toBeNull();
-    expect(container.querySelectorAll(".instrument-picker-card")).toHaveLength(2);
-    expect(screen.getByRole("button", { name: /Electric Guitar/ })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Acoustic Guitar/ })).toBeInTheDocument();
-    for (const name of [/Bass/, /Drums/, /Piano/]) {
+    const grid = container.querySelector<HTMLElement>(".instrument-picker-grid.is-pair");
+    expect(grid).not.toBeNull();
+    expect(grid!.style.getPropertyValue("--picker-columns")).toBe("3");
+    const cards = container.querySelectorAll(".instrument-picker-card");
+    expect(Array.from(cards).map((c) => c.getAttribute("data-instrument"))).toEqual([
+      "electric-guitar",
+      "acoustic-guitar",
+      "bass",
+    ]);
+    expect(screen.getByRole("heading", { name: "What do you play?" })).toBeInTheDocument();
+    for (const name of [/Drums/, /Piano/]) {
       expect(screen.queryByRole("button", { name })).toBeNull();
     }
   });
 
   it("says the other instruments live in Settings", () => {
     setup({ state: stateAt("instrument") });
-    expect(screen.getByText(/Bass, drums or piano\? Choose it in Settings/)).toBeInTheDocument();
+    expect(screen.getByText(/^Drums or piano\? Choose it in Settings/)).toBeInTheDocument();
+  });
+
+  it("Bass, then Next, stores the bass as picked, as the question's Bass does", () => {
+    const onInstrumentChange = vi.fn();
+    const { dispatch } = setup({ state: stateAt("instrument"), onInstrumentChange });
+    fireEvent.click(screen.getByRole("button", { name: /Bass/ }));
+    expect(screen.getByRole("button", { name: /Bass/ })).toHaveAttribute("aria-pressed", "true");
+    expect(onInstrumentChange).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(onInstrumentChange).toHaveBeenCalledTimes(1);
+    expect(onInstrumentChange).toHaveBeenCalledWith("bass", true);
+    expect(dispatch).toHaveBeenCalledWith({ type: "NEXT" });
+  });
+
+  it("preselects the bass on a re-run of a player who chose it, and keeps it picked", () => {
+    const onInstrumentChange = vi.fn();
+    setup({ state: stateAt("instrument"), instrument: "bass", instrumentChosen: true, onInstrumentChange });
+    expect(screen.getByRole("button", { name: /Bass/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByTestId("instrument-keep-current")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(onInstrumentChange).toHaveBeenCalledWith("bass", true);
   });
 
   it("preselects Electric on a true first run, so Next is open", () => {
@@ -291,7 +319,7 @@ describe("W1 — instrument (guitar first)", () => {
     expect(screen.getByRole("button", { name: "Next" })).toBeEnabled();
   });
 
-  // inst1b, M3: W1 offers no bass, so the untouched preselection is the fallback.
+  // inst1b, M3: the untouched preselection is the fallback (still so with Bass on the step, inst2).
   it("Next on a first run persists the preselected electric guitar as the fallback, not as picked", () => {
     const onInstrumentChange = vi.fn();
     const { dispatch } = setup({ state: stateAt("instrument"), onInstrumentChange });

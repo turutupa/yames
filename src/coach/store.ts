@@ -5,7 +5,7 @@
  * | Key | Holds | Default (missing, null or malformed) |
  * |---|---|---|
  * | `coach.suggestions` | `"on"` \| `"asked"` | `"on"` |
- * | `coach.cards` | per card kind: times dismissed, last dismissed | `{}` |
+ * | `coach.cards` | per card kind: times dismissed, last dismissed (also "Guitar or bass?"'s Not now, kind `instrumentAsk`, leg inst2) | `{}` |
  * | `coach.goal` | `{ text, at }`: one sentence (at most 200 characters) and its date | `null` (no goal) |
  * | `coach.suppressed` | noticed-line id → the date it was left out | `{}` |
  * | `coach.reminder` | `{ on, time: "HH:MM", days: 0..6 (0 = Sunday), since }` (leg rem2) | off, 18:00, every day |
@@ -324,6 +324,39 @@ export function cardMayShow(
 export function withCardDismissed(cards: CoachCards, kind: string, now: number): CoachCards {
   const card = cardOf(cards, kind);
   return { ...cards, [kind]: { ...card, dismissed: card.dismissed + 1, lastDismissed: now } };
+}
+
+/**
+ * A question's "Not now" (leg inst2: "Guitar or bass?"), kept as a card
+ * record of its own kind in `coach.cards`: hidden for `CARD_QUIET_DAYS` after
+ * a press, then asked again; after `CARD_DISMISSALS_TO_STOP` presses, not
+ * asked there again. Unlike `cardMayShow` it is not a proactive card, so
+ * Suggestions' "Only when I ask" does not govern it. Fails closed: no while
+ * `coach.cards` is not read (`state`), since it may hold two presses. A kind
+ * with no record was never pressed. `now` is the caller's one clock.
+ */
+export function cardQuietOver(cards: CoachCards, kind: string, now: number, state: CoachKeyState): boolean {
+  if (state !== "read") return false;
+  const card = cardOf(cards, kind);
+  if (card.dismissed >= CARD_DISMISSALS_TO_STOP) return false;
+  return card.lastDismissed === null || now - card.lastDismissed >= CARD_QUIET_DAYS * DAY_MS;
+}
+
+/**
+ * A dismissal's Undo (leg inst2): the kind's record back to exactly what it
+ * was before the press (`before`; undefined when it had none, and then the
+ * entry goes). The same object when it already is.
+ */
+export function withCardRestored(cards: CoachCards, kind: string, before: CardRecord | undefined): CoachCards {
+  const has = Object.prototype.hasOwnProperty.call(cards, kind);
+  if (before === undefined) {
+    if (!has) return cards;
+    const out: Record<string, CardRecord> = { ...cards };
+    delete out[kind];
+    return out;
+  }
+  if (has && cards[kind] === before) return cards;
+  return { ...cards, [kind]: before };
 }
 
 /** The player asked for this kind: the dismissals stop counting against it. The same object when there were none. */
@@ -776,6 +809,17 @@ function writeMap(q: Queued): Written {
 /** "Hide" on a report, "Not now" on an offer. */
 export function saveCardDismissed(kind: string, now: number): Written {
   return writeMap({ key: "cards", op: (cards) => withCardDismissed(cards, kind, now) });
+}
+
+/**
+ * The Undo of a "Not now" (leg inst2): the kind's record put back as it was
+ * before that press. Only once `coach.cards` has been read (the press it
+ * undoes needed that too): before the load, or when the key could not be
+ * read, nothing changes and nothing is written (`"notRead"`).
+ */
+export function saveCardRestored(kind: string, before: CardRecord | undefined): Written {
+  if (!loaded) return "notRead";
+  return writeMap({ key: "cards", op: (cards) => withCardRestored(cards, kind, before) });
 }
 
 /** The player asked for a card of this kind. Writes only when there were dismissals to clear. */

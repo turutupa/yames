@@ -57,3 +57,11 @@ Both came (c5a1bc 1bd48658; hear1d b4174c2e, both equal to the branch heads):
   jam-finisher.spec.ts; no conflict.
 - c12b23aa merge(coach-hear1) again: one line of useExerciseHear.test.tsx and hear1d's notes; no conflict.
 - coach-int2-tsc7: pass. Then the RTX gates (below).
+
+## RTX gates at d4322656 (`gates-rtx.sh --summary d4322656`), all PASS
+
+tsc; vitest 52,933 passed, 10 skipped (516 files); build; layout `--shards 3` over ask ask-tools
+ask-typed ask-cards ask-help ask-make ask-make-phone my-exercises coach-settings firstrun jam jam-coach
+jam-finisher planner today-line short-window phone-learning tool-coach: 189 + 189 + 187 passed.
+Ready to merge into `coach`. Owed elsewhere: `smooth.spec.ts` alone on the DGX now that hear1 is in;
+the e2e probe on a quiet DGX; a re-generate of the training data would refresh `stats.json`.

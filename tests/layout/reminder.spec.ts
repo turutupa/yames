@@ -101,6 +101,32 @@ test.describe("the reminder on Today, on a computer", () => {
     });
   }
 
+  // inst2: the third, quieter answer; its receipt with Undo, inside the screen.
+  for (const size of [
+    { width: 1440, height: 900 },
+    { width: 1024, height: 700 },
+  ]) {
+    test(`inst2: "Not now" beside the two answers, the same height, and its receipt, at ${size.width}`, async ({ page }) => {
+      await openShot(page, "today-line", size, "ember", { reminder: "on", instrumentPicked: "0" });
+      await reminderWhole(page);
+      const ask = page.getByTestId("today-instrument-ask");
+      const later = page.getByTestId("today-instrument-ask-not-now");
+      await expect(later).toHaveText("Not now");
+      await askFits(page, ask, 36);
+      const [g, l] = [await page.getByTestId("today-instrument-ask-guitar").boundingBox(), await later.boundingBox()];
+      expect(Math.abs(g!.height - l!.height), "the same height as Guitar").toBeLessThan(1);
+      await shot(page, `inst2-today-ask-${size.width}`);
+      await later.click();
+      const receipt = page.getByTestId("today-instrument-ask-receipt");
+      await expect(receipt).toContainText("Not asked here for seven days");
+      await expect(page.getByTestId("today-reminder")).toHaveText(/^Your reminder: practice at .+\.$/);
+      await askFits(page, receipt, 36);
+      await shot(page, `inst2-today-not-now-${size.width}`);
+      await page.getByTestId("today-instrument-ask-undo").click();
+      await expect(ask).toBeVisible();
+    });
+  }
+
   test("a player who picked is not asked", async ({ page }) => {
     await openShot(page, "today-line", { width: 1440, height: 900 }, "ember", { reminder: "on" });
     await reminderWhole(page);
@@ -135,6 +161,12 @@ test.describe("the reminder on Today, on a phone", () => {
     await askFits(page, ask, 44);
     await noSidewaysScroll(page, "Today");
     await shot(page, "inst1-phone-today-ask");
+    // inst2: "Not now" is a thumb's size too, and its receipt fits.
+    await expect(page.getByTestId("today-instrument-ask-not-now")).toBeVisible();
+    await page.getByTestId("today-instrument-ask-not-now").click();
+    await askFits(page, page.getByTestId("today-instrument-ask-receipt"), 44);
+    await noSidewaysScroll(page, "Today");
+    await shot(page, "inst2-phone-today-not-now");
   });
 });
 
@@ -237,6 +269,8 @@ test.describe("Settings → Practice reminder on a phone", () => {
 test("inst1: Settings → Coach asks a fallback player in the reminder's row, inside its panel at 1024", async ({ page }) => {
   await openShot(page, "settings-update", { width: 1024, height: 900 }, "ember", { reminder: "on", instrumentPicked: "0" });
   await expect(page.getByTestId("coach-reminder-instrument-ask")).toHaveText(/Guitar or bass\?/);
+  // inst2: Settings keeps asking, with no "Not now".
+  await expect(page.getByTestId("coach-reminder-instrument-ask-not-now")).toHaveCount(0);
   await rowFits(page, 20);
   await page.getByTestId("coach-reminder-row").scrollIntoViewIfNeeded();
   await shot(page, "inst1-settings-ask-1024");

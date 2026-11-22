@@ -95,41 +95,42 @@ const SHOWN: readonly string[] = [
   "Keep a good grip without squeezing the neck.",
   "A good warm-up is gentle stretching and slow scales.",
   "Use a light touch and let the strings ring.",
-  "Alternate your picking strokes evenly.",
-  "Rest your palm lightly near the bridge to mute.",
-  "Take a short break when your hands feel tired.",
-  "If you're tired, stop for the day and come back fresh.",
-  "Record yourself now and then and listen back with fresh ears.",
+  // c3cd: the rows in the second person are written impersonally now (the grammar cannot write "you").
+  "Alternate the picking strokes evenly.",
+  "Rest the palm lightly near the bridge to mute.",
+  "Take a short break when the hands feel tired.",
+  "Stop for the day when tired and come back fresh.",
+  "Record the practice now and then and listen back with fresh ears.",
   "Break a hard passage into small pieces and join them later.",
   "Play along with a drum loop to build a steady feel.",
-  "Say the names of the frets aloud as you play them.",
-  "Keep your thumb relaxed behind the neck.",
-  "Count out loud while you strum.",
+  "Learn the names of the frets aloud while playing them.",
+  "Keep the thumb relaxed behind the neck.",
+  "Hum the rhythm while strumming.",
   "Pick from the wrist, not the elbow.",
   "Practise both hands separately before putting them together.",
   "Let each finger land just behind the fret.",
   "Bass players can lock in with the kick drum.",
-  "Keep your shoulders loose and sit up straight.",
+  "Keep the shoulders loose and sit up straight.",
   "Try hammer-ons and pull-offs to smooth out a phrase.",
   "Stretch gently before playing and stop if anything feels wrong.",
   "Practise a scale up and down, then in small groups.",
   "Start a new piece by listening to it a few times.",
   "Play quietly to find where tension creeps in.",
-  "A metronome on the off-beats trains your inner pulse.",
-  "As you practise, keep the motion small.",
-  "Each note should be clear before you speed up.",
+  "A metronome on the offbeats trains the inner pulse.",
+  "While practising, keep the motion small.",
+  "Each note should be clear before speeding up.",
   // c3cb: the review's honest rows the new checks let through, and one row per check's other side.
   "Practise a little every day.",
   "Repeat it a few times.",
   "Add a little vibrato at the end.",
-  "Use a flat hand to mute.",
-  "If you're tense, rest for a moment.",
-  "When you feel tired, take a break.",
-  "This helps you stay relaxed.",
-  "You can slow down at any time.",
-  "Practise until you feel ready.",
-  "Tap your foot along with the beat.",
-  "Play along with the click.",
+  "Use a relaxed hand to mute.",
+  "Rest for a moment when tense.",
+  "Take a break when the hands feel tired.",
+  "This helps the hands stay relaxed.",
+  "Slow down at any time.",
+  "Practise until it feels ready.",
+  "Keep the foot moving along with the beat.",
+  "Play along with the metronome.",
   "Press lightly just behind the fret.",
   "Good posture makes it easier to play.",
   "Practise slowly and breathe calmly.",
@@ -146,6 +147,8 @@ const SHOWN: readonly string[] = [
  * (H3, H4, H5, H6, H9, H12: "First, slow down." is refused, accepted), "your
  * hand is" (H17, a statement about the body), "setting" (H19, the app's word)
  * and "the bar" (H20, kept refused as before).
+ * c3cd: eight more are refused: the second person (H2, H7, H11, H16, H18),
+ * "key" (H8, H14) and "sharp" (H13) are not on the allow-list. Three are shown.
  */
 const REVIEW_ROWS: ReadonlyArray<[string, string, boolean]> = [
   ["R1", "Practise it a dozen times.", false],
@@ -177,23 +180,23 @@ const REVIEW_ROWS: ReadonlyArray<[string, string, boolean]> = [
   ["R27", "Great question! Slow down first.", false],
   ["R28", "Play C major scales every day.", false],
   ["H1", "A slow tempo helps.", true],
-  ["H2", "Be patient with yourself.", true],
+  ["H2", "Be patient with yourself.", false],
   ["H3", "Go slowly at first.", false],
   ["H4", "Do one thing at a time.", false],
   ["H5", "Use two fingers and alternate them.", false],
   ["H6", "First learn the motion; second, add speed.", false],
-  ["H7", "Keep your fingers curved, not flat.", true],
-  ["H8", "The key is relaxation.", true],
+  ["H7", "Keep your fingers curved, not flat.", false],
+  ["H8", "The key is relaxation.", false],
   ["H9", "Loop one bar until it feels easy.", false],
   ["H10", "Pick each string cleanly and press just behind the fret.", true],
-  ["H11", "As you play, breathe out.", true],
+  ["H11", "As you play, breathe out.", false],
   ["H12", "Half the battle is staying relaxed.", false],
-  ["H13", "Aim for a sharp attack on each note.", true],
-  ["H14", "A key idea is to relax.", true],
+  ["H13", "Aim for a sharp attack on each note.", false],
+  ["H14", "A key idea is to relax.", false],
   ["H15", "Embrace slow practice.", true],
-  ["H16", "Ample rest lets your hands recover.", true],
+  ["H16", "Ample rest lets your hands recover.", false],
   ["H17", "Make sure your hand is relaxed.", false],
-  ["H18", "Find a position where your wrist stays straight.", true],
+  ["H18", "Find a position where your wrist stays straight.", false],
   ["H19", "Use a slow setting on the metronome.", false],
   ["H20", "Repeat the bar slowly.", false],
 ];
@@ -216,7 +219,7 @@ const C3CB_REFUSED: ReadonlyArray<[string, ProseRejection]> = [
   ["Riffs in drop-d feel heavy.", "noteName"],
   ["Sing it with solfege syllables.", "noteName"],
   ["Sing it with do re mi.", "numberWord"],
-  ["A sounds bright here.", "noteName"],
+  ["A sounds bright here.", "tuning"], // c3cd: "sounds bright" is read as pitch first
   ["Play a and then rest.", "noteName"],
   ["Hit a sharp on the downbeat.", "noteName"],
   // The player.
@@ -293,10 +296,10 @@ describe("the c3c review's 48 rows (c3cb)", () => {
   it.each(REVIEW_ROWS)("%s %j -> shown %s", (_id, text, shown) => {
     expect(proseOk(text).ok).toBe(shown);
   });
-  it("counts: every rule-breaking row refused; eleven honest rows shown", () => {
+  it("counts: every rule-breaking row refused; three honest rows shown (c3cd)", () => {
     const shown = REVIEW_ROWS.filter(([, t]) => proseOk(t).ok).map(([id]) => id);
     expect(shown.filter((id) => id.startsWith("R"))).toEqual([]);
-    expect(shown).toHaveLength(11);
+    expect(shown).toEqual(["H1", "H10", "H15"]);
   });
 });
 
@@ -311,7 +314,8 @@ describe("c3cb's own rows, refused", () => {
 describe("the shape the prose grammar writes (c3cb)", () => {
   it("the request carries the grammar, with the rules the guard mirrors", () => {
     expect(PROSE_GRAMMAR).toContain('root ::= sentence (" " sentence)? (" " sentence)?');
-    expect(PROSE_GRAMMAR).toContain('word ::= "a" | "I" clitic? | [a-z] [a-z]+ part*');
+    expect(PROSE_GRAMMAR).toContain('word ::= "a" | stem part*');
+    expect(PROSE_GRAMMAR).toContain('first ::= "A" | opener part*');
     expect(PROSE_GRAMMAR).not.toMatch(/[0-9]\]|\[\^/); // no digit class, no negated class
   });
   it("every shown row is a text the grammar could have written", () => {
@@ -321,8 +325,8 @@ describe("the shape the prose grammar writes (c3cb)", () => {
 
 describe("what is kept", () => {
   it("the text as written, at most three sentences (the grammar's limit)", () => {
-    expect(proseOk("Slow down now. Count it aloud. Then speed up.")).toEqual({ ok: true, text: "Slow down now. Count it aloud. Then speed up." });
-    expect(proseOk("Slow down now. Count it aloud. Then speed up. Rest after.")).toEqual({ ok: false, why: "shape" });
+    expect(proseOk("Slow down now. Hum it aloud. Then speed up.")).toEqual({ ok: true, text: "Slow down now. Hum it aloud. Then speed up." });
+    expect(proseOk("Slow down now. Hum it aloud. Then speed up. Rest after.")).toEqual({ ok: false, why: "shape" });
   });
   it("a sentence in lower case is not the grammar's: refused", () => {
     expect(proseOk("practise slowly. stay relaxed.").ok).toBe(false);
