@@ -8,7 +8,9 @@
  * are in `text/<lng>.json`: the questions that reach it (`asks`, the search
  * terms, never shown) and the `answer` shown, labelled "General advice".
  *
- * **Dark.** `ADVICE_OFFERED` ships false: with it off nothing reads the
+ * **On, English only** (advon): `ADVICE_OFFERED` ships true, behind a loaded
+ * model's yes (`relevance.ts`, `ADVICE_CHECK` "required"). Revert that one
+ * commit for the dark build: with it off nothing reads the
  * entries and their words are never loaded (`loadAdvice` is a lazy glob, a
  * chunk of its own). The lookup and Ask's wiring are leg adv2's.
  *
@@ -276,10 +278,11 @@ export const ADVICE: readonly AdviceEntry[] = ADVICE_IDS.map((id) => {
 // ---------------------------------------------------------------------------
 
 /**
- * Whether Ask may answer from the authored set. **Ships false**, until the
- * owner says yes. With it off nothing reads `ADVICE` and no text is loaded.
+ * Whether Ask may answer from the authored set. **Ships true** (the owner,
+ * 2026-11-22: English only, behind a loaded model's yes, `ADVICE_CHECK`
+ * "required"). With it off nothing reads `ADVICE` and no text is loaded.
  */
-export const ADVICE_OFFERED = false;
+export const ADVICE_OFFERED = true;
 
 /** Tests only: a value other than `ADVICE_OFFERED` (null: the constant). Never set by the app. */
 let offeredOverride: boolean | null = null;

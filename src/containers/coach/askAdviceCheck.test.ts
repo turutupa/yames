@@ -4,7 +4,8 @@
  * chain (the model does not choose: `MODEL_LANGS` empty, as shipped) and in
  * the model's own turn (the choice dark-on through the test seam).
  *
- * - The switch off (`ADVICE_OFFERED` false, as shipped): nothing is sent.
+ * - As shipped (`ADVICE_OFFERED` true, "required"): a yes, the card; no model, the honest line.
+ * - The switch off (`ADVICE_OFFERED` false, the dark build): nothing is sent.
  * - A yes: the card. A no, a timeout (Rust's and the wrapper's backstop),
  *   `noModel`, an error, an answer that is neither word, Stop: the honest line.
  * - No model that may be asked (nothing resident, the router resident, a CPU
@@ -17,7 +18,7 @@ import type { CoachAskOutcome } from "../../ipc";
 import { setInvokeResponse } from "../../test/mocks";
 import { publish, resetCoachBus } from "../../coach/bus";
 import { __resetModelForTests, __setModelLangsForTests, __setProseEnabledForTests, ASK_DEADLINE_MS } from "../../coach/ask/model";
-import { __setAdviceOfferedForTests, loadAdvice } from "../../coach/ask/advice/advice";
+import { __setAdviceOfferedForTests, ADVICE_OFFERED, loadAdvice } from "../../coach/ask/advice/advice";
 import {
   __resetRelevanceRecordForTests,
   __setAdviceCheckForTests,
@@ -125,9 +126,30 @@ afterEach(() => {
 });
 
 describe("as shipped", () => {
-  it("ships 'when-model'; with ADVICE_OFFERED false nothing is sent and the turn is the honest line", async () => {
-    expect(ADVICE_CHECK).toBe("when-model");
+  it("ships ADVICE_OFFERED true and 'required': Standard ready, a yes, the card; model Off, the honest line and nothing sent", async () => {
+    expect(ADVICE_OFFERED).toBe(true);
+    expect(ADVICE_CHECK).toBe("required");
     __setAdviceOfferedForTests(null);
+    respond(answered("yes"));
+    send(Q);
+    await flush();
+    expect(checks()).toHaveLength(1);
+    expect(general()).toHaveLength(1);
+    __resetAskStoreForTests();
+    unregister = registerAskSender((q) => void answerAsk(q, ((k: string) => i18n.t(k)) as never, () => "", "en"));
+    requests = [];
+    snapshot.choice = "off";
+    snapshot.state = "off";
+    send(Q);
+    await flush();
+    expect(requests).toEqual([]);
+    expect(general()).toEqual([]);
+    expect(kinds()).toEqual(["user", "app"]);
+  });
+
+  it("the switch put back (ADVICE_OFFERED false, 'when-model'): nothing is sent and the turn is the honest line", async () => {
+    __setAdviceOfferedForTests(false);
+    mode("when-model");
     respond(answered("yes"));
     send(Q);
     await flush();

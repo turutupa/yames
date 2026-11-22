@@ -62,7 +62,7 @@ async function on(): Promise<void> {
 }
 
 describe("adv13: the switch and the caveat's words", () => {
-  it("ships the gate as caveat, under the route triage (the feature itself is dark behind ADVICE_OFFERED)", () => {
+  it("ships the gate as caveat, under the route triage (the feature itself behind ADVICE_OFFERED)", () => {
     expect(SYMPTOM_GATE).toBe("caveat");
     expect(SYMPTOM_ROUTE).toBe("triage");
   });

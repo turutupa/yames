@@ -36,8 +36,11 @@ import { residentRole, type RoleCaps } from "../routerModel";
  */
 export type AdviceCheck = "off" | "when-model" | "required";
 
-/** Ships `"when-model"`. With `ADVICE_OFFERED` false it changes nothing: no entry is ever found. */
-export const ADVICE_CHECK: AdviceCheck = "when-model";
+/**
+ * Ships `"required"` (the owner, 2026-11-22): no card without a loaded model's yes. With
+ * `ADVICE_OFFERED` false it changes nothing: no entry is ever found.
+ */
+export const ADVICE_CHECK: AdviceCheck = "required";
 
 let checkOverride: AdviceCheck | null = null;
 

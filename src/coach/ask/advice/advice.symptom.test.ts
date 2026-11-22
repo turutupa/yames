@@ -49,7 +49,7 @@ async function on(): Promise<void> {
 }
 
 describe("adv12: the switch and the entry", () => {
-  it("ships the route as triage (the feature itself is dark behind ADVICE_OFFERED)", () => {
+  it("ships the route as triage (the feature itself behind ADVICE_OFFERED)", () => {
     expect(SYMPTOM_ROUTE).toBe("triage");
   });
 

@@ -253,13 +253,13 @@ describe.each([
 });
 
 describe("the switch", () => {
-  it("ships off, and the seam turns it on and back", () => {
-    expect(ADVICE_OFFERED).toBe(false);
-    expect(adviceOffered()).toBe(false);
-    __setAdviceOfferedForTests(true);
+  it("ships on (the owner, 2026-11-22), and the seam turns it off and back", () => {
+    expect(ADVICE_OFFERED).toBe(true);
     expect(adviceOffered()).toBe(true);
-    __setAdviceOfferedForTests(null);
+    __setAdviceOfferedForTests(false);
     expect(adviceOffered()).toBe(false);
+    __setAdviceOfferedForTests(null);
+    expect(adviceOffered()).toBe(true);
   });
 
   it("the test seam is used only by tests and the screenshot harness (src/shots/), so nothing in the app can turn the switch on", () => {
