@@ -20,7 +20,35 @@ not offered; a plateau rest that ends on a day; **a delivery by 18:30 PT**; the 
 - Before 20:00 the RTX runs only `gates-rtx.sh coach --rust <touched specs>` and
   `installer-rtx.sh coach`.
 
-## DELIVERED at 13:10: delivery 4 (code 374afee2). Newer than everything below.
+## DELIVERED at 15:45: delivery 5 (code cb004564): THE ADVICE CARD IS ON. Newer than everything below.
+
+- **The switch is one commit: `git revert 587fc5ee`** (on `coach`, merged by cb004564; 68b6fb08
+  beside it only makes the screenshot harness draw the card). English only,
+  `ADVICE_CHECK = "required"`. On the relay's word of 15:10 ((A), flip tonight) under the owner's
+  entry of 11:05, after `en-13` and `en-14` came out clean under both models
+  (`progress/adv14.md`; STATUS's last line has the design and every number).
+- Installer `Yames_1.3.0-local.2611221536_arm64-setup_cb004564.exe`, SHA-256
+  `4378F0085D22E9F0D38843B9900DB2B6C8980F63251BC5CB86D357F3DAAF8F27`; TEST-TOMORROW.md opens with
+  "Since the 13:00 build"; the bundle is rewritten; the relay was told and builds the APK.
+- Gates on cb004564: all green but two layout scenes, neither from the change:
+  `ask.spec.ts` "the drawer over a Session at 1024 x 768" (the known flake: 6 of 6 alone) and
+  **`songs-review.spec.ts:191` "the verdict does not start where the tab did" (2.05 px against a
+  2 px allowance): a new-to-us intermittent, 1 of 18 alone, 3 of 36 on delivery 4's code**
+  (`/tmp/coach-orch/s12-review-base.log`). Open: a small leg (Songs, not coach code).
+- **If tonight's M2 fails** (the check on Vulkan: `rtxh-m2.sh`): revert 587fc5ee, gate (tsc,
+  vitest, build + `check:dist-advice`, the Ask layout specs), a new installer, tell the relay.
+- **The advice set's next round** (`coach-adv` 9be0a743 = merged): (1) the triage heading under
+  the check: the models say no to it for about half the symptom questions (25 to 34 of 60 get
+  nothing): a fallback or a better heading; (2) the 25 s after a Stop: let the question wait for
+  the worker; (3) Studio's median behind a generation turns the check off for 10 minutes: busy
+  answers must not feed the median; (4) the caveat on 21.8 % of technique cards on the development
+  sets (fragments and statements that are how-tos: "hammer ons and pull offs how"); (5) the last
+  read's fixes were not re-read (`adv14-review.md`: its findings 1 to 4 were fixed in the freeze
+  commit); (6) the fourteen languages: each owes the triage entry, the caveat (one fixed sentence,
+  measured at 360 px in the longest language), its own frames and guards, and its own two clean
+  fresh sets; (7) `en-13` and `en-14` are spent: development sets from now on.
+
+## DELIVERED at 13:10: delivery 4 (code 374afee2)
 
 - Installer `Yames_1.3.0-local.2611221258_arm64-setup_374afee2.exe`, SHA-256
   `EA41A52FDECDA9B203B39F9F83362A5084EF420174302A81C5334D533E36FB2C`, in the drop folder;

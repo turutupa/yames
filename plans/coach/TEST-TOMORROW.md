@@ -1,5 +1,74 @@
 # Test this build (Sunday 2026-11-22)
 
+## Since the 13:00 build (2026-11-22, 16:00): the advice card is ON, in English, as a first showing
+
+**One change: the advice card (your decision 1) is switched on**, for English, and only after a
+loaded model says the entry answers the question. Everything else is the 13:00 build.
+
+- Windows: **`Yames_1.3.0-local.2611221536_arm64-setup_cb004564.exe`**
+  (SHA-256 `4378F0085D22E9F0D38843B9900DB2B6C8980F63251BC5CB86D357F3DAAF8F27`; 93,931,249 bytes; built and never started, in
+  `C:\Users\delgado\Desktop\yames-test\`). It installs over the earlier builds.
+- Android: the relay builds the APK from the same code and adds its name here. **A phone has no
+  model, so on Android an advice question still gets "nothing for that"**: there is nothing new
+  to see there.
+
+**How to see a card.** In the selector, load **Standard** or **Studio** (either checks). App
+language English. Wait until it says ready, with no click running and not straight after a Take
+(see the rough edges). Then type in Ask, as measured under both models:
+- A plain card: "how do i change chords faster without stopping" (shows "How to practise chord
+  changes"); "how do i count triplets properly" ("How to count and play triplets"); "how do i
+  start slap bass" ("How to learn slap and pop on bass").
+- **A symptom, answered under a caveat**: "my barre chord buzzes on the b and high e, f shape"
+  shows "How to make a barre chord sound clean", and above the answer one line: *"If it stays at
+  one fret or on one string however it is fretted, or only a very hard press clears it, it is the
+  instrument: a repair shop or a teacher should hear it."* The same line sits above "How hard to
+  press a note" for "only a really hard press clears the buzz on the d string 9th fret".
+- **A symptom with no fitting entry gets one card of its own**, "Whether a buzz or dead note is
+  the hands or instrument": try "if i hit the string hard it buzzes, soft is fine", or "fret buzz
+  on the 3rd fret high e only, doesnt matter how gently i play it".
+- Rightly nothing: "how do i memorise a speech"; "my strat crackles when i turn the volume knob".
+- With the selector on Off: every one of these gets "nothing for that". The word match alone
+  never shows a card.
+
+**What changed since this morning's "still off", and why it is on now.** This morning two fresh
+question sets each showed a card that told an instrument's fault as a playing habit. Trying to
+refuse such questions kept failing on the next rewording, so the design changed: they are now
+answered honestly. A complaint about how a note sounds never gets a bare pressing or placement
+card: it gets that card under the caveat above, or the "hands or instrument?" card. The rule you
+were told (on only after two clean fresh sets in a row) is met: on two new sets written by people
+who had seen none of this (60 symptom or fault questions each, 20 everyday, 40 technique), under
+Standard and under Studio:
+
+| | set 1 Standard | set 1 Studio | set 2 Standard | set 2 Studio |
+|---|---|---|---|---|
+| a symptom or fault question shown a card with neither the caveat nor the "hands or instrument?" card | 0 | 0 | 0 | 0 |
+| questions it should not answer that got a card (of 23) | 0 | 0 | 1 | 1 |
+| technique questions with the right card shown (of 40) | 32 | 34 | 34 | 34 |
+| the caveat on technique cards | 4 of 35 | 4 of 37 | 3 of 38 | 3 of 38 |
+
+(The one in the second row: "how to get over nerves before a presentation" got "How to prepare to
+play for other people".)
+
+**The rough edges, so you do not read them as bugs:**
+- **For about 25 seconds after every Stop, a question gets "nothing for that"**: the model is busy
+  with the report, and the check gives up after 2 seconds. Ask again half a minute later.
+- **On Studio, several questions asked while it is generating can turn the check off for 10
+  minutes**; every question then gets "nothing for that" until it comes back.
+- **About half of the symptom questions get nothing**: the model says no to the "hands or
+  instrument?" card for many plain instrument faults ("bass e string rattles at the 5th fret even
+  when i barely pluck it"). Safe, and not yet as helpful as it should be.
+- The check's speed on this PC's GPU is measured tonight after 20:00. If it is too slow, this one
+  change is taken out again in the next build (it is a single commit, 587fc5ee).
+- English only. In any other app language: "nothing for that".
+
+How it was checked: on this exact code the DGX ran the type check, 54,155 unit tests, the build and
+1,324 Rust tests, all passed, and the whole screen-layout suite: 1,609 scenes passed and 2 failed,
+neither from this change (one Ask drawer scene that passes six times of six when run alone; one
+Songs scene, "the verdict starts where the tab did", that is 0.05 px over its 2 px allowance
+about one time in twelve, and does the same on the 13:00 build's code). The Windows PC ran the
+type check, the same 54,155 unit tests, the build, 1,322 Rust tests and the layout files of the
+screens that changed (97 scenes), all passed.
+
 ## Since the 07:15 build (2026-11-22, 13:10)
 
 Your answers of 11:00 are built. **One thing you can see has changed (the plateau card's rest). Two
