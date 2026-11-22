@@ -18,7 +18,14 @@ Command shape (cwd `/home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c`):
 
 ## B. b1c (`coach-c3d2b-b1c-06b-full`, job 1837, prompt BEFORE pg1)
 
-Pending. Steps: `progress/c3d2bt.md` section 5 (frozen code `~/scratch/yames-c3d/code/26f74242/`).
+DONE. Results `evals/coach/results/2026-11-21-c3d2b-b1c.md` (summary `/tmp/coach-orch/s9/rt1-b1c.md`).
+Part 3 by `coach-rt1-b1c-p3` into `~/scratch/yames-rt1/runs-b1c/` (c3d2bt's old-prompt stock runs copied
+there, so nothing was written into c3d2bt's folder). Chain parts 1+2: right tool 80.8%, wrong action
+2.2%, 2 of 15 languages at the gate (de, zh-CN). **Missed on right tool: the 1.7B LoRA was submitted**
+(pg1.md section 5's lines: mkdir, cp of the two rendered files, then `coach-pg1-b2d-17b-lora`, job 2392,
+run `~/scratch/yames-c3d/runs/b2d-17b-lora-d01b3b8c`, est 7 h, submitted ~22:20 PT).
+
+A (stock on the fixed prompt) also finished: `stock-4b` 21:17, `stock-8b` 22:03 (both `measure ... finished`).
 
 ## C. b1d (`coach-pg1-b1d-06b-full`, job 2120, prompt WITH pg1's fix)
 
