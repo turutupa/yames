@@ -1,0 +1,1003 @@
+{
+ "lng": "en",
+ "note": "en-5 (adv7): two questions per entry, written by a helper that saw only the entries' ids and answers; measured once.",
+ "questions": [
+  {
+   "q": "why should i play so slow when i want to be fast",
+   "expect": [
+    "practice.slowFirst"
+   ]
+  },
+  {
+   "q": "how slow should i start a new riff",
+   "expect": [
+    "practice.slowFirst"
+   ]
+  },
+  {
+   "q": "is it better to practice a little every day or a lot on sundays",
+   "expect": [
+    "practice.shortOften"
+   ]
+  },
+  {
+   "q": "i only have energy for like 15 mins a day is that enough",
+   "expect": [
+    "practice.shortOften"
+   ]
+  },
+  {
+   "q": "how do i pick what to work on in a session",
+   "expect": [
+    "practice.oneThing"
+   ]
+  },
+  {
+   "q": "i try to fix everything at once and nothing improves",
+   "expect": [
+    "practice.oneThing"
+   ]
+  },
+  {
+   "q": "when do i bump the bpm up",
+   "expect": [
+    "practice.raiseTempo"
+   ]
+  },
+  {
+   "q": "how do i know im ready to go faster",
+   "expect": [
+    "practice.raiseTempo"
+   ]
+  },
+  {
+   "q": "im stuck, havent got better in weeks",
+   "expect": [
+    "practice.plateau"
+   ]
+  },
+  {
+   "q": "how to get past a plateau",
+   "expect": [
+    "practice.plateau"
+   ]
+  },
+  {
+   "q": "whats the best way to finish a practice session",
+   "expect": [
+    "practice.endSession"
+   ]
+  },
+  {
+   "q": "how should i wrap up when im done playing for the day",
+   "expect": [
+    "practice.endSession"
+   ]
+  },
+  {
+   "q": "do i need to warm up before i play",
+   "expect": [
+    "practice.warmUp"
+   ]
+  },
+  {
+   "q": "what should i play first when i pick up the guitar",
+   "expect": [
+    "practice.warmUp"
+   ]
+  },
+  {
+   "q": "what should a practice routine look like",
+   "expect": [
+    "practice.routine"
+   ]
+  },
+  {
+   "q": "i never know what to do when i sit down to practice, no plan",
+   "expect": [
+    "practice.routine"
+   ]
+  },
+  {
+   "q": "i keep making the same mistake over and over",
+   "expect": [
+    "practice.mistakes"
+   ]
+  },
+  {
+   "q": "how do i stop messing up the same spot every time",
+   "expect": [
+    "practice.mistakes"
+   ]
+  },
+  {
+   "q": "should i record myself playing",
+   "expect": [
+    "practice.recordSelf"
+   ]
+  },
+  {
+   "q": "does listening back to recordings actually help",
+   "expect": [
+    "practice.recordSelf"
+   ]
+  },
+  {
+   "q": "i only have 10 minutes today what do i do",
+   "expect": [
+    "practice.littleTime"
+   ]
+  },
+  {
+   "q": "busy week, no time to practice, how to make the most of it",
+   "expect": [
+    "practice.littleTime"
+   ]
+  },
+  {
+   "q": "theres one bar in my song i cant play, help",
+   "expect": [
+    "practice.hardPart"
+   ]
+  },
+  {
+   "q": "how do i practice a really hard section",
+   "expect": [
+    "practice.hardPart"
+   ]
+  },
+  {
+   "q": "just started guitar what do i do first",
+   "expect": [
+    "practice.firstWeeks"
+   ]
+  },
+  {
+   "q": "total beginner here, how should my first few weeks go",
+   "expect": [
+    "practice.firstWeeks"
+   ]
+  },
+  {
+   "q": "why use a metronome at all",
+   "expect": [
+    "metronome.why"
+   ]
+  },
+  {
+   "q": "is playing with a click really worth it",
+   "expect": [
+    "metronome.why"
+   ]
+  },
+  {
+   "q": "what are subdivisions",
+   "expect": [
+    "metronome.subdivisions"
+   ]
+  },
+  {
+   "q": "whats the point of the eighth note clicks option",
+   "expect": [
+    "metronome.subdivisions"
+   ]
+  },
+  {
+   "q": "what does off beat mean",
+   "expect": [
+    "metronome.offBeats"
+   ]
+  },
+  {
+   "q": "how do i practice with the click only on 2 and 4 type stuff, the ands",
+   "expect": [
+    "metronome.offBeats"
+   ]
+  },
+  {
+   "q": "what is the pocket in music",
+   "expect": [
+    "metronome.pocket"
+   ]
+  },
+  {
+   "q": "how do i play behind the beat or ahead of it",
+   "expect": [
+    "metronome.pocket"
+   ]
+  },
+  {
+   "q": "i keep losing the click when i play",
+   "expect": [
+    "metronome.losingClick"
+   ]
+  },
+  {
+   "q": "metronome gets lost the second i start the hard part",
+   "expect": [
+    "metronome.losingClick"
+   ]
+  },
+  {
+   "q": "what is a count in for",
+   "expect": [
+    "metronome.countIn"
+   ]
+  },
+  {
+   "q": "how do i start in time with the click, my first note is always off",
+   "expect": [
+    "metronome.countIn"
+   ]
+  },
+  {
+   "q": "how do i count rhythms",
+   "expect": [
+    "rhythm.counting"
+   ]
+  },
+  {
+   "q": "i cant feel the rhythm, how to count it out",
+   "expect": [
+    "rhythm.counting"
+   ]
+  },
+  {
+   "q": "i come in too early after a rest",
+   "expect": [
+    "rhythm.rests"
+   ]
+  },
+  {
+   "q": "how to play rests properly",
+   "expect": [
+    "rhythm.rests"
+   ]
+  },
+  {
+   "q": "how do i play triplets",
+   "expect": [
+    "rhythm.triplets"
+   ]
+  },
+  {
+   "q": "my triplets sound uneven and lumpy",
+   "expect": [
+    "rhythm.triplets"
+   ]
+  },
+  {
+   "q": "what is syncopation",
+   "expect": [
+    "rhythm.syncopation"
+   ]
+  },
+  {
+   "q": "cant get syncopated rhythms, they throw me off",
+   "expect": [
+    "rhythm.syncopation"
+   ]
+  },
+  {
+   "q": "how do i get faster at changing chords",
+   "expect": [
+    "chords.changes"
+   ]
+  },
+  {
+   "q": "my chord changes are so slow i cant keep up",
+   "expect": [
+    "chords.changes"
+   ]
+  },
+  {
+   "q": "any trick for switching between chords easier",
+   "expect": [
+    "chords.anchor"
+   ]
+  },
+  {
+   "q": "what are guide fingers or common fingers in chord changes",
+   "expect": [
+    "chords.anchor"
+   ]
+  },
+  {
+   "q": "my chords sound muffled and some strings dont ring",
+   "expect": [
+    "chords.cleanChords"
+   ]
+  },
+  {
+   "q": "how do i get chords to ring out clean",
+   "expect": [
+    "chords.cleanChords"
+   ]
+  },
+  {
+   "q": "barre chords sound terrible",
+   "expect": [
+    "chords.barre"
+   ]
+  },
+  {
+   "q": "how do i play an f barre chord without buzzing",
+   "expect": [
+    "chords.barre"
+   ]
+  },
+  {
+   "q": "i cant strum and change chords at the same time",
+   "expect": [
+    "chords.strumAndChange"
+   ]
+  },
+  {
+   "q": "i stop strumming every time i switch chord",
+   "expect": [
+    "chords.strumAndChange"
+   ]
+  },
+  {
+   "q": "what is a power chord",
+   "expect": [
+    "chords.power"
+   ]
+  },
+  {
+   "q": "how do i play power chords and stop the other strings ringing",
+   "expect": [
+    "chords.power"
+   ]
+  },
+  {
+   "q": "what is alternate picking",
+   "expect": [
+    "picking.alternate"
+   ]
+  },
+  {
+   "q": "how do i get my down up picking even",
+   "expect": [
+    "picking.alternate"
+   ]
+  },
+  {
+   "q": "economy picking vs alternate whats the diff",
+   "expect": [
+    "picking.economy"
+   ]
+  },
+  {
+   "q": "what is sweep picking",
+   "expect": [
+    "picking.economy"
+   ]
+  },
+  {
+   "q": "i miss notes when jumping over a string with the pick",
+   "expect": [
+    "picking.stringSkipping"
+   ]
+  },
+  {
+   "q": "how to practice skipping strings",
+   "expect": [
+    "picking.stringSkipping"
+   ]
+  },
+  {
+   "q": "how do i palm mute",
+   "expect": [
+    "picking.palmMute"
+   ]
+  },
+  {
+   "q": "my palm muting either kills the note or does nothing",
+   "expect": [
+    "picking.palmMute"
+   ]
+  },
+  {
+   "q": "strings ring out when i dont want them to, how to mute",
+   "expect": [
+    "picking.muting"
+   ]
+  },
+  {
+   "q": "my playing is noisy and sloppy with random string noise",
+   "expect": [
+    "picking.muting"
+   ]
+  },
+  {
+   "q": "how should i strum",
+   "expect": [
+    "picking.strumming"
+   ]
+  },
+  {
+   "q": "my strumming sounds stiff and harsh",
+   "expect": [
+    "picking.strumming"
+   ]
+  },
+  {
+   "q": "how do i learn strumming patterns",
+   "expect": [
+    "picking.strumPatterns"
+   ]
+  },
+  {
+   "q": "cant keep a strum pattern going, i get lost in the ups and downs",
+   "expect": [
+    "picking.strumPatterns"
+   ]
+  },
+  {
+   "q": "how do i play louder and softer",
+   "expect": [
+    "picking.dynamics"
+   ]
+  },
+  {
+   "q": "my playing sounds flat and robotic, same volume all the time",
+   "expect": [
+    "picking.dynamics"
+   ]
+  },
+  {
+   "q": "how do i start fingerpicking",
+   "expect": [
+    "picking.fingerstyle"
+   ]
+  },
+  {
+   "q": "fingerstyle is so hard, my fingers dont cooperate",
+   "expect": [
+    "picking.fingerstyle"
+   ]
+  },
+  {
+   "q": "am i pressing too hard on the strings",
+   "expect": [
+    "fretting.pressure"
+   ]
+  },
+  {
+   "q": "how hard do i need to fret a note",
+   "expect": [
+    "fretting.pressure"
+   ]
+  },
+  {
+   "q": "where on the fret should my finger go",
+   "expect": [
+    "fretting.placement"
+   ]
+  },
+  {
+   "q": "notes buzz when i fret, finger placement help",
+   "expect": [
+    "fretting.placement"
+   ]
+  },
+  {
+   "q": "i cant reach the notes my hand is too small",
+   "expect": [
+    "fretting.stretches"
+   ]
+  },
+  {
+   "q": "how do i deal with big stretches on the fretboard",
+   "expect": [
+    "fretting.stretches"
+   ]
+  },
+  {
+   "q": "my fingers fly off the fretboard when i play",
+   "expect": [
+    "fretting.lightHands"
+   ]
+  },
+  {
+   "q": "how do i keep my fingers close to the strings",
+   "expect": [
+    "fretting.lightHands"
+   ]
+  },
+  {
+   "q": "how do i shift positions on the neck without missing",
+   "expect": [
+    "fretting.shifts"
+   ]
+  },
+  {
+   "q": "i miss the fret every time i jump up the neck",
+   "expect": [
+    "fretting.shifts"
+   ]
+  },
+  {
+   "q": "how do hammer ons and pull offs work",
+   "expect": [
+    "technique.legato"
+   ]
+  },
+  {
+   "q": "my hammer ons are quiet and weak",
+   "expect": [
+    "technique.legato"
+   ]
+  },
+  {
+   "q": "how do i bend a string to the right pitch",
+   "expect": [
+    "technique.bends"
+   ]
+  },
+  {
+   "q": "my bends are always flat or sharp",
+   "expect": [
+    "technique.bends"
+   ]
+  },
+  {
+   "q": "how do i do vibrato",
+   "expect": [
+    "technique.vibrato"
+   ]
+  },
+  {
+   "q": "my vibrato sounds shaky and uneven",
+   "expect": [
+    "technique.vibrato"
+   ]
+  },
+  {
+   "q": "how do i slide between notes properly",
+   "expect": [
+    "technique.slides"
+   ]
+  },
+  {
+   "q": "slides never land on the right fret",
+   "expect": [
+    "technique.slides"
+   ]
+  },
+  {
+   "q": "how do i make my playing sound cleaner",
+   "expect": [
+    "technique.cleanPlaying"
+   ]
+  },
+  {
+   "q": "everything i play sounds messy and sloppy",
+   "expect": [
+    "technique.cleanPlaying"
+   ]
+  },
+  {
+   "q": "my left and right hand are not together",
+   "expect": [
+    "technique.syncHands"
+   ]
+  },
+  {
+   "q": "why do my hands feel out of sync",
+   "expect": [
+    "technique.syncHands"
+   ]
+  },
+  {
+   "q": "how should i practice scales",
+   "expect": [
+    "technique.scales"
+   ]
+  },
+  {
+   "q": "i know my scales but cant use them in actual music",
+   "expect": [
+    "technique.scales"
+   ]
+  },
+  {
+   "q": "how do i get faster on guitar",
+   "expect": [
+    "speed.build"
+   ]
+  },
+  {
+   "q": "i want to play fast how do i build speed",
+   "expect": [
+    "speed.build"
+   ]
+  },
+  {
+   "q": "what are speed bursts",
+   "expect": [
+    "speed.bursts"
+   ]
+  },
+  {
+   "q": "is there a trick to play fast licks using short quick groups",
+   "expect": [
+    "speed.bursts"
+   ]
+  },
+  {
+   "q": "i get tense when i try to play fast",
+   "expect": [
+    "speed.tension"
+   ]
+  },
+  {
+   "q": "my hand locks up at higher speed",
+   "expect": [
+    "speed.tension"
+   ]
+  },
+  {
+   "q": "whats the best way to learn a new song",
+   "expect": [
+    "songs.learn"
+   ]
+  },
+  {
+   "q": "how do i learn a whole song without getting overwhelmed",
+   "expect": [
+    "songs.learn"
+   ]
+  },
+  {
+   "q": "how do i memorize songs",
+   "expect": [
+    "songs.memorise"
+   ]
+  },
+  {
+   "q": "i forget how my songs go when i dont have the tab",
+   "expect": [
+    "songs.memorise"
+   ]
+  },
+  {
+   "q": "i can play each part but the transitions between sections fall apart",
+   "expect": [
+    "songs.sections"
+   ]
+  },
+  {
+   "q": "how to connect the verse to the chorus smoothly",
+   "expect": [
+    "songs.sections"
+   ]
+  },
+  {
+   "q": "how do i figure out songs by ear",
+   "expect": [
+    "songs.byEar"
+   ]
+  },
+  {
+   "q": "can i learn to work out riffs without tabs",
+   "expect": [
+    "songs.byEar"
+   ]
+  },
+  {
+   "q": "i stop every time i make a mistake in a song",
+   "expect": [
+    "songs.keepGoing"
+   ]
+  },
+  {
+   "q": "how do i keep going when i mess up playing live",
+   "expect": [
+    "songs.keepGoing"
+   ]
+  },
+  {
+   "q": "how do i train my ear",
+   "expect": [
+    "ear.train"
+   ]
+  },
+  {
+   "q": "my ear is bad, can it get better",
+   "expect": [
+    "ear.train"
+   ]
+  },
+  {
+   "q": "how do i recognize intervals",
+   "expect": [
+    "ear.intervals"
+   ]
+  },
+  {
+   "q": "whats an interval",
+   "expect": [
+    "ear.intervals"
+   ]
+  },
+  {
+   "q": "should i sing along when i practice",
+   "expect": [
+    "ear.sing"
+   ]
+  },
+  {
+   "q": "does singing the line help with playing it",
+   "expect": [
+    "ear.sing"
+   ]
+  },
+  {
+   "q": "how do i read tabs",
+   "expect": [
+    "reading.tab"
+   ]
+  },
+  {
+   "q": "what do the numbers in tab mean",
+   "expect": [
+    "reading.tab"
+   ]
+  },
+  {
+   "q": "how do i read rhythm notation",
+   "expect": [
+    "reading.rhythm"
+   ]
+  },
+  {
+   "q": "cant read note lengths quarter eighth etc",
+   "expect": [
+    "reading.rhythm"
+   ]
+  },
+  {
+   "q": "how do i learn the notes on the fretboard",
+   "expect": [
+    "reading.neck"
+   ]
+  },
+  {
+   "q": "i dont know where any notes are on the neck",
+   "expect": [
+    "reading.neck"
+   ]
+  },
+  {
+   "q": "do i need to learn music theory",
+   "expect": [
+    "reading.theory"
+   ]
+  },
+  {
+   "q": "where do i start with theory",
+   "expect": [
+    "reading.theory"
+   ]
+  },
+  {
+   "q": "how do i use a backing track",
+   "expect": [
+    "jam.backingTrack"
+   ]
+  },
+  {
+   "q": "wanna practice playing with a band, how",
+   "expect": [
+    "jam.backingTrack"
+   ]
+  },
+  {
+   "q": "how do i play better with other musicians",
+   "expect": [
+    "jam.listen"
+   ]
+  },
+  {
+   "q": "i drown out the band when we play together",
+   "expect": [
+    "jam.listen"
+   ]
+  },
+  {
+   "q": "how do i improvise",
+   "expect": [
+    "jam.improvise"
+   ]
+  },
+  {
+   "q": "i freeze when i have to make stuff up over a track",
+   "expect": [
+    "jam.improvise"
+   ]
+  },
+  {
+   "q": "how do i start soloing",
+   "expect": [
+    "jam.soloStart"
+   ]
+  },
+  {
+   "q": "whats the first scale to learn for solos",
+   "expect": [
+    "jam.soloStart"
+   ]
+  },
+  {
+   "q": "what do i do when i get lost in a jam",
+   "expect": [
+    "jam.mistakes"
+   ]
+  },
+  {
+   "q": "i played a wrong note in front of the band, what now",
+   "expect": [
+    "jam.mistakes"
+   ]
+  },
+  {
+   "q": "how do i pluck bass with two fingers",
+   "expect": [
+    "bass.plucking"
+   ]
+  },
+  {
+   "q": "my bass fingers are uneven, one is louder",
+   "expect": [
+    "bass.plucking"
+   ]
+  },
+  {
+   "q": "how do i mute on bass",
+   "expect": [
+    "bass.muting"
+   ]
+  },
+  {
+   "q": "my bass keeps ringing and sounds muddy",
+   "expect": [
+    "bass.muting"
+   ]
+  },
+  {
+   "q": "how do i lock in with the drummer",
+   "expect": [
+    "bass.drums"
+   ]
+  },
+  {
+   "q": "bass and kick drum dont sound tight together",
+   "expect": [
+    "bass.drums"
+   ]
+  },
+  {
+   "q": "what should a bass player actually play",
+   "expect": [
+    "bass.rootNotes"
+   ]
+  },
+  {
+   "q": "is playing just root notes boring or ok",
+   "expect": [
+    "bass.rootNotes"
+   ]
+  },
+  {
+   "q": "how long should bass notes be",
+   "expect": [
+    "bass.noteLength"
+   ]
+  },
+  {
+   "q": "my bass groove feels loose and sloppy, notes ring too long",
+   "expect": [
+    "bass.noteLength"
+   ]
+  },
+  {
+   "q": "fingers or pick for bass",
+   "expect": [
+    "bass.pick"
+   ]
+  },
+  {
+   "q": "is using a pick on bass cheating",
+   "expect": [
+    "bass.pick"
+   ]
+  },
+  {
+   "q": "what is a ghost note",
+   "expect": [
+    "bass.ghostNotes"
+   ]
+  },
+  {
+   "q": "how do i do those dead thud notes on bass",
+   "expect": [
+    "bass.ghostNotes"
+   ]
+  },
+  {
+   "q": "how do i slap bass",
+   "expect": [
+    "bass.slap"
+   ]
+  },
+  {
+   "q": "my slap and pop sounds weak, cant get the thumb right",
+   "expect": [
+    "bass.slap"
+   ]
+  },
+  {
+   "q": "i get nervous playing in front of people",
+   "expect": [
+    "mind.nerves"
+   ]
+  },
+  {
+   "q": "stage fright ruins my playing, help",
+   "expect": [
+    "mind.nerves"
+   ]
+  },
+  {
+   "q": "i have no motivation to practice",
+   "expect": [
+    "mind.motivation"
+   ]
+  },
+  {
+   "q": "how do i make myself pick up the guitar every day",
+   "expect": [
+    "mind.motivation"
+   ]
+  },
+  {
+   "q": "i get tired quickly when i play",
+   "expect": [
+    "mind.tired"
+   ]
+  },
+  {
+   "q": "my hands get worn out after a few minutes",
+   "expect": [
+    "mind.tired"
+   ]
+  },
+  {
+   "q": "everyone else is way better than me, feel like quitting",
+   "expect": [
+    "mind.comparing"
+   ]
+  },
+  {
+   "q": "how do i stop comparing myself to other guitarists",
+   "expect": [
+    "mind.comparing"
+   ]
+  },
+  {
+   "q": "do you need talent to play guitar",
+   "expect": [
+    "mind.talent"
+   ]
+  },
+  {
+   "q": "am i too old to learn bass",
+   "expect": [
+    "mind.talent"
+   ]
+  }
+ ],
+ "none": []
+}

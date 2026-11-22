@@ -198,12 +198,14 @@ export type ResolvedBars = {
  *   opens that Step (leg c2b2b), never a Step of the same number elsewhere.
  * - `app`: a rule computed it from facts, not from this playing ("Worked out by the app").
  * - `general`: a model's prose, about guitar in general ("General advice · not from your playing").
+ *   `authored`: the words are an entry we wrote (`coach/ask/advice/`, leg adv2), not a model's;
+ *   the same label, and a press on it says so.
  */
 export type BlockSource =
   | { kind: "measured"; take?: number }
   | { kind: "path"; step?: number; pathId?: string }
   | { kind: "app" }
-  | { kind: "general" };
+  | { kind: "general"; authored?: true };
 
 export type ResolvedBlock = (
   | { type: "text"; text: string }

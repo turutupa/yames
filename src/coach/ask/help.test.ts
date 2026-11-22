@@ -198,6 +198,51 @@ describe("asksAboutTuning", () => {
   for (const text of NO) it(`"${text}" is not about tuning`, () => expect(asksAboutTuning(text)).toBe(false));
   const STILL = ["tune my guitar", "can you tune the B string for me", "tune the strings", "How do you tune a bass?", "is there a tuner?", "I'm tuned half step down", "half step down tuning", "should I tune a whole step down"];
   for (const text of STILL) it(`"${text}" is still about tuning`, () => expect(asksAboutTuning(text)).toBe(true));
+  // adv6 (review adv6, finding 6): rule 1 runs for every English player before the cards, help,
+  // search and the pain sentence, so these must never read as tuning. A later widening of
+  // `TUNING` that catches one fails here. (The symptom without a tuning word is refused general
+  // advice by `advice/lookup.ts` `tuningSymptom`, never by rule 1.)
+  const NOT_TUNING_FOR_RULE_1 = [
+    "sharp pain in my wrist when I play up the neck",
+    "the strings cause sharp pain in my fingertips",
+    "should I play with flat fingers higher up the neck",
+    "where is the flat seven up the neck",
+    "in F major the B is flat, right?",
+    "so it is the flat third that makes a chord minor?",
+    "how do I make it sound less flat",
+    "how do I mute the strings with my palm flat",
+    "my bass goes out when the drummer speeds up",
+    "did the bass go out in bar 4",
+    "everything I play sounds flat and boring",
+    "how do I stay in pitch when I sing and play",
+    "sharp fret ends higher up the neck",
+    "how do I play a flat five",
+    "my timing goes out in the fast part",
+    "I keep going out of time",
+  ];
+  for (const text of NOT_TUNING_FOR_RULE_1) it(`"${text}" is not rule 1's`, () => expect(asksAboutTuning(text)).toBe(false));
+  const TECHNIQUE = [
+    "my bends are flat",
+    "my bends keep going sharp",
+    "my string bends are always flat or sour",
+    "my vibrato goes sharp",
+    "my G string goes sharp when I press too hard",
+    "my notes go sharp when I squeeze the neck",
+    "my slides end up flat",
+    "my playing is flat and boring",
+    "my guitar playing sounds flat",
+    "how do I make parts sound louder and softer, less flat",
+    "where is b flat higher up the neck",
+    "how do I play f sharp up the neck",
+    "my bass is out of time with the drums",
+    "my bass keeps going out of time",
+    "what is c sharp",
+    "is it a sharp or flat key",
+    "how do I flat pick higher up the neck",
+    "which string is f sharp on",
+    "are flat wound strings easier",
+  ];
+  for (const text of TECHNIQUE) it(`"${text}" is not about tuning`, () => expect(asksAboutTuning(text)).toBe(false));
 });
 
 describe("matchHelp leaves the thing on screen to the cards, search or the model (review M1)", () => {

@@ -64,6 +64,7 @@ import {
   MIC_PERMISSION_TIMEOUT_MS,
 } from "../../ipc";
 import { AskPanel } from "../coach/AskPanel";
+import { primeAdvice } from "../../coach/ask/advice/lookup";
 import { askShownOn, useAskHost } from "../coach/useAskHost";
 import { askTakeNow, noteAskLoad } from "../coach/askTools";
 import { useCoachToolHost } from "../coach/useCoachToolHost";
@@ -1321,6 +1322,10 @@ export function MainWindow() {
   // Test builds: send finished recording sessions to the tester's computer
   // when they turned that on (card #123, `src/settings/testInbox.ts`).
   useEffect(() => (IS_BETA ? startTestInbox() : undefined), []);
+  // Dark (leg adv5, review adv2 finding 4): the authored advice's words are fetched when the app
+  // starts and when the language changes, not only when Ask opens, so the first question after
+  // the panel opens does not race the load. With the switch off this loads nothing and awaits nothing.
+  useEffect(() => primeAdvice(i18n.language), [i18n.language]);
   const betaBusy = IS_MOBILE
     ? androidBeta.status === "downloading" || androidBeta.status === "installing"
     : updateStatus === "downloading";

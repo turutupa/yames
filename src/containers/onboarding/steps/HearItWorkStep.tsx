@@ -26,6 +26,7 @@ import { formatMiniReport, formatMiniReportContext } from "../../../coach/miniRe
 import { ScoreRing } from "../../drill/evaluation";
 import { FEEDBACK_COLORS } from "../../../hooks/useEvaluation";
 import { clearSession, closeOpenSegment, coachGenerate, getSessionReport } from "../../../ipc.desktop";
+import { workerJob } from "../../../coach/workerActivity";
 import type { BeatFeedback, SessionReport } from "../../../types";
 import { useWizardEnv } from "../WizardContext";
 import type { WizardStepProps } from "./types";
@@ -177,7 +178,7 @@ export function HearItWorkStep({ onBack, isActive }: WizardStepProps) {
       );
       // A mini-report, so it gets the report kind: the 8 s budget and the
       // Rust phrase-bank branch that matches what this prompt actually is.
-      const generated = await coachGenerate("report", context);
+      const generated = await workerJob("report", coachGenerate("report", context));
       if (generated.trim()) sentence = firstSentence(generated);
     } catch {
       /* keep the metrics line */

@@ -16,6 +16,7 @@ import { AskCardChips, AskCardTurn } from "./AskCardTurn";
 import { pressSource } from "./askSources";
 import { askCardChips, askUngradedHere, withinChipCap } from "./askCards";
 import { isEnglish, typedRuleAnswerer } from "./askAnswerers";
+import { primeAdvice } from "../../coach/ask/advice/lookup";
 import { askEmptyKey } from "./askEmpty";
 import { noteProseBackend, proseOffered } from "../../coach/ask/model";
 import { getCoachCapabilities } from "../../ipc";
@@ -249,6 +250,9 @@ function AskConversation({
   // the help set, then search of the player's Paths. Plugged into the send path's slot
   // while the panel is mounted, unplugged when it closes.
   useEffect(() => setAskNextAnswerer(typedRuleAnswerer(() => i18n.language)), [i18n]);
+  // Dark (leg adv2): the authored advice's words, loaded ahead of the first question only while
+  // `adviceOffered()`; with the switch off this loads nothing. On mount and language change, never per beat.
+  useEffect(() => primeAdvice(i18n.language), [i18n.language]);
   // The panel going stops the model's turn in flight (leg c3b2a); its answer is dropped.
   useEffect(() => () => stopModelTurn(), []);
 

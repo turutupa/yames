@@ -135,6 +135,102 @@ test("at 1440, Ember: 'What is this screen for?' on the Session's result", async
   await shot(page, "ember-help-result-1440");
 });
 
+/**
+ * The authored general advice (leg adv2), dark in the app: `?advice=1` turns it
+ * on through the harness's own seam (`src/shots/main.tsx`; shots.html is not
+ * part of the app's build). The entries are tried longest heading first (then
+ * longest answer), by their own first question, until one is answered by its
+ * entry (help and the Paths come first, so a few are answered by those); that
+ * heading and every other heading of the same length that its entry answers
+ * are measured (adv9c, review adv9a finding 7).
+ */
+function adviceByLength(): Array<{ ask: string; answer: string; title: string }> {
+  const file = join(dirname(fileURLToPath(import.meta.url)), "../../src/coach/ask/advice/text/en.json");
+  const entries = (JSON.parse(readFileSync(file, "utf8")) as { entries: Record<string, { title: string; asks: string[]; answer: string }> }).entries;
+  // adv8: the longest title first (the heading is the new thing measured), then the longest answer.
+  return Object.values(entries)
+    .map((e) => ({ ask: e.asks[0], answer: e.answer, title: e.title }))
+    .sort((a, b) => b.title.length - a.title.length || b.answer.length - a.answer.length);
+}
+
+async function askUntilAdvice(page: Page, panel: string, where: string): Promise<string[]> {
+  const all = adviceByLength();
+  // adv9 (review adv8 finding 8): the longest heading that answers its own first ask is measured,
+  // every longer one skipped is named, and the run logs which it was. adv9c (review adv9a finding 7):
+  // and every other heading of that same length (two tie at 50), so a tie is not broken by answer
+  // length; the last card left in the thread is a measured one, for `adviceHolds`.
+  const skipped: string[] = [];
+  const measured: Array<{ ask: string; title: string }> = [];
+  for (const { ask, answer, title } of all) {
+    if (measured.length > 0 && title.length < measured[0].title.length) break;
+    const before = await turns(page, panel).count();
+    await send(page, panel, ask);
+    await expect.poll(() => turns(page, panel).count()).toBeGreaterThanOrEqual(before + 2);
+    const card = lastCard(page, panel);
+    if ((await card.locator('.coach-block-source[data-source="general"]').count()) > 0) {
+      // The card may draw a long answer as several text blocks: compared without the spaces between them.
+      const squash = (s: string) => s.replace(/\s+/g, "");
+      expect(squash(await card.innerText())).toContain(squash(answer));
+      // adv8: its title is the card's heading, inside the card, above the answer, whole.
+      const heading = card.locator("[data-testid=ask-card-heading]");
+      await expect(heading).toHaveText(title);
+      const h = (await heading.boundingBox())!;
+      const first = (await card.locator(".coach-block-sentence").first().boundingBox())!;
+      const box = (await card.boundingBox())!;
+      expect(h.y + h.height, "the heading above the answer").toBeLessThanOrEqual(first.y + 0.5);
+      expect(h.x, "the heading inside the card").toBeGreaterThanOrEqual(box.x - 0.5);
+      expect(h.x + h.width, "the heading inside the card").toBeLessThanOrEqual(box.x + box.width + 0.5);
+      const clipped = await heading.evaluate((el) => el.scrollWidth - el.clientWidth > 1 || el.scrollHeight - el.clientHeight > 1);
+      expect(clipped, "the heading not clipped").toBe(false);
+      const note = `${where}: measured "${title}" (${title.length} characters; the longest of ${all.length} is ${all[0].title.length}; ${skipped.length} as long or longer skipped, answered by help or a Path: ${skipped.map((s) => `"${s}"`).join(", ") || "none"})`;
+      test.info().annotations.push({ type: "advice-heading", description: note });
+      console.log(`[advice-heading] ${note}`);
+      measured.push({ ask, title });
+      continue;
+    }
+    skipped.push(title);
+  }
+  if (measured.length === 0) throw new Error("no advice entry answered its own question");
+  const last = lastCard(page, panel);
+  if ((await last.locator('.coach-block-source[data-source="general"]').count()) === 0) {
+    // A skipped tie came after the last measured one: ask that one again so the thread ends on it.
+    const before = await turns(page, panel).count();
+    await send(page, panel, measured[measured.length - 1].ask);
+    await expect.poll(() => turns(page, panel).count()).toBeGreaterThanOrEqual(before + 2);
+  }
+  return measured.map((m) => m.title);
+}
+
+async function adviceHolds(page: Page, panel: string, where: string) {
+  const card = lastCard(page, panel);
+  await expect(card).toHaveAttribute("data-card", "help");
+  const label = card.locator('.coach-block-source[data-source="general"]');
+  await page.locator(`${panel} .ask-thread`).evaluate((el) => (el.scrollTop = el.scrollHeight));
+  await expect(label).toBeVisible();
+  await expect(label).toContainText("General advice");
+  await cardsHold(page, panel, where);
+}
+
+test("at 1440, Ember: an authored advice entry (switch on through the harness), labelled, inside the panel", async ({ page }) => {
+  await openShot(page, "today-returning", { width: 1440, height: 900 }, "ember", { advice: "1" });
+  await openOnToday(page, ".ask-panel");
+  await askUntilAdvice(page, ".ask-panel", "advice 1440");
+  await adviceHolds(page, ".ask-panel", "advice 1440");
+  await shot(page, "ember-advice-1440");
+});
+
+test.describe("the authored advice on a 360 px phone", () => {
+  test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
+
+  test("Manuscript: an authored advice entry, labelled, nothing off the edge", async ({ page }) => {
+    await openShot(page, "phone-today-returning", { width: 360, height: 800 }, "manuscript", { advice: "1" });
+    await openOnToday(page, ".ask-sheet");
+    await askUntilAdvice(page, ".ask-sheet", "advice phone 360");
+    await adviceHolds(page, ".ask-sheet", "advice phone 360");
+    await shot(page, "manuscript-advice-phone-360");
+  });
+});
+
 test.describe("the help set on a phone", () => {
   test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
 

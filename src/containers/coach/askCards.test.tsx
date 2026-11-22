@@ -13,6 +13,7 @@ import i18n from "../../i18n";
 import type { SessionPlan } from "../../session/planner";
 import { AskPanel } from "./AskPanel";
 import { AskCardTurn } from "./AskCardTurn";
+import { adviceCard } from "./askAnswerers";
 import { answerCardFor, askCard, lastCardShape, MAX_ASK_CHIPS, typedCardAnswerer, withinChipCap } from "./askCards";
 import { askPrompt } from "./askContext";
 import { __resetAskStoreForTests, getAskState, openAsk, registerAskSender } from "./askStore";
@@ -169,6 +170,18 @@ describe("answerCardFor: the seam for the text box's send path", () => {
     render(<AskCardTurn card={card.kind === "card" ? card.card : (null as never)} />);
     expect(screen.getByTestId("ask-card")).toHaveTextContent(t("ask.card.notNow.ungraded"));
     expect(screen.getByTestId("ask-card")).toHaveTextContent(t("coachBlocks.source.app"));
+  });
+
+  it("an advice card with a title draws it as its heading, above the answer (adv8); without one, no heading", () => {
+    const { unmount } = render(<AskCardTurn card={adviceCard("Slow the change down until it is clean.", "How to practise chord changes")} />);
+    const heading = screen.getByTestId("ask-card-heading");
+    expect(heading).toHaveTextContent("How to practise chord changes");
+    const card = screen.getByTestId("ask-card");
+    expect(card.firstElementChild).toBe(heading);
+    expect(card).toHaveTextContent("Slow the change down until it is clean.");
+    unmount();
+    render(<AskCardTurn card={adviceCard("Slow the change down until it is clean.")} />);
+    expect(screen.queryByTestId("ask-card-heading")).toBeNull();
   });
 });
 

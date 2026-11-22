@@ -48,6 +48,7 @@
     },
     "card": {
       "chips": "À propos de ta dernière prise :",
+      "advice": "{{text}}",
       "chip": {
         "where": "Où a-t-elle flanché ?",
         "lean": "Étais-je en avance ou en retard ?",
@@ -362,6 +363,7 @@
       "path": "Tiré du parcours : les mots écrits du parcours lui-même, cités tels quels.",
       "app": "Calculé par l'app : calculé par ses propres règles, pas écrit par un modèle.",
       "general": "Conseil général : écrit par le modèle de cet ordinateur sur le jeu en général, pas tiré de ton jeu.",
+      "authored": "Conseil général : écrit pour l'app par ses créateurs sur le jeu en général, pas par un modèle et pas tiré de ton jeu.",
       "take": "Prise {{take}}, comme son résultat le disait : {{text}}",
       "takeGone": "Le résultat de la prise {{take}} n'est plus celui à l'écran, donc je ne peux pas l'ouvrir ici.",
       "step": "Étape {{step}}, {{title}}, dans les mots du parcours :",

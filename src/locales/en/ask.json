@@ -48,6 +48,7 @@
     },
     "card": {
       "chips": "About your last Take:",
+      "advice": "{{text}}",
       "chip": {
         "where": "Where did it slip?",
         "lean": "Was I early or late?",
@@ -343,6 +344,7 @@
       "path": "From the Path: the Path's own written words, quoted as they are.",
       "app": "Worked out by the app: computed by its own rules, not written by a model.",
       "general": "General advice: written by the model on this computer about playing in general, not from your playing.",
+      "authored": "General advice: written for the app by its makers about playing in general, not by a model and not from your playing.",
       "take": "Take {{take}}, as its result said it: {{text}}",
       "takeGone": "Take {{take}}'s result isn't the one on screen any more, so I can't open it here.",
       "step": "Step {{step}}, {{title}}, in the Path's words:",
