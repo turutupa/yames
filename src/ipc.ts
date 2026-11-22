@@ -2649,13 +2649,14 @@ export async function cancelGeneration(generationId: number): Promise<boolean> {
   return invoke<boolean>("cancel_generation", { generationId });
 }
 
+/** This page load's id for the hold's numbers: Rust applies a new page's
+ *  first message whatever its number (a reload after the clock stepped back),
+ *  and drops every earlier page's messages from then on. */
+const HOLD_PAGE = Math.floor(Math.random() * 2 ** 52) + 1;
+
 /** The hold on background model work: up for the whole of a Take or a Path
  *  Session. No router warm-up starts while it is up; lowering it runs one
  *  the resident router is owed. */
-/** This page load's id for the hold's numbers: Rust applies a new page's
- *  first message whatever its number (a reload after the clock stepped back). */
-const HOLD_PAGE = Math.floor(Math.random() * 2 ** 52) + 1;
-
 export async function setCoachHold(held: boolean, seq: number): Promise<void> {
   return invoke<void>("set_coach_hold", { held, seq, page: HOLD_PAGE });
 }

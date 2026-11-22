@@ -516,15 +516,34 @@ pub fn warm_if_owed(handle: &CoachHandle, warm_since: u64) -> Result<bool, Strin
         {
             return Ok(true);
         }
-        let _warming = WarmingGuard(&status);
+        // The guard owns this warm-up's handle on the worker and lets go of
+        // it before it clears `warming` (fourth read, finding 1): an unload
+        // or a load that sees `warming` clear knows the handle is gone.
+        let warming = WarmingGuard { status: &status, worker: Some(worker) };
+        let Some(worker) = warming.worker.as_ref() else { return Ok(true) };
         if status.loading.load(Ordering::SeqCst) {
             return Ok(true);
         }
-        match warm::run(&worker, warm_since) {
+        // Still the engine's worker, `warming` now set (fourth read, finding
+        // 1): an unload takes the worker under this lock and then reads
+        // `warming`, so either it is gone here or the unload sees `warming`
+        // and stops this warm-up. Either way nothing decodes on an unloaded
+        // model.
+        // (`any_resident` takes the lock in its own frame: it is released
+        // before the guard drops a handle that may be the worker's last.)
+        if !still_resident(handle, worker)? {
+            return any_resident(handle);
+        }
+        match warm::run(worker, warm_since) {
             Ok(()) => status.set_router_cold(false),
             Err(llm::AskError::WorkerGone) => {
-                status.clear_residency("inference thread is gone");
-                return Ok(false);
+                // Only this worker's death is news (finding 3): a load may
+                // have replaced it since, and the new one is resident.
+                if still_resident(handle, worker)? {
+                    status.clear_residency("inference thread is gone");
+                    return Ok(false);
+                }
+                return any_resident(handle);
             }
             Err(e) => eprintln!("[coach] router warm-up still owed ({e:?})"),
         }
@@ -550,9 +569,10 @@ pub fn load_model_as(
     warm_since: u64,
 ) -> Result<bool, String> {
     let status = handle.status().clone();
-    // Any warm-up cancel after `warm_since` stops this load's warm-up.
-    #[cfg_attr(not(feature = "coach-llm"), allow(unused_variables))]
-    let warm_epoch = warm_since;
+    // Any warm-up cancel after `warm_since` stops this load's warm-up, except
+    // the one this load makes itself (fourth read, finding 5).
+    #[cfg_attr(not(feature = "coach-llm"), allow(unused_variables, unused_mut))]
+    let mut warm_epoch = warm_since;
 
     if !model_path.exists() {
         status.set_error(Some(NO_WEIGHTS.to_string()));
@@ -614,14 +634,26 @@ pub fn load_model_as(
         // `loading` is set: an owed warm-up running on the resident router
         // is stopped, this load replaces it (re-read M1, third read M1b:
         // set first, then check, SeqCst). One atomic read on a stock-only path.
-        if status.warming.load(Ordering::SeqCst) {
-            warm::cancel();
+        // Router-only from here to the next comment: `warming` is never set
+        // on a stock-only path.
+        let stopped_warm_up = status.warming.load(Ordering::SeqCst);
+        if stopped_warm_up {
+            // This load's own cancel does not stop this load's warm-up; a
+            // cancel from anyone else since `warm_since` still does.
+            warm_epoch = warm::cancel_since(warm_epoch);
         }
 
         // The incumbent worker, if any. Cloned out under the mutex and
         // driven *outside* it — the reload blocks for as long as the load
         // takes, and nothing else may wait on the mutex for that long.
         let incumbent = { handle.lock()?.llm.clone() };
+        // No worker resident, but the stopped warm-up may still hold the
+        // one that was unloaded under it (fourth read, finding 1): wait for
+        // it to let go (and its thread to be joined) before `spawn` calls
+        // `LlamaBackend::init()`, a process-wide one-shot.
+        if stopped_warm_up && incumbent.is_none() {
+            wait_for_warm_up(&status, WARM_LET_GO);
+        }
 
         let (worker, name) = match incumbent {
             Some(worker) => match worker.reload(model_path, &role) {
@@ -739,25 +771,47 @@ pub mod warm {
     /// unlike a cancel: it cannot be missed by arriving early.
     static HELD: AtomicBool = AtomicBool::new(false);
 
-    /// The newest `set_coach_hold` applied (re-read L2): invokes can arrive
-    /// out of order, and an older one must not undo a newer one.
-    static HOLD_SEQ: AtomicU64 = AtomicU64::new(0);
+    /// Whose `set_coach_hold` messages count (re-read L2, third read L2b,
+    /// fourth read finding 2). Invokes can arrive out of order, so within a
+    /// page only a number newer than that page's newest applied applies. A
+    /// page is a random id per webview load: a new page's first message
+    /// always applies (a reload after the wall clock stepped back is never
+    /// ignored), and from then on every earlier page is retired, so a late
+    /// message from a page that has been replaced never undoes the new
+    /// page's hold. Only read and written under `RUNNING`'s lock.
+    struct HoldPages {
+        /// The page that spoke last, and its newest number applied.
+        page: u64,
+        seq: u64,
+        /// Pages replaced since (a ring: the last `RETIRED` of them).
+        retired: [u64; RETIRED],
+        next: usize,
+    }
 
-    /// `hold`, from the frontend's numbered message: applied only when `seq`
-    /// is newer than every one applied so far. True when applied.
-    /// The page (a random id per webview load) whose numbers `HOLD_SEQ`
-    /// counts (third read L2b): a new page's first message always applies,
-    /// so a reload after the wall clock stepped back is never ignored.
-    static HOLD_PAGE: AtomicU64 = AtomicU64::new(0);
+    const RETIRED: usize = 8;
 
+    /// Page 0 is what an older caller without a page id sends.
+    static HOLD_PAGES: Mutex<HoldPages> =
+        Mutex::new(HoldPages { page: 0, seq: 0, retired: [u64::MAX; RETIRED], next: 0 });
+
+    /// `hold`, from the frontend's numbered message. True when applied.
     pub fn hold_at(on: bool, page: u64, seq: u64) -> bool {
         let running = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
-        let same_page = page == HOLD_PAGE.load(Ordering::Acquire);
-        if same_page && seq <= HOLD_SEQ.load(Ordering::Acquire) {
+        let mut pages = HOLD_PAGES.lock().unwrap_or_else(|e| e.into_inner());
+        if page == pages.page {
+            if seq <= pages.seq {
+                return false;
+            }
+        } else if pages.retired.contains(&page) {
             return false;
+        } else {
+            let (old, slot) = (pages.page, pages.next);
+            pages.retired[slot] = old;
+            pages.next = (slot + 1) % RETIRED;
+            pages.page = page;
         }
-        HOLD_PAGE.store(page, Ordering::Release);
-        HOLD_SEQ.store(seq, Ordering::Release);
+        pages.seq = seq;
+        drop(pages);
         apply(&running, on);
         true
     }
@@ -797,6 +851,27 @@ pub mod warm {
     pub fn cancel() -> bool {
         let running = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
         EPOCH.fetch_add(1, Ordering::AcqRel);
+        raise(&running)
+    }
+
+    /// `cancel()`, made by a load that began at `since` to stop the warm-up
+    /// it replaces (fourth read, finding 5). Returns the epoch that load's
+    /// own warm-up should start from: past this cancel when no other came
+    /// since `since`, so the load does not stop itself; `since` unchanged
+    /// when one did, so that one still counts.
+    pub fn cancel_since(since: u64) -> u64 {
+        let running = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
+        let before = EPOCH.fetch_add(1, Ordering::AcqRel);
+        raise(&running);
+        if before == since {
+            before + 1
+        } else {
+            since
+        }
+    }
+
+    /// Under `RUNNING`'s lock.
+    fn raise(running: &Option<Arc<AtomicBool>>) -> bool {
         match running.as_ref() {
             Some(flag) => {
                 flag.store(true, Ordering::Release);
@@ -818,9 +893,26 @@ pub mod warm {
         flag
     }
 
+    /// Empty the slot, if the flag in it is still `flag` (fourth read,
+    /// finding 4): a warm-up that ends late never takes a newer warm-up's
+    /// flag out of reach of `hold` and `cancel`.
     #[cfg_attr(not(feature = "coach-llm"), allow(dead_code))]
-    pub(crate) fn end() {
-        *RUNNING.lock().unwrap_or_else(|e| e.into_inner()) = None;
+    pub(crate) fn end(flag: &Arc<AtomicBool>) {
+        let mut running = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
+        if running.as_ref().is_some_and(|f| Arc::ptr_eq(f, flag)) {
+            *running = None;
+        }
+    }
+
+    /// Calls `end` however `run` exits, a panic included.
+    #[cfg(feature = "coach-llm")]
+    struct Ending(Arc<AtomicBool>);
+
+    #[cfg(feature = "coach-llm")]
+    impl Drop for Ending {
+        fn drop(&mut self) {
+            end(&self.0);
+        }
     }
 
     /// One throwaway decode on the worker's thread, cancellable. A warm-up
@@ -828,15 +920,12 @@ pub mod warm {
     /// job at all: it never STARTS while the click plays.
     #[cfg(feature = "coach-llm")]
     pub(crate) fn run(worker: &super::llm::LlmWorker, since: u64) -> Result<(), super::llm::AskError> {
-        let flag = begin(since);
-        if flag.load(Ordering::Acquire) {
-            end();
+        let ending = Ending(begin(since));
+        if ending.0.load(Ordering::Acquire) {
             return Err(super::llm::AskError::Cancelled);
         }
-        let stop = super::AskStop { cancel: flag, deadline: std::time::Instant::now() + DEADLINE };
-        let out = worker.warm(&stop);
-        end();
-        out
+        let stop = super::AskStop { cancel: ending.0.clone(), deadline: std::time::Instant::now() + DEADLINE };
+        worker.warm(&stop)
     }
 }
 
@@ -865,6 +954,19 @@ pub fn unload_model(handle: &CoachHandle) -> Result<(), String> {
         engine.publish(None);
     }
     handle.status().set_error(None);
+    // An owed warm-up running on the worker just taken is stopped, and this
+    // waits (bounded) for it to let go, so the drop below is the last handle
+    // and joins the thread: the RAM and the file's mapping are freed before
+    // this returns, and a load straight after never meets the old backend
+    // (fourth read, finding 1). `warming` is read after the take, under the
+    // lock the warm-up re-checks the worker under: either it saw the worker
+    // gone, or this sees it warming. Router-only: `warming` is never set on
+    // a stock-only path, so a stock unload pays one atomic read.
+    #[cfg(feature = "coach-llm")]
+    if handle.status().warming.load(Ordering::SeqCst) {
+        warm::cancel();
+        wait_for_warm_up(handle.status(), WARM_LET_GO);
+    }
     #[cfg(feature = "coach-llm")]
     drop(previous);
     Ok(())
@@ -891,15 +993,64 @@ impl Drop for LoadingGuard<'_> {
     }
 }
 
-/// Resets the `warming` flag however an owed warm-up exits.
+/// Resets the `warming` flag however an owed warm-up exits, and drops the
+/// warm-up's handle on the worker FIRST (fourth read, finding 1): `warming`
+/// clear means the warm-up holds no worker any more, which is what
+/// `wait_for_warm_up` waits for. When that handle is the last one (the
+/// worker was unloaded and the wait timed out), dropping it joins the
+/// worker's thread here, on the warm-up's own thread.
 #[cfg(feature = "coach-llm")]
-struct WarmingGuard<'a>(&'a CoachStatus);
+struct WarmingGuard<'a> {
+    status: &'a CoachStatus,
+    worker: Option<Arc<llm::LlmWorker>>,
+}
 
 #[cfg(feature = "coach-llm")]
 impl Drop for WarmingGuard<'_> {
     fn drop(&mut self) {
-        self.0.warming.store(false, Ordering::Release);
+        drop(self.worker.take());
+        self.status.warming.store(false, Ordering::SeqCst);
     }
+}
+
+/// Whether `worker` is still the engine's resident worker.
+#[cfg(feature = "coach-llm")]
+fn still_resident(handle: &CoachHandle, worker: &Arc<llm::LlmWorker>) -> Result<bool, String> {
+    let engine = handle.lock()?;
+    Ok(engine.llm.as_ref().is_some_and(|w| Arc::ptr_eq(w, worker)))
+}
+
+/// Whether any worker is resident.
+#[cfg(feature = "coach-llm")]
+fn any_resident(handle: &CoachHandle) -> Result<bool, String> {
+    Ok(handle.lock()?.llm.is_some())
+}
+
+/// How long an unload or a load waits for a stopped warm-up to let go of
+/// its worker (fourth read, finding 1). A stopped warm-up returns within one
+/// `ASK_CANCEL_POLL` (20 ms); the bound is for a worker busy with another
+/// job, which the warm-up's job is queued behind.
+#[cfg(feature = "coach-llm")]
+const WARM_LET_GO: std::time::Duration = std::time::Duration::from_secs(5);
+
+/// Wait, at most `limit`, for an owed warm-up (`warm_if_owed`) the caller
+/// has just stopped to let go of its worker. Bounded on every path: a deadline checked every
+/// 5 ms, no lock held while waiting. Only ever called from an unload or a
+/// load, which run on the tokio blocking pool (`spawn_blocking` in
+/// `commands.rs`) or a test's or the probe's own thread: never on the audio
+/// thread, never on the webview's UI thread. True when it let go in time.
+/// Not reached on a stock-only path: `warming` is only ever set for a router.
+#[cfg(feature = "coach-llm")]
+fn wait_for_warm_up(status: &CoachStatus, limit: std::time::Duration) -> bool {
+    let deadline = std::time::Instant::now() + limit;
+    while status.warming.load(Ordering::SeqCst) {
+        if std::time::Instant::now() >= deadline {
+            eprintln!("[coach] a stopped warm-up still holds its worker after {limit:?}");
+            return false;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    true
 }
 
 /// A rephrase-tier call has to land inside AGENTS.md's 1–3 s budget.
@@ -4468,7 +4619,7 @@ Accuracy: 82\nUser asks: hello?<|im_end|>\n\
         // During it: raised, and reported as found.
         assert!(warm::cancel());
         assert!(flag.load(Ordering::Acquire));
-        warm::end();
+        warm::end(&flag);
         // Nothing running: not found.
         assert!(!warm::cancel());
         // Between the load's start and the warm-up's: raised at once.
@@ -4476,14 +4627,14 @@ Accuracy: 82\nUser asks: hello?<|im_end|>\n\
         warm::cancel();
         let flag = warm::begin(since);
         assert!(flag.load(Ordering::Acquire));
-        warm::end();
+        warm::end(&flag);
         // The reserved id reaches it through the existing command, and is
         // never put on the board.
         let since = warm::epoch();
         let flag = warm::begin(since);
         assert!(cancel_generation(warm::GENERATION_ID));
         assert!(flag.load(Ordering::Acquire));
-        warm::end();
+        warm::end(&flag);
         let ticket = cancel::register(warm::GENERATION_ID).unwrap();
         assert!(!ticket.is_cancelled(), "the warm-up's cancel is not remembered on the board");
         drop(ticket);
@@ -4494,13 +4645,13 @@ Accuracy: 82\nUser asks: hello?<|im_end|>\n\
         assert!(warm::held());
         let flag = warm::begin(warm::epoch());
         assert!(flag.load(Ordering::Acquire), "held: stopped before it starts");
-        warm::end();
+        warm::end(&flag);
         warm::hold(false);
         let flag = warm::begin(warm::epoch());
         assert!(!flag.load(Ordering::Acquire));
         warm::hold(true);
         assert!(flag.load(Ordering::Acquire), "raised while it runs: stopped");
-        warm::end();
+        warm::end(&flag);
         warm::hold(false);
         assert!(!warm::held());
 
@@ -4518,6 +4669,58 @@ Accuracy: 82\nUser asks: hello?<|im_end|>\n\
         assert!(warm::held());
         assert!(warm::hold_at(false, page + 1, 6));
         assert!(!warm::held());
+
+        // Fourth read, finding 2: once a new page has spoken, an earlier
+        // page's late message is dropped, whatever its number, and the new
+        // page's numbers are compared among themselves.
+        let (a, b, c) = (1_001, 1_002, 1_003);
+        assert!(warm::hold_at(false, a, base + 10));
+        assert!(warm::hold_at(true, b, 3), "a new page's first message applies");
+        assert!(!warm::hold_at(false, a, base + 11), "the replaced page's late release is dropped");
+        assert!(warm::held());
+        assert!(warm::hold_at(false, b, 4));
+        assert!(!warm::hold_at(true, b, 3), "the new page's own older message is dropped");
+        assert!(!warm::held());
+        assert!(warm::hold_at(true, c, 1));
+        assert!(!warm::hold_at(false, a, base + 12), "a page two reloads back is dropped too");
+        assert!(!warm::hold_at(false, b, 5));
+        assert!(warm::held());
+        assert!(warm::hold_at(false, c, 2));
+        assert!(!warm::held());
+    }
+
+    /// Fourth read, findings 4 and 5: a warm-up that ends late leaves a
+    /// newer warm-up's flag in reach of `cancel`, and a load's own cancel
+    /// does not stop the load's own warm-up while anyone else's does.
+    #[test]
+    fn a_late_end_and_a_loads_own_cancel_stop_nothing_else() {
+        let _guard = WARM_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let old = warm::begin(warm::epoch());
+        let new = warm::begin(warm::epoch());
+        warm::end(&old);
+        assert!(warm::cancel(), "the newer warm-up is still reachable");
+        assert!(new.load(Ordering::Acquire));
+        warm::end(&new);
+        assert!(!warm::cancel(), "its own end empties the slot");
+
+        // Finding 5: nobody else cancelled since the load began.
+        let since = warm::epoch();
+        let running = warm::begin(since);
+        let own = warm::cancel_since(since);
+        assert!(running.load(Ordering::Acquire), "the warm-up it replaces is stopped");
+        warm::end(&running);
+        assert_eq!(own, warm::epoch());
+        let flag = warm::begin(own);
+        assert!(!flag.load(Ordering::Acquire), "the load's own warm-up is not");
+        warm::end(&flag);
+        // Someone else (a Take starting) cancelled first: that still counts.
+        let since = warm::epoch();
+        warm::cancel();
+        let kept = warm::cancel_since(since);
+        assert_eq!(kept, since);
+        let flag = warm::begin(kept);
+        assert!(flag.load(Ordering::Acquire), "another's cancel still stops it");
+        warm::end(&flag);
     }
 
     #[test]
@@ -5682,6 +5885,71 @@ ws ::= " "?
         answered(&ask(&handle, &router_req(63_002, AskMode::Choice, Some(TEST_CATALOGUE))));
         assert!(unload_model(&handle).is_ok());
         assert!(!handle.status().router_cold());
+    }
+
+    /// Fourth read, finding 1: Off while the router's owed warm-up runs
+    /// stops it and waits for it to let go, so the unload frees the worker
+    /// before it returns and a load straight after starts a backend of its
+    /// own (no `BackendAlreadyInitialized`).
+    #[test]
+    fn off_during_an_owed_warm_up_lets_go_of_the_router() {
+        let _guard = BACKEND_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _warm = super::warm::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(path) = router_gguf() else {
+            skipped("off_during_an_owed_warm_up_lets_go_of_the_router", "YAMES_TEST_ROUTER_GGUF");
+            return;
+        };
+        let handle = create_shared_engine();
+        for round in 0..3 {
+            super::warm::hold(true);
+            assert_eq!(super::load_router(&handle, &path, TEST_CATALOGUE, "test router", super::warm::epoch()), Ok(true));
+            assert!(handle.status().router_cold());
+            super::warm::hold(false);
+            let h = handle.clone();
+            let since = super::warm::epoch();
+            let warming = std::thread::spawn(move || super::warm_if_owed(&h, since));
+            // Off as soon as the warm-up has begun (`loading` from then on).
+            while !handle.status().loading() && !warming.is_finished() {
+                std::thread::sleep(std::time::Duration::from_millis(1));
+            }
+            let caught = !warming.is_finished();
+            let started = std::time::Instant::now();
+            assert!(unload_model(&handle).is_ok());
+            let took = started.elapsed();
+            eprintln!("[test] round {round}: off during the warm-up (caught: {caught}) took {} ms", took.as_millis());
+            assert!(took < super::WARM_LET_GO, "the wait is bounded and was not needed in full");
+            // The warm-up has let go of the worker by the time Off returns.
+            assert!(!handle.status().loading(), "no warm-up left holding the router");
+            assert!(warming.join().unwrap().is_ok());
+            assert!(!handle.status().resident() && handle.status().role().is_none());
+        }
+        // A load straight after: its own backend, warmed and answering.
+        assert_eq!(super::load_router(&handle, &path, TEST_CATALOGUE, "test router", super::warm::epoch()), Ok(true));
+        assert!(handle.status().resident() && !handle.status().router_cold());
+        answered(&ask(&handle, &router_req(64_001, AskMode::Choice, Some(TEST_CATALOGUE))));
+        assert!(unload_model(&handle).is_ok());
+    }
+
+    /// Fourth read, finding 3, the half a test can reach: the death of the
+    /// resident worker itself is still reported (the other half, a worker
+    /// replaced between the check and the warm-up, needs a race no test can
+    /// pin; the same `still_resident` check decides both).
+    #[test]
+    fn an_owed_warm_up_on_a_dead_router_reports_it() {
+        let _guard = BACKEND_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _warm = super::warm::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(path) = router_gguf() else {
+            skipped("an_owed_warm_up_on_a_dead_router_reports_it", "YAMES_TEST_ROUTER_GGUF");
+            return;
+        };
+        let handle = create_shared_engine();
+        super::warm::hold(true);
+        assert_eq!(super::load_router(&handle, &path, TEST_CATALOGUE, "test router", super::warm::epoch()), Ok(true));
+        super::warm::hold(false);
+        kill_worker_for_test(&handle);
+        assert_eq!(super::warm_if_owed(&handle, super::warm::epoch()), Ok(false));
+        assert!(!handle.status().resident() && !handle.status().loading());
+        assert!(unload_model(&handle).is_ok());
     }
 
     /// The choice under its grammar, the prefix kept across turns and
