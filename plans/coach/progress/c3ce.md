@@ -155,4 +155,7 @@ What failed there: claims about the player written as plain description with no 
 
 ## Gates
 
-(below when in)
+- DGX: tsc 0 (coach-c3ce-tsc3); the prose, Ask, Settings, wizard, help and locale files 656/656 (coach-c3ce-vt7/vt8);
+  full vitest at round 2 (coach-c3ce-vtall): 53,112 passed, only `TabStage.render.test.tsx` (the known symlink load).
+- RTX at 5c112f0d (`gates-rtx.sh --summary 5c112f0d`, coach merged in): sync, tsc PASS; vitest PASS 53,129 passed,
+  10 skipped; build PASS; layout (ask ask-help coach-settings firstrun coach-model, 2 shards) PASS 46 + 46.
