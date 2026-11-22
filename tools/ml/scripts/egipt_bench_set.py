@@ -64,6 +64,8 @@ def main():
         t = takes.get(it["take"])
         if t is None or it["take"] % a.every:
             continue
+        if it["take"] not in settled:
+            continue
         cap = CAPTURE[it["chain"]["kind"]]
         name = f"{t['group']}__{cap}__{t['take']:05d}"
         y = np.asarray(audio[it["offset"]:it["offset"] + it["samples"]])
@@ -73,8 +75,6 @@ def main():
             w.setframerate(store.RATE)
             w.writeframes(y.tobytes())
         p, l = t["notes"]
-        if it["take"] not in settled:
-            continue
         l = {**l, "midi": settled[it["take"]]}
         seconds = it["samples"] / store.RATE
         truth = [

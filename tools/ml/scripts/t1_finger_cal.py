@@ -33,7 +33,7 @@ def main():
         ex = takes.drill("legato", rng, i)
         timbre = gs.Timbre.draw(rng, soft_finger=not a.old)
         notes, labels, seconds = takes.build_take(ex, ex["tempo"]["passAtBpm"], "good", seed, timbre)
-        dry = gs.render_strings(notes, seconds, seed=seed, timbre=timbre)
+        dry = gs.render_strings(notes, seconds, seed=seed, timbre=timbre, rev=1)  # as calibrated (T1-4)
         y = chains.apply(dry, gs.SR, chains.draw(rng, a.chain))
         y = signal.resample_poly(y, 147, 320).astype(np.float32)
         for lab in labels:

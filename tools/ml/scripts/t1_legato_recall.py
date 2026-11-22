@@ -7,7 +7,7 @@
 the first bucket that explains its verdict, the verifier's own rule (`detect/verifier.rs`) replayed on its evidence:
 
   heard          Yes
-  attack: ...    a broadband attack anchored it (attack >= 0.12 of the Take's pick):
+  attack: ...    a broadband attack anchored it (the verifier keeps one only at >= 0.12 of the Take's pick):
     ringing        the pitch sounded as strongly before and its own start was weak (rise < 0.25): Unsure
     not sounding   act < 0.40 (the note model does not hear the pitch over the note)
     wrong / other  a neighbouring pitch started (Wrong), or an octave, or no pitch
@@ -33,7 +33,7 @@ ACT, RISE, ATTACK = 0.40, 0.30, 0.12
 def bucket(r) -> str:
     if r["heard"] == "yes":
         return "heard"
-    if r["attack"] and r["attack"] > 0:
+    if r["attack"] and r["attack"] > 0:  # the verifier reports an attack only at >= ATTACK (0.12); 0 means none
         if r["heard"] == "wrong":
             return "attack: wrong"
         if r["act"] >= ACT and r["pre"] >= 0.7 * r["act"] and r["rise"] < 0.25:

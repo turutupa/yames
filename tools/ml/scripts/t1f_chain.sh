@@ -28,7 +28,7 @@ done; done
 echo DUMPS-DONE
 # 2. the set
 if [ ! -e $D/synth-lg-v2/manifest.json ]; then
-  ready; $PY -m tools.ml.factory.render --name synth-lg-v2 --seed 20261121 --variants 3 --drills 1200 --legato --soft-finger --jobs 16 > $D/synth-lg-v2.log 2>&1 || exit 1
+  ready; $PY -m tools.ml.factory.render --name synth-lg-v2 --seed 20261121 --variants 3 --drills 1200 --legato --soft-finger --jobs 16 --synth-rev 1 > $D/synth-lg-v2.log 2>&1 || exit 1
 fi
 echo RENDER-DONE
 # 3. train, evals, NNEF, bench

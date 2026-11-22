@@ -27,7 +27,7 @@ All in `~/projects/.datasets/yames-synth/` (never in the repo), one format
 
 ```sh
 PY=~/projects/.venvs/ml/bin/python          # from the repo root
-$PY -m tools.ml.factory.render --name synth-v1 --jobs 16     # 2.5 min, seed 20261119
+YAMES_PACKS=<git archive eb1a5e7128 src/paths/packs> $PY -m tools.ml.factory.render --name synth-v1 --jobs 16 --synth-rev 1     # 2.5 min, seed 20261119
 $PY -m tools.ml.factory.real --set guitarset --jobs 6
 $PY -m tools.ml.factory.real --set techs --jobs 6
 $PY -m tools.ml.scripts.stats synth-v1 guitarset-v1 techs-v1  # manifests + stats.md

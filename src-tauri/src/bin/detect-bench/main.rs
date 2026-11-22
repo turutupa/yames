@@ -187,7 +187,8 @@ fn collect_cases(args: &mut Args) -> Result<(Vec<Case>, String, Vec<String>), St
 
 fn dump_verdict_rows(w: &Mutex<std::io::BufWriter<std::fs::File>>, rows: &[eval::Row], out: &harness::Outcome, a: &yames_lib::detect::Analysis) {
     use std::io::Write;
-    let by_id: BTreeMap<u32, &yames_lib::detect::verifier::Verdict> = out.verdicts.iter().map(|v| (v.note_id, v)).collect();
+    // note ids repeat across passes: the rows are pass 0's (`eval::rows`), so are the verdicts
+    let by_id: BTreeMap<u32, &yames_lib::detect::verifier::Verdict> = out.verifier.notes.iter().zip(&out.verdicts).filter(|(n, _)| n.pass == 0).map(|(_, v)| (v.note_id, v)).collect();
     let lag = out.verifier.lag_ms / 1000.0;
     let ev = &a.evidence;
     // the verifier's scale, as `verifier::pick_attacks` makes it: the median of the strongest local peaks (7-wide),
@@ -205,7 +206,7 @@ fn dump_verdict_rows(w: &Mutex<std::io::BufWriter<std::fs::File>>, rows: &[eval:
     for r in rows {
         let Some(v) = by_id.get(&r.note_id) else { continue };
         // the strongest flux peak within 30 ms of the true attack (as the audio has it), raw and against the
-        // Take's typical pick (the verifier's scale is not kept: the ratio to the Take's 90th-percentile peak)
+        // Take's typical pick (the verifier's scale is not kept: made again below, as `verifier::pick_attacks` makes it)
         let peak_near = r.t_played.map(|t| {
             let (i0, i1) = (((t - 0.03) / ev.flux_dt).floor().max(0.0) as usize, (((t + 0.03) / ev.flux_dt).ceil() as usize).min(ev.flux.len()));
             ev.flux[i0.min(i1)..i1].iter().cloned().fold(0.0f32, f32::max)
@@ -409,6 +410,14 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
     let synth_suffix = if mode_name != "recordings" && synth::bench_synth() >= 2 { format!("-synth{}", synth::bench_synth()) } else { String::new() };
     let baseline_path = baseline_arg.unwrap_or_else(|| repo_root().join("plans/detection/baselines").join(format!("{mode_name}{synth_suffix}{}.json", if has_model { "" } else { "-no-model" })));
     if update {
+        // never overwrite one synth version's baseline with another's
+        if let Ok(raw) = std::fs::read_to_string(&baseline_path) {
+            if let Ok(old) = serde_json::from_str::<eval::Baseline>(&raw) {
+                if mode_name != "recordings" && eval::bench_synth_of(&old.about) != eval::bench_synth_of(&about) {
+                    return Err(format!("{}: a bench synth {} baseline, this run is {}: not overwritten", baseline_path.display(), eval::bench_synth_of(&old.about), eval::bench_synth_of(&about)));
+                }
+            }
+        }
         let base = eval::Baseline { about: about.clone(), metrics: metrics.clone(), verifier_times: eval::verifier_times(&rows) };
         if let Some(parent) = baseline_path.parent() {
             std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
@@ -512,6 +521,8 @@ fn render(mut args: Args) -> Result<ExitCode, String> {
     let out_dir = PathBuf::from(args.0.remove(0));
     let (cases, _, _) = collect_cases(&mut args)?;
     std::fs::create_dir_all(&out_dir).map_err(|e| e.to_string())?;
+    // the audio's synth version, beside the Takes (card #140)
+    std::fs::write(out_dir.join("bench-synth.json"), json!({ "benchSynth": synth::bench_synth() }).to_string()).map_err(|e| e.to_string())?;
     for case in &cases {
         let (samples, rate) = audio_of(case)?;
         let wav = out_dir.join(format!("{}.wav", case.meta.name));
@@ -821,6 +832,7 @@ fn parity(mut args: Args) -> Result<ExitCode, String> {
         "verifierVerdictFlips": verdict_flips,
         "lateGradeNoteFlips": grade_flips,
         "takesWithAFlip": flipped_in,
+        "benchSynth": synth::bench_synth(),
         "parity": if ok { "ok" } else { "FAILED" },
         "wallSecondsPerMinuteA": ta * 60.0 / seconds,
         "wallSecondsPerMinuteB": tb * 60.0 / seconds,

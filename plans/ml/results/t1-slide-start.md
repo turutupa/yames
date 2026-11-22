@@ -1,7 +1,7 @@
 # The slide-start quirk in both synths (card #140, 2026-11-21)
 
-**Status: fixed behind a version in both synths; bench default still version 1, waiting on the independent review
-before 2 becomes the default.**
+**Status: fixed behind a version in both synths; reviewed (approve with fixes, all applied); bench synth 2 is now
+the default. The review also found the factory's slid-to notes rendered as picks (rev 3).**
 
 ## The bug
 
@@ -23,39 +23,48 @@ start; version 1 keeps the old audio.
 
 - Bench: `detect-bench run|render|parity --bench-synth 1|2` (`synth::BENCH_SYNTH`, `about.benchSynth`; baselines
   per version: `fast.json` / `fast-no-model.json` for 1, `fast-synth2.json` / `fast-synth2-no-model.json` for 2; the
-  check refuses the other version's baseline). Default 1 until reviewed.
-- Factory: `render_strings(rev=2)`, `render --synth-rev 1|2` (default 2; recorded in the set's manifest and each
+  check refuses the other version's baseline, and `--update-baseline` refuses to overwrite it). Default 2 since the review below.
+- Factory: `render_strings(rev=)` (required), `render --synth-rev 1|2|3` (default 3; recorded in the set's manifest and each
   Take's meta). Old sets reproduce with `--synth-rev 1`; `YAMES_PACKS` points `takes.py` at an older copy of the
   packs (synth-v1 was rendered from the packs at `eb1a5e7128`: 4,760 jobs, the same 4,696 Takes).
 - In both, a fixed slide start still draws version 1's random numbers from the Take's generator (and drops them),
-  and its pick's noise comes from its own generator. So every other note of every Take is the same sample: the
+  and its pick's noise comes from its own generator. So every other string, and the affected string before the changed note, is the same sample (later notes on that
+  string ring on from a new state): the
   bench test `v2_picks_a_slide_start_and_moves_nothing_else`; `tools/ml/scripts/slide_start_count.py --check`
   (largest change elsewhere 0.0 on 25 Takes); and the re-rendered sets byte for byte (below).
 
 ## Training sets
 
-`python -m tools.ml.scripts.slide_start_count` (notes rebuilt from each recipe, no audio):
+The review (below) found a second, larger bug of the same kind, in the factory only: `takes.build_take` sets a
+slid-to note's `slide_from` but does not give it a `slide` mark (the bench's `cases.rs` does), and the synth's slide
+branch asked for the mark. So in rev 1 and 2 a slid-to note was rendered as a **pick** while its label says `slide`
+(`slid = slide_from and the string ringing`). **Rev 3** slides it (`slide_from` decides, as the label does), and
+picks a slide's start as rev 2. Rev 2 was never used for training; its sets were set aside.
 
-| set | jobs | Takes with a slide start | slide-start notes (labelled picked) | picked labels | legato labels |
+`python -m tools.ml.scripts.slide_start_count` (notes rebuilt from each recipe, no audio), against the stored labels:
+
+| set | jobs | affected Takes | slide starts (labelled picked, rendered hammer-on) | slid-to notes (labelled slide, rendered picked) | slide labels in the set |
 |---|---|---|---|---|---|
-| synth-v1 | 4,760 | 167 (3.5%) | 469 | 238,271 | 41,617 |
-| synth-pl-v1 (legato played picked) | 1,114 | 0 | 0 | 81,064 | 0 |
-| synth-lg-v2 (soft finger) | 1,914 | 205 (10.7%) | 587 | 64,551 | 80,429 |
+| synth-v1 | 4,760 | 260 | 469 | **2,437** | 2,580 (94% wrong) |
+| synth-pl-v1 (legato played picked) | 1,114 | 0 | 0 | 0 | 0 |
+| synth-lg-v2 (soft finger) | 1,914 | 293 | 587 | **3,279** | 3,382 (97% wrong) |
 
-synth-pl-v1 strips every legato mark, so it is not affected. Re-rendered with `--synth-rev 2` (config.json):
+So T1's synthetic `slide` class was, nearly all of it, "a pick and then pitch steps", and 1,056 picked labels sounded
+like hammer-ons. The real sets (EG-IPT's slides) were right. `--check 20`: on 20 affected jobs a set, every string
+without an affected note, and each affected string before its first affected note, is the same sample in rev 1 and 3
+(largest difference 0.0, each string rendered apart inside the full Take: `render_strings(per_string=)`); 28 affected
+strings changed.
 
-| new set | from | labels | audio items that differ | Takes |
-|---|---|---|---|---|
-| synth-v3 | synth-v1 | identical | 501 of 14,088 | 167 (3 chains each) |
-| synth-lg-v3 | synth-lg-v2 | identical | 615 of 5,625 | 205 |
+Re-rendered with `--synth-rev 3` as synth-v3 (synth-v1's jobs and packs) and synth-lg-v3, `tools/ml/scripts/t1k_chain.sh`
+step 0 (labels identical to the old sets'; the diff of the audio is in PROGRESS.md once rendered). N1 runs also train
+on synth-v1 (another worktree, whose `synth.py` has both branches): its slid-to onsets there were picks. That is for
+the N1 owner to weigh.
 
-Only the affected Takes moved. N1 runs also train on synth-v1 (another worktree); their picked onsets in these 167
-Takes were thumps too. That is for the N1 owner to weigh; the other worktree's `synth.py` has the same branch.
-
-**Should t1j be retrained on it?** Yes, as a check rather than a fix: 1,056 picked labels that sound like hammer-ons
-are label noise exactly in T1's hard cell (a picked note on a ringing string, the class t1j is unsure about), but
-they are 0.2% (synth-v1) and 0.9% (synth-lg-v2) of the picked class. Expect a small move. `t1k` = t1j's recipe on
-synth-v3 and synth-lg-v3 (`--drop synth-v3@di:hammer+tap`), two seeds, gated as t1j was.
+**Should t1j be retrained on it?** Yes. The slide-start half is small (0.2% and 0.9% of the picked class, though in
+T1's hard cell), but the slide class was mostly mislabelled picks, which teaches "a bright attack on a new pitch can
+be legato": the very hesitation t1j shows on the bench's picked notes. `t1k` = t1j's recipe on synth-v3 and
+synth-lg-v3 (`--drop synth-v3@di:hammer+tap`), seeds 20261119 and 20261122 (`t1k`, `t1k-s2`), gated as t1j was. The
+trainer draws the same windows (same labels, same seeds), so t1k against t1j is the fix alone.
 
 ## The bench, version 1 against version 2 (fast, 357 Takes)
 
@@ -89,7 +98,25 @@ The 0/354 bar holds on v2 (0/357: three more slid-to notes reach T1). t1j loses 
 in `slides|picked_legato`: in v1 the note before them was a hammer-on-like slide start, in v2 a real pick, so T1 now
 sees picked then picked, which it is less sure of. t1d moves by one.
 
-## Asked of the reviewer
+## Review (independent, fresh agent, 2026-11-21)
 
-Is version 2 a correct and complete fix (both synths), is the old audio exactly reproducible under version 1, does
-the version guard keep old and new baselines apart, and can 2 become the bench default?
+Verdict: **approve with fixes.** The bench fix and its plumbing are correct; version 1 is byte-identical to the old
+audio (the draw counts match in both synths, soft finger and short notes included). Findings and what was done:
+
+1. BUG (factory, older): slid-to notes rendered as picks, labelled slide. Fixed: rev 3 (above).
+2. BUG: `reproduce.sh` (and `t1f_chain.sh`, PROGRESS.md) rebuilt synth-v1 with the new default. Fixed: `--synth-rev 1`
+   and the packs at `eb1a5e7128` (`git archive`), synth-v3 added.
+3. RISK: different rev defaults by entry point. Fixed: `render_strings(rev=)` is required; `render._run` reads the job's.
+4. RISK: the manifest named the packs as a fixed string. Fixed: `str(takes.PACKS)`.
+5. RISK: the "nothing else moved" tests could not fail (the other notes rendered before the fixed one; the script
+   compared by construction). Fixed: the bench test puts notes on strings 1, 5 and 6 and compares each string's own
+   output inside the full Take (`render_strings_core(per_string)`); the script does the same.
+6. NIT: "every other note is the same sample" overclaimed. Fixed wording: other strings, and the string before the note.
+7. RISK: `--dump-verdicts` keyed verdicts by note id across passes. Fixed: pass 0 only.
+8, 9. NITs in the scripts. Fixed.
+10. NIT: `render` / `parity` outputs did not record the version. Fixed (`bench-synth.json`, `benchSynth`). `harmony`
+    renders with the default version, as before.
+11. RISK: `--update-baseline` could overwrite the other version's baseline. Fixed: refused.
+
+After the fixes the default is 2: `run --fast --check` 0 worse / 0 better against `fast-synth2.json` (1,704 gated),
+`--no-model` 0 / 0 against `fast-synth2-no-model.json` (608), `--bench-synth 1` 0 / 0 against `fast.json`.

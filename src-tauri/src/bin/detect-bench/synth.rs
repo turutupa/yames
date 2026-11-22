@@ -174,8 +174,9 @@ fn soft_finger() -> bool {
 /// picked. 2: only a note slid TO (`slide_from`) is legato for its slide mark;
 /// the start is picked. In 2 such a note still draws the old branch's random
 /// numbers from the Take's generator (and drops them) and takes its pick's
-/// noise from its own, so every other note of a Take is the sample it was in 1.
-pub static BENCH_SYNTH: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(1);
+/// noise from its own, so every other string, and the slide's own string before it, is the
+/// sample it was in 1 (later notes on that string ring on from a new state).
+pub static BENCH_SYNTH: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(2);
 
 pub fn bench_synth() -> u8 {
     BENCH_SYNTH.load(std::sync::atomic::Ordering::Relaxed)
@@ -253,6 +254,12 @@ pub fn render_strings(notes: &[Note], seconds: f64, seed: u64) -> Vec<f64> {
 
 /// [`render_strings`] as bench synth `version` renders it (`BENCH_SYNTH`).
 pub fn render_strings_as(notes: &[Note], seconds: f64, seed: u64, version: u8) -> Vec<f64> {
+    render_strings_core(notes, seconds, seed, version, None)
+}
+
+/// The render, and with `per_string` each string's own output (index 1..=6;
+/// 0 is the pick clicks) for a check that nothing else moved.
+fn render_strings_core(notes: &[Note], seconds: f64, seed: u64, version: u8, mut per_string: Option<&mut Vec<Vec<f64>>>) -> Vec<f64> {
     let mut rng = Rng::new(seed);
     let n = (seconds * SRF) as usize;
     let mut mix = vec![0.0; n];
@@ -414,7 +421,20 @@ pub fn render_strings_as(notes: &[Note], seconds: f64, seed: u64, version: u8) -
                 }
             }
         }
-        string_loop(&f0, &exc, &gain, &lp, &mut mix);
+        match per_string.as_deref_mut() {
+            None => string_loop(&f0, &exc, &gain, &lp, &mut mix),
+            Some(ps) => {
+                ps.resize(7, Vec::new());
+                let mut one = vec![0.0; n];
+                string_loop(&f0, &exc, &gain, &lp, &mut one);
+                mix.iter_mut().zip(&one).for_each(|(m, y)| *m += y);
+                ps[s as usize] = one;
+            }
+        }
+    }
+    if let Some(ps) = per_string.as_deref_mut() {
+        ps.resize(7, Vec::new());
+        ps[0] = click.clone();
     }
     for i in 0..n {
         mix[i] += click[i];
@@ -560,7 +580,10 @@ mod tests {
     }
 
     /// Card #140: v2 picks a slide's start note on a ringing string; v1 made it a
-    /// hammer-on. Nothing else in the Take moves, not even on another string.
+    /// hammer-on. The Take's generator moves as in v1, so every other string
+    /// (rendered after it, strings 5 and 6, and before it, string 1) and the
+    /// slide's string before the slide start are the same samples; the start
+    /// itself changes and is a pick.
     #[test]
     fn v2_picks_a_slide_start_and_moves_nothing_else() {
         let notes = vec![
@@ -569,20 +592,26 @@ mod tests {
             note(0.8, 3, 62.0, &["slide"], Some(59.0)),
             note(0.3, 1, 64.0, &[], None),
             note(1.1, 1, 67.0, &[], None),
+            note(0.4, 5, 45.0, &[], None),
+            note(0.6, 5, 47.0, &["hammer"], None),
+            note(0.9, 6, 40.0, &[], None),
+            note(1.2, 6, 43.0, &[], None),
         ];
-        let (a, b) = (render_strings_as(&notes, 1.6, 7, 1), render_strings_as(&notes, 1.6, 7, 2));
+        let (mut a, mut b) = (Vec::new(), Vec::new());
+        let ya = render_strings_core(&notes, 1.6, 7, 1, Some(&mut a));
+        let yb = render_strings_core(&notes, 1.6, 7, 2, Some(&mut b));
+        assert_eq!(ya, render_strings_as(&notes, 1.6, 7, 1), "the per-string view renders the same mix");
         let i0 = (0.5 * SRF).round() as usize;
-        assert_eq!(a[..i0], b[..i0], "before the slide start: the same samples");
-        assert_ne!(a[i0..i0 + 480], b[i0..i0 + 480], "the slide start itself changes");
-        // the other string alone is the same sample in both versions
-        let other: Vec<Note> = notes.iter().filter(|n| n.string == 1).cloned().collect();
-        let mut with = notes.clone();
-        with.iter_mut().for_each(|n| n.present = n.string == 1);
-        assert_eq!(render_strings_as(&with, 1.6, 7, 1), render_strings_as(&with, 1.6, 7, 2));
-        assert_eq!(other.len(), 2);
-        // v2's slide start is a pick: louder in its first 10 ms than v1's hammer-on
+        for s in [1usize, 5, 6] {
+            assert_eq!(a[s], b[s], "string {s}");
+        }
+        assert_eq!(a[3][..i0], b[3][..i0], "the slide's string before its start");
+        assert_eq!(a[0][..i0], b[0][..i0], "the clicks before it");
+        assert_ne!(ya, yb);
+        // v2's slide start is a pick: its click, and more energy in its first 10 ms than v1's hammer-on
+        assert!(a[0][i0..i0 + 96].iter().all(|v| *v == 0.0) && b[0][i0..i0 + 96].iter().any(|v| *v != 0.0));
         let e = |x: &[f64]| x[i0..i0 + 480].iter().map(|v| v * v).sum::<f64>();
-        assert!(e(&b) > e(&a), "v2 {} v1 {}", e(&b), e(&a));
+        assert!(e(&b[3]) > e(&a[3]), "v2 {} v1 {}", e(&b[3]), e(&a[3]));
         // a Take without a slide start renders the same in both
         let plain = vec![note(0.2, 3, 57.0, &[], None), note(0.5, 3, 59.0, &["hammer"], None), note(0.8, 3, 62.0, &["slide"], Some(59.0))];
         assert_eq!(render_strings_as(&plain, 1.2, 7, 1), render_strings_as(&plain, 1.2, 7, 2));

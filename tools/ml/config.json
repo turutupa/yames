@@ -1,9 +1,9 @@
 {
  "seed": 20261119,
  "sets": {
-  "synth-v1": {"make": "YAMES_PACKS=<packs at eb1a5e7128> tools.ml.factory.render --name synth-v1 --jobs 16 --synth-rev 1", "seed": 20261119},
-  "synth-v3": {"make": "YAMES_PACKS=<packs at eb1a5e7128> tools.ml.factory.render --name synth-v3 --jobs 12 --synth-rev 2", "seed": 20261119},
-  "synth-lg-v3": {"make": "tools.ml.factory.render --name synth-lg-v3 --seed 20261121 --variants 3 --drills 1200 --legato --soft-finger --jobs 12 --synth-rev 2", "seed": 20261121},
+  "synth-v1": {"make": "YAMES_PACKS=<git archive eb1a5e7128 src/paths/packs> tools.ml.factory.render --name synth-v1 --jobs 16 --synth-rev 1", "seed": 20261119},
+  "synth-v3": {"make": "YAMES_PACKS=<git archive eb1a5e7128 src/paths/packs> tools.ml.factory.render --name synth-v3 --variants 4 --drills 1500 --jobs 12 --synth-rev 3", "seed": 20261119},
+  "synth-lg-v3": {"make": "tools.ml.factory.render --name synth-lg-v3 --seed 20261121 --variants 3 --drills 1200 --legato --soft-finger --jobs 12 --synth-rev 3", "seed": 20261121},
   "guitarset-v1": {"make": "tools.ml.factory.real --set guitarset --jobs 6", "seed": 20261119},
   "techs-v1": {"make": "tools.ml.factory.real --set techs --jobs 6", "seed": 20261119},
   "egipt-v1": {"make": "tools.ml.factory.real --set egipt --jobs 6", "seed": 20261119}
@@ -27,7 +27,9 @@
   "t1h": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.5 --aug 0.6 --lr 3e-4 --workers 12 --sets synth-v1,techs-v1,egipt-v1,synth-pl-v1,synth-lg-v2 --drop synth-v1@di:hammer+pull+tap --init t1d"},
   "t1i": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.5 --aug 0.6 --lr 3e-4 --workers 12 --sets synth-v1,techs-v1,egipt-v1,synth-pl-v1,synth-lg-v2 --drop synth-v1:hammer+pull+tap --init t1d"},
   "t1j": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.4 --aug 0.6 --lr 1e-3 --workers 12 --sets synth-v1,techs-v1,egipt-v1,synth-pl-v1,synth-lg-v2 --drop synth-v1@di:hammer+tap --init t1d"},
-  "t1j-s2": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.4 --aug 0.6 --lr 1e-3 --workers 12 --sets synth-v1,techs-v1,egipt-v1,synth-pl-v1,synth-lg-v2 --drop synth-v1@di:hammer+tap --init t1d --seed 20261122"}
+  "t1j-s2": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.4 --aug 0.6 --lr 1e-3 --workers 12 --sets synth-v1,techs-v1,egipt-v1,synth-pl-v1,synth-lg-v2 --drop synth-v1@di:hammer+tap --init t1d --seed 20261122"},
+  "t1k": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.4 --aug 0.6 --lr 1e-3 --workers 12 --sets synth-v3,techs-v1,egipt-v1,synth-pl-v1,synth-lg-v3 --drop synth-v3@di:hammer+tap --init t1d"},
+  "t1k-s2": {"trainer": "tools.ml.train.t1", "args": "--steps 20000 --width 40 --real 0.4 --aug 0.6 --lr 1e-3 --workers 12 --sets synth-v3,techs-v1,egipt-v1,synth-pl-v1,synth-lg-v3 --drop synth-v3@di:hammer+tap --init t1d --seed 20261122"}
  },
  "note": "Every trainer's --seed defaults to `seed`. A run's data is drawn from (seed + the step its 1000-step block started at, index), so a run that was stopped and resumed sees different windows after the resume than an uninterrupted one. plans/ml/PROGRESS.md says which measured runs were resumed."
 }

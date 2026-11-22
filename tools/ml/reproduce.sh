@@ -29,7 +29,10 @@ if [ "$WHAT" = env ] || [ "$WHAT" = all ]; then
 fi
 if [ "$WHAT" = data ] || [ "$WHAT" = all ]; then
   D=${YAMES_ML_DATA:-$HOME/projects/.datasets/yames-synth}
-  [ -f "$D/synth-v1/manifest.json" ] || nice -n 10 $PY -m tools.ml.factory.render --name synth-v1 --jobs 16
+  # synth-v1 is synth rev 1 from the packs as they were on 2026-11-19 (card #140); synth-v3 is the same jobs in rev 3
+  P=$(mktemp -d); git -C "$REPO" archive eb1a5e7128 src/paths/packs | tar -x -C "$P"
+  [ -f "$D/synth-v1/manifest.json" ] || YAMES_PACKS=$P/src/paths/packs nice -n 10 $PY -m tools.ml.factory.render --name synth-v1 --jobs 16 --synth-rev 1
+  [ -f "$D/synth-v3/manifest.json" ] || YAMES_PACKS=$P/src/paths/packs nice -n 10 $PY -m tools.ml.factory.render --name synth-v3 --jobs 12 --synth-rev 3
   [ -f "$D/guitarset-v1/manifest.json" ] || nice -n 10 $PY -m tools.ml.factory.real --set guitarset --jobs 6
   [ -f "$D/techs-v1/manifest.json" ] || nice -n 10 $PY -m tools.ml.factory.real --set techs --jobs 6
   E=${YAMES_DATASETS:-$HOME/projects/.datasets}/eg-ipt

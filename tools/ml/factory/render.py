@@ -3,8 +3,8 @@ several capture chains, in parallel.
 
     python -m tools.ml.factory.render --name synth-v1 [--variants 4] [--drills 1500] [--jobs 18] [--limit N] [--synth-rev 1|2]
 
-`--synth-rev` (default 2) is the synth revision (`synth.render_strings`, card #140); every set rendered before
-synth-v3 is rev 1 and reproduces only with `--synth-rev 1`.
+`--synth-rev` (default 3) is the synth revision (`synth.render_strings`, card #140); every set rendered before
+synth-v3 is rev 1 and reproduces only with `--synth-rev 1` (and its packs: `YAMES_PACKS`).
 
 Deterministic: a job's seed is `seed * 1_000_003 + its index`, and the output
 order is the job order whatever the number of workers.
@@ -120,7 +120,7 @@ def _run(job: dict):
         bpm = ex["tempo"]["passAtBpm"]
     timbre = gs.Timbre.draw(rng, soft_finger=job.get("soft_finger", False))
     notes, labels, seconds = takes.build_take(ex, bpm, job["style"], job["seed"], timbre)
-    dry = gs.render_strings(notes, seconds, seed=job["seed"] % (1 << 31), timbre=timbre, rev=job.get("synth_rev", 1))
+    dry = gs.render_strings(notes, seconds, seed=job["seed"] % (1 << 31), timbre=timbre, rev=job["synth_rev"])
     kinds = [str(rng.choice(["di", "di", "di_gain"]))] + [str(k) for k in rng.choice(chains.KINDS[2:], size=2, replace=False)]
     out = []
     for k in kinds:
@@ -129,7 +129,7 @@ def _run(job: dict):
         y = signal.resample_poly(y, 147, 320).astype(np.float32)
         out.append((p, y))
     meta = {"source": "synth", "licence": "own (procedural string model; tabs from the app's packs)", "split": job["split"], "exercise": ex["id"], "pack": ex.get("pack"),
-            "bpm": bpm, "style": job["style"], "seed": job["seed"], "synth_rev": job.get("synth_rev", 1), "seconds": round(seconds, 3), "timbre": {k: (list(v) if isinstance(v, tuple) else v) for k, v in vars(timbre).items()}}
+            "bpm": bpm, "style": job["style"], "seed": job["seed"], "synth_rev": job["synth_rev"], "seconds": round(seconds, 3), "timbre": {k: (list(v) if isinstance(v, tuple) else v) for k, v in vars(timbre).items()}}
     return meta, labels, out
 
 
@@ -144,8 +144,8 @@ def main():
     ap.add_argument("--picked-legato", action="store_true", help="only legato-bearing takes, played picked (T1's hard negatives)")
     ap.add_argument("--legato", action="store_true", help="only legato-bearing takes, played as written")
     ap.add_argument("--soft-finger", action="store_true", help="hammer-ons and pull-offs with a fingertip's dark attack (synth.SOFT)")
-    ap.add_argument("--synth-rev", type=int, choices=(1, 2), default=2,
-                    help="synth.render_strings rev: 1 renders a slide's start note as a hammer-on (every set before synth-v3, card #140); 2 picks it")
+    ap.add_argument("--synth-rev", type=int, choices=(1, 2, 3), default=3,
+                    help="synth.render_strings rev (card #140): 1 every set before synth-v3; 2 picks a slide's start; 3 also slides a slid-to note")
     a = ap.parse_args()
     jobs = (picked_legato_jobs if a.picked_legato else legato_jobs if a.legato else jobs_of)(a.seed, a.variants, a.drills)
     for job in jobs:
@@ -167,7 +167,7 @@ def main():
             if i % 200 == 0:
                 print(f"{i}/{len(jobs)} takes, {w.offset / store.RATE / 3600:.2f} h, {time.time() - t0:.0f} s", flush=True)
     m = w.close({"name": a.name, "source": "synth", "licence": "own", "seed": a.seed, "picked_legato": a.picked_legato, "legato": a.legato, "soft_finger": a.soft_finger, "soft": gs.SOFT if a.soft_finger else None, "synth_rev": a.synth_rev, "variants": a.variants, "drills": a.drills,
-                 "renderer": "tools/ml/factory/synth.py (extended Karplus-Strong), chains.py", "packs": "src/paths/packs/*.json"})
+                 "renderer": "tools/ml/factory/synth.py (extended Karplus-Strong), chains.py", "packs": str(takes.PACKS)})
     print(json.dumps(m))
 
 

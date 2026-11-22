@@ -1,10 +1,15 @@
-"""Card #140: how many notes in a factory set are a slide's START on a still-ringing string (rev 1 of the synth
-rendered them as hammer-ons while their label says picked), and a check that rev 2 changes only those notes.
+"""Card #140: the notes a factory set's synth rev 1 rendered against their label, and a check that a later rev
+changes only those.
 
-    python -m tools.ml.scripts.slide_start_count [--check 20]
+    python -m tools.ml.scripts.slide_start_count [--sets synth-v1,...] [--check 20] [--rev 3]
 
-Rebuilds every job's notes (no audio) for the recipes below; `--check N` renders N affected jobs both ways and
-reports the largest sample difference before the first slide start (0 means nothing else moved).
+Rebuilds every job's notes (no audio) for the recipes below and counts, on a string still ringing:
+  slide starts   a note with its own `slide` mark and no `slide_from` (rev 1: a hammer-on; labelled picked)
+  slid-to picks  a note with `slide_from` and no `slide` mark of its own (rev 1 and 2: a pick; labelled slide)
+`--check N` renders N affected jobs in rev 1 and `--rev`, each string apart (`render_strings(per_string=)`), and
+reports the largest sample difference on the strings with no affected note, and on the affected strings before
+their first affected note (0 means nothing else moved), and that the affected notes did change.
+For synth-v1 set YAMES_PACKS to the packs it was rendered from (`git archive eb1a5e7128 src/paths/packs`).
 """
 from __future__ import annotations
 
@@ -21,8 +26,8 @@ RECIPES = {  # name: (jobs function, seed, variants, drills, soft finger)
 }
 
 
-def slide_starts(notes):
-    out = []
+def affected(notes):
+    starts, slid = [], []
     by = {}
     for n in notes:
         if n.present:
@@ -32,9 +37,13 @@ def slide_starts(notes):
         for k, n in enumerate(mine):
             prev = k > 0 and (mine[k - 1].ring or mine[k - 1].t + mine[k - 1].dur >= n.t - 0.03)
             tech = set(n.tech)
-            if prev and "slide" in tech and n.slide_from is None and not tech & {"hammer", "pull", "tap"}:
-                out.append(n)
-    return out
+            if not prev:
+                continue
+            if "slide" in tech and n.slide_from is None and not tech & {"hammer", "pull", "tap"}:
+                starts.append(n)
+            if n.slide_from is not None and "slide" not in tech:
+                slid.append(n)
+    return starts, slid
 
 
 def build(job, exs):
@@ -52,46 +61,48 @@ def build(job, exs):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", type=int, default=0)
+    ap.add_argument("--rev", type=int, default=3)
     ap.add_argument("--sets", default=",".join(RECIPES))
     a = ap.parse_args()
     exs = takes.load_pack_exercises()
     for name in a.sets.split(","):
         fn, seed, variants, drills, soft = RECIPES[name]
         jobs = fn(seed, variants, drills)
-        hit_jobs, hits, legato_notes, picked_notes, checked, worst = 0, 0, 0, 0, 0, 0.0
+        hit_jobs, n_start, n_slid, checked, worst, moved = 0, 0, 0, 0, 0.0, 0
         for job in jobs:
             job["soft_finger"] = soft
             try:
                 notes, labels, seconds, timbre = build(job, exs)
             except Exception:  # noqa: BLE001  (render.run skips these jobs too)
                 continue
-            ss = slide_starts(notes)
-            legato_notes += sum(1 for l in labels if l.get("legato"))
-            picked_notes += sum(1 for l in labels if l.get("cls") == 0)
-            if ss:
-                hit_jobs += 1
-                hits += len(ss)
-                if checked < a.check:
-                    checked += 1
-                    s = job["seed"] % (1 << 31)
-                    y1 = gs.render_strings(notes, seconds, seed=s, timbre=timbre, rev=1)
-                    y2 = gs.render_strings(notes, seconds, seed=s, timbre=timbre, rev=2)
-                    # each string separately: before its first slide start the string must not move
-                    for st in {n.string for n in ss}:
-                        t0 = min(n.t for n in ss if n.string == st)
-                        only = [gs.Note(**{**vars(n), "present": n.present and n.string == st}) for n in notes]
-                        z1 = gs.render_strings(only, seconds, seed=s, timbre=timbre, rev=1)
-                        z2 = gs.render_strings(only, seconds, seed=s, timbre=timbre, rev=2)
-                        i0 = int(round(t0 * gs.SR))
-                        worst = max(worst, float(np.max(np.abs(z1[:i0] - z2[:i0]))) if i0 else 0.0)
-                    others = [gs.Note(**{**vars(n), "present": n.present and n.string not in {m.string for m in ss}}) for n in notes]
-                    if any(n.present for n in others):
-                        d = np.max(np.abs(gs.render_strings(others, seconds, seed=s, timbre=timbre, rev=1) - gs.render_strings(others, seconds, seed=s, timbre=timbre, rev=2)))
-                        worst = max(worst, float(d))
-                    assert np.max(np.abs(y1 - y2)) > 0
-        print(f"{name}: {len(jobs)} jobs, {hit_jobs} with a slide start ({100 * hit_jobs / len(jobs):.1f}%), {hits} slide-start notes "
-              f"(labelled picked) against {picked_notes} picked and {legato_notes} legato labels"
-              + (f"; rev 1 vs 2 on {checked} jobs: largest change elsewhere {worst:.2e}" if checked else ""), flush=True)
+            starts, slid = affected(notes)
+            if a.rev < 3:
+                slid = []
+            hit = starts + slid
+            if not hit:
+                continue
+            hit_jobs += 1
+            n_start += len(starts)
+            n_slid += len(slid)
+            if checked < a.check:
+                checked += 1
+                s = job["seed"] % (1 << 31)
+                p1, p2 = {}, {}
+                gs.render_strings(notes, seconds, seed=s, timbre=timbre, rev=1, per_string=p1)
+                gs.render_strings(notes, seconds, seed=s, timbre=timbre, rev=a.rev, per_string=p2)
+                first = {}
+                for n in hit:
+                    first[n.string] = min(first.get(n.string, 1e9), n.t)
+                for st in p1:
+                    i0 = len(p1[st]) if st not in first else int(round(first[st] * gs.SR))
+                    if st == 0:  # the clicks: a later pick's click is new, everything before the first hit the same
+                        i0 = int(round(min(first.values()) * gs.SR))
+                    worst = max(worst, float(np.max(np.abs(p1[st][:i0] - p2[st][:i0]))) if i0 else 0.0)
+                    if st in first and np.max(np.abs(p1[st] - p2[st])) > 0:
+                        moved += 1
+        print(f"{name}: {len(jobs)} jobs, {hit_jobs} affected, {n_start} slide starts (labelled picked), {n_slid} slid-to notes rendered "
+              f"as picks (labelled slide)" + (f"; rev 1 vs {a.rev} on {checked} jobs: largest change on other strings or before the first "
+                                                 f"affected note {worst:.2e}, affected strings that changed {moved}" if checked else ""), flush=True)
 
 
 if __name__ == "__main__":
