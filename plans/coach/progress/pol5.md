@@ -29,3 +29,15 @@ Gates (DGX queue): tsc `coach-pol5-tsc1` 0; vitest 8 files `coach-pol5-vt1` 232 
 | 6. pg1 LOW 3 | not touched (as told) | - | - |
 
 Gates: tsc `coach-pol5-tsc4` 0; vitest `coach-pol5-vt2` (7 files, 988), `coach-pol5-vt3` (9 files, 249), `coach-pol5-vt4` (4 files, 140); layout `companion reminder today-line paths-prereq` `coach-pol5-layout1` 96 passed.
+
+## pol5b (review 2, `/tmp/coach-orch/s10/pol5-review2.md`)
+
+| Finding | State | Where | Test |
+|---|---|---|---|
+| 1 MEDIUM: `Jam loaded:` by index across two lists filtered apart | done | `model.ts` `choiceFactsFrom` takes `jamNames` (Map id -> name); `askModelTurn.ts` builds it from one `host.jams()` read (`once`, `namesById`), replacing `ids()`. A saved jam with an unusable name keeps the stage's name, as before pol5. The rendered `jams:` list and every other line are unchanged; `evalWorld.ts` / `evalRun.ts` untouched | `model.test.ts` "an unnamed jam earlier in the library…"; `askModelTurn.test.ts` "Jam loaded names the loaded jam's own library entry, past an unnamed jam" (fails on the old code: stage name) |
+| 2 LOW: the two suppressions of the late receipt | done (tests) | - | `finisherRemove.late.test.ts` "Today left after the hold…", "a new press after the hold…" |
+| 3 LOW: a late Undo is silent | done | `finisherRemove.ts` `pressRemoveUndo` passes `late`: an "undone" landing after the bound says `undoMakeFinisher`, under the trip's same four conditions; nothing late for other outcomes | `finisherRemove.late.test.ts` "a late Undo" (two tests) |
+| 4 LOW: a toggle adopting another caller's arm | done | `ipc.ts` `armThisTask`: set by a held `armCountIn`, cleared by a microtask; `togglePlayback` takes an arm (its own, or the one between two toggles) only if it is `armThisTask`. Only on the held path; nothing per-beat | `ipc.hearGate.test.ts` three "LOW 4 (pol5b)" tests (separate-task Plays still merge; a runner's arm before or between two toggles is sent) |
+| 5 LOW: suggestion width only at 1160 / 360 | done (test; no CSS change needed) | `companion.spec.ts` "the Path suggestion at 2000, its edges with the grid" (2000 x 1124, the suite's widest) | passes |
+
+Gates: tsc `coach-pol5b-tsc` 0; vitest `coach-pol5b-vitest` (8 files, 159 passed: model, choicePrompt, choicePrompt.namedBy, askModelTurn, finisherRemove.late, useSessionRun.finisherRemove, useSessionRun.hearHold, ipc.hearGate); layout `coach-pol5b-companion` 21 passed.
