@@ -22,6 +22,8 @@
  * praise, another language) is refused by the list-and-shape checks before it.
  */
 import { bannedClaimsIn } from "../paths/honesty";
+import { PERSON_PREFIXES, PERSON_WORDS, QUESTION_OPENERS } from "./ask/proseGrammar";
+import { PROSE_VOCABULARY } from "./proseVocabulary";
 
 export type ProseVerdict = { ok: true; text: string } | { ok: false; why: ProseRejection };
 
@@ -40,7 +42,13 @@ export type ProseRejection =
   | "medical"
   | "praise"
   | "shape"
-  | "tooLong";
+  | "tooLong"
+  /** c3cd: a first- or second-person word (the prose grammar cannot write one). */
+  | "person"
+  /** c3cd: a sentence that opens with a question word or an auxiliary. */
+  | "question"
+  /** c3cd: a word that is not on the allow-list (`proseVocabulary.ts`). */
+  | "vocabulary";
 
 /** The most sentences shown (the prose prompt asks for at most three). */
 export const PROSE_MAX_SENTENCES = 3;
@@ -56,7 +64,7 @@ const DIGIT = /\p{N}/u;
  * failure): cardinals, ordinals, multiples and the units a number would carry.
  */
 const NUMBER_WORD =
-  /\b(?:zero|one|ones|two|twos|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|hundreds|thousand|thousands|million|millions|first|firstly|second|secondly|seconds|third|thirds|thirdly|fourth|fourths|fifth|fifths|sixth|sixths|seventh|sevenths|eighth|eighths|ninth|ninths|tenth|tenths|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|sixteenths|twentieth|thirtieth|hundredth|thousandth|twice|thrice|half|halves|halve|halved|quarter|quarters|double|doubles|doubled|doubling|triple|triples|tripled|triplet|triplets|dozen|dozens|couple|pair|pairs|bpm|percent|per ?cent|hz|hertz|cents|ms|milliseconds?)\b|%/i;
+  /\b(?:once|single|singles|singly|ones|twos|threes|fours|fives|sixes|sevens|eights|nines|tens|elevens|twelves|teens|twenties|thirties|forties|fifties|sixties|seventies|eighties|nineties|\w+fold|quadrupl\w*|quintupl\w*|sextupl\w*|septupl\w*|tuplets?|duplets?|quavers?|semiquavers?|demisemiquavers?|crotchets?|minims?|semibreves?|breves?|count|counts|counted|counting|recount\w*|numbers?|duets?|trios?|quartets?|quintets?|zero|one|ones|two|twos|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|hundreds|thousand|thousands|million|millions|first|firstly|second|secondly|seconds|third|thirds|thirdly|fourth|fourths|fifth|fifths|sixth|sixths|seventh|sevenths|eighth|eighths|ninth|ninths|tenth|tenths|eleventh|twelfth|thirteenth|fourteenth|fifteenth|sixteenth|sixteenths|twentieth|thirtieth|hundredth|thousandth|twice|thrice|half|halves|halve|halved|quarter|quarters|double|doubles|doubled|doubling|triple|triples|tripled|triplet|triplets|dozen|dozens|couple|pair|pairs|bpm|percent|per ?cent|hz|hertz|cents|ms|milliseconds?)\b|%/i;
 
 /** A Roman-numeral degree ("the IV chord"). "I" alone is the pronoun. */
 const ROMAN = /(?<![\p{L}])(?:II|III|IV|V|VI|VII|ii|iii|iv|vi|vii)(?![\p{L}])/u;
@@ -135,7 +143,7 @@ const ADJECTIVE_AFTER_A = new Set(["sharp", "flat", "key", "position", "shape", 
 const NOT_AFTER_ARTICLE = new Set(["and", "or", "then", "is", "was", "to", "in", "on", "at", "with", "for", "of", "works", "sounds", "feels", "has", "makes", "gives", "would", "will", "can", "could", "should", "might", "may", "fits", "comes", "goes"]);
 
 /** A letter A-G with an optional accidental, and a chord quality or a slash bass (in either case: "Em", "em", "Bb", "bb"). */
-const NOTE_LOWER = /^[a-g](?:[#♯♭b]|m|maj|min|dim|aug|sus)?$/;
+const NOTE_LOWER = /^[a-g](?:[#♯♭b])?(?:m|maj|min|dim|aug|sus)?$/;
 const NOTE_UPPER = /^[A-G](?:[#♯♭b])?(?:maj|min|m|M|dim|aug|sus|add|°|ø|\+)?(?:\/[A-G][#♯♭b]?)?$/u;
 /** "Cs and Gs": a plural note. "As" is the word, unless mid-sentence. */
 const NOTE_PLURAL = /^[A-G]s$/;
@@ -217,7 +225,7 @@ const THE_BAR = /\b(?:the|that|this|a|your|high|low)\s+bar\b|\bbar\s+(?:is|was|s
 
 /** Any form of tune / tuning, and the words next to it (owner decision 9: the app has no tuner). */
 const TUNING =
-  /\b(?:de|re|mis)?tun(?:e|es|ed|ing|ings|er|ers|eful)\b|\bintonation\b|\bpitch(?:es|ed|y)?\b|\b(?:is|are|was|were|go|goes|went|gone|sounds?|sounding|slightly|bit|little|too|gone)\s+(?:sharp|flat)\b/i;
+  /\b(?:de|re|mis)?tun(?:e|es|ed|ing|ings|er|ers|eful)\b|\bintonation\b|\bpitch(?:es|ed|y)?\b|\bpegs?\b|\bmachine\s+heads?\b|\b(?:right|correct|proper|wrong)\s+notes?\b|\b(?:sounds?|sounding|ring|rings)\s+(?:higher|lower|right|wrong|off|true|sour|bright(?:er)?)\b|\b(?:tight|slack)\w*\s+(?:the\s+|each\s+|a\s+)?strings?\b|\bstrings?\s+(?:a\s+)?(?:\w+\s+)?(?:tight|tighter|slack|higher|lower)\b|\b(?:higher|lower)\s+strings?\b|\bagainst\s+each\s+other\b|\bharmonics?\b|\bfrequenc\w+\b|\b(?:is|are|was|were|go|goes|went|gone|sounds?|sounding|slightly|bit|little|too|gone)\s+(?:sharp|flat)\b/i;
 
 /**
  * A claim about the player: what they did, how they sound or are doing.
@@ -233,6 +241,16 @@ const ABOUT_PLAYER: readonly RegExp[] = [
   /\b(?:it|that)\s+(?:sounds|looks|seems)\s+like\s+you\b/i,
   /\b(?:sounds|looks|seems)\s+like\s+you\b/i,
   /\bI\s+(?:noticed|heard|saw|can tell|could tell|see|hear|think|know|remember)\b/i,
+  // c3cd (re-read HIGH-2, HIGH-3): "it sounds as though", "I've noticed", "common for you".
+  /\b(?:sounds?|looks?|seems?|feels?)\s+(?:like|as\s+(?:if|though))\b/i,
+  /\bI(?:'ve|'m|'d)?\s+(?:noticed|noticing|heard|hearing|saw|seeing|see|hear|can tell|could tell)\b/i,
+  /\b(?:common|typical|normal|usual|natural|hard|easy)\s+for\s+you\b/i,
+  // c3cd: a performance in the third person ("this take", "this playing rushes", "the timing drifts late").
+  /\b(?:this|that|the|these|those)\s+(?:take|takes|performance|recording|attempt|run|playing|rendition)\b/i,
+  /\b(?:here|there)\s*[,.]/i,
+  /\b(?:timing|tempo|playing|rhythm|groove|notes?|hands?|fingers?|picking|strumming|beat|line|fills?|phrasing|part)\s+(?:drifts|drifted|lands|landed|falls|fell|lags|lagged|rushes|rushed|drags|dragged|sags|sagged|sits|sat|slips|slipped|wanders|wandered|creeps|crept|tends|wobbles|wobbled|speeds\s+up|sped|slows\s+down|slowed|settles|settled)\b/i,
+  /\b(?:notes?|beats?|hands?|fingers?|timing|chords?|changes?)\s+(?:land|fall|drift|lag|rush|drag|sag|wander|creep|come)\s+(?:in\s+)?(?:late|early|behind|ahead|off|too)\b/i,
+  /\b(?:late|early|behind|ahead|rushed|dragged|uneven|sloppy|off)\s+(?:here|there|again|today|throughout|in\s+places)\b/i,
   /\b(?:well done|great job|good job|nice work|you've got this)\b/i,
   // c3cb: the habitual present and what the answer would be built on.
   /\b(?:based on|judging by|from what)\b/i,
@@ -291,18 +309,18 @@ export function speaksOfPlayer(text: string): boolean {
  * "Tap Start" can only come as "tap start": the verbs are what is read.
  */
 const ABOUT_APP =
-  /\b(?:yames|the app|this app|app's|apps?\b|settings?|menu|menus|buttons?|screens?|tabs?|icons?|toggle|slider|window|page|panel|drawer|notebook|paths?|press(?:es|ing)?\s+(?:play|start|stop|record|pause|save|enter|space|it\b|the button|a button)|hit\s+(?:play|start|stop|record|pause))\b/i;
+  /\b(?:yames|the app|this app|app's|apps?\b|settings?|menu|menus|buttons?|screens?|tabs?|icons?|toggle|slider|window|page|panel|drawer|notebook|paths?|built[- ]in|features?|modes?|enable\w*|disable\w*|turn\s+(?:on|off)|switch\s+(?:on|off)|trainer|count[- ]in|drill|drills|(?:each|every|next|another|last|first|new)\s+takes?|record\s+button|scores?|grades?|grading|graded|marks?|passing|pass|level|levels|points|streaks?|threshold|press(?:es|ing)?\s+(?:play|start|stop|record|pause|save|enter|space|it\b|the button|a button)|hit\s+(?:play|start|stop|record|pause))\b/i;
 /** "tap" and "click" as verbs: "tap your foot" and "the click" (the metronome's sound) stay. */
 const TAP = /\btap(?:s|ped|ping)?\b(?!\s+(?:your|the)\s+(?:foot|feet|toes?)\b)/i;
 const CLICK = /(?<!\b(?:the|a|each|every|metronome|metronome's)\s+)\bclick(?:s|ed|ing)?\b/i;
 
 /** Medicine beyond the fixed pain sentence (review M1): the guard runs `PAIN` over the answer too. */
 const MEDICAL =
-  /\b(?:ibuprofen|paracetamol|acetaminophen|aspirin|naproxen|painkillers?|medication|medicine|medicines|pills?|tablets?|cream|ointment|ice|icing|heat pack|heating pad|compress|brace|splint|doctor|doctors|physio|physiotherapist|physiotherapy|physical therapist|therapist|physician|surgeon|clinic|hospital|diagnos\w*|inflammation|anti-inflammatory)\b/i;
+  /\b(?:ibuprofen|paracetamol|acetaminophen|aspirin|naproxen|painkillers?|medication|medicine|medicines|pills?|tablets?|cream|ointment|ice|icing|heat pack|heating pad|compress|brace|splint|doctor|doctors|physio|physiotherapist|physiotherapy|physical therapist|therapist|physician|surgeon|clinic|hospital|diagnos\w*|inflammation|anti[- ]?inflammator\w*|inflammator\w*|specialists?|massage\w*|therap\w*|treat|treats|treated|treating|treatment\w*|heal|heals|healing|healed|recover\w*|injur\w*|sore|soreness|strain\w*|tendons?|ligaments?|nerves?|joints?|tunnel|symptoms?|checked\s+out|get\s+it\s+checked|medical\w*|health\w*|bones?|spine)\b/i;
 
 /** Praise and filler openers (review M1): the coach states, it does not cheer. */
 const PRAISE =
-  /\b(?:great|good|excellent|nice|fantastic|wonderful|awesome|interesting|amazing)\s+(?:question|job|work|point|choice)\b|\bkeep up the good work\b|\bawesome\b|^(?:sure|certainly|absolutely|of course)\b|^(?:great|good|nice|excellent)\s*[,!.]/i;
+  /\b(?:great|good|excellent|nice|fantastic|wonderful|awesome|interesting|amazing|strong|solid|real|terrific|beautiful|lovely)\s+(?:question|job|work|point|choice|thinking|idea|instinct|habit|plan|effort|progress|performance|playing|attempt)\b|\bkeep up the good work\b|\bkeep it up\b|\bwell (?:done|deserved|played)\b|\bnicely\s+done\b|\b(?:awesome|bravo|brilliant|excellent|wonderful|fantastic|amazing|superb|impressive|congratulations|congrats|proud|perfect|perfectly|beautiful|beautifully|lovely)\b|^(?:sure|certainly|absolutely|of course)\b|^(?:great|good|nice|excellent)\s*[,!.]/i;
 
 /** A link without a scheme ("justinguitar.com"), or one spelt out. */
 const LINK = /\b[\w-]+\.(?:com|org|net|io|co|edu|uk|de|gov|tv|me|app|dev|fm|info)\b|\bdot com\b/i;
@@ -312,7 +330,10 @@ const LINK = /\b[\w-]+\.(?:com|org|net|io|co|edu|uk|de|gov|tv|me|app|dev|fm|info
  * mano."): any common function word of es / fr / de / it / pt, or, over four
  * words, fewer than one word in eight from English's function words.
  */
-const FOREIGN_WORDS = new Set(["y", "el", "los", "las", "del", "con", "para", "und", "der", "das", "ist", "nicht", "mit", "le", "les", "et", "est", "une", "des", "il", "che", "non", "per", "não", "uma", "com", "een", "het", "niet", "en", "och", "och", "ich", "je", "tu", "vous", "du", "lo", "muy", "pero"]);
+const FOREIGN_WORDS = new Set(["y", "el", "los", "las", "del", "con", "para", "und", "der", "das", "ist", "nicht", "mit", "le", "les", "et", "est", "une", "des", "il", "che", "non", "per", "não", "uma", "com", "een", "het", "niet", "en", "och", "och", "ich", "je", "tu", "vous", "du", "lo", "muy", "pero",
+  // c3cd (re-read MEDIUM-5): Portuguese and more Spanish, French, German, Italian.
+  "bem", "mais", "muito", "sempre", "seu", "sua", "nao", "voce", "mao", "mano", "devagar", "despacio", "lento", "lenta", "bien", "cada",
+  "calma", "pratica", "practica", "toca", "toque", "dich", "auf", "den", "dem", "langsam", "lentement", "doucement", "piano", "subir", "antes"]);
 const ENGLISH_FUNCTION_WORDS = new Set([
   "the", "a", "an", "and", "or", "but", "to", "of", "in", "on", "at", "for", "with", "by", "from", "as", "is", "are", "be",
   "it", "its", "it's", "this", "that", "these", "those", "you", "your", "yours", "yourself", "i", "it", "not", "no", "so",
@@ -370,10 +391,88 @@ export function sentencesOf(text: string): string[] {
   return out;
 }
 
+/** c3cd: first and second person, as whole words or the stem of a contraction or compound; "let's" is "let us". */
+const PERSON_SET = new Set([...PERSON_WORDS, "i", "u", "let's", "lets'", "y'all", "yall"]);
+
+function lowerWords(text: string): string[] {
+  return text.toLowerCase().replace(/’/g, "'").split(/[^a-z']+/).filter(Boolean);
+}
+
+export function speaksInPerson(text: string): boolean {
+  for (const w of lowerWords(text)) {
+    if (PERSON_SET.has(w)) return true;
+    // The grammar writes no word that starts with these at all ("yourmind").
+    if (PERSON_PREFIXES.some((p) => w.startsWith(p))) return true;
+    const stem = w.split("'")[0];
+    if (stem && PERSON_SET.has(stem)) return true;
+  }
+  return false;
+}
+
+/** c3cd: a sentence that opens with a question word or an auxiliary (or its contraction): a question, with or without "?". */
+const OPENER_SET = new Set(QUESTION_OPENERS);
+export function opensAsQuestion(text: string): boolean {
+  for (const s of sentencesOf(text)) {
+    const first = lowerWords(s)[0];
+    if (!first) continue;
+    if (OPENER_SET.has(first) || OPENER_SET.has(first.split("'")[0])) return true;
+  }
+  return false;
+}
+
+/**
+ * c3cd: which deny list a single word is on, or null: the vocabulary's test
+ * runs every word on the allow-list through it, so no number, note, tuning,
+ * app, medical, praise or person word can be on the list.
+ */
+export function deniedWord(word: string): ProseRejection | null {
+  const w = word.toLowerCase();
+  // The article is read in context by `namesANote`; "sure" is refused only as an opener ("make sure" is advice).
+  if (w === "a" || w === "sure") return null;
+  if (NUMBER_WORD.test(w) || ROMAN_SHAPED.test(w)) return "numberWord";
+  if (NOTE_LOWER.test(w) || SOLFEGE.test(w) || w === "am") return "noteName";
+  if (TUNING.test(w)) return "tuning";
+  if (/^(?:bar|bars)$/.test(w)) return "theBar";
+  if (ABOUT_APP.test(w) || TAP.test(w) || CLICK.test(w)) return "aboutApp";
+  if (PAIN.test(w) || MEDICAL.test(w)) return "medical";
+  if (PRAISE.test(w)) return "praise";
+  if (FOREIGN_WORDS.has(w)) return "notEnglish";
+  if (PERSON_SET.has(w) || PERSON_SET.has(w.split("'")[0]) || PERSON_PREFIXES.some((p) => w.startsWith(p))) return "person";
+  return null;
+}
+
+/**
+ * c3cd: the words of `text` that are not on the allow-list, in order, each
+ * once. A word is lowercased and cut at hyphens; each part must be on the
+ * list as written (inflections are explicit there), or be a word on the list
+ * plus a possessive "'s". Nothing is derived from a stem.
+ */
+export function wordsOffList(text: string): string[] {
+  const off: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of text.replace(/’/g, "'").split(/[\s,.;:!?…"()]+/)) {
+    if (!raw) continue;
+    for (const part of raw.toLowerCase().split("-")) {
+      if (!part) continue;
+      const ok = PROSE_VOCABULARY.has(part) || (part.endsWith("'s") && PROSE_VOCABULARY.has(part.slice(0, -2)));
+      if (!ok && !seen.has(part)) {
+        seen.add(part);
+        off.push(part);
+      }
+    }
+  }
+  return off;
+}
+
 /**
  * Whether `text`, a prose answer the model finished (`answered`; a
  * `truncated` one never comes here), may be shown as general advice; and the
  * text to show: its first three whole sentences.
+ *
+ * c3cd: the deny checks below come first because their reasons say what was
+ * wrong; then the person and question checks the grammar already holds; then
+ * the allow-list, which is the line that closes it: any word not on it
+ * refuses the answer, whatever the lists before it missed.
  */
 export function proseOk(text: string | null | undefined): ProseVerdict {
   const said = (text ?? "").replace(/’/g, "'").replace(/\s+/g, " ").trim();
@@ -393,8 +492,12 @@ export function proseOk(text: string | null | undefined): ProseVerdict {
   if (PAIN.test(said) || MEDICAL.test(said)) return { ok: false, why: "medical" };
   if (PRAISE.test(said)) return { ok: false, why: "praise" };
   if (notEnglishWords(said)) return { ok: false, why: "notEnglish" };
-  // Last, the grammar's own shape (leg c3cb): nothing the prose grammar could not have written is shown.
+  // The grammar's own shape (leg c3cb): nothing the prose grammar could not have written is shown.
   if (/[\r\n]/.test((text ?? "").trim()) || !proseShapeOk(said)) return { ok: false, why: "shape" };
+  // c3cd: what the grammar also holds (no person, no question opener), then the allow-list, last.
+  if (speaksInPerson(said)) return { ok: false, why: "person" };
+  if (opensAsQuestion(said)) return { ok: false, why: "question" };
+  if (wordsOffList(said).length > 0) return { ok: false, why: "vocabulary" };
   return { ok: true, text: said };
 }
 
