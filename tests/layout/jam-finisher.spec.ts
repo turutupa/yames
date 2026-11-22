@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openShot, insideViewport, noSidewaysScroll, settleAnimations, notHitTestable } from "./fits";
+import { openShot, insideViewport, noSidewaysScroll, settleAnimations, notHitTestable, MOBILE_URL } from "./fits";
 
 /**
  * "Make this my finisher" (leg c5a1b): the accent-tonal button under Jam's
@@ -148,3 +148,94 @@ for (const lng of ["en", "de"] as const) {
     await shot(page, `ember-today-finisher-short-noslot-${lng}`);
   });
 }
+
+/**
+ * fin1: "Remove from today" on today's finisher's row. One press: the plan is
+ * the planner's own again and the receipt says so, with Undo, inside the
+ * window; Undo: the row is back.
+ */
+async function removeAndUndo(page: Page, lng: string, size: { width: number; height: number }, name: string) {
+  const plan = page.locator('[data-testid="today-plan"]');
+  await expect(plan).toHaveCount(1);
+  const finisherRow = plan.locator('.session-plan-item[data-role="finisher"]');
+  await expect(finisherRow).toHaveCount(1);
+  const remove = plan.locator('[data-testid^="today-finisher-remove-"]');
+  await expect(remove).toHaveCount(1);
+  if (lng === "en") await expect(remove).toHaveText("Remove from today");
+  await remove.scrollIntoViewIfNeeded();
+  await settleAnimations(page);
+  await insideViewport(page, '[data-testid^="today-finisher-remove-"]', `Remove from today (${name})`, size);
+  expect(await notHitTestable(page, '[data-testid^="today-finisher-remove-"]')).toEqual([]);
+  // Beside the row, inside the plan's column, and the row's words are not cut by it.
+  const fit = await remove.evaluate((el) => {
+    const b = el.getBoundingClientRect();
+    const li = el.closest("li")!.getBoundingClientRect();
+    const title = el.closest("li")!.querySelector(".session-plan-title")!;
+    return { left: b.left, right: b.right, liLeft: li.left, liRight: li.right, titleCut: title.scrollWidth > title.clientWidth + 1 };
+  });
+  expect(fit.left).toBeGreaterThanOrEqual(fit.liLeft - 0.5);
+  expect(fit.right).toBeLessThanOrEqual(fit.liRight + 0.5);
+  expect(fit.titleCut).toBe(false);
+  await noSidewaysScroll(page, `Today's finisher with Remove (${name})`);
+  await shot(page, `ember-today-finisher-remove-${name}`);
+
+  await remove.click();
+  const receipt = page.getByTestId("today-finisher-removed");
+  await expect(receipt).toBeVisible();
+  if (lng === "en") await expect(receipt).toContainText("Removed Slow blues in A from today's Session. The jam itself is kept.");
+  await expect(receipt).not.toContainText(/delet|lösch/i);
+  // The plan is the planner's own again: no finisher row.
+  await expect(finisherRow).toHaveCount(0);
+  const undo = page.getByTestId("today-finisher-remove-undo");
+  await expect(undo).toBeVisible();
+  await receipt.scrollIntoViewIfNeeded();
+  await settleAnimations(page);
+  await insideViewport(page, "[data-testid=today-finisher-removed]", `the receipt (${name})`, size);
+  expect(await notHitTestable(page, "[data-testid=today-finisher-remove-undo]")).toEqual([]);
+  await noSidewaysScroll(page, `the receipt (${name})`);
+  await shot(page, `ember-today-finisher-removed-${name}`);
+
+  await undo.click();
+  await expect(finisherRow).toHaveCount(1);
+  await expect(undo).toHaveCount(0);
+  await expect(plan.locator('[data-testid^="today-finisher-remove-"]')).toHaveCount(1);
+  await finisherRow.scrollIntoViewIfNeeded();
+  await settleAnimations(page);
+  await noSidewaysScroll(page, `after Undo (${name})`);
+  await shot(page, `ember-today-finisher-undone-${name}`);
+}
+
+for (const lng of ["en", "de"] as const) {
+  test(`Today's finisher: Remove from today, its receipt with Undo, and Undo (${lng}, 1440)`, async ({ page }) => {
+    await openShot(page, "today-finisher", SIZES["1440"], "ember", { lng });
+    await removeAndUndo(page, lng, SIZES["1440"], `${lng}-1440`);
+  });
+
+  test(`Today's finisher stored with no place in the plan: Remove beside the note (${lng})`, async ({ page }) => {
+    await openShot(page, "today-finisher-short", SIZES["1440"], "ember", { lng });
+    const note = page.getByTestId("today-finisher-left-out");
+    const remove = page.getByTestId("today-finisher-remove-note");
+    await expect(remove).toBeVisible();
+    await note.scrollIntoViewIfNeeded();
+    await settleAnimations(page);
+    await insideViewport(page, "[data-testid=today-finisher-remove-note]", `Remove beside the note (${lng})`, SIZES["1440"]);
+    await remove.click();
+    await expect(note).toHaveCount(0);
+    await expect(page.getByTestId("today-finisher-removed")).toBeVisible();
+    await page.getByTestId("today-finisher-remove-undo").click();
+    await expect(page.getByTestId("today-finisher-left-out")).toHaveCount(1);
+    await settleAnimations(page);
+    await shot(page, `ember-today-finisher-short-undone-${lng}`);
+  });
+}
+
+test.describe("Today's finisher on a phone", () => {
+  test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
+  for (const lng of ["en", "de"] as const) {
+    test(`Remove from today, its receipt with Undo, and Undo at 360x800 (${lng})`, async ({ page }) => {
+      const size = { width: 360, height: 800 };
+      await openShot(page, "phone-today-finisher", size, "ember", { lng });
+      await removeAndUndo(page, lng, size, `${lng}-phone`);
+    });
+  }
+});

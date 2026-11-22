@@ -131,6 +131,9 @@
       "chosenUnbuilt_other": "{{count}} exercises you added for today can't be built any more, so they're left out.",
       "finisherShort": "{{jam}}, today's finisher, comes at {{slot}} minutes: choose {{slot}} to play it.",
       "finisherNoSlot": "{{jam}}, today's finisher, isn't in this plan: a finisher takes the band's place at the end, never a review, a tempo push or an exercise you added.",
+      "finisherRemove": "Remove from today",
+      "finisherRemoveLabel": "Remove {{jam}} from today's Session. The jam itself is kept.",
+      "finisherRemoved": "Removed {{jam}} from today's Session. The jam itself is kept.",
       "reason": {
         "firstEver": "Your first one. Sit right on the click; speed comes later.",
         "newExercise": "New to you. Take it slow and keep it clean.",

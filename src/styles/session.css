@@ -5790,6 +5790,42 @@ button.session-input-chip:hover {
 .session-plan-swapped {
   color: var(--l-ink);
 }
+/* fin1: today's finisher's "Remove from today", in Swap's cell. Words, no
+   icon (a cross or a bin would read as deleting the jam), and the words stay
+   on a phone too, where Swap is its icon alone; they wrap inside the cell. */
+.session-page .session-swap-btn.session-remove-btn {
+  width: auto;
+  min-width: 48px;
+  max-width: 88px;
+  padding: 4px 8px;
+}
+.session-remove-btn .session-swap-btn-word {
+  display: block;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+  line-height: 1.15;
+}
+.session-page .session-swap-btn.session-remove-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+/* The same words beside the note when the finisher has no place in the plan,
+   and Undo in the receipt: quiet links, a finger's height. */
+.session-page .session-footnote .session-link {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13.5px;
+  min-height: 40px;
+  padding: 4px 2px;
+  cursor: pointer;
+}
+@media (max-width: 480px), (pointer: coarse) {
+  .session-page .session-footnote .session-link {
+    min-height: 44px;
+  }
+}
 
 /* The menu: fixed to the window so the plan's own scroll cannot clip it. */
 .session-page .session-swap-menu {
