@@ -23,6 +23,35 @@ nothing that changes the app landed: say so, no rebuild.
 - `tests/e2e/probe.sh`'s GPU leg uses passwordless sudo: **not to be run again**; a thing to fix in
   the script (make the GPU leg refuse instead of calling sudo).
 
+## State (04:30; newer than the 04:20 section below where they differ)
+
+**Gates on e510a24e so far:** DGX tsc, vitest 53,283 passed / 10 skipped, build: PASS
+(`coach-s10-gates-e510`); `smooth.spec.ts` 18 passed (`coach-s10-smooth-e510`); `test:detect`
+PASS (`coach-s10-detect-e510`: test:rust 1,308; rust:detect 1,312; bench 15; grading 29; pitch 8;
+dsp 1; highbpm 3; detect:check 1,653 gated metrics, 0 worse, 0 better, 0 missing); RTX shard 1: 398 passed, 1 failed = `grading.spec.ts:190`, one of
+the five known Windows-only ones; shards 2 to 4 queued (about 20 minutes each).
+
+**Nothing is merged yet beyond relay-revamp** (no merge into the main checkout while
+`coach-s10-detect-e510` runs there). Ready or nearly:
+
+| Leg | Branch / head | State | Next |
+|---|---|---|---|
+| win2 | `coach-win2` 1d14d097 (code 8a29789d) | done; DGX: tsc, 181 layout tests of the five specs, 80 of the other contrast specs. Ivory's `--accent-ink-on-tint` #624706 → #5e4405 (the one app change); four specs made true for both machines; `rtx-gate.ps1` resolves a sha with `& git.exe` | RTX jobs queued behind the shards: `coach-s10-rtx-tools` (the fixed scripts copied), `coach-rtx-1d14d097-sync` + `-layout` (the five specs), `coach-s10-rtx-selfco` (a gate at e510a24e while HEAD is elsewhere: the self-checkout). All PASS → merge. `progress/win2.md` |
+| c3d3d | `coach-c3d3c` 88d88b07 | LOW A, B, C fixed in `coach.rs`; test:rust 1,309, coach-llm 65; **review: MERGE** (`/tmp/coach-orch/s10/c3d3d-review.md`), three LOW test notes and a NIT sent back to the same agent | `c3d3d-code2` + `c3d3d-review2.diff` → a short re-read (resume the reviewer) → merge (dark: `ROUTER_OFFERED` false) → `gates-rust.sh` |
+| pol5 | `coach-pol5` | items 1 to 3 at 30f9e1a5: **review: MERGE**, four LOW sent to the leg (`pol5-review.md`); items 4 to 6 in progress | `pol5-code2` + `pol5-review2.diff` → reviewer → merge → gates with its layout specs |
+| adv1 | `coach-adv1` 3f2f920a | **done**: 76 English entries in `src/coach/ask/advice/` (`ADVICE_OFFERED = false`), two sonnet reads (adversary: 9 found, 8 fixed; teacher: 17 found, 30 reworded), a fact-check of the seven sentences naming app features (all true: `/tmp/coach-orch/s10/adv1-facts.md`); the orchestrator read all 76 | stays on its branch |
+| adv2 | `coach-adv2` (from adv1) | running: the lookup (the search's BM25, a floor fitted on `fixtures/en.json`), the Ask wiring, the card's true source line (new string, fifteen locales), layout scenes | `adv2-code` → reviewer on `adv2-review.diff` → `adv2-done`; stays on its branch |
+| adv3 | `coach-adv3` (from adv1) | running: fourteen locale files + a second reader each + held-out fixtures per locale | `adv3-done`; then one branch `coach-adv` = adv2 + adv3 merged, gated, **not merged into `coach`** until the owner says yes |
+| rt2 | `coach-rt2` | waits for the LoRA (07:00 to 08:00); b1d's Vulkan eval queued on the RTX behind the shards (`coach-rt2-*`), must be done before 07:00 | `/tmp/coach-orch/s10/rt2-b2d.md`, `rt2-vulkan.md` → merge (results files) → STATUS line |
+
+**Reading of OWNER-UPDATES item 4 (told to the relay at 04:15, no answer needed):** b1d already
+passes the gate in en and zh-CN in the chain, so the router's groundwork is on: c3d3c merged dark,
+then (after the LoRA is scored, for the better of the two) the probe with `--router … --llm-load` on
+a quiet DGX (`progress/c3d3d.md` has the commands), the Vulkan numbers, and the cost of loading it
+beside Standard and Studio. RTX-side groundwork that is not a delivery's waits until after 20:00.
+
+**The relay** is the peer session `paseo-test-bb` (the newer of the two `paseo-test-*`).
+
 ## State (04:20)
 
 - **`coach` = e510a24e**: `relay-revamp` (a3fb8f9b) merged `--no-ff`; the tree is identical to
