@@ -1206,8 +1206,12 @@ function recipeAs(
       for (let back = before(lead, c.fillers); back; back = before(lead, c.fillers)) lead = back;
       if (r.barFrom.some((p) => endsWith(lead, p)) || ordinals.has(q[0])) return null;
       // One bar is the exception to the table's ordinal place: de "1 takt" is the count form for one, and
-      // only for one (review t2dc, L1).
-      if ((bars !== 1 && placeAt(q, c.places.bar)?.start === 0) || placeAt(q, r.barPlace)?.start === 0) return null;
+      // only for one (review t2dc, L1). Only where the place IS the count's words: ja "1小節目" and ko
+      // "1마디째" go on past the unit, and stay a place by this rule, not by an unknown leftover (pol3c,
+      // review pol3a L4).
+      const place = placeAt(q, c.places.bar);
+      const countForm = place !== null && place.end === q.length - barsRest.length;
+      if ((place?.start === 0 && (bars !== 1 || !countForm)) || placeAt(q, r.barPlace)?.start === 0) return null;
       exerciseWord = true;
       q = barsRest;
       continue;

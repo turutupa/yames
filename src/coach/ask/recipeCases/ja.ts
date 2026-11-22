@@ -30,6 +30,8 @@ export const CASES: RecipeCases = {
     "ハ長調のスケール 作って",
     "Aマイナーペンタ 16フレット 作って",
     "Aマイナーペンタ 9小節 作って",
+    // Bar 1 as a place is not one bar (pol3c, review pol3a L4).
+    "Aマイナーペンタ 1小節目 作って",
     "ペンタ 作って",
     "始めて Aマイナーペンタ 8分音符",
     "再生 Aマイナーペンタ 8分音符",

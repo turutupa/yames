@@ -50,6 +50,19 @@ describe("the rootNames override (leg t2d)", () => {
   });
 });
 
+describe("bar 1 as a place is not one bar, by the place rule (pol3c, review pol3a L4)", () => {
+  it("ja 1小節目 / ko 1마디째 stay unread even where their leftover is a filler; the count forms still count", () => {
+    // "目" / "째" made fillers: before the fix the leftover was what refused them, and these read as bars 1.
+    const ja = { ...COMMAND_TABLES.ja, fillers: [...COMMAND_TABLES.ja.fillers, "目"] } as CommandTable;
+    const ko = { ...COMMAND_TABLES.ko, fillers: [...COMMAND_TABLES.ko.fillers, "째"] } as CommandTable;
+    expect(routeCommand("Aマイナーペンタ 1小節目 作って", ja, today)).not.toMatchObject({ kind: "call", call: { args: { bars: 1 } } });
+    expect(routeCommand("A 마이너 펜타토닉 1마디째 만들어줘", ko, today)).not.toMatchObject({ kind: "call", call: { args: { bars: 1 } } });
+    expect(routeCommand("Aマイナーペンタ 1小節 作って", ja, today)).toMatchObject({ kind: "call", call: { args: { bars: 1 } } });
+    expect(routeCommand("A 마이너 펜타토닉 1마디 만들어줘", ko, today)).toMatchObject({ kind: "call", call: { args: { bars: 1 } } });
+    expect(routeCommand("mach a moll pentatonik achtel 1 takt", COMMAND_TABLES.de, today)).toMatchObject({ kind: "call", call: { args: { bars: 1 } } });
+  });
+});
+
 describe("show_scale and show_chord read a language's own note names (review t2d, M2)", () => {
   const scale = (root: string, s: string) => ({ kind: "call", call: { tool: "show_scale", args: { root, scale: s } } });
   const chord = (name: string) => ({ kind: "call", call: { tool: "show_chord", args: { chord: name } } });

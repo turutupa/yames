@@ -1592,9 +1592,10 @@ span.meter-grouping-chip {
    instead of being cut mid-circle by the scroll edge (pol3a, brief item 6;
    tool-coach.spec's beatRowWhole). The gap is inherited by the stage's own
    column (transitions.css), so this is one number for both. Listen off or on,
-   the same: the page does not jump when the coach's row appears. */
+   the same: the page does not jump when the coach's row appears. Not on a
+   phone or a tablet held sideways: their 18 px gap stays (pol3c, review pol3a L2). */
 @media (min-width: 621px) and (max-height: 760px) {
-  .main-content[data-view="beat"] {
+  .main-window:not(.is-mobile) .main-content[data-view="beat"] {
     gap: 12px;
   }
 }
