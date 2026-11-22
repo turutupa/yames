@@ -314,10 +314,19 @@ export const NAMED_SHOWN = 4;
 const NAMED_RUN_WORDS = 14;
 
 type TitleIndex = { titles: string[]; all: string; exactAt: Map<string, number[]>; longest: number };
-/** A list's titles through `normalizeWords`, kept per list (each list is always read with the same `titleOf`). */
-const titleIndexes = new WeakMap<object, TitleIndex>();
+/**
+ * A list's titles through `normalizeWords`, kept per list and per `titleOf`
+ * (pg1 review LOW 5: one list read through two readers gets two indexes).
+ * `namedFacts` passes module-level readers, so its lists are indexed once.
+ */
+const titleIndexes = new WeakMap<object, WeakMap<object, TitleIndex>>();
 function titleIndex<T>(items: readonly T[], titleOf: (item: T) => string): TitleIndex {
-  const known = titleIndexes.get(items);
+  let byReader = titleIndexes.get(items);
+  if (!byReader) {
+    byReader = new WeakMap();
+    titleIndexes.set(items, byReader);
+  }
+  const known = byReader.get(titleOf);
   if (known) return known;
   const titles = items.map((item) => normalizeWords(titleOf(item)));
   const exactAt = new Map<string, number[]>();
@@ -325,7 +334,7 @@ function titleIndex<T>(items: readonly T[], titleOf: (item: T) => string): Title
   // `all` holds each title with its spaces and without (a script without spaces matches either way).
   // `longest` (UTF-16 units): no run with a part longer than every title can be a title or inside `all`.
   const index = { titles, all: [...titles, ...titles.map((t) => t.replace(/ /g, ""))].join("\n"), exactAt, longest: Math.max(0, ...titles.map((t) => t.length)) };
-  titleIndexes.set(items, index);
+  byReader.set(titleOf, index);
   return index;
 }
 const commandWordsOf = new WeakMap<CommandTable, string[]>();
@@ -442,6 +451,10 @@ export function namedHead(question: string): string {
 }
 
 const hitsOf = new WeakMap<readonly PathDoc[], { steps: StepHit[]; exercises: ExerciseHit[]; stepsOn: Map<string, StepHit[]> }>();
+/** `namedFacts`' title readers, one each, so `titleIndex` keeps one index per list. */
+const pathTitle = (p: PathDoc) => p.title;
+const stepTitle = (h: StepHit) => h.step.title;
+const exerciseTitle = (h: ExerciseHit) => h.exercise.title;
 
 /** The three "… these words name" facts (leg pg1). */
 export type NamedFacts = Pick<ChoiceFacts, "named" | "namedSteps" | "namedExercises">;
@@ -468,9 +481,9 @@ export function namedFacts(question: string, paths: readonly PathDoc[], table: C
     hits.stepsOn.set(open.id, stepsOn);
   }
   const typed = namedHead(question);
-  const named = namedBy(typed, paths, (p) => p.title, table).map((p) => p.title);
-  const steps = namedBy(typed, stepsOn ?? hits.steps, (h) => h.step.title, table);
-  const exercises = namedBy(typed, hits.exercises, (h) => h.exercise.title, table);
+  const named = namedBy(typed, paths, pathTitle, table).map((p) => p.title);
+  const steps = namedBy(typed, stepsOn ?? hits.steps, stepTitle, table);
+  const exercises = namedBy(typed, hits.exercises, exerciseTitle, table);
   const label = <H extends { path: PathDoc }>(hits: readonly H[], titleOf: (h: H) => string) =>
     hits.map((h) => (hits.filter((o) => titleOf(o) === titleOf(h)).length > 1 ? `${titleOf(h)} (${h.path.title})` : titleOf(h)));
   return {

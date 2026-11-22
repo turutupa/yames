@@ -66,29 +66,48 @@ export async function setSubdivision(subdivision: Subdivision): Promise<void> {
   return invoke("set_subdivision", { subdivision });
 }
 
+type WaitingCall = { calls: number; epoch: number; merged: boolean };
 /**
  * A toggle still waiting on a "Hear it" preview's hold, and how many calls had
- * been made to wait when it was (pol3b, hear1d review L-a). Null whenever
- * nothing waits, which is always the case with nothing held.
+ * been made to wait when it was (pol3b, hear1d review L-a), with the count-in
+ * arm made just before it, if any. Null whenever nothing waits, which is
+ * always the case with nothing held.
  */
-let waitingToggle: { calls: number; epoch: number; merged: boolean } | null = null;
+let waitingToggle: (WaitingCall & { arm: WaitingCall | null }) | null = null;
+/**
+ * The last count-in arm made to wait (pol3b review L1): a Play that counts in
+ * is an arm and then a toggle, so a second such press is merged as a pair.
+ */
+let waitingArm: WaitingCall | null = null;
 
 export async function togglePlayback(): Promise<void> {
   // A second press while the first still waits on the hold, with nothing else
   // made to wait between them: the two are a Start and a Stop of a transport
   // that has not moved, so neither is sent (no downbeat blip, then silence).
-  // Nothing held: `waitingToggle` is null and this is one null check.
+  // A Play that counts in is an arm, then the toggle (pol3b review L1): the
+  // second press's arm may stand between the two, and each press's arm goes
+  // with its toggle. Nothing held: `waitingToggle` is null, one null check.
   const waiting = waitingToggle;
   // `epoch`: a toggle left waiting by one test is never merged into the next's (review L2).
-  if (waiting !== null && hearHeld() && waiting.calls === heldCallsMade() && waiting.epoch === hearEpoch()) {
-    waiting.merged = true;
-    waitingToggle = null;
-    return;
+  if (waiting !== null && hearHeld() && waiting.epoch === hearEpoch()) {
+    const calls = heldCallsMade();
+    const arm = waitingArm;
+    const armBetween =
+      arm !== null && arm.epoch === waiting.epoch && arm.calls === waiting.calls + 1 && calls === arm.calls ? arm : null;
+    if (calls === waiting.calls || armBetween !== null) {
+      waiting.merged = true;
+      if (waiting.arm) waiting.arm.merged = true;
+      if (armBetween) armBetween.merged = true;
+      waitingToggle = null;
+      return;
+    }
   }
   // A "Hear it" preview lets go first (session/hearHold.ts); none out: same tick.
   const held = hearClaim();
   if (held) {
-    const me = { calls: heldCallsMade(), epoch: hearEpoch(), merged: false };
+    const calls = heldCallsMade();
+    const arm = waitingArm !== null && waitingArm.calls === calls - 1 && waitingArm.epoch === hearEpoch() ? waitingArm : null;
+    const me = { calls, epoch: hearEpoch(), merged: false, arm };
     waitingToggle = me;
     await held;
     if (waitingToggle === me) waitingToggle = null;
@@ -592,8 +611,17 @@ export async function setAccentMode(mode: "groups" | "all" | "none"): Promise<vo
 }
 
 export async function armCountIn(beats: number): Promise<void> {
+  // Made to wait, it is remembered: when a toggle follows it at once, while
+  // an earlier toggle still waits, the second press merges with the first and
+  // this arm goes with them (pol3b review L1, `togglePlayback`).
   const held = hearClaim();
-  if (held) await held;
+  if (held) {
+    const me = { calls: heldCallsMade(), epoch: hearEpoch(), merged: false };
+    waitingArm = me;
+    await held;
+    if (waitingArm === me) waitingArm = null;
+    if (me.merged) return;
+  }
   return invoke("arm_count_in", { beats: Math.max(0, Math.min(8, Math.round(beats))) });
 }
 

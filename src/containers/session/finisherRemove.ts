@@ -81,31 +81,47 @@ export const REMOVE_SETTLE_MAX_MS = 5_000;
  * One trip to the store: the record settles, then `answer` says what came of
  * it, unless Today was left meanwhile (`forgetFinisherRemoval`): the write
  * goes on, and there is nothing to show. Past `REMOVE_SETTLE_MAX_MS` the
- * record is let go the same way, and the late answer changes nothing here
- * (the plan follows the key by itself if the write lands).
+ * record is let go the same way (the plan follows the key by itself if the
+ * write lands); a late answer is shown only through `late`, and only while it
+ * is still this trip's, Today was not left and nothing is shown since.
  */
-function trip<T>(jamId: string, work: () => Promise<T>, answer: (v: T) => void, failed: () => void): Promise<void> {
+function trip<T>(
+  jamId: string,
+  work: () => Promise<T>,
+  answer: (v: T) => void,
+  failed: () => void,
+  late: (v: T) => void = () => {},
+): Promise<void> {
   trips += 1;
   const mine = trips;
   tell({ state: "settling", jamId });
   const left = () => forgotten === mine;
   let over = false;
-  const bound = setTimeout(() => {
+  if (bound !== null) clearTimeout(bound);
+  const timer = setTimeout(() => {
+    if (bound === timer) bound = null;
     if (trips !== mine || record?.state !== "settling") return;
     over = true;
     tell(null);
   }, REMOVE_SETTLE_MAX_MS);
-  const settle = (then: () => void) => {
-    clearTimeout(bound);
-    if (over) return;
+  bound = timer;
+  const settle = (then: () => void, lateThen: () => void = () => {}) => {
+    clearTimeout(timer);
+    if (bound === timer) bound = null;
+    if (over) {
+      if (trips === mine && !left() && record === null) lateThen();
+      return;
+    }
     if (left()) tell(null);
     else then();
   };
   return work().then(
-    (v) => settle(() => answer(v)),
+    (v) => settle(() => answer(v), () => late(v)),
     () => settle(failed),
   );
 }
+/** The pending trip's bound, cleared by a later trip and by the test reset (review LOW 4). */
+let bound: ReturnType<typeof setTimeout> | null = null;
 
 /**
  * The press on "Remove from today" for the finisher `jamId` (named `title`).
@@ -135,6 +151,13 @@ export function pressRemoveFinisher(
       else say(jamId, `coachTools.why.finisher.${outcome}`, now);
     },
     () => say(jamId, "coachTools.why.finisher.failed", now),
+    // Landed after the hold was let go (review LOW 1): the press still gets its
+    // receipt and Undo, which `removalUndoLive` keeps honest. Nothing else late is said.
+    (outcome) => {
+      if (outcome !== "saved") return;
+      const at = now();
+      tell({ state: "live", jamId, title, token, until: at + REMOVE_UNDO_MS, day: dayKey(at) });
+    },
   );
 }
 
@@ -144,8 +167,10 @@ export function pressRemoveFinisher(
  * not shown.
  */
 export function forgetFinisherRemoval(): void {
-  if (!record) return;
-  if (record.state === "settling") forgotten = trips;
+  // Nothing shown: a trip let go at the bound may still answer; its late
+  // receipt is not for a Today that was left (pol5).
+  if (!record) forgotten = trips;
+  else if (record.state === "settling") forgotten = trips;
   else tell(null);
 }
 
@@ -199,5 +224,7 @@ export function resetFinisherRemovalForTests(): void {
   presses = 0;
   trips = 0;
   forgotten = 0;
+  if (bound !== null) clearTimeout(bound);
+  bound = null;
   listeners.clear();
 }

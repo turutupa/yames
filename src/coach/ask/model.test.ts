@@ -76,6 +76,14 @@ describe("choiceFactsFrom (leg pg1): what the runner reads, said", () => {
     expect("jamLoaded" in choiceFactsFrom(ctx({ screen: "beat" }), { ...here, view: "beat" })).toBe(false);
   });
 
+  // pg1 review LOW 2: the runner names the library's jam and refuses one with edits not saved.
+  it("by the library's name, and none while the stage holds edits not saved", () => {
+    const lists = { jams: ["Rock in E", "Funk, slow"], jamIds: ["j0", "j1"] };
+    expect(choiceFactsFrom(ctx({ jam }), here, lists).jamLoaded).toBe("Funk, slow");
+    expect(choiceFactsFrom(ctx({ jam: { ...jam, unsaved: true } }), here, lists).jamLoaded).toBeNull();
+    expect(choiceFactsFrom(ctx({ jam: { ...jam, unsaved: false } }), here, lists).jamLoaded).toBe("Funk, slow");
+  });
+
   it("an ungraded run reads as grading off (the Take cards turn it away alike); the named lines ride along", () => {
     const run = { phase: "result", ungraded: "noMic" };
     expect(choiceFactsFrom(ctx({ screen: "session", run }), here).grading).toBe("off");

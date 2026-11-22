@@ -101,7 +101,7 @@ describe("useSessionRun — a start while Remove from today is with the store (f
   });
 
   // fin1b review L-a: a store call that never answers no longer holds Today's starts until a restart.
-  it("a write that does not answer lets Start go after REMOVE_SETTLE_MAX_MS, says nothing, and its late answer changes nothing here", async () => {
+  it("a write that does not answer lets Start go after REMOVE_SETTLE_MAX_MS, says nothing; a late save gets its receipt", async () => {
     const h = await mount();
     const release = await holdWrites();
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -125,13 +125,19 @@ describe("useSessionRun — a start while Remove from today is with the store (f
       // Let go, and nothing said: no "failed" (the write may still land), no receipt.
       expect(finisherRemovalSettling()).toBe(false);
       expect(finisherRemovalNow()).toBeNull();
-      // The write lands late: the key follows, and nothing is shown for it.
+      // The write lands late: the key follows, and the press gets its receipt and Undo (review LOW 1).
       await act(async () => {
         release();
         await pressed;
       });
       expect(h.fake.writes).toContainEqual([FINISHER_KEY, null]);
-      expect(finisherRemovalNow()).toBeNull();
+      expect(finisherRemovalNow()).toMatchObject({ state: "live", jamId: BLUES.jamId, title: BLUES.title });
+      // The plan the next Start plays has no finisher (review LOW 3).
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      expect(h.result.current.finisherToday).toBeNull();
+      expect(playsBlues(h.result.current.plan.steps)).toBe(false);
       act(() => {
         out = h.result.current.actions.startToday();
       });

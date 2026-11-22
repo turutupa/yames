@@ -374,6 +374,42 @@ describe("the third read's findings (hear1d, review hear1c)", () => {
     expect(order()).toEqual(["toggle_playback"]);
   });
 
+  // pol3b review L1: the metronome's Play and a jam's arm a count-in before the toggle.
+  it("L1 (pol5): two counted-in Plays while the hold waits send nothing; a third is one arm and one toggle", async () => {
+    const release = holdHear();
+    void armCountIn(4);
+    void togglePlayback();
+    void armCountIn(4);
+    void togglePlayback();
+    await ticks();
+    release();
+    await ticks();
+    expect(sent("arm_count_in")).toBe(false);
+    expect(sent("toggle_playback")).toBe(false);
+    mockInvoke.mockClear();
+    const again = holdHear();
+    for (let i = 0; i < 3; i += 1) {
+      void armCountIn(4);
+      void togglePlayback();
+    }
+    await ticks();
+    again();
+    await ticks();
+    expect(order()).toEqual(["arm_count_in", "toggle_playback"]);
+  });
+
+  it("L1 (pol5): an arm that a Start follows, not a toggle, is kept, and so is the waiting toggle", async () => {
+    const release = holdHear();
+    void togglePlayback();
+    void armCountIn(4);
+    void setPlaying(true);
+    void togglePlayback();
+    await ticks();
+    release();
+    await ticks();
+    expect(order()).toEqual(["toggle_playback", "arm_count_in", "set_playing(true)", "toggle_playback"]);
+  });
+
   it("L-a (pol3b): nothing held, two toggles both leave in the same tick", () => {
     void togglePlayback();
     void togglePlayback();

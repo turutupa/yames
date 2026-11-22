@@ -221,7 +221,11 @@ export function choiceFactsFor(situation: Situation, lang: string, paths: readon
     ...(ctx.step ? { step: { order: ctx.step.order, title: ctx.step.title } } : {}),
     ...(ctx.exercise ? { exercise: ctx.exercise.title } : {}),
     // The saved jam on the Jam screen (leg pg1), where make_finisher can run: Jam and Today.
-    ...(situation.view === "jam" || situation.view === "today" ? { jamLoaded: ctx.jam?.jam.name ?? null } : {}),
+    // The world's jam is the library's, by its library name; one with edits not
+    // saved would be none, as the app says it (pg1 review LOW 2; the world has none).
+    ...(situation.view === "jam" || situation.view === "today"
+      ? { jamLoaded: ctx.jam && ctx.jam.unsaved !== true ? ctx.jam.jam.name : null }
+      : {}),
     grading: ctx.grading,
     ...(facts.tempo ? { tempo: situation.view === "session" ? ctx.run?.bpm : (situation.tempo ?? WORLD_TEMPO) } : {}),
     ...(situation.view === "today" ? { minutes: WORLD_MINUTES, parts: (ctx.plan?.steps ?? []).map((s) => s.title) } : {}),

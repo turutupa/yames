@@ -110,6 +110,15 @@ async function lastOnPaths(page: Page, where: string) {
       .map((ch) => String(ch.getAttribute("class") ?? ch.tagName));
   });
   expect(below, `${where}: nothing after the suggestion`).toEqual([]);
+  // As wide as the Path grids above it, on both edges (pol5: at 1160 it stopped 34 px short).
+  const edges = await page.getByTestId("path-suggestion").evaluate((node) => {
+    const pageEl = node.closest(".session-page")!;
+    const cards = [...pageEl.querySelectorAll('[data-testid^="path-card-"]')].map((c) => c.getBoundingClientRect()).filter((r) => r.width > 0);
+    const own = node.getBoundingClientRect();
+    return { left: own.left, right: own.right, gridLeft: Math.min(...cards.map((r) => r.left)), gridRight: Math.max(...cards.map((r) => r.right)) };
+  });
+  expect(Math.abs(edges.left - edges.gridLeft), `${where}: left edge with the grid ${JSON.stringify(edges)}`).toBeLessThanOrEqual(1);
+  expect(Math.abs(edges.right - edges.gridRight), `${where}: right edge with the grid ${JSON.stringify(edges)}`).toBeLessThanOrEqual(1);
 }
 
 test.describe("The companion on a computer", () => {

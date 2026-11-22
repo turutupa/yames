@@ -141,8 +141,11 @@ export function choiceFactsFrom(
 ): ChoiceFacts {
   const possible = Object.keys(here.possible).filter((name) => here.possible[name]);
   // Leg pg1: the jam `make_finisher` would take with no name, where it can run.
+  // By the library's name, as the runner names it, and none while the stage
+  // holds edits not saved, which the runner refuses (pg1 review LOW 2).
   const onScreen = ctx.screen === "jam" ? ctx.jam?.jam : undefined;
-  const saved = onScreen && (lists.jamIds ?? []).includes(onScreen.id) ? onScreen.name : null;
+  const at = onScreen ? (lists.jamIds ?? []).indexOf(onScreen.id) : -1;
+  const saved = onScreen && at >= 0 && ctx.jam?.unsaved !== true ? (lists.jams?.[at] ?? onScreen.name) : null;
   return {
     screen: here.view,
     session: ctx.run && ctx.run.phase !== "idle" ? ctx.run.phase : "none",
