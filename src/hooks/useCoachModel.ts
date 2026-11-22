@@ -1,19 +1,22 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { storeSave } from "../ipc";
-import type { BrainTier } from "../types";
 import { IS_MOBILE } from "../platform";
 import {
   cancelCoachModelDownload,
+  cancelCoachRouterDownload,
   getCoachModelSnapshot,
   openCoachStartupGate,
   pauseCoachModelDownload,
+  pauseCoachRouterDownload,
+  removeCoachRouter,
   retryCoachModel,
   startCoachModelDownload,
+  startCoachRouterDownload,
   setCoachModelChoice,
   setCoachTakeRunning,
   subscribeCoachModel,
 } from "./coachLoader";
-import type { CoachModelSnapshot } from "./coachLoader";
+import type { CoachChoice, CoachModelSnapshot } from "./coachLoader";
 import { setCoachClickPlaying } from "./coachLoadGate";
 
 /**
@@ -31,12 +34,21 @@ export function useCoachModel(): CoachModelSnapshot {
  * The player's pick, from the selector: the choice and its setting in one
  * step, the same pair Settings' tier buttons write.
  */
-export function chooseCoachModel(tier: BrainTier): void {
+export function chooseCoachModel(tier: CoachChoice): void {
   setCoachModelChoice(tier);
   void storeSave("coachBrainTier", tier);
 }
 
-export { cancelCoachModelDownload, pauseCoachModelDownload, retryCoachModel, startCoachModelDownload };
+export {
+  cancelCoachModelDownload,
+  cancelCoachRouterDownload,
+  pauseCoachModelDownload,
+  pauseCoachRouterDownload,
+  removeCoachRouter,
+  retryCoachModel,
+  startCoachModelDownload,
+  startCoachRouterDownload,
+};
 
 /** How long the startup gate waits for an idle moment, at most. */
 export const COACH_GATE_IDLE_TIMEOUT_MS = 5_000;

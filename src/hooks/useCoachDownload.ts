@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { storeLoad, storeSave } from "../ipc";
-import { cancelModelDownload, getModelStatus, getSystemMemoryMb, onDownloadComplete, onDownloadProgress, startModelDownload, ttsListVoices, ttsSetVoice, ttsSetVolume, ttsVoiceDiagnostics } from "../ipc.desktop";
+import { ROUTER_TIER, cancelModelDownload, getModelStatus, getSystemMemoryMb, onDownloadComplete, onDownloadProgress, startModelDownload, ttsListVoices, ttsSetVoice, ttsSetVolume, ttsVoiceDiagnostics } from "../ipc.desktop";
 import type { DownloadProgress, ModelStatus, VoiceDiagnostic } from "../ipc.desktop";
 import type { BrainTier, CoachMode, ModelTier, VoiceMode, Verbosity } from "../types";
 import type { CoachStance } from "../coach/learningMode";
 import { needsBrainUpdate, standardAvailable, studioAvailable } from "../coach/brainTiers";
-import { registerCoachDownloadPort, restoreCoachModelChoice, setCoachModelChoice, setCoachModelDisk, setCoachModelDownload } from "./coachLoader";
+import { registerCoachDownloadPort, restoreCoachModelChoice, setCoachModelChoice, setCoachModelDisk, setCoachModelDownload, setCoachRouterDownload } from "./coachLoader";
+import type { CoachChoice } from "./coachLoader";
 import { useCoachModel } from "./useCoachModel";
 
 // Legacy persisted values may still carry "chime" from an earlier
@@ -122,7 +123,7 @@ export function useCoachDownload() {
     getSystemMemoryMb().then(setSystemMemoryMb).catch(() => {});
     // The saved choice. The loader loads nothing before its startup gate
     // opens, after the first paint, and unloads nothing before this lands.
-    storeLoad<BrainTier>("coachBrainTier")
+    storeLoad<CoachChoice>("coachBrainTier")
       .then((v) => restoreCoachModelChoice(v))
       .catch(() => restoreCoachModelChoice(undefined));
     storeLoad<PersistedVoiceMode>("coachVoiceMode").then((v) => {
@@ -270,6 +271,20 @@ export function useCoachDownload() {
     };
     const unsubProgress = onDownloadProgress((progress) => {
       if (!current(progress.generation)) return;
+      if (progress.component === ROUTER_TIER) {
+        // The router's download (leg c3d3b) is its own row's, in the loader;
+        // none of the stock tiers' state follows it.
+        setCoachRouterDownload({
+          phase: "running",
+          stage: progress.stage === "checking" ? "checking" : "transfer",
+          fraction: progress.fraction,
+          downloadedBytes: progress.downloadedBytes,
+          totalBytes: progress.totalBytes,
+          error: null,
+          code: null,
+        });
+        return;
+      }
       if (progress.component === "brain" && progress.stage !== "checking") {
         brainFractionRef.current = progress.fraction;
         if (progress.totalBytes > 0) {
@@ -283,6 +298,26 @@ export function useCoachDownload() {
     });
     const unsubComplete = onDownloadComplete((result) => {
       if (!current(result.generation)) return;
+      if (result.component === ROUTER_TIER) {
+        // Never the choice, never the stock rows' state: the router's row
+        // reads it, and what is on disk is asked again.
+        if (result.success || (result.cancelled && !result.discarded)) {
+          // Done, or paused: a pause's kept bytes come from the disk's answer.
+          setCoachRouterDownload(null);
+        } else {
+          setCoachRouterDownload({
+            phase: result.cancelled ? "cancelled" : "failed",
+            stage: "transfer",
+            fraction: null,
+            downloadedBytes: null,
+            totalBytes: null,
+            error: result.cancelled ? null : (result.error ?? ""),
+            code: result.code ?? null,
+          });
+        }
+        getModelStatus().then(setModelStatus);
+        return;
+      }
       const ranTier = runningTierRef.current;
       runningTierRef.current = null;
       if (ranTier && result.cancelled && result.discarded) {
