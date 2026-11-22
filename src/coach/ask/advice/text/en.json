@@ -1,0 +1,85 @@
+{
+  "lng": "en",
+  "entries": {
+    "practice.slowFirst": {
+      "asks": ["why should I practise slowly", "is it worth playing things slow", "should I practise slow or at full speed", "how slow should I practise something new"],
+      "answer": "Slow practice lets the hands learn the right movement before they learn a fast one. Play a new part slowly enough that every note is clean and relaxed; if it is not, go slower. Speed comes from the movement being right, so time spent slow is not time wasted."
+    },
+    "practice.shortOften": {
+      "asks": ["is it better to practise a little every day or a lot once a week", "how long should I practise each day", "how often should I practise", "how long should a practice session be"],
+      "answer": "Short and often beats long and rare. A focused quarter of an hour most days keeps a skill moving better than a long session at the weekend, because the hands consolidate between sessions. When attention fades, the practice stops paying, so stop there and come back tomorrow."
+    },
+    "practice.oneThing": {
+      "asks": ["should I practise one thing at a time", "how do I focus my practice", "I try to practise everything at once", "what should I focus on when I practise"],
+      "answer": "Work on one thing at a time and know what it is before you start: a chord change, an even rhythm, a clean bend. With one goal, you can hear whether a repetition was better or worse. Mixing several goals in one exercise usually means none of them gets attention."
+    },
+    "practice.raiseTempo": {
+      "asks": ["when should I raise the tempo", "when do I speed up the metronome", "how do I know when to play faster", "how much should I increase the tempo"],
+      "answer": "Raise the tempo when the part feels easy at the current one: clean, in time and relaxed for several repetitions in a row. Go up in small steps rather than big jumps. If a step up makes the playing tense or messy, drop back and settle there first."
+    },
+    "practice.plateau": {
+      "asks": ["I am stuck and not improving", "what do I do on a plateau", "why am I not getting faster", "I have hit a wall in my practice"],
+      "answer": "A plateau usually means the practice has become a routine rather than a challenge. Change one thing: play the part much slower and listen closely, try it in another rhythm, or work on a neighbouring skill for a few days. Rest also helps; skills often move after a break."
+    },
+    "practice.endSession": {
+      "asks": ["how should I end a practice session", "what should I do at the end of practice", "how do I finish a session"],
+      "answer": "End on something you can play well, so the last thing the hands did was right. A slow, clean run of what you worked on is a good finish. Then note in a line what to start with next time, so the next session begins with a purpose."
+    },
+    "practice.warmUp": {
+      "asks": ["what should I play to warm up", "do I need to warm up before practice", "how do I start a practice session"],
+      "answer": "Start with something easy and familiar at a comfortable tempo, so your timing and touch settle before you ask anything hard of them. A few minutes of simple scales, chords or a song you know is enough. Leave the hardest material until the playing feels loose and even."
+    },
+    "practice.routine": {
+      "asks": ["how should I structure my practice", "what should a practice routine look like", "how do I plan my practice time", "what should I practise every day"],
+      "answer": "A simple routine is an easy start, then the one thing you are working on, then something you enjoy playing. Most of the time goes to the middle part. Keep the routine for a few weeks before changing it, so you can tell whether it works."
+    },
+    "practice.mistakes": {
+      "asks": ["I keep making the same mistake", "how do I stop making the same mistake", "how do I fix a mistake I always make"],
+      "answer": "A mistake that repeats is a movement the hands have learned. Find the exact notes where it happens, slow just that spot down until it is right every time, then play it with a note or two either side. Repeating the whole piece at speed mostly practises the mistake."
+    },
+    "practice.recordSelf": {
+      "asks": ["should I record myself playing", "why record my practice", "is it useful to listen back to my playing"],
+      "answer": "Recording is one of the most useful habits a player can have, because you hear differently when you are not busy playing. Listen back for one thing at a time, such as timing or clean notes. Songs and Jam can record a take for you to listen to."
+    },
+    "practice.littleTime": {
+      "asks": ["I only have ten minutes to practise", "what should I practise when I have little time", "how do I practise when I am busy"],
+      "answer": "A few focused minutes are worth having. Pick the single thing that matters most this week and spend the time on it, slowly and with attention. Skip the long warm-up and the run-through of everything you know. Today can build a short Session for the minutes you have."
+    },
+    "practice.hardPart": {
+      "asks": ["how do I practise a hard part of a song", "how do I get a difficult passage right", "how do I learn a tricky section"],
+      "answer": "Take the hard part out and practise it on its own, starting at a tempo where it works. Loop a bar or two and add a note before and after, so the way in and the way out are learned too. Then put it back in the song."
+    },
+    "metronome.why": {
+      "asks": ["why should I practise with a metronome", "do I need a metronome", "is the metronome important", "what is the point of a click"],
+      "answer": "A metronome shows you where the beat really is, so you can hear when you drift from it. Playing with one builds an inner sense of time that stays with you when the click is gone. It also lets you measure tempo, which makes slow, steady progress easier to plan."
+    },
+    "metronome.subdivisions": {
+      "asks": ["what are subdivisions", "should I use subdivisions on the metronome", "how do subdivisions help my timing", "should the click play eighth notes"],
+      "answer": "A subdivision splits each beat into smaller parts, such as two eighth notes or four sixteenths. Hearing or counting them makes it easier to place notes evenly between the beats, especially at slow tempos where the gaps are long. The Metronome can play them for you."
+    },
+    "metronome.offBeats": {
+      "asks": ["how do I practise off beats", "how do I play on the and", "what is an off beat", "should I put the click on the off beat"],
+      "answer": "An off beat is the point halfway between two beats, the and in one and two and. Count the ands out loud while you play, then try hearing the click as if it fell on them. It feels strange at first, and it is one of the best ways to steady your time."
+    },
+    "metronome.pocket": {
+      "asks": ["what does playing behind the beat mean", "how do I play ahead of the beat", "what is the pocket", "how do I play laid back"],
+      "answer": "Players place notes a little behind, on, or ahead of the beat on purpose, and each gives a different feel: relaxed, straight or pushing. It is a skill to learn once you can play on the beat at will. Practise all three against the click and listen to how each one sounds."
+    },
+    "metronome.losingClick": {
+      "asks": ["I lose the click when I play", "I can't hear the metronome while playing", "how do I stay with the metronome", "I drift away from the click"],
+      "answer": "Losing the click usually means attention went to the hands. Make the click loud and the part easy, tap a foot with it, and count out loud. Then make the part harder little by little. A sound that cuts through, or accents on the first beat, can help too."
+    },
+    "metronome.countIn": {
+      "asks": ["how do I start in time", "how do I come in on the first beat", "why use a count in"],
+      "answer": "Listen to a full bar of clicks before you play and count along under your breath, so the tempo is in your body before the first note. Breathe in on the last count and play on the next one. The count-in on the Metronome and in Drill gives you that bar."
+    },
+    "rhythm.counting": {
+      "asks": ["how do I count rhythm", "should I count out loud", "how do I count eighth notes and sixteenths", "why count when I play"],
+      "answer": "Count the beats out loud, with the subdivisions in between: one and two and for eighths, one e and a for sixteenths. Saying it makes the rhythm something you know rather than guess. Once it is easy, count silently, and come back to counting out loud whenever a rhythm gets hard."
+    },
+    "rhythm.rests": {
+      "asks": ["how do I play rests properly", "how do I keep time through the silence", "what do I do during a rest"],
+      "answer": "A rest is part of the rhythm, so keep counting through it and stop the strings from ringing. Players often come back in early after a rest because silence feels long. Keep your hand moving in time over the strings without striking them, and the next note lands where it should."
+    }
+  }
+}
