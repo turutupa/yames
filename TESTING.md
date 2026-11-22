@@ -134,7 +134,7 @@ not fit your window, setup steps that confused you.
   around it; a missed hammer-on costs nothing.
 - **The content is a first draft** written to established courses, not yet
   reviewed by a teacher with a guitar in hand. Tell us what feels wrong.
-- **Thresholds are first guesses.** Pass bars and grades have not been tuned
+- **Thresholds are first guesses.** Pass marks and grades have not been tuned
   on many real guitars yet. That is part of what you are helping with.
 - **No account, no cloud, no sync.** Progress lives on this computer only.
 - The coach's optional AI model is a large download; you can skip it, the
@@ -214,3 +214,91 @@ plus `-beta.<run number>`. Android and desktop are separate feeds. A run
 without Android leaves the current APK in place, and a run without any desktop
 platform leaves the desktop builds in place. A run with some desktop platforms
 replaces the whole desktop feed, so include every desktop platform testers use.
+
+## 7. The coach's gates (maintainers)
+
+The coach build (2026-11) added these checks beside the usual ones in
+`AGENTS.md` (tsc, Vitest, the build, `npm run test:rust`, the layout suite).
+Each line says what it proves.
+
+**The click-jitter probe with a model working** (leg c3a;
+`src-tauri/src/bin/click-jitter-probe.rs`). Two modes beside the probe's
+plain `--gguf` run, each a separate run, each needing `--gguf` and a build
+with a `coach-llm` feature:
+
+```sh
+cargo run --release --manifest-path src-tauri/Cargo.toml --features coach-llm \
+  --bin click-jitter-probe -- --gguf model.gguf --llm-load
+cargo run --release --manifest-path src-tauri/Cargo.toml --features coach-llm \
+  --bin click-jitter-probe -- --gguf model.gguf --llm-cancel
+```
+
+- `--llm-load`: the model is loaded WHILE the click runs (not before), one
+  Ask, unloaded, and again, for the whole run. Proves that choosing a model
+  in the selector cannot cost the click.
+- `--llm-cancel`: Ask turns started and cancelled at random points (queued,
+  mid-prompt, mid-answer), the prefix changed every few turns. Proves that a
+  cancelled turn cannot either.
+
+Both are held to the probe's four numbers (`AGENTS.md`, "Audio-safety
+gate"): p99 jitter under 1 ms, and zero missed beats, callback allocations
+and frees, and dropped notifications. Exit 0 = pass, 1 = gate failure, 2 =
+setup error.
+
+**The tool test set and its harness** (`scripts/coach-eval.mjs`, the Rust bin
+`coach-eval` in `src-tauri/src/bin/coach-eval.rs`, built with
+`--features coach-llm`). The set is hand-written items per language, in three
+parts, under `evals/coach/`, with its hashes in `evals/coach/README.md`.
+**It is held out: never used for training or tuning**, so that a model's
+numbers on it measure what it does on wording it has never seen; a training
+set built from it would score itself. `src/coach/ask/evalSet.test.ts` fails
+when a file changes without its new hash recorded, and the training data's
+leak guard (`scripts/coach-train.mjs`, `src/coach/train/trainData.test.ts`)
+drops any training text too close to an item. The commands:
+
+- `node scripts/coach-eval.mjs rules --out DIR`: the rules alone (the
+  typed-command router and the rest of the chain), no model.
+- `node scripts/coach-eval.mjs model --out DIR --bin PATH --gguf FILE`, then
+  `score` and `chain`: a model's choice on every item, scored as right tool
+  and wrong action, alone and in the app's order (rules first). A language
+  is switched on for a model only at right tool 90% or more in the chain
+  (`MODEL_LANGS` in `src/coach/ask/model.ts`; empty in this build).
+- `node scripts/coach-eval.mjs check`: each expected call judged by the
+  app's own runner.
+- `node scripts/coach-eval.mjs try --file LINES.txt`: typed lines through
+  the rules; a `!` line must be refused, a `=` line must not; exit 1 on a
+  miss.
+- `node scripts/coach-eval.mjs prose ...` and `prose-try --file FILE`: a
+  model's general advice on the held-out prose set
+  (`evals/coach/prose/README.md`), and a file of candidate answers, through
+  the app's own guard (shown or refused, and why).
+
+Results are written under `evals/coach/results/`.
+
+**The layout specs for the coach** (`tests/layout/`, run as in
+`tests/layout/README.md`): `ask`, `ask-cards`, `ask-help`, `ask-make`,
+`ask-make-phone`, `ask-path-cards`, `ask-tools`, `ask-typed`,
+`coach-blocks`, `coach-hear-back`, `coach-loop`, `coach-model`,
+`coach-session`, `coach-settings`, `coach-voice`, `companion`, `jam-coach`,
+`jam-finisher`, `my-exercises`, `notebook`, `reminder`, `songs-coach`,
+`today-line` and `tool-coach`. They measure the coach's controls in a real
+browser (inside their row, whole, on screen) at several window widths and on
+a phone. `smooth.spec.ts` has the coach's frame cases: a running loop and
+the coach's note commit nothing per frame, the hear-back plays without a
+commit per frame, Ask commits nothing during a running Take, an open Ask
+panel and the tools' coach do not re-render with the beat.
+
+**The parity manifest's coach keys** (`src/test/parity/manifest.json`,
+checked by `src/test/parity/surface.test.ts`, which fails both when a key
+the manifest names is gone and when a new one is not recorded):
+`coach.cards`, `coach.goal`, `coach.reminder`, `coach.suggestions`,
+`coach.suppressed`, `coach.milestones`, `coach.finisher`, `coach.lookBacks`
+and `instrumentPicked`, all in `settings.json`. Record an addition with
+`UPDATE_PARITY_MANIFEST=1 npx vitest run src/test/parity/surface.test.ts`
+(it only adds); a removal is deleted from the manifest by hand.
+
+**Pictures go only where an environment variable says.** The layout specs
+that take pictures write them only when `YAMES_SHOT_DIR` names a folder
+(`ask.spec.ts` reads its own, `YAMES_ASK_SHOTS`), and never to
+a fixed `/tmp` path (the owner, 2026-11-20 16:20: a spec that wrote to a
+fixed `/tmp` folder failed for every other user).
