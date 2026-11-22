@@ -27,6 +27,39 @@ for a stock tier.
 Outside `ROUTER_LANGS` (decided below): the row is shown, says which languages it understands, and
 cannot be chosen or downloaded; when it is the stored choice it stays chosen and says so.
 
+## Decisions
+
+- **Name: "Ask helper"** (working name was "Light"). Named by what it does, as Standard and Studio are
+  named by what they are: "Light" reads as a smaller coach that also writes, which it does not; "Ask
+  helper" says the one thing it does. A question for the owner. Entry: "Ask helper · Qwen3 1.7B · 1.8 GB".
+- **Outside `ROUTER_LANGS`**: the row is shown (it exists; hiding it hides why), says "Understands
+  requests in English, German, French, and Simplified Chinese only, not in the language this app is set
+  to, so it is not offered here", and offers no press (no Download, not choosable). When it is already
+  the stored choice it stays chosen and says "In the language this app is set to, Ask works from its own
+  rules." Language names come from `Intl.DisplayNames` in the reader's language (zh-CN shown as
+  Simplified Chinese).
+- Every row also says "Only helps Ask understand what you type. It writes nothing: tips and notes stay
+  rule-made."
+
+## As built
+
+- `src/coach/ask/routerModel.ts`: `ROUTER_LANGS = ["en", "de", "fr", "zh-CN"]` and its comment only.
+- `CoachModelSelectorRouter.ts`: the row's state as a pure function (`routerRow` from Rust's facts and the
+  loader's flags; `routerRowFromLoader` from c3d3b's `snapshot.router`), the languages; a feed used only as
+  the test seam (shots, tests). The loader's row wins whenever there is one.
+- `CoachModelSelector.tsx`: the router's row after Standard and Studio, the button names it when chosen,
+  Off is a pick while the router is chosen (the stock choice then reads "off"). With `snapshot.router`
+  null and no feed, nothing of it is drawn: `CoachModelSelector.today.test.tsx` holds snapshots written
+  from 5bf5ca00 before any of this.
+- Settings → Coach: the router's file with its own Remove (`removeCoachRouter`), only when offered and
+  something of it is on disk.
+- `askModelTurn.ts` `modelTurnWanted`: with the router chosen the stock choice reads "off", so without
+  this the router would never be asked. Now it follows `routerLangOn`; `asksUseModel` still decides.
+- Words in 15 locales (`coachModel.short/state.warming|unloading`, `coachModel.router.*`), each of the
+  fourteen by a sonnet translator and a second sonnet reader.
+- Scenes: `tests/layout/coach-router.spec.ts` (four sizes; not offered = today's; seven states; presses;
+  es, zh-TW, ru).
+
 ## Progress
 
-- States written (this file). Next: the English strings, then the contract.
+- Done to the gates; see the final report for job names.

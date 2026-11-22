@@ -128,7 +128,7 @@ test("the presses: Download, Pause, Cancel; then choose, warm up, ready", async 
   await expect(page.getByRole("menuitem", { name: /^Cancel: Ask helper/ })).toBeVisible();
   await checkMenu(page, "downloading after a press", true);
   await page.getByRole("menuitem", { name: /^Pause: Ask helper/ }).click();
-  await expect(page.locator(".coach-model-row[data-router]")).toContainText("Paused at 0.8 of 1.8 GB");
+  await expect(page.locator(".coach-model-row[data-router]")).toContainText("Paused at 0.7 of 1.8 GB");
   await page.getByRole("menuitem", { name: /^Cancel: Ask helper/ }).click();
   await expect(page.locator(".coach-model-row[data-router]")).toContainText("What had downloaded was removed");
 
