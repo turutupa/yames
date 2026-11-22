@@ -15,6 +15,7 @@ import {
   scoredBeats,
 } from "../../../coach/reportStats";
 import { createSessionToken } from "../../../coach/sessionGuard";
+import { workerJob } from "../../../coach/workerActivity";
 import { coachDebug } from "../../../utils/debug";
 import { DEFAULT_MODE_CATALOG, PRO_MODE_CATALOG, TEMPLATE_CATALOG } from "../../../coach/templateCatalog";
 import { pickTemplate, createShuffleState } from "../../../coach/templates";
@@ -410,7 +411,7 @@ export function useSegmentCoach(params: {
             // assignment used to be unconditional, so an all-reasoning
             // generation that `strip_think` reduced to "" replaced a
             // perfectly good mini-report with a blank card.
-            const generated = (await coachGenerate("report", context))?.trim();
+            const generated = (await workerJob("report", coachGenerate("report", context)))?.trim();
             if (generated) comment = generated;
           } catch (err) {
             // Fall back to the metrics line — but log so we can diagnose

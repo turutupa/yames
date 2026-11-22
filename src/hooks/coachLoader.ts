@@ -49,6 +49,7 @@ import type { BrainTier, ModelTier } from "../types";
 import { IS_MOBILE } from "../platform";
 import { partialBytes, tierOnDisk, tiersOnDisk, unplacedBrain } from "../coach/brainDisk";
 import { coachSessionBusy, setCoachSessionBusy, subscribeCoachSessionBusy } from "./coachLoadGate";
+import { workerJob } from "../coach/workerActivity";
 
 /** What the selector says about the player's choice. */
 export type CoachModelState =
@@ -624,7 +625,7 @@ function reconcile(): void {
 
 async function load(tier: ModelTier, stamp: string): Promise<void> {
   inFlightTier = tier;
-  inFlight = loadCoachModel(tier).catch(() => false);
+  inFlight = workerJob("load", loadCoachModel(tier)).catch(() => false);
   emit();
   const ok = await inFlight;
   let reason: string | null = null;
@@ -712,7 +713,7 @@ async function unload(): Promise<void> {
   unloading = true;
   emit();
   try {
-    await unloadCoachModel();
+    await workerJob("unload", unloadCoachModel());
   } catch {
     // Nothing to unload, or the backend is already gone. Either way the
     // frontend's view is "not resident", which is what matters here.

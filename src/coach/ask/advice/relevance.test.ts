@@ -3,8 +3,9 @@
  * plan for each mode, the gate, and what the check must never touch (the
  * frozen choice prompt's version) or borrow (an example from a fresh set).
  */
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CoachAskOutcome } from "../../../ipc";
+import { __resetWorkerActivityForTests, WORKER_BUSY_WINDOW_MS, workerBusy, workerJob } from "../../workerActivity";
 import { askChoicePrefix } from "../model";
 import { routerCatalogueVersion } from "../routerModel";
 import {
@@ -18,12 +19,15 @@ import {
   RELEVANCE_GRAMMAR,
   RELEVANCE_MEDIAN_LIMIT_MS,
   RELEVANCE_MEDIAN_MIN_SAMPLES,
+  RELEVANCE_OFF_EXPIRY_MS,
   RELEVANCE_PREFIX,
+  RELEVANCE_TIERS,
   relevanceContext,
   relevanceMay,
   relevanceMedianMs,
   relevanceOff,
   relevanceRequest,
+  tierMayCheck,
 } from "./relevance";
 
 beforeEach(() => __resetRelevanceRecordForTests());
@@ -178,7 +182,8 @@ describe("the run's record (review adv9b M1)", () => {
     noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);
     for (const ms of [50, 60, 40]) noteRelevanceOutcome("answered", ms, RELEVANCE_DEADLINE_MS);
     noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);
-    expect(relevanceMedianMs()).toBe(60);
+    // Leg adv10: the timeouts are not times; the median is the three answers'.
+    expect(relevanceMedianMs()).toBe(50);
     expect(relevanceOff()).toBe(false);
     noteRelevanceOutcome("timedOut", null, 900);
     noteRelevanceOutcome("cancelled", null, RELEVANCE_DEADLINE_MS);
@@ -201,6 +206,126 @@ describe("the run's record (review adv9b M1)", () => {
     for (const ms of [40, 60, 200, 1_100]) noteRelevanceOutcome("answered", ms, RELEVANCE_DEADLINE_MS);
     expect(relevanceMedianMs()).toBe(130);
     expect(relevanceOff()).toBe(false);
+  });
+});
+
+describe("the run's record does not read a busy worker as a slow one (leg adv10, review adv9c finding 1 and section D)", () => {
+  const stock = { modelResident: true, backend: "vulkan" as const };
+  afterEach(() => {
+    vi.useRealTimers();
+    __resetWorkerActivityForTests();
+  });
+
+  it("timeout, fast answer, timeout: only answered times feed the median, so the check stays on", () => {
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);
+    noteRelevanceOutcome("answered", 40, RELEVANCE_DEADLINE_MS);
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);
+    expect(relevanceMedianMs()).toBeNull();
+    expect(relevanceOff()).toBe(false);
+    expect(relevanceMay(stock, "standard", true)).toBe(true);
+  });
+
+  it("the other side: two timeouts in a row on an idle worker still turn it off", () => {
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS, false);
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS, false);
+    expect(relevanceOff()).toBe(true);
+  });
+
+  it("two timeouts while the worker was busy (a report after a Take): not counted, the check stays on", () => {
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS, true);
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS, true);
+    expect(relevanceOff()).toBe(false);
+    expect(relevanceMay(stock, "standard", true)).toBe(true);
+  });
+
+  it("a busy timeout neither counts nor breaks the run: idle, busy, idle is two in a row", () => {
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS, false);
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS, true);
+    expect(relevanceOff()).toBe(false);
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS, false);
+    expect(relevanceOff()).toBe(true);
+  });
+
+  it("three slow answers under the deadline (1.2, 1.3, 1.5 s) still turn it off from the fourth on", () => {
+    for (const ms of [1_200, 1_300, 1_500]) noteRelevanceOutcome("answered", ms, RELEVANCE_DEADLINE_MS);
+    expect(relevanceOff()).toBe(true);
+    expect(relevanceMay(stock, "standard", true)).toBe(false);
+  });
+
+  it("a load or an unload (a swap, Off) starts the record again; a report or a tip does not", async () => {
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);
+    expect(relevanceOff()).toBe(true);
+    await workerJob("report", Promise.resolve("a report"));
+    await workerJob("tip", Promise.resolve("a tip"));
+    expect(relevanceOff()).toBe(true);
+    await workerJob("load", Promise.resolve(true));
+    expect(relevanceOff()).toBe(false);
+    expect(relevanceMay(stock, "full", true)).toBe(true);
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);
+    expect(relevanceOff()).toBe(true);
+    await workerJob("unload", Promise.resolve());
+    expect(relevanceOff()).toBe(false);
+    // A new record: one timeout is not two.
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);
+    expect(relevanceOff()).toBe(false);
+  });
+
+  it(`"off" expires after ${RELEVANCE_OFF_EXPIRY_MS / 60_000} minutes: the next question is checked again`, () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-22T12:00:00Z"));
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);
+    expect(relevanceOff()).toBe(true);
+    vi.setSystemTime(Date.now() + RELEVANCE_OFF_EXPIRY_MS - 1_000);
+    expect(relevanceOff()).toBe(true);
+    expect(relevanceMay(stock, "standard", true)).toBe(false);
+    vi.setSystemTime(Date.now() + 1_000);
+    expect(relevanceOff()).toBe(false);
+    expect(relevanceMay(stock, "standard", true)).toBe(true);
+    // A new record: one more timeout alone does not turn it off again.
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);
+    expect(relevanceOff()).toBe(false);
+  });
+});
+
+describe("what the worker is busy with (leg adv10, workerActivity)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    __resetWorkerActivityForTests();
+  });
+
+  it("in flight, and for the window after it settled; a rejection is passed through unchanged", async () => {
+    vi.useFakeTimers();
+    __resetWorkerActivityForTests();
+    expect(workerBusy()).toBe(false);
+    let finish: (v: string) => void = () => {};
+    const report = workerJob("report", new Promise<string>((resolve) => (finish = resolve)));
+    vi.setSystemTime(Date.now() + 60_000);
+    expect(workerBusy()).toBe(true);
+    finish("done");
+    await expect(report).resolves.toBe("done");
+    expect(workerBusy()).toBe(true);
+    vi.setSystemTime(Date.now() + WORKER_BUSY_WINDOW_MS - 1);
+    expect(workerBusy()).toBe(true);
+    vi.setSystemTime(Date.now() + 1);
+    expect(workerBusy()).toBe(false);
+    const failed = workerJob("tip", Promise.reject(new Error("coach_generate_timeout")));
+    await expect(failed).rejects.toThrow("coach_generate_timeout");
+    expect(workerBusy()).toBe(true);
+  });
+});
+
+describe("which tiers may check (leg adv10)", () => {
+  const stock = { modelResident: true, backend: "vulkan" as const };
+  it("both stock tiers, as one constant; Off never", () => {
+    expect([...RELEVANCE_TIERS]).toEqual(["standard", "full"]);
+    expect(tierMayCheck("standard")).toBe(true);
+    expect(tierMayCheck("full")).toBe(true);
+    expect(tierMayCheck("off")).toBe(false);
+    expect(relevanceMay(stock, "standard", true)).toBe(true);
+    expect(relevanceMay(stock, "full", true)).toBe(true);
   });
 });
 

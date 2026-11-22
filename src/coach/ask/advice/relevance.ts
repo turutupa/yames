@@ -19,7 +19,8 @@
  * finds no entry, so there is nothing to check.
  */
 import type { CoachAskOutcome, CoachAskRequest, CoachCapabilities } from "../../../ipc";
-import type { BrainTier } from "../../../types";
+import type { BrainTier, ModelTier } from "../../../types";
+import { onWorkerModelChange } from "../../workerActivity";
 import { residentRole, type RoleCaps } from "../routerModel";
 
 // ---------------------------------------------------------------------------
@@ -229,6 +230,19 @@ export function readRelevance(outcome: CoachAskOutcome | null | undefined): Rele
 
 export type RelevanceCaps = RoleCaps & Partial<Pick<CoachCapabilities, "backend" | "tipsUseModel" | "rephraseP50Ms">>;
 
+/**
+ * The tiers whose model may check an entry (leg adv10): both stock tiers. A
+ * tier taken out of this list checks nothing, so under `required` its players
+ * get the honest line, never an unchecked card: one line to change if that
+ * tier's fresh-set number fails.
+ */
+export const RELEVANCE_TIERS: readonly ModelTier[] = ["standard", "full"];
+
+/** Whether `tier`'s model may check an entry (`RELEVANCE_TIERS`). */
+export function tierMayCheck(tier: BrainTier): boolean {
+  return tier !== "off" && RELEVANCE_TIERS.includes(tier);
+}
+
 // ---------------------------------------------------------------------------
 // The speed gate (leg adv9c-c, review adv9b M1)
 // ---------------------------------------------------------------------------
@@ -244,38 +258,66 @@ export type RelevanceCaps = RoleCaps & Partial<Pick<CoachCapabilities, "backend"
  *   is above `RELEVANCE_MEDIAN_LIMIT_MS`.
  * Then `when-model` shows the card as the lookup found it and `required` the
  * honest line, and no further check is sent.
+ *
+ * Leg adv10 (review adv9c finding 1: the record read a busy worker as a slow
+ * one, for the whole run):
+ * - only answered times feed the median; a timeout never does;
+ * - a timeout sent while the worker was busy with something the frontend
+ *   started (`workerBusy`: a report, a summary, a tip or drill rephrase, a
+ *   load or an unload, in flight or within 15 s) says nothing about speed: it
+ *   neither counts toward the run of timeouts nor breaks it;
+ * - the record starts again when the resident model may have changed (every
+ *   load and unload: a swap, Off, a pick in the selector);
+ * - "off" lasts `RELEVANCE_OFF_EXPIRY_MS`, then the record starts again and
+ *   the next question is checked (a re-probe).
  */
 export const RELEVANCE_TIMEOUTS_IN_A_ROW = 2;
 /** Half the deadline: on the DGX's GPU the median was 39 ms (4B) and 63 ms (8B), the slowest 1.1 s on a busy GPU. */
 export const RELEVANCE_MEDIAN_LIMIT_MS = 1_000;
 export const RELEVANCE_MEDIAN_MIN_SAMPLES = 3;
+/** How long a run's "too slow" lasts before the check is tried again. */
+export const RELEVANCE_OFF_EXPIRY_MS = 10 * 60_000;
 const RELEVANCE_TIMES_KEPT = 20;
 
 let checkTimes: number[] = [];
 let timeoutsInARow = 0;
 let checkOff = false;
+let checkOffAt = 0;
+
+/** A new record: no times, no timeouts, not off. */
+function resetRecord(): void {
+  checkTimes = [];
+  timeoutsInARow = 0;
+  checkOff = false;
+  checkOffAt = 0;
+}
+
+// A load or an unload: the model the record measured may not be the resident one any more.
+onWorkerModelChange(resetRecord);
 
 /**
  * One check's outcome, for the record. `answered` and `truncated` are times;
- * a `timedOut` at the full deadline counts toward the run of timeouts (one cut
- * short by the model's own turn does not: it had less time); everything else
- * (Stop, `noModel`, an error) says nothing about speed.
+ * a `timedOut` at the full deadline on an idle worker counts toward the run of
+ * timeouts (one cut short by the model's own turn does not: it had less time;
+ * one sent while the worker was `busy` does not: it waited in the queue);
+ * everything else (Stop, `noModel`, an error) says nothing about speed.
  */
-export function noteRelevanceOutcome(status: string, totalMs: number | null, deadlineMs: number = RELEVANCE_DEADLINE_MS): void {
+export function noteRelevanceOutcome(status: string, totalMs: number | null, deadlineMs: number = RELEVANCE_DEADLINE_MS, busy: boolean = false): void {
   if (status === "answered" || status === "truncated") {
     if (typeof totalMs === "number" && Number.isFinite(totalMs) && totalMs >= 0) {
       checkTimes = [...checkTimes.slice(-(RELEVANCE_TIMES_KEPT - 1)), totalMs];
     }
     timeoutsInARow = 0;
-  } else if (status === "timedOut" && deadlineMs >= RELEVANCE_DEADLINE_MS) {
-    checkTimes = [...checkTimes.slice(-(RELEVANCE_TIMES_KEPT - 1)), deadlineMs + 1];
+  } else if (status === "timedOut" && deadlineMs >= RELEVANCE_DEADLINE_MS && !busy) {
     timeoutsInARow += 1;
   } else {
     return;
   }
+  const wasOff = checkOff;
   if (timeoutsInARow >= RELEVANCE_TIMEOUTS_IN_A_ROW) checkOff = true;
   const median = relevanceMedianMs();
   if (median !== null && median > RELEVANCE_MEDIAN_LIMIT_MS) checkOff = true;
+  if (checkOff && !wasOff) checkOffAt = Date.now();
 }
 
 /** The median of this run's measured checks, or null below `RELEVANCE_MEDIAN_MIN_SAMPLES`. */
@@ -286,8 +328,12 @@ export function relevanceMedianMs(): number | null {
   return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
-/** Whether this run has stopped asking (sticky until the app restarts). */
+/**
+ * Whether this run has stopped asking: until a load or an unload, or for
+ * `RELEVANCE_OFF_EXPIRY_MS`; past that the record starts again (a re-probe).
+ */
 export function relevanceOff(): boolean {
+  if (checkOff && Date.now() - checkOffAt >= RELEVANCE_OFF_EXPIRY_MS) resetRecord();
   return checkOff;
 }
 
@@ -299,9 +345,7 @@ function provenFast(caps: RelevanceCaps): boolean {
 
 /** Tests only. */
 export function __resetRelevanceRecordForTests(): void {
-  checkTimes = [];
-  timeoutsInARow = 0;
-  checkOff = false;
+  resetRecord();
 }
 
 /**
@@ -321,11 +365,11 @@ export function __resetRelevanceRecordForTests(): void {
  * The Take and the hold are the caller's (`askTakeGate`, `askTakeNow`).
  */
 export function relevanceMay(caps: RelevanceCaps | null | undefined, tier: BrainTier, english: boolean, sounding: boolean = false): boolean {
-  if (!english || tier === "off") return false;
+  if (!english || !tierMayCheck(tier)) return false;
   if (!caps || !caps.modelResident) return false;
   if (residentRole(caps) !== "stock") return false;
   if (caps.backend === undefined || caps.backend === "none" || caps.backend === "cpu") return false;
-  if (checkOff || caps.tipsUseModel === false) return false;
+  if (relevanceOff() || caps.tipsUseModel === false) return false;
   if (sounding && !provenFast(caps)) return false;
   return true;
 }

@@ -16,6 +16,7 @@ import {
   coachMayReword,
 } from "./coachLoader";
 import { safeRephrase } from "../coach/rephraseGuard";
+import { workerJob } from "../coach/workerActivity";
 import {
   appendCoachUtterance,
   appendInstrumentChange,
@@ -696,7 +697,7 @@ export function useToolCoach({
               // genuinely "what the user just heard."
               recentUtterances: shuffleStateRef.current.ring.slice(-3),
             });
-            const rephrased = safeRephrase(template, await coachGenerate("tip", llmPrompt));
+            const rephrased = safeRephrase(template, await workerJob("tip", coachGenerate("tip", llmPrompt)));
             if (rephrased !== template) {
               comment = rephrased;
               // Prime the similarity ring with the LLM rephrase too,
@@ -835,7 +836,7 @@ export function useToolCoach({
       // OR restarts mid-LLM-call — otherwise a just-ended session would
       // still push a line into the next session's feed.
       const token = createSessionToken(sessionIdRef, activeRef);
-      coachGenerate("drill", buildAdaptiveCommentPrompt(req))
+      workerJob("drill", coachGenerate("drill", buildAdaptiveCommentPrompt(req)))
         .then((response) => {
           if (cancelled || token.isStaleOrInactive()) return;
           const comment = isUsableComment(response) ? response.trim() : fallback;

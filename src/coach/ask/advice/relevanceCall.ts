@@ -5,21 +5,28 @@
  * no read as "none", and the card is not shown.
  */
 import { coachAsk, type CoachAskRequest } from "../../../ipc";
+import { workerBusy } from "../../workerActivity";
 import { noteRelevanceOutcome, readRelevance, type RelevanceVerdict } from "./relevance";
 
 export type RelevanceResult = { verdict: RelevanceVerdict; status: string };
 
-/** Also times the check for the run's record (`noteRelevanceOutcome`, leg adv9c-c). */
+/**
+ * Also times the check for the run's record (`noteRelevanceOutcome`, leg
+ * adv9c-c), with whether the worker was busy with something the frontend
+ * started when the check was sent (`workerBusy`, leg adv10): a timeout then is
+ * a queue, not a slow model.
+ */
 export async function askRelevance(request: CoachAskRequest): Promise<RelevanceResult> {
+  const busy = workerBusy();
   try {
     const outcome = await coachAsk(request);
     const totalMs = outcome.status === "answered" || outcome.status === "truncated" ? outcome.totalMs : null;
-    noteRelevanceOutcome(outcome.status, totalMs, request.deadlineMs);
+    noteRelevanceOutcome(outcome.status, totalMs, request.deadlineMs, busy);
     return { verdict: readRelevance(outcome), status: outcome.status };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const status = message === "coach_ask_timeout" ? "timedOut" : "error";
-    noteRelevanceOutcome(status, null, request.deadlineMs);
+    noteRelevanceOutcome(status, null, request.deadlineMs, busy);
     return { verdict: "none", status };
   }
 }

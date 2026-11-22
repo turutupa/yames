@@ -26,9 +26,11 @@ import {
   RELEVANCE_DEADLINE_MS,
   RELEVANCE_MIN_MS,
   RELEVANCE_GRAMMAR,
+  RELEVANCE_OFF_EXPIRY_MS,
   RELEVANCE_PREFIX,
   type AdviceCheck,
 } from "../../coach/ask/advice/relevance";
+import { __resetWorkerActivityForTests, workerJob } from "../../coach/workerActivity";
 import { routerCatalogueVersion } from "../../coach/ask/routerModel";
 import type { FactCard } from "../../coach/ask/cards";
 import { fakeHost, toolCtx } from "../../coach/tools/fakeHost";
@@ -97,6 +99,7 @@ beforeEach(() => {
   __resetAskStoreForTests();
   __resetModelForTests();
   __resetRelevanceRecordForTests();
+  __resetWorkerActivityForTests();
   resetCoachBus();
   snapshot.choice = "standard";
   snapshot.state = "ready";
@@ -372,6 +375,110 @@ describe("the speed gate (review adv9b M1)", () => {
     send(Q);
     await flush();
     expect(checks()).toHaveLength(2);
+  });
+});
+
+describe("the speed gate does not read a busy worker as slow (leg adv10, review adv9c finding 1, section D)", () => {
+  const timedOut = (): CoachAskOutcome => ({ status: "timedOut" });
+  const fresh = () => {
+    __resetAskStoreForTests();
+    unregister = registerAskSender((q) => void answerAsk(q, ((k: string) => i18n.t(k)) as never, () => "", "en"));
+  };
+
+  for (const m of ["when-model", "required"] as const) {
+    it(`${m}: a report generating after a Take, two checks time out behind it: not counted, the third is checked and its yes shows the card`, async () => {
+      mode(m);
+      let finish: (s: string) => void = () => {};
+      void workerJob("report", new Promise<string>((resolve) => (finish = resolve)));
+      respond(timedOut());
+      send(Q);
+      await flush();
+      send(Q);
+      await flush();
+      expect(checks()).toHaveLength(2);
+      finish("the report");
+      await flush();
+      respond(answered("yes"));
+      fresh();
+      send(Q);
+      await flush();
+      expect(checks()).toHaveLength(3);
+      expect(general()).toEqual([findAdvice(Q, "en")]);
+    });
+
+    it(`${m}: the other side, nothing else on the worker: two timeouts and the third is not checked`, async () => {
+      mode(m);
+      respond(timedOut());
+      send(Q);
+      await flush();
+      send(Q);
+      await flush();
+      respond(answered("yes"));
+      fresh();
+      send(Q);
+      await flush();
+      expect(checks()).toHaveLength(2);
+      expect(general()).toEqual(m === "required" ? [] : [findAdvice(Q, "en")]);
+    });
+  }
+
+  it("required: timeout, fast yes, timeout: the median holds only the answer, the fourth question is checked", async () => {
+    mode("required");
+    respond(timedOut());
+    send(Q);
+    await flush();
+    respond(answered("yes"));
+    send(Q);
+    await flush();
+    respond(timedOut());
+    send(Q);
+    await flush();
+    respond(answered("yes"));
+    fresh();
+    send(Q);
+    await flush();
+    expect(checks()).toHaveLength(4);
+    expect(general()).toEqual([findAdvice(Q, "en")]);
+  });
+
+  it("required: off after two idle timeouts; a model load (a swap) starts the record again and the next question is checked", async () => {
+    mode("required");
+    respond(timedOut());
+    send(Q);
+    await flush();
+    send(Q);
+    await flush();
+    await workerJob("load", Promise.resolve(true));
+    __resetWorkerActivityForTests();
+    respond(answered("yes"));
+    fresh();
+    send(Q);
+    await flush();
+    expect(checks()).toHaveLength(3);
+    expect(general()).toEqual([findAdvice(Q, "en")]);
+  });
+
+  it(`required: off after two idle timeouts, then ten minutes later the check is tried again`, async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-22T12:00:00Z"));
+    mode("required");
+    respond(timedOut());
+    send(Q);
+    await flush();
+    send(Q);
+    await flush();
+    respond(answered("yes"));
+    vi.setSystemTime(Date.now() + RELEVANCE_OFF_EXPIRY_MS - 1_000);
+    send(Q);
+    await flush();
+    expect(checks()).toHaveLength(2);
+    expect(general()).toEqual([]);
+    vi.setSystemTime(Date.now() + 1_000);
+    fresh();
+    send(Q);
+    await flush();
+    expect(checks()).toHaveLength(3);
+    expect(general()).toEqual([findAdvice(Q, "en")]);
   });
 });
 

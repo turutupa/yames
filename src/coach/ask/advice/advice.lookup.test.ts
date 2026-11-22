@@ -860,6 +860,49 @@ describe("adv9c: a ruled-out fretting cue, a string group or region, the cue lis
   for (const q of ADVICE) it(`"${q}" reaches the ranking`, () => expect(adviceRefuses(q)).toBe(false));
 });
 
+describe("adv10: a contrast after the cue, the picking cue at a part, \"never\" as a contrast only (review adv9c findings 2 to 4), both sides", () => {
+  const REFUSED = [
+    // Finding 2 (and the owner's "I press hard but it still buzzes"): the hands' cue, then a contrast.
+    "i press hard but the low e still buzzes",
+    "pressing harder doesnt stop the buzz on my a string",
+    "I press hard but it still buzzes",
+    "i press really hard and it still buzzes",
+    "my finger is right behind the fret but the note still buzzes",
+    "pressing harder doesn't help, the chord buzzes anyway",
+    "i tried pressing harder but it did not fix the buzz",
+    "moving my finger closer to the fret won't stop the rattle",
+    "squeezing harder doesn't make a difference, the g string buzzes",
+    "it does not matter how hard I press the low e buzzes",
+    // Finding 3: picking or strumming hard is no cue when a part of the instrument rattles.
+    "my bridge rattles when i strum hard",
+    "the pickups rattle when i dig in hard",
+    "something in the body rattles when I pick hard",
+    // Finding 4's other side: "never" before on / when / with, or over the hands' own action.
+    "the b string buzzes when I play open, never when I fret it",
+    "the g string buzzes and i never press hard",
+  ];
+  for (const q of REFUSED) it(`"${q}" is refused`, () => expect(adviceRefuses(q)).toBe(true));
+  const ADVICE = [
+    // Review adv9c B's traces T1 to T5 still rank.
+    "my g string buzzes when i press it in a barre chord",
+    "the b string always buzzes in my barre chords",
+    "every time i barre f the high e string buzzes",
+    "the high e buzzes on every chord because my fingers touch it",
+    // Finding 4: "never" over an ordinary clause keeps the cue (T4).
+    "i never know where to put my fingers so the g string buzzes",
+    // Finding 2's other side: a cue after the contrast is a technique question; no cue before it says nothing.
+    "i press hard but it still buzzes, is my finger in the wrong place",
+    "my barre chord buzzes but i dont know why",
+    "how do i make my chords stop buzzing",
+    "my notes still buzz when i fret them, what am i doing wrong",
+    // Finding 3's other side: picking or strumming hard on a string is the hands.
+    "the low e buzzes when I pick hard",
+    "the g string rattles when I strum too hard",
+    "my bridge rattles when i strum hard on the low e",
+  ];
+  for (const q of ADVICE) it(`"${q}" reaches the ranking`, () => expect(adviceRefuses(q)).toBe(false));
+});
+
 describe("adv9c: no shake fold when a hand, finger or arm shakes (review adv9a finding 4), both sides", () => {
   it("a shaking hand keeps its own word, even \"on the strings\" or \"on every note\"", () => {
     for (const q of ["my hands shake on the strings when people watch", "my left hand shakes on every note", "my fingers start shaking on the strings"])

@@ -44,6 +44,7 @@ import {
 } from "../coach/interventions";
 import { accuracyPct, commentForScore, computeLegacyScore, gradeForScore, rescoreReport, scoredBeats } from "../coach/reportStats";
 import { createSessionToken } from "../coach/sessionGuard";
+import { workerJob } from "../coach/workerActivity";
 import { coachDebug } from "../utils/debug";
 import { meterKey } from "../utils/meter";
 import type { useRealtimeTips } from "../containers/practice-coach/hooks/useRealtimeTips";
@@ -635,7 +636,7 @@ export function usePracticeHistory({
         instrumentLabel,
         narrativeBlock,
       );
-      coachGenerate("summary", context).then((raw) => {
+      workerJob("summary", coachGenerate("summary", context)).then((raw) => {
         if (token.isStale()) return;
         // Keep the placeholder when the model hands back nothing usable.
         // Rust already falls back to its own template on an empty or

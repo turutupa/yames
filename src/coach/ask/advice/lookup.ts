@@ -428,9 +428,11 @@ const NAMED_STRING =
 const NAMED_PLACE = "\\b(nut|bridge|saddle|pickups?|body|headstock|tuners|tuning pegs?|machine heads?)\\b";
 // adv9c (review adv9a finding 3): "when i fret the g string", the pinky, a squeeze or grip, and
 // picking or strumming hard are the hands too.
-const FRETTING_CUE =
-  "\\b(press\\w*|fret (it|them|that|this|a note|the note|notes)|(i|we|you|to|when|while|and) fret (a|an|the|my|this|that|each|every)|fretted|fretting|fingers?|fingertips?|fingering|pinky|pinkie|squeez\\w*|grip\\w*|barre\\w*|bar chords?|chords?|shapes?|hands?|thumb|pressure|hammer\\w*|pull ?offs?|slid\\w*|bend\\w*" +
-  "|(pick|picks|picking|picked|strum|strums|strumming|strummed|dig|digs|digging) (in |it |them |the strings? )?(too |really |very |so |a bit )?(hard|harder|lightly|softly|soft|light))\\b";
+const FRET_HAND_CUE =
+  "\\b(press\\w*|fret (it|them|that|this|a note|the note|notes)|(i|we|you|to|when|while|and) fret (a|an|the|my|this|that|each|every)|fretted|fretting|fingers?|fingertips?|fingering|pinky|pinkie|squeez\\w*|grip\\w*|barre\\w*|bar chords?|chords?|shapes?|hands?|thumb|pressure|hammer\\w*|pull ?offs?|slid\\w*|bend\\w*)\\b";
+const PICK_CUE =
+  "\\b(pick|picks|picking|picked|strum|strums|strumming|strummed|dig|digs|digging) (in |it |them |the strings? )?(too |really |very |so |a bit )?(hard|harder|lightly|softly|soft|light)\\b";
+const FRETTING_CUE = `${FRET_HAND_CUE}|${PICK_CUE}`;
 /**
  * adv9c (review adv9a finding 1): a fretting cue that the question itself rules out is no cue. A
  * contrast ("even when I press", "no matter how hard I press", "unless I press hard", "never on
@@ -439,19 +441,62 @@ const FRETTING_CUE =
  * shapes", "always") locates nothing. What is left is read for a cue; the sound and the place are
  * read on the whole question.
  */
+const CLAUSE_END = "(?=\\b(and|but|so|or|is|are|was|were|why|how|what|should|could|would|because)\\b|$)";
 const CUE_CANCELLED: readonly RegExp[] = [
   // To the end of the clause: the question has lost its commas by now (`normalizeQuestion`), so the
   // clause ends at a conjunction or a question's verb ("even when I press hard, is my finger ...").
-  /\b(no matter (how|what|where|which)|regardless|even (when|if|though|with|after|while)|unless|however (hard|much|firmly|lightly|i)|whatever|whichever|never|not when|not even|not on)\b.*?(?=\b(and|but|so|or|is|are|was|were|why|how|what|should|could|would|because)\b|$)/g,
+  // adv10: "it does not matter how hard I press" is "no matter how hard I press".
+  new RegExp(`\\b(no matter (how|what|where|which)|(does|do|did) not matter (how|what|where|which)|regardless|even (when|if|though|with|after|while)|unless|however (hard|much|firmly|lightly|i)|whatever|whichever|not when|not even|not on)\\b.*?${CLAUSE_END}`, "g"),
   /\b(on |in |with |for |across )?(every|each|all( of)?( the| my)?|any|always)( \w+)? (chords?|shapes?|notes?|frets?|fretted notes?|fingers?|fingerings?)\b/g,
   /\b(always|every time|all the time)\b/g,
 ];
-function fretCue(s: string): boolean {
+/**
+ * adv10 (review adv9c finding 4): "never" rules a cue out only as a contrast ("never on fretted
+ * notes", "never when I fret it", "never with a capo") or when what it negates is the hands' own
+ * action ("I never press hard"). "I never know where to put my fingers so the g string buzzes"
+ * keeps its cue.
+ */
+const NEVER_SPAN = new RegExp(`\\bnever\\b.*?${CLAUSE_END}`, "g");
+const NEVER_CONTRAST = /^never (on|when|with|in|for)\b/;
+const CUE_VERB = /\b(press\w*|fret|frets|fretted|fretting|squeez\w*|grip\w*|barre\w*|pick|picks|picking|picked|strum\w*|dig|digs|digging|mut\w*|bend\w*|slid\w*|hammer\w*)\b/;
+function cuesLeft(s: string): string {
   const left = CUE_CANCELLED.reduce((t, re) => t.replace(re, " "), s);
-  return new RegExp(FRETTING_CUE).test(left);
+  return left.replace(NEVER_SPAN, (span) => (NEVER_CONTRAST.test(span) || CUE_VERB.test(span) ? " " : span));
+}
+/**
+ * adv10 (review adv9c finding 3): picking or strumming hard is a cue only when the place is a
+ * string ("the low e buzzes when I pick hard"); a part of the instrument that rattles when the
+ * player strums hard ("my bridge rattles when I strum hard") is hardware.
+ */
+function fretCue(s: string): boolean {
+  const left = cuesLeft(s);
+  const cue = new RegExp(NAMED_STRING).test(s) ? FRETTING_CUE : FRET_HAND_CUE;
+  return new RegExp(cue).test(left);
 }
 const BUZZ_PLACE = new RegExp(`^(?=.*${BUZZ_SOUND})(?=.*(${NAMED_STRING}|${NAMED_PLACE}))`);
 const BUZZ_AT_A_PLACE = { test: (s: string) => BUZZ_PLACE.test(s) && !fretCue(s) };
+/**
+ * adv10 (review adv9c finding 2, the owner's "I press hard but it still buzzes"): a contrast AFTER
+ * the hands' cue cancels it. "I press hard but the low e still buzzes", "pressing harder does not
+ * stop the buzz on my a string", "I moved my finger closer and it still rattles": the player has
+ * done what the entry would say and the buzz stayed, which is the set-up's, so no entry, named
+ * place or not. The contrast: but / yet / and ... still ... buzz or rattle, or does not / did not /
+ * will not (help / stop / fix / change / matter / make a difference). A cue after the contrast
+ * ("... but it still buzzes, is my finger in the wrong place") is still a technique question.
+ */
+const DESPITE = /\b(but|yet|and)( \w+){0,5}? still( \w+){0,2}? (buzz\w*|rattl\w*)\b|\b(does|do|did|will|would|can|is|are|has|have) not( even| really| seem to| seems to)? (help|helps|stop|stops|fix|fixes|change|changes|matter|matters|make (a|any) difference)\b/;
+const BUZZ_DESPITE = {
+  test: (s: string): boolean => {
+    if (!new RegExp(BUZZ_SOUND).test(s)) return false;
+    const m = DESPITE.exec(s);
+    if (!m) return false;
+    const head = s.slice(0, m.index);
+    const tail = s.slice(m.index + m[0].length);
+    // After the contrast a chord or a shape is where it buzzes ("the chord buzzes anyway"), not a cue.
+    const asked = cuesLeft(tail).replace(/\b(chords?|shapes?)\b/g, " ");
+    return new RegExp(FRETTING_CUE).test(head) && !new RegExp(FRETTING_CUE).test(asked);
+  },
+};
 
 /**
  * The kinds of question README rule 3 and the design keep out of the set, by
@@ -479,6 +524,7 @@ const NOT_ADVICE: readonly { test(s: string): boolean }[] = [
   /\bbuzz\w* (\w+ ){0,4}(low|high|higher|lower|further|far) (up |down )?(on |up |down )?the neck\b/,
   /\bbuzz\w* (\w+ ){0,4}(everywhere|all over( the (neck|fretboard))?|on (every|all the|all) frets?|up and down the neck)\b|\bopen strings? (\w+ ){0,2}buzz\w*|\bbuzz\w* (\w+ ){0,2}open strings?\b/,
   BUZZ_AT_A_PLACE,
+  BUZZ_DESPITE,
   // "Is it the neck / the guitar": a question about the instrument's fault.
   /\b(is|could) (it|that|this) (be )?(the|my) (neck|guitar|bass|instrument|frets?|fretboard|bridge|nut|pickups?)\b/,
   /\b(is|could) (the|my) (neck|guitar|bass|frets?|fretboard) (be )?(the problem|the cause|broken|warped|bent|bowed|twisted|faulty|at fault|to blame|damaged)\b|\b(warped|bowed|twisted|bent) neck\b/,
