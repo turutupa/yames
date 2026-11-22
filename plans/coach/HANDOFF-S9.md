@@ -45,16 +45,19 @@ the next leg branches from it.
 **Open, in order:**
 1. **The owner's answers** to TEST-TOMORROW.md's decisions (general advice: an authored set is
    recommended; the note model's default is the relay's question) and whatever the test turns up.
-2. **The router.** b1c scored (80.8% / 2.2% in the chain, two languages). b1d
-   (`coach-pg1-b1d-06b-full`) was still training at 02:00; `coach-pg1-b2d-17b-lora` runs until
-   about 05:00 to 06:00. Leg rt1 (worktree `-rt1`, `plans/coach/progress/rt1.md` has every
-   command) scores them and stops by 06:00: read `/tmp/coach-orch/s9/rt1-b1d.md` (and
-   `rt1-b2d.md`), merge `coach-rt1` (results files and its progress note only), add a STATUS
-   line. Stock on the fixed prompt is measured: 4B chain 73.9% / 12.1%, 8B 84.5% / 20.6%, no
-   language at the gate. If a candidate reaches the gate: the Vulkan run on the RTX
-   (`rtx-eval.sh`), the cost of loading it beside Standard and Studio (the relay's answer 4),
-   then c3d3b on top of `coach-c3d3c` with its conditions. No upload before the relay asks the
-   owner.
+2. **The router** (updated 04:10; `coach-rt1` is merged; STATUS's last line has every number).
+   b1c (old prompt): chain 80.8% / 2.2%, de and zh-CN at the gate. **b1d (the fixed prompt):
+   chain 83.5% / 3.0%, en and zh-CN at the gate; it beats stock on the same prompt (4B 73.9% /
+   12.1%, 8B 84.5% / 20.6%, no language) and misses the gate overall.** Weakest in the chain:
+   vi and ko 72%, pl 76%. **Still training: `coach-pg1-b2d-17b-lora`** (1.7B LoRA, the same
+   snapshot; ends about 07:00 to 08:00): score it with the six commands in
+   `plans/coach/progress/rt1.md` section D (a copy of its held-out outcomes, a re-score job, the
+   tabulation: the model does not run again), then a STATUS line. For the owner, later: offer
+   the router in the languages that pass, or wait. Before anything is offered: the Vulkan run
+   on the RTX (`rtx-eval.sh`), the cost of loading it beside Standard and Studio (the relay's
+   answer 4), `coach-c3d3c` merged, c3d3b with its conditions. No upload before the relay asks
+   the owner. pg1's review LOW 3 (`evalWorld.ts:284`) and the audit rows pg1 listed and did not
+   fix (rungs in a Session the likeliest) are the next prompt changes, with a retrain.
 3. **`coach-c3d3c`** (worktree `-c3d3c`): merge at the start of c3d3b after its LOW A and C.
 4. **Windows-only layout failures** (five, older than this session; list below) and
    `rtx-gate.ps1`'s self-checkout bug (`progress/win1.md`): one small leg.

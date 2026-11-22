@@ -260,12 +260,16 @@ delivery). The four files of the optional note-model kit are described near the 
   test yet. The test: 375 requests it never saw, in fifteen languages, the app's rules first and
   then the model; to ship it must pick the right action 90% of the time with under 2% wrong
   actions, in each language.
-  - Standard as it is: 72.3% right, 11.3% wrong actions, 1.4 s.
-  - Studio as it is: 84.3% right, 20.8% wrong actions, 2.5 s.
-  - The router trained last night (on the prompt before the fix): 80.8% right, 2.2% wrong
-    actions, 0.2 s. Two languages pass (German, Simplified Chinese).
-  - The router trained on the fixed prompt finishes in the night; its numbers are in the last
-    line of `plans/coach/STATUS.md` if it was scored before you read this.
+  All on the fixed prompt, measured last night:
+  - Standard as it is: 73.9% right, 12.1% wrong actions, 1.5 s.
+  - Studio as it is: 84.5% right, 20.6% wrong actions, 1.8 s.
+  - **The trained router: 83.5% right, 3.0% wrong actions, 0.25 s.** It makes a quarter of
+    Standard's wrong moves and a seventh of Studio's, and answers six times faster, but it
+    misses the bar overall. Two languages pass on their own: English and Simplified Chinese.
+  - A larger router (1.7B) is still training; its score comes later.
+  So nothing is offered yet. A question this raises for later, not for this morning: offer the
+  router in the languages that pass (it would be English and Simplified Chinese), or wait for
+  one that passes everywhere.
 - **General advice in a model's words**: off for Standard and Studio (decision 1 above). Ask
   says "I have no ready answer for that from your Takes or your Paths." instead.
 - **A model choosing Ask's action from free text**: off in every language. Typed lines are read by
