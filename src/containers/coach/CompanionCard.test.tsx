@@ -54,6 +54,8 @@ import { companionBlocked, companionFor, resetCompanion, useCompanion, useCompan
 import { resetCardBudget } from "../../coach/cardBudget";
 import { milestoneSaidId, milestonesNow } from "../../coach/milestones";
 import { loadCoachStored, resetCoachStored, saveLookBackSaid } from "../../coach/store";
+import { restDayLabel } from "../../coach/nudges";
+import { restEndsAt } from "../../session/rotation";
 import { countsTowardCleanTempo, type PlayerProgress } from "../../session/progress";
 import { ALT, DAY, NOW, progress, take } from "../../session/testKit";
 import { weekTotals, type Weekday } from "../../session/totals";
@@ -596,6 +598,32 @@ describe("the plateau question alone", () => {
     fireEvent.click(screen.getByTestId("companion-plateau-rest"));
     expect(screen.getByTestId("companion-plateau-rested")).toBeInTheDocument();
     expect(ask.calls).toEqual([]);
+    expect(io.saves).toEqual([]);
+  });
+
+  it("names the day the rest ends, never a time (plat1); Rest and its line say the same day", async () => {
+    const takes = stuckTakes();
+    const back = restEndsAt(Math.max(...takes.map((r) => r.startedAt)));
+    const day = restDayLabel(back, NOW, i18n.language);
+    expect(day).not.toMatch(/\d/);
+    await show(sessionOf(progress({ takes })));
+    expect(screen.getByTestId("companion-plateau")).toHaveTextContent(t("companion.plateau.say", { exercise: C.title, sessions: 3, bpm: 90, day }));
+    expect(screen.getByTestId("companion-plateau-rest")).toHaveTextContent(t("companion.plateau.rest", { day }));
+    fireEvent.click(screen.getByTestId("companion-plateau-rest"));
+    expect(screen.getByTestId("companion-plateau-rested")).toHaveTextContent(t("companion.plateau.rested", { day }));
+  });
+
+  it("Not now, then Undo: the card comes back with the same day, and nothing is written", async () => {
+    const takes = stuckTakes();
+    const day = restDayLabel(restEndsAt(Math.max(...takes.map((r) => r.startedAt))), NOW, i18n.language);
+    await show(sessionOf(progress({ takes })));
+    fireEvent.click(screen.getByTestId("companion-hide"));
+    fireEvent.click(screen.getByTestId("companion-undo"));
+    expect(screen.getByTestId("companion-plateau-rest")).toHaveTextContent(t("companion.plateau.rest", { day }));
+    act(() => {
+      vi.advanceTimersByTime(UNDO_MS + 1);
+    });
+    expect(screen.getByTestId("companion-plateau-card")).toBeInTheDocument();
     expect(io.saves).toEqual([]);
   });
 

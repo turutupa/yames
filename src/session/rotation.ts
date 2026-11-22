@@ -140,9 +140,40 @@ function sessionsOf(takes: readonly PathTakeRow[]): PathTakeRow[][] {
 }
 
 /**
+ * When a rest that began with a Take at `lastAt` ends: at the start of a day in
+ * the player's local time, the first one that begins `PARK_DAYS` × 24 hours
+ * after that Take or later (owner, 2026-11-22: "till Monday", not "Monday
+ * 4:49 AM"). So a rest is never shortened (it lasts 48 hours at least and less
+ * than 72), and the player who reads "till Monday" finds the Exercise back
+ * whenever on Monday they open the app. The one rule for the rest's end: the
+ * planner (`isParked`), the coach's card and the recap all read it through
+ * `parkedUntil`.
+ *
+ * Local midnight is found with the calendar (`setDate`, `setHours`), never by
+ * adding 24 hours, so a day of 23 or 25 hours (a daylight saving change inside
+ * the rest) still ends the rest at a midnight. Where a midnight does not exist
+ * (a zone whose clocks jump at 00:00), the day starts at the first instant it
+ * has, which is what `setHours(0, 0, 0, 0)` gives.
+ */
+export function restEndsAt(lastAt: number): number {
+  const earliest = lastAt + PARK_DAYS * DAY_MS;
+  const day = new Date(earliest);
+  day.setHours(0, 0, 0, 0);
+  if (day.getTime() >= earliest) return day.getTime();
+  day.setDate(day.getDate() + 1);
+  day.setHours(0, 0, 0, 0);
+  return day.getTime();
+}
+
+/**
  * Until when this Exercise is parked, or null: three Sessions in a row with no
- * new clean rung park it for two days ("coming back fresh"). The count starts
- * again after a park, so it gets three more Sessions when it comes back.
+ * new clean rung park it for two days ("coming back fresh"), to the start of a
+ * local day (`restEndsAt`). The count starts again after a park, so it gets
+ * three more Sessions when it comes back.
+ *
+ * Nothing stores the result: it is worked out from the Takes on every read, so
+ * a rest that began under the old rule (the last Take + 48 hours, to the
+ * minute) is read by this one, and only ever lengthened to the next midnight.
  */
 export function parkedUntil(
   progress: PlayerProgress,
@@ -164,7 +195,7 @@ export function parkedUntil(
     }
     streak = raised ? 0 : streak + 1;
     if (streak >= PARK_AFTER_SESSIONS) {
-      until = group[group.length - 1].startedAt + PARK_DAYS * DAY_MS;
+      until = restEndsAt(group[group.length - 1].startedAt);
       streak = 0;
     }
   }

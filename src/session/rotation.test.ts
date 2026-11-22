@@ -28,6 +28,7 @@ import {
   isParked,
   parkedUntil,
   pickFocus,
+  restEndsAt,
   reviewStateOf,
 } from "./rotation";
 import { ALT, DAY, NOW, SWEEP } from "./testKit";
@@ -391,11 +392,16 @@ describe("parking", () => {
     return { ...subscribed([ALT]), takes: takes.sort((a, b) => b.startedAt - a.startedAt) };
   }
 
-  it("three Sessions without a new clean rung park it for two days", () => {
+  it("three Sessions without a new clean rung park it for two days, to the start of a local day", () => {
     expect(isParked(stuck(2), ALT.id, OPEN, NOW)).toBe(false);
     expect(isParked(stuck(3), ALT.id, OPEN, NOW)).toBe(true);
-    expect(parkedUntil(stuck(3), ALT.id, OPEN)).toBe(NOW - DAY + PARK_DAYS * DAY);
-    expect(isParked(stuck(3), ALT.id, OPEN, NOW + DAY)).toBe(false);
+    const until = parkedUntil(stuck(3), ALT.id, OPEN)!;
+    expect(until).toBe(restEndsAt(NOW - DAY));
+    expect(until).toBeGreaterThanOrEqual(NOW - DAY + PARK_DAYS * DAY);
+    expect(until).toBeLessThan(NOW - DAY + (PARK_DAYS + 1) * DAY);
+    expect(new Date(until).getHours()).toBe(0);
+    expect(isParked(stuck(3), ALT.id, OPEN, until - 1)).toBe(true);
+    expect(isParked(stuck(3), ALT.id, OPEN, until)).toBe(false);
   });
 
   it("the next open one leads meanwhile, and the plan says why", () => {
@@ -405,9 +411,10 @@ describe("parking", () => {
     expect(lead.context).toMatchObject({ code: "parked", values: { exercise: OPEN.title, days: PARK_DAYS } });
   });
 
-  it("comes back fresh after two days", () => {
-    const s = plan(5, stuck(3), [ALT], NOW + DAY);
-    expect(exerciseSteps(s)[0].exerciseId).toBe(OPEN.id);
+  it("comes back fresh on the day its rest ends, not before", () => {
+    const until = restEndsAt(NOW - DAY);
+    expect(exerciseSteps(plan(5, stuck(3), [ALT], until - 1))[0].exerciseId).toBe(FOUR.id);
+    expect(exerciseSteps(plan(5, stuck(3), [ALT], until))[0].exerciseId).toBe(OPEN.id);
   });
 
   it("a new clean rung resets the count", () => {

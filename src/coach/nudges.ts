@@ -23,6 +23,7 @@ import type { PathTakeRow } from "../ipc";
 import type { Exercise, PathDoc } from "../paths/format";
 import { findExercise } from "../session/packs";
 import {
+  calendarDaysBetween,
   countsTowardCleanTempo,
   isExercisePassed,
   isMarkedNotFair,
@@ -40,13 +41,37 @@ export type Plateau = {
   /** The fastest tempo played in each of those Sessions: the lowest and the highest. */
   low: number;
   high: number;
-  /** When the plan brings it back (the planner's own `parkedUntil`). */
+  /** When the plan brings it back (the planner's own `parkedUntil`): the start of a local day. */
   restsUntil: number;
   /** The newest Take of the streak: the question is about this episode. */
   lastAt: number;
   /** An id for this episode, for "answered this run". */
   key: string;
 };
+
+/** Within this many calendar days of now, the weekday alone names the day a rest ends. */
+export const REST_WEEKDAY_ALONE_DAYS = 6;
+
+/**
+ * The day a rest ends, as the plateau card names it ("Rest it till Monday"):
+ * a day, never a time, because the rest ends at the start of that day
+ * (`restEndsAt`). The weekday alone while it is one to six calendar days from
+ * `now`; from a week away on (only a clock moved back makes a rest that long),
+ * or on a day that is not ahead, the weekday with its date ("Monday 30
+ * November"), where the weekday alone would name the wrong week. Never
+ * "today" or "tomorrow": the sentences in fifteen languages put the day after
+ * a preposition and an article ("hasta el …", "jusqu'au …") that a relative
+ * word does not take; and while a rest lasts its day is never today (it ends
+ * at a midnight still ahead). `Intl` writes the names, in the player's language.
+ */
+export function restDayLabel(until: number, now: number, lang: string): string {
+  const days = calendarDaysBetween(now, until);
+  const alone = days >= 1 && days <= REST_WEEKDAY_ALONE_DAYS;
+  const options: Intl.DateTimeFormatOptions = alone
+    ? { weekday: "long" }
+    : { weekday: "long", day: "numeric", month: "long" };
+  return new Date(until).toLocaleDateString(lang, options);
+}
 
 /** Takes of one Exercise that the coach may count: caught, not marked not fair; oldest first. */
 function countable(takes: readonly PathTakeRow[], pathId: string, exerciseId: string): PathTakeRow[] {
