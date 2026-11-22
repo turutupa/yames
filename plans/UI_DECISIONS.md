@@ -266,6 +266,26 @@ Status key: **decided** · **first release** · **open** · **deferred**
   **Why:** you have a question exactly when you stop playing, and nothing to
   watch at that moment. Docking preserves the beat dots during a take;
   centring gives an answer room for evidence.
+  **Superseded (2026-11-20, coach build).** The owner's decision 7 on the
+  coach design's open questions: "the in-page coach note supersedes
+  UI_DECISIONS U4.1" (`plans/tasks/coach/BRIEF.md`, "Owner decisions"). No
+  panel takes the centre when the click stops. What replaced it, as built:
+  - **The line and the note live in the page.** `CoachLine`
+    (`src/containers/coach/CoachLine.tsx`) is one line: the coach's glyph,
+    then the words; during a Take only `TakeOrder`, one short order fixed
+    before the count-in. `CoachNote` (`src/containers/coach/CoachNote.tsx`)
+    is the note after a Take: a headline, its evidence inside it (the bar
+    strip, the fact line with a check, a cross or a dash) and its chips.
+  - **Ask is one panel in three shapes**, chosen by the stylesheet
+    (`src/styles/ask.css`), never by the component
+    (`src/containers/coach/AskPanel.tsx`): a dock at 1160 px of window and
+    wider (over Today from 981 px), a drawer at 1159 px and narrower and in
+    a Session at any width, and on a phone the app's bottom sheet (92%
+    high; the 360 px drawer in landscape). It is 380 px wide, 320 under
+    720 px of window, and is not mounted while a Take runs.
+  - **The model selector sits at Ask's foot** (`CoachModelSelector`, owner
+    2026-11-20), its menu opening upward inside the panel; on a phone it
+    sits in the sheet's head and opens downward.
 
 - **U4.2 — Evidence sits next to the sentence.** *decided.* When the coach
   makes a claim about your playing, the deterministic data behind it renders
@@ -276,11 +296,41 @@ Status key: **decided** · **first release** · **open** · **deferred**
 
 - **U4.3 — The coach never acts on its own.** *decided.* Any change it
   proposes is a button you press or a footswitch you tap.
+  **Amended (2026-11-20, coach build; DESIGN 13 "Rule 4, amended", confirmed
+  by the owner in `plans/tasks/coach/BRIEF.md`, "Owner decisions").** The
+  coach never changes anything uninvited, and never starts, stores or spends
+  without the player's press. What the coach can do is a list of tools
+  (`src/coach/tools/registry.ts`, run by `src/coach/tools/run.ts`), each of
+  one kind:
+  - **At once, with a receipt and Undo:** the player asked, it is reversible
+    and silent and stores nothing (`go` tools: go to a screen; open a Path,
+    a Step or a Settings section). Showing a scale, a chord or bars (`read`
+    tools) draws it in Ask at once and changes nothing.
+  - **One press:** it starts sound, changes practice or stores something; the
+    coach shows a proposal (what will happen, a button, Not now) and nothing
+    happens until the press.
+  - **Never, and not a tool at all:** the microphone and audio devices,
+    grading consent, recording, deleting anything, downloading a model, any
+    grade, anything during a Take. Asked for one, the coach answers "that one
+    is yours" and shows where the control is (`coachTools.yours.*`).
+  The owner's chip decision (2026-11-20, leg chip1): one press of a
+  suggestion chip is the press for a reversible one-step change, always with
+  Undo (`chipPressable` in `run.ts`: only tools flagged in the registry's
+  `CHIP_PRESS`, never one that leaves the screen); anything multi-step or
+  not undoable stays a proposal. A call a model chose from free wording is
+  always a proposal in this build, even a "go" (`proposeGo` in `run.ts`).
 
 - **U4.4 — Everything inside the panel is out of scope for this revamp.**
   *deferred.* The evidence cards, chips, conversation layout and history view
   are coach work, not shell work. Today's `CoachCard` ships inside the new
   dock unchanged.
+  **No longer true (2026-11-20, coach build).** `CoachCard` was deleted in
+  leg c2a2 (`plans/coach/progress/c2a2.md`), and
+  `scripts/check-mobile-bundle.mjs` keeps the name from coming back. The
+  panel's inside was built by the coach build: the Ask conversation with
+  receipts, proposals and chips, the evidence blocks (`src/coach/blocks/`),
+  the Notebook as Ask's second tab (`src/containers/coach/Notebook.tsx`), and
+  the model selector at its foot (U4.1 above).
 
 ---
 
@@ -364,7 +414,10 @@ Recorded here rather than edited into the owner's documents.
 
 - **`ROADMAP.md` §12 Q4** (exercise library: presets or a separate tab) —
   answered by U1.1: the rail carries the library, no fifth tab.
-- **`ROADMAP.md` §12 Q5** (tutor surface) — answered by U4.1.
+- **`ROADMAP.md` §12 Q5** (tutor surface) — answered by U4.1 at first; U4.1
+  is superseded (2026-11-20), and the answer is now the coach build's: the
+  line and the note in the page, and Ask as a dock, a drawer or a phone
+  sheet (see U4.1's note).
 - **`ROADMAP.md` §2** — the "Tabs" row of the current-state table changes
   when U1.7 lands.
 - **`LEARNING_PATHS_DECISIONS.md`** — A5, C6, D1, D2, D3 and D4 are all
