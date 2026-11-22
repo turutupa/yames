@@ -118,7 +118,7 @@ export function CoachSettingsSection({
   const [removeError, setRemoveError] = useState<string | null>(null);
   // The one tier being removed by its own Remove, if any; `<tier>-older` for
   // the older copy of a tier.
-  const [removingTier, setRemovingTier] = useState<ModelTier | `${ModelTier}-older` | null>(null);
+  const [removingTier, setRemovingTier] = useState<ModelTier | `${ModelTier}-older` | "router" | null>(null);
   // Which voice (if any) is currently mid-preview. Drives the inline
   // equalizer-style bars rendered inside that voice's toggle button so
   // the user gets visible feedback during the 200-1500 ms synthesis
