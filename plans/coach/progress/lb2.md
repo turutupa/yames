@@ -60,4 +60,11 @@ keeps the memory-only rule. Built the way mso1 built the milestones, with its re
 
 ## Gates
 
-(filled in below as they run)
+On 4621bfad, RTX (`gates-rtx.sh --summary 4621bfad`): tsc PASS; vitest PASS (52,346 passed,
+10 skipped; full suite); build PASS; layout `companion short-window` PASS (108 passed). DGX while
+working: tsc pass (`coach-lb2-tsc`), the leg's files 134/134 (`coach-lb2-vt2`; `coach-lb2-vt` was
+the run before the test fixes), parity manifest regenerated (`coach-lb2-parity`).
+
+Test note: `CompanionCard.test.tsx` now pins the region to `en-GB` (Monday) in `beforeEach`. The
+watch there was always given Monday while the card recomputes its week with `playerWeekStart`
+(happy-dom's `en-US`: Sunday); in the app both read `playerWeekStart`, so they agree.
