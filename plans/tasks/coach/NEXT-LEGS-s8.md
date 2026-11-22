@@ -198,6 +198,47 @@ router's GGUF if one is on disk under `~/scratch/yames-c3d/runs/`); the probe's 
 router loaded written in your progress file for the quiet-machine run (`--gguf <router> --llm-load`
 and continuous; you do not run the probe). No string, no selector row, no layout: those are c3d3b's.
 
+## pol3b: the polish list, the Session, Today and the sound gate (R: `useSessionRun.ts`, `src/ipc.ts`)
+
+From `coach` with int2 merged. In this order; stop at a safe point past 220k tokens and say which
+items are left (that is the plan, not a failure):
+
+1. `NEXT-LEGS-s7.md` "pol3b" as written (looping an own exercise, or why it cannot; `t2e-review.md`'s
+   LOW items t2eb left and `t2eb-review.md`'s five LOW; OWNER-UPDATES 2026-11-20 19:35: the
+   `generate.test.ts` "mostly" timeout and `smooth.spec.ts:172` waiting on the state, if not done;
+   `ToolCoach.test.tsx` "after Listen goes off" and `useSessionRun.startPath`: the race in the test).
+2. **A full vitest run that ends "exit 1" with every file and test passing** (seen once on the RTX
+   at acc74396, not at b049fbb8): an unhandled error after teardown (`useDownbeatPulse.ts` and
+   `askTools.test.tsx` timers were named in session 3: "window is not defined"). Find which tests
+   leave a timer or a listener and end them in the test's own cleanup. Also `rtx-gate.ps1`'s vitest
+   step prints only the three count lines: add the "Errors" / "Unhandled" lines to what it greps
+   (the scripts are copied to the RTX by the README's line 0, as a queue job; if that line is
+   refused by the permission mode, leave the change committed and say so).
+3. "Hear it" (`/tmp/coach-orch/hear1d-review.md`): **L-b** (`set_song_range` also installs a song:
+   count it with the same settle `loadSong` uses); **L-a** (a second waiting toggle merges with the
+   first; or the hold is dropped on an L2 cut: build the smaller one and say which). hear1b's L2
+   (two chips for one key). The gate stays a same-tick null check when nothing is held.
+4. The finisher (`/tmp/coach-orch/c5a1bc-review.md` LOW-1: a host that cannot draw the plan says
+   the no-place lines at any length; `c5a1bb-review.md` L3: Ask's Undo after a later press goes
+   away instead of staying to say it can no longer undo).
+5. `mso1-review.md` L1 to L6.
+
+Gates (RTX): tsc, vitest, build, `--shards 2` with `session coach-session coach-loop my-exercises
+ask-make jam-finisher today-line short-window tool-coach`; `smooth.spec.ts` alone through the DGX
+queue (`--lock coach-layout`; it cannot run on the RTX). Commit the `useSessionRun.ts` / `ipc.ts`
+hunks before your gates and write the sha to `/tmp/coach-orch/s8/pol3b-code` (the reader starts there).
+
+## pol3c: the polish list, Ask and the words
+
+From `coach` with int2 merged. `pol3a-review.md` L1 to L6; `progress/pol3a-HANDOFF.md` (brief 12,
+15b, A4, A6 L5, A10 L5, A11, C13); Italian "asticella" for the pass mark in about twelve `ask.json`
+strings (the glossary's word everywhere: `COACH_I18N_BRIEF.md`; a sonnet reader for the lines);
+`rules1d-review.md`'s MEDIUM and LOW (the typed rule for grades: **do not widen what is refused**;
+a wrong refusal of a musical line is the HIGH failure there: any change runs the three fixtures and
+`node scripts/coach-eval.mjs try --file`); the two ambiguous training wordings named in
+`progress/c3d2bd.md` are not yours. Gates (RTX): tsc, vitest, build, `ask ask-tools ask-typed
+ask-cards ask-help` in two shards.
+
 ## inst2: the instrument question, the relay's three answers (OWNER-UPDATES 2026-11-21 ~15:45)
 
 Read `progress/inst1.md`, `inst1b.md`, `inst1c.md` and the two reviews
