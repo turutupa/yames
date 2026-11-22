@@ -84,7 +84,7 @@ Entry: How to learn a song
 Question: where do i begin with a whole new song
 Answer: yes
 
-Entry: Playing barre chords with firm, accurate contact
+Entry: How to make a barre chord sound clean
 Question: f chord always buzzes
 Answer: yes
 
@@ -100,31 +100,31 @@ Entry: How to practise chord changes
 Question: switching from g to c is so slow for me
 Answer: yes
 
-Entry: Keeping time through rests
+Entry: How to keep time through rests
 Question: what time does the pharmacy close
 Answer: no
 
-Entry: Placing the fingertip just behind the fret
+Entry: Where to place the fretting finger
 Question: why does my guitar buzz on the 5th fret when i play slowly
 Answer: no
 
-Entry: Getting every string in a chord to ring
+Entry: Why a string in a chord does not ring
 Question: why do my barre chords sound out of pitch even when pressed hard
 Answer: no
 
-Entry: Handling nerves when playing for others
+Entry: How to prepare to play for other people
 Question: how to stop freezing up at a gig
 Answer: yes
 
-Entry: Bending up to a target note
+Entry: How far to bend a note
 Question: my G string keeps going sharp after a bend
 Answer: no
 
-Entry: Building speed with short bursts
+Entry: How to use short bursts to build speed
 Question: does playing little fast fragments help my speed
 Answer: yes
 
-Entry: Playing louder and softer
+Entry: How to play louder and softer
 Question: crackling noise when I turn the volume knob
 Answer: no`;
 

@@ -10,7 +10,7 @@
  * more than the four dev near misses the lookup lets through.
  */
 import type { CoachAskRequest } from "../../../ipc";
-import { __setAdviceOfferedForTests, loadAdvice, type AdviceFile } from "./advice";
+import { loadAdvice, type AdviceFile } from "./advice";
 import { adviceFor, buildAdviceIndex, rankAdvice } from "./lookup";
 import { COACH_TOOLS, toolCatalogue } from "../../tools/registry";
 import { EVAL_CARDS } from "../evalCards";
@@ -32,8 +32,8 @@ export type EvalItem = {
   title: string | null;
 };
 
+/** The English words. The caller (the eval script, through its own bundle) turns the switch on first. */
 export async function loadEnglish(): Promise<AdviceFile> {
-  __setAdviceOfferedForTests(true);
   const file = await loadAdvice("en");
   if (!file) throw new Error("no English advice file");
   return file;

@@ -82,7 +82,14 @@ async function loadEval() {
   const dir = mkdtempSync(path.join(tmpdir(), "yames-advice-relevance-"));
   const outfile = path.join(dir, "eval.mjs");
   await build({
-    entryPoints: [path.join(root, "src/coach/ask/advice/relevanceEval.ts")],
+    // The eval and the switch's test seam in one bundle (one module instance): the script turns the
+    // switch on itself, so nothing under src/ but tests and the shot harness names the seam.
+    stdin: {
+      contents: 'export * from "./src/coach/ask/advice/relevanceEval.ts";\nexport { __setAdviceOfferedForTests } from "./src/coach/ask/advice/advice.ts";\n',
+      resolveDir: root,
+      sourcefile: "advice-relevance-entry.ts",
+      loader: "ts",
+    },
     bundle: true,
     platform: "node",
     format: "esm",
@@ -131,6 +138,7 @@ async function prepare(ev, opt) {
   const names = [...new Set([...list(opt.sets), ...forced])];
   if (names.length === 0) fail("--sets is required");
   const sets = names.map((name) => ({ name, fixture: JSON.parse(readFileSync(path.join(fixturesDir, `${name}.json`), "utf8")), forced: forced.has(name) }));
+  ev.__setAdviceOfferedForTests(true);
   const file = await ev.loadEnglish();
   const items = ev.relevanceItems(sets, file);
   const deadlineMs = opt["deadline-ms"] !== undefined ? Number(opt["deadline-ms"]) : undefined;
