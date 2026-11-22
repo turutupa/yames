@@ -30,10 +30,10 @@ zh-TW (180). Measured maxima per locale below.
 | es | done (tú) | 23 / 23 | 40 / 25 | 64 words |
 | fr | done (tu) | 22 / 22 | 33 / 22 | 66 words |
 | it | done (tu) | 28 / 27 | 40 / 21 | 63 words |
-| ja | | | | |
-| ko | | | | |
-| zh-CN | | | | |
-| zh-TW | | | | |
+| ja | done (です・ます) | 22 / 22 | 31 / 20 | 137 chars |
+| ko | done (해요체) | 16 / 16 | 35 / 20 (one pain question reworded by adv3) | 124 chars |
+| zh-CN | done (你) | 16 / 16 | 32 / 20 | 83 chars |
+| zh-TW | done (你) | 11 / 11 | 35 / 20 | 88 chars |
 | nl | | | | |
 | pl | | | | |
 | pt-BR | | | | |
@@ -52,6 +52,14 @@ zh-TW (180). Measured maxima per locale below.
   groove, the picking hand "main qui pince"/"attaque" (no right-hand assumption); triplets "tri-o-let".
 - it: Drill = Rampa, Songs = Brani, Setlist = Scaletta, count-in = conteggio iniziale, fret buzz =
   "frigge"; triplets "tri-o-la".
+- ja: Drill = テンポ練習, Songs = 曲 (named as 「曲」画面 where it is the screen), Today = 「今日」画面,
+  bend = チョーキング, palm mute = ブリッジミュート; counts ワン・アンド・ツー・アンド, ワン・イー・アンド・ア.
+- ko: Drill = 템포 연습, Songs = 곡, subdivision = 분할 (the locale's word); counts 원 앤 투 앤, 원 이 앤 어,
+  triplets 원-트리-플릿.
+- zh-CN: Drill = 变速练习, Jam = 即兴伴奏, Songs = 曲目, take = 一遍, click = 节拍声, pocket = 在律动里,
+  sweep = 扫拨 (扫弦 is strumming); triplets 一二三、二二三; sixteenths "一e和a" (as the locale).
+- zh-TW: Drill = 變速練習, Session = 一次練習, take = 一遍, click = 點擊聲 (the locale's own word), runs =
+  跑句 (連奏 is legato in Taiwan), pocket kept as "pocket"; triplets "一 trip let".
 
 ## Left as flagged
 
