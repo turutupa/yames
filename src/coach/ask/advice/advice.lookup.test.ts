@@ -141,7 +141,7 @@ function counts(p: { held: Point[]; none: Point[] }, floor: SearchFloor) {
 function report(label: string, p: { held: Point[]; none: Point[] }, floor: SearchFloor) {
   for (const x of p.held)
     console.log(
-      `[advice-report] ${label} ${x.refused ? "REFUSED" : x.good && over(x, floor) ? "FIRST" : x.good ? "UNDER" : over(x, floor) ? "WRONG" : "miss "} ${x.score.toFixed(2)}/${x.strength.toFixed(3)} ${x.id} :: ${x.q}`,
+      `[advice-report] ${label} ${x.refused ? "REFUSED" : x.good && over(x, floor) ? "FIRST" : x.good ? "UNDER" : over(x, floor) ? "WRONG" : "miss "} ${x.score.toFixed(2)}/${x.strength.toFixed(3)} ${x.id} :: ${x.q}${x.good && over(x, floor) ? "" : ` :: want ${x.expect.join("|")}`}`,
     );
   for (const x of p.none) console.log(`[advice-report] ${label} ${over(x, floor) ? "NONE-THROUGH" : "NONE"} ${x.score.toFixed(2)}/${x.strength.toFixed(3)} ${x.id} :: ${x.q}`);
   const c = counts(p, floor);

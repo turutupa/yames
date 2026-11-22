@@ -3,6 +3,13 @@
   "notes": "Held out from the entries' asks (none of these is an ask word for word). `questions`: a typed question and the entries a teacher would answer it with, the first the best; a hit is any of them first. `none`: questions no entry may answer: tuning and pain are stopped by `asksAboutTuning` / `asksAboutPain` before ranking, the rest must fall under the floor (set-up and repair, the body, gear, the player's own numbers, the app's commands and words, theory the app works out, other topics). adv2 sets the floor on these as SEARCH_FLOOR was set: none of `none` through, the most `questions` first.",
   "questions": [
     { "q": "is practising slowly really useful", "expect": ["practice.slowFirst"] },
+    { "q": "i just picked up a guitar last week, what do i practise", "expect": ["practice.firstWeeks", "practice.routine"] },
+    { "q": "how do i do power chords for punk songs", "expect": ["chords.power"] },
+    { "q": "how do i pick with my fingers instead of a plectrum", "expect": ["picking.fingerstyle"] },
+    { "q": "whats the point of practising scales", "expect": ["technique.scales"] },
+    { "q": "is it worth learning theory", "expect": ["reading.theory"] },
+    { "q": "how to get those muted thuddy notes in funk bass", "expect": ["bass.ghostNotes"] },
+    { "q": "how do i slap", "expect": ["bass.slap"] },
     { "q": "what tempo should I start a new exercise at", "expect": ["practice.slowFirst", "practice.raiseTempo"] },
     { "q": "how many minutes a day should I play", "expect": ["practice.shortOften", "practice.littleTime"] },
     { "q": "should I practise for hours on the weekend", "expect": ["practice.shortOften"] },

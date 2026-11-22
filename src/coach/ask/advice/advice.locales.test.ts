@@ -50,6 +50,27 @@ const length = (lng: string, text: string): number =>
 
 const IDS: readonly string[] = ADVICE_IDS;
 
+/**
+ * Entries written in English only (leg adv7, `plans/coach/progress/adv7.md`):
+ * the fourteen locales owe them. A locale may lack exactly these ids, and
+ * nothing else; when a locale gains one, the order check holds it to its place.
+ */
+const EN_ONLY_IDS: readonly string[] = [
+  "practice.firstWeeks",
+  "chords.power",
+  "picking.fingerstyle",
+  "technique.scales",
+  "reading.theory",
+  "bass.ghostNotes",
+  "bass.slap",
+];
+const LOCALE_IDS = (entries: Record<string, unknown>): string[] =>
+  IDS.filter((id) => !EN_ONLY_IDS.includes(id) || id in entries);
+
+it("the English-only ids are real ids", () => {
+  for (const id of EN_ONLY_IDS) expect(IDS).toContain(id);
+});
+
 describe("the advice set's other languages", () => {
   it("has a words file and a fixtures file for each of the fourteen, and nothing else besides English", () => {
     const have = (files: Record<string, unknown>) =>
@@ -122,7 +143,9 @@ for (const lng of LOCALES) {
     const entries = (file?.entries ?? {}) as Record<string, { asks: string[]; answer: string }>;
     const minAsk = BY_CHARACTER.has(lng) ? 4 : 6;
 
-    it("names its language and has exactly the English ids, in order", () => {
+    const IDS = LOCALE_IDS(entries);
+
+    it("names its language and has exactly the English ids, in order (bar the English-only ones it lacks)", () => {
       expect(file?.lng).toBe(lng);
       expect(Object.keys(entries)).toEqual([...IDS]);
     });

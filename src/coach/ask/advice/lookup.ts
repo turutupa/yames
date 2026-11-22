@@ -50,6 +50,81 @@ export const ADVICE_FLOOR: SearchFloor = [
   { score: 4.5, strength: 0.36 },
 ];
 
+/**
+ * Words players use for the same thing, folded to one term in English (adv7),
+ * after `search.ts`'s own stem and only inside this lookup (the app's search
+ * is untouched). Both spellings, the comparative and adverb of a handful of
+ * playing adjectives, and a few colloquial words for one technique. Applied
+ * to the asks and to the question alike, so it adds no word to either: it
+ * only lets "wobble" meet "vibrato" and "practising" meet "practice".
+ * Keys are stemmed tokens (`stem("practising")` is "practis").
+ */
+export const ADVICE_SYNONYMS: Readonly<Record<string, string>> = {
+  // British and American spellings, and the stem's two forms of one word.
+  practis: "practice",
+  practise: "practice",
+  practic: "practice",
+  memoriz: "memorise",
+  memorize: "memorise",
+  memoris: "memorise",
+  chang: "change",
+  // The comparative and the adverb of the adjectives players type about their playing.
+  faster: "fast",
+  fastest: "fast",
+  quick: "fast",
+  quicker: "fast",
+  quickly: "fast",
+  slower: "slow",
+  slowly: "slow",
+  cleaner: "clean",
+  cleanly: "clean",
+  smoother: "smooth",
+  smoothly: "smooth",
+  evenly: "even",
+  quieter: "quiet",
+  quietly: "quiet",
+  softer: "soft",
+  softly: "soft",
+  louder: "loud",
+  loudly: "loud",
+  tighter: "tight",
+  // One technique, several words.
+  shake: "vibrato",
+  shak: "vibrato",
+  shaky: "vibrato",
+  wobble: "vibrato",
+  wobbl: "vibrato",
+  wobbly: "vibrato",
+  switch: "change",
+  swap: "change",
+  transition: "change",
+  film: "record",
+  video: "record",
+  sesh: "session",
+  stiff: "tense",
+  tension: "tense",
+  nervou: "nerve",
+  anxiou: "nerve",
+  anxiety: "nerve",
+  flub: "mistake",
+  fingerpick: "fingerstyle",
+  plectrum: "pick",
+  groovy: "groove",
+  improv: "improvise",
+  improvis: "improvise",
+  improvisation: "improvise",
+  tablature: "tab",
+};
+
+/** Whether the lookup folds `ADVICE_SYNONYMS` (adv7's measured choice; the report's grid compares both). */
+export const ADVICE_FOLD = false;
+
+/** The lookup's terms: `search.ts`'s `tokenize`, then, in English, `ADVICE_SYNONYMS`. */
+export function adviceTokens(text: string, lng: string, asDocument = false, fold = ADVICE_FOLD): string[] {
+  const tokens = tokenize(text, lng, asDocument);
+  return fold && lng === "en" ? tokens.map((t) => ADVICE_SYNONYMS[t] ?? t) : tokens;
+}
+
 /** The language of `lng` the lookup answers in, or null: only `ADVICE_LANGS` (calibrated on their own fixtures). */
 export function adviceLang(lng: string): string | null {
   if (ADVICE_LANGS.includes(lng)) return lng;
@@ -96,6 +171,8 @@ export type AdviceIndex = {
   askDocs: Collection;
   askOwner: number[];
   rank: AdviceRank;
+  /** Whether `ADVICE_SYNONYMS` folds the terms (the question is folded as the asks were). */
+  fold: boolean;
 };
 
 /** One entry found: its id, its BM25 and its strength (as `SearchHit.strength`). */
@@ -107,6 +184,7 @@ export function buildAdviceIndex(
   askWeight = ADVICE_ASK_WEIGHT,
   answerWeight = ADVICE_ANSWER_WEIGHT,
   rank: AdviceRank = ADVICE_RANK,
+  fold = ADVICE_FOLD,
 ): AdviceIndex {
   const ids: AdviceId[] = [];
   const docs: string[][] = [];
@@ -116,9 +194,9 @@ export function buildAdviceIndex(
     const text = file.entries[id];
     if (!text) continue;
     const words: string[] = [];
-    const asks = text.asks.map((a) => tokenize(a, lng, true));
+    const asks = text.asks.map((a) => adviceTokens(a, lng, true, fold));
     for (let i = 0; i < askWeight; i++) for (const a of asks) words.push(...a);
-    const answer = tokenize(text.answer, lng, true);
+    const answer = adviceTokens(text.answer, lng, true, fold);
     for (let i = 0; i < answerWeight; i++) words.push(...answer);
     for (const a of asks) {
       askDocs.push(a);
@@ -129,7 +207,7 @@ export function buildAdviceIndex(
     // `mind.comparing`) weighs no more than a word one ask says.
     docs.push(rank === "distinct" ? [...new Set(words)] : words);
   }
-  return { lng, ids, docs: collection(docs), askDocs: collection(askDocs), askOwner, rank };
+  return { lng, ids, docs: collection(docs), askDocs: collection(askDocs), askOwner, rank, fold };
 }
 
 const CACHE = new WeakMap<AdviceFile, AdviceIndex>();
@@ -142,7 +220,7 @@ function indexFor(file: AdviceFile, lng: string): AdviceIndex {
 
 /** The entries nearest `query`, best first; with `floor` null, every entry that shares a word (the calibration run). */
 export function rankAdvice(query: string, index: AdviceIndex, floor: SearchFloor | null = ADVICE_FLOOR): AdviceHit[] {
-  const terms = [...new Set(tokenize(query, index.lng))];
+  const terms = [...new Set(adviceTokens(query, index.lng, false, index.fold))];
   if (terms.length === 0 || index.ids.length === 0) return [];
   const docs = index.rank === "bestAsk" ? index.askDocs : index.docs;
   const n = docs.lengths.length;

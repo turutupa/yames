@@ -102,7 +102,8 @@ describe("each English entry's shape", () => {
       const { asks, answer } = ENTRIES[id];
       expect(Array.isArray(asks)).toBe(true);
       expect(asks.length).toBeGreaterThanOrEqual(2);
-      expect(asks.length).toBeLessThanOrEqual(12);
+      // adv7: up to fourteen (8 to 14 in English since then).
+      expect(asks.length).toBeLessThanOrEqual(14);
       for (const ask of asks) {
         expect(ask.trim()).toBe(ask);
         expect(ask.length).toBeGreaterThan(5);

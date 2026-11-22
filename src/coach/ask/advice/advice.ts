@@ -30,6 +30,7 @@ export const ADVICE_IDS = [
   "practice.recordSelf",
   "practice.littleTime",
   "practice.hardPart",
+  "practice.firstWeeks",
   // The metronome and rhythm
   "metronome.why",
   "metronome.subdivisions",
@@ -47,6 +48,7 @@ export const ADVICE_IDS = [
   "chords.cleanChords",
   "chords.barre",
   "chords.strumAndChange",
+  "chords.power",
   // The picking and strumming hand
   "picking.alternate",
   "picking.economy",
@@ -56,6 +58,7 @@ export const ADVICE_IDS = [
   "picking.strumming",
   "picking.strumPatterns",
   "picking.dynamics",
+  "picking.fingerstyle",
   // The fretting hand
   "fretting.pressure",
   "fretting.placement",
@@ -69,6 +72,7 @@ export const ADVICE_IDS = [
   "technique.slides",
   "technique.cleanPlaying",
   "technique.syncHands",
+  "technique.scales",
   // Speed
   "speed.build",
   "speed.bursts",
@@ -87,6 +91,7 @@ export const ADVICE_IDS = [
   "reading.tab",
   "reading.rhythm",
   "reading.neck",
+  "reading.theory",
   // Playing with others
   "jam.backingTrack",
   "jam.listen",
@@ -100,6 +105,8 @@ export const ADVICE_IDS = [
   "bass.rootNotes",
   "bass.noteLength",
   "bass.pick",
+  "bass.ghostNotes",
+  "bass.slap",
   // Mind
   "mind.nerves",
   "mind.motivation",
