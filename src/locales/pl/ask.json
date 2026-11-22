@@ -30,18 +30,18 @@
     },
     "empty": {
       "title": "Co chcesz wiedzieć?",
-      "model": "Zapytaj o ten ekran, swoje podejścia lub ścieżki: aplikacja odpowiada z tego, co zmierzyła, z twoich ścieżek i własnej pomocy. Na to, na co one nie odpowiadają, model na tym komputerze odpowiada własnymi słowami, jako ogólna rada.",
-      "loading": "Zapytaj o ten ekran, swoje podejścia lub ścieżki: aplikacja odpowiada już teraz, z tego, co zmierzyła, z twoich ścieżek i własnej pomocy. Wybrany model się przygotowuje; gdy będzie gotowy, doda ogólną radę własnymi słowami, oznaczoną jako taka."
+      "model": "Zapytaj o ten ekran, swoje podejścia lub ścieżki: aplikacja odpowiada z tego, co zmierzyła, z twoich ścieżek i własnej pomocy. Przy ogólnym pytaniu o granie lub ćwiczenie model Studio na tym komputerze może dodać radę własnymi słowami, oznaczoną jako ogólna rada.",
+      "loading": "Zapytaj o ten ekran, swoje podejścia lub ścieżki: aplikacja odpowiada już teraz, z tego, co zmierzyła, z twoich ścieżek i własnej pomocy. Wybrany model Studio się przygotowuje; gdy będzie gotowy, może dodać ogólną radę własnymi słowami, oznaczoną jako taka."
     },
     "reply": {
-      "gettingReady": "Model wciąż się przygotowuje. Zapytaj ponownie za chwilę.",
-      "nothing": "Tym razem nie przyszła żadna odpowiedź."
+      "gettingReady": "Model wciąż się przygotowuje. Zapytaj ponownie za chwilę."
     },
     "model": {
       "plain": "Nie mam na to gotowej odpowiedzi z twoich podejść ani ścieżek.",
       "working": "Szukam więcej…",
       "stop": "Zatrzymaj",
-      "reading": "Tak rozumiem twoje pytanie. Nic się nie stanie, dopóki nie naciśniesz."
+      "reading": "Tak rozumiem twoje pytanie. Nic się nie stanie, dopóki nie naciśniesz.",
+      "pain": "Przestań grać, odpocznij i pokaż to komuś, kto się na tym zna."
     },
     "footer": {
       "choice": "Odpowiedzi z twoich podejść i ścieżek, z pomocą modelu na tym komputerze. Nic go nie opuszcza."

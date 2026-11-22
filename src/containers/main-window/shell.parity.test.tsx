@@ -202,13 +202,31 @@ describe("where the wizard lands (ONB-08)", () => {
     expect(store.values.get("instrument")).toBe("electric-guitar");
   });
 
-  // inst1b, M3: W1 offers no bass; Next on the untouched preselection is not a choice.
-  it("W1's Next on the untouched preselection stores the fallback, and the player is asked", async () => {
+  // inst2: Bass on W1 is the same choice as "Guitar or bass?" → Bass: the bass,
+  // marked picked, pushed to the tools, and nothing asked afterwards.
+  it("W1's Bass, then Next, stores the bass as picked and pushes it to the tools", async () => {
     const store = await installSettings({});
     render(<MainWindow />);
     await waitFor(() => expect(wizard()).not.toBeNull());
     await click(i18n.t("onboarding.welcome.setup"));
-    await screen.findByRole("button", { name: new RegExp(i18n.t("instrument.electric-guitar")) });
+    await click(new RegExp(i18n.t("instrument.bass")));
+    await click(i18n.t("onboarding.next"));
+    await waitFor(() => expect(store.values.get("instrumentPicked")).toBe(true));
+    expect(store.values.get("instrument")).toBe("bass");
+    expect(wasInvoked("set_instrument", { instrument: "bass" })).toBe(true);
+    expect(instrumentChoice()).toEqual({ read: true, instrument: "bass", picked: true });
+  });
+
+  // inst1b, M3: Next without a press is not a choice (Bass on the step or not);
+  // wiz1: and the step checks no card before it.
+  it("W1's Next with nothing checked stores the fallback, and the player is asked", async () => {
+    const store = await installSettings({});
+    render(<MainWindow />);
+    await waitFor(() => expect(wizard()).not.toBeNull());
+    await click(i18n.t("onboarding.welcome.setup"));
+    const electric = await screen.findByRole("button", { name: new RegExp(i18n.t("instrument.electric-guitar")) });
+    expect(electric).toHaveAttribute("aria-pressed", "false");
+    expect(document.querySelectorAll(".instrument-picker-card.selected")).toHaveLength(0);
     await click(i18n.t("onboarding.next"));
     await waitFor(() => expect(store.values.get("instrumentPicked")).toBe(false));
     expect(store.values.get("instrument")).toBe("electric-guitar");

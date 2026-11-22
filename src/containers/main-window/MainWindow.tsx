@@ -164,6 +164,8 @@ import { ToolsView } from "../session/ToolsView";
 import { useLastUsed } from "../session/tools/useLastUsed";
 import { LearningNeck } from "../session/NeckGate";
 import { useJamTakes } from "./hooks/useJamTakes";
+import { useExerciseHear } from "./hooks/useExerciseHear";
+import { ExerciseHearContext } from "../coach/exerciseHear";
 import { somethingOpen, useToolEscape } from "./hooks/useToolEscape";
 /* W32 — the camera comes to Jam. The hook and the preview are eager, like the
    take's machinery is, because they run while a jam is happening; the
@@ -338,7 +340,7 @@ export function MainWindow() {
   const updateFeedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [instrument, setInstrument] = useState<string>(DEFAULT_INSTRUMENT);
   // Whether `instrument` reflects a real choice (a press: W1's Next, Settings,
-  // the "Guitar or bass?" question) rather than the electric-guitar fallback
+  // the "What do you play?" question) rather than the electric-guitar fallback
   // (inst1: the fallback is stored as `instrumentPicked: false` and read back
   // as not chosen on every later launch). W1 uses it to decide whether to
   // render a card as selected; the reminder names the instrument only then.
@@ -400,7 +402,7 @@ export function MainWindow() {
     storeSave(INSTRUMENT_PICKED_KEY, true).catch(() => {});
   }, []);
 
-  // The "Guitar or bass?" question (Today, Settings → Coach) reads this and
+  // The "What do you play?" question (Today, Settings → Coach) reads this and
   // applies its answer through `applyInstrument`.
   useEffect(() => {
     publishInstrumentChoice({ read: instrumentRead, instrument, picked: instrumentChosen });
@@ -712,6 +714,7 @@ export function MainWindow() {
     listening: evaluation.enabled,
     isPlaying: state.isPlaying,
     jam: jamSession.jam,
+    jamUnsaved: jamSession.dirty,
     song: songsSession.song,
   });
   // Listen (DESIGN 7): the tools' coach, on by the player's press only, ended
@@ -2397,8 +2400,17 @@ export function MainWindow() {
     onZen: () => setIsFullscreen(true),
   });
 
+  // "Hear it" (hear1): one preview of an Exercise outside a Session, for Ask's chip and My exercises' rows.
+  const exerciseHear = useExerciseHear({
+    isPlaying: state.isPlaying,
+    view,
+    sessionActive: sessionRun.run.phase !== "idle",
+    jamTakeRunning: jamTakes.recording,
+    instrument,
+  });
+
   return (
-    <>
+    <ExerciseHearContext.Provider value={exerciseHear}>
     {/* Today's chosen exercises, built outside the runner and handed in (t2e). Memoised: no per-beat render. */}
     <ChosenTodayParts onParts={sessionRun.actions.setChosenParts} />
     <ZenTransition isActive={isFullscreen} themeId={state.theme} disabled={viewTransitions === "off"} level={viewTransitions} animStyle={animationStyle}>
@@ -3523,6 +3535,6 @@ export function MainWindow() {
       animate={!reducedMotion}
     />
     <RecordingPill />
-    </>
+    </ExerciseHearContext.Provider>
   );
 }

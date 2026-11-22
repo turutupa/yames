@@ -52,6 +52,10 @@ function expectCall(r: RouteResult, tool: string, args: ToolArgs = {}): void {
 
 /** Lines that contain a verb or a number and are not commands: `none`, on every screen. */
 const NEAR_MISSES_NONE = [
+  // A play verb that names no exercise (pol3c, pol2 item 15): never play_exercise.
+  "play some music",
+  "play something",
+  "start some music",
   "why was I late?",
   "why was I late at 80?",
   "what is a pentatonic?",
@@ -256,6 +260,8 @@ const COMMANDS: ReadonlyArray<[string, keyof typeof facts, string, ToolArgs]> = 
   ["focus on the mix", "today", "set_focus", {}],
   ["load jam slow blues", "today", "load_jam", { jam: "slow blues" }],
   ["load the warm up preset", "beat", "load_preset", { preset: "warm up" }],
+  ["make this my finisher", "jam", "make_finisher", {}],
+  ["make slow blues my finisher", "today", "make_finisher", { jam: "slow blues" }],
   ["2 clicks per beat", "beat", "click_subdivision", { subdivision: 2 }],
   ["theme velvet", "today", "set_setting", { key: "theme", value: "velvet" }],
   ["set count in on", "beat", "set_setting", { key: "countIn", value: "on" }],
@@ -522,6 +528,26 @@ describe("the command tables", () => {
     const problems = validateCommandTable(bad).join("\n");
     expect(problems).toContain("exactly one #");
     expect(problems).toContain("only the number");
+  });
+
+  it("pol3c: a range of bars written with places or counts at both ends (review rules1d L3); one end alone stays a count", () => {
+    const { ja, "zh-CN": zhCN, "zh-TW": zhTW } = COMMAND_TABLES;
+    for (const line of ["3小節から4小節をループして", "3小節から4小節までループして", "3から4小節までループして", "第3小節から第4小節をループして", "第3小節から4小節をループして"]) {
+      expectCall(routeCommand(line, ja, facts.songs), "loop_bars", { from: 3, to: 4 });
+    }
+    for (const line of ["循环第3到4小节", "循环第3小节到第4小节"]) expectCall(routeCommand(line, zhCN, facts.songs), "loop_bars", { from: 3, to: 4 });
+    expectCall(routeCommand("循環第3到4小節", zhTW, facts.songs), "loop_bars", { from: 3, to: 4 });
+    // A count alone is three bars, never bar 3; backwards is nothing; English's "3 to 4 bars" stays unread.
+    expect(routeCommand("3小節ループして", ja, facts.songs)).toEqual({ kind: "none" });
+    expect(routeCommand("4小節から3小節をループして", ja, facts.songs)).toEqual({ kind: "none" });
+    expect(routeCommand("loop 3 to 4 bars", EN, facts.songs)).toEqual({ kind: "none" });
+    expectCall(routeCommand("loop bars 3 to 4", EN, facts.songs), "loop_bars", { from: 3, to: 4 });
+  });
+
+  it("pol3c: es 'toca algo de música' names no exercise: nothing; a named one still plays (pol2 item 15)", () => {
+    const es = COMMAND_TABLES.es;
+    for (const line of ["toca algo de música", "pon música", "toca algo"]) expect(routeCommand(line, es, facts.today), line).toEqual({ kind: "none" });
+    expect(routeCommand("toca alternate picking", es, facts.today).kind).not.toBe("none");
   });
 });
 

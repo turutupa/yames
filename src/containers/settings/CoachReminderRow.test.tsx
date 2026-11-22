@@ -294,7 +294,7 @@ describe("Today's reminder line", () => {
     const { unmount } = render(<TodayReminder takes={store.takes} />);
     await loaded();
     expect(await screen.findByTestId("today-reminder")).toHaveTextContent(/^Your reminder: practice at .+\.$/);
-    expect(screen.getByTestId("today-instrument-ask")).toHaveTextContent("Guitar or bass?");
+    expect(screen.getByTestId("today-instrument-ask")).toHaveTextContent("What do you play?");
     await act(async () => {
       fireEvent.click(screen.getByTestId("today-instrument-ask-bass"));
     });
@@ -318,7 +318,14 @@ describe("Today's reminder line", () => {
     await act(async () => {
       fireEvent.click(screen.getByTestId("coach-reminder-on"));
     });
-    expect(screen.getByTestId("coach-reminder-instrument-ask")).toHaveTextContent("Guitar or bass?");
+    // inst3: the wizard's three, no "Not now" in Settings.
+    const ask = screen.getByTestId("coach-reminder-instrument-ask");
+    expect(ask).toHaveTextContent("What do you play?");
+    expect(Array.from(ask.querySelectorAll("button")).map((b) => b.textContent)).toEqual([
+      "Electric Guitar",
+      "Acoustic Guitar",
+      "Bass",
+    ]);
   });
 
   it("says nothing with a saved tool run today; the same without the run says it", async () => {
@@ -494,7 +501,8 @@ describe("Today's reminder line across midnight (rem2b M1)", () => {
   });
 
   it("the window brought forward fires visibilitychange and focus: one read for the pair (review rem2c L3)", async () => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    // `performance` too: the pair is told apart on the monotonic clock (pol3c, review pol3a L5).
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date", "performance"] });
     vi.setSystemTime(new Date(2026, 10, 23, 18, 30));
     store.disk.set("coach.reminder", { on: true, time: "18:00", days: [1], since: Date.now() - DAY });
     render(today([]));

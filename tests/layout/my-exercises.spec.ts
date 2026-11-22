@@ -35,6 +35,8 @@ async function sectionFits(page: Page, where: string, thumb: boolean) {
   await noSidewaysScroll(page, where);
   expect(await overlapping(page), `${where}: blocks drawn over each other`).toEqual([]);
   await expect(page.locator('[data-testid="my-exercise"]')).toHaveCount(2);
+  // "Hear it" on each row (hear1): nothing sounds on Paths, so it is offered.
+  await expect(page.locator('[data-testid="my-exercise-hear"]')).toHaveCount(2);
   const found = await page.evaluate(() => {
     const box = (el: Element) => {
       const r = el.getBoundingClientRect();
@@ -86,6 +88,35 @@ test("paths-mine at 1440 in German", async ({ page }) => {
   await sectionFits(page, "paths-mine 1440 de", false);
   await shot(page, "paths-mine-1440-ember-de");
 });
+
+test("Hear it on a row (hear1): Stop on that row, the other row's chip away, one press back; it fits", async ({ page }) => {
+  await openShot(page, "paths-mine", { width: 1440, height: 900 }, "ember");
+  const rows = page.locator('[data-testid="my-exercise"]');
+  await expect(rows).toHaveCount(2);
+  await rows.nth(1).locator('[data-testid="my-exercise-hear"]').click();
+  await expect(rows.nth(1).locator('[data-testid="my-exercise-hear"]')).toHaveText("Stop");
+  await expect(rows.nth(0).locator('[data-testid="my-exercise-hear"]')).toHaveCount(0);
+  await sectionFitsPlaying(page);
+  await shot(page, "paths-mine-1440-ember-hearing");
+  await rows.nth(1).locator('[data-testid="my-exercise-hear"]').click();
+  await expect(page.locator('[data-testid="my-exercise-hear"]')).toHaveCount(2);
+  await expect(rows.nth(1).locator('[data-testid="my-exercise-hear"]')).toHaveText("Hear it");
+});
+
+/** While one plays: every row's buttons still inside it. */
+async function sectionFitsPlaying(page: Page) {
+  expect(await overlapping(page), "hearing: blocks drawn over each other").toEqual([]);
+  const spills = await page.evaluate(() =>
+    [...document.querySelectorAll('[data-testid="my-exercise"]')].flatMap((row) => {
+      const r = row.getBoundingClientRect();
+      return [...row.querySelectorAll("button")]
+        .map((b) => ({ what: b.getAttribute("data-testid"), b: b.getBoundingClientRect() }))
+        .filter(({ b }) => b.left < r.left - 0.5 || b.right > r.right + 0.5 || b.top < r.top - 0.5 || b.bottom > r.bottom + 0.5)
+        .map(({ what }) => what);
+    }),
+  );
+  expect(spills, "hearing: a button spills out of its row").toEqual([]);
+}
 
 test("paths with nothing stored: no My exercises at all", async ({ page }) => {
   await openShot(page, "paths", { width: 1440, height: 900 });

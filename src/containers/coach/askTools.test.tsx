@@ -20,8 +20,10 @@ import { __resetAskStoreForTests, getAskState, releaseHeldAsk, setAskTakeGate, u
 import {
   CHIP_UNDO_SETTLE_MS,
   UNDO_MS,
+  __clearPointTimersForTests,
   __setAskToolsForTests,
   askYours,
+  pointAt,
   noKeyRepeat,
   noteAskJamTake,
   noteAskLoad,
@@ -37,9 +39,9 @@ import {
   showMeYours,
   type ToolBody,
 } from "./askTools";
-import { AskToolTurn } from "./AskToolTurn";
+import { AskToolTurn, VERBS } from "./AskToolTurn";
 import { NEVER_ITEMS, NEVER_LIST, SHOW_ME_TOOLS } from "./neverList";
-import { findTool } from "../../coach/tools/registry";
+import { COACH_TOOLS, findTool } from "../../coach/tools/registry";
 import { runCoachUndo } from "../../coach/tools/run";
 import { lineKey, lineText } from "./toolWords";
 
@@ -73,6 +75,8 @@ beforeEach(() => {
 afterEach(() => {
   __setAskToolsForTests(null, null);
   __resetAskStoreForTests();
+  // "Show me"'s marks end with the test, not after the suite's window (pol3b).
+  __clearPointTimersForTests();
   vi.useRealTimers();
 });
 
@@ -335,6 +339,13 @@ describe("a proposal", () => {
     notNowProposal(id);
     pressProposal(id);
     expect(host.changes()).toEqual([]);
+  });
+
+  it("every player's confirm tool has its own verb, never the bare \"Go\" by default (make_finisher read \"Go\")", () => {
+    const confirm = COACH_TOOLS.filter((tool) => tool.kind === "confirm" && tool.audience === "player").map((tool) => tool.name);
+    expect(confirm).toContain("make_finisher");
+    expect(confirm.filter((name) => !(name in VERBS))).toEqual([]);
+    expect(t(`coachTools.verb.${VERBS.make_finisher}`)).toBe("Make this my finisher");
   });
 });
 
@@ -722,6 +733,18 @@ describe("that one is yours", () => {
     vi.advanceTimersByTime(3000);
     expect(el.hasAttribute("data-coach-point")).toBe(false);
     el.remove();
+  });
+
+  it("a mark still to come can be ended, so none outlives a test's window (pol3b)", () => {
+    vi.useFakeTimers();
+    pointAt("settings-grading");
+    expect(vi.getTimerCount()).toBe(1);
+    expect(__clearPointTimersForTests()).toBe(1);
+    expect(vi.getTimerCount()).toBe(0);
+    // One that ran is no longer counted.
+    pointAt("nowhere");
+    vi.advanceTimersByTime(800);
+    expect(__clearPointTimersForTests()).toBe(0);
   });
 });
 

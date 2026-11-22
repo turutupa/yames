@@ -146,13 +146,15 @@ function heldOut(ev) {
     const sha = createHash("sha256").update(raw).digest("hex");
     if (!readme.includes(`| ${lng}.jsonl | ${sha} |`)) fail(`${lng}.jsonl does not match its hash in evals/coach/README.md`);
     for (const item of ev.parseSetFile(raw.toString("utf8"))) guard.add(lng, item.text);
-    // Part 2 (leg ho2), on its own hash row: its texts guarded the same way.
-    const file2 = path.join(heldOutDir, "part2", `${lng}.jsonl`);
-    if (!existsSync(file2)) continue;
-    const raw2 = readFileSync(file2);
-    const sha2 = createHash("sha256").update(raw2).digest("hex");
-    if (!readme.includes(`| part2/${lng}.jsonl | ${sha2} |`)) fail(`part2/${lng}.jsonl does not match its hash in evals/coach/README.md`);
-    for (const item of ev.parseSetFile(raw2.toString("utf8"))) guard.add(lng, item.text);
+    // Parts 2 (leg ho2) and 3 (leg ho3), each on its own hash row: their texts guarded the same way.
+    for (const part of ["part2", "part3"]) {
+      const fileN = path.join(heldOutDir, part, `${lng}.jsonl`);
+      if (!existsSync(fileN)) continue;
+      const rawN = readFileSync(fileN);
+      const shaN = createHash("sha256").update(rawN).digest("hex");
+      if (!readme.includes(`| ${part}/${lng}.jsonl | ${shaN} |`)) fail(`${part}/${lng}.jsonl does not match its hash in evals/coach/README.md`);
+      for (const item of ev.parseSetFile(rawN.toString("utf8"))) guard.add(lng, item.text);
+    }
   }
   return guard;
 }
@@ -182,14 +184,13 @@ async function cmdGenerate(ev, opt) {
   const all = [];
   const drops = {};
   for (const lng of langs) {
-    const wfile = path.join(trainDir, "wordings", `${lng}.json`);
-    if (!existsSync(wfile)) fail(`no wordings for ${lng} (${wfile})`);
-    const wordings = JSON.parse(readFileSync(wfile, "utf8"));
+    const wordings = readWordings(ev, lng);
     const paths = loadPacks(ev, lng);
     const t0 = Date.now();
     const data = ev.languageData(lng, paths, wordings);
     const t1 = Date.now();
-    const res = ev.generateLanguage(data, wordings, { size, seed, guard, blocked, mix: ev.CARD_MIX });
+    // Leg pg1: c3d2bd's mix (c3da section 5) with a point for "this jam" when none is loaded.
+    const res = ev.generateLanguage(data, wordings, { size, seed, guard, blocked, mix: ev.PG1_MIX });
     all.push(...res.records);
     drops[lng] = res.drops;
     console.log(`${lng}: ${res.records.length} records (names ${t1 - t0} ms, records ${Date.now() - t1} ms; names: path ${data.path.unique.length}/${data.path.ambiguous.length}, step ${data.step.unique.length}/${data.step.ambiguous.length}, exercise ${data.exercise.unique.length}/${data.exercise.ambiguous.length})`);
@@ -199,9 +200,133 @@ async function cmdGenerate(ev, opt) {
   mkdirSync(dir, { recursive: true });
   writeJsonl(path.join(dir, "train.jsonl"), train);
   writeJsonl(path.join(dir, "validation.jsonl"), validation);
-  const stats = { seed, size, mix: ev.CARD_MIX, total: all.length, train: train.length, validation: validation.length, counts: ev.countRecords(all), validationCounts: ev.countRecords(validation), reviewed, drops };
+  const leaks = Object.values(drops).reduce((s, d) => s + (d["leak: too close to a held-out item"] ?? 0), 0);
+  const stats = {
+    seed,
+    size,
+    mix: ev.PG1_MIX,
+    total: all.length,
+    train: train.length,
+    validation: validation.length,
+    leakDrops: leaks,
+    perKind: ev.countBy(all, (r) => r.kind),
+    perTool: ev.countBy(all, (r) => (r.expect.kind === "call" ? r.expect.tool : null)),
+    perCard: ev.countBy(all, (r) => (r.expect.kind === "card" ? r.expect.card : null)),
+    perIntent: ev.countBy(all, (r) => `${r.kind}:${r.intent}`),
+    counts: ev.countRecords(all),
+    validationCounts: ev.countRecords(validation),
+    reviewed,
+    drops,
+  };
   writeFileSync(path.join(dir, "stats.json"), `${JSON.stringify(stats, null, 1)}\n`);
-  console.log(`total ${all.length}: train ${train.length}, validation ${validation.length}`);
+  console.log(`total ${all.length}: train ${train.length}, validation ${validation.length}; leak guard dropped ${leaks}`);
+}
+
+/** A language's wordings: c3d1's file and leg c3d2bd's `wordings2/<lng>.json` (when there), merged. */
+function readWordings(ev, lng) {
+  const wfile = path.join(trainDir, "wordings", `${lng}.json`);
+  if (!existsSync(wfile)) fail(`no wordings for ${lng} (${wfile})`);
+  const extraFile = path.join(trainDir, "wordings2", `${lng}.json`);
+  const extra = existsSync(extraFile) ? JSON.parse(readFileSync(extraFile, "utf8")) : null;
+  return ev.mergeWordings(JSON.parse(readFileSync(wfile, "utf8")), extra);
+}
+
+/** `stats --in FILE[,FILE...] --out FILE`: counts per answer kind, tool, card and language (leg c3d2bd's before / after). */
+async function cmdStats(ev, opt) {
+  if (typeof opt.in !== "string" || typeof opt.out !== "string") fail("--in FILE[,FILE...] and --out FILE are required");
+  const all = opt.in.split(",").flatMap((f) => readJsonl(f));
+  const out = {
+    total: all.length,
+    perKind: ev.countBy(all, (r) => r.kind),
+    perTool: ev.countBy(all, (r) => (r.expect.kind === "call" ? r.expect.tool : null)),
+    perCard: ev.countBy(all, (r) => (r.expect.kind === "card" ? r.expect.card : null)),
+    perLanguage: ev.countBy(all, (r) => r.language),
+    tempoBpm: all.filter((r) => r.expect.kind === "call" && r.expect.tool === "set_tempo" && r.expect.args.bpm !== undefined).length,
+    noneUnmeasured: all.filter((r) => r.intent === "none_unmeasured").length,
+    whyNotCountedWhat: ev.countBy(all, (r) => (r.expect.kind === "card" && r.expect.card === "why_not_counted" ? String(r.expect.args?.what ?? "(none)") : null)),
+    earlyOrLate: all.filter((r) => r.expect.kind === "card" && r.expect.card === "early_or_late").length,
+    withWorld: all.filter((r) => r.world).length,
+  };
+  writeFileSync(opt.out, `${JSON.stringify(out, null, 1)}\n`);
+  console.log(JSON.stringify({ total: out.total, perKind: out.perKind }));
+}
+
+/** The answer JSON as one comparable string: kind, tool or card, args with strings folded. */
+function answerKey(a) {
+  if (!a || typeof a !== "object") return "?";
+  const args = Object.entries(a.args ?? {})
+    .filter(([k, v]) => k !== "take" && !(k === "what" && v === "take"))
+    .sort(([x], [y]) => x.localeCompare(y))
+    .map(([k, v]) => `${k}=${typeof v === "string" ? v.toLowerCase().trim() : v}`)
+    .join(",");
+  if (a.tool) return `tool:${a.tool}(${args})`;
+  if (a.card) return `card:${a.card}(${args})`;
+  if (a.kind === "call") return `tool:${a.tool}(${args})`;
+  return `answer:${a.answer ?? a.kind}`;
+}
+
+/** `blind-compare --keys DIR --answers DIR --out FILE` (leg c3d2bd): the blind readers against the records' answers. */
+async function cmdBlindCompare(_ev, opt) {
+  if (typeof opt.keys !== "string" || typeof opt.answers !== "string" || typeof opt.out !== "string") fail("--keys DIR --answers DIR --out FILE");
+  const per = {};
+  const disagreements = [];
+  for (const f of readdirSync(opt.keys).filter((x) => x.endsWith(".jsonl")).sort()) {
+    const lng = f.replace(/\.jsonl$/, "");
+    const af = path.join(opt.answers, f);
+    if (!existsSync(af)) {
+      per[lng] = { missing: true };
+      continue;
+    }
+    const answers = new Map(readJsonl(af).map((r) => [r.id, r]));
+    let n = 0;
+    let same = 0;
+    let kindSame = 0;
+    for (const k of readJsonl(path.join(opt.keys, f))) {
+      const a = answers.get(k.id);
+      n++;
+      const want = k.expect.kind === "call" ? answerKey({ tool: k.expect.tool, args: k.expect.args }) : k.expect.kind === "card" ? answerKey({ card: k.expect.card, args: k.expect.args }) : `answer:${k.expect.kind}`;
+      const got = answerKey(a?.answer);
+      // The kind of answer: "answer:which" etc. whole, a tool or a card by its name.
+      const kindOf = (key) => (key.startsWith("answer:") ? key : key.replace(/\(.*$/, ""));
+      if (want === got) same++;
+      if (kindOf(want) === kindOf(got)) kindSame++;
+      if (want !== got) {
+        disagreements.push({ id: k.id, lang: lng, text: k.text, where: k.where, want, got, sure: a?.sure ?? null, why: a?.why ?? null, argsOnly: kindOf(want) === kindOf(got) });
+      }
+    }
+    per[lng] = { n, exact: same, sameKind: kindSame };
+  }
+  const tot = Object.values(per).reduce((s, x) => ({ n: s.n + (x.n ?? 0), exact: s.exact + (x.exact ?? 0), sameKind: s.sameKind + (x.sameKind ?? 0) }), { n: 0, exact: 0, sameKind: 0 });
+  writeFileSync(opt.out, `${JSON.stringify({ total: tot, per, disagreements }, null, 1)}\n`);
+  console.log(JSON.stringify({ total: tot, per }));
+}
+
+/** `check-wordings --lang L[,L...]`: leg c3d2bd's new file for each language, line by line. */
+async function cmdCheckWordings(ev, opt) {
+  if (typeof opt.lang !== "string") fail("--lang L[,L...] is required");
+  let bad = 0;
+  for (const lng of opt.lang.split(",")) {
+    const file = path.join(trainDir, "wordings2", `${lng}.json`);
+    if (!existsSync(file)) {
+      console.log(`${lng}: no ${file}`);
+      bad++;
+      continue;
+    }
+    let doc;
+    try {
+      doc = JSON.parse(readFileSync(file, "utf8"));
+    } catch (error) {
+      console.log(`${lng}: not JSON: ${String(error)}`);
+      bad++;
+      continue;
+    }
+    const { rejected, counts } = ev.checkWordings(doc);
+    for (const r of rejected) console.log(`${lng}: REJECTED ${r.intent}: ${JSON.stringify(r.text)} (${r.why})`);
+    console.log(`${lng}: jams ${doc.world?.jams?.length ?? 0}, presets ${doc.world?.presets?.length ?? 0}; per intent ${JSON.stringify(counts)}`);
+    console.log(`${lng}: ${rejected.length} rejected`);
+    bad += rejected.length;
+  }
+  if (bad > 0) process.exit(1);
 }
 
 async function cmdRender(ev, opt) {
@@ -234,16 +359,98 @@ async function cmdRender(ev, opt) {
   if (bad > 0) process.exit(1);
 }
 
+/**
+ * `named-check --in FILE[,FILE...] [--out FILE]` (leg pg1): on every record that names a Path, Step
+ * or Exercise (its `call` resolves one), whether the prompt's "… these words name" line for that
+ * kind agrees with the runner: two or more titles exactly when the answer is "which". `--paths-old`
+ * also scores c3bp's `namedTitles` for the Path line, for comparison.
+ */
+const NAMED_LINE = {
+  play_exercise: ["namedExercises", "exercise"],
+  find_edge: ["namedExercises", "exercise"],
+  open_step: ["namedSteps", "query"],
+  test_out: ["namedSteps", "query"],
+  open_path: ["named", "path"],
+  set_focus: ["named", "path"],
+  follow_path: ["named", "path"],
+};
+async function cmdNamedCheck(ev, opt) {
+  if (typeof opt.in !== "string") fail("--in FILE[,FILE...] is required");
+  const records = opt.in.split(",").flatMap((f) => readJsonl(f));
+  const packs = new Map();
+  const per = {};
+  const misses = [];
+  for (const r of records) {
+    const line = r.call && NAMED_LINE[r.call.tool];
+    if (!line || typeof r.call.args[line[1]] !== "string") continue;
+    if (r.expect.kind !== "which" && r.expect.kind !== "call") continue;
+    if (!packs.has(r.language)) packs.set(r.language, loadPacks(ev, r.language));
+    const paths = packs.get(r.language);
+    const table = ev.commandTableFor(r.language);
+    const named = ev.namedFacts(r.text, paths, table, r.situation.path);
+    const n = (named[line[0]] ?? []).length;
+    const ok = r.expect.kind === "which" ? n >= 2 : n === 1;
+    const key = `${line[0]}:${r.expect.kind}`;
+    const row = (per[key] ??= { n: 0, agree: 0, zero: 0, one: 0, many: 0 });
+    row.n++;
+    if (ok) row.agree++;
+    row[n === 0 ? "zero" : n === 1 ? "one" : "many"]++;
+    if (opt["paths-old"] && line[0] === "named") {
+      const old = ev.namedTitles(r.text, paths.map((p) => p.title), table).length;
+      const rowOld = (per[`old-named:${r.expect.kind}`] ??= { n: 0, agree: 0 });
+      rowOld.n++;
+      if (r.expect.kind === "which" ? old >= 2 : old === 1) rowOld.agree++;
+    }
+    if (!ok && misses.length < 400) misses.push({ id: r.id, kind: r.expect.kind, tool: r.call.tool, name: r.call.args[line[1]], text: r.text, line: named[line[0]] ?? [] });
+  }
+  if (typeof opt.out === "string") writeFileSync(opt.out, `${JSON.stringify({ per, misses }, null, 1)}\n`);
+  console.log(JSON.stringify(per));
+}
+
+/** `prompt-stats --in FILE[,FILE...]` (leg pg1): the prefix's budgets and the rendered contexts' sizes and new lines. */
+async function cmdPromptStats(ev, opt) {
+  if (typeof opt.in !== "string") fail("--in FILE[,FILE...] is required");
+  const prefix = ev.choicePrefix(ev.toolCatalogue(ev.COACH_TOOLS), ev.EVAL_CARDS);
+  const [tools, cards = ""] = prefix.split("\n\nCards:");
+  console.log(`prefix ${ev.estimateTokens(prefix)} of ${ev.CHOICE_PREFIX_TOKENS} (tools and format ${ev.estimateTokens(tools)} of ${ev.CHOICE_TOOLS_TOKENS}, cards ${ev.estimateTokens(cards)} of ${ev.CHOICE_CARDS_TOKENS})`);
+  const records = opt.in.split(",").flatMap((f) => readJsonl(f));
+  const packs = new Map();
+  const sizes = [];
+  const lines = {};
+  for (const r of records) {
+    if (!packs.has(r.language)) packs.set(r.language, loadPacks(ev, r.language));
+    const prompt = ev.renderRecord(r, packs.get(r.language)).prompt;
+    const context = prompt.slice(prompt.lastIndexOf("<|im_start|>user\n") + 17, prompt.lastIndexOf("\n\nQuestion: "));
+    sizes.push(ev.estimateTokens(context));
+    for (const l of context.split("\n")) {
+      const head = l.split(":")[0];
+      if (/these words name|Jam loaded/.test(head)) lines[head] = (lines[head] ?? 0) + 1;
+    }
+    if (context.includes("Jam loaded: none")) lines["Jam loaded: none"] = (lines["Jam loaded: none"] ?? 0) + 1;
+    // A list cut for room (choiceContext leaves out what does not fit, the last lines first).
+    for (const list of ["Followed Paths", "Jams", "Presets"]) {
+      if (context.includes(`\n${list}: `)) continue;
+      lines[`${list} cut`] = (lines[`${list} cut`] ?? 0) + 1;
+      // A record that needs the list it lost cannot be read: named, so the next leg can see it.
+      if (/jam|preset|finisher|focus|follow/.test(r.intent)) lines[`${list} cut on ${r.intent}`] = (lines[`${list} cut on ${r.intent}`] ?? 0) + 1;
+    }
+  }
+  sizes.sort((a, b) => a - b);
+  const at = (q) => sizes[Math.min(sizes.length - 1, Math.floor(q * sizes.length))];
+  console.log(`contexts ${sizes.length}: median ${at(0.5)}, p99 ${at(0.99)}, max ${sizes[sizes.length - 1]} of ${ev.CHOICE_CONTEXT_TOKENS}`);
+  console.log(`lines ${JSON.stringify(lines)}`);
+}
+
 async function cmdSample(ev, opt) {
   if (typeof opt.lang !== "string" || typeof opt.out !== "string") fail("--lang L[,L...] and --out FILE|DIR are required");
   const langs = opt.lang === "all" ? [...ev.EVAL_LANGUAGES] : opt.lang.split(",");
   if (langs.length > 1) {
     mkdirSync(opt.out, { recursive: true });
-    for (const lng of langs) sampleOne(opt, lng, path.join(opt.out, `${lng}.jsonl`));
-  } else sampleOne(opt, langs[0], opt.out);
+    for (const lng of langs) sampleOne(opt, lng, path.join(opt.out, `${lng}.jsonl`), ev);
+  } else sampleOne(opt, langs[0], opt.out, ev);
 }
 
-function sampleOne(opt, lang, out) {
+function sampleOne(opt, lang, out, ev) {
   const n = Number(opt.n) || 50;
   const records = [...readJsonl(path.join(trainDir, "train.jsonl")), ...readJsonl(path.join(trainDir, "validation.jsonl"))].filter((r) => r.language === lang);
   // Spread over the kinds: an even share of each, the rest at random, seeded.
@@ -256,6 +463,29 @@ function sampleOne(opt, lang, out) {
   for (const list of byKind.values()) {
     const copy = [...list];
     for (let i = 0; i < per && copy.length; i++) picked.push(copy.splice(Math.floor(rnd() * copy.length), 1)[0]);
+  }
+  // --blind (leg c3d2bd): what a second reader needs to answer, without the answer.
+  if (opt.blind) {
+    // --context (leg pg1): the context lines exactly as the model reads them, instead of the raw situation.
+    const paths = opt.context ? loadPacks(ev, lang) : null;
+    const contextOf = (r) => {
+      const prompt = ev.renderRecord(r, paths).prompt;
+      return prompt.slice(prompt.lastIndexOf("<|im_start|>user\n") + 17, prompt.lastIndexOf("\n\nQuestion: "));
+    };
+    const blind = picked.slice(0, n).map((r) =>
+      opt.context
+        ? { id: r.id, text: r.text, toolsShown: r.tools, context: contextOf(r) }
+        : {
+            id: r.id,
+            text: r.text,
+            situation: r.situation,
+            toolsShown: r.tools,
+            ...(r.world ? { jams: r.world.jams, presets: r.world.presets, ...(r.world.jamOnScreen ? { jamOpen: r.world.jamOnScreen } : {}) } : {}),
+          },
+    );
+    writeJsonl(out, blind);
+    console.log(`${lang}: sampled ${blind.length} of ${records.length} (blind)`);
+    return;
   }
   const rows = picked.slice(0, n).map((r) => ({
     id: r.id,
@@ -271,7 +501,7 @@ function sampleOne(opt, lang, out) {
 }
 
 const opt = args(process.argv.slice(2));
-const commands = { generate: cmdGenerate, render: cmdRender, sample: cmdSample };
+const commands = { generate: cmdGenerate, render: cmdRender, sample: cmdSample, stats: cmdStats, "blind-compare": cmdBlindCompare, "check-wordings": cmdCheckWordings, "named-check": cmdNamedCheck, "prompt-stats": cmdPromptStats };
 if (!commands[opt._[0]]) fail(`usage: coach-train.mjs <${Object.keys(commands).join("|")}> ...`);
 const ev = await loadTrain();
 await commands[opt._[0]](ev, opt);

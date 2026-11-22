@@ -147,6 +147,7 @@
       },
       "answersRuleMade": "O coach responde a partir das suas tomadas e trilhas.",
       "answersLangs": "Com as próprias palavras em: {{langs}}.",
+      "answersAdvice": "O coach responde a partir das suas tomadas e trilhas. Com o Studio pronto, ele também pode dar conselhos gerais em inglês, marcados como tal.",
       "notebook": {
         "leftOutTitle": "Linhas que você deixou de fora",
         "empty": "Nada deixado de fora.",
@@ -596,12 +597,12 @@
     "other": "Outro"
   },
   "instrumentPicker": {
-    "title": "Você toca guitarra ou violão?",
+    "title": "O que você toca?",
     "subtitle": "As Trilhas e as Sessões são escritas para violão e guitarra, por enquanto. Escolha o seu e o Yames ajusta como escuta.",
     "subtitleMobile": "As Trilhas e as Sessões são escritas para violão e guitarra, por enquanto. Escolha o que você toca.",
     "skip": "Pular — escolho depois",
-    "otherInstruments": "Baixo, bateria ou piano? Escolha em Configurações: o metrônomo, os exercícios e o jam funcionam com qualquer instrumento.",
-    "keepCurrent": "Seu instrumento agora: {{instrument}}. Escolha uma guitarra ou violão para trocar, ou siga em frente para mantê-lo.",
-    "unreadable": "Seu instrumento não pôde ser lido desta vez, então a configuração o deixa como está; ao pressionar uma guitarra, ela é salva."
+    "otherInstruments": "Bateria ou piano? Escolha em Configurações: o metrônomo, os exercícios e o jam funcionam com qualquer instrumento.",
+    "keepCurrent": "Seu instrumento agora: {{instrument}}. Escolha um acima para trocar, ou siga em frente para mantê-lo.",
+    "unreadable": "Seu instrumento não pôde ser lido desta vez, então a configuração o deixa como está; ao pressionar um acima, ele é salvo."
   }
 }

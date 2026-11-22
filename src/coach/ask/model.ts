@@ -21,12 +21,18 @@
  */
 import { cancelGeneration, coachAsk, newGenerationId, type CoachAskOutcome, type CoachAskRequest, type CoachCapabilities } from "../../ipc";
 import type { BrainTier, ModelTier } from "../../types";
+import { getCoachModelSnapshot, type CoachModelSnapshot } from "../../hooks/coachLoader";
 import { estimateTokens, type CoachContext } from "../context";
 import { COACH_TOOLS, toolCatalogue } from "../tools/registry";
 import type { ToolArgs, ToolCall } from "../tools/types";
-import { CHOICE_CONTEXT_TOKENS, CHOICE_PREFIX_TOKENS, choiceContext, choicePrefix, type ChoiceFacts } from "./choicePrompt";
+import { ungradedPlayer } from "./cards";
+import { CHOICE_CONTEXT_TOKENS, CHOICE_PREFIX_TOKENS, choiceContext, choicePrefix, type ChoiceFacts, type NamedFacts } from "./choicePrompt";
+import { proseOk } from "../proseGuard";
 import { EVAL_CARDS } from "./evalCards";
 import { choiceGrammar, parseChoice } from "./grammar";
+import { proseContext, prosePrefix } from "./prosePrompt";
+import { PROSE_GRAMMAR } from "./proseGrammar";
+import { modelMay, residentRole, routerCatalogueVersion, routerLangOn, routerLangs } from "./routerModel";
 
 // ---------------------------------------------------------------------------
 // The switch
@@ -123,22 +129,36 @@ export function askChoicePrefix(): string {
 export function choiceFactsFrom(
   ctx: CoachContext,
   here: { view: string; possible: Readonly<Record<string, boolean>>; tempo?: number | null },
-  lists: { jams?: readonly string[]; presets?: readonly string[]; followed?: readonly string[] } = {},
+  lists: {
+    jams?: readonly string[];
+    presets?: readonly string[];
+    followed?: readonly string[];
+    /** The saved jams' ids beside their names: the jam on screen counts only when saved (`finisher.ts` `jamOf`). */
+    jamIds?: readonly string[];
+    /** What the typed words name (`namedFacts`, leg pg1). */
+    named?: NamedFacts;
+  } = {},
 ): ChoiceFacts {
   const possible = Object.keys(here.possible).filter((name) => here.possible[name]);
+  // Leg pg1: the jam `make_finisher` would take with no name, where it can run.
+  const onScreen = ctx.screen === "jam" ? ctx.jam?.jam : undefined;
+  const saved = onScreen && (lists.jamIds ?? []).includes(onScreen.id) ? onScreen.name : null;
   return {
     screen: here.view,
     session: ctx.run && ctx.run.phase !== "idle" ? ctx.run.phase : "none",
     ...(ctx.path ? { path: ctx.path.title } : {}),
     ...(ctx.step ? { step: { order: ctx.step.order, title: ctx.step.title } } : {}),
     ...(ctx.exercise ? { exercise: ctx.exercise.title } : {}),
-    grading: String(ctx.grading),
+    ...(ctx.screen === "jam" || ctx.screen === "today" ? { jamLoaded: saved } : {}),
+    // Leg pg1: an ungraded run turns the Take cards away as grading off does (`ungradedPlayer`).
+    grading: ungradedPlayer(ctx) && ctx.grading !== "off" ? "off" : String(ctx.grading),
     ...(typeof here.tempo === "number" ? { tempo: here.tempo } : {}),
     ...(ctx.plan && ctx.screen === "today" ? { parts: ctx.plan.steps.map((s) => s.title) } : {}),
     ...(lists.followed && lists.followed.length > 0 ? { followed: lists.followed } : {}),
     ...(lists.jams && lists.jams.length > 0 ? { jams: lists.jams } : {}),
     ...(lists.presets && lists.presets.length > 0 ? { presets: lists.presets } : {}),
     possible,
+    ...(lists.named ?? {}),
   };
 }
 
@@ -154,6 +174,8 @@ export function choiceRequest(question: string, facts: ChoiceFacts, generationId
     question: question.trim(),
     grammar: choiceGrammar(toolCatalogue(COACH_TOOLS), EVAL_CARDS, { possible }),
     deadlineMs: ASK_DEADLINE_MS,
+    // What the router checks before it answers (a stock model ignores it).
+    catalogueVersion: routerCatalogueVersion(),
   };
 }
 
@@ -161,14 +183,19 @@ export function choiceRequest(question: string, facts: ChoiceFacts, generationId
 // The outcome
 // ---------------------------------------------------------------------------
 
-export type ModelChoice = { kind: "call"; call: ToolCall } | { kind: "card"; card: string; args: ToolArgs } | { kind: "none" };
+export type ModelChoice =
+  | { kind: "call"; call: ToolCall }
+  | { kind: "card"; card: string; args: ToolArgs }
+  /** A general technique or practice question (leg c3c): at most one prose call follows, English only. */
+  | { kind: "advice" }
+  | { kind: "none" };
 
 const NONE: ModelChoice = { kind: "none" };
 
 /**
  * What an outcome means. Only `answered` with one object the grammar allows
- * is a call or a card; "which" and "yours" from the model are `none` here (the
- * router owns both, and the rule-made answer stands).
+ * is a call, a card or "advice"; "which" and "yours" from the model are `none`
+ * here (the router owns both, and the rule-made answer stands).
  */
 export function readChoice(outcome: CoachAskOutcome | null | undefined): ModelChoice {
   if (!outcome || outcome.status !== "answered") return NONE;
@@ -176,6 +203,7 @@ export function readChoice(outcome: CoachAskOutcome | null | undefined): ModelCh
   if (!parsed) return NONE;
   if (parsed.kind === "call") return { kind: "call", call: { tool: parsed.tool, args: parsed.args } };
   if (parsed.kind === "card") return { kind: "card", card: parsed.card, args: parsed.args };
+  if (parsed.answer === "advice") return { kind: "advice" };
   return NONE;
 }
 
@@ -205,14 +233,17 @@ export function choiceMedianMs(): number | null {
   return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
-export type GateCaps = Pick<CoachCapabilities, "modelResident" | "backend">;
+export type GateCaps = Pick<CoachCapabilities, "modelResident" | "backend"> & Partial<Pick<CoachCapabilities, "modelRole" | "routerCatalogue">>;
 
 /**
  * Whether Ask asks the model this turn. One function, every clause:
  *
- * 1. a model is resident (`caps.modelResident`);
- * 2. the brain tier is not Off;
- * 3. the language is on for that tier (`MODEL_LANGS`: empty in this build);
+ * 1. a model is resident (`caps.modelResident`) that may make this choice
+ *    (`modelMay`: a stock model, or the router when the catalogue version it
+ *    learnt is this app's, leg c3d3a);
+ * 2. the brain tier is not Off (a stock model);
+ * 3. the language is on for that tier (`MODEL_LANGS`), or, for the router, in
+ *    `ROUTER_LANGS` (both empty in this build);
  * 4. this run's median choice turn is within 8 s; before any is measured,
  *    yes on a GPU backend (Metal, Vulkan) and no on `cpu`, as
  *    `should_use_model` decides for tips (judgement call 4);
@@ -225,11 +256,16 @@ export function asksUseModel(
   tier: BrainTier,
   lang: string,
   sounding: boolean,
-  opts: { medianMs?: number | null; langs?: Readonly<Record<ModelTier, readonly string[]>> } = {},
+  opts: { medianMs?: number | null; langs?: Readonly<Record<ModelTier, readonly string[]>>; routerLangs?: readonly string[] } = {},
 ): boolean {
   if (!caps || !caps.modelResident || caps.backend === "none") return false;
-  if (tier === "off") return false;
-  if (!modelLangOn(tier, lang, opts.langs ?? modelLangs())) return false;
+  if (!modelMay({ kind: "choice" }, caps)) return false;
+  if (residentRole(caps) === "router") {
+    if (!routerLangOn(lang, opts.routerLangs ?? routerLangs())) return false;
+  } else {
+    if (tier === "off") return false;
+    if (!modelLangOn(tier, lang, opts.langs ?? modelLangs())) return false;
+  }
   const cpu = caps.backend === "cpu";
   const median = opts.medianMs === undefined ? choiceMedianMs() : opts.medianMs;
   if (median === null ? cpu : median > ASK_DEADLINE_MS) return false;
@@ -271,6 +307,182 @@ export async function askModelChoice(request: CoachAskRequest): Promise<AskedCho
   return { choice: readChoice(outcome), status: outcome.status };
 }
 
+// ---------------------------------------------------------------------------
+// Prose: labelled general advice, English first (leg c3c)
+// ---------------------------------------------------------------------------
+
+/**
+ * "One model call a turn" (DESIGN 5.5) is, since leg c3c, one choice and at
+ * most one prose call, inside the same 8 s. A prose call is not started with
+ * less than this left: 96 tokens do not fit in less.
+ */
+export const PROSE_MIN_MS = 1_500;
+
+/**
+ * Which loaded model may write Ask's prose (the model's own words, labelled
+ * general advice), leg c3ce. The guard closed by construction in c3cd (no
+ * rule-breaking text shown on three fixtures); then what got through was read:
+ * the Studio model's (Qwen3 8B) advice is plain and sound, the Standard
+ * model's (Qwen3 4B) wrong or empty too often to show under the coach's name.
+ * So **Studio may, Standard may not** (Studio's entry ships false until a
+ * third fresh reader turns it on), and a model this table does not name
+ * may not (nothing resident, a load in flight, weights that want an update,
+ * the trained router). English only and a GPU backend only stay the other
+ * gates' (`proseLang`, `proseUsesModel`, `proseOffered`).
+ */
+export const PROSE_MODELS: Readonly<Record<ModelTier, boolean>> = {
+  standard: false,
+  // Turns true only after a third fresh reader's TURN ON; see progress/c3ce.md.
+  full: false,
+};
+
+/** Tests only: a value other than the table's for every model (null: the table). Never set by the app. */
+let proseEnabledOverride: boolean | null = null;
+/** Tests only: another table (null: `PROSE_MODELS`). Never set by the app. */
+let proseModelsOverride: Readonly<Record<ModelTier, boolean>> | null = null;
+
+export function __setProseEnabledForTests(on: boolean | null): void {
+  proseEnabledOverride = on;
+}
+
+export function __setProseModelsForTests(table: Readonly<Record<ModelTier, boolean>> | null): void {
+  proseModelsOverride = table;
+}
+
+/**
+ * The model that is loaded and ready, as the loader says (its row "ready":
+ * resident, of the current family, no load in flight); null for none.
+ */
+export function loadedModelTier(snap: Pick<CoachModelSnapshot, "rows"> | null = readLoaderSnapshot()): ModelTier | null {
+  return snap?.rows.find((row) => row.state === "ready")?.tier ?? null;
+}
+
+function readLoaderSnapshot(): CoachModelSnapshot | null {
+  try {
+    return getCoachModelSnapshot();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Whether the loaded model may write Ask's prose (`PROSE_MODELS`, or a test's
+ * override). `proseUsesModel` and `proseOffered` read this first, so every
+ * call and every sentence that promises advice follows the model loaded.
+ */
+export function proseEnabled(loaded: ModelTier | null = loadedModelTier()): boolean {
+  if (proseEnabledOverride !== null) return proseEnabledOverride;
+  return loaded !== null && (proseModelsOverride ?? PROSE_MODELS)[loaded] === true;
+}
+
+/** The languages prose is written in: English only (owner decision 3; DESIGN 5.5). */
+export function proseLang(lang: string): boolean {
+  return lang === "en" || lang.startsWith("en-");
+}
+
+let proseTimes: number[] = [];
+
+/** A measured prose call (answered `totalMs`; a timed-out one counts as the deadline and a millisecond). */
+export function noteProseTime(ms: number): void {
+  if (!Number.isFinite(ms) || ms < 0) return;
+  proseTimes = [...proseTimes.slice(-(TIMES_KEPT - 1)), ms];
+}
+
+function proseMedianMs(): number | null {
+  if (proseTimes.length < PROSE_MEDIAN_MIN_SAMPLES) return null;
+  const sorted = [...proseTimes].sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+/**
+ * Whether a prose call may be made: a model resident, the tier not Off, the
+ * language English, this run's prose calls not slower than 8 s at the median,
+ * and, on a `cpu` backend, nothing sounding (as `asksUseModel`, clause 5).
+ * The Take gates are the caller's (`askTakeGate`, `askTakeNow`).
+ */
+export function proseUsesModel(caps: GateCaps | null | undefined, tier: BrainTier, lang: string, sounding: boolean, opts: { medianMs?: number | null } = {}): boolean {
+  if (!proseEnabled()) return false;
+  if (!caps || !caps.modelResident || caps.backend === "none") return false;
+  // The router never writes prose (leg c3d3a): with it resident this is Off.
+  if (!modelMay({ kind: "prose" }, caps)) return false;
+  if (tier === "off") return false;
+  if (!proseLang(lang)) return false;
+  // c3cb (review M3c): on a CPU build every prose call of the c3c run timed out (40 of 40 at 8 s), so
+  // none is made there and nothing on that backend promises one (`proseOffered`).
+  if (caps.backend === "cpu") return false;
+  const median = opts.medianMs === undefined ? proseMedianMs() : opts.medianMs;
+  if (median !== null && median > ASK_DEADLINE_MS) return false;
+  void sounding;
+  return true;
+}
+
+/**
+ * The run's prose median, read only from three calls on (review L4: one cold
+ * or contended call no longer turns prose off until a restart).
+ */
+const PROSE_MEDIAN_MIN_SAMPLES = 3;
+
+let lastBackend: GateCaps["backend"] | null = null;
+
+/** The backend last read from the worker's capabilities (Ask reads them once a model is ready). */
+export function noteProseBackend(backend: GateCaps["backend"] | null | undefined): void {
+  lastBackend = backend ?? null;
+}
+
+/**
+ * Whether Ask's empty state and footer may say a model adds general advice
+ * here (review M3c): English, not a CPU build, and this run's prose calls not
+ * measured too slow. Before the backend is known, the model is taken at its
+ * word (a shipped build is never "cpu"). Leg c3ce: only for a model that may
+ * write prose (`PROSE_MODELS`): the loaded one, or `model` when the caller
+ * speaks of another (the model on its way, while it loads).
+ */
+export function proseOffered(lang: string, model: ModelTier | null = loadedModelTier()): boolean {
+  if (!proseEnabled(model)) return false;
+  // "none" (no model loaded, or no LLM in the build) is left to the model's own state and `canRunModel`.
+  if (!proseLang(lang) || lastBackend === "cpu") return false;
+  const median = proseMedianMs();
+  return median === null || median <= ASK_DEADLINE_MS;
+}
+
+/** One prose request: the static prefix, the passage (if any), the question; the prose grammar (c3cb); the time left. */
+export function proseRequest(question: string, passage: string | null, generationId: number, deadlineMs: number): CoachAskRequest {
+  return {
+    generationId,
+    mode: "prose",
+    prefix: prosePrefix(),
+    context: proseContext(passage),
+    question: question.trim(),
+    grammar: PROSE_GRAMMAR,
+    deadlineMs: Math.max(0, Math.min(ASK_DEADLINE_MS, Math.floor(deadlineMs))),
+  };
+}
+
+/** What may be shown, if anything: only an `answered` text the guard passes. Truncated, malformed or refused is null. */
+export function readProse(outcome: CoachAskOutcome | null | undefined): { text: string } | { why: string } {
+  if (!outcome) return { why: "noOutcome" };
+  if (outcome.status !== "answered") return { why: outcome.status };
+  const verdict = proseOk(outcome.text);
+  return verdict.ok ? { text: verdict.text } : { why: verdict.why };
+}
+
+/** Ask the worker for one prose answer and read it through the guard. Never throws; null shows nothing. */
+export async function askModelProse(request: CoachAskRequest): Promise<string | null> {
+  let outcome: CoachAskOutcome;
+  try {
+    outcome = await coachAsk(request);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    if (message === "coach_ask_timeout") noteProseTime(ASK_DEADLINE_MS + 1);
+    return null;
+  }
+  if (outcome.status === "answered") noteProseTime(outcome.totalMs);
+  else if (outcome.status === "timedOut") noteProseTime(ASK_DEADLINE_MS + 1);
+  const read = readProse(outcome);
+  return "text" in read ? read.text : null;
+}
+
 /** A turn's id, from the worker's counter. */
 export function newChoiceId(): number {
   return newGenerationId();
@@ -284,6 +496,10 @@ export function cancelChoice(generationId: number): void {
 /** Tests only. */
 export function __resetModelForTests(): void {
   times = [];
+  proseTimes = [];
+  lastBackend = null;
+  proseEnabledOverride = null;
+  proseModelsOverride = null;
   warned.clear();
   langsOverride = null;
   prefixMemo = null;

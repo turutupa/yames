@@ -19,7 +19,7 @@
         "jam": "Jam to zespół, który gra formę, a ty grasz na jego tle, i nigdy nie jest oceniany. Wybierz styl, charakter grania, formę i akordy; narzędzia ćwiczenia mogą wyłączyć zespół na kilka taktów, wymieniać się z tobą taktami albo podnosić tempo z każdym okrążeniem.",
         "songs": "Utwory otwierają plik Guitar Pro lub MusicXML i pokazują jego tabulaturę, trzymają czas i śledzą, gdzie jesteś. Wybierz swoją partię, takty i szybkość, zapętl odcinek i ustaw, kogo słyszysz. Plik zostaje na tym urządzeniu.",
         "settings": "Ustawienia to wybory aplikacji: Ogólne, Ćwiczenie (w tym czy twoja gra jest oceniana), Urządzenia dla wejścia audio, Trener, Wygląd, narzędzia, Utwory, Skróty i inne. Zapytaj nie jest tam otwarte.",
-        "modelSelector": "Model trenera wybiera, czy na tym komputerze działa model językowy: Wyłączony zostawia trenera przy jego własnych regułach, a Standard lub Studio to model, który wymaga najpierw Pobierz. Nic się nie pobiera, dopóki nie naciśniesz Pobierz; wybrany model wczytuje się sam po uruchomieniu aplikacji, nigdy w trakcie podejścia, i zostaje wczytany, dopóki nie wybierzesz Wyłączony albo innego. Gdy model jest wczytany, wpisane pytanie, na które nic tutaj nie odpowiada, dostaje odpowiedź własnymi słowami, oznaczoną jako ogólna rada.",
+        "modelSelector": "Model trenera wybiera, czy na tym komputerze działa model językowy: Wyłączony zostawia trenera przy jego własnych regułach, a Standard lub Studio to model, który wymaga najpierw Pobierz. Nic się nie pobiera, dopóki nie naciśniesz Pobierz; wybrany model wczytuje się sam po uruchomieniu aplikacji, nigdy w trakcie podejścia, i zostaje wczytany, dopóki nie wybierzesz Wyłączony albo innego. Przy wczytanym modelu notatka po podejściu i podsumowanie po sesji mogą być ujęte słowami modelu, a po angielsku także wskazówki w trakcie gry; Zapytaj nadal odpowiada z własnych reguł aplikacji.",
         "ask": "Zapytaj odpowiada na pytania o ten ekran, twoje podejścia i ścieżki, na podstawie tego, co aplikacja zmierzyła i co mówią ścieżki; chip zadaje pytanie jednym naciśnięciem. Wpisane polecenia, jak „wolniej” czy „otwórz Postępy”, są wykonywane albo proponowane jednym naciśnięciem. Karta Notatnik trzyma to, co trener zauważył, i twój cel."
       },
       "word": {
@@ -57,15 +57,12 @@
       "empty": {
         "local": "Wpisz pytanie, a aplikacja odpowie na podstawie twoich podejść, ścieżek i własnej pomocy, bez modelu. Albo dotknij pytania poniżej.",
         "phone": "Wpisz pytanie, a aplikacja odpowie na podstawie twoich podejść, ścieżek i własnej pomocy. Albo dotknij pytania poniżej.",
-        "search": "Wpisz pytanie, a aplikacja przeszuka pod jego kątem twoje ścieżki. Dotknij pytania poniżej, by zapytać o swoje podejścia i ten ekran.",
-        "searchLoading": "Wpisz pytanie, a aplikacja przeszuka pod jego kątem twoje ścieżki już teraz; dotknij pytania poniżej, by zapytać o swoje podejścia i ten ekran. Wybrany model się przygotowuje; gdy będzie gotowy, doda ogólną radę własnymi słowami, oznaczoną jako taka.",
-        "searchModel": "Wpisz pytanie, a aplikacja przeszuka pod jego kątem twoje ścieżki; na to, na co one nie odpowiadają, model na tym komputerze odpowie własnymi słowami, jako ogólna rada. Dotknij pytania poniżej, by zapytać o swoje podejścia i ten ekran."
+        "search": "Wpisz pytanie, a aplikacja przeszuka pod jego kątem twoje ścieżki. Dotknij pytania poniżej, by zapytać o swoje podejścia i ten ekran."
       },
       "reply": {
         "local": "Nic w twoich podejściach, ścieżkach ani pomocy aplikacji na to nie odpowiada. Z włączonym modelem, wybranym na dole tego panelu, mogłaby odpowiedzieć własnymi słowami.",
         "phone": "Nic w twoich podejściach, ścieżkach ani pomocy aplikacji na to nie odpowiada.",
-        "search": "Nic w twoich ścieżkach na to nie odpowiada.",
-        "searchLocal": "Nic w twoich ścieżkach na to nie odpowiada. Z włączonym modelem, wybranym na dole tego panelu, mogłaby odpowiedzieć własnymi słowami."
+        "search": "Nic w twoich ścieżkach na to nie odpowiada."
       },
       "footer": {
         "local": "Odpowiedzi z twoich podejść i ścieżek. Nic, co wpiszesz, nie opuszcza tego komputera.",

@@ -16,10 +16,24 @@
  * MainWindow owns the instrument (its state, the store, the DSP profile). It
  * publishes what it knows here and registers the one function that applies a
  * change, so the question can be asked from Today and from Settings → Coach
- * without threading props through either. No IPC in this module.
+ * without threading props through either. No IPC of its own: the question's
+ * "Not now" (inst2) is written through the coach's store.
  */
 import { useSyncExternalStore } from "react";
-import { DEFAULT_INSTRUMENT } from "./constants/instruments";
+import {
+  CARD_DISMISSALS_TO_STOP,
+  cardQuietOver,
+  coachKeyStates,
+  coachPressSettled,
+  coachStored,
+  coachStoredLoaded,
+  saveCardDismissed,
+  saveCardRestored,
+  type CardRecord,
+  type CoachCards,
+  type CoachKeyState,
+} from "./coach/store";
+import { DEFAULT_INSTRUMENT, FIRST_RUN_INSTRUMENTS } from "./constants/instruments";
 import { coachHeld } from "./hooks/coachLoadGate";
 
 /** The store key beside `instrument` (settings.json): the stored instrument was pressed, not fallen back to. */
@@ -96,23 +110,32 @@ export function instrumentAskDue(choice: InstrumentChoice): boolean {
   return choice.read && !choice.picked && choice.instrument === DEFAULT_INSTRUMENT;
 }
 
-export type InstrumentAnswer = "guitar" | "bass";
+/**
+ * The question's answers: the wizard's first step's three, in its order
+ * (leg inst3; the relay, 2026-11-21 ~20:35: the grader's onset profile, the
+ * calibration cache and the demo's voice differ between the two guitars, so a
+ * plain "Guitar" that stored the electric one was a guess worded as a choice).
+ */
+export const INSTRUMENT_ANSWERS = FIRST_RUN_INSTRUMENTS;
+export type InstrumentAnswer = (typeof FIRST_RUN_INSTRUMENTS)[number];
 
 /** What a press changed, and the one way back: from `left` to `back`, fallen back again. */
 export type InstrumentUndo = Readonly<{ back: string; left: string }>;
 
 /**
  * The answer's one press. Refused (null, nothing written) when the question is
- * not owed (already answered, not read yet), when nothing can apply it, or
- * while the click sounds or a Session runs. "Guitar" keeps the electric guitar
- * the tools already listen for and only marks it picked; "Bass" sets the bass.
+ * not owed (already answered, not read yet), when nothing can apply it, when
+ * the answer is not one of the three, or while the click sounds or a Session
+ * runs. The answer is stored as pressed: "Electric guitar" keeps the instrument
+ * the tools already listen for and only marks it picked.
  */
 export function answerInstrument(
   answer: InstrumentAnswer,
 ): { undo: InstrumentUndo; saved: Promise<boolean> } | null {
   const was = current;
   if (!instrumentAskDue(was) || !applier || coachHeld()) return null;
-  const to = answer === "bass" ? "bass" : was.instrument;
+  if (!(INSTRUMENT_ANSWERS as readonly string[]).includes(answer)) return null;
+  const to: string = answer;
   const saved = applier(to, true);
   // At once, not when MainWindow's state comes back round: a second press in
   // between finds the question answered.
@@ -135,6 +158,75 @@ export function undoInstrumentAnswer(undo: InstrumentUndo): Promise<boolean> | n
   const saved = applier(undo.back, false);
   publishInstrumentChoice({ read: true, instrument: undo.back, picked: false });
   return saved;
+}
+
+// ---------------------------------------------------------------------------
+// "Not now" (leg inst2; the relay, 2026-11-21 ~15:45: "It hides the question
+// for 7 days, then asks again once"). Kept in the coach's store, `coach.cards`,
+// as a card record of its own kind: when it was pressed and how many times.
+// Offered on Today only; Settings → Coach keeps asking (no Not now there), so
+// a player who said "not now" twice can still choose.
+// ---------------------------------------------------------------------------
+
+/** The `coach.cards` kind that holds the question's "Not now" presses. */
+export const INSTRUMENT_ASK_CARD = "instrumentAsk";
+
+/**
+ * May Today ask now? Owed (`instrumentAskDue`), and either never put off or
+ * put off once more than seven days ago. No while `coach.cards` is not read
+ * (it may hold two presses). `now` is Today's one clock (the reminder's).
+ */
+export function instrumentAskMayShowToday(
+  choice: InstrumentChoice,
+  cards: CoachCards,
+  cardsState: CoachKeyState,
+  now: number,
+): boolean {
+  return instrumentAskDue(choice) && cardQuietOver(cards, INSTRUMENT_ASK_CARD, now, cardsState);
+}
+
+/** What a "Not now" press changed, and the one way back: the record from `left` to `before`. */
+export type InstrumentNotNow = Readonly<{
+  before: CardRecord | undefined;
+  left: CardRecord;
+  /** This press was the second: Today does not ask again. */
+  forGood: boolean;
+}>;
+
+/**
+ * "Not now": one press. Refused (null, nothing written) unless the question is
+ * owed and Today may ask now, while `coach.cards` is not read, and while the
+ * click sounds or a Session runs. Not a choice of instrument: nothing about the
+ * instrument is written. `now` is the moment of the press.
+ */
+export function notNowInstrumentAsk(now: number): { notNow: InstrumentNotNow; saved: Promise<boolean> } | null {
+  if (coachHeld()) return null;
+  const states = coachKeyStates();
+  const cards = coachStored().cards;
+  if (!coachStoredLoaded() || !instrumentAskMayShowToday(current, cards, states.cards, now)) return null;
+  const before = Object.prototype.hasOwnProperty.call(cards, INSTRUMENT_ASK_CARD) ? cards[INSTRUMENT_ASK_CARD] : undefined;
+  if (saveCardDismissed(INSTRUMENT_ASK_CARD, now) !== "saved") return null;
+  const left = coachStored().cards[INSTRUMENT_ASK_CARD];
+  return {
+    notNow: { before, left, forGood: left.dismissed >= CARD_DISMISSALS_TO_STOP },
+    saved: coachPressSettled("cards").then((s) => s === "saved"),
+  };
+}
+
+/** The Undo is still good: the record is still the one the press left. */
+export function instrumentNotNowUndoGood(notNow: InstrumentNotNow): boolean {
+  return coachStored().cards[INSTRUMENT_ASK_CARD] === notNow.left;
+}
+
+/**
+ * Puts the record back exactly as it was before the press, so the question is
+ * asked again at once. Refused once the record moved, and while the click
+ * sounds or a Session runs.
+ */
+export function undoInstrumentNotNow(notNow: InstrumentNotNow): Promise<boolean> | null {
+  if (coachHeld() || !instrumentNotNowUndoGood(notNow)) return null;
+  if (saveCardRestored(INSTRUMENT_ASK_CARD, notNow.before) !== "saved") return null;
+  return coachPressSettled("cards").then((s) => s === "saved");
 }
 
 /** Tests only. */

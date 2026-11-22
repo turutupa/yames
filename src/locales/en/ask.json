@@ -30,18 +30,18 @@
     },
     "empty": {
       "title": "What do you want to know?",
-      "model": "Ask about this screen, your Takes or your Paths: the app answers from what it measured, your Paths and its own help. What those don't answer, the model on this computer answers in its own words, labelled as general advice.",
-      "loading": "Ask about this screen, your Takes or your Paths: the app answers now, from what it measured, your Paths and its own help. The model you chose is getting ready; once it is, it adds general advice in its own words, labelled as such."
+      "model": "Ask about this screen, your Takes or your Paths: the app answers from what it measured, your Paths and its own help. To a general question about playing or practice, the Studio model on this computer may add advice in its own words, labelled as general advice.",
+      "loading": "Ask about this screen, your Takes or your Paths: the app answers now, from what it measured, your Paths and its own help. The Studio model you chose is getting ready; once it is, it may add general advice in its own words, labelled as such."
     },
     "reply": {
-      "gettingReady": "The model is still getting ready. Ask again in a moment.",
-      "nothing": "No answer came back this time."
+      "gettingReady": "The model is still getting ready. Ask again in a moment."
     },
     "model": {
       "plain": "I have no ready answer for that from your Takes or your Paths.",
       "working": "Looking for more…",
       "stop": "Stop",
-      "reading": "My reading of what you asked. Nothing happens until you press."
+      "reading": "My reading of what you asked. Nothing happens until you press.",
+      "pain": "Stop, rest, and see someone who can look at it."
     },
     "footer": {
       "choice": "Answers from your Takes and Paths, with help from the model on this computer. Nothing leaves it."

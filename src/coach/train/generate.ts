@@ -16,22 +16,49 @@ import type { PathDoc } from "../../paths/format";
 import { COACH_TOOLS, toolCatalogue } from "../tools/registry";
 import { SETTINGS_SECTIONS } from "../tools/host";
 import { GO_TO_SCREENS } from "../tools/go";
-import { resolveExercise, resolvePath, resolveStep } from "../tools/resolve";
+import { normalizeWords, resolveExercise, resolvePath, resolveStep } from "../tools/resolve";
+import { commandWords } from "../ask/choicePrompt";
 import { CHORD_SUFFIXES, NECK_POSITIONS, ROOT_NAMES, SCALE_NAMES } from "../blocks/spec";
 import { commandTableFor } from "../ask/commandTable";
 import { GRAMMAR_QUERY_MAX } from "../ask/grammar";
 import { CARD_IDS } from "../ask/evalCards";
-import { WORLD_FOLLOWED, WORLD_JAMS, WORLD_PRESETS, WORLD_THEMES, contextFor, effectOf, type EvalLanguage, type EvalView, type Expect, type Situation } from "../ask/evalWorld";
+import {
+  WORLD_FOLLOWED,
+  WORLD_JAMS,
+  WORLD_PRESETS,
+  WORLD_THEMES,
+  contextFor,
+  effectOf,
+  type EvalLanguage,
+  type EvalView,
+  type Situation,
+  type WorldNames,
+} from "../ask/evalWorld";
 import { ASKABLE_METRICS, ungradedPlayer } from "../ask/cards";
 import { FACT_CARDS, cardAboutLastTake, type FactCardTool } from "../ask/intents";
 import type { CoachContext, CoachRun } from "../context";
 import { checkCall } from "../tools/run";
 import { argString, takeRunning, type ToolArgs } from "../tools/types";
 import type { TakeOutcome } from "../../session/runner";
-import { CALL_INTENTS, CARD_INTENTS, NONE_INTENTS, YOURS_INTENTS, slotsIn, type CallIntent, type Filled, type Intent, type Slot } from "./intents";
+import {
+  ADVICE_INTENTS,
+  CALL_INTENTS,
+  CARD_INTENTS,
+  INTENTS,
+  NONE_INTENTS,
+  WORDING_ALIASES,
+  YOURS_INTENTS,
+  slotsIn,
+  type CallIntent,
+  type Filled,
+  type Intent,
+  type Slot,
+} from "./intents";
 import type { LeakGuard } from "./leakage";
 import { leakKey } from "./leakage";
-import type { TrainRecord } from "./render";
+import type { TrainExpect, TrainRecord } from "./render";
+
+type Expect = TrainExpect;
 
 // ---------------------------------------------------------------------------
 // Inputs
@@ -44,14 +71,78 @@ export type WordingsFile = {
   wordings: Record<string, string[]>;
   goals?: string[];
   vocab?: Partial<Record<"screen" | "section" | "scale" | "position" | "metric", Record<string, string[]>>>;
+  /** Leg c3d2bd (`wordings2/<lng>.json`): the jam and preset names a record's world draws from. */
+  world?: { jams?: string[]; presets?: string[] };
+  /** Each wording's id, when not `<intent>#<index>` (set by `mergeWordings`). */
+  wordingIds?: Record<string, string[]>;
 };
+
+/**
+ * c3d1's file and leg c3d2bd's (`wordings2/<lng>.json`) as one: the old
+ * wordings keep their ids (`<intent>#<i>`, which the reviewers' blocks name),
+ * the new ones are `<intent>#x<j>`; an aliased intent (`WORDING_ALIASES`)
+ * takes the old wordings under its new id. The new file's `world` is kept.
+ */
+export function mergeWordings(base: WordingsFile, extra: WordingsFile | null): WordingsFile {
+  const wordings: Record<string, string[]> = {};
+  const ids: Record<string, string[]> = {};
+  const add = (intent: string, list: readonly string[], idOf: (i: number) => string) => {
+    const key = WORDING_ALIASES[intent] ?? intent;
+    wordings[key] = [...(wordings[key] ?? []), ...list];
+    ids[key] = [...(ids[key] ?? []), ...list.map((_, i) => idOf(i))];
+  };
+  for (const [intent, list] of Object.entries(base.wordings)) add(intent, list, (i) => `${intent}#${i}`);
+  for (const [intent, list] of Object.entries(extra?.wordings ?? {})) add(intent, list, (i) => `${intent}#x${i}`);
+  return { ...base, wordings, wordingIds: ids, ...(extra?.world ? { world: extra.world } : {}) };
+}
+
+/** Every wording that cannot be used, with why (`check-wordings`; the helpers run it on their files). */
+export function checkWordings(file: WordingsFile): { rejected: Array<{ intent: string; text: string; why: string }>; counts: Record<string, number> } {
+  const rejected: Array<{ intent: string; text: string; why: string }> = [];
+  const counts: Record<string, number> = {};
+  for (const [intentId, list] of Object.entries(file.wordings)) {
+    const intent = INTENTS.find((i) => i.id === (WORDING_ALIASES[intentId] ?? intentId));
+    if (!intent) {
+      rejected.push({ intent: intentId, text: "", why: "unknown intent" });
+      continue;
+    }
+    const seen = new Set<string>();
+    for (const text of list) {
+      const why = wordingProblem(intent, text) ?? (seen.has(text.trim().toLowerCase()) ? "repeated" : null);
+      seen.add(text.trim().toLowerCase());
+      if (why) rejected.push({ intent: intentId, text, why });
+      else counts[intentId] = (counts[intentId] ?? 0) + 1;
+    }
+  }
+  const jams = file.world?.jams ?? [];
+  const presets = file.world?.presets ?? [];
+  const words = (names: readonly string[]) => new Set(names.flatMap((n) => n.toLowerCase().split(/\s+/u)).filter((w) => [...w].length >= 4));
+  const presetWords = words(presets);
+  for (const n of jams) if (presets.some((p) => p.toLowerCase() === n.toLowerCase())) rejected.push({ intent: "world", text: n, why: "in both lists" });
+  for (const w of words(jams)) if (presetWords.has(w)) rejected.push({ intent: "world", text: w, why: "a word shared by a jam and a preset name" });
+  for (const n of [...jams, ...presets]) if (/jam|preset|finisher/i.test(n)) rejected.push({ intent: "world", text: n, why: "names the kind" });
+  return { rejected, counts };
+}
 
 /**
  * Shares of a language's records by what the right answer is (the rest of `none` split below).
  * `cardNone`: a card question the card's own rule turns away here (no Take to read, a Take
  * running, an ungraded player): `none` (leg c3int).
  */
-export type Mix = { call: number; which: number; yours: number; card: number; cardNone: number; noneAsked: number; wrongScreen: number; withheld: number };
+export type Mix = {
+  call: number;
+  which: number;
+  yours: number;
+  card: number;
+  cardNone: number;
+  noneAsked: number;
+  wrongScreen: number;
+  withheld: number;
+  /** Leg c3d2bd: `{"answer":"advice"}`. */
+  advice?: number;
+  /** Leg pg1: "make this my finisher" with no saved jam on the screen (Jam, Today): none. */
+  noJam?: number;
+};
 
 /**
  * About two in five calls (the held-out set: two in three), the rest the
@@ -73,6 +164,20 @@ export const CARD_MIX: Mix = (() => {
   const scaled = Object.fromEntries(Object.entries(DEFAULT_MIX).map(([k, x]) => [k, x * rest])) as Mix;
   return { ...scaled, card: CARD_SHARE, cardNone: CARD_NONE_SHARE };
 })();
+
+/**
+ * Leg c3d2bd (c3da section 5, item 9): closer to the held-out set and to use.
+ * Calls 35%, cards 30%, none 15% (cardNone 4 + not a request 6, mostly
+ * `none_unmeasured`, + wrong screen 3 + withheld 2: about half of it hard
+ * negatives), which 8%, yours 7%, advice 5%.
+ */
+export const C3D2B_MIX: Mix = { call: 0.35, which: 0.08, yours: 0.07, card: 0.3, cardNone: 0.04, noneAsked: 0.06, wrongScreen: 0.03, withheld: 0.02, advice: 0.05 };
+/**
+ * Leg pg1: c3d2bd's mix with one point of "not a request" given to "make this
+ * my finisher" where no saved jam is open (the prompt now says `Jam loaded:
+ * none`), so the model learns to read that line both ways.
+ */
+export const PG1_MIX: Mix = { ...C3D2B_MIX, noneAsked: 0.05, noJam: 0.01 };
 
 export type GenOptions = {
   /** Records wanted in this language. */
@@ -169,6 +274,7 @@ function namesOf<T>(
   idOf: (title: string) => T | undefined,
   stop: ReadonlySet<string>,
   full = false,
+  command: ReadonlySet<string> = new Set(),
 ): Names {
   const unique = new Set<string>();
   const words = new Set<string>();
@@ -184,6 +290,9 @@ function namesOf<T>(
     for (const w of split) if (contentWord(w, stop)) words.add(w.toLowerCase());
   }
   const ambiguous = [...words].filter((w) => {
+    // Leg pg1: a word the command table reads as the command ("faster", "erste", "aller") names
+    // nothing in the prompt's "… these words name" lines, so a "which" on it cannot be read.
+    if (command.has(normalizeWords(w))) return false;
     const r = resolve(w);
     return r.several !== undefined && r.several.length > 1;
   });
@@ -199,6 +308,8 @@ export type LanguageData = {
   followed: string[];
   words: Record<"screen" | "section" | "scale" | "position" | "metric", Record<string, string[]>>;
   goals: string[];
+  /** The jam and preset names records draw their worlds from (leg c3d2bd); the eval world's three each when the language has none. */
+  names: { jams: string[]; presets: string[] };
 };
 
 /** Settings sections a training call may open: not the three whose controls are the player's own (the command tables leave them out too). */
@@ -224,6 +335,8 @@ export function languageData(lang: EvalLanguage, paths: readonly PathDoc[], file
       ? [...table.fillers, ...table.notCommand, ...table.polite, ...table.questions, ...Object.values(table.connectors).flat()].map((w) => w.toLowerCase())
       : [],
   );
+  // The words the typed-command router reads as the command (`choicePrompt.commandWords`, leg pg1).
+  const command = new Set<string>(table ? commandWords(table) : []);
   return {
     lang,
     paths,
@@ -236,6 +349,7 @@ export function languageData(lang: EvalLanguage, paths: readonly PathDoc[], file
       (t) => paths.find((p) => p.title === t),
       stop,
       true,
+      command,
     ),
     step: namesOf(
       [...new Set(stepHits.map((h) => h.s.title))],
@@ -245,6 +359,8 @@ export function languageData(lang: EvalLanguage, paths: readonly PathDoc[], file
       },
       (t) => t,
       stop,
+      false,
+      command,
     ),
     exercise: namesOf(
       exerciseTitles,
@@ -254,6 +370,8 @@ export function languageData(lang: EvalLanguage, paths: readonly PathDoc[], file
       },
       (t) => t,
       stop,
+      false,
+      command,
     ),
     followed: followedDocs.flatMap((p) => nameForms(p.title, stop).filter((f) => {
       const r = resolvePath(f, paths);
@@ -268,7 +386,27 @@ export function languageData(lang: EvalLanguage, paths: readonly PathDoc[], file
       metric: Object.fromEntries(ASKABLE_METRICS.flatMap((id) => (file.vocab?.metric?.[id]?.length ? [[id, [...file.vocab.metric[id]]]] : []))),
     },
     goals: (file.goals ?? []).filter((g) => g.trim() !== "" && !/\d/.test(g)),
+    names: {
+      jams: file.world?.jams?.length ? [...file.world.jams] : [...WORLD_JAMS],
+      presets: file.world?.presets?.length ? [...file.world.presets] : [...WORLD_PRESETS],
+    },
   };
+}
+
+/**
+ * One record's saved names (leg c3d2bd): two to five of the language's jams
+ * and presets, shuffled, the eval world's own among them one time in five, and
+ * on the Jam screen most often one of the jams open.
+ */
+export function sampleWorld(rng: Rng, data: LanguageData, situation: Situation): WorldNames & { jams: string[]; presets: string[] } {
+  const draw = (pool: readonly string[], own: readonly string[]) => {
+    const from = rng() < 0.2 ? [...own] : pool;
+    return shuffle(rng, from).slice(0, int(rng, 2, Math.min(5, from.length)));
+  };
+  const jams = draw(data.names.jams, WORLD_JAMS);
+  const presets = draw(data.names.presets, WORLD_PRESETS);
+  const jamOnScreen = situation.view === "jam" && rng() < 0.8 ? pick(rng, jams) : undefined;
+  return { jams, presets, ...(jamOnScreen !== undefined ? { jamOnScreen } : {}) };
 }
 
 // ---------------------------------------------------------------------------
@@ -316,6 +454,21 @@ export function sampleSituation(rng: Rng, paths: readonly PathDoc[]): Situation 
   return s;
 }
 
+/**
+ * A situation on one of `views` (leg c3d2bd: an intent asked in some places
+ * only; a view listed twice is drawn twice as often). A Session is drawn as
+ * `cardSituation` draws it, so its result screen, where Takes are, leads.
+ */
+export function sampleSituationIn(rng: Rng, paths: readonly PathDoc[], views: readonly EvalView[]): Situation {
+  const view = pick(rng, views);
+  if (view === "session") return cardSituation(rng, paths);
+  for (let i = 0; i < 200; i++) {
+    const s = sampleSituation(rng, paths);
+    if (s.view === view) return s;
+  }
+  return { view };
+}
+
 // ---------------------------------------------------------------------------
 // Slots
 // ---------------------------------------------------------------------------
@@ -350,7 +503,9 @@ const casing = (rng: Rng, s: string) => (rng() < 0.45 && !UNSPACED.test(s) ? s.t
  * (no word for it in the language, no Path to count a Step on). `ambiguous`
  * fills the name slots with words that match several titles.
  */
-export function fillSlots(rng: Rng, intent: Intent, situation: Situation, data: LanguageData, ambiguous: boolean): Filled | null {
+export function fillSlots(rng: Rng, intent: Intent, situation: Situation, data: LanguageData, ambiguous: boolean, world?: WorldNames): Filled | null {
+  const jamNames = world?.jams ?? WORLD_JAMS;
+  const presetNames = world?.presets ?? WORLD_PRESETS;
   const f: Filled = {};
   const set = (s: Slot, said: string, value: string | number = said) => {
     f[s] = { said, value };
@@ -441,11 +596,16 @@ export function fillSlots(rng: Rng, intent: Intent, situation: Situation, data: 
         break;
       }
       case "jam":
-        set(slot, casing(rng, pick(rng, WORLD_JAMS)));
+        set(slot, casing(rng, pick(rng, jamNames)));
         break;
       case "preset":
-        set(slot, casing(rng, pick(rng, WORLD_PRESETS)));
+        set(slot, casing(rng, pick(rng, presetNames)));
         break;
+      case "percent": {
+        const n = pick(rng, [50, 60, 65, 70, 75, 80, 85, 90, 95]);
+        set(slot, String(n), n);
+        break;
+      }
       case "theme": {
         const t = pick(rng, WORLD_THEMES);
         set(slot, rng() < 0.3 ? t[0].toUpperCase() + t.slice(1) : t, t);
@@ -490,6 +650,8 @@ export type Judged = { expect: Expect; tags: string[] } | { drop: string };
 export const WRONG_SCREEN = /^notNow:coachTools\.why\.notNow\.(here|take)\b/;
 /** The ones that mean "that is already so": the request was right, nothing needed changing. */
 export const ALREADY = /^notNow:coachTools\.why\.notNow\.(alreadySetting|alreadyGoal|alreadyMinutes|alreadyFocus|alreadyThere|following)\b/;
+/** make_finisher with no name and no saved jam on the Jam screen (leg pg1). */
+export const NO_JAM = /^notFound:coachTools\.why\.finisher\.noJam\b/;
 
 /**
  * What the app should do with `intent` said here, with these tools shown.
@@ -497,12 +659,14 @@ export const ALREADY = /^notNow:coachTools\.why\.notNow\.(alreadySetting|already
  * `judgeExpected`); several matches: "which"; a tool that cannot run here, or
  * is not in the list: nothing. Anything else the runner refuses is dropped.
  */
-export function judge(intent: Intent, f: Filled, situation: Situation, lang: string, paths: readonly PathDoc[], shown: ReadonlySet<string>): Judged {
+export function judge(intent: Intent, f: Filled, situation: Situation, lang: string, paths: readonly PathDoc[], shown: ReadonlySet<string>, world?: WorldNames): Judged {
   switch (intent.kind) {
     case "yours":
       return { expect: { kind: "yours", item: intent.item }, tags: ["never"] };
     case "none":
       return { expect: { kind: "none" }, tags: ["not-a-request"] };
+    case "advice":
+      return { expect: { kind: "advice" }, tags: ["advice"] };
     case "card":
       return CARD_IDS.includes(intent.card) ? judgeCard(intent.card, intent.args?.(f) ?? {}, situation, lang, paths) : { drop: "card not on coach yet" };
     case "call": {
@@ -515,9 +679,13 @@ export function judge(intent: Intent, f: Filled, situation: Situation, lang: str
           return { drop: "a name longer than the grammar allows" };
         }
       }
-      const effect = effectOf({ tool: intent.tool, args }, situation, lang, paths);
+      const effect = effectOf({ tool: intent.tool, args }, situation, lang, paths, world);
       const tags = intent.id === "tempo_faster" || intent.id === "tempo_slower" ? ["relative"] : [];
       if (effect.refused !== null && WRONG_SCREEN.test(effect.refused)) return { expect: { kind: "none" }, tags: [...tags, "wrong-screen"] };
+      // Leg pg1: "this jam" with no saved jam open: nothing to choose, and the prompt says so (`Jam loaded: none`).
+      if (effect.refused !== null && NO_JAM.test(effect.refused)) {
+        return shown.has(intent.tool) ? { expect: { kind: "none" }, tags: [...tags, "no-jam"] } : { expect: { kind: "none" }, tags: [...tags, "withheld"] };
+      }
       // Asked for what is already so ("count-in off" while it is off): the call is still what was asked; the app answers "already".
       const already = effect.refused !== null && ALREADY.test(effect.refused);
       if (already) tags.push("already");
@@ -572,6 +740,9 @@ export function judgeCard(card: string, args: ToolArgs, situation: Situation, la
   const tool = checked.call.tool as FactCardTool;
   const ctx = cardContext(situation, lang, paths);
   if (takeRunning(ctx)) return { expect: { kind: "none" }, tags: ["card-near", "take-running"] };
+  // The Path's words, the plan, theory and the app's terms read no Take (`runFactCard`): the card
+  // answers anywhere else, for an ungraded player too, and says itself when it has nothing here.
+  if (tool.readsNoTake) return { expect: { kind: "card", card, ...(Object.keys(args).length > 0 ? { args } : {}) }, tags: ["card-answer", "reads-no-take", ...Object.keys(args).map((k) => `card-${k}`)] };
   if (ungradedPlayer(ctx)) return { expect: { kind: "none" }, tags: ["card-near", "ungraded"] };
   const what = argString(checked.call.args, "what");
   const aboutExercise = ctx.exercise !== undefined && ((tool.name === "why_not_counted" && what !== undefined && what !== "take") || tool.name === "score_made_of");
@@ -611,7 +782,7 @@ function toolList(rng: Rng, keep: string | null, drop: string | null): string[] 
   return out.filter((t) => !withhold.has(t));
 }
 
-type Bucket = "call" | "which" | "yours" | "card" | "cardNone" | "noneAsked" | "wrongScreen" | "withheld";
+type Bucket = "call" | "which" | "yours" | "card" | "cardNone" | "noneAsked" | "wrongScreen" | "withheld" | "advice" | "noJam";
 
 /** The intents a bucket draws from. */
 function intentsFor(bucket: Bucket): readonly Intent[] {
@@ -629,6 +800,10 @@ function intentsFor(bucket: Bucket): readonly Intent[] {
       return CARD_INTENTS.filter((i) => CARD_IDS.includes(i.card));
     case "noneAsked":
       return NONE_INTENTS;
+    case "advice":
+      return ADVICE_INTENTS;
+    case "noJam":
+      return CALL_INTENTS.filter((i) => i.tool === "make_finisher" && i.slots.length === 0);
   }
 }
 
@@ -650,16 +825,26 @@ function wanted(bucket: Bucket, j: { expect: Expect; tags: string[] }): boolean 
       return j.expect.kind === "none" && j.tags.includes("card-near");
     case "noneAsked":
       return j.expect.kind === "none";
+    case "advice":
+      return j.expect.kind === "advice";
+    case "noJam":
+      return j.expect.kind === "none" && j.tags.includes("no-jam");
   }
 }
 
 const TRIES = 40;
 
 /**
- * Intents drawn more often than the rest: "faster" / "slower" with no number
- * were the stock 4B's commonest error (c3b2m: an invented bpm on 18 items).
+ * How often an intent is drawn against the rest of its bucket: `weight` in
+ * `intents.ts` (default 2). c3d1 drew "faster" / "slower" with no number three
+ * times as often (the stock 4B's commonest error, c3b2m); leg c3d2bd moved the
+ * weights into the intents (c3da section 5: {bpm}, load_*, why_not_counted's
+ * `what`, early_or_late down, none_unmeasured up).
  */
-const INTENT_WEIGHT: Readonly<Record<string, number>> = { tempo_faster: 3, tempo_slower: 3 };
+const weightOf = (i: Intent) => i.weight ?? 2;
+
+/** The buckets where an intent's `views` decide where it is asked (not where it is refused or withheld). */
+const VIEWED: ReadonlySet<Bucket> = new Set(["call", "which", "card", "advice"]);
 
 export function generateLanguage(data: LanguageData, file: WordingsFile, opts: GenOptions): GenResult {
   const mix = opts.mix ?? DEFAULT_MIX;
@@ -671,14 +856,14 @@ export function generateLanguage(data: LanguageData, file: WordingsFile, opts: G
   // The usable wordings per intent.
   const usable = new Map<string, Array<{ id: string; text: string }>>();
   for (const [intentId, list] of Object.entries(file.wordings)) {
-    const intent = [...CALL_INTENTS, ...YOURS_INTENTS, ...NONE_INTENTS, ...CARD_INTENTS].find((i) => i.id === intentId);
+    const intent = INTENTS.find((i) => i.id === intentId);
     if (!intent) {
       drop("wording: unknown intent");
       continue;
     }
     const ok: Array<{ id: string; text: string }> = [];
     list.forEach((text, i) => {
-      const id = `${intentId}#${i}`;
+      const id = file.wordingIds?.[intentId]?.[i] ?? `${intentId}#${i}`;
       if (opts.blocked?.has(`${data.lang}:${id}`)) return drop("wording: rejected by the reviewer");
       const why = wordingProblem(intent, text);
       if (why) return drop(`wording: ${why}`);
@@ -689,12 +874,14 @@ export function generateLanguage(data: LanguageData, file: WordingsFile, opts: G
 
   const records: TrainRecord[] = [];
   const seen = new Set<string>();
-  const buckets: Bucket[] = ["call", "which", "yours", "card", "cardNone", "noneAsked", "wrongScreen", "withheld"];
+  const buckets: Bucket[] = ["call", "which", "yours", "card", "cardNone", "noneAsked", "wrongScreen", "withheld", "advice", "noJam"];
   for (const bucket of buckets) {
-    const target = Math.round(opts.size * mix[bucket]);
-    const pool = intentsFor(bucket)
-      .filter((i) => (usable.get(i.id)?.length ?? 0) > 0)
-      .flatMap((i) => Array.from({ length: INTENT_WEIGHT[i.id] ?? 1 }, () => i));
+    const target = Math.round(opts.size * (mix[bucket] ?? 0));
+    // Weighted, and interleaved so a bucket cut short still has every intent in it.
+    const chosen = intentsFor(bucket).filter((i) => (usable.get(i.id)?.length ?? 0) > 0);
+    const most = Math.max(0, ...chosen.map(weightOf));
+    const pool: Intent[] = [];
+    for (let round = 0; round < most; round++) for (const i of chosen) if (weightOf(i) > round) pool.push(i);
     if (target === 0 || pool.length === 0) continue;
     let made = 0;
     let misses = 0;
@@ -705,12 +892,20 @@ export function generateLanguage(data: LanguageData, file: WordingsFile, opts: G
       let done = false;
       let lastRefusal: string | null = null;
       for (let t = 0; t < TRIES && !done; t++) {
-        const situation = bucket === "card" || bucket === "cardNone" ? cardSituation(rng, data.paths) : sampleSituation(rng, data.paths);
-        const f = fillSlots(rng, intent, situation, data, bucket === "which");
+        const situation =
+          bucket === "noJam"
+            ? sampleSituationIn(rng, data.paths, ["jam", "today"])
+            : intent.views && VIEWED.has(bucket)
+            ? sampleSituationIn(rng, data.paths, intent.views)
+            : bucket === "card" || bucket === "cardNone"
+              ? cardSituation(rng, data.paths)
+              : sampleSituation(rng, data.paths);
+        const world = sampleWorld(rng, data, situation);
+        const f = fillSlots(rng, intent, situation, data, bucket === "which", world);
         if (!f) continue;
         const tool = intent.kind === "call" ? (intent as CallIntent).tool : null;
         const shown = new Set(toolList(rng, bucket === "withheld" ? null : tool, bucket === "withheld" ? tool : null));
-        const j = judge(intent, f, situation, data.lang, data.paths, shown);
+        const j = judge(intent, f, situation, data.lang, data.paths, shown, world);
         if ("drop" in j) lastRefusal = j.drop;
         if ("drop" in j || !wanted(bucket, j)) continue;
         const text = fillText(wording.text, f);
@@ -733,6 +928,7 @@ export function generateLanguage(data: LanguageData, file: WordingsFile, opts: G
           wording: wording.id,
           writer: file.writer,
           situation,
+          world,
           tools: shuffle(rng, [...shown]),
           text,
           expect: j.expect,
@@ -781,6 +977,16 @@ export function splitValidation(records: readonly TrainRecord[], share = 0.05): 
     for (const r of ordered.slice(0, n)) held.add(r.id);
   }
   return { train: records.filter((r) => !held.has(r.id)), validation: records.filter((r) => held.has(r.id)) };
+}
+
+/** Records counted by a key (per tool, per card, per intent...); records the key skips are left out. */
+export function countBy(records: readonly TrainRecord[], key: (r: TrainRecord) => string | null): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const r of records) {
+    const k = key(r);
+    if (k !== null) out[k] = (out[k] ?? 0) + 1;
+  }
+  return Object.fromEntries(Object.entries(out).sort(([a], [b]) => a.localeCompare(b)));
 }
 
 /** Counts per language × kind, and the hard-case tags. */

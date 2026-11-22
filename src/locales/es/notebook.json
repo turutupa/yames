@@ -112,11 +112,12 @@
       "lineDrums": "Tu recordatorio: batería a las {{time}}.",
       "linePiano": "Tu recordatorio: piano a las {{time}}.",
       "instrument": {
-        "ask": "¿Guitarra o bajo?",
-        "guitar": "Guitarra",
-        "bass": "Bajo",
-        "savedGuitar": "Guardado: guitarra. Las herramientas siguen escuchando una guitarra eléctrica, como antes; tu recordatorio y el coach ahora la nombran.",
-        "savedBass": "Guardado: bajo. Las herramientas escuchan un bajo; el coach, tu recordatorio, las cuerdas y la banda de Jam y las demos de la sesión se ajustan a él. Las Rutas siguen escritas para guitarra, y Hoy y Rutas lo indican."
+        "savedElectric": "Guardado: guitarra eléctrica. Las herramientas siguen escuchando una guitarra eléctrica, como antes; tu recordatorio y el coach ahora la nombran.",
+        "savedAcoustic": "Guardado: guitarra acústica. Las herramientas ahora escuchan una guitarra acústica y las demos de la sesión reproducen una; tu recordatorio y el coach la nombran.",
+        "savedBass": "Guardado: bajo. Las herramientas escuchan un bajo; el coach, tu recordatorio, las cuerdas y la banda de Jam y las demos de la sesión se ajustan a él. Las Rutas siguen escritas para guitarra, y Hoy y Rutas lo indican.",
+        "notNow": "Ahora no",
+        "notNowHidden": "No se pregunta aquí durante siete días, y luego una vez más. Ajustes → Entrenador → Recordatorio de práctica también lo pregunta.",
+        "notNowForGood": "No se vuelve a preguntar aquí. Ajustes → Entrenador → Recordatorio de práctica lo sigue preguntando."
       }
     }
   }

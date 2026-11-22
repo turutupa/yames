@@ -1,6 +1,7 @@
 {
   "language": "es",
   "noSpaces": false,
+  "vagueThings": ["música", "algo de música", "algo", "cualquier cosa", "lo que sea"],
   "verbs": {
     "open": ["abre los", "abre las", "abre el", "abre la", "abre","abrir", "abra", "ve a", "ve al", "ir a", "ir al", "vamos a", "llévame a", "llevame a"],
     "start": ["empieza", "empezar", "comienza", "comenzar", "inicia", "iniciar", "arranca", "toca", "tocar", "reproduce"],
@@ -206,5 +207,17 @@
     },
     "fret": ["traste #", "# traste"],
     "numberSuffixes": ["o"]
+  },
+  "finisher": {
+    "this": [
+      "haz de este jam mi cierre", "haz de este jam el cierre", "haz de este jam mi cierre de hoy", "haz de este jam el cierre de hoy",
+      "haz de esto mi cierre", "usa este jam de cierre", "usa este jam para el cierre", "usa esto para el cierre",
+      "pon este jam de cierre", "pon este jam para cerrar hoy", "termina con este jam", "termina hoy con este jam",
+      "acaba con este jam", "cierra con este jam", "cierra con esto"
+    ],
+    "named": [
+      "haz de # mi cierre", "haz de # el cierre", "haz de # el cierre de hoy", "usa # de cierre",
+      "usa # para el cierre", "pon # de cierre", "termina con el jam #", "cierra con el jam #"
+    ]
   }
 }

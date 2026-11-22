@@ -17,8 +17,8 @@ import { choiceGrammar } from "../ask/grammar";
 import { gbnfAccepts, gbnfToRegExp } from "./gbnf";
 import { LeakGuard, editDistance, leakKey } from "./leakage";
 import { ASK_SYSTEM_PROMPT, askPromptHead, askPromptTail, renderRecord } from "./render";
-import { ALREADY, WRONG_SCREEN, generateLanguage, judgeCard, languageData, splitValidation, wordingProblem, type WordingsFile } from "./generate";
-import { CALL_INTENTS, INTENTS, intentById } from "./intents";
+import { ALREADY, WRONG_SCREEN, generateLanguage, judge, judgeCard, languageData, mergeWordings, splitValidation, wordingProblem, type WordingsFile } from "./generate";
+import { CALL_INTENTS, INTENTS, chordArgs, intentById } from "./intents";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -137,7 +137,7 @@ describe("the generator (en, a small wordings file)", () => {
     for (const r of records) {
       kinds[r.kind] = (kinds[r.kind] ?? 0) + 1;
       if (r.expect.kind === "call") {
-        const e = effectOf({ tool: r.expect.tool, args: r.expect.args }, r.situation, "en", paths);
+        const e = effectOf({ tool: r.expect.tool, args: r.expect.args }, r.situation, "en", paths, r.world);
         expect(e.did !== null || e.refused?.startsWith("notWiredYet:") || ALREADY.test(e.refused ?? ""), `${r.id} ${r.text}`).toBe(true);
         expect(r.tools).toContain(r.expect.tool);
         for (const v of Object.values(r.expect.args)) if (typeof v === "number") expect(r.text, r.id).toContain(String(v));
@@ -146,8 +146,8 @@ describe("the generator (en, a small wordings file)", () => {
           expect(r.text, r.id).not.toMatch(/\d/);
         }
       }
-      if (r.expect.kind === "which") expect(effectOf(r.call, r.situation, "en", paths).which, r.id).toBe(true);
-      if (r.tags.includes("wrong-screen")) expect(effectOf(r.call, r.situation, "en", paths).refused, r.id).toMatch(WRONG_SCREEN);
+      if (r.expect.kind === "which") expect(effectOf(r.call, r.situation, "en", paths, r.world).which, r.id).toBe(true);
+      if (r.tags.includes("wrong-screen")) expect(effectOf(r.call, r.situation, "en", paths, r.world).refused, r.id).toMatch(WRONG_SCREEN);
       if (r.tags.includes("withheld")) expect(r.tools).not.toContain(CALL_INTENTS.find((i) => i.id === r.intent)!.tool);
     }
     // Far fewer calls than the held-out set's two in three; every hard kind present.
@@ -195,4 +195,53 @@ describe("the generator (en, a small wordings file)", () => {
     expect(train.some((r) => validation.includes(r))).toBe(false);
     // 22 s once on a busy machine (leg c3int): headroom, as `paths/generate.test.ts`'s "mostly" test has.
   }, 120_000);
+});
+
+describe("leg c3d2bd: advice, the cards that read no Take, the finisher, the varied names", () => {
+  let paths: PathDoc[];
+  beforeAll(async () => {
+    paths = await loadAllPacks("en");
+  }, 120_000);
+
+  it("merges c3d1's wordings and the new file: old ids kept, new ones #x, an alias read as its new intent", () => {
+    const merged = mergeWordings(
+      { language: "en", writer: "w", wordings: { none_technique: ["how do I relax my wrist"], tempo_bpm: ["tempo {bpm}"] } },
+      { language: "en", writer: "w2", wordings: { advice_technique: ["how do I mute"], tempo_bpm: ["{bpm} bpm please"] }, world: { jams: ["Sunday funk"], presets: ["Gallop"] } },
+    );
+    expect(merged.wordings.advice_technique).toEqual(["how do I relax my wrist", "how do I mute"]);
+    expect(merged.wordingIds?.advice_technique).toEqual(["none_technique#0", "advice_technique#x0"]);
+    expect(merged.wordingIds?.tempo_bpm).toEqual(["tempo_bpm#0", "tempo_bpm#x0"]);
+    expect(merged.world?.jams).toEqual(["Sunday funk"]);
+    expect(merged.wordings.none_technique).toBeUndefined();
+  });
+
+  it("answers advice, a no-Take card anywhere but in a Take, and the finisher on Jam by the varied names", () => {
+    const p = paths.find((x) => x.steps.length > 0)!;
+    const shown = new Set(toolCatalogue(COACH_TOOLS).tools.map((t) => t.name));
+    const advice = judge(intentById("advice_practice")!, {}, { view: "beat" }, "en", paths, shown);
+    expect(advice).toMatchObject({ expect: { kind: "advice" } });
+    // The plan's card: answered on the ready screen and for an ungraded player; none during a Take.
+    const session = (phase: "ready" | "playing", grading?: "off") => ({ view: "session" as const, path: p.id, step: p.steps[0].order, phase, ...(grading ? { grading } : {}) });
+    expect(judgeCard("plan_why", {}, session("ready", "off"), "en", paths)).toMatchObject({ expect: { kind: "card", card: "plan_why" } });
+    expect(judgeCard("chord_notes", { root: "A", suffix: "m7" }, { view: "jam" }, "en", paths)).toMatchObject({ expect: { kind: "card", args: { root: "A", suffix: "m7" } } });
+    expect(judgeCard("plan_why", {}, session("playing"), "en", paths)).toMatchObject({ expect: { kind: "none" } });
+    expect(chordArgs("F#m7b5")).toEqual({ root: "F#", suffix: "m7b5" });
+    // The finisher: on Jam with a saved jam open, bare; by a name of this record's world; refused in a Session.
+    const world = { jams: ["Sunday funk", "Blues bounce"], presets: ["Cooldown"], jamOnScreen: "Blues bounce" };
+    expect(judge(intentById("finisher_here")!, {}, { view: "jam" }, "en", paths, shown, world)).toMatchObject({ expect: { kind: "call", tool: "make_finisher", args: {} } });
+    const named = { jam: { said: "sunday funk", value: "sunday funk" } };
+    expect(judge(intentById("finisher_named")!, named, { view: "today" }, "en", paths, shown, world)).toMatchObject({ expect: { kind: "call", args: { jam: "sunday funk" } } });
+    expect(judge(intentById("finisher_named")!, named, session("ready"), "en", paths, shown, world)).toMatchObject({ expect: { kind: "none" }, tags: ["wrong-screen"] });
+    // A name only the varied world has: loaded there, not in the eval world's.
+    const load = judge(intentById("load_jam_bare")!, named, { view: "jam" }, "en", paths, shown, world);
+    expect(load).toMatchObject({ expect: { kind: "call", tool: "load_jam" } });
+    expect(judge(intentById("load_jam_bare")!, named, { view: "jam" }, "en", paths, shown)).toHaveProperty("drop");
+    // Leg pg1: "this jam" with none open (Jam with no saved jam, Today) is none, and the prompt says `Jam loaded: none`.
+    const noJam = { jams: world.jams, presets: world.presets };
+    expect(judge(intentById("finisher_here")!, {}, { view: "jam" }, "en", paths, shown, noJam)).toMatchObject({ expect: { kind: "none" }, tags: ["no-jam"] });
+    expect(judge(intentById("finisher_here")!, {}, { view: "today" }, "en", paths, shown, world)).toMatchObject({ expect: { kind: "none" }, tags: ["no-jam"] });
+    const r = { id: "t", language: "en" as const, kind: "none" as const, intent: "finisher_here", wording: "w", writer: "t", tools: [...shown], expect: { kind: "none" as const }, tags: [] };
+    expect(renderRecord({ ...r, situation: { view: "jam" }, text: "make this my finisher", world }, paths).prompt).toContain("\nJam loaded: Blues bounce\n");
+    expect(renderRecord({ ...r, situation: { view: "jam" }, text: "make this my finisher", world: noJam }, paths).prompt).toContain("\nJam loaded: none\n");
+  });
 });

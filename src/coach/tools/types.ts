@@ -190,7 +190,16 @@ export type Proposal = {
   readonly noUndo?: true;
   /** `make_exercise`: the Exercise it would add, drawn before the press (leg t2c). */
   readonly preview?: ExercisePreview;
+  /**
+   * The Exercise the proposal is about (`play_exercise`, `find_edge`; pol4,
+   * brief 12): display only, so the Step page marks its row while the proposal
+   * is open. The press reads what the runner kept, never this.
+   */
+  readonly target?: ProposalTarget;
 };
+
+/** A proposal's Exercise, for the Step page's mark. */
+export type ProposalTarget = { readonly pathId: string; readonly exerciseId: string };
 
 export type Proposed = { ok: true; proposal: Proposal };
 
@@ -202,7 +211,7 @@ export type RunOutcome = ToolResult | Proposed;
 
 /** What a `confirm` tool's `propose` returns. */
 export type ProposeResult<R = unknown> =
-  | { ok: true; line: Line; resolved: R; plan?: SessionPlan; noUndo?: true; preview?: ExercisePreview }
+  | { ok: true; line: Line; resolved: R; plan?: SessionPlan; noUndo?: true; preview?: ExercisePreview; target?: ProposalTarget }
   | Refusal;
 
 // ---------------------------------------------------------------------------

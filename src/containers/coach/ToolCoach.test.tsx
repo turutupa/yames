@@ -1,5 +1,5 @@
 /** The tools' coach under the stage: the line and the note (DESIGN 7, 3.1 "Tools"). */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import "../../i18n";
 import { ToolCoach, toolCoachView } from "./ToolCoach";
@@ -107,6 +107,18 @@ describe("ToolCoach", () => {
     inputOn: true,
     onChipAction: vi.fn(),
   };
+  // The race these tests had (pol3b): a message stamped `Date.now() + 5` and a
+  // component that takes its run's start from `Date.now()` at mount. Under load
+  // the mount came more than 5 ms later, the message read as "from before this
+  // run", and the note was not there. One clock that does not move ends it.
+  let clock: { mockRestore(): void } | null = null;
+  beforeEach(() => {
+    clock = vi.spyOn(Date, "now").mockReturnValue(T0 - 1000);
+  });
+  afterEach(() => {
+    clock?.mockRestore();
+    clock = null;
+  });
 
   it("is absent while Listen is off and nothing is left to say", () => {
     const { container } = render(<ToolCoach {...base} listenOn={false} messages={[]} />);

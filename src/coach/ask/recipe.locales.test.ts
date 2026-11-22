@@ -50,6 +50,20 @@ describe("the rootNames override (leg t2d)", () => {
   });
 });
 
+describe("bar 1 as a place is not one bar, by the place rule (pol3c, review pol3a L4)", () => {
+  it("ja 1小節目 / ko 1마디째 stay unread even where their leftover is a filler; the count forms still count", () => {
+    // "目" / "째" made fillers: before the fix the leftover was what refused them, and these read as bars 1.
+    const ja = { ...COMMAND_TABLES.ja, fillers: [...COMMAND_TABLES.ja.fillers, "目"] } as CommandTable;
+    const ko = { ...COMMAND_TABLES.ko, fillers: [...COMMAND_TABLES.ko.fillers, "째"] } as CommandTable;
+    // Mid-line: at the line's end the verb's trailing-filler strip would take the leftover first.
+    expect(routeCommand("Aマイナーペンタ 1小節目 8分音符 作って", ja, today)).not.toMatchObject({ kind: "call", call: { args: { bars: 1 } } });
+    expect(routeCommand("A 마이너 펜타토닉 1마디째 8분음표 만들어줘", ko, today)).not.toMatchObject({ kind: "call", call: { args: { bars: 1 } } });
+    expect(routeCommand("Aマイナーペンタ 1小節 8分音符 作って", ja, today)).toMatchObject({ kind: "call", call: { args: { bars: 1 } } });
+    expect(routeCommand("A 마이너 펜타토닉 1마디 8분음표 만들어줘", ko, today)).toMatchObject({ kind: "call", call: { args: { bars: 1 } } });
+    expect(routeCommand("mach a moll pentatonik achtel 1 takt", COMMAND_TABLES.de, today)).toMatchObject({ kind: "call", call: { args: { bars: 1 } } });
+  });
+});
+
 describe("show_scale and show_chord read a language's own note names (review t2d, M2)", () => {
   const scale = (root: string, s: string) => ({ kind: "call", call: { tool: "show_scale", args: { root, scale: s } } });
   const chord = (name: string) => ({ kind: "call", call: { tool: "show_chord", args: { chord: name } } });
@@ -84,6 +98,20 @@ describe("show_scale and show_chord read a language's own note names (review t2d
     expect(shows("vi", "hiện c ngũ cung")).toBeNull();
     expect(routeCommand("显示C小调五声音阶", COMMAND_TABLES["zh-CN"] as CommandTable, today)).toEqual(scale("C", "minorPentatonic"));
     expect(routeCommand("hiện c ngũ cung thứ", COMMAND_TABLES.vi as CommandTable, today)).toEqual(scale("C", "minorPentatonic"));
+  });
+  it("pol3c: the show lines pol3a left (A6 L5), pinned as they read after rules1c", () => {
+    expect(shows("de", "zeig mir as dur")).toEqual(scale("Ab", "major").call);
+    expect(shows("de", "zeig mir dis moll")).toEqual(scale("D#", "naturalMinor").call);
+    expect(shows("nl", "toon es majeur")).toEqual(scale("Eb", "major").call);
+    expect(shows("nl", "toon as mineur")).toEqual(scale("Ab", "naturalMinor").call);
+    expect(shows("nl", "toon es7")).toEqual(chord("Eb7").call);
+    expect(shows("nl", "toon as7")).toEqual(chord("Ab7").call);
+    expect(shows("pl", "pokaż h7")).toEqual(chord("B7").call);
+    expect(shows("ru", "покажи h7")).toEqual(chord("B7").call);
+    // Unread, on purpose: de "es" is also "it"; es / pt "a" is also "to".
+    expect(shows("de", "zeig mir es dur")).toBeNull();
+    expect(shows("es", "muestra a menor escala")).toBeNull();
+    expect(shows("pt-BR", "mostra a menor escala")).toBeNull();
   });
   it("English is unchanged: b is B", () => {
     expect(shows("en", "show b major")).toEqual(scale("B", "major").call);

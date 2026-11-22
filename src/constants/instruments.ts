@@ -8,8 +8,21 @@
  * Today note and anything later agree.
  */
 
-/** What the first run offers: the two guitars, electric first. */
+/** The guitars, electric first. */
 export const GUITAR_INSTRUMENTS = ["electric-guitar", "acoustic-guitar"] as const;
+
+/**
+ * What the first run's W1 offers (the relay, 2026-11-21 ~15:45: "the app
+ * supports bass, so a bass player must be able to say so up front"): the two
+ * guitars, then the bass, as three cards of one kind. Drums and piano stay in
+ * Settings.
+ */
+export const FIRST_RUN_INSTRUMENTS = [...GUITAR_INSTRUMENTS, "bass"] as const;
+
+/** Is this one of W1's cards? */
+export function isFirstRunInstrument(id: string | null | undefined): boolean {
+  return (FIRST_RUN_INSTRUMENTS as readonly string[]).includes(id ?? "");
+}
 
 /** The fallback when nobody picked: a skipped or closed first run. */
 export const DEFAULT_INSTRUMENT = "electric-guitar";

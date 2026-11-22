@@ -36,8 +36,9 @@ export const TodayReminder = memo(function TodayReminder({
         {t(line.key, { time: reminderTimeText(String(line.values.time), i18n.language) })}
       </CoachLine>
       {/* inst1: the line names no instrument for the wizard's fallback; the
-          one place it matters asks, once ("Guitar or bass?"). */}
-      <InstrumentAsk testId="today-instrument-ask" held={held} />
+          one place it matters asks, once ("What do you play?", the wizard's three, inst3); here with
+          "Not now", on the reminder's clock (inst2). */}
+      <InstrumentAsk testId="today-instrument-ask" held={held} now={now} />
     </div>
   );
 });

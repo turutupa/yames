@@ -30,18 +30,18 @@
     },
     "empty": {
       "title": "Bạn muốn biết điều gì?",
-      "model": "Hỏi về màn hình này, các lượt của bạn hoặc các lộ trình của bạn: ứng dụng trả lời từ những gì nó đã đo, các lộ trình của bạn và phần trợ giúp riêng của nó. Phần chúng không trả lời, mô hình trên máy tính này trả lời bằng lời của chính nó, như lời khuyên chung.",
-      "loading": "Hỏi về màn hình này, các lượt của bạn hoặc các lộ trình của bạn: ứng dụng trả lời ngay bây giờ, từ những gì nó đã đo, các lộ trình của bạn và phần trợ giúp riêng của nó. Mô hình bạn chọn đang được chuẩn bị; khi xong, nó thêm lời khuyên chung bằng lời của chính nó, đánh dấu là như vậy."
+      "model": "Hỏi về màn hình này, các lượt của bạn hoặc các lộ trình của bạn: ứng dụng trả lời từ những gì nó đã đo, các lộ trình của bạn và phần trợ giúp riêng của nó. Với một câu hỏi chung về việc chơi hoặc luyện tập, mô hình Studio trên máy tính này có thể thêm lời khuyên bằng lời của chính nó, đánh dấu là lời khuyên chung.",
+      "loading": "Hỏi về màn hình này, các lượt của bạn hoặc các lộ trình của bạn: ứng dụng trả lời ngay bây giờ, từ những gì nó đã đo, các lộ trình của bạn và phần trợ giúp riêng của nó. Mô hình Studio bạn chọn đang được chuẩn bị; khi xong, nó có thể thêm lời khuyên chung bằng lời của chính nó, đánh dấu là như vậy."
     },
     "reply": {
-      "gettingReady": "Mô hình vẫn đang được chuẩn bị. Hãy hỏi lại sau một lát.",
-      "nothing": "Lần này không có câu trả lời nào trả về."
+      "gettingReady": "Mô hình vẫn đang được chuẩn bị. Hãy hỏi lại sau một lát."
     },
     "model": {
       "plain": "Tôi chưa có câu trả lời sẵn cho việc này từ các lượt và lộ trình của bạn.",
       "working": "Tôi đang tìm thêm…",
       "stop": "Dừng",
-      "reading": "Đây là cách tôi hiểu câu hỏi của bạn. Sẽ không có gì xảy ra cho đến khi bạn bấm."
+      "reading": "Đây là cách tôi hiểu câu hỏi của bạn. Sẽ không có gì xảy ra cho đến khi bạn bấm.",
+      "pain": "Hãy dừng lại, nghỉ ngơi và nhờ người có thể kiểm tra giúp bạn."
     },
     "footer": {
       "choice": "Trả lời từ các lượt và lộ trình của bạn, với sự trợ giúp của mô hình trên máy tính này. Không gì rời khỏi máy."

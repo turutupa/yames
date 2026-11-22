@@ -1,5 +1,5 @@
 /**
- * inst1: "Guitar or bass?" asked once of a player on the wizard's fallback,
+ * inst1: "Guitar or bass?" (inst3: "What do you play?", the wizard's three) asked once of a player on the wizard's fallback,
  * with a receipt that says what changed and an Undo that puts the fallback
  * back. Never for a player who picked, never during a Take.
  */
@@ -14,6 +14,7 @@ import {
   registerInstrumentApplier,
   resetInstrumentChoiceForTests,
 } from "../../instrumentChoice";
+import { FIRST_RUN_INSTRUMENTS } from "../../constants/instruments";
 import { InstrumentAsk } from "./InstrumentAsk";
 
 const t = i18n.t.bind(i18n);
@@ -53,15 +54,37 @@ describe("InstrumentAsk", () => {
     expect(screen.queryByTestId("instrument-ask")).toBeNull();
   });
 
-  it("asks the fallback player, two equal answers, nothing pre-selected", () => {
+  // inst3: the wizard's three, in its order and with its names, under its question.
+  it("asks the fallback player the wizard's question: its three answers, in order, nothing pre-selected", () => {
     onFallback();
     render(<InstrumentAsk />);
-    const group = screen.getByRole("group", { name: t("notebook.reminder.instrument.ask") });
-    expect(group).toHaveTextContent("Guitar or bass?");
-    for (const b of [screen.getByTestId("instrument-ask-guitar"), screen.getByTestId("instrument-ask-bass")]) {
+    const group = screen.getByRole("group", { name: t("instrumentPicker.title") });
+    expect(group).toHaveTextContent("What do you play?");
+    const buttons = Array.from(group.querySelectorAll("button"));
+    expect(buttons.map((b) => b.getAttribute("data-testid"))).toEqual(
+      FIRST_RUN_INSTRUMENTS.map((id) => `instrument-ask-${id}`),
+    );
+    expect(buttons.map((b) => b.textContent)).toEqual(FIRST_RUN_INSTRUMENTS.map((id) => t(`instrument.${id}`)));
+    expect(buttons.map((b) => b.textContent)).toEqual(["Electric Guitar", "Acoustic Guitar", "Bass"]);
+    for (const b of buttons) {
       expect(b).not.toHaveAttribute("aria-pressed", "true");
+      expect(b).toHaveClass("coach-chip");
     }
     expect(applied).toEqual([]);
+  });
+
+  // inst3: nothing on the question, its "Not now" or its Settings row says
+  // "electric guitar" to a player who did not press it.
+  it("says \"electric guitar\" only in the receipt of a press on it", () => {
+    onFallback();
+    render(<InstrumentAsk />);
+    const group = screen.getByTestId("instrument-ask");
+    const sentence = group.querySelector(".coach-answer-q")!.textContent ?? "";
+    expect(sentence).not.toMatch(/electric|guitar/i);
+    for (const key of ["savedAcoustic", "savedBass", "notNowHidden", "notNowForGood"]) {
+      expect(t(`notebook.reminder.instrument.${key}`)).not.toMatch(/electric/i);
+    }
+    expect(t("notebook.reminder.instrument.savedElectric")).toMatch(/^Saved: electric guitar\./);
   });
 
   it("Bass: one press, the receipt says what changed, the question is gone; Undo puts it back", async () => {
@@ -85,16 +108,64 @@ describe("InstrumentAsk", () => {
     expect(screen.queryByTestId("instrument-ask-receipt")).toBeNull();
   });
 
-  it("Guitar: the receipt says what changed (the tools stay as they were)", async () => {
+  it("Electric guitar: the receipt says what changed (the tools stay as they were)", async () => {
     onFallback();
     render(<InstrumentAsk />);
     await act(async () => {
-      fireEvent.click(screen.getByTestId("instrument-ask-guitar"));
+      fireEvent.click(screen.getByTestId("instrument-ask-electric-guitar"));
     });
     expect(applied).toEqual([["electric-guitar", true]]);
     expect(screen.getByTestId("instrument-ask-receipt")).toHaveTextContent(
-      t("notebook.reminder.instrument.savedGuitar"),
+      t("notebook.reminder.instrument.savedElectric"),
     );
+  });
+
+  // inst3: the acoustic guitar is its own answer, stored as itself, with its own receipt and Undo.
+  it("Acoustic guitar: one press stores the acoustic guitar as picked; Undo puts the fallback back", async () => {
+    onFallback();
+    render(<InstrumentAsk />);
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("instrument-ask-acoustic-guitar"));
+    });
+    expect(applied).toEqual([["acoustic-guitar", true]]);
+    expect(instrumentChoice()).toEqual({ read: true, instrument: "acoustic-guitar", picked: true });
+    expect(screen.queryByTestId("instrument-ask")).toBeNull();
+    expect(screen.getByTestId("instrument-ask-receipt")).toHaveTextContent(
+      t("notebook.reminder.instrument.savedAcoustic"),
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("instrument-ask-undo"));
+    });
+    expect(applied).toEqual([
+      ["acoustic-guitar", true],
+      ["electric-guitar", false],
+    ]);
+    expect(instrumentChoice()).toEqual({ read: true, instrument: "electric-guitar", picked: false });
+    expect(screen.getByTestId("instrument-ask")).toBeInTheDocument();
+  });
+
+  // inst3 review LOW-2: two answers in a row, each undone: every Undo puts the fallback back.
+  it("Acoustic, Undo, Bass, Undo: each Undo puts the fallback back, and the question is back", async () => {
+    onFallback();
+    render(<InstrumentAsk />);
+    for (const id of ["acoustic-guitar", "bass"]) {
+      await act(async () => {
+        fireEvent.click(screen.getByTestId(`instrument-ask-${id}`));
+      });
+      expect(screen.queryByTestId("instrument-ask")).toBeNull();
+      await act(async () => {
+        fireEvent.click(screen.getByTestId("instrument-ask-undo"));
+      });
+    }
+    expect(applied).toEqual([
+      ["acoustic-guitar", true],
+      ["electric-guitar", false],
+      ["bass", true],
+      ["electric-guitar", false],
+    ]);
+    expect(instrumentChoice()).toEqual({ read: true, instrument: "electric-guitar", picked: false });
+    expect(screen.getByTestId("instrument-ask")).toBeInTheDocument();
+    expect(screen.queryByTestId("instrument-ask-receipt")).toBeNull();
   });
 
   it("never asked again once answered: a new mount shows nothing", async () => {
@@ -171,17 +242,22 @@ describe("InstrumentAsk", () => {
   });
 
   // inst1b, M4: the receipt names everything a Bass press changes (each checked in the code).
-  it("the Bass receipt names each thing the press changes; Guitar's names what it changes", () => {
+  it("each of the three receipts names what its press changes (Bass, Electric Guitar, Acoustic Guitar)", () => {
     const bass = t("notebook.reminder.instrument.savedBass");
     // inst1c: two short sentences after "Saved: bass." (the input delay is the tools' own business).
     for (const part of [/listen for a bass/, /coach/, /reminder/, /strings/, /band/, /demos/, /Paths stay written for guitar/, /Today/]) {
       expect(bass).toMatch(part);
     }
     expect(bass.replace(/^Saved: bass\. /, "").match(/[.!?](\s|$)/g)).toHaveLength(2);
-    const guitar = t("notebook.reminder.instrument.savedGuitar");
-    expect(guitar).not.toMatch(/Nothing else changed/);
-    expect(guitar).toMatch(/coach/);
-    expect(guitar).toMatch(/reminder/);
+    const electric = t("notebook.reminder.instrument.savedElectric");
+    expect(electric).not.toMatch(/Nothing else changed/);
+    expect(electric).toMatch(/coach/);
+    expect(electric).toMatch(/reminder/);
+    // inst3: the acoustic guitar changes what the tools listen for and the demos' voice.
+    const acoustic = t("notebook.reminder.instrument.savedAcoustic");
+    for (const part of [/^Saved: acoustic guitar\./, /listen for an acoustic guitar/, /demos/, /coach/, /reminder/]) {
+      expect(acoustic).toMatch(part);
+    }
   });
 
   it("held by its host (Today between Takes): nothing", () => {
@@ -192,7 +268,7 @@ describe("InstrumentAsk", () => {
 });
 
 describe("the reminder's places", () => {
-  it("is in the coach's register: the answer pair's classes", () => {
+  it("is in the coach's register: the answers' classes", () => {
     onFallback();
     render(<InstrumentAsk />);
     expect(screen.getByTestId("instrument-ask")).toHaveClass("coach-answer");

@@ -1,0 +1,2946 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > a new Path beside one played, 5 min 1`] = `
+{
+  "daysAway": 1,
+  "focusPathId": "sweep-picking",
+  "minutes": 5,
+  "mood": "returning",
+  "skipped": [
+    {
+      "pathId": "alternate-picking",
+      "why": {
+        "code": "skippedToday",
+        "values": {
+          "days": 1,
+          "path": "Alternate Picking",
+        },
+      },
+    },
+  ],
+  "steps": [
+    {
+      "bpm": 65,
+      "context": {
+        "code": "focusTurn",
+        "values": {
+          "path": "Sweep Picking",
+        },
+      },
+      "exerciseId": "triads.two-string-push",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 5,
+      "pathId": "sweep-picking",
+      "placement": {
+        "ladder": [
+          65,
+          90,
+          100,
+        ],
+        "passAtBpm": 90,
+        "then": {
+          "bpm": 75,
+          "exerciseId": "turnaround.major-loop",
+          "id": "focus-1",
+          "kind": "exercise",
+          "minutes": 2,
+          "pathId": "sweep-picking",
+          "placement": {
+            "ladder": [
+              75,
+              100,
+              120,
+            ],
+            "passAtBpm": 100,
+            "then": {
+              "bpm": 60,
+              "exerciseId": "phrases.sweep-then-scale",
+              "id": "focus-2",
+              "kind": "exercise",
+              "minutes": 2,
+              "pathId": "sweep-picking",
+              "placement": {
+                "ladder": [
+                  60,
+                  90,
+                  100,
+                ],
+                "passAtBpm": 90,
+                "then": null,
+              },
+              "role": "placement",
+              "stepId": "phrases",
+              "title": "Sweep up, scale down",
+              "variantSeed": null,
+              "why": {
+                "code": "placement",
+                "values": {
+                  "bpm": 60,
+                  "pass": 90,
+                  "path": "Sweep Picking",
+                  "step": "Sweeps inside phrases",
+                },
+              },
+            },
+          },
+          "role": "placement",
+          "stepId": "turnaround",
+          "title": "C major, the short reach",
+          "variantSeed": null,
+          "why": {
+            "code": "placement",
+            "values": {
+              "bpm": 75,
+              "pass": 100,
+              "path": "Sweep Picking",
+              "step": "The turn at the top: hammer and pull-off",
+            },
+          },
+        },
+      },
+      "role": "placement",
+      "stepId": "triads",
+      "title": "Two strings: the push and the pull",
+      "variantSeed": 0,
+      "why": {
+        "code": "placement",
+        "values": {
+          "bpm": 65,
+          "pass": 90,
+          "path": "Sweep Picking",
+          "step": "Three-string triads, up and down",
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > a new Path beside one played, 10 min 1`] = `
+{
+  "daysAway": 1,
+  "focusPathId": "sweep-picking",
+  "minutes": 10,
+  "mood": "returning",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 60,
+      "exerciseId": "warmup-beginner.triads-around",
+      "id": "warmup",
+      "kind": "metronome",
+      "minutes": 2,
+      "pathId": "sweep-picking",
+      "subdivision": 1,
+      "title": "Triads around the neck",
+      "variantSeed": 1,
+      "why": {
+        "code": "warmUp",
+        "values": {
+          "bpm": 60,
+        },
+      },
+    },
+    {
+      "bpm": 65,
+      "context": {
+        "code": "focusTurn",
+        "values": {
+          "path": "Sweep Picking",
+        },
+      },
+      "exerciseId": "triads.two-string-push",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "sweep-picking",
+      "placement": {
+        "ladder": [
+          65,
+          90,
+          100,
+        ],
+        "passAtBpm": 90,
+        "then": {
+          "bpm": 75,
+          "exerciseId": "turnaround.major-loop",
+          "id": "focus-1",
+          "kind": "exercise",
+          "minutes": 2,
+          "pathId": "sweep-picking",
+          "placement": {
+            "ladder": [
+              75,
+              100,
+              120,
+            ],
+            "passAtBpm": 100,
+            "then": {
+              "bpm": 60,
+              "exerciseId": "phrases.sweep-then-scale",
+              "id": "focus-2",
+              "kind": "exercise",
+              "minutes": 2,
+              "pathId": "sweep-picking",
+              "placement": {
+                "ladder": [
+                  60,
+                  90,
+                  100,
+                ],
+                "passAtBpm": 90,
+                "then": null,
+              },
+              "role": "placement",
+              "stepId": "phrases",
+              "title": "Sweep up, scale down",
+              "variantSeed": null,
+              "why": {
+                "code": "placement",
+                "values": {
+                  "bpm": 60,
+                  "pass": 90,
+                  "path": "Sweep Picking",
+                  "step": "Sweeps inside phrases",
+                },
+              },
+            },
+          },
+          "role": "placement",
+          "stepId": "turnaround",
+          "title": "C major, the short reach",
+          "variantSeed": null,
+          "why": {
+            "code": "placement",
+            "values": {
+              "bpm": 75,
+              "pass": 100,
+              "path": "Sweep Picking",
+              "step": "The turn at the top: hammer and pull-off",
+            },
+          },
+        },
+      },
+      "role": "placement",
+      "stepId": "triads",
+      "title": "Two strings: the push and the pull",
+      "variantSeed": 0,
+      "why": {
+        "code": "placement",
+        "values": {
+          "bpm": 65,
+          "pass": 90,
+          "path": "Sweep Picking",
+          "step": "Three-string triads, up and down",
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "keepWarm",
+        "values": {
+          "days": 1,
+          "path": "Alternate Picking",
+        },
+      },
+      "exerciseId": "even-eighths.open-string",
+      "id": "block-1",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "alternate-picking",
+      "role": "next",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "A tune over the open E",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > a new Path beside one played, 15 min 1`] = `
+{
+  "daysAway": 1,
+  "focusPathId": "sweep-picking",
+  "minutes": 15,
+  "mood": "returning",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 60,
+      "exerciseId": "warmup-beginner.triads-around",
+      "id": "warmup",
+      "kind": "metronome",
+      "minutes": 2,
+      "pathId": "sweep-picking",
+      "subdivision": 1,
+      "title": "Triads around the neck",
+      "variantSeed": 1,
+      "why": {
+        "code": "warmUp",
+        "values": {
+          "bpm": 60,
+        },
+      },
+    },
+    {
+      "bpm": 65,
+      "context": {
+        "code": "focusTurn",
+        "values": {
+          "path": "Sweep Picking",
+        },
+      },
+      "exerciseId": "triads.two-string-push",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 5,
+      "pathId": "sweep-picking",
+      "placement": {
+        "ladder": [
+          65,
+          90,
+          100,
+        ],
+        "passAtBpm": 90,
+        "then": {
+          "bpm": 75,
+          "exerciseId": "turnaround.major-loop",
+          "id": "focus-1",
+          "kind": "exercise",
+          "minutes": 2,
+          "pathId": "sweep-picking",
+          "placement": {
+            "ladder": [
+              75,
+              100,
+              120,
+            ],
+            "passAtBpm": 100,
+            "then": {
+              "bpm": 60,
+              "exerciseId": "phrases.sweep-then-scale",
+              "id": "focus-2",
+              "kind": "exercise",
+              "minutes": 2,
+              "pathId": "sweep-picking",
+              "placement": {
+                "ladder": [
+                  60,
+                  90,
+                  100,
+                ],
+                "passAtBpm": 90,
+                "then": null,
+              },
+              "role": "placement",
+              "stepId": "phrases",
+              "title": "Sweep up, scale down",
+              "variantSeed": null,
+              "why": {
+                "code": "placement",
+                "values": {
+                  "bpm": 60,
+                  "pass": 90,
+                  "path": "Sweep Picking",
+                  "step": "Sweeps inside phrases",
+                },
+              },
+            },
+          },
+          "role": "placement",
+          "stepId": "turnaround",
+          "title": "C major, the short reach",
+          "variantSeed": null,
+          "why": {
+            "code": "placement",
+            "values": {
+              "bpm": 75,
+              "pass": 100,
+              "path": "Sweep Picking",
+              "step": "The turn at the top: hammer and pull-off",
+            },
+          },
+        },
+      },
+      "role": "placement",
+      "stepId": "triads",
+      "title": "Two strings: the push and the pull",
+      "variantSeed": 0,
+      "why": {
+        "code": "placement",
+        "values": {
+          "bpm": 65,
+          "pass": 90,
+          "path": "Sweep Picking",
+          "step": "Three-string triads, up and down",
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "keepWarm",
+        "values": {
+          "days": 1,
+          "path": "Alternate Picking",
+        },
+      },
+      "exerciseId": "even-eighths.open-string",
+      "id": "block-1",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "alternate-picking",
+      "role": "next",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "A tune over the open E",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "exerciseId": "triads.triad-rolls",
+      "id": "block-2",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "sweep-picking",
+      "role": "next",
+      "stepId": "triads",
+      "title": "Triad rolls: two chords",
+      "variantSeed": 0,
+      "why": {
+        "code": "nextInStep",
+        "values": {
+          "bpm": 60,
+          "step": "Three-string triads, up and down",
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > a new Path beside one played, 20 min 1`] = `
+{
+  "daysAway": 1,
+  "focusPathId": "sweep-picking",
+  "minutes": 20,
+  "mood": "returning",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 60,
+      "exerciseId": "warmup-beginner.triads-around",
+      "id": "warmup",
+      "kind": "metronome",
+      "minutes": 2,
+      "pathId": "sweep-picking",
+      "subdivision": 1,
+      "title": "Triads around the neck",
+      "variantSeed": 1,
+      "why": {
+        "code": "warmUp",
+        "values": {
+          "bpm": 60,
+        },
+      },
+    },
+    {
+      "bpm": 65,
+      "context": {
+        "code": "focusTurn",
+        "values": {
+          "path": "Sweep Picking",
+        },
+      },
+      "exerciseId": "triads.two-string-push",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 6,
+      "pathId": "sweep-picking",
+      "placement": {
+        "ladder": [
+          65,
+          90,
+          100,
+        ],
+        "passAtBpm": 90,
+        "then": {
+          "bpm": 75,
+          "exerciseId": "turnaround.major-loop",
+          "id": "focus-1",
+          "kind": "exercise",
+          "minutes": 2,
+          "pathId": "sweep-picking",
+          "placement": {
+            "ladder": [
+              75,
+              100,
+              120,
+            ],
+            "passAtBpm": 100,
+            "then": {
+              "bpm": 60,
+              "exerciseId": "phrases.sweep-then-scale",
+              "id": "focus-2",
+              "kind": "exercise",
+              "minutes": 2,
+              "pathId": "sweep-picking",
+              "placement": {
+                "ladder": [
+                  60,
+                  90,
+                  100,
+                ],
+                "passAtBpm": 90,
+                "then": null,
+              },
+              "role": "placement",
+              "stepId": "phrases",
+              "title": "Sweep up, scale down",
+              "variantSeed": null,
+              "why": {
+                "code": "placement",
+                "values": {
+                  "bpm": 60,
+                  "pass": 90,
+                  "path": "Sweep Picking",
+                  "step": "Sweeps inside phrases",
+                },
+              },
+            },
+          },
+          "role": "placement",
+          "stepId": "turnaround",
+          "title": "C major, the short reach",
+          "variantSeed": null,
+          "why": {
+            "code": "placement",
+            "values": {
+              "bpm": 75,
+              "pass": 100,
+              "path": "Sweep Picking",
+              "step": "The turn at the top: hammer and pull-off",
+            },
+          },
+        },
+      },
+      "role": "placement",
+      "stepId": "triads",
+      "title": "Two strings: the push and the pull",
+      "variantSeed": 0,
+      "why": {
+        "code": "placement",
+        "values": {
+          "bpm": 65,
+          "pass": 90,
+          "path": "Sweep Picking",
+          "step": "Three-string triads, up and down",
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "keepWarm",
+        "values": {
+          "days": 1,
+          "path": "Alternate Picking",
+        },
+      },
+      "exerciseId": "even-eighths.open-string",
+      "id": "block-1",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "alternate-picking",
+      "role": "next",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "A tune over the open E",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "exerciseId": "triads.triad-rolls",
+      "id": "block-2",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "sweep-picking",
+      "role": "next",
+      "stepId": "triads",
+      "title": "Triad rolls: two chords",
+      "variantSeed": 0,
+      "why": {
+        "code": "nextInStep",
+        "values": {
+          "bpm": 60,
+          "step": "Three-string triads, up and down",
+        },
+      },
+    },
+    {
+      "id": "jam",
+      "key": "A minor",
+      "kind": "jam",
+      "minutes": 4,
+      "title": "",
+      "why": {
+        "code": "jam",
+        "values": {},
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > after a break, 5 min 1`] = `
+{
+  "daysAway": 20,
+  "focusPathId": "alternate-picking",
+  "minutes": 5,
+  "mood": "back",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 60,
+      "exerciseId": "even-eighths.open-string",
+      "id": "recap",
+      "kind": "exercise",
+      "minutes": 5,
+      "pathId": "alternate-picking",
+      "role": "recap",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "backEased",
+        "values": {
+          "bpm": 60,
+          "days": 20,
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > after a break, 10 min 1`] = `
+{
+  "daysAway": 20,
+  "focusPathId": "alternate-picking",
+  "minutes": 10,
+  "mood": "back",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 60,
+      "exerciseId": "warmup-beginner.one-string-climb",
+      "id": "warmup",
+      "kind": "metronome",
+      "minutes": 3,
+      "pathId": "alternate-picking",
+      "subdivision": 1,
+      "title": "A melody up one string",
+      "variantSeed": 1,
+      "why": {
+        "code": "warmUp",
+        "values": {
+          "bpm": 60,
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "exerciseId": "even-eighths.open-string",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 7,
+      "pathId": "alternate-picking",
+      "role": "focus",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "backEased",
+        "values": {
+          "bpm": 60,
+          "days": 20,
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > after a break, 15 min 1`] = `
+{
+  "daysAway": 20,
+  "focusPathId": "alternate-picking",
+  "minutes": 15,
+  "mood": "back",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 60,
+      "exerciseId": "warmup-beginner.one-string-climb",
+      "id": "warmup",
+      "kind": "metronome",
+      "minutes": 3,
+      "pathId": "alternate-picking",
+      "subdivision": 1,
+      "title": "A melody up one string",
+      "variantSeed": 1,
+      "why": {
+        "code": "warmUp",
+        "values": {
+          "bpm": 60,
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "exerciseId": "even-eighths.open-string",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 8,
+      "pathId": "alternate-picking",
+      "role": "focus",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "backEased",
+        "values": {
+          "bpm": 60,
+          "days": 20,
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "exerciseId": "even-eighths.four-fingers",
+      "id": "block-1",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "alternate-picking",
+      "role": "next",
+      "stepId": "even-eighths",
+      "title": "Four fingers, one string",
+      "variantSeed": null,
+      "why": {
+        "code": "nextInStep",
+        "values": {
+          "bpm": 60,
+          "step": "Even eighths on one string",
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > after a break, 20 min 1`] = `
+{
+  "daysAway": 20,
+  "focusPathId": "alternate-picking",
+  "minutes": 20,
+  "mood": "back",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 60,
+      "exerciseId": "warmup-beginner.one-string-climb",
+      "id": "warmup",
+      "kind": "metronome",
+      "minutes": 3,
+      "pathId": "alternate-picking",
+      "subdivision": 1,
+      "title": "A melody up one string",
+      "variantSeed": 1,
+      "why": {
+        "code": "warmUp",
+        "values": {
+          "bpm": 60,
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "exerciseId": "even-eighths.open-string",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 8,
+      "pathId": "alternate-picking",
+      "role": "focus",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "backEased",
+        "values": {
+          "bpm": 60,
+          "days": 20,
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "exerciseId": "even-eighths.four-fingers",
+      "id": "block-1",
+      "kind": "exercise",
+      "minutes": 5,
+      "pathId": "alternate-picking",
+      "role": "next",
+      "stepId": "even-eighths",
+      "title": "Four fingers, one string",
+      "variantSeed": null,
+      "why": {
+        "code": "nextInStep",
+        "values": {
+          "bpm": 60,
+          "step": "Even eighths on one string",
+        },
+      },
+    },
+    {
+      "id": "jam",
+      "key": "A minor",
+      "kind": "jam",
+      "minutes": 4,
+      "title": "",
+      "why": {
+        "code": "jam",
+        "values": {},
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > first ever, 5 min 1`] = `
+{
+  "daysAway": null,
+  "focusPathId": "alternate-picking",
+  "minutes": 5,
+  "mood": "first",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 70,
+      "exerciseId": "even-eighths.open-string",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 5,
+      "pathId": "alternate-picking",
+      "placement": {
+        "ladder": [
+          70,
+          100,
+          120,
+        ],
+        "passAtBpm": 100,
+        "then": {
+          "bpm": 70,
+          "exerciseId": "other-strings.d-string-tune",
+          "id": "focus-1",
+          "kind": "exercise",
+          "minutes": 2,
+          "pathId": "alternate-picking",
+          "placement": {
+            "ladder": [
+              70,
+              100,
+              120,
+            ],
+            "passAtBpm": 100,
+            "then": {
+              "bpm": 60,
+              "exerciseId": "even-sixteenths.gear-change",
+              "id": "focus-2",
+              "kind": "exercise",
+              "minutes": 2,
+              "pathId": "alternate-picking",
+              "placement": {
+                "ladder": [
+                  60,
+                  85,
+                  100,
+                ],
+                "passAtBpm": 85,
+                "then": null,
+              },
+              "role": "placement",
+              "stepId": "even-sixteenths",
+              "title": "Change gear, same tune",
+              "variantSeed": null,
+              "why": {
+                "code": "placement",
+                "values": {
+                  "bpm": 60,
+                  "pass": 85,
+                  "path": "Alternate Picking",
+                  "step": "Even sixteenths on one string",
+                },
+              },
+            },
+          },
+          "role": "placement",
+          "stepId": "other-strings",
+          "title": "A tune on the D string",
+          "variantSeed": null,
+          "why": {
+            "code": "placement",
+            "values": {
+              "bpm": 70,
+              "pass": 100,
+              "path": "Alternate Picking",
+              "step": "Every string, one at a time",
+            },
+          },
+        },
+      },
+      "role": "placement",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "placement",
+        "values": {
+          "bpm": 70,
+          "pass": 100,
+          "path": "Alternate Picking",
+          "step": "Even eighths on one string",
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > first ever, 10 min 1`] = `
+{
+  "daysAway": null,
+  "focusPathId": "alternate-picking",
+  "minutes": 10,
+  "mood": "first",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 60,
+      "exerciseId": "warmup-beginner.one-string-climb",
+      "id": "warmup",
+      "kind": "metronome",
+      "minutes": 2,
+      "pathId": "alternate-picking",
+      "subdivision": 1,
+      "title": "A melody up one string",
+      "variantSeed": 0,
+      "why": {
+        "code": "warmUp",
+        "values": {
+          "bpm": 60,
+        },
+      },
+    },
+    {
+      "bpm": 70,
+      "exerciseId": "even-eighths.open-string",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 8,
+      "pathId": "alternate-picking",
+      "placement": {
+        "ladder": [
+          70,
+          100,
+          120,
+        ],
+        "passAtBpm": 100,
+        "then": {
+          "bpm": 70,
+          "exerciseId": "other-strings.d-string-tune",
+          "id": "focus-1",
+          "kind": "exercise",
+          "minutes": 2,
+          "pathId": "alternate-picking",
+          "placement": {
+            "ladder": [
+              70,
+              100,
+              120,
+            ],
+            "passAtBpm": 100,
+            "then": {
+              "bpm": 60,
+              "exerciseId": "even-sixteenths.gear-change",
+              "id": "focus-2",
+              "kind": "exercise",
+              "minutes": 2,
+              "pathId": "alternate-picking",
+              "placement": {
+                "ladder": [
+                  60,
+                  85,
+                  100,
+                ],
+                "passAtBpm": 85,
+                "then": null,
+              },
+              "role": "placement",
+              "stepId": "even-sixteenths",
+              "title": "Change gear, same tune",
+              "variantSeed": null,
+              "why": {
+                "code": "placement",
+                "values": {
+                  "bpm": 60,
+                  "pass": 85,
+                  "path": "Alternate Picking",
+                  "step": "Even sixteenths on one string",
+                },
+              },
+            },
+          },
+          "role": "placement",
+          "stepId": "other-strings",
+          "title": "A tune on the D string",
+          "variantSeed": null,
+          "why": {
+            "code": "placement",
+            "values": {
+              "bpm": 70,
+              "pass": 100,
+              "path": "Alternate Picking",
+              "step": "Every string, one at a time",
+            },
+          },
+        },
+      },
+      "role": "placement",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "placement",
+        "values": {
+          "bpm": 70,
+          "pass": 100,
+          "path": "Alternate Picking",
+          "step": "Even eighths on one string",
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > first ever, 15 min 1`] = `
+{
+  "daysAway": null,
+  "focusPathId": "alternate-picking",
+  "minutes": 15,
+  "mood": "first",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 60,
+      "exerciseId": "warmup-beginner.one-string-climb",
+      "id": "warmup",
+      "kind": "metronome",
+      "minutes": 2,
+      "pathId": "alternate-picking",
+      "subdivision": 1,
+      "title": "A melody up one string",
+      "variantSeed": 0,
+      "why": {
+        "code": "warmUp",
+        "values": {
+          "bpm": 60,
+        },
+      },
+    },
+    {
+      "bpm": 70,
+      "exerciseId": "even-eighths.open-string",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 9,
+      "pathId": "alternate-picking",
+      "placement": {
+        "ladder": [
+          70,
+          100,
+          120,
+        ],
+        "passAtBpm": 100,
+        "then": {
+          "bpm": 70,
+          "exerciseId": "other-strings.d-string-tune",
+          "id": "focus-1",
+          "kind": "exercise",
+          "minutes": 2,
+          "pathId": "alternate-picking",
+          "placement": {
+            "ladder": [
+              70,
+              100,
+              120,
+            ],
+            "passAtBpm": 100,
+            "then": {
+              "bpm": 60,
+              "exerciseId": "even-sixteenths.gear-change",
+              "id": "focus-2",
+              "kind": "exercise",
+              "minutes": 2,
+              "pathId": "alternate-picking",
+              "placement": {
+                "ladder": [
+                  60,
+                  85,
+                  100,
+                ],
+                "passAtBpm": 85,
+                "then": null,
+              },
+              "role": "placement",
+              "stepId": "even-sixteenths",
+              "title": "Change gear, same tune",
+              "variantSeed": null,
+              "why": {
+                "code": "placement",
+                "values": {
+                  "bpm": 60,
+                  "pass": 85,
+                  "path": "Alternate Picking",
+                  "step": "Even sixteenths on one string",
+                },
+              },
+            },
+          },
+          "role": "placement",
+          "stepId": "other-strings",
+          "title": "A tune on the D string",
+          "variantSeed": null,
+          "why": {
+            "code": "placement",
+            "values": {
+              "bpm": 70,
+              "pass": 100,
+              "path": "Alternate Picking",
+              "step": "Every string, one at a time",
+            },
+          },
+        },
+      },
+      "role": "placement",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "placement",
+        "values": {
+          "bpm": 70,
+          "pass": 100,
+          "path": "Alternate Picking",
+          "step": "Even eighths on one string",
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "exerciseId": "even-eighths.four-fingers",
+      "id": "block-1",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "alternate-picking",
+      "role": "next",
+      "stepId": "even-eighths",
+      "title": "Four fingers, one string",
+      "variantSeed": null,
+      "why": {
+        "code": "nextInStep",
+        "values": {
+          "bpm": 60,
+          "step": "Even eighths on one string",
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > first ever, 20 min 1`] = `
+{
+  "daysAway": null,
+  "focusPathId": "alternate-picking",
+  "minutes": 20,
+  "mood": "first",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 60,
+      "exerciseId": "warmup-beginner.one-string-climb",
+      "id": "warmup",
+      "kind": "metronome",
+      "minutes": 2,
+      "pathId": "alternate-picking",
+      "subdivision": 1,
+      "title": "A melody up one string",
+      "variantSeed": 0,
+      "why": {
+        "code": "warmUp",
+        "values": {
+          "bpm": 60,
+        },
+      },
+    },
+    {
+      "bpm": 70,
+      "exerciseId": "even-eighths.open-string",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 9,
+      "pathId": "alternate-picking",
+      "placement": {
+        "ladder": [
+          70,
+          100,
+          120,
+        ],
+        "passAtBpm": 100,
+        "then": {
+          "bpm": 70,
+          "exerciseId": "other-strings.d-string-tune",
+          "id": "focus-1",
+          "kind": "exercise",
+          "minutes": 2,
+          "pathId": "alternate-picking",
+          "placement": {
+            "ladder": [
+              70,
+              100,
+              120,
+            ],
+            "passAtBpm": 100,
+            "then": {
+              "bpm": 60,
+              "exerciseId": "even-sixteenths.gear-change",
+              "id": "focus-2",
+              "kind": "exercise",
+              "minutes": 2,
+              "pathId": "alternate-picking",
+              "placement": {
+                "ladder": [
+                  60,
+                  85,
+                  100,
+                ],
+                "passAtBpm": 85,
+                "then": null,
+              },
+              "role": "placement",
+              "stepId": "even-sixteenths",
+              "title": "Change gear, same tune",
+              "variantSeed": null,
+              "why": {
+                "code": "placement",
+                "values": {
+                  "bpm": 60,
+                  "pass": 85,
+                  "path": "Alternate Picking",
+                  "step": "Even sixteenths on one string",
+                },
+              },
+            },
+          },
+          "role": "placement",
+          "stepId": "other-strings",
+          "title": "A tune on the D string",
+          "variantSeed": null,
+          "why": {
+            "code": "placement",
+            "values": {
+              "bpm": 70,
+              "pass": 100,
+              "path": "Alternate Picking",
+              "step": "Every string, one at a time",
+            },
+          },
+        },
+      },
+      "role": "placement",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "placement",
+        "values": {
+          "bpm": 70,
+          "pass": 100,
+          "path": "Alternate Picking",
+          "step": "Even eighths on one string",
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "exerciseId": "even-eighths.four-fingers",
+      "id": "block-1",
+      "kind": "exercise",
+      "minutes": 5,
+      "pathId": "alternate-picking",
+      "role": "next",
+      "stepId": "even-eighths",
+      "title": "Four fingers, one string",
+      "variantSeed": null,
+      "why": {
+        "code": "nextInStep",
+        "values": {
+          "bpm": 60,
+          "step": "Even eighths on one string",
+        },
+      },
+    },
+    {
+      "id": "jam",
+      "key": "A minor",
+      "kind": "jam",
+      "minutes": 4,
+      "title": "",
+      "why": {
+        "code": "jam",
+        "values": {},
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > no Paths, 5 min 1`] = `
+{
+  "daysAway": null,
+  "focusPathId": null,
+  "minutes": 5,
+  "mood": "first",
+  "skipped": [],
+  "steps": [],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > no Paths, 10 min 1`] = `
+{
+  "daysAway": null,
+  "focusPathId": null,
+  "minutes": 10,
+  "mood": "first",
+  "skipped": [],
+  "steps": [],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > no Paths, 15 min 1`] = `
+{
+  "daysAway": null,
+  "focusPathId": null,
+  "minutes": 15,
+  "mood": "first",
+  "skipped": [],
+  "steps": [],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > no Paths, 20 min 1`] = `
+{
+  "daysAway": null,
+  "focusPathId": null,
+  "minutes": 20,
+  "mood": "first",
+  "skipped": [],
+  "steps": [],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > one Path focused, 5 min 1`] = `
+{
+  "daysAway": 1,
+  "focusPathId": "blues-pentatonics",
+  "minutes": 5,
+  "mood": "returning",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 60,
+      "context": {
+        "code": "focusChosen",
+        "values": {
+          "path": "Blues and Pentatonics",
+        },
+      },
+      "exerciseId": "box-one.box-eighths",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 5,
+      "pathId": "blues-pentatonics",
+      "role": "focus",
+      "stepId": "box-one",
+      "title": "Box 1 over the shuffle",
+      "variantSeed": null,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "Box 1 over the shuffle",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > one Path focused, 10 min 1`] = `
+{
+  "daysAway": 1,
+  "focusPathId": "blues-pentatonics",
+  "minutes": 10,
+  "mood": "returning",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 40,
+      "exerciseId": "warmup-beginner.box-around",
+      "id": "warmup",
+      "kind": "metronome",
+      "minutes": 2,
+      "pathId": "blues-pentatonics",
+      "subdivision": 1,
+      "title": "A lick around the chords",
+      "variantSeed": 3,
+      "why": {
+        "code": "warmUp",
+        "values": {
+          "bpm": 40,
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "focusChosen",
+        "values": {
+          "path": "Blues and Pentatonics",
+        },
+      },
+      "exerciseId": "box-one.box-eighths",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 8,
+      "pathId": "blues-pentatonics",
+      "role": "focus",
+      "stepId": "box-one",
+      "title": "Box 1 over the shuffle",
+      "variantSeed": null,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "Box 1 over the shuffle",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > one Path focused, 15 min 1`] = `
+{
+  "daysAway": 1,
+  "focusPathId": "blues-pentatonics",
+  "minutes": 15,
+  "mood": "returning",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 40,
+      "exerciseId": "warmup-beginner.box-around",
+      "id": "warmup",
+      "kind": "metronome",
+      "minutes": 2,
+      "pathId": "blues-pentatonics",
+      "subdivision": 1,
+      "title": "A lick around the chords",
+      "variantSeed": 3,
+      "why": {
+        "code": "warmUp",
+        "values": {
+          "bpm": 40,
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "focusChosen",
+        "values": {
+          "path": "Blues and Pentatonics",
+        },
+      },
+      "exerciseId": "box-one.box-eighths",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 9,
+      "pathId": "blues-pentatonics",
+      "role": "focus",
+      "stepId": "box-one",
+      "title": "Box 1 over the shuffle",
+      "variantSeed": null,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "Box 1 over the shuffle",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+    {
+      "bpm": 50,
+      "exerciseId": "box-one.three-as",
+      "id": "block-1",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "blues-pentatonics",
+      "role": "next",
+      "stepId": "box-one",
+      "title": "Find the three A's",
+      "variantSeed": null,
+      "why": {
+        "code": "nextInStep",
+        "values": {
+          "bpm": 50,
+          "step": "Pentatonic box 1",
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > one Path focused, 20 min 1`] = `
+{
+  "daysAway": 1,
+  "focusPathId": "blues-pentatonics",
+  "minutes": 20,
+  "mood": "returning",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 40,
+      "exerciseId": "warmup-beginner.box-around",
+      "id": "warmup",
+      "kind": "metronome",
+      "minutes": 2,
+      "pathId": "blues-pentatonics",
+      "subdivision": 1,
+      "title": "A lick around the chords",
+      "variantSeed": 3,
+      "why": {
+        "code": "warmUp",
+        "values": {
+          "bpm": 40,
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "focusChosen",
+        "values": {
+          "path": "Blues and Pentatonics",
+        },
+      },
+      "exerciseId": "box-one.box-eighths",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 9,
+      "pathId": "blues-pentatonics",
+      "role": "focus",
+      "stepId": "box-one",
+      "title": "Box 1 over the shuffle",
+      "variantSeed": null,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "Box 1 over the shuffle",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+    {
+      "bpm": 50,
+      "exerciseId": "box-one.three-as",
+      "id": "block-1",
+      "kind": "exercise",
+      "minutes": 5,
+      "pathId": "blues-pentatonics",
+      "role": "next",
+      "stepId": "box-one",
+      "title": "Find the three A's",
+      "variantSeed": null,
+      "why": {
+        "code": "nextInStep",
+        "values": {
+          "bpm": 50,
+          "step": "Pentatonic box 1",
+        },
+      },
+    },
+    {
+      "id": "jam",
+      "key": "A minor",
+      "kind": "jam",
+      "minutes": 4,
+      "title": "",
+      "why": {
+        "code": "jam",
+        "values": {},
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > one Path, returning, 5 min 1`] = `
+{
+  "daysAway": 1,
+  "focusPathId": "alternate-picking",
+  "minutes": 5,
+  "mood": "returning",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 70,
+      "exerciseId": "even-eighths.open-string",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 5,
+      "pathId": "alternate-picking",
+      "role": "focus",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "climb",
+        "values": {
+          "bpm": 60,
+          "exercise": "A tune over the open E",
+          "next": 70,
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > one Path, returning, 10 min 1`] = `
+{
+  "daysAway": 1,
+  "focusPathId": "alternate-picking",
+  "minutes": 10,
+  "mood": "returning",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 60,
+      "exerciseId": "warmup-beginner.one-string-climb",
+      "id": "warmup",
+      "kind": "metronome",
+      "minutes": 2,
+      "pathId": "alternate-picking",
+      "subdivision": 1,
+      "title": "A melody up one string",
+      "variantSeed": 1,
+      "why": {
+        "code": "warmUp",
+        "values": {
+          "bpm": 60,
+        },
+      },
+    },
+    {
+      "bpm": 70,
+      "exerciseId": "even-eighths.open-string",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 8,
+      "pathId": "alternate-picking",
+      "role": "focus",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "climb",
+        "values": {
+          "bpm": 60,
+          "exercise": "A tune over the open E",
+          "next": 70,
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > one Path, returning, 15 min 1`] = `
+{
+  "daysAway": 1,
+  "focusPathId": "alternate-picking",
+  "minutes": 15,
+  "mood": "returning",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 60,
+      "exerciseId": "warmup-beginner.one-string-climb",
+      "id": "warmup",
+      "kind": "metronome",
+      "minutes": 2,
+      "pathId": "alternate-picking",
+      "subdivision": 1,
+      "title": "A melody up one string",
+      "variantSeed": 1,
+      "why": {
+        "code": "warmUp",
+        "values": {
+          "bpm": 60,
+        },
+      },
+    },
+    {
+      "bpm": 70,
+      "exerciseId": "even-eighths.open-string",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 9,
+      "pathId": "alternate-picking",
+      "role": "focus",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "climb",
+        "values": {
+          "bpm": 60,
+          "exercise": "A tune over the open E",
+          "next": 70,
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "exerciseId": "even-eighths.four-fingers",
+      "id": "block-1",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "alternate-picking",
+      "role": "next",
+      "stepId": "even-eighths",
+      "title": "Four fingers, one string",
+      "variantSeed": null,
+      "why": {
+        "code": "nextInStep",
+        "values": {
+          "bpm": 60,
+          "step": "Even eighths on one string",
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > one Path, returning, 20 min 1`] = `
+{
+  "daysAway": 1,
+  "focusPathId": "alternate-picking",
+  "minutes": 20,
+  "mood": "returning",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 60,
+      "exerciseId": "warmup-beginner.one-string-climb",
+      "id": "warmup",
+      "kind": "metronome",
+      "minutes": 2,
+      "pathId": "alternate-picking",
+      "subdivision": 1,
+      "title": "A melody up one string",
+      "variantSeed": 1,
+      "why": {
+        "code": "warmUp",
+        "values": {
+          "bpm": 60,
+        },
+      },
+    },
+    {
+      "bpm": 70,
+      "exerciseId": "even-eighths.open-string",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 9,
+      "pathId": "alternate-picking",
+      "role": "focus",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "climb",
+        "values": {
+          "bpm": 60,
+          "exercise": "A tune over the open E",
+          "next": 70,
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "exerciseId": "even-eighths.four-fingers",
+      "id": "block-1",
+      "kind": "exercise",
+      "minutes": 5,
+      "pathId": "alternate-picking",
+      "role": "next",
+      "stepId": "even-eighths",
+      "title": "Four fingers, one string",
+      "variantSeed": null,
+      "why": {
+        "code": "nextInStep",
+        "values": {
+          "bpm": 60,
+          "step": "Even eighths on one string",
+        },
+      },
+    },
+    {
+      "id": "jam",
+      "key": "A minor",
+      "kind": "jam",
+      "minutes": 4,
+      "title": "",
+      "why": {
+        "code": "jam",
+        "values": {},
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > three Paths, 5 min 1`] = `
+{
+  "daysAway": 1,
+  "focusPathId": "blues-pentatonics",
+  "minutes": 5,
+  "mood": "returning",
+  "skipped": [
+    {
+      "pathId": "alternate-picking",
+      "why": {
+        "code": "skippedToday",
+        "values": {
+          "days": 1,
+          "path": "Alternate Picking",
+        },
+      },
+    },
+    {
+      "pathId": "sweep-picking",
+      "why": {
+        "code": "skippedToday",
+        "values": {
+          "days": 2,
+          "path": "Sweep Picking",
+        },
+      },
+    },
+  ],
+  "steps": [
+    {
+      "bpm": 60,
+      "context": {
+        "code": "focusTurn",
+        "values": {
+          "path": "Blues and Pentatonics",
+        },
+      },
+      "exerciseId": "box-one.box-eighths",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 5,
+      "pathId": "blues-pentatonics",
+      "role": "focus",
+      "stepId": "box-one",
+      "title": "Box 1 over the shuffle",
+      "variantSeed": null,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "Box 1 over the shuffle",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > three Paths, 10 min 1`] = `
+{
+  "daysAway": 1,
+  "focusPathId": "blues-pentatonics",
+  "minutes": 10,
+  "mood": "returning",
+  "skipped": [
+    {
+      "pathId": "alternate-picking",
+      "why": {
+        "code": "skippedToday",
+        "values": {
+          "days": 1,
+          "path": "Alternate Picking",
+        },
+      },
+    },
+  ],
+  "steps": [
+    {
+      "bpm": 40,
+      "exerciseId": "warmup-beginner.box-around",
+      "id": "warmup",
+      "kind": "metronome",
+      "minutes": 2,
+      "pathId": "blues-pentatonics",
+      "subdivision": 1,
+      "title": "A lick around the chords",
+      "variantSeed": 3,
+      "why": {
+        "code": "warmUp",
+        "values": {
+          "bpm": 40,
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "focusTurn",
+        "values": {
+          "path": "Blues and Pentatonics",
+        },
+      },
+      "exerciseId": "box-one.box-eighths",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "blues-pentatonics",
+      "role": "focus",
+      "stepId": "box-one",
+      "title": "Box 1 over the shuffle",
+      "variantSeed": null,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "Box 1 over the shuffle",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "keepWarm",
+        "values": {
+          "days": 2,
+          "path": "Sweep Picking",
+        },
+      },
+      "exerciseId": "triads.two-string-push",
+      "id": "block-1",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "sweep-picking",
+      "role": "next",
+      "stepId": "triads",
+      "title": "Two strings: the push and the pull",
+      "variantSeed": 1,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "Two strings: the push and the pull",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > three Paths, 15 min 1`] = `
+{
+  "daysAway": 1,
+  "focusPathId": "blues-pentatonics",
+  "minutes": 15,
+  "mood": "returning",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 40,
+      "exerciseId": "warmup-beginner.box-around",
+      "id": "warmup",
+      "kind": "metronome",
+      "minutes": 2,
+      "pathId": "blues-pentatonics",
+      "subdivision": 1,
+      "title": "A lick around the chords",
+      "variantSeed": 3,
+      "why": {
+        "code": "warmUp",
+        "values": {
+          "bpm": 40,
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "focusTurn",
+        "values": {
+          "path": "Blues and Pentatonics",
+        },
+      },
+      "exerciseId": "box-one.box-eighths",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 5,
+      "pathId": "blues-pentatonics",
+      "role": "focus",
+      "stepId": "box-one",
+      "title": "Box 1 over the shuffle",
+      "variantSeed": null,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "Box 1 over the shuffle",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "keepWarm",
+        "values": {
+          "days": 2,
+          "path": "Sweep Picking",
+        },
+      },
+      "exerciseId": "triads.two-string-push",
+      "id": "block-1",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "sweep-picking",
+      "role": "next",
+      "stepId": "triads",
+      "title": "Two strings: the push and the pull",
+      "variantSeed": 1,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "Two strings: the push and the pull",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "keepWarm",
+        "values": {
+          "days": 1,
+          "path": "Alternate Picking",
+        },
+      },
+      "exerciseId": "even-eighths.open-string",
+      "id": "block-2",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "alternate-picking",
+      "role": "next",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "A tune over the open E",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > three Paths, 20 min 1`] = `
+{
+  "daysAway": 1,
+  "focusPathId": "blues-pentatonics",
+  "minutes": 20,
+  "mood": "returning",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 40,
+      "exerciseId": "warmup-beginner.box-around",
+      "id": "warmup",
+      "kind": "metronome",
+      "minutes": 2,
+      "pathId": "blues-pentatonics",
+      "subdivision": 1,
+      "title": "A lick around the chords",
+      "variantSeed": 3,
+      "why": {
+        "code": "warmUp",
+        "values": {
+          "bpm": 40,
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "focusTurn",
+        "values": {
+          "path": "Blues and Pentatonics",
+        },
+      },
+      "exerciseId": "box-one.box-eighths",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 6,
+      "pathId": "blues-pentatonics",
+      "role": "focus",
+      "stepId": "box-one",
+      "title": "Box 1 over the shuffle",
+      "variantSeed": null,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "Box 1 over the shuffle",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "keepWarm",
+        "values": {
+          "days": 2,
+          "path": "Sweep Picking",
+        },
+      },
+      "exerciseId": "triads.two-string-push",
+      "id": "block-1",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "sweep-picking",
+      "role": "next",
+      "stepId": "triads",
+      "title": "Two strings: the push and the pull",
+      "variantSeed": 1,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "Two strings: the push and the pull",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "keepWarm",
+        "values": {
+          "days": 1,
+          "path": "Alternate Picking",
+        },
+      },
+      "exerciseId": "even-eighths.open-string",
+      "id": "block-2",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "alternate-picking",
+      "role": "next",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "A tune over the open E",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+    {
+      "id": "jam",
+      "key": "A minor",
+      "kind": "jam",
+      "minutes": 4,
+      "title": "",
+      "why": {
+        "code": "jam",
+        "values": {},
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > three Paths, ungraded, 5 min 1`] = `
+{
+  "daysAway": 1,
+  "focusPathId": "blues-pentatonics",
+  "minutes": 5,
+  "mood": "returning",
+  "skipped": [
+    {
+      "pathId": "alternate-picking",
+      "why": {
+        "code": "skippedToday",
+        "values": {
+          "days": 1,
+          "path": "Alternate Picking",
+        },
+      },
+    },
+    {
+      "pathId": "sweep-picking",
+      "why": {
+        "code": "skippedToday",
+        "values": {
+          "days": 2,
+          "path": "Sweep Picking",
+        },
+      },
+    },
+  ],
+  "steps": [
+    {
+      "bpm": 60,
+      "context": {
+        "code": "focusTurn",
+        "values": {
+          "path": "Blues and Pentatonics",
+        },
+      },
+      "exerciseId": "box-one.box-eighths",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 5,
+      "pathId": "blues-pentatonics",
+      "role": "focus",
+      "stepId": "box-one",
+      "title": "Box 1 over the shuffle",
+      "variantSeed": null,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "Box 1 over the shuffle",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > three Paths, ungraded, 10 min 1`] = `
+{
+  "daysAway": 1,
+  "focusPathId": "blues-pentatonics",
+  "minutes": 10,
+  "mood": "returning",
+  "skipped": [
+    {
+      "pathId": "alternate-picking",
+      "why": {
+        "code": "skippedToday",
+        "values": {
+          "days": 1,
+          "path": "Alternate Picking",
+        },
+      },
+    },
+  ],
+  "steps": [
+    {
+      "bpm": 40,
+      "exerciseId": "warmup-beginner.box-around",
+      "id": "warmup",
+      "kind": "metronome",
+      "minutes": 2,
+      "pathId": "blues-pentatonics",
+      "subdivision": 1,
+      "title": "A lick around the chords",
+      "variantSeed": 3,
+      "why": {
+        "code": "warmUp",
+        "values": {
+          "bpm": 40,
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "focusTurn",
+        "values": {
+          "path": "Blues and Pentatonics",
+        },
+      },
+      "exerciseId": "box-one.box-eighths",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "blues-pentatonics",
+      "role": "focus",
+      "stepId": "box-one",
+      "title": "Box 1 over the shuffle",
+      "variantSeed": null,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "Box 1 over the shuffle",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "keepWarm",
+        "values": {
+          "days": 2,
+          "path": "Sweep Picking",
+        },
+      },
+      "exerciseId": "triads.two-string-push",
+      "id": "block-1",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "sweep-picking",
+      "role": "next",
+      "stepId": "triads",
+      "title": "Two strings: the push and the pull",
+      "variantSeed": 1,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "Two strings: the push and the pull",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > three Paths, ungraded, 15 min 1`] = `
+{
+  "daysAway": 1,
+  "focusPathId": "blues-pentatonics",
+  "minutes": 15,
+  "mood": "returning",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 40,
+      "exerciseId": "warmup-beginner.box-around",
+      "id": "warmup",
+      "kind": "metronome",
+      "minutes": 2,
+      "pathId": "blues-pentatonics",
+      "subdivision": 1,
+      "title": "A lick around the chords",
+      "variantSeed": 3,
+      "why": {
+        "code": "warmUp",
+        "values": {
+          "bpm": 40,
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "focusTurn",
+        "values": {
+          "path": "Blues and Pentatonics",
+        },
+      },
+      "exerciseId": "box-one.box-eighths",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 5,
+      "pathId": "blues-pentatonics",
+      "role": "focus",
+      "stepId": "box-one",
+      "title": "Box 1 over the shuffle",
+      "variantSeed": null,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "Box 1 over the shuffle",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "keepWarm",
+        "values": {
+          "days": 2,
+          "path": "Sweep Picking",
+        },
+      },
+      "exerciseId": "triads.two-string-push",
+      "id": "block-1",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "sweep-picking",
+      "role": "next",
+      "stepId": "triads",
+      "title": "Two strings: the push and the pull",
+      "variantSeed": 1,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "Two strings: the push and the pull",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "keepWarm",
+        "values": {
+          "days": 1,
+          "path": "Alternate Picking",
+        },
+      },
+      "exerciseId": "even-eighths.open-string",
+      "id": "block-2",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "alternate-picking",
+      "role": "next",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "A tune over the open E",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > three Paths, ungraded, 20 min 1`] = `
+{
+  "daysAway": 1,
+  "focusPathId": "blues-pentatonics",
+  "minutes": 20,
+  "mood": "returning",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 40,
+      "exerciseId": "warmup-beginner.box-around",
+      "id": "warmup",
+      "kind": "metronome",
+      "minutes": 2,
+      "pathId": "blues-pentatonics",
+      "subdivision": 1,
+      "title": "A lick around the chords",
+      "variantSeed": 3,
+      "why": {
+        "code": "warmUp",
+        "values": {
+          "bpm": 40,
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "focusTurn",
+        "values": {
+          "path": "Blues and Pentatonics",
+        },
+      },
+      "exerciseId": "box-one.box-eighths",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 6,
+      "pathId": "blues-pentatonics",
+      "role": "focus",
+      "stepId": "box-one",
+      "title": "Box 1 over the shuffle",
+      "variantSeed": null,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "Box 1 over the shuffle",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "keepWarm",
+        "values": {
+          "days": 2,
+          "path": "Sweep Picking",
+        },
+      },
+      "exerciseId": "triads.two-string-push",
+      "id": "block-1",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "sweep-picking",
+      "role": "next",
+      "stepId": "triads",
+      "title": "Two strings: the push and the pull",
+      "variantSeed": 1,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "Two strings: the push and the pull",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "keepWarm",
+        "values": {
+          "days": 1,
+          "path": "Alternate Picking",
+        },
+      },
+      "exerciseId": "even-eighths.open-string",
+      "id": "block-2",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "alternate-picking",
+      "role": "next",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "belowBar",
+        "values": {
+          "bpm": 60,
+          "exercise": "A tune over the open E",
+          "metric": "timingEvenness",
+        },
+      },
+    },
+    {
+      "id": "jam",
+      "key": "A minor",
+      "kind": "jam",
+      "minutes": 4,
+      "title": "",
+      "why": {
+        "code": "jam",
+        "values": {},
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > two Paths after a break, 5 min 1`] = `
+{
+  "daysAway": 20,
+  "focusPathId": "alternate-picking",
+  "minutes": 5,
+  "mood": "back",
+  "skipped": [
+    {
+      "pathId": "sweep-picking",
+      "why": {
+        "code": "skippedToday",
+        "values": {
+          "days": 21,
+          "path": "Sweep Picking",
+        },
+      },
+    },
+  ],
+  "steps": [
+    {
+      "bpm": 60,
+      "exerciseId": "even-eighths.open-string",
+      "id": "recap",
+      "kind": "exercise",
+      "minutes": 5,
+      "pathId": "alternate-picking",
+      "role": "recap",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "backEased",
+        "values": {
+          "bpm": 60,
+          "days": 20,
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > two Paths after a break, 10 min 1`] = `
+{
+  "daysAway": 20,
+  "focusPathId": "sweep-picking",
+  "minutes": 10,
+  "mood": "back",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 60,
+      "exerciseId": "even-eighths.open-string",
+      "id": "recap",
+      "kind": "exercise",
+      "minutes": 3,
+      "pathId": "alternate-picking",
+      "role": "recap",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "backEased",
+        "values": {
+          "bpm": 60,
+          "days": 20,
+        },
+      },
+    },
+    {
+      "bpm": 55,
+      "exerciseId": "triads.two-string-push",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 3,
+      "pathId": "sweep-picking",
+      "role": "focus",
+      "stepId": "triads",
+      "title": "Two strings: the push and the pull",
+      "variantSeed": 1,
+      "why": {
+        "code": "backEased",
+        "values": {
+          "bpm": 55,
+          "days": 20,
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "keepWarm",
+        "values": {
+          "days": 20,
+          "path": "Alternate Picking",
+        },
+      },
+      "exerciseId": "even-eighths.four-fingers",
+      "id": "block-1",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "alternate-picking",
+      "role": "next",
+      "stepId": "even-eighths",
+      "title": "Four fingers, one string",
+      "variantSeed": null,
+      "why": {
+        "code": "newStep",
+        "values": {
+          "bpm": 60,
+          "step": "Even eighths on one string",
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > two Paths after a break, 15 min 1`] = `
+{
+  "daysAway": 20,
+  "focusPathId": "sweep-picking",
+  "minutes": 15,
+  "mood": "back",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 60,
+      "exerciseId": "even-eighths.open-string",
+      "id": "recap",
+      "kind": "exercise",
+      "minutes": 3,
+      "pathId": "alternate-picking",
+      "role": "recap",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "backEased",
+        "values": {
+          "bpm": 60,
+          "days": 20,
+        },
+      },
+    },
+    {
+      "bpm": 55,
+      "exerciseId": "triads.two-string-push",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "sweep-picking",
+      "role": "focus",
+      "stepId": "triads",
+      "title": "Two strings: the push and the pull",
+      "variantSeed": 1,
+      "why": {
+        "code": "backEased",
+        "values": {
+          "bpm": 55,
+          "days": 20,
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "keepWarm",
+        "values": {
+          "days": 20,
+          "path": "Alternate Picking",
+        },
+      },
+      "exerciseId": "even-eighths.four-fingers",
+      "id": "block-1",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "alternate-picking",
+      "role": "next",
+      "stepId": "even-eighths",
+      "title": "Four fingers, one string",
+      "variantSeed": null,
+      "why": {
+        "code": "newStep",
+        "values": {
+          "bpm": 60,
+          "step": "Even eighths on one string",
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "exerciseId": "triads.triad-rolls",
+      "id": "block-2",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "sweep-picking",
+      "role": "next",
+      "stepId": "triads",
+      "title": "Triad rolls: two chords",
+      "variantSeed": 0,
+      "why": {
+        "code": "nextInStep",
+        "values": {
+          "bpm": 60,
+          "step": "Three-string triads, up and down",
+        },
+      },
+    },
+  ],
+}
+`;
+
+exports[`nothing chosen: the plan as it always was > absent, every fixture plans what the planner planned before chosen parts existed (snapshot) > two Paths after a break, 20 min 1`] = `
+{
+  "daysAway": 20,
+  "focusPathId": "sweep-picking",
+  "minutes": 20,
+  "mood": "back",
+  "skipped": [],
+  "steps": [
+    {
+      "bpm": 60,
+      "exerciseId": "even-eighths.open-string",
+      "id": "recap",
+      "kind": "exercise",
+      "minutes": 3,
+      "pathId": "alternate-picking",
+      "role": "recap",
+      "stepId": "even-eighths",
+      "title": "A tune over the open E",
+      "variantSeed": null,
+      "why": {
+        "code": "backEased",
+        "values": {
+          "bpm": 60,
+          "days": 20,
+        },
+      },
+    },
+    {
+      "bpm": 55,
+      "exerciseId": "triads.two-string-push",
+      "id": "focus",
+      "kind": "exercise",
+      "minutes": 5,
+      "pathId": "sweep-picking",
+      "role": "focus",
+      "stepId": "triads",
+      "title": "Two strings: the push and the pull",
+      "variantSeed": 1,
+      "why": {
+        "code": "backEased",
+        "values": {
+          "bpm": 55,
+          "days": 20,
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "context": {
+        "code": "keepWarm",
+        "values": {
+          "days": 20,
+          "path": "Alternate Picking",
+        },
+      },
+      "exerciseId": "even-eighths.four-fingers",
+      "id": "block-1",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "alternate-picking",
+      "role": "next",
+      "stepId": "even-eighths",
+      "title": "Four fingers, one string",
+      "variantSeed": null,
+      "why": {
+        "code": "newStep",
+        "values": {
+          "bpm": 60,
+          "step": "Even eighths on one string",
+        },
+      },
+    },
+    {
+      "bpm": 60,
+      "exerciseId": "triads.triad-rolls",
+      "id": "block-2",
+      "kind": "exercise",
+      "minutes": 4,
+      "pathId": "sweep-picking",
+      "role": "next",
+      "stepId": "triads",
+      "title": "Triad rolls: two chords",
+      "variantSeed": 0,
+      "why": {
+        "code": "nextInStep",
+        "values": {
+          "bpm": 60,
+          "step": "Three-string triads, up and down",
+        },
+      },
+    },
+    {
+      "id": "jam",
+      "key": "A minor",
+      "kind": "jam",
+      "minutes": 4,
+      "title": "",
+      "why": {
+        "code": "jam",
+        "values": {},
+      },
+    },
+  ],
+}
+`;

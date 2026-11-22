@@ -83,6 +83,12 @@ export type CommandTable = {
    * `units.step` are still read before a number ("bar 3").
    */
   ordinalPlaces?: { bar?: Words; step?: Words };
+  /**
+   * Optional (pol3c, pol2 item 15). What a play verb names when it names no
+   * exercise ("play some music", "play something"): the whole of what follows
+   * the verb, fillers off. Such a line is a near-miss, never `play_exercise`.
+   */
+  vagueThings?: Words;
   verbs: WordsOf<VerbId>;
   /** `go_to`'s screens. */
   screens: WordsOf<(typeof GO_TO_SCREENS)[number]>;
@@ -175,7 +181,40 @@ export type CommandTable = {
    * is a number and `units.bar`. Without this group a language types no recipe.
    */
   recipe?: RecipeWords;
+  /**
+   * Optional (leg c5a1b). `make_finisher`'s lines, each read as the whole line
+   * (after the polite words, the questions, the not-a-command words and the
+   * never-list, as every command): `this`, the jam on screen ("make this my
+   * finisher"); `named`, a jam by name, `#` standing for the name ("make # my
+   * finisher"). A table without it types no finisher.
+   */
+  finisher?: FinisherWords;
 };
+
+/** `make_finisher`'s lines (leg c5a1b). */
+export type FinisherWords = { this?: Words; named?: Words };
+
+/** What is wrong with a table's finisher lines (leg c5a1b). */
+function finisherProblems(table: CommandTable): string[] {
+  const finisher = table.finisher;
+  if (finisher === undefined) return [];
+  const problems: string[] = [];
+  for (const group of ["this", "named"] as const) {
+    const words: unknown = finisher[group];
+    if (words === undefined) continue;
+    if (!Array.isArray(words) || words.length === 0) {
+      problems.push(`finisher.${group} is an empty list`);
+      continue;
+    }
+    for (const word of words) {
+      if (typeof word !== "string" || phraseKey(word) === "") problems.push(`finisher.${group} has an empty word`);
+      else if (word !== phraseKey(word)) problems.push(`finisher.${group}: "${word}" is not written in lower case with single spaces`);
+      else if (group === "named" && word.split("#").length !== 2) problems.push(`finisher.named: "${word}" does not have exactly one #`);
+      else if (group === "this" && word.includes("#")) problems.push(`finisher.this: "${word}" has a #`);
+    }
+  }
+  return problems;
+}
 
 /** `make_exercise`'s recipe words (leg t2c). Ids are `make.ts`'s closed sets. */
 export type RecipeWords = {
@@ -313,6 +352,7 @@ function lists(table: CommandTable): Array<[string, Words]> {
   for (const [id, words] of Object.entries(table.gradesRule ?? {})) if (words) out.push([`gradesRule.${id}`, words]);
   if (table.neverNot !== undefined) out.push(["neverNot", table.neverNot]);
   for (const [id, words] of Object.entries(table.ordinalPlaces ?? {})) if (words) out.push([`ordinalPlaces.${id}`, words]);
+  if (table.vagueThings !== undefined) out.push(["vagueThings", table.vagueThings]);
   return out;
 }
 
@@ -411,6 +451,7 @@ export function validateCommandTable(table: CommandTable): string[] {
     if (!Number.isInteger(n) || n < 1) problems.push(`ordinals.${word} is not a whole number from 1`);
   }
   problems.push(...recipeProblems(table));
+  problems.push(...finisherProblems(table));
   // An article read as one is passed over only as a filler: without it the whole line fails (review t2cb, LOW 5).
   const fillers = new Set((Array.isArray(table.fillers) ? table.fillers : []).map((w) => phraseKey(String(w))));
   const articleWords: unknown = table.recipe?.article?.words;

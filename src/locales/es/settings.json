@@ -147,6 +147,7 @@
       },
       "answersRuleMade": "El coach responde a partir de tus tomas y rutas.",
       "answersLangs": "Con sus propias palabras en: {{langs}}.",
+      "answersAdvice": "El coach responde a partir de tus tomas y rutas. Con Studio listo, también puede dar consejos generales en inglés, marcados como tales.",
       "notebook": {
         "leftOutTitle": "Líneas que dejaste fuera",
         "empty": "Nada dejado fuera.",
@@ -596,12 +597,12 @@
     "other": "Otro"
   },
   "instrumentPicker": {
-    "title": "¿Qué guitarra tocas?",
+    "title": "¿Qué tocas?",
     "subtitle": "Las Rutas y las Sesiones están escritas para guitarra, por ahora. Elige la tuya y Yames ajusta cómo escucha.",
     "subtitleMobile": "Las Rutas y las Sesiones están escritas para guitarra, por ahora. Elige la que tocas.",
     "skip": "Saltar: elijo luego",
-    "otherInstruments": "¿Bajo, batería o piano? Elígelo en Ajustes: el metrónomo, los ejercicios y el jam funcionan con cualquier instrumento.",
-    "keepCurrent": "Tu instrumento ahora: {{instrument}}. Elige una guitarra para cambiar, o sigue para conservarlo.",
-    "unreadable": "No se pudo leer tu instrumento esta vez, así que la configuración lo deja como está; al pulsar una guitarra se guarda."
+    "otherInstruments": "¿Batería o piano? Elígelo en Ajustes: el metrónomo, los ejercicios y el jam funcionan con cualquier instrumento.",
+    "keepCurrent": "Tu instrumento ahora: {{instrument}}. Elige uno arriba para cambiar, o sigue para conservarlo.",
+    "unreadable": "No se pudo leer tu instrumento esta vez, así que la configuración lo deja como está; al pulsar uno de los de arriba se guarda."
   }
 }

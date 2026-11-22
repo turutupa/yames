@@ -30,18 +30,18 @@
     },
     "empty": {
       "title": "Que veux-tu savoir ?",
-      "model": "Demande à propos de cet écran, de tes prises ou de tes parcours : l'appli répond d'après ce qu'elle a mesuré, tes parcours et sa propre aide. Ce qu'ils ne couvrent pas, le modèle de cet ordinateur y répond avec ses propres mots, signalé comme conseil général.",
-      "loading": "Demande à propos de cet écran, de tes prises ou de tes parcours : l'appli répond tout de suite, d'après ce qu'elle a mesuré, tes parcours et sa propre aide. Le modèle que tu as choisi se prépare ; dès qu'il est prêt, il ajoute des conseils généraux avec ses propres mots, signalés comme tels."
+      "model": "Demande à propos de cet écran, de tes prises ou de tes parcours : l'appli répond d'après ce qu'elle a mesuré, tes parcours et sa propre aide. Pour une question générale sur le jeu ou la pratique, le modèle Studio de cet ordinateur peut ajouter un conseil avec ses propres mots, signalé comme conseil général.",
+      "loading": "Demande à propos de cet écran, de tes prises ou de tes parcours : l'appli répond tout de suite, d'après ce qu'elle a mesuré, tes parcours et sa propre aide. Le modèle Studio que tu as choisi se prépare ; dès qu'il est prêt, il peut ajouter des conseils généraux avec ses propres mots, signalés comme tels."
     },
     "reply": {
-      "gettingReady": "Le modèle se prépare encore. Pose ta question de nouveau dans un instant.",
-      "nothing": "Aucune réponse n'est revenue cette fois."
+      "gettingReady": "Le modèle se prépare encore. Pose ta question de nouveau dans un instant."
     },
     "model": {
       "plain": "Je n'ai pas de réponse toute prête à cela dans tes prises ou tes parcours.",
       "working": "Je cherche plus loin…",
       "stop": "Arrêter",
-      "reading": "Ma lecture de ta question. Rien ne se passe tant que tu n'appuies pas."
+      "reading": "Ma lecture de ta question. Rien ne se passe tant que tu n'appuies pas.",
+      "pain": "Arrête-toi, repose-toi et fais-le examiner par quelqu'un de compétent."
     },
     "footer": {
       "choice": "Réponses tirées de tes prises et de tes parcours, avec l'aide du modèle de cet ordinateur. Rien n'en sort."

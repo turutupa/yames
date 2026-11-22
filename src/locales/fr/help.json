@@ -19,7 +19,7 @@
         "jam": "Jam est un groupe qui joue une forme pendant que tu joues dessus, et il n'est jamais noté. Choisis une ambiance, le feeling, la forme et les accords ; les outils d'entraînement peuvent retirer le groupe pour quelques mesures, alterner des mesures avec toi ou monter le tempo à chaque passage.",
         "songs": "Morceaux ouvre un fichier Guitar Pro ou MusicXML et montre sa tablature, garde le tempo et te suit. Choisis ta partie, les mesures et la vitesse, boucle un passage et règle qui tu entends. Le fichier reste sur cet appareil.",
         "settings": "Paramètres réunit les choix de l'appli : Général, Pratique (dont le fait que ton jeu soit noté ou non), Périphériques pour l'entrée audio, Coach, Apparence, les outils, Morceaux, Raccourcis et plus. Demander n'y est pas ouvert.",
-        "modelSelector": "Le modèle du coach choisit si un modèle de langage tourne sur cet ordinateur : Désactivé laisse le coach à ses propres règles, et Standard ou Studio est un modèle qui demande d'abord un Téléchargement. Rien n'est téléchargé tant que tu n'appuies pas sur Télécharger ; un modèle que tu as choisi se charge tout seul après le démarrage de l'appli, jamais pendant une prise, et reste chargé jusqu'à ce que tu choisisses Désactivé ou un autre. Avec un modèle chargé, une question tapée à laquelle rien d'autre ici ne répond reçoit une réponse dans ses propres mots, marquée comme conseil général.",
+        "modelSelector": "Le modèle du coach choisit si un modèle de langage tourne sur cet ordinateur : Désactivé laisse le coach à ses propres règles, et Standard ou Studio est un modèle qui demande d'abord un Téléchargement. Rien n'est téléchargé tant que tu n'appuies pas sur Télécharger ; un modèle que tu as choisi se charge tout seul après le démarrage de l'appli, jamais pendant une prise, et reste chargé jusqu'à ce que tu choisisses Désactivé ou un autre. Avec un modèle chargé, la note après une prise et le résumé après une séance peuvent être mis dans les mots du modèle, et en anglais les conseils pendant que tu joues aussi ; Demander répond toujours avec les règles propres à l'appli.",
         "ask": "Demander répond aux questions sur cet écran, tes prises et tes parcours, d'après ce que l'appli a mesuré et ce que disent les parcours ; une puce pose une question en un appui. Les commandes tapées comme « plus lent » ou « ouvrir Progrès » sont exécutées, ou proposées en un appui. L'onglet Carnet garde ce que le coach a remarqué et ton objectif."
       },
       "word": {
@@ -57,15 +57,12 @@
       "empty": {
         "local": "Tape une question et l'appli répond d'après tes prises, tes parcours et sa propre aide, sans avoir besoin d'un modèle. Ou touche une question ci-dessous.",
         "phone": "Tape une question et l'appli répond d'après tes prises, tes parcours et sa propre aide. Ou touche une question ci-dessous.",
-        "search": "Tape une question et l'appli la cherche dans tes parcours. Touche une question ci-dessous pour tes prises et cet écran.",
-        "searchLoading": "Tape une question et l'appli la cherche maintenant dans tes parcours ; touche une question ci-dessous pour tes prises et cet écran. Le modèle que tu as choisi se prépare ; dès qu'il est prêt, il ajoute des conseils généraux dans ses propres mots, signalés comme tels.",
-        "searchModel": "Tape une question et l'appli la cherche dans tes parcours ; ce qu'ils ne couvrent pas, le modèle de cet ordinateur y répond dans ses propres mots, signalé comme conseil général. Touche une question ci-dessous pour tes prises et cet écran."
+        "search": "Tape une question et l'appli la cherche dans tes parcours. Touche une question ci-dessous pour tes prises et cet écran."
       },
       "reply": {
         "local": "Rien dans tes prises, tes parcours ou l'aide de l'appli ne répond à ça. Avec un modèle activé, choisi au bas de ce panneau, elle pourrait répondre dans ses propres mots.",
         "phone": "Rien dans tes prises, tes parcours ou l'aide de l'appli ne répond à ça.",
-        "search": "Rien dans tes parcours ne répond à ça.",
-        "searchLocal": "Rien dans tes parcours ne répond à ça. Avec un modèle activé, choisi au bas de ce panneau, elle pourrait répondre dans ses propres mots."
+        "search": "Rien dans tes parcours ne répond à ça."
       },
       "footer": {
         "local": "Réponses tirées de tes prises et de tes parcours. Rien de ce que tu tapes ne quitte cet ordinateur.",

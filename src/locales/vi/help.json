@@ -19,7 +19,7 @@
         "jam": "Jam là một ban nhạc chơi một cấu trúc trong khi bạn chơi trên đó, và không bao giờ chấm điểm. Chọn phong cách, cảm giác, cấu trúc và hợp âm; các công cụ luyện tập có thể cho ban nhạc ngừng vài ô nhịp, đổi ô nhịp với bạn, hoặc tăng tempo mỗi vòng.",
         "songs": "Bài hát mở một tệp Guitar Pro hoặc MusicXML và hiện tab của nó, giữ nhịp và theo dõi bạn đang ở đâu. Chọn phần của bạn, các ô nhịp và tốc độ, lặp một đoạn, và đặt bạn nghe ai. Tệp ở lại trên thiết bị này.",
         "settings": "Cài đặt giữ các lựa chọn của ứng dụng: Chung, Luyện tập (gồm việc chơi của bạn có được chấm điểm không), Thiết bị cho đầu vào âm thanh, Huấn luyện viên, Giao diện, các công cụ, Bài hát, Phím tắt và hơn nữa. Hỏi không mở ở đó.",
-        "modelSelector": "Mô hình huấn luyện viên chọn xem có chạy một mô hình ngôn ngữ trên máy này không: Tắt giữ huấn luyện viên theo quy tắc riêng của nó, còn Tiêu chuẩn hoặc Studio là một mô hình cần Tải về trước. Không có gì được tải cho đến khi bạn bấm Tải về; một mô hình bạn đã chọn tự nạp sau khi ứng dụng khởi động, không bao giờ trong lúc đang có một lượt, và vẫn được nạp cho đến khi bạn chọn Tắt hoặc mô hình khác. Khi đã nạp mô hình, một câu hỏi gõ vào mà không chỗ nào khác ở đây trả lời sẽ nhận câu đáp bằng lời của chính nó, đánh dấu là lời khuyên chung.",
+        "modelSelector": "Mô hình huấn luyện viên chọn xem có chạy một mô hình ngôn ngữ trên máy này không: Tắt giữ huấn luyện viên theo quy tắc riêng của nó, còn Tiêu chuẩn hoặc Studio là một mô hình cần Tải về trước. Không có gì được tải cho đến khi bạn bấm Tải về; một mô hình bạn đã chọn tự nạp sau khi ứng dụng khởi động, không bao giờ trong lúc đang có một lượt, và vẫn được nạp cho đến khi bạn chọn Tắt hoặc mô hình khác. Khi đã nạp một mô hình, ghi chú sau một lượt và phần tóm tắt sau một buổi tập có thể được diễn đạt bằng lời của mô hình, và bằng tiếng Anh thì các gợi ý trong lúc bạn chơi cũng vậy; Hỏi vẫn trả lời từ các quy tắc có sẵn của ứng dụng.",
         "ask": "Hỏi trả lời các câu hỏi về màn hình này, các lượt chơi và lộ trình của bạn, từ những gì ứng dụng đã đo và những gì các lộ trình nói; một chip hỏi một câu chỉ bằng một lần bấm. Các lệnh gõ như “chậm hơn” hay “mở Tiến bộ” được thực hiện, hoặc đề xuất để bấm một lần. Tab Sổ tay giữ những gì huấn luyện viên đã nhận thấy và mục tiêu của bạn."
       },
       "word": {
@@ -57,15 +57,12 @@
       "empty": {
         "local": "Gõ một câu hỏi và ứng dụng trả lời từ các lượt chơi, lộ trình và phần trợ giúp riêng của nó, không cần mô hình. Hoặc chạm vào một câu hỏi bên dưới.",
         "phone": "Gõ một câu hỏi và ứng dụng trả lời từ các lượt chơi, lộ trình và phần trợ giúp riêng của nó. Hoặc chạm vào một câu hỏi bên dưới.",
-        "search": "Gõ một câu hỏi và ứng dụng tìm nó trong các lộ trình của bạn. Chạm vào một câu hỏi bên dưới để hỏi về các lượt chơi của bạn và màn hình này.",
-        "searchLoading": "Gõ một câu hỏi và ứng dụng tìm nó trong các lộ trình của bạn ngay bây giờ; chạm vào một câu hỏi bên dưới để hỏi về các lượt chơi của bạn và màn hình này. Mô hình bạn chọn đang được chuẩn bị; khi xong, nó thêm lời khuyên chung bằng lời của chính nó, đánh dấu là như vậy.",
-        "searchModel": "Gõ một câu hỏi và ứng dụng tìm nó trong các lộ trình của bạn; phần chúng không trả lời, mô hình trên máy tính này trả lời bằng lời của chính nó, như lời khuyên chung. Chạm vào một câu hỏi bên dưới để hỏi về các lượt chơi của bạn và màn hình này."
+        "search": "Gõ một câu hỏi và ứng dụng tìm nó trong các lộ trình của bạn. Chạm vào một câu hỏi bên dưới để hỏi về các lượt chơi của bạn và màn hình này."
       },
       "reply": {
         "local": "Không có gì trong các lượt chơi, lộ trình hay phần trợ giúp của ứng dụng trả lời được câu đó. Khi bật một mô hình, chọn ở cuối bảng này, nó có thể trả lời bằng lời của chính nó.",
         "phone": "Không có gì trong các lượt chơi, lộ trình hay phần trợ giúp của ứng dụng trả lời được câu đó.",
-        "search": "Không có gì trong các lộ trình của bạn trả lời được câu đó.",
-        "searchLocal": "Không có gì trong các lộ trình của bạn trả lời được câu đó. Khi bật một mô hình, chọn ở cuối bảng này, nó có thể trả lời bằng lời của chính nó."
+        "search": "Không có gì trong các lộ trình của bạn trả lời được câu đó."
       },
       "footer": {
         "local": "Câu trả lời từ các lượt chơi và lộ trình của bạn. Không có gì bạn gõ rời khỏi máy tính này.",

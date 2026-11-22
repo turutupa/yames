@@ -50,6 +50,7 @@ import { buildsOnPaths, prerequisitesToOffer } from "../../session/prerequisites
 import { START_HERE_PATH_ID, pathTracks, trackOf } from "../../session/tracks";
 import type { TrackId } from "../../session/tracks";
 import { PathSuggestion } from "../coach/PathSuggestion";
+import { useIsProposalTarget } from "../coach/proposalTarget";
 import "../../styles/session.css";
 
 /*
@@ -825,11 +826,14 @@ function ExerciseRow({
   const gradable = isGradable(exercise);
   const gradingKey = exerciseGradingKey(exercise, isRunnable(path.id));
   const range = tempoRange(exercise);
+  // pol4 (brief 12): an open proposal in Ask about this Exercise marks its row.
+  const proposed = useIsProposalTarget(path.id, exercise.id);
   return (
     <div
       className="session-exercise session-glass session-rise"
       style={style}
       data-current={current ? "" : undefined}
+      data-target={proposed ? "" : undefined}
       data-testid={`exercise-${exercise.id}`}
     >
       <span

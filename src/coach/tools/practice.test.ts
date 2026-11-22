@@ -99,6 +99,13 @@ describe("start_today", () => {
     expect(h.changes()).toEqual([{ member: "startToday", args: [null] }]);
   });
 
+  // pol4 (fin1b L-b): Today held the start (its plan still settling): no receipt that says it started.
+  it("a start Today held is answered as changed, never as started", () => {
+    const h = host({ startToday: () => "held" });
+    const proposal = proposalOf(runCoachTool(call("start_today"), h, toolCtx()));
+    expect(confirmCoachTool(proposal, h, toolCtx())).toMatchObject({ ok: false, why: "refused", line: { key: "coachTools.why.refused.proposal" } });
+  });
+
   it("says what it stops when the click is playing", () => {
     const h = fakeHost({ paths: TEST_PATHS, sounding: "click" }, { plan: () => PLAN });
     expect(proposalOf(runCoachTool(call("start_today"), h, toolCtx())).line.values).toMatchObject({ stops: "click" });
@@ -151,6 +158,8 @@ describe("play_exercise", () => {
       values: { path: "Alternate Picking", step: 2, title: "Outside picking", bpm: 60 },
     });
     expect(h.changes()).toEqual([]);
+    // pol4 (brief 12): the row it is about, for the Step page's mark (display only).
+    expect(proposal.target).toEqual({ pathId: "alternate-picking", exerciseId: "ap-2-a" });
     const out = done(confirmCoachTool(proposal, h, toolCtx()));
     expect(out.receipt.key).toBe("coachTools.receipt.playExercise");
     expect(h.changes()).toEqual([{ member: "playExercise", args: ["alternate-picking", "ap-2-a", null] }]);
@@ -470,8 +479,7 @@ describe("loop_bars (leg lb1)", () => {
     ["backwards", "refused", "coachTools.why.refused.loopBackwards", { from: 3, to: 4 }],
     ["acrossRounds", "notFound", "coachTools.why.notFound.loopAcross", { from: 3, to: 4 }],
     ["oneBar", "notFound", "coachTools.why.notFound.loopOneBar", {}],
-    // The player's own exercise: refused with a true sentence, never a dead press (t2eb M5).
-    ["ownExercise", "refused", "coachTools.why.refused.loopOwn", {}],
+    // No `ownExercise`: the player's own exercise loops since pol3b.
   ] as const)("the runner's %s, in words, and nothing done", (refused, why, key, values) => {
     const h = host({ loopAsk: () => ({ refused }) });
     expect(runCoachTool(call("loop_bars", { from: 3, to: 4 }), h, session())).toMatchObject({ ok: false, why, line: { key, values } });

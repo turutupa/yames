@@ -17,18 +17,25 @@
 import type { PathDoc } from "../../paths/format";
 import { COACH_TOOLS, toolCatalogue } from "../tools/registry";
 import type { ToolArgs, ToolCatalogue } from "../tools/types";
-import { choiceContext, choicePrefix, namedTitles } from "../ask/choicePrompt";
+import { choiceContext, choicePrefix, namedFacts } from "../ask/choicePrompt";
 import { commandTableFor } from "../ask/commandTable";
 import { EVAL_CARDS } from "../ask/evalCards";
 import { choiceFactsFor } from "../ask/evalRun";
-import type { EvalLanguage, Expect, Situation } from "../ask/evalWorld";
+import type { EvalLanguage, Expect, Situation, WorldNames } from "../ask/evalWorld";
 import { choiceGrammar } from "../ask/grammar";
+
+/**
+ * A training answer: the held-out set's kinds, and "advice" (leg c3c's grammar
+ * answer: a general technique or practice question no card or tool answers;
+ * leg c3d2bd's records).
+ */
+export type TrainExpect = Expect | { kind: "advice" };
 
 /** One training record (`evals/coach/train/*.jsonl`). */
 export type TrainRecord = {
   id: string;
   language: EvalLanguage;
-  kind: Expect["kind"];
+  kind: TrainExpect["kind"];
   /** The seed intent (`intents.ts`) and the wording it was filled from (`<intent>#<index>` in the wordings file). */
   intent: string;
   wording: string;
@@ -40,7 +47,14 @@ export type TrainRecord = {
   /** What the player types. */
   text: string;
   /** Decided by the runner (`generate.ts` `judge`), never written by a model. */
-  expect: Expect;
+  expect: TrainExpect;
+  /**
+   * The player's saved jam and preset names in this record's world (leg
+   * c3d2bd: drawn per record, so the model reads the "Jams" / "Presets" lines
+   * rather than remembering three names); absent: the eval world's. The
+   * prompt's lists and the runner's judgement both use these.
+   */
+  world?: WorldNames;
   /** The call the words ask for, as the runner was given it (absent for yours / none / card intents): what `expect` was judged from. */
   call?: { tool: string; args: ToolArgs };
   /** The card the words ask for, with its arguments (card intents only, leg c3int): what `expect` was judged from. */
@@ -94,7 +108,7 @@ function orderedArgs(catalogue: ToolCatalogue, tool: string, args: ToolArgs): To
 }
 
 /** The answer as the model must write it (compact JSON, as the grammar allows). */
-export function answerText(expect: Expect, catalogue: ToolCatalogue): string {
+export function answerText(expect: TrainExpect, catalogue: ToolCatalogue): string {
   switch (expect.kind) {
     case "call":
       return JSON.stringify({ tool: expect.tool, args: orderedArgs(catalogue, expect.tool, expect.args) });
@@ -111,14 +125,14 @@ export type Rendered = { id: string; prompt: string; completion: string; grammar
 export function renderRecord(record: TrainRecord, paths: readonly PathDoc[]): Rendered {
   const catalogue = shownCatalogue(record.tools);
   const shown = new Set(record.tools);
-  const facts = choiceFactsFor(record.situation, record.language, paths);
+  const facts = choiceFactsFor(record.situation, record.language, paths, record.world);
   const possibleList = facts.possible.filter((name) => shown.has(name));
   const possible: Record<string, boolean> = {};
   for (const name of possibleList) possible[name] = true;
   const prefix = choicePrefix(catalogue, EVAL_CARDS);
-  // The Paths the words could name (leg c3bp), as the app and the eval's `askRequestFor` compute them (leg c3int).
-  const named = namedTitles(record.text, paths.map((p) => p.title), commandTableFor(record.language));
-  const context = choiceContext({ ...facts, possible: possibleList, named });
+  // The Paths, Steps and Exercises the words could name (legs c3bp, pg1), as the app and the eval's `askRequestFor` compute them.
+  const named = namedFacts(record.text, paths, commandTableFor(record.language), record.situation.path);
+  const context = choiceContext({ ...facts, possible: possibleList, ...named });
   const answer = answerText(record.expect, catalogue);
   return {
     id: record.id,

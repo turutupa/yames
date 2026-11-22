@@ -23,7 +23,9 @@ import { checkCall } from "../tools/run";
 import { EVAL_LANGUAGES, effectOf, parseSetFile } from "../ask/evalWorld";
 import { gbnfToRegExp } from "./gbnf";
 import { FACT_CARDS } from "../ask/intents";
-import { ALREADY, WRONG_SCREEN, judgeCard } from "./generate";
+import { ALREADY, NO_JAM, WRONG_SCREEN, judgeCard } from "./generate";
+import { namedFacts, type NamedFacts } from "../ask/choicePrompt";
+import { commandTableFor } from "../ask/commandTable";
 import { intentById } from "./intents";
 import { LeakGuard } from "./leakage";
 import { renderRecord, type TrainRecord } from "./render";
@@ -50,12 +52,14 @@ describe("the training files", () => {
       expect(readme, `${lng}.jsonl changed`).toContain(`| ${lng}.jsonl | ${hash} |`);
       for (const item of parseSetFile(raw.toString("utf8"))) guard.add(lng, item.text);
       expect(guard.size(lng), lng).toBeGreaterThan(0);
-      // Part 2 (leg ho2), hashed on its own row: guarded the same way.
-      const part2 = join(EVALS, "tools", "part2", `${lng}.jsonl`);
-      if (!existsSync(part2)) continue;
-      const raw2 = readFileSync(part2);
-      expect(readme, `part2/${lng}.jsonl changed`).toContain(`| part2/${lng}.jsonl | ${createHash("sha256").update(raw2).digest("hex")} |`);
-      for (const item of parseSetFile(raw2.toString("utf8"))) guard.add(lng, item.text);
+      // Parts 2 (leg ho2) and 3 (leg ho3), each hashed on its own row: guarded the same way.
+      for (const part of ["part2", "part3"]) {
+        const file = join(EVALS, "tools", part, `${lng}.jsonl`);
+        if (!existsSync(file)) continue;
+        const rawN = readFileSync(file);
+        expect(readme, `${part}/${lng}.jsonl changed`).toContain(`| ${part}/${lng}.jsonl | ${createHash("sha256").update(rawN).digest("hex")} |`);
+        for (const item of parseSetFile(rawN.toString("utf8"))) guard.add(lng, item.text);
+      }
     }
     const leaks = ALL.filter((r) => guard.leak(r.language, r.text) !== null).map((r) => `${r.id}: ${r.text}`);
     expect(leaks).toEqual([]);
@@ -81,10 +85,15 @@ describe("the training files", () => {
       }
       // Weighted to the decisions the stock models miss: calls well under the held-out set's two in three.
       expect(mine.filter((r) => r.kind === "call").length / mine.length, lng).toBeLessThan(0.5);
-      // Cards on (leg c3int): about a fifth are card answers, and some card questions are turned away.
+      // Cards on (leg c3int), at c3da's 30% (leg c3d2bd), and some card questions are turned away.
       const cards = mine.filter((r) => r.kind === "card").length / mine.length;
-      expect(cards, `${lng} card share`).toBeGreaterThan(0.15);
-      expect(cards, `${lng} card share`).toBeLessThan(0.25);
+      expect(cards, `${lng} card share`).toBeGreaterThan(0.25);
+      expect(cards, `${lng} card share`).toBeLessThan(0.35);
+      // "which" near the held-out set's share (c3da 5.2), and about 5% advice (c3c's answer).
+      expect(mine.filter((r) => r.kind === "which").length / mine.length, `${lng} which share`).toBeLessThan(0.1);
+      const advice = mine.filter((r) => r.kind === "advice").length / mine.length;
+      expect(advice, `${lng} advice share`).toBeGreaterThan(0.03);
+      expect(advice, `${lng} advice share`).toBeLessThan(0.07);
       expect(mine.some((r) => r.tags.includes("card-near")), `${lng} card near-misses`).toBe(true);
       expect(VALIDATION.some((r) => r.language === lng && r.kind === "card"), `${lng} card validation`).toBe(true);
     }
@@ -102,7 +111,7 @@ describe("the training files", () => {
     it("has every answer from the runner, and no number the player did not say", () => {
       const wrong: string[] = [];
       for (const r of mine) {
-        const e = r.call ? effectOf(r.call, r.situation, lng, paths) : null;
+        const e = r.call ? effectOf(r.call, r.situation, lng, paths, r.world) : null;
         if (r.expect.kind === "call") {
           const ok = e !== null && (e.did !== null || e.refused?.startsWith("notWiredYet:") || (r.tags.includes("already") && ALREADY.test(e.refused ?? "")));
           if (!ok) wrong.push(`${r.id}: not accepted`);
@@ -111,6 +120,7 @@ describe("the training files", () => {
         }
         if (r.expect.kind === "which" && !e?.which) wrong.push(`${r.id}: not several`);
         if (r.tags.includes("wrong-screen") && !WRONG_SCREEN.test(e?.refused ?? "")) wrong.push(`${r.id}: not refused here`);
+        if (r.tags.includes("no-jam") && !NO_JAM.test(e?.refused ?? "")) wrong.push(`${r.id}: a jam was there`);
         if (r.tags.includes("withheld") && r.call && r.tools.includes(r.call.tool)) wrong.push(`${r.id}: shown`);
         // A card question: the card's own rule, judged again from the intent (leg c3int).
         if (intentById(r.intent)?.kind === "card" && !r.card) wrong.push(`${r.id}: a card question without its card`);
@@ -121,6 +131,33 @@ describe("the training files", () => {
       }
       expect(wrong).toEqual([]);
     });
+
+    // Leg pg1: a "which" is readable only when the prompt's "… these words name" line for that kind
+    // lists two or more, and a call on one name only when it lists one. Measured on c3d2bd's
+    // records: 97% of "which" and 99% of calls agree; the rest are run-together CJK names.
+    it("states what the words name, so a 'which' can be read: the line agrees with the runner on 85% or more", () => {
+      const line: Record<string, [keyof NamedFacts, string]> = {
+        play_exercise: ["namedExercises", "exercise"],
+        find_edge: ["namedExercises", "exercise"],
+        open_step: ["namedSteps", "query"],
+        test_out: ["namedSteps", "query"],
+        open_path: ["named", "path"],
+        set_focus: ["named", "path"],
+        follow_path: ["named", "path"],
+      };
+      const table = commandTableFor(lng);
+      let n = 0;
+      let agree = 0;
+      for (const r of mine) {
+        const which = r.call && line[r.call.tool];
+        if (!which || typeof r.call!.args[which[1]] !== "string" || (r.expect.kind !== "which" && r.expect.kind !== "call")) continue;
+        const count = (namedFacts(r.text, paths, table, r.situation.path)[which[0]] ?? []).length;
+        n++;
+        if (r.expect.kind === "which" ? count >= 2 : count === 1) agree++;
+      }
+      expect(n).toBeGreaterThan(20);
+      expect(agree / n, `${agree} of ${n}`).toBeGreaterThanOrEqual(0.85);
+    }, 120_000);
 
     it("renders completions the grammar and checkCall accept", () => {
       const bad: string[] = [];

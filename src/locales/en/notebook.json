@@ -112,11 +112,12 @@
       "lineDrums": "Your reminder: drums at {{time}}.",
       "linePiano": "Your reminder: piano at {{time}}.",
       "instrument": {
-        "ask": "Guitar or bass?",
-        "guitar": "Guitar",
-        "bass": "Bass",
-        "savedGuitar": "Saved: guitar. The tools still listen for an electric guitar, as before; your reminder and the coach now name it.",
-        "savedBass": "Saved: bass. The tools listen for a bass; the coach, your reminder, the jam's strings and band, and Session demos follow it. Paths stay written for guitar, and Today and Paths say so."
+        "savedElectric": "Saved: electric guitar. The tools still listen for an electric guitar, as before; your reminder and the coach now name it.",
+        "savedAcoustic": "Saved: acoustic guitar. The tools now listen for an acoustic guitar and Session demos play one; your reminder and the coach name it.",
+        "savedBass": "Saved: bass. The tools listen for a bass; the coach, your reminder, the jam's strings and band, and Session demos follow it. Paths stay written for guitar, and Today and Paths say so.",
+        "notNow": "Not now",
+        "notNowHidden": "Not asked here for seven days, then once more. Settings → Coach → Practice reminder asks it too.",
+        "notNowForGood": "Not asked here again. Settings → Coach → Practice reminder still asks it."
       }
     }
   }

@@ -48,6 +48,7 @@ import {
   storeSave,
 } from "../../../ipc";
 import { whenScheduleFree } from "../../../songs/scheduleHold";
+import { whenHearFree } from "../../../session/hearHold";
 import type { PathStateRow, PathTakeRow } from "../../../ipc";
 import { compileJam } from "../../../jam";
 import type { Jam, JamBand } from "../../../jam";
@@ -70,6 +71,8 @@ import { MY_EXERCISES_PATH_ID as CUSTOM_PATH_ID } from "../../../session/myExerc
 // Light too: today's chosen keys and the one custom document; the parts are built outside.
 import {
   NO_CHOSEN_PARTS,
+  CHOSEN_PENDING_MAX_MS,
+  chosenPendingOf,
   chosenForToday,
   chosenKeysOn,
   chosenNotPlayed,
@@ -77,6 +80,9 @@ import {
   useChosenTodayStored,
 } from "../../../session/chosenToday";
 import type { ChosenParts } from "../../../session/chosenToday";
+// Light: today's finisher, one settings key (c5a1b).
+import { finisherInLibrary, finisherOn, useFinisherStored } from "../../../session/finisherToday";
+import { finisherRemovalSettling } from "../finisherRemove";
 import { gradeTake } from "../../../session/grade";
 import type { BarCheck, TakeGrade } from "../../../session/grade";
 import { measureTake } from "../../../session/takeMeasures";
@@ -439,7 +445,11 @@ export function useSessionRun(input: SessionRunInput) {
    * are picked from them by the plan's own day below.
    */
   const [chosenBuilt, setChosenBuilt] = useState<ChosenParts>(NO_CHOSEN_PARTS);
+  // pol4 (t2e L6): the keys the builder last said it resolved; none until it first answers, so today's are pending.
+  const [chosenResolved, setChosenResolved] = useState<readonly string[] | "all">([]);
   const chosenStored = useChosenTodayStored();
+  /** Today's finisher as stored ("Make this my finisher", c5a1b): read here, written only by a press. */
+  const finisherStored = useFinisherStored();
   const { i18n } = useTranslation();
   const packLanguage = i18n.resolvedLanguage ?? i18n.language ?? "en";
   const [progress, setProgress] = useState<PlayerProgress>(NO_PROGRESS);
@@ -752,6 +762,20 @@ export function useSessionRun(input: SessionRunInput) {
     [chosenBuilt, chosenStored, planClock],
   );
   const chosen = chosenToday.parts;
+  // Today's finisher (c5a1b), on the plan's own day, and only while its jam is in
+  // the library: every plan below gets the same one, as with `chosen`.
+  const jamLibrary = input.jams;
+  const finisherFound = useMemo(
+    () => finisherInLibrary(finisherOn(finisherStored, planClock), jamLibrary),
+    [finisherStored, planClock, jamLibrary],
+  );
+  // By value: a library saved again with the same jam does not re-plan.
+  const finisherJamId = finisherFound?.jamId ?? null;
+  const finisherTitle = finisherFound?.title ?? null;
+  const finisher = useMemo(
+    () => (finisherJamId !== null && finisherTitle !== null ? { jamId: finisherJamId, title: finisherTitle } : null),
+    [finisherJamId, finisherTitle],
+  );
   const basePlan: SessionPlan = useMemo(
     () =>
       planSession({
@@ -763,8 +787,9 @@ export function useSessionRun(input: SessionRunInput) {
         ungraded: grading === "off",
         ...(today.focusedPath ? { focused: true } : {}),
         chosen,
+        finisher,
       }),
-    [minutes, planClock, today, progress, swapMemory, grading, chosen],
+    [minutes, planClock, today, progress, swapMemory, grading, chosen, finisher],
   );
   // Swaps belong to the plan they were made in: another focus, another plan.
   const todaySwaps = useMemo(() => swapsIn(swapMemory, todayFocus), [swapMemory, todayFocus]);
@@ -790,10 +815,11 @@ export function useSessionRun(input: SessionRunInput) {
         ungraded: grading === "off",
         ...(next.focusedPath ? { focused: true } : {}),
         chosen,
+        finisher,
       });
       return applySwaps(base, swapsIn(swapMemory, next.focus), swapContext);
     },
-    [today, myPaths, offMix, minutes, planClock, progress, swapMemory, grading, swapContext, chosen],
+    [today, myPaths, offMix, minutes, planClock, progress, swapMemory, grading, swapContext, chosen, finisher],
   );
 
   /** What Today's row `index` can be swapped for (owner, 2026-11-18). */
@@ -1140,6 +1166,8 @@ export function useSessionRun(input: SessionRunInput) {
         // one clock, and none of its notes in the schedule the scorer reads.
         const band = buildTakeBand(take.exercise, take.bars, take.bpm, latest.current.lineup ?? GUITAR_BAND);
         finisherLoaded.current = false;
+        // A "Hear it" preview let go as the Session opened: its clear lands first (hear1).
+        await whenHearFree();
         await loadSong(transport, band);
         loadedBand.current = band;
         await setSongMix(
@@ -1227,7 +1255,9 @@ export function useSessionRun(input: SessionRunInput) {
         pushJam(jam, compileJam(jam, { formBar: 0, lineup }));
         await setPlaying(true).catch(() => {});
       } else if (step.kind === "jam") {
-        const first = jams[0];
+        // The player's own finisher (c5a1b): that jam, as saved. Deleted since the
+        // plan was made, the band plays the library's first, as a plain jam block does.
+        const first = (step.jamId ? jams.find((j) => j.id === step.jamId) : undefined) ?? jams[0];
         if (!first) return;
         // The finisher plays at a tempo already passed on its Exercise.
         const jam = step.bpm ? { ...first, bpm: bpmNow || step.bpm } : first;
@@ -1714,7 +1744,31 @@ export function useSessionRun(input: SessionRunInput) {
     [progress, setView],
   );
 
-  const startToday = useCallback(() => begin(plan), [begin, plan]);
+  // fin1 (review M1): every start from Today (its buttons, the coach's start_today, the shortcut) is held while a
+  // "Remove from today" is with the store: the plan drawn still holds the finisher being removed.
+  // pol4: and while the exercises added to today are still being built (t2e L6: the plan drawn lacks them; Today
+  // says so). "held" tells the coach's start_today that nothing started (fin1b L-b).
+  const chosenWaiting = useMemo(
+    () => chosenPendingOf(chosenKeysOn(chosenStored, planClock), chosenResolved) > 0,
+    [chosenStored, planClock, chosenResolved],
+  );
+  // pol4 review, finding 1: a hold never outlives CHOSEN_PENDING_MAX_MS (a key the builder is never handed,
+  // e.g. a plan clock two midnights old), so Start can never be left dead.
+  const [chosenWaitOver, setChosenWaitOver] = useState(false);
+  useEffect(() => {
+    if (!chosenWaiting) {
+      setChosenWaitOver(false);
+      return;
+    }
+    const timer = setTimeout(() => setChosenWaitOver(true), CHOSEN_PENDING_MAX_MS);
+    return () => clearTimeout(timer);
+  }, [chosenWaiting]);
+  const chosenPending = chosenWaiting && !chosenWaitOver;
+  const startToday = useCallback((): "started" | "held" => {
+    if (finisherRemovalSettling() || chosenPending) return "held";
+    begin(plan);
+    return "started";
+  }, [begin, plan, chosenPending]);
 
   /**
    * The tour's Session (card #50): Today's plan, on the ready screen of its
@@ -1738,8 +1792,12 @@ export function useSessionRun(input: SessionRunInput) {
    * from the block chosen; the end of the plan is the recap.
    */
   const startTodayAt = useCallback(
-    (index: number) => begin(plan, { at: Math.max(0, Math.min(plan.steps.length - 1, index)) }),
-    [begin, plan],
+    (index: number): "started" | "held" => {
+      if (finisherRemovalSettling() || chosenPending) return "held";
+      begin(plan, { at: Math.max(0, Math.min(plan.steps.length - 1, index)) });
+      return "started";
+    },
+    [begin, plan, chosenPending],
   );
 
   /** One Exercise, from its Step's page: a short Session of just that. */
@@ -1990,8 +2048,10 @@ export function useSessionRun(input: SessionRunInput) {
    * stable and a step the reducer has already left is refused, not reported
    * as looping.
    */
-  const loopFrom = useRef({ paths, notYetTwice });
-  loopFrom.current = { paths, notYetTwice };
+  // `runPaths`, not `paths`: a player's own exercise resolves only there, and
+  // loops as a Path's does (pol3b; the offer above already reads `exercise`).
+  const loopFrom = useRef({ paths: runPaths, notYetTwice });
+  loopFrom.current = { paths: runPaths, notYetTwice };
   const startLoop = useCallback(
     // `{ nativeEvent }`: the Session's loop button passes `startLoop` itself as its onClick.
     (bars?: { fromBar: number; toBar: number } | { nativeEvent: unknown }): LoopRefusal | null => {
@@ -2533,7 +2593,8 @@ export function useSessionRun(input: SessionRunInput) {
     (seed: number | null) => {
       const at = currentStep(runRef.current);
       if (runRef.current.phase !== "ready" || at?.kind !== "exercise" || !at.pathId || !at.exerciseId) return;
-      const found = exerciseOf(at, paths);
+      // `runPaths`: the player's own exercise's chooser answers too (t2e M5, pol3b).
+      const found = exerciseOf(at, runPaths);
       if (!found) return;
       const id = chosenKeyId(at.pathId, at.exerciseId);
       const next = { ...chosenKeysRef.current };
@@ -2550,7 +2611,7 @@ export function useSessionRun(input: SessionRunInput) {
       void storeSave(CHOSEN_KEYS_KEY, next).catch(() => {});
       if (to !== null) dispatch({ type: "setVariant", seed: to });
     },
-    [paths, progress],
+    [runPaths, progress],
   );
 
   /**
@@ -2560,9 +2621,17 @@ export function useSessionRun(input: SessionRunInput) {
    */
   const setChosenParts = useCallback((next: ChosenParts) => {
     setChosenBuilt((prev) =>
-      next.parts.length === 0 && next.unbuiltKeys.length === 0 && prev.parts.length === 0 && prev.unbuiltKeys.length === 0
+      next.parts.length === 0 &&
+      next.unbuiltKeys.length === 0 &&
+      prev.parts.length === 0 &&
+      prev.unbuiltKeys.length === 0
         ? prev
         : next,
+    );
+    // pol4: what was resolved, apart, so a first answer of "nothing to build" changes no plan.
+    const resolved = next.resolved ?? "all";
+    setChosenResolved((prev) =>
+      prev === resolved || (prev !== "all" && resolved !== "all" && prev.join("\n") === resolved.join("\n")) ? prev : resolved,
     );
   }, []);
 
@@ -2612,6 +2681,10 @@ export function useSessionRun(input: SessionRunInput) {
      */
     chosenToday: chosen,
     chosenUnbuilt: chosenToday.unbuilt,
+    /** Today's added exercises are still being built (pol4, t2e L6): Start waits, Today says so. */
+    chosenPending,
+    /** Today's finisher, the player's jam, in today's plans (c5a1b), or null. */
+    finisherToday: finisher,
     /** The clock today's plan is read by: Paths reads today's choice by it too (t2eb, M4). */
     planClock,
     todayFocus,

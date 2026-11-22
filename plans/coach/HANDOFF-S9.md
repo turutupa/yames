@@ -1,0 +1,95 @@
+# Session 9's handoff (read after `HANDOFF-ORCHESTRATOR.md`'s first section; newer than `HANDOFF-S8.md`)
+
+Kept current by session 9's orchestrator as it works. Started 2026-11-21 20:35 by this machine's
+clock, on `coach` at 31bd6a34 (delivery 2f's docs). Where this and `HANDOFF-S8.md` differ, this wins.
+
+**The goal of this session:** the owner tests at 07:00 on Sunday 2026-11-22, **from a Windows
+ARM64 installer** in `C:\Users\delgado\Desktop\yames-test\` (OWNER-UPDATES 2026-11-21 ~20:55; the
+Android APK is the relay's). Land what is finished, build the relay's three answers, gate the
+combined head (tsc, vitest, build, `test:rust`, the FULL layout suite), bundle, build the
+installer from the gated head, and finish `plans/coach/TEST-TOMORROW.md`. Nobody merges `coach`
+into `revamp` but the relay, after our delivery.
+
+## How session 9 runs
+
+- Briefs: `plans/tasks/coach/NEXT-LEGS-s9.md`. Rules for every agent: `/tmp/coach-orch/s9/RULES-S9.md`
+  (session 8's list plus: the RTX is the orchestrator's tonight, legs gate named files on the DGX's
+  queue; **the choice prompt is frozen** for the router's training).
+- Marker files under `/tmp/coach-orch/s9/`: `<leg>-code` (the sha a store reader starts from),
+  `<leg>-done` (the gated head), `<leg>-review.md` (ends in a `VERDICT:` line), `rt1-b1c.md` /
+  `rt1-b1d.md` (the router's tables), `win1-done` (the installer's command), `tester-notes.md`.
+- A reviewer is resumed with `SendMessage` for the re-read of its own findings' fix (two minutes
+  instead of a fresh agent's ten).
+- **The DGX queue runs six jobs at a time across all accounts**: with two trainings, a stock
+  measurement and this session's own job in it, two slots were left for gates all evening.
+  Submit gates early.
+- **The RTX: one gate clone, about 13 GB.** An installer build (10G) and a gate cannot run
+  together; the queue serialises them. **Nothing but a gate's own sync may move
+  `C:\yt-coach\repo`**: the installer leg's first design synced its branch into that clone and
+  five gates of the combined head failed ("HEAD is not … and it cannot be checked out here").
+
+## State (22:25)
+
+**Merged into `coach` tonight, in this order** (each line's review or gates in its merge message):
+inst3 (the instrument question's three answers), relay-revamp (revamp's six Rust commits),
+wiz1 (the wizard's first step with nothing checked), c6b (docs), int3 (= pol3b + c3d3a + pg1,
+gated at 5a7068ab), fin1 ("Remove from today", two reads), tt1 (the checklist's draft), pol4 (the
+tester's polish, two reads). **Nothing finished is left on a branch.**
+
+| What | State |
+|---|---|
+| The final head's gates | `coach` at eff48d39. RTX: `gates-rtx.sh --summary eff48d39` (sync, tsc, vitest, build, rust-lib, the whole layout suite in 4 shards), queued behind the same set for 53aa0574 (the head before pol4: tsc, vitest 53,269, build PASS at 22:05; rust-lib and the shards were running). DGX: `coach-s9-smooth-final` (`smooth.spec.ts` alone; it passed 18 at e3776508). `npm run test:rust` on the DGX passed 1,288 at 5a7068ab and no Rust changed since (`git diff 5a7068ab coach -- src-tauri` is empty). |
+| win1 (the installer) | The rehearsal PASSED at 21:45: `Yames_1.3.0-local.2611212139_arm64-setup_d050bd9f.exe` (93.6 MB, 6 minutes warm) from `coach` at 689d58ce + its scripts. The leg is reworking its flow so it never touches the gate clone; then `/tmp/coach-orch/s9/win1-done` holds the one command for the final build. Its branch `coach-win1` (scripts under `plans/coach/tools/rtx/`, `progress/win1.md`) is NOT merged yet: merge it (docs and scripts only) before the final build. |
+| rt1 (the router's scores) | running until about 06:00: stock 4B done, stock 8B running at 22:00 on the fixed prompt; b1c (`coach-c3d2b-b1c-06b-full`) was still running at 9 h; b1d ends about 02:00. Tables arrive in `/tmp/coach-orch/s9/rt1-b1c.md`, `rt1-b1d.md`; results files on `coach-rt1` (merge it: `evals/coach/results/` and its progress file only). |
+| TEST-TOMORROW.md | on `coach`; a fresh reader checked 41 lines (6 wrong, corrected). Placeholders left: `<INSTALLER FILE>`, `<SHA>`, the two lines under it, `<ROUTER NUMBERS>` (twice), "Left on a branch". The four lines added after the check (the review that made room, Start waiting, the Step row's amber edge, the finisher offer's button) are from pol4's report: have the reader check them (`SendMessage` to the checker, or a fresh one with `/tmp/coach-orch/s9/tt1-check.md` as the example). |
+| The e2e probe | not run: load 8 to 10 all evening (two trainings). Try after b1d ends if the load is under 6. |
+
+## Next steps if this session ends here
+
+1. `gates-rtx.sh --summary eff48d39` all PASS and `job logs coach-s9-smooth-final -n 6` "18
+   passed" → a STATUS line "delivery 2g" (what merged tonight, the gates, what to see) and
+   `bash plans/coach/tools/bundle.sh`. A layout failure: run that spec alone on the DGX's queue
+   (`run.sh npx playwright test --trace off tests/layout/<spec>.spec.ts`, `--lock coach-layout`);
+   if it is real, a small fix leg on a worktree, or revert the merge that caused it and say so.
+2. Merge `coach-win1` (scripts, docs), then the final installer: the command in
+   `/tmp/coach-orch/s9/win1-done` (expected `bash plans/coach/tools/rtx/installer-rtx.sh coach`),
+   about 6 minutes once the RTX is free. Its last line names the file and its SHA-256.
+3. Fill TEST-TOMORROW.md's placeholders (the installer's name; older files in the drop folder to
+   ignore: `Yames_1.3.0-local.2611200616_arm64-setup_9970a23e.exe`, the rehearsal
+   `…2611212139…d050bd9f.exe`, and the old APK unless the relay replaced it; the router's numbers
+   from rt1), commit, bundle again.
+4. Clean up merged worktrees: `bash plans/coach/tools/done-leg.sh int3 inst3 wiz1 fin1 pol4 tt1
+   c6b pol3b c3d3a pg1` (only merged and clean ones go; `-rt1` and `-win1` stay while they run).
+
+## What the reviews left open (none blocks the owner's test)
+
+- **Before `ROUTER_OFFERED` turns true** (c3d3b): `/tmp/coach-orch/s9/c3d3ad-review.md`'s five
+  router-only findings (1 MEDIUM: Off does not stop a running warm-up, so Off then a load can fail
+  with `BackendAlreadyInitialized`; four LOW on the hold's page number, a stale "worker gone", the
+  warm slot, a load cancelling its own warm-up), plus session 8's conditions (a fresh end-to-end
+  read, the probe with `--router … --llm-load` while the click plays).
+- pg1's review: LOW 2 (`Jam loaded:` names a jam with unsaved edits, which the runner refuses),
+  LOW 3 (`evalWorld.ts:284` makes every eval Session run "ungraded" to the cards: pre-existing,
+  the same for stock and trained; fix with the next retrain, and correct `progress/pg1.md` row
+  12), LOW 5 (`titleIndexes` keyed by the list only).
+- pol3b's late hunks: four LOW (`pol3b2-review.md`). inst3: LOW-3 (answer the question, then pick
+  the same instrument in Settings → Devices: the question's Undo stays live). fin1b: L-a (a store
+  call that never answers holds Today's Start until restart). pol4: no test for the 7 s expiry;
+  A4 (a) and (b) left (`progress/pol4.md`); pol3b's L1 (the double-press blip when Play arms a
+  count-in) needs `ipc.ts`.
+- **Strings that are no longer true** (found by the checklist's reader; fifteen locales each, so
+  not done tonight): the wizard's coach step (`onboarding.json` ~73) and Ask's help
+  (`help.json` ~22) say the model writes "the note after a Take" (in a Path Session the rules
+  write it); Settings says "Tips, reports and chat all use the AI" though Ask has no chat.
+- With a model loaded, Ask adds almost nothing today (general advice off, the model's tool
+  choice off in every language): that is decision 1 and 2 in TEST-TOMORROW.md.
+
+## Refused (things the permission mode or the policy declined)
+
+(none)
+
+## Questions for the owner (in TEST-TOMORROW.md's "Decisions for you")
+
+1. General advice from a model: accept the implied-claim residue for Studio after a third
+   reader, or answer "advice" from entries we write ourselves?
+2. The router beside a stock model: numbers when rt1 reports.

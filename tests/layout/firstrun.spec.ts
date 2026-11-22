@@ -1,5 +1,13 @@
 import { test, expect } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { openShot, noSidewaysScroll, insideViewport } from "./fits";
+
+/** Pictures only when `YAMES_SHOT_DIR` names a folder; a test never writes to a fixed path. */
+const SHOTS_DIR = process.env.YAMES_SHOT_DIR;
+
+async function shot(page: Page, name: string) {
+  if (SHOTS_DIR) await page.screenshot({ path: `${SHOTS_DIR}/${name}.png` });
+}
 
 /**
  * The first run, measured (MVP, 2026-11-16).
@@ -43,26 +51,119 @@ for (const [scene, next] of Object.entries(SCENES)) {
   }
 }
 
-test("W1 offers two guitars side by side, Electric selected and Next open", async ({ page }) => {
+/** wiz1: a first run checks no card (a checked card that is no choice is a false statement). */
+async function noneChecked(page: Page) {
+  const cards = page.locator(".instrument-picker-card");
+  for (let i = 0; i < 3; i++) await expect(cards.nth(i)).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator(".instrument-picker-card.selected")).toHaveCount(0);
+}
+
+test("W1 offers the two guitars and the bass side by side, one size, none checked and Next open", async ({ page }) => {
   await openShot(page, "firstrun-instrument", { width: 1194, height: 951 });
   const cards = page.locator(".instrument-picker-card");
-  await expect(cards).toHaveCount(2);
-  await expect(cards.nth(0)).toHaveAttribute("aria-pressed", "true");
-  await expect(cards.nth(1)).toHaveAttribute("aria-pressed", "false");
-  const [a, b] = [await cards.nth(0).boundingBox(), await cards.nth(1).boundingBox()];
+  await expect(cards).toHaveCount(3);
+  await expect(cards.nth(2)).toHaveAttribute("data-instrument", "bass");
+  await noneChecked(page);
+  // With nothing checked, focus sits on the first card.
+  await expect(cards.nth(0)).toBeFocused();
+  await shot(page, "w1-1194");
+  const [a, b, c] = [await cards.nth(0).boundingBox(), await cards.nth(1).boundingBox(), await cards.nth(2).boundingBox()];
   expect(Math.abs(a!.y - b!.y), "side by side").toBeLessThan(2);
-  // The selected card shows its check; the other's is empty.
+  expect(Math.abs(a!.y - c!.y), "side by side").toBeLessThan(2);
+  // inst2: the bass is a card of the same kind, the same size as the guitars.
+  for (const other of [b!, c!]) {
+    expect(Math.abs(other.width - a!.width), "the same width").toBeLessThan(1);
+    expect(Math.abs(other.height - a!.height), "the same height").toBeLessThan(1);
+  }
+  // Every card's name is whole, not cut.
+  for (let i = 0; i < 3; i++) {
+    const cut = await cards
+      .nth(i)
+      .locator(".instrument-picker-card-name")
+      .evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+    expect(cut, `card ${i}'s name is cut`).toBe(false);
+  }
+  await expect(page.locator(".onboarding-footer .onboarding-btn-primary")).toBeEnabled();
+  // Space on the focused card checks it, and only it; its check shows, the others' stay empty.
   const checkBg = (i: number) =>
     cards.nth(i).locator(".instrument-picker-card-check").evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(await checkBg(0)).not.toBe(await checkBg(1));
-  await expect(page.locator(".onboarding-footer .onboarding-btn-primary")).toBeEnabled();
+  const emptyBg = await checkBg(0);
+  await page.keyboard.press("Space");
+  await expect(cards.nth(0)).toHaveAttribute("aria-pressed", "true");
+  await expect(cards.nth(1)).toHaveAttribute("aria-pressed", "false");
+  // The check fades in (a CSS transition), so wait for it rather than read it once.
+  await expect.poll(() => checkBg(0)).not.toBe(emptyBg);
+  expect(await checkBg(1)).toBe(emptyBg);
+  // Tab moves to the next card; Space checks that one instead.
+  await page.keyboard.press("Tab");
+  await expect(cards.nth(1)).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(cards.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(cards.nth(0)).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(() => checkBg(0)).toBe(emptyBg);
+  await expect.poll(() => checkBg(1)).not.toBe(emptyBg);
+  await shot(page, "w1-1194-pressed");
 });
 
-test("W1 stacks the two guitars on a narrow window", async ({ page }) => {
+// wiz1 follow-up: a player with a mouse who clicks "Set me up" must not see a
+// focus ring on Electric (it would read as "Electric is selected").
+test("W1 reached by a mouse click shows no focus ring on any card", async ({ page }) => {
+  await openShot(page, "firstrun-welcome", { width: 1194, height: 951 });
+  // A real pointer click (Playwright moves the mouse and presses it), not a scripted one.
+  await page.locator(".onboarding-welcome-actions .onboarding-btn-primary").click();
+  const cards = page.locator(".instrument-picker-card");
+  await expect(cards).toHaveCount(3);
+  await noneChecked(page);
+  await expect(page.locator(".instrument-picker-card:focus-visible")).toHaveCount(0);
+  // Let the card's transitions settle before reading its look.
+  await page.waitForTimeout(400);
+  const ring = (i: number) =>
+    cards.nth(i).evaluate((el) => {
+      const s = getComputedStyle(el);
+      return `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor} | ${s.boxShadow} | ${s.borderColor}`;
+    });
+  expect(await ring(0), "the first card looks like the others").toBe(await ring(1));
+  // No control in the dialog wears a ring, and the dialog itself draws none.
+  await expect(page.locator(".onboarding-overlay :is(button, a, input, select):focus-visible")).toHaveCount(0);
+  const dialogOutline = await page
+    .locator(".onboarding-card")
+    .evaluate((el) => getComputedStyle(el).outlineStyle);
+  expect(dialogOutline, "no ring round the dialog").toBe("none");
+  await shot(page, "w1-1194-mouse");
+  // Tab still reaches the first card, and then its keyboard ring is right.
+  await page.keyboard.press("Tab");
+  await expect(cards.nth(0)).toBeFocused();
+  await expect(page.locator(".instrument-picker-card:focus-visible")).toHaveCount(1);
+});
+
+test("W1 stacks the guitars and the bass on a narrow window, one size", async ({ page }) => {
   await openShot(page, "firstrun-instrument", { width: 420, height: 800 });
   const cards = page.locator(".instrument-picker-card");
-  const [a, b] = [await cards.nth(0).boundingBox(), await cards.nth(1).boundingBox()];
+  await expect(cards).toHaveCount(3);
+  const [a, b, c] = [await cards.nth(0).boundingBox(), await cards.nth(1).boundingBox(), await cards.nth(2).boundingBox()];
   expect(b!.y, "one under the other").toBeGreaterThan(a!.y + a!.height - 1);
+  expect(c!.y, "one under the other").toBeGreaterThan(b!.y + b!.height - 1);
+  expect(Math.abs(c!.width - a!.width), "the same width").toBeLessThan(1);
+  expect(Math.abs(c!.height - a!.height), "the same height").toBeLessThan(1);
+  await noneChecked(page);
+  await shot(page, "w1-420");
+});
+
+test("W1's three cards in one row at the narrow width the wizard is held to", async ({ page }) => {
+  await openShot(page, "firstrun-instrument", { width: 620, height: 780 });
+  const cards = page.locator(".instrument-picker-card");
+  await expect(cards).toHaveCount(3);
+  const boxes = await Promise.all([0, 1, 2].map((i) => cards.nth(i).boundingBox()));
+  for (const box of boxes) expect(Math.abs(box!.y - boxes[0]!.y), "one row").toBeLessThan(2);
+  for (let i = 0; i < 3; i++) {
+    const cut = await cards
+      .nth(i)
+      .locator(".instrument-picker-card-name")
+      .evaluate((el) => el.scrollWidth > el.clientWidth + 1);
+    expect(cut, `card ${i}'s name is cut`).toBe(false);
+  }
+  await noneChecked(page);
+  await shot(page, "w1-620");
 });
 
 test("the input step says the guitar is heard, with Next open", async ({ page }) => {

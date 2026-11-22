@@ -6,6 +6,9 @@ is left for a polish leg), `STATUS.md` (what was delivered), `plans/tasks/coach/
 decisions), `plans/tasks/coach/RULES-FOR-PROMPTS.md` (the rules every agent gets) and
 `~/yames-coach-design-out/OWNER-UPDATES.md` (binding, newest last: re-read it before each leg).
 
+**SESSION 9: read `plans/coach/HANDOFF-S8.md` first** ("LAST STATE", then "WHERE SESSION 8 STOPPED"):
+it is the current state and supersedes `HANDOFF-S7.md` and every table below.
+
 ## How this build runs
 
 - You orchestrate; you do not write app code. Coding legs: `Agent` with `model: "opus"`,

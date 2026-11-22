@@ -85,6 +85,8 @@ export interface Shot {
     myExercises?: unknown[];
     /** t2e: recipe keys added to today (`myExercises.today`, stamped with today's day). */
     chosenToday?: string[];
+    /** c5a1b: today's finisher, the starter jam with this index (`coach.finisher`, stamped with today's day). */
+    finisherJam?: number;
     /** Paths unsubscribed from (`session.unsubscribed`), on top of what the seed says. */
     unsubscribed?: string[];
     /** On a result, answer "Was this grade fair?" before the photograph. */
@@ -1934,6 +1936,51 @@ export const SHOTS: Shot[] = [
     settleMs: 300,
   },
   {
+    // c5a1b: the starter blues made today's finisher, a twenty-minute plan ending on it.
+    // c5a1bb (review M2): a first Session, whose plan ends with the band (the returning
+    // history's plan does not end with the band, and a finisher never replaces its end:
+    // that one is `today-finisher-noslot`).
+    id: "today-finisher",
+    suffix: "today-finisher",
+    window: "main",
+    session: { seed: "first", minutes: 20, stop: "today", finisherJam: 0 },
+    width: 1440,
+    height: 900,
+    settleMs: 300,
+  },
+  {
+    // c5a1bb (review M1): the same finisher on a fifteen-minute plan: Today says it comes at twenty.
+    // c5a1bc (review H1): a first Session, whose twenty-minute plan does end with the band, so the
+    // promise is true; the returning history's does not (`today-finisher-short-noslot`).
+    id: "today-finisher-short",
+    suffix: "today-finisher-short",
+    window: "main",
+    session: { seed: "first", minutes: 15, stop: "today", finisherJam: 0 },
+    width: 1440,
+    height: 900,
+    settleMs: 300,
+  },
+  {
+    // c5a1bc (review H1): fifteen minutes, and twenty would not end with the band either: no "choose 20".
+    id: "today-finisher-short-noslot",
+    suffix: "today-finisher-short-noslot",
+    window: "main",
+    session: { seed: "returning", minutes: 15, stop: "today", finisherJam: 0 },
+    width: 1440,
+    height: 900,
+    settleMs: 300,
+  },
+  {
+    // c5a1bb (review M2): twenty minutes whose plan does not end with the band: kept, and Today says so.
+    id: "today-finisher-noslot",
+    suffix: "today-finisher-noslot",
+    window: "main",
+    session: { seed: "returning", minutes: 20, stop: "today", finisherJam: 0 },
+    width: 1440,
+    height: 900,
+    settleMs: 300,
+  },
+  {
     id: "today-mine",
     suffix: "today-mine",
     window: "main",
@@ -2500,8 +2547,9 @@ for (const id of PHONE_LEARNING_SCENES) {
 // A key-moved Exercise's own how-to on a phone (card #79), measured by
 // `tests/layout/session-variant-text.spec.ts` (session-variant-e is in the list
 // above since the band's slider became thumb-sized, card #93). Today back after
-// a break on a phone: its header and line read together (hd1).
-for (const id of ["session-variant-runway", "step-line", "today-back", "today-mine", "paths-mine-today"]) {
+// a break on a phone: its header and line read together (hd1). Today's
+// finisher on a phone, with its "Remove from today" (fin1).
+for (const id of ["session-variant-runway", "step-line", "today-back", "today-mine", "paths-mine-today", "today-finisher"]) {
   const desktop = SHOTS.find((s) => s.id === id);
   if (desktop) SHOTS.push({ ...desktop, id: `phone-${id}`, suffix: `phone-${id}`, width: 360, height: 800 });
 }

@@ -2,10 +2,10 @@
  * Today: the front door. The Session is already built, every line says why it is
  * there, and one press starts it. Choosing minutes rebuilds it.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import { MAX_GRADED, PLAN_MINUTES } from "../../session/planner";
+import { FINISHER_MINUTES, MAX_GRADED, PLAN_MINUTES } from "../../session/planner";
 import type { PlanStep } from "../../session/planner";
 import { reasonLine } from "../../session/coachWords";
 import { FIRST_PATH_ID } from "../../session/packs";
@@ -28,6 +28,14 @@ import { canSwap } from "../../session/swap";
 import type { SwapChoice } from "../../session/swap";
 import { showsFocusPicker } from "../../session/focus";
 import { TodayFocusPicker } from "./TodayFocusPicker";
+import {
+  finisherRemovalNow,
+  forgetFinisherRemoval,
+  pressRemoveFinisher,
+  pressRemoveUndo,
+  removalShown,
+  subscribeFinisherRemoval,
+} from "./finisherRemove";
 import "../../styles/session.css";
 
 /** The staggered entrance the mocks give each block. */
@@ -117,6 +125,9 @@ function PlanRow({
   onStart,
   onSwap,
   swapOpen = false,
+  onRemove,
+  removeBusy = false,
+  startHeld = false,
 }: {
   step: PlanStep;
   index: number;
@@ -130,6 +141,12 @@ function PlanRow({
   /** Open this row's Swap menu, from its button. Absent: the row cannot be swapped. */
   onSwap?: (anchor: HTMLElement) => void;
   swapOpen?: boolean;
+  /** Today's finisher's row (fin1): "Remove from today", its own press beside the row. Absent: no such button. */
+  onRemove?: () => void;
+  /** The press is with the store: the button waits. */
+  removeBusy?: boolean;
+  /** The plan is still settling (pol4: the added exercises being built): the row's Start waits. */
+  startHeld?: boolean;
 }) {
   const { t } = useTranslation();
   const pathTitle = showPath ? pathTitleOf(step, paths) : null;
@@ -205,14 +222,39 @@ function PlanRow({
       />
     </span>
   ) : null;
+  // fin1: the finisher's "Remove from today", in the same cell Swap uses. It
+  // takes the finisher off today's plan; the jam itself stays where it is.
+  const remove = onRemove ? (
+    <span className="session-plan-swapcell">
+      <button
+        type="button"
+        className="session-swap-btn session-remove-btn"
+        aria-label={t("session.today.finisherRemoveLabel", { jam: step.kind === "jam" && step.title ? step.title : stepTitle(step, t) })}
+        disabled={removeBusy}
+        data-testid={`today-finisher-remove-${index}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (e.detail > 1) return;
+          onRemove();
+        }}
+        onKeyDown={(e) => e.stopPropagation()}
+      >
+        <span className="session-swap-btn-word" aria-hidden="true">
+          {t("session.today.finisherRemove")}
+        </span>
+      </button>
+    </span>
+  ) : null;
+  const side = swap ?? remove;
   if (onStart) {
     return (
-      <li ref={rowRef} className="session-plan-row" data-swap={swap ? "" : undefined}>
+      <li ref={rowRef} className="session-plan-row" data-swap={side ? "" : undefined}>
         <button
           type="button"
           className="session-plan-item session-plan-swap session-plan-go"
           {...look}
           onClick={onStart}
+          disabled={removeBusy || startHeld}
           aria-label={t("session.today.startHereLabel", { n: index + 1, title: stepTitle(step, t) })}
           data-testid={`today-row-${index}`}
         >
@@ -221,7 +263,7 @@ function PlanRow({
             {t("session.today.startHere")}
           </span>
         </button>
-        {swap}
+        {side}
       </li>
     );
   }
@@ -361,6 +403,50 @@ export function TodayView({
     [swapOptionsAt, swapIndex],
   );
 
+  // fin1: "Remove from today" for today's finisher. Only outside a Session (the
+  // run idle, as `make_finisher` is held by `outsideSession`), only for the
+  // finisher the runner hands the planner (today's, its jam in the library).
+  const finisher = session.finisherToday ?? null;
+  const removal = useSyncExternalStore(subscribeFinisherRemoval, finisherRemovalNow, finisherRemovalNow);
+  const removeHeld = runPhase !== "idle";
+  // Review M1: the run's phase as last drawn, read at the press (as the coach's host reads `sessionActive`).
+  const phaseNow = useRef(runPhase);
+  phaseNow.current = runPhase;
+  // Review L4: the pressed button goes with its row; focus goes to the receipt's Undo.
+  const pressedEl = useRef<Element | null>(null);
+  const undoRef = useRef<HTMLButtonElement>(null);
+  const todayNow = actions.todayNow;
+  const removeFinisher = useCallback(() => {
+    if (!finisher || removeHeld) return;
+    pressedEl.current = document.activeElement;
+    void pressRemoveFinisher(finisher, typeof todayNow === "function" ? todayNow() : Date.now(), Date.now, () => phaseNow.current !== "idle");
+  }, [finisher, removeHeld, todayNow]);
+  // Review L1: leaving Today leaves the receipt behind (a save in flight goes on).
+  useEffect(() => () => forgetFinisherRemoval(), []);
+  const removalState = removal?.state;
+  useEffect(() => {
+    if (removalState === "settling" || !pressedEl.current) return;
+    const at = document.activeElement;
+    if (removalState === "live" && (!at || at === document.body || at === pressedEl.current)) undoRef.current?.focus();
+    pressedEl.current = null;
+  }, [removalState]);
+  // Re-drawn once when the receipt's time is up.
+  const [, setRemovalTick] = useState(0);
+  const removalUntil = removal && removal.state !== "settling" ? removal.until : null;
+  useEffect(() => {
+    if (removalUntil === null) return;
+    const left = removalUntil - Date.now();
+    if (left <= 0) return;
+    const timer = setTimeout(() => setRemovalTick((n) => n + 1), left + 20);
+    return () => clearTimeout(timer);
+  }, [removalUntil]);
+  const removalSaid = removeHeld ? null : removalShown(removal, Date.now());
+  const removeBusy = removal?.state === "settling";
+  // pol4 (t2e L6): the exercises added to today are still being built; Start waits, and the line below says so.
+  const chosenPending = session.chosenPending === true;
+  const isFinisherRow = (step: PlanStep) =>
+    !!finisher && step.kind === "jam" && "jamId" in step && step.jamId === finisher.jamId;
+
   return (
     <div className="session-page session-today-page" data-testid="today" data-neck3d={neck3d}>
       <div className="session-today" data-steps={steps.length}>
@@ -425,7 +511,7 @@ export function TodayView({
               className="session-big session-today-start session-rise"
               style={rise(3)}
               onClick={actions.startToday}
-              disabled={steps.length === 0}
+              disabled={steps.length === 0 || removeBusy || chosenPending}
               data-testid="today-start"
               data-tour="today-start"
             >
@@ -489,6 +575,9 @@ export function TodayView({
                       : undefined
                   }
                   swapOpen={swapAt?.index === i}
+                  onRemove={!removeHeld && isFinisherRow(step) ? removeFinisher : undefined}
+                  removeBusy={removeBusy}
+                  startHeld={chosenPending}
                 />
               ))}
             </ol>
@@ -511,7 +600,10 @@ export function TodayView({
             </div>
           )}
           {/* What the player added to today and is not in the plan, said, never dropped in silence (t2e). */}
-          {((plan.chosenLeftOut ?? 0) > 0 || session.chosenUnbuilt > 0) && (
+          {((plan.chosenLeftOut ?? 0) > 0 ||
+            session.chosenUnbuilt > 0 ||
+            (plan.chosenReviewsMoved ?? 0) > 0 ||
+            chosenPending) && (
             <div className="session-footnote" data-testid="today-chosen-left-out">
               {(plan.chosenLeftOut ?? 0) > 0 && (
                 <span className="session-why">
@@ -527,6 +619,68 @@ export function TodayView({
               )}
               {session.chosenUnbuilt > 0 && (
                 <span className="session-why">{t("session.today.chosenUnbuilt", { count: session.chosenUnbuilt })}</span>
+              )}
+              {/* pol4 (t2e L2): a due review that made room for them is said, never dropped in silence. */}
+              {(plan.chosenReviewsMoved ?? 0) > 0 && (
+                <span className="session-why" data-testid="today-reviews-moved">
+                  {t("session.today.chosenReviewsMoved", { count: plan.chosenReviewsMoved })}
+                </span>
+              )}
+              {/* pol4 (t2e L6): Start waits while they are built, and says why. */}
+              {chosenPending && (
+                <span className="session-why" data-testid="today-chosen-building">
+                  {t("session.today.chosenBuilding")}
+                </span>
+              )}
+            </div>
+          )}
+          {/* Today's finisher when this plan does not play it, and when it would (c5a1bb, review M1 / M2). */}
+          {plan.finisherLeftOut && steps.length > 0 && (
+            <div className="session-footnote" data-testid="today-finisher-left-out">
+              <span className="session-why">
+                {plan.finisherLeftOut.why === "minutes"
+                  ? t("session.today.finisherShort", { jam: plan.finisherLeftOut.jam, slot: FINISHER_MINUTES })
+                  : t("session.today.finisherNoSlot", { jam: plan.finisherLeftOut.jam })}
+              </span>
+              {/* fin1: stored but with no place in this plan, it is taken off here, beside the line that says so. */}
+              {finisher && !removeHeld && (
+                <button
+                  type="button"
+                  className="session-link session-finisher-remove"
+                  aria-label={t("session.today.finisherRemoveLabel", { jam: plan.finisherLeftOut.jam })}
+                  disabled={removeBusy}
+                  onClick={(e) => {
+                    if (e.detail > 1) return;
+                    removeFinisher();
+                  }}
+                  data-testid="today-finisher-remove-note"
+                >
+                  {t("session.today.finisherRemove")}
+                </button>
+              )}
+            </div>
+          )}
+          {/* fin1: what "Remove from today" did, with Undo for its time; the jam itself is not touched. */}
+          {removalSaid && (
+            <div className="session-footnote session-finisher-removed" role="status" data-testid="today-finisher-removed">
+              <span className="session-why">
+                {removalSaid.kind === "receipt"
+                  ? t("session.today.finisherRemoved", { jam: removalSaid.title })
+                  : t(removalSaid.said.key, removalSaid.said.values)}
+              </span>
+              {removalSaid.kind === "receipt" && removalSaid.undo && (
+                <button
+                  ref={undoRef}
+                  type="button"
+                  className="session-link"
+                  onClick={(e) => {
+                    if (e.detail > 1) return;
+                    void pressRemoveUndo();
+                  }}
+                  data-testid="today-finisher-remove-undo"
+                >
+                  {t("coachTools.undo.generic")}
+                </button>
               )}
             </div>
           )}

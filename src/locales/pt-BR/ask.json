@@ -30,18 +30,18 @@
     },
     "empty": {
       "title": "O que você quer saber?",
-      "model": "Pergunte sobre esta tela, suas tomadas ou suas trilhas: o app responde a partir do que mediu, das suas trilhas e da sua própria ajuda. O que isso não responde, o modelo neste computador responde com as próprias palavras, como conselho geral.",
-      "loading": "Pergunte sobre esta tela, suas tomadas ou suas trilhas: o app responde agora, a partir do que mediu, das suas trilhas e da sua própria ajuda. O modelo que você escolheu está se preparando; quando estiver pronto, ele acrescenta conselho geral com as próprias palavras, marcado como tal."
+      "model": "Pergunte sobre esta tela, suas tomadas ou suas trilhas: o app responde a partir do que mediu, das suas trilhas e da sua própria ajuda. Numa pergunta geral sobre tocar ou praticar, o modelo Studio neste computador pode acrescentar conselho com as próprias palavras, marcado como conselho geral.",
+      "loading": "Pergunte sobre esta tela, suas tomadas ou suas trilhas: o app responde agora, a partir do que mediu, das suas trilhas e da sua própria ajuda. O modelo Studio que você escolheu está se preparando; quando estiver pronto, ele pode acrescentar conselho geral com as próprias palavras, marcado como tal."
     },
     "reply": {
-      "gettingReady": "O modelo ainda está se preparando. Pergunte de novo em instantes.",
-      "nothing": "Nenhuma resposta voltou desta vez."
+      "gettingReady": "O modelo ainda está se preparando. Pergunte de novo em instantes."
     },
     "model": {
       "plain": "Não tenho uma resposta pronta para isso nas suas tomadas ou trilhas.",
       "working": "Procurando mais…",
       "stop": "Parar",
-      "reading": "Como entendi sua pergunta. Nada acontece até você pressionar."
+      "reading": "Como entendi sua pergunta. Nada acontece até você pressionar.",
+      "pain": "Pare, descanse e procure alguém que possa examinar isso."
     },
     "footer": {
       "choice": "Respostas das suas tomadas e trilhas, com ajuda do modelo neste computador. Nada sai dele."

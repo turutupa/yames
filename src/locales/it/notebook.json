@@ -112,11 +112,12 @@
       "lineDrums": "Il tuo promemoria: batteria alle {{time}}.",
       "linePiano": "Il tuo promemoria: pianoforte alle {{time}}.",
       "instrument": {
-        "ask": "Chitarra o basso?",
-        "guitar": "Chitarra",
-        "bass": "Basso",
-        "savedGuitar": "Salvato: chitarra. Gli strumenti continuano ad ascoltare una chitarra elettrica, come prima; il tuo promemoria e il coach ora la nominano.",
-        "savedBass": "Salvato: basso. Gli strumenti ascoltano un basso; il coach, il tuo promemoria, le corde e la band di Jam e le demo della sessione si adattano. I Percorsi restano scritti per chitarra, e Oggi e Percorsi lo segnalano."
+        "savedElectric": "Salvato: chitarra elettrica. Gli strumenti continuano ad ascoltare una chitarra elettrica, come prima; il tuo promemoria e il coach ora la nominano.",
+        "savedAcoustic": "Salvato: chitarra acustica. Gli strumenti ora ascoltano una chitarra acustica e le demo della sessione ne suonano una; il tuo promemoria e il coach la nominano.",
+        "savedBass": "Salvato: basso. Gli strumenti ascoltano un basso; il coach, il tuo promemoria, le corde e la band di Jam e le demo della sessione si adattano. I Percorsi restano scritti per chitarra, e Oggi e Percorsi lo segnalano.",
+        "notNow": "Non ora",
+        "notNowHidden": "Qui non viene chiesto per sette giorni, poi ancora una volta. Impostazioni → Coach di pratica → Promemoria di pratica lo chiede anche.",
+        "notNowForGood": "Qui non viene più chiesto. Impostazioni → Coach di pratica → Promemoria di pratica lo chiede ancora."
       }
     }
   }

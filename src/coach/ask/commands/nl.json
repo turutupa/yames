@@ -210,5 +210,17 @@
       "es": "Eb",
       "as": "Ab"
     }
+  },
+  "finisher": {
+    "this": [
+      "maak van deze jam mijn afsluiter", "maak van deze jam de afsluiter", "maak van deze jam de afsluiter van vandaag", "maak van deze jam mijn afsluiter van vandaag",
+      "maak van dit mijn afsluiter", "maak van dit de afsluiter", "maak deze jam mijn afsluiter", "maak deze jam de afsluiter",
+      "gebruik deze jam voor de afsluiter", "gebruik dit voor de afsluiter", "sluit af met deze jam", "sluit vandaag af met deze jam",
+      "eindig met deze jam", "eindig met dit", "sluit af met dit"
+    ],
+    "named": [
+      "maak van # mijn afsluiter", "maak van # de afsluiter", "maak van # de afsluiter van vandaag", "maak # mijn afsluiter",
+      "gebruik # voor de afsluiter", "sluit af met de jam #", "sluit vandaag af met de jam #", "eindig met de jam #"
+    ]
   }
 }

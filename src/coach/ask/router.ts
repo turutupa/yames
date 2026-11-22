@@ -182,6 +182,8 @@ type Compiled = {
   noSpaces: boolean;
   verbFinal: boolean;
   places: { bar: readonly Place[]; step: readonly Place[] };
+  /** `vagueThings`: "music", "something": a play verb's object that names no exercise. */
+  vague: Phrases;
   verbs: Array<{ id: VerbId; words: Toks }>;
   screens: Array<{ id: string; words: Toks }>;
   sections: Array<{ id: string; words: Toks }>;
@@ -208,6 +210,8 @@ type Compiled = {
   fillers: Phrases;
   /** `make_exercise`'s recipe words (leg t2c), or null: the language types no recipe. */
   recipe: CompiledRecipe | null;
+  /** `make_finisher`'s whole lines (leg c5a1b): the jam on screen, and a jam by name (`#`). */
+  finisher: { this: Phrases; named: readonly Place[] };
 };
 
 type CompiledRecipe = {
@@ -329,6 +333,7 @@ function compile(table: CommandTable): Compiled {
     noSpaces: ns,
     verbFinal: table.verbFinal === true && !ns,
     places: { bar: places(table.ordinalPlaces?.bar), step: places(table.ordinalPlaces?.step) },
+    vague: phrases(table.vagueThings),
     verbs: entries(table.verbs),
     screens: entries(table.screens),
     sections: entries(table.sections),
@@ -368,6 +373,7 @@ function compile(table: CommandTable): Compiled {
           barPlace: places(table.recipe.barPlace),
         }
       : null,
+    finisher: { this: phrases(table.finisher?.this), named: places(table.finisher?.named) },
   };
   compiledTables.set(table, compiled);
   return compiled;
@@ -714,14 +720,60 @@ function barRange(t: Toks, c: Compiled): { from: number; to?: number } | null {
     const rest = after(q.slice(1), c.units.bar);
     return rest && rest.length === 0 ? { from: ordinal } : null;
   }
-  q = skip(q, c.units.bar);
-  const from = num(q[0]);
-  if (from === null || from < 1) return null;
-  if (q.length === 1) return { from };
-  const tail = after(q.slice(1), c.connectors.to);
-  const to = tail && tail.length === 1 ? num(tail[0]) : null;
-  if (to === null || to < from) return null;
-  return { from, to };
+  const plain = (() => {
+    const r = skip(q, c.units.bar);
+    const from = num(r[0]);
+    if (from === null || from < 1) return null;
+    if (r.length === 1) return { from };
+    const tail = after(r.slice(1), c.connectors.to);
+    const to = tail && tail.length === 1 ? num(tail[0]) : null;
+    if (to === null || to < from) return null;
+    return { from, to };
+  })();
+  return plain ?? placedRange(q, c);
+}
+
+/**
+ * A range whose ends are written as places or as counts with their unit (pol3c, review rules1d L3):
+ * ja "3小節から4小節" / "第3小節から第4小節", zh "第3小节到第4小节" / "第3到4小节". Only as a range,
+ * both ends present: a lone "3小節" is a count of bars, never bar 3.
+ */
+function placedRange(q: Toks, c: Compiled): { from: number; to: number } | null {
+  // One end: a place ("第3小节"), or a number with the unit after it ("3小節").
+  // The first end may be a bare number when the second carries the unit ("3から4小節まで").
+  const end = (t: Toks, bare: boolean): { n: number; rest: Toks } | null => {
+    const place = placeAt(t, c.places.bar);
+    if (place && place.start === 0) return { n: place.n, rest: t.slice(place.end) };
+    const n = num(t[0]);
+    if (n === null || n < 1) return null;
+    const rest = after(t.slice(1), c.units.bar);
+    return rest ? { n, rest } : bare ? { n, rest: t.slice(1) } : null;
+  };
+  const range = (from: number, to: number) => (to >= from ? { from, to } : null);
+  // Bare only without spaces: English "loop 3 to 4 bars" stays unread (a count or a place? not ours to guess).
+  const first = end(q, c.noSpaces);
+  if (first) {
+    const tail = after(first.rest, c.connectors.to);
+    const second = tail ? end(tail, false) : null;
+    // "…から…まで": a closing "to" word after the second end, and nothing else. The verb's trailing
+    // fillers may have taken its end already ("まで" → "ま": "で" is a filler).
+    const closing = (r: Toks) =>
+      r.length === 0 ||
+      c.connectors.to.some((w) => startsWith(w, r) && (w.length === r.length || c.fillers.some((f) => equals(w.slice(r.length), f))));
+    const closed = second !== null && closing(second.rest);
+    return second && closed ? range(first.n, second.n) : null;
+  }
+  // "第3到4小节": a place's two halves around the range.
+  for (const p of c.places.bar) {
+    if (p.pre.length === 0 || p.post.length === 0 || !startsWith(q, p.pre, 0)) continue;
+    const from = num(q[p.pre.length]);
+    const tail = from === null ? null : after(q.slice(p.pre.length + 1), c.connectors.to);
+    const to = tail ? num(tail[0]) : null;
+    if (from === null || from < 1 || to === null || !tail || tail.length !== 1 + p.post.length) continue;
+    if (!endsWith(tail, p.post)) continue;
+    return range(from, to);
+  }
+  return null;
 }
 
 /** "step 7", "step 7 of alternate picking", "alternate picking step 7": a Step, and its Path's words. */
@@ -950,6 +1002,8 @@ function parseVerb(id: VerbId, rest: Toks, c: Compiled, f: CommandFacts, ordinal
       if (session !== null && session.length === 0) return [call("start_today")];
       if (at !== null) return [call("start_today", { at })];
       if (session !== null) return null;
+      // "play some music", "play something": names no exercise, so nothing (pol3c, pol2 item 15).
+      if (c.vague.some((p) => equals(q, p))) return null;
       // "play outside picking", "play outside picking at 80".
       const exercise = skip(q, c.nouns.exercise);
       const atIndex = exercise.findIndex((_tok, k) => c.connectors.at.some((p) => startsWith(exercise, p, k)) && num(exercise[k + 1]) !== null);
@@ -1053,6 +1107,32 @@ function parseVerb(id: VerbId, rest: Toks, c: Compiled, f: CommandFacts, ordinal
       return made ? [made] : null;
     }
   }
+}
+
+// ---------------------------------------------------------------------------
+// "Make this my finisher" (leg c5a1b)
+// ---------------------------------------------------------------------------
+
+/**
+ * A whole line from the table's `finisher` group: one of its `this` lines (the
+ * jam on screen), or a `named` line with a jam's name where its `#` is (the
+ * jam noun and the fillers around the name taken off). Anything else: null.
+ */
+function finisherCall(t: Toks, c: Compiled): ToolCall | null {
+  const f = c.finisher;
+  if (f.this.some((p) => equals(t, p))) return call("make_finisher", {});
+  for (const place of f.named) {
+    if (t.length <= place.pre.length + place.post.length) continue;
+    // A name at either end of the line: an empty side always fits.
+    if (place.pre.length > 0 && !startsWith(t, place.pre)) continue;
+    if (place.post.length > 0 && !endsWith(t, place.post)) continue;
+    let named = skip(t.slice(place.pre.length, t.length - place.post.length), c.fillers);
+    named = skip(named, c.nouns.jam);
+    named = before(named, c.nouns.jam) ?? named;
+    const jam = query(named, c);
+    if (jam) return call("make_finisher", { jam });
+  }
+  return null;
 }
 
 // ---------------------------------------------------------------------------
@@ -1177,8 +1257,12 @@ function recipeAs(
       for (let back = before(lead, c.fillers); back; back = before(lead, c.fillers)) lead = back;
       if (r.barFrom.some((p) => endsWith(lead, p)) || ordinals.has(q[0])) return null;
       // One bar is the exception to the table's ordinal place: de "1 takt" is the count form for one, and
-      // only for one (review t2dc, L1).
-      if ((bars !== 1 && placeAt(q, c.places.bar)?.start === 0) || placeAt(q, r.barPlace)?.start === 0) return null;
+      // only for one (review t2dc, L1). Only where the place IS the count's words: ja "1小節目" and ko
+      // "1마디째" go on past the unit, and stay a place by this rule, not by an unknown leftover (pol3c,
+      // review pol3a L4).
+      const place = placeAt(q, c.places.bar);
+      const countForm = place !== null && place.end === q.length - barsRest.length;
+      if ((place?.start === 0 && (bars !== 1 || !countForm)) || placeAt(q, r.barPlace)?.start === 0) return null;
       exerciseWord = true;
       q = barsRest;
       continue;
@@ -1422,6 +1506,9 @@ export function routeCommand(text: string, table: CommandTable, facts: CommandFa
   const never = neverItem(t, c);
   if (never === "about") return NONE;
   if (never) return { kind: "yours", item: never };
+  // "make this my finisher" (leg c5a1b): a whole line of its own, before the verbs ("make" leads a recipe).
+  const finisher = finisherCall(t, c);
+  if (finisher) return settle([finisher], facts);
   // "a bit faster": a filler may come before the verb.
   const verb = verbAt(t, c) ?? verbAt(skip(t, c.fillers), c);
   if (verb) return pressNamedGo(settle(parseVerb(verb.id, verb.rest, c, facts, typed.ordinals), facts), c);

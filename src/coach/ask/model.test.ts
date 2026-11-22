@@ -6,7 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CoachAskOutcome } from "../../ipc";
 import { mockInvoke, setInvokeResponse } from "../../test/mocks";
-import { estimateTokens } from "../context";
+import { estimateTokens, type CoachContext } from "../context";
 import {
   ASK_CHOICE_OUTPUT_TOKENS,
   ASK_CONTEXT_TOKENS,
@@ -14,19 +14,29 @@ import {
   ASK_EXCHANGE_TOKENS,
   ASK_PREFIX_TOKENS,
   MODEL_LANGS,
+  PROSE_MODELS,
   __resetModelForTests,
+  __setProseEnabledForTests,
   askChoicePrefix,
   askModelChoice,
   asksUseModel,
+  choiceFactsFrom,
   choiceMedianMs,
   choiceRequest,
   exchangeLine,
   fitContext,
   modelLangOn,
   noteChoiceTime,
+  noteProseBackend,
+  noteProseTime,
+  proseEnabled,
+  proseOffered,
+  proseRequest,
+  proseUsesModel,
   readChoice,
   type GateCaps,
 } from "./model";
+import { PROSE_GRAMMAR } from "./proseGrammar";
 import type { ChoiceFacts } from "./choicePrompt";
 
 beforeEach(() => __resetModelForTests());
@@ -53,8 +63,29 @@ describe("the switch", () => {
   });
 });
 
+describe("choiceFactsFrom (leg pg1): what the runner reads, said", () => {
+  const ctx = (over: Record<string, unknown>) => ({ screen: "jam", grading: "on", ...over }) as unknown as CoachContext;
+  const here = { view: "jam", possible: { make_finisher: true } };
+  const jam = { jam: { id: "j1", name: "Funk 90", bpm: 90 } };
+
+  it("the saved jam on the Jam screen, none for a draft or nothing open, no line off Jam and Today", () => {
+    expect(choiceFactsFrom(ctx({ jam }), here, { jams: ["Funk 90"], jamIds: ["j1"] }).jamLoaded).toBe("Funk 90");
+    expect(choiceFactsFrom(ctx({ jam }), here, { jams: [], jamIds: [] }).jamLoaded).toBeNull();
+    expect(choiceFactsFrom(ctx({}), here).jamLoaded).toBeNull();
+    expect(choiceFactsFrom(ctx({ screen: "today" }), { ...here, view: "today" }).jamLoaded).toBeNull();
+    expect("jamLoaded" in choiceFactsFrom(ctx({ screen: "beat" }), { ...here, view: "beat" })).toBe(false);
+  });
+
+  it("an ungraded run reads as grading off (the Take cards turn it away alike); the named lines ride along", () => {
+    const run = { phase: "result", ungraded: "noMic" };
+    expect(choiceFactsFrom(ctx({ screen: "session", run }), here).grading).toBe("off");
+    expect(choiceFactsFrom(ctx({ screen: "session", run: { phase: "result", ungraded: null } }), here).grading).toBe("on");
+    expect(choiceFactsFrom(ctx({}), here, { named: { namedExercises: ["A", "B"] } }).namedExercises).toEqual(["A", "B"]);
+  });
+});
+
 describe("the budgets (DESIGN 5.5)", () => {
-  it("prefix within CHOICE_PREFIX_TOKENS (1100 since the choice prompt's fixes), byte-identical turn to turn; output 48; deadline 8 s", () => {
+  it("prefix within CHOICE_PREFIX_TOKENS (1150 + 300 since leg c3c), byte-identical turn to turn; output 48; deadline 8 s", () => {
     const a = choiceRequest("slower please", FACTS, 1);
     const b = choiceRequest("what is a clean tempo", { ...FACTS, screen: "today" }, 2, "slower please");
     expect(a.prefix).toBe(b.prefix);
@@ -198,5 +229,52 @@ describe("askModelChoice, against the typed mock", () => {
     }
     expect(warn).toHaveBeenCalledTimes(1);
     warn.mockRestore();
+  });
+});
+
+describe("prose as shipped (c3ce): off for every model", () => {
+  const GPU: GateCaps = { modelResident: true, backend: "vulkan" };
+  it("the table names Studio only; with no model loaded neither gate says yes anywhere", () => {
+    // c3ce round 3: Studio's entry ships false until a third fresh reader's TURN ON.
+    expect(PROSE_MODELS).toEqual({ standard: false, full: false });
+    expect(proseEnabled("full")).toBe(false);
+    expect(proseEnabled("standard")).toBe(false);
+    expect(proseEnabled(null)).toBe(false);
+    expect(proseEnabled()).toBe(false);
+    noteProseBackend("vulkan");
+    for (const lang of ["en", "en-GB", "de"]) {
+      expect(proseUsesModel(GPU, "standard", lang, false)).toBe(false);
+      expect(proseUsesModel(GPU, "full", lang, false, { medianMs: 100 })).toBe(false);
+      expect(proseOffered(lang)).toBe(false);
+    }
+  });
+});
+
+describe("the prose gate (c3cb), with prose switched on for the test", () => {
+  const GPU: GateCaps = { modelResident: true, backend: "vulkan" };
+  beforeEach(() => __setProseEnabledForTests(true));
+  it("English, a model resident, not Off", () => {
+    expect(proseUsesModel(GPU, "standard", "en", false)).toBe(true);
+    expect(proseUsesModel(GPU, "off", "en", false)).toBe(false);
+    expect(proseUsesModel(GPU, "standard", "de", false)).toBe(false);
+  });
+  it("never on a CPU build (review M3c)", () => {
+    expect(proseUsesModel({ modelResident: true, backend: "cpu" }, "standard", "en", false)).toBe(false);
+    noteProseBackend("cpu");
+    expect(proseOffered("en")).toBe(false);
+    noteProseBackend("vulkan");
+    expect(proseOffered("en")).toBe(true);
+    expect(proseOffered("de")).toBe(false);
+  });
+  it("one slow call does not turn prose off; the median of three does (review L4)", () => {
+    noteProseTime(ASK_DEADLINE_MS + 1);
+    expect(proseUsesModel(GPU, "standard", "en", false)).toBe(true);
+    noteProseTime(ASK_DEADLINE_MS + 1);
+    noteProseTime(900);
+    expect(proseUsesModel(GPU, "standard", "en", false)).toBe(false);
+    expect(proseOffered("en")).toBe(false);
+  });
+  it("the request carries the prose grammar", () => {
+    expect(proseRequest("how do I relax", null, 7, 5000).grammar).toBe(PROSE_GRAMMAR);
   });
 });

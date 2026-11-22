@@ -216,6 +216,122 @@ fn pinned_for_tier(tier: &str) -> Option<&'static BrainArtifact> {
     BRAIN_ARTIFACTS.iter().find(|a| a.tier == tier)
 }
 
+// ---------------------------------------------------------------------------
+// The router (leg c3d3a): a third local option, not offered yet
+// ---------------------------------------------------------------------------
+
+/// The router's tier id, for `load_coach_model`. Not a brain tier: it is not
+/// in `BRAIN_TIERS`, and its file lives in `models/router/`, outside the
+/// brain store, so the store's adoption, its size classification and its
+/// Remove never see it.
+pub const ROUTER_TIER: &str = "router";
+
+/// Whether this build offers the router at all. **`false`**: no trained
+/// file is pinned yet, so nothing lists it, downloads it or loads it from
+/// the models folder. Only a debug build's development override
+/// (`dev_router`) loads one. Turned on only together with a complete
+/// `ROUTER_ARTIFACT` (a test holds the two together).
+pub const ROUTER_OFFERED: bool = false;
+
+/// Whether the router's file has its SHA-256 checked against
+/// `ROUTER_ARTIFACT` before it can be loaded (review L2): through the
+/// existing download path's check, as the stock tiers'. **`false`**: no such
+/// check exists yet (c3d3b's first item). Set true only by the change that
+/// adds it; `ROUTER_OFFERED` cannot be true while this is false (a test).
+pub const ROUTER_SHA256_CHECKED_BEFORE_LOAD: bool = false;
+
+/// The router's download pin, as the stock tiers' (`BRAIN_ARTIFACTS`), plus
+/// the tool catalogue version it learnt. Kept beside that array, not in it:
+/// every iterator over the array classifies stock weights by their size,
+/// adopts older brains and pins the stock downloads.
+#[derive(Debug, Clone, Copy)]
+pub struct RouterArtifact {
+    pub artifact: BrainArtifact,
+    /// `routerCatalogueVersion()` (`src/coach/ask/router.ts`) of the prompt
+    /// and grammar it was trained on. A router whose version is not the
+    /// app's is never asked (`coach::model_may`).
+    pub catalogue_version: &'static str,
+}
+
+/// No file yet: a GitHub Release asset on the project's own repository will
+/// carry it (the owner confirms before the first upload). Empty hash, size
+/// and version until then; `ROUTER_OFFERED` stays false while they are.
+pub const ROUTER_ARTIFACT: RouterArtifact = RouterArtifact {
+    artifact: BrainArtifact {
+        tier: ROUTER_TIER,
+        url: "https://github.com/turutupa/yames/releases/download/router-v1/yames-router-0.6b-q8_0.gguf",
+        bytes: 0,
+        sha256: None,
+    },
+    catalogue_version: "",
+};
+
+/// A router file to load, and the catalogue version it learnt.
+pub struct RouterOnDisk {
+    pub dir: PathBuf,
+    pub model: PathBuf,
+    pub catalogue: String,
+}
+
+/// The development override's two variables. Read only by a debug build.
+pub const DEV_ROUTER_GGUF: &str = "YAMES_DEV_ROUTER_GGUF";
+pub const DEV_ROUTER_CATALOGUE: &str = "YAMES_DEV_ROUTER_CATALOGUE";
+/// The version a development file has when nobody stated one: no app
+/// request carries it, so it loads but Ask never asks it.
+pub const DEV_ROUTER_UNSTATED: &str = "dev";
+
+/// The development override, pure: a debug build given a GGUF path (and,
+/// optionally, the version it learnt) loads that file as the router. A
+/// release build ignores both, whatever they say.
+pub fn dev_router_from(
+    debug_build: bool,
+    gguf: Option<String>,
+    catalogue: Option<String>,
+) -> Option<RouterOnDisk> {
+    if !debug_build {
+        return None;
+    }
+    let gguf = gguf.filter(|g| !g.trim().is_empty())?;
+    let model = PathBuf::from(gguf.trim());
+    let dir = model.parent().map(Path::to_path_buf).unwrap_or_default();
+    let catalogue = catalogue
+        .map(|c| c.trim().to_string())
+        .filter(|c| !c.is_empty())
+        .unwrap_or_else(|| DEV_ROUTER_UNSTATED.to_string());
+    Some(RouterOnDisk { dir, model, catalogue })
+}
+
+/// The router to load, if any: the debug build's override, else (only once
+/// `ROUTER_OFFERED`) the downloaded file in `models/router/`.
+pub fn locate_router(app: &AppHandle) -> Result<Option<RouterOnDisk>, String> {
+    let dev = dev_router_from(
+        cfg!(debug_assertions),
+        std::env::var(DEV_ROUTER_GGUF).ok(),
+        std::env::var(DEV_ROUTER_CATALOGUE).ok(),
+    );
+    if dev.is_some() {
+        return Ok(dev);
+    }
+    // Not offered, or offered with no checksum check before a load (review
+    // L2): nothing is loaded from the models folder.
+    if !ROUTER_OFFERED || !ROUTER_SHA256_CHECKED_BEFORE_LOAD {
+        return Ok(None);
+    }
+    let dir = models_dir(app)?.join(ROUTER_TIER);
+    let model = dir.join("model.bin");
+    // Only the pinned file, whole: a part, a stray or another build's file
+    // of another size is not the router this build learnt to trust.
+    let pinned = ROUTER_ARTIFACT.artifact.bytes;
+    if std::fs::metadata(&model).map(|m| !m.is_file() || m.len() != pinned).unwrap_or(true) {
+        return Ok(None);
+    }
+    Ok(Some(RouterOnDisk {
+        dir,
+        model,
+        catalogue: ROUTER_ARTIFACT.catalogue_version.to_string(),
+    }))
+}
+
 /// Classify a download URL into a brain family.
 ///
 /// The URL is the only thing the backend knows about *what* it is being
@@ -2781,6 +2897,60 @@ fn install_piper_engine(
 // ---------------------------------------------------------------------------
 // Brain family / marker tests (T04)
 // ---------------------------------------------------------------------------
+
+#[cfg(test)]
+mod router_tests {
+    use super::*;
+
+    #[test]
+    fn the_router_is_offered_only_with_a_complete_pin() {
+        let a = &ROUTER_ARTIFACT;
+        if ROUTER_OFFERED {
+            assert!(a.artifact.bytes > 0, "an offered router needs its size");
+            assert!(
+                a.artifact.sha256.is_some_and(|h| h.len() == 64),
+                "an offered router needs its SHA-256"
+            );
+            assert!(!a.catalogue_version.is_empty(), "an offered router needs the version it learnt");
+            assert!(
+                ROUTER_SHA256_CHECKED_BEFORE_LOAD,
+                "an offered router needs its SHA-256 checked before any load (review L2)"
+            );
+        }
+        // The placeholder pin can never be offered.
+        let placeholder = a.artifact.bytes == 0 || a.artifact.sha256.is_none() || a.catalogue_version.is_empty();
+        assert!(!(ROUTER_OFFERED && placeholder));
+        assert!(!ROUTER_OFFERED || ROUTER_SHA256_CHECKED_BEFORE_LOAD);
+        assert_eq!(a.artifact.tier, ROUTER_TIER);
+        assert!(a.artifact.url.starts_with("https://github.com/turutupa/yames/releases/download/"));
+    }
+
+    #[test]
+    fn the_router_is_not_a_brain_tier_and_is_never_downloaded_as_one() {
+        assert!(!is_brain_tier(ROUTER_TIER));
+        assert!(BRAIN_ARTIFACTS.iter().all(|a| a.tier != ROUTER_TIER && a.url != ROUTER_ARTIFACT.artifact.url));
+        assert!(pinned_download("brain", ROUTER_TIER, ROUTER_ARTIFACT.artifact.url).is_err());
+        assert!(pinned_download("router", ROUTER_TIER, ROUTER_ARTIFACT.artifact.url).is_err());
+    }
+
+    #[test]
+    fn the_development_override_is_a_debug_build_s_alone() {
+        let some = |s: &str| Some(s.to_string());
+        // A release build ignores it, whatever it says.
+        assert!(dev_router_from(false, some("/x/r.gguf"), some("cv1-0")).is_none());
+        // A debug build with no path, or an empty one, has none.
+        assert!(dev_router_from(true, None, some("cv1-0")).is_none());
+        assert!(dev_router_from(true, some("  "), None).is_none());
+        // A path and a version.
+        let r = dev_router_from(true, some(" /x/r.gguf "), some(" cv1-0 ")).unwrap();
+        assert_eq!(r.model, PathBuf::from("/x/r.gguf"));
+        assert_eq!(r.dir, PathBuf::from("/x"));
+        assert_eq!(r.catalogue, "cv1-0");
+        // No version stated: one no app request carries.
+        let r = dev_router_from(true, some("/x/r.gguf"), Some(String::new())).unwrap();
+        assert_eq!(r.catalogue, DEV_ROUTER_UNSTATED);
+    }
+}
 
 #[cfg(test)]
 mod brain_family_tests {
