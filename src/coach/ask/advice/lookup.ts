@@ -384,6 +384,34 @@ export function tuningSymptom(text: string): boolean {
 }
 
 /**
+ * adv9 (review adv8 finding 1, en-8's "fret buzz on just the b string"): a buzz or a rattle
+ * located on a NAMED string or at a named place on the instrument, with nothing in the question
+ * about the fretting hand, is a symptom whose cause the words cannot tell (set-up as often as
+ * technique), so it gets no entry. A class, not a sentence: the three parts are read separately.
+ *
+ * - The sound: buzz, buzzing, buzzy, a rattle, rattling.
+ * - The place: a string by name ("the b string", "my low e", "the open a", "the 3rd string",
+ *   "the thinnest string"), one string alone ("just one string", "a single string"), or a part of
+ *   the instrument (the nut, the bridge, the saddle, the pickups, the body, the headstock, the
+ *   tuners). "A string" is the article, not the A string: only "the / my / that / this / just /
+ *   only / open / low / high a string" names it. A named fret, the open strings and the neck's
+ *   regions are the patterns above.
+ * - No fretting-action cue anywhere: press, fret it / them / a note, fretting, a finger or
+ *   fingertip, a barre, a chord or its shape, the hand, the thumb, pressure, a hammer-on,
+ *   pull-off, slide or bend. With one ("my g string buzzes when I fret it", "the b string buzzes in
+ *   my barre chord") it is a technique question and reaches the ranking.
+ */
+const BUZZ_SOUND = "\\b(buzz\\w*|rattl\\w*)\\b";
+const NAMED_STRING =
+  "\\b((the|my|that|this|just|only|open|low|high) [a-g]|[b-g]|low|high|top|bottom|thickest|thinnest|lowest|highest|first|second|third|fourth|fifth|sixth|[1-6](st|nd|rd|th)) strings?\\b" +
+  "|\\b(low|high|open) [a-g]\\b|\\b(the|my) [b-g]\\b(?! (chord|major|minor|note|scale|shape|sharp|flat))" +
+  "|\\b(just|only) (one|a single|the one) strings?\\b|\\b(one|a single|the same) string (buzz\\w*|rattl\\w*)";
+const NAMED_PLACE = "\\b(nut|bridge|saddle|pickups?|body|headstock|tuners|tuning pegs?|machine heads?)\\b";
+const FRETTING_CUE =
+  "\\b(press\\w*|fret (it|them|that|this|a note|the note|notes)|fretted|fretting|fingers?|fingertips?|fingering|barre\\w*|bar chords?|chords?|shapes?|hands?|thumb|pressure|hammer\\w*|pull ?offs?|slid\\w*|bend\\w*)\\b";
+const BUZZ_AT_A_PLACE = new RegExp(`^(?!.*${FRETTING_CUE})(?=.*${BUZZ_SOUND})(?=.*(${NAMED_STRING}|${NAMED_PLACE}))`);
+
+/**
  * The kinds of question README rule 3 and the design keep out of the set, by
  * the words that name them (adv4). An entry's words can share a question's
  * vocabulary ("frets buzz" is fretting technique and set-up alike), so a
@@ -408,6 +436,7 @@ const NOT_ADVICE: readonly RegExp[] = [
   /\b(\d+(st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|\w+teenth) frets? (\w+ ){0,2}buzz\w*/,
   /\bbuzz\w* (\w+ ){0,4}(low|high|higher|lower|further|far) (up |down )?(on |up |down )?the neck\b/,
   /\bbuzz\w* (\w+ ){0,4}(everywhere|all over( the (neck|fretboard))?|on (every|all the|all) frets?|up and down the neck)\b|\bopen strings? (\w+ ){0,2}buzz\w*|\bbuzz\w* (\w+ ){0,2}open strings?\b/,
+  BUZZ_AT_A_PLACE,
   // "Is it the neck / the guitar": a question about the instrument's fault.
   /\b(is|could) (it|that|this) (be )?(the|my) (neck|guitar|bass|instrument|frets?|fretboard|bridge|nut|pickups?)\b/,
   /\b(is|could) (the|my) (neck|guitar|bass|frets?|fretboard) (be )?(the problem|the cause|broken|warped|bent|bowed|twisted|faulty|at fault|to blame|damaged)\b|\b(warped|bowed|twisted|bent) neck\b/,
