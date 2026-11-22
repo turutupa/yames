@@ -73,7 +73,9 @@ answers refused for vocabulary (not counted: each answer would also have to pass
 ## Gates
 
 - DGX: tsc 0 (coach-c3cd-tsc1); vitest on the eleven prose and Ask files 483/483 (coach-c3cd-vt3).
-- RTX: see below.
+- RTX at 0483c2dc (`gates-rtx.sh --summary 0483c2dc`), on `coach-c3c` + this leg (int2's marker
+  `/tmp/coach-orch/s8/int2-merged` was not there, so no `merge coach`): sync PASS; tsc PASS; vitest PASS 52,498
+  passed, 10 skipped; build PASS; layout (ask, ask-help, coach-settings) PASS 38.
 
 ## Open
 
