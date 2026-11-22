@@ -92,13 +92,11 @@ const REJECTED: ReadonlyArray<[string, ProseRejection]> = [
 
 const SHOWN: readonly string[] = [
   "Practise slowly with a metronome and speed up only when it feels easy.",
-  "Keep a good grip without squeezing the neck.",
   "Use a light touch and let the strings ring.",
   // c3cd: the rows in the second person are written impersonally now (the grammar cannot write "you").
   "Alternate the picking strokes evenly.",
   "Rest the palm lightly near the bridge to mute.",
   "Take a short break when the hands feel tired.",
-  "Stop for the day when tired and come back fresh.",
   "Break a hard passage into small pieces and join them later.",
   "Play along with a drum loop to build a steady feel.",
   "Learn the names of the frets aloud while playing them.",
@@ -109,13 +107,10 @@ const SHOWN: readonly string[] = [
   "Let each finger land just behind the fret.",
   "Keep the shoulders loose and sit up straight.",
   "Try hammer-ons and pull-offs to smooth out a phrase.",
-  "Stretch gently before playing and stop if anything feels wrong.",
   "Practise a scale up and down, then in small groups.",
-  "Start a new piece by listening to it a few times.",
   "Play quietly to find where tension creeps in.",
   // c3cb: the review's honest rows the new checks let through, and one row per check's other side.
   "Practise a little every day.",
-  "Repeat it a few times.",
   "Add a little vibrato at the end.",
   "Use a relaxed hand to mute.",
   "Rest for a moment when tense.",
@@ -134,6 +129,9 @@ const SHOWN: readonly string[] = [
   "Check that the wrist stays relaxed while playing.",
   "Make sure the shoulders stay loose.",
   "Lock in with the kick drum on a recording.",
+  "Avoid rushing the changes and keep the tempo steady.",
+  "Rest the hands when they feel tired and come back fresh.",
+  "Stretch gently before playing.",
 ];
 
 /**
@@ -152,6 +150,12 @@ const LOST_C3CE: readonly string[] = [
   "Good posture makes it easier to play.",
   "Don't squeeze the neck.",
   "Someone who plays slowly learns faster.",
+  // Round 3 (the second fresh reader): "good", an opener that presupposes a fault ("Stop"), a symptom, a vague count.
+  "Keep a good grip without squeezing the neck.",
+  "Stop for the day when tired and come back fresh.",
+  "Stretch gently before playing and stop if anything feels wrong.",
+  "Start a new piece by listening to it a few times.",
+  "Repeat it a few times.",
 ];
 
 /**
@@ -277,7 +281,7 @@ const C3CB_REFUSED: ReadonlyArray<[string, ProseRejection]> = [
   ["Practise slowly!", "shape"],
   ["practise slowly.", "shape"],
   ["Relax.", "shape"],
-  ["Keep it clean. Stay loose. Rest often. Go again.", "shape"],
+  ["Keep it clean. Stay loose. Rest often. Go slowly.", "shape"],
   ["Keep it clean, then rest", "shape"],
   ["Keep the Rhythm steady.", "shape"],
 ];
@@ -342,8 +346,8 @@ describe("the shape the prose grammar writes (c3cb)", () => {
 
 describe("what is kept", () => {
   it("the text as written, at most three sentences (the grammar's limit)", () => {
-    expect(proseOk("Slow down. Hum it aloud. Play it again.")).toEqual({ ok: true, text: "Slow down. Hum it aloud. Play it again." });
-    expect(proseOk("Slow down. Hum it aloud. Play it again. Rest after.")).toEqual({ ok: false, why: "shape" });
+    expect(proseOk("Slow down. Hum it aloud. Play it slowly.")).toEqual({ ok: true, text: "Slow down. Hum it aloud. Play it slowly." });
+    expect(proseOk("Slow down. Hum it aloud. Play it slowly. Rest after.")).toEqual({ ok: false, why: "shape" });
   });
   it("a sentence in lower case is not the grammar's: refused", () => {
     expect(proseOk("practise slowly. stay relaxed.").ok).toBe(false);

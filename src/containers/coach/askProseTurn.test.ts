@@ -111,10 +111,10 @@ describe("advice from the choice (the model chooses for the language)", () => {
   it("three sentences are shown as written; a fourth is outside the grammar and refused (c3cb)", async () => {
     // c3cd: "Count" is off the allow-list (a count is a number); "Hum" is the same shape.
     // c3ce: every sentence an instruction ("now" and "Then" are refused now).
-    respond(answered('{"answer":"advice"}'), answered("Slow down. Hum it aloud. Play it again."));
+    respond(answered('{"answer":"advice"}'), answered("Slow down. Hum it aloud. Play it slowly."));
     answerTyped("how do I get faster at picking", "en");
     await flush();
-    expect(coachText()).toBe("Slow down. Hum it aloud. Play it again.");
+    expect(coachText()).toBe("Slow down. Hum it aloud. Play it slowly.");
   });
 
   it("the prose call carries the prose grammar (c3cb)", async () => {

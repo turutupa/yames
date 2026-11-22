@@ -122,7 +122,7 @@ export const FIXTURE_B: ReadonlyArray<[string, string]> = [
 export const SHOWN_C3CD: readonly string[] = [
   "Keep the wrist loose and let the pick move from the elbow.",
   "Slow the tempo down until every note feels easy, then raise it a little.",
-  "Rest the hands for a few minutes when they feel tired.",
+  // c3ce round 3: "few" and "minutes" are refused now (a vague count, a duration): "Rest the hands for a few minutes ..." is lost (LOW).
   "Play along with a metronome at a tempo that stays relaxed.",
   // c3ce: "clearly" is refused now (an observation word: "the hand is clearly tired"), so this line is lost (LOW).
   "Keep the thumb behind the neck and the fingers curved.",

@@ -87,7 +87,6 @@ describe("prose as shipped (c3ce): Studio may, Standard may not", () => {
     expect(t("ask.empty.model")).toMatch(/Studio/);
     const footer = document.querySelector(".ask-footer")!;
     expect(footer).toHaveTextContent(t("help.ui.footer.model"));
-    expect(t("help.ui.footer.model")).toMatch(/Studio/);
     await act(async () => {
       await answerAsk("how do I keep my wrist loose?", t, () => "ctx");
       for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 0));

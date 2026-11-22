@@ -515,7 +515,7 @@ const STRING_BY_PLACE =
  */
 const CLAIM_MARKERS = new Set(["again", "weak", "weaker", "uneven", "unevenly", "sloppily", "late", "missing", "badly", "well", "good"]);
 const CLAIM =
-  /\b(?:as|than)\s+(?:before|earlier|last\s+time|usual|ever)\b|\bthis\s+(?:time|well|badly|way)\b|\blike\s+(?:this|that|before)\b|\bsame\s+(?:mistakes?|errors?|problems?|faults?|spots?)\b|\bso\s+(?:much|hard|badly|well|often|fast|tight|tightly|many|far|long|heavily|heavy|loud|loudly|quickly|smoothly|slowly|stiff|tense|\w+ly)\b|\b(?:fix|fixing|correct|correcting|working\s+on|work\s+on|improve|improving)\b|\bkeep\s+(?:the|this|that|these|those)\s+(?:steady|good|clean|smooth|strong|relaxed|nice|even|solid|great|same|current|lovely|tight)\s+[a-z]+/i;
+  /\b(?:as|than)\s+(?:before|earlier|last\s+time|usual|ever)\b|\bthis\s+(?:time|well|badly|way)\b|\blike\s+(?:this|that|before)\b|\bsame\s+(?:mistakes?|errors?|problems?|faults?|spots?)\b|\bso\s+(?:much|hard|badly|well|often|fast|tight|tightly|many|far|long|heavily|heavy|loud|loudly|quickly|smoothly|slowly|stiff|tense|\w+ly)\b|\b(?:fix|fixing|correct|correcting|working\s+on|improve|improving)\b|\bkeep\s+(?:the|this|that|these|those)\s+(?:steady|good|clean|smooth|strong|relaxed|nice|even|solid|great|lovely|tight)\s+[a-z]+/i;
 const LANDMARK =
   /\b(?:nearest|closest|furthest|farthest)\b|\b(?:strings?|frets?)\s+(?:near(?:er)?|close(?:r)?|next)\s+to\s+(?:the\s+)?(?:floor|face|head|body|ceiling|ground|chin|player)\b/i;
 const DURATION_WORDS = new Set(["hour", "hours", "minute", "minutes", "week", "weeks", "month", "months", "full", "few", "several", "second", "seconds"]);
