@@ -5946,7 +5946,7 @@ ws ::= " "?
         super::warm::hold(true);
         assert_eq!(super::load_router(&handle, &path, TEST_CATALOGUE, "test router", super::warm::epoch()), Ok(true));
         super::warm::hold(false);
-        kill_worker_for_test(&handle);
+        super::kill_worker_for_test(&handle);
         assert_eq!(super::warm_if_owed(&handle, super::warm::epoch()), Ok(false));
         assert!(!handle.status().resident() && !handle.status().loading());
         assert!(unload_model(&handle).is_ok());
