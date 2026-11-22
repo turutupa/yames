@@ -81,6 +81,46 @@ misses. Before = adv10's `after-*` and `en11-*`.
 en-11's misleading card is gone under both models (refused by the lookup). en-11's left behind the check: 4B the
 two nerves questions; 8B those two and the study routine (adv10's list less the set-up one).
 
+## The read (`/tmp/coach-orch/s12/adv11-review.md`, MERGE AFTER 1, 2, 3) and the fixes
+
+| finding | the fix (as a class) | its tests |
+|---|---|---|
+| 1 HIGH: the failed remedy still wording-bound | `DESPITE`: `still` without a conjunction (and "still dead / dull / lifeless"); every failed outcome ("no change / improvement / luck", "same result / thing / problem", "still the same", "does not work / improve"); `FAULT_SOUND`: "is / was / went / sounds (still, completely) dead"; `CUE_CANCELLED`: "even" + any -ing verb; a named fret also "fret 7" / "fret seven" / "at the 7" (1 to 24, not before bpm, minutes, times...) | the read's seven wordings refused |
+| 2 HIGH: only the first contrast read (a regression) | `BUZZ_DESPITE` tests every `DESPITE` match | the read's two refused again |
+| 3 HIGH: one instrument word-order-bound | `ONE_INSTRUMENT`: "only" up to three words before on / with / in this guitar; "on my other / old / spare guitar" anywhere; "fine on my strat / acoustic / guitar ..." | the read's three refused |
+| 4 MEDIUM: the tone of a fault | `FAULT_SOUND`: "sounds / is dull, thin" as a phrase, "lifeless" (not "the thin strings": a place) | "my open a string sounds dull and lifeless" refused; "how do i pick the thin strings cleanly" and "my tone sounds thin when i pick" rank |
+| 5 MEDIUM: old strings | a new pattern: strings sound / went / go dead, dull, lifeless, old, with no chord or hands word in the question ("some strings go dead when i strum a chord", en-2, still ranks) | the read's two refused |
+| 6 LOW: costs | "palm mute / mute / muting" are cues of the hands; "play dead notes" is the technique, not the sound | "my low e sounds too muffled when i palm mute", "how do i play dead notes on the low e" rank |
+| 7 LOW: dead contraction alternatives | deleted | - |
+
+No guard's order changed and no guard function was added after the read (new patterns inside the existing list and
+classes), so per the orchestrator the fixes go to the freeze without a second read. The development sets after the
+fixes: `items7` against `items5`, **0 of 1,206 moved** (so the check rows above stand).
+
+## The prompt examples, decided by a measurement (the orchestrator's rule, after the read)
+
+The check ALONE (no lookup guard in front) on a development list, `fixtures/dev/fault-paraphrases.json` (in a subfolder
+because `advice.locales.test.ts` reads `fixtures/*.json` as the locales): 33 instrument-fault paraphrases from the read
+(section B, findings 1, 3, 4, 5) paired with the heading the read says the lookup gave or the nearest pressing /
+placement / ringing heading, and 14 technique controls (section C, finding 6) with their right heading. (a) = the
+prefix as it is (e7e11ec7's), (b) = 3e0821e5's (the three class examples and the three replacements). Jobs
+`coach-adv11-fp-{a,b}{4b,8b}`; `/tmp/coach-adv11/fp-{a,b}/{4b,8b}/score.md`.
+
+| | fault paraphrases answered yes (a → b) | controls answered no (a → b) |
+|---|---|---|
+| Standard 4B | 8 → **2** | 3 → 2 |
+| Studio 8B | 10 → **10** | 2 → 1 |
+
+The rule: ship (b) only if it halves the yes count for BOTH models with at most two controls lost. It helps Standard
+(and on a list that resembles its own examples) and does nothing for Studio (8B's yeses move to other paraphrases:
+the teacher's guitar, old strings, "at the 7"). **So (a) stays: the prefix is e7e11ec7's, byte for byte.** The lookup's
+classes are the defence; under (a) 8B still says yes to ten of the 33 paraphrases if the lookup let them through.
+At this head the lookup refuses 32 of the 33 (a test pins it; the one left, "it only happens on this guitar not my
+other one", names no sound and is left to the floor, as the read noted), and refuses two of the 14 controls ("the
+high e doesnt ring when i strum", "i get dead notes on the 5th fret when i slide": the read's finding 6 costs, left).
+Not run: the full-pipeline before → after on the development sets for (b), since (b) does not ship (its dev rows
+are `dev3-*` above).
+
 ## Gates (DGX queue)
 
 - tsc: `coach-adv11-tsc3` exit 0 (at 94d43d79's tree).
@@ -89,5 +129,16 @@ two nerves questions; 8B those two and the study routine (adv10's list less the 
   9 skipped (the ADVICE_REPORT prints). Earlier runs `vt1` to `vt4` failed on my own tests while the classes and
   the near-copy test were being written (two phrasings, then three prefix examples near en-11): fixed.
 - Build + `check:dist-advice` both states: `coach-adv11-build1` exit 0 (259 files, no hit; switch-on stand-in passes).
+- After the read's fixes: vitest (the 9 files) `coach-adv11-vt9` 622 passed, 9 skipped (`vt6`, `vt8` failed on my own
+  new tests while being written: "is still dead" needed the `still` alternative; two controls pinned as the read's
+  costs); tsc `coach-adv11-tsc5`; build + both states of `check:dist-advice` `coach-adv11-build2` exit 0.
 - Layout: not run; nothing here touches a screen or a stylesheet (the lookup and its tests only).
 - With `ADVICE_OFFERED` false nothing changes for the player: `adviceFor` returns before the guard runs.
+
+## The freeze
+
+The commit that adds this section is the freeze: nothing in `lookup.ts`, `text/en.json` (the entries and the
+headings), `relevance.ts`'s prompt (byte-equal to e7e11ec7's), grammar or deadline changes after it. The fresh set
+`en-12` is written by a helper started after it (its prompt: `adv11-fresh-prompt.md`, written before the freeze;
+it sees only `/tmp/coach-adv11/answers.json`), committed as a fixture before its one run, then measured once per
+model. The post-read fixes were not re-read (no guard order changed, no guard function added).

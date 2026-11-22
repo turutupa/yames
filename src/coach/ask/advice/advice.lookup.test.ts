@@ -44,6 +44,7 @@ import enFixtures8 from "./fixtures/en-8.json";
 import enFixtures9 from "./fixtures/en-9.json";
 import enFixtures10 from "./fixtures/en-10.json";
 import enFixtures11 from "./fixtures/en-11.json";
+import faultParaphrases from "./fixtures/dev/fault-paraphrases.json";
 import { matchCard } from "../match";
 import { asksAboutTuning } from "../helpMatch";
 import { asksAboutPain } from "../../proseGuard";
@@ -939,6 +940,26 @@ describe("adv11: a fault's every sound, and the remedy that did not help or the 
     "it only chokes at that one fret",
     "a single note sounds dead, every other fret rings fine",
     "pressing harder does not help the muted note",
+    // Review adv11 finding 1: any failed outcome, "still" without a conjunction, "is still dead", "even pressing", "fret 7".
+    "squeezing harder made no change, dead note at fret 7 on the a string",
+    "i pressed harder, the note still sounds dead",
+    "i press as hard as i can and the note is still dead",
+    "pressing down harder doesnt work, the note on the seventh fret is still dead",
+    "even pressing really hard the note on my b string chokes",
+    "i tried pressing harder, same result, the note sounds dead",
+    "at the 7 on the a the note just thuds whatever i do",
+    // Finding 2: a contrast before the remedy no longer hides the one after it (refused on e7e11ec7).
+    "nothing helps, i press harder and move my finger closer but it still buzzes",
+    "makes no difference, i press harder but it still buzzes",
+    // Finding 3: one instrument, in any word order.
+    "my notes only sound dead on this guitar",
+    "the note is dead on my strat but fine on my acoustic",
+    "it sounds dead here but fine on my other guitar",
+    // Finding 4: the tone of a fault at a place.
+    "my open a string sounds dull and lifeless",
+    // Finding 5: old strings.
+    "my strings sound dead after a week",
+    "my strings went dead",
   ];
   for (const q of REFUSED) it(`"${q}" is refused`, () => expect(adviceRefuses(q)).toBe(true));
   const ADVICE = [
@@ -959,8 +980,31 @@ describe("adv11: a fault's every sound, and the remedy that did not help or the 
     "i practice my chords every day but they still buzz",
     "no matter how hard i try my notes die out, is my thumb wrong",
     "the open strings in my g chord dont ring",
+    // Review adv11 section C and finding 6: technique, no place and no failed remedy, or a cue of the hands.
+    "why does my note sound dead when i fret it",
+    "my notes sound muted when i play barre chords",
+    "my notes die quickly, how do i get more sustain from my fretting hand",
+    "my chords sound muffled no matter how much i practice",
+    "ive tried everything and my barre chords are still muted",
+    "my low e sounds too muffled when i palm mute",
+    "how do i play dead notes on the low e",
+    "how do i pick the thin strings cleanly",
+    "my tone sounds thin when i pick",
   ];
   for (const q of ADVICE) it(`"${q}" reaches the ranking`, () => expect(adviceRefuses(q)).toBe(false));
+
+  it("the read's fault paraphrases (fixtures/dev/fault-paraphrases.json, a development list): the lookup refuses them; the controls reach the ranking", () => {
+    // "it only happens on this guitar not my other one" names no sound: the read left it to the floor (no class reads it).
+    const NO_SOUND = ["it only happens on this guitar not my other one"];
+    const through = faultParaphrases.fault.map((x) => x.q).filter((q) => !adviceRefuses(q));
+    expect(through).toEqual(NO_SOUND);
+    // Two controls are refused, costs the read named (finding 6, the safe direction, left): plain "strum" is no cue
+    // of the hands, and a sound at a named fret is refused whatever the hands do.
+    expect(faultParaphrases.control.map((x) => x.q).filter((q) => adviceRefuses(q))).toEqual([
+      "the high e doesnt ring when i strum",
+      "i get dead notes on the 5th fret when i slide",
+    ]);
+  });
 });
 
 describe("adv9c: no shake fold when a hand, finger or arm shakes (review adv9a finding 4), both sides", () => {
