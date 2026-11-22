@@ -16,13 +16,15 @@ import i18n from "../../i18n";
 import type { CoachAskOutcome } from "../../ipc";
 import { setInvokeResponse } from "../../test/mocks";
 import { publish, resetCoachBus } from "../../coach/bus";
-import { __resetModelForTests, __setModelLangsForTests, __setProseEnabledForTests } from "../../coach/ask/model";
+import { __resetModelForTests, __setModelLangsForTests, __setProseEnabledForTests, ASK_DEADLINE_MS } from "../../coach/ask/model";
 import { __setAdviceOfferedForTests, loadAdvice } from "../../coach/ask/advice/advice";
 import {
   __resetRelevanceRecordForTests,
   __setAdviceCheckForTests,
   ADVICE_CHECK,
+  RELEVANCE_CAPS_BACKSTOP_MS,
   RELEVANCE_DEADLINE_MS,
+  RELEVANCE_MIN_MS,
   RELEVANCE_GRAMMAR,
   RELEVANCE_PREFIX,
   type AdviceCheck,
@@ -35,7 +37,7 @@ import { answerByRules, findAdvice } from "./askAnswerers";
 import { __resetAskStoreForTests, getAskState, registerAskSender, type AskTurn } from "./askStore";
 import { __setAskToolsForTests } from "./askTools";
 import { answerTyped, setAskNextAnswerer } from "./askTyped";
-import { __resetModelTurnForTests, modelTurnLive, stopModelTurn } from "./askModelTurn";
+import { __resetModelTurnForTests, modelTurnLive, nothingLine, stopModelTurn } from "./askModelTurn";
 import { answerAsk } from "./useCoachPanel";
 
 const snapshot = vi.hoisted(() => ({ choice: "off" as "off" | "standard" | "full", state: "off" as string }));
@@ -373,6 +375,133 @@ describe("the speed gate (review adv9b M1)", () => {
   });
 });
 
+describe("the turn's edges (review adv9b L3, L4, L5, L8)", () => {
+  beforeEach(() => mode("when-model"));
+  afterEach(async () => {
+    if (i18n.language !== "en") await i18n.changeLanguage("en");
+  });
+
+  it("L4: nothing will be sent (a CPU build): no working line ever, only the card", async () => {
+    let caps: (c: unknown) => void = () => {};
+    setInvokeResponse("get_coach_capabilities", () => new Promise((resolve) => (caps = resolve)));
+    respond(answered("no"));
+    send(Q);
+    await flush();
+    expect(kinds()).toEqual(["user"]);
+    caps({ ...GPU, backend: "cpu" });
+    await flush();
+    expect(kinds()).toEqual(["user", "card"]);
+    expect(requests).toEqual([]);
+  });
+
+  it("L4: Stop or a new question during the capabilities read: the honest line, nothing sent", async () => {
+    let caps: (c: unknown) => void = () => {};
+    setInvokeResponse("get_coach_capabilities", () => new Promise((resolve) => (caps = resolve)));
+    respond(answered("yes"));
+    send(Q);
+    await flush();
+    stopModelTurn();
+    expect(kinds()).toEqual(["user", "app"]);
+    caps(GPU);
+    await flush();
+    expect(requests).toEqual([]);
+    expect(general()).toEqual([]);
+    expect(kinds()).toEqual(["user", "app"]);
+  });
+
+  for (const [m, card] of [["when-model", true], ["required", false]] as const) {
+    it(`L5: the capabilities never answer (${m}): past the backstop, no model; nothing sent`, async () => {
+      mode(m);
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+      setInvokeResponse("get_coach_capabilities", () => new Promise(() => {}));
+      respond(answered("yes"));
+      send(Q);
+      await vi.advanceTimersByTimeAsync(RELEVANCE_CAPS_BACKSTOP_MS - 50);
+      expect(kinds()).toEqual(["user"]);
+      await vi.advanceTimersByTimeAsync(100);
+      expect(requests).toEqual([]);
+      expect(general()).toEqual(card ? [findAdvice(Q, "en")] : []);
+      expect(kinds()).toEqual(["user", card ? "card" : "app"]);
+      expect(modelTurnLive()).toBe(false);
+    });
+  }
+
+  it("L3: a language change mid-check: the honest line for the new language, no card, a late yes dropped", async () => {
+    let answer: (o: CoachAskOutcome) => void = () => {};
+    respond(() => new Promise<CoachAskOutcome>((resolve) => (answer = resolve)));
+    send(Q);
+    await flush();
+    expect(kinds()).toEqual(["user", "model"]);
+    await i18n.changeLanguage("de");
+    expect(modelTurnLive()).toBe(false);
+    expect(kinds()).toEqual(["user", "app"]);
+    expect(lastApp()?.text).toBe(nothingLine("de"));
+    answer(answered("yes"));
+    await flush();
+    expect(general()).toEqual([]);
+    expect(kinds()).toEqual(["user", "app"]);
+  });
+
+  it("L3: a language change during the capabilities read: nothing sent, the honest line", async () => {
+    let caps: (c: unknown) => void = () => {};
+    setInvokeResponse("get_coach_capabilities", () => new Promise((resolve) => (caps = resolve)));
+    respond(answered("yes"));
+    send(Q);
+    await flush();
+    await i18n.changeLanguage("de");
+    caps(GPU);
+    await flush();
+    expect(requests).toEqual([]);
+    expect(general()).toEqual([]);
+    expect(kinds()).toEqual(["user", "app"]);
+    expect(lastApp()?.text).toBe(nothingLine("de"));
+  });
+
+  it("L8: a second question while a check is live: the first gets the honest line and is cancelled, its late yes is dropped", async () => {
+    const pending: Array<(o: CoachAskOutcome) => void> = [];
+    const cancelled: number[] = [];
+    setInvokeResponse("cancel_generation", (args) => {
+      cancelled.push((args as { generationId: number }).generationId);
+      return true;
+    });
+    let generation = 0;
+    setInvokeResponse("coach_ask", (args) => {
+      const request = (args as { request: Sent & { generationId: number } }).request;
+      requests.push(request);
+      generation = request.generationId;
+      return new Promise<CoachAskOutcome>((resolve) => pending.push(resolve));
+    });
+    send(Q);
+    await flush();
+    const first = generation;
+    send(Q);
+    await flush();
+    expect(cancelled).toEqual([first]);
+    expect(kinds()).toEqual(["user", "app", "user", "model"]);
+    pending[0](answered("yes"));
+    await flush();
+    expect(general()).toEqual([]);
+    expect(kinds()).toEqual(["user", "app", "user", "model"]);
+    pending[1](answered("yes"));
+    await flush();
+    expect(kinds()).toEqual(["user", "app", "user", "card"]);
+    expect(checks()).toHaveLength(2);
+  });
+
+  for (const m of ["when-model", "required", "off"] as const) {
+    it(`L8: a jam take already running at send time (${m}): nothing sent`, async () => {
+      mode(m);
+      __setAskToolsForTests(fakeHost({ view: "today", paths: [] }, { jamTakeRunning: () => true }), toolCtx({ screen: "today", locale: "en" }));
+      respond(answered("yes"));
+      send(Q);
+      await flush();
+      expect(requests).toEqual([]);
+      expect(general()).toEqual(m === "required" ? [] : [findAdvice(Q, "en")]);
+      expect(modelTurnLive()).toBe(false);
+    });
+  }
+});
+
 describe("off", () => {
   it("a stock model ready: the card at once, nothing sent", () => {
     mode("off");
@@ -413,5 +542,42 @@ describe("the model's own turn (the choice dark-on through the test seam), when-
     await flush();
     expect(checks()[0].deadlineMs).toBeLessThanOrEqual(RELEVANCE_DEADLINE_MS);
     expect(checks()[0].deadlineMs).toBeGreaterThan(0);
+  });
+
+  it("L8: Stop during the check: the working line goes, the plain statement stands, a late yes is dropped", async () => {
+    let answer: (o: CoachAskOutcome) => void = () => {};
+    respond(() => new Promise<CoachAskOutcome>((resolve) => (answer = resolve)));
+    answerTyped(Q, "en");
+    await flush();
+    expect(checks()).toHaveLength(1);
+    expect(kinds()).toEqual(["user", "app", "model"]);
+    stopModelTurn();
+    expect(kinds()).toEqual(["user", "app"]);
+    answer(answered("yes"));
+    await flush();
+    expect(general()).toEqual([]);
+    expect(kinds()).toEqual(["user", "app"]);
+  });
+
+  it(`L8: less than RELEVANCE_MIN_MS (${RELEVANCE_MIN_MS} ms) left after the choice: no check, no card`, async () => {
+    const real = Date.now.bind(Date);
+    let offset = 0;
+    const clock = vi.spyOn(Date, "now").mockImplementation(() => real() + offset);
+    try {
+      setInvokeResponse("coach_ask", (args) => {
+        const request = (args as { request: Sent }).request;
+        requests.push(request);
+        if (request.prefix === RELEVANCE_PREFIX) return answered("yes");
+        offset = ASK_DEADLINE_MS - RELEVANCE_MIN_MS + 100;
+        return answered('{"answer":"advice"}');
+      });
+      answerTyped(Q, "en");
+      await flush();
+      expect(checks()).toEqual([]);
+      expect(general()).toEqual([]);
+      expect(kinds()).toEqual(["user", "app"]);
+    } finally {
+      clock.mockRestore();
+    }
   });
 });

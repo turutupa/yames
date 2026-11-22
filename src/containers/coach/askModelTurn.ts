@@ -54,6 +54,7 @@ import { adviceAnswers } from "../../coach/ask/advice/lookup";
 import {
   adviceCheck,
   advicePlan,
+  RELEVANCE_CAPS_BACKSTOP_MS,
   RELEVANCE_DEADLINE_MS,
   RELEVANCE_MIN_MS,
   relevanceMay,
@@ -106,6 +107,9 @@ export function stopModelTurn(): void {
   for (const off of was.off) off();
   if (was.generationId !== null) cancelChoice(was.generationId);
   if (was.workingId !== null) settleAskTurn(was.workingId, was.onStop ? was.onStop(was.workingId) : "gone");
+  // An advice check stopped before its working line was added (its capabilities read, review adv9b
+  // L4): the question still gets its honest line.
+  else if (was.onStop) appendAskTurn(was.onStop(askTurnId()));
 }
 
 /**
@@ -247,40 +251,69 @@ export function nothingLine(language: string): string {
  * new question. With no model that may be asked after all (the router
  * resident, a CPU build, nothing resident), `mode` decides: the card as it is
  * (`when-model`) or the honest line (`required`).
+ *
+ * Leg adv9c-c: the capabilities are read first, inside a short backstop (L5),
+ * and the working line is added only when a check will be sent (L4); a
+ * language change mid-check stops the turn, and its honest line is the new
+ * language's, never the English card (L3).
  */
 export function answerAdviceChecked(said: string, language: string, found: FoundAdvice, mode: AdviceCheck = adviceCheck()): void {
   stopModelTurn();
   appendAskTurn({ id: askTurnId(), kind: "user", text: said });
   const turn = startTurn();
-  const nothing = (id: string): AskTurn => ({ id, kind: "app", text: nothingLine(language) });
-  turn.workingId = askTurnId();
+  let lang = language;
+  const nothing = (id: string): AskTurn => ({ id, kind: "app", text: nothingLine(lang) });
+  // Stop or a new question, with or without the working line: the honest line (`stopModelTurn`).
   turn.onStop = nothing;
-  appendAskTurn({ id: turn.workingId, kind: "model" });
+  const onLanguage = (next: string): void => {
+    if (live !== turn || next === lang) return;
+    lang = next;
+    stopModelTurn();
+  };
+  i18n.on("languageChanged", onLanguage);
+  turn.off.push(() => i18n.off("languageChanged", onLanguage));
   const settle = (show: boolean): void => {
-    if (live !== turn || turn.workingId === null) return;
+    if (live !== turn) return;
     live = null;
     for (const off of turn.off) off();
-    const id = turn.workingId;
-    settleAskTurn(id, show ? { id, kind: "card", card: found.card } : nothing(id));
+    const shown = (id: string): AskTurn => (show ? { id, kind: "card", card: found.card } : nothing(id));
+    if (turn.workingId !== null) settleAskTurn(turn.workingId, shown(turn.workingId));
+    else appendAskTurn(shown(askTurnId()));
   };
   void (async () => {
-    let caps: GateCaps | null = null;
-    try {
-      caps = await getCoachCapabilities();
-    } catch {
-      caps = null;
-    }
+    const caps = await capabilitiesWithin(RELEVANCE_CAPS_BACKSTOP_MS);
     if (live !== turn) return;
     const tier = getCoachModelSnapshot().choice;
-    if (!relevanceMay(caps, tier, isEnglish(language), sounding(askToolHost())) || askTakeGate() || askTakeNow()) {
+    if (!relevanceMay(caps, tier, isEnglish(lang), sounding(askToolHost())) || askTakeGate() || askTakeNow()) {
       settle(advicePlan(mode, false) === "card");
       return;
     }
+    turn.workingId = askTurnId();
+    appendAskTurn({ id: turn.workingId, kind: "model" });
     const request = relevanceRequest(said, found.entry, newChoiceId());
     turn.generationId = request.generationId;
     const { verdict } = await askRelevance(request);
     settle(verdict === "yes");
   })();
+}
+
+type Capabilities = Awaited<ReturnType<typeof getCoachCapabilities>>;
+
+/** The worker's capabilities, or null when the read fails or takes longer than `ms` (review adv9b L5). */
+async function capabilitiesWithin(ms: number): Promise<Capabilities | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      getCoachCapabilities().catch(() => null),
+      new Promise<null>((resolve) => {
+        timer = setTimeout(() => resolve(null), ms);
+      }),
+    ]);
+  } catch {
+    return null;
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
 }
 
 /** A live turn, cancelled by a Take, a count-in or a jam take starting, panel open or not. */
