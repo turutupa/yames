@@ -91,7 +91,8 @@ test("W1 offers the two guitars and the bass side by side, one size, none checke
   await page.keyboard.press("Space");
   await expect(cards.nth(0)).toHaveAttribute("aria-pressed", "true");
   await expect(cards.nth(1)).toHaveAttribute("aria-pressed", "false");
-  expect(await checkBg(0)).not.toBe(emptyBg);
+  // The check fades in (a CSS transition), so wait for it rather than read it once.
+  await expect.poll(() => checkBg(0)).not.toBe(emptyBg);
   expect(await checkBg(1)).toBe(emptyBg);
   // Tab moves to the next card; Space checks that one instead.
   await page.keyboard.press("Tab");
@@ -99,6 +100,8 @@ test("W1 offers the two guitars and the bass side by side, one size, none checke
   await page.keyboard.press("Space");
   await expect(cards.nth(1)).toHaveAttribute("aria-pressed", "true");
   await expect(cards.nth(0)).toHaveAttribute("aria-pressed", "false");
+  await expect.poll(() => checkBg(0)).toBe(emptyBg);
+  await expect.poll(() => checkBg(1)).not.toBe(emptyBg);
   await shot(page, "w1-1194-pressed");
 });
 

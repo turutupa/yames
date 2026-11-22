@@ -36,4 +36,21 @@ Branch `coach-wiz1` from `coach` at e3b2e40b.
 
 ## Gates
 
-(filled in as they run)
+All on the DGX's queue:
+- tsc: PASS (`coach-wiz1-tsc`, job 2276).
+- vitest `OnboardingWizard.test.tsx shell.parity.test.tsx mobileComposition.test.tsx`: 190 passed
+  (`coach-wiz1-vitest`, 2277).
+- layout `firstrun`: 29 passed (`coach-wiz1-layout-3`, 2282). The first run (2280) failed my own
+  new assertion only: the check's background fades in (CSS transition), read once too early;
+  now polled. Pictures in `/tmp/coach-wiz1/shots/` (`w1-1194`, `w1-620`, `w1-420`,
+  `w1-1194-pressed`), read: no card checked, all check circles empty; Electric carries the
+  white keyboard-focus ring (`:focus-visible`, offset from the card, distinct from the orange
+  selected border + filled check; the harness presses "Set me up" by script, so Chromium shows
+  the keyboard ring; after a real mouse click it is not drawn).
+
+## Open
+
+- The brief says "arrows move" and "Space / Enter checks": in this wizard arrows and Enter
+  advance the step (built that way, SET-8 / acceptance P1-6), Tab moves between cards, Space
+  checks. Unchanged.
+
