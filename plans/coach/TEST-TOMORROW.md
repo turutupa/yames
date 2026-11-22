@@ -1,5 +1,54 @@
 # Test this build (Sunday 2026-11-22)
 
+## Since this morning's build (2026-11-22, 07:10)
+
+A newer Windows build is in the same folder. It is this morning's newest build (the coach work plus
+the note-detection work, its switches off) with a handful of small fixes. Nothing you have already
+tested changes shape; you can keep testing the morning build and move over when it suits you.
+
+- Windows: **`Yames_1.3.0-local.2611220704_arm64-setup_45f23f0d.exe`**
+  (SHA-256 `1F0D503806E541C85B05F2E2F46749AC6CC8F489D53D665030FF504347B9364E`; built and never
+  started, like the others)
+- Android: the relay builds the matching APK from the same code and adds its name here.
+
+What changed, and what to re-check (each is a minute):
+- **Ivory theme: the text on the soft (tonal) buttons is a shade darker.** The wizard's "Skip,
+  I'll set this up later" was just under the contrast line in Ivory. Look at it once in Ivory.
+- **"What do you play?"** (Today, Settings → Coach): answer it, then pick the same instrument in
+  Settings → Devices: the question's "Undo" is gone, so it can no longer undo a choice you made in
+  Settings.
+- **Paths: the "A Path to try next" card is as wide as the Paths under it** (it stopped 34 px short
+  in a window about 1160 wide).
+- **"Hear it" then Play pressed twice quickly with count-in on:** nothing starts and stops by itself
+  any more (a brief blip before).
+- **"Remove from today" on the finisher's row:** if saving ever takes long, Start comes back after
+  5 seconds instead of staying held until a restart; the receipt and Undo still appear when the save
+  lands. (Hard to provoke by hand.)
+- **A model loaded right after "Off"** in the instant a Take ends could fail once ("could not load";
+  the next try worked). That window is closed. (Hard to provoke by hand.)
+- Not visible: a progress milestone is not said a second time after an update; a hidden Undo for the
+  finisher stays hidden.
+
+How it was checked: on this exact code the Windows PC ran the type check, 53,304 unit tests, the
+build, 1,308 Rust tests and the whole screen-layout suite (1,592 scenes; the one that failed was a
+test's own mistake, since corrected and re-run there); the DGX ran the same plus the detection
+bench ("0 worse, 0 better", switches off).
+
+New under "Built but switched off" (nothing to do, two things to decide when you like):
+- **General advice from entries we wrote** (your decision 1, option B) is built on a branch and off:
+  76 answers a teacher would give, in fifteen languages, never about your playing. Measured honestly,
+  it finds the right answer for about 4 questions in 5 at best (2 in 3 on the hardest set) and says
+  "nothing for that" for the rest. Questions about tuning, set-up, pain, gear or your own numbers
+  get no advice: none got through in the sets it was tuned on, and of 60 fresh ones 4 got a
+  technique answer (a buzz, a rattle, two that named a bend or a barre: true answers, but a buzz
+  can also be the instrument). Say yes and it is merged, still off until you flip it.
+- **The small "router" model** (your decision 2): the newest one (1.7B) picks the right thing 92
+  times in 100 with under 2 wrong actions in 100 when asked alone, in ten languages; in the app's
+  order (rules first) it passes in English, German, French and Simplified Chinese. Offer it in those
+  four, or wait? Numbers in `plans/coach/STATUS.md`, last lines.
+
+---
+
 All files are in `C:\Users\delgado\Desktop\yames-test\`. There are two pairs; use the first.
 
 **Use these (the coach work plus the note-detection work, its switches off):**
@@ -70,7 +119,10 @@ delivery). The four files of the optional note-model kit are described near the 
    see "Try the candidate note model" near the end). Keep the shipped one (Basic Pitch) as the
    default? The relay recommends yes. And: should real recordings of dead and muted strings be
    made to settle it?
-4. Nothing else is open from the last two reports: your answers of last night settled the
+4. **A rest that ends at a minute.** A plateau card can say "Rest it till Monday 4:49 AM", because
+   a rested passage comes back 48 hours after its last Take. Should a rest end on a day ("till
+   Monday")? That changes the planner's rule, so it waits for your word.
+5. Nothing else is open from the earlier reports: your answers of Saturday night settled the
    instrument question, the wizard's first step and the finisher's Remove.
 
 ## Before you start (2 minutes)

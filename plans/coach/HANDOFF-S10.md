@@ -23,7 +23,45 @@ nothing that changes the app landed: say so, no rebuild.
 - `tests/e2e/probe.sh`'s GPU leg uses passwordless sudo: **not to be run again**; a thing to fix in
   the script (make the GPU leg refuse instead of calling sudo).
 
-## State (05:55; newer than the sections below where they differ)
+## DELIVERED at 07:15: delivery 3 (this section wins over everything below it)
+
+**`coach` at the commit that adds STATUS's "delivery 3" line; the code is 45f23f0d's.** Installer
+`Yames_1.3.0-local.2611220704_arm64-setup_45f23f0d.exe` (SHA-256 1F0D5038…47B9364E) is in the drop
+folder; TEST-TOMORROW.md opens with "Since this morning's build"; the bundle is rewritten; the relay
+(`paseo-test-bb`) was told. Every gate and number is in STATUS's last line. Merged today, in order:
+relay-revamp, c3d3c (+ c3d3d), pol5 (+ pol5b), win2, rt2 (results), rg1 (results), seek1 (tests; it
+carries win2's second round).
+
+**Until 17:00:** the owner's feedback (OWNER-UPDATES below the 04:00 entry, or a message) → a small
+fix leg with its review → gates on the DGX → **a new installer only if the app changed**
+(`bash plans/coach/tools/rtx/installer-rtx.sh coach`, 3 minutes; that and the RTX gates of the changed
+files are "what a delivery needs"), a new "Since this morning's build" entry, a STATUS line, the
+bundle, a message to the relay. If nothing lands: tell the relay at 17:00 that delivery 3 stands.
+
+**Open, in this order:**
+1. The owner's feedback and answers (three questions in STATUS's last line; decisions 1, 2, 5 in
+   TEST-TOMORROW.md).
+2. **`coach-adv`** (worktree `-adv`, 977484ae): dark advice set, complete and read four times; waits
+   for the owner's yes to merge (`git merge --no-ff coach-adv`, then tsc, vitest, build, the Ask
+   layout specs, `i18n` tests; expect a clean merge: it holds `coach` up to f88c2351). LOW notes left:
+   `/tmp/coach-orch/s10/adv6-review.md` ("is my e string sharp" passes the symptom check; one-word
+   "setup" also refuses "my practice setup"). To raise recall past 80%: asks written from real
+   players' questions, or a loaded model choosing among the top candidates (a new, separate prompt:
+   NOT the frozen choice prompt). Other languages: each needs its guard, fixtures, refit.
+3. **The router after 20:00 on the RTX** (or on the owner's word): b2d on Vulkan (`progress/rt2.md`:
+   the pull / eval / score commands that worked for b1d; GGUF and SHA in `/tmp/coach-orch/s10/rt2-b2d.md`
+   and STATUS), the probe's Vulkan row with `--router` (`progress/rg1.md`: `rtx-probe.ps1` builds
+   with no feature and needs a `coach-llm-vulkan` build into its own binary name). Then, only on the
+   owner's yes: c3d3b (offering it in en, de, fr, zh-CN) with session 8's conditions.
+4. `songs-seek.spec.ts`'s two remaining intermittents, older than today: "keeps your place in the
+   music when the zoom changes" (2 of 100), "lands on the bar it was given at zoom 1" (1 of 260);
+   `progress/seek1.md` has the samples. And: a click mid-song costs one 200 to 460 ms frame on the
+   DGX's Chromium (not a walk-back; worth a look on real hardware).
+5. `tests/e2e/probe.sh`'s GPU leg calls sudo: make it refuse instead (not run today).
+6. Worktrees: merged ones removed with `done-leg.sh`; `-adv` stays (unmerged); `-adv1..4` are merged
+   into `coach-adv` and can go (`unlink <wt>/node_modules`, `git worktree remove <wt>`).
+
+## State (05:55)
 
 **`coach`** = 27f67647 (e510a24e + c3d3c + pol5 + win2's first round) + the merge of `coach-rt2`
 (results files only) + docs. **27f67647 is the delivery candidate** (app changes since the morning
