@@ -27,7 +27,7 @@ import type { CoachContext } from "../context";
 import { MAX_QUERY, outsideSession, sessionOpen } from "./go";
 import type { CoachToolHost, FinisherNow } from "./host";
 import { matchByTitle } from "./resolve";
-import { finisherSlotOf } from "../../session/planner";
+import { finisherPlaceOf } from "../../session/planner";
 import {
   argString,
   defineConfirmTool,
@@ -100,11 +100,14 @@ function unsavedOnScreen(jamId: string, ctx: CoachContext): Refusal | null {
 }
 
 /**
- * Whether today's plan plays a finisher (c5a1bb, review M1 / M2): `slot`, it
- * ends with the band (`finisherSlotOf`), which the jam takes the place of;
- * `short`, under `FINISHER_SLOT_MINUTES`; `noSlot`, it ends on a review, a
- * tempo push or an exercise the player added, which a finisher never replaces.
- * A plan the host cannot draw is judged by its minutes alone.
+ * Whether today's plan plays a finisher (c5a1bb, review M1 / M2; c5a1bc, H1):
+ * the planner's own decision (`finisherPlaceOf`), on today's plan and on the
+ * plan at `FINISHER_SLOT_MINUTES`, so the tool and Today's footnote cannot
+ * disagree. `slot`, it ends with the band, which the jam takes the place of;
+ * `short`, under `FINISHER_SLOT_MINUTES` and the plan at twenty does end with
+ * the band, so "choose 20 minutes" is true; `noSlot`, neither (an empty plan
+ * too, review L-b). A plan the host cannot draw is judged by its minutes
+ * alone, and never with "choose 20" (under twenty: `noSlot`, which is true).
  */
 type Slot = "slot" | "short" | "noSlot";
 const PROPOSE: Record<Slot, string> = {
@@ -118,13 +121,23 @@ const PROPOSE_REPLACES: Record<Slot, string> = {
   noSlot: "coachTools.propose.makeFinisherNoSlotReplaces",
 };
 function slotToday(host: CoachToolHost, minutes: number): Slot {
-  if (minutes < FINISHER_SLOT_MINUTES) return "short";
+  // Unchecked, "choose 20" is never said: under twenty the plan never ends with the band, so `noSlot` is true.
+  const byMinutes: Slot = minutes < FINISHER_SLOT_MINUTES ? "noSlot" : "slot";
+  const none = { minutes: FINISHER_SLOT_MINUTES, steps: [] };
   try {
     const plan = host.previewPlan({});
-    if (plan === "notWiredYet" || plan.steps.length === 0) return "slot";
-    return finisherSlotOf(plan) >= 0 ? "slot" : "noSlot";
+    if (plan === "notWiredYet") return byMinutes;
+    const place = finisherPlaceOf(plan, () => {
+      try {
+        const twenty = host.previewPlan({ minutes: FINISHER_SLOT_MINUTES });
+        return twenty === "notWiredYet" ? none : twenty;
+      } catch {
+        return none;
+      }
+    });
+    return place === "minutes" ? "short" : place;
   } catch {
-    return "slot";
+    return byMinutes;
   }
 }
 

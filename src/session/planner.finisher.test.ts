@@ -4,7 +4,7 @@
 import { describe, expect, it } from "vitest";
 import type { PathDoc } from "../paths/format";
 import { buildCustomExercise, customPathDoc } from "../paths/custom";
-import { FINISHER_MINUTES, PLAN_MINUTES, finisherSlotOf, isFinisherJam, planSession } from "./planner";
+import { FINISHER_MINUTES, PLAN_MINUTES, finisherPlaceOf, finisherSlotOf, isFinisherJam, planSession } from "./planner";
 import type { PlannerInput, SessionPlan } from "./planner";
 import { FINISHER_SLOT_MINUTES } from "../coach/tools/finisher";
 import { ALT, DAY, NOW, SWEEP, ceiling, missed, passed, progress, state, take } from "./testKit";
@@ -77,12 +77,14 @@ describe("the planner with today's finisher (c5a1b)", () => {
       expect(withIt.finisherLeftOut).toBeUndefined();
     });
 
-    it(`${scene.name}: under twenty the steps are exactly what they were, and the plan says the finisher comes at twenty`, () => {
+    it(`${scene.name}: under twenty the steps are exactly what they were, and "comes at twenty" only when twenty has the slot`, () => {
+      // c5a1bc (review H1): the twenty-minute plan is asked, not assumed.
+      const atTwenty = finisherSlotOf(planSession(inputOf(scene, 20))) >= 0;
       for (const minutes of PLAN_MINUTES.filter((m) => m < 20)) {
         const withIt = planSession({ ...inputOf(scene, minutes), finisher: FIN });
         const { finisherLeftOut, ...rest } = withIt;
         expect(rest).toEqual(planSession(inputOf(scene, minutes)));
-        expect(finisherLeftOut).toEqual({ jam: FIN.title, why: "minutes" });
+        expect(finisherLeftOut).toEqual({ jam: FIN.title, why: atTwenty ? "minutes" : "noSlot" });
       }
     });
 
@@ -178,5 +180,83 @@ describe("the planner with today's finisher (c5a1b)", () => {
       expect(withIt.steps.some(isFinisherJam), scene.name).toBe(false);
       expect(withIt.steps, scene.name).toEqual(planSession(inputOf(scene, 5)).steps);
     }
+  });
+});
+
+// c5a1bc (review H1): "choose 20 minutes to play it" only when the plan at twenty really has the slot.
+describe("under twenty: the plan at twenty decides what is said (c5a1bc)", () => {
+  const recipe = { v: 1, shape: "box", root: "A", scale: "minorPentatonic", position: 5, subdivision: "eighths", bars: 3, direction: "upAndBack" } as const;
+  const built = buildCustomExercise(recipe);
+  if (!built.ok) throw new Error("the recipe does not build");
+  const chosen = [{ path: customPathDoc(built.exercise), exercise: built.exercise }];
+  const band: PlannerInput = { minutes: 15, now: NOW, paths: [ALT], progress: BAND_FINISHER };
+
+  it("the review's scene: one exercise added to today, fifteen minutes: not \"comes at twenty\" (twenty gives the band's place to it)", () => {
+    const input: PlannerInput = { ...band, chosen };
+    expect(finisherSlotOf(planSession({ ...input, minutes: 20 }))).toBe(-1);
+    const { finisherLeftOut, ...rest } = planSession({ ...input, finisher: FIN });
+    expect(finisherLeftOut).toEqual({ jam: FIN.title, why: "noSlot" });
+    expect(rest).toEqual(planSession(input));
+  });
+
+  it("a returning player whose twenty minutes end on a review: not \"comes at twenty\"", () => {
+    const ids = ALT.steps[0].exercises.map((e) => e.id).slice(0, 3);
+    const due = progress({ takes: ids.map((id) => passed(id, 100)), ceilings: ids.map((id) => ceiling(id, 100)) });
+    const input: PlannerInput = { minutes: 15, now: NOW, paths: [ALT], progress: due };
+    expect(finisherSlotOf(planSession({ ...input, minutes: 20 }))).toBe(-1);
+    expect(planSession({ ...input, finisher: FIN }).finisherLeftOut).toEqual({ jam: FIN.title, why: "noSlot" });
+  });
+
+  it("the honest case: twenty ends with the band, so \"comes at twenty\" is said, and choosing twenty plays it", () => {
+    expect(planSession({ ...band, finisher: FIN }).finisherLeftOut).toEqual({ jam: FIN.title, why: "minutes" });
+    const twenty = planSession({ ...band, minutes: 20, finisher: FIN });
+    expect(twenty.finisherLeftOut).toBeUndefined();
+    expect(twenty.steps[twenty.steps.length - 1]).toMatchObject({ kind: "jam", jamId: FIN.jamId });
+  });
+
+  it("finisherPlaceOf: an empty plan has no place; at twenty or more the plan at twenty is never asked", () => {
+    let asked = 0;
+    const ask = () => {
+      asked += 1;
+      return { minutes: 20, steps: [] };
+    };
+    expect(finisherPlaceOf({ minutes: 15, steps: [] }, ask)).toBe("noSlot");
+    expect(finisherPlaceOf({ minutes: 20, steps: [] }, ask)).toBe("noSlot");
+    const chosenTookIt = planSession({ minutes: 20, now: NOW, paths: [ALT], progress: BAND_FINISHER, chosen });
+    expect(finisherPlaceOf(chosenTookIt, ask)).toBe("noSlot");
+    expect(asked).toBe(0);
+    const bandPlan = planSession({ ...band, minutes: 20 });
+    expect(finisherPlaceOf(bandPlan, ask)).toBe("slot");
+  });
+});
+
+// c5a1bc (review L-a): the band's finisher was its Path's only block; the jam takes it, and that Path rests today.
+describe("a Path whose only block was the band's finisher (c5a1bc)", () => {
+  const LEGATO_PACK = import.meta.glob("../paths/packs/legato.json", { eager: true });
+  const LEGATO = (Object.values(LEGATO_PACK)[0] as { default: unknown }).default as PathDoc;
+  const others = [SWEEP, BLUES, LEGATO];
+
+  it("is named in `skipped`, as every Path with no block today", () => {
+    let seen = 0;
+    for (let at = 0; at <= others.length; at += 1) {
+      const paths = [...others.slice(0, at), ALT, ...others.slice(at)];
+      const input: PlannerInput = {
+        minutes: 20,
+        now: NOW,
+        paths,
+        progress: { ...returning(paths), ceilings: [{ exerciseKey: `${ALT.id}/over-the-band.etude-eighths`, cleanBpm: 90, lastPracticed: NOW - 3 * DAY }] },
+      };
+      const without = planSession(input);
+      const end = without.steps[without.steps.length - 1];
+      if (!(end.kind === "jam" && end.id === "finisher" && end.pathId)) continue;
+      const onlyThere = without.steps.filter((s) => "pathId" in s && s.pathId === end.pathId).length === 1;
+      if (!onlyThere) continue;
+      seen += 1;
+      const withIt = planSession({ ...input, finisher: FIN });
+      expect(withIt.skipped?.map((s) => s.pathId), `ALT at ${at}`).toContain(end.pathId);
+      expect(without.skipped?.map((s) => s.pathId), `ALT at ${at}`).not.toContain(end.pathId);
+    }
+    // At least one order must make the band's finisher a Path's only block, or this test says nothing.
+    expect(seen).toBeGreaterThan(0);
   });
 });

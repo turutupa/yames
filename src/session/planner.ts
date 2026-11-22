@@ -403,15 +403,42 @@ export function finisherSlotOf(plan: { minutes: number; steps: readonly PlanStep
   return last.kind === "jam" && (last.id === "finisher" || last.id === "jam") ? at : -1;
 }
 
+/**
+ * Where today's finisher stands in `plan` (c5a1bc, review H1): `slot`, the
+ * plan ends with the band and the finisher plays there; `minutes`, the plan is
+ * under `FINISHER_MINUTES` and the plan the player would get at
+ * `FINISHER_MINUTES` (`atTwenty`, asked only then) does have the slot, so
+ * "choose 20 minutes to play it" is true; `noSlot`, neither (an empty plan, a
+ * plan that ends on a review, the edge block or an exercise the player added,
+ * at its own minutes and at twenty). The one decision behind the planner's
+ * `finisherLeftOut` (Today's footnote) and `make_finisher`'s proposal and
+ * receipt, so they cannot disagree. Pure: `atTwenty` is the caller's plan.
+ */
+export type FinisherPlace = "slot" | "minutes" | "noSlot";
+export function finisherPlaceOf(
+  plan: { minutes: number; steps: readonly PlanStep[] },
+  atTwenty: () => { minutes: number; steps: readonly PlanStep[] },
+): FinisherPlace {
+  if (finisherSlotOf(plan) >= 0) return "slot";
+  if (plan.steps.length === 0 || plan.minutes >= FINISHER_MINUTES) return "noSlot";
+  return finisherSlotOf(atTwenty()) >= 0 ? "minutes" : "noSlot";
+}
+
 /** Today's finisher in place of the planner's own band block, or said not to fit (`finisherLeftOut`). */
-function withFinisher(plan: SessionPlan, finisher: FinisherChoice): SessionPlan {
+function withFinisher(plan: SessionPlan, finisher: FinisherChoice, input: PlannerInput): SessionPlan {
   if (plan.steps.length === 0) return plan;
+  const place = finisherPlaceOf(plan, () => planSession({ ...input, minutes: FINISHER_MINUTES, finisher: null }));
+  if (place !== "slot") return { ...plan, finisherLeftOut: { jam: finisher.title, why: place } };
   const at = finisherSlotOf(plan);
-  if (at < 0) {
-    return { ...plan, finisherLeftOut: { jam: finisher.title, why: plan.minutes < FINISHER_MINUTES ? "minutes" : "noSlot" } };
-  }
   const steps = plan.steps.slice();
-  steps[at] = finisherJamStep(finisher, steps[at].minutes);
+  const band = steps[at];
+  const gone = "pathId" in band ? band.pathId : undefined;
+  steps[at] = finisherJamStep(finisher, band.minutes);
+  // The band's finisher was its Path's only block (review L-a): that Path now rests today, and Today says so.
+  if (gone && plan.skipped && !steps.some((s) => "pathId" in s && s.pathId === gone)) {
+    const paths = input.paths.filter((path) => path.steps.some((s) => s.exercises.some(isGradable)));
+    return { ...plan, steps, skipped: skippedOf(paths, steps, input.progress, input.now) };
+  }
   return { ...plan, steps };
 }
 
@@ -1052,7 +1079,7 @@ export function planSession(input: PlannerInput): SessionPlan {
   const base = planFromPaths(input);
   const plan = input.chosen && input.chosen.length > 0 ? withChosen(base, input, input.chosen) : base;
   // Today's finisher last (c5a1bb, review M2): it takes the place the plan, chosen exercises and all, left the band.
-  return input.finisher ? withFinisher(plan, input.finisher) : plan;
+  return input.finisher ? withFinisher(plan, input.finisher, input) : plan;
 }
 
 /**
