@@ -238,10 +238,13 @@ ticks tinny tone tones track tracks tremolo trill trills unnecessary upbeat upbe
 volume volumes wah warmer warmth wasted wave waves weight weights wire wires wood
 `;
 
-/** the leg's additions: 15 words. */
+/** the leg's additions: 56 words. */
 const FIELD_THE_LEG_S_ADDITIONS = `
-aloud ample beginners creep creeping creeps embrace embraces embracing learners musicians offs ons players
-students
+aloud ample beginners burst bursts care cares caring creep creeping creeps embrace embraces embracing engage
+engaged engages engaging enhance enhanced enhances enhancing ensure ensured ensures ensuring face faced faces
+facing floor floors frequent frequently hesitation hesitations instrument instruments learners minimize
+minimized minimizes minimizing musicians offs ons players relieve relieved relieves relieving students vibrate
+vibrated vibrates vibrating
 `;
 
 /** Every field, by name (for the test and the report). */
