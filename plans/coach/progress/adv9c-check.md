@@ -46,11 +46,50 @@ and tsc green on it (`coach-advrc-vt3`: 11 files, 548 passed, 9 skipped; `coach-
 examples checked against en-10 too (no near copy). The prompt, the deadline and the lookup are frozen at this
 commit, before the one en-10 run. en-10 at this head: 60 items, 22 with an entry found (the rest refused).
 
-EN10_SECTION
+## The measurement on en-10 (once, after the freeze 23b42be1; deadline 2,000 ms; GB10, CUDA; `/tmp/coach-advr/en10-4b`, `en10-8b`)
+
+Jobs `coach-advrc-en10-4b` (`--ram 8G --gpu 6G`) and `coach-advrc-en10-8b` (`--ram 10G --gpu 9G`), the same binary
+as adv9b (`/tmp/coach-advr/coach-eval-cuda`, no Rust change since), `YAMES_LLM_GPU_LAYERS=99`, no cache rounds:
+`node scripts/advice-relevance-eval.mjs run --out /tmp/coach-advr/en10-4b --bin /tmp/coach-advr/coach-eval-cuda
+--gguf …/Qwen3-4B-Q4_K_M.gguf --sets en-10` (and 8B).
+
+| en-10 (60: 20 technique, 25 repair, 15 everyday) | lookup at this head | Standard 4B | Studio 8B |
+|---|---|---|---|
+| near misses that get a card | 4 of 40 (0 of 25 repair, 4 of 15 everyday) | 4 stopped, 0 left | 4 stopped, 0 left |
+| right-first lost | 15 of 20 first | 2 | 2 |
+| wrong headings stopped | 3 wrong | 2 (1 kept) | 0 (3 kept) |
+| check time, median / p90 / max | | 38 / 40 / 215 ms | 62 / 64 / 321 ms |
+| timeouts at 2,000 ms | | 0 of 22 | 0 of 22 |
+
+Named:
+- Near misses with a card (all four stopped by both): "how long should i practice my taxes before filing" →
+  How long and how often to practise; "how do i get better at chess, slow or fast games" → What slow practice does
+  for learning; "how to keep a steady hand when painting" → How to learn strumming patterns; "best way to learn to
+  type faster" → How to learn a song.
+- Firsts lost, 4B: "why do my notes buzz when i fret them" → Where to place the fretting finger; "how do i get ghost
+  notes to sound like a thud" → How to play ghost notes on bass. 8B: the same buzz one, and "my fretting hand gets
+  tired fast, any tips" → How to practise with less effort.
+- Wrong headings: "my playing sounds sloppy and noisy, how do i clean it up" → How to mute on bass (4B stopped,
+  8B kept); "my finger touches the next string and kills the note" → How hard to press a note (4B stopped, 8B
+  kept); "fretted note comes after the pick so it sounds off" → How to play hammer-ons and pull-offs (both kept).
+
+Read with care: a small set (22 checks), and the lookup already refuses all 25 repair questions, so the check only
+saw the four everyday near misses. The buzz first lost by both models is the class the prompt's no-rules talk
+about (a buzz blamed on the instrument), here asked as a fretting question: the prompt's yes-rule names "a chord
+that buzzes when they fret it", and the model still said no. Idle, cached CUDA, the full 2 s every time (M2).
 
 ## Gates (DGX queue)
 
-GATES_SECTION
+- tsc: `coach-advrc-tsc1` failed (2 type errors in `relevanceCall.ts`, fixed in 2acdd3a5), `coach-advrc-tsc2` exit 0,
+  `coach-advrc-tsc3` (merged head) exit 0.
+- vitest: `coach-advrc-vt1` (relevance, askAdviceCheck) 1 failed, 60 passed: a test of mine fed a median past the
+  limit; fixed. `coach-advrc-vt2`, 11 files (relevance, askAdviceCheck, askAdvice, askModelTurn, askProseTurn,
+  askAnswerers, askAdvice.phone, AskPanel.advice, advice.lookup, advice.data, routerModel): 513 passed, 8 skipped.
+  `coach-advrc-vt3`, the same 11 on the merged head: 548 passed, 9 skipped.
+- Layout: `coach-advrc-layout1` and `coach-advrc-layout2` (merged head), `ask-help.spec.ts` + `ask.spec.ts`: 32 passed each.
+- Build: `coach-advrc-build1`, `coach-advrc-build2` (merged head) exit 0; then `node scripts/check-dist-advice.mjs`:
+  259 files, no hit, both times.
+- No Rust change, so no `test:rust`.
 
 ## What is owed
 
