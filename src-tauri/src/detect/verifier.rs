@@ -663,6 +663,20 @@ mod tests {
         assert_eq!(verify_with(&ev, &legato(true), Some(0.0), Some(0.7)).verdicts[1].heard, Heard::Unsure, "rise under the bar");
         assert_eq!(verify_with(&ev, &legato(false), Some(0.0), Some(0.5)).verdicts[1].heard, Heard::Unsure, "not written legato");
         assert_eq!(verify_with(&build(true), &legato(true), Some(0.0), Some(0.5)).verdicts[1].heard, Heard::Unsure, "a neighbour started harder");
+        // too quiet, sounding before, a chord tone: each stays as it was
+        let mut quiet = build(false);
+        let c = Evidence::col(62.0);
+        for k in (0.75 / quiet.dt) as usize..(1.0 / quiet.dt) as usize {
+            quiet.act[k * NP + c] = 0.10;
+        }
+        assert_eq!(verify_with(&quiet, &legato(true), Some(0.0), Some(0.5)).verdicts[1].heard, Heard::No, "act under 0.16");
+        let mut before = build(false);
+        for k in (0.55 / before.dt) as usize..(0.74 / before.dt) as usize {
+            before.act[k * NP + c] = 0.25;
+        }
+        assert_ne!(verify_with(&before, &legato(true), Some(0.0), Some(0.5)).verdicts[1].heard, Heard::Yes, "it sounded before");
+        let chord = [want(0, 0.5, 60), Expected { legato: true, chord: true, ..want(1, 0.75, 62) }, want(3, 1.25, 64)];
+        assert_ne!(verify_with(&ev, &chord, Some(0.0), Some(0.5)).verdicts[1].heard, Heard::Yes, "a chord tone");
     }
 
     #[test]

@@ -37,7 +37,9 @@ def main():
             takes[t["take"]] = t
     audio = np.memmap(src / "audio.i16", dtype=np.int16, mode="r")
     # The store's label of the legato note's pitch is the median over the 50 ms where the pitch change was found,
-    # which still holds the glide from the first note: it reads a semitone short on about one gesture in seven.
+    # which still holds the glide from the first note: it reads a semitone short on about one gesture in five (693 of 3,527).
+    # A gesture whose pitch does not settle within two semitones of the label is left out (95 of 1,078 pull-offs,
+    # 11 of 1,079 hammer-ons, no slides): the pull-off figure is of the ones that settle.
     # Read it again from the DI over 100 to 350 ms after the change (yin), as the settled pitch.
     import librosa
 

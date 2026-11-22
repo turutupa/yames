@@ -384,6 +384,8 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
         "techniqueModel": eval::describe_technique_model(yames_lib::detect::technique::asked().as_deref(), yames_lib::detect::technique::loaded_bytes())
             + &tech_shift_arg.as_ref().map(|v| format!(" (window shifted {v} ms)")).unwrap_or_default(),
         "benchSynth": synth::bench_synth(),
+        // the verifier's experiment (card #141): recorded, so a run with it on is told apart
+        "verifySoftRise": yames_lib::detect::verifier::soft_rise_rescue(),
         "benchFinger": if synth::SOFT_FINGER.load(std::sync::atomic::Ordering::Relaxed) { "soft" } else { "synth" },
         "techniqueRanTakes": takes.iter().filter(|t| t.technique_ran).count(),
         "techniqueFailedNotes": takes.iter().map(|t| t.technique_failed as u64).sum::<u64>(),
