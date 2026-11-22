@@ -25,19 +25,22 @@ import { __resetModelForTests, __setProseEnabledForTests } from "../../coach/ask
 
 const t = i18n.t.bind(i18n);
 
-const snapshot = vi.hoisted(() => ({ state: "off" as string }));
+const snapshot = vi.hoisted(() => ({ state: "off" as string, tier: "standard" as "standard" | "full" }));
 vi.mock("../../hooks/coachLoader", async (importOriginal) => {
   const real = await importOriginal<typeof import("../../hooks/coachLoader")>();
-  // One object per (snapshot, state): `useSyncExternalStore` needs it stable.
-  let last: { base: unknown; state: string; out: ReturnType<typeof real.getCoachModelSnapshot> } | null = null;
+  // One object per (snapshot, state, tier): `useSyncExternalStore` needs it stable.
+  let last: { base: unknown; state: string; tier: string; out: ReturnType<typeof real.getCoachModelSnapshot> } | null = null;
   return {
     ...real,
     getCoachModelSnapshot: () => {
       const base = real.getCoachModelSnapshot();
-      if (!last || last.base !== base || last.state !== snapshot.state) {
-        // A ready model is one the player selected (leg c3c: the prose turn asks for both).
-        const choice = snapshot.state === "ready" ? ("standard" as typeof base.choice) : base.choice;
-        last = { base, state: snapshot.state, out: { ...base, state: snapshot.state as typeof base.state, choice } };
+      if (!last || last.base !== base || last.state !== snapshot.state || last.tier !== snapshot.tier) {
+        // A ready (or loading) model is one the player selected (leg c3c: the prose turn asks for both);
+        // a ready one is the loader's ready row (leg c3ce: `PROSE_MODELS` reads the model loaded).
+        const on = snapshot.state === "ready" || snapshot.state === "loading";
+        const choice = on ? (snapshot.tier as typeof base.choice) : base.choice;
+        const rows = base.rows.map((r) => (snapshot.state === "ready" && r.tier === snapshot.tier ? { ...r, state: "ready" as const } : r));
+        last = { base, state: snapshot.state, tier: snapshot.tier, out: { ...base, rows, state: snapshot.state as typeof base.state, choice } };
       }
       return last.out;
     },
@@ -49,17 +52,54 @@ beforeEach(() => {
   __resetCoachLoaderForTests();
   __resetModelForTests();
   snapshot.state = "off";
+  snapshot.tier = "standard";
 });
 afterEach(() => {
   __resetAskStoreForTests();
   __resetModelForTests();
 });
 
-describe("prose as shipped (c3cc: PROSE_ENABLED is false)", () => {
+describe("prose as shipped (c3ce): Studio may, Standard may not", () => {
   const GPU = { llmCompiled: true, modelResident: true, loading: false, backend: "vulkan", modelName: "m", loadError: null };
   const PROMISE = /general advice|in its own words|could answer/i;
 
-  it("with a model ready on a GPU, in English: no prose request, and nothing on screen promises advice", async () => {
+  it("Studio ready on a GPU, in English: the advice strings say Studio, and its answer is labelled General advice", async () => {
+    snapshot.state = "ready";
+    snapshot.tier = "full";
+    setInvokeResponse("get_coach_capabilities", GPU);
+    setInvokeResponse("coach_ask", { status: "answered", text: "Keep the wrist loose.", prefixCached: true, promptMs: 1, totalMs: 500 });
+    openAsk();
+    render(<AskPanel lookingAt={null} onClose={() => {}} />);
+    await waitFor(() => expect(screen.getByTestId("ask-empty")).toHaveTextContent(t("ask.empty.model")));
+    expect(t("ask.empty.model")).toMatch(/Studio/);
+    const footer = document.querySelector(".ask-footer")!;
+    expect(footer).toHaveTextContent(t("help.ui.footer.model"));
+    expect(t("help.ui.footer.model")).toMatch(/Studio/);
+    await act(async () => {
+      await answerAsk("how do I keep my wrist loose?", t, () => "ctx");
+      for (let i = 0; i < 6; i++) await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(getAskState().turns.map((x) => x.kind)).toEqual(["user", "app", "coach"]);
+    await waitFor(() => expect(screen.getByText("Keep the wrist loose.")).toBeInTheDocument());
+    expect(screen.getByText(t("coachBlocks.source.general"))).toBeInTheDocument();
+  });
+
+  it("Studio getting ready: the empty state says so; Standard getting ready promises nothing", async () => {
+    snapshot.state = "loading";
+    snapshot.tier = "full";
+    setInvokeResponse("get_coach_capabilities", { ...GPU, modelResident: false, loading: true });
+    openAsk();
+    const { unmount } = render(<AskPanel lookingAt={null} onClose={() => {}} />);
+    await waitFor(() => expect(screen.getByTestId("ask-empty")).toHaveTextContent(t("ask.empty.loading")));
+    unmount();
+    snapshot.tier = "standard";
+    render(<AskPanel lookingAt={null} onClose={() => {}} />);
+    await waitFor(() => expect(mockInvoke.mock.calls.some(([cmd]) => cmd === "get_coach_capabilities")).toBe(true));
+    expect(screen.getByTestId("ask-empty")).toHaveTextContent(t("help.ui.empty.local"));
+    expect(screen.getByTestId("ask-empty").textContent).not.toMatch(PROMISE);
+  });
+
+  it("Standard ready on a GPU, in English: no prose request, and nothing on screen promises advice", async () => {
     snapshot.state = "ready";
     setInvokeResponse("get_coach_capabilities", GPU);
     setInvokeResponse("coach_ask", { status: "answered", text: "Keep the wrist loose.", prefixCached: true, promptMs: 1, totalMs: 500 });

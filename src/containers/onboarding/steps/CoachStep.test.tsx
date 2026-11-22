@@ -181,17 +181,17 @@ describe("W4 — what the screen says", () => {
     ).toBeInTheDocument();
   });
 
-  // Review c6a M1, then c3cc: Ask's prose ships off (`PROSE_ENABLED`), so the
-  // question and the line under the tiers say what a model does today: it may
-  // reword the note after a Take, the session summary and (English) the tips;
-  // Ask answers by rule. Nothing promises advice.
-  it("says under the tiers what a model buys today, and promises no advice", async () => {
+  // Review c6a M1, c3cc, then c3ce: the line under the tiers says what a model
+  // does, true for both: it may reword the note after a Take, the session
+  // summary and (English) the tips; Ask answers by rule; only Studio, in
+  // English, may add labelled general advice (`PROSE_MODELS`).
+  it("says under the tiers what a model buys, and which one may add general advice", async () => {
     await mount();
     const buys = screen.getByTestId("coach-model-buys");
     expect(buys).toHaveTextContent(
-      "With a model, the note after a Take and the summary after a session may be put in the model's own words, and in English so may the tips while you play. Ask still answers from the app's own rules, and everything measured comes from the app either way.",
+      "With a model, the note after a Take and the summary after a session may be put in the model's own words, and in English so may the tips while you play. Ask answers from the app's own rules; in English, Studio may also add general advice in its own words, labelled as such. Everything measured comes from the app either way.",
     );
-    expect(buys.textContent).not.toMatch(/general advice|gets a reply/i);
+    expect(buys.textContent).not.toMatch(/gets a reply|Standard may/i);
     expect(screen.getByTestId("coach-question").textContent).not.toMatch(/answer/i);
     // After the tier cards, not above them.
     const tiers = screen.getByTestId("coach-tiers");

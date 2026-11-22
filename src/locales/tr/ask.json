@@ -30,7 +30,7 @@
     },
     "empty": {
       "title": "Ne öğrenmek istiyorsun?",
-      "model": "Bu ekranı, denemelerini veya yollarını sor: uygulama ölçtüklerinden, yollarından ve kendi yardımından yanıtlar. Çalmak ya da çalışmak üzerine genel bir soruya bu bilgisayardaki Studio modeli, genel tavsiye diye işaretleyip kendi sözleriyle tavsiye ekleyebilir.",
+      "model": "Bu ekranı, denemelerini veya yollarını sor: uygulama ölçtüklerinden, yollarından ve kendi yardımından yanıtlar. Çalmak ya da pratik yapmak üzerine genel bir soruya bu bilgisayardaki Studio modeli, genel tavsiye diye işaretleyip kendi sözleriyle tavsiye ekleyebilir.",
       "loading": "Bu ekranı, denemelerini veya yollarını sor: uygulama şimdi, ölçtüklerinden, yollarından ve kendi yardımından yanıtlar. Seçtiğin Studio modeli hazırlanıyor; hazır olunca kendi sözleriyle, öyle işaretlenmiş genel tavsiye ekleyebilir."
     },
     "reply": {
