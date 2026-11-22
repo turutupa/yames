@@ -150,6 +150,54 @@ statement. Build the refuse-on-doubt version.
 Gates (RTX): tsc, vitest, build, `ask ask-help coach-settings`. If `coach.rs` or any Rust changes,
 stop and report (reviewer and probe).
 
+## c3d3a: the app can load the trained router (Rust and the logic; nothing visible yet). R: every Rust line
+
+Brief: `c3d-small-router.md` "What shipping would need"; `HANDOFF-S6.md` "The router"; `progress/rtx2.md`
+(the router on the RTX's Vulkan: answers equal, 0.06 s, 1.4 GB, **the first turn after a load on a
+cold shader cache takes 5 to 10 s**); OWNER-UPDATES 2026-11-21 03:50 item 4 (hosting: an optional
+download through the model selector, like the stock models; pinned by SHA-256; a GitHub Release
+asset on turutupa/yames; no server; **the relay confirms with the owner before the first upload**).
+
+The orchestrator's decisions (readings of the owner's words, recorded as such; build these):
+
+1. **The router is a third local option of the selector, loaded alone**, by the same worker and the
+   same load path as Standard and Studio (one model in memory at a time; Off still means nothing is
+   loaded). A router beside a stock model (the router chooses, the stock model writes) is NOT this
+   leg: write in your plan what it would take in `coach::llm::LlmWorker`, for the owner.
+2. **What it may be asked.** Only Ask's choice step (the choice grammar), and only in the languages
+   listed in a switch that ships EMPTY (`ROUTER_LANGS`, beside `MODEL_LANGS`): dark until the
+   measurement fills it. **Nothing else may call it**: no prose, no rewording of a tip, a Take's
+   note or a summary (`coach_generate`'s kinds): with the router loaded those paths behave exactly
+   as with Off (the template stands). Find every caller that today asks "is a model ready" and make
+   the question "is a model ready that may do THIS" (one function; a table test over every kind and
+   every option).
+3. **The artifact**: an entry in `BRAIN_ARTIFACTS` (`models.rs`) like the stock ones (URL of the
+   Release asset's shape, size, SHA-256) **plus the `TOOL_CATALOGUE_VERSION` it learnt**. The
+   catalogue's version is computed from what the router is trained on (the choice grammar and the
+   tools' and cards' lines of the choice prompt: find or add it); an artifact whose version differs
+   from the app's is never asked (the option says so plainly; that string is c3d3b's). There is no
+   trained file to pin yet: the entry exists behind a const that ships `false` (`ROUTER_OFFERED`),
+   so nothing lists, downloads or loads it; a development override (an env var naming a local GGUF,
+   read only in a debug build or behind the existing eval feature: say which) lets the tests and
+   the probe load `~/scratch/yames-c3d/runs/…/…q8_0.gguf`.
+4. **Warm once after the load**: one throwaway decode under the choice grammar on the worker
+   thread, before the option reports "ready", cancelled like any generation when a Take starts; no
+   load and no warm-up during a Path Session or while the click plays (the selector's standing
+   rules: read how ms1 / c3a enforce them and reuse it).
+5. **The prefix cache is keyed on the model** (a stock model's cached prefix must never serve the
+   router, nor the reverse; switching options drops it).
+
+First 40k tokens: the plan in `progress/c3d3a.md` (the load path today, each hunk you will make,
+the callers of "model ready", the catalogue version's inputs), committed. Then build. If the plan
+finds a change in the audio callback, the engine or the queue between them: stop and report.
+**Commit the Rust before your gates and say so in a line to the orchestrator's file
+`/tmp/coach-orch/s8/c3d3a-rust-committed` (the sha): the audio / Rust reviewer starts there.**
+Gates: tsc, vitest, build (RTX); `npm run test:rust` on the RTX (`--rust`) AND with the `coach-llm`
+feature on the DGX through the queue (12G / 30m; the smoke test with `YAMES_TEST_GGUF` on the
+router's GGUF if one is on disk under `~/scratch/yames-c3d/runs/`); the probe's commands with the
+router loaded written in your progress file for the quiet-machine run (`--gguf <router> --llm-load`
+and continuous; you do not run the probe). No string, no selector row, no layout: those are c3d3b's.
+
 ## inst2: the instrument question, the relay's three answers (OWNER-UPDATES 2026-11-21 ~15:45)
 
 Read `progress/inst1.md`, `inst1b.md`, `inst1c.md` and the two reviews
