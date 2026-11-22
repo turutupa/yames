@@ -23,6 +23,10 @@ Done in the resumed session:
   against `fast-synth2.json`). **t1k is the flag candidate** (`.models/yames-ml/t1k/t1k.nnef.tar`): table and verdict
   in `results/t1-slide-start.md`, section "t1k". The reviews of #140 and #141 are recorded in the two results files
   (sections "Review"); the raw review files are not on disk any more.
+- `npm run test:detect` green at 42a20dbc (11-21 21:52, all flags unset): test:rust 1241, test:rust:detect 1245,
+  test:rust:bench 6, the node suites, detect:check 0 worse / 0 better against `fast-synth2.json` (1,704 gated).
+  Run as another user, `take_video`'s tests need `TMPDIR` set to a dir of one's own (they use fixed names under
+  the temp dir, and `/tmp` holds `dgx-personal`'s copies: 15 Permission denied failures otherwise).
 - The heavy lock `/tmp/yames-ml-heavy.lock` belongs to `dgx-personal` and `dgx-delgado` cannot open it (`/tmp` is
   sticky, `flock` opens with O_CREAT): the resumed session's jobs ran through the job queue without it.
 
