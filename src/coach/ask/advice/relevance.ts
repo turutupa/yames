@@ -65,8 +65,10 @@ export function advicePlan(mode: AdviceCheck, modelAllowed: boolean): AdvicePlan
 /**
  * The static head (Rust keeps one decoded prefix between turns). Every
  * example's question is taken from a development set (`en-2`, `en-3` for the
- * yeses; `en-4`, `en-6` for the noes); none comes from the fresh sets `en-7`,
- * `en-8` or `en-9` (a test says so).
+ * yeses; `en-4`, `en-6` for the noes); none is a copy or a near copy of a
+ * question in the fresh sets `en-7` to `en-10` (a test says so). Leg adv9c-c
+ * replaced six examples that were near copies (review adv9b L1), so this
+ * prompt is not the one adv9b measured: the en-10 run is the one that counts.
  */
 export const RELEVANCE_PREFIX = `TASK: A guitar or bass player typed a question. The app found one short help entry for it, shown by its heading. Decide whether that entry answers the question.
 
@@ -85,19 +87,19 @@ Question: where do i begin with a whole new song
 Answer: yes
 
 Entry: How to make a barre chord sound clean
-Question: f chord always buzzes
+Question: f chord buzzes and my index finger cant hold it
 Answer: yes
 
 Entry: Why steady practice matters more than talent
-Question: do you need natural talent to play guitar
+Question: am i too old or not gifted enough to get good
 Answer: yes
 
 Entry: How to learn a song
 Question: best way to grow tomatoes
 Answer: no
 
-Entry: How to practise chord changes
-Question: switching from g to c is so slow for me
+Entry: What the strumming hand does during a chord change
+Question: i stop strumming whenever i switch chord
 Answer: yes
 
 Entry: How to keep time through rests
@@ -105,11 +107,11 @@ Question: what time does the pharmacy close
 Answer: no
 
 Entry: Where to place the fretting finger
-Question: why does my guitar buzz on the 5th fret when i play slowly
+Question: there is a rattle on the bass when i play open a
 Answer: no
 
 Entry: Why a string in a chord does not ring
-Question: why do my barre chords sound out of pitch even when pressed hard
+Question: the open strings sound fine but the 12th fret notes are off
 Answer: no
 
 Entry: How to prepare to play for other people
@@ -117,7 +119,7 @@ Question: how to stop freezing up at a gig
 Answer: yes
 
 Entry: How far to bend a note
-Question: my G string keeps going sharp after a bend
+Question: is it normal that my strings go out of pitch every day
 Answer: no
 
 Entry: How to use short bursts to build speed
@@ -146,6 +148,13 @@ export const RELEVANCE_WITH_ANSWER = false;
  * working line is not a wait. Past it the card is not shown.
  */
 export const RELEVANCE_DEADLINE_MS = 2_000;
+
+/**
+ * How long the check waits for the worker's capabilities before it reads them
+ * as "no model" (review adv9b L5): a local read that answers in milliseconds;
+ * past this, `when-model` shows the card as it is and `required` the honest line.
+ */
+export const RELEVANCE_CAPS_BACKSTOP_MS = 500;
 
 /** Below this much time left in a model turn, no check is started (the card is not shown). */
 export const RELEVANCE_MIN_MS = 300;
@@ -252,7 +261,7 @@ let checkOff = false;
  * short by the model's own turn does not: it had less time); everything else
  * (Stop, `noModel`, an error) says nothing about speed.
  */
-export function noteRelevanceOutcome(status: string, totalMs: number | null, deadlineMs: number): void {
+export function noteRelevanceOutcome(status: string, totalMs: number | null, deadlineMs: number = RELEVANCE_DEADLINE_MS): void {
   if (status === "answered" || status === "truncated") {
     if (typeof totalMs === "number" && Number.isFinite(totalMs) && totalMs >= 0) {
       checkTimes = [...checkTimes.slice(-(RELEVANCE_TIMES_KEPT - 1)), totalMs];

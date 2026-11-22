@@ -28,7 +28,7 @@ import {
 
 beforeEach(() => __resetRelevanceRecordForTests());
 
-const FRESH = import.meta.glob<{ questions?: { q: string }[]; none?: string[] }>("./fixtures/en-{7,8,9}.json", { eager: true, import: "default" });
+const FRESH = import.meta.glob<{ questions?: { q: string }[]; none?: string[] }>("./fixtures/en-{7,8,9,10}.json", { eager: true, import: "default" });
 
 describe("the parser", () => {
   it("only an answered yes or no is a verdict", () => {
@@ -86,17 +86,65 @@ describe("the frozen choice prompt", () => {
   });
 });
 
+/**
+ * A near copy (review adv9b L1): two questions that share a run of three words
+ * with at least two content words in it ("g to c", "the 5th fret") and half of
+ * the shorter one's content words; or three content words that are three
+ * quarters of the shorter one's.
+ */
+const STOP = new Set(
+  "a an the i me my we you your it its is am are was be to of in on at for and or but so do does did how what why when where which who can should would could will just very really too not no with from that this there than then up out about get got have has keep keeps best way".split(" "),
+);
+const words = (s: string) =>
+  s
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .map((w) => (w.length > 3 && w.endsWith("s") ? w.slice(0, -1) : w));
+const contentWords = (s: string) => new Set(words(s).filter((w) => !STOP.has(w)));
+function trigrams(s: string): Set<string> {
+  const w = words(s);
+  const out = new Set<string>();
+  for (let i = 0; i + 2 < w.length; i++) {
+    const three = w.slice(i, i + 3);
+    if (three.filter((x) => !STOP.has(x)).length >= 2) out.add(three.join(" "));
+  }
+  return out;
+}
+function nearCopy(a: string, b: string): boolean {
+  const A = contentWords(a);
+  const B = contentWords(b);
+  if (A.size === 0 || B.size === 0) return a.trim().toLowerCase() === b.trim().toLowerCase();
+  const shared = [...A].filter((w) => B.has(w)).length;
+  const ratio = shared / Math.min(A.size, B.size);
+  const gb = trigrams(b);
+  const gram = [...trigrams(a)].some((g) => gb.has(g));
+  return (gram && ratio >= 0.5) || (shared >= 3 && ratio >= 0.75);
+}
+
 describe("the prompt's examples", () => {
-  it("none comes from the fresh sets en-7, en-8 or en-9", () => {
-    const fresh = new Set<string>();
-    for (const file of Object.values(FRESH)) {
-      for (const q of file.questions ?? []) fresh.add(q.q.trim().toLowerCase());
-      for (const q of file.none ?? []) fresh.add(q.trim().toLowerCase());
-    }
-    expect(fresh.size).toBeGreaterThan(200);
-    const examples = [...RELEVANCE_PREFIX.matchAll(/^Question: (.+)$/gm)].map((m) => m[1].trim().toLowerCase());
+  const fresh: string[] = [];
+  for (const file of Object.values(FRESH)) {
+    for (const q of file.questions ?? []) fresh.push(q.q.trim().toLowerCase());
+    for (const q of file.none ?? []) fresh.push(q.trim().toLowerCase());
+  }
+  const examples = [...RELEVANCE_PREFIX.matchAll(/^Question: (.+)$/gm)].map((m) => m[1].trim().toLowerCase());
+
+  it("the near-copy rule catches the cousins review adv9b named, and not a question on the same subject", () => {
+    expect(nearCopy("switching from g to c is so slow for me", "g to c always late")).toBe(true);
+    expect(nearCopy("why does my guitar buzz on the 5th fret when i play slowly", "buzz only at the 5th fret on every string")).toBe(true);
+    expect(nearCopy("do you need natural talent to play guitar", "do you need talent to play guitar")).toBe(true);
+    expect(nearCopy("where do i begin with a whole new song", "where do i begin with fingerpicking")).toBe(false);
+    expect(nearCopy("best way to grow tomatoes", "best way to warm up before a run")).toBe(false);
+  });
+
+  it("none is a copy or a near copy of a question in the fresh sets en-7, en-8, en-9 or en-10", () => {
+    expect(fresh.length).toBeGreaterThan(200);
     expect(examples.length).toBeGreaterThanOrEqual(8);
-    for (const q of examples) expect(fresh.has(q), q).toBe(false);
+    for (const q of examples) {
+      const near = fresh.filter((f) => f === q || nearCopy(q, f));
+      expect(near, q).toEqual([]);
+    }
   });
 });
 
@@ -128,8 +176,9 @@ describe("the run's record (review adv9b M1)", () => {
 
   it("an answer between two timeouts breaks the run; a timeout cut short by the model's turn, Stop or noModel say nothing", () => {
     noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);
-    noteRelevanceOutcome("answered", 50, RELEVANCE_DEADLINE_MS);
+    for (const ms of [50, 60, 40]) noteRelevanceOutcome("answered", ms, RELEVANCE_DEADLINE_MS);
     noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);
+    expect(relevanceMedianMs()).toBe(60);
     expect(relevanceOff()).toBe(false);
     noteRelevanceOutcome("timedOut", null, 900);
     noteRelevanceOutcome("cancelled", null, RELEVANCE_DEADLINE_MS);
