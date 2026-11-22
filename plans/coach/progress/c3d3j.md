@@ -34,6 +34,28 @@ Findings from `/tmp/coach-orch/s11/c3d3g-review.md`.
   (`/tmp/coach-c3d3j/i18n-brief.md`, `reader-brief.md`, `fixes.md`). fr's `what` keeps its existing
   elliptical "Aide seulement Demander à…" (mirrors the English "Only helps Ask…"; pre-existing).
 
-## Gates
+- **Item 5** (handoff s11, "left by the legs"): the router chosen in an app language outside its
+  four is not loaded (`routerLangHere()` in `reconcile`); a stock model resident then is unloaded as
+  with Off; it stays chosen and loads on a language change into one of the four
+  (`i18n.on("languageChanged")`, acting only while the router is chosen). A router already
+  resident is not unloaded by a language change (nothing loads it again).
 
-See the final section (filled as they run).
+## Gates (DGX queue, all on 2ed5b238)
+
+- `coach-c3d3j-tsc3`: tsc clean.
+- `coach-c3d3j-vitest1`: 13 files, 207 tests pass (coachStatus, useCoachDownload router + brainTier,
+  coachLoader, CoachStep, CoachDownloadStatus, CoachSettingsSection router/tiers/groups,
+  CoachModelSelector.router, i18n.coverage, i18n.locales, routerPin).
+- `coach-c3d3j-vitest2`: 11 files, 409 tests pass (coachLoader with item 5, the Ask router/H1 tests,
+  AskPanel, settings surfaces with language changes).
+- `coach-c3d3j-layout1`: coach-router, coach-model, coach-settings, firstrun: 79 passed; pictures in
+  `/tmp/coach-c3d3j/shots/` (router-*-<w>.png with "pick an answer"; coach-wizard-*, coach-settings-*
+  as today's, router not offered).
+- `coach-c3d3j-layout2`: settings: 17 passed.
+
+## Open
+
+- No picture of M1's screens: the shot harness offers the router only to the selector's row
+  (`src/shots/routerRow.ts`), not to the loader the wizard and dialog read; the vitest tests hold them.
+- Settings' Update / Download voices give the reason as a `title` (hover) only; the buttons are
+  disabled with their own words.
