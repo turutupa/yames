@@ -25,7 +25,8 @@ import { getCoachModelSnapshot, type CoachModelSnapshot } from "../../hooks/coac
 import { estimateTokens, type CoachContext } from "../context";
 import { COACH_TOOLS, toolCatalogue } from "../tools/registry";
 import type { ToolArgs, ToolCall } from "../tools/types";
-import { CHOICE_CONTEXT_TOKENS, CHOICE_PREFIX_TOKENS, choiceContext, choicePrefix, type ChoiceFacts } from "./choicePrompt";
+import { ungradedPlayer } from "./cards";
+import { CHOICE_CONTEXT_TOKENS, CHOICE_PREFIX_TOKENS, choiceContext, choicePrefix, type ChoiceFacts, type NamedFacts } from "./choicePrompt";
 import { proseOk } from "../proseGuard";
 import { EVAL_CARDS } from "./evalCards";
 import { choiceGrammar, parseChoice } from "./grammar";
@@ -128,22 +129,36 @@ export function askChoicePrefix(): string {
 export function choiceFactsFrom(
   ctx: CoachContext,
   here: { view: string; possible: Readonly<Record<string, boolean>>; tempo?: number | null },
-  lists: { jams?: readonly string[]; presets?: readonly string[]; followed?: readonly string[] } = {},
+  lists: {
+    jams?: readonly string[];
+    presets?: readonly string[];
+    followed?: readonly string[];
+    /** The saved jams' ids beside their names: the jam on screen counts only when saved (`finisher.ts` `jamOf`). */
+    jamIds?: readonly string[];
+    /** What the typed words name (`namedFacts`, leg pg1). */
+    named?: NamedFacts;
+  } = {},
 ): ChoiceFacts {
   const possible = Object.keys(here.possible).filter((name) => here.possible[name]);
+  // Leg pg1: the jam `make_finisher` would take with no name, where it can run.
+  const onScreen = ctx.screen === "jam" ? ctx.jam?.jam : undefined;
+  const saved = onScreen && (lists.jamIds ?? []).includes(onScreen.id) ? onScreen.name : null;
   return {
     screen: here.view,
     session: ctx.run && ctx.run.phase !== "idle" ? ctx.run.phase : "none",
     ...(ctx.path ? { path: ctx.path.title } : {}),
     ...(ctx.step ? { step: { order: ctx.step.order, title: ctx.step.title } } : {}),
     ...(ctx.exercise ? { exercise: ctx.exercise.title } : {}),
-    grading: String(ctx.grading),
+    ...(ctx.screen === "jam" || ctx.screen === "today" ? { jamLoaded: saved } : {}),
+    // Leg pg1: an ungraded run turns the Take cards away as grading off does (`ungradedPlayer`).
+    grading: ungradedPlayer(ctx) && ctx.grading !== "off" ? "off" : String(ctx.grading),
     ...(typeof here.tempo === "number" ? { tempo: here.tempo } : {}),
     ...(ctx.plan && ctx.screen === "today" ? { parts: ctx.plan.steps.map((s) => s.title) } : {}),
     ...(lists.followed && lists.followed.length > 0 ? { followed: lists.followed } : {}),
     ...(lists.jams && lists.jams.length > 0 ? { jams: lists.jams } : {}),
     ...(lists.presets && lists.presets.length > 0 ? { presets: lists.presets } : {}),
     possible,
+    ...(lists.named ?? {}),
   };
 }
 

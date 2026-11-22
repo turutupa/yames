@@ -49,8 +49,11 @@ export const UNSPACED = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p
  * 0 not at all.
  */
 export function titleMatch(query: string, title: string): 0 | 1 | 2 {
-  const q = normalizeWords(query);
-  const t = normalizeWords(title);
+  return normalizedTitleMatch(normalizeWords(query), normalizeWords(title));
+}
+
+/** `titleMatch` on words already through `normalizeWords` (leg pg1: the prompt's lines put many runs to one list). */
+export function normalizedTitleMatch(q: string, t: string): 0 | 1 | 2 {
   if (q.length === 0 || t.length === 0) return 0;
   if (q === t) return 2;
   const words = t.split(" ");
@@ -85,6 +88,19 @@ export function wholeTitleWords(query: string, title: string): boolean {
  * match is found; several are choices, in the order given.
  */
 export function matchByTitle<T>(query: string, items: readonly T[], titleOf: (item: T) => string): Resolved<T> {
+  const best = titleMatches(query, items, titleOf);
+  if (best.length === 0) return { none: true };
+  if (best.length === 1) return { found: best[0] };
+  return { several: best.slice(0, MAX_CHOICES) };
+}
+
+/**
+ * Every item `query` names, uncut: the exact titles when there are any, else
+ * the partial ones, in the order given. `matchByTitle` is this, cut to
+ * `MAX_CHOICES`; the choice prompt's "… these words name" lines (leg pg1) read
+ * the whole list, so they can say how many more there are.
+ */
+export function titleMatches<T>(query: string, items: readonly T[], titleOf: (item: T) => string): T[] {
   const exact: T[] = [];
   const partial: T[] = [];
   for (const item of items) {
@@ -92,10 +108,7 @@ export function matchByTitle<T>(query: string, items: readonly T[], titleOf: (it
     if (score === 2) exact.push(item);
     else if (score === 1) partial.push(item);
   }
-  const best = exact.length > 0 ? exact : partial;
-  if (best.length === 0) return { none: true };
-  if (best.length === 1) return { found: best[0] };
-  return { several: best.slice(0, MAX_CHOICES) };
+  return exact.length > 0 ? exact : partial;
 }
 
 /** A Path, by the player's words. */
@@ -114,14 +127,18 @@ export function resolveStep(
   on: { path: PathDoc } | { paths: readonly PathDoc[] },
   ask: { number: number } | { query: string },
 ): Resolved<StepHit> {
-  const scope = "path" in on ? [on.path] : on.paths;
   if ("number" in ask) {
     if (!("path" in on)) return { none: true };
     const step = on.path.steps.find((s) => s.order === ask.number);
     return step ? { found: { path: on.path, step } } : { none: true };
   }
-  const hits: StepHit[] = scope.flatMap((path) => path.steps.map((step) => ({ path, step })));
-  return matchByTitle(ask.query, hits, (hit) => hit.step.title);
+  return matchByTitle(ask.query, stepHits(on), (hit) => hit.step.title);
+}
+
+/** Every Step a query is looked for among (`resolveStep`'s scope): the Path's, or every Path's. */
+export function stepHits(on: { path: PathDoc } | { paths: readonly PathDoc[] }): StepHit[] {
+  const scope = "path" in on ? [on.path] : on.paths;
+  return scope.flatMap((path) => path.steps.map((step) => ({ path, step })));
 }
 
 export type ExerciseHit = { path: PathDoc; step: Step; exercise: Exercise };
@@ -135,6 +152,11 @@ export function resolveExercise(
   query: string,
   on: { path: PathDoc } | { paths: readonly PathDoc[] },
 ): Resolved<ExerciseHit> {
+  return matchByTitle(query, exerciseHits(on), (hit) => hit.exercise.title);
+}
+
+/** Every Exercise a query is looked for among (`resolveExercise`'s scope), each once per Path. */
+export function exerciseHits(on: { path: PathDoc } | { paths: readonly PathDoc[] }): ExerciseHit[] {
   const scope = "path" in on ? [on.path] : on.paths;
   const hits: ExerciseHit[] = [];
   for (const path of scope) {
@@ -150,7 +172,7 @@ export function resolveExercise(
       if (at) hits.push({ path, step: at.step, exercise: at.exercise });
     }
   }
-  return matchByTitle(query, hits, (hit) => hit.exercise.title);
+  return hits;
 }
 
 // ---------------------------------------------------------------------------

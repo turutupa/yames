@@ -27,7 +27,7 @@ import { resolvePath, wholeTitleWords, normalizeWords } from "../tools/resolve";
 import { resolveStepCall } from "../tools/go";
 import { COACH_TOOLS, toolCatalogue } from "../tools/registry";
 import type { ToolArgs, ToolCall } from "../tools/types";
-import { choiceContext, choicePrefix, namedTitles, type ChoiceFacts } from "./choicePrompt";
+import { choiceContext, choicePrefix, namedFacts, type ChoiceFacts } from "./choicePrompt";
 import { choiceGrammar, parseChoice } from "./grammar";
 import { EVAL_CARDS } from "./evalCards";
 import {
@@ -220,6 +220,8 @@ export function choiceFactsFor(situation: Situation, lang: string, paths: readon
     ...(ctx.path ? { path: ctx.path.title } : {}),
     ...(ctx.step ? { step: { order: ctx.step.order, title: ctx.step.title } } : {}),
     ...(ctx.exercise ? { exercise: ctx.exercise.title } : {}),
+    // The saved jam on the Jam screen (leg pg1), where make_finisher can run: Jam and Today.
+    ...(situation.view === "jam" || situation.view === "today" ? { jamLoaded: ctx.jam?.jam.name ?? null } : {}),
     grading: ctx.grading,
     ...(facts.tempo ? { tempo: situation.view === "session" ? ctx.run?.bpm : (situation.tempo ?? WORLD_TEMPO) } : {}),
     ...(situation.view === "today" ? { minutes: WORLD_MINUTES, parts: (ctx.plan?.steps ?? []).map((s) => s.title) } : {}),
@@ -267,8 +269,8 @@ export function askRequestFor(
     generationId: opts.generationId,
     mode: "choice",
     prefix: choicePrefix(catalogue, EVAL_CARDS, { notes: opts.prompt !== "names" }),
-    // The Paths the words could name (leg c3bp), as the app would compute them from the typed text.
-    context: choiceContext({ ...facts, named: namedTitles(item.text, paths.map((p) => p.title), commandTableFor(item.lang)) }),
+    // The Paths, Steps and Exercises the words could name (legs c3bp, pg1), as the app computes them from the typed text.
+    context: choiceContext({ ...facts, ...namedFacts(item.text, paths, commandTableFor(item.lang), item.situation.path) }),
     question: item.text.trim(),
     ...(opts.grammar === "none" ? {} : { grammar: choiceGrammar(catalogue, EVAL_CARDS, opts.grammar === "situation" ? { possible } : undefined) }),
     deadlineMs: opts.deadlineMs,

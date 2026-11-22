@@ -6,7 +6,8 @@ import { THEMES } from "../../themes";
 import { estimateTokens } from "../context";
 import { SAFE_SETTING_KEYS } from "../tools/host";
 import { COACH_TOOLS, toolCatalogue } from "../tools/registry";
-import { CHOICE_CARDS_TOKENS, CHOICE_CONTEXT_TOKENS, CHOICE_PREFIX_TOKENS, CHOICE_TOOLS_TOKENS, SETTING_VALUES, choiceContext, choicePrefix, isUndoGuard, namedTitles } from "./choicePrompt";
+import { CHOICE_CARDS_TOKENS, CHOICE_CONTEXT_TOKENS, CHOICE_PREFIX_TOKENS, CHOICE_TOOLS_TOKENS, NAMED_TYPED_CHARS, NAMED_TYPED_WORDS, SETTING_VALUES, choiceContext, choicePrefix, isUndoGuard, namedBy, namedFacts, namedHead, namedTitles } from "./choicePrompt";
+import { loadAllPacks } from "../../session/packs";
 import { commandTableFor } from "./commandTable";
 import { EVAL_CARDS } from "./evalCards";
 import { EVAL_LANGUAGES, WORLD_THEMES } from "./evalWorld";
@@ -124,10 +125,10 @@ describe("choicePrefix, leg c3bp's fixes", () => {
   });
 
   it("points 'which' and 'none' at the context's own lines", () => {
-    expect(prefix).toContain('as when "Paths these words name" lists two or more');
+    expect(prefix).toContain('as when a "these words name" line lists two or more');
     expect(prefix).toContain('for a tool that is not in "Tools here"');
-    const context = choiceContext({ screen: "today", session: "none", grading: "on", possible: ["go_to"], named: ["A", "B"] });
-    expect(context).toContain("Tools here: go_to");
+    const context = choiceContext({ screen: "today", session: "none", grading: "on", possible: ["go_to", "open_path"], named: ["A", "B"] });
+    expect(context).toContain("Tools here: go_to, open_path");
     expect(context).toContain("Paths these words name: A; B");
   });
 
@@ -187,6 +188,66 @@ describe("namedTitles (leg c3bp)", () => {
   });
 });
 
+describe("namedBy (leg pg1): the runner's matcher over every run of the typed words", () => {
+  const en = commandTableFor("en");
+  const titles = ["Low E riff", "Lower strings, slowly", "The roll, from the top", "The roll from the top, up one string", "El chug", "Chug against a chord"];
+  const by = (q: string, t = titles) => namedBy(q, t, (x) => x, en);
+
+  it("a word several titles start names them all; the whole title names only itself", () => {
+    expect(by("play lower please")).toEqual(["Lower strings, slowly"]);
+    expect(by("find my edge on the roll, from the top")).toEqual(["The roll, from the top"]);
+    expect(by("find my edge on the roll")).toEqual(["The roll, from the top", "The roll from the top, up one string"]);
+  });
+
+  it("a run that begins or ends on a command word names only a title it is exactly", () => {
+    expect(by("open el chug")).toEqual(["El chug"]);
+    expect(by("open the step")).toEqual([]);
+    expect(by("set the tempo to 120")).toEqual([]);
+  });
+
+  it("in a script without spaces, inside a word and across words", () => {
+    const ja = ["オルタネイト・ピッキング", "スウィープ・ピッキング", "タッピング"];
+    expect(namedBy("ピッキングを開いて", ja, (x) => x, commandTableFor("ja"))).toEqual(["オルタネイト・ピッキング", "スウィープ・ピッキング"]);
+    expect(namedBy("スウィープピッキング", ja, (x) => x, commandTableFor("ja"))).toEqual(["スウィープ・ピッキング"]);
+    expect(namedBy("放四小节：乐句", ["四小节：乐句", "四小节十六分音符"], (x) => x, commandTableFor("zh-CN"))).toEqual(["四小节：乐句"]);
+  });
+});
+
+describe("namedFacts (leg pg1): a long paste is bounded before the matcher sees it", () => {
+  const timed = (f: () => unknown) => {
+    const t0 = performance.now();
+    const out = f();
+    return { out, ms: performance.now() - t0 };
+  };
+
+  it("a 2,000-character Latin paste and a 500-character CJK paste return quickly; a short line is unchanged", async () => {
+    const en = await loadAllPacks("en");
+    const zh = await loadAllPacks("zh-CN");
+    const enTable = commandTableFor("en");
+    const zhTable = commandTableFor("zh-CN");
+    namedFacts("warm the indexes", en, enTable);
+    namedFacts("暖身", zh, zhTable);
+    const sentence = `${en.map((p) => p.title).join(" and ")} please open the roll from the top on one string `;
+    const latin = sentence.repeat(Math.ceil(2000 / sentence.length)).slice(0, 2000);
+    const cjkWord = zh.map((p) => p.title).join("").replace(/\s/g, "");
+    const cjk = cjkWord.repeat(Math.ceil(500 / cjkWord.length)).slice(0, 500);
+    const a = timed(() => namedFacts(latin, en, enTable));
+    const b = timed(() => namedFacts(cjk, zh, zhTable));
+    console.log(`namedFacts: 2,000-char Latin ${a.ms.toFixed(1)} ms, 500-char CJK ${b.ms.toFixed(1)} ms`);
+    // Measured on the loaded DGX with the bound: about 100 ms and 40 ms (without it, 132 ms and 2,776 ms).
+    expect(a.ms).toBeLessThan(500);
+    expect(b.ms).toBeLessThan(250);
+    // What a long paste names is what its head names.
+    expect(a.out).toEqual(namedFacts(namedHead(latin), en, enTable));
+    expect(Array.from(namedHead(latin)).length).toBeLessThanOrEqual(NAMED_TYPED_CHARS);
+    expect(namedHead(latin).split(" ").length).toBeLessThanOrEqual(NAMED_TYPED_WORDS);
+    // A line inside the bound reaches the matcher as typed.
+    const short = `find my edge on ${en[0].title}`;
+    expect(namedHead(short)).toBe(short);
+    expect(namedFacts(short, en, enTable).named).toEqual(namedBy(short, en, (p) => p.title, enTable).map((p) => p.title));
+  });
+});
+
 describe("choiceContext", () => {
   const facts = {
     screen: "today",
@@ -212,6 +273,27 @@ describe("choiceContext", () => {
     expect(choiceContext({ ...facts, named: [] })).toBe(choiceContext(facts));
     const text = choiceContext({ ...facts, named: ["Alternate Picking", "Sweep Picking"] });
     expect(text).toContain("Tools here: go_to, open_path, start_today, set_minutes\nPaths these words name: Alternate Picking; Sweep Picking\nToday's parts:");
+  });
+
+  it("says which saved jam is loaded, or none, after the Exercise; no line where it is not given (leg pg1)", () => {
+    expect(choiceContext(facts)).not.toContain("Jam loaded");
+    expect(choiceContext({ ...facts, screen: "jam", jamLoaded: "Funk 90" })).toContain("Screen: jam\nSession: none\nJam loaded: Funk 90\nGrading: on");
+    expect(choiceContext({ ...facts, jamLoaded: null })).toContain("\nJam loaded: none\n");
+  });
+
+  it("names the Steps and the Exercises the words could name after the Paths, four at most and how many more (leg pg1)", () => {
+    const possible = [...facts.possible, "open_step", "play_exercise"];
+    const text = choiceContext({ ...facts, possible, named: ["A"], namedSteps: ["S1", "S2"], namedExercises: ["E1", "E2", "E3", "E4", "E5", "E6", "E7"] });
+    expect(text).toContain("\nPaths these words name: A\nSteps these words name: S1; S2\nExercises these words name: E1; E2; E3; E4; and 3 more\nToday's parts:");
+    expect(choiceContext({ ...facts, possible, namedSteps: [], namedExercises: [] })).toBe(choiceContext({ ...facts, possible }));
+  });
+
+  it("states a kind of name only beside a tool that resolves it (leg pg1)", () => {
+    const text = choiceContext({ ...facts, named: ["A"], namedSteps: ["S1", "S2"], namedExercises: ["E1", "E2"] });
+    expect(text).toContain("Paths these words name: A");
+    expect(text).not.toContain("Steps these words name");
+    expect(text).not.toContain("Exercises these words name");
+    expect(choiceContext({ ...facts, possible: ["go_to"], named: ["A"] })).not.toContain("these words name");
   });
 
   it("never passes the worker's 450 tokens, whatever the titles", () => {
