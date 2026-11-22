@@ -18,7 +18,7 @@
       "answer": "Raise the tempo when the part feels easy at the current one: clean, in time and relaxed for several repetitions in a row. Go up in small steps rather than big jumps. If a step up makes the playing tense or messy, drop back and settle there first."
     },
     "practice.plateau": {
-      "asks": ["I am stuck and not improving", "what do I do on a plateau", "why am I not getting faster", "I have hit a wall in my practice", "progress has stalled", "I stopped getting faster", "breaking through a plateau", "no progress for weeks", "my practice feels stale", "I am stagnating"],
+      "asks": ["I am stuck and not improving", "what do I do on a plateau", "why am I not getting faster", "I have hit a wall in my practice", "progress has stalled", "my speed stopped going up","breaking through a plateau", "no progress for weeks", "my practice feels stale", "I am stagnating"],
       "answer": "A plateau usually means the practice has become a routine rather than a challenge. Find what limits the playing, then change one thing: play the part much slower and listen closely, try it in another rhythm, or work on a neighbouring skill for a few days."
     },
     "practice.endSession": {
@@ -198,7 +198,7 @@
       "answer": "Tension often limits speed more than the fingers do. Practise just below the tempo where the playing stops feeling easy, with a light grip on the pick and small, soft movements. If it hurts rather than tightens, stop and see someone qualified."
     },
     "songs.learn": {
-      "asks": ["how do I learn a new song", "what is the best way to learn a song", "how should I approach learning a song", "how do I pick up a new piece", "learn a song step by step", "where do I begin with a new song", "how do I break a song down", "what order do I learn a song in"],
+      "asks": ["how do I learn a new song", "what is the best way to learn a song", "how should I approach learning a song", "how do I get a new piece into my repertoire", "learn a song step by step", "where do I begin with a new song", "how do I break a song down", "what order do I learn a song in"],
       "answer": "Listen to the song several times before you play it, so you know how it goes. Then split it into sections, learn them one at a time and slowly, and join sections only when each one works on its own. Songs lets you loop a stretch and play it slower."
     },
     "songs.memorise": {
@@ -230,7 +230,7 @@
       "answer": "Singing a phrase, even quietly and badly, shows whether you can hear it in your head. A phrase you can sing is one you can learn to play and to remember. Try singing a line before playing it; the playing often comes out more musical."
     },
     "reading.tab": {
-      "asks": ["how do I read tab", "how does tablature work", "what do the numbers in tab mean","what do the numbers on the lines mean", "reading tabs for beginners", "how do I follow a tab", "tab symbols for hammer ons and slides", "how do I read tablature for a riff"],
+      "asks": ["how do I read tab", "how does tablature work", "what do the numbers in tab mean","reading tabs for beginners", "understand tab notation","how do I follow a tab", "tab symbols for hammer ons and slides", "how do I read tablature for a riff"],
       "answer": "Tab draws the strings as lines, with the lowest-sounding string at the bottom, and each number says which fret to play on that string. Numbers stacked above each other are played together. Tab often leaves out rhythm, so listen to the recording to know how long each note lasts."
     },
     "reading.rhythm": {
@@ -282,7 +282,7 @@
       "answer": "Where a note stops matters as much as where it starts. Short notes make a groove tight and punchy; long ones make it smooth. Practise the same line both ways, and stop each note deliberately with the fretting hand or a plucking finger."
     },
     "bass.pick": {
-      "asks": ["should I use a pick on bass", "fingers or pick on bass", "is it wrong to play bass with a pick", "plectrum on bass", "bass with a pick", "pick or fingers for bass", "is playing bass with a plectrum cheating", "picked bass tone and attack"],
+      "asks": ["should I use a pick on bass", "fingers or pick on bass", "is it wrong to play bass with a pick", "plectrum on bass", "bass with a pick", "pick or fingers for bass", "do real bassists use a plectrum","picked bass tone and attack"],
       "answer": "Both are proper technique, and many styles use either. A pick gives a sharper attack, fingers a rounder one. Choose the sound the music asks for, and practise the other way too when there is time. The timing work is the same either way."
     },
     "mind.nerves": {
@@ -298,7 +298,7 @@
       "answer": "Tiredness often comes from more effort than the playing needs, so a lighter grip on the pick and lighter fretting pressure help. Short practice spells with breaks between them keep attention up. If it hurts rather than tires, stop and see someone qualified."
     },
     "mind.comparing": {
-      "asks": ["other players are much better than me", "I feel like I am not good enough", "how do I stop comparing myself to others", "everyone is better than me", "I feel I am behind other guitarists", "I feel discouraged watching good players", "jealous of better players", "I feel like I am a bad guitarist"],
+      "asks": ["other players are much better than me", "I feel like I am not good enough", "how do I stop comparing myself to others", "everyone is better than me", "I feel I am behind other guitarists", "watching great guitarists online discourages me", "jealous of better musicians", "I feel like I am a bad guitarist"],
       "answer": "Every player you admire practised for years, and you hear the result, not the work. Compare today's playing with last month's instead. Progress on an instrument is slow and uneven, and it adds up more than it feels like day to day."
     },
     "mind.talent": {

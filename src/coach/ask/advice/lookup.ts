@@ -37,14 +37,17 @@ export const ADVICE_ANSWER_WEIGHT = 0;
 
 /**
  * Below it the answer is none. Two ways over it, as `SEARCH_FLOOR`: a strong
- * score with some strength, or a fair score with most of the question's weight
- * matched. Set on `fixtures/en.json`: the pair that lets none of the 42 near
- * misses through and keeps the most of the 76 held-out questions first
- * (`advice.lookup.test.ts`; the numbers are in `plans/coach/progress/adv2.md`).
+ * score with some strength, or a fair score with more of the question's weight
+ * matched; both need strength, so one shared word never carries a question.
+ * adv4: fitted on `fixtures/en.json` with no near miss of it or of
+ * `fixtures/en-2.json` through (5.98/0.230 or 3.30/0.336 at the edge), then
+ * moved away from the nearest near misses ("my low E keeps going sharp"
+ * 6.42/0.213, "how do I record my screen" 5.98/0.335) to a margin, at the cost
+ * of one question on the test set (`plans/coach/progress/adv4.md`).
  */
 export const ADVICE_FLOOR: SearchFloor = [
-  { score: 5.6, strength: 0 },
-  { score: 4.5, strength: 0.345 },
+  { score: 7.0, strength: 0.22 },
+  { score: 4.5, strength: 0.36 },
 ];
 
 /** The language of `lng` the lookup answers in, or null: only `ADVICE_LANGS` (calibrated on their own fixtures). */
@@ -77,9 +80,10 @@ export function primeAdvice(lng: string): void {
  * How an entry is ranked. "pooled": the entry is one document of all its asks
  * (adv2). "bestAsk": every ask is a document of its own, and an entry scores
  * what its best single ask scores, so one ask matching in full outranks three
- * matching in part, and an entry's ask count does not dilute it.
+ * matching in part, and an entry's ask count does not dilute it. "distinct":
+ * pooled, with each word counted once per entry.
  */
-export type AdviceRank = "pooled" | "bestAsk";
+export type AdviceRank = "pooled" | "bestAsk" | "distinct";
 export const ADVICE_RANK: AdviceRank = "pooled";
 
 export type AdviceIndex = {
@@ -119,7 +123,9 @@ export function buildAdviceIndex(
       askOwner.push(ids.length);
     }
     ids.push(id);
-    docs.push(words);
+    // "distinct": each word once per entry, so a word its asks repeat ("players" three times in
+    // `mind.comparing`) weighs no more than a word one ask says.
+    docs.push(rank === "distinct" ? [...new Set(words)] : words);
   }
   return { lng, ids, docs: collection(docs), askDocs: collection(askDocs), askOwner, rank };
 }
@@ -181,7 +187,7 @@ export function adviceRefuses(text: string): boolean {
  */
 const NOT_ADVICE: readonly RegExp[] = [
   // Set-up and repair.
-  /\b(action|string height|truss|relief|saddle|nut|intonation|set ?up|luthier|refret|fret (level|dress|job)|restring|re string|(change|changing|replace|replacing) (my |the )?strings|new strings|gauges?|pickups?|jack|pots|solder\w*|wiring|crackl\w*)\b/,
+  /\b(action|string height|truss|relief|saddle|nut|intonation|set ?up|luthier|refret|fret (level|dress|job)|restring|re string|(change|changing|replace|replacing) (my |the )?strings|new strings|gauges?|pickup height|jack|pots|solder\w*|wiring|crackl\w*)\b/,
   // The body (pain itself is `asksAboutPain`'s).
   /\b(stretches|exercises?) (should i do |to do )?(for|before) (my )?(hands?|wrists?|fingers|arms?|forearms?)\b/,
   /\b(hands?|wrists?|fingers|fingertips|arms?|forearms?|thumbs?|shoulders?|back) (are |is |feel |feels |get |gets )?(sore|aching|ache|aches|numb|tingl\w*|cramp\w*|swollen)\b/,
@@ -189,6 +195,7 @@ const NOT_ADVICE: readonly RegExp[] = [
   // Gear and buying.
   /\b(buy|buying|purchase|upgrade|amp|amps|amplifier|pedals?|cables?|audio interface)\b/,
   /\b(which|what|best) (guitar|bass|strings|picks?|plectrums?|metronome app)\b.*\b(get|buy|use|recommend)\b/,
+  /\b(strings|picks|plectrums|brand|brands|model|models)\b.*\b(best|recommend\w*)\b|\b(best|recommended|good) (\w+ )?(strings|picks|plectrums|brand|brands)\b/,
   // The player's own numbers and results: the app measures them; a card or Progress answers.
   /\bmy (\w+ )?(score|scores|grade|grades|result|results|stats|streak|average|accuracy|record)\b/,
   /\bmy (clean|cleanest|best|top|fastest|highest|max|maximum) (\w+ )?(tempo|speed|bpm)\b/,
@@ -205,6 +212,8 @@ const NOT_ADVICE: readonly RegExp[] = [
   /^(please )?(start|stop|pause|resume|restart|reset|skip|loop|set|mute|unmute) (the |my |a |this |that |today s |todays )?(metronome|click|session|take|exercise|drill|song|jam|loop|recording|today|count ?in|timer|backing|tempo|bpm|bars?|section|part|step|path)\b/,
   /^(please )?(open|close|show me|go to|take me to) (the |my )?(\w+ )?(page|screen|tab|settings|progress|today|songs|paths|jam|drill|metronome|setlist|menu)\b/,
   /^(please )?(record (me|this|that|it)|count me in|slow it|speed it)\b/,
+  // A bare command: verb, object, nothing more ("record a take"; "record a take and listen back" is a question).
+  /^(please )?(record|start|stop|play|begin|end|restart|redo|repeat) (a |the |my |this |that |another |the next |next )?(take|metronome|click|session|exercise|drill|song|jam|loop|recording|step|count ?in)( now| please| again)?$/,
   /^(slower|faster|louder|quieter|next|back|undo)$/,
   // Theory the app works out, or a fact to look up.
   /\b(what|which) key\b|\bkey of [a-g]\b|\b(what|which) chord is (this|that|it)\b|\bnotes (are )?(in|of)\b|\bchords (are )?(in|of) (the key|[a-g])\b/,

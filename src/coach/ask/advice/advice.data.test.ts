@@ -6,7 +6,6 @@
 import { describe, expect, it } from "vitest";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import {
   ADVICE,
   ADVICE_IDS,
@@ -218,7 +217,8 @@ describe("the switch", () => {
   });
 
   it("the test seam is used only by tests and the screenshot harness (src/shots/), so nothing in the app can turn the switch on", () => {
-    const src = resolve(fileURLToPath(new URL("../../..", import.meta.url)));
+    // Vitest runs from the checkout's root.
+    const src = resolve(process.cwd(), "src");
     const walk = (dir: string): string[] =>
       readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : /\.(ts|tsx)$/.test(d.name) ? [join(dir, d.name)] : []));
     const users = walk(src)
