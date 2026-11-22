@@ -22,4 +22,15 @@ already-resolved 40-hex sha, `Run`'s log path) and are unchanged.
 
 ## Gates
 
-(filled in as they come)
+All on the DGX queue at 8a29789d (the code commit; its sha is in `/tmp/coach-orch/s10/win2-code`):
+
+- `coach-win2-tsc-vitest`: `tsc --noEmit` PASS (tests/layout is outside tsc's `include`; Playwright transpiles it).
+- `coach-win2-vitest-themes`: `src/themes.test.ts` + `src/stage3d/neckTheme.test.ts`, 93 passed (the tonal-label
+  contrast test holds the new ink at rest and hovered).
+- `coach-win2-layout5`: the five specs whole (theme-faces, session-contrast, songs-seek, stage, grading), 181 passed.
+  The `[w36]` lines confirm the songs-seek diagnosis: at zoom 1 the bar's box ends at 848 and the next row starts at
+  854, 6 px apart on Linux's fonts; the line ran 744..854, i.e. into the next row, in every zoom.
+- `coach-win2-layout-contrast`: the other specs that read `contrast.ts` (swap, my-exercises, paths-prereq,
+  today-focus, themes-polish-shots), 80 passed, 143 skipped (themes-polish-shots takes pictures only with
+  `YAMES_SHOT_DIR`).
+- RTX: not run by this leg (the orchestrator's, from the sha above).
