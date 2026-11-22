@@ -290,6 +290,7 @@
       "reviewDueSlipped": "Powtórka, która ostatnio się wymknęła, więc stopień niżej: {{bpm}} BPM.",
       "reviewDueLeft": "{{step}}: ukończone, to zostało. Powtórka w {{bpm}} BPM.",
       "parked": "{{exercise}} odpoczywa {{days}} dni po trzech sesjach bez nowego czystego tempa. Wróci na świeżo.",
+      "parked_one": "{{exercise}} odpoczywa {{days}} dzień po trzech sesjach bez nowego czystego tempa. Wróci na świeżo.",
       "skippedToday": "{{path}} dziś odpoczywa: grane {{days}} dni temu.",
       "skippedTodayToday": "{{path}} odpoczywa: grane już dziś.",
       "skippedTodayYesterday": "{{path}} dziś odpoczywa: grane wczoraj.",

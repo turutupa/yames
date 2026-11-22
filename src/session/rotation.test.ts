@@ -14,6 +14,7 @@ import type { RunState, TakeOutcome } from "./runner";
 import { gradedRungs, rungBelow } from "./ladder";
 import {
   NO_PROGRESS,
+  calendarDaysBetween,
   cleanTempoOf,
   isStepPassed,
   nextStepAfterPass,
@@ -28,6 +29,7 @@ import {
   isParked,
   parkedUntil,
   pickFocus,
+  restDaysLeft,
   restEndsAt,
   reviewStateOf,
 } from "./rotation";
@@ -392,14 +394,13 @@ describe("parking", () => {
     return { ...subscribed([ALT]), takes: takes.sort((a, b) => b.startedAt - a.startedAt) };
   }
 
-  it("three Sessions without a new clean rung park it for two days, to the start of a local day", () => {
+  it("three Sessions without a new clean rung park it till the start of the second day after the last one's", () => {
     expect(isParked(stuck(2), ALT.id, OPEN, NOW)).toBe(false);
     expect(isParked(stuck(3), ALT.id, OPEN, NOW)).toBe(true);
     const until = parkedUntil(stuck(3), ALT.id, OPEN)!;
     expect(until).toBe(restEndsAt(NOW - DAY));
-    expect(until).toBeGreaterThanOrEqual(NOW - DAY + PARK_DAYS * DAY);
-    expect(until).toBeLessThan(NOW - DAY + (PARK_DAYS + 1) * DAY);
-    expect(new Date(until).getHours()).toBe(0);
+    expect(calendarDaysBetween(NOW - DAY, until)).toBe(PARK_DAYS);
+    expect(calendarDaysBetween(NOW - DAY, until - 1)).toBe(PARK_DAYS - 1);
     expect(isParked(stuck(3), ALT.id, OPEN, until - 1)).toBe(true);
     expect(isParked(stuck(3), ALT.id, OPEN, until)).toBe(false);
   });
@@ -408,7 +409,10 @@ describe("parking", () => {
     const s = plan(5, stuck(3), [ALT]);
     const [lead] = exerciseSteps(s);
     expect(lead.exerciseId).toBe(FOUR.id);
-    expect(lead.context).toMatchObject({ code: "parked", values: { exercise: OPEN.title, days: PARK_DAYS } });
+    // The days left until it is back, by the recap's own count (`restDaysLeft`).
+    const left = restDaysLeft(restEndsAt(NOW - DAY), NOW);
+    expect(left).toBe(PARK_DAYS - 1);
+    expect(lead.context).toMatchObject({ code: "parked", values: { exercise: OPEN.title, days: left, count: left } });
   });
 
   it("comes back fresh on the day its rest ends, not before", () => {

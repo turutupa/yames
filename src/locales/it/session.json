@@ -280,6 +280,7 @@
       "reviewDueSlipped": "Un ripasso che l'ultima volta è scivolato, quindi un gradino più in basso: {{bpm}} BPM.",
       "reviewDueLeft": "{{step}} è completato; questo è rimasto. Un ripasso a {{bpm}} BPM.",
       "parked": "{{exercise}} è in pausa per {{days}} giorni dopo tre sessioni senza un nuovo tempo pulito. Torna fresco.",
+      "parked_one": "{{exercise}} è in pausa per {{days}} giorno dopo tre sessioni senza un nuovo tempo pulito. Torna fresco.",
       "skippedToday": "{{path}} riposa oggi: suonato {{days}} giorni fa.",
       "skippedTodayToday": "{{path}} riposa: già suonato oggi.",
       "skippedTodayYesterday": "{{path}} riposa oggi: suonato ieri.",

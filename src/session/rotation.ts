@@ -140,29 +140,37 @@ function sessionsOf(takes: readonly PathTakeRow[]): PathTakeRow[][] {
 }
 
 /**
- * When a rest that began with a Take at `lastAt` ends: at the start of a day in
- * the player's local time, the first one that begins `PARK_DAYS` × 24 hours
- * after that Take or later (owner, 2026-11-22: "till Monday", not "Monday
- * 4:49 AM"). So a rest is never shortened (it lasts 48 hours at least and less
- * than 72), and the player who reads "till Monday" finds the Exercise back
- * whenever on Monday they open the app. The one rule for the rest's end: the
+ * When a rest that began with a Take at `lastAt` ends: at the start of the
+ * `PARK_DAYS`th (second) local calendar day after the local day of that Take.
+ * The owner's example (2026-11-22): a last Take on Saturday at 4:49 AM, or at
+ * any time on Saturday, is back all of Monday, and the card says "till
+ * Monday", not "Monday 4:49 AM". The rest always covers one whole local day
+ * (Sunday) in between, so it lasts from about 24 to 48 hours (a 23- or 25-hour
+ * day inside it moves that by an hour). The one rule for the rest's end: the
  * planner (`isParked`), the coach's card and the recap all read it through
  * `parkedUntil`.
  *
- * Local midnight is found with the calendar (`setDate`, `setHours`), never by
- * adding 24 hours, so a day of 23 or 25 hours (a daylight saving change inside
- * the rest) still ends the rest at a midnight. Where a midnight does not exist
- * (a zone whose clocks jump at 00:00), the day starts at the first instant it
- * has, which is what `setHours(0, 0, 0, 0)` gives.
+ * Defined by the calendar (`setDate`, `setHours`), never by adding hours: a
+ * 25-hour day would put "Take + 48 h, to its midnight" on the wrong day. Where
+ * a midnight does not exist (a zone whose clocks jump at 00:00), the day starts
+ * at the first instant it has, which is what `setHours(0, 0, 0, 0)` gives.
  */
 export function restEndsAt(lastAt: number): number {
-  const earliest = lastAt + PARK_DAYS * DAY_MS;
-  const day = new Date(earliest);
+  const day = new Date(lastAt);
   day.setHours(0, 0, 0, 0);
-  if (day.getTime() >= earliest) return day.getTime();
-  day.setDate(day.getDate() + 1);
+  day.setDate(day.getDate() + PARK_DAYS);
   day.setHours(0, 0, 0, 0);
   return day.getTime();
+}
+
+/**
+ * How many calendar days from `now` until a rest that ends at `until` is over,
+ * at least 1: the number the plan's "parked for N days" and the recap's "rests
+ * for N days" both say (one count, so they never disagree). On the day of the
+ * park it is `PARK_DAYS`.
+ */
+export function restDaysLeft(until: number, now: number): number {
+  return Math.max(1, calendarDaysBetween(now, until));
 }
 
 /**
@@ -173,7 +181,9 @@ export function restEndsAt(lastAt: number): number {
  *
  * Nothing stores the result: it is worked out from the Takes on every read, so
  * a rest that began under the old rule (the last Take + 48 hours, to the
- * minute) is read by this one, and only ever lengthened to the next midnight.
+ * minute) is read by this one: it now ends at the midnight that begins the
+ * second day after that Take's day, earlier than the old minute by the Take's
+ * time of day.
  */
 export function parkedUntil(
   progress: PlayerProgress,

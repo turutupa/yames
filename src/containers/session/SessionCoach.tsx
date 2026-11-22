@@ -22,8 +22,8 @@ import type { Line } from "../../session/coachWords";
 import { displayValue, metricKey, reasonLine } from "../../session/coachWords";
 import { readyHonestLineKey } from "../../session/caveats";
 import type { PlanStep } from "../../session/planner";
-import { calendarDaysBetween, heardItOf, lastRaisedOutcome, shownCleanTempoOf, upstrokeOf } from "../../session/progress";
-import { parkedUntil, reviewStateOf } from "../../session/rotation";
+import { heardItOf, lastRaisedOutcome, shownCleanTempoOf, upstrokeOf } from "../../session/progress";
+import { parkedUntil, restDaysLeft, reviewStateOf } from "../../session/rotation";
 import { MY_EXERCISES_PATH_ID } from "../../session/myExercises";
 import { currentStep } from "../../session/runner";
 import type { BigAction, TakeOutcome } from "../../session/runner";
@@ -575,9 +575,10 @@ export function recapLineText(t: T, session: SessionRun, now: number): string | 
     const review = reviewStateOf(session.progress, { path, step: pathStep, exercise });
     const days = (at: number) => Math.max(1, Math.ceil((at - now) / DAY_MS));
     // A rest ends at the start of a local day (`restEndsAt`): counted in
-    // calendar days, so a 25-hour day inside it does not add one.
+    // calendar days until it is back, by the same helper as the plan's
+    // "parked for N days" (plat1 review L1).
     if (parked !== null && parked > now)
-      back = t("session.note.recap.backParked", { title, count: Math.max(1, calendarDaysBetween(now, parked)) });
+      back = t("session.note.recap.backParked", { title, count: restDaysLeft(parked, now) });
     else if (review && review.dueAt > now) back = t("session.note.recap.backReview", { title, count: days(review.dueAt) });
   }
   return moved ? `${moved} ${back}` : back;
