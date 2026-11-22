@@ -8,7 +8,8 @@ import { textContrast, belowAA } from "./contrast";
  * "Add to today" (t2e): mock 17's box added to today. Today plays it right
  * after the warm-up as "Your exercise · You added it for today", every row
  * inside the plan; on Paths its row says "Take off today" and "In today's
- * Session", the other row "Add to today", each a thumb tall on a phone.
+ * Session", the other row "Add to today", beside Hear it, Play this and Remove, each a thumb tall on a
+ * phone.
  *
  * Pictures only when `YAMES_SHOT_DIR` names a folder.
  */
@@ -88,7 +89,13 @@ async function pathsFits(page: Page, where: string, thumb: boolean) {
     }),
   );
   for (const { row, buttons } of found) {
-    expect(buttons.length).toBe(3);
+    // A row holds four buttons: Hear it, Play this, Add to / Take off today, Remove.
+    expect(buttons.map((p) => p.what), `${where}: the row's buttons`).toEqual([
+      "my-exercise-hear",
+      "my-exercise-play",
+      "my-exercise-today",
+      "my-exercise-remove",
+    ]);
     for (const p of buttons) {
       expect(inside(p.r, row), `${where}: ${p.what} spills out of its row`).toBe(true);
       if (thumb) expect(Math.round(p.r.bottom - p.r.top), `${where}: ${p.what} is not a thumb tall`).toBeGreaterThanOrEqual(44);
@@ -118,7 +125,7 @@ test.describe("on a phone", () => {
     await todayFits(page, "phone-today-mine 390");
     await shot(page, "today-mine-390", '[data-testid="today-plan"] [data-role="mine"]');
   });
-  test("phone-paths-mine-today at 390: three buttons a thumb tall", async ({ page }) => {
+  test("phone-paths-mine-today at 390: every button a thumb tall", async ({ page }) => {
     test.slow();
     await openShot(page, "phone-paths-mine-today", { width: 390, height: 844 });
     await pathsFits(page, "phone-paths-mine-today 390", true);
