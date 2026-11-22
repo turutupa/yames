@@ -28,7 +28,42 @@ into `revamp` but the relay, after our delivery.
   `C:\yt-coach\repo`**: the installer leg's first design synced its branch into that clone and
   five gates of the combined head failed ("HEAD is not … and it cannot be checked out here").
 
-## DELIVERED AGAIN at 00:50: delivery 2h (this section wins over everything below)
+## FOR SESSION 10: where session 9 stopped (02:00 on 2026-11-22). Read this section first.
+
+**What the owner tests** (TEST-TOMORROW.md's first section, at `coach` c40a9248): the relay's
+newest pair, built from `revamp` at 0a831f20 = `coach` at 9203c39b + the relay's two ML branches
+with every model switch off (installer `…2611220139…0a831f20.exe`, APK beta.15); **our delivery
+2h** (installer `…2611220039…4aaf846b.exe`, APK beta.14) is the fallback and is what the full
+layout suite, the click probe and every checked line of the checklist ran on. The relay gated
+0a831f20 on the RTX with our scripts (tsc, vitest 53,283, build, rust-lib 1,307: read from the
+queue). `relay-revamp` in this repository is now that head (force-updated by the relay).
+**`coach` does not contain the ML branches**: when the owner's test is over, ask the relay
+whether `coach` should take `relay-revamp` in (a clean merge is likely: it only adds to
+`src-tauri/src/detect/`, `score/verify.rs`, six lines of `src/ipc.ts`, tools and plans) before
+the next leg branches from it.
+
+**Open, in order:**
+1. **The owner's answers** to TEST-TOMORROW.md's decisions (general advice: an authored set is
+   recommended; the note model's default is the relay's question) and whatever the test turns up.
+2. **The router** (updated 04:10; `coach-rt1` is merged; STATUS's last line has every number).
+   b1c (old prompt): chain 80.8% / 2.2%, de and zh-CN at the gate. **b1d (the fixed prompt):
+   chain 83.5% / 3.0%, en and zh-CN at the gate; it beats stock on the same prompt (4B 73.9% /
+   12.1%, 8B 84.5% / 20.6%, no language) and misses the gate overall.** Weakest in the chain:
+   vi and ko 72%, pl 76%. **Still training: `coach-pg1-b2d-17b-lora`** (1.7B LoRA, the same
+   snapshot; ends about 07:00 to 08:00): score it with the six commands in
+   `plans/coach/progress/rt1.md` section D (a copy of its held-out outcomes, a re-score job, the
+   tabulation: the model does not run again), then a STATUS line. For the owner, later: offer
+   the router in the languages that pass, or wait. Before anything is offered: the Vulkan run
+   on the RTX (`rtx-eval.sh`), the cost of loading it beside Standard and Studio (the relay's
+   answer 4), `coach-c3d3c` merged, c3d3b with its conditions. No upload before the relay asks
+   the owner. pg1's review LOW 3 (`evalWorld.ts:284`) and the audit rows pg1 listed and did not
+   fix (rungs in a Session the likeliest) are the next prompt changes, with a retrain.
+3. **`coach-c3d3c`** (worktree `-c3d3c`): merge at the start of c3d3b after its LOW A and C.
+4. **Windows-only layout failures** (five, older than this session; list below) and
+   `rtx-gate.ps1`'s self-checkout bug (`progress/win1.md`): one small leg.
+5. The reviews' LOW notes listed under "What the reviews left open".
+
+## DELIVERED AGAIN at 00:50: delivery 2h (this section wins over everything below it)
 
 **2h = 2g + str1** (three sentences made true, fifteen locales). `coach` at acc62dbd (code =
 4aaf846b), the bundle rewritten, **the installer the owner should run:
