@@ -3711,6 +3711,33 @@ pub async fn load_coach_model(
     engine: State<'_, SharedCoachEngine>,
     tier: Option<String>,
 ) -> Result<bool, String> {
+    // The router (leg c3d3a): the same worker and load path, alone in
+    // memory. Not offered in this build (`models::ROUTER_OFFERED`), so only
+    // a debug build's development override can find one; with none it is
+    // "not loaded", like a tier with nothing on disk.
+    if tier.as_deref() == Some(models::ROUTER_TIER) {
+        // Read before anything this load may wait for (a blocking thread,
+        // the residency lock): a Take's cancel that lands meanwhile still
+        // stops the warm-up (review M1).
+        let warm_since = crate::coach::warm::epoch();
+        let Some(router) = models::locate_router(&app_handle)? else {
+            return Ok(false);
+        };
+        let handle: SharedCoachEngine = engine.inner().clone();
+        return tokio::task::spawn_blocking(move || {
+            models::load_and_record(router.dir.clone(), || {
+                crate::coach::load_router(
+                    &handle,
+                    &router.model,
+                    &router.catalogue,
+                    "Yames router",
+                    warm_since,
+                )
+            })
+        })
+        .await
+        .map_err(|e| format!("load_coach_model join failed: {e}"))?;
+    }
     // The selected tier's own file (both tiers may be on disk); no tier, as
     // older callers send, is the first tier on disk.
     let brain = models::locate_brain(&app_handle, tier.as_deref())?;
@@ -3801,6 +3828,37 @@ pub fn cancel_generation(generation_id: u64) -> bool {
     crate::coach::cancel_generation(generation_id)
 }
 
+/// The frontend's hold on background model work (leg c3d3a, review M1): up
+/// for the whole of a Take or a Path Session. While it is up no router
+/// warm-up starts, and raising it stops one that runs. Lowering it runs a
+/// warm-up the resident router is owed (review L3), off the async runtime.
+#[tauri::command]
+pub async fn set_coach_hold(
+    engine: State<'_, SharedCoachEngine>,
+    held: bool,
+    seq: Option<u64>,
+    page: Option<u64>,
+) -> Result<(), String> {
+    // Numbered by the frontend, per page load: an older message of the same
+    // page arriving late is dropped; a new page's always applies.
+    match seq {
+        Some(seq) => {
+            if !crate::coach::warm::hold_at(held, page.unwrap_or(0), seq) {
+                return Ok(());
+            }
+        }
+        None => crate::coach::warm::hold(held),
+    }
+    if held {
+        return Ok(());
+    }
+    let since = crate::coach::warm::epoch();
+    let handle: SharedCoachEngine = engine.inner().clone();
+    tokio::task::spawn_blocking(move || crate::coach::warm_if_owed(&handle, since).map(|_| ()))
+        .await
+        .map_err(|e| format!("set_coach_hold join failed: {e}"))?
+}
+
 /// Total physical RAM in MB, for the Studio-tier gate (ROADMAP §3: Studio
 /// is only offered at ≥ 16 GB). Returns 0 when the platform query fails,
 /// which the frontend treats as "unknown — don't block the user".
@@ -3877,6 +3935,19 @@ pub struct CoachCapabilities {
     /// been asked for one.
     #[serde(rename = "rephraseP50Ms")]
     pub rephrase_p50_ms: Option<u32>,
+    /// What the resident model is: "stock" (Standard, Studio), "router"
+    /// (asked only for Ask's choice, `coach::model_may`), or null with
+    /// nothing resident.
+    #[serde(rename = "modelRole")]
+    pub model_role: Option<&'static str>,
+    /// The tool catalogue version the resident router learnt; null unless
+    /// the router is resident.
+    #[serde(rename = "routerCatalogue")]
+    pub router_catalogue: Option<String>,
+    /// The resident router's warm-up is owed: it is resident but not asked,
+    /// and the option does not read "ready" (c3d3b's row) until it is warm.
+    #[serde(rename = "routerCold")]
+    pub router_cold: bool,
 }
 
 /// Lock-free — see `is_coach_loaded`. The disk half reuses
@@ -3889,6 +3960,7 @@ pub async fn get_coach_capabilities(
 ) -> Result<CoachCapabilities, String> {
     let status = engine.status();
     let disk = models::check_model_status(&app_handle)?;
+    let role = status.role();
 
     Ok(CoachCapabilities {
         llm_compiled: crate::coach::llm_compiled(),
@@ -3901,8 +3973,14 @@ pub async fn get_coach_capabilities(
         studio_recommended: disk.studio_recommended,
         standard_recommended: disk.standard_recommended,
         brain_update_recommended: disk.brain_update_recommended,
-        tips_use_model: crate::coach::tips_use_model(),
+        tips_use_model: crate::coach::tips_use_model(status),
         rephrase_p50_ms: crate::coach::rephrase_p50_ms(),
+        model_role: role.as_ref().map(crate::coach::ModelRole::wire),
+        router_catalogue: role
+            .as_ref()
+            .and_then(crate::coach::ModelRole::router_catalogue)
+            .map(str::to_string),
+        router_cold: status.router_cold(),
     })
 }
 

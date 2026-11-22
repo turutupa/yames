@@ -182,7 +182,8 @@
     "hear_take",
     "heard_take",
     "stop_hear_take",
-    "list_attempt_times_since"
+    "list_attempt_times_since",
+    "set_coach_hold"
   ],
   "ipcCommands": [
     "analyze_attempt",
@@ -365,7 +366,8 @@
     "hear_take",
     "heard_take",
     "stop_hear_take",
-    "list_attempt_times_since"
+    "list_attempt_times_since",
+    "set_coach_hold"
   ],
   "commandsInvokedOutsideIpc": [
     "app_ready",
@@ -605,7 +607,8 @@
     "hearTake",
     "heardTake",
     "stopHearTake",
-    "listAttemptTimesSince"
+    "listAttemptTimesSince",
+    "setCoachHold"
   ],
   "ipcWrappersWithoutCaller": [
     "clearSessionLogs",

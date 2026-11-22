@@ -176,8 +176,9 @@ pub mod probe {
 
     #[cfg(feature = "coach-llm")]
     pub use crate::coach::{
-        ask, cancel_generation, create_shared_engine, generate, load_model, unload_model,
-        AskMode, AskOutcome, AskRequest, GenKind, ASK_MAX_DEADLINE_MS,
+        ask, cancel_generation, create_shared_engine, generate, load_model, load_router,
+        unload_model, warm, AskMode, AskOutcome, AskRequest, GenKind, SharedCoachEngine,
+        ASK_MAX_DEADLINE_MS,
     };
     #[cfg(feature = "coach-llm")]
     pub use crate::models::CURRENT_BRAIN_FAMILY;
@@ -188,7 +189,7 @@ use app_probe::callback_probe_report;
 use calibration_cache::create_shared_calibration_cache;
 use coach::create_shared_engine;
 use commands::{
-    cancel_generation, cancel_model_download, clear_all_sessions, clear_calibration_cache_entry,
+    cancel_generation, set_coach_hold, cancel_model_download, clear_all_sessions, clear_calibration_cache_entry,
     clear_midi_binding, clear_session, clear_session_logs, coach_ask, coach_generate,
     configure_speed_ramp, connect_midi_device,
     delete_models, delete_preset, delete_score, delete_session, discard_recording,
@@ -1050,6 +1051,7 @@ pub fn run() {
             coach_generate,
             coach_ask,
             cancel_generation,
+            set_coach_hold,
             is_coach_loaded,
             get_coach_capabilities,
             tts_speak,

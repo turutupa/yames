@@ -2596,6 +2596,10 @@ export interface CoachAskRequest {
   /** The turn's budget in Rust, queue and generation together.
    *  `COACH_ASK_TIMEOUT_MS` when absent. */
   deadlineMs?: number;
+  /** The tool catalogue version the prefix and grammar were built from
+   *  (`routerCatalogueVersion()`). A stock model ignores it; the router
+   *  answers only a choice carrying the version it learnt. */
+  catalogueVersion?: string | null;
 }
 
 interface CoachAskTimings {
@@ -2643,6 +2647,27 @@ export function newGenerationId(): number {
 /** Stop an Ask turn, queued or running. True when Rust found it. */
 export async function cancelGeneration(generationId: number): Promise<boolean> {
   return invoke<boolean>("cancel_generation", { generationId });
+}
+
+/** The hold on background model work: up for the whole of a Take or a Path
+ *  Session. No router warm-up starts while it is up; lowering it runs one
+ *  the resident router is owed. */
+/** This page load's id for the hold's numbers: Rust applies a new page's
+ *  first message whatever its number (a reload after the clock stepped back). */
+const HOLD_PAGE = Math.floor(Math.random() * 2 ** 52) + 1;
+
+export async function setCoachHold(held: boolean, seq: number): Promise<void> {
+  return invoke<void>("set_coach_hold", { held, seq, page: HOLD_PAGE });
+}
+
+// Increasing within the page; Rust drops a hold message of this page older
+// than the newest it applied.
+let nextHoldSeq = Date.now() * 1_000;
+
+/** The next number for `setCoachHold`. */
+export function newHoldSeq(): number {
+  nextHoldSeq += 1;
+  return nextHoldSeq;
 }
 
 /** One Ask turn. Rust ends it at its deadline with `timedOut`; if Rust has
@@ -2730,6 +2755,17 @@ export type CoachCapabilities = {
    * has been asked for one. Null means "not measured yet", not "fast".
    */
   rephraseP50Ms: number | null;
+  /**
+   * What the resident model is (leg c3d3a): "stock" (Standard, Studio),
+   * "router" (asked only for Ask's choice: `modelMay`), or null with
+   * nothing resident. Absent from an older Rust side: read as "stock" when
+   * a model is resident.
+   */
+  modelRole?: "stock" | "router" | null;
+  /** The catalogue version the resident router learnt; null otherwise. */
+  routerCatalogue?: string | null;
+  /** The resident router's warm-up is owed: resident, not asked, not "ready". */
+  routerCold?: boolean;
 };
 
 export async function getCoachCapabilities(): Promise<CoachCapabilities> {
