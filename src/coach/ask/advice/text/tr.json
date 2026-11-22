@@ -1,0 +1,309 @@
+{
+  "lng": "tr",
+  "entries": {
+    "practice.slowFirst": {
+      "asks": ["neden yavaş çalışmalıyım", "yavaş çalmak işe yarar mı", "yavaş mı hızlı mı çalışmalı", "yeni bir parçayı ne kadar yavaş çalmalı", "yavas calisma neden onemli", "yavaş pratik yapmak gerekli mi", "yeni parçaya yavaştan başlamak şart mı", "hızlı çalmadan önce yavaş çalmak neden lazım"],
+      "answer": "Yavaş çalışma, eller hızlı bir hareketi öğrenmeden önce doğru hareketi öğrensin diye vardır. Yeni bir bölümü her nota temiz ve rahat çıkacak kadar yavaş çal; çıkmıyorsa daha da yavaşlat. Sonra tempoyu küçük adımlarla yükselt: hız, zaten doğru olan bir hareketin üzerine kurulur."
+    },
+    "practice.shortOften": {
+      "asks": ["her gün biraz mı haftada bir uzun mu çalışmalı", "günde kaç saat çalışmalıyım", "ne sıklıkla pratik yapmalı", "bir pratik ne kadar sürmeli", "gunde kac dakika calismak lazim", "her gün az çalışmak yeterli mi", "hafta sonu uzun çalışmak mantıklı mı", "kısa ama sık pratik daha mı iyi"],
+      "answer": "Kısa ve sık, uzun ve seyrek olandan iyidir. Çoğu gün odaklanılmış çeyrek saat, hafta sonundaki tek uzun oturumdan daha fazla ilerletir. Bir oturum dikkat sürdüğü kadar uzayabilir; dikkat dağılınca bırakıp ertesi gün dönmek yeterlidir."
+    },
+    "practice.oneThing": {
+      "asks": ["aynı anda tek şeye mi çalışmalı", "pratiğimi nasıl odaklarım", "her şeyi bir arada çalışmaya çalışıyorum", "pratikte neye odaklanmalıyım", "tek hedefe odaklanmak gerekir mi", "çalışırken dağılıyorum ne yapayım", "bir seferde kaç konuya çalışmalı", "pratik odağı nasıl seçilir"],
+      "answer": "Bir seferde tek şeye çalış ve başlamadan önce ne olduğunu bil: bir akor geçişi, eşit bir ritim, temiz bir bend. Tek hedef olunca bir tekrarın daha iyi mi kötü mü olduğu duyulur. Bir alıştırmada birkaç hedefi karıştırmak çoğunlukla hiçbirine dikkat kalmaması demektir."
+    },
+    "practice.raiseTempo": {
+      "asks": ["tempoyu ne zaman yükseltmeliyim", "metronomu ne zaman hızlandırırım", "daha hızlı çalmam gerektiğini nasıl anlarım", "tempoyu ne kadar artırmalı", "bpm ne zaman arttırılır", "hızı kaç bpm artırayım", "tempo artırma zamanı nasıl belli olur", "metronom hızını ne zaman yükseltmeli"],
+      "answer": "Bölüm mevcut tempoda kolay geldiğinde yükselt: art arda birkaç tekrar boyunca temiz, zamanında ve rahat olsun. Büyük sıçramalar yerine küçük adımlarla çık. Bir adım yukarısı çalmayı gerginleştirir ya da dağıtırsa geri dön ve önce orada oturt."
+    },
+    "practice.plateau": {
+      "asks": ["bir yerde takıldım gelişemiyorum", "plato aşmak için ne yapmalı", "neden daha hızlı olamıyorum", "pratikte duvara toslamış gibiyim", "gelişim durdu ne yapmalı", "hiç ilerlemiyorum sanki", "plato dönemi nasıl aşılır", "uzun süredir aynı seviyedeyim"],
+      "answer": "Plato çoğunlukla pratiğin bir meydan okuma olmaktan çıkıp rutine dönüştüğü anlamına gelir. Çalmayı neyin sınırladığını bul, sonra tek bir şeyi değiştir: bölümü çok daha yavaş çalıp dikkatle dinle, başka bir ritimle dene ya da birkaç gün yakın bir beceriye çalış."
+    },
+    "practice.endSession": {
+      "asks": ["pratiği nasıl bitirmeliyim", "pratik sonunda ne yapmalı", "oturumu nasıl kapatırım", "çalışmayı nasıl sonlandırmalı", "pratik bitirme rutini", "çalışma sonunda ne çalmalı", "oturumun sonunda neyle bitirmeli"],
+      "answer": "İyi çalabildiğin bir şeyle bitir; böylece eller en son doğru olanı yapmış olsun. Üzerinde çalıştığın şeyi yavaş ve temiz bir kez baştan çalmak güzel bir kapanıştır. Sonra bir satırla bir dahaki sefere nereden başlanacağını not et; sonraki oturum bir amaçla başlasın."
+    },
+    "practice.warmUp": {
+      "asks": ["ısınmak için ne çalmalı", "pratikten önce ısınmak gerekir mi", "çalışmaya nasıl başlamalı", "isinma icin ne calinir", "ısınma egzersizi önerir misin", "pratiğe ne ile başlanır", "çalmadan önce ısınma şart mı"],
+      "answer": "Rahat bir tempoda kolay ve tanıdık bir şeyle başla; zamanlama ve dokunuş, zor bir şey istenmeden önce otursun. Birkaç dakika basit gam, akor ya da bilinen bir şarkı yeter. En zor parçaları, çalmak rahatlayıp düzgün oturana kadar sona bırak."
+    },
+    "practice.routine": {
+      "asks": ["pratiğimi nasıl planlamalıyım", "çalışma rutini nasıl olmalı", "pratik zamanını nasıl bölerim", "her gün ne çalışmalıyım", "pratik programı nasıl yapılır", "günlük çalışma planı öner", "pratik düzeni nasıl kurulur"],
+      "answer": "Basit bir rutin, kolay bir başlangıç, sonra üzerinde çalışılan tek şey, sonra çalmaktan zevk alınan bir şeydir. Zamanın çoğu ortadaki kısma gider. İşe yarayıp yaramadığı anlaşılsın diye rutini değiştirmeden önce birkaç hafta sürdür."
+    },
+    "practice.mistakes": {
+      "asks": ["hep aynı hatayı yapıyorum", "aynı hatayı yapmayı nasıl bırakırım", "sürekli yaptığım bir hata nasıl düzelir", "aynı yerde takılıp kalıyorum", "hep aynı yerde yanlış basıyorum", "tekrar eden hata nasıl çözülür", "aynı notada hata yapıyorum"],
+      "answer": "Tekrar eden bir hata, ellere yerleşmiş bir harekettir. Hatanın tam hangi notalarda olduğunu bul, yalnızca o yeri her seferinde doğru olana kadar yavaşlat, sonra iki yanından bir iki nota katarak çal. Bütün parçayı hızlı tekrarlamak çoğunlukla hatayı pekiştirmek olur."
+    },
+    "practice.recordSelf": {
+      "asks": ["kendimi kaydetmeli miyim", "çalışırken kayıt almak neden önemli", "kendi çaldığımı dinlemek işe yarar mı", "kayıt alıp geri dinlemek faydalı mı", "kendi sesimi kaydetmek gerekir mi", "çaldığımı kaydedip dinlemek"],
+      "answer": "Kayıt işe yarar, çünkü çalmakla meşgul olmayan oyuncu daha çok duyar. Geri dinlerken bir seferde tek şeye bak, örneğin zamanlamaya ya da temiz notalara. Şarkılar ve Jam, dinlemen için bir take kaydedebilir."
+    },
+    "practice.littleTime": {
+      "asks": ["pratik için sadece on dakikam var", "az vaktim varken ne çalışmalı", "meşgulken nasıl pratik yapılır", "kısa sürede ne çalışırım", "vakit yokken pratik nasıl olur", "az zamanda verimli çalışma", "çok yoğunum çalmaya zaman bulamıyorum"],
+      "answer": "Bu hafta en önemli olan tek şeyi seç ve zamanı ona harca; yavaş ve dikkatle. Uzun ısınmayı ve bilinen her şeyin tekrarını atla. Bugün, eldeki dakikalara göre kısa bir oturum hazırlayabilir."
+    },
+    "practice.hardPart": {
+      "asks": ["şarkının zor bölümü nasıl çalışılır", "zor bir pasaj nasıl oturur", "zor kısmı nasıl öğrenirim", "şarkıda takıldığım yer var", "zorlandığım kısım nasıl çalışılır", "zor ölçü nasıl öğrenilir", "tekniği zor bir bölümü nasıl çalışmalı"],
+      "answer": "Tutmayan notaları bul, bölümden ayırıp tek başına, tutturabildiğin bir tempoda çalış. Bir iki ölçüyü döngüye al ve öncesinden bir, sonrasından bir nota ekle; girişi ve çıkışı da öğrenilsin. Sonra şarkıdaki yerine geri koy."
+    },
+    "metronome.why": {
+      "asks": ["metronomla neden çalışmalıyım", "metronom şart mı", "metronom önemli mi", "klik sesinin amacı ne", "metronomsuz çalmak olur mu", "metronom ne işe yarar", "click ile çalışmak gerekli mi"],
+      "answer": "Metronom vuruşun gerçekte nerede olduğunu gösterir; ondan her sapma duyulur olur. Onunla çalışmak, kliksiz müzikte taşınan zaman duygusunu eğitir. Ayrıca her tempoya bir sayı verir; bu da yavaş ve düzenli ilerlemeyi planlamayı kolaylaştırır."
+    },
+    "metronome.subdivisions": {
+      "asks": ["alt bölüm nedir", "metronomda alt bölüm kullanmalı mı", "alt bölümler zamanlamama nasıl yardım eder", "klik sekizlik çalmalı mı", "subdivision ne demek", "metronomda sekizlik klik açmak", "vuruş bölme nasıl çalışır"],
+      "answer": "Alt bölüm, her vuruşu iki sekizlik ya da dört onaltılık gibi daha küçük parçalara böler. Bunları duymak ya da saymak, notaları vuruşlar arasına eşit yerleştirmeyi kolaylaştırır; boşlukların uzun olduğu yavaş tempolarda özellikle. Metronom bunları senin için çalabilir."
+    },
+    "metronome.offBeats": {
+      "asks": ["zayıf zamanlar nasıl çalışılır", "vuruşlar arasındaki ve'de nasıl çalarım", "off beat nedir", "klik zayıf zamanda olmalı mı", "offbeat nasıl çalınır", "vuruş arası vurgusu nasıl çalışılır", "metronomu off beata almak"],
+      "answer": "Zayıf zaman, iki vuruşun tam ortasındaki noktadır; bir ve iki ve'deki ve. Çalarken ve'leri yüksek sesle say. Sonra klik yalnızca ve'lerde duyulurken çal; böylece vuruşları sen sağlarsın. İlk başta tuhaf gelir ama zaman duygusunu oturtur."
+    },
+    "metronome.pocket": {
+      "asks": ["vuruşun gerisinde çalmak ne demek", "vuruşun önünde nasıl çalınır", "pocket nedir", "laid back nasıl çalınır", "groove içinde çalmak ne demek", "vuruşun arkasından çalmak", "pocket'e oturmak nasıl olur"],
+      "answer": "Pocket, notaların davulla birlikte oturduğu ve rahat hissettirdiği yerdir. Oyuncular notaları bilerek vuruşun biraz gerisine, tam üstüne ya da önüne koyar; rahat, düz ya da ileri iten bir his için. Vuruşta çalmak kolaylaşınca üçünü de klikle dene ve her birini dinle."
+    },
+    "metronome.losingClick": {
+      "asks": ["çalarken kliki kaybediyorum", "çalarken metronomu duyamıyorum", "metronomla nasıl kalırım", "klikten kopuyorum", "metronomdan kayıyorum", "klik ile aynı yerde kalamıyorum", "çalarken metronomu kaçırıyorum"],
+      "answer": "Kliki kaybetmek çoğunlukla dikkat ellere kayıyor demektir. Kliki yüksek, bölümü kolay yap; ayakla klikle birlikte tempo tut ve yüksek sesle say. Bölümü hiç düşünmeden çalınacak kadar kolay tut, sonra azar azar zorlaştır."
+    },
+    "metronome.countIn": {
+      "asks": ["zamanında nasıl başlarım", "ilk vuruşa nasıl girerim", "sayım neden kullanılır", "çalmaya başlarken geç kalıyorum", "count in ne işe yarar", "ilk notaya zamanında girmek", "başlangıçta tempoyu nasıl tutturur"],
+      "answer": "Çalmadan önce tam bir ölçü klik dinle ve alçak sesle say; tempo ilk nota gelmeden hissedilsin. Son sayıda nefes al, bir sonrakinde çal. Metronom'daki ve Tempo Antrenmanı'ndaki sayım sana bu klikleri verir."
+    },
+    "rhythm.counting": {
+      "asks": ["ritim nasıl sayılır", "yüksek sesle saymalı mı", "sekizlikleri ve onaltılıkları nasıl sayarım", "çalarken neden sayılır", "ritim sayma yöntemi", "sesli saymak işe yarar mı", "onaltılık nota nasıl sayılır"],
+      "answer": "Vuruşları yüksek sesle say, aralarına alt bölümleri koy: sekizlikler için bir ve iki ve, onaltılıklar için bir e ve a. Söylemek ritmi tahmin edilen değil bilinen bir şey yapar. Kolaylaşınca içinden say; ritim zorlaştıkça yüksek sese dön."
+    },
+    "rhythm.rests": {
+      "asks": ["es nasıl doğru çalınır", "sessizlikte tempoyu nasıl korurum", "es sırasında ne yapılır", "esten sonra erken giriyorum", "es verirken zamanı kaybediyorum", "suskunlukta ritim nasıl tutulur", "es ölçüsünde ne yapmalı"],
+      "answer": "Es ritmin parçasıdır; içinden saymaya devam et ve tellerin çınlamasını durdur. Oyuncular esten sonra sık sık erken girer, çünkü sessizlik uzun gelir. Strum ya da pena eli, tellere vurmadan zamanında hareket etmeye devam etsin; sonraki nota olması gereken yere düşer."
+    },
+    "rhythm.triplets": {
+      "asks": ["üçlemeler nasıl çalınır", "üçlemeler nasıl sayılır", "triplet nedir", "tripletlerim eşit çıkmıyor", "üçleme ritim nasıl çalışılır", "triplet saymak nasıl yapılır", "üçlü bölüm nasıl çalınır"],
+      "answer": "Üçleme (triyole), bir vuruşu üç eşit parçaya böler. Bir-iki-üç, iki-iki-üç diye say; nota başına bir söz, vuruşun numarası ilk notada. Önce klikle yüksek sesle söyle, sonra çal; üçü eşit duyulmuyorsa eşit olana kadar yavaşla."
+    },
+    "rhythm.syncopation": {
+      "asks": ["senkop nedir", "senkoplu ritimler nasıl çalınır", "vuruş dışı ritimler nasıl çalınır", "anticipation nasıl çalınır", "syncopation ne demek", "senkop nasıl öğrenilir", "vuruştan önce giren notalar"],
+      "answer": "Senkop vurguyu vuruşun beklemediği yere koyar; çoğu zaman bir zayıf zamana. Strum ya da sayma elini düzenli alt bölümlerle hareket ettir, yalnızca bu anlardan hangisinin çalınacağını seç. Vuruş altta sağlam kalır; push, yani ait olduğu vuruştan hemen önce çalınan nota, belli bir yere oturur."
+    },
+    "chords.changes": {
+      "asks": ["akor geçişi nasıl hızlanır", "akor geçişleri nasıl çalışılır", "akor geçişlerim çok yavaş", "akorlar arasında nasıl akıcı geçerim", "akor değiştirmek zor geliyor", "akor degisimi nasil hizlanir", "akorlar arası geçiş egzersizi", "akor değişimlerinde takılıyorum"],
+      "answer": "Akorları değil geçişi çalış: yalnızca iki akor arasında, yavaşça, ileri geri git. Parmakları tek tek değil, tek bir şekil olarak birlikte indir. Geç gelen bir geçiş genellikle parmakların geç kalktığı anlamına gelir; o yüzden yeni akorun vuruşundan biraz önce hareket etmeye başla."
+    },
+    "chords.anchor": {
+      "asks": ["anchor finger nedir", "akorlar arasında bir parmağı basılı tutmalı mı", "akor değişirken parmaklar telde kalır mı", "pivot parmak nedir", "ortak parmak akor geçişinde nasıl kullanılır", "akor geçişinde sabit parmak", "geçişte parmak telde kayar mı"],
+      "answer": "İki akor aynı yerde bir nota paylaşıyorsa o notadaki parmak basılı kalıp elin geri kalanına yol gösterebilir. Bir parmak yalnızca tel boyunca kayıyorsa hafif temasla süzülebilir. Her geçişte bu ortak parmakları ara; hareketi küçültürler."
+    },
+    "chords.cleanChords": {
+      "asks": ["akorlar neden boğuk çıkıyor", "akordaki her teli nasıl çınlatırım", "akordaki bir tel ölü çıkıyor", "akorları temiz nasıl çalarım", "akor sesi pürüzlü çıkıyor", "akorda tel susuyor ne yapayım", "akor temiz ses vermiyor", "akorda bazı teller çıkmıyor"],
+      "answer": "Akoru tel tel çal ve çınlamayan teli dinle. Genellikle bir parmak ucu yandaki tele yaslanıyordur ya da perdeden fazla uzaktadır. Parmakları kavisli tut, uçlar tele yukarıdan insin ve perdenin hemen arkasına bas."
+    },
+    "chords.barre": {
+      "asks": ["barre akor nasıl çalınır", "barre akorum cızırdıyor", "barre akorlar çok zor", "barre akorlar temiz nasıl çıkar", "barre nasıl basılır", "barre akor için ipucu", "barre akorda teller çıkmıyor"],
+      "answer": "Barre, sert sıkmaktan çok doğru noktalarda sağlam temas ister. Barre yapan parmağı hafifçe yan tarafına yatır, perdeye yakın tut ve cızırdayan teli bulmak için her teli ayrı dene. Yavaş yavaş geliştir; acıtıyorsa dur ve konusunda yetkin birine danış."
+    },
+    "chords.strumAndChange": {
+      "asks": ["akor değişirken strum durduruyorum", "akor değişirken strumı nasıl sürdürürüm", "akor geçişinde boşluk oluyor", "akor geçerken ritim kopuyor", "geçişte sağ el duruyor", "akor değişince strum aksıyor", "geçiş anında sessizlik oluyor"],
+      "answer": "Strum elini ne olursa olsun zamanında hareket ettir; saat odur. Yeni akor hazır değilse geçişten önceki son vuruşta açık telleri çal. O küçük ses boşluktan çok daha az fark edilir ve perde eline zamanında varmayı öğretir."
+    },
+    "picking.alternate": {
+      "asks": ["alternate picking nedir", "alternate picking nasıl çalışılır", "aşağı yukarı aşağı yukarı mı çalmalı", "pena vuruşlarım eşit nasıl olur", "dönüşümlü pena nasıl yapılır", "pena çalışması için öneri", "alternate pena tekniği", "sürekli aşağı yukarı pena"],
+      "answer": "Alternate picking, notalar ne yaparsa yapsın aşağı ve yukarı vuruşların sırayla gelmesidir. Pena elini sarkaç gibi zamanda tutar. Önce tek telde, yavaş ve metronomla çalış; hareketler küçük, pena telin hemen ötesinde olsun; sonra diğer tellere geç."
+    },
+    "picking.economy": {
+      "asks": ["economy picking nedir", "economy picking mi alternate picking mi kullanmalı", "sweep picking economy pickingden nasıl farklı", "ekonomik pena tekniği", "sweep ile economy farkı", "economy mi alternate mi", "economy picking ne işe yarar"],
+      "answer": "Economy picking tek telde dönüşümlü gider, ama tel değişiminde yön değiştirmek yerine zaten o yöne giden vuruşu kullanır. Sweep picking aynı fikrin bir tel dizisi boyunca taşınmasıdır; tel başına bir vuruş. İkisi de geçerlidir; birçok oyuncu alternate picking'i temel alır, economy'yi uyduğu yerde kullanır."
+    },
+    "picking.stringSkipping": {
+      "asks": ["tel atlama nasıl çalışılır", "teller arasında doğru nasıl atlarım", "tel atlarken tutturamıyorum", "string skipping nasıl yapılır", "tel atlamada kaçırıyorum", "tel atlama egzersizi", "atlanan tel nasıl çalınır"],
+      "answer": "Bir teli atlamak, penanın yavaşlamadan daha uzağa gitmesini ister. Atlamayı iki nota arasında tek başına, yavaşça çalış ve hareketi mesafenin izin verdiği kadar küçük tut. Atlanan teli boştaki bir parmakla sessiz tut; yanlışlıkla dokunuş ses çıkarmasın."
+    },
+    "picking.palmMute": {
+      "asks": ["palm mute nasıl yapılır", "palm muting nedir", "palm mute çok ölü çıkıyor", "palm mute için el nereye konur", "avuç ile susturma nasıl olur", "palm mute sesi nasıl ayarlanır", "palm mute için el pozisyonu"],
+      "answer": "Pena elinin kenarını, tellerin köprüyle buluştuğu yere hafifçe yasla. Biraz sapa doğru kaydırmak daha çok, geri çekmek daha az susturur. Baskıyı hafif tut; notalar boğulmasın, yalnızca kısılsın."
+    },
+    "picking.muting": {
+      "asks": ["diğer tellerin çınlamasını nasıl durdururum", "çalmadığım telleri nasıl susturum", "çalarken istenmeyen sesler var", "tel gürültüsünü nasıl keserim", "ıslık gibi tel sesi nasıl gider", "gereksiz tel sesleri nasıl susar", "mute tekniği nasıl yapılır"],
+      "answer": "Temiz çalmak, çalınan teller kadar susturulan tellerle de ilgilidir. Perde elinin boştaki parmakları üstteki ve alttaki tellere hafifçe yaslanabilir; pena elinin avucu da alttakileri kapatabilir. Yavaş çalış ve olmaması gerekirken çınlayan bir şey olup olmadığını dinle."
+    },
+    "picking.strumming": {
+      "asks": ["strum nasıl doğru yapılır", "strumı nasıl eşit yaparım", "strumım sert çıkıyor", "ne kadar sert strum yapmalı", "akor çalma vuruşu nasıl olmalı", "strum tekniği için ipucu", "strumming nasıl gevşek olur"],
+      "answer": "Bileği ve ön kolu kullanan gevşek bir hareketle strum yap; el tellere değmediğinde bile zamanında aşağı ve yukarı hareket etsin. Sesin gerektirdiği kadar sert vur; hafif başla ve pena tellere gömülmek yerine onları sıyırsın. Eşit vuruşlar düzenli hareketten gelir."
+    },
+    "picking.strumPatterns": {
+      "asks": ["strum kalıbı nasıl öğrenilir", "ritim kalıbı nasıl çalınır", "strum kalıbını nasıl sabit tutarım", "strumming pattern nasıl çalışılır", "strum paterni öğrenmek", "çalım kalıbını oturtmak", "strum düzenini nasıl öğrenirim"],
+      "answer": "El hep hareket etsin: vuruşlarda aşağı, zayıf zamanlarda yukarı; kalıbı hangi vuruşların tellere değeceğini seçerek yap. Önce kalıbı yüksek sesle söyle, sonra susturulmuş tellerde çal, sonra bir akorla. Düzenli bir el her kalıbı kolaylaştırır."
+    },
+    "picking.dynamics": {
+      "asks": ["daha sessiz ve daha yüksek nasıl çalınır", "dinamik nasıl eklenir", "daha anlamlı nasıl çalarım", "çaldığım her şey aynı ses seviyesinde", "dynamics nedir", "ses şiddeti nasıl değiştirilir", "ifade katmak için ne yapmalı"],
+      "answer": "Dinamik, pena ya da parmakların ne kadar sert ve nereden vurduğundan gelir. Bir cümleyi çok kısık, sonra yüksek çal; zamanlama aynı kalsın. Bir gruptaki tek notaya vurgu yapmak da iyi bir alıştırmadır. Daha yüksek ve daha kısık anları olan bir bölüm, baştan sona düz çalınandan çok daha müzikal duyulur."
+    },
+    "fretting.pressure": {
+      "asks": ["tellere ne kadar sert basmalı", "fazla mı basıyorum", "perdelere ne kadar baskı gerekir", "notaya ne kadar kuvvetle basılır", "basma gücü nasıl ayarlanır", "tele ne kadar bastırmak lazım", "çok sert basmak sorun mu"],
+      "answer": "Yalnızca notanın gerektirdiği kadar bas. Bir notaya bas, sonra cızırdayana kadar yavaşça gevşet, sonra temiz olması için tam yetecek kadar geri ekle. Fazla baskı eli yorar ve yavaşlatır. Acıtıyorsa dur ve konusunda yetkin birine danış."
+    },
+    "fretting.placement": {
+      "asks": ["parmağı perdenin neresine koymalı", "nota neden cızırdıyor", "perdenin neresine basmalı", "temiz nota nasıl çıkar", "parmak perdeye ne kadar yakın olmalı", "nota pürüzlü çıkıyor", "parmak yeri nasıl olmalı"],
+      "answer": "Parmak ucunu perdenin hemen arkasına koy; yakın ama üstünde değil. Perdenin yanında hafif dokunuş temiz nota verir; aralığın ortasında tel daha çok baskı ister ve daha kolay cızırdar. Parmağın ucunu kullan; yandaki tele değmesin."
+    },
+    "fretting.stretches": {
+      "asks": ["notalara yetişemiyorum", "geniş açıklıklar nasıl çalınır", "uzak perdeye nasıl uzanırım", "parmak açıklığı yetmiyor", "geniş akorlara elim yetmiyor", "açıklık egzersizi", "uzaktaki perdeye ulaşmak"],
+      "answer": "Çoğu geniş uzanışın daha kolay bir parmak düzeni vardır. Notalar arasında eli kaydırmayı, aynı nota için başka bir teli ya da farklı bir parmağı dene. Her boy elden oyuncular kendilerine uyan parmak düzenlerini seçer. Acıtıyorsa dur ve konusunda yetkin birine danış."
+    },
+    "fretting.lightHands": {
+      "asks": ["parmaklar tellere yakın mı kalmalı", "parmaklarım klavyeden uçuyor", "perde parmaklarımı tellere nasıl yakın tutarım", "parmaklar telden çok yükseliyor", "kullanmadığım parmaklar havaya kalkıyor", "parmak yüksekliği nasıl olmalı", "parmaklar neden uzağa kalkıyor"],
+      "answer": "Telden çok yükselen parmakların geri gelmesi gereken mesafe artar; bu zamana ve isabete mal olur. Yavaş bir cümle çal ve kullanmadığın parmaklara bak: tellerin hemen üstünde asılı dursunlar. İlk başta garip gelir; sonra parmakların gideceği mesafe azalır."
+    },
+    "fretting.shifts": {
+      "asks": ["klavyede yukarı aşağı nasıl hareket ederim", "pozisyon değişimi nasıl yapılır", "pozisyon geçişlerim isabetsiz", "başka bir perdeye nasıl atlarım", "pozisyon değiştirirken kaçırıyorum", "el kaydırma nasıl çalışılır", "pozisyon değiştirme egzersizi"],
+      "answer": "Geçişi kendi başına bir hareket olarak çalış: öncesindeki son nota ve sonrasındaki ilk nota. Hareket etmeden önce hedef perdeye bak, başparmağı gevşek tut ki el kayabilsin ve hareket sırasında baskıyı bırak. Önce yavaş ve isabetli; geçişin hızı sonra gelir."
+    },
+    "technique.legato": {
+      "asks": ["legato nasıl çalınır", "hammer on ve pull off nasıl daha gür çıkar", "pull offlar sessiz çıkıyor", "hammer on nasıl yapılır", "legato sesi zayıf çıkıyor", "çekiç vuruş tekniği", "pull off nasıl kuvvetlenir", "legato nota nasıl çıkarılır"],
+      "answer": "Legato notaları yalnızca perde eliyle çıkarılır. Hammer-on için parmağı perdenin hemen arkasına hızlı ve sağlam indir; pull-off için parmak ayrılırken teli hafifçe yana çek; böylece parmak teli bırakmak yerine koparır. Her notanın gürlüğü penayla çalınanınkine yakın olsun."
+    },
+    "technique.bends": {
+      "asks": ["tel nasıl bend edilir", "bend ne kadar yapılmalı", "bendlerim yanlış çıkıyor", "bend yaparken doğru notaya nasıl varırım", "tel bükme tekniği", "bend yaparken nota yetmiyor", "bend için ipuçları"],
+      "answer": "Bend, hedef notaya kadar gider. Önce hedefi basarak çal ki sesi kulakta olsun, sonra bend edilen nota onunla eşleşene kadar bük. Bend eden parmağı arkasındaki parmaklarla destekle ve elini döndür; tek parmakla itme."
+    },
+    "technique.vibrato": {
+      "asks": ["vibrato nasıl yapılır", "vibratom nasıl daha iyi çıkar", "vibrato nedir", "vibrato ne kadar hızlı olmalı", "titreşim tekniği nasıl", "vibrato eşit çıkmıyor", "vibrato nasıl çalışılır"],
+      "answer": "Vibrato, notanın küçük ve düzenli bir bend ve bırakılışıdır. Hareketi eşit tut; hızı ve genişliği sabit olsun ve yalnızca parmaktan değil elin sallanmasından gelsin. Klikle yavaş çalış; sonra hız ve genişlik cümleye uyacak şekilde otursun."
+    },
+    "technique.slides": {
+      "asks": ["slide nasıl çalınır", "notalar arasında nasıl kayarım", "slide yaparken ses kesiliyor", "kayma tekniği nasıl yapılır", "slide sonunda nota tutmuyor", "slide notası nasıl oturtulur"],
+      "answer": "Kayma boyunca tele düzenli baskı uygula ki ses sürsün ve tam hedef perdede dur. Penayı yalnızca ilk notada kullan. Hız eklemeden önce hedefe temiz ve zamanında inmeyi çalış."
+    },
+    "technique.cleanPlaying": {
+      "asks": ["nasıl daha temiz çalarım", "çalmam özensiz duyuluyor", "daha temiz ses nasıl çıkar", "daha hassas nasıl çalarım", "temiz çalmanın sırrı ne", "daha net çalmak için ne yapmalı", "çalmam kirli çıkıyor"],
+      "answer": "Temiz çalmak üç şeyin birlikte işlemesinden gelir: pena vurmadan önce yerinde duran perde parmağı, çalınmayan tellerin sessiz tutulması ve düzenli zamanlama. Üçü her seferinde olana kadar yavaşla, sonra tempoyu kademeli yükselt. Kaydı geri dinlemek gürültünün nereden geldiğini gösterir."
+    },
+    "technique.syncHands": {
+      "asks": ["ellerim senkron değil", "iki eli nasıl koordine ederim", "pena elim ve perde elim uyuşmuyor", "elleri nasıl senkronlarım", "iki el uyumsuz çalıyor", "sağ el sol el koordinasyonu", "ellerin uyumu nasıl çalışılır"],
+      "answer": "Senkronu bozuk eller çoğunlukla perde parmağının pena vurduktan sonra inmesi demektir. Pena tele ulaştığında nota zaten basılı olmalı. Klikle yavaş ve eşit çalışmak iki eline de aynı zamanlamayı öğretir."
+    },
+    "speed.build": {
+      "asks": ["nasıl hızlanırım", "gitarda hız nasıl kazanılır", "nasıl daha hızlı çalarım", "hızımı nasıl artırırım", "hızlı çalmanın yolu ne", "hız geliştirme egzersizi", "parmak hızı nasıl artar", "hız çalışması nasıl yapılır"],
+      "answer": "Hız, yüksek tempoda kontroldür; bu yüzden yönetilebilen bir tempoda temiz ve rahat çalıp onu küçük adımlarla yükselterek kurulur. Hareketleri küçük tut. Bir adım yukarısı gerginleşip dağılırsa biraz geri in. Tempo Antrenmanı tempoyu senin için adım adım yükseltir."
+    },
+    "speed.bursts": {
+      "asks": ["burst çalışması nedir", "hız sınırı nasıl aşılır", "çalabildiğimden hızlı mı çalışmalı", "kısa patlamalar hıza nasıl yardım eder", "burst pratiği nasıl yapılır", "hız duvarı nasıl yıkılır", "kısa hızlı gruplar çalmak"],
+      "answer": "Birkaç notalık kısa bir grubu, pasajın temiz çalınabildiğinden biraz daha hızlı çal, sonra dur ve gevşe. Her patlama temiz kalsın; gerginleşir ya da dağılırsa geri çekil. Patlamaları, yalnızca notalar temiz kaldığı sürece daha uzun diziler halinde birleştir."
+    },
+    "speed.tension": {
+      "asks": ["hızlı çalarken geriliyorum", "hızda nasıl gevşek kalırım", "hızlandıkça elim kasılıyor", "hızlı çalışta kasılma oluyor", "hızlı çalarken parmaklar sertleşiyor", "gerginlik hızı engelliyor mu"],
+      "answer": "Hızı çoğu zaman parmaklardan çok gerginlik sınırlar. Çalmanın artık kolay gelmediği temponun hemen altında, penayı hafif tutarak ve küçük, yumuşak hareketlerle çalış. Gerginlik yerine acıtıyorsa dur ve konusunda yetkin birine danış."
+    },
+    "songs.learn": {
+      "asks": ["yeni bir şarkı nasıl öğrenilir", "şarkı öğrenmenin en iyi yolu ne", "şarkı öğrenmeye nasıl yaklaşmalı", "şarkıyı nasıl çıkarırım", "yeni şarkı çalışma yöntemi", "şarkı öğrenirken nereden başlamalı"],
+      "answer": "Şarkıyı çalmadan önce birkaç kez dinle; nasıl gittiğini bil. Sonra bölümlere ayır, bir seferde birini ve yavaş öğren; bölümleri ancak her biri tek başına tuttuğunda birleştir. Şarkılar bir kesiti döngüye alıp daha yavaş çalmana izin verir."
+    },
+    "songs.memorise": {
+      "asks": ["şarkıyı nasıl ezberlerim", "şarkıları hep unutuyorum", "ne çalacağımı nasıl hatırlarım", "şarkıyı ezbere çalmak", "ezber nasıl kalıcı olur", "şarkı ezberleme yöntemi", "çaldığım şarkı aklımda kalmıyor"],
+      "answer": "Önce şarkının şeklini öğren: bölümleri, sıralarını ve her birinin kaç kez tekrarlandığını. Sonra bölümleri tek tek ezberle ve bakmadan çalarak sına. Ertesi gün, kontrol etmeden önce ezberden çalmak gerçekten neyin kaldığını gösterir."
+    },
+    "songs.sections": {
+      "asks": ["şarkının bölümleri nasıl birleştirilir", "parçaları çalabiliyorum ama bütün şarkıyı çalamıyorum", "şarkıdaki geçişler zor", "bölümler arası geçiş nasıl çalışılır", "şarkıda bölümleri bağlamak", "geçiş yerlerinde dağılıyorum"],
+      "answer": "Geçişler kendi başına bir beceridir. Bir bölümün son ölçüsünü sonrakinin ilk ölçüsüne bağlayarak küçük bir alıştırma olarak çalış; geçiş kolaylaşana kadar. Oyuncular çoğu zaman her bölümü öğrenir ama aralarındaki bağlantıları öğrenmez; şarkı da çoğu zaman orada dağılır."
+    },
+    "songs.byEar": {
+      "asks": ["şarkıları kulaktan nasıl çıkarırım", "tabsız şarkı nasıl çıkarılır", "kayıttan notalar nasıl bulunur", "kulaktan çalmak nasıl öğrenilir", "şarkıyı dinleyip çıkarmak", "kulak ile şarkı çıkarma"],
+      "answer": "Kısa ve basit bir şeyle başla; bir riff ya da bas hattı gibi. İlk notaları söyle, sonra daha yüksek mi alçak mı diye dinleyerek bir telde deneme yanılmayla bul. Bir seferde birkaç nota üzerinde çalış. İlk başta yavaştır, pratikle hızlanır."
+    },
+    "songs.keepGoing": {
+      "asks": ["hata yapınca durmalı mıyım", "hatadan sonra nasıl devam ederim", "yanlış yapınca hep duruyorum", "yanlış nota sonrası devam etmek", "hata yapınca çalmayı bırakıyorum", "hatayı geçip devam etmek"],
+      "answer": "Zor bir yeri çalışırken dur ve düzelt. Şarkıyı baştan sona çalarken devam et: sonraki vuruşu yakala ve sahnedeymiş gibi sür. İkisi de bir beceridir; ikincisi, önceden durmamaya karar vererek çalışılır."
+    },
+    "ear.train": {
+      "asks": ["kulağımı nasıl eğitirim", "kulak gelişimi nasıl olur", "müziği duymakta nasıl iyileşirim", "kulak eğitimi nedir", "kulak çalışması nasıl yapılır", "müzik kulağı nasıl gelişir"],
+      "answer": "Kulak eğitimi, duyulanı çalınanla bağlamaktır. Çaldığını söyle, söylediğini çal ve bildiğin şarkılardan kısa melodileri enstrümanda bulmayı dene. Burada az ve sık, uzun oturumlardan daha iyi sonuç verir."
+    },
+    "ear.intervals": {
+      "asks": ["aralıklar nedir", "aralıkları duymayı nasıl öğrenirim", "aralıkları kulakla nasıl tanırım", "interval nedir", "intervalleri kulaktan ayırmak", "aralık tanıma çalışması"],
+      "answer": "Aralık, iki nota arasındaki mesafedir. Her birini iyi bildiğin bir şarkının başlangıcına bağla, sonra nota çiftleri çalıp kontrol etmeden önce aralığı adlandır. Diğerlerinden önce oktav ve beşli gibi birkaç yaygın olanı öğren."
+    },
+    "ear.sing": {
+      "asks": ["çaldığımı söylemeli miyim", "gitar çalarken neden şarkı söylenir", "şarkı söylemek çalışıma yardım eder mi", "melodiyi mırıldanmak işe yarar mı", "çalarken ağızdan söylemek", "melodiyi seslendirmek faydalı mı"],
+      "answer": "Bir cümleyi, kısık ve kötü bile olsa söylemek, onu kafada duyup duyamadığını gösterir. Söyleyebildiğin bir cümleyi çalmayı da akılda tutmayı da öğrenebilirsin. Bir hattı çalmadan önce söylemeyi dene; çalma çoğu zaman daha müzikal çıkar."
+    },
+    "reading.tab": {
+      "asks": ["tab nasıl okunur", "tablatür nasıl çalışır", "tabdaki sayılar ne demek", "gitar tabı okumak", "tab okuma nasıl öğrenilir", "tabdaki rakamlar neyi gösterir"],
+      "answer": "Tab telleri çizgiler olarak çizer; en pest sesli tel altta olur ve her sayı o telde hangi perdenin çalınacağını söyler. Üst üste yazılmış sayılar birlikte çalınır. Tab çoğu zaman ritmi içermez; her notanın ne kadar sürdüğünü bilmek için kaydı dinle."
+    },
+    "reading.rhythm": {
+      "asks": ["ritim nasıl okunur", "ritim notasyonu nasıl okunur", "nota değerleri nasıl öğrenilir", "dörtlük ve sekizlik nota nedir", "nota süreleri nasıl okunur", "ritim yazısı nasıl çözülür"],
+      "answer": "Nota değerlerini bir vuruşun parçaları olarak öğren: çoğu müzikte dörtlük bir vuruş, sekizlik yarım vuruş, onaltılık çeyrek vuruş sürer. Kısa ritimleri çalmadan önce alkışlayıp yüksek sesle say. Her gün biraz okumak, bütün sembolleri bir anda öğrenmekten daha iyi sonuç verir."
+    },
+    "reading.neck": {
+      "asks": ["klavyedeki notaları nasıl öğrenirim", "sapı nasıl öğrenirim", "klavyeyi nasıl ezberlerim", "gitar sapındaki nota yerleri", "perdelerdeki notalar nasıl ezberlenir", "nota yerleri nasıl öğrenilir"],
+      "answer": "Bir seferde bir tel öğren; en kalın telden ya da ilk ikisinden başla, çünkü kökler çoğu zaman orada bulunur. Çalarken her notanın adını söyle ve aynı notayı diğer tellerde bulmak için oktav şekillerini kullan. Günde birkaç dakika yeter."
+    },
+    "jam.backingTrack": {
+      "asks": ["eşlik kaydıyla nasıl çalışılır", "backing track nasıl kullanılır", "parçalarla birlikte çalmak iyi mi", "eşlikle çalmak faydalı mı", "backing trackle pratik", "hazır eşlik üzerine çalmak"],
+      "answer": "Eşlik kaydı, bir grupla çalmayı denemene izin verir: zamanı tutmak, uyum sağlamak ve dinlemek. Yavaş, basit bir tane ve az sayıda notayla başla; ne çaldığından çok onunla kalmaya odaklan. Jam, üzerine çalman için bir form çalan bir gruptur."
+    },
+    "jam.listen": {
+      "asks": ["başka müzisyenlerle nasıl daha iyi çalarım", "çalarken nasıl dinlerim", "grupla nasıl oturur", "gruba nasıl uyum sağlarım", "diğerleriyle uyumlu çalmak", "grup içinde nasıl kenetlenir"],
+      "answer": "Çalmaktan çok dinle. Bir enstrüman seç, çoğunlukla davul, ve onun üzerinde değil onunla çal. Daha az nota çalmak diğerlerini duymak için yer bırakır ve bir grubun birlikte duyulmasını çoğunlukla bu sağlar."
+    },
+    "jam.improvise": {
+      "asks": ["doğaçlamaya nasıl başlanır", "solo doğaçlama nasıl yapılır", "kendi cümlelerimi nasıl uydururum", "doğaçlarken ne çalmalı", "improvizasyon nasıl öğrenilir", "doğaçlama için ilk adım"],
+      "answer": "Çok az notayla başla; bildiğin bir gamdan belki üç nota seç ve bir eşliğin üzerinde onlarla kısa cümleler uydur. Cümleler arasında boşluk bırak ve beğendiğin fikirleri tekrarla. Birkaç nota üzerinde iyi bir ritim, şekli olmayan çok notadan daha iyi duyulur."
+    },
+    "jam.soloStart": {
+      "asks": ["solo yapmayı nasıl öğrenirim", "solo için önce hangi gam öğrenilir", "lead gitara nasıl başlanır", "solo çalmaya nereden başlamalı", "ilk gam hangisi olmalı", "solo atmak için hangi gam", "pentatonik gam nedir"],
+      "answer": "Minör pentatonik gam çoğu oyuncunun başladığı yerdir, çünkü pek çok rock ve blues üzerine oturur. Bir şekli iyi öğren, sonra bir eşliğin üzerinde ondan kısa cümleler çal. Kısa ve iyi şekillenmiş cümleler hızlı pasajlardan daha çok şey söyler."
+    },
+    "jam.mistakes": {
+      "asks": ["jam sırasında hata yaparsam ne olur", "başkalarıyla çalarken hatadan nasıl toparlanırım", "yanlış nota çalınca panikliyorum", "grupla çalarken şaşırınca ne yapmalı", "çalarken kaybolursam ne yapayım", "grupla çalarken yanlış yaptım", "jamde hata olursa devam etmek"],
+      "answer": "Notalara ne olursa olsun zamanı koru. Dinleyiciler yanlış bir notadan çok durmayı fark eder. Kaybolduysan bir bölümün başını duyana kadar daha az çal ya da sus, sonra geri gir."
+    },
+    "bass.plucking": {
+      "asks": ["basta tel nasıl çekilir", "basta iki parmakla nasıl çalınır", "basta parmaklar nasıl değişir", "bas çalarken eşit ses nasıl çıkar", "bas parmak tekniği", "iki parmak bas tekniği"],
+      "answer": "İşaret ve orta parmağı dönüşümlü kullan; teli enine çek ve parmak bir alttaki tele konup dinlensin. İki parmağın da aynı gürlükte ses vermesini ve zamanında inmesini hedefle. Teller arasında geçmeden önce tek telde klikle yavaş çalış."
+    },
+    "bass.muting": {
+      "asks": ["basta susturma nasıl yapılır", "bas tellerinin çınlamasını nasıl durdururum", "bas sesi bulanık çıkıyor", "basta açık teller çınlıyor", "bas mute tekniği", "bas sesi karışık geliyor"],
+      "answer": "Bas uzun süre çınlar; bu yüzden susturma gitardan bile daha önemlidir. Çekme eli başparmağını ya da boştaki parmakları alttaki tellere yaslayabilir; perde eli de bir notayı durdurmak ve üstteki telleri kapatmak için baskıyı bırakabilir. Temiz bir bas hattı çoğu zaman grubu sıkı duyuran şeydir."
+    },
+    "bass.drums": {
+      "asks": ["davulla nasıl kenetlenirim", "bas davulla nasıl çalmalı", "davulcuyla sıkı nasıl çalınır", "bas ve davul uyumu", "kick ile bas nasıl oturur", "davulla groove nasıl tutturulur"],
+      "answer": "Kick davulu dinle ve onunla çal: onunla düşen notalar groove'u sağlam yapar. Alt bölümler için hi-hat'a dikkat et. Davul döngüsü ya da bir grupla çalış ve bas ile kickin tek ses gibi duyulduğu anı dinle."
+    },
+    "bass.rootNotes": {
+      "asks": ["basta ne çalmalı", "bas hattı nasıl yapılır", "bas hangi notaları çalar", "basit bas hattı nasıl yazılır", "bas çalmaya nasıl başlanır", "bas için akor kökleri"],
+      "answer": "Her akorun kökünden başla; davulla düzenli bir ritimde çal. Bu sağlamlaşınca sonraki akora giden bir nota ya da bir oktav ekle. Groove'u tutan basit bir hat basın asıl işidir ve pek çok güzel bas hattı çoğunlukla köklerden oluşur."
+    },
+    "bass.noteLength": {
+      "asks": ["bas notaları ne kadar uzun olmalı", "bas notaları kısa mı uzun mu olmalı", "basta nota süresi nasıl ayarlanır", "bas notasını nasıl keserim", "nota boyu bas çalışında önemli mi", "bas notası ne kadar sürmeli", "staccato mu legato mu bas"],
+      "answer": "Bir notanın nerede bittiği nerede başladığı kadar önemlidir. Kısa notalar groove'u sıkı ve vurucu yapar; uzunlar akıcı yapar. Aynı hattı iki şekilde de çal ve her notayı perde eliyle ya da bir çekme parmağıyla bilerek durdur."
+    },
+    "bass.pick": {
+      "asks": ["basta pena kullanmalı mıyım", "basta parmak mı pena mı", "bası penayla çalmak yanlış mı", "bas penası mı parmak mı", "penayla bas çalmak olur mu", "bas icin pena mi parmak mi", "pena ile bas çalan var mı"],
+      "answer": "İkisi de doğru tekniktir ve birçok tarz birini ya da ötekini kullanır. Pena daha keskin, parmaklar daha yuvarlak bir atak verir. Müziğin istediği sesi seç, vakit olunca diğer yolu da çalış. Zamanlama çalışması her iki durumda aynıdır."
+    },
+    "mind.nerves": {
+      "asks": ["insanlara çalarken heyecanı nasıl yenerim", "başkalarının önünde çalarken geriliyorum", "sahne korkusu nasıl geçer", "sahne heyecanı için ne yapmalı", "dinleyici önünde çalmak korkutuyor", "performans kaygısı nasıl azalır"],
+      "answer": "Heyecan normaldir ve genellikle deneyimle azalır. Gruptan önce tek bir dost dinleyiciye çal ve parçaları gereğinden çok daha iyi hazırla; heyecan dikkatin bir kısmını alınca da ayakta kalsınlar. Ne olursa olsun devam etmeye önceden karar vermek de yardım eder."
+    },
+    "mind.motivation": {
+      "asks": ["pratik için motivasyonu nasıl korurum", "çalışasım gelmiyor", "sıkılınca nasıl devam ederim", "motivasyon nasıl bulunur", "çalma isteği nasıl artar", "pratik yapmaya üşeniyorum"],
+      "answer": "Pratiği başlaması kolay yap: sabit bir saat, kılıfından çıkmış enstrüman, küçük bir ilk görev. Her oturuma çalmaktan zevk alınan bir şey kat. Bir haftada ulaşılabilecek küçük hedefler, uzaktaki tek büyük hedeften daha iyi ilerletir."
+    },
+    "mind.tired": {
+      "asks": ["çalarken elim yoruluyor", "ara vermeden ne kadar çalmalı", "parmaklarım çabuk yoruluyor", "elim çabuk bitiyor", "çalarken kollar yoruluyor", "ne zaman mola vermeli"],
+      "answer": "Yorgunluk çoğu zaman çalmanın gerektirdiğinden fazla çabadan gelir; bu yüzden penada daha hafif bir kavrama ve daha hafif perde baskısı yardım eder. Arada molalar olan kısa çalışma süreleri dikkati yüksek tutar. Yorgunluk yerine acıtıyorsa dur ve konusunda yetkin birine danış."
+    },
+    "mind.comparing": {
+      "asks": ["diğer oyuncular benden çok daha iyi", "yeterince iyi olmadığımı hissediyorum", "kendimi başkalarıyla kıyaslamayı nasıl bırakırım", "herkes benden iyi çalıyor", "kıyaslama moralimi bozuyor", "başkalarına özenmek nasıl geçer"],
+      "answer": "Hayran olunan her oyuncu yıllarca çalıştı ve duyulan sonuçtur, emek değil. Bugünkü çalmanı geçen ayınkiyle kıyasla. Bir enstrümanda ilerleme yavaş ve düzensizdir ve gün gün hissedilenden çok daha fazla birikir."
+    },
+    "mind.talent": {
+      "asks": ["gitar çalmak için yetenek gerekir mi", "gitar öğrenmek için çok yaşlı mıyım", "herkes çalmayı öğrenebilir mi", "yeteneksiz biri çalabilir mi", "geç yaşta gitar öğrenilir mi", "müzik yeteneği şart mı"],
+      "answer": "İyi çalmak düzenli ve odaklı pratikle öğrenilir; bir yeteneği olanlara ayrılmış değildir. İnsanlar her yaşta enstrüman öğrenir. En önemli olan, uzun süre düzenli çalışmaktır."
+    }
+  }
+}
