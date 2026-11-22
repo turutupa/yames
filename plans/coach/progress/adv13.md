@@ -39,7 +39,7 @@ prefix, examples, grammar and deadline byte-equal); the choice prompt untouched.
   a complaint. Now a symptom question: under the caveat (still right-first). Under "replace" it is triage (adv12's
   en-7 pin 47 / 100 -> 48 / 99).
 
-## The relay's point: the caveat on plain how-tos (`CAVEAT_NEEDS_SOUND`)
+## The relay's point: the caveat on plain how-tos (the form rule, `plainHowTo`)
 
 As first built (every non-symptom question whose prone top entry it does not closely restate under the caveat),
 the caveat sat on **228 of 709 technique cards (32%)** on the development sets, 188 of them not symptom questions:
@@ -47,41 +47,69 @@ the caveat sat on **228 of 709 technique cards (32%)** on the development sets, 
 "i stop every time i make a mistake in a song", "is playing bass with a plectrum ok". Carried most by
 `bass.muting` 17, `fretting.pressure` 16, `chords.cleanChords` 13, `chords.barre` 12, `technique.legato` 12,
 `technique.slides` 11, `fretting.lightHands` 10; the technician's seven additions 49. Not rare: noise.
-Fixed BEFORE the freeze with one rule, `CAVEAT_NEEDS_SOUND = true` (`lookup.ts`): a non-symptom question carries
-the caveat only when it names a sound (`SOUND_TERM`, the same list `closeRestatement` uses for a drift towards a
-complaint); a question that names none describes no sound an instrument could be making, so the entry is bare.
-Symptom questions are untouched (always the caveat or the triage card). Result: **110 of 709 (15.5%)** at the
-lookup; with the check, technique cards shown under the caveat **96 of 649 (14.8%, 4B)**, **101 of 675 (15.0%, 8B)**.
-Right-first 658 unchanged; 0 symptom questions bare. Ten plain how-tos that still carry it (all about a sound):
-"how do I get a chugging palm muted sound", "how do I keep unused strings quiet", "how do I make hammer-ons sound as
-loud as picked notes", "how to play louder and softer on purpose", "how do i get chords to ring out clean", "how to
-palm mute for heavy riffs", "how do i mute strings on bass so it doesnt ring on", "how do i play power chords without
-noise from other strings", "how to get those muted thuddy notes in funk bass", "how do i palm mute for chugging
-riffs". What would cut it further (not done): a looser `closeRestatement` (these are near the muting / palm-mute /
-legato entries' own asks), or `picking.palmMute`, `picking.muting`, `bass.muting`, `bass.ghostNotes` off the prone
-list (a deliberate muted sound is their subject; together 35 of the 110).
+A first fix (8f7c5794, `CAVEAT_NEEDS_SOUND`: the caveat only when the question names a listed sound) got 110 of 709,
+but the orchestrator took it out: it made the caveat depend on a closed list of complaint words again ("my notes dont
+last long", "the string hits the frets" would have been bare). **The fix as it ships (2fbf1ea0): the safe side by
+FORM.** A non-symptom question that lands on a prone entry without closely restating it is shown bare only if
+(a) it opens with an asking frame (`ASKING_FRAME`: how do / how to / how much / long / far / hard / often ..., what
+is / are / whats, which, when should, where should / do, should I / can I / could I / should <the bass notes> be,
+do I / do real ..., is it ok / fine / normal / better ..., is playing / using ..., am I, any tips, tips for, best way,
+ways to, teach me, help me, explain: the development sets' how-tos as a class), (b) no fix verb (`FIX_VERB`: stop,
+fix, avoid, prevent, rid, cure, solve, eliminate, without, sort out, keep ... from, why, how come), and (c) no
+`SOUND_TERM` the entry's own asks and heading lack. Everything else gets the entry under the caveat. And the
+technician's seven leave `SYMPTOM_PRONE_IDS` (22 now: the subject is how a note or chord sounds or whether it
+sounds; the deliberate-mute entries stay), kept as `ADV12_EXTRA_PRONE_IDS` only for "replace".
+
+Result: right-first 658, 0 symptom questions bare, the caveat on **125 of 709 technique cards (17.6%)** at the
+lookup; with the check **103 of 649 (15.9%, 4B)**, **114 of 675 (16.9%, 8B)**: under one in five. Of the 125, 40
+are symptom questions; of the 85 others, by form: statements 69, how-tos with a fix verb 8, how-tos with a sound the
+entry lacks 5, fragments 3. Carried most by `bass.muting` 16, `chords.cleanChords` 12, `chords.barre` 12,
+`technique.legato` 11, `technique.slides` 9, `fretting.lightHands` 8, `fretting.pressure` 8.
+
+Ten plain how-tos that still carry it: "how to get those muted thuddy notes in funk bass", "how do I stop sounding
+messy", "how do I keep bass notes from ringing into each other", "how to slide into a note without losing the
+sound", "how do i stop open strings humming on my bass", "how do i play power chords and stop the other strings
+ringing", "how do i slide and stop on the exact note", "how do i get that dead percussive thud between notes", "how
+to mute strings on power chords", "how do i get ghost notes to sound like a thud". Ten statements that carry it (how
+such a card reads): "my fingers lift too high off the strings", "my strumming sounds stiff and mechanical", "my
+hammer ons are weak and quiet", "pull offs don't sound as loud as picked notes", "bends always sound off", "my
+vibrato is wobbly and uneven", "slides stop short or overshoot the fret", "my index and middle finger sound uneven
+on bass", "bass notes keep ringing into each other", "my bends are always flat or sharp". What would cut it further
+(not done, not after the freeze): "stop" read as a fix verb only with a sound or a fault as its object ("how do i slide
+and stop on the exact note" is a how-to); a "how to get / sound like" frame for the ghost-note entry, whose own asks
+lack "thud"; `technique.slides`, `fretting.lightHands`, `technique.bends` off the prone list (their statements are
+aim and motion more than sound).
+
+Five rewordings traced by hand that name no listed sound: "my notes dont last long on the high frets": a symptom
+question (the duration class), no prone entry ranks: triage. "the string hits the frets when i play": a symptom
+question (the contact class), `fretting.pressure` under the caveat. "one note is weaker than the rest" (a probe, not in
+the list): not a symptom question, top `speed.bursts`, which is not prone: shown BARE (a leak the form rule cannot
+reach: the gate only looks at prone entries; named as an open point). "my hammer ons barely register" (probe): not a
+symptom, `technique.legato` prone, a statement: under the caveat. "short sustain g string": a symptom question,
+`bass.noteLength` under the caveat. The orchestrator's three: the first two above, and "how do i stop the weird noise
+on my a string": a symptom question, `picking.muting` under the caveat.
 
 ## The development sets: route off (adv11) / replace (adv12) / caveat (adv13), the lookup
 
-(The tables below are at the final rule: `dev-lookup3.json`; "bare restatements" now also counts prone entries shown
-bare for naming no sound.)
+(The tables below are at the final rule, 2fbf1ea0: `dev-lookup4.json`; "bare" counts prone entries shown bare as
+a close restatement or a plain how-to.)
 
-`node /tmp/coach-adv13/lookup.mjs` then `three-way.mjs` (`/tmp/coach-adv13/dev-lookup3.json`).
+`node /tmp/coach-adv13/lookup.mjs` then `three-way.mjs` (`/tmp/coach-adv13/dev-lookup4.json`).
 
-| set | right-first off / replace / caveat (under the caveat) | symptom: triage / caveat / nothing / BARE | bare restatements | out of scope with a card (same as off) |
+| set | right-first off / replace / caveat (under the caveat) | symptom: triage / caveat / nothing / BARE | prone shown bare | out of scope with a card (same as off) |
 |---|---|---|---|---|
-| en | 74 / 52 / 74 (8) | 3: 0 / 2 / 1 / 0 | 20 | 0 |
-| en-2 | 142 / 104 / 141 (16) | 7: 2 / 4 / 1 / 0 | 29 | 0 |
-| en-3 | 66 / 45 / 66 (9) | 3: 0 / 3 / 0 / 0 | 14 | 0 |
-| en-4 | - | 3: 2 / 0 / 1 / 0 | 1 | 2 |
-| en-5 | 148 / 112 / 148 (17) | 7: 1 / 6 / 0 / 0 | 37 | 0 |
-| en-6 | - | 6: 3 / 0 / 3 / 0 | 1 | 1 |
-| en-7 | 138 / 99 / 138 (12) | 8: 1 / 7 / 0 / 0 | 39 | 0 |
-| en-8 | - | 7: 3 / 1 / 3 / 0 | 1 | 11 |
-| en-9 | 15 / 1 / 15 (8) | 28: 19 / 5 / 4 / 0 | 7 | 5 |
-| en-10 | 15 / 0 / 15 (11) | 10: 2 / 6 / 2 / 0 | 5 | 4 |
-| en-11 | 33 / 24 / 33 (4) | 37: 24 / 1 / 12 / 0 | 10 | 10 |
-| en-12 | 29 / 16 / 28 (10) | 58: 43 / 10 / 5 / 0 | 3 | 8 |
+| en | 74 / 52 / 74 (6) | 3: 0 / 2 / 1 / 0 | 15 | 0 |
+| en-2 | 142 / 104 / 141 (20) | 7: 2 / 4 / 1 / 0 | 13 | 0 |
+| en-3 | 66 / 45 / 66 (9) | 3: 0 / 3 / 0 / 0 | 8 | 0 |
+| en-4 | - | 3: 2 / 0 / 1 / 0 | 0 | 2 |
+| en-5 | 148 / 112 / 148 (18) | 7: 1 / 6 / 0 / 0 | 23 | 0 |
+| en-6 | - | 6: 3 / 0 / 3 / 0 | 0 | 1 |
+| en-7 | 138 / 99 / 138 (21) | 8: 1 / 7 / 0 / 0 | 16 | 0 |
+| en-8 | - | 7: 3 / 1 / 3 / 0 | 0 | 11 |
+| en-9 | 15 / 1 / 15 (10) | 28: 19 / 5 / 4 / 0 | 5 | 5 |
+| en-10 | 15 / 0 / 15 (9) | 10: 2 / 6 / 2 / 0 | 4 | 4 |
+| en-11 | 33 / 24 / 33 (6) | 37: 24 / 1 / 12 / 0 | 4 | 10 |
+| en-12 | 29 / 16 / 28 (10) | 58: 43 / 10 / 5 / 0 | 2 | 8 |
 | **all** | **660 / 453 / 658** | **0 bare** | | |
 | 55 rewordings | | 55: 28 / 21 / 6 / 0 | | |
 | 33 fault paraphrases | | 33: 30 / 0 / 3 / 0 | | |
@@ -90,28 +118,26 @@ bare for naming no sound.)
   Of the word route's 26, **24 back**; the two not back are symptom questions whose top entry is not prone
   (`technique.syncHands`: "notes sound smeared, fretting hand is late to the pick" (en-2), "the note sounds muted
   because i fret just as the pick hits, hands feel out of sync" (en-12)): the triage card, by the rule.
-- Out-of-scope cards: none new against adv11 (every one is adv11's card; the prone ones naming a sound now under
-  the caveat, the others bare: the pitch-after-a-bend questions in en-4 / en-6 / en-8, "how do i build speed for a
-  5k", "how to hammer a nail without bending it").
-- Bare close restatements, ten of them (all plain how-tos; the rest of the column is prone entries shown bare for
-  naming no sound, listed by `node /tmp/coach-adv13/noise.mjs`): "how do i slap", "how do I strum smoothly", "where exactly on
+- Out-of-scope cards: none new against adv11 (every one is adv11's card; the prone ones are now under the caveat
+  unless plain how-tos: the pitch-after-a-bend questions in en-4 / en-6 / en-8, "how to hammer a nail without
+  bending it").
+- Bare close restatements, ten of them (all plain how-tos): "how do i slap", "how do I strum smoothly", "where exactly on
   the fret do i put my finger", "how should i pluck on bass", "fingers or pick for bass", "what is a power chord",
   "how do i palm mute", "am i pressing too hard on the strings", "how do i do vibrato", "how do i mute on bass".
-  Borderline: "slides never land on the right fret" (a complaint about aim, not a sound) and "i get tense when i try
-  to play fast" (the body, not a sound).
+  None a complaint ("f barre chord wont sound clean", the one complaint shown bare before, is a symptom question now).
 
 ## With the check (`ADVICE_CHECK = "required"`), both models
 
 Jobs `coach-adv13-dev-4b`, `coach-adv13-dev-8b` (GB10 CUDA, `YAMES_LLM_GPU_LAYERS=99`, deadline 2,000 ms, 855
 requests each; the final rule changes no request, `cmp` of the two `requests.jsonl` is equal, so the outcomes are
 re-scored against the final items: `/tmp/coach-adv13/dev-{4b,8b}-final`), `node /tmp/coach-adv13/dev-check.mjs <run>
-dev-lookup3.json /tmp/coach-adv12/dev2-<m>`.
+dev-lookup4.json /tmp/coach-adv12/dev2-<m>` (the form rule changes no request either).
 
 | | Standard 4B | Studio 8B |
 |---|---|---|
 | symptom questions (177): triage / under the caveat / nothing / **bare** | 56 / 37 / 84 / **0** | 41 / 38 / 98 / **0** |
-| right-first shown (of 658), of them under the caveat | 616 (86) | 639 (91) |
-| technique cards shown under the caveat | 96 of 649 (14.8%) | 101 of 675 (15.0%) |
+| right-first shown (of 658), of them under the caveat | 616 (93) | 639 (102) |
+| technique cards shown under the caveat | 103 of 649 (15.9%) | 114 of 675 (16.9%) |
 | right-first lost by the check | 42 | 19 |
 | (adv11 shown: 4B 619, 8B 641; adv12 shown: 4B 447, 8B 437) | | |
 | out of scope shown, not a symptom (all adv11's) | 4 | 6 |
@@ -123,7 +149,14 @@ The fallback (specific entry refused, then the triage heading asked with a secon
 for the same questions, no new run). Not far apart: **not built**; the simple one ships (one check, no second
 request).
 
-## Gates (DGX queue, at 8f7c5794)
+## Gates at 2fbf1ea0 (the form rule; the code marker code2)
+
+- tsc `coach-adv13-tsc3` exit 0; the 16 named vitest files `coach-adv13-vt4` passed; the whole suite
+  `coach-adv13-vitest-all3`: 542 files passed, 1 failed (`TabStage.render.test.tsx`, the known DGX symlink failure).
+- Layout `coach-adv13-layout4` (ask-help, ask, ask-tools, shots): 52 passed. Build + `check:dist-advice` both states
+  `coach-adv13-build3` exit 0.
+
+## Gates (DGX queue, at 8f7c5794, the first marker)
 
 - tsc `coach-adv13-tsc2` exit 0.
 - vitest, 16 named files (`/tmp/coach-adv13/vt.sh`: adv12's 14 + `advice.caveat.test.ts` + `workerActivity.test.ts`):
