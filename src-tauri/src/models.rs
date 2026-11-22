@@ -2636,9 +2636,10 @@ fn sidecar_vouches(sidecar: &Path, bytes: u64, sha256: &str, stamp: Option<&str>
 
 /// Finish a download stopped between its two renames: the part is gone
 /// (renamed over `model.bin`) and its record is still beside where it was.
-/// The record becomes the marker when the weights are the size it records;
-/// otherwise it describes nothing on disk and is removed (a small file of
-/// ours, never weights).
+/// The record becomes the marker when the weights are the size it records
+/// and carry the part's modification time it records; otherwise it
+/// describes nothing on disk and is removed (a small file of ours, never
+/// weights).
 fn settle_verified_marker(dir: &Path, tier: &str) {
     let Some(a) = pinned_for_tier(tier) else {
         return;
@@ -2650,7 +2651,7 @@ fn settle_verified_marker(dir: &Path, tier: &str) {
 /// adoption lock `finish_brain_part` renames under. Run at the next status
 /// read (only when offered) and the next download start. No hash: the
 /// record beside the part was written only after the SHA-256 matched, and
-/// it is believed only for weights of the size it records; `router_whole_in`
+/// it is believed only for weights of the size and time it records; `router_whole_in`
 /// still wants the pinned size, tier and hash from it before any load.
 fn settle_router_marker(dir: &Path, pin: &BrainArtifact) {
     let _adoption = ADOPTION.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -2664,11 +2665,24 @@ fn settle_verified_marker_for(dir: &Path, url: &str) {
     if part.exists() || !sidecar.is_file() {
         return;
     }
-    let recorded = std::fs::read_to_string(&sidecar)
+    let record = std::fs::read_to_string(&sidecar)
         .ok()
-        .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok())
-        .and_then(|m| m.get("bytes").and_then(serde_json::Value::as_u64));
-    if recorded.is_some() && recorded == std::fs::metadata(dir.join("model.bin")).ok().map(|m| m.len()) {
+        .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok());
+    let recorded = record.as_ref().and_then(|m| m.get("bytes").and_then(serde_json::Value::as_u64));
+    // The size AND the part's modification time it recorded (c3d3g review,
+    // L2): the rename keeps the time, so the renamed part matches both, and
+    // weights of the same size that are not that part (an older copy left
+    // when the part vanished without its record) do not. Every record has
+    // had `partModified` since records were first written (35aa5fd0).
+    let recorded_stamp = record
+        .as_ref()
+        .and_then(|m| m.get("partModified").and_then(serde_json::Value::as_str).map(str::to_string));
+    let weights = dir.join("model.bin");
+    if recorded.is_some()
+        && recorded == std::fs::metadata(&weights).ok().map(|m| m.len())
+        && recorded_stamp.is_some()
+        && recorded_stamp == modified_stamp(&weights)
+    {
         if std::fs::rename(&sidecar, dir.join(BRAIN_MARKER)).is_ok() {
             sync_dir(dir);
         }
@@ -3651,6 +3665,54 @@ mod router_tests {
         assert!(!dir.join(BRAIN_MARKER).exists());
     }
 
+    /// c3d3g review, L2: the record is tied to `model.bin` by its size AND
+    /// the part's modification time it recorded (a rename keeps it), not by
+    /// the size alone. Weights of the very same size that are not the renamed
+    /// part (an older copy left in place when the part vanished without its
+    /// record) do not take the new record as their marker: it is removed and
+    /// the file does not load. The renamed part itself still settles. Each
+    /// side in its own temp dir; no network.
+    #[test]
+    fn the_settle_step_wants_the_parts_time_as_well_as_its_size() {
+        let tmp = test_dir("settle-stamp");
+        let pin = local_pin("https://example.org/settle-stamp.gguf", BODY);
+        let no_stop = AtomicBool::new(false);
+        let crashed = |dir: &Path| {
+            std::fs::create_dir_all(dir).unwrap();
+            let part = part_path_for(&dir.join("model.bin"), pin.artifact.url);
+            std::fs::write(&part, BODY).unwrap();
+            finish_brain_part(dir, &part, pin.artifact.url, ROUTER_TIER, Some(&pin.artifact), pin.artifact.bytes, &no_stop, &mut |_, _| {})
+                .unwrap();
+            std::fs::rename(dir.join(BRAIN_MARKER), verified_marker_path(&part)).unwrap();
+            verified_marker_path(&part)
+        };
+
+        // The renamed part, its time untouched: settled.
+        let dir = tmp.path().join("same").join(ROUTER_TIER);
+        let sidecar = crashed(&dir);
+        assert!(router_status_in(&dir, true, &pin).unwrap().on_disk);
+        assert!(!sidecar.exists());
+        assert!(router_whole_in(&dir, &pin.artifact));
+
+        // Other weights of the same size, written at another time: the record
+        // is not theirs. Removed, and the file does not load.
+        let dir = tmp.path().join("other").join(ROUTER_TIER);
+        let sidecar = crashed(&dir);
+        let other: Vec<u8> = BODY.iter().map(|b| b.wrapping_add(1)).collect();
+        std::fs::write(dir.join("model.bin"), &other).unwrap();
+        std::fs::File::options()
+            .write(true)
+            .open(dir.join("model.bin"))
+            .unwrap()
+            .set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000))
+            .unwrap();
+        assert_eq!(std::fs::metadata(dir.join("model.bin")).unwrap().len(), BODY.len() as u64, "the same size");
+        assert!(!router_status_in(&dir, true, &pin).unwrap().on_disk);
+        assert!(!sidecar.exists(), "a record that is not this file's is removed");
+        assert!(!dir.join(BRAIN_MARKER).exists());
+        assert!(!router_whole_in(&dir, &pin.artifact));
+    }
+
     #[test]
     fn the_router_is_not_a_brain_tier_and_is_never_downloaded_as_one() {
         assert!(!is_brain_tier(ROUTER_TIER));
@@ -4529,7 +4591,10 @@ mod brain_store_tests {
         put(&dir.join("model.bin"), b"abc");
         put(&dir.join(BRAIN_MARKER), br#"{"family":"legacy","tier":"standard","bytes":99}"#);
         let part = part_path_for(&dir.join("model.bin"), STD_URL);
-        let rec = brain_marker_json(STD_URL, "standard", 3, Some(ABC_SHA256), None);
+        // As `finish_brain_part` writes it: the part's time, which the
+        // rename to model.bin kept (c3d3g review, L2).
+        let stamp = modified_stamp(&dir.join("model.bin"));
+        let rec = brain_marker_json(STD_URL, "standard", 3, Some(ABC_SHA256), stamp.as_deref());
         put(&verified_marker_path(&part), rec.to_string().as_bytes());
         assert_eq!(read_brain_family(&dir), None, "the old marker is not believed");
         adopt_legacy_brain(&brain).unwrap();
