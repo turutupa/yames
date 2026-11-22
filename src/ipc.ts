@@ -5,7 +5,7 @@ import { IS_MOBILE } from "./platform";
 import { openUrlNative, requestMicrophone } from "./mobile/native";
 import { load } from "@tauri-apps/plugin-store";
 import { soundStarting } from "./soundGate";
-import { hearClaim, hearPending, hearSuperseded, noteSongLoad } from "./session/hearHold";
+import { heldCallsMade, hearEpoch, hearClaim, hearHeld, hearPending, hearSuperseded, noteSongLoad } from "./session/hearHold";
 import type { AppState, BeatEvent, ComponentScores, InstrumentId, SegmentEndReason, SpeedRamp, Subdivision } from "./types";
 
 // Shared store instance (lazy singleton)
@@ -66,10 +66,34 @@ export async function setSubdivision(subdivision: Subdivision): Promise<void> {
   return invoke("set_subdivision", { subdivision });
 }
 
+/**
+ * A toggle still waiting on a "Hear it" preview's hold, and how many calls had
+ * been made to wait when it was (pol3b, hear1d review L-a). Null whenever
+ * nothing waits, which is always the case with nothing held.
+ */
+let waitingToggle: { calls: number; epoch: number; merged: boolean } | null = null;
+
 export async function togglePlayback(): Promise<void> {
+  // A second press while the first still waits on the hold, with nothing else
+  // made to wait between them: the two are a Start and a Stop of a transport
+  // that has not moved, so neither is sent (no downbeat blip, then silence).
+  // Nothing held: `waitingToggle` is null and this is one null check.
+  const waiting = waitingToggle;
+  // `epoch`: a toggle left waiting by one test is never merged into the next's (review L2).
+  if (waiting !== null && hearHeld() && waiting.calls === heldCallsMade() && waiting.epoch === hearEpoch()) {
+    waiting.merged = true;
+    waitingToggle = null;
+    return;
+  }
   // A "Hear it" preview lets go first (session/hearHold.ts); none out: same tick.
   const held = hearClaim();
-  if (held) await held;
+  if (held) {
+    const me = { calls: heldCallsMade(), epoch: hearEpoch(), merged: false };
+    waitingToggle = me;
+    await held;
+    if (waitingToggle === me) waitingToggle = null;
+    if (me.merged) return;
+  }
   // The engine's call leaves first, then the coach's voice is cut
   // (src/soundGate.ts): `tts_stop` may wait on a process kill on the main
   // thread, and the count-in must not queue behind it.
@@ -1790,17 +1814,24 @@ export async function setSongRange(
   countInBars?: number,
   startTick?: number,
 ): Promise<SongLoaded> {
-  const held = hearClaim();
-  if (held) await held;
-  return invoke<SongLoaded>("set_song_range", {
-    range,
-    loops,
-    tempoPercent,
-    countInBars: countInBars ?? null,
-    // The playhead (W37 item 1). `null` leaves the engine's where it is, the
-    // same as the count-in beside it.
-    startTick: startTick === undefined ? null : Math.max(0, Math.round(startTick)),
-  });
+  // It installs a song on the slot too (it recompiles the source it holds):
+  // counted in flight as `loadSong` is, until it answers (hear1d review L-b).
+  const settled = noteSongLoad();
+  try {
+    const held = hearClaim();
+    if (held) await held;
+    return await invoke<SongLoaded>("set_song_range", {
+      range,
+      loops,
+      tempoPercent,
+      countInBars: countInBars ?? null,
+      // The playhead (W37 item 1). `null` leaves the engine's where it is, the
+      // same as the count-in beside it.
+      startTick: startTick === undefined ? null : Math.max(0, Math.round(startTick)),
+    });
+  } finally {
+    settled();
+  }
 }
 
 /**
@@ -2565,6 +2596,10 @@ export interface CoachAskRequest {
   /** The turn's budget in Rust, queue and generation together.
    *  `COACH_ASK_TIMEOUT_MS` when absent. */
   deadlineMs?: number;
+  /** The tool catalogue version the prefix and grammar were built from
+   *  (`routerCatalogueVersion()`). A stock model ignores it; the router
+   *  answers only a choice carrying the version it learnt. */
+  catalogueVersion?: string | null;
 }
 
 interface CoachAskTimings {
@@ -2612,6 +2647,27 @@ export function newGenerationId(): number {
 /** Stop an Ask turn, queued or running. True when Rust found it. */
 export async function cancelGeneration(generationId: number): Promise<boolean> {
   return invoke<boolean>("cancel_generation", { generationId });
+}
+
+/** The hold on background model work: up for the whole of a Take or a Path
+ *  Session. No router warm-up starts while it is up; lowering it runs one
+ *  the resident router is owed. */
+/** This page load's id for the hold's numbers: Rust applies a new page's
+ *  first message whatever its number (a reload after the clock stepped back). */
+const HOLD_PAGE = Math.floor(Math.random() * 2 ** 52) + 1;
+
+export async function setCoachHold(held: boolean, seq: number): Promise<void> {
+  return invoke<void>("set_coach_hold", { held, seq, page: HOLD_PAGE });
+}
+
+// Increasing within the page; Rust drops a hold message of this page older
+// than the newest it applied.
+let nextHoldSeq = Date.now() * 1_000;
+
+/** The next number for `setCoachHold`. */
+export function newHoldSeq(): number {
+  nextHoldSeq += 1;
+  return nextHoldSeq;
 }
 
 /** One Ask turn. Rust ends it at its deadline with `timedOut`; if Rust has
@@ -2699,6 +2755,17 @@ export type CoachCapabilities = {
    * has been asked for one. Null means "not measured yet", not "fast".
    */
   rephraseP50Ms: number | null;
+  /**
+   * What the resident model is (leg c3d3a): "stock" (Standard, Studio),
+   * "router" (asked only for Ask's choice: `modelMay`), or null with
+   * nothing resident. Absent from an older Rust side: read as "stock" when
+   * a model is resident.
+   */
+  modelRole?: "stock" | "router" | null;
+  /** The catalogue version the resident router learnt; null otherwise. */
+  routerCatalogue?: string | null;
+  /** The resident router's warm-up is owed: resident, not asked, not "ready". */
+  routerCold?: boolean;
 };
 
 export async function getCoachCapabilities(): Promise<CoachCapabilities> {

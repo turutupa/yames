@@ -6,7 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CoachAskOutcome } from "../../ipc";
 import { mockInvoke, setInvokeResponse } from "../../test/mocks";
-import { estimateTokens } from "../context";
+import { estimateTokens, type CoachContext } from "../context";
 import {
   ASK_CHOICE_OUTPUT_TOKENS,
   ASK_CONTEXT_TOKENS,
@@ -20,6 +20,7 @@ import {
   askChoicePrefix,
   askModelChoice,
   asksUseModel,
+  choiceFactsFrom,
   choiceMedianMs,
   choiceRequest,
   exchangeLine,
@@ -59,6 +60,27 @@ describe("the switch", () => {
     expect(modelLangOn("full", "de", ON)).toBe(false);
     expect(modelLangOn("full", "en-GB", ON)).toBe(true);
     expect(modelLangOn("off", "en", ON)).toBe(false);
+  });
+});
+
+describe("choiceFactsFrom (leg pg1): what the runner reads, said", () => {
+  const ctx = (over: Record<string, unknown>) => ({ screen: "jam", grading: "on", ...over }) as unknown as CoachContext;
+  const here = { view: "jam", possible: { make_finisher: true } };
+  const jam = { jam: { id: "j1", name: "Funk 90", bpm: 90 } };
+
+  it("the saved jam on the Jam screen, none for a draft or nothing open, no line off Jam and Today", () => {
+    expect(choiceFactsFrom(ctx({ jam }), here, { jams: ["Funk 90"], jamIds: ["j1"] }).jamLoaded).toBe("Funk 90");
+    expect(choiceFactsFrom(ctx({ jam }), here, { jams: [], jamIds: [] }).jamLoaded).toBeNull();
+    expect(choiceFactsFrom(ctx({}), here).jamLoaded).toBeNull();
+    expect(choiceFactsFrom(ctx({ screen: "today" }), { ...here, view: "today" }).jamLoaded).toBeNull();
+    expect("jamLoaded" in choiceFactsFrom(ctx({ screen: "beat" }), { ...here, view: "beat" })).toBe(false);
+  });
+
+  it("an ungraded run reads as grading off (the Take cards turn it away alike); the named lines ride along", () => {
+    const run = { phase: "result", ungraded: "noMic" };
+    expect(choiceFactsFrom(ctx({ screen: "session", run }), here).grading).toBe("off");
+    expect(choiceFactsFrom(ctx({ screen: "session", run: { phase: "result", ungraded: null } }), here).grading).toBe("on");
+    expect(choiceFactsFrom(ctx({}), here, { named: { namedExercises: ["A", "B"] } }).namedExercises).toEqual(["A", "B"]);
   });
 });
 

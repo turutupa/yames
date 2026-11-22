@@ -23,7 +23,9 @@ import { checkCall } from "../tools/run";
 import { EVAL_LANGUAGES, effectOf, parseSetFile } from "../ask/evalWorld";
 import { gbnfToRegExp } from "./gbnf";
 import { FACT_CARDS } from "../ask/intents";
-import { ALREADY, WRONG_SCREEN, judgeCard } from "./generate";
+import { ALREADY, NO_JAM, WRONG_SCREEN, judgeCard } from "./generate";
+import { namedFacts, type NamedFacts } from "../ask/choicePrompt";
+import { commandTableFor } from "../ask/commandTable";
 import { intentById } from "./intents";
 import { LeakGuard } from "./leakage";
 import { renderRecord, type TrainRecord } from "./render";
@@ -118,6 +120,7 @@ describe("the training files", () => {
         }
         if (r.expect.kind === "which" && !e?.which) wrong.push(`${r.id}: not several`);
         if (r.tags.includes("wrong-screen") && !WRONG_SCREEN.test(e?.refused ?? "")) wrong.push(`${r.id}: not refused here`);
+        if (r.tags.includes("no-jam") && !NO_JAM.test(e?.refused ?? "")) wrong.push(`${r.id}: a jam was there`);
         if (r.tags.includes("withheld") && r.call && r.tools.includes(r.call.tool)) wrong.push(`${r.id}: shown`);
         // A card question: the card's own rule, judged again from the intent (leg c3int).
         if (intentById(r.intent)?.kind === "card" && !r.card) wrong.push(`${r.id}: a card question without its card`);
@@ -128,6 +131,33 @@ describe("the training files", () => {
       }
       expect(wrong).toEqual([]);
     });
+
+    // Leg pg1: a "which" is readable only when the prompt's "… these words name" line for that kind
+    // lists two or more, and a call on one name only when it lists one. Measured on c3d2bd's
+    // records: 97% of "which" and 99% of calls agree; the rest are run-together CJK names.
+    it("states what the words name, so a 'which' can be read: the line agrees with the runner on 85% or more", () => {
+      const line: Record<string, [keyof NamedFacts, string]> = {
+        play_exercise: ["namedExercises", "exercise"],
+        find_edge: ["namedExercises", "exercise"],
+        open_step: ["namedSteps", "query"],
+        test_out: ["namedSteps", "query"],
+        open_path: ["named", "path"],
+        set_focus: ["named", "path"],
+        follow_path: ["named", "path"],
+      };
+      const table = commandTableFor(lng);
+      let n = 0;
+      let agree = 0;
+      for (const r of mine) {
+        const which = r.call && line[r.call.tool];
+        if (!which || typeof r.call!.args[which[1]] !== "string" || (r.expect.kind !== "which" && r.expect.kind !== "call")) continue;
+        const count = (namedFacts(r.text, paths, table, r.situation.path)[which[0]] ?? []).length;
+        n++;
+        if (r.expect.kind === "which" ? count >= 2 : count === 1) agree++;
+      }
+      expect(n).toBeGreaterThan(20);
+      expect(agree / n, `${agree} of ${n}`).toBeGreaterThanOrEqual(0.85);
+    }, 120_000);
 
     it("renders completions the grammar and checkCall accept", () => {
       const bad: string[] = [];

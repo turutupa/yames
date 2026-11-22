@@ -282,6 +282,25 @@ describe("useExerciseHear: it ends", () => {
     expect(calls).toContain("clearSong");
   });
 
+  it("two chips show one key (Ask's and the row's): one going keeps it playing, the last going stops it (hear1 L2, pol3b)", async () => {
+    const { hook, flush, playing } = setup();
+    const join = hook.result.current.join!;
+    const askChip = join("a");
+    const rowChip = join("a");
+    await playing();
+    calls.length = 0;
+    act(() => askChip());
+    // Twice is still once.
+    act(() => askChip());
+    expect(calls).toEqual([]);
+    expect(hook.result.current.chipFor("a")).toBe("stop");
+    // The join is stable across renders: a chip joins once per key.
+    expect(hook.result.current.join).toBe(join);
+    act(() => rowChip());
+    await flush();
+    expect(calls).toContain("clearSong");
+  });
+
   it("unmounting stops it", async () => {
     const { hook, playing } = setup();
     await playing();

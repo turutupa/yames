@@ -98,6 +98,15 @@ describe("nothing chosen: the plan as it always was", () => {
     }
   });
 
+  // t2e review L3: the test above compares the new code with itself. This one
+  // pins what `planFromPaths` plans for every fixture, taken (pol3b) from the
+  // body t2e left untouched, so a change to the old planner shows up here.
+  it("absent, every fixture plans what the planner planned before chosen parts existed (snapshot)", () => {
+    for (const { name, input } of fixtures()) {
+      expect(planSession(input)).toMatchSnapshot(name);
+    }
+  });
+
   it("the planner never chooses one by itself, even when one was played yesterday", () => {
     const own = CHOSEN[0].exercise;
     const p = progress({

@@ -49,6 +49,11 @@ describe("useSessionRun — startPath", () => {
     mockInvoke.mockClear();
     const { result } = mount();
     await waitFor(() => expect(result.current.paths.length).toBeGreaterThan(0));
+    // The race this test had under load (pol3b): the packs load apart from the
+    // store's rows, so "Paths are here" did not mean "the rows are read". A
+    // press before the read landed was then overwritten by its empty answer
+    // (`myPaths` []). Wait for the read (`takesKnown` is set with it).
+    await waitFor(() => expect(result.current.takesKnown).toBe(true));
     const blues = result.current.paths.find((p) => p.id === "blues-pentatonics")!;
     act(() => {
       expect(result.current.actions.startPath(blues, "intermediate")).toBeNull();

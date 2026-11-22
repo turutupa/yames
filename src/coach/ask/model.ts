@@ -25,12 +25,14 @@ import { getCoachModelSnapshot, type CoachModelSnapshot } from "../../hooks/coac
 import { estimateTokens, type CoachContext } from "../context";
 import { COACH_TOOLS, toolCatalogue } from "../tools/registry";
 import type { ToolArgs, ToolCall } from "../tools/types";
-import { CHOICE_CONTEXT_TOKENS, CHOICE_PREFIX_TOKENS, choiceContext, choicePrefix, type ChoiceFacts } from "./choicePrompt";
+import { ungradedPlayer } from "./cards";
+import { CHOICE_CONTEXT_TOKENS, CHOICE_PREFIX_TOKENS, choiceContext, choicePrefix, type ChoiceFacts, type NamedFacts } from "./choicePrompt";
 import { proseOk } from "../proseGuard";
 import { EVAL_CARDS } from "./evalCards";
 import { choiceGrammar, parseChoice } from "./grammar";
 import { proseContext, prosePrefix } from "./prosePrompt";
 import { PROSE_GRAMMAR } from "./proseGrammar";
+import { modelMay, residentRole, routerCatalogueVersion, routerLangOn, routerLangs } from "./routerModel";
 
 // ---------------------------------------------------------------------------
 // The switch
@@ -127,22 +129,36 @@ export function askChoicePrefix(): string {
 export function choiceFactsFrom(
   ctx: CoachContext,
   here: { view: string; possible: Readonly<Record<string, boolean>>; tempo?: number | null },
-  lists: { jams?: readonly string[]; presets?: readonly string[]; followed?: readonly string[] } = {},
+  lists: {
+    jams?: readonly string[];
+    presets?: readonly string[];
+    followed?: readonly string[];
+    /** The saved jams' ids beside their names: the jam on screen counts only when saved (`finisher.ts` `jamOf`). */
+    jamIds?: readonly string[];
+    /** What the typed words name (`namedFacts`, leg pg1). */
+    named?: NamedFacts;
+  } = {},
 ): ChoiceFacts {
   const possible = Object.keys(here.possible).filter((name) => here.possible[name]);
+  // Leg pg1: the jam `make_finisher` would take with no name, where it can run.
+  const onScreen = ctx.screen === "jam" ? ctx.jam?.jam : undefined;
+  const saved = onScreen && (lists.jamIds ?? []).includes(onScreen.id) ? onScreen.name : null;
   return {
     screen: here.view,
     session: ctx.run && ctx.run.phase !== "idle" ? ctx.run.phase : "none",
     ...(ctx.path ? { path: ctx.path.title } : {}),
     ...(ctx.step ? { step: { order: ctx.step.order, title: ctx.step.title } } : {}),
     ...(ctx.exercise ? { exercise: ctx.exercise.title } : {}),
-    grading: String(ctx.grading),
+    ...(ctx.screen === "jam" || ctx.screen === "today" ? { jamLoaded: saved } : {}),
+    // Leg pg1: an ungraded run turns the Take cards away as grading off does (`ungradedPlayer`).
+    grading: ungradedPlayer(ctx) && ctx.grading !== "off" ? "off" : String(ctx.grading),
     ...(typeof here.tempo === "number" ? { tempo: here.tempo } : {}),
     ...(ctx.plan && ctx.screen === "today" ? { parts: ctx.plan.steps.map((s) => s.title) } : {}),
     ...(lists.followed && lists.followed.length > 0 ? { followed: lists.followed } : {}),
     ...(lists.jams && lists.jams.length > 0 ? { jams: lists.jams } : {}),
     ...(lists.presets && lists.presets.length > 0 ? { presets: lists.presets } : {}),
     possible,
+    ...(lists.named ?? {}),
   };
 }
 
@@ -158,6 +174,8 @@ export function choiceRequest(question: string, facts: ChoiceFacts, generationId
     question: question.trim(),
     grammar: choiceGrammar(toolCatalogue(COACH_TOOLS), EVAL_CARDS, { possible }),
     deadlineMs: ASK_DEADLINE_MS,
+    // What the router checks before it answers (a stock model ignores it).
+    catalogueVersion: routerCatalogueVersion(),
   };
 }
 
@@ -215,14 +233,17 @@ export function choiceMedianMs(): number | null {
   return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
 }
 
-export type GateCaps = Pick<CoachCapabilities, "modelResident" | "backend">;
+export type GateCaps = Pick<CoachCapabilities, "modelResident" | "backend"> & Partial<Pick<CoachCapabilities, "modelRole" | "routerCatalogue">>;
 
 /**
  * Whether Ask asks the model this turn. One function, every clause:
  *
- * 1. a model is resident (`caps.modelResident`);
- * 2. the brain tier is not Off;
- * 3. the language is on for that tier (`MODEL_LANGS`: empty in this build);
+ * 1. a model is resident (`caps.modelResident`) that may make this choice
+ *    (`modelMay`: a stock model, or the router when the catalogue version it
+ *    learnt is this app's, leg c3d3a);
+ * 2. the brain tier is not Off (a stock model);
+ * 3. the language is on for that tier (`MODEL_LANGS`), or, for the router, in
+ *    `ROUTER_LANGS` (both empty in this build);
  * 4. this run's median choice turn is within 8 s; before any is measured,
  *    yes on a GPU backend (Metal, Vulkan) and no on `cpu`, as
  *    `should_use_model` decides for tips (judgement call 4);
@@ -235,11 +256,16 @@ export function asksUseModel(
   tier: BrainTier,
   lang: string,
   sounding: boolean,
-  opts: { medianMs?: number | null; langs?: Readonly<Record<ModelTier, readonly string[]>> } = {},
+  opts: { medianMs?: number | null; langs?: Readonly<Record<ModelTier, readonly string[]>>; routerLangs?: readonly string[] } = {},
 ): boolean {
   if (!caps || !caps.modelResident || caps.backend === "none") return false;
-  if (tier === "off") return false;
-  if (!modelLangOn(tier, lang, opts.langs ?? modelLangs())) return false;
+  if (!modelMay({ kind: "choice" }, caps)) return false;
+  if (residentRole(caps) === "router") {
+    if (!routerLangOn(lang, opts.routerLangs ?? routerLangs())) return false;
+  } else {
+    if (tier === "off") return false;
+    if (!modelLangOn(tier, lang, opts.langs ?? modelLangs())) return false;
+  }
   const cpu = caps.backend === "cpu";
   const median = opts.medianMs === undefined ? choiceMedianMs() : opts.medianMs;
   if (median === null ? cpu : median > ASK_DEADLINE_MS) return false;
@@ -378,6 +404,8 @@ function proseMedianMs(): number | null {
 export function proseUsesModel(caps: GateCaps | null | undefined, tier: BrainTier, lang: string, sounding: boolean, opts: { medianMs?: number | null } = {}): boolean {
   if (!proseEnabled()) return false;
   if (!caps || !caps.modelResident || caps.backend === "none") return false;
+  // The router never writes prose (leg c3d3a): with it resident this is Off.
+  if (!modelMay({ kind: "prose" }, caps)) return false;
   if (tier === "off") return false;
   if (!proseLang(lang)) return false;
   // c3cb (review M3c): on a CPU build every prose call of the c3c run timed out (40 of 40 at 8 s), so

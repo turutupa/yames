@@ -7,6 +7,16 @@ describe("useTapTempo", () => {
     vi.useFakeTimers();
   });
 
+  it("leaves no timer behind once unmounted (pol3b: an unhandled error after teardown)", () => {
+    const { result, unmount } = renderHook(() => useTapTempo(vi.fn()));
+    act(() => {
+      result.current.tap();
+    });
+    expect(vi.getTimerCount()).toBe(1);
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
   it("does not detect BPM on a single tap", () => {
     const cb = vi.fn();
     const { result } = renderHook(() => useTapTempo(cb));

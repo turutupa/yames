@@ -67,15 +67,33 @@ export function useDownbeatPulse({
   );
   const [tapPulse, setTapPulse] = useState(false);
   const tapPulseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const tapFrame = useRef<number | null>(null);
   const handleTap = useCallback(() => {
     tapTempo();
     setTapPulse(false);
-    requestAnimationFrame(() => {
+    if (tapFrame.current !== null) cancelAnimationFrame(tapFrame.current);
+    tapFrame.current = requestAnimationFrame(() => {
+      tapFrame.current = null;
       setTapPulse(true);
       if (tapPulseTimer.current) clearTimeout(tapPulseTimer.current);
       tapPulseTimer.current = setTimeout(() => setTapPulse(false), 300);
     });
   }, [tapTempo]);
+
+  // Nothing outlives the component (pol3b): a pulse's timer or a tap's frame
+  // left running fired after a test's window was gone ("window is not defined",
+  // an unhandled error after the suite's teardown).
+  useEffect(
+    () => () => {
+      if (pulseTimer.current) clearTimeout(pulseTimer.current);
+      if (tapPulseTimer.current) clearTimeout(tapPulseTimer.current);
+      if (tapFrame.current !== null) cancelAnimationFrame(tapFrame.current);
+      pulseTimer.current = null;
+      tapPulseTimer.current = null;
+      tapFrame.current = null;
+    },
+    [],
+  );
 
   return { isPulsing, tapPulse, handleTap, tapCount, tapActive };
 }

@@ -23,6 +23,7 @@ import { HearItChip } from "./HearItChip";
 import { useExerciseHearContext } from "./exerciseHear";
 import { lineText, stopsKey } from "./toolWords";
 import { NEVER_LIST } from "./neverList";
+import { useFinisherPressHolds } from "../../session/finisherToday";
 import { laterDecidesUndo, noKeyRepeat, notNowProposal, onePress, pressProposal, pressUndo, runAskCall, showMeYours, undoLive, type ToolBody, type UndoState } from "./askTools";
 
 /** The proposal's verb: what its one button says. */
@@ -146,8 +147,12 @@ function Receipt({ id, body }: { id: string; body: ToolBody & { kind: "receipt" 
   const { undo } = body;
   const now = useUndoClock(undo);
   const pin = usePin(id, body);
+  // A finisher's Undo goes once a later press changed today's finisher (c5a1bb L3, pol3b).
+  const finisherToken = undo?.call.tool === "undo_make_finisher" && typeof undo.call.args.at === "string" ? undo.call.args.at : null;
+  const finisherHolds = useFinisherPressHolds(finisherToken);
   // An add's Undo waits for the store to say it kept the add (review t2c, finding 4).
-  const live = undoLive(undo, Math.max(now, Date.now())) && !(body.settling && laterDecidesUndo(undo));
+  const live =
+    undoLive(undo, Math.max(now, Date.now())) && !(body.settling && laterDecidesUndo(undo)) && finisherHolds;
   return (
     <div className="ask-tool ask-receipt" data-testid="ask-receipt" data-undo={undo?.state ?? "none"}>
       <div className="ask-receipt-row">

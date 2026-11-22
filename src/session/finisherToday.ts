@@ -207,3 +207,33 @@ function subscribe(fn: () => void) {
 export function useFinisherStored(): StoredFinisher | null {
   return useSyncExternalStore(subscribe, finisherStored, finisherStored);
 }
+
+/**
+ * Whether the press `token` could still be undone: the key still holds what
+ * it wrote. True while that is not known (the write not answered yet, the key
+ * not read, the Undo already spent): only a later change says no. Reads
+ * nothing from the store (c5a1bb review L3, pol3b).
+ */
+export function finisherPressHolds(token: string): boolean {
+  const press = pressed.get(token);
+  if (!press || state !== "read") return true;
+  return same(stored, press.wrote);
+}
+
+function watch(fn: () => void) {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+}
+
+/**
+ * `finisherPressHolds`, kept current: Ask's Undo of a finisher press goes
+ * once a later press (the Jam screen's, or another of Ask's) has changed the
+ * key, instead of staying to say it can no longer undo. `null`: not a
+ * finisher's Undo, always true. Loads nothing.
+ */
+export function useFinisherPressHolds(token: string | null): boolean {
+  const read = () => (token === null ? true : finisherPressHolds(token));
+  return useSyncExternalStore(watch, read, read);
+}

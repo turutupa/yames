@@ -13,7 +13,7 @@ import type { BeatFeedback, FeedChip, FeedMessage } from "../types";
 import type { useEvaluation } from "./useEvaluation";
 import {
   coachLoadPending,
-  coachResident,
+  coachMayReword,
 } from "./coachLoader";
 import { safeRephrase } from "../coach/rephraseGuard";
 import {
@@ -656,7 +656,7 @@ export function useToolCoach({
             Date.now() - start < COACH_LOAD_GRACE_MS
           ) {
             await new Promise((resolve) => setTimeout(resolve, POLL_MS));
-            coachLoadedRef.current = coachResident();
+            coachLoadedRef.current = coachMayReword();
             if (token.isStaleOrInactive()) {
               coachDebug("realtime-tip.discard-during-coach-wait", {
                 waitedMs: Date.now() - start,

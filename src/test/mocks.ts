@@ -194,6 +194,7 @@ const DEFAULT_INVOKE_MAP: Record<string, InvokeFn> = {
   // deadEnd, cancelled, timedOut, noModel).
   coach_ask: (): CoachAskOutcome => ({ status: "noModel" }),
   cancel_generation: () => false,
+  set_coach_hold: () => null,
   is_coach_loaded: () => false,
   get_coach_capabilities: () => ({
     llmCompiled: false,

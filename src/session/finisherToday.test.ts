@@ -8,6 +8,7 @@ import {
   FINISHER_KEY,
   finisherInLibrary,
   finisherOn,
+  finisherPressHolds,
   finisherState,
   finisherStored,
   loadFinisher,
@@ -15,7 +16,9 @@ import {
   resetFinisherForTest,
   setFinisherToday,
   undoFinisherPress,
+  useFinisherPressHolds,
 } from "./finisherToday";
+import { act, renderHook } from "@testing-library/react";
 import { dayKey } from "./swap";
 
 const NOW = new Date(2026, 10, 21, 15, 0).getTime();
@@ -86,6 +89,28 @@ describe("the press and its Undo", () => {
     // The later press's own Undo puts back the first.
     expect(await undoFinisherPress("2")).toBe("undone");
     expect(fake.writes.at(-1)).toEqual([FINISHER_KEY, { ...BLUES, day: TODAY }]);
+  });
+
+  it("whether a press can still be undone: yes until a later press changes the key, kept current for Ask (c5a1bb L3, pol3b)", async () => {
+    await installSettings({});
+    const ask = renderHook(() => useFinisherPressHolds("1"));
+    const other = renderHook(() => useFinisherPressHolds(null));
+    // Not written yet: nothing says no.
+    expect(finisherPressHolds("1")).toBe(true);
+    await act(async () => {
+      await setFinisherToday(BLUES, "1", NOW);
+    });
+    expect(ask.result.current).toBe(true);
+    // A later press (the Jam row's): Ask's Undo goes, instead of staying to say it cannot.
+    await act(async () => {
+      await setFinisherToday(ROCK, "2", NOW);
+    });
+    expect(finisherPressHolds("1")).toBe(false);
+    expect(ask.result.current).toBe(false);
+    expect(finisherPressHolds("2")).toBe(true);
+    expect(other.result.current).toBe(true);
+    ask.unmount();
+    other.unmount();
   });
 
   it("the same jam again is unchanged: nothing written, nothing to undo", async () => {
