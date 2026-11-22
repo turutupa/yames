@@ -33,7 +33,9 @@ import {
 
 beforeEach(() => __resetRelevanceRecordForTests());
 
-const FRESH = import.meta.glob<{ questions?: { q: string }[]; none?: string[] }>("./fixtures/en-{7,8,9,10}.json", { eager: true, import: "default" });
+const FRESH = import.meta.glob<{ questions?: { q: string }[]; none?: string[] }>("./fixtures/en-{7,8,9,10,11}.json", { eager: true, import: "default" });
+/** Every English set, development and fresh: adv11's three examples were written fresh, so none may be near any of them. */
+const ALL_EN = import.meta.glob<{ questions?: { q: string }[]; none?: string[] }>("./fixtures/en*.json", { eager: true, import: "default" });
 
 describe("the parser", () => {
   it("only an answered yes or no is a verdict", () => {
@@ -143,7 +145,26 @@ describe("the prompt's examples", () => {
     expect(nearCopy("best way to grow tomatoes", "best way to warm up before a run")).toBe(false);
   });
 
-  it("none is a copy or a near copy of a question in the fresh sets en-7, en-8, en-9 or en-10", () => {
+  it("adv11's five examples (written fresh) are no copy or near copy of a question in any English set", () => {
+    const all: string[] = [];
+    for (const file of Object.values(ALL_EN)) {
+      for (const q of file.questions ?? []) all.push(q.q.trim().toLowerCase());
+      for (const q of file.none ?? []) all.push(q.trim().toLowerCase());
+    }
+    expect(Object.keys(ALL_EN).length).toBeGreaterThanOrEqual(11);
+    const added = [
+      ...examples.slice(-3),
+      "something jingles inside the body whenever i pluck the lowest string unfretted",
+      "harmonic and fretted note at the octave disagree on my strat",
+    ];
+    for (const q of added) expect(examples).toContain(q);
+    for (const q of added) {
+      const near = all.filter((f) => f === q || nearCopy(q, f));
+      expect(near, q).toEqual([]);
+    }
+  });
+
+  it("none is a copy or a near copy of a question in the fresh sets en-7 to en-11", () => {
     expect(fresh.length).toBeGreaterThan(200);
     expect(examples.length).toBeGreaterThanOrEqual(8);
     for (const q of examples) {

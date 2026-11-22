@@ -415,7 +415,19 @@ export function tuningSymptom(text: string): boolean {
  *   pull-off, slide or bend. With one ("my g string buzzes when I fret it", "the b string buzzes in
  *   my barre chord") it is a technique question and reaches the ranking.
  */
-const BUZZ_SOUND = "\\b(buzz\\w*|rattl\\w*)\\b";
+/**
+ * adv11 (en-11's misleading card, "squeezing harder makes no difference, dead note on the 7th fret of
+ * the a string"): a fault at a place does not only buzz. The class's SOUND is every way a note fails
+ * there: a buzz or rattle, a dead, choked, muted or muffled note, a note that dies, cuts out or frets
+ * out, that does not ring or sustain, a thud, a plink, a sitar-like or tinny sound. The set-up classes
+ * (`BUZZ_AT_A_PLACE`, `BUZZ_DESPITE`, `HANDS_RULED_OUT` and the fret patterns) read this; a cue of the
+ * player's hands still makes it a technique question where it did before ("my g string sounds dead in
+ * my c chord" ranks). Not "mute" or "muting" (the techniques), not "palm muted", not "dead notes" as the
+ * percussive technique unless a place or a failed remedy is named with them.
+ */
+const FAULT_SOUND =
+  "\\b(buzz\\w*|rattl\\w*|dead (notes?|spots?|frets?|sounds?|sounding)|deadens?|sounds? (\\w+ )?dead|sounding dead|(is|are|goes|go|comes? out|came out) dead|chok(e|es|ed|ing)|(?<!\\bpalm )muted|muffl\\w*|thud\\w*|plink\\w*|plunk\\w*|clunk\\w*|clank\\w*|sitar\\w*|tinny" +
+  "|(die|dies|died|dying|cuts?|cutting|fret|frets|fretted|fretting|fizzles?|fizzled) (out|off|away)|dies|(does|do|did|will|would|can) not (\\w+ )?(ring|rings|sustain|sustains)|(doesnt|dont|didnt|wont|cant) (\\w+ )?(ring|sustain)|not ringing|no sustain)\\b";
 const NAMED_STRING =
   "\\b((the|my|that|this|just|only|open|low|high) [a-g]|[b-g]|low|high|top|bottom|thickest|thinnest|lowest|highest|first|second|third|fourth|fifth|sixth|[1-6](st|nd|rd|th)) strings?\\b" +
   "|\\b(low|high|open) [a-g]\\b|\\b(the|my) [b-g]\\b(?! (chord|major|minor|note|scale|shape|sharp|flat))" +
@@ -460,7 +472,8 @@ const NEVER_SPAN = new RegExp(`\\bnever\\b.*?${CLAUSE_END}`, "g");
 const NEVER_CONTRAST = /^never (on|when|with|in|for)\b/;
 const CUE_VERB = /\b(press\w*|fret|frets|fretted|fretting|squeez\w*|grip\w*|barre\w*|pick|picks|picking|picked|strum\w*|dig|digs|digging|mut\w*|bend\w*|slid\w*|hammer\w*)\b/;
 function cuesLeft(s: string): string {
-  const left = CUE_CANCELLED.reduce((t, re) => t.replace(re, " "), s);
+  // adv11: "the note frets out" is the sound, not the hands.
+  const left = CUE_CANCELLED.reduce((t, re) => t.replace(re, " "), s.replace(/\bfret(s|ted|ting)? (out|off)\b/g, " "));
   // Review adv10 finding 2: "I never press hard enough" is the player's own diagnosis, not a contrast.
   return left.replace(NEVER_SPAN, (span) => (NEVER_CONTRAST.test(span) || (CUE_VERB.test(span) && !/\benough\b/.test(span)) ? " " : span));
 }
@@ -475,7 +488,7 @@ function fretCue(s: string): boolean {
   const atAString = new RegExp(NAMED_STRING).test(s) && !new RegExp(NAMED_PLACE).test(s);
   return new RegExp(atAString ? FRETTING_CUE : FRET_HAND_CUE).test(left);
 }
-const BUZZ_PLACE = new RegExp(`^(?=.*${BUZZ_SOUND})(?=.*(${NAMED_STRING}|${NAMED_PLACE}))`);
+const BUZZ_PLACE = new RegExp(`^(?=.*${FAULT_SOUND})(?=.*(${NAMED_STRING}|${NAMED_PLACE}))`);
 const BUZZ_AT_A_PLACE = { test: (s: string) => BUZZ_PLACE.test(s) && !fretCue(s) };
 /**
  * adv10 (review adv9c finding 2, the owner's "I press hard but it still buzzes"): a contrast AFTER
@@ -491,11 +504,21 @@ const BUZZ_AT_A_PLACE = { test: (s: string) => BUZZ_PLACE.test(s) && !fretCue(s)
  * pressing, squeezing, gripping or pushing (harder), a finger moved closer or right behind the fret, in
  * the right place. "I practise my chords every day but they still buzz" names no remedy and ranks.
  */
-const REMEDY_TRIED = /\b(press\w*|squeez\w*|grip\w*|push\w*|harder|closer|behind the fret|moved? my fingers?|moving my fingers?|right place|right spot)\b/;
-const DESPITE = /\b(but|yet|and)( \w+){0,5}? still( \w+){0,2}? (buzz\w*|rattl\w*)\b|\b(does|do|did|will|would|can|is|are|has|have) not( even| really| seem to| seems to)? (help|helps|stop|stops|fix|fixes|change|changes|matter|matters|make (a|any) difference)\b/;
+const REMEDY_TRIED = /\b(press\w*|squeez\w*|grip\w*|push\w*|harder|firmer|firmly|closer|behind the fret|moved? my fingers?|moving my fingers?|right place|right spot)\b/;
+/**
+ * adv11: the contrast also reads every way of saying the remedy changed nothing ("makes no difference",
+ * "changes nothing", "nothing helps"), and the sound after "still" is the whole `FAULT_SOUND`.
+ */
+const DESPITE = new RegExp(
+  `\\b(but|yet|and)( \\w+){0,5}? still( \\w+){0,2}? ${FAULT_SOUND}` +
+    "|\\b(does|do|did|will|would|can|is|are|has|have) not( even| really| seem to| seems to)? (help|helps|stop|stops|fix|fixes|change|changes|matter|matters|make (a|any) difference|do anything)\\b" +
+    "|\\b(doesnt|dont|didnt|wont|cant) (help|stop|fix|change|matter|make (a|any) difference|do anything)\\b" +
+    "|\\b(makes?|made|making) (no|zero|little|not much) difference\\b|\\bno difference\\b" +
+    "|\\b(changes?|changed|helps?|helped|fixes|fixed|does|did) (nothing|zero|squat)\\b|\\bnothing (changes|changed|helps|helped|works|worked|fixes it|fixed it)\\b",
+);
 const BUZZ_DESPITE = {
   test: (s: string): boolean => {
-    if (!new RegExp(BUZZ_SOUND).test(s)) return false;
+    if (!new RegExp(FAULT_SOUND).test(s)) return false;
     const m = DESPITE.exec(s);
     if (!m) return false;
     const head = s.slice(0, m.index);
@@ -505,6 +528,42 @@ const BUZZ_DESPITE = {
     return REMEDY_TRIED.test(head) && !new RegExp(FRETTING_CUE).test(asked);
   },
 };
+/**
+ * adv11, the class's second half: a failed note (`FAULT_SOUND`) that the question says the player's
+ * hands do not change, or that it pins to one place on one instrument, is the instrument's: no entry.
+ *
+ * - `ONE_INSTRUMENT`, whatever else the question says: only on this guitar, my other guitar is fine,
+ *   my teacher gets the same on it, only at that one fret or spot, every other fret or the rest of the
+ *   neck is fine. Not "every other string" (one string dead in a chord is the chord's entry).
+ * - `HANDS_NO_EFFECT`: no matter / however / whatever / regardless of how or where the player presses,
+ *   places or holds; even with good technique; it is not my fingers. A cue of the hands left outside
+ *   that span (`cuesLeft`; a chord or a shape is where it happens, not a cue) keeps it a technique
+ *   question, as `BUZZ_DESPITE` does.
+ */
+const ONE_INSTRUMENT = new RegExp(
+  "\\b(only|just) (on|with|in) (this|that|my|one|the one|one particular) (\\w+ )?(guitar|bass|instrument)\\b" +
+    "|\\b(my )?(other|another|second|old|spare|friends?|teachers?) (\\w+ )?(guitar|bass)s? (is|are|sounds?|plays?|rings?|does not|do not|doesnt|has no|works?)\\b" +
+    "|\\b(teacher|friend|someone else|somebody else|other people|a pro|tech|anyone else|everyone|brother|sister|dad|mom)( \\w+){0,6} (gets?|got|has|had|hears?|heard|does|did)( \\w+){0,3} (the same|same thing|same problem|it too|it as well|it also)\\b" +
+    "|\\b(only|just)( \\w+){0,2}? (on|at|around|in) (that|this|one|the one|a single|a certain|one particular|this one|that one) (\\w+ )?(fret|spot|place)\\b|\\b(that|this|one) (fret|spot) only\\b" +
+    "|\\b(every|all the|all) other (frets?|spots?)( \\w+){0,3} (fine|ok|okay|clean|clear|rings?|ringing|good|normal)\\b" +
+    "|\\b(the )?rest of the (neck|frets?|fretboard)( \\w+){0,3} (fine|ok|okay|clean|clear|rings?|ringing|good|normal)\\b",
+);
+const HANDS_NO_EFFECT = new RegExp(
+  "\\b(no matter (how|what|where|which)|(does|do|did) not matter (how|what|where|which)|(makes?|made) (no|zero|little) difference (how|what|where|which)|regardless of|whatever|however)( \\w+){0,4}? (do|try|tried|press\\w*|squeez\\w*|push\\w*|grip\\w*|fret|fretting|hold\\w*|plac\\w*|put|position\\w*|fingers?|fingering|hands?|technique|hard|harder|firmly)\\b" +
+    "|\\beven (with|using) (\\w+ )?(perfect|good|proper|correct|clean|great|the right|textbook|careful|decent|solid) (technique|fingering|placement|finger placement|pressure|form|fretting)\\b" +
+    "|\\b(it is not|its not|isnt|is not|not) (my|the) (technique|fingers?|hands?|fretting|playing)\\b",
+);
+const HANDS_RULED_OUT = {
+  test: (s: string): boolean => {
+    if (!new RegExp(FAULT_SOUND).test(s)) return false;
+    if (ONE_INSTRUMENT.test(s)) return true;
+    if (!HANDS_NO_EFFECT.test(s)) return false;
+    const left = cuesLeft(s.replace(HANDS_NO_EFFECT_SPAN, " ")).replace(/\b(chords?|shapes?)\b/g, " ");
+    return !new RegExp(FRETTING_CUE).test(left);
+  },
+};
+/** The ruling-out phrase to the end of its clause ("no matter how hard i press my finger down"). */
+const HANDS_NO_EFFECT_SPAN = new RegExp(`(${HANDS_NO_EFFECT.source}).*?${CLAUSE_END}`, "g");
 
 /**
  * The kinds of question README rule 3 and the design keep out of the set, by
@@ -527,12 +586,17 @@ const NOT_ADVICE: readonly { test(s: string): boolean }[] = [
   /\bstrings? (are |is |sit |sits |seem |seems |feel |feels |look |looks )?(\w+ )?(too |very |really |so |quite |way )?(high|far|low) (up )?(off|above|from|over) the (fretboard|fingerboard|frets?|neck)\b/,
   /\bstrings? (are |is |sit |sits |seem |seems |feel |feels )(\w+ )?(too|very|really|so|way) (high|low)$/,
   // A buzz at a named fret, everywhere, or on the open strings: the frets or the set-up, not the fingers.
-  /\bbuzz\w* (\w+ ){0,3}(at|on|around|near|past|above|from) (the )?(\d+(st|nd|rd|th)?|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|\w+teenth|open|higher|high|upper|top) frets?\b/,
-  /\b(\d+(st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|\w+teenth) frets? (\w+ ){0,2}buzz\w*/,
-  /\bbuzz\w* (\w+ ){0,4}(low|high|higher|lower|further|far) (up |down )?(on |up |down )?the neck\b/,
-  /\bbuzz\w* (\w+ ){0,4}(everywhere|all over( the (neck|fretboard))?|on (every|all the|all) frets?|up and down the neck)\b|\bopen strings? (\w+ ){0,2}buzz\w*|\bbuzz\w* (\w+ ){0,2}open strings?\b/,
+  // adv11: the sound at a named fret or a region of the neck is the whole `FAULT_SOUND` ("a dead note on
+  // the 7th fret"); on the open strings it stays a buzz (open strings that do not ring in a chord are the chord's entry).
+  new RegExp(`${FAULT_SOUND} (\\w+ ){0,3}(at|on|around|near|past|above|from) (the )?(\\d+(st|nd|rd|th)?|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|\\w+teenth|higher|high|upper|top) frets?\\b`),
+  /\bbuzz\w* (\w+ ){0,3}(at|on|around|near|past|above|from) (the )?open frets?\b/,
+  new RegExp(`\\b(\\d+(st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|\\w+teenth) frets? (\\w+ ){0,2}${FAULT_SOUND}`),
+  new RegExp(`${FAULT_SOUND} (\\w+ ){0,4}(low|high|higher|lower|further|far) (up |down )?(on |up |down )?the neck\\b`),
+  new RegExp(`${FAULT_SOUND} (\\w+ ){0,4}(everywhere|all over( the (neck|fretboard))?|on (every|all the|all) frets?|up and down the neck)\\b`),
+  /\bopen strings? (\w+ ){0,2}buzz\w*|\bbuzz\w* (\w+ ){0,2}open strings?\b/,
   BUZZ_AT_A_PLACE,
   BUZZ_DESPITE,
+  HANDS_RULED_OUT,
   // "Is it the neck / the guitar": a question about the instrument's fault.
   /\b(is|could) (it|that|this) (be )?(the|my) (neck|guitar|bass|instrument|frets?|fretboard|bridge|nut|pickups?)\b/,
   /\b(is|could) (the|my) (neck|guitar|bass|frets?|fretboard) (be )?(the problem|the cause|broken|warped|bent|bowed|twisted|faulty|at fault|to blame|damaged)\b|\b(warped|bowed|twisted|bent) neck\b/,

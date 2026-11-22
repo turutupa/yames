@@ -440,10 +440,10 @@ describe("the floor, fitted on fixtures/en.json", () => {
     "which finger mutes the strings on the low side when i play a note → picking.palmMute",
   ];
   const EN9_THROUGH = [
-    "notes die out at the 7th fret on the a string → technique.slides",
     // adv9c (review adv9a finding 2): "strings sit really close to the frets and buzz on the low end" is
-    // refused, a buzz at a region of the strings.
-    "sustain dies quickly on one note, d on the g string → technique.slides",
+    // refused, a buzz at a region of the strings. adv11 (the fault's sound is not only a buzz): "notes die
+    // out at the 7th fret on the a string" and "sustain dies quickly on one note, d on the g string" are
+    // refused too, a note that dies at a fret or on a named string with no cue of the hands.
     "how do i warm up before a 10k run → practice.warmUp",
     "tips to memorise my exam notes fast → reading.neck",
     "how do i stop making mistakes in excel → practice.mistakes",
@@ -451,7 +451,7 @@ describe("the floor, fitted on fixtures/en.json", () => {
     "how long to practise driving before my test → practice.shortOften",
   ];
 
-  it("en-9 (adv9a's fresh test, a development set since adv9c): 15 of 20 first, the three wrong and seven through as recorded", () => {
+  it("en-9 (adv9a's fresh test, a development set since adv9c): 15 of 20 first, the three wrong and five through as recorded (adv11: seven before)", () => {
     const nine = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST9);
     expect(nine.held.length).toBe(20);
     expect(TEST9.none.length).toBe(40);
@@ -912,6 +912,57 @@ describe("adv10: a contrast after the cue, the picking cue at a part, \"never\" 
   for (const q of ADVICE) it(`"${q}" reaches the ranking`, () => expect(adviceRefuses(q)).toBe(false));
 });
 
+describe("adv11: a fault's every sound, and the remedy that did not help or the one place it happens (en-11's misleading card), both sides", () => {
+  const REFUSED = [
+    // (a) The sound: dead, choked, muted, muffled, dying, cutting out, fretting out, not ringing, a thud, a plink, sitar, tinny.
+    "squeezing harder makes no difference, dead note on the 7th fret of the a string",
+    "dead spot on the d string around the 5th fret",
+    "the 9th fret on my g string just chokes",
+    "notes fret out on the b string",
+    "the note at the 14th fret dies straight away",
+    "on the low e the 3rd fret sounds muffled",
+    "notes cut out high up the neck",
+    "my high e sounds tinny",
+    "there is a thud instead of a note on the a string",
+    "the d string plinks",
+    "g string sounds like a sitar",
+    "the 2nd fret doesnt ring",
+    // (b) The remedy that did not help, or that the hands do not change.
+    "i press as hard as i can and the note still sounds dead",
+    "pushing harder changes nothing, the note chokes",
+    "no matter how i press, that note is muffled",
+    "however i fret it that note dies",
+    "even with perfect technique the note sounds dead",
+    "it is not my fingers, the note chokes every time",
+    "my teacher gets the same dead note when he plays my guitar",
+    "the note only dies on this guitar, my other guitar is fine",
+    "it only chokes at that one fret",
+    "a single note sounds dead, every other fret rings fine",
+    "pressing harder does not help the muted note",
+  ];
+  for (const q of REFUSED) it(`"${q}" is refused`, () => expect(adviceRefuses(q)).toBe(true));
+  const ADVICE = [
+    // The entries' own subjects: the player's finger, a barre, distance from the fret. No fixed place, no failed remedy.
+    "my notes sound dead when my finger touches the next string",
+    "the g string sounds muted in my barre chord",
+    "the b string does not ring in my c chord",
+    "my notes do not ring because my finger is far from the fret",
+    "how do i stop muting the high e with my ring finger",
+    "my chords sound muffled, what am i doing wrong",
+    "notes die out quickly when i play legato",
+    "why do my notes sound choked when i bend",
+    "how do i play dead notes",
+    "how do i palm mute the low e",
+    "my vibrato sounds dead",
+    "notes fret out when i bend on the b string",
+    // Unchanged from adv10: no remedy before the contrast; a cue left outside the ruled-out span.
+    "i practice my chords every day but they still buzz",
+    "no matter how hard i try my notes die out, is my thumb wrong",
+    "the open strings in my g chord dont ring",
+  ];
+  for (const q of ADVICE) it(`"${q}" reaches the ranking`, () => expect(adviceRefuses(q)).toBe(false));
+});
+
 describe("adv9c: no shake fold when a hand, finger or arm shakes (review adv9a finding 4), both sides", () => {
   it("a shaking hand keeps its own word, even \"on the strings\" or \"on every note\"", () => {
     for (const q of ["my hands shake on the strings when people watch", "my left hand shakes on every note", "my fingers start shaking on the strings"])
@@ -1024,8 +1075,9 @@ describe("tuning symptoms: general advice only, never rule 1 (review adv6, findi
 describe("en-11 (adv10, the fresh test after the freeze 54ffe43f, measured once): pinned as measured, not tuned on", () => {
   // `plans/coach/progress/adv10.md`: the lookup's half of the one run (`coach-adv10-en11-4b`). Behind the
   // check, Standard 4B showed 3 of these 11 and Studio 8B 4, the set-up one (misleading) under both.
+  // A development set since adv11: its misleading card ("squeezing harder makes no difference, dead note on
+  // the 7th fret of the a string → fretting.pressure") is refused by adv11's classes, so 10 reach an entry now.
   const EN11_THROUGH = [
-    "squeezing harder makes no difference, dead note on the 7th fret of the a string → fretting.pressure",
     "tips to warm up before lifting weights → practice.warmUp",
     "how do i slow down when typing so i make fewer mistakes → practice.slowFirst",
     "my hands shake from nerves before a presentation at work → mind.nerves",
@@ -1037,7 +1089,7 @@ describe("en-11 (adv10, the fresh test after the freeze 54ffe43f, measured once)
     "how to speed up my phone, it is so slow → practice.slowFirst",
     "how to get past a plateau in the gym → practice.plateau",
   ];
-  it("11 of the 80 out of scope reach an entry, 33 of 40 technique questions get the right one first", async () => {
+  it("10 of the 80 out of scope reach an entry (11 when measured), 33 of 40 technique questions get the right one first", async () => {
     __setAdviceOfferedForTests(true);
     await loadAdvice("en");
     const set = enFixtures11 as { questions: { q: string; expect: string[] }[]; none: string[] };
