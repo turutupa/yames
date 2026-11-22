@@ -138,10 +138,11 @@ test("at 1440, Ember: 'What is this screen for?' on the Session's result", async
 /**
  * The authored general advice (leg adv2), dark in the app: `?advice=1` turns it
  * on through the harness's own seam (`src/shots/main.tsx`; shots.html is not
- * part of the app's build). The entries are tried longest answer first, by
- * their own first question, until one is answered by its entry (help and the
- * Paths come first, so a few are answered by those): the longest answer that
- * shows is the one measured.
+ * part of the app's build). The entries are tried longest heading first (then
+ * longest answer), by their own first question, until one is answered by its
+ * entry (help and the Paths come first, so a few are answered by those); that
+ * heading and every other heading of the same length that its entry answers
+ * are measured (adv9c, review adv9a finding 7).
  */
 function adviceByLength(): Array<{ ask: string; answer: string; title: string }> {
   const file = join(dirname(fileURLToPath(import.meta.url)), "../../src/coach/ask/advice/text/en.json");
@@ -152,12 +153,16 @@ function adviceByLength(): Array<{ ask: string; answer: string; title: string }>
     .sort((a, b) => b.title.length - a.title.length || b.answer.length - a.answer.length);
 }
 
-async function askUntilAdvice(page: Page, panel: string, where: string): Promise<string> {
+async function askUntilAdvice(page: Page, panel: string, where: string): Promise<string[]> {
   const all = adviceByLength();
-  // adv9 (review adv8 finding 8): the longest heading that answers its own first ask is the one
-  // measured, every longer one skipped is named, and the run logs which it was.
+  // adv9 (review adv8 finding 8): the longest heading that answers its own first ask is measured,
+  // every longer one skipped is named, and the run logs which it was. adv9c (review adv9a finding 7):
+  // and every other heading of that same length (two tie at 50), so a tie is not broken by answer
+  // length; the last card left in the thread is a measured one, for `adviceHolds`.
   const skipped: string[] = [];
+  const measured: Array<{ ask: string; title: string }> = [];
   for (const { ask, answer, title } of all) {
+    if (measured.length > 0 && title.length < measured[0].title.length) break;
     const before = await turns(page, panel).count();
     await send(page, panel, ask);
     await expect.poll(() => turns(page, panel).count()).toBeGreaterThanOrEqual(before + 2);
@@ -177,14 +182,23 @@ async function askUntilAdvice(page: Page, panel: string, where: string): Promise
       expect(h.x + h.width, "the heading inside the card").toBeLessThanOrEqual(box.x + box.width + 0.5);
       const clipped = await heading.evaluate((el) => el.scrollWidth - el.clientWidth > 1 || el.scrollHeight - el.clientHeight > 1);
       expect(clipped, "the heading not clipped").toBe(false);
-      const note = `${where}: measured "${title}" (${title.length} characters; the longest of ${all.length} is ${all[0].title.length}; ${skipped.length} longer skipped, answered by help or a Path: ${skipped.map((s) => `"${s}"`).join(", ") || "none"})`;
+      const note = `${where}: measured "${title}" (${title.length} characters; the longest of ${all.length} is ${all[0].title.length}; ${skipped.length} as long or longer skipped, answered by help or a Path: ${skipped.map((s) => `"${s}"`).join(", ") || "none"})`;
       test.info().annotations.push({ type: "advice-heading", description: note });
       console.log(`[advice-heading] ${note}`);
-      return title;
+      measured.push({ ask, title });
+      continue;
     }
     skipped.push(title);
   }
-  throw new Error("no advice entry answered its own question");
+  if (measured.length === 0) throw new Error("no advice entry answered its own question");
+  const last = lastCard(page, panel);
+  if ((await last.locator('.coach-block-source[data-source="general"]').count()) === 0) {
+    // A skipped tie came after the last measured one: ask that one again so the thread ends on it.
+    const before = await turns(page, panel).count();
+    await send(page, panel, measured[measured.length - 1].ask);
+    await expect.poll(() => turns(page, panel).count()).toBeGreaterThanOrEqual(before + 2);
+  }
+  return measured.map((m) => m.title);
 }
 
 async function adviceHolds(page: Page, panel: string, where: string) {
