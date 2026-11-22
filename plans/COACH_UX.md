@@ -234,9 +234,9 @@ needs a third fresh reader and the owner's word on that residue
 **The router (built, not offered).** The typed-command router above is rules
 and ships on. A small trained model for Ask's choice step (a 0.6B router) has
 its training data and harness in this branch (`src/coach/train/`,
-`evals/coach/train/`); the app side that loads it is on branch `coach-c3d3a`,
-not merged into `coach`, and ships dark even there (`ROUTER_OFFERED` false,
-`ROUTER_LANGS` empty). Why: no candidate has reached the gate on the held-out
+`evals/coach/train/`); the app side that loads it (leg c3d3a) is merged and
+ships dark (`ROUTER_OFFERED` false in `src-tauri/src/models.rs`,
+`ROUTER_LANGS` empty in `src/coach/ask/routerModel.ts`). Why: no candidate has reached the gate on the held-out
 set (`evals/coach/results/2026-11-21-c3d2-selection.md`: the best in the chain
 had right tool 81.4%), and nothing trained ships before it beats stock there
 (owner, 2026-11-20).
@@ -282,8 +282,7 @@ once (owner, 2026-11-21). The selected model is `coachBrainTier`.
 - *The weekly look-back is shown once* (leg lb2): a week is recorded in
   `coach.lookBacks` when its card is really on screen; it stays for that app
   run, then never again.
-- *"Remove from today" for today's finisher* (leg fin1): **on branch
-  `coach-fin1`, in review, landing tonight; not on `coach` at 689d58ce.** A
+- *"Remove from today" for today's finisher* (leg fin1). A
   button on the finisher's row on Today; one press clears `coach.finisher`
   and the plan is the planner's own again; the receipt says "Removed {jam}
   from today's Session. The jam itself is kept." with Undo for 10 s; only
