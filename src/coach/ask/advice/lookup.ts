@@ -788,6 +788,9 @@ const SYMPTOM_SOUND = new RegExp(
     "\\b(notes?|strings?|it|sound)( \\w+){0,3}? ((do|does|did|will) not (last|hold)|stops? too (soon|quickly|early|fast)|stop (so|really|very) (soon|quickly)|goes quiet|go quiet)\\b",
     // (e) Clarity, of a note, a string or the sound.
     "\\b(notes?|strings?|sound|tone|it)( \\w+){0,2}? (is|are|sounds?|comes? out)( \\w+)? not (clean|clear)\\b|\\bcan not get a (clean|clear) (note|sound|tone)\\b|\\b(notes?|sound|tone|sounds?) (\\w+ )?unclear\\b",
+    // adv13: a chord, note or string that will not sound clean ("f barre chord wont sound clean"): a complaint,
+    // which the gate showed bare as a close restatement of the barre entry's own words.
+    "\\b(will not|wont|would not|does not|doesnt|do not|dont|did not|never|can not|cant)( \\w+)? (sounds?|come out|comes out|ring) (clean|clear|right|properly|true)\\b",
     // (f) A note, string, fret, chord or "it" that sounds any way but a good one (not a timing or feel word),
     // sounds like something, or makes a sound.
     // The adverbs are skipped and are never the word read ("sounds really good" is good).
@@ -888,6 +891,17 @@ export function closeRestatement(query: string, index: AdviceIndex, doc: number)
   });
 }
 
+/**
+ * adv13: under the gate "caveat", a question that is not a symptom question gets a prone entry under the caveat
+ * only when it names a sound (true, ships); false puts the caveat on every such question (the orchestrator's
+ * first design: 228 of 709 technique cards on the development sets carried it, 32%; with this, see adv13.md).
+ */
+export const CAVEAT_NEEDS_SOUND = true;
+/** Whether `query` holds a sound term (`SOUND_TERM`) on the lookup's own stemmed and folded terms. */
+function namesSound(query: string, index: AdviceIndex): boolean {
+  return adviceTokens(query, index.lng, false, index.fold).some((t) => SOUND_TERM.test(t));
+}
+
 /** The triage entry's answer, or null when the language has none. */
 function triageAnswer(file: AdviceFile): AdviceAnswer | null {
   const triage = file.entries[TRIAGE_ID];
@@ -962,7 +976,11 @@ export function adviceFor(text: string, lng: string): AdviceAnswer | null {
   // could be mistaken for is shown bare only for a close restatement of its own how-to; otherwise, under
   // "caveat", that entry under the caveat (adv13), and under "replace" the triage entry (adv12).
   if (symptomRoute() === "triage" && SYMPTOM_PRONE_IDS.includes(hit.id) && !closeRestatement(text, index, index.ids.indexOf(hit.id))) {
-    return symptomGate() === "replace" ? triageAnswer(file) : withCaveat(file, hit.id);
+    if (symptomGate() === "replace") return triageAnswer(file);
+    // adv13 (the relay: the caveat must stay rare on plain how-tos): a question that is not a symptom question
+    // carries it only when it names a sound (`SOUND_TERM`); "how do i get faster on guitar" and "am i squeezing
+    // the neck too hard" describe no sound an instrument could be making, so the entry is shown bare.
+    if (!CAVEAT_NEEDS_SOUND || namesSound(text, index)) return withCaveat(file, hit.id);
   }
   return entryAnswer(file, hit.id);
 }

@@ -220,7 +220,7 @@ async function adviceHolds(page: Page, panel: string, where: string) {
  * own asks (an ask is a close restatement and gets the entry bare); `advice.caveat.test.ts` pins that it
  * comes out as that entry under the caveat and that its heading is the longest prone one.
  */
-const CAVEAT_QUESTION = "is playing bass with a plectrum ok";
+const CAVEAT_QUESTION = "my bass sounds thin when i play with a pick";
 
 function proneLongest(): { titles: string[]; caveat: string } {
   const here = dirname(fileURLToPath(import.meta.url));

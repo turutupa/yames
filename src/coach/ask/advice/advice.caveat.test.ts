@@ -12,6 +12,7 @@ import {
   __setSymptomGateForTests,
   __setSymptomRouteForTests,
   adviceFor,
+  CAVEAT_NEEDS_SOUND,
   isSymptomQuestion,
   SYMPTOM_GATE,
   SYMPTOM_ROUTE,
@@ -97,10 +98,44 @@ describe("adv13: who gets what", () => {
     }
   });
 
-  it("a non-symptom question whose top entry is prone and that is not a close restatement: that entry under the caveat", async () => {
+  it("a non-symptom question whose top entry is prone and that is not a close restatement: under the caveat when it names a sound, else bare", async () => {
     await on();
-    expect(adviceFor("is playing bass with a plectrum ok", "en")).toMatchObject({ id: "bass.pick", caveat: CAVEAT });
-    expect(adviceFor("my hammer ons are not loud enough", "en")).toMatchObject({ caveat: CAVEAT });
+    expect(CAVEAT_NEEDS_SOUND).toBe(true);
+    expect(adviceFor("my hammer ons are not loud enough", "en")).toMatchObject({ id: "technique.legato", caveat: CAVEAT });
+    expect(adviceFor("how do i play power chords without noise from other strings", "en")).toMatchObject({ caveat: CAVEAT });
+    for (const [q, id] of [
+      ["is playing bass with a plectrum ok", "bass.pick"],
+      ["am i squeezing the neck too hard", "fretting.pressure"],
+      ["how do i get faster on guitar", "speed.build"],
+      ["i stop every time i make a mistake in a song", "songs.keepGoing"],
+    ] as const) {
+      const a = adviceFor(q, "en");
+      expect(a?.id, q).toBe(id);
+      expect(a?.caveat, q).toBeUndefined();
+    }
+  });
+
+  it("the relay's rule: the caveat stays rare on technique questions (at most one entry card in five; 110 of 709 on the development sets)", async () => {
+    await on();
+    let cards = 0;
+    let caveats = 0;
+    for (const x of items.filter((i) => i.expect.length > 0 && !/^en-1[34]$/.test(i.set))) {
+      const a = adviceFor(x.q, "en");
+      if (!a || a.id === TRIAGE_ID) continue;
+      cards += 1;
+      if (a.caveat) caveats += 1;
+    }
+    expect([caveats, cards]).toEqual([110, 709]);
+    expect(caveats / cards).toBeLessThanOrEqual(0.2);
+  });
+
+  it("a chord or note that will not sound clean is a complaint, not a restatement: under the caveat", async () => {
+    await on();
+    for (const q of ["f barre chord wont sound clean", "my chords never sound right", "the g string will not ring clear"]) {
+      expect(symptom(q), q).toBe(true);
+      expect(kind(adviceFor(q, "en")), q).not.toBe("bare");
+    }
+    for (const q of ["how do i make barre chords sound clean", "my chords sound clean now"]) expect(symptom(q), q).toBe(false);
   });
 
   it("a close restatement of a prone entry's own how-to: the entry bare", async () => {
@@ -120,7 +155,8 @@ describe("adv13: who gets what", () => {
   it("the layout scene's question is the longest prone heading's entry under the caveat", async () => {
     await on();
     const longest = Math.max(...SYMPTOM_PRONE_IDS.map((id) => FILE.entries[id].title?.length ?? 0));
-    const a = adviceFor("is playing bass with a plectrum ok", "en");
+    const a = adviceFor("my bass sounds thin when i play with a pick", "en");
+    expect(a?.id).toBe("bass.pick");
     expect(a?.caveat).toBe(CAVEAT);
     expect(a?.title?.length).toBe(longest);
   });
@@ -157,7 +193,7 @@ describe("adv13: the development sets through adviceFor (switch on), against 're
     expect(moved).toEqual([]);
   });
 
-  it("where 'replace' gives the triage entry for a prone top entry, 'caveat' gives that entry under the caveat", async () => {
+  it("where 'replace' gives the triage entry for a prone top entry, 'caveat' gives that entry, under the caveat when the question names a sound", async () => {
     await on();
     for (const x of items) {
       if (symptom(x.q)) continue;
@@ -165,7 +201,7 @@ describe("adv13: the development sets through adviceFor (switch on), against 're
       if (!off || !SYMPTOM_PRONE_IDS.includes(off.id)) continue;
       const cav = adviceFor(x.q, "en");
       const rep = under("triage", "replace", x.q);
-      if (rep?.id === TRIAGE_ID) expect(cav, x.q).toEqual({ ...off, caveat: CAVEAT });
+      if (rep?.id === TRIAGE_ID && cav?.caveat) expect(cav, x.q).toEqual({ ...off, caveat: CAVEAT });
       else expect(cav, x.q).toEqual(off);
     }
   });
@@ -189,7 +225,8 @@ describe("adv13: the development sets through adviceFor (switch on), against 're
         else if (k === "nothing") p[3] += 1;
       }
     }
-    // right-first: off (adv11) 660, replace (adv12) 454, caveat 658 over the twelve development sets.
+    // right-first: off (adv11) 660, replace (adv12; 454 before adv13's "will not sound clean" class) 453,
+    // caveat 658 over the twelve development sets.
     expect(per).toEqual({
       en: [74, 0, 2, 1],
       "en-2": [141, 2, 4, 1],
@@ -197,7 +234,7 @@ describe("adv13: the development sets through adviceFor (switch on), against 're
       "en-4": [0, 2, 0, 1],
       "en-5": [148, 1, 6, 0],
       "en-6": [0, 3, 0, 3],
-      "en-7": [138, 1, 6, 0],
+      "en-7": [138, 1, 7, 0],
       "en-8": [0, 3, 1, 3],
       "en-9": [15, 19, 5, 4],
       "en-10": [15, 2, 6, 2],

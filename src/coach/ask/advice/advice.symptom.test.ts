@@ -229,7 +229,8 @@ describe("adv12: the development sets through adviceFor (switch on), the route a
       "en-4": [4, 0],
       "en-5": [39, 112],
       "en-6": [4, 0],
-      "en-7": [47, 100],
+      // adv13: "f barre chord wont sound clean" is a symptom question now (48 / 99 from 47 / 100).
+      "en-7": [48, 99],
       "en-8": [6, 0],
       "en-9": [36, 1],
       "en-10": [20, 0],
