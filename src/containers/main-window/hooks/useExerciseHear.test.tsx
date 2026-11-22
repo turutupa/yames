@@ -381,7 +381,7 @@ describe("useExerciseHear: another starter claims the engine (hear1b, M1)", () =
 });
 
 describe("useExerciseHear: the hold always goes (hear1b, M2)", () => {
-  it("a load that never answers: stopped by the deadline from the press, let go, and the chip works again", async () => {
+  it("a load that never answers: stopped by the deadline from the press, let go at the backstop, and no chip while it is unanswered", async () => {
     await fakeClock();
     slow.load = () => new Promise<void>(() => {});
     const { hook } = setup();
