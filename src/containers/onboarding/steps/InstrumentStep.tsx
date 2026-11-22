@@ -14,14 +14,16 @@
  * which writes the store and pushes the profile to the DSP backend — by the
  * commit the shell runs when the user actually advances.
  *
- * Electric is preselected on a true first run, so Next is open from the start:
- * it used to stay disabled until a click, and with nothing highlighted the
- * owner read the step as stuck. Next without a press on a card stores that
- * electric guitar as the fallback, not as picked (inst1b). Skipping persists nothing and the shell falls
- * back to the same electric guitar (`DEFAULT_INSTRUMENT`). A re-run keeps the
- * live instrument: one of the cards (a guitar, the bass) starts selected, and
- * anything else (a drummer who chose drums in Settings) starts with no card
- * selected and is kept unless a card is pressed.
+ * Next is open from the start (it used to stay disabled until a click, and the
+ * owner read the step as stuck), but no card is checked on a first run: a
+ * checked card that is not counted as a choice was a false statement on
+ * screen (the relay, 2026-11-21 ~20:35, answer 2; it used to preselect
+ * Electric). Next without a press stores the electric guitar as the fallback,
+ * not as picked (inst1b), and nothing calls it a choice. Skipping persists
+ * nothing and the shell falls back to the same electric guitar
+ * (`DEFAULT_INSTRUMENT`). A re-run after a pick shows the picked card
+ * checked; anything else (a drummer who chose drums in Settings) starts with
+ * no card checked and is kept unless a card is pressed.
  */
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -45,24 +47,36 @@ export function InstrumentStep(_props: WizardStepProps) {
   // inst1c, M-1: when the stored instrument could not be read, nothing is
   // staged, so Next writes nothing over it; a press saves, as in Settings.
   const unread = instrumentUnread && !instrumentChosen;
+  // wiz1 (the relay, 2026-11-21 ~20:35, answer 2): a card is checked only
+  // when it states a choice the player made. A first run, or a stored
+  // fallback that was never picked, starts with no card checked; a re-run
+  // after a pick shows that pick.
   const [staged, setStaged] = useState<string | undefined>(() =>
-    unread ? undefined : !instrumentChosen ? DEFAULT_INSTRUMENT : isFirstRunInstrument(instrument) ? instrument : undefined,
+    instrumentChosen && isFirstRunInstrument(instrument) ? instrument : undefined,
   );
-  // inst1b, M3: Next on the untouched preselection is not a choice (the
-  // electric guitar was put there for the player, not by them), Bass on the
-  // step or not. A press on a card in this run is (the preselected one
-  // included); a re-run that keeps an earlier choice keeps it picked.
+  // inst1b, M3: Next without a press is not a choice. A press on a card in
+  // this run is; a re-run that keeps an earlier choice keeps it picked.
   const [touched, setTouched] = useState(false);
   const pick = useCallback((id: string) => {
     setTouched(true);
     setStaged(id);
   }, []);
   const picked = touched || instrumentChosen;
+  // Next with nothing checked on a readable, never-picked store writes what
+  // the untouched preselection used to: the fallback electric guitar, not
+  // picked (inst1b). Unreadable or a kept non-card choice: nothing.
+  const fallback = !instrumentChosen && !unread;
 
   useEffect(() => {
     setNextEnabled(true);
-    setStepCommit(staged ? () => setInstrument(staged, picked) : null);
-  }, [staged, picked, setNextEnabled, setStepCommit, setInstrument]);
+    setStepCommit(
+      staged
+        ? () => setInstrument(staged, picked)
+        : fallback
+          ? () => setInstrument(DEFAULT_INSTRUMENT, false)
+          : null,
+    );
+  }, [staged, picked, fallback, setNextEnabled, setStepCommit, setInstrument]);
 
   return (
     <div className="onboarding-step onboarding-instrument">

@@ -1408,6 +1408,13 @@
   :is(.instrument-picker-card, .onboarding-sound-card, .onboarding-theme-card, .onboarding-coach-card, .onboarding-input-mode, .onboarding-start-path, .onboarding-start-level):focus-visible {
   outline-offset: -4px;
 }
+/* wiz1: the wizard's card itself (tabIndex -1) takes focus only from script,
+   when no control should wear a ring yet (W1 opened by a click with nothing
+   checked). A ring round the whole dialog says nothing; Tab moves on to the
+   first control, which draws its own. */
+.onboarding-overlay .onboarding-card[tabindex="-1"]:focus-visible {
+  outline: none;
+}
 
 /* W5's question (owner, 2026-11-18): two equal answers, then, for a yes,
    the input's setup under its own smaller heading. */
