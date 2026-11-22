@@ -51,3 +51,9 @@ test's output went to `/tmp/coach-int2/traindata1.log` (read for pass / fail onl
 Fix legs on `coach-c5a1b` and `coach-hear1`. Waiting for `/tmp/coach-orch/s8/c5a1bc-done` and
 `/tmp/coach-orch/s8/hear1d-done`, then both merged again, tsc, then the RTX gates (`--shards 3`, the
 brief's specs). If either is missing at 17:03, the gates run on what is here.
+
+Both came (c5a1bc 1bd48658; hear1d b4174c2e, both equal to the branch heads):
+- e937b8f0 merge(coach-c5a1b) again: planner.ts, finisher.ts, their tests, a shot scenario,
+  jam-finisher.spec.ts; no conflict.
+- c12b23aa merge(coach-hear1) again: one line of useExerciseHear.test.tsx and hear1d's notes; no conflict.
+- coach-int2-tsc7: pass. Then the RTX gates (below).
