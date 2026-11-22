@@ -23,9 +23,14 @@ import {
   setCoachModelDownload,
   setCoachTakeRunning,
   startCoachModelDownload,
+  cancelCoachRouterDownload,
+  pauseCoachRouterDownload,
+  removeCoachRouter,
+  setCoachRouterDownload,
+  startCoachRouterDownload,
 } from "./coachLoader";
 import { setCoachSessionBusy } from "./coachLoadGate";
-import type { ModelStatus } from "../ipc.desktop";
+import type { ModelStatus, RouterStatus } from "../ipc.desktop";
 import type { ModelTier } from "../types";
 import { mockInvoke, setInvokeResponse } from "../test/mocks";
 
@@ -803,5 +808,204 @@ describe("the reviewer's cases", () => {
     finish(true);
     await flush();
     expect(state()).toBe("ready");
+  });
+});
+
+describe("the router as its own choice (leg c3d3b; warm-read F5)", () => {
+  const ROUTER_BYTES = 1_834_426_208;
+  function routerStatus(over: Partial<RouterStatus> = {}): RouterStatus {
+    return {
+      onDisk: true,
+      sizeBytes: ROUTER_BYTES,
+      partialBytes: 0,
+      downloadBytes: ROUTER_BYTES,
+      checksumPinned: true,
+      url: "https://example.org/yames-router-1.7b-q8_0.gguf",
+      catalogueVersion: "cv1-f62e7d931c557043",
+      ...over,
+    };
+  }
+  /** A stock tier on disk, and the router as Rust lists it (null: not offered). */
+  const withRouter = (router: RouterStatus | null, onDisk: ModelTier[] = ["standard"]) => ({ ...tiered({ onDisk }), router });
+  const argsOf = (command: string) => mockInvoke.mock.calls.filter(([cmd]) => cmd === command).map(([, args]) => args);
+  const routerRow = () => getCoachModelSnapshot().router;
+
+  it("a reload with the router resident and a stock choice loads the stock tier, not \"ready\" on a guess", async () => {
+    setInvokeResponse("is_coach_loaded", () => true);
+    setInvokeResponse("get_coach_capabilities", caps({ modelResident: true, modelRole: "router", routerCatalogue: "cv1-0" }));
+    setInvokeResponse("load_coach_model", () => {
+      setInvokeResponse("get_coach_capabilities", caps({ modelResident: true, modelRole: "stock" }));
+      return true;
+    });
+    setCoachModelDisk(withRouter(null), 32_768);
+    restoreCoachModelChoice("standard");
+    await openCoachStartupGate();
+    await flush();
+    expect(argsOf("load_coach_model")).toEqual([{ tier: "standard" }]);
+    expect(state()).toBe("ready");
+    expect(coachMayReword()).toBe(true);
+  });
+
+  it("a stock load that leaves the router resident is a failure, never a loop", async () => {
+    setInvokeResponse("is_coach_loaded", () => true);
+    setInvokeResponse("get_coach_capabilities", caps({ modelResident: true, modelRole: "router", routerCatalogue: "cv1-0" }));
+    setCoachModelDisk(withRouter(null), 32_768);
+    restoreCoachModelChoice("standard");
+    await openCoachStartupGate();
+    await flush();
+    expect(calls("load_coach_model")).toBe(1);
+    expect(state()).toBe("failed");
+    expect(row("standard").state).toBe("failed");
+    expect(coachMayReword()).toBe(false);
+    setCoachTakeRunning(true);
+    setCoachTakeRunning(false);
+    await flush();
+    expect(calls("load_coach_model")).toBe(1);
+  });
+
+  it("the router chosen, offered and on disk: loaded through load_coach_model(\"router\") after the gate", async () => {
+    const finish = heldLoad();
+    setCoachModelDisk(withRouter(routerStatus()), 32_768);
+    restoreCoachModelChoice("router");
+    await flush();
+    expect(routerRow()?.state).toBe("waiting");
+    expect(calls("load_coach_model")).toBe(0);
+    await openCoachStartupGate();
+    await flush();
+    expect(argsOf("load_coach_model")).toEqual([{ tier: "router" }]);
+    expect(routerRow()?.state).toBe("loading");
+    setInvokeResponse("get_coach_capabilities", caps({ modelResident: true, modelRole: "router", routerCatalogue: "cv1-f62e7d931c557043" }));
+    finish(true);
+    await flush();
+    const snap = getCoachModelSnapshot();
+    expect(snap.router?.state).toBe("ready");
+    expect(snap.router?.chosen).toBe(true);
+    // No stock model is chosen or resident; the stock row is only on disk.
+    expect(snap.choice).toBe("off");
+    expect(row("standard").state).toBe("onDisk");
+    expect(snap.residentBytes).toBe(ROUTER_BYTES);
+    expect(coachMayReword()).toBe(false);
+  });
+
+  it("a reload with the router resident and the router chosen keeps it, and a cold one reads \"warming\"", async () => {
+    setInvokeResponse("is_coach_loaded", () => true);
+    setInvokeResponse("get_coach_capabilities", caps({ modelResident: true, modelRole: "router", routerCatalogue: "cv1-f62e7d931c557043", routerCold: true }));
+    setCoachModelDisk(withRouter(routerStatus()), 32_768);
+    restoreCoachModelChoice("router");
+    await openCoachStartupGate();
+    await flush();
+    expect(calls("load_coach_model")).toBe(0);
+    expect(routerRow()?.state).toBe("warming");
+  });
+
+  it("a stock pick with the router resident loads the stock tier", async () => {
+    setInvokeResponse("is_coach_loaded", () => true);
+    setInvokeResponse("get_coach_capabilities", caps({ modelResident: true, modelRole: "router", routerCatalogue: "cv1-f62e7d931c557043" }));
+    setCoachModelDisk(withRouter(routerStatus()), 32_768);
+    restoreCoachModelChoice("router");
+    await openCoachStartupGate();
+    await flush();
+    setInvokeResponse("load_coach_model", () => {
+      setInvokeResponse("get_coach_capabilities", caps({ modelResident: true, modelRole: "stock" }));
+      return true;
+    });
+    setCoachModelChoice("standard");
+    await flush();
+    expect(argsOf("load_coach_model")).toEqual([{ tier: "standard" }]);
+    expect(state()).toBe("ready");
+    expect(routerRow()?.state).toBe("onDisk");
+  });
+
+  it("the router chosen but not offered: nothing loads, no row, the app runs as Off", async () => {
+    setCoachModelDisk(withRouter(null), 32_768);
+    restoreCoachModelChoice("router");
+    await openCoachStartupGate();
+    await flush();
+    expect(calls("load_coach_model")).toBe(0);
+    expect(routerRow()).toBeNull();
+    expect(state()).toBe("off");
+    expect(getCoachModelSnapshot().choice).toBe("off");
+    // A stock model a reloaded webview finds is unloaded, as with Off.
+    __resetCoachLoaderForTests();
+    setInvokeResponse("get_coach_capabilities", caps({ modelResident: true, modelRole: "stock" }));
+    setInvokeResponse("is_coach_loaded", () => true);
+    setInvokeResponse("load_coach_model", () => true);
+    setCoachModelDisk(withRouter(null), 32_768);
+    restoreCoachModelChoice("router");
+    await openCoachStartupGate();
+    await flush();
+    expect(calls("unload_coach_model")).toBe(1);
+    expect(calls("load_coach_model")).toBe(0);
+  });
+
+  it("the router chosen, offered, not on disk: nothing loads; a kept part reads paused with Resume", async () => {
+    setCoachModelDisk(withRouter(routerStatus({ onDisk: false, sizeBytes: 600_000_000, partialBytes: 600_000_000 })), 32_768);
+    restoreCoachModelChoice("router");
+    await openCoachStartupGate();
+    await flush();
+    expect(calls("load_coach_model")).toBe(0);
+    const r = routerRow()!;
+    expect(r.state).toBe("notDownloaded");
+    expect(r.download?.phase).toBe("paused");
+    expect(r.download?.downloadedBytes).toBe(600_000_000);
+    expect(r.canDownload).toBe(true);
+    expect(state()).toBe("off");
+  });
+
+  it("not offered: an older backend's status and today's read the same, and nothing about the router is asked", async () => {
+    setCoachModelDisk(tiered({ onDisk: ["standard"] }), 32_768);
+    setCoachModelChoice("standard");
+    await openCoachStartupGate();
+    await flush();
+    expect(routerRow()).toBeNull();
+    expect(startCoachRouterDownload()).toBe(false);
+    expect(await removeCoachRouter()).toBe(false);
+    expect(argsOf("load_coach_model")).toEqual([{ tier: "standard" }]);
+    expect(calls("start_model_download")).toBe(0);
+    expect(calls("delete_models")).toBe(0);
+  });
+
+  it("Download, Pause and Discard go through the router's calls; a stock download blocks it and it blocks a stock one", async () => {
+    const empty = withRouter(routerStatus({ onDisk: false, sizeBytes: 0 }), []);
+    setInvokeResponse("get_model_status", () => empty);
+    setCoachModelDisk(empty, 32_768);
+    await openCoachStartupGate();
+    await flush();
+    expect(startCoachRouterDownload()).toBe(true);
+    expect(argsOf("start_model_download")).toEqual([
+      { url: routerStatus().url, component: "router", filename: "model.bin", tier: "router" },
+    ]);
+    expect(routerRow()?.download?.phase).toBe("running");
+    expect(row("standard").canDownload).toBe(false);
+    expect(pauseCoachRouterDownload()).toBe(true);
+    expect(argsOf("cancel_model_download")).toEqual([{ discard: false, tier: "router", url: routerStatus().url }]);
+    expect(cancelCoachRouterDownload()).toBe(true);
+    expect(argsOf("cancel_model_download")[1]).toEqual({ discard: true, tier: "router", url: routerStatus().url });
+    setCoachRouterDownload(null);
+    setCoachModelDownload({ tier: "standard", phase: "running", stage: "brain", fraction: 0.1, error: null });
+    expect(routerRow()?.canDownload).toBe(false);
+  });
+
+  it("Remove unloads through Rust, reads \"unloading\" meanwhile, and leaves the choice alone", async () => {
+    setInvokeResponse("get_coach_capabilities", caps({ modelResident: true, modelRole: "router", routerCatalogue: "cv1-f62e7d931c557043" }));
+    setCoachModelDisk(withRouter(routerStatus()), 32_768);
+    restoreCoachModelChoice("router");
+    await openCoachStartupGate();
+    await flush();
+    expect(routerRow()?.state).toBe("ready");
+    let done: () => void = () => {};
+    setInvokeResponse("delete_models", () => new Promise<void>((resolve) => (done = resolve)));
+    setInvokeResponse("get_model_status", () => withRouter(routerStatus({ onDisk: false, sizeBytes: 0 })));
+    const removal = removeCoachRouter();
+    await flush();
+    expect(routerRow()?.state).toBe("unloading");
+    expect(argsOf("delete_models")).toEqual([{ tier: "router" }]);
+    done();
+    expect(await removal).toBe(true);
+    await flush();
+    expect(coachResident()).toBe(false);
+    expect(routerRow()?.state).toBe("notDownloaded");
+    expect(routerRow()?.chosen).toBe(true);
+    expect(calls("load_coach_model")).toBe(1);
   });
 });
