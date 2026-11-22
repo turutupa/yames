@@ -50,13 +50,14 @@ vi.mock("./askStore", async (importOriginal) => ({
 }));
 
 import i18n from "../../i18n";
-import { companionBlocked, resetCompanion, useCompanion, useCompanionWatch, useProgressDot } from "../../coach/companion";
+import { companionBlocked, companionFor, resetCompanion, useCompanion, useCompanionWatch, useProgressDot, weeklyKey } from "../../coach/companion";
 import { resetCardBudget } from "../../coach/cardBudget";
 import { milestoneSaidId, milestonesNow } from "../../coach/milestones";
-import { loadCoachStored, resetCoachStored } from "../../coach/store";
+import { loadCoachStored, resetCoachStored, saveLookBackSaid } from "../../coach/store";
 import { countsTowardCleanTempo, type PlayerProgress } from "../../session/progress";
 import { ALT, DAY, NOW, progress, take } from "../../session/testKit";
 import { weekTotals, type Weekday } from "../../session/totals";
+import { lookBackSaidId } from "../../coach/weekly";
 import type { SessionRun } from "../session/hooks/useSessionRun";
 import { CompanionCard, UNDO_MS } from "./CompanionCard";
 
@@ -65,6 +66,8 @@ const MON = 1 as Weekday;
 const [A, B, C] = ALT.steps.flatMap((s) => s.exercises);
 const { lastWeek } = weekTotals([], [ALT], NOW, MON);
 const day = (d: number) => lastWeek.start + d * DAY + 12 * 3_600_000;
+/** lb2: the record of last week's look-back once its card is on screen. */
+const WEEK_SAID: [string, unknown] = ["coach.lookBacks", { [lookBackSaidId(lastWeek)]: NOW }];
 
 let n = 0;
 const clean = (ex: string, bpm: number, at: number): PathTakeRow =>
@@ -99,6 +102,12 @@ function Shell({ session, blocked = false }: { session: SessionRun; blocked?: bo
   return <CompanionCard session={session} />;
 }
 
+/** MainWindow's watch alone: Progress is not open (lb2). */
+function Watch({ session, weekStart = MON }: { session: SessionRun; weekStart?: Weekday }) {
+  useCompanionWatch(session.progress, session.paths, true, weekStart, false);
+  return null;
+}
+
 function Card() {
   const c = useCompanion();
   return (
@@ -123,9 +132,15 @@ async function show(session: SessionRun, blocked = false) {
   return view;
 }
 
+let region: { mockRestore: () => void } | null = null;
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
   vi.setSystemTime(NOW);
+  // lb2: the card recomputes its week with the region's first weekday
+  // (`playerWeekStart`); a Monday region, as the watch here is given, so the
+  // week on screen is the watch's week.
+  region = vi.spyOn(navigator, "language", "get").mockReturnValue("en-GB");
   io.disk.clear();
   io.saves.length = 0;
   io.spans = [];
@@ -140,23 +155,26 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  region?.mockRestore();
 });
 
 describe("the look-back", () => {
-  it("waits for the long view before it says what moved (M4), then shows it and writes nothing", async () => {
+  it("waits for the long view before it says what moved (M4), then shows it and records only its week (lb2)", async () => {
     const takes = lastWeekTakes();
     io.spans = spansOf(takes);
     io.hold = true;
     await show(sessionOf(progress({ takes })));
     expect(screen.getByTestId("card-kind")).toHaveTextContent("weekly");
     expect(screen.queryByTestId("companion-weekly")).toBeNull();
+    // lb2: not on screen yet, so not recorded.
+    expect(io.saves).toEqual([]);
     await act(async () => {
       io.release?.();
     });
     expect(screen.getByTestId("companion-weekly")).toBeInTheDocument();
     expect(screen.getByTestId("companion-moved")).toHaveTextContent(t("companion.weekly.movedFromTo", { from: 70, to: 90 }));
     expect(screen.getByTestId("companion-foot")).toBeInTheDocument();
-    expect(io.saves).toEqual([]);
+    expect(io.saves).toEqual([WEEK_SAID]);
   });
 
   it("a long view that fails: the look-back shows without what moved, never 'no clean tempo moved', and the dot clears (LOW 2)", async () => {
@@ -171,10 +189,10 @@ describe("the look-back", () => {
     expect(screen.queryByTestId("companion-moved")).toBeNull();
     expect(screen.queryByTestId("companion-milestone")).toBeNull();
     expect(screen.getByTestId("companion-dot")).toHaveTextContent("no");
-    expect(io.saves).toEqual([]);
+    expect(io.saves).toEqual([WEEK_SAID]);
   });
 
-  it("Hide, then Undo: the card is back and nothing is written", async () => {
+  it("Hide, then Undo: the card is back and nothing more is written", async () => {
     const takes = lastWeekTakes();
     io.spans = spansOf(takes);
     await show(sessionOf(progress({ takes })));
@@ -185,7 +203,7 @@ describe("the look-back", () => {
     await act(async () => {
       vi.advanceTimersByTime(UNDO_MS * 2);
     });
-    expect(io.saves).toEqual([]);
+    expect(io.saves).toEqual([WEEK_SAID]);
   });
 
   it("Hide is written once when the Undo's window closes", async () => {
@@ -197,7 +215,7 @@ describe("the look-back", () => {
       vi.advanceTimersByTime(UNDO_MS);
     });
     expect(screen.queryByTestId("companion-hidden")).toBeNull();
-    expect(io.saves).toEqual([["coach.cards", { weekly: { dismissed: 1, lastDismissed: NOW } }]]);
+    expect(io.saves).toEqual([WEEK_SAID, ["coach.cards", { weekly: { dismissed: 1, lastDismissed: NOW } }]]);
   });
 
   it("Hide is kept when the page is left inside the Undo's window", async () => {
@@ -206,7 +224,7 @@ describe("the look-back", () => {
     const view = await show(sessionOf(progress({ takes })));
     fireEvent.click(screen.getByTestId("companion-hide"));
     view.unmount();
-    expect(io.saves).toEqual([["coach.cards", { weekly: { dismissed: 1, lastDismissed: NOW } }]]);
+    expect(io.saves).toEqual([WEEK_SAID, ["coach.cards", { weekly: { dismissed: 1, lastDismissed: NOW } }]]);
   });
 
   it("the second Hide says 'until you ask', not seven days (M2)", async () => {
@@ -271,7 +289,8 @@ describe("a milestone (c4b3)", () => {
     await show(sessionOf(progress({ takes, ceilings })));
     expect(screen.getByTestId("card-kind")).toHaveTextContent("weekly");
     expect(screen.queryByTestId("companion-milestone-card")).toBeNull();
-    expect(io.saves).toEqual([]);
+    // lb2: the look-back that took the slot is recorded, the milestone is not.
+    expect(io.saves).toEqual([WEEK_SAID]);
   });
 });
 
@@ -320,7 +339,7 @@ describe("a milestone is said once, ever (mso1)", () => {
     io.spans = spansOf(takes);
     await show(sessionOf(progress({ takes, ceilings })));
     expect(screen.queryByTestId("companion-milestone-card")).toBeNull();
-    expect(io.saves).toEqual([]);
+    expect(io.saves.filter(([key]) => key === "coach.milestones")).toEqual([]);
     expect(io.disk.get("coach.milestones")).toBe("not a map");
   });
 
@@ -348,6 +367,187 @@ describe("a milestone is said once, ever (mso1)", () => {
     await show(sessionOf(progress({ takes, ceilings })), true);
     expect(screen.queryByTestId("companion-milestone-card")).toBeNull();
     expect(io.saves).toEqual([]);
+  });
+});
+
+describe("each week's look-back is shown once (lb2)", () => {
+  /** A new app launch: memory forgotten, the disk kept. */
+  const relaunch = () => {
+    resetCoachStored();
+    resetCompanion();
+    resetCardBudget();
+  };
+
+  it("recorded once when its card is on screen, the card stays this run, and the next launch shows it no more (nor its dot)", async () => {
+    const takes = lastWeekTakes();
+    io.spans = spansOf(takes);
+    const first = await show(sessionOf(progress({ takes })));
+    expect(screen.getByTestId("companion-weekly")).toBeInTheDocument();
+    // A re-render (new progress object, same Takes) neither writes again nor takes the card away.
+    first.rerender(
+      <>
+        <Shell session={sessionOf(progress({ takes }))} />
+        <Card />
+      </>,
+    );
+    await act(async () => {});
+    expect(screen.getByTestId("companion-weekly")).toBeInTheDocument();
+    expect(io.saves).toEqual([WEEK_SAID]);
+    first.unmount();
+
+    relaunch();
+    await show(sessionOf(progress({ takes })));
+    expect(screen.queryByTestId("companion-weekly")).toBeNull();
+    expect(screen.getByTestId("card-kind")).toHaveTextContent("none");
+    expect(screen.getByTestId("companion-dot")).toHaveTextContent("no");
+    expect(io.saves).toEqual([WEEK_SAID]);
+  });
+
+  it("Progress left and opened again in the same run: the card is still there", async () => {
+    const takes = lastWeekTakes();
+    io.spans = spansOf(takes);
+    const session = sessionOf(progress({ takes }));
+    const view = await show(session);
+    expect(screen.getByTestId("companion-weekly")).toBeInTheDocument();
+    // Another tab: the card unmounts, the watch (MainWindow's) stays.
+    view.rerender(
+      <>
+        <Watch session={session} />
+        <Card />
+      </>,
+    );
+    await act(async () => {});
+    expect(screen.queryByTestId("companion-weekly")).toBeNull();
+    view.rerender(
+      <>
+        <Watch session={session} />
+        <CompanionCard session={session} />
+        <Card />
+      </>,
+    );
+    await act(async () => {});
+    expect(screen.getByTestId("companion-weekly")).toBeInTheDocument();
+    expect(io.saves).toEqual([WEEK_SAID]);
+  });
+
+  it("granted but Progress never opened: nothing recorded, the dot waits, and the next launch offers it again", async () => {
+    const takes = lastWeekTakes();
+    io.spans = spansOf(takes);
+    const watchOnly = render(
+      <>
+        <Watch session={sessionOf(progress({ takes }))} />
+        <Card />
+      </>,
+    );
+    await act(async () => {
+      await loadCoachStored();
+    });
+    await act(async () => {});
+    expect(screen.getByTestId("card-kind")).toHaveTextContent("weekly");
+    expect(screen.getByTestId("companion-dot")).toHaveTextContent("yes");
+    expect(io.saves).toEqual([]);
+    watchOnly.unmount();
+
+    relaunch();
+    await show(sessionOf(progress({ takes })));
+    expect(screen.getByTestId("companion-weekly")).toBeInTheDocument();
+  });
+
+  it("Hide still writes its dismissal, after the week's record; the next launch does not show the week again", async () => {
+    const takes = lastWeekTakes();
+    io.spans = spansOf(takes);
+    const view = await show(sessionOf(progress({ takes })));
+    fireEvent.click(screen.getByTestId("companion-hide"));
+    await act(async () => {
+      vi.advanceTimersByTime(UNDO_MS);
+    });
+    expect(io.saves).toEqual([WEEK_SAID, ["coach.cards", { weekly: { dismissed: 1, lastDismissed: NOW } }]]);
+    view.unmount();
+    relaunch();
+    await show(sessionOf(progress({ takes })));
+    expect(screen.getByTestId("card-kind")).toHaveTextContent("none");
+  });
+
+  it("an unreadable list shows no look-back and overwrites nothing", async () => {
+    io.disk.set("coach.lookBacks", "not a map");
+    const takes = lastWeekTakes();
+    io.spans = spansOf(takes);
+    await show(sessionOf(progress({ takes })));
+    expect(screen.queryByTestId("companion-weekly")).toBeNull();
+    expect(screen.getByTestId("card-kind")).toHaveTextContent("none");
+    expect(screen.getByTestId("companion-dot")).toHaveTextContent("no");
+    expect(io.saves).toEqual([]);
+    expect(io.disk.get("coach.lookBacks")).toBe("not a map");
+  });
+
+  it("nothing is shown or written while the store has not loaded", async () => {
+    const takes = lastWeekTakes();
+    io.spans = spansOf(takes);
+    render(
+      <>
+        <Shell session={sessionOf(progress({ takes }))} />
+        <Card />
+      </>,
+    );
+    expect(screen.queryByTestId("companion-weekly")).toBeNull();
+    expect(screen.getByTestId("card-kind")).toHaveTextContent("none");
+    expect(io.saves).toEqual([]);
+    await act(async () => {
+      await loadCoachStored();
+    });
+  });
+
+  it("a Take of that week later marked not fair does not show the week again", async () => {
+    const extra = clean(A.id, 85, day(5));
+    const takes = [...lastWeekTakes(), extra];
+    io.spans = spansOf(takes);
+    const view = await show(sessionOf(progress({ takes })));
+    expect(screen.getByTestId("companion-weekly")).toBeInTheDocument();
+    view.unmount();
+    relaunch();
+    // Still three Sessions last week, with other numbers: the same week, not said again.
+    const marked = takes.map((r) => (r === extra ? { ...r, facts: { ...r.facts, fair: "no" } } : r)) as PathTakeRow[];
+    io.spans = spansOf(marked);
+    await show(sessionOf(progress({ takes: marked })));
+    expect(screen.getByTestId("card-kind")).toHaveTextContent("none");
+    expect(io.saves).toEqual([WEEK_SAID]);
+  });
+
+  it("the region's first weekday changed (Monday to Sunday): the same days are not shown again", async () => {
+    const takes = lastWeekTakes();
+    io.spans = spansOf(takes);
+    const view = await show(sessionOf(progress({ takes })));
+    expect(screen.getByTestId("companion-weekly")).toBeInTheDocument();
+    view.unmount();
+    relaunch();
+    const SUN = 0 as Weekday;
+    render(
+      <>
+        <Watch session={sessionOf(progress({ takes }))} weekStart={SUN} />
+        <Card />
+      </>,
+    );
+    await act(async () => {
+      await loadCoachStored();
+    });
+    await act(async () => {});
+    expect(screen.getByTestId("card-kind")).toHaveTextContent("none");
+  });
+
+  it("L2: the run's card is kept by its week's calendar id, so a new start in ms for the same week (a zone change) keeps it", async () => {
+    const takes = lastWeekTakes();
+    await act(async () => {
+      await loadCoachStored();
+    });
+    const id = lookBackSaidId(lastWeek);
+    // The same local date an hour later (what a zone change gives the week's start): the same key.
+    expect(weeklyKey({ start: lastWeek.start + 3_600_000 })).toBe(weeklyKey(lastWeek));
+    expect(weeklyKey(lastWeek)).toBe(`weekly@${id}`);
+    // Said this run, and kept by that key: still offered; without it, not.
+    saveLookBackSaid(id, NOW);
+    const prog = progress({ takes });
+    expect(companionFor(prog, [ALT], true, MON, NOW, `weekly@${id}`).offers).toEqual([{ kind: "weekly", key: `weekly@${id}` }]);
+    expect(companionFor(prog, [ALT], true, MON, NOW).offers).toEqual([]);
   });
 });
 

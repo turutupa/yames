@@ -35,8 +35,14 @@ import {
   isSuppressed,
   loadCoachStored,
   milestoneSaid,
+  lookBackSaid,
   readCards,
+  readSaidLookBacks,
   readSaidMilestones,
+  SAID_WEEKS_KEEP_DAYS,
+  SAID_WEEKS_MAX,
+  saidLookBacksForDisk,
+  saveLookBackSaid,
   SAID_BENCHMARK_KEEP_DAYS,
   SAID_MILESTONES_MAX,
   saidMilestonesForDisk,
@@ -65,7 +71,7 @@ import {
 const DAY = 86_400_000;
 const NOW = Date.UTC(2026, 10, 20, 12);
 const MALFORMED: unknown[] = [undefined, null, 0, 1, true, "", "nonsense", [], [1, 2], {}, { a: 1 }, NaN];
-const READ = { suggestions: "read", cards: "read", goal: "read", suppressed: "read", reminder: "read", milestones: "read" } as const;
+const READ = { suggestions: "read", cards: "read", goal: "read", suppressed: "read", reminder: "read", milestones: "read", lookBacks: "read" } as const;
 
 beforeEach(() => {
   disk.clear();
@@ -211,6 +217,7 @@ describe("the rules of DESIGN 6.6", () => {
       suppressed: "loading",
       reminder: "loading",
       milestones: "loading",
+      lookBacks: "loading",
     });
     expect(cardMayShow(coachStored(), "weekly", NOW, coachKeyStates())).toBe(false);
     failLoad = "coach.suggestions";
@@ -251,7 +258,7 @@ describe("the values in memory and the store", () => {
 
   it("a player who never opened the coach: the load reads defaults and writes nothing", async () => {
     const got = await loadCoachStored();
-    expect(got).toEqual({ suggestions: "on", cards: {}, goal: null, suppressed: {}, reminder: REMINDER_OFF, milestones: {} });
+    expect(got).toEqual({ suggestions: "on", cards: {}, goal: null, suppressed: {}, reminder: REMINDER_OFF, milestones: {}, lookBacks: {} });
     expect(coachStoredLoaded()).toBe(true);
     expect(saves).toEqual([]);
   });
@@ -504,6 +511,7 @@ describe("the values in memory and the store", () => {
       suppressed: "unreadable",
       reminder: "read",
       milestones: "read",
+      lookBacks: "read",
     });
     expect(coachGoalKnown()).toBe(false);
     expect(saveGoal("Play in a band", NOW)).toBeNull();
@@ -844,5 +852,158 @@ describe("coach.milestones (leg mso1): a milestone is said once, ever", () => {
     expect(saveCardDismissed("weekly", NOW)).toBe("saved");
     // A press on another key does not touch it.
     expect(saves.map(([key]) => key)).toEqual(["coach.cards"]);
+  });
+});
+
+describe("coach.lookBacks (leg lb2): each week's look-back is shown once", () => {
+  const quietly = async (run: () => Promise<void>) => {
+    const quiet = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      await run();
+    } finally {
+      quiet.mockRestore();
+    }
+  };
+
+  it("reads a map of week → time; an entry it cannot read is held as said; anything else is empty", () => {
+    expect(readSaidLookBacks({ "2026-11-09": NOW, "2026-11-02": "later build", "": NOW })).toEqual({
+      "2026-11-09": NOW,
+      "2026-11-02": Number.POSITIVE_INFINITY,
+    });
+    for (const raw of MALFORMED) if (!(typeof raw === "object" && raw !== null && !Array.isArray(raw))) expect(readSaidLookBacks(raw)).toEqual({});
+  });
+
+  it("a week is said when its id is stored, or when a stored week shares most of its days (the first weekday changed)", () => {
+    const said = { "2026-11-09": NOW };
+    expect(lookBackSaid(said, "2026-11-09")).toBe(true);
+    // The region now starts its weeks on Sunday: the same days, a day earlier.
+    expect(lookBackSaid(said, "2026-11-08")).toBe(true);
+    // H1: the next Sunday-first week (15..21) shares one day with 09..15: another week.
+    expect(lookBackSaid(said, "2026-11-15")).toBe(false);
+    // The next whole week and the one before are other weeks.
+    expect(lookBackSaid(said, "2026-11-16")).toBe(false);
+    expect(lookBackSaid(said, "2026-11-02")).toBe(false);
+    // Across a month and a year's edge.
+    expect(lookBackSaid({ "2026-12-28": NOW }, "2027-01-03")).toBe(false);
+    expect(lookBackSaid({ "2026-12-28": NOW }, "2026-12-27")).toBe(true);
+    expect(lookBackSaid({ "2026-12-28": NOW }, "2027-01-04")).toBe(false);
+    // An id that is not a date matches only itself; a date that does not exist is not one.
+    expect(lookBackSaid({ "v2:2026-11-09": NOW }, "2026-11-09")).toBe(false);
+    expect(lookBackSaid({ "2026-02-31": NOW }, "2026-03-03")).toBe(false);
+    expect(lookBackSaid({}, "2026-11-09")).toBe(false);
+  });
+
+  it("H1: Monday 2026-11-09 shown; the region turns Sunday-first (next week 2026-11-15) or Saturday-first (next week 2026-11-14): the next week is still shown", () => {
+    const said = { "2026-11-09": NOW };
+    // The same days under the new first weekday: said.
+    expect(lookBackSaid(said, "2026-11-08")).toBe(true);
+    expect(lookBackSaid(said, "2026-11-07")).toBe(true);
+    // The next week under the new first weekday: not said.
+    expect(lookBackSaid(said, "2026-11-15")).toBe(false);
+    expect(lookBackSaid(said, "2026-11-14")).toBe(false);
+    // The other direction: Sunday 2026-11-08 shown, the next Monday week.
+    expect(lookBackSaid({ "2026-11-08": NOW }, "2026-11-16")).toBe(false);
+    expect(lookBackSaid({ "2026-11-08": NOW }, "2026-11-09")).toBe(true);
+  });
+
+  it("nothing is written before the store was read, and the load writes nothing", async () => {
+    expect(saveLookBackSaid("2026-11-09", NOW)).toBe("notRead");
+    expect(lookBackSaid(coachStored().lookBacks, "2026-11-09")).toBe(false);
+    disk.set("coach.lookBacks", { "2026-11-02": NOW - 7 * DAY });
+    await loadCoachStored();
+    expect(saves).toEqual([]);
+    expect(coachKeyStates().lookBacks).toBe("read");
+    expect(lookBackSaid(coachStored().lookBacks, "2026-11-02")).toBe(true);
+  });
+
+  it("an unreadable value (a failed read, or not a map) is not overwritten and nothing is recorded", async () => {
+    failLoad = "coach.lookBacks";
+    await loadCoachStored();
+    expect(coachKeyStates().lookBacks).toBe("unreadable");
+    expect(saveLookBackSaid("2026-11-09", NOW)).toBe("notRead");
+    expect(saves).toEqual([]);
+    resetCoachStored();
+    failLoad = null;
+    disk.set("coach.lookBacks", ["2026-11-09"]);
+    await loadCoachStored();
+    expect(coachKeyStates().lookBacks).toBe("unreadable");
+    expect(saveLookBackSaid("2026-11-09", NOW)).toBe("notRead");
+    expect(saves).toEqual([]);
+    expect(disk.get("coach.lookBacks")).toEqual(["2026-11-09"]);
+  });
+
+  it("records once: a second call (a re-render, StrictMode's double effect) or the same week shifted a day writes nothing more", async () => {
+    await loadCoachStored();
+    expect(saveLookBackSaid("2026-11-09", NOW)).toBe("saved");
+    expect(saveLookBackSaid("2026-11-09", NOW + 1)).toBe("unchanged");
+    expect(saveLookBackSaid("2026-11-08", NOW + 2)).toBe("unchanged");
+    expect(await coachPressSettled("lookBacks")).toBe("saved");
+    expect(saves).toEqual([["coach.lookBacks", { "2026-11-09": NOW }]]);
+    // The next week is another look-back.
+    expect(saveLookBackSaid("2026-11-16", NOW + 7 * DAY)).toBe("saved");
+    expect(await coachPressSettled("lookBacks")).toBe("saved");
+    expect(disk.get("coach.lookBacks")).toEqual({ "2026-11-09": NOW, "2026-11-16": NOW + 7 * DAY });
+  });
+
+  it("keeps an entry this build cannot read, and what this process's store holds, as they are", async () => {
+    disk.set("coach.lookBacks", { "v2:2026-11-02": { at: NOW, by: "later build" }, "2026-11-02": "odd" });
+    await loadCoachStored();
+    expect(lookBackSaid(coachStored().lookBacks, "2026-11-02")).toBe(true);
+    saveLookBackSaid("2026-11-09", NOW);
+    expect(await coachPressSettled("lookBacks")).toBe("saved");
+    expect(disk.get("coach.lookBacks")).toEqual({ "v2:2026-11-02": { at: NOW, by: "later build" }, "2026-11-02": "odd", "2026-11-09": NOW });
+  });
+
+  it("a value that turned unreadable in the store since the load is not overwritten (notSaved; said for this run)", async () => {
+    await loadCoachStored();
+    disk.set("coach.lookBacks", "hand edit");
+    await quietly(async () => {
+      saveLookBackSaid("2026-11-09", NOW);
+      expect(await coachPressSettled("lookBacks")).toBe("notSaved");
+    });
+    expect(disk.get("coach.lookBacks")).toBe("hand edit");
+    expect(lookBackSaid(coachStored().lookBacks, "2026-11-09")).toBe(true);
+  });
+
+  it("a failed save says notSaved and the week stays said for this run", async () => {
+    await loadCoachStored();
+    failSave = "coach.lookBacks";
+    await quietly(async () => {
+      saveLookBackSaid("2026-11-09", NOW);
+      expect(await coachPressSettled("lookBacks")).toBe("notSaved");
+    });
+    expect(lookBackSaid(coachStored().lookBacks, "2026-11-09")).toBe(true);
+  });
+
+  it("is bounded: a week too old to be offered again is dropped; past the cap the oldest weeks go; an id that is not a week stays", () => {
+    // NOW is 2026-11-20; the look-back on offer then is the week of 2026-11-09.
+    const out = saidLookBacksForDisk({ "2026-10-19": NOW - 32 * DAY, "2026-10-26": NOW - 25 * DAY, "v2:x": "later build" }, { "2026-11-09": NOW }, NOW);
+    expect(Object.keys(out).sort()).toEqual(["2026-10-26", "2026-11-09", "v2:x"]);
+    expect(SAID_WEEKS_KEEP_DAYS).toBeGreaterThanOrEqual(14);
+    // Past the cap (weeks dated in the future, a clock moved back): the oldest weeks go, the other id stays.
+    const many: Record<string, number> = {};
+    for (let i = 0; i < SAID_WEEKS_MAX + 5; i += 1) {
+      const d = new Date(2027, 0, 4 + 7 * i);
+      many[`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`] = NOW;
+    }
+    const capped = saidLookBacksForDisk({ "v2:x": "later build" }, many, NOW);
+    expect(Object.keys(capped)).toHaveLength(SAID_WEEKS_MAX + 1);
+    expect(capped["v2:x"]).toBe("later build");
+    expect(capped["2027-01-04"]).toBeUndefined();
+  });
+
+  it("is its own key: a milestone's record and a press on another key leave it alone, and its record touches nothing else", async () => {
+    disk.set("coach.lookBacks", { "2026-11-02": NOW - 7 * DAY });
+    disk.set("coach.suggestions", "asked");
+    await loadCoachStored();
+    expect(coachStored().suggestions).toBe("asked");
+    expect(saveCardDismissed("weekly", NOW)).toBe("saved");
+    saveMilestoneSaid("firstPassed", NOW);
+    expect(await coachPressSettled("milestones")).toBe("saved");
+    expect(saves.map(([key]) => key)).toEqual(["coach.cards", "coach.milestones"]);
+    saveLookBackSaid("2026-11-09", NOW);
+    expect(await coachPressSettled("lookBacks")).toBe("saved");
+    expect(saves.map(([key]) => key)).toEqual(["coach.cards", "coach.milestones", "coach.lookBacks"]);
+    expect(milestoneSaid(coachStored().milestones, "2026-11-09")).toBe(false);
   });
 });

@@ -23,7 +23,8 @@
  *   Exercise behind the open ones, it does not take it out, and on a day the
  *   plan holds it the card says which part instead (c4b2b's re-read, MEDIUM 1).
  * The card itself never acts. An answered question is not asked again this
- * run (memory only).
+ * run (memory only). What it records without a press: a milestone (mso1) and
+ * a week's look-back (lb2) once their card is on screen, so each is said once.
  *
  * The long view (`listCleanTempoSpans`, c4b1) is read once when the card
  * mounts on Progress, never at startup or during a Take, for the "up 20 BPM"
@@ -41,11 +42,12 @@ import {
   coachKeyStates,
   coachStored,
   saveCardDismissed,
+  saveLookBackSaid,
   saveMilestoneSaid,
   subscribeCoachStored,
 } from "../../coach/store";
 import { milestoneSaidId } from "../../coach/milestones";
-import { lookBack, playerWeekStart, type LookBack } from "../../coach/weekly";
+import { lookBack, lookBackSaidId, playerWeekStart, type LookBack } from "../../coach/weekly";
 import type { SessionRun } from "../session/hooks/useSessionRun";
 import { CoachGlyph } from "./CoachLine";
 import { openAsk } from "./askStore";
@@ -324,6 +326,15 @@ export function CompanionCard({ session }: { session: SessionRun }) {
   useEffect(() => {
     if (milestoneOnScreen) saveMilestoneSaid(milestoneSaidId(milestoneOnScreen), Date.now());
   }, [milestoneOnScreen]);
+  // Each week's look-back is shown once (leg lb2): its week is recorded after
+  // the card rendered (the condition of its branch below: the long view has
+  // answered), never while it waits for it or when it was only offered; the
+  // store refuses before it has read `coach.lookBacks`. The week is the one on
+  // screen (`look.start`).
+  const weekOnScreen = card?.kind === "weekly" && hiding === "no" && look !== null && weekReady ? lookBackSaidId(look) : null;
+  useEffect(() => {
+    if (weekOnScreen) saveLookBackSaid(weekOnScreen, Date.now());
+  }, [weekOnScreen]);
 
   const commit = () => {
     if (timer.current) clearTimeout(timer.current);

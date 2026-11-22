@@ -1749,6 +1749,11 @@
       "store": "settings.json",
       "read": true,
       "written": true
+    },
+    "coach.lookBacks": {
+      "store": "settings.json",
+      "read": true,
+      "written": true
     }
   },
   "tools": [

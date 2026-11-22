@@ -37,6 +37,19 @@ export const LOOK_BACK_MIN_SESSIONS = 3;
 /** DESIGN 6.5: a clean tempo up this much on one Exercise is a milestone. */
 export const MILESTONE_BPM_UP = 20;
 
+/**
+ * What identifies a week's look-back in `coach.lookBacks` (leg lb2): its first
+ * day in the player's local calendar, `YYYY-MM-DD`, read from the `start`
+ * `lookBack` computed (`weekTotals`' last whole week; no second week rule).
+ * Calendar fields, not milliseconds, so the same week keeps its id across a
+ * clock change or a move to another zone.
+ */
+export function lookBackSaidId(look: Pick<LookBack, "start">): string {
+  const d = new Date(look.start);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${String(d.getFullYear()).padStart(4, "0")}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
 /** One line of the card: an i18n key and its values. */
 export type WeeklyLine = { key: string; values: Record<string, string | number> };
 

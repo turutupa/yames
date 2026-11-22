@@ -10,11 +10,14 @@
  * | `coach.suppressed` | noticed-line id → the date it was left out | `{}` |
  * | `coach.reminder` | `{ on, time: "HH:MM", days: 0..6 (0 = Sunday), since }` (leg rem2) | off, 18:00, every day |
  * | `coach.milestones` | milestone id → when its card was put on screen (leg mso1) | `{}` |
+ * | `coach.lookBacks` | week id (its first day, `YYYY-MM-DD`) → when its look-back was put on screen (leg lb2) | `{}` |
  *
- * `coach.milestones` is the one key written without a press (OWNER-UPDATES
- * 2026-11-21 ~10:40: "store each announced milestone so it is said once,
- * ever"; it overrules c4a1b's "shown is memory only" for milestones alone).
- * See `saveMilestoneSaid` for when it is written and what it never does.
+ * `coach.milestones` and `coach.lookBacks` are the two keys written without a
+ * press (OWNER-UPDATES 2026-11-21 ~10:40: "store each announced milestone so
+ * it is said once, ever"; ~15:45: "said once" covers the weekly look-back too,
+ * stored per week). They overrule c4a1b's "shown is memory only" for those
+ * two cards alone. See `saveMilestoneSaid` and `saveLookBackSaid` for when
+ * they are written and what they never do.
  *
  * Why here and not beside `CoachSettingsSection.tsx`: that section writes its
  * keys inline (`storeSave("coachMode", …)`) and reads none of them; they are
@@ -116,6 +119,15 @@ export type CoachReminder = {
  */
 export type SaidMilestones = Readonly<Record<string, number>>;
 
+/**
+ * The weeks whose look-back was already shown (leg lb2): week id
+ * (`lookBackSaidId`, weekly.ts: the week's first day in the player's local
+ * calendar, `YYYY-MM-DD`) → when its card was put on screen (ms). An entry
+ * this build cannot read is held as said (`Infinity` in memory) and goes back
+ * to disk as it was.
+ */
+export type SaidLookBacks = Readonly<Record<string, number>>;
+
 export type CoachStored = {
   suggestions: Suggestions;
   cards: CoachCards;
@@ -123,6 +135,7 @@ export type CoachStored = {
   suppressed: Suppressed;
   reminder: CoachReminder;
   milestones: SaidMilestones;
+  lookBacks: SaidLookBacks;
 };
 
 /** As `set_goal` takes it (`tools/settings.ts` `MAX_GOAL`). */
@@ -151,6 +164,7 @@ export const COACH_STORED_DEFAULTS: CoachStored = Object.freeze({
   suppressed: Object.freeze({}),
   reminder: REMINDER_OFF,
   milestones: Object.freeze({}),
+  lookBacks: Object.freeze({}),
 }) as CoachStored;
 
 /**
@@ -163,6 +177,18 @@ export const COACH_STORED_DEFAULTS: CoachStored = Object.freeze({
  */
 export const SAID_MILESTONES_MAX = 500;
 export const SAID_BENCHMARK_KEEP_DAYS = 8;
+
+/**
+ * The list of shown look-backs is bounded (leg lb2). A look-back is offered
+ * only for the whole week before the one `now` is in, so a week whose first
+ * day is more than 14 days back can never be offered again; one more than
+ * `SAID_WEEKS_KEEP_DAYS` back is dropped at the next write (the margin covers
+ * a clock or a zone moved by a day or two). Past `SAID_WEEKS_MAX` entries the
+ * oldest weeks go first. An id that is not a week's date (a later build's) is
+ * never dropped and never counted against the cap.
+ */
+export const SAID_WEEKS_KEEP_DAYS = 28;
+export const SAID_WEEKS_MAX = 60;
 
 // ---------------------------------------------------------------------------
 // Readers: anything in, a valid value out, never a throw
@@ -288,6 +314,78 @@ export function saidMilestonesForDisk(onDisk: Record<string, unknown>, said: Sai
 
 /** The milestone ids the cap may drop, in the order it drops them (`saidMilestonesForDisk`). */
 const EVICTED_FIRST = ["benchmark:", "stepDone:"] as const;
+
+/** The shown look-backs (leg lb2): read as `readSaidMilestones` reads its map (an unreadable value is held as said). */
+export function readSaidLookBacks(raw: unknown): SaidLookBacks {
+  if (!isRecord(raw)) return COACH_STORED_DEFAULTS.lookBacks;
+  const out: Record<string, number> = {};
+  for (const [id, at] of Object.entries(raw)) if (id.length > 0) out[id] = isTime(at) ? at : Number.POSITIVE_INFINITY;
+  return out;
+}
+
+const WEEK_ID = /^(\d{4})-(\d{2})-(\d{2})$/;
+/** Stored weeks this close (days between first days) share most of their days: the same week under another first weekday. */
+const SAID_WEEK_SHIFT_DAYS = 3;
+
+/** A week id's day number (days since 1970-01-01 of that calendar date), or null when the id is not a date. */
+function weekIdDay(id: string): number | null {
+  const m = WEEK_ID.exec(id);
+  if (!m) return null;
+  const y = Number(m[1]);
+  const mo = Number(m[2]);
+  const d = Number(m[3]);
+  const ms = Date.UTC(y, mo - 1, d);
+  const back = new Date(ms);
+  // "2026-02-31" is not a date: no rollover is read as another day.
+  if (back.getUTCFullYear() !== y || back.getUTCMonth() !== mo - 1 || back.getUTCDate() !== d) return null;
+  return Math.round(ms / DAY_MS);
+}
+
+/**
+ * Has this week's look-back been shown (its card put on screen) on this
+ * install? Yes when its id is stored, and also when a stored week shares most
+ * of its days (first days at most `SAID_WEEK_SHIFT_DAYS` apart): the region's
+ * first weekday changed (Sunday to Monday), and the "same" week now starts a
+ * day earlier or later. Two whole weeks under one first weekday are a
+ * multiple of seven days apart, and the next week under a new first weekday
+ * is four days or more from the one shown (Monday 09 shown: Sunday 15 and
+ * Saturday 14 are next weeks, not said), so no real week is swallowed (lb2
+ * review, H1).
+ */
+export function lookBackSaid(said: SaidLookBacks, id: string): boolean {
+  if (Object.prototype.hasOwnProperty.call(said, id)) return true;
+  const day = weekIdDay(id);
+  if (day === null) return false;
+  for (const other of Object.keys(said)) {
+    const d = weekIdDay(other);
+    if (d !== null && Math.abs(d - day) <= SAID_WEEK_SHIFT_DAYS) return true;
+  }
+  return false;
+}
+
+/**
+ * The map as it goes to disk, bounded (`SAID_WEEKS_KEEP_DAYS`,
+ * `SAID_WEEKS_MAX`), pure. `onDisk` is what this process's store holds now
+ * (read just before the write); its entries are kept as they are, so a value
+ * this build cannot read survives; `said` adds this run's entries. The age is
+ * the week's own date against `now`, not when it was shown.
+ */
+export function saidLookBacksForDisk(onDisk: Record<string, unknown>, said: SaidLookBacks, now: number): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...onDisk };
+  for (const [id, at] of Object.entries(said)) if (!Object.prototype.hasOwnProperty.call(out, id) && Number.isFinite(at)) out[id] = at;
+  const today = new Date(now);
+  const todayDay = Math.round(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) / DAY_MS);
+  const dated = (id: string) => weekIdDay(id);
+  for (const id of Object.keys(out)) {
+    const d = dated(id);
+    if (d !== null && todayDay - d > SAID_WEEKS_KEEP_DAYS) delete out[id];
+  }
+  const weeks = Object.keys(out).filter((id) => dated(id) !== null);
+  if (weeks.length <= SAID_WEEKS_MAX) return out;
+  weeks.sort((a, b) => (dated(a) as number) - (dated(b) as number));
+  for (const id of weeks.slice(0, weeks.length - SAID_WEEKS_MAX)) delete out[id];
+  return out;
+}
 
 // ---------------------------------------------------------------------------
 // The rules of DESIGN 6.6 and 6.7, pure
@@ -480,7 +578,7 @@ const atLoad: Record<MapKey, Record<string, unknown>> = { cards: {}, suppressed:
 const CLOSED_CARD: CardRecord = Object.freeze({ dismissed: CARD_DISMISSALS_TO_STOP, lastDismissed: null });
 const CLOSED_SUPPRESSED = Number.POSITIVE_INFINITY;
 /** The keys whose last press `coachPressSettled` follows: the two maps, the goal, Suggestions (c4a2b, L2) and the reminder. */
-export type CoachSettledKey = CoachMapKey | "goal" | "suggestions" | "reminder" | "milestones";
+export type CoachSettledKey = CoachMapKey | "goal" | "suggestions" | "reminder" | "milestones" | "lookBacks";
 /** The reminder's value as it is on disk now (the raw value read, then each one saved): its unknown fields survive a press. */
 let reminderOnDisk: unknown = undefined;
 /** Keys holding a press that is not on disk (unread at the load, or a failed save): F4. */
@@ -496,6 +594,7 @@ const ALL_LOADING: CoachKeyStates = Object.freeze({
   suppressed: "loading",
   reminder: "loading",
   milestones: "loading",
+  lookBacks: "loading",
 });
 let keyStates: CoachKeyStates = ALL_LOADING;
 
@@ -543,6 +642,7 @@ export function coachKeyStates(): CoachKeyStates {
     suppressed: of("suppressed"),
     reminder: of("reminder"),
     milestones: of("milestones"),
+    lookBacks: of("lookBacks"),
   };
   const same = (Object.keys(next) as Array<keyof CoachStored>).every((key) => next[key] === keyStates[key]);
   if (!same) keyStates = Object.freeze(next);
@@ -568,7 +668,7 @@ export function subscribeCoachStored(listener: () => void): () => void {
 }
 
 /**
- * Read the six keys once (later calls share the first). A key that cannot be
+ * Read the seven keys once (later calls share the first). A key that cannot be
  * read is its default in memory and is marked unread (`coachStoredUnread`).
  * Writes nothing of its own: only a map press queued before it finished is
  * saved, replayed onto what was read. Every key is named as a literal at its
@@ -588,7 +688,8 @@ export function loadCoachStored(): Promise<CoachStored> {
     storeLoad<unknown>("coach.suppressed").catch(failedAs("suppressed")),
     storeLoad<unknown>("coach.reminder").catch(failedAs("reminder")),
     storeLoad<unknown>("coach.milestones").catch(failedAs("milestones")),
-  ]).then(([rawSuggestions, rawCards, rawGoal, rawSuppressed, rawReminder, rawMilestones]) => {
+    storeLoad<unknown>("coach.lookBacks").catch(failedAs("lookBacks")),
+  ]).then(([rawSuggestions, rawCards, rawGoal, rawSuppressed, rawReminder, rawMilestones, rawLookBacks]) => {
     if (generation !== resets) return stored; // a test reset since: this read is stale
     const now = Date.now();
     const raw = (v: unknown): unknown => (v === UNREAD ? undefined : v);
@@ -600,6 +701,7 @@ export function loadCoachStored(): Promise<CoachStored> {
     if (present(rawSuppressed) && !isRecord(rawSuppressed)) failed.push("suppressed");
     if (present(rawReminder) && readReminderStrict(rawReminder) === null) failed.push("reminder");
     if (present(rawMilestones) && !isRecord(rawMilestones)) failed.push("milestones");
+    if (present(rawLookBacks) && !isRecord(rawLookBacks)) failed.push("lookBacks");
     const next: CoachStored = {
       suggestions: readSuggestions(raw(rawSuggestions)),
       cards: readCards(raw(rawCards), now),
@@ -607,6 +709,7 @@ export function loadCoachStored(): Promise<CoachStored> {
       suppressed: readSuppressed(raw(rawSuppressed), now),
       reminder: readReminder(raw(rawReminder)),
       milestones: readSaidMilestones(raw(rawMilestones)),
+      lookBacks: readSaidLookBacks(raw(rawLookBacks)),
     };
     goalOnDisk = raw(rawGoal);
     reminderOnDisk = raw(rawReminder);
@@ -912,6 +1015,52 @@ export function saveMilestoneSaid(id: string, now: number): Written {
   return "saved";
 }
 
+/**
+ * A week's look-back card was put on screen (leg lb2; OWNER-UPDATES
+ * 2026-11-21 ~15:45: "said once" covers the look-back, stored per week):
+ * record its week so the look-back is shown once. The only caller is the
+ * card's own effect on Progress, after the card rendered (`CompanionCard`).
+ * The same rules as `saveMilestoneSaid`:
+ *
+ * - Refused (`"notRead"`, nothing in memory, nothing written) before the load
+ *   has finished or when `coach.lookBacks` could not be read: the look-back
+ *   is never offered then either (`companionFor`).
+ * - `"unchanged"` when the week is already said (`lookBackSaid`): a second
+ *   render, a second mount or StrictMode's double effect writes once.
+ * - Otherwise in memory at once, then saved: the key is read again from this
+ *   process's store just before the save and this run's entries are added to
+ *   what it holds (a value this build cannot read is kept as it is), bounded
+ *   by `saidLookBacksForDisk`. That re-read sees this process's copy of the
+ *   store, not the file: a second app instance's entry, or a hand edit made
+ *   while the app runs, is not seen (the same as every other coach key).
+ *   When the value read is not a map, nothing is written
+ *   (`coachPressSettled`: "notSaved"); the week stays said for this run.
+ */
+export function saveLookBackSaid(id: string, now: number): Written {
+  if (!loaded || unread.has("lookBacks")) return "notRead";
+  if (id.length === 0 || lookBackSaid(stored.lookBacks, id)) return "unchanged";
+  set({ ...stored, lookBacks: { ...stored.lookBacks, [id]: now } });
+  const generation = resets;
+  const before = lastSave.lookBacks ?? Promise.resolve();
+  lastSave.lookBacks = before
+    .then(() => storeLoad<unknown>("coach.lookBacks"))
+    .then((raw) => {
+      if (generation !== resets) return;
+      if (raw !== undefined && raw !== null && !isRecord(raw)) throw new Error("coach.lookBacks is not a map");
+      return storeSave("coach.lookBacks", saidLookBacksForDisk(isRecord(raw) ? raw : {}, stored.lookBacks, now));
+    })
+    .then(
+      () => {
+        unsaved.delete("lookBacks");
+      },
+      (err: unknown) => {
+        unsaved.add("lookBacks");
+        notSaved("coach.lookBacks")(err);
+      },
+    );
+  return "saved";
+}
+
 /** Tests only: forget what was loaded. */
 export function resetCoachStored(): void {
   resets += 1;
@@ -938,5 +1087,6 @@ export function resetCoachStored(): void {
   delete lastSave.suggestions;
   delete lastSave.reminder;
   delete lastSave.milestones;
+  delete lastSave.lookBacks;
   keyStates = ALL_LOADING;
 }
