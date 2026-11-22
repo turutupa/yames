@@ -9,6 +9,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  __resetTogglePlaybackForTests,
   armCountIn,
   clearSong,
   loadSong,
@@ -58,11 +59,13 @@ const ticks = async () => {
 
 beforeEach(() => {
   __resetHearHoldForTests();
+  __resetTogglePlaybackForTests();
   mockInvoke.mockClear();
 });
 
 afterEach(() => {
   __resetHearHoldForTests();
+  __resetTogglePlaybackForTests();
   vi.useRealTimers();
 });
 

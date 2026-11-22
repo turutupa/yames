@@ -73,6 +73,11 @@ export async function setSubdivision(subdivision: Subdivision): Promise<void> {
  */
 let waitingToggle: { calls: number; merged: boolean } | null = null;
 
+/** Tests only (pol3b review L2): a toggle left waiting by one test is not merged into the next's. */
+export function __resetTogglePlaybackForTests(): void {
+  waitingToggle = null;
+}
+
 export async function togglePlayback(): Promise<void> {
   // A second press while the first still waits on the hold, with nothing else
   // made to wait between them: the two are a Start and a Stop of a transport

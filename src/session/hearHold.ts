@@ -221,6 +221,7 @@ export function __resetHearHoldForTests(): void {
   holds = 0;
   own = 0;
   pendingClaim = null;
+  heldCalls = 0;
   foreignInFlight = 0;
   stoppedClaims = new WeakSet();
   epoch += 1;

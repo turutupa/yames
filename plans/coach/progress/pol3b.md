@@ -45,6 +45,13 @@ an agent's shell; the change is committed and takes effect when the orchestrator
 | L-a, the smaller of the two: a second toggle while the first still waits on the hold, with nothing else made to wait between them, merges with it: neither is sent (start then stop of nothing). A third is one toggle. Nothing held: one null check, same tick | `ipc.ts` `togglePlayback` (`waitingToggle`); `hearHold.ts` `heldCallsMade` (counts every call made to wait) | three "L-a (pol3b)" tests |
 | hear1 review L2 (two chips for one key): the hook counts chips per key (`join`); the last chip to leave stops the preview | `useExerciseHear.ts` `join`; `exerciseHear.ts` (optional `join`); `HearItChip.tsx` | `useExerciseHear.test.tsx` "two chips show one key ..." |
 
+**Known limits** (pol3b review, `/tmp/coach-orch/pol3b-review.md`, verdict MERGE):
+- L1 (not built, by decision): the toggle merge never fires when a Play arms a count-in (the metronome's default:
+  `armCountIn` claims between the two toggles), so the double-press blip remains there; it works on Today, Paths
+  and Progress.
+- L2 (fixed, tests only): `__resetHearHoldForTests` now resets `heldCalls`, and `ipc.ts`'s
+  `__resetTogglePlaybackForTests` clears `waitingToggle`; `ipc.hearGate.test.ts` calls both.
+
 Not built: L-a's other half (the hold dropped on an L2 cut, or a Stop in the main window waiting up to P's answer).
 
 ## Item 4: the finisher
