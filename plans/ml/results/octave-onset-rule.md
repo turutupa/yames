@@ -111,6 +111,56 @@ out. If a reviewer wants it kept, the questions are below.
    evidence; at 0.25 with Basic Pitch nothing moved; is there a real-audio
    set beyond GuitarSet 05 to check that on before any default change?
 
+## Review (independent, read-only, 2026-11-21 evening)
+
+Verdict: **safe when off: yes** (traced every path: `octave_unstarted` is
+false with no side effects when the level is `None`; `Evidence::new` is the
+only constructor so `onset` is always filled; off costs one env read and one
+clone of `rise`). **Fit to keep as an opt-in experiment: yes, after findings
+2, 3 and 6.** Agrees: do not turn it on by default. Line numbers are
+`src-tauri/src/detect/verifier.rs` on this branch.
+
+1. **major (l.447-450)**: the trigger is symmetric and circular: the partner
+   need only be sounding, never started, so it also doubts the LOWER tone
+   (G2 under G3), which no harmonic explains; likely part of the clean-octave
+   cost (89.6 -> 84.6). Fix: require the partner's own start >= the level,
+   and/or the partner below the tone.
+2. **major (measurement)**: "0 worse with BP at 0.25" shows the rule is
+   inactive with BP (its ghost G3 sits about 0.25), not that it is safe.
+   Report how often it fires, and GuitarSet 05 restricted to chord tones
+   with an octave partner.
+3. **major (l.449 vs l.557)**: on the soft path the partner is read
+   uncapped (to `t0+a1`), past the next written note, while the verdict is
+   capped; pass `true` there.
+4. minor: the suite's strums are one per half note, so the window is always
+   the 100 ms maximum; the 25 ms minimum and fast strums are untested; the
+   dead string is synthetic.
+5. minor: the table mixes counts and percentages; the runner
+   `/tmp/ml7-oct-dev.sh` is not in git; the active rule is not stamped into
+   bench output.
+6. minor (l.323-325): the env read in `verify()`: tests that call `verify()`
+   change under an exported variable, and a shipped app's grading could
+   change from the user's environment. Read once (`OnceLock`) and log, make
+   tests use `verify_with(.., Rules::default())`, or limit to bench builds.
+7. minor: untested: the soft path, a non-sounding partner (must not fire),
+   24/36 semitones, a non-chord tone, `from_env` parsing of `onset:`, and
+   `ev.onset` equal to the onset output before the climb.
+8. nit (l.449): `Evidence::col` clamps, an out-of-range partner reads an edge
+   column. 9. nit (l.135): allocate `onset` only when `octave_raw`.
+
+Answers to the questions: (1) no, as written: require the partner started,
+ideally below the tone. (2) prefer `onset:`: `rise` folds in the climb, and
+a ghost's column climbs exactly when its partner starts (87 against 76 of
+154). (3) the window covers a strum; the risk is the 100 ms side catching the
+partner's onset leaking into this column; try a fixed +-40 ms. (4) do not add
+fifths (7); if anything 19 (the lower string's third harmonic), partner below
+and started, measured on the suite first. (5) GuitarSet 05 alone is not
+enough: owner corpus dead-string labels (#85) and GuitarSet octave-partner
+chord tones reported separately.
+
+Status after review: not changed. Fixing 1, 3 and 6 means a rebuild and a
+new matrix (the numbers above would be superseded); not done in leg 7.
+
 ## Reproduce
 
 ```sh
