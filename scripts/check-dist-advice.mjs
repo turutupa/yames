@@ -1,0 +1,75 @@
+#!/usr/bin/env node
+// The build drops the dark advice relevance check's prompt and the authored advice text while
+// `ADVICE_OFFERED` is false (review adv9b L2). Rollup folds the switch only because its test seam's
+// setter is tree-shaken; nothing else guards it, so this greps the built `dist/` for:
+//   - a phrase of `RELEVANCE_PREFIX` (its task line),
+//   - one of its example questions,
+//   - one advice title and the start of one answer (`src/coach/ask/advice/text/en.json`).
+// Exit 0: none found. Exit 1: a hit (named). Exit 2: no `dist/` or a phrase could not be read.
+//
+//   npm run build && node scripts/check-dist-advice.mjs [distDir]
+import { readFileSync, readdirSync, statSync, existsSync } from "node:fs";
+import { join, dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const dist = resolve(process.argv[2] ?? join(root, "dist"));
+
+function fail(message) {
+  console.error(`check-dist-advice: ${message}`);
+  process.exit(2);
+}
+
+if (!existsSync(dist)) fail(`no ${dist}: build first`);
+
+const relevance = readFileSync(join(root, "src/coach/ask/advice/relevance.ts"), "utf8");
+const prefix = relevance.match(/RELEVANCE_PREFIX = `([^`]*)`/)?.[1];
+if (!prefix) fail("RELEVANCE_PREFIX not found in relevance.ts");
+const task = prefix.match(/Decide whether that entry answers the question/)?.[0];
+if (!task) fail("the task line's phrase is no longer in RELEVANCE_PREFIX: update this script");
+const examples = [...prefix.matchAll(/^Question: (.+)$/gm)].map((m) => m[1].trim());
+if (examples.length === 0) fail("no example question in RELEVANCE_PREFIX");
+
+const advice = JSON.parse(readFileSync(join(root, "src/coach/ask/advice/text/en.json"), "utf8"));
+const entries = Object.values(advice.entries ?? {});
+// The longest title (least likely to appear by chance elsewhere) and the start of the first answer.
+const title = entries.map((e) => e.title ?? "").sort((a, b) => b.length - a.length)[0];
+const answer = (entries.find((e) => typeof e.answer === "string")?.answer ?? "").slice(0, 60);
+if (!title || !answer) fail("no advice title or answer in en.json");
+
+const needles = [
+  ["the relevance prompt's task line", task],
+  ["an example question", examples[examples.length - 1]],
+  ["an advice title", title],
+  ["an advice answer", answer],
+];
+
+function* files(dir) {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) yield* files(path);
+    else if (/\.(js|mjs|cjs|html|css|json|txt|map)$/.test(name)) yield path;
+  }
+}
+
+// JSON strings in a bundle escape quotes and apostrophes; compare on a plain form of both sides.
+const plain = (s) => s.replace(/\\(["'`])/g, "$1").replace(/\\u0027/g, "'");
+let hits = 0;
+let scanned = 0;
+for (const path of files(dist)) {
+  scanned += 1;
+  const text = plain(readFileSync(path, "utf8"));
+  for (const [what, needle] of needles) {
+    if (text.includes(needle)) {
+      hits += 1;
+      console.error(`HIT ${what}: "${needle}" in ${path.slice(dist.length + 1)}`);
+    }
+  }
+}
+if (scanned === 0) fail(`no text files under ${dist}`);
+if (hits > 0) {
+  console.error(`check-dist-advice: ${hits} hit(s): the build carries the dark advice check's prompt or the advice text`);
+  process.exit(1);
+}
+console.log(`check-dist-advice: ${scanned} files, none holds the relevance prompt, an example, a title or an answer`);
+for (const [what, needle] of needles) console.log(`  ${what}: "${needle}"`);
