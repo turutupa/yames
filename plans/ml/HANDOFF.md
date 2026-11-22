@@ -18,8 +18,13 @@ resumed session runs as `dgx-delgado`: use absolute paths under
 - Octave-onset verifier rule: branch `mvp-ml-octave-onset`, worktree
   `/home/dgx-personal/projects/yames-mvp-ml-oct`, write-up
   `plans/ml/results/octave-onset-rule.md` there. Not recommended to turn on.
-  An independent review was requested by the resumed session (result
-  recorded in that write-up's "Review" section if it landed).
+  Independent review done and recorded there ("Review"): safe when off;
+  before keeping it opt-in, fix the symmetric trigger (partner started and
+  below), the uncapped soft-path partner window, the per-call env read.
+- Locking as dgx-delgado: `flock /tmp/yames-ml-heavy.lock CMD` fails
+  (Permission denied: the file is dgx-personal's and /tmp's protected_regular
+  refuses O_CREAT). Use `( flock 9; CMD ) 9</tmp/yames-ml-heavy.lock` (see
+  `/home/dgx-delgado/scratch/ml7/ds-models.sh`).
 
 **Running (do not disturb)**: the old runner `/tmp/ml7-runner.sh` (user
 dgx-personal; log `/tmp/ml7-runner.log`, done markers `/tmp/ml7-done/`):

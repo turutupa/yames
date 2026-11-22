@@ -689,7 +689,15 @@ takes n1i-s2's dead octave strings heard 102 -> 76 of 154 (BP 12) for clean
 octave tones confirmed 89.6 -> 84.6; at 0.5, 102 -> 55 (n1j-c 70 -> 28). It
 cannot touch the plain dead strings and does not fix the fast bench's one G3
 leak for n1i. Recommendation: do not turn it on; it narrows, does not close,
-the gap. Independent review: see "Review" below when it lands.
+the gap. **Independent review** (recorded in the write-up, commit on that
+branch): safe when off, yes; fit to keep as an opt-in experiment only after
+three fixes: the trigger is symmetric (the partner need only sound, so the
+lower string of an octave pair is doubted too, which no harmonic explains;
+require the partner to have started and to lie below), the soft path reads
+the partner past the next written note, and the env var is read in every
+`verify()` call (tests and shipped grading could change with the user's
+environment). It also notes that "0 worse with BP" shows the rule is inactive
+with BP, not that it is safe. Not fixed in leg 7.
 
 **Promotion case, leg 7 (plain words for the owner).**
 
