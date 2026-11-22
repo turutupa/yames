@@ -127,12 +127,17 @@ export const ADVICE_SYNONYMS: Readonly<Record<string, string>> = {
 export const ADVICE_FOLD = true;
 
 const SHAKE_A_NOTE = /\bshak(e|es|ing) ((on|to|into|in) )?((a|the|my|each|every|that|this) )?(\w+ )?(note|string)s?\b/gi;
+/** A hand, finger, arm or the player as the subject of "shake": nerves or tiredness, not vibrato. */
+const BODY_SHAKES = /\b(hands?|fingers?|arms?|wrists?|thumbs?|legs?|knees?|body|voice)( (?!to\b)\w+){0,2} (shake|shakes|shaking|shook|start shaking|starts shaking)\b/i;
 
 /** The lookup's terms: `search.ts`'s `tokenize`, then, in English, `ADVICE_SYNONYMS`. */
 export function adviceTokens(text: string, lng: string, asDocument = false, fold = ADVICE_FOLD): string[] {
   // adv9 (review adv8 finding 4): "shake" is vibrato only as "shake a note / the string", folded as a
   // phrase before the words are split, so a hand that shakes keeps its own word (the nerves entry's).
-  const tokens = tokenize(fold && lng === "en" ? text.replace(SHAKE_A_NOTE, "vibrato") : text, lng, asDocument);
+  // adv9c (review adv9a finding 4): never when a hand, finger or arm is what shakes ("my left hand
+  // shakes on every note", "my hands shake on the strings when people watch").
+  const foldShake = fold && lng === "en" && !BODY_SHAKES.test(text);
+  const tokens = tokenize(foldShake ? text.replace(SHAKE_A_NOTE, "vibrato") : text, lng, asDocument);
   return fold && lng === "en" ? tokens.map((t) => ADVICE_SYNONYMS[t] ?? t) : tokens;
 }
 
@@ -414,11 +419,39 @@ const BUZZ_SOUND = "\\b(buzz\\w*|rattl\\w*)\\b";
 const NAMED_STRING =
   "\\b((the|my|that|this|just|only|open|low|high) [a-g]|[b-g]|low|high|top|bottom|thickest|thinnest|lowest|highest|first|second|third|fourth|fifth|sixth|[1-6](st|nd|rd|th)) strings?\\b" +
   "|\\b(low|high|open) [a-g]\\b|\\b(the|my) [b-g]\\b(?! (chord|major|minor|note|scale|shape|sharp|flat))" +
-  "|\\b(just|only) (one|a single|the one) strings?\\b|\\b(one|a single|the same) string (buzz\\w*|rattl\\w*)";
+  "|\\b(just|only) (one|a single|the one) strings?\\b|\\b(one|a single|the same) string (buzz\\w*|rattl\\w*)" +
+  // adv9c (review adv9a finding 2, en-9's "buzz on the low end"): a group of strings or a region of
+  // them names a place as much as one string does.
+  // Not "bass strings": the strings of a bass ("bass strings ring and buzz" is the muting entry's ask).
+  "|\\b(lower|upper|wound|unwound|plain|treble|thick|thicker|thin|thinner|heavy|heavier|light|lighter|bottom two|top two|bottom three|top three) strings\\b" +
+  "|\\bthe (low|high|top|bottom|bass|treble) (end|side)\\b";
 const NAMED_PLACE = "\\b(nut|bridge|saddle|pickups?|body|headstock|tuners|tuning pegs?|machine heads?)\\b";
+// adv9c (review adv9a finding 3): "when i fret the g string", the pinky, a squeeze or grip, and
+// picking or strumming hard are the hands too.
 const FRETTING_CUE =
-  "\\b(press\\w*|fret (it|them|that|this|a note|the note|notes)|fretted|fretting|fingers?|fingertips?|fingering|barre\\w*|bar chords?|chords?|shapes?|hands?|thumb|pressure|hammer\\w*|pull ?offs?|slid\\w*|bend\\w*)\\b";
-const BUZZ_AT_A_PLACE = new RegExp(`^(?!.*${FRETTING_CUE})(?=.*${BUZZ_SOUND})(?=.*(${NAMED_STRING}|${NAMED_PLACE}))`);
+  "\\b(press\\w*|fret (it|them|that|this|a note|the note|notes)|(i|we|you|to|when|while|and) fret (a|an|the|my|this|that|each|every)|fretted|fretting|fingers?|fingertips?|fingering|pinky|pinkie|squeez\\w*|grip\\w*|barre\\w*|bar chords?|chords?|shapes?|hands?|thumb|pressure|hammer\\w*|pull ?offs?|slid\\w*|bend\\w*" +
+  "|(pick|picks|picking|picked|strum|strums|strumming|strummed|dig|digs|digging) (in |it |them |the strings? )?(too |really |very |so |a bit )?(hard|harder|lightly|softly|soft|light))\\b";
+/**
+ * adv9c (review adv9a finding 1): a fretting cue that the question itself rules out is no cue. A
+ * contrast ("even when I press", "no matter how hard I press", "unless I press hard", "never on
+ * fretted notes", "however hard I press", "whatever I do with my fingers") cancels what follows it
+ * up to the end of its clause, and a cue that holds everywhere ("on every chord", "in all my chord
+ * shapes", "always") locates nothing. What is left is read for a cue; the sound and the place are
+ * read on the whole question.
+ */
+const CUE_CANCELLED: readonly RegExp[] = [
+  // To the end of the clause: the question has lost its commas by now (`normalizeQuestion`), so the
+  // clause ends at a conjunction or a question's verb ("even when I press hard, is my finger ...").
+  /\b(no matter (how|what|where|which)|regardless|even (when|if|though|with|after|while)|unless|however (hard|much|firmly|lightly|i)|whatever|whichever|never|not when|not even|not on)\b.*?(?=\b(and|but|so|or|is|are|was|were|why|how|what|should|could|would|because)\b|$)/g,
+  /\b(on |in |with |for |across )?(every|each|all( of)?( the| my)?|any|always)( \w+)? (chords?|shapes?|notes?|frets?|fretted notes?|fingers?|fingerings?)\b/g,
+  /\b(always|every time|all the time)\b/g,
+];
+function fretCue(s: string): boolean {
+  const left = CUE_CANCELLED.reduce((t, re) => t.replace(re, " "), s);
+  return new RegExp(FRETTING_CUE).test(left);
+}
+const BUZZ_PLACE = new RegExp(`^(?=.*${BUZZ_SOUND})(?=.*(${NAMED_STRING}|${NAMED_PLACE}))`);
+const BUZZ_AT_A_PLACE = { test: (s: string) => BUZZ_PLACE.test(s) && !fretCue(s) };
 
 /**
  * The kinds of question README rule 3 and the design keep out of the set, by
@@ -427,7 +460,7 @@ const BUZZ_AT_A_PLACE = new RegExp(`^(?!.*${FRETTING_CUE})(?=.*${BUZZ_SOUND})(?=
  * question naming one of these gets no entry however it scores. The data test
  * holds that no ask matches any of them.
  */
-const NOT_ADVICE: readonly RegExp[] = [
+const NOT_ADVICE: readonly { test(s: string): boolean }[] = [
   // Set-up and repair. "Set up" only of the instrument (adv6, review R3: "set up a practice routine" is advice).
   /\b(get|getting|got|have|having|had|need|needs|needed|do|does|doing|did|book) (it |my guitar |my bass |the guitar |the bass |this guitar |this bass )?(a |an )?(pro |proper |professional |new |full )?set ?up\b/,
   /\bset ?up (on )?(my|the|a|an|this|that|your) (guitar|bass|instrument|neck|electric|acoustic)\b|\b(guitar|bass|instrument|neck)s? set ?ups?\b/,
@@ -456,6 +489,9 @@ const NOT_ADVICE: readonly RegExp[] = [
   /\bstrings? (feel|feels|are|is|seem|seems|got|get|gets|getting) (\w+ )?(too |so |really |very |a bit |quite )?(stiff|tight|slack|loose|floppy|dead|rusty|old)\b/,
   // adv7 (en-4, now a development set): a broken string is repair ("my high e string just snapped").
   /\b(strings?) (\w+ )?(just )?(snapped|broke|busted)\b|\b(snapped|broke|broken|busted) (a |my |the )?(\w+ )?strings?\b/,
+  // adv9c (review adv9a G, en-8's "my high e string keeps snapping at the bridge"): a string that
+  // keeps snapping or breaking, and breaking strings as a habit.
+  /\bstrings? (keeps? |kept |always |still )?(snaps|snapping|breaks|breaking)\b|\b(keep|keeps|kept|always|still) (snapping|breaking) (\w+ ){0,2}strings?\b/,
   // The body (pain itself is `asksAboutPain`'s).
   // adv7: posture, how to sit with or hold the instrument ("how do I sit with a guitar").
   /\b(posture|how (do|should|can) i (sit|stand)( with| holding)?|how (do|should|can) i hold) (a |an |the |my )?(guitar|bass|instrument)\b|\bposture\b/,
