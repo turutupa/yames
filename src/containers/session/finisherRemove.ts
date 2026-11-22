@@ -70,18 +70,40 @@ export function finisherRemovalSettling(): boolean {
 }
 
 /**
+ * How long a trip may hold Today's starts (fin1b review L-a). A store call
+ * that never answers would otherwise hold them until a restart. At the bound
+ * the hold is let go and nothing is said: the write may still land, so
+ * "failed" would not be true.
+ */
+export const REMOVE_SETTLE_MAX_MS = 5_000;
+
+/**
  * One trip to the store: the record settles, then `answer` says what came of
  * it, unless Today was left meanwhile (`forgetFinisherRemoval`): the write
- * goes on, and there is nothing to show.
+ * goes on, and there is nothing to show. Past `REMOVE_SETTLE_MAX_MS` the
+ * record is let go the same way, and the late answer changes nothing here
+ * (the plan follows the key by itself if the write lands).
  */
 function trip<T>(jamId: string, work: () => Promise<T>, answer: (v: T) => void, failed: () => void): Promise<void> {
   trips += 1;
   const mine = trips;
   tell({ state: "settling", jamId });
   const left = () => forgotten === mine;
+  let over = false;
+  const bound = setTimeout(() => {
+    if (trips !== mine || record?.state !== "settling") return;
+    over = true;
+    tell(null);
+  }, REMOVE_SETTLE_MAX_MS);
+  const settle = (then: () => void) => {
+    clearTimeout(bound);
+    if (over) return;
+    if (left()) tell(null);
+    else then();
+  };
   return work().then(
-    (v) => (left() ? tell(null) : answer(v)),
-    () => (left() ? tell(null) : failed()),
+    (v) => settle(() => answer(v)),
+    () => settle(failed),
   );
 }
 

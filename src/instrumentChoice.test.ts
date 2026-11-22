@@ -12,6 +12,7 @@ import {
   type InstrumentAnswer,
   instrumentPickedFrom,
   instrumentUndoGood,
+  noteInstrumentPick,
   publishInstrumentChoice,
   registerInstrumentApplier,
   resetInstrumentChoiceForTests,
@@ -110,7 +111,7 @@ describe("the question's press and its Undo", () => {
     const done = answerInstrument("acoustic-guitar")!;
     expect(applied).toEqual([["acoustic-guitar", true]]);
     expect(instrumentChoice()).toEqual({ read: true, instrument: "acoustic-guitar", picked: true });
-    expect(done.undo).toEqual({ back: "electric-guitar", left: "acoustic-guitar" });
+    expect(done.undo).toEqual({ back: "electric-guitar", left: "acoustic-guitar", pick: 0 });
   });
 
   it("anything that is not one of the three writes nothing", () => {
@@ -145,6 +146,38 @@ describe("the question's press and its Undo", () => {
     expect(instrumentUndoGood(done.undo)).toBe(false);
     expect(undoInstrumentAnswer(done.undo)).toBeNull();
     expect(applied).toEqual([["bass", true]]);
+  });
+
+  // inst3 LOW-3: the same id picked again in Settings → Devices is that
+  // player's choice; the question's Undo may not unpick it.
+  it("Undo is refused once the same instrument is picked again elsewhere", () => {
+    fallback();
+    const done = answerInstrument("acoustic-guitar")!;
+    expect(instrumentUndoGood(done.undo)).toBe(true);
+    // What MainWindow's Settings path does: count the press, publish the same choice.
+    noteInstrumentPick();
+    publishInstrumentChoice({ read: true, instrument: "acoustic-guitar", picked: true });
+    expect(instrumentUndoGood(done.undo)).toBe(false);
+    expect(undoInstrumentAnswer(done.undo)).toBeNull();
+    expect(applied).toEqual([["acoustic-guitar", true]]);
+    expect(instrumentChoice()).toEqual({ read: true, instrument: "acoustic-guitar", picked: true });
+  });
+
+  it("an applier that counts the question's own press keeps its Undo good", () => {
+    registerInstrumentApplier(async (id, picked) => {
+      if (picked) noteInstrumentPick();
+      applied.push([id, picked]);
+      return true;
+    });
+    publishInstrumentChoice({ read: true, instrument: "electric-guitar", picked: false });
+    const done = answerInstrument("bass")!;
+    expect(done.undo.pick).toBe(1);
+    expect(instrumentUndoGood(done.undo)).toBe(true);
+    expect(undoInstrumentAnswer(done.undo)).not.toBeNull();
+    expect(applied).toEqual([
+      ["bass", true],
+      ["electric-guitar", false],
+    ]);
   });
 
   it("nothing while the click sounds or a Session runs (a Take): no answer, no Undo", () => {
