@@ -231,10 +231,10 @@ fn styles(category: &str) -> &'static [&'static str] {
     match category {
         "picked" => &["good", "sloppy", "omit", "wrong", "silent", "noises"],
         "picked_fast" => &["good", "omit", "wrong"],
-        "legato" => &["good", "weak", "omit", "wrong"],
+        "legato" => &["good", "weak", "omit", "wrong", "picked_legato"],
         "legato_fast" => &["good", "weak"],
         "tapping" => &["good", "weak", "omit", "wrong"],
-        "slides" => &["good", "omit", "wrong"],
+        "slides" => &["good", "omit", "wrong", "picked_legato"],
         "bends" => &["good", "flat", "omit"],
         "bend_release" => &["good", "flat"],
         "vibrato" => &["good", "no_vibrato"],
@@ -591,6 +591,16 @@ fn build_take(ex: &Exercise, bpm: f64, style: &str, seed: u64, category: &str, m
             legato_strength = 0.10;
             fault = Some("weak");
         }
+        // Written legato, played picked: every hammer-on, pull-off and
+        // slid-to note gets its own attack. Only the technique classifier
+        // (`YAMES_TECH_MODEL`) is measured on it (`tech|...|picked_caught`).
+        let mut played_tech = tech.clone();
+        let mut played_slide_from = slide_from;
+        if style == "picked_legato" && legato {
+            played_tech.retain(|x| !matches!(x.as_str(), "hammer" | "pull" | "tap" | "slide"));
+            played_slide_from = None;
+            fault = Some("pickedLegato");
+        }
         // Nobody plays: the room alone, through the chain. What the detector
         // fires on here is the room's noise or the automatic gain's pumping.
         if style == "silent" {
@@ -651,14 +661,14 @@ fn build_take(ex: &Exercise, bpm: f64, style: &str, seed: u64, category: &str, m
             dur,
             string: n.string,
             midi: midi_played,
-            tech: tech.clone(),
+            tech: if fault == Some("pickedLegato") { played_tech } else { tech.clone() },
             vel,
             legato_strength,
             bend,
             bend_ms: (dur * 1000.0 * if n.release { 0.3 } else { 0.45 }).min(180.0),
             release: n.release,
             prebend: false,
-            slide_from,
+            slide_from: if fault == Some("pickedLegato") { played_slide_from } else { slide_from },
             slide_ms: (dur * 1000.0 * 0.4).min(70.0),
             vibrato_cents: vibrato,
             ring,
