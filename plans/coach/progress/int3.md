@@ -25,7 +25,16 @@ After merge 2: `ROUTER_OFFERED` (`src-tauri/src/models.rs`) = false; `ROUTER_LAN
 - DGX, `cargo test --features coach-llm --lib coach::` with `YAMES_TEST_ROUTER_GGUF=~/scratch/yames-c3d/runs/b1-06b-full/gguf/final-q8_0.gguf`
   at 973267d8 (script `/tmp/coach-int3/rustllm.sh`): **61 passed**, 0 failed (coach-int3-rustllm). pg1 touches no Rust, so it holds for the head after merge 3.
 
-## Next
+- DGX at 5a7068ab: the same suite again **61 passed** (coach-int3-rustllm2); `npm run test:rust` **1,288 passed**, 4 ignored
+  (coach-int3-testrust); `smooth.spec.ts` alone, `--workers=2`: **18 passed** (coach-int3-smooth); vitest trainData,
+  choicePrompt, model, routerModel: 161 passed (coach-int3-vt3).
+- RTX at 5a7068ab (`gates-rtx.sh --summary 5a7068ab`), all PASS: tsc; vitest 53,249 passed, 10 skipped; build; rust-lib
+  1,287 passed, 4 ignored; layout `--shards 2` over the brief's specs plus `reminder firstrun`: 217 + 214 passed.
+
+**Gated head: 5a7068ab** (this file's commit after it is docs only). `coach` has since moved by c6b's docs merge
+(d16b8478, docs only: TESTING.md, plans/): not merged here.
+
+## Earlier notes
 
 - pg1 when `/tmp/coach-orch/s9/pg1-go` appears; then the choice prefix against `~/scratch/yames-c3d/code/d01b3b8c/`.
 - Gates: `gates-rtx.sh coach-int3 --rust --shards 2 ...` (brief), smooth.spec.ts and `coach-llm` `coach::` on the DGX.
