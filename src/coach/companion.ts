@@ -11,16 +11,19 @@
  *
  * The dot (DESIGN 6.6): the look-back, or a plateau question, is waiting on
  * Progress. No count, no notification. Gone once Progress has shown the card
- * this run (`markCompanionSeen`); being seen is not stored (c4a1b), so it can
- * return on the next app open until the player hides the card.
+ * this run (`markCompanionSeen`); being seen is not stored (c4a1b), so a
+ * plateau question can return on the next app open until the player hides it.
+ * A milestone (mso1) and a week's look-back (lb2) are recorded once their card
+ * is on screen (`CompanionCard`), so neither is offered on a later open, and
+ * the dot goes with them.
  */
 import { useEffect, useSyncExternalStore } from "react";
 import type { PathDoc } from "../paths/format";
 import type { PlayerProgress } from "../session/progress";
 import { cardForThisRun, type CardOffer } from "./cardBudget";
 import { plateausNow, type Plateau } from "./nudges";
-import { coachKeyStates, coachStored, loadCoachStored, milestoneSaid, subscribeCoachStored } from "./store";
-import { lookBack, type LookBack } from "./weekly";
+import { coachKeyStates, coachStored, loadCoachStored, lookBackSaid, milestoneSaid, subscribeCoachStored } from "./store";
+import { lookBack, lookBackSaidId, type LookBack } from "./weekly";
 import { milestoneSaidId, milestonesNow, type Milestone } from "./milestones";
 import { rememberPaths } from "./pathSuggest";
 import type { Weekday } from "../session/totals";
@@ -89,6 +92,13 @@ export function plateauAnswered(key: string): boolean {
   return answered.has(key);
 }
 
+/**
+ * The look-back's offer key (the budget's id for it): the week's id, from
+ * calendar fields, so a time-zone change mid-run (a new `start` in ms for the
+ * same week) does not take the card on screen away (lb2 review, L2).
+ */
+export const weeklyKey = (look: Pick<LookBack, "start">): string => `weekly@${lookBackSaidId(look)}`;
+
 /** The offers and the card, pure (the watch's body, for tests). */
 export function companionFor(
   progress: PlayerProgress,
@@ -96,10 +106,18 @@ export function companionFor(
   graded: boolean,
   weekStart: Weekday,
   now: number,
-  /** The milestone card this run already put on screen (its `key`): kept while it is on offer, though it is now said. */
+  /**
+   * The milestone or look-back card this run already granted (its `key`):
+   * kept while it is on offer, though it is now said (else the record would
+   * take it away under the player's eyes).
+   */
   keep: string | null = null,
 ): { look: LookBack | null; plateau: Plateau | null; milestone: Milestone | null; offers: CardOffer[] } {
-  const look = lookBack({ progress, paths, spans: null, now, weekStart, graded, goal: coachStored().goal });
+  // Each week's look-back is shown once (leg lb2): none while `coach.lookBacks`
+  // is not read (still loading, or unreadable), and none for a week whose card
+  // was put on screen before (`lookBackSaid`), unless it is this run's card.
+  const week = coachKeyStates().lookBacks === "read" ? lookBack({ progress, paths, spans: null, now, weekStart, graded, goal: coachStored().goal }) : null;
+  const look = week && (weeklyKey(week) === keep || !lookBackSaid(coachStored().lookBacks, lookBackSaidId(week))) ? week : null;
   const plateau = plateausNow(progress, paths, now, graded).find((p) => !answered.has(p.key)) ?? null;
   // The newest milestone of the last Session (c4b3); the others are not queued.
   // Said once, ever (leg mso1): none while `coach.milestones` is not read (still
@@ -109,7 +127,7 @@ export function companionFor(
   const milestone = newest && (newest.key === keep || !milestoneSaid(coachStored().milestones, milestoneSaidId(newest))) ? newest : null;
   const offers: CardOffer[] = [];
   if (milestone) offers.push({ kind: "milestone", key: milestone.key });
-  if (look) offers.push({ kind: "weekly", key: `weekly@${look.start}` });
+  if (look) offers.push({ kind: "weekly", key: weeklyKey(look) });
   if (plateau) offers.push({ kind: "plateau", key: plateau.key });
   return { look, plateau, milestone, offers };
 }
@@ -146,7 +164,7 @@ export function useCompanionWatch(
   useEffect(() => {
     if (blocked) return;
     const now = Date.now();
-    const keep = state.card?.kind === "milestone" ? state.card.key : null;
+    const keep = state.card?.kind === "milestone" || state.card?.kind === "weekly" ? state.card.key : null;
     const { look, plateau, milestone, offers } = companionFor(progress, paths, graded, weekStart, now, keep);
     const card = cardForThisRun(offers, stored, states, now);
     const same = card !== null && state.card !== null && card.kind === state.card.kind && card.key === state.card.key;
