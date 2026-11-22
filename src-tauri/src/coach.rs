@@ -6402,6 +6402,91 @@ ws ::= " "?
         assert!(unload_model(&handle).is_ok());
     }
 
+    /// c3d3h review, finding 1: as above, but the lower on the other thread
+    /// lets go of `warming` only AFTER the exit's bounded wait has given up
+    /// (a thread descheduled past `WARM_LET_GO`; a lower whose `since` went
+    /// stale lets go unpaid the same way). The exit's compare-exchange meets
+    /// it and fails. Before the fix the router stayed resident and cold with
+    /// the hold down, and nobody warmed it until the next Take ended. Now the
+    /// exit looks once more after the holder lets go. Warmed exactly once.
+    #[test]
+    fn a_lower_letting_go_after_the_exit_gave_up_is_still_paid() {
+        let _guard = BACKEND_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _warm = super::warm::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(path) = router_gguf() else {
+            skipped("a_lower_letting_go_after_the_exit_gave_up_is_still_paid", "YAMES_TEST_ROUTER_GGUF");
+            return;
+        };
+        let handle = create_shared_engine();
+        super::warm::hold(true);
+        let lower = std::rc::Rc::new(std::cell::RefCell::new(None));
+        let lower_slot = lower.clone();
+        let h = handle.clone();
+        super::load_exit_hook::set(move || {
+            assert!(h.status().router_cold(), "the load published the router cold");
+            let (going_tx, going_rx) = std::sync::mpsc::channel::<bool>();
+            let t = std::thread::spawn(move || {
+                let status = h.status().clone();
+                super::warm_let_go_hook::set(move || {
+                    let _ = going_tx.send(status.loading());
+                    std::thread::sleep(super::WARM_LET_GO + std::time::Duration::from_millis(700));
+                });
+                super::warm::hold(false);
+                super::warm_if_owed(&h, super::warm::epoch())
+            });
+            let loading = going_rx
+                .recv_timeout(std::time::Duration::from_secs(10))
+                .expect("the lower reached its let-go");
+            assert!(loading, "the lower met `loading` and is letting go without paying");
+            *lower_slot.borrow_mut() = Some(t);
+        });
+        let before = warmed_so_far();
+        assert_eq!(super::load_router(&handle, &path, TEST_CATALOGUE, "test router", super::warm::epoch()), Ok(true));
+        let t = lower.borrow_mut().take().expect("the hook ran");
+        assert_eq!(t.join().unwrap(), Ok(true));
+        assert!(!handle.status().router_cold() && !handle.status().loading(), "the load's exit paid the warm-up");
+        assert_eq!(warmed_so_far() - before, 1, "warmed exactly once");
+        answered(&ask(&handle, &router_req(65_112, AskMode::Choice, Some(TEST_CATALOGUE))));
+        assert!(unload_model(&handle).is_ok());
+    }
+
+    /// c3d3f review, finding 4: a panic inside the load, after a lowered hold
+    /// met its `loading` and left the warm-up to it. Before the fix the panic
+    /// skipped the exit's tail: `loading` cleared on the unwind and the router
+    /// stayed resident and cold until the next Take ended. Now the tail runs
+    /// and the panic goes on to the caller unchanged. Warmed exactly once.
+    #[test]
+    fn a_panic_inside_the_load_still_pays_the_warm_up() {
+        let _guard = BACKEND_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _warm = super::warm::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(path) = router_gguf() else {
+            skipped("a_panic_inside_the_load_still_pays_the_warm_up", "YAMES_TEST_ROUTER_GGUF");
+            return;
+        };
+        let handle = create_shared_engine();
+        super::warm::hold(true);
+        let h = handle.clone();
+        super::load_exit_hook::set(move || {
+            assert!(h.status().router_cold(), "the load published the router cold");
+            super::warm::hold(false);
+            assert_eq!(super::warm_if_owed(&h, super::warm::epoch()), Ok(true));
+            assert!(h.status().router_cold(), "the lower met `loading` and left the warm-up to the load");
+            panic!("test: a panic inside the load");
+        });
+        let before = warmed_so_far();
+        let out = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            super::load_router(&handle, &path, TEST_CATALOGUE, "test router", super::warm::epoch())
+        }));
+        let message = out.expect_err("the panic reaches the caller");
+        assert_eq!(message.downcast_ref::<&str>(), Some(&"test: a panic inside the load"), "the same panic");
+        let status = handle.status();
+        assert!(status.resident() && !status.loading(), "the router stayed loaded");
+        assert!(!status.router_cold(), "the tail ran on the unwind and paid the warm-up");
+        assert_eq!(warmed_so_far() - before, 1, "warmed exactly once");
+        answered(&ask(&handle, &router_req(65_113, AskMode::Choice, Some(TEST_CATALOGUE))));
+        assert!(unload_model(&handle).is_ok());
+    }
+
     /// c3d3f review, finding 1 (b): a lowered hold's warm-up runs on another
     /// thread; a stock load of a bad file stops it (`cancel_since`), its
     /// reload fails, and the stopped warm-up is still letting go of `warming`

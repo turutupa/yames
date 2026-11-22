@@ -3651,6 +3651,54 @@ mod router_tests {
         assert!(!dir.join(BRAIN_MARKER).exists());
     }
 
+    /// c3d3g review, L2: the record is tied to `model.bin` by its size AND
+    /// the part's modification time it recorded (a rename keeps it), not by
+    /// the size alone. Weights of the very same size that are not the renamed
+    /// part (an older copy left in place when the part vanished without its
+    /// record) do not take the new record as their marker: it is removed and
+    /// the file does not load. The renamed part itself still settles. Each
+    /// side in its own temp dir; no network.
+    #[test]
+    fn the_settle_step_wants_the_parts_time_as_well_as_its_size() {
+        let tmp = test_dir("settle-stamp");
+        let pin = local_pin("https://example.org/settle-stamp.gguf", BODY);
+        let no_stop = AtomicBool::new(false);
+        let crashed = |dir: &Path| {
+            std::fs::create_dir_all(dir).unwrap();
+            let part = part_path_for(&dir.join("model.bin"), pin.artifact.url);
+            std::fs::write(&part, BODY).unwrap();
+            finish_brain_part(dir, &part, pin.artifact.url, ROUTER_TIER, Some(&pin.artifact), pin.artifact.bytes, &no_stop, &mut |_, _| {})
+                .unwrap();
+            std::fs::rename(dir.join(BRAIN_MARKER), verified_marker_path(&part)).unwrap();
+            verified_marker_path(&part)
+        };
+
+        // The renamed part, its time untouched: settled.
+        let dir = tmp.path().join("same").join(ROUTER_TIER);
+        let sidecar = crashed(&dir);
+        assert!(router_status_in(&dir, true, &pin).unwrap().on_disk);
+        assert!(!sidecar.exists());
+        assert!(router_whole_in(&dir, &pin.artifact));
+
+        // Other weights of the same size, written at another time: the record
+        // is not theirs. Removed, and the file does not load.
+        let dir = tmp.path().join("other").join(ROUTER_TIER);
+        let sidecar = crashed(&dir);
+        let other: Vec<u8> = BODY.iter().map(|b| b.wrapping_add(1)).collect();
+        std::fs::write(dir.join("model.bin"), &other).unwrap();
+        std::fs::File::options()
+            .write(true)
+            .open(dir.join("model.bin"))
+            .unwrap()
+            .set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000))
+            .unwrap();
+        assert_eq!(std::fs::metadata(dir.join("model.bin")).unwrap().len(), BODY.len() as u64, "the same size");
+        assert!(!router_status_in(&dir, true, &pin).unwrap().on_disk);
+        assert!(!sidecar.exists(), "a record that is not this file's is removed");
+        assert!(!dir.join(BRAIN_MARKER).exists());
+        assert!(!router_whole_in(&dir, &pin.artifact));
+    }
+
     #[test]
     fn the_router_is_not_a_brain_tier_and_is_never_downloaded_as_one() {
         assert!(!is_brain_tier(ROUTER_TIER));
