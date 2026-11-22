@@ -50,6 +50,45 @@ export const QUESTION_OPENERS: readonly string[] = [
 ];
 
 /**
+ * Leg c3ce (the fresh reader's review of dc5ad650): **every sentence is an
+ * instruction**. A sentence may open only with one of these verbs, in its
+ * imperative form, so a description of the player ("The picking hand appears
+ * stiff."), praise ("Good control in the picking hand.") and a general
+ * statement ("Slow practice allows ...") cannot be written at all; the guard
+ * (`opensAsInstruction`) holds the same rule on any text. Written from the
+ * shown answers of both Studio runs and a teacher's vocabulary; each is on the
+ * allow-list and passes `deniedWord` (proseVocabulary.test.ts). Not on it, on
+ * purpose: notice, remember, enjoy, look, count, tap, drop, bend, lean, record,
+ * ask, tell, wonder, and every adjective or adverb (well, good, great, nice).
+ * Round 3 (the second fresh reader): no opener that presupposes a fault
+ * ("Stop rushing the changes." asserts the player rushes; "Avoid rushing"
+ * does not): stop, fix, correct, quit, cease, undo, repair are off.
+ */
+export const IMPERATIVE_OPENERS: readonly string[] = [
+  "keep", "use", "practice", "practise", "let", "move", "focus", "try", "play", "hold", "rest", "place", "position",
+  "relax", "avoid", "adjust", "check", "start", "slow", "breathe", "stand", "sit", "take", "press", "pick", "strum",
+  "mute", "repeat", "listen", "watch", "build", "stay", "aim", "work", "begin", "bring", "lift", "set", "shift",
+  "stretch", "warm", "loosen", "sing", "hum", "feel", "make", "go", "give", "add", "alternate", "change", "choose",
+  "end", "finish", "break", "pause", "release", "reduce", "lighten", "learn", "return", "combine", "split",
+  "slide", "think", "open", "close", "vary", "plan", "match", "follow", "lead", "guide", "support", "allow", "leave",
+  "apply", "angle", "curl", "rotate", "tilt", "glide", "rock", "swing", "sway", "accent", "wait",
+  "raise", "hammer", "pull", "push", "put", "roll", "lock", "join", "find", "loop",
+];
+
+/**
+ * The one sentence the prompt asks for when the question is not about playing
+ * or practice. It is the app's, not the model's: the guard recognises it and
+ * shows nothing (`proseOk` "offTopic"; the app's plain statement stands), so it
+ * is never shown under the "General advice" label. Written as an instruction,
+ * so the grammar can write it.
+ */
+export const PROSE_OFF_TOPIC = "Keep to playing and practice.";
+
+function capital(w: string): string {
+  return w[0].toUpperCase() + w.slice(1);
+}
+
+/**
  * Prefixes no word may start with at all. Without them the model, wanting
  * "your", wrote "your" and was made to go on ("yourmind", "yourexterity": 7 of
  * 40 answers in the first run, all refused by the allow-list). With them the
@@ -129,11 +168,12 @@ export const PROSE_GRAMMAR = [
   'root ::= sentence (" " sentence)? (" " sentence)?',
   'sentence ::= first (sep word)+ "."',
   'sep ::= " " | ", "',
-  'first ::= "A" | opener part*',
+  // c3ce: a sentence opens with an imperative verb from the list, nothing else.
+  "first ::= opener",
+  `opener ::= ${IMPERATIVE_OPENERS.map((w) => `"${capital(w)}"`).join(" | ")}`,
   'word ::= "a" | stem part*',
   'part ::= "-" stem | clitic',
   "clitic ::= \"'\" (\"s\" | \"t\" | \"re\" | \"ll\" | \"d\" | \"m\" | \"ve\")",
-  ...stemRules("opener", [...PERSON_WORDS, ...QUESTION_OPENERS], true),
   ...stemRules("stem", PERSON_WORDS, false),
   "",
 ].join("\n");

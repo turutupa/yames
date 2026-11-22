@@ -20,6 +20,7 @@ import { askEmptyKey } from "./askEmpty";
 import { noteProseBackend, proseOffered } from "../../coach/ask/model";
 import { getCoachCapabilities } from "../../ipc";
 import type { CoachModelState } from "../../hooks/coachLoader";
+import type { BrainTier } from "../../types";
 import { askToolChips, noKeyRepeat, onePress, pressChip } from "./askTools";
 import { lineText } from "./toolWords";
 import "../../styles/ask.css";
@@ -190,7 +191,7 @@ export const AskPanel = memo(function AskPanel({ lookingAt, onClose, place = "" 
  * build (where c3c's run timed out 40 of 40) promises none. Not per beat: it
  * runs when the model's state changes.
  */
-function useProseOffered(language: string, model: CoachModelState): boolean {
+function useProseOffered(language: string, model: CoachModelState, choice: BrainTier): boolean {
   const [, seen] = useState(0);
   useEffect(() => {
     if (IS_MOBILE || (model !== "ready" && model !== "loading" && model !== "waiting")) return;
@@ -205,7 +206,10 @@ function useProseOffered(language: string, model: CoachModelState): boolean {
       live = false;
     };
   }, [model]);
-  return proseOffered(language);
+  // Leg c3ce: the loaded model decides (`PROSE_MODELS`); while one loads, the one on its way does, so
+  // "getting ready ... general advice" is said only of Studio.
+  const coming = model === "loading" || model === "waiting";
+  return coming ? proseOffered(language, choice === "off" ? null : choice) : proseOffered(language);
 }
 
 export function pressedInThread(target: EventTarget | null): boolean {
@@ -230,7 +234,7 @@ function AskConversation({
   const model = coachModel.state;
   // A build with no model in it is never offered one (leg c2cc, review L10).
   const canRunModel = !coachModel.rows.some((r) => r.why === "noLlm");
-  const prose = useProseOffered(i18n.language, model);
+  const prose = useProseOffered(i18n.language, model, coachModel.choice);
   // A question typed and not sent survives a visit to the Notebook's tab (c4a2b, L4).
   const [draft, setDraft] = useState(askDraft);
   useEffect(() => keepAskDraft(draft), [draft]);
@@ -406,8 +410,9 @@ function Turn({ turn }: { turn: AskTurn }) {
 /** One line: what this device does with what you type (DESIGN 5.5); on the Notebook, where its lines come from (5.4, guardrail 7). */
 function AskFooter({ tab }: { tab: AskTab }) {
   const { t, i18n } = useTranslation();
-  const model = useCoachModel().state;
-  const prose = useProseOffered(i18n.language, model);
+  const coachModel = useCoachModel();
+  const model = coachModel.state;
+  const prose = useProseOffered(i18n.language, model, coachModel.choice);
   const key =
     tab === "notebook"
       ? "notebook.ui.footer"

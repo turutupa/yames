@@ -30,8 +30,8 @@
     },
     "empty": {
       "title": "¿Qué quieres saber?",
-      "model": "Pregunta sobre esta pantalla, tus tomas o tus rutas: la app responde con lo que midió, tus rutas y su propia ayuda. Lo que estas no responden, lo responde el modelo de este ordenador con sus propias palabras, indicado como consejo general.",
-      "loading": "Pregunta sobre esta pantalla, tus tomas o tus rutas: la app responde ahora, con lo que midió, tus rutas y su propia ayuda. El modelo que elegiste se está preparando; cuando esté listo, añade consejo general con sus propias palabras, indicado como tal."
+      "model": "Pregunta sobre esta pantalla, tus tomas o tus rutas: la app responde con lo que midió, tus rutas y su propia ayuda. A una pregunta general sobre tocar o practicar, el modelo Studio de este ordenador puede añadir consejo con sus propias palabras, indicado como consejo general.",
+      "loading": "Pregunta sobre esta pantalla, tus tomas o tus rutas: la app responde ahora, con lo que midió, tus rutas y su propia ayuda. El modelo Studio que elegiste se está preparando; cuando esté listo, puede añadir consejo general con sus propias palabras, indicado como tal."
     },
     "reply": {
       "gettingReady": "El modelo aún se está preparando. Vuelve a preguntar en un momento."

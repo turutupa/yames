@@ -4,7 +4,7 @@
  * `*` `+`): what it can and cannot write, checked on the grammar text itself.
  */
 import { describe, expect, it } from "vitest";
-import { PERSON_WORDS, PROSE_GRAMMAR, QUESTION_OPENERS } from "./proseGrammar";
+import { IMPERATIVE_OPENERS, PERSON_WORDS, PROSE_GRAMMAR, PROSE_OFF_TOPIC, QUESTION_OPENERS } from "./proseGrammar";
 
 type Node =
   | { t: "lit"; s: string }
@@ -151,10 +151,23 @@ describe("the prose grammar (c3cd): closed by construction", () => {
       const cap = w[0].toUpperCase() + w.slice(1);
       expect(writes("first", cap), cap).toBe(false);
     }
-    for (const w of ["A", "Keep", "Whatever", "Haste", "Cane", "Isolate", "Don't", "Mindful", "Willing", "Doing", "Wrist"]) {
-      expect(writes("first", w), w).toBe(true);
-    }
     expect(writes("root", "Keep the wrist loose. Slow the tempo down, then raise it a little.")).toBe(true);
-    expect(writes("root", "Notice where the hand tightens and what helps it relax.")).toBe(true);
+  });
+});
+
+describe("the prose grammar (c3ce): every sentence is an instruction", () => {
+  it("opens a sentence with an imperative opener and nothing else", () => {
+    for (const w of IMPERATIVE_OPENERS) expect(writes("first", w[0].toUpperCase() + w.slice(1)), w).toBe(true);
+    for (const w of ["A", "The", "This", "Good", "Great", "Well", "Nice", "Notice", "Remember", "Enjoy", "Whatever", "Isolate", "Don't", "Wrist", "Slow-motion", "Keeping", "Keeps", "Strong", "Smooth", "Learners", "Beginners", "General"]) {
+      expect(writes("first", w), w).toBe(false);
+    }
+    expect(writes("root", "Notice where the hand tightens and what helps it relax.")).toBe(false);
+    expect(writes("root", "The picking hand appears stiff. Let the wrist move freely.")).toBe(false);
+    expect(writes("root", "Good control in the picking hand. Keep it relaxed.")).toBe(false);
+    // An opener that is also an adjective or a noun ("Slow practice allows ...") the grammar can write;
+    // the guard refuses it (`opensAsInstruction`: a stating verb in the main clause).
+    expect(writes("root", "Slow practice allows the hand to move with more control.")).toBe(true);
+    expect(writes("root", "Keep the wrist relaxed and steady. Use the same motion for each pick stroke.")).toBe(true);
+    expect(writes("root", PROSE_OFF_TOPIC)).toBe(true);
   });
 });

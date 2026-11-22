@@ -14,6 +14,7 @@
  * or a note name out of what is shown.
  */
 import { estimateTokens } from "../context";
+import { PROSE_OFF_TOPIC } from "./proseGrammar";
 
 export const PROSE_PREFIX_TOKENS = 900;
 export const PROSE_CONTEXT_TOKENS = 450;
@@ -26,7 +27,7 @@ const PREFIX = [
   "- At most three short sentences, the answer first. Plain English words, commas and full stops only.",
   "- Write each sentence as an instruction that answers this question, not a general reminder.",
   "- Write impersonally: never use the words you, your, I, me, my, we, us or our. Say the hand, the wrist, the fingers, the tempo.",
-  "- Every sentence is a statement or an instruction. Never start a sentence with a question word or a verb such as do, can, have or is.",
+  "- Every sentence is an instruction that starts with a verb, such as Keep, Use, Practice, Let, Move, Focus, Try, Hold, Rest or Relax. Never describe the player's hands, playing or progress, and never judge them.",
   "- Use plain everyday words.",
   "- No numbers in any form: no digits and no number words such as one, two, first, second, half or twice.",
   "- No note names, chord names, keys, string names or letters standing alone.",
@@ -34,7 +35,8 @@ const PREFIX = [
   "- Nothing about tuning or pitch. Nothing about this app, its screens or buttons, and no tapping or clicking.",
   "- Nothing about medicine, injuries or doctors.",
   "- No questions, no praise, no greetings.",
-  "- If the question is not about playing or practice, write one sentence: General advice here covers playing and practice only.",
+  "- No string named by its place or size: never top, bottom, thick, thin, high, low, first or last string.",
+  `- If the question is not about playing or practice, write only this sentence: ${PROSE_OFF_TOPIC}`,
 ].join("\n");
 
 export function prosePrefix(): string {

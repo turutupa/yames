@@ -14,7 +14,7 @@ import {
   ASK_EXCHANGE_TOKENS,
   ASK_PREFIX_TOKENS,
   MODEL_LANGS,
-  PROSE_ENABLED,
+  PROSE_MODELS,
   __resetModelForTests,
   __setProseEnabledForTests,
   askChoicePrefix,
@@ -210,10 +210,14 @@ describe("askModelChoice, against the typed mock", () => {
   });
 });
 
-describe("prose as shipped (c3cc): off", () => {
+describe("prose as shipped (c3ce): off for every model", () => {
   const GPU: GateCaps = { modelResident: true, backend: "vulkan" };
-  it("PROSE_ENABLED is false, and neither gate says yes anywhere", () => {
-    expect(PROSE_ENABLED).toBe(false);
+  it("the table names Studio only; with no model loaded neither gate says yes anywhere", () => {
+    // c3ce round 3: Studio's entry ships false until a third fresh reader's TURN ON.
+    expect(PROSE_MODELS).toEqual({ standard: false, full: false });
+    expect(proseEnabled("full")).toBe(false);
+    expect(proseEnabled("standard")).toBe(false);
+    expect(proseEnabled(null)).toBe(false);
     expect(proseEnabled()).toBe(false);
     noteProseBackend("vulkan");
     for (const lang of ["en", "en-GB", "de"]) {

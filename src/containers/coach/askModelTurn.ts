@@ -163,7 +163,7 @@ export function answerWithProse(said: string, language: string): void {
   appendAskTurn({ id: askTurnId(), kind: "user", text: said });
   if (answeredPain(said, language)) return;
   appendAskTurn({ id: askTurnId(), kind: "app", text: i18n.t("ask.model.plain") });
-  // Leg c3cc: prose ships off (`PROSE_ENABLED`): the plain statement ends the turn.
+  // Leg c3ce: prose only from a model that may write it (`PROSE_MODELS`: Studio); else the plain statement ends the turn.
   if (!proseEnabled()) return;
   if (getCoachModelSnapshot().state !== "ready" || askTakeGate() || askTakeNow()) return;
   const turn = startTurn();
@@ -279,8 +279,8 @@ async function choose(turn: Live, said: string, language: string, previous: stri
   if (live !== turn) return;
   if (choice.kind === "advice") {
     // One choice and at most one prose call, inside the same 8 s (leg c3c). English only; the
-    // working line stays through both, and its Stop stops whichever runs. With prose off (leg c3cc,
-    // `PROSE_ENABLED`) "advice" is read as "none": `proseUsesModel` says no and the working line goes.
+    // working line stays through both, and its Stop stops whichever runs. With a model that may not
+    // write prose (leg c3ce, `PROSE_MODELS`) "advice" is read as "none": `proseUsesModel` says no and the working line goes.
     const ok = proseLang(language) && proseUsesModel(caps, tier, language, sounding(host));
     finish(turn, ok ? await prose(turn, said, passage, ASK_DEADLINE_MS - (Date.now() - started)) : null);
     return;

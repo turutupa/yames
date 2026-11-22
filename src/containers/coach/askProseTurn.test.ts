@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CoachAskOutcome } from "../../ipc";
 import { mockInvoke, setInvokeResponse } from "../../test/mocks";
 import { publish, resetCoachBus } from "../../coach/bus";
-import { __resetModelForTests, __setModelLangsForTests, __setProseEnabledForTests } from "../../coach/ask/model";
+import { __resetModelForTests, __setModelLangsForTests, __setProseEnabledForTests, __setProseModelsForTests } from "../../coach/ask/model";
 import { PROSE_GRAMMAR } from "../../coach/ask/proseGrammar";
 import { fakeHost, toolCtx } from "../../coach/tools/fakeHost";
 import { __resetAskStoreForTests, getAskState, registerAskSender } from "./askStore";
@@ -18,10 +18,18 @@ import { answerTyped, setAskNextAnswerer } from "./askTyped";
 import { __resetModelTurnForTests, answerWithProse, modelTurnLive, stopModelTurn } from "./askModelTurn";
 import { answerAsk } from "./useCoachPanel";
 
-const snapshot = vi.hoisted(() => ({ choice: "standard" as "off" | "standard" | "full", state: "ready" as string }));
+const snapshot = vi.hoisted(() => ({ choice: "standard" as "off" | "standard" | "full", state: "ready" as string, ready: null as "standard" | "full" | null }));
 vi.mock("../../hooks/coachLoader", async (orig) => {
   const real = await orig<typeof import("../../hooks/coachLoader")>();
-  return { ...real, getCoachModelSnapshot: () => ({ ...real.getCoachModelSnapshot(), choice: snapshot.choice, state: snapshot.state }) };
+  return {
+    ...real,
+    getCoachModelSnapshot: () => {
+      const snap = real.getCoachModelSnapshot();
+      // `ready`: the loaded model, as the loader's ready row says it (leg c3ce's `PROSE_MODELS` reads it).
+      const rows = snap.rows.map((r) => (r.tier === snapshot.ready ? { ...r, state: "ready" as const } : r));
+      return { ...snap, rows, choice: snapshot.choice, state: snapshot.state };
+    },
+  };
 });
 
 const GPU = { llmCompiled: true, modelResident: true, loading: false, backend: "vulkan", modelName: "Qwen3 4B", loadError: null, brainDownloaded: true, studioRecommended: true, standardRecommended: true, brainUpdateRecommended: false, tipsUseModel: true, rephraseP50Ms: 400 };
@@ -64,6 +72,7 @@ beforeEach(() => {
   resetCoachBus();
   snapshot.choice = "standard";
   snapshot.state = "ready";
+  snapshot.ready = null;
   __setModelLangsForTests({ standard: ["en", "de"], full: ["en"] });
   // Prose ships off (c3cc, `PROSE_ENABLED`); these tests are the prose turn, switched on for the test.
   // "prose as shipped" below switches it back.
@@ -101,10 +110,11 @@ describe("advice from the choice (the model chooses for the language)", () => {
 
   it("three sentences are shown as written; a fourth is outside the grammar and refused (c3cb)", async () => {
     // c3cd: "Count" is off the allow-list (a count is a number); "Hum" is the same shape.
-    respond(answered('{"answer":"advice"}'), answered("Slow down now. Hum it aloud. Then speed up."));
+    // c3ce: every sentence an instruction ("now" and "Then" are refused now).
+    respond(answered('{"answer":"advice"}'), answered("Slow down. Hum it aloud. Play it slowly."));
     answerTyped("how do I get faster at picking", "en");
     await flush();
-    expect(coachText()).toBe("Slow down now. Hum it aloud. Then speed up.");
+    expect(coachText()).toBe("Slow down. Hum it aloud. Play it slowly.");
   });
 
   it("the prose call carries the prose grammar (c3cb)", async () => {
@@ -274,8 +284,88 @@ describe("prose where the choice is dark (the shipped switch) but a model is rea
   });
 });
 
-describe("prose as shipped (c3cc: PROSE_ENABLED is false)", () => {
-  beforeEach(() => __setProseEnabledForTests(null));
+describe("prose with the decided table (c3ce, Studio true): Studio loaded, in English, on a GPU", () => {
+  beforeEach(() => {
+    __setProseEnabledForTests(null);
+    __setProseModelsForTests({ standard: false, full: true });
+    __setModelLangsForTests(null);
+    snapshot.choice = "full";
+    snapshot.ready = "full";
+  });
+
+  it("as shipped (Studio's entry false until a third fresh reader): no call, the plain statement stands", async () => {
+    __setProseModelsForTests(null);
+    respond(answered('{"answer":"none"}'), answered(ADVICE));
+    answerWithProse("how do I get faster at picking", "en");
+    await flush();
+    expect(requests).toEqual([]);
+    expect(kinds()).toEqual(["user", "app"]);
+  });
+
+  it("the plain statement, then one prose call; the advice is a coach turn (labelled General advice)", async () => {
+    respond(answered('{"answer":"none"}'), answered(ADVICE));
+    await answerAsk("how do I get faster at picking", ((k: string) => k) as never, () => "", "en");
+    await flush();
+    expect(modes()).toEqual(["prose"]);
+    expect(kinds()).toEqual(["user", "app", "coach"]);
+    expect(coachText()).toBe(ADVICE);
+  });
+
+  it("the guard refuses: nothing is added, the plain statement stands", async () => {
+    respond(answered('{"answer":"none"}'), answered("Use 4 fingers on the A string."));
+    answerWithProse("how do I use my pinky", "en");
+    await flush();
+    expect(modes()).toEqual(["prose"]);
+    expect(kinds()).toEqual(["user", "app"]);
+  });
+
+  it("a refused answer is never shown in part: one bad sentence among good ones refuses the whole", async () => {
+    respond(answered('{"answer":"none"}'), answered(`${ADVICE} Keep the wrist loose. Count to four before each change.`));
+    answerWithProse("how do I change chords faster", "en");
+    await flush();
+    expect(kinds()).toEqual(["user", "app"]);
+    expect(getAskState().turns.some((t) => "text" in t && typeof t.text === "string" && t.text.includes("wrist"))).toBe(false);
+  });
+
+  it("never during a Take: a Take starting cancels the generation and drops its answer", async () => {
+    const p = held();
+    respond(answered('{"answer":"none"}'), p.promise);
+    answerWithProse("how do I get faster at picking", "en");
+    await flush();
+    expect(kinds()).toEqual(["user", "app", "model"]);
+    const before = cancels();
+    publish({ type: "takeStarted" } as never);
+    expect(cancels()).toBeGreaterThan(before);
+    p.answer(answered(ADVICE));
+    await flush();
+    expect(kinds()).toEqual(["user", "app"]);
+  });
+
+  it("not in another language, and not on a CPU backend", async () => {
+    respond(answered('{"answer":"none"}'), answered(ADVICE));
+    await answerAsk("wie werde ich schneller", ((k: string) => k) as never, () => "", "de");
+    setInvokeResponse("get_coach_capabilities", { ...GPU, backend: "cpu" });
+    answerWithProse("how do I get faster at picking", "en");
+    await flush();
+    expect(requests).toEqual([]);
+    expect(kinds()).not.toContain("coach");
+  });
+
+  it("Studio chosen but not loaded yet (no ready row): no call", async () => {
+    snapshot.ready = null;
+    respond(answered('{"answer":"none"}'), answered(ADVICE));
+    answerWithProse("how do I get faster at picking", "en");
+    await flush();
+    expect(requests).toEqual([]);
+  });
+});
+
+describe("prose as shipped (c3ce): Standard loaded may not", () => {
+  beforeEach(() => {
+    __setProseEnabledForTests(null);
+    snapshot.choice = "standard";
+    snapshot.ready = "standard";
+  });
 
   it("the choice's \"advice\" is read as \"none\": no prose request leaves the turn, the plain statement stands", async () => {
     respond(answered('{"answer":"advice"}'), answered(ADVICE));

@@ -106,8 +106,9 @@ export function answersLine(
 ): { key: string; params?: Record<string, string> } {
   const on = tier === "off" || !usable ? [] : langs[tier] ?? [];
   // c3cb (review M3a): in English a usable model also writes labelled general advice (`answerWithProse`),
-  // only where Ask offers it (c3cb re-read L2: `proseOffered`, false on a CPU build and while prose ships off).
-  if (on.length === 0) return { key: tier !== "off" && usable && proseLang(lang) && proseOffered(lang) ?"settings.coach.answersAdvice" : "settings.coach.answersRuleMade" };
+  // only where Ask offers it (c3cb re-read L2: `proseOffered`, false on a CPU build), and only for a model
+  // that may write it (leg c3ce, `PROSE_MODELS`: the chosen tier is Studio; the sentence says "with Studio ready").
+  if (on.length === 0) return { key: tier !== "off" && usable && proseLang(lang) && proseOffered(lang, tier) ?"settings.coach.answersAdvice" : "settings.coach.answersRuleMade" };
   return {
     key: "settings.coach.answersLangs",
     params: { langs: listOf(on.map((c) => languageName(c, lang)), lang) },

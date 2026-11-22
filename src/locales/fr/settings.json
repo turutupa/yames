@@ -147,7 +147,7 @@
       },
       "answersRuleMade": "Le coach répond à partir de tes prises et de tes parcours.",
       "answersLangs": "Avec ses propres mots en : {{langs}}.",
-      "answersAdvice": "Le coach répond à partir de tes prises et de tes parcours. Avec un modèle prêt, il donne aussi des conseils généraux en anglais, signalés comme tels.",
+      "answersAdvice": "Le coach répond à partir de tes prises et de tes parcours. Avec Studio prêt, il peut aussi donner des conseils généraux en anglais, signalés comme tels.",
       "notebook": {
         "leftOutTitle": "Lignes que tu as écartées",
         "empty": "Rien d'écarté.",

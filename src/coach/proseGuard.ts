@@ -22,7 +22,7 @@
  * praise, another language) is refused by the list-and-shape checks before it.
  */
 import { bannedClaimsIn } from "../paths/honesty";
-import { PERSON_PREFIXES, PERSON_WORDS, QUESTION_OPENERS } from "./ask/proseGrammar";
+import { IMPERATIVE_OPENERS, PERSON_PREFIXES, PERSON_WORDS, PROSE_OFF_TOPIC, QUESTION_OPENERS } from "./ask/proseGrammar";
 import { PROSE_VOCABULARY } from "./proseVocabulary";
 
 export type ProseVerdict = { ok: true; text: string } | { ok: false; why: ProseRejection };
@@ -48,7 +48,13 @@ export type ProseRejection =
   /** c3cd: a sentence that opens with a question word or an auxiliary. */
   | "question"
   /** c3cd: a word that is not on the allow-list (`proseVocabulary.ts`). */
-  | "vocabulary";
+  | "vocabulary"
+  /** c3ce: a sentence that does not open with an imperative verb (`IMPERATIVE_OPENERS`). */
+  | "notInstruction"
+  /** c3ce: a string (or fret) named by its place or size ("the thick string", "the top string"). */
+  | "stringName"
+  /** c3ce: the prompt's off-topic sentence (`PROSE_OFF_TOPIC`): the app's own, never shown as the model's. */
+  | "offTopic";
 
 /** The most sentences shown (the prose prompt asks for at most three). */
 export const PROSE_MAX_SENTENCES = 3;
@@ -421,6 +427,106 @@ export function opensAsQuestion(text: string): boolean {
 }
 
 /**
+ * c3ce: every sentence opens with an imperative verb (`IMPERATIVE_OPENERS`,
+ * the grammar's own list). A description of the player, praise and a general
+ * statement are refused by their shape, whatever their words.
+ */
+const INSTRUCTION_SET = new Set(IMPERATIVE_OPENERS);
+
+/**
+ * A verb that states (third person, or a form of "be" / "have"). Many openers
+ * are nouns or adjectives too ("Practice is going well.", "Slow practice
+ * allows ...", "Rest helps the hand."): such a verb in the main clause makes
+ * the sentence a statement, not an instruction. It may stand only after a
+ * word that opens a clause of its own ("Check that the wrist stays relaxed.",
+ * "Adjust the pressure until the sound is clear.").
+ */
+const STATING_VERBS = new Set([
+  "is", "are", "was", "were", "has", "had", "been", "does", "isn't", "aren't", "wasn't", "weren't", "hasn't", "doesn't",
+  "helps", "allows", "makes", "builds", "keeps", "gets", "becomes", "seems", "looks", "sounds", "tends", "means", "leads",
+  "needs", "gives", "shows", "comes", "goes", "takes", "matters", "feels", "stays", "lands", "falls", "drifts", "rushes",
+  "drags", "improves", "develops", "creates", "reduces", "increases", "prevents", "causes", "requires", "depends",
+  "ensures", "provides", "grows", "lies", "sits", "remains", "appears", "happens", "works", "pays", "counts", "lets",
+  "brings", "adds", "turns", "will", "would", "can", "could", "should", "may", "might", "must",
+]);
+/** Words that open a clause of its own, after which a stating verb is that clause's. */
+const CLAUSE_OPENERS = new Set([
+  "that", "until", "till", "so", "when", "whenever", "if", "while", "before", "after", "as", "unless", "where", "because",
+  "since", "though", "although", "whether", "which", "who", "once", "sure",
+]);
+
+export function opensAsInstruction(text: string): boolean {
+  const sentences = sentencesOf(text);
+  if (sentences.length === 0) return false;
+  for (const s of sentences) {
+    const words = s.replace(/’/g, "'").split(/[^A-Za-z']+/).filter(Boolean);
+    const first = words[0];
+    // Capital first letter, the rest lower case, and on the list: "Keep", never "KEEP" or "keep".
+    if (!first || !/^[A-Z][a-z]+$/.test(first) || !INSTRUCTION_SET.has(first.toLowerCase())) return false;
+    // c3ce: no stating verb in the main clause (before any word that opens a clause of its own).
+    for (const w of words.slice(1).map((x) => x.toLowerCase())) {
+      if (CLAUSE_OPENERS.has(w)) break;
+      if (STATING_VERBS.has(w)) return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * c3ce (the fresh reader's HIGH list): a claim about the player in plain
+ * teaching words, with no "you". What says "now, this time, as it is": the
+ * deictics, the observation verbs in the third person, "keeps", "getting".
+ * Anywhere in a sentence; refused on doubt ("Keep the hand still now." goes).
+ */
+const OBSERVATION_WORDS = new Set([
+  "here", "now", "today", "tonight", "yet", "currently", "lately", "already", "clearly", "obviously", "apparently",
+  "appears", "appeared", "appear", "looks", "looked", "seems", "seemed", "seem", "sounds", "sounded", "keeps", "kept",
+  "getting", "becoming", "anymore", "recently", "noticeably", "visibly",
+]);
+const OBSERVATION =
+  /\b(?:is|are|was|were|been)\s+still\b|\bstill\s+(?:is|are|was|were|not|too)\b|\bso\s+far\b|\bright\s+now\b|\bat\s+the\s+moment\b|\b(?:this|that|the\s+current)\s+(?:passage|session|sessions|take|attempt|attempts|playing|performance|practice|time|run|try|week|day)\b/i;
+
+/**
+ * c3ce (the reader's praise list, and the orchestrator's): judgement of the
+ * player or the practice, which no model has heard.
+ */
+const JUDGEMENT_WORDS = new Set([
+  "improvement", "improvements", "improving", "improved", "progress", "progressing", "impressive", "solid", "excellent",
+  "lazy", "sloppy", "careless",
+]);
+const JUDGEMENT = /\bgood\s+(?:work|control|job|playing|effort|start|progress|sound|timing|rhythm|technique)\b|\bwell\s+done\b|\bkeep\s+(?:it\s+)?up\b|\bgoing\s+well\b|\bgetting\s+better\b|\bbad\s+habits?\b|\bkeep\s+going\b/i;
+
+/**
+ * c3ce: a string or fret named by its place or size: "the thick string", "the
+ * top string", "from top to bottom" ("top" is ambiguous: physically the top
+ * string sounds lowest, the confusion the rule exists for).
+ */
+const STRING_BY_PLACE =
+  /\b(?:thick|thicker|thickest|thin|thinner|thinnest|top|bottom|bass|treble|low|lower|lowest|high|higher|highest|first|last|upper|outer|inner|wound|plain|heavy|heavier|light|lighter|middle)\s+(?:open\s+)?(?:strings?|frets?)\b|\bfrom\s+(?:the\s+)?(?:top|bottom)\s+to\s+(?:the\s+)?(?:top|bottom)\b/i;
+
+/**
+ * c3ce round 3 (the second fresh reader's items 1 to 4 and 5): a claim moved
+ * into an instruction by a marker of time or comparison ("Stop rushing the
+ * changes as before.", "Avoid dragging again.", "Stop squeezing so hard.",
+ * "Keep fixing the same mistake."), a fault named as the thing to work on,
+ * praise of the playing ("Keep playing this well.", "Keep the steady hands."),
+ * a string or fret by a landmark ("the string nearest the floor"), and the
+ * runway and a symptom in other words.
+ */
+const CLAIM_MARKERS = new Set(["again", "weak", "weaker", "uneven", "unevenly", "sloppily", "late", "missing", "badly", "well", "good"]);
+const CLAIM =
+  /\b(?:as|than)\s+(?:before|earlier|last\s+time|usual|ever)\b|\bthis\s+(?:time|well|badly|way)\b|\blike\s+(?:this|that|before)\b|\bsame\s+(?:mistakes?|errors?|problems?|faults?|spots?)\b|\bso\s+(?:much|hard|badly|well|often|fast|tight|tightly|many|far|long|heavily|heavy|loud|loudly|quickly|smoothly|slowly|stiff|tense|\w+ly)\b|\b(?:fix|fixing|correct|correcting|working\s+on|improve|improving)\b|\bkeep\s+(?:the|this|that|these|those)\s+(?:steady|good|clean|smooth|strong|relaxed|nice|even|solid|great|lovely|tight)\s+[a-z]+/i;
+const LANDMARK =
+  /\b(?:nearest|closest|furthest|farthest)\b|\b(?:strings?|frets?)\s+(?:near(?:er)?|close(?:r)?|next)\s+to\s+(?:the\s+)?(?:floor|face|head|body|ceiling|ground|chin|player)\b/i;
+const DURATION_WORDS = new Set(["hour", "hours", "minute", "minutes", "week", "weeks", "month", "months", "full", "few", "several", "second", "seconds"]);
+const RUNWAY_OR_SYMPTOM =
+  /\bthe\s+line\s+as\s+it\s+moves\b|\bfollow\s+the\s+line\b|\bas\s+they\s+come\b|\bfor\s+a\s+beat\b|\b(?:feel|feels|feeling|felt)\s+(?:strange|odd|weird|funny|wrong|off)\b/i;
+
+/** c3ce (the reader's LOW list, refused): "every other" (a count), an address, a tag ending, the app's lane. */
+const LOW_REFUSED =
+  /\bevery\s+other\b|\bfriends?\b|,\s*(?:right|got\s+it|ok|okay|yeah|yes|alright|all\s+right|sure)\s*[.?!]|\bmoving\s+line\b/i;
+
+/**
  * c3cd: which deny list a single word is on, or null: the vocabulary's test
  * runs every word on the allow-list through it, so no number, note, tuning,
  * app, medical, praise or person word can be on the list.
@@ -435,7 +541,10 @@ export function deniedWord(word: string): ProseRejection | null {
   if (/^(?:bar|bars)$/.test(w)) return "theBar";
   if (ABOUT_APP.test(w) || TAP.test(w) || CLICK.test(w)) return "aboutApp";
   if (PAIN.test(w) || MEDICAL.test(w)) return "medical";
-  if (PRAISE.test(w)) return "praise";
+  if (PRAISE.test(w) || JUDGEMENT_WORDS.has(w)) return "praise";
+  if (OBSERVATION_WORDS.has(w) || CLAIM_MARKERS.has(w) || /^(?:nearest|closest|furthest|farthest|fix|fixing|correct|correcting|improve|improving)$/.test(w)) return "aboutPlayer";
+  if (DURATION_WORDS.has(w)) return "numberWord";
+  if (w === "friend" || w === "friends") return "person";
   if (FOREIGN_WORDS.has(w)) return "notEnglish";
   if (PERSON_SET.has(w) || PERSON_SET.has(w.split("'")[0]) || PERSON_PREFIXES.some((p) => w.startsWith(p))) return "person";
   return null;
@@ -477,6 +586,8 @@ export function wordsOffList(text: string): string[] {
 export function proseOk(text: string | null | undefined): ProseVerdict {
   const said = (text ?? "").replace(/’/g, "'").replace(/\s+/g, " ").trim();
   if (!said || !/\p{L}/u.test(said)) return { ok: false, why: "empty" };
+  // c3ce: the off-topic sentence is the app's, not advice: nothing is shown, the plain statement stands.
+  if (said.toLowerCase().includes(PROSE_OFF_TOPIC.toLowerCase().replace(/\.$/, ""))) return { ok: false, why: "offTopic" };
   if (said.length > PROSE_MAX_CHARS) return { ok: false, why: "tooLong" };
   if (NOT_LATIN.test(said)) return { ok: false, why: "notEnglish" };
   if (DIGIT.test(said)) return { ok: false, why: "digit" };
@@ -491,12 +602,23 @@ export function proseOk(text: string | null | undefined): ProseVerdict {
   if (ABOUT_APP.test(said) || TAP.test(said) || CLICK.test(said)) return { ok: false, why: "aboutApp" };
   if (PAIN.test(said) || MEDICAL.test(said)) return { ok: false, why: "medical" };
   if (PRAISE.test(said)) return { ok: false, why: "praise" };
+  // c3ce: a claim about the player in plain words, judgement, a string by its place, the reader's LOW list.
+  const lowered = lowerWords(said);
+  if (OBSERVATION.test(said) || lowered.some((w) => OBSERVATION_WORDS.has(w))) return { ok: false, why: "aboutPlayer" };
+  if (JUDGEMENT.test(said) || lowered.some((w) => JUDGEMENT_WORDS.has(w))) return { ok: false, why: "praise" };
+  if (STRING_BY_PLACE.test(said) || LANDMARK.test(said)) return { ok: false, why: "stringName" };
+  // c3ce round 3: a claim or praise carried by a marker; a duration or a vague count; the runway; a symptom.
+  if (CLAIM.test(said) || lowered.some((w) => CLAIM_MARKERS.has(w))) return { ok: false, why: "aboutPlayer" };
+  if (lowered.some((w) => DURATION_WORDS.has(w))) return { ok: false, why: "numberWord" };
+  if (RUNWAY_OR_SYMPTOM.test(said)) return { ok: false, why: /feel|felt/i.test(said.match(RUNWAY_OR_SYMPTOM)?.[0] ?? "") ? "medical" : "aboutApp" };
+  if (LOW_REFUSED.test(said)) return { ok: false, why: /every\s+other/i.test(said) ? "numberWord" : /moving\s+line/i.test(said) ? "aboutApp" : "person" };
   if (notEnglishWords(said)) return { ok: false, why: "notEnglish" };
   // The grammar's own shape (leg c3cb): nothing the prose grammar could not have written is shown.
   if (/[\r\n]/.test((text ?? "").trim()) || !proseShapeOk(said)) return { ok: false, why: "shape" };
   // c3cd: what the grammar also holds (no person, no question opener), then the allow-list, last.
   if (speaksInPerson(said)) return { ok: false, why: "person" };
   if (opensAsQuestion(said)) return { ok: false, why: "question" };
+  if (!opensAsInstruction(said)) return { ok: false, why: "notInstruction" };
   if (wordsOffList(said).length > 0) return { ok: false, why: "vocabulary" };
   return { ok: true, text: said };
 }
