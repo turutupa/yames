@@ -64,7 +64,7 @@ equal to reverb). They are stress conditions, not measurements of a device.
 
 Playing styles: `good`, `sloppy` (25 ms scatter), `weak` (legato at a tenth of
 a pick), `omit` (every sixth note left out), `wrong` (every fifth a semitone
-or two off), `silent` (nobody plays: the room alone through the chain), `noises` (a correct Take plus a brushed, damped string at -24 dB halfway between notes in every third gap), `dead_string` (a chord's middle string damped), `flat` (every
+or two off), `silent` (nobody plays: the room alone through the chain), `noises` (a correct Take plus a brushed, damped string at -24 dB halfway between notes in every third gap), `dead_string` (a chord's middle string damped; the dead-string suite below strikes one inner string of every strum dead), `flat` (every
 other bend 50 cents short), `ringing`, `no_vibrato`.
 
 Metric names are `group|chain|kind|metric`; `all` pools a dimension.
@@ -103,6 +103,26 @@ through. Quote both.
 Tolerance of the check (`eval.rs::tolerance`): a share may get worse by two
 points, or by two notes on a small sample, whichever is more; a time by 1 ms.
 Costs are reported, not gated: they depend on the machine and its load.
+
+**The 10-note floor for timing** (`eval::TIMING_MIN_N`, owner's decision
+2026-11-20, review fixes the same night). A timing cell (any `*_ms`: onset
+and verifier scatter, slide timing, cut and lookup bias) whose **baseline**
+measured it over fewer than 10 notes is advisory: never worse or better, the
+same for every model, and printed as `advisory <key>: a -> b (n=<baseline
+n>-><run n>, tolerance 1.0 ms): the baseline timed fewer than 10 notes, not
+gated` when it moved past its tolerance (one still inside it is counted, not
+printed). Only the baseline's count can make a cell advisory: when the
+baseline has 10 or more and this run (or, for the paired
+`verifier_scatter_ms`, the notes both confirm) fell under 10, the cell stays
+gated over what is left and its line says `count fell below 10, gated`, so a
+model cannot hide a timing blow-up by losing notes. Shares, `_cents` and
+`_per_min` cells are gated at any n. The summary line reads `<g> gated
+metrics against <baseline> (<a> timing cells under 10 notes in the baseline
+advisory, <f> gated though this run's count fell below it): <w> worse, <b>
+better, <m> missing, <u> timing cells unpaired`; `<g>` is every non-Info
+baseline cell minus the advisory ones (missing and unpaired cells still
+count in it). Unit tests: `cargo test --release --features detect-tract
+--bin detect-bench`.
 
 **"A wrong pitch counted right" is a hard gate**: `wrong|*|final_right` (what
 the grade counts) and `wrong|*|pitch_right` (the tracker alone). It is the one
@@ -160,6 +180,46 @@ npm run detect:bench -- run --fast --no-model --update-baseline
 Update a baseline in the same commit as the change that moved it, and say in
 the commit message which metrics moved and why. An improvement is not a
 failure, but it is a reason to update: the check prints `better` lines.
+
+## The dead-string suite (`--suite dead-strings`)
+
+The fast bench's dead-string cell (`dead|*|chord_tone|verifier_yes`) rests on
+two dead notes a chain in one Take (`09_chords_dead_string`), and one of
+them, the G string of a G chord, is the only one that is hard: its pitch is
+the octave of the low and the high G, so a note model reads it as sounding
+from their harmonics. A verdict on it moves the pooled cell 7 points. The
+suite measures the same failure over many more notes without touching the
+fast or full bench (their Takes, cells and baselines are what they were):
+
+```sh
+npm run detect:bench -- run --suite dead-strings --notes [--check]   # 42 Takes, about a minute
+YAMES_NOTE_MODEL=<model.nnef.tar> npm run detect:bench -- run --suite dead-strings --out .detect-bench/ds-<tag> --check
+```
+
+- **Takes** (`cases.rs::dead_strings`): three progressions written in
+  `cases.rs` (open and barre shapes, one strum a half note, at 80, 100 and 70
+  BPM), each in style `good` (every string sounds) and `dead_string`, through
+  every chain: 3 x 2 x 7 = 42 Takes. In the `dead_string` style one inner
+  string (2 to 5) of every strum is struck dead, rendered as the fast bench's
+  dead string is (`synth`'s `dead` technique: struck, damped at once, a
+  thump), 30 strums a chain; the third progression plays each shape clean
+  and then with the dead string, so the dead string also cuts its own ring.
+  Same synth, same chains, same truth format, own seeds (700 + progression).
+- **Cells**: the kinds are new, so no name meets a fast-bench cell:
+  `chord_tone_octave` (another string of the shape is this pitch's octave or
+  two octaves: 22 of the 30 dead strings a chain, 154 in all, the hard case),
+  `chord_tone_plain` (no octave in the shape: 8 a chain, 56 in all) and
+  `chord_tone_any` (both). Read `dead|all|chord_tone_octave|verifier_yes`
+  (a dead string counted heard: lower) with `good|all|chord_tone_octave|verifier_yes`
+  and `|verifier_no` (the same shapes played clean: confirmed, higher;
+  wrongly declined, lower): a rule or model that silences octaves passes the
+  first and fails the second. `dead|*|*|verifier_caught` (called not
+  sounded) is info; the rest is couldn't-tell.
+- **Baseline**: `plans/detection/baselines/dead-strings.json` (Basic Pitch;
+  `--update-baseline` with `--suite dead-strings` writes it), checked with
+  the same tolerances as the fast bench. A synthetic dead string is one
+  rendering of it; real dead-string chords with labels (the owner corpus,
+  card #85) are still the measurement that counts.
 
 ## The other gates around detection
 
