@@ -11,10 +11,10 @@ Both files are in `C:\Users\delgado\Desktop\yames-test\`.
 - It was built and never started: you are the first to open it. The Windows-only audio code
   compiled; nothing on this PC was changed besides the files in that folder.
 
-**Android: `Yames_1.3.0-beta.13_arm64_539a640b8c.apk`** (72 MB, SHA-256 `6b381d52…f6636aba`),
-built by the relay from the same work one step earlier (it lacks only three reworded sentences:
-the wizard's coach step, Ask's help on the model, Settings' status line). Same test key as the
-beta.11 on your phone, so it installs over it.
+**Android: `Yames_1.3.0-beta.14_arm64_f33b814cba.apk`** (75 MB, SHA-256
+`d9ffbfcc0fdb8b381ae4955f7a2e4d868342c2f322432582f348b3992569e741`), built by the relay from
+the same code as the Windows installer. Same test key as the beta.11 on your phone, so it
+installs over it. Never installed by anyone.
 
 - On the phone the coach is rule-made only: no model runs there (the selector's model rows
   should read "Not on this device"). Check the labelled "Ask" button in the header, a chip and
@@ -22,9 +22,9 @@ beta.11 on your phone, so it installs over it.
   Section 5 is for the PC only. (These phone lines were not checked against a phone build.)
 
 Ignore the other files in that folder: `…2611200616…9970a23e.exe` and `…beta.11…9970a23e.apk`
-(from before any coach work), `…2611212139…d050bd9f.exe`, `…2611212227…8a84c0c2.exe` and
-`…2611220009…fb12b568.exe` (last night's rehearsals and the first delivery; the last one is
-this build without the three reworded sentences).
+(from before any coach work), `…2611212139…d050bd9f.exe`, `…2611212227…8a84c0c2.exe`,
+`…2611220009…fb12b568.exe` and `…beta.13…539a640b8c.apk` (last night's rehearsals and the first
+delivery: this build without three reworded sentences).
 
 **NEW** = new since the last detailed report (delivery 2d). **NEW tonight** = your three answers of last night.
 
