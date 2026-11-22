@@ -70,7 +70,7 @@
       "what1": "Trener czyta twoje podejścia i ścieżki: daje ci wiersz na Dzisiaj, notatkę po podejściu i odpowiada, gdy zapytasz.",
       "question": "Czy model ma też ujmować notatki trenera własnymi słowami?",
       "withoutModel": "Po wyłączeniu nadal dostajesz wiersz, notatkę, narzędzia i odpowiedzi z twoich podejść i ścieżek.",
-      "modelBuys": "Z modelem notatka po podejściu i podsumowanie po sesji mogą być ujęte słowami modelu, a po angielsku także wskazówki w trakcie gry. Zapytaj nadal odpowiada z własnych reguł aplikacji, a wszystko, co zmierzone, tak czy inaczej pochodzi z aplikacji.",
+      "modelBuys": "Z modelem notatka narzędzi po zatrzymaniu przebiegu ze Słuchaj i podsumowanie po wyłączeniu Słuchaj mogą być ujęte słowami modelu, a po angielsku także wskazówki w trakcie gry. Notatki sesji i odpowiedzi Zapytaj zostają własne aplikacji, a wszystko, co zmierzone, tak czy inaczej pochodzi z aplikacji.",
       "privacy": "Wszystko działa na tym komputerze. Dźwięk nigdy go nie opuszcza, a wydania nie nagrywają go.",
       "recommended": "Zalecane",
       "off": {
