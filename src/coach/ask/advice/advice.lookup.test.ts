@@ -64,10 +64,14 @@ const reachesLookup = (q: string) => !adviceRefuses(q);
  * over the floor is one a teacher would answer with (measured 2026-11-22,
  * adv4: 61 of 76; `plans/coach/progress/adv4.md`).
  */
-const FIRST_AT_LEAST = 60;
-/** The same on the test sets, `fixtures/en-2.json` and `en-3.json` (adv4, `plans/coach/progress/adv4.md`). */
-const TEST_FIRST_AT_LEAST = 120;
-const TEST3_FIRST_AT_LEAST = 50;
+const FIRST_AT_LEAST = 74;
+/**
+ * The same on `fixtures/en-2.json` and `en-3.json` (adv4: 120 and 50). adv7
+ * made all four sets development sets and measured 74 of 83, 142 of 152 and
+ * 66 of 76 (`plans/coach/progress/adv7.md`); the unseen numbers are en-5's.
+ */
+const TEST_FIRST_AT_LEAST = 142;
+const TEST3_FIRST_AT_LEAST = 66;
 
 afterEach(() => __setAdviceOfferedForTests(null));
 
@@ -82,22 +86,26 @@ type Point = { q: string; id: string | null; score: number; strength: number; go
  * is judged and listed here, or fixed.
  */
 const WRONG_JUDGED: Readonly<Record<string, string>> = {
-  // tuning set
+  // tuning set (adv7: all four sets are development sets; each judged again, `plans/coach/progress/adv7.md`)
+  "what tempo should I start a new exercise at": "practice.warmUp",
   "how do I count a song in": "rhythm.counting",
+  "how do I go from G to C quickly": "speed.tension",
   "how do I play down down up up down up": "picking.alternate",
   "should I press right next to the fret": "fretting.pressure",
   "how do I play a song without the tab in front of me": "songs.byEar",
-  "how do I fingerpick a bass line": "bass.rootNotes",
+  "should I start over when I play a wrong note": "practice.mistakes",
+  "how do I fingerpick a bass line": "picking.fingerstyle",
   // test set
+  "one section of the tune just won't come together": "songs.sections",
   "what's the 'and' in one and two and": "rhythm.counting",
-  "how do i get a nice shake on long notes": "bass.noteLength",
-  "does playing little fast fragments help my speed": "speed.tension",
+  "how should my strumming hand move": "chords.strumAndChange",
+  "want to shred, where do i begin": "jam.soloStart",
   "how do i make stuff up over a backing": "jam.backingTrack",
   // second test set
   "what does it mean to play on the 'and'": "metronome.pocket",
+  "how do i make it feel groovy and sit in the groove with the drummer": "bass.drums",
+  "strings ring out when they shouldnt, noisy playing": "bass.muting",
   "how can i play a song without the sheet or tab in front of me": "songs.byEar",
-  "should my bass lines be staccato or ringing": "bass.rootNotes",
-  "am i too old or not gifted enough to get good": "mind.comparing",
 };
 
 /** The wrong entries shown at the floor that are not judged in `WRONG_JUDGED`, and every `mind.*` shown for a question about playing. */
@@ -246,20 +254,32 @@ describe("the floor, fitted on fixtures/en.json", () => {
   it.runIf(REPORT)("candidate floors with a margin (ADVICE_REPORT=1)", () => {
     const tune = points(ADVICE_ASK_WEIGHT);
     const test = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST);
-    const both = { held: [...tune.held, ...test.held], none: [...tune.none, ...test.none] };
-    const nearest = [...both.none].sort((a, b) => b.score - a.score).slice(0, 6);
+    const test3 = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST3);
+    const test4 = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST4);
+    // adv7: every development set's near misses, en-4's judged four left out (they are over any floor).
+    const judged = new Set(EN4_THROUGH_JUDGED.map((s) => s.split(" → ")[0]));
+    const none = [...tune.none, ...test.none, ...test3.none, ...test4.none.filter((p) => !judged.has(p.q))];
+    // Nearest to the floor's edge in either quadrant: the highest strength among those over 4 and the highest score.
+    const nearest = [...none].sort((a, b) => b.score * b.strength - a.score * a.strength).slice(0, 8);
     for (const p of nearest) console.log(`[advice-report] NEAREST ${p.score.toFixed(2)}/${p.strength.toFixed(3)} ${p.id} :: ${p.q}`);
     for (const floor of [
-      [{ score: 6.0, strength: 0.23 }, { score: 3.3, strength: 0.34 }],
-      [{ score: 6.5, strength: 0.25 }, { score: 3.5, strength: 0.36 }],
-      [{ score: 7.0, strength: 0.25 }, { score: 4.0, strength: 0.36 }],
-      [{ score: 6.5, strength: 0.25 }, { score: 4.0, strength: 0.4 }],
       [{ score: 7.0, strength: 0.22 }, { score: 4.5, strength: 0.36 }],
+      [{ score: 7.0, strength: 0.22 }, { score: 4.5, strength: 0.38 }],
+      [{ score: 7.0, strength: 0.22 }, { score: 4.5, strength: 0.4 }],
+      [{ score: 7.0, strength: 0.22 }, { score: 4.0, strength: 0.4 }],
+      [{ score: 7.0, strength: 0.22 }, { score: 3.5, strength: 0.4 }],
+      [{ score: 7.0, strength: 0.22 }, { score: 3.5, strength: 0.45 }],
+      [{ score: 7.5, strength: 0.22 }, { score: 4.5, strength: 0.38 }],
+      [{ score: 7.0, strength: 0.24 }, { score: 4.5, strength: 0.38 }],
+      [{ score: 7.0, strength: 0.2 }, { score: 4.5, strength: 0.38 }],
+      [{ score: 8.0, strength: 0.2 }, { score: 4.5, strength: 0.38 }],
+      [{ score: 6.5, strength: 0.24 }, { score: 4.0, strength: 0.4 }],
+      [{ score: 7.5, strength: 0.24 }, { score: 5.0, strength: 0.38 }],
     ] as SearchFloor[]) {
-      const a = counts(tune, floor);
-      const b = counts(test, floor);
+      const [a, b, c] = [counts(tune, floor), counts(test, floor), counts(test3, floor)];
+      const through = none.filter((p) => over(p, floor)).length;
       console.log(
-        `[advice-report] CAND ${floor.map((x) => `${x.score}/${x.strength}`).join(" or ")}: tune ${a.first} wrong ${a.wrong} through ${a.through}; test ${b.first} wrong ${b.wrong} through ${b.through}`,
+        `[advice-report] CAND ${floor.map((x) => `${x.score}/${x.strength}`).join(" or ")}: tune ${a.first} wrong ${a.wrong}; test ${b.first} wrong ${b.wrong}; test3 ${c.first} wrong ${c.wrong}; dev near misses through ${through}`,
       );
     }
   });
@@ -303,6 +323,12 @@ describe("the guard's narrowed patterns, both sides (adv6, review R3)", () => {
     "how do I get faster at chord changes",
     "how do I switch to playing eighth notes",
     "how do I change between chords faster",
+    // adv7's guard additions, the other side.
+    "what should i play over a backing",
+    "how do I hold the pick",
+    "string skipping breaks my flow",
+    "how do I loop a hard part to practise it",
+    "how do I speed up my chord changes",
   ];
   for (const q of ADVICE) it(`"${q}" reaches the ranking`, () => expect(adviceRefuses(q)).toBe(false));
   const REFUSED = [
@@ -339,6 +365,17 @@ describe("the guard's narrowed patterns, both sides (adv6, review R3)", () => {
     "what notes are in a g7 chord",
     "notes in a cmaj7",
     "what notes are in the blues scale",
+    // adv7, from the development sets' near misses (en-4 and en.json).
+    "loop the chorus",
+    "what fits over an E minor chord",
+    "what scale works over a g7",
+    "my high e string just snapped",
+    "I broke a string",
+    "am i speeding up during this exercise",
+    "how do I sit with a guitar",
+    "what is good posture for bass",
+    "my low e sounds wrong next to the other strings",
+    "my guitar sounds off against the track",
   ];
   for (const q of REFUSED) it(`"${q}" is refused`, () => expect(adviceRefuses(q)).toBe(true));
 });
@@ -440,6 +477,13 @@ describe("near misses and real phrasings, through adviceFor (switch on)", () => 
       ["how do I play with a backing track", "jam.backingTrack"],
       ["how do I palm mute", "picking.palmMute"],
     ];
+    if (REPORT) {
+      const index = buildAdviceIndex(FILE, "en");
+      for (const [q, id] of PHRASINGS) {
+        const hit = rankAdvice(q, index, null)[0];
+        console.log(`[advice-report] PHRASING ${hit?.score.toFixed(2)}/${hit?.strength.toFixed(3)} ${hit?.id} (want ${id}) :: ${q}`);
+      }
+    }
     const wrong = PHRASINGS.filter(([q, id]) => !id.split("|").includes(adviceFor(q, "en")?.id ?? "none")).map(
       ([q, id]) => `${q} → ${adviceFor(q, "en")?.id ?? "none"} (want ${id})`,
     );

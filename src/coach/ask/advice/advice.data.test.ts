@@ -65,9 +65,10 @@ const HURT = /\bhurts?\b|\bpain\b/i;
 const QUALIFIED = /see someone qualified/i;
 
 describe("the advice set's ids and entries", () => {
-  it("has between sixty and eighty entries, ids unique and shaped topic.name", () => {
+  it("has between sixty and ninety entries, ids unique and shaped topic.name", () => {
     expect(IDS.length).toBeGreaterThanOrEqual(60);
-    expect(IDS.length).toBeLessThanOrEqual(80);
+    // adv7: eighty-three (seven English-only entries added).
+    expect(IDS.length).toBeLessThanOrEqual(90);
     expect(new Set(IDS).size).toBe(IDS.length);
     for (const id of IDS) expect(id, id).toMatch(/^[a-z]+\.[a-z][A-Za-z]+$/);
   });

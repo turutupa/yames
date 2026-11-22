@@ -44,10 +44,16 @@ export const ADVICE_ANSWER_WEIGHT = 0;
  * moved away from the nearest near misses ("my low E keeps going sharp"
  * 6.42/0.213, "how do I record my screen" 5.98/0.335) to a margin, at the cost
  * of one question on the test set (`plans/coach/progress/adv4.md`).
+ * adv7: refitted on all four development sets' near misses (en.json to
+ * en-4.json); the second way's strength raised from 0.36 to 0.40, away from
+ * "how do I record my screen" (6.37/0.349), and its score lowered from 4.5
+ * to 3.5, halfway to "what time is it" (2.57/0.798), so a short question
+ * whose words are all an entry's ("how do I get faster", 4.39/0.793) passes
+ * (`plans/coach/progress/adv7.md`).
  */
 export const ADVICE_FLOOR: SearchFloor = [
   { score: 7.0, strength: 0.22 },
-  { score: 4.5, strength: 0.36 },
+  { score: 3.5, strength: 0.4 },
 ];
 
 /**
@@ -117,7 +123,7 @@ export const ADVICE_SYNONYMS: Readonly<Record<string, string>> = {
 };
 
 /** Whether the lookup folds `ADVICE_SYNONYMS` (adv7's measured choice; the report's grid compares both). */
-export const ADVICE_FOLD = false;
+export const ADVICE_FOLD = true;
 
 /** The lookup's terms: `search.ts`'s `tokenize`, then, in English, `ADVICE_SYNONYMS`. */
 export function adviceTokens(text: string, lng: string, asDocument = false, fold = ADVICE_FOLD): string[] {
@@ -291,6 +297,9 @@ const TUNING_SYMPTOM: readonly RegExp[] = [
   `${NO_TECHNIQUE}.*\\b(${STRONG}|everything|chords?|notes?)( \\w+){0,2} (sounds?|sound|sounding|is|are|go|goes|gets?|get|play|plays)( \\w+)? (${SHARP_FLAT}|sour\\b).*\\b(up the neck|higher up|high up|higher frets?|at the (12th|twelfth) fret)\\b`,
   // en-4's class (adv6): a string or everything, a verb, sharp or flat ("the b string to stop sounding sharp").
   `${NO_TECHNIQUE}.*\\b(strings?|everything)( \\w+){0,2} (sounds?|sound|sounding|is|are|seems?|goes|go|going|gets?|getting|keeps?)( \\w+){0,2} ${SHARP_FLAT}`,
+  // adv7 (en-4, now a development set; review adv6's "sounds off against the track"): a string or the
+  // instrument sounding wrong or off beside the other strings, the track or another instrument.
+  `${NO_TECHNIQUE}.*\\b(${STRONG}|everything|it)( \\w+){0,2} (sounds?|sound|sounding|is|are|seems?) (\\w+ )?(wrong|off|weird|odd|sour|out)( \\w+)? (next to|against|compared to|compared with|beside|with) (the |my |a )?(other strings?|rest|track|backing|backing track|recording|song|piano|keyboard|other guitar|guitar|bass)\\b`,
 ].map((s) => new RegExp(s));
 
 export function tuningSymptom(text: string): boolean {
@@ -313,7 +322,11 @@ const NOT_ADVICE: readonly RegExp[] = [
   // "needs setting up".
   /\bsetups?\b|\bset (my|the|this|that|your|a) (\w+ )?(guitar|bass|instrument|strat|tele|les paul|p bass|j bass) up\b|\b(need|needs|needed|needing) (\w+ )?setting up\b|\bsetting up (my|the|this|a) (\w+ )?(guitar|bass|instrument)\b/,
   /\b(action|string height|truss|relief|saddle|nut|intonation|luthier|refret|fret (level|dress|job)|restring|re string|(change|changing|replace|replacing) (my |the )?strings|new strings|gauges?|pickup height|jack|pots|solder\w*|wiring|crackl\w*)\b/,
+  // adv7 (en-4, now a development set): a broken string is repair ("my high e string just snapped").
+  /\b(strings?) (\w+ )?(just )?(snapped|broke|busted)\b|\b(snapped|broke|broken|busted) (a |my |the )?(\w+ )?strings?\b/,
   // The body (pain itself is `asksAboutPain`'s).
+  // adv7: posture, how to sit with or hold the instrument ("how do I sit with a guitar").
+  /\b(posture|how (do|should|can) i (sit|stand)( with| holding)?|how (do|should|can) i hold) (a |an |the |my )?(guitar|bass|instrument)\b|\bposture\b/,
   /\b(stretches|exercises?) (should i do |to do )?(for|before) (my )?(hands?|wrists?|fingers|arms?|forearms?)\b/,
   /\b(hands?|wrists?|fingers|fingertips|arms?|forearms?|thumbs?|shoulders?|back) (are |is |feel |feels |get |gets )?(sore|aching|ache|aches|numb|tingl\w*|cramp\w*|swollen)\b/,
   /\b(sore|aching|numb) (hands?|wrists?|fingers|fingertips|arms?|thumbs?|shoulders?)\b/,
@@ -334,7 +347,7 @@ const NOT_ADVICE: readonly RegExp[] = [
   // adv6, after en-4's one measurement (the class: whether the player is getting faster, cleaner,
   // worse...; what Progress measures): "am I getting faster this month".
   /^(am|have) i (\w+ )?(getting|got|gotten|becoming|become) (any )?(better|faster|cleaner|tighter|steadier|smoother|quicker|worse|slower|more accurate)\b/,
-  /^(am|was|did|were) i (\w+ )?(rushing|dragging|rush|drag|rushed|dragged|improving|getting better|ahead|behind|early|late|on time|in time|on the beat|off the beat|in the pocket)\b/,
+  /^(am|was|did|were) i (\w+ )?(speeding up|slowing down|sped up|slowed down|rushing|dragging|rush|drag|rushed|dragged|improving|getting better|ahead|behind|early|late|on time|in time|on the beat|off the beat|in the pocket)\b/,
   // A command to the app, not a question about playing.
   // A verb first and something of the app's after it; a bare keyword ask ("mute unused strings") is not one.
   /^(please )?(turn|switch) .*\b(on|off|up|down)$/,
@@ -344,12 +357,16 @@ const NOT_ADVICE: readonly RegExp[] = [
   // A bare command: verb, object, nothing more ("record a take"; "record a take and listen back" is a question).
   /^(please )?(record|start|stop|play|begin|end|restart|redo|repeat) (a |the |my |this |that |another |the next |next )?(take|metronome|click|session|exercise|drill|song|jam|loop|recording|step|count ?in)( now| please| again)?$/,
   /^(slower|faster|louder|quieter|next|back|undo)$/,
+  // adv7 (en-4, now a development set): a bare command on a part of a song ("loop the chorus").
+  /^(please )?(loop|repeat|play|skip|restart|replay|start) (the |this |that |my )?(next |last |first |second )?(chorus|verse|intro|outro|bridge|solo|riff|section|part|ending)( again| please| now)?$/,
   // adv6, after en-4's one measurement (the class: "switch / change / go to <a setting>", a command):
   // "switch to eighth note subdivisions".
   /^(please )?(switch|change|go|set it|put it) (it )?(back )?(over )?to (\w+ ){0,3}(subdivisions?|eighths?|sixteenths?|triplets?|quarters?|notes|count ?in|tempo|bpm|bars?|click|metronome|beats?|meter|time signature|accent\w*|sound|voice|mode|view)\b/,
   // Theory the app works out, or a fact to look up.
   // "Notes in / of" only of a key, chord or scale (adv6, review R3: "the notes of the fretboard" is `reading.neck`'s).
   /\b(what|which) key\b|\bkey of [a-g]\b|\b(what|which) chord is (this|that|it)\b|\bchords (are )?(in|of) (the key|[a-g])\b/,
+  // adv7: what scale or notes fit over a named chord or key is a fact to look up ("what fits over an E minor chord").
+  /\bwhat (scales?|notes?|fits|works|goes|sounds good|should i play|do i play|to play|can i play)\b.*\bover (a |an |the )?[a-g]( sharp| flat)?( ?(major|minor|maj\w*|min\w*|m|dim|aug|sus\w*|m?\d+)( chord| key)?| chord| key|$)/,
   // Review adv6 LOW 4: a chord symbol counts ("e7", "am", "f m" for F#m, "cmaj7", "g7 chord"), and "the blues scale".
   /\bnotes (are )?(in|of) (a |an |the |this |that )?([a-g]( sharp| flat)? (major|minor|chord|scale|pentatonic|triad|blues|key|mode|dorian|mixolydian)\b|[a-g]( sharp| flat)?$|[a-g]( sharp| flat)?( ?(m|maj|min|dim|aug|sus|add)\d*|\d+)( chord| scale| arpeggio)?\b|(key|chord|chords|scale|scales|major|minor|pentatonic|triad|triads|arpeggio|mode|blues)\b)/,
 ];
