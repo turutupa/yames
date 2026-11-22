@@ -41,10 +41,42 @@ not offered; a plateau rest that ends on a day; **a delivery by 18:30 PT**; the 
   full layout suite 1,611 passed (11.5 minutes on the DGX); RTX tsc, vitest 54,104, build, the ten
   touched specs 193 passed, rust-lib 1,322 at 43433822 (the same Rust).
 
+**13:30, after the delivery:** the relay merged delivery 4 into `revamp` (555e5dfee9) and built the
+APK `Yames_1.3.0-beta.17_arm64_555e5dfee9.apk` (named in TEST-TOMORROW.md at `coach` 822264ab).
+`coach-advp` (42a6a650) is merged into `coach`: the probe's `--advice-check` mode (read: MERGE,
+numbers trustworthy; its finding 1 fixed: a row that measured nothing exits 2), the DGX rows, and
+**tonight's RTX scripts and runbook: `plans/coach/progress/rtxh.md`** (start commands in order,
+all on the lock `coach-rtx`; about 2.5 to 3 h in all; do not run `installer-rtx.sh` beside a probe
+row):
+1. `bash plans/coach/tools/rtx/rtxh-b2d.sh`, then after `job wait coach-rtxh-b2d-eval-r2`:
+   `bash plans/coach/tools/rtx/rtxh-b2d.sh score r2` (PASS: `VERDICT PASS vk-b2d-r2: en, de, fr,
+   zh-CN at the gate in the chain on Vulkan`);
+2. `bash plans/coach/tools/rtx/rtxh-probe.sh coach` (rows baseline, `router-load`, `router`,
+   `std-load`; read with `--summary` and `--rows`);
+3. `bash plans/coach/tools/rtx/rtxh-m2.sh coach` (needs run 2's binary; M2 fails on any timeout or
+   a max of 2 s or more in the 250 ms or burst rows, or a cold second check of 1 s or more);
+4. `bash plans/coach/tools/rtx/gates-rtx.sh coach --no-node --shards 4` (about 80 minutes).
+Not verified before a real run: the new `rtxh-probe.ps1`, the Vulkan build at the head (ninja),
+whether the 8B is on the PC, the pulls' times.
+
+**Running at 13:30: adv12** (`~/yames-coach-adv`, `coach-adv` from ce1cc2cf): the triage entry
+(`fretting.handsOrInstrument`, "Whether a buzz or dead note is the hands or instrument"; its text
+read and approved by the orchestrator: `/tmp/coach-orch/s12/adv12-entry.md`), the symptom route
+(`isSymptomQuestion` → triage; `SYMPTOM_ROUTE` "triage" / "off"), read once
+(`adv12-review.md`: MERGE AFTER 1 to 4: the sound vocabulary is a closed list and about 30 of 40
+rewordings still reached the ranking). **The orchestrator's addition after that read: a gate on
+the DESTINATION**: entries tagged `symptomProne` (those a faulty instrument can be mistaken for)
+are shown only for a close restatement of their own asks; anything else that lands on one gets
+the triage card. Then a second read (`adv12-code2` → `adv12-review2.md`), the freeze, and two
+fresh sets `en-13`, `en-14` (60 symptom or fault questions each, 20 everyday, 40 technique),
+each measured once; `adv12-done` says CLEAN / NOT CLEAN per set and model. The specificity cost
+of the word route alone on the development sets: 26 right-firsts go to the triage card (mostly
+"Why a string in a chord does not ring" and "How to make a barre chord sound clean"). A variant
+to put to the relay with numbers once the sets are in: the triage lines first, then the specific
+entry under them (wins the 26 back, and no card is shown without the conditional).
+
 **Open after the delivery, in this order:**
-1. **`coach-advp` (ccad0bce)**: the probe's `--advice-check` mode, `probe-advp.sh`, the results
-   (`evals/coach/results/2026-11-22-advice-check-probe.md`): hard gates 0 in all 12 rows. Not in
-   delivery 4. A light read of `advp-review.diff` (the probe binary only), then merge, `test:rust`.
+1. (done at 13:25) `coach-advp` merged; `coach-s12-g3-rust` is the Rust suite on that head.
 2. **The triage entry, on a branch, dark** (the relay's call of 12:50, the owner is being told; if
    they object the branch is dropped): one authored entry for symptom questions ("a buzz, a dead
    note, short sustain, a note that chokes or will not ring: the hands or the instrument?"), every
