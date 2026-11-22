@@ -171,8 +171,14 @@ def _burst(rng: np.random.Generator, n: int, cutoff_hz: float) -> np.ndarray:
     return x / peak
 
 
-def render_strings(notes: Sequence[Note], seconds: float, seed: int = 1, timbre: Optional[Timbre] = None) -> np.ndarray:
-    """The dry sum of the six strings, mono, float64."""
+def render_strings(notes: Sequence[Note], seconds: float, seed: int = 1, timbre: Optional[Timbre] = None, rev: int = 2) -> np.ndarray:
+    """The dry sum of the six strings, mono, float64.
+
+    `rev` (card #140): 1 is the synth every set before synth-v3 was rendered with: a note written as the START of a
+    slide whose string still rings took the legato branch (its own `slide` mark counted) and sounded like a
+    hammer-on, while its label says picked. 2 picks it. In 2 such a note still draws rev 1's random numbers from the
+    Take's generator (and drops them) and takes its pick's noise from its own, so every other note is unchanged.
+    """
     rng = np.random.default_rng(seed)
     tb = timbre or Timbre()
     n = int(seconds * SR)
@@ -249,8 +255,20 @@ def render_strings(notes: Sequence[Note], seconds: float, seed: int = 1, timbre:
             # --- how the note starts
             period = max(2, int(round(SR / f_note)))
             previous_sounding = k > 0 and (mine[k - 1].ring or mine[k - 1].t + mine[k - 1].dur >= note.t - 0.03)
-            legato = bool(tech & {"hammer", "pull", "tap", "slide"}) and previous_sounding
+            finger = bool(tech & {"hammer", "pull", "tap"})
+            slide_start = not finger and "slide" in tech and note.slide_from is None and previous_sounding
+            legato = bool(tech & {"hammer", "pull", "tap", "slide"}) and previous_sounding and not (rev >= 2 and slide_start)
             from_nowhere = bool(tech & {"hammer", "tap"}) and not previous_sounding
+            take_rng = rng
+            if rev >= 2 and slide_start:
+                # rev 1's draws for this note (the hammer-on branch), dropped; the pick's noise from its own generator
+                if tb.finger_cut > 0:
+                    _dark_burst(rng, min(int(0.006 * SR), i_next - i0), tb.finger_cut)
+                    _dark_burst(rng, min(period, i_next - i0), tb.finger_drive_cut)
+                else:
+                    _burst(rng, min(int(0.004 * SR), i_next - i0), 900.0)
+                    _burst(rng, min(period, i_next - i0), 1800.0)
+                rng = np.random.default_rng([seed, 140, s, k])
             if legato and "slide" in tech and note.slide_from is not None:
                 # the string keeps sounding; a little friction, a little loss
                 m = min(i_next - i0, int(note.slide_ms / 1000.0 * SR))
@@ -301,5 +319,6 @@ def render_strings(notes: Sequence[Note], seconds: float, seed: int = 1, timbre:
                 gain[i0:i0 + 1] = 0.0  # the pick stops the string for an instant
                 c = min(int(0.002 * SR), n - i0)
                 click[i0:i0 + c] += tb.click * note.vel * rng.uniform(-1, 1, c) * np.linspace(1.0, 0.0, c)
+            rng = take_rng
         mix += _string_loop(f0, exc, gain, lp, SR)
     return mix + click

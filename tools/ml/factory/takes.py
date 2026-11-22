@@ -11,6 +11,7 @@ from __future__ import annotations
 import glob
 import json
 import math
+import os
 import pathlib
 from typing import Dict, List
 
@@ -19,7 +20,7 @@ import numpy as np
 from . import synth as gs
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
-PACKS = REPO / "src/paths/packs"
+PACKS = pathlib.Path(os.environ["YAMES_PACKS"]) if os.environ.get("YAMES_PACKS") else REPO / "src/paths/packs"  # YAMES_PACKS: an older set's packs (card #140)
 LEAD_S = 1.0
 MAX_TAKE_S = 20.0
 TUNING = gs.STANDARD_TUNING

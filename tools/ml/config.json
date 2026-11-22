@@ -1,7 +1,9 @@
 {
  "seed": 20261119,
  "sets": {
-  "synth-v1": {"make": "tools.ml.factory.render --name synth-v1 --jobs 16", "seed": 20261119},
+  "synth-v1": {"make": "YAMES_PACKS=<packs at eb1a5e7128> tools.ml.factory.render --name synth-v1 --jobs 16 --synth-rev 1", "seed": 20261119},
+  "synth-v3": {"make": "YAMES_PACKS=<packs at eb1a5e7128> tools.ml.factory.render --name synth-v3 --jobs 12 --synth-rev 2", "seed": 20261119},
+  "synth-lg-v3": {"make": "tools.ml.factory.render --name synth-lg-v3 --seed 20261121 --variants 3 --drills 1200 --legato --soft-finger --jobs 12 --synth-rev 2", "seed": 20261121},
   "guitarset-v1": {"make": "tools.ml.factory.real --set guitarset --jobs 6", "seed": 20261119},
   "techs-v1": {"make": "tools.ml.factory.real --set techs --jobs 6", "seed": 20261119},
   "egipt-v1": {"make": "tools.ml.factory.real --set egipt --jobs 6", "seed": 20261119}

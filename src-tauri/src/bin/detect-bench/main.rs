@@ -40,7 +40,9 @@ usage:
                    [--check] [--update-baseline] [--baseline <file>] [--allow-other-tech-model]
                    [--tech-shift-ms <ms> | <chain>=<ms>,..]   (an experiment: the technique window moved)
                    [--dump-tech <file.jsonl>]   (a diagnosis: each legato/picked note's technique window, as cut)
+                   [--dump-verdicts <file.jsonl>]   (a diagnosis: each note's raw verifier evidence, card #141)
                    [--bench-finger soft]   (an experiment: the synth's hammer-ons and pull-offs with a fingertip's attack)
+                   [--bench-synth 1|2]   (the synth's version; 2 picks a slide's start note, MEASURE.md)
   detect-bench replay <audio> [--job <sidecar.json>] [--out <dir>] [--no-model]
   detect-bench render <out-dir> [--fast | --full] [--chains a,b,..] [--only <substr>]
   detect-bench cost [--seconds N] [--runtime tract|ort]
@@ -146,6 +148,13 @@ fn audio_of(case: &Case) -> Result<(Vec<f32>, u32), String> {
 fn collect_cases(args: &mut Args) -> Result<(Vec<Case>, String, Vec<String>), String> {
     let full = args.flag("--full");
     let _ = args.flag("--fast");
+    // the bench synth's version (card #140): every subcommand that renders Takes takes it
+    match args.value("--bench-synth").as_deref() {
+        None => {}
+        Some("1") => synth::BENCH_SYNTH.store(1, Ordering::Relaxed),
+        Some("2") => synth::BENCH_SYNTH.store(2, Ordering::Relaxed),
+        Some(v) => return Err(format!("--bench-synth {v}: 1 or 2")),
+    }
     let chains: Vec<String> = match args.value("--chains") {
         Some(c) => c.split(',').map(|s| s.to_string()).collect(),
         None => synth::CHAINS.iter().map(|s| s.to_string()).collect(),
@@ -174,6 +183,44 @@ fn collect_cases(args: &mut Args) -> Result<(Vec<Case>, String, Vec<String>), St
         }
     }
     Ok((cases, mode_name, seen))
+}
+
+fn dump_verdict_rows(w: &Mutex<std::io::BufWriter<std::fs::File>>, rows: &[eval::Row], out: &harness::Outcome, a: &yames_lib::detect::Analysis) {
+    use std::io::Write;
+    let by_id: BTreeMap<u32, &yames_lib::detect::verifier::Verdict> = out.verdicts.iter().map(|v| (v.note_id, v)).collect();
+    let lag = out.verifier.lag_ms / 1000.0;
+    let ev = &a.evidence;
+    // the verifier's scale, as `verifier::pick_attacks` makes it: the median of the strongest local peaks (7-wide),
+    // as many as half the written onsets, at least 4
+    let scale = {
+        let f = &ev.flux;
+        let mut peaks: Vec<f32> = (0..f.len()).filter(|&i| f[i] > 0.0 && f[i.saturating_sub(3)..(i + 4).min(f.len())].iter().all(|x| *x <= f[i])).map(|i| f[i]).collect();
+        peaks.sort_by(|a, b| b.total_cmp(a));
+        let onsets: std::collections::BTreeSet<i64> = out.verifier.notes.iter().map(|n| (n.onset_id as i64) << 20 | n.pass as i64).collect();
+        let top = &peaks[..peaks.len().min((onsets.len() / 2).max(4))];
+        let m = top.len();
+        if m == 0 { 1.0 } else if m % 2 == 1 { top[m / 2] } else { 0.5 * (top[m / 2 - 1] + top[m / 2]) }
+    } + 1e-9;
+    let mut lines = Vec::new();
+    for r in rows {
+        let Some(v) = by_id.get(&r.note_id) else { continue };
+        // the strongest flux peak within 30 ms of the true attack (as the audio has it), raw and against the
+        // Take's typical pick (the verifier's scale is not kept: the ratio to the Take's 90th-percentile peak)
+        let peak_near = r.t_played.map(|t| {
+            let (i0, i1) = (((t - 0.03) / ev.flux_dt).floor().max(0.0) as usize, (((t + 0.03) / ev.flux_dt).ceil() as usize).min(ev.flux.len()));
+            ev.flux[i0.min(i1)..i1].iter().cloned().fold(0.0f32, f32::max)
+        });
+        lines.push(json!({
+            "take": r.take, "category": r.category, "style": r.style, "chain": r.chain, "kind": r.kind, "fault": r.fault,
+            "present": r.present, "noteId": r.note_id, "tWritten": r.t_written, "tPlayed": r.t_played, "onset": r.onset,
+            "heard": v.heard, "how": v.how, "act": v.act, "pre": v.pre, "rise": v.rise, "attack": v.attack, "alt": v.alt_midi,
+            "vt": v.t, "lag": lag, "fluxNear": peak_near.map(|p| p / scale),
+        }).to_string());
+    }
+    let mut w = w.lock().unwrap();
+    for l in lines {
+        let _ = writeln!(w, "{l}");
+    }
 }
 
 fn dump_tech_rows(w: &Mutex<std::io::BufWriter<std::fs::File>>, rows: &[eval::Row], audio: &[f32]) {
@@ -230,6 +277,16 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
     let dump_tech: Option<Mutex<std::io::BufWriter<std::fs::File>>> = match args.value("--dump-tech") {
         None => None,
         Some(p) => Some(Mutex::new(std::io::BufWriter::new(std::fs::File::create(&p).map_err(|e| format!("{p}: {e}"))?))),
+    };
+    // A diagnosis (card #141): every note's raw verifier verdict (act, pre,
+    // rise, attack, how) next to its truth, and the strongest flux peak near
+    // the true attack whatever its strength.
+    let dump_verdicts: Option<Mutex<std::io::BufWriter<std::fs::File>>> = match args.value("--dump-verdicts") {
+        None => None,
+        Some(p) => {
+            harness::KEEP_VERDICTS.store(true, Ordering::Relaxed);
+            Some(Mutex::new(std::io::BufWriter::new(std::fs::File::create(&p).map_err(|e| format!("{p}: {e}"))?)))
+        }
     };
     let no_model = args.flag("--no-model");
     let jobs: usize = args.value("--jobs").and_then(|v| v.parse().ok()).unwrap_or_else(|| (std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4) / 2).clamp(1, 8));
@@ -291,6 +348,9 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
                     if let (Some(w), Some(a)) = (&dump_tech, &out.analysis) {
                         dump_tech_rows(w, &rows, &a.audio);
                     }
+                    if let (Some(w), Some(a)) = (&dump_verdicts, &out.analysis) {
+                        dump_verdict_rows(w, &rows, &out, a);
+                    }
                     let mut r = results.lock().unwrap();
                     r.push((i, rows, take));
                     if r.len() % 50 == 0 {
@@ -322,6 +382,7 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
         // a shifted window is not the model's own measurement: never compared as it
         "techniqueModel": eval::describe_technique_model(yames_lib::detect::technique::asked().as_deref(), yames_lib::detect::technique::loaded_bytes())
             + &tech_shift_arg.as_ref().map(|v| format!(" (window shifted {v} ms)")).unwrap_or_default(),
+        "benchSynth": synth::bench_synth(),
         "benchFinger": if synth::SOFT_FINGER.load(std::sync::atomic::Ordering::Relaxed) { "soft" } else { "synth" },
         "techniqueRanTakes": takes.iter().filter(|t| t.technique_ran).count(),
         "techniqueFailedNotes": takes.iter().map(|t| t.technique_failed as u64).sum::<u64>(),
@@ -344,7 +405,9 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
     }
     eprintln!("{} Takes, {} notes in {:.0} s -> {}", takes.len(), rows.len(), started.elapsed().as_secs_f64(), out_dir.display());
 
-    let baseline_path = baseline_arg.unwrap_or_else(|| repo_root().join("plans/detection/baselines").join(format!("{mode_name}{}.json", if has_model { "" } else { "-no-model" })));
+    // each bench synth version has its own baselines: v1 `fast.json`, v2 `fast-synth2.json`
+    let synth_suffix = if mode_name != "recordings" && synth::bench_synth() >= 2 { format!("-synth{}", synth::bench_synth()) } else { String::new() };
+    let baseline_path = baseline_arg.unwrap_or_else(|| repo_root().join("plans/detection/baselines").join(format!("{mode_name}{synth_suffix}{}.json", if has_model { "" } else { "-no-model" })));
     if update {
         let base = eval::Baseline { about: about.clone(), metrics: metrics.clone(), verifier_times: eval::verifier_times(&rows) };
         if let Some(parent) = baseline_path.parent() {
@@ -372,6 +435,11 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
     if check {
         let raw = std::fs::read_to_string(&baseline_path).map_err(|e| format!("{}: {e} (run with --update-baseline to make one)", baseline_path.display()))?;
         let base: eval::Baseline = serde_json::from_str(&raw).map_err(|e| format!("{}: {e}", baseline_path.display()))?;
+        // a baseline rendered by another synth version is other audio: never compared
+        let (now_synth, base_synth) = (eval::bench_synth_of(&about), eval::bench_synth_of(&base.about));
+        if mode_name != "recordings" && now_synth != base_synth {
+            return Err(format!("{}: made with bench synth {base_synth}, this run is {now_synth} (pass --bench-synth {base_synth}, or the other version's baseline)", baseline_path.display()));
+        }
         // timing over the notes both models confirm, when the baseline kept them
         let paired = (!base.verifier_times.is_empty()).then(|| eval::paired_scatter(&rows, &base.verifier_times));
         let outcome = eval::check(&metrics, &about, &base, paired.as_ref(), allow_other_tech_model);

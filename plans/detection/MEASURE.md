@@ -164,6 +164,29 @@ not counted as compared when skipped. The check fails when the run's model is on
 baseline's (pass `--allow-other-tech-model` to skip its cells instead), ran on fewer Takes than the baseline's, or
 failed on any note.
 
+### Bench synth versions
+
+The synthetic Takes' audio has a version, `run --bench-synth 1|2` (also `render` and `parity`), recorded in `about.benchSynth`
+(absent means 1). Each version has its own baselines: 1 is `fast.json` / `fast-no-model.json`, 2 is
+`fast-synth2.json` / `fast-synth2-no-model.json`. The check refuses a baseline of the other version (other audio, not
+a regression). **The default is 1** until the change to 2 is reviewed; then 2 becomes the default and 1 stays runnable
+for comparing with older numbers.
+
+| version | what changed | card |
+|---|---|---|
+| 1 | the synth as it was through T1-4 | |
+| 2 | a note written as the START of a slide (its own `slide` mark, no `slide_from`) on a string still ringing was rendered by the legato branch, as a hammer-on, while its truth says picked; 2 picks it. Such a note still draws 1's random numbers (dropped) and its pick's noise comes from its own generator, so every other note of every Take is the same sample (`synth.rs` test `v2_picks_a_slide_start_and_moves_nothing_else`) | #140 |
+
+What 1 to 2 moved (fast, Basic Pitch; only the `slides` Takes' audio changes): 53 gated cells, all in `slides` Takes.
+`good|all|picked|onset_heard` 99.89 to 100% (the two picked notes the live detector missed were these slide starts),
+`good|all|slide_to|verifier_yes` 75 to 86% (n 28; the slid-to note after a real pick), `wrong|all|picked|pitch_right`
+1 to 3 of 196 (a wrong slide start, now picked, read right by the pitch pass), `takes|all|all|spurious_per_min` 0.301
+to 0.290. With T1 (`tech|`): good legato asked 354 to 357, called picked 0 in both; picked caught t1d 22 to 21 of 84,
+t1j 38 to 35 (the slides' played-picked targets now follow a real pick). `plans/ml/results/t1-slide-start.md`.
+
+The training factory has the same fix: `tools/ml/factory/synth.py` `render_strings(rev=...)`, `render --synth-rev`
+(default 2; every set rendered before synth-v3 is rev 1 and reproduces only with `--synth-rev 1`).
+
 Update a baseline in the same commit as the change that moved it, and say in
 the commit message which metrics moved and why. An improvement is not a
 failure, but it is a reason to update: the check prints `better` lines.

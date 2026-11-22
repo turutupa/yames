@@ -651,6 +651,12 @@ pub fn tolerance(key: &str, n: u32) -> f64 {
     }
 }
 
+/// The bench synth version a run or baseline rendered (`about.benchSynth`; 1
+/// when absent: every baseline before card #140).
+pub fn bench_synth_of(about: &serde_json::Value) -> u64 {
+    about.get("benchSynth").and_then(|v| v.as_u64()).unwrap_or(1)
+}
+
 /// The technique classifier a run or baseline measured, as `about` records
 /// it: `off`, or the file's name, size and hash. A baseline from before it
 /// was recorded is `off`.

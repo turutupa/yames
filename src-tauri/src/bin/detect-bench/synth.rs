@@ -167,6 +167,20 @@ fn soft_finger() -> bool {
     SOFT_FINGER.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+/// The bench synth's version (`detect-bench run --bench-synth 1|2`, card #140,
+/// `plans/detection/MEASURE.md`, "Bench synth versions"). 1: a note written as
+/// the START of a slide whose string still rings takes the legato branch (its
+/// own `slide` mark counted) and sounds like a hammer-on, while its truth says
+/// picked. 2: only a note slid TO (`slide_from`) is legato for its slide mark;
+/// the start is picked. In 2 such a note still draws the old branch's random
+/// numbers from the Take's generator (and drops them) and takes its pick's
+/// noise from its own, so every other note of a Take is the sample it was in 1.
+pub static BENCH_SYNTH: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(1);
+
+pub fn bench_synth() -> u8 {
+    BENCH_SYNTH.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// [`burst`] through a 2nd-order low-pass: a fingertip, not a pick.
 fn dark_burst(rng: &mut Rng, n: usize, cutoff: f64) -> Vec<f64> {
     let mut x: Vec<f64> = (0..n).map(|_| rng.uniform(-1.0, 1.0)).collect();
@@ -234,6 +248,11 @@ fn smooth_step(x: f64) -> f64 {
 
 /// The dry sum of the six strings, mono.
 pub fn render_strings(notes: &[Note], seconds: f64, seed: u64) -> Vec<f64> {
+    render_strings_as(notes, seconds, seed, bench_synth())
+}
+
+/// [`render_strings`] as bench synth `version` renders it (`BENCH_SYNTH`).
+pub fn render_strings_as(notes: &[Note], seconds: f64, seed: u64, version: u8) -> Vec<f64> {
     let mut rng = Rng::new(seed);
     let n = (seconds * SRF) as usize;
     let mut mix = vec![0.0; n];
@@ -311,9 +330,27 @@ pub fn render_strings(notes: &[Note], seconds: f64, seed: u64) -> Vec<f64> {
             let period = ((SRF / f_note).round() as usize).max(2);
             let room = i_next - i0;
             let previous_sounding = k > 0 && (mine[k - 1].ring || mine[k - 1].t + mine[k - 1].dur >= note.t - 0.03);
-            let legato_tech = note.has("hammer") || note.has("pull") || note.has("tap") || note.has("slide");
-            let legato = legato_tech && previous_sounding;
+            let finger = note.has("hammer") || note.has("pull") || note.has("tap");
+            let legato_tech = finger || note.has("slide");
+            // v1's slide-start quirk (`BENCH_SYNTH`): what v1 rendered as a hammer-on, v2 picks
+            let slide_start = !finger && note.has("slide") && note.slide_from.is_none() && previous_sounding;
+            let v2_slide_start = slide_start && version >= 2;
+            let legato = legato_tech && previous_sounding && !v2_slide_start;
             let from_nowhere = (note.has("hammer") || note.has("tap")) && !previous_sounding;
+            // v2: the slide-start's own noise, so the Take's generator moves exactly as in v1
+            let mut own_rng;
+            #[allow(unused_mut)]
+            let mut rng: &mut Rng = if v2_slide_start {
+                let soft = soft_finger();
+                let m = ((0.004 * SRF) as usize).min(room);
+                let _ = if soft { dark_burst(&mut rng, m, 250.0) } else { burst(&mut rng, m, 900.0) };
+                let m2 = period.min(room);
+                let _ = if soft { dark_burst(&mut rng, m2, 450.0) } else { burst(&mut rng, m2, 1800.0) };
+                own_rng = Rng::new(seed ^ (0x5EED_0140u64 << 20) ^ ((s as u64) << 40) ^ (k as u64).wrapping_mul(0x9E37_79B9));
+                &mut own_rng
+            } else {
+                &mut rng
+            };
             if legato && note.has("slide") && note.slide_from.is_some() {
                 // the string keeps sounding; a little friction, a little loss
                 let m = room.min((slide_s * SRF) as usize);
@@ -495,4 +532,59 @@ pub fn capture(dry: &[f64], chain: &str, seed: u64) -> Result<Vec<f32>, String> 
     let p = peak(&x);
     let g = if p > 0.9 { 0.9 / p } else { 1.0 };
     Ok(x.iter().map(|v| (v * g) as f32).collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn note(t: f64, string: u8, midi: f64, tech: &[&str], slide_from: Option<f64>) -> Note {
+        Note {
+            t,
+            dur: 0.3,
+            string,
+            midi,
+            tech: tech.iter().map(|x| x.to_string()).collect(),
+            vel: 0.9,
+            legato_strength: 0.45,
+            bend: 0.0,
+            bend_ms: 0.0,
+            release: false,
+            prebend: false,
+            slide_from,
+            slide_ms: 70.0,
+            vibrato_cents: 0.0,
+            ring: false,
+            present: true,
+        }
+    }
+
+    /// Card #140: v2 picks a slide's start note on a ringing string; v1 made it a
+    /// hammer-on. Nothing else in the Take moves, not even on another string.
+    #[test]
+    fn v2_picks_a_slide_start_and_moves_nothing_else() {
+        let notes = vec![
+            note(0.2, 3, 57.0, &[], None),
+            note(0.5, 3, 59.0, &["slide"], None), // starts the slide, string still ringing
+            note(0.8, 3, 62.0, &["slide"], Some(59.0)),
+            note(0.3, 1, 64.0, &[], None),
+            note(1.1, 1, 67.0, &[], None),
+        ];
+        let (a, b) = (render_strings_as(&notes, 1.6, 7, 1), render_strings_as(&notes, 1.6, 7, 2));
+        let i0 = (0.5 * SRF).round() as usize;
+        assert_eq!(a[..i0], b[..i0], "before the slide start: the same samples");
+        assert_ne!(a[i0..i0 + 480], b[i0..i0 + 480], "the slide start itself changes");
+        // the other string alone is the same sample in both versions
+        let other: Vec<Note> = notes.iter().filter(|n| n.string == 1).cloned().collect();
+        let mut with = notes.clone();
+        with.iter_mut().for_each(|n| n.present = n.string == 1);
+        assert_eq!(render_strings_as(&with, 1.6, 7, 1), render_strings_as(&with, 1.6, 7, 2));
+        assert_eq!(other.len(), 2);
+        // v2's slide start is a pick: louder in its first 10 ms than v1's hammer-on
+        let e = |x: &[f64]| x[i0..i0 + 480].iter().map(|v| v * v).sum::<f64>();
+        assert!(e(&b) > e(&a), "v2 {} v1 {}", e(&b), e(&a));
+        // a Take without a slide start renders the same in both
+        let plain = vec![note(0.2, 3, 57.0, &[], None), note(0.5, 3, 59.0, &["hammer"], None), note(0.8, 3, 62.0, &["slide"], Some(59.0))];
+        assert_eq!(render_strings_as(&plain, 1.2, 7, 1), render_strings_as(&plain, 1.2, 7, 2));
+    }
 }
