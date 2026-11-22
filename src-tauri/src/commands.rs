@@ -3562,6 +3562,12 @@ pub async fn delete_models(
         .map_err(|e| format!("delete_models join failed: {e}"))?;
     }
     if let Some(tier) = tier {
+        // The router's Remove while it is not offered: nothing is stopped,
+        // unloaded or removed (review finding 3), as for a tier this build
+        // does not know.
+        if tier == models::ROUTER_TIER {
+            models::refuse_router_unless_offered(models::router_offered())?;
+        }
         // A download of this very tier stops first and keeps nothing; one
         // of the other tier runs on.
         {

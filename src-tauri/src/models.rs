@@ -398,7 +398,26 @@ pub fn router_on_disk_in(dir: &Path, offered: bool, pin: &RouterArtifact) -> Opt
 /// Remove the router's folder: its file, its marker and any paused part.
 /// The player's Remove (`delete_models` with the router's tier).
 pub fn delete_router(app: &AppHandle) -> Result<(), String> {
-    delete_router_in(&models_dir(app)?.join(ROUTER_TIER))
+    delete_router_when(router_offered(), &models_dir(app)?.join(ROUTER_TIER))
+}
+
+/// Refused while the router is not offered (review finding 3), as the stock
+/// path refuses a tier it does not know: Remove (`delete_models` tier
+/// "router") and Discard (`discard_partial` "router") then do nothing and
+/// say so. "Remove models" with no tier removes the whole models folder, the
+/// router's included, as before.
+pub fn refuse_router_unless_offered(offered: bool) -> Result<(), String> {
+    if offered {
+        Ok(())
+    } else {
+        Err("the router is not offered by this build".to_string())
+    }
+}
+
+/// `delete_router`, pure: whether the router is offered is a parameter.
+fn delete_router_when(offered: bool, dir: &Path) -> Result<(), String> {
+    refuse_router_unless_offered(offered)?;
+    delete_router_in(dir)
 }
 
 fn delete_router_in(dir: &Path) -> Result<(), String> {
@@ -1330,12 +1349,19 @@ pub fn discard_partial(app: &AppHandle, tier: &str, url: &str, asked_at: u64) ->
         // The router's part lives in `models/router/`: `discard_partial_in`
         // with the models folder as the root removes it there (and looks for
         // none in the models folder itself, where none is ever written).
-        return discard_if_current(&models_dir(app)?, ROUTER_TIER, url, asked_at);
+        return discard_router_when(router_offered(), &models_dir(app)?, url, asked_at);
     }
     if !is_brain_tier(tier) {
         return Err(format!("unknown brain tier {tier:?}"));
     }
     discard_if_current(&models_dir(app)?.join("brain"), tier, url, asked_at)
+}
+
+/// The router's Discard, pure in whether it is offered: refused while it
+/// is not (`refuse_router_unless_offered`), nothing touched.
+fn discard_router_when(offered: bool, models: &Path, url: &str, asked_at: u64) -> Result<bool, String> {
+    refuse_router_unless_offered(offered)?;
+    discard_if_current(models, ROUTER_TIER, url, asked_at)
 }
 
 fn discard_partial_in(brain_root: &Path, tier: &str, url: &str) -> Result<(), String> {
@@ -4706,6 +4732,33 @@ mod brain_store_tests {
         for c in [&router, &stock, &router2] {
             drop(TransferEnd(c.life.clone()));
         }
+    }
+
+    /// c3d3g-rs, review finding 3: the router's Remove and Discard do
+    /// nothing while it is not offered; offered, they work as before.
+    #[test]
+    fn the_router_s_remove_and_discard_are_refused_while_it_is_not_offered() {
+        let _turn = generations();
+        let models = root("router-not-offered");
+        let dir = models.join(ROUTER_TIER);
+        let url = "https://r.invalid/r.gguf";
+        let part = part_path_for(&dir.join("model.bin"), url);
+        put(&dir.join("model.bin"), b"weights");
+        put(&part, b"half");
+
+        assert!(refuse_router_unless_offered(false).is_err());
+        assert!(refuse_router_unless_offered(true).is_ok());
+        let asked_at = current_generation();
+        assert!(discard_router_when(false, &models, url, asked_at).is_err());
+        assert!(delete_router_when(false, &dir).is_err());
+        assert_eq!(read(&part), b"half", "not offered: the part stays");
+        assert_eq!(read(&dir.join("model.bin")), b"weights", "not offered: the file stays");
+
+        assert_eq!(discard_router_when(true, &models, url, asked_at), Ok(true));
+        assert!(!part.exists());
+        assert!(dir.join("model.bin").exists(), "a discard never takes the file");
+        assert_eq!(delete_router_when(true, &dir), Ok(()));
+        assert!(!dir.exists());
     }
 
     #[test]
