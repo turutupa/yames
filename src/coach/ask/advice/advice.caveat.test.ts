@@ -204,6 +204,36 @@ describe("adv13: who gets what", () => {
     }
   });
 
+  it("adv14's read, findings 1 to 4: the instrument anywhere as the subject, a note as the subject of a statement, a how-to with a second clause; not a manner, a timing word or the player's notes", () => {
+    for (const q of [
+      "i hate how stiff my guitar is",
+      "my new guitar is hard to play",
+      "my bass guitar is so hard to play",
+      "everything is harder on my new guitar",
+      "how come my notes end so soon",
+      "what is making my notes so short",
+      "how hard do i have to press at the first fret, it is really hard",
+    ]) {
+      expect(instrumentComplaint(q), q).toBe(true);
+    }
+    for (const q of [
+      "how do i get my notes to sound even with alternate picking",
+      "how do i get the strings to ring together in an arpeggio",
+      "how do i get the notes to come out evenly",
+      "the neck is confusing, how do i learn the notes",
+      "my guitar has 22 frets, how do i learn them",
+      "my notes are rushed in the solo",
+      "my notes are uneven when i alternate pick",
+      "i forget the notes so i stop",
+      "i know where the notes are but i cant play fast",
+      "i cant reach the notes my hand is too small",
+      "how do i practise scales, its boring",
+      "i've played my guitar every day for a year and i'm stuck",
+    ]) {
+      expect(instrumentComplaint(q), q).toBe(false);
+    }
+  });
+
   it("re-read adv13 finding 3: a note getting sharper or flatter up the neck is a tuning symptom (nothing); a note's name is not", async () => {
     await on();
     for (const q of ["notes get sharper the higher i play", "notes get sharper the higher i play on the neck", "my notes go flatter as i go up the neck", "my g string goes flatter overnight"]) {

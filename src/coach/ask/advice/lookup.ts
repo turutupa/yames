@@ -940,6 +940,11 @@ const ASKING_FRAME = new RegExp(
  */
 // Re-read adv13 finding 5: "sounds" with a timing or feel word ("they sound sloppy", "it sounds boring") is no
 // complaint about the instrument; the same words (f) of `SYMPTOM_SOUND` skips, and "off" / "wrong" only with a place.
+/** adv14 review finding 4: how a note is played, not whether it sounds ("to sound even", "to ring together"). */
+const MANNER = "(even|evenly|together|smooth|smoothly|in time|like|the same|consistent|consistently|equal|equally|balanced|tight|connected|legato|staccato|natural|musical|good|better|nice|great|fluid|fluent)\\b";
+/** adv14 review finding 2's other side: a timing, feel or memory word makes a note's statement a technique question. */
+const TIMING_FEEL =
+  "rush\\w*|dragg?\\w*|late|early|behind|ahead|uneven\\w*|sloppy|fast|faster|slow|slower|in time|out of time|on time|together|off beat|boring|robotic|mechanical|stiff|tempo|beats?|rhythm|timing|bpm|metronome|forget\\w*|forgot|remember\\w*|memori\\w*|names?";
 const INSTRUMENT_SUBJECT = new RegExp(
   "\\b(it|they|notes?|the note|strings?|the string|frets?|chords?|sound|tone|sustain|[b-g] string|(low|high) e)( (?!to\\b)\\w+){0,2}? " +
     "((sounds?|sounding) ((really|very|so|quite|pretty|kind of|kinda|sort of|a bit|a little|super|too|way|just|all|much|more|less|always|still|kind|sort) )*" +
@@ -948,25 +953,52 @@ const INSTRUMENT_SUBJECT = new RegExp(
     "|(is|are|gets|goes|seems) (\\w+ )?(weak|weaker|quiet|quieter|dead|short|shorter|dull|thin|muted|muffled|louder|softer|gone))\\b" +
     // A result clause; re-read adv13 finding 2: "make my g string last".
     "|\\bso (that )?(it|they|the notes?|the strings?|notes?)\\b" +
+    // adv14 review finding 4: never with a manner word after it ("make my notes sound even" is a technique goal).
     "|\\bmake (it|them|(my |the )?(notes?|strings?|[b-g] string|(low|high) e( string)?)|the chord) (last|ring|sound|sustain|clean|clear|louder|longer)\\b" +
+    `(?! ${MANNER})` +
     // "how do i get the 7th fret to ring": the same result clause with "to" (not a chord: "chords to sound clean" is a goal).
-    "|\\b(get|make|let) (it|them|(my |the |this |that |each )?(notes?|strings?|[b-g] string|(low|high) e( string)?|(\\w+ )?fret)) to (ring|sound|last|sustain|come out)\\b",
+    "|\\b(get|make|let) (it|them|(my |the |this |that |each )?(notes?|strings?|[b-g] string|(low|high) e( string)?|(\\w+ )?fret)) to (ring|sound|last|sustain|come out)\\b" +
+    `(?! ${MANNER})`,
+);
+/**
+ * adv14 review finding 2: a note or a string as the grammatical subject of a statement ("how come my notes end so
+ * soon", "what is making my notes so short"), outside a method frame, with no timing or feel word in the question
+ * (finding 5's side: "my notes are rushed" is a timing question).
+ */
+const NOTE_SUBJECT = new RegExp(
+  `^(?!.*\\b(${TIMING_FEEL})\\b).*(?<!\\b(where|what|which|how|whether|if|know|learn|learning|find|remember|read|reading|play|playing) )` +
+    // Words between the noun and its verb, but not another clause's subject ("i cant reach the notes my hand is too small").
+    "\\b(my|the|this|one|a) (notes?|strings?|[b-g] string|(low|high) e)( (?!(my|i|you|we|they|he|she|it|your|his|her|their)\\b)\\w+){0,2}? " +
+    "(are|is|end|ends|stop|stops|go|goes|get|gets|feel|feels|seem|seems|do|does|dont|wont|keep|keeps|(so|too) (?!(i|you|we|it|that|they|much|many)\\b)\\w+)\\b",
 );
 /**
  * Re-read adv13 finding 4: the instrument itself as the subject ("my guitar feels impossible", "why is my bass so
  * hard to play"), not the player's playing of it. Only outside a method frame (`instrumentComplaint`).
  */
+// adv14 review findings 1 and 4: anywhere in the question, one word allowed before the instrument ("i hate how stiff
+// my guitar is", "my new guitar is hard to play"), or how hard it is to play ON it ("everything is harder on my new
+// guitar"); not "the neck" and not "has" ("the neck is confusing", "my guitar has 22 frets" are the player's).
 const INSTRUMENT_ITSELF =
-  /(^|\b(and|but|because|so|when|why|if|that|how come) )(my|the|this) (guitar|bass|neck|instrument) (is|feels|plays|seems|sounds|gets|has|keeps|wont|will not|does not|doesnt|can not|cant|is not|isnt)\b|\b(is|does|did|was) (my|this) (guitar|bass|neck|instrument)\b(?! (lines?|parts?|notes?|players?|playing|practi\w+|technique|skills?|teachers?|lessons?|riffs?|solos?|books?|course|routine|class)\b)/;
+  /\b(my|the|this) (\w+ )?(guitar|bass|instrument) (is|feels|plays|seems|sounds|gets|keeps|wont|will not|does not|doesnt|can not|cant|is not|isnt)\b|\b(is|does|did|was) (my|this) (\w+ )?(guitar|bass|instrument)\b(?! (lines?|parts?|notes?|players?|playing|practi\w+|technique|skills?|teachers?|lessons?|riffs?|solos?|books?|course|routine|class)\b)|\b(hard|harder|difficult|impossible|tough|tougher|easier|uncomfortable|stiff|stiffer|awkward)( to (play|fret|press))? on (my|this|the) (\w+ )?(guitar|bass|instrument)\b/;
 // Re-read adv13 findings 4 and 6: an ordinal without "fret" ("above the 5th") is a place; "on a string" (the
 // article) and a span ("4 frets apart") are not.
 const ONE_PLACE =
   /\b(\d+(st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)( \w+)? frets?\b|\bfrets? \d+\b|\b(the|my|your|open|low|high) [a-g] string\b|\b[b-g] string\b|\b(low|high) e\b|\b(high|upper|top|first few|last few) frets\b|\b(above|past|beyond|below|around|up to|higher than|over) the (\d+(st|nd|rd|th)|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)\b(?! (time|times|bar|bars|beat|beats|note|notes|string|strings|chord|chords|position|finger|day|days|week|weeks|lesson|try|attempt|verse|chorus|song|minute|minutes)\b)/;
 /** (b) No fix verb: a how-to that asks to stop, fix or get rid of something is a complaint. */
 const FIX_VERB = /\b(stop|stops|stopping|fix|fixing|fixed|avoid|avoiding|prevent|preventing|rid|cure|curing|solve|solving|eliminate|without|sort (it |this |that |them )?out|keeps? (\w+ ){0,3}from|kept (\w+ ){0,3}from|why|how come)\b/;
-/** The form alone: an asking frame, no fix verb, no instrument-noun subject or result clause, no fret or string named. */
+/**
+ * adv14 review finding 3: a second clause after the how-to that states something ("how hard do i have to press at the
+ * first fret, it is really hard"): the question is then a statement as well, and the method frame does not count.
+ */
+const SECOND_CLAUSE =
+  /\b(but|and|because|though|although|cause) (it|they|nothing|that|this|the \w+|my \w+) (is|are|does|do|did|still|just|always|never|keeps?|feels?|sounds?|seems?|wont|will not|dont|does not|can not|cant)\b|\b(it is|its|they are|theyre|this is|that is)\b(?! (a|an|the|for|to|ok|okay|fine|normal|possible|best|better)\b)/;
+/** A method how-to's frame: an asking frame, no fix verb, no second clause. */
+function methodFrame(s: string): boolean {
+  return ASKING_FRAME.test(s) && !FIX_VERB.test(s) && !SECOND_CLAUSE.test(s);
+}
+/** The form alone: a method frame, no instrument-noun subject or result clause, no fret or string named. */
 function howToForm(s: string): boolean {
-  return ASKING_FRAME.test(s) && !FIX_VERB.test(s) && !INSTRUMENT_SUBJECT.test(s) && !ONE_PLACE.test(s);
+  return methodFrame(s) && !INSTRUMENT_SUBJECT.test(s) && !ONE_PLACE.test(s);
 }
 /**
  * Review adv13 finding 3: a question that speaks of the instrument's sound (any frame), or that is not a method
@@ -979,7 +1011,9 @@ export function instrumentComplaint(text: string): boolean {
   // place alone, or the instrument itself as the subject, only outside a method how-to ("how do i find notes on
   // the g string" stays bare).
   if (INSTRUMENT_SUBJECT.test(s)) return true;
-  return !(ASKING_FRAME.test(s) && !FIX_VERB.test(s)) && (ONE_PLACE.test(s) || INSTRUMENT_ITSELF.test(s));
+  // adv14 review findings 1 to 3: the instrument anywhere as the subject, a note or string as the subject of a
+  // statement, and a method frame with a second clause counts as no method frame.
+  return !methodFrame(s) && (ONE_PLACE.test(s) || INSTRUMENT_ITSELF.test(s) || NOTE_SUBJECT.test(s));
 }
 /**
  * Whether `query` is a plain how-to for entry `doc`: (a) a method frame, (b) no fix verb, (b2) no instrument-noun
