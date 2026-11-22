@@ -32,6 +32,16 @@ folder; TEST-TOMORROW.md opens with "Since this morning's build"; the bundle is 
 relay-revamp, c3d3c (+ c3d3d), pol5 (+ pol5b), win2, rt2 (results), rg1 (results), seek1 (tests; it
 carries win2's second round).
 
+**07:40:** the relay merged delivery 3 into `revamp` (ddfd4cdc5d, tree = `coach` 27d3cd66) and built
+the APK `Yames_1.3.0-beta.16_arm64_ddfd4cdc5d.apk` (named in TEST-TOMORROW.md at `coach` 4b7c8e28).
+The relay confirmed the reading of item 4 and takes decisions 1, 2, 4 to the owner; until an answer:
+`coach-adv` stays on its branch, the router dark, the plateau wording as it is. **Running: adv7** (on
+`-adv`, asked for by the relay): one more recall leg with a clean protocol (the four existing sets
+become development sets; new entries for uncovered topics, more asks, light stemming / synonyms
+inside the advice lookup only; then ONE measurement on fresh sets `en-5.json` / `en-6.json`); it
+ends with `/tmp/coach-orch/s10/adv7-done`, `adv7-review.diff`, `adv7-new-entries.md`. Then: read
+the new entries, a fresh reviewer on the diff, a STATUS line with the fresh-set number, tell the relay.
+
 **Until 17:00:** the owner's feedback (OWNER-UPDATES below the 04:00 entry, or a message) → a small
 fix leg with its review → gates on the DGX → **a new installer only if the app changed**
 (`bash plans/coach/tools/rtx/installer-rtx.sh coach`, 3 minutes; that and the RTX gates of the changed
