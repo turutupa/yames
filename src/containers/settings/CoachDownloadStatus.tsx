@@ -64,6 +64,17 @@ export function CoachDownloadConfirmDialog({
   const tierLabel = (tier: "standard" | "full") => t(brainTierLabelKey(tier));
   // Room on disk, the same reading the selector's rows make.
   const model = useCoachModel();
+  // One download at a time (review c3d3g M1): while the Ask helper's runs, a
+  // Download here would be refused, so it is not offered, and the dialog says
+  // why. "Use" (nothing to download) stays.
+  const routerBusy = model.router?.download?.phase === "running";
+  // The note is said only where a Download is held back for that reason: not
+  // for a tier on disk, a Studio greyed for RAM or one short of room.
+  const heldBack = (tier: "standard" | "full") =>
+    routerBusy &&
+    tierOnDisk(modelStatus, tier) === null &&
+    !(tier === "full" && !studioAvailable) &&
+    model.rows.find((r) => r.tier === tier)?.space?.state !== "short";
   return (
     <div className="download-confirm-overlay" onClick={onCancel}>
       <div
@@ -122,6 +133,10 @@ export function CoachDownloadConfirmDialog({
                   >
                     {t("coachDownload.use", { tier: tierLabel(tier) })}
                   </button>
+                ) : routerBusy ? (
+                  <button className="download-confirm-go" disabled data-router-busy>
+                    {t("coachDownload.download", { tier: tierLabel(tier) })}
+                  </button>
                 ) : (
                   <button className="download-confirm-go" onClick={() => onStartDownload(tier)}>
                     {t("coachDownload.download", { tier: tierLabel(tier) })}
@@ -131,6 +146,11 @@ export function CoachDownloadConfirmDialog({
             );
           })}
         </div>
+        {(heldBack("standard") || heldBack("full")) && (
+          <p className="download-confirm-model-detail" role="note" data-testid="download-confirm-router-busy">
+            {t("coachModel.router.busy")}
+          </p>
+        )}
         <button className="download-confirm-cancel" onClick={onCancel}>
           {t("coachDownload.cancel")}
         </button>
@@ -256,15 +276,18 @@ export function DownloadHairline({
 /** Sticky bottom bar shown when a model download fails. */
 export function DownloadErrorBar({
   error,
+  message,
   onDismiss,
 }: {
   error: string;
+  /** Said as it is, in place of "Download failed: …" (a download that was not started). */
+  message?: string;
   onDismiss: () => void;
 }) {
   const { t } = useTranslation();
   return (
-    <div className="global-download-bar global-download-bar-error">
-      <span className="global-download-bar-label">{t("coachDownload.failed", { error })}</span>
+    <div className="global-download-bar global-download-bar-error" role={message ? "status" : undefined}>
+      <span className="global-download-bar-label">{message ?? t("coachDownload.failed", { error })}</span>
       <button className="global-download-bar-close" onClick={onDismiss} title={t("coachDownload.dismiss")}>
         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round">
           <path d="M18 6L6 18M6 6l12 12" />

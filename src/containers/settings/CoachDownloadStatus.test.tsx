@@ -24,7 +24,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, fireEvent } from "@testing-library/react";
 import { readStylesheet } from "../../test/readStyles";
-import { CoachDownloadConfirmDialog, DownloadHairline, DownloadProgressBar } from "./CoachDownloadStatus";
+import { CoachDownloadConfirmDialog, DownloadErrorBar, DownloadHairline, DownloadProgressBar } from "./CoachDownloadStatus";
+import { __resetCoachLoaderForTests, setCoachModelDisk, setCoachRouterDownload } from "../../hooks/coachLoader";
 import type { ModelStatus } from "../../ipc.desktop";
 
 const NOTHING_INSTALLED: ModelStatus = {
@@ -229,6 +230,68 @@ describe("CoachDownloadConfirmDialog — actions", () => {
     const [, studio] = cards(container);
     const btn = studio.querySelector(".download-confirm-go") as HTMLButtonElement;
     expect(btn.disabled).toBe(true);
+  });
+});
+
+// Review c3d3g M1: the dialog stayed open on a dead Download while the Ask
+// helper's download ran (the hook refuses a second one).
+describe("CoachDownloadConfirmDialog — while the Ask helper downloads", () => {
+  const BUSY = "The Ask helper is downloading. One download at a time: this one can start when it finishes.";
+  const ROUTER = {
+    onDisk: false,
+    sizeBytes: 0,
+    partialBytes: 0,
+    downloadBytes: 1_834_426_208,
+    checksumPinned: true,
+    url: "https://example.invalid/yames-router-1.7b-q8_0.gguf",
+    catalogueVersion: "cv1-f62e7d931c557043",
+  };
+  afterEach(() => __resetCoachLoaderForTests());
+
+  it("Download is not offered, and the dialog says why; Use stays", () => {
+    setCoachModelDisk({ ...STANDARD_INSTALLED, router: ROUTER }, 32_000);
+    setCoachRouterDownload({ phase: "running", stage: "transfer", fraction: 0.3, downloadedBytes: 550_000_000, totalBytes: ROUTER.downloadBytes, error: null, code: null });
+    const onStartDownload = vi.fn();
+    const onUseInstalled = vi.fn();
+    const { container } = render(
+      <CoachDownloadConfirmDialog
+        {...baseProps}
+        modelStatus={STANDARD_INSTALLED}
+        onStartDownload={onStartDownload}
+        onUseInstalled={onUseInstalled}
+      />,
+    );
+    const [standard, studio] = cards(container);
+    const go = studio.querySelector(".download-confirm-go") as HTMLButtonElement;
+    expect(go.disabled).toBe(true);
+    fireEvent.click(go);
+    expect(onStartDownload).not.toHaveBeenCalled();
+    expect(container.querySelector('[data-testid="download-confirm-router-busy"]')?.textContent).toBe(BUSY);
+    fireEvent.click(standard.querySelector(".download-confirm-go") as HTMLElement);
+    expect(onUseInstalled).toHaveBeenCalledWith("standard");
+  });
+
+  it("no note when nothing is held back for it (Standard on disk, Studio greyed for RAM)", () => {
+    setCoachModelDisk({ ...STANDARD_INSTALLED, router: ROUTER }, 32_000);
+    setCoachRouterDownload({ phase: "running", stage: "transfer", fraction: 0.3, downloadedBytes: 550_000_000, totalBytes: ROUTER.downloadBytes, error: null, code: null });
+    const { container } = render(
+      <CoachDownloadConfirmDialog {...baseProps} modelStatus={STANDARD_INSTALLED} studioAvailable={false} />,
+    );
+    expect(container.querySelector('[data-testid="download-confirm-router-busy"]')).toBeNull();
+  });
+
+  it("with no Ask helper download (and while it is not offered) the dialog is today's", () => {
+    setCoachModelDisk({ ...NOTHING_INSTALLED, router: ROUTER }, 32_000);
+    const { container } = render(<CoachDownloadConfirmDialog {...baseProps} />);
+    expect(container.querySelector('[data-testid="download-confirm-router-busy"]')).toBeNull();
+    expect(container.textContent).not.toContain(BUSY);
+    for (const c of cards(container)) expect((c.querySelector(".download-confirm-go") as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it("the bottom bar says a refused press as it is, not as 'Download failed'", () => {
+    const { container } = render(<DownloadErrorBar error="" message={BUSY} onDismiss={vi.fn()} />);
+    expect(container.textContent).toBe(BUSY);
+    expect(container.textContent).not.toMatch(/failed/i);
   });
 });
 

@@ -50,6 +50,15 @@ export function coachStatusLabel(
   }
 
   if (caps.modelResident) {
+    // The router (Ask helper) resident: it writes nothing, so "Coach model
+    // running" would claim a coach that is not there (review c3d3bu M3).
+    if (caps.modelRole === "router") {
+      return {
+        key: "settings.coach.statusRouterActive",
+        params: { model: caps.modelName ?? "model", backend: backendLabel(caps.backend) },
+        tone: "ok",
+      };
+    }
     return {
       key: "settings.coach.statusActive",
       params: {
@@ -99,6 +108,50 @@ export function withLoaderState(
 }
 
 /**
+ * The router (Ask helper) chosen and loading (leg c3d3g-ui): "Loading the
+ * coach model — written tips until it's ready" promises a model for tips that
+ * the router never gives, so the line names the helper instead. Every other
+ * line, and every line with the router not chosen, is left as it was.
+ */
+export function withRouterState(
+  label: CoachStatusLabel | null,
+  router: { chosen: boolean; state: string } | null | undefined,
+): CoachStatusLabel | null {
+  if (!label || !router) return label;
+  // "No model downloaded" with the Ask helper's file whole on disk was untrue
+  // (review c3d3g L3): no coach model is, and the helper is.
+  const helperOnDisk = router.state !== "notDownloaded" && router.state !== "notOnThisDevice";
+  if (!router.chosen) {
+    if (label.key === "settings.coach.statusNoModel" && router.state === "onDisk") {
+      return { key: "settings.coach.statusNoCoachModel", tone: "info" };
+    }
+    return label;
+  }
+  // Caps are refetched when the loader moves; until they land, its word wins.
+  if (label.key === "settings.coach.statusWarmingUp" || router.state === "loading") return { key: "settings.coach.statusRouterLoading", tone: "info" };
+  if (label.key === "settings.coach.statusNoModel" && helperOnDisk) {
+    return { key: "settings.coach.statusRouterChosen", tone: "info" };
+  }
+  return label;
+}
+
+/**
+ * The tiers line under a router status line (review c3d3g L3). While the Ask
+ * helper loads, or is chosen and not loaded, "Tips and reports both use the
+ * AI" (from a stock model still resident during the switch) contradicts the
+ * line above it, which already says tips, notes and reports stay rule-made:
+ * no second line then. A resident helper's own line (`tiersRouter`) and every
+ * line with the router not chosen are left as they were.
+ */
+export function withRouterTiers(
+  tiers: CoachStatusLabel | null,
+  status: CoachStatusLabel | null,
+): CoachStatusLabel | null {
+  if (status?.key === "settings.coach.statusRouterLoading" || status?.key === "settings.coach.statusRouterChosen") return null;
+  return tiers;
+}
+
+/**
  * Second line under the Brain status: which coach features this machine
  * actually gets the model for.
  *
@@ -116,6 +169,10 @@ export function coachTierLabel(
   caps: CoachCapabilities | null,
 ): CoachStatusLabel | null {
   if (!caps || !caps.llmCompiled || !caps.modelResident) return null;
+
+  // The router resident: no tip, note or report reaches it (`modelMay`), so
+  // "Reports: AI" would be untrue (review c3d3bu M3).
+  if (caps.modelRole === "router") return { key: "settings.coach.tiersRouter", tone: "info" };
 
   // Measured, so it can be shown. Before the first rephrase we do not
   // know what this machine does and must not guess a number.

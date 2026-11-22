@@ -32,6 +32,9 @@ export function useVoicePrompt(): VoicePrompt {
       // per-voice repair path omits it, and repairing a voice is not a
       // moment to ask someone to pick one.
       if (cancelled || !result.success || !result.tier) return;
+      // The router's download brings no voices and is not a brain's: its
+      // success (`tier: "router"`) is not a moment to ask either.
+      if (result.component === "router" || result.tier === "router") return;
       storeLoad<string>("coachVoiceName")
         .then((chosen) => {
           if (!cancelled && !chosen) setVisible(true);

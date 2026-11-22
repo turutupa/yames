@@ -3562,6 +3562,12 @@ pub async fn delete_models(
         .map_err(|e| format!("delete_models join failed: {e}"))?;
     }
     if let Some(tier) = tier {
+        // The router's Remove while it is not offered: nothing is stopped,
+        // unloaded or removed (review finding 3), as for a tier this build
+        // does not know.
+        if tier == models::ROUTER_TIER {
+            models::refuse_router_unless_offered(models::router_offered())?;
+        }
         // A download of this very tier stops first and keeps nothing; one
         // of the other tier runs on.
         {
@@ -3575,6 +3581,34 @@ pub async fn delete_models(
         }
         let handle: SharedCoachEngine = engine.inner().clone();
         let app = app_handle.clone();
+        if tier == models::ROUTER_TIER {
+            // The router's Remove (leg c3d3b): the router is unloaded first
+            // when it is the resident model (a stock model stays), then its
+            // folder goes: the file, its marker, a paused part. Up to about
+            // 5 s with an owed warm-up (`coach::unload_model`).
+            return tokio::task::spawn_blocking(move || {
+                // As Off does (c3d3f review, finding 3): a router load holds
+                // the residency lock through its warm-up, so stop it first.
+                // Here a resident router is always unloaded, so the warm-ups
+                // this stops are owed on the model it removes.
+                let off = crate::coach::warm::off_waiting();
+                let held = models::residency_lock();
+                let router_resident = handle.status().resident()
+                    && matches!(handle.status().role(), Some(crate::coach::ModelRole::Router { .. }));
+                let unloaded = if router_resident { crate::coach::unload_model(&handle) } else { Ok(()) };
+                if router_resident && unloaded.is_ok() {
+                    models::note_resident_brain(None);
+                }
+                let removed = unloaded.and_then(|()| models::delete_router(&app));
+                // Off's order: the count goes before the lock does, so a
+                // load queued behind this warms as usual.
+                drop(off);
+                drop(held);
+                removed
+            })
+            .await
+            .map_err(|e| format!("delete_models join failed: {e}"))?;
+        }
         return tokio::task::spawn_blocking(move || {
             let _held = models::residency_lock();
             if handle.status().resident() && models::resident_may_be(&app, &tier) {
@@ -3607,10 +3641,19 @@ pub async fn delete_models(
     let handle: SharedCoachEngine = engine.inner().clone();
     let app = app_handle.clone();
     tokio::task::spawn_blocking(move || {
-        let _held = models::residency_lock();
-        crate::coach::unload_model(&handle)?;
-        models::note_resident_brain(None);
-        models::delete_models(&app)
+        // As Off does (c3d3f review, finding 3): this always unloads, so a
+        // router warm-up the residency lock would wait behind is stopped
+        // first; the count goes before the lock does.
+        let off = crate::coach::warm::off_waiting();
+        let held = models::residency_lock();
+        let unloaded = crate::coach::unload_model(&handle);
+        if unloaded.is_ok() {
+            models::note_resident_brain(None);
+        }
+        let removed = unloaded.and_then(|()| models::delete_models(&app));
+        drop(off);
+        drop(held);
+        removed
     })
     .await
     .map_err(|e| format!("delete_models join failed: {e}"))?
@@ -3764,11 +3807,20 @@ pub async fn unload_coach_model(engine: State<'_, SharedCoachEngine>) -> Result<
     // Joining the inference thread is a blocking wait; keep it off the
     // async runtime.
     tokio::task::spawn_blocking(move || {
-        let _held = models::residency_lock();
+        // Before the residency lock (warm read, F4): a load holds that lock
+        // through its router's warm-up (up to 30 s), so the warm-up is
+        // stopped now, and no other (the load's exit, a lowered hold) begins
+        // until this Off is done. Let go of before the residency lock, so a
+        // load queued behind this Off warms as usual. With no router this is
+        // one epoch bump under the warm-up's slot lock and nothing else.
+        let off = crate::coach::warm::off_waiting();
+        let held = models::residency_lock();
         let unloaded = crate::coach::unload_model(&handle);
         if unloaded.is_ok() {
             models::note_resident_brain(None);
         }
+        drop(off);
+        drop(held);
         unloaded
     })
     .await

@@ -79,6 +79,7 @@ type HarnessOptions = {
   gates?: Gates;
   modelStatus?: ModelStatus | null;
   downloading?: boolean;
+  routerDownloading?: boolean;
   downloadFraction?: number | null;
   state?: OnboardingState;
 };
@@ -90,6 +91,7 @@ function harness(options: HarnessOptions = {}) {
     gates = ALL_TIERS,
     modelStatus = noBrain(gates),
     downloading = false,
+    routerDownloading,
     downloadFraction = null,
     state = stateAt("coach"),
   } = options;
@@ -110,6 +112,7 @@ function harness(options: HarnessOptions = {}) {
     systemMemoryMb,
     modelStatus,
     downloading,
+    ...(routerDownloading === undefined ? {} : { routerDownloading }),
     downloadFraction,
     startDownload: vi.fn(),
     setBrainTier: vi.fn(),
@@ -364,6 +367,54 @@ describe("W4 — the commit on Next", () => {
     await click(next());
     expect(coach.setBrainTier).toHaveBeenCalledWith("standard");
     expect(coach.startDownload).not.toHaveBeenCalled();
+  });
+});
+
+// Review c3d3g M1: Next used to set the tier and start nothing, without a
+// word, while the Ask helper's download ran (the hook refuses a second one).
+describe("W4 — while the Ask helper downloads (one download at a time)", () => {
+  const BUSY = "The Ask helper is downloading. One download at a time: this one can start when it finishes.";
+
+  it("a tier that needs a download is not offered, and its card says why", async () => {
+    const { coach } = await mount({ routerDownloading: true });
+    expect(card("standard")).toBeDisabled();
+    expect(card("full")).toBeDisabled();
+    expect(card("standard")).toHaveTextContent(BUSY);
+    expect(card("full")).toHaveTextContent(BUSY);
+    expect(card("off")).not.toBeDisabled();
+    // Standard was recommended and staged: Next waits, nothing is set or started.
+    expect(next()).toBeDisabled();
+    await click(next());
+    expect(coach.setBrainTier).not.toHaveBeenCalled();
+    expect(coach.startDownload).not.toHaveBeenCalled();
+    expect(screen.queryByText(/download begins|starts downloading/i)).toBeNull();
+  });
+
+  it("Off and Skip still go on", async () => {
+    const { coach, dispatch } = await mount({ routerDownloading: true });
+    await click(card("off"));
+    expect(next()).not.toBeDisabled();
+    await click(next());
+    expect(coach.setBrainTier).toHaveBeenCalledWith("off");
+    expect(coach.startDownload).not.toHaveBeenCalled();
+    expect(dispatch).toHaveBeenCalledWith({ type: "NEXT" });
+  });
+
+  it("a tier already complete on disk needs no download and stays offered", async () => {
+    const { coach } = await mount({ routerDownloading: true, modelStatus: installed("standard") });
+    expect(card("standard")).not.toBeDisabled();
+    expect(card("standard")).not.toHaveTextContent(BUSY);
+    await click(next());
+    expect(coach.setBrainTier).toHaveBeenCalledWith("standard");
+    expect(coach.startDownload).not.toHaveBeenCalled();
+  });
+
+  it("with no Ask helper download (and while it is not offered) the step is today's", async () => {
+    const { coach } = await mount({ routerDownloading: false });
+    expect(card("standard")).not.toBeDisabled();
+    expect(screen.queryByText(BUSY)).toBeNull();
+    await click(next());
+    expect(coach.startDownload).toHaveBeenCalledWith("standard");
   });
 });
 

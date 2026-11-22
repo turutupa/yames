@@ -16,8 +16,9 @@ import { MODEL_TIERS, gbText, tierOnDisk, tiersOnDisk } from "../../coach/brainD
 import { COACH_MODEL_TIERS } from "../../hooks/coachLoader";
 import type { CoachStance } from "../../coach/learningMode";
 import { formatBytes } from "./formatBytes";
-import { coachStatusLabel, coachTierLabel, withLoaderState } from "./coachStatus";
-import { useCoachModel } from "../../hooks/useCoachModel";
+import { coachStatusLabel, coachTierLabel, withLoaderState, withRouterState, withRouterTiers } from "./coachStatus";
+import { removeCoachRouter, useCoachModel } from "../../hooks/useCoachModel";
+import { ROUTER_MODEL_NAME } from "../main-window/CoachModelSelectorRouter";
 import { CoachGroup } from "./CoachGroup";
 import { CoachNotebookGroup } from "./CoachNotebookGroup";
 import { CoachAnswersLine, CoachSectionHead, CoachSuggestionsGroup } from "./CoachSettingsGroups";
@@ -117,7 +118,12 @@ export function CoachSettingsSection({
   const [removeError, setRemoveError] = useState<string | null>(null);
   // The one tier being removed by its own Remove, if any; `<tier>-older` for
   // the older copy of a tier.
-  const [removingTier, setRemovingTier] = useState<ModelTier | `${ModelTier}-older` | null>(null);
+  const [removingTier, setRemovingTier] = useState<ModelTier | `${ModelTier}-older` | "router" | null>(null);
+  // The router's Remove (leg c3d3g-ui): a press already on its way, read in the
+  // same tick as the press (state would let a double click through), and
+  // whether the last one failed (its own line: review c3d3bu L7).
+  const routerRemovePending = useRef(false);
+  const [routerRemoveFailed, setRouterRemoveFailed] = useState(false);
   // Which voice (if any) is currently mid-preview. Drives the inline
   // equalizer-style bars rendered inside that voice's toggle button so
   // the user gets visible feedback during the 200-1500 ms synthesis
@@ -152,6 +158,13 @@ export function CoachSettingsSection({
   // loader (`hooks/coachLoader.ts`) moves: it loads and unloads on its own
   // timetable, so residency flips without this component's own inputs.
   const model = useCoachModel();
+  // `modelDownloading` is any download, the Ask helper's included, so every
+  // stock button waits for it. Only a stock download of its own makes a
+  // button read "Downloading…"; during the Ask helper's it keeps its own word,
+  // disabled, and says why on hover (review c3d3g L3).
+  const routerBusy = model.router?.download?.phase === "running";
+  const stockDownloading = modelDownloading && !routerBusy;
+  const busyTitle = routerBusy ? t("coachModel.router.busy") : undefined;
   const [coachCaps, setCoachCaps] = useState<CoachCapabilities | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -172,6 +185,9 @@ export function CoachSettingsSection({
     modelDownloading,
     coachBrainTier,
     model.state,
+    // The router's moves too: with it chosen `model.state` stays "off", so
+    // its load landing would otherwise leave the line on "not loaded".
+    model.router?.state,
   ]);
   // While a load is in flight the status line says "warming up"; nothing
   // in the dependency list above changes when it finishes, so poll until
@@ -184,19 +200,22 @@ export function CoachSettingsSection({
     }, 1000);
     return () => clearInterval(id);
   }, [coachCaps?.loading]);
-  const coachStatus = withLoaderState(
-    coachStatusLabel(
-      coachCaps,
-      // Prefer the capabilities snapshot: it and the residency flag were
-      // read in the same call, so the two can never disagree.
-      coachCaps?.brainDownloaded ?? !!modelStatus?.brainReady,
+  const coachStatus = withRouterState(
+    withLoaderState(
+      coachStatusLabel(
+        coachCaps,
+        // Prefer the capabilities snapshot: it and the residency flag were
+        // read in the same call, so the two can never disagree.
+        coachCaps?.brainDownloaded ?? !!modelStatus?.brainReady,
+      ),
+      model.state,
     ),
-    model.state,
+    model.router,
   );
   // Which tiers actually reach the model on this machine (T04b). Null
   // unless a model is resident, so it never appears above the line that
   // says whether there is a brain at all.
-  const coachTiers = coachTierLabel(coachCaps);
+  const coachTiers = withRouterTiers(coachTierLabel(coachCaps), coachStatus);
 
   // Subscribe to the backend's "speech ended" event. Lifecycle:
   //   - mount: register listener
@@ -303,9 +322,9 @@ export function CoachSettingsSection({
           <button
             className={`toggle-btn ${coachBrainTier === "standard" ? "active" : ""}`}
             data-tooltip={
-              standardAvailable
-                ? t("settings.coach.brainStandardHint")
-                : t("settings.coach.brainStandardNeedsRam")
+              !standardAvailable
+                ? t("settings.coach.brainStandardNeedsRam")
+                : busyTitle ?? t("settings.coach.brainStandardHint")
             }
             /* The onboarding wizard has gated Standard on RAM since O4;
                Settings did not, so the same machine was told two
@@ -333,9 +352,9 @@ export function CoachSettingsSection({
           <button
             className={`toggle-btn ${coachBrainTier === "full" ? "active" : ""}`}
             data-tooltip={
-              studioAvailable
-                ? t("settings.coach.brainStudioHint")
-                : t("settings.coach.brainStudioNeedsRam")
+              !studioAvailable
+                ? t("settings.coach.brainStudioNeedsRam")
+                : busyTitle ?? t("settings.coach.brainStudioHint")
             }
             disabled={modelDownloading || !studioAvailable}
             onClick={() => {
@@ -389,6 +408,7 @@ export function CoachSettingsSection({
           <button
             className="toggle-btn"
             disabled={modelDownloading}
+            title={busyTitle}
             onClick={() => {
               // The tier whose weights are the older family; it is updated
               // in its own folder, and the other tier is not touched.
@@ -397,7 +417,7 @@ export function CoachSettingsSection({
               onStartDownload(tier);
             }}
           >
-            {modelDownloading
+            {stockDownloading
               ? t("settings.coach.downloading")
               : t("settings.coach.brainUpdateAction")}
           </button>
@@ -410,6 +430,65 @@ export function CoachSettingsSection({
           the user can recover the disk space the coach is using. The
           size label combines brain + voices because both are
           uninstalled by `deleteModels()` in one shot. */}
+      {/* The router's file (leg c3d3bu), with its own Remove: only when Rust
+          offers the router and something of it is on disk. Remove unloads it
+          first when it is loaded, and leaves the choice alone (with no file
+          a router choice runs as Off). */}
+      {model.router && model.router.status.sizeBytes > 0 && (
+        <ul className="coach-tier-list" data-testid="coach-router-remove">
+          <li className="coach-tier-item" data-tier="router">
+            <span className="setting-hint coach-tier-name">
+              {t("coachModel.entry", {
+                tier: t("coachModel.router.name"),
+                model: ROUTER_MODEL_NAME,
+                size: gbText(model.router.status.sizeBytes, i18n.language),
+              })}
+            </span>
+            <button
+              className="coach-download-btn coach-tier-remove"
+              disabled={
+                removing ||
+                removingTier !== null ||
+                // Not while it loads, warms or unloads (an Off or a Remove pending): a load still in
+                // flight could land after the file is gone (review c3d3bu M2).
+                model.router.state === "loading" ||
+                model.router.state === "warming" ||
+                model.router.state === "unloading" ||
+                model.router.download?.phase === "running"
+              }
+              aria-label={t("settings.coach.removeTierLabel", {
+                name: t("coachModel.entry", {
+                  tier: t("coachModel.router.name"),
+                  model: ROUTER_MODEL_NAME,
+                  size: gbText(model.router.status.sizeBytes, i18n.language),
+                }),
+              })}
+              onClick={async () => {
+                // A second press while one is on its way, or while an Off unloads it, does nothing.
+                const r = model.router;
+                if (routerRemovePending.current || !r || r.state === "unloading" || r.state === "loading" || r.state === "warming") return;
+                routerRemovePending.current = true;
+                setRemovingTier("router");
+                setRouterRemoveFailed(false);
+                try {
+                  // The loader keeps Rust's reason to itself: the line says what failed.
+                  if (!(await removeCoachRouter())) setRouterRemoveFailed(true);
+                } finally {
+                  routerRemovePending.current = false;
+                  setRemovingTier(null);
+                }
+              }}
+            >
+              {removingTier === "router" || model.router.state === "unloading" ? t("settings.coach.removing") : t("settings.coach.removeTier")}
+            </button>
+          </li>
+          {routerRemoveFailed && (
+            <li className="coach-brain-status coach-brain-status-warn" role="alert">
+              {t("coachModel.router.removeFailed")}
+            </li>
+          )}
+        </ul>
+      )}
       {modelStatus?.brainReady && (
         <div className="coach-download-section coach-manage-section">
           {/* Each model on disk, with its own Remove (leg ms2): the two
@@ -725,6 +804,7 @@ export function CoachSettingsSection({
             <button
               className="coach-download-btn"
               disabled={modelDownloading}
+              title={busyTitle}
               onClick={() =>
                 onStartDownload(
                   // The voices come after any brain; the chosen one's when
@@ -753,7 +833,7 @@ export function CoachSettingsSection({
                 <polyline points="7 10 12 15 17 10" />
                 <line x1="12" y1="15" x2="12" y2="3" />
               </svg>
-              {modelDownloading ? t("settings.coach.downloading") : t("settings.coach.downloadVoices")}
+              {stockDownloading ? t("settings.coach.downloading") : t("settings.coach.downloadVoices")}
             </button>
           </div>
         )}
