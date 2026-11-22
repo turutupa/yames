@@ -2430,6 +2430,9 @@ fn fetch_router_in(
     // Never over a stock tier's weights put here by an older build or a hand.
     refuse_foreign_weights(dir, ROUTER_TIER)?;
     std::fs::create_dir_all(dir).map_err(|e| BrainFetchError::Failed(format!("Failed to create dir: {e}")))?;
+    // Anything at `model.bin` that is not a regular file (a folder, a link)
+    // would fail the rename at the end of every retry (review finding 6).
+    clear_non_file(&dir.join("model.bin")).map_err(BrainFetchError::Failed)?;
     let part = part_path_for(&dir.join("model.bin"), url);
     if let Some(free) = free_space_bytes(dir) {
         let need = pin.bytes.saturating_sub(file_len(&part));
@@ -2444,6 +2447,28 @@ fn fetch_router_in(
     finish_brain_part(dir, &part, url, ROUTER_TIER, Some(pin), pin.bytes, cancel, &mut |d, t| {
         on_progress(d, t, if t > 0 { d as f64 / t as f64 } else { 0.0 }, "checking")
     })
+}
+
+/// Remove `path` itself when it is there and not a regular file: a folder
+/// with whatever is in it, or a link (the link, never what it points at).
+/// A regular file, or nothing, is left alone. Only the router's fetch calls
+/// it, on `models/router/model.bin`.
+fn clear_non_file(path: &Path) -> Result<(), String> {
+    let Ok(meta) = std::fs::symlink_metadata(path) else {
+        return Ok(());
+    };
+    let kind = meta.file_type();
+    if kind.is_file() {
+        return Ok(());
+    }
+    let removed = if kind.is_dir() {
+        std::fs::remove_dir_all(path)
+    } else {
+        // A link (to a file or a folder), or something stranger. Windows
+        // removes a directory link with `remove_dir`.
+        std::fs::remove_file(path).or_else(|_| std::fs::remove_dir(path))
+    };
+    removed.map_err(|e| format!("{} is not a file and could not be removed: {e}", path.display()))
 }
 
 /// Check a fetched part and adopt it as the tier's `model.bin`.
@@ -3538,6 +3563,42 @@ mod router_tests {
         assert!(!part.exists());
         // The file itself is never a discard's.
         assert!(dir.join("model.bin").exists());
+    }
+
+    /// c3d3g-rs, review finding 6: a folder (or a link) at `model.bin` is
+    /// removed before the rename, so the download finishes; a link's target
+    /// is never touched.
+    #[test]
+    fn a_folder_at_model_bin_is_cleared_and_the_download_finishes() {
+        let tmp = test_dir("nonfile");
+        let pin = local_pin("https://example.org/nonfile.gguf", BODY);
+        let no_stop = AtomicBool::new(false);
+        let dir = tmp.path().join(ROUTER_TIER);
+        std::fs::create_dir_all(dir.join("model.bin").join("inner")).unwrap();
+        std::fs::write(dir.join("model.bin").join("inner").join("x"), b"x").unwrap();
+        // The whole part is there already: no transfer, only the check.
+        std::fs::write(part_path_for(&dir.join("model.bin"), pin.artifact.url), BODY).unwrap();
+        assert_eq!(fetch_router_in(&dir, pin.artifact.url, &pin.artifact, &no_stop, &mut |_, _, _, _| {}), Ok(()));
+        assert!(dir.join("model.bin").is_file());
+        assert!(router_whole_in(&dir, &pin.artifact));
+
+        // A regular file and nothing at all are left alone.
+        assert_eq!(clear_non_file(&dir.join("model.bin")), Ok(()));
+        assert!(dir.join("model.bin").is_file());
+        assert_eq!(clear_non_file(&dir.join("absent")), Ok(()));
+
+        #[cfg(unix)]
+        {
+            let outside = tmp.path().join("outside");
+            std::fs::create_dir_all(&outside).unwrap();
+            std::fs::write(outside.join("keep"), b"keep").unwrap();
+            let link = tmp.path().join("linkdir").join("model.bin");
+            std::fs::create_dir_all(link.parent().unwrap()).unwrap();
+            std::os::unix::fs::symlink(&outside, &link).unwrap();
+            assert_eq!(clear_non_file(&link), Ok(()));
+            assert!(std::fs::symlink_metadata(&link).is_err(), "the link is gone");
+            assert!(outside.join("keep").is_file(), "what it pointed at is not");
+        }
     }
 
     /// c3d3g-rs, review finding 4: a stop between the part's rename and the
