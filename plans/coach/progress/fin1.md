@@ -56,6 +56,25 @@ App button only: nothing in the registry, catalogue, grammar, command tables or 
 Two sonnet translators, each set second-read. es/fr/it receipts rephrased so no participle agrees with the jam's
 name. Each locale reuses its own "take off today" verb (`session.myExercises.takeOffToday`).
 
+## The review's fixes (fin1b, `/tmp/coach-orch/s9/fin1-review.md`)
+
+- **M1**: while a Remove (or its Undo) is with the store, no Session starts from Today: Today's Start and the rows'
+  Start are `disabled`, and `useSessionRun`'s `startToday` / `startTodayAt` return early on
+  `finisherRemovalSettling()` (the only hunk in the runner). Every start from Today goes through those two: Today's
+  buttons, the coach's `start_today` (`useCoachToolHost.startToday`), the Play shortcut (`useActionDispatcher`,
+  through `MainWindow`). `pressRemoveFinisher` takes a `held()` read at the press (the run's phase as last drawn,
+  as the host's `sessionActive`); a Session open or starting refuses it. Test: `useSessionRun.finisherRemove.test.tsx`.
+- **L1**: the record carries the press's day; `removalShown` and the Undo hold on that day only. TodayView's unmount
+  drops the record (`forgetFinisherRemoval`); a trip still with the store goes on, its answer is not shown.
+- **L2**: Undo on another day: refused, nothing written, the receipt goes. A deleted jam: deleting happens off Today,
+  and leaving Today now drops the receipt, so its Undo cannot be pressed after a deletion. No new string.
+- **L4**: when the pressed button goes, focus moves to the receipt's Undo (only if focus was on it or lost).
+- Open: a coach `start_today` committed inside the one-round-trip window is held, but the coach's receipt still says
+  it started (the host answers "done"). Not reachable by hand (two presses inside one store write).
+- Gates: tsc `coach-fin1b-tsc` pass; vitest `coach-fin1b-v3` (finisherToday, TodayView.finisher, TodayView, all ten
+  `useSessionRun*.test.tsx`, useActionDispatcher.session, useCoachToolHost) 122 passed; layout `coach-fin1b-lay`
+  (jam-finisher, today-line, `--lock coach-layout`) 36 passed.
+
 ## Open
 
 - The Remove cell is wider than Swap's (words, up to 88 px), so the finisher row's minutes sit left of the other

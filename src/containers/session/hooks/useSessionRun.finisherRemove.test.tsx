@@ -27,7 +27,8 @@ async function mount() {
   setInvokeResponse("list_exercise_ceilings", []);
   const fake = await installSettings({ "session.grading": "on", [FINISHER_KEY]: { ...BLUES, day: dayKey(Date.now()) } });
   const props: SessionRunInput = {
-    view: "today",
+    // As the other runner tests do: the shell's view once a Session is asked for.
+    view: "session",
     setView: vi.fn(),
     isPlaying: false,
     beat: null,
