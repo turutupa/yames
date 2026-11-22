@@ -217,13 +217,16 @@ describe("where the wizard lands (ONB-08)", () => {
     expect(instrumentChoice()).toEqual({ read: true, instrument: "bass", picked: true });
   });
 
-  // inst1b, M3: Next on the untouched preselection is not a choice (Bass on the step or not).
-  it("W1's Next on the untouched preselection stores the fallback, and the player is asked", async () => {
+  // inst1b, M3: Next without a press is not a choice (Bass on the step or not);
+  // wiz1: and the step checks no card before it.
+  it("W1's Next with nothing checked stores the fallback, and the player is asked", async () => {
     const store = await installSettings({});
     render(<MainWindow />);
     await waitFor(() => expect(wizard()).not.toBeNull());
     await click(i18n.t("onboarding.welcome.setup"));
-    await screen.findByRole("button", { name: new RegExp(i18n.t("instrument.electric-guitar")) });
+    const electric = await screen.findByRole("button", { name: new RegExp(i18n.t("instrument.electric-guitar")) });
+    expect(electric).toHaveAttribute("aria-pressed", "false");
+    expect(document.querySelectorAll(".instrument-picker-card.selected")).toHaveLength(0);
     await click(i18n.t("onboarding.next"));
     await waitFor(() => expect(store.values.get("instrumentPicked")).toBe(false));
     expect(store.values.get("instrument")).toBe("electric-guitar");

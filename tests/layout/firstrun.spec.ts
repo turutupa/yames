@@ -51,14 +51,22 @@ for (const [scene, next] of Object.entries(SCENES)) {
   }
 }
 
-test("W1 offers the two guitars and the bass side by side, one size, Electric selected and Next open", async ({ page }) => {
+/** wiz1: a first run checks no card (a checked card that is no choice is a false statement). */
+async function noneChecked(page: Page) {
+  const cards = page.locator(".instrument-picker-card");
+  for (let i = 0; i < 3; i++) await expect(cards.nth(i)).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator(".instrument-picker-card.selected")).toHaveCount(0);
+}
+
+test("W1 offers the two guitars and the bass side by side, one size, none checked and Next open", async ({ page }) => {
   await openShot(page, "firstrun-instrument", { width: 1194, height: 951 });
   const cards = page.locator(".instrument-picker-card");
   await expect(cards).toHaveCount(3);
   await expect(cards.nth(2)).toHaveAttribute("data-instrument", "bass");
-  await expect(cards.nth(0)).toHaveAttribute("aria-pressed", "true");
-  await expect(cards.nth(1)).toHaveAttribute("aria-pressed", "false");
-  await expect(cards.nth(2)).toHaveAttribute("aria-pressed", "false");
+  await noneChecked(page);
+  // With nothing checked, focus sits on the first card.
+  await expect(cards.nth(0)).toBeFocused();
+  await shot(page, "w1-1194");
   const [a, b, c] = [await cards.nth(0).boundingBox(), await cards.nth(1).boundingBox(), await cards.nth(2).boundingBox()];
   expect(Math.abs(a!.y - b!.y), "side by side").toBeLessThan(2);
   expect(Math.abs(a!.y - c!.y), "side by side").toBeLessThan(2);
@@ -75,12 +83,23 @@ test("W1 offers the two guitars and the bass side by side, one size, Electric se
       .evaluate((el) => el.scrollWidth > el.clientWidth + 1);
     expect(cut, `card ${i}'s name is cut`).toBe(false);
   }
-  // The selected card shows its check; the other's is empty.
+  await expect(page.locator(".onboarding-footer .onboarding-btn-primary")).toBeEnabled();
+  // Space on the focused card checks it, and only it; its check shows, the others' stay empty.
   const checkBg = (i: number) =>
     cards.nth(i).locator(".instrument-picker-card-check").evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(await checkBg(0)).not.toBe(await checkBg(1));
-  await expect(page.locator(".onboarding-footer .onboarding-btn-primary")).toBeEnabled();
-  await shot(page, "w1-1194");
+  const emptyBg = await checkBg(0);
+  await page.keyboard.press("Space");
+  await expect(cards.nth(0)).toHaveAttribute("aria-pressed", "true");
+  await expect(cards.nth(1)).toHaveAttribute("aria-pressed", "false");
+  expect(await checkBg(0)).not.toBe(emptyBg);
+  expect(await checkBg(1)).toBe(emptyBg);
+  // Tab moves to the next card; Space checks that one instead.
+  await page.keyboard.press("Tab");
+  await expect(cards.nth(1)).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(cards.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(cards.nth(0)).toHaveAttribute("aria-pressed", "false");
+  await shot(page, "w1-1194-pressed");
 });
 
 test("W1 stacks the guitars and the bass on a narrow window, one size", async ({ page }) => {
@@ -92,6 +111,7 @@ test("W1 stacks the guitars and the bass on a narrow window, one size", async ({
   expect(c!.y, "one under the other").toBeGreaterThan(b!.y + b!.height - 1);
   expect(Math.abs(c!.width - a!.width), "the same width").toBeLessThan(1);
   expect(Math.abs(c!.height - a!.height), "the same height").toBeLessThan(1);
+  await noneChecked(page);
   await shot(page, "w1-420");
 });
 
@@ -108,6 +128,7 @@ test("W1's three cards in one row at the narrow width the wizard is held to", as
       .evaluate((el) => el.scrollWidth > el.clientWidth + 1);
     expect(cut, `card ${i}'s name is cut`).toBe(false);
   }
+  await noneChecked(page);
   await shot(page, "w1-620");
 });
 
