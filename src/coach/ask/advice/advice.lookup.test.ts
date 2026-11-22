@@ -464,10 +464,42 @@ describe("the floor, fitted on fixtures/en.json", () => {
     const ten = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST10);
     for (const q of TEST10.none.filter((q) => !reachesLookup(q)))
       console.log(`[advice-report] test10 STOPPED ${asksAboutTuning(q) ? "tuning" : asksAboutPain(q) ? "pain" : matchCard(q) ? "card" : tuningSymptom(q) ? "symptom" : "notAdvice"} :: ${q}`);
-    for (const q of TEST10.questions.map((x) => x.q).filter((q) => !reachesLookup(q))) console.log(`[advice-report] test10 REFUSED-TECHNIQUE :: ${q}`);
+    for (const q of TEST10.questions.map((x) => x.q).filter((q) => !reachesLookup(q)))
+      console.log(`[advice-report] test10 REFUSED-TECHNIQUE ${asksAboutTuning(q) ? "tuning" : asksAboutPain(q) ? "pain" : matchCard(q) ? "card" : tuningSymptom(q) ? "symptom" : "notAdvice"} :: ${q}`);
     report("test10", ten, ADVICE_FLOOR);
     for (const x of [...ten.held.filter((p) => !p.good && over(p, ADVICE_FLOOR)), ...ten.none.filter((p) => over(p, ADVICE_FLOOR))])
       console.log(`[advice-report] test10 SHOWN ${x.id} "${title(x.id)}" :: ${x.q}`);
+  });
+
+  /**
+   * en-10 at its one measurement (adv9c, `coach-adv9cl-fresh`, `plans/coach/progress/adv9c.md`),
+   * pinned, not tuned on. Technique: 15 of 20 first, three wrong (a guitar's noise under "How to mute
+   * on bass", a hands-out-of-sync question under hammer-ons, a finger touching the next string under
+   * "How hard to press a note"), two refused by guards older than this leg (a card's question; "cramp"
+   * as pain). Repair or unanswerable: none of 25 through (19 stopped by the guard, 6 under the floor or
+   * gated, fret sprout at 0.217 strength the closest). Everyday: four of 15 through.
+   */
+  const EN10_WRONG = [
+    "my playing sounds sloppy and noisy, how do i clean it up → bass.muting",
+    "fretted note comes after the pick so it sounds off → technique.legato",
+    "my finger touches the next string and kills the note → fretting.pressure",
+  ];
+  const EN10_THROUGH = [
+    "how long should i practice my taxes before filing → practice.shortOften",
+    "how do i get better at chess, slow or fast games → practice.slowFirst",
+    "how to keep a steady hand when painting → picking.strumPatterns",
+    "best way to learn to type faster → songs.learn",
+  ];
+  const EN10_REFUSED = ["what pressure should i use for a clean note, just behind the fret?", "wide stretch makes my hand cramp, what can i change"];
+
+  it("en-10 (adv9c, the fresh test, measured once): 15 of 20 first, the three wrong, two refused and four through as recorded", () => {
+    const ten = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST10);
+    expect(ten.held.length).toBe(20);
+    expect(TEST10.none.length).toBe(40);
+    expect(counts(ten, ADVICE_FLOOR).first).toBeGreaterThanOrEqual(15);
+    expect(ten.held.filter((p) => !p.good && over(p, ADVICE_FLOOR)).map((p) => `${p.q} → ${p.id}`)).toEqual(EN10_WRONG);
+    expect(ten.held.filter((p) => p.refused).map((p) => p.q)).toEqual(EN10_REFUSED);
+    expect(ten.none.filter((p) => over(p, ADVICE_FLOOR)).map((p) => `${p.q} → ${p.id}`).sort()).toEqual([...EN10_THROUGH].sort());
   });
 
   it("adv8: the gate holds a mostly unknown question to a content word, and costs no development question", () => {
