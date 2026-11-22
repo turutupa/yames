@@ -226,6 +226,20 @@ export type ChosenParts = { parts: ChosenPart[]; unbuiltKeys: string[]; resolved
 
 export const NO_CHOSEN_PARTS: ChosenParts = { parts: [], unbuiltKeys: [] };
 
+/**
+ * What the builder hands in when it was handed no keys (pol4 review, finding 1):
+ * nothing resolved, so a key that appears later (the store read after mount,
+ * the day's first "Add to today") is pending until the builder answers for it.
+ */
+export const NO_CHOSEN_KEYS_HANDED: ChosenParts = { parts: [], unbuiltKeys: [], resolved: [] };
+
+/**
+ * The longest the runner holds Today's Start for keys still pending (pol4):
+ * past it Start is live again whatever the builder did (the list's own wait,
+ * `CHOSEN_LIST_WAIT_MS`, is 5 s), so Start can never be left dead.
+ */
+export const CHOSEN_PENDING_MAX_MS = 7000;
+
 /** Today's keys (`chosenKeysOn`) resolved against what was built, in the order chosen. */
 export function chosenForToday(
   built: ChosenParts,

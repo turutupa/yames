@@ -9,7 +9,7 @@
  */
 import { memo, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { NO_CHOSEN_PARTS, useChosenTodayStored } from "../../session/chosenToday";
+import { NO_CHOSEN_KEYS_HANDED, useChosenTodayStored } from "../../session/chosenToday";
 import type { ChosenParts, StoredChosenToday } from "../../session/chosenToday";
 import { dayKey } from "../../session/swap";
 import { myExercisesState, useMyExercises } from "../../session/myExercises";
@@ -33,7 +33,7 @@ function ChosenTodayPartsImpl({ onParts }: Props) {
   const stored = useChosenTodayStored();
   const keys = liveChosenKeys(stored, Date.now());
   useEffect(() => {
-    if (keys.length === 0) onParts(NO_CHOSEN_PARTS);
+    if (keys.length === 0) onParts(NO_CHOSEN_KEYS_HANDED);
   }, [keys.length, onParts]);
   return keys.length > 0 ? <Build keys={keys} onParts={onParts} /> : null;
 }

@@ -71,6 +71,7 @@ import { MY_EXERCISES_PATH_ID as CUSTOM_PATH_ID } from "../../../session/myExerc
 // Light too: today's chosen keys and the one custom document; the parts are built outside.
 import {
   NO_CHOSEN_PARTS,
+  CHOSEN_PENDING_MAX_MS,
   chosenPendingOf,
   chosenForToday,
   chosenKeysOn,
@@ -1747,10 +1748,22 @@ export function useSessionRun(input: SessionRunInput) {
   // "Remove from today" is with the store: the plan drawn still holds the finisher being removed.
   // pol4: and while the exercises added to today are still being built (t2e L6: the plan drawn lacks them; Today
   // says so). "held" tells the coach's start_today that nothing started (fin1b L-b).
-  const chosenPending = useMemo(
+  const chosenWaiting = useMemo(
     () => chosenPendingOf(chosenKeysOn(chosenStored, planClock), chosenResolved) > 0,
     [chosenStored, planClock, chosenResolved],
   );
+  // pol4 review, finding 1: a hold never outlives CHOSEN_PENDING_MAX_MS (a key the builder is never handed,
+  // e.g. a plan clock two midnights old), so Start can never be left dead.
+  const [chosenWaitOver, setChosenWaitOver] = useState(false);
+  useEffect(() => {
+    if (!chosenWaiting) {
+      setChosenWaitOver(false);
+      return;
+    }
+    const timer = setTimeout(() => setChosenWaitOver(true), CHOSEN_PENDING_MAX_MS);
+    return () => clearTimeout(timer);
+  }, [chosenWaiting]);
+  const chosenPending = chosenWaiting && !chosenWaitOver;
   const startToday = useCallback((): "started" | "held" => {
     if (finisherRemovalSettling() || chosenPending) return "held";
     begin(plan);
