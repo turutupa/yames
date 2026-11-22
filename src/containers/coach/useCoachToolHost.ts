@@ -57,6 +57,7 @@ import type { PathsPlace } from "../main-window/hooks/usePathsPlace";
 import type { PracticeView } from "../session/highway/runwayModel";
 import type { SessionRun } from "../session/hooks/useSessionRun";
 import { noteAskJamTake, noteAskLoad } from "./askTools";
+import { notePinsTakeChanged } from "./pinShape";
 import type { PresetApplied } from "./coachPresetLoad";
 
 /** The safe settings the window holds (the rest are the Session's, or the hook's own: the language). */
@@ -404,6 +405,7 @@ export function useCoachToolHost(input: CoachToolHostInput): CoachToolHost {
   const jamTakeRunning = input.jamTakeRunning === true;
   useEffect(() => {
     noteAskJamTake(jamTakeRunning);
+    notePinsTakeChanged();
   }, [jamTakeRunning]);
   // A speed ramp moves the tempo with no press (review chip1b LOW 4): no chip Undo outlives its start.
   const speedRampRunning = input.speedRampRunning === true;

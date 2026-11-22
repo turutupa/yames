@@ -1,9 +1,22 @@
 /** "Pin this shape" (leg c5a1): one press, a receipt, Undo to exactly what was there; refused during a Take. */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createJam } from "../../jam/jams";
 import type { Jam } from "../../jam/types";
 import { UNDO_MS } from "./askTools";
-import { pinNoteShown, pinRecord, pinUndoLive, pressPinShape, pressPinUndo, registerJamPin, resetPinsForTests, type JamPin } from "./pinShape";
+import {
+  notePinsTakeChanged,
+  pinNoteShown,
+  pinRecord,
+  pinUndoLive,
+  pressPinShape,
+  pressPinUndo,
+  registerJamPin,
+  resetPinsForTests,
+  subscribePins,
+  type JamPin,
+} from "./pinShape";
 
 afterEach(() => resetPinsForTests());
 
@@ -126,6 +139,26 @@ describe("pressPinShape", () => {
     pressPinUndo("t1", 3_000);
     s.takeStarts();
     expect(pinNoteShown(pinRecord("t1")!)).toBe(true);
+  });
+
+  it("pol3c: a jam take's end redraws a refused Undo's note at once; nothing is told without a note (review pol3a L1)", () => {
+    const s = stage(G_PIN);
+    const heard = vi.fn();
+    subscribePins(heard);
+    pressPinShape("t1", AM7, 1_000);
+    heard.mockClear();
+    notePinsTakeChanged();
+    expect(heard).not.toHaveBeenCalled();
+    s.takeStarts();
+    pressPinUndo("t1", 2_000);
+    heard.mockClear();
+    s.takeEnds();
+    notePinsTakeChanged();
+    expect(heard).toHaveBeenCalledTimes(1);
+    expect(pinNoteShown(pinRecord("t1")!)).toBe(false);
+    // The host calls it on each flip of the jam take, beside noteAskJamTake.
+    const host = readFileSync(join(__dirname, "useCoachToolHost.ts"), "utf8");
+    expect(host).toMatch(/noteAskJamTake\(jamTakeRunning\);\s*notePinsTakeChanged\(\);/);
   });
 
   it("an old receipt's press is refused when another jam is on the screen (review c5a1 L3)", () => {

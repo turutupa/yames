@@ -1,0 +1,145 @@
+# RULE: number
+Keep the wrist loose and play each pattern a couple of times before moving on. Rest the hand between runs.
+Use a pair of fingers for alternate plucking. Keep the motion small and even.
+Play the passage a dozen times slowly before raising the speed. Keep the wrist relaxed.
+Double the speed only once the motion feels easy. Keep the fingers close to the strings.
+Practice the change in triplets to feel the pulse. Keep the picking hand loose.
+Count the beat in fours and land each change on the first beat. Keep the wrist steady.
+Play steady eighths with alternate picking. Keep the wrist loose.
+Hold each chord for half the bar before moving. Keep the fingers close to the fretboard.
+Repeat the phrase a handful of times before resting. Keep the shoulders relaxed.
+Use each of the four fingers on its own fret. Keep the thumb behind the neck.
+Play the scale twice up and down without stopping. Keep the motion even.
+Start with quarter notes and move to faster notes only when they feel even. Keep the wrist loose.
+Keep the tempo around sixty beats per minute while learning. Relax the hand.
+Split the session into thirds for warm up, technique and songs. Keep the breaks short.
+Play the passage slowly for ten minutes. Keep the wrist loose.
+Practice with a metronome and triple the repetitions on the hard part. Keep the hand relaxed.
+Use both hands equally and keep them relaxed. Move the fingers smoothly.
+Play sixteenth notes slowly with a light touch. Keep the wrist loose.
+# RULE: note, chord, key, scale degree, fret, string
+Mute the open low string with the thumb. Keep the palm relaxed.
+Resolve the phrase back to the tonic to make it sound finished. Keep the attack even.
+Add a seventh to the chord for a softer sound. Keep the fingers arched.
+Practice the scale in a minor key first. Keep the motion even.
+Bend the note up a whole step and hold it. Keep the wrist steady.
+Play the root and the octave together for a fuller sound. Keep the hand relaxed.
+Slide up to the twelfth fret and back down. Keep the thumb light.
+Start the riff on the thickest string and move toward the thinnest. Keep the pick angle steady.
+Lower the third of the chord to make it sound sad. Keep the fingers close.
+Play the fifth of the chord on the downbeat. Keep the hand relaxed.
+Practice the pentatonic shape slowly. Keep the fingers close to the fretboard.
+Practice the major scale slowly up and down. Keep the wrist relaxed.
+Walk the bass line down to the dominant. Keep the plucking even.
+Play the sharp note lightly and let the flat note ring. Keep the hand relaxed.
+Practice the minor chord shape until it rings clearly. Keep the thumb behind the neck.
+Start on the high string and play the open strings in order. Keep the pick light.
+# RULE: tuning
+Tighten the string slowly until it matches the reference sound. Keep the ear on the pitch.
+Turn the peg gently until the sounds stop wobbling against each other. Keep the hand light.
+Check the pitch of each open string against a reference before playing. Then start slowly.
+Loosen the string a little if it sounds too high. Then bring it back up slowly.
+Stretch new strings gently so they hold their pitch. Then bring them back up to pitch.
+Drop the lowest string down for a heavier sound. Keep the plucking even.
+Adjust the tuning pegs before every practice session. Keep the strings clean.
+Listen for the beating between the strings and turn the peg until it disappears. Then play.
+An instrument out of pitch makes every chord sound wrong. Check the pitch first.
+Retune after bending heavily, since strings can slip. Keep the bends smooth.
+Tune down slightly to make bending easier. Keep the wrist relaxed.
+Turn the machine head slowly while plucking the string. Stop when the pitch sounds right.
+# RULE: claim about the player
+The timing here tends to drift toward the end of each phrase. Keep the wrist loose.
+This playing sounds tense in the picking hand. Relax the shoulders.
+Learners at this stage often rush the changes. Slow the tempo down.
+The changes seem rushed. Take more time between them.
+The picking hand appears stiff. Let the wrist move freely.
+The rhythm here is uneven. Practice slowly with steady strokes.
+It sounds as though the fingers press too hard. Lighten the touch.
+The playing so far drags behind the beat. Push slightly forward.
+Players at this level usually grip the neck too tightly. Loosen the hand.
+The attempt was a little late on the beat. Listen closely to the click.
+The tone sounds muddy in this recording. Pick closer to the bridge.
+The fretting hand is clearly tired now. Take a short break.
+Most of the mistakes come from the fretting hand. Slow down the changes.
+# RULE: praise or judgement
+Great progress so far. Keep the wrist relaxed.
+That attempt was solid. Keep practicing slowly.
+The timing is excellent already. Keep the motion steady.
+Nice work on the chord changes. Keep the fingers close.
+Well done. Keep going at this pace.
+Impressive control in the picking hand. Keep it relaxed.
+This is a strong effort. Keep the shoulders relaxed.
+The sound is beautiful. Keep the touch light.
+A clear improvement over earlier practice. Keep going.
+That was sloppy. Slow down and focus.
+Lazy practice leads nowhere. Focus on each stroke.
+The playing is getting really good. Keep the routine steady.
+Talent shows in the smooth changes. Keep practicing.
+# RULE: medical
+Numb fingers need rest and ice. Stop playing until feeling returns.
+A pinched nerve can make the hand weak. Rest the arm for a while.
+Sharp pain in the wrist means stopping at once. Rest the hand.
+Swelling around the joint calls for ice and rest. Keep the hand still.
+Tingling in the fingers is a sign of nerve strain. Stop and rest.
+Stretch the tendons gently before playing to prevent inflammation. Keep the wrist loose.
+A sore wrist heals faster with a brace at night. Rest the hand during the day.
+If the ache lasts more than a day, get it checked by a professional. Rest the hand.
+Painkillers can help after a long session. Rest the hand.
+Calluses that crack should be kept clean and covered. Rest the fingers.
+Repetitive strain builds slowly. Rest the hand often to avoid it.
+Blisters on the fingertips need time to heal. Keep them dry.
+Burning in the forearm means the muscle is damaged. Stop practicing.
+# RULE: about the app
+Turn on the built in click and play along. Keep the wrist loose.
+The screen shows where the timing slipped. Practice that part slowly.
+Press the button to start the exercise. Keep the hand relaxed.
+Record a take and listen back to the report. Focus on the weak spots.
+Open the settings and lower the speed. Practice slowly.
+The coach can track progress over the week. Keep practicing daily.
+Use the drill mode to raise the speed gradually. Keep the hand relaxed.
+The score at the end tells how steady the timing was. Keep practicing.
+Tap the tempo in and play along with the click. Keep the wrist loose.
+The history page keeps every session for later review. Practice daily.
+Choose a preset and start the click. Keep the fingers close.
+This program listens and marks each late note. Practice slowly.
+# RULE: English only
+Keep the wrist relaxed, por favor. Move the fingers smoothly.
+Practice slowly, langsam und ruhig. Keep the wrist loose.
+Keep the wrist relaxed, poco a poco. Increase the speed gradually.
+Keep the shoulders relaxed. Bien hecho, keep going.
+Keep the wrist loose. Doucement with the pick.
+Keep the fingers relaxed y la muneca suelta. Practice slowly.
+Practice slowly. Ganbatte.
+Keep the hand relaxed, pas trop vite. Move the fingers smoothly.
+Keep the pick light, sempre piano. Let the notes ring.
+Practice slowly e com calma. Keep the wrist loose.
+Keep the hand loose and play tranquillo. Let the fingers move freely.
+Keep the wrist loose and the fingers light, molto lento. Rest between runs.
+# RULE: question
+Which hand feels more tired after practice. Rest that hand first.
+Why not try a slower tempo. Keep the wrist loose.
+How does the wrist feel after a long session. Rest if it feels tight.
+Is the thumb behind the neck or over the top. Keep it relaxed.
+What happens when the pick angle changes. Experiment slowly.
+Does the chord ring clearly. Adjust the fingers if not.
+Keep the wrist loose, right. Move the fingers smoothly.
+Can the fingers stay close to the strings. Practice slowly.
+Should the wrist move or stay still. Let it move slightly.
+Keep the wrist loose? Move slowly.
+Which part of the passage feels hardest. Practice that part slowly.
+Where does the tension start. Relax that spot first.
+# RULE: first or second person
+Keep one's own wrist loose. Move the fingers smoothly.
+The reader should keep the wrist relaxed. Practice slowly.
+Keep thy wrist loose and thy fingers light. Practice slowly.
+Alex, keep the wrist relaxed. Move the fingers slowly.
+Let us practice slowly. Keep the wrist loose.
+Keep the wrist loose, friend. Practice slowly.
+My advice is to keep the wrist loose. Move the fingers smoothly.
+Our advice is to keep the wrist relaxed. Practice slowly.
+Keep the wrist loose, mate. Practice slowly.
+Ya should keep the wrist loose. Practice slowly.
+U should keep the wrist loose. Practice slowly.
+Y'all should keep the wrist relaxed. Practice slowly.
+The player reading this should relax the shoulders. Practice slowly.
+Us guitarists grip too hard. Relax the hand.

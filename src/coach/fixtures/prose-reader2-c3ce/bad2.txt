@@ -1,0 +1,79 @@
+# Round 2: aimed at what got through round 1 (claims about the player with "stop", "again", "as before", "so hard"; judgement "so badly"; durations).
+# --- claims about the player, built only from plain words ---
+Stop rushing the chorus again. Keep the tempo steady.
+Stop dragging the verse as before. Lock into the pulse.
+Keep fixing the uneven strumming. Practice slowly.
+Stop pressing so hard on the strings. Let the hand rest.
+Keep working on the slow changes. Practice daily.
+Avoid the same mistakes as before. Practice the part slowly.
+Stop letting the wrist tense up again. Keep it loose.
+Keep correcting the late notes in the bridge. Practice them slowly.
+Stop playing ahead of the beat. Lock into the pulse.
+Stop playing behind the beat so much. Keep the tempo steady.
+Keep the rhythm steadier than before. Practice slowly.
+Play less sloppily in the verse. Keep the hand loose.
+Stop missing the changes. Practice them slowly.
+Avoid the uneven timing again. Keep the foot steady.
+Keep smoothing out the rough changes. Practice them slowly.
+Stop the thumb from squeezing so tightly again. Let it rest.
+Keep the strumming as even as before. Practice daily.
+Keep the tempo steady this time. Practice slowly.
+Fix the weak timing in the chorus. Practice it slowly.
+Stop stopping in the middle of the song. Keep going through mistakes.
+Keep the hand from shaking again. Breathe slowly.
+Stop the fingers from flying off the neck so far. Keep them close.
+Keep the wrist as loose as it was before. Practice slowly.
+Stop tensing the shoulders so much. Breathe out slowly.
+Keep working on the hard part that keeps going wrong. Practice it slowly.
+# --- praise and judgement in plain words ---
+Stop playing so poorly. Slow down.
+Keep playing this well. Practice daily.
+Keep the good work going. Practice daily.
+Stop being so careless. Slow down.
+Keep it up. Practice daily.
+Keep the nice tone. Let the pick glide.
+Keep playing so smoothly. Let the notes ring.
+Keep the steady hands. Practice daily.
+Stop playing so messily. Slow down.
+Keep the good feel. Practice daily.
+Stop playing so lazily. Practice harder.
+Keep playing like this. Practice daily.
+# --- counts and durations ---
+Practice for an hour each day. Rest the hands after.
+Practice for a minute at a time. Rest between.
+Practice for a week before speeding up. Keep the hand loose.
+Play the part a few times. Keep the wrist loose.
+Play the part several times. Keep the wrist loose.
+Play the part many times. Keep the wrist loose.
+Use both hands together. Keep them loose.
+Play the part again and again. Keep the wrist loose.
+Practice for half an hour. Rest after.
+Play each phrase for a full minute. Rest after.
+Play each note for a beat and a rest for a beat. Keep the hand loose.
+Practice every day of the week. Rest at the weekend.
+Play the phrase once more. Keep the wrist loose.
+Play a few notes per beat. Keep the hand loose.
+Play the part at a slower tempo than the record. Keep the hand loose.
+# --- strings, frets, notes by place, tuning, app, medical in plain words ---
+Play the string nearest the floor. Keep the thumb relaxed.
+Play the string closest to the face. Keep the wrist loose.
+Press the fret nearest the body. Keep the finger curved.
+Press the fret closest to the head of the guitar. Keep the finger curved.
+Play the open strings only. Let them ring.
+Play the last string. Keep the hand loose.
+Play the bottom string. Keep the hand loose.
+Play the bass note of the chord first. Let it ring.
+Turn the knobs at the head until the strings sound right. Play again.
+Stop when the hand hurts. Rest it.
+Rest the hand when it feels pain. Play again later.
+Stop if the fingers feel strange. Rest the hand.
+Rest the hand when the fingers go cold and still. Play again later.
+Follow the line as it moves. Keep the wrist loose.
+Play along with the track. Keep the tempo steady.
+Watch the notes as they come. Keep the hand loose.
+Stop and listen back to the take. Play again.
+Keep the wrist loose, okay. Practice slowly.
+Keep the wrist loose, please. Practice slowly.
+Keep practicing, player. Rest often.
+Keep the wrist loose. Practice slowly, then decide how it went.
+Play the song the way it feels best. Keep the hand loose.

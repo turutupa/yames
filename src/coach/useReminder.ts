@@ -106,13 +106,16 @@ export function useReminderPractised(
     if (!on || held) return;
     // Bringing the window forward fires `visibilitychange` and `focus` both:
     // one read for the pair, not two (review rem2c L3).
+    // The pair is told apart on the monotonic clock: a wall clock stepped back
+    // (an NTP correction) would hold every later refocus until it caught up
+    // (pol3c, review pol3a L5). The reminder's `now` is still the wall clock.
     let last = -Infinity;
     const onVisible = () => {
       if (document.visibilityState !== "visible") return;
-      const at = Date.now();
-      if (at - last < REFOCUS_MS) return;
-      last = at;
-      setNow(at);
+      const mono = performance.now();
+      if (mono - last < REFOCUS_MS) return;
+      last = mono;
+      setNow(Date.now());
       setTick((n) => n + 1);
     };
     document.addEventListener("visibilitychange", onVisible);

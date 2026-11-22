@@ -30,8 +30,8 @@
     },
     "empty": {
       "title": "Was willst du wissen?",
-      "model": "Frag zu diesem Bildschirm, deinen Takes oder deinen Pfaden: Die App antwortet aus dem, was sie gemessen hat, deinen Pfaden und ihrer eigenen Hilfe. Was diese nicht beantworten, beantwortet das Modell auf diesem Computer in eigenen Worten, als allgemeiner Rat gekennzeichnet.",
-      "loading": "Frag zu diesem Bildschirm, deinen Takes oder deinen Pfaden: Die App antwortet jetzt, aus dem, was sie gemessen hat, deinen Pfaden und ihrer eigenen Hilfe. Das gewählte Modell wird gerade vorbereitet; sobald es bereit ist, ergänzt es allgemeinen Rat in eigenen Worten, als solcher gekennzeichnet."
+      "model": "Frag zu diesem Bildschirm, deinen Takes oder deinen Pfaden: Die App antwortet aus dem, was sie gemessen hat, deinen Pfaden und ihrer eigenen Hilfe. Zu einer allgemeinen Frage zum Spielen oder Üben kann das Studio-Modell auf diesem Computer einen Rat in eigenen Worten ergänzen, als allgemeiner Rat gekennzeichnet.",
+      "loading": "Frag zu diesem Bildschirm, deinen Takes oder deinen Pfaden: Die App antwortet jetzt, aus dem, was sie gemessen hat, deinen Pfaden und ihrer eigenen Hilfe. Das gewählte Studio-Modell wird gerade vorbereitet; sobald es bereit ist, kann es allgemeinen Rat in eigenen Worten ergänzen, als solcher gekennzeichnet."
     },
     "reply": {
       "gettingReady": "Das Modell wird noch vorbereitet. Frag gleich noch einmal."

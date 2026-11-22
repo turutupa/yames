@@ -29,6 +29,8 @@ export const CASES: RecipeCases = {
     "다장조 스케일 만들어줘",
     "A 마이너 펜타토닉 16프렛 만들어줘",
     "A 마이너 펜타토닉 9마디 만들어줘",
+    // Bar 1 as a place is not one bar (pol3c, review pol3a L4).
+    "A 마이너 펜타토닉 1마디째 만들어줘",
     "펜타토닉 과제 만들어줘",
     "시작해줘 A 마이너 펜타토닉 8분음표",
     "재생 A 마이너 펜타토닉 8분음표",

@@ -147,7 +147,7 @@
       },
       "answersRuleMade": "Der Coach antwortet aus deinen Takes und Pfaden.",
       "answersLangs": "Mit eigenen Worten auf: {{langs}}.",
-      "answersAdvice": "Der Coach antwortet aus deinen Takes und Pfaden. Mit einem bereiten Modell gibt er außerdem allgemeine Ratschläge auf Englisch, entsprechend gekennzeichnet.",
+      "answersAdvice": "Der Coach antwortet aus deinen Takes und Pfaden. Mit bereitem Studio kann er außerdem allgemeine Ratschläge auf Englisch geben, entsprechend gekennzeichnet.",
       "notebook": {
         "leftOutTitle": "Zeilen, die du ausgelassen hast",
         "empty": "Nichts ausgelassen.",

@@ -1,6 +1,7 @@
 {
   "language": "en",
   "noSpaces": false,
+  "vagueThings": ["music", "some music", "something", "anything", "whatever"],
   "verbs": {
     "open": ["open", "go to", "go", "take me to"],
     "start": ["start", "play", "begin"],

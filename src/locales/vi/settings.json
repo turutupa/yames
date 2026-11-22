@@ -147,7 +147,7 @@
       },
       "answersRuleMade": "Huấn luyện viên trả lời dựa trên các lượt và Lộ trình của bạn.",
       "answersLangs": "Bằng lời của riêng nó trong: {{langs}}.",
-      "answersAdvice": "Huấn luyện viên trả lời dựa trên các lượt và Lộ trình của bạn. Khi đã có mô hình sẵn sàng, nó còn đưa ra lời khuyên chung bằng tiếng Anh, có gắn nhãn như vậy.",
+      "answersAdvice": "Huấn luyện viên trả lời dựa trên các lượt và Lộ trình của bạn. Khi Studio đã sẵn sàng, nó có thể đưa ra thêm lời khuyên chung bằng tiếng Anh, có gắn nhãn như vậy.",
       "notebook": {
         "leftOutTitle": "Những dòng bạn đã bỏ ra",
         "empty": "Chưa bỏ dòng nào.",

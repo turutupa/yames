@@ -2105,9 +2105,16 @@ body[data-sheet-maximized] .rail {
     padding-inline: 8px;
   }
   /* "Unsaved metronome" had a sliver of its first letter left: the lit tab
-     says which mode this is, the button says the state. */
+     says which mode this is, the button says the state. Clipped, not
+     `display: none`: a screen reader still hears the state (pol3c, review pol3a L3). */
   .main-window:not(.is-mobile) .preset-active-name--unsaved {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 

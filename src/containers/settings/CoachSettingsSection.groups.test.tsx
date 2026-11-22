@@ -7,7 +7,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import i18n from "../../i18n";
-import { __resetModelForTests, __setModelLangsForTests, __setProseEnabledForTests, noteProseBackend } from "../../coach/ask/model";
+import { __resetModelForTests, __setModelLangsForTests, __setProseEnabledForTests, __setProseModelsForTests, noteProseBackend } from "../../coach/ask/model";
 import { CoachSettingsSection } from "./CoachSettingsSection";
 import { answersLine, modelUsable } from "./CoachSettingsGroups";
 import type { BrainTier } from "../../types";
@@ -102,8 +102,14 @@ describe("Settings → Coach's groups", () => {
       key: "settings.coach.answersLangs",
       params: { langs: "English and Spanish" },
     });
-    // c3cc: prose ships off (`PROSE_ENABLED`), so a usable model in English promises no advice.
+    // c3ce: as shipped (`PROSE_MODELS`, Studio's entry false) no model promises advice.
     expect(answersLine("full", "en", true).key).toBe("settings.coach.answersRuleMade");
+    // With the decided table, Studio usable in English says it may add advice; Standard promises none.
+    __setProseModelsForTests({ standard: false, full: true });
+    expect(answersLine("full", "en", true).key).toBe("settings.coach.answersAdvice");
+    expect(answersLine("standard", "en", true, { standard: [], full: [] }).key).toBe("settings.coach.answersRuleMade");
+    expect(answersLine("full", "de", true).key).toBe("settings.coach.answersRuleMade");
+    expect(t("settings.coach.answersAdvice")).toMatch(/With Studio ready, it may also give general advice in English/);
     // c3cb (review M3a): with prose switched on, a usable model with no language switched on writes labelled advice in English.
     __setProseEnabledForTests(true);
     try {
