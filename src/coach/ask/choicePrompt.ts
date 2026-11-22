@@ -17,7 +17,7 @@
 import { estimateTokens } from "../context";
 import { SAFE_SETTING_KEYS, type SafeSettingKey } from "../tools/host";
 import type { PathDoc } from "../../paths/format";
-import { exerciseHits, MAX_CHOICES, normalizedTitleMatch, normalizeWords, stepHits, titleMatch, UNSPACED } from "../tools/resolve";
+import { exerciseHits, MAX_CHOICES, normalizedTitleMatch, normalizeWords, stepHits, titleMatch, UNSPACED, type ExerciseHit, type StepHit } from "../tools/resolve";
 import type { ArgField, ToolCatalogue, ToolSpec } from "../tools/types";
 import type { CommandTable } from "./commandTable";
 import type { EvalCard } from "./evalCards";
@@ -313,6 +313,29 @@ export const NAMED_SHOWN = 4;
 /** The longest run of typed words put to the matcher as one name (the longest titles run to ten words). */
 const NAMED_RUN_WORDS = 14;
 
+type TitleIndex = { titles: string[]; all: string; exactAt: Map<string, number[]> };
+/** A list's titles through `normalizeWords`, kept per list (each list is always read with the same `titleOf`). */
+const titleIndexes = new WeakMap<object, TitleIndex>();
+function titleIndex<T>(items: readonly T[], titleOf: (item: T) => string): TitleIndex {
+  const known = titleIndexes.get(items);
+  if (known) return known;
+  const titles = items.map((item) => normalizeWords(titleOf(item)));
+  const exactAt = new Map<string, number[]>();
+  titles.forEach((t, i) => exactAt.set(t, [...(exactAt.get(t) ?? []), i]));
+  // `all` holds each title with its spaces and without (a script without spaces matches either way).
+  const index = { titles, all: [...titles, ...titles.map((t) => t.replace(/ /g, ""))].join("\n"), exactAt };
+  titleIndexes.set(items, index);
+  return index;
+}
+const commandWordsOf = new WeakMap<CommandTable, string[]>();
+function commandWordsCached(table: CommandTable): string[] {
+  const known = commandWordsOf.get(table);
+  if (known) return known;
+  const words = commandWords(table);
+  commandWordsOf.set(table, words);
+  return words;
+}
+
 /**
  * The titles the player's words could be asking for, by the runner's own
  * matcher (`titleMatches`, which is `matchByTitle` uncut: what open_step,
@@ -327,7 +350,7 @@ const NAMED_RUN_WORDS = 14;
  * what it names is the answer, in the order given. Empty when nothing is named.
  */
 export function namedBy<T>(question: string, items: readonly T[], titleOf: (item: T) => string, table: CommandTable | null = null): T[] {
-  const command = table ? commandWords(table) : [];
+  const command = table ? commandWordsCached(table) : [];
   const spacedCommand = new Set(command);
   const words = normalizeWords(question).split(" ").filter(Boolean);
   // A run either may name partly (`titleMatches`: the exact titles, else every title its words start)
@@ -366,15 +389,18 @@ export function namedBy<T>(question: string, items: readonly T[], titleOf: (item
       }
     }
   }
-  // `titleMatches`, with each title through `normalizeWords` once rather than once a run.
-  const titles = items.map((item) => normalizeWords(titleOf(item)));
+  // `titleMatches`, with each title through `normalizeWords` once per list rather than once a run;
+  // a run whose words are not all somewhere in the titles' text names nothing, without a scan.
+  const { titles, all, exactAt } = titleIndex(items, titleOf);
   const matches = (run: string, how: "any" | "exact"): T[] => {
+    if (how === "exact") return (exactAt.get(run) ?? []).map((i) => items[i]);
+    if (!run.split(" ").every((part) => all.includes(part))) return [];
     const exact: T[] = [];
     const partial: T[] = [];
     titles.forEach((t, i) => {
       const score = normalizedTitleMatch(run, t);
       if (score === 2) exact.push(items[i]);
-      else if (score === 1 && how === "any") partial.push(items[i]);
+      else if (score === 1) partial.push(items[i]);
     });
     return exact.length > 0 ? exact : partial;
   };
@@ -393,6 +419,8 @@ export function namedBy<T>(question: string, items: readonly T[], titleOf: (item
   return best;
 }
 
+const hitsOf = new WeakMap<readonly PathDoc[], { steps: StepHit[]; exercises: ExerciseHit[]; stepsOn: Map<string, StepHit[]> }>();
+
 /** The three "… these words name" facts (leg pg1). */
 export type NamedFacts = Pick<ChoiceFacts, "named" | "namedSteps" | "namedExercises">;
 
@@ -406,9 +434,20 @@ export type NamedFacts = Pick<ChoiceFacts, "named" | "namedSteps" | "namedExerci
  */
 export function namedFacts(question: string, paths: readonly PathDoc[], table: CommandTable | null, openPathId?: string | null): NamedFacts {
   const open = openPathId ? paths.find((p) => p.id === openPathId) : undefined;
+  // The hit lists, kept per Path list (and per open Path) so their titles are indexed once.
+  let hits = hitsOf.get(paths);
+  if (!hits) {
+    hits = { steps: stepHits({ paths }), exercises: exerciseHits({ paths }), stepsOn: new Map() };
+    hitsOf.set(paths, hits);
+  }
+  let stepsOn = open ? hits.stepsOn.get(open.id) : hits.steps;
+  if (!stepsOn && open) {
+    stepsOn = stepHits({ path: open });
+    hits.stepsOn.set(open.id, stepsOn);
+  }
   const named = namedBy(question, paths, (p) => p.title, table).map((p) => p.title);
-  const steps = namedBy(question, stepHits(open ? { path: open } : { paths }), (h) => h.step.title, table);
-  const exercises = namedBy(question, exerciseHits({ paths }), (h) => h.exercise.title, table);
+  const steps = namedBy(question, stepsOn ?? hits.steps, (h) => h.step.title, table);
+  const exercises = namedBy(question, hits.exercises, (h) => h.exercise.title, table);
   const label = <H extends { path: PathDoc }>(hits: readonly H[], titleOf: (h: H) => string) =>
     hits.map((h) => (hits.filter((o) => titleOf(o) === titleOf(h)).length > 1 ? `${titleOf(h)} (${h.path.title})` : titleOf(h)));
   return {
