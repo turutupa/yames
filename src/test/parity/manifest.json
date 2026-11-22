@@ -609,7 +609,11 @@
     "stopHearTake",
     "listAttemptTimesSince",
     "setCoachHold",
-    "newHoldSeq"
+    "newHoldSeq",
+    "startRouterDownload",
+    "pauseRouterDownload",
+    "discardRouterDownload",
+    "removeRouter"
   ],
   "ipcWrappersWithoutCaller": [
     "clearSessionLogs",

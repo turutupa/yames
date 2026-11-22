@@ -78,6 +78,11 @@
   border-right-color: transparent;
   animation: coach-model-turn 0.9s linear infinite;
 }
+/* The router's row (c3d3bu): warming up and unloading turn as loading does. */
+.coach-model-mark:is([data-state="warming"], [data-state="unloading"]) {
+  border-right-color: transparent;
+  animation: coach-model-turn 0.9s linear infinite;
+}
 .coach-model-mark[data-state="failed"] {
   border-radius: 1px;
   color: var(--feedback-miss);
@@ -94,7 +99,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .coach-model-mark:is([data-state="loading"], [data-state="downloading"]) {
+  .coach-model-mark:is([data-state="loading"], [data-state="downloading"], [data-state="warming"], [data-state="unloading"]) {
     animation: none;
   }
 }
@@ -193,6 +198,12 @@
 .coach-model-warn {
   font-size: 11px;
   color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+/* The router's row: what it does and which languages it understands. */
+.coach-model-about {
+  font-size: 11px;
+  color: var(--text-muted);
   overflow-wrap: anywhere;
 }
 .coach-model-actions {

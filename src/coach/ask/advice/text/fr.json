@@ -1,0 +1,309 @@
+{
+  "lng": "fr",
+  "entries": {
+    "practice.slowFirst": {
+      "asks": ["pourquoi travailler lentement", "est-ce utile de jouer doucement", "vaut-il mieux jouer lent ou a pleine vitesse", "a quelle vitesse travailler un morceau nouveau", "pourquoi jouer lentement", "pk jouer lent au debut", "je joue trop vite et ca sonne mal", "jouer lentement ca sert a quoi", "bosser un morceau au ralenti", "travail lent ou rapide"],
+      "answer": "Le travail lent laisse les mains apprendre le bon mouvement avant d'en apprendre un rapide. Joue un passage nouveau assez lentement pour que chaque note soit propre et détendue ; si ce n'est pas le cas, ralentis. Puis monte le tempo par petits pas : la vitesse se construit sur un mouvement qui est déjà juste."
+    },
+    "practice.shortOften": {
+      "asks": ["mieux vaut travailler un peu chaque jour ou beaucoup une fois par semaine", "combien de temps travailler par jour", "a quelle frequence travailler", "combien de temps doit durer une seance", "combien de temps jouer par jour", "combien de temps bosser la guitare par jour", "un peu tous les jours ou une longue seance", "duree ideale d'une seance", "je ne peux travailler que le week-end"],
+      "answer": "Court et souvent vaut mieux que long et rare. Un quart d'heure concentré presque chaque jour fait plus avancer qu'une longue séance le week-end. Une séance peut durer aussi longtemps que l'attention tient ; quand elle baisse, arrête-toi et reviens demain."
+    },
+    "practice.oneThing": {
+      "asks": ["travailler une seule chose a la fois", "comment se concentrer en travaillant", "j'essaie de tout travailler en meme temps", "sur quoi me concentrer quand je travaille", "je travaille plein de choses et rien ne progresse", "comment choisir un seul objectif de seance", "un objectif par seance", "je m'eparpille quand je bosse"],
+      "answer": "Travaille une seule chose à la fois et sache laquelle avant de commencer : un changement d'accord, un rythme régulier, un tiré propre. Avec un seul but, on entend si une répétition était meilleure ou moins bonne. Mélanger plusieurs buts dans un même exercice fait souvent qu'aucun n'a l'attention."
+    },
+    "practice.raiseTempo": {
+      "asks": ["quand augmenter le tempo", "quand accelerer le metronome", "comment savoir quand jouer plus vite", "de combien augmenter le tempo", "quand monter la vitesse", "quand passer au tempo suivant", "quand monter le bpm", "comment savoir si je peux accelerer", "de combien de bpm monter a chaque fois"],
+      "answer": "Monte le tempo quand le passage paraît facile au tempo actuel : propre, en place et détendu plusieurs fois de suite. Monte par petits pas plutôt que par grands sauts. Si un cran de plus rend le jeu crispé ou brouillon, redescends et installe-toi d'abord là."
+    },
+    "practice.plateau": {
+      "asks": ["je stagne et je ne progresse plus", "que faire quand on est bloque", "pourquoi je n'arrive pas a aller plus vite", "je suis face a un mur dans mon travail", "comment depasser un plateau", "je fais du surplace depuis des semaines", "je n'avance plus du tout", "plateau de progression", "c koi le probleme si je stagne"],
+      "answer": "Un plateau veut souvent dire que le travail est devenu une routine plutôt qu'un défi. Cherche ce qui limite le jeu, puis change une seule chose : joue le passage beaucoup plus lentement en écoutant bien, essaie-le dans un autre rythme, ou travaille une compétence voisine pendant quelques jours."
+    },
+    "practice.endSession": {
+      "asks": ["comment finir une seance de travail", "que faire a la fin d'une seance", "comment terminer sa seance", "comment bien finir de jouer", "comment conclure une seance", "fin de seance que faire", "par quoi finir quand je travaille", "comment ranger sa seance avant d'arreter"],
+      "answer": "Finis sur quelque chose que tu sais bien jouer, pour que la dernière chose faite par les mains soit juste. Un passage lent et propre de ce que tu as travaillé est une bonne fin. Note ensuite en une ligne par quoi commencer la prochaine fois, pour que la séance suivante démarre avec un but."
+    },
+    "practice.warmUp": {
+      "asks": ["que jouer pour s'echauffer", "faut-il s'echauffer avant de jouer", "comment commencer une seance", "par quoi commencer une seance de travail", "echauffement guitare", "comment s'echauffer les doigts avant de jouer", "quoi jouer en premier", "debut de seance"],
+      "answer": "Commence par quelque chose de facile et de connu, à un tempo confortable, pour que le rythme et le toucher se posent avant de leur demander du difficile. Quelques minutes de gammes simples, d'accords ou d'un morceau que tu connais suffisent. Garde le plus dur pour le moment où le jeu est souple et régulier."
+    },
+    "practice.routine": {
+      "asks": ["comment organiser mon travail", "a quoi ressemble une bonne routine", "comment planifier mon temps de travail", "que travailler chaque jour", "routine de travail guitare", "comment structurer ma seance", "programme de travail pour debutant", "je ne sais pas quoi travailler", "plan de seance guitare"],
+      "answer": "Une routine simple, c'est un début facile, puis la chose que tu travailles, puis quelque chose que tu aimes jouer. Le plus gros du temps va à la partie du milieu. Garde la routine quelques semaines avant de la changer, pour pouvoir juger si elle marche."
+    },
+    "practice.mistakes": {
+      "asks": ["je refais toujours la meme erreur", "comment arreter de refaire la meme faute", "comment corriger une erreur qui revient", "une erreur qui revient tout le temps", "je me plante toujours au meme endroit", "je me trompe toujours sur la meme note", "comment corriger une faute qui se repete", "comment fixer une erreur recurrente"],
+      "answer": "Une erreur qui se répète est un mouvement que les mains ont appris. Trouve les notes exactes où elle se produit, ralentis seulement cet endroit jusqu'à ce qu'il soit juste à chaque fois, puis joue-le avec une note ou deux de chaque côté. Répéter tout le morceau à pleine vitesse, c'est surtout travailler l'erreur."
+    },
+    "practice.recordSelf": {
+      "asks": ["faut-il s'enregistrer en jouant", "pourquoi s'enregistrer", "est-ce utile de s'ecouter jouer", "m'enregistrer pour progresser", "se filmer ou s'enregistrer en jouant", "reecouter ma prise", "enregistrer son jeu", "ca sert a quoi de s'enregistrer"],
+      "answer": "S'enregistrer aide parce qu'on entend davantage quand on n'est pas occupé à jouer. Réécoute en cherchant une seule chose à la fois, comme le rythme ou la propreté des notes. Morceaux et Jam peuvent enregistrer une prise à réécouter."
+    },
+    "practice.littleTime": {
+      "asks": ["je n'ai que dix minutes pour travailler", "que travailler quand on a peu de temps", "comment travailler quand je suis occupe", "pas beaucoup de temps pour jouer", "seance courte que travailler", "je n'ai que quelques minutes par jour", "comment progresser avec peu de temps", "manque de temps pour la guitare"],
+      "answer": "Choisis la seule chose qui compte le plus cette semaine et consacre-lui le temps, lentement et avec attention. Saute le long échauffement et le passage en revue de tout ce que tu sais. L'écran Aujourd'hui peut construire une courte séance pour les minutes dont tu disposes."
+    },
+    "practice.hardPart": {
+      "asks": ["comment travailler un passage difficile", "comment reussir un passage dur d'un morceau", "comment apprendre une partie compliquee", "un passage qui ne passe pas", "j'arrive pas a jouer ce passage", "passage difficile d'un morceau", "comment bosser un passage qui coince", "boucler un passage dur"],
+      "answer": "Trouve les notes exactes qui échouent, sors-les du morceau et travaille-les seules, à un tempo où elles marchent. Fais une boucle d'une mesure ou deux en ajoutant une note avant et après, pour apprendre aussi l'entrée et la sortie. Puis remets le passage dans le morceau."
+    },
+    "metronome.why": {
+      "asks": ["pourquoi travailler avec un metronome", "faut-il un metronome", "le metronome est-il important", "a quoi sert le clic", "utilite du metronome", "jouer avec un metro c'est utile", "pourquoi bosser au clic", "je deteste le metronome", "metronome obligatoire ou pas"],
+      "answer": "Un métronome montre où est vraiment le temps, si bien que tout écart devient audible. Travailler avec lui entraîne le sens du tempo qu'un joueur emporte dans la musique sans clic. Il donne aussi un nombre à chaque tempo, ce qui rend plus facile de planifier une progression lente et régulière."
+    },
+    "metronome.subdivisions": {
+      "asks": ["c'est quoi les subdivisions", "faut-il utiliser les subdivisions au metronome", "comment les subdivisions aident le rythme", "le clic doit-il jouer les croches", "subdivision metronome", "c koi les subdivisions", "comment compter entre les temps", "clic sur les doubles croches", "diviser les temps"],
+      "answer": "Une subdivision découpe chaque temps en parties plus petites, comme deux croches ou quatre doubles croches. Les entendre ou les compter aide à placer les notes régulièrement entre les temps, surtout à bas tempo où les écarts sont longs. Le Métronome peut les jouer pour toi."
+    },
+    "metronome.offBeats": {
+      "asks": ["comment travailler les contretemps", "comment jouer sur le et", "c'est quoi un contretemps", "faut-il mettre le clic sur le contretemps", "jouer a contretemps", "travailler le clic sur les temps faibles", "contretemps au metronome", "je n'arrive pas a jouer sur les contretemps", "le et du temps"],
+      "answer": "Un contretemps est le point à mi-chemin entre deux temps, le « et » dans « un et deux et ». Compte les « et » à voix haute en jouant. Puis travaille avec le clic entendu seulement sur les « et », de sorte que c'est à toi de fournir les temps. C'est étrange au début, et cela stabilise le sens du tempo."
+    },
+    "metronome.pocket": {
+      "asks": ["jouer derriere le temps ca veut dire quoi", "comment jouer devant le temps", "c'est quoi le groove", "comment jouer en laid back", "jouer en retard sur le temps", "ca veut dire quoi etre dans le groove", "comment avoir du groove", "jouer en avance ou en retard expres", "c koi jouer dans la poche"],
+      "answer": "Le groove, c'est l'endroit où les notes se posent ensemble avec la batterie et paraissent calées. Les joueurs placent aussi les notes un peu derrière le temps, dessus ou devant, exprès, pour un feeling détendu, droit ou poussé. Quand jouer sur le temps est facile, travaille les trois contre le clic et écoute l'effet de chacun."
+    },
+    "metronome.losingClick": {
+      "asks": ["je perds le clic quand je joue", "je n'entends pas le metronome en jouant", "comment rester avec le metronome", "je derive par rapport au clic", "je decroche du metronome", "je suis plus le clic", "je me perds par rapport au metronome", "comment rester sur le clic", "le metronome et moi on n'est pas ensemble"],
+      "answer": "Perdre le clic veut souvent dire que l'attention est partie vers les mains. Mets le clic fort et le passage facile, bats du pied avec lui et compte à voix haute. Rends le passage assez facile pour qu'il ne demande aucune réflexion, puis plus difficile peu à peu."
+    },
+    "metronome.countIn": {
+      "asks": ["comment partir en rythme", "comment entrer sur le premier temps", "pourquoi utiliser un decompte", "comment demarrer en place", "je rate toujours le premier temps", "comment attaquer le premier temps", "compter avant de jouer", "decompte avant de commencer", "comment demarrer un morceau en rythme"],
+      "answer": "Écoute une mesure entière de clics avant de jouer et compte avec eux à mi-voix, pour sentir le tempo avant la première note. Inspire sur le dernier temps compté et joue sur le suivant. Le décompte du Métronome et de la Rampe te donne ces clics."
+    },
+    "rhythm.counting": {
+      "asks": ["comment compter le rythme", "faut-il compter a voix haute", "comment compter les croches et les doubles croches", "pourquoi compter en jouant", "compter les temps", "comment compter en jouant", "je n'arrive pas a compter les rythmes", "compter un et deux et", "faut-il compter dans sa tete"],
+      "answer": "Compte les temps à voix haute, avec les subdivisions entre eux : un et deux et pour les croches, un e et a pour les doubles croches. Le dire fait du rythme quelque chose qu'on sait plutôt qu'on devine. Quand c'est facile, compte en silence, et reviens au comptage à voix haute dès qu'un rythme devient difficile."
+    },
+    "rhythm.rests": {
+      "asks": ["comment bien jouer les silences", "comment garder le tempo pendant le silence", "que faire pendant un silence", "je rentre trop tot apres un silence", "je reviens trop vite apres une pause dans le morceau", "comment bien compter les pauses", "respecter les soupirs", "silence dans un rythme"],
+      "answer": "Un silence fait partie du rythme : continue donc à compter à travers lui et empêche les cordes de sonner. Les joueurs reviennent souvent trop tôt après un silence parce qu'il paraît long. Garde la main qui gratte ou qui pince en mouvement dans le temps au-dessus des cordes sans les toucher, et la note suivante tombe où elle doit."
+    },
+    "rhythm.triplets": {
+      "asks": ["comment jouer des triolets", "comment compter les triolets", "c'est quoi un triolet", "mes triolets sont inegaux", "triolets guitare", "je n'arrive pas a faire des triolets", "rythme ternaire comment compter", "trio let", "jouer trois notes par temps"],
+      "answer": "Un triolet découpe un temps en trois parties égales. Compte tri-o-let, tri-o-let, une syllabe par note, la première tombant sur le temps. Dis-le à voix haute avec le clic, puis joue-le ; si les trois sonnent inégaux, ralentis jusqu'à ce qu'ils soient égaux."
+    },
+    "rhythm.syncopation": {
+      "asks": ["c'est quoi la syncope", "comment jouer des rythmes syncopes", "comment jouer des rythmes decales", "comment jouer des anticipations", "syncopes rythme", "c koi une syncope", "je n'arrive pas a jouer les syncopes", "jouer entre les temps", "rythme syncope comment faire"],
+      "answer": "La syncope place l'accent là où le temps ne l'attend pas, souvent sur un contretemps. Garde la main qui gratte ou qui compte en mouvement régulier sur les subdivisions et choisis seulement lesquels de ces instants tu fais sonner. Le temps reste solide dessous, et une anticipation, une note jouée juste avant le temps auquel elle appartient, tombe à un endroit précis."
+    },
+    "chords.changes": {
+      "asks": ["comment changer d'accord plus vite", "comment travailler les changements d'accords", "mes changements d'accords sont lents", "comment enchainer les accords en douceur", "changer d'accord rapidement", "mes changements d'accords sont trop lents", "comment passer d'un accord a l'autre", "je galere a changer d'accord", "enchainement d'accords"],
+      "answer": "Travaille le changement lui-même, pas les accords : passe entre deux accords seulement, lentement, dans un sens puis dans l'autre. Pose les doigts ensemble comme une seule forme plutôt qu'un par un. Un changement qui arrive tard veut en général dire que les doigts partent tard ; commence donc à bouger un peu avant le temps du nouvel accord."
+    },
+    "chords.anchor": {
+      "asks": ["c'est quoi un doigt pivot", "faut-il garder un doigt pose entre les accords", "les doigts restent-ils sur la corde en changeant d'accord", "doigt commun entre deux accords", "garder un doigt sur la meme corde", "doigt guide pour changer d'accord", "pivot entre accords", "note commune entre deux accords"],
+      "answer": "Quand deux accords partagent une note au même endroit, le doigt posé dessus peut rester et guider le reste de la main. Quand un doigt ne fait que glisser le long d'une corde, il peut garder un contact léger et glisser. Cherche ces doigts communs dans chaque changement ; ils rendent le mouvement plus petit."
+    },
+    "chords.cleanChords": {
+      "asks": ["pourquoi mes accords sonnent etouffes", "comment faire sonner toutes les cordes d'un accord", "une corde de mon accord ne sonne pas", "comment jouer des accords propres", "accord qui sonne mal", "mes accords grattent pas bien", "des cordes qui ne sonnent pas dans mes accords", "mes accords sont sales", "accord propre corde par corde"],
+      "answer": "Joue l'accord corde par corde et écoute celle qui ne sonne pas. En général un bout de doigt s'appuie sur la corde voisine ou est trop loin de la frette. Arrondis les doigts pour que les bouts tombent sur la corde par le dessus, et appuie juste derrière la frette."
+    },
+    "chords.barre": {
+      "asks": ["comment jouer les barres", "mon barre fait des bruits", "les barres sont trop dures", "comment avoir un barre propre", "faire un barre", "je n'arrive pas a faire le fa", "comment faire des barres", "mes barres gresillent", "le barre ca marche pas"],
+      "answer": "Un barré demande un contact ferme aux bons endroits plus qu'une forte pression. Roule légèrement le doigt qui barre sur son côté, garde-le près de la frette, et vérifie chaque corde séparément pour trouver celle qui grésille. Construis-le doucement, et arrête-toi si ça fait mal et vois quelqu'un de qualifié."
+    },
+    "chords.strumAndChange": {
+      "asks": ["j'arrete de gratter quand je change d'accord", "comment continuer a gratter en changeant d'accord", "il y a un trou quand je change d'accord", "trou entre deux accords", "ma main droite s'arrete quand je change", "je perds le rythme en changeant d'accord", "comment gratter sans s'arreter pendant le changement", "silence pendant le changement d'accord"],
+      "answer": "Garde la main qui gratte en mouvement dans le temps quoi qu'il arrive ; c'est l'horloge. Si le nouvel accord n'est pas prêt, gratte les cordes à vide sur le dernier coup avant le changement. Ce petit son se remarque bien moins qu'un trou, et il entraîne la main qui frette à arriver à l'heure."
+    },
+    "picking.alternate": {
+      "asks": ["c'est quoi le picking alterne", "comment travailler le jeu alterne", "faut-il jouer bas haut bas haut", "comment avoir un picking regulier", "aller-retour mediator", "alterner bas haut au mediator", "picking alterne guitare", "mon mediator va pas regulier", "comment jouer en aller retour"],
+      "answer": "Le jeu alterné, ou aller-retour, c'est des coups vers le bas et vers le haut en alternance stricte, quelles que soient les notes. Il garde la main du médiator dans le temps comme un pendule. Travaille-le d'abord sur une corde, lentement et avec le métronome, en petits mouvements et avec le médiator juste après la corde, puis passe aux autres cordes."
+    },
+    "picking.economy": {
+      "asks": ["c'est quoi l'economy picking", "economy picking ou jeu alterne", "difference entre sweep et economy picking", "economy picking guitare", "c koi l'economy", "comment faire de l'economy picking", "sweep picking c'est quoi", "economie de mouvement au mediator"],
+      "answer": "L'economy picking alterne sur une corde, mais à un changement de corde il utilise le coup déjà dirigé dans ce sens au lieu de s'inverser. Le sweep picking, c'est la même idée menée sur une suite de cordes, un coup par corde. Les deux sont valables ; beaucoup de joueurs prennent l'aller-retour comme base et l'economy picking là où il convient."
+    },
+    "picking.stringSkipping": {
+      "asks": ["comment travailler les sauts de cordes", "comment sauter des cordes avec precision", "je rate la corde quand je saute", "string skipping guitare", "sauter une corde au mediator", "je tombe sur la mauvaise corde en sautant", "sauts de cordes precision", "comment viser la bonne corde"],
+      "answer": "Sauter une corde demande au médiator de parcourir plus de distance sans ralentir. Travaille le saut seul, entre deux notes, lentement, et garde le mouvement aussi petit que la distance le permet. Garde la corde sautée silencieuse avec un doigt libre, pour qu'un contact parasite ne fasse aucun bruit."
+    },
+    "picking.palmMute": {
+      "asks": ["comment faire du palm mute", "c'est quoi le palm mute", "mon palm mute sonne trop etouffe", "ou poser la main pour le palm mute", "palm mute guitare", "palm muting comment faire", "etouffer avec la paume", "comment faire sonner le palm mute", "c koi le palm mute"],
+      "answer": "Pose légèrement le bord de la main qui pince sur les cordes, là où elles rejoignent le chevalet. La rapprocher un peu du manche étouffe davantage ; la reculer étouffe moins. Garde une pression légère, pour que les notes soient amorties plutôt que coupées."
+    },
+    "picking.muting": {
+      "asks": ["comment empecher les autres cordes de sonner", "comment etouffer les cordes que je ne joue pas", "il y a des bruits parasites quand je joue", "comment arreter les bruits de cordes", "etouffer les cordes", "cordes qui sonnent toutes seules", "comment jouer sans bruits parasites", "comment couper les cordes inutiles", "mute des cordes guitare"],
+      "answer": "Jouer propre tient autant aux cordes qu'on arrête qu'à celles qu'on joue. Les doigts libres de la main qui frette peuvent se poser légèrement sur les cordes au-dessus et en dessous, et la paume de la main qui pince peut couvrir les plus graves. Travaille lentement et écoute tout ce qui sonne alors que ça ne devrait pas."
+    },
+    "picking.strumming": {
+      "asks": ["comment bien gratter", "comment gratter regulierement", "mon grattage sonne raide", "avec quelle force gratter", "technique de rythmique", "comment gratter avec le poignet", "mon strumming est raide", "mon rythme de main droite est irregulier", "gratter plus souple"],
+      "answer": "Gratte avec un mouvement souple du poignet et de l'avant-bras, et garde la main en mouvement vers le bas et vers le haut dans le temps, même quand elle ne touche pas les cordes. Gratte seulement aussi fort que le son le demande ; commence léger et laisse le médiator effleurer les cordes plutôt que s'enfoncer. Des coups réguliers viennent du mouvement constant."
+    },
+    "picking.strumPatterns": {
+      "asks": ["comment apprendre un rythme de grattage", "comment jouer un pattern de rythmique", "comment garder un rythme de grattage regulier", "apprendre un pattern de grattage", "comment jouer un strumming pattern", "bas haut bas haut quel motif", "je n'arrive pas a gratter ce rythme", "comment apprendre un nouveau rythme de gratte"],
+      "answer": "Garde la main en mouvement vers le bas sur les temps et vers le haut sur les contretemps en permanence, et fais le motif en choisissant quels coups touchent les cordes. Dis d'abord le motif à voix haute, puis joue-le sur des cordes étouffées, puis avec un accord. Une main régulière rend tous les motifs plus faciles."
+    },
+    "picking.dynamics": {
+      "asks": ["comment jouer plus doux et plus fort", "comment ajouter des nuances", "comment jouer avec plus d'expression", "je joue tout au meme volume", "les nuances en jouant", "jouer piano et forte", "mon jeu est plat sans relief", "comment varier l'intensite", "dynamique guitare"],
+      "answer": "Les nuances viennent de la force avec laquelle le médiator ou les doigts attaquent, et de l'endroit où ils attaquent. Travaille une phrase très doucement, puis fort, en gardant exactement le même rythme. Accentuer une seule note dans un groupe est un bon exercice aussi. Un passage avec des moments plus forts et plus doux sonne beaucoup plus musical qu'un seul niveau d'un bout à l'autre."
+    },
+    "fretting.pressure": {
+      "asks": ["avec quelle force appuyer sur les cordes", "est-ce que j'appuie trop fort", "quelle pression sur les cases", "avec quelle fermete appuyer une note", "je serre trop les cordes", "quelle force dans la main gauche", "pression des doigts sur le manche", "trop de pression en frettant"],
+      "answer": "Appuie seulement aussi fort que la note le demande. Frette une note, puis relâche lentement jusqu'à ce qu'elle grésille, puis remets juste assez pour qu'elle soit propre. Trop de pression fatigue la main et la ralentit. Arrête-toi si ça fait mal et vois quelqu'un de qualifié."
+    },
+    "fretting.placement": {
+      "asks": ["ou poser le doigt sur la case", "pourquoi ma note grésille", "ou appuyer sur la case", "comment avoir une note propre", "ma note fait un bruit de buzz", "ma note sonne etouffee", "placement du doigt pres de la frette", "mes notes sonnent mal", "ou mettre le doigt pour que ca sonne"],
+      "answer": "Place le bout du doigt juste derrière la frette, près d'elle mais pas dessus. Près de la frette, un toucher léger donne une note propre ; au milieu de la case, la corde demande plus de pression et grésille plus facilement. Utilise le bout du doigt, pour ne pas toucher la corde voisine."
+    },
+    "fretting.stretches": {
+      "asks": ["je n'arrive pas a atteindre les notes", "comment jouer des ecarts larges", "comment atteindre une case lointaine", "ecart trop grand pour mes doigts", "j'ai de petites mains comment faire", "doigte pour grand ecart", "je n'arrive pas a ecarter les doigts", "comment faire un grand ecart a la main gauche"],
+      "answer": "La plupart des grands écarts ont un doigté plus facile. Essaie de déplacer la main entre les notes, d'utiliser une autre corde pour la même note, ou un autre doigt. Les joueurs de toutes les tailles de main choisissent les doigtés qui leur conviennent. Arrête-toi si ça fait mal et vois quelqu'un de qualifié."
+    },
+    "fretting.lightHands": {
+      "asks": ["mes doigts doivent-ils rester pres des cordes", "mes doigts s'envolent du manche", "comment garder mes doigts pres des cordes", "doigts trop loin de la touche", "mes doigts se levent trop haut", "comment garder les doigts pres du manche", "economiser le mouvement des doigts", "doigts qui volent"],
+      "answer": "Des doigts qui se lèvent loin de la corde ont plus de chemin au retour, ce qui coûte du temps et de la précision. Travaille une phrase lente en regardant les doigts que tu n'utilises pas : laisse-les flotter juste au-dessus des cordes. C'est bizarre au début, et les doigts ont ensuite moins de distance à parcourir."
+    },
+    "fretting.shifts": {
+      "asks": ["comment monter et descendre sur le manche", "comment changer de position", "mes changements de position sont imprecis", "comment sauter a une autre case", "demanche", "comment faire un demanche propre", "changer de position sur le manche", "je rate la case en changeant de position", "comment bouger la main sur le manche"],
+      "answer": "Travaille le déplacement comme un mouvement à part : la dernière note avant et la première après. Regarde la case visée avant de bouger, garde le pouce souple pour que la main puisse glisser, et relâche la pression pendant le mouvement. Lent et juste d'abord ; la vitesse du déplacement vient après."
+    },
+    "technique.legato": {
+      "asks": ["comment jouer legato", "comment rendre les hammer on et pull off plus forts", "mes pull offs sont faibles", "comment faire des hammer on", "hammer on pull off", "liaisons a la main gauche", "mes legatos sont faibles", "comment faire des ligatures", "jouer des notes sans mediator"],
+      "answer": "Les notes legato sont produites par la main qui frette seule. Pour un hammer-on, pose le doigt vite et fermement juste derrière la frette ; pour un pull-off, tire légèrement la corde sur le côté quand le doigt part, pour qu'elle soit pincée plutôt que simplement lâchée. Vise à ce que chaque note sonne aussi fort qu'une note jouée au médiator."
+    },
+    "technique.bends": {
+      "asks": ["comment faire un tire de corde", "jusqu'ou tirer la corde", "mes tires sonnent faux", "comment atteindre la bonne note en tirant", "bend guitare", "comment faire des bends justes", "mes bends sont trop bas", "tirer la corde jusqu'a la bonne note", "technique du bend"],
+      "answer": "Un tiré va aussi loin que sa note cible. Joue d'abord la note cible frettée pour avoir sa hauteur dans l'oreille, puis tire jusqu'à ce que la note tirée lui corresponde. Soutiens le doigt qui tire avec les doigts derrière lui et fais pivoter la main, plutôt que de pousser avec un seul doigt."
+    },
+    "technique.vibrato": {
+      "asks": ["comment faire un vibrato", "comment ameliorer mon vibrato", "c'est quoi le vibrato", "quelle vitesse pour le vibrato", "vibrato guitare", "mon vibrato sonne faux", "comment avoir un beau vibrato", "vibrato lent ou rapide", "faire vibrer une note longue"],
+      "answer": "Le vibrato est un petit tiré et relâché de la note, répété régulièrement. Garde le mouvement égal, avec une vitesse et une amplitude constantes, et fais-le venir du balancement de la main plutôt que du doigt seul. Travaille-le lentement en rythme avec le clic, puis laisse sa vitesse et son amplitude se fixer à ce que la phrase demande."
+    },
+    "technique.slides": {
+      "asks": ["comment jouer des slides", "comment glisser entre deux notes", "mes slides perdent du volume", "faire un glissando", "slide entre deux cases", "ma note meurt pendant le slide", "glisser sur la corde sans perdre le son", "technique du slide"],
+      "answer": "Garde une pression régulière sur la corde pendant tout le glissé, pour qu'elle continue de sonner, et arrête-toi exactement sur la case visée. N'attaque que la première note. Travaille l'arrivée sur la cible proprement et en rythme avant d'ajouter de la vitesse."
+    },
+    "technique.cleanPlaying": {
+      "asks": ["comment jouer plus propre", "mon jeu sonne brouillon", "comment avoir un son plus net", "comment jouer plus precis", "jouer plus proprement", "mon jeu est sale", "comment nettoyer mon jeu", "jeu propre guitare", "mes notes se melangent"],
+      "answer": "Un jeu propre vient de trois choses qui travaillent ensemble : le doigt qui frette en place avant que le médiator attaque, les cordes qu'on ne joue pas gardées silencieuses, et un rythme régulier. Ralentis jusqu'à ce que les trois arrivent à chaque fois, puis monte le tempo peu à peu. Se réécouter sur un enregistrement montre d'où vient le bruit."
+    },
+    "technique.syncHands": {
+      "asks": ["mes mains ne sont pas synchro", "comment coordonner les deux mains", "ma main droite et ma main gauche ne sont pas alignees", "comment synchroniser les mains", "synchro des deux mains", "mes deux mains ne jouent pas ensemble", "la main gauche est en retard sur la droite", "coordination des mains", "decalage entre les deux mains"],
+      "answer": "Des mains désynchronisées veulent en général dire que le doigt qui frette arrive après l'attaque du médiator. La note devrait déjà être frettée quand le médiator atteint la corde. Un travail lent et régulier avec le clic laisse les deux mains apprendre le même rythme."
+    },
+    "speed.build": {
+      "asks": ["comment aller plus vite", "comment gagner en vitesse a la guitare", "comment jouer plus vite", "comment augmenter ma vitesse", "gagner en vitesse", "comment jouer vite", "je suis trop lent a la guitare", "comment developper la vitesse", "entrainement vitesse guitare"],
+      "answer": "La vitesse, c'est du contrôle à un tempo plus haut ; elle se construit donc en jouant proprement et détendu à un tempo qu'on maîtrise, puis en le montant par petits pas. Garde les mouvements petits. Quand un cran de plus devient crispé ou brouillon, redescends un peu. La Rampe monte le tempo par pas pour toi."
+    },
+    "speed.bursts": {
+      "asks": ["c'est quoi le travail par rafales", "comment depasser sa limite de vitesse", "faut-il travailler plus vite que ce que je sais jouer", "comment les rafales aident la vitesse", "burst practice", "travailler par petites rafales", "jouer un peu plus vite que mon tempo", "comment casser mon plafond de vitesse", "bursts de notes"],
+      "answer": "Joue un petit groupe de notes, juste quelques-unes, un peu plus vite que le passage ne peut être joué proprement, puis arrête-toi et relâche. Garde chaque rafale propre ; si elle devient crispée ou brouillonne, recule. Ne relie les rafales en passages plus longs que si les notes restent propres."
+    },
+    "speed.tension": {
+      "asks": ["je me crispe quand je joue vite", "comment rester detendu en jouant vite", "ma main se serre quand j'accelere", "crispation en jouant vite", "je suis tendu quand j'accelere", "comment me detendre en jouant vite", "ma main est raide a haute vitesse", "tension dans la main en jouant"],
+      "answer": "La crispation limite souvent la vitesse plus que les doigts. Travaille juste en dessous du tempo où le jeu cesse de paraître facile, avec une prise légère sur le médiator et des mouvements petits et souples. Si ça fait mal plutôt que de crisper, arrête-toi et vois quelqu'un de qualifié."
+    },
+    "songs.learn": {
+      "asks": ["comment apprendre un nouveau morceau", "quelle est la meilleure facon d'apprendre un morceau", "comment aborder l'apprentissage d'un morceau", "apprendre une chanson a la guitare", "par ou commencer pour apprendre un morceau", "comment bosser un morceau", "apprendre une chanson", "methode pour apprendre un titre"],
+      "answer": "Écoute le morceau plusieurs fois avant de le jouer, pour savoir comment il se déroule. Puis découpe-le en parties, apprends-les une à une et lentement, et ne relie des parties que quand chacune marche seule. Morceaux permet de mettre un passage en boucle et de le jouer plus lentement."
+    },
+    "songs.memorise": {
+      "asks": ["comment memoriser un morceau", "j'oublie les morceaux", "comment me souvenir de ce qu'il faut jouer", "comment apprendre un morceau par coeur", "retenir un morceau", "je n'arrive pas a retenir mes morceaux", "jouer sans partition ni tab", "memoire des morceaux", "comment ne pas oublier un morceau"],
+      "answer": "Apprends d'abord la forme du morceau : ses parties, leur ordre, et combien de fois chacune se répète. Puis mémorise une partie à la fois et teste-toi en la jouant sans regarder. La jouer de mémoire le lendemain, avant de vérifier, montre ce qui est vraiment resté."
+    },
+    "songs.sections": {
+      "asks": ["comment relier les parties d'un morceau", "je sais jouer les parties mais pas tout le morceau", "les transitions dans les morceaux sont dures", "enchainer les parties d'une chanson", "je me perds entre le couplet et le refrain", "passer du couplet au refrain", "les jointures entre parties", "je rate les transitions"],
+      "answer": "Les liaisons sont une compétence à part. Travaille la dernière mesure d'une partie vers la première de la suivante, comme un petit exercice, jusqu'à ce que le passage soit facile. Les joueurs apprennent souvent chaque partie et jamais les jointures entre elles, et c'est là que les morceaux se défont."
+    },
+    "songs.byEar": {
+      "asks": ["comment relever un morceau a l'oreille", "comment trouver un morceau sans tablature", "comment trouver les notes d'un enregistrement", "relever a l'oreille", "tirer un morceau a l'oreille", "sortir un riff a l'oreille", "comment trouver les notes sans tab", "jouer un morceau a l'oreille"],
+      "answer": "Commence par quelque chose de court et de simple, comme un riff ou une ligne de basse. Chante les premières notes, puis trouve-les sur une corde par essais, en écoutant si c'est plus haut ou plus bas. Avance de quelques notes à la fois. C'est lent au début et ça devient plus rapide avec la pratique."
+    },
+    "songs.keepGoing": {
+      "asks": ["faut-il s'arreter quand on se trompe", "comment continuer apres une erreur", "je m'arrete des que je me trompe", "continuer a jouer malgre une faute", "je me reprends a chaque erreur", "faut-il tout recommencer apres une erreur", "ne pas s'arreter en jouant un morceau", "comment ne pas stopper quand je rate"],
+      "answer": "Quand on travaille un passage difficile, on s'arrête et on le corrige. Quand on joue un morceau en entier, on continue : on rattrape le temps suivant et on poursuit, comme sur scène. Les deux sont des compétences, et la seconde se travaille en décidant d'avance qu'on ne s'arrêtera pas."
+    },
+    "ear.train": {
+      "asks": ["comment travailler mon oreille", "comment ameliorer mon oreille", "comment mieux entendre la musique", "c'est quoi l'education de l'oreille", "travail de l'oreille musicale", "comment developper l'oreille", "mon oreille est mauvaise", "comment reconnaitre ce que j'entends", "oreille musicale exercices"],
+      "answer": "Travailler l'oreille, c'est relier ce qu'on entend à ce qu'on joue. Chante ce que tu joues, joue ce que tu chantes, et essaie de retrouver sur l'instrument de courtes mélodies de morceaux que tu connais. Peu mais souvent marche mieux ici que de longues séances."
+    },
+    "ear.intervals": {
+      "asks": ["c'est quoi les intervalles", "comment apprendre a entendre les intervalles", "comment reconnaitre les intervalles a l'oreille", "reconnaitre un intervalle", "c koi un intervalle", "intervalles a l'oreille exercices", "entendre la difference entre deux notes", "quinte octave tierce comment les reconnaitre"],
+      "answer": "Un intervalle est la distance entre deux notes. Relie chacun au début d'un morceau que tu connais bien, puis joue des paires de notes et nomme l'intervalle avant de vérifier. Apprends d'abord quelques intervalles courants, comme l'octave et la quinte, avant les autres."
+    },
+    "ear.sing": {
+      "asks": ["faut-il chanter ce que je joue", "pourquoi chanter en travaillant la guitare", "chanter aide-t-il mon jeu", "chanter en jouant", "chanter la melodie avant de la jouer", "pourquoi chanter les notes", "je chante faux est-ce grave", "chanter ses phrases de guitare"],
+      "answer": "Chanter une phrase, même doucement et faux, montre si on l'entend dans sa tête. Une phrase qu'on peut chanter est une phrase qu'on peut apprendre à jouer et à retenir. Essaie de chanter une ligne avant de la jouer ; le jeu en sort souvent plus musical."
+    },
+    "reading.tab": {
+      "asks": ["comment lire une tablature", "comment marche la tablature", "que veulent dire les chiffres d'une tab", "comment lire une tab de guitare", "lire une tab", "c koi une tab", "tablature pour debutant", "comment lire les chiffres sur les lignes", "decoder une tablature"],
+      "answer": "La tablature dessine les cordes comme des lignes, la corde la plus grave en bas, et chaque nombre dit sur quelle case jouer sur cette corde. Les nombres empilés l'un au-dessus de l'autre se jouent ensemble. La tablature omet souvent le rythme ; écoute donc l'enregistrement pour savoir combien de temps dure chaque note."
+    },
+    "reading.rhythm": {
+      "asks": ["comment lire le rythme", "comment lire la notation rythmique", "comment apprendre la valeur des notes", "c'est quoi une noire et une croche", "valeurs de notes", "noire croche double croche difference", "comment lire un rythme sur partition", "lire les rythmes", "solfege rythmique"],
+      "answer": "Apprends les valeurs des notes comme des parties d'un temps : dans la plupart des musiques une noire dure un temps, une croche un demi-temps, une double croche un quart. Frappe dans les mains et compte à voix haute de courts rythmes avant de les jouer. Lire un peu chaque jour marche mieux que d'apprendre tous les symboles d'un coup."
+    },
+    "reading.neck": {
+      "asks": ["comment apprendre les notes du manche", "comment apprendre le manche", "comment memoriser le manche", "connaitre les notes sur le manche", "je ne connais pas les notes du manche", "retenir le nom des notes sur la guitare", "apprendre le manche par coeur", "comment se reperer sur le manche"],
+      "answer": "Apprends une corde à la fois, en commençant par la plus grave ou les deux plus graves, puisque les fondamentales s'y trouvent souvent. Dis le nom de chaque note en la jouant, et sers-toi des formes d'octave pour trouver la même note sur les autres cordes. Quelques minutes par jour suffisent."
+    },
+    "jam.backingTrack": {
+      "asks": ["comment travailler avec un backing track", "comment utiliser des backing tracks", "est-ce bien de jouer avec des pistes", "jouer sur un fond musical", "jouer sur une bande son", "backing track pour debutant", "comment bosser sur un backing", "jouer par dessus un accompagnement"],
+      "answer": "Un backing track permet de travailler à jouer avec un groupe : tenir le tempo, s'intégrer et écouter. Commence par un morceau lent et simple et un petit ensemble de notes, et concentre-toi sur le fait de rester avec lui plutôt que sur ce que tu joues. Jam est un groupe qui joue une grille pour que tu joues dessus."
+    },
+    "jam.listen": {
+      "asks": ["comment mieux jouer avec d'autres musiciens", "comment ecouter en jouant", "comment se caler avec un groupe", "jouer en groupe", "comment bien m'entendre avec le groupe", "jouer avec d'autres musiciens", "je joue trop par dessus les autres", "ecouter les autres en jouant"],
+      "answer": "Écoute plus que tu ne joues. Choisis un instrument, souvent la batterie, et joue avec lui plutôt que par-dessus. Jouer moins de notes laisse la place d'entendre les autres, et c'est en général ce qui fait sonner un groupe ensemble."
+    },
+    "jam.improvise": {
+      "asks": ["comment commencer a improviser", "comment improviser un solo", "comment inventer mes propres lignes", "que jouer quand j'improvise", "improvisation guitare", "je ne sais pas improviser","improviser un solo pour debutant", "jouer des phrases a la volee"],
+      "answer": "Commence avec très peu de notes, par exemple trois d'une gamme que tu connais, et invente de courtes phrases avec elles sur un accompagnement. Laisse de l'espace entre les phrases et reprends les idées que tu aimes. Un bon rythme sur quelques notes sonne mieux que beaucoup de notes sans forme."
+    },
+    "jam.soloStart": {
+      "asks": ["comment apprendre a faire un solo", "quelle gamme apprendre en premier pour les solos", "comment commencer la guitare lead", "premier solo guitare", "la gamme pentatonique pour les solos", "comment faire mon premier solo", "par quelle gamme commencer", "c koi la pentatonique"],
+      "answer": "La gamme pentatonique mineure est le point de départ de la plupart des joueurs, parce qu'elle convient à beaucoup de rock et de blues. Apprends bien une forme, puis travaille de courtes phrases avec elle sur un accompagnement. Des phrases courtes et bien dessinées disent plus que des traits rapides."
+    },
+    "jam.mistakes": {
+      "asks": ["que faire si je me plante en jam", "comment rattraper une erreur en jouant avec d'autres", "je panique quand je joue une fausse note", "faute en jouant en groupe", "je me trompe en jam que faire", "fausse note devant le groupe", "je suis perdu dans la grille", "comment me rattraper en jammant"],
+      "answer": "Garde le tempo, quoi qu'il arrive avec les notes. Ceux qui écoutent remarquent un arrêt bien plus qu'une fausse note. Si on est perdu, on joue moins ou on se tait jusqu'à entendre le début d'une partie, puis on revient."
+    },
+    "bass.plucking": {
+      "asks": ["comment pincer la basse", "comment jouer a deux doigts a la basse", "comment alterner les doigts a la basse", "comment avoir un son regulier en jouant de la basse aux doigts", "basse aux doigts", "technique des deux doigts a la basse", "comment pincer les cordes de basse", "jouer de la basse en fingerstyle", "mes doigts de basse sont irreguliers"],
+      "answer": "Alterne l'index et le majeur, en pinçant en travers de la corde et en laissant le doigt venir se poser sur la corde du dessous. Vise à ce que les deux doigts sonnent aussi fort et tombent aussi bien dans le temps. Travaille lentement sur une corde avec le clic avant de passer d'une corde à l'autre."
+    },
+    "bass.muting": {
+      "asks": ["comment etouffer a la basse", "comment arreter les cordes de basse de sonner", "ma basse sonne brouillon", "comment etouffer les cordes a vide a la basse", "etouffement basse", "ma basse resonne trop", "comment couper les notes a la basse", "bruits parasites a la basse", "mute a la basse"],
+      "answer": "Une basse résonne longtemps, donc l'étouffement compte encore plus qu'à la guitare. La main qui pince peut poser son pouce ou ses doigts libres sur les cordes graves, et la main qui frette peut relâcher la pression pour arrêter une note et couvrir les cordes au-dessus. Une partie de basse propre est souvent ce qui fait qu'un groupe sonne serré."
+    },
+    "bass.drums": {
+      "asks": ["comment se caler avec la batterie", "comment la basse doit jouer avec la batterie", "comment jouer serre avec un batteur", "basse et grosse caisse", "etre bien cale avec le batteur", "la section rythmique basse batterie", "comment jouer avec la kick", "jouer serre avec la batterie"],
+      "answer": "Écoute la grosse caisse et joue avec elle : des notes qui tombent avec elle rendent le groove solide. Fais attention au charleston pour les subdivisions. Travaille avec une boucle de batterie ou un groupe, et écoute le moment où la basse et la grosse caisse sonnent comme un seul instrument."
+    },
+    "bass.rootNotes": {
+      "asks": ["que jouer a la basse", "comment faire une ligne de basse", "quelles notes joue la basse", "comment ecrire une ligne de basse simple", "ligne de basse simple", "jouer les fondamentales a la basse", "je ne sais pas quoi jouer a la basse", "comment construire une ligne de basse", "premiere ligne de basse"],
+      "answer": "Commence par la fondamentale de chaque accord, jouée dans un rythme régulier avec la batterie. Quand c'est solide, ajoute une note qui mène à l'accord suivant ou une octave. Une ligne simple qui tient le groove est le travail principal de la basse, et beaucoup de grandes parties de basse sont surtout des fondamentales."
+    },
+    "bass.noteLength": {
+      "asks": ["quelle longueur pour les notes de basse", "notes de basse courtes ou longues", "comment controler la duree des notes a la basse", "duree des notes basse", "notes courtes ou longues a la basse", "faire des notes plus courtes", "ou arreter les notes de basse", "staccato ou legato a la basse"],
+      "answer": "L'endroit où une note s'arrête compte autant que celui où elle commence. Des notes courtes rendent un groove serré et percutant ; des notes longues le rendent coulant. Travaille la même ligne des deux façons, et arrête chaque note volontairement avec la main qui frette ou un doigt qui pince."
+    },
+    "bass.pick": {
+      "asks": ["faut-il jouer de la basse au mediator", "doigts ou mediator a la basse", "est-ce mal de jouer de la basse au mediator", "basse au mediator", "jouer de la basse avec un mediator", "mediator ou doigts a la basse", "c'est de la triche le mediator a la basse", "plectre a la basse"],
+      "answer": "Les deux sont de la vraie technique, et beaucoup de styles utilisent l'un ou l'autre. Le médiator donne une attaque plus nette, les doigts une attaque plus ronde. Choisis le son que la musique demande, et travaille l'autre façon aussi quand il y a le temps. Le travail du rythme est le même dans les deux cas."
+    },
+    "mind.nerves": {
+      "asks": ["comment gerer le trac quand je joue devant du monde", "je suis nerveux quand je joue devant les autres", "comment arreter le trac", "trac en jouant en public", "j'ai le trac sur scene", "jouer devant des gens ca me stresse", "comment gerer le stress en concert", "peur de jouer en public"],
+      "answer": "Le trac est normal et il s'atténue en général avec l'expérience. Joue d'abord pour un seul auditeur bienveillant avant un groupe, et prépare les morceaux bien au-delà de ce qu'il faut, pour qu'ils tiennent quand le trac prend une part de l'attention. Décider d'avance de continuer quoi qu'il arrive aide aussi."
+    },
+    "mind.motivation": {
+      "asks": ["comment rester motive pour travailler", "je n'ai pas envie de travailler", "comment continuer quand ca devient ennuyeux", "perte de motivation guitare", "plus envie de gratter", "comment me remotiver", "j'ai la flemme de travailler", "comment m'obliger a jouer"],
+      "answer": "Rends le travail facile à commencer : une heure fixe, l'instrument sorti de son étui, une petite première tâche. Mets dans chaque séance quelque chose que tu aimes jouer. De petits buts atteignables en une semaine font mieux avancer qu'un seul grand but lointain."
+    },
+    "mind.tired": {
+      "asks": ["ma main se fatigue quand je joue", "combien de temps jouer avant une pause", "mes doigts se fatiguent vite", "main fatiguee en jouant", "je fatigue vite quand je joue", "mes avant-bras fatiguent", "quand faire une pause en travaillant", "fatigue de la main gauche"],
+      "answer": "La fatigue vient souvent de plus d'effort que le jeu n'en demande ; une prise plus légère sur le médiator et une pression plus légère sur les cases aident. De courtes périodes de travail avec des pauses entre elles gardent l'attention. Si ça fait mal plutôt que de fatiguer, arrête-toi et vois quelqu'un de qualifié."
+    },
+    "mind.comparing": {
+      "asks": ["les autres joueurs sont bien meilleurs que moi", "j'ai l'impression de ne pas etre assez bon", "comment arreter de me comparer aux autres", "je me compare trop aux autres", "je suis nul par rapport aux autres guitaristes", "comment ne plus se comparer", "je me sens nul a la guitare", "les autres progressent plus vite que moi"],
+      "answer": "Tous les joueurs qu'on admire ont travaillé pendant des années, et on entend le résultat, pas le travail. Compare plutôt le jeu d'aujourd'hui à celui du mois dernier. Le progrès à un instrument est lent et inégal, et il s'accumule plus qu'il n'y paraît d'un jour à l'autre."
+    },
+    "mind.talent": {
+      "asks": ["faut-il du talent pour jouer de la guitare", "suis-je trop vieux pour apprendre la guitare", "tout le monde peut-il apprendre a jouer", "apprendre la guitare a tout age", "je suis trop vieux pour la guitare", "faut-il etre doue pour jouer", "est-ce que n'importe qui peut apprendre", "c'est trop tard pour commencer"],
+      "answer": "Bien jouer s'apprend par un travail régulier et concentré ; ce n'est pas réservé à ceux qui ont un don. On apprend un instrument à tout âge. Ce qui compte le plus, c'est de travailler régulièrement pendant longtemps."
+    }
+  }
+}

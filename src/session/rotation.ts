@@ -140,9 +140,50 @@ function sessionsOf(takes: readonly PathTakeRow[]): PathTakeRow[][] {
 }
 
 /**
+ * When a rest that began with a Take at `lastAt` ends: at the start of the
+ * `PARK_DAYS`th (second) local calendar day after the local day of that Take.
+ * The owner's example (2026-11-22): a last Take on Saturday at 4:49 AM, or at
+ * any time on Saturday, is back all of Monday, and the card says "till
+ * Monday", not "Monday 4:49 AM". The rest always covers one whole local day
+ * (Sunday) in between, so it lasts from about 24 to 48 hours (a 23- or 25-hour
+ * day inside it moves that by an hour). The one rule for the rest's end: the
+ * planner (`isParked`), the coach's card and the recap all read it through
+ * `parkedUntil`.
+ *
+ * Defined by the calendar (`setDate`, `setHours`), never by adding hours: a
+ * 25-hour day would put "Take + 48 h, to its midnight" on the wrong day. Where
+ * a midnight does not exist (a zone whose clocks jump at 00:00), the day starts
+ * at the first instant it has, which is what `setHours(0, 0, 0, 0)` gives.
+ */
+export function restEndsAt(lastAt: number): number {
+  const day = new Date(lastAt);
+  day.setHours(0, 0, 0, 0);
+  day.setDate(day.getDate() + PARK_DAYS);
+  day.setHours(0, 0, 0, 0);
+  return day.getTime();
+}
+
+/**
+ * How many calendar days from `now` until a rest that ends at `until` is over,
+ * at least 1: the number the plan's "parked for N days" and the recap's "rests
+ * for N days" both say (one count, so they never disagree). On the day of the
+ * park it is `PARK_DAYS`.
+ */
+export function restDaysLeft(until: number, now: number): number {
+  return Math.max(1, calendarDaysBetween(now, until));
+}
+
+/**
  * Until when this Exercise is parked, or null: three Sessions in a row with no
- * new clean rung park it for two days ("coming back fresh"). The count starts
- * again after a park, so it gets three more Sessions when it comes back.
+ * new clean rung park it for two days ("coming back fresh"), to the start of a
+ * local day (`restEndsAt`). The count starts again after a park, so it gets
+ * three more Sessions when it comes back.
+ *
+ * Nothing stores the result: it is worked out from the Takes on every read, so
+ * a rest that began under the old rule (the last Take + 48 hours, to the
+ * minute) is read by this one: it now ends at the midnight that begins the
+ * second day after that Take's day, earlier than the old minute by the Take's
+ * time of day.
  */
 export function parkedUntil(
   progress: PlayerProgress,
@@ -164,7 +205,7 @@ export function parkedUntil(
     }
     streak = raised ? 0 : streak + 1;
     if (streak >= PARK_AFTER_SESSIONS) {
-      until = group[group.length - 1].startedAt + PARK_DAYS * DAY_MS;
+      until = restEndsAt(group[group.length - 1].startedAt);
       streak = 0;
     }
   }

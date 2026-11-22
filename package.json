@@ -30,6 +30,7 @@
     "build": "tsc && vite build",
     "build:mobile": "node scripts/build-mobile.mjs",
     "check:mobile-bundle": "node scripts/check-mobile-bundle.mjs",
+    "check:dist-advice": "node scripts/check-dist-advice.mjs",
     "check:css-hover": "node scripts/css-hover-audit.mjs",
     "shots:mobile": "node scripts/mobile-shots.mjs",
     "preview": "vite preview",

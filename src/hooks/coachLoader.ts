@@ -42,13 +42,28 @@
  * process, not of a React tree, and two mounted components must not each
  * own their own idea of it. `useCoachModel` reads it.
  */
-import { newHoldSeq, setCoachHold, getCoachCapabilities, isCoachLoaded, loadCoachModel, unloadCoachModel } from "../ipc.desktop";
-import type { CoachCapabilities, ModelStatus } from "../ipc.desktop";
-import { modelMay, type ModelUse } from "../coach/ask/routerModel";
+import {
+  ROUTER_TIER,
+  discardRouterDownload,
+  getModelStatus,
+  newHoldSeq,
+  pauseRouterDownload,
+  removeRouter,
+  setCoachHold,
+  getCoachCapabilities,
+  isCoachLoaded,
+  loadCoachModel,
+  startRouterDownload,
+  unloadCoachModel,
+} from "../ipc.desktop";
+import type { CoachCapabilities, ModelStatus, RouterStatus } from "../ipc.desktop";
+import { modelMay, routerLangOn, type ModelUse } from "../coach/ask/routerModel";
+import i18n from "../i18n";
 import type { BrainTier, ModelTier } from "../types";
 import { IS_MOBILE } from "../platform";
 import { partialBytes, tierOnDisk, tiersOnDisk, unplacedBrain } from "../coach/brainDisk";
 import { coachSessionBusy, setCoachSessionBusy, subscribeCoachSessionBusy } from "./coachLoadGate";
+import { workerJob } from "../coach/workerActivity";
 
 /** What the selector says about the player's choice. */
 export type CoachModelState =
@@ -133,8 +148,80 @@ export type CoachModelRow = {
  */
 export type CoachCloudEntry = null;
 
+/**
+ * The player's choice as the loader holds it: Off, a stock tier, or the
+ * router (leg c3d3b). The router is its own choice, persisted as
+ * `coachBrainTier: "router"` like the stock tiers, honoured only while this
+ * build offers it and its file is whole on disk (`ModelStatus.router.onDisk`);
+ * otherwise the app runs as with Off and the stored choice is left alone.
+ */
+export type CoachChoice = BrainTier | typeof ROUTER_TIER;
+
+/** What the loader can ask Rust to load. */
+type LoadTier = ModelTier | typeof ROUTER_TIER;
+
+/**
+ * The router's row, as the loader knows it. `notDownloaded`: offered, no
+ * whole file (a paused part shows in `download`); `onDisk`: downloaded, not
+ * chosen; `waiting`: chosen, not loaded yet (the startup gate, a Take or a
+ * Session holds it); `loading`: the load and its warm-up are running;
+ * `warming`: resident but its warm-up is owed (`routerCold`; held while a
+ * Take or Session runs, see `held`), so it answers nothing yet; `ready`;
+ * `unloading`: Off or Remove is unloading it (up to `ROUTER_UNLOAD_BUSY_MS`);
+ * `failed`: the last load of these weights failed (`failure`; Retry asks
+ * again); `notOnThisDevice`: a phone, or a build with no model support.
+ */
+export type CoachRouterState =
+  | "notOnThisDevice"
+  | "notDownloaded"
+  | "onDisk"
+  | "waiting"
+  | "loading"
+  | "warming"
+  | "ready"
+  | "unloading"
+  | "failed";
+
+/** The router's download as its row shows it (`stage` "checking" while the SHA-256 runs). */
+export type CoachRouterDownload = {
+  phase: "running" | "paused" | "failed" | "cancelled";
+  stage: "transfer" | "checking";
+  fraction: number | null;
+  downloadedBytes: number | null;
+  totalBytes: number | null;
+  error: string | null;
+  code?: "space" | "checksum" | null;
+};
+
+export type CoachRouterSnapshot = {
+  /** The stored choice is the router. */
+  chosen: boolean;
+  state: CoachRouterState;
+  /** A Take or a Path Session holds background model work (the warm-up waits for it). */
+  held: boolean;
+  /** Rust's facts about the file: sizes, the pinned URL, the version it learnt. */
+  status: RouterStatus;
+  /** Its download, running or stopped in this run, or a paused part kept on disk; else null. */
+  download: CoachRouterDownload | null;
+  /** Whether its row may offer Download (or Resume) now. */
+  canDownload: boolean;
+  /** Room for its download; null when on disk or when the volume cannot say. */
+  space: CoachModelSpace | null;
+  /** Rust's reason for its last failed load, when `state` is "failed". */
+  failure: string | null;
+};
+
 export type CoachModelSnapshot = {
+  /**
+   * The stock choice: "off" while the router is chosen (no stock model is
+   * then; `router.chosen` says the router is).
+   */
   choice: BrainTier;
+  /**
+   * The router's row: null while this build does not offer it (the row does
+   * not exist; the snapshot is then exactly as before the router).
+   */
+  router: CoachRouterSnapshot | null;
   state: CoachModelState;
   rows: readonly CoachModelRow[];
   cloud: CoachCloudEntry;
@@ -179,7 +266,7 @@ export function downloadSpace(remaining: number, free: number | null | undefined
 
 // ── State ────────────────────────────────────────────────────────────
 
-let choice: BrainTier = "off";
+let choice: CoachChoice = "off";
 let disk: ModelStatus | null = null;
 let systemMemoryMb: number | null = null;
 /** From `get_coach_capabilities`; null until the gate has asked. */
@@ -189,17 +276,39 @@ let takeRunning = false;
 
 /** The in-flight `load_coach_model` call, if one is running. */
 let inFlight: Promise<boolean> | null = null;
-let inFlightTier: ModelTier | null = null;
+let inFlightTier: LoadTier | null = null;
 /** Whether a model is resident, as far as this side knows. */
 let resident = false;
-let residentTier: ModelTier | null = null;
+/**
+ * Which one: a stock tier, the router (Rust's `modelRole`, never guessed from
+ * the disk), or null when not known.
+ */
+let residentTier: LoadTier | null = null;
 /** The weights the resident model was loaded from (`stampFor()`). */
 let residentStamp: string | null = null;
 let modelName: string | null = null;
-let failure: { tier: ModelTier; stamp: string; reason: string | null } | null = null;
+let failure: { tier: LoadTier; stamp: string; reason: string | null } | null = null;
 /** An unload on its way: nothing new loads until Rust has answered it. */
 let unloading = false;
+/** What that unload drops, for the router's "unloading". */
+let unloadingTier: LoadTier | null = null;
+/** The router's Remove on its way (it unloads first when resident). */
+let removingRouter = false;
 let download: CoachModelDownload | null = null;
+let routerDownload: CoachRouterDownload | null = null;
+/**
+ * The router's download events, numbered by Rust in start order like every
+ * download's (review c3d3g L1): the highest router number seen, and the
+ * oldest still listened to. A press of Download moves the floor above every
+ * router number seen, and then to the number Rust returns, so a stopped
+ * transfer's late word cannot put a newer transfer's row back to "paused".
+ * Module state: a webview reload starts it at 0, so a pre-reload event that
+ * lands between the next press and Rust's answer is still taken (Rust's own
+ * `download_event_current` drops older router transfers, and the new one's
+ * next progress event says "running" again).
+ */
+let routerGenSeen = 0;
+let routerGenFloor = 0;
 type DownloadPort = {
   start: (tier: ModelTier) => void;
   pause: () => void;
@@ -245,6 +354,32 @@ subscribeCoachSessionBusy(() => {
  */
 let sentHold: boolean | null = null;
 
+/**
+ * A hold whose message and its one resend both failed is sent again on a
+ * short timer too, not only at the next input (c3d3f review, finding 5): an
+ * idle reloaded page must not leave the old page's raise in Rust. A few tries,
+ * each sending `holding()` as it is then (so a raise during a Take or a
+ * Session, never a lower); any message that gets through ends them.
+ */
+const HOLD_RETRY_MS = 2_000;
+const HOLD_RETRY_TRIES = 3;
+let holdRetryTimer: ReturnType<typeof setTimeout> | null = null;
+let holdRetriesLeft = HOLD_RETRY_TRIES;
+
+function stopHoldRetry(): void {
+  if (holdRetryTimer !== null) clearTimeout(holdRetryTimer);
+  holdRetryTimer = null;
+}
+
+function scheduleHoldRetry(): void {
+  if (holdRetryTimer !== null || holdRetriesLeft <= 0) return;
+  holdRetriesLeft -= 1;
+  holdRetryTimer = setTimeout(() => {
+    holdRetryTimer = null;
+    if (sentHold === null) syncHold(false);
+  }, HOLD_RETRY_MS);
+}
+
 function syncHold(retry = true): void {
   if (!gateOpen || IS_MOBILE) return;
   const held = holding();
@@ -253,11 +388,35 @@ function syncHold(retry = true): void {
   // Numbered, so Rust applies the latest even if two arrive out of order;
   // a failed one is sent again once, with a new number (re-read L2).
   const seq = newHoldSeq();
-  void setCoachHold(held, seq).catch(() => {
-    if (sentHold !== held) return;
-    sentHold = null;
-    if (retry) syncHold(false);
-  });
+  void setCoachHold(held, seq)
+    .then(() => {
+      // Got through: no timer retry is owed, unless a newer message failed
+      // since (then `sentHold` is null and its retry stands).
+      if (sentHold === held) {
+        stopHoldRetry();
+        holdRetriesLeft = HOLD_RETRY_TRIES;
+      }
+      // Lowering the hold is when Rust warms a cold router: ask what it
+      // holds now, so its row leaves "warming" (leg c3d3b).
+      if (!held && resident && residentTier === ROUTER_TIER && residentRoleCaps.routerCold) void refreshRole();
+    })
+    .catch(() => {
+      if (sentHold !== held) return;
+      sentHold = null;
+      if (retry) syncHold(false);
+      else scheduleHoldRetry();
+    });
+}
+
+/** Ask Rust for the resident model's role again (a cold router warming). */
+async function refreshRole(): Promise<void> {
+  try {
+    const caps = await getCoachCapabilities();
+    if (resident && caps.modelResident) noteRole(caps);
+  } catch {
+    // Still as last known.
+  }
+  emit();
 }
 
 // ── Reading ──────────────────────────────────────────────────────────
@@ -316,7 +475,7 @@ export function subscribeCoachModel(listener: () => void): () => void {
  * selector, or Settings' tier buttons. A new pick clears a remembered
  * failure: picking is a press, and a press may try again.
  */
-export function setCoachModelChoice(next: BrainTier): void {
+export function setCoachModelChoice(next: CoachChoice): void {
   const wasKnown = choiceKnown;
   choiceKnown = true;
   if (next === choice && wasKnown) return;
@@ -332,9 +491,12 @@ export function setCoachModelChoice(next: BrainTier): void {
  * nothing was saved or it could not be read. Either way the choice is now
  * known, and only from here may a reconcile unload anything.
  */
-export function restoreCoachModelChoice(saved: BrainTier | undefined): void {
+export function restoreCoachModelChoice(saved: CoachChoice | undefined): void {
   choiceKnown = true;
-  if ((saved === "off" || saved === "standard" || saved === "full") && saved !== choice) {
+  // "router" is kept whatever this build offers: it is honoured only while
+  // the router is offered and whole on disk (`loadable`), and otherwise runs
+  // as Off without the stored value being rewritten.
+  if ((saved === "off" || saved === "standard" || saved === "full" || saved === ROUTER_TIER) && saved !== choice) {
     choice = saved;
     failure = null;
   }
@@ -384,11 +546,18 @@ async function probe(): Promise<void> {
     probeFailed = false;
     if (loaded && !resident && !inFlight) {
       resident = true;
-      // With one tier on disk, that is what Rust holds. With both, which
-      // one is not known: left unknown, the next reconcile asks for the
-      // chosen one, which Rust does nothing for when it already holds it.
-      const onDisk = tiersOnDisk(disk);
-      residentTier = onDisk.length === 1 ? onDisk[0] : null;
+      if (caps.modelRole === "router") {
+        // The router, by Rust's own word (warm-read F5): never a stock tier
+        // guessed from the disk, so a stock choice is not "current" and the
+        // next reconcile loads it.
+        residentTier = ROUTER_TIER;
+      } else {
+        // With one tier on disk, that is what Rust holds. With both, which
+        // one is not known: left unknown, the next reconcile asks for the
+        // chosen one, which Rust does nothing for when it already holds it.
+        const onDisk = tiersOnDisk(disk);
+        residentTier = onDisk.length === 1 ? onDisk[0] : null;
+      }
       residentStamp = residentTier ? stampFor(residentTier) : null;
       modelName = caps.modelName;
       noteRole(caps);
@@ -454,10 +623,136 @@ export function cancelCoachModelDownload(tier: ModelTier): boolean {
   return true;
 }
 
+// ── The router (leg c3d3b): its download and Remove, the player's press only ──
+
+/** The router's download, from `useCoachDownload`'s event listeners. */
+export function setCoachRouterDownload(next: CoachRouterDownload | null): void {
+  routerDownload = next;
+  emit();
+}
+
+/**
+ * Whether the router's download is running. A stock download is refused
+ * while it is (`useCoachDownload.handleStartDownload`), from every screen,
+ * as the selector's rows already refuse one (review finding 1).
+ */
+export function coachRouterDownloadRunning(): boolean {
+  return routerDownload?.phase === "running";
+}
+
+/**
+ * False for a router download event older than the transfer this app last
+ * started (it is dropped); notes its number otherwise. Events without a
+ * number (an older backend) are taken, as the stock tiers' are.
+ */
+export function routerDownloadEventCurrent(generation: number | undefined): boolean {
+  if (typeof generation !== "number") return true;
+  if (generation < routerGenFloor) return false;
+  routerGenSeen = Math.max(routerGenSeen, generation);
+  return true;
+}
+
+/**
+ * The router row's Download (or Resume) press. Refused, returning false,
+ * when its row offers none (not offered, on disk, a download of any model
+ * running, no room, a build that cannot run it).
+ */
+export function startCoachRouterDownload(): boolean {
+  const r = snapshot.router;
+  if (!r?.canDownload) return false;
+  const kept = r.status.partialBytes;
+  routerDownload = {
+    phase: "running",
+    stage: "transfer",
+    fraction: kept > 0 ? Math.min(1, kept / r.status.downloadBytes) : null,
+    downloadedBytes: kept > 0 ? kept : null,
+    totalBytes: r.status.downloadBytes,
+    error: null,
+    code: null,
+  };
+  emit();
+  // Anything numbered before this start is stale from here on, even before
+  // Rust answers with this transfer's own number (which is above them all).
+  routerGenFloor = routerGenSeen + 1;
+  void startRouterDownload(r.status.url).then((generation) => {
+    if (typeof generation !== "number") return;
+    routerGenSeen = Math.max(routerGenSeen, generation);
+    routerGenFloor = Math.max(routerGenFloor, generation);
+  }, (e: unknown) => {
+    routerDownload = { ...(routerDownload ?? { stage: "transfer", fraction: null, downloadedBytes: null, totalBytes: null }), phase: "failed", error: String(e), code: null };
+    emit();
+  });
+  return true;
+}
+
+/** Pause the router's download: Rust keeps the bytes; Resume picks them up. */
+export function pauseCoachRouterDownload(): boolean {
+  const r = snapshot.router;
+  if (!r || r.download?.phase !== "running") return false;
+  void pauseRouterDownload(r.status.url).catch(() => {});
+  return true;
+}
+
+/** Discard the router's download, running or paused: its bytes are removed. */
+export function cancelCoachRouterDownload(): boolean {
+  const r = snapshot.router;
+  const phase = r?.download?.phase;
+  if (!r || (phase !== "running" && phase !== "paused")) return false;
+  void discardRouterDownload(r.status.url)
+    .catch(() => {})
+    .then(() => refreshDisk());
+  return true;
+}
+
+/**
+ * The router row's Remove: Rust unloads it first when it is the resident
+ * model (up to `ROUTER_UNLOAD_BUSY_MS`; the row reads "unloading"), then
+ * removes its file. The stored choice is left as it is (with no file the
+ * router choice runs as Off). Resolves when done; false when there was
+ * nothing to remove or Rust refused.
+ */
+export async function removeCoachRouter(): Promise<boolean> {
+  const r = snapshot.router;
+  if (!r || removingRouter || r.download?.phase === "running") return false;
+  removingRouter = true;
+  emit();
+  let ok = true;
+  try {
+    await removeRouter();
+    if (residentTier === ROUTER_TIER) {
+      resident = false;
+      residentTier = null;
+      residentStamp = null;
+      modelName = null;
+      residentRoleCaps = {};
+    }
+  } catch {
+    ok = false;
+  }
+  removingRouter = false;
+  routerDownload = null;
+  await refreshDisk();
+  return ok;
+}
+
+/** Ask Rust what is on disk now (after a discard or a Remove). */
+async function refreshDisk(): Promise<void> {
+  try {
+    disk = await getModelStatus();
+  } catch {
+    // Keep what was known.
+  }
+  reconcile();
+}
+
 // ── The machine ──────────────────────────────────────────────────────
 
 /** Which weights `tier` has on disk; new weights for it change this. */
-function stampFor(tier: ModelTier): string {
+function stampFor(tier: LoadTier): string {
+  if (tier === ROUTER_TIER) {
+    const r = disk?.router;
+    return r?.onDisk ? `${ROUTER_TIER}:${r.downloadBytes}:${r.catalogueVersion}` : "none";
+  }
   const t = tierOnDisk(disk, tier);
   return t ? `${tier}:${t.sizeBytes}:${t.family ?? ""}` : "none";
 }
@@ -513,6 +808,7 @@ function rowFor(tier: ModelTier, name: string, downloadBytes: number): CoachMode
       why === null &&
       disk !== null &&
       download?.phase !== "running" &&
+      routerDownload?.phase !== "running" &&
       space?.state !== "short",
     space,
     lowMemory: !recommended(tier),
@@ -539,16 +835,67 @@ function buildSnapshot(): CoachModelSnapshot {
       ? "waiting"
       : chosen.state;
   const residentRow = resident ? rows.find((r) => r.tier === residentTier) : undefined;
+  const router = routerSnapshot();
+  const routerBytes = resident && residentTier === ROUTER_TIER && disk?.router ? disk.router.downloadBytes : null;
   return {
-    choice,
+    choice: choice === ROUTER_TIER ? "off" : choice,
+    router,
     state,
     rows,
     cloud: null,
     failure: state === "failed" ? (failure?.reason ?? null) : null,
-    residentBytes: residentRow ? residentRow.sizeBytes : null,
+    residentBytes: residentRow ? residentRow.sizeBytes : routerBytes,
     systemMemoryMb,
     modelName: resident ? modelName : null,
     download,
+  };
+}
+
+/** The router's row, or null while this build does not offer it. */
+function routerSnapshot(): CoachRouterSnapshot | null {
+  const status = disk?.router ?? null;
+  if (!status) return null;
+  const chosen = choice === ROUTER_TIER;
+  const isResident = resident && residentTier === ROUTER_TIER;
+  const own: CoachRouterDownload | null =
+    routerDownload ??
+    (!status.onDisk && status.partialBytes > 0
+      ? {
+          phase: "paused",
+          stage: "transfer",
+          fraction: Math.min(1, status.partialBytes / status.downloadBytes),
+          downloadedBytes: status.partialBytes,
+          totalBytes: status.downloadBytes,
+          error: null,
+          code: null,
+        }
+      : null);
+  const space = status.onDisk
+    ? null
+    : downloadSpace(Math.max(0, status.downloadBytes - status.partialBytes), disk?.freeBytes);
+  const failedHere = failure?.tier === ROUTER_TIER && failure.stamp === stampFor(ROUTER_TIER);
+  let state: CoachRouterState;
+  if (IS_MOBILE || llmCompiled === false) state = "notOnThisDevice";
+  else if (removingRouter || (unloading && unloadingTier === ROUTER_TIER)) state = "unloading";
+  else if (!status.onDisk) state = "notDownloaded";
+  else if (inFlightTier === ROUTER_TIER) state = "loading";
+  else if (isResident && inFlightTier === null) state = residentRoleCaps.routerCold ? "warming" : "ready";
+  else if (failedHere) state = "failed";
+  else if (probeFailed && llmCompiled === null && chosen) state = "failed";
+  else state = chosen ? "waiting" : "onDisk";
+  return {
+    chosen,
+    state,
+    held: holding(),
+    status,
+    download: own,
+    canDownload:
+      state === "notDownloaded" &&
+      download?.phase !== "running" &&
+      routerDownload?.phase !== "running" &&
+      space?.state !== "short",
+    space,
+    failure: state === "failed" ? (failure?.tier === ROUTER_TIER ? failure.reason : null) : null,
   };
 }
 
@@ -558,7 +905,11 @@ function emit(): void {
 }
 
 /** May `tier` be loaded at all (not: may it be loaded now)? */
-function loadable(tier: ModelTier): boolean {
+function loadable(tier: LoadTier): boolean {
+  if (tier === ROUTER_TIER) {
+    // Offered (Rust lists it only then) and whole on disk; nothing else.
+    return !IS_MOBILE && llmCompiled === true && disk?.router?.onDisk === true;
+  }
   const t = tierOnDisk(disk, tier);
   return !IS_MOBILE && llmCompiled === true && t !== null && !t.updateRecommended;
 }
@@ -569,6 +920,13 @@ function loadable(tier: ModelTier): boolean {
  * during a load or a download landing mid-load is settled by the same code.
  */
 function reconcile(): void {
+  // A hold whose message never got through (both tries failed, as the first
+  // one after a webview reload can) is sent again here, on the next probe or
+  // input, until one does (warm read, F6): a reloaded page's first lower is
+  // what retires the old page's raise in Rust. Nothing is in flight while
+  // `sentHold` is null, so this never sends twice at once, and nothing a send
+  // does on its way back calls `reconcile`.
+  if (sentHold === null) syncHold();
   if (asking) {
     // An input while Rust is being asked is settled when the answer comes,
     // even if the answer is another throw.
@@ -576,7 +934,7 @@ function reconcile(): void {
     emit();
     return;
   }
-  if (IS_MOBILE || inFlight || unloading || probing) {
+  if (IS_MOBILE || inFlight || unloading || probing || removingRouter) {
     emit();
     return;
   }
@@ -596,12 +954,27 @@ function reconcile(): void {
   }
 
   if (resident) {
-    const current = want !== null && residentTier === want && residentStamp === stamp;
+    // The role counts as much as the tier (warm-read F5): the router is never
+    // the current model for a stock choice, nor a stock model for the router.
+    const roleMatches = (residentRoleCaps.modelRole === "router") === (want === ROUTER_TIER);
+    const current = want !== null && residentTier === want && residentStamp === stamp && roleMatches;
     // Until the saved choice is read, "off" is only the default: nothing is
     // unloaded for it. Until the disk is read, only Off unloads.
     if (!current && choiceKnown) {
       if (want === null || (disk !== null && !loadable(want))) {
         void unload();
+        return;
+      }
+      // The router chosen in a language it does not work in: nothing would
+      // ask it, so it is not loaded, and a stock model goes as with Off. It
+      // stays chosen and loads once the app's language is one of its own.
+      if (want === ROUTER_TIER && !routerLangHere()) {
+        void unload();
+        return;
+      }
+      // The router loads only once it is known to be offered and whole.
+      if (want === ROUTER_TIER && !loadable(want)) {
+        emit();
         return;
       }
       // Another model, or new weights for this one: Rust swaps them on its
@@ -615,22 +988,35 @@ function reconcile(): void {
     return;
   }
 
-  if (want !== null && gateOpen && !holding() && !failedHere && loadable(want)) {
+  if (want !== null && gateOpen && !holding() && !failedHere && loadable(want) && (want !== ROUTER_TIER || routerLangHere())) {
     void load(want, stamp);
     return;
   }
   emit();
 }
 
-async function load(tier: ModelTier, stamp: string): Promise<void> {
+/** Whether the router works in the app's language (`ROUTER_LANGS`). */
+function routerLangHere(): boolean {
+  return routerLangOn(i18n.language ?? "en");
+}
+
+// A language change settles the router's residency: it loads once the app
+// speaks one of its languages. Nothing happens unless the router is chosen,
+// so a stock or Off player's loader never moves for it.
+i18n.on("languageChanged", () => {
+  if (choice === ROUTER_TIER) reconcile();
+});
+
+async function load(tier: LoadTier, stamp: string): Promise<void> {
   inFlightTier = tier;
-  inFlight = loadCoachModel(tier).catch(() => false);
+  inFlight = workerJob("load", loadCoachModel(tier)).catch(() => false);
   emit();
-  const ok = await inFlight;
+  let ok = await inFlight;
   let reason: string | null = null;
   let stillResident: boolean | null = ok ? true : null;
-  // A stock tier was asked for; Rust says otherwise only if it holds another.
-  let roleCaps: Partial<Pick<CoachCapabilities, "modelRole" | "routerCatalogue" | "routerCold">> = { modelRole: "stock" };
+  // What was asked for; Rust says otherwise only if it holds another.
+  let roleCaps: Partial<Pick<CoachCapabilities, "modelRole" | "routerCatalogue" | "routerCold">> =
+    tier === ROUTER_TIER ? { modelRole: "router" } : { modelRole: "stock" };
   try {
     const caps = await getCoachCapabilities();
     stillResident = caps.modelResident;
@@ -643,6 +1029,14 @@ async function load(tier: ModelTier, stamp: string): Promise<void> {
   noteRole(roleCaps);
   inFlight = null;
   inFlightTier = null;
+  if (ok && (roleCaps.modelRole === "router") !== (tier === ROUTER_TIER)) {
+    // Rust says it holds the other kind of model than the one asked for: a
+    // failure of this load, remembered (so never a loop), with the resident
+    // model named by its role (warm-read F5).
+    ok = false;
+    stillResident = true;
+    reason = reason ?? "another model is resident";
+  }
   if (ok) {
     resident = true;
     residentTier = tier;
@@ -657,6 +1051,13 @@ async function load(tier: ModelTier, stamp: string): Promise<void> {
     } else {
       resident = stillResident;
       if (!resident) {
+        residentTier = null;
+        residentStamp = null;
+      } else if (roleCaps.modelRole === "router" && residentTier !== ROUTER_TIER) {
+        // What is resident is named by its role, never by the last guess.
+        residentTier = ROUTER_TIER;
+        residentStamp = stampFor(ROUTER_TIER);
+      } else if (roleCaps.modelRole !== "router" && residentTier === ROUTER_TIER) {
         residentTier = null;
         residentStamp = null;
       }
@@ -704,6 +1105,7 @@ async function askResident(): Promise<void> {
 
 async function unload(): Promise<void> {
   residentUnknown = false;
+  unloadingTier = residentTier;
   resident = false;
   residentTier = null;
   residentStamp = null;
@@ -712,12 +1114,13 @@ async function unload(): Promise<void> {
   unloading = true;
   emit();
   try {
-    await unloadCoachModel();
+    await workerJob("unload", unloadCoachModel());
   } catch {
     // Nothing to unload, or the backend is already gone. Either way the
     // frontend's view is "not resident", which is what matters here.
   }
   unloading = false;
+  unloadingTier = null;
   // A pick made while Rust was unloading is settled now, in order.
   reconcile();
 }
@@ -739,13 +1142,20 @@ export function __resetCoachLoaderForTests(): void {
   residentRoleCaps = {};
   failure = null;
   unloading = false;
+  unloadingTier = null;
+  removingRouter = false;
   download = null;
+  routerDownload = null;
+  routerGenSeen = 0;
+  routerGenFloor = 0;
   downloadPort = null;
   choiceKnown = false;
   probeFailed = false;
   probing = false;
   residentUnknown = false;
   sentHold = null;
+  stopHoldRetry();
+  holdRetriesLeft = HOLD_RETRY_TRIES;
   asking = false;
   inputWhileAsking = false;
   setCoachSessionBusy(false);

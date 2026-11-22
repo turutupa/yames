@@ -199,7 +199,7 @@ export const TITLE_WEIGHT = 8;
 type Postings = Map<string, { docs: number[]; tfs: number[] }>;
 
 /** One BM25 collection: its postings and its documents' lengths. */
-type Collection = { postings: Postings; lengths: Float64Array; averageLength: number };
+export type Collection = { postings: Postings; lengths: Float64Array; averageLength: number };
 
 export type SearchIndex = {
   lng: string;
@@ -214,7 +214,8 @@ export type SearchIndex = {
   variantFields: Map<string, Set<SearchField>>;
 };
 
-function collection(docs: string[][]): Collection {
+/** Exported for the authored advice's lookup (`advice/lookup.ts`): the same ranker, never a second one. */
+export function collection(docs: string[][]): Collection {
   const postings: Postings = new Map();
   const lengths = new Float64Array(docs.length);
   let total = 0;
@@ -233,10 +234,10 @@ function collection(docs: string[][]): Collection {
   return { postings, lengths, averageLength: docs.length > 0 ? total / docs.length : 0 };
 }
 
-const idfOf = (n: number, df: number) => Math.log(1 + (n - df + 0.5) / (df + 0.5));
+export const idfOf = (n: number, df: number) => Math.log(1 + (n - df + 0.5) / (df + 0.5));
 
 /** BM25 of `terms` over a collection: document → score, and document → the idf it matched. */
-function bm25(c: Collection, terms: readonly string[]): { scores: Map<number, number>; matched: Map<number, number> } {
+export function bm25(c: Collection, terms: readonly string[]): { scores: Map<number, number>; matched: Map<number, number> } {
   const b = BM25_B;
   const n = c.lengths.length;
   const scores = new Map<number, number>();

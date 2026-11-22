@@ -415,6 +415,25 @@ export interface Shot {
    */
   coachModel?: "notDownloaded" | "bothOnDisk" | "lowStorage" | "paused" | "checking" | "olderCopy";
   /**
+   * Leg c3d3bu: the router's row in the selector, offered through the test
+   * seam (`src/shots/routerRow.ts`) in one of its states. Beside a
+   * `coachModel` world; nothing else in the app offers the router.
+   */
+  coachRouter?:
+    | "notDownloaded"
+    | "downloading"
+    | "onDisk"
+    | "warming"
+    | "ready"
+    | "unloading"
+    | "failed"
+    | "loading"
+    | "waiting"
+    | "checking"
+    | "noRoom"
+    | "notOnThisDevice"
+    | "paused";
+  /**
    * The first-run wizard, over a store with no player in it (MVP, 2026-11-16).
    *
    * `welcome` is W0; `input` is W5 with a guitar heard through the mocked
@@ -574,6 +593,35 @@ export const SHOTS: Shot[] = [
     window: "main" as const,
     tab: "beat" as const,
     coachModel,
+    width: 1400,
+    height: 900,
+    settleMs: 400,
+  })),
+  // c3d3bu: the router's row, offered through the harness's seam only.
+  ...(
+    [
+      "notDownloaded",
+      "downloading",
+      "onDisk",
+      "warming",
+      "ready",
+      "unloading",
+      "failed",
+      // c3d3g-ui: the states that had no scene (review c3d3bu L8).
+      "loading",
+      "waiting",
+      "checking",
+      "noRoom",
+      "notOnThisDevice",
+      "paused",
+    ] as const
+  ).map((coachRouter) => ({
+    id: `coach-router-${coachRouter}`,
+    suffix: `coach-router-${coachRouter}`,
+    window: "main" as const,
+    tab: "beat" as const,
+    coachModel: "notDownloaded" as const,
+    coachRouter,
     width: 1400,
     height: 900,
     settleMs: 400,

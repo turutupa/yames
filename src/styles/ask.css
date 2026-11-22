@@ -523,6 +523,16 @@
 .ask-card-blocks.coach-blocks {
   margin: 0;
 }
+/* The question an authored advice card answers (adv8), above its sentence:
+   the blocks' own heading, wrapped, never clipped. */
+.ask-card-heading.coach-block-heading {
+  margin: 0 0 6px;
+  max-width: 100%;
+}
+.ask-card-heading .coach-block-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .ask-divider {
   display: flex;
   align-items: center;

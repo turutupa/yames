@@ -35,8 +35,8 @@
     "plateau": {
       "label": "Pytanie od trenera",
       "kick": "Pytanie od trenera",
-      "say": "{{exercise}}: przy {{bpm}} BPM bez nowego czystego tempa, sesje z rzędu: {{sessions}}. Plan daje mu odpocząć do {{day}}.",
-      "sayRange": "{{exercise}}: między {{low}} a {{high}} BPM bez nowego czystego tempa, sesje z rzędu: {{sessions}}. Plan daje mu odpocząć do {{day}}.",
+      "say": "{{exercise}}: przy {{bpm}} BPM bez nowego czystego tempa, sesje z rzędu: {{sessions}}. Plan daje mu odpocząć. Wraca: {{day}}.",
+      "sayRange": "{{exercise}}: między {{low}} a {{high}} BPM bez nowego czystego tempa, sesje z rzędu: {{sessions}}. Plan daje mu odpocząć. Wraca: {{day}}.",
       "sayToday": "{{exercise}}: przy {{bpm}} BPM bez nowego czystego tempa, sesje z rzędu: {{sessions}}; to część {{n}} dzisiejszego planu.",
       "sayRangeToday": "{{exercise}}: między {{low}} a {{high}} BPM bez nowego czystego tempa, sesje z rzędu: {{sessions}}; to część {{n}} dzisiejszego planu.",
       "askTwo": "Ćwiczyć dalej czy dać mu odpocząć?",
@@ -44,8 +44,8 @@
       "askKeep": "Ćwiczyć dalej?",
       "keep": "Ćwiczyć dalej",
       "another": "Spróbuj inaczej",
-      "rest": "Odpoczynek do {{day}}",
-      "rested": "Odpoczywa do {{day}}, tak jak już jest w planie. Nic się nie zmieniło."
+      "rest": "Odpoczynek, powrót: {{day}}",
+      "rested": "Odpoczywa, tak jak już jest w planie (powrót: {{day}}). Nic się nie zmieniło."
     },
     "milestone": {
       "label": "Kamień milowy, od trenera",

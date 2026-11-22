@@ -1,0 +1,712 @@
+/**
+ * The authored advice's lookup (leg adv2; design in `plans/coach/progress/adv1.md`
+ * sections 3 to 5).
+ *
+ * The help search's own machinery (`search.ts`: `tokenize`, BM25, the
+ * `SearchFloor` shape), not a second ranker: each entry is one document, its
+ * `asks` counted `ADVICE_ASK_WEIGHT` times (as a Step's title is) and its
+ * answer once. Below `ADVICE_FLOOR` the answer is none, and Ask says what it
+ * says today. A question `asksAboutTuning` or `asksAboutPain` catches never
+ * reaches the ranking.
+ *
+ * **Dark.** Every function here answers null while `adviceOffered()` is false,
+ * and reads no entry text: `adviceFor` only looks at a file already loaded,
+ * and only `primeAdvice` loads one, which does nothing while the switch is off.
+ *
+ * Pure apart from the loader's cache: no React, no store, no i18n.
+ */
+import { asksAboutTuning } from "../helpMatch";
+import { matchCard, normalizeQuestion } from "../match";
+import { asksAboutPain } from "../../proseGuard";
+import { BM25_K1, bm25, collection, idfOf, tokenize, type Collection, type SearchFloor } from "../search";
+import { ADVICE_IDS, ADVICE_LANGS, adviceLoaded, adviceOffered, loadAdvice, type AdviceFile, type AdviceId } from "./advice";
+
+/**
+ * How many times an entry's `asks` count in its document; the answer counts
+ * once. Chosen with the floor on `fixtures/en.json` (`advice.lookup.test.ts`,
+ * ADVICE_REPORT=1; the grid is in `plans/coach/progress/adv2.md`).
+ */
+export const ADVICE_ASK_WEIGHT = 1;
+/**
+ * How many times its answer counts. The design said once; the grid says not
+ * at all: an answer's own words ("the minor pentatonic" in `jam.soloStart`)
+ * pulled theory and set-up questions over any floor that kept them out, and
+ * with the answer in, the best floor kept 26 of 76 first against 44 without.
+ */
+export const ADVICE_ANSWER_WEIGHT = 0;
+
+/**
+ * Below it the answer is none. Two ways over it, as `SEARCH_FLOOR`: a strong
+ * score with some strength, or a fair score with more of the question's weight
+ * matched; both need strength, so one shared word never carries a question.
+ * adv4: fitted on `fixtures/en.json` with no near miss of it or of
+ * `fixtures/en-2.json` through (5.98/0.230 or 3.30/0.336 at the edge), then
+ * moved away from the nearest near misses ("my low E keeps going sharp"
+ * 6.42/0.213, "how do I record my screen" 5.98/0.335) to a margin, at the cost
+ * of one question on the test set (`plans/coach/progress/adv4.md`).
+ * adv7: refitted on all four development sets' near misses (en.json to
+ * en-4.json); the second way's strength raised from 0.36 to 0.40, away from
+ * "how do I record my screen" (6.37/0.349), and its score lowered from 4.5
+ * to 3.5, halfway to "what time is it" (2.57/0.798), so a short question
+ * whose words are all an entry's ("how do I get faster", 4.39/0.793) passes
+ * (`plans/coach/progress/adv7.md`).
+ */
+export const ADVICE_FLOOR: SearchFloor = [
+  { score: 7.0, strength: 0.22 },
+  { score: 3.5, strength: 0.4 },
+];
+
+/**
+ * Words players use for the same thing, folded to one term in English (adv7),
+ * after `search.ts`'s own stem and only inside this lookup (the app's search
+ * is untouched). Both spellings, the comparative and adverb of a handful of
+ * playing adjectives, and a few colloquial words for one technique. Applied
+ * to the asks and to the question alike, so it adds no word to either: it
+ * only lets "wobble" meet "vibrato" and "practising" meet "practice".
+ * Keys are stemmed tokens (`stem("practising")` is "practis").
+ */
+export const ADVICE_SYNONYMS: Readonly<Record<string, string>> = {
+  // British and American spellings, and the stem's two forms of one word.
+  practis: "practice",
+  practise: "practice",
+  practic: "practice",
+  memoriz: "memorise",
+  memorize: "memorise",
+  memoris: "memorise",
+  chang: "change",
+  // The comparative and the adverb of the adjectives players type about their playing.
+  faster: "fast",
+  fastest: "fast",
+  quick: "fast",
+  quicker: "fast",
+  quickly: "fast",
+  slower: "slow",
+  slowly: "slow",
+  cleaner: "clean",
+  cleanly: "clean",
+  smoother: "smooth",
+  smoothly: "smooth",
+  evenly: "even",
+  quieter: "quiet",
+  quietly: "quiet",
+  softer: "soft",
+  softly: "soft",
+  louder: "loud",
+  loudly: "loud",
+  tighter: "tight",
+  // One technique, several words. adv8 (review adv7 finding 2): not "shak" / "shaky", which
+  // fold a hand that shakes or a shaky timing onto vibrato; not "tension", which folds string
+  // tension (gear) onto a relaxed grip. adv9 (review adv8 finding 4): not "shake" either, which
+  // folded "my hands shake when I play" onto vibrato; only the phrase "shake a note / the string"
+  // folds (`SHAKE_A_NOTE`, below).
+  wobble: "vibrato",
+  wobbl: "vibrato",
+  wobbly: "vibrato",
+  switch: "change",
+  swap: "change",
+  transition: "change",
+  film: "record",
+  video: "record",
+  sesh: "session",
+  stiff: "tense",
+  // The stem keeps a word ending in "us" whole (`search.ts`), so these are the keys (adv8, review adv7 finding 4).
+  nervous: "nerve",
+  anxious: "nerve",
+  anxiety: "nerve",
+  flub: "mistake",
+  fingerpick: "fingerstyle",
+  plectrum: "pick",
+  groovy: "groove",
+  improv: "improvise",
+  improvis: "improvise",
+  improvisation: "improvise",
+  tablature: "tab",
+};
+
+/** Whether the lookup folds `ADVICE_SYNONYMS` (adv7's measured choice; the report's grid compares both). */
+export const ADVICE_FOLD = true;
+
+const SHAKE_A_NOTE = /\bshak(e|es|ing) ((on|to|into|in) )?((a|the|my|each|every|that|this) )?(\w+ )?(note|string)s?\b/gi;
+/** A hand, finger, arm or the player as the subject of "shake": nerves or tiredness, not vibrato. */
+const BODY_SHAKES = /\b(hands?|fingers?|arms?|wrists?|thumbs?|legs?|knees?|body|voice)( (?!to\b)\w+){0,2} (shake|shakes|shaking|shook|start shaking|starts shaking)\b/i;
+
+/** The lookup's terms: `search.ts`'s `tokenize`, then, in English, `ADVICE_SYNONYMS`. */
+export function adviceTokens(text: string, lng: string, asDocument = false, fold = ADVICE_FOLD): string[] {
+  // adv9 (review adv8 finding 4): "shake" is vibrato only as "shake a note / the string", folded as a
+  // phrase before the words are split, so a hand that shakes keeps its own word (the nerves entry's).
+  // adv9c (review adv9a finding 4): never when a hand, finger or arm is what shakes ("my left hand
+  // shakes on every note", "my hands shake on the strings when people watch").
+  const foldShake = fold && lng === "en" && !BODY_SHAKES.test(text);
+  const tokens = tokenize(foldShake ? text.replace(SHAKE_A_NOTE, "vibrato") : text, lng, asDocument);
+  return fold && lng === "en" ? tokens.map((t) => ADVICE_SYNONYMS[t] ?? t) : tokens;
+}
+
+/** The language of `lng` the lookup answers in, or null: only `ADVICE_LANGS` (calibrated on their own fixtures). */
+export function adviceLang(lng: string): string | null {
+  if (ADVICE_LANGS.includes(lng)) return lng;
+  const base = lng.split("-")[0];
+  return ADVICE_LANGS.includes(base) ? base : null;
+}
+
+/** Whether Ask may answer from the authored set in `lng`: the switch on and the language calibrated. */
+export function adviceAnswers(lng: string): boolean {
+  return adviceOffered() && adviceLang(lng) !== null;
+}
+
+/**
+ * Load the words for `lng` ahead of the first question (the app starting and
+ * its language changing, in `MainWindow`; Ask's panel mounting, again), so the
+ * synchronous answer chain finds them (adv5: priming only on the panel's mount
+ * let the first question race the load, review adv2 finding 4). Does nothing, and loads nothing,
+ * while the switch is off or the language is not calibrated.
+ */
+export function primeAdvice(lng: string): void {
+  if (!adviceAnswers(lng)) return;
+  void loadAdvice(adviceLang(lng)!).catch(() => {});
+}
+
+// ---------------------------------------------------------------------------
+// The index and the ranking
+// ---------------------------------------------------------------------------
+
+/**
+ * How an entry is ranked. "pooled": the entry is one document of all its asks
+ * (adv2). "bestAsk": every ask is a document of its own, and an entry scores
+ * what its best single ask scores, so one ask matching in full outranks three
+ * matching in part, and an entry's ask count does not dilute it. "distinct":
+ * pooled, with each word counted once per entry.
+ */
+export type AdviceRank = "pooled" | "bestAsk" | "distinct";
+export const ADVICE_RANK: AdviceRank = "pooled";
+
+export type AdviceIndex = {
+  lng: string;
+  ids: AdviceId[];
+  docs: Collection;
+  /** Every ask its own document (the "bestAsk" ranking), and the entry (an index into `ids`) each belongs to. */
+  askDocs: Collection;
+  askOwner: number[];
+  rank: AdviceRank;
+  /** Whether `ADVICE_SYNONYMS` folds the terms (the question is folded as the asks were). */
+  fold: boolean;
+  /** The generic terms: in the asks of more than `ADVICE_GENERIC_OVER` entries ("best", "way", "play"). */
+  generic: ReadonlySet<string>;
+  /** Each entry's own terms (an index into `ids`): its asks' and its title's, folded. */
+  entryTerms: ReadonlyArray<ReadonlySet<string>>;
+  /** Every term of every entry's asks and title: a question's word outside it is out of vocabulary. */
+  vocab: ReadonlySet<string>;
+};
+
+/**
+ * One entry found: its id, its BM25 and its strength (as `SearchHit.strength`),
+ * whether the question shares a content word with it, whether every word of the
+ * question is in the set's vocabulary, and what share of them is not (the gate).
+ */
+export type AdviceHit = { id: AdviceId; score: number; strength: number; content: boolean; known: boolean; unknownShare: number };
+
+/**
+ * The out-of-vocabulary gate (adv8, review adv7 F2): an entry is shown only
+ * when the question shares at least one CONTENT word with that entry's asks or
+ * title, a term that is not generic (`ADVICE_GATE_MODE` says which questions
+ * are held to it). "Best way to grow tomatoes" reached `songs.learn` on "best"
+ * and "way" alone; neither is content, so it gets none.
+ *
+ * A term in the asks of more than this many entries is generic: it says how a
+ * player asks, not what about ("best", "way", "better", "play", "get"). Read
+ * off the asks themselves, never written by hand from a fixture; the value
+ * chosen on the development sets (`plans/coach/progress/adv8.md`). Measured:
+ * "best" is in three entries' asks and "way" in four, while "chord", "pick",
+ * "string" and "song" are in nine to seventeen, so no threshold makes "best way"
+ * generic without making the subject words generic too. Held to every question
+ * the gate cost 37 of 430 firsts at six and 262 at one. Held only to a question
+ * of which half the words or more are unknown to the set ("half"), a content
+ * word is one only the winning entry has (one), and it costs nothing.
+ */
+export const ADVICE_GENERIC_OVER = 1;
+/**
+ * Which questions must pass the content test (adv8, measured on the six
+ * development sets, `plans/coach/progress/adv8.md`): "always" every question;
+ * "oov" only one holding a word no entry's asks or title hold; "half" only one
+ * of which at least half the words are such ("best way to grow tomatoes":
+ * "grow" and "tomatoes"); "off" none.
+ */
+export type AdviceGateMode = "off" | "always" | "oov" | "half";
+export const ADVICE_GATE_MODE: AdviceGateMode = "half";
+
+export function buildAdviceIndex(
+  file: AdviceFile,
+  lng: string,
+  askWeight = ADVICE_ASK_WEIGHT,
+  answerWeight = ADVICE_ANSWER_WEIGHT,
+  rank: AdviceRank = ADVICE_RANK,
+  fold = ADVICE_FOLD,
+  genericOver = ADVICE_GENERIC_OVER,
+): AdviceIndex {
+  const ids: AdviceId[] = [];
+  const docs: string[][] = [];
+  const askDocs: string[][] = [];
+  const askOwner: number[] = [];
+  const entryTerms: Set<string>[] = [];
+  const entriesWith = new Map<string, number>();
+  for (const id of ADVICE_IDS) {
+    const text = file.entries[id];
+    if (!text) continue;
+    const words: string[] = [];
+    const asks = text.asks.map((a) => adviceTokens(a, lng, true, fold));
+    const askTerms = new Set(asks.flat());
+    for (const t of askTerms) entriesWith.set(t, (entriesWith.get(t) ?? 0) + 1);
+    entryTerms.push(new Set([...askTerms, ...(text.title ? adviceTokens(text.title, lng, true, fold) : [])]));
+    for (let i = 0; i < askWeight; i++) for (const a of asks) words.push(...a);
+    const answer = adviceTokens(text.answer, lng, true, fold);
+    for (let i = 0; i < answerWeight; i++) words.push(...answer);
+    for (const a of asks) {
+      askDocs.push(a);
+      askOwner.push(ids.length);
+    }
+    ids.push(id);
+    // "distinct": each word once per entry, so a word its asks repeat ("players" three times in
+    // `mind.comparing`) weighs no more than a word one ask says.
+    docs.push(rank === "distinct" ? [...new Set(words)] : words);
+  }
+  const generic = new Set([...entriesWith].filter(([, n]) => n > genericOver).map(([t]) => t));
+  const vocab = new Set(entryTerms.flatMap((s) => [...s]));
+  return { lng, ids, docs: collection(docs), askDocs: collection(askDocs), askOwner, rank, fold, generic, entryTerms, vocab };
+}
+
+/** The gate's test: whether `terms` (the question's) hold a content word of entry `doc` (an index into `ids`). */
+function sharesContent(terms: readonly string[], index: AdviceIndex, doc: number): boolean {
+  const own = index.entryTerms[doc];
+  return terms.some((t) => !index.generic.has(t) && own.has(t));
+}
+
+/**
+ * Whether the gate lets `hit` through, by `mode` (`ADVICE_GATE_MODE`): "off"
+ * always; "always" only when the question shares a content word with the
+ * entry; "oov" when every word of the question is in the set's vocabulary or
+ * it shares a content word; "half" (the shipped mode) when less than half the
+ * question's words are outside the vocabulary or it shares a content word, so
+ * only a mostly unknown question ("best way to grow tomatoes") must share a
+ * content word with the entry it would get. Its measured cost on a fresh set
+ * is in `plans/coach/progress/adv9.md`.
+ */
+export function passesGate(hit: AdviceHit, mode: AdviceGateMode = ADVICE_GATE_MODE): boolean {
+  switch (mode) {
+    case "off":
+      return true;
+    case "always":
+      return hit.content;
+    case "oov":
+      return hit.known || hit.content;
+    case "half":
+      return hit.unknownShare < 0.5 || hit.content;
+  }
+}
+
+const CACHE = new WeakMap<AdviceFile, AdviceIndex>();
+
+function indexFor(file: AdviceFile, lng: string): AdviceIndex {
+  let index = CACHE.get(file);
+  if (!index) CACHE.set(file, (index = buildAdviceIndex(file, lng)));
+  return index;
+}
+
+/** The entries nearest `query`, best first; with `floor` null, every entry that shares a word (the calibration run). */
+export function rankAdvice(query: string, index: AdviceIndex, floor: SearchFloor | null = ADVICE_FLOOR): AdviceHit[] {
+  const terms = [...new Set(adviceTokens(query, index.lng, false, index.fold))];
+  if (terms.length === 0 || index.ids.length === 0) return [];
+  const docs = index.rank === "bestAsk" ? index.askDocs : index.docs;
+  const n = docs.lengths.length;
+  // What the whole question says, in the collection's idf; a word no document has counts in full.
+  const said = terms.reduce((sum, t) => sum + idfOf(n, docs.postings.get(t)?.docs.length ?? 0), 0);
+  let { scores } = bm25(docs, terms);
+  if (index.rank === "bestAsk") {
+    const best = new Map<number, number>();
+    for (const [ask, score] of scores) {
+      const entry = index.askOwner[ask];
+      if (score > (best.get(entry) ?? 0)) best.set(entry, score);
+    }
+    scores = best;
+  }
+  const hits: AdviceHit[] = [];
+  const unknownShare = terms.filter((t) => !index.vocab.has(t)).length / terms.length;
+  const known = unknownShare === 0;
+  for (const [doc, score] of scores) {
+    const strength = said > 0 ? score / (said * (BM25_K1 + 1)) : 0;
+    if (floor && !floor.some((f) => score >= f.score && strength >= f.strength)) continue;
+    hits.push({ id: index.ids[doc], score, strength, content: sharesContent(terms, index, doc), known, unknownShare });
+  }
+  hits.sort((a, b) => b.score - a.score || ADVICE_IDS.indexOf(a.id) - ADVICE_IDS.indexOf(b.id));
+  return hits;
+}
+
+/**
+ * The questions no entry may answer whatever it scores: tuning (the owner's
+ * rule), pain (a fixed sentence), and a question a fact card answers
+ * (`matchCard`: the player's own Take, progress or pass mark, a Path, a term).
+ * The card engine runs before the advice engine in Ask's chain anyway; asking
+ * here too keeps the lookup safe wherever it is called from (adv4: "am I
+ * improving at my chord changes" scored 12.3 for `chords.strumAndChange` once
+ * the entries had more asks).
+ */
+export function adviceRefuses(text: string): boolean {
+  return asksAboutTuning(text) || asksAboutPain(text) || matchCard(text) !== null || tuningSymptom(text) || notAdvice(text);
+}
+
+/** No technique that moves the pitch, and no pain, named anywhere: "my bends are flat" is a bending question. */
+const NO_TECHNIQUE =
+  "^(?!.*\\b(bend|bends|bending|bent|vibrato|slide|slides|sliding|slid|press|presses|pressing|pressed|squeez\\w*|grip\\w*|pain|pains|painful|hurts?|hurting)\\b)";
+/** A string or the instrument, named as such. */
+const STRONG = "strings?|guitars?|bass|instrument|(my|the|that|this) [a-g] string|(low|high|top|bottom) [a-g]( string)?";
+/** A subject that says less ("it", "my g"): only with a verb of drifting. */
+const WEAK = "it|(my|the) [a-g]";
+const DRIFT = "keeps? going|keeps? getting|kept going|goes|go|going|went|gone|drifts?|drifting|drifted|slips?|slipping|slipped|creeps?|creeping|drops?|dropped|dropping";
+const ADVERB = "(always|still|just|constantly|really|slowly|all|already) ";
+/** Not a note's name ("f sharp"), an interval, a technique or the tone ("flat wound", "flat fingers", "flat and boring"). */
+const SHARP_FLAT =
+  "(?<!\\b[a-g] )(sharp|flat)\\b(?! (pick|wound|fingers?|hand|palm|wrist|third|fifth|five|seventh|seven|nine|ninth|\\d|and (tinny|thin|bright|dull|boring|lifeless|harsh)))";
+
+/**
+ * A tuning symptom without a tuning word (adv6, review R1): a string or the
+ * instrument going or sounding sharp or flat, going out, not staying in pitch,
+ * sour up the neck, detuning. General advice only, so such a question gets no
+ * entry and the honest line: `asksAboutTuning` (Ask's rule 1, for every
+ * player with the switch off) is left exactly as on `coach` (review adv6,
+ * findings 1 and 2). `adviceRefuses` asks about pain before it.
+ */
+const TUNING_SYMPTOM: readonly RegExp[] = [
+  `${NO_TECHNIQUE}.*\\b(${STRONG}) (${ADVERB})?((has|have|had) )?(${DRIFT}|gets?|getting|got|ends up|sounds?|sounding|seems?|is|are|was|were)( \\w+)?( \\w+)? ${SHARP_FLAT}`,
+  `${NO_TECHNIQUE}.*\\b(${WEAK}) (${ADVERB})?((has|have|had) )?(${DRIFT})( \\w+)? ${SHARP_FLAT}`,
+  `${NO_TECHNIQUE}^(is|are) (my|the) (${STRONG}) (\\w+ )?${SHARP_FLAT}`,
+  `${NO_TECHNIQUE}.*\\b(${STRONG}) (${ADVERB})?((has|have|had) )?(keeps? |kept )?(go|goes|going|went|gone|drifts?|drifting|drifted|slips?|slipping|slipped)( \\w+)? out( of pitch)?( (again|overnight|quickly|so quickly|so fast|all the time|constantly|every \\w+|after \\w+)\\b.*)?$`,
+  `${NO_TECHNIQUE}.*\\b(${STRONG}|it)( \\w+)? ((will|does|do|can) not |never |not |just |always )?(stay|stays|hold|holds|keep|keeps)( \\w+){0,2} (in |at |on )?pitch\\b`,
+  `${NO_TECHNIQUE}.*\\bout of pitch\\b`,
+  `${NO_TECHNIQUE}.*\\b(${DRIFT}) (down|up) in pitch\\b`,
+  `${NO_TECHNIQUE}.*\\b(detunes|detuning)\\b`,
+  `${NO_TECHNIQUE}.*\\b(${STRONG}|everything|chords?|notes?)( \\w+){0,2} (sounds?|sound|sounding|is|are|go|goes|gets?|get|play|plays)( \\w+)? (${SHARP_FLAT}|sour\\b).*\\b(up the neck|higher up|high up|higher frets?|at the (12th|twelfth) fret)\\b`,
+  // adv8 (en-6, now a development set): "chords sound off the higher up the neck I go".
+  `${NO_TECHNIQUE}.*\\b(${STRONG}|everything|chords?|notes?)( \\w+){0,2} (sounds?|sound|sounding|is|are|go|goes|gets?|get)( \\w+)? (off|wrong|weird|odd|sour|worse)\\b.*\\b(up the neck|higher up|high up|higher frets?|at the (12th|twelfth) fret)\\b`,
+  // en-4's class (adv6): a string or everything, a verb, sharp or flat ("the b string to stop sounding sharp").
+  `${NO_TECHNIQUE}.*\\b(strings?|everything)( \\w+){0,2} (sounds?|sound|sounding|is|are|seems?|goes|go|going|gets?|getting|keeps?)( \\w+){0,2} ${SHARP_FLAT}`,
+  // adv7 (en-4, now a development set; review adv6's "sounds off against the track"): a string or the
+  // instrument sounding wrong or off beside the other strings, the track or another instrument.
+  `${NO_TECHNIQUE}.*\\b(${STRONG}|everything|it)( \\w+){0,2} (sounds?|sound|sounding|is|are|seems?) (\\w+ )?(wrong|off|weird|odd|sour|out)( \\w+)? (next to|against|compared to|compared with|beside|with) (the |my |a )?(other strings?|rest|track|backing|backing track|recording|song|piano|keyboard|other guitar|guitar|bass)\\b`,
+].map((s) => new RegExp(s));
+
+export function tuningSymptom(text: string): boolean {
+  const s = normalizeQuestion(text).replace(/\?/g, "").trim();
+  return TUNING_SYMPTOM.some((re) => re.test(s));
+}
+
+/**
+ * adv9 (review adv8 finding 1, en-8's "fret buzz on just the b string"): a buzz or a rattle
+ * located on a NAMED string or at a named place on the instrument, with nothing in the question
+ * about the fretting hand, is a symptom whose cause the words cannot tell (set-up as often as
+ * technique), so it gets no entry. A class, not a sentence: the three parts are read separately.
+ *
+ * - The sound: buzz, buzzing, buzzy, a rattle, rattling.
+ * - The place: a string by name ("the b string", "my low e", "the open a", "the 3rd string",
+ *   "the thinnest string"), one string alone ("just one string", "a single string"), or a part of
+ *   the instrument (the nut, the bridge, the saddle, the pickups, the body, the headstock, the
+ *   tuners). "A string" is the article, not the A string: only "the / my / that / this / just /
+ *   only / open / low / high a string" names it. A named fret, the open strings and the neck's
+ *   regions are the patterns above.
+ * - No fretting-action cue anywhere: press, fret it / them / a note, fretting, a finger or
+ *   fingertip, a barre, a chord or its shape, the hand, the thumb, pressure, a hammer-on,
+ *   pull-off, slide or bend. With one ("my g string buzzes when I fret it", "the b string buzzes in
+ *   my barre chord") it is a technique question and reaches the ranking.
+ */
+/**
+ * adv11 (en-11's misleading card, "squeezing harder makes no difference, dead note on the 7th fret of
+ * the a string"): a fault at a place does not only buzz. The class's SOUND is every way a note fails
+ * there: a buzz or rattle, a dead, choked, muted or muffled note, a note that dies, cuts out or frets
+ * out, that does not ring or sustain, a thud, a plink, a sitar-like or tinny sound. The set-up classes
+ * (`BUZZ_AT_A_PLACE`, `BUZZ_DESPITE`, `HANDS_RULED_OUT` and the fret patterns) read this; a cue of the
+ * player's hands still makes it a technique question where it did before ("my g string sounds dead in
+ * my c chord" ranks). Not "mute" or "muting" (the techniques), not "palm muted", not "dead notes" as the
+ * percussive technique unless a place or a failed remedy is named with them.
+ */
+const FAULT_SOUND =
+  // Review adv11: "is still dead", "went completely dead"; the tone of a fault ("sounds dull", "is thin", "lifeless"),
+  // as a phrase only ("the thin strings" is a place, not a sound); "play dead notes" is the technique.
+  "\\b(buzz\\w*|rattl\\w*|(?<!\\b(play|plays|playing|played) )dead (notes?|spots?|frets?|sounds?|sounding)|deadens?|(is|are|was|were|goes|go|went|gone|sounds?|sounding|comes? out|came out)( \\w+){0,2}? dead" +
+  "|(is|are|was|were|sounds?|sounding|comes? out|came out)( \\w+){0,2}? (dull|thin)|lifeless|chok(e|es|ed|ing)|(?<!\\bpalm )muted|muffl\\w*|thud\\w*|plink\\w*|plunk\\w*|clunk\\w*|clank\\w*|sitar\\w*|tinny" +
+  "|(die|dies|died|dying|cuts?|cutting|fret|frets|fretted|fretting|fizzles?|fizzled) (out|off|away)|dies|(does|do|did|will|would|can) not (\\w+ )?(ring|rings|sustain|sustains)|not ringing|no sustain)\\b";
+const NAMED_STRING =
+  "\\b((the|my|that|this|just|only|open|low|high) [a-g]|[b-g]|low|high|top|bottom|thickest|thinnest|lowest|highest|first|second|third|fourth|fifth|sixth|[1-6](st|nd|rd|th)) strings?\\b" +
+  "|\\b(low|high|open) [a-g]\\b|\\b(the|my) [b-g]\\b(?! (chord|major|minor|note|scale|shape|sharp|flat))" +
+  "|\\b(just|only) (one|a single|the one) strings?\\b|\\b(one|a single|the same) string (buzz\\w*|rattl\\w*)" +
+  // adv9c (review adv9a finding 2, en-9's "buzz on the low end"): a group of strings or a region of
+  // them names a place as much as one string does.
+  // Not "bass strings": the strings of a bass ("bass strings ring and buzz" is the muting entry's ask).
+  "|\\b(lower|upper|wound|unwound|plain|treble|thick|thicker|thin|thinner|heavy|heavier|light|lighter|bottom two|top two|bottom three|top three) strings\\b" +
+  "|\\bthe (low|high|top|bottom|bass|treble) (end|side)\\b";
+const NAMED_PLACE = "\\b(nut|bridge|saddle|pickups?|body|headstock|tuners|tuning pegs?|machine heads?)\\b";
+// adv9c (review adv9a finding 3): "when i fret the g string", the pinky, a squeeze or grip, and
+// picking or strumming hard are the hands too.
+const FRET_HAND_CUE =
+  "\\b(press\\w*|fret (it|them|that|this|a note|the note|notes)|(i|we|you|to|when|while|and) fret (a|an|the|my|this|that|each|every)|fretted|fretting|fingers?|fingertips?|fingering|pinky|pinkie|squeez\\w*|grip\\w*|barre\\w*|bar chords?|chords?|shapes?|hands?|thumb|pressure|hammer\\w*|pull ?offs?|slid\\w*|bend\\w*|palm mut\\w*|mute|mutes|muting)\\b";
+const PICK_CUE =
+  "\\b(pick|picks|picking|picked|strum|strums|strumming|strummed|dig|digs|digging) (in |it |them |the strings? )?(too |really |very |so |a bit )?(hard|harder|lightly|softly|soft|light)\\b";
+const FRETTING_CUE = `${FRET_HAND_CUE}|${PICK_CUE}`;
+/**
+ * adv9c (review adv9a finding 1): a fretting cue that the question itself rules out is no cue. A
+ * contrast ("even when I press", "no matter how hard I press", "unless I press hard", "never on
+ * fretted notes", "however hard I press", "whatever I do with my fingers") cancels what follows it
+ * up to the end of its clause, and a cue that holds everywhere ("on every chord", "in all my chord
+ * shapes", "always") locates nothing. What is left is read for a cue; the sound and the place are
+ * read on the whole question.
+ */
+const CLAUSE_END = "(?=\\b(and|but|so|or|is|are|was|were|why|how|what|should|could|would|because)\\b|$)";
+const CUE_CANCELLED: readonly RegExp[] = [
+  // To the end of the clause: the question has lost its commas by now (`normalizeQuestion`), so the
+  // clause ends at a conjunction or a question's verb ("even when I press hard, is my finger ...").
+  // adv10: "it does not matter how hard I press" is "no matter how hard I press".
+  new RegExp(`\\b(no matter (how|what|where|which)|(does|do|did) not matter (how|what|where|which)|regardless|even (when|if|though|with|after|while|\\w+ing)|unless|however (hard|much|firmly|lightly|i)|whatever|whichever|not when|not even|not on)\\b.*?${CLAUSE_END}`, "g"),
+  /\b(on |in |with |for |across )?(every|each|all( of)?( the| my)?|any|always)( \w+)? (chords?|shapes?|notes?|frets?|fretted notes?|fingers?|fingerings?)\b/g,
+  /\b(always|every time|all the time)\b/g,
+];
+/**
+ * adv10 (review adv9c finding 4): "never" rules a cue out only as a contrast ("never on fretted
+ * notes", "never when I fret it", "never with a capo") or when what it negates is the hands' own
+ * action ("I never press hard"). "I never know where to put my fingers so the g string buzzes"
+ * keeps its cue.
+ */
+const NEVER_SPAN = new RegExp(`\\bnever\\b.*?${CLAUSE_END}`, "g");
+const NEVER_CONTRAST = /^never (on|when|with|in|for)\b/;
+const CUE_VERB = /\b(press\w*|fret|frets|fretted|fretting|squeez\w*|grip\w*|barre\w*|pick|picks|picking|picked|strum\w*|dig|digs|digging|mut\w*|bend\w*|slid\w*|hammer\w*)\b/;
+function cuesLeft(s: string): string {
+  // adv11: "the note frets out" is the sound, not the hands.
+  const left = CUE_CANCELLED.reduce((t, re) => t.replace(re, " "), s.replace(/\bfret(s|ted|ting)? (out|off)\b/g, " "));
+  // Review adv10 finding 2: "I never press hard enough" is the player's own diagnosis, not a contrast.
+  return left.replace(NEVER_SPAN, (span) => (NEVER_CONTRAST.test(span) || (CUE_VERB.test(span) && !/\benough\b/.test(span)) ? " " : span));
+}
+/**
+ * adv10 (review adv9c finding 3): picking or strumming hard is a cue only when the place is a
+ * string ("the low e buzzes when I pick hard"); a part of the instrument that rattles when the
+ * player strums hard ("my bridge rattles when I strum hard") is hardware.
+ */
+function fretCue(s: string): boolean {
+  const left = cuesLeft(s);
+  // Review adv10 finding 3: a part named anywhere ("my bridge rattles when I strum hard on the low e") keeps it hardware.
+  const atAString = new RegExp(NAMED_STRING).test(s) && !new RegExp(NAMED_PLACE).test(s);
+  return new RegExp(atAString ? FRETTING_CUE : FRET_HAND_CUE).test(left);
+}
+const BUZZ_PLACE = new RegExp(`^(?=.*${FAULT_SOUND})(?=.*(${NAMED_STRING}|${NAMED_PLACE}))`);
+const BUZZ_AT_A_PLACE = { test: (s: string) => BUZZ_PLACE.test(s) && !fretCue(s) };
+/**
+ * adv10 (review adv9c finding 2, the owner's "I press hard but it still buzzes"): a contrast AFTER
+ * a remedy the player tried (`REMEDY_TRIED`) cancels it. "I press hard but the low e still buzzes", "pressing harder does not
+ * stop the buzz on my a string", "I moved my finger closer and it still rattles": the player has
+ * done what the entry would say and the buzz stayed, which is the set-up's, so no entry, named
+ * place or not. The contrast: but / yet / and ... still ... buzz or rattle, or does not / did not /
+ * will not (help / stop / fix / change / matter / make a difference). A cue after the contrast
+ * ("... but it still buzzes, is my finger in the wrong place") is still a technique question.
+ */
+/**
+ * Review adv10 finding 1: only a remedy the entries would give, tried and failed, points to the set-up:
+ * pressing, squeezing, gripping or pushing (harder), a finger moved closer or right behind the fret, in
+ * the right place. "I practise my chords every day but they still buzz" names no remedy and ranks.
+ */
+const REMEDY_TRIED = /\b(press\w*|squeez\w*|grip\w*|push\w*|harder|firmer|firmly|closer|behind the fret|moved? my fingers?|moving my fingers?|right place|right spot)\b/;
+/**
+ * adv11: the contrast also reads every way of saying the remedy changed nothing ("makes no difference",
+ * "changes nothing", "nothing helps"), and the sound after "still" is the whole `FAULT_SOUND`.
+ */
+// Review adv11 finding 1: "still" needs no conjunction before it ("i pressed harder, the note still sounds dead"),
+// and every failed outcome counts ("no change", "same result", "still the same", "does not work").
+const DESPITE = new RegExp(
+  `\\bstill( \\w+){0,2}? (${FAULT_SOUND}|dead\\b|dull\\b|lifeless\\b)` +
+    "|\\b(does|do|did|will|would|can|is|are|has|have) not( even| really| seem to| seems to)? (help|helps|stop|stops|fix|fixes|change|changes|matter|matters|make (a|any) difference|do anything|work|works|improve|improves)\\b" +
+    "|\\b(makes?|made|making) (no|zero|little|not much) (difference|change)\\b|\\bno (difference|change|improvement|luck|better)\\b" +
+    "|\\bsame (result|results|thing|problem|sound|issue)\\b|\\bstill the same\\b" +
+    "|\\b(changes?|changed|helps?|helped|fixes|fixed|does|did) (nothing|zero|squat)\\b|\\bnothing (changes|changed|helps|helped|works|worked|fixes it|fixed it)\\b",
+  "g",
+);
+const BUZZ_DESPITE = {
+  test: (s: string): boolean => {
+    if (!new RegExp(FAULT_SOUND).test(s)) return false;
+    // Review adv11 finding 2: every contrast, not only the first ("nothing helps, i press harder ... but it still buzzes").
+    for (const m of s.matchAll(DESPITE)) {
+      const head = s.slice(0, m.index);
+      const tail = s.slice((m.index ?? 0) + m[0].length);
+      // After the contrast a chord or a shape is where it buzzes ("the chord buzzes anyway"), not a cue.
+      const asked = cuesLeft(tail).replace(/\b(chords?|shapes?)\b/g, " ");
+      if (REMEDY_TRIED.test(head) && !new RegExp(FRETTING_CUE).test(asked)) return true;
+    }
+    return false;
+  },
+};
+/**
+ * adv11, the class's second half: a failed note (`FAULT_SOUND`) that the question says the player's
+ * hands do not change, or that it pins to one place on one instrument, is the instrument's: no entry.
+ *
+ * - `ONE_INSTRUMENT`, whatever else the question says: only on this guitar, my other guitar is fine,
+ *   my teacher gets the same on it, only at that one fret or spot, every other fret or the rest of the
+ *   neck is fine. Not "every other string" (one string dead in a chord is the chord's entry).
+ * - `HANDS_NO_EFFECT`: no matter / however / whatever / regardless of how or where the player presses,
+ *   places or holds; even with good technique; it is not my fingers. A cue of the hands left outside
+ *   that span (`cuesLeft`; a chord or a shape is where it happens, not a cue) keeps it a technique
+ *   question, as `BUZZ_DESPITE` does.
+ */
+const ONE_INSTRUMENT = new RegExp(
+  // Review adv11 finding 3: not bound to one word order ("my notes only sound dead on this guitar", "fine on my
+  // other guitar", "dead on my strat but fine on my acoustic").
+  "\\b(only|just)( \\w+){0,3}? (on|with|in) (this|that|my|one|the one|one particular) (\\w+ )?(guitar|bass|instrument|one)\\b" +
+    "|\\b(my )?(other|another|second|old|spare|friends?|teachers?) (\\w+ )?(guitar|bass)s? (is|are|sounds?|plays?|rings?|does not|do not|has no|works?)\\b" +
+    "|\\b(on|with) (my |the |a )?(other|another|old|spare|friends|teachers|second|different) (\\w+ )?(guitar|bass|one|instrument)\\b" +
+    "|\\b(fine|ok|okay|clean|perfect|good|normal|great) (on|with) (my |the |this |a )?(\\w+ )?(strat|stratocaster|tele|telecaster|les paul|sg|acoustic|electric|classical|ibanez|squier|gibson|fender|epiphone|yamaha|p bass|j bass|guitar|bass)\\b" +
+    "|\\b(teacher|friend|someone else|somebody else|other people|a pro|tech|anyone else|everyone|brother|sister|dad|mom)( \\w+){0,6} (gets?|got|has|had|hears?|heard|does|did)( \\w+){0,3} (the same|same thing|same problem|it too|it as well|it also)\\b" +
+    "|\\b(only|just)( \\w+){0,2}? (on|at|around|in) (that|this|one|the one|a single|a certain|one particular|this one|that one) (\\w+ )?(fret|spot|place)\\b|\\b(that|this|one) (fret|spot) only\\b" +
+    "|\\b(every|all the|all) other (frets?|spots?)( \\w+){0,3} (fine|ok|okay|clean|clear|rings?|ringing|good|normal)\\b" +
+    "|\\b(the )?rest of the (neck|frets?|fretboard)( \\w+){0,3} (fine|ok|okay|clean|clear|rings?|ringing|good|normal)\\b",
+);
+const HANDS_NO_EFFECT = new RegExp(
+  "\\b(no matter (how|what|where|which)|(does|do|did) not matter (how|what|where|which)|(makes?|made) (no|zero|little) difference (how|what|where|which)|regardless of|whatever|however)( \\w+){0,4}? (do|try|tried|press\\w*|squeez\\w*|push\\w*|grip\\w*|fret|fretting|hold\\w*|plac\\w*|put|position\\w*|fingers?|fingering|hands?|technique|hard|harder|firmly)\\b" +
+    "|\\beven (with|using) (\\w+ )?(perfect|good|proper|correct|clean|great|the right|textbook|careful|decent|solid) (technique|fingering|placement|finger placement|pressure|form|fretting)\\b" +
+    "|\\b(it is not|its not|isnt|is not|not) (my|the) (technique|fingers?|hands?|fretting|playing)\\b",
+);
+const HANDS_RULED_OUT = {
+  test: (s: string): boolean => {
+    if (!new RegExp(FAULT_SOUND).test(s)) return false;
+    if (ONE_INSTRUMENT.test(s)) return true;
+    if (!HANDS_NO_EFFECT.test(s)) return false;
+    const left = cuesLeft(s.replace(HANDS_NO_EFFECT_SPAN, " ")).replace(/\b(chords?|shapes?)\b/g, " ");
+    return !new RegExp(FRETTING_CUE).test(left);
+  },
+};
+/** The ruling-out phrase to the end of its clause ("no matter how hard i press my finger down"). */
+const HANDS_NO_EFFECT_SPAN = new RegExp(`(${HANDS_NO_EFFECT.source}).*?${CLAUSE_END}`, "g");
+
+/**
+ * The kinds of question README rule 3 and the design keep out of the set, by
+ * the words that name them (adv4). An entry's words can share a question's
+ * vocabulary ("frets buzz" is fretting technique and set-up alike), so a
+ * question naming one of these gets no entry however it scores. The data test
+ * holds that no ask matches any of them.
+ */
+const NOT_ADVICE: readonly { test(s: string): boolean }[] = [
+  // Set-up and repair. "Set up" only of the instrument (adv6, review R3: "set up a practice routine" is advice).
+  /\b(get|getting|got|have|having|had|need|needs|needed|do|does|doing|did|book) (it |my guitar |my bass |the guitar |the bass |this guitar |this bass )?(a |an )?(pro |proper |professional |new |full )?set ?up\b/,
+  /\bset ?up (on )?(my|the|a|an|this|that|your) (guitar|bass|instrument|neck|electric|acoustic)\b|\b(guitar|bass|instrument|neck)s? set ?ups?\b/,
+  // Review adv6 LOW 3: the one-word noun always (the advice phrasings say "set up"), "set my guitar up",
+  // "needs setting up".
+  /\bsetups?\b|\bset (my|the|this|that|your|a) (\w+ )?(guitar|bass|instrument|strat|tele|les paul|p bass|j bass) up\b|\b(need|needs|needed|needing) (\w+ )?setting up\b|\bsetting up (my|the|this|a) (\w+ )?(guitar|bass|instrument)\b/,
+  /\b(action|string height|truss|relief|saddle|nut|intonation|luthier|refret|fret (level|dress|job)|restring|re string|(change|changing|replace|replacing) (my |the )?strings|new strings|gauges?|pickup height|jack|pots|solder\w*|wiring|crackl\w*)\b/,
+  // adv8 (review adv7 finding 1, en-6's two misleading answers): the set-up symptoms. The strings
+  // sitting too high or too far from the fretboard (the action without the word; the strings are the
+  // subject, so "my fingers lift too far from the fretboard" stays a fretting question).
+  /\bstrings? (are |is |sit |sits |seem |seems |feel |feels |look |looks )?(\w+ )?(too |very |really |so |quite |way )?(high|far|low) (up )?(off|above|from|over) the (fretboard|fingerboard|frets?|neck)\b/,
+  /\bstrings? (are |is |sit |sits |seem |seems |feel |feels )(\w+ )?(too|very|really|so|way) (high|low)$/,
+  // A buzz at a named fret, everywhere, or on the open strings: the frets or the set-up, not the fingers.
+  // adv11: the sound at a named fret or a region of the neck is the whole `FAULT_SOUND` ("a dead note on
+  // the 7th fret"); on the open strings it stays a buzz (open strings that do not ring in a chord are the chord's entry).
+  new RegExp(`${FAULT_SOUND} (\\w+ ){0,3}(at|on|around|near|past|above|from) (the )?(\\d+(st|nd|rd|th)?|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|\\w+teenth|higher|high|upper|top) frets?\\b`),
+  /\bbuzz\w* (\w+ ){0,3}(at|on|around|near|past|above|from) (the )?open frets?\b/,
+  // Review adv11 finding 1 (e): a fret named by its number after the word ("fret 7") or alone ("at the 7").
+  new RegExp(`${FAULT_SOUND} (\\w+ ){0,3}(at|on|around|near|past|above|from) (the )?(fret (\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)|(1?\\d|2[0-4]))\\b(?! (bpm|minutes?|mins?|seconds?|secs?|hours?|days?|weeks?|times?|percent))`),
+  new RegExp(`\\b(fret (\\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)|(at|on) the (1?\\d|2[0-4]))\\b(?! (bpm|minutes?|mins?|seconds?|secs?|hours?|days?|weeks?|times?|percent))( \\w+){0,5}? ${FAULT_SOUND}`),
+  new RegExp(`\\b(\\d+(st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|\\w+teenth) frets? (\\w+ ){0,2}${FAULT_SOUND}`),
+  new RegExp(`${FAULT_SOUND} (\\w+ ){0,4}(low|high|higher|lower|further|far) (up |down )?(on |up |down )?the neck\\b`),
+  new RegExp(`${FAULT_SOUND} (\\w+ ){0,4}(everywhere|all over( the (neck|fretboard))?|on (every|all the|all) frets?|up and down the neck)\\b`),
+  /\bopen strings? (\w+ ){0,2}buzz\w*|\bbuzz\w* (\w+ ){0,2}open strings?\b/,
+  BUZZ_AT_A_PLACE,
+  BUZZ_DESPITE,
+  HANDS_RULED_OUT,
+  // "Is it the neck / the guitar": a question about the instrument's fault.
+  /\b(is|could) (it|that|this) (be )?(the|my) (neck|guitar|bass|instrument|frets?|fretboard|bridge|nut|pickups?)\b/,
+  /\b(is|could) (the|my) (neck|guitar|bass|frets?|fretboard) (be )?(the problem|the cause|broken|warped|bent|bowed|twisted|faulty|at fault|to blame|damaged)\b|\b(warped|bowed|twisted|bent) neck\b/,
+  // adv8 (review adv7 finding 2): strings as gear. "Swap" and "switch" too (the fold makes them
+  // "change"); a string type or weight wherever it is named; string tension; strings that feel stiff.
+  /\b(swap|swapping|switch|switching) (out )?(my|the|all|all the|all my) strings\b|\b(swap|swapping|switch|switching|change|changing|go|going|move|moving) (over )?to (\w+ ){0,2}strings\b(?<!\b(the|higher|lower|high|low|top|bottom|other|next|thicker|thinner) strings)/,
+  /(?<!\bthe )\b(lighter|heavier|light gauge|heavy gauge|flat ?wound|round ?wound|nickel|nylon|steel|coated|elixir)( gauge)? strings\b|\bstring (tension|brand|type|material)\b|\btension (of|on) (the |my )?strings\b/,
+  /\bstrings? (feel|feels|are|is|seem|seems|got|get|gets|getting) (\w+ )?(too |so |really |very |a bit |quite )?(stiff|tight|slack|loose|floppy|dead|rusty|old)\b/,
+  // Review adv11 finding 5: "my strings sound dead after a week", "my strings went dead" (old strings); not with a
+  // chord or the hands in the question ("some strings go dead when i strum a chord" is the chord's entry).
+  /^(?!.*\b(chords?|shapes?|barre\w*|fingers?|hands?|strum\w*|fret|fretting)\b).*\bstrings? (sound|sounds|sounding|went|go|goes|gone|have gone) (\w+ )?(really |so |very |completely |totally )?(dead|dull|lifeless|old)\b/,
+  // adv7 (en-4, now a development set): a broken string is repair ("my high e string just snapped").
+  /\b(strings?) (\w+ )?(just )?(snapped|broke|busted)\b|\b(snapped|broke|broken|busted) (a |my |the )?(\w+ )?strings?\b/,
+  // adv9c (review adv9a G, en-8's "my high e string keeps snapping at the bridge"): a string that
+  // keeps snapping or breaking, and breaking strings as a habit.
+  /\bstrings? (keeps? |kept |always |still )?(snaps|snapping|breaks|breaking)\b|\b(keep|keeps|kept|always|still) (snapping|breaking) (\w+ ){0,2}strings?\b/,
+  // The body (pain itself is `asksAboutPain`'s).
+  // adv7: posture, how to sit with or hold the instrument ("how do I sit with a guitar").
+  /\b(posture|how (do|should|can) i (sit|stand)( with| holding)?|how (do|should|can) i hold) (a |an |the |my )?(guitar|bass|instrument)\b|\bposture\b/,
+  /\b(stretches|exercises?) (should i do |to do )?(for|before) (my )?(hands?|wrists?|fingers|arms?|forearms?)\b/,
+  /\b(hands?|wrists?|fingers|fingertips|arms?|forearms?|thumbs?|shoulders?|back) (are |is |feel |feels |get |gets )?(sore|aching|ache|aches|numb|tingl\w*|cramp\w*|swollen)\b/,
+  /\b(sore|aching|numb) (hands?|wrists?|fingers|fingertips|arms?|thumbs?|shoulders?)\b/,
+  // Gear and buying.
+  /\b(buy|buying|purchase|upgrade|amp|amps|amplifier|pedals?|cables?|audio interface)\b/,
+  /\b(which|what|best) (guitar|bass|strings|picks?|plectrums?|metronome app)\b.*\b(get|buy|use|recommend)\b/,
+  /\b(strings|picks|plectrums|brand|brands|model|models)\b.*\b(best|recommend\w*)\b|\b(best|recommended|good) (\w+ )?(strings|picks|plectrums|brand|brands)\b/,
+  // The player's own numbers and results: the app measures them; a card or Progress answers.
+  /\bmy (\w+ )?(score|scores|grade|grades|result|results|stats|streak|average|accuracy|record)\b/,
+  /\bmy (clean|cleanest|best|top|fastest|highest|max|maximum) (\w+ )?(tempo|speed|bpm)\b/,
+  /\bhow (did|was|were) (my|that|the|this) (last )?(take|takes|session|run|attempt|go)\b/,
+  /\bmy (\w+ )?(take|takes|pass mark)\b/,
+  /\bwhat (is|was) my (\w+ )?(tempo|speed|bpm|time|timing)\b/,
+  // Not "how long have I got to practise before it gets easier" (adv6, review R3): a question, not a count.
+  /\bhow (many|much|long) .*\b(have|did) i\b(?! got to| to )/,
+  /\b(did|have) i (pass|passed|practi[cs]ed|improved|get better|got better)\b/,
+  /\bhow (did|am|was) i (do|doing|did)\b/,
+  // adv6, after en-4's one measurement (the class: whether the player is getting faster, cleaner,
+  // worse...; what Progress measures): "am I getting faster this month".
+  /^(am|have) i (\w+ )?(getting|got|gotten|becoming|become) (any )?(better|faster|cleaner|tighter|steadier|smoother|quicker|worse|slower|more accurate)\b/,
+  /^(am|was|did|were) i (\w+ )?(speeding up|slowing down|sped up|slowed down|rushing|dragging|rush|drag|rushed|dragged|improving|getting better|ahead|behind|early|late|on time|in time|on the beat|off the beat|in the pocket)\b/,
+  // A command to the app, not a question about playing.
+  // A verb first and something of the app's after it; a bare keyword ask ("mute unused strings") is not one.
+  /^(please )?(turn|switch) .*\b(on|off|up|down)$/,
+  /^(please )?(start|stop|pause|resume|restart|reset|skip|loop|set|mute|unmute) (the |my |a |this |that |today s |todays )?(metronome|click|session|take|exercise|drill|song|jam|loop|recording|today|count ?in|timer|backing|tempo|bpm|bars?|section|part|step|path)\b/,
+  /^(please )?(open|close|show me|go to|take me to) (the |my )?(\w+ )?(page|screen|tab|settings|progress|today|songs|paths|jam|drill|metronome|setlist|menu)\b/,
+  /^(please )?(record (me|this|that|it)|count me in|slow it|speed it)\b/,
+  // A bare command: verb, object, nothing more ("record a take"; "record a take and listen back" is a question).
+  /^(please )?(record|start|stop|play|begin|end|restart|redo|repeat) (a |the |my |this |that |another |the next |next )?(take|metronome|click|session|exercise|drill|song|jam|loop|recording|step|count ?in)( now| please| again)?$/,
+  /^(slower|faster|louder|quieter|next|back|undo)$/,
+  // adv8 (review adv7 finding 3): a bare "next / previous song", and "go / skip to the next one".
+  /^(please )?(the |a )?(next|previous|prev|last|another|other|different) (song|track|tune|one|exercise|step|take|section|part|lesson|path)( please| now)?$/,
+  /^(please )?(go|skip|move|jump|switch|change|take me) (on |back |ahead )?(to |onto )?(the |a )?(next|previous|prev|last|another|other|different) (song|track|tune|one|exercise|step|section|part|lesson|path)( please| now)?$/,
+  // adv7 (en-4, now a development set): a bare command on a part of a song ("loop the chorus").
+  /^(please )?(loop|repeat|play|skip|restart|replay|start) (the |this |that |my )?(next |last |first |second )?(chorus|verse|intro|outro|bridge|solo|riff|section|part|ending)( again| please| now)?$/,
+  // adv6, after en-4's one measurement (the class: "switch / change / go to <a setting>", a command):
+  // "switch to eighth note subdivisions".
+  /^(please )?(switch|change|go|set it|put it) (it )?(back )?(over )?to (\w+ ){0,3}(subdivisions?|eighths?|sixteenths?|triplets?|quarters?|notes|count ?in|tempo|bpm|bars?|click|metronome|beats?|meter|time signature|accent\w*|sound|voice|mode|view)\b/,
+  // Theory the app works out, or a fact to look up.
+  // adv8 (en-6, now a development set): a degree of a named note ("what's the fifth of D").
+  /\bwhat( is|s| s| are)? (the )?(root|second|third|fourth|fifth|sixth|seventh|ninth|octave|relative (major|minor)) (note )?(of|in|above) (a |an )?[a-g]( sharp| flat)?( major| minor| chord| scale| key)?$/,
+  // "Notes in / of" only of a key, chord or scale (adv6, review R3: "the notes of the fretboard" is `reading.neck`'s).
+  /\b(what|which) key\b|\bkey of [a-g]\b|\b(what|which) chord is (this|that|it)\b|\bchords (are )?(in|of) (the key|[a-g])\b/,
+  // adv7: what scale or notes fit over a named chord or key is a fact to look up ("what fits over an E minor chord").
+  // adv8 (review adv7 finding 6): "over a minor chord" is the article, not the chord A, and a general question.
+  /\bwhat (scales?|notes?|fits|works|goes|sounds good|should i play|do i play|to play|can i play)\b.*\bover (?!a ((major|minor|dominant|seventh|diminished|augmented|sus\w*|power|blues|jazz|simple|basic|single|static|one) )?(chord|chords|progression|key|vamp|groove|drone)\b)(a |an |the )?[a-g]( sharp| flat)?( ?(major|minor|maj\w*|min\w*|m|dim|aug|sus\w*|m?\d+)( chord| key)?| chord| key|$)/,
+  // Review adv6 LOW 4: a chord symbol counts ("e7", "am", "f m" for F#m, "cmaj7", "g7 chord"), and "the blues scale".
+  /\bnotes (are )?(in|of) (a |an |the |this |that )?([a-g]( sharp| flat)? (major|minor|chord|scale|pentatonic|triad|blues|key|mode|dorian|mixolydian)\b|[a-g]( sharp| flat)?$|[a-g]( sharp| flat)?( ?(m|maj|min|dim|aug|sus|add)\d*|\d+)( chord| scale| arpeggio)?\b|(key|chord|chords|scale|scales|major|minor|pentatonic|triad|triads|arpeggio|mode|blues)\b)/,
+];
+
+export function notAdvice(text: string): boolean {
+  const s = normalizeQuestion(text).replace(/\?/g, "").trim();
+  return NOT_ADVICE.some((re) => re.test(s));
+}
+
+/** What Ask shows for an authored entry: its id, its title (the card's heading) and its words. */
+export type AdviceAnswer = { id: AdviceId; answer: string; title?: string };
+
+/**
+ * The entry for a typed question, or null: the switch off, a language not
+ * calibrated, the words not loaded yet, a tuning or pain question, nothing
+ * over the floor, or a best entry that shares no content word with the
+ * question where `ADVICE_GATE_MODE` asks for one. Synchronous; reads only a file `primeAdvice` already loaded.
+ */
+export function adviceFor(text: string, lng: string): AdviceAnswer | null {
+  if (!adviceOffered() || text.trim() === "") return null;
+  const lang = adviceLang(lng);
+  if (!lang) return null;
+  const file = adviceLoaded(lang);
+  if (!file) return null;
+  if (adviceRefuses(text)) return null;
+  const hit = rankAdvice(text, indexFor(file, lang))[0];
+  if (!hit || !passesGate(hit)) return null;
+  const entry = file.entries[hit.id];
+  const answer = entry?.answer;
+  if (typeof answer !== "string" || answer.trim() === "") return null;
+  const title = typeof entry.title === "string" && entry.title.trim() !== "" ? entry.title.trim() : undefined;
+  return title ? { id: hit.id, answer, title } : { id: hit.id, answer };
+}

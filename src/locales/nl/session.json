@@ -270,6 +270,8 @@
       "reviewDueSlipped": "Een herhaling die vorige keer misging, dus een trede lager: {{bpm}} BPM.",
       "reviewDueLeft": "{{step}} is klaar, dit bleef over. Een herhaling op {{bpm}} BPM.",
       "parked": "{{exercise}} staat {{days}} dagen geparkeerd na drie sessies zonder nieuw schoon tempo. Het komt fris terug.",
+      "parked_one": "{{exercise}} staat {{days}} dag geparkeerd na drie sessies zonder nieuw schoon tempo. Het komt fris terug.",
+      "parked_other": "{{exercise}} staat {{days}} dagen geparkeerd na drie sessies zonder nieuw schoon tempo. Het komt fris terug.",
       "skippedToday": "{{path}} rust vandaag: {{days}} dagen geleden gespeeld.",
       "skippedTodayToday": "{{path}} rust: vandaag al gespeeld.",
       "skippedTodayYesterday": "{{path}} rust vandaag: gisteren gespeeld.",

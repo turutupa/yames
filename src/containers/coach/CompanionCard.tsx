@@ -34,7 +34,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "reac
 import { useTranslation } from "react-i18next";
 import { listCleanTempoSpans, type CleanTempoSpanRow } from "../../ipc";
 import { answerPlateau, markCompanionSeen, plateauAnswered, useCompanion } from "../../coach/companion";
-import type { Plateau } from "../../coach/nudges";
+import { restDayLabel, type Plateau } from "../../coach/nudges";
 import {
   CARD_DISMISSALS_TO_STOP,
   cardMayShow,
@@ -62,9 +62,9 @@ function useDates() {
   const lang = i18n.language;
   return {
     day: (at: number) => new Date(at).toLocaleDateString(lang, { day: "numeric", month: "short" }),
-    // The rest ends at a time of day (the last Take + 48 h), not at midnight:
-    // the weekday alone would be wrong for part of that day (review L11).
-    until: (at: number) => new Date(at).toLocaleString(lang, { weekday: "long", hour: "numeric", minute: "2-digit" }),
+    // The rest ends at the start of a local day (`restEndsAt`, owner
+    // 2026-11-22), so the day alone is true all of that day: no time.
+    until: (at: number) => restDayLabel(at, Date.now(), lang),
   };
 }
 

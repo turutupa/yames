@@ -35,8 +35,8 @@
     "plateau": {
       "label": "Koçtan bir soru",
       "kick": "Koçtan bir soru",
-      "say": "{{exercise}}: {{bpm}} BPM'de art arda {{sessions}} oturum, yeni temiz tempo yok. Plan bunu {{day}} tarihine kadar dinlendiriyor.",
-      "sayRange": "{{exercise}}: {{low}} ile {{high}} BPM arasında art arda {{sessions}} oturum, yeni temiz tempo yok. Plan bunu {{day}} tarihine kadar dinlendiriyor.",
+      "say": "{{exercise}}: {{bpm}} BPM'de art arda {{sessions}} oturum, yeni temiz tempo yok. Plan bunu dinlendiriyor, geri döneceği gün: {{day}}.",
+      "sayRange": "{{exercise}}: {{low}} ile {{high}} BPM arasında art arda {{sessions}} oturum, yeni temiz tempo yok. Plan bunu dinlendiriyor, geri döneceği gün: {{day}}.",
       "sayToday": "{{exercise}}: {{bpm}} BPM'de art arda {{sessions}} oturum, yeni temiz tempo yok; bugünkü planın {{n}}. parçası.",
       "sayRangeToday": "{{exercise}}: {{low}} ile {{high}} BPM arasında art arda {{sessions}} oturum, yeni temiz tempo yok; bugünkü planın {{n}}. parçası.",
       "askTwo": "Devam mı, dinlendirmek mi?",
@@ -44,8 +44,8 @@
       "askKeep": "Devam mı?",
       "keep": "Devam et",
       "another": "Başka türlü dene",
-      "rest": "{{day}} tarihine kadar dinlendir",
-      "rested": "{{day}} tarihine kadar dinleniyor, plandaki gibi. Hiçbir şey değişmedi."
+      "rest": "Dinlendir, dönüş günü: {{day}}",
+      "rested": "Dinleniyor, plandaki gibi (dönüş günü: {{day}}). Hiçbir şey değişmedi."
     },
     "milestone": {
       "label": "Koçtan bir dönüm noktası",

@@ -270,6 +270,7 @@
       "reviewDueSlipped": "Geçen sefer kaçan bir tekrar, bu yüzden bir basamak aşağıda: {{bpm}} BPM.",
       "reviewDueLeft": "Tamamlanan {{step}} adımından kalan. {{bpm}} BPM'de tekrar.",
       "parked": "{{exercise}}, yeni temiz tempo olmadan geçen üç seanstan sonra {{days}} gün dinleniyor. Taze döner.",
+      "parked_other": "{{exercise}}, yeni temiz tempo olmadan geçen üç seanstan sonra {{days}} gün dinleniyor. Taze döner.",
       "skippedToday": "{{path}} bugün dinleniyor: {{days}} gün önce çalındı.",
       "skippedTodayToday": "{{path}} dinleniyor: bugün zaten çalındı.",
       "skippedTodayYesterday": "{{path}} bugün dinleniyor: dün çalındı.",

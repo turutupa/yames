@@ -48,6 +48,7 @@
     },
     "card": {
       "chips": "Sobre a sua última tomada:",
+      "advice": "{{text}}",
       "chip": {
         "where": "Onde ela falhou?",
         "lean": "Eu estava adiantado ou atrasado?",
@@ -362,6 +363,7 @@
       "path": "Da trilha: as palavras escritas da própria trilha, citadas como estão.",
       "app": "Calculado pelo app: calculado pelas regras dele, não escrito por um modelo.",
       "general": "Conselho geral: escrito pelo modelo deste computador sobre tocar em geral, não do seu jeito de tocar.",
+      "authored": "Conselho geral: escrito para o app por seus criadores sobre tocar em geral, não por um modelo e não do seu jeito de tocar.",
       "take": "Tomada {{take}}, como o resultado dela dizia: {{text}}",
       "takeGone": "O resultado da tomada {{take}} não é mais o que está na tela, então não consigo abri-lo aqui.",
       "step": "Etapa {{step}}, {{title}}, nas palavras da trilha:",

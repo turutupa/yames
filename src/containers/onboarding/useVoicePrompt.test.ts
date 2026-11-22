@@ -73,6 +73,16 @@ describe("useVoicePrompt", () => {
     expect(result.current.visible).toBe(false);
   });
 
+  it("ignores the router's download, which brings no voices (c3d3b review finding 2)", async () => {
+    const { result } = await mounted();
+    complete({ success: true, tier: "router", component: "router", generation: 3 });
+    await act(async () => {});
+    expect(result.current.visible).toBe(false);
+    // A brain's install afterwards still asks.
+    complete({ success: true, tier: "standard", component: "brain" });
+    await waitFor(() => expect(result.current.visible).toBe(true));
+  });
+
   it("ignores a failed or cancelled download", async () => {
     const { result } = await mounted();
     complete({ success: false, cancelled: true });

@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { storeLoad, storeSave } from "../ipc";
-import { cancelModelDownload, getModelStatus, getSystemMemoryMb, onDownloadComplete, onDownloadProgress, startModelDownload, ttsListVoices, ttsSetVoice, ttsSetVolume, ttsVoiceDiagnostics } from "../ipc.desktop";
+import { ROUTER_TIER, cancelModelDownload, getModelStatus, getSystemMemoryMb, onDownloadComplete, onDownloadProgress, startModelDownload, ttsListVoices, ttsSetVoice, ttsSetVolume, ttsVoiceDiagnostics } from "../ipc.desktop";
 import type { DownloadProgress, ModelStatus, VoiceDiagnostic } from "../ipc.desktop";
 import type { BrainTier, CoachMode, ModelTier, VoiceMode, Verbosity } from "../types";
 import type { CoachStance } from "../coach/learningMode";
 import { needsBrainUpdate, standardAvailable, studioAvailable } from "../coach/brainTiers";
-import { registerCoachDownloadPort, restoreCoachModelChoice, setCoachModelChoice, setCoachModelDisk, setCoachModelDownload } from "./coachLoader";
+import { coachRouterDownloadRunning, registerCoachDownloadPort, restoreCoachModelChoice, routerDownloadEventCurrent, setCoachModelChoice, setCoachModelDisk, setCoachModelDownload, setCoachRouterDownload } from "./coachLoader";
+import type { CoachChoice } from "./coachLoader";
 import { useCoachModel } from "./useCoachModel";
 
 // Legacy persisted values may still carry "chime" from an earlier
@@ -61,6 +62,12 @@ export function useCoachDownload() {
   const [downloadProgress, setDownloadProgress] =
     useState<DownloadProgress | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  /**
+   * A stock download pressed while the router's runs was not started (one
+   * download at a time). The window's bottom bar says so until dismissed or
+   * until a download starts (review c3d3g M1).
+   */
+  const [downloadRefused, setDownloadRefused] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
   const [downloadingTier, setDownloadingTier] = useState<ModelTier | null>(
     null,
@@ -77,7 +84,14 @@ export function useCoachDownload() {
    * rail's selector all write it, and the loader loads, keeps or unloads the
    * model to match. Off unloads; it never deletes.
    */
-  const coachBrainTier = useCoachModel().choice;
+  const coachModel = useCoachModel();
+  const coachBrainTier = coachModel.choice;
+  /**
+   * The router's download is running (always false while the router is not
+   * offered). The screens outside the selector disable their stock download
+   * buttons on `modelDownloading || routerDownloading`.
+   */
+  const routerDownloading = coachModel.router?.download?.phase === "running";
   const setCoachBrainTier = useCallback((tier: BrainTier) => {
     setCoachModelChoice(tier);
   }, []);
@@ -122,7 +136,7 @@ export function useCoachDownload() {
     getSystemMemoryMb().then(setSystemMemoryMb).catch(() => {});
     // The saved choice. The loader loads nothing before its startup gate
     // opens, after the first paint, and unloads nothing before this lands.
-    storeLoad<BrainTier>("coachBrainTier")
+    storeLoad<CoachChoice>("coachBrainTier")
       .then((v) => restoreCoachModelChoice(v))
       .catch(() => restoreCoachModelChoice(undefined));
     storeLoad<PersistedVoiceMode>("coachVoiceMode").then((v) => {
@@ -220,6 +234,20 @@ export function useCoachDownload() {
   const floorGenRef = useRef(0);
 
   const handleStartDownload = useCallback(async (tier: ModelTier, opts?: { select?: boolean }) => {
+    // One download at a time: while the router's runs, a stock one is
+    // refused from every screen (Settings, the wizard, "Update brain"), as
+    // the selector's rows refuse it and as the stock tiers refuse each other
+    // (their buttons are disabled while one runs). Never a silent pause of
+    // the router (review finding 1). The screens say so before the press
+    // (the wizard's cards, the confirm dialog, Settings' buttons); a press
+    // that gets here anyway closes the confirm dialog and says why, rather
+    // than leave it open on a dead button (review c3d3g M1).
+    if (coachRouterDownloadRunning()) {
+      setPendingDownloadTier(null);
+      setDownloadRefused(true);
+      return;
+    }
+    setDownloadRefused(false);
     // Anything numbered before this start is stale from here on, even before
     // Rust answers with this download's own number.
     floorGenRef.current = latestGenRef.current + 1;
@@ -268,8 +296,37 @@ export function useCoachDownload() {
       latestGenRef.current = Math.max(latestGenRef.current, generation);
       return true;
     };
+    /**
+     * The router's events are filed before the stock floor is applied: Rust
+     * sends a router transfer's events until a newer ROUTER download starts
+     * (`models::download_event_current`), so a router paused by a stock
+     * start (numbered below this hook's floor) still reads "paused". Its
+     * number is noted so a later stock start's floor stays above it.
+     */
+    const noteRouter = (generation: number | undefined) => {
+      if (typeof generation === "number") latestGenRef.current = Math.max(latestGenRef.current, generation);
+      // The router's own floor (review c3d3g L1): an event from a router
+      // transfer older than the one last started is dropped.
+      return routerDownloadEventCurrent(generation);
+    };
     const unsubProgress = onDownloadProgress((progress) => {
-      if (!current(progress.generation)) return;
+      if (progress.component === ROUTER_TIER) {
+        if (!noteRouter(progress.generation)) return;
+      } else if (!current(progress.generation)) return;
+      if (progress.component === ROUTER_TIER) {
+        // The router's download (leg c3d3b) is its own row's, in the loader;
+        // none of the stock tiers' state follows it.
+        setCoachRouterDownload({
+          phase: "running",
+          stage: progress.stage === "checking" ? "checking" : "transfer",
+          fraction: progress.fraction,
+          downloadedBytes: progress.downloadedBytes,
+          totalBytes: progress.totalBytes,
+          error: null,
+          code: null,
+        });
+        return;
+      }
       if (progress.component === "brain" && progress.stage !== "checking") {
         brainFractionRef.current = progress.fraction;
         if (progress.totalBytes > 0) {
@@ -282,7 +339,31 @@ export function useCoachDownload() {
       }
     });
     const unsubComplete = onDownloadComplete((result) => {
-      if (!current(result.generation)) return;
+      if (result.component === ROUTER_TIER) {
+        if (!noteRouter(result.generation)) return;
+      } else if (!current(result.generation)) return;
+      if (result.component === ROUTER_TIER) {
+        // Never the choice, never the stock rows' state: the router's row
+        // reads it, and what is on disk is asked again. A "wait for the Ask
+        // helper's download" notice is no longer true once it has stopped.
+        setDownloadRefused(false);
+        if (result.success || (result.cancelled && !result.discarded)) {
+          // Done, or paused: a pause's kept bytes come from the disk's answer.
+          setCoachRouterDownload(null);
+        } else {
+          setCoachRouterDownload({
+            phase: result.cancelled ? "cancelled" : "failed",
+            stage: "transfer",
+            fraction: null,
+            downloadedBytes: null,
+            totalBytes: null,
+            error: result.cancelled ? null : (result.error ?? ""),
+            code: result.code ?? null,
+          });
+        }
+        getModelStatus().then(setModelStatus);
+        return;
+      }
       const ranTier = runningTierRef.current;
       runningTierRef.current = null;
       if (ranTier && result.cancelled && result.discarded) {
@@ -420,9 +501,12 @@ export function useCoachDownload() {
     modelStatus,
     setModelStatus,
     modelDownloading,
+    routerDownloading,
     downloadProgress,
     downloadError,
     setDownloadError,
+    downloadRefused,
+    setDownloadRefused,
     downloadSuccess,
     setDownloadSuccess,
     downloadingTier,

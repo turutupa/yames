@@ -1,0 +1,309 @@
+{
+  "lng": "pl",
+  "entries": {
+    "practice.slowFirst": {
+      "asks": ["po co ćwiczyć wolno", "czy warto grać powoli", "ćwiczyć wolno czy w pełnym tempie", "jak wolno ćwiczyć nowy fragment", "dlaczego wolne tempo", "wolne tempo ćwiczenia", "czemu powinienem grać wolniej", "cwiczyc powoli czy szybko", "granie w wolnym tempie", "jak zwolnić żeby się nauczyć"],
+      "answer": "Wolne ćwiczenie pozwala rękom nauczyć się właściwego ruchu, zanim nauczą się szybkiego. Nowy fragment graj tak wolno, żeby każda nuta była czysta i swobodna; jeśli nie jest, zwolnij jeszcze. Potem podnoś tempo małymi krokami: szybkość buduje się na ruchu, który już jest dobry."
+    },
+    "practice.shortOften": {
+      "asks": ["lepiej ćwiczyć trochę codziennie czy dużo raz w tygodniu", "ile powinienem ćwiczyć dziennie", "jak często ćwiczyć na gitarze", "jak długo powinna trwać sesja ćwiczeń", "ile czasu ćwiczyc dziennie", "ile godzin dziennie grać", "jak często grać żeby robić postępy", "krótkie sesje czy długie", "ile minut ćwiczyć", "ćwiczyć codziennie czy co drugi dzień"],
+      "answer": "Krótko i często działa lepiej niż długo i rzadko. Skupiony kwadrans w większość dni posuwa umiejętność dalej niż jedna długa sesja w weekend. Sesja może trwać tak długo, jak trwa uwaga; gdy słabnie, przerwij i wróć jutro."
+    },
+    "practice.oneThing": {
+      "asks": ["czy ćwiczyć jedną rzecz naraz", "jak się skupić na ćwiczeniu", "próbuję ćwiczyć wszystko naraz", "na czym się skupić podczas ćwiczenia", "jak wybrać co ćwiczyć", "jeden cel w ćwiczeniu", "za dużo rzeczy naraz w ćwiczeniu", "nie wiem na czym się skupić", "skupienie podczas grania"],
+      "answer": "Pracuj nad jedną rzeczą naraz i wiedz, jaka to rzecz, zanim zaczniesz: zmiana akordu, równy rytm, czyste podciągnięcie. Przy jednym celu słychać, czy powtórzenie było lepsze, czy gorsze. Kilka celów w jednym ćwiczeniu zwykle znaczy, że żaden nie dostaje uwagi."
+    },
+    "practice.raiseTempo": {
+      "asks": ["kiedy podnieść tempo", "kiedy przyspieszyć metronom", "skąd wiedzieć, że mogę grać szybciej", "o ile podnosić tempo", "kiedy zwiększyc tempo", "o ile bpm przyspieszać", "kiedy podkręcić metronom", "kiedy zwiększać prędkość metronomu", "jak szybko podnosić tempo", "kiedy można grać szybciej"],
+      "answer": "Podnieś tempo, gdy fragment w obecnym tempie jest łatwy: czysty, równy i swobodny kilka powtórzeń z rzędu. Idź w górę małymi krokami, nie wielkimi skokami. Jeśli krok wyżej robi grę spiętą albo brudną, cofnij się i najpierw tam się utrwal."
+    },
+    "practice.plateau": {
+      "asks": ["utknąłem i nie robię postępów", "co robić, gdy stoję w miejscu", "dlaczego nie gram szybciej", "uderzyłem w ścianę w ćwiczeniu", "brak postepow w grze", "utknęłam w miejscu", "zastój w ćwiczeniu", "nie widzę postępów mimo ćwiczeń", "plateau w nauce gry", "stagnacja w grze na gitarze"],
+      "answer": "Zastój zwykle znaczy, że ćwiczenie stało się rutyną, a nie wyzwaniem. Znajdź to, co ogranicza grę, i zmień jedną rzecz: zagraj fragment dużo wolniej i słuchaj uważnie, spróbuj go w innym rytmie albo przez kilka dni pracuj nad sąsiednią umiejętnością."
+    },
+    "practice.endSession": {
+      "asks": ["jak zakończyć ćwiczenie", "co robić na koniec ćwiczenia", "jak skończyć sesję ćwiczeń", "jak zamknąć trening", "jak dobrze skończyć granie", "czym zakończyć ćwiczenie na gitarze", "koniec sesji co zagrać", "jak zakończyć dzień ćwiczeń", "ostatnia rzecz w ćwiczeniu"],
+      "answer": "Zakończ czymś, co umiesz zagrać dobrze, żeby ostatnią rzeczą, jaką zrobiły ręce, było coś właściwego. Dobrym zakończeniem jest wolne, czyste przejście tego, nad czym pracujesz. Potem zapisz jednym zdaniem, od czego zacząć następnym razem, żeby kolejna sesja miała cel."
+    },
+    "practice.warmUp": {
+      "asks": ["co zagrać na rozgrzewkę", "czy potrzebna jest rozgrzewka przed graniem", "jak zacząć sesję ćwiczeń", "rozgrzewka na gitarę", "jak się rozgrzać przed ćwiczeniem", "czy trzeba się rozgrzać przed grą", "od czego zacząć ćwiczenie", "warm up przed graniem", "jak rozpocząć granie"],
+      "answer": "Zacznij od czegoś łatwego i znajomego w wygodnym tempie, żeby rytm i dotyk się ustawiły, zanim wymagasz od nich czegoś trudnego. Wystarczy kilka minut prostych gam, akordów albo piosenki, którą znasz. Najtrudniejszy materiał zostaw na chwilę, gdy gra jest już luźna i równa."
+    },
+    "practice.routine": {
+      "asks": ["jak zaplanować ćwiczenie", "jak powinien wyglądać plan ćwiczeń", "jak rozplanować czas na ćwiczenie", "co ćwiczyć codziennie", "jak ułożyć rutynę ćwiczeń", "plan ćwiczeń dla gitarzysty", "harmonogram ćwiczenia", "jak poukładać ćwiczenie", "co powinno być w sesji ćwiczeń", "rutyna ćwiczeniowa"],
+      "answer": "Prosta rutyna to łatwy początek, potem ta jedna rzecz, nad którą pracujesz, a na koniec coś, co lubisz grać. Najwięcej czasu idzie na środkową część. Trzymaj się rutyny przez kilka tygodni, zanim ją zmienisz, żeby wiedzieć, czy działa."
+    },
+    "practice.mistakes": {
+      "asks": ["ciągle robię ten sam błąd", "jak przestać robić ten sam błąd", "jak poprawić błąd, który się powtarza", "wciąż mylę ten sam fragment", "jak wyeliminować błędy w grze", "ciągle się mylę w tym samym miejscu", "powtarzająca się pomyłka", "jak oduczyć się złego nawyku w grze"],
+      "answer": "Błąd, który się powtarza, to ruch, którego nauczyły się ręce. Znajdź dokładnie te nuty, na których się zdarza, zwolnij tylko to miejsce, aż będzie dobre za każdym razem, a potem zagraj je z nutą lub dwiema z każdej strony. Powtarzanie całości w pełnym tempie głównie ćwiczy błąd."
+    },
+    "practice.recordSelf": {
+      "asks": ["czy nagrywać własną grę", "po co nagrywać ćwiczenie", "czy warto odsłuchiwać swoją grę", "nagrywanie siebie podczas grania", "czy nagrywać się podczas ćwiczenia", "nagrać się i posłuchać", "odsłuch własnej gry", "jak nagrywać swoje granie"],
+      "answer": "Nagrywanie pomaga, bo gracz słyszy więcej, gdy nie jest zajęty graniem. Odsłuchuj, zwracając uwagę na jedną rzecz naraz, na przykład rytm albo czystość nut. Utwory i Jam mogą nagrać take do odsłuchu."
+    },
+    "practice.littleTime": {
+      "asks": ["mam tylko dziesięć minut na ćwiczenie", "co ćwiczyć, gdy mam mało czasu", "jak ćwiczyć, kiedy jestem zajęty", "szybkie ćwiczenie w kilka minut", "brak czasu na ćwiczenie", "jak ćwiczyć przy braku czasu", "krótka sesja na szybko", "pięć minut dziennie wystarczy", "mało czasu na gitarę"],
+      "answer": "Wybierz jedną rzecz, która w tym tygodniu liczy się najbardziej, i poświęć jej ten czas, wolno i z uwagą. Pomiń długą rozgrzewkę i granie po kolei wszystkiego, co umiesz. Ekran Dzisiaj może ułożyć krótką sesję na te minuty, które masz."
+    },
+    "practice.hardPart": {
+      "asks": ["jak ćwiczyć trudny fragment utworu", "jak opanować trudne miejsce", "jak nauczyć się trudnej partii", "trudny fragment w piosence", "jak przećwiczyć trudny pasaż", "nie umiem zagrać jednego miejsca w piosence", "jak wyćwiczyć trudny riff", "trudny takt w utworze", "jak rozgryźć trudną partię"],
+      "answer": "Znajdź dokładnie te nuty, które zawodzą, wyjmij je i ćwicz osobno, w tempie, w którym działają. Zapętl takt lub dwa i dodaj nutę przed i po, żeby wejście i wyjście też się utrwaliły. Potem włóż fragment z powrotem do utworu."
+    },
+    "metronome.why": {
+      "asks": ["po co ćwiczyć z metronomem", "czy potrzebuję metronomu", "czy metronom jest ważny", "do czego służy klik", "dlaczego grac do metronomu", "czy warto grać do klika", "na co mi metronom", "czy muszę ćwiczyć z metronomem", "metronom czy bez metronomu", "po co metronom w ćwiczeniu"],
+      "answer": "Metronom pokazuje, gdzie naprawdę jest puls, więc każde odejście od niego robi się słyszalne. Ćwiczenie z nim wyrabia poczucie rytmu, które gracz nosi ze sobą do muzyki bez klika. Daje też każdemu tempu liczbę, a to ułatwia planowanie wolnego, równego postępu."
+    },
+    "metronome.subdivisions": {
+      "asks": ["czym są podziały", "czy używać podziału w metronomie", "jak podział pomaga w rytmie", "czy klik ma grać ósemki", "co to podzial rytmiczny", "czy ustawić klik na ósemki", "podział na ósemki w metronomie", "po co podział uderzenia", "czy włączyć podział w kliku"],
+      "answer": "Podział dzieli każde uderzenie na mniejsze części, na przykład dwie ósemki albo cztery szesnastki. Słuchanie ich albo liczenie ułatwia równe rozłożenie nut między uderzeniami, zwłaszcza w wolnych tempach, gdzie odstępy są długie. Metronom może je dla ciebie zagrać."
+    },
+    "metronome.offBeats": {
+      "asks": ["jak ćwiczyć off-beat", "jak grać na i", "co to jest off-beat", "czy klik na off-beacie", "gra na offbeat", "jak grać na słabą część taktu", "klik tylko na i", "jak wyczuć offbeat", "grać między uderzeniami"],
+      "answer": "Off-beat to punkt w połowie między dwoma uderzeniami, czyli to „i” w „raz i dwa i”. Licz te „i” na głos, kiedy grasz. Potem ćwicz z klikiem słyszalnym tylko na tych „i”, tak że uderzenia musisz dodać samodzielnie. Z początku jest to dziwne, ale uspokaja poczucie rytmu."
+    },
+    "metronome.pocket": {
+      "asks": ["co znaczy grać za rytmem", "jak grać przed rytmem", "co to jest pocket", "jak grać na luzie za beatem", "czym jest groove", "jak złapać groove", "jak grać laid back", "grać za uderzeniem czy przed", "co to znaczy siedzieć w pocketcie", "grać z przodu beatu"],
+      "answer": "Pocket to miejsce, w którym nuty siedzą razem z perkusją i brzmią osadzone. Gracze świadomie kładą też nuty trochę za rytmem, na nim albo przed nim, dla wrażenia luzu, równej gry albo napędu. Gdy gra równo z uderzeniem jest łatwa, ćwicz wszystkie trzy do klika i słuchaj każdej."
+    },
+    "metronome.losingClick": {
+      "asks": ["gubię klik podczas grania", "nie słyszę metronomu kiedy gram", "jak trzymać się metronomu", "odjeżdżam od klika", "gubie metronom", "uciekam od metronomu", "nie mogę trzymać się klika", "jak nie zgubić metronomu", "rozjeżdżam się z metronomem"],
+      "answer": "Gubienie klika zwykle znaczy, że uwaga poszła w ręce. Niech klik będzie głośny, a partia łatwa; stukaj nogą razem z nim i licz na głos. Zrób partię tak łatwą, żeby nie wymagała myślenia, a potem utrudniaj ją po trochu."
+    },
+    "metronome.countIn": {
+      "asks": ["jak wejść równo w tempo", "jak wejść na pierwsze uderzenie", "po co odliczanie", "jak zacząć w czasie", "odliczanie na początku", "jak zacząć grać równo z klikiem", "po co odliczać przed graniem", "jak odliczyć do wejścia", "wejście w utwór na raz", "jak zacząć w tempie utworu"],
+      "answer": "Posłuchaj całego taktu klików, zanim zaczniesz grać, i licz razem z nimi po cichu, żeby tempo było wyczuwalne przed pierwszą nutą. Wdech zrób na ostatnim uderzeniu odliczania, a graj na następnym. Odliczenie w Metronomie i w Rozbiegu daje ci te kliki."
+    },
+    "rhythm.counting": {
+      "asks": ["jak liczyć rytm", "czy liczyć na głos", "jak liczyć ósemki i szesnastki", "po co liczyć podczas grania", "liczenie rytmu", "jak liczyć takt", "czy trzeba liczyć w głowie", "liczenie na głos przy grze", "jak liczyć raz i dwa i", "jak zliczać szesnastki"],
+      "answer": "Licz uderzenia na głos, z podziałami pomiędzy: „raz i dwa i” dla ósemek, „raz e i a” dla szesnastek. Wypowiadanie rytmu sprawia, że go znasz, a nie zgadujesz. Gdy to jest łatwe, licz po cichu, a do liczenia na głos wracaj, kiedy rytm robi się trudny."
+    },
+    "rhythm.rests": {
+      "asks": ["jak grać pauzy", "jak trzymać czas podczas ciszy", "co robić w pauzie", "pauzy w rytmie", "jak liczyć pauzy", "wchodzę za wcześnie po pauzie", "jak grać ciszę w rytmie", "jak odmierzać przerwy w grze", "jak wejść równo po pauzie"],
+      "answer": "Pauza jest częścią rytmu, więc licz przez nią dalej i wyciszaj struny. Gracze często wchodzą po pauzie za wcześnie, bo cisza wydaje się długa. Trzymaj rękę do uderzania lub szarpania w ruchu, równo z czasem, nad strunami, nie dotykając ich, a następna nuta wpadnie tam, gdzie trzeba."
+    },
+    "rhythm.triplets": {
+      "asks": ["jak grać triole", "jak liczyć triole", "co to jest triola", "moje triole brzmią nierówno", "triole na gitarze", "jak liczyć trioli", "rytm triolowy", "jak zagrać triolę równo", "triola ósemkowa jak grać"],
+      "answer": "Triola dzieli uderzenie na trzy równe części. Licz „tri-o-la, tri-o-la”, jedna sylaba na nutę, a pierwsza przypada na uderzenie. Powiedz to na głos z klikiem, potem zagraj; jeśli te trzy brzmią nierówno, zwolnij, aż będą równe."
+    },
+    "rhythm.syncopation": {
+      "asks": ["co to jest synkopa", "jak grać synkopy", "jak grać rytmy poza uderzeniem", "jak grać przetrzymania i antycypacje", "synkopowany rytm", "jak liczyć synkopy", "jak wyczuć synkopę", "akcent na słabej części", "synkopa w rytmie gitarowym"],
+      "answer": "Synkopa kładzie akcent tam, gdzie uderzenie go nie oczekuje, często na off-beacie. Trzymaj rękę do uderzania albo liczenia w równych podziałach i tylko wybieraj, które z tych momentów zabrzmią. Puls zostaje solidny pod spodem, a antycypacja, nuta zagrana tuż przed uderzeniem, do którego należy, ląduje w określonym miejscu."
+    },
+    "chords.changes": {
+      "asks": ["jak szybciej zmieniać akordy", "jak ćwiczyć zmiany akordów", "wolno zmieniam akordy", "jak płynnie przechodzić między akordami", "zmiana akordow", "jak przyspieszyć zmianę chwytów", "zmiana chwytów jest wolna", "przejście z akordu na akord", "jak nie spóźniać się ze zmianą akordu", "płynne zmiany chwytów gitarowych"],
+      "answer": "Ćwicz samą zmianę, a nie akordy: przechodź tam i z powrotem tylko między dwoma akordami, wolno. Kładź palce razem, jako jeden kształt, a nie po kolei. Zmiana, która przychodzi późno, zwykle znaczy, że palce odchodzą późno, więc zacznij ruch odrobinę przed uderzeniem nowego akordu."
+    },
+    "chords.anchor": {
+      "asks": ["co to jest palec kotwica", "czy zostawiać palec między akordami", "czy palce zostają na strunie przy zmianie akordu", "co to jest palec prowadzący przy zmianie akordów", "palec zostaje na miejscu przy zmianie", "wspólny palec w dwóch akordach", "jak oszczędzić ruchu przy zmianie akordu", "pivot finger przy akordach", "czy nie odrywać palca przy zmianie chwytu"],
+      "answer": "Gdy dwa akordy mają wspólną nutę w tym samym miejscu, palec na niej może zostać i prowadzić resztę dłoni. Gdy palec tylko przesuwa się wzdłuż struny, może zachować lekki kontakt i ślizgać się. Szukaj tych wspólnych palców w każdej zmianie; zmniejszają ruch."
+    },
+    "chords.cleanChords": {
+      "asks": ["czemu moje akordy brzmią głucho", "jak sprawić, żeby każda struna w akordzie brzmiała", "jedna struna w akordzie nie gra", "jak grać czyste akordy", "dlaczego akord brzęczy", "jak zagrać akord czysto", "niektóre struny nie dźwięczą w chwycie", "martwa struna w akordzie", "akord brzmi nieczysto"],
+      "answer": "Zagraj akord struna po strunie i posłuchaj, która nie dźwięczy. Zwykle któryś opuszek opiera się o sąsiednią strunę albo jest za daleko od progu. Wygnij palce w łuk, żeby opuszki schodziły na strunę od góry, i dociskaj tuż za progiem."
+    },
+    "chords.barre": {
+      "asks": ["jak grać barré", "barré dzwoni", "barré jest za trudne", "jak sprawić, żeby barre brzmiało czysto", "akordy barre", "jak zagrać barre", "chwyt barowy", "czemu barre brzęczy", "bary na gitarze", "jak się nauczyć barre"],
+      "answer": "Barré wymaga pewnego docisku we właściwych miejscach bardziej niż mocnego ściskania. Przechyl palec, którym robisz barré, lekko na bok, trzymaj go blisko progu i sprawdź każdą strunę osobno, żeby znaleźć tę, która dzwoni. Buduj je powoli, a jeśli boli, przerwij i skonsultuj się ze specjalistą."
+    },
+    "chords.strumAndChange": {
+      "asks": ["przestaję uderzać w struny przy zmianie akordu", "jak grać dalej przy zmianie akordów", "jest przerwa przy zmianie akordu", "dziura przy zmianie akordu", "jak nie zatrzymywać rytmu przy zmianie akordu", "rytm się łamie przy zmianie chwytu", "jak grać rytmicznie i zmieniać akordy", "luka w rytmie na zmianie akordów", "ręka staje przy zmianie akordu"],
+      "answer": "Trzymaj rękę do uderzania w ruchu, w czasie, bez względu na wszystko; to jest zegar. Jeśli nowy akord nie jest gotowy, uderz w puste struny na ostatnim ruchu przed zmianą. Ten mały dźwięk jest dużo mniej słyszalny niż przerwa i uczy rękę na gryfie wchodzić na czas."
+    },
+    "picking.alternate": {
+      "asks": ["co to jest kostkowanie naprzemienne", "jak ćwiczyć kostkowanie naprzemienne", "czy grać dół góra dół góra", "jak wyrównać kostkowanie", "jak grać kostką w górę i w dół", "alternate picking jak ćwiczyć", "jak kostkować równo", "kostka naprzemiennie na jednej strunie", "równe kostkowanie", "jak poprawić kostkowanie"],
+      "answer": "Kostkowanie naprzemienne to uderzenia w dół i w górę w ścisłej kolejności, cokolwiek robią nuty. Dzięki temu ręka z kostką trzyma czas jak wahadło. Ćwicz je najpierw na jednej strunie, wolno i z metronomem, małymi ruchami i z kostką tuż za struną, potem przechodź na inne struny."
+    },
+    "picking.economy": {
+      "asks": ["co to jest economy picking", "economy picking czy kostkowanie naprzemienne", "czym różni się sweep od economy picking", "co to jest sweep picking", "jak grać sweepy", "czy używać economy czy alternate", "kostkowanie ekonomiczne", "jak grać sweep picking po strunach"],
+      "answer": "Economy picking na jednej strunie uderza naprzemiennie, ale przy zmianie struny używa uderzenia, które już zmierza w tę stronę, zamiast zawracać. Sweep picking to ten sam pomysł przeprowadzony przez ciąg strun, jedno uderzenie na strunę. Obie techniki są dobre; wielu graczy opiera się na kostkowaniu naprzemiennym, a economy stosuje tam, gdzie pasuje."
+    },
+    "picking.stringSkipping": {
+      "asks": ["jak ćwiczyć przeskoki przez struny", "jak celnie przeskakiwać struny", "pudłuję strunę przy przeskoku", "przeskakiwanie strun", "jak trafiać w strunę przy skokach", "skoki przez struny kostką", "string skipping jak ćwiczyć", "jak ćwiczyć pomijanie strun", "kostka nie trafia w strunę"],
+      "answer": "Przeskok przez strunę wymaga od kostki dłuższej drogi bez zwalniania. Ćwicz sam przeskok, między dwiema nutami, wolno, i niech ruch będzie tak mały, na ile pozwala odległość. Pomijaną strunę wyciszaj wolnym palcem, żeby przypadkowy dotyk nie dał dźwięku."
+    },
+    "picking.palmMute": {
+      "asks": ["jak grać palm mute", "co to jest palm muting", "mój palm mute brzmi zbyt głucho", "gdzie położyć dłoń przy palm mute", "tłumienie dłonią", "jak grać z palm mutem", "jak zrobić palm mute dłonią", "dłoń na mostku przy kostkowaniu", "jak stłumić struny dłonią"],
+      "answer": "Połóż lekko brzeg dłoni ręki z kostką na strunach tam, gdzie spotykają się z mostkiem. Przesunięcie jej trochę w stronę gryfu tłumi bardziej, a cofnięcie tłumi mniej. Dociskaj lekko, żeby dźwięki były stłumione, a nie uciszone."
+    },
+    "picking.muting": {
+      "asks": ["jak powstrzymać dzwonienie innych strun", "jak wyciszać struny, na których nie gram", "w mojej grze są niechciane dźwięki", "jak pozbyć się szumu strun", "tłumienie strun", "niechciane dzwonienie strun", "jak zatrzymać rezonans niegranych strun", "brzęczą mi sąsiednie struny", "jak wyciszyć puste struny"],
+      "answer": "Czysta gra to w tym samym stopniu struny, które wyciszasz, co te, na których grasz. Wolne palce ręki na gryfie mogą lekko spoczywać na strunach powyżej i poniżej, a dłoń ręki z kostką może przykrywać niższe. Ćwicz wolno i słuchaj, czy coś dzwoni, kiedy nie powinno."
+    },
+    "picking.strumming": {
+      "asks": ["jak prawidłowo uderzać w struny", "jak grać równo strumming", "moje uderzanie brzmi sztywno", "jak mocno uderzać w struny", "jak ćwiczyć strumming", "strumowanie na gitarze", "jak brzdąkać równo", "gra rytmiczna prawą ręką"],
+      "answer": "Uderzaj luźnym ruchem z nadgarstka i przedramienia i trzymaj rękę w ruchu w dół i w górę w czasie, nawet gdy mija struny. Uderzaj tylko tak mocno, jak wymaga dźwięk; zacznij lekko i niech kostka muska struny, a nie wbija się w nie. Równe uderzenia biorą się z równego ruchu."
+    },
+    "picking.strumPatterns": {
+      "asks": ["jak nauczyć się wzoru rytmicznego", "jak grać wzór uderzeń", "jak utrzymać równy wzór uderzeń", "wzór na gitarę akompaniament", "jak grać akompaniament do piosenki", "schemat uderzeń w dół i w górę", "jak opanować strumming pattern", "jaki rytm uderzeń do piosenki", "bicie na gitarze"],
+      "answer": "Trzymaj rękę cały czas w ruchu, w dół na uderzeniach, w górę na off-beatach, a wzór twórz, wybierając, które uderzenia dotykają strun. Najpierw powiedz wzór na głos, potem zagraj go na wyciszonych strunach, potem z akordem. Równa ręka ułatwia każdy wzór."
+    },
+    "picking.dynamics": {
+      "asks": ["jak grać ciszej i głośniej", "jak dodać dynamikę", "jak grać bardziej wyraziście", "wszystko gram tak samo głośno", "dynamika w grze", "jak kontrolować głośność gry", "granie głośniej i ciszej", "jak grać z większym wyrazem", "moja gra jest płaska"],
+      "answer": "Dynamika bierze się z tego, jak mocno i gdzie uderza kostka albo palce. Zagraj jedną frazę bardzo cicho, potem głośno, z identycznym rytmem. Akcentowanie jednej nuty w grupie to też dobre ćwiczenie. Partia z głośniejszymi i cichszymi momentami brzmi dużo bardziej muzycznie niż partia na jednym poziomie głośności."
+    },
+    "fretting.pressure": {
+      "asks": ["jak mocno dociskać struny", "czy za mocno dociskam", "jaki nacisk na progi", "jak mocno trzymać nutę", "ile siły potrzeba do nuty", "jak delikatnie dociskać palcem", "czy ściskam gryf za mocno", "jak mocno przyciskać strunę do progu", "siła nacisku palców"],
+      "answer": "Dociskaj tylko tak mocno, jak potrzebuje nuta. Złap nutę, potem powoli rozluźniaj, aż zadzwoni, i dodaj z powrotem tylko tyle, żeby była czysta. Za duży nacisk męczy dłoń i ją spowalnia. Jeśli boli, przerwij i skonsultuj się ze specjalistą."
+    },
+    "fretting.placement": {
+      "asks": ["gdzie położyć palec na progu", "czemu moja nuta dzwoni", "gdzie na polu dociskać strunę", "jak zagrać czystą nutę", "brzęczenie nuty", "dlaczego nuta brzęczy", "gdzie stawiać palec przy progu", "jak ustawić palec żeby nuta brzmiała czysto", "nuta nie brzmi czysto"],
+      "answer": "Połóż opuszek tuż za progiem, blisko niego, ale nie na nim. Blisko progu lekki dotyk daje czystą nutę; w środku pola struna potrzebuje więcej nacisku i łatwiej brzęczy. Używaj końca palca, żeby nie dotykał sąsiedniej struny."
+    },
+    "fretting.stretches": {
+      "asks": ["nie dosięgam nut", "jak grać szerokie rozciągnięcia", "jak dosięgnąć odległego progu", "za duże rozstawy palców", "nie sięgam palcami do progu", "jak rozstawić palce na szerokim chwycie", "jakie palcowanie na szerokim rozstawie", "rozstaw palców na gryfie", "jak zagrać daleko od siebie położone nuty"],
+      "answer": "Większość szerokich rozstawów da się zagrać łatwiejszym palcowaniem. Spróbuj przesunąć dłoń między nutami, zagrać tę samą nutę na innej strunie albo innym palcem. Gracze z dłońmi każdej wielkości wybierają palcowania, które im pasują. Jeśli boli, przerwij i skonsultuj się ze specjalistą."
+    },
+    "fretting.lightHands": {
+      "asks": ["czy palce mają być blisko strun", "palce odlatują od gryfu", "jak trzymać palce blisko strun", "wysoko unoszę palce", "jak nie odrywać palców od strun", "jak zmniejszyć ruch palców lewej ręki", "palce wiszą nad gryfem", "jak utrzymać palce nisko nad progami", "za duży ruch palców"],
+      "answer": "Palce, które odrywają się daleko od struny, mają dalszą drogę z powrotem, a to kosztuje czas i dokładność. Ćwicz wolną frazę i patrz na palce, których nie używasz: niech wiszą tuż nad strunami. Z początku jest to niewygodne, a potem palce mają mniejszy dystans do przebycia."
+    },
+    "fretting.shifts": {
+      "asks": ["jak przesuwać się po gryfie", "jak zmieniać pozycje", "moje zmiany pozycji są niedokładne", "jak skoczyć na inny próg", "przesunięcia po gryfie", "jak trafić w próg po przesunięciu ręki", "jak zmieniać pozycję bez patrzenia", "skoki po gryfie dokładność", "zmiana pozycji dłoni"],
+      "answer": "Ćwicz przesunięcie jako osobny ruch: ostatnia nuta przed nim i pierwsza po nim. Patrz na docelowy próg, zanim ruszysz, trzymaj kciuk luźno, żeby dłoń mogła się ślizgać, i zwolnij nacisk w trakcie ruchu. Najpierw wolno i dokładnie; szybkość przesunięcia przyjdzie później."
+    },
+    "technique.legato": {
+      "asks": ["jak grać legato", "jak zrobić głośniejsze hammer-on i pull-off", "moje pull-offy są ciche", "jak grać hammer-on", "legato na gitarze", "jak grać pull-offy", "hammery i pulloffy", "jak zagrać legato głośniej", "jak ćwiczyć legato lewą ręką", "nuty legato są ciche"],
+      "answer": "Nuty legato wydobywa sama ręka na gryfie. Przy hammer-on opuść palec szybko i pewnie tuż za progiem; przy pull-off pociągnij strunę lekko w bok, gdy palec odchodzi, żeby palec ją szarpnął, a nie tylko się uniósł. Dąż do tego, by każda nuta dorównywała głośnością tej zagranej kostką."
+    },
+    "technique.bends": {
+      "asks": ["jak robić podciągnięcia", "jak daleko podciągać strunę", "moje podciągnięcia brzmią fałszywie", "jak trafić w dźwięk przy podciągnięciu", "bend na gitarze", "jak robić bendy", "jak podciągnąć strunę czysto", "podciąganie strun palcem", "bendy brzmią nieczysto", "jak sięgnąć właściwej wysokości przy bendzie"],
+      "answer": "Podciągnięcie ma sięgać dokładnie nuty docelowej. Zagraj najpierw docelową nutę na progu, żeby jej wysokość była w uchu, i podciągaj, aż podciągnięta nuta jej dorówna. Podeprzyj palec podciągający palcami za nim i obracaj dłonią, zamiast pchać samym palcem."
+    },
+    "technique.vibrato": {
+      "asks": ["jak robić wibrato", "jak poprawić wibrato", "co to jest wibrato", "jak szybkie ma być wibrato", "wibrato na gitarze", "jak zrobić ładne wibrato", "jak ćwiczyć wibrato", "wibracja dzwieku na gitarze", "jak wibrować nutę"],
+      "answer": "Wibrato to małe, regularne podciągnięcie i puszczenie nuty. Utrzymuj ruch równy, o stałej szybkości i szerokości, i niech pochodzi z kołysania dłoni, a nie z samego palca. Ćwicz je wolno do klika, potem niech jego szybkość i szerokość ułożą się tak, jak pasuje do frazy."
+    },
+    "technique.slides": {
+      "asks": ["jak grać slajdy", "jak ślizgać się między nutami", "moje slajdy tracą głośność", "slajd na gitarze", "jak grać slide między nutami", "jak zrobić ślizg palcem po strunie", "jak grać ślizgi", "glissando na gitarze", "jak się ślizgać na gryfie"],
+      "answer": "Utrzymuj stały nacisk na strunie przez cały ślizg, żeby dźwięk nie zanikał, i zatrzymaj się dokładnie na docelowym progu. Kostką uderz tylko pierwszą nutę. Ćwicz lądowanie na celu czysto i w czasie, zanim dodasz szybkość."
+    },
+    "technique.cleanPlaying": {
+      "asks": ["jak grać czyściej", "moja gra brzmi niechlujnie", "jak uzyskać czystszy dźwięk", "jak grać dokładniej", "czysta gra", "jak grać precyzyjniej", "gram brudno", "jak pozbyć się brudnych dźwięków", "jak poprawić czystość gry"],
+      "answer": "Czysta gra bierze się z trzech rzeczy działających razem: palec jest na miejscu, zanim kostka uderzy, struny, na których nie grasz, są ciche, a rytm jest równy. Zwolnij, aż wszystkie trzy dzieją się za każdym razem, potem podnoś tempo stopniowo. Odsłuch nagrania pokazuje, skąd bierze się szum."
+    },
+    "technique.syncHands": {
+      "asks": ["moje ręce nie są zgrane", "jak skoordynować obie ręce", "prawa i lewa ręka nie pasują do siebie", "jak zsynchronizować ręce", "synchronizacja rąk w grze", "koordynacja rąk na gitarze", "ręce rozjeżdżają się w tempie", "jak zgrać kostkę z palcami", "jak poprawić koordynację rąk"],
+      "answer": "Ręce niezgrane zwykle znaczą, że palec ręki na gryfie ląduje po uderzeniu kostki. Nuta powinna być już złapana, gdy kostka dochodzi do struny. Wolne, równe ćwiczenie z klikiem uczy obie ręce tego samego czasu."
+    },
+    "speed.build": {
+      "asks": ["jak grać szybciej", "jak zbudować szybkość na gitarze", "jak przyspieszyć grę", "jak zwiększyć szybkość gry", "szybkosc gry na gitarze", "jak nauczyć się szybko grać", "jak rozwinąć prędkość palców", "szybkie granie jak zacząć", "jak podkręcić tempo gry"],
+      "answer": "Szybkość to kontrola w wyższym tempie, więc buduje się ją z czystej, swobodnej gry w tempie, które ogarniasz, i podnoszenia go małymi krokami. Ruchy trzymaj małe. Gdy krok wyżej robi się spięty albo brudny, wróć trochę niżej. Rozbieg podnosi tempo krokami za ciebie."
+    },
+    "speed.bursts": {
+      "asks": ["co to są serie szybkich nut", "jak przełamać barierę szybkości", "czy ćwiczyć szybciej, niż umiem grać", "jak krótkie serie pomagają w szybkości", "ćwiczenie seriami", "krótkie szybkie wstawki w ćwiczeniu", "jak złamać limit szybkości", "metoda burst na szybkość", "czy grać szybciej niż potrafię"],
+      "answer": "Zagraj krótką grupę nut, tylko kilka, odrobinę szybciej, niż fragment da się zagrać czysto, potem przerwij i rozluźnij się. Każdą serię trzymaj czystą; jeśli robi się spięta albo brudna, zwolnij. Łącz serie w dłuższe przebiegi tylko dopóki nuty zostają czyste."
+    },
+    "speed.tension": {
+      "asks": ["spinam się, kiedy gram szybko", "jak być rozluźnionym przy szybkiej grze", "ręka mi się spina, gdy gram szybciej", "napięcie przy szybkim graniu", "jak się rozluźnić podczas szybkiej gry", "spięta ręka w szybkich partiach", "jak nie spinać się w grze", "rozluźnienie przy szybkim tempie", "sztywnieję przy szybkich fragmentach"],
+      "answer": "Napięcie często ogranicza szybkość bardziej niż palce. Ćwicz tuż poniżej tempa, w którym gra przestaje być łatwa, z lekkim chwytem kostki i małymi, miękkimi ruchami. Jeśli boli, a nie tylko się spina, przerwij i skonsultuj się ze specjalistą."
+    },
+    "songs.learn": {
+      "asks": ["jak nauczyć się nowego utworu", "jak najlepiej uczyć się piosenki", "jak podejść do nauki piosenki", "jak zacząć uczyć się piosenki", "jak szybko nauczyć się piosenki", "jak opanować cały utwór", "nauka nowej piosenki krok po kroku", "jak ćwiczyć nowy kawałek", "jak rozłożyć utwór na części"],
+      "answer": "Posłuchaj utworu kilka razy, zanim zaczniesz grać, żeby wiedzieć, jak idzie. Potem podziel go na części, ucz się ich po kolei i wolno, a łącz je dopiero wtedy, gdy każda działa sama. Utwory pozwalają zapętlić odcinek i zagrać go wolniej."
+    },
+    "songs.memorise": {
+      "asks": ["jak zapamiętać piosenkę", "ciągle zapominam piosenki", "jak zapamiętać, co grać", "jak nauczyć się piosenki na pamięć", "jak grać z pamięci", "zapominam co dalej w utworze", "jak zapamiętać kolejność części", "pamięć muzyczna do utworów", "jak grać bez patrzenia w nuty"],
+      "answer": "Najpierw naucz się kształtu utworu: jego części, ich kolejności i tego, ile razy każda się powtarza. Potem zapamiętuj jedną część naraz i sprawdzaj się, grając ją bez patrzenia. Zagranie jej z pamięci następnego dnia, zanim zajrzysz, pokazuje, co naprawdę zostało."
+    },
+    "songs.sections": {
+      "asks": ["jak połączyć części piosenki", "umiem grać części, ale nie całość", "przejścia w piosenkach są trudne", "łączenie fragmentów utworu", "jak łączyć zwrotkę z refrenem", "nie potrafię zagrać całej piosenki", "jak ćwiczyć przejścia między częściami", "zwrotka i refren przejście", "jak przejść płynnie z jednej części do drugiej"],
+      "answer": "Połączenia to osobna umiejętność. Ćwicz ostatni takt jednej części przechodzący w pierwszy takt następnej, jako małe ćwiczenie, aż przejście będzie łatwe. Gracze często uczą się każdej części, a nigdy przejść między nimi, a właśnie tam utwory się rozpadają."
+    },
+    "songs.byEar": {
+      "asks": ["jak uczyć się piosenek ze słuchu", "jak wyłapać piosenkę bez tabulatury", "jak wyłapać nuty z nagrania", "granie ze słuchu", "jak wyłapywać dźwięki ze słuchu", "jak rozpracować utwór bez nut", "jak wyciągać piosenki ze słuchu", "jak ściągnąć riff z płyty", "jak znaleźć nuty do piosenki"],
+      "answer": "Zacznij od czegoś krótkiego i prostego, na przykład riffu albo linii basu. Zaśpiewaj pierwsze nuty, potem znajdź je na jednej strunie metodą prób, słuchając, czy wyżej, czy niżej. Pracuj po kilka nut naraz. Z początku idzie wolno, z praktyką coraz szybciej."
+    },
+    "songs.keepGoing": {
+      "asks": ["czy przerywać, kiedy zrobię błąd", "jak grać dalej po błędzie", "zawsze przerywam, gdy się pomylę", "co robić po pomyłce w grze", "czy grać dalej po wpadce", "jak się nie zatrzymywać w trakcie utworu", "zatrzymuję się po każdej pomyłce", "jak nie przerywać grania przy błędzie", "wpadka w trakcie utworu"],
+      "answer": "Gdy ćwiczysz trudne miejsce, zatrzymaj się i popraw je. Gdy grasz utwór w całości, graj dalej: złap następne uderzenie i jedź dalej, jak na scenie. Obie rzeczy to umiejętności, a drugą ćwiczy się, postanawiając wcześniej, że się nie zatrzymasz."
+    },
+    "ear.train": {
+      "asks": ["jak ćwiczyć słuch", "jak poprawić słuch muzyczny", "jak lepiej słyszeć muzykę", "co to jest trening słuchu", "jak wyrobić słuch", "ćwiczenia słuchowe dla gitarzysty", "trening słuchu muzycznego", "jak rozwinąć słuch do muzyki", "słuch muzyczny od zera"],
+      "answer": "Trening słuchu to łączenie tego, co słyszysz, z tym, co grasz. Śpiewaj to, co grasz, graj to, co śpiewasz, i próbuj znajdować na instrumencie krótkie melodie ze znanych utworów. Tu lepiej działa mało i często niż długie sesje."
+    },
+    "ear.intervals": {
+      "asks": ["czym są interwały", "jak nauczyć się słyszeć interwały", "jak rozpoznawać interwały ze słuchu", "interwały słuchowe", "jak rozpoznać kwintę i oktawę", "jak zapamiętać brzmienie interwałów", "nauka interwałów", "rozpoznawanie interwałów na słuch", "odległość między dźwiękami"],
+      "answer": "Interwał to odległość między dwiema nutami. Powiąż każdy z początkiem dobrze znanej piosenki, potem graj pary nut i nazywaj interwał, zanim sprawdzisz. Naucz się najpierw kilku częstych, takich jak oktawa i kwinta, zanim wezmiesz pozostałe."
+    },
+    "ear.sing": {
+      "asks": ["czy śpiewać to, co gram", "po co śpiewać przy ćwiczeniu gitary", "czy śpiewanie pomaga w graniu", "czy warto nucić podczas grania", "śpiewanie fraz przed zagraniem", "nucenie melodii przy ćwiczeniu", "po co śpiewać frazę przed graniem", "śpiew a gra na instrumencie"],
+      "answer": "Zaśpiewanie frazy, choćby cicho i fałszywie, pokazuje, czy słyszysz ją w głowie. Frazę, którą umiesz zaśpiewać, można nauczyć się zagrać i zapamiętać. Spróbuj zaśpiewać linię, zanim ją zagrasz; gra często wychodzi wtedy bardziej muzykalnie."
+    },
+    "reading.tab": {
+      "asks": ["jak czytać tabulaturę", "jak działa tabulatura", "co znaczą cyfry w tabulaturze", "jak czytac tabulature gitarowa", "tabulatura dla początkujących", "co znaczą liczby w tabach", "jak czytać taby", "jak odczytać tabulaturę gitarową", "tab zapis na gitarę", "jak zrozumieć tabulaturę"],
+      "answer": "Tabulatura rysuje struny jako linie, z najniżej brzmiącą struną na dole, a każda liczba mówi, na którym progu grać na tej strunie. Liczby ułożone jedna nad drugą gra się razem. Tabulatura często pomija rytm, więc słuchaj nagrania, żeby wiedzieć, jak długo trwa każda nuta."
+    },
+    "reading.rhythm": {
+      "asks": ["jak czytać rytm", "jak czytać zapis rytmiczny", "jak nauczyć się wartości nut", "czym są ćwierćnuty i ósemki", "wartości rytmiczne nut", "jak odczytać rytm z nut", "ile trwa ósemka", "jak czytać nuty rytmicznie", "nauka rytmiki dla gitarzysty", "rytm w zapisie nutowym"],
+      "answer": "Ucz się wartości nut jako części uderzenia: w większości muzyki ćwierćnuta trwa jedno uderzenie, ósemka pół, szesnastka ćwierć. Klaskaj i licz krótkie rytmy na głos, zanim je zagrasz. Czytanie po trochu każdego dnia działa lepiej niż uczenie się wszystkich symboli naraz."
+    },
+    "reading.neck": {
+      "asks": ["jak nauczyć się nut na gryfie", "jak poznać gryf", "jak zapamiętać gryf", "nuty na gryfie gitary", "jak zapamiętać nazwy dźwięków na gryfie", "gdzie na gryfie jest nuta", "nauka gryfu na pamięć", "jak znaleźć nutę na gitarze", "poznawanie progów i nut"],
+      "answer": "Ucz się jednej struny naraz, zaczynając od najniższej struny albo dwóch, bo tam często leżą prymy. Mów nazwę każdej nuty, gdy ją grasz, i używaj kształtów oktawowych, żeby znaleźć tę samą nutę na innych strunach. Kilka minut dziennie wystarczy."
+    },
+    "jam.backingTrack": {
+      "asks": ["jak ćwiczyć z podkładem", "jak używać podkładów", "czy warto grać do podkładów", "granie do podkładu muzycznego", "jak grać do backing tracka", "ćwiczenie z podkładem perkusyjnym", "jak grać do nagrania", "podkład do ćwiczenia gry", "jak grać na podkładach"],
+      "answer": "Podkład pozwala ćwiczyć grę z zespołem: trzymanie czasu, wpasowanie się i słuchanie. Zacznij od wolnego, prostego podkładu i niewielkiego zestawu nut, i skup się na graniu razem z nim, a nie na tym, co grasz. Jam to zespół, który gra formę, a ty grasz nad nią."
+    },
+    "jam.listen": {
+      "asks": ["jak lepiej grać z innymi muzykami", "jak słuchać podczas grania", "jak zgrać się z zespołem", "granie w zespole", "jak grać razem z kapelą", "jak się wpasować w zespół", "jak słuchać innych podczas jamu", "jak grać z kimś na żywo", "jak grać z ludźmi"],
+      "answer": "Słuchaj więcej, niż grasz. Wybierz jeden instrument, często perkusję, i graj z nim, a nie nad nim. Granie mniejszej liczby nut zostawia miejsce, żeby słyszeć innych, a to zwykle sprawia, że zespół brzmi razem."
+    },
+    "jam.improvise": {
+      "asks": ["jak zacząć improwizować", "jak improwizować solo", "jak wymyślać własne frazy", "co grać podczas improwizacji", "improwizacja dla początkujących", "jak improwizować na gitarze", "jak grać z głowy", "co grać na jamie jak nie wiem", "jak tworzyć frazy na bieżąco"],
+      "answer": "Zacznij od bardzo niewielu nut, na przykład trzech z gamy, którą znasz, i wymyślaj z nich krótkie frazy do podkładu. Zostawiaj przestrzeń między frazami i powtarzaj pomysły, które ci się podobają. Dobry rytm na kilku nutach brzmi lepiej niż wiele nut bez kształtu."
+    },
+    "jam.soloStart": {
+      "asks": ["jak nauczyć się solówek", "jakiej gamy uczyć się najpierw do solówek", "jak zacząć grać na gitarze prowadzącej", "pierwsza solówka", "jak zacząć grać solówki", "od jakiej skali zacząć solo", "pentatonika na początek", "jak grać solo na gitarze", "gitara prowadząca jak zacząć"],
+      "answer": "Pentatonika molowa to miejsce, od którego zaczyna większość graczy, bo pasuje do wielu utworów rockowych i bluesowych. Naucz się dobrze jednej pozycji, potem ćwicz z niej krótkie frazy do podkładu. Krótkie, dobrze ukształtowane frazy mówią więcej niż szybkie przebiegi."
+    },
+    "jam.mistakes": {
+      "asks": ["co robić, gdy się pomylę na jamie", "jak wrócić po błędzie grając z innymi", "panikuję, gdy zagram złą nutę", "pomyłka podczas grania w zespole", "zgubiłem się w zespole co robić", "jak wrócić do utworu po zgubieniu się", "zła nuta przy zespole", "jak nie panikować po wpadce na jamie", "jak się odnaleźć w utworze gdy się zgubię"],
+      "answer": "Trzymaj czas, cokolwiek dzieje się z nutami. Słuchacze zauważają zatrzymanie dużo bardziej niż złą nutę. Jeśli się zgubisz, graj mniej albo zrób pauzę, aż usłyszysz początek części, i wtedy wróć."
+    },
+    "bass.plucking": {
+      "asks": ["jak szarpać bas", "jak grać dwoma palcami na basie", "jak naprzemiennie palcować na basie", "jak uzyskać równy dźwięk na basie", "technika palców na basie", "jak grać palcami na basie", "palec wskazujący i środkowy na basie", "jak grać równo na basie dwoma palcami", "szarpanie strun basu", "jak wyrównać palce na basie"],
+      "answer": "Naprzemiennie używaj palca wskazującego i środkowego, szarpiąc w poprzek struny i pozwalając palcowi spocząć na następnej strunie niżej. Dąż do tego, by oba palce brzmiały równie głośno i wchodziły równie równo w czasie. Ćwicz wolno na jednej strunie z klikiem, zanim zaczniesz przechodzić między strunami."
+    },
+    "bass.muting": {
+      "asks": ["jak tłumić na basie", "jak zatrzymać dzwonienie strun basu", "mój bas brzmi mętnie", "jak uciszyć puste struny na basie", "tłumienie na basie", "jak wyciszać struny w basie", "brzmienie basu jest brudne", "dzwonią niegrane struny na basie", "jak grać czysto na basie"],
+      "answer": "Bas dźwięczy długo, więc tłumienie liczy się jeszcze bardziej niż na gitarze. Ręka szarpiąca może oprzeć kciuk albo wolne palce na niższych strunach, a ręka na gryfie może zwolnić nacisk, żeby zatrzymać nutę, i przykryć struny powyżej. Czysta partia basu często sprawia, że zespół brzmi zwarcie."
+    },
+    "bass.drums": {
+      "asks": ["jak zgrać się z perkusją", "jak bas powinien grać z perkusją", "jak grać zwarcie z perkusistą", "bas i stopa perkusji", "jak zgrać bas ze stopą", "jak się zgrać z perkusistą", "sekcja rytmiczna bas i perkusja", "jak grać razem z bębnami", "jak trzymać się stopy perkusji"],
+      "answer": "Słuchaj stopy i graj razem z nią: nuty, które lądują z nią, sprawiają, że groove jest solidny. Zwracaj uwagę na hi-hat, żeby wyczuć podziały. Ćwicz z pętlą perkusji albo z zespołem i słuchaj chwili, gdy bas i stopa brzmią jak jedno."
+    },
+    "bass.rootNotes": {
+      "asks": ["co grać na basie", "jak zrobić linię basową", "jakie nuty gra bas", "jak napisać prostą linię basu", "linia basowa dla początkujących", "co grać na basie do akordów", "jak grać prymy na basie", "jak wymyślić partię basu", "jak zacząć grać na basie"],
+      "answer": "Zacznij od prymy każdego akordu, granej równym rytmem razem z perkusją. Gdy to jest solidne, dodaj nutę prowadzącą do następnego akordu albo oktawę. Prosta linia, która trzyma groove, to główne zadanie basu, a wiele świetnych partii basu to głównie prymy."
+    },
+    "bass.noteLength": {
+      "asks": ["jak długie mają być nuty na basie", "czy nuty basu mają być krótkie czy długie", "jak kontrolować długość nuty na basie", "długość dźwięku na basie", "jak skracać nuty na basie", "jak kończyć nuty na basie", "staccato czy legato na basie", "krótkie i długie dźwięki w basie", "jak zagrać zwartą linię basu"],
+      "answer": "To, gdzie nuta się kończy, liczy się tak samo, jak to, gdzie się zaczyna. Krótkie nuty robią groove zwartym i mocnym; długie robią go gładkim. Ćwicz tę samą linię na oba sposoby i kończ każdą nutę świadomie ręką na gryfie albo palcem ręki szarpiącej."
+    },
+    "bass.pick": {
+      "asks": ["czy grać na basie kostką", "palce czy kostka na basie", "czy to źle grać na basie kostką", "bas kostką", "czy basista może grać kostką", "kostka albo palce na basie", "kostka na basie brzmienie", "czy warto grać kostką na basie"],
+      "answer": "Oba sposoby to poprawna technika i wiele stylów używa jednego lub drugiego. Kostka daje ostrzejszy atak, palce bardziej okrągły. Wybieraj brzmienie, którego chce muzyka, i ćwicz też drugi sposób, gdy jest czas. Praca nad rytmem jest taka sama w obu przypadkach."
+    },
+    "mind.nerves": {
+      "asks": ["jak radzić sobie ze stresem przy graniu dla ludzi", "denerwuję się grając przy innych", "jak pokonać tremę", "trema przed występem", "jak grać na scenie bez stresu", "jak opanować stres przed koncertem", "boję się grać przy ludziach", "trema przy graniu publicznie", "jak grać przed publicznością"],
+      "answer": "Trema jest normalna i zwykle słabnie z doświadczeniem. Zagraj najpierw dla jednego życzliwego słuchacza, zanim zagrasz dla grupy, i przygotuj utwory z dużym zapasem ponad to, co konieczne, żeby wytrzymały, gdy trema zabierze trochę uwagi. Pomaga też postanowienie z góry, że grasz dalej, cokolwiek się stanie."
+    },
+    "mind.motivation": {
+      "asks": ["jak utrzymać motywację do ćwiczenia", "nie chce mi się ćwiczyć", "jak ćwiczyć dalej, gdy robi się nudno", "brak motywacji do gry", "jak zmusić się do ćwiczenia", "jak nie stracić chęci do gry", "nudzi mi się ćwiczenie", "słomiany zapał w ćwiczeniu", "jak zmotywować się do gitary"],
+      "answer": "Spraw, żeby łatwo było zacząć: stała pora, instrument wyjęty z futerału, małe pierwsze zadanie. W każdej sesji uwzględnij coś, co lubisz grać. Małe cele do osiągnięcia w tydzień napędzają lepiej niż jeden wielki cel w oddali."
+    },
+    "mind.tired": {
+      "asks": ["ręka mi się męczy podczas grania", "jak długo grać przed przerwą", "palce szybko mi się męczą", "zmęczona ręka przy grze", "jak często robić przerwy w ćwiczeniu", "męczę się szybko podczas grania", "zmęczenie podczas ćwiczenia", "po jakim czasie zrobić przerwę"],
+      "answer": "Zmęczenie często bierze się z większego wysiłku, niż gra wymaga, więc pomaga lżejszy chwyt kostki i lżejszy nacisk palców. Krótkie odcinki ćwiczenia z przerwami między nimi utrzymują uwagę. Jeśli boli, a nie tylko męczy, przerwij i skonsultuj się ze specjalistą."
+    },
+    "mind.comparing": {
+      "asks": ["inni grają dużo lepiej ode mnie", "czuję, że nie jestem wystarczająco dobry", "jak przestać porównywać się z innymi", "porównywanie się z innymi muzykami", "jak nie zazdrościć innym gitarzystom", "czuję się gorszy od innych gitarzystów", "inni szybciej się uczą", "jak nie porównywać swojej gry z innymi", "brak wiary w swoje granie"],
+      "answer": "Każdy gracz, którego podziwiasz, ćwiczył latami, a ty słyszysz efekt, nie pracę. Porównuj dzisiejszą grę z grą sprzed miesiąca. Postęp na instrumencie jest wolny i nierówny, a sumuje się bardziej, niż czuć to z dnia na dzień."
+    },
+    "mind.talent": {
+      "asks": ["czy potrzebny jest talent do gry na gitarze", "czy jestem za stary, żeby nauczyć się gitary", "czy każdy może nauczyć się grać", "talent do muzyki", "czy trzeba mieć dryg do muzyki", "czy da się nauczyć gry bez talentu", "jestem za stary na gitarę", "czy w każdym wieku można zacząć grać", "czy talent jest ważny w muzyce"],
+      "answer": "Dobrej gry uczy się przez regularne, skupione ćwiczenie; nie jest zarezerwowana dla ludzi z darem. Ludzie uczą się instrumentów w każdym wieku. Najważniejsze jest ćwiczyć systematycznie przez długi czas."
+    }
+  }
+}

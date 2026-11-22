@@ -107,7 +107,8 @@ export function sourceAnswer(source: BlockSource, world: SourceWorld, cites?: Ta
     case "app":
       return about("app");
     case "general":
-      return about("general");
+      // An authored entry (leg adv2) is never said to be the model's words.
+      return source.authored ? { kind: "turn", body: { shape: null, line: line("ask.source.authored"), source: APP } } : about("general");
   }
 }
 

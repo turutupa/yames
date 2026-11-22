@@ -48,6 +48,7 @@
     },
     "card": {
       "chips": "O twoim ostatnim podejściu:",
+      "advice": "{{text}}",
       "chip": {
         "where": "Gdzie się zachwiało?",
         "lean": "Czy byłem za wcześnie, czy za późno?",
@@ -381,6 +382,7 @@
       "path": "Ze ścieżki: własne słowa ścieżki, zacytowane tak, jak są.",
       "app": "Wyliczone przez aplikację: policzone według jej własnych reguł, nie napisane przez model.",
       "general": "Ogólna rada: napisana przez model na tym komputerze o graniu w ogóle, nie z twojej gry.",
+      "authored": "Ogólna rada: napisana na potrzeby aplikacji przez jej twórców o graniu w ogóle, nie przez model i nie z twojej gry.",
       "take": "Podejście {{take}}, tak jak podał jego wynik: {{text}}",
       "takeGone": "Wynik podejścia {{take}} nie jest już tym na ekranie, więc nie mogę go tu otworzyć.",
       "step": "Krok {{step}}, {{title}}, słowami ścieżki:",

@@ -9,7 +9,10 @@
  * 2. **cards** (English): c2b1b's `typedCardAnswerer`;
  * 3. **help** (English): an entry of the help set (`helpMatch.ts`);
  * 4. **search** (every language): the nearest passage of the player's Paths
- *    (`answerSearchFor`, c2ca), quoted byte for byte with its Step.
+ *    (`answerSearchFor`, c2ca), quoted byte for byte with its Step;
+ * 5. **advice** (dark, leg adv2): an authored general-advice entry
+ *    (`advice/lookup.ts`), only while `adviceOffered()` and in a calibrated
+ *    language; with the switch off it answers nothing and loads nothing.
  *
  * Each is synchronous and writes its own turns (the player's first) before it
  * returns, as the slot requires; none writes anything when it does not answer.
@@ -20,17 +23,20 @@ import type { FactCard } from "../../coach/ask/cards";
 import { helpCard, helpKey, TUNING_KEY } from "../../coach/ask/help";
 import { asksAboutTuning, matchHelp } from "../../coach/ask/helpMatch";
 import { answerSearchFor, type SearchAnswer } from "../../coach/ask/search";
+import { adviceFor, type AdviceAnswer } from "../../coach/ask/advice/lookup";
+import { adviceCheck, advicePlan } from "../../coach/ask/advice/relevance";
+import { adviceOffered } from "../../coach/ask/advice/advice";
 import type { CoachContext } from "../../coach/context";
 import type { PathDoc } from "../../paths/format";
 import { variantIndexOf } from "../../session/take";
 import { line } from "../../coach/tools/types";
 import { typedCardAnswerer } from "./askCards";
-import { modelTurnWanted } from "./askModelTurn";
+import { answerAdviceChecked, modelTurnWanted, relevanceWanted } from "./askModelTurn";
 import { appendAskTurn, askTurnId } from "./askStore";
 import { askToolContext, askToolHost } from "./askTools";
 
 /** Which engine answered a typed sentence (for the table test and the log). */
-export type TypedEngine = "tuning" | "card" | "help" | "search";
+export type TypedEngine = "tuning" | "card" | "help" | "search" | "advice";
 
 export function isEnglish(language: string): boolean {
   return language === "en" || language.startsWith("en-");
@@ -102,6 +108,55 @@ export function answerSearch(text: string, language: string): boolean {
   return true;
 }
 
+/**
+ * An authored general-advice entry as Ask's card (leg adv2): the entry's words
+ * quoted, labelled "General advice · not from your playing", its source
+ * `authored` so a press on the label says we wrote it, never a model. Its
+ * title, the question the entry answers, is the card's heading (adv8), so a
+ * near match reads as the answer to another question.
+ */
+export function adviceCard(answer: string, title?: string): FactCard {
+  const card: FactCard = { shape: "help", lines: [line("ask.card.advice", { text: answer })], source: { kind: "general", authored: true } };
+  return title && title.trim() !== "" ? { ...card, title: line("ask.card.advice", { text: title.trim() }) } : card;
+}
+
+/** The entry the lookup found and its card. */
+export type FoundAdvice = { entry: AdviceAnswer; card: FactCard };
+
+/** The authored entry for `text` and its card; null for none (the switch off, an uncalibrated language, below the floor). */
+export function findAdviceEntry(text: string, language: string): FoundAdvice | null {
+  const entry = adviceFor(text, language);
+  return entry ? { entry, card: adviceCard(entry.answer, entry.title) } : null;
+}
+
+/** The authored entry for `text` as Ask's card; null for none (the switch off, an uncalibrated language, below the floor). */
+export function findAdvice(text: string, language: string): FactCard | null {
+  return findAdviceEntry(text, language)?.card ?? null;
+}
+
+/**
+ * 5. An authored general-advice entry (dark: `adviceOffered()`), after search
+ * and before the honest line. Leg adv9b (`ADVICE_CHECK`): where a model could
+ * check it, the entry is shown only on the model's yes (`answerAdviceChecked`,
+ * which answers the turn either way); under "required" with no model the
+ * chain goes on to the honest line.
+ */
+export function answerAdvice(text: string, language: string): boolean {
+  // The switch first, by itself: `adviceFor` would say no anyway, but this lets the build drop the
+  // relevance check's prompt (its example headings and questions) with the switch off.
+  if (!adviceOffered()) return false;
+  const found = findAdviceEntry(text, language);
+  if (!found) return false;
+  const plan = advicePlan(adviceCheck(), relevanceWanted(language));
+  if (plan === "nothing") return false;
+  if (plan === "check") {
+    answerAdviceChecked(text, language, found);
+    return true;
+  }
+  write(text, found.card);
+  return true;
+}
+
 /** The engines, in order. Each answers (true, its turns written) or passes. */
 function engines(language: () => string): ReadonlyArray<[TypedEngine, (text: string) => boolean]> {
   const cards = typedCardAnswerer(language);
@@ -112,6 +167,8 @@ function engines(language: () => string): ReadonlyArray<[TypedEngine, (text: str
     // Where the model chooses for this language, a passage ends the turn only when the model says
     // none (NEXT-LEGS-s7 c3c; c3da section 5 (d)): the model's turn searches itself, after the router.
     ["search", (text) => !modelTurnWanted(language()) && answerSearch(text, language())],
+    // Dark (leg adv2, `ADVICE_OFFERED`): with the switch off `answerAdvice` answers nothing and reads nothing.
+    ["advice", (text) => !modelTurnWanted(language()) && answerAdvice(text, language())],
   ];
 }
 

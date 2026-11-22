@@ -40,15 +40,31 @@ import {
   PROSE_MIN_MS,
   proseEnabled,
   proseLang,
+  proseOffered,
   proseRequest,
   proseUsesModel,
   type GateCaps,
   type ModelChoice,
 } from "../../coach/ask/model";
+import { routerLangOn } from "../../coach/ask/routerModel";
 import { namedFacts, type NamedFacts } from "../../coach/ask/choicePrompt";
 import { commandTableFor } from "../../coach/ask/commandTable";
 import { asksAboutPain } from "../../coach/proseGuard";
-import { findSearch } from "./askAnswerers";
+import { findAdviceEntry, findSearch, isEnglish, type FoundAdvice } from "./askAnswerers";
+import { adviceAnswers } from "../../coach/ask/advice/lookup";
+import {
+  adviceCheck,
+  advicePlan,
+  RELEVANCE_CAPS_BACKSTOP_MS,
+  RELEVANCE_DEADLINE_MS,
+  RELEVANCE_MIN_MS,
+  relevanceMay,
+  relevanceOff,
+  relevanceRequest,
+  type AdviceCheck,
+} from "../../coach/ask/advice/relevance";
+import { askRelevance } from "../../coach/ask/advice/relevanceCall";
+import { askNothingKey } from "./askEmpty";
 import type { CoachToolHost } from "../../coach/tools/host";
 import { getCoachModelSnapshot } from "../../hooks/coachLoader";
 import { getCoachCapabilities } from "../../ipc";
@@ -63,6 +79,8 @@ type Live = {
   generationId: number | null;
   workingId: string | null;
   off: Array<() => void>;
+  /** What the working line becomes when the turn is stopped; null: it goes (leg adv9b: the check's honest line). */
+  onStop: ((id: string) => AskTurn) | null;
 };
 
 let live: Live | null = null;
@@ -71,7 +89,32 @@ let tokens = 0;
 /** Whether a typed line that nothing else answered goes to the model's turn: on for this language and tier. */
 export function modelTurnWanted(language: string): boolean {
   if (IS_MOBILE) return false;
-  return modelLangOn(getCoachModelSnapshot().choice, language);
+  const snap = getCoachModelSnapshot();
+  // The router chosen (leg c3d3bu): the stock choice then reads "off", so the
+  // router's own languages decide; `asksUseModel` still asks only a router that
+  // is resident, warm and of this app's catalogue. A router that will not answer
+  // (not on disk, failed, unloading) leaves the line to the rules, exactly as
+  // with Off: the search step and `sendAsk` run (review c3d3bu H1).
+  if (snap.router?.chosen) return routerLangOn(language) && routerTurnState(snap.router.state) !== null;
+  return modelLangOn(snap.choice, language);
+}
+
+/**
+ * The router's state as the model's turn reads it: "ready" asks it; "loading"
+ * (waiting, loading, warming) says the getting-ready line a stock model says;
+ * null for any other state (no model turn: the rules answer).
+ */
+function routerTurnState(state: string): "ready" | "loading" | null {
+  if (state === "ready") return "ready";
+  if (state === "waiting" || state === "loading" || state === "warming") return "loading";
+  return null;
+}
+
+/** The state that decides the turn: the router's while it is chosen (the stock state then reads "off"), else the stock choice's. */
+function turnModelState(): string {
+  const snap = getCoachModelSnapshot();
+  if (snap.router?.chosen) return routerTurnState(snap.router.state) ?? "off";
+  return snap.state;
 }
 
 /** Whether a model turn is in flight (tests, and the panel's Stop). */
@@ -89,7 +132,10 @@ export function stopModelTurn(): void {
   live = null;
   for (const off of was.off) off();
   if (was.generationId !== null) cancelChoice(was.generationId);
-  if (was.workingId !== null) settleAskTurn(was.workingId, "gone");
+  if (was.workingId !== null) settleAskTurn(was.workingId, was.onStop ? was.onStop(was.workingId) : "gone");
+  // An advice check stopped before its working line was added (its capabilities read, review adv9b
+  // L4): the question still gets its honest line.
+  else if (was.onStop) appendAskTurn(was.onStop(askTurnId()));
 }
 
 /**
@@ -121,7 +167,7 @@ export function answerWithModel(said: string, language: string): void {
   const found = findSearch(said, language);
   if (found) appendAskTurn({ id: askTurnId(), kind: "card", card: found.card });
   else appendAskTurn({ id: askTurnId(), kind: "app", text: i18n.t("ask.model.plain") });
-  const model = getCoachModelSnapshot().state;
+  const model = turnModelState();
   if (model === "loading" || model === "waiting") {
     // The fact, not a promise (review c3b2a L2): nothing asks again when it is ready.
     appendAskTurn({ id: askTurnId(), kind: "app", text: i18n.t("ask.reply.gettingReady") });
@@ -190,10 +236,116 @@ export function answerWithProse(said: string, language: string): void {
   })();
 }
 
+/**
+ * Whether a model could check an advice entry now, as far as the frontend
+ * knows without asking Rust (leg adv9b): a computer, English, a stock tier
+ * chosen and ready, no Take, count-in or jam take. The worker's capabilities
+ * (`relevanceMay`: a stock model resident, not the router, a GPU backend) are
+ * read when the check starts. A run whose checks proved too slow
+ * (`relevanceOff`, leg adv9c-c) asks no more.
+ */
+export function relevanceWanted(language: string): boolean {
+  if (IS_MOBILE || !isEnglish(language) || relevanceOff()) return false;
+  const snap = getCoachModelSnapshot();
+  if (snap.state !== "ready" || snap.choice === "off") return false;
+  return !askTakeGate() && !askTakeNow();
+}
+
+/**
+ * The line the chain ends on when nothing answered (`answerAsk`'s): the plain
+ * statement where a model is ready, else the line for where the player is.
+ */
+export function nothingLine(language: string): string {
+  const snap = getCoachModelSnapshot();
+  if (!IS_MOBILE && snap.state === "ready" && proseTurnWanted(language)) return i18n.t("ask.model.plain");
+  return i18n.t(
+    askNothingKey({
+      mobile: IS_MOBILE,
+      model: snap.state,
+      english: isEnglish(language),
+      canRunModel: !snap.rows.some((r) => r.why === "noLlm"),
+      prose: proseOffered(language),
+    }),
+  );
+}
+
+/**
+ * An advice entry the lookup found, checked by the loaded model before it is
+ * shown (leg adv9b, `ADVICE_CHECK`): the player's words and "Looking for more…
+ * Stop" at once; then the card on a yes, and the honest line on a no, a
+ * timeout, `noModel`, an error, an answer that is neither word, Stop, or a
+ * new question. With no model that may be asked after all (the router
+ * resident, a CPU build, nothing resident), `mode` decides: the card as it is
+ * (`when-model`) or the honest line (`required`).
+ *
+ * Leg adv9c-c: the capabilities are read first, inside a short backstop (L5),
+ * and the working line is added only when a check will be sent (L4); a
+ * language change mid-check stops the turn, and its honest line is the new
+ * language's, never the English card (L3).
+ */
+export function answerAdviceChecked(said: string, language: string, found: FoundAdvice, mode: AdviceCheck = adviceCheck()): void {
+  stopModelTurn();
+  appendAskTurn({ id: askTurnId(), kind: "user", text: said });
+  const turn = startTurn();
+  let lang = language;
+  const nothing = (id: string): AskTurn => ({ id, kind: "app", text: nothingLine(lang) });
+  // Stop or a new question, with or without the working line: the honest line (`stopModelTurn`).
+  turn.onStop = nothing;
+  const onLanguage = (next: string): void => {
+    if (live !== turn || next === lang) return;
+    lang = next;
+    stopModelTurn();
+  };
+  i18n.on("languageChanged", onLanguage);
+  turn.off.push(() => i18n.off("languageChanged", onLanguage));
+  const settle = (show: boolean): void => {
+    if (live !== turn) return;
+    live = null;
+    for (const off of turn.off) off();
+    const shown = (id: string): AskTurn => (show ? { id, kind: "card", card: found.card } : nothing(id));
+    if (turn.workingId !== null) settleAskTurn(turn.workingId, shown(turn.workingId));
+    else appendAskTurn(shown(askTurnId()));
+  };
+  void (async () => {
+    const caps = await capabilitiesWithin(RELEVANCE_CAPS_BACKSTOP_MS);
+    if (live !== turn) return;
+    const tier = getCoachModelSnapshot().choice;
+    if (!relevanceMay(caps, tier, isEnglish(lang), sounding(askToolHost())) || askTakeGate() || askTakeNow()) {
+      settle(advicePlan(mode, false) === "card");
+      return;
+    }
+    turn.workingId = askTurnId();
+    appendAskTurn({ id: turn.workingId, kind: "model" });
+    const request = relevanceRequest(said, found.entry, newChoiceId());
+    turn.generationId = request.generationId;
+    const { verdict } = await askRelevance(request);
+    settle(verdict === "yes");
+  })();
+}
+
+type Capabilities = Awaited<ReturnType<typeof getCoachCapabilities>>;
+
+/** The worker's capabilities, or null when the read fails or takes longer than `ms` (review adv9b L5). */
+async function capabilitiesWithin(ms: number): Promise<Capabilities | null> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      getCoachCapabilities().catch(() => null),
+      new Promise<null>((resolve) => {
+        timer = setTimeout(() => resolve(null), ms);
+      }),
+    ]);
+  } catch {
+    return null;
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
 /** A live turn, cancelled by a Take, a count-in or a jam take starting, panel open or not. */
 function startTurn(): Live {
   tokens += 1;
-  const turn: Live = { token: tokens, generationId: null, workingId: null, off: [] };
+  const turn: Live = { token: tokens, generationId: null, workingId: null, off: [], onStop: null };
   live = turn;
   turn.off.push(
     subscribeCoach((event) => {
@@ -317,6 +469,29 @@ async function choose(turn: Live, said: string, language: string, previous: stri
   const { choice } = await askModelChoice(request);
   // Superseded (another send, Stop, a Take, the panel gone): dropped. Its working line went with the cancel.
   if (live !== turn) return;
+  if (choice.kind === "advice" && adviceAnswers(language)) {
+    // Dark (leg adv2, `ADVICE_OFFERED`): the authored entry the same lookup finds on the player's own
+    // words, never the model's words and no prose call. No entry: the working line goes and the
+    // rule-made answer above it stands.
+    // Leg adv9b: the entry is checked by the model first (`ADVICE_CHECK`), with what is left of the
+    // turn's 8 s; anything but a yes, and the working line goes as it does for no entry.
+    const found = findAdviceEntry(said, language);
+    const plan = found ? advicePlan(adviceCheck(), relevanceMay(caps, tier, isEnglish(language), sounding(host))) : "nothing";
+    let show = plan === "card";
+    if (found && plan === "check") {
+      const left = Math.min(RELEVANCE_DEADLINE_MS, ASK_DEADLINE_MS - (Date.now() - started));
+      if (left >= RELEVANCE_MIN_MS && !askTakeGate() && !askTakeNow()) {
+        const request = relevanceRequest(said, found.entry, newChoiceId(), left);
+        turn.generationId = request.generationId;
+        show = (await askRelevance(request)).verdict === "yes";
+        if (live !== turn) return;
+      }
+    }
+    live = null;
+    for (const off of turn.off) off();
+    settleAskTurn(turn.workingId, found && show ? { id: turn.workingId, kind: "card", card: found.card } : "gone");
+    return;
+  }
   if (choice.kind === "advice") {
     // One choice and at most one prose call, inside the same 8 s (leg c3c). English only; the
     // working line stays through both, and its Stop stops whichever runs. With a model that may not

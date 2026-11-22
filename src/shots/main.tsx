@@ -21,10 +21,12 @@ import "../styles/fonts.css";
 import "../styles/global.css";
 import "../styles/session-narrative.css";
 import { installShotMock } from "./mockIpc";
+import { installRouterShot } from "./routerRow";
 import { shotById, SHOTS, SHOT_THEMES } from "./scenarios";
 import { RUNNABLE_PATH_IDS } from "../session/packs";
 import { CHOSEN_VARIANT } from "../containers/session/hooks/useSessionRun";
 import { stageDebug } from "../stage3d/controller";
+import { __setAdviceOfferedForTests } from "../coach/ask/advice/advice";
 
 declare global {
   interface Window {
@@ -88,6 +90,14 @@ if (lng) {
  */
 window.__SHOT_LOCALE__ = i18n.language;
 
+/*
+ * `?advice=1` — the authored general advice on (leg adv2), through the same
+ * test seam the unit tests use. `ADVICE_OFFERED` ships false and this page
+ * (shots.html, the screenshot harness) is not part of the app's build, so
+ * nothing a player runs can reach this line.
+ */
+if (params.get("advice") === "1") __setAdviceOfferedForTests(true);
+
 if (!params.get("manifest") && !shot) {
   window.__SHOT_ERROR__ = `unknown shot "${params.get("shot")}" (have: ${SHOTS.map((s) => s.id).join(", ")})`;
   throw new Error(window.__SHOT_ERROR__);
@@ -109,7 +119,11 @@ if (shot?.stage) {
     .catch((err) => {
       window.__SHOT_ERROR__ = String(err?.message ?? err);
     });
-} else if (shot) installShotMock(shot, theme);
+} else if (shot) {
+  installShotMock(shot, theme);
+  // c3d3bu: the router's row, offered through the seam only in its own scenes.
+  if (shot.coachRouter) installRouterShot(shot.coachRouter);
+}
 
 /**
  * Press something until it has done what it was meant to do.

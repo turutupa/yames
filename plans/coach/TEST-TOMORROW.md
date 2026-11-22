@@ -1,5 +1,73 @@
 # Test this build (Sunday 2026-11-22)
 
+## Since the 07:15 build (2026-11-22, 13:10)
+
+Your answers of 11:00 are built. **One thing you can see has changed (the plateau card's rest). Two
+things are in the build and switched off (the advice card, the Ask helper). The advice card did not
+meet your condition for switching on: the reason is below.**
+
+- Windows: **`Yames_1.3.0-local.2611221258_arm64-setup_374afee2.exe`**
+  (SHA-256 `EA41A52FDECDA9B203B39F9F83362A5084EF420174302A81C5334D533E36FB2C`; 93,658,656 bytes;
+  built and never started, in `C:\Users\delgado\Desktop\yames-test\`). It installs over the 07:04
+  build, which you can ignore once you move over.
+- Android: the relay builds the APK from the same code and adds its name here.
+
+**What you can see: a plateau card's rest ends on a day.**
+- The card says "Rest it till Monday", never a time. To see one: Progress, when a passage has gone
+  three Sessions without a new clean tempo.
+- The rule behind it: a rested passage is back from the start of the second day after its last
+  Take (played any time on Saturday, back all of Monday). So a rest is now between one and two days
+  long, where it was exactly 48 hours; a rest that began under the old build ends at the midnight
+  before its old minute.
+- The plan's reason ("parked for 2 days") and a Session's recap ("rests for 2 days") count the same
+  days.
+- If you would rather a rest was never under 48 hours, the same Take reads "till Tuesday": it is
+  one rule in one place, say so.
+
+**The advice card (your decision 1): merged, still OFF.** Nothing of it shows in this build.
+- What was done: the reads' list was closed (a busy model is no longer taken for a slow one; "I
+  press hard but it still buzzes" gets no card), then the whole thing, with a loaded model's yes
+  required, was measured on question sets nobody had seen, each used once.
+- What came out: the first set: 3 of 80 questions it should not answer got a card under Standard,
+  4 of 80 under Studio (your line is 1 in 20), but one card was of the misleading kind ("squeezing
+  harder makes no difference, dead note on the 7th fret of the A string" answered with "How hard to
+  press a note"). That kind was closed and a second new set written: 2 of 80 and 1 of 80, and
+  again misleading cards: **"sustain is short on the G string" answered with "How to control note
+  length on bass"** (both models), and **"buzzing sound on the first few frets" answered with
+  "Where to place the fretting finger"** (Standard).
+- Why it stays off: your rule (any misleading card: off). Three fresh sets in a row have each found
+  a new wording of the same thing: a symptom that can be the hands or the instrument. Word rules
+  will not close that, and the model's yes / no does not either.
+- What comes next (the relay's call; say no and it is dropped): answer those questions honestly
+  instead of trying to refuse them: one entry of ours, "A buzz, a dead note, short sustain: the
+  hands or the instrument?" (if it stays at one fret or one string however you press, it is the
+  instrument and a job for a repair shop; if it changes with how you press, here is what to try),
+  with every symptom question sent to it and never to a pressing card. On a branch, off. It goes
+  on only after two clean fresh sets in a row.
+- The rest of the numbers, for when it does go on: the right answer shown first for 28 to 33 of 40
+  technique questions; the model's check takes 40 ms (Standard) or 63 ms (Studio); with checks
+  firing four times a second the click lost no beat in twelve runs on the DGX. One thing you would
+  notice: for about 25 seconds after every Stop the model is busy with the report, and a question
+  asked then gets "nothing for that". That is to be fixed in the round that switches it on.
+- What it will look like, from the measured sets: "I come in early after every rest in the song"
+  gets "How to keep time through rests"; "my F barre buzzes on a couple of strings" gets "How to
+  make a barre chord sound clean"; "tips to warm up before a 10k run" and "something buzzes near
+  the bridge when I play the low E" rightly get nothing.
+
+**The Ask helper (your decision 2, the small router model): merged, not offered yet.** Nothing of
+it shows. The last reads' findings are closed and were read again (a download pressed in the wizard
+while the helper downloads now says why it waits; three Settings lines corrected; "pick an answer",
+not "the right answer"; the warm-up after loading). It is offered in English, German, French and
+Simplified Chinese once (a) tonight's runs on the Windows PC after 20:00 pass and (b) its file is
+uploaded and its address is in the build: the relay arranges the upload with you.
+
+**The note model (your decision 4):** nothing to build; Basic Pitch stays.
+
+How it was checked: on this exact code the DGX ran the type check, 54,104 unit tests, the build,
+1,324 Rust tests and the whole screen-layout suite (1,611 scenes, all passed); the Windows PC ran
+the type check, the same 54,104 unit tests, the build, 1,322 Rust tests and the ten layout files of
+the screens that changed (193 scenes). The whole layout suite on the Windows PC runs after 20:00.
+
 ## Since this morning's build (2026-11-22, 07:10)
 
 A newer Windows build is in the same folder. It is this morning's newest build (the coach work plus

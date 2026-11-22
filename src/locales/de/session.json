@@ -270,6 +270,8 @@
       "reviewDueSlipped": "Eine Wiederholung, die letztes Mal gerutscht ist, deshalb eine Stufe tiefer: {{bpm}} BPM.",
       "reviewDueLeft": "{{step}} ist erledigt, das hier blieb übrig. Eine Wiederholung bei {{bpm}} BPM.",
       "parked": "{{exercise}} pausiert {{days}} Tage nach drei Sessions ohne neues sauberes Tempo. Es kommt frisch zurück.",
+      "parked_one": "{{exercise}} pausiert {{days}} Tag nach drei Sessions ohne neues sauberes Tempo. Es kommt frisch zurück.",
+      "parked_other": "{{exercise}} pausiert {{days}} Tage nach drei Sessions ohne neues sauberes Tempo. Es kommt frisch zurück.",
       "skippedToday": "{{path}} pausiert heute: vor {{days}} Tagen gespielt.",
       "skippedTodayToday": "{{path}} pausiert: heute schon gespielt.",
       "skippedTodayYesterday": "{{path}} pausiert heute: gestern gespielt.",

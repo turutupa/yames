@@ -11,8 +11,8 @@
  *   exactly what `coach-eval.mjs prompt` writes for training. A change to the
  *   prompt or the grammar moves it by itself; a router that learnt another
  *   version is never asked (Rust refuses it too: `coach::model_may`).
- * - `ROUTER_LANGS`: the languages Ask asks the router in. **Empty**: dark until
- *   a measurement fills it, as `MODEL_LANGS` for the stock tiers.
+ * - `ROUTER_LANGS`: the languages Ask asks the router in, filled from a
+ *   measurement (en, de, fr, zh-CN), read only while a router is resident.
  * - `modelMay(use, caps)`: THE answer to "is a model ready that may do this?"
  *   for every caller in the frontend. A router resident is, for everything but
  *   Ask's choice, exactly no model: the template stands, nothing is sent.
@@ -74,11 +74,15 @@ export function routerCatalogueVersion(): string {
 // ---------------------------------------------------------------------------
 
 /**
- * The languages Ask asks the router in. **Empty**: the router ships dark. A
- * language goes on only from a measured run (right tool at least 90% in the
- * chain, wrong action under 2%), one entry each; nothing else changes.
+ * The languages Ask asks the router in. A language goes on only from a
+ * measured run (right tool at least 90% in the chain, wrong action under 2%),
+ * one entry each; nothing else changes. English, German, French and
+ * Simplified Chinese passed with the 1.7B router b2d (`/tmp/coach-orch/s10/
+ * rt2-b2d.md`; owner entry 2026-11-22 09:30). `zh-TW` is not on: "zh-CN" is
+ * matched as a whole code, never by its base "zh". Still dark: the list is
+ * read only while a router is resident, and Rust's `ROUTER_OFFERED` is false.
  */
-export const ROUTER_LANGS: readonly string[] = [];
+export const ROUTER_LANGS: readonly string[] = ["en", "de", "fr", "zh-CN"];
 
 /** Tests only: a switch other than `ROUTER_LANGS`. Never set by the app. */
 let routerLangsOverride: readonly string[] | null = null;

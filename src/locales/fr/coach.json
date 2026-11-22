@@ -76,7 +76,10 @@
       "notOnThisDevice": "indisponible sur cet appareil",
       "downloading": "téléchargement {{percent}}",
       "downloadingNoPercent": "téléchargement",
-      "checking": "vérification du téléchargement"
+      "checking": "vérification du téléchargement",
+      "warming": "préchauffage",
+      "unloading": "libération",
+      "notUsedHere": "inutilisé dans cette langue"
     },
     "state": {
       "ready": "Chargé et prêt",
@@ -91,7 +94,19 @@
       "noRoom": "Non téléchargé. Demande {{need}}, {{free}} libres",
       "downloading": "Téléchargement",
       "checking": "Vérification du téléchargement",
-      "lowMemory": "Cet ordinateur a moins de mémoire que ce modèle n'en demande ; il peut être lent ou ne pas se charger"
+      "lowMemory": "Cet ordinateur a moins de mémoire que ce modèle n'en demande ; il peut être lent ou ne pas se charger",
+      "warming": "Préchauffage. Demander l'utilise une fois terminé, jamais pendant une prise",
+      "unloading": "Libération de la mémoire…"
+    },
+    "router": {
+      "name": "Aide pour Demander",
+      "what": "Aide seulement Demander à choisir une réponse à ce que tu tapes. Il n'écrit rien : les conseils et les notes restent faits par les règles de l'app.",
+      "langs": "Fonctionne avec les demandes en {{langs}}.",
+      "langsNotHere": "Fonctionne avec les demandes en {{langs}} seulement, pas dans la langue de l'app, donc il n'est pas proposé ici.",
+      "langsNotHereChosen": "Fonctionne avec les demandes en {{langs}} seulement. Dans la langue de l'app, Demander fonctionne avec ses propres règles.",
+      "removeFailed": "Impossible de retirer l'Aide pour Demander.",
+      "busy": "L'Aide pour Demander est en cours de téléchargement. Un seul téléchargement à la fois : celui-ci pourra démarrer quand l'autre sera terminé.",
+      "notLoadedHere": "Téléchargé, non chargé : inutilisé dans cette langue"
     },
     "why": {
       "phone": "Indisponible sur cet appareil",
