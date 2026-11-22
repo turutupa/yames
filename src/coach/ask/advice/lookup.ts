@@ -188,8 +188,10 @@ export function adviceRefuses(text: string): boolean {
  * holds that no ask matches any of them.
  */
 const NOT_ADVICE: readonly RegExp[] = [
-  // Set-up and repair.
-  /\b(action|string height|truss|relief|saddle|nut|intonation|set ?up|luthier|refret|fret (level|dress|job)|restring|re string|(change|changing|replace|replacing) (my |the )?strings|new strings|gauges?|pickup height|jack|pots|solder\w*|wiring|crackl\w*)\b/,
+  // Set-up and repair. "Set up" only of the instrument (adv6, review R3: "set up a practice routine" is advice).
+  /\b(get|getting|got|have|having|had|need|needs|needed|do|does|doing|did|book) (it |my guitar |my bass |the guitar |the bass |this guitar |this bass )?(a |an )?(pro |proper |professional |new |full )?set ?up\b/,
+  /\bset ?up (on )?(my|the|a|an|this|that|your) (guitar|bass|instrument|neck|electric|acoustic)\b|\b(guitar|bass|instrument|neck)s? set ?ups?\b/,
+  /\b(action|string height|truss|relief|saddle|nut|intonation|luthier|refret|fret (level|dress|job)|restring|re string|(change|changing|replace|replacing) (my |the )?strings|new strings|gauges?|pickup height|jack|pots|solder\w*|wiring|crackl\w*)\b/,
   // The body (pain itself is `asksAboutPain`'s).
   /\b(stretches|exercises?) (should i do |to do )?(for|before) (my )?(hands?|wrists?|fingers|arms?|forearms?)\b/,
   /\b(hands?|wrists?|fingers|fingertips|arms?|forearms?|thumbs?|shoulders?|back) (are |is |feel |feels |get |gets )?(sore|aching|ache|aches|numb|tingl\w*|cramp\w*|swollen)\b/,
@@ -204,9 +206,13 @@ const NOT_ADVICE: readonly RegExp[] = [
   /\bhow (did|was|were) (my|that|the|this) (last )?(take|takes|session|run|attempt|go)\b/,
   /\bmy (\w+ )?(take|takes|pass mark)\b/,
   /\bwhat (is|was) my (\w+ )?(tempo|speed|bpm|time|timing)\b/,
-  /\bhow (many|much|long) .*\b(have|did) i\b/,
+  // Not "how long have I got to practise before it gets easier" (adv6, review R3): a question, not a count.
+  /\bhow (many|much|long) .*\b(have|did) i\b(?! got to| to )/,
   /\b(did|have) i (pass|passed|practi[cs]ed|improved|get better|got better)\b/,
   /\bhow (did|am|was) i (do|doing|did)\b/,
+  // adv6, after en-4's one measurement (the class: whether the player is getting faster, cleaner,
+  // worse...; what Progress measures): "am I getting faster this month".
+  /^(am|have) i (\w+ )?(getting|got|gotten|becoming|become) (any )?(better|faster|cleaner|tighter|steadier|smoother|quicker|worse|slower|more accurate)\b/,
   /^(am|was|did|were) i (\w+ )?(rushing|dragging|rush|drag|rushed|dragged|improving|getting better|ahead|behind|early|late|on time|in time|on the beat|off the beat|in the pocket)\b/,
   // A command to the app, not a question about playing.
   // A verb first and something of the app's after it; a bare keyword ask ("mute unused strings") is not one.
@@ -217,8 +223,13 @@ const NOT_ADVICE: readonly RegExp[] = [
   // A bare command: verb, object, nothing more ("record a take"; "record a take and listen back" is a question).
   /^(please )?(record|start|stop|play|begin|end|restart|redo|repeat) (a |the |my |this |that |another |the next |next )?(take|metronome|click|session|exercise|drill|song|jam|loop|recording|step|count ?in)( now| please| again)?$/,
   /^(slower|faster|louder|quieter|next|back|undo)$/,
+  // adv6, after en-4's one measurement (the class: "switch / change / go to <a setting>", a command):
+  // "switch to eighth note subdivisions".
+  /^(please )?(switch|change|go|set it|put it) (it )?(back )?(over )?to (\w+ ){0,3}(subdivisions?|eighths?|sixteenths?|triplets?|quarters?|notes|count ?in|tempo|bpm|bars?|click|metronome|beats?|meter|time signature|accent\w*|sound|voice|mode|view)\b/,
   // Theory the app works out, or a fact to look up.
-  /\b(what|which) key\b|\bkey of [a-g]\b|\b(what|which) chord is (this|that|it)\b|\bnotes (are )?(in|of)\b|\bchords (are )?(in|of) (the key|[a-g])\b/,
+  // "Notes in / of" only of a key, chord or scale (adv6, review R3: "the notes of the fretboard" is `reading.neck`'s).
+  /\b(what|which) key\b|\bkey of [a-g]\b|\b(what|which) chord is (this|that|it)\b|\bchords (are )?(in|of) (the key|[a-g])\b/,
+  /\bnotes (are )?(in|of) (a |an |the |this |that )?([a-g]( sharp| flat)? (major|minor|chord|scale|pentatonic|triad|blues|key|mode|dorian|mixolydian)\b|[a-g]( sharp| flat)?$|(key|chord|chords|scale|scales|major|minor|pentatonic|triad|triads|arpeggio|mode)\b)/,
 ];
 
 export function notAdvice(text: string): boolean {

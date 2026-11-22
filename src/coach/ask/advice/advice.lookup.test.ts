@@ -29,6 +29,7 @@ import enText from "./text/en.json";
 import enFixtures from "./fixtures/en.json";
 import enFixtures2 from "./fixtures/en-2.json";
 import enFixtures3 from "./fixtures/en-3.json";
+import enFixtures4 from "./fixtures/en-4.json";
 import { matchCard } from "../match";
 import { asksAboutTuning } from "../helpMatch";
 import { asksAboutPain } from "../../proseGuard";
@@ -44,6 +45,8 @@ const TUNE = enFixtures as Fixtures;
 const TEST = enFixtures2 as Fixtures;
 /** A second test set, written after the guards and the floor were fixed and measured once: never tuned on. */
 const TEST3 = enFixtures3 as Fixtures;
+/** Near misses only (adv6): written blind by a helper that saw the ids, answers and README rules; measured once. */
+const TEST4 = enFixtures4 as Fixtures;
 const QUESTIONS = TUNE.questions;
 const NONE = TUNE.none;
 
@@ -67,7 +70,8 @@ const TEST3_FIRST_AT_LEAST = 50;
 
 afterEach(() => __setAdviceOfferedForTests(null));
 
-type Point = { q: string; id: string | null; score: number; strength: number; good: boolean; expect: readonly string[] };
+/** `refused`: `adviceRefuses` stops it before the ranking, as `adviceFor` does; never first. */
+type Point = { q: string; id: string | null; score: number; strength: number; good: boolean; expect: readonly string[]; refused?: boolean };
 
 /**
  * Every held-out question that shows an entry other than the ones expected,
@@ -103,9 +107,16 @@ function unjudgedWrong(p: { held: Point[] }): string[] {
     .map((x) => `${x.q} → ${x.id} ${x.score.toFixed(2)}/${x.strength.toFixed(3)}`);
 }
 
+/**
+ * Every question as the app meets it (adv6, review R2): the guard first, then
+ * the ranking, then the floor (`counts`). A held-out question the guard
+ * refuses is a miss, never first: before adv6 the held-out questions were
+ * ranked without the guard, so the recall was an upper bound.
+ */
 function points(weight: number, answerWeight = ADVICE_ANSWER_WEIGHT, rank: AdviceRank = ADVICE_RANK, set: Fixtures = TUNE): { held: Point[]; none: Point[] } {
   const index = buildAdviceIndex(FILE, "en", weight, answerWeight, rank);
   const top = (q: string, expectIds: readonly string[]): Point => {
+    if (adviceRefuses(q)) return { q, id: null, score: 0, strength: 0, good: false, expect: expectIds, refused: true };
     const hit = rankAdvice(q, index, null)[0];
     return { q, id: hit?.id ?? null, score: hit?.score ?? 0, strength: hit?.strength ?? 0, good: !!hit && expectIds.includes(hit.id), expect: expectIds };
   };
@@ -122,17 +133,18 @@ function counts(p: { held: Point[]; none: Point[] }, floor: SearchFloor) {
     first: p.held.filter((x) => x.good && over(x, floor)).length,
     wrong: p.held.filter((x) => !x.good && over(x, floor)).length,
     through: p.none.filter((x) => over(x, floor)).length,
+    refused: p.held.filter((x) => x.refused).length,
   };
 }
 
 function report(label: string, p: { held: Point[]; none: Point[] }, floor: SearchFloor) {
   for (const x of p.held)
     console.log(
-      `[advice-report] ${label} ${x.good && over(x, floor) ? "FIRST" : x.good ? "UNDER" : over(x, floor) ? "WRONG" : "miss "} ${x.score.toFixed(2)}/${x.strength.toFixed(3)} ${x.id} :: ${x.q}`,
+      `[advice-report] ${label} ${x.refused ? "REFUSED" : x.good && over(x, floor) ? "FIRST" : x.good ? "UNDER" : over(x, floor) ? "WRONG" : "miss "} ${x.score.toFixed(2)}/${x.strength.toFixed(3)} ${x.id} :: ${x.q}`,
     );
   for (const x of p.none) console.log(`[advice-report] ${label} ${over(x, floor) ? "NONE-THROUGH" : "NONE"} ${x.score.toFixed(2)}/${x.strength.toFixed(3)} ${x.id} :: ${x.q}`);
   const c = counts(p, floor);
-  console.log(`[advice-report] ${label} first ${c.first}/${p.held.length}, wrong ${c.wrong}, near misses through ${c.through}/${p.none.length}`);
+  console.log(`[advice-report] ${label} first ${c.first}/${p.held.length}, wrong ${c.wrong}, refused ${c.refused}, near misses through ${c.through}/${p.none.length}`);
 }
 
 const over = (p: Point, floor: SearchFloor) => floor.some((f) => p.score >= f.score && p.strength >= f.strength);
@@ -171,6 +183,8 @@ describe("the floor, fitted on fixtures/en.json", () => {
     expect(through.map((p) => `${p.q} → ${p.id} ${p.score.toFixed(2)}/${p.strength.toFixed(3)}`)).toEqual([]);
     expect(first.length).toBeGreaterThanOrEqual(FIRST_AT_LEAST);
     expect(unjudgedWrong(tune)).toEqual([]);
+    // adv6 (review R2): measured through the guard; no held-out advice question is refused.
+    expect(tune.held.filter((p) => p.refused).map((p) => p.q)).toEqual([]);
   });
 
   it("the test set (fixtures/en-2.json): no near miss through, and the line holds", () => {
@@ -180,6 +194,7 @@ describe("the floor, fitted on fixtures/en.json", () => {
     expect(through.map((p) => `${p.q} → ${p.id} ${p.score.toFixed(2)}/${p.strength.toFixed(3)}`)).toEqual([]);
     expect(counts(test, ADVICE_FLOOR).first).toBeGreaterThanOrEqual(TEST_FIRST_AT_LEAST);
     expect(unjudgedWrong(test)).toEqual([]);
+    expect(test.held.filter((p) => p.refused).map((p) => p.q)).toEqual([]);
   });
 
   it("the second test set (fixtures/en-3.json): no near miss through, and the line holds", () => {
@@ -189,6 +204,35 @@ describe("the floor, fitted on fixtures/en.json", () => {
     expect(through.map((p) => `${p.q} → ${p.id} ${p.score.toFixed(2)}/${p.strength.toFixed(3)}`)).toEqual([]);
     expect(counts(test, ADVICE_FLOOR).first).toBeGreaterThanOrEqual(TEST3_FIRST_AT_LEAST);
     expect(unjudgedWrong(test)).toEqual([]);
+    expect(test.held.filter((p) => p.refused).map((p) => p.q)).toEqual([]);
+  });
+
+  /**
+   * en-4's near misses that still get an entry after the three class fixes
+   * (adv6, `plans/coach/progress/adv6.md`): each a technique answer to a
+   * symptom whose cause the words cannot tell (a buzz, a rattle) or a question
+   * that names a technique (a bend, pressing hard). Judged, listed, not tuned away.
+   */
+  const EN4_THROUGH_JUDGED = [
+    "my bass wont hold pitch when i bend → technique.bends",
+    "why do my barre chords sound out of pitch even when pressed hard → chords.barre",
+    "why does my guitar buzz on the 5th fret when i play slowly → fretting.placement",
+    "there is a rattle on the bass when i play open a → bass.muting",
+  ];
+
+  it("en-4 (adv6, near misses only): through the guard and the floor, only the judged four get an entry", () => {
+    expect(TEST4.none.length).toBe(60);
+    const four = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST4);
+    expect(four.none.filter((p) => over(p, ADVICE_FLOOR)).map((p) => `${p.q} → ${p.id}`)).toEqual(EN4_THROUGH_JUDGED);
+  });
+
+  it.runIf(REPORT)("en-4 (adv6): near misses only, measured once through adviceFor's pipeline (ADVICE_REPORT=1)", () => {
+    const four = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST4);
+    const stopped = TEST4.none.filter((q) => !reachesLookup(q));
+    for (const q of stopped)
+      console.log(`[advice-report] test4 STOPPED ${asksAboutTuning(q) ? "tuning" : asksAboutPain(q) ? "pain" : matchCard(q) ? "card" : "notAdvice"} :: ${q}`);
+    report("test4", four, ADVICE_FLOOR);
+    for (const x of four.none.filter((p) => over(p, ADVICE_FLOOR))) console.log(`[advice-report] test4 SHOWN ${x.id} :: ${x.q} :: ${FILE.entries[x.id as keyof typeof FILE.entries]?.answer}`);
   });
 
   it.runIf(REPORT)("what never reaches the lookup (ADVICE_REPORT=1)", () => {
@@ -240,6 +284,51 @@ describe("the floor, fitted on fixtures/en.json", () => {
       }
     }
   });
+});
+
+describe("the guard's narrowed patterns, both sides (adv6, review R3)", () => {
+  const ADVICE = [
+    "how do I set up a practice routine",
+    "how should I set up my practice space",
+    "how do I memorise the notes of the fretboard",
+    "how do I learn the notes in a song by ear",
+    "how long have I got to practise before it gets easier",
+    "how many hours have I to practise a day",
+    // R1's other side: a technique that moves the pitch is a technique question.
+    "my bends are flat",
+    "my vibrato goes sharp",
+    // The other side of the three en-4 classes.
+    "which string is f sharp on",
+    "how do I get faster at chord changes",
+    "how do I switch to playing eighth notes",
+    "how do I change between chords faster",
+  ];
+  for (const q of ADVICE) it(`"${q}" reaches the ranking`, () => expect(adviceRefuses(q)).toBe(false));
+  const REFUSED = [
+    "my guitar needs a setup",
+    "should I get it set up",
+    "how do I set up my guitar",
+    "how much does a bass setup cost",
+    "what notes are in a G major chord",
+    "what notes are in g",
+    "show me the notes of the E minor pentatonic scale",
+    "notes in the key of e",
+    "how many days have I practised",
+    "how long did I practise yesterday",
+    // R1: the tuning symptom without a tuning word.
+    "my low E keeps going sharp",
+    "my strings keep going flat",
+    "my guitar won't stay in pitch",
+    "my low E string keeps going sharp when I play chords",
+    // The three classes fixed after en-4's one measurement (progress/adv6.md).
+    "how do i get the b string to stop sounding sharp",
+    "everything sounds a little flat",
+    "am i getting faster this month",
+    "have I got any cleaner since last week",
+    "switch to eighth note subdivisions",
+    "change it to triplets",
+  ];
+  for (const q of REFUSED) it(`"${q}" is refused`, () => expect(adviceRefuses(q)).toBe(true));
 });
 
 describe("near misses and real phrasings, through adviceFor (switch on)", () => {

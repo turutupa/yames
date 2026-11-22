@@ -152,6 +152,22 @@ describe("off, as shipped: nothing changes", () => {
     expect(cards(getAskState().turns).filter((c) => c.source.kind === "general")).toEqual([]);
   });
 
+  // Second in the file on purpose (review R4): the switch on before anything has loaded the words.
+  it("on before the words are loaded: the honest line, no throw; once loaded, the entry", async () => {
+    expect(adviceLoaded("en")).toBeNull();
+    __setAdviceOfferedForTests(true);
+    noPaths();
+    let engine: ReturnType<typeof engineFor> | null = null;
+    expect(() => (engine = engineFor("how should I practise chord changes"))).not.toThrow();
+    expect(engine).toBe("plain");
+    expect(kinds()).toEqual(["user", "app"]);
+    expect(cards(getAskState().turns).filter((c) => c.source.kind === "general")).toEqual([]);
+    await loadAdvice("en");
+    fresh();
+    expect(engineFor("how should I practise chord changes")).toBe("advice");
+    expect(cards(getAskState().turns).at(-1)!.source).toEqual({ kind: "general", authored: true });
+  });
+
   it("model Off: every question answers as without the engine; where an entry would answer, the honest line", async () => {
     await loadAdvice("en"); // even with the words in memory
     const on: Array<{ engine: string; turns: unknown }> = [];

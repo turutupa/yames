@@ -97,6 +97,11 @@ export function matchHelp(text: string): HelpId | null {
  * is what the app itself calls it ("slow the tune down", "loop the tune to
  * bar 4"), nor "fine-tune my picking" (leg c2cc, review H1).
  */
+/** No technique that moves the pitch named anywhere in the question (adv6). */
+const NO_TECHNIQUE = "^(?!.*\\b(bend|bends|bending|bent|vibrato|slide|slides|sliding|slid|press|presses|pressing|pressed|squeez\\w*|grip\\w*)\\b)";
+/** A string or the instrument: "my strings", "the low e", "my g string" (a lone letter only after my / the). */
+const PITCH_SUBJECT = "strings?|guitars?|bass|instrument|(my|the|that|this) [a-g]|(low|high|top|bottom) [a-g]";
+const ADVERB = "always|still|just|constantly|really|slowly|all";
 const TUNING = new RegExp(
   [
     "\\b(in tune|out of tune|(?<!fine )tuning|tunings|tuner|tuners|retune|retuning|detune|detuned|re tune)\\b",
@@ -108,7 +113,23 @@ const TUNING = new RegExp(
     // with "tuning" anywhere, the first line above already says yes).
     "\\b(drop d|drop c|open g tuning|dadgad|eb standard|e flat standard)\\b",
     "\\btuned? (a |one )?(half|whole) steps? down\\b",
-    "\\b(string|strings|guitar|bass) (is|are|sounds?|sound) (sharp|flat)\\b",
+    // adv6 (review R1): the symptom without the word. A string or the instrument
+    // going, drifting or sounding sharp or flat, going out, not staying in
+    // pitch, sour up the neck. Not when the player names a technique that moves
+    // the pitch (a bend, vibrato, a slide, pressing too hard): "my bends are
+    // flat" is a bending question an entry answers.
+    `${NO_TECHNIQUE}.*\\b(string|strings|guitar|bass) (is|are|sounds?|sound) (sharp|flat)\\b`,
+    `${NO_TECHNIQUE}.*\\b(${PITCH_SUBJECT}|it)( string)? ((${ADVERB}) )?(keeps?|kept|goes|go|going|went|gone|drifts?|drifting|drifted|slips?|slipping|slipped|gets?|getting|got|ends up|sounds?|sounding|seems?|is|are|was|were)( \\w+)?( \\w+)? (?<!\\b[a-g] )(sharp|flat)\\b(?! pick)`,
+    `${NO_TECHNIQUE}.*\\b(${PITCH_SUBJECT})( string)? ((${ADVERB}) )?(keeps? |kept )?(go|goes|going|went|gone|drifts?|drifting|drifted|slips?|slipping|slipped)( \\w+)? out( of pitch)?( (again|after|every|when|overnight|quickly|fast|so|all|between|during|while|in)\\b.*)?\\W*$`,
+    `${NO_TECHNIQUE}.*\\b(stay|stays|staying|stayed|hold|holds|holding|held|keep|keeps|keeping|kept) (\\w+ )?(in|at) pitch\\b`,
+    `${NO_TECHNIQUE}.*\\b(not|never) (stay|stays|hold|holds|keep|keeps) (its |it is |their |the )?pitch\\b`, // "its" reads "it is" after normalizeQuestion
+    `${NO_TECHNIQUE}.*\\bout of pitch\\b`,
+    // adv6, after en-4's one measurement (the class: a string, or everything, sharp or flat
+    // in any construction, "the b string to stop sounding sharp", "everything sounds a
+    // little flat"); not a note's name ("which string is f sharp on").
+    `${NO_TECHNIQUE}.*\\b(strings?|everything)\\b( \\w+){0,3} (?<!\\b[a-g] )(sharp|flat)\\b(?! pick| wound)`,
+    `${NO_TECHNIQUE}.*(?<!\\b[a-g] )\\b(sharp|flat|sour)\\b(?! pick).*\\b(up the neck|higher up|high up|higher frets?|at the (12th|twelfth) fret)\\b`,
+    `${NO_TECHNIQUE}.*\\b(up the neck|higher up|high up|higher frets?|at the (12th|twelfth) fret)\\b.*(?<!\\b[a-g] )\\b(sharp|flat|sour)\\b(?! pick)`,
   ].join("|"),
 );
 

@@ -198,6 +198,50 @@ describe("asksAboutTuning", () => {
   for (const text of NO) it(`"${text}" is not about tuning`, () => expect(asksAboutTuning(text)).toBe(false));
   const STILL = ["tune my guitar", "can you tune the B string for me", "tune the strings", "How do you tune a bass?", "is there a tuner?", "I'm tuned half step down", "half step down tuning", "should I tune a whole step down"];
   for (const text of STILL) it(`"${text}" is still about tuning`, () => expect(asksAboutTuning(text)).toBe(true));
+  // adv6 (review R1): the symptom without a tuning word gets the tuning sentence too.
+  const SYMPTOM = [
+    "my low E keeps going sharp",
+    "my strings keep going flat",
+    "it won't stay in pitch",
+    "my guitar won't stay in pitch",
+    "my low E string always keeps going sharp when I play chords",
+    "the G string goes flat after ten minutes",
+    "my bass goes out every time I move it",
+    "why does my guitar keep going out?",
+    "my B string sounds a bit sharp",
+    "it keeps going flat",
+    "my guitar doesn't hold its pitch",
+    "chords sound sour higher up the neck",
+    "everything is sharp up the neck",
+    "my guitar is out of pitch",
+    "my G string drifts flat overnight",
+    "how do I get the B string to stop sounding sharp",
+    "everything sounds a little flat",
+  ];
+  for (const text of SYMPTOM) it(`"${text}" is a tuning symptom`, () => expect(asksAboutTuning(text)).toBe(true));
+  // The other side: a technique that moves the pitch, the playing, theory, timing.
+  const TECHNIQUE = [
+    "my bends are flat",
+    "my bends keep going sharp",
+    "my string bends are always flat or sour",
+    "my vibrato goes sharp",
+    "my G string goes sharp when I press too hard",
+    "my notes go sharp when I squeeze the neck",
+    "my slides end up flat",
+    "my playing is flat and boring",
+    "my guitar playing sounds flat",
+    "how do I make parts sound louder and softer, less flat",
+    "where is b flat higher up the neck",
+    "how do I play f sharp up the neck",
+    "my bass is out of time with the drums",
+    "my bass keeps going out of time",
+    "what is c sharp",
+    "is it a sharp or flat key",
+    "how do I flat pick higher up the neck",
+    "which string is f sharp on",
+    "are flat wound strings easier",
+  ];
+  for (const text of TECHNIQUE) it(`"${text}" is not about tuning`, () => expect(asksAboutTuning(text)).toBe(false));
 });
 
 describe("matchHelp leaves the thing on screen to the cards, search or the model (review M1)", () => {
