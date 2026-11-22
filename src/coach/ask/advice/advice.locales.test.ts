@@ -73,12 +73,16 @@ for (const lng of LOCALES) {
       expect(Object.keys(entries)).toEqual([...IDS]);
     });
 
-    it("gives every entry two to six distinct asks, typed as a player types them", () => {
+    // Two to twelve, where English has two to six: the lookup is lexical, and
+    // the English fitted on held-out phrasings found the right entry first for
+    // only 57% of them, because a few asks miss the words players use. The
+    // locales carry six to ten varied asks an entry (the orchestrator's call).
+    it("gives every entry two to twelve distinct asks, typed as a player types them", () => {
       const bad: string[] = [];
       const seen = new Map<string, string>();
       for (const id of IDS) {
         const asks = entries[id]?.asks ?? [];
-        if (asks.length < 2 || asks.length > 6) bad.push(`${id}: ${asks.length} asks`);
+        if (asks.length < 2 || asks.length > 12) bad.push(`${id}: ${asks.length} asks`);
         if (new Set(asks).size !== asks.length) bad.push(`${id}: an ask twice`);
         for (const ask of asks) {
           if (ask.trim() !== ask) bad.push(`${id}: untrimmed ask "${ask}"`);

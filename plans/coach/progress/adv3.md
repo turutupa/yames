@@ -34,10 +34,10 @@ zh-TW (180). Measured maxima per locale below.
 | ko | done (해요체) | 16 / 16 | 35 / 20 (one pain question reworded by adv3) | 124 chars |
 | zh-CN | done (你) | 16 / 16 | 32 / 20 | 83 chars |
 | zh-TW | done (你) | 11 / 11 | 35 / 20 | 88 chars |
-| nl | | | | |
-| pl | | | | |
-| pt-BR | | | | |
-| ru | | | | |
+| nl | done (je) | 33 / 33; asks 346 → 730 | 34 / 21 | 58 words |
+| pl | done (ty) | 41 / 41; asks 337 → 694 | 35 / 23 | 52 words |
+| pt-BR | done (você) | 25 / 25; asks ~265 → 704 | 37 / 22 | 63 words |
+| ru | done (вы) | 33 / 33; asks ~348 → 688 | 37 / 22 | 53 words |
 | tr | | | | |
 | vi | | | | |
 
@@ -60,6 +60,27 @@ zh-TW (180). Measured maxima per locale below.
   sweep = 扫拨 (扫弦 is strumming); triplets 一二三、二二三; sixteenths "一e和a" (as the locale).
 - zh-TW: Drill = 變速練習, Session = 一次練習, take = 一遍, click = 點擊聲 (the locale's own word), runs =
   跑句 (連奏 is legato in Taiwan), pocket kept as "pocket"; triplets "一 trip let".
+
+- nl: Drill = Tempotraining, Songs = Nummers, Today = Vandaag, count-in = inteller, loop said as
+  "herhalen" (the locale's word); clean = schoon/netjes (never "zuiver", which means in tune);
+  triplets "tri-o-le"; greephand / slaghand.
+- pl: Drill as shell.json names it, Songs = Utwory, Today = Dzisiaj, take = Take, subdivision = podział,
+  count-in = odliczanie; triplets "tri-o-la"; hands "ręka na gryfie / ręka z kostką" (no left/right).
+- pt-BR: Drill = Treino, Songs = Músicas, Today = Hoje, count-in = Contagem inicial (shell.json's label),
+  take = "take" (help.json's word for Jam and Músicas), sweep picking kept in English.
+- ru: Drill = Темповая тренировка, Songs = Песни, Today = Сегодня, take = дубль, count-in = отсчёт;
+  off-beat said "на «и»" (not "слабая доля"); push = предвосхищение.
+
+## The longer asks (orchestrator, mid-leg)
+
+The English lookup fitted on held-out phrasings put the right entry first for only 57%: the
+search is lexical. So the locales carry 6 to 10 varied asks an entry (the test allows 2 to 12):
+nl, pl, pt-BR, ru got them from their readers (before their fixtures were written, so the fixtures
+stay held out); tr and vi from their translators; de, es, fr, it, ja, ko, zh-CN, zh-TW get them
+from one more fresh helper each that never opens the locale's fixtures.
+
+Two readers (nl, pl) wrote the whole file with Write instead of Edit to extend the asks; the
+check's id order and shape held, and the answers they did not fix were copied verbatim (they say).
 
 ## Left as flagged
 
