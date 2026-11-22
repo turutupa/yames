@@ -113,11 +113,13 @@ export function answerSearch(text: string, language: string): boolean {
  * quoted, labelled "General advice · not from your playing", its source
  * `authored` so a press on the label says we wrote it, never a model. Its
  * title, the question the entry answers, is the card's heading (adv8), so a
- * near match reads as the answer to another question.
+ * near match reads as the answer to another question. Its caveat (adv13), when
+ * the entry carries one, is drawn under the heading and above the words.
  */
-export function adviceCard(answer: string, title?: string): FactCard {
+export function adviceCard(answer: string, title?: string, caveat?: string): FactCard {
   const card: FactCard = { shape: "help", lines: [line("ask.card.advice", { text: answer })], source: { kind: "general", authored: true } };
-  return title && title.trim() !== "" ? { ...card, title: line("ask.card.advice", { text: title.trim() }) } : card;
+  const titled = title && title.trim() !== "" ? { ...card, title: line("ask.card.advice", { text: title.trim() }) } : card;
+  return caveat && caveat.trim() !== "" ? { ...titled, caveat: line("ask.card.advice", { text: caveat.trim() }) } : titled;
 }
 
 /** The entry the lookup found and its card. */
@@ -126,7 +128,7 @@ export type FoundAdvice = { entry: AdviceAnswer; card: FactCard };
 /** The authored entry for `text` and its card; null for none (the switch off, an uncalibrated language, below the floor). */
 export function findAdviceEntry(text: string, language: string): FoundAdvice | null {
   const entry = adviceFor(text, language);
-  return entry ? { entry, card: adviceCard(entry.answer, entry.title) } : null;
+  return entry ? { entry, card: adviceCard(entry.answer, entry.title, entry.caveat) } : null;
 }
 
 /** The authored entry for `text` as Ask's card; null for none (the switch off, an uncalibrated language, below the floor). */

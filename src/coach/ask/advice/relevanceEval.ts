@@ -30,6 +30,8 @@ export type EvalItem = {
   expect: string[];
   found: string | null;
   title: string | null;
+  /** adv13: the entry is shown under the instrument caveat. */
+  caveat?: true;
 };
 
 /** The English words. The caller (the eval script, through its own bundle) turns the switch on first. */
@@ -46,11 +48,11 @@ export function relevanceItems(sets: { name: string; fixture: FixtureFile; force
   for (const { name, fixture, forced } of sets) {
     (fixture.questions ?? []).forEach((x, i) => {
       const hit = adviceFor(x.q, "en");
-      items.push({ id: `${name}:q${i}`, set: name, kind: "right", q: x.q, expect: x.expect, found: hit?.id ?? null, title: hit?.title ?? null });
+      items.push({ id: `${name}:q${i}`, set: name, kind: "right", q: x.q, expect: x.expect, found: hit?.id ?? null, title: hit?.title ?? null, ...(hit?.caveat ? { caveat: true as const } : {}) });
     });
     (fixture.none ?? []).forEach((q, i) => {
       const hit = adviceFor(q, "en");
-      items.push({ id: `${name}:n${i}`, set: name, kind: "near", q, expect: [], found: hit?.id ?? null, title: hit?.title ?? null });
+      items.push({ id: `${name}:n${i}`, set: name, kind: "near", q, expect: [], found: hit?.id ?? null, title: hit?.title ?? null, ...(hit?.caveat ? { caveat: true as const } : {}) });
       if (forced) {
         const top = rankAdvice(q, index, null)[0];
         if (top) items.push({ id: `${name}:f${i}`, set: name, kind: "forced", q, expect: [], found: top.id, title: file.entries[top.id]?.title ?? null });

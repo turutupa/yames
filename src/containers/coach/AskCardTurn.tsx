@@ -47,11 +47,18 @@ export const AskCardTurn = memo(function AskCardTurn({ card }: { card: CardBody 
   const cites = card.shape !== null ? card.cites : undefined;
   // The question the card answers, above it (adv8: an authored advice entry's title).
   const title = card.shape !== null && card.title ? word(card.title).trim() : "";
+  // adv13: the instrument caveat, under the heading and above the answer, in the blocks' secondary text.
+  const caveat = card.shape !== null && card.caveat ? word(card.caveat).trim() : "";
   return (
     <div className="ask-turn ask-turn-card" data-testid="ask-card" data-card={card.shape ?? "none"}>
       {title ? (
         <p className="coach-block-heading ask-card-heading" data-testid="ask-card-heading">
           <span className="coach-block-title">{title}</span>
+        </p>
+      ) : null}
+      {caveat ? (
+        <p className="coach-block-caption ask-card-caveat" data-testid="ask-card-caveat">
+          {caveat}
         </p>
       ) : null}
       <CoachBlocks className="ask-card-blocks" blocks={blocks} onSource={(source, words) => pressSource(source, words, cites)} />

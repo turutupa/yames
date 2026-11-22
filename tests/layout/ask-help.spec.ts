@@ -191,6 +191,9 @@ async function askUntilAdvice(page: Page, panel: string, where: string): Promise
     skipped.push(title);
   }
   if (measured.length === 0) throw new Error("no advice entry answered its own question");
+  // adv12: the triage entry's heading is the longest, and its first ask is a symptom question the route
+  // sends to it: it must be the one measured, at 360 and at 1440.
+  expect(measured.map((m) => m.title), "the triage heading measured").toContain("Whether a buzz or dead note is the hands or instrument");
   const last = lastCard(page, panel);
   if ((await last.locator('.coach-block-source[data-source="general"]').count()) === 0) {
     // A skipped tie came after the last measured one: ask that one again so the thread ends on it.
@@ -211,12 +214,64 @@ async function adviceHolds(page: Page, panel: string, where: string) {
   await cardsHold(page, panel, where);
 }
 
+/**
+ * adv13: the instrument caveat, drawn under the heading and above the answer of a prone entry
+ * (`SYMPTOM_PRONE_IDS`), measured with the longest prone heading. The question is not one of the entry's
+ * own asks (an ask is a close restatement and gets the entry bare); `advice.caveat.test.ts` pins that it
+ * comes out as that entry under the caveat and that its heading is the longest prone one.
+ */
+const CAVEAT_QUESTION = "my bass sounds thin when i play with a pick";
+
+function proneLongest(): { titles: string[]; caveat: string } {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const text = JSON.parse(readFileSync(join(here, "../../src/coach/ask/advice/text/en.json"), "utf8")) as {
+    caveat: string;
+    entries: Record<string, { title: string }>;
+  };
+  const ts = readFileSync(join(here, "../../src/coach/ask/advice/advice.ts"), "utf8");
+  const block = ts.slice(ts.indexOf("export const SYMPTOM_PRONE_IDS"), ts.indexOf("];", ts.indexOf("export const SYMPTOM_PRONE_IDS")));
+  const ids = [...block.matchAll(/"([a-zA-Z]+\.[a-zA-Z]+)"/g)].map((m) => m[1]);
+  const titles = ids.map((id) => text.entries[id].title);
+  const longest = Math.max(...titles.map((t) => t.length));
+  return { titles: titles.filter((t) => t.length === longest), caveat: text.caveat };
+}
+
+async function caveatHolds(page: Page, panel: string, where: string) {
+  const { titles, caveat } = proneLongest();
+  const before = await turns(page, panel).count();
+  await send(page, panel, CAVEAT_QUESTION);
+  await expect.poll(() => turns(page, panel).count()).toBeGreaterThanOrEqual(before + 2);
+  const card = lastCard(page, panel);
+  await page.locator(`${panel} .ask-thread`).evaluate((el) => (el.scrollTop = el.scrollHeight));
+  const heading = card.locator("[data-testid=ask-card-heading]");
+  const note = card.locator("[data-testid=ask-card-caveat]");
+  await expect(note).toHaveText(caveat);
+  expect(titles, `${where}: the longest prone heading`).toContain((await heading.innerText()).trim());
+  const h = (await heading.boundingBox())!;
+  const c = (await note.boundingBox())!;
+  const first = (await card.locator(".coach-block-sentence").first().boundingBox())!;
+  const box = (await card.boundingBox())!;
+  expect(c.y, `${where}: the caveat under the heading`).toBeGreaterThanOrEqual(h.y + h.height - 0.5);
+  expect(c.y + c.height, `${where}: the caveat above the answer`).toBeLessThanOrEqual(first.y + 0.5);
+  expect(c.x, `${where}: the caveat inside the card`).toBeGreaterThanOrEqual(box.x - 0.5);
+  expect(c.x + c.width, `${where}: the caveat inside the card`).toBeLessThanOrEqual(box.x + box.width + 0.5);
+  for (const el of [heading, note]) {
+    const clipped = await el.evaluate((e) => e.scrollWidth - e.clientWidth > 1 || e.scrollHeight - e.clientHeight > 1);
+    expect(clipped, `${where}: not clipped`).toBe(false);
+  }
+  // The source line stays as it is, under the answer.
+  await expect(card.locator('.coach-block-source[data-source="general"]')).toContainText("General advice");
+  await cardsHold(page, panel, where);
+}
+
 test("at 1440, Ember: an authored advice entry (switch on through the harness), labelled, inside the panel", async ({ page }) => {
   await openShot(page, "today-returning", { width: 1440, height: 900 }, "ember", { advice: "1" });
   await openOnToday(page, ".ask-panel");
   await askUntilAdvice(page, ".ask-panel", "advice 1440");
   await adviceHolds(page, ".ask-panel", "advice 1440");
   await shot(page, "ember-advice-1440");
+  await caveatHolds(page, ".ask-panel", "advice caveat 1440");
+  await shot(page, "ember-advice-caveat-1440");
 });
 
 test.describe("the authored advice on a 360 px phone", () => {
@@ -228,6 +283,8 @@ test.describe("the authored advice on a 360 px phone", () => {
     await askUntilAdvice(page, ".ask-sheet", "advice phone 360");
     await adviceHolds(page, ".ask-sheet", "advice phone 360");
     await shot(page, "manuscript-advice-phone-360");
+    await caveatHolds(page, ".ask-sheet", "advice caveat phone 360");
+    await shot(page, "manuscript-advice-caveat-phone-360");
   });
 });
 

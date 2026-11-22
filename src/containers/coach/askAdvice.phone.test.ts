@@ -101,4 +101,19 @@ describe("the phone", () => {
     const last = getAskState().turns.at(-1);
     expect(last?.kind === "card" && last.card.shape !== null ? last.card.source : null).toEqual({ kind: "general", authored: true });
   });
+
+  it("adv13, on: a symptom question whose top entry is prone gets that entry under the instrument caveat; its own how-to gets it bare", async () => {
+    __setAdviceOfferedForTests(true);
+    const file = await loadAdvice("en");
+    expect(engineFor("my barre chord buzzes")).toBe("advice");
+    const last = getAskState().turns.at(-1);
+    const card = last?.kind === "card" && last.card.shape !== null ? last.card : null;
+    expect(card?.title?.values.text).toBe(file?.entries["chords.barre"].title);
+    expect(card?.caveat?.values.text).toBe(file?.caveat);
+    expect(card?.source).toEqual({ kind: "general", authored: true });
+    fresh();
+    expect(engineFor("how hard should i press the strings")).toBe("advice");
+    const bare = getAskState().turns.at(-1);
+    expect(bare?.kind === "card" && bare.card.shape !== null ? bare.card.caveat : "no card").toBeUndefined();
+  });
 });
