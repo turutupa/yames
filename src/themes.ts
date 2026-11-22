@@ -439,7 +439,9 @@ const ivory: Theme = {
     "--accent-subtle": "rgba(114, 82, 7, 0.1)",
     "--accent-subtle-hover": "rgba(114, 82, 7, 0.18)",
     "--accent-text": "#ffffff",
-    "--accent-ink-on-tint": "#624706",
+    // #624706 measured 4.44:1 under the wizard's "Skip" on Windows (the RTX's
+    // layout shard, 2026-11-21); this is the same hue a shade deeper, 4.7:1 there.
+    "--accent-ink-on-tint": "#5e4405",
     "--accent-2": "#0d645e",
     "--accent-2-subtle": "rgba(13, 100, 94, 0.10)",
     "--accent-2-text": "#ffffff",

@@ -28,7 +28,13 @@ import {
   type Tool,
 } from "../../test/parity/tools";
 import { load } from "@tauri-apps/plugin-store";
-import { instrumentChoice } from "../../instrumentChoice";
+import {
+  answerInstrument,
+  instrumentChoice,
+  instrumentPickCount,
+  instrumentUndoGood,
+  undoInstrumentAnswer,
+} from "../../instrumentChoice";
 import { MainWindow } from "./MainWindow";
 
 const [METRONOME, SETLIST, DRILL, JAM, SONGS] = TOOLS as unknown as [Tool, Tool, Tool, Tool, Tool];
@@ -588,6 +594,36 @@ describe("the sidebar, the coach and Settings", () => {
     press("⌘,");
     await waitFor(() => expect(document.querySelector(METRONOME.landmark)).toBeNull());
     expect(document.querySelector("#settings-coach")).not.toBeNull();
+  });
+
+  // inst3 LOW-3 (pol5): the same instrument chosen in Settings → Devices retires the question's Undo.
+  it("the question's Undo goes once Settings → Devices picks the same instrument", async () => {
+    await openShell({}, { instrumentPicked: false });
+    await waitFor(() => expect(instrumentChoice()).toEqual({ read: true, instrument: "electric-guitar", picked: false }));
+    const before = instrumentPickCount();
+    let done: ReturnType<typeof answerInstrument> = null;
+    await act(async () => {
+      done = answerInstrument("bass");
+    });
+    // MainWindow's applier counts the answer's own press; its Undo is good.
+    expect(instrumentPickCount()).toBe(before + 1);
+    expect(instrumentUndoGood(done!.undo)).toBe(true);
+    press("⌘,");
+    await waitFor(() => expect(document.querySelector("#settings-instrument .instrument-dropdown-trigger")).not.toBeNull());
+    await act(async () => {
+      fireEvent.click(document.querySelector("#settings-instrument .instrument-dropdown-trigger")!);
+    });
+    const bass = [...document.querySelectorAll("#settings-instrument .instrument-dropdown-item")].find((b) =>
+      b.classList.contains("selected"),
+    );
+    expect(bass).toBeDefined();
+    await act(async () => {
+      fireEvent.click(bass!);
+    });
+    expect(instrumentChoice()).toEqual({ read: true, instrument: "bass", picked: true });
+    expect(instrumentPickCount()).toBe(before + 2);
+    expect(instrumentUndoGood(done!.undo)).toBe(false);
+    expect(undoInstrumentAnswer(done!.undo)).toBeNull();
   });
 
   it("keeps the anchors other screens jump to", async () => {

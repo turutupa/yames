@@ -69,7 +69,18 @@ export type InstrumentChoice = Readonly<{
 
 const UNREAD: InstrumentChoice = Object.freeze({ read: false, instrument: DEFAULT_INSTRUMENT, picked: false });
 let current: InstrumentChoice = UNREAD;
+/**
+ * How many presses have chosen an instrument this run, wherever they were made
+ * (`noteInstrumentPick`), published beside the choice. An Undo remembers the
+ * count its own press left, so the same id chosen again in Settings → Devices
+ * retires it (inst3 LOW-3): the choice alone cannot tell the two apart.
+ */
+let pickCount = 0;
 const listeners = new Set<() => void>();
+
+function notify(): void {
+  for (const listener of [...listeners]) listener();
+}
 
 /** Saves the instrument and its marker and pushes the profile; resolves true when the store took it. */
 export type InstrumentApplier = (id: string, picked: boolean) => Promise<boolean>;
@@ -79,7 +90,26 @@ let applier: InstrumentApplier | null = null;
 export function publishInstrumentChoice(next: InstrumentChoice): void {
   if (next.read === current.read && next.instrument === current.instrument && next.picked === current.picked) return;
   current = Object.freeze({ read: next.read, instrument: next.instrument, picked: next.picked });
-  for (const listener of [...listeners]) listener();
+  notify();
+}
+
+/**
+ * MainWindow, on every press that chooses an instrument (Settings → Devices,
+ * the wizard's W1, the question's own answer through the applier), even when
+ * the id is the one already stored. Any Undo made before it is retired.
+ */
+export function noteInstrumentPick(): void {
+  pickCount += 1;
+  notify();
+}
+
+export function instrumentPickCount(): number {
+  return pickCount;
+}
+
+/** The pick count, for a component that shows an Undo (it re-renders when another press retires it). */
+export function useInstrumentPickCount(): number {
+  return useSyncExternalStore(subscribe, instrumentPickCount, instrumentPickCount);
 }
 
 /** MainWindow, once: the way a press here changes the instrument. Returns the unregister. */
@@ -119,8 +149,11 @@ export function instrumentAskDue(choice: InstrumentChoice): boolean {
 export const INSTRUMENT_ANSWERS = FIRST_RUN_INSTRUMENTS;
 export type InstrumentAnswer = (typeof FIRST_RUN_INSTRUMENTS)[number];
 
-/** What a press changed, and the one way back: from `left` to `back`, fallen back again. */
-export type InstrumentUndo = Readonly<{ back: string; left: string }>;
+/**
+ * What a press changed, and the one way back: from `left` to `back`, fallen
+ * back again. `pick` is the pick count the press left (`instrumentPickCount`).
+ */
+export type InstrumentUndo = Readonly<{ back: string; left: string; pick: number }>;
 
 /**
  * The answer's one press. Refused (null, nothing written) when the question is
@@ -140,12 +173,23 @@ export function answerInstrument(
   // At once, not when MainWindow's state comes back round: a second press in
   // between finds the question answered.
   publishInstrumentChoice({ read: true, instrument: to, picked: true });
-  return { undo: { back: was.instrument, left: to }, saved };
+  // After the applier: MainWindow's applier counts this press itself.
+  return { undo: { back: was.instrument, left: to, pick: pickCount }, saved };
 }
 
-/** The Undo is still good: the instrument is still the one the answer left, still marked picked. */
+/**
+ * The Undo is still good: the instrument is still the one the answer left,
+ * still marked picked, and nothing has chosen an instrument since (the same id
+ * picked again in Settings is that player's choice, not this answer's).
+ */
 export function instrumentUndoGood(undo: InstrumentUndo): boolean {
-  return current.read && current.picked && current.instrument === undo.left && applier !== null;
+  return (
+    current.read &&
+    current.picked &&
+    current.instrument === undo.left &&
+    pickCount === undo.pick &&
+    applier !== null
+  );
 }
 
 /**
@@ -232,6 +276,7 @@ export function undoInstrumentNotNow(notNow: InstrumentNotNow): Promise<boolean>
 /** Tests only. */
 export function resetInstrumentChoiceForTests(): void {
   current = UNREAD;
+  pickCount = 0;
   applier = null;
   listeners.clear();
 }

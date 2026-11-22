@@ -40,7 +40,9 @@ $moved = ""
 if ($Sha) {
   $head = (cmd /c "git rev-parse HEAD 2>&1").Trim()
   if (-not $head.StartsWith($Sha)) {
-    $full = "$(cmd /c "git rev-parse --verify --quiet `"$Sha^{commit}`" 2>nul")".Trim()
+    # git.exe directly, as rtx-probe.ps1 does: through `cmd /c` PowerShell 5.1 dropped the inner
+    # quotes and cmd then ate `^` as its escape, so this came back empty and no gate ever moved HEAD.
+    $full = "$(& git.exe rev-parse --verify --quiet "$Sha^{commit}" 2>$null)".Trim()
     $dirty = (cmd /c "git status --porcelain --untracked-files=no 2>&1") -join " | "
     if ($full -and -not $dirty.Trim()) {
       cmd /c "git checkout --quiet --detach $full 2>&1" | Out-Null

@@ -192,11 +192,28 @@ test.describe("on a phone", () => {
     await openShot(page, "session-ask-ready", SMALL, "ember", { lng: "ru" });
     await settleAnimations(page);
     const f = await askFooter(page);
-    expect(f.fit).toBe("stack");
-    expect(f.justPlay!.top).toBeGreaterThanOrEqual(f.big!.bottom);
+    // Which of the two the pair needs depends on the face: Linux's fonts stack
+    // it, Windows' fit it side by side in the smaller words (the RTX,
+    // 2026-11-21). Either is right; it is never left at the full size, and
+    // whichever it is, it is whole.
+    expect(["small", "stack"], `data-fit is ${String(f.fit)}`).toContain(f.fit);
+    if (f.fit === "stack") {
+      expect(f.justPlay!.top, "stacked: Just play is under the big answer").toBeGreaterThanOrEqual(f.big!.bottom);
+    } else {
+      expect(Math.abs(f.big!.top - f.justPlay!.top), "side by side: one row").toBeLessThanOrEqual(1);
+      expect(Math.abs(f.big!.height - f.justPlay!.height), "side by side: one height").toBeLessThanOrEqual(1);
+      const apart = f.justPlay!.left >= f.big!.right - 1 || f.big!.left >= f.justPlay!.right - 1;
+      expect(apart, "side by side: the two do not overlap").toBe(true);
+    }
     expect(Math.abs(f.big!.width - f.justPlay!.width)).toBeLessThanOrEqual(1);
+    expect(f.big!.height).toBeGreaterThanOrEqual(44);
     expect(f.clipped).toBe(0);
     expect(f.bigLines).toBeLessThanOrEqual(2);
+    expect(f.justPlayLines).toBeLessThanOrEqual(2);
+    for (const b of [f.big!, f.justPlay!]) {
+      expect(b.left, "inside the window").toBeGreaterThanOrEqual(-1);
+      expect(b.right, "inside the window").toBeLessThanOrEqual(SMALL.width + 1);
+    }
     expect(f.justPlay!.bottom).toBeLessThanOrEqual(f.vh + 1);
   });
 });

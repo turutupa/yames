@@ -17,7 +17,13 @@ import { installSettings } from "../../../test/parity/store";
 import { FINISHER_KEY, resetFinisherForTest } from "../../../session/finisherToday";
 import { dayKey } from "../../../session/swap";
 import type { Jam } from "../../../jam";
-import { finisherRemovalSettling, pressRemoveFinisher, resetFinisherRemovalForTests } from "../finisherRemove";
+import {
+  REMOVE_SETTLE_MAX_MS,
+  finisherRemovalNow,
+  finisherRemovalSettling,
+  pressRemoveFinisher,
+  resetFinisherRemovalForTests,
+} from "../finisherRemove";
 
 const BLUES = { jamId: "j1", title: "Slow blues" };
 
@@ -92,5 +98,52 @@ describe("useSessionRun — a start while Remove from today is with the store (f
     h.rerender({ ...h.props, view: "session" });
     await waitFor(() => expect(h.result.current.run.phase).not.toBe("idle"));
     expect(h.props.setView).toHaveBeenCalledWith("session");
+  });
+
+  // fin1b review L-a: a store call that never answers no longer holds Today's starts until a restart.
+  it("a write that does not answer lets Start go after REMOVE_SETTLE_MAX_MS, says nothing; a late save gets its receipt", async () => {
+    const h = await mount();
+    const release = await holdWrites();
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      let pressed: Promise<void> = Promise.resolve();
+      act(() => {
+        pressed = pressRemoveFinisher(BLUES, h.result.current.actions.todayNow());
+      });
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(REMOVE_SETTLE_MAX_MS - 1);
+      });
+      expect(finisherRemovalSettling()).toBe(true);
+      let out: string | undefined;
+      act(() => {
+        out = h.result.current.actions.startToday();
+      });
+      expect(out).toBe("held");
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1);
+      });
+      // Let go, and nothing said: no "failed" (the write may still land), no receipt.
+      expect(finisherRemovalSettling()).toBe(false);
+      expect(finisherRemovalNow()).toBeNull();
+      // The write lands late: the key follows, and the press gets its receipt and Undo (review LOW 1).
+      await act(async () => {
+        release();
+        await pressed;
+      });
+      expect(h.fake.writes).toContainEqual([FINISHER_KEY, null]);
+      expect(finisherRemovalNow()).toMatchObject({ state: "live", jamId: BLUES.jamId, title: BLUES.title });
+      // The plan the next Start plays has no finisher (review LOW 3).
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      expect(h.result.current.finisherToday).toBeNull();
+      expect(playsBlues(h.result.current.plan.steps)).toBe(false);
+      act(() => {
+        out = h.result.current.actions.startToday();
+      });
+      expect(out).toBe("started");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

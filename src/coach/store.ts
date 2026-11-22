@@ -292,7 +292,10 @@ export function saidMilestonesForDisk(onDisk: Record<string, unknown>, said: Sai
   const out: Record<string, unknown> = { ...onDisk };
   for (const [id, at] of Object.entries(said)) if (!Object.prototype.hasOwnProperty.call(out, id) && Number.isFinite(at)) out[id] = at;
   const forgetBefore = now - SAID_BENCHMARK_KEEP_DAYS * DAY_MS;
-  for (const [id, at] of Object.entries(out)) if (id.startsWith("benchmark:") && isTime(at) && at < forgetBefore) delete out[id];
+  // Old by when it was shown and by its Session's own start (`@<start>`), so a
+  // clock that was behind at the showing does not forget a fresh one (pol3b2 F2).
+  const startOf = (id: string) => Number(id.slice(id.lastIndexOf("@") + 1 || id.length)) || -Infinity;
+  for (const [id, at] of Object.entries(out)) if (id.startsWith("benchmark:") && isTime(at) && Math.max(at, startOf(id)) < forgetBefore) delete out[id];
   const ids = Object.keys(out);
   if (ids.length <= SAID_MILESTONES_MAX) return out;
   // Past the cap (mso1 review L3, L4; pol3b): benchmarks go first, then Steps,
@@ -965,7 +968,16 @@ export function saveUnsuppressed(id: string): Written {
 
 /** Has this milestone been said (its card put on screen) on this install? */
 export function milestoneSaid(said: SaidMilestones, id: string): boolean {
-  return Object.prototype.hasOwnProperty.call(said, id);
+  if (Object.prototype.hasOwnProperty.call(said, id)) return true;
+  // A benchmark said under the id before pol3b (`benchmark:<p>/<e>/<day>`, no
+  // `@<start>`) and shown at or after this one's Session began is this one
+  // (pol3b2 F3): it is not said a second time after the upgrade.
+  const at = id.lastIndexOf("@");
+  if (!id.startsWith("benchmark:") || at < 0) return false;
+  const legacy = id.slice(0, at);
+  const start = Number(id.slice(at + 1));
+  const shown = Object.prototype.hasOwnProperty.call(said, legacy) ? said[legacy] : undefined;
+  return typeof shown === "number" && Number.isFinite(start) && shown >= start;
 }
 
 /**

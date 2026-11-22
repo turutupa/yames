@@ -751,6 +751,17 @@ describe("coach.milestones (leg mso1): a milestone is said once, ever", () => {
     expect(milestoneSaid(coachStored().milestones, "stepDone:p/s1")).toBe(true);
   });
 
+  // pol3b2 F3: an id from before pol3b (no `@<start>`) still counts for the Session it was shown in.
+  it("a benchmark said under the old id is not said again; an earlier Session's old id does not count", () => {
+    const start = NOW - DAY;
+    const said = { "benchmark:p/e/2026-11-20": start + 60_000 };
+    expect(milestoneSaid(said, `benchmark:p/e/2026-11-20@${start}`)).toBe(true);
+    // Shown before this Session began: another improvement, said.
+    expect(milestoneSaid(said, `benchmark:p/e/2026-11-20@${start + 120_000}`)).toBe(false);
+    expect(milestoneSaid(said, `benchmark:p/x/2026-11-20@${start}`)).toBe(false);
+    expect(milestoneSaid({ "stepDone:p/s1": NOW }, "stepDone:p/s1@1")).toBe(false);
+  });
+
   it("an unreadable value (a failed read, or not a map) is not overwritten and nothing is recorded", async () => {
     failLoad = "coach.milestones";
     await loadCoachStored();
@@ -819,6 +830,14 @@ describe("coach.milestones (leg mso1): a milestone is said once, ever", () => {
       NOW,
     );
     expect(Object.keys(out).sort()).toEqual(["benchmark:p/e/2026-11-19", "stepDone:p/s1"]);
+    // pol3b2 F2: shown by a clock that was far behind, its Session yesterday: kept; both old: dropped.
+    const stale = NOW - (SAID_BENCHMARK_KEEP_DAYS + 30) * DAY;
+    const byStart = saidMilestonesForDisk(
+      { [`benchmark:p/e/2026-11-20@${NOW - DAY}`]: stale, [`benchmark:p/e/2026-10-01@${stale}`]: stale },
+      {},
+      NOW,
+    );
+    expect(Object.keys(byStart)).toEqual([`benchmark:p/e/2026-11-20@${NOW - DAY}`]);
     const many: Record<string, number> = {};
     for (let i = 0; i < SAID_MILESTONES_MAX + 10; i += 1) many[`stepDone:p/s${i}`] = NOW - (SAID_MILESTONES_MAX + 10 - i);
     const capped = saidMilestonesForDisk({ odd: "later build" }, many, NOW);

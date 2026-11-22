@@ -25,6 +25,7 @@ import { DEFAULT_INSTRUMENT } from "../../constants/instruments";
 import {
   INSTRUMENT_PICKED_KEY,
   instrumentPickedFrom,
+  noteInstrumentPick,
   publishInstrumentChoice,
   registerInstrumentApplier,
 } from "../../instrumentChoice";
@@ -375,6 +376,8 @@ export function MainWindow() {
   const applyInstrument = useCallback((id: string, picked: boolean = true): Promise<boolean> => {
     if (!picked && !instrumentStoreReadRef.current) return Promise.resolve(false);
     if (picked) setInstrumentUnread(false);
+    // A press retires any older Undo of the question's (inst3 LOW-3).
+    if (picked) noteInstrumentPick();
     instrumentKnownRef.current = true;
     setInstrument(id);
     setInstrumentChosen(picked);
@@ -393,6 +396,8 @@ export function MainWindow() {
    * itself; this keeps the window's state and marks the value as pressed.
    */
   const pickInstrumentInSettings = useCallback((id: string) => {
+    // Even the id already stored: the question's Undo may no longer unpick it (inst3 LOW-3).
+    noteInstrumentPick();
     instrumentKnownRef.current = true;
     setInstrumentUnread(false);
     setInstrument(id);

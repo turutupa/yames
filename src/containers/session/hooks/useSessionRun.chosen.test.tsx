@@ -15,6 +15,7 @@ import { CUSTOM_PATH_ID, buildCustomExercise, customExerciseId } from "../../../
 import type { Recipe } from "../../../paths/custom";
 import { playableDoc } from "../MyExercises";
 import {
+  CHOSEN_PENDING_MAX_MS,
   CHOSEN_TODAY_KEY,
   NO_CHOSEN_KEYS_HANDED,
   resetChosenTodayForTest,
@@ -236,6 +237,53 @@ describe("useSessionRun — exercises added to today", () => {
     expect(out).toBe("held");
     act(() => h.result.current.actions.setChosenParts({ ...parts(), resolved: ["k1"] }));
     expect(h.result.current.chosenPending).toBe(false);
+  });
+
+  // pol4b review, finding 1: the hold never outlives CHOSEN_PENDING_MAX_MS, and a later answer starts it afresh.
+  it("a builder that never answers holds Start for CHOSEN_PENDING_MAX_MS at most; a later answer resets the wait", async () => {
+    const h = await mount(undefined);
+    act(() => h.result.current.actions.setChosenParts(NO_CHOSEN_KEYS_HANDED));
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const flush = () => act(async () => {
+        await vi.advanceTimersByTimeAsync(0);
+      });
+      const now = h.result.current.actions.todayNow();
+      await act(async () => {
+        await updateChosenToday((k) => withKey(k, "k1"), now);
+      });
+      await flush();
+      expect(h.result.current.chosenPending).toBe(true);
+      // One millisecond short: still held.
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(CHOSEN_PENDING_MAX_MS - 1);
+      });
+      expect(h.result.current.chosenPending).toBe(true);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1);
+      });
+      expect(h.result.current.chosenPending).toBe(false);
+      // The builder answers late: still not pending.
+      act(() => h.result.current.actions.setChosenParts({ ...parts(), resolved: ["k1"] }));
+      expect(h.result.current.chosenPending).toBe(false);
+      // The wait was reset: a key added after holds Start again, for its own full wait.
+      await act(async () => {
+        await updateChosenToday((k) => withKey(k, "k2"), now);
+      });
+      await flush();
+      expect(h.result.current.chosenPending).toBe(true);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(CHOSEN_PENDING_MAX_MS);
+      });
+      expect(h.result.current.chosenPending).toBe(false);
+      let out: string | undefined;
+      act(() => {
+        out = h.result.current.actions.startToday();
+      });
+      expect(out).toBe("started");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("nothing chosen: nothing pending, before and after the builder's first answer", async () => {

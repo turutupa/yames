@@ -133,16 +133,25 @@ export function choiceFactsFrom(
     jams?: readonly string[];
     presets?: readonly string[];
     followed?: readonly string[];
-    /** The saved jams' ids beside their names: the jam on screen counts only when saved (`finisher.ts` `jamOf`). */
-    jamIds?: readonly string[];
+    /**
+     * The saved jams' names by id, read from the same library element (pol5
+     * review 2, finding 1: two lists filtered apart could pair an id with
+     * another jam's name). The jam on screen counts only when saved
+     * (`finisher.ts` `jamOf`); "" for a saved jam with no usable name.
+     */
+    jamNames?: ReadonlyMap<string, string>;
     /** What the typed words name (`namedFacts`, leg pg1). */
     named?: NamedFacts;
   } = {},
 ): ChoiceFacts {
   const possible = Object.keys(here.possible).filter((name) => here.possible[name]);
   // Leg pg1: the jam `make_finisher` would take with no name, where it can run.
+  // By the library's name, as the runner names it, and none while the stage
+  // holds edits not saved, which the runner refuses (pg1 review LOW 2).
   const onScreen = ctx.screen === "jam" ? ctx.jam?.jam : undefined;
-  const saved = onScreen && (lists.jamIds ?? []).includes(onScreen.id) ? onScreen.name : null;
+  // A saved jam whose library name is unusable keeps the stage's name, as before pol5.
+  const library = onScreen ? lists.jamNames?.get(onScreen.id) : undefined;
+  const saved = onScreen && library !== undefined && ctx.jam?.unsaved !== true ? library || onScreen.name : null;
   return {
     screen: here.view,
     session: ctx.run && ctx.run.phase !== "idle" ? ctx.run.phase : "none",
