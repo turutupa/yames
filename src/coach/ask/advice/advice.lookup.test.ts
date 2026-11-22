@@ -44,6 +44,7 @@ import enFixtures8 from "./fixtures/en-8.json";
 import enFixtures9 from "./fixtures/en-9.json";
 import enFixtures10 from "./fixtures/en-10.json";
 import enFixtures11 from "./fixtures/en-11.json";
+import enFixtures12 from "./fixtures/en-12.json";
 import faultParaphrases from "./fixtures/dev/fault-paraphrases.json";
 import { matchCard } from "../match";
 import { asksAboutTuning } from "../helpMatch";
@@ -1149,6 +1150,46 @@ describe("en-11 (adv10, the fresh test after the freeze 54ffe43f, measured once)
       return hit !== null && x.expect.includes(hit.id);
     });
     expect(first.length).toBe(33);
+  });
+});
+
+describe("en-12 (adv11, the fresh test after the freeze 22c21999, measured once): pinned as measured, not tuned on", () => {
+  // `plans/coach/progress/adv11.md`: the lookup's half of the one run (`coach-adv11-en12-4b`). Behind the check,
+  // Standard 4B showed 2 of these 12 and Studio 8B 1, all of the misleading kind ("sustain is short on the g string"
+  // under both, "buzzing sound on the first few frets" under 4B): the owner's pass mark fails under both models.
+  const EN12_THROUGH = [
+    "sustain is short on the g string → bass.noteLength",
+    "buzzing sound on the first few frets → fretting.placement",
+    "my bass strings buzz in the middle of the neck → bass.muting",
+    "volume cuts in and out mid note → picking.dynamics",
+    "my strings slap the neck and buzz → bass.slap",
+    "can't get the 9th fret on d to ring out → fretting.placement",
+    "tips to warm up before a 10k run → practice.warmUp",
+    "how do i stop making the same mistake in my spreadsheets → practice.mistakes",
+    "my phone is slow, how do i speed it up → practice.slowFirst",
+    "how to calm nerves before a job interview → mind.nerves",
+    "what routine is best for the gym 3 days a week → practice.routine",
+    "how long to practise driving before the test → practice.shortOften",
+  ];
+  // The technique questions the guard refuses (not the floor): none. The seven with no entry fall under the floor.
+  const EN12_TECHNIQUE_REFUSED: string[] = [];
+  it("12 of the 80 out of scope reach an entry, 29 of 40 technique questions get the right one first", async () => {
+    __setAdviceOfferedForTests(true);
+    await loadAdvice("en");
+    const set = enFixtures12 as { questions: { q: string; expect: string[] }[]; none: string[] };
+    expect(set.none.length).toBe(80);
+    expect(set.questions.length).toBe(40);
+    const through = set.none.flatMap((q) => {
+      const hit = adviceFor(q, "en");
+      return hit ? [`${q} → ${hit.id}`] : [];
+    });
+    expect(through.sort()).toEqual([...EN12_THROUGH].sort());
+    const first = set.questions.filter((x) => {
+      const hit = adviceFor(x.q, "en");
+      return hit !== null && x.expect.includes(hit.id);
+    });
+    expect(first.length).toBe(29);
+    expect(set.questions.map((x) => x.q).filter((q) => adviceRefuses(q))).toEqual(EN12_TECHNIQUE_REFUSED);
   });
 });
 

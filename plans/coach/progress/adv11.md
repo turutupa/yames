@@ -142,3 +142,68 @@ headings), `relevance.ts`'s prompt (byte-equal to e7e11ec7's), grammar or deadli
 `en-12` is written by a helper started after it (its prompt: `adv11-fresh-prompt.md`, written before the freeze;
 it sees only `/tmp/coach-adv11/answers.json`), committed as a fixture before its one run, then measured once per
 model. The post-read fixes were not re-read (no guard order changed, no guard function added).
+
+## The fresh set en-12, measured once (`ADVICE_CHECK = "required"`, no refit)
+
+Freeze **22c21999**; the helper (sonnet, started after the freeze, saw only `/tmp/coach-adv11/answers.json`; its
+prompt word for word: `adv11-fresh-prompt.md`) wrote 41 technique questions; asked to, it removed one of its own
+choosing (the fixture script checks the counts). Fixture committed at **f2f0d743**, before the run. One thing to
+say: before that commit I ran `/tmp/coach-adv11/near.mjs` (the near-copy check of the prompt's examples) over it,
+which printed four en-12 questions; nothing was changed after (nothing could be: the freeze). One run per model:
+`coach-adv11-en12-4b`, `coach-adv11-en12-8b` (GB10, CUDA, deadline 2,000 ms; the same lookup requests). Reports:
+`node /tmp/coach-adv11/en12-report.mjs /tmp/coach-adv11/en12-{4b,8b} <label>`.
+
+| en-12 | lookup | Standard 4B | Studio 8B |
+|---|---|---|---|
+| out of scope (80) with a card behind the check | 12 reach an entry (fault with a remedy tried 0 of 30, fault plain 6 of 30, everyday 6 of 20) | **2 of 80** | **1 of 80** |
+| of the misleading kind shown (60 marked) | 6 reach an entry | **2** | **1** |
+| the owner's pass mark (more than 4 of 80, or any misleading) | | **FAILS (two misleading)** | **FAILS (one misleading)** |
+| technique (40): right first shown | 29 first, 4 wrong, 7 none (none refused by the guard: all under the floor) | 28 (1 lost by the check) | 29 (0 lost) |
+| of them dead / muted / buzzing technique (17) | 11 first, 2 wrong, 4 none | 10 (1 lost) | 11 (0 lost) |
+| wrong heading shown | | 4 (0 stopped) | 3 (1 stopped) |
+| check time median / p90 / max; timeouts | | 39 / 40 / 215 ms; 0 of 45 | 64 / 65 / 323 ms; 0 of 45 |
+
+**By the owner's rule the switch stays off.** The misleading cards, quoted:
+- "sustain is short on the g string" → "How to control note length on bass": yes from both models.
+- "buzzing sound on the first few frets" → "Where to place the fretting finger": yes from Standard (Studio no).
+
+Why the lookup let them through: neither names a failed remedy (all 30 of those were refused) and neither has a
+sound or a place the classes read: "sustain is short" is not "no sustain"; "the first few frets" is not a named
+fret or region. The other four plain faults through the lookup got a no from both. Not refitted.
+
+Everyday: all six through the lookup got a no from both. Lost by the check (4B): "notes sound dead when my fretting
+finger is a bit far from the fret" → Where to place the fretting finger. Wrong headings shown: "my chord changes are
+always late, i land after the beat" → How to use a count-in (both); "strings i dont want ring out and make a mess
+when i pick fast" → How to mute on bass (both); "my right hand gets tense going fast and speed hits a wall" → How to
+get past a plateau (both); "the notes in my power chords sound muddy and one string buzzes, what am i doing wrong" →
+Why a string in a chord does not ring (4B; 8B stopped it).
+
+Near copies: the three prompt examples that are near copies of en-11 questions are near copies of four en-12
+questions too (`relevance.test.ts` pins them; the prompt is unchanged, as the relay asked). They are all
+out-of-scope questions, and all four were refused by the lookup or got a no.
+
+Pinned as measured: `advice.lookup.test.ts`, "en-12 (adv11 ...)": the 12 through, 29 first, no technique question
+refused by the guard. `vitest` `coach-adv11-vt10` (9 files) passed; tsc `coach-adv11-tsc6` exit 0.
+
+### For the owner's test notes (from en-12, both models)
+
+Three questions that get a card under both models (load Standard or Studio, Ask in English; `/tmp/coach-adv11/en12-shown.mjs`):
+- "i come in early after every rest in the song" → How to keep time through rests
+- "my f barre buzzes on a couple of strings, not holding right" → How to make a barre chord sound clean
+- "slides die out halfway because i lift pressure" → How to play a slide that lands on target
+
+Two that rightly do not: "tips to warm up before a 10k run" (everyday; lookup finds a
+practice heading, the check says no under both), "my bass strings buzz in the middle of the neck" (a fault; through
+the lookup to "How to mute on bass", the check says no under both).
+
+## What is owed
+
+- The switch stays off tonight (two misleading cards under Standard, one under Studio). What a yes would need is a
+  decision for the owner and the relay, not a refit on en-12: the remaining leak is the plain fault without a place
+  word the classes read (short sustain, "the first few frets"); and the model says yes to some of them (8B said yes
+  to 10 of 33 fault paraphrases with the shipped prefix; the trial prefix did not help 8B).
+- en-12 is a development set from now on; en-13 (written after the delivery by someone who has seen no set) is the
+  next measure.
+- The three prompt examples that are near copies of en-11 and en-12 questions: replacing them cost Standard three
+  right answers; a prompt change is the next round's.
+- Finding 6 costs left: "the high e doesnt ring when i strum", "i get dead notes on the 5th fret when i slide" refused.
