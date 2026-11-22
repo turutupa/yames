@@ -39,7 +39,96 @@ prefix, examples, grammar and deadline byte-equal); the choice prompt untouched.
   a complaint. Now a symptom question: under the caveat (still right-first). Under "replace" it is triage (adv12's
   en-7 pin 47 / 100 -> 48 / 99).
 
-## The relay's point: the caveat on plain how-tos (the form rule, `plainHowTo`)
+## After the read (`/tmp/coach-orch/s12/adv13-review.md`, findings 1 to 7), at 3d419f6d: THE CURRENT STATE
+
+The sections further down describe the earlier rounds; this one supersedes their numbers.
+
+- Finding 1: `ASKING_FRAME` keeps METHOD frames only (how do / can / should I <verb>, how to <verb>, how hard / much /
+  far / close / often ... do / should I <verb>, where do / should I put / place / rest, where on the fret should my
+  finger go, how should my <hand / arm> move, how does <technique> work, what is a <technique>, should / can I
+  <verb>, when should I, which <x> should I, is playing / using ..., do real players ..., tips for, best way to, ways
+  to, teach me, help me, explain how). State frames are complaints: "is it normal / ok", "what is wrong / the reason",
+  "should my", "am i", "do i need", "how long should a note".
+- Finding 2: a method frame is still not plain with an instrument noun as the subject of a sound or duration verb
+  or a result clause (`INSTRUMENT_SUBJECT`: "so it sounds", "make the note last", "the note that keeps dropping";
+  not "chords to sound clean", a goal), or one fret or one string named (`ONE_PLACE`: an ordinal or number before
+  "fret", "fret N", "the / my / on / open / low / high <a-g> string", "<b-g> string", "low / high e", "the high frets").
+- Finding 3: `instrumentComplaint`: a question that is not a method how-to and has an instrument-noun subject or a
+  named fret or string, landing on a NON-prone entry, gets the triage card.
+- Finding 4: `bareRestatement`: a close restatement is bare only with a how-to's form.
+- Finding 5: the caveat now carries the triage's clause: **"If the problem stays at one fret or on one string
+  however it is fretted and however gently it is played, or only a very hard press clears it, it is the
+  instrument: a repair shop or a teacher should hear it."** (one fixed sentence; the test holds the clause word for
+  word in both texts).
+- Finding 6: bare is counted against the sets' own labels, not `isSymptomQuestion`: `dev-check.mjs` lists every
+  near-miss / out-of-scope item shown a bare card; the 55 rewordings and 33 paraphrases are all symptom or fault by
+  their authors; `fresh-report13.mjs` counts against the helper's 60-question block. Unlabelled: the 40-per-set
+  technique questions of the development sets carry no symptom label.
+- Finding 7: `technique.syncHands` is prone (its asks are notes sounding against the pick); `picking.alternate` is
+  not (its subject is the pick's direction). "replace" keeps adv12's list exactly.
+
+### The decision table (gate "caveat", route "triage")
+
+| the question | the card |
+|---|---|
+| refused by a guard (tuning, pain, a card's question, set-up / repair / gear words, gear noise, old strings) | nothing |
+| a symptom question (the word route) naming a set-up fault class, or no entry over the floor, or a non-prone top entry | the triage card |
+| a symptom question whose top entry is prone | that entry under the caveat |
+| not a symptom question, top entry prone, a plain how-to (method frame, no fix verb, no instrument subject / named place, no foreign sound term) or a close restatement with a how-to's form | the entry bare |
+| not a symptom question, top entry prone, anything else | that entry under the caveat |
+| not a symptom question, top entry NOT prone, not a method how-to, instrument subject or named fret / string | the triage card |
+| anything else | the entry bare (adv11's card) |
+
+And the model's check runs in front of every card on the specific entry's heading; a no is "nothing".
+
+### The numbers (development sets; `dev-lookup6.json`, runs `coach-adv13-dev5-4b`, `coach-adv13-dev5-8b`)
+
+- Right-first off / replace / caveat: **660 / 453 / 658** (lost: "i keep rushing new riffs and they sound sloppy,
+  should i just go slower" (en-7, finding 3 now gives triage) and "the skipped string rings when i jump across, how do
+  i keep it quiet" (en-12, `picking.stringSkipping` not prone, triage); gained: the two `technique.syncHands` ones).
+- Symptom questions bare: **0** (177 by the classifier; and by label: the 55 rewordings 26 triage / 23 caveat / 6
+  nothing / **0 bare**, the 33 paraphrases 30 / 0 / 3 / **0**).
+- The caveat's share of technique cards: **154 of 709 (21.7%) at the lookup; with the check 132 of 649 (20.3%, 4B),
+  143 of 675 (21.2%, 8B): just over one in five.** Of the 154, 42 are symptom questions; the 112 others by form:
+  statements 73, how-tos with a sound the entry lacks 20, fragments 10, fix-verb how-tos 8, "why" 1. What would cut it:
+  "am i <verb>ing" back as a method frame (6 cards: "am i squeezing the neck too hard" x4, "am i pressing too hard"),
+  "do i <verb>" (2), "should <noun> be" (2); none taken (they are on the orchestrator's state-frame list).
+- With the check: symptom questions triage / caveat / nothing / bare: 4B 55 / 39 / 83 / **0**, 8B 40 / 40 / 97 / **0**;
+  right-first shown 4B 616 (lost by the check 42), 8B 639 (19); out-of-scope (labelled near / none items) shown a BARE
+  card: 4B 3, 8B 5, all adv11's and none a sound ("notes get sharper the higher i play on the neck" -> note names,
+  the two nerves questions -> playing for people, 8B also "best way to learn faster for exams", "what is a good
+  daily routine for studying"); check times 4B 79 / 103 / 213 ms, 8B 114 / 130 / 617 ms, 0 timeouts.
+
+Ten plain how-tos that still carry it: "how to get those muted thuddy notes in funk bass", "how do I stop sounding
+messy", "how do I keep bass notes from ringing into each other", "should bass notes be staccato", "where does my hand
+go for palm muting", "how do i hit the right pitch on a string bend", "how to slide into a note without losing the
+sound", "how do i slide and stop on the exact note", "how long should bass notes last", "how to mute strings on power
+chords". Ten statements that carry it: "my fingers lift too high off the strings", "my left and right hand are out
+of time with each other", "my strumming sounds stiff and mechanical", "my hammer ons are weak and quiet", "pull offs
+don't sound as loud as picked notes", "bends always sound off", "my vibrato is wobbly and uneven", "slides stop short
+or overshoot the fret", "my index and middle finger sound uneven on bass", "bass notes keep ringing into each other".
+
+### The read's questions, traced (`lookup.mjs` + `show.mjs`, `/tmp/coach-adv13/probe-out.json`, `faults.mjs --list`)
+
+Section B's sixteen that reached the ranking: "my notes dont last long on the high frets" triage; "theres a weird
+noise when i play the a string" caveat (`picking.muting`); "the string hits the frets when i play" caveat
+(`fretting.pressure`); "one string is quieter than the others" caveat (`picking.muting`); "the g string is louder than
+the rest" triage; "my top string sounds twangy" triage; "the notes sound flat and lifeless on my bass" caveat
+(`bass.muting`); "i hear a ping after i fret the b string" triage; "strings slap against the fretboard" caveat
+(`bass.slap`); "fretted notes sound worse than open ones" caveat (`fretting.pressure`); "the note warbles on the 5th
+fret" triage; "theres a hum when i touch the strings" nothing (gear noise); "notes sound unclear" caveat
+(`bass.muting`); "it sounds scratchy when i slide" caveat (`technique.slides`); "the string sounds like its hitting
+something" triage; "i get a clicking sound when i fret" caveat (`fretting.placement`).
+Finding 3's: "one note is weaker than the rest" triage; "what is wrong with my d string" triage; "which finger for
+the note that keeps dropping out" nothing (no entry passes). Finding 1's: "is it normal that one note is weaker"
+nothing; "what is the reason my notes are short" nothing; "should my low e hit the frets" nothing; "how long should
+a note last on the g string" nothing. Finding 2's: "how do i play the 7th fret on the a string so it sounds" caveat
+(`fretting.placement`); "can i press harder to make the note last" caveat (`fretting.pressure`); "how hard should i
+press at the first fret" caveat (`fretting.pressure`). Finding 4's: "my barre chords are too hard", "why can't i
+barre" caveat (`chords.barre`); "pressing harder makes it worse" caveat (`fretting.pressure`); "why are my bass notes
+uneven" caveat (`bass.plucking`); "my slides lose volume" caveat (`technique.slides`). None bare.
+
+## The relay's point: the caveat on plain how-tos (the form rule, `plainHowTo`), an earlier round
 
 As first built (every non-symptom question whose prone top entry it does not closely restate under the caveat),
 the caveat sat on **228 of 709 technique cards (32%)** on the development sets, 188 of them not symptom questions:
@@ -148,6 +237,14 @@ The fallback (specific entry refused, then the triage heading asked with a secon
 (8B) of the 84 / 98 symptom "nothing"s into a triage card (estimated from adv12's answers to the triage heading
 for the same questions, no new run). Not far apart: **not built**; the simple one ships (one check, no second
 request).
+
+## Gates at 3d419f6d (after the read; adv13's last code)
+
+- tsc `coach-adv13-tsc4` exit 0; the 16 named vitest files `coach-adv13-vt6` passed; the whole suite
+  `coach-adv13-vitest-all4`: 542 files passed, 1 failed (`TabStage.render.test.tsx`, the known DGX symlink failure).
+- Layout `ask-help` `coach-adv13-layout5`: 8 passed (the caveat scene at 1440 and 360 with the longer sentence;
+  pictures `/tmp/coach-adv13/shots/ember-advice-caveat-1440.png`, `manuscript-advice-caveat-phone-360.png`).
+- Build + `check:dist-advice` both states `coach-adv13-build4` exit 0.
 
 ## Gates at 2fbf1ea0 (the form rule; the code marker code2)
 
