@@ -75,6 +75,41 @@ of the word route alone on the development sets: 26 right-firsts go to the triag
 to put to the relay with numbers once the sets are in: the triage lines first, then the specific
 entry under them (wins the 26 back, and no card is shown without the conditional).
 
+**16:10: the advice round after adv12** (all on `coach-adv`, dark, not merged into `coach` since
+ce1cc2cf; notes `progress/adv12.md`, `adv13.md`, `adv13-HANDOFF.md`; reads
+`/tmp/coach-orch/s12/adv12-review.md`, `adv13-review.md`, `adv13-review2.md`):
+- adv12's destination gate as a REPLACEMENT (a prone entry only for a near-verbatim how-to, else
+  the triage card) leaked nothing but replaced 206 of 660 right-first answers on the development
+  sets, and the models say yes to the triage heading about one time in three: stopped before its
+  freeze, no fresh set spent.
+- **adv13 (b78612a3, not frozen): the gate keeps the specific entry and shows ONE fixed caveat
+  sentence above it** ("If it stays at one fret or on one string however it is fretted, or only a
+  very hard press clears it, it is the instrument: a repair shop or a teacher should hear it.";
+  the relay agreed at 14:10: "never to a pressing card" meant "never without the conditional").
+  The decision, as it stands: a symptom question (by sound words) → triage when no entry or a
+  non-prone entry ranks, a prone entry under the caveat when one ranks; any question landing on a
+  prone entry (23 entries whose subject is how a note sounds) is BARE only as a plain how-to
+  (a METHOD frame: the player is the subject of an action verb; no fix-verb; no instrument noun
+  as a verb's subject; **no single fret or string named**), else under the caveat; a complaint
+  form landing on a non-prone entry → triage. The rule that made this work: **enumerate the safe
+  side (ways of asking a plain how-to: closed), never the complaint side (open)**. A first
+  noise fix that showed the caveat only when the question named a listed sound re-opened the
+  leak and was taken out.
+- Development sets (route off / replace / caveat): right-first 660 / 453 / 658; symptom or fault
+  questions shown a bare card 0 (counted against the sets' labels, not the classifier); the 55
+  reviewer rewordings 26 triage / 23 caveat / 6 nothing / 0 bare; the caveat is on 21% of
+  technique cards (the relay wants it rare; about one in five).
+- **Running: adv14** (fresh agent, same worktree): the re-read of adv13's last delta
+  (`adv13-review2.md`), fixes, the freeze, then `en-13` and `en-14` (60 symptom or fault questions
+  labelled by their authors, 20 everyday, 40 technique; one run per model, `"required"`, no
+  refit); "misleading" = a labelled symptom or fault question shown a BARE card. Ends with
+  `/tmp/coach-orch/s12/adv14-done` (per model, per set: CLEAN / NOT CLEAN) and
+  `progress/adv14.md`. **The switch rule (the relay's): two consecutive clean fresh sets.** If
+  both are clean under both models: tell the relay; the switch is the owner's and the relay's
+  word, as its own commit (`ADVICE_OFFERED` true for English, `ADVICE_CHECK = "required"`), after
+  `coach-adv` is merged and gated (tsc, vitest, build + `check:dist-advice`, the three Ask layout
+  specs, `i18n.songs-wave`), and M2 from tonight's RTX runs.
+
 **Open after the delivery, in this order:**
 1. (done at 13:25) `coach-advp` merged; `coach-s12-g3-rust` is the Rust suite on that head.
 2. **The triage entry, on a branch, dark** (the relay's call of 12:50, the owner is being told; if
