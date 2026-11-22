@@ -1,6 +1,7 @@
 {
   "language": "es",
   "noSpaces": false,
+  "vagueThings": ["música", "algo de música", "algo", "cualquier cosa", "lo que sea"],
   "verbs": {
     "open": ["abre los", "abre las", "abre el", "abre la", "abre","abrir", "abra", "ve a", "ve al", "ir a", "ir al", "vamos a", "llévame a", "llevame a"],
     "start": ["empieza", "empezar", "comienza", "comenzar", "inicia", "iniciar", "arranca", "toca", "tocar", "reproduce"],

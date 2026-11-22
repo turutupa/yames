@@ -22,6 +22,8 @@ export const CASES: RecipeCases = {
     ["mach as dur viertel", { root: "Ab", scale: "major", subdivision: 1 }],
     ["mach c dur achtel ab 5. bund", { root: "C", scale: "major", subdivision: 2, position: 5 }],
     ["mach c# moll pentatonik achtel", { root: "C#", scale: "minorPentatonic", subdivision: 2 }],
+    // The adjective as well as the noun (pol3c, review rules1d L3).
+    ["mach mir eine übung in a moll pentatonisch", { root: "A", scale: "minorPentatonic" }],
     ["erstelle a moll 7 arpeggio", { root: "A", chord: "m7", shape: "arpeggio" }],
     // "1 takt" is the count form for one bar (review t2dc, L1; pol3a).
     ["mach a moll pentatonik achtel 1 takt", { root: "A", scale: "minorPentatonic", subdivision: 2, bars: 1 }],
