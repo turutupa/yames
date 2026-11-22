@@ -97,9 +97,35 @@ with the full set.
 
 ## Status
 
-- [ ] design committed, copied to `/tmp/coach-orch/s10/adv1-design.md`
-- [ ] format milestone (type + ten entries) → `adv1-format`
-- [ ] the full English set (60 to 80)
-- [ ] fixtures for adv2
-- [ ] reader 1 (adversary), reader 2 (teacher): counts
-- [ ] tests: tsc, `advice.data.test.ts` via the queue → `adv1-done`
+- [x] design committed (6dc43e4e), copied to `/tmp/coach-orch/s10/adv1-design.md`
+- [x] format milestone: 7f5068c5 (type, switch, loader; 40 entries) → `adv1-format`. The type and the
+  file locations have not changed since.
+- [x] the full English set: **76 entries**, 14 topics.
+- [x] `fixtures/en.json` for adv2: 76 held-out questions (each entry reached at least once), 42 near
+  misses (tuning, set-up, body and pain, gear, the player's own numbers, commands, help words,
+  theory, unrelated).
+- [x] two fresh sonnet readers, different briefs, on all 76:
+  - reader 1, the rules' adversary: **9 entries found**, 8 fixed (fretting.pressure "pull notes
+    sharp" read as tuning; metronome.why "when you drift"; technique.syncHands; speed.tension and
+    mind.tired body advice and a presupposed tension; fretting.stretches "never force a reach";
+    mind.nerves breathing; practice.recordSelf hype; metronome.countIn "that bar"). Not taken: "Jam
+    does not record a take": the help set says it does (`help.entry.word.take`).
+  - reader 2, the teacher: **17 entries found** (plus minor notes on ~20 more); fixed 30 entries in
+    all (slow-first now answers "slow or full speed"; plateau drops "rest helps"; triplet counting;
+    economy picking and sweep; palm-mute direction; slides contradicted itself; bursts now "slightly
+    faster than clean", not "faster than the passage allows"; songs.learn no longer "hardest first";
+    reading.rhythm "in most music"; jam.mistakes folklore line cut; mind.talent overgeneralisation
+    cut). Its five missing topics (rushing/dragging, a beginner's first plan, fingerpicking, ghost
+    notes/slap, "am I improving") left out: rushing and "am I improving" are the player's own
+    measurements (the cards answer them), the other three are an open point for a later set.
+  - the data test then caught one more ("your hand" in rhythm.rests), fixed.
+- [x] tests: `advice.data.test.ts` 89/89 (job coach-adv1-vt2), tsc green (coach-adv1-tsc2) → `adv1-done`
+
+## For adv2 and adv3
+
+- adv2: the lookup checks `asksAboutTuning` / `asksAboutPain` itself before ranking; the floor is set
+  on `fixtures/en.json` (zero `none` through); the source explanation `ask.source.general` says "written
+  by the model", so an authored card needs its own explanation string; `see` is not rendered.
+- adv3: `text/<lng>.json` per locale, same ids in the same order, natural `asks` (two to six), answers
+  under the README rules; no digits; the 60-word bound is English's (scale it for the locale test).
+  Another language is answered only once `ADVICE_LANGS` names it, which needs its own fixtures.

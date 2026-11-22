@@ -79,7 +79,7 @@
     },
     "rhythm.rests": {
       "asks": ["how do I play rests properly", "how do I keep time through the silence", "what do I do during a rest"],
-      "answer": "A rest is part of the rhythm, so keep counting through it and stop the strings from ringing. Players often come back in early after a rest because silence feels long. Keep your hand moving in time over the strings without striking them, and the next note lands where it should."
+      "answer": "A rest is part of the rhythm, so keep counting through it and stop the strings from ringing. Players often come back in early after a rest because silence feels long. Keep the strumming or picking hand moving in time over the strings without striking them, and the next note lands where it should."
     },
     "rhythm.triplets": {
       "asks": ["how do I play triplets", "how do I count triplets", "what is a triplet", "my triplets sound uneven"],
