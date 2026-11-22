@@ -844,6 +844,13 @@ function loadable(tier: LoadTier): boolean {
  * during a load or a download landing mid-load is settled by the same code.
  */
 function reconcile(): void {
+  // A hold whose message never got through (both tries failed, as the first
+  // one after a webview reload can) is sent again here, on the next probe or
+  // input, until one does (warm read, F6): a reloaded page's first lower is
+  // what retires the old page's raise in Rust. Nothing is in flight while
+  // `sentHold` is null, so this never sends twice at once, and nothing a send
+  // does on its way back calls `reconcile`.
+  if (sentHold === null) syncHold();
   if (asking) {
     // An input while Rust is being asked is settled when the answer comes,
     // even if the answer is another throw.

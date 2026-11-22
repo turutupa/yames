@@ -898,6 +898,39 @@ describe("the router as its own choice (leg c3d3b; warm-read F5)", () => {
     expect(routerRow()?.state).toBe("warming");
   });
 
+  it("a hold that never got through is sent again at the next input, and the lower that lands reads Rust once, never in a loop (warm-read F6)", async () => {
+    const holds = () => argsOf("set_coach_hold").map((a) => (a as { held: boolean }).held);
+    let failing = true;
+    setInvokeResponse("set_coach_hold", () => (failing ? Promise.reject(new Error("boom")) : null));
+    setInvokeResponse("is_coach_loaded", () => true);
+    setInvokeResponse("get_coach_capabilities", caps({ modelResident: true, modelRole: "router", routerCatalogue: "cv1-f62e7d931c557043", routerCold: true }));
+    setCoachModelDisk(withRouter(routerStatus()), 32_768);
+    restoreCoachModelChoice("router");
+    await openCoachStartupGate();
+    await flush();
+    // The reloaded page's first lower failed, and so did its one resend.
+    const failed = holds().length;
+    expect(failed).toBeGreaterThanOrEqual(2);
+    expect(holds().every((h) => h === false)).toBe(true);
+    await flush();
+    expect(holds().length).toBe(failed);
+    // Rust answers again; the next input sends the lower, once.
+    failing = false;
+    const capsBefore = calls("get_coach_capabilities");
+    setCoachModelDisk(withRouter(routerStatus()), 32_768);
+    await flush();
+    expect(holds().length).toBe(failed + 1);
+    expect(holds()[failed]).toBe(false);
+    // The lower with the router cold reads Rust once (c3d3b's re-read)...
+    expect(calls("get_coach_capabilities")).toBe(capsBefore + 1);
+    // ...and nothing after it sends the hold or reads Rust again.
+    setCoachModelDisk(withRouter(routerStatus()), 32_768);
+    await flush();
+    expect(holds().length).toBe(failed + 1);
+    expect(calls("get_coach_capabilities")).toBe(capsBefore + 1);
+    expect(calls("load_coach_model")).toBe(0);
+  });
+
   it("a stock pick with the router resident loads the stock tier", async () => {
     setInvokeResponse("is_coach_loaded", () => true);
     setInvokeResponse("get_coach_capabilities", caps({ modelResident: true, modelRole: "router", routerCatalogue: "cv1-f62e7d931c557043" }));
