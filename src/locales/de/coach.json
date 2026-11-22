@@ -78,7 +78,8 @@
       "downloadingNoPercent": "lädt herunter",
       "checking": "prüft den Download",
       "warming": "wärmt auf",
-      "unloading": "gibt frei"
+      "unloading": "gibt frei",
+      "notUsedHere": "in dieser Sprache nicht genutzt"
     },
     "state": {
       "ready": "Geladen und bereit",
@@ -99,10 +100,11 @@
     },
     "router": {
       "name": "Fragen-Helfer",
-      "what": "Hilft nur „Fragen“, zu verstehen, was du tippst. Es schreibt nichts: Tipps und Notizen kommen weiter aus den Regeln der App.",
-      "langs": "Versteht Anfragen auf {{langs}}.",
-      "langsNotHere": "Versteht Anfragen nur auf {{langs}}, nicht in der Sprache, auf die diese App eingestellt ist, darum wird es hier nicht angeboten.",
-      "langsNotHereChosen": "Versteht Anfragen nur auf {{langs}}. In der Sprache, auf die diese App eingestellt ist, arbeitet „Fragen“ mit seinen eigenen Regeln."
+      "what": "Hilft nur „Fragen“, die passende Antwort auf deine Eingabe zu finden. Es schreibt nichts: Tipps und Notizen kommen weiter aus den Regeln der App.",
+      "langs": "Arbeitet mit Anfragen auf {{langs}}.",
+      "langsNotHere": "Arbeitet nur mit Anfragen auf {{langs}}, nicht in der Sprache, auf die diese App eingestellt ist, darum wird es hier nicht angeboten.",
+      "langsNotHereChosen": "Arbeitet nur mit Anfragen auf {{langs}}. In der Sprache, auf die diese App eingestellt ist, arbeitet „Fragen“ mit seinen eigenen Regeln.",
+      "removeFailed": "Der Fragen-Helfer ließ sich nicht entfernen."
     },
     "why": {
       "phone": "Nicht auf diesem Gerät",

@@ -78,7 +78,8 @@
       "downloadingNoPercent": "pobieranie",
       "checking": "sprawdzanie pobranego pliku",
       "warming": "rozgrzewanie",
-      "unloading": "zwalnianie pamięci"
+      "unloading": "zwalnianie pamięci",
+      "notUsedHere": "nieużywany w tym języku"
     },
     "state": {
       "ready": "Wczytany i gotowy",
@@ -99,10 +100,11 @@
     },
     "router": {
       "name": "Pomocnik Zapytaj",
-      "what": "Pomaga tylko Zapytaj zrozumieć, co wpisujesz. Niczego nie pisze: wskazówki i notatki nadal powstają z reguł.",
-      "langs": "Rozumie prośby w językach: {{langs}}.",
-      "langsNotHere": "Rozumie prośby tylko w językach: {{langs}}, a nie w języku, na który ustawiona jest ta aplikacja, więc nie jest tu oferowany.",
-      "langsNotHereChosen": "Rozumie prośby tylko w językach: {{langs}}. W języku, na który ustawiona jest ta aplikacja, Zapytaj działa według własnych reguł."
+      "what": "Pomaga tylko Zapytaj wybrać właściwą odpowiedź na to, co wpisujesz. Niczego nie pisze: wskazówki i notatki nadal powstają z reguł.",
+      "langs": "Obsługuje prośby w językach: {{langs}}.",
+      "langsNotHere": "Obsługuje prośby tylko w językach: {{langs}}, a nie w języku, na który ustawiona jest ta aplikacja, więc nie jest tu oferowany.",
+      "langsNotHereChosen": "Obsługuje prośby tylko w językach: {{langs}}. W języku, na który ustawiona jest ta aplikacja, Zapytaj działa według własnych reguł.",
+      "removeFailed": "Nie udało się usunąć pomocnika Zapytaj."
     },
     "why": {
       "phone": "Niedostępny na tym urządzeniu",

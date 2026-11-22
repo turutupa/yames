@@ -14,7 +14,14 @@ import {
   type RouterActions,
   type RouterRowInput,
 } from "./CoachModelSelectorRouter";
-import { __resetCoachLoaderForTests, getCoachModelSnapshot, openCoachStartupGate, setCoachModelChoice, setCoachModelDisk } from "../../hooks/coachLoader";
+import {
+  __resetCoachLoaderForTests,
+  getCoachModelSnapshot,
+  openCoachStartupGate,
+  setCoachModelChoice,
+  setCoachModelDisk,
+  setCoachModelDownload,
+} from "../../hooks/coachLoader";
 import type { ModelStatus, RouterStatus } from "../../ipc";
 import { mockInvoke, setInvokeResponse } from "../../test/mocks";
 
@@ -150,8 +157,10 @@ describe("the selector with the router's row", () => {
     const row = routerEl()!;
     expect(row.textContent).toContain("Ask helper · Qwen3 1.7B · 1.8 GB");
     expect(row.textContent).toContain("Not downloaded");
-    expect(row.textContent).toContain("It writes nothing: tips and notes stay rule-made.");
-    expect(row.textContent).toContain("Understands requests in English, German, French, and Simplified Chinese.");
+    // Review c3d3bu L9: it picks an answer; it claims no understanding.
+    expect(row.textContent).toContain("Only helps Ask pick the right answer for what you type. It writes nothing: tips and notes stay rule-made.");
+    expect(row.textContent).toContain("Works with requests in English, German, French, and Simplified Chinese.");
+    expect(row.textContent).not.toMatch(/[Uu]nderstand/);
     expect(actions.download).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("menuitem", { name: /^Download: Ask helper/ }));
     expect(actions.download).toHaveBeenCalledTimes(1);
@@ -309,5 +318,45 @@ describe("the selector with the router's row", () => {
       i18n.t("coachModel.router.langsNotHereChosen", { langs: routerLangNames("es") }),
     );
     expect(screen.getByRole("menuitemradio", { name: new RegExp(i18n.t("coachModel.router.name")) }).getAttribute("aria-checked")).toBe("true");
+  });
+});
+
+describe("the button and the menu with the router chosen (leg c3d3g-ui)", () => {
+  const mark = (button: HTMLElement) => button.querySelector(".coach-model-mark")!.getAttribute("data-state");
+
+  it("chosen in a language it does not work in: the button says it is not used here, and its mark reads as Off (review L4)", async () => {
+    await i18n.changeLanguage("es");
+    const button = await mount();
+    feed({ status: status({ onDisk: true }), chosen: true, caps: RESIDENT });
+    expect(button.getAttribute("aria-label")).toBe(
+      i18n.t("coachModel.button", { choice: i18n.t("coachModel.router.name"), state: i18n.t("coachModel.short.notUsedHere") }),
+    );
+    expect(button.getAttribute("aria-label")).not.toContain(i18n.t("coachModel.short.ready"));
+    expect(mark(button)).toBe("off");
+    // In one of its languages: ready, as before.
+    await act(async () => {
+      await i18n.changeLanguage("en");
+    });
+    expect(button.getAttribute("aria-label")).toBe("Coach model: Ask helper, ready");
+    expect(mark(button)).toBe("ready");
+  });
+
+  it("keyboard focus lands on the router's item, past a stock row with two presses (review L5)", async () => {
+    const button = await mount();
+    act(() => setCoachModelDownload({ tier: "standard", phase: "paused", stage: "brain", fraction: 0.4, error: null }));
+    feed({ status: status({ onDisk: true }), chosen: true, caps: RESIDENT });
+    fireEvent.keyDown(button, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(screen.getByRole("menuitemradio", { name: /Ask helper/ }));
+  });
+
+  it("a stock download running while the router is chosen: the mark is the router's state, as the text is (review L6)", async () => {
+    const button = await mount();
+    feed({ status: status({ onDisk: true }), chosen: true, caps: RESIDENT });
+    act(() => setCoachModelDownload({ tier: "standard", phase: "running", stage: "brain", fraction: 0.4, error: null }));
+    expect(button.getAttribute("aria-label")).toBe("Coach model: Ask helper, ready");
+    expect(mark(button)).toBe("ready");
+    // Its own download running: the mark spins, as the text says.
+    feed({ status: status(), chosen: true, download: { phase: "running", stage: "brain", fraction: 0.5, downloadedBytes: 1, totalBytes: 2, error: null, code: null } });
+    expect(mark(button)).toBe("downloading");
   });
 });

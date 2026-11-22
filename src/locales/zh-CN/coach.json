@@ -78,7 +78,8 @@
       "downloadingNoPercent": "下载中",
       "checking": "正在校验下载",
       "warming": "预热中",
-      "unloading": "卸载中"
+      "unloading": "卸载中",
+      "notUsedHere": "此语言下不使用"
     },
     "state": {
       "ready": "已加载，就绪",
@@ -99,10 +100,11 @@
     },
     "router": {
       "name": "提问助手",
-      "what": "只帮“提问”理解你输入的内容，不写任何文字：提示和笔记仍由规则生成。",
-      "langs": "能理解{{langs}}的请求。",
-      "langsNotHere": "只能理解{{langs}}的请求，不支持本应用当前设置的语言，所以这里不提供。",
-      "langsNotHereChosen": "只能理解{{langs}}的请求。在本应用当前设置的语言下，“提问”按自己的规则工作。"
+      "what": "只帮“提问”为你输入的内容选出合适的答案，不写任何文字：提示和笔记仍由规则生成。",
+      "langs": "适用于{{langs}}的请求。",
+      "langsNotHere": "只适用于{{langs}}的请求，不适用于本应用当前设置的语言，所以这里不提供。",
+      "langsNotHereChosen": "只适用于{{langs}}的请求。在本应用当前设置的语言下，“提问”按自己的规则工作。",
+      "removeFailed": "无法移除提问助手。"
     },
     "why": {
       "phone": "此设备不可用",

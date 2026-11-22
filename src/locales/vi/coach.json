@@ -78,7 +78,8 @@
       "downloadingNoPercent": "đang tải về",
       "checking": "đang kiểm tra bản tải về",
       "warming": "đang khởi động",
-      "unloading": "đang gỡ tải"
+      "unloading": "đang gỡ tải",
+      "notUsedHere": "không dùng ở ngôn ngữ này"
     },
     "state": {
       "ready": "Đã tải và sẵn sàng",
@@ -99,10 +100,11 @@
     },
     "router": {
       "name": "Trợ lý Hỏi",
-      "what": "Chỉ giúp Hỏi hiểu điều bạn gõ. Nó không viết gì: gợi ý và ghi chú vẫn do quy tắc của ứng dụng tạo ra.",
-      "langs": "Hiểu yêu cầu bằng {{langs}}.",
-      "langsNotHere": "Chỉ hiểu yêu cầu bằng {{langs}}, không hiểu ngôn ngữ mà ứng dụng này đang đặt, nên không được đưa ra ở đây.",
-      "langsNotHereChosen": "Chỉ hiểu yêu cầu bằng {{langs}}. Với ngôn ngữ mà ứng dụng này đang đặt, Hỏi hoạt động theo quy tắc riêng."
+      "what": "Chỉ giúp Hỏi chọn đúng câu trả lời cho điều bạn gõ. Nó không viết gì: gợi ý và ghi chú vẫn do quy tắc của ứng dụng tạo ra.",
+      "langs": "Hoạt động với yêu cầu bằng {{langs}}.",
+      "langsNotHere": "Chỉ hoạt động với yêu cầu bằng {{langs}}, không phải ngôn ngữ mà ứng dụng này đang đặt, nên không được đưa ra ở đây.",
+      "langsNotHereChosen": "Chỉ hoạt động với yêu cầu bằng {{langs}}. Với ngôn ngữ mà ứng dụng này đang đặt, Hỏi hoạt động theo quy tắc riêng.",
+      "removeFailed": "Không gỡ được Trợ lý Hỏi."
     },
     "why": {
       "phone": "Không có trên thiết bị này",

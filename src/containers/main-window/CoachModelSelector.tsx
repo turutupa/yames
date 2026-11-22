@@ -152,6 +152,8 @@ function routerButtonState(row: RouterRow, t: TFunction, lng: string): string {
       ? t("coachModel.short.downloading", { percent: percent(d.fraction, lng) })
       : t("coachModel.short.downloadingNoPercent");
   }
+  // Chosen in a language it does not work in: whatever its state, Ask does not use it here (review c3d3bu L4).
+  if (!row.langsHere) return t("coachModel.short.notUsedHere");
   return t(`coachModel.short.${row.state === "onDisk" ? "waiting" : row.state}`);
 }
 
@@ -203,6 +205,7 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
   const wrapRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const focusRouter = useRef(false);
   const menuId = useId();
 
   const choiceName = router && routerChosen ? t("coachModel.router.name") : t(brainTierLabelKey(snap.choice));
@@ -249,6 +252,16 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
   useEffect(() => {
     if (!open) return;
     const list = items();
+    // The router chosen: its own item, wherever the stock rows' presses put
+    // it (a Resume and a Cancel, a confirm pair: review c3d3bu L5).
+    if (focusRouter.current) {
+      focusRouter.current = false;
+      const at = list.findIndex((el) => el.dataset.tier === "router");
+      if (at >= 0 && at !== active) {
+        setActive(at);
+        return;
+      }
+    }
     const i = Math.min(active, list.length - 1);
     list[i]?.focus();
   });
@@ -265,6 +278,7 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
   }, [open, close]);
 
   const openMenu = () => {
+    focusRouter.current = routerChosen;
     const at = routerChosen
       ? 1 + snap.rows.length
       : snap.choice === "off"
@@ -771,9 +785,14 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
         : t("coachModel.memoryUnknown", { used: gb(snap.residentBytes, lng) })
       : null;
 
-  const running = snap.download?.phase === "running" || (routerChosen && router?.download?.phase === "running");
+  // With the router chosen only its own download spins the mark: a stock one
+  // running beside it is not what the text names (review c3d3bu L6).
+  const running = router && routerChosen ? router.download?.phase === "running" : snap.download?.phase === "running";
   // With the router chosen, the button names its state; otherwise today's.
   const buttonDataState: string = router && routerChosen ? router.state : snap.state;
+  // Chosen in a language it does not work in: the mark reads as Off does, as
+  // the text says "not used in this language" (review c3d3bu L4).
+  const markState = running ? "downloading" : router && routerChosen && !router.langsHere ? "off" : buttonDataState;
   const offChecked = snap.choice === "off" && !routerChosen;
 
   return (
@@ -791,7 +810,7 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
         onClick={() => (open ? close(false) : openMenu())}
         onKeyDown={onButtonKey}
       >
-        <span className="coach-model-mark" data-state={running ? "downloading" : buttonDataState} aria-hidden="true" />
+        <span className="coach-model-mark" data-state={markState} aria-hidden="true" />
         <span className="coach-model-button-name">{choiceName}</span>
         {/* "Off off" says one thing twice: the word only when it adds one. */}
         {(buttonDataState !== "off" || running) && (

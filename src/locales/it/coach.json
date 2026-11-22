@@ -78,7 +78,8 @@
       "downloadingNoPercent": "download",
       "checking": "verifica del download",
       "warming": "riscaldamento",
-      "unloading": "liberazione"
+      "unloading": "liberazione",
+      "notUsedHere": "non usato in questa lingua"
     },
     "state": {
       "ready": "Caricato e pronto",
@@ -99,10 +100,11 @@
     },
     "router": {
       "name": "Aiuto per Chiedi",
-      "what": "Aiuta solo «Chiedi» a capire cosa scrivi. Non scrive nulla: consigli e note restano fatti dalle regole dell'app.",
-      "langs": "Capisce le richieste in {{langs}}.",
-      "langsNotHere": "Capisce le richieste solo in {{langs}}, non nella lingua impostata nell'app, quindi qui non viene proposto.",
-      "langsNotHereChosen": "Capisce le richieste solo in {{langs}}. Nella lingua impostata nell'app, «Chiedi» funziona con le sue regole."
+      "what": "Aiuta solo «Chiedi» a scegliere la risposta giusta per quello che scrivi. Non scrive nulla: consigli e note restano fatti dalle regole dell'app.",
+      "langs": "Funziona con le richieste in {{langs}}.",
+      "langsNotHere": "Funziona con le richieste solo in {{langs}}, non nella lingua impostata nell'app, quindi qui non viene proposto.",
+      "langsNotHereChosen": "Funziona con le richieste solo in {{langs}}. Nella lingua impostata nell'app, «Chiedi» funziona con le sue regole.",
+      "removeFailed": "Impossibile rimuovere l'Aiuto per Chiedi."
     },
     "why": {
       "phone": "Non su questo dispositivo",

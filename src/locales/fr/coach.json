@@ -78,7 +78,8 @@
       "downloadingNoPercent": "téléchargement",
       "checking": "vérification du téléchargement",
       "warming": "préchauffage",
-      "unloading": "libération"
+      "unloading": "libération",
+      "notUsedHere": "inutilisé dans cette langue"
     },
     "state": {
       "ready": "Chargé et prêt",
@@ -99,10 +100,11 @@
     },
     "router": {
       "name": "Aide pour Demander",
-      "what": "Aide seulement Demander à comprendre ce que tu tapes. Il n'écrit rien : les conseils et les notes restent faits par les règles de l'app.",
-      "langs": "Comprend les demandes en {{langs}}.",
-      "langsNotHere": "Comprend les demandes en {{langs}} seulement, pas dans la langue de l'app, donc il n'est pas proposé ici.",
-      "langsNotHereChosen": "Comprend les demandes en {{langs}} seulement. Dans la langue de l'app, Demander fonctionne avec ses propres règles."
+      "what": "Aide seulement Demander à choisir la bonne réponse à ce que tu tapes. Il n'écrit rien : les conseils et les notes restent faits par les règles de l'app.",
+      "langs": "Fonctionne avec les demandes en {{langs}}.",
+      "langsNotHere": "Fonctionne avec les demandes en {{langs}} seulement, pas dans la langue de l'app, donc il n'est pas proposé ici.",
+      "langsNotHereChosen": "Fonctionne avec les demandes en {{langs}} seulement. Dans la langue de l'app, Demander fonctionne avec ses propres règles.",
+      "removeFailed": "Impossible de retirer l'Aide pour Demander."
     },
     "why": {
       "phone": "Indisponible sur cet appareil",

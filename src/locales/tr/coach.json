@@ -78,7 +78,8 @@
       "downloadingNoPercent": "indiriliyor",
       "checking": "indirme denetleniyor",
       "warming": "ısınıyor",
-      "unloading": "boşaltılıyor"
+      "unloading": "boşaltılıyor",
+      "notUsedHere": "bu dilde kullanılmıyor"
     },
     "state": {
       "ready": "Yüklendi ve hazır",
@@ -99,10 +100,11 @@
     },
     "router": {
       "name": "Sor yardımcısı",
-      "what": "Yalnızca Sor'un yazılan isteği anlamasına yardım eder. Hiçbir şey yazmaz: ipuçları ve notlar yine kurallarla üretilir.",
-      "langs": "Şu dillerdeki istekleri anlar: {{langs}}.",
-      "langsNotHere": "Yalnızca şu dillerdeki istekleri anlar: {{langs}}. Uygulamanın ayarlandığı dili anlamadığı için burada sunulmaz.",
-      "langsNotHereChosen": "Yalnızca şu dillerdeki istekleri anlar: {{langs}}. Uygulamanın ayarlandığı dilde Sor kendi kurallarıyla çalışır."
+      "what": "Yalnızca Sor'un yazdığın istek için doğru yanıtı seçmesine yardım eder. Hiçbir şey yazmaz: ipuçları ve notlar yine kurallarla üretilir.",
+      "langs": "Şu dillerdeki isteklerle çalışır: {{langs}}.",
+      "langsNotHere": "Yalnızca şu dillerdeki isteklerle çalışır: {{langs}}. Uygulamanın ayarlandığı dilde çalışmadığı için burada sunulmaz.",
+      "langsNotHereChosen": "Yalnızca şu dillerdeki isteklerle çalışır: {{langs}}. Uygulamanın ayarlandığı dilde Sor kendi kurallarıyla çalışır.",
+      "removeFailed": "Sor yardımcısı kaldırılamadı."
     },
     "why": {
       "phone": "Bu cihazda yok",

@@ -78,7 +78,8 @@
       "downloadingNoPercent": "downloading",
       "checking": "checking the download",
       "warming": "warming up",
-      "unloading": "unloading"
+      "unloading": "unloading",
+      "notUsedHere": "not used in this language"
     },
     "state": {
       "ready": "Loaded and ready",
@@ -99,10 +100,11 @@
     },
     "router": {
       "name": "Ask helper",
-      "what": "Only helps Ask understand what you type. It writes nothing: tips and notes stay rule-made.",
-      "langs": "Understands requests in {{langs}}.",
-      "langsNotHere": "Understands requests in {{langs}} only, not in the language this app is set to, so it is not offered here.",
-      "langsNotHereChosen": "Understands requests in {{langs}} only. In the language this app is set to, Ask works from its own rules."
+      "what": "Only helps Ask pick the right answer for what you type. It writes nothing: tips and notes stay rule-made.",
+      "langs": "Works with requests in {{langs}}.",
+      "langsNotHere": "Works with requests in {{langs}} only, not in the language this app is set to, so it is not offered here.",
+      "langsNotHereChosen": "Works with requests in {{langs}} only. In the language this app is set to, Ask works from its own rules.",
+      "removeFailed": "Couldn't remove the Ask helper."
     },
     "why": {
       "phone": "Not on this device",

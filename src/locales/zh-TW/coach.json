@@ -78,7 +78,8 @@
       "downloadingNoPercent": "下載中",
       "checking": "正在驗證下載",
       "warming": "預熱中",
-      "unloading": "卸載中"
+      "unloading": "卸載中",
+      "notUsedHere": "此語言下不使用"
     },
     "state": {
       "ready": "已載入，就緒",
@@ -99,10 +100,11 @@
     },
     "router": {
       "name": "提問助手",
-      "what": "只協助「提問」理解你輸入的內容，不寫任何文字：提示和筆記仍由規則產生。",
-      "langs": "能理解{{langs}}的請求。",
-      "langsNotHere": "只能理解{{langs}}的請求，不支援這個應用程式目前設定的語言，所以這裡不提供。",
-      "langsNotHereChosen": "只能理解{{langs}}的請求。在這個應用程式目前設定的語言下，「提問」依自己的規則運作。"
+      "what": "只協助「提問」為你輸入的內容選出合適的答案，不寫任何文字：提示和筆記仍由規則產生。",
+      "langs": "適用於{{langs}}的請求。",
+      "langsNotHere": "只適用於{{langs}}的請求，不適用於這個應用程式目前設定的語言，所以這裡不提供。",
+      "langsNotHereChosen": "只適用於{{langs}}的請求。在這個應用程式目前設定的語言下，「提問」依自己的規則運作。",
+      "removeFailed": "無法移除提問助手。"
     },
     "why": {
       "phone": "此裝置不支援",
