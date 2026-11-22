@@ -42,6 +42,7 @@ import enFixtures6 from "./fixtures/en-6.json";
 import enFixtures7 from "./fixtures/en-7.json";
 import enFixtures8 from "./fixtures/en-8.json";
 import enFixtures9 from "./fixtures/en-9.json";
+import enFixtures10 from "./fixtures/en-10.json";
 import { matchCard } from "../match";
 import { asksAboutTuning } from "../helpMatch";
 import { asksAboutPain } from "../../proseGuard";
@@ -79,6 +80,13 @@ const TEST8 = enFixtures8 as Fixtures;
  * questions in the entries' words, written by a helper that saw only the 83 headings and answers.
  */
 const TEST9 = enFixtures9 as Fixtures;
+/**
+ * adv9c's fresh test, measured ONCE on the pipeline frozen at ab8abdf3: twenty technique questions
+ * about clean notes, muting, pressing and hand tension, twenty-five a teacher would send to a repair
+ * shop or not answer, fifteen everyday questions in practice words; written by a helper that saw only
+ * the 83 headings and answers (its prompt: `plans/coach/progress/adv9c-fresh-prompt.md`).
+ */
+const TEST10 = enFixtures10 as Fixtures;
 const QUESTIONS = TUNE.questions;
 const NONE = TUNE.none;
 
@@ -449,6 +457,17 @@ describe("the floor, fitted on fixtures/en.json", () => {
     expect(counts(nine, ADVICE_FLOOR).first).toBeGreaterThanOrEqual(15);
     expect(nine.held.filter((p) => !p.good && over(p, ADVICE_FLOOR)).map((p) => `${p.q} → ${p.id}`)).toEqual(EN9_WRONG);
     expect(nine.none.filter((p) => over(p, ADVICE_FLOOR)).map((p) => `${p.q} → ${p.id}`).sort()).toEqual([...EN9_THROUGH].sort());
+  });
+
+  it.runIf(REPORT)("en-10 (adv9c): the fresh test, through adviceFor's pipeline (ADVICE_REPORT=1)", () => {
+    const title = (id: string | null) => (id ? FILE.entries[id as keyof typeof FILE.entries]?.title : "");
+    const ten = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST10);
+    for (const q of TEST10.none.filter((q) => !reachesLookup(q)))
+      console.log(`[advice-report] test10 STOPPED ${asksAboutTuning(q) ? "tuning" : asksAboutPain(q) ? "pain" : matchCard(q) ? "card" : tuningSymptom(q) ? "symptom" : "notAdvice"} :: ${q}`);
+    for (const q of TEST10.questions.map((x) => x.q).filter((q) => !reachesLookup(q))) console.log(`[advice-report] test10 REFUSED-TECHNIQUE :: ${q}`);
+    report("test10", ten, ADVICE_FLOOR);
+    for (const x of [...ten.held.filter((p) => !p.good && over(p, ADVICE_FLOOR)), ...ten.none.filter((p) => over(p, ADVICE_FLOOR))])
+      console.log(`[advice-report] test10 SHOWN ${x.id} "${title(x.id)}" :: ${x.q}`);
   });
 
   it("adv8: the gate holds a mostly unknown question to a content word, and costs no development question", () => {
