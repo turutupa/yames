@@ -45,6 +45,7 @@ import {
   type GateCaps,
   type ModelChoice,
 } from "../../coach/ask/model";
+import { routerLangOn } from "../../coach/ask/routerModel";
 import { namedFacts, type NamedFacts } from "../../coach/ask/choicePrompt";
 import { commandTableFor } from "../../coach/ask/commandTable";
 import { asksAboutPain } from "../../coach/proseGuard";
@@ -71,7 +72,32 @@ let tokens = 0;
 /** Whether a typed line that nothing else answered goes to the model's turn: on for this language and tier. */
 export function modelTurnWanted(language: string): boolean {
   if (IS_MOBILE) return false;
-  return modelLangOn(getCoachModelSnapshot().choice, language);
+  const snap = getCoachModelSnapshot();
+  // The router chosen (leg c3d3bu): the stock choice then reads "off", so the
+  // router's own languages decide; `asksUseModel` still asks only a router that
+  // is resident, warm and of this app's catalogue. A router that will not answer
+  // (not on disk, failed, unloading) leaves the line to the rules, exactly as
+  // with Off: the search step and `sendAsk` run (review c3d3bu H1).
+  if (snap.router?.chosen) return routerLangOn(language) && routerTurnState(snap.router.state) !== null;
+  return modelLangOn(snap.choice, language);
+}
+
+/**
+ * The router's state as the model's turn reads it: "ready" asks it; "loading"
+ * (waiting, loading, warming) says the getting-ready line a stock model says;
+ * null for any other state (no model turn: the rules answer).
+ */
+function routerTurnState(state: string): "ready" | "loading" | null {
+  if (state === "ready") return "ready";
+  if (state === "waiting" || state === "loading" || state === "warming") return "loading";
+  return null;
+}
+
+/** The state that decides the turn: the router's while it is chosen (the stock state then reads "off"), else the stock choice's. */
+function turnModelState(): string {
+  const snap = getCoachModelSnapshot();
+  if (snap.router?.chosen) return routerTurnState(snap.router.state) ?? "off";
+  return snap.state;
 }
 
 /** Whether a model turn is in flight (tests, and the panel's Stop). */
@@ -121,7 +147,7 @@ export function answerWithModel(said: string, language: string): void {
   const found = findSearch(said, language);
   if (found) appendAskTurn({ id: askTurnId(), kind: "card", card: found.card });
   else appendAskTurn({ id: askTurnId(), kind: "app", text: i18n.t("ask.model.plain") });
-  const model = getCoachModelSnapshot().state;
+  const model = turnModelState();
   if (model === "loading" || model === "waiting") {
     // The fact, not a promise (review c3b2a L2): nothing asks again when it is ready.
     appendAskTurn({ id: askTurnId(), kind: "app", text: i18n.t("ask.reply.gettingReady") });

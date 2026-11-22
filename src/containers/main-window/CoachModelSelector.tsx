@@ -6,15 +6,44 @@ import { brainTierLabelKey } from "../../coach/brainTiers";
 import { gbDoneText, gbText } from "../../coach/brainDisk";
 import {
   cancelCoachModelDownload,
+  cancelCoachRouterDownload,
   chooseCoachModel,
   pauseCoachModelDownload,
+  pauseCoachRouterDownload,
   retryCoachModel,
   startCoachModelDownload,
+  startCoachRouterDownload,
   useCoachModel,
 } from "../../hooks/useCoachModel";
+import { getCoachModelSnapshot } from "../../hooks/coachLoader";
 import type { CoachModelRow, CoachModelSnapshot } from "../../hooks/coachLoader";
 import type { BrainTier, ModelTier } from "../../types";
+import {
+  ROUTER_MODEL_NAME,
+  routerLangNames,
+  routerRow,
+  routerRowFromLoader,
+  useRouterRowFeed,
+  type RouterActions,
+  type RouterDownload,
+  type RouterRow,
+} from "./CoachModelSelectorRouter";
 import "../../styles/coach-model.css";
+
+/**
+ * The router's presses, through the loader (leg c3d3b): choosing it (or
+ * Retry after a failed load, when it is the choice), its download.
+ */
+const LOADER_ROUTER_ACTIONS: RouterActions = {
+  choose: () => {
+    const r = getCoachModelSnapshot().router;
+    if (r?.chosen && r.state === "failed") retryCoachModel();
+    else chooseCoachModel("router");
+  },
+  download: () => void startCoachRouterDownload(),
+  pause: () => void pauseCoachRouterDownload(),
+  discard: () => void cancelCoachRouterDownload(),
+};
 
 /**
  * The model selector (owner, 2026-11-20): at the foot of the right-hand
@@ -83,6 +112,51 @@ export function rowStateText(row: CoachModelRow, t: TFunction, failure: string |
   }
 }
 
+/** The router's row: one line saying what its state is (its download aside). */
+export function routerStateText(row: RouterRow, t: TFunction, failure: string | null, lng = "en"): string {
+  if (row.download?.phase === "running") {
+    return row.download.stage === "checking" ? t("coachModel.state.checking") : t("coachModel.state.downloading");
+  }
+  switch (row.state) {
+    case "notOnThisDevice":
+      return t(`coachModel.why.${row.why ?? "phone"}`);
+    case "notDownloaded":
+      if (row.space?.state === "short") {
+        return t("coachModel.state.noRoom", { need: gb(row.space.needBytes, lng), free: gb(row.space.freeBytes, lng) });
+      }
+      return t("coachModel.state.notDownloaded");
+    case "failed":
+      return failure ? t("coachModel.state.failedWhy", { reason: failure }) : t("coachModel.state.failed");
+    default:
+      return t(`coachModel.state.${row.state}`);
+  }
+}
+
+/** What the router does, and which languages it understands, said in the row. */
+export function routerAboutLines(row: RouterRow, t: TFunction, lng: string): string[] {
+  const langs = routerLangNames(lng);
+  const langLine = row.langsHere
+    ? t("coachModel.router.langs", { langs })
+    : row.chosen
+      ? t("coachModel.router.langsNotHereChosen", { langs })
+      : t("coachModel.router.langsNotHere", { langs });
+  return [t("coachModel.router.what"), langLine];
+}
+
+/** What the button says when the router is the choice. */
+function routerButtonState(row: RouterRow, t: TFunction, lng: string): string {
+  const d = row.download;
+  if (d?.phase === "running" && d.stage === "checking") return t("coachModel.short.checking");
+  if (d?.phase === "running") {
+    return d.fraction !== null
+      ? t("coachModel.short.downloading", { percent: percent(d.fraction, lng) })
+      : t("coachModel.short.downloadingNoPercent");
+  }
+  // Chosen in a language it does not work in: whatever its state, Ask does not use it here (review c3d3bu L4).
+  if (!row.langsHere) return t("coachModel.short.notUsedHere");
+  return t(`coachModel.short.${row.state === "onDisk" ? "waiting" : row.state}`);
+}
+
 /** What the button says about the choice. */
 function buttonState(snap: CoachModelSnapshot, t: TFunction, lng: string): string {
   const d = snap.download;
@@ -108,20 +182,34 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
   const snap = useCoachModel();
+  // The router's row (leg c3d3bu): null, and nothing of it drawn, unless the
+  // loader feeds one, which it does only when Rust says the router is offered.
+  // The loader's row (leg c3d3b) wins; the feed is the test seam.
+  const routerFeed = useRouterRowFeed();
+  const loaderRouter = snap.router;
+  const router = loaderRouter
+    ? routerRowFromLoader(loaderRouter, lng)
+    : routerFeed
+      ? routerRow(routerFeed.input, lng)
+      : null;
+  const routerActions: RouterActions | null = loaderRouter ? LOADER_ROUTER_ACTIONS : (routerFeed?.actions ?? null);
+  const routerFailure = loaderRouter ? loaderRouter.failure : (routerFeed?.input.failure ?? null);
+  const routerChosen = !!router?.chosen;
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   // A Download pressed on a metered connection, or with little room to
   // spare: the row asks first, and says which.
-  const [confirm, setConfirm] = useState<{ tier: ModelTier; metered: boolean; tight: boolean } | null>(null);
+  const [confirm, setConfirm] = useState<{ tier: ModelTier | "router"; metered: boolean; tight: boolean } | null>(null);
   const confirmTier = confirm?.tier ?? null;
   const [maxHeight, setMaxHeight] = useState<number | null>(null);
   const wrapRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const focusRouter = useRef(false);
   const menuId = useId();
 
-  const choiceName = t(brainTierLabelKey(snap.choice));
-  const stateText = buttonState(snap, t, lng);
+  const choiceName = router && routerChosen ? t("coachModel.router.name") : t(brainTierLabelKey(snap.choice));
+  const stateText = router && routerChosen ? routerButtonState(router, t, lng) : buttonState(snap, t, lng);
   const buttonLabel = t("coachModel.button", { choice: choiceName, state: stateText });
 
   const items = () => Array.from(menuRef.current?.querySelectorAll<HTMLElement>("[data-mi]") ?? []);
@@ -164,6 +252,16 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
   useEffect(() => {
     if (!open) return;
     const list = items();
+    // The router chosen: its own item, wherever the stock rows' presses put
+    // it (a Resume and a Cancel, a confirm pair: review c3d3bu L5).
+    if (focusRouter.current) {
+      focusRouter.current = false;
+      const at = list.findIndex((el) => el.dataset.tier === "router");
+      if (at >= 0 && at !== active) {
+        setActive(at);
+        return;
+      }
+    }
     const i = Math.min(active, list.length - 1);
     list[i]?.focus();
   });
@@ -180,13 +278,19 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
   }, [open, close]);
 
   const openMenu = () => {
-    const at = snap.choice === "off" ? 0 : 1 + snap.rows.findIndex((r) => r.tier === snap.choice);
+    focusRouter.current = routerChosen;
+    const at = routerChosen
+      ? 1 + snap.rows.length
+      : snap.choice === "off"
+        ? 0
+        : 1 + snap.rows.findIndex((r) => r.tier === snap.choice);
     setActive(Math.max(0, at));
     setOpen(true);
   };
 
   const pick = (tier: BrainTier) => {
-    if (tier !== snap.choice) chooseCoachModel(tier);
+    // With the router chosen the stock choice reads "off": Off is still a pick then.
+    if (tier !== snap.choice || routerChosen) chooseCoachModel(tier);
     close(true);
   };
 
@@ -209,6 +313,24 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
     }
     setConfirm(null);
     startCoachModelDownload(row.tier);
+  };
+
+  // The router's presses go to the loader's feed; nothing here calls Rust.
+  const pickRouter = (row: RouterRow) => {
+    if (!row.selectable) return;
+    if (!row.chosen || row.state === "failed") routerActions?.choose();
+    close(true);
+  };
+
+  const downloadRouter = (row: RouterRow, confirmed: boolean) => {
+    const metered = onMeteredConnection();
+    const tight = row.space?.state === "tight";
+    if (!confirmed && (metered || tight)) {
+      setConfirm({ tier: "router", metered, tight });
+      return;
+    }
+    setConfirm(null);
+    routerActions?.download();
   };
 
   const onMenuKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -441,8 +563,155 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
     );
   };
 
+  /**
+   * The router's row (leg c3d3bu), drawn as a stock row is, plus two lines:
+   * what it does (it writes nothing) and which languages it understands.
+   * Outside those languages it cannot be chosen or downloaded, unless it is
+   * already the choice; then it stays chosen and says Ask works from its rules.
+   */
+  const routerRowView = (row: RouterRow) => {
+    const entry = t("coachModel.entry", {
+      tier: t("coachModel.router.name"),
+      model: ROUTER_MODEL_NAME,
+      size: gb(row.sizeBytes, lng),
+    });
+    const d = row.download;
+    const running = d?.phase === "running";
+    const showDownload = running || (!!d && row.state === "notDownloaded");
+    const about = routerAboutLines(row, t, lng);
+    const text = (
+      <span className="coach-model-text">
+        <span className="coach-model-title">{entry}</span>
+        <span className="coach-model-detail">
+          <span className="coach-model-mark" data-state={row.state} aria-hidden="true" />
+          {routerStateText(row, t, row.state === "failed" ? routerFailure : null, lng)}
+        </span>
+        <span className="coach-model-about">{about[0]}</span>
+        <span className="coach-model-about" data-router-langs={row.langsHere ? "here" : "not-here"}>{about[1]}</span>
+      </span>
+    );
+
+    if (row.state !== "notDownloaded") {
+      return (
+        <div className="coach-model-row" key="router" data-state={row.state} data-router="">
+          {item({
+            role: "menuitemradio",
+            checked: row.chosen,
+            disabled: !row.selectable,
+            className: "coach-model-option",
+            onPress: () => pickRouter(row),
+            tier: "router",
+            children: (
+              <>
+                <span className="coach-model-check" aria-hidden="true">{row.chosen ? "✓" : ""}</span>
+                {text}
+              </>
+            ),
+          })}
+        </div>
+      );
+    }
+
+    const actions: ReactNode[] = [];
+    const cancelItem = () =>
+      item({
+        role: "menuitem",
+        className: "coach-model-action coach-model-action-quiet",
+        label: `${t("coachModel.download.cancel")}: ${entry}`,
+        hint: t("coachModel.download.cancelHint"),
+        onPress: () => {
+          setConfirm(null);
+          routerActions?.discard();
+        },
+        children: t("coachModel.download.cancel"),
+      });
+    if (confirmTier === "router" && !running) {
+      actions.push(
+        item({
+          role: "menuitem",
+          className: "coach-model-action btn-tonal",
+          label: `${t("coachModel.download.anyway")}: ${entry}`,
+          onPress: () => downloadRouter(row, true),
+          children: t("coachModel.download.anyway"),
+        }),
+        item({
+          role: "menuitem",
+          className: "coach-model-action coach-model-action-quiet",
+          onPress: () => setConfirm(null),
+          children: t("coachModel.download.notNow"),
+        }),
+      );
+    } else if (running) {
+      actions.push(
+        item({
+          role: "menuitem",
+          className: "coach-model-action coach-model-action-quiet",
+          label: `${t("coachModel.download.pause")}: ${entry}`,
+          hint: t("coachModel.download.pauseHint"),
+          onPress: () => routerActions?.pause(),
+          children: t("coachModel.download.pause"),
+        }),
+        cancelItem(),
+      );
+    } else {
+      if (row.canDownload) {
+        const word =
+          d?.phase === "paused"
+            ? t("coachModel.download.resume")
+            : d?.phase === "failed"
+              ? t("coachModel.download.retry")
+              : t("coachModel.download.start");
+        actions.push(
+          item({
+            role: "menuitem",
+            className: "coach-model-action btn-tonal",
+            label: `${word}: ${entry}`,
+            onPress: () => downloadRouter(row, false),
+            children: word,
+          }),
+        );
+      }
+      if (d?.phase === "paused") actions.push(cancelItem());
+    }
+
+    return (
+      <div className="coach-model-row" key="router" data-state={row.state} data-router="">
+        <div className="coach-model-option coach-model-option-static">
+          <span className="coach-model-check" aria-hidden="true" />
+          {actions.length === 0
+            ? item({
+                role: "menuitem",
+                disabled: true,
+                className: "coach-model-static-item",
+                tier: "router",
+                onPress: () => {},
+                children: text,
+              })
+            : <span className="coach-model-text-wrap" data-tier="router">{text}</span>}
+          {actions.length > 0 && <span className="coach-model-actions">{actions}</span>}
+        </div>
+        {confirm?.tier === "router" && !running && (
+          <p className="coach-model-note" role="note">
+            {[
+              confirm.metered ? t("coachModel.download.meteredWarn", { size: gb(row.sizeBytes, lng) }) : null,
+              confirm.tight && row.space
+                ? t("coachModel.download.spaceWarn", {
+                    need: gb(row.space.needBytes, lng),
+                    free: gb(row.space.freeBytes, lng),
+                  })
+                : null,
+            ]
+              .filter(Boolean)
+              .join(" ")}
+          </p>
+        )}
+        {showDownload && downloadLine(row)}
+      </div>
+    );
+  };
+
   /** Progress, the voices step after the weights, a pause, a failure. */
-  const downloadLine = (row: CoachModelRow) => {
+  const downloadLine = (row: Pick<CoachModelRow, "space"> & { download: RouterDownload | null }) => {
     const d = row.download;
     if (!d) return null;
     // "1.2 of 2.5 GB" where Rust has said how many bytes; else a percentage.
@@ -516,7 +785,15 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
         : t("coachModel.memoryUnknown", { used: gb(snap.residentBytes, lng) })
       : null;
 
-  const running = snap.download?.phase === "running";
+  // With the router chosen only its own download spins the mark: a stock one
+  // running beside it is not what the text names (review c3d3bu L6).
+  const running = router && routerChosen ? router.download?.phase === "running" : snap.download?.phase === "running";
+  // With the router chosen, the button names its state; otherwise today's.
+  const buttonDataState: string = router && routerChosen ? router.state : snap.state;
+  // Chosen in a language it does not work in: the mark reads as Off does, as
+  // the text says "not used in this language" (review c3d3bu L4).
+  const markState = running ? "downloading" : router && routerChosen && !router.langsHere ? "off" : buttonDataState;
+  const offChecked = snap.choice === "off" && !routerChosen;
 
   return (
     <div className="coach-model" ref={wrapRef} data-placement={placement}>
@@ -524,7 +801,7 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
         ref={buttonRef}
         type="button"
         className="coach-model-button"
-        data-state={snap.state}
+        data-state={buttonDataState}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
@@ -533,10 +810,10 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
         onClick={() => (open ? close(false) : openMenu())}
         onKeyDown={onButtonKey}
       >
-        <span className="coach-model-mark" data-state={running ? "downloading" : snap.state} aria-hidden="true" />
+        <span className="coach-model-mark" data-state={markState} aria-hidden="true" />
         <span className="coach-model-button-name">{choiceName}</span>
         {/* "Off off" says one thing twice: the word only when it adds one. */}
-        {(snap.state !== "off" || running) && (
+        {(buttonDataState !== "off" || running) && (
           <span className="coach-model-button-state" aria-hidden="true">{stateText}</span>
         )}
       </button>
@@ -556,13 +833,13 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
           <div className="coach-model-row" data-state="off">
             {item({
               role: "menuitemradio",
-              checked: snap.choice === "off",
+              checked: offChecked,
               className: "coach-model-option",
               onPress: () => pick("off"),
               tier: "off",
               children: (
                 <>
-                  <span className="coach-model-check" aria-hidden="true">{snap.choice === "off" ? "✓" : ""}</span>
+                  <span className="coach-model-check" aria-hidden="true">{offChecked ? "✓" : ""}</span>
                   <span className="coach-model-text">
                     <span className="coach-model-title">{t("common.off")}</span>
                     <span className="coach-model-detail">{t("coachModel.offHint")}</span>
@@ -572,6 +849,7 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
             })}
           </div>
           {snap.rows.map(rowView)}
+          {router && routerRowView(router)}
           {/* Cloud: `snap.cloud` is a typed place, always null, and draws nothing. */}
           {memoryLine && <div className="coach-model-foot">{memoryLine}</div>}
         </div>

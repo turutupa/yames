@@ -76,7 +76,10 @@
       "notOnThisDevice": "此设备不可用",
       "downloading": "下载中 {{percent}}",
       "downloadingNoPercent": "下载中",
-      "checking": "正在校验下载"
+      "checking": "正在校验下载",
+      "warming": "预热中",
+      "unloading": "卸载中",
+      "notUsedHere": "此语言下不使用"
     },
     "state": {
       "ready": "已加载，就绪",
@@ -91,7 +94,17 @@
       "noRoom": "未下载。需要 {{need}}，可用 {{free}}",
       "downloading": "正在下载",
       "checking": "正在校验下载",
-      "lowMemory": "这台电脑的内存少于此模型所需；可能运行缓慢或无法加载"
+      "lowMemory": "这台电脑的内存少于此模型所需；可能运行缓慢或无法加载",
+      "warming": "预热中。完成后“提问”才会使用它，录音期间绝不使用",
+      "unloading": "正在卸载…"
+    },
+    "router": {
+      "name": "提问助手",
+      "what": "只帮“提问”为你输入的内容选出合适的答案，不写任何文字：提示和笔记仍由规则生成。",
+      "langs": "适用于{{langs}}的请求。",
+      "langsNotHere": "只适用于{{langs}}的请求，不适用于本应用当前设置的语言，所以这里不提供。",
+      "langsNotHereChosen": "只适用于{{langs}}的请求。在本应用当前设置的语言下，“提问”按自己的规则工作。",
+      "removeFailed": "无法移除提问助手。"
     },
     "why": {
       "phone": "此设备不可用",
