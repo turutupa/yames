@@ -27,9 +27,20 @@ router in a loop. A run with the router resident while Standard loads cannot be 
 probe change (out of scope: no code change), so the stock models' own `--llm-load` runs stand
 beside it.
 
-## Jobs
-- `coach-rg1-sha` (2564): done.
-- `coach-rg1-build` (2563): queued.
+## Jobs (all done)
+- `coach-rg1-build` (2563): built 27f67647, exit 0. `coach-rg1-sha` (2564): the three SHA-256 match.
+- Probe runs, one at a time (`--lock coach-rg1-probe`), each exclusive and under load 6 at its start:
+  `coach-rg1-p-baseline` (2565), `-p-router` (2566), `-p-router-load` (2567), `-p-router-cancel` (2568),
+  `-p-std` (2569), `-p-std-load` (2570), `-p-studio` (2571), `-p-studio-load` (2572), `-p-baseline2` (2587).
+- Logs: `/tmp/coach-rg1/probe-<label>.log`, memory samples `/tmp/coach-rg1/rss-<label>.csv`.
 
 ## Results
-(pending)
+`evals/coach/results/2026-11-22-router-groundwork.md` (tables A and B, "what this says", "still owed").
+In short: every hard gate passed in all nine runs (0 missed beats, 0 callback allocations / frees, 0 dropped
+notifications); p99 above 1 ms in all but the Standard run, the two baselines included (1.49, 1.25 ms), so the
+advisory number is at the box's floor today. Router alone 2.38 GB RSS, loads in 1.0 s with its warm-up; Standard
+3.13 GB / 0.3 s; Studio 5.56 GB / 0.4 s; a switch is a swap (both resident for a moment), and its real cost on
+CPU is the cold first answer after it (router about 10 s, Standard about 19 s).
+
+## Still owed
+The Vulkan row on the Windows PC (commands and the script change in the results file), not before 20:00.
