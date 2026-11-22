@@ -10,7 +10,10 @@ meet your condition for switching on: the reason is below.**
   (SHA-256 `EA41A52FDECDA9B203B39F9F83362A5084EF420174302A81C5334D533E36FB2C`; 93,658,656 bytes;
   built and never started, in `C:\Users\delgado\Desktop\yames-test\`). It installs over the 07:04
   build, which you can ignore once you move over.
-- Android: the relay builds the APK from the same code and adds its name here.
+- Android: **`Yames_1.3.0-beta.17_arm64_555e5dfee9.apk`**
+  (SHA-256 `ec4d0368b6ff745d71b8955728c13191d54d79e21842e657499aadd1341fcb01`; 75,211,840 bytes;
+  the relay's build from the same code, same test key, so it installs over the beta on your phone;
+  never installed by anyone)
 
 **What you can see: a plateau card's rest ends on a day.**
 - The card says "Rest it till Monday", never a time. To see one: Progress, when a passage has gone
