@@ -269,7 +269,7 @@ export const PROSE_VOCABULARY_OFF: ReadonlySet<string> = new Set(
   `
 already anymore apparently appear appeared appears becoming clearly currently friend friends getting improvement
 improvements improving improved kept keeps lately lazy looks now obviously progress progressing recently seem seems
-sloppy solid sounds today tonight yet here waist waists lowest
+sloppy solid sounds today tonight yet here waist waists lowest clock clocks
 `
     .split(/\s+/)
     .filter(Boolean),

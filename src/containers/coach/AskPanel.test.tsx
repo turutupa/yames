@@ -425,9 +425,9 @@ describe("answering", () => {
   it("with a model ready: the plain statement, then one prose call (never the old chat), and its answer", async () => {
     snapshot.state = "ready";
     mockInvoke.mockClear();
-    prose("  Same tempo until it holds.  ");
+    prose("  Keep the same tempo until it holds.  ");
     await answerAsk("why so slow?", t, () => "screen session");
-    await waitFor(() => expect(getAskState().turns.at(-1)).toMatchObject({ kind: "coach", text: "Same tempo until it holds." }));
+    await waitFor(() => expect(getAskState().turns.at(-1)).toMatchObject({ kind: "coach", text: "Keep the same tempo until it holds." }));
     expect(getAskState().turns.map((x) => x.kind)).toEqual(["user", "app", "coach"]);
     expect(mockInvoke.mock.calls.some(([cmd]) => cmd === "coach_generate")).toBe(false);
     const call = mockInvoke.mock.calls.find(([cmd]) => cmd === "coach_ask");
@@ -515,13 +515,13 @@ describe("the drawer in a Session", () => {
     const changes = vi.fn();
     const off = subscribeAsk(changes);
     await act(async () => {
-      reply!({ status: "answered", text: "Same tempo until it holds.", prefixCached: true, promptMs: 1, totalMs: 500 });
+      reply!({ status: "answered", text: "Keep the same tempo until it holds.", prefixCached: true, promptMs: 1, totalMs: 500 });
       for (let i = 0; i < 3; i++) await new Promise((r) => setTimeout(r, 0));
     });
     expect(changes).not.toHaveBeenCalled();
     expect(getAskState().turns.at(-1)).toMatchObject({ kind: "model" });
     rerender({ ...base, takeRunning: false });
-    expect(getAskState().turns.at(-1)).toMatchObject({ kind: "coach", text: "Same tempo until it holds." });
+    expect(getAskState().turns.at(-1)).toMatchObject({ kind: "coach", text: "Keep the same tempo until it holds." });
     off();
   });
 });

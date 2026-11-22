@@ -66,9 +66,10 @@ export const IMPERATIVE_OPENERS: readonly string[] = [
   "relax", "avoid", "adjust", "check", "start", "slow", "breathe", "stand", "sit", "take", "press", "pick", "strum",
   "mute", "repeat", "listen", "watch", "build", "stay", "aim", "work", "begin", "bring", "lift", "set", "shift",
   "stretch", "warm", "loosen", "sing", "hum", "feel", "make", "go", "give", "add", "alternate", "change", "choose",
-  "end", "finish", "break", "pause", "release", "reduce", "lighten", "learn", "return", "mix", "combine", "split",
+  "end", "finish", "break", "pause", "release", "reduce", "lighten", "learn", "return", "combine", "split",
   "slide", "think", "open", "close", "vary", "plan", "match", "follow", "lead", "guide", "support", "allow", "leave",
   "apply", "angle", "curl", "rotate", "tilt", "glide", "rock", "swing", "sway", "accent", "stop", "wait",
+  "raise", "hammer", "pull", "push", "put", "roll", "lock", "join", "find", "loop",
 ];
 
 /**

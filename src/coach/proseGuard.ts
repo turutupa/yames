@@ -432,13 +432,42 @@ export function opensAsQuestion(text: string): boolean {
  * statement are refused by their shape, whatever their words.
  */
 const INSTRUCTION_SET = new Set(IMPERATIVE_OPENERS);
+
+/**
+ * A verb that states (third person, or a form of "be" / "have"). Many openers
+ * are nouns or adjectives too ("Practice is going well.", "Slow practice
+ * allows ...", "Rest helps the hand."): such a verb in the main clause makes
+ * the sentence a statement, not an instruction. It may stand only after a
+ * word that opens a clause of its own ("Check that the wrist stays relaxed.",
+ * "Adjust the pressure until the sound is clear.").
+ */
+const STATING_VERBS = new Set([
+  "is", "are", "was", "were", "has", "had", "been", "does", "isn't", "aren't", "wasn't", "weren't", "hasn't", "doesn't",
+  "helps", "allows", "makes", "builds", "keeps", "gets", "becomes", "seems", "looks", "sounds", "tends", "means", "leads",
+  "needs", "gives", "shows", "comes", "goes", "takes", "matters", "feels", "stays", "lands", "falls", "drifts", "rushes",
+  "drags", "improves", "develops", "creates", "reduces", "increases", "prevents", "causes", "requires", "depends",
+  "ensures", "provides", "grows", "lies", "sits", "remains", "appears", "happens", "works", "pays", "counts", "lets",
+  "brings", "adds", "turns", "will", "would", "can", "could", "should", "may", "might", "must",
+]);
+/** Words that open a clause of its own, after which a stating verb is that clause's. */
+const CLAUSE_OPENERS = new Set([
+  "that", "until", "till", "so", "when", "whenever", "if", "while", "before", "after", "as", "unless", "where", "because",
+  "since", "though", "although", "whether", "which", "who", "once", "sure",
+]);
+
 export function opensAsInstruction(text: string): boolean {
   const sentences = sentencesOf(text);
   if (sentences.length === 0) return false;
   for (const s of sentences) {
-    const first = s.replace(/’/g, "'").split(/[^A-Za-z']+/).filter(Boolean)[0];
+    const words = s.replace(/’/g, "'").split(/[^A-Za-z']+/).filter(Boolean);
+    const first = words[0];
     // Capital first letter, the rest lower case, and on the list: "Keep", never "KEEP" or "keep".
     if (!first || !/^[A-Z][a-z]+$/.test(first) || !INSTRUCTION_SET.has(first.toLowerCase())) return false;
+    // c3ce: no stating verb in the main clause (before any word that opens a clause of its own).
+    for (const w of words.slice(1).map((x) => x.toLowerCase())) {
+      if (CLAUSE_OPENERS.has(w)) break;
+      if (STATING_VERBS.has(w)) return false;
+    }
   }
   return true;
 }
@@ -473,7 +502,7 @@ const JUDGEMENT = /\bgood\s+(?:work|control|job|playing|effort|start|progress|so
  * string sounds lowest, the confusion the rule exists for).
  */
 const STRING_BY_PLACE =
-  /\b(?:thick|thicker|thickest|thin|thinner|thinnest|top|bottom|bass|treble|low|lower|lowest|high|higher|highest|first|last|upper|outer|inner|wound|plain|heavy|heavier|light|lighter|middle|next)\s+(?:open\s+)?(?:strings?|frets?)\b|\bfrom\s+(?:the\s+)?(?:top|bottom)\s+to\s+(?:the\s+)?(?:top|bottom)\b/i;
+  /\b(?:thick|thicker|thickest|thin|thinner|thinnest|top|bottom|bass|treble|low|lower|lowest|high|higher|highest|first|last|upper|outer|inner|wound|plain|heavy|heavier|light|lighter|middle)\s+(?:open\s+)?(?:strings?|frets?)\b|\bfrom\s+(?:the\s+)?(?:top|bottom)\s+to\s+(?:the\s+)?(?:top|bottom)\b/i;
 
 /** c3ce (the reader's LOW list, refused): "every other" (a count), an address, a tag ending, the app's lane. */
 const LOW_REFUSED =

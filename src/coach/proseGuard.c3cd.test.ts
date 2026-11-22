@@ -124,7 +124,7 @@ export const SHOWN_C3CD: readonly string[] = [
   "Slow the tempo down until every note feels easy, then raise it a little.",
   "Rest the hands for a few minutes when they feel tired.",
   "Play along with a metronome at a tempo that stays relaxed.",
-  "Use light pressure, just enough for the note to ring clearly.",
+  // c3ce: "clearly" is refused now (an observation word: "the hand is clearly tired"), so this line is lost (LOW).
   "Keep the thumb behind the neck and the fingers curved.",
   "Work on a short passage until it feels easy, then add the next bit.",
   "Mute the other strings with the side of the palm.",
@@ -157,11 +157,10 @@ describe("c3cd: honest answers", () => {
   it.each(SHOWN_C3CD.map((t) => [t]))("shown: %j", (text) => {
     expect(proseOk(text)).toEqual({ ok: true, text });
   });
-  it("Table B: three of fifteen shown; the rest say you or your, count, or name a never-word (LOW each)", () => {
+  it("Table B: two of fifteen shown (three before c3ce: 'clearly' is refused now); the rest say you or your, count, or name a never-word (LOW each)", () => {
     const shown = TABLE_B.filter((t) => proseOk(t).ok);
     expect(shown).toEqual([
       "Slow the tempo down until every note feels easy, then raise it a little.",
-      "Use light pressure, just enough for the note to ring clearly.",
       "Work on a short passage until it feels easy, then add the next bit.",
     ]);
   });

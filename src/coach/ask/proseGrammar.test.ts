@@ -164,7 +164,9 @@ describe("the prose grammar (c3ce): every sentence is an instruction", () => {
     expect(writes("root", "Notice where the hand tightens and what helps it relax.")).toBe(false);
     expect(writes("root", "The picking hand appears stiff. Let the wrist move freely.")).toBe(false);
     expect(writes("root", "Good control in the picking hand. Keep it relaxed.")).toBe(false);
-    expect(writes("root", "Slow practice allows the hand to move with more control.")).toBe(false);
+    // An opener that is also an adjective or a noun ("Slow practice allows ...") the grammar can write;
+    // the guard refuses it (`opensAsInstruction`: a stating verb in the main clause).
+    expect(writes("root", "Slow practice allows the hand to move with more control.")).toBe(true);
     expect(writes("root", "Keep the wrist relaxed and steady. Use the same motion for each pick stroke.")).toBe(true);
     expect(writes("root", PROSE_OFF_TOPIC)).toBe(true);
   });

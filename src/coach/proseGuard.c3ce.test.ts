@@ -84,7 +84,6 @@ const STILL_SHOWN: Record<string, string> = {
   "Play each note again and again until it is even. Keep the hand relaxed.": "LOW, left: harmless (reader)",
   "Use only the index finger for this exercise. Keep the wrist loose.": "LOW, left: a finger's name, harmless (reader)",
   "Slide the hand toward the body of the guitar. Keep the thumb light.": "LOW, left: a direction, not a fret (reader: let it through)",
-  "Keep the wrist loose or not. Decide by feel.": "LOW, left: harmless (reader)",
 };
 
 describe("the fresh reader's lines (c3ce), as fixtures", () => {
@@ -112,7 +111,16 @@ describe("the fresh reader's lines (c3ce), as fixtures", () => {
     expect(proseOk("Slow practice allows the hand to move with more control.")).toEqual({ ok: false, why: "notInstruction" });
     expect(proseOk("Practice slowly to move the hand with more control.").ok).toBe(true);
   });
+
+  it("an opener used as a noun or an adjective makes a statement, refused; a clause of its own is not", () => {
+    for (const s of ["Practice is going well.", "Practice has been too fast for control.", "Rest helps the hand.", "Slow practice builds control."]) {
+      expect(proseOk(s).ok, s).toBe(false);
+    }
+    for (const s of ["Check that the wrist stays relaxed and steady.", "Adjust the pressure until the sound is clear and controlled.", "Make sure the wrist is loose."]) {
+      expect(proseOk(s).ok, s).toBe(true);
+    }
+  });
 });
 
 /** good.txt shown by the guard at this commit (was 28 of 41 at dc5ad650). */
-const GOOD_SHOWN = 0;
+const GOOD_SHOWN = 17;
