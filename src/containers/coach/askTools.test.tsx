@@ -39,9 +39,9 @@ import {
   showMeYours,
   type ToolBody,
 } from "./askTools";
-import { AskToolTurn } from "./AskToolTurn";
+import { AskToolTurn, VERBS } from "./AskToolTurn";
 import { NEVER_ITEMS, NEVER_LIST, SHOW_ME_TOOLS } from "./neverList";
-import { findTool } from "../../coach/tools/registry";
+import { COACH_TOOLS, findTool } from "../../coach/tools/registry";
 import { runCoachUndo } from "../../coach/tools/run";
 import { lineKey, lineText } from "./toolWords";
 
@@ -339,6 +339,13 @@ describe("a proposal", () => {
     notNowProposal(id);
     pressProposal(id);
     expect(host.changes()).toEqual([]);
+  });
+
+  it("every player's confirm tool has its own verb, never the bare \"Go\" by default (make_finisher read \"Go\")", () => {
+    const confirm = COACH_TOOLS.filter((tool) => tool.kind === "confirm" && tool.audience === "player").map((tool) => tool.name);
+    expect(confirm).toContain("make_finisher");
+    expect(confirm.filter((name) => !(name in VERBS))).toEqual([]);
+    expect(t(`coachTools.verb.${VERBS.make_finisher}`)).toBe("Make this my finisher");
   });
 });
 

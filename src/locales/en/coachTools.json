@@ -142,7 +142,8 @@
       "go": "Go",
       "open": "Open it",
       "loop": "Loop it",
-      "add": "Add it"
+      "add": "Add it",
+      "makeFinisher": "Make this my finisher"
     },
     "why": {
       "which": "Which one?",

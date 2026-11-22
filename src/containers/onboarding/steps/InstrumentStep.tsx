@@ -4,8 +4,9 @@
  * The Paths, the planner and every Session are written for guitar, so the
  * first run offers the two guitars first; then the bass (the relay,
  * 2026-11-21 ~15:45: the app supports bass, so a bass player says so up
- * front), a card of the same kind. A press on it is the same choice as
- * "Guitar or bass?" → Bass: `bass`, marked picked, through the same applier.
+ * front), a card of the same kind. Each card is the same choice as the
+ * coach's "What do you play?" answer of that name (inst3): the instrument,
+ * marked picked, through the same applier.
  * Drums and piano are still in Settings, and the tools follow them there; the
  * line under the cards says so.
  *

@@ -142,7 +142,8 @@
       "go": "Git",
       "open": "Aç",
       "loop": "Döngüye al",
-      "add": "Ekle"
+      "add": "Ekle",
+      "makeFinisher": "Bunu kapanışım yap"
     },
     "why": {
       "which": "Hangisi?",

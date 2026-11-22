@@ -142,7 +142,8 @@
       "go": "Ga",
       "open": "Openen",
       "loop": "Herhaal",
-      "add": "Toevoegen"
+      "add": "Toevoegen",
+      "makeFinisher": "Dit mijn afsluiter maken"
     },
     "why": {
       "which": "Welke?",
