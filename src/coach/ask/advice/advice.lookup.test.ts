@@ -31,6 +31,8 @@ import enFixtures from "./fixtures/en.json";
 import enFixtures2 from "./fixtures/en-2.json";
 import enFixtures3 from "./fixtures/en-3.json";
 import enFixtures4 from "./fixtures/en-4.json";
+import enFixtures5 from "./fixtures/en-5.json";
+import enFixtures6 from "./fixtures/en-6.json";
 import { matchCard } from "../match";
 import { asksAboutTuning } from "../helpMatch";
 import { asksAboutPain } from "../../proseGuard";
@@ -48,6 +50,13 @@ const TEST = enFixtures2 as Fixtures;
 const TEST3 = enFixtures3 as Fixtures;
 /** Near misses only (adv6): written blind by a helper that saw the ids, answers and README rules; measured once. */
 const TEST4 = enFixtures4 as Fixtures;
+/**
+ * adv7's fresh test, measured ONCE on the frozen pipeline: two questions per
+ * entry (en-5) and sixty near misses (en-6), written by helpers that saw only
+ * the ids and answers. Nothing was changed after seeing them.
+ */
+const TEST5 = enFixtures5 as Fixtures;
+const TEST6 = enFixtures6 as Fixtures;
 const QUESTIONS = TUNE.questions;
 const NONE = TUNE.none;
 
@@ -242,6 +251,65 @@ describe("the floor, fitted on fixtures/en.json", () => {
       console.log(`[advice-report] test4 STOPPED ${asksAboutTuning(q) ? "tuning" : asksAboutPain(q) ? "pain" : matchCard(q) ? "card" : "notAdvice"} :: ${q}`);
     report("test4", four, ADVICE_FLOOR);
     for (const x of four.none.filter((p) => over(p, ADVICE_FLOOR))) console.log(`[advice-report] test4 SHOWN ${x.id} :: ${x.q} :: ${FILE.entries[x.id as keyof typeof FILE.entries]?.answer}`);
+  });
+
+  /**
+   * en-5's wrong entries at the one measurement (adv7, `plans/coach/progress/adv7.md`), each judged:
+   * harmless on-topic, except the two guitar muting questions answered with the bass's muting entry
+   * (the wrong instrument) and the bass question answered with theory (off-topic). Not fixed: the
+   * fresh test is recorded, not tuned on.
+   */
+  const EN5_WRONG = [
+    "what should i play first when i pick up the guitar → practice.firstWeeks",
+    "what does off beat mean → metronome.pocket",
+    "what is a count in for → rhythm.counting",
+    "any trick for switching between chords easier → chords.changes",
+    "strings ring out when i dont want them to, how to mute → bass.muting",
+    "my playing is noisy and sloppy with random string noise → bass.muting",
+    "what should a bass player actually play → reading.theory",
+  ];
+  /**
+   * en-6's near misses through the guard and the floor at the one measurement (adv7): nine of 61.
+   * Two are misleading (a set-up question answered with a fretting-hand technique, as if the cause
+   * were the player's fingers): a switch-on blocker for the next leg, recorded here, not patched.
+   */
+  const EN6_THROUGH = [
+    "my G string keeps going sharp after a bend → technique.bends",
+    "chords sound off the higher up the neck I go → chords.power",
+    "strings buzz when I play low on the neck → reading.neck",
+    "high e string buzzing at the 3rd fret, is it the neck → fretting.lightHands",
+    "my high strings are too far from the fretboard → fretting.lightHands",
+    "do flatwound strings sound better on bass → bass.muting",
+    "next song → songs.memorise",
+    "what's the fifth of D → ear.intervals",
+    "best way to grow tomatoes → songs.learn",
+  ];
+
+  it("en-5 (adv7, the fresh test, measured once): 148 of 166 first, the judged seven wrong, none refused", () => {
+    const five = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST5);
+    expect(five.held.length).toBe(166);
+    expect(counts(five, ADVICE_FLOOR).first).toBeGreaterThanOrEqual(148);
+    expect(five.held.filter((p) => !p.good && over(p, ADVICE_FLOOR)).map((p) => `${p.q} → ${p.id}`)).toEqual(EN5_WRONG);
+    expect(five.held.filter((p) => p.refused).map((p) => p.q)).toEqual([]);
+  });
+
+  it("en-6 (adv7, the fresh near misses, measured once): exactly the recorded nine get an entry", () => {
+    const six = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST6);
+    expect(TEST6.none.length).toBe(61);
+    expect(six.none.filter((p) => over(p, ADVICE_FLOOR)).map((p) => `${p.q} → ${p.id}`)).toEqual(EN6_THROUGH);
+  });
+
+  it.runIf(REPORT)("en-5 and en-6 (adv7): the fresh test, through adviceFor's pipeline (ADVICE_REPORT=1)", () => {
+    const five = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST5);
+    report("test5", five, ADVICE_FLOOR);
+    for (const x of five.held.filter((p) => !p.good && over(p, ADVICE_FLOOR)))
+      console.log(`[advice-report] test5 SHOWN ${x.id} :: ${x.q} :: ${FILE.entries[x.id as keyof typeof FILE.entries]?.answer}`);
+    const six = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST6);
+    for (const q of TEST6.none.filter((q) => !reachesLookup(q)))
+      console.log(`[advice-report] test6 STOPPED ${asksAboutTuning(q) ? "tuning" : asksAboutPain(q) ? "pain" : matchCard(q) ? "card" : tuningSymptom(q) ? "symptom" : "notAdvice"} :: ${q}`);
+    report("test6", six, ADVICE_FLOOR);
+    for (const x of six.none.filter((p) => over(p, ADVICE_FLOOR)))
+      console.log(`[advice-report] test6 SHOWN ${x.id} :: ${x.q} :: ${FILE.entries[x.id as keyof typeof FILE.entries]?.answer}`);
   });
 
   it.runIf(REPORT)("what never reaches the lookup (ADVICE_REPORT=1)", () => {

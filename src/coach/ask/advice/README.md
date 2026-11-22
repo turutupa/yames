@@ -8,12 +8,19 @@ history: `plans/coach/progress/adv1.md`. **Dark**: `ADVICE_OFFERED` in `advice.t
   `ADVICE_LANGS`, the lazy loader.
 - `text/<lng>.json`: `{ lng, entries: { <id>: { asks, answer } } }`. `asks` are questions as a
   player types them in that language (search terms, never shown; a translator writes natural
-  phrasings, not word-for-word ones): 8 to 12 in English (the data test allows 2 to 12). `answer`
-  is what is shown.
+  phrasings, not word-for-word ones): 12 to 14 in English since adv7 (the data test allows 2 to 14;
+  a locale 2 to 12). `answer` is what is shown. Seven entries are English only so far
+  (`EN_ONLY_IDS` in `advice.locales.test.ts`): a locale may lack exactly those.
+- The lookup folds a small table of English synonyms and spellings (`ADVICE_SYNONYMS` in
+  `lookup.ts`: practise / practice, faster / fast, wobble / vibrato ...) in the asks and the
+  question alike, after the search's own stem; the app's search is untouched.
 - `fixtures/<lng>.json`: held-out questions with the entries that should answer them, and `none`,
   questions no entry may answer. The lookup's floor is set on them. English has two:
   `fixtures/en.json`, the tuning set the floor is fitted on, and `fixtures/en-2.json` and
   `en-3.json`, test sets written by someone who saw only the ids and answers (never the asks).
+  Since adv7, `en.json` to `en-4.json` are development sets (their misses were read and fixed);
+  `en-5.json` (questions) and `en-6.json` (near misses) are the fresh test, measured once and
+  asserted as measured. The next unseen set has to be written fresh again.
   Before ranking, `adviceRefuses` stops tuning, pain, a fact card's question and `notAdvice`
   (set-up, body, gear, the player's numbers, commands, theory facts; English only: a new language
   needs its own before it joins `ADVICE_LANGS`). Never write an ask from
