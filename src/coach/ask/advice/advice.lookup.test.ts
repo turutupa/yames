@@ -657,7 +657,7 @@ describe("adv8: set-up symptoms, strings as gear, bare next / previous, the fold
     expect(adviceRefuses("what scale works over an a minor chord")).toBe(true);
   });
   it("findings 2 and 4: the polysemous folds are gone, and the nerve keys are the stem's", () => {
-    for (const k of ["tension", "shaky", "shak", "nervou", "anxiou"]) expect(ADVICE_SYNONYMS[k], k).toBeUndefined();
+    for (const k of ["tension", "shake", "shaky", "shak", "nervou", "anxiou"]) expect(ADVICE_SYNONYMS[k], k).toBeUndefined();
     expect(adviceTokens("nervous anxious", "en")).toEqual(["nerve", "nerve"]);
     expect(adviceTokens("string tension", "en")).not.toContain("tense");
   });
@@ -701,6 +701,27 @@ describe("adv9: a buzz or rattle at a named string or place with no fretting cue
     await loadAdvice("en");
     expect(adviceFor("fret buzz on just the b string", "en")).toBeNull();
     expect(adviceFor("why do my notes buzz when I fret them", "en")?.id).toBe("fretting.placement");
+  });
+});
+
+describe("adv9: a shaking hand is not vibrato (review adv8 finding 4), both sides", () => {
+  it("\"shake\" no longer folds onto vibrato", () => {
+    expect(adviceTokens("my hands shake when I play", "en")).not.toContain("vibrato");
+    expect(adviceTokens("my hands shakes", "en")).not.toContain("vibrato");
+  });
+  it("\"my hands shake when I play\" never reaches the vibrato entry; the nerves entry may answer it", async () => {
+    __setAdviceOfferedForTests(true);
+    await loadAdvice("en");
+    const index = buildAdviceIndex(FILE, "en");
+    for (const q of ["my hands shake when I play", "my hands shake when people watch", "my hand shakes when I play for my friends"]) {
+      expect(rankAdvice(q, index, null).map((h) => h.id), q).not.toContain("technique.vibrato");
+      expect([null, "mind.nerves"], q).toContain(adviceFor(q, "en")?.id ?? null);
+    }
+  });
+  it("the technique side: vibrato questions still get the vibrato entry", async () => {
+    __setAdviceOfferedForTests(true);
+    await loadAdvice("en");
+    for (const q of ["how do I shake a note", "how do I do vibrato", "my vibrato wobbles"]) expect(adviceFor(q, "en")?.id, q).toBe("technique.vibrato");
   });
 });
 

@@ -96,8 +96,9 @@ export const ADVICE_SYNONYMS: Readonly<Record<string, string>> = {
   tighter: "tight",
   // One technique, several words. adv8 (review adv7 finding 2): not "shak" / "shaky", which
   // fold a hand that shakes or a shaky timing onto vibrato; not "tension", which folds string
-  // tension (gear) onto a relaxed grip.
-  shake: "vibrato",
+  // tension (gear) onto a relaxed grip. adv9 (review adv8 finding 4): not "shake" either, which
+  // folded "my hands shake when I play" onto vibrato; "shake a note" keeps its own word, which the
+  // vibrato entry's asks hold.
   wobble: "vibrato",
   wobbl: "vibrato",
   wobbly: "vibrato",
