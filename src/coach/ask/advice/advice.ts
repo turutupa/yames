@@ -206,6 +206,47 @@ const SEE: Partial<Record<AdviceId, readonly AdviceId[]>> = {
   "mind.nerves": ["jam.mistakes"],
 };
 
+/**
+ * adv12 (the orchestrator's destination gate): the entries whose subject is how a note or chord SOUNDS, or
+ * whether it sounds at all, so that an instrument that needs a repair shop could produce the complaint they
+ * answer. A question whose top entry is one of these gets it only as a close restatement of its own how-to
+ * (`lookup.ts`, `closeRestatement`); otherwise the triage entry. Chosen entry by entry, then the union with a
+ * repair technician's reading of the 84 headings and answers (`plans/coach/progress/adv12.md`).
+ */
+export const SYMPTOM_PRONE_IDS: readonly AdviceId[] = [
+  "chords.cleanChords",
+  "chords.barre",
+  "chords.power",
+  "picking.palmMute",
+  "picking.muting",
+  "picking.strumming",
+  "picking.dynamics",
+  "picking.fingerstyle",
+  "fretting.pressure",
+  "fretting.placement",
+  "fretting.lightHands",
+  "technique.legato",
+  "technique.bends",
+  "technique.vibrato",
+  "technique.slides",
+  "technique.cleanPlaying",
+  "bass.plucking",
+  "bass.muting",
+  "bass.noteLength",
+  "bass.pick",
+  "bass.ghostNotes",
+  "bass.slap",
+  // The technician's additions (an instrument that is hard to play, a skipped string that rattles, a jack
+  // that drops out), taken as the union whatever their strength.
+  "chords.anchor",
+  "picking.stringSkipping",
+  "fretting.stretches",
+  "speed.build",
+  "speed.tension",
+  "songs.keepGoing",
+  "mind.tired",
+];
+
 /** Every entry, in `ADVICE_IDS` order. */
 export const ADVICE: readonly AdviceEntry[] = ADVICE_IDS.map((id) => {
   const see = SEE[id];

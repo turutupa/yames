@@ -19,7 +19,7 @@ import { asksAboutTuning } from "../helpMatch";
 import { matchCard, normalizeQuestion } from "../match";
 import { asksAboutPain } from "../../proseGuard";
 import { BM25_K1, bm25, collection, idfOf, tokenize, type Collection, type SearchFloor } from "../search";
-import { ADVICE_IDS, ADVICE_LANGS, adviceLoaded, adviceOffered, loadAdvice, type AdviceFile, type AdviceId } from "./advice";
+import { ADVICE_IDS, ADVICE_LANGS, adviceLoaded, adviceOffered, loadAdvice, SYMPTOM_PRONE_IDS, type AdviceFile, type AdviceId } from "./advice";
 
 /**
  * How many times an entry's `asks` count in its document; the answer counts
@@ -195,6 +195,8 @@ export type AdviceIndex = {
   entryTerms: ReadonlyArray<ReadonlySet<string>>;
   /** Every term of every entry's asks and title: a question's word outside it is out of vocabulary. */
   vocab: ReadonlySet<string>;
+  /** adv12: each entry's asks and title, one term set each (an index into `ids`), for `closeRestatement`. */
+  phrasings: ReadonlyArray<ReadonlyArray<ReadonlySet<string>>>;
 };
 
 /**
@@ -247,6 +249,7 @@ export function buildAdviceIndex(
   const askDocs: string[][] = [];
   const askOwner: number[] = [];
   const entryTerms: Set<string>[] = [];
+  const phrasings: Set<string>[][] = [];
   const entriesWith = new Map<string, number>();
   for (const id of ADVICE_IDS) {
     const text = file.entries[id];
@@ -257,6 +260,7 @@ export function buildAdviceIndex(
     const askTerms = new Set(asks.flat());
     for (const t of askTerms) entriesWith.set(t, (entriesWith.get(t) ?? 0) + 1);
     entryTerms.push(new Set([...askTerms, ...(text.title ? adviceTokens(text.title, lng, true, fold) : [])]));
+    phrasings.push([...asks.map((a) => new Set(a)), ...(text.title ? [new Set(adviceTokens(text.title, lng, true, fold))] : [])]);
     for (let i = 0; i < askWeight; i++) for (const a of asks) words.push(...a);
     const answer = adviceTokens(text.answer, lng, true, fold);
     for (let i = 0; i < answerWeight; i++) words.push(...answer);
@@ -271,7 +275,7 @@ export function buildAdviceIndex(
   }
   const generic = new Set([...entriesWith].filter(([, n]) => n > genericOver).map(([t]) => t));
   const vocab = new Set(entryTerms.flatMap((s) => [...s]));
-  return { lng, ids, docs: collection(docs), askDocs: collection(askDocs), askOwner, rank, fold, generic, entryTerms, vocab };
+  return { lng, ids, docs: collection(docs), askDocs: collection(askDocs), askOwner, rank, fold, generic, entryTerms, vocab, phrasings };
 }
 
 /** The gate's test: whether `terms` (the question's) hold a content word of entry `doc` (an index into `ids`). */
@@ -754,7 +758,24 @@ const SYMPTOM_SOUND = new RegExp(
     "\\bnot ringing\\b|\\bnever rings?\\b|\\bno ring\\b",
     "\\b(no|little|short|poor|weak|bad|zero|hardly any|not much|not enough|lack of|lacks?|lacking|lost|losing) (\\w+ )?sustain\\b",
     "\\bsustain (is|was|seems|feels)( \\w+){0,2}? (short|poor|weak|bad|gone|lacking|terrible|awful|low)\\b",
-    "\\b(notes?|strings?|frets?)( \\w+){0,3}? (sounds?|sounding) (\\w+ )?(bad|wrong|off|terrible|awful|horrible|ugly|weird|funny|strange|odd|harsh|scratchy|nasty)\\b",
+    // Review adv12 finding 2: the vocabulary was closed. (a) Noise nouns and the sounds' own words; "click" and
+    // "scratch" only as a sound (the click is the metronome; "from scratch"); a wobble or warble only without vibrato.
+    "\\b(noise|noises|noisy|ping|pings|pinging|clack\\w*|clicky|clicking (sound|noise)|clicks? when|twang\\w*|zing\\w*|sizzl\\w*|squeak\\w*|squeal\\w*|scrap(e|es|ed|ing|y)|scratchy|scratching (sound|noise)|thunk\\w*|rattled)\\b",
+    "^(?!.*\\bvibrato\\b).*\\b(warbl\\w*|wobbl\\w*)",
+    // (b) A string that hits, touches, slaps, catches, rubs or vibrates against the frets.
+    "\\b(strings?|it|they|notes?)( \\w+){0,2}? (hit|hits|hitting|touch|touches|touching|slap|slaps|slapping|catch|catches|catching|rub|rubs|rubbing|vibrat\\w*)( on| against| into)? the (frets?|fretboard|fingerboard|next fret|pickups?)\\b",
+    // (c) Volume, of a note or a string.
+    "\\b(notes?|strings?|it|sound)( \\w+){0,3}? (is|are|sounds?|sounding|comes? out|came out|goes|went|seems?|gets?)( \\w+){0,2}? (quiet|quieter|softer|louder|silent)\\b",
+    "\\bbarely (hear|audible)|\\bcan not hear (it|the note|the string|the notes)\\b|\\bnothing comes out\\b|\\b(does|do|did|will) not come out\\b|\\b(notes?|strings?|frets?)( \\w+){0,3}? no sound\\b|\\bno sound (from|on|at) (the|my) (\\w+ )?(string|note|fret)",
+    // (d) Duration.
+    "\\b(notes?|strings?|it|sound)( \\w+){0,3}? ((do|does|did|will) not (last|hold)|stops? too (soon|quickly|early|fast)|stop (so|really|very) (soon|quickly)|goes quiet|go quiet)\\b",
+    // (e) Clarity, of a note, a string or the sound.
+    "\\b(notes?|strings?|sound|tone|it)( \\w+){0,2}? (is|are|sounds?|comes? out)( \\w+)? not (clean|clear)\\b|\\bcan not get a (clean|clear) (note|sound|tone)\\b|\\b(notes?|sound|tone|sounds?) (\\w+ )?unclear\\b",
+    // (f) A note, string, fret, chord or "it" that sounds any way but a good one (not a timing or feel word),
+    // sounds like something, or makes a sound.
+    // The adverbs are skipped and are never the word read ("sounds really good" is good).
+    "\\b(notes?|strings?|frets?|chords?|it)( \\w+){0,3}? (sounds?|sounding) ((really|very|so|quite|pretty|kind of|kinda|sort of|a bit|a little|super|too|way|just|all|much|more|less|always|still|kind|sort) )*(?!(good|great|fine|ok|okay|clean|clear|right|better|nice|amazing|cool|similar|the|same|rushed|dragging|late|early|robotic|mechanical|boring|stiff|sloppy|choppy|uneven|slow|slower|fast|faster|together|in|on|when|if|to|and|but|with|from|at|for|really|very|so|quite|pretty|kind|kinda|sort|a|super|too|way|just|all|much|more|less|always|still|louder|full|fuller|warm|warmer|bright|brighter|natural|smooth|smoother|tight|tighter|even|steady)\\b)[a-z]+\\b",
+    "\\b(notes?|strings?|frets?|it)( \\w+){0,3}? (makes?|making|made) (a|an|this|that|some) (\\w+ )?(sound|noise)\\b",
   ].join("|"),
 );
 /**
@@ -762,22 +783,42 @@ const SYMPTOM_SOUND = new RegExp(
  * "how do i get a muted sound", "how do i stop the strings i am not playing from buzzing", "how do i
  * make a note fade"). These reach the ranking as before.
  */
+const INTENT_VETO = "\\b(stop|stops|stopping|fix|fixing|avoid|avoiding|prevent|preventing|rid|eliminate|reduce|less|fewer|without|why|how come|keep getting|keeps? getting|kept getting)\\b";
 const SYMPTOM_INTENT = new RegExp(
   [
     "\\bpalm mut\\w*",
-    "\\b(how|want|wanna|learn\\w*|teach|ways?|tips?|technique)\\b.*\\b(play|do|get|make|add|use|practi[cs]e|produce|create|achieve|perform)(?! rid)( \\w+){0,3} (dead|ghost|muted|percussive|choked|muffled|thud\\w*|chunky|chuggy|chucked)\\b",
-    // Muting as the thing to learn ("how do i mute strings on bass so it does not ring on"), and too much ring.
-    "\\b(how|want|wanna|learn\\w*|teach|ways?|tips?)\\b.*\\b(mute|muting|damp|damping|dampen\\w*|silence|silencing)\\b",
+    // Review adv12 finding 1: the verb next to its target (an article or one adjective between), never the
+    // auxiliary "do", and never with a remedy word anywhere (`INTENT_VETO`: "how do i stop dead notes").
+    "^(?!.*" + INTENT_VETO + ").*\\b(how|want|wanna|learn\\w*|teach|ways?|tips?|technique)\\b.*\\b(play|playing|get|getting|make|making|add|adding|use|using|practi[cs]e|produce|create|achieve|perform)(?! rid) (a |an |some |more |that |those |the |these )?(\\w+ )?(dead|ghost|muted|percussive|choked|muffled|thud\\w*|chunky|chuggy|chucked|twang\\w*)\\b",
+    // Muting as the thing to learn ("how do i mute strings on bass so it does not ring on"), and too much ring;
+    // finding 5: not when what is muted is the fault ("how do i mute the buzz").
+    "^(?!.*\\b(buzz\\w*|rattl\\w*|noise|noisy|dead)\\b).*\\b(how|want|wanna|learn\\w*|teach|ways?|tips?)\\b.*\\b(mute|muting|damp|damping|dampen\\w*|silence|silencing)\\b",
+    // "Make it sound like the record" is a wish, not a fault.
+    "\\b(make|get|want)( \\w+){0,2} (it|them|my \\w+|the \\w+) sounds? (like|more)\\b",
     "\\bring(s|ing)? (in ?to|over|on top of) (each other|one another|the next)\\b|\\bkeeps? ringing\\b|\\bkept ringing\\b",
     // A technique's own weakness is the technique's ("hammer ons and pull offs sound weak", "my slap and pop sounds weak").
     "\\b(hammer\\w*|pull ?offs?|slap\\w*|pop|pops|popping|legato|tapping|taps?)( \\w+){0,3} (sounds?|sounding|are|is|comes? out|came out) (\\w+ )?(weak|thin|quiet|soft)\\b",
     "\\bwhat (is|are|s) (a |an )?(dead|ghost|muted|percussive) (notes?|strums?)\\b",
     "\\b(strings?|notes?) (that )?(i am|i m|im) not (playing|using|fretting|picking)\\b|\\b(unplayed|unused|other|idle|extra|unwanted) strings?\\b|\\bstrings? i (do not|dont) want\\b",
-    "\\b(make|let|have) (the |my |a |each )?(notes?|strings?|chords?|it|them|sound) (\\w+ ){0,2}(fade|die|decay|stop|cut off)\\b",
+    // Finding 6: only as a how-to ("how do i make a note fade"), not "i have notes that die quickly".
+    "\\b(how|want|wanna)\\b.*\\b(make|let) (the |my |a |each )?(notes?|strings?|chords?|it|them|sound) (\\w+ ){0,2}(fade|die|decay|stop|cut off)\\b",
   ].join("|"),
 );
-/** Exception (iii), a pitch symptom: left to the existing guards (the triage answer says nothing about pitch). */
-const PITCH_WORDS = /\b(sharp|flat|out of tune|in tune|pitch\w*|detun\w*|off key)\b/;
+/**
+ * Exception (iii), a pitch symptom: left to the existing guards (the triage answer says nothing about pitch).
+ * Review adv12 finding 3: "sharp" or "flat" as a tone ("flat and lifeless", "a sharp buzz") is no pitch word.
+ */
+const PITCH_WORDS = /\b(out of tune|in tune|pitch\w*|detun\w*|off key)\b|\b(sharp|flat)(er)?\b(?! (and|buzz\w*|twang\w*|sound\w*|tone|click\w*|noise|rattl\w*|thud\w*|ping))/;
+/**
+ * Review adv12 finding 4: an electrical noise is the gear's (a hum, a hiss, a ground; a noise that comes and
+ * goes as the strings are touched). Under the route "triage" only, before the symptom route, so "off" is adv11's.
+ */
+// Not "hum the melody" (singing) nor "open strings humming" (ringing, the muting entry's): a hum as a noise only.
+const GEAR_NOISE = /\b(a|the|some|this|that|constant|annoying|loud|low|electrical|weird) hum\b|\bhum(s|ming)? (noise|sound|from|when i (touch|let go))|\b(hiss|hissing|hisses|ground|grounded|grounding|ground loop)\b|\b(noise|buzz\w*|hum) (\w+ )?when i (touch|let go of|stop touching|take my hands? off) the strings\b/;
+/**
+ * Review adv12 finding 7: old strings ("my strings sound dead after a week") are the strings', not a triage.
+ */
+const OLD_STRINGS = /\bstrings? (\w+ ){0,3}(dead|old|dull|lifeless|rusty)( \w+){0,3}? (after|since|within|in) (a|an|one|two|three|few|couple|\w+) (\w+ )?(week|weeks|month|months|day|days|gigs?)\b/;
 
 /**
  * adv12: whether `normalized` (`normalizeQuestion`'s text) reports an unwanted SOUND of a fretted or open
@@ -802,8 +843,40 @@ export function adviceRoute(text: string, route: SymptomRoute = symptomRoute()):
   if (asksAboutTuning(text) || asksAboutPain(text) || matchCard(text) !== null || tuningSymptom(text)) return "refuse";
   const s = normalizeQuestion(text).replace(/\?/g, "").trim();
   if (NOT_ADVICE.some((re) => re.test(s)) || NOT_ADVICE_MORE.some((re) => re.test(s))) return "refuse";
+  if (route === "triage" && (GEAR_NOISE.test(s) || OLD_STRINGS.test(s))) return "refuse";
   if (route === "triage" && isSymptomQuestion(s)) return "triage";
   return SET_UP_FAULTS.some((re) => re.test(s)) ? "refuse" : "rank";
+}
+
+/**
+ * adv12, the destination gate's word test: a term (after `adviceTokens`' stemming and folds) that names a
+ * sound or its absence. A question holding one that the entry's own asks and heading do not hold has drifted
+ * from the entry's how-to towards a complaint.
+ */
+const SOUND_TERM = /^(buzz|rattl|dead|chok|mute|muffl|thin|dull|weak|mudd|tinn|nois|quiet|soft|loud|ring|sustain|thud|thunk|plink|plunk|sitar|fizz|clank|clunk|clack|click|squeak|squeal|twang|ping|hollow|harsh|scratch|die|dy|fade|decay|lifeless|warbl|wobbl|sizzl|hum|hiss|clean|clear|sound|tone|cut)/;
+/**
+ * adv12, the destination gate: whether `query` is a close restatement of one of entry `doc`'s own asks or of
+ * its heading. Precision over recall, so: (1) no sound term (`SOUND_TERM`) that the entry's asks and heading
+ * lack; and (2) every term of the question is in one ask or the heading, or the question and one ask share
+ * at least 0.8 of the larger of the two term sets. Terms are the lookup's own (stop words out, stemmed,
+ * folded), so "how hard should i press the strings" and "how hard do i press strings" are one restatement.
+ */
+export function closeRestatement(query: string, index: AdviceIndex, doc: number): boolean {
+  const terms = [...new Set(adviceTokens(query, index.lng, false, index.fold))];
+  if (terms.length === 0) return false;
+  if (terms.some((t) => SOUND_TERM.test(t) && !index.entryTerms[doc].has(t))) return false;
+  return index.phrasings[doc].some((p) => {
+    const shared = terms.filter((t) => p.has(t)).length;
+    return shared === terms.length || shared / Math.max(terms.length, p.size) >= 0.8;
+  });
+}
+
+/** The triage entry's answer, or null when the language has none. */
+function triageAnswer(file: AdviceFile): AdviceAnswer | null {
+  const triage = file.entries[TRIAGE_ID];
+  if (!triage || typeof triage.answer !== "string" || triage.answer.trim() === "") return null;
+  const t = typeof triage.title === "string" && triage.title.trim() !== "" ? triage.title.trim() : undefined;
+  return t ? { id: TRIAGE_ID, answer: triage.answer, title: t } : { id: TRIAGE_ID, answer: triage.answer };
 }
 
 /** What Ask shows for an authored entry: its id, its title (the card's heading) and its words. */
@@ -823,15 +896,16 @@ export function adviceFor(text: string, lng: string): AdviceAnswer | null {
   if (!file) return null;
   const route = adviceRoute(text);
   if (route === "refuse") return null;
-  if (route === "triage") {
-    // adv12: no floor, no gate, no ranking: a symptom question gets the triage entry or nothing.
-    const triage = file.entries[TRIAGE_ID];
-    if (!triage || typeof triage.answer !== "string" || triage.answer.trim() === "") return null;
-    const t = typeof triage.title === "string" && triage.title.trim() !== "" ? triage.title.trim() : undefined;
-    return t ? { id: TRIAGE_ID, answer: triage.answer, title: t } : { id: TRIAGE_ID, answer: triage.answer };
-  }
-  const hit = rankAdvice(text, indexFor(file, lang))[0];
+  // adv12: no floor, no gate, no ranking: a symptom question gets the triage entry or nothing.
+  if (route === "triage") return triageAnswer(file);
+  const index = indexFor(file, lang);
+  const hit = rankAdvice(text, index)[0];
   if (!hit || !passesGate(hit)) return null;
+  // adv12, the destination gate (part of the route: never under "off"): a top entry that a faulty instrument
+  // could be mistaken for is shown only for a close restatement of its own how-to; otherwise the triage entry.
+  if (symptomRoute() === "triage" && SYMPTOM_PRONE_IDS.includes(hit.id) && !closeRestatement(text, index, index.ids.indexOf(hit.id))) {
+    return triageAnswer(file);
+  }
   const entry = file.entries[hit.id];
   const answer = entry?.answer;
   if (typeof answer !== "string" || answer.trim() === "") return null;
