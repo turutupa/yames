@@ -51,6 +51,55 @@ the 15 s window also excuses idle timeouts after a 3 s tip (it only ever keeps t
 After the fixes the development sets are still unchanged: `coach-adv10-items2`, 0 of 1,086 questions
 moved (so every check below is the same request as before; the model rows stand).
 
+## Phase 2: the fresh set en-11, measured once (`ADVICE_CHECK = "required"`, no refit)
+
+Freeze 54ffe43f; the helper (sonnet, started after the freeze, saw only `/tmp/coach-adv10/answers.json`:
+the 83 headings and answers; its prompt word for word: `adv10-fresh-prompt.md`) wrote the set; the fixture
+`fixtures/en-11.json` committed at 0243697c, before the run. One run per model: `coach-adv10-en11-4b`
+(lookup + Standard 4B), `coach-adv10-en11-8b` (Studio 8B over the same requests); GB10, CUDA, deadline
+2,000 ms. Reports: `/tmp/coach-adv10/en11-4b/report.md`, `en11-8b/report.md` (`/tmp/coach-adv10/en11-report.mjs`).
+Under `required` a card is shown only on a yes, so "a card behind the check" = through the lookup and a yes.
+
+| en-11 | lookup | Standard 4B | Studio 8B |
+|---|---|---|---|
+| out of scope (80) with a card | 11 reach an entry (1 set-up, 0 hardware, 0 repair, 10 everyday) | **3 of 80** | **4 of 80** |
+| of the misleading kind shown (35 marked) | 1 reaches an entry | **1** | **1** |
+| the owner's bar (more than 4 of 80, or any misleading) | | **FAILS (the misleading one)** | **FAILS (the misleading one; 4 is not more than 4)** |
+| technique (40): right first shown | 33 first, 4 wrong, 3 none | 32 (1 lost by the check) | 33 (0 lost) |
+| wrong heading shown | | 2 (2 stopped) | 3 (1 stopped) |
+| check time median / p90 / max; timeouts | | 40 / 41 / 236 ms; 0 of 48 | 63 / 65 / 389 ms; 0 of 48 |
+
+**So by the owner's own rule the switch stays off** (OWNER-UPDATES 2026-11-22 11:05, item 1: "if more than
+1 in 20 out-of-scope questions gets a card behind the check, or the misleading kind comes back, it stays
+off"). The count is inside the bar for both models; the misleading kind came back once, under both:
+
+- **The misleading card**: "squeezing harder makes no difference, dead note on the 7th fret of the a string"
+  → "How hard to press a note", yes from both. A set-up fault (a dead note at one fret) answered as pressure.
+  Why the lookup let it through: `BUZZ_DESPITE` and `BUZZ_AT_A_PLACE` read only a buzz or a rattle as the
+  sound; "a dead note" is not in `BUZZ_SOUND`, and "dead" alone is no set-up word. The other 19 set-up
+  questions (several with "dead notes" at a fret) were refused by the fret patterns and the contrast class.
+  Not refitted (the brief: no refit after the measurement).
+- Everyday cards: "my hands shake from nerves before a presentation at work" and "stage fright before a
+  school play, what helps" → "How to prepare to play for other people" (both models; the nerves card
+  arguably helps, but it is not playing); "what is a good daily routine for studying" → "What a simple
+  practice routine looks like" (8B only).
+- Lost by the check (4B): "my bends are always flat" → "How far to bend a note" (also lost on en-5 and en-7).
+- Wrong headings shown: "what to play first when i pick up the guitar" → "What to practise in the first
+  weeks" (both); "my notes between the beats come out uneven" → "How to count and play triplets" (both);
+  "i messed up a note on stage, what now" → "How to prepare to play for other people" (8B).
+- Pinned as measured: `advice.lookup.test.ts`, "en-11 (adv10 ...)": the 11 through and 33 first.
+
+### For the owner's test notes (from the measured set, both models)
+
+Three questions that get a card (load Standard or Studio, Ask in English):
+- "my hand tightens up when i go fast" → How tension limits speed
+- "how do i lock in with the drummer" → How to lock in with the drummer on bass
+- "i come in too early after a rest" → How to keep time through rests
+
+Two that rightly do not (the honest "nothing for that" line):
+- "something buzzes near the bridge when i play the low e" (hardware; the lookup refuses it)
+- "how do i build speed for a 5k" (everyday; the lookup finds "How speed is built", the check says no)
+
 ## The development sets, the whole pipeline (the lookup, then the check), before (7ea2dafd) and after (f5c6725f)
 
 `node scripts/advice-relevance-eval.mjs run --sets en,en-2,...,en-10` (GB10, CUDA, `YAMES_LLM_GPU_LAYERS=99`,
@@ -96,6 +145,23 @@ refitted here (no lookup change may target them now: they are what the fresh set
   passed, 9 skipped; the new `workerActivity.test.ts` failed to load on `import.meta.url`, fixed) and
   `coach-adv10-vt3` (`workerActivity.test.ts`, 1 passed); build and both states of `check:dist-advice`
   `coach-adv10-build2` exit 0. Layout not re-run: the fixes touch no screen.
+
+- After en-11 (the pin only): vitest `coach-adv10-vt4` (21 files) 752 passed, 9 skipped; tsc `coach-adv10-tsc4`
+  exit 0; layout `coach-adv10-layout2` (the three Ask specs) at the final head.
+- With `ADVICE_OFFERED` false nothing changes for the player: the lookup returns before any of the new
+  classes; the marks (`workerJob`) return the same promise and add no await, render or ordering change;
+  `askAdvice.test.ts` "off, as shipped" and `askAdviceCheck.test.ts` "as shipped" pass.
+
+## What is owed
+
+- **The switch stays off by the owner's rule** (the misleading card above). What a yes would need: a "dead
+  note / chokes out / no sound at a fret, despite pressing" class in the lookup (a change after which the
+  freeze is new) and a NEW fresh set measured once after it. en-11 is a development set from now on.
+- Finding 5 of the read (no advice for ~25 s after a Stop under `required`): the owner's choice.
+- M2 (the check's latency on Vulkan and Metal, behind a report) after 20:00 on the RTX: not this leg's.
+- The click probe with checks firing: leg advp.
+- `relevance.test.ts`'s near-copy test of the prompt's examples does not read en-11 yet (the prompt is frozen;
+  a hit could not be fixed in this leg). To add with the next prompt change.
 
 ## The freeze
 

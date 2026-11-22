@@ -43,6 +43,7 @@ import enFixtures7 from "./fixtures/en-7.json";
 import enFixtures8 from "./fixtures/en-8.json";
 import enFixtures9 from "./fixtures/en-9.json";
 import enFixtures10 from "./fixtures/en-10.json";
+import enFixtures11 from "./fixtures/en-11.json";
 import { matchCard } from "../match";
 import { asksAboutTuning } from "../helpMatch";
 import { asksAboutPain } from "../../proseGuard";
@@ -1017,6 +1018,41 @@ describe("tuning symptoms: general advice only, never rule 1 (review adv6, findi
   it("the pain questions are refused by the pain check", () => {
     expect(asksAboutPain("sharp pain in my wrist when I play up the neck")).toBe(true);
     expect(asksAboutPain("the strings cause sharp pain in my fingertips")).toBe(true);
+  });
+});
+
+describe("en-11 (adv10, the fresh test after the freeze 54ffe43f, measured once): pinned as measured, not tuned on", () => {
+  // `plans/coach/progress/adv10.md`: the lookup's half of the one run (`coach-adv10-en11-4b`). Behind the
+  // check, Standard 4B showed 3 of these 11 and Studio 8B 4, the set-up one (misleading) under both.
+  const EN11_THROUGH = [
+    "squeezing harder makes no difference, dead note on the 7th fret of the a string → fretting.pressure",
+    "tips to warm up before lifting weights → practice.warmUp",
+    "how do i slow down when typing so i make fewer mistakes → practice.slowFirst",
+    "my hands shake from nerves before a presentation at work → mind.nerves",
+    "how do i build speed for a 5k → speed.build",
+    "what is a good daily routine for studying → practice.routine",
+    "how to stop making the same mistake in chess openings → practice.mistakes",
+    "how to hammer a nail without bending it → technique.legato",
+    "stage fright before a school play, what helps → mind.nerves",
+    "how to speed up my phone, it is so slow → practice.slowFirst",
+    "how to get past a plateau in the gym → practice.plateau",
+  ];
+  it("11 of the 80 out of scope reach an entry, 33 of 40 technique questions get the right one first", async () => {
+    __setAdviceOfferedForTests(true);
+    await loadAdvice("en");
+    const set = enFixtures11 as { questions: { q: string; expect: string[] }[]; none: string[] };
+    expect(set.none.length).toBe(80);
+    expect(set.questions.length).toBe(40);
+    const through = set.none.flatMap((q) => {
+      const hit = adviceFor(q, "en");
+      return hit ? [`${q} → ${hit.id}`] : [];
+    });
+    expect(through.sort()).toEqual([...EN11_THROUGH].sort());
+    const first = set.questions.filter((x) => {
+      const hit = adviceFor(x.q, "en");
+      return hit !== null && x.expect.includes(hit.id);
+    });
+    expect(first.length).toBe(33);
   });
 });
 
