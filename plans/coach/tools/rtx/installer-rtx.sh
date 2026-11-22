@@ -1,17 +1,17 @@
 #!/bin/bash
 # DGX side, leg win1: the Windows ARM64 installer of a branch, built on the RTX through jobq.
 #
-#   bash plans/coach/tools/rtx/installer-rtx.sh <branch>        bundle, sync + stage (lock coach-rtx), wait up to
-#                                                              8 min for the stage, then submit the build
-#   bash plans/coach/tools/rtx/installer-rtx.sh --build <sha8>   submit the build (when the stage was still queued)
-#   bash plans/coach/tools/rtx/installer-rtx.sh --summary <sha8> state and result line of each job
+#   bash plans/coach/tools/rtx/installer-rtx.sh <branch>               submit tools + prep + build, print the names
+#   bash plans/coach/tools/rtx/installer-rtx.sh --summary <sha8>        state and result line of each job
+#   bash plans/coach/tools/rtx/installer-rtx.sh --look <branch> [sha]   one read-only look (gate clone HEAD and
+#                                                                       tracked changes; whether <sha> resolves there)
 #
-# Jobs (TAG=<x> adds "-<x>" to every name, for a re-run):
-#   coach-inst-<sha8>-sync   rtx-job.sh sync: the bundle into the gate clone C:\yt-coach\repo   (coach-rtx, 1-3 min)
-#   coach-inst-<sha8>-stage  rtx-installer.sh stage: tools, build clone, node_modules           (coach-rtx, 1-5 min)
-#   coach-inst-<sha8>-build  rtx-installer.sh build: build-windows-arm64.ps1                    (coach-rtx-build, 20-40 min cold)
-# The build takes its own lock, so gates (coach-rtx) keep running beside it; it is submitted only after
-# the stage has passed, because the queue does not order jobs across two locks.
+# Jobs, all on the lock coach-rtx-build (one at a time, in this order; TAG=<x> adds "-<x>" to every name):
+#   coach-inst-<sha8>-tools  scp.exe of rtx-installer.sh/.ps1 (as at the sha) into C:\yt-coach\build-tools\
+#   coach-inst-<sha8>-prep   rtx-installer.sh prep: the bundle into the BUILD clone C:\yt-coach\build-repo
+#   coach-inst-<sha8>-build  rtx-installer.sh build: build-windows-arm64.ps1 (6 min warm or cold-ish; 10G)
+# Nothing here takes coach-rtx and nothing writes the gate clone C:\yt-coach\repo (its HEAD is printed
+# before and after, read-only): gates keep running beside the installer, memory allowing.
 # The build's last line: PASS installer <sha> <file> <bytes> <SHA-256> (<min> min) | FAIL installer <sha> <reason>
 # Follow: job wait coach-inst-<sha8>-build --timeout 9m (124 = still running); job logs <name> -n 60
 set -u
@@ -19,8 +19,10 @@ J=/home/dgx-delgado/.local/bin/job
 HERE=$(cd "$(dirname "$0")" && pwd)
 OUT=${OUT:-/home/dgx-delgado/scratch/yt-coach/rtx}
 REPO=${REPO:-/home/dgx-delgado/yames-coach-build}
+# a commit the build clone has (it was cloned from the gate clone, which has it)
 RTX_BASE=${RTX_BASE:-e9f638957c5ac58c4303f1f7eb3bfff4ac73727a}
 T=${TAG:+-$TAG}
+LOCK=coach-rtx-build
 mkdir -p "$OUT"
 
 summary() {
@@ -35,63 +37,54 @@ summary() {
   done < <(grep -v '^sha ' "$list")
 }
 
-submit_build() {
-  local sha=$1 s8=${1:0:8} name="coach-inst-${1:0:8}-build$T"
-  if "$J" submit --name "$name" --machine rtx --env any --ram 10G --est 40m --lock coach-rtx-build \
-      -- bash /mnt/c/yt-coach/build-tools/rtx-installer.sh build "$sha" >/dev/null; then
-    echo "$name" >> "$OUT/inst-$s8.txt"; echo "  $name   (submitted)"
-    echo "follow: $J wait $name --timeout 9m   (124 = still running; a cold build takes 20-40 min)"
-    echo "read:   bash $HERE/installer-rtx.sh --summary $s8"
-  else
-    echo "  $name: REFUSED by job submit" >&2; exit 2
-  fi
-}
-
+usage() { echo "usage: installer-rtx.sh <branch> | --summary <sha8> | --look <branch> [probe-sha]"; exit 2; }
+mode=build
 case "${1:-}" in
   --summary) summary "${2:?sha8}"; exit 0 ;;
-  --build)
-    s8=${2:?sha8}; s8=${s8:0:8}
-    sha=$(grep -m1 '^sha ' "$OUT/inst-$s8.txt" 2>/dev/null | cut -d' ' -f2)
-    [ -n "$sha" ] || { echo "no stage recorded for $s8 in $OUT/inst-$s8.txt"; exit 2; }
-    "$J" wait "coach-inst-$s8-stage$T" --timeout 1s >/dev/null 2>&1
-    code=$?
-    [ "$code" = 0 ] || { echo "the stage coach-inst-$s8-stage$T has not passed (job wait exit $code)"; exit 2; }
-    submit_build "$sha"; exit 0 ;;
-  ''|-*) echo "usage: installer-rtx.sh <branch> | --build <sha8> | --summary <sha8>"; exit 2 ;;
+  --look) mode=look; shift ;;
+  ''|-*) usage ;;
 esac
 
-branch=$1
+branch=${1:-}; [ -n "$branch" ] || usage
 sha=$(git -C "$REPO" rev-parse --verify "refs/heads/$branch^{commit}") || exit 2
 s8=${sha:0:8}
-base=$RTX_BASE
-git -C "$REPO" merge-base --is-ancestor "$base" "$sha" || base=$(git -C "$REPO" merge-base "$base" "$sha")
-mapfile -t b < <(REPO="$REPO" OUT="$OUT" bash "$HERE/rtx-bundle.sh" "$branch" "$base") || exit 2
-bundle=${b[1]:?bundle}
+dir="$OUT/inst-$s8"
+mkdir -p "$dir"
+for f in rtx-installer.sh rtx-installer.ps1; do
+  git -C "$REPO" show "$sha:plans/coach/tools/rtx/$f" > "$dir/$f" || { echo "no $f at $s8"; exit 2; }
+done
 list="$OUT/inst-$s8.txt"
-echo "sha $sha" > "$list"
+[ -f "$list" ] || echo "sha $sha" > "$list"
 
 submit() { # name ram est command...
   local name=$1 ram=$2 est=$3; shift 3
-  if "$J" submit --name "$name" --machine rtx --env any --ram "$ram" --est "$est" --lock coach-rtx -- "$@" >/dev/null; then
+  if "$J" submit --name "$name" --machine rtx --env any --ram "$ram" --est "$est" --lock "$LOCK" \
+      --cwd /mnt/c/yt-coach -- "$@" >/dev/null; then
     echo "$name" >> "$list"; echo "  $name"
   else
     echo "  $name: REFUSED by job submit" >&2; exit 2
   fi
 }
+copy_tools() {
+  submit "coach-inst-$s8-tools$1" 1G 1m /mnt/c/Windows/System32/OpenSSH/scp.exe -B -q \
+    "dgx:$dir/rtx-installer.sh" "dgx:$dir/rtx-installer.ps1" build-tools/
+}
 
-echo "Windows ARM64 installer of $branch at $sha (bundle $(stat -c %s "$bundle") bytes, base ${base:0:8})"
-submit "coach-inst-$s8-sync$T" 1G 3m bash /mnt/c/yt-coach/tools/rtx-job.sh sync "$sha" "$bundle"
-submit "coach-inst-$s8-stage$T" 2G 6m bash /mnt/c/yt-coach/repo/plans/coach/tools/rtx/rtx-installer.sh stage "$sha"
-"$J" wait "coach-inst-$s8-stage$T" --timeout 8m >/dev/null 2>&1
-code=$?
-if [ "$code" = 124 ]; then
-  echo "the stage is still queued or running (gates hold coach-rtx). When it has passed:"
-  echo "  bash $HERE/installer-rtx.sh --build $s8"
+if [ "$mode" = look ]; then
+  echo "read-only look on the RTX at $s8"
+  copy_tools "-look$T"
+  submit "coach-inst-$s8-look$T" 1G 1m bash /mnt/c/yt-coach/build-tools/rtx-installer.sh look "$sha" ${2:-}
+  echo "read: $J wait coach-inst-$s8-look$T --timeout 9m; $J logs coach-inst-$s8-look$T -n 20"
   exit 0
 fi
-if [ "$code" != 0 ]; then
-  "$J" logs "coach-inst-$s8-stage$T" -n 30
-  echo "FAIL installer $sha stage (job exit $code)"
-  exit 1
-fi
-submit_build "$sha"
+
+base=$RTX_BASE
+git -C "$REPO" merge-base --is-ancestor "$base" "$sha" || base=$(git -C "$REPO" merge-base "$base" "$sha")
+mapfile -t b < <(REPO="$REPO" OUT="$OUT" bash "$HERE/rtx-bundle.sh" "$branch" "$base") || exit 2
+bundle=${b[1]:?bundle}
+echo "Windows ARM64 installer of $branch at $sha (bundle $(stat -c %s "$bundle") bytes, base ${base:0:8})"
+copy_tools "$T"
+submit "coach-inst-$s8-prep$T" 2G 3m bash /mnt/c/yt-coach/build-tools/rtx-installer.sh prep "$sha" "$bundle"
+submit "coach-inst-$s8-build$T" 10G 15m bash /mnt/c/yt-coach/build-tools/rtx-installer.sh build "$sha"
+echo "follow: $J wait coach-inst-$s8-build$T --timeout 9m   (124 = still running)"
+echo "read:   bash $HERE/installer-rtx.sh --summary $s8"

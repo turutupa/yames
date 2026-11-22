@@ -3,16 +3,19 @@
   Started by rtx-installer.sh (WSL); hidden, BelowNormal. Writes only under C:\yt-coach\, plus the one
   installer file that scripts\build-windows-arm64.ps1 copies into the owner's drop folder (-OutDir).
 
-    -Step stage  (under the queue lock coach-rtx: no gate runs; minutes)
-                 1. copies rtx-installer.sh / .ps1 as they are at <Sha> into C:\yt-coach\build-tools\
-                 2. refreshes C:\yt-coach\tools\ (rtx-job.sh, rtx-sync.ps1, rtx-gate.ps1, rtx-setup.ps1) from
-                    <Sha>, file by file, only when it differs and no Windows process is running one of them
-                 3. the build clone C:\yt-coach\build-repo: `git clone --no-hardlinks --no-checkout` of the gate
-                    clone C:\yt-coach\repo on first use (LF, longpaths, origin removed); every time: fetch the
-                    gate clone's refs/remotes/dgx/* into it, refuse on tracked changes, checkout --detach <Sha>
-                 4. node_modules: robocopy of C:\yt-coach\repo\node_modules when missing or when package.json
+    THE GATE CLONE C:\yt-coach\repo IS NEVER WRITTEN: not its HEAD, its working tree, its refs or its index
+    (git --no-optional-locks for every read). It is read only to clone it once and to copy node_modules.
+    -Step look   read-only: the gate clone's HEAD, its tracked changes, whether -Probe <sha> resolves there
+                 (directly, and the way rtx-gate.ps1 asks through cmd /c); the build clone's HEAD.
+    -Step prep   (under the queue lock coach-rtx-build, like the build; seconds)
+                 1. the build clone C:\yt-coach\build-repo: on first use a `git clone --no-hardlinks
+                    --no-checkout` of the gate clone (LF, longpaths, origin removed); then `git fetch` of
+                    -Bundle (C:\yt-coach\bundles\build.bundle, the installer's own) into refs/remotes/dgx/*,
+                    refuse on tracked changes, checkout --detach <Sha>
+                 2. node_modules: robocopy of C:\yt-coach\repo\node_modules when missing or when package.json
                     differs from the one it was copied for (marker node_modules\.yt-coach-package.json)
-                 Refuses while a build runs (C:\yt-coach\build-tools\BUILDING names a live PID).
+                 Refuses while a build runs (C:\yt-coach\build-tools\BUILDING names a live PID). Prints the
+                 gate clone's HEAD before and after.
     -Step build  (under the queue lock coach-rtx-build; the gate clone is not read)
                  scripts\build-windows-arm64.ps1 of the build clone: -TargetDir C:\yt-coach\tgt-inst,
                  -OutDir <OutDir>, -SkipNpmInstall, -Priority BelowNormal, the Vulkan SDK the probe build used.
@@ -21,8 +24,10 @@
     PASS installer <sha> <file name> <bytes> <SHA-256> (<minutes> min)   or   FAIL installer <sha> <reason>
 #>
 param(
-  [Parameter(Mandatory = $true)][ValidateSet("stage", "build")][string]$Step,
+  [Parameter(Mandatory = $true)][ValidateSet("look", "prep", "build")][string]$Step,
   [Parameter(Mandatory = $true)][string]$Sha,
+  [string]$Bundle = "C:\yt-coach\bundles\build.bundle",
+  [string]$Probe = "",
   [string]$Repo = "C:\yt-coach\repo",
   [string]$Build = "C:\yt-coach\build-repo",
   [string]$TargetDir = "C:\yt-coach\tgt-inst",
@@ -74,47 +79,38 @@ function DropList($when) {
 }
 Set-Content -Path $log -Value ("[{0:HH:mm:ss}] {1} at {2}" -f (Get-Date), $Step, $Sha)
 
-# ---------------------------------------------------------------------------------------------- stage
-if ($Step -eq "stage") {
+# read-only look at the gate clone (never written: --no-optional-locks keeps status from touching its index)
+function GateLook($when) {
+  $gh = "$(GitOut --no-optional-locks -C $Repo rev-parse HEAD)".Trim()
+  $gd = @(GitOut --no-optional-locks -C $Repo status --porcelain --untracked-files=no)
+  $gds = if ($gd.Count -gt 0 -and "$($gd -join '')".Trim()) { "$($gd.Count) tracked changes: " + (($gd | Select-Object -First 6) -join " | ") } else { "clean" }
+  Say "gate clone $Repo, $when (read-only): HEAD $gh, $gds"
+}
+
+# ---------------------------------------------------------------------------------------------- look
+if ($Step -eq "look") {
+  GateLook "now"
+  if ($Probe) {
+    $direct = "$(& git.exe --no-optional-locks -C $Repo rev-parse --verify --quiet "$Probe^{commit}" 2>$null)".Trim()
+    Say "rev-parse $Probe^{commit}, called directly: [$direct]"
+    Set-Location $Repo
+    $viaCmd = "$(cmd /c "git rev-parse --verify --quiet `"$Probe^{commit}`" 2>nul")".Trim()
+    Say "the same through cmd /c as rtx-gate.ps1 asks it: [$viaCmd]"
+    Set-Location "C:\yt-coach"
+  }
+  if (Test-Path (Join-Path $Build ".git")) { Say "build clone HEAD $("$(GitOut -C $Build rev-parse HEAD)".Trim())" }
+  Write-Output "PASS look ($sha8)"
+  exit 0
+}
+
+# ---------------------------------------------------------------------------------------------- prep
+if ($Step -eq "prep") {
   $running = BuildRunning
-  if ($running) { Fail "a build is running ($running); stage again when it has ended" }
-  $full = "$(& git.exe -C $Repo rev-parse --verify --quiet "$Sha^{commit}" 2>$null)".Trim()
-  if (-not $full) { Fail "the gate clone $Repo has no $Sha (run the sync job first)" }
-  Say "gate clone HEAD $("$(GitOut -C $Repo rev-parse HEAD)".Trim()) (read only)"
+  if ($running) { Fail "a build is running ($running); prepare again when it has ended" }
+  GateLook "before"
+  if (-not (Test-Path $Bundle)) { Fail "no bundle at $Bundle" }
 
-  # 1. the installer's own scripts, as they are at the sha
-  $rel = "plans/coach/tools/rtx"
-  foreach ($f in "rtx-installer.sh", "rtx-installer.ps1") {
-    $dst = Join-Path $bt $f
-    cmd /c "git -C $Repo show $($full):$rel/$f > $dst.new 2>nul"
-    if ($LASTEXITCODE -or -not (Test-Path "$dst.new") -or (Get-Item "$dst.new").Length -eq 0) { Fail "git show $rel/$f at $sha8" }
-    Move-Item -Force "$dst.new" $dst
-    Say "build-tools\$f <- $sha8 ($((Get-Item $dst).Length) bytes)"
-  }
-
-  # 2. the gate tools, only where they differ and none is in use
-  $tools = "C:\yt-coach\tools"
-  $names = "rtx-job.sh", "rtx-sync.ps1", "rtx-gate.ps1", "rtx-setup.ps1"
-  $busy = @(Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object {
-      $cl = "$($_.CommandLine)"; $hit = $false
-      foreach ($n in $names) { if ($cl -like "*yt-coach\tools\$n*") { $hit = $true } }
-      $hit })
-  if ($busy.Count -gt 0) {
-    Say ("tools NOT refreshed: in use by PID " + (($busy | ForEach-Object { $_.ProcessId }) -join ", "))
-  } else {
-    foreach ($f in $names) {
-      $dst = Join-Path $tools $f
-      cmd /c "git -C $Repo show $($full):$rel/$f > $tmp\$f.new 2>nul"
-      if ($LASTEXITCODE -or (Get-Item "$tmp\$f.new").Length -eq 0) { Say "tools\${f}: git show failed, left as it is"; continue }
-      $new = (Get-FileHash -Algorithm SHA256 "$tmp\$f.new").Hash
-      $old = if (Test-Path $dst) { (Get-FileHash -Algorithm SHA256 $dst).Hash } else { "" }
-      if ($new -eq $old) { Say "tools\${f}: same as $sha8"; continue }
-      Copy-Item -Force "$tmp\$f.new" $dst
-      Say "tools\${f}: refreshed from $sha8"
-    }
-  }
-
-  # 3. the build clone
+  # 1. the build clone
   if (-not (Test-Path (Join-Path $Build ".git"))) {
     Say "clone $Repo -> $Build (--no-hardlinks --no-checkout, LF)"
     Add-Content $log ((GitOut -c core.autocrlf=false -c core.eol=lf clone --quiet --no-hardlinks --no-checkout $Repo $Build) -join " | ")
@@ -124,14 +120,11 @@ if ($Step -eq "stage") {
     GitOut -C $Build config core.longpaths true | Out-Null
     GitOut -C $Build remote remove origin | Out-Null
   }
-  Add-Content $log ("fetch: " + ((GitOut -C $Build fetch --quiet --no-tags $Repo "+refs/remotes/dgx/*:refs/remotes/dgx/*") -join " | "))
-  $have = "$(& git.exe -C $Build rev-parse --verify --quiet "$full^{commit}" 2>$null)".Trim()
-  if (-not $have) {
-    # not on a dgx/* ref of the gate clone (a later sync moved it): fetch HEAD as well
-    Add-Content $log ("fetch HEAD: " + ((GitOut -C $Build fetch --quiet --no-tags $Repo "+HEAD:refs/yt/gate-head") -join " | "))
-    $have = "$(& git.exe -C $Build rev-parse --verify --quiet "$full^{commit}" 2>$null)".Trim()
-  }
-  if (-not $have) { Fail "$sha8 could not be fetched into $Build" }
+  $bv = (GitOut -C $Build bundle verify $Bundle) -join " | "
+  if ($LASTEXITCODE) { Fail "bundle verify (a thin bundle whose base the build clone lacks?): $bv" }
+  Add-Content $log ("fetch: " + ((GitOut -C $Build fetch --quiet --no-tags $Bundle "+refs/heads/*:refs/remotes/dgx/*") -join " | "))
+  $full = "$(& git.exe -C $Build rev-parse --verify --quiet "$Sha^{commit}" 2>$null)".Trim()
+  if (-not $full) { Fail "$Sha is not in the bundle" }
   # a --no-checkout clone has an empty index: everything reads as deleted, and nothing is
   $indexed = "$(& git.exe -C $Build ls-files 2>$null | Select-Object -First 1)".Trim()
   if ($indexed) {
@@ -168,8 +161,9 @@ if ($Step -eq "stage") {
     Say ("node_modules copied (robocopy {0}, {1:N1} min)" -f $rc, ((Get-Date) - $r0).TotalMinutes)
   }
   Set-Content -Path (Join-Path $bt "staged") -Value "$full $((Get-Date).ToString('s'))"
+  GateLook "after"
   $mins = [Math]::Round(((Get-Date) - $t0).TotalMinutes, 1)
-  $line = "PASS stage $full ($mins min)"
+  $line = "PASS prep $full ($mins min)"
   Add-Content $log $line
   Write-Output $line
   exit 0
@@ -180,13 +174,14 @@ $running = BuildRunning
 if ($running) { Fail "another build is running ($running)" }
 Set-Content -Path $marker -Value "pid $PID $Sha $((Get-Date).ToString('s'))"
 function Release { Set-Content -Path $marker -Value "idle $((Get-Date).ToString('s'))" }
-if (-not (Test-Path (Join-Path $Build ".git"))) { Release; Fail "no build clone at $Build (run stage first)" }
+if (-not (Test-Path (Join-Path $Build ".git"))) { Release; Fail "no build clone at $Build (run prep first)" }
 $head = "$(GitOut -C $Build rev-parse HEAD)".Trim()
-if (-not $head.StartsWith($Sha)) { Release; Fail "$Build is at $head, not $Sha (run stage first)" }
+if (-not $head.StartsWith($Sha)) { Release; Fail "$Build is at $head, not $Sha (run prep first)" }
 $dirty = (GitOut -C $Build status --porcelain --untracked-files=no) -join " | "
 if ($dirty.Trim()) { Release; if ($dirty.Length -gt 600) { $dirty = $dirty.Substring(0, 600) + " ..." }; Fail "tracked changes in ${Build}: $dirty" }
-if (-not (Test-Path (Join-Path $Build "node_modules\.bin"))) { Release; Fail "no node_modules in $Build (run stage first)" }
+if (-not (Test-Path (Join-Path $Build "node_modules\.bin"))) { Release; Fail "no node_modules in $Build (run prep first)" }
 Say "build clone $Build at $head; target $TargetDir; out $OutDir; Vulkan SDK $VulkanSdk"
+GateLook "before the build"
 DropList "before"
 $toolchains = (cmd /c "rustup toolchain list 2>&1") -join " "
 if ($toolchains -match "stable-aarch64-pc-windows-msvc") { $env:RUSTUP_TOOLCHAIN = "stable-aarch64-pc-windows-msvc" }
@@ -202,6 +197,7 @@ Select-String -Path $log -Pattern 'rustc: |cmake: |building .* with --features|C
   Select-Object -First 25 | ForEach-Object { Write-Output ("  | " + $_.Line.Trim()) }
 Say "crates compiled in this build: $nComp"
 DropList "after"
+GateLook "after the build"
 Release
 $mins = [Math]::Round(((Get-Date) - $t0).TotalMinutes, 1)
 $done = Select-String -Path $log -Pattern 'done in [0-9.,]+ min: (.+\.exe) \(' | Select-Object -Last 1
