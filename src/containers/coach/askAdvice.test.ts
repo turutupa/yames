@@ -20,6 +20,7 @@ import { publish, resetCoachBus } from "../../coach/bus";
 import { __resetModelForTests, __setModelLangsForTests, __setProseEnabledForTests } from "../../coach/ask/model";
 import { __setAdviceOfferedForTests, adviceLoaded, loadAdvice } from "../../coach/ask/advice/advice";
 import { primeAdvice } from "../../coach/ask/advice/lookup";
+import { __setAdviceCheckForTests } from "../../coach/ask/advice/relevance";
 import type { FactCard } from "../../coach/ask/cards";
 import { fakeHost, toolCtx } from "../../coach/tools/fakeHost";
 import type { PathDoc } from "../../paths/format";
@@ -126,6 +127,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   __setAdviceOfferedForTests(null);
+  __setAdviceCheckForTests(null);
   __resetModelTurnForTests();
   setAskNextAnswerer(null);
   unregister();
@@ -276,6 +278,8 @@ describe("on (the test seam), model Off", () => {
 describe("on (the test seam), a model choosing advice", () => {
   beforeEach(async () => {
     __setAdviceOfferedForTests(true);
+    // Leg adv9b: these hold the choice's own path with the relevance check off; the check is askAdviceCheck.test.ts's.
+    __setAdviceCheckForTests("off");
     await loadAdvice("en");
     snapshot.choice = "standard";
     snapshot.state = "ready";

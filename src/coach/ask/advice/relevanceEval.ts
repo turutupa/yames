@@ -18,7 +18,9 @@ import { choiceContext, choicePrefix } from "../choicePrompt";
 import { choiceGrammar } from "../grammar";
 import { readRelevanceText, relevanceRequest, RELEVANCE_DEADLINE_MS, RELEVANCE_GRAMMAR, RELEVANCE_PREFIX } from "./relevance";
 
-export type FixtureFile = { questions?: { q: string; expect: string[] }[]; none?: string[] };
+export { routerCatalogueVersion } from "../routerModel";
+
+export type FixtureFile ={ questions?: { q: string; expect: string[] }[]; none?: string[] };
 
 export type EvalItem = {
   id: string;

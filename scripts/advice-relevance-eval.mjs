@@ -137,7 +137,7 @@ async function prepare(ev, opt) {
   const requests = ev.relevanceRequests(items, file, { deadlineMs, withAnswer: opt["with-answer"] === true });
   writeFileSync(path.join(opt.out, "items.json"), JSON.stringify(items, null, 1));
   writeJsonl(path.join(opt.out, "requests.jsonl"), requests);
-  writeFileSync(path.join(opt.out, "run.json"), JSON.stringify({ sets: names, forced: [...forced], deadlineMs: requests[0]?.deadlineMs ?? null, withAnswer: opt["with-answer"] === true, prefix: requests[0]?.prefix ?? null }, null, 1));
+  writeFileSync(path.join(opt.out, "run.json"), JSON.stringify({ routerCatalogueVersion: ev.routerCatalogueVersion(), sets: names, forced: [...forced], deadlineMs: requests[0]?.deadlineMs ?? null, withAnswer: opt["with-answer"] === true, prefix: requests[0]?.prefix ?? null }, null, 1));
   console.error(`[relevance] ${items.length} items, ${requests.length} with an entry`);
   return { items, requests, file };
 }

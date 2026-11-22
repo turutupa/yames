@@ -70,18 +70,26 @@ export function advicePlan(mode: AdviceCheck, modelAllowed: boolean): AdvicePlan
  */
 export const RELEVANCE_PREFIX = `TASK: A guitar or bass player typed a question. The app found one short help entry for it, shown by its heading. Decide whether that entry answers the question.
 
-Reply yes when the question asks how to play, practise or improve the very thing the heading names, in any words.
+Reply yes when reading the entry would help the player with what they asked. The words may differ: a question about the entry's subject is a yes, and so is a complaint about their own playing, practice or feelings that the entry's subject deals with (a chord that buzzes when they fret it, bends that miss the note, coming in early, no motivation, feeling too old or not talented).
 
 Reply no when:
 - the question is not about playing music or practising an instrument, even when it shares words with the heading;
-- the question is about the instrument rather than the playing: tuning or notes going out of pitch, intonation, strings breaking, the neck, the frets, string height, a buzz or a rattle that is not about how a note is fretted, gear, amps or repairs;
-- the heading names another technique or another problem than the one asked about.
+- the question blames or asks about the instrument rather than the playing: tuning that will not hold, notes out of pitch however they are played, intonation, broken strings, the neck, the frets, string height, gear, amps or repairs;
+- the entry is about another technique or another problem than the one asked about.
 
 Reply with one word: yes or no.
 
 EXAMPLES
 Entry: How to learn a song
 Question: where do i begin with a whole new song
+Answer: yes
+
+Entry: Playing barre chords with firm, accurate contact
+Question: f chord always buzzes
+Answer: yes
+
+Entry: Why steady practice matters more than talent
+Question: do you need natural talent to play guitar
 Answer: yes
 
 Entry: How to learn a song
@@ -131,9 +139,13 @@ export const RELEVANCE_WITH_ANSWER = false;
 
 /**
  * The check's budget in Rust, queue and generation together, chosen from the
- * measured latency (progress/adv9b.md). Past it the card is not shown.
+ * measured latency (progress/adv9b.md): on the DGX's GPU a check took 80 to
+ * 200 ms at the median, p90 under 270 ms, the slowest 1.1 s on a busy machine;
+ * a check right after a choice turn re-decodes its prefix, about 0.3 s more.
+ * Two seconds is several times the slowest seen, and short enough that the
+ * working line is not a wait. Past it the card is not shown.
  */
-export const RELEVANCE_DEADLINE_MS = 3_000;
+export const RELEVANCE_DEADLINE_MS = 2_000;
 
 /** Below this much time left in a model turn, no check is started (the card is not shown). */
 export const RELEVANCE_MIN_MS = 300;
