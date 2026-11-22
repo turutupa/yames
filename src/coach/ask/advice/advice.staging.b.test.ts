@@ -74,7 +74,8 @@ const PLAYER: Record<Lng, RegExp> = {
 const TUNING: Record<Lng, RegExp> = {
   ru: /(строй|настро|подстро)/iu,
   tr: /akort/iu,
-  vi: /(lên dây|chỉnh dây|so dây|tune)/iu,
+  // "lên dây đàn" is tuning; a bare "lên dây" is "onto the string".
+  vi: /(lên dây đàn|chỉnh dây|so dây|tune)/iu,
   ja: /(チューニング|調弦)/u,
   ko: /(튜닝|조율)/u,
   // Not 小调音阶 ("minor scale"), which holds 调音 across a word boundary.
