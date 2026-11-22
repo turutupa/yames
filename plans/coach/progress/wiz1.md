@@ -46,7 +46,10 @@ All on the DGX's queue:
   `w1-1194-pressed`), read: no card checked, all check circles empty; Electric carries the
   white keyboard-focus ring (`:focus-visible`, offset from the card, distinct from the orange
   selected border + filled check; the harness presses "Set me up" by script, so Chromium shows
-  the keyboard ring; after a real mouse click it is not drawn).
+  the keyboard ring; that guess was wrong, see the follow-up).
+- Follow-up (orchestrator): with a real mouse click on "Set me up", Electric DID wear the keyboard ring (`coach-wiz1-layout-4`). Fix in `OnboardingWizard.tsx`: the wizard tracks pointer vs keyboard; opened by pointer with nothing chosen and an option card first, the dialog (tabIndex -1) takes focus instead, and `onboarding.css` draws no ring on the dialog itself. Tab still goes to the first card, which then shows its ring; the keyboard path is unchanged.
+- New layout scene "W1 reached by a mouse click" (picture `w1-1194-mouse`: no ring anywhere) and a vitest case for the pointer path.
+- Gates: tsc PASS (`coach-wiz1-tsc-2`); vitest `src/containers/onboarding` + shell.parity + mobileComposition 610 passed (`coach-wiz1-vitest-2`); layout firstrun 30 passed (`coach-wiz1-layout-6`).
 
 ## Open
 

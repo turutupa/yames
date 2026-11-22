@@ -329,6 +329,14 @@ describe("W1 — instrument (guitar first)", () => {
     expect(onInstrumentChange).not.toHaveBeenCalled();
   });
 
+  it("reached by a pointer with nothing checked, the dialog takes focus instead of the first card", () => {
+    const utils = setup({ state: stateAt("welcome") });
+    fireEvent.pointerDown(screen.getByRole("dialog"));
+    utils.rerender(<OnboardingWizard {...utils.props} state={stateAt("instrument")} />);
+    expect(screen.getByRole("button", { name: /Electric Guitar/ })).not.toHaveFocus();
+    expect(document.activeElement?.closest('[role="dialog"]')).not.toBeNull();
+  });
+
   // inst1b, M3: Next without a press stores the fallback, not a pick (still so with Bass on the step, inst2).
   it("Next with nothing checked persists the electric guitar as the fallback, not as picked", () => {
     const onInstrumentChange = vi.fn();

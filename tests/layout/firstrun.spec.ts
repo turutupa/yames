@@ -105,6 +105,37 @@ test("W1 offers the two guitars and the bass side by side, one size, none checke
   await shot(page, "w1-1194-pressed");
 });
 
+// wiz1 follow-up: a player with a mouse who clicks "Set me up" must not see a
+// focus ring on Electric (it would read as "Electric is selected").
+test("W1 reached by a mouse click shows no focus ring on any card", async ({ page }) => {
+  await openShot(page, "firstrun-welcome", { width: 1194, height: 951 });
+  // A real pointer click (Playwright moves the mouse and presses it), not a scripted one.
+  await page.locator(".onboarding-welcome-actions .onboarding-btn-primary").click();
+  const cards = page.locator(".instrument-picker-card");
+  await expect(cards).toHaveCount(3);
+  await noneChecked(page);
+  await expect(page.locator(".instrument-picker-card:focus-visible")).toHaveCount(0);
+  // Let the card's transitions settle before reading its look.
+  await page.waitForTimeout(400);
+  const ring = (i: number) =>
+    cards.nth(i).evaluate((el) => {
+      const s = getComputedStyle(el);
+      return `${s.outlineStyle} ${s.outlineWidth} ${s.outlineColor} | ${s.boxShadow} | ${s.borderColor}`;
+    });
+  expect(await ring(0), "the first card looks like the others").toBe(await ring(1));
+  // No control in the dialog wears a ring, and the dialog itself draws none.
+  await expect(page.locator(".onboarding-overlay :is(button, a, input, select):focus-visible")).toHaveCount(0);
+  const dialogOutline = await page
+    .locator(".onboarding-card")
+    .evaluate((el) => getComputedStyle(el).outlineStyle);
+  expect(dialogOutline, "no ring round the dialog").toBe("none");
+  await shot(page, "w1-1194-mouse");
+  // Tab still reaches the first card, and then its keyboard ring is right.
+  await page.keyboard.press("Tab");
+  await expect(cards.nth(0)).toBeFocused();
+  await expect(page.locator(".instrument-picker-card:focus-visible")).toHaveCount(1);
+});
+
 test("W1 stacks the guitars and the bass on a narrow window, one size", async ({ page }) => {
   await openShot(page, "firstrun-instrument", { width: 420, height: 800 });
   const cards = page.locator(".instrument-picker-card");
