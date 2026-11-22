@@ -305,6 +305,27 @@ export function OnboardingWizard({
     };
   }, [open]);
 
+  // wiz1: how the player last moved through the wizard, pointer or keyboard.
+  // Chromium draws the keyboard ring on a control focused by script unless the
+  // last input was a pointer press *on the element that had focus*; a click on
+  // Next that unmounts its step does not count, so it has to be tracked here.
+  const lastInputRef = useRef<"pointer" | "keyboard">("keyboard");
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = () => {
+      lastInputRef.current = "pointer";
+    };
+    const onKey = () => {
+      lastInputRef.current = "keyboard";
+    };
+    document.addEventListener("pointerdown", onPointer, true);
+    document.addEventListener("keydown", onKey, true);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer, true);
+      document.removeEventListener("keydown", onKey, true);
+    };
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     // Focus the step that just became visible: its chosen option when it has
@@ -315,6 +336,15 @@ export function OnboardingWizard({
     if (!card) return;
     const chosen = [...card.querySelectorAll<HTMLElement>(SELECTED)].find((el) => el.matches(FOCUSABLE));
     const first = chosen ?? card.querySelector<HTMLElement>(FOCUSABLE);
+    // wiz1: with nothing chosen and an option card first (W1 on a first run),
+    // a ring on that card after a mouse click reads as "this one is selected".
+    // Then the card itself takes focus (tabIndex -1, no ring), and Tab still
+    // goes to the first option. A keyboard player keeps the ring on it.
+    const optionFirst = !chosen && !!first?.matches("[aria-pressed]");
+    if (optionFirst && lastInputRef.current === "pointer") {
+      card.focus({ preventScroll: true });
+      return;
+    }
     (first ?? card).focus({ preventScroll: true });
   }, [open, current]);
 

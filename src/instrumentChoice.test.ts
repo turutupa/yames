@@ -6,8 +6,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setCoachClickPlaying, setCoachSessionBusy } from "./hooks/coachLoadGate";
 import {
   answerInstrument,
+  INSTRUMENT_ANSWERS,
   instrumentAskDue,
   instrumentChoice,
+  type InstrumentAnswer,
   instrumentPickedFrom,
   instrumentUndoGood,
   publishInstrumentChoice,
@@ -90,15 +92,34 @@ describe("the question's press and its Undo", () => {
     expect(applied).toEqual([["bass", true]]);
     expect(await done!.saved).toBe(true);
     expect(instrumentChoice()).toEqual({ read: true, instrument: "bass", picked: true });
-    expect(answerInstrument("guitar")).toBeNull();
+    expect(answerInstrument("electric-guitar")).toBeNull();
     expect(applied).toHaveLength(1);
   });
 
-  it("Guitar keeps the electric guitar and only marks it picked", () => {
+  it("Electric guitar keeps the electric guitar and only marks it picked", () => {
     fallback();
-    answerInstrument("guitar");
+    answerInstrument("electric-guitar");
     expect(applied).toEqual([["electric-guitar", true]]);
     expect(instrumentChoice()).toEqual({ read: true, instrument: "electric-guitar", picked: true });
+  });
+
+  // inst3: the wizard's three answers; the acoustic guitar is stored as itself.
+  it("the answers are the wizard's three, in its order; Acoustic guitar stores the acoustic guitar, picked", () => {
+    expect(INSTRUMENT_ANSWERS).toEqual(["electric-guitar", "acoustic-guitar", "bass"]);
+    fallback();
+    const done = answerInstrument("acoustic-guitar")!;
+    expect(applied).toEqual([["acoustic-guitar", true]]);
+    expect(instrumentChoice()).toEqual({ read: true, instrument: "acoustic-guitar", picked: true });
+    expect(done.undo).toEqual({ back: "electric-guitar", left: "acoustic-guitar" });
+  });
+
+  it("anything that is not one of the three writes nothing", () => {
+    fallback();
+    for (const other of ["guitar", "drums", "piano", "other", ""]) {
+      expect(answerInstrument(other as InstrumentAnswer)).toBeNull();
+    }
+    expect(applied).toEqual([]);
+    expect(instrumentChoice()).toEqual({ read: true, instrument: "electric-guitar", picked: false });
   });
 
   it("Undo puts back exactly the fallback, so the question is owed again", () => {

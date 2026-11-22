@@ -33,7 +33,7 @@ import {
   type CoachCards,
   type CoachKeyState,
 } from "./coach/store";
-import { DEFAULT_INSTRUMENT } from "./constants/instruments";
+import { DEFAULT_INSTRUMENT, FIRST_RUN_INSTRUMENTS } from "./constants/instruments";
 import { coachHeld } from "./hooks/coachLoadGate";
 
 /** The store key beside `instrument` (settings.json): the stored instrument was pressed, not fallen back to. */
@@ -110,23 +110,32 @@ export function instrumentAskDue(choice: InstrumentChoice): boolean {
   return choice.read && !choice.picked && choice.instrument === DEFAULT_INSTRUMENT;
 }
 
-export type InstrumentAnswer = "guitar" | "bass";
+/**
+ * The question's answers: the wizard's first step's three, in its order
+ * (leg inst3; the relay, 2026-11-21 ~20:35: the grader's onset profile, the
+ * calibration cache and the demo's voice differ between the two guitars, so a
+ * plain "Guitar" that stored the electric one was a guess worded as a choice).
+ */
+export const INSTRUMENT_ANSWERS = FIRST_RUN_INSTRUMENTS;
+export type InstrumentAnswer = (typeof FIRST_RUN_INSTRUMENTS)[number];
 
 /** What a press changed, and the one way back: from `left` to `back`, fallen back again. */
 export type InstrumentUndo = Readonly<{ back: string; left: string }>;
 
 /**
  * The answer's one press. Refused (null, nothing written) when the question is
- * not owed (already answered, not read yet), when nothing can apply it, or
- * while the click sounds or a Session runs. "Guitar" keeps the electric guitar
- * the tools already listen for and only marks it picked; "Bass" sets the bass.
+ * not owed (already answered, not read yet), when nothing can apply it, when
+ * the answer is not one of the three, or while the click sounds or a Session
+ * runs. The answer is stored as pressed: "Electric guitar" keeps the instrument
+ * the tools already listen for and only marks it picked.
  */
 export function answerInstrument(
   answer: InstrumentAnswer,
 ): { undo: InstrumentUndo; saved: Promise<boolean> } | null {
   const was = current;
   if (!instrumentAskDue(was) || !applier || coachHeld()) return null;
-  const to = answer === "bass" ? "bass" : was.instrument;
+  if (!(INSTRUMENT_ANSWERS as readonly string[]).includes(answer)) return null;
+  const to: string = answer;
   const saved = applier(to, true);
   // At once, not when MainWindow's state comes back round: a second press in
   // between finds the question answered.

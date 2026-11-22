@@ -82,12 +82,13 @@ test.describe("the reminder on Today, on a computer", () => {
     { width: 1440, height: 900 },
     { width: 1024, height: 700 },
   ]) {
-    test(`a fallback player: no instrument named, "Guitar or bass?" asked once, inside the screen at ${size.width}`, async ({ page }) => {
+    test(`a fallback player: no instrument named, "What do you play?" asked once, inside the screen at ${size.width}`, async ({ page }) => {
       await openShot(page, "today-line", size, "ember", { reminder: "on", instrumentPicked: "0" });
       await reminderWhole(page);
       await expect(page.getByTestId("today-reminder")).toHaveText(/^Your reminder: practice at .+\.$/);
       const ask = page.getByTestId("today-instrument-ask");
-      await expect(ask).toHaveText(/Guitar or bass\?/);
+      await expect(ask).toHaveText(/What do you play\?/);
+      await askAnswers(ask, "today-instrument-ask", true);
       await askFits(page, ask, 36);
       await shot(page, `inst1-today-ask-${size.width}`);
       await page.getByTestId("today-instrument-ask-bass").click();
@@ -106,15 +107,15 @@ test.describe("the reminder on Today, on a computer", () => {
     { width: 1440, height: 900 },
     { width: 1024, height: 700 },
   ]) {
-    test(`inst2: "Not now" beside the two answers, the same height, and its receipt, at ${size.width}`, async ({ page }) => {
+    test(`inst2: "Not now" beside the three answers, the same height, and its receipt, at ${size.width}`, async ({ page }) => {
       await openShot(page, "today-line", size, "ember", { reminder: "on", instrumentPicked: "0" });
       await reminderWhole(page);
       const ask = page.getByTestId("today-instrument-ask");
       const later = page.getByTestId("today-instrument-ask-not-now");
       await expect(later).toHaveText("Not now");
       await askFits(page, ask, 36);
-      const [g, l] = [await page.getByTestId("today-instrument-ask-guitar").boundingBox(), await later.boundingBox()];
-      expect(Math.abs(g!.height - l!.height), "the same height as Guitar").toBeLessThan(1);
+      const [g, l] = [await page.getByTestId("today-instrument-ask-electric-guitar").boundingBox(), await later.boundingBox()];
+      expect(Math.abs(g!.height - l!.height), "the same height as Electric guitar").toBeLessThan(1);
       await shot(page, `inst2-today-ask-${size.width}`);
       await later.click();
       const receipt = page.getByTestId("today-instrument-ask-receipt");
@@ -125,6 +126,36 @@ test.describe("the reminder on Today, on a computer", () => {
       await page.getByTestId("today-instrument-ask-undo").click();
       await expect(ask).toBeVisible();
     });
+  }
+
+  // inst3: the wizard's three answers and "Not now": four controls, one row's
+  // worth, whole, the same height, inside the screen, in the long languages too.
+  for (const size of [
+    { width: 1440, height: 900 },
+    { width: 1024, height: 700 },
+  ]) {
+    for (const lng of ["en", "de", "fr"] as const) {
+      test(`inst3: the three answers and Not now, whole and inside their row, at ${size.width} in ${lng}`, async ({ page }) => {
+        await openShot(page, "today-line", size, "ember", { reminder: "on", instrumentPicked: "0", lng });
+        await reminderWhole(page);
+        const ask = page.getByTestId("today-instrument-ask");
+        await askAnswers(ask, "today-instrument-ask", true);
+        await askFits(page, ask, 36);
+        await noSidewaysScroll(page, "Today");
+        await shot(page, `inst3-today-ask-${size.width}-${lng}`);
+        if (lng !== "en") return;
+        // Acoustic guitar: one press, its receipt, Undo puts the question back.
+        await page.getByTestId("today-instrument-ask-acoustic-guitar").click();
+        const receipt = page.getByTestId("today-instrument-ask-receipt");
+        await expect(receipt).toContainText("Saved: acoustic guitar.");
+        await expect(page.getByTestId("today-reminder")).toHaveText(/^Your reminder: guitar at .+\.$/);
+        await askFits(page, receipt, 36);
+        await shot(page, `inst3-today-acoustic-receipt-${size.width}`);
+        await page.getByTestId("today-instrument-ask-undo").click();
+        await expect(ask).toBeVisible();
+        await expect(page.getByTestId("today-reminder")).toHaveText(/^Your reminder: practice at .+\.$/);
+      });
+    }
   }
 
   test("a player who picked is not asked", async ({ page }) => {
@@ -156,7 +187,8 @@ test.describe("the reminder on Today, on a phone", () => {
     await openShot(page, "phone-today-line", { width: 360, height: 800 }, "ember", { reminder: "on", instrumentPicked: "0" });
     await reminderWhole(page);
     const ask = page.getByTestId("today-instrument-ask");
-    await expect(ask).toHaveText(/Guitar or bass\?/);
+    await expect(ask).toHaveText(/What do you play\?/);
+    await askAnswers(ask, "today-instrument-ask", true);
     // A thumb's 44 px, as the coarse-pointer rule promises (inst1b, L6).
     await askFits(page, ask, 44);
     await noSidewaysScroll(page, "Today");
@@ -168,6 +200,19 @@ test.describe("the reminder on Today, on a phone", () => {
     await noSidewaysScroll(page, "Today");
     await shot(page, "inst2-phone-today-not-now");
   });
+
+  // inst3: four controls on a 360 px phone in the long languages.
+  for (const lng of ["de", "fr"] as const) {
+    test(`inst3: the three answers and Not now, a thumb's size, whole, inside the screen at 360x800 in ${lng}`, async ({ page }) => {
+      await openShot(page, "phone-today-line", { width: 360, height: 800 }, "ember", { reminder: "on", instrumentPicked: "0", lng });
+      await reminderWhole(page);
+      const ask = page.getByTestId("today-instrument-ask");
+      await askAnswers(ask, "today-instrument-ask", true);
+      await askFits(page, ask, 44);
+      await noSidewaysScroll(page, "Today");
+      await shot(page, `inst3-phone-today-ask-${lng}`);
+    });
+  }
 });
 
 /** The question (or its receipt): inside the window, each button at least `minTarget` px tall. */
@@ -177,9 +222,19 @@ async function askFits(page: Page, ask: ReturnType<Page["getByTestId"]>, minTarg
     const r = el.getBoundingClientRect();
     const buttons = Array.from(el.querySelectorAll("button")).map((b) => {
       const br = b.getBoundingClientRect();
-      return { id: b.getAttribute("data-testid"), left: br.left, right: br.right, height: br.height };
+      const style = getComputedStyle(b);
+      return {
+        id: b.getAttribute("data-testid"),
+        left: br.left,
+        right: br.right,
+        top: br.top,
+        bottom: br.bottom,
+        height: br.height,
+        // inst3: the name whole, never cut or ellipsed.
+        cut: b.scrollWidth > b.clientWidth + 1 || style.textOverflow === "ellipsis",
+      };
     });
-    return { left: r.left, right: r.right, vw: window.innerWidth, buttons };
+    return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, vw: window.innerWidth, buttons };
   });
   expect(m.left).toBeGreaterThanOrEqual(0);
   expect(m.right).toBeLessThanOrEqual(m.vw + 0.5);
@@ -187,7 +242,26 @@ async function askFits(page: Page, ask: ReturnType<Page["getByTestId"]>, minTarg
     expect(b.left, `${b.id} starts off the screen`).toBeGreaterThanOrEqual(0);
     expect(b.right, `${b.id} ends off the screen`).toBeLessThanOrEqual(m.vw + 0.5);
     expect(b.height, `${b.id} is under ${minTarget} px`).toBeGreaterThanOrEqual(minTarget - 0.5);
+    // inst3: inside the question's own box, and its name whole.
+    expect(b.left, `${b.id} starts outside its row`).toBeGreaterThanOrEqual(m.left - 0.5);
+    expect(b.right, `${b.id} ends outside its row`).toBeLessThanOrEqual(m.right + 0.5);
+    expect(b.top, `${b.id} starts above its row`).toBeGreaterThanOrEqual(m.top - 0.5);
+    expect(b.bottom, `${b.id} ends below its row`).toBeLessThanOrEqual(m.bottom + 0.5);
+    expect(b.cut, `${b.id}'s name is cut`).toBe(false);
   }
+  // inst3: every answer (and "Not now") the same height.
+  const heights = m.buttons.map((b) => b.height);
+  if (heights.length > 1) {
+    expect(Math.max(...heights) - Math.min(...heights), "the answers are not the same height").toBeLessThan(1);
+  }
+  return m.buttons;
+}
+
+/** inst3: the wizard's three answers, in its order, then "Not now" where it is offered. */
+async function askAnswers(ask: ReturnType<Page["getByTestId"]>, testId: string, notNow: boolean) {
+  const ids = await ask.locator("button").evaluateAll((bs) => bs.map((b) => b.getAttribute("data-testid")));
+  const three = ["electric-guitar", "acoustic-guitar", "bass"].map((id) => `${testId}-${id}`);
+  expect(ids).toEqual(notNow ? [...three, `${testId}-not-now`] : three);
 }
 
 async function rowFits(page: Page, minTarget: number) {
@@ -258,20 +332,42 @@ test.describe("Settings → Practice reminder on a phone", () => {
     await openShot(page, "metronome", { width: 360, height: 800 }, "ember", { reminder: "on", instrumentPicked: "0" });
     await page.click('.mobile-tab[data-tab="settings"]');
     await page.waitForSelector(".settings-section");
-    await expect(page.getByTestId("coach-reminder-instrument-ask")).toHaveText(/Guitar or bass\?/);
+    await expect(page.getByTestId("coach-reminder-instrument-ask")).toHaveText(/What do you play\?/);
+    await askAnswers(page.getByTestId("coach-reminder-instrument-ask"), "coach-reminder-instrument-ask", false);
     await rowFits(page, 44);
+    await askFits(page, page.getByTestId("coach-reminder-instrument-ask"), 44);
     await noSidewaysScroll(page, "Settings");
     await page.getByTestId("coach-reminder-instrument-ask").scrollIntoViewIfNeeded();
     await shot(page, "inst1-phone-settings-ask");
   });
+
+  // inst3: the three in German on a phone.
+  test("inst3: the three answers in German, a thumb's size, whole, inside the panel at 360", async ({ page }) => {
+    await openShot(page, "metronome", { width: 360, height: 800 }, "ember", { reminder: "on", instrumentPicked: "0", lng: "de" });
+    await page.click('.mobile-tab[data-tab="settings"]');
+    await page.waitForSelector(".settings-section");
+    const ask = page.getByTestId("coach-reminder-instrument-ask");
+    await askAnswers(ask, "coach-reminder-instrument-ask", false);
+    await rowFits(page, 44);
+    await askFits(page, ask, 44);
+    await noSidewaysScroll(page, "Settings");
+    await ask.scrollIntoViewIfNeeded();
+    await shot(page, "inst3-phone-settings-ask-de");
+  });
 });
 
-test("inst1: Settings → Coach asks a fallback player in the reminder's row, inside its panel at 1024", async ({ page }) => {
-  await openShot(page, "settings-update", { width: 1024, height: 900 }, "ember", { reminder: "on", instrumentPicked: "0" });
-  await expect(page.getByTestId("coach-reminder-instrument-ask")).toHaveText(/Guitar or bass\?/);
-  // inst2: Settings keeps asking, with no "Not now".
-  await expect(page.getByTestId("coach-reminder-instrument-ask-not-now")).toHaveCount(0);
-  await rowFits(page, 20);
-  await page.getByTestId("coach-reminder-row").scrollIntoViewIfNeeded();
-  await shot(page, "inst1-settings-ask-1024");
-});
+for (const lng of ["en", "de", "fr"] as const) {
+  test(`inst1: Settings → Coach asks a fallback player in the reminder's row, inside its panel at 1024 in ${lng}`, async ({ page }) => {
+    await openShot(page, "settings-update", { width: 1024, height: 900 }, "ember", { reminder: "on", instrumentPicked: "0", lng });
+    const ask = page.getByTestId("coach-reminder-instrument-ask");
+    if (lng === "en") await expect(ask).toHaveText(/What do you play\?/);
+    // inst3: the wizard's three; inst2: Settings keeps asking, with no "Not now".
+    await askAnswers(ask, "coach-reminder-instrument-ask", false);
+    await expect(page.getByTestId("coach-reminder-instrument-ask-not-now")).toHaveCount(0);
+    await rowFits(page, 20);
+    await ask.scrollIntoViewIfNeeded();
+    await askFits(page, ask, 20);
+    await page.getByTestId("coach-reminder-row").scrollIntoViewIfNeeded();
+    await shot(page, lng === "en" ? "inst1-settings-ask-1024" : `inst3-settings-ask-1024-${lng}`);
+  });
+}

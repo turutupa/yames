@@ -30,6 +30,41 @@ clock, on `coach` at delivery 2d. Where this and `HANDOFF-S7.md` differ, this wi
   the gated branch by docs only and the retrain's leg was waiting on it. The delivery waited for
   the layout shards. Do it only when every merged branch had its own layout specs green.
 
+## LAST STATE (21:25; newer than the section below where they differ)
+
+- **Merged since 2e:** pol3c, **c3ce** (item 4 below is done: advice ships off for every model;
+  turning Studio on is NOT one line: `progress/c3ce.md` "Before Studio turns on" has the commands,
+  the three strings come back from e8b22c83). The combined head e3b2e40b is in the RTX's queue
+  (`gates-rtx.sh --summary e3b2e40b`: tsc, vitest, build, ten layout specs in two shards): when
+  green, add a STATUS line for **delivery 2f** (pol3c + c3ce; the text is drafted in STATUS as
+  "2f, gates pending" if session 8 got that far) and run `bash plans/coach/tools/bundle.sh`.
+- **pg1 reported** (item 3 below; its report is in `progress/pg1.md`): gated on the RTX at 27912bdb
+  (tsc, vitest 52,956, build; layout at d01b3b8c), on `coach` as of c87b676d. The prompt's new
+  lines: `Jam loaded: <name>` / `Jam loaded: none`; `Steps these words name: …`; `Exercises these
+  words name: …; and N more`. Budgets unchanged (prefix 1449 of 1470). Blind readers on `which`:
+  **86 of 90 agree with the runner (was 0 of 90)**; all kinds 90.6% (was 70.7%). Snapshot
+  `~/scratch/yames-c3d/code/d01b3b8c/`; training `coach-pg1-b1d-06b-full`, run
+  `runs/b1d-06b-full-d01b3b8c`, about 6 h left at 21:10. **Before merging it: a short independent
+  read of its `resolve.ts` refactor** (`titleMatches`, `stepHits`, `exerciseHits` split out of the
+  runner's matcher: "behaviour unchanged" is the claim to check; that file decides what a typed
+  name opens at once) and of `askModelTurn.ts` / `model.ts` `choiceFactsFrom`; then `git merge
+  coach` in its worktree (`model.ts` now also holds c3ce's `PROSE_MODELS`; c3d3a adds the router's
+  role there), confirm the rendered prefix is still byte-identical to the snapshot's
+  (`same-prompt.sh` in `progress/c3d2bt.md`), gates, merge. Its listed-not-fixed audit rows (ten)
+  are prompt gaps left open on purpose: read them before c3d3b.
+- **pol3b reported at 21:35, all five items done, NOT merged** (head 2ec63c0f, `coach` merged in;
+  RTX at 6c044115: tsc, vitest 53,105, build; layout nine specs 313 at b0f84e42; `smooth.spec.ts`
+  alone on the DGX: 18 passed, which pays that owed gate for hear1). The read of 682975aa was MERGE,
+  **but three hunks came after it or were outside it: `src/coach/store.ts`
+  `saidMilestonesForDisk` (past the cap only benchmarks, then Steps, are dropped; a benchmark's id
+  now carries its Session's start), `finisherToday.ts` / `useFinisherPressHolds`, and 6c044115's
+  `hearEpoch()` on the waiting toggle in `ipc.ts`**: one short store-and-gate read
+  (`git diff 682975aa..2ec63c0f -- src/coach/store.ts src/ipc.ts src/session`), then merge. Its
+  `rtx-gate.ps1` change (prints vitest's Errors lines) is committed but not copied to the RTX (the
+  README's line 0 is a `bash -c` job).
+- **No agent was running when session 8 ended.** Worktrees left: `-pol3b`, `-c3d3a`, `-pg1` (unmerged
+  work), `-night`, `-base`.
+
 ## WHERE SESSION 8 STOPPED (2026-11-21, about 20:00, at its context limit). This section wins.
 
 **Delivered: 2d (gates closed), 2e** (`STATUS.md`; the combined head c3504b09 green on the RTX).

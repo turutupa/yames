@@ -112,10 +112,8 @@
       "lineDrums": "Je herinnering: drums om {{time}}.",
       "linePiano": "Je herinnering: piano om {{time}}.",
       "instrument": {
-        "ask": "Gitaar of bas?",
-        "guitar": "Gitaar",
-        "bass": "Bas",
-        "savedGuitar": "Opgeslagen: gitaar. De tools luisteren nog steeds naar een elektrische gitaar, net als eerder; je oefenherinnering en de coach noemen de gitaar nu bij naam.",
+        "savedElectric": "Opgeslagen: elektrische gitaar. De tools luisteren nog steeds naar een elektrische gitaar, net als eerder; je oefenherinnering en de coach noemen de gitaar nu bij naam.",
+        "savedAcoustic": "Opgeslagen: akoestische gitaar. De tools luisteren nu naar een akoestische gitaar en de sessiedemo's spelen er een; je oefenherinnering en de coach noemen de gitaar bij naam.",
         "savedBass": "Opgeslagen: bas. De tools luisteren naar een bas; de coach, je oefenherinnering, de snaren en de band in Jam en de sessiedemo's volgen die keuze. De leerpaden blijven voor gitaar geschreven, en Vandaag en Leerpaden melden dat.",
         "notNow": "Nu niet",
         "notNowHidden": "Hier zeven dagen niet gevraagd, daarna nog één keer. Instellingen → Oefencoach → Oefenherinnering vraagt het ook.",

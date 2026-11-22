@@ -304,31 +304,67 @@ describe("W1 — instrument (guitar first)", () => {
     expect(onInstrumentChange).toHaveBeenCalledWith("bass", true);
   });
 
-  it("preselects Electric on a true first run, so Next is open", () => {
+  // wiz1 (the relay, 2026-11-21 ~20:35, answer 2): a checked card that is not
+  // counted as a choice is a false statement, so a first run checks none.
+  it("checks no card on a true first run, and Next is open", () => {
     const { container } = setup({ state: stateAt("instrument") });
-    const selected = container.querySelectorAll(".instrument-picker-card.selected");
-    expect(selected).toHaveLength(1);
-    expect(screen.getByRole("button", { name: /Electric Guitar/ })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    expect(screen.getByRole("button", { name: /Acoustic Guitar/ })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
+    expect(container.querySelectorAll(".instrument-picker-card.selected")).toHaveLength(0);
+    for (const name of [/Electric Guitar/, /Acoustic Guitar/, /Bass/]) {
+      expect(screen.getByRole("button", { name })).toHaveAttribute("aria-pressed", "false");
+    }
     expect(screen.getByRole("button", { name: "Next" })).toBeEnabled();
+    expect(screen.queryByTestId("instrument-keep-current")).toBeNull();
   });
 
-  // inst1b, M3: the untouched preselection is the fallback (still so with Bass on the step, inst2).
-  it("Next on a first run persists the preselected electric guitar as the fallback, not as picked", () => {
+  it("with nothing checked, focus lands on the first card and Space checks the focused one", () => {
+    const onInstrumentChange = vi.fn();
+    setup({ state: stateAt("instrument"), onInstrumentChange });
+    const electric = screen.getByRole("button", { name: /Electric Guitar/ });
+    expect(electric).toHaveFocus();
+    // Space is not taken by the wizard's key handler; the button's own click
+    // is what checks it (happy-dom does not synthesize it, so press it).
+    fireEvent.keyDown(electric, { key: " " });
+    fireEvent.click(electric);
+    expect(electric).toHaveAttribute("aria-pressed", "true");
+    expect(onInstrumentChange).not.toHaveBeenCalled();
+  });
+
+  it("reached by a pointer with nothing checked, the dialog takes focus instead of the first card", () => {
+    const utils = setup({ state: stateAt("welcome") });
+    fireEvent.pointerDown(screen.getByRole("dialog"));
+    utils.rerender(<OnboardingWizard {...utils.props} state={stateAt("instrument")} />);
+    expect(screen.getByRole("button", { name: /Electric Guitar/ })).not.toHaveFocus();
+    expect(document.activeElement?.closest('[role="dialog"]')).not.toBeNull();
+  });
+
+  // inst1b, M3: Next without a press stores the fallback, not a pick (still so with Bass on the step, inst2).
+  it("Next with nothing checked persists the electric guitar as the fallback, not as picked", () => {
     const onInstrumentChange = vi.fn();
     const { dispatch } = setup({ state: stateAt("instrument"), onInstrumentChange });
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(onInstrumentChange).toHaveBeenCalledTimes(1);
     expect(onInstrumentChange).toHaveBeenCalledWith("electric-guitar", false);
     expect(dispatch).toHaveBeenCalledWith({ type: "NEXT" });
   });
 
-  it("a press on the preselected card, then Next, is a pick", () => {
+  it("a re-run over a stored fallback that was never picked checks no card, and Next stores the same fallback", () => {
+    const onInstrumentChange = vi.fn();
+    const { container } = setup({ state: stateAt("instrument"), instrument: "bass", instrumentChosen: false, onInstrumentChange });
+    expect(container.querySelectorAll(".instrument-picker-card.selected")).toHaveLength(0);
+    expect(screen.queryByTestId("instrument-keep-current")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(onInstrumentChange).toHaveBeenCalledWith("electric-guitar", false);
+  });
+
+  it("an unreadable store with nothing checked: Next writes nothing", () => {
+    const onInstrumentChange = vi.fn();
+    const { container } = setup({ state: stateAt("instrument"), instrumentUnread: true, onInstrumentChange });
+    expect(container.querySelectorAll(".instrument-picker-card.selected")).toHaveLength(0);
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(onInstrumentChange).not.toHaveBeenCalled();
+  });
+
+  it("a press on Electric, then Next, is a pick", () => {
     const onInstrumentChange = vi.fn();
     setup({ state: stateAt("instrument"), onInstrumentChange });
     fireEvent.click(screen.getByRole("button", { name: /Electric Guitar/ }));
@@ -405,10 +441,18 @@ describe("W1 — instrument (guitar first)", () => {
     expect(dispatch).toHaveBeenCalledWith({ type: "SKIP_STEP" });
   });
 
-  it("Enter and → advance with the preselected guitar", () => {
+  it("Enter advances with nothing checked, storing the fallback", () => {
     const onInstrumentChange = vi.fn();
     const { dispatch } = setup({ state: stateAt("instrument"), onInstrumentChange });
     fireEvent.keyDown(document, { key: "Enter" });
+    expect(onInstrumentChange).toHaveBeenCalledWith("electric-guitar", false);
+    expect(dispatch).toHaveBeenCalledWith({ type: "NEXT" });
+  });
+
+  it("→ advances with nothing checked, storing the fallback", () => {
+    const onInstrumentChange = vi.fn();
+    const { dispatch } = setup({ state: stateAt("instrument"), onInstrumentChange });
+    fireEvent.keyDown(document, { key: "ArrowRight" });
     expect(onInstrumentChange).toHaveBeenCalledWith("electric-guitar", false);
     expect(dispatch).toHaveBeenCalledWith({ type: "NEXT" });
   });

@@ -112,10 +112,8 @@
       "lineDrums": "Twoje przypomnienie: perkusja o {{time}}.",
       "linePiano": "Twoje przypomnienie: pianino o {{time}}.",
       "instrument": {
-        "ask": "Gitara czy bas?",
-        "guitar": "Gitara",
-        "bass": "Bas",
-        "savedGuitar": "Zapisano: gitara. Narzędzia nadal nasłuchują gitary elektrycznej, jak dotąd; przypomnienie i trener wymieniają teraz gitarę.",
+        "savedElectric": "Zapisano: gitara elektryczna. Narzędzia nadal nasłuchują gitary elektrycznej, jak dotąd; przypomnienie i trener wymieniają ją teraz.",
+        "savedAcoustic": "Zapisano: gitara akustyczna. Narzędzia nasłuchują teraz gitary akustycznej, a dema w sesji grają na gitarze akustycznej; przypomnienie i trener wymieniają ją.",
         "savedBass": "Zapisano: bas. Narzędzia nasłuchują basu; trener, przypomnienie, struny i zespół w Jamie oraz dema w sesji się do niego dostosowują. Ścieżki nadal są pisane na gitarę, o czym mówią Dzisiaj i Ścieżki.",
         "notNow": "Nie teraz",
         "notNowHidden": "Tutaj nie pytamy przez siedem dni, potem jeszcze raz. Ustawienia → Trener → Przypomnienie o graniu też o to pyta.",

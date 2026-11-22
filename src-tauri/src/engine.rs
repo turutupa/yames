@@ -3810,7 +3810,10 @@ const BEAT_QUEUE_SLOTS: usize = 512;
 ///   (`sync/mpmc/waker.rs::SyncWaker::notify`) — and the event loop slept in
 ///   `recv_timeout` between beats, so it was registered essentially always.
 ///   A `Mutex` shared with a lower-priority thread, acquired from a
-///   `THREAD_PRIORITY_TIME_CRITICAL` callback, is a priority inversion: the
+///   real-time callback (MMCSS "Pro Audio" on Windows since
+///   `callback_priority`; before it, despite what this said, plain normal
+///   priority, because cpal 0.15.3's TIME_CRITICAL boost passes a thread id
+///   where a handle belongs and fails), is a priority inversion: the
 ///   click waits on the UI thread. T06 saw exactly the symptom — promoting
 ///   the *event loop* improved *callback* jitter, which only makes sense if
 ///   the callback depends on the loop.
@@ -6627,6 +6630,14 @@ impl MetronomeEngine {
             // it — that is the whole point of the split, because this is the
             // code that renders the click and it must be the same code on a
             // laptop and on a phone.
+            //
+            // Real-time scheduling for the stream thread, taken on the first
+            // call (cpal 0.15.3's own TIME_CRITICAL boost is a no-op on
+            // Windows; see `callback_priority`). A zero-sized no-op on every
+            // other platform, Oboe included. Built here, on the thread that
+            // builds the stream, and called inside the probe's allocation
+            // span below, so the probe proves it allocates nothing.
+            let mut priority = crate::callback_priority::CallbackPriority::new();
             let render = move |data: &mut [f32]| {
                     let frames = data.len() / channels;
 
@@ -6667,6 +6678,7 @@ impl MetronomeEngine {
                     let _alloc_span = probe_cb
                         .as_ref()
                         .map(|_| crate::alloc_probe::Span::new());
+                    priority.on_callback();
 
                     // Output latency compensation.
                     // CoreAudio device/safety/stream latency + one buffer of
@@ -8569,6 +8581,8 @@ impl MetronomeEngine {
                 // of it instead and needs no such thing, hence the rebinding
                 // here rather than a `mut` on the definition.
                 let mut render = render;
+                // `render` promotes its own thread first thing (see
+                // `priority` above it), inside the probe's allocation span.
                 let built = device.build_output_stream(
                     &config,
                     move |data: &mut [f32], _info: &cpal::OutputCallbackInfo| render(data),
@@ -8787,6 +8801,9 @@ impl MetronomeEngine {
                 // below is the only place the matcher learns where a beat
                 // fell, so every one of these is an expected onset the score
                 // is missing. One relaxed load per pass.
+                // How the callback threads got scheduled, said once per
+                // outcome per process: the callback itself may not print.
+                crate::callback_priority::report_once();
                 let dropped_now = dropped_notifications.load(Ordering::Relaxed);
                 if dropped_now != dropped_said {
                     eprintln!(
