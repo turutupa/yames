@@ -28,7 +28,7 @@ type Fixtures = { lng: string; questions: { q: string; expect: string[] }[]; non
 const fixtures = fixturesTune as Fixtures;
 const fixtures2 = fixturesTest as Fixtures;
 
-const ENTRIES = en.entries as Record<string, { asks: string[]; answer: string }>;
+const ENTRIES = en.entries as Record<string, { title?: string; asks: string[]; answer: string }>;
 const IDS: readonly string[] = ADVICE_IDS;
 
 const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
@@ -120,8 +120,30 @@ describe("each English entry's shape", () => {
     });
   }
 
+  it("every entry has a title (adv8): the question it answers, short, general, never about this player", () => {
+    const bad: string[] = [];
+    const seen = new Set<string>();
+    for (const id of ADVICE_IDS) {
+      const title = ENTRIES[id].title;
+      if (typeof title !== "string" || title.trim() !== title || title === "") {
+        bad.push(`${id}: no title`);
+        continue;
+      }
+      if (title.length > 60) bad.push(`${id}: ${title.length} characters`);
+      if (/[.?!:;,]$/.test(title)) bad.push(`${id}: ends in punctuation`);
+      if (/\p{N}/u.test(title)) bad.push(`${id}: a digit`);
+      if (!/^\p{Lu}/u.test(title)) bad.push(`${id}: not capitalised`);
+      if (/\b(you|your|yours|i|my|me|mine)\b/i.test(title)) bad.push(`${id}: speaks of the player`);
+      if (HURT.test(title)) bad.push(`${id}: pain`);
+      if (seen.has(title.toLowerCase())) bad.push(`${id}: a title twice`);
+      seen.add(title.toLowerCase());
+    }
+    expect(bad).toEqual([]);
+  });
+
   it("no ask reads as a question no entry may answer (adviceRefuses: tuning, pain, a card's question, set-up, gear, the player's numbers, a command, a theory fact)", () => {
-    const refused = ADVICE_IDS.flatMap((id) => ENTRIES[id].asks.filter((a) => adviceRefuses(a)).map((a) => `${id}: ${a}`));
+    // adv8: nor does a title.
+    const refused = ADVICE_IDS.flatMap((id) => [...ENTRIES[id].asks, ENTRIES[id].title ?? ""].filter((a) => a && adviceRefuses(a)).map((a) => `${id}: ${a}`));
     expect(refused).toEqual([]);
   });
 
@@ -140,11 +162,11 @@ describe("each English entry's shape", () => {
 });
 
 describe("the rules as words", () => {
-  it("no entry holds a banned word, in its answer or its asks", () => {
+  it("no entry holds a banned word, in its answer, its asks or its title", () => {
     const hits: string[] = [];
     for (const id of ADVICE_IDS) {
-      const { asks, answer } = ENTRIES[id];
-      for (const text of [answer, ...asks]) {
+      const { asks, answer, title } = ENTRIES[id];
+      for (const text of [answer, ...asks, ...(title ? [title] : [])]) {
         for (const [re, why] of BANNED) if (re.test(text)) hits.push(`${id}: ${why}: ${text}`);
       }
     }

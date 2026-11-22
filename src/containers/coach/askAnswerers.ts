@@ -109,16 +109,19 @@ export function answerSearch(text: string, language: string): boolean {
 /**
  * An authored general-advice entry as Ask's card (leg adv2): the entry's words
  * quoted, labelled "General advice · not from your playing", its source
- * `authored` so a press on the label says we wrote it, never a model.
+ * `authored` so a press on the label says we wrote it, never a model. Its
+ * title, the question the entry answers, is the card's heading (adv8), so a
+ * near match reads as the answer to another question.
  */
-export function adviceCard(answer: string): FactCard {
-  return { shape: "help", lines: [line("ask.card.advice", { text: answer })], source: { kind: "general", authored: true } };
+export function adviceCard(answer: string, title?: string): FactCard {
+  const card: FactCard = { shape: "help", lines: [line("ask.card.advice", { text: answer })], source: { kind: "general", authored: true } };
+  return title && title.trim() !== "" ? { ...card, title: line("ask.card.advice", { text: title.trim() }) } : card;
 }
 
 /** The authored entry for `text` as Ask's card; null for none (the switch off, an uncalibrated language, below the floor). */
 export function findAdvice(text: string, language: string): FactCard | null {
   const found = adviceFor(text, language);
-  return found ? adviceCard(found.answer) : null;
+  return found ? adviceCard(found.answer, found.title) : null;
 }
 
 /** 5. An authored general-advice entry (dark: `adviceOffered()`), after search and before the honest line. */

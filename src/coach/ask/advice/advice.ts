@@ -161,9 +161,18 @@ export type AdviceEntry = {
 
 /** An entry's words in one language (`text/<lng>.json` → `entries[id]`). */
 export type AdviceText = {
+  /**
+   * The question the answer answers, as a teacher words it ("How to practise
+   * chord changes"), shown as the card's heading above the answer (adv8,
+   * review adv7 F1), so a near match reads as an answer to another question,
+   * never as a statement about the player's problem. Required in every language
+   * of `ADVICE_LANGS` (`advice.data.test.ts`); the other locales owe it
+   * (`advice.locales.test.ts`, `TITLES_OWED`). At most about sixty characters.
+   */
+  title?: string;
   /** Two to six questions as a player types them, in that language. The search terms; never shown. */
   asks: readonly string[];
-  /** What is shown: two to four sentences, at most 60 words in English, no digits. */
+  /** What is shown, under the title: two to four sentences, at most 60 words in English, no digits. */
   answer: string;
 };
 

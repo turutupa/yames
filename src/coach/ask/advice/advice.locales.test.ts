@@ -71,6 +71,34 @@ it("the English-only ids are real ids", () => {
   for (const id of EN_ONLY_IDS) expect(IDS).toContain(id);
 });
 
+/**
+ * The locales that owe every entry's `title` (adv8: English has them, the card
+ * shows one as its heading). A locale on this list may lack titles; one off it
+ * must have one for every entry it has. A locale leaves the list when its
+ * titles are written, and none may join `ADVICE_LANGS` while on it.
+ */
+const TITLES_OWED: readonly string[] = [
+  "de", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt-BR", "ru", "tr", "vi", "zh-CN", "zh-TW",
+];
+
+it("titles: a language answered from owes none, every other locale owes them by name", () => {
+  for (const lng of ADVICE_LANGS) expect(TITLES_OWED).not.toContain(lng);
+  for (const lng of TITLES_OWED) expect(LOCALES as readonly string[]).toContain(lng);
+  const bad: string[] = [];
+  for (const lng of LOCALES) {
+    const entries = (TEXT[`./text/${lng}.json`]?.entries ?? {}) as Record<string, { title?: unknown }>;
+    for (const [id, entry] of Object.entries(entries)) {
+      const title = entry.title;
+      if (title === undefined) {
+        if (!TITLES_OWED.includes(lng)) bad.push(`${lng} ${id}: no title`);
+      } else if (typeof title !== "string" || title.trim() === "" || /\p{N}/u.test(title) || /[.。!！]$/.test(title)) {
+        bad.push(`${lng} ${id}: a malformed title`);
+      }
+    }
+  }
+  expect(bad).toEqual([]);
+});
+
 describe("the advice set's other languages", () => {
   it("has a words file and a fixtures file for each of the fourteen, and nothing else besides English", () => {
     const have = (files: Record<string, unknown>) =>

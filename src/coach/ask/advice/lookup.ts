@@ -94,10 +94,10 @@ export const ADVICE_SYNONYMS: Readonly<Record<string, string>> = {
   louder: "loud",
   loudly: "loud",
   tighter: "tight",
-  // One technique, several words.
+  // One technique, several words. adv8 (review adv7 finding 2): not "shak" / "shaky", which
+  // fold a hand that shakes or a shaky timing onto vibrato; not "tension", which folds string
+  // tension (gear) onto a relaxed grip.
   shake: "vibrato",
-  shak: "vibrato",
-  shaky: "vibrato",
   wobble: "vibrato",
   wobbl: "vibrato",
   wobbly: "vibrato",
@@ -108,9 +108,9 @@ export const ADVICE_SYNONYMS: Readonly<Record<string, string>> = {
   video: "record",
   sesh: "session",
   stiff: "tense",
-  tension: "tense",
-  nervou: "nerve",
-  anxiou: "nerve",
+  // The stem keeps a word ending in "us" whole (`search.ts`), so these are the keys (adv8, review adv7 finding 4).
+  nervous: "nerve",
+  anxious: "nerve",
   anxiety: "nerve",
   flub: "mistake",
   fingerpick: "fingerstyle",
@@ -179,10 +179,49 @@ export type AdviceIndex = {
   rank: AdviceRank;
   /** Whether `ADVICE_SYNONYMS` folds the terms (the question is folded as the asks were). */
   fold: boolean;
+  /** The generic terms: in the asks of more than `ADVICE_GENERIC_OVER` entries ("best", "way", "play"). */
+  generic: ReadonlySet<string>;
+  /** Each entry's own terms (an index into `ids`): its asks' and its title's, folded. */
+  entryTerms: ReadonlyArray<ReadonlySet<string>>;
+  /** Every term of every entry's asks and title: a question's word outside it is out of vocabulary. */
+  vocab: ReadonlySet<string>;
 };
 
-/** One entry found: its id, its BM25 and its strength (as `SearchHit.strength`). */
-export type AdviceHit = { id: AdviceId; score: number; strength: number };
+/**
+ * One entry found: its id, its BM25 and its strength (as `SearchHit.strength`),
+ * whether the question shares a content word with it, whether every word of the
+ * question is in the set's vocabulary, and what share of them is not (the gate).
+ */
+export type AdviceHit = { id: AdviceId; score: number; strength: number; content: boolean; known: boolean; unknownShare: number };
+
+/**
+ * The out-of-vocabulary gate (adv8, review adv7 F2): an entry is shown only
+ * when the question shares at least one CONTENT word with that entry's asks or
+ * title, a term that is not generic (`ADVICE_GATE_MODE` says which questions
+ * are held to it). "Best way to grow tomatoes" reached `songs.learn` on "best"
+ * and "way" alone; neither is content, so it gets none.
+ *
+ * A term in the asks of more than this many entries is generic: it says how a
+ * player asks, not what about ("best", "way", "better", "play", "get"). Read
+ * off the asks themselves, never written by hand from a fixture; the value
+ * chosen on the development sets (`plans/coach/progress/adv8.md`). Measured:
+ * "best" is in three entries' asks and "way" in four, while "chord", "pick",
+ * "string" and "song" are in nine to seventeen, so no threshold makes "best way"
+ * generic without making the subject words generic too. Held to every question
+ * the gate cost 37 of 430 firsts at six and 262 at one. Held only to a question
+ * of which half the words or more are unknown to the set ("half"), a content
+ * word is one only the winning entry has (one), and it costs nothing.
+ */
+export const ADVICE_GENERIC_OVER = 1;
+/**
+ * Which questions must pass the content test (adv8, measured on the six
+ * development sets, `plans/coach/progress/adv8.md`): "always" every question;
+ * "oov" only one holding a word no entry's asks or title hold; "half" only one
+ * of which at least half the words are such ("best way to grow tomatoes":
+ * "grow" and "tomatoes"); "off" none.
+ */
+export type AdviceGateMode = "off" | "always" | "oov" | "half";
+export const ADVICE_GATE_MODE: AdviceGateMode = "half";
 
 export function buildAdviceIndex(
   file: AdviceFile,
@@ -191,16 +230,22 @@ export function buildAdviceIndex(
   answerWeight = ADVICE_ANSWER_WEIGHT,
   rank: AdviceRank = ADVICE_RANK,
   fold = ADVICE_FOLD,
+  genericOver = ADVICE_GENERIC_OVER,
 ): AdviceIndex {
   const ids: AdviceId[] = [];
   const docs: string[][] = [];
   const askDocs: string[][] = [];
   const askOwner: number[] = [];
+  const entryTerms: Set<string>[] = [];
+  const entriesWith = new Map<string, number>();
   for (const id of ADVICE_IDS) {
     const text = file.entries[id];
     if (!text) continue;
     const words: string[] = [];
     const asks = text.asks.map((a) => adviceTokens(a, lng, true, fold));
+    const askTerms = new Set(asks.flat());
+    for (const t of askTerms) entriesWith.set(t, (entriesWith.get(t) ?? 0) + 1);
+    entryTerms.push(new Set([...askTerms, ...(text.title ? adviceTokens(text.title, lng, true, fold) : [])]));
     for (let i = 0; i < askWeight; i++) for (const a of asks) words.push(...a);
     const answer = adviceTokens(text.answer, lng, true, fold);
     for (let i = 0; i < answerWeight; i++) words.push(...answer);
@@ -213,7 +258,34 @@ export function buildAdviceIndex(
     // `mind.comparing`) weighs no more than a word one ask says.
     docs.push(rank === "distinct" ? [...new Set(words)] : words);
   }
-  return { lng, ids, docs: collection(docs), askDocs: collection(askDocs), askOwner, rank, fold };
+  const generic = new Set([...entriesWith].filter(([, n]) => n > genericOver).map(([t]) => t));
+  const vocab = new Set(entryTerms.flatMap((s) => [...s]));
+  return { lng, ids, docs: collection(docs), askDocs: collection(askDocs), askOwner, rank, fold, generic, entryTerms, vocab };
+}
+
+/** The gate's test: whether `terms` (the question's) hold a content word of entry `doc` (an index into `ids`). */
+function sharesContent(terms: readonly string[], index: AdviceIndex, doc: number): boolean {
+  const own = index.entryTerms[doc];
+  return terms.some((t) => !index.generic.has(t) && own.has(t));
+}
+
+/**
+ * Whether the gate lets `hit` through: it shares a content word, or (with
+ * `ADVICE_GATE_ONLY_OOV`) the question holds no word outside the set's
+ * vocabulary, so only one with a word no entry knows ("tomatoes", "chess")
+ * must share a content word with the entry it would get.
+ */
+export function passesGate(hit: AdviceHit, mode: AdviceGateMode = ADVICE_GATE_MODE): boolean {
+  switch (mode) {
+    case "off":
+      return true;
+    case "always":
+      return hit.content;
+    case "oov":
+      return hit.known || hit.content;
+    case "half":
+      return hit.unknownShare < 0.5 || hit.content;
+  }
 }
 
 const CACHE = new WeakMap<AdviceFile, AdviceIndex>();
@@ -242,10 +314,12 @@ export function rankAdvice(query: string, index: AdviceIndex, floor: SearchFloor
     scores = best;
   }
   const hits: AdviceHit[] = [];
+  const unknownShare = terms.filter((t) => !index.vocab.has(t)).length / terms.length;
+  const known = unknownShare === 0;
   for (const [doc, score] of scores) {
     const strength = said > 0 ? score / (said * (BM25_K1 + 1)) : 0;
     if (floor && !floor.some((f) => score >= f.score && strength >= f.strength)) continue;
-    hits.push({ id: index.ids[doc], score, strength });
+    hits.push({ id: index.ids[doc], score, strength, content: sharesContent(terms, index, doc), known, unknownShare });
   }
   hits.sort((a, b) => b.score - a.score || ADVICE_IDS.indexOf(a.id) - ADVICE_IDS.indexOf(b.id));
   return hits;
@@ -295,6 +369,8 @@ const TUNING_SYMPTOM: readonly RegExp[] = [
   `${NO_TECHNIQUE}.*\\b(${DRIFT}) (down|up) in pitch\\b`,
   `${NO_TECHNIQUE}.*\\b(detunes|detuning)\\b`,
   `${NO_TECHNIQUE}.*\\b(${STRONG}|everything|chords?|notes?)( \\w+){0,2} (sounds?|sound|sounding|is|are|go|goes|gets?|get|play|plays)( \\w+)? (${SHARP_FLAT}|sour\\b).*\\b(up the neck|higher up|high up|higher frets?|at the (12th|twelfth) fret)\\b`,
+  // adv8 (en-6, now a development set): "chords sound off the higher up the neck I go".
+  `${NO_TECHNIQUE}.*\\b(${STRONG}|everything|chords?|notes?)( \\w+){0,2} (sounds?|sound|sounding|is|are|go|goes|gets?|get)( \\w+)? (off|wrong|weird|odd|sour|worse)\\b.*\\b(up the neck|higher up|high up|higher frets?|at the (12th|twelfth) fret)\\b`,
   // en-4's class (adv6): a string or everything, a verb, sharp or flat ("the b string to stop sounding sharp").
   `${NO_TECHNIQUE}.*\\b(strings?|everything)( \\w+){0,2} (sounds?|sound|sounding|is|are|seems?|goes|go|going|gets?|getting|keeps?)( \\w+){0,2} ${SHARP_FLAT}`,
   // adv7 (en-4, now a development set; review adv6's "sounds off against the track"): a string or the
@@ -322,6 +398,24 @@ const NOT_ADVICE: readonly RegExp[] = [
   // "needs setting up".
   /\bsetups?\b|\bset (my|the|this|that|your|a) (\w+ )?(guitar|bass|instrument|strat|tele|les paul|p bass|j bass) up\b|\b(need|needs|needed|needing) (\w+ )?setting up\b|\bsetting up (my|the|this|a) (\w+ )?(guitar|bass|instrument)\b/,
   /\b(action|string height|truss|relief|saddle|nut|intonation|luthier|refret|fret (level|dress|job)|restring|re string|(change|changing|replace|replacing) (my |the )?strings|new strings|gauges?|pickup height|jack|pots|solder\w*|wiring|crackl\w*)\b/,
+  // adv8 (review adv7 finding 1, en-6's two misleading answers): the set-up symptoms. The strings
+  // sitting too high or too far from the fretboard (the action without the word; the strings are the
+  // subject, so "my fingers lift too far from the fretboard" stays a fretting question).
+  /\bstrings? (are |is |sit |sits |seem |seems |feel |feels |look |looks )?(\w+ )?(too |very |really |so |quite |way )?(high|far|low) (up )?(off|above|from|over) the (fretboard|fingerboard|frets?|neck)\b/,
+  /\bstrings? (are |is |sit |sits |seem |seems |feel |feels )(\w+ )?(too|very|really|so|way) (high|low)$/,
+  // A buzz at a named fret, everywhere, or on the open strings: the frets or the set-up, not the fingers.
+  /\bbuzz\w* (\w+ ){0,3}(at|on|around|near|past|above|from) (the )?(\d+(st|nd|rd|th)?|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|\w+teenth|open|higher|high|upper|top) frets?\b/,
+  /\b(\d+(st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|\w+teenth) frets? (\w+ ){0,2}buzz\w*/,
+  /\bbuzz\w* (\w+ ){0,4}(low|high|higher|lower|further|far) (up |down )?(on |up |down )?the neck\b/,
+  /\bbuzz\w* (\w+ ){0,4}(everywhere|all over( the (neck|fretboard))?|on (every|all the|all) frets?|up and down the neck)\b|\bopen strings? (\w+ ){0,2}buzz\w*|\bbuzz\w* (\w+ ){0,2}open strings?\b/,
+  // "Is it the neck / the guitar": a question about the instrument's fault.
+  /\b(is|could) (it|that|this) (be )?(the|my) (neck|guitar|bass|instrument|frets?|fretboard|bridge|nut|pickups?)\b/,
+  /\b(is|could) (the|my) (neck|guitar|bass|frets?|fretboard) (be )?(the problem|the cause|broken|warped|bent|bowed|twisted|faulty|at fault|to blame|damaged)\b|\b(warped|bowed|twisted|bent) neck\b/,
+  // adv8 (review adv7 finding 2): strings as gear. "Swap" and "switch" too (the fold makes them
+  // "change"); a string type or weight wherever it is named; string tension; strings that feel stiff.
+  /\b(swap|swapping|switch|switching) (out )?(my|the|all|all the|all my) strings\b|\b(swap|swapping|switch|switching|change|changing|go|going|move|moving) (over )?to (\w+ ){0,2}strings\b(?<!\b(the|higher|lower|high|low|top|bottom|other|next|thicker|thinner) strings)/,
+  /(?<!\bthe )\b(lighter|heavier|light gauge|heavy gauge|flat ?wound|round ?wound|nickel|nylon|steel|coated|elixir)( gauge)? strings\b|\bstring (tension|brand|type|material)\b|\btension (of|on) (the |my )?strings\b/,
+  /\bstrings? (feel|feels|are|is|seem|seems|got|get|gets|getting) (\w+ )?(too |so |really |very |a bit |quite )?(stiff|tight|slack|loose|floppy|dead|rusty|old)\b/,
   // adv7 (en-4, now a development set): a broken string is repair ("my high e string just snapped").
   /\b(strings?) (\w+ )?(just )?(snapped|broke|busted)\b|\b(snapped|broke|broken|busted) (a |my |the )?(\w+ )?strings?\b/,
   // The body (pain itself is `asksAboutPain`'s).
@@ -357,16 +451,22 @@ const NOT_ADVICE: readonly RegExp[] = [
   // A bare command: verb, object, nothing more ("record a take"; "record a take and listen back" is a question).
   /^(please )?(record|start|stop|play|begin|end|restart|redo|repeat) (a |the |my |this |that |another |the next |next )?(take|metronome|click|session|exercise|drill|song|jam|loop|recording|step|count ?in)( now| please| again)?$/,
   /^(slower|faster|louder|quieter|next|back|undo)$/,
+  // adv8 (review adv7 finding 3): a bare "next / previous song", and "go / skip to the next one".
+  /^(please )?(the |a )?(next|previous|prev|last|another|other|different) (song|track|tune|one|exercise|step|take|section|part|lesson|path)( please| now)?$/,
+  /^(please )?(go|skip|move|jump|switch|change|take me) (on |back |ahead )?(to |onto )?(the |a )?(next|previous|prev|last|another|other|different) (song|track|tune|one|exercise|step|section|part|lesson|path)( please| now)?$/,
   // adv7 (en-4, now a development set): a bare command on a part of a song ("loop the chorus").
   /^(please )?(loop|repeat|play|skip|restart|replay|start) (the |this |that |my )?(next |last |first |second )?(chorus|verse|intro|outro|bridge|solo|riff|section|part|ending)( again| please| now)?$/,
   // adv6, after en-4's one measurement (the class: "switch / change / go to <a setting>", a command):
   // "switch to eighth note subdivisions".
   /^(please )?(switch|change|go|set it|put it) (it )?(back )?(over )?to (\w+ ){0,3}(subdivisions?|eighths?|sixteenths?|triplets?|quarters?|notes|count ?in|tempo|bpm|bars?|click|metronome|beats?|meter|time signature|accent\w*|sound|voice|mode|view)\b/,
   // Theory the app works out, or a fact to look up.
+  // adv8 (en-6, now a development set): a degree of a named note ("what's the fifth of D").
+  /\bwhat( is|s| s| are)? (the )?(root|second|third|fourth|fifth|sixth|seventh|ninth|octave|relative (major|minor)) (note )?(of|in|above) (a |an )?[a-g]( sharp| flat)?( major| minor| chord| scale| key)?$/,
   // "Notes in / of" only of a key, chord or scale (adv6, review R3: "the notes of the fretboard" is `reading.neck`'s).
   /\b(what|which) key\b|\bkey of [a-g]\b|\b(what|which) chord is (this|that|it)\b|\bchords (are )?(in|of) (the key|[a-g])\b/,
   // adv7: what scale or notes fit over a named chord or key is a fact to look up ("what fits over an E minor chord").
-  /\bwhat (scales?|notes?|fits|works|goes|sounds good|should i play|do i play|to play|can i play)\b.*\bover (a |an |the )?[a-g]( sharp| flat)?( ?(major|minor|maj\w*|min\w*|m|dim|aug|sus\w*|m?\d+)( chord| key)?| chord| key|$)/,
+  // adv8 (review adv7 finding 6): "over a minor chord" is the article, not the chord A, and a general question.
+  /\bwhat (scales?|notes?|fits|works|goes|sounds good|should i play|do i play|to play|can i play)\b.*\bover (?!a ((major|minor|dominant|seventh|diminished|augmented|sus\w*|power|blues|jazz|simple|basic|single|static|one) )?(chord|chords|progression|key|vamp|groove|drone)\b)(a |an |the )?[a-g]( sharp| flat)?( ?(major|minor|maj\w*|min\w*|m|dim|aug|sus\w*|m?\d+)( chord| key)?| chord| key|$)/,
   // Review adv6 LOW 4: a chord symbol counts ("e7", "am", "f m" for F#m, "cmaj7", "g7 chord"), and "the blues scale".
   /\bnotes (are )?(in|of) (a |an |the |this |that )?([a-g]( sharp| flat)? (major|minor|chord|scale|pentatonic|triad|blues|key|mode|dorian|mixolydian)\b|[a-g]( sharp| flat)?$|[a-g]( sharp| flat)?( ?(m|maj|min|dim|aug|sus|add)\d*|\d+)( chord| scale| arpeggio)?\b|(key|chord|chords|scale|scales|major|minor|pentatonic|triad|triads|arpeggio|mode|blues)\b)/,
 ];
@@ -376,13 +476,14 @@ export function notAdvice(text: string): boolean {
   return NOT_ADVICE.some((re) => re.test(s));
 }
 
-/** What Ask shows for an authored entry: its id and its words. */
-export type AdviceAnswer = { id: AdviceId; answer: string };
+/** What Ask shows for an authored entry: its id, its title (the card's heading) and its words. */
+export type AdviceAnswer = { id: AdviceId; answer: string; title?: string };
 
 /**
  * The entry for a typed question, or null: the switch off, a language not
- * calibrated, the words not loaded yet, a tuning or pain question, or nothing
- * over the floor. Synchronous; reads only a file `primeAdvice` already loaded.
+ * calibrated, the words not loaded yet, a tuning or pain question, nothing
+ * over the floor, or a best entry that shares no content word with the
+ * question where `ADVICE_GATE_MODE` asks for one. Synchronous; reads only a file `primeAdvice` already loaded.
  */
 export function adviceFor(text: string, lng: string): AdviceAnswer | null {
   if (!adviceOffered() || text.trim() === "") return null;
@@ -392,7 +493,10 @@ export function adviceFor(text: string, lng: string): AdviceAnswer | null {
   if (!file) return null;
   if (adviceRefuses(text)) return null;
   const hit = rankAdvice(text, indexFor(file, lang))[0];
-  if (!hit) return null;
-  const answer = file.entries[hit.id]?.answer;
-  return typeof answer === "string" && answer.trim() !== "" ? { id: hit.id, answer } : null;
+  if (!hit || !passesGate(hit)) return null;
+  const entry = file.entries[hit.id];
+  const answer = entry?.answer;
+  if (typeof answer !== "string" || answer.trim() === "") return null;
+  const title = typeof entry.title === "string" && entry.title.trim() !== "" ? entry.title.trim() : undefined;
+  return title ? { id: hit.id, answer, title } : { id: hit.id, answer };
 }

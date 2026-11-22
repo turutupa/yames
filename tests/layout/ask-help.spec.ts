@@ -143,16 +143,17 @@ test("at 1440, Ember: 'What is this screen for?' on the Session's result", async
  * Paths come first, so a few are answered by those): the longest answer that
  * shows is the one measured.
  */
-function adviceByLength(): Array<{ ask: string; answer: string }> {
+function adviceByLength(): Array<{ ask: string; answer: string; title: string }> {
   const file = join(dirname(fileURLToPath(import.meta.url)), "../../src/coach/ask/advice/text/en.json");
-  const entries = (JSON.parse(readFileSync(file, "utf8")) as { entries: Record<string, { asks: string[]; answer: string }> }).entries;
+  const entries = (JSON.parse(readFileSync(file, "utf8")) as { entries: Record<string, { title: string; asks: string[]; answer: string }> }).entries;
+  // adv8: the longest title first (the heading is the new thing measured), then the longest answer.
   return Object.values(entries)
-    .map((e) => ({ ask: e.asks[0], answer: e.answer }))
-    .sort((a, b) => b.answer.length - a.answer.length);
+    .map((e) => ({ ask: e.asks[0], answer: e.answer, title: e.title }))
+    .sort((a, b) => b.title.length - a.title.length || b.answer.length - a.answer.length);
 }
 
 async function askUntilAdvice(page: Page, panel: string): Promise<string> {
-  for (const { ask, answer } of adviceByLength().slice(0, 12)) {
+  for (const { ask, answer, title } of adviceByLength().slice(0, 12)) {
     const before = await turns(page, panel).count();
     await send(page, panel, ask);
     await expect.poll(() => turns(page, panel).count()).toBeGreaterThanOrEqual(before + 2);
@@ -161,7 +162,18 @@ async function askUntilAdvice(page: Page, panel: string): Promise<string> {
       // The card may draw a long answer as several text blocks: compared without the spaces between them.
       const squash = (s: string) => s.replace(/\s+/g, "");
       expect(squash(await card.innerText())).toContain(squash(answer));
-      return answer;
+      // adv8: its title is the card's heading, inside the card, above the answer, whole.
+      const heading = card.locator("[data-testid=ask-card-heading]");
+      await expect(heading).toHaveText(title);
+      const h = (await heading.boundingBox())!;
+      const first = (await card.locator(".coach-block-sentence").first().boundingBox())!;
+      const box = (await card.boundingBox())!;
+      expect(h.y + h.height, "the heading above the answer").toBeLessThanOrEqual(first.y + 0.5);
+      expect(h.x, "the heading inside the card").toBeGreaterThanOrEqual(box.x - 0.5);
+      expect(h.x + h.width, "the heading inside the card").toBeLessThanOrEqual(box.x + box.width + 0.5);
+      const clipped = await heading.evaluate((el) => el.scrollWidth - el.clientWidth > 1 || el.scrollHeight - el.clientHeight > 1);
+      expect(clipped, "the heading not clipped").toBe(false);
+      return title;
     }
   }
   throw new Error("no advice entry answered its own question");

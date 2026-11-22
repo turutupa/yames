@@ -119,6 +119,12 @@ export type FactCard = {
    * nothing.
    */
   then?: ToolCall;
+  /**
+   * The question the card answers, drawn as its heading above the lines (adv8:
+   * an authored advice entry's `title`, so a near match reads as the answer to
+   * another question). Only `adviceCard` sets it; every other card has none.
+   */
+  title?: Line;
 };
 
 /** Why there is no card here: said as one line, never as silence. */

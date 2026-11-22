@@ -238,6 +238,9 @@ describe("on (the test seam), model Off", () => {
     expect(card.source).toEqual({ kind: "general", authored: true });
     expect(card.lines.map((l) => l.key)).toEqual(["ask.card.advice"]);
     expect(String(card.lines[0].values?.text)).toMatch(/\S/);
+    // adv8: the entry's title, the question it answers, is the card's heading.
+    expect(card.title?.key).toBe("ask.card.advice");
+    expect(String(card.title?.values?.text)).toBe(adviceLoaded("en")!.entries["chords.changes"].title);
     expect(kinds()).toEqual(["user", "card"]);
   });
 

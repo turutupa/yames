@@ -45,8 +45,15 @@ export const AskCardTurn = memo(function AskCardTurn({ card }: { card: CardBody 
   if (blocks.length === 0) return null;
   // Its source line opens what it cites (leg c2b2b): the Take this card read, when it read one.
   const cites = card.shape !== null ? card.cites : undefined;
+  // The question the card answers, above it (adv8: an authored advice entry's title).
+  const title = card.shape !== null && card.title ? word(card.title).trim() : "";
   return (
     <div className="ask-turn ask-turn-card" data-testid="ask-card" data-card={card.shape ?? "none"}>
+      {title ? (
+        <p className="coach-block-heading ask-card-heading" data-testid="ask-card-heading">
+          <span className="coach-block-title">{title}</span>
+        </p>
+      ) : null}
       <CoachBlocks className="ask-card-blocks" blocks={blocks} onSource={(source, words) => pressSource(source, words, cites)} />
     </div>
   );

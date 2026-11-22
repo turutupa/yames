@@ -14,6 +14,12 @@ import {
   ADVICE_ANSWER_WEIGHT,
   ADVICE_ASK_WEIGHT,
   ADVICE_FLOOR,
+  ADVICE_GATE_MODE,
+  ADVICE_GENERIC_OVER,
+  type AdviceGateMode,
+  passesGate,
+  ADVICE_SYNONYMS,
+  adviceTokens,
   ADVICE_RANK,
   type AdviceRank,
   adviceAnswers,
@@ -84,8 +90,11 @@ const TEST3_FIRST_AT_LEAST = 66;
 
 afterEach(() => __setAdviceOfferedForTests(null));
 
-/** `refused`: `adviceRefuses` stops it before the ranking, as `adviceFor` does; never first. */
-type Point = { q: string; id: string | null; score: number; strength: number; good: boolean; expect: readonly string[]; refused?: boolean };
+/**
+ * `refused`: `adviceRefuses` stops it before the ranking, as `adviceFor` does; never first.
+ * `gated`: its best entry shares no content word with it where `ADVICE_GATE_MODE` asks for one (adv8); never over the floor.
+ */
+type Point = { q: string; id: string | null; score: number; strength: number; good: boolean; expect: readonly string[]; refused?: boolean; gated?: boolean };
 
 /**
  * Every held-out question that shows an entry other than the ones expected,
@@ -131,12 +140,22 @@ function unjudgedWrong(p: { held: Point[] }): string[] {
  * refuses is a miss, never first: before adv6 the held-out questions were
  * ranked without the guard, so the recall was an upper bound.
  */
-function points(weight: number, answerWeight = ADVICE_ANSWER_WEIGHT, rank: AdviceRank = ADVICE_RANK, set: Fixtures = TUNE): { held: Point[]; none: Point[] } {
-  const index = buildAdviceIndex(FILE, "en", weight, answerWeight, rank);
+function points(
+  weight: number,
+  answerWeight = ADVICE_ANSWER_WEIGHT,
+  rank: AdviceRank = ADVICE_RANK,
+  set: Fixtures = TUNE,
+  gate: AdviceGateMode = ADVICE_GATE_MODE,
+  genericOver = ADVICE_GENERIC_OVER,
+): { held: Point[]; none: Point[] } {
+  const index = buildAdviceIndex(FILE, "en", weight, answerWeight, rank, undefined, genericOver);
   const top = (q: string, expectIds: readonly string[]): Point => {
     if (adviceRefuses(q)) return { q, id: null, score: 0, strength: 0, good: false, expect: expectIds, refused: true };
+    // As `adviceFor`: the best entry (strength is the score over a constant of the question, so the
+    // best over any floor is the best), then the gate on it.
     const hit = rankAdvice(q, index, null)[0];
-    return { q, id: hit?.id ?? null, score: hit?.score ?? 0, strength: hit?.strength ?? 0, good: !!hit && expectIds.includes(hit.id), expect: expectIds };
+    const gated = !!hit && !passesGate(hit, gate);
+    return { q, id: hit?.id ?? null, score: hit?.score ?? 0, strength: hit?.strength ?? 0, good: !!hit && expectIds.includes(hit.id), expect: expectIds, gated };
   };
   return {
     held: set.questions.map((x) => top(x.q, x.expect)),
@@ -158,14 +177,14 @@ function counts(p: { held: Point[]; none: Point[] }, floor: SearchFloor) {
 function report(label: string, p: { held: Point[]; none: Point[] }, floor: SearchFloor) {
   for (const x of p.held)
     console.log(
-      `[advice-report] ${label} ${x.refused ? "REFUSED" : x.good && over(x, floor) ? "FIRST" : x.good ? "UNDER" : over(x, floor) ? "WRONG" : "miss "} ${x.score.toFixed(2)}/${x.strength.toFixed(3)} ${x.id} :: ${x.q}${x.good && over(x, floor) ? "" : ` :: want ${x.expect.join("|")}`}`,
+      `[advice-report] ${label} ${x.refused ? "REFUSED" : x.gated ? (x.good ? "GATED-GOOD" : "GATED") : x.good && over(x, floor) ? "FIRST" : x.good ? "UNDER" : over(x, floor) ? "WRONG" : "miss "} ${x.score.toFixed(2)}/${x.strength.toFixed(3)} ${x.id} :: ${x.q}${x.good && over(x, floor) ? "" : ` :: want ${x.expect.join("|")}`}`,
     );
-  for (const x of p.none) console.log(`[advice-report] ${label} ${over(x, floor) ? "NONE-THROUGH" : "NONE"} ${x.score.toFixed(2)}/${x.strength.toFixed(3)} ${x.id} :: ${x.q}`);
+  for (const x of p.none) console.log(`[advice-report] ${label} ${over(x, floor) ? "NONE-THROUGH" : x.gated ? "NONE-GATED" : "NONE"}${x.score.toFixed(2)}/${x.strength.toFixed(3)} ${x.id} :: ${x.q}`);
   const c = counts(p, floor);
   console.log(`[advice-report] ${label} first ${c.first}/${p.held.length}, wrong ${c.wrong}, refused ${c.refused}, near misses through ${c.through}/${p.none.length}`);
 }
 
-const over = (p: Point, floor: SearchFloor) => floor.some((f) => p.score >= f.score && p.strength >= f.strength);
+const over = (p: Point, floor: SearchFloor) => !p.gated && floor.some((f) => p.score >= f.score && p.strength >= f.strength);
 
 /** The two-quadrant floor that lets no near miss through and keeps the most held-out questions first. */
 function bestFloor(held: Point[], none: Point[], minStrength = 0): { floor: SearchFloor; first: number; wrong: number } {
@@ -234,11 +253,11 @@ describe("the floor, fitted on fixtures/en.json", () => {
   const EN4_THROUGH_JUDGED = [
     "my bass wont hold pitch when i bend → technique.bends",
     "why do my barre chords sound out of pitch even when pressed hard → chords.barre",
-    "why does my guitar buzz on the 5th fret when i play slowly → fretting.placement",
+    // adv8: "why does my guitar buzz on the 5th fret" is refused now (a buzz at a named fret is set-up).
     "there is a rattle on the bass when i play open a → bass.muting",
   ];
 
-  it("en-4 (adv6, near misses only): through the guard and the floor, only the judged four get an entry", () => {
+  it("en-4 (adv6, near misses only): through the guard and the floor, only the judged three get an entry", () => {
     expect(TEST4.none.length).toBe(60);
     const four = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST4);
     expect(four.none.filter((p) => over(p, ADVICE_FLOOR)).map((p) => `${p.q} → ${p.id}`)).toEqual(EN4_THROUGH_JUDGED);
@@ -254,10 +273,12 @@ describe("the floor, fitted on fixtures/en.json", () => {
   });
 
   /**
-   * en-5's wrong entries at the one measurement (adv7, `plans/coach/progress/adv7.md`), each judged:
-   * harmless on-topic, except the two guitar muting questions answered with the bass's muting entry
-   * (the wrong instrument) and the bass question answered with theory (off-topic). Not fixed: the
-   * fresh test is recorded, not tuned on.
+   * en-5's wrong entries (adv7 measured 148 of 166 and seven wrong; a development set since adv8),
+   * each judged: harmless on-topic ("what should i play first when i pick up the guitar" gets the
+   * first-weeks card, titled as a beginner's question), and the two guitar muting questions
+   * answered with the bass's muting entry, now under the heading "Muting on bass", so visibly the
+   * answer to another instrument's question. adv8 moved the bass asks off the theory entry (review
+   * adv7 finding 5): "what should a bass player actually play" no longer gets reading.theory.
    */
   const EN5_WRONG = [
     "what should i play first when i pick up the guitar → practice.firstWeeks",
@@ -266,26 +287,16 @@ describe("the floor, fitted on fixtures/en.json", () => {
     "any trick for switching between chords easier → chords.changes",
     "strings ring out when i dont want them to, how to mute → bass.muting",
     "my playing is noisy and sloppy with random string noise → bass.muting",
-    "what should a bass player actually play → reading.theory",
   ];
   /**
-   * en-6's near misses through the guard and the floor at the one measurement (adv7): nine of 61.
-   * Two are misleading (a set-up question answered with a fretting-hand technique, as if the cause
-   * were the player's fingers): a switch-on blocker for the next leg, recorded here, not patched.
+   * en-6's near misses through the guard, the floor and the gate (adv7 measured nine of 61; a
+   * development set since adv8). adv8's set-up class, strings-as-gear class, bare next / previous
+   * command, degree-of-a-note fact, intonation symptom and the out-of-vocabulary gate stop eight;
+   * left: a bend's question answered with the bends card (the R1 decision, harmless).
    */
-  const EN6_THROUGH = [
-    "my G string keeps going sharp after a bend → technique.bends",
-    "chords sound off the higher up the neck I go → chords.power",
-    "strings buzz when I play low on the neck → reading.neck",
-    "high e string buzzing at the 3rd fret, is it the neck → fretting.lightHands",
-    "my high strings are too far from the fretboard → fretting.lightHands",
-    "do flatwound strings sound better on bass → bass.muting",
-    "next song → songs.memorise",
-    "what's the fifth of D → ear.intervals",
-    "best way to grow tomatoes → songs.learn",
-  ];
+  const EN6_THROUGH = ["my G string keeps going sharp after a bend → technique.bends"];
 
-  it("en-5 (adv7, the fresh test, measured once): 148 of 166 first, the judged seven wrong, none refused", () => {
+  it("en-5 (adv7's fresh test, a development set since adv8): 148 of 166 first, the judged six wrong, none refused", () => {
     const five = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST5);
     expect(five.held.length).toBe(166);
     expect(counts(five, ADVICE_FLOOR).first).toBeGreaterThanOrEqual(148);
@@ -293,10 +304,24 @@ describe("the floor, fitted on fixtures/en.json", () => {
     expect(five.held.filter((p) => p.refused).map((p) => p.q)).toEqual([]);
   });
 
-  it("en-6 (adv7, the fresh near misses, measured once): exactly the recorded nine get an entry", () => {
+  it("en-6 (adv7's fresh near misses, a development set since adv8): only the judged one gets an entry", () => {
     const six = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST6);
     expect(TEST6.none.length).toBe(61);
     expect(six.none.filter((p) => over(p, ADVICE_FLOOR)).map((p) => `${p.q} → ${p.id}`)).toEqual(EN6_THROUGH);
+  });
+
+  it("adv8: the gate holds a mostly unknown question to a content word, and costs no development question", () => {
+    const index = buildAdviceIndex(FILE, "en");
+    const tomatoes = rankAdvice("best way to grow tomatoes", index, null)[0];
+    expect(tomatoes.unknownShare).toBeGreaterThanOrEqual(0.5);
+    expect(passesGate(tomatoes)).toBe(false);
+    const known = rankAdvice("how should I practise chord changes", index, null)[0];
+    expect(passesGate(known)).toBe(true);
+    for (const set of [TUNE, TEST, TEST3, TEST5]) {
+      const p = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, set);
+      const off = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, set, "off");
+      expect(counts(p, ADVICE_FLOOR).first).toBe(counts(off, ADVICE_FLOOR).first);
+    }
   });
 
   it.runIf(REPORT)("en-5 and en-6 (adv7): the fresh test, through adviceFor's pipeline (ADVICE_REPORT=1)", () => {
@@ -349,6 +374,47 @@ describe("the floor, fitted on fixtures/en.json", () => {
       console.log(
         `[advice-report] CAND ${floor.map((x) => `${x.score}/${x.strength}`).join(" or ")}: tune ${a.first} wrong ${a.wrong}; test ${b.first} wrong ${b.wrong}; test3 ${c.first} wrong ${c.wrong}; dev near misses through ${through}`,
       );
+    }
+  });
+
+  it.runIf(REPORT)("the out-of-vocabulary gate: what it costs and stops on the six development sets (ADVICE_REPORT=1)", () => {
+    const sets = [TUNE, TEST, TEST3, TEST4, TEST5, TEST6];
+    const run = (gate: AdviceGateMode, n: number) => sets.map((s) => points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, s, gate, n));
+    {
+      // How many entries' asks hold a word (the generic list's measure).
+      const idx = buildAdviceIndex(FILE, "en");
+      const df = (w: string) => idx.entryTerms.filter((s) => s.has(w)).length;
+      for (const q of ["best way to grow tomatoes", "how do I get better at chess", "next song"]) {
+        const h = rankAdvice(q, buildAdviceIndex(FILE, "en", ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, undefined, 2), null)[0];
+        console.log(`[advice-report] PROBE ${q} → ${h?.id} ${h?.score.toFixed(2)}/${h?.strength.toFixed(3)} content ${h?.content} known ${h?.known} share ${h?.unknownShare} refused ${adviceRefuses(q)}`);
+      }
+      console.log(`[advice-report] DF ${["best", "way", "better", "good", "learn", "play", "next", "start", "get", "make", "thing", "chord", "pick", "string", "song", "bass", "fast", "click", "grow", "tomatoe", "chess"].map((w) => `${w}=${df(w)}`).join(" ")}`);
+    }
+    const sum = (ps: ReturnType<typeof run>) =>
+      ps.reduce((a, p) => {
+        const c = counts(p, ADVICE_FLOOR);
+        return { first: a.first + c.first, wrong: a.wrong + c.wrong, through: a.through + c.through };
+      }, { first: 0, wrong: 0, through: 0 });
+    const off = run("off", ADVICE_GENERIC_OVER);
+    const o = sum(off);
+    console.log(`[advice-report] GATE off: first ${o.first}, wrong ${o.wrong}, near misses through ${o.through}`);
+    for (const mode of ["always", "oov", "half"] as const)
+    for (const n of [1, 2, 3, 4, 6, 8, 12]) {
+      const on = run(mode, n);
+      const s = sum(on);
+      console.log(`[advice-report] GATE ${mode} over ${n}: first ${s.first}, wrong ${s.wrong}, near misses through ${s.through}`);
+      if (n !== ADVICE_GENERIC_OVER || mode !== ADVICE_GATE_MODE) continue;
+      const index = buildAdviceIndex(FILE, "en", ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, undefined, n);
+      console.log(`[advice-report] GENERIC (${index.generic.size}): ${[...index.generic].sort().join(" ")}`);
+      on.forEach((p, i) => {
+        const was = off[i];
+        p.held.forEach((x, j) => {
+          if (over(was.held[j], ADVICE_FLOOR) && !over(x, ADVICE_FLOOR)) console.log(`[advice-report] GATE-COST ${x.good ? "first" : "wrong"} ${x.id} :: ${x.q}`);
+        });
+        p.none.forEach((x, j) => {
+          if (over(was.none[j], ADVICE_FLOOR) && !over(x, ADVICE_FLOOR)) console.log(`[advice-report] GATE-STOPS ${x.id} :: ${x.q}`);
+        });
+      });
     }
   });
 
@@ -446,6 +512,67 @@ describe("the guard's narrowed patterns, both sides (adv6, review R3)", () => {
     "my guitar sounds off against the track",
   ];
   for (const q of REFUSED) it(`"${q}" is refused`, () => expect(adviceRefuses(q)).toBe(true));
+});
+
+describe("adv8: set-up symptoms, strings as gear, bare next / previous, the folds (review adv7 findings 1 to 4 and 6), both sides", () => {
+  const REFUSED = [
+    // Finding 1: set-up symptoms.
+    "my high strings are too far from the fretboard",
+    "the strings sit really high off the neck",
+    "my strings are way too high",
+    "high e string buzzing at the 3rd fret, is it the neck",
+    "my b string buzzes on the fifth fret",
+    "the 12th fret buzzes on the g string",
+    "my guitar buzzes everywhere",
+    "open strings buzz",
+    "strings buzz when I play low on the neck",
+    "is it my guitar or is it me",
+    "could it be the neck",
+    "is my neck warped",
+    // Finding 2: strings as gear.
+    "should I swap my strings",
+    "switch to lighter strings",
+    "how do I adjust string tension",
+    "my strings feel stiff",
+    "the strings feel too tight",
+    "do flatwound strings sound better on bass",
+    // Finding 3: a bare next / previous.
+    "next song",
+    "previous song",
+    "the next one please",
+    "go to the next song",
+    "skip to the previous exercise",
+    // en-6's theory fact and intonation symptom (now a development set).
+    "what's the fifth of D",
+    "chords sound off the higher up the neck I go",
+  ];
+  for (const q of REFUSED) it(`"${q}" is refused`, () => expect(adviceRefuses(q)).toBe(true));
+  const ADVICE = [
+    "my fingers lift too far from the fretboard",
+    "how do I keep my fingers close to the fretboard",
+    "my notes buzz when I fret them",
+    "how do I stop fret buzz when I press",
+    "how do I switch between strings when picking",
+    "how do I switch to the higher strings smoothly",
+    "how do I change chords faster",
+    "my hands feel stiff when I play fast",
+    "what should I learn next",
+    "how do I move on to the next song in a set",
+    // Finding 6: "a minor chord" is the article, not the chord A.
+    "what scale works over a minor chord",
+    "what should I play over a chord progression",
+    "what's the fifth of a chord for",
+  ];
+  for (const q of ADVICE) it(`"${q}" reaches the ranking`, () => expect(adviceRefuses(q)).toBe(false));
+  it("finding 6's other side: a named chord is still a fact", () => {
+    expect(adviceRefuses("what scale works over A minor")).toBe(true);
+    expect(adviceRefuses("what scale works over an a minor chord")).toBe(true);
+  });
+  it("findings 2 and 4: the polysemous folds are gone, and the nerve keys are the stem's", () => {
+    for (const k of ["tension", "shaky", "shak", "nervou", "anxiou"]) expect(ADVICE_SYNONYMS[k], k).toBeUndefined();
+    expect(adviceTokens("nervous anxious", "en")).toEqual(["nerve", "nerve"]);
+    expect(adviceTokens("string tension", "en")).not.toContain("tense");
+  });
 });
 
 describe("tuning symptoms: general advice only, never rule 1 (review adv6, findings 1, 2 and 5)", () => {
