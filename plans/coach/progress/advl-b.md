@@ -40,15 +40,23 @@ is a native-speaking guitar and bass teacher, given only the English and the tra
 
 ## Per language
 
-| lng | state | longest heading |
+All seven done: every heading in question form, the eight missing entries, the caveat; read and corrected.
+
+| lng | reader's corrections applied | longest heading |
 |---|---|---|
-| ja | translating | |
-| ko | translating | |
-| zh-CN | translating | |
-| zh-TW | translating | |
-| ru | owed | |
-| tr | owed | |
-| vi | owed | |
+| ja | 2 (sweep picking named in full; the triage's fretting-hand clause names the buzz) | 23 letters: エコノミーピッキングとスウィープピッキングとは |
+| ko | 3 (recordSelf, syncopation headings; slap answer) + caveat opens 문제가 | 20 letters: 코드를 바꾸는 동안 스트럼하는 손은 무엇을 할까 |
+| ru | 3 headings (triage heading made the "hands or instrument" question; bends; основные тона) | 60 characters: Что виновато в дребезге или глухой ноте: руки или инструмент |
+| tr | 3 (losingClick, dynamics headings; slap answer) | 54 characters: Cızırtının ya da ölü notanın nedeni el mi enstrüman mı |
+| vi | 8 (five headings incl. off beat; firstWeeks, scales, slap answers) | 55 characters: Nên so sánh tiến bộ với những người chơi giỏi hơn không |
+| zh-CN | 6 (speed.tension; slap/pop; 维修店 in triage, caveat, shared clause) | 17 letters: 嗡响或哑音是手的问题还是乐器的问题 |
+| zh-TW | 10 (pocket, 節拍器, 跳弦, 死音, solo, slap/pop; 再怎麼輕彈 in triage, caveat, shared clause) | 17 letters: 什麼是 pocket、如何彈在拍子前後 |
+
+Notes for the leg that moves them: the checks first mistook 小调音阶 for tuning, 문제가 for first person, a
+bare "lên dây" for tuning and a player's loanword (slap, pocket) for English; fixed in the test, and the readers
+were told so. zh-CN says 小调的音阶 and zh-TW 大調和小調的音階 (written around the old check; both natural, left).
+The vi reader judged the headings against the English only, not against the vi answers. The three new-entry
+words to confirm with a player: ja ブリッジミュート (the ja file's own word), ru «pocket» in Latin, zh 鬼音.
 
 ## What each language still owes before it can be switched on
 
