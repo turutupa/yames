@@ -264,8 +264,9 @@ once (owner, 2026-11-21). The selected model is `coachBrainTier`.
 **Added on 2026-11-21:**
 - *The instrument question offers three answers* (leg inst3): "What do you
   play?" with Electric Guitar, Acoustic Guitar and Bass, one press each, a
-  receipt that names what was pressed and Undo, and "Not now"; under Today's
-  reminder line and in Settings → Coach's reminder row
+  receipt that names what was pressed and Undo ("Not now" on Today); asked of a
+  player who never chose an instrument, on Today (`TodayReminder.tsx`) and,
+  while the reminder is on, under Settings → Coach's reminder row
   (`src/containers/coach/InstrumentAsk.tsx`, `src/instrumentChoice.ts`).
 - *The wizard's first step starts with nothing checked* (leg wiz1): a card is
   checked only when it states a choice the player made; Next with nothing

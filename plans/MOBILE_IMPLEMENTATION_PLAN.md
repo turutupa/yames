@@ -56,7 +56,7 @@
 
 | Cut | Why it cannot or should not ship |
 |---|---|
-| Coach — LLM and template engine, feed, card, history, session detail, greeting, chips, interventions, brain download, coach settings | Owner decision. Also: Standard tier is Qwen3-4B with a 4 GB RAM floor and Studio is 8B; neither is phone-viable. |
+| Coach — LLM and template engine, feed, card, history, session detail, greeting, chips, interventions, brain download, coach settings (*amended 2026-11-20: the rule-made line, note and Ask, and Settings → Coach, ship; see below*) | Owner decision. Also: Standard tier is Qwen3-4B with a 4 GB RAM floor and Studio is 8B; neither is phone-viable. |
 | Mic evaluation — audio input, onset detection (aubio), session accumulator, session logs, timing scoring, calibration cache, drift meter, input level meter, spectrum, last-session card, input test modals | It exists to feed the coach. It also needs mic permission, per-device latency calibration, and it is what links aubio (GPL) into the binary — the one thing that makes an App Store listing legally awkward (§5). |
 | Voice / TTS | Piper is a downloaded binary spawned as a subprocess. iOS forbids executing anything; Android forbids executing binaries from app storage. |
 | Floating widget, tray icon, always-on-top, saved window position, window controls, drag regions, title bar overlay | Mobile has one fullscreen webview and no window manager. |
@@ -84,11 +84,37 @@ above stays cut: the LLM, the brain download, voice, the tools' coach (Start,
 the feed, History), and no component on a phone is named `CoachCard`
 (`scripts/check-mobile-bundle.mjs` still forbids the string).
 
+**Recorded again by the coach build's docs (leg c6b, 2026-11-21), from the
+code on `coach`** (DESIGN 8, the phone build's row; the owner's decision 4 on
+DESIGN 12: "phones are rule-made only, with a labelled Ask button in the
+header", `plans/tasks/coach/BRIEF.md`):
+- The line, the note and the rule-made Ask ship on phones; the labelled Ask
+  button is `header-ask` in `src/containers/main-window/MainHeader.tsx`, and
+  Ask is a sheet (`AskPanel.tsx`'s phone branch, `.ask-sheet` in
+  `src/styles/ask.css`).
+- The model selector sits in the sheet's head; its rows read "Not on this
+  device", with no button and no download.
+- **Settings → Coach on a phone** (leg c6a, `CoachSettingsPhone` in
+  `src/containers/settings/CoachSettingsGroups.tsx`): Answers (the
+  selector's rows, each "Not on this device", and a line that the coach
+  answers from the player's Takes and Paths), Suggestions (with the practice
+  reminder, and under it, while it is on, the instrument question for a
+  player who never chose one), Notebook. Voice and In the tools are
+  not shown.
+- The phone has no coach step in the wizard (since the MVP).
+- No component anywhere is named `CoachCard`; the tools' coach (`ToolCoach`)
+  and Progress → Tool runs stay desktop-only, and the bundle check forbids a
+  string from each (§3, "Gates that prove the cut").
+
 ### Non-goals for v1 (decided, do not re-litigate)
 
 - **No coach in any form**, including a "lite" 1.5B model or the
   template coach. Revisit only as a separate plan after v1 ships.
-- **No mic evaluation.** Same reason.
+  *Superseded for the rule-made coach (2026-11-20, coach build; §1's
+  amendment above). No model runs on a phone.*
+- **No mic evaluation.** Same reason. *Superseded by the MVP (M7,
+  2026-11-16): the learning side grades a Session from the guitar on a
+  phone (`scripts/check-mobile-bundle.mjs`'s comment).*
 - **No PWA / web build instead of native.** iOS Safari suspends audio
   when the screen locks or the tab is backgrounded, and has no Web MIDI.
   A metronome that stops when the phone goes to sleep on a music stand
@@ -293,6 +319,18 @@ Verified against the code and the local cargo registry on 2026-09-11.
 - `YAMES_MOBILE=1 npm run build`, then `scripts/check-mobile-bundle.mjs`
   fails if `dist/` contains any of: `coachBrainTier`, `piper`,
   `start_evaluation`, `tts_speak`, `show_floating`, `globalShortcut`.
+  **Changed since (read from the script on 2026-11-21):** the MVP (M7,
+  2026-11-16) put the microphone and the Session's coach text back on a
+  phone, so `coachBrainTier`, `start_evaluation` and `tts_speak` left the
+  list. `npm run check:mobile-bundle` now forbids `piper`, `show_floating`,
+  `globalShortcut`, `connect_midi_device`, `set_always_on_top`,
+  `check_update`, `pick_kit_folder`, `inspect_kit_folder`, `jam-band-you`,
+  and, for the coach build, `CoachCard` (deleted in leg c2a2; the name must
+  not come back), `tool-coach-runs` (the tools' coach line and note,
+  `ToolCoach`) and `tool-runs-clear-confirm` (Progress → Tool runs). Two
+  more lists depend on the build's flavour: the website's two addresses
+  (required with `--sideload`, forbidden otherwise) and the beta feed
+  (required with `--beta`, forbidden otherwise).
 - Vitest composition tests render `MainWindow`, `MetronomeView`,
   `SettingsView` and `OnboardingWizard` with `IS_MOBILE` both ways.
 - The click-jitter probe (or its callback-gap subset) runs on a real
