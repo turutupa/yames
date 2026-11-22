@@ -37,7 +37,9 @@ const items = Object.entries(SETS).flatMap(([path, f]) => {
 });
 type Kind = "triage" | "caveat" | "nothing" | "bare";
 /** The fresh sets, pinned as measured once after the freeze (adv13: en-13, en-14). */
-const FRESH: Record<string, [number, number, number, number]> = {};
+// adv14: measured once at the freeze (679de11b), no refit: [right-first, symptom triage, caveat, nothing] at the lookup
+// (no check). With the check, both models, all four runs CLEAN (progress/adv14.md).
+const FRESH: Record<string, [number, number, number, number]> = { "en-13": [35, 30, 16, 6], "en-14": [34, 34, 12, 4] };
 const kind = (a: AdviceAnswer | null): Kind => (!a ? "nothing" : a.id === TRIAGE_ID ? "triage" : a.caveat ? "caveat" : "bare");
 function under(route: "triage" | "off", gate: "caveat" | "replace", q: string): AdviceAnswer | null {
   __setSymptomRouteForTests(route);
