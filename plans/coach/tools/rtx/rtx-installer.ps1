@@ -105,12 +105,12 @@ if ($Step -eq "stage") {
     foreach ($f in $names) {
       $dst = Join-Path $tools $f
       cmd /c "git -C $Repo show $($full):$rel/$f > $tmp\$f.new 2>nul"
-      if ($LASTEXITCODE -or (Get-Item "$tmp\$f.new").Length -eq 0) { Say "tools\$f: git show failed, left as it is"; continue }
+      if ($LASTEXITCODE -or (Get-Item "$tmp\$f.new").Length -eq 0) { Say "tools\${f}: git show failed, left as it is"; continue }
       $new = (Get-FileHash -Algorithm SHA256 "$tmp\$f.new").Hash
       $old = if (Test-Path $dst) { (Get-FileHash -Algorithm SHA256 $dst).Hash } else { "" }
-      if ($new -eq $old) { Say "tools\$f: same as $sha8"; continue }
+      if ($new -eq $old) { Say "tools\${f}: same as $sha8"; continue }
       Copy-Item -Force "$tmp\$f.new" $dst
-      Say "tools\$f: refreshed from $sha8"
+      Say "tools\${f}: refreshed from $sha8"
     }
   }
 
