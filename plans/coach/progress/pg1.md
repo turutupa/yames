@@ -93,6 +93,34 @@ The format line now reads `{"answer":"which"} if it could mean two different thi
   worker RPC timeout after teardown (`coach-pg1-vt1`, 1252 s under load); re-run of the changed
   files 0 failures (`coach-pg1-vt2`).
 
+## 5. The merge, the snapshot, the retrain
+
+- `coach` at the marker's c87b676d merged (d01b3b8c): conflicts in `model.ts` / `askModelTurn.ts`
+  imports and `choose`'s signature (both sides kept), `train.jsonl` regenerated (byte-equal to this
+  branch's). `git diff --stat c87b676d d01b3b8c`: only this leg's 17 files, so the rendered prefix
+  differs from `coach`'s by the which line alone. c5a1bc's finisher changes add two refusals the
+  prompt does not show: a draft on screen (`finisher.draft`; the app's line says `Jam loaded: none`)
+  and a saved jam with unsaved edits (`finisher.unsaved`; the line names the jam). The eval world
+  has neither; listed. `make_finisher`'s registry line is unchanged: no re-render needed for it.
+- Snapshot **`~/scratch/yames-c3d/code/d01b3b8c/`** (`git archive` of d01b3b8c, tar beside it,
+  `node_modules` linked to the main checkout's). Rendered from it with `--check --with-grammar`:
+  **train 9,975, validation 525, 0 failing** (`coach-pg1-render-train`, `coach-pg1-render-val`),
+  copied into `runs/b1d-06b-full-d01b3b8c/data/` so the pipeline skips its render.
+- Submitted (b1c's recipe, config `b1c-06b-full.sh`: 0.6B full, 3 epochs, lr 1e-5, epoch snapshots,
+  held-out stage on):
+
+```sh
+job submit --name coach-pg1-b1d-06b-full --ram 16G --gpu 16G --est 8h --lock coach-pg1-b1d --cwd /home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c -- bash /home/dgx-delgado/yames-coach-build/plans/coach/tools/run.sh bash /home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c/evals/coach/train/env/pipeline.sh b1d-06b-full-d01b3b8c /home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c/evals/coach/train/env/configs/b1c-06b-full.sh
+```
+
+- NOT submitted, the 1.7B LoRA on the same snapshot (b2c's recipe; copy `data/` as above first):
+
+```sh
+mkdir -p ~/scratch/yames-c3d/runs/b2d-17b-lora-d01b3b8c/data
+cp ~/scratch/yames-c3d/code/d01b3b8c/rendered/*.rendered.jsonl ~/scratch/yames-c3d/runs/b2d-17b-lora-d01b3b8c/data/
+job submit --name coach-pg1-b2d-17b-lora --ram 16G --gpu 12G --est 7h --lock coach-pg1-b2d --cwd /home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c -- bash /home/dgx-delgado/yames-coach-build/plans/coach/tools/run.sh bash /home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c/evals/coach/train/env/pipeline.sh b2d-17b-lora-d01b3b8c /home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c/evals/coach/train/env/configs/b2c-17b-lora.sh
+```
+
 ## 4. The blind readers (four sonnet readers, none a writer; seed 11, 36 a language, 540)
 
 Readers saw the rendered context lines (`sample --blind --context`), not the raw situation.
