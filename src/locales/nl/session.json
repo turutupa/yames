@@ -131,6 +131,9 @@
       "chosenUnbuilt_other": "{{count}} oefeningen die je voor vandaag toevoegde kunnen niet meer worden gemaakt en blijven dus weg.",
       "finisherShort": "{{jam}}, de afsluiter van vandaag, komt bij {{slot}} minuten: kies {{slot}} om hem te spelen.",
       "finisherNoSlot": "{{jam}}, de afsluiter van vandaag, zit niet in dit plan: een afsluiter neemt aan het eind de plek van de band in, nooit een herhaling, een tempo-opvoering of een oefening die je toevoegde.",
+      "finisherRemove": "Van vandaag halen",
+      "finisherRemoveLabel": "{{jam}} uit de sessie van vandaag halen. De jam zelf blijft bewaard.",
+      "finisherRemoved": "{{jam}} uit de sessie van vandaag gehaald. De jam zelf blijft bewaard.",
       "reason": {
         "firstEver": "Je eerste. Zit precies op de klik; snelheid komt later.",
         "newExercise": "Nieuw voor je. Rustig aan en houd het schoon.",

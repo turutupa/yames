@@ -131,6 +131,9 @@
       "chosenUnbuilt_other": "Bugün için eklediğin {{count}} alıştırma artık oluşturulamıyor, o yüzden dışarıda bırakıldı.",
       "finisherShort": "{{jam}}, bugünün kapanışı, {{slot}} dakikada gelir: çalmak için {{slot}} dakikayı seç.",
       "finisherNoSlot": "{{jam}}, bugünün kapanışı, bu planda yok: kapanış sonda yalnızca grubun yerini alır, asla bir tekrarın, bir tempo zorlamanın ya da senin eklediğin bir alıştırmanın yerini almaz.",
+      "finisherRemove": "Bugünden çıkar",
+      "finisherRemoveLabel": "{{jam}} kaydını bugünkü oturumdan çıkar. Jam'in kendisi saklanır.",
+      "finisherRemoved": "{{jam}} bugünkü oturumdan çıkarıldı. Jam'in kendisi saklanır.",
       "reason": {
         "firstEver": "İlkin. Kliğe tam otur; hız sonra gelir.",
         "newExercise": "Senin için yeni. Yavaş al ve temiz tut.",

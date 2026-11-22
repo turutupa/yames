@@ -131,6 +131,9 @@
       "chosenUnbuilt_other": "{{count}} bài bạn đã thêm cho hôm nay không thể tạo được nữa, nên bị bỏ ra.",
       "finisherShort": "{{jam}}, phần kết hôm nay, có ở mốc {{slot}} phút: chọn {{slot}} phút để chơi nó.",
       "finisherNoSlot": "{{jam}}, phần kết hôm nay, không có trong kế hoạch này: phần kết chỉ thế chỗ ban nhạc ở cuối, không bao giờ thế chỗ một bài ôn tập, một bài đẩy tempo hay một bài bạn đã thêm.",
+      "finisherRemove": "Bỏ khỏi hôm nay",
+      "finisherRemoveLabel": "Bỏ {{jam}} khỏi buổi tập hôm nay. Bản jam vẫn được giữ lại.",
+      "finisherRemoved": "Đã bỏ {{jam}} khỏi buổi tập hôm nay. Bản jam vẫn được giữ lại.",
       "reason": {
         "firstEver": "Bài đầu tiên. Bám sát tiếng click; tốc độ để sau.",
         "newExercise": "Bài mới với bạn. Chậm thôi và giữ cho sạch.",

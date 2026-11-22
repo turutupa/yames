@@ -5,6 +5,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { installSettings } from "../test/parity/store";
 import {
+  clearFinisherToday,
   FINISHER_KEY,
   finisherInLibrary,
   finisherOn,
@@ -140,5 +141,69 @@ describe("the press and its Undo", () => {
     expect(await pressed).toBe("saved");
     expect(await undoFinisherPress("1")).toBe("undone");
     expect(fake.writes.at(-1)).toEqual([FINISHER_KEY, { ...ROCK, day: TODAY }]);
+  });
+});
+
+describe("Today's \"Remove from today\" and its Undo (fin1)", () => {
+  it("clears today's finisher; its Undo puts the record back exactly", async () => {
+    const fake = await installSettings({ [FINISHER_KEY]: { ...BLUES, day: TODAY } });
+    expect(await clearFinisherToday(BLUES.jamId, "r1", NOW)).toBe("saved");
+    expect(fake.writes).toEqual([[FINISHER_KEY, null]]);
+    expect(finisherStored()).toBeNull();
+    expect(finisherPressHolds("r1")).toBe(true);
+    expect(await undoFinisherPress("r1")).toBe("undone");
+    expect(fake.writes.at(-1)).toEqual([FINISHER_KEY, { ...BLUES, day: TODAY }]);
+    expect(finisherOn(finisherStored(), NOW)).toEqual(BLUES);
+    // Spent.
+    expect(await undoFinisherPress("r1")).toBe("gone");
+    expect(fake.writes).toHaveLength(2);
+  });
+
+  it("writes nothing when the key does not hold that jam for that day", async () => {
+    const fake = await installSettings({ [FINISHER_KEY]: { ...BLUES, day: TODAY } });
+    expect(await clearFinisherToday(ROCK.jamId, "r1", NOW)).toBe("unchanged");
+    expect(await clearFinisherToday(BLUES.jamId, "r2", TOMORROW)).toBe("unchanged");
+    expect(await undoFinisherPress("r1")).toBe("gone");
+    expect(fake.writes).toEqual([]);
+    resetFinisherForTest();
+    const empty = await installSettings({});
+    expect(await clearFinisherToday(BLUES.jamId, "r3", NOW)).toBe("unchanged");
+    expect(empty.writes).toEqual([]);
+  });
+
+  it("never writes over an unreadable value", async () => {
+    const fake = await installSettings({ [FINISHER_KEY]: { something: "else" } });
+    expect(await clearFinisherToday(BLUES.jamId, "r1", NOW)).toBe("unreadable");
+    expect(fake.writes).toEqual([]);
+  });
+
+  it("the load race: a press before the first read waits for it", async () => {
+    const fake = await installSettings({ [FINISHER_KEY]: { ...BLUES, day: TODAY } });
+    expect(finisherState()).toBe("loading");
+    expect(await clearFinisherToday(BLUES.jamId, "r1", NOW)).toBe("saved");
+    expect(fake.writes).toEqual([[FINISHER_KEY, null]]);
+  });
+
+  it("a later press retires its Undo, even one that leaves the key empty again", async () => {
+    const fake = await installSettings({ [FINISHER_KEY]: { ...BLUES, day: TODAY } });
+    await clearFinisherToday(BLUES.jamId, "r1", NOW);
+    // Another jam made the finisher, then that press undone: the key reads null again.
+    await setFinisherToday(ROCK, "2", NOW);
+    expect(finisherPressHolds("r1")).toBe(false);
+    expect(await undoFinisherPress("2")).toBe("undone");
+    expect(finisherStored()).toBeNull();
+    expect(finisherPressHolds("r1")).toBe(false);
+    expect(await undoFinisherPress("r1")).toBe("gone");
+    expect(fake.writes.at(-1)).toEqual([FINISHER_KEY, null]);
+  });
+
+  it("retires the Undo of the press that made the finisher (Ask's and Jam's)", async () => {
+    await installSettings({});
+    await setFinisherToday(BLUES, "1", NOW);
+    expect(finisherPressHolds("1")).toBe(true);
+    await clearFinisherToday(BLUES.jamId, "r1", NOW);
+    expect(finisherPressHolds("1")).toBe(false);
+    expect(await undoFinisherPress("1")).toBe("gone");
+    expect(finisherStored()).toBeNull();
   });
 });

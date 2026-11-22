@@ -149,6 +149,9 @@
       "chosenUnbuilt_other": "{{count}} dodanego na dziś ćwiczenia nie może być już zbudowane, więc je pominięto.",
       "finisherShort": "{{jam}}, dzisiejszy finał, pojawia się przy {{slot}} minutach: wybierz {{slot}}, żeby go zagrać.",
       "finisherNoSlot": "{{jam}}, dzisiejszego finału nie ma w tym planie: finał zajmuje na końcu miejsce zespołu, nigdy powtórki, podkręcania tempa ani dodanego przez ciebie ćwiczenia.",
+      "finisherRemove": "Zdejmij z dzisiaj",
+      "finisherRemoveLabel": "Zdejmij {{jam}} z dzisiejszej sesji. Sam jam zostaje.",
+      "finisherRemoved": "Zdjęto {{jam}} z dzisiejszej sesji. Sam jam zostaje.",
       "reason": {
         "firstEver": "Twoje pierwsze. Trzymaj się dokładnie klika; szybkość przyjdzie później.",
         "newExercise": "Nowe dla ciebie. Powoli i czysto.",

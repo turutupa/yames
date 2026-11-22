@@ -140,6 +140,9 @@
       "chosenUnbuilt_other": "{{count}} exercícios que você adicionou para hoje não podem mais ser montados, então ficam de fora.",
       "finisherShort": "{{jam}}, o final de hoje, vem aos {{slot}} minutos: escolha {{slot}} para tocá-lo.",
       "finisherNoSlot": "{{jam}}, o final de hoje, não está neste plano: um final ocupa no fim o lugar da banda, nunca uma revisão, um puxão de tempo ou um exercício que você adicionou.",
+      "finisherRemove": "Tirar de hoje",
+      "finisherRemoveLabel": "Tirar {{jam}} da sessão de hoje. O jam em si é mantido.",
+      "finisherRemoved": "{{jam}} foi tirado da sessão de hoje. O jam em si é mantido.",
       "reason": {
         "firstEver": "Seu primeiro. Fique em cima do clique; a velocidade vem depois.",
         "newExercise": "Novo para você. Vá devagar e mantenha limpo.",

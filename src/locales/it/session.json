@@ -140,6 +140,9 @@
       "chosenUnbuilt_other": "{{count}} esercizi che hai aggiunto per oggi non si possono più costruire, quindi restano fuori.",
       "finisherShort": "{{jam}}, il finale di oggi, arriva a {{slot}} minuti: scegli {{slot}} per suonarlo.",
       "finisherNoSlot": "{{jam}}, il finale di oggi, non è in questo piano: un finale prende alla fine il posto della band, mai quello di un ripasso, di una spinta di tempo o di un esercizio che hai aggiunto.",
+      "finisherRemove": "Togli da oggi",
+      "finisherRemoveLabel": "Togli {{jam}} dalla sessione di oggi. Il jam stesso resta salvato.",
+      "finisherRemoved": "Hai tolto {{jam}} dalla sessione di oggi. Il jam stesso resta salvato.",
       "reason": {
         "firstEver": "Il tuo primo. Stai preciso sul click; la velocità arriva dopo.",
         "newExercise": "Nuovo per te. Vai piano e tienilo pulito.",
