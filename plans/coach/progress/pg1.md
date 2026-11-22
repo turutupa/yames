@@ -121,6 +121,28 @@ cp ~/scratch/yames-c3d/code/d01b3b8c/rendered/*.rendered.jsonl ~/scratch/yames-c
 job submit --name coach-pg1-b2d-17b-lora --ram 16G --gpu 12G --est 7h --lock coach-pg1-b2d --cwd /home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c -- bash /home/dgx-delgado/yames-coach-build/plans/coach/tools/run.sh bash /home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c/evals/coach/train/env/pipeline.sh b2d-17b-lora-d01b3b8c /home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c/evals/coach/train/env/configs/b2c-17b-lora.sh
 ```
 
+## 6. Gates (RTX)
+
+- d01b3b8c (the merge): tsc PASS, build PASS, layout `ask ask-tools ask-typed ask-cards jam-finisher`
+  PASS (`coach-rtx-d01b3b8c-*`). vitest: 52,956 passed, 10 skipped, every file passing, exit 1
+  twice (`-vitest`, `-vitest-3`; `-vitest-2` found the clone on another sha), 10.5 min against
+  coach's 6: the renders behind the named lines blocked a worker. Fixed in 27912bdb (output
+  byte-equal), re-gated: **27912bdb tsc PASS, vitest PASS (52,956 passed, 10 skipped, 6.3 min),
+  build PASS** (`coach-rtx-27912bdb-*`). The layout specs were not re-run (27912bdb touches only
+  `namedBy`'s speed; they passed on d01b3b8c).
+- b1d at step 1,080 of ~3,740 at 21:10 (0.119 steps/s, loss 0.063, 11.2 GiB): ~6 h of training left,
+  then converts and the held-out stage.
+
+## 7. Open points
+
+- c5a1bc's two new finisher refusals (a draft, unsaved edits) are not in the prompt; the eval world
+  has neither (rows 5 / 26 of the audit). The app says `Jam loaded: none` for a draft.
+- Rows 14, 17, 21, 23, 25 of the audit are listed, not fixed (rungs in a Session the likeliest next).
+- CJK: the named lines sometimes list a title on a request that names nothing (2-character runs);
+  3 of the 4 reader misses on `which` are ja names run together with particles.
+- A held-out item's expected answer for "this jam" on Today / Jam with none: the runner refuses
+  (`finisher.noJam`), so a model's make_finisher {} there is "no action", not a wrong one.
+
 ## 4. The blind readers (four sonnet readers, none a writer; seed 11, 36 a language, 540)
 
 Readers saw the rendered context lines (`sample --blind --context`), not the raw situation.
