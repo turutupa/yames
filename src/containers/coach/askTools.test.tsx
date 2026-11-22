@@ -20,8 +20,10 @@ import { __resetAskStoreForTests, getAskState, releaseHeldAsk, setAskTakeGate, u
 import {
   CHIP_UNDO_SETTLE_MS,
   UNDO_MS,
+  __clearPointTimersForTests,
   __setAskToolsForTests,
   askYours,
+  pointAt,
   noKeyRepeat,
   noteAskJamTake,
   noteAskLoad,
@@ -73,6 +75,8 @@ beforeEach(() => {
 afterEach(() => {
   __setAskToolsForTests(null, null);
   __resetAskStoreForTests();
+  // "Show me"'s marks end with the test, not after the suite's window (pol3b).
+  __clearPointTimersForTests();
   vi.useRealTimers();
 });
 
@@ -722,6 +726,18 @@ describe("that one is yours", () => {
     vi.advanceTimersByTime(3000);
     expect(el.hasAttribute("data-coach-point")).toBe(false);
     el.remove();
+  });
+
+  it("a mark still to come can be ended, so none outlives a test's window (pol3b)", () => {
+    vi.useFakeTimers();
+    pointAt("settings-grading");
+    expect(vi.getTimerCount()).toBe(1);
+    expect(__clearPointTimersForTests()).toBe(1);
+    expect(vi.getTimerCount()).toBe(0);
+    // One that ran is no longer counted.
+    pointAt("nowhere");
+    vi.advanceTimersByTime(800);
+    expect(__clearPointTimersForTests()).toBe(0);
   });
 });
 

@@ -5,7 +5,7 @@ import { IS_MOBILE } from "./platform";
 import { openUrlNative, requestMicrophone } from "./mobile/native";
 import { load } from "@tauri-apps/plugin-store";
 import { soundStarting } from "./soundGate";
-import { hearClaim, hearPending, hearSuperseded, noteSongLoad } from "./session/hearHold";
+import { heldCallsMade, hearEpoch, hearClaim, hearHeld, hearPending, hearSuperseded, noteSongLoad } from "./session/hearHold";
 import type { AppState, BeatEvent, ComponentScores, InstrumentId, SegmentEndReason, SpeedRamp, Subdivision } from "./types";
 
 // Shared store instance (lazy singleton)
@@ -66,10 +66,34 @@ export async function setSubdivision(subdivision: Subdivision): Promise<void> {
   return invoke("set_subdivision", { subdivision });
 }
 
+/**
+ * A toggle still waiting on a "Hear it" preview's hold, and how many calls had
+ * been made to wait when it was (pol3b, hear1d review L-a). Null whenever
+ * nothing waits, which is always the case with nothing held.
+ */
+let waitingToggle: { calls: number; epoch: number; merged: boolean } | null = null;
+
 export async function togglePlayback(): Promise<void> {
+  // A second press while the first still waits on the hold, with nothing else
+  // made to wait between them: the two are a Start and a Stop of a transport
+  // that has not moved, so neither is sent (no downbeat blip, then silence).
+  // Nothing held: `waitingToggle` is null and this is one null check.
+  const waiting = waitingToggle;
+  // `epoch`: a toggle left waiting by one test is never merged into the next's (review L2).
+  if (waiting !== null && hearHeld() && waiting.calls === heldCallsMade() && waiting.epoch === hearEpoch()) {
+    waiting.merged = true;
+    waitingToggle = null;
+    return;
+  }
   // A "Hear it" preview lets go first (session/hearHold.ts); none out: same tick.
   const held = hearClaim();
-  if (held) await held;
+  if (held) {
+    const me = { calls: heldCallsMade(), epoch: hearEpoch(), merged: false };
+    waitingToggle = me;
+    await held;
+    if (waitingToggle === me) waitingToggle = null;
+    if (me.merged) return;
+  }
   // The engine's call leaves first, then the coach's voice is cut
   // (src/soundGate.ts): `tts_stop` may wait on a process kill on the main
   // thread, and the count-in must not queue behind it.
@@ -1790,17 +1814,24 @@ export async function setSongRange(
   countInBars?: number,
   startTick?: number,
 ): Promise<SongLoaded> {
-  const held = hearClaim();
-  if (held) await held;
-  return invoke<SongLoaded>("set_song_range", {
-    range,
-    loops,
-    tempoPercent,
-    countInBars: countInBars ?? null,
-    // The playhead (W37 item 1). `null` leaves the engine's where it is, the
-    // same as the count-in beside it.
-    startTick: startTick === undefined ? null : Math.max(0, Math.round(startTick)),
-  });
+  // It installs a song on the slot too (it recompiles the source it holds):
+  // counted in flight as `loadSong` is, until it answers (hear1d review L-b).
+  const settled = noteSongLoad();
+  try {
+    const held = hearClaim();
+    if (held) await held;
+    return await invoke<SongLoaded>("set_song_range", {
+      range,
+      loops,
+      tempoPercent,
+      countInBars: countInBars ?? null,
+      // The playhead (W37 item 1). `null` leaves the engine's where it is, the
+      // same as the count-in beside it.
+      startTick: startTick === undefined ? null : Math.max(0, Math.round(startTick)),
+    });
+  } finally {
+    settled();
+  }
 }
 
 /**

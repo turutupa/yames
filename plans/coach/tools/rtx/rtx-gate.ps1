@@ -101,8 +101,11 @@ switch ($Step) {
   }
   "vitest" {
     $code = Run "node node_modules\vitest\vitest.mjs run --maxWorkers=6"
-    Grep "^\s*(Test Files|Tests|Duration)\s" 3
+    Grep "^\s*(Test Files|Tests|Errors|Duration)\s" 4
     Grep "FAIL " 20
+    # an "exit 1" with every file and test passing is an unhandled error after
+    # teardown: name it and where it came from (pol3b)
+    Grep "(Unhandled (Error|Rejection)|^\S*Error: |This error originated in|The latest test that might)" 12
     # a run that rewrote tracked files (snapshots) would make the next sync refuse: say so here
     $after = (cmd /c "git status --porcelain --untracked-files=no 2>&1") -join " | "
     if ($after.Trim()) { Write-Output "tracked files changed by the run: [$after]" }

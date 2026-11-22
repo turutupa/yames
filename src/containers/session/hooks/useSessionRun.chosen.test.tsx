@@ -94,6 +94,28 @@ describe("useSessionRun — exercises added to today", () => {
     expect(saved.some(([, a]) => (a as { row?: { pathId?: string } }).row?.pathId === CUSTOM_PATH_ID)).toBe(false);
   });
 
+  it("the part loops as a Path's Exercise does: bars asked, the loop built from its own document (pol3b)", async () => {
+    const h = await mount({ day: dayKey(Date.now()), keys: ["k1"] });
+    act(() => h.result.current.actions.setChosenParts(parts()));
+    await waitFor(() => expect(mineIn(h.result.current.plan.steps)).toHaveLength(1));
+    const at = h.result.current.plan.steps.findIndex((s) => s.id === "mine-1");
+    act(() => h.result.current.actions.startTodayAt(at));
+    h.toSession();
+    await waitFor(() => expect(h.result.current.run.phase).toBe("ready"));
+    let out: string | null = "notHere";
+    act(() => {
+      out = h.result.current.actions.startLoop({ fromBar: 2, toBar: 2 });
+    });
+    expect(out).toBeNull();
+    expect(h.result.current.run.phase).toBe("looping");
+    expect(h.result.current.run.loop).toMatchObject({ pathId: CUSTOM_PATH_ID, exerciseId: customExerciseId(MOCK_17), fromBar: 2, toBar: 2 });
+    // What the engine is handed: the part's own bar, cut from its own document.
+    expect(h.result.current.loopPlan).toMatchObject({ pathId: CUSTOM_PATH_ID, fromBar: 2, toBar: 2, bars: 1 });
+    act(() => h.result.current.actions.endLoop());
+    expect(h.result.current.run.phase).toBe("ready");
+    expect(h.result.current.run.outcomes).toEqual([]);
+  });
+
   it("handed in but not chosen for today (nothing stored, or yesterday's): never planned", async () => {
     for (const stored of [undefined, { day: "2020-01-01", keys: ["k1"] }]) {
       resetChosenTodayForTest();

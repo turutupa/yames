@@ -193,6 +193,16 @@ describe("milestonesNow", () => {
     expect(kinds([bench(1, 0.74, 40), bench(7, 0.99, LAST, { fair: "no" })])).toEqual([]);
     // Not improved: nothing.
     expect(kinds([bench(1, 0.86, 40), bench(7, 0.8, LAST)])).toEqual([]);
+
+    // mso1 review L2 (pol3b): the plan's day 7 again, in a later Session (the plan
+    // repeated), is another milestone, not one said already.
+    const first = milestonesNow(prog([bench(1, 0.74, 30), bench(7, 0.86, 40)]), [P], at(40) + DAY / 2, true);
+    const again = now([bench(1, 0.74, 30), bench(7, 0.86, 40), bench(7, 0.95, LAST)]);
+    expect(first.map((m) => m.kind)).toEqual(["benchmark"]);
+    expect(again.map((m) => m.kind)).toEqual(["benchmark"]);
+    expect(first[0].key.startsWith("benchmark:p/d/7@")).toBe(true);
+    expect(again[0].key.startsWith("benchmark:p/d/7@")).toBe(true);
+    expect(milestoneSaidId(again[0])).not.toBe(milestoneSaidId(first[0]));
   });
 
   it("is only the last Session's: the next Session ends it", () => {

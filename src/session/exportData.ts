@@ -82,6 +82,9 @@ export function buildPracticeExport(input: {
             ...("context" in s && s.context ? { context: s.context } : {}),
           })),
           skipped: plan.skipped ?? [],
+          // The plan from the Paths alone: the exercises added to today
+          // (My exercises) are not in it, so Today can show more (t2e L5).
+          withoutAddedToday: true,
         }
       : null,
   };

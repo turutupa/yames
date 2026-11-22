@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export function useTapTempo(onBpmDetected: (bpm: number) => void) {
   const tapsRef = useRef<number[]>([]);
@@ -54,6 +54,10 @@ export function useTapTempo(onBpmDetected: (bpm: number) => void) {
     setIsActive(false);
     clearTimeout(timeoutRef.current);
   }, []);
+
+  // The 2 s reset does not outlive the component (pol3b): left running, it
+  // fired after a test's window was gone, an unhandled error after teardown.
+  useEffect(() => () => clearTimeout(timeoutRef.current), []);
 
   return { tap, tapCount, isActive, reset };
 }

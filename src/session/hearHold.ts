@@ -58,6 +58,23 @@ const loadWatchers = new Set<() => void>();
 let stoppedClaims = new WeakSet<Promise<void>>();
 /** Bumped by the tests' reset, so a release from an earlier test cannot let go of a later one's hold. */
 let epoch = 0;
+/**
+ * Every call made to wait (a claim, or a Stop on a pending claim), counted
+ * (pol3b, hear1d review L-a): `ipc.ts`'s `togglePlayback` merges a second
+ * toggle into one still waiting only when nothing else was made to wait
+ * between them. Never read with nothing held.
+ */
+let heldCalls = 0;
+
+/** The tests' reset count (`epoch`): `ipc.ts`'s waiting toggle belongs to one of them. */
+export function hearEpoch(): number {
+  return epoch;
+}
+
+/** How many calls have been made to wait so far (`heldCalls`). */
+export function heldCallsMade(): number {
+  return heldCalls;
+}
 
 /** Whether a preview is on (or still letting go of) the engine. */
 export function hearHeld(): boolean {
@@ -117,6 +134,7 @@ export function hearClaim(): Promise<void> | null {
   }
   const wait = whenHearFree();
   pendingClaim = wait;
+  heldCalls += 1;
   // Registered before the starter's own `await`, so it runs first; the Stops
   // that waited on `wait` run after the starter (same promise, FIFO).
   void wait.then(() => {
@@ -140,6 +158,7 @@ export function hearClaim(): Promise<void> | null {
 export function hearPending(stops = false): Promise<void> | null {
   if (pendingClaim === null || own > 0) return null;
   if (stops) stoppedClaims.add(pendingClaim);
+  heldCalls += 1;
   return pendingClaim;
 }
 
@@ -207,6 +226,7 @@ export function __resetHearHoldForTests(): void {
   holds = 0;
   own = 0;
   pendingClaim = null;
+  heldCalls = 0;
   foreignInFlight = 0;
   stoppedClaims = new WeakSet();
   epoch += 1;

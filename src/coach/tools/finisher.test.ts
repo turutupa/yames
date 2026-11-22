@@ -24,6 +24,21 @@ const JAMS = [
 ];
 const onJam = (id = "j1") => toolCtx({ screen: "jam", jam: { jam: { id, name: JAMS.find((j) => j.id === id)?.name ?? "Draft" } as Jam } });
 
+/**
+ * A twenty-minute plan that ends with the band: the host's default at twenty.
+ * An undrawn plan is "no place" at any length since pol3b (c5a1bc LOW-1), so
+ * a test of the finisher's own lines gives the host a plan to draw.
+ */
+const DRAWN_AT_TWENTY = {
+  minutes: 20,
+  mood: "returning",
+  daysAway: 1,
+  steps: [
+    { kind: "metronome", id: "warmup", minutes: 2 },
+    { kind: "jam", id: "finisher", minutes: 4 },
+  ],
+} as unknown as SessionPlan;
+
 function host(
   opts: { view?: "jam" | "today"; today?: FinisherNow | null | "notWiredYet"; minutes?: 5 | 10 | 15 | 20; made?: FinisherMade; jamTake?: boolean; session?: boolean } = {},
   over: Partial<CoachToolHost> = {},
@@ -31,6 +46,7 @@ function host(
   return fakeHost(
     { view: opts.view ?? "jam", session: opts.session },
     {
+      ...((opts.minutes ?? 20) === 20 ? { previewPlan: () => DRAWN_AT_TWENTY } : {}),
       jams: () => JAMS,
       minutes: () => opts.minutes ?? 20,
       jamTakeRunning: () => opts.jamTake === true,
@@ -253,9 +269,17 @@ describe("the proposal changes nothing; the press stores; the Undo puts it back"
     }
   });
 
-  it("a host that cannot draw the plan: never \"choose 20\" (under twenty, the no-place lines)", () => {
-    const h = host({ minutes: 15 });
-    expect(proposalOf(runCoachTool({ tool: "make_finisher", args: {} }, h, onJam())).line.key).toBe("coachTools.propose.makeFinisherNoSlot");
+  it("a host that cannot draw the plan: never \"choose 20\", and the no-place lines at any length (c5a1bc LOW-1)", () => {
+    for (const minutes of [5, 10, 15, 20] as const) {
+      const unwired = host({ minutes }, { previewPlan: () => "notWiredYet" });
+      expect(proposalOf(runCoachTool({ tool: "make_finisher", args: {} }, unwired, onJam())).line.key, `${minutes}`).toBe(
+        "coachTools.propose.makeFinisherNoSlot",
+      );
+      const throwing = host({ minutes }, { previewPlan: () => { throw new Error("no plan"); } });
+      expect(proposalOf(runCoachTool({ tool: "make_finisher", args: {} }, throwing, onJam())).line.key, `${minutes}`).toBe(
+        "coachTools.propose.makeFinisherNoSlot",
+      );
+    }
   });
 
   it("the store's no is said, never a receipt of a change", async () => {

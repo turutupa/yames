@@ -237,7 +237,10 @@ export function milestonesNow(progress: PlayerProgress, paths: readonly PathDoc[
   if (bench && bench.toEven > bench.fromEven && now - start < MILESTONE_FRESH_DAYS * DAY_MS) {
     out.push({
       kind: "benchmark",
-      key: `benchmark:${bench.path.id}/${bench.exercise.id}/${bench.toDay}`,
+      // The Session it improved in is part of the id (mso1 review L2, pol3b): the
+      // plan's day alone is the same on a repeated plan, and a later, genuine
+      // improvement would have been held as said already.
+      key: `benchmark:${bench.path.id}/${bench.exercise.id}/${bench.toDay}@${start}`,
       at: start,
       line: {
         key: "benchmark",
