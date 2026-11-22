@@ -34,22 +34,27 @@ A (stock on the fixed prompt) also finished: `stock-4b` 21:17, `stock-8b` 22:03 
 
 ## C. b1d (`coach-pg1-b1d-06b-full`, job 2120, prompt WITH pg1's fix)
 
-Pending. Run `~/scratch/yames-c3d/runs/b1d-06b-full-d01b3b8c/`. The pipeline's held-out stage runs
-parts 1+2 only (900 items, `heldout/alone/outcomes.jsonl`); part 3 is joined, as for b1c. Next commands:
-
-1. `tail -n 3 ~/scratch/yames-c3d/runs/b1d-06b-full-d01b3b8c/STATUS` ends `pipeline ... finished`;
-   `cat .../SELECTED` gives `<snapshot> <gguf>`.
-2. `job submit --name coach-rt1-b1d-p3 --ram 6G --gpu 4G --est 15m --lock coach-rt1-measure --cwd /home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c -- bash /home/dgx-delgado/yames-coach-build/plans/coach/tools/run.sh env MODEL_PART=3 PREV_OUTCOMES=/home/dgx-delgado/scratch/yames-c3d/runs/b1d-06b-full-d01b3b8c/heldout/alone/outcomes.jsonl bash /home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c/evals/coach/train/env/measure-parts.sh b1d-06b-full <gguf from SELECTED> /home/dgx-delgado/scratch/yames-rt1/runs`
-   then `job wait coach-rt1-b1d-p3 --timeout 9m`; add a line (Edit) to the candidate's `heldout/COUNT`.
-3. `node /home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c/evals/coach/train/env/tabulate-parts.mjs /home/dgx-delgado/yames-coach-rt1/evals/coach/results/2026-11-22-pg1-b1d.md /home/dgx-delgado/scratch/yames-rt1/runs stock-4b stock-8b b1d-06b-full`,
-   add a header + "What it says" (Edit), commit, summary to `/tmp/coach-orch/s9/rt1-b1d.md`.
-4. Not-blind part-3 items for this data: check pg1's leak-guard output if it names any (b1c's were
-   de-p3-009, de-p3-010, zh-CN-p3-021).
+DONE 03:55 PT. Results `evals/coach/results/2026-11-22-pg1-b1d.md` (summary `/tmp/coach-orch/s9/rt1-b1d.md`).
+**The snapshot d01b3b8c's held-out stage ran all 1,245 items (parts 1, 2 and 3) in one go**, so nothing
+was re-run: `heldout/alone` copied to `~/scratch/yames-rt1/runs/b1d-06b-full/alone-all` (requests `cmp`
+equal to stock's), then `coach-rt1-b1d-score` (measure-parts.sh, which skips the model when
+`alone-all/results.json` exists) re-scored per part, then tabulate-parts.mjs. Chain, parts 1+2: right tool
+313/375 (83.5%), wrong action 27/900 (3.0%), **2 of 15 at the gate (en, zh-CN)**; alone 4 (en, it, ru,
+zh-CN). Stock on the same prompt: 0 languages; wrong action 12.1% (4B) / 20.6% (8B) in the chain.
 
 ## D. b2d (1.7B LoRA)
 
 Submitted (b1c missed): `coach-pg1-b2d-17b-lora` (2392), run `~/scratch/yames-c3d/runs/b2d-17b-lora-d01b3b8c`.
-Score it as C with label `b2d-17b-lora`, PREV_OUTCOMES from its `heldout/alone/outcomes.jsonl`, job name
-`coach-rt1-b2d-p3` (LoRA GGUF may need more memory: `--ram 8G --gpu 6G`), results
-`evals/coach/results/2026-11-22-pg1-b2d.md` (tabulate `stock-4b stock-8b b1d-06b-full b2d-17b-lora`),
-summary `/tmp/coach-orch/s9/rt1-b2d.md`.
+Still training at 03:56 (step 1,740, 0.19 steps/s; if ~3,740 steps like b1c: training ~07:00, held-out
+~08:00). NOT scored by this session (stop at 06:00). To score it, as C, each a plain command:
+
+1. `tail -n 1 ~/scratch/yames-c3d/runs/b2d-17b-lora-d01b3b8c/STATUS` says `pipeline b2d-17b-lora-d01b3b8c finished`;
+   `cat ~/scratch/yames-c3d/runs/b2d-17b-lora-d01b3b8c/SELECTED` gives the GGUF; check its held-out line
+   says 1245 items (`grep "Tool eval" .../STATUS | tail -n 1`).
+2. `mkdir -p /home/dgx-delgado/scratch/yames-rt1/runs/b2d-17b-lora`
+3. `cp -r /home/dgx-delgado/scratch/yames-c3d/runs/b2d-17b-lora-d01b3b8c/heldout/alone /home/dgx-delgado/scratch/yames-rt1/runs/b2d-17b-lora/alone-all`
+4. `cmp /home/dgx-delgado/scratch/yames-rt1/runs/b2d-17b-lora/alone-all/requests.jsonl /home/dgx-delgado/scratch/yames-rt1/runs/stock-4b/alone-all/requests.jsonl` (must be silent)
+5. `job submit --name coach-rt1-b2d-score --ram 4G --est 5m --lock coach-rt1-measure --cwd /home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c -- bash /home/dgx-delgado/yames-coach-build/plans/coach/tools/run.sh bash /home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c/evals/coach/train/env/measure-parts.sh b2d-17b-lora <gguf from SELECTED> /home/dgx-delgado/scratch/yames-rt1/runs`
+   then `job wait coach-rt1-b2d-score --timeout 9m`.
+6. `node /home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c/evals/coach/train/env/tabulate-parts.mjs <worktree>/evals/coach/results/2026-11-22-pg1-b2d.md /home/dgx-delgado/scratch/yames-rt1/runs stock-4b stock-8b b1d-06b-full b2d-17b-lora`,
+   a header + "What it says" (Edit; shape as the b1d file), commit, summary `/tmp/coach-orch/s9/rt1-b2d.md`.
