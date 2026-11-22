@@ -9,6 +9,8 @@ No TypeScript touched (c3d3j owns `src/`); no `c3d3i-needs-ts.md` was needed.
 - c17fc941 fix: findings 1, 2, 4 and L2 (one commit: 1, 2 and 4 are the same dozen lines of
   the load's exit).
 - 0795332a test: a stock settle fixture given the `partModified` the real writer puts in.
+- de4f14a5 docs: this note (the code marker).
+- d1b7cb5e fix: the read's findings 1 and 2.
 
 ## Findings
 1. **c3d3h 1 (a holder letting go unpaid after the exit's look): fixed.** `load_model_as`'s exit
@@ -83,6 +85,31 @@ bound behind the same live warm-up that the new one does not wait for.
   `models.rs` test fixture only, outside `coach::`.)
 
 ## Review
-Diff `/tmp/coach-orch/s12/c3d3i-review.diff` (ba844500..HEAD, `src-tauri`), marker
-`/tmp/coach-orch/s12/c3d3i-code`. Waiting for `/tmp/coach-orch/s12/c3d3i-review.md`.
+Diff `/tmp/coach-orch/s12/c3d3i-review.diff` (ba844500..de4f14a5, `src-tauri`), marker
+`/tmp/coach-orch/s12/c3d3i-code`. The read, `/tmp/coach-orch/s12/c3d3i-review.md`: SOUND AFTER 2,
+MERGE DARK: yes. Its findings:
+1. **LOW, lower against lower** (an earlier lower with a stale `since` holds `warming` when the
+   next lower looks; the next one returned unpaid): **fixed** (d1b7cb5e). The exit's two looks
+   are now `pay_owed_warm_up`, which `set_coach_hold`'s blocking task runs too. Test
+   `a_lower_meeting_a_stale_lower_still_pays_the_warm_up` (three threads, deterministic: L1
+   held in its look by the hook while a Take comes and goes, L2 meets it, then L1 goes on).
+   Mutant (`if false && met_holder`, put in by hand and taken out again):
+   `coach-c3d3i-mutant3` FAILS at "L2 waited for L1 to let go unpaid and paid".
+2. **LOW, a clock in the wait test**: **fixed** (d1b7cb5e): both timing assertions replaced by
+   the wait's result and `warming`'s state.
+3. **LOW, the exit's worst case under the residency lock is 5 + 5 + 30 s** (only a holder stuck
+   past both bounds): **left**, as the read says (accept it). Off is not delayed by it.
+Notes n1-n3 (the live warm-up's own failure stays owed to the next lower; c3d3h 3 left; a
+crashed stock download whose model.bin was copied loses its record, safe): accepted as written.
+
+Gates at d1b7cb5e:
+- `npm run test:rust`: `coach-c3d3i-testrust3` 1,324 passed, 0 failed, 4 ignored.
+- `coach-llm` `coach::` with the router GGUF: `coach-c3d3i-rustllm3` and `-rustllm4`, run side by
+  side with `testrust3` (load average 24 to 31), each 76 passed, 1 FAILED, the same one:
+  `a_router_is_asked_nothing_before_its_warm_up` at :6838, an untouched STOCK `worker.ask` with a
+  30 s deadline (a choice with no warm prefix, on 18 contended threads). Not this leg's: the test,
+  the stock path and `worker.ask` are unchanged, and it passed in rustllm1/2. Shown: alone
+  (`coach-c3d3i-one1`, load 3.5) it passes; the suite run one at a time, `coach-c3d3i-rustllm5` and
+  `-rustllm6`, each 77 passed, 0 failed (73 before this leg + 4 new). Lesson: never two of these
+  suites side by side.
 - tsc: not needed (no TypeScript changed).
