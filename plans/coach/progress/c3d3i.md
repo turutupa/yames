@@ -1,0 +1,69 @@
+# c3d3i: the router branch's Rust findings (session 12, 2026-11-22)
+
+Branch `coach-c3d3b`, from ba844500. Brief: `plans/tasks/coach/NEXT-LEGS-s12.md`, c3d3i.
+`ROUTER_OFFERED` false, the URL the `.invalid` placeholder, `routerCatalogueVersion()` unmoved.
+No TypeScript touched (c3d3j owns `src/`); no `c3d3i-needs-ts.md` was needed.
+
+## Commits
+- 3cf4b008 WIP: the three model tests and the settle test, written against the old code first.
+- c17fc941 fix: findings 1, 2, 4 and L2 (one commit: they share the exit's code).
+
+## Findings
+1. **c3d3h 1 (a holder letting go unpaid after the exit's look): fixed.** `load_model_as`'s exit
+   notes whether its compare-exchange met another holder of `warming`
+   (`warm_if_owed_noting`); if it did and the router is still cold and not held, it waits for that
+   holder (bounded) and calls `warm_if_owed` once more with a fresh epoch. Only after meeting a
+   holder, so a failed warm-up of the exit's own is never run twice. `set_coach_hold` reads
+   `since` inside its `spawn_blocking` closure (a hold raised meanwhile still stops it: `begin`
+   reads HELD). Test `a_lower_letting_go_after_the_exit_gave_up_is_still_paid`: the lower runs on
+   another thread and is held in its let-go (the `warm_let_go_hook`) for `WARM_LET_GO` + 700 ms,
+   past the exit's bound. Asserts warm, warmed exactly once.
+2. **c3d3h 2 (the exit waits up to 5 s behind a legitimate warm-up): fixed, small.** The read's
+   own suggestion, by what is already there: `warm::live()` = the slot holds a flag nobody has
+   raised (a warm-up that began live and has not been stopped). Such a warm-up pays, or whoever
+   stops it owes it (a raised hold: the next lower; a load's `cancel_since`: that load's exit; an
+   Off). The exit's waits are now `wait_for_unpaid_warm_up`: they wait while `warming` is set AND
+   the holder is not live (it met `loading`, it was stopped, its `since` was stale). Unload and the
+   in-load wait keep `wait_for_warm_up` (they must wait for the worker handle to go). Test
+   `the_exit_waits_only_for_a_warm_up_letting_go_unpaid` (no model). Cost: the RUNNING lock taken
+   every 5 ms poll, only on a router exit with `warming` set. One thing it gives up: a live warm-up
+   that then fails for a reason of its own (its 30 s deadline, a decode error) within the old 5 s
+   wait used to be paid by the exit; now it stays owed until the next lower, as any warm-up that
+   fails away from a load does.
+3. **c3d3h 3 (per-tier stock delete and older-copy delete lack `off_waiting`): left, on purpose.**
+   `off_waiting` bumps the epoch and raises every warm-up's flag: it would stop a router warm-up
+   that neither path needs stopped (neither unloads a router). The only cost of leaving them is
+   latency (they can wait behind a router load's warm-up and exit), and no correctness issue. The
+   read itself says leaving them is defensible.
+4. **c3d3f 4 (a panic in the load skips the tail): fixed.** The load body and the test hook run
+   inside `catch_unwind(AssertUnwindSafe(..))`; the tail runs; then `resume_unwind` with the same
+   payload. A panic under the engine lock poisons it, `lock()` then refuses, and the tail warms
+   nothing. Test `a_panic_inside_the_load_still_pays_the_warm_up` (the hook lowers the hold, the
+   lower bails on `loading`, then the hook panics; the test catches it, checks the same payload
+   came out, the router warm, warmed once).
+5. **c3d3g L2 (settle trusts size alone): fixed.** `settle_verified_marker_for` also wants the
+   record's `partModified` equal to `model.bin`'s modification time (a rename keeps it). Every
+   record has carried `partModified` since records were first written (35aa5fd0). A record
+   without one (only if the part's mtime could not be read when it was written) is now removed
+   rather than settled: the safe direction. Test
+   `the_settle_step_wants_the_parts_time_as_well_as_its_size` (both sides, own temp dirs, no
+   network); the existing `a_stop_between_the_two_renames_is_settled_not_fetched_again` still
+   covers the plain settle.
+
+## Stock-only behaviour
+- The exit's branch still needs `router_cold`, false after any stock publish: no wait, no second
+  look. `catch_unwind` costs nothing unless a panic happens, and then a stock load resumes it.
+- `set_coach_hold`: the epoch is read a few microseconds later; `warm_if_owed` on a stock model
+  returns before reading it.
+- Settle: a renamed part keeps its time, so a stock download stopped between its renames
+  settles exactly as before.
+
+## Mutant check (the tests against the old code)
+`coach-c3d3i-mutant`: the tests-only commit 3cf4b008 extracted to `/tmp/coach-c3d3i/old` and run
+there (`/tmp/coach-c3d3i/mutant.sh`). Result: PENDING.
+
+## Gates (DGX queue)
+- `npm run test:rust`: PENDING (`coach-c3d3i-testrust1`).
+- `coach-llm` `coach::` with the router GGUF (`/tmp/coach-c3d3i/rustllm.sh`): PENDING
+  (`coach-c3d3i-rustllm1`, `-rustllm2`).
+- tsc: not needed (no TypeScript changed).

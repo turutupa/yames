@@ -4591,7 +4591,10 @@ mod brain_store_tests {
         put(&dir.join("model.bin"), b"abc");
         put(&dir.join(BRAIN_MARKER), br#"{"family":"legacy","tier":"standard","bytes":99}"#);
         let part = part_path_for(&dir.join("model.bin"), STD_URL);
-        let rec = brain_marker_json(STD_URL, "standard", 3, Some(ABC_SHA256), None);
+        // As `finish_brain_part` writes it: the part's time, which the
+        // rename to model.bin kept (c3d3g review, L2).
+        let stamp = modified_stamp(&dir.join("model.bin"));
+        let rec = brain_marker_json(STD_URL, "standard", 3, Some(ABC_SHA256), stamp.as_deref());
         put(&verified_marker_path(&part), rec.to_string().as_bytes());
         assert_eq!(read_brain_family(&dir), None, "the old marker is not believed");
         adopt_legacy_brain(&brain).unwrap();
