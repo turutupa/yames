@@ -65,6 +65,8 @@ export const ADVICE_IDS = [
   "fretting.stretches",
   "fretting.lightHands",
   "fretting.shifts",
+  // adv12: the triage entry, reached only through the symptom route (`lookup.ts`, `SYMPTOM_ROUTE`), never ranked.
+  "fretting.handsOrInstrument",
   // Technique
   "technique.legato",
   "technique.bends",

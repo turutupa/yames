@@ -63,6 +63,8 @@ const EN_ONLY_IDS: readonly string[] = [
   "reading.theory",
   "bass.ghostNotes",
   "bass.slap",
+  // adv12: the triage entry (English only; never ranked, reached only through the symptom route).
+  "fretting.handsOrInstrument",
 ];
 const LOCALE_IDS = (entries: Record<string, unknown>): string[] =>
   IDS.filter((id) => !EN_ONLY_IDS.includes(id) || id in entries);

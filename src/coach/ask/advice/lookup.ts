@@ -250,7 +250,8 @@ export function buildAdviceIndex(
   const entriesWith = new Map<string, number>();
   for (const id of ADVICE_IDS) {
     const text = file.entries[id];
-    if (!text) continue;
+    // adv12: the triage entry is never ranked: a question reaches it only through the symptom route.
+    if (!text || id === TRIAGE_ID) continue;
     const words: string[] = [];
     const asks = text.asks.map((a) => adviceTokens(a, lng, true, fold));
     const askTerms = new Set(asks.flat());
@@ -597,6 +598,13 @@ const NOT_ADVICE: readonly { test(s: string): boolean }[] = [
   // subject, so "my fingers lift too far from the fretboard" stays a fretting question).
   /\bstrings? (are |is |sit |sits |seem |seems |feel |feels |look |looks )?(\w+ )?(too |very |really |so |quite |way )?(high|far|low) (up )?(off|above|from|over) the (fretboard|fingerboard|frets?|neck)\b/,
   /\bstrings? (are |is |sit |sits |seem |seems |feel |feels )(\w+ )?(too|very|really|so|way) (high|low)$/,
+];
+/**
+ * adv12: the guards that read a SOUND (a buzz, a dead or choked note, strings gone dead) or ask whether the
+ * instrument is at fault. Under `SYMPTOM_ROUTE = "triage"` a symptom question (`isSymptomQuestion`) leaves
+ * for the triage entry before these run; with the route "off" they refuse it as they did before adv12.
+ */
+const SET_UP_FAULTS: readonly { test(s: string): boolean }[] = [
   // A buzz at a named fret, everywhere, or on the open strings: the frets or the set-up, not the fingers.
   // adv11: the sound at a named fret or a region of the neck is the whole `FAULT_SOUND` ("a dead note on
   // the 7th fret"); on the open strings it stays a buzz (open strings that do not ring in a chord are the chord's entry).
@@ -615,14 +623,19 @@ const NOT_ADVICE: readonly { test(s: string): boolean }[] = [
   // "Is it the neck / the guitar": a question about the instrument's fault.
   /\b(is|could) (it|that|this) (be )?(the|my) (neck|guitar|bass|instrument|frets?|fretboard|bridge|nut|pickups?)\b/,
   /\b(is|could) (the|my) (neck|guitar|bass|frets?|fretboard) (be )?(the problem|the cause|broken|warped|bent|bowed|twisted|faulty|at fault|to blame|damaged)\b|\b(warped|bowed|twisted|bent) neck\b/,
+  // Strings that feel or sound dead, old or stiff (adv8; review adv11 finding 5): moved here by adv12, a sound.
+  /\bstrings? (feel|feels|are|is|seem|seems|got|get|gets|getting) (\w+ )?(too |so |really |very |a bit |quite )?(stiff|tight|slack|loose|floppy|dead|rusty|old)\b/,
+  /^(?!.*\b(chords?|shapes?|barre\w*|fingers?|hands?|strum\w*|fret|fretting)\b).*\bstrings? (sound|sounds|sounding|went|go|goes|gone|have gone) (\w+ )?(really |so |very |completely |totally )?(dead|dull|lifeless|old)\b/,
+];
+/** The rest of the kinds no entry answers (adv4 on): strings as gear, the body, gear, the player's numbers, commands, theory. */
+const NOT_ADVICE_MORE: readonly { test(s: string): boolean }[] = [
   // adv8 (review adv7 finding 2): strings as gear. "Swap" and "switch" too (the fold makes them
   // "change"); a string type or weight wherever it is named; string tension; strings that feel stiff.
   /\b(swap|swapping|switch|switching) (out )?(my|the|all|all the|all my) strings\b|\b(swap|swapping|switch|switching|change|changing|go|going|move|moving) (over )?to (\w+ ){0,2}strings\b(?<!\b(the|higher|lower|high|low|top|bottom|other|next|thicker|thinner) strings)/,
   /(?<!\bthe )\b(lighter|heavier|light gauge|heavy gauge|flat ?wound|round ?wound|nickel|nylon|steel|coated|elixir)( gauge)? strings\b|\bstring (tension|brand|type|material)\b|\btension (of|on) (the |my )?strings\b/,
-  /\bstrings? (feel|feels|are|is|seem|seems|got|get|gets|getting) (\w+ )?(too |so |really |very |a bit |quite )?(stiff|tight|slack|loose|floppy|dead|rusty|old)\b/,
-  // Review adv11 finding 5: "my strings sound dead after a week", "my strings went dead" (old strings); not with a
-  // chord or the hands in the question ("some strings go dead when i strum a chord" is the chord's entry).
-  /^(?!.*\b(chords?|shapes?|barre\w*|fingers?|hands?|strum\w*|fret|fretting)\b).*\bstrings? (sound|sounds|sounding|went|go|goes|gone|have gone) (\w+ )?(really |so |very |completely |totally )?(dead|dull|lifeless|old)\b/,
+  // The strings that feel or sound dead or old: in `SET_UP_FAULTS` since adv12. Review adv11 finding 5: "my strings
+  // sound dead after a week", "my strings went dead" (old strings); not with a chord or the hands in the question
+  // ("some strings go dead when i strum a chord" is the chord's entry).
   // adv7 (en-4, now a development set): a broken string is repair ("my high e string just snapped").
   /\b(strings?) (\w+ )?(just )?(snapped|broke|busted)\b|\b(snapped|broke|broken|busted) (a |my |the )?(\w+ )?strings?\b/,
   // adv9c (review adv9a G, en-8's "my high e string keeps snapping at the bridge"): a string that
@@ -683,7 +696,114 @@ const NOT_ADVICE: readonly { test(s: string): boolean }[] = [
 
 export function notAdvice(text: string): boolean {
   const s = normalizeQuestion(text).replace(/\?/g, "").trim();
-  return NOT_ADVICE.some((re) => re.test(s));
+  return NOT_ADVICE.some((re) => re.test(s)) || SET_UP_FAULTS.some((re) => re.test(s)) || NOT_ADVICE_MORE.some((re) => re.test(s));
+}
+
+// ---------------------------------------------------------------------------
+// adv12: the symptom route
+// ---------------------------------------------------------------------------
+
+/**
+ * The triage entry: whether a buzz or a dead note is the hands or the instrument. Never ranked
+ * (`buildAdviceIndex` leaves it out); shown only for a symptom question, under `SYMPTOM_ROUTE`.
+ */
+export const TRIAGE_ID: AdviceId = "fretting.handsOrInstrument";
+
+/**
+ * adv12 (the orchestrator's design, after en-10, en-11 and en-12 each found a new wording of a symptom
+ * answered as if it were surely the hands): a question that reports an unwanted sound gets the triage
+ * entry and nothing else, never a pressing / placement / muting entry. "off" restores adv11's lookup
+ * exactly (the fault classes refuse what they refused; a test holds every development set to it).
+ */
+export type SymptomRoute = "triage" | "off";
+export const SYMPTOM_ROUTE: SymptomRoute = "triage";
+let routeOverride: SymptomRoute | null = null;
+/** Tests and the eval only: a route other than `SYMPTOM_ROUTE` (null: the constant). */
+export function __setSymptomRouteForTests(route: SymptomRoute | null): void {
+  routeOverride = route;
+}
+export function symptomRoute(): SymptomRoute {
+  return routeOverride ?? SYMPTOM_ROUTE;
+}
+
+/**
+ * The sound: recall first. A symptom word anywhere makes it a symptom question, with or without a
+ * place, a string, a fret or a remedy tried. Words that describe a body or a mood as well as a sound
+ * ("weak", "thin", "dull", "choke", "dies") count only as a sound: after "sounds" / "comes out", before
+ * "note" / "sound" / "tone", or with a note, string or chord as what dies or chokes.
+ */
+const SYMPTOM_SOUND = new RegExp(
+  [
+    "\\bbuzz\\w*",
+    "\\brattl(e|es|ing|y)\\b",
+    "\\bdead (notes?|spots?|frets?|sounds?|sounding|strings?|zones?|tone)\\b",
+    "\\bdeaden(s|ed|ing)?\\b",
+    "\\b(is|are|was|were|goes|go|going|went|gone|turns?|turned|gets?|got|getting|sounds?|sounding|comes? out|came out|coming out)( \\w+){0,2}? (dead|lifeless|choked|muted|muffled|muddy|tinny)\\b",
+    "\\b(sounds?|sounding|comes? out|came out|coming out)( \\w+){0,2}? (dull|thin|weak|plinky|thuddy|clunky|buzzy|nasal|boxy|papery)\\b",
+    "\\b(dull|thin|weak|muddy|tinny|lifeless|choked|muffled|plinky|thuddy|clunky|fizzy) (notes?|sounds?|tone)\\b",
+    "(?<!\\bpalm )\\bmuted\\b",
+    "\\bmuffl\\w*",
+    "\\bmuddy\\b",
+    "\\btinny\\b|\\blifeless\\b",
+    "\\b(notes?|strings?|chords?|bends?|sound|sounds)( \\w+){0,3}? chok(e|es|ed|ing)\\b",
+    "\\bthud\\w*|\\bplink\\w*|\\bplunk\\w*|\\bclunk\\w*|\\bclank\\w*|\\bsitar\\w*|\\bfizz\\w*",
+    "\\b(notes?|strings?|sound|sustain|it|chords?|bends?|[a-g])( \\w+){0,4}? (die|dies|died|dying|fades?|faded|fading|decays?|cuts? out|cutting out|cuts? off|stops? ringing|stopped ringing|drops? off|dropped off|disappears?)\\b",
+    "\\b(die|dies|died|dying|fizzles?|fizzled) (out|off|away)\\b",
+    "\\b(fret|frets|fretted|fretting|choke|chokes|choked|choking) out\\b",
+    "\\b(does|do|did|will|would|can|is|are|was|were) not (\\w+ )?(ring|rings|ringing|sustain|sustains|sustaining)\\b",
+    "\\bnot ringing\\b|\\bnever rings?\\b|\\bno ring\\b",
+    "\\b(no|little|short|poor|weak|bad|zero|hardly any|not much|not enough|lack of|lacks?|lacking|lost|losing) (\\w+ )?sustain\\b",
+    "\\bsustain (is|was|seems|feels)( \\w+){0,2}? (short|poor|weak|bad|gone|lacking|terrible|awful|low)\\b",
+    "\\b(notes?|strings?|frets?)( \\w+){0,3}? (sounds?|sounding) (\\w+ )?(bad|wrong|off|terrible|awful|horrible|ugly|weird|funny|strange|odd|harsh|scratchy|nasty)\\b",
+  ].join("|"),
+);
+/**
+ * Exception (i), intent: the player wants the sound ("how do i palm mute", "how do i play dead notes",
+ * "how do i get a muted sound", "how do i stop the strings i am not playing from buzzing", "how do i
+ * make a note fade"). These reach the ranking as before.
+ */
+const SYMPTOM_INTENT = new RegExp(
+  [
+    "\\bpalm mut\\w*",
+    "\\b(how|want|wanna|learn\\w*|teach|ways?|tips?|technique)\\b.*\\b(play|do|get|make|add|use|practi[cs]e|produce|create|achieve|perform)(?! rid)( \\w+){0,3} (dead|ghost|muted|percussive|choked|muffled|thud\\w*|chunky|chuggy|chucked)\\b",
+    // Muting as the thing to learn ("how do i mute strings on bass so it does not ring on"), and too much ring.
+    "\\b(how|want|wanna|learn\\w*|teach|ways?|tips?)\\b.*\\b(mute|muting|damp|damping|dampen\\w*|silence|silencing)\\b",
+    "\\bring(s|ing)? (in ?to|over|on top of) (each other|one another|the next)\\b|\\bkeeps? ringing\\b|\\bkept ringing\\b",
+    // A technique's own weakness is the technique's ("hammer ons and pull offs sound weak", "my slap and pop sounds weak").
+    "\\b(hammer\\w*|pull ?offs?|slap\\w*|pop|pops|popping|legato|tapping|taps?)( \\w+){0,3} (sounds?|sounding|are|is|comes? out|came out) (\\w+ )?(weak|thin|quiet|soft)\\b",
+    "\\bwhat (is|are|s) (a |an )?(dead|ghost|muted|percussive) (notes?|strums?)\\b",
+    "\\b(strings?|notes?) (that )?(i am|i m|im) not (playing|using|fretting|picking)\\b|\\b(unplayed|unused|other|idle|extra|unwanted) strings?\\b|\\bstrings? i (do not|dont) want\\b",
+    "\\b(make|let|have) (the |my |a |each )?(notes?|strings?|chords?|it|them|sound) (\\w+ ){0,2}(fade|die|decay|stop|cut off)\\b",
+  ].join("|"),
+);
+/** Exception (iii), a pitch symptom: left to the existing guards (the triage answer says nothing about pitch). */
+const PITCH_WORDS = /\b(sharp|flat|out of tune|in tune|pitch\w*|detun\w*|off key)\b/;
+
+/**
+ * adv12: whether `normalized` (`normalizeQuestion`'s text) reports an unwanted SOUND of a fretted or open
+ * note, string or chord: a buzz, a rattle, a dead / choked / muted / muffled / dull / thin / tinny / weak /
+ * muddy note, a note that dies, cuts out, frets out, will not ring or has little sustain, a thud, a plink,
+ * a sitar sound, a note or string that sounds bad, wrong or off. Not when the player wants the sound
+ * (`SYMPTOM_INTENT`) and not a pitch symptom (`PITCH_WORDS`).
+ */
+export function isSymptomQuestion(normalized: string): boolean {
+  return SYMPTOM_SOUND.test(normalized) && !SYMPTOM_INTENT.test(normalized) && !PITCH_WORDS.test(normalized);
+}
+
+/**
+ * What the lookup does with a question, in the order the guards run: "refuse" (tuning, pain, a card's
+ * question, a tuning symptom, set-up and repair words, gear, the body, the player's numbers, a command, a
+ * theory fact: these run FIRST and stay), then "triage" (a symptom question, under the route "triage"),
+ * then "refuse" again for the set-up fault classes (`SET_UP_FAULTS`, which a symptom question no longer
+ * reaches under "triage"), else "rank".
+ */
+export type AdviceRoute = "refuse" | "triage" | "rank";
+export function adviceRoute(text: string, route: SymptomRoute = symptomRoute()): AdviceRoute {
+  if (asksAboutTuning(text) || asksAboutPain(text) || matchCard(text) !== null || tuningSymptom(text)) return "refuse";
+  const s = normalizeQuestion(text).replace(/\?/g, "").trim();
+  if (NOT_ADVICE.some((re) => re.test(s)) || NOT_ADVICE_MORE.some((re) => re.test(s))) return "refuse";
+  if (route === "triage" && isSymptomQuestion(s)) return "triage";
+  return SET_UP_FAULTS.some((re) => re.test(s)) ? "refuse" : "rank";
 }
 
 /** What Ask shows for an authored entry: its id, its title (the card's heading) and its words. */
@@ -701,7 +821,15 @@ export function adviceFor(text: string, lng: string): AdviceAnswer | null {
   if (!lang) return null;
   const file = adviceLoaded(lang);
   if (!file) return null;
-  if (adviceRefuses(text)) return null;
+  const route = adviceRoute(text);
+  if (route === "refuse") return null;
+  if (route === "triage") {
+    // adv12: no floor, no gate, no ranking: a symptom question gets the triage entry or nothing.
+    const triage = file.entries[TRIAGE_ID];
+    if (!triage || typeof triage.answer !== "string" || triage.answer.trim() === "") return null;
+    const t = typeof triage.title === "string" && triage.title.trim() !== "" ? triage.title.trim() : undefined;
+    return t ? { id: TRIAGE_ID, answer: triage.answer, title: t } : { id: TRIAGE_ID, answer: triage.answer };
+  }
   const hit = rankAdvice(text, indexFor(file, lang))[0];
   if (!hit || !passesGate(hit)) return null;
   const entry = file.entries[hit.id];

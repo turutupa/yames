@@ -20,7 +20,8 @@ import {
   type AdviceId,
 } from "./advice";
 import en from "./text/en.json";
-import { adviceRefuses } from "./lookup";
+import { adviceRefuses, adviceRoute, isSymptomQuestion, TRIAGE_ID } from "./lookup";
+import { normalizeQuestion } from "../match";
 import fixturesTune from "./fixtures/en.json";
 import fixturesTest from "./fixtures/en-2.json";
 
@@ -112,9 +113,12 @@ describe("each English entry's shape", () => {
       }
       expect(new Set(asks).size).toBe(asks.length);
       expect(typeof answer).toBe("string");
-      expect(words(answer), `${id}: ${words(answer)} words`).toBeLessThanOrEqual(60);
+      // adv12: the triage entry says how to tell the hands from the instrument and what to try: 90 to 130 words.
+      const triage = id === TRIAGE_ID;
+      expect(words(answer), `${id}: ${words(answer)} words`).toBeLessThanOrEqual(triage ? 130 : 60);
+      if (triage) expect(words(answer), `${id}: ${words(answer)} words`).toBeGreaterThanOrEqual(90);
       expect(sentences(answer), id).toBeGreaterThanOrEqual(2);
-      expect(sentences(answer), id).toBeLessThanOrEqual(4);
+      expect(sentences(answer), id).toBeLessThanOrEqual(triage ? 6 : 4);
       expect(answer, "ends as a sentence").toMatch(/[.]$/);
       expect(answer, "no digits: nothing reads as a measurement").not.toMatch(/\p{N}/u);
     });
@@ -153,8 +157,16 @@ describe("each English entry's shape", () => {
 
   it("no ask reads as a question no entry may answer (adviceRefuses: tuning, pain, a card's question, set-up, gear, the player's numbers, a command, a theory fact)", () => {
     // adv8: nor does a title.
-    const refused = ADVICE_IDS.flatMap((id) => [...ENTRIES[id].asks, ENTRIES[id].title ?? ""].filter((a) => a && adviceRefuses(a)).map((a) => `${id}: ${a}`));
+    // adv12: not the triage entry, which is never ranked; its asks are symptom questions (the test below).
+    const refused = ADVICE_IDS.filter((id) => id !== TRIAGE_ID).flatMap((id) => [...ENTRIES[id].asks, ENTRIES[id].title ?? ""].filter((a) => a && adviceRefuses(a)).map((a) => `${id}: ${a}`));
     expect(refused).toEqual([]);
+  });
+
+  it("adv12: the triage entry's asks are symptom questions, and the route sends each of them to it", () => {
+    for (const ask of ENTRIES[TRIAGE_ID].asks) {
+      expect(isSymptomQuestion(normalizeQuestion(ask)), ask).toBe(true);
+      expect(adviceRoute(ask, "triage"), ask).toBe("triage");
+    }
   });
 
   it("no two entries share an ask", () => {
