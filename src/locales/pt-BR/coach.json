@@ -100,11 +100,12 @@
     },
     "router": {
       "name": "Ajudante Perguntar",
-      "what": "Só ajuda o Perguntar a escolher a resposta certa para o que você digita. Não escreve nada: dicas e notas continuam feitas por regras.",
+      "what": "Só ajuda o Perguntar a escolher uma resposta para o que você digita. Não escreve nada: dicas e notas continuam feitas por regras.",
       "langs": "Funciona com pedidos em {{langs}}.",
       "langsNotHere": "Funciona com pedidos só em {{langs}}, não no idioma em que este app está, por isso não é oferecido aqui.",
       "langsNotHereChosen": "Funciona com pedidos só em {{langs}}. No idioma em que este app está, o Perguntar funciona com as próprias regras.",
-      "removeFailed": "Não foi possível remover o Ajudante Perguntar."
+      "removeFailed": "Não foi possível remover o Ajudante Perguntar.",
+      "busy": "O Ajudante Perguntar está sendo baixado. Um download por vez: o que você quer fazer começa quando esse terminar."
     },
     "why": {
       "phone": "Indisponível neste dispositivo",

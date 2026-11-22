@@ -80,6 +80,8 @@
       "statusActive": "教練模型執行中 — {{model}}，{{backend}}",
       "statusRouterActive": "提問助手已載入 — {{model}}，{{backend}}",
       "statusRouterLoading": "正在載入提問助手 — 提示、筆記和報告仍由規則產生",
+      "statusRouterChosen": "已選擇提問助手，尚未載入 — 提示、筆記和報告仍由規則產生",
+      "statusNoCoachModel": "未下載教練模型 — 教練使用簡短的文字提示。提問助手已在磁碟上，但未選擇",
       "tiersRouter": "只協助「提問」選出答案 · 提示、筆記和報告：規則產生",
       "tiersAllModel": "提示與報告皆使用 AI",
       "tiersTipsTemplate": "提示：即時範本 · 報告：AI",

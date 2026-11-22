@@ -80,6 +80,8 @@
       "statusActive": "Model trenera działa — {{model}} na {{backend}}",
       "statusRouterActive": "Pomocnik Zapytaj wczytany — {{model}} na {{backend}}",
       "statusRouterLoading": "Wczytywanie pomocnika Zapytaj — wskazówki, notatki i raporty nadal powstają z reguł",
+      "statusRouterChosen": "Pomocnik Zapytaj wybrany, nie wczytany — wskazówki, notatki i raporty nadal powstają z reguł",
+      "statusNoCoachModel": "Nie pobrano modelu trenera — trener używa krótkich pisanych wskazówek. Pomocnik Zapytaj jest na dysku, niewybrany",
       "tiersRouter": "Pomaga tylko Zapytaj wybrać odpowiedź · Wskazówki, notatki i raporty: z reguł",
       "tiersAllModel": "Wskazówki i raporty korzystają z AI",
       "tiersTipsTemplate": "Wskazówki: natychmiastowe szablony · Raporty: AI",

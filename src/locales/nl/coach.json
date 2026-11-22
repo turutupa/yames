@@ -100,11 +100,12 @@
     },
     "router": {
       "name": "Vraag-helper",
-      "what": "Helpt Vraag alleen het juiste antwoord te kiezen voor wat je typt. Het schrijft niets: tips en notities blijven door regels gemaakt.",
+      "what": "Helpt Vraag alleen een antwoord te kiezen voor wat je typt. Het schrijft niets: tips en notities blijven door regels gemaakt.",
       "langs": "Werkt met verzoeken in {{langs}}.",
       "langsNotHere": "Werkt alleen met verzoeken in {{langs}}, niet in de taal waarop deze app staat, dus wordt het hier niet aangeboden.",
       "langsNotHereChosen": "Werkt alleen met verzoeken in {{langs}}. In de taal waarop deze app staat, werkt Vraag met zijn eigen regels.",
-      "removeFailed": "De Vraag-helper kon niet worden verwijderd."
+      "removeFailed": "De Vraag-helper kon niet worden verwijderd.",
+      "busy": "De Vraag-helper wordt gedownload. Eén download tegelijk: deze kan starten zodra die klaar is."
     },
     "why": {
       "phone": "Niet op dit apparaat",

@@ -100,11 +100,12 @@
     },
     "router": {
       "name": "Sor yardımcısı",
-      "what": "Yalnızca Sor'un yazdığın istek için doğru yanıtı seçmesine yardım eder. Hiçbir şey yazmaz: ipuçları ve notlar yine kurallarla üretilir.",
+      "what": "Yalnızca Sor'un yazdığın istek için bir yanıt seçmesine yardım eder. Hiçbir şey yazmaz: ipuçları ve notlar yine kurallarla üretilir.",
       "langs": "Şu dillerdeki isteklerle çalışır: {{langs}}.",
       "langsNotHere": "Yalnızca şu dillerdeki isteklerle çalışır: {{langs}}. Uygulamanın ayarlandığı dilde çalışmadığı için burada sunulmaz.",
       "langsNotHereChosen": "Yalnızca şu dillerdeki isteklerle çalışır: {{langs}}. Uygulamanın ayarlandığı dilde Sor kendi kurallarıyla çalışır.",
-      "removeFailed": "Sor yardımcısı kaldırılamadı."
+      "removeFailed": "Sor yardımcısı kaldırılamadı.",
+      "busy": "Sor yardımcısı indiriliyor. Aynı anda tek indirme olur: bu, o bitince başlayabilir."
     },
     "why": {
       "phone": "Bu cihazda yok",

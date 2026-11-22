@@ -80,6 +80,8 @@
       "statusActive": "Modelo del coach en marcha — {{model}} en {{backend}}",
       "statusRouterActive": "Ayudante de Preguntar cargado — {{model}} en {{backend}}",
       "statusRouterLoading": "Cargando el Ayudante de Preguntar — los consejos, las notas y los informes siguen saliendo de las reglas",
+      "statusRouterChosen": "Ayudante de Preguntar elegido, sin cargar — los consejos, las notas y los informes siguen saliendo de las reglas",
+      "statusNoCoachModel": "Ningún modelo de coach descargado — el coach usa consejos escritos breves. El Ayudante de Preguntar está en el disco, sin elegir",
       "tiersRouter": "Solo ayuda a Preguntar a elegir una respuesta · Consejos, notas e informes: salen de las reglas",
       "tiersAllModel": "Los consejos y los informes usan ambos la IA",
       "tiersTipsTemplate": "Consejos: plantillas instantáneas · Informes: IA",

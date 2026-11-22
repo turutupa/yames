@@ -80,6 +80,8 @@
       "statusActive": "Koç modeli çalışıyor — {{backend}} üzerinde {{model}}",
       "statusRouterActive": "Sor yardımcısı yüklendi — {{backend}} üzerinde {{model}}",
       "statusRouterLoading": "Sor yardımcısı yükleniyor — ipuçları, notlar ve raporlar yine kurallarla üretilir",
+      "statusRouterChosen": "Sor yardımcısı seçildi, belleğe yüklenmedi — ipuçları, notlar ve raporlar yine kurallarla üretilir",
+      "statusNoCoachModel": "Koç modeli indirilmedi — koç kısa yazılı ipuçları kullanıyor. Sor yardımcısı diskte, seçilmedi",
       "tiersRouter": "Yalnızca Sor'un yanıt seçmesine yardım eder · İpuçları, notlar ve raporlar: kurallarla üretilir",
       "tiersAllModel": "İpuçları ve raporlar yapay zekâyı kullanır",
       "tiersTipsTemplate": "İpuçları: anında şablonlar · Raporlar: yapay zekâ",

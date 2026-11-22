@@ -1,0 +1,39 @@
+# c3d3j: the router branch's UI findings (session 12, 2026-11-22)
+
+Branch `coach-c3d3j` from `coach-c3d3b` ba844500. No Rust. `ROUTER_OFFERED` false throughout.
+Findings from `/tmp/coach-orch/s11/c3d3g-review.md`.
+
+## Done
+
+- **M1** (a stock download pressed in the wizard / confirm dialog while the Ask helper downloads was
+  dropped silently). Chosen: disable with the reason, plus a said refusal as the safety net.
+  - Wizard (`CoachStep.tsx`, `WizardCoachEnv.routerDownloading?`, passed by `MainWindow.tsx`):
+    Standard / Studio cards that would need a download are disabled and read "The Ask helper is
+    downloading. One download at a time: this one can start when it finishes."; Next is disabled
+    while such a tier is staged (nothing set, nothing started); Off and Skip go on; a tier
+    complete on disk stays offered.
+  - Confirm dialog (`CoachDownloadConfirmDialog`, reads the loader's snapshot): Download disabled,
+    the same sentence under the cards; "Use" stays.
+  - Hook (`useCoachDownload.handleStartDownload`): a refused press closes the dialog
+    (`setPendingDownloadTier(null)`) and sets `downloadRefused`; `MainWindow` shows the bottom bar
+    with the sentence as it is (`DownloadErrorBar` `message` prop, not "Download failed: ..."),
+    cleared on dismiss, on any started download and when the router's download ends.
+- **L3**: `withRouterState` maps "No model downloaded" to `statusRouterChosen` ("Ask helper chosen,
+  not loaded — tips, notes and reports stay rule-made") when the helper is chosen and on disk, and to
+  `statusNoCoachModel` ("No coach model downloaded — the coach uses short written tips. The Ask helper
+  is on disk, not chosen") when on disk and not chosen. `withRouterTiers` hides the tiers line under
+  the helper's loading / chosen line. "Update" and "Download voices" read "Downloading…" only for a
+  stock download (`stockDownloading`), with the busy sentence as their `title` during the helper's.
+  The capabilities refetch also follows `model.router?.state` (with the router chosen `model.state`
+  stays "off").
+- **L4**: `coachModel.router.what` "pick an answer", fifteen locales; the two router-row assertions.
+- **L1**: `coachLoader` keeps a router generation floor (`routerDownloadEventCurrent`), raised on
+  every router Download press and to the number Rust returns; the hook drops router events below it.
+- Strings: 3 new keys + 1 changed, fourteen locales by sonnet translators, each language second-read
+  by a sonnet reader given only the English and the translation; their fixes applied
+  (`/tmp/coach-c3d3j/i18n-brief.md`, `reader-brief.md`, `fixes.md`). fr's `what` keeps its existing
+  elliptical "Aide seulement Demander à…" (mirrors the English "Only helps Ask…"; pre-existing).
+
+## Gates
+
+See the final section (filled as they run).

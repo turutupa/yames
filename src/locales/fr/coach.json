@@ -100,11 +100,12 @@
     },
     "router": {
       "name": "Aide pour Demander",
-      "what": "Aide seulement Demander à choisir la bonne réponse à ce que tu tapes. Il n'écrit rien : les conseils et les notes restent faits par les règles de l'app.",
+      "what": "Aide seulement Demander à choisir une réponse à ce que tu tapes. Il n'écrit rien : les conseils et les notes restent faits par les règles de l'app.",
       "langs": "Fonctionne avec les demandes en {{langs}}.",
       "langsNotHere": "Fonctionne avec les demandes en {{langs}} seulement, pas dans la langue de l'app, donc il n'est pas proposé ici.",
       "langsNotHereChosen": "Fonctionne avec les demandes en {{langs}} seulement. Dans la langue de l'app, Demander fonctionne avec ses propres règles.",
-      "removeFailed": "Impossible de retirer l'Aide pour Demander."
+      "removeFailed": "Impossible de retirer l'Aide pour Demander.",
+      "busy": "L'Aide pour Demander est en cours de téléchargement. Un seul téléchargement à la fois : celui-ci pourra démarrer quand l'autre sera terminé."
     },
     "why": {
       "phone": "Indisponible sur cet appareil",

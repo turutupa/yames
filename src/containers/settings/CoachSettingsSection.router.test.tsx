@@ -43,7 +43,7 @@ function router(state: string, over: Partial<NonNullable<typeof feed.router>> = 
   return { chosen: true, state, download: null, status: { sizeBytes: BYTES }, ...over };
 }
 
-function renderSection() {
+function renderSection(over: Partial<Parameters<typeof CoachSettingsSection>[0]> = {}) {
   return render(
     <CoachSettingsSection
       coachBrainTier="off"
@@ -70,6 +70,7 @@ function renderSection() {
       setJamCues={vi.fn()}
       onStartDownload={vi.fn()}
       onRequestDownload={vi.fn()}
+      {...over}
     />,
   );
 }
@@ -157,5 +158,83 @@ describe("Settings → Coach, the status lines with the router (M3)", () => {
     expect(text).toContain("It only helps Ask pick an answer · Tips, notes and reports: rule-made");
     expect(text).not.toContain("Coach model running");
     expect(text).not.toContain("Reports: AI");
+  });
+
+  // Review c3d3g L3.
+  const settle = async () => {
+    await act(async () => {
+      for (let i = 0; i < 3; i++) await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+  };
+  const notResident = () => ({
+    llmCompiled: true, modelResident: false, loading: false, backend: "vulkan", modelName: null, loadError: null,
+    brainDownloaded: false, tipsUseModel: false, rephraseP50Ms: null,
+  });
+
+  it("chosen and on disk with no coach model: never 'No model downloaded'", async () => {
+    setInvokeResponse("get_coach_capabilities", notResident);
+    feed.router = router("waiting");
+    renderSection();
+    await settle();
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("Ask helper chosen, not loaded — tips, notes and reports stay rule-made");
+    expect(text).not.toContain("No model downloaded");
+  });
+
+  it("on disk and not chosen with no coach model: says the helper is there", async () => {
+    setInvokeResponse("get_coach_capabilities", notResident);
+    feed.router = router("onDisk", { chosen: false });
+    renderSection();
+    await settle();
+    expect(document.body.textContent).toContain("No coach model downloaded — the coach uses short written tips. The Ask helper is on disk, not chosen");
+  });
+
+  it("not offered: today's 'No model downloaded'", async () => {
+    setInvokeResponse("get_coach_capabilities", notResident);
+    renderSection();
+    await settle();
+    expect(document.body.textContent).toContain("No model downloaded — the coach uses short written tips");
+  });
+
+  it("loading the helper while a stock model is still resident: no 'Tips and reports both use the AI' under it", async () => {
+    setInvokeResponse("get_coach_capabilities", () => ({
+      ...notResident(), modelResident: true, modelName: "Qwen3 4B", brainDownloaded: true, tipsUseModel: true, modelRole: "stock",
+    }));
+    feed.router = router("loading");
+    renderSection();
+    await settle();
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("Loading the Ask helper — tips, notes and reports stay rule-made");
+    expect(text).not.toContain("Tips and reports both use the AI");
+  });
+
+  it("during the helper's download, Update and Download voices wait with their own words, not 'Downloading…'", async () => {
+    setInvokeResponse("get_coach_capabilities", notResident);
+    feed.router = router("notDownloaded", { chosen: false, download: { phase: "running" } });
+    renderSection({
+      modelDownloading: true,
+      brainUpdateAvailable: true,
+      modelStatus: { ...NOTHING, brainReady: true, brainTier: "standard", voiceReady: false },
+    });
+    await settle();
+    const update = screen.getByRole("button", { name: "Update" });
+    const voices = screen.getByRole("button", { name: /Download voices/ });
+    for (const b of [update, voices]) {
+      expect(b).toBeDisabled();
+      expect(b.getAttribute("title")).toBe("The Ask helper is downloading. One download at a time: this one can start when it finishes.");
+    }
+    expect(document.body.textContent).not.toContain("Downloading…");
+  });
+
+  it("during a stock download they read 'Downloading…', as today", async () => {
+    setInvokeResponse("get_coach_capabilities", notResident);
+    renderSection({
+      modelDownloading: true,
+      brainUpdateAvailable: true,
+      modelStatus: { ...NOTHING, brainReady: true, brainTier: "standard", voiceReady: false },
+    });
+    await settle();
+    expect(screen.getAllByRole("button", { name: /Downloading…/ })).toHaveLength(2);
+    expect(document.body.querySelector("[title^='The Ask helper is downloading']")).toBeNull();
   });
 });

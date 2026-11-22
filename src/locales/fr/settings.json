@@ -80,6 +80,8 @@
       "statusActive": "Modèle du coach actif — {{model}} sur {{backend}}",
       "statusRouterActive": "Aide pour Demander chargée — {{model}} sur {{backend}}",
       "statusRouterLoading": "Chargement de l'Aide pour Demander — conseils, notes et rapports restent faits par les règles",
+      "statusRouterChosen": "Aide pour Demander choisie, non chargée — conseils, notes et rapports restent faits par les règles",
+      "statusNoCoachModel": "Aucun modèle de coach téléchargé — le coach utilise de courts conseils écrits. L'Aide pour Demander est sur le disque, non choisie",
       "tiersRouter": "Aide seulement Demander à choisir une réponse · Conseils, notes et rapports : faits par les règles",
       "tiersAllModel": "Les conseils et les rapports utilisent tous deux l'IA",
       "tiersTipsTemplate": "Conseils : modèles instantanés · Rapports : IA",

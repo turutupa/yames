@@ -80,6 +80,8 @@
       "statusActive": "コーチのモデル稼働中 — {{model}}（{{backend}}）",
       "statusRouterActive": "「聞く」ヘルパーを読み込み済み — {{model}}（{{backend}}）",
       "statusRouterLoading": "「聞く」ヘルパーを読み込み中 — ヒント、ノート、レポートはルールで作られます",
+      "statusRouterChosen": "「聞く」ヘルパーを選択済み（未読み込み） — ヒント、ノート、レポートはルールで作られます",
+      "statusNoCoachModel": "コーチのモデルは未ダウンロードです — コーチは短い文章のヒントを使います。「聞く」ヘルパーはディスクにありますが、選択されていません",
       "tiersRouter": "「聞く」で答えを選ぶ手助けだけをします · ヒント、ノート、レポート: ルール",
       "tiersAllModel": "ヒントとレポートはどちらもAIを使用します",
       "tiersTipsTemplate": "ヒント: 即時テンプレート · レポート: AI",

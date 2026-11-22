@@ -106,6 +106,61 @@ describe("useCoachDownload — the router's download (finding 1)", () => {
     expect(getCoachModelSnapshot().rows.every((r) => !r.canDownload)).toBe(true);
   });
 
+  it("a refused press is said, never dropped: the confirm dialog closes and the bar says why (review c3d3g M1)", async () => {
+    const result = await routerRunning();
+    expect(result.current.downloadRefused).toBe(false);
+    act(() => result.current.setPendingDownloadTier("standard"));
+    await act(async () => {
+      await result.current.handleStartDownload("standard");
+    });
+    expect(startsOf("brain")).toBe(0);
+    expect(result.current.pendingDownloadTier).toBeNull();
+    expect(result.current.downloadRefused).toBe(true);
+    expect(result.current.downloadError).toBeNull();
+    // The router's download stops: "wait for it" is no longer true.
+    partial = 600_000_000;
+    await act(async () => {
+      fire("model-download-complete", { success: false, cancelled: true, discarded: false, component: "router", generation: 1 });
+    });
+    expect(result.current.downloadRefused).toBe(false);
+  });
+
+  it("a stopped router transfer's late word does not put a newer one back to paused (review c3d3g L1)", async () => {
+    const result = await routerRunning();
+    // Paused: the transfer numbered 1 ends, its bytes kept.
+    partial = 600_000_000;
+    await act(async () => {
+      fire("model-download-complete", { success: false, cancelled: true, discarded: false, component: "router", generation: 1 });
+    });
+    await waitFor(() => expect(getCoachModelSnapshot().router?.canDownload).toBe(true));
+    // Resume: Rust numbers the new transfer 2.
+    await act(async () => {
+      expect(startCoachRouterDownload()).toBe(true);
+    });
+    expect(startsOf("router")).toBe(2);
+    // A late event of transfer 1 (as after a webview reload) is dropped...
+    await act(async () => {
+      fire("model-download-complete", { success: false, cancelled: true, discarded: false, component: "router", generation: 1 });
+      fire("model-download-progress", {
+        component: "router", downloadedBytes: 500_000_000, totalBytes: ROUTER_BYTES, fraction: 0.27, done: false, stage: "transfer", generation: 1,
+      });
+    });
+    expect(getCoachModelSnapshot().router?.download?.phase).toBe("running");
+    expect(getCoachModelSnapshot().router?.download?.downloadedBytes).not.toBe(500_000_000);
+    // ...and transfer 2's own events are taken.
+    await act(async () => {
+      fire("model-download-progress", {
+        component: "router", downloadedBytes: 700_000_000, totalBytes: ROUTER_BYTES, fraction: 0.38, done: false, stage: "transfer", generation: 2,
+      });
+    });
+    expect(getCoachModelSnapshot().router?.download?.downloadedBytes).toBe(700_000_000);
+    await act(async () => {
+      fire("model-download-complete", { success: true, component: "router", generation: 2 });
+    });
+    expect(getCoachModelSnapshot().router?.download?.phase).not.toBe("running");
+    expect(result.current.routerDownloading).toBe(false);
+  });
+
   it("a router transfer Rust stopped for a stock download reads paused with its bytes; the stock rows keep their Download", async () => {
     const result = await routerRunning();
     // The race the refusal cannot see: the stock start reaches Rust while
