@@ -138,6 +138,12 @@ describe("each English entry's shape", () => {
       if (/\p{N}/u.test(title)) bad.push(`${id}: a digit`);
       if (!/^\p{Lu}/u.test(title)) bad.push(`${id}: not capitalised`);
       if (/\b(you|your|yours|i|my|me|mine)\b/i.test(title)) bad.push(`${id}: speaks of the player`);
+      // adv9c (review adv9a finding 6): a "Why" heading that assumes its remedy ("Why practise slowly
+      // first", "Why a relaxed grip allows more speed") still reads as an instruction under a symptom.
+      // A "Why" names the thing that happens ("Why a string in a chord does not ring"), not a verb to
+      // follow or a remedy's benefit.
+      if (/^Why (practise|practice|play|use|keep|listen|sing|record|slow|short|a relaxed|relax)\b|^Why\b.*\b(works? best|helps?|allows?|is better|first)$/i.test(title))
+        bad.push(`${id}: a "Why" that prescribes`);
       if (HURT.test(title)) bad.push(`${id}: pain`);
       if (seen.has(title.toLowerCase())) bad.push(`${id}: a title twice`);
       seen.add(title.toLowerCase());
