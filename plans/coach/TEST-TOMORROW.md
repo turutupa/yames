@@ -22,7 +22,10 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
      help answers are found. Costs: writing and checking the entries (a few evenings); never says
      anything we did not write; no model needed.
 2. **The small "router" model next to Standard or Studio** (the router picks what to do, Studio
-   writes the words). Today only one model is loaded at a time. <ROUTER NUMBERS>
+   writes the words). Today only one model is loaded at a time. Nothing to decide yet: no
+   trained router has passed the test (numbers under "Built but switched off"). If one does,
+   you get what loading it beside Standard and beside Studio costs (memory, load time, the
+   click) before anything is switched on.
 3. Nothing else is open from the last two reports: your answers of last night settled the
    instrument question, the wizard's first step and the finisher's Remove.
 
@@ -73,7 +76,7 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
   Practice reminder asks it too." with "Undo".
 - The plan: "What's in it, and why", one row per part, each with "Swap". Press "Swap" → "Swap it
   for" with "Harder", "Something different", "Another style".
-- **NEW tonight** If you added exercises of your own to today (My exercises → add to today)
+- **NEW tonight** If you added exercises of your own to today (Paths → "My exercises" → "Add to today"; that section shows once you have made one)
   and they took the place of a review that was due: "1 review due today made room for the
   exercises you added. It stays due." Right after launch, while those exercises are still
   being built, Start waits: "The exercises you added for today are still being built. You can
@@ -129,6 +132,7 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
   → "… is today's finisher: …" with Undo.
 - **NEW tonight** On a Path's Step page type "play (an exercise's name)" → while the offer is
   open in Ask, that exercise's row on the Step page wears an amber edge; "Not now" removes it.
+  (Type a title that only one of your Paths uses; otherwise you get "Which one?" and no mark.)
 
 ### 5. Ask, with a model
 
@@ -205,7 +209,15 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
 
 - **The router** (a small trained model that would only pick Ask's action). The app can load
   it, but it is not offered: no row in the selector, no download. No trained one has passed the
-  test yet. <ROUTER NUMBERS>
+  test yet. The test: 375 requests it never saw, in fifteen languages, the app's rules first and
+  then the model; to ship it must pick the right action 90% of the time with under 2% wrong
+  actions, in each language.
+  - Standard as it is: 72.3% right, 11.3% wrong actions, 1.4 s.
+  - Studio as it is: 84.3% right, 20.8% wrong actions, 2.5 s.
+  - The router trained last night (on the prompt before the fix): 80.8% right, 2.2% wrong
+    actions, 0.2 s. Two languages pass (German, Simplified Chinese).
+  - The router trained on the fixed prompt finishes in the night; its numbers are in the last
+    line of `plans/coach/STATUS.md` if it was scored before you read this.
 - **General advice in a model's words**: off for Standard and Studio (decision 1 above). Ask
   says "I have no ready answer for that from your Takes or your Paths." instead.
 - **A model choosing Ask's action from free text**: off in every language. Typed lines are read by
@@ -226,10 +238,16 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
 - With "Remove from today", that row's minutes sit a little left of the other rows'.
 - Without a usable GPU the model is too slow for tips while you play: Settings then says "Tips:
   instant templates · Reports and chat: AI".
+- On this Windows PC five of about 1,600 automatic screen checks fail that pass on Linux. All
+  five failed before last night's work too. The only one you might see: in the Ivory theme the
+  wizard's "Skip, I'll set this up later" is a shade too faint (contrast 4.44, should be 4.5).
+  The others are a Russian phone-width wrap, a hidden screen-reader line, and two frame-timing
+  checks (a seek while a song plays, the 3D neck's pluck).
 
 ## Left on a branch
 
-<FILLED BY THE ORCHESTRATOR>
+Nothing of the app. Everything finished last night is in this build. Only the router's score
+tables are still being written (they are numbers, not code).
 
 ## Footnote: running from the bundle instead
 
