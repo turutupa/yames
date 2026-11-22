@@ -132,8 +132,15 @@ if ($Step -eq "stage") {
     $have = "$(& git.exe -C $Build rev-parse --verify --quiet "$full^{commit}" 2>$null)".Trim()
   }
   if (-not $have) { Fail "$sha8 could not be fetched into $Build" }
-  $dirty = (GitOut -C $Build status --porcelain --untracked-files=no) -join " | "
-  if ($dirty.Trim()) { Fail "tracked changes in ${Build}, left as they are: $dirty" }
+  # a --no-checkout clone has an empty index: everything reads as deleted, and nothing is
+  $indexed = "$(& git.exe -C $Build ls-files 2>$null | Select-Object -First 1)".Trim()
+  if ($indexed) {
+    $dirty = (GitOut -C $Build status --porcelain --untracked-files=no) -join " | "
+    if ($dirty.Trim()) {
+      if ($dirty.Length -gt 600) { $dirty = $dirty.Substring(0, 600) + " ..." }
+      Fail "tracked changes in ${Build}, left as they are: $dirty"
+    }
+  } else { Say "first checkout of the build clone" }
   Add-Content $log ("checkout: " + ((GitOut -C $Build checkout --quiet --detach $full) -join " | "))
   $head = "$(GitOut -C $Build rev-parse HEAD)".Trim()
   if ($head -ne $full) { Fail "$Build is at [$head], not $full" }
@@ -177,7 +184,7 @@ if (-not (Test-Path (Join-Path $Build ".git"))) { Release; Fail "no build clone 
 $head = "$(GitOut -C $Build rev-parse HEAD)".Trim()
 if (-not $head.StartsWith($Sha)) { Release; Fail "$Build is at $head, not $Sha (run stage first)" }
 $dirty = (GitOut -C $Build status --porcelain --untracked-files=no) -join " | "
-if ($dirty.Trim()) { Release; Fail "tracked changes in ${Build}: $dirty" }
+if ($dirty.Trim()) { Release; if ($dirty.Length -gt 600) { $dirty = $dirty.Substring(0, 600) + " ..." }; Fail "tracked changes in ${Build}: $dirty" }
 if (-not (Test-Path (Join-Path $Build "node_modules\.bin"))) { Release; Fail "no node_modules in $Build (run stage first)" }
 Say "build clone $Build at $head; target $TargetDir; out $OutDir; Vulkan SDK $VulkanSdk"
 DropList "before"
