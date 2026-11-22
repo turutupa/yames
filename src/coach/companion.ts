@@ -92,8 +92,12 @@ export function plateauAnswered(key: string): boolean {
   return answered.has(key);
 }
 
-/** The look-back's offer key (the budget's id for it). */
-const weeklyKey = (look: Pick<LookBack, "start">): string => `weekly@${look.start}`;
+/**
+ * The look-back's offer key (the budget's id for it): the week's id, from
+ * calendar fields, so a time-zone change mid-run (a new `start` in ms for the
+ * same week) does not take the card on screen away (lb2 review, L2).
+ */
+export const weeklyKey = (look: Pick<LookBack, "start">): string => `weekly@${lookBackSaidId(look)}`;
 
 /** The offers and the card, pure (the watch's body, for tests). */
 export function companionFor(

@@ -855,22 +855,37 @@ describe("coach.lookBacks (leg lb2): each week's look-back is shown once", () =>
     for (const raw of MALFORMED) if (!(typeof raw === "object" && raw !== null && !Array.isArray(raw))) expect(readSaidLookBacks(raw)).toEqual({});
   });
 
-  it("a week is said when its id is stored, or when a stored week shares days with it (the first weekday changed)", () => {
+  it("a week is said when its id is stored, or when a stored week shares most of its days (the first weekday changed)", () => {
     const said = { "2026-11-09": NOW };
     expect(lookBackSaid(said, "2026-11-09")).toBe(true);
     // The region now starts its weeks on Sunday: the same days, a day earlier.
     expect(lookBackSaid(said, "2026-11-08")).toBe(true);
-    expect(lookBackSaid(said, "2026-11-15")).toBe(true);
+    // H1: the next Sunday-first week (15..21) shares one day with 09..15: another week.
+    expect(lookBackSaid(said, "2026-11-15")).toBe(false);
     // The next whole week and the one before are other weeks.
     expect(lookBackSaid(said, "2026-11-16")).toBe(false);
     expect(lookBackSaid(said, "2026-11-02")).toBe(false);
     // Across a month and a year's edge.
-    expect(lookBackSaid({ "2026-12-28": NOW }, "2027-01-03")).toBe(true);
+    expect(lookBackSaid({ "2026-12-28": NOW }, "2027-01-03")).toBe(false);
+    expect(lookBackSaid({ "2026-12-28": NOW }, "2026-12-27")).toBe(true);
     expect(lookBackSaid({ "2026-12-28": NOW }, "2027-01-04")).toBe(false);
     // An id that is not a date matches only itself; a date that does not exist is not one.
     expect(lookBackSaid({ "v2:2026-11-09": NOW }, "2026-11-09")).toBe(false);
     expect(lookBackSaid({ "2026-02-31": NOW }, "2026-03-03")).toBe(false);
     expect(lookBackSaid({}, "2026-11-09")).toBe(false);
+  });
+
+  it("H1: Monday 2026-11-09 shown; the region turns Sunday-first (next week 2026-11-15) or Saturday-first (next week 2026-11-14): the next week is still shown", () => {
+    const said = { "2026-11-09": NOW };
+    // The same days under the new first weekday: said.
+    expect(lookBackSaid(said, "2026-11-08")).toBe(true);
+    expect(lookBackSaid(said, "2026-11-07")).toBe(true);
+    // The next week under the new first weekday: not said.
+    expect(lookBackSaid(said, "2026-11-15")).toBe(false);
+    expect(lookBackSaid(said, "2026-11-14")).toBe(false);
+    // The other direction: Sunday 2026-11-08 shown, the next Monday week.
+    expect(lookBackSaid({ "2026-11-08": NOW }, "2026-11-16")).toBe(false);
+    expect(lookBackSaid({ "2026-11-08": NOW }, "2026-11-09")).toBe(true);
   });
 
   it("nothing is written before the store was read, and the load writes nothing", async () => {

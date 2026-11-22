@@ -50,10 +50,10 @@ vi.mock("./askStore", async (importOriginal) => ({
 }));
 
 import i18n from "../../i18n";
-import { companionBlocked, resetCompanion, useCompanion, useCompanionWatch, useProgressDot } from "../../coach/companion";
+import { companionBlocked, companionFor, resetCompanion, useCompanion, useCompanionWatch, useProgressDot, weeklyKey } from "../../coach/companion";
 import { resetCardBudget } from "../../coach/cardBudget";
 import { milestoneSaidId, milestonesNow } from "../../coach/milestones";
-import { loadCoachStored, resetCoachStored } from "../../coach/store";
+import { loadCoachStored, resetCoachStored, saveLookBackSaid } from "../../coach/store";
 import { countsTowardCleanTempo, type PlayerProgress } from "../../session/progress";
 import { ALT, DAY, NOW, progress, take } from "../../session/testKit";
 import { weekTotals, type Weekday } from "../../session/totals";
@@ -532,6 +532,22 @@ describe("each week's look-back is shown once (lb2)", () => {
     });
     await act(async () => {});
     expect(screen.getByTestId("card-kind")).toHaveTextContent("none");
+  });
+
+  it("L2: the run's card is kept by its week's calendar id, so a new start in ms for the same week (a zone change) keeps it", async () => {
+    const takes = lastWeekTakes();
+    await act(async () => {
+      await loadCoachStored();
+    });
+    const id = lookBackSaidId(lastWeek);
+    // The same local date an hour later (what a zone change gives the week's start): the same key.
+    expect(weeklyKey({ start: lastWeek.start + 3_600_000 })).toBe(weeklyKey(lastWeek));
+    expect(weeklyKey(lastWeek)).toBe(`weekly@${id}`);
+    // Said this run, and kept by that key: still offered; without it, not.
+    saveLookBackSaid(id, NOW);
+    const prog = progress({ takes });
+    expect(companionFor(prog, [ALT], true, MON, NOW, `weekly@${id}`).offers).toEqual([{ kind: "weekly", key: `weekly@${id}` }]);
+    expect(companionFor(prog, [ALT], true, MON, NOW).offers).toEqual([]);
   });
 });
 

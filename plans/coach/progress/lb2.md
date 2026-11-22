@@ -14,9 +14,12 @@ keeps the memory-only rule. Built the way mso1 built the milestones, with its re
   (`weekTotals`' last whole week, the region's first weekday). No second week rule. Calendar fields,
   not ms: the same week keeps its id across a clock change or a zone move.
 - **The region's first weekday changes** (Monday to Sunday, `navigator.language`): the "same" week
-  starts a day earlier and has another id. `lookBackSaid` counts a week as said when a stored week
-  is less than seven days from it (they share days). Fails closed: a week that overlaps one already
-  shown is not shown. Two whole weeks never overlap, so the next week is never swallowed.
+  starts a day earlier and has another id. `lookBackSaid` counts a week as said when a stored week's
+  first day is at most three days from its own (they share most of their days). Two whole weeks
+  under one first weekday are a multiple of seven days apart; under a changed first weekday the
+  next week is four days or more away (Monday 2026-11-09 shown: the Sunday-first next week
+  2026-11-15 and the Saturday-first 2026-11-14 are still shown), so no real week is swallowed. The
+  first version ("less than seven days") swallowed that next week: review H1, fixed.
 - **Shown = the card really put on screen**: `CompanionCard`'s effect, under the condition of the
   look-back's own render branch (granted, not hidden, the long view answered, `weekReady`). Not
   while it waits for the long view, not when only granted (the dot alone), not in a Session.
@@ -44,6 +47,19 @@ keeps the memory-only rule. Built the way mso1 built the milestones, with its re
 - **Upgrade**: the list starts empty, so a week already shown by the memory-only build is shown
   once more after the update if it is still last week, then never.
 - No new string.
+- **The run's card is kept by the week's calendar id** (`weeklyKey` = `weekly@YYYY-MM-DD`; review
+  L2, fixed): a time-zone change mid-run gives the same week a new start in ms and no longer takes
+  the card on screen away.
+
+## Known limits
+
+- **An unreadable `coach.lookBacks`** (not a map: a hand edit, corruption, a later build writing
+  another shape) suppresses every look-back for good: nothing clears the key's unread state, and
+  only removing the key (or `settings.json`) brings look-backs back. The safer failure under "shown
+  once", and the same as `coach.milestones` (review L1, kept as is).
+- A failed save leaves the week said in memory and shows it once more next launch; "on screen" is
+  rendered on Progress (one frame, or a minimised window on Progress, records it); the upgrade from
+  the memory-only build shows last week once more (review L3, accepted).
 
 ## What was built
 

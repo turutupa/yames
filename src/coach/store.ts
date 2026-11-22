@@ -310,6 +310,8 @@ export function readSaidLookBacks(raw: unknown): SaidLookBacks {
 }
 
 const WEEK_ID = /^(\d{4})-(\d{2})-(\d{2})$/;
+/** Stored weeks this close (days between first days) share most of their days: the same week under another first weekday. */
+const SAID_WEEK_SHIFT_DAYS = 3;
 
 /** A week id's day number (days since 1970-01-01 of that calendar date), or null when the id is not a date. */
 function weekIdDay(id: string): number | null {
@@ -327,10 +329,14 @@ function weekIdDay(id: string): number | null {
 
 /**
  * Has this week's look-back been shown (its card put on screen) on this
- * install? Yes when its id is stored, and also when a stored week overlaps it
- * (its first day less than seven days away): the region's first weekday
- * changed (Sunday to Monday), and the "same" week now starts a day later. It
- * fails closed: a week that shares days with one already shown is not said.
+ * install? Yes when its id is stored, and also when a stored week shares most
+ * of its days (first days at most `SAID_WEEK_SHIFT_DAYS` apart): the region's
+ * first weekday changed (Sunday to Monday), and the "same" week now starts a
+ * day earlier or later. Two whole weeks under one first weekday are a
+ * multiple of seven days apart, and the next week under a new first weekday
+ * is four days or more from the one shown (Monday 09 shown: Sunday 15 and
+ * Saturday 14 are next weeks, not said), so no real week is swallowed (lb2
+ * review, H1).
  */
 export function lookBackSaid(said: SaidLookBacks, id: string): boolean {
   if (Object.prototype.hasOwnProperty.call(said, id)) return true;
@@ -338,7 +344,7 @@ export function lookBackSaid(said: SaidLookBacks, id: string): boolean {
   if (day === null) return false;
   for (const other of Object.keys(said)) {
     const d = weekIdDay(other);
-    if (d !== null && Math.abs(d - day) < 7) return true;
+    if (d !== null && Math.abs(d - day) <= SAID_WEEK_SHIFT_DAYS) return true;
   }
   return false;
 }
