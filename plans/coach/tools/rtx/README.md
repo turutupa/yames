@@ -38,7 +38,7 @@ suite). It prints the names and returns at once; wait with `job wait <name> --ti
 | `rtx-setup.ps1` | RTX Windows | rtx3's steps: `look`, `owner-look` (read-only), `clone`, `eol`, `owner-undo`, `npm-install`, `pw-install`, `versions`, `procs`, `procs-stop` |
 | `look.sh` | RTX WSL | rtx1's first read-only look (argument of `bash -c`) |
 | `installer-rtx.sh` | DGX | the Windows ARM64 installer of a branch (section "The Windows installer") |
-| `rtx-installer.sh` / `.ps1` | RTX WSL / Windows | its `stage` and `build` steps |
+| `rtx-installer.sh` / `.ps1` | RTX WSL / Windows | its `look`, `prep` and `build` steps |
 
 ## The lines by hand
 
@@ -114,30 +114,35 @@ The owner tests from a Windows ARM64 installer in `C:\Users\delgado\Desktop\yame
 2026-11-21 ~20:55). One line on the DGX, from the main checkout:
 
 ```sh
-bash plans/coach/tools/rtx/installer-rtx.sh coach            # Bash timeout 600000: waits up to 8 min for the stage
-bash plans/coach/tools/rtx/installer-rtx.sh --build <sha8>   # only if it said the stage was still queued
-job wait coach-inst-<sha8>-build --timeout 9m                # 124 = still running
+bash plans/coach/tools/rtx/installer-rtx.sh coach            # returns at once: tools, prep, build submitted
+job wait coach-inst-<sha8>-build --timeout 9m                # 124 = still running (or queued for memory)
 bash plans/coach/tools/rtx/installer-rtx.sh --summary <sha8> # PASS installer <sha> <file> <bytes> <SHA-256> (<min> min)
+bash plans/coach/tools/rtx/installer-rtx.sh --look <branch> [sha]   # read-only: gate clone HEAD / status, does <sha> resolve
 ```
 
-| Job | Lock | What |
-|---|---|---|
-| `coach-inst-<sha8>-sync` | coach-rtx | `rtx-job.sh sync`: the bundle into the gate clone `C:\yt-coach\repo` |
-| `coach-inst-<sha8>-stage` | coach-rtx | `rtx-installer.sh stage` run from the gate clone: copies `rtx-installer.sh/.ps1` (as at the sha) to `C:\yt-coach\build-tools\`; refreshes `C:\yt-coach\tools\` (rtx-job.sh, rtx-sync.ps1, rtx-gate.ps1, rtx-setup.ps1) file by file where they differ and no process runs one; brings the build clone `C:\yt-coach\build-repo` to the sha; robocopies `node_modules` from the gate clone when missing or when `package.json` changed |
-| `coach-inst-<sha8>-build` | coach-rtx-build | `C:\yt-coach\build-tools\rtx-installer.sh build`: `scripts\build-windows-arm64.ps1` of the build clone, `-TargetDir C:\yt-coach\tgt-inst -SkipNpmInstall -Priority BelowNormal`, the Vulkan SDK `yames-tools\VulkanSDK-1.4.313.0`, hidden; the installer `Yames_<version>_arm64-setup_<shortsha>.exe` is copied into the drop folder; the folder is listed before and after |
+**It never writes the gate clone `C:\yt-coach\repo`** (not its HEAD, tree, refs or index; reads use
+`git --no-optional-locks`, and its HEAD is printed before and after each prep and build). All jobs take only the
+lock `coach-rtx-build`, in submission order:
+
+| Job | What |
+|---|---|
+| `coach-inst-<sha8>-tools` | a plain `scp.exe -B` (cwd `C:\yt-coach`) of rtx-installer.sh/.ps1, written by `git show <sha>:` on the DGX, into `C:\yt-coach\build-tools\` (never while a build runs: same lock) |
+| `coach-inst-<sha8>-prep` | `rtx-installer.sh prep`: scp of the bundle to `C:\yt-coach\bundles\build.bundle`, `git fetch` into the build clone `C:\yt-coach\build-repo`, `checkout --detach` there; `node_modules` robocopied from the gate clone only when missing or when `package.json` changed |
+| `coach-inst-<sha8>-build` | `C:\yt-coach\build-tools\rtx-installer.sh build`: `scripts\build-windows-arm64.ps1` of the build clone, `-TargetDir C:\yt-coach\tgt-inst -SkipNpmInstall -Priority BelowNormal`, the Vulkan SDK `yames-tools\VulkanSDK-1.4.313.0`, hidden; the installer `Yames_<version>_arm64-setup_<shortsha>.exe` is copied into the drop folder; the folder is listed before and after |
 
 - **The build clone is not the gate clone.** `C:\yt-coach\build-repo` is a `git clone --no-hardlinks` of
-  `C:\yt-coach\repo` (LF, longpaths, origin removed), fed from the gate clone's `refs/remotes/dgx/*`. Gates never
-  find their checkout moved by a build and a build never finds its checkout moved by a gate: only sync and stage
-  (minutes) take `coach-rtx`; the build has `coach-rtx-build`, so gates keep running beside it (memory allowing:
-  the build asks 10G of the RTX's ~13).
-- The build is submitted only after the stage passed: jobq does not order two jobs that hold different locks.
-- A stage refuses while a build runs (`C:\yt-coach\build-tools\BUILDING` names a live PID) and a build refuses
+  `C:\yt-coach\repo` (LF, longpaths, origin removed, made once), fed from the installer's own bundle. Nothing
+  here takes `coach-rtx`; gates and the build are serialised by memory only (the build asks 10G of ~13).
+- A prep refuses while a build runs (`C:\yt-coach\build-tools\BUILDING` names a live PID) and a build refuses
   if the build clone is not at its sha or has tracked changes.
+- Until 22:00 on 2026-11-21 the flow synced the gate clone; that moved it between another leg's gates and
+  five refused. Do not bring that back (progress/win1.md). The same evening showed that `rtx-gate.ps1` cannot
+  check out a sha itself when HEAD has moved: its `cmd /c "git rev-parse ... "$Sha^{commit}""` returns empty
+  (PowerShell 5.1 drops the quotes, cmd eats `^`); call `& git.exe` directly instead.
 - Never started, no window, no Windows setting changed, `C:\Users\delgado\src\yames` never read. Outside
   `C:\yt-coach\` it adds only the installer file. Shared caches it may use like the gates do: `~\.cargo`
   (crates), `%LOCALAPPDATA%\tauri` (Tauri's NSIS tools).
-- Logs: `C:\yt-coach\logs\installer\{stage,build}-<sha8>-<HHmmss>.log`. On FAIL the job prints the first error
+- Logs: `C:\yt-coach\logs\installer\{prep,build,look}-<sha8>-<HHmmss>.log`. On FAIL the job prints the first error
   with its context, never the whole log. Progress and timings: `plans/coach/progress/win1.md`.
 
 ## Known limits (2026-11-21, rtx3)
