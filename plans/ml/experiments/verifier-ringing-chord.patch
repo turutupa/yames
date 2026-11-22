@@ -1,0 +1,18 @@
+diff --git a/src-tauri/src/detect/verifier.rs b/src-tauri/src/detect/verifier.rs
+index 1eb5b50e..7ecbc469 100644
+--- a/src-tauri/src/detect/verifier.rs
++++ b/src-tauri/src/detect/verifier.rs
+@@ -328,6 +328,13 @@ pub fn verify(ev: &Evidence, expected: &[Expected], lag: Option<f64>) -> Verifie
+             act = a;
+             pre = before(t_a);
+             let mut yes = act >= ACT_THRESHOLD;
++            // EXPERIMENT (plans/ml, not for merge): in a chord, a pitch that was
++            // sounding just as much before the strum and whose own onset did not
++            // fire is still ringing, not struck again.
++            let ringing = e.chord && yes && pre >= 0.7 * act && rise_peak < RISE_THRESHOLD;
++            if ringing {
++                yes = false;
++            }
+             let mut rival_pitch = None;
+             if !e.chord && e.bend <= 0.0 && i1 > i0 {
+                 // The onset output is sharp in time where the sustained one is

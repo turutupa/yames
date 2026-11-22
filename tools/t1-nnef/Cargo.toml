@@ -1,0 +1,19 @@
+# Converts the T1 technique classifier's ONNX file into an NNEF archive for
+# the app's `tract` backend, checks the two against each other, and times it
+# on one thread (prefix `taskset -c N` for a core class). A tool, not part of
+# the app (card #117).
+#
+#   cargo run --release --manifest-path tools/t1-nnef/Cargo.toml -- <t1.onnx> <t1.nnef.tar> [runs]
+#
+# The tract version MUST equal the app's (`src-tauri/Cargo.toml`).
+[package]
+name = "t1-nnef"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+tract-onnx = { version = "=0.23.10", default-features = false }
+tract-nnef = "=0.23.10"

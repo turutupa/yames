@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
-use yames_lib::detect::verifier::Heard;
+use yames_lib::detect::verifier::{Heard, How};
 use yames_lib::pitch::NoteState;
 use yames_lib::score::verify::VerifierStatus;
 use yames_lib::score::OnsetState;
@@ -45,6 +45,18 @@ pub struct Row {
     pub verifier_t: Option<f64>,
     pub verifier_alt: Option<i32>,
     pub verifier_act: Option<f32>,
+    /// How the verifier found the start: on a broadband attack (`pick`) or
+    /// on the pitch's own rise (`soft`).
+    pub verifier_how: Option<How>,
+    /// Where the technique classifier's window is put for this note, seconds
+    /// into the audio: the verifier's start with the Take's lag put back, as
+    /// `score::verify::check_techniques` cuts it
+    /// (`ScheduleRun::technique_window_times`).
+    pub window_t: Option<f64>,
+    /// The technique classifier (`YAMES_TECH_MODEL`): whether it ran on this
+    /// Take, and its answer for this note (`VerifiedNote::played_picked`).
+    pub tech_ran: bool,
+    pub played_picked: Option<bool>,
     /// Bends and vibrato (`score::curves`, M5): the truth, and what the
     /// curve reading said.
     pub bend_written: f64,
@@ -83,6 +95,10 @@ pub struct TakeRow {
     pub evenness: Option<f32>,
     pub verifier_status: VerifierStatus,
     pub verifier_lag_ms: f64,
+    /// The technique classifier (`YAMES_TECH_MODEL`) ran on this Take, and
+    /// on how many of its notes it could not run (`TechniquePass`).
+    pub technique_ran: bool,
+    pub technique_failed: u32,
     pub cost: Cost,
 }
 
@@ -93,6 +109,7 @@ pub fn rows(meta: &TakeMeta, out: &Outcome) -> (Vec<Row>, TakeRow) {
         .map(|r| r.results.iter().enumerate().filter(|(_, x)| x.pass == 0).map(|(k, x)| (x.id, k)).collect())
         .unwrap_or_default();
     let verified: BTreeMap<u32, &yames_lib::score::verify::VerifiedNote> = out.verifier.notes.iter().filter(|n| n.pass == 0).map(|n| (n.note_id, n)).collect();
+    let window_t: BTreeMap<u32, Option<f64>> = out.verifier.notes.iter().zip(&out.window_times).filter(|(n, _)| n.pass == 0).map(|(n, t)| (n.note_id, *t)).collect();
     let curves: BTreeMap<u32, &yames_lib::score::curves::CurveNote> = report
         .and_then(|r| r.grade.curves.as_ref().map(|c| (r, c)))
         .map(|(r, c)| c.notes.iter().filter(|n| r.results.get(n.result as usize).is_some_and(|x| x.pass == 0)).map(|n| (n.note_id, n)).collect())
@@ -142,6 +159,10 @@ pub fn rows(meta: &TakeMeta, out: &Outcome) -> (Vec<Row>, TakeRow) {
             verifier_t: v.and_then(|v| v.deviation_ms).map(|d| n.t_written + d / 1000.0),
             verifier_alt: v.and_then(|v| v.heard_midi),
             verifier_act: v.map(|v| v.strength),
+            verifier_how: v.map(|v| v.how),
+            window_t: window_t.get(&n.note_id).copied().flatten(),
+            tech_ran: out.verifier.technique.is_some(),
+            played_picked: v.and_then(|v| v.played_picked),
             bend_written: n.bend_written,
             bend_played: n.bend,
             vibrato_played: n.vibrato_cents,
@@ -174,6 +195,8 @@ pub fn rows(meta: &TakeMeta, out: &Outcome) -> (Vec<Row>, TakeRow) {
         evenness: grade.and_then(|g| g.evenness),
         verifier_status: out.verifier.status,
         verifier_lag_ms: out.verifier.lag_ms,
+        technique_ran: out.verifier.technique.is_some(),
+        technique_failed: out.verifier.technique.map(|t| t.failed).unwrap_or(0),
         cost: out.cost,
     };
     (rows, take)
@@ -221,7 +244,7 @@ pub enum Better {
     Info,
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Metric {
     /// A share 0..1, or milliseconds for `*_ms`.
@@ -244,6 +267,8 @@ struct Acc {
     biases: BTreeMap<String, Vec<f64>>,
     /// Absolute errors in cents, reported as their median.
     cents: BTreeMap<String, Vec<f64>>,
+    /// Signed offsets in ms, reported as their median: information.
+    offsets: BTreeMap<String, Vec<f64>>,
 }
 
 impl Acc {
@@ -288,7 +313,7 @@ fn scatter(v: &mut [f64]) -> f64 {
 pub fn verifier_times(rows: &[Row]) -> BTreeMap<String, BTreeMap<u32, f64>> {
     let mut out: BTreeMap<String, BTreeMap<u32, f64>> = BTreeMap::new();
     let mut repeated = std::collections::BTreeSet::new();
-    for r in rows.iter().filter(|r| r.style == "good" && r.fault.is_none() && r.kind != "chord_tone") {
+    for r in rows.iter().filter(|r| r.style == "good" && r.fault.is_none() && !r.kind.starts_with("chord_tone")) {
         if let (Some(t), Some(truth)) = (r.verifier_t, r.t_played) {
             // a tenth of a millisecond: the file stays small, the spread does not move
             if out.entry(r.take.clone()).or_default().insert(r.note_id, ((t - truth) * 10_000.0).round() / 10.0).is_some() {
@@ -350,7 +375,7 @@ pub fn metrics(rows: &[Row], takes: &[TakeRow], has_verifier: bool) -> BTreeMap<
         for (name, get) in [("onset_scatter_ms", (|r: &Row| r.onset_t) as fn(&Row) -> Option<f64>), ("verifier_scatter_ms", |r: &Row| r.verifier_t)] {
             let errs: Vec<(&Row, f64)> = rs
                 .iter()
-                .filter(|r| r.style == "good" && r.fault.is_none() && r.kind != "chord_tone")
+                .filter(|r| r.style == "good" && r.fault.is_none() && !r.kind.starts_with("chord_tone"))
                 .filter_map(|r| Some((*r, (get(r)? - r.t_played?) * 1000.0)))
                 .collect();
             if errs.len() < 4 {
@@ -369,7 +394,7 @@ pub fn metrics(rows: &[Row], takes: &[TakeRow], has_verifier: bool) -> BTreeMap<
         // left in (+25 ms) or taken out twice (-25 ms) shows here whatever the
         // pitch verdicts happen to do.
         for (name, get) in [("lookup_bias_ms", (|r: &Row| r.onset_t) as fn(&Row) -> Option<f64>), ("cut_bias_ms", |r: &Row| r.cut_t)] {
-            for r in rs.iter().filter(|r| r.style == "good" && r.fault.is_none() && r.kind != "chord_tone" && r.kind != "slide_to") {
+            for r in rs.iter().filter(|r| r.style == "good" && r.fault.is_none() && !r.kind.starts_with("chord_tone") && r.kind != "slide_to") {
                 if let (Some(t), Some(truth)) = (get(r), r.t_played) {
                     acc.bias(format!("good|{}|all|{name}", r.chain), (t - truth) * 1000.0);
                     acc.bias(format!("good|all|all|{name}"), (t - truth) * 1000.0);
@@ -379,7 +404,7 @@ pub fn metrics(rows: &[Row], takes: &[TakeRow], has_verifier: bool) -> BTreeMap<
     }
     // Bends and vibrato read as curves (M5). Only notes the matcher heard are
     // read, so `read` says how many got a reading at all.
-    for r in rows.iter().filter(|r| r.present && r.kind != "chord_tone") {
+    for r in rows.iter().filter(|r| r.present && !r.kind.starts_with("chord_tone")) {
         for chain in [r.chain.as_str(), "all"] {
             let good = r.style == "good" && r.fault.is_none();
             if r.bend_written > 0.0 {
@@ -428,11 +453,11 @@ pub fn metrics(rows: &[Row], takes: &[TakeRow], has_verifier: bool) -> BTreeMap<
             match (r.style.as_str(), r.fault.as_deref()) {
                 ("good", None) if r.present => {
                     put("good", r.kind, "onset_heard", r.onset == "hit", Better::Higher);
-                    if r.kind != "chord_tone" {
+                    if !r.kind.starts_with("chord_tone") {
                         put("good", r.kind, "pitch_right", r.pitch == Some("right"), Better::Info);
                         put("good", r.kind, "pitch_wrong", matches!(r.pitch, Some("wrong") | Some("octave")), Better::Lower);
                     }
-                    if has_verifier && r.kind != "chord_tone" {
+                    if has_verifier && !r.kind.starts_with("chord_tone") {
                         put("good", r.kind, "final_right", r.r#final == Some("right"), Better::Higher);
                         put("good", r.kind, "final_wrong", matches!(r.r#final, Some("wrong") | Some("octave")), Better::Lower);
                     }
@@ -463,11 +488,11 @@ pub fn metrics(rows: &[Row], takes: &[TakeRow], has_verifier: bool) -> BTreeMap<
                 }
                 (_, Some("wrong")) => {
                     for kind in [r.kind, "all"] {
-                        if r.kind != "chord_tone" {
+                        if !r.kind.starts_with("chord_tone") {
                             put("wrong", kind, "pitch_right", r.pitch == Some("right"), Better::Lower);
                             put("wrong", kind, "pitch_caught", matches!(r.pitch, Some("wrong") | Some("octave")), Better::Info);
                         }
-                        if has_verifier && r.kind != "chord_tone" {
+                        if has_verifier && !r.kind.starts_with("chord_tone") {
                             put("wrong", kind, "final_right", r.r#final == Some("right"), Better::Lower);
                             put("wrong", kind, "final_caught", matches!(r.r#final, Some("wrong") | Some("octave")), Better::Higher);
                         }
@@ -478,11 +503,83 @@ pub fn metrics(rows: &[Row], takes: &[TakeRow], has_verifier: bool) -> BTreeMap<
                         }
                     }
                 }
+                (_, Some("pickedLegato")) => {}
                 (_, Some("dead")) if has_verifier => {
                     put("dead", r.kind, "verifier_yes", v == Some(Heard::Yes), Better::Lower);
                     put("dead", r.kind, "verifier_caught", v == Some(Heard::No), Better::Info);
                 }
                 _ => {}
+            }
+        }
+    }
+    // The dead-string suite's two kinds pooled (`--suite dead-strings`)
+    for r in rows.iter().filter(|r| r.kind.starts_with("chord_tone_")) {
+        let v = r.verifier;
+        for chain in [r.chain.as_str(), "all"] {
+            let mut put = |group: &str, metric: &str, hit: bool, better: Better| {
+                acc.share(format!("{group}|{chain}|chord_tone_any|{metric}"), hit, better);
+            };
+            match (r.style.as_str(), r.fault.as_deref()) {
+                ("good", None) if r.present => {
+                    put("good", "onset_heard", r.onset == "hit", Better::Higher);
+                    if has_verifier {
+                        put("good", "verifier_yes", v == Some(Heard::Yes), Better::Higher);
+                        put("good", "verifier_unsure", v == Some(Heard::Unsure), Better::Info);
+                        put("good", "verifier_no", matches!(v, Some(Heard::No) | Some(Heard::Wrong)), Better::Lower);
+                    }
+                }
+                (_, Some("dead")) if has_verifier => {
+                    put("dead", "verifier_yes", v == Some(Heard::Yes), Better::Lower);
+                    put("dead", "verifier_caught", v == Some(Heard::No), Better::Info);
+                }
+                _ => {}
+            }
+        }
+    }
+    // The technique classifier, only where it ran: written legato that
+    // sounded, as played (`good`) and played picked (`pickedLegato`).
+    for r in rows.iter().filter(|r| r.tech_ran && r.verifier == Some(Heard::Yes) && matches!(r.kind, "hammer" | "pull" | "slide_to")) {
+        let played = match (r.style.as_str(), r.fault.as_deref()) {
+            ("good", None) => "good",
+            (_, Some("pickedLegato")) => "picked_legato",
+            _ => continue,
+        };
+        for chain in [r.chain.as_str(), "all"] {
+            for kind in [r.kind, "all"] {
+                let key = |m: &str| format!("tech|{chain}|{kind}|{m}");
+                if played == "good" {
+                    acc.share(key("called_picked"), r.played_picked == Some(true), Better::Lower);
+                    acc.share(key("legato_answered"), r.played_picked.is_some(), Better::Info);
+                } else {
+                    acc.share(key("picked_caught"), r.played_picked == Some(true), Better::Higher);
+                    acc.share(key("called_legato"), r.played_picked == Some(false), Better::Lower);
+                }
+            }
+        }
+    }
+    // Where the classifier's window lands against the true attack, on the
+    // Takes it ran on (so a run without it has no `tech|` cells at all; the
+    // window is the verifier's start, lag put back): the trainer jitters onsets by +-12 ms only (`tools/ml/train/t1.py`),
+    // so a median outside that is a window the model never saw. Split by how
+    // the verifier found the start, which is the very thing being classified:
+    // a note played picked is found on its attack, a legato one on its pitch.
+    for r in rows.iter().filter(|r| r.tech_ran && r.verifier == Some(Heard::Yes) && matches!(r.kind, "hammer" | "pull" | "slide_to")) {
+        let played = match (r.style.as_str(), r.fault.as_deref()) {
+            ("good", None) => "good",
+            (_, Some("pickedLegato")) => "picked_legato",
+            _ => continue,
+        };
+        let (Some(w), Some(truth)) = (r.window_t, r.t_played) else { continue };
+        let how = match r.verifier_how {
+            Some(How::Pick) => "pick",
+            Some(How::Soft) => "soft",
+            _ => "other",
+        };
+        for chain in [r.chain.as_str(), "all"] {
+            for kind in [r.kind, "all"] {
+                for h in [how, "all"] {
+                    acc.offsets.entry(format!("tech|{chain}|{kind}|window_offset_{played}_{h}_ms")).or_default().push((w - truth) * 1000.0);
+                }
             }
         }
     }
@@ -507,6 +604,8 @@ pub fn metrics(rows: &[Row], takes: &[TakeRow], has_verifier: bool) -> BTreeMap<
     let mut spur: BTreeMap<(&str, &str), (f64, f64, u32)> = BTreeMap::new();
     for t in takes {
         let metric = match t.style.as_str() {
+            // the technique classifier's own Takes: not in the onset counts
+            "picked_legato" => continue,
             "silent" => "silent_spurious_per_min",
             "noises" => "noises_spurious_per_min",
             _ => "spurious_per_min",
@@ -534,6 +633,10 @@ pub fn metrics(rows: &[Row], takes: &[TakeRow], has_verifier: bool) -> BTreeMap<
         let n = v.len() as u32;
         let better = if key.contains("depth_err") { Better::Info } else { Better::Lower };
         out.insert(key, Metric { value: median(&mut v), n, better });
+    }
+    for (key, mut v) in acc.offsets {
+        let n = v.len() as u32;
+        out.insert(key, Metric { value: median(&mut v), n, better: Better::Info });
     }
     for (key, mut v) in acc.biases {
         let n = v.len() as u32;
@@ -572,27 +675,133 @@ pub fn tolerance(key: &str, n: u32) -> f64 {
     }
 }
 
+/// A timing cell (`*_ms`: onset and verifier scatter, slide timing, cut and
+/// lookup bias) is gated only when it is measured over at least this many
+/// notes, paired where the check pairs it (owner's decision, 2026-11-20).
+/// Below it the spread of a handful of notes is one frame either way:
+/// reported as advisory, never worse or better. The same for every model.
+/// Only the baseline's own count can make a cell advisory: when the baseline
+/// measured it over this many notes or more and this run (or the notes both
+/// confirm) fell below, it stays gated and its line says the count fell, so
+/// a model cannot hide a timing blow-up by losing notes (review of 1f0221e6).
+pub const TIMING_MIN_N: u32 = 10;
+
+/// Whether `key` is a timing cell, gated by [`TIMING_MIN_N`].
+pub fn is_timing(key: &str) -> bool {
+    key.ends_with("_ms")
+}
+
+/// The bench synth version a run or baseline rendered (`about.benchSynth`; 1
+/// when absent: every baseline before card #140).
+pub fn bench_synth_of(about: &serde_json::Value) -> u64 {
+    about.get("benchSynth").and_then(|v| v.as_u64()).unwrap_or(1)
+}
+
+/// The technique classifier a run or baseline measured, as `about` records
+/// it: `off`, or the file's name, size and hash. A baseline from before it
+/// was recorded is `off`.
+pub fn technique_model(about: &serde_json::Value) -> &str {
+    about.get("techniqueModel").and_then(|v| v.as_str()).unwrap_or("off")
+}
+
+/// What `about.techniqueModel` says for `path`: its name, and the size and
+/// FNV-1a of the bytes `technique::load` read (`loaded`, so a file replaced
+/// while the run went on is described as what was measured); the file as it
+/// is now when the run never loaded it.
+pub fn describe_technique_model(path: Option<&str>, loaded: Option<(usize, u64)>) -> String {
+    let Some(path) = path else { return "off".into() };
+    let name = std::path::Path::new(path).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| path.into());
+    if let Some((len, h)) = loaded {
+        return format!("{name} {len} bytes fnv1a {h:016x}");
+    }
+    match std::fs::read(path) {
+        Ok(bytes) => format!("{name} {} bytes fnv1a {:016x} (not loaded by this run)", bytes.len(), yames_lib::detect::technique::fnv1a(&bytes)),
+        Err(e) => format!("{name} (unreadable: {e})"),
+    }
+}
+
+/// `about.techniqueRanTakes` / `techniqueFailedNotes` (0 when absent: a
+/// baseline from before they were recorded).
+fn about_count(about: &serde_json::Value, key: &str) -> u64 {
+    about.get(key).and_then(|v| v.as_u64()).unwrap_or(0)
+}
+
 pub struct CheckOutcome {
     pub regressions: Vec<String>,
     pub improvements: Vec<String>,
     pub missing: Vec<String>,
     /// Paired timing cells the two runs share no notes in: not compared.
     pub unpaired: Vec<String>,
+    /// Timing cells whose baseline has fewer than [`TIMING_MIN_N`] notes: how
+    /// many there were, and the lines of those that moved past their tolerance
+    /// (not counted).
+    pub advisory_cells: usize,
+    pub advisory: Vec<String>,
+    /// Timing cells the baseline measured over [`TIMING_MIN_N`] notes or more
+    /// and this run (paired: the notes both confirm) below: still gated.
+    pub count_fell: usize,
+    /// `tech|` cells not compared: this run has no technique classifier, or
+    /// (with `allow_other_tech_model`) not the one the baseline was made with
+    /// (`about.techniqueModel`). Not counted as compared.
+    pub tech_skipped: Vec<String>,
+    /// Why the technique classifier's run does not stand: a different model
+    /// from the baseline's (unless allowed), fewer Takes than the baseline's,
+    /// or notes it could not run on. Each one fails the check.
+    pub tech_failures: Vec<String>,
 }
 
 /// `paired` is [`paired_scatter`]'s (baseline, now): a timing cell measured
 /// in both runs is compared there, over the notes both confirm, and passes
 /// when they share none (confirming is gated by its own cells).
-pub fn check(now: &BTreeMap<String, Metric>, base: &Baseline, paired: Option<&(BTreeMap<String, Metric>, BTreeMap<String, Metric>)>) -> CheckOutcome {
-    let mut out = CheckOutcome { regressions: vec![], improvements: vec![], missing: vec![], unpaired: vec![] };
+///
+/// `now_about` is this run's `about`. The `tech|` cells are compared only
+/// when its [`technique_model`] is on and is the baseline's: a baseline made
+/// with `YAMES_TECH_MODEL` set does not fail an ordinary check, and one
+/// model's cells are not another's. A run on a different model from an on
+/// baseline fails unless `allow_other_tech_model` (then its cells are
+/// skipped). A run with the model on fails when it ran on fewer Takes than an
+/// on baseline, or could not run on any note: a model that died partway
+/// would otherwise be graded on the Takes it survived.
+pub fn check(now: &BTreeMap<String, Metric>, now_about: &serde_json::Value, base: &Baseline, paired: Option<&(BTreeMap<String, Metric>, BTreeMap<String, Metric>)>, allow_other_tech_model: bool) -> CheckOutcome {
+    let mut out = CheckOutcome {
+        regressions: vec![],
+        improvements: vec![],
+        missing: vec![],
+        unpaired: vec![],
+        advisory_cells: 0,
+        advisory: vec![],
+        count_fell: 0,
+        tech_skipped: vec![],
+        tech_failures: vec![],
+    };
+    let (now_tech, base_tech) = (technique_model(now_about), technique_model(&base.about));
+    let compare_tech = now_tech != "off" && now_tech == base_tech;
+    if now_tech != "off" {
+        if base_tech != "off" && now_tech != base_tech && !allow_other_tech_model {
+            out.tech_failures.push(format!("the technique model is `{now_tech}`, the baseline's `{base_tech}` (--allow-other-tech-model to skip its tech| cells, or --update-baseline)"));
+        }
+        let (ran, base_ran) = (about_count(now_about, "techniqueRanTakes"), about_count(&base.about, "techniqueRanTakes"));
+        if base_tech != "off" && ran < base_ran {
+            out.tech_failures.push(format!("the technique model ran on {ran} Takes, the baseline's on {base_ran}"));
+        }
+        let failed = about_count(now_about, "techniqueFailedNotes");
+        if failed > 0 {
+            out.tech_failures.push(format!("the technique model could not run on {failed} notes"));
+        }
+    }
     for (key, b) in &base.metrics {
         if b.better == Better::Info {
+            continue;
+        }
+        if key.starts_with("tech|") && !compare_tech {
+            out.tech_skipped.push(key.clone());
             continue;
         }
         let Some(m) = now.get(key) else {
             out.missing.push(key.clone());
             continue;
         };
+        let base_n = b.n;
         let (b, m, over) = match paired {
             Some((pb, pn)) if key.ends_with("|verifier_scatter_ms") => match (pb.get(key), pn.get(key)) {
                 (Some(pb), Some(pn)) => (pb, pn, ", over the notes both confirm"),
@@ -603,14 +812,29 @@ pub fn check(now: &BTreeMap<String, Metric>, base: &Baseline, paired: Option<&(B
             },
             _ => (b, m, ""),
         };
-        let tol = tolerance(key, b.n.min(m.n));
+        let n = b.n.min(m.n);
+        let tol = tolerance(key, n);
         let worse = match b.better {
             Better::Higher => b.value - m.value,
             Better::Lower => m.value - b.value,
             Better::Info => 0.0,
         };
-        let line = format!("{key}: {} -> {} (n={}{over}, tolerance {})", fmt_value(key, b.value), fmt_value(key, m.value), m.n, fmt_value(key, tol));
-        if worse > tol + 1e-9 {
+        // the count the verdict rests on: the smaller side, both shown when they differ
+        let count = if over.is_empty() && b.n != m.n { format!("{}->{}", b.n, m.n) } else { m.n.to_string() };
+        let fell = if is_timing(key) && base_n >= TIMING_MIN_N && n < TIMING_MIN_N {
+            out.count_fell += 1;
+            if over.is_empty() { format!(", count fell below {TIMING_MIN_N}, gated") } else { format!(", baseline {base_n}, count fell below {TIMING_MIN_N}, gated") }
+        } else {
+            String::new()
+        };
+        let line = format!("{key}: {} -> {} (n={count}{over}{fell}, tolerance {})", fmt_value(key, b.value), fmt_value(key, m.value), fmt_value(key, tol));
+        // the compared count is never above the baseline's own (paired: a subset of its notes)
+        if is_timing(key) && base_n < TIMING_MIN_N {
+            out.advisory_cells += 1;
+            if worse.abs() > tol + 1e-9 {
+                out.advisory.push(line);
+            }
+        } else if worse > tol + 1e-9 {
             out.regressions.push(line);
         } else if worse < -tol - 1e-9 {
             out.improvements.push(line);
@@ -731,6 +955,11 @@ pub fn markdown(about: &serde_json::Value, metrics: &BTreeMap<String, Metric>, t
         table(&mut s, "A wrong pitch confirmed by the verifier", "Lower is better.", metrics, "wrong", "verifier_yes", &kk, chains);
         table(&mut s, "A wrong pitch caught by the verifier", "Called wrong or not sounded.", metrics, "wrong", "verifier_caught", &kk, chains);
         table(&mut s, "A dead string in a chord confirmed by the verifier", "Lower is better.", metrics, "dead", "verifier_yes", &["chord_tone"], chains);
+        let ds: &[&str] = &["chord_tone_octave", "chord_tone_plain", "chord_tone_any"];
+        table(&mut s, "Dead-string suite: a dead string confirmed by the verifier", "Lower is better. `octave`: another string of the shape sounds this pitch's octave.", metrics, "dead", "verifier_yes", ds, chains);
+        table(&mut s, "Dead-string suite: a dead string called not sounded", "The rest are couldn't-tell.", metrics, "dead", "verifier_caught", ds, chains);
+        table(&mut s, "Dead-string suite: the same shapes played clean, confirmed", "Higher is better.", metrics, "good", "verifier_yes", ds, chains);
+        table(&mut s, "Dead-string suite: the same shapes played clean, wrongly declined", "Lower is better.", metrics, "good", "verifier_no", ds, chains);
         s.push_str("## Weak legato (a tenth of a pick's strength)\n\n");
         table(&mut s, "Confirmed by the verifier", "Information: a hammer-on this weak arguably should read as weak.", metrics, "weak", "verifier_yes", k, chains);
     }
@@ -753,10 +982,241 @@ pub fn markdown(about: &serde_json::Value, metrics: &BTreeMap<String, Metric>, t
             ("scorer and right-notes pass", per(|c| c.score_ms)),
             ("note model", per(|c| c.model_ms)),
             ("verifier rule", per(|c| c.rule_ms)),
+            ("technique classifier", per(|c| c.technique_ms)),
         ] {
+            if name == "technique classifier" && v == 0.0 {
+                continue;
+            }
             s.push_str(&format!("| {name} | {v:.2} | {:.0} ms |\n", v * 30.0));
         }
         s.push_str(&format!("\n{} Takes, {:.1} minutes of audio.\n", takes.len(), audio / 60.0));
     }
     s
+}
+
+/// The timing gate (`TIMING_MIN_N`, branch `mvp-ml`). Its own module: its
+/// helpers share names with the technique classifier's tests below.
+#[cfg(test)]
+mod timing_gate_tests {
+    use super::*;
+
+    /// `check` as these tests call it: a run without the technique
+    /// classifier (`YAMES_TECH_MODEL` unset), which leaves every cell but
+    /// `tech|` ones as the timing gate alone compares them.
+    fn check(now: &BTreeMap<String, Metric>, base: &Baseline, paired: Option<&(BTreeMap<String, Metric>, BTreeMap<String, Metric>)>) -> CheckOutcome {
+        super::check(now, &serde_json::json!({ "mode": "fast", "techniqueModel": "off" }), base, paired, false)
+    }
+
+    fn m(value: f64, n: u32, better: Better) -> Metric {
+        Metric { value, n, better }
+    }
+
+    fn base(metrics: &[(&str, Metric)]) -> Baseline {
+        Baseline { about: serde_json::Value::Null, metrics: metrics.iter().map(|(k, v)| (k.to_string(), *v)).collect(), verifier_times: BTreeMap::new() }
+    }
+
+    #[test]
+    fn a_small_timing_cell_is_advisory_either_way() {
+        let b = base(&[("good|di|slide_to|verifier_scatter_ms", m(1.0, 4, Better::Lower)), ("good|di|picked|onset_scatter_ms", m(5.0, 9, Better::Lower))]);
+        let now: BTreeMap<_, _> = [("good|di|slide_to|verifier_scatter_ms".to_string(), m(7.4, 4, Better::Lower)), ("good|di|picked|onset_scatter_ms".to_string(), m(1.0, 9, Better::Lower))].into();
+        let o = check(&now, &b, None);
+        assert!(o.regressions.is_empty() && o.improvements.is_empty(), "{:?} {:?}", o.regressions, o.improvements);
+        assert_eq!(o.advisory_cells, 2);
+        assert_eq!(o.advisory.len(), 2);
+    }
+
+    #[test]
+    fn a_timing_cell_of_ten_notes_is_gated() {
+        // cut_bias_ms is |median|: never negative
+        let b = base(&[("good|di|picked|onset_scatter_ms", m(1.0, 10, Better::Lower)), ("good|di|all|cut_bias_ms", m(3.0, 12, Better::Lower))]);
+        let now: BTreeMap<_, _> = [("good|di|picked|onset_scatter_ms".to_string(), m(3.0, 10, Better::Lower)), ("good|di|all|cut_bias_ms".to_string(), m(1.5, 12, Better::Lower))].into();
+        let o = check(&now, &b, None);
+        assert_eq!(o.regressions.len(), 1, "{:?}", o.regressions);
+        assert_eq!(o.improvements.len(), 1, "{:?}", o.improvements);
+        assert_eq!((o.advisory_cells, o.count_fell), (0, 0));
+    }
+
+    #[test]
+    fn a_run_that_loses_notes_stays_gated() {
+        // the baseline timed 20 notes, this run 6: still gated, and the line says so; a share of 4 notes is not timing
+        let b = base(&[("good|di|picked|onset_scatter_ms", m(1.0, 20, Better::Lower)), ("good|di|slide_to|verifier_yes", m(1.0, 4, Better::Higher))]);
+        let now: BTreeMap<_, _> = [("good|di|picked|onset_scatter_ms".to_string(), m(9.0, 6, Better::Lower)), ("good|di|slide_to|verifier_yes".to_string(), m(0.25, 4, Better::Higher))].into();
+        let o = check(&now, &b, None);
+        assert_eq!(o.regressions.len(), 2, "{:?}", o.regressions);
+        let t = o.regressions.iter().find(|l| l.starts_with("good|di|picked|onset_scatter_ms")).unwrap();
+        assert!(t.contains("n=20->6") && t.contains("count fell below 10"), "{t}");
+        assert_eq!((o.advisory_cells, o.count_fell), (0, 1));
+    }
+
+    #[test]
+    fn a_small_baseline_makes_it_advisory_and_the_line_shows_both_counts() {
+        let b = base(&[("good|di|picked|onset_scatter_ms", m(1.0, 6, Better::Lower))]);
+        let now: BTreeMap<_, _> = [("good|di|picked|onset_scatter_ms".to_string(), m(9.0, 25, Better::Lower))].into();
+        let o = check(&now, &b, None);
+        assert!(o.regressions.is_empty());
+        assert_eq!((o.advisory_cells, o.count_fell), (1, 0));
+        assert!(o.advisory[0].contains("n=6->25"), "{}", o.advisory[0]);
+    }
+
+    #[test]
+    fn an_advisory_cell_inside_its_tolerance_is_counted_not_listed() {
+        let b = base(&[("good|di|slide_to|onset_scatter_ms", m(5.0, 4, Better::Lower))]);
+        let now: BTreeMap<_, _> = [("good|di|slide_to|onset_scatter_ms".to_string(), m(5.5, 4, Better::Lower))].into();
+        let o = check(&now, &b, None);
+        assert_eq!((o.advisory_cells, o.advisory.len()), (1, 0));
+        assert!(o.regressions.is_empty() && o.improvements.is_empty());
+    }
+
+    #[test]
+    fn small_cents_and_per_minute_cells_stay_gated() {
+        let b = base(&[("bends|all|bend|abs_err_cents", m(10.0, 3, Better::Lower)), ("takes|all|all|noises_spurious_per_min", m(0.5, 2, Better::Lower))]);
+        let now: BTreeMap<_, _> = [("bends|all|bend|abs_err_cents".to_string(), m(20.0, 3, Better::Lower)), ("takes|all|all|noises_spurious_per_min".to_string(), m(2.0, 2, Better::Lower))].into();
+        let o = check(&now, &b, None);
+        assert_eq!(o.regressions.len(), 2, "{:?}", o.regressions);
+        assert_eq!(o.advisory_cells, 0);
+    }
+
+    #[test]
+    fn missing_and_unpaired_small_timing_cells_are_unaffected() {
+        let gone = "good|di|picked|onset_scatter_ms";
+        let key = "good|di|slide_to|verifier_scatter_ms";
+        let b = base(&[(gone, m(1.0, 4, Better::Lower)), (key, m(1.0, 4, Better::Lower))]);
+        let now: BTreeMap<_, _> = [(key.to_string(), m(1.0, 4, Better::Lower))].into();
+        let none = (BTreeMap::new(), BTreeMap::new());
+        let o = check(&now, &b, Some(&none));
+        assert_eq!(o.missing, vec![gone.to_string()]);
+        assert_eq!(o.unpaired, vec![key.to_string()]);
+        assert_eq!(o.advisory_cells, 0);
+    }
+
+    #[test]
+    fn a_paired_cell_counts_the_notes_both_confirm() {
+        let key = "good|phone_mic|slide_to|verifier_scatter_ms";
+        let pair = |n: u32| -> (BTreeMap<String, Metric>, BTreeMap<String, Metric>) { ([(key.to_string(), m(1.0, n, Better::Lower))].into(), [(key.to_string(), m(6.0, n, Better::Lower))].into()) };
+        let now: BTreeMap<_, _> = [(key.to_string(), m(2.0, 30, Better::Lower))].into();
+        // the baseline confirmed 30: gated at any shared count; under 10 shared, the line says the count fell
+        let b = base(&[(key, m(2.0, 30, Better::Lower))]);
+        for (shared, fell) in [(8, true), (9, true), (10, false), (12, false)] {
+            let o = check(&now, &b, Some(&pair(shared)));
+            assert_eq!(o.regressions.len(), 1, "shared {shared}");
+            assert_eq!(o.count_fell, fell as usize, "shared {shared}");
+            assert_eq!(o.regressions[0].contains("count fell"), fell, "{}", o.regressions[0]);
+            assert!(o.regressions[0].contains(&format!("n={shared}, over the notes both confirm")), "{}", o.regressions[0]);
+        }
+        // the baseline confirmed 9 (so 9 or fewer shared): advisory; 10: gated
+        let o = check(&now, &base(&[(key, m(2.0, 9, Better::Lower))]), Some(&pair(9)));
+        assert!(o.regressions.is_empty());
+        assert_eq!((o.advisory_cells, o.advisory.len()), (1, 1));
+        let o = check(&now, &base(&[(key, m(2.0, 10, Better::Lower))]), Some(&pair(10)));
+        assert_eq!((o.regressions.len(), o.advisory_cells, o.count_fell), (1, 0, 0));
+    }
+}
+
+/// The technique classifier's cells (`YAMES_TECH_MODEL`, branch `mvp-ml-t1`).
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn metric(value: f64, better: Better) -> Metric {
+        Metric { value, n: 50, better }
+    }
+
+    fn base(tech: Option<&str>, metrics: &[(&str, Metric)]) -> Baseline {
+        let about = match tech {
+            Some(t) => serde_json::json!({ "mode": "fast", "techniqueModel": t }),
+            None => serde_json::json!({ "mode": "fast" }),
+        };
+        Baseline { about, metrics: metrics.iter().map(|(k, m)| (k.to_string(), *m)).collect(), verifier_times: BTreeMap::new() }
+    }
+
+    const ON: &str = "t1d.nnef.tar 3145728 bytes fnv1a 0123456789abcdef";
+
+    /// A run's `about`: the model, the Takes it ran on, the notes it failed.
+    fn run_about(tech: &str, ran: u64, failed: u64) -> serde_json::Value {
+        serde_json::json!({ "mode": "fast", "techniqueModel": tech, "techniqueRanTakes": ran, "techniqueFailedNotes": failed })
+    }
+
+    fn off() -> serde_json::Value {
+        run_about("off", 0, 0)
+    }
+
+    #[test]
+    fn a_baseline_made_with_the_classifier_does_not_fail_a_check_without_it() {
+        let shared = ("good|all|hammer|verifier_yes", metric(0.9, Better::Higher));
+        let tech = ("tech|all|all|picked_caught", metric(0.26, Better::Higher));
+        let now: BTreeMap<String, Metric> = [(shared.0.to_string(), shared.1)].into();
+        for b in [base(Some(ON), &[shared, tech]), base(None, &[shared, tech])] {
+            let out = check(&now, &off(), &b, None, false);
+            assert!(out.missing.is_empty() && out.regressions.is_empty() && out.tech_failures.is_empty(), "missing {:?}", out.missing);
+            assert_eq!(out.tech_skipped, vec![tech.0.to_string()]);
+        }
+        // a shared cell still fails
+        let worse: BTreeMap<String, Metric> = [(shared.0.to_string(), metric(0.5, Better::Higher))].into();
+        assert_eq!(check(&worse, &off(), &base(Some(ON), &[shared, tech]), None, false).regressions.len(), 1);
+    }
+
+    #[test]
+    fn a_run_with_the_classifier_against_a_baseline_without_it_passes() {
+        let shared = ("good|all|hammer|verifier_yes", metric(0.9, Better::Higher));
+        let now: BTreeMap<String, Metric> = [(shared.0.to_string(), shared.1), ("tech|all|all|picked_caught".into(), metric(0.0, Better::Higher))].into();
+        for b in [base(Some("off"), &[shared]), base(None, &[shared])] {
+            let out = check(&now, &run_about(ON, 40, 0), &b, None, false);
+            assert!(out.missing.is_empty() && out.regressions.is_empty() && out.tech_skipped.is_empty() && out.tech_failures.is_empty());
+        }
+    }
+
+    #[test]
+    fn tech_cells_are_compared_only_against_the_same_model() {
+        let tech = ("tech|all|all|picked_caught", metric(0.26, Better::Higher));
+        let now: BTreeMap<String, Metric> = [(tech.0.to_string(), metric(0.10, Better::Higher))].into();
+        let same = check(&now, &run_about(ON, 0, 0), &base(Some(ON), &[tech]), None, false);
+        assert_eq!(same.regressions.len(), 1, "the same model, worse: a regression");
+        assert!(same.tech_failures.is_empty());
+        // another model fails, unless allowed: then its cells are skipped
+        let t1c = run_about("t1c.nnef.tar 1 bytes fnv1a 0", 0, 0);
+        let other = check(&now, &t1c, &base(Some(ON), &[tech]), None, false);
+        assert!(other.regressions.is_empty() && other.missing.is_empty());
+        assert_eq!((other.tech_skipped.len(), other.tech_failures.len()), (1, 1), "{:?}", other.tech_failures);
+        let allowed = check(&now, &t1c, &base(Some(ON), &[tech]), None, true);
+        assert_eq!((allowed.tech_skipped.len(), allowed.tech_failures.len()), (1, 0));
+        // and a model missing from the run is reported as skipped, not missing
+        let gone = check(&BTreeMap::new(), &off(), &base(Some(ON), &[tech]), None, false);
+        assert!(gone.missing.is_empty() && gone.tech_failures.is_empty());
+    }
+
+    #[test]
+    fn a_model_that_ran_on_fewer_takes_or_failed_on_notes_fails_the_check() {
+        let tech = ("tech|all|all|picked_caught", metric(0.26, Better::Higher));
+        let now: BTreeMap<String, Metric> = [(tech.0.to_string(), tech.1)].into();
+        let mut b = base(Some(ON), &[tech]);
+        b.about["techniqueRanTakes"] = 357.into();
+        assert!(check(&now, &run_about(ON, 357, 0), &b, None, false).tech_failures.is_empty());
+        assert!(check(&now, &run_about(ON, 400, 0), &b, None, false).tech_failures.is_empty(), "more Takes is fine");
+        let died = check(&now, &run_about(ON, 200, 0), &b, None, false);
+        assert_eq!(died.tech_failures.len(), 1, "it died at Take 200: {:?}", died.tech_failures);
+        assert!(died.regressions.is_empty(), "its cells alone would pass");
+        assert_eq!(check(&now, &run_about(ON, 357, 3), &b, None, false).tech_failures.len(), 1, "3 notes failed");
+        // failures fail even against a baseline without the model
+        assert_eq!(check(&now, &run_about(ON, 357, 1), &base(None, &[]), None, false).tech_failures.len(), 1);
+        // and a run without the model has none of these
+        assert!(check(&BTreeMap::new(), &off(), &b, None, false).tech_failures.is_empty());
+    }
+
+    #[test]
+    fn the_model_is_named_by_the_bytes_it_loaded() {
+        assert_eq!(describe_technique_model(None, None), "off");
+        let dir = std::env::temp_dir().join(format!("yames-tech-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let (a, b) = (dir.join("a.nnef.tar"), dir.join("b.nnef.tar"));
+        std::fs::write(&a, b"one").unwrap();
+        std::fs::write(&b, b"two").unwrap();
+        let (da, db) = (describe_technique_model(a.to_str(), None), describe_technique_model(b.to_str(), None));
+        assert!(da.starts_with("a.nnef.tar 3 bytes fnv1a ") && da.ends_with("(not loaded by this run)"), "{da}");
+        assert_ne!(da, db.replace("b.nnef", "a.nnef"));
+        // what was loaded wins over what the file holds now
+        let h = yames_lib::detect::technique::fnv1a(b"one");
+        std::fs::write(&a, b"replaced while the run went on").unwrap();
+        assert_eq!(describe_technique_model(a.to_str(), Some((3, h))), format!("a.nnef.tar 3 bytes fnv1a {h:016x}"));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }

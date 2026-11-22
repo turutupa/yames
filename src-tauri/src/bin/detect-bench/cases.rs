@@ -231,10 +231,10 @@ fn styles(category: &str) -> &'static [&'static str] {
     match category {
         "picked" => &["good", "sloppy", "omit", "wrong", "silent", "noises"],
         "picked_fast" => &["good", "omit", "wrong"],
-        "legato" => &["good", "weak", "omit", "wrong"],
+        "legato" => &["good", "weak", "omit", "wrong", "picked_legato"],
         "legato_fast" => &["good", "weak"],
         "tapping" => &["good", "weak", "omit", "wrong"],
-        "slides" => &["good", "omit", "wrong"],
+        "slides" => &["good", "omit", "wrong", "picked_legato"],
         "bends" => &["good", "flat", "omit"],
         "bend_release" => &["good", "flat"],
         "vibrato" => &["good", "no_vibrato"],
@@ -417,6 +417,104 @@ pub fn synthetic(packs: &Path, mode: &Mode) -> Result<Vec<Case>, String> {
     Ok(cases)
 }
 
+/// A chord shape, low E string first (`None`: not played), the string struck
+/// dead in the `dead_string` style (1 = high E), and its name.
+type Shape = ([Option<i32>; 6], u8, &'static str);
+
+const G: [Option<i32>; 6] = [Some(3), Some(2), Some(0), Some(0), Some(0), Some(3)];
+const C: [Option<i32>; 6] = [None, Some(3), Some(2), Some(0), Some(1), Some(0)];
+const D: [Option<i32>; 6] = [None, None, Some(0), Some(2), Some(3), Some(2)];
+const E: [Option<i32>; 6] = [Some(0), Some(2), Some(2), Some(1), Some(0), Some(0)];
+const A: [Option<i32>; 6] = [None, Some(0), Some(2), Some(2), Some(2), Some(0)];
+const AM: [Option<i32>; 6] = [None, Some(0), Some(2), Some(2), Some(1), Some(0)];
+const EM: [Option<i32>; 6] = [Some(0), Some(2), Some(2), Some(0), Some(0), Some(0)];
+const F: [Option<i32>; 6] = [Some(1), Some(3), Some(3), Some(2), Some(1), Some(1)];
+const DM: [Option<i32>; 6] = [None, None, Some(0), Some(2), Some(3), Some(1)];
+const BM: [Option<i32>; 6] = [None, Some(2), Some(4), Some(4), Some(3), Some(2)];
+
+/// The dead-string suite's three progressions (tempo, strums: one a half
+/// note). The dead string is an inner one, and in 22 of the 30 strums its
+/// pitch is an octave of another string of the shape (the bench's original
+/// case, the G string of a G chord, is the first): `chord_tone_octave`.
+/// The rest are `chord_tone_plain`. The third progression plays each shape
+/// clean, then with the dead string, so the dead string also stops its own
+/// ring from the strum before.
+fn dead_string_progressions() -> Vec<(&'static str, f64, Vec<Shape>)> {
+    vec![
+        ("bench.dead-strings.a", 80.0, vec![
+            (G, 3, "G"), (C, 2, "C"), (D, 3, "D"), (EM, 4, "Em"), (AM, 3, "Am"), (E, 3, "E"),
+            (F, 4, "F"), (DM, 2, "Dm"), (A, 2, "A"), (G, 4, "G"), (C, 4, "C"), (BM, 3, "Bm"),
+        ]),
+        ("bench.dead-strings.b", 100.0, vec![
+            (E, 4, "E"), (A, 4, "A"), (D, 2, "D"), (G, 5, "G"), (AM, 2, "Am"), (C, 3, "C"),
+            (EM, 3, "Em"), (F, 3, "F"), (BM, 4, "Bm"), (E, 2, "E"), (A, 3, "A"), (F, 2, "F"),
+        ]),
+        ("bench.dead-strings.c", 70.0, vec![
+            (G, 0, "G"), (G, 3, "G"), (C, 0, "C"), (C, 2, "C"), (E, 0, "E"), (E, 4, "E"),
+            (AM, 0, "Am"), (AM, 3, "Am"), (D, 0, "D"), (D, 2, "D"), (F, 0, "F"), (F, 4, "F"),
+        ]),
+    ]
+}
+
+/// The dead-string suite (`detect-bench run --suite dead-strings`, leg 7 of
+/// the ML track): more dead strings than the fast bench's one Take (2 dead
+/// notes a chain, one of them the octave case), rendered the same way (the
+/// `dead` technique of `synth`: a thump, gone at once). Its own cells
+/// (`chord_tone_octave`, `chord_tone_plain`) and its own baseline
+/// (`baselines/dead-strings.json`), so the fast and full bench and their
+/// baselines are untouched.
+pub fn dead_strings(mode: &Mode) -> Vec<Case> {
+    let mut cases = Vec::new();
+    for (idx, (id, bpm, shapes)) in dead_string_progressions().into_iter().enumerate() {
+        let mut notes = Vec::new();
+        for (k, (frets, dead, _)) in shapes.iter().enumerate() {
+            for (i, fret) in frets.iter().enumerate() {
+                let Some(fret) = fret else { continue };
+                let string = 6 - i as u8;
+                let mut n = plain(string, *fret, k as i64 * 1920, 1920);
+                if string == *dead {
+                    n.tech = vec![DEAD_MARK.into()];
+                }
+                notes.push(n);
+            }
+        }
+        let bars = shapes.len().div_ceil(2) as u32;
+        let ex = written(id, "Chords with a dead string", bars, notes, bpm, vec![], &[]);
+        for style in ["good", "dead_string"] {
+            let seed = 700 + idx as u64;
+            let (notes, truth, schedule, seconds, beats_per_bar) = build_take(&ex, bpm, style, seed, "dead_strings", 0.0);
+            for chain in &mode.chains {
+                cases.push(Case {
+                    meta: TakeMeta {
+                        name: format!("ds{idx}_dead_strings_{style}_{chain}"),
+                        category: "dead_strings".into(),
+                        style: style.into(),
+                        chain: chain.clone(),
+                        pack: "bench".into(),
+                        exercise: ex.id.clone(),
+                        title: ex.title.clone(),
+                        bpm,
+                        beats_per_bar,
+                        lead_s: LEAD_S,
+                        seconds,
+                        flags: vec![],
+                        truth: truth.clone(),
+                        schedule: schedule.clone(),
+                        pass_bars: vec![],
+                        audio: None,
+                    },
+                    source: Source::Synth { notes: notes.clone(), seed },
+                });
+            }
+        }
+    }
+    cases
+}
+
+/// Written on the string the dead-string suite strikes dead; never reaches
+/// the synth, the truth or the engine.
+const DEAD_MARK: &str = "benchDeadHere";
+
 /// The written notes looped to a Take, and the truth of how they were played.
 fn build_take(ex: &Exercise, bpm: f64, style: &str, seed: u64, category: &str, max_take_s: f64) -> (Vec<Note>, Vec<TruthNote>, ScoreSchedule, f64, f64) {
     let mut rng = Rng::new(seed);
@@ -457,6 +555,8 @@ fn build_take(ex: &Exercise, bpm: f64, style: &str, seed: u64, category: &str, m
         let first_of_group = group[0] == nid;
         let middle_of_group = group[group.len() / 2] == nid;
         let mut tech = n.tech.clone();
+        let dead_here = tech.iter().any(|x| x == DEAD_MARK);
+        tech.retain(|x| x != DEAD_MARK);
         let t_written = LEAD_S + n.tick as f64 / 960.0 * q;
         let mut t = t_written + jitter[&n.tick];
         if chord {
@@ -491,6 +591,16 @@ fn build_take(ex: &Exercise, bpm: f64, style: &str, seed: u64, category: &str, m
             legato_strength = 0.10;
             fault = Some("weak");
         }
+        // Written legato, played picked: every hammer-on, pull-off and
+        // slid-to note gets its own attack. Only the technique classifier
+        // (`YAMES_TECH_MODEL`) is measured on it (`tech|...|picked_caught`).
+        let mut played_tech = tech.clone();
+        let mut played_slide_from = slide_from;
+        if style == "picked_legato" && legato {
+            played_tech.retain(|x| !matches!(x.as_str(), "hammer" | "pull" | "tap" | "slide"));
+            played_slide_from = None;
+            fault = Some("pickedLegato");
+        }
         // Nobody plays: the room alone, through the chain. What the detector
         // fires on here is the room's noise or the automatic gain's pumping.
         if style == "silent" {
@@ -522,7 +632,11 @@ fn build_take(ex: &Exercise, bpm: f64, style: &str, seed: u64, category: &str, m
             midi_played += 1.0;
             fault = Some("wrong");
         }
-        if style == "dead_string" && chord && chord_count % 3 == 1 && middle_of_group {
+        if style == "dead_string" && category == "dead_strings" && dead_here {
+            tech.push("dead".into());
+            fault = Some("dead");
+        }
+        if style == "dead_string" && category != "dead_strings" && chord && chord_count % 3 == 1 && middle_of_group {
             tech.push("dead".into());
             fault = Some("dead");
         }
@@ -539,7 +653,7 @@ fn build_take(ex: &Exercise, bpm: f64, style: &str, seed: u64, category: &str, m
             vibrato = 0.0;
             fault = Some("noVibrato");
         }
-        if style == "ringing" || (category == "sweeps" && style != "good") || category == "chords" {
+        if style == "ringing" || (category == "sweeps" && style != "good") || category == "chords" || category == "dead_strings" {
             ring = true;
         }
         notes.push(Note {
@@ -547,14 +661,14 @@ fn build_take(ex: &Exercise, bpm: f64, style: &str, seed: u64, category: &str, m
             dur,
             string: n.string,
             midi: midi_played,
-            tech: tech.clone(),
+            tech: if fault == Some("pickedLegato") { played_tech } else { tech.clone() },
             vel,
             legato_strength,
             bend,
             bend_ms: (dur * 1000.0 * if n.release { 0.3 } else { 0.45 }).min(180.0),
             release: n.release,
             prebend: false,
-            slide_from,
+            slide_from: if fault == Some("pickedLegato") { played_slide_from } else { slide_from },
             slide_ms: (dur * 1000.0 * 0.4).min(70.0),
             vibrato_cents: vibrato,
             ring,
@@ -683,7 +797,19 @@ pub fn from_dir(dir: &Path, only: Option<&str>) -> Result<Vec<Case>, String> {
 /// The kind a truth note is tallied under.
 pub fn kind_of(meta: &TakeMeta, n: &TruthNote) -> &'static str {
     let has = |t: &str| n.tech.iter().any(|x| x == t);
-    if n.chord_size > 1 {
+    if n.chord_size > 1 && meta.category == "dead_strings" {
+        // the dead-string suite's own cells: is another string of the shape
+        // an octave (or two) of this one, as written?
+        let octave = meta.truth.iter().any(|o| {
+            let apart = (o.midi_written - n.midi_written).abs().round() as i32;
+            o.note_id != n.note_id && o.onset_id == n.onset_id && apart > 0 && apart % 12 == 0
+        });
+        if octave {
+            "chord_tone_octave"
+        } else {
+            "chord_tone_plain"
+        }
+    } else if n.chord_size > 1 {
         "chord_tone"
     } else if has("hammer") {
         "hammer"
@@ -709,5 +835,42 @@ pub fn kind_of(meta: &TakeMeta, n: &TruthNote) -> &'static str {
         "picked_16ths_160_220"
     } else {
         "picked"
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_dead_string_suite_has_its_own_cells() {
+        let cases = dead_strings(&Mode { fast: true, chains: vec!["di".into()] });
+        assert_eq!(cases.len(), 6, "three progressions, good and dead_string");
+        let (mut octave, mut plain, mut clean_dead) = (0, 0, 0);
+        for c in &cases {
+            for n in &c.meta.truth {
+                assert!(!n.tech.iter().any(|t| t == DEAD_MARK), "the mark never reaches the truth");
+                assert!(n.chord_size > 1, "every note is a chord tone");
+                let kind = kind_of(&c.meta, n);
+                assert!(kind == "chord_tone_octave" || kind == "chord_tone_plain", "{kind}");
+                match (c.meta.style.as_str(), n.fault.as_deref()) {
+                    ("dead_string", Some("dead")) => {
+                        assert!(n.tech.iter().any(|t| t == "dead") && (2..=5).contains(&n.string));
+                        if kind == "chord_tone_octave" {
+                            octave += 1
+                        } else {
+                            plain += 1
+                        }
+                    }
+                    ("good", Some(_)) => clean_dead += 1,
+                    _ => {}
+                }
+            }
+        }
+        assert_eq!((octave, plain, clean_dead), (22, 8, 0));
+        // the bench's original case comes first: the G string of a G chord, an octave of two others
+        let first = &cases.iter().find(|c| c.meta.style == "dead_string").unwrap().meta;
+        let g3 = first.truth.iter().find(|n| n.fault.is_some()).unwrap();
+        assert_eq!((g3.string, g3.midi_written as i32, kind_of(first, g3)), (3, 55, "chord_tone_octave"));
     }
 }

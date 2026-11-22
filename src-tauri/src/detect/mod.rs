@@ -6,9 +6,11 @@
 //! on the analyzer's loop. The callers are the post-Take thread, the free-play
 //! worker and offline tools. See each file's header for its tier.
 
+pub mod candidate;
 pub mod fft;
 pub mod flux;
 pub mod model;
+pub mod technique;
 pub mod verifier;
 
 use model::{NoteModel, Posteriors, MODEL_RATE};
@@ -22,6 +24,10 @@ pub struct Analysis {
     pub posteriors: Posteriors,
     /// Seconds of audio analysed.
     pub seconds: f64,
+    /// The audio as the models read it: mono, at [`MODEL_RATE`]. Kept so the
+    /// technique classifier (`technique`) reads the same samples without a
+    /// second resample.
+    pub audio: Vec<f32>,
 }
 
 /// Analyse `samples` (mono, any rate).
@@ -38,5 +44,6 @@ pub fn analyse(model: &mut dyn NoteModel, samples: &[f32], rate: u32) -> Result<
         evidence: Evidence::new(&posteriors, flux),
         posteriors,
         seconds: samples.len() as f64 / rate as f64,
+        audio: as_f32,
     })
 }
