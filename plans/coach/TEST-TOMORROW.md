@@ -34,7 +34,8 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
   picked**. If you once chose one (wizard or Settings → Devices), you will not see it: test it on
   a fresh install, or skip those lines.
 - On Today it also needs the practice reminder: Settings → Coach → "Practice reminder" → "On",
-  today ticked, a time already past, and no Take saved today.
+  today ticked, a time already past, and nothing practised today (a Take, a tool run with Listen
+  or a song attempt all count as practice).
 - Nothing listens unless you say so: grading is "Ask me" until you choose (Settings → Practice →
   "Grade my playing": "Grade me" / "Just play" / "Ask me"). Listen on the tools is off until pressed.
 - For section 5 download **Standard (Qwen3 4B, 2.5 GB, needs 8 GB of RAM)**. Studio (Qwen3 8B,
@@ -75,9 +76,10 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
 - **NEW** After "Make this my finisher" on Jam (section 8), choose 20 minutes → the last row is
   your jam, "Finisher · not graded", "… the jam you chose to finish on today."
   At 5 to 15 minutes instead: "…, today's finisher, comes at 20 minutes: choose 20 to play it."
-- **NEW tonight** (if merged: the orchestrator confirms) On that row press "Remove from today" →
-  the row goes; under the plan "Removed (your jam) from today's Session. The jam itself is
-  kept." with "Undo" for 10 seconds. "Undo" → "Today's finisher is back as it was."
+- **NEW tonight** On that row press "Remove from today" → the row goes; under the plan "Removed
+  (your jam) from today's Session. The jam itself is kept." with "Undo" for 10 seconds.
+  "Undo" → "Today's finisher is back as it was." At 5 to 15 minutes "Remove from today" sits
+  beside the line that says the finisher comes at 20 minutes.
 
 ### 3. A Path Step and its Session
 
@@ -90,8 +92,8 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
 - Slip at the same place three times at one tempo → "Same place three times. Leave it for today;
   it is usually better tomorrow." and the button becomes "Move on".
 - When a Take named a bar: press "Loop bar 3" → "Loop · not graded"; "Stop the loop" ends it.
-- **NEW** (if merged: the orchestrator confirms) The loop now works on an exercise you made
-  yourself (My exercises), not only on a Path's.
+- **NEW** The loop now works on an exercise you made yourself (My exercises), not only on a
+  Path's.
 - The words are always "pass mark", never "bar" for the target.
 - End of the Session: "Session done", "Did today's grades feel fair?", "Next session, … min".
 
@@ -102,7 +104,8 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
 - Ask on the Metronome: press the button "Slower" → it changes at once: "Tempo 120 → … BPM"
   with "Undo" (10 s). Type "slower" instead → an offer: "Slower: 120 → … BPM" with "Set the
   tempo" and "Not now". "Not now" → "Not now: nothing was changed."
-- Type "open paths" → Paths opens; "Opened Paths" with "Back to Today".
+- On Today type "open paths" → Paths opens; "Opened Paths" with "Back to Today" (the button
+  names the screen you typed on).
 - In a Session between Takes type "loop bars 3 to 4" → "Loop bars 3 to 4 at … BPM, until you stop
   it" with "Loop it".
 - After a graded Take type "where did I slip" → a card from your Take, marked "Measured: the app
@@ -121,17 +124,20 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
 
 ### 5. Ask, with a model
 
-- The button at the foot of Ask: "Coach model: Standard, not downloaded". Open it → "Download" →
-  "Downloading", then "Checking the download". Choose it → "Loading…" (or "Loads when the app is
-  idle, never during a Take"), then "Loaded and ready".
+- The button at the foot of Ask reads "Coach model: Off, off". Open it → Standard's row says
+  "Not downloaded" → "Download" → "Downloading", then "Checking the download". Choose it →
+  "Loading…" (or "Loads when the app is idle, never during a Take"), then "Loaded and ready".
 - **What a model changes in Ask today: almost nothing.** Typed lines go through the same rules,
   cards and help as on Off; the box's hint becomes "Ask about this screen, your Takes or your Paths".
 - **NEW** A line the app does not know, e.g. "how do I get better at alternate picking?" → "I have
   no ready answer for that from your Takes or your Paths." The old free chat with the model is
   gone; no advice in the model's words.
 - While it is still loading → "The model is still getting ready. Ask again in a moment."
-- Where the model does write: the note after a Take and the summary after a Session may be in
-  its own words (and, in English, tips while you play).
+- Where the model does write: in the tools with Listen on (Metronome, Drill, Jam), the note when
+  a run stops and the summary when you turn Listen off, and in English the tips while you play.
+  A Path Session's notes and end screen are always the app's own.
+- An English question about pain, with a model loaded → "Stop, rest, and see someone who can
+  look at it."
 
 ### 6. Listen on the tools (Metronome, Setlist, Drill, Jam)
 
@@ -163,7 +169,7 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
   evenness, clean tempo."
 - **NEW** The weekly look-back card "Your week · … to …" shows **once** per week, then never
   again. It only exists for last calendar week if you played 3 or more Sessions in it.
-- A milestone ("A milestone, from the coach") is said once, and stays said after a restart.
+- A milestone card ("From your Session on (date)") is said once, and stays said after a restart.
 - "Hide" on a card → "Hidden for seven days. Settings → Coach → Suggestions turns these off."
 - After a graded Take answer "Was this grade fair?" with "No" → "Thanks: kept as not fair. Tap Yes
   to change it." That Take is left out of clean tempo.
@@ -184,7 +190,8 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
   receipt as on Today, with "Undo".
 - "Coach model": "Off" / "Standard" / "Studio"; one not on disk opens "Download AI Model".
 - Once downloaded: "Standard · Qwen3 4B · 2.5 GB" with its own "Remove"; "Remove models and
-  voices" removes all. A line says how it is used, e.g. "Tips, reports and chat all use the AI".
+  voices" removes all. Once Standard is loaded (on a GPU) a line reads "Tips, reports and chat
+  all use the AI" (the word "chat" is a leftover: Ask no longer has a free chat).
 
 ## Built but switched off (so you do not look for it)
 
@@ -200,7 +207,10 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
 
 - Ask's finisher offer has a button reading "Go", not a word that names the action.
 - Typed changes ("slower", "loop bars 3 to 4") are offers with one button; only the chips act
-  at once. Typed commands are read in English only; other languages get the chips and search.
+  at once. Typed commands work in every app language; typed questions are matched in English
+  only (other languages get the chips and a search over your Paths).
+- The wizard's coach step and Ask's help still say the model writes "the note after a Take";
+  in a Path Session it does not (the app's own rules write it).
 - "Hear it" works only on Today, Paths and Progress, one at a time, and not while anything plays.
 - If you press Play twice fast while a "Hear it" preview is still loading, a short click can
   still come through (Metronome, where Play arms a count-in).
