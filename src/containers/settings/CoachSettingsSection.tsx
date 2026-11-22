@@ -16,7 +16,7 @@ import { MODEL_TIERS, gbText, tierOnDisk, tiersOnDisk } from "../../coach/brainD
 import { COACH_MODEL_TIERS } from "../../hooks/coachLoader";
 import type { CoachStance } from "../../coach/learningMode";
 import { formatBytes } from "./formatBytes";
-import { coachStatusLabel, coachTierLabel, withLoaderState } from "./coachStatus";
+import { coachStatusLabel, coachTierLabel, withLoaderState, withRouterState } from "./coachStatus";
 import { removeCoachRouter, useCoachModel } from "../../hooks/useCoachModel";
 import { ROUTER_MODEL_NAME } from "../main-window/CoachModelSelectorRouter";
 import { CoachGroup } from "./CoachGroup";
@@ -119,6 +119,11 @@ export function CoachSettingsSection({
   // The one tier being removed by its own Remove, if any; `<tier>-older` for
   // the older copy of a tier.
   const [removingTier, setRemovingTier] = useState<ModelTier | `${ModelTier}-older` | "router" | null>(null);
+  // The router's Remove (leg c3d3g-ui): a press already on its way, read in the
+  // same tick as the press (state would let a double click through), and
+  // whether the last one failed (its own line: review c3d3bu L7).
+  const routerRemovePending = useRef(false);
+  const [routerRemoveFailed, setRouterRemoveFailed] = useState(false);
   // Which voice (if any) is currently mid-preview. Drives the inline
   // equalizer-style bars rendered inside that voice's toggle button so
   // the user gets visible feedback during the 200-1500 ms synthesis
@@ -185,14 +190,17 @@ export function CoachSettingsSection({
     }, 1000);
     return () => clearInterval(id);
   }, [coachCaps?.loading]);
-  const coachStatus = withLoaderState(
-    coachStatusLabel(
-      coachCaps,
-      // Prefer the capabilities snapshot: it and the residency flag were
-      // read in the same call, so the two can never disagree.
-      coachCaps?.brainDownloaded ?? !!modelStatus?.brainReady,
+  const coachStatus = withRouterState(
+    withLoaderState(
+      coachStatusLabel(
+        coachCaps,
+        // Prefer the capabilities snapshot: it and the residency flag were
+        // read in the same call, so the two can never disagree.
+        coachCaps?.brainDownloaded ?? !!modelStatus?.brainReady,
+      ),
+      model.state,
     ),
-    model.state,
+    model.router,
   );
   // Which tiers actually reach the model on this machine (T04b). Null
   // unless a model is resident, so it never appears above the line that
@@ -427,7 +435,16 @@ export function CoachSettingsSection({
             </span>
             <button
               className="coach-download-btn coach-tier-remove"
-              disabled={removing || removingTier !== null || model.router.state === "unloading" || model.router.download?.phase === "running"}
+              disabled={
+                removing ||
+                removingTier !== null ||
+                // Not while it loads, warms or unloads (an Off or a Remove pending): a load still in
+                // flight could land after the file is gone (review c3d3bu M2).
+                model.router.state === "loading" ||
+                model.router.state === "warming" ||
+                model.router.state === "unloading" ||
+                model.router.download?.phase === "running"
+              }
               aria-label={t("settings.coach.removeTierLabel", {
                 name: t("coachModel.entry", {
                   tier: t("coachModel.router.name"),
@@ -436,12 +453,17 @@ export function CoachSettingsSection({
                 }),
               })}
               onClick={async () => {
+                // A second press while one is on its way, or while an Off unloads it, does nothing.
+                const r = model.router;
+                if (routerRemovePending.current || !r || r.state === "unloading" || r.state === "loading" || r.state === "warming") return;
+                routerRemovePending.current = true;
                 setRemovingTier("router");
-                setRemoveError(null);
+                setRouterRemoveFailed(false);
                 try {
-                  // The loader keeps Rust's reason to itself: the line names what failed.
-                  if (!(await removeCoachRouter())) setRemoveError(t("coachModel.router.name"));
+                  // The loader keeps Rust's reason to itself: the line says what failed.
+                  if (!(await removeCoachRouter())) setRouterRemoveFailed(true);
                 } finally {
+                  routerRemovePending.current = false;
                   setRemovingTier(null);
                 }
               }}
@@ -449,9 +471,9 @@ export function CoachSettingsSection({
               {removingTier === "router" || model.router.state === "unloading" ? t("settings.coach.removing") : t("settings.coach.removeTier")}
             </button>
           </li>
-          {removeError && !modelStatus?.brainReady && (
+          {routerRemoveFailed && (
             <li className="coach-brain-status coach-brain-status-warn" role="alert">
-              {t("settings.coach.removeFailed", { error: removeError })}
+              {t("coachModel.router.removeFailed")}
             </li>
           )}
         </ul>

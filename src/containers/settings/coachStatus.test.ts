@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { coachStatusLabel, coachTierLabel } from "./coachStatus";
+import { coachStatusLabel, coachTierLabel, withRouterState } from "./coachStatus";
 import type { CoachCapabilities } from "../../ipc.desktop";
 
 const caps = (over: Partial<CoachCapabilities> = {}): CoachCapabilities => ({
@@ -168,5 +168,36 @@ describe("coachTierLabel", () => {
       params: undefined,
       tone: "info",
     });
+  });
+});
+
+describe("the router (Ask helper) resident or loading (leg c3d3g-ui, review c3d3bu M3)", () => {
+  const routerCaps = caps({ modelResident: true, backend: "vulkan", modelName: "Qwen3 1.7B", modelRole: "router", tipsUseModel: false, rephraseP50Ms: 900 });
+
+  it("resident: the Ask helper is loaded, never 'Coach model running'", () => {
+    expect(coachStatusLabel(routerCaps, true)).toEqual({
+      key: "settings.coach.statusRouterActive",
+      params: { model: "Qwen3 1.7B", backend: "Vulkan" },
+      tone: "ok",
+    });
+  });
+
+  it("resident: tips, notes and reports are rule-made, never 'Reports: AI'", () => {
+    expect(coachTierLabel(routerCaps)).toEqual({ key: "settings.coach.tiersRouter", tone: "info" });
+  });
+
+  it("a stock model resident: the lines are as before", () => {
+    expect(coachStatusLabel(caps({ modelResident: true, backend: "vulkan", modelName: "Qwen3 4B", modelRole: "stock" }), true)?.key).toBe("settings.coach.statusActive");
+    expect(coachTierLabel(caps({ modelResident: true, modelRole: "stock", tipsUseModel: true }))?.key).toBe("settings.coach.tiersAllModel");
+  });
+
+  it("chosen and loading: names the helper, not a coach model with written tips until it is ready", () => {
+    const warming = { key: "settings.coach.statusWarmingUp", tone: "info" as const };
+    expect(withRouterState(warming, { chosen: true, state: "loading" })).toEqual({ key: "settings.coach.statusRouterLoading", tone: "info" });
+    expect(withRouterState({ key: "settings.coach.statusOnDiskOff", tone: "info" }, { chosen: true, state: "loading" })?.key).toBe("settings.coach.statusRouterLoading");
+    // Not chosen, or not offered: as before.
+    expect(withRouterState(warming, { chosen: false, state: "onDisk" })).toBe(warming);
+    expect(withRouterState(warming, null)).toBe(warming);
+    expect(withRouterState(null, { chosen: true, state: "loading" })).toBeNull();
   });
 });
