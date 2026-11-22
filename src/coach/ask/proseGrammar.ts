@@ -49,17 +49,32 @@ export const QUESTION_OPENERS: readonly string[] = [
   "anybody", "anyone", "anything", "right", "ok", "okay", "yes", "sure", "huh",
 ];
 
-type Trie = Map<string, Trie> & { end?: boolean };
+/**
+ * Prefixes no word may start with at all. Without them the model, wanting
+ * "your", wrote "your" and was made to go on ("yourmind", "yourexterity": 7 of
+ * 40 answers in the first run, all refused by the allow-list). With them the
+ * token " your" cannot be sampled, so the model picks another word. "youth"
+ * and "myth" go with them.
+ */
+export const PERSON_PREFIXES: readonly string[] = ["you", "my"];
 
-function trieOf(words: readonly string[]): Trie {
+type Trie = Map<string, Trie> & { end?: boolean; ban?: boolean };
+
+function trieOf(words: readonly string[], banned: readonly string[] = []): Trie {
   const root: Trie = new Map();
-  for (const w of words) {
+  const add = (w: string): Trie => {
     let at = root;
     for (const ch of w) {
       if (!at.has(ch)) at.set(ch, new Map());
       at = at.get(ch)!;
     }
-    at.end = true;
+    return at;
+  };
+  for (const w of words) add(w).end = true;
+  for (const p of banned) {
+    const at = add(p);
+    at.ban = true;
+    at.clear();
   }
   return root;
 }
@@ -92,6 +107,8 @@ function stemRules(name: string, words: readonly string[], upper: boolean): stri
     const alts: string[] = [];
     const depth = prefix.length;
     for (const [ch, child] of [...node.entries()].sort(([a], [b]) => a.localeCompare(b))) {
+      if (child.ban) continue; // nothing may start with this prefix: no way in, and the class below leaves its letter out
+
       const childRule = `${name}-${prefix}${ch}`;
       const len = depth + 1;
       // The child prefix is a whole word only if it is long enough and not on the list.
@@ -104,7 +121,7 @@ function stemRules(name: string, words: readonly string[], upper: boolean): stri
     if (other) alts.push(`${other} [a-z]${depth + 1 >= 2 ? "*" : "+"}`);
     out.push(`${rule} ::= ${alts.join(" | ")}`);
   };
-  walk(trieOf(words), "", name);
+  walk(trieOf(words, PERSON_PREFIXES), "", name);
   return out;
 }
 

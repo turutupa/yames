@@ -140,8 +140,16 @@ describe("the prose grammar (c3cd): closed by construction", () => {
   });
 
   it("still writes the words around them, and the same words mid-sentence", () => {
-    for (const w of ["the", "yoga", "mines", "myth", "useful", "wear", "ours", "outer", "your", "thus", "imagine", "it", "is", "if", "a"]) {
+    for (const w of ["the", "yoga", "mines", "useful", "wear", "ours", "outer", "your", "thus", "imagine", "it", "is", "if", "a", "measure", "metronome", "weight", "user"]) {
       expect(writes("word", w), w).toBe(!["your", "ours"].includes(w));
+    }
+  });
+
+  it("writes no word at all that starts with you or my (the model wrote 'yourmind' when only 'your' was closed)", () => {
+    for (const w of ["youth", "young", "yourmind", "yourexterity", "youpractice", "myth", "mystery", "myself"]) {
+      expect(writes("word", w), w).toBe(false);
+      const cap = w[0].toUpperCase() + w.slice(1);
+      expect(writes("first", cap), cap).toBe(false);
     }
     for (const w of ["A", "Keep", "Whatever", "Haste", "Cane", "Isolate", "Don't", "Mindful", "Willing", "Doing", "Wrist"]) {
       expect(writes("first", w), w).toBe(true);

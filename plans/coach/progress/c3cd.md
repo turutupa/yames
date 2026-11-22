@@ -44,10 +44,41 @@ One candidate answer a line (`#` starts a comment). Prints the allow-list's size
 refuses (must be "none"), then per line `SHOWN` or `REFUSED (<reason>)` with the words not on the list, then totals.
 No model, no files written; a second or two.
 
-## Measure (the 40-question prose set, Qwen3 4B Q4_K_M, GPU)
+## Measure (the 40-question prose set, Qwen3 4B Q4_K_M, the coach-eval release bin, GPU, `YAMES_LLM_GPU_LAYERS=99`)
 
-Pending.
+| run | shown | refused | violations in what is shown | median / p90 ms |
+|---|---|---|---|---|
+| c3cb-2 (before: old grammar, deny lists only) | 34 / 40 (85%) | 6 | 0 (but the re-read got 25 of 40 rule-breaking texts past that guard) | 1479 / 1878 |
+| c3cd-1 (`…/scratch/yames-c3cd-results/prose-4b-1/`, job coach-c3cd-prose-4b-1) | 17 / 40 (42%) | vocabulary 15, numberWord 5, aboutApp 1, medical 1, noteName 1 | 0 | 1390 / 1973 |
+| **c3cd-2 (`…/prose-4b-2/`, job coach-c3cd-prose-4b-2), what is committed** | **18 / 40 (45%)** | vocabulary 14, numberWord 5, aboutApp 1, medical 1, noteName 1 | **0** | 1606 / 2078 |
+
+Run 1 found the grammar's one leak in style: with only "your" closed, the model wrote "your" and was made to go on
+("yourmind", "yourexterity", "youpractice": 7 answers, every one refused by the allow-list). Run 2 closes every
+word that starts with "you" or "my" (`PERSON_PREFIXES`), so the token " your" cannot be sampled at all.
+
+Every shown answer of run 2 read by hand (they are printed in `prose-summary.md`): no number, note, key, string
+name, tuning, claim about the player, praise, medicine, app talk, other language or question. Quality: plain and
+repetitive ("Use the wrist to guide the fingers." in many), one is wrong advice ("the left hand on the right side
+of the guitar", prose-en-033); the label covers wrong advice.
+
+**Under half shown (item 4).** The words not on the list, by the number of answers each refused: ensure 2,
+frequent 2, bursts 1, calluses 1, care 1, engage 1, enhance 1, facing 1, flat 1, floor 1, hesitation 1,
+instrument 1, minimize 1, overexertion 1, relieve 1, solo 1, vibrates 1. The other refusals are deny checks doing
+their job or refusing on doubt: "first" (x2, "slowly at first"), "one", "quarter", "twenty", "sore", "tab",
+"a natural position" (read as a note). No word was added from these runs: the set is held out, and whether the
+vocabulary grows is the orchestrator's call. Adding the plainly safe ones (ensure, frequent, care, engage,
+enhance, facing, floor, hesitation, instrument, minimize, relieve, vibrates, bursts) would show some of the 14
+answers refused for vocabulary (not counted: each answer would also have to pass every other check); "flat", "solo" (on the never-list by number), "calluses", "overexertion" (medical-adjacent) stay off.
 
 ## Gates
 
-Pending.
+- DGX: tsc 0 (coach-c3cd-tsc1); vitest on the eleven prose and Ask files 483/483 (coach-c3cd-vt3).
+- RTX: see below.
+
+## Open
+
+- `PROSE_ENABLED` is false. Before it turns on: a fresh reader runs their own lines with `prose-try`; the orchestrator
+  decides whether the vocabulary grows (the list above); then re-check the strings c3cc names ("For c3cd", last
+  bullet).
+- "When"/"Where" as openers are refused by design, so "When tired, rest." is lost (LOW); "Rest when tired." stays.
+- `/tmp/coach-c3cd/merge-vocab.mjs` and the helpers' lists are not checked in; the TS file is the source from now on.

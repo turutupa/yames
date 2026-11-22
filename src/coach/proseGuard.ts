@@ -22,7 +22,7 @@
  * praise, another language) is refused by the list-and-shape checks before it.
  */
 import { bannedClaimsIn } from "../paths/honesty";
-import { PERSON_WORDS, QUESTION_OPENERS } from "./ask/proseGrammar";
+import { PERSON_PREFIXES, PERSON_WORDS, QUESTION_OPENERS } from "./ask/proseGrammar";
 import { PROSE_VOCABULARY } from "./proseVocabulary";
 
 export type ProseVerdict = { ok: true; text: string } | { ok: false; why: ProseRejection };
@@ -401,6 +401,8 @@ function lowerWords(text: string): string[] {
 export function speaksInPerson(text: string): boolean {
   for (const w of lowerWords(text)) {
     if (PERSON_SET.has(w)) return true;
+    // The grammar writes no word that starts with these at all ("yourmind").
+    if (PERSON_PREFIXES.some((p) => w.startsWith(p))) return true;
     const stem = w.split("'")[0];
     if (stem && PERSON_SET.has(stem)) return true;
   }
@@ -435,7 +437,7 @@ export function deniedWord(word: string): ProseRejection | null {
   if (PAIN.test(w) || MEDICAL.test(w)) return "medical";
   if (PRAISE.test(w)) return "praise";
   if (FOREIGN_WORDS.has(w)) return "notEnglish";
-  if (PERSON_SET.has(w) || PERSON_SET.has(w.split("'")[0])) return "person";
+  if (PERSON_SET.has(w) || PERSON_SET.has(w.split("'")[0]) || PERSON_PREFIXES.some((p) => w.startsWith(p))) return "person";
   return null;
 }
 

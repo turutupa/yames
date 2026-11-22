@@ -127,7 +127,7 @@ export const SHOWN_C3CD: readonly string[] = [
   "Use light pressure, just enough for the note to ring clearly.",
   "Keep the thumb behind the neck and the fingers curved.",
   "Work on a short passage until it feels easy, then add the next bit.",
-  "Mute the unused strings with the side of the palm.",
+  "Mute the other strings with the side of the palm.",
   "Breathe slowly and keep the shoulders relaxed.",
   "Practise slowly with a metronome and speed up only when it feels easy.",
 ];
