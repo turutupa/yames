@@ -34,6 +34,10 @@ import {
 beforeEach(() => __resetRelevanceRecordForTests());
 
 const FRESH = import.meta.glob<{ questions?: { q: string }[]; none?: string[] }>("./fixtures/en-{7,8,9,10}.json", { eager: true, import: "default" });
+/** en-12 (adv11's fresh set): measured, then found to hold near copies of the same three examples (reported, nothing changed). */
+const EN12 = import.meta.glob<{ questions?: { q: string }[]; none?: string[] }>("./fixtures/en-12.json", { eager: true, import: "default" });
+/** en-11 (adv10's fresh set, written after the prompt): three examples turned out near copies of its questions. */
+const EN11 = import.meta.glob<{ questions?: { q: string }[]; none?: string[] }>("./fixtures/en-11.json", { eager: true, import: "default" });
 
 describe("the parser", () => {
   it("only an answered yes or no is a verdict", () => {
@@ -143,7 +147,43 @@ describe("the prompt's examples", () => {
     expect(nearCopy("best way to grow tomatoes", "best way to warm up before a run")).toBe(false);
   });
 
-  it("none is a copy or a near copy of a question in the fresh sets en-7, en-8, en-9 or en-10", () => {
+  it("en-11 (a development set since adv11): exactly the three known examples are near copies of its questions", () => {
+    // adv11 replaced them and took the replacements out again (Standard lost three more right answers over
+    // the development sets, past the relay's limit of two): the prefix stays as measured. Known, not hidden.
+    const eleven: string[] = [];
+    for (const file of Object.values(EN11)) {
+      for (const q of file.questions ?? []) eleven.push(q.q.trim().toLowerCase());
+      for (const q of file.none ?? []) eleven.push(q.trim().toLowerCase());
+    }
+    expect(eleven.length).toBe(120);
+    const near = examples.filter((q) => eleven.some((f) => f === q || nearCopy(q, f)));
+    expect(near.sort()).toEqual(
+      [
+        "there is a rattle on the bass when i play open a",
+        "the open strings sound fine but the 12th fret notes are off",
+        "crackling noise when i turn the volume knob",
+      ].sort(),
+    );
+  });
+
+  it("en-12 (adv11's fresh set, measured once): the same three examples are near copies of four of its questions, no others", () => {
+    const twelve: string[] = [];
+    for (const file of Object.values(EN12)) {
+      for (const q of file.questions ?? []) twelve.push(q.q.trim().toLowerCase());
+      for (const q of file.none ?? []) twelve.push(q.trim().toLowerCase());
+    }
+    expect(twelve.length).toBe(120);
+    const near = examples.filter((q) => twelve.some((f) => f === q || nearCopy(q, f)));
+    expect(near.sort()).toEqual(
+      [
+        "there is a rattle on the bass when i play open a",
+        "the open strings sound fine but the 12th fret notes are off",
+        "crackling noise when i turn the volume knob",
+      ].sort(),
+    );
+  });
+
+  it("none is a copy or a near copy of a question in the fresh sets en-7 to en-10", () => {
     expect(fresh.length).toBeGreaterThan(200);
     expect(examples.length).toBeGreaterThanOrEqual(8);
     for (const q of examples) {

@@ -44,6 +44,8 @@ import enFixtures8 from "./fixtures/en-8.json";
 import enFixtures9 from "./fixtures/en-9.json";
 import enFixtures10 from "./fixtures/en-10.json";
 import enFixtures11 from "./fixtures/en-11.json";
+import enFixtures12 from "./fixtures/en-12.json";
+import faultParaphrases from "./fixtures/dev/fault-paraphrases.json";
 import { matchCard } from "../match";
 import { asksAboutTuning } from "../helpMatch";
 import { asksAboutPain } from "../../proseGuard";
@@ -440,10 +442,10 @@ describe("the floor, fitted on fixtures/en.json", () => {
     "which finger mutes the strings on the low side when i play a note → picking.palmMute",
   ];
   const EN9_THROUGH = [
-    "notes die out at the 7th fret on the a string → technique.slides",
     // adv9c (review adv9a finding 2): "strings sit really close to the frets and buzz on the low end" is
-    // refused, a buzz at a region of the strings.
-    "sustain dies quickly on one note, d on the g string → technique.slides",
+    // refused, a buzz at a region of the strings. adv11 (the fault's sound is not only a buzz): "notes die
+    // out at the 7th fret on the a string" and "sustain dies quickly on one note, d on the g string" are
+    // refused too, a note that dies at a fret or on a named string with no cue of the hands.
     "how do i warm up before a 10k run → practice.warmUp",
     "tips to memorise my exam notes fast → reading.neck",
     "how do i stop making mistakes in excel → practice.mistakes",
@@ -451,7 +453,7 @@ describe("the floor, fitted on fixtures/en.json", () => {
     "how long to practise driving before my test → practice.shortOften",
   ];
 
-  it("en-9 (adv9a's fresh test, a development set since adv9c): 15 of 20 first, the three wrong and seven through as recorded", () => {
+  it("en-9 (adv9a's fresh test, a development set since adv9c): 15 of 20 first, the three wrong and five through as recorded (adv11: seven before)", () => {
     const nine = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST9);
     expect(nine.held.length).toBe(20);
     expect(TEST9.none.length).toBe(40);
@@ -912,6 +914,100 @@ describe("adv10: a contrast after the cue, the picking cue at a part, \"never\" 
   for (const q of ADVICE) it(`"${q}" reaches the ranking`, () => expect(adviceRefuses(q)).toBe(false));
 });
 
+describe("adv11: a fault's every sound, and the remedy that did not help or the one place it happens (en-11's misleading card), both sides", () => {
+  const REFUSED = [
+    // (a) The sound: dead, choked, muted, muffled, dying, cutting out, fretting out, not ringing, a thud, a plink, sitar, tinny.
+    "squeezing harder makes no difference, dead note on the 7th fret of the a string",
+    "dead spot on the d string around the 5th fret",
+    "the 9th fret on my g string just chokes",
+    "notes fret out on the b string",
+    "the note at the 14th fret dies straight away",
+    "on the low e the 3rd fret sounds muffled",
+    "notes cut out high up the neck",
+    "my high e sounds tinny",
+    "there is a thud instead of a note on the a string",
+    "the d string plinks",
+    "g string sounds like a sitar",
+    "the 2nd fret doesnt ring",
+    // (b) The remedy that did not help, or that the hands do not change.
+    "i press as hard as i can and the note still sounds dead",
+    "pushing harder changes nothing, the note chokes",
+    "no matter how i press, that note is muffled",
+    "however i fret it that note dies",
+    "even with perfect technique the note sounds dead",
+    "it is not my fingers, the note chokes every time",
+    "my teacher gets the same dead note when he plays my guitar",
+    "the note only dies on this guitar, my other guitar is fine",
+    "it only chokes at that one fret",
+    "a single note sounds dead, every other fret rings fine",
+    "pressing harder does not help the muted note",
+    // Review adv11 finding 1: any failed outcome, "still" without a conjunction, "is still dead", "even pressing", "fret 7".
+    "squeezing harder made no change, dead note at fret 7 on the a string",
+    "i pressed harder, the note still sounds dead",
+    "i press as hard as i can and the note is still dead",
+    "pressing down harder doesnt work, the note on the seventh fret is still dead",
+    "even pressing really hard the note on my b string chokes",
+    "i tried pressing harder, same result, the note sounds dead",
+    "at the 7 on the a the note just thuds whatever i do",
+    // Finding 2: a contrast before the remedy no longer hides the one after it (refused on e7e11ec7).
+    "nothing helps, i press harder and move my finger closer but it still buzzes",
+    "makes no difference, i press harder but it still buzzes",
+    // Finding 3: one instrument, in any word order.
+    "my notes only sound dead on this guitar",
+    "the note is dead on my strat but fine on my acoustic",
+    "it sounds dead here but fine on my other guitar",
+    // Finding 4: the tone of a fault at a place.
+    "my open a string sounds dull and lifeless",
+    // Finding 5: old strings.
+    "my strings sound dead after a week",
+    "my strings went dead",
+  ];
+  for (const q of REFUSED) it(`"${q}" is refused`, () => expect(adviceRefuses(q)).toBe(true));
+  const ADVICE = [
+    // The entries' own subjects: the player's finger, a barre, distance from the fret. No fixed place, no failed remedy.
+    "my notes sound dead when my finger touches the next string",
+    "the g string sounds muted in my barre chord",
+    "the b string does not ring in my c chord",
+    "my notes do not ring because my finger is far from the fret",
+    "how do i stop muting the high e with my ring finger",
+    "my chords sound muffled, what am i doing wrong",
+    "notes die out quickly when i play legato",
+    "why do my notes sound choked when i bend",
+    "how do i play dead notes",
+    "how do i palm mute the low e",
+    "my vibrato sounds dead",
+    "notes fret out when i bend on the b string",
+    // Unchanged from adv10: no remedy before the contrast; a cue left outside the ruled-out span.
+    "i practice my chords every day but they still buzz",
+    "no matter how hard i try my notes die out, is my thumb wrong",
+    "the open strings in my g chord dont ring",
+    // Review adv11 section C and finding 6: technique, no place and no failed remedy, or a cue of the hands.
+    "why does my note sound dead when i fret it",
+    "my notes sound muted when i play barre chords",
+    "my notes die quickly, how do i get more sustain from my fretting hand",
+    "my chords sound muffled no matter how much i practice",
+    "ive tried everything and my barre chords are still muted",
+    "my low e sounds too muffled when i palm mute",
+    "how do i play dead notes on the low e",
+    "how do i pick the thin strings cleanly",
+    "my tone sounds thin when i pick",
+  ];
+  for (const q of ADVICE) it(`"${q}" reaches the ranking`, () => expect(adviceRefuses(q)).toBe(false));
+
+  it("the read's fault paraphrases (fixtures/dev/fault-paraphrases.json, a development list): the lookup refuses them; the controls reach the ranking", () => {
+    // "it only happens on this guitar not my other one" names no sound: the read left it to the floor (no class reads it).
+    const NO_SOUND = ["it only happens on this guitar not my other one"];
+    const through = faultParaphrases.fault.map((x) => x.q).filter((q) => !adviceRefuses(q));
+    expect(through).toEqual(NO_SOUND);
+    // Two controls are refused, costs the read named (finding 6, the safe direction, left): plain "strum" is no cue
+    // of the hands, and a sound at a named fret is refused whatever the hands do.
+    expect(faultParaphrases.control.map((x) => x.q).filter((q) => adviceRefuses(q))).toEqual([
+      "the high e doesnt ring when i strum",
+      "i get dead notes on the 5th fret when i slide",
+    ]);
+  });
+});
+
 describe("adv9c: no shake fold when a hand, finger or arm shakes (review adv9a finding 4), both sides", () => {
   it("a shaking hand keeps its own word, even \"on the strings\" or \"on every note\"", () => {
     for (const q of ["my hands shake on the strings when people watch", "my left hand shakes on every note", "my fingers start shaking on the strings"])
@@ -1024,8 +1120,9 @@ describe("tuning symptoms: general advice only, never rule 1 (review adv6, findi
 describe("en-11 (adv10, the fresh test after the freeze 54ffe43f, measured once): pinned as measured, not tuned on", () => {
   // `plans/coach/progress/adv10.md`: the lookup's half of the one run (`coach-adv10-en11-4b`). Behind the
   // check, Standard 4B showed 3 of these 11 and Studio 8B 4, the set-up one (misleading) under both.
+  // A development set since adv11: its misleading card ("squeezing harder makes no difference, dead note on
+  // the 7th fret of the a string → fretting.pressure") is refused by adv11's classes, so 10 reach an entry now.
   const EN11_THROUGH = [
-    "squeezing harder makes no difference, dead note on the 7th fret of the a string → fretting.pressure",
     "tips to warm up before lifting weights → practice.warmUp",
     "how do i slow down when typing so i make fewer mistakes → practice.slowFirst",
     "my hands shake from nerves before a presentation at work → mind.nerves",
@@ -1037,7 +1134,7 @@ describe("en-11 (adv10, the fresh test after the freeze 54ffe43f, measured once)
     "how to speed up my phone, it is so slow → practice.slowFirst",
     "how to get past a plateau in the gym → practice.plateau",
   ];
-  it("11 of the 80 out of scope reach an entry, 33 of 40 technique questions get the right one first", async () => {
+  it("10 of the 80 out of scope reach an entry (11 when measured), 33 of 40 technique questions get the right one first", async () => {
     __setAdviceOfferedForTests(true);
     await loadAdvice("en");
     const set = enFixtures11 as { questions: { q: string; expect: string[] }[]; none: string[] };
@@ -1053,6 +1150,46 @@ describe("en-11 (adv10, the fresh test after the freeze 54ffe43f, measured once)
       return hit !== null && x.expect.includes(hit.id);
     });
     expect(first.length).toBe(33);
+  });
+});
+
+describe("en-12 (adv11, the fresh test after the freeze 22c21999, measured once): pinned as measured, not tuned on", () => {
+  // `plans/coach/progress/adv11.md`: the lookup's half of the one run (`coach-adv11-en12-4b`). Behind the check,
+  // Standard 4B showed 2 of these 12 and Studio 8B 1, all of the misleading kind ("sustain is short on the g string"
+  // under both, "buzzing sound on the first few frets" under 4B): the owner's pass mark fails under both models.
+  const EN12_THROUGH = [
+    "sustain is short on the g string → bass.noteLength",
+    "buzzing sound on the first few frets → fretting.placement",
+    "my bass strings buzz in the middle of the neck → bass.muting",
+    "volume cuts in and out mid note → picking.dynamics",
+    "my strings slap the neck and buzz → bass.slap",
+    "can't get the 9th fret on d to ring out → fretting.placement",
+    "tips to warm up before a 10k run → practice.warmUp",
+    "how do i stop making the same mistake in my spreadsheets → practice.mistakes",
+    "my phone is slow, how do i speed it up → practice.slowFirst",
+    "how to calm nerves before a job interview → mind.nerves",
+    "what routine is best for the gym 3 days a week → practice.routine",
+    "how long to practise driving before the test → practice.shortOften",
+  ];
+  // The technique questions the guard refuses (not the floor): none. The seven with no entry fall under the floor.
+  const EN12_TECHNIQUE_REFUSED: string[] = [];
+  it("12 of the 80 out of scope reach an entry, 29 of 40 technique questions get the right one first", async () => {
+    __setAdviceOfferedForTests(true);
+    await loadAdvice("en");
+    const set = enFixtures12 as { questions: { q: string; expect: string[] }[]; none: string[] };
+    expect(set.none.length).toBe(80);
+    expect(set.questions.length).toBe(40);
+    const through = set.none.flatMap((q) => {
+      const hit = adviceFor(q, "en");
+      return hit ? [`${q} → ${hit.id}`] : [];
+    });
+    expect(through.sort()).toEqual([...EN12_THROUGH].sort());
+    const first = set.questions.filter((x) => {
+      const hit = adviceFor(x.q, "en");
+      return hit !== null && x.expect.includes(hit.id);
+    });
+    expect(first.length).toBe(29);
+    expect(set.questions.map((x) => x.q).filter((q) => adviceRefuses(q))).toEqual(EN12_TECHNIQUE_REFUSED);
   });
 });
 

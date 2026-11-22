@@ -70,6 +70,15 @@ export function advicePlan(mode: AdviceCheck, modelAllowed: boolean): AdvicePlan
  * question in the fresh sets `en-7` to `en-10` (a test says so). Leg adv9c-c
  * replaced six examples that were near copies (review adv9b L1), so this
  * prompt is not the one adv9b measured: the en-10 run is the one that counts.
+ * adv11 tried two changes and took both out (the relay's rule: more than two
+ * more right answers lost over the development sets for either model): three
+ * examples of the set-up fault class (Standard lost ten more), and fresh
+ * replacements for the three examples that are near copies of en-11 questions
+ * (Standard lost three more). The prefix is byte-equal to e7e11ec7's; three of
+ * its examples are near copies of en-11 questions ("there is a rattle on the
+ * bass when i play open a", "the open strings sound fine but the 12th fret
+ * notes are off", "crackling noise when I turn the volume knob"), so en-11,
+ * a development set now, is no clean measure of the check (progress/adv11.md).
  */
 export const RELEVANCE_PREFIX = `TASK: A guitar or bass player typed a question. The app found one short help entry for it, shown by its heading. Decide whether that entry answers the question.
 
