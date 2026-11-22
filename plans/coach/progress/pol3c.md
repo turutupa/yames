@@ -23,5 +23,13 @@ Brief: `plans/tasks/coach/NEXT-LEGS-s8.md` "pol3c", plus inst2-review LOW-1 / LO
 | rules1d L1 (missed refusals) | left: es "cámbiame la nota a un diez" (nota is ambiguous: a fix refuses "cámbiame la nota a un re"), tr "bu denemeyi puanlama" (noun as often): both need a wider refusal. pl / tr "100 yap" / ja now refuse. | |
 | rules1d L3 (ordinary commands unrouted) | ja / zh loop ranges done (`placedRange` in router.ts); de "moll pentatonisch" added; fr "montre ma progression" left ("progression" is also a chord progression: a wrong go_to risk); de "A-Moll" (hyphen) left | `router.test.ts` "pol3c: a range of bars…"; de recipeCases line |
 
+## Gates
+
+- DGX: `coach-pol3c-tsc` pass; `coach-pol3c-vt2` (src/coach/ask + the touched files) 1 fail, fixed (L4's test mid-line), `-vt3` pass; `-vt4` pass.
+- RTX at 93d6449a (coach 8f57c323 merged): tsc PASS, build PASS, layout ask ask-tools ask-typed ask-cards ask-help PASS (28 + 27);
+  vitest FAIL 1 of 53,110: `CoachReminderRow.test.tsx` "one read for the pair" faked Date but not `performance` (L5's clock): fixed in 504ce3e3.
+- RTX at 504ce3e3: tsc PASS, vitest PASS (53,100 passed, 10 skipped), build PASS, layout tool-coach PASS (57; for the
+  stylesheet change). The ask specs passed at 93d6449a, which differs only by that test file.
+
 Fixtures after the router changes (`node scripts/coach-eval.mjs try --file … --quiet`): never.two-sided 0 "=" / 19 "!" missed,
 never.reader 0 / 50, never.reader4 0 / 13: unchanged.
