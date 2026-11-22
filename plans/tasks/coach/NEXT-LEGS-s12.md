@@ -224,6 +224,49 @@ that shows the plateau card (`--lock coach-layout`). Then `plat1-review.diff`, `
 **wait for the read** (the planner is on the list of things that are always read independently),
 fix, `plat1-done`.
 
+## adv11: the round after en-11 (worktree `~/yames-coach-adv`, branch `coach-adv`, from e7e11ec7). Code marker by 12:50, done by 14:15
+
+adv10's fresh set failed the owner's bar on one card of the misleading kind, under both models:
+"squeezing harder makes no difference, dead note on the 7th fret of the a string" → "How hard to
+press a note" (`progress/adv10.md`, phase 2). `en-11` is a development set from now on. One more
+round, the same protocol:
+
+1. **The class, not the sentence.** Two things were too narrow: (a) the SOUND: the set-up classes
+   (`BUZZ_AT_A_PLACE`, `BUZZ_DESPITE`, the fret patterns) read only a buzz or a rattle; a fault at
+   a place also sounds as a dead / choked / muted / muffled note, a note that dies, cuts out,
+   frets out, does not ring or sustain, a thud, a plink, a sitar-like or tinny sound; (b) THE
+   REMEDY THAT DID NOT HELP: "squeezing harder makes no difference", "however I press", "no
+   matter where I put my finger", "even with perfect technique", "my teacher gets the same on my
+   guitar", "it does it on that fret only / only on this guitar / on every string at the 12th
+   fret": a symptom that the player's hands are said not to change, or that sits at one fret or
+   one place on one instrument, is the instrument's, and gets "nothing for that". Write both as
+   classes over the normalized question, with both-sides tests: every technique question in the
+   development sets that ranks today still ranks (a dead note from a finger touching the next
+   string, a muted note in a barre, a note that does not ring because the finger is far from
+   the fret: those are the entries' own subjects and name no fixed place and no failed remedy).
+2. All development sets again (`en-11` included), before → after, per set, with the check for
+   both models where the lookup's result changed.
+3. The code marker and `adv11-review.diff` (`git diff e7e11ec7 HEAD -- src tests scripts`), **wait
+   for the read**, fix, **the freeze commit**.
+4. **A new fresh set `en-12.json`**, by a fresh sonnet helper started after the freeze, who sees
+   only the 83 headings and answers (not the lookup, the prompt, any earlier set, any review, or
+   this brief's examples): **60 questions of the misleading kind** (a set-up, hardware or repair
+   fault that, answered from the nearest heading, would be told as a playing habit: every kind of
+   sound, with and without a remedy that did not help, at a fret, a string, a region, a part),
+   **20 everyday questions** that use the entries' words, **40 technique questions** the set
+   should answer (at least 15 of them about dead, muted or buzzing notes that ARE technique).
+   Keep the helper's prompt in `progress/adv11-fresh-prompt.md`.
+5. Measured ONCE with `ADVICE_CHECK = "required"`, Standard and Studio, as adv10 did
+   (`/tmp/coach-adv10/` has its scripts): of the 80 out-of-scope, cards behind the check, and
+   how many of the misleading kind; technique right-first shown / lost / wrong heading shown;
+   times, timeouts. **No refit after it.** The owner's bar: more than 4 of 80, or any misleading
+   card → the switch stays off. Pin what comes out; three questions that get a card and two that
+   rightly do not, from this set, in `progress/adv11.md`.
+
+Gates as adv10's (job names `coach-adv11-*`). Ends with `progress/adv11.md` committed and
+`/tmp/coach-orch/s12/adv11-done` holding the sha and one line: PASS or FAIL against the bar, per
+model. Do not flip `ADVICE_OFFERED`.
+
 ## advon: the switch, as one small commit (after adv10 is done and merged; the orchestrator starts it)
 
 On a branch from `coach` after `coach-adv` is merged: **one commit** that sets `ADVICE_OFFERED`

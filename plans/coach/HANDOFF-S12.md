@@ -20,6 +20,45 @@ not offered; a plateau rest that ends on a day; **a delivery by 18:30 PT**; the 
 - Before 20:00 the RTX runs only `gates-rtx.sh coach --rust <touched specs>` and
   `installer-rtx.sh coach`.
 
+## State (12:40) — newer than the 11:30 section below
+
+`coach` is at **43433822**: merged, in this order, plat1 (40d36350), c3d3j (c42a9aa3, on the router
+branch), `coach-adv` at e7e11ec7 (adv10; DARK), `coach-c3d3b` at 7a6bccbd (c3d3i). Every leg was read
+independently (reports in `/tmp/coach-orch/s12/*-review*.md`):
+
+- **plat1**: MERGE twice. The rule changed after the first read: the leg's first rule (the first local
+  midnight 48 h or later) made the owner's own example "Tuesday"; the rule is now **back at the
+  start of the second local day after the last Take's local day** (Saturday's Take → Monday; a rest
+  is 24 to 48 h, not exactly 48). One count, `restDaysLeft`, for the plan and the recap.
+- **c3d3j** (UI): MERGE, three LOW fixed. **c3d3i** (Rust): SOUND AFTER 2 → fixed → re-read: SOUND,
+  MERGE DARK yes; one LOW residual that matters only once the router is offered (a holder stuck on
+  `warming` for more than 5 s leaves the router cold until the next lowered hold).
+- **adv10**: MERGE AFTER 1 → fixed → frozen (54ffe43f) → **the fresh set `en-11` FAILED the owner's
+  bar**: cards behind the check for out-of-scope questions 3 of 80 (Standard) and 4 of 80 (Studio),
+  inside the bar, but **one misleading card under both models** ("squeezing harder makes no
+  difference, dead note on the 7th fret of the a string" → "How hard to press a note"). The relay
+  was told (12:00) and answered: flip tonight only if the next fresh set `en-12` is clean AND the
+  probe with checks passes, as its own commit, **worded as a preview** in TEST-TOMORROW and STATUS
+  ("on as a preview: en-11 failed on one misleading card, en-12 passed; it stays on only if the
+  next fresh set, en-13, written by someone who has seen none of the earlier sets and weighted
+  toward 'the remedy did not help' and set-up or repair faults, is also clean; otherwise commit
+  <sha> is reverted"); en-13 after the delivery; the 25 s without advice after every Stop under
+  `"required"` stays tonight, one line in TEST-TOMORROW, a later leg lets the question wait.
+
+Running at 12:40:
+
+| what | where | ends with |
+|---|---|---|
+| **adv11** (the dead-note / "the remedy made no difference" classes in the lookup; prompt examples tried and reverted: they cost Standard right answers; then the freeze and `en-12`: 60 misleading-kind, 20 everyday, 40 technique, measured once) | `~/yames-coach-adv` / `coach-adv` | `adv11-code` (in, being read) → `adv11-done` with PASS / FAIL (14:15) |
+| **advp** (the probe with checks firing) | `~/yames-coach-advp` / `coach-advp` | `advp-done` (14:15) |
+| DGX gates on 43433822 | `coach-s12-g1-node` (tsc, vitest, build; main checkout), `coach-s12-g1-rust`, `coach-s12-g1-layout` (the full suite; both in the gate worktree `~/yames-coach-gate`, detached) | logs `/tmp/coach-orch/{tsc,vitest,build,s12-g1-layout}.log` |
+| RTX gates on 43433822 | `gates-rtx.sh --summary 43433822` (tsc, vitest, build, rust-lib, layout of the ten touched specs) | |
+
+Next: merge adv11 and advp when done; **advon** only if en-12 and the probe pass; gates on the
+final head (the full layout suite again if the first run's length allows; otherwise the Ask specs);
+the RTX gates for what changed since 43433822; `installer-rtx.sh coach`; bundle; STATUS;
+TEST-TOMORROW's "Since the 07:15 build"; the relay (`paseo-test-1c` is the relay).
+
 ## State (11:30)
 
 Running, all launched at 11:25 (opus, medium):
