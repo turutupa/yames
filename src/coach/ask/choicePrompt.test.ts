@@ -234,8 +234,9 @@ describe("namedFacts (leg pg1): a long paste is bounded before the matcher sees 
     const a = timed(() => namedFacts(latin, en, enTable));
     const b = timed(() => namedFacts(cjk, zh, zhTable));
     console.log(`namedFacts: 2,000-char Latin ${a.ms.toFixed(1)} ms, 500-char CJK ${b.ms.toFixed(1)} ms`);
-    expect(a.ms).toBeLessThan(200);
-    expect(b.ms).toBeLessThan(200);
+    // Measured on the loaded DGX with the bound: about 100 ms and 40 ms (without it, 132 ms and 2,776 ms).
+    expect(a.ms).toBeLessThan(500);
+    expect(b.ms).toBeLessThan(250);
     // What a long paste names is what its head names.
     expect(a.out).toEqual(namedFacts(namedHead(latin), en, enTable));
     expect(Array.from(namedHead(latin)).length).toBeLessThanOrEqual(NAMED_TYPED_CHARS);

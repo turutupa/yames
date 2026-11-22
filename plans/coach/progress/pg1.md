@@ -133,6 +133,13 @@ job submit --name coach-pg1-b2d-17b-lora --ram 16G --gpu 12G --est 7h --lock coa
 - b1d at step 1,080 of ~3,740 at 21:10 (0.119 steps/s, loss 0.063, 11.2 GiB): ~6 h of training left,
   then converts and the held-out stage.
 
+## 6b. Review finding 1 fixed (long paste bound)
+
+- Bound: `namedFacts` gives `namedBy` `namedHead(line)`: the first 200 characters, then of those the first 40 words (training max 108 chars / 20 words; validation 68 / 13), untouched when inside both; and `namedBy` no longer makes a run with a part longer than every title (it could never name one).
+- Times (DGX, loaded; `choicePrompt.test.ts`): 2,000-char Latin paste 132 ms before, 91-106 ms after; 500-char CJK paste 2,776 ms before, 41 ms after (`coach-pg1-fix-before`, `-fix-after`, `-fix-vitest`). Test bounds 500 / 250 ms.
+- Byte-equal: `coach-train.mjs render --in evals/coach/train/{train,validation}.jsonl --out /tmp/coach-pg1/*.rendered.jsonl --check --with-grammar` (`coach-pg1-fix-render-train`, `-render-val`), then `cmp` each with `~/scratch/yames-c3d/code/d01b3b8c/rendered/*.rendered.jsonl`: both identical.
+- Gates: tsc PASS (`coach-pg1-fix-tsc`); vitest choicePrompt + model + src/coach/train 4 files, 127 tests PASS (`coach-pg1-fix-vitest`; `coach-pg1-fix-vitest2` after loosening the time bounds).
+
 ## 7. Open points
 
 - c5a1bc's two new finisher refusals (a draft, unsaved edits) are not in the prompt; the eval world
