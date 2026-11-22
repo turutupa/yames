@@ -176,8 +176,9 @@ pub mod probe {
 
     #[cfg(feature = "coach-llm")]
     pub use crate::coach::{
-        ask, cancel_generation, create_shared_engine, generate, load_model, unload_model,
-        AskMode, AskOutcome, AskRequest, GenKind, ASK_MAX_DEADLINE_MS,
+        ask, cancel_generation, create_shared_engine, generate, load_model, load_router,
+        unload_model, AskMode, AskOutcome, AskRequest, GenKind, SharedCoachEngine,
+        ASK_MAX_DEADLINE_MS,
     };
     #[cfg(feature = "coach-llm")]
     pub use crate::models::CURRENT_BRAIN_FAMILY;

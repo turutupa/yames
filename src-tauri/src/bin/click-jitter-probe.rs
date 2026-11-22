@@ -221,6 +221,11 @@ struct Args {
     /// click, the static prefix changed every few turns so its decode is
     /// cancelled too.
     llm_cancel: bool,
+    /// `--router`: `--gguf` is the router (leg c3d3a), loaded as the app
+    /// loads it (`load_router`, then its warm-up) and asked only what the app
+    /// asks it: Ask choice turns, back to back in place of `Chat`
+    /// generations; with `--llm-load`, load + warm-up, one choice, unload.
+    router: bool,
     p99_ms: f64,
     /// Output level, 0.0-1.0. The app's own default unless asked otherwise.
     ///
@@ -324,6 +329,7 @@ impl Default for Args {
             no_llm: false,
             llm_load: false,
             llm_cancel: false,
+            router: false,
             p99_ms: 1.0,
             volume: 0.8,
             json: false,
@@ -388,6 +394,10 @@ fn parse_args() -> Result<Args, String> {
             }
             "--llm-cancel" => {
                 a.llm_cancel = true;
+                consumed = 1;
+            }
+            "--router" => {
+                a.router = true;
                 consumed = 1;
             }
             "--json" => {
@@ -484,6 +494,9 @@ fn parse_args() -> Result<Args, String> {
     if (a.llm_load || a.llm_cancel) && a.gguf.is_none() {
         return Err("--llm-load and --llm-cancel need --gguf <path>".into());
     }
+    if a.router && a.gguf.is_none() {
+        return Err("--router needs --gguf <router.gguf>".into());
+    }
     if a.llm_load && a.llm_cancel {
         return Err(
             "--llm-load and --llm-cancel are separate runs: a run with both would \
@@ -540,6 +553,9 @@ click-jitter-probe — ROADMAP §4 audio-safety gate
   --llm-cancel       with --gguf: Ask turns started and cancelled at random
                      points (queued, mid-prompt, mid-answer) for the whole
                      run, the prefix changed every few turns
+  --router           with --gguf: the file is the router; it is loaded and
+                     warmed as the app does it, and asked only choice turns
+                     (back to back, or one per load with --llm-load)
   --p99-ms <f>       jitter threshold, default 1.0
   --volume <f>       0.0-1.0, default 0.8. Amplitude only — the mixer does
                      the same work at any level — so the gate can be run
@@ -866,26 +882,46 @@ fn probe_ask(id: u64, prose: bool, prefix_variant: u64) -> yames_lib::probe::Ask
         // under the work, and a loaded machine must not turn the work into
         // timeouts.
         deadline_ms: Some(yames_lib::probe::ASK_MAX_DEADLINE_MS),
+        // A stock model ignores it; `--router` loads its file under it.
+        catalogue_version: Some(PROBE_CATALOGUE.to_string()),
     }
 }
+
+/// The catalogue version the probe's `--router` load and its requests share.
+#[cfg(feature = "coach-llm")]
+const PROBE_CATALOGUE: &str = "probe";
 
 #[cfg(feature = "coach-llm")]
 fn start_llm(
     path: &str,
     stop: Arc<AtomicBool>,
     mode: LlmMode,
+    router: bool,
     window_open_ns: Arc<AtomicU64>,
 ) -> Result<LlmRun, String> {
     use std::time::Instant;
     use yames_lib::probe::{
-        ask, cancel_generation, create_shared_engine, generate, load_model, unload_model,
-        AskOutcome, GenKind, CURRENT_BRAIN_FAMILY,
+        ask, cancel_generation, create_shared_engine, generate, load_model, load_router,
+        unload_model, AskOutcome, GenKind, CURRENT_BRAIN_FAMILY,
     };
 
     let p = std::path::PathBuf::from(path);
     if !p.exists() {
         return Err(format!("--gguf: no such file: {path}"));
     }
+    // The probe points at a bare GGUF with no `model.json` marker beside
+    // it, so the family the loader gates on is asserted here rather than
+    // read off disk. The router is loaded as the app loads it, warm-up
+    // included, under the version the probe's own requests carry.
+    let load = move |engine: &yames_lib::probe::SharedCoachEngine,
+                     p: &std::path::Path|
+          -> Result<bool, String> {
+        if router {
+            load_router(engine, p, PROBE_CATALOGUE, "probe router")
+        } else {
+            load_model(engine, p, Some(CURRENT_BRAIN_FAMILY), "probe model")
+        }
+    };
 
     let backend = if cfg!(feature = "coach-llm-vulkan") {
         "vulkan"
@@ -926,7 +962,7 @@ fn start_llm(
                 let mut id = 1_000_000u64;
                 while !stop.load(Ordering::Relaxed) {
                     let began = yames_lib::probe::now_ns();
-                    match load_model(&engine, &p, Some(CURRENT_BRAIN_FAMILY), "probe model") {
+                    match load(&engine, &p) {
                         Ok(true) => {
                             let ended = yames_lib::probe::now_ns();
                             spans.lock().unwrap_or_else(|e| e.into_inner()).push((began, ended));
@@ -969,10 +1005,7 @@ fn start_llm(
     // disturbing the click, and a 60 s window that begins mid-load would
     // measure a different thing every run.
     let started = Instant::now();
-    // The probe points at a bare GGUF with no `model.json` marker beside
-    // it, so the family the loader gates on is asserted here rather than
-    // read off disk.
-    if !load_model(&engine, &p, Some(CURRENT_BRAIN_FAMILY), "probe model")? {
+    if !load(&engine, &p)? {
         return Err(format!("model did not load: {path}"));
     }
     let load_secs = started.elapsed().as_secs_f64();
@@ -999,7 +1032,8 @@ fn start_llm(
                     if id % 4 == 0 {
                         variant += 1;
                     }
-                    let prose = next() % 2 == 0;
+                    // The router is never asked for prose.
+                    let prose = !router && next() % 2 == 0;
                     let req = probe_ask(id, prose, variant);
                     let e = engine.clone();
                     let turn = std::thread::Builder::new()
@@ -1043,7 +1077,24 @@ fn start_llm(
             // which is lowered to below-normal priority once at spawn;
             // `generate` just queues a job there, so this loop measures the
             // shipping behaviour without any priority dance of its own.
-            {
+            if router {
+                // The router is asked nothing but choices (a `Chat` would be
+                // the template and measure nothing): back to back, the
+                // prefix cached after the first, as Ask's turns are.
+                let mut id = 3_000_000u64;
+                while !stop.load(Ordering::Relaxed) {
+                    id += 1;
+                    match ask(&engine, &probe_ask(id, false, 0)) {
+                        Ok(AskOutcome::Answered { .. } | AskOutcome::Truncated { .. }) => {
+                            gens.fetch_add(1, Ordering::Relaxed);
+                        }
+                        other => {
+                            fails.fetch_add(1, Ordering::Relaxed);
+                            eprintln!("[probe] router choice {id}: {other:?}");
+                        }
+                    }
+                }
+            } else {
                 while !stop.load(Ordering::Relaxed) {
                     // `Chat` deliberately: it carries the 256-token budget,
                     // which is the longest generation the coach ever runs and
@@ -1080,6 +1131,7 @@ fn start_llm(
     _path: &str,
     _stop: Arc<AtomicBool>,
     _mode: LlmMode,
+    _router: bool,
     _window_open_ns: Arc<AtomicU64>,
 ) -> Result<LlmRun, String> {
     Err("this binary was built without the coach-llm feature — rebuild with \
@@ -1519,7 +1571,7 @@ fn main() -> ExitCode {
         // `--llm-load` starts loading when the measured window opens (main
         // stamps `window_open_ns` there), and the report counts only the
         // loads that began and finished inside the window.
-        match start_llm(path, stop.clone(), mode, window_open_ns.clone()) {
+        match start_llm(path, stop.clone(), mode, args.router, window_open_ns.clone()) {
             Ok(run) => llm = Some(run),
             Err(e) => {
                 eprintln!("error: {e}");
@@ -2370,7 +2422,7 @@ fn main() -> ExitCode {
             } else {
                 ""
             }
-        ),
+        ) + if args.router { " + --router" } else { "" },
     };
     // A pasted report has to say whether the band was playing. Two runs
     // whose only difference is `--jam` were otherwise indistinguishable on

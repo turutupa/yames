@@ -3711,6 +3711,23 @@ pub async fn load_coach_model(
     engine: State<'_, SharedCoachEngine>,
     tier: Option<String>,
 ) -> Result<bool, String> {
+    // The router (leg c3d3a): the same worker and load path, alone in
+    // memory. Not offered in this build (`models::ROUTER_OFFERED`), so only
+    // a debug build's development override can find one; with none it is
+    // "not loaded", like a tier with nothing on disk.
+    if tier.as_deref() == Some(models::ROUTER_TIER) {
+        let Some(router) = models::locate_router(&app_handle)? else {
+            return Ok(false);
+        };
+        let handle: SharedCoachEngine = engine.inner().clone();
+        return tokio::task::spawn_blocking(move || {
+            models::load_and_record(router.dir.clone(), || {
+                crate::coach::load_router(&handle, &router.model, &router.catalogue, "Yames router")
+            })
+        })
+        .await
+        .map_err(|e| format!("load_coach_model join failed: {e}"))?;
+    }
     // The selected tier's own file (both tiers may be on disk); no tier, as
     // older callers send, is the first tier on disk.
     let brain = models::locate_brain(&app_handle, tier.as_deref())?;
@@ -3877,6 +3894,15 @@ pub struct CoachCapabilities {
     /// been asked for one.
     #[serde(rename = "rephraseP50Ms")]
     pub rephrase_p50_ms: Option<u32>,
+    /// What the resident model is: "stock" (Standard, Studio), "router"
+    /// (asked only for Ask's choice, `coach::model_may`), or null with
+    /// nothing resident.
+    #[serde(rename = "modelRole")]
+    pub model_role: Option<&'static str>,
+    /// The tool catalogue version the resident router learnt; null unless
+    /// the router is resident.
+    #[serde(rename = "routerCatalogue")]
+    pub router_catalogue: Option<String>,
 }
 
 /// Lock-free — see `is_coach_loaded`. The disk half reuses
@@ -3889,6 +3915,7 @@ pub async fn get_coach_capabilities(
 ) -> Result<CoachCapabilities, String> {
     let status = engine.status();
     let disk = models::check_model_status(&app_handle)?;
+    let role = status.role();
 
     Ok(CoachCapabilities {
         llm_compiled: crate::coach::llm_compiled(),
@@ -3901,8 +3928,13 @@ pub async fn get_coach_capabilities(
         studio_recommended: disk.studio_recommended,
         standard_recommended: disk.standard_recommended,
         brain_update_recommended: disk.brain_update_recommended,
-        tips_use_model: crate::coach::tips_use_model(),
+        tips_use_model: crate::coach::tips_use_model(status),
         rephrase_p50_ms: crate::coach::rephrase_p50_ms(),
+        model_role: role.as_ref().map(crate::coach::ModelRole::wire),
+        router_catalogue: role
+            .as_ref()
+            .and_then(crate::coach::ModelRole::router_catalogue)
+            .map(str::to_string),
     })
 }
 
