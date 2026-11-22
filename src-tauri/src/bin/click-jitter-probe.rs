@@ -226,6 +226,20 @@ struct Args {
     /// asks it: Ask choice turns, back to back in place of `Chat`
     /// generations; with `--llm-load`, load + warm-up, one choice, unload.
     router: bool,
+    /// `--advice-check <file>` (leg advp): the advice card's relevance check,
+    /// fired while the click sounds through `coach::ask`, the call the
+    /// `coach_ask` command makes for an Ask turn. The file is JSON lines of
+    /// `AskRequest`s as the TypeScript builds them (`relevanceRequest`:
+    /// its prefix, the entry's heading, the question, the yes / no grammar,
+    /// the 2 s deadline), exported by `scripts/advice-relevance-eval.mjs
+    /// items`, so the probe carries no copy of the prompt that could drift.
+    advice_check: Option<String>,
+    /// Start-to-start spacing of the checks; 0 is back to back.
+    /// `--check-every-ms <n>` (default 250) or `--check-burst` (0).
+    check_every_ms: u64,
+    /// `--check-with-chat`: `Chat` generations back to back on the same
+    /// worker as well, so every check queues behind one.
+    check_with_chat: bool,
     p99_ms: f64,
     /// Output level, 0.0-1.0. The app's own default unless asked otherwise.
     ///
@@ -330,6 +344,9 @@ impl Default for Args {
             llm_load: false,
             llm_cancel: false,
             router: false,
+            advice_check: None,
+            check_every_ms: 250,
+            check_with_chat: false,
             p99_ms: 1.0,
             volume: 0.8,
             json: false,
@@ -398,6 +415,16 @@ fn parse_args() -> Result<Args, String> {
             }
             "--router" => {
                 a.router = true;
+                consumed = 1;
+            }
+            "--advice-check" => a.advice_check = Some(value(i)?.to_string()),
+            "--check-every-ms" => a.check_every_ms = num(i)?.max(0.0) as u64,
+            "--check-burst" => {
+                a.check_every_ms = 0;
+                consumed = 1;
+            }
+            "--check-with-chat" => {
+                a.check_with_chat = true;
                 consumed = 1;
             }
             "--json" => {
@@ -497,6 +524,23 @@ fn parse_args() -> Result<Args, String> {
     if a.router && a.gguf.is_none() {
         return Err("--router needs --gguf <router.gguf>".into());
     }
+    if a.advice_check.is_some() {
+        if a.gguf.is_none() {
+            return Err("--advice-check needs --gguf <stock model>".into());
+        }
+        // The check goes to a resident stock model only: the router refuses a
+        // request with no catalogue version, and a load loop or a cancel loop
+        // would measure something else under the same name.
+        if a.router || a.llm_load || a.llm_cancel {
+            return Err(
+                "--advice-check runs against a loaded stock model: not with --router, \
+                 --llm-load or --llm-cancel"
+                    .into(),
+            );
+        }
+    } else if a.check_with_chat {
+        return Err("--check-with-chat needs --advice-check <file>".into());
+    }
     if a.llm_load && a.llm_cancel {
         return Err(
             "--llm-load and --llm-cancel are separate runs: a run with both would \
@@ -556,6 +600,18 @@ click-jitter-probe — ROADMAP §4 audio-safety gate
   --router           with --gguf: the file is the router; it is loaded and
                      warmed as the app does it, and asked only choice turns
                      (back to back, or one per load with --llm-load)
+  --advice-check <f> with --gguf (a stock model): instead of Chat
+                     generations, the advice card's relevance check through
+                     coach::ask (the coach_ask path), one request per line
+                     of <f> (JSON AskRequests, as `node
+                     scripts/advice-relevance-eval.mjs items` writes them),
+                     cycled; prints checks sent, yes / no / timed out and
+                     their median / p90 / max ms
+  --check-every-ms <n>  start-to-start spacing of the checks, default 250
+                     (a check that overruns is followed at once)
+  --check-burst      checks back to back (--check-every-ms 0)
+  --check-with-chat  Chat generations back to back as well, on the same
+                     worker, so the checks queue behind them
   --p99-ms <f>       jitter threshold, default 1.0
   --volume <f>       0.0-1.0, default 0.8. Amplitude only — the mixer does
                      the same work at any level — so the gate can be run
@@ -794,6 +850,110 @@ struct LlmRun {
     cancels: Arc<AtomicU64>,
     backend: String,
     load_secs: f64,
+    /// `--advice-check`: the check thread and what each check came to.
+    check_handle: Option<std::thread::JoinHandle<()>>,
+    check_log: Arc<std::sync::Mutex<Vec<CheckRecord>>>,
+}
+
+/// `--advice-check`'s plan, handed to `start_llm`.
+#[cfg_attr(not(feature = "coach-llm"), allow(dead_code))]
+struct CheckPlan {
+    path: String,
+    every_ms: u64,
+    with_chat: bool,
+}
+
+/// What one relevance check came to, read as `readRelevance` reads it: only
+/// an `answered` "yes" or "no" is a verdict.
+#[derive(Clone, Copy, Debug, PartialEq)]
+#[cfg_attr(not(feature = "coach-llm"), allow(dead_code))]
+enum CheckVerdict {
+    Yes,
+    No,
+    TimedOut,
+    /// Truncated, dead end, no model, an error, or a word that is neither.
+    Other,
+}
+
+#[derive(Clone, Copy, Debug)]
+#[cfg_attr(not(feature = "coach-llm"), allow(dead_code))]
+struct CheckRecord {
+    /// `probe::now_ns` when `ask` was called.
+    began_ns: u64,
+    /// The call's wall time, queue included: what the frontend waits.
+    wall_ms: f64,
+    verdict: CheckVerdict,
+}
+
+/// The checks that STARTED inside the measured window `[start_ns, end_ns)`.
+#[derive(Debug, Default, PartialEq)]
+struct CheckStats {
+    sent: u64,
+    yes: u64,
+    no: u64,
+    timed_out: u64,
+    other: u64,
+    p50_ms: f64,
+    p90_ms: f64,
+    max_ms: f64,
+}
+
+fn check_stats(records: &[CheckRecord], start_ns: u64, end_ns: u64) -> CheckStats {
+    let mut s = CheckStats::default();
+    let mut ms: Vec<f64> = Vec::new();
+    for r in records {
+        if r.began_ns < start_ns || r.began_ns >= end_ns {
+            continue;
+        }
+        s.sent += 1;
+        match r.verdict {
+            CheckVerdict::Yes => s.yes += 1,
+            CheckVerdict::No => s.no += 1,
+            CheckVerdict::TimedOut => s.timed_out += 1,
+            CheckVerdict::Other => s.other += 1,
+        }
+        ms.push(r.wall_ms);
+    }
+    ms.sort_by(|a, b| a.total_cmp(b));
+    s.p50_ms = percentile(&ms, 0.50);
+    s.p90_ms = percentile(&ms, 0.90);
+    s.max_ms = ms.last().copied().unwrap_or(f64::NAN);
+    s
+}
+
+/// Why an `--advice-check` row measured nothing, if it did not: no check
+/// started inside the window, or every one came back "other" (no model, an
+/// error, a dead end). Such a row timed the click with the LLM idle, so it
+/// is a setup error (exit 2), never a gate result.
+fn checks_measured_nothing(s: &CheckStats) -> Option<String> {
+    if s.sent == 0 {
+        Some("no advice check started inside the measured window".into())
+    } else if s.other == s.sent {
+        Some(format!("all {} advice checks came back \"other\" (no model, an error or a dead end)", s.sent))
+    } else {
+        None
+    }
+}
+
+/// `--advice-check`'s file: one `AskRequest` per line, read by the same
+/// `Deserialize` the `coach_ask` command reads the frontend's request with.
+#[cfg(feature = "coach-llm")]
+fn load_checks(path: &str) -> Result<Vec<yames_lib::probe::AskRequest>, String> {
+    let text = std::fs::read_to_string(path).map_err(|e| format!("--advice-check {path}: {e}"))?;
+    let mut out = Vec::new();
+    for (n, line) in text.lines().enumerate() {
+        let line = line.trim();
+        if line.is_empty() {
+            continue;
+        }
+        let req: yames_lib::probe::AskRequest = serde_json::from_str(line)
+            .map_err(|e| format!("--advice-check {path} line {}: {e}", n + 1))?;
+        out.push(req);
+    }
+    if out.is_empty() {
+        return Err(format!("--advice-check {path}: no requests in it"));
+    }
+    Ok(out)
 }
 
 /// `--llm-load`'s count, against the measured window.
@@ -898,6 +1058,7 @@ fn start_llm(
     mode: LlmMode,
     router: bool,
     window_open_ns: Arc<AtomicU64>,
+    checks: Option<CheckPlan>,
 ) -> Result<LlmRun, String> {
     use std::time::Instant;
     use yames_lib::probe::{
@@ -937,6 +1098,7 @@ fn start_llm(
     let failures = Arc::new(AtomicU64::new(0));
     let load_spans = Arc::new(std::sync::Mutex::new(Vec::new()));
     let cancels = Arc::new(AtomicU64::new(0));
+    let check_log = Arc::new(std::sync::Mutex::new(Vec::with_capacity(4096)));
     let gens = generations.clone();
     let fails = failures.clone();
     let engine = create_shared_engine();
@@ -998,6 +1160,8 @@ fn start_llm(
             cancels,
             backend: backend.to_string(),
             load_secs: 0.0,
+            check_handle: None,
+            check_log,
         });
     }
 
@@ -1067,6 +1231,100 @@ fn start_llm(
             cancels,
             backend: backend.to_string(),
             load_secs,
+            check_handle: None,
+            check_log,
+        });
+    }
+
+    // `--advice-check`: the relevance check, one thread, one check at a time
+    // (an Ask turn sends one), through `ask`, the function the `coach_ask`
+    // command calls. The model is already loaded and the checks start now,
+    // before the window opens, so the window is covered from its first
+    // callback; the report counts the checks that started inside it.
+    let mut run_chat = true;
+    let check_handle = match checks {
+        None => None,
+        Some(plan) => {
+            run_chat = plan.with_chat;
+            let reqs = load_checks(&plan.path)?;
+            let first = &reqs[0];
+            eprintln!(
+                "[probe] {} advice checks from {}: mode {:?}, prefix {} chars, grammar {:?}, \
+                 deadline {:?} ms, catalogue {:?}; every {} ms{}",
+                reqs.len(),
+                plan.path,
+                first.mode,
+                first.prefix.chars().count(),
+                first.grammar,
+                first.deadline_ms,
+                first.catalogue_version,
+                plan.every_ms,
+                if plan.with_chat { ", Chat generations beside them" } else { "" }
+            );
+            let e = engine.clone();
+            let log = check_log.clone();
+            let stop_c = stop.clone();
+            let every = std::time::Duration::from_millis(plan.every_ms);
+            let h = std::thread::Builder::new()
+                .name("probe-check".into())
+                .spawn(move || {
+                    let mut id = 4_000_000u64;
+                    let mut i = 0usize;
+                    let mut next_at = Instant::now();
+                    while !stop_c.load(Ordering::Relaxed) {
+                        let now = Instant::now();
+                        if now < next_at {
+                            std::thread::sleep(next_at - now);
+                            continue;
+                        }
+                        let mut req = reqs[i % reqs.len()].clone();
+                        i += 1;
+                        id += 1;
+                        req.generation_id = id;
+                        let began_ns = yames_lib::probe::now_ns();
+                        let t = Instant::now();
+                        // One every `every` start to start; a check that runs
+                        // past it is followed at once.
+                        next_at = t + every;
+                        let out = ask(&e, &req);
+                        let wall_ms = t.elapsed().as_secs_f64() * 1e3;
+                        let verdict = match out {
+                            Ok(AskOutcome::Answered { ref text, .. }) => {
+                                match text.trim().to_ascii_lowercase().as_str() {
+                                    "yes" => CheckVerdict::Yes,
+                                    "no" => CheckVerdict::No,
+                                    _ => {
+                                        eprintln!("[probe] check {id}: answered {text:?}");
+                                        CheckVerdict::Other
+                                    }
+                                }
+                            }
+                            Ok(AskOutcome::TimedOut) => CheckVerdict::TimedOut,
+                            other => {
+                                eprintln!("[probe] check {id}: {other:?}");
+                                CheckVerdict::Other
+                            }
+                        };
+                        log.lock()
+                            .unwrap_or_else(|e| e.into_inner())
+                            .push(CheckRecord { began_ns, wall_ms, verdict });
+                    }
+                })
+                .map_err(|e| format!("failed to spawn the check thread: {e}"))?;
+            Some(h)
+        }
+    };
+    if !run_chat {
+        return Ok(LlmRun {
+            handle: None,
+            generations,
+            failures,
+            load_spans,
+            cancels,
+            backend: backend.to_string(),
+            load_secs,
+            check_handle,
+            check_log,
         });
     }
 
@@ -1123,6 +1381,8 @@ fn start_llm(
         cancels,
         backend: backend.to_string(),
         load_secs,
+        check_handle,
+        check_log,
     })
 }
 
@@ -1133,6 +1393,7 @@ fn start_llm(
     _mode: LlmMode,
     _router: bool,
     _window_open_ns: Arc<AtomicU64>,
+    _checks: Option<CheckPlan>,
 ) -> Result<LlmRun, String> {
     Err("this binary was built without the coach-llm feature — rebuild with \
          `--features coach-llm` (or coach-llm-vulkan / coach-llm-metal), \
@@ -1571,7 +1832,12 @@ fn main() -> ExitCode {
         // `--llm-load` starts loading when the measured window opens (main
         // stamps `window_open_ns` there), and the report counts only the
         // loads that began and finished inside the window.
-        match start_llm(path, stop.clone(), mode, args.router, window_open_ns.clone()) {
+        let checks = args.advice_check.as_ref().map(|p| CheckPlan {
+            path: p.clone(),
+            every_ms: args.check_every_ms,
+            with_chat: args.check_with_chat,
+        });
+        match start_llm(path, stop.clone(), mode, args.router, window_open_ns.clone(), checks) {
             Ok(run) => llm = Some(run),
             Err(e) => {
                 eprintln!("error: {e}");
@@ -2356,6 +2622,11 @@ fn main() -> ExitCode {
         if let Some(h) = run.handle.take() {
             let _ = h.join();
         }
+        let checks = run.check_handle.take().map(|h| {
+            let _ = h.join();
+            let log = run.check_log.lock().unwrap_or_else(|e| e.into_inner());
+            check_stats(&log, window_start_ns, window_end_ns)
+        });
         let spans = run.load_spans.lock().unwrap_or_else(|e| e.into_inner()).clone();
         (
             run.backend,
@@ -2364,6 +2635,7 @@ fn main() -> ExitCode {
             run.failures.load(Ordering::Relaxed),
             loads_in_window(&spans, window_start_ns, window_end_ns),
             run.cancels.load(Ordering::Relaxed),
+            checks,
         )
     });
 
@@ -2433,6 +2705,14 @@ fn main() -> ExitCode {
             }
         ) + if args.router { " + --router" } else { "" },
     };
+    if args.advice_check.is_some() {
+        if args.check_every_ms == 0 {
+            mode.push_str(" + --advice-check (back to back)");
+        } else {
+            mode.push_str(&format!(" + --advice-check (every {} ms)", args.check_every_ms));
+        }
+        mode.push_str(if args.check_with_chat { " + Chat generations" } else { ", no Chat" });
+    }
     // A pasted report has to say whether the band was playing. Two runs
     // whose only difference is `--jam` were otherwise indistinguishable on
     // the page, which is exactly the pair anyone compares.
@@ -2528,7 +2808,17 @@ fn main() -> ExitCode {
             None => println!("harmony worker    said nothing"),
         }
     }
-    if let Some((_, load_secs, gens, fails, loads, cancels)) = &llm_summary {
+    if let Some((.., Some(c))) = &llm_summary {
+        println!(
+            "advice checks     {} started inside the window: {} yes, {} no, {} timed out, {} other",
+            c.sent, c.yes, c.no, c.timed_out, c.other
+        );
+        println!(
+            "check ms          median {:.1}, p90 {:.1}, max {:.1} (wall time of the ask call, queue included)",
+            c.p50_ms, c.p90_ms, c.max_ms
+        );
+    }
+    if let Some((_, load_secs, gens, fails, loads, cancels, _)) = &llm_summary {
         if args.llm_load {
             println!(
                 "model loads       {} started inside the window, {} began and finished inside it \
@@ -2543,7 +2833,7 @@ fn main() -> ExitCode {
         if args.llm_cancel {
             println!("ask turns         {cancels} cancelled, {gens} finished first, {fails} failed");
         } else {
-            println!("generations       {gens} completed, {fails} failed");
+            println!("generations       {gens} completed, {fails} failed (whole run, not only the window)");
         }
     }
     println!(
@@ -2678,6 +2968,12 @@ fn main() -> ExitCode {
         );
     }
 
+    if let Some((.., Some(c))) = &llm_summary {
+        if let Some(why) = checks_measured_nothing(c) {
+            println!("\nRESULT SETUP ERROR: {why}; this row measured the click with the checks idle");
+            return ExitCode::from(2);
+        }
+    }
     if jitter_ok && beats_ok && arena_ok && alloc_ok && queue_ok && seek_ok && start_ok {
         println!("\nRESULT PASS");
         ExitCode::SUCCESS
@@ -2907,6 +3203,7 @@ fn start_capture(
 #[cfg(test)]
 mod tests {
     use super::{analyse, loads_in_window, start_to_first_click_ms, starts_not_from_zero, CallbackSample, LoadCount};
+    use super::{check_stats, checks_measured_nothing, CheckRecord, CheckVerdict};
 
     fn cb(entry_ns: u64, sample_pos: u64) -> CallbackSample {
         CallbackSample { entry_ns, frames: 100, sample_pos, ticks: 0 }
@@ -2994,5 +3291,33 @@ mod tests {
         );
         assert_eq!(loads_in_window(&spans, 100, 1_000).mean_secs(), 300e-9);
         assert_eq!(loads_in_window(&[], 100, 1_000).mean_secs(), 0.0);
+    }
+
+    /// `--advice-check` counts the checks that started inside the window,
+    /// each verdict once, and its times over exactly those.
+    #[test]
+    fn checks_are_counted_against_the_measured_window() {
+        let r = |began_ns, wall_ms, verdict| CheckRecord { began_ns, wall_ms, verdict };
+        let log = [
+            r(50, 900.0, CheckVerdict::Yes),           // before the window
+            r(100, 40.0, CheckVerdict::Yes),
+            r(200, 60.0, CheckVerdict::No),
+            r(300, 2_001.0, CheckVerdict::TimedOut),
+            r(400, 50.0, CheckVerdict::Other),
+            r(1_000, 5.0, CheckVerdict::No),           // at the end: outside
+        ];
+        let s = check_stats(&log, 100, 1_000);
+        assert_eq!((s.sent, s.yes, s.no, s.timed_out, s.other), (4, 1, 1, 1, 1));
+        assert_eq!(s.p50_ms, 50.0);
+        assert_eq!(s.p90_ms, 2_001.0);
+        assert_eq!(s.max_ms, 2_001.0);
+        assert_eq!(check_stats(&[], 100, 1_000).sent, 0);
+        // a row whose checks did nothing is a setup error, not a gate result
+        assert_eq!(checks_measured_nothing(&s), None);
+        assert!(checks_measured_nothing(&check_stats(&[], 100, 1_000)).is_some());
+        let idle = [r(100, 1.0, CheckVerdict::Other), r(200, 1.0, CheckVerdict::Other)];
+        assert!(checks_measured_nothing(&check_stats(&idle, 100, 1_000)).is_some());
+        let one_real = [r(100, 1.0, CheckVerdict::Other), r(200, 2_001.0, CheckVerdict::TimedOut)];
+        assert_eq!(checks_measured_nothing(&check_stats(&one_real, 100, 1_000)), None);
     }
 }
