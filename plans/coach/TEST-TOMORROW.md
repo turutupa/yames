@@ -1,18 +1,30 @@
 # Test this build (Sunday 2026-11-22)
 
-Installer: **`Yames_1.3.0-local.2611220009_arm64-setup_fb12b568.exe`** (in
-`C:\Users\delgado\Desktop\yames-test\`), built at 00:12 from `coach` at fb12b568.
-SHA-256 `CC080BB8073E1BA52F5F25E3D56A551BA104301A67550F860847117811EFA9D7`.
+Both files are in `C:\Users\delgado\Desktop\yames-test\`.
+
+**Windows: `Yames_1.3.0-local.2611220039_arm64-setup_4aaf846b.exe`**, built at 00:42 from
+`coach` at 4aaf846b. SHA-256 `EE699E66108F33B59FAD404BDD2EDF71A1F373105D1A6D5B8050FF59F2A9F5B0`.
 
 - Run it. SmartScreen: "More info" → "Run anyway". It is the same app with a newer version
   stamp, so it should install over the older test build and find your settings (not tried:
   nobody has run it).
-- Ignore the other files in that folder: `…2611200616…9970a23e.exe` (from before any coach
-  work), `…2611212139…d050bd9f.exe` and `…2611212227…8a84c0c2.exe` (last night's rehearsals),
-  and `Yames_1.3.0-beta.11_arm64_9970a23e.apk` unless a newer APK sits beside it (the Android
-  build is made separately).
 - It was built and never started: you are the first to open it. The Windows-only audio code
-  compiled; nothing on this PC was changed besides that one file.
+  compiled; nothing on this PC was changed besides the files in that folder.
+
+**Android: `Yames_1.3.0-beta.13_arm64_539a640b8c.apk`** (72 MB, SHA-256 `6b381d52…f6636aba`),
+built by the relay from the same work one step earlier (it lacks only three reworded sentences:
+the wizard's coach step, Ask's help on the model, Settings' status line). Same test key as the
+beta.11 on your phone, so it installs over it.
+
+- On the phone the coach is rule-made only: no model runs there (the selector's model rows
+  should read "Not on this device"). Check the labelled "Ask" button in the header, a chip and
+  a typed command in the sheet it opens, and Today's "What do you play?" (section 2).
+  Section 5 is for the PC only. (These phone lines were not checked against a phone build.)
+
+Ignore the other files in that folder: `…2611200616…9970a23e.exe` and `…beta.11…9970a23e.apk`
+(from before any coach work), `…2611212139…d050bd9f.exe`, `…2611212227…8a84c0c2.exe` and
+`…2611220009…fb12b568.exe` (last night's rehearsals and the first delivery; the last one is
+this build without the three reworded sentences).
 
 **NEW** = new since the last detailed report (delivery 2d). **NEW tonight** = your three answers of last night.
 
@@ -24,13 +36,19 @@ SHA-256 `CC080BB8073E1BA52F5F25E3D56A551BA104301A67550F860847117811EFA9D7`.
    - "Stop rushing the changes" (now refused: "Stop" was taken off the allowed openers)
    - "Avoid dragging behind the beat again." (now refused: "again")
    - "Avoid rushing the changes" (still allowed: harmless advice, or a hint that you rush)
+   **A third fresh reader tried last night: 119 of their 150 rule-breaking lines were shown, 68
+   of them serious.** What gets through is a claim tucked behind "since" or into a noun:
+   "Slow down, since the changes pull ahead of the beat." / "Relax the stiff picking hand before
+   the next change." / "Relax, since the timing is in fine shape." It also let through set-up
+   and body advice ("Adjust the saddle…", "Stretch the forearm…"). The reader's judgement: a
+   word filter cannot close the first two without refusing good advice too.
    Your choice:
-   - **A.** Accept that leftover kind of line for the Studio model only, after a third fresh reader
-     tries to break it. Costs: one more reading round, then the Studio model's own words; about one
-     answer in ten reads muddled or wrong to a teacher, labelled "General advice".
+   - **A.** Keep working on a filter for the Studio model's own words. After three readers we do
+     not believe a filter gets there; it would need a different kind of check (a second model
+     judging each sentence), and about one answer in ten reads muddled or wrong to a teacher anyway.
    - **B.** Answer "advice" from a set of entries we write and proof-read ourselves, found the way
      help answers are found. Costs: writing and checking the entries (a few evenings); never says
-     anything we did not write; no model needed.
+     anything we did not write; no model needed. **This is what we recommend.**
 2. **The small "router" model next to Standard or Studio** (the router picks what to do, Studio
    writes the words). Today only one model is loaded at a time. Nothing to decide yet: no
    trained router has passed the test (numbers under "Built but switched off"). If one does,
@@ -70,6 +88,10 @@ SHA-256 `CC080BB8073E1BA52F5F25E3D56A551BA104301A67550F860847117811EFA9D7`.
   "Next" waits for "Yes, grade my playing" or "No, just the click and the visuals".
 - "Practice coach" step: "Off", "Standard model", "Studio model". Off says "No download. The
   coach answers from your Takes and Paths."
+- **NEW tonight** Under the model tiers the step now says what a model really adds: "With a
+  model, the tools' note when a Listen run stops and the summary when Listen goes off may be in
+  the model's own words, and in English so may the tips while you play. A Session's notes and
+  Ask's answers stay the app's own, and everything measured comes from the app either way."
 
 ### 2. Today
 
@@ -212,8 +234,8 @@ SHA-256 `CC080BB8073E1BA52F5F25E3D56A551BA104301A67550F860847117811EFA9D7`.
   receipt as on Today, with "Undo".
 - "Coach model": "Off" / "Standard" / "Studio"; one not on disk opens "Download AI Model".
 - Once downloaded: "Standard · Qwen3 4B · 2.5 GB" with its own "Remove"; "Remove models and
-  voices" removes all. Once Standard is loaded (on a GPU) a line reads "Tips, reports and chat
-  all use the AI" (the word "chat" is a leftover: Ask no longer has a free chat).
+  voices" removes all. Once Standard is loaded (on a GPU) a line reads "Tips and reports both
+  use the AI" (**NEW tonight**: it said "chat", and Ask no longer has a free chat).
 
 ## Built but switched off (so you do not look for it)
 
@@ -238,8 +260,6 @@ SHA-256 `CC080BB8073E1BA52F5F25E3D56A551BA104301A67550F860847117811EFA9D7`.
 - Typed changes ("slower", "loop bars 3 to 4") are offers with one button; only the chips act
   at once. Typed commands work in every app language; typed questions are matched in English
   only (other languages get the chips and a search over your Paths).
-- The wizard's coach step and Ask's help still say the model writes "the note after a Take";
-  in a Path Session it does not (the app's own rules write it).
 - "Hear it" works only on Today, Paths and Progress, one at a time, and not while anything plays.
 - If you press Play twice fast while a "Hear it" preview is still loading, a short click can
   still come through (Metronome, where Play arms a count-in).
