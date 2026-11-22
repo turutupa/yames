@@ -308,6 +308,12 @@ export type SessionPlan = {
   /** With `graded`: how many of the `MAX_GRADED` places today's Path blocks keep (the warm-up slot's and the lead's). */
   chosenPathPlaces?: number;
   /**
+   * Due reviews the planner had today that went to make room for the chosen
+   * exercises, counted (pol4, t2e L2), for Today to say so. They stay due
+   * (a review is read from progress), so a later plan has them again.
+   */
+  chosenReviewsMoved?: number;
+  /**
    * Today's finisher (`PlannerInput.finisher`) when this plan does not play it,
    * and why (c5a1bb, review M2): `minutes`, the plan is under
    * `FINISHER_MINUTES`; `noSlot`, the plan does not end with the band (its end
@@ -1188,12 +1194,15 @@ function withChosen(plan: SessionPlan, input: PlannerInput, chosenIn: readonly C
   const steps = [...warm, ...parts, ...kept];
   const paths = input.paths.filter((path) => path.steps.some((s) => s.exercises.some(isGradable)));
   const focusHere = steps.some((s) => "pathId" in s && s.pathId === plan.focusPathId);
+  // pol4 (t2e L2): a due review that made room for the chosen ones is said on Today, never dropped in silence.
+  const reviewsMoved = [...dropped].filter((i) => rest[i].kind === "exercise" && rest[i].role === "review").length;
   return {
     ...plan,
     steps,
     focusPathId: focusHere ? plan.focusPathId : null,
     skipped: skippedOf(paths, steps, progress, now),
     ...leftOutOf,
+    ...(reviewsMoved > 0 ? { chosenReviewsMoved: reviewsMoved } : {}),
   };
 }
 

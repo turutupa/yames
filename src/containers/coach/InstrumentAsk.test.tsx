@@ -144,6 +144,30 @@ describe("InstrumentAsk", () => {
     expect(screen.getByTestId("instrument-ask")).toBeInTheDocument();
   });
 
+  // inst3 review LOW-2: two answers in a row, each undone: every Undo puts the fallback back.
+  it("Acoustic, Undo, Bass, Undo: each Undo puts the fallback back, and the question is back", async () => {
+    onFallback();
+    render(<InstrumentAsk />);
+    for (const id of ["acoustic-guitar", "bass"]) {
+      await act(async () => {
+        fireEvent.click(screen.getByTestId(`instrument-ask-${id}`));
+      });
+      expect(screen.queryByTestId("instrument-ask")).toBeNull();
+      await act(async () => {
+        fireEvent.click(screen.getByTestId("instrument-ask-undo"));
+      });
+    }
+    expect(applied).toEqual([
+      ["acoustic-guitar", true],
+      ["electric-guitar", false],
+      ["bass", true],
+      ["electric-guitar", false],
+    ]);
+    expect(instrumentChoice()).toEqual({ read: true, instrument: "electric-guitar", picked: false });
+    expect(screen.getByTestId("instrument-ask")).toBeInTheDocument();
+    expect(screen.queryByTestId("instrument-ask-receipt")).toBeNull();
+  });
+
   it("never asked again once answered: a new mount shows nothing", async () => {
     onFallback();
     const { unmount } = render(<InstrumentAsk />);
@@ -218,7 +242,7 @@ describe("InstrumentAsk", () => {
   });
 
   // inst1b, M4: the receipt names everything a Bass press changes (each checked in the code).
-  it("the Bass receipt names each thing the press changes; Guitar's names what it changes", () => {
+  it("each of the three receipts names what its press changes (Bass, Electric Guitar, Acoustic Guitar)", () => {
     const bass = t("notebook.reminder.instrument.savedBass");
     // inst1c: two short sentences after "Saved: bass." (the input delay is the tools' own business).
     for (const part of [/listen for a bass/, /coach/, /reminder/, /strings/, /band/, /demos/, /Paths stay written for guitar/, /Today/]) {
@@ -244,7 +268,7 @@ describe("InstrumentAsk", () => {
 });
 
 describe("the reminder's places", () => {
-  it("is in the coach's register: the answer pair's classes", () => {
+  it("is in the coach's register: the answers' classes", () => {
     onFallback();
     render(<InstrumentAsk />);
     expect(screen.getByTestId("instrument-ask")).toHaveClass("coach-answer");

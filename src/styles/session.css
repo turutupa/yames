@@ -2727,6 +2727,13 @@
   border-color: color-mix(in srgb, var(--l-amber) 60%, transparent);
   background: var(--l-panel-on);
 }
+/* pol4 (brief 12, mock 16 note 5): the row an open Ask proposal is about. Static, no animation. */
+.session-exercise[data-target] {
+  box-shadow:
+    inset 3px 0 0 var(--l-amber),
+    0 1px 0 color-mix(in srgb, var(--l-wash) 5%, transparent) inset,
+    0 12px 34px color-mix(in srgb, var(--l-shade) 34%, transparent);
+}
 .session-exercise > .session-tick {
   grid-area: tick;
   margin-top: 1px;

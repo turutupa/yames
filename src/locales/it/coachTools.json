@@ -142,7 +142,8 @@
       "go": "Vai",
       "open": "Apri",
       "loop": "Ripetila",
-      "add": "Aggiungi"
+      "add": "Aggiungi",
+      "makeFinisher": "Fai di questo il mio finale"
     },
     "why": {
       "which": "Quale?",

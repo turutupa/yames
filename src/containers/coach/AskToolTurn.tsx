@@ -26,8 +26,8 @@ import { NEVER_LIST } from "./neverList";
 import { useFinisherPressHolds } from "../../session/finisherToday";
 import { laterDecidesUndo, noKeyRepeat, notNowProposal, onePress, pressProposal, pressUndo, runAskCall, showMeYours, undoLive, type ToolBody, type UndoState } from "./askTools";
 
-/** The proposal's verb: what its one button says. */
-const VERBS: Readonly<Record<string, string>> = {
+/** The proposal's verb: what its one button says. Exported for the test that every player's confirm tool has one. */
+export const VERBS: Readonly<Record<string, string>> = {
   start_today: "start",
   play_exercise: "play",
   find_edge: "findEdge",
@@ -49,6 +49,7 @@ const VERBS: Readonly<Record<string, string>> = {
   open_settings: "open",
   loop_bars: "loop",
   make_exercise: "add",
+  make_finisher: "makeFinisher",
 };
 
 function Source({ words }: { words: string }) {

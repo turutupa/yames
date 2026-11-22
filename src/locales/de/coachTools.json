@@ -142,7 +142,8 @@
       "go": "Los",
       "open": "Öffnen",
       "loop": "Wiederholen",
-      "add": "Hinzufügen"
+      "add": "Hinzufügen",
+      "makeFinisher": "Das zu meinem Abschluss machen"
     },
     "why": {
       "which": "Welcher?",

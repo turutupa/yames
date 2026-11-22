@@ -71,6 +71,8 @@ import { MY_EXERCISES_PATH_ID as CUSTOM_PATH_ID } from "../../../session/myExerc
 // Light too: today's chosen keys and the one custom document; the parts are built outside.
 import {
   NO_CHOSEN_PARTS,
+  CHOSEN_PENDING_MAX_MS,
+  chosenPendingOf,
   chosenForToday,
   chosenKeysOn,
   chosenNotPlayed,
@@ -443,6 +445,8 @@ export function useSessionRun(input: SessionRunInput) {
    * are picked from them by the plan's own day below.
    */
   const [chosenBuilt, setChosenBuilt] = useState<ChosenParts>(NO_CHOSEN_PARTS);
+  // pol4 (t2e L6): the keys the builder last said it resolved; none until it first answers, so today's are pending.
+  const [chosenResolved, setChosenResolved] = useState<readonly string[] | "all">([]);
   const chosenStored = useChosenTodayStored();
   /** Today's finisher as stored ("Make this my finisher", c5a1b): read here, written only by a press. */
   const finisherStored = useFinisherStored();
@@ -1742,10 +1746,29 @@ export function useSessionRun(input: SessionRunInput) {
 
   // fin1 (review M1): every start from Today (its buttons, the coach's start_today, the shortcut) is held while a
   // "Remove from today" is with the store: the plan drawn still holds the finisher being removed.
-  const startToday = useCallback(() => {
-    if (finisherRemovalSettling()) return;
+  // pol4: and while the exercises added to today are still being built (t2e L6: the plan drawn lacks them; Today
+  // says so). "held" tells the coach's start_today that nothing started (fin1b L-b).
+  const chosenWaiting = useMemo(
+    () => chosenPendingOf(chosenKeysOn(chosenStored, planClock), chosenResolved) > 0,
+    [chosenStored, planClock, chosenResolved],
+  );
+  // pol4 review, finding 1: a hold never outlives CHOSEN_PENDING_MAX_MS (a key the builder is never handed,
+  // e.g. a plan clock two midnights old), so Start can never be left dead.
+  const [chosenWaitOver, setChosenWaitOver] = useState(false);
+  useEffect(() => {
+    if (!chosenWaiting) {
+      setChosenWaitOver(false);
+      return;
+    }
+    const timer = setTimeout(() => setChosenWaitOver(true), CHOSEN_PENDING_MAX_MS);
+    return () => clearTimeout(timer);
+  }, [chosenWaiting]);
+  const chosenPending = chosenWaiting && !chosenWaitOver;
+  const startToday = useCallback((): "started" | "held" => {
+    if (finisherRemovalSettling() || chosenPending) return "held";
     begin(plan);
-  }, [begin, plan]);
+    return "started";
+  }, [begin, plan, chosenPending]);
 
   /**
    * The tour's Session (card #50): Today's plan, on the ready screen of its
@@ -1769,11 +1792,12 @@ export function useSessionRun(input: SessionRunInput) {
    * from the block chosen; the end of the plan is the recap.
    */
   const startTodayAt = useCallback(
-    (index: number) => {
-      if (finisherRemovalSettling()) return;
+    (index: number): "started" | "held" => {
+      if (finisherRemovalSettling() || chosenPending) return "held";
       begin(plan, { at: Math.max(0, Math.min(plan.steps.length - 1, index)) });
+      return "started";
     },
-    [begin, plan],
+    [begin, plan, chosenPending],
   );
 
   /** One Exercise, from its Step's page: a short Session of just that. */
@@ -2597,9 +2621,17 @@ export function useSessionRun(input: SessionRunInput) {
    */
   const setChosenParts = useCallback((next: ChosenParts) => {
     setChosenBuilt((prev) =>
-      next.parts.length === 0 && next.unbuiltKeys.length === 0 && prev.parts.length === 0 && prev.unbuiltKeys.length === 0
+      next.parts.length === 0 &&
+      next.unbuiltKeys.length === 0 &&
+      prev.parts.length === 0 &&
+      prev.unbuiltKeys.length === 0
         ? prev
         : next,
+    );
+    // pol4: what was resolved, apart, so a first answer of "nothing to build" changes no plan.
+    const resolved = next.resolved ?? "all";
+    setChosenResolved((prev) =>
+      prev === resolved || (prev !== "all" && resolved !== "all" && prev.join("\n") === resolved.join("\n")) ? prev : resolved,
     );
   }, []);
 
@@ -2649,6 +2681,8 @@ export function useSessionRun(input: SessionRunInput) {
      */
     chosenToday: chosen,
     chosenUnbuilt: chosenToday.unbuilt,
+    /** Today's added exercises are still being built (pol4, t2e L6): Start waits, Today says so. */
+    chosenPending,
     /** Today's finisher, the player's jam, in today's plans (c5a1b), or null. */
     finisherToday: finisher,
     /** The clock today's plan is read by: Paths reads today's choice by it too (t2eb, M4). */

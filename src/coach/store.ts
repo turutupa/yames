@@ -5,7 +5,7 @@
  * | Key | Holds | Default (missing, null or malformed) |
  * |---|---|---|
  * | `coach.suggestions` | `"on"` \| `"asked"` | `"on"` |
- * | `coach.cards` | per card kind: times dismissed, last dismissed (also "Guitar or bass?"'s Not now, kind `instrumentAsk`, leg inst2) | `{}` |
+ * | `coach.cards` | per card kind: times dismissed, last dismissed (also "What do you play?"'s Not now, kind `instrumentAsk`, leg inst2) | `{}` |
  * | `coach.goal` | `{ text, at }`: one sentence (at most 200 characters) and its date | `null` (no goal) |
  * | `coach.suppressed` | noticed-line id → the date it was left out | `{}` |
  * | `coach.reminder` | `{ on, time: "HH:MM", days: 0..6 (0 = Sunday), since }` (leg rem2) | off, 18:00, every day |
@@ -425,7 +425,7 @@ export function withCardDismissed(cards: CoachCards, kind: string, now: number):
 }
 
 /**
- * A question's "Not now" (leg inst2: "Guitar or bass?"), kept as a card
+ * A question's "Not now" (leg inst2; inst3's "What do you play?"), kept as a card
  * record of its own kind in `coach.cards`: hidden for `CARD_QUIET_DAYS` after
  * a press, then asked again; after `CARD_DISMISSALS_TO_STOP` presses, not
  * asked there again. Unlike `cardMayShow` it is not a proactive card, so

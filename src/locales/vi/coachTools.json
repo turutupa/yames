@@ -142,7 +142,8 @@
       "go": "Đi",
       "open": "Mở",
       "loop": "Lặp lại",
-      "add": "Thêm"
+      "add": "Thêm",
+      "makeFinisher": "Đặt jam này làm phần kết"
     },
     "why": {
       "which": "Cái nào?",

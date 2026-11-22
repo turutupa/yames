@@ -142,7 +142,8 @@
       "go": "Przejdź",
       "open": "Otwórz",
       "loop": "Zapętl",
-      "add": "Dodaj"
+      "add": "Dodaj",
+      "makeFinisher": "Ustaw to jako mój finał"
     },
     "why": {
       "which": "Którą?",

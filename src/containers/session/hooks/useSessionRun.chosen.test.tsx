@@ -14,7 +14,13 @@ import { installSettings } from "../../../test/parity/store";
 import { CUSTOM_PATH_ID, buildCustomExercise, customExerciseId } from "../../../paths/custom";
 import type { Recipe } from "../../../paths/custom";
 import { playableDoc } from "../MyExercises";
-import { CHOSEN_TODAY_KEY, resetChosenTodayForTest, updateChosenToday, withKey } from "../../../session/chosenToday";
+import {
+  CHOSEN_TODAY_KEY,
+  NO_CHOSEN_KEYS_HANDED,
+  resetChosenTodayForTest,
+  updateChosenToday,
+  withKey,
+} from "../../../session/chosenToday";
 import type { ChosenParts } from "../../../session/chosenToday";
 import { dayKey } from "../../../session/swap";
 
@@ -181,6 +187,62 @@ describe("useSessionRun — exercises added to today", () => {
       expect(h.result.current.run.plan).toBe(running);
       expect(h.result.current.exercise?.id).toBe(customExerciseId(MOCK_17));
     });
+  });
+
+  // pol4 (t2e L6): a Start before the builder answers no longer plays a plan without the part.
+  it("Start waits while today's added exercises are still being built, and says it was held", async () => {
+    const h = await mount({ day: dayKey(Date.now()), keys: ["k1", "k2"] });
+    expect(h.result.current.chosenPending).toBe(true);
+    let out: string | undefined;
+    act(() => {
+      out = h.result.current.actions.startToday();
+    });
+    expect(out).toBe("held");
+    act(() => {
+      out = h.result.current.actions.startTodayAt(0);
+    });
+    expect(out).toBe("held");
+    expect(h.result.current.run.phase).toBe("idle");
+    // The list not read yet: built from nothing, nothing resolved; still waiting.
+    act(() => h.result.current.actions.setChosenParts({ parts: [], unbuiltKeys: [], resolved: [] }));
+    expect(h.result.current.chosenPending).toBe(true);
+    // Resolved: the part is in the plan, and Start starts it.
+    act(() => h.result.current.actions.setChosenParts({ ...parts(), resolved: ["k1", "k2"] }));
+    await waitFor(() => expect(mineIn(h.result.current.plan.steps)).toHaveLength(1));
+    expect(h.result.current.chosenPending).toBe(false);
+    act(() => {
+      out = h.result.current.actions.startToday();
+    });
+    expect(out).toBe("started");
+    h.toSession();
+    await waitFor(() => expect(h.result.current.run.phase).not.toBe("idle"));
+  });
+
+  // pol4 review, finding 1: the builder answered for no keys; a key that appears after (the store read after
+  // mount, the day's first "Add to today") is pending until the builder answers for it.
+  it("the store reads after mount: a key that appears later holds Start until the builder answers for it", async () => {
+    const h = await mount(undefined);
+    act(() => h.result.current.actions.setChosenParts(NO_CHOSEN_KEYS_HANDED));
+    expect(h.result.current.chosenPending).toBe(false);
+    const now = h.result.current.actions.todayNow();
+    await act(async () => {
+      await updateChosenToday((k) => withKey(k, "k1"), now);
+    });
+    await waitFor(() => expect(h.result.current.chosenPending).toBe(true));
+    let out: string | undefined;
+    act(() => {
+      out = h.result.current.actions.startToday();
+    });
+    expect(out).toBe("held");
+    act(() => h.result.current.actions.setChosenParts({ ...parts(), resolved: ["k1"] }));
+    expect(h.result.current.chosenPending).toBe(false);
+  });
+
+  it("nothing chosen: nothing pending, before and after the builder's first answer", async () => {
+    const h = await mount(undefined);
+    expect(h.result.current.chosenPending).toBe(false);
+    act(() => h.result.current.actions.setChosenParts({ parts: [], unbuiltKeys: [] }));
+    expect(h.result.current.chosenPending).toBe(false);
   });
 
   it("nothing chosen, handed in again: the same state, no new plan", async () => {
