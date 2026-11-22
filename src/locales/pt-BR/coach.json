@@ -105,7 +105,8 @@
       "langsNotHere": "Funciona com pedidos só em {{langs}}, não no idioma em que este app está, por isso não é oferecido aqui.",
       "langsNotHereChosen": "Funciona com pedidos só em {{langs}}. No idioma em que este app está, o Perguntar funciona com as próprias regras.",
       "removeFailed": "Não foi possível remover o Ajudante Perguntar.",
-      "busy": "O Ajudante Perguntar está sendo baixado. Um download por vez: o que você quer fazer começa quando esse terminar."
+      "busy": "O Ajudante Perguntar está sendo baixado. Um download por vez: este poderá começar quando aquele terminar.",
+      "notLoadedHere": "Baixado, não carregado: não usado neste idioma"
     },
     "why": {
       "phone": "Indisponível neste dispositivo",

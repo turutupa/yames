@@ -105,7 +105,8 @@
       "langsNotHere": "Chỉ hoạt động với yêu cầu bằng {{langs}}, không phải ngôn ngữ mà ứng dụng này đang đặt, nên không được đưa ra ở đây.",
       "langsNotHereChosen": "Chỉ hoạt động với yêu cầu bằng {{langs}}. Với ngôn ngữ mà ứng dụng này đang đặt, Hỏi hoạt động theo quy tắc riêng.",
       "removeFailed": "Không gỡ được Trợ lý Hỏi.",
-      "busy": "Trợ lý Hỏi đang được tải xuống. Mỗi lần chỉ tải xuống một mục: lượt tải này sẽ bắt đầu khi trợ lý tải xong."
+      "busy": "Trợ lý Hỏi đang được tải xuống. Mỗi lần chỉ tải xuống một mục: có thể bắt đầu lượt tải này khi trợ lý tải xong.",
+      "notLoadedHere": "Đã tải về, chưa nạp: không dùng ở ngôn ngữ này"
     },
     "why": {
       "phone": "Không có trên thiết bị này",

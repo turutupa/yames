@@ -271,6 +271,15 @@ describe("CoachDownloadConfirmDialog — while the Ask helper downloads", () => 
     expect(onUseInstalled).toHaveBeenCalledWith("standard");
   });
 
+  it("no note when nothing is held back for it (Standard on disk, Studio greyed for RAM)", () => {
+    setCoachModelDisk({ ...STANDARD_INSTALLED, router: ROUTER }, 32_000);
+    setCoachRouterDownload({ phase: "running", stage: "transfer", fraction: 0.3, downloadedBytes: 550_000_000, totalBytes: ROUTER.downloadBytes, error: null, code: null });
+    const { container } = render(
+      <CoachDownloadConfirmDialog {...baseProps} modelStatus={STANDARD_INSTALLED} studioAvailable={false} />,
+    );
+    expect(container.querySelector('[data-testid="download-confirm-router-busy"]')).toBeNull();
+  });
+
   it("with no Ask helper download (and while it is not offered) the dialog is today's", () => {
     setCoachModelDisk({ ...NOTHING_INSTALLED, router: ROUTER }, 32_000);
     const { container } = render(<CoachDownloadConfirmDialog {...baseProps} />);

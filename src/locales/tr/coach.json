@@ -105,7 +105,8 @@
       "langsNotHere": "Yalnızca şu dillerdeki isteklerle çalışır: {{langs}}. Uygulamanın ayarlandığı dilde çalışmadığı için burada sunulmaz.",
       "langsNotHereChosen": "Yalnızca şu dillerdeki isteklerle çalışır: {{langs}}. Uygulamanın ayarlandığı dilde Sor kendi kurallarıyla çalışır.",
       "removeFailed": "Sor yardımcısı kaldırılamadı.",
-      "busy": "Sor yardımcısı indiriliyor. Aynı anda tek indirme olur: bu, o bitince başlayabilir."
+      "busy": "Sor yardımcısı indiriliyor. Aynı anda tek indirme olur: bu, o bitince başlayabilir.",
+      "notLoadedHere": "İndirildi, yüklenmedi: bu dilde kullanılmıyor"
     },
     "why": {
       "phone": "Bu cihazda yok",

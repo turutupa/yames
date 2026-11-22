@@ -322,9 +322,9 @@ export function CoachSettingsSection({
           <button
             className={`toggle-btn ${coachBrainTier === "standard" ? "active" : ""}`}
             data-tooltip={
-              standardAvailable
-                ? t("settings.coach.brainStandardHint")
-                : t("settings.coach.brainStandardNeedsRam")
+              !standardAvailable
+                ? t("settings.coach.brainStandardNeedsRam")
+                : busyTitle ?? t("settings.coach.brainStandardHint")
             }
             /* The onboarding wizard has gated Standard on RAM since O4;
                Settings did not, so the same machine was told two
@@ -352,9 +352,9 @@ export function CoachSettingsSection({
           <button
             className={`toggle-btn ${coachBrainTier === "full" ? "active" : ""}`}
             data-tooltip={
-              studioAvailable
-                ? t("settings.coach.brainStudioHint")
-                : t("settings.coach.brainStudioNeedsRam")
+              !studioAvailable
+                ? t("settings.coach.brainStudioNeedsRam")
+                : busyTitle ?? t("settings.coach.brainStudioHint")
             }
             disabled={modelDownloading || !studioAvailable}
             onClick={() => {

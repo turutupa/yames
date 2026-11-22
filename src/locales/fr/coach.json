@@ -105,7 +105,8 @@
       "langsNotHere": "Fonctionne avec les demandes en {{langs}} seulement, pas dans la langue de l'app, donc il n'est pas proposé ici.",
       "langsNotHereChosen": "Fonctionne avec les demandes en {{langs}} seulement. Dans la langue de l'app, Demander fonctionne avec ses propres règles.",
       "removeFailed": "Impossible de retirer l'Aide pour Demander.",
-      "busy": "L'Aide pour Demander est en cours de téléchargement. Un seul téléchargement à la fois : celui-ci pourra démarrer quand l'autre sera terminé."
+      "busy": "L'Aide pour Demander est en cours de téléchargement. Un seul téléchargement à la fois : celui-ci pourra démarrer quand l'autre sera terminé.",
+      "notLoadedHere": "Téléchargé, non chargé : inutilisé dans cette langue"
     },
     "why": {
       "phone": "Indisponible sur cet appareil",

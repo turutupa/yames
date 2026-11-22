@@ -224,6 +224,8 @@ describe("Settings → Coach, the status lines with the router (M3)", () => {
       expect(b.getAttribute("title")).toBe("The Ask helper is downloading. One download at a time: this one can start when it finishes.");
     }
     expect(document.body.textContent).not.toContain("Downloading…");
+    // Standard and Studio, disabled for the same reason, say it too (review c3d3j N5).
+    expect(document.body.querySelectorAll("[data-tooltip^='The Ask helper is downloading']")).toHaveLength(2);
   });
 
   it("during a stock download they read 'Downloading…', as today", async () => {

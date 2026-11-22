@@ -105,7 +105,8 @@
       "langsNotHere": "Funziona con le richieste solo in {{langs}}, non nella lingua impostata nell'app, quindi qui non viene proposto.",
       "langsNotHereChosen": "Funziona con le richieste solo in {{langs}}. Nella lingua impostata nell'app, «Chiedi» funziona con le sue regole.",
       "removeFailed": "Impossibile rimuovere l'Aiuto per Chiedi.",
-      "busy": "L'Aiuto per Chiedi si sta scaricando. Un solo download alla volta: questo potrà partire quando l'altro avrà finito."
+      "busy": "L'Aiuto per Chiedi si sta scaricando. Un solo download alla volta: questo potrà partire quando l'altro avrà finito.",
+      "notLoadedHere": "Scaricato, non caricato: non usato in questa lingua"
     },
     "why": {
       "phone": "Non su questo dispositivo",

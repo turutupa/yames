@@ -127,6 +127,12 @@ export function routerStateText(row: RouterRow, t: TFunction, failure: string | 
       return t("coachModel.state.notDownloaded");
     case "failed":
       return failure ? t("coachModel.state.failedWhy", { reason: failure }) : t("coachModel.state.failed");
+    case "waiting":
+      // Chosen in a language it does not work in, it is not loaded at all
+      // (the loader waits for one of its languages), so "Loads when the app
+      // is idle" would be untrue (review c3d3j finding 3).
+      if (!row.langsHere) return t("coachModel.router.notLoadedHere");
+      return t("coachModel.state.waiting");
     default:
       return t(`coachModel.state.${row.state}`);
   }

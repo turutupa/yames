@@ -68,6 +68,13 @@ export function CoachDownloadConfirmDialog({
   // Download here would be refused, so it is not offered, and the dialog says
   // why. "Use" (nothing to download) stays.
   const routerBusy = model.router?.download?.phase === "running";
+  // The note is said only where a Download is held back for that reason: not
+  // for a tier on disk, a Studio greyed for RAM or one short of room.
+  const heldBack = (tier: "standard" | "full") =>
+    routerBusy &&
+    tierOnDisk(modelStatus, tier) === null &&
+    !(tier === "full" && !studioAvailable) &&
+    model.rows.find((r) => r.tier === tier)?.space?.state !== "short";
   return (
     <div className="download-confirm-overlay" onClick={onCancel}>
       <div
@@ -139,7 +146,7 @@ export function CoachDownloadConfirmDialog({
             );
           })}
         </div>
-        {routerBusy && (["standard", "full"] as const).some((tier) => tierOnDisk(modelStatus, tier) === null) && (
+        {(heldBack("standard") || heldBack("full")) && (
           <p className="download-confirm-model-detail" role="note" data-testid="download-confirm-router-busy">
             {t("coachModel.router.busy")}
           </p>

@@ -3434,8 +3434,9 @@ export function MainWindow() {
         />
       )}
       {/* A stock download pressed while the Ask helper's runs was not
-          started: said, never dropped (review c3d3g M1). */}
-      {!IS_MOBILE && coach.downloadRefused && !coach.downloadError && view !== "session" && (
+          started: said, never dropped (review c3d3g M1); only while it
+          still runs, so the bar cannot outlive its reason. */}
+      {!IS_MOBILE && coach.downloadRefused && coach.routerDownloading && !coach.downloadError && view !== "session" && (
         <DownloadErrorBar
           error=""
           message={t("coachModel.router.busy")}

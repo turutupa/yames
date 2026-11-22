@@ -6,7 +6,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import i18n from "../../i18n";
-import { CoachModelSelector } from "./CoachModelSelector";
+import { CoachModelSelector, routerStateText } from "./CoachModelSelector";
 import {
   routerLangNames,
   routerRow,
@@ -360,5 +360,19 @@ describe("the button and the menu with the router chosen (leg c3d3g-ui)", () => 
     // Its own download running: the mark spins, as the text says.
     feed({ status: status(), chosen: true, download: { phase: "running", stage: "brain", fraction: 0.5, downloadedBytes: 1, totalBytes: 2, error: null, code: null } });
     expect(mark(button)).toBe("downloading");
+  });
+});
+
+// Review c3d3j finding 3: outside its languages the loader never loads a
+// chosen router, so its row must not promise "Loads when the app is idle".
+describe("the router row's state line outside its languages", () => {
+  const t = i18n.getFixedT("en");
+  const row = (langsHere: boolean) =>
+    ({ state: "waiting", langsHere, chosen: true, download: null, space: null }) as unknown as Parameters<typeof routerStateText>[0];
+  it("chosen and waiting in one of its languages: loads when the app is idle", () => {
+    expect(routerStateText(row(true), t, null)).toBe("Loads when the app is idle, never during a Take");
+  });
+  it("chosen and waiting in another language: downloaded, not loaded, not used here", () => {
+    expect(routerStateText(row(false), t, null)).toBe("Downloaded, not loaded: not used in this language");
   });
 });

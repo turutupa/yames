@@ -105,7 +105,8 @@
       "langsNotHere": "Works with requests in {{langs}} only, not in the language this app is set to, so it is not offered here.",
       "langsNotHereChosen": "Works with requests in {{langs}} only. In the language this app is set to, Ask works from its own rules.",
       "removeFailed": "Couldn't remove the Ask helper.",
-      "busy": "The Ask helper is downloading. One download at a time: this one can start when it finishes."
+      "busy": "The Ask helper is downloading. One download at a time: this one can start when it finishes.",
+      "notLoadedHere": "Downloaded, not loaded: not used in this language"
     },
     "why": {
       "phone": "Not on this device",

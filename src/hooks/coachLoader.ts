@@ -300,8 +300,11 @@ let routerDownload: CoachRouterDownload | null = null;
  * download's (review c3d3g L1): the highest router number seen, and the
  * oldest still listened to. A press of Download moves the floor above every
  * router number seen, and then to the number Rust returns, so a stopped
- * transfer's late word (after a webview reload, say) cannot put a newer
- * transfer's row back to "paused".
+ * transfer's late word cannot put a newer transfer's row back to "paused".
+ * Module state: a webview reload starts it at 0, so a pre-reload event that
+ * lands between the next press and Rust's answer is still taken (Rust's own
+ * `download_event_current` drops older router transfers, and the new one's
+ * next progress event says "running" again).
  */
 let routerGenSeen = 0;
 let routerGenFloor = 0;
