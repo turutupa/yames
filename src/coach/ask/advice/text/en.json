@@ -3,11 +3,11 @@
   "entries": {
     "practice.slowFirst": {
       "asks": ["why should I practise slowly", "is it worth playing things slow", "should I practise slow or at full speed", "how slow should I practise something new"],
-      "answer": "Slow practice lets the hands learn the right movement before they learn a fast one. Play a new part slowly enough that every note is clean and relaxed; if it is not, go slower. Speed comes from the movement being right, so time spent slow is not time wasted."
+      "answer": "Slow practice lets the hands learn the right movement before they learn a fast one. Play a new part slowly enough that every note is clean and relaxed; if it is not, go slower. Then raise the tempo in small steps: speed is built on a movement that is already right."
     },
     "practice.shortOften": {
       "asks": ["is it better to practise a little every day or a lot once a week", "how long should I practise each day", "how often should I practise", "how long should a practice session be"],
-      "answer": "Short and often beats long and rare. A focused quarter of an hour most days keeps a skill moving better than a long session at the weekend, because the hands consolidate between sessions. When attention fades, the practice stops paying, so stop there and come back tomorrow."
+      "answer": "Short and often beats long and rare. A focused quarter of an hour most days keeps a skill moving better than one long session at the weekend. A session can last as long as attention does; when it fades, stop and come back tomorrow."
     },
     "practice.oneThing": {
       "asks": ["should I practise one thing at a time", "how do I focus my practice", "I try to practise everything at once", "what should I focus on when I practise"],
@@ -19,7 +19,7 @@
     },
     "practice.plateau": {
       "asks": ["I am stuck and not improving", "what do I do on a plateau", "why am I not getting faster", "I have hit a wall in my practice"],
-      "answer": "A plateau usually means the practice has become a routine rather than a challenge. Change one thing: play the part much slower and listen closely, try it in another rhythm, or work on a neighbouring skill for a few days. Rest also helps; skills often move after a break."
+      "answer": "A plateau usually means the practice has become a routine rather than a challenge. Find what limits the playing, then change one thing: play the part much slower and listen closely, try it in another rhythm, or work on a neighbouring skill for a few days."
     },
     "practice.endSession": {
       "asks": ["how should I end a practice session", "what should I do at the end of practice", "how do I finish a session"],
@@ -39,19 +39,19 @@
     },
     "practice.recordSelf": {
       "asks": ["should I record myself playing", "why record my practice", "is it useful to listen back to my playing"],
-      "answer": "Recording is one of the most useful habits a player can have, because you hear differently when you are not busy playing. Listen back for one thing at a time, such as timing or clean notes. Songs and Jam can record a take for you to listen to."
+      "answer": "Recording helps because a player hears more when not busy playing. Listen back for one thing at a time, such as timing or clean notes. Songs and Jam can record a take for you to listen to."
     },
     "practice.littleTime": {
       "asks": ["I only have ten minutes to practise", "what should I practise when I have little time", "how do I practise when I am busy"],
-      "answer": "A few focused minutes are worth having. Pick the single thing that matters most this week and spend the time on it, slowly and with attention. Skip the long warm-up and the run-through of everything you know. Today can build a short Session for the minutes you have."
+      "answer": "Pick the single thing that matters most this week and spend the time on it, slowly and with attention. Skip the long warm-up and the run-through of everything you know. Today can build a short Session for the minutes you have."
     },
     "practice.hardPart": {
       "asks": ["how do I practise a hard part of a song", "how do I get a difficult passage right", "how do I learn a tricky section"],
-      "answer": "Take the hard part out and practise it on its own, starting at a tempo where it works. Loop a bar or two and add a note before and after, so the way in and the way out are learned too. Then put it back in the song."
+      "answer": "Find the exact notes that fail, take them out and practise them on their own, at a tempo where they work. Loop a bar or two and add a note before and after, so the way in and the way out are learned too. Then put it back in the song."
     },
     "metronome.why": {
       "asks": ["why should I practise with a metronome", "do I need a metronome", "is the metronome important", "what is the point of a click"],
-      "answer": "A metronome shows you where the beat really is, so you can hear when you drift from it. Playing with one builds an inner sense of time that stays with you when the click is gone. It also lets you measure tempo, which makes slow, steady progress easier to plan."
+      "answer": "A metronome shows where the beat really is, so any drift away from it becomes audible. Practising with one trains the sense of time a player carries into music without a click. It also gives every tempo a number, which makes slow, steady progress easier to plan."
     },
     "metronome.subdivisions": {
       "asks": ["what are subdivisions", "should I use subdivisions on the metronome", "how do subdivisions help my timing", "should the click play eighth notes"],
@@ -59,19 +59,19 @@
     },
     "metronome.offBeats": {
       "asks": ["how do I practise off beats", "how do I play on the and", "what is an off beat", "should I put the click on the off beat"],
-      "answer": "An off beat is the point halfway between two beats, the and in one and two and. Count the ands out loud while you play, then try hearing the click as if it fell on them. It feels strange at first, and it is one of the best ways to steady the sense of time."
+      "answer": "An off beat is the point halfway between two beats, the and in one and two and. Count the ands out loud while you play. Then practise with the click heard on the ands only, so the beats are yours to supply. It feels strange at first, and it steadies the sense of time."
     },
     "metronome.pocket": {
       "asks": ["what does playing behind the beat mean", "how do I play ahead of the beat", "what is the pocket", "how do I play laid back"],
-      "answer": "Players place notes a little behind, on, or ahead of the beat on purpose, and each gives a different feel: relaxed, straight or pushing. It is a skill to learn once you can play on the beat at will. Practise all three against the click and listen to how each one sounds."
+      "answer": "The pocket is where the notes sit together with the drums and feel settled. Players also place notes a little behind, on, or ahead of the beat on purpose, for a relaxed, straight or pushing feel. Once playing on the beat is easy, practise all three against the click and listen to each."
     },
     "metronome.losingClick": {
       "asks": ["I lose the click when I play", "I can't hear the metronome while playing", "how do I stay with the metronome", "I drift away from the click"],
-      "answer": "Losing the click usually means attention went to the hands. Make the click loud and the part easy, tap a foot with it, and count out loud. Then make the part harder little by little. A sound that cuts through, or accents on the first beat, can help too."
+      "answer": "Losing the click usually means attention went to the hands. Make the click loud and the part easy, tap a foot with it, and count out loud. Make the part easy enough that it takes no thought, then harder little by little."
     },
     "metronome.countIn": {
       "asks": ["how do I start in time", "how do I come in on the first beat", "why use a count in"],
-      "answer": "Listen to a full bar of clicks before you play and count along under your breath, so the tempo is felt before the first note. Breathe in on the last count and play on the next one. The count-in on the Metronome and in Drill gives you that bar."
+      "answer": "Listen to a full bar of clicks before you play and count along under your breath, so the tempo is felt before the first note. Breathe in on the last count and play on the next one. The count-in on the Metronome and in Drill gives you those clicks."
     },
     "rhythm.counting": {
       "asks": ["how do I count rhythm", "should I count out loud", "how do I count eighth notes and sixteenths", "why count when I play"],
@@ -83,15 +83,15 @@
     },
     "rhythm.triplets": {
       "asks": ["how do I play triplets", "how do I count triplets", "what is a triplet", "my triplets sound uneven"],
-      "answer": "A triplet splits a beat into three equal parts. Count it as one trip let, two trip let, with the first syllable on the beat. Practise switching between two notes and three notes per beat against the click, slowly, until both feel even and the change between them feels natural."
+      "answer": "A triplet splits a beat into three equal parts. Count one-trip-let, two-trip-let, one syllable per note, with the number on the beat. Say it aloud with the click, then play it; if the three sound uneven, slow down until they are equal."
     },
     "rhythm.syncopation": {
       "asks": ["what is syncopation", "how do I play syncopated rhythms", "how do I play rhythms that are off the beat", "how do I play pushes and anticipations"],
-      "answer": "Syncopation puts the accent where the beat does not expect it, often on an off beat. Keep the strumming or counting hand moving in steady subdivisions and only choose which of those moments to sound. That way the beat stays solid underneath, and the syncopated notes land in a definite place."
+      "answer": "Syncopation puts the accent where the beat does not expect it, often on an off beat. Keep the strumming or counting hand moving in steady subdivisions and only choose which of those moments to sound. The beat stays solid underneath, and a push, a note played just before the beat it belongs to, lands in a definite place."
     },
     "chords.changes": {
       "asks": ["how do I change chords faster", "how do I practise chord changes", "my chord changes are slow", "how do I switch between chords smoothly"],
-      "answer": "Practise the change itself, not the chords: move between just two chords, slowly, back and forth. Watch which finger lands last and let it lead the next time. A change that arrives late usually means the fingers leave late, so start moving a little before the beat of the new chord."
+      "answer": "Practise the change itself, not the chords: move between just two chords, slowly, back and forth. Bring the fingers down together as one shape rather than one by one. A change that arrives late usually means the fingers leave late, so start moving a little before the beat of the new chord."
     },
     "chords.anchor": {
       "asks": ["what is an anchor finger", "should I keep a finger down between chords", "do fingers stay on the string when changing chords", "what is a pivot finger in chord changes"],
@@ -115,15 +115,15 @@
     },
     "picking.economy": {
       "asks": ["what is economy picking", "should I use economy picking or alternate picking", "how does sweep picking differ from economy picking"],
-      "answer": "Economy picking keeps strict alternation on one string, and when it crosses to the next string it continues in the same direction rather than reversing. It saves motion on string crossings. Both systems are valid; many players use alternate picking as the base and economy where it fits naturally."
+      "answer": "Economy picking alternates on one string, but on a string change it uses the stroke already heading that way instead of reversing. Sweep picking is the same idea carried through a run of strings, one stroke per string. Both are valid; many players use alternate picking as the base and economy where it fits."
     },
     "picking.stringSkipping": {
       "asks": ["how do I practise string skipping", "how do I jump strings accurately", "I miss the string when I skip"],
-      "answer": "Skipping a string asks the pick to travel further without slowing down. Practise the jump alone, between two notes, slowly, and keep the movement as small as the distance allows. Mute the string you skip over so a missed stroke stays silent rather than adding a wrong note."
+      "answer": "Skipping a string asks the pick to travel further without slowing down. Practise the jump alone, between two notes, slowly, and keep the movement as small as the distance allows. Keep the skipped string quiet with a spare finger, so a stray touch makes no sound."
     },
     "picking.palmMute": {
       "asks": ["how do I palm mute", "what is palm muting", "my palm muting sounds too dead", "where do I put my hand for palm muting"],
-      "answer": "Rest the edge of the picking hand lightly on the strings just in front of the bridge. Move it towards the neck for a tighter, darker sound and back for a more open one. Keep the pressure light, so the notes are dampened rather than silenced."
+      "answer": "Rest the edge of the picking hand lightly on the strings where they meet the bridge. Moving it a little towards the neck mutes more; moving it back mutes less. Keep the pressure light, so the notes are dampened rather than silenced."
     },
     "picking.muting": {
       "asks": ["how do I stop other strings ringing", "how do I mute strings I am not playing", "my playing has unwanted noise", "how do I stop string noise"],
@@ -131,7 +131,7 @@
     },
     "picking.strumming": {
       "asks": ["how do I strum properly", "how do I strum evenly", "my strumming sounds stiff", "how hard should I strum"],
-      "answer": "Strum with a relaxed, loose motion from the forearm, as if shaking something light, and keep the arm moving down and up in time even when it misses the strings. Let the pick brush the strings rather than dig in. Even strokes come from the steady motion, not from aiming at each one."
+      "answer": "Strum with a loose motion from the wrist and forearm, and keep the hand moving down and up in time even when it misses the strings. Strum only as hard as the sound needs; start light and let the pick brush the strings rather than dig in. Even strokes come from the steady motion."
     },
     "picking.strumPatterns": {
       "asks": ["how do I learn a strumming pattern", "how do I strum a rhythm pattern", "how do I keep a strumming pattern steady"],
@@ -143,19 +143,19 @@
     },
     "fretting.pressure": {
       "asks": ["how hard should I press the strings", "am I pressing too hard", "how much pressure on the frets", "how firmly do I fret a note"],
-      "answer": "Press only as hard as the note needs. Fret a note, then slowly relax until it buzzes, then add back just enough to make it clean: that is usually much less than players expect. Too much pressure tires the hand and can pull notes sharp. Stop if it hurts and see someone qualified."
+      "answer": "Press only as hard as the note needs. Fret a note, then slowly relax until it buzzes, then add back just enough to make it clean. Too much pressure tires the hand and slows it down. Stop if it hurts and see someone qualified."
     },
     "fretting.placement": {
       "asks": ["where should I put my finger on the fret", "why does my note buzz", "where on the fret should I press", "how do I get a clean note"],
       "answer": "Place the fingertip just behind the fret, close to it but not on top of it. Near the fret, a light touch gives a clean note; in the middle of the space, the string needs more pressure and buzzes more easily. Use the tip of the finger, so it does not touch the next string."
     },
     "fretting.stretches": {
-      "asks": ["I can't reach the notes", "how do I play wide stretches", "my fingers are too short", "how do I reach a far fret"],
-      "answer": "Most wide reaches have an easier fingering. Try shifting the hand between notes, using another string for the same note, or a different finger. Small hands play everything; they choose fingerings that suit them. Never force a reach that strains, and stop if it hurts and see someone qualified."
+      "asks": ["I can't reach the notes", "how do I play wide stretches", "how do I reach a far fret"],
+      "answer": "Most wide reaches have an easier fingering. Try shifting the hand between notes, using another string for the same note, or a different finger. Players with every size of hand choose fingerings that suit them. Stop if it hurts and see someone qualified."
     },
     "fretting.lightHands": {
       "asks": ["should my fingers stay close to the strings", "my fingers fly away from the fretboard", "how do I keep my fretting fingers close"],
-      "answer": "Fingers that lift far from the string have further to come back, which costs time and accuracy. Practise a slow phrase and watch the fingers you are not using: let them hover just above the strings. It feels awkward at first and makes everything quicker later."
+      "answer": "Fingers that lift far from the string have further to come back, which costs time and accuracy. Practise a slow phrase and watch the fingers you are not using: let them hover just above the strings. It feels awkward at first, and the fingers then have less distance to travel."
     },
     "fretting.shifts": {
       "asks": ["how do I move up and down the neck", "how do I shift positions", "my position shifts are not accurate", "how do I jump to another fret"],
@@ -167,39 +167,39 @@
     },
     "technique.bends": {
       "asks": ["how do I bend a string", "how far should I bend", "my bends sound off", "how do I hit the right note when bending"],
-      "answer": "Bend with several fingers together behind the one on the note, and push from the hand turning rather than from one finger. Before bending, play the target note fretted normally so its pitch is in your ear, then bend until the bent note matches it. Listen for the target, not the effort."
+      "answer": "A bend goes as far as its target note. Play the target fretted first so its pitch is in the ear, then bend until the bent note matches it. Support the bending finger with the fingers behind it and rotate the hand, rather than pushing with one finger alone."
     },
     "technique.vibrato": {
       "asks": ["how do I do vibrato", "how do I make my vibrato sound better", "what is vibrato", "how fast should vibrato be"],
-      "answer": "Vibrato is a small, regular bend and release of the note. Keep the movement even, so it has a steady speed and width, and let it come from the hand rocking rather than the finger alone. Practise it slowly in time with the click, then let it loosen into something more natural."
+      "answer": "Vibrato is a small, regular bend and release of the note. Keep the movement even, so it has a steady speed and width, and let it come from the hand rocking rather than the finger alone. Practise it slowly in time with the click, then let its speed and width settle to what suits the phrase."
     },
     "technique.slides": {
       "asks": ["how do I play slides", "how do I slide between notes", "my slides lose volume"],
-      "answer": "Keep the same pressure on the string for the whole slide, so the note keeps sounding, and stop exactly on the target fret. Pick the first note and let the slide sound the second. Practise landing on the target cleanly before adding speed, and listen that it arrives at the right moment in the rhythm."
+      "answer": "Keep steady pressure on the string through the whole slide, so it keeps sounding, and stop exactly on the target fret. Pick only the first note. Practise landing on the target cleanly and on time before adding speed."
     },
     "technique.cleanPlaying": {
       "asks": ["how do I play cleaner", "my playing sounds sloppy", "how do I get a cleaner sound", "how do I play more precisely"],
-      "answer": "Clean playing comes from three things working together: the fretting finger in place before the pick strikes, strings you are not playing kept quiet, and steady timing. Slow down until all three happen every time, then raise the tempo gradually. Recording a short take and listening back shows where the noise comes from."
+      "answer": "Clean playing comes from three things working together: the fretting finger in place before the pick strikes, strings you are not playing kept quiet, and steady timing. Slow down until all three happen every time, then raise the tempo gradually. Listening back to a recording shows where noise comes from."
     },
     "technique.syncHands": {
       "asks": ["my hands are not in sync", "how do I coordinate both hands", "my picking hand and fretting hand do not line up", "how do I synchronise my hands"],
-      "answer": "When the hands drift apart, the fretting finger is usually arriving after the pick, or before it. Play a slow, simple pattern and watch for the moment the pick strikes: the note should already be fretted. Slow, even practice with the click lets both hands learn the same timing."
+      "answer": "Hands out of sync usually mean the fretting finger lands after the pick strikes. The note should already be fretted when the pick reaches the string. Slow, even practice with the click lets both hands learn the same timing."
     },
     "speed.build": {
       "asks": ["how do I get faster", "how do I build speed on guitar", "how do I play faster", "how do I increase my speed"],
-      "answer": "Speed is control at a higher tempo, so it is built from playing cleanly and relaxed at a tempo you can manage, then raising it in small steps. Keep the movements small. When a step up turns tense or messy, go back down a little and stay there for a while. Drill raises the tempo in steps for you."
+      "answer": "Speed is control at a higher tempo, so it is built from playing cleanly and relaxed at a tempo you can manage, then raising it in small steps. Keep the movements small. When a step up turns tense or messy, go back down a little. Drill raises the tempo in steps for you."
     },
     "speed.bursts": {
       "asks": ["what is burst practice", "how do I break through a speed limit", "should I practise faster than I can play", "how do short bursts help speed"],
-      "answer": "Play a short group of notes, just a few, at a faster tempo than the whole passage allows, then stop. Short bursts let the hands feel the faster movement without losing control. Connect the bursts gradually into longer runs, and return to the full passage at a comfortable tempo afterwards."
+      "answer": "Play a short group of notes, just a few, slightly faster than the passage can be played cleanly, then stop and relax. Keep each burst clean; if it turns tense or messy, back off. Join the bursts into longer runs only while the notes stay clean."
     },
     "speed.tension": {
       "asks": ["I get tense when I play fast", "how do I stay relaxed at speed", "my hand tightens up when I play faster"],
-      "answer": "Tension is the most common thing that stops speed. Find the tempo where it starts, play just below it, and notice which part tightens: the grip on the pick, the thumb, the shoulder. Play softer and lighter there. If you feel pain rather than tension, stop and see someone qualified."
+      "answer": "Tension often limits speed more than the fingers do. Practise just below the tempo where the playing stops feeling easy, with a light grip on the pick and small, soft movements. If it hurts rather than tightens, stop and see someone qualified."
     },
     "songs.learn": {
       "asks": ["how do I learn a new song", "what is the best way to learn a song", "how should I approach learning a song"],
-      "answer": "Listen to the song several times before you play it, so you know how it goes. Then split it into sections, learn the hardest one first and slowly, and join sections only when each one works on its own. Songs lets you loop a stretch and play it slower."
+      "answer": "Listen to the song several times before you play it, so you know how it goes. Then split it into sections, learn them one at a time and slowly, and join sections only when each one works on its own. Songs lets you loop a stretch and play it slower."
     },
     "songs.memorise": {
       "asks": ["how do I memorise a song", "I keep forgetting songs", "how do I remember what to play", "how do I learn a song by heart"],
@@ -211,7 +211,7 @@
     },
     "songs.byEar": {
       "asks": ["how do I learn songs by ear", "how do I work out a song without tab", "how do I figure out notes from a recording"],
-      "answer": "Start with something short and simple, such as a riff or a bass line. Sing the first notes, then find them on one string by trial, listening for higher or lower. Work a few notes at a time. It is slow at first and gets faster with every song."
+      "answer": "Start with something short and simple, such as a riff or a bass line. Sing the first notes, then find them on one string by trial, listening for higher or lower. Work a few notes at a time. It is slow at first and gets quicker with practice."
     },
     "songs.keepGoing": {
       "asks": ["should I stop when I make a mistake", "how do I keep going after a mistake", "I always stop when I mess up"],
@@ -235,11 +235,11 @@
     },
     "reading.rhythm": {
       "asks": ["how do I read rhythm", "how do I read rhythm notation", "how do I learn note values", "what are quarter and eighth notes"],
-      "answer": "Learn the note values as parts of a beat: a quarter note lasts one beat, an eighth half a beat, a sixteenth a quarter. Clap and count short rhythms aloud before playing them. Reading a little every day works better than learning all the symbols at once."
+      "answer": "Learn the note values as parts of a beat: in most music a quarter note lasts one beat, an eighth half a beat, a sixteenth a quarter. Clap and count short rhythms aloud before playing them. Reading a little every day works better than learning all the symbols at once."
     },
     "reading.neck": {
       "asks": ["how do I learn the notes on the fretboard", "how do I learn the neck", "how do I memorise the fretboard"],
-      "answer": "Learn one string at a time, starting with the lowest two, since chord and bass roots are often found there. Say each note's name as you play it, and use the octave shapes to find the same note on other strings. A few minutes a day is enough."
+      "answer": "Learn one string at a time, starting with the lowest string or two, since roots are often found there. Say each note's name as you play it, and use the octave shapes to find the same note on other strings. A few minutes a day is enough."
     },
     "jam.backingTrack": {
       "asks": ["how do I practise with a backing track", "how do I use backing tracks", "is it good to play along with tracks"],
@@ -255,11 +255,11 @@
     },
     "jam.soloStart": {
       "asks": ["how do I learn to solo", "what scale should I learn first for soloing", "how do I start playing lead guitar"],
-      "answer": "The minor pentatonic scale is where most players start, because it fits over a lot of rock and blues. Learn one shape well, then practise short phrases from it over a backing. Bends and vibrato on a few notes say more than fast runs over many."
+      "answer": "The minor pentatonic scale is where most players start, because it fits over a lot of rock and blues. Learn one shape well, then practise short phrases from it over a backing. Short, well-shaped phrases say more than fast runs."
     },
     "jam.mistakes": {
       "asks": ["what do I do if I mess up in a jam", "how do I recover from a mistake when playing with others", "I panic when I play a wrong note"],
-      "answer": "Keep the time, whatever happens with the notes. Listeners notice a stop far more than a wrong note. If you are lost, play less or rest until you hear the start of a section, then come back in. Most wrong notes are a step away from a right one."
+      "answer": "Keep the time, whatever happens with the notes. Listeners notice a stop far more than a wrong note. If you are lost, play less or rest until you hear the start of a section, then come back in."
     },
     "bass.plucking": {
       "asks": ["how do I pluck the bass", "how do I play with two fingers on bass", "how do I alternate fingers on bass", "how do I get an even sound plucking bass"],
@@ -283,19 +283,19 @@
     },
     "bass.pick": {
       "asks": ["should I use a pick on bass", "fingers or pick on bass", "is it wrong to play bass with a pick"],
-      "answer": "Both are proper technique, and many styles use either. A pick gives a sharper attack, fingers a rounder one. Choose the sound the music asks for, and practise the other way too when you have time; the timing skills are the same."
+      "answer": "Both are proper technique, and many styles use either. A pick gives a sharper attack, fingers a rounder one. Choose the sound the music asks for, and practise the other way too when there is time. The timing work is the same either way."
     },
     "mind.nerves": {
       "asks": ["how do I deal with nerves when playing for people", "I get nervous playing in front of others", "how do I stop stage fright"],
-      "answer": "Nerves are normal and they usually ease with experience. Play for one friendly listener before a group, and prepare pieces well beyond what you need, so they hold up when nerves take some of the attention. Slow breaths before you start help, and so does deciding in advance to keep going whatever happens."
+      "answer": "Nerves are normal and they usually ease with experience. Play for one friendly listener before a group, and prepare pieces well beyond what you need, so they hold up when nerves take some of the attention. Deciding in advance to keep going whatever happens helps too."
     },
     "mind.motivation": {
       "asks": ["how do I stay motivated to practise", "I don't feel like practising", "how do I keep practising when it gets boring"],
       "answer": "Make practice easy to start: a fixed time, the instrument out of its case, a small first task. Include something you enjoy playing in every session. Small goals you can reach in a week keep things moving better than one big goal far away."
     },
     "mind.tired": {
-      "asks": ["my hand gets tired when I play", "what do I do when my arm gets tired", "my fingers get tired quickly"],
-      "answer": "Tiredness usually means more effort than the playing needs. Use a lighter grip and lighter fretting pressure, take short breaks, and keep practice spells shorter. If it hurts rather than tires, stop and see someone qualified."
+      "asks": ["my hand gets tired when I play", "how long should I play before a break", "my fingers get tired quickly"],
+      "answer": "Tiredness often comes from more effort than the playing needs, so a lighter grip on the pick and lighter fretting pressure help. Short practice spells with breaks between them keep attention up. If it hurts rather than tires, stop and see someone qualified."
     },
     "mind.comparing": {
       "asks": ["other players are much better than me", "I feel like I am not good enough", "how do I stop comparing myself to others"],
@@ -303,7 +303,7 @@
     },
     "mind.talent": {
       "asks": ["do I need talent to play guitar", "am I too old to learn guitar", "can anyone learn to play"],
-      "answer": "Playing well is learned through regular, focused practice; it is not reserved for people with a gift. Adults learn instruments at every age, often with more patience and better practice habits. What matters most is practising steadily for a long time."
+      "answer": "Playing well is learned through regular, focused practice; it is not reserved for people with a gift. People learn instruments at every age. What matters most is practising steadily for a long time."
     }
   }
 }
