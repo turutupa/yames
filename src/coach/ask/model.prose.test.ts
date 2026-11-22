@@ -24,6 +24,7 @@ import {
   PROSE_MODELS,
   __resetModelForTests,
   __setProseEnabledForTests,
+  __setProseModelsForTests,
   loadedModelTier,
   noteProseBackend,
   proseEnabled,
@@ -37,6 +38,8 @@ const BACKENDS: GateCaps["backend"][] = ["metal", "vulkan", "cpu", "none"];
 /** What may be resident: nothing, the two stock tiers. (A model the loader does not show as a ready tier is `null`.) */
 const LOADED: (ModelTier | null)[] = [null, "standard", "full"];
 const CHOSEN = ["off", "standard", "full"] as const;
+/** The decision as made (Studio may, Standard may not), for the day Studio's entry turns true. */
+const DECIDED = { standard: false, full: true } as const;
 
 beforeEach(() => {
   __resetModelForTests();
@@ -46,8 +49,14 @@ beforeEach(() => {
 afterEach(() => __resetModelForTests());
 
 describe("the decision per loaded model (c3ce)", () => {
-  it("the table: Studio may, Standard may not", () => {
-    expect(PROSE_MODELS).toEqual({ standard: false, full: true });
+  it("the table as shipped: off for every model (Studio's entry waits for a third fresh reader)", () => {
+    expect(PROSE_MODELS).toEqual({ standard: false, full: false });
+    for (const ready of ["standard", "full"]) {
+      loader.ready = ready;
+      noteProseBackend("vulkan");
+      expect(proseUsesModel({ modelResident: true, backend: "vulkan" }, ready as ModelTier, "en", false)).toBe(false);
+      expect(proseOffered("en")).toBe(false);
+    }
   });
 
   it("reads the loaded model from the loader's ready row, and nothing when the loader cannot say", () => {
@@ -64,13 +73,14 @@ describe("the decision per loaded model (c3ce)", () => {
     expect(proseEnabled()).toBe(false);
   });
 
-  it("every loaded model, chosen tier, language and backend: yes only for Studio, English, a GPU backend", () => {
+  it("with the decided table (Studio true), every loaded model, chosen tier, language and backend: yes only for Studio, English, a GPU backend", () => {
     let yes = 0;
     for (const loaded of LOADED) {
       for (const chosen of CHOSEN) {
         for (const lang of LANGS) {
           for (const backend of BACKENDS) {
             __resetModelForTests();
+            __setProseModelsForTests(DECIDED);
             loader.ready = loaded;
             noteProseBackend(backend);
             const english = lang === "en" || lang.startsWith("en-");
@@ -93,6 +103,7 @@ describe("the decision per loaded model (c3ce)", () => {
   });
 
   it("Standard is never asked for prose, however fast its calls", () => {
+    __setProseModelsForTests(DECIDED);
     loader.ready = "standard";
     noteProseBackend("metal");
     expect(proseUsesModel({ modelResident: true, backend: "metal" }, "standard", "en", false, { medianMs: 100 })).toBe(false);
@@ -100,6 +111,7 @@ describe("the decision per loaded model (c3ce)", () => {
   });
 
   it("the tests' override still wins over the table, both ways", () => {
+    __setProseModelsForTests(DECIDED);
     loader.ready = "standard";
     __setProseEnabledForTests(true);
     expect(proseUsesModel({ modelResident: true, backend: "vulkan" }, "standard", "en", false)).toBe(true);

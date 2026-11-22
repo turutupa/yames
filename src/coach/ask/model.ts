@@ -298,21 +298,29 @@ export const PROSE_MIN_MS = 1_500;
  * rule-breaking text shown on three fixtures); then what got through was read:
  * the Studio model's (Qwen3 8B) advice is plain and sound, the Standard
  * model's (Qwen3 4B) wrong or empty too often to show under the coach's name.
- * So **Studio may, Standard may not**, and a model this table does not name
+ * So **Studio may, Standard may not** (Studio's entry ships false until a
+ * third fresh reader turns it on), and a model this table does not name
  * may not (nothing resident, a load in flight, weights that want an update,
  * the trained router). English only and a GPU backend only stay the other
  * gates' (`proseLang`, `proseUsesModel`, `proseOffered`).
  */
 export const PROSE_MODELS: Readonly<Record<ModelTier, boolean>> = {
   standard: false,
-  full: true,
+  // Turns true only after a third fresh reader's TURN ON; see progress/c3ce.md.
+  full: false,
 };
 
 /** Tests only: a value other than the table's for every model (null: the table). Never set by the app. */
 let proseEnabledOverride: boolean | null = null;
+/** Tests only: another table (null: `PROSE_MODELS`). Never set by the app. */
+let proseModelsOverride: Readonly<Record<ModelTier, boolean>> | null = null;
 
 export function __setProseEnabledForTests(on: boolean | null): void {
   proseEnabledOverride = on;
+}
+
+export function __setProseModelsForTests(table: Readonly<Record<ModelTier, boolean>> | null): void {
+  proseModelsOverride = table;
 }
 
 /**
@@ -338,7 +346,7 @@ function readLoaderSnapshot(): CoachModelSnapshot | null {
  */
 export function proseEnabled(loaded: ModelTier | null = loadedModelTier()): boolean {
   if (proseEnabledOverride !== null) return proseEnabledOverride;
-  return loaded !== null && PROSE_MODELS[loaded] === true;
+  return loaded !== null && (proseModelsOverride ?? PROSE_MODELS)[loaded] === true;
 }
 
 /** The languages prose is written in: English only (owner decision 3; DESIGN 5.5). */
@@ -463,6 +471,7 @@ export function __resetModelForTests(): void {
   proseTimes = [];
   lastBackend = null;
   proseEnabledOverride = null;
+  proseModelsOverride = null;
   warned.clear();
   langsOverride = null;
   prefixMemo = null;

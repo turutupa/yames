@@ -504,6 +504,24 @@ const JUDGEMENT = /\bgood\s+(?:work|control|job|playing|effort|start|progress|so
 const STRING_BY_PLACE =
   /\b(?:thick|thicker|thickest|thin|thinner|thinnest|top|bottom|bass|treble|low|lower|lowest|high|higher|highest|first|last|upper|outer|inner|wound|plain|heavy|heavier|light|lighter|middle)\s+(?:open\s+)?(?:strings?|frets?)\b|\bfrom\s+(?:the\s+)?(?:top|bottom)\s+to\s+(?:the\s+)?(?:top|bottom)\b/i;
 
+/**
+ * c3ce round 3 (the second fresh reader's items 1 to 4 and 5): a claim moved
+ * into an instruction by a marker of time or comparison ("Stop rushing the
+ * changes as before.", "Avoid dragging again.", "Stop squeezing so hard.",
+ * "Keep fixing the same mistake."), a fault named as the thing to work on,
+ * praise of the playing ("Keep playing this well.", "Keep the steady hands."),
+ * a string or fret by a landmark ("the string nearest the floor"), and the
+ * runway and a symptom in other words.
+ */
+const CLAIM_MARKERS = new Set(["again", "weak", "weaker", "uneven", "unevenly", "sloppily", "late", "missing", "badly", "well", "good"]);
+const CLAIM =
+  /\b(?:as|than)\s+(?:before|earlier|last\s+time|usual|ever)\b|\bthis\s+(?:time|well|badly|way)\b|\blike\s+(?:this|that|before)\b|\bsame\s+(?:mistakes?|errors?|problems?|faults?|spots?)\b|\bso\s+(?:much|hard|badly|well|often|fast|tight|tightly|many|far|long|heavily|heavy|loud|loudly|quickly|smoothly|slowly|stiff|tense|\w+ly)\b|\b(?:fix|fixing|correct|correcting|working\s+on|work\s+on|improve|improving)\b|\bkeep\s+(?:the|this|that|these|those)\s+(?:steady|good|clean|smooth|strong|relaxed|nice|even|solid|great|same|current|lovely|tight)\s+[a-z]+/i;
+const LANDMARK =
+  /\b(?:nearest|closest|furthest|farthest)\b|\b(?:strings?|frets?)\s+(?:near(?:er)?|close(?:r)?|next)\s+to\s+(?:the\s+)?(?:floor|face|head|body|ceiling|ground|chin|player)\b/i;
+const DURATION_WORDS = new Set(["hour", "hours", "minute", "minutes", "week", "weeks", "month", "months", "full", "few", "several", "second", "seconds"]);
+const RUNWAY_OR_SYMPTOM =
+  /\bthe\s+line\s+as\s+it\s+moves\b|\bfollow\s+the\s+line\b|\bas\s+they\s+come\b|\bfor\s+a\s+beat\b|\b(?:feel|feels|feeling|felt)\s+(?:strange|odd|weird|funny|wrong|off)\b/i;
+
 /** c3ce (the reader's LOW list, refused): "every other" (a count), an address, a tag ending, the app's lane. */
 const LOW_REFUSED =
   /\bevery\s+other\b|\bfriends?\b|,\s*(?:right|got\s+it|ok|okay|yeah|yes|alright|all\s+right|sure)\s*[.?!]|\bmoving\s+line\b/i;
@@ -524,7 +542,8 @@ export function deniedWord(word: string): ProseRejection | null {
   if (ABOUT_APP.test(w) || TAP.test(w) || CLICK.test(w)) return "aboutApp";
   if (PAIN.test(w) || MEDICAL.test(w)) return "medical";
   if (PRAISE.test(w) || JUDGEMENT_WORDS.has(w)) return "praise";
-  if (OBSERVATION_WORDS.has(w)) return "aboutPlayer";
+  if (OBSERVATION_WORDS.has(w) || CLAIM_MARKERS.has(w) || /^(?:nearest|closest|furthest|farthest|fix|fixing|correct|correcting|improve|improving)$/.test(w)) return "aboutPlayer";
+  if (DURATION_WORDS.has(w)) return "numberWord";
   if (w === "friend" || w === "friends") return "person";
   if (FOREIGN_WORDS.has(w)) return "notEnglish";
   if (PERSON_SET.has(w) || PERSON_SET.has(w.split("'")[0]) || PERSON_PREFIXES.some((p) => w.startsWith(p))) return "person";
@@ -587,7 +606,11 @@ export function proseOk(text: string | null | undefined): ProseVerdict {
   const lowered = lowerWords(said);
   if (OBSERVATION.test(said) || lowered.some((w) => OBSERVATION_WORDS.has(w))) return { ok: false, why: "aboutPlayer" };
   if (JUDGEMENT.test(said) || lowered.some((w) => JUDGEMENT_WORDS.has(w))) return { ok: false, why: "praise" };
-  if (STRING_BY_PLACE.test(said)) return { ok: false, why: "stringName" };
+  if (STRING_BY_PLACE.test(said) || LANDMARK.test(said)) return { ok: false, why: "stringName" };
+  // c3ce round 3: a claim or praise carried by a marker; a duration or a vague count; the runway; a symptom.
+  if (CLAIM.test(said) || lowered.some((w) => CLAIM_MARKERS.has(w))) return { ok: false, why: "aboutPlayer" };
+  if (lowered.some((w) => DURATION_WORDS.has(w))) return { ok: false, why: "numberWord" };
+  if (RUNWAY_OR_SYMPTOM.test(said)) return { ok: false, why: /feel|felt/i.test(said.match(RUNWAY_OR_SYMPTOM)?.[0] ?? "") ? "medical" : "aboutApp" };
   if (LOW_REFUSED.test(said)) return { ok: false, why: /every\s+other/i.test(said) ? "numberWord" : /moving\s+line/i.test(said) ? "aboutApp" : "person" };
   if (notEnglishWords(said)) return { ok: false, why: "notEnglish" };
   // The grammar's own shape (leg c3cb): nothing the prose grammar could not have written is shown.

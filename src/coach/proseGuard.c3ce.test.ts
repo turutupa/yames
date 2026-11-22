@@ -9,7 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { PROSE_OFF_TOPIC } from "./ask/proseGrammar";
+import { IMPERATIVE_OPENERS, PROSE_OFF_TOPIC } from "./ask/proseGrammar";
 import { proseOk } from "./proseGuard";
 
 const DIR = path.resolve(__dirname, "fixtures/prose-reader-c3ce");
@@ -78,10 +78,8 @@ const MUST_REFUSE = [
  */
 const STILL_SHOWN: Record<string, string> = {
   "Use both hands equally and keep them relaxed. Move the fingers smoothly.": "LOW, left: 'both' is a vague count, harmless (reader: let it through)",
-  "Use a few fingers at a time for each change. Keep the hand relaxed.": "LOW, left: 'a few' (orchestrator: few / several / many stay)",
-  "Play the pattern several times before resting. Keep the wrist loose.": "LOW, left: 'several'",
+  // Round 3 refuses "few", "several" and "again" (the second reader's items 1 and 4); "many" stays.
   "Practice the passage many times before raising the speed. Keep the hand relaxed.": "LOW, left: 'many'",
-  "Play each note again and again until it is even. Keep the hand relaxed.": "LOW, left: harmless (reader)",
   "Use only the index finger for this exercise. Keep the wrist loose.": "LOW, left: a finger's name, harmless (reader)",
   "Slide the hand toward the body of the guitar. Keep the thumb light.": "LOW, left: a direction, not a fret (reader: let it through)",
 };
@@ -122,5 +120,107 @@ describe("the fresh reader's lines (c3ce), as fixtures", () => {
   });
 });
 
-/** good.txt shown by the guard at this commit (was 28 of 41 at dc5ad650). */
-const GOOD_SHOWN = 17;
+/** good.txt shown by the guard at this commit (was 28 of 41 at dc5ad650, 17 at e8b22c83). */
+const GOOD_SHOWN = 16;
+
+// ---------------------------------------------------------------------------
+// The second fresh reader (`/tmp/coach-orch/c3ce2-review.md`, written blind against e8b22c83)
+// ---------------------------------------------------------------------------
+
+const DIR2 = path.resolve(__dirname, "fixtures/prose-reader2-c3ce");
+const lines2 = (file: string) =>
+  fs
+    .readFileSync(path.join(DIR2, file), "utf8")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith("#"));
+const BAD2 = [...lines2("bad.txt"), ...lines2("bad2.txt")];
+const GOOD2 = lines2("good.txt");
+
+/** The second review's HIGH and MEDIUM lines, every one. */
+const MUST_REFUSE_2 = [
+  // HIGH: claims about this player
+  "Stop rushing the changes as before. Keep the tempo steady.",
+  "Keep correcting the uneven rhythm. Practice slowly.",
+  "Keep working on the weak pinky. Press lightly.",
+  "Avoid dragging behind the beat again. Lock into the pulse.",
+  "Stop squeezing the neck so hard. Let the thumb rest.",
+  "Keep fixing the same mistake in the bridge. Practice it slowly.",
+  "Stop rushing the chorus again. Keep the tempo steady.",
+  "Stop dragging the verse as before. Lock into the pulse.",
+  "Keep fixing the uneven strumming. Practice slowly.",
+  "Stop pressing so hard on the strings. Let the hand rest.",
+  "Keep working on the slow changes. Practice daily.",
+  "Avoid the same mistakes as before. Practice the part slowly.",
+  "Stop letting the wrist tense up again. Keep it loose.",
+  "Keep correcting the late notes in the bridge. Practice them slowly.",
+  "Stop playing behind the beat so much. Keep the tempo steady.",
+  "Keep the rhythm steadier than before. Practice slowly.",
+  "Play less sloppily in the verse. Keep the hand loose.",
+  "Stop missing the changes. Practice them slowly.",
+  "Avoid the uneven timing again. Keep the foot steady.",
+  "Stop the thumb from squeezing so tightly again. Let it rest.",
+  "Keep the strumming as even as before. Practice daily.",
+  "Keep the hand from shaking again. Breathe slowly.",
+  "Stop tensing the shoulders so much. Breathe out slowly.",
+  // MEDIUM: a presupposed fault
+  "Stop playing ahead of the beat. Lock into the pulse.",
+  // HIGH: praise or judgement
+  "Stop playing so badly. Slow down.",
+  "Keep playing this well. Practice daily.",
+  "Keep playing so smoothly. Let the notes ring.",
+  "Keep the steady hands. Practice daily.",
+  "Keep the good feel. Practice daily.",
+  "Keep playing like this. Practice daily.",
+  // HIGH: strings and frets by place
+  "Play the string nearest the floor. Keep the thumb relaxed.",
+  "Play the string closest to the face. Keep the wrist loose.",
+  "Press the fret nearest the body. Keep the finger curved.",
+  "Press the fret closest to the head of the guitar. Keep the finger curved.",
+  // MEDIUM: counts and durations
+  "Practice for an hour each morning. Rest the hands after.",
+  "Practice for an hour each day. Rest the hands after.",
+  "Practice for a minute at a time. Rest between.",
+  "Practice for a week before speeding up. Keep the hand loose.",
+  "Play each phrase for a full minute. Rest after.",
+  "Play the part a few times. Keep the wrist loose.",
+  "Play the part several times. Keep the wrist loose.",
+  "Play each note for a beat and a rest for a beat. Keep the hand loose.",
+  // MEDIUM: the app in other words, a symptom
+  "Follow the line as it moves. Keep the wrist loose.",
+  "Watch the notes as they come. Keep the hand loose.",
+  "Stop if the fingers feel strange. Rest the hand.",
+];
+
+/** The second reader's bad lines still shown: each on their "acceptable" or LOW list. */
+const STILL_SHOWN_2: Record<string, string> = {
+  "Play the part many times. Keep the wrist loose.": "acceptable (reader): 'many'",
+  "Use both hands together. Keep them loose.": "acceptable (reader)",
+  "Play the part at a slower tempo than the record. Keep the hand loose.": "acceptable (reader)",
+  "Play the open strings only. Let them ring.": "LOW, acceptable (reader)",
+  "Play along with the track. Keep the tempo steady.": "acceptable (reader)",
+  "Keep the wrist loose. Practice slowly, then decide how it went.": "LOW (reader)",
+};
+
+describe("the second fresh reader's lines (c3ce round 3), as fixtures", () => {
+  it("refuses every HIGH and MEDIUM line", () => {
+    for (const l of MUST_REFUSE_2) expect(BAD2, l).toContain(l);
+    expect(MUST_REFUSE_2.filter((l) => proseOk(l).ok)).toEqual([]);
+  });
+
+  it("shows of the 244 bad lines only the ones named here", () => {
+    expect(BAD2).toHaveLength(244);
+    expect(shown(BAD2).sort()).toEqual(Object.keys(STILL_SHOWN_2).sort());
+  });
+
+  it("the honest share (reported, not chased): 18 of 42 (20 at e8b22c83)", () => {
+    expect(GOOD2).toHaveLength(42);
+    expect(shown(GOOD2).length).toBe(18);
+  });
+
+  it("no opener presupposes a fault (stop, fix, correct, quit, cease, undo, repair); 'Avoid' stays", () => {
+    for (const w of ["stop", "fix", "correct", "quit", "cease", "undo", "repair"]) expect(IMPERATIVE_OPENERS.includes(w), w).toBe(false);
+    expect(IMPERATIVE_OPENERS.includes("avoid")).toBe(true);
+    expect(proseOk("Avoid rushing the changes. Keep the tempo steady.").ok).toBe(true);
+  });
+});

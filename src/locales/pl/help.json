@@ -19,7 +19,7 @@
         "jam": "Jam to zespół, który gra formę, a ty grasz na jego tle, i nigdy nie jest oceniany. Wybierz styl, charakter grania, formę i akordy; narzędzia ćwiczenia mogą wyłączyć zespół na kilka taktów, wymieniać się z tobą taktami albo podnosić tempo z każdym okrążeniem.",
         "songs": "Utwory otwierają plik Guitar Pro lub MusicXML i pokazują jego tabulaturę, trzymają czas i śledzą, gdzie jesteś. Wybierz swoją partię, takty i szybkość, zapętl odcinek i ustaw, kogo słyszysz. Plik zostaje na tym urządzeniu.",
         "settings": "Ustawienia to wybory aplikacji: Ogólne, Ćwiczenie (w tym czy twoja gra jest oceniana), Urządzenia dla wejścia audio, Trener, Wygląd, narzędzia, Utwory, Skróty i inne. Zapytaj nie jest tam otwarte.",
-        "modelSelector": "Model trenera wybiera, czy na tym komputerze działa model językowy: Wyłączony zostawia trenera przy jego własnych regułach, a Standard lub Studio to model, który wymaga najpierw Pobierz. Nic się nie pobiera, dopóki nie naciśniesz Pobierz; wybrany model wczytuje się sam po uruchomieniu aplikacji, nigdy w trakcie podejścia, i zostaje wczytany, dopóki nie wybierzesz Wyłączony albo innego. Przy wczytanym modelu notatka po podejściu i podsumowanie po sesji mogą być ujęte słowami modelu, a po angielsku także wskazówki w trakcie gry; Zapytaj odpowiada z własnych reguł aplikacji, a po angielsku Studio może też dodać ogólną radę własnymi słowami, oznaczoną jako taka.",
+        "modelSelector": "Model trenera wybiera, czy na tym komputerze działa model językowy: Wyłączony zostawia trenera przy jego własnych regułach, a Standard lub Studio to model, który wymaga najpierw Pobierz. Nic się nie pobiera, dopóki nie naciśniesz Pobierz; wybrany model wczytuje się sam po uruchomieniu aplikacji, nigdy w trakcie podejścia, i zostaje wczytany, dopóki nie wybierzesz Wyłączony albo innego. Przy wczytanym modelu notatka po podejściu i podsumowanie po sesji mogą być ujęte słowami modelu, a po angielsku także wskazówki w trakcie gry; Zapytaj nadal odpowiada z własnych reguł aplikacji.",
         "ask": "Zapytaj odpowiada na pytania o ten ekran, twoje podejścia i ścieżki, na podstawie tego, co aplikacja zmierzyła i co mówią ścieżki; chip zadaje pytanie jednym naciśnięciem. Wpisane polecenia, jak „wolniej” czy „otwórz Postępy”, są wykonywane albo proponowane jednym naciśnięciem. Karta Notatnik trzyma to, co trener zauważył, i twój cel."
       },
       "word": {
@@ -67,7 +67,7 @@
       "footer": {
         "local": "Odpowiedzi z twoich podejść i ścieżek. Nic, co wpiszesz, nie opuszcza tego komputera.",
         "phone": "Odpowiedzi z twoich podejść i ścieżek. Nic, co wpiszesz, nie opuszcza tego telefonu.",
-        "model": "Odpowiedzi z twoich podejść i ścieżek oraz ogólne rady własnymi słowami z modelu Studio na tym komputerze. Nic, co wpiszesz, go nie opuszcza."
+        "model": "Odpowiedzi z twoich podejść i ścieżek oraz własnymi słowami z modelu na tym komputerze. Nic, co wpiszesz, go nie opuszcza."
       }
     }
   }

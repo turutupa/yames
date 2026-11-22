@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CoachAskOutcome } from "../../ipc";
 import { mockInvoke, setInvokeResponse } from "../../test/mocks";
 import { publish, resetCoachBus } from "../../coach/bus";
-import { __resetModelForTests, __setModelLangsForTests, __setProseEnabledForTests } from "../../coach/ask/model";
+import { __resetModelForTests, __setModelLangsForTests, __setProseEnabledForTests, __setProseModelsForTests } from "../../coach/ask/model";
 import { PROSE_GRAMMAR } from "../../coach/ask/proseGrammar";
 import { fakeHost, toolCtx } from "../../coach/tools/fakeHost";
 import { __resetAskStoreForTests, getAskState, registerAskSender } from "./askStore";
@@ -284,12 +284,22 @@ describe("prose where the choice is dark (the shipped switch) but a model is rea
   });
 });
 
-describe("prose as shipped (c3ce): Studio loaded, in English, on a GPU", () => {
+describe("prose with the decided table (c3ce, Studio true): Studio loaded, in English, on a GPU", () => {
   beforeEach(() => {
     __setProseEnabledForTests(null);
+    __setProseModelsForTests({ standard: false, full: true });
     __setModelLangsForTests(null);
     snapshot.choice = "full";
     snapshot.ready = "full";
+  });
+
+  it("as shipped (Studio's entry false until a third fresh reader): no call, the plain statement stands", async () => {
+    __setProseModelsForTests(null);
+    respond(answered('{"answer":"none"}'), answered(ADVICE));
+    answerWithProse("how do I get faster at picking", "en");
+    await flush();
+    expect(requests).toEqual([]);
+    expect(kinds()).toEqual(["user", "app"]);
   });
 
   it("the plain statement, then one prose call; the advice is a coach turn (labelled General advice)", async () => {

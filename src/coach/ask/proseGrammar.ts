@@ -60,6 +60,9 @@ export const QUESTION_OPENERS: readonly string[] = [
  * allow-list and passes `deniedWord` (proseVocabulary.test.ts). Not on it, on
  * purpose: notice, remember, enjoy, look, count, tap, drop, bend, lean, record,
  * ask, tell, wonder, and every adjective or adverb (well, good, great, nice).
+ * Round 3 (the second fresh reader): no opener that presupposes a fault
+ * ("Stop rushing the changes." asserts the player rushes; "Avoid rushing"
+ * does not): stop, fix, correct, quit, cease, undo, repair are off.
  */
 export const IMPERATIVE_OPENERS: readonly string[] = [
   "keep", "use", "practice", "practise", "let", "move", "focus", "try", "play", "hold", "rest", "place", "position",
@@ -68,7 +71,7 @@ export const IMPERATIVE_OPENERS: readonly string[] = [
   "stretch", "warm", "loosen", "sing", "hum", "feel", "make", "go", "give", "add", "alternate", "change", "choose",
   "end", "finish", "break", "pause", "release", "reduce", "lighten", "learn", "return", "combine", "split",
   "slide", "think", "open", "close", "vary", "plan", "match", "follow", "lead", "guide", "support", "allow", "leave",
-  "apply", "angle", "curl", "rotate", "tilt", "glide", "rock", "swing", "sway", "accent", "stop", "wait",
+  "apply", "angle", "curl", "rotate", "tilt", "glide", "rock", "swing", "sway", "accent", "wait",
   "raise", "hammer", "pull", "push", "put", "roll", "lock", "join", "find", "loop",
 ];
 

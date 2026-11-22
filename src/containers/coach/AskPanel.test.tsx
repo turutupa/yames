@@ -21,7 +21,7 @@ import i18n from "../../i18n";
 import { within } from "@testing-library/react";
 import { fakeHost, toolCtx } from "../../coach/tools/fakeHost";
 import { __setAskToolsForTests } from "./askTools";
-import { __resetModelForTests, __setProseEnabledForTests } from "../../coach/ask/model";
+import { __resetModelForTests, __setProseEnabledForTests, __setProseModelsForTests } from "../../coach/ask/model";
 
 const t = i18n.t.bind(i18n);
 
@@ -63,7 +63,20 @@ describe("prose as shipped (c3ce): Studio may, Standard may not", () => {
   const GPU = { llmCompiled: true, modelResident: true, loading: false, backend: "vulkan", modelName: "m", loadError: null };
   const PROMISE = /general advice|in its own words|could answer/i;
 
-  it("Studio ready on a GPU, in English: the advice strings say Studio, and its answer is labelled General advice", async () => {
+  it("Studio ready as shipped (its entry false): the local strings, no prose request", async () => {
+    snapshot.state = "ready";
+    snapshot.tier = "full";
+    setInvokeResponse("get_coach_capabilities", GPU);
+    mockInvoke.mockClear();
+    openAsk();
+    render(<AskPanel lookingAt={null} onClose={() => {}} />);
+    await waitFor(() => expect(mockInvoke.mock.calls.some(([cmd]) => cmd === "get_coach_capabilities")).toBe(true));
+    expect(screen.getByTestId("ask-empty")).toHaveTextContent(t("help.ui.empty.local"));
+    expect(document.querySelector(".ask-footer")).toHaveTextContent(t("help.ui.footer.local"));
+  });
+
+  it("with the decided table, Studio ready on a GPU, in English: the advice strings say Studio, and its answer is labelled General advice", async () => {
+    __setProseModelsForTests({ standard: false, full: true });
     snapshot.state = "ready";
     snapshot.tier = "full";
     setInvokeResponse("get_coach_capabilities", GPU);
@@ -84,7 +97,8 @@ describe("prose as shipped (c3ce): Studio may, Standard may not", () => {
     expect(screen.getByText(t("coachBlocks.source.general"))).toBeInTheDocument();
   });
 
-  it("Studio getting ready: the empty state says so; Standard getting ready promises nothing", async () => {
+  it("with the decided table, Studio getting ready: the empty state says so; Standard getting ready promises nothing", async () => {
+    __setProseModelsForTests({ standard: false, full: true });
     snapshot.state = "loading";
     snapshot.tier = "full";
     setInvokeResponse("get_coach_capabilities", { ...GPU, modelResident: false, loading: true });

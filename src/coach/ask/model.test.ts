@@ -210,11 +210,12 @@ describe("askModelChoice, against the typed mock", () => {
   });
 });
 
-describe("prose as shipped (c3ce): Studio may, Standard may not", () => {
+describe("prose as shipped (c3ce): off for every model", () => {
   const GPU: GateCaps = { modelResident: true, backend: "vulkan" };
   it("the table names Studio only; with no model loaded neither gate says yes anywhere", () => {
-    expect(PROSE_MODELS).toEqual({ standard: false, full: true });
-    expect(proseEnabled("full")).toBe(true);
+    // c3ce round 3: Studio's entry ships false until a third fresh reader's TURN ON.
+    expect(PROSE_MODELS).toEqual({ standard: false, full: false });
+    expect(proseEnabled("full")).toBe(false);
     expect(proseEnabled("standard")).toBe(false);
     expect(proseEnabled(null)).toBe(false);
     expect(proseEnabled()).toBe(false);

@@ -19,7 +19,7 @@
         "jam": "Jam ist eine Band, die eine Form spielt, während du darüber spielst, und er wird nie bewertet. Wähle eine Stimmung, das Feeling, die Form und die Akkorde; die Übungswerkzeuge können die Band für ein paar Takte aussetzen lassen, mit dir Takte tauschen oder bei jedem Durchgang das Tempo erhöhen.",
         "songs": "Songs öffnet eine Guitar-Pro- oder MusicXML-Datei und zeigt ihre Tabulatur, hält den Takt und folgt dir. Wähle deine Stimme, die Takte und das Tempo, wiederhole eine Strecke und stelle ein, wen du hörst. Die Datei bleibt auf diesem Gerät.",
         "settings": "Einstellungen enthält die Wahlmöglichkeiten der App: Allgemein, Üben (auch ob dein Spiel bewertet wird), Geräte für den Audio-Eingang, Übungscoach, Darstellung, die Werkzeuge, Songs, Tastenkürzel und mehr. Fragen ist dort nicht offen.",
-        "modelSelector": "Das Coach-Modell bestimmt, ob ein Sprachmodell auf diesem Computer läuft: Aus lässt den Coach bei seinen eigenen Regeln, und Standard oder Studio ist ein Modell, das erst ein Herunterladen braucht. Nichts wird heruntergeladen, bis du Herunterladen drückst; ein gewähltes Modell wird nach dem Start der App von selbst geladen, nie während eines Takes, und bleibt geladen, bis du Aus oder ein anderes wählst. Mit geladenem Modell können die Notiz nach einem Take und die Zusammenfassung nach einer Session in den eigenen Worten des Modells stehen, auf Englisch auch die Tipps während des Spielens; Fragen antwortet aus den eigenen Regeln der App, und auf Englisch kann Studio außerdem allgemeinen Rat in eigenen Worten ergänzen, als solcher gekennzeichnet.",
+        "modelSelector": "Das Coach-Modell bestimmt, ob ein Sprachmodell auf diesem Computer läuft: Aus lässt den Coach bei seinen eigenen Regeln, und Standard oder Studio ist ein Modell, das erst ein Herunterladen braucht. Nichts wird heruntergeladen, bis du Herunterladen drückst; ein gewähltes Modell wird nach dem Start der App von selbst geladen, nie während eines Takes, und bleibt geladen, bis du Aus oder ein anderes wählst. Mit geladenem Modell können die Notiz nach einem Take und die Zusammenfassung nach einer Session in den eigenen Worten des Modells stehen, auf Englisch auch die Tipps während des Spielens; Fragen antwortet weiterhin aus den eigenen Regeln der App.",
         "ask": "Fragen beantwortet Fragen zu diesem Bildschirm, deinen Takes und deinen Pfaden, aus dem, was die App gemessen hat und was die Pfade sagen; ein Chip stellt eine Frage mit einem Tipp. Getippte Befehle wie „langsamer“ oder „Fortschritt öffnen“ werden ausgeführt oder zum Bestätigen angeboten. Der Tab Notizbuch hält fest, was der Coach bemerkt hat, und dein Ziel."
       },
       "word": {
@@ -67,7 +67,7 @@
       "footer": {
         "local": "Antworten aus deinen Takes und Pfaden. Nichts, was du tippst, verlässt diesen Computer.",
         "phone": "Antworten aus deinen Takes und Pfaden. Nichts, was du tippst, verlässt dieses Telefon.",
-        "model": "Antworten aus deinen Takes und Pfaden und allgemeiner Rat in eigenen Worten vom Studio-Modell auf diesem Computer. Nichts, was du tippst, verlässt ihn."
+        "model": "Antworten aus deinen Takes und Pfaden und in eigenen Worten vom Modell auf diesem Computer. Nichts, was du tippst, verlässt ihn."
       }
     }
   }

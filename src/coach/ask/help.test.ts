@@ -63,9 +63,9 @@ describe("the help set", () => {
     const w = (id: HelpId) => words(helpKey(id)) as string;
     expect(w("screen.modelSelector")).not.toMatch(/downloads or loads until/);
     expect(w("screen.modelSelector")).toMatch(/loads by itself after the app starts, never during a Take/);
-    // c3ce: true for both models: Ask answers by rule, and only Studio, in English, may add general advice.
-    expect(w("screen.modelSelector")).not.toMatch(/gets a reply|Standard may/);
-    expect(w("screen.modelSelector")).toMatch(/Ask answers from the app's own rules, and in English Studio may also add general advice in its own words, labelled as such\./);
+    // c3cc: Ask's prose ships off, so the help line promises no reply in the model's words.
+    expect(w("screen.modelSelector")).not.toMatch(/general advice|gets a reply/);
+    expect(w("screen.modelSelector")).toMatch(/Ask still answers from the app's own rules/);
     expect(w("screen.progress")).toMatch(/in the tools and in Sessions/);
     expect(w("screen.progress")).toMatch(/milestone/);
     expect(w("word.passMark")).toMatch(/every one it could measure/);
