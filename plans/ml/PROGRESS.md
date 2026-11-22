@@ -623,14 +623,15 @@ measured for a run that passes the first three).
 | n1i-s2 | 20261120 | 0 | 0 | 0.94 | 92.9 | 3.6 | 88.8 | 0.4 | fast-bench gates yes |
 | n1k | default | 2 (laptop_noisy left-out caught 82.2 -> 78.2, pooled and sweep) + dead 1/14 | 1 | 0.96 | 92.3 | 3.7 | 88.6 | 0.4 | no |
 | n1k-s2 | 20261120 | 1 (laptop_noisy left-out caught 82.2 -> 79.2) | 0 | 0.96 | 92.3 | 3.7 | 88.6 | 0.4 | no |
-| n1k-s3 | 20261121 | training (runner) | | | | | | | |
-| n1k-s4 | 20261122 | queued (runner) | | | | | | | |
+| n1k-s3 | 20261121 | 0 | 0 | 0.96 | 92.3 | 3.8 | 88.6 | 0.4 | three gates yes; Five guitar pending |
+| n1k-s4 | 20261122 | training (runner) | | | | | | | |
 
 Seeds passed: **n1i settings (arch b) 3 of 4** on the fast-bench gates;
-**n1k (arch c) 0 of 2 so far**. The attack features do not move the dead G3
-(activation 0.96, the highest yet) and bring back the laptop_noisy left-out
-miss that n1i-s2 avoided. On the dead-string suite n1k is like the rest
-(below).
+**n1k (arch c) 1 of 3 so far** (n1k-s3; Five guitar not yet measured). The
+attack features do not move the dead G3 (activation 0.96 on every seed, the
+highest yet), the laptop_noisy left-out miss comes and goes with the seed,
+and n1k-s3's GuitarSet 3.8 is just under BP's 3.9 (n1i-s2 3.6). On the
+dead-string suite n1k is like the rest (below).
 
 **2. The dead-string suite (wider dead-tone evidence; commit 3147c4db).**
 `detect-bench run --suite dead-strings` (MEASURE.md, "The dead-string
@@ -659,6 +660,7 @@ mvp-ml verifier).
 | n1i-j | 89 (57.8%) | 15 | 22.4 | 86.5 | 5.2 | 99.0 | 0.0 |
 | n1i-k | 90 (58.4%) | 15 | 21.9 | 85.4 | 5.7 | 99.0 | 0.0 |
 | n1k | 97 (63.0%) | 16 | 19.0 | 89.3 | 3.5 | 99.0 | 0.0 |
+| n1k-s2 | 102 (66.2%) | 18 | 18.1 | 89.9 | 3.3 | 99.0 | 0.0 |
 
 Every N1 run fails the suite's check against BP (19 or 20 cells worse, every
 chain). It is not one progression: per progression
@@ -718,9 +720,9 @@ with BP, not that it is safe. Not fixed in leg 7.
   coach whose job includes "that string didn't ring", that is the wrong way
   round.
 - **Seeds**: n1i's settings pass the fast-bench gates on 3 of 4 seeds, 0 of 4
-  on the dead-string suite. Arch c (n1k) with the same settings: 0 of 2
-  seeds so far on the fast-bench gates (s3, s4 running), and the same dead
-  leak on the suite.
+  on the dead-string suite. Arch c (n1k) with the same settings: 1 of 3
+  seeds so far on the fast-bench gates (n1k-s3; s4 training), and the same
+  dead leak on the suite (n1k 97, n1k-s2 102 of 154).
 - **Remaining risk if promoted anyway**: false credit for dead strings, as
   above; and the rule that could guard it, the octave-onset rule, only takes
   it from 2 in 3 to about 1 in 2 at a safe level.

@@ -28,14 +28,21 @@ resumed session runs as `dgx-delgado`: use absolute paths under
 
 **Running (do not disturb)**: the old runner `/tmp/ml7-runner.sh` (user
 dgx-personal; log `/tmp/ml7-runner.log`, done markers `/tmp/ml7-done/`):
-train-n1k-s3 (started 20:25), then eval-n1k-s3, train-n1k-s4, eval-n1k-s4
-(about 1.5 h training + 10 min eval each). Queue job `yames-ml7-ds-n1k-s2`
-(dead-string suite for n1k-s2).
+train-n1k-s4 (started 22:11, about 1.5 h), then eval-n1k-s4 (10 min). n1k-s3
+is evaluated: passes 0 worse / dead 0/14 / GS05 3.8; Five guitar not yet
+measured (wrapper `/home/dgx-delgado/scratch/ml7/fiveguitar.sh n1k-s3
+n1i-s2`, output `fiveguitar-n1k-s3.txt` there). Queue job
+`yames-ml7-ds-n1k-s3` (suite for n1k-s3) waits on the lock. Until 07:00:
+queue jobs `--priority low`, at most one of ours queued at a time
+(coordinator's rule). Cargo as dgx-delgado would rebuild deps into the
+shared target dir and is refused: run
+`/home/dgx-personal/projects/.target-w1/release/detect-bench` directly (the
+mvp-ml build of 18:10).
 
 **Next commands** when the runner's evals land (`ls /tmp/ml7-done/`):
 ```sh
 env YAMES_PROJECTS=/home/dgx-personal/projects python3 /home/dgx-personal/projects/yames-mvp-ml/tools/ml/scripts/leg6_summary.py BP n1i-s2 n1k n1k-s2 n1k-s3 n1k-s4
-~/.local/bin/job submit --name yames-ml7-ds-n1k-s34 --ram 6G --est 15m --cwd /home/dgx-personal/projects/yames-mvp-ml -- bash /home/dgx-delgado/scratch/ml7/ds-models.sh n1k-s3 n1k-s4
+~/.local/bin/job submit --name yames-ml7-ds-n1k-s4 --priority low --ram 6G --est 15m --cwd /home/dgx-personal/projects/yames-mvp-ml -- bash /home/dgx-delgado/scratch/ml7/ds-models.sh n1k-s4
 env YAMES_PROJECTS=/home/dgx-personal/projects python3 /home/dgx-personal/projects/yames-mvp-ml/tools/ml/scripts/ds_summary.py BP=ds-bp n1i-s2=ds-octoff-n1i-s2 n1k n1k-s2 n1k-s3 n1k-s4
 ```
 Then fill the n1k-s3/-s4 rows in PROGRESS "Leg 7" and the seeds count. Five
