@@ -158,6 +158,8 @@ describe("play_exercise", () => {
       values: { path: "Alternate Picking", step: 2, title: "Outside picking", bpm: 60 },
     });
     expect(h.changes()).toEqual([]);
+    // pol4 (brief 12): the row it is about, for the Step page's mark (display only).
+    expect(proposal.target).toEqual({ pathId: "alternate-picking", exerciseId: "ap-2-a" });
     const out = done(confirmCoachTool(proposal, h, toolCtx()));
     expect(out.receipt.key).toBe("coachTools.receipt.playExercise");
     expect(h.changes()).toEqual([{ member: "playExercise", args: ["alternate-picking", "ap-2-a", null] }]);

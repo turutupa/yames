@@ -188,10 +188,12 @@ const playExercise = defineConfirmTool<PlayExercise>({
     const asked = wanted === undefined ? null : snapToRung(exercise, wanted);
     const values = { path: path.title, step: step.order, title: exercise.title, bpm };
     const resolved = { pathId: path.id, exerciseId: exercise.id, bpm };
+    // pol4 (brief 12): the Step page marks this Exercise's row while the proposal is open.
+    const target = { pathId: path.id, exerciseId: exercise.id };
     // The Step page's Play has no tempo: say where it really starts, and what was asked.
     return asked === null || asked === bpm
-      ? { ok: true, line: line("coachTools.propose.playExercise", values), resolved }
-      : { ok: true, line: line("coachTools.propose.playExerciseNotAt", { ...values, asked }), resolved };
+      ? { ok: true, line: line("coachTools.propose.playExercise", values), resolved, target }
+      : { ok: true, line: line("coachTools.propose.playExerciseNotAt", { ...values, asked }), resolved, target };
   },
   commit({ pathId, exerciseId, bpm }, host) {
     if (host.sessionActive()) return sessionOpen();
@@ -330,6 +332,7 @@ const findEdge = defineConfirmTool<FindEdge>({
       ok: true,
       line: line("coachTools.propose.findEdge", { path: path.title, step: step.order, title: exercise.title, bpm: bpm ?? "" }),
       resolved: { pathId: path.id, exerciseId: exercise.id, bpm },
+      target: { pathId: path.id, exerciseId: exercise.id },
     };
   },
   commit({ pathId, exerciseId }, host) {

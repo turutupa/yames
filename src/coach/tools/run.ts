@@ -160,6 +160,7 @@ function mint(
     ...(proposed.plan ? { plan: proposed.plan } : {}),
     ...(proposed.noUndo ? { noUndo: true as const } : {}),
     ...(proposed.preview ? { preview: proposed.preview } : {}),
+    ...(proposed.target ? { target: Object.freeze({ pathId: proposed.target.pathId, exerciseId: proposed.target.exerciseId }) } : {}),
   });
   issued.set(proposal, proposed.resolved);
   return { ok: true, proposal };
