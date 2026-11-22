@@ -40,6 +40,7 @@ import {
   PROSE_MIN_MS,
   proseEnabled,
   proseLang,
+  proseOffered,
   proseRequest,
   proseUsesModel,
   type GateCaps,
@@ -48,8 +49,11 @@ import {
 import { namedFacts, type NamedFacts } from "../../coach/ask/choicePrompt";
 import { commandTableFor } from "../../coach/ask/commandTable";
 import { asksAboutPain } from "../../coach/proseGuard";
-import { findAdvice, findSearch } from "./askAnswerers";
+import { findAdviceEntry, findSearch, isEnglish, type FoundAdvice } from "./askAnswerers";
 import { adviceAnswers } from "../../coach/ask/advice/lookup";
+import { adviceCheck, advicePlan, RELEVANCE_DEADLINE_MS, RELEVANCE_MIN_MS, relevanceMay, relevanceRequest, type AdviceCheck } from "../../coach/ask/advice/relevance";
+import { askRelevance } from "../../coach/ask/advice/relevanceCall";
+import { askNothingKey } from "./askEmpty";
 import type { CoachToolHost } from "../../coach/tools/host";
 import { getCoachModelSnapshot } from "../../hooks/coachLoader";
 import { getCoachCapabilities } from "../../ipc";
@@ -64,6 +68,8 @@ type Live = {
   generationId: number | null;
   workingId: string | null;
   off: Array<() => void>;
+  /** What the working line becomes when the turn is stopped; null: it goes (leg adv9b: the check's honest line). */
+  onStop: ((id: string) => AskTurn) | null;
 };
 
 let live: Live | null = null;
@@ -90,7 +96,7 @@ export function stopModelTurn(): void {
   live = null;
   for (const off of was.off) off();
   if (was.generationId !== null) cancelChoice(was.generationId);
-  if (was.workingId !== null) settleAskTurn(was.workingId, "gone");
+  if (was.workingId !== null) settleAskTurn(was.workingId, was.onStop ? was.onStop(was.workingId) : "gone");
 }
 
 /**
@@ -191,10 +197,86 @@ export function answerWithProse(said: string, language: string): void {
   })();
 }
 
+/**
+ * Whether a model could check an advice entry now, as far as the frontend
+ * knows without asking Rust (leg adv9b): a computer, English, a stock tier
+ * chosen and ready, no Take, count-in or jam take. The worker's capabilities
+ * (`relevanceMay`: a stock model resident, not the router, a GPU backend) are
+ * read when the check starts.
+ */
+export function relevanceWanted(language: string): boolean {
+  if (IS_MOBILE || !isEnglish(language)) return false;
+  const snap = getCoachModelSnapshot();
+  if (snap.state !== "ready" || snap.choice === "off") return false;
+  return !askTakeGate() && !askTakeNow();
+}
+
+/**
+ * The line the chain ends on when nothing answered (`answerAsk`'s): the plain
+ * statement where a model is ready, else the line for where the player is.
+ */
+export function nothingLine(language: string): string {
+  const snap = getCoachModelSnapshot();
+  if (!IS_MOBILE && snap.state === "ready" && proseTurnWanted(language)) return i18n.t("ask.model.plain");
+  return i18n.t(
+    askNothingKey({
+      mobile: IS_MOBILE,
+      model: snap.state,
+      english: isEnglish(language),
+      canRunModel: !snap.rows.some((r) => r.why === "noLlm"),
+      prose: proseOffered(language),
+    }),
+  );
+}
+
+/**
+ * An advice entry the lookup found, checked by the loaded model before it is
+ * shown (leg adv9b, `ADVICE_CHECK`): the player's words and "Looking for more…
+ * Stop" at once; then the card on a yes, and the honest line on a no, a
+ * timeout, `noModel`, an error, an answer that is neither word, Stop, or a
+ * new question. With no model that may be asked after all (the router
+ * resident, a CPU build, nothing resident), `mode` decides: the card as it is
+ * (`when-model`) or the honest line (`required`).
+ */
+export function answerAdviceChecked(said: string, language: string, found: FoundAdvice, mode: AdviceCheck = adviceCheck()): void {
+  stopModelTurn();
+  appendAskTurn({ id: askTurnId(), kind: "user", text: said });
+  const turn = startTurn();
+  const nothing = (id: string): AskTurn => ({ id, kind: "app", text: nothingLine(language) });
+  turn.workingId = askTurnId();
+  turn.onStop = nothing;
+  appendAskTurn({ id: turn.workingId, kind: "model" });
+  const settle = (show: boolean): void => {
+    if (live !== turn || turn.workingId === null) return;
+    live = null;
+    for (const off of turn.off) off();
+    const id = turn.workingId;
+    settleAskTurn(id, show ? { id, kind: "card", card: found.card } : nothing(id));
+  };
+  void (async () => {
+    let caps: GateCaps | null = null;
+    try {
+      caps = await getCoachCapabilities();
+    } catch {
+      caps = null;
+    }
+    if (live !== turn) return;
+    const tier = getCoachModelSnapshot().choice;
+    if (!relevanceMay(caps, tier, isEnglish(language)) || askTakeGate() || askTakeNow()) {
+      settle(advicePlan(mode, false) === "card");
+      return;
+    }
+    const request = relevanceRequest(said, found.entry, newChoiceId());
+    turn.generationId = request.generationId;
+    const { verdict } = await askRelevance(request);
+    settle(verdict === "yes");
+  })();
+}
+
 /** A live turn, cancelled by a Take, a count-in or a jam take starting, panel open or not. */
 function startTurn(): Live {
   tokens += 1;
-  const turn: Live = { token: tokens, generationId: null, workingId: null, off: [] };
+  const turn: Live = { token: tokens, generationId: null, workingId: null, off: [], onStop: null };
   live = turn;
   turn.off.push(
     subscribeCoach((event) => {
@@ -322,10 +404,23 @@ async function choose(turn: Live, said: string, language: string, previous: stri
     // Dark (leg adv2, `ADVICE_OFFERED`): the authored entry the same lookup finds on the player's own
     // words, never the model's words and no prose call. No entry: the working line goes and the
     // rule-made answer above it stands.
+    // Leg adv9b: the entry is checked by the model first (`ADVICE_CHECK`), with what is left of the
+    // turn's 8 s; anything but a yes, and the working line goes as it does for no entry.
+    const found = findAdviceEntry(said, language);
+    const plan = found ? advicePlan(adviceCheck(), relevanceMay(caps, tier, isEnglish(language))) : "nothing";
+    let show = plan === "card";
+    if (found && plan === "check") {
+      const left = Math.min(RELEVANCE_DEADLINE_MS, ASK_DEADLINE_MS - (Date.now() - started));
+      if (left >= RELEVANCE_MIN_MS && !askTakeGate() && !askTakeNow()) {
+        const request = relevanceRequest(said, found.entry, newChoiceId(), left);
+        turn.generationId = request.generationId;
+        show = (await askRelevance(request)).verdict === "yes";
+        if (live !== turn) return;
+      }
+    }
     live = null;
     for (const off of turn.off) off();
-    const card = findAdvice(said, language);
-    settleAskTurn(turn.workingId, card ? { id: turn.workingId, kind: "card", card } : "gone");
+    settleAskTurn(turn.workingId, found && show ? { id: turn.workingId, kind: "card", card: found.card } : "gone");
     return;
   }
   if (choice.kind === "advice") {

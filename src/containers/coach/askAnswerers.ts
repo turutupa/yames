@@ -23,13 +23,14 @@ import type { FactCard } from "../../coach/ask/cards";
 import { helpCard, helpKey, TUNING_KEY } from "../../coach/ask/help";
 import { asksAboutTuning, matchHelp } from "../../coach/ask/helpMatch";
 import { answerSearchFor, type SearchAnswer } from "../../coach/ask/search";
-import { adviceFor } from "../../coach/ask/advice/lookup";
+import { adviceFor, type AdviceAnswer } from "../../coach/ask/advice/lookup";
+import { adviceCheck, advicePlan } from "../../coach/ask/advice/relevance";
 import type { CoachContext } from "../../coach/context";
 import type { PathDoc } from "../../paths/format";
 import { variantIndexOf } from "../../session/take";
 import { line } from "../../coach/tools/types";
 import { typedCardAnswerer } from "./askCards";
-import { modelTurnWanted } from "./askModelTurn";
+import { answerAdviceChecked, modelTurnWanted, relevanceWanted } from "./askModelTurn";
 import { appendAskTurn, askTurnId } from "./askStore";
 import { askToolContext, askToolHost } from "./askTools";
 
@@ -118,17 +119,37 @@ export function adviceCard(answer: string, title?: string): FactCard {
   return title && title.trim() !== "" ? { ...card, title: line("ask.card.advice", { text: title.trim() }) } : card;
 }
 
-/** The authored entry for `text` as Ask's card; null for none (the switch off, an uncalibrated language, below the floor). */
-export function findAdvice(text: string, language: string): FactCard | null {
-  const found = adviceFor(text, language);
-  return found ? adviceCard(found.answer, found.title) : null;
+/** The entry the lookup found and its card. */
+export type FoundAdvice = { entry: AdviceAnswer; card: FactCard };
+
+/** The authored entry for `text` and its card; null for none (the switch off, an uncalibrated language, below the floor). */
+export function findAdviceEntry(text: string, language: string): FoundAdvice | null {
+  const entry = adviceFor(text, language);
+  return entry ? { entry, card: adviceCard(entry.answer, entry.title) } : null;
 }
 
-/** 5. An authored general-advice entry (dark: `adviceOffered()`), after search and before the honest line. */
+/** The authored entry for `text` as Ask's card; null for none (the switch off, an uncalibrated language, below the floor). */
+export function findAdvice(text: string, language: string): FactCard | null {
+  return findAdviceEntry(text, language)?.card ?? null;
+}
+
+/**
+ * 5. An authored general-advice entry (dark: `adviceOffered()`), after search
+ * and before the honest line. Leg adv9b (`ADVICE_CHECK`): where a model could
+ * check it, the entry is shown only on the model's yes (`answerAdviceChecked`,
+ * which answers the turn either way); under "required" with no model the
+ * chain goes on to the honest line.
+ */
 export function answerAdvice(text: string, language: string): boolean {
-  const card = findAdvice(text, language);
-  if (!card) return false;
-  write(text, card);
+  const found = findAdviceEntry(text, language);
+  if (!found) return false;
+  const plan = advicePlan(adviceCheck(), relevanceWanted(language));
+  if (plan === "nothing") return false;
+  if (plan === "check") {
+    answerAdviceChecked(text, language, found);
+    return true;
+  }
+  write(text, found.card);
   return true;
 }
 
