@@ -303,12 +303,22 @@ test.describe("a click on the tab goes where it was clicked", () => {
  */
 test.describe("a click while the song is playing", () => {
   /** Every frame for `ms`: where the line is, and where the page is. */
-  async function watch(page: import("@playwright/test").Page, ms: number) {
+  async function watch(page: import("@playwright/test").Page, ms: number, afterPressMs = 0) {
     return page.evaluate(
-      (span: number) =>
+      ({ span, afterPress }: { span: number; afterPress: number }) =>
         new Promise<{ x: number; docY: number; scrollTop: number; at: number; tick: number; bar: number }[]>((resolve) => {
           const out: { x: number; docY: number; scrollTop: number; at: number; tick: number; bar: number }[] = [];
           const opened = performance.now();
+          const w = window as unknown as { __w36Opened?: number; __w36PressAt?: number };
+          w.__w36Opened = opened;
+          // With `afterPress`, the window also runs on until that long after the
+          // press reached the overlay (or four spans, if it never does): under
+          // load Playwright's press can land after a fixed window has closed.
+          const enough = (now: number) =>
+            now - opened >= span &&
+            (afterPress <= 0 ||
+              (w.__w36PressAt !== undefined && now - w.__w36PressAt >= afterPress) ||
+              now - opened >= span * 4);
           const sample = () => {
             const cursor = document.querySelector(".songs-tab-host .at-cursor-beat");
             const viewport = document.querySelector(".songs-tab-viewport") as HTMLElement | null;
@@ -333,12 +343,12 @@ test.describe("a click while the song is playing", () => {
                 bar,
               });
             }
-            if (performance.now() - opened < span) requestAnimationFrame(sample);
+            if (!enough(performance.now())) requestAnimationFrame(sample);
             else resolve(out);
           };
           requestAnimationFrame(sample);
         }),
-      ms,
+      { span: ms, afterPress: afterPressMs },
     );
   }
 
@@ -640,14 +650,38 @@ test.describe("a click while the song is playing", () => {
         viewport.scrollTop = Math.max(0, y - 200);
       }, box.y);
 
+      // When the press reached the overlay, on the page's own clock.
+      await page.evaluate(() => {
+        const w = window as unknown as { __w36PressAt?: number };
+        w.__w36PressAt = undefined;
+        document.querySelector(".songs-tab-overlay")!.addEventListener(
+          "pointerdown",
+          () => {
+            w.__w36PressAt = performance.now();
+          },
+          { once: true, capture: true },
+        );
+      });
       // Sampling starts BEFORE the press, so the old position is in the
-      // series and "it moved once" is a thing that can be said about it.
-      const watching = watch(page, 1200);
+      // series and "it moved once" is a thing that can be said about it. It
+      // runs at least 1.2 s, and on until 1 s after the press landed: a fixed
+      // 1.2 s from the start closed, under load, before the press had (seek1).
+      const watching = watch(page, 1200, 1000);
       await page.locator(".songs-tab-overlay").click({
         position: { x: box.x + box.w / 2, y: box.y + box.h / 2 },
       });
       const frames = await watching;
       expect(frames.length, "no frames were sampled").toBeGreaterThan(20);
+      const pressedAt = await page.evaluate(() => {
+        const w = window as unknown as { __w36Opened?: number; __w36PressAt?: number };
+        return w.__w36PressAt !== undefined && w.__w36Opened !== undefined ? w.__w36PressAt - w.__w36Opened : -1;
+      });
+      // eslint-disable-next-line no-console
+      console.log(
+        `[seek1-stopped] zoom ${String(zoom)}: the press landed ${String(Math.round(pressedAt))} ms into the window, ${String(
+          frames.length,
+        )} frames over ${String(Math.round(frames[frames.length - 1].at))} ms`,
+      );
 
       const key = (f: { x: number; docY: number }) =>
         `${String(Math.round(f.x))},${String(Math.round(f.docY))}`;
