@@ -132,6 +132,8 @@ const SHOWN: readonly string[] = [
   "Avoid rushing the changes and keep the tempo steady.",
   "Rest the hands when they feel tired and come back fresh.",
   "Stretch gently before playing.",
+  "Hold the guitar close to the body and sit up straight.",
+  "Let the wrist guide the pick across the strings.",
 ];
 
 /**

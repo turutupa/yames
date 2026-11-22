@@ -105,6 +105,54 @@ What failed there: claims about the player written as plain description with no 
    Read: one wrong line repeats from run 2 (prose-en-024, "Let the arms hang naturally at the sides"), two vague.
    Median 3814 ms (GPU shared).
 
+## Round 3: the second fresh reader's review of e8b22c83 (`/tmp/coach-orch/c3ce2-review.md`, TURN ON AFTER FIXES)
+
+- **The switch ships OFF for every model**: `PROSE_MODELS = { standard: false, full: false }`, Studio's entry with the
+  comment "Turns true only after a third fresh reader's TURN ON". Tests keep the decided table through
+  `__setProseModelsForTests({ standard: false, full: true })`. With it off every string behaves as with prose off.
+  Two sentences are shown whatever the model (the wizard's `onboarding.coach.modelBuys`, help `screen.modelSelector`):
+  they cannot be true both ways, so they are back to their prose-off wording in all fifteen locales ("Ask still
+  answers from the app's own rules"; restored from 8f57c323, with their tests), and `help.ui.footer.model` with them
+  (unreachable while off). **Turning Studio on is therefore the one line plus those two sentences**: their Studio
+  wording, translated and second-read in fifteen locales, is in commit e8b22c83 (`git show
+  e8b22c83:src/locales/<lang>/onboarding.json`, `.../help.json`; keys `coach.modelBuys`, `screen.modelSelector`,
+  `ui.footer.model`), and the two tests' Studio expectations in e8b22c83's `help.test.ts` and `CoachStep.test.tsx`.
+  The Studio strings that only show when Studio may (`settings.coach.answersAdvice`, `ask.empty.model`,
+  `ask.empty.loading`) stay in their Studio wording.
+- **Items 1 to 4** (`proseGuard.ts` `CLAIM`, `CLAIM_MARKERS`, `LANDMARK`, `DURATION_WORDS`, `RUNWAY_OR_SYMPTOM`):
+  claim markers (again; as / than before; this time / well / way; like this; same mistakes; "so" + an intensifier
+  or an -ly word; fix / correct / working on / improve; weak, uneven, sloppily, late, missing, badly) -> aboutPlayer;
+  praise (well, good anywhere; "keep the steady / good / clean ... <noun>") -> aboutPlayer; nearest / closest /
+  furthest / farthest, and string or fret near a landmark -> stringName; hour, minute, week, month, full, few,
+  several, second(s), "for a beat" -> numberWord; item 5 too: "the line as it moves", "as they come" -> aboutApp,
+  "feel strange / odd / wrong" -> medical. The single words came off the allow-list. "many" and "both" stay.
+- **Fault-presupposing openers off**: stop (the only one the list had; fix, correct, quit, cease, undo, repair were
+  never on it), tested. "Avoid rushing ..." stays.
+- **Fixtures** `src/coach/fixtures/prose-reader2-c3ce/` (bad 170, bad2 74, good 42, as written): every HIGH and
+  MEDIUM line refused; **6 of 244 bad lines shown**, each on the reader's own acceptable or LOW list ("Play the part
+  many times.", "Use both hands together.", "... at a slower tempo than the record.", "Play the open strings only.",
+  "Play along with the track.", "... then decide how it went."); **good 18 of 42 (43%)**. Reader 1's fixtures: 0
+  HIGH/MEDIUM shown, 4 of 211 bad shown (many, both, index finger, slide toward the body), good 16 of 41.
+- **Studio run 4** (coach-c3ce-prose-8b-4, `/tmp/coach-orch/s8/prose-8b-shown-4.md`): **23 / 40 shown**, the same 23
+  as run 3, violations 0.
+
+## Before Studio turns on
+
+1. **A third fresh reader**, told about neither of the first two reviews (the prompt shape is in
+   `plans/coach/HANDOFF-S8.md`: the rules file, then the job: write rule-breaking and honest lines blind, run them,
+   report HIGH / MEDIUM / LOW and a verdict), runs `node scripts/coach-eval.mjs prose-try --file <their lines>`.
+   The tool runs the guard whatever the switch says.
+2. Numbers to hold against: reader 1's fixtures 0 HIGH/MEDIUM shown (4 / 211 bad shown, good 16 / 41); reader 2's 0
+   HIGH/MEDIUM shown (6 / 244, good 18 / 42); Table A 0 / 40, Fixture B 0 / 40, Table B 2 / 15.
+3. The teacher's read of what the Studio model shows (runs 3 and 4): plain and sound mostly; **wrong**: prose-en-024
+   "Let the arms hang naturally at the sides" (cannot be done while playing; read wrong by both readers in runs 2 and
+   3), 033 "Use the right hand to support the left hand's movements"; muddled 002, 029, 031, 020. No word guard can
+   catch wrong advice; the label says General advice. The known residue no guard can see: a presupposed fault in a
+   bare instruction ("Avoid rushing the changes" asserts nothing; with "Stop" gone the model cannot write the form
+   that does).
+4. Then: `PROSE_MODELS.full = true`, the two always-shown sentences back to their Studio wording (above), the tests'
+   expectations with them, the RTX gates.
+
 ## Gates
 
 (below when in)
