@@ -125,6 +125,11 @@ export type FactCard = {
    * another question). Only `adviceCard` sets it; every other card has none.
    */
   title?: Line;
+  /**
+   * adv13: the instrument caveat, drawn under the heading and above the lines, in the blocks' secondary text
+   * (an advice entry shown for a question that may be the instrument's fault). Only `adviceCard` sets it.
+   */
+  caveat?: Line;
 };
 
 /** Why there is no card here: said as one line, never as silence. */

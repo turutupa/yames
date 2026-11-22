@@ -533,6 +533,18 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* The instrument caveat (adv13), between the heading and the answer: the blocks'
+   secondary caption, at the source line's 12 px floor, set off by a rule on its
+   left so it reads as part of the card and not as the answer. No colour of its own. */
+.ask-card-caveat.coach-block-caption {
+  margin: 0 0 8px;
+  padding-left: 8px;
+  border-left: 2px solid var(--border);
+  max-width: 100%;
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
 .ask-divider {
   display: flex;
   align-items: center;

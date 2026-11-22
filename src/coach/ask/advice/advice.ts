@@ -181,6 +181,12 @@ export type AdviceText = {
 /** One language's file. */
 export type AdviceFile = {
   lng: string;
+  /**
+   * adv13: the instrument caveat, one sentence shown above a prone entry's answer (`SYMPTOM_PRONE_IDS`) when the
+   * question may be the instrument's fault (`lookup.ts`, `SYMPTOM_GATE`). It says what the triage entry's
+   * instrument sentence says. English only; a language without it never shows a prone entry under the gate.
+   */
+  caveat?: string;
   entries: Readonly<Record<AdviceId, AdviceText>>;
 };
 

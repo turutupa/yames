@@ -731,6 +731,23 @@ export function symptomRoute(): SymptomRoute {
 }
 
 /**
+ * adv13 (the orchestrator's design, after adv12's gate cost 206 of 660 right-firsts): what the gate does with
+ * a question that may be the instrument's fault. "caveat" keeps the specific entry the ranking put first and
+ * shows the instrument caveat above it (`AdviceFile.caveat`); "replace" is adv12's behaviour exactly (the triage
+ * entry instead). Only under the route "triage": "off" is adv11's lookup whatever this says.
+ */
+export type SymptomGate = "caveat" | "replace";
+export const SYMPTOM_GATE: SymptomGate = "caveat";
+let gateOverride: SymptomGate | null = null;
+/** Tests and the eval only: a gate other than `SYMPTOM_GATE` (null: the constant). */
+export function __setSymptomGateForTests(gate: SymptomGate | null): void {
+  gateOverride = gate;
+}
+export function symptomGate(): SymptomGate {
+  return gateOverride ?? SYMPTOM_GATE;
+}
+
+/**
  * The sound: recall first. A symptom word anywhere makes it a symptom question, with or without a
  * place, a string, a fret or a remedy tried. Words that describe a body or a mood as well as a sound
  * ("weak", "thin", "dull", "choke", "dies") count only as a sound: after "sounds" / "comes out", before
@@ -879,8 +896,47 @@ function triageAnswer(file: AdviceFile): AdviceAnswer | null {
   return t ? { id: TRIAGE_ID, answer: triage.answer, title: t } : { id: TRIAGE_ID, answer: triage.answer };
 }
 
-/** What Ask shows for an authored entry: its id, its title (the card's heading) and its words. */
-export type AdviceAnswer = { id: AdviceId; answer: string; title?: string };
+/**
+ * What Ask shows for an authored entry: its id, its title (the card's heading) and its words; and, under the
+ * gate "caveat" (adv13), the instrument caveat shown above the words (`AdviceFile.caveat`).
+ */
+export type AdviceAnswer = { id: AdviceId; answer: string; title?: string; caveat?: string };
+
+/** An entry's answer, or null when the language has no words for it. */
+function entryAnswer(file: AdviceFile, id: AdviceId): AdviceAnswer | null {
+  const entry = file.entries[id];
+  const answer = entry?.answer;
+  if (typeof answer !== "string" || answer.trim() === "") return null;
+  const title = typeof entry.title === "string" && entry.title.trim() !== "" ? entry.title.trim() : undefined;
+  return title ? { id, answer, title } : { id, answer };
+}
+
+/**
+ * adv13: entry `id` under the instrument caveat. The triage entry never carries it (it says it already). A
+ * language without the caveat's sentence gets the triage entry (or nothing), never the entry bare.
+ */
+function withCaveat(file: AdviceFile, id: AdviceId): AdviceAnswer | null {
+  if (id === TRIAGE_ID) return triageAnswer(file);
+  const caveat = typeof file.caveat === "string" ? file.caveat.trim() : "";
+  if (caveat === "") return triageAnswer(file);
+  const entry = entryAnswer(file, id);
+  return entry ? { ...entry, caveat } : null;
+}
+
+/**
+ * adv13, a symptom question under the gate "caveat": the entry the ranking puts first, under the caveat, when
+ * it is one a faulty instrument can be mistaken for (`SYMPTOM_PRONE_IDS`); else the triage entry: no entry over
+ * the floor or through the content gate, a set-up fault class (`SET_UP_FAULTS`, the guard the question would
+ * have met under "off"), or a top entry that is not prone (a symptom never gets a bare card).
+ */
+function symptomAnswer(text: string, file: AdviceFile, lang: string): AdviceAnswer | null {
+  const s = normalizeQuestion(text).replace(/\?/g, "").trim();
+  if (SET_UP_FAULTS.some((re) => re.test(s))) return triageAnswer(file);
+  const index = indexFor(file, lang);
+  const hit = rankAdvice(text, index)[0];
+  if (!hit || !passesGate(hit) || !SYMPTOM_PRONE_IDS.includes(hit.id)) return triageAnswer(file);
+  return withCaveat(file, hit.id);
+}
 
 /**
  * The entry for a typed question, or null: the switch off, a language not
@@ -896,19 +952,17 @@ export function adviceFor(text: string, lng: string): AdviceAnswer | null {
   if (!file) return null;
   const route = adviceRoute(text);
   if (route === "refuse") return null;
-  // adv12: no floor, no gate, no ranking: a symptom question gets the triage entry or nothing.
-  if (route === "triage") return triageAnswer(file);
+  // A symptom question: adv12 ("replace") gives the triage entry with no floor, no gate, no ranking; adv13
+  // ("caveat") gives the prone entry the ranking puts first under the caveat, else the triage entry.
+  if (route === "triage") return symptomGate() === "replace" ? triageAnswer(file) : symptomAnswer(text, file, lang);
   const index = indexFor(file, lang);
   const hit = rankAdvice(text, index)[0];
   if (!hit || !passesGate(hit)) return null;
   // adv12, the destination gate (part of the route: never under "off"): a top entry that a faulty instrument
-  // could be mistaken for is shown only for a close restatement of its own how-to; otherwise the triage entry.
+  // could be mistaken for is shown bare only for a close restatement of its own how-to; otherwise, under
+  // "caveat", that entry under the caveat (adv13), and under "replace" the triage entry (adv12).
   if (symptomRoute() === "triage" && SYMPTOM_PRONE_IDS.includes(hit.id) && !closeRestatement(text, index, index.ids.indexOf(hit.id))) {
-    return triageAnswer(file);
+    return symptomGate() === "replace" ? triageAnswer(file) : withCaveat(file, hit.id);
   }
-  const entry = file.entries[hit.id];
-  const answer = entry?.answer;
-  if (typeof answer !== "string" || answer.trim() === "") return null;
-  const title = typeof entry.title === "string" && entry.title.trim() !== "" ? entry.title.trim() : undefined;
-  return title ? { id: hit.id, answer, title } : { id: hit.id, answer };
+  return entryAnswer(file, hit.id);
 }

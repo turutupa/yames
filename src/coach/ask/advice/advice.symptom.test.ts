@@ -5,9 +5,10 @@
  * symptom, are left where they were. With `SYMPTOM_ROUTE` "off" the lookup is adv11's exactly: that half is
  * `advice.lookup.test.ts`, which runs every one of its pins with the route off.
  */
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { __setAdviceOfferedForTests, ADVICE_IDS, type AdviceFile } from "./advice";
 import {
+  __setSymptomGateForTests,
   __setSymptomRouteForTests,
   adviceFor,
   adviceRoute,
@@ -31,9 +32,15 @@ const TITLE = FILE.entries[TRIAGE_ID].title;
 
 const symptom = (q: string) => isSymptomQuestion(normalizeQuestion(q).replace(/\?/g, "").trim());
 
+// adv13: every pin in this file is adv12's gate, "replace" (the triage entry instead of a prone entry);
+// the gate that ships, "caveat", is `advice.caveat.test.ts`.
+beforeEach(() => {
+  __setSymptomGateForTests("replace");
+});
 afterEach(() => {
   __setAdviceOfferedForTests(null);
   __setSymptomRouteForTests(null);
+  __setSymptomGateForTests(null);
 });
 
 async function on(): Promise<void> {
@@ -212,7 +219,9 @@ describe("adv12: the development sets through adviceFor (switch on), the route a
       if (hit === TRIAGE_ID) p[0] += 1;
       if (hit && x.expect.includes(hit)) p[1] += 1;
     }
-    // After the read's fixes and the destination gate (adv12, second round).
+    // After the read's fixes and the destination gate (adv12, second round). adv13: the twelve development
+    // sets only (a fresh set is pinned under the gate that ships, in `advice.caveat.test.ts`).
+    for (const set of ["en-13", "en-14"]) delete per[set];
     expect(per).toEqual({
       en: [25, 52],
       "en-2": [39, 104],
