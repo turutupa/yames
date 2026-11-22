@@ -491,10 +491,69 @@ test.describe("a click while the song is playing", () => {
       const frames = await watch(page, 2600);
       expect(frames.length, "no frames were sampled").toBeGreaterThan(20);
 
-      // The first few frames may still carry alphaTab's previous transform —
-      // it defers a position change by two animation frames — and after that
-      // the line is at the clicked bar or past it, and never above it again.
-      const settled = frames.filter((f) => f.at > 120);
+      // Two clocks, and the check keeps them apart (seek1, 2026-11-22).
+      //
+      // `tick` is what the stage told alphaTab: the app's own position. It is at
+      // the clicked bar from the first frame after the click and must never go
+      // back above it. That is the check for a stale engine report drawn after
+      // the seek.
+      //
+      // `docY` is where alphaTab has DRAWN the line, and alphaTab draws a write
+      // two animation frames later (`beginInvoke` is a `requestAnimationFrame`,
+      // twice). The window used to open 120 ms after sampling began, on the
+      // assumption that two frames fit inside it. Under load they did not: the
+      // failing runs had their first frames 240 to 460 ms apart, so the line
+      // was still at the old place (as it had been before the click) on a frame
+      // counted as "settled", while `tick` on that same frame was already in the
+      // clicked bar. The app had not drawn the old place after the new one.
+      // So the window opens on what the app reports, in frames, not in ms:
+      // first the frame whose written tick is in the clicked bar, then the
+      // first frame drawn there, at most three frames later (alphaTab's two,
+      // plus one for the order of the callbacks within a frame). From then on
+      // it is never above the clicked bar again.
+      const sent = await page.evaluate(() => (window as unknown as { __w36Sent?: string[] }).__w36Sent ?? []);
+      const tickIdx = frames.findIndex((f) => f.bar >= box!.index);
+      const drawnIdx = frames.findIndex((f, i) => i >= Math.max(0, tickIdx) && f.docY >= box!.y - 2);
+      const sentAfter = sent.filter((s) => Number(s.split(" ")[0]) >= clickedAt - 50);
+      const seekTarget = Number(/seek_song tick=(\d+)/.exec(sentAfter.join(" "))?.[1] ?? -1);
+      // What the old 120 ms window would have counted, and where those frames
+      // were, so a run says which of the two clocks was behind.
+      const oldBad = frames.filter((f) => f.at > 120 && f.docY < box!.y - 2);
+      if (oldBad.length) {
+        // eslint-disable-next-line no-console
+        console.log(
+          `[seek1-sample] zoom ${String(zoom)}: seek target tick ${String(seekTarget)}, bar index ${String(box!.index)} at y=${String(Math.round(box!.y))}; ` +
+            `first written-tick frame #${String(tickIdx)}, first drawn frame #${String(drawnIdx)}` +
+            (drawnIdx >= 0 ? ` at ${String(Math.round(frames[drawnIdx].at))} ms` : "") +
+            `; old-window bad frames: ${oldBad
+              .map((f) => {
+                const i = frames.indexOf(f);
+                return `#${String(i)} ${String(Math.round(f.at))}ms tick ${String(f.tick)} bar ${String(f.bar)} y=${String(Math.round(f.docY))} ${
+                  drawnIdx >= 0 && i < drawnIdx ? "BEFORE-first-drawn" : "AFTER-first-drawn"
+                }`;
+              })
+              .join(" ; ")}; frame gaps ms: ${frames
+              .slice(0, 5)
+              .map((f) => String(Math.round(f.at)))
+              .join(",")}`,
+        );
+      }
+      expect(tickIdx, `the stage never wrote a tick in the clicked bar (seek target ${String(seekTarget)})`).toBeGreaterThanOrEqual(0);
+      expect(tickIdx, "the click's tick reached the stage only after several frames").toBeLessThanOrEqual(3);
+      const tickBack = frames.slice(tickIdx).filter((f) => f.bar >= 0 && f.bar < box!.index);
+      expect(
+        tickBack.length,
+        `the stage's own tick went back above the clicked bar on ${String(tickBack.length)} frames: ${tickBack
+          .slice(0, 3)
+          .map((f) => `#${String(frames.indexOf(f))} ${String(Math.round(f.at))}ms tick ${String(f.tick)} bar ${String(f.bar)}`)
+          .join(" ; ")} (seek target ${String(seekTarget)})`,
+      ).toBe(0);
+      expect(drawnIdx, "the line was never drawn at the clicked bar").toBeGreaterThanOrEqual(0);
+      expect(
+        drawnIdx - tickIdx,
+        `the line was drawn at the clicked bar ${String(drawnIdx - tickIdx)} frames after the stage was told; alphaTab takes two`,
+      ).toBeLessThanOrEqual(3);
+      const settled = frames.slice(drawnIdx);
       expect(settled.length, "nothing was sampled after the click settled").toBeGreaterThan(10);
       // eslint-disable-next-line no-console
       console.log(
@@ -512,9 +571,8 @@ test.describe("a click while the song is playing", () => {
       // What decides a failure, printed with it: where the song was, what was
       // clicked, what the page told the engine afterwards, and the song's own
       // position (the tick the stage drew, and its bar) on the frames that failed.
-      const sent = await page.evaluate(() => (window as unknown as { __w36Sent?: string[] }).__w36Sent ?? []);
       const fr = (f: (typeof frames)[number]) =>
-        `${String(Math.round(f.at))}ms tick ${String(f.tick)} bar ${String(f.bar)} x=${String(Math.round(f.x))} y=${String(Math.round(f.docY))}`;
+        `#${String(frames.indexOf(f))} ${String(Math.round(f.at))}ms tick ${String(f.tick)} bar ${String(f.bar)} x=${String(Math.round(f.x))} y=${String(Math.round(f.docY))}`;
       const why = (bad: typeof frames) => {
         const i = bad.length ? frames.indexOf(bad[0]) : -1;
         return [
