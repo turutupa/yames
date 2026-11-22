@@ -313,7 +313,7 @@ export const NAMED_SHOWN = 4;
 /** The longest run of typed words put to the matcher as one name (the longest titles run to ten words). */
 const NAMED_RUN_WORDS = 14;
 
-type TitleIndex = { titles: string[]; all: string; exactAt: Map<string, number[]> };
+type TitleIndex = { titles: string[]; all: string; exactAt: Map<string, number[]>; longest: number };
 /** A list's titles through `normalizeWords`, kept per list (each list is always read with the same `titleOf`). */
 const titleIndexes = new WeakMap<object, TitleIndex>();
 function titleIndex<T>(items: readonly T[], titleOf: (item: T) => string): TitleIndex {
@@ -323,7 +323,8 @@ function titleIndex<T>(items: readonly T[], titleOf: (item: T) => string): Title
   const exactAt = new Map<string, number[]>();
   titles.forEach((t, i) => exactAt.set(t, [...(exactAt.get(t) ?? []), i]));
   // `all` holds each title with its spaces and without (a script without spaces matches either way).
-  const index = { titles, all: [...titles, ...titles.map((t) => t.replace(/ /g, ""))].join("\n"), exactAt };
+  // `longest` (UTF-16 units): no run with a part longer than every title can be a title or inside `all`.
+  const index = { titles, all: [...titles, ...titles.map((t) => t.replace(/ /g, ""))].join("\n"), exactAt, longest: Math.max(0, ...titles.map((t) => t.length)) };
   titleIndexes.set(items, index);
   return index;
 }
@@ -353,6 +354,7 @@ export function namedBy<T>(question: string, items: readonly T[], titleOf: (item
   const command = table ? commandWordsCached(table) : [];
   const spacedCommand = new Set(command);
   const words = normalizeWords(question).split(" ").filter(Boolean);
+  const { titles, all, exactAt, longest } = titleIndex(items, titleOf);
   // A run either may name partly (`titleMatches`: the exact titles, else every title its words start)
   // or only as a whole title (its ends are command words or numbers: "el chug", "zwei an einer aus").
   const runs = new Map<string, "any" | "exact">();
@@ -363,8 +365,11 @@ export function namedBy<T>(question: string, items: readonly T[], titleOf: (item
   const plain = (w: string) => !/^\p{N}+$/u.test(w) && (UNSPACED.test(w) ? !command.some((c) => c.includes(w)) : !spacedCommand.has(w));
   // A word in a script without spaces may begin a run with any of its tails and end one with any of its heads
   // ("放四小节 乐句" names "四小节：乐句"); a word with spaces only whole.
-  const tails = (w: string) => (UNSPACED.test(w) ? Array.from(w).map((_, a) => Array.from(w).slice(a).join("")) : [w]);
-  const heads = (w: string) => (UNSPACED.test(w) ? Array.from(w).map((_, b) => Array.from(w).slice(0, b + 1).join("")) : [w]);
+  // A part longer than every title names nothing (`matches` below needs each part inside a title), so
+  // those runs are never made: what bounds the work on a long word without spaces, and changes no answer.
+  const fits = (part: string) => part.length <= longest;
+  const tails = (w: string) => (UNSPACED.test(w) ? Array.from(w).map((_, a) => Array.from(w).slice(a).join("")) : [w]).filter(fits);
+  const heads = (w: string) => (UNSPACED.test(w) ? Array.from(w).map((_, b) => Array.from(w).slice(0, b + 1).join("")) : [w]).filter(fits);
   for (let i = 0; i < words.length; i++) {
     const w = words[i];
     if (UNSPACED.test(w)) {
@@ -372,6 +377,7 @@ export function namedBy<T>(question: string, items: readonly T[], titleOf: (item
       for (let a = 0; a < chars.length; a++) {
         for (let b = a + 2; b <= chars.length; b++) {
           const run = chars.slice(a, b).join("");
+          if (!fits(run)) break;
           add(run, plain(run) ? "any" : "exact");
         }
       }
@@ -391,7 +397,6 @@ export function namedBy<T>(question: string, items: readonly T[], titleOf: (item
   }
   // `titleMatches`, with each title through `normalizeWords` once per list rather than once a run;
   // a run whose words are not all somewhere in the titles' text names nothing, without a scan.
-  const { titles, all, exactAt } = titleIndex(items, titleOf);
   const matches = (run: string, how: "any" | "exact"): T[] => {
     if (how === "exact") return (exactAt.get(run) ?? []).map((i) => items[i]);
     if (!run.split(" ").every((part) => all.includes(part))) return [];
@@ -417,6 +422,23 @@ export function namedBy<T>(question: string, items: readonly T[], titleOf: (item
     }
   }
   return best;
+}
+
+/**
+ * The most of a typed line `namedFacts` puts to the matcher: its first 200
+ * characters, then of those its first 40 words. `namedBy`'s runs grow with the
+ * square of a word in a script without spaces and with every pair of words, and
+ * it runs on the UI thread before a model turn's request is sent, so a pasted
+ * paragraph must not reach it whole. The longest line in the training data is
+ * 108 characters and 20 words, so no rendered example changes.
+ */
+export const NAMED_TYPED_CHARS = 200;
+export const NAMED_TYPED_WORDS = 40;
+export function namedHead(question: string): string {
+  const chars = Array.from(question);
+  const words = question.split(/\s+/).filter(Boolean);
+  if (chars.length <= NAMED_TYPED_CHARS && words.length <= NAMED_TYPED_WORDS) return question;
+  return chars.slice(0, NAMED_TYPED_CHARS).join("").split(/\s+/).filter(Boolean).slice(0, NAMED_TYPED_WORDS).join(" ");
 }
 
 const hitsOf = new WeakMap<readonly PathDoc[], { steps: StepHit[]; exercises: ExerciseHit[]; stepsOn: Map<string, StepHit[]> }>();
@@ -445,9 +467,10 @@ export function namedFacts(question: string, paths: readonly PathDoc[], table: C
     stepsOn = stepHits({ path: open });
     hits.stepsOn.set(open.id, stepsOn);
   }
-  const named = namedBy(question, paths, (p) => p.title, table).map((p) => p.title);
-  const steps = namedBy(question, stepsOn ?? hits.steps, (h) => h.step.title, table);
-  const exercises = namedBy(question, hits.exercises, (h) => h.exercise.title, table);
+  const typed = namedHead(question);
+  const named = namedBy(typed, paths, (p) => p.title, table).map((p) => p.title);
+  const steps = namedBy(typed, stepsOn ?? hits.steps, (h) => h.step.title, table);
+  const exercises = namedBy(typed, hits.exercises, (h) => h.exercise.title, table);
   const label = <H extends { path: PathDoc }>(hits: readonly H[], titleOf: (h: H) => string) =>
     hits.map((h) => (hits.filter((o) => titleOf(o) === titleOf(h)).length > 1 ? `${titleOf(h)} (${h.path.title})` : titleOf(h)));
   return {

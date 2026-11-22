@@ -6,7 +6,8 @@ import { THEMES } from "../../themes";
 import { estimateTokens } from "../context";
 import { SAFE_SETTING_KEYS } from "../tools/host";
 import { COACH_TOOLS, toolCatalogue } from "../tools/registry";
-import { CHOICE_CARDS_TOKENS, CHOICE_CONTEXT_TOKENS, CHOICE_PREFIX_TOKENS, CHOICE_TOOLS_TOKENS, SETTING_VALUES, choiceContext, choicePrefix, isUndoGuard, namedBy, namedTitles } from "./choicePrompt";
+import { CHOICE_CARDS_TOKENS, CHOICE_CONTEXT_TOKENS, CHOICE_PREFIX_TOKENS, CHOICE_TOOLS_TOKENS, NAMED_TYPED_CHARS, NAMED_TYPED_WORDS, SETTING_VALUES, choiceContext, choicePrefix, isUndoGuard, namedBy, namedFacts, namedHead, namedTitles } from "./choicePrompt";
+import { loadAllPacks } from "../../session/packs";
 import { commandTableFor } from "./commandTable";
 import { EVAL_CARDS } from "./evalCards";
 import { EVAL_LANGUAGES, WORLD_THEMES } from "./evalWorld";
@@ -209,6 +210,40 @@ describe("namedBy (leg pg1): the runner's matcher over every run of the typed wo
     expect(namedBy("ピッキングを開いて", ja, (x) => x, commandTableFor("ja"))).toEqual(["オルタネイト・ピッキング", "スウィープ・ピッキング"]);
     expect(namedBy("スウィープピッキング", ja, (x) => x, commandTableFor("ja"))).toEqual(["スウィープ・ピッキング"]);
     expect(namedBy("放四小节：乐句", ["四小节：乐句", "四小节十六分音符"], (x) => x, commandTableFor("zh-CN"))).toEqual(["四小节：乐句"]);
+  });
+});
+
+describe("namedFacts (leg pg1): a long paste is bounded before the matcher sees it", () => {
+  const timed = (f: () => unknown) => {
+    const t0 = performance.now();
+    const out = f();
+    return { out, ms: performance.now() - t0 };
+  };
+
+  it("a 2,000-character Latin paste and a 500-character CJK paste return quickly; a short line is unchanged", async () => {
+    const en = await loadAllPacks("en");
+    const zh = await loadAllPacks("zh-CN");
+    const enTable = commandTableFor("en");
+    const zhTable = commandTableFor("zh-CN");
+    namedFacts("warm the indexes", en, enTable);
+    namedFacts("暖身", zh, zhTable);
+    const sentence = `${en.map((p) => p.title).join(" and ")} please open the roll from the top on one string `;
+    const latin = sentence.repeat(Math.ceil(2000 / sentence.length)).slice(0, 2000);
+    const cjkWord = zh.map((p) => p.title).join("").replace(/\s/g, "");
+    const cjk = cjkWord.repeat(Math.ceil(500 / cjkWord.length)).slice(0, 500);
+    const a = timed(() => namedFacts(latin, en, enTable));
+    const b = timed(() => namedFacts(cjk, zh, zhTable));
+    console.log(`namedFacts: 2,000-char Latin ${a.ms.toFixed(1)} ms, 500-char CJK ${b.ms.toFixed(1)} ms`);
+    expect(a.ms).toBeLessThan(200);
+    expect(b.ms).toBeLessThan(200);
+    // What a long paste names is what its head names.
+    expect(a.out).toEqual(namedFacts(namedHead(latin), en, enTable));
+    expect(Array.from(namedHead(latin)).length).toBeLessThanOrEqual(NAMED_TYPED_CHARS);
+    expect(namedHead(latin).split(" ").length).toBeLessThanOrEqual(NAMED_TYPED_WORDS);
+    // A line inside the bound reaches the matcher as typed.
+    const short = `find my edge on ${en[0].title}`;
+    expect(namedHead(short)).toBe(short);
+    expect(namedFacts(short, en, enTable).named).toEqual(namedBy(short, en, (p) => p.title, enTable).map((p) => p.title));
   });
 });
 
