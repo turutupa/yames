@@ -71,3 +71,14 @@ receipt says so), the wizard keeps its two guitar cards, nothing migrated.
   line under the two answers.
 - DGX checks on 4a588d59: tsc 0 (job 1999); nine named vitest files 362 passed (2000); layout firstrun +
   reminder 0 (2007).
+
+## Gates (RTX, commit 00157daa, `--shards 2`)
+
+tsc PASS; vitest PASS (52353 passed, 10 skipped); build PASS; layout `reminder today-line firstrun
+coach-settings settings short-window phone-learning` PASS (190 + 190).
+
+## Open points (the owner's)
+
+- Item 3 stopped at the list above: electric vs acoustic changes what the tools hear and the demo's voice.
+- "Only when I ask" does not mute the question (it is not a proactive card); say if it should.
+- W1's subtitle still says "Paths and Sessions are written for guitar for now" (true for a bass player too).
