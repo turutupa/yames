@@ -340,7 +340,7 @@ export function MainWindow() {
   const updateFeedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [instrument, setInstrument] = useState<string>(DEFAULT_INSTRUMENT);
   // Whether `instrument` reflects a real choice (a press: W1's Next, Settings,
-  // the "Guitar or bass?" question) rather than the electric-guitar fallback
+  // the "What do you play?" question) rather than the electric-guitar fallback
   // (inst1: the fallback is stored as `instrumentPicked: false` and read back
   // as not chosen on every later launch). W1 uses it to decide whether to
   // render a card as selected; the reminder names the instrument only then.
@@ -402,7 +402,7 @@ export function MainWindow() {
     storeSave(INSTRUMENT_PICKED_KEY, true).catch(() => {});
   }, []);
 
-  // The "Guitar or bass?" question (Today, Settings → Coach) reads this and
+  // The "What do you play?" question (Today, Settings → Coach) reads this and
   // applies its answer through `applyInstrument`.
   useEffect(() => {
     publishInstrumentChoice({ read: instrumentRead, instrument, picked: instrumentChosen });

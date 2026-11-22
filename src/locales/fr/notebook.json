@@ -112,10 +112,8 @@
       "lineDrums": "Ton rappel : batterie à {{time}}.",
       "linePiano": "Ton rappel : piano à {{time}}.",
       "instrument": {
-        "ask": "Guitare ou basse ?",
-        "guitar": "Guitare",
-        "bass": "Basse",
-        "savedGuitar": "Enregistré : guitare. Les outils écoutent toujours une guitare électrique, comme avant ; ton rappel et le coach la nomment désormais.",
+        "savedElectric": "Enregistré : guitare électrique. Les outils écoutent toujours une guitare électrique, comme avant ; ton rappel et le coach la nomment désormais.",
+        "savedAcoustic": "Enregistré : guitare acoustique. Les outils écoutent désormais une guitare acoustique et les démos de la séance en jouent une ; ton rappel et le coach la nomment.",
         "savedBass": "Enregistré : basse. Les outils écoutent une basse ; le coach, ton rappel, les cordes et le groupe du Jam et les démos de la séance s'y adaptent. Les Parcours restent écrits pour la guitare, et Aujourd'hui et Parcours le signalent.",
         "notNow": "Pas maintenant",
         "notNowHidden": "Pas redemandé ici pendant sept jours, puis encore une fois. Réglages → Coach → Rappel de pratique le demande aussi.",

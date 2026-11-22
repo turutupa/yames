@@ -1,11 +1,14 @@
 /**
- * "Guitar or bass?" (leg inst1; the relay, 2026-11-21: "where the instrument
+ * "What do you play?" (leg inst1; the relay, 2026-11-21: "where the instrument
  * matters, ask once, as a one-press chip, and store the answer").
  *
  * Asked only of a player whose instrument is the wizard's electric-guitar
  * fallback, and only where the instrument is named: under Today's reminder
- * line, and in the reminder's row in Settings → Coach while it is On. Two
- * equal answers, nothing pre-selected. One press stores the answer and shows
+ * line, and in the reminder's row in Settings → Coach while it is On. The
+ * wizard's three answers, in its order and with its names (leg inst3: Electric
+ * guitar, Acoustic guitar, Bass; it was "Guitar or bass?", whose "Guitar"
+ * stored the electric one unasked), equal, nothing pre-selected. One press
+ * stores the answer and shows
  * a receipt that says what changed, with an Undo that puts back exactly the
  * fallback, question included. Nothing here while the store is unread, while
  * the click sounds or a Session runs, or once the answer is stored.
@@ -23,6 +26,7 @@ import { coachKeyStates, coachStored, loadCoachStored, subscribeCoachStored } fr
 import { coachHeld, subscribeCoachSessionBusy } from "../../hooks/coachLoadGate";
 import {
   answerInstrument,
+  INSTRUMENT_ANSWERS,
   instrumentAskDue,
   instrumentAskMayShowToday,
   instrumentNotNowUndoGood,
@@ -42,6 +46,13 @@ type Receipt =
   | { answer: "notNow"; notNow: InstrumentNotNow; notSaved: boolean };
 
 const noSubscribe = () => () => {};
+
+/** Each answer's receipt: what was saved, and what follows it (inst1c's list). */
+const SAVED: Readonly<Record<InstrumentAnswer, string>> = {
+  "electric-guitar": "notebook.reminder.instrument.savedElectric",
+  "acoustic-guitar": "notebook.reminder.instrument.savedAcoustic",
+  bass: "notebook.reminder.instrument.savedBass",
+};
 
 export function InstrumentAsk({
   testId = "instrument-ask",
@@ -103,9 +114,7 @@ export function InstrumentAsk({
         ? receipt.notNow.forGood
           ? "notebook.reminder.instrument.notNowForGood"
           : "notebook.reminder.instrument.notNowHidden"
-        : receipt.answer === "bass"
-          ? "notebook.reminder.instrument.savedBass"
-          : "notebook.reminder.instrument.savedGuitar";
+        : SAVED[receipt.answer];
     return (
       <div className="coach-answer instrument-ask" data-testid={`${testId}-receipt`}>
         <span className="coach-answer-q" role="status">
@@ -141,7 +150,8 @@ export function InstrumentAsk({
     return null;
   }
 
-  const question = t("notebook.reminder.instrument.ask");
+  // The wizard's own question and names (its first step asks the same thing).
+  const question = t("instrumentPicker.title");
   const press = (answer: InstrumentAnswer) => {
     const done = answerInstrument(answer);
     if (!done) return;
@@ -169,7 +179,7 @@ export function InstrumentAsk({
         {question}
         {undoNotSaved ? ` ${t("notebook.ui.notSaved")}` : ""}
       </span>
-      {(["guitar", "bass"] as const).map((answer) => (
+      {INSTRUMENT_ANSWERS.map((answer) => (
         <button
           key={answer}
           type="button"
@@ -177,7 +187,7 @@ export function InstrumentAsk({
           data-testid={`${testId}-${answer}`}
           onClick={() => press(answer)}
         >
-          {t(`notebook.reminder.instrument.${answer}`)}
+          {t(`instrument.${answer}`)}
         </button>
       ))}
       {offersNotNow && (

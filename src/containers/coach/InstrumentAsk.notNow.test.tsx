@@ -178,11 +178,18 @@ describe("the writes", () => {
 });
 
 describe("on Today", () => {
-  it("three answers, the third quieter; Not now: a receipt that says so, the question gone, Undo puts it back as it was", async () => {
+  it("four buttons, the last quieter; Not now: a receipt that says so, the question gone, Undo puts it back as it was", async () => {
     render(<InstrumentAsk testId="today-instrument-ask" now={Date.now()} />);
     await settle();
-    expect(screen.getByTestId("today-instrument-ask-guitar")).toBeInTheDocument();
-    expect(screen.getByTestId("today-instrument-ask-bass")).toBeInTheDocument();
+    // inst3: the wizard's three answers, then "Not now".
+    expect(
+      Array.from(screen.getByTestId("today-instrument-ask").querySelectorAll("button")).map((b) => b.getAttribute("data-testid")),
+    ).toEqual([
+      "today-instrument-ask-electric-guitar",
+      "today-instrument-ask-acoustic-guitar",
+      "today-instrument-ask-bass",
+      "today-instrument-ask-not-now",
+    ]);
     expect(screen.getByTestId("today-instrument-ask-not-now")).toHaveClass("instrument-ask-later");
     expect(screen.getByTestId("today-instrument-ask-not-now")).toHaveTextContent(t("notebook.reminder.instrument.notNow"));
     await act(async () => {

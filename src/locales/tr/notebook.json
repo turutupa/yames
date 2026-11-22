@@ -112,10 +112,8 @@
       "lineDrums": "Hatırlatıcın: davul, saat {{time}}.",
       "linePiano": "Hatırlatıcın: piyano, saat {{time}}.",
       "instrument": {
-        "ask": "Gitar mı, bas gitar mı?",
-        "guitar": "Gitar",
-        "bass": "Bas gitar",
-        "savedGuitar": "Kaydedildi: gitar. Araçlar daha önce olduğu gibi hâlâ elektro gitarı dinliyor; hatırlatıcın ve koç artık gitarı adıyla anıyor.",
+        "savedElectric": "Kaydedildi: elektro gitar. Araçlar daha önce olduğu gibi hâlâ elektro gitarı dinliyor; hatırlatıcın ve koç artık elektro gitarı adıyla anıyor.",
+        "savedAcoustic": "Kaydedildi: akustik gitar. Araçlar artık akustik gitarı dinliyor ve oturum demoları akustik gitarla çalıyor; hatırlatıcın ve koç akustik gitarı adıyla anıyor.",
         "savedBass": "Kaydedildi: bas gitar. Araçlar bas gitarı dinliyor; koç, hatırlatıcın, Jam’deki teller ve grup ile oturum demoları buna uyuyor. Yollar gitar için yazılmış olarak kalıyor, Bugün ve Yollar bunu belirtiyor.",
         "notNow": "Şimdi değil",
         "notNowHidden": "Bugün'de yedi gün sorulmaz, sonra bir kez daha sorulur. Ayarlar → Pratik Koçu → Çalışma hatırlatıcısı da bunu sorar.",

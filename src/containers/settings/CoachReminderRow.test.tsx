@@ -294,7 +294,7 @@ describe("Today's reminder line", () => {
     const { unmount } = render(<TodayReminder takes={store.takes} />);
     await loaded();
     expect(await screen.findByTestId("today-reminder")).toHaveTextContent(/^Your reminder: practice at .+\.$/);
-    expect(screen.getByTestId("today-instrument-ask")).toHaveTextContent("Guitar or bass?");
+    expect(screen.getByTestId("today-instrument-ask")).toHaveTextContent("What do you play?");
     await act(async () => {
       fireEvent.click(screen.getByTestId("today-instrument-ask-bass"));
     });
@@ -318,7 +318,14 @@ describe("Today's reminder line", () => {
     await act(async () => {
       fireEvent.click(screen.getByTestId("coach-reminder-on"));
     });
-    expect(screen.getByTestId("coach-reminder-instrument-ask")).toHaveTextContent("Guitar or bass?");
+    // inst3: the wizard's three, no "Not now" in Settings.
+    const ask = screen.getByTestId("coach-reminder-instrument-ask");
+    expect(ask).toHaveTextContent("What do you play?");
+    expect(Array.from(ask.querySelectorAll("button")).map((b) => b.textContent)).toEqual([
+      "Electric Guitar",
+      "Acoustic Guitar",
+      "Bass",
+    ]);
   });
 
   it("says nothing with a saved tool run today; the same without the run says it", async () => {
