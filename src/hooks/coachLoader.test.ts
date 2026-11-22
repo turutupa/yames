@@ -4,7 +4,7 @@
  * that defers a load, a pick or Off during a load, a failure that never
  * loops, and the download rows of the selector.
  */
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   __resetCoachLoaderForTests,
   cancelCoachModelDownload,
@@ -929,6 +929,79 @@ describe("the router as its own choice (leg c3d3b; warm-read F5)", () => {
     expect(holds().length).toBe(failed + 1);
     expect(calls("get_coach_capabilities")).toBe(capsBefore + 1);
     expect(calls("load_coach_model")).toBe(0);
+  });
+
+  it("a hold that never got through on an idle page is sent again on a short timer, three times at most, and not after one got through (c3d3f review, finding 5)", async () => {
+    vi.useFakeTimers();
+    try {
+      const holds = () => argsOf("set_coach_hold").map((a) => (a as { held: boolean }).held);
+      const tick = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+      let failing = true;
+      setInvokeResponse("set_coach_hold", () => (failing ? Promise.reject(new Error("boom")) : null));
+      setCoachModelDisk(disk(), 32_768);
+      await openCoachStartupGate();
+      await tick(0);
+      // The reloaded page's lower and its one resend failed; nobody touches it.
+      expect(holds()).toEqual([false, false]);
+      await tick(2_000);
+      expect(holds()).toEqual([false, false, false]);
+      // Rust answers again: the next try gets through, and the tries end.
+      failing = false;
+      await tick(2_000);
+      expect(holds()).toEqual([false, false, false, false]);
+      await tick(60_000);
+      expect(holds().length).toBe(4);
+
+      // Rust never answers: three tries on the timer, then nothing more.
+      __resetCoachLoaderForTests();
+      failing = true;
+      const before = holds().length;
+      setCoachModelDisk(disk(), 32_768);
+      await openCoachStartupGate();
+      await tick(0);
+      expect(holds().length - before).toBe(2);
+      await tick(60_000);
+      expect(holds().length - before).toBe(5);
+      expect(holds().slice(before).every((h) => h === false)).toBe(true);
+      await tick(60_000);
+      expect(holds().length - before).toBe(5);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("the timer's resend during a Take or a Session is the raise, never a lower (c3d3f review, finding 5)", async () => {
+    vi.useFakeTimers();
+    try {
+      const holds = () => argsOf("set_coach_hold").map((a) => (a as { held: boolean }).held);
+      const tick = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+      setInvokeResponse("set_coach_hold", () => Promise.reject(new Error("boom")));
+      setCoachModelDisk(disk(), 32_768);
+      await openCoachStartupGate();
+      await tick(0);
+      expect(holds()).toEqual([false, false]);
+      // A Take starts before the timer fires: every message from now is a raise.
+      setCoachTakeRunning(true);
+      await tick(60_000);
+      const inTake = holds().slice(2);
+      expect(inTake.length).toBeGreaterThan(2);
+      expect(inTake.every((h) => h === true)).toBe(true);
+
+      // The same with a Path Session.
+      __resetCoachLoaderForTests();
+      const before = holds().length;
+      setCoachModelDisk(disk(), 32_768);
+      await openCoachStartupGate();
+      await tick(0);
+      expect(holds().length - before).toBe(2);
+      setCoachSessionBusy(true);
+      await tick(60_000);
+      const inSession = holds().slice(before + 2);
+      expect(inSession.length).toBeGreaterThan(2);
+      expect(inSession.every((h) => h === true)).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("a stock pick with the router resident loads the stock tier", async () => {

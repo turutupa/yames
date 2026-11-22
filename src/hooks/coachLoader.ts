@@ -339,6 +339,32 @@ subscribeCoachSessionBusy(() => {
  */
 let sentHold: boolean | null = null;
 
+/**
+ * A hold whose message and its one resend both failed is sent again on a
+ * short timer too, not only at the next input (c3d3f review, finding 5): an
+ * idle reloaded page must not leave the old page's raise in Rust. A few tries,
+ * each sending `holding()` as it is then (so a raise during a Take or a
+ * Session, never a lower); any message that gets through ends them.
+ */
+const HOLD_RETRY_MS = 2_000;
+const HOLD_RETRY_TRIES = 3;
+let holdRetryTimer: ReturnType<typeof setTimeout> | null = null;
+let holdRetriesLeft = HOLD_RETRY_TRIES;
+
+function stopHoldRetry(): void {
+  if (holdRetryTimer !== null) clearTimeout(holdRetryTimer);
+  holdRetryTimer = null;
+}
+
+function scheduleHoldRetry(): void {
+  if (holdRetryTimer !== null || holdRetriesLeft <= 0) return;
+  holdRetriesLeft -= 1;
+  holdRetryTimer = setTimeout(() => {
+    holdRetryTimer = null;
+    if (sentHold === null) syncHold(false);
+  }, HOLD_RETRY_MS);
+}
+
 function syncHold(retry = true): void {
   if (!gateOpen || IS_MOBILE) return;
   const held = holding();
@@ -349,6 +375,12 @@ function syncHold(retry = true): void {
   const seq = newHoldSeq();
   void setCoachHold(held, seq)
     .then(() => {
+      // Got through: no timer retry is owed, unless a newer message failed
+      // since (then `sentHold` is null and its retry stands).
+      if (sentHold === held) {
+        stopHoldRetry();
+        holdRetriesLeft = HOLD_RETRY_TRIES;
+      }
       // Lowering the hold is when Rust warms a cold router: ask what it
       // holds now, so its row leaves "warming" (leg c3d3b).
       if (!held && resident && residentTier === ROUTER_TIER && residentRoleCaps.routerCold) void refreshRole();
@@ -357,6 +389,7 @@ function syncHold(retry = true): void {
       if (sentHold !== held) return;
       sentHold = null;
       if (retry) syncHold(false);
+      else scheduleHoldRetry();
     });
 }
 
@@ -1066,6 +1099,8 @@ export function __resetCoachLoaderForTests(): void {
   probing = false;
   residentUnknown = false;
   sentHold = null;
+  stopHoldRetry();
+  holdRetriesLeft = HOLD_RETRY_TRIES;
   asking = false;
   inputWhileAsking = false;
   setCoachSessionBusy(false);
