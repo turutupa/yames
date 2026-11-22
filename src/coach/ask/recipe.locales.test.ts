@@ -55,10 +55,11 @@ describe("bar 1 as a place is not one bar, by the place rule (pol3c, review pol3
     // "目" / "째" made fillers: before the fix the leftover was what refused them, and these read as bars 1.
     const ja = { ...COMMAND_TABLES.ja, fillers: [...COMMAND_TABLES.ja.fillers, "目"] } as CommandTable;
     const ko = { ...COMMAND_TABLES.ko, fillers: [...COMMAND_TABLES.ko.fillers, "째"] } as CommandTable;
-    expect(routeCommand("Aマイナーペンタ 1小節目 作って", ja, today)).not.toMatchObject({ kind: "call", call: { args: { bars: 1 } } });
-    expect(routeCommand("A 마이너 펜타토닉 1마디째 만들어줘", ko, today)).not.toMatchObject({ kind: "call", call: { args: { bars: 1 } } });
-    expect(routeCommand("Aマイナーペンタ 1小節 作って", ja, today)).toMatchObject({ kind: "call", call: { args: { bars: 1 } } });
-    expect(routeCommand("A 마이너 펜타토닉 1마디 만들어줘", ko, today)).toMatchObject({ kind: "call", call: { args: { bars: 1 } } });
+    // Mid-line: at the line's end the verb's trailing-filler strip would take the leftover first.
+    expect(routeCommand("Aマイナーペンタ 1小節目 8分音符 作って", ja, today)).not.toMatchObject({ kind: "call", call: { args: { bars: 1 } } });
+    expect(routeCommand("A 마이너 펜타토닉 1마디째 8분음표 만들어줘", ko, today)).not.toMatchObject({ kind: "call", call: { args: { bars: 1 } } });
+    expect(routeCommand("Aマイナーペンタ 1小節 8分音符 作って", ja, today)).toMatchObject({ kind: "call", call: { args: { bars: 1 } } });
+    expect(routeCommand("A 마이너 펜타토닉 1마디 8분음표 만들어줘", ko, today)).toMatchObject({ kind: "call", call: { args: { bars: 1 } } });
     expect(routeCommand("mach a moll pentatonik achtel 1 takt", COMMAND_TABLES.de, today)).toMatchObject({ kind: "call", call: { args: { bars: 1 } } });
   });
 });
