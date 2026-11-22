@@ -281,6 +281,8 @@
       "reviewDueLeft": "{{step}} está concluído; isto sobrou. Uma revisão a {{bpm}} BPM.",
       "parked": "{{exercise}} fica estacionado por {{days}} dias após três sessões sem um novo tempo limpo. Volta renovado.",
       "parked_one": "{{exercise}} fica estacionado por {{days}} dia após três sessões sem um novo tempo limpo. Volta renovado.",
+      "parked_many": "{{exercise}} fica estacionado por {{days}} dias após três sessões sem um novo tempo limpo. Volta renovado.",
+      "parked_other": "{{exercise}} fica estacionado por {{days}} dias após três sessões sem um novo tempo limpo. Volta renovado.",
       "skippedToday": "{{path}} descansa hoje: tocado há {{days}} dias.",
       "skippedTodayToday": "{{path}} descansa: já tocado hoje.",
       "skippedTodayYesterday": "{{path}} descansa hoje: tocado ontem.",

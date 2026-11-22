@@ -271,6 +271,7 @@
       "reviewDueLeft": "Left over from {{step}}, which is done. A review at {{bpm}} BPM.",
       "parked": "{{exercise}} is parked for {{days}} days after three Sessions without a new clean tempo. It comes back fresh.",
       "parked_one": "{{exercise}} is parked for {{days}} day after three Sessions without a new clean tempo. It comes back fresh.",
+      "parked_other": "{{exercise}} is parked for {{days}} days after three Sessions without a new clean tempo. It comes back fresh.",
       "skippedToday": "{{path}} rests today: played {{days}} days ago.",
       "skippedTodayToday": "{{path}} rests: played earlier today.",
       "skippedTodayYesterday": "{{path}} rests today: played yesterday.",
