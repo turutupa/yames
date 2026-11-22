@@ -13,7 +13,14 @@ Brief: `plans/tasks/coach/NEXT-LEGS-s8.md` "int2".
 | 4 | coach-c3d2bd | a2c6f2a1 | `src/coach/ask/evalWorld.ts` `contextFor`'s loaded jam: both kept (ho3's `situation.jam` first, else c3d2bd's `world.jamOnScreen`). `choicePrompt.ts` comment: int2's. manifest: int2's + regenerate (no change). | coach-int2-tsc4: pass |
 | 5 | coach-c3d2bt | b533bc5c | `evalWorld.ts` and the `choicePrompt.ts` comment: c3d2bt's side (it had met ho3 and c3d2bd itself: one `jamOnScreen = world?.jamOnScreen ?? situation.jam`; it replaces merge 4's two-branch form; both files equal to c3d2bt's). | coach-int2-tsc5: pass |
 
-## The three training records dropped (after merge 5)
+| 6 | coach-hear1 | 2a9b9923 | none. | coach-int2-tsc6: pass |
+
+The eval harness's own tests after merge 6: vitest `src/coach/train src/coach/ask`, 27 files, 3,088
+passed, 10 skipped (coach-int2-evaltests; output kept in a file, read for the totals only).
+
+After merge 6: no conflict markers in `src scripts evals plans` (ts, tsx, json, jsonl, mjs, md, gbnf).
+
+## The three training records dropped (after merge 5, commit 53282c5c)
 
 `de-00247`, `de-00332`, `zh-CN-00524`: all three were in `evals/coach/train/train.jsonl` (none in
 `validation.jsonl`); the three lines removed by id. Nothing under the held-out set was opened and the
@@ -34,3 +41,13 @@ test's output went to `/tmp/coach-int2/traindata1.log` (read for pass / fail onl
 
 - c5a1b: `choice-grammar.gbnf` gains `t-make-finisher` beside c3c's advice change; `askTools.ts`
   `UNDO_AFTER_LATER` gains `undo_make_finisher`; `MainWindow.tsx` one line (`jamUnsaved`).
+- hear1: `MainWindow.tsx` wraps the window in `ExerciseHearContext.Provider` (the only provider
+  added this wave); `useSessionRun.ts` awaits `whenHearFree()` before the Take's song load only. The
+  loop's load (`looping`) and the finisher's load have no such wait, as on hear1's own branch (a
+  preview cannot run while a Session is active): for hear1's re-read, not changed here.
+
+## The orchestrator's change (15:48): c5a1bc and hear1d
+
+Fix legs on `coach-c5a1b` and `coach-hear1`. Waiting for `/tmp/coach-orch/s8/c5a1bc-done` and
+`/tmp/coach-orch/s8/hear1d-done`, then both merged again, tsc, then the RTX gates (`--shards 3`, the
+brief's specs). If either is missing at 17:03, the gates run on what is here.
