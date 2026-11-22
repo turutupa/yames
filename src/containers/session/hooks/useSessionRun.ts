@@ -80,6 +80,7 @@ import {
 import type { ChosenParts } from "../../../session/chosenToday";
 // Light: today's finisher, one settings key (c5a1b).
 import { finisherInLibrary, finisherOn, useFinisherStored } from "../../../session/finisherToday";
+import { finisherRemovalSettling } from "../finisherRemove";
 import { gradeTake } from "../../../session/grade";
 import type { BarCheck, TakeGrade } from "../../../session/grade";
 import { measureTake } from "../../../session/takeMeasures";
@@ -1739,7 +1740,12 @@ export function useSessionRun(input: SessionRunInput) {
     [progress, setView],
   );
 
-  const startToday = useCallback(() => begin(plan), [begin, plan]);
+  // fin1 (review M1): every start from Today (its buttons, the coach's start_today, the shortcut) is held while a
+  // "Remove from today" is with the store: the plan drawn still holds the finisher being removed.
+  const startToday = useCallback(() => {
+    if (finisherRemovalSettling()) return;
+    begin(plan);
+  }, [begin, plan]);
 
   /**
    * The tour's Session (card #50): Today's plan, on the ready screen of its
@@ -1763,7 +1769,10 @@ export function useSessionRun(input: SessionRunInput) {
    * from the block chosen; the end of the plan is the recap.
    */
   const startTodayAt = useCallback(
-    (index: number) => begin(plan, { at: Math.max(0, Math.min(plan.steps.length - 1, index)) }),
+    (index: number) => {
+      if (finisherRemovalSettling()) return;
+      begin(plan, { at: Math.max(0, Math.min(plan.steps.length - 1, index)) });
+    },
     [begin, plan],
   );
 

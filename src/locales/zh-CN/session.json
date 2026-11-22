@@ -131,6 +131,9 @@
       "chosenUnbuilt_other": "你为今天添加的 {{count}} 个练习已无法再生成，所以没有放进去。",
       "finisherShort": "{{jam}}，今天的收尾，出现在{{slot}}分钟：选{{slot}}分钟才能弹它。",
       "finisherNoSlot": "{{jam}}，今天的收尾，不在这份计划里：收尾只会取代结尾处乐队的位置，绝不会取代复习、提速或你自己添加的练习。",
+      "finisherRemove": "移出今天",
+      "finisherRemoveLabel": "把{{jam}}移出今天这次练习。这个 jam 本身会保留。",
+      "finisherRemoved": "已把{{jam}}移出今天这次练习。这个 jam 本身会保留。",
       "reason": {
         "firstEver": "你的第一个。先稳稳踩在节拍上，速度以后再说。",
         "newExercise": "这个对你是新的。慢一点，弹干净。",

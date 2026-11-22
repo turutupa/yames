@@ -12,8 +12,9 @@
  * button, or the Jam screen's "Make this my finisher", which is the press
  * itself) and its receipt's Undo (`undo_make_finisher`), both through
  * `setFinisherToday` / `undoFinisherPress` here, one write at a time
- * (`queue`). Nothing is written on load, by the planner, or by the coach on
- * its own.
+ * (`queue`); and Today's "Remove" on the finisher's row (fin1, an app button,
+ * not a tool), `clearFinisherToday`, with the same Undo. Nothing is written on
+ * load, by the planner, or by the coach on its own.
  *
  * The load race: a press waits for the key's first read before it writes, and
  * takes what was there at that moment as what its Undo puts back. A press while
@@ -86,8 +87,14 @@ let loaded: Promise<void> | null = null;
 let writing: Promise<unknown> = Promise.resolve();
 const listeners = new Set<() => void>();
 
-/** What a press replaced and what it wrote, by the press's token, for its Undo. */
-const pressed = new Map<string, { before: StoredFinisher | null; wrote: StoredFinisher }>();
+/**
+ * What a press replaced and what it wrote, by the press's token, for its Undo.
+ * `wrote: null` is Today's "Remove" (fin1); its `gen` is the write it made,
+ * so any later write retires its Undo even when the key reads null again.
+ */
+const pressed = new Map<string, { before: StoredFinisher | null; wrote: StoredFinisher | null; gen?: number }>();
+/** Successful writes so far (fin1: a Remove's Undo holds only while it was the last). */
+let writes = 0;
 
 function set(next: FinisherState, value: StoredFinisher | null): void {
   state = next;
@@ -128,6 +135,7 @@ async function save(value: StoredFinisher | null): Promise<boolean> {
     console.warn("[yames] could not keep today's finisher", err);
     return false;
   }
+  writes += 1;
   set("read", value);
   return true;
 }
@@ -153,6 +161,32 @@ export function setFinisherToday(choice: FinisherChoice, token: string, now: num
   });
 }
 
+/**
+ * Today's "Remove" (fin1): the press on the finisher's row on Today. Clears
+ * the key (null) only while it holds `jamId` for the day `now` falls on: the
+ * row the player pressed. Anything else (no finisher, another jam, another
+ * day's): unchanged, nothing written, nothing to undo. `token` names the
+ * press for its Undo (`undoFinisherPress`), which puts back exactly the record
+ * removed, and only while no write came after it. The jam itself is not
+ * touched: this key is the only thing written.
+ */
+export function clearFinisherToday(jamId: string, token: string, now: number): Promise<FinisherWrite> {
+  return queue(async (): Promise<FinisherWrite> => {
+    await loadFinisher();
+    if (state !== "read") return "unreadable";
+    const before = stored;
+    if (!before || before.day !== dayKey(now) || before.jamId !== jamId) return "unchanged";
+    if (!(await save(null))) return "failed";
+    pressed.set(token, { before: { ...before }, wrote: null, gen: writes });
+    return "saved";
+  });
+}
+
+/** Whether the press can still be undone, the key as read: it holds what the press wrote, and (a Remove) nothing was written since. */
+function pressStands(press: { wrote: StoredFinisher | null; gen?: number }): boolean {
+  return same(stored, press.wrote) && (press.gen === undefined || press.gen === writes);
+}
+
 /** What the Undo came to: undone; nothing to undo (`gone`: the press wrote nothing, or the key changed since); or not kept. */
 export type FinisherUndo = "undone" | "gone" | "unreadable" | "failed";
 
@@ -166,7 +200,7 @@ export function undoFinisherPress(token: string): Promise<FinisherUndo> {
     if (!press) return "gone";
     await loadFinisher();
     if (state !== "read") return "unreadable";
-    if (!same(stored, press.wrote)) {
+    if (!pressStands(press)) {
       pressed.delete(token);
       return "gone";
     }
@@ -191,6 +225,7 @@ export function resetFinisherForTest(): void {
   stored = null;
   loaded = null;
   writing = Promise.resolve();
+  writes = 0;
   pressed.clear();
   listeners.clear();
 }
@@ -217,7 +252,7 @@ export function useFinisherStored(): StoredFinisher | null {
 export function finisherPressHolds(token: string): boolean {
   const press = pressed.get(token);
   if (!press || state !== "read") return true;
-  return same(stored, press.wrote);
+  return pressStands(press);
 }
 
 function watch(fn: () => void) {
