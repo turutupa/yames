@@ -51,7 +51,16 @@ import { commandTableFor } from "../../coach/ask/commandTable";
 import { asksAboutPain } from "../../coach/proseGuard";
 import { findAdviceEntry, findSearch, isEnglish, type FoundAdvice } from "./askAnswerers";
 import { adviceAnswers } from "../../coach/ask/advice/lookup";
-import { adviceCheck, advicePlan, RELEVANCE_DEADLINE_MS, RELEVANCE_MIN_MS, relevanceMay, relevanceRequest, type AdviceCheck } from "../../coach/ask/advice/relevance";
+import {
+  adviceCheck,
+  advicePlan,
+  RELEVANCE_DEADLINE_MS,
+  RELEVANCE_MIN_MS,
+  relevanceMay,
+  relevanceOff,
+  relevanceRequest,
+  type AdviceCheck,
+} from "../../coach/ask/advice/relevance";
 import { askRelevance } from "../../coach/ask/advice/relevanceCall";
 import { askNothingKey } from "./askEmpty";
 import type { CoachToolHost } from "../../coach/tools/host";
@@ -202,10 +211,11 @@ export function answerWithProse(said: string, language: string): void {
  * knows without asking Rust (leg adv9b): a computer, English, a stock tier
  * chosen and ready, no Take, count-in or jam take. The worker's capabilities
  * (`relevanceMay`: a stock model resident, not the router, a GPU backend) are
- * read when the check starts.
+ * read when the check starts. A run whose checks proved too slow
+ * (`relevanceOff`, leg adv9c-c) asks no more.
  */
 export function relevanceWanted(language: string): boolean {
-  if (IS_MOBILE || !isEnglish(language)) return false;
+  if (IS_MOBILE || !isEnglish(language) || relevanceOff()) return false;
   const snap = getCoachModelSnapshot();
   if (snap.state !== "ready" || snap.choice === "off") return false;
   return !askTakeGate() && !askTakeNow();
@@ -262,7 +272,7 @@ export function answerAdviceChecked(said: string, language: string, found: Found
     }
     if (live !== turn) return;
     const tier = getCoachModelSnapshot().choice;
-    if (!relevanceMay(caps, tier, isEnglish(language)) || askTakeGate() || askTakeNow()) {
+    if (!relevanceMay(caps, tier, isEnglish(language), sounding(askToolHost())) || askTakeGate() || askTakeNow()) {
       settle(advicePlan(mode, false) === "card");
       return;
     }
@@ -407,7 +417,7 @@ async function choose(turn: Live, said: string, language: string, previous: stri
     // Leg adv9b: the entry is checked by the model first (`ADVICE_CHECK`), with what is left of the
     // turn's 8 s; anything but a yes, and the working line goes as it does for no entry.
     const found = findAdviceEntry(said, language);
-    const plan = found ? advicePlan(adviceCheck(), relevanceMay(caps, tier, isEnglish(language))) : "nothing";
+    const plan = found ? advicePlan(adviceCheck(), relevanceMay(caps, tier, isEnglish(language), sounding(host))) : "nothing";
     let show = plan === "card";
     if (found && plan === "check") {
       const left = Math.min(RELEVANCE_DEADLINE_MS, ASK_DEADLINE_MS - (Date.now() - started));

@@ -19,6 +19,7 @@ import { publish, resetCoachBus } from "../../coach/bus";
 import { __resetModelForTests, __setModelLangsForTests, __setProseEnabledForTests } from "../../coach/ask/model";
 import { __setAdviceOfferedForTests, loadAdvice } from "../../coach/ask/advice/advice";
 import {
+  __resetRelevanceRecordForTests,
   __setAdviceCheckForTests,
   ADVICE_CHECK,
   RELEVANCE_DEADLINE_MS,
@@ -93,6 +94,7 @@ beforeAll(async () => {
 beforeEach(() => {
   __resetAskStoreForTests();
   __resetModelForTests();
+  __resetRelevanceRecordForTests();
   resetCoachBus();
   snapshot.choice = "standard";
   snapshot.state = "ready";
@@ -288,6 +290,86 @@ describe("required", () => {
     expect(requests).toEqual([]);
     expect(general()).toEqual([]);
     expect(kinds()).toEqual(["user", "app"]);
+  });
+});
+
+describe("the speed gate (review adv9b M1)", () => {
+  const timedOut = (): CoachAskOutcome => ({ status: "timedOut" });
+
+  it("when-model: two timeouts in a row, then the card as it is and nothing more is sent", async () => {
+    mode("when-model");
+    respond(timedOut());
+    send(Q);
+    await flush();
+    send(Q);
+    await flush();
+    expect(checks()).toHaveLength(2);
+    expect(general()).toEqual([]);
+    send(Q);
+    await flush();
+    expect(checks()).toHaveLength(2);
+    expect(general()).toEqual([findAdvice(Q, "en")]);
+  });
+
+  it("required: two timeouts in a row, then the honest line and nothing more is sent", async () => {
+    mode("required");
+    respond(timedOut());
+    send(Q);
+    await flush();
+    send(Q);
+    await flush();
+    __resetAskStoreForTests();
+    unregister = registerAskSender((q) => void answerAsk(q, ((k: string) => i18n.t(k)) as never, () => "", "en"));
+    send(Q);
+    await flush();
+    expect(checks()).toHaveLength(2);
+    expect(general()).toEqual([]);
+    expect(kinds()).toEqual(["user", "app"]);
+    expect(lastApp()?.text).toBe(PLAIN());
+  });
+
+  it("slow answers: a median past the limit stops the checks for the run", async () => {
+    mode("when-model");
+    respond({ status: "answered", text: "yes", prefixCached: true, promptMs: 900, totalMs: 1_800 });
+    for (let i = 0; i < 3; i++) {
+      send(Q);
+      await flush();
+    }
+    expect(checks()).toHaveLength(3);
+    send(Q);
+    await flush();
+    expect(checks()).toHaveLength(3);
+  });
+
+  it("the worker's tip routing says CPU in practice: nothing sent, the card as it is", async () => {
+    mode("when-model");
+    setInvokeResponse("get_coach_capabilities", { ...GPU, tipsUseModel: false, rephraseP50Ms: 3_900 });
+    respond(answered("no"));
+    send(Q);
+    await flush();
+    expect(requests).toEqual([]);
+    expect(general()).toEqual([findAdvice(Q, "en")]);
+  });
+
+  it("the click sounding before any fast answer was seen: nothing sent; once one was, the check runs", async () => {
+    mode("when-model");
+    setInvokeResponse("get_coach_capabilities", { ...GPU, rephraseP50Ms: null });
+    const host = fakeHost({ view: "today", paths: [], sounding: "click" });
+    __setAskToolsForTests(host, toolCtx({ screen: "today", locale: "en" }));
+    respond(answered("no"));
+    send(Q);
+    await flush();
+    expect(requests).toEqual([]);
+    expect(general()).toEqual([findAdvice(Q, "en")]);
+    // Silent: the check runs and is fast; then it may run while the click sounds.
+    host.play(null);
+    send(Q);
+    await flush();
+    expect(checks()).toHaveLength(1);
+    host.play("click");
+    send(Q);
+    await flush();
+    expect(checks()).toHaveLength(2);
   });
 });
 

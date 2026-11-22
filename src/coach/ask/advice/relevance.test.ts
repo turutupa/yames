@@ -3,22 +3,30 @@
  * plan for each mode, the gate, and what the check must never touch (the
  * frozen choice prompt's version) or borrow (an example from a fresh set).
  */
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import type { CoachAskOutcome } from "../../../ipc";
 import { askChoicePrefix } from "../model";
 import { routerCatalogueVersion } from "../routerModel";
 import {
+  __resetRelevanceRecordForTests,
   advicePlan,
   firstSentence,
+  noteRelevanceOutcome,
   readRelevance,
   readRelevanceText,
   RELEVANCE_DEADLINE_MS,
   RELEVANCE_GRAMMAR,
+  RELEVANCE_MEDIAN_LIMIT_MS,
+  RELEVANCE_MEDIAN_MIN_SAMPLES,
   RELEVANCE_PREFIX,
   relevanceContext,
   relevanceMay,
+  relevanceMedianMs,
+  relevanceOff,
   relevanceRequest,
 } from "./relevance";
+
+beforeEach(() => __resetRelevanceRecordForTests());
 
 const FRESH = import.meta.glob<{ questions?: { q: string }[]; none?: string[] }>("./fixtures/en-{7,8,9}.json", { eager: true, import: "default" });
 
@@ -103,6 +111,50 @@ describe("the plan", () => {
   });
 });
 
+describe("the run's record (review adv9b M1)", () => {
+  const stock = { modelResident: true, backend: "vulkan" as const };
+
+  it("two timeouts at the full deadline in a row: no more checks this run", () => {
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);
+    expect(relevanceOff()).toBe(false);
+    expect(relevanceMay(stock, "standard", true)).toBe(true);
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);
+    expect(relevanceOff()).toBe(true);
+    expect(relevanceMay(stock, "standard", true)).toBe(false);
+    // Sticky: a fast answer later does not bring it back.
+    noteRelevanceOutcome("answered", 40, RELEVANCE_DEADLINE_MS);
+    expect(relevanceOff()).toBe(true);
+  });
+
+  it("an answer between two timeouts breaks the run; a timeout cut short by the model's turn, Stop or noModel say nothing", () => {
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);
+    noteRelevanceOutcome("answered", 50, RELEVANCE_DEADLINE_MS);
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);
+    expect(relevanceOff()).toBe(false);
+    noteRelevanceOutcome("timedOut", null, 900);
+    noteRelevanceOutcome("cancelled", null, RELEVANCE_DEADLINE_MS);
+    noteRelevanceOutcome("noModel", null, RELEVANCE_DEADLINE_MS);
+    noteRelevanceOutcome("error", null, RELEVANCE_DEADLINE_MS);
+    expect(relevanceOff()).toBe(false);
+  });
+
+  it(`a median above ${RELEVANCE_MEDIAN_LIMIT_MS} ms once ${RELEVANCE_MEDIAN_MIN_SAMPLES} are measured: no more checks`, () => {
+    noteRelevanceOutcome("answered", 1_500, RELEVANCE_DEADLINE_MS);
+    noteRelevanceOutcome("answered", 1_400, RELEVANCE_DEADLINE_MS);
+    expect(relevanceMedianMs()).toBeNull();
+    expect(relevanceOff()).toBe(false);
+    noteRelevanceOutcome("answered", 1_300, RELEVANCE_DEADLINE_MS);
+    expect(relevanceMedianMs()).toBe(1_400);
+    expect(relevanceOff()).toBe(true);
+  });
+
+  it("fast checks keep it on", () => {
+    for (const ms of [40, 60, 200, 1_100]) noteRelevanceOutcome("answered", ms, RELEVANCE_DEADLINE_MS);
+    expect(relevanceMedianMs()).toBe(130);
+    expect(relevanceOff()).toBe(false);
+  });
+});
+
 describe("the gate", () => {
   const stock = { modelResident: true, backend: "vulkan" as const };
   it("a stock model on a GPU backend, a tier, English", () => {
@@ -112,6 +164,17 @@ describe("the gate", () => {
   });
   it("the router is no model here, whatever its catalogue", () => {
     expect(relevanceMay({ ...stock, modelRole: "router", routerCatalogue: routerCatalogueVersion(), routerCold: false }, "standard", true)).toBe(false);
+  });
+  it("the worker's measured tip routing says CPU in practice (tipsUseModel false): no", () => {
+    expect(relevanceMay({ ...stock, tipsUseModel: false }, "standard", true)).toBe(false);
+    expect(relevanceMay({ ...stock, tipsUseModel: true }, "standard", true)).toBe(true);
+  });
+  it("while something sounds: no until this run has seen the model answer fast", () => {
+    expect(relevanceMay(stock, "standard", true, true)).toBe(false);
+    expect(relevanceMay({ ...stock, rephraseP50Ms: 3_000 }, "standard", true, true)).toBe(false);
+    expect(relevanceMay({ ...stock, rephraseP50Ms: 400 }, "standard", true, true)).toBe(true);
+    noteRelevanceOutcome("answered", 60, RELEVANCE_DEADLINE_MS);
+    expect(relevanceMay(stock, "standard", true, true)).toBe(true);
   });
   it("nothing resident, a CPU build, no backend, Off, another language: no", () => {
     expect(relevanceMay({ ...stock, modelResident: false }, "standard", true)).toBe(false);

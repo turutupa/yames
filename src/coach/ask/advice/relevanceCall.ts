@@ -5,16 +5,21 @@
  * no read as "none", and the card is not shown.
  */
 import { coachAsk, type CoachAskRequest } from "../../../ipc";
-import { readRelevance, type RelevanceVerdict } from "./relevance";
+import { noteRelevanceOutcome, readRelevance, type RelevanceVerdict } from "./relevance";
 
 export type RelevanceResult = { verdict: RelevanceVerdict; status: string };
 
+/** Also times the check for the run's record (`noteRelevanceOutcome`, leg adv9c-c). */
 export async function askRelevance(request: CoachAskRequest): Promise<RelevanceResult> {
   try {
     const outcome = await coachAsk(request);
+    const totalMs = outcome.status === "answered" || outcome.status === "truncated" ? outcome.totalMs : null;
+    noteRelevanceOutcome(outcome.status, totalMs, request.deadlineMs);
     return { verdict: readRelevance(outcome), status: outcome.status };
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    return { verdict: "none", status: message === "coach_ask_timeout" ? "timedOut" : "error" };
+    const status = message === "coach_ask_timeout" ? "timedOut" : "error";
+    noteRelevanceOutcome(status, null, request.deadlineMs);
+    return { verdict: "none", status };
   }
 }

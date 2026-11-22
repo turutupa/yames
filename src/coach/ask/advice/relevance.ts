@@ -218,18 +218,105 @@ export function readRelevance(outcome: CoachAskOutcome | null | undefined): Rele
 // The gate
 // ---------------------------------------------------------------------------
 
-export type RelevanceCaps = RoleCaps & Partial<Pick<CoachCapabilities, "backend">>;
+export type RelevanceCaps = RoleCaps & Partial<Pick<CoachCapabilities, "backend" | "tipsUseModel" | "rephraseP50Ms">>;
+
+// ---------------------------------------------------------------------------
+// The speed gate (leg adv9c-c, review adv9b M1)
+// ---------------------------------------------------------------------------
+
+/**
+ * `backend` is the compile-time backend: a Vulkan or Metal build that found no
+ * usable device (or runs with `YAMES_LLM_GPU_LAYERS=0`) still says "vulkan"
+ * while every check runs on the CPU. The frontend cannot see where the layers
+ * went, so the check keeps its own record for the app run, as the choice turn
+ * does (`choiceMedianMs`), and stops asking for the rest of the run when:
+ * - two checks in a row ran out of the full deadline, or
+ * - the median of the measured checks (at least `RELEVANCE_MEDIAN_MIN_SAMPLES`)
+ *   is above `RELEVANCE_MEDIAN_LIMIT_MS`.
+ * Then `when-model` shows the card as the lookup found it and `required` the
+ * honest line, and no further check is sent.
+ */
+export const RELEVANCE_TIMEOUTS_IN_A_ROW = 2;
+/** Half the deadline: on the DGX's GPU the median was 39 ms (4B) and 63 ms (8B), the slowest 1.1 s on a busy GPU. */
+export const RELEVANCE_MEDIAN_LIMIT_MS = 1_000;
+export const RELEVANCE_MEDIAN_MIN_SAMPLES = 3;
+const RELEVANCE_TIMES_KEPT = 20;
+
+let checkTimes: number[] = [];
+let timeoutsInARow = 0;
+let checkOff = false;
+
+/**
+ * One check's outcome, for the record. `answered` and `truncated` are times;
+ * a `timedOut` at the full deadline counts toward the run of timeouts (one cut
+ * short by the model's own turn does not: it had less time); everything else
+ * (Stop, `noModel`, an error) says nothing about speed.
+ */
+export function noteRelevanceOutcome(status: string, totalMs: number | null, deadlineMs: number): void {
+  if (status === "answered" || status === "truncated") {
+    if (typeof totalMs === "number" && Number.isFinite(totalMs) && totalMs >= 0) {
+      checkTimes = [...checkTimes.slice(-(RELEVANCE_TIMES_KEPT - 1)), totalMs];
+    }
+    timeoutsInARow = 0;
+  } else if (status === "timedOut" && deadlineMs >= RELEVANCE_DEADLINE_MS) {
+    checkTimes = [...checkTimes.slice(-(RELEVANCE_TIMES_KEPT - 1)), deadlineMs + 1];
+    timeoutsInARow += 1;
+  } else {
+    return;
+  }
+  if (timeoutsInARow >= RELEVANCE_TIMEOUTS_IN_A_ROW) checkOff = true;
+  const median = relevanceMedianMs();
+  if (median !== null && median > RELEVANCE_MEDIAN_LIMIT_MS) checkOff = true;
+}
+
+/** The median of this run's measured checks, or null below `RELEVANCE_MEDIAN_MIN_SAMPLES`. */
+export function relevanceMedianMs(): number | null {
+  if (checkTimes.length < RELEVANCE_MEDIAN_MIN_SAMPLES) return null;
+  const sorted = [...checkTimes].sort((a, b) => a - b);
+  const mid = sorted.length >> 1;
+  return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
+/** Whether this run has stopped asking (sticky until the app restarts). */
+export function relevanceOff(): boolean {
+  return checkOff;
+}
+
+/** Whether this run has seen the model answer fast: a check inside the limit, or the worker's measured tip median. */
+function provenFast(caps: RelevanceCaps): boolean {
+  if (checkTimes.some((ms) => ms <= RELEVANCE_MEDIAN_LIMIT_MS)) return true;
+  return typeof caps.rephraseP50Ms === "number" && caps.rephraseP50Ms <= RELEVANCE_DEADLINE_MS;
+}
+
+/** Tests only. */
+export function __resetRelevanceRecordForTests(): void {
+  checkTimes = [];
+  timeoutsInARow = 0;
+  checkOff = false;
+}
 
 /**
  * Whether the resident model may be asked: a stock model (the router is no
  * model here), a GPU backend (a CPU build is never asked: its turns were
  * measured too slow for Ask, and its threads cannot be held off the click),
- * the tier not Off, English. The Take and the hold are the caller's
- * (`askTakeGate`, `askTakeNow`).
+ * the tier not Off, English, and the run's record (above) not against it.
+ *
+ * "GPU" is the compile-time backend, so two runtime readings stand in for it:
+ * the worker's own tip routing (`tipsUseModel` false on a stock model means
+ * its measured rephrase median is past the tip budget: CPU in practice), and,
+ * while something sounds (`sounding`: the click, a jam's band, a song), no
+ * check until this run has seen the model answer fast. A CPU generation's
+ * threads cannot be held off the click (`asksUseModel`, clause 5); until a
+ * fast answer is seen, a "vulkan" build may be one.
+ *
+ * The Take and the hold are the caller's (`askTakeGate`, `askTakeNow`).
  */
-export function relevanceMay(caps: RelevanceCaps | null | undefined, tier: BrainTier, english: boolean): boolean {
+export function relevanceMay(caps: RelevanceCaps | null | undefined, tier: BrainTier, english: boolean, sounding: boolean = false): boolean {
   if (!english || tier === "off") return false;
   if (!caps || !caps.modelResident) return false;
   if (residentRole(caps) !== "stock") return false;
-  return caps.backend !== undefined && caps.backend !== "none" && caps.backend !== "cpu";
+  if (caps.backend === undefined || caps.backend === "none" || caps.backend === "cpu") return false;
+  if (checkOff || caps.tipsUseModel === false) return false;
+  if (sounding && !provenFast(caps)) return false;
+  return true;
 }
