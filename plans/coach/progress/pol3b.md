@@ -71,6 +71,14 @@ Not built: L-a's other half (the hold dropped on an L2 cut, or a Stop in the mai
 | L3 + L4: past the cap only benchmarks then Steps go, oldest first; never the first pass, a Level, a Path, or an id this build does not name | `store.ts` `saidMilestonesForDisk` | `store.test.ts` "past the cap, benchmarks then Steps go ..." |
 | L5 (on screen = rendered on Progress), L6 (the upgrade says a fresh milestone once more) | notes only | - |
 
+## Gates
+
+- RTX at 6c044115 (coach merged, with inst2, lb2 and c3cd; one conflict in `store.ts`, both sides kept): tsc, vitest
+  (53,105 passed, 10 skipped), build all PASS.
+- RTX layout at b0f84e42 (the same code but the L2 fix): two shards of `session coach-session coach-loop my-exercises
+  ask-make jam-finisher today-line short-window tool-coach`, 158 + 155 passed. Also d0528b87 (before lb2): all PASS.
+- `smooth.spec.ts --workers=2` on the DGX (coach-pol3b-smooth, at d0528b87): 18 passed.
+
 For the owner (L6): the first build with the stored list says a milestone shown by the memory-only build once more
 if it is still fresh. And L2's new id: a benchmark said under the old id (this build only, never shipped) can be said
 once more within its seven days.
