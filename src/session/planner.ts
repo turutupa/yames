@@ -71,7 +71,6 @@ import {
 import type { PlayerProgress } from "./progress";
 import { pickVariantSeed, warmupsOf } from "./variants";
 import {
-  PARK_DAYS,
   benchmarkDue,
   dueReviews,
   finisherPick,
@@ -79,8 +78,10 @@ import {
   isParked,
   lastPlayedAt,
   othersByLastPlayed,
+  parkedUntil,
   pickFocus,
   placementPicks,
+  restDaysLeft,
   sessionCount,
   yourTurnPicks,
 } from "./rotation";
@@ -1236,9 +1237,12 @@ function planFromPaths(input: PlannerInput): SessionPlan {
   const headContext = (path: PathDoc, lead: boolean): Reason => {
     const parked = work.get(path.id)?.parkedHead;
     if (parked) {
+      const restLeft = restDaysLeft(parkedUntil(progress, path.id, parked.exercise) ?? now, now);
       return {
         code: "parked",
-        values: { path: path.title, exercise: parked.exercise.title, days: PARK_DAYS },
+        // The same count as the recap's "rests for N days" (`restDaysLeft`):
+        // calendar days until it is back; `count` picks the plural form.
+        values: { path: path.title, exercise: parked.exercise.title, days: restLeft, count: restLeft },
       };
     }
     if (lead) {
