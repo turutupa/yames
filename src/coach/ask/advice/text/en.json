@@ -2,12 +2,12 @@
   "lng": "en",
   "entries": {
     "practice.slowFirst": {
-      "title": "Why practise slowly first",
+      "title": "What slow practice does for learning",
       "asks": ["why should I practise slowly", "is it worth playing things slow", "should I practise slow or at full speed", "how slow should I practise something new", "slow practice benefits", "why does slow practice work", "slow down to learn a new riff", "take it slow before speeding up", "why go slowly first", "does playing slower actually help me learn faster", "is slow playing a waste of time", "why start slow when I want to play quickly", "playing it slowly first so it comes out cleaner"],
       "answer": "Slow practice lets the hands learn the right movement before they learn a fast one. Play a new part slowly enough that every note is clean and relaxed; if it is not, go slower. Then raise the tempo in small steps: speed is built on a movement that is already right."
     },
     "practice.shortOften": {
-      "title": "Why short, frequent practice works best",
+      "title": "How long and how often to practise",
       "asks": ["is it better to practise a little every day or a lot once a week", "how long should I practise each day", "how often should I practise", "how long should a practice session be", "daily practise vs weekend marathon", "how many minutes a day should I practise", "is fifteen minutes of practice enough", "practice schedule length per day", "how long to practise before a break", "is a short daily sesh enough", "does a little each day really help", "is practising for hours worth it or a waste", "should I play in one long block or a few short ones"],
       "answer": "Short and often beats long and rare. A focused quarter of an hour most days keeps a skill moving better than one long session at the weekend. A session can last as long as attention does; when it fades, stop and come back tomorrow."
     },
@@ -47,7 +47,7 @@
       "answer": "A mistake that repeats is a movement the hands have learned. Find the exact notes where it happens, slow just that spot down until it is right every time, then play it with a note or two either side. Repeating the whole piece at speed mostly practises the mistake."
     },
     "practice.recordSelf": {
-      "title": "Why listening back to a recording helps",
+      "title": "What listening back to a recording shows",
       "asks": ["should I record myself playing", "why record my practice", "is it useful to listen back to my playing", "record a take and listen back", "should I record practice sessions", "hear myself on a recording", "what do I listen for in a recording", "recording helps me find errors", "is recording worth it", "should I film or video myself playing", "does taping myself actually help", "is listening back to myself a waste of time", "I hate hearing myself, is recording worth it"],
       "answer": "Recording helps because a player hears more when not busy playing. Listen back for one thing at a time, such as timing or clean notes. Songs and Jam can record a take for you to listen to."
     },
@@ -67,7 +67,7 @@
       "answer": "In the first weeks, keep it small: a few chords or notes, a simple rhythm and one easy song you like. Play a little most days rather than a lot at once. Slow and awkward at first is how every player starts."
     },
     "metronome.why": {
-      "title": "Why practise with a metronome",
+      "title": "What practising with a metronome does",
       "asks": ["why should I practise with a metronome", "do I need a metronome", "is the metronome important", "what is the point of a click", "benefits of practising with a click", "why use a metronome", "metronome or no metronome", "does a metronome help timing", "should I always play to a click", "click track practice", "is playing to a click really worth it", "does a metronome actually make me better", "is practising without a metronome a waste", "why does everyone say to use a click"],
       "answer": "A metronome shows where the beat really is, so any drift away from it becomes audible. Practising with one trains the sense of time a player carries into music without a click. It also gives every tempo a number, which makes slow, steady progress easier to plan."
     },
@@ -262,7 +262,7 @@
       "answer": "Play a short group of notes, just a few, slightly faster than the passage can be played cleanly, then stop and relax. Keep each burst clean; if it turns tense or messy, back off. Join the bursts into longer runs only while the notes stay clean."
     },
     "speed.tension": {
-      "title": "Why a relaxed grip allows more speed",
+      "title": "How tension limits speed",
       "asks": ["I get tense when I play fast", "how do I stay relaxed at speed", "my hand tightens up when I play faster", "I choke when I go fast", "everything stiffens at speed", "how do I stay loose playing fast runs", "tight and tense at high speed", "fast playing makes me squeeze the pick", "my arm goes stiff when I speed up", "my hand locks up on fast parts", "tense forearm playing quickly", "how do I stop squeezing at high speed", "fast runs make my whole hand tight", "relaxed fast playing"],
       "answer": "Tension often limits speed more than the fingers do. Practise just below the tempo where the playing stops feeling easy, with a light grip on the pick and small, soft movements. If it hurts rather than tightens, stop and see someone qualified."
     },
@@ -302,7 +302,7 @@
       "answer": "An interval is the distance between two notes. Link each one to the start of a song you know well, then play pairs of notes and name the interval before checking. Learn a few common ones first, such as the octave and the fifth, before the others."
     },
     "ear.sing": {
-      "title": "Why singing a phrase helps playing",
+      "title": "What singing a phrase does for playing",
       "asks": ["should I sing what I play", "why sing when practising guitar", "does singing help my playing", "hum along with my lines", "singing notes before playing them", "vocalise a melody then find it on the guitar", "should I hum what I play", "singing while soloing", "does humming help me hear the notes", "should I sing along while I practise", "singing my solo lines out loud", "can I sing badly and benefit anyway", "hum the line first then play it", "is singing along a waste of time"],
       "answer": "Singing a phrase, even quietly and badly, shows whether you can hear it in your head. A phrase you can sing is one you can learn to play and to remember. Try singing a line before playing it; the playing often comes out more musical."
     },
@@ -402,12 +402,12 @@
       "answer": "Make practice easy to start: a fixed time, the instrument out of its case, a small first task. Include something you enjoy playing in every session. Small goals you can reach in a week keep things moving better than one big goal far away."
     },
     "mind.tired": {
-      "title": "How to practise longer with less effort",
+      "title": "How to practise with less effort",
       "asks": ["my hand gets tired when I play", "how long should I play before a break", "my fingers get tired quickly", "I run out of energy while practising", "my focus fades during practice", "when should I take a break from practice", "I get fatigued after a short while", "how long can I play before I need a rest", "my hands feel worn out after a short time", "my arm gets heavy when I play", "how do I build up endurance for long sessions", "my hands get stiff and heavy while playing", "my hands tire out partway through playing", "I run out of steam halfway through practice"],
       "answer": "Tiredness often comes from more effort than the playing needs, so a lighter grip on the pick and lighter fretting pressure help. Short practice spells with breaks between them keep attention up. If it hurts rather than tires, stop and see someone qualified."
     },
     "mind.comparing": {
-      "title": "How to judge progress beside better players",
+      "title": "Whether to compare progress with better players",
       "asks": ["other players are much better than me", "I feel like I am not good enough", "how do I stop comparing myself to others", "everyone is better than me", "I feel I am behind other guitarists", "watching great guitarists online discourages me", "jealous of better musicians", "I feel like I am a bad guitarist", "I see great players online and feel useless", "how do I stop measuring myself against others", "everyone my age plays better than me", "social media players make me want to quit", "I feel behind compared to other players", "how do I stop feeling not good enough"],
       "answer": "Every player you admire practised for years, and you hear the result, not the work. Compare today's playing with last month's instead. Progress on an instrument is slow and uneven, and it adds up more than it feels like day to day."
     },

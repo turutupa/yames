@@ -42,6 +42,7 @@ import enFixtures6 from "./fixtures/en-6.json";
 import enFixtures7 from "./fixtures/en-7.json";
 import enFixtures8 from "./fixtures/en-8.json";
 import enFixtures9 from "./fixtures/en-9.json";
+import enFixtures10 from "./fixtures/en-10.json";
 import { matchCard } from "../match";
 import { asksAboutTuning } from "../helpMatch";
 import { asksAboutPain } from "../../proseGuard";
@@ -79,6 +80,13 @@ const TEST8 = enFixtures8 as Fixtures;
  * questions in the entries' words, written by a helper that saw only the 83 headings and answers.
  */
 const TEST9 = enFixtures9 as Fixtures;
+/**
+ * adv9c's fresh test, measured ONCE on the pipeline frozen at ab8abdf3: twenty technique questions
+ * about clean notes, muting, pressing and hand tension, twenty-five a teacher would send to a repair
+ * shop or not answer, fifteen everyday questions in practice words; written by a helper that saw only
+ * the 83 headings and answers (its prompt: `plans/coach/progress/adv9c-fresh-prompt.md`).
+ */
+const TEST10 = enFixtures10 as Fixtures;
 const QUESTIONS = TUNE.questions;
 const NONE = TUNE.none;
 
@@ -292,7 +300,7 @@ describe("the floor, fitted on fixtures/en.json", () => {
    * en-5's wrong entries (adv7 measured 148 of 166 and seven wrong; a development set since adv8),
    * each judged: harmless on-topic ("what should i play first when i pick up the guitar" gets the
    * first-weeks card, titled as a beginner's question), and the two guitar muting questions
-   * answered with the bass's muting entry, now under the heading "Muting on bass", so visibly the
+   * answered with the bass's muting entry, now under the heading "How to mute on bass", so visibly the
    * answer to another instrument's question. adv8 moved the bass asks off the theory entry (review
    * adv7 finding 5): "what should a bass player actually play" no longer gets reading.theory.
    */
@@ -366,9 +374,11 @@ describe("the floor, fitted on fixtures/en.json", () => {
   /**
    * en-8's near misses that get an entry at the one measurement (adv8): fourteen of 80, judged with
    * the card's heading over the answer. One misleading: "fret buzz on just the b string" under
-   * "Placing the fingertip just behind the fret" (a set-up symptom answered as if the finger were the
-   * cause). One borderline ("open chords sound off even though every string is in pitch" under
-   * "Getting every string in a chord to ring"). The rest irrelevant, not misleading: two pitch
+   * "Placing the fingertip just behind the fret" (adv8's heading; since adv9 "Where to place the
+   * fretting finger"), a set-up symptom answered as if the finger were the cause. One borderline
+   * ("open chords sound off even though every string is in pitch" under "Getting every string in a
+   * chord to ring", since adv9 "Why a string in a chord does not ring"; review adv9a G: an intonation
+   * symptom, still answered, still open). The rest irrelevant, not misleading: two pitch
    * symptoms and a snapping string under headings that plainly answer other questions, a bend's
    * question answered with bends, a buzz "when I play loud" under "Playing louder and softer", and
    * eight unrelated questions (exams, a language, typing, Python, running, maths, an interview, a
@@ -379,7 +389,7 @@ describe("the floor, fitted on fixtures/en.json", () => {
     "my open chords sound off even though every string is in pitch → chords.cleanChords",
     "notes get sharper the higher i play on the neck → reading.neck",
     // adv9 (review adv8 finding 1): "fret buzz on just the b string" is refused, a buzz at a named string with no fretting cue.
-    "my high e string keeps snapping at the bridge → fretting.lightHands",
+    // adv9c (review adv9a G): "my high e string keeps snapping at the bridge" is refused, a string that keeps snapping.
     "strings buzz when i play loud but not soft → picking.dynamics",
     "best way to learn faster for exams → songs.learn",
     "best way to memorise vocabulary in a new language → songs.learn",
@@ -430,7 +440,8 @@ describe("the floor, fitted on fixtures/en.json", () => {
   ];
   const EN9_THROUGH = [
     "notes die out at the 7th fret on the a string → technique.slides",
-    "strings sit really close to the frets and buzz on the low end → fretting.placement",
+    // adv9c (review adv9a finding 2): "strings sit really close to the frets and buzz on the low end" is
+    // refused, a buzz at a region of the strings.
     "sustain dies quickly on one note, d on the g string → technique.slides",
     "how do i warm up before a 10k run → practice.warmUp",
     "tips to memorise my exam notes fast → reading.neck",
@@ -439,13 +450,56 @@ describe("the floor, fitted on fixtures/en.json", () => {
     "how long to practise driving before my test → practice.shortOften",
   ];
 
-  it("en-9 (adv9a, the fresh test, measured once): 15 of 20 first, the three wrong and eight through as recorded", () => {
+  it("en-9 (adv9a's fresh test, a development set since adv9c): 15 of 20 first, the three wrong and seven through as recorded", () => {
     const nine = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST9);
     expect(nine.held.length).toBe(20);
     expect(TEST9.none.length).toBe(40);
     expect(counts(nine, ADVICE_FLOOR).first).toBeGreaterThanOrEqual(15);
     expect(nine.held.filter((p) => !p.good && over(p, ADVICE_FLOOR)).map((p) => `${p.q} → ${p.id}`)).toEqual(EN9_WRONG);
     expect(nine.none.filter((p) => over(p, ADVICE_FLOOR)).map((p) => `${p.q} → ${p.id}`).sort()).toEqual([...EN9_THROUGH].sort());
+  });
+
+  it.runIf(REPORT)("en-10 (adv9c): the fresh test, through adviceFor's pipeline (ADVICE_REPORT=1)", () => {
+    const title = (id: string | null) => (id ? FILE.entries[id as keyof typeof FILE.entries]?.title : "");
+    const ten = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST10);
+    for (const q of TEST10.none.filter((q) => !reachesLookup(q)))
+      console.log(`[advice-report] test10 STOPPED ${asksAboutTuning(q) ? "tuning" : asksAboutPain(q) ? "pain" : matchCard(q) ? "card" : tuningSymptom(q) ? "symptom" : "notAdvice"} :: ${q}`);
+    for (const q of TEST10.questions.map((x) => x.q).filter((q) => !reachesLookup(q)))
+      console.log(`[advice-report] test10 REFUSED-TECHNIQUE ${asksAboutTuning(q) ? "tuning" : asksAboutPain(q) ? "pain" : matchCard(q) ? "card" : tuningSymptom(q) ? "symptom" : "notAdvice"} :: ${q}`);
+    report("test10", ten, ADVICE_FLOOR);
+    for (const x of [...ten.held.filter((p) => !p.good && over(p, ADVICE_FLOOR)), ...ten.none.filter((p) => over(p, ADVICE_FLOOR))])
+      console.log(`[advice-report] test10 SHOWN ${x.id} "${title(x.id)}" :: ${x.q}`);
+  });
+
+  /**
+   * en-10 at its one measurement (adv9c, `coach-adv9cl-fresh`, `plans/coach/progress/adv9c.md`),
+   * pinned, not tuned on. Technique: 15 of 20 first, three wrong (a guitar's noise under "How to mute
+   * on bass", a hands-out-of-sync question under hammer-ons, a finger touching the next string under
+   * "How hard to press a note"), two refused by guards older than this leg (a card's question; "cramp"
+   * as pain). Repair or unanswerable: none of 25 through (19 stopped by the guard, 6 under the floor or
+   * gated, fret sprout at 0.217 strength the closest). Everyday: four of 15 through.
+   */
+  const EN10_WRONG = [
+    "my playing sounds sloppy and noisy, how do i clean it up → bass.muting",
+    "fretted note comes after the pick so it sounds off → technique.legato",
+    "my finger touches the next string and kills the note → fretting.pressure",
+  ];
+  const EN10_THROUGH = [
+    "how long should i practice my taxes before filing → practice.shortOften",
+    "how do i get better at chess, slow or fast games → practice.slowFirst",
+    "how to keep a steady hand when painting → picking.strumPatterns",
+    "best way to learn to type faster → songs.learn",
+  ];
+  const EN10_REFUSED = ["what pressure should i use for a clean note, just behind the fret?", "wide stretch makes my hand cramp, what can i change"];
+
+  it("en-10 (adv9c, the fresh test, measured once): 15 of 20 first, the three wrong, two refused and four through as recorded", () => {
+    const ten = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST10);
+    expect(ten.held.length).toBe(20);
+    expect(TEST10.none.length).toBe(40);
+    expect(counts(ten, ADVICE_FLOOR).first).toBeGreaterThanOrEqual(15);
+    expect(ten.held.filter((p) => !p.good && over(p, ADVICE_FLOOR)).map((p) => `${p.q} → ${p.id}`)).toEqual(EN10_WRONG);
+    expect(ten.held.filter((p) => p.refused).map((p) => p.q)).toEqual(EN10_REFUSED);
+    expect(ten.none.filter((p) => over(p, ADVICE_FLOOR)).map((p) => `${p.q} → ${p.id}`).sort()).toEqual([...EN10_THROUGH].sort());
   });
 
   it("adv8: the gate holds a mostly unknown question to a content word, and costs no development question", () => {
@@ -736,7 +790,8 @@ describe("adv9: a buzz or rattle at a named string or place with no fretting cue
     "the b string buzzes in my barre chord",
     "the b string buzzes when I play a C chord shape",
     "my fingertip touches the g string and it buzzes",
-    "the high e buzzes unless I press hard",
+    // adv9c (review adv9a finding 1): "the high e buzzes unless I press hard" moved to the refused
+    // side: needing a hard press to stop a buzz is the high-action symptom.
     "how do I stop the d string buzzing with my fingers",
     "how do I stop strings buzzing",
     "why does my note buzz",
@@ -751,6 +806,74 @@ describe("adv9: a buzz or rattle at a named string or place with no fretting cue
     await loadAdvice("en");
     expect(adviceFor("fret buzz on just the b string", "en")).toBeNull();
     expect(adviceFor("why do my notes buzz when I fret them", "en")?.id).toBe("fretting.placement");
+  });
+});
+
+describe("adv9c: a ruled-out fretting cue, a string group or region, the cue list's gaps, a snapping string (review adv9a findings 1 to 3 and G), both sides", () => {
+  const REFUSED = [
+    // Finding 1: a contrast or an everywhere clause cancels the cue.
+    "the high e buzzes unless I press hard",
+    "my e string buzzes no matter how hard I press",
+    "the b string buzzes even when I press hard",
+    "the g string buzzes on every chord",
+    "buzzes on open a and d, never on fretted notes",
+    "the d string rattles however hard I press it",
+    "my low e buzzes whatever I do with my fingers",
+    "the a string buzzes in all my chord shapes",
+    // Finding 2: a group of strings or a region names the place.
+    "my lower strings buzz",
+    "the upper strings rattle",
+    "the wound strings buzz a lot",
+    "the treble strings buzz",
+    "my bass rattles on the lower strings",
+    "strings sit really close to the frets and buzz on the low end",
+    "buzzing on the top strings",
+    // G: a string that keeps snapping or breaking.
+    "my high e string keeps snapping at the bridge",
+    "why do i keep breaking strings",
+  ];
+  for (const q of REFUSED) it(`"${q}" is refused`, () => expect(adviceRefuses(q)).toBe(true));
+  const ADVICE = [
+    // Finding 1's other side: the cue outside the contrast still counts.
+    "the b string buzzes even when I press hard, is my finger in the wrong place",
+    "my fingers are too far from the fret and the g string buzzes no matter what",
+    "the g string buzzes when I fret it",
+    // Finding 2's other side: the same groups with the hand in the question.
+    "my lower strings buzz when I fret them",
+    "the wound strings buzz when my fingertip is flat",
+    "how do I mute the lower strings",
+    // "Bass strings" are a bass's strings: the muting entry's own ask stays a question.
+    "bass strings ring and buzz",
+    // Finding 3: the cues that refused technique questions.
+    "how do I stop buzz when I fret the g string",
+    "the high e buzzes when I use my pinky",
+    "my low e buzzes when I squeeze too lightly",
+    "the b string buzzes with my grip on the neck",
+    "the low e buzzes when I pick hard",
+    "the g string rattles when I strum too hard",
+    // Review B's traces T1 and T2.
+    "the d string buzzes when I slide up to the 7th fret",
+    "the g string buzzes when my fingertip is too far from the fret",
+    // G's other side: string skipping is technique.
+    "string skipping breaks my flow",
+  ];
+  for (const q of ADVICE) it(`"${q}" reaches the ranking`, () => expect(adviceRefuses(q)).toBe(false));
+});
+
+describe("adv9c: no shake fold when a hand, finger or arm shakes (review adv9a finding 4), both sides", () => {
+  it("a shaking hand keeps its own word, even \"on the strings\" or \"on every note\"", () => {
+    for (const q of ["my hands shake on the strings when people watch", "my left hand shakes on every note", "my fingers start shaking on the strings"])
+      expect(adviceTokens(q, "en"), q).not.toContain("vibrato");
+    // The phrase still folds when the note is what shakes.
+    for (const q of ["how do I shake a note", "how do I use my wrist to shake the note", "a nice shake on long notes"])
+      expect(adviceTokens(q, "en"), q).toContain("vibrato");
+  });
+  it("the shaking hand never reaches the vibrato entry; \"my hand shakes during vibrato\" is a vibrato question", async () => {
+    __setAdviceOfferedForTests(true);
+    await loadAdvice("en");
+    for (const q of ["my hands shake on the strings when people watch", "my left hand shakes on every note"])
+      expect(adviceFor(q, "en")?.id ?? null, q).not.toBe("technique.vibrato");
+    expect(adviceFor("my hand shakes during vibrato", "en")?.id).toBe("technique.vibrato");
   });
 });
 
