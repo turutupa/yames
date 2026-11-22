@@ -1,7 +1,8 @@
 """Leg 6 summary row per run (check verdict, dead chord tones, the dead G3 activation, GuitarSet 05):
 `python3 tools/ml/scripts/leg6_summary.py BP <run> ...` (dirs under .detect-bench/: <run>-final, gs05-<run>-final)."""
-import json,sys,pathlib,re
-B=pathlib.Path.home()/'projects/yames-mvp-ml/.detect-bench'; M=pathlib.Path.home()/'projects/.models/yames-ml'
+import json,sys,pathlib,re,os
+P=pathlib.Path(os.environ.get('YAMES_PROJECTS', pathlib.Path.home()/'projects'))
+B=P/'yames-mvp-ml/.detect-bench'; M=P/'.models/yames-ml'
 def met(d,k):
     m=json.load(open(B/d/'results.json')); m=m.get('metrics',m); return m[k]['value'] if k in m else None
 print("| run | check worse | dead heard /14 | dead G3 act (max over chains) | bench chord tones confirmed | GS05 chord declined | GS05 chord confirmed | GS05 wrong counted right |")

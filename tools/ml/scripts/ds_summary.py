@@ -1,8 +1,8 @@
 """The dead-string suite, one row per model (`detect-bench run --suite dead-strings`, MEASURE.md):
 `python3 tools/ml/scripts/ds_summary.py BP=ds-bp n1i-s2=ds-n1i-s2 ...` (dirs under .detect-bench/)."""
-import json, pathlib, sys
+import json, os, pathlib, sys
 
-B = pathlib.Path.home() / 'projects/yames-mvp-ml/.detect-bench'
+B = pathlib.Path(os.environ.get('YAMES_PROJECTS', pathlib.Path.home() / 'projects')) / 'yames-mvp-ml/.detect-bench'
 
 
 def row(label, d):

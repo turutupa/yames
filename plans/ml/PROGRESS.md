@@ -602,6 +602,125 @@ notes a chain, one of them the edge case, so `dead|all|chord_tone` moves 7
 points a chain per verdict. More dead-string Takes in the bench would make
 the cell a measurement rather than one onset.
 
+### Leg 7 (2026-11-21): arch c seeds, the dead-string suite, the octave-onset rule (card #138)
+
+Relay brief: n1i-s2 is not promoted; make the case robust first (more seeds,
+arch c with n1i's settings, wider dead-tone evidence, a verifier-rule
+prototype). The first leg-7 agent ran out of budget at 19:07; this section
+was written by the resumed session from its commits and runner outputs
+(`/tmp/ml7-*.out`, runner `/tmp/ml7-runner.sh`, jobs `/tmp/ml7-jobs.txt`).
+
+**1. Arch c with n1i's settings (n1k; four seeds queued).** Args: n1i's mix
+and octave weights (`--octave-sets synth-v1,synth-oct-v1`), `--arch c` (the
+attack features), from n1b-clean, 8,000 steps (`config.json` n1k, -s2, -s3,
+-s4). Gates as for n1i: detect:check 0 worse, dead chord tone 0 of 14,
+GuitarSet 05 chord tones wrongly declined <= 3.9%, Five guitar >= BP (only
+measured for a run that passes the first three).
+
+| run | seed | check worse | dead heard /14 | dead G3 act | bench chord tones confirmed | GS05 chord declined | GS05 chord confirmed | GS05 wrong counted right | passes |
+|---|---|---|---|---|---|---|---|---|---|
+| BP | - | 0 (baseline) | 0 | 0.25 | 56.5 | 3.9 | 82.7 | 1.0 | - |
+| n1i-s2 | 20261120 | 0 | 0 | 0.94 | 92.9 | 3.6 | 88.8 | 0.4 | fast-bench gates yes |
+| n1k | default | 2 (laptop_noisy left-out caught 82.2 -> 78.2, pooled and sweep) + dead 1/14 | 1 | 0.96 | 92.3 | 3.7 | 88.6 | 0.4 | no |
+| n1k-s2 | 20261120 | 1 (laptop_noisy left-out caught 82.2 -> 79.2) | 0 | 0.96 | 92.3 | 3.7 | 88.6 | 0.4 | no |
+| n1k-s3 | 20261121 | training (runner) | | | | | | | |
+| n1k-s4 | 20261122 | queued (runner) | | | | | | | |
+
+Seeds passed: **n1i settings (arch b) 3 of 4** on the fast-bench gates;
+**n1k (arch c) 0 of 2 so far**. The attack features do not move the dead G3
+(activation 0.96, the highest yet) and bring back the laptop_noisy left-out
+miss that n1i-s2 avoided. On the dead-string suite n1k is like the rest
+(below).
+
+**2. The dead-string suite (wider dead-tone evidence; commit 3147c4db).**
+`detect-bench run --suite dead-strings` (MEASURE.md, "The dead-string
+suite"): three chord progressions rendered with the same synth `dead`
+technique as the fast bench's dead string, one inner string of every strum
+struck dead, good and dead_string styles through all 7 chains: 42 Takes, 210
+dead strings (154 an octave of another string in the shape, 56 not), and
+the same shapes played clean. Own kinds (`chord_tone_octave`,
+`chord_tone_plain`, `chord_tone_any`) and own baseline
+(`baselines/dead-strings.json`, BP), so no fast or full bench cell or
+baseline moved (BP fast bench byte-identical, 0 worse / 0 better over 1,653).
+Table: `tools/ml/scripts/ds_summary.py` (n1f, n1i, n1i-s2, n1j-c read from the
+rule-off runs of the octave-onset matrix, `ds-octoff-<run>`, which are the
+mvp-ml verifier).
+
+| model | dead octave string heard /154 | dead plain string heard /56 | dead called not sounded % | clean octave tone confirmed % | clean octave tone declined % | clean plain tone confirmed % | clean plain tone declined % |
+|---|---|---|---|---|---|---|---|
+| BP | **12 (7.8%)** | **0** | 61.4 | 57.0 | 13.2 | 77.4 | 3.8 |
+| n1f | 95 (61.7%) | 16 | 18.1 | 89.0 | 3.5 | 99.0 | 0.0 |
+| n1i | 95 (61.7%) | 16 | 18.6 | 88.7 | 3.5 | 99.0 | 0.0 |
+| **n1i-s2** | **102 (66.2%)** | 17 | 16.7 | 89.6 | 3.1 | 99.0 | 0.0 |
+| n1i-s3 | 94 (61.0%) | 15 | 19.5 | 88.8 | 3.1 | 99.0 | 0.0 |
+| n1i-s4 | 96 (62.3%) | 16 | 19.5 | 89.1 | 3.2 | 99.0 | 0.0 |
+| n1j-c | 70 (45.5%) | 14 | 25.7 | 87.5 | 2.7 | 99.0 | 0.0 |
+| n1j-c-s2 | 70 (45.5%) | 15 | 24.8 | 87.4 | 3.0 | 99.0 | 0.0 |
+| n1i-j | 89 (57.8%) | 15 | 22.4 | 86.5 | 5.2 | 99.0 | 0.0 |
+| n1i-k | 90 (58.4%) | 15 | 21.9 | 85.4 | 5.7 | 99.0 | 0.0 |
+| n1k | 97 (63.0%) | 16 | 19.0 | 89.3 | 3.5 | 99.0 | 0.0 |
+
+Every N1 run fails the suite's check against BP (19 or 20 cells worse, every
+chain). It is not one progression: per progression
+(`tools/ml/scripts/ds_by_prog.py`), n1i-s2 counts 43/56, 27/56 and 32/42 dead
+octave strings heard (BP 3, 1, 8), and the two progressions where the dead
+string is struck from silence leak as much as the one where it cuts its own
+ring. Median verifier activation on the dead strings: BP 0.17, n1i-s2 0.52.
+So the fast bench's "0 of 14" for n1i-s2 / n1f was one onset on the edge,
+as leg 6 suspected: over 210 dead strings the N1 models count about 2 in 3
+dead octave strings and 1 in 3 other dead strings as played. The models
+that saw the `gaps` drills (n1j-c, -s2) are the least bad (45%). The same
+models confirm far more clean chord tones (octave 57 -> 89%, plain 77 ->
+99%): N1 hears more of everything, played or not. Caveat: these are
+synthetic dead strings (one rendering of a dead strike); real labelled
+dead-string chords (owner corpus, card #85) remain the measurement that
+counts, but nothing here suggests the real ones would be easier.
+
+**3. The octave-onset verifier rule (prototype; branch
+`mvp-ml-octave-onset`, worktree `~/projects/yames-mvp-ml-oct`, commits
+b7ac5260, 2bd413f5).** "A chord tone an octave from another sounding written
+tone of its chord counts as heard only with its own onset", behind
+`YAMES_VERIFY_OCTAVE_ONSET=<t>|onset:<t>`, off by default (off: BP fast 0/0,
+GuitarSet 05 identical, suite 0/0). Write-up and the full matrix:
+`plans/ml/results/octave-onset-rule.md` on that branch. With BP it is 0 worse
+only up to 0.25 (a no-op there); at 0.5 it is 3 worse (clean chord tones
+confirmed on phone chains). With N1, the best BP-safe form (`onset:0.25`)
+takes n1i-s2's dead octave strings heard 102 -> 76 of 154 (BP 12) for clean
+octave tones confirmed 89.6 -> 84.6; at 0.5, 102 -> 55 (n1j-c 70 -> 28). It
+cannot touch the plain dead strings and does not fix the fast bench's one G3
+leak for n1i. Recommendation: do not turn it on; it narrows, does not close,
+the gap. Independent review: see "Review" below when it lands.
+
+**Promotion case, leg 7 (plain words for the owner).**
+
+- **Recommendation: do not promote n1i-s2 (or any N1 run). Keep Basic
+  Pitch.** n1i-s2 still passes the four leg-6 gates, but the wider
+  dead-string evidence shows that pass was one note: over 154 dead strings
+  that are an octave of another string in the chord, n1i-s2 counts 102 as
+  played; Basic Pitch counts 12. Over 56 other dead strings: 17 against 0.
+- **What would change for a player with n1i-s2**: correctly played chords
+  get confirmed much more often (bench chord tones 57 -> 93%, GuitarSet player
+  05 82.7 -> 88.8%, about 30 fewer of 10,504 real chord tones wrongly
+  declined), a wrong note is counted right less often (1.0 -> 0.4% on
+  GuitarSet), single-line playing is as good or better (Five guitar). But a
+  muted or dead string inside a chord would get credit about two times in
+  three when the same note rings an octave away on another string (open G, C,
+  E, D shapes, most barre chords), and about one time in three otherwise;
+  Basic Pitch about one time in thirteen and never, respectively. For a
+  coach whose job includes "that string didn't ring", that is the wrong way
+  round.
+- **Seeds**: n1i's settings pass the fast-bench gates on 3 of 4 seeds, 0 of 4
+  on the dead-string suite. Arch c (n1k) with the same settings: 0 of 2
+  seeds so far on the fast-bench gates (s3, s4 running), and the same dead
+  leak on the suite.
+- **Remaining risk if promoted anyway**: false credit for dead strings, as
+  above; and the rule that could guard it, the octave-onset rule, only takes
+  it from 2 in 3 to about 1 in 2 at a safe level.
+- **What would change the answer**: real labelled dead-string chords (card
+  #85) to train and measure on; or a model that the dead-string suite itself
+  gates during development (the `gaps` drills cut the leak from 66% to 45%,
+  the direction to push).
+
 ### T1, the technique classifier: trained and measured (leg 2)
 
 Per onset, 46 ms before to 140 ms after, log mel, a CNN (`train/t1.py`, width
