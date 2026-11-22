@@ -14,7 +14,6 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
    - "Stop rushing the changes" (now refused: "Stop" was taken off the allowed openers)
    - "Avoid dragging behind the beat again." (now refused: "again")
    - "Avoid rushing the changes" (still allowed: harmless advice, or a hint that you rush)
-
    Your choice:
    - **A.** Accept that leftover kind of line for the Studio model only, after a third fresh reader
      tries to break it. Costs: one more reading round, then the Studio model's own words; about one
@@ -40,21 +39,19 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
   "Grade my playing": "Grade me" / "Just play" / "Ask me"). Listen on the tools is off until pressed.
 - For section 5 download **Standard (Qwen3 4B, 2.5 GB, needs 8 GB of RAM)**. Studio (Qwen3 8B,
   5 GB, needs 16 GB) is optional. Ask the coach → the "Coach model: …" button at the foot →
-  "Download". Off needs no download.
-- Standard and Studio run on the GPU when there is one, else on the CPU (slower).
+  "Download". Off needs no download. Both run on the GPU, else on the CPU (slower).
 
 ## Walk-through
 
 ### 1. The wizard
 
 - **NEW tonight** Press "Set me up (about two minutes)" → "What do you play?" with three cards:
-  "Electric Guitar", "Acoustic Guitar", "Bass". **None is checked.**
-- **NEW tonight** Opened with the mouse, no card shows a focus ring. Press Tab → the first card
-  gets the ring, still not checked. Space checks it.
+  "Electric Guitar", "Acoustic Guitar", "Bass" (**NEW**: Bass). **None is checked** (if you have
+  never picked one; a real earlier pick shows checked).
+- **NEW tonight** Opened with the mouse, no card shows a focus ring. Tab → the first card gets
+  the ring, still not checked; Space checks it.
 - **NEW tonight** Press "Next" with nothing checked → it moves on. Nothing on screen calls it a
   choice (it keeps electric guitar as the fallback, not as your pick).
-- **NEW tonight** Run it again after pressing "Bass" → "Bass" is checked when you come back.
-- **NEW** "Bass" is one of the three cards (it was two guitars before).
 - Grading step: "Should Yames listen to your playing and grade it?" Neither answer is chosen;
   "Next" waits for "Yes, grade my playing" or "No, just the click and the visuals".
 - "Practice coach" step: "Off", "Standard model", "Studio model". Off says "No download. The
@@ -62,9 +59,8 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
 
 ### 2. Today
 
-- The small line above "Today": "Your first session" or "Last Session: 3 days ago".
-- Under it, one sentence from your stored Takes, e.g. "Your first Session finds where you start.
-  Nothing to prepare."
+- Above "Today": "Your first session" or "Last Session: 3 days ago". Beside the plan, one sentence
+  from your stored Takes, e.g. "Your first Session finds where you start. Nothing to prepare."
 - With the reminder set (see above): "Your reminder: practice at 7:00 PM."
 - **NEW tonight** Under it: "What do you play?" with "Electric Guitar", "Acoustic Guitar", "Bass"
   and a quieter "Not now".
@@ -80,24 +76,20 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
   your jam, "Finisher · not graded", "… the jam you chose to finish on today."
   At 5 to 15 minutes instead: "…, today's finisher, comes at 20 minutes: choose 20 to play it."
 - **NEW tonight** (if merged: the orchestrator confirms) On that row press "Remove from today" →
-  the row goes; under the plan "Removed Slow blues in A from today's Session. The jam itself is
+  the row goes; under the plan "Removed (your jam) from today's Session. The jam itself is
   kept." with "Undo" for 10 seconds. "Undo" → "Today's finisher is back as it was."
-- The weekly look-back is on Progress, not here (section 9).
 
 ### 3. A Path Step and its Session
 
-- Paths → a Path → "Start · Step 1" (or "Continue · Step N") → the Step page with its Exercises
-  and "Play this".
+- Paths → a Path → "Start · Step 1" (or "Continue · Step N") → the Step page, "Play this".
 - Play a graded Take → the coach's note under it: "Pass mark met" or "Pass mark not met", then
   where it slipped, e.g. "Bar 3 of the tune slipped on 2 of 4 rounds."
 - When the note names a bar: press "Hear bar 3: yours, then the demo" → your bar plays, then the
   demo's ("Yours: bar 3 · Stop", then "Demo: bar 3 · Stop").
-- Below the pass mark the big button is "Go again" at the same tempo. A pass climbs: "Go again,
-  up to 84 BPM".
+- Below the pass mark: "Go again" at the same tempo. A pass climbs: "Go again, up to 84 BPM".
 - Slip at the same place three times at one tempo → "Same place three times. Leave it for today;
   it is usually better tomorrow." and the button becomes "Move on".
-- When a Take named a bar: press "Loop bar 3" → "Loop · not graded", round and round; "Stop the
-  loop" ends it. Then "In the loop, bar 3 of the tune landed on … rounds."
+- When a Take named a bar: press "Loop bar 3" → "Loop · not graded"; "Stop the loop" ends it.
 - **NEW** (if merged: the orchestrator confirms) The loop now works on an exercise you made
   yourself (My exercises), not only on a Path's.
 - The words are always "pass mark", never "bar" for the target.
@@ -107,9 +99,9 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
 
 - Press "Ask the coach" (bottom of the left rail) → "What do you want to know?" and up to four
   buttons for this screen. During a Take it says "Ask opens after this Take".
-- On the Metronome press "Slower" → it changes at once: "Tempo 120 → … BPM" with "Undo" (10 s).
-- Type "slower" instead → an offer, not a change: "Slower: 120 → … BPM" with "Set the tempo" and
-  "Not now". "Not now" → "Not now: nothing was changed."
+- Ask on the Metronome: press the button "Slower" → it changes at once: "Tempo 120 → … BPM"
+  with "Undo" (10 s). Type "slower" instead → an offer: "Slower: 120 → … BPM" with "Set the
+  tempo" and "Not now". "Not now" → "Not now: nothing was changed."
 - Type "open paths" → Paths opens; "Opened Paths" with "Back to Today".
 - In a Session between Takes type "loop bars 3 to 4" → "Loop bars 3 to 4 at … BPM, until you stop
   it" with "Loop it".
@@ -117,7 +109,7 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
   read this off your own Takes."
 - Type "what is a loop?" → "A loop plays a bar or two of the Exercise round and round, slowly,
   until you stop it. Nothing in a loop is graded or kept."
-- **NEW** Type "no grading please" → "That one is yours. The coach never changes whether you're
+- Type "no grading please" → "That one is yours. The coach never changes whether you're
   graded. It's in Settings, and the session bar asks when you start." and "Show me in Settings".
 - **NEW** Type "play some music" → no exercise starts: "Nothing in your Takes, your Paths or the
   app's help answers that."
@@ -133,33 +125,96 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
   "Downloading", then "Checking the download". Choose it → "Loading…" (or "Loads when the app is
   idle, never during a Take"), then "Loaded and ready".
 - **What a model changes in Ask today: almost nothing.** Typed lines go through the same rules,
-  cards and help as on Off. The box's hint becomes "Ask about this screen, your Takes or your
-  Paths".
+  cards and help as on Off; the box's hint becomes "Ask about this screen, your Takes or your Paths".
 - **NEW** A line the app does not know, e.g. "how do I get better at alternate picking?" → "I have
-  no ready answer for that from your Takes or your Paths." No advice in the model's words.
-- **NEW** While the model is still loading → "The model is still getting ready. Ask again in a
-  moment."
+  no ready answer for that from your Takes or your Paths." The old free chat with the model is
+  gone; no advice in the model's words.
+- While it is still loading → "The model is still getting ready. Ask again in a moment."
 - Where the model does write: the note after a Take and the summary after a Session may be in
   its own words (and, in English, tips while you play).
 
 ### 6. Listen on the tools (Metronome, Setlist, Drill, Jam)
 
+- Tools → Metronome → press "Listen" in the bar at the bottom → it reads "Listening"; a coach
+  line appears under the stage.
+- While the app has matched only a few of your notes, a tip may say "Only a few of your
+  notes have matched the click so far. Keep playing." (it no longer blames noise, the microphone
+  or the pedal). It comes once per run and only after half a minute of poor matching.
+- Turn "Listen" off → "Session score … · …" and "Open Tool runs in Progress".
+
 ### 7. Songs
+
+- Songs has no Listen switch. Play a passage with your input on and stop → "How that went",
+  with "Go again". Nothing from the coach while a song plays.
 
 ### 8. Jam
 
+- **NEW** Open a saved jam, band stopped → "Make this my finisher" at the end of the coach row.
+  Press it → "(your jam) is today's finisher: the last part of your Session, not graded."
+  with "Undo" (10 s). Then the row shows "Today's finisher".
+- **NEW** At under 20 minutes on Today the receipt says so: "… Today is 10 minutes, and a
+  finisher comes at 20: choose 20 minutes to play it."
+- Stop line: with "Hear what I play" on, input on, the timeline's "Chord names" **off**, play 20 s
+  of chords and stop → "The chords the app heard most in your playing: … The chart has …."
+
 ### 9. Progress
+
+- Progress (left rail) → "Everything here was measured from your playing: notes heard, timing
+  evenness, clean tempo."
+- **NEW** The weekly look-back card "Your week · … to …" shows **once** per week, then never
+  again. It only exists for last calendar week if you played 3 or more Sessions in it.
+- A milestone ("A milestone, from the coach") is said once, and stays said after a restart.
+- "Hide" on a card → "Hidden for seven days. Settings → Coach → Suggestions turns these off."
+- After a graded Take answer "Was this grade fair?" with "No" → "Thanks: kept as not fair. Tap Yes
+  to change it." That Take is left out of clean tempo.
 
 ### 10. The Notebook
 
+- Ask the coach → tab "Notebook" → "What I've noticed" and "What you're working toward".
+- With fewer than five Takes: "I need five Takes before I say anything here. Takes so far: …"
+- "Add a goal" → "What are you working toward?" with "A song", "A tempo", … and "Save".
+- A noticed line → "Leave out" → "Left out for 30 days. Every Take is kept." and "Undo".
+
 ### 11. Settings → Coach
+
+- Settings → "Practice Coach". "Suggestions": "On" / "Only when I ask".
+- "Practice reminder": "Off" / "On"; On shows the time and seven day buttons.
+- **NEW tonight** With the reminder On and no instrument ever picked: "What do you play?" with
+  "Electric Guitar", "Acoustic Guitar", "Bass", and **no "Not now"** here. A press → the same
+  receipt as on Today, with "Undo".
+- "Coach model": "Off" / "Standard" / "Studio"; one not on disk opens "Download AI Model".
+- Once downloaded: "Standard · Qwen3 4B · 2.5 GB" with its own "Remove"; "Remove models and
+  voices" removes all. A line says how it is used, e.g. "Tips, reports and chat all use the AI".
 
 ## Built but switched off (so you do not look for it)
 
+- **The router** (a small trained model that would only pick Ask's action). The app can load
+  it, but it is not offered: no row in the selector, no download. No trained one has passed the
+  test yet. <ROUTER NUMBERS>
+- **General advice in a model's words**: off for Standard and Studio (decision 1 above). Ask
+  says "I have no ready answer for that from your Takes or your Paths." instead.
+- **A model choosing Ask's action from free text**: off in every language. Typed lines are read by
+  the app's own rules, with or without a model.
+
 ## Known limits
+
+- Ask's finisher offer has a button reading "Go", not a word that names the action.
+- Typed changes ("slower", "loop bars 3 to 4") are offers with one button; only the chips act
+  at once. Typed commands are read in English only; other languages get the chips and search.
+- "Hear it" works only on Today, Paths and Progress, one at a time, and not while anything plays.
+- If you press Play twice fast while a "Hear it" preview is still loading, a short click can
+  still come through (Metronome, where Play arms a count-in).
+- Jam's stop line is never said with "Chord names" on (the default).
+- "Only when I ask" does not hide the instrument question; in Settings it needs the reminder On.
+- With "Remove from today", that row's minutes sit a little left of the other rows'.
+- Without a usable GPU the model is too slow for tips while you play: Settings then says "Tips:
+  instant templates · Reports and chat: AI".
 
 ## Left on a branch
 
 <FILLED BY THE ORCHESTRATOR>
 
 ## Footnote: running from the bundle instead
+
+`coach` is also in `/tmp/yames-coach-out.bundle` on the DGX: `git clone yames-coach-out.bundle
+yames -b coach`, `npm install`, `npm run tauri dev` (picks the model feature itself; uses your real settings).
