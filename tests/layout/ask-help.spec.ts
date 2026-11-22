@@ -135,6 +135,66 @@ test("at 1440, Ember: 'What is this screen for?' on the Session's result", async
   await shot(page, "ember-help-result-1440");
 });
 
+/**
+ * The authored general advice (leg adv2), dark in the app: `?advice=1` turns it
+ * on through the harness's own seam (`src/shots/main.tsx`; shots.html is not
+ * part of the app's build). The entries are tried longest answer first, by
+ * their own first question, until one is answered by its entry (help and the
+ * Paths come first, so a few are answered by those): the longest answer that
+ * shows is the one measured.
+ */
+function adviceByLength(): Array<{ ask: string; answer: string }> {
+  const file = join(dirname(fileURLToPath(import.meta.url)), "../../src/coach/ask/advice/text/en.json");
+  const entries = (JSON.parse(readFileSync(file, "utf8")) as { entries: Record<string, { asks: string[]; answer: string }> }).entries;
+  return Object.values(entries)
+    .map((e) => ({ ask: e.asks[0], answer: e.answer }))
+    .sort((a, b) => b.answer.length - a.answer.length);
+}
+
+async function askUntilAdvice(page: Page, panel: string): Promise<string> {
+  for (const { ask, answer } of adviceByLength().slice(0, 12)) {
+    const before = await turns(page, panel).count();
+    await send(page, panel, ask);
+    await expect.poll(() => turns(page, panel).count()).toBeGreaterThanOrEqual(before + 2);
+    const card = lastCard(page, panel);
+    if ((await card.locator('.coach-block-source[data-source="general"]').count()) > 0) {
+      await expect(card).toContainText(answer);
+      return answer;
+    }
+  }
+  throw new Error("no advice entry answered its own question");
+}
+
+async function adviceHolds(page: Page, panel: string, where: string) {
+  const card = lastCard(page, panel);
+  await expect(card).toHaveAttribute("data-card", "help");
+  const label = card.locator('.coach-block-source[data-source="general"]');
+  await page.locator(`${panel} .ask-thread`).evaluate((el) => (el.scrollTop = el.scrollHeight));
+  await expect(label).toBeVisible();
+  await expect(label).toContainText("General advice");
+  await cardsHold(page, panel, where);
+}
+
+test("at 1440, Ember: an authored advice entry (switch on through the harness), labelled, inside the panel", async ({ page }) => {
+  await openShot(page, "today-returning", { width: 1440, height: 900 }, "ember", { advice: "1" });
+  await openOnToday(page, ".ask-panel");
+  await askUntilAdvice(page, ".ask-panel");
+  await adviceHolds(page, ".ask-panel", "advice 1440");
+  await shot(page, "ember-advice-1440");
+});
+
+test.describe("the authored advice on a 360 px phone", () => {
+  test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
+
+  test("Manuscript: an authored advice entry, labelled, nothing off the edge", async ({ page }) => {
+    await openShot(page, "phone-today-returning", { width: 360, height: 800 }, "manuscript", { advice: "1" });
+    await openOnToday(page, ".ask-sheet");
+    await askUntilAdvice(page, ".ask-sheet");
+    await adviceHolds(page, ".ask-sheet", "advice phone 360");
+    await shot(page, "manuscript-advice-phone-360");
+  });
+});
+
 test.describe("the help set on a phone", () => {
   test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
 

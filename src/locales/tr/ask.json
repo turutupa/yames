@@ -48,6 +48,7 @@
     },
     "card": {
       "chips": "Son denemen hakkında:",
+      "advice": "{{text}}",
       "chip": {
         "where": "Nerede aksadı?",
         "lean": "Erken miydim, geç mi?",
@@ -343,6 +344,7 @@
       "path": "Yoldan: yolun kendi yazılı sözleri, olduğu gibi alıntılandı.",
       "app": "Uygulama hesapladı: kendi kurallarıyla hesaplandı, bir model yazmadı.",
       "general": "Genel tavsiye: bu bilgisayardaki model genel olarak çalmak üzerine yazdı, senin çalışından değil.",
+      "authored": "Genel tavsiye: uygulamayı yapanlar genel olarak çalmak üzerine yazdı, bir model yazmadı, senin çalışından da değil.",
       "take": "{{take}}. deneme, sonucunun söylediği gibi: {{text}}",
       "takeGone": "{{take}}. denemenin sonucu artık ekrandakiyle aynı değil, bu yüzden onu burada açamıyorum.",
       "step": "{{step}}. adım, {{title}}, yolun kendi sözleriyle:",

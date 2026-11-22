@@ -48,6 +48,7 @@
     },
     "card": {
       "chips": "Zu deinem letzten Take:",
+      "advice": "{{text}}",
       "chip": {
         "where": "Wo hat es gehakt?",
         "lean": "War ich früh oder spät?",
@@ -343,6 +344,7 @@
       "path": "Aus dem Pfad: die eigenen Worte des Pfads, so zitiert, wie sie dastehen.",
       "app": "Von der App berechnet: nach ihren eigenen Regeln errechnet, nicht von einem Modell geschrieben.",
       "general": "Allgemeiner Rat: vom Modell auf diesem Computer über das Spielen im Allgemeinen geschrieben, nicht aus deinem Spiel.",
+      "authored": "Allgemeiner Rat: für die App von ihren Machern über das Spielen im Allgemeinen geschrieben, nicht von einem Modell und nicht aus deinem Spiel.",
       "take": "Take {{take}}, wie sein Ergebnis es sagte: {{text}}",
       "takeGone": "Das Ergebnis von Take {{take}} ist nicht mehr das auf dem Bildschirm, deshalb kann ich es hier nicht öffnen.",
       "step": "Schritt {{step}}, {{title}}, in den Worten des Pfads:",

@@ -48,6 +48,7 @@
     },
     "card": {
       "chips": "Về lượt gần nhất của bạn:",
+      "advice": "{{text}}",
       "chip": {
         "where": "Trượt ở đâu?",
         "lean": "Tôi sớm hay trễ?",
@@ -343,6 +344,7 @@
       "path": "Từ lộ trình: nguyên văn lời của lộ trình, trích như nó viết.",
       "app": "Do ứng dụng tính ra: tính theo quy tắc của chính nó, không phải do một mô hình viết.",
       "general": "Lời khuyên chung: do mô hình trên máy này viết về việc chơi nói chung, không dựa trên cách bạn chơi.",
+      "authored": "Lời khuyên chung: do những người làm ra ứng dụng viết về việc chơi nói chung, không phải do mô hình viết, và không dựa trên cách bạn chơi.",
       "take": "Lượt {{take}}, như kết quả của nó đã nói: {{text}}",
       "takeGone": "Kết quả của lượt {{take}} không còn là kết quả đang hiện trên màn hình, nên tôi không mở được ở đây.",
       "step": "Bước {{step}}, {{title}}, theo lời của lộ trình:",

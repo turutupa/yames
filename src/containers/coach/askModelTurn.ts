@@ -48,7 +48,8 @@ import {
 import { namedFacts, type NamedFacts } from "../../coach/ask/choicePrompt";
 import { commandTableFor } from "../../coach/ask/commandTable";
 import { asksAboutPain } from "../../coach/proseGuard";
-import { findSearch } from "./askAnswerers";
+import { findAdvice, findSearch } from "./askAnswerers";
+import { adviceAnswers } from "../../coach/ask/advice/lookup";
 import type { CoachToolHost } from "../../coach/tools/host";
 import { getCoachModelSnapshot } from "../../hooks/coachLoader";
 import { getCoachCapabilities } from "../../ipc";
@@ -306,6 +307,16 @@ async function choose(turn: Live, said: string, language: string, previous: stri
   const { choice } = await askModelChoice(request);
   // Superseded (another send, Stop, a Take, the panel gone): dropped. Its working line went with the cancel.
   if (live !== turn) return;
+  if (choice.kind === "advice" && adviceAnswers(language)) {
+    // Dark (leg adv2, `ADVICE_OFFERED`): the authored entry the same lookup finds on the player's own
+    // words, never the model's words and no prose call. No entry: the working line goes and the
+    // rule-made answer above it stands.
+    live = null;
+    for (const off of turn.off) off();
+    const card = findAdvice(said, language);
+    settleAskTurn(turn.workingId, card ? { id: turn.workingId, kind: "card", card } : "gone");
+    return;
+  }
   if (choice.kind === "advice") {
     // One choice and at most one prose call, inside the same 8 s (leg c3c). English only; the
     // working line stays through both, and its Stop stops whichever runs. With a model that may not

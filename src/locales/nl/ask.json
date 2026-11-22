@@ -48,6 +48,7 @@
     },
     "card": {
       "chips": "Over je laatste take:",
+      "advice": "{{text}}",
       "chip": {
         "where": "Waar ging het mis?",
         "lean": "Was ik vroeg of laat?",
@@ -343,6 +344,7 @@
       "path": "Uit het leerpad: de eigen woorden van het leerpad, geciteerd zoals ze er staan.",
       "app": "Berekend door de app: berekend met haar eigen regels, niet geschreven door een model.",
       "general": "Algemeen advies: geschreven door het model op deze computer over spelen in het algemeen, niet uit jouw spel.",
+      "authored": "Algemeen advies: voor de app geschreven door de makers ervan over spelen in het algemeen, niet door een model en niet uit jouw spel.",
       "take": "Take {{take}}, zoals het resultaat het zei: {{text}}",
       "takeGone": "Het resultaat van take {{take}} is niet meer het resultaat in beeld, dus ik kan het hier niet openen.",
       "step": "Stap {{step}}, {{title}}, in de woorden van het leerpad:",

@@ -48,6 +48,7 @@
     },
     "card": {
       "chips": "Sul tuo ultimo take:",
+      "advice": "{{text}}",
       "chip": {
         "where": "Dove ha ceduto?",
         "lean": "Ero in anticipo o in ritardo?",
@@ -362,6 +363,7 @@
       "path": "Dal percorso: le parole scritte del percorso stesso, citate così come sono.",
       "app": "Calcolato dall'app: calcolato con le sue regole, non scritto da un modello.",
       "general": "Consiglio generale: scritto dal modello di questo computer sul suonare in generale, non dal tuo modo di suonare.",
+      "authored": "Consiglio generale: scritto per l'app dai suoi autori sul suonare in generale, non da un modello e non dal tuo modo di suonare.",
       "take": "Take {{take}}, come diceva il suo risultato: {{text}}",
       "takeGone": "Il risultato del take {{take}} non è più quello sullo schermo, quindi non posso aprirlo qui.",
       "step": "Tappa {{step}}, {{title}}, con le parole del percorso:",
