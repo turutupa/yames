@@ -34,8 +34,22 @@ A (stock on the fixed prompt) also finished: `stock-4b` 21:17, `stock-8b` 22:03 
 
 ## C. b1d (`coach-pg1-b1d-06b-full`, job 2120, prompt WITH pg1's fix)
 
-Pending. Run `~/scratch/yames-c3d/runs/b1d-06b-full-d01b3b8c/`.
+Pending. Run `~/scratch/yames-c3d/runs/b1d-06b-full-d01b3b8c/`. The pipeline's held-out stage runs
+parts 1+2 only (900 items, `heldout/alone/outcomes.jsonl`); part 3 is joined, as for b1c. Next commands:
+
+1. `tail -n 3 ~/scratch/yames-c3d/runs/b1d-06b-full-d01b3b8c/STATUS` ends `pipeline ... finished`;
+   `cat .../SELECTED` gives `<snapshot> <gguf>`.
+2. `job submit --name coach-rt1-b1d-p3 --ram 6G --gpu 4G --est 15m --lock coach-rt1-measure --cwd /home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c -- bash /home/dgx-delgado/yames-coach-build/plans/coach/tools/run.sh env MODEL_PART=3 PREV_OUTCOMES=/home/dgx-delgado/scratch/yames-c3d/runs/b1d-06b-full-d01b3b8c/heldout/alone/outcomes.jsonl bash /home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c/evals/coach/train/env/measure-parts.sh b1d-06b-full <gguf from SELECTED> /home/dgx-delgado/scratch/yames-rt1/runs`
+   then `job wait coach-rt1-b1d-p3 --timeout 9m`; add a line (Edit) to the candidate's `heldout/COUNT`.
+3. `node /home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c/evals/coach/train/env/tabulate-parts.mjs /home/dgx-delgado/yames-coach-rt1/evals/coach/results/2026-11-22-pg1-b1d.md /home/dgx-delgado/scratch/yames-rt1/runs stock-4b stock-8b b1d-06b-full`,
+   add a header + "What it says" (Edit), commit, summary to `/tmp/coach-orch/s9/rt1-b1d.md`.
+4. Not-blind part-3 items for this data: check pg1's leak-guard output if it names any (b1c's were
+   de-p3-009, de-p3-010, zh-CN-p3-021).
 
 ## D. b2d (1.7B LoRA)
 
-Only if b1c misses on right tool.
+Submitted (b1c missed): `coach-pg1-b2d-17b-lora` (2392), run `~/scratch/yames-c3d/runs/b2d-17b-lora-d01b3b8c`.
+Score it as C with label `b2d-17b-lora`, PREV_OUTCOMES from its `heldout/alone/outcomes.jsonl`, job name
+`coach-rt1-b2d-p3` (LoRA GGUF may need more memory: `--ram 8G --gpu 6G`), results
+`evals/coach/results/2026-11-22-pg1-b2d.md` (tabulate `stock-4b stock-8b b1d-06b-full b2d-17b-lora`),
+summary `/tmp/coach-orch/s9/rt1-b2d.md`.
