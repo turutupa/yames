@@ -6,6 +6,10 @@ is left for a polish leg), `STATUS.md` (what was delivered), `plans/tasks/coach/
 decisions), `plans/tasks/coach/RULES-FOR-PROMPTS.md` (the rules every agent gets) and
 `~/yames-coach-design-out/OWNER-UPDATES.md` (binding, newest last: re-read it before each leg).
 
+**SESSION 11: read `plans/coach/HANDOFF-S10.md` first** ("FOR SESSION 11"): it is the current state
+(delivery 3, the dark advice branch, the router's numbers) and supersedes `HANDOFF-S9.md`. Rules for
+agents: `plans/tasks/coach/RULES-S10.md`.
+
 **SESSION 9: read `plans/coach/HANDOFF-S8.md` first** ("LAST STATE", then "WHERE SESSION 8 STOPPED"):
 it is the current state and supersedes `HANDOFF-S7.md` and every table below.
 

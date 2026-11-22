@@ -23,7 +23,44 @@ nothing that changes the app landed: say so, no rebuild.
 - `tests/e2e/probe.sh`'s GPU leg uses passwordless sudo: **not to be run again**; a thing to fix in
   the script (make the GPU leg refuse instead of calling sudo).
 
-## DELIVERED at 07:15: delivery 3 (this section wins over everything below it)
+## FOR SESSION 11: where session 10 stopped (09:10 on 2026-11-22, at its context limit). Read this first.
+
+**Nothing is running.** `coach` (docs on top of code 45f23f0d) is delivered as **delivery 3** and
+merged into `revamp` by the relay (ddfd4cdc5d); installer `…2611220704…45f23f0d.exe`, APK
+`…beta.16…ddfd4cdc5d.apk`; both named at the top of TEST-TOMORROW.md. **Delivery 3 is also the
+"by 17:00" delivery unless the owner's feedback changes the app**: session 10 stopped before 17:00
+with no feedback received (OWNER-UPDATES has no entry after 2026-11-22 04:00; the relay was told).
+
+**Session 11, in order:**
+1. **The owner's feedback** (OWNER-UPDATES below the 04:00 entry; the relay's messages): each defect
+   gets a small fix leg, its review where the rules ask, DGX gates, then
+   `bash plans/coach/tools/rtx/installer-rtx.sh coach` (3 minutes; allowed in the day as a delivery's
+   need), a new dated entry under "Since this morning's build", a STATUS line, `bundle.sh`, a
+   message to the relay (`paseo-test-bb`) with the file's name and SHA-256. Before a delivery that
+   changed the app: `gates-rtx.sh coach --rust <specs of touched screens>`; the full RTX layout
+   suite (four shards, 80 minutes) only outside 08:00 to 20:00.
+2. **The owner's answers** (decisions 1, 2, 4 in TEST-TOMORROW.md; the relay takes them to the owner):
+   - yes to the advice set → read `/tmp/coach-orch/s10/adv8-review.md` (the independent read of
+     adv8's diff, launched at 09:05; if `/tmp` was cleared, have `git diff 6211ac90 a5350381 -- src
+     tests` read afresh), fix what it asks, `git merge --no-ff coach-adv`, gates (tsc, vitest, build,
+     `ask-help` `ask` `ask-tools` layout, i18n tests). It stays OFF. Switching on needs: the owner's
+     word on HOW (as it is / only behind a model's relevance check / not yet); the one misleading
+     case (a one-string buzz) closed; for any other language: titles, the seven new entries, its own
+     guards, fixtures, a refit (`progress/adv4.md`, `adv7.md`, `adv8.md` "what the locales owe").
+   - yes to the router → c3d3b with session 8's conditions, after item 3 below.
+   - a rest ends on a day → a planner change with its review (`progress/pol5.md`, A4 (a)).
+3. **The router's RTX half** (after 20:00, or on the owner's word): b2d on Vulkan, the probe's Vulkan
+   row with `--router` (commands: `progress/rt2.md`, `progress/rg1.md`).
+4. The rest of "Open, in this order" below (items 4 to 6).
+
+**The advice branch in numbers** (STATUS's last line has all of it): `coach-adv` a5350381; 83 English
+entries with headings; fresh-set recall 82.5% and 89.2% first; of 80 fresh near misses 14 get a card
+(8 unrelated questions made of the entries' own words, 1 misleading). The honest reading: recall is
+over the design's line; a word matcher cannot keep unrelated questions out; the recommended next
+step is a model's yes / no relevance check when a model is loaded (a new small prompt, never the
+frozen choice prompt), and a decision for model-free use (phones).
+
+## DELIVERED at 07:15: delivery 3 (the state at delivery; the section above wins where they differ)
 
 **`coach` at the commit that adds STATUS's "delivery 3" line; the code is 45f23f0d's.** Installer
 `Yames_1.3.0-local.2611220704_arm64-setup_45f23f0d.exe` (SHA-256 1F0D5038…47B9364E) is in the drop
