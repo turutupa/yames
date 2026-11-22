@@ -271,10 +271,14 @@ function sharesContent(terms: readonly string[], index: AdviceIndex, doc: number
 }
 
 /**
- * Whether the gate lets `hit` through: it shares a content word, or (with
- * `ADVICE_GATE_ONLY_OOV`) the question holds no word outside the set's
- * vocabulary, so only one with a word no entry knows ("tomatoes", "chess")
- * must share a content word with the entry it would get.
+ * Whether the gate lets `hit` through, by `mode` (`ADVICE_GATE_MODE`): "off"
+ * always; "always" only when the question shares a content word with the
+ * entry; "oov" when every word of the question is in the set's vocabulary or
+ * it shares a content word; "half" (the shipped mode) when less than half the
+ * question's words are outside the vocabulary or it shares a content word, so
+ * only a mostly unknown question ("best way to grow tomatoes") must share a
+ * content word with the entry it would get. Its measured cost on a fresh set
+ * is in `plans/coach/progress/adv9.md`.
  */
 export function passesGate(hit: AdviceHit, mode: AdviceGateMode = ADVICE_GATE_MODE): boolean {
   switch (mode) {
