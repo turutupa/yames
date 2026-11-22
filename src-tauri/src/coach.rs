@@ -501,6 +501,13 @@ pub fn load_router(
 /// resident, and by `set_coach_hold(false)` (a Take or Session ended).
 /// Returns whether the router is resident. Still `loading` while it warms.
 pub fn warm_if_owed(handle: &CoachHandle, warm_since: u64) -> Result<bool, String> {
+    warm_if_owed_noting(handle, warm_since, &mut false)
+}
+
+/// `warm_if_owed`, setting `met_holder` when its compare-exchange met
+/// another holder of `warming` (the load's exit looks again after that one
+/// lets go: c3d3h review, finding 1).
+fn warm_if_owed_noting(handle: &CoachHandle, warm_since: u64, met_holder: &mut bool) -> Result<bool, String> {
     let status = handle.status().clone();
     #[cfg(feature = "coach-llm")]
     {
@@ -539,7 +546,10 @@ pub fn warm_if_owed(handle: &CoachHandle, warm_since: u64) -> Result<bool, Strin
                             WarmingGuard { status: &status, worker: Some(worker.clone()) },
                             engine.generation,
                         )),
-                        Err(_) => Err(true),
+                        Err(_) => {
+                            *met_holder = true;
+                            Err(true)
+                        }
                     }
                 }
             }
@@ -605,7 +615,7 @@ pub fn warm_if_owed(handle: &CoachHandle, warm_since: u64) -> Result<bool, Strin
     }
     #[cfg(not(feature = "coach-llm"))]
     {
-        let _ = warm_since;
+        let _ = (warm_since, met_holder);
         Ok(status.resident())
     }
 }
@@ -685,9 +695,17 @@ pub fn load_model_as(
             return Ok(true);
         }
         let loading = LoadingGuard(&status);
-        let loaded = load_while_loading(handle, &status, model_path, fallback_name, role, wanted, warm_epoch);
-        #[cfg(test)]
-        load_exit_hook::run();
+        // A panic inside the load runs the tail below too, then goes on to
+        // the caller unchanged (c3d3f review, finding 4): an owed warm-up
+        // that met this load's `loading` is not left unpaid by it. The tail
+        // takes the engine lock (a panic under it poisoned it: `lock` then
+        // refuses and nothing is warmed) and nothing the load half-built.
+        let loaded = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            let loaded = load_while_loading(handle, &status, model_path, fallback_name, role, wanted, warm_epoch);
+            #[cfg(test)]
+            load_exit_hook::run();
+            loaded
+        }));
         // Every exit after the compare-exchange comes through here (warm
         // read, F1). An owed warm-up that met this load's `loading` left the
         // warm-up to it (`warm_if_owed`), and not every exit pays it: a
@@ -702,7 +720,7 @@ pub fn load_model_as(
         // A stock-only path pays one more atomic read: `router_cold` is only
         // ever set with a router resident (`publish` clears it otherwise).
         drop(loading);
-        if status.router_cold() && !warm::held() {
+        let warmed = if status.router_cold() && !warm::held() {
             // Whoever holds `warming` now may be letting go without paying
             // (c3d3f review, finding 1): a lowered hold that met `loading`,
             // or a warm-up this load's `cancel_since` stopped. Wait for it
@@ -713,13 +731,38 @@ pub fn load_model_as(
             // kept waiting by this: `off_waiting` has raised every warm-up's
             // flag (each lets go within a cancel poll) and `begin` refuses
             // the one `warm_if_owed` would start. Router-only, like the rest.
-            wait_for_warm_up(&status, WARM_LET_GO);
-            let warmed = warm_if_owed(handle, warm::epoch());
-            if loaded.is_ok() {
-                return warmed;
+            // A live warm-up is not waited for: it pays (finding 2).
+            wait_for_unpaid_warm_up(&status, WARM_LET_GO);
+            let mut met_holder = false;
+            let mut warmed = warm_if_owed_noting(handle, warm::epoch(), &mut met_holder);
+            // The holder the compare-exchange met may still let go unpaid
+            // (c3d3h review, finding 1): one that set `warming` after the
+            // wait read it clear with a `since` gone stale (`begin` stops
+            // it), or one held past the wait's bound. Still cold, not held:
+            // wait for it once more and look again. Only after meeting a
+            // holder, so a warm-up of this exit's own that failed is not
+            // run twice; a live holder ends the wait at once and the look
+            // meets it again and returns.
+            if met_holder
+                && warmed.is_ok()
+                && status.router_cold()
+                && !warm::held()
+                && wait_for_unpaid_warm_up(&status, WARM_LET_GO)
+            {
+                warmed = warm_if_owed(handle, warm::epoch());
             }
+            Some(warmed)
+        } else {
+            None
+        };
+        let loaded = match loaded {
+            Ok(loaded) => loaded,
+            Err(panic) => std::panic::resume_unwind(panic),
+        };
+        match warmed {
+            Some(warmed) if loaded.is_ok() => warmed,
+            _ => loaded,
         }
-        loaded
     }
 }
 
@@ -1024,6 +1067,19 @@ pub mod warm {
         flag
     }
 
+    /// Whether a warm-up is running live: it began with its flag down and
+    /// nothing has raised it since. Such a warm-up pays what it was started
+    /// for, or is stopped by someone who then owes it: a raised hold (the
+    /// next lower pays), a load's `cancel_since` (that load's exit pays), an
+    /// Off. A stopped one, or a holder of `warming` that never began (it met
+    /// `loading`, or its `since` was stale), is not live (c3d3h review,
+    /// finding 2). Under the slot's lock, as `begin` and `raise` write it.
+    #[cfg(feature = "coach-llm")]
+    pub(crate) fn live() -> bool {
+        let running = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
+        running.as_ref().is_some_and(|flag| !flag.load(Ordering::Acquire))
+    }
+
     /// Empty the slot, if the flag in it is still `flag` (fourth read,
     /// finding 4): a warm-up that ends late never takes a newer warm-up's
     /// flag out of reach of `hold` and `cancel`.
@@ -1282,6 +1338,26 @@ fn wait_for_warm_up(status: &CoachStatus, limit: std::time::Duration) -> bool {
     while status.warming.load(Ordering::SeqCst) {
         if std::time::Instant::now() >= deadline {
             eprintln!("[coach] a stopped warm-up still holds its worker after {limit:?}");
+            return false;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    true
+}
+
+/// The load exit's wait: like `wait_for_warm_up`, but it stops waiting as
+/// soon as the holder of `warming` is a live warm-up (`warm::live`), which
+/// pays without this load (c3d3h review, finding 2: the exit no longer holds
+/// the residency lock for up to `limit` behind a warm-up that was always
+/// going to pay). A holder that will let go without paying (it met
+/// `loading`, it was stopped, its `since` was stale) is waited for, as
+/// before. True when nobody holds `warming` or the holder is live.
+#[cfg(feature = "coach-llm")]
+fn wait_for_unpaid_warm_up(status: &CoachStatus, limit: std::time::Duration) -> bool {
+    let deadline = std::time::Instant::now() + limit;
+    while status.warming.load(Ordering::SeqCst) && !warm::live() {
+        if std::time::Instant::now() >= deadline {
+            eprintln!("[coach] a warm-up letting go unpaid still holds `warming` after {limit:?}");
             return false;
         }
         std::thread::sleep(std::time::Duration::from_millis(5));
@@ -6485,6 +6561,51 @@ ws ::= " "?
         assert_eq!(warmed_so_far() - before, 1, "warmed exactly once");
         answered(&ask(&handle, &router_req(65_113, AskMode::Choice, Some(TEST_CATALOGUE))));
         assert!(unload_model(&handle).is_ok());
+    }
+
+    /// c3d3h review, finding 2: the load's exit does not hold the residency
+    /// lock behind a live warm-up (it pays by itself); it still waits for a
+    /// holder of `warming` that is letting go unpaid. No model: `warming`
+    /// and the slot are set by hand. The old wait, `wait_for_warm_up`, is
+    /// shown to wait for the live one, which is what the exit used to do.
+    #[test]
+    fn the_exit_waits_only_for_a_warm_up_letting_go_unpaid() {
+        let _warm = super::warm::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let handle = create_shared_engine();
+        let status = handle.status().clone();
+        let short = std::time::Duration::from_millis(300);
+        super::warm::hold(false);
+        status.warming.store(true, std::sync::atomic::Ordering::SeqCst);
+
+        // A live warm-up holds `warming`: the exit's wait returns at once.
+        let flag = super::warm::begin(super::warm::epoch());
+        assert!(super::warm::live(), "begun with its flag down");
+        assert!(!super::wait_for_warm_up(&status, short), "the old wait sat out its bound");
+        let started = std::time::Instant::now();
+        assert!(super::wait_for_unpaid_warm_up(&status, super::WARM_LET_GO));
+        assert!(started.elapsed() < short, "not waited for: it pays");
+
+        // Stopped (a load's cancel), it will let go unpaid: waited for.
+        super::warm::cancel();
+        assert!(!super::warm::live());
+        assert!(!super::wait_for_unpaid_warm_up(&status, short), "waited, bounded");
+        let s = status.clone();
+        let lets_go = std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(200));
+            s.warming.store(false, std::sync::atomic::Ordering::SeqCst);
+        });
+        let started = std::time::Instant::now();
+        assert!(super::wait_for_unpaid_warm_up(&status, super::WARM_LET_GO));
+        assert!(started.elapsed() >= std::time::Duration::from_millis(150), "waited until it let go");
+        lets_go.join().unwrap();
+        super::warm::end(&flag);
+        assert!(!super::warm::live());
+
+        // A holder that never began (it met `loading`): waited for too.
+        status.warming.store(true, std::sync::atomic::Ordering::SeqCst);
+        assert!(!super::wait_for_unpaid_warm_up(&status, short));
+        status.warming.store(false, std::sync::atomic::Ordering::SeqCst);
+        assert!(super::wait_for_unpaid_warm_up(&status, short), "nobody holds it");
     }
 
     /// c3d3f review, finding 1 (b): a lowered hold's warm-up runs on another

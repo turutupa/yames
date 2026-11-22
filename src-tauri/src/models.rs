@@ -2636,9 +2636,10 @@ fn sidecar_vouches(sidecar: &Path, bytes: u64, sha256: &str, stamp: Option<&str>
 
 /// Finish a download stopped between its two renames: the part is gone
 /// (renamed over `model.bin`) and its record is still beside where it was.
-/// The record becomes the marker when the weights are the size it records;
-/// otherwise it describes nothing on disk and is removed (a small file of
-/// ours, never weights).
+/// The record becomes the marker when the weights are the size it records
+/// and carry the part's modification time it records; otherwise it
+/// describes nothing on disk and is removed (a small file of ours, never
+/// weights).
 fn settle_verified_marker(dir: &Path, tier: &str) {
     let Some(a) = pinned_for_tier(tier) else {
         return;
@@ -2650,7 +2651,7 @@ fn settle_verified_marker(dir: &Path, tier: &str) {
 /// adoption lock `finish_brain_part` renames under. Run at the next status
 /// read (only when offered) and the next download start. No hash: the
 /// record beside the part was written only after the SHA-256 matched, and
-/// it is believed only for weights of the size it records; `router_whole_in`
+/// it is believed only for weights of the size and time it records; `router_whole_in`
 /// still wants the pinned size, tier and hash from it before any load.
 fn settle_router_marker(dir: &Path, pin: &BrainArtifact) {
     let _adoption = ADOPTION.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
@@ -2664,11 +2665,24 @@ fn settle_verified_marker_for(dir: &Path, url: &str) {
     if part.exists() || !sidecar.is_file() {
         return;
     }
-    let recorded = std::fs::read_to_string(&sidecar)
+    let record = std::fs::read_to_string(&sidecar)
         .ok()
-        .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok())
-        .and_then(|m| m.get("bytes").and_then(serde_json::Value::as_u64));
-    if recorded.is_some() && recorded == std::fs::metadata(dir.join("model.bin")).ok().map(|m| m.len()) {
+        .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok());
+    let recorded = record.as_ref().and_then(|m| m.get("bytes").and_then(serde_json::Value::as_u64));
+    // The size AND the part's modification time it recorded (c3d3g review,
+    // L2): the rename keeps the time, so the renamed part matches both, and
+    // weights of the same size that are not that part (an older copy left
+    // when the part vanished without its record) do not. Every record has
+    // had `partModified` since records were first written (35aa5fd0).
+    let recorded_stamp = record
+        .as_ref()
+        .and_then(|m| m.get("partModified").and_then(serde_json::Value::as_str).map(str::to_string));
+    let weights = dir.join("model.bin");
+    if recorded.is_some()
+        && recorded == std::fs::metadata(&weights).ok().map(|m| m.len())
+        && recorded_stamp.is_some()
+        && recorded_stamp == modified_stamp(&weights)
+    {
         if std::fs::rename(&sidecar, dir.join(BRAIN_MARKER)).is_ok() {
             sync_dir(dir);
         }

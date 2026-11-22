@@ -3904,9 +3904,16 @@ pub async fn set_coach_hold(
     if held {
         return Ok(());
     }
-    let since = crate::coach::warm::epoch();
+    // `since` is read when the blocking task runs, not before it is queued
+    // (c3d3h review, finding 1): a load's cancel made while it sat queued
+    // no longer stops it before it starts; one made after still does, and
+    // that load's exit pays. A hold raised in between still stops it
+    // (`begin` reads the hold itself).
     let handle: SharedCoachEngine = engine.inner().clone();
-    tokio::task::spawn_blocking(move || crate::coach::warm_if_owed(&handle, since).map(|_| ()))
+    tokio::task::spawn_blocking(move || {
+        let since = crate::coach::warm::epoch();
+        crate::coach::warm_if_owed(&handle, since).map(|_| ())
+    })
         .await
         .map_err(|e| format!("set_coach_hold join failed: {e}"))?
 }
