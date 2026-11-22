@@ -306,8 +306,8 @@ test.describe("a click while the song is playing", () => {
   async function watch(page: import("@playwright/test").Page, ms: number) {
     return page.evaluate(
       (span: number) =>
-        new Promise<{ x: number; docY: number; scrollTop: number; at: number }[]>((resolve) => {
-          const out: { x: number; docY: number; scrollTop: number; at: number }[] = [];
+        new Promise<{ x: number; docY: number; scrollTop: number; at: number; tick: number; bar: number }[]>((resolve) => {
+          const out: { x: number; docY: number; scrollTop: number; at: number; tick: number; bar: number }[] = [];
           const opened = performance.now();
           const sample = () => {
             const cursor = document.querySelector(".songs-tab-host .at-cursor-beat");
@@ -316,6 +316,13 @@ test.describe("a click while the song is playing", () => {
             if (cursor && viewport && host) {
               const c = cursor.getBoundingClientRect();
               const h = host.getBoundingClientRect();
+              // What the stage told alphaTab to draw, and the bar it is in: the
+              // song's position as the app has it, beside where it was drawn.
+              const api = (window as unknown as { __SONGS_TAB_API__?: any }).__SONGS_TAB_API__;
+              const tick = Number(api?.tickPosition ?? -1);
+              const bars: { start: number }[] = api?.score?.masterBars ?? [];
+              let bar = -1;
+              for (let i = 0; i < bars.length && bars[i].start <= tick; i++) bar = i;
               out.push({
                 // In the ENGRAVING's own coordinates, so a sample means the
                 // same thing however the page has been scrolled.
@@ -323,6 +330,8 @@ test.describe("a click while the song is playing", () => {
                 docY: c.top - h.top,
                 scrollTop: viewport.scrollTop,
                 at: performance.now() - opened,
+                tick,
+                bar,
               });
             }
             if (performance.now() - opened < span) requestAnimationFrame(sample);
@@ -375,7 +384,31 @@ test.describe("a click while the song is playing", () => {
           break;
         }
       }
-      return { ...best, nextRowY, lineY, scrollTop: viewport.scrollTop, clientHeight: viewport.clientHeight };
+      // Where the song was when the bar was chosen, for the failure message.
+      const lineX = cursor.getBoundingClientRect().left - host.getBoundingClientRect().left;
+      const lineTick = Number(api?.tickPosition ?? -1);
+      const masters: { start: number }[] = api?.score?.masterBars ?? [];
+      let lineBar = -1;
+      for (let i = 0; i < masters.length && masters[i].start <= lineTick; i++) lineBar = i;
+      // The bars of the clicked row, with their x, and the row's ticks.
+      const row: string[] = [];
+      for (let i = Math.max(0, best.index - 12); i < best.index + 12; i++) {
+        const b = lookup.findMasterBarByIndex(i);
+        if (b && Math.abs(b.visualBounds.y - best.y) < 2) row.push(`${String(i)}@${String(Math.round(b.visualBounds.x))}`);
+      }
+      return {
+        ...best,
+        nextRowY,
+        lineY,
+        lineX,
+        lineTick,
+        lineBar,
+        totalBars: masters.length,
+        barStart: masters[best.index]?.start ?? -1,
+        row: row.join(" "),
+        scrollTop: viewport.scrollTop,
+        clientHeight: viewport.clientHeight,
+      };
     });
   }
 
@@ -386,8 +419,34 @@ test.describe("a click while the song is playing", () => {
       await expect(page.locator(".transport-play.playing")).toHaveCount(1);
       await expect(page.locator(".songs-tab-host .at-cursor-beat")).toHaveCount(1);
 
+      // Every song command the page sends from here on, with when it went:
+      // what the engine was told after the click (a seek, a rebuild, a range).
+      await page.evaluate(() => {
+        const w = window as unknown as {
+          __TAURI_INTERNALS__?: { invoke: (cmd: string, args?: unknown, o?: unknown) => Promise<unknown> };
+          __w36Sent?: string[];
+        };
+        const internals = w.__TAURI_INTERNALS__;
+        if (!internals || w.__w36Sent) return;
+        w.__w36Sent = [];
+        const inner = internals.invoke.bind(internals);
+        internals.invoke = (cmd, args, o) => {
+          if (/song|schedule/.test(cmd)) {
+            const a = (args ?? {}) as Record<string, unknown>;
+            let keep = ["tick", "range", "loops", "startTick", "countInBars", "tempoPercent"]
+              .filter((k) => k in a)
+              .map((k) => `${k}=${JSON.stringify(a[k])}`)
+              .join(" ");
+            const t = a.transport as Record<string, unknown> | undefined;
+            if (t) keep += ` transport.range=${JSON.stringify(t.range)} loops=${String(t.loops)} startTick=${String(t.startTick)}`;
+            w.__w36Sent!.push(`${String(Math.round(performance.now()))} ${cmd} ${keep}`);
+          }
+          return inner(cmd, args, o);
+        };
+      });
       const box = await belowTheLine(page);
       expect(box, `no bar below the line and on screen at zoom ${String(zoom)}`).not.toBeNull();
+      const clickedAt = await page.evaluate(() => Math.round(performance.now()));
 
       // Clicked through the overlay's own box, so the point is in the
       // engraving's coordinates whatever the page has scrolled to by the
@@ -421,12 +480,33 @@ test.describe("a click while the song is playing", () => {
         )} over ${String(settled.length)} frames`,
       );
 
+      // What decides a failure, printed with it: where the song was, what was
+      // clicked, what the page told the engine afterwards, and the song's own
+      // position (the tick the stage drew, and its bar) on the frames that failed.
+      const sent = await page.evaluate(() => (window as unknown as { __w36Sent?: string[] }).__w36Sent ?? []);
+      const fr = (f: (typeof frames)[number]) =>
+        `${String(Math.round(f.at))}ms tick ${String(f.tick)} bar ${String(f.bar)} x=${String(Math.round(f.x))} y=${String(Math.round(f.docY))}`;
+      const why = (bad: typeof frames) => {
+        const i = bad.length ? frames.indexOf(bad[0]) : -1;
+        return [
+          `before the click: bar ${String(box!.lineBar)} tick ${String(box!.lineTick)} at x=${String(Math.round(box!.lineX))} y=${String(Math.round(box!.lineY))}`,
+          `clicked bar index ${String(box!.index)} of ${String(box!.totalBars)} (starts at tick ${String(box!.barStart)}), its row: ${box!.row}`,
+          `sent after ${String(clickedAt)}: ${sent.filter((s) => Number(s.split(" ")[0]) >= clickedAt - 50).join(" | ") || "nothing"}`,
+          `first frame: ${frames.length ? fr(frames[0]) : "-"}`,
+          `last good frame: ${i > 0 ? fr(frames[i - 1]) : "-"}`,
+          `first bad frames: ${bad.slice(0, 3).map(fr).join(" ; ") || "-"}`,
+          `last frame: ${fr(frames[frames.length - 1])}`,
+        ].join("\n");
+      };
+      // eslint-disable-next-line no-console
+      console.log(`[w36-why] zoom ${String(zoom)}\n${why([])}`);
+
       const above = settled.filter((f) => f.docY < box!.y - 2);
       expect(
         above.length,
         `the line was above the clicked bar on ${String(above.length)} of ${String(
           settled.length,
-        )} frames — it went back to where the song was`,
+        )} frames — it went back to where the song was\n${above.length ? why(above) : ""}`,
       ).toBe(0);
 
       // On the clicked bar's own row it is never left of the bar either.
@@ -439,7 +519,7 @@ test.describe("a click while the song is playing", () => {
           Math.round(box!.y),
         )}…${String(Math.round(box!.nextRowY))}) on ${String(before.length)} frames of its own row, the first at ${
           before.length ? `x=${String(Math.round(before[0].x))} y=${String(Math.round(before[0].docY))}, ${String(Math.round(before[0].at))} ms` : "-"
-        }`,
+        }\n${before.length ? why(before) : ""}`,
       ).toBe(0);
 
       // And the page never lost it: the line is on the screen on every frame.
