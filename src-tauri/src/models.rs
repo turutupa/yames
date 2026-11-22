@@ -62,6 +62,9 @@ pub struct ModelStatus {
     /// low-storage check. `null` when the platform cannot say.
     #[serde(rename = "freeBytes")]
     pub free_bytes: Option<u64>,
+    /// The router's row (leg c3d3b): `null` while this build does not offer
+    /// the router (`router_offered()`), and then nothing of it is listed.
+    pub router: Option<RouterStatus>,
 }
 
 /// One tier's brain on disk (`ModelStatus::tiers`).
@@ -235,10 +238,30 @@ pub const ROUTER_OFFERED: bool = false;
 
 /// Whether the router's file has its SHA-256 checked against
 /// `ROUTER_ARTIFACT` before it can be loaded (review L2): through the
-/// existing download path's check, as the stock tiers'. **`false`**: no such
-/// check exists yet (c3d3b's first item). Set true only by the change that
-/// adds it; `ROUTER_OFFERED` cannot be true while this is false (a test).
-pub const ROUTER_SHA256_CHECKED_BEFORE_LOAD: bool = false;
+/// existing download path's check, as the stock tiers'. **`true`** since leg
+/// c3d3b: `fetch_router_in` fetches into a part, `finish_brain_part` checks
+/// its size and SHA-256 and only then renames it over `model.bin` with a
+/// marker recording the hash; `router_on_disk_in` loads only a file whose
+/// marker records the pinned hash and whose size is the pinned size.
+/// `ROUTER_OFFERED` cannot be true while this is false (a test).
+pub const ROUTER_SHA256_CHECKED_BEFORE_LOAD: bool = true;
+
+/// The download component of the router's file (`start_model_download`,
+/// the `component` of its `model-download-progress` events).
+pub const ROUTER_COMPONENT: &str = "router";
+
+/// The name the router's file is published under (the Release asset). The
+/// URL ends with it (a test); nothing else reads it, the file on disk is
+/// `models/router/model.bin` as a stock tier's.
+#[allow(dead_code)]
+pub const ROUTER_FILE_NAME: &str = "yames-router-1.7b-q8_0.gguf";
+
+/// The router's URL until the owner has said where the file lives: a host
+/// under `.invalid` (RFC 2606), which no resolver answers, so even a build
+/// that sent it would fetch nothing. The relay replaces it with the real
+/// URL; `ROUTER_OFFERED` cannot be true while the pin's URL is this one
+/// (a test, and `router_offered()`).
+pub const ROUTER_URL_PLACEHOLDER: &str = "https://router-url-not-set.invalid/yames-router-1.7b-q8_0.gguf";
 
 /// The router's download pin, as the stock tiers' (`BRAIN_ARTIFACTS`), plus
 /// the tool catalogue version it learnt. Kept beside that array, not in it:
@@ -253,18 +276,137 @@ pub struct RouterArtifact {
     pub catalogue_version: &'static str,
 }
 
-/// No file yet: a GitHub Release asset on the project's own repository will
-/// carry it (the owner confirms before the first upload). Empty hash, size
-/// and version until then; `ROUTER_OFFERED` stays false while they are.
+/// The trained router (leg c3d3b's pin): Qwen3 1.7B with the b2d LoRA
+/// merged, Q8_0 (`runs/b2d-17b-lora-d01b3b8c/gguf/final-q8_0.gguf`, trained on
+/// the snapshot d01b3b8c). Its size and SHA-256 are the file's own; the
+/// version is `routerCatalogueVersion()` of that snapshot, equal to this
+/// branch's (`src/coach/ask/routerPin.test.ts` pins the same value). The URL
+/// is the placeholder until the owner says where the file is published.
 pub const ROUTER_ARTIFACT: RouterArtifact = RouterArtifact {
     artifact: BrainArtifact {
         tier: ROUTER_TIER,
-        url: "https://github.com/turutupa/yames/releases/download/router-v1/yames-router-0.6b-q8_0.gguf",
-        bytes: 0,
-        sha256: None,
+        url: ROUTER_URL_PLACEHOLDER,
+        bytes: 1_834_426_208,
+        sha256: Some("ae6c7980b0e6ccad083e60e92723a5dab8c87c2717c5f325efa7e131972b703d"),
     },
-    catalogue_version: "",
+    catalogue_version: "cv1-f62e7d931c557043",
 };
+
+/// The router's download pin as a `'static` value, for `pinned_download`.
+static ROUTER_DOWNLOAD: BrainArtifact = ROUTER_ARTIFACT.artifact;
+
+/// Whether this build offers the router: the switch, the checksum check
+/// before a load, and a complete pin with a real URL. False in this build.
+pub fn router_offered() -> bool {
+    router_offered_with(ROUTER_OFFERED, &ROUTER_ARTIFACT)
+}
+
+/// `router_offered`, pure: the switch and the pin as parameters.
+pub fn router_offered_with(switch: bool, pin: &RouterArtifact) -> bool {
+    switch
+        && ROUTER_SHA256_CHECKED_BEFORE_LOAD
+        && pin.artifact.url != ROUTER_URL_PLACEHOLDER
+        && pin.artifact.bytes > 0
+        && pin.artifact.sha256.is_some()
+        && !pin.catalogue_version.is_empty()
+}
+
+/// The router's row in `ModelStatus` (`router`), present only when the
+/// router is offered.
+#[derive(Debug, Clone, Serialize)]
+pub struct RouterStatus {
+    /// The pinned file is in `models/router/model.bin`, whole: the pinned
+    /// size, and a marker that records the pinned SHA-256 (written only by
+    /// the download, after the check). What `load_coach_model("router")`
+    /// loads.
+    #[serde(rename = "onDisk")]
+    pub on_disk: bool,
+    /// What the router's folder takes on disk, a paused part included
+    /// (what Remove frees); 0 when there is none.
+    #[serde(rename = "sizeBytes")]
+    pub size_bytes: u64,
+    /// Bytes of a paused download, kept for the next start; 0 when none.
+    #[serde(rename = "partialBytes")]
+    pub partial_bytes: u64,
+    /// What the pinned file weighs.
+    #[serde(rename = "downloadBytes")]
+    pub download_bytes: u64,
+    /// Always true when offered: the SHA-256 is checked before adoption.
+    #[serde(rename = "checksumPinned")]
+    pub checksum_pinned: bool,
+    /// The pinned URL: the one `start_model_download` accepts for the router.
+    pub url: String,
+    /// The tool catalogue version the router learnt.
+    #[serde(rename = "catalogueVersion")]
+    pub catalogue_version: String,
+}
+
+/// The router's status in `dir` (`models/router/`), or `None` when it is not
+/// offered: then nothing is read from disk at all.
+pub fn router_status_in(dir: &Path, offered: bool, pin: &RouterArtifact) -> Option<RouterStatus> {
+    if !offered {
+        return None;
+    }
+    let a = &pin.artifact;
+    Some(RouterStatus {
+        on_disk: router_whole_in(dir, a),
+        size_bytes: dir_size(&dir.to_path_buf()),
+        partial_bytes: file_len(&part_path_for(&dir.join("model.bin"), a.url)),
+        download_bytes: a.bytes,
+        checksum_pinned: a.sha256.is_some(),
+        url: a.url.to_string(),
+        catalogue_version: pin.catalogue_version.to_string(),
+    })
+}
+
+/// Whether `dir/model.bin` is the pinned router file, whole: the pinned
+/// size, and a marker (written by `finish_brain_part` only after the
+/// SHA-256 matched) that records the router tier, that size and the pinned
+/// hash. A part, a file of another size, a file put there by hand (no
+/// marker) or one checked against another hash is not.
+pub fn router_whole_in(dir: &Path, pin: &BrainArtifact) -> bool {
+    let Some(expected) = pin.sha256 else {
+        return false;
+    };
+    let model = dir.join("model.bin");
+    if std::fs::metadata(&model).map(|m| !m.is_file() || m.len() != pin.bytes).unwrap_or(true) {
+        return false;
+    }
+    let Some(marker) = read_brain_marker(dir) else {
+        return false;
+    };
+    marker.get("tier").and_then(serde_json::Value::as_str) == Some(ROUTER_TIER)
+        && marker.get("bytes").and_then(serde_json::Value::as_u64) == Some(pin.bytes)
+        && marker
+            .get("sha256")
+            .and_then(serde_json::Value::as_str)
+            .is_some_and(|h| h.eq_ignore_ascii_case(expected))
+}
+
+/// The router file to load from `dir`, pure: only when offered and whole.
+pub fn router_on_disk_in(dir: &Path, offered: bool, pin: &RouterArtifact) -> Option<RouterOnDisk> {
+    if !offered || !router_whole_in(dir, &pin.artifact) {
+        return None;
+    }
+    Some(RouterOnDisk {
+        dir: dir.to_path_buf(),
+        model: dir.join("model.bin"),
+        catalogue: pin.catalogue_version.to_string(),
+    })
+}
+
+/// Remove the router's folder: its file, its marker and any paused part.
+/// The player's Remove (`delete_models` with the router's tier).
+pub fn delete_router(app: &AppHandle) -> Result<(), String> {
+    delete_router_in(&models_dir(app)?.join(ROUTER_TIER))
+}
+
+fn delete_router_in(dir: &Path) -> Result<(), String> {
+    if dir.exists() {
+        std::fs::remove_dir_all(dir).map_err(|e| format!("Failed to delete the router: {e}"))?;
+    }
+    Ok(())
+}
 
 /// A router file to load, and the catalogue version it learnt.
 pub struct RouterOnDisk {
@@ -312,24 +454,16 @@ pub fn locate_router(app: &AppHandle) -> Result<Option<RouterOnDisk>, String> {
     if dev.is_some() {
         return Ok(dev);
     }
-    // Not offered, or offered with no checksum check before a load (review
-    // L2): nothing is loaded from the models folder.
-    if !ROUTER_OFFERED || !ROUTER_SHA256_CHECKED_BEFORE_LOAD {
+    // Not offered (or offered with no checksum check before a load, review
+    // L2): nothing is loaded from the models folder, nothing is even read.
+    let offered = router_offered();
+    if !offered {
         return Ok(None);
     }
-    let dir = models_dir(app)?.join(ROUTER_TIER);
-    let model = dir.join("model.bin");
-    // Only the pinned file, whole: a part, a stray or another build's file
-    // of another size is not the router this build learnt to trust.
-    let pinned = ROUTER_ARTIFACT.artifact.bytes;
-    if std::fs::metadata(&model).map(|m| !m.is_file() || m.len() != pinned).unwrap_or(true) {
-        return Ok(None);
-    }
-    Ok(Some(RouterOnDisk {
-        dir,
-        model,
-        catalogue: ROUTER_ARTIFACT.catalogue_version.to_string(),
-    }))
+    // Only the pinned file, whole and checked: a part, a stray, a file put
+    // there by hand or another build's file is not the router this build
+    // learnt to trust.
+    Ok(router_on_disk_in(&models_dir(app)?.join(ROUTER_TIER), offered, &ROUTER_ARTIFACT))
 }
 
 /// Classify a download URL into a brain family.
@@ -981,6 +1115,7 @@ pub fn check_model_status(app: &AppHandle) -> Result<ModelStatus, String> {
         brain_update_recommended,
         free_bytes: free_space_bytes(&dir),
         tiers,
+        router: router_status_in(&dir.join(ROUTER_TIER), router_offered(), &ROUTER_ARTIFACT),
     })
 }
 
@@ -1191,6 +1326,12 @@ fn delete_brain_tier_in(brain_root: &Path, tier: &str) -> Result<(), String> {
 /// (in the tier's directory, and in the old single place if one is left
 /// there). Never touches `model.bin`.
 pub fn discard_partial(app: &AppHandle, tier: &str, url: &str, asked_at: u64) -> Result<bool, String> {
+    if tier == ROUTER_TIER {
+        // The router's part lives in `models/router/`: `discard_partial_in`
+        // with the models folder as the root removes it there (and looks for
+        // none in the models folder itself, where none is ever written).
+        return discard_if_current(&models_dir(app)?, ROUTER_TIER, url, asked_at);
+    }
     if !is_brain_tier(tier) {
         return Err(format!("unknown brain tier {tier:?}"));
     }
@@ -1446,10 +1587,28 @@ fn tag_download_event<S: Serialize>(payload: S, generation: u64) -> Option<serde
 /// passes anything else through this command; so a `file://` URL, another
 /// host or another tier's file is refused rather than handed to curl.
 pub fn pinned_download(component: &str, tier: &str, url: &str) -> Result<&'static BrainArtifact, String> {
-    if component != "brain" {
-        return Err(format!("unknown download component {component:?}"));
+    pinned_download_when(router_offered(), component, tier, url)
+}
+
+/// `pinned_download`, pure: whether the router is offered is a parameter,
+/// so its offered behaviour is tested while `ROUTER_OFFERED` is false. The
+/// router's pin answers only component `"router"`, tier `"router"` and its
+/// pinned URL, and only when offered; the stock tiers' answers do not depend
+/// on it.
+pub fn pinned_download_when(
+    router_offered: bool,
+    component: &str,
+    tier: &str,
+    url: &str,
+) -> Result<&'static BrainArtifact, String> {
+    match component {
+        "brain" => artifact_for(tier, url)
+            .ok_or_else(|| format!("not a download this app offers for the {tier:?} tier: {url}")),
+        ROUTER_COMPONENT if !router_offered => Err("the router is not offered by this build".to_string()),
+        ROUTER_COMPONENT if tier == ROUTER_TIER && url == ROUTER_DOWNLOAD.url => Ok(&ROUTER_DOWNLOAD),
+        ROUTER_COMPONENT => Err(format!("not a download this app offers for the router: {tier:?} {url}")),
+        _ => Err(format!("unknown download component {component:?}")),
     }
-    artifact_for(tier, url).ok_or_else(|| format!("not a download this app offers for the {tier:?} tier: {url}"))
 }
 
 /// Progress event emitted to the frontend during download.
@@ -1588,6 +1747,47 @@ pub fn start_download(
                 return;
             }
         };
+
+        // The router (leg c3d3b): its one file, through the brain's check,
+        // into `models/router/`; no speech engine and no voices after it.
+        // `start_model_download` lets it through only when the router is
+        // offered (`pinned_download`); the pin is looked up again here.
+        if component == ROUTER_COMPONENT {
+            let outcome = match pinned_download(&component, &tier, &url) {
+                Ok(pin) => fetch_router_in(&models_dir.join(ROUTER_TIER), &url, pin, &cancel, &mut |d, t, f, stage| {
+                    let _ = app.emit(
+                        "model-download-progress",
+                        DownloadProgress {
+                            component: ROUTER_COMPONENT.to_string(),
+                            downloaded_bytes: d,
+                            total_bytes: t,
+                            fraction: f,
+                            done: false,
+                            stage,
+                        },
+                    );
+                }),
+                Err(e) => Err(BrainFetchError::Failed(e)),
+            };
+            let event = match outcome {
+                Ok(()) => {
+                    let bytes = file_len(&models_dir.join(ROUTER_TIER).join("model.bin"));
+                    let _ = app.emit(
+                        "model-download-progress",
+                        DownloadProgress::transfer(ROUTER_COMPONENT.to_string(), bytes, bytes, 1.0, true),
+                    );
+                    serde_json::json!({ "success": true, "tier": ROUTER_TIER })
+                }
+                Err(e) => {
+                    let discarded = after_brain_stop(&models_dir, ROUTER_TIER, &url, &e, &control.discard);
+                    brain_failure_event(&e, discarded)
+                }
+            };
+            let mut event = event;
+            event["component"] = serde_json::Value::from(ROUTER_COMPONENT);
+            let _ = app.emit("model-download-complete", event);
+            return;
+        }
 
         // Step 1: Download the brain model.
         //
@@ -2131,6 +2331,50 @@ fn fetch_brain(
         DownloadProgress::transfer("brain".to_string(), bytes, bytes, 1.0, true),
     );
     Ok(())
+}
+
+/// Fetch, check and adopt the router's file in `dir` (`models/router/`),
+/// through the stock tiers' own steps: the transfer resumes the URL's part
+/// (skipped when the part already has the pinned size), then
+/// `finish_brain_part` checks the exact size and the SHA-256 and only then
+/// renames the part over `model.bin`, with a marker that records the hash
+/// (`router_whole_in` reads it before any load). `on_progress(done, total,
+/// fraction, stage)`, stage `"transfer"` or `"checking"`.
+fn fetch_router_in(
+    dir: &Path,
+    url: &str,
+    pin: &BrainArtifact,
+    cancel: &AtomicBool,
+    on_progress: &mut dyn FnMut(u64, u64, f64, &'static str),
+) -> Result<(), BrainFetchError> {
+    if cancel.load(Ordering::Relaxed) {
+        return Err(BrainFetchError::Cancelled);
+    }
+    if pin.sha256.is_none() || pin.bytes == 0 {
+        // Never a router without its hash and size: nothing is fetched.
+        return Err(BrainFetchError::Failed("the router's pin has no checksum".to_string()));
+    }
+    if router_whole_in(dir, pin) {
+        // Already exactly this file.
+        return Ok(());
+    }
+    // Never over a stock tier's weights put here by an older build or a hand.
+    refuse_foreign_weights(dir, ROUTER_TIER)?;
+    std::fs::create_dir_all(dir).map_err(|e| BrainFetchError::Failed(format!("Failed to create dir: {e}")))?;
+    let part = part_path_for(&dir.join("model.bin"), url);
+    if let Some(free) = free_space_bytes(dir) {
+        let need = pin.bytes.saturating_sub(file_len(&part));
+        if free < need {
+            return Err(BrainFetchError::Space { need, free });
+        }
+    }
+    if file_len(&part) != pin.bytes {
+        eprintln!("[yames] router download: url={url} part={}", part.display());
+        curl_fetch(url, &part, cancel, Some(pin.bytes), &mut |d, t, f| on_progress(d, t, f, "transfer"))?;
+    }
+    finish_brain_part(dir, &part, url, ROUTER_TIER, Some(pin), pin.bytes, cancel, &mut |d, t| {
+        on_progress(d, t, if t > 0 { d as f64 / t as f64 } else { 0.0 }, "checking")
+    })
 }
 
 /// Check a fetched part and adopt it as the tier's `model.bin`.
@@ -2922,7 +3166,293 @@ mod router_tests {
         assert!(!(ROUTER_OFFERED && placeholder));
         assert!(!ROUTER_OFFERED || ROUTER_SHA256_CHECKED_BEFORE_LOAD);
         assert_eq!(a.artifact.tier, ROUTER_TIER);
-        assert!(a.artifact.url.starts_with("https://github.com/turutupa/yames/releases/download/"));
+        // The URL is the placeholder until the owner's word, and the router
+        // cannot be offered while it is.
+        assert!(!(ROUTER_OFFERED && a.artifact.url == ROUTER_URL_PLACEHOLDER));
+        assert!(a.artifact.url.starts_with("https://"));
+        assert!(a.artifact.url.ends_with(ROUTER_FILE_NAME));
+        // What the build says is what the switch and the pin say.
+        assert_eq!(router_offered(), router_offered_with(ROUTER_OFFERED, a));
+    }
+
+    /// The placeholder is unusable: a host no resolver answers, and no switch
+    /// offers a pin that carries it.
+    #[test]
+    fn the_placeholder_url_is_unusable_and_never_offered() {
+        let host = ROUTER_URL_PLACEHOLDER.trim_start_matches("https://").split('/').next().unwrap();
+        assert!(host.ends_with(".invalid"), "{host}");
+        assert_eq!(ROUTER_ARTIFACT.artifact.url, ROUTER_URL_PLACEHOLDER);
+        assert!(!router_offered_with(true, &ROUTER_ARTIFACT));
+        assert!(!router_offered_with(false, &ROUTER_ARTIFACT));
+        // A real URL with the switch on is offered; off is not.
+        let real = RouterArtifact {
+            artifact: BrainArtifact { url: "https://example.org/yames-router-1.7b-q8_0.gguf", ..ROUTER_ARTIFACT.artifact },
+            catalogue_version: "cv1-0123456789abcdef",
+        };
+        assert!(router_offered_with(true, &real));
+        assert!(!router_offered_with(false, &real));
+        // An incomplete pin is never offered.
+        let no_version = RouterArtifact { catalogue_version: "", ..real };
+        assert!(!router_offered_with(true, &no_version));
+        let no_hash = RouterArtifact { artifact: BrainArtifact { sha256: None, ..real.artifact }, ..real };
+        assert!(!router_offered_with(true, &no_hash));
+    }
+
+    /// The pin as the brief gives it: the file's own size and SHA-256.
+    #[test]
+    fn the_router_pin_is_the_trained_file() {
+        assert_eq!(ROUTER_ARTIFACT.artifact.bytes, 1_834_426_208);
+        assert_eq!(
+            ROUTER_ARTIFACT.artifact.sha256,
+            Some("ae6c7980b0e6ccad083e60e92723a5dab8c87c2717c5f325efa7e131972b703d")
+        );
+        assert_eq!(ROUTER_FILE_NAME, "yames-router-1.7b-q8_0.gguf");
+        // `routerCatalogueVersion()` of the snapshot d01b3b8c and of this
+        // branch, equal; `src/coach/ask/routerPin.test.ts` pins the same.
+        assert_eq!(ROUTER_ARTIFACT.catalogue_version, "cv1-f62e7d931c557043");
+        assert!(ROUTER_SHA256_CHECKED_BEFORE_LOAD);
+    }
+
+    #[test]
+    fn the_router_s_download_answers_only_when_offered() {
+        let url = ROUTER_ARTIFACT.artifact.url;
+        // Not offered: refused, whatever is asked.
+        assert!(pinned_download_when(false, "router", ROUTER_TIER, url).is_err());
+        // Offered: its pin, for exactly its component, tier and URL.
+        let pin = pinned_download_when(true, "router", ROUTER_TIER, url).unwrap();
+        assert_eq!(pin.bytes, ROUTER_ARTIFACT.artifact.bytes);
+        assert_eq!(pin.sha256, ROUTER_ARTIFACT.artifact.sha256);
+        assert!(pinned_download_when(true, "router", ROUTER_TIER, "https://example.org/other.gguf").is_err());
+        assert!(pinned_download_when(true, "router", "standard", url).is_err());
+        assert!(pinned_download_when(true, "brain", ROUTER_TIER, url).is_err());
+        assert!(pinned_download_when(true, "voice", ROUTER_TIER, url).is_err());
+        // The stock tiers answer the same either way.
+        for a in BRAIN_ARTIFACTS.iter() {
+            for offered in [false, true] {
+                assert_eq!(pinned_download_when(offered, "brain", a.tier, a.url).unwrap().url, a.url);
+                assert!(pinned_download_when(offered, "router", a.tier, a.url).is_err());
+            }
+        }
+        // And the command's own answer is the not-offered one.
+        assert!(pinned_download("router", ROUTER_TIER, url).is_err());
+    }
+
+    /// A folder of the test's own under the temp dir (never a fixed path),
+    /// removed when the test ends.
+    struct TestDir(PathBuf);
+
+    impl TestDir {
+        fn path(&self) -> &Path {
+            &self.0
+        }
+    }
+
+    impl Drop for TestDir {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    fn test_dir(tag: &str) -> TestDir {
+        static N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let n = N.fetch_add(1, Ordering::Relaxed);
+        let top = std::env::temp_dir().join(format!("yames-c3d3b-{tag}-{}-{n}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&top);
+        std::fs::create_dir_all(&top).unwrap();
+        TestDir(top)
+    }
+
+    fn leak(s: String) -> &'static str {
+        Box::leak(s.into_boxed_str())
+    }
+
+    fn sha_hex(bytes: &[u8]) -> String {
+        use sha2::{Digest, Sha256};
+        Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
+    }
+
+    /// A pin for a small local file: what the router's pin would be for it.
+    fn local_pin(url: &'static str, content: &[u8]) -> RouterArtifact {
+        RouterArtifact {
+            artifact: BrainArtifact {
+                tier: ROUTER_TIER,
+                url,
+                bytes: content.len() as u64,
+                sha256: Some(leak(sha_hex(content))),
+            },
+            catalogue_version: "cv1-0123456789abcdef",
+        }
+    }
+
+    const BODY: &[u8] = b"GGUF a small stand-in for the router's weights, checked like them";
+
+    #[test]
+    fn with_the_router_not_offered_nothing_is_listed_or_loaded() {
+        let tmp = test_dir("list");
+        let dir = tmp.path().join(ROUTER_TIER);
+        let pin = local_pin("https://example.org/r.gguf", BODY);
+        // A whole, checked file on disk...
+        std::fs::create_dir_all(&dir).unwrap();
+        let part = part_path_for(&dir.join("model.bin"), pin.artifact.url);
+        std::fs::write(&part, BODY).unwrap();
+        finish_brain_part(&dir, &part, pin.artifact.url, ROUTER_TIER, Some(&pin.artifact), pin.artifact.bytes, &AtomicBool::new(false), &mut |_, _| {})
+            .unwrap();
+        assert!(router_whole_in(&dir, &pin.artifact));
+        // ...is neither listed nor loaded while the router is not offered.
+        assert!(router_status_in(&dir, false, &pin).is_none());
+        assert!(router_on_disk_in(&dir, false, &pin).is_none());
+        // Offered, it is both.
+        let s = router_status_in(&dir, true, &pin).unwrap();
+        assert!(s.on_disk);
+        assert_eq!(s.partial_bytes, 0);
+        assert_eq!(s.download_bytes, BODY.len() as u64);
+        assert!(s.size_bytes >= BODY.len() as u64);
+        assert!(s.checksum_pinned);
+        assert_eq!(s.url, pin.artifact.url);
+        let r = router_on_disk_in(&dir, true, &pin).unwrap();
+        assert_eq!(r.model, dir.join("model.bin"));
+        assert_eq!(r.catalogue, pin.catalogue_version);
+        // The JSON the selector reads.
+        let json = serde_json::to_value(&s).unwrap();
+        for key in ["onDisk", "sizeBytes", "partialBytes", "downloadBytes", "checksumPinned", "url", "catalogueVersion"] {
+            assert!(json.get(key).is_some(), "{key}");
+        }
+        // Remove takes the folder.
+        delete_router_in(&dir).unwrap();
+        assert!(!dir.exists());
+        assert!(!router_status_in(&dir, true, &pin).unwrap().on_disk);
+    }
+
+    #[test]
+    fn a_part_a_wrong_size_a_wrong_hash_or_a_hand_placed_file_never_loads() {
+        let tmp = test_dir("never");
+        let dir = tmp.path().join(ROUTER_TIER);
+        std::fs::create_dir_all(&dir).unwrap();
+        let pin = local_pin("https://example.org/r.gguf", BODY);
+        let part = part_path_for(&dir.join("model.bin"), pin.artifact.url);
+        let no_stop = AtomicBool::new(false);
+        let finish = |bytes_pin: &BrainArtifact| {
+            finish_brain_part(&dir, &part, bytes_pin.url, ROUTER_TIER, Some(bytes_pin), bytes_pin.bytes, &no_stop, &mut |_, _| {})
+        };
+
+        // A part file alone: listed as paused, never loaded.
+        std::fs::write(&part, &BODY[..10]).unwrap();
+        let s = router_status_in(&dir, true, &pin).unwrap();
+        assert!(!s.on_disk);
+        assert_eq!(s.partial_bytes, 10);
+        assert!(router_on_disk_in(&dir, true, &pin).is_none());
+        // Finishing a short part keeps it (to resume) and adopts nothing.
+        assert!(matches!(finish(&pin.artifact), Err(BrainFetchError::Failed(_))));
+        assert!(part.exists());
+        assert!(!dir.join("model.bin").exists());
+
+        // A part longer than the pin: removed, nothing adopted.
+        let mut long = BODY.to_vec();
+        long.extend_from_slice(b"extra");
+        std::fs::write(&part, &long).unwrap();
+        assert!(matches!(finish(&pin.artifact), Err(BrainFetchError::Failed(_))));
+        assert!(!part.exists());
+        assert!(!dir.join("model.bin").exists());
+
+        // The right size and the wrong content: the checksum fails, the part
+        // goes, nothing is adopted.
+        let mut wrong = BODY.to_vec();
+        wrong[0] ^= 0xff;
+        std::fs::write(&part, &wrong).unwrap();
+        assert_eq!(finish(&pin.artifact), Err(BrainFetchError::Checksum));
+        assert!(!part.exists());
+        assert!(!dir.join("model.bin").exists());
+        assert!(router_on_disk_in(&dir, true, &pin).is_none());
+
+        // The pinned file put there by hand (no marker): not loaded.
+        std::fs::write(dir.join("model.bin"), BODY).unwrap();
+        assert!(!router_whole_in(&dir, &pin.artifact));
+        assert!(router_on_disk_in(&dir, true, &pin).is_none());
+
+        // A file checked against another hash (another pin of the same size):
+        // its marker records that hash, and this pin does not load it.
+        let other = local_pin("https://example.org/r.gguf", &wrong);
+        std::fs::write(&part, &wrong).unwrap();
+        finish(&other.artifact).unwrap();
+        assert!(router_whole_in(&dir, &other.artifact));
+        assert!(!router_whole_in(&dir, &pin.artifact));
+        assert!(router_on_disk_in(&dir, true, &pin).is_none());
+
+        // A whole file of the wrong size under a marker that claims the pin.
+        std::fs::write(dir.join("model.bin"), &BODY[..20]).unwrap();
+        assert!(!router_whole_in(&dir, &pin.artifact));
+        assert!(!router_whole_in(&dir, &other.artifact));
+    }
+
+    /// The whole download path with no network: curl reads a local file
+    /// (`file://`) into the part, the check runs, the file is adopted.
+    #[cfg(unix)]
+    #[test]
+    fn the_router_downloads_through_the_check_from_a_local_file() {
+        let tmp = test_dir("fetch");
+        let source = tmp.path().join("source.gguf");
+        std::fs::write(&source, BODY).unwrap();
+        let url = leak(format!("file://{}", source.display()));
+        let dir = tmp.path().join("models").join(ROUTER_TIER);
+        let pin = local_pin(url, BODY);
+        let no_stop = AtomicBool::new(false);
+        let mut stages: Vec<&'static str> = Vec::new();
+        fetch_router_in(&dir, url, &pin.artifact, &no_stop, &mut |_, _, _, stage| stages.push(stage)).unwrap();
+        assert_eq!(std::fs::read(dir.join("model.bin")).unwrap(), BODY);
+        assert!(!part_path_for(&dir.join("model.bin"), url).exists());
+        assert!(router_whole_in(&dir, &pin.artifact));
+        assert!(stages.contains(&"checking"));
+        assert_eq!(router_on_disk_in(&dir, true, &pin).unwrap().model, dir.join("model.bin"));
+        // Asked again: already there, nothing fetched.
+        fetch_router_in(&dir, url, &pin.artifact, &no_stop, &mut |_, _, _, _| panic!("fetched again")).unwrap();
+
+        // The same source against a pin with another hash: the checksum
+        // fails and nothing is adopted.
+        let dir2 = tmp.path().join("models2").join(ROUTER_TIER);
+        let mut other = BODY.to_vec();
+        other[1] ^= 0x55;
+        let bad = local_pin(url, &other);
+        assert_eq!(
+            fetch_router_in(&dir2, url, &bad.artifact, &no_stop, &mut |_, _, _, _| {}),
+            Err(BrainFetchError::Checksum)
+        );
+        assert!(!dir2.join("model.bin").exists());
+        assert!(!part_path_for(&dir2.join("model.bin"), url).exists());
+
+        // Against a pin of another size: nothing is adopted.
+        let dir3 = tmp.path().join("models3").join(ROUTER_TIER);
+        let short = local_pin(url, &BODY[..BODY.len() - 1]);
+        assert!(matches!(
+            fetch_router_in(&dir3, url, &short.artifact, &no_stop, &mut |_, _, _, _| {}),
+            Err(BrainFetchError::Failed(_))
+        ));
+        assert!(!dir3.join("model.bin").exists());
+        assert!(router_on_disk_in(&dir3, true, &short).is_none());
+
+        // A stop before it starts touches nothing.
+        let dir4 = tmp.path().join("models4").join(ROUTER_TIER);
+        let stop = AtomicBool::new(true);
+        assert_eq!(
+            fetch_router_in(&dir4, url, &pin.artifact, &stop, &mut |_, _, _, _| {}),
+            Err(BrainFetchError::Cancelled)
+        );
+        assert!(!dir4.exists());
+    }
+
+    #[test]
+    fn a_discard_removes_the_router_s_part_from_its_folder() {
+        let tmp = test_dir("discard");
+        let models = tmp.path();
+        let dir = models.join(ROUTER_TIER);
+        std::fs::create_dir_all(&dir).unwrap();
+        let url = "https://example.org/r.gguf";
+        let part = part_path_for(&dir.join("model.bin"), url);
+        std::fs::write(&part, b"partial").unwrap();
+        std::fs::write(dir.join("model.bin"), BODY).unwrap();
+        discard_partial_in(models, ROUTER_TIER, url).unwrap();
+        assert!(!part.exists());
+        // The file itself is never a discard's.
+        assert!(dir.join("model.bin").exists());
     }
 
     #[test]

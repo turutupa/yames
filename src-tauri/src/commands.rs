@@ -3575,6 +3575,24 @@ pub async fn delete_models(
         }
         let handle: SharedCoachEngine = engine.inner().clone();
         let app = app_handle.clone();
+        if tier == models::ROUTER_TIER {
+            // The router's Remove (leg c3d3b): the router is unloaded first
+            // when it is the resident model (a stock model stays), then its
+            // folder goes: the file, its marker, a paused part. Up to about
+            // 5 s with an owed warm-up (`coach::unload_model`).
+            return tokio::task::spawn_blocking(move || {
+                let _held = models::residency_lock();
+                let router_resident = handle.status().resident()
+                    && matches!(handle.status().role(), Some(crate::coach::ModelRole::Router { .. }));
+                if router_resident {
+                    crate::coach::unload_model(&handle)?;
+                    models::note_resident_brain(None);
+                }
+                models::delete_router(&app)
+            })
+            .await
+            .map_err(|e| format!("delete_models join failed: {e}"))?;
+        }
         return tokio::task::spawn_blocking(move || {
             let _held = models::residency_lock();
             if handle.status().resident() && models::resident_may_be(&app, &tier) {

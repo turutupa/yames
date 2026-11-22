@@ -2386,7 +2386,50 @@ export type ModelStatus = {
   tiers?: TierStatus[];
   /** Bytes free on the models' volume; null when the platform cannot say. */
   freeBytes?: number | null;
+  /**
+   * The router's row (leg c3d3b). `null` while this build does not offer the
+   * router (Rust's `ROUTER_OFFERED`, false in every build so far): then the
+   * row does not exist. Absent from an older backend (read it as `null`).
+   */
+  router?: RouterStatus | null;
 };
+
+/**
+ * The router's file (`ModelStatus.router`), present only when offered. Its
+ * row's file state: `onDisk` → downloaded; else `partialBytes > 0` → a
+ * paused download (Resume / Discard); else absent (Download, `downloadBytes`).
+ */
+export type RouterStatus = {
+  /**
+   * `models/router/model.bin` is the pinned file, whole: the pinned size and
+   * a marker recording the pinned SHA-256 (written only after the check).
+   * Exactly when `loadCoachModel("router")` can load it.
+   */
+  onDisk: boolean;
+  /** What the router's folder takes on disk, a paused part included (what Remove frees). */
+  sizeBytes: number;
+  /** A paused download's bytes, kept to resume from; 0 when none. */
+  partialBytes: number;
+  /** What the pinned file weighs (1,834,426,208 bytes for the 1.7B Q8_0). */
+  downloadBytes: number;
+  /** Always true when offered: the SHA-256 is checked before the file is adopted. */
+  checksumPinned: boolean;
+  /** The pinned URL: pass it to `startRouterDownload` / `discardRouterDownload`. */
+  url: string;
+  /** The tool catalogue version the router learnt (`routerCatalogueVersion()` when it matches the app). */
+  catalogueVersion: string;
+};
+
+/** The router's tier id and download component (`load_coach_model`, `start_model_download`). */
+export const ROUTER_TIER = "router";
+
+/**
+ * About how long Off or Remove can take with the router resident: the unload
+ * stops an owed warm-up and waits, bounded, for it to let go (Rust's
+ * `WARM_LET_GO`, 5 s). `unloadCoachModel()` / `removeRouter()` resolve when
+ * it is done; the row reads "unloading" while their promise is pending.
+ */
+export const ROUTER_UNLOAD_BUSY_MS = 5000;
 
 /** One tier's brain on disk (`ModelStatus.tiers`). */
 export type TierStatus = {
@@ -2435,6 +2478,12 @@ export type DownloadComplete = {
    */
   generation?: number;
   tier?: string;
+  /**
+   * `"router"` on every completion of the router's download (success,
+   * pause, cancel, failure); absent for a brain or a voice. A router's
+   * success also carries `tier: "router"`.
+   */
+  component?: string;
   /** Paused or cancelled by the player. */
   cancelled?: boolean;
   /** Cancelled, and the partial file was removed. */
@@ -2967,6 +3016,37 @@ export async function startModelDownload(url: string, component: string, filenam
  */
 export async function cancelModelDownload(opts?: { discard: boolean; tier: string; url: string }): Promise<void> {
   return opts ? invoke("cancel_model_download", opts) : invoke("cancel_model_download");
+}
+
+/**
+ * Start or resume the router's download (`RouterStatus.url`). Rust refuses
+ * it (the promise rejects) unless the router is offered and `url` is its
+ * pinned URL. Events: `model-download-progress` with `component: "router"`
+ * (`stage` "transfer", then "checking" while the SHA-256 runs, then one with
+ * `done: true`); one `model-download-complete` with `component: "router"`.
+ * No voices or speech engine come with it.
+ */
+export async function startRouterDownload(url: string): Promise<number | undefined> {
+  return startModelDownload(url, ROUTER_TIER, "model.bin", ROUTER_TIER);
+}
+
+/** Pause the router's download: the bytes stay for the next start to resume. */
+export async function pauseRouterDownload(url: string): Promise<void> {
+  return cancelModelDownload({ discard: false, tier: ROUTER_TIER, url });
+}
+
+/** Discard the router's download, running or paused: its part is removed. */
+export async function discardRouterDownload(url: string): Promise<void> {
+  return cancelModelDownload({ discard: true, tier: ROUTER_TIER, url });
+}
+
+/**
+ * Remove the router's file (and a paused part). Unloads it first when it is
+ * the resident model (up to about `ROUTER_UNLOAD_BUSY_MS`); a resident stock
+ * model stays.
+ */
+export async function removeRouter(): Promise<void> {
+  return deleteModels(ROUTER_TIER);
 }
 
 export function onPlaybackFinished(callback: () => void) {
