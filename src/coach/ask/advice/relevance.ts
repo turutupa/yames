@@ -70,14 +70,15 @@ export function advicePlan(mode: AdviceCheck, modelAllowed: boolean): AdvicePlan
  * question in the fresh sets `en-7` to `en-10` (a test says so). Leg adv9c-c
  * replaced six examples that were near copies (review adv9b L1), so this
  * prompt is not the one adv9b measured: the en-10 run is the one that counts.
- * adv11 (the relay, after en-11's misleading card) added the last three,
- * written fresh rather than taken from a set: a remedy that made no difference
- * and a fault at one fret against a fretting heading (no), and beside them a
- * string the player's own finger kills (yes), so "dead" alone does not read
- * as no. It also replaced "there is a rattle on the bass when i play open a"
- * and "the open strings sound fine but the 12th fret notes are off", near
- * copies of en-11 questions (the near-copy test reads en-11 now), with fresh
- * ones. A test holds that none of the five is a near copy of any fixture.
+ * adv11 tried two changes and took both out (the relay's rule: more than two
+ * more right answers lost over the development sets for either model): three
+ * examples of the set-up fault class (Standard lost ten more), and fresh
+ * replacements for the three examples that are near copies of en-11 questions
+ * (Standard lost three more). The prefix is byte-equal to e7e11ec7's; three of
+ * its examples are near copies of en-11 questions ("there is a rattle on the
+ * bass when i play open a", "the open strings sound fine but the 12th fret
+ * notes are off", "crackling noise when I turn the volume knob"), so en-11,
+ * a development set now, is no clean measure of the check (progress/adv11.md).
  */
 export const RELEVANCE_PREFIX = `TASK: A guitar or bass player typed a question. The app found one short help entry for it, shown by its heading. Decide whether that entry answers the question.
 
@@ -116,11 +117,11 @@ Question: what time does the pharmacy close
 Answer: no
 
 Entry: Where to place the fretting finger
-Question: something jingles inside the body whenever i pluck the lowest string unfretted
+Question: there is a rattle on the bass when i play open a
 Answer: no
 
 Entry: Why a string in a chord does not ring
-Question: harmonic and fretted note at the octave disagree on my strat
+Question: the open strings sound fine but the 12th fret notes are off
 Answer: no
 
 Entry: How to prepare to play for other people
@@ -136,20 +137,8 @@ Question: does playing little fast fragments help my speed
 Answer: yes
 
 Entry: How to play louder and softer
-Question: my amp hums loudly whenever nothing is plugged into the input
-Answer: no
-
-Entry: How hard to press a note
-Question: tried pushing down way more firmly, that note still comes out lifeless
-Answer: no
-
-Entry: Where to place the fretting finger
-Question: one spot on the g, the ninth fret, chokes off while every neighbour rings
-Answer: no
-
-Entry: Why a string in a chord does not ring
-Question: my ring finger leans over and kills the open b in my c shape
-Answer: yes`;
+Question: crackling noise when I turn the volume knob
+Answer: no`;
 
 /** The answer's two words, and nothing else. */
 export const RELEVANCE_GRAMMAR = 'root ::= "yes" | "no"';
