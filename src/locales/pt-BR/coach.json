@@ -76,7 +76,9 @@
       "notOnThisDevice": "indisponível neste dispositivo",
       "downloading": "baixando {{percent}}",
       "downloadingNoPercent": "baixando",
-      "checking": "verificando o download"
+      "checking": "verificando o download",
+      "warming": "aquecendo",
+      "unloading": "descarregando"
     },
     "state": {
       "ready": "Carregado e pronto",
@@ -91,7 +93,16 @@
       "noRoom": "Não baixado. Precisa de {{need}}, {{free}} livres",
       "downloading": "Baixando",
       "checking": "Verificando o download",
-      "lowMemory": "Este computador tem menos memória do que este modelo precisa; pode ficar lento ou não carregar"
+      "lowMemory": "Este computador tem menos memória do que este modelo precisa; pode ficar lento ou não carregar",
+      "warming": "Aquecendo. O Perguntar o usa quando isso terminar, nunca durante uma tomada",
+      "unloading": "Descarregando…"
+    },
+    "router": {
+      "name": "Ajudante Perguntar",
+      "what": "Só ajuda o Perguntar a entender o que você digita. Não escreve nada: dicas e notas continuam feitas por regras.",
+      "langs": "Entende pedidos em {{langs}}.",
+      "langsNotHere": "Entende pedidos só em {{langs}}, não no idioma em que este app está, por isso não é oferecido aqui.",
+      "langsNotHereChosen": "Entende pedidos só em {{langs}}. No idioma em que este app está, o Perguntar funciona com as próprias regras."
     },
     "why": {
       "phone": "Indisponível neste dispositivo",

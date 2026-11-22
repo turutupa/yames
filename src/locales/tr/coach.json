@@ -76,7 +76,9 @@
       "notOnThisDevice": "bu cihazda yok",
       "downloading": "indiriliyor {{percent}}",
       "downloadingNoPercent": "indiriliyor",
-      "checking": "indirme denetleniyor"
+      "checking": "indirme denetleniyor",
+      "warming": "ısınıyor",
+      "unloading": "kaldırılıyor"
     },
     "state": {
       "ready": "Yüklendi ve hazır",
@@ -91,7 +93,16 @@
       "noRoom": "İndirilmedi. {{need}} gerekiyor, {{free}} boş",
       "downloading": "İndiriliyor",
       "checking": "İndirme denetleniyor",
-      "lowMemory": "Bu bilgisayarda bu modelin istediğinden az bellek var; yavaş çalışabilir veya yüklenemeyebilir"
+      "lowMemory": "Bu bilgisayarda bu modelin istediğinden az bellek var; yavaş çalışabilir veya yüklenemeyebilir",
+      "warming": "Isınıyor. Bittiğinde Sor onu kullanır, kayıt sırasında asla",
+      "unloading": "Bellekten kaldırılıyor…"
+    },
+    "router": {
+      "name": "Sor yardımcısı",
+      "what": "Yalnızca Sor'un yazdığını anlamasına yardım eder. Hiçbir şey yazmaz: ipuçları ve notlar yine kurallarla üretilir.",
+      "langs": "Şu dillerdeki istekleri anlar: {{langs}}.",
+      "langsNotHere": "Yalnızca şu dillerdeki istekleri anlar: {{langs}}. Uygulamanın ayarlandığı dili anlamadığı için burada sunulmaz.",
+      "langsNotHereChosen": "Yalnızca şu dillerdeki istekleri anlar: {{langs}}. Uygulamanın ayarlandığı dilde Sor kendi kurallarıyla çalışır."
     },
     "why": {
       "phone": "Bu cihazda yok",

@@ -76,7 +76,9 @@
       "notOnThisDevice": "indisponible sur cet appareil",
       "downloading": "téléchargement {{percent}}",
       "downloadingNoPercent": "téléchargement",
-      "checking": "vérification du téléchargement"
+      "checking": "vérification du téléchargement",
+      "warming": "préchauffage",
+      "unloading": "déchargement"
     },
     "state": {
       "ready": "Chargé et prêt",
@@ -91,7 +93,16 @@
       "noRoom": "Non téléchargé. Demande {{need}}, {{free}} libres",
       "downloading": "Téléchargement",
       "checking": "Vérification du téléchargement",
-      "lowMemory": "Cet ordinateur a moins de mémoire que ce modèle n'en demande ; il peut être lent ou ne pas se charger"
+      "lowMemory": "Cet ordinateur a moins de mémoire que ce modèle n'en demande ; il peut être lent ou ne pas se charger",
+      "warming": "Préchauffage. Demander l'utilise une fois terminé, jamais pendant une prise",
+      "unloading": "Déchargement…"
+    },
+    "router": {
+      "name": "Aide Demander",
+      "what": "Aide seulement Demander à comprendre ce que tu tapes. Il n'écrit rien : les conseils et les notes restent faits par les règles de l'app.",
+      "langs": "Comprend les demandes en {{langs}}.",
+      "langsNotHere": "Comprend les demandes en {{langs}} seulement, pas dans la langue de l'app, donc il n'est pas proposé ici.",
+      "langsNotHereChosen": "Comprend les demandes en {{langs}} seulement. Dans la langue de l'app, Demander fonctionne avec ses propres règles."
     },
     "why": {
       "phone": "Indisponible sur cet appareil",

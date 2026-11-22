@@ -76,7 +76,9 @@
       "notOnThisDevice": "không có trên thiết bị này",
       "downloading": "đang tải về {{percent}}",
       "downloadingNoPercent": "đang tải về",
-      "checking": "đang kiểm tra bản tải về"
+      "checking": "đang kiểm tra bản tải về",
+      "warming": "đang khởi động",
+      "unloading": "đang gỡ khỏi bộ nhớ"
     },
     "state": {
       "ready": "Đã tải và sẵn sàng",
@@ -91,7 +93,16 @@
       "noRoom": "Chưa tải về. Cần {{need}}, còn trống {{free}}",
       "downloading": "Đang tải về",
       "checking": "Đang kiểm tra bản tải về",
-      "lowMemory": "Máy tính này có ít bộ nhớ hơn mức mô hình này cần; có thể chạy chậm hoặc không tải được"
+      "lowMemory": "Máy tính này có ít bộ nhớ hơn mức mô hình này cần; có thể chạy chậm hoặc không tải được",
+      "warming": "Đang khởi động. Hỏi sẽ dùng nó khi xong, không bao giờ trong lúc thu",
+      "unloading": "Đang gỡ khỏi bộ nhớ…"
+    },
+    "router": {
+      "name": "Trợ lý Hỏi",
+      "what": "Chỉ giúp Hỏi hiểu điều bạn gõ. Nó không viết gì: gợi ý và ghi chú vẫn do quy tắc của ứng dụng tạo ra.",
+      "langs": "Hiểu yêu cầu bằng {{langs}}.",
+      "langsNotHere": "Chỉ hiểu yêu cầu bằng {{langs}}, không hiểu ngôn ngữ mà ứng dụng này đang đặt, nên không được đưa ra ở đây.",
+      "langsNotHereChosen": "Chỉ hiểu yêu cầu bằng {{langs}}. Với ngôn ngữ mà ứng dụng này đang đặt, Hỏi hoạt động theo quy tắc riêng."
     },
     "why": {
       "phone": "Không có trên thiết bị này",

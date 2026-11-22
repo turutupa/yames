@@ -76,7 +76,9 @@
       "notOnThisDevice": "no disponible en este dispositivo",
       "downloading": "descargando {{percent}}",
       "downloadingNoPercent": "descargando",
-      "checking": "comprobando la descarga"
+      "checking": "comprobando la descarga",
+      "warming": "calentando",
+      "unloading": "descargando de memoria"
     },
     "state": {
       "ready": "Cargado y listo",
@@ -91,7 +93,16 @@
       "noRoom": "Sin descargar. Necesita {{need}}, hay {{free}} libres",
       "downloading": "Descargando",
       "checking": "Comprobando la descarga",
-      "lowMemory": "Este equipo tiene menos memoria de la que quiere este modelo; puede ir lento o no cargar"
+      "lowMemory": "Este equipo tiene menos memoria de la que quiere este modelo; puede ir lento o no cargar",
+      "warming": "Calentando. Preguntar lo usa cuando termine, nunca durante una toma",
+      "unloading": "Quitando de la memoria…"
+    },
+    "router": {
+      "name": "Ayudante Preguntar",
+      "what": "Solo ayuda a Preguntar a entender lo que escribes. No escribe nada: los consejos y las notas siguen saliendo de las reglas de la app.",
+      "langs": "Entiende peticiones en {{langs}}.",
+      "langsNotHere": "Entiende peticiones solo en {{langs}}, no en el idioma en que está la app, así que aquí no se ofrece.",
+      "langsNotHereChosen": "Entiende peticiones solo en {{langs}}. En el idioma en que está la app, Preguntar funciona con sus propias reglas."
     },
     "why": {
       "phone": "No disponible en este dispositivo",
