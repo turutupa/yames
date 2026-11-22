@@ -29,7 +29,8 @@ afterEach(async () => {
 });
 
 describe("Ask's panel primes the advice's words", () => {
-  it("off, as shipped: mounting loads nothing", async () => {
+  it("off (the switch put back): mounting loads nothing", async () => {
+    __setAdviceOfferedForTests(false);
     render(<AskPanel lookingAt={null} onClose={() => {}} />);
     await flush();
     expect(adviceLoaded("en")).toBeNull();
@@ -44,8 +45,8 @@ describe("Ask's panel primes the advice's words", () => {
     expect(adviceLoaded("en")).toBeNull();
   });
 
-  it("on: mounting loads the app language's words, ready before the first question", async () => {
-    __setAdviceOfferedForTests(true);
+  it("on, as shipped: mounting loads the app language's words, ready before the first question", async () => {
+    __setAdviceOfferedForTests(null);
     render(<AskPanel lookingAt={null} onClose={() => {}} />);
     await waitFor(() => expect(adviceLoaded("en")).not.toBeNull());
     expect(adviceLoaded("en")?.lng).toBe("en");

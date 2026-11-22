@@ -137,7 +137,12 @@ afterEach(() => {
   __setModelLangsForTests(null);
 });
 
-describe("off, as shipped: nothing changes", () => {
+describe("off (the switch put back: ADVICE_OFFERED false, ADVICE_CHECK 'when-model'): nothing changes", () => {
+  beforeEach(() => {
+    __setAdviceOfferedForTests(false);
+    __setAdviceCheckForTests("when-model");
+  });
+
   // First in the file, so nothing has loaded the words before it (a fresh module per file).
   it("no entry text is loaded by any Ask path: model Off, a model choosing advice, the panel's priming", async () => {
     primeAdvice("en");
@@ -178,7 +183,7 @@ describe("off, as shipped: nothing changes", () => {
       fresh();
       on.push({ engine: engineFor(q), turns: thread() });
     }
-    __setAdviceOfferedForTests(null);
+    __setAdviceOfferedForTests(false);
     const answeredByAdvice = on.filter((x) => x.engine === "advice").length;
     // With the real Paths loaded, search answers some of them first (the order: Paths before advice).
     expect(answeredByAdvice, "the list holds questions an entry answers").toBeGreaterThanOrEqual(3);
@@ -227,9 +232,25 @@ describe("off, as shipped: nothing changes", () => {
   });
 });
 
-describe("on (the test seam), model Off", () => {
+describe("on, model Off", () => {
   beforeEach(async () => {
     __setAdviceOfferedForTests(true);
+    await loadAdvice("en");
+  });
+
+  it("as shipped (ADVICE_CHECK 'required'): no model to say yes, so where an entry matches, the honest line, no card", () => {
+    __setAdviceOfferedForTests(null);
+    noPaths();
+    expect(engineFor("how should I practise chord changes")).toBe("plain");
+    expect(kinds()).toEqual(["user", "app"]);
+    expect(cards(getAskState().turns).filter((c) => c.source.kind === "general")).toEqual([]);
+  });
+});
+
+describe("on, ADVICE_CHECK 'when-model' (the seam), model Off", () => {
+  beforeEach(async () => {
+    __setAdviceOfferedForTests(true);
+    __setAdviceCheckForTests("when-model");
     await loadAdvice("en");
   });
 

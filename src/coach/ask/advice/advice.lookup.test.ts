@@ -1252,13 +1252,16 @@ describe("near misses and real phrasings, through adviceFor (switch on)", () => 
 });
 
 describe("the switch", () => {
-  it("ships off", () => {
-    expect(ADVICE_OFFERED).toBe(false);
-    expect(adviceAnswers("en")).toBe(false);
+  it("ships on, in English only (the owner, 2026-11-22)", () => {
+    expect(ADVICE_OFFERED).toBe(true);
+    expect(adviceAnswers("en")).toBe(true);
+    expect(adviceAnswers("de")).toBe(false);
   });
 
   // That priming loads nothing while off is `askAdvice.test.ts`'s first test (a fresh module, nothing loaded before it).
-  it("off: nothing answers, even with the words in memory", async () => {
+  it("off (the switch put back): nothing answers, even with the words in memory", async () => {
+    __setAdviceOfferedForTests(false);
+    expect(adviceAnswers("en")).toBe(false);
     await loadAdvice("en");
     expect(adviceFor("how should I practise chord changes", "en")).toBeNull();
   });
