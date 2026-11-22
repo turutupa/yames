@@ -73,6 +73,11 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
   Practice reminder asks it too." with "Undo".
 - The plan: "What's in it, and why", one row per part, each with "Swap". Press "Swap" → "Swap it
   for" with "Harder", "Something different", "Another style".
+- **NEW tonight** If you added exercises of your own to today (My exercises → add to today)
+  and they took the place of a review that was due: "1 review due today made room for the
+  exercises you added. It stays due." Right after launch, while those exercises are still
+  being built, Start waits: "The exercises you added for today are still being built. You can
+  start once they're ready." (a few seconds at most).
 - **NEW** After "Make this my finisher" on Jam (section 8), choose 20 minutes → the last row is
   your jam, "Finisher · not graded", "… the jam you chose to finish on today."
   At 5 to 15 minutes instead: "…, today's finisher, comes at 20 minutes: choose 20 to play it."
@@ -120,7 +125,10 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
   neck, "Add it" and a row of buttons starting with "Hear it". Press "Hear it" → it plays once and
   the button reads "Stop"; press it to stop. "Add it" → "Added … to My exercises." with "Undo".
 - **NEW** On Jam with a saved jam open, press "Make this my finisher" in Ask → "Make … today's
-  finisher: …" with a button "Go". Press "Go" → "… is today's finisher: …" with Undo.
+  finisher: …" with the button "Make this my finisher" (**NEW tonight**: it read "Go"). Press it
+  → "… is today's finisher: …" with Undo.
+- **NEW tonight** On a Path's Step page type "play (an exercise's name)" → while the offer is
+  open in Ask, that exercise's row on the Step page wears an amber edge; "Not now" removes it.
 
 ### 5. Ask, with a model
 
@@ -205,7 +213,6 @@ Installer: <INSTALLER FILE> (in C:\Users\delgado\Desktop\yames-test\), built fro
 
 ## Known limits
 
-- Ask's finisher offer has a button reading "Go", not a word that names the action.
 - Typed changes ("slower", "loop bars 3 to 4") are offers with one button; only the chips act
   at once. Typed commands work in every app language; typed questions are matched in English
   only (other languages get the chips and a search over your Paths).
