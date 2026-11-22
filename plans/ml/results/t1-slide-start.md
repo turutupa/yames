@@ -56,7 +56,8 @@ without an affected note, and each affected string before its first affected not
 strings changed.
 
 Re-rendered with `--synth-rev 3` as synth-v3 (synth-v1's jobs and packs) and synth-lg-v3, `tools/ml/scripts/t1k_chain.sh`
-step 0 (labels identical to the old sets'; the diff of the audio is in PROGRESS.md once rendered). N1 runs also train
+step 0. Labels identical to the old sets'; audio differs only in the affected Takes: synth-v1 to synth-v3 780 of
+14,088 items (260 Takes), synth-lg-v2 to synth-lg-v3 879 of 5,625 (293 Takes). N1 runs also train
 on synth-v1 (another worktree, whose `synth.py` has both branches): its slid-to onsets there were picks. That is for
 the N1 owner to weigh.
 
@@ -97,6 +98,40 @@ T1 (`YAMES_TECH_MODEL`), same Takes:
 The 0/354 bar holds on v2 (0/357: three more slid-to notes reach T1). t1j loses 3 picked catches, all slide targets
 in `slides|picked_legato`: in v1 the note before them was a hammer-on-like slide start, in v2 a real pick, so T1 now
 sees picked then picked, which it is less sure of. t1d moves by one.
+
+## t1k: t1j retrained on the fixed sets (2026-11-21 evening)
+
+`tools/ml/scripts/t1k_chain.sh` (log `/tmp/t1-5/t1k_chain.out`): t1j's recipe on synth-v3 and synth-lg-v3
+(`--drop synth-v3@di:hammer+tap`, `--init t1d`), seeds 20261119 (`t1k`) and 20261122 (`t1k-s2`). Bench cells read
+from each run's `results.json` (`tech|<chain>|all|...`); bench synth 1 = `.detect-bench/<run>-on-check` (t1d, t1j:
+`/tmp/t1-5/bench/<run>-v1`), bench synth 2 = `.detect-bench/<run>-on-v2` (t1d, t1j: `/tmp/t1-5/bench/<run>-v2`).
+
+| model | v1: picked caught (di + di_gain) / good legato called picked / good legato answered | v2 |
+|---|---|---|
+| t1d | 22 of 84 (0 of 24) / 0 of 354 / 308 | 21 of 84 (0 of 24) / 0 of 357 / 310 |
+| t1j | 38 of 84 (8 of 24) / 0 of 354 / 264 | 35 of 84 (7 of 24) / 0 of 357 / 269 |
+| t1j-s2 | 30 of 84 (5 of 24) / 0 of 354 / 269 | T1K-J2-V2 |
+| **t1k** | **39 of 84 (10 of 24)** / **0 of 354** / 265 | **35 of 84 (9 of 24)** / **0 of 357** / 269 |
+| t1k-s2 | 37 of 84 (7 of 24) / 0 of 354 / 270 | 34 of 84 (5 of 24) / 0 of 357 / 274 |
+
+detect:check with t1k and with t1k-s2 on (bench synth 1, `fast.json`): 1,704 gated, 0 worse / 0 better.
+
+Real audio (`t1_gates.py`, from each run's `eval.json` and `agpt*.json`):
+
+| bar | t1j | t1j-s2 | t1k | t1k-s2 |
+|---|---|---|---|---|
+| EG-IPT neck legato called picked, as recorded + DI via 6 chains (10,764) | 1 | 3 | 1 | **0** |
+| AG-PT picked called legato, as recorded (gate <= 0.05%) | 0.000% | 0.000% | 0.007% (1) | 0.007% (1) |
+| AG-PT via phone AGC / noisy laptop | 0.060 / 0.141% | 0.060 / 0.175% | 0.074 / 0.101% | 0.067 / 0.128% |
+| AG-PT picked caught, as recorded | 54% | 57% | 56% | 55% |
+| EG-IPT held-out picked caught, as recorded | 91% | 93% | 91% | 92% |
+| real legato coverage, the app's sum (`t1_app_gates.py`) | APPCOV |
+
+Note on the synthetic validation rows of `eval.json`: `train.t1 --eval` still validates on **synth-v1**, whose
+`slide` labels are mostly picks (above). t1k's synthetic slide recall there drops (DI via chains 93-98% to 79-93%,
+coverage 61-77% to 36-54%) because it no longer calls "a pick then pitch steps" a slide; that is the fix, not a
+loss. Real slides (EG-IPT, t1j to t1k): as recorded recall 90 to 89%; DI via the 6 chains 76-94% to 88-94% (the noisy
+laptop gains most), precision at 0.9 96.5-100% to 95.5-100%.
 
 ## Review (independent, fresh agent, 2026-11-21)
 

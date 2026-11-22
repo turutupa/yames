@@ -1,3 +1,26 @@
+# T1-5, resumed 11-21 evening (cards #140, #141): branch `mvp-ml-t1`
+
+The first T1-5 agent stopped at 19:17 (budget). Resumed by a new agent running as the Linux user `dgx-delgado`
+(paths below are absolute: `/home/dgx-personal/projects/...`; that user's `~/projects`).
+
+State found:
+- **#140 (slide-start quirk) done and reviewed** (`results/t1-slide-start.md`; commits d5c08284, 1c88aba0): bench
+  synth version 2 (`--bench-synth 2`, now the default, baselines `fast-synth2*.json`), factory `--synth-rev 3`; the
+  review also found the factory's slid-to notes rendered as picks (94-97% of synthetic `slide` labels). Sets
+  synth-v3 and synth-lg-v3 rendered. The only uncommitted change was the re-render's diff numbers in that file
+  (coherent; committed with this section).
+- **#141 (legato recall) diagnosed, flag built, reviewed** (`results/t1-legato-recall.md`; c03d6cfb, 210983db):
+  the loss is the note model's "sounding" output on quick quiet mic notes, not the onset detector or the rule;
+  `YAMES_VERIFY_SOFT_RISE` off by default, 0 worse on detect:check, not recommended for default.
+- **`tools/ml/scripts/t1k_chain.sh` finished** (both instances, the second at about 20:20; log
+  `/tmp/t1-5/t1k_chain.out`): t1k and t1k-s2 trained (t1j's recipe on synth-v3 / synth-lg-v3, seeds 20261119 and
+  20261122), evals, AG-PT, NNEF (`.models/yames-ml/t1k{,-s2}/t1k{,-s2}.nnef.tar`, 0.62 ms an onset, NNEF = ONNX),
+  detect:check on bench synth 1 with each on: 1,704 gated, 0 worse / 0 better; bench synth 2 runs in
+  `.detect-bench/t1k{,-s2}-on-v2`. Results and verdict: `results/t1-slide-start.md`, section "t1k".
+
+Next commands: see the t1k section of `results/t1-slide-start.md` (what is still to measure) and the end of this
+section once updated.
+
 # T1-4 (card #137, 2026-11-21 day): branch `mvp-ml-t1`
 
 Worktree `~/projects/yames-mvp-ml-t1`; not pushed. Results: `results/t1-di-diagnosis.md`, `results/t1f.md`,
