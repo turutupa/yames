@@ -185,7 +185,7 @@ describe("answerCardFor: the seam for the text box's send path", () => {
   });
 
   it("adv13: a caveat is drawn under the heading and above the answer, in the secondary caption, the source line unchanged; without one, none", () => {
-    const caveat = "If the problem stays at one fret or on one string however it is fretted and however gently it is played, it is the instrument: a repair shop or a teacher should hear it.";
+    const caveat = "If the problem stays at one fret or on one string however it is fretted and however gently it is played, or only a very hard press clears it, it is the instrument: a repair shop or a teacher should hear it.";
     const { unmount } = render(<AskCardTurn card={adviceCard("Press only as hard as the note needs.", "How hard to press a note", caveat)} />);
     const card = screen.getByTestId("ask-card");
     const heading = screen.getByTestId("ask-card-heading");

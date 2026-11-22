@@ -244,6 +244,9 @@ export const SYMPTOM_PRONE_IDS: readonly AdviceId[] = [
   "bass.pick",
   "bass.ghostNotes",
   "bass.slap",
+  // Review adv13 finding 7: its asks are how notes sound against the pick ("notes ring at the wrong moment", a
+  // note that sounds smeared). Not `picking.alternate`: its subject is the pick's direction, not a sound.
+  "technique.syncHands",
 ];
 
 /**

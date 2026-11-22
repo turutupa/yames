@@ -899,46 +899,73 @@ export function closeRestatement(query: string, index: AdviceIndex, doc: number)
  *
  * (a) It opens with an asking frame (the development sets' how-tos, as a class).
  */
+// Review adv13 finding 1: METHOD frames only, whose subject is the player and whose verb is an action. A state frame
+// ("is it normal that ...", "what is wrong with ...", "should my low e ...", "how long should a note last ...") is
+// no how-to.
 const ASKING_FRAME = new RegExp(
   "^(" +
     [
-      "how (do|does|did|can|could|should|would|will|to|much|long|far|hard|often|many|fast|slow|loud|soft|high|low|close|tight|wide|big|important|exactly)",
-      "how (i|you|we) ",
-      "what (is|are|s|does|do|kind|sort|type|should|would|exactly)",
-      "whats",
-      "which",
-      "when (should|do|does|is|are|to|can)",
-      "where (should|do|does|is|are|to|on|exactly|in)",
-      "(should|shall|can|could|may|must) (i|you|we|my|one|the|a|bass|guitar|beginners?) ",
-      "should \\w+ (notes?|strings?|chords?|lines?|fingers?|hands?) (be|go|ring|stay)",
-      "do (i|you|we|real|most|pro|good|professional) ",
-      "is (it|there|that|this) (ok|okay|alright|fine|bad|normal|better|worse|worth|possible|true|wrong|right|necessary|important|a (good|bad|trick|way|reason))",
-      "is (playing|using|practi[cs]ing|learning|pressing|holding|picking|strumming) ",
-      "am i ",
-      "are (there|you supposed)",
-      "any (tips|advice|tricks|exercises?)",
+      "how (do|can|could|should|would|will|did|might) (i|you|we|one) \\w+",
+      "how to \\w+",
+      "how (hard|much|far|close|often|long|fast|slow|tight|high|low|loud|soft|firmly|lightly|many)( \\w+)? (do|does|should|can|could|must|would|to) (i |you |we )?\\w+",
+      "where( exactly)?( on the (fret|frets|neck|string|fretboard))? (do|should|can|would) (i|you|we) (put|place|rest|position|hold|keep|anchor|fret|press|start|begin|plant|go)",
+      "where( exactly)?( on the (fret|frets|neck|string|fretboard))? should my (finger|fingers|hand|thumb|palm|wrist) (go|sit|rest|be)",
+      "how should my (\\w+ )?(hand|hands|arm|wrist|fingers?|thumb|palm) (move|sit|be|look|go|rest)",
+      "how (do|does) \\w+( \\w+){0,4} work",
+      "what (is|are) (a |an )?(?!(wrong|up|happening|going|the (reason|problem|matter|cause|issue|deal)|my|it|this|that)\\b)\\w+",
+      "(should|can|could|may|must) (i|you|we) \\w+",
+      "when (should|do|can) (i|you|we) \\w+",
+      "which \\w+ (should|do|can) (i|you|we) \\w+",
+      "is (playing|using|practi[cs]ing|learning|holding|picking|strumming|plucking|fingerpicking) \\w+",
+      "do (real|most|pro|good|professional) \\w+ \\w+",
+      "any (tips|advice|tricks|exercises?) (for|to|on|about)",
       "tips? (for|to|on|about)",
-      "(the )?best (way|ways|method|exercises?) ",
-      "ways? to ",
+      "(the )?best (way|ways|method|exercises?) (to|for)",
+      "ways? to \\w+",
       "teach me",
       "help me (learn|understand|practi[cs]e|get|play)",
-      "explain",
-      "is it better",
-      "should my",
+      "explain how",
     ].join("|") +
     ")\\b",
 );
+/**
+ * Review adv13 finding 2: closed classes that make a how-to about the instrument's sound, whatever its frame: an
+ * instrument noun as the subject of a sound or duration verb, a result clause ("so it rings", "make the note last"),
+ * or one fret or one string named (the caveat's own condition).
+ */
+const INSTRUMENT_SUBJECT =
+  /\b(it|they|notes?|the note|strings?|the string|frets?|chords?|sound|tone|sustain|[b-g] string|(low|high) e)( (?!to\b)\w+){0,2}? (sounds?|sounding|rings?|ringing|lasts?|dies|died|buzz\w*|rattl\w*|hits|cuts? out|drops? out|fades?|keeps (dropping|cutting|dying|buzzing|fading)|(is|are|gets|goes|seems) (\w+ )?(weak|weaker|quiet|quieter|dead|short|shorter|dull|thin|off|wrong|muted|muffled|louder|softer|gone))\b|\bso (that )?(it|they|the notes?|the strings?|notes?)\b|\bmake (it|them|the notes?|the strings?|notes?|the chord) (last|ring|sound|sustain|clean|clear|louder)\b/;
+const ONE_PLACE =
+  /\b(\d+(st|nd|rd|th)?|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)( \w+)? frets?\b|\bfrets? \d+\b|\b(the|my|your|on|open|low|high) [a-g] string\b|\b[b-g] string\b|\b(low|high) e\b|\b(high|upper|top|first few|last few) frets\b/;
 /** (b) No fix verb: a how-to that asks to stop, fix or get rid of something is a complaint. */
 const FIX_VERB = /\b(stop|stops|stopping|fix|fixing|fixed|avoid|avoiding|prevent|preventing|rid|cure|curing|solve|solving|eliminate|without|sort (it |this |that |them )?out|keeps? (\w+ ){0,3}from|kept (\w+ ){0,3}from|why|how come)\b/;
+/** The form alone: an asking frame, no fix verb, no instrument-noun subject or result clause, no fret or string named. */
+function howToForm(s: string): boolean {
+  return ASKING_FRAME.test(s) && !FIX_VERB.test(s) && !INSTRUMENT_SUBJECT.test(s) && !ONE_PLACE.test(s);
+}
 /**
- * Whether `query` is a plain how-to for entry `doc`: (a) an asking frame, (b) no fix verb, (c) no sound term
- * (`SOUND_TERM`) that the entry's own asks and heading lack.
+ * Review adv13 finding 3: a question that is not a how-to by form and speaks of the instrument's sound or of one
+ * fret or string, landing on an entry that is not prone, gets the triage card (the caveat does not fit there).
+ */
+export function instrumentComplaint(text: string): boolean {
+  const s = normalizeQuestion(text).replace(/\?/g, "").trim();
+  return !(ASKING_FRAME.test(s) && !FIX_VERB.test(s)) && (INSTRUMENT_SUBJECT.test(s) || ONE_PLACE.test(s));
+}
+/**
+ * Whether `query` is a plain how-to for entry `doc`: (a) a method frame, (b) no fix verb, (b2) no instrument-noun
+ * subject, result clause or named fret or string, (c) no sound term (`SOUND_TERM`) that the entry's own asks and
+ * heading lack.
  */
 export function plainHowTo(query: string, index: AdviceIndex, doc: number): boolean {
   const s = normalizeQuestion(query).replace(/\?/g, "").trim();
-  if (!ASKING_FRAME.test(s) || FIX_VERB.test(s)) return false;
+  if (!howToForm(s)) return false;
   const terms = adviceTokens(query, index.lng, false, index.fold);
   return !terms.some((t) => SOUND_TERM.test(t) && !index.entryTerms[doc].has(t));
+}
+
+/** Review adv13 finding 4: a close restatement is shown bare only when it also has a how-to's form. */
+export function bareRestatement(query: string, index: AdviceIndex, doc: number): boolean {
+  return howToForm(normalizeQuestion(query).replace(/\?/g, "").trim()) && closeRestatement(query, index, doc);
 }
 
 /** The triage entry's answer, or null when the language has none. */
@@ -1016,14 +1043,19 @@ export function adviceFor(text: string, lng: string): AdviceAnswer | null {
   // "caveat", that entry under the caveat (adv13), and under "replace" the triage entry (adv12).
   if (symptomRoute() === "triage" && symptomGate() === "replace") {
     // adv12 exactly: its prone list (with the technician's seven) and the triage entry.
-    if ([...SYMPTOM_PRONE_IDS, ...ADV12_EXTRA_PRONE_IDS].includes(hit.id) && !closeRestatement(text, index, index.ids.indexOf(hit.id))) {
+    const adv12Prone = [...SYMPTOM_PRONE_IDS.filter((id) => id !== "technique.syncHands"), ...ADV12_EXTRA_PRONE_IDS];
+    if (adv12Prone.includes(hit.id) && !closeRestatement(text, index, index.ids.indexOf(hit.id))) {
       return triageAnswer(file);
     }
   } else if (symptomRoute() === "triage" && SYMPTOM_PRONE_IDS.includes(hit.id)) {
     // adv13: the caveat unless the question is a close restatement or has a plain how-to form (the relay: the
     // caveat must stay rare on plain how-tos, and a complaint must not come back bare through open wording).
     const doc = index.ids.indexOf(hit.id);
-    if (!closeRestatement(text, index, doc) && !plainHowTo(text, index, doc)) return withCaveat(file, hit.id);
+    if (!bareRestatement(text, index, doc) && !plainHowTo(text, index, doc)) return withCaveat(file, hit.id);
+  } else if (symptomRoute() === "triage" && instrumentComplaint(text)) {
+    // Review adv13 finding 3: a complaint about the instrument's sound or one fret or string, on an entry that
+    // is not prone, is never that entry bare.
+    return triageAnswer(file);
   }
   return entryAnswer(file, hit.id);
 }
