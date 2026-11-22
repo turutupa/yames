@@ -9,7 +9,10 @@ tested changes shape; you can keep testing the morning build and move over when 
 - Windows: **`Yames_1.3.0-local.2611220704_arm64-setup_45f23f0d.exe`**
   (SHA-256 `1F0D503806E541C85B05F2E2F46749AC6CC8F489D53D665030FF504347B9364E`; built and never
   started, like the others)
-- Android: the relay builds the matching APK from the same code and adds its name here.
+- Android: **`Yames_1.3.0-beta.16_arm64_ddfd4cdc5d.apk`**
+  (SHA-256 `91f30c93c588499f3d6e210d89ec4cc4876bb0864f8155265332862ade09da63`; the relay's build
+  from the same code, same test key, so it installs over the beta on your phone; never installed
+  by anyone)
 
 What changed, and what to re-check (each is a minute):
 - **Ivory theme: the text on the soft (tonal) buttons is a shade darker.** The wizard's "Skip,
