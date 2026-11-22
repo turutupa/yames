@@ -3782,11 +3782,20 @@ pub async fn unload_coach_model(engine: State<'_, SharedCoachEngine>) -> Result<
     // Joining the inference thread is a blocking wait; keep it off the
     // async runtime.
     tokio::task::spawn_blocking(move || {
-        let _held = models::residency_lock();
+        // Before the residency lock (warm read, F4): a load holds that lock
+        // through its router's warm-up (up to 30 s), so the warm-up is
+        // stopped now, and no other (the load's exit, a lowered hold) begins
+        // until this Off is done. Let go of before the residency lock, so a
+        // load queued behind this Off warms as usual. With no router this is
+        // one epoch bump under the warm-up's slot lock and nothing else.
+        let off = crate::coach::warm::off_waiting();
+        let held = models::residency_lock();
         let unloaded = crate::coach::unload_model(&handle);
         if unloaded.is_ok() {
             models::note_resident_brain(None);
         }
+        drop(off);
+        drop(held);
         unloaded
     })
     .await
