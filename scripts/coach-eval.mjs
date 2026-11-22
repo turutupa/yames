@@ -10,6 +10,7 @@
 //   node scripts/coach-eval.mjs prompt   --out FILE
 //   node scripts/coach-eval.mjs check    [--lang L,...]   (each expected call judged by the runner)
 //   node scripts/coach-eval.mjs prose    --out DIR (--bin PATH --gguf FILE | --outcomes FILE) [--deadline-ms MS]   (leg c3c)
+//   node scripts/coach-eval.mjs prose-try --file FILE   (one candidate answer a line: shown / refused and why; leg c3cd)
 //
 // Every command that reads the set takes `--part 1|2|all` (default all): part 1
 // is `tools/<lng>.jsonl`, part 2 `tools/part2/<lng>.jsonl` (leg ho2).
@@ -388,6 +389,25 @@ async function cmdProse(ev, opt) {
   process.exit(report.violations === 0 ? 0 : 1);
 }
 
+/**
+ * Leg c3cd, for a fresh reader before prose turns on: each line of `--file`
+ * is a candidate answer, run through the app's own guard (`proseOk`); prints
+ * SHOWN or REFUSED (reason) per line, the words not on the allow-list, and
+ * the totals. No model, no files written. Exit 0 always (it is a probe).
+ */
+async function cmdProseTry(ev, opt) {
+  const vocab = ev.proseVocabularyCheck();
+  console.log(`allow-list: ${vocab.size} words; on a deny list: ${vocab.denied.length ? vocab.denied.map(([w, why]) => `${w} (${why})`).join(", ") : "none"}\n`);
+  if (typeof opt.file !== "string") fail("--file FILE is required (one candidate answer a line; # starts a comment)");
+  const rows = ev.proseTryLines(readFileSync(opt.file, "utf8"));
+  for (const r of rows) {
+    const off = r.offList.length ? `  [not on the list: ${r.offList.join(", ")}]` : "";
+    console.log(`${r.shown ? "SHOWN  " : `REFUSED (${r.why})`}  ${r.line}${off}`);
+  }
+  const shown = rows.filter((r) => r.shown).length;
+  console.log(`\n${shown} shown, ${rows.length - shown} refused, of ${rows.length}`);
+}
+
 async function cmdTitles(ev, opt) {
   if (typeof opt.out !== "string" || typeof opt.lang !== "string") fail("--out FILE and --lang L are required");
   const lines = [];
@@ -460,7 +480,7 @@ async function cmdGrammar(ev, opt) {
   writeFileSync(opt.out, ev.choiceGrammar(ev.toolCatalogue(ev.COACH_TOOLS), ev.EVAL_CARDS));
 }
 
-const commands = { prose: cmdProse, grammar: cmdGrammar, rules: cmdRules, requests: cmdRequests, score: cmdScore, model: cmdModel, chain: cmdChain, titles: cmdTitles, prompt: cmdPrompt, check: cmdCheck };
+const commands = { prose: cmdProse, "prose-try": cmdProseTry, grammar: cmdGrammar, rules: cmdRules, requests: cmdRequests, score: cmdScore, model: cmdModel, chain: cmdChain, titles: cmdTitles, prompt: cmdPrompt, check: cmdCheck };
 if (!commands[command]) fail(`usage: coach-eval.mjs <${Object.keys(commands).join("|")}> --out ...`);
 const ev = await loadEval();
 await commands[command](ev, opt);
