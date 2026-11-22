@@ -21,6 +21,7 @@
  */
 import { cancelGeneration, coachAsk, newGenerationId, type CoachAskOutcome, type CoachAskRequest, type CoachCapabilities } from "../../ipc";
 import type { BrainTier, ModelTier } from "../../types";
+import { getCoachModelSnapshot, type CoachModelSnapshot } from "../../hooks/coachLoader";
 import { estimateTokens, type CoachContext } from "../context";
 import { COACH_TOOLS, toolCatalogue } from "../tools/registry";
 import type { ToolArgs, ToolCall } from "../tools/types";
@@ -292,25 +293,52 @@ export async function askModelChoice(request: CoachAskRequest): Promise<AskedCho
 export const PROSE_MIN_MS = 1_500;
 
 /**
- * Leg c3cc: Ask's prose (the model's own words, labelled general advice) ships
- * **off**. The c3cb re-read showed 25 of 40 hand-written rule-breaking answers
- * that fit the grammar would pass the guard, so no prose call is made, the
- * choice "advice" is read as "none" (the plain statement), and nothing offers
- * or promises advice. `proseUsesModel` and `proseOffered` read this first.
- * Turned on only by the leg that closes the guard by construction (c3cd).
+ * Which loaded model may write Ask's prose (the model's own words, labelled
+ * general advice), leg c3ce. The guard closed by construction in c3cd (no
+ * rule-breaking text shown on three fixtures); then what got through was read:
+ * the Studio model's (Qwen3 8B) advice is plain and sound, the Standard
+ * model's (Qwen3 4B) wrong or empty too often to show under the coach's name.
+ * So **Studio may, Standard may not**, and a model this table does not name
+ * may not (nothing resident, a load in flight, weights that want an update,
+ * the trained router). English only and a GPU backend only stay the other
+ * gates' (`proseLang`, `proseUsesModel`, `proseOffered`).
  */
-export const PROSE_ENABLED = false;
+export const PROSE_MODELS: Readonly<Record<ModelTier, boolean>> = {
+  standard: false,
+  full: true,
+};
 
-/** Tests only: a value other than `PROSE_ENABLED` (null: the shipped one). Never set by the app. */
+/** Tests only: a value other than the table's for every model (null: the table). Never set by the app. */
 let proseEnabledOverride: boolean | null = null;
 
 export function __setProseEnabledForTests(on: boolean | null): void {
   proseEnabledOverride = on;
 }
 
-/** Whether Ask's prose is switched on in this build (`PROSE_ENABLED`, or a test's override). */
-export function proseEnabled(): boolean {
-  return proseEnabledOverride ?? PROSE_ENABLED;
+/**
+ * The model that is loaded and ready, as the loader says (its row "ready":
+ * resident, of the current family, no load in flight); null for none.
+ */
+export function loadedModelTier(snap: Pick<CoachModelSnapshot, "rows"> | null = readLoaderSnapshot()): ModelTier | null {
+  return snap?.rows.find((row) => row.state === "ready")?.tier ?? null;
+}
+
+function readLoaderSnapshot(): CoachModelSnapshot | null {
+  try {
+    return getCoachModelSnapshot();
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Whether the loaded model may write Ask's prose (`PROSE_MODELS`, or a test's
+ * override). `proseUsesModel` and `proseOffered` read this first, so every
+ * call and every sentence that promises advice follows the model loaded.
+ */
+export function proseEnabled(loaded: ModelTier | null = loadedModelTier()): boolean {
+  if (proseEnabledOverride !== null) return proseEnabledOverride;
+  return loaded !== null && PROSE_MODELS[loaded] === true;
 }
 
 /** The languages prose is written in: English only (owner decision 3; DESIGN 5.5). */
@@ -370,10 +398,12 @@ export function noteProseBackend(backend: GateCaps["backend"] | null | undefined
  * Whether Ask's empty state and footer may say a model adds general advice
  * here (review M3c): English, not a CPU build, and this run's prose calls not
  * measured too slow. Before the backend is known, the model is taken at its
- * word (a shipped build is never "cpu").
+ * word (a shipped build is never "cpu"). Leg c3ce: only for a model that may
+ * write prose (`PROSE_MODELS`): the loaded one, or `model` when the caller
+ * speaks of another (the model on its way, while it loads).
  */
-export function proseOffered(lang: string): boolean {
-  if (!proseEnabled()) return false;
+export function proseOffered(lang: string, model: ModelTier | null = loadedModelTier()): boolean {
+  if (!proseEnabled(model)) return false;
   // "none" (no model loaded, or no LLM in the build) is left to the model's own state and `canRunModel`.
   if (!proseLang(lang) || lastBackend === "cpu") return false;
   const median = proseMedianMs();

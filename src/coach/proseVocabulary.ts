@@ -247,12 +247,23 @@ minimized minimizes minimizing musicians offs ons players relieve relieved relie
 vibrated vibrates vibrating
 `;
 
+/**
+ * Leg c3ce's additions (the orchestrator's list, read from the Studio model's
+ * refused answers): ten words and their written-out inflections. Stay off:
+ * key, solo, was, multiple, whole, quantity.
+ */
+const FIELD_C3CE_ADDITIONS = `
+blocked blocking contact contacted contacting contacts endurance equally highlight highlighted highlighting
+highlights lowest qualities quality tensed tenses tensing waist waists width widths
+`;
+
 /** Every field, by name (for the test and the report). */
 export const PROSE_VOCABULARY_FIELDS: Readonly<Record<string, readonly string[]>> = {
   "function and general words": FIELD_FUNCTION_AND_GENERAL_WORDS.split(/\s+/).filter(Boolean),
   "practice, learning and the mind": FIELD_PRACTICE_LEARNING_AND_THE_MIND.split(/\s+/).filter(Boolean),
   "the body, tone and touch, rhythm and feel, the instrument": FIELD_THE_BODY_TONE_AND_TOUCH_RHYTHM_AND_FEEL_THE_INSTRUMENT.split(/\s+/).filter(Boolean),
   "the leg's additions": FIELD_THE_LEG_S_ADDITIONS.split(/\s+/).filter(Boolean),
+  "leg c3ce's additions": FIELD_C3CE_ADDITIONS.split(/\s+/).filter(Boolean),
 };
 
 export const PROSE_VOCABULARY: ReadonlySet<string> = new Set(Object.values(PROSE_VOCABULARY_FIELDS).flat());

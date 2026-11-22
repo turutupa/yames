@@ -70,7 +70,7 @@
       "what1": "The coach reads your Takes and your Paths: it gives you Today's line, a note after a Take, and answers when you ask.",
       "question": "Should a model also put the coach's notes in its own words?",
       "withoutModel": "Off still gives you the line, the note, the tools and answers from your Takes and Paths.",
-      "modelBuys": "With a model, the note after a Take and the summary after a session may be put in the model's own words, and in English so may the tips while you play. Ask still answers from the app's own rules, and everything measured comes from the app either way.",
+      "modelBuys": "With a model, the note after a Take and the summary after a session may be put in the model's own words, and in English so may the tips while you play. Ask answers from the app's own rules; in English, Studio may also add general advice in its own words, labelled as such. Everything measured comes from the app either way.",
       "privacy": "Everything runs on this machine. Your audio never leaves it, and release builds never record it.",
       "recommended": "Recommended",
       "off": {

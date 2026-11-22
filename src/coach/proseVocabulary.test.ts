@@ -20,7 +20,9 @@ const NEVER: Record<string, string> = {
     "chromatic diminished augmented suspended dominant tonic root roots octave octaves interval intervals triad triads semitone semitones am",
   tuning:
     "tune tunes tuned tuning tuner tuners retune detune pitch pitches pitched intonation peg pegs machine tighten tightened tightening slacken " +
-    "high higher highest low lowest harmonic harmonics frequency drop dropped",
+    // "lowest" came off this list in leg c3ce, by the orchestrator's decision (NEXT-LEGS-s8 c3ce item 2):
+    // "low" stays off, tuning words ("tune", "pitch", "note") refuse the answer on their own.
+    "high higher highest low harmonic harmonics frequency drop dropped",
   app:
     "app apps yames setting settings screen screens button buttons menu tab tabs tablature icon toggle slider window page panel feature features " +
     "option options enable disable built install download update click clicked clicking tap tapped tapping swipe scroll path paths notebook drill drills " +
@@ -64,6 +66,16 @@ describe("the prose vocabulary (c3cd)", () => {
     expect(PERSON_WORDS.filter((w) => PROSE_VOCABULARY.has(w))).toEqual([]);
     // The openers are fine mid-sentence ("notice where it tightens"); only their place is ruled.
     expect(QUESTION_OPENERS.length).toBeGreaterThan(20);
+  });
+
+  it("c3ce: the ten words are on, each through `deniedWord`; key, solo, was, multiple, whole, quantity stay off", () => {
+    const added = "contact blocking endurance equally highlight lowest quality tensing width waist".split(" ");
+    for (const w of added) {
+      expect(PROSE_VOCABULARY.has(w), w).toBe(true);
+      expect(deniedWord(w), w).toBe(null);
+    }
+    for (const w of PROSE_VOCABULARY_FIELDS["leg c3ce's additions"]) expect(deniedWord(w), w).toBe(null);
+    for (const w of "key keys solo solos was multiple multiples whole quantity quantities".split(" ")) expect(PROSE_VOCABULARY.has(w), w).toBe(false);
   });
 
   it("derives nothing from a stem: an inflection is on the list only as written", () => {

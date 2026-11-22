@@ -147,7 +147,7 @@
       },
       "answersRuleMade": "The coach answers from your Takes and Paths.",
       "answersLangs": "In its own words in: {{langs}}.",
-      "answersAdvice": "The coach answers from your Takes and Paths. With a model ready, it also gives general advice in English, labelled as such.",
+      "answersAdvice": "The coach answers from your Takes and Paths. With Studio ready, it may also give general advice in English, labelled as such.",
       "notebook": {
         "leftOutTitle": "Lines you left out",
         "empty": "Nothing left out.",
