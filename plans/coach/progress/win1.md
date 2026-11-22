@@ -60,7 +60,7 @@ moved; it only passes when HEAD is already its sha. Fix (not made here; rtx-gate
 | coach-inst-a090ae1d-sync / -stage | intended warm run | sync PASS but it moved the gate clone (see above); stage PASS; its build was never submitted. Left the gate clone at a090ae1d; the orchestrator re-synced (53aa0574, clean at 22:02) |
 | coach-inst-8a84c0c2-tools-look / -look | new flow, read-only look | PASS (finding above) |
 | coach-inst-8a84c0c2-tools / -prep | new flow | PASS; gate clone 53aa0574 clean before and after |
-| coach-inst-8a84c0c2-build | new flow, warm | (running) |
+| coach-inst-8a84c0c2-build | new flow, warm (queued 24 min for memory behind gates) | **PASS, 3.1 min** (cargo 1m17s, 1 crate recompiled, makensis, nothing downloaded; features coach-llm-vulkan,detect-tract; clang-cl 23.1.5, cmake 4.4.4, Vulkan SDK 1.4.313.0): `Yames_1.3.0-local.2611212227_arm64-setup_8a84c0c2.exe`, 93,613,558 bytes, SHA-256 `79B9AC2D08A67D5E402412AD39C8F3F2541E28284DCDA89823FF3E16EA5A2E46`. Gate clone before 53aa0574 clean, after eff48d39 clean: the orchestrator's own `coach-rtx-eff48d39-sync` ran beside the build (coach-rtx); nothing of this flow wrote it |
 
 Drop folder before the rehearsal: README.txt, TESTING.md, `Yames_1.3.0-beta.11_arm64_9970a23e.apk`,
 `Yames_1.3.0-local.2611200616_arm64-setup_9970a23e.exe` (2026-11-20, from before any coach work). After: the same
