@@ -23,7 +23,50 @@ nothing that changes the app landed: say so, no rebuild.
 - `tests/e2e/probe.sh`'s GPU leg uses passwordless sudo: **not to be run again**; a thing to fix in
   the script (make the GPU leg refuse instead of calling sudo).
 
-## State (05:00; newer than the sections below where they differ)
+## State (05:55; newer than the sections below where they differ)
+
+**`coach`** = 27f67647 (e510a24e + c3d3c + pol5 + win2's first round) + the merge of `coach-rt2`
+(results files only) + docs. **27f67647 is the delivery candidate** (app changes since the morning
+build: Ivory's tonal-button ink, pol5's fixes, the load-after-Off window).
+
+| Gate on 27f67647 | Result |
+|---|---|
+| DGX tsc, vitest, build | PASS, vitest 53,304 passed / 10 skipped (`coach-s10-gates-27f6`) |
+| DGX test:rust | 1,309 at 5e3184b5; no Rust changed since |
+| DGX test:detect | PASS at e510a24e; nothing under detect / score / the bench changed since |
+| DGX full layout suite | 1,592 passed, **1 failed: `songs-seek.spec.ts` "never walks back to where the song was"** ("the line was above the clicked bar on 1 of 144 frames"). **Older than today and intermittent**: with `--repeat-each 6` it fails 2 of 78 here, 3 of 78 on `coach-win2`'s second round, **4 of 78 at delivery 2f's head e3b2e40b** (`coach-s10-seek-27f6`, `-seek-win2r2`, `-seek-base`; logs in `/tmp/coach-orch/s10/seek-*.log`). Either the load or a real one-frame walk-back in Songs' seek (not coach code): a leg for it is open, see below |
+| RTX full layout suite | running: `coach-rtx-27f67647-layout-1..4` (`gates-rtx.sh --summary 27f67647`), done about 07:00 |
+| RTX tsc, vitest, build, rust-lib | not run on this head (the relay ran them on a3fb8f9b). **Run them with the delivery** (`gates-rtx.sh coach --rust`, no layout names) |
+
+**win2, second round** (`coach-win2` 32662902, test-only): the Windows `songs-seek:372` failure was
+the test clicking a bar inside a repeat (printed bars 44 to 47 repeat; Windows' row reaches bar 47):
+the clicked bar is now never a repeat close or the bar before one. RTX run queued behind the shards:
+`coach-rtx-32662902-layout`. PASS → `git merge --no-ff coach-win2`.
+
+**The router** (STATUS's last line has every number): b2d (1.7B LoRA) alone 91.7% / 1.8% (the gate,
+ten languages); in the chain 87.7% / 1.8% (en, de, fr, zh-CN). b1d on Vulkan: 61 ms a turn.
+**rg1** (`-rg1`, running): the DGX CPU probe with `--router`, `--router --llm-load`,
+`--router --llm-cancel`, and memory / load time beside Standard and Studio →
+`evals/coach/results/2026-11-22-router-groundwork.md`, `/tmp/coach-orch/s10/rg1.md`; merge it
+(results only). Owed after 20:00 on the RTX: b2d on Vulkan (`rtx-eval.sh`; `progress/rt2.md` has the
+commands that worked for b1d), the probe's Vulkan row with the router (`progress/rg1.md`).
+
+**Advice: `coach-adv` at ab26300f, NOT merged** (the owner's yes). adv6 fixed the re-read's switch-on
+blockers: tuning symptoms without the word "tune" now get the fixed tuning sentence (this one changes
+`asksAboutTuning` in `helpMatch.ts`, so it changes Ask with the switch off too, on that branch only);
+the fit test measures the real pipeline; a fresh near-miss set (`en-4.json`, 60): 8 got an entry when
+measured once (13%), three classes fixed, 4 left and judged (a buzz, a rattle, two that name a
+technique). Real numbers: en-2 120/152 first (78.9%), en-3 50/76 (65.8%), 0 near misses through on
+the three fitted sets. `progress/adv6.md` lists what is left before switching on. Its last diff
+(`/tmp/coach-orch/s10/adv6-review.diff`) has had no independent read yet.
+
+**Open legs to start when the queue allows:** (1) `songs-seek`'s intermittent one-frame walk-back:
+find whether the app draws the old position for a frame after a click during play (then a small fix
+with the reviewer) or the test samples a frame from before the seek (then the test); (2) a read of
+adv6's diff; (3) per-locale advice calibration (each language's `notAdvice`, fixtures, refit) is NOT
+started: it is large and useless until the owner says yes.
+
+## State (05:00)
 
 **`coach` = f88c2351** = e510a24e + session 10's docs + two merges:
 - **`coach-c3d3c`** (the router's worker findings, dark; c3d3d's LOW A, B, C and the re-read's notes;
