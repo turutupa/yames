@@ -152,11 +152,14 @@ test("a pluck animates for a moment, then the stage stops again", async ({ page 
   await settled(page);
   const f0 = await page.evaluate(() => window.__NECK__!.current!.frames);
   await page.evaluate(() => window.__NECK__!.current!.facade(true).pluck(3, 7, "tone"));
-  await page.waitForTimeout(300);
-  const f1 = await page.evaluate(() => window.__NECK__!.current!.frames);
-  expect(f1 - f0, "frames during the ring").toBeGreaterThan(3);
+  // Counted over the ring's own life, from the pluck until the stage stops,
+  // not over 300 ms of wall clock: SwiftShader on the RTX drew two frames in
+  // those 300 ms of a ring that lasts about two seconds. A pluck that draws
+  // three frames or fewer and stops still fails here, and one that never stops
+  // fails `settled`.
   await settled(page);
   const f2 = await page.evaluate(() => window.__NECK__!.current!.frames);
+  expect(f2 - f0, "frames during the ring").toBeGreaterThan(3);
   await page.waitForTimeout(800);
   expect(await page.evaluate(() => window.__NECK__!.current!.frames)).toBe(f2);
 });

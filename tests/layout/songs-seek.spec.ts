@@ -362,9 +362,20 @@ test.describe("a click while the song is playing", () => {
         if (v.y + v.h > viewport.scrollTop + viewport.clientHeight) break;
         best = { index: i, x: v.x, y: v.y, w: v.w, h: v.h };
       }
-      return best
-        ? { ...best, lineY, scrollTop: viewport.scrollTop, clientHeight: viewport.clientHeight }
-        : null;
+      if (!best) return null;
+      // Where the next row of the engraving starts: the clicked bar's own row is
+      // everything above it. A bar's box can reach past the next row's top (it
+      // did on the RTX's fonts), so "above the box's bottom" is not the row.
+      let nextRowY = best.y + best.h;
+      for (let i = best.index + 1; i < best.index + 400; i++) {
+        const b = lookup.findMasterBarByIndex(i);
+        if (!b) break;
+        if (b.visualBounds.y > best.y + 8) {
+          nextRowY = b.visualBounds.y;
+          break;
+        }
+      }
+      return { ...best, nextRowY, lineY, scrollTop: viewport.scrollTop, clientHeight: viewport.clientHeight };
     });
   }
 
@@ -403,7 +414,7 @@ test.describe("a click while the song is playing", () => {
           Math.round(box!.lineY),
         )}, clicked printed bar ${String(box!.index + 1)} at y=${String(
           Math.round(box!.y),
-        )}; the line then ran y=${String(Math.round(settled[0].docY))}…${String(
+        )} (box ${String(Math.round(box!.h))} tall, next row at y=${String(Math.round(box!.nextRowY))}); the line then ran y=${String(Math.round(settled[0].docY))}…${String(
           Math.round(settled[settled.length - 1].docY),
         )}, the page ${String(Math.round(settled[0].scrollTop))}…${String(
           Math.round(settled[settled.length - 1].scrollTop),
@@ -419,10 +430,16 @@ test.describe("a click while the song is playing", () => {
       ).toBe(0);
 
       // On the clicked bar's own row it is never left of the bar either.
-      const before = settled.filter((f) => f.docY < box!.y + box!.h && f.x < box!.x - 2);
+      // (Once the song has played on to the next row, the line is rightly left
+      // of the bar there: that row starts at `nextRowY`.)
+      const before = settled.filter((f) => f.docY < box!.nextRowY - 2 && f.x < box!.x - 2);
       expect(
         before.length,
-        `the line was left of the clicked bar on ${String(before.length)} frames of its own row`,
+        `the line was left of the clicked bar (x=${String(Math.round(box!.x))}, row y=${String(
+          Math.round(box!.y),
+        )}…${String(Math.round(box!.nextRowY))}) on ${String(before.length)} frames of its own row, the first at ${
+          before.length ? `x=${String(Math.round(before[0].x))} y=${String(Math.round(before[0].docY))}, ${String(Math.round(before[0].at))} ms` : "-"
+        }`,
       ).toBe(0);
 
       // And the page never lost it: the line is on the screen on every frame.

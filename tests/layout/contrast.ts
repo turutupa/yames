@@ -107,6 +107,25 @@ export async function textContrast(page: Page, root = ".main-content, .session-p
         return [best[0] / best[3], best[1] / best[3], best[2] / best[3]];
       };
 
+      // Text that is in the page for a screen reader and painted nowhere: the
+      // visually-hidden pattern (`.sr-only` and its kin), an element that clips its
+      // own content to a box of a pixel or less, or a clip-path that leaves no
+      // area. Its glyphs overflow that box in the layout, so their rectangles sit
+      // over whatever happens to be under them, and a person sees none of it.
+      // Recognised by what it does, not by a list of names, so a line that shows
+      // even a little of itself is still measured.
+      const paintedNowhere = (el: Element): boolean => {
+        for (let a: Element | null = el; a; a = a.parentElement) {
+          const s = getComputedStyle(a);
+          if (s.clipPath === "inset(50%)" || /^rect\(0(px)?,? 0(px)?,? 0(px)?,? 0(px)?\)$/.test(s.clip)) return true;
+          if (s.overflowX !== "visible" || s.overflowY !== "visible") {
+            const b = a.getBoundingClientRect();
+            if (b.width <= 1 || b.height <= 1) return true;
+          }
+        }
+        return false;
+      };
+
       const out: Array<{ text: string; ratio: number; need: number; size: number; fg: string; bg: string; where: string }> = [];
       const roots = [...document.querySelectorAll(root)];
       const seen = new Set<Node>();
@@ -121,6 +140,7 @@ export async function textContrast(page: Page, root = ".main-content, .session-p
           if (!el || el.closest("[disabled], [aria-disabled='true'], svg, canvas, [hidden]")) continue;
           const cs = getComputedStyle(el);
           if (cs.visibility !== "visible" || cs.display === "none") continue;
+          if (paintedNowhere(el)) continue;
           let op = 1;
           for (let a: Element | null = el; a; a = a.parentElement) op *= Number(getComputedStyle(a).opacity);
           if (op < 0.05) continue;

@@ -1,0 +1,25 @@
+# win2: the five Windows-only layout failures, and rtx-gate.ps1's self-checkout
+
+Branch `coach-win2` (worktree `/home/dgx-delgado/yames-coach-win2`), from `coach` at 5a0a7300.
+Source of the five failures: `job logs coach-s9-rtx-readlog2 -n 130` (the RTX layout log of e3b2e40b).
+
+## The five
+
+| Spec | Wrong was | Fix | What the check still catches |
+|---|---|---|---|
+| `theme-faces.spec.ts:110` firstrun-input-none in ivory, "Skip, I'll set this up later" 4.44 (fg #624706, bg #bbbab6) | **the app**: a real miss | Ivory's `--accent-ink-on-tint` #624706 -> #5e4405 (`src/themes.ts`), same hue (42.5 deg) a shade deeper: 4.69 against the #bbbab6 the RTX measured, more on the tint itself. The test is unchanged. | everything it did; no number moved |
+| `session-contrast.spec.ts:68` coach-ungraded-ready in ivory, "Already the slowest tempo this Exercise has" 2.13 | **the test**: the line is `.sr-only` (the Slower button's aria-describedby), painted nowhere; its glyph boxes overflow its 1 px box and were measured over an accent fill (#725207) that happened to lie under them on Windows' fonts | `tests/layout/contrast.ts` skips text whose element or an ancestor clips its content to a box of 1 px or less (`overflow` not visible), or has `clip-path: inset(50%)` / `clip: rect(0 0 0 0)`: the visually-hidden pattern by what it does, no id or class list | every painted line, including a line partly clipped by a scroll box (only a <=1 px clip box or a zero-area clip is skipped) |
+| `songs-seek.spec.ts:372` zoom 1 playing, "left of the clicked bar on 52 frames of its own row" | **the test**: "its own row" was `docY < bar.y + bar.h`; the song plays on to the next row within the 2.6 s window (on the DGX the line ran y=744..854), and where the bar's box reaches past the next row's top (Windows' fonts), the next row's start counted as "left of the bar". Diagnosis from the numbers, not yet confirmed on the RTX: the new message and the `[w36]` line print the row's span and the first offending frame | the row ends where the next row's bars begin (`nextRowY`, from alphaTab's bounds lookup) | a line on the clicked row left of the clicked bar on any frame; above the bar on any frame; off the screen on any frame |
+| `stage.spec.ts:150` "frames during the ring" 2 > 3 | **the test**: it counted frames in 300 ms of wall clock; SwiftShader on the RTX drew two in that time of a ring that lasts about 2 s | waits on the state: pluck, then `settled` (the scheduler idle), and counts the frames of the whole ring | a pluck that draws 3 frames or fewer (does not animate), a ring that never stops (`settled` times out), a frame drawn after it stopped |
+| `grading.spec.ts:190` Russian at 360, fit "small" where "stack" was expected | **the test**: Linux's faces need the stack, Windows' fit side by side in the small words; both are correct outcomes of `fitPair` | accepts `small` or `stack` (never the full size); stacked: one under the other; small: one row, one height, no overlap; for both: equal widths, >= 44 px tall, at most two lines each, nothing clipped, inside the window | Russian left at full size; a pair that overlaps, clips, wraps to three lines, leaves the window or the screen |
+
+## rtx-gate.ps1
+
+Line 43, the only place it resolved a sha through `cmd /c` with inner quotes: now
+`"$(& git.exe rev-parse --verify --quiet "$Sha^{commit}" 2>$null)".Trim()`, as rtx-probe.ps1 does. The other
+`cmd /c` calls carry no `^` and no sha argument in quotes (`git rev-parse HEAD`, `git status`, the checkout of an
+already-resolved 40-hex sha, `Run`'s log path) and are unchanged.
+
+## Gates
+
+(filled in as they come)
