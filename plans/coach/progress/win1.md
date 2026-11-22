@@ -25,7 +25,16 @@ bash plans/coach/tools/rtx/installer-rtx.sh --summary <sha8>
 
 | Job | What | Result |
 |---|---|---|
+| coach-inst-0bcb90d9-sync / -stage | first try | sync PASS; stage FAIL at once: PowerShell 5.1 parse error (`"$f:"`), fixed |
+| coach-inst-a2fa04d5-sync / -stage | second try (waited 32 min behind the 5a7068ab gates) | sync PASS; stage FAIL: a `--no-checkout` clone reads as "all deleted", fixed (empty index = first checkout) |
+| coach-inst-d050bd9f-sync / -stage | rehearsal | PASS; stage 0.1 min (clone made, node_modules robocopied in 4 s; C:\yt-coach\tools already equal to the repo's, rtx-gate.ps1 included) |
+| coach-inst-d050bd9f-build | rehearsal, cold target `C:\yt-coach\tgt-inst` | **PASS, 6 min**: `Yames_1.3.0-local.2611212139_arm64-setup_d050bd9f.exe`, 93,605,073 bytes, SHA-256 `E0C45AD44A8B91494CEBF18E7977A2F630B380EDE69B14A2C092FFA3AB740653` |
+
+Drop folder before: README.txt, TESTING.md, `Yames_1.3.0-beta.11_arm64_9970a23e.apk`,
+`Yames_1.3.0-local.2611200616_arm64-setup_9970a23e.exe` (2026-11-20, from before any coach work). After: the same
+four plus the rehearsal's installer. Nothing removed or changed.
 
 ## Next
 
-The rehearsal from coach-win1's head.
+A warm run (prints the build's key lines: features, crates compiled, anything downloaded), then the final build
+from the final `coach` head by the orchestrator (command above).

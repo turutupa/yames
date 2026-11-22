@@ -196,6 +196,11 @@ Say "start: build-windows-arm64.ps1 -SkipNpmInstall -Priority BelowNormal (hidde
 cmd /c "$ps -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File $script -VulkanSdk $VulkanSdk -TargetDir $TargetDir -OutDir $OutDir -SkipNpmInstall -Priority BelowNormal >> $log 2>&1"
 $code = $LASTEXITCODE
 Say "build-windows-arm64.ps1 exit $code"
+# what was built, with what, and anything fetched from outside (a few lines, not the log)
+$nComp = @(Select-String -Path $log -Pattern '^\s*Compiling ').Count
+Select-String -Path $log -Pattern 'rustc: |cmake: |building .* with --features|Compiling yames|Finished .release|Download|Bundling|makensis|done in ' |
+  Select-Object -First 25 | ForEach-Object { Write-Output ("  | " + $_.Line.Trim()) }
+Say "crates compiled in this build: $nComp"
 DropList "after"
 Release
 $mins = [Math]::Round(((Get-Date) - $t0).TotalMinutes, 1)
