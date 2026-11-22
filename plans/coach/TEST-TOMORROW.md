@@ -8,9 +8,11 @@ loaded model says the entry answers the question. Everything else is the 13:00 b
 - Windows: **`Yames_1.3.0-local.2611221536_arm64-setup_cb004564.exe`**
   (SHA-256 `4378F0085D22E9F0D38843B9900DB2B6C8980F63251BC5CB86D357F3DAAF8F27`; 93,931,249 bytes; built and never started, in
   `C:\Users\delgado\Desktop\yames-test\`). It installs over the earlier builds.
-- Android: the relay builds the APK from the same code and adds its name here. **A phone has no
-  model, so on Android an advice question still gets "nothing for that"**: there is nothing new
-  to see there.
+- Android: **`Yames_1.3.0-beta.18_arm64_c1ce49edbd.apk`**
+  (SHA-256 `acbafb78f3c112d3471b90353a86884ce7e8db742778007ec265d769bd11c209`; 75,449,500 bytes;
+  the relay's build from the same code, same test key; never installed by anyone). **A phone has
+  no model, so on Android an advice question still gets "nothing for that"**: there is nothing
+  new to see there.
 
 **How to see a card.** In the selector, load **Standard** or **Studio** (either checks). App
 language English. Wait until it says ready, with no click running and not straight after a Take
