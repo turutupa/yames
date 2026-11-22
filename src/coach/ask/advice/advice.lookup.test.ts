@@ -23,6 +23,7 @@ import {
   buildAdviceIndex,
   primeAdvice,
   rankAdvice,
+  tuningSymptom,
 } from "./lookup";
 import { loadAdvice } from "./advice";
 import enText from "./text/en.json";
@@ -327,8 +328,84 @@ describe("the guard's narrowed patterns, both sides (adv6, review R3)", () => {
     "have I got any cleaner since last week",
     "switch to eighth note subdivisions",
     "change it to triplets",
+    // Review adv6 LOW 3 and LOW 4.
+    "should I set my guitar up",
+    "does my bass need setting up",
+    "how often should I take my guitar for a setup",
+    "the setup of my bass",
+    "what notes are in an E7",
+    "notes in Am",
+    "notes in F#m",
+    "what notes are in a g7 chord",
+    "notes in a cmaj7",
+    "what notes are in the blues scale",
   ];
   for (const q of REFUSED) it(`"${q}" is refused`, () => expect(adviceRefuses(q)).toBe(true));
+});
+
+describe("tuning symptoms: general advice only, never rule 1 (review adv6, findings 1, 2 and 5)", () => {
+  const SYMPTOM = [
+    "my low E keeps going sharp",
+    "my strings keep going flat",
+    "it won't stay in pitch",
+    "my guitar won't stay in pitch",
+    "my low E string always keeps going sharp when I play chords",
+    "the G string goes flat after ten minutes",
+    "my bass goes out every time I move it",
+    "why does my guitar keep going out?",
+    "my B string sounds a bit sharp",
+    "it keeps going flat",
+    "my guitar doesn't hold its pitch",
+    "chords sound sour higher up the neck",
+    "everything is sharp up the neck",
+    "my guitar is out of pitch",
+    "my G string drifts flat overnight",
+    "how do I get the B string to stop sounding sharp",
+    "everything sounds a little flat",
+    // The review's "still get past" list.
+    "my bass has gone flat",
+    "my guitar has gone out again",
+    "is my guitar sharp?",
+    "my strings keep going down in pitch",
+    "my D string detunes",
+  ];
+  for (const q of SYMPTOM) it(`"${q}" is a symptom: refused advice, and not rule 1's`, () => {
+    expect(tuningSymptom(q) || asksAboutTuning(q)).toBe(true);
+    expect(adviceRefuses(q)).toBe(true);
+  });
+  // The review's wrong catches and the technique side: never a symptom (pain is refused by the pain check, first).
+  const NOT_SYMPTOM = [
+    "sharp pain in my wrist when I play up the neck",
+    "the strings cause sharp pain in my fingertips",
+    "should I play with flat fingers higher up the neck",
+    "where is the flat seven up the neck",
+    "in F major the B is flat, right?",
+    "so it is the flat third that makes a chord minor?",
+    "how do I make it sound less flat",
+    "how do I mute the strings with my palm flat",
+    "my bass goes out when the drummer speeds up",
+    "did the bass go out in bar 4",
+    "everything I play sounds flat and boring",
+    "how do I stay in pitch when I sing and play",
+    "my strings are flat wound, ok for slap?",
+    "my strings sound too sharp and tinny",
+    "my bends are flat",
+    "my bends keep going sharp",
+    "my vibrato goes sharp",
+    "my G string goes sharp when I press too hard",
+    "my slides end up flat",
+    "my playing is flat and boring",
+    "which string is f sharp on",
+    "how do I play a flat five",
+    "my timing goes out in the fast part",
+    "I keep going out of time",
+    "my bass keeps going out of time",
+  ];
+  for (const q of NOT_SYMPTOM) it(`"${q}" is not a symptom`, () => expect(tuningSymptom(q)).toBe(false));
+  it("the pain questions are refused by the pain check", () => {
+    expect(asksAboutPain("sharp pain in my wrist when I play up the neck")).toBe(true);
+    expect(asksAboutPain("the strings cause sharp pain in my fingertips")).toBe(true);
+  });
 });
 
 describe("near misses and real phrasings, through adviceFor (switch on)", () => {

@@ -5,25 +5,37 @@ stays `false`, `ADVICE_LANGS` stays `["en"]`; choice prompt, grammar and tool re
 
 ## R1: a tuning symptom without a tuning word
 
-Home: `asksAboutTuning` (`src/coach/ask/helpMatch.ts` `TUNING`). That is rule 1 of Ask's chain
-(`answerTuning`: the one fixed tuning sentence, English) and also part of `adviceRefuses`, so these
-questions now get the tuning sentence, as "is my guitar in tune" does, and never an entry.
-**This changes the shipped app, not only the dark branch**: with the switch off, "my low E keeps
-going sharp" now gets the tuning sentence where it got whatever came next before.
+**Second pass (review adv6, findings 1 and 2): moved out of rule 1.** The first commit (ab26300f)
+widened `asksAboutTuning`, which is Ask's rule 1 for every English player with the switch off; it
+sent pain ("sharp pain in my wrist ... up the neck") and theory, technique and timing questions to
+the tuning sentence. `helpMatch.ts` is now byte for byte `coach`'s (`git diff coach --
+src/coach/ask/helpMatch.ts` is empty), and `help.test.ts` holds a named list,
+`NOT_TUNING_FOR_RULE_1` (the review's examples), asserted false against `asksAboutTuning`, so a
+later widening fails.
 
-New shapes (each behind `NO_TECHNIQUE`):
-- a string or the instrument (or "it") keeps / goes / drifts / slips / gets / sounds / is ... sharp or flat
-  ("my low E string always keeps going sharp when I play chords", "it keeps going flat");
-- a string or the instrument goes / drifts out ("why does my guitar keep going out"), but not "out of time";
-- will not stay / hold / keep (in / at) pitch, "out of pitch";
-- sharp / flat / sour up the neck, at the 12th fret (not a note's name: "b flat higher up the neck");
-- after en-4 (below): a string or "everything" with sharp / flat within three words.
+Home now: `tuningSymptom` in `advice/lookup.ts`, general advice only. `adviceRefuses` reads tuning
+(as on `coach`), then pain, then the card engine, then `tuningSymptom`, then `notAdvice`. A symptom
+question gets no entry and so the honest line, as any unmatched question does. Ask with the switch
+off is unchanged.
+
+Shapes (each behind `NO_TECHNIQUE`, which also names pain words):
+- a string or the instrument (strong subject) keeps / goes / has gone / drifts / sounds / is ... sharp
+  or flat; "it" or "my g" only with a drifting verb ("it keeps going flat");
+- "is my guitar sharp";
+- a string or the instrument goes / has gone out, with only an "again / overnight / every ..." tail
+  (not "when the drummer speeds up", "in bar 4", "out of time");
+- will not stay / hold / keep (in / at) pitch, "out of pitch", "going down in pitch", "detunes";
+- sharp / flat / sour up the neck only after a pitch subject and a verb;
+- en-4's class: a string or "everything", a verb, sharp or flat.
+- Never: a note's name ("f sharp"), an interval ("the flat seven", "flat five"), "flat fingers / palm /
+  wound", "flat and boring", "sharp and tinny".
 
 Decision on the other side: **a question naming a technique that moves the pitch is a technique
-question** (`NO_TECHNIQUE`: bend, vibrato, slide, press / pressing, squeeze, grip). "My bends are
-flat", "my vibrato goes sharp", "my G string goes sharp when I press too hard" reach the ranking
-(bends / fretting pressure answer them). The old `string ... is / sounds sharp|flat` line got the
-same exclusion. Tests both sides in `help.test.ts` (`asksAboutTuning`, 17 symptoms, 19 not).
+question** (bend, vibrato, slide, press / pressing, squeeze, grip). "My bends are flat" reaches the
+ranking. Tests both sides in `advice.lookup.test.ts` ("tuning symptoms: general advice only"):
+22 symptoms refused (with the review's "still get past" five), 25 not symptoms (the review's ten
+and the technique side). Not covered, a product call: "sounds off against the track", "a semitone
+low".
 
 ## R2: the fit test measures the real pipeline
 
@@ -48,6 +60,12 @@ Narrowed (R3), each with tests both sides (`advice.lookup.test.ts`, "the guard's
 - `notes (are )?(in|of)`: only of a key, chord, scale or a note name ("notes in a G major chord",
   "notes in g"). "the notes of the fretboard" reaches the ranking.
 - `how (many|much|long) ... (have|did) i`: not "have I got to" / "have I to".
+- Second pass (review adv6 LOW 3, LOW 4): the one-word "setup" is always refused, as are "set my
+  guitar up", "need(s) setting up" and "take ... for a setup". Chord symbols count in "notes in / of"
+  ("E7", "Am", "F#m", "g7 chord", "cmaj7") and so does "the blues scale". All of these are in REFUSED.
+
+Re-measured after the second pass (`coach-adv6-report3`): the same numbers on the three sets, with
+zero held-out questions refused (asserted).
 
 ## en-4: a fresh near-miss set, measured once
 
@@ -70,7 +88,8 @@ file or the guard. Measured once after R1 and R2 (`coach-adv6-report2`):
   progress, a command).
 
 Fixed after the measurement, by class (so **en-4 is no longer unseen for these three classes**):
-- tuning: a string, or "everything", sharp or flat within three words (3, 4) — `helpMatch.ts`;
+- tuning: a string, or "everything", sharp or flat (3, 4). First in `helpMatch.ts`; since the second
+  pass it is in `tuningSymptom`, general advice only;
 - the player's progress: "am / have I getting / got faster, cleaner, better ..." (7) — `notAdvice`;
 - a command: "switch / change / go / set it to <a setting>" (8) — `notAdvice`.
 
@@ -78,6 +97,8 @@ Left, judged and asserted as the list `EN4_THROUGH_JUDGED` (a fifth through fail
 2 (they name the technique; the answer is the technique's), 5 and 6 (a buzz or rattle the words
 cannot tell from a fretting or muting problem; the answer is a correct technique answer, no set-up).
 **The honest measure on unseen near misses is 8 of 60 (13 %) before the fixes**; after them, 4.
+Second pass (`coach-adv6-report3`): 38 stopped before the ranking (the tuning symptoms now by
+`tuningSymptom` rather than rule 1), 22 ranked, the same four through. The judged list is unchanged.
 
 ## R4
 
@@ -95,6 +116,9 @@ load, the honest line and no throw; after `loadAdvice("en")`, the entry.
 - The table's numbers hold after the en-4 class fixes: the ranking did not change and every set
   asserts zero held-out questions refused.
 - Not run: layout (nothing rendered changed), full vitest (the orchestrator's).
+- Second pass: tsc `coach-adv6-tsc2` exit 0; the same 18 files (help.test.ts, which holds
+  `asksAboutTuning`'s tests, is one of them) `coach-adv6-vt3` 825 passed, 14 skipped;
+  `git diff coach -- src/coach/ask/helpMatch.ts` is empty.
 
 ## Before a later session switches it on
 

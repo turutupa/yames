@@ -177,7 +177,47 @@ export function rankAdvice(query: string, index: AdviceIndex, floor: SearchFloor
  * the entries had more asks).
  */
 export function adviceRefuses(text: string): boolean {
-  return asksAboutTuning(text) || asksAboutPain(text) || matchCard(text) !== null || notAdvice(text);
+  return asksAboutTuning(text) || asksAboutPain(text) || matchCard(text) !== null || tuningSymptom(text) || notAdvice(text);
+}
+
+/** No technique that moves the pitch, and no pain, named anywhere: "my bends are flat" is a bending question. */
+const NO_TECHNIQUE =
+  "^(?!.*\\b(bend|bends|bending|bent|vibrato|slide|slides|sliding|slid|press|presses|pressing|pressed|squeez\\w*|grip\\w*|pain|pains|painful|hurts?|hurting)\\b)";
+/** A string or the instrument, named as such. */
+const STRONG = "strings?|guitars?|bass|instrument|(my|the|that|this) [a-g] string|(low|high|top|bottom) [a-g]( string)?";
+/** A subject that says less ("it", "my g"): only with a verb of drifting. */
+const WEAK = "it|(my|the) [a-g]";
+const DRIFT = "keeps? going|keeps? getting|kept going|goes|go|going|went|gone|drifts?|drifting|drifted|slips?|slipping|slipped|creeps?|creeping|drops?|dropped|dropping";
+const ADVERB = "(always|still|just|constantly|really|slowly|all|already) ";
+/** Not a note's name ("f sharp"), an interval, a technique or the tone ("flat wound", "flat fingers", "flat and boring"). */
+const SHARP_FLAT =
+  "(?<!\\b[a-g] )(sharp|flat)\\b(?! (pick|wound|fingers?|hand|palm|wrist|third|fifth|five|seventh|seven|nine|ninth|\\d|and (tinny|thin|bright|dull|boring|lifeless|harsh)))";
+
+/**
+ * A tuning symptom without a tuning word (adv6, review R1): a string or the
+ * instrument going or sounding sharp or flat, going out, not staying in pitch,
+ * sour up the neck, detuning. General advice only, so such a question gets no
+ * entry and the honest line: `asksAboutTuning` (Ask's rule 1, for every
+ * player with the switch off) is left exactly as on `coach` (review adv6,
+ * findings 1 and 2). `adviceRefuses` asks about pain before it.
+ */
+const TUNING_SYMPTOM: readonly RegExp[] = [
+  `${NO_TECHNIQUE}.*\\b(${STRONG}) (${ADVERB})?((has|have|had) )?(${DRIFT}|gets?|getting|got|ends up|sounds?|sounding|seems?|is|are|was|were)( \\w+)?( \\w+)? ${SHARP_FLAT}`,
+  `${NO_TECHNIQUE}.*\\b(${WEAK}) (${ADVERB})?((has|have|had) )?(${DRIFT})( \\w+)? ${SHARP_FLAT}`,
+  `${NO_TECHNIQUE}^(is|are) (my|the) (${STRONG}) (\\w+ )?${SHARP_FLAT}`,
+  `${NO_TECHNIQUE}.*\\b(${STRONG}) (${ADVERB})?((has|have|had) )?(keeps? |kept )?(go|goes|going|went|gone|drifts?|drifting|drifted|slips?|slipping|slipped)( \\w+)? out( of pitch)?( (again|overnight|quickly|so quickly|so fast|all the time|constantly|every \\w+|after \\w+)\\b.*)?$`,
+  `${NO_TECHNIQUE}.*\\b(${STRONG}|it)( \\w+)? ((will|does|do|can) not |never |not |just |always )?(stay|stays|hold|holds|keep|keeps)( \\w+){0,2} (in |at |on )?pitch\\b`,
+  `${NO_TECHNIQUE}.*\\bout of pitch\\b`,
+  `${NO_TECHNIQUE}.*\\b(${DRIFT}) (down|up) in pitch\\b`,
+  `${NO_TECHNIQUE}.*\\b(detunes|detuning)\\b`,
+  `${NO_TECHNIQUE}.*\\b(${STRONG}|everything|chords?|notes?)( \\w+){0,2} (sounds?|sound|sounding|is|are|go|goes|gets?|get|play|plays)( \\w+)? (${SHARP_FLAT}|sour\\b).*\\b(up the neck|higher up|high up|higher frets?|at the (12th|twelfth) fret)\\b`,
+  // en-4's class (adv6): a string or everything, a verb, sharp or flat ("the b string to stop sounding sharp").
+  `${NO_TECHNIQUE}.*\\b(strings?|everything)( \\w+){0,2} (sounds?|sound|sounding|is|are|seems?|goes|go|going|gets?|getting|keeps?)( \\w+){0,2} ${SHARP_FLAT}`,
+].map((s) => new RegExp(s));
+
+export function tuningSymptom(text: string): boolean {
+  const s = normalizeQuestion(text).replace(/\?/g, "").trim();
+  return TUNING_SYMPTOM.some((re) => re.test(s));
 }
 
 /**
@@ -191,6 +231,9 @@ const NOT_ADVICE: readonly RegExp[] = [
   // Set-up and repair. "Set up" only of the instrument (adv6, review R3: "set up a practice routine" is advice).
   /\b(get|getting|got|have|having|had|need|needs|needed|do|does|doing|did|book) (it |my guitar |my bass |the guitar |the bass |this guitar |this bass )?(a |an )?(pro |proper |professional |new |full )?set ?up\b/,
   /\bset ?up (on )?(my|the|a|an|this|that|your) (guitar|bass|instrument|neck|electric|acoustic)\b|\b(guitar|bass|instrument|neck)s? set ?ups?\b/,
+  // Review adv6 LOW 3: the one-word noun always (the advice phrasings say "set up"), "set my guitar up",
+  // "needs setting up".
+  /\bsetups?\b|\bset (my|the|this|that|your|a) (\w+ )?(guitar|bass|instrument|strat|tele|les paul|p bass|j bass) up\b|\b(need|needs|needed|needing) (\w+ )?setting up\b|\bsetting up (my|the|this|a) (\w+ )?(guitar|bass|instrument)\b/,
   /\b(action|string height|truss|relief|saddle|nut|intonation|luthier|refret|fret (level|dress|job)|restring|re string|(change|changing|replace|replacing) (my |the )?strings|new strings|gauges?|pickup height|jack|pots|solder\w*|wiring|crackl\w*)\b/,
   // The body (pain itself is `asksAboutPain`'s).
   /\b(stretches|exercises?) (should i do |to do )?(for|before) (my )?(hands?|wrists?|fingers|arms?|forearms?)\b/,
@@ -229,7 +272,8 @@ const NOT_ADVICE: readonly RegExp[] = [
   // Theory the app works out, or a fact to look up.
   // "Notes in / of" only of a key, chord or scale (adv6, review R3: "the notes of the fretboard" is `reading.neck`'s).
   /\b(what|which) key\b|\bkey of [a-g]\b|\b(what|which) chord is (this|that|it)\b|\bchords (are )?(in|of) (the key|[a-g])\b/,
-  /\bnotes (are )?(in|of) (a |an |the |this |that )?([a-g]( sharp| flat)? (major|minor|chord|scale|pentatonic|triad|blues|key|mode|dorian|mixolydian)\b|[a-g]( sharp| flat)?$|(key|chord|chords|scale|scales|major|minor|pentatonic|triad|triads|arpeggio|mode)\b)/,
+  // Review adv6 LOW 4: a chord symbol counts ("e7", "am", "f m" for F#m, "cmaj7", "g7 chord"), and "the blues scale".
+  /\bnotes (are )?(in|of) (a |an |the |this |that )?([a-g]( sharp| flat)? (major|minor|chord|scale|pentatonic|triad|blues|key|mode|dorian|mixolydian)\b|[a-g]( sharp| flat)?$|[a-g]( sharp| flat)?( ?(m|maj|min|dim|aug|sus|add)\d*|\d+)( chord| scale| arpeggio)?\b|(key|chord|chords|scale|scales|major|minor|pentatonic|triad|triads|arpeggio|mode|blues)\b)/,
 ];
 
 export function notAdvice(text: string): boolean {

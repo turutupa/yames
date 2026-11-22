@@ -198,28 +198,29 @@ describe("asksAboutTuning", () => {
   for (const text of NO) it(`"${text}" is not about tuning`, () => expect(asksAboutTuning(text)).toBe(false));
   const STILL = ["tune my guitar", "can you tune the B string for me", "tune the strings", "How do you tune a bass?", "is there a tuner?", "I'm tuned half step down", "half step down tuning", "should I tune a whole step down"];
   for (const text of STILL) it(`"${text}" is still about tuning`, () => expect(asksAboutTuning(text)).toBe(true));
-  // adv6 (review R1): the symptom without a tuning word gets the tuning sentence too.
-  const SYMPTOM = [
-    "my low E keeps going sharp",
-    "my strings keep going flat",
-    "it won't stay in pitch",
-    "my guitar won't stay in pitch",
-    "my low E string always keeps going sharp when I play chords",
-    "the G string goes flat after ten minutes",
-    "my bass goes out every time I move it",
-    "why does my guitar keep going out?",
-    "my B string sounds a bit sharp",
-    "it keeps going flat",
-    "my guitar doesn't hold its pitch",
-    "chords sound sour higher up the neck",
-    "everything is sharp up the neck",
-    "my guitar is out of pitch",
-    "my G string drifts flat overnight",
-    "how do I get the B string to stop sounding sharp",
-    "everything sounds a little flat",
+  // adv6 (review adv6, finding 6): rule 1 runs for every English player before the cards, help,
+  // search and the pain sentence, so these must never read as tuning. A later widening of
+  // `TUNING` that catches one fails here. (The symptom without a tuning word is refused general
+  // advice by `advice/lookup.ts` `tuningSymptom`, never by rule 1.)
+  const NOT_TUNING_FOR_RULE_1 = [
+    "sharp pain in my wrist when I play up the neck",
+    "the strings cause sharp pain in my fingertips",
+    "should I play with flat fingers higher up the neck",
+    "where is the flat seven up the neck",
+    "in F major the B is flat, right?",
+    "so it is the flat third that makes a chord minor?",
+    "how do I make it sound less flat",
+    "how do I mute the strings with my palm flat",
+    "my bass goes out when the drummer speeds up",
+    "did the bass go out in bar 4",
+    "everything I play sounds flat and boring",
+    "how do I stay in pitch when I sing and play",
+    "sharp fret ends higher up the neck",
+    "how do I play a flat five",
+    "my timing goes out in the fast part",
+    "I keep going out of time",
   ];
-  for (const text of SYMPTOM) it(`"${text}" is a tuning symptom`, () => expect(asksAboutTuning(text)).toBe(true));
-  // The other side: a technique that moves the pitch, the playing, theory, timing.
+  for (const text of NOT_TUNING_FOR_RULE_1) it(`"${text}" is not rule 1's`, () => expect(asksAboutTuning(text)).toBe(false));
   const TECHNIQUE = [
     "my bends are flat",
     "my bends keep going sharp",
