@@ -132,6 +132,32 @@ for (const theme of THEMES) {
   });
 }
 
+// pol4 (brief 12, mock 16 note 5): the Step page marks the row an open proposal is about, and only while it is open.
+test("a Step page with a play proposal open: its row is marked by the amber edge; Not now takes the mark away", async ({ page }) => {
+  await openShot(page, "step-detail", { width: 1440, height: 900 }, "ember");
+  const rows = page.locator('[data-testid="step-detail"] .session-exercise');
+  await expect(rows.first()).toBeVisible();
+  const title = (await rows.first().locator(".session-plan-title span").first().textContent())!.trim();
+  const path = (await page.locator('[data-testid="paths-back"]').textContent())!.replace("‹", "").trim();
+  await openFromRail(page);
+  await page.evaluate(
+    async ([p, t]) => {
+      const mod = await import("/src/containers/coach/askTools.ts");
+      mod.runAskCall({ tool: "play_exercise", args: { path: p, exercise: t } }, `play ${t}`);
+    },
+    [path, title] as const,
+  );
+  const proposal = page.locator(".ask-panel [data-testid=ask-proposal]");
+  await expect(proposal).toContainText(title);
+  await expect(rows.first()).toHaveAttribute("data-target", "");
+  expect(await page.locator('[data-testid="step-detail"] .session-exercise[data-target]').count()).toBe(1);
+  const edge = await rows.first().evaluate((el) => getComputedStyle(el).boxShadow);
+  expect(edge).toMatch(/inset/);
+  await shot(page, "ember-tools-step-target-1440");
+  await proposal.locator("[data-testid=ask-proposal-not-now]").click();
+  await expect(page.locator('[data-testid="step-detail"] .session-exercise[data-target]')).toHaveCount(0);
+});
+
 test("a fast double-click has one effect: on a chip, one change and the Undo drawn under the pointer is not pressed; on a proposal's button, one change", async ({ page }) => {
   await openShot(page, "metronome", { width: 1440, height: 900 }, "ember");
   await openFromRail(page);
