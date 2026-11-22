@@ -608,7 +608,8 @@
     "heardTake",
     "stopHearTake",
     "listAttemptTimesSince",
-    "setCoachHold"
+    "setCoachHold",
+    "newHoldSeq"
   ],
   "ipcWrappersWithoutCaller": [
     "clearSessionLogs",
