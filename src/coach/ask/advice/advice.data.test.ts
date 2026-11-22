@@ -129,7 +129,11 @@ describe("each English entry's shape", () => {
         bad.push(`${id}: no title`);
         continue;
       }
-      if (title.length > 60) bad.push(`${id}: ${title.length} characters`);
+      // adv9 (review adv8 B): 56 at most, and phrased as the question it answers, never as a remedy
+      // or an instruction ("Where to place the fretting finger", not "Placing the fingertip just behind
+      // the fret"), so under a symptom it reads as the answer to another question, not a prescription.
+      if (title.length > 56) bad.push(`${id}: ${title.length} characters`);
+      if (!/^(How|Why|What|When|Where|Which|Whether)\b/.test(title)) bad.push(`${id}: not phrased as a question`);
       if (/[.?!:;,]$/.test(title)) bad.push(`${id}: ends in punctuation`);
       if (/\p{N}/u.test(title)) bad.push(`${id}: a digit`);
       if (!/^\p{Lu}/u.test(title)) bad.push(`${id}: not capitalised`);

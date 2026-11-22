@@ -152,8 +152,12 @@ function adviceByLength(): Array<{ ask: string; answer: string; title: string }>
     .sort((a, b) => b.title.length - a.title.length || b.answer.length - a.answer.length);
 }
 
-async function askUntilAdvice(page: Page, panel: string): Promise<string> {
-  for (const { ask, answer, title } of adviceByLength().slice(0, 12)) {
+async function askUntilAdvice(page: Page, panel: string, where: string): Promise<string> {
+  const all = adviceByLength();
+  // adv9 (review adv8 finding 8): the longest heading that answers its own first ask is the one
+  // measured, every longer one skipped is named, and the run logs which it was.
+  const skipped: string[] = [];
+  for (const { ask, answer, title } of all) {
     const before = await turns(page, panel).count();
     await send(page, panel, ask);
     await expect.poll(() => turns(page, panel).count()).toBeGreaterThanOrEqual(before + 2);
@@ -173,8 +177,12 @@ async function askUntilAdvice(page: Page, panel: string): Promise<string> {
       expect(h.x + h.width, "the heading inside the card").toBeLessThanOrEqual(box.x + box.width + 0.5);
       const clipped = await heading.evaluate((el) => el.scrollWidth - el.clientWidth > 1 || el.scrollHeight - el.clientHeight > 1);
       expect(clipped, "the heading not clipped").toBe(false);
+      const note = `${where}: measured "${title}" (${title.length} characters; the longest of ${all.length} is ${all[0].title.length}; ${skipped.length} longer skipped, answered by help or a Path: ${skipped.map((s) => `"${s}"`).join(", ") || "none"})`;
+      test.info().annotations.push({ type: "advice-heading", description: note });
+      console.log(`[advice-heading] ${note}`);
       return title;
     }
+    skipped.push(title);
   }
   throw new Error("no advice entry answered its own question");
 }
@@ -192,7 +200,7 @@ async function adviceHolds(page: Page, panel: string, where: string) {
 test("at 1440, Ember: an authored advice entry (switch on through the harness), labelled, inside the panel", async ({ page }) => {
   await openShot(page, "today-returning", { width: 1440, height: 900 }, "ember", { advice: "1" });
   await openOnToday(page, ".ask-panel");
-  await askUntilAdvice(page, ".ask-panel");
+  await askUntilAdvice(page, ".ask-panel", "advice 1440");
   await adviceHolds(page, ".ask-panel", "advice 1440");
   await shot(page, "ember-advice-1440");
 });
@@ -203,7 +211,7 @@ test.describe("the authored advice on a 360 px phone", () => {
   test("Manuscript: an authored advice entry, labelled, nothing off the edge", async ({ page }) => {
     await openShot(page, "phone-today-returning", { width: 360, height: 800 }, "manuscript", { advice: "1" });
     await openOnToday(page, ".ask-sheet");
-    await askUntilAdvice(page, ".ask-sheet");
+    await askUntilAdvice(page, ".ask-sheet", "advice phone 360");
     await adviceHolds(page, ".ask-sheet", "advice phone 360");
     await shot(page, "manuscript-advice-phone-360");
   });
