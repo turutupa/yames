@@ -80,6 +80,86 @@
     "rhythm.rests": {
       "asks": ["how do I play rests properly", "how do I keep time through the silence", "what do I do during a rest"],
       "answer": "A rest is part of the rhythm, so keep counting through it and stop the strings from ringing. Players often come back in early after a rest because silence feels long. Keep your hand moving in time over the strings without striking them, and the next note lands where it should."
+    },
+    "rhythm.triplets": {
+      "asks": ["how do I play triplets", "how do I count triplets", "what is a triplet", "my triplets sound uneven"],
+      "answer": "A triplet splits a beat into three equal parts. Count it as one trip let, two trip let, with the first syllable on the beat. Practise switching between two notes and three notes per beat against the click, slowly, until both feel even and the change between them feels natural."
+    },
+    "rhythm.syncopation": {
+      "asks": ["what is syncopation", "how do I play syncopated rhythms", "how do I play rhythms that are off the beat", "how do I play pushes and anticipations"],
+      "answer": "Syncopation puts the accent where the beat does not expect it, often on an off beat. Keep the strumming or counting hand moving in steady subdivisions and only choose which of those moments to sound. That way the beat stays solid underneath, and the syncopated notes land in a definite place."
+    },
+    "chords.changes": {
+      "asks": ["how do I change chords faster", "how do I practise chord changes", "my chord changes are slow", "how do I switch between chords smoothly"],
+      "answer": "Practise the change itself, not the chords: move between just two chords, slowly, back and forth. Watch which finger lands last and let it lead the next time. A change that arrives late usually means the fingers leave late, so start moving a little before the beat of the new chord."
+    },
+    "chords.anchor": {
+      "asks": ["what is an anchor finger", "should I keep a finger down between chords", "do fingers stay on the string when changing chords", "what is a pivot finger in chord changes"],
+      "answer": "When two chords share a note in the same place, the finger on it can stay down and guide the rest of the hand. When a finger only slides along a string, it can keep light contact and glide. Look for these shared fingers in every change; they make the move smaller."
+    },
+    "chords.cleanChords": {
+      "asks": ["why do my chords sound muffled", "how do I make every string in a chord ring", "a string in my chord is dead", "how do I play chords cleanly"],
+      "answer": "Play the chord one string at a time and listen for the one that does not ring. Usually a fingertip is leaning on the next string or is too far from the fret. Arch the fingers so the tips come down on the string from above, and press just behind the fret."
+    },
+    "chords.barre": {
+      "asks": ["how do I play barre chords", "my barre chord buzzes", "barre chords are too hard", "how do I get barre chords to sound clean"],
+      "answer": "A barre needs firm contact at the right spots more than a hard squeeze. Roll the barring finger slightly onto its side, keep it close to the fret, and check each string separately to find the one that buzzes. Build them up slowly, and stop if it hurts and see someone qualified."
+    },
+    "chords.strumAndChange": {
+      "asks": ["I stop strumming when I change chords", "how do I keep strumming while changing chords", "there is a gap when I change chords"],
+      "answer": "Keep the strumming hand moving in time no matter what; it is the clock. If the new chord is not ready, strum the open strings on the last stroke before the change. That small sound is far less noticeable than a gap, and it trains the fretting hand to arrive on time."
+    },
+    "picking.alternate": {
+      "asks": ["what is alternate picking", "how do I practise alternate picking", "should I pick down up down up", "how do I get my picking even"],
+      "answer": "Alternate picking means down and up strokes in strict turn, whatever the notes do. It keeps the picking hand in time like a pendulum. Practise it on one string first, slowly and with the metronome, with small movements and the pick just past the string, then cross to other strings."
+    },
+    "picking.economy": {
+      "asks": ["what is economy picking", "should I use economy picking or alternate picking", "how does sweep picking differ from economy picking"],
+      "answer": "Economy picking keeps strict alternation on one string, and when it crosses to the next string it continues in the same direction rather than reversing. It saves motion on string crossings. Both systems are valid; many players use alternate picking as the base and economy where it fits naturally."
+    },
+    "picking.stringSkipping": {
+      "asks": ["how do I practise string skipping", "how do I jump strings accurately", "I miss the string when I skip"],
+      "answer": "Skipping a string asks the pick to travel further without slowing down. Practise the jump alone, between two notes, slowly, and keep the movement as small as the distance allows. Mute the string you skip over so a missed stroke stays silent rather than adding a wrong note."
+    },
+    "picking.palmMute": {
+      "asks": ["how do I palm mute", "what is palm muting", "my palm muting sounds too dead", "where do I put my hand for palm muting"],
+      "answer": "Rest the edge of the picking hand lightly on the strings just in front of the bridge. Move it towards the neck for a tighter, darker sound and back for a more open one. Keep the pressure light, so the notes are dampened rather than silenced."
+    },
+    "picking.muting": {
+      "asks": ["how do I stop other strings ringing", "how do I mute strings I am not playing", "my playing has unwanted noise", "how do I stop string noise"],
+      "answer": "Clean playing is as much about the strings you stop as the ones you play. The fretting hand's spare fingers can rest lightly on the strings above and below, and the picking hand's palm can cover the lower ones. Practise slowly and listen for anything that rings when it should not."
+    },
+    "picking.strumming": {
+      "asks": ["how do I strum properly", "how do I strum evenly", "my strumming sounds stiff", "how hard should I strum"],
+      "answer": "Strum with a relaxed, loose motion from the forearm, as if shaking something light, and keep the arm moving down and up in time even when it misses the strings. Let the pick brush the strings rather than dig in. Even strokes come from the steady motion, not from aiming at each one."
+    },
+    "picking.strumPatterns": {
+      "asks": ["how do I learn a strumming pattern", "how do I strum a rhythm pattern", "how do I keep a strumming pattern steady"],
+      "answer": "Keep the hand moving down on the beats and up on the off beats all the time, and make the pattern by choosing which strokes touch the strings. Say the pattern out loud first, then play it on muted strings, then with a chord. A steady hand makes every pattern easier."
+    },
+    "picking.dynamics": {
+      "asks": ["how do I play softer and louder", "how do I add dynamics", "how do I play with more expression", "everything I play is the same volume"],
+      "answer": "Dynamics come from how hard the pick or fingers strike and where they strike. Practise one phrase very quietly, then loudly, keeping the timing identical. Accenting a single note in a group is a good exercise too. A part with louder and softer moments sounds far more musical than one level throughout."
+    },
+    "fretting.pressure": {
+      "asks": ["how hard should I press the strings", "am I pressing too hard", "how much pressure on the frets", "how firmly do I fret a note"],
+      "answer": "Press only as hard as the note needs. Fret a note, then slowly relax until it buzzes, then add back just enough to make it clean: that is usually much less than players expect. Too much pressure tires the hand and can pull notes sharp. Stop if it hurts and see someone qualified."
+    },
+    "fretting.placement": {
+      "asks": ["where should I put my finger on the fret", "why does my note buzz", "where on the fret should I press", "how do I get a clean note"],
+      "answer": "Place the fingertip just behind the fret, close to it but not on top of it. Near the fret, a light touch gives a clean note; in the middle of the space, the string needs more pressure and buzzes more easily. Use the tip of the finger, so it does not touch the next string."
+    },
+    "fretting.stretches": {
+      "asks": ["I can't reach the notes", "how do I play wide stretches", "my fingers are too short", "how do I reach a far fret"],
+      "answer": "Most wide reaches have an easier fingering. Try shifting the hand between notes, using another string for the same note, or a different finger. Small hands play everything; they choose fingerings that suit them. Never force a reach that strains, and stop if it hurts and see someone qualified."
+    },
+    "fretting.lightHands": {
+      "asks": ["should my fingers stay close to the strings", "my fingers fly away from the fretboard", "how do I keep my fretting fingers close"],
+      "answer": "Fingers that lift far from the string have further to come back, which costs time and accuracy. Practise a slow phrase and watch the fingers you are not using: let them hover just above the strings. It feels awkward at first and makes everything quicker later."
+    },
+    "fretting.shifts": {
+      "asks": ["how do I move up and down the neck", "how do I shift positions", "my position shifts are not accurate", "how do I jump to another fret"],
+      "answer": "Practise the shift as its own movement: the last note before it and the first note after. Look at the target fret before you move, keep the thumb loose so the hand can glide, and release pressure during the move. Slow and accurate first; the speed of the shift comes later."
     }
   }
 }
