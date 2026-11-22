@@ -23,7 +23,54 @@ nothing that changes the app landed: say so, no rebuild.
 - `tests/e2e/probe.sh`'s GPU leg uses passwordless sudo: **not to be run again**; a thing to fix in
   the script (make the GPU leg refuse instead of calling sudo).
 
-## DELIVERED at 07:15: delivery 3 (this section wins over everything below it)
+## FOR SESSION 11: where session 10 stopped (09:10 on 2026-11-22, at its context limit). Read this first.
+
+**Nothing is running.** `coach` (docs on top of code 45f23f0d) is delivered as **delivery 3** and
+merged into `revamp` by the relay (ddfd4cdc5d); installer `…2611220704…45f23f0d.exe`, APK
+`…beta.16…ddfd4cdc5d.apk`; both named at the top of TEST-TOMORROW.md. **Delivery 3 is also the
+"by 17:00" delivery unless the owner's feedback changes the app**: session 10 stopped before 17:00
+with no feedback received (OWNER-UPDATES has no entry after 2026-11-22 04:00; the relay was told).
+
+**Session 11, in order:**
+1. **The owner's feedback** (OWNER-UPDATES below the 04:00 entry; the relay's messages): each defect
+   gets a small fix leg, its review where the rules ask, DGX gates, then
+   `bash plans/coach/tools/rtx/installer-rtx.sh coach` (3 minutes; allowed in the day as a delivery's
+   need), a new dated entry under "Since this morning's build", a STATUS line, `bundle.sh`, a
+   message to the relay (`paseo-test-bb`) with the file's name and SHA-256. Before a delivery that
+   changed the app: `gates-rtx.sh coach --rust <specs of touched screens>`; the full RTX layout
+   suite (four shards, 80 minutes) only outside 08:00 to 20:00.
+2. **The owner's answers** (decisions 1, 2, 4 in TEST-TOMORROW.md; the relay takes them to the owner):
+   - yes to the advice set → read `/tmp/coach-orch/s10/adv8-review.md` (the independent read of
+     adv8's diff, launched at 09:05; if `/tmp` was cleared, have `git diff 6211ac90 a5350381 -- src
+     tests` read afresh), fix what it asks, `git merge --no-ff coach-adv`, gates (tsc, vitest, build,
+     `ask-help` `ask` `ask-tools` layout, i18n tests). It stays OFF. Switching on needs: the owner's
+     word on HOW (as it is / only behind a model's relevance check / not yet); the one misleading
+     case (a one-string buzz) closed; for any other language: titles, the seven new entries, its own
+     guards, fixtures, a refit (`progress/adv4.md`, `adv7.md`, `adv8.md` "what the locales owe").
+   - yes to the router → c3d3b with session 8's conditions, after item 3 below.
+   - a rest ends on a day → a planner change with its review (`progress/pol5.md`, A4 (a)).
+3. **The router's RTX half** (after 20:00, or on the owner's word): b2d on Vulkan, the probe's Vulkan
+   row with `--router` (commands: `progress/rt2.md`, `progress/rg1.md`).
+4. The rest of "Open, in this order" below (items 4 to 6).
+
+**adv8's independent read is in** (`/tmp/coach-orch/s10/adv8-review.md`, 09:15): VERDICT: MERGE for
+the dark branch; **switch-on blockers:** (1) a one-string buzz answered as fingertip placement, and
+headings phrased as remedies; (2) 8 of 80 non-music questions get an entry; (3) the "half" gate
+stopped none of the fresh near misses the floor would not have stopped and cost one right answer:
+replace it (a domain signal, or a loaded model's relevance check) before any switch-on. MEDIUM 4:
+`shake → vibrato` is still folded ("my hands shake"). LOW: some new refusals are over-broad (safe
+direction); the heading "Practising with less effort when the hands tire" names a body state; a
+stale comment at `lookup.ts:274`; the layout scene should log which heading it measured. None of it
+is fixed: one small leg on `coach-adv` before a merge.
+
+**The advice branch in numbers** (STATUS's last line has all of it): `coach-adv` a5350381; 83 English
+entries with headings; fresh-set recall 82.5% and 89.2% first; of 80 fresh near misses 14 get a card
+(8 unrelated questions made of the entries' own words, 1 misleading). The honest reading: recall is
+over the design's line; a word matcher cannot keep unrelated questions out; the recommended next
+step is a model's yes / no relevance check when a model is loaded (a new small prompt, never the
+frozen choice prompt), and a decision for model-free use (phones).
+
+## DELIVERED at 07:15: delivery 3 (the state at delivery; the section above wins where they differ)
 
 **`coach` at the commit that adds STATUS's "delivery 3" line; the code is 45f23f0d's.** Installer
 `Yames_1.3.0-local.2611220704_arm64-setup_45f23f0d.exe` (SHA-256 1F0D5038…47B9364E) is in the drop
@@ -31,6 +78,30 @@ folder; TEST-TOMORROW.md opens with "Since this morning's build"; the bundle is 
 (`paseo-test-bb`) was told. Every gate and number is in STATUS's last line. Merged today, in order:
 relay-revamp, c3d3c (+ c3d3d), pol5 (+ pol5b), win2, rt2 (results), rg1 (results), seek1 (tests; it
 carries win2's second round).
+
+**07:40:** the relay merged delivery 3 into `revamp` (ddfd4cdc5d, tree = `coach` 27d3cd66) and built
+the APK `Yames_1.3.0-beta.16_arm64_ddfd4cdc5d.apk` (named in TEST-TOMORROW.md at `coach` 4b7c8e28).
+The relay confirmed the reading of item 4 and takes decisions 1, 2, 4 to the owner; until an answer:
+`coach-adv` stays on its branch, the router dark, the plateau wording as it is. **Running: adv7** (on
+`-adv`, asked for by the relay): one more recall leg with a clean protocol (the four existing sets
+become development sets; new entries for uncovered topics, more asks, light stemming / synonyms
+inside the advice lookup only; then ONE measurement on fresh sets `en-5.json` / `en-6.json`); it
+ends with `/tmp/coach-orch/s10/adv7-done`, `adv7-review.diff`, `adv7-new-entries.md`. Then: read
+the new entries, a fresh reviewer on the diff, a STATUS line with the fresh-set number, tell the relay.
+
+**08:20: adv7 is done** (`coach-adv` 6211ac90; `progress/adv7.md`; review `/tmp/coach-orch/s10/adv7-review.md`:
+MERGE for the dark branch, three switch-on blockers). Seven new English entries (83 now; the locales
+owe them: `EN_ONLY_IDS`), 12 to 14 asks per entry, a synonym fold inside the advice lookup only.
+**Fresh sets, measured once: en-5 148 of 166 first (89.2%: over the 80% line), 7 wrong entries (4
+harmless, 2 guitar questions answered from the bass entry, 1 off topic); en-6: 9 of 61 near misses
+get an entry, 2 misleading** (a buzz at a fret / strings too far from the fretboard answered as a
+fretting-hand habit), plus "next song" and "best way to grow tomatoes". **Running: adv8** (same
+worktree): the card gets the entry's own question as its heading (so an off-topic match is visibly an
+answer to another question), a content-word gate, the set-up guard class, the polysemous synonyms
+dropped; then ONE measurement on fresh `en-7.json` / `en-8.json` (80 near misses, 20 of them wholly
+unrelated). It ends with `/tmp/coach-orch/s10/adv8-done`, `adv8.md`, `adv8-review.diff`. **Its diff
+will not have had an independent read** unless this session still has room: session 11 does that
+before any merge. Then a STATUS line with the fresh numbers and a message to the relay.
 
 **Until 17:00:** the owner's feedback (OWNER-UPDATES below the 04:00 entry, or a message) → a small
 fix leg with its review → gates on the DGX → **a new installer only if the app changed**

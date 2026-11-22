@@ -39,12 +39,17 @@ bench ("0 worse, 0 better", switches off).
 
 New under "Built but switched off" (nothing to do, two things to decide when you like):
 - **General advice from entries we wrote** (your decision 1, option B) is built on a branch and off:
-  76 answers a teacher would give, in fifteen languages, never about your playing. Measured honestly,
-  it finds the right answer for about 4 questions in 5 at best (2 in 3 on the hardest set) and says
-  "nothing for that" for the rest. Questions about tuning, set-up, pain, gear or your own numbers
-  get no advice: none got through in the sets it was tuned on, and of 60 fresh ones 4 got a
-  technique answer (a buzz, a rattle, two that named a bend or a barre: true answers, but a buzz
-  can also be the instrument). Say yes and it is merged, still off until you flip it.
+  83 answers a teacher would give (76 of them in fifteen languages), never about your playing, each
+  shown under the question it answers ("How to practise chord changes"). Measured once on questions
+  nobody had seen (updated 09:00): **it puts the right answer first for 82 to 89 questions in 100**,
+  another 8 get a neighbouring answer under its own heading, the rest "nothing for that". **Its weak
+  side is questions it should not answer:** of 80 fresh ones (tuning, set-up, pain, gear, your own
+  numbers, commands, and 20 that have nothing to do with guitar) 14 still got a card: 8 of the
+  unrelated ones ("how do I pass my exams" under a practice heading: plainly beside the point), a
+  few pitch and buzz symptoms, and one we count as misleading (a buzz on one string answered with
+  where to put the fingertip). Matching on words cannot do better than that; with a model loaded,
+  the model could be asked "does this entry answer the question?" first. Your call: merge it (still
+  off); and switch it on as it is, only with a model's check, or not yet.
 - **The small "router" model** (your decision 2): the newest one (1.7B) picks the right thing 92
   times in 100 with under 2 wrong actions in 100 when asked alone, in ten languages; in the app's
   order (rules first) it passes in English, German, French and Simplified Chinese. Offer it in those
