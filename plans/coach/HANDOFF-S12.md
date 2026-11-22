@@ -20,7 +20,58 @@ not offered; a plateau rest that ends on a day; **a delivery by 18:30 PT**; the 
 - Before 20:00 the RTX runs only `gates-rtx.sh coach --rust <touched specs>` and
   `installer-rtx.sh coach`.
 
-## State (12:40) — newer than the 11:30 section below
+## DELIVERED at 13:10: delivery 4 (code 374afee2). Newer than everything below.
+
+- Installer `Yames_1.3.0-local.2611221258_arm64-setup_374afee2.exe`, SHA-256
+  `EA41A52FDECDA9B203B39F9F83362A5084EF420174302A81C5334D533E36FB2C`, in the drop folder;
+  TEST-TOMORROW.md opens with "Since the 07:15 build"; STATUS's last line has every number; the
+  bundle is rewritten; the relay (`paseo-test-1c`) was told.
+- In it: plat1; the router branch (c3d3j, c3d3i), dark; the advice set (adv10, adv11), dark; s12fix
+  (two test failures the combination showed: adv10's "every worker call is marked" test read a doc
+  comment of the router branch as a call; plat1's counted `session.why.parked` lacked the plural
+  forms `i18n.songs-wave.test.ts` wants: plat1 had run the other i18n tests, not that one. **A leg
+  that adds a counted string runs `src/test/i18n.songs-wave.test.ts` too.**)
+- **The advice switch stays off**: `en-11` failed (one misleading card), adv11 closed that class,
+  `en-12` failed (two under Standard, one under Studio: "sustain is short on the g string", "buzzing
+  sound on the first few frets"). Both sets are development sets now. The relay's rule from here:
+  **on only after TWO consecutive clean fresh sets** written by helpers who saw no earlier set,
+  each with 60 or more symptom or fault questions, 0 misleading cards, at most 1 in 20 out-of-scope
+  with a card; the check's prompt stays as it is.
+- Gates on 374afee2: DGX tsc, vitest 54,104, build + `check:dist-advice`, `test:rust` 1,324, the
+  full layout suite 1,611 passed (11.5 minutes on the DGX); RTX tsc, vitest 54,104, build, the ten
+  touched specs 193 passed, rust-lib 1,322 at 43433822 (the same Rust).
+
+**Open after the delivery, in this order:**
+1. **`coach-advp` (ccad0bce)**: the probe's `--advice-check` mode, `probe-advp.sh`, the results
+   (`evals/coach/results/2026-11-22-advice-check-probe.md`): hard gates 0 in all 12 rows. Not in
+   delivery 4. A light read of `advp-review.diff` (the probe binary only), then merge, `test:rust`.
+2. **The triage entry, on a branch, dark** (the relay's call of 12:50, the owner is being told; if
+   they object the branch is dropped): one authored entry for symptom questions ("a buzz, a dead
+   note, short sustain, a note that chokes or will not ring: the hands or the instrument?"), every
+   symptom question routed to it by construction and never to a pressing or placement card. It may
+   name set-up as a possibility in conditional form ("if it stays at one fret or one string however
+   you press, it is the instrument: a set-up or repair job; if it changes with how you press, try
+   …"); it never says what the instrument's fault IS, never names a part to adjust, a tool or a
+   measurement, never "check your tuning". English first with a proof-reader who plays; then two
+   fresh sets.
+3. For that round, from today's reads: under `"required"` no advice for about 25 s after every
+   Stop (the question should wait for the worker instead of giving up after 2 s); Studio's check
+   behind a Chat generation answers in 1.08 s at the median, over `RELEVANCE_MEDIAN_LIMIT_MS`, and
+   answered times feed the median even when the worker was busy, so a run of checks behind a
+   report would turn the check off for 10 minutes on Studio (advp's finding); three prompt examples
+   are near copies of `en-11` / `en-12` questions (pinned; replacing them cost Standard three right
+   answers); adv11's post-read fixes were not re-read (no guard order changed); the read's finding
+   6 costs ("the high e doesnt ring when i strum", "i get dead notes on the 5th fret when i slide"
+   are refused); `check:dist-advice` is not in the build or CI.
+4. **The RTX half after 20:00** (below).
+5. The fourteen languages' share of the advice set: only after English passes (the relay, 12:50).
+6. Left on the router branch for the round that offers it: the startup language race (a chosen
+   router can load under "en" before the stored language is read, and then stays resident); a stale
+   router event between a Download press and Rust's reply after a webview reload; the one LOW on
+   the warm-up path (a holder stuck on `warming` for more than 5 s); c3d3h 3 left on purpose; the
+   three tests that assert the placeholder turn round when the URL is real.
+
+## State (12:40)
 
 `coach` is at **43433822**: merged, in this order, plat1 (40d36350), c3d3j (c42a9aa3, on the router
 branch), `coach-adv` at e7e11ec7 (adv10; DARK), `coach-c3d3b` at 7a6bccbd (c3d3i). Every leg was read
