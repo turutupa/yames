@@ -18,8 +18,35 @@ State found:
   detect:check on bench synth 1 with each on: 1,704 gated, 0 worse / 0 better; bench synth 2 runs in
   `.detect-bench/t1k{,-s2}-on-v2`. Results and verdict: `results/t1-slide-start.md`, section "t1k".
 
-Next commands: see the t1k section of `results/t1-slide-start.md` (what is still to measure) and the end of this
-section once updated.
+Done in the resumed session:
+- t1k measured to t1j's bars (`t1_app_gates.py`, t1j-s2 on bench synth 2, t1k `--check` on bench synth 2: 0 worse
+  against `fast-synth2.json`). **t1k is the flag candidate** (`.models/yames-ml/t1k/t1k.nnef.tar`): table and verdict
+  in `results/t1-slide-start.md`, section "t1k". The reviews of #140 and #141 are recorded in the two results files
+  (sections "Review"); the raw review files are not on disk any more.
+- The heavy lock `/tmp/yames-ml-heavy.lock` belongs to `dgx-personal` and `dgx-delgado` cannot open it (`/tmp` is
+  sticky, `flock` opens with O_CREAT): the resumed session's jobs ran through the job queue without it.
+
+**For the merge into the integration branch (with every flag off).** Since bench synth 2 is the default, the bench
+appends `-synth2` to every synthetic suite's baseline name (`detect-bench/main.rs`, `synth_suffix`, about line 412;
+`recordings` is exempt). `mvp-ml`'s `--suite dead-strings` has only `dead-strings.json`, so after the merge
+`run --suite dead-strings --check` looks for `dead-strings-synth2.json` and fails. Its cases (`cases::dead_strings`)
+have no slide marks, so versions 1 and 2 render it byte for byte. Recommended: after the merge, make the v2 file
+the same way the fast suite got one, and show it changed nothing:
+`detect-bench run --suite dead-strings --bench-synth 1 --check` (0 / 0 against `dead-strings.json`), then
+`detect-bench run --suite dead-strings --update-baseline` (writes `dead-strings-synth2.json`; the refusal only
+fires when a file of the other version already sits at that path), then compare the two files' `metrics` (expected
+equal). Do not make the suffix fall back to the unsuffixed file: the check refuses a baseline of the other version
+by design, and a suite with slides would then compare other audio. Any other suite added on another branch needs
+the same.
+
+Next, in order:
+1. The owner: whether t1k goes behind `YAMES_TECH_MODEL` in place of t1j (report only, off by default), and
+   `t1-bench-finger.md` (keep the 0/354 bar: decided, kept).
+2. Optional: a rev-3 validation set for `train.t1 --eval` (it still reads synth-v1, whose slide labels are wrong, so
+   synthetic slide rows understate t1k); the No-to-Unsure idea of the #141 review (`t1-legato-recall.md` section 4)
+   once a botched-hammer-on bench case exists; owner corpus (card #85) for real second-player legato.
+3. N1 owner: synth-v1 (used by N1 training in `yames-mvp-ml`) has the slid-to-as-pick bug; synth-v3 is the fixed
+   copy with the same labels.
 
 # T1-4 (card #137, 2026-11-21 day): branch `mvp-ml-t1`
 

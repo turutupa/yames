@@ -546,6 +546,19 @@ minute on the same core. Review request: `results/t1-wiring-review.md`.
   decision; nothing changed). On a bench with a soft hammer-on (`--bench-finger soft`) t1f/t1i hold 0 of 280 and
   catch 56-57 of 84, but that test shares their training family.
 
+**T1-5 (cards #140, #141, 2026-11-21 evening, `mvp-ml-t1`): the slide-start quirk, legato recall, t1k.**
+
+- #140 (`results/t1-slide-start.md`): both synths rendered a slide's start note as a hammer-on (labelled picked);
+  the factory also rendered slid-to notes as picks (labelled slide: 94-97% of synthetic slide labels). Bench synth
+  version 2 (default, baselines `fast-synth2*.json`; v1 and `fast.json` kept), factory `--synth-rev 3`, sets
+  synth-v3 and synth-lg-v3. Reviewed (approve with fixes, applied).
+- #141 (`results/t1-legato-recall.md`): the soft bench's lost hammer-ons are the note model's "sounding" output on
+  quick quiet mic notes, not onsets or the rule; real audio loses little (EG-IPT 96-99.9%, GuitarSet soft path
+  ~10%). `YAMES_VERIFY_SOFT_RISE` (off by default, 0 worse, reviewed) recovers a quarter; not recommended on.
+- **t1k** (t1j's recipe on the rev-3 sets, seeds t1k / t1k-s2): bench 39 / 37 of 84 picked caught (DI 10 / 7 of 24),
+  0 of 354 (v1) and 0 of 357 (v2), detect:check 0 worse on both versions, EG-IPT legato called picked 1 / 0 of
+  10,764, coverage 92.6 / 92.9% (t1j 91.8%), AG-PT 0.007%. **t1k replaces t1j as the flag candidate.**
+
 ## C. Wiring: done
 
 `YAMES_NOTE_MODEL=<file.nnef.tar>` makes `detect::model::load()` read a

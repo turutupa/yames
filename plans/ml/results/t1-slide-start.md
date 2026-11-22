@@ -1,7 +1,8 @@
 # The slide-start quirk in both synths (card #140, 2026-11-21)
 
 **Status: fixed behind a version in both synths; reviewed (approve with fixes, all applied); bench synth 2 is now
-the default. The review also found the factory's slid-to notes rendered as picks (rev 3).**
+the default. The review also found the factory's slid-to notes rendered as picks (rev 3). t1j retrained on the
+fixed sets (t1k, two seeds) passes every bar and is the new flag candidate (section "t1k").**
 
 ## The bug
 
@@ -110,11 +111,13 @@ from each run's `results.json` (`tech|<chain>|all|...`); bench synth 1 = `.detec
 |---|---|---|
 | t1d | 22 of 84 (0 of 24) / 0 of 354 / 308 | 21 of 84 (0 of 24) / 0 of 357 / 310 |
 | t1j | 38 of 84 (8 of 24) / 0 of 354 / 264 | 35 of 84 (7 of 24) / 0 of 357 / 269 |
-| t1j-s2 | 30 of 84 (5 of 24) / 0 of 354 / 269 | T1K-J2-V2 |
+| t1j-s2 | 30 of 84 (5 of 24) / 0 of 354 / 269 | 29 of 84 (5 of 24) / 0 of 357 / 274 |
 | **t1k** | **39 of 84 (10 of 24)** / **0 of 354** / 265 | **35 of 84 (9 of 24)** / **0 of 357** / 269 |
 | t1k-s2 | 37 of 84 (7 of 24) / 0 of 354 / 270 | 34 of 84 (5 of 24) / 0 of 357 / 274 |
 
-detect:check with t1k and with t1k-s2 on (bench synth 1, `fast.json`): 1,704 gated, 0 worse / 0 better.
+detect:check with t1k and with t1k-s2 on (bench synth 1, `fast.json`): 1,704 gated, 0 worse / 0 better. t1k on
+bench synth 2 against `fast-synth2.json` (`.detect-bench/t1k-on-v2-check`, binary `/tmp/t1-5/detect-bench-e`):
+1,704 gated, 0 worse / 0 better, and its tech cells equal the chain's own v2 run (built 17:14) to the note.
 
 Real audio (`t1_gates.py`, from each run's `eval.json` and `agpt*.json`):
 
@@ -125,7 +128,19 @@ Real audio (`t1_gates.py`, from each run's `eval.json` and `agpt*.json`):
 | AG-PT via phone AGC / noisy laptop | 0.060 / 0.141% | 0.060 / 0.175% | 0.074 / 0.101% | 0.067 / 0.128% |
 | AG-PT picked caught, as recorded | 54% | 57% | 56% | 55% |
 | EG-IPT held-out picked caught, as recorded | 91% | 93% | 91% | 92% |
-| real legato coverage, the app's sum (`t1_app_gates.py`) | APPCOV |
+| real legato coverage, the app's sum (`t1_app_gates.py`, EG-IPT, 7 cells) | 91.8% | 92.1% | **92.6%** | **92.9%** |
+
+(`t1_app_gates.py t1j t1j-s2 t1k t1k-s2`, run 11-21 21:15; t1j's 91.8% and 1 of 10,764 reproduce `t1f.md`. Every
+one of the 7 cells gains or holds; the noisy laptop gains most, 91.1 to 93.3-93.5%.)
+
+**Verdict: t1k replaces t1j as the flag candidate** (`/home/dgx-personal/projects/.models/yames-ml/t1k/t1k.nnef.tar`).
+Same recipe on correctly rendered data, and against every bar it holds or gains: bench 0 of 354 and 0 of 357, picked
+caught 39 / 35 of 84 (t1j 38 / 35), DI 10 / 9 of 24 (t1j 8 / 7), detect:check 0 worse on both bench synths, EG-IPT
+legato called picked 1 of 10,764 (as t1j), coverage +0.8 points. The one bar it moves the wrong way is AG-PT picked
+called legato as recorded, 0 to 1 of 14,884 (0.007%, the gate is 0.05%; t1d had 2). The two seeds agree more closely
+than t1j's (37-39 against 30-38 of 84 on v1; 0-1 against 1-3 EG-IPT false calls), so the gain over t1d is not one
+lucky seed. Not done: a validation set rendered in rev 3 (`train.t1 --eval` still reads synth-v1); the owner's
+second-player legato (card #85) remains the real test.
 
 Note on the synthetic validation rows of `eval.json`: `train.t1 --eval` still validates on **synth-v1**, whose
 `slide` labels are mostly picks (above). t1k's synthetic slide recall there drops (DI via chains 93-98% to 79-93%,
