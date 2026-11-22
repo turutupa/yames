@@ -53,6 +53,32 @@ to let go). After a timeout, a load straight after can fail once with
 works. This is acceptable as designed. The selector's row should show
 "unloading" for that time rather than look frozen (c3d3b's selector work).
 
+## After the independent read (`/tmp/coach-orch/s10/c3d3d-review.md`: MERGE, findings 1-4)
+- 1: A's test has a fourth case, a router that is owed. The hook checks that
+  `warming` is already set when it runs, and runs Off on a spawned thread
+  (Off waits for the warm-up). Once `warm_if_owed` returns, the test joins
+  that thread and checks the worker's `Weak` is dead and `!loading()`.
+- 2: A's stock case falls back to `YAMES_TEST_GGUF`, so `llm-smoke.yml` runs
+  it. The router cases still skip there. To run every router test locally
+  (A, C, the warm-up tests), with the trained router GGUF, as one queued job:
+  `job submit --name <name> --ram 12G --est 30m --cwd <worktree> -- bash plans/coach/tools/run.sh bash /tmp/coach-c3d3d/rustllm.sh`
+  The script sets `YAMES_TEST_ROUTER_GGUF=~/scratch/yames-c3d/runs/b1-06b-full/gguf/final-q8_0.gguf`, then runs
+  `cargo test --manifest-path src-tauri/Cargo.toml --features coach-llm --lib coach:: -- --nocapture`.
+- 3: C's `caught` now comes from the outcome: the Off moved the warm-up epoch,
+  which means it found `warming` set after taking the worker, cancelled, and
+  waited. Nothing else cancels while `TEST_LOCK` is held. `router_cold` was
+  tried first and could not work: `unload_model`'s `publish(None)` clears it.
+- 4 (NIT): `WarmingGuard` is built inside the lock block, and the CAS runs in
+  the arm body, not in a match guard. The refusing arms clone nothing, so
+  nothing is dropped under the lock. A panicking test hook now clears
+  `warming` through the guard.
+- Gates:
+  - coach-llm `coach::` with the router: 65 passed (`coach-c3d3d-rustllm4`).
+    C caught the warm-up in all 5 rounds, 190-238 ms. The run before it,
+    `coach-c3d3d-rustllm3`, failed C on purpose: that version read
+    `router_cold`, which unload clears.
+  - `npm run test:rust`: 1,309 passed, 0 failed, 4 ignored (`coach-c3d3d-rustlib2`).
+
 ## Owed before the router could be offered (not this leg)
 - The click-jitter probe with the router loading while the click runs, on a
   quiet machine (load under 6), from `plans/coach/progress/c3d3a.md` "The probe
