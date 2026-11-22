@@ -320,9 +320,8 @@ test.describe("a click while the song is playing", () => {
               // song's position as the app has it, beside where it was drawn.
               const api = (window as unknown as { __SONGS_TAB_API__?: any }).__SONGS_TAB_API__;
               const tick = Number(api?.tickPosition ?? -1);
-              const bars: { start: number }[] = api?.score?.masterBars ?? [];
-              let bar = -1;
-              for (let i = 0; i < bars.length && bars[i].start <= tick; i++) bar = i;
+              const printed = (window as unknown as { __w36PrintedBar?: (t: number) => number }).__w36PrintedBar;
+              const bar = printed ? printed(tick) : -1;
               out.push({
                 // In the ENGRAVING's own coordinates, so a sample means the
                 // same thing however the page has been scrolled.
@@ -369,6 +368,14 @@ test.describe("a click while the song is playing", () => {
         if (v.y <= lineY + 8) continue;
         if (v.y < viewport.scrollTop) continue;
         if (v.y + v.h > viewport.scrollTop + viewport.clientHeight) break;
+        // Not a bar the music itself leaves backwards within the window: the
+        // window is the rest of the clicked bar and the whole of the next, and a
+        // repeat closing on either sends the line back to the repeat's first bar
+        // on purpose. On the RTX's layout the clicked bar was the fixture's
+        // repeat close (`\rc 2`), and the line went back to its `\ro` 1.3 s on:
+        // the song doing what it says, not the click walked back.
+        const mbs: { isRepeatEnd?: boolean }[] = api?.score?.masterBars ?? [];
+        if (mbs[i]?.isRepeatEnd || mbs[i + 1]?.isRepeatEnd) continue;
         best = { index: i, x: v.x, y: v.y, w: v.w, h: v.h };
       }
       if (!best) return null;
@@ -388,8 +395,8 @@ test.describe("a click while the song is playing", () => {
       const lineX = cursor.getBoundingClientRect().left - host.getBoundingClientRect().left;
       const lineTick = Number(api?.tickPosition ?? -1);
       const masters: { start: number }[] = api?.score?.masterBars ?? [];
-      let lineBar = -1;
-      for (let i = 0; i < masters.length && masters[i].start <= lineTick; i++) lineBar = i;
+      const printed = (window as unknown as { __w36PrintedBar?: (t: number) => number }).__w36PrintedBar;
+      const lineBar = printed ? printed(lineTick) : -1;
       // The bars of the clicked row, with their x, and the row's ticks.
       const row: string[] = [];
       for (let i = Math.max(0, best.index - 12); i < best.index + 12; i++) {
@@ -425,6 +432,28 @@ test.describe("a click while the song is playing", () => {
         const w = window as unknown as {
           __TAURI_INTERNALS__?: { invoke: (cmd: string, args?: unknown, o?: unknown) => Promise<unknown> };
           __w36Sent?: string[];
+        };
+        // A played tick to its PRINTED bar, the repeat unrolled: the song's
+        // ticks count the repeated bars twice, alphaTab's bar list once.
+        (w as unknown as { __w36PrintedBar?: (t: number) => number }).__w36PrintedBar = (tick: number) => {
+          const api = (window as unknown as { __SONGS_TAB_API__?: any }).__SONGS_TAB_API__;
+          const mbs: { start: number; isRepeatStart: boolean; repeatCount: number }[] = api?.score?.masterBars ?? [];
+          const done = new Map<number, number>();
+          let i = 0;
+          let open = 0;
+          let at = 0;
+          for (let steps = 0; i < mbs.length && steps < 5000; steps++) {
+            if (mbs[i].isRepeatStart) open = i;
+            const len = i + 1 < mbs.length ? mbs[i + 1].start - mbs[i].start : i > 0 ? mbs[i].start - mbs[i - 1].start : 3840;
+            if (tick < at + len) return i;
+            at += len;
+            const d = done.get(i) ?? 0;
+            if (mbs[i].repeatCount > 0 && d < mbs[i].repeatCount - 1) {
+              done.set(i, d + 1);
+              i = open;
+            } else i += 1;
+          }
+          return -1;
         };
         const internals = w.__TAURI_INTERNALS__;
         if (!internals || w.__w36Sent) return;

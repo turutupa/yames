@@ -13,6 +13,23 @@ Source of the five failures: `job logs coach-s9-rtx-readlog2 -n 130` (the RTX la
 | `stage.spec.ts:150` "frames during the ring" 2 > 3 | **the test**: it counted frames in 300 ms of wall clock; SwiftShader on the RTX drew two in that time of a ring that lasts about 2 s | waits on the state: pluck, then `settled` (the scheduler idle), and counts the frames of the whole ring | a pluck that draws 3 frames or fewer (does not animate), a ring that never stops (`settled` times out), a frame drawn after it stopped |
 | `grading.spec.ts:190` Russian at 360, fit "small" where "stack" was expected | **the test**: Linux's faces need the stack, Windows' fit side by side in the small words; both are correct outcomes of `fitPair` | accepts `small` or `stack` (never the full size); stacked: one under the other; small: one row, one height, no overlap; for both: equal widths, >= 44 px tall, at most two lines each, nothing clipped, inside the window | Russian left at full size; a pair that overlaps, clips, wraps to three lines, leaves the window or the screen |
 
+### songs-seek, round two (RTX at 1d14d097: still 80 frames left of the bar, first at x=762 y=744, 1300 ms)
+
+The row fix was right for the DGX's numbers and not the RTX's failure. The cause is (a), the test's premise: the
+`long` fixture has one repeat, printed bars 44 (`\ro`) to 47 (`\rc 2`), on the row the test clicks at zoom 1
+(the DGX's row is bars 41..46 with bar 47 on the next row; on Windows' fonts the row reaches bar 47, x=1432, the last
+on it). Clicked in the middle of bar 47 on its first pass, the song plays the rest of the bar (1.25 s at 96 BPM)
+and then goes back to bar 44 (x=762 on that row) as the repeat says: first bad frame at 1300 ms, then the line walks
+right from there for the rest of the window. Inferred from the fixture and the timing (the RTX has not printed the
+bars yet); the next RTX run's `[w36-why]` line shows the row's bars and the ticks and confirms or refutes it.
+
+Fix: the bar the test clicks is never one the music leaves backwards inside the window: not a repeat close, and not
+the bar before one (the window is the rest of the clicked bar and the whole next). The checks are unchanged.
+Diagnostics added to the failure message and to a `[w36-why]` line on every run: where the song was before the click
+(played tick, printed bar with the repeat unrolled, x, y), the clicked bar's index of the total and its row (bars
+with x), every song command sent after the click (`seek_song` tick, any `set_song_range`/`load_song` with range,
+loops, startTick), and the first / last good / first three bad / last frames with tick, printed bar, x, y.
+
 ## rtx-gate.ps1
 
 Line 43, the only place it resolved a sha through `cmd /c` with inner quotes: now
