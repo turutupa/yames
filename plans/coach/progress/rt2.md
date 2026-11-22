@@ -16,7 +16,12 @@ are rendered on the DGX. No rebuild, the gate clone not touched.
   rt1), SHA-256 `0216ecc9be259cabb444fb7877f89ffa8c8c779ff8463044a47991a9c0f3ae09` -> `C:\yt-coach\evals\requests.jsonl`.
 - Submitted 04:15 PST, all `--lock coach-rtx --priority low`, behind the four layout shards:
   `coach-rt2-pull-b1d` (2472), `coach-rt2-pull-req` (2473), `coach-rt2-eval-b1d-r1` (2474), `coach-rt2-eval-b1d-r2` (2475).
-- Then, on the DGX (each a plain command):
+- DONE: pulls and r1 ran 05:30 to 05:32 PT (PASS; 1,245 outcomes, 103 s). r2 cancelled while queued (layout
+  shards ahead would have run it past 07:00); r1 was already warm (first turn 234 ms). Scored by
+  `coach-rt2-vk-score` (2580); results `evals/coach/results/2026-11-22-b1d-vulkan.md`, summary
+  `/tmp/coach-orch/s10/rt2-vulkan.md`. Same accuracy (1,239/1,245 identical), median 61 ms, p95 121 ms.
+  A repeat (r2), if ever wanted, after 20:00: the eval line above with label `vk-b1d-q8-r2`, then the steps below.
+- The steps used (each a plain command):
   1. `job logs coach-rt2-eval-b1d-r2 -n 3000 > ~/scratch/yames-rt2/vk/r2-joblog.txt` (same for r1)
   2. `bash <worktree>/plans/coach/tools/rtx/rtx2-outcomes.sh ~/scratch/yames-rt2/vk/r2-joblog.txt vk-b1d-q8-r2 > ~/scratch/yames-rt2/vk/r2-outcomes.jsonl`
   3. `job submit --name coach-rt2-vk-score --ram 4G --est 5m -- bash /home/dgx-delgado/yames-coach-build/plans/coach/tools/run.sh bash ~/scratch/yames-rt2/vk-score.sh vk-b1d-r2 ~/scratch/yames-rt2/vk/r2-outcomes.jsonl <b1d requests> ~/scratch/yames-rt2/runs`
