@@ -30,6 +30,7 @@ import {
   startCoachRouterDownload,
 } from "./coachLoader";
 import { setCoachSessionBusy } from "./coachLoadGate";
+import i18n from "../i18n";
 import type { ModelStatus, RouterStatus } from "../ipc.desktop";
 import type { ModelTier } from "../types";
 import { mockInvoke, setInvokeResponse } from "../test/mocks";
@@ -885,6 +886,46 @@ describe("the router as its own choice (leg c3d3b; warm-read F5)", () => {
     expect(row("standard").state).toBe("onDisk");
     expect(snap.residentBytes).toBe(ROUTER_BYTES);
     expect(coachMayReword()).toBe(false);
+  });
+
+  it("the router chosen in a language it does not work in is not loaded; it loads once the language is one of its own (handoff s11)", async () => {
+    const before = i18n.language;
+    try {
+      await i18n.changeLanguage("es");
+      const finish = heldLoad();
+      setCoachModelDisk(withRouter(routerStatus()), 32_768);
+      restoreCoachModelChoice("router");
+      await openCoachStartupGate();
+      await flush();
+      expect(calls("load_coach_model")).toBe(0);
+      // Still chosen: the row says so, and nothing was unchosen or deleted.
+      expect(routerRow()?.chosen).toBe(true);
+      expect(routerRow()?.state).toBe("waiting");
+      await i18n.changeLanguage("de");
+      await flush();
+      expect(argsOf("load_coach_model")).toEqual([{ tier: "router" }]);
+      finish(true);
+      await flush();
+    } finally {
+      await i18n.changeLanguage(before);
+    }
+  });
+
+  it("a stock model resident when the router is chosen in another language is unloaded, as with Off", async () => {
+    const before = i18n.language;
+    try {
+      await i18n.changeLanguage("ja");
+      setInvokeResponse("is_coach_loaded", () => true);
+      setInvokeResponse("get_coach_capabilities", caps({ modelResident: true, modelRole: "stock" }));
+      setCoachModelDisk(withRouter(routerStatus()), 32_768);
+      restoreCoachModelChoice("router");
+      await openCoachStartupGate();
+      await flush();
+      expect(calls("unload_coach_model")).toBeGreaterThan(0);
+      expect(calls("load_coach_model")).toBe(0);
+    } finally {
+      await i18n.changeLanguage(before);
+    }
   });
 
   it("a reload with the router resident and the router chosen keeps it, and a cold one reads \"warming\"", async () => {

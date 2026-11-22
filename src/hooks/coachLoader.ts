@@ -57,7 +57,8 @@ import {
   unloadCoachModel,
 } from "../ipc.desktop";
 import type { CoachCapabilities, ModelStatus, RouterStatus } from "../ipc.desktop";
-import { modelMay, type ModelUse } from "../coach/ask/routerModel";
+import { modelMay, routerLangOn, type ModelUse } from "../coach/ask/routerModel";
+import i18n from "../i18n";
 import type { BrainTier, ModelTier } from "../types";
 import { IS_MOBILE } from "../platform";
 import { partialBytes, tierOnDisk, tiersOnDisk, unplacedBrain } from "../coach/brainDisk";
@@ -960,6 +961,13 @@ function reconcile(): void {
         void unload();
         return;
       }
+      // The router chosen in a language it does not work in: nothing would
+      // ask it, so it is not loaded, and a stock model goes as with Off. It
+      // stays chosen and loads once the app's language is one of its own.
+      if (want === ROUTER_TIER && !routerLangHere()) {
+        void unload();
+        return;
+      }
       // The router loads only once it is known to be offered and whole.
       if (want === ROUTER_TIER && !loadable(want)) {
         emit();
@@ -976,12 +984,24 @@ function reconcile(): void {
     return;
   }
 
-  if (want !== null && gateOpen && !holding() && !failedHere && loadable(want)) {
+  if (want !== null && gateOpen && !holding() && !failedHere && loadable(want) && (want !== ROUTER_TIER || routerLangHere())) {
     void load(want, stamp);
     return;
   }
   emit();
 }
+
+/** Whether the router works in the app's language (`ROUTER_LANGS`). */
+function routerLangHere(): boolean {
+  return routerLangOn(i18n.language ?? "en");
+}
+
+// A language change settles the router's residency: it loads once the app
+// speaks one of its languages. Nothing happens unless the router is chosen,
+// so a stock or Off player's loader never moves for it.
+i18n.on("languageChanged", () => {
+  if (choice === ROUTER_TIER) reconcile();
+});
 
 async function load(tier: LoadTier, stamp: string): Promise<void> {
   inFlightTier = tier;
