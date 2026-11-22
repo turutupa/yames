@@ -83,7 +83,9 @@ const UNSURE_SHARE: f32 = 0.5;
 
 /// PROTOTYPE, off by default (leg 7 of the ML track; needs an independent
 /// review before it is turned on anywhere). `YAMES_VERIFY_OCTAVE_ONSET=<t>`
-/// (a "just started" level, e.g. 0.25) turns on one more doubt: a chord
+/// (a "just started" level, e.g. 0.25; `onset:<t>` reads the model's onset
+/// output alone, without the climbing note posterior that "just started"
+/// also counts) turns on one more doubt: a chord
 /// tone with another written tone of its chord an octave (or two) away that
 /// is sounding over the note counts as heard only if its own "just started"
 /// reaches `t` at the strum. Otherwise it is UNSURE. A string struck dead
@@ -98,11 +100,18 @@ pub const OCTAVE_ONSET_ENV: &str = "YAMES_VERIFY_OCTAVE_ONSET";
 pub struct Rules {
     /// The octave-onset rule's "just started" level; `None`: off.
     pub octave_onset: Option<f32>,
+    /// The rule reads the onset output alone (`onset:<t>`), not "just started".
+    pub octave_raw: bool,
 }
 
 impl Rules {
     pub fn from_env() -> Self {
-        Rules { octave_onset: std::env::var(OCTAVE_ONSET_ENV).ok().as_deref().and_then(level) }
+        let v = std::env::var(OCTAVE_ONSET_ENV).unwrap_or_default();
+        let (raw, v) = match v.trim().strip_prefix("onset:") {
+            Some(rest) => (true, rest),
+            None => (false, v.as_str()),
+        };
+        Rules { octave_onset: level(v), octave_raw: raw }
     }
 }
 
@@ -120,6 +129,10 @@ pub struct Evidence {
     pub act: Vec<f32>,
     /// `frames x NP`: this pitch just started.
     pub rise: Vec<f32>,
+    /// `frames x NP`: the model's onset output alone (`rise` also counts a
+    /// climbing note posterior as a start). Read only by the octave-onset
+    /// rule's `onset:` form.
+    pub onset: Vec<f32>,
     pub flux: Vec<f32>,
     pub flux_dt: f64,
 }
@@ -133,6 +146,7 @@ impl Evidence {
             act[k * NP..(k + 1) * NP].copy_from_slice(&p.note[k * PITCHES + lo..k * PITCHES + lo + NP]);
             rise[k * NP..(k + 1) * NP].copy_from_slice(&p.onset[k * PITCHES + lo..k * PITCHES + lo + NP]);
         }
+        let onset = rise.clone();
         // a note posterior that climbs is a start too, where the onset output is unsure
         for k in 1..p.frames.saturating_sub(1) {
             for c in 0..NP {
@@ -146,6 +160,7 @@ impl Evidence {
             dt: Posteriors::frame_seconds(),
             act,
             rise,
+            onset,
             flux,
             flux_dt: FLUX_HOP as f64 / MODEL_RATE as f64,
         }
@@ -424,10 +439,11 @@ pub fn verify_with(ev: &Evidence, expected: &[Expected], lag: Option<f64>, rules
         // the octave-onset rule (prototype, off unless asked): another tone of
         // this chord an octave away sounds over the note, and this pitch's own
         // start does not show
+        let own_start = if rules.octave_raw && i1 > i0 { (i0..=i1).map(|k| ev.onset[k as usize * NP + c]).fold(0.0f32, f32::max) } else { rise_peak };
         let octave_unstarted = |t0: f64| {
             rules.octave_onset.is_some_and(|need| {
                 e.chord
-                    && rise_peak < need
+                    && own_start < need
                     && expected.iter().any(|o| {
                         let apart = (o.midi - e.midi).abs().round() as i32;
                         o.note_id != e.note_id && key(o.t) == key(e.t) && apart > 0 && apart % 12 == 0 && sounding(t0, Evidence::col(o.midi), false) >= ACT_THRESHOLD
@@ -843,14 +859,24 @@ mod tests {
         let exp = [chord(0, 43), chord(1, 55), chord(2, 67), chord(3, 59)];
         let off = verify_with(&ev, &exp, Some(0.0), Rules::default());
         assert_eq!(off.verdicts[1].heard, Heard::Yes, "off: unchanged {:?}", off.verdicts[1]);
-        let on = verify_with(&ev, &exp, Some(0.0), Rules { octave_onset: Some(0.25) });
+        let on = verify_with(&ev, &exp, Some(0.0), Rules { octave_onset: Some(0.25), octave_raw: false });
         assert_eq!(on.verdicts[1].heard, Heard::Unsure, "on: {:?}", on.verdicts[1]);
         // the others started plainly (or have no octave in the chord): untouched
         for i in [0, 2, 3] {
             assert_eq!(on.verdicts[i].heard, off.verdicts[i].heard, "{i}");
         }
         // a level its own start reaches: heard again
-        assert_eq!(verify_with(&ev, &exp, Some(0.0), Rules { octave_onset: Some(0.1) }).verdicts[1].heard, Heard::Yes);
+        assert_eq!(verify_with(&ev, &exp, Some(0.0), Rules { octave_onset: Some(0.1), octave_raw: false }).verdicts[1].heard, Heard::Yes);
+        // `onset:` reads the onset output alone: here it fired (0.9), so heard;
+        // quieted to 0.15 at G3, unsure, whatever the climbing posterior says
+        let raw = Rules { octave_onset: Some(0.25), octave_raw: true };
+        assert_eq!(verify_with(&ev, &exp, Some(0.0), raw).verdicts[1].heard, Heard::Yes);
+        for k in 0..ev.frames {
+            ev.onset[k * NP + c] = ev.onset[k * NP + c].min(0.15);
+            ev.rise[k * NP + c] = 0.9f32.min(ev.rise[k * NP + c].max(if k == (1.0 / ev.dt).round() as usize { 0.9 } else { 0.0 }));
+        }
+        assert_eq!(verify_with(&ev, &exp, Some(0.0), Rules { octave_onset: Some(0.25), octave_raw: false }).verdicts[1].heard, Heard::Yes, "rise says started");
+        assert_eq!(verify_with(&ev, &exp, Some(0.0), raw).verdicts[1].heard, Heard::Unsure, "the onset output says not");
     }
 
     #[test]
