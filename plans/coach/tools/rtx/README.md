@@ -37,6 +37,8 @@ suite). It prints the names and returns at once; wait with `job wait <name> --ti
 | `rtx-gate.ps1` | RTX Windows | `check`, `tsc`, `vitest` (6 workers), `build`, `paths-check`, `layout <specs / --shard i/n>` (2 workers), `rust-lib`; checks the sha out itself when HEAD moved; log `C:\yt-coach\logs\gates\<step>-<sha8>.log`; last line PASS/FAIL + minutes |
 | `rtx-setup.ps1` | RTX Windows | rtx3's steps: `look`, `owner-look` (read-only), `clone`, `eol`, `owner-undo`, `npm-install`, `pw-install`, `versions`, `procs`, `procs-stop` |
 | `look.sh` | RTX WSL | rtx1's first read-only look (argument of `bash -c`) |
+| `installer-rtx.sh` | DGX | the Windows ARM64 installer of a branch (section "The Windows installer") |
+| `rtx-installer.sh` / `.ps1` | RTX WSL / Windows | its `stage` and `build` steps |
 
 ## The lines by hand
 
@@ -105,6 +107,38 @@ bash plans/coach/tools/rtx/probe-rtx.sh build <sha8> && bash plans/coach/tools/r
 #   five runs: baseline --no-llm; hear (+ --hear-take); hear-song (+ --song-loop --song-take); jam (--jam-swap --jam-move --jam-take); song (--song-loop --song-take)
 #   a second pass: `runs <sha8> p2`; one run: `one <sha8> <pass> <label> <flags...>`; PREFIX=coach-<leg> names the jobs
 ```
+
+## The Windows installer (leg win1)
+
+The owner tests from a Windows ARM64 installer in `C:\Users\delgado\Desktop\yames-test\` (OWNER-UPDATES
+2026-11-21 ~20:55). One line on the DGX, from the main checkout:
+
+```sh
+bash plans/coach/tools/rtx/installer-rtx.sh coach            # Bash timeout 600000: waits up to 8 min for the stage
+bash plans/coach/tools/rtx/installer-rtx.sh --build <sha8>   # only if it said the stage was still queued
+job wait coach-inst-<sha8>-build --timeout 9m                # 124 = still running
+bash plans/coach/tools/rtx/installer-rtx.sh --summary <sha8> # PASS installer <sha> <file> <bytes> <SHA-256> (<min> min)
+```
+
+| Job | Lock | What |
+|---|---|---|
+| `coach-inst-<sha8>-sync` | coach-rtx | `rtx-job.sh sync`: the bundle into the gate clone `C:\yt-coach\repo` |
+| `coach-inst-<sha8>-stage` | coach-rtx | `rtx-installer.sh stage` run from the gate clone: copies `rtx-installer.sh/.ps1` (as at the sha) to `C:\yt-coach\build-tools\`; refreshes `C:\yt-coach\tools\` (rtx-job.sh, rtx-sync.ps1, rtx-gate.ps1, rtx-setup.ps1) file by file where they differ and no process runs one; brings the build clone `C:\yt-coach\build-repo` to the sha; robocopies `node_modules` from the gate clone when missing or when `package.json` changed |
+| `coach-inst-<sha8>-build` | coach-rtx-build | `C:\yt-coach\build-tools\rtx-installer.sh build`: `scripts\build-windows-arm64.ps1` of the build clone, `-TargetDir C:\yt-coach\tgt-inst -SkipNpmInstall -Priority BelowNormal`, the Vulkan SDK `yames-tools\VulkanSDK-1.4.313.0`, hidden; the installer `Yames_<version>_arm64-setup_<shortsha>.exe` is copied into the drop folder; the folder is listed before and after |
+
+- **The build clone is not the gate clone.** `C:\yt-coach\build-repo` is a `git clone --no-hardlinks` of
+  `C:\yt-coach\repo` (LF, longpaths, origin removed), fed from the gate clone's `refs/remotes/dgx/*`. Gates never
+  find their checkout moved by a build and a build never finds its checkout moved by a gate: only sync and stage
+  (minutes) take `coach-rtx`; the build has `coach-rtx-build`, so gates keep running beside it (memory allowing:
+  the build asks 10G of the RTX's ~13).
+- The build is submitted only after the stage passed: jobq does not order two jobs that hold different locks.
+- A stage refuses while a build runs (`C:\yt-coach\build-tools\BUILDING` names a live PID) and a build refuses
+  if the build clone is not at its sha or has tracked changes.
+- Never started, no window, no Windows setting changed, `C:\Users\delgado\src\yames` never read. Outside
+  `C:\yt-coach\` it adds only the installer file. Shared caches it may use like the gates do: `~\.cargo`
+  (crates), `%LOCALAPPDATA%\tauri` (Tauri's NSIS tools).
+- Logs: `C:\yt-coach\logs\installer\{stage,build}-<sha8>-<HHmmss>.log`. On FAIL the job prints the first error
+  with its context, never the whole log. Progress and timings: `plans/coach/progress/win1.md`.
 
 ## Known limits (2026-11-21, rtx3)
 
