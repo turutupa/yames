@@ -50,7 +50,13 @@ No model, no files written; a second or two.
 |---|---|---|---|---|
 | c3cb-2 (before: old grammar, deny lists only) | 34 / 40 (85%) | 6 | 0 (but the re-read got 25 of 40 rule-breaking texts past that guard) | 1479 / 1878 |
 | c3cd-1 (`…/scratch/yames-c3cd-results/prose-4b-1/`, job coach-c3cd-prose-4b-1) | 17 / 40 (42%) | vocabulary 15, numberWord 5, aboutApp 1, medical 1, noteName 1 | 0 | 1390 / 1973 |
-| **c3cd-2 (`…/prose-4b-2/`, job coach-c3cd-prose-4b-2), what is committed** | **18 / 40 (45%)** | vocabulary 14, numberWord 5, aboutApp 1, medical 1, noteName 1 | **0** | 1606 / 2078 |
+| c3cd-2 (`…/prose-4b-2/`, job coach-c3cd-prose-4b-2) | 18 / 40 (45%) | vocabulary 14, numberWord 5, aboutApp 1, medical 1, noteName 1 | 0 | 1606 / 2078 |
+| **c3cd-3 (`…/prose-4b-3/`, job coach-c3cd-prose-4b-3), after the orchestrator's thirteen words (2,991 on the list): what is committed** | **28 / 40 (70%)** | numberWord 5, vocabulary 4, aboutApp 1, medical 1, noteName 1 | **0** | 1572 / 2058 |
+
+The orchestrator grew the list by thirteen words and their inflections (ensure, frequent, burst, care, engage,
+enhance, face, floor, hesitation, instrument, minimize, relieve, vibrate), each through `deniedWord`; flat, solo,
+calluses, overexertion stay off. Table A 0 and Fixture B 0 shown, Table B 3 honest shown (vitest coach-c3cd-vt4,
+362/362). Ten answers newly shown, all read: prose-en-004, 009, 013, 014, 018, 027, 031, 035, 036, 039.
 
 Run 1 found the grammar's one leak in style: with only "your" closed, the model wrote "your" and was made to go on
 ("yourmind", "yourexterity", "youpractice": 7 answers, every one refused by the allow-list). Run 2 closes every
