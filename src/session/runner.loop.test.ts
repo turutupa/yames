@@ -410,7 +410,7 @@ describe("printedLoopBars: bars as the Session prints them", () => {
   });
 });
 
-describe("the player's own exercise has no loop (t2eb, review M5)", () => {
+describe("the player's own exercise loops as a Path's does (pol3b; t2eb had refused it)", () => {
   /** The same ready screen, its step one of My exercises (as "Add to today" plans it). */
   function own(state: RunState): RunState {
     const steps = state.plan!.steps.map((s, i) =>
@@ -424,18 +424,22 @@ describe("the player's own exercise has no loop (t2eb, review M5)", () => {
     expect(OWN_EXERCISES_PATH_ID).toBe(CUSTOM_PATH_ID);
   });
 
-  it("no Loop button where a Path's Exercise would get one", () => {
+  it("the Loop button where a Path's Exercise gets one, the loop under its own pathId", () => {
     const pathTake = take(atFocus(), "belowBar", SLIPPED);
-    expect(loopOffer(pathTake, EX)).not.toBeNull();
-    expect(loopOffer(own(pathTake), EX)).toBeNull();
+    const fromPath = loopOffer(pathTake, EX);
+    const fromOwn = loopOffer(own(pathTake), EX);
+    expect(fromPath).not.toBeNull();
+    expect(fromOwn).toEqual({ ...fromPath, loop: { ...fromPath!.loop, pathId: OWN_EXERCISES_PATH_ID } });
     const notYet = take(atFocus(true), "ungraded", undefined, true);
-    expect(loopOffer(own(notYet), EX, { notYetTwice: true })).toBeNull();
+    expect(loopOffer(own(notYet), EX, { notYetTwice: true })).not.toBeNull();
   });
 
-  it("loop_bars is refused with its own reason, never proposed", () => {
+  it("loop_bars is proposed, and the reducer starts it", () => {
     const ready = own(atFocus());
-    expect(loopAt(ready, EX, 1, 1)).toEqual({ refused: "ownExercise" });
-    expect(loopAsked(ready, EX, 1, 1)).toEqual({ refused: "ownExercise" });
+    const asked = loopAsked(ready, EX, 1, 1);
+    expect("loop" in asked && asked.loop.pathId).toBe(OWN_EXERCISES_PATH_ID);
+    if (!("loop" in asked)) throw new Error("refused");
+    expect(runReducer(ready, { type: "loop", loop: asked.loop, now: 1 }).phase).toBe("looping");
     // Off an Exercise's screen, where the player is still comes first.
     expect(loopAsked(IDLE, EX, 1, 1)).toEqual({ refused: "notHere" });
   });

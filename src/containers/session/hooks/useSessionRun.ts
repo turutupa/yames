@@ -2015,8 +2015,10 @@ export function useSessionRun(input: SessionRunInput) {
    * stable and a step the reducer has already left is refused, not reported
    * as looping.
    */
-  const loopFrom = useRef({ paths, notYetTwice });
-  loopFrom.current = { paths, notYetTwice };
+  // `runPaths`, not `paths`: a player's own exercise resolves only there, and
+  // loops as a Path's does (pol3b; the offer above already reads `exercise`).
+  const loopFrom = useRef({ paths: runPaths, notYetTwice });
+  loopFrom.current = { paths: runPaths, notYetTwice };
   const startLoop = useCallback(
     // `{ nativeEvent }`: the Session's loop button passes `startLoop` itself as its onClick.
     (bars?: { fromBar: number; toBar: number } | { nativeEvent: unknown }): LoopRefusal | null => {
@@ -2558,7 +2560,8 @@ export function useSessionRun(input: SessionRunInput) {
     (seed: number | null) => {
       const at = currentStep(runRef.current);
       if (runRef.current.phase !== "ready" || at?.kind !== "exercise" || !at.pathId || !at.exerciseId) return;
-      const found = exerciseOf(at, paths);
+      // `runPaths`: the player's own exercise's chooser answers too (t2e M5, pol3b).
+      const found = exerciseOf(at, runPaths);
       if (!found) return;
       const id = chosenKeyId(at.pathId, at.exerciseId);
       const next = { ...chosenKeysRef.current };
@@ -2575,7 +2578,7 @@ export function useSessionRun(input: SessionRunInput) {
       void storeSave(CHOSEN_KEYS_KEY, next).catch(() => {});
       if (to !== null) dispatch({ type: "setVariant", seed: to });
     },
-    [paths, progress],
+    [runPaths, progress],
   );
 
   /**

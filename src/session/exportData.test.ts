@@ -43,6 +43,8 @@ describe("the practice-data export", () => {
     expect(data.fairness).toEqual([expect.objectContaining({ fair: "no", verdict: "passed" })]);
     expect(data.plannerReasons.map((r) => r.reason).sort()).toEqual(["benchmark", "climb"]);
     expect(data.todayPlan?.steps.length).toBeGreaterThan(0);
+    // The file says its plan leaves out the exercises added to today (t2e L5).
+    expect(data.todayPlan?.withoutAddedToday).toBe(true);
   });
 
   it("pulls out the answers to \"Did they?\" and each Take's lean per pattern bar", () => {
