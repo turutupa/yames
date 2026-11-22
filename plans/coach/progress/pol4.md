@@ -16,5 +16,13 @@ Branch `coach-pol4` (from `coach-int3` 5a7068ab, plus `coach-fin1` merged at the
 | E. inst3 LOW-3 (same pick in Settings keeps Undo live) | left | a pick generation needs MainWindow's Settings path to publish it: outside `instrumentChoice.ts` and the applier | - |
 | Brief item 3: pol3b L1 (count-in double-press blip) | left | the merge lives in `ipc.ts` `togglePlayback` (its gate and review) | - |
 
+Review of c94e216f (`/tmp/coach-orch/s9/pol4-review.md`, MERGE AFTER FIXES): finding 3 (locales) done
+(9f94a64c); findings 1 and 2 fixed in 29b3830b (no-keys answer is `resolved: []`; the hold expires after 7 s;
+test "the store reads after mount"); 4 and 5 left as told (5's launch render is gone with 1).
+
+Gates (DGX queue): tsc `coach-pol4-tsc2` 0; vitest 18 files `coach-pol4-vt5` 1262 passed; layout
+`today-line session coach-session planner ask-tools jam-finisher` `coach-pol4-layout` 208 passed, 52 skipped.
+Picture: `/tmp/coach-pol4/shots/ember-tools-step-target-1440.png` (the marked row).
+
 Strings: `chosenReviewsMoved*`, `chosenBuilding` in fifteen locales (sonnet translator + second reader per
 language); `verb.makeFinisher` reuses each locale's `chip.makeFinisher`.
