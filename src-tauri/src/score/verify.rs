@@ -382,7 +382,7 @@ impl ScheduleRun {
                 let chord = onset.note_ids.len() > 1;
                 let kind = kind_of(d, chord, slid.contains(id));
                 out.push((
-                    Expected { note_id: *id, t, midi: *midi, dur, chord, bend: d.map(|d| d.bend).unwrap_or(0.0) },
+                    Expected { note_id: *id, t, midi: *midi, dur, chord, bend: d.map(|d| d.bend).unwrap_or(0.0), legato: matches!(kind, NoteKind::Hammer | NoteKind::Pull) },
                     k as u32,
                     kind,
                 ));

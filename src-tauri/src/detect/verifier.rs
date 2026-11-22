@@ -81,6 +81,22 @@ const RANG_ON_AFTER: f64 = 0.25;
 /// tell" rather than "no".
 const UNSURE_SHARE: f32 = 0.5;
 
+/// An experiment, off unless `YAMES_VERIFY_SOFT_RISE=<rise>` is set (card
+/// #141, `plans/ml/results/t1-legato-recall.md`): a note written as a
+/// hammer-on or pull-off, with no attack, whose own pitch plainly started
+/// (its "just started" at `<rise>` or more, 0.3 to 0.9) and is at least
+/// [`SOFT_RESCUE_ACT`] of the "sounding" threshold over the note, did not
+/// sound before (`pre` under half of `act`) and no neighbouring semitone
+/// started harder, is HEARD. It is the attack path's "the written pitch
+/// started here" (rise 0.5, act 0.4 of the threshold) for the soft path,
+/// where a quick, quiet hammer-on's "sounding" output has not caught up
+/// within the note. Read once per process.
+pub fn soft_rise_rescue() -> Option<f32> {
+    static V: std::sync::OnceLock<Option<f32>> = std::sync::OnceLock::new();
+    *V.get_or_init(|| std::env::var("YAMES_VERIFY_SOFT_RISE").ok().and_then(|v| v.trim().parse::<f32>().ok()).filter(|r| (0.3..=0.9).contains(r)))
+}
+const SOFT_RESCUE_ACT: f32 = 0.4;
+
 /// What the model saw, cut to the guitar's range, with the attack envelope.
 pub struct Evidence {
     pub frames: usize,
@@ -153,6 +169,9 @@ pub struct Expected {
     pub chord: bool,
     /// Semitones it is bent up, 0 for none.
     pub bend: f64,
+    /// Written as a hammer-on or pull-off (not a tap or a slide): only
+    /// [`soft_rise_rescue`] reads it.
+    pub legato: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -276,6 +295,11 @@ pub struct Verified {
 
 /// Verify every expected note. `lag`: `None` to estimate it from the audio.
 pub fn verify(ev: &Evidence, expected: &[Expected], lag: Option<f64>) -> Verified {
+    verify_with(ev, expected, lag, soft_rise_rescue())
+}
+
+/// [`verify`] with the soft-path rescue at `soft_rise` (`None`: off).
+pub fn verify_with(ev: &Evidence, expected: &[Expected], lag: Option<f64>, soft_rise: Option<f32>) -> Verified {
     let mut grid: Vec<f64> = expected.iter().map(|e| (e.t * 1e4).round() / 1e4).collect();
     grid.sort_by(|a, b| a.total_cmp(b));
     grid.dedup();
@@ -495,7 +519,16 @@ pub fn verify(ev: &Evidence, expected: &[Expected], lag: Option<f64>) -> Verifie
             // started here: it sounds after and did not before. A sharp rise is
             // one way to know; a pitch that was absent and is now present (a
             // slide arriving, a gentle hammer-on) is the other.
-            let yes = act >= ACT_THRESHOLD && pre < 0.5 * act && (rise_peak >= RISE_THRESHOLD || pre < 0.5 * ACT_THRESHOLD);
+            let mut yes = act >= ACT_THRESHOLD && pre < 0.5 * act && (rise_peak >= RISE_THRESHOLD || pre < 0.5 * ACT_THRESHOLD);
+            if let Some(need) = soft_rise.filter(|_| !yes && e.legato && !e.chord && e.bend <= 0.0 && i1 > i0) {
+                // a neighbouring semitone (or two) that started harder in the window answers instead
+                let rival = [-2i32, -1, 1, 2]
+                    .iter()
+                    .filter_map(|d| usize::try_from(c as i32 + d).ok().filter(|cc| *cc < NP))
+                    .flat_map(|cc| (i0..=i1).map(move |k| ev.rise[k as usize * NP + cc]))
+                    .fold(0.0f32, f32::max);
+                yes = rise_peak >= need && act >= SOFT_RESCUE_ACT * ACT_THRESHOLD && pre < 0.5 * act && rise_peak >= rival;
+            }
             if yes && strum_unclear(0.0) {
                 // a chord tone with no attack and no string plainly starting
                 how = How::None;
@@ -571,7 +604,7 @@ mod tests {
     }
 
     fn want(id: u32, t: f64, midi: i32) -> Expected {
-        Expected { note_id: id, t, midi: midi as f64, dur: 0.25, chord: false, bend: 0.0 }
+        Expected { note_id: id, t, midi: midi as f64, dur: 0.25, chord: false, bend: 0.0, legato: false }
     }
 
     #[test]
@@ -600,6 +633,36 @@ mod tests {
             assert_eq!(v.verdicts[2].heard, verdict, "64 written, {played} read");
             assert_eq!(v.verdicts[2].alt_midi, Some(played));
         }
+    }
+
+    /// Card #141: a quick, quiet hammer-on whose "sounding" output stays at
+    /// 0.25 (under the 0.40 threshold) but whose own start is plain (0.6) is
+    /// heard with the soft-path rescue on, only if it is written legato,
+    /// and only if no neighbouring semitone started harder; off, it stays
+    /// "couldn't tell".
+    #[test]
+    fn the_soft_rise_rescue_hears_a_quiet_hammer_on_written_legato() {
+        let build = |rival: bool| {
+            let mut ev = evidence(3.0, &[(0.5, 0.75, 60, true), (1.25, 1.5, 64, true)]);
+            let dt = ev.dt;
+            let c = Evidence::col(62.0);
+            for k in (0.75 / dt) as usize..(1.0 / dt) as usize {
+                ev.act[k * NP + c] = 0.25;
+            }
+            ev.rise[(0.75 / dt).round() as usize * NP + c] = 0.6;
+            if rival {
+                ev.rise[(0.76 / dt).round() as usize * NP + c + 1] = 0.8;
+            }
+            ev
+        };
+        let legato = |l: bool| [want(0, 0.5, 60), Expected { legato: l, ..want(1, 0.75, 62) }, want(3, 1.25, 64)];
+        let ev = build(false);
+        assert_eq!(verify_with(&ev, &legato(true), Some(0.0), None).verdicts[1].heard, Heard::Unsure, "off");
+        let on = verify_with(&ev, &legato(true), Some(0.0), Some(0.5)).verdicts[1].clone();
+        assert_eq!((on.heard, on.how), (Heard::Yes, How::Soft));
+        assert_eq!(verify_with(&ev, &legato(true), Some(0.0), Some(0.7)).verdicts[1].heard, Heard::Unsure, "rise under the bar");
+        assert_eq!(verify_with(&ev, &legato(false), Some(0.0), Some(0.5)).verdicts[1].heard, Heard::Unsure, "not written legato");
+        assert_eq!(verify_with(&build(true), &legato(true), Some(0.0), Some(0.5)).verdicts[1].heard, Heard::Unsure, "a neighbour started harder");
     }
 
     #[test]
@@ -694,7 +757,7 @@ mod tests {
         let exp: Vec<Expected> = [0.5, 1.0, 1.5]
             .iter()
             .enumerate()
-            .flat_map(|(k, &t)| chord.iter().enumerate().map(move |(j, &m)| Expected { note_id: (3 * k + j) as u32, t, midi: m as f64, dur: 0.5, chord: true, bend: 0.0 }))
+            .flat_map(|(k, &t)| chord.iter().enumerate().map(move |(j, &m)| Expected { note_id: (3 * k + j) as u32, t, midi: m as f64, dur: 0.5, chord: true, bend: 0.0, legato: false }))
             .collect();
         let v = verify(&ev, &exp, Some(0.0));
         let heard: Vec<Heard> = v.verdicts.iter().map(|x| x.heard).collect();
@@ -713,7 +776,7 @@ mod tests {
         let exp: Vec<Expected> = [52, 55, 59]
             .iter()
             .enumerate()
-            .map(|(j, &m)| Expected { note_id: j as u32, t: 0.5, midi: m as f64, dur: 1.2, chord: true, bend: 0.0 })
+            .map(|(j, &m)| Expected { note_id: j as u32, t: 0.5, midi: m as f64, dur: 1.2, chord: true, bend: 0.0, legato: false })
             .chain([want(3, 2.0, 64)])
             .collect();
         let v = verify(&ev, &exp, Some(0.0));
@@ -758,7 +821,7 @@ mod tests {
             let mut exp = vec![];
             for (k, (t, ms)) in [(0.5, [40, 43, 47]), (1.0, [41, 44, 48]), (2.0, chord), (2.5, [42, 45, 49])].iter().enumerate() {
                 for (j, m) in ms.iter().enumerate() {
-                    exp.push(Expected { note_id: (3 * k + j) as u32, t: *t, midi: *m as f64, dur: 0.45, chord: true, bend: 0.0 });
+                    exp.push(Expected { note_id: (3 * k + j) as u32, t: *t, midi: *m as f64, dur: 0.45, chord: true, bend: 0.0, legato: false });
                 }
             }
             let v = verify(&ev, &exp, Some(0.0));
