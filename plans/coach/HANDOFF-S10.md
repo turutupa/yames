@@ -23,7 +23,38 @@ nothing that changes the app landed: say so, no rebuild.
 - `tests/e2e/probe.sh`'s GPU leg uses passwordless sudo: **not to be run again**; a thing to fix in
   the script (make the GPU leg refuse instead of calling sudo).
 
-## State (04:30; newer than the 04:20 section below where they differ)
+## State (05:00; newer than the sections below where they differ)
+
+**`coach` = f88c2351** = e510a24e + session 10's docs + two merges:
+- **`coach-c3d3c`** (the router's worker findings, dark; c3d3d's LOW A, B, C and the re-read's notes;
+  two reads: MERGE, MERGE). Gated at 5e3184b5 on the DGX: tsc, vitest 53,283, build, test:rust 1,309
+  (`coach-s10-gates-5e31`).
+- **`coach-pol5`** (the reviews' LOW notes; three reads, the second found a MEDIUM in the "Jam loaded:"
+  line, fixed by pol5b and re-read: MERGE; the rendered train and validation sets `cmp`-equal to the
+  router's snapshot d01b3b8c). Gates on f88c2351 queued: `coach-s10-gates-pol5` (tsc, vitest, build,
+  layout companion reminder today-line today-mine paths-prereq ask ask-tools coach-session smooth).
+  **Left by pol5, for the owner:** pol4 A4 (a): a plateau card says "Rest it till Monday 4:49 AM"
+  because the planner's rest ends 48 h after the last Take; saying only the day needs the planner to
+  round the rest. Left as known: pol3b2 F1, pg1 LOW 3 (retrain).
+- **RTX on e510a24e:** shards 1 to 3: 398 passed + 1 failed each, the failures being three of the five
+  known Windows-only ones (`grading:190`, `session-contrast:68`, `songs-seek:372`); shard 4 running.
+- **win2** still waits for its RTX verification (queue order behind shard 4: rt2's Vulkan jobs, the
+  tools copy, the five specs at 1d14d097, the self-checkout gate). Merge after PASS.
+- **Advice (stays unmerged):** `coach-adv4` 82351277 = adv1 + adv2 + adv4. adv2's review: MERGE for the
+  dark branch (`/tmp/coach-orch/s10/adv2-review.md`); its two MEDIUM are fixed by adv4 (a guard before
+  ranking for questions about the player's own numbers, set-up, the body, gear, commands, theory; both
+  ways through the floor need strength; every wrong-entry case named in the test, no `mind.*` entry for
+  a playing question). **Recall, honestly measured:** on an independent test set written from the
+  answers only, the right entry comes first for 120 of 152 questions (78.9%), 4 show another teacher's
+  answer on the same subject, 0 of 40 near misses get an entry; on a third set 50 of 76 (66%). Under
+  the design's 80% line, so the switch would stay off on that alone; the rest get the honest "nothing
+  for that" line. Left from the review: LOW 4 (the first question after the panel opens can race the
+  lazy load), LOW 5 (tests). **adv3** (fourteen locales, 6 to 10 asks per entry for the locales not yet
+  started when told) is running. Then: one branch `coach-adv` = `coach-adv4` + `coach-adv3`, LOW 4 and
+  5, the branch's gates. Every non-English language also needs its own `notAdvice` guard and a refit
+  before it joins `ADVICE_LANGS` (`progress/adv4.md` "for the locales").
+
+## State (04:30)
 
 **Gates on e510a24e so far:** DGX tsc, vitest 53,283 passed / 10 skipped, build: PASS
 (`coach-s10-gates-e510`); `smooth.spec.ts` 18 passed (`coach-s10-smooth-e510`); `test:detect`
