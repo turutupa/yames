@@ -3183,6 +3183,7 @@ fn start_capture(
 #[cfg(test)]
 mod tests {
     use super::{analyse, loads_in_window, start_to_first_click_ms, starts_not_from_zero, CallbackSample, LoadCount};
+    use super::{check_stats, CheckRecord, CheckVerdict};
 
     fn cb(entry_ns: u64, sample_pos: u64) -> CallbackSample {
         CallbackSample { entry_ns, frames: 100, sample_pos, ticks: 0 }
