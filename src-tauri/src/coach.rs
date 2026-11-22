@@ -503,35 +503,35 @@ pub fn warm_if_owed(handle: &CoachHandle, warm_since: u64) -> Result<bool, Strin
         // unload that takes the router after this block reads `warming` set
         // and waits for the guard to let go. `warming` is only an atomic: no
         // other lock is taken under the engine's.
-        let owed = {
+        // The guard owns this warm-up's handle on the worker and lets go of
+        // it before it clears `warming` (fourth read, finding 1): an unload
+        // or a load that sees `warming` clear knows the handle is gone. It is
+        // built under the lock the moment `warming` is set, so nothing can
+        // leave `warming` set without it; the refusals clone nothing, so
+        // nothing is dropped under the lock.
+        let owed: Result<WarmingGuard, bool> = {
             let engine = handle.lock()?;
             match engine.llm.as_ref() {
                 None => Err(false),
                 Some(_) if !matches!(engine.role, Some(ModelRole::Router { .. })) => Err(true),
                 Some(_) if !status.router_cold() || warm::held() => Err(true),
-                // A load running settles the warm-up itself; another warm-up
-                // running is this one.
-                // Set first, then check (third read M1b): a load does the
-                // mirror image (`loading` set, then `warming` read), so one
-                // always sees the other.
-                Some(_)
-                    if status
-                        .warming
-                        .compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst)
-                        .is_err() =>
-                {
-                    Err(true)
+                Some(worker) => {
+                    // A load running settles the warm-up itself; another
+                    // warm-up running is this one.
+                    // Set first, then check (third read M1b): a load does the
+                    // mirror image (`loading` set, then `warming` read), so
+                    // one always sees the other.
+                    match status.warming.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst) {
+                        Ok(_) => Ok(WarmingGuard { status: &status, worker: Some(worker.clone()) }),
+                        Err(_) => Err(true),
+                    }
                 }
-                Some(worker) => Ok(worker.clone()),
             }
         };
         #[cfg(test)]
         warm_look_hook::run();
-        // The guard owns this warm-up's handle on the worker and lets go of
-        // it before it clears `warming` (fourth read, finding 1): an unload
-        // or a load that sees `warming` clear knows the handle is gone.
         let warming = match owed {
-            Ok(worker) => WarmingGuard { status: &status, worker: Some(worker) },
+            Ok(guard) => guard,
             Err(resident) => return Ok(resident),
         };
         let Some(worker) = warming.worker.as_ref() else { return Ok(true) };
@@ -5962,11 +5962,16 @@ ws ::= " "?
             while !handle.status().loading() && !warming.is_finished() {
                 std::thread::sleep(std::time::Duration::from_millis(1));
             }
-            let caught = !warming.is_finished();
-            caught_once |= caught;
+            // Caught is read from the outcome, not from the thread's state
+            // (review of c3d3d, finding 3): the warm-up still held `warming`
+            // right before the Off, and it never finished (`router_cold`
+            // is cleared only by a completed warm-up and set only by a load).
+            let warming_before = handle.status().warming.load(std::sync::atomic::Ordering::SeqCst);
             let started = std::time::Instant::now();
             assert!(unload_model(&handle).is_ok());
             let took = started.elapsed();
+            let caught = warming_before && handle.status().router_cold();
+            caught_once |= caught;
             eprintln!("[test] round {round}: off during the warm-up (caught: {caught}) took {} ms", took.as_millis());
             assert!(took < super::WARM_LET_GO, "the wait is bounded and was not needed in full");
             // The warm-up has let go of the worker by the time Off returns,
@@ -6013,28 +6018,66 @@ ws ::= " "?
     /// nothing owed (warm, or held). The Off is put in that window by a
     /// test hook, so this is deterministic; with the worker cloned before
     /// the checks (the old order) the worker outlives the Off and it fails.
+    /// The stock case also runs on `YAMES_TEST_GGUF` alone (CI's smoke
+    /// model), so the stock-reachable half is covered there.
+    ///
+    /// The fourth case is a router that IS owed: by the time the hook runs,
+    /// `warming` must already be set (it is set under the lock the Off takes
+    /// the worker under), so the Off, run on its own thread because it
+    /// waits for the warm-up, sees it, stops it, and still drops the last
+    /// handle itself.
+    ///
+    /// `warm_if_owed`'s answer is a snapshot of what it saw when it looked
+    /// (`Ok(true)` with the Off landing just after); `set_coach_hold`
+    /// discards it.
     #[test]
     fn an_off_just_after_the_hold_looked_is_the_last_handle() {
         let _guard = BACKEND_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let _warm = super::warm::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-        let Some(path) = router_gguf() else {
-            skipped("an_off_just_after_the_hold_looked_is_the_last_handle", "YAMES_TEST_ROUTER_GGUF");
+        let router = router_gguf();
+        let stock = router.clone().or_else(|| std::env::var("YAMES_TEST_GGUF").ok().map(std::path::PathBuf::from));
+        let Some(stock) = stock else {
+            skipped("an_off_just_after_the_hold_looked_is_the_last_handle", "YAMES_TEST_ROUTER_GGUF or YAMES_TEST_GGUF");
             return;
         };
+        if router.is_none() {
+            skipped("an_off_just_after_the_hold_looked_is_the_last_handle (the router cases)", "YAMES_TEST_ROUTER_GGUF");
+        }
         let handle = create_shared_engine();
         super::warm::hold(false);
         let family = Some(crate::models::CURRENT_BRAIN_FAMILY);
-        for what in ["a stock model", "a warm router", "a held router"] {
-            match what {
-                "a stock model" => assert_eq!(load_model(&handle, &path, family, "test"), Ok(true)),
-                held => {
-                    super::warm::hold(held == "a held router");
+        for what in ["a stock model", "a warm router", "a held router", "an owed router"] {
+            match (what, router.as_ref()) {
+                ("a stock model", _) => assert_eq!(load_model(&handle, &stock, family, "test"), Ok(true)),
+                (_, None) => continue,
+                (case, Some(path)) => {
+                    let cold = case != "a warm router";
+                    super::warm::hold(cold);
                     let since = super::warm::epoch();
-                    assert_eq!(super::load_router(&handle, &path, TEST_CATALOGUE, "test router", since), Ok(true));
-                    assert_eq!(handle.status().router_cold(), held == "a held router", "{what}");
+                    assert_eq!(super::load_router(&handle, path, TEST_CATALOGUE, "test router", since), Ok(true));
+                    assert_eq!(handle.status().router_cold(), cold, "{what}");
+                    if case == "an owed router" {
+                        super::warm::hold(false);
+                    }
                 }
             }
             let resident = std::sync::Arc::downgrade(handle.lock().unwrap().llm.as_ref().expect("resident"));
+            if what == "an owed router" {
+                let off = std::rc::Rc::new(std::cell::RefCell::new(None));
+                let (h, slot) = (handle.clone(), off.clone());
+                super::warm_look_hook::set(move || {
+                    let warming = h.status().warming.load(std::sync::atomic::Ordering::SeqCst);
+                    assert!(warming, "warming set before any Off can take the worker");
+                    let h = h.clone();
+                    *slot.borrow_mut() = Some(std::thread::spawn(move || unload_model(&h)));
+                });
+                assert!(super::warm_if_owed(&handle, super::warm::epoch()).is_ok(), "{what}");
+                let off = off.borrow_mut().take().expect("the hook ran");
+                assert!(off.join().unwrap().is_ok());
+                assert!(resident.upgrade().is_none(), "{what}: the worker outlived the Off");
+                assert!(!handle.status().resident() && !handle.status().loading(), "{what}");
+                continue;
+            }
             let outlived = std::rc::Rc::new(std::cell::Cell::new(None));
             let (h, seen) = (handle.clone(), outlived.clone());
             super::warm_look_hook::set(move || {
