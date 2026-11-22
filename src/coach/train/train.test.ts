@@ -236,5 +236,12 @@ describe("leg c3d2bd: advice, the cards that read no Take, the finisher, the var
     const load = judge(intentById("load_jam_bare")!, named, { view: "jam" }, "en", paths, shown, world);
     expect(load).toMatchObject({ expect: { kind: "call", tool: "load_jam" } });
     expect(judge(intentById("load_jam_bare")!, named, { view: "jam" }, "en", paths, shown)).toHaveProperty("drop");
+    // Leg pg1: "this jam" with none open (Jam with no saved jam, Today) is none, and the prompt says `Jam loaded: none`.
+    const noJam = { jams: world.jams, presets: world.presets };
+    expect(judge(intentById("finisher_here")!, {}, { view: "jam" }, "en", paths, shown, noJam)).toMatchObject({ expect: { kind: "none" }, tags: ["no-jam"] });
+    expect(judge(intentById("finisher_here")!, {}, { view: "today" }, "en", paths, shown, world)).toMatchObject({ expect: { kind: "none" }, tags: ["no-jam"] });
+    const r = { id: "t", language: "en" as const, kind: "none" as const, intent: "finisher_here", wording: "w", writer: "t", tools: [...shown], expect: { kind: "none" as const }, tags: [] };
+    expect(renderRecord({ ...r, situation: { view: "jam" }, text: "make this my finisher", world }, paths).prompt).toContain("\nJam loaded: Blues bounce\n");
+    expect(renderRecord({ ...r, situation: { view: "jam" }, text: "make this my finisher", world: noJam }, paths).prompt).toContain("\nJam loaded: none\n");
   });
 });

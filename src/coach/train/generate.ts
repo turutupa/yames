@@ -16,7 +16,8 @@ import type { PathDoc } from "../../paths/format";
 import { COACH_TOOLS, toolCatalogue } from "../tools/registry";
 import { SETTINGS_SECTIONS } from "../tools/host";
 import { GO_TO_SCREENS } from "../tools/go";
-import { resolveExercise, resolvePath, resolveStep } from "../tools/resolve";
+import { normalizeWords, resolveExercise, resolvePath, resolveStep } from "../tools/resolve";
+import { commandWords } from "../ask/choicePrompt";
 import { CHORD_SUFFIXES, NECK_POSITIONS, ROOT_NAMES, SCALE_NAMES } from "../blocks/spec";
 import { commandTableFor } from "../ask/commandTable";
 import { GRAMMAR_QUERY_MAX } from "../ask/grammar";
@@ -139,6 +140,8 @@ export type Mix = {
   withheld: number;
   /** Leg c3d2bd: `{"answer":"advice"}`. */
   advice?: number;
+  /** Leg pg1: "make this my finisher" with no saved jam on the screen (Jam, Today): none. */
+  noJam?: number;
 };
 
 /**
@@ -169,6 +172,12 @@ export const CARD_MIX: Mix = (() => {
  * negatives), which 8%, yours 7%, advice 5%.
  */
 export const C3D2B_MIX: Mix = { call: 0.35, which: 0.08, yours: 0.07, card: 0.3, cardNone: 0.04, noneAsked: 0.06, wrongScreen: 0.03, withheld: 0.02, advice: 0.05 };
+/**
+ * Leg pg1: c3d2bd's mix with one point of "not a request" given to "make this
+ * my finisher" where no saved jam is open (the prompt now says `Jam loaded:
+ * none`), so the model learns to read that line both ways.
+ */
+export const PG1_MIX: Mix = { ...C3D2B_MIX, noneAsked: 0.05, noJam: 0.01 };
 
 export type GenOptions = {
   /** Records wanted in this language. */
@@ -265,6 +274,7 @@ function namesOf<T>(
   idOf: (title: string) => T | undefined,
   stop: ReadonlySet<string>,
   full = false,
+  command: ReadonlySet<string> = new Set(),
 ): Names {
   const unique = new Set<string>();
   const words = new Set<string>();
@@ -280,6 +290,9 @@ function namesOf<T>(
     for (const w of split) if (contentWord(w, stop)) words.add(w.toLowerCase());
   }
   const ambiguous = [...words].filter((w) => {
+    // Leg pg1: a word the command table reads as the command ("faster", "erste", "aller") names
+    // nothing in the prompt's "… these words name" lines, so a "which" on it cannot be read.
+    if (command.has(normalizeWords(w))) return false;
     const r = resolve(w);
     return r.several !== undefined && r.several.length > 1;
   });
@@ -322,6 +335,8 @@ export function languageData(lang: EvalLanguage, paths: readonly PathDoc[], file
       ? [...table.fillers, ...table.notCommand, ...table.polite, ...table.questions, ...Object.values(table.connectors).flat()].map((w) => w.toLowerCase())
       : [],
   );
+  // The words the typed-command router reads as the command (`choicePrompt.commandWords`, leg pg1).
+  const command = new Set<string>(table ? commandWords(table) : []);
   return {
     lang,
     paths,
@@ -334,6 +349,7 @@ export function languageData(lang: EvalLanguage, paths: readonly PathDoc[], file
       (t) => paths.find((p) => p.title === t),
       stop,
       true,
+      command,
     ),
     step: namesOf(
       [...new Set(stepHits.map((h) => h.s.title))],
@@ -343,6 +359,8 @@ export function languageData(lang: EvalLanguage, paths: readonly PathDoc[], file
       },
       (t) => t,
       stop,
+      false,
+      command,
     ),
     exercise: namesOf(
       exerciseTitles,
@@ -352,6 +370,8 @@ export function languageData(lang: EvalLanguage, paths: readonly PathDoc[], file
       },
       (t) => t,
       stop,
+      false,
+      command,
     ),
     followed: followedDocs.flatMap((p) => nameForms(p.title, stop).filter((f) => {
       const r = resolvePath(f, paths);
@@ -630,6 +650,8 @@ export type Judged = { expect: Expect; tags: string[] } | { drop: string };
 export const WRONG_SCREEN = /^notNow:coachTools\.why\.notNow\.(here|take)\b/;
 /** The ones that mean "that is already so": the request was right, nothing needed changing. */
 export const ALREADY = /^notNow:coachTools\.why\.notNow\.(alreadySetting|alreadyGoal|alreadyMinutes|alreadyFocus|alreadyThere|following)\b/;
+/** make_finisher with no name and no saved jam on the Jam screen (leg pg1). */
+export const NO_JAM = /^notFound:coachTools\.why\.finisher\.noJam\b/;
 
 /**
  * What the app should do with `intent` said here, with these tools shown.
@@ -660,6 +682,10 @@ export function judge(intent: Intent, f: Filled, situation: Situation, lang: str
       const effect = effectOf({ tool: intent.tool, args }, situation, lang, paths, world);
       const tags = intent.id === "tempo_faster" || intent.id === "tempo_slower" ? ["relative"] : [];
       if (effect.refused !== null && WRONG_SCREEN.test(effect.refused)) return { expect: { kind: "none" }, tags: [...tags, "wrong-screen"] };
+      // Leg pg1: "this jam" with no saved jam open: nothing to choose, and the prompt says so (`Jam loaded: none`).
+      if (effect.refused !== null && NO_JAM.test(effect.refused)) {
+        return shown.has(intent.tool) ? { expect: { kind: "none" }, tags: [...tags, "no-jam"] } : { expect: { kind: "none" }, tags: [...tags, "withheld"] };
+      }
       // Asked for what is already so ("count-in off" while it is off): the call is still what was asked; the app answers "already".
       const already = effect.refused !== null && ALREADY.test(effect.refused);
       if (already) tags.push("already");
@@ -756,7 +782,7 @@ function toolList(rng: Rng, keep: string | null, drop: string | null): string[] 
   return out.filter((t) => !withhold.has(t));
 }
 
-type Bucket = "call" | "which" | "yours" | "card" | "cardNone" | "noneAsked" | "wrongScreen" | "withheld" | "advice";
+type Bucket = "call" | "which" | "yours" | "card" | "cardNone" | "noneAsked" | "wrongScreen" | "withheld" | "advice" | "noJam";
 
 /** The intents a bucket draws from. */
 function intentsFor(bucket: Bucket): readonly Intent[] {
@@ -776,6 +802,8 @@ function intentsFor(bucket: Bucket): readonly Intent[] {
       return NONE_INTENTS;
     case "advice":
       return ADVICE_INTENTS;
+    case "noJam":
+      return CALL_INTENTS.filter((i) => i.tool === "make_finisher" && i.slots.length === 0);
   }
 }
 
@@ -799,6 +827,8 @@ function wanted(bucket: Bucket, j: { expect: Expect; tags: string[] }): boolean 
       return j.expect.kind === "none";
     case "advice":
       return j.expect.kind === "advice";
+    case "noJam":
+      return j.expect.kind === "none" && j.tags.includes("no-jam");
   }
 }
 
@@ -844,7 +874,7 @@ export function generateLanguage(data: LanguageData, file: WordingsFile, opts: G
 
   const records: TrainRecord[] = [];
   const seen = new Set<string>();
-  const buckets: Bucket[] = ["call", "which", "yours", "card", "cardNone", "noneAsked", "wrongScreen", "withheld", "advice"];
+  const buckets: Bucket[] = ["call", "which", "yours", "card", "cardNone", "noneAsked", "wrongScreen", "withheld", "advice", "noJam"];
   for (const bucket of buckets) {
     const target = Math.round(opts.size * (mix[bucket] ?? 0));
     // Weighted, and interleaved so a bucket cut short still has every intent in it.
@@ -863,7 +893,9 @@ export function generateLanguage(data: LanguageData, file: WordingsFile, opts: G
       let lastRefusal: string | null = null;
       for (let t = 0; t < TRIES && !done; t++) {
         const situation =
-          intent.views && VIEWED.has(bucket)
+          bucket === "noJam"
+            ? sampleSituationIn(rng, data.paths, ["jam", "today"])
+            : intent.views && VIEWED.has(bucket)
             ? sampleSituationIn(rng, data.paths, intent.views)
             : bucket === "card" || bucket === "cardNone"
               ? cardSituation(rng, data.paths)

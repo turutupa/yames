@@ -17,7 +17,7 @@
 import type { PathDoc } from "../../paths/format";
 import { COACH_TOOLS, toolCatalogue } from "../tools/registry";
 import type { ToolArgs, ToolCatalogue } from "../tools/types";
-import { choiceContext, choicePrefix, namedTitles } from "../ask/choicePrompt";
+import { choiceContext, choicePrefix, namedFacts } from "../ask/choicePrompt";
 import { commandTableFor } from "../ask/commandTable";
 import { EVAL_CARDS } from "../ask/evalCards";
 import { choiceFactsFor } from "../ask/evalRun";
@@ -130,9 +130,9 @@ export function renderRecord(record: TrainRecord, paths: readonly PathDoc[]): Re
   const possible: Record<string, boolean> = {};
   for (const name of possibleList) possible[name] = true;
   const prefix = choicePrefix(catalogue, EVAL_CARDS);
-  // The Paths the words could name (leg c3bp), as the app and the eval's `askRequestFor` compute them (leg c3int).
-  const named = namedTitles(record.text, paths.map((p) => p.title), commandTableFor(record.language));
-  const context = choiceContext({ ...facts, possible: possibleList, named });
+  // The Paths, Steps and Exercises the words could name (legs c3bp, pg1), as the app and the eval's `askRequestFor` compute them.
+  const named = namedFacts(record.text, paths, commandTableFor(record.language), record.situation.path);
+  const context = choiceContext({ ...facts, possible: possibleList, ...named });
   const answer = answerText(record.expect, catalogue);
   return {
     id: record.id,

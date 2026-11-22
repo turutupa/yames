@@ -189,8 +189,8 @@ async function cmdGenerate(ev, opt) {
     const t0 = Date.now();
     const data = ev.languageData(lng, paths, wordings);
     const t1 = Date.now();
-    // Leg c3d2bd: c3da section 5's mix (c3int's CARD_MIX before it).
-    const res = ev.generateLanguage(data, wordings, { size, seed, guard, blocked, mix: ev.C3D2B_MIX });
+    // Leg pg1: c3d2bd's mix (c3da section 5) with a point for "this jam" when none is loaded.
+    const res = ev.generateLanguage(data, wordings, { size, seed, guard, blocked, mix: ev.PG1_MIX });
     all.push(...res.records);
     drops[lng] = res.drops;
     console.log(`${lng}: ${res.records.length} records (names ${t1 - t0} ms, records ${Date.now() - t1} ms; names: path ${data.path.unique.length}/${data.path.ambiguous.length}, step ${data.step.unique.length}/${data.step.ambiguous.length}, exercise ${data.exercise.unique.length}/${data.exercise.ambiguous.length})`);
@@ -204,7 +204,7 @@ async function cmdGenerate(ev, opt) {
   const stats = {
     seed,
     size,
-    mix: ev.C3D2B_MIX,
+    mix: ev.PG1_MIX,
     total: all.length,
     train: train.length,
     validation: validation.length,
@@ -359,16 +359,98 @@ async function cmdRender(ev, opt) {
   if (bad > 0) process.exit(1);
 }
 
+/**
+ * `named-check --in FILE[,FILE...] [--out FILE]` (leg pg1): on every record that names a Path, Step
+ * or Exercise (its `call` resolves one), whether the prompt's "… these words name" line for that
+ * kind agrees with the runner: two or more titles exactly when the answer is "which". `--paths-old`
+ * also scores c3bp's `namedTitles` for the Path line, for comparison.
+ */
+const NAMED_LINE = {
+  play_exercise: ["namedExercises", "exercise"],
+  find_edge: ["namedExercises", "exercise"],
+  open_step: ["namedSteps", "query"],
+  test_out: ["namedSteps", "query"],
+  open_path: ["named", "path"],
+  set_focus: ["named", "path"],
+  follow_path: ["named", "path"],
+};
+async function cmdNamedCheck(ev, opt) {
+  if (typeof opt.in !== "string") fail("--in FILE[,FILE...] is required");
+  const records = opt.in.split(",").flatMap((f) => readJsonl(f));
+  const packs = new Map();
+  const per = {};
+  const misses = [];
+  for (const r of records) {
+    const line = r.call && NAMED_LINE[r.call.tool];
+    if (!line || typeof r.call.args[line[1]] !== "string") continue;
+    if (r.expect.kind !== "which" && r.expect.kind !== "call") continue;
+    if (!packs.has(r.language)) packs.set(r.language, loadPacks(ev, r.language));
+    const paths = packs.get(r.language);
+    const table = ev.commandTableFor(r.language);
+    const named = ev.namedFacts(r.text, paths, table, r.situation.path);
+    const n = (named[line[0]] ?? []).length;
+    const ok = r.expect.kind === "which" ? n >= 2 : n === 1;
+    const key = `${line[0]}:${r.expect.kind}`;
+    const row = (per[key] ??= { n: 0, agree: 0, zero: 0, one: 0, many: 0 });
+    row.n++;
+    if (ok) row.agree++;
+    row[n === 0 ? "zero" : n === 1 ? "one" : "many"]++;
+    if (opt["paths-old"] && line[0] === "named") {
+      const old = ev.namedTitles(r.text, paths.map((p) => p.title), table).length;
+      const rowOld = (per[`old-named:${r.expect.kind}`] ??= { n: 0, agree: 0 });
+      rowOld.n++;
+      if (r.expect.kind === "which" ? old >= 2 : old === 1) rowOld.agree++;
+    }
+    if (!ok && misses.length < 400) misses.push({ id: r.id, kind: r.expect.kind, tool: r.call.tool, name: r.call.args[line[1]], text: r.text, line: named[line[0]] ?? [] });
+  }
+  if (typeof opt.out === "string") writeFileSync(opt.out, `${JSON.stringify({ per, misses }, null, 1)}\n`);
+  console.log(JSON.stringify(per));
+}
+
+/** `prompt-stats --in FILE[,FILE...]` (leg pg1): the prefix's budgets and the rendered contexts' sizes and new lines. */
+async function cmdPromptStats(ev, opt) {
+  if (typeof opt.in !== "string") fail("--in FILE[,FILE...] is required");
+  const prefix = ev.choicePrefix(ev.toolCatalogue(ev.COACH_TOOLS), ev.EVAL_CARDS);
+  const [tools, cards = ""] = prefix.split("\n\nCards:");
+  console.log(`prefix ${ev.estimateTokens(prefix)} of ${ev.CHOICE_PREFIX_TOKENS} (tools and format ${ev.estimateTokens(tools)} of ${ev.CHOICE_TOOLS_TOKENS}, cards ${ev.estimateTokens(cards)} of ${ev.CHOICE_CARDS_TOKENS})`);
+  const records = opt.in.split(",").flatMap((f) => readJsonl(f));
+  const packs = new Map();
+  const sizes = [];
+  const lines = {};
+  for (const r of records) {
+    if (!packs.has(r.language)) packs.set(r.language, loadPacks(ev, r.language));
+    const prompt = ev.renderRecord(r, packs.get(r.language)).prompt;
+    const context = prompt.slice(prompt.lastIndexOf("<|im_start|>user\n") + 17, prompt.lastIndexOf("\n\nQuestion: "));
+    sizes.push(ev.estimateTokens(context));
+    for (const l of context.split("\n")) {
+      const head = l.split(":")[0];
+      if (/these words name|Jam loaded/.test(head)) lines[head] = (lines[head] ?? 0) + 1;
+    }
+    if (context.includes("Jam loaded: none")) lines["Jam loaded: none"] = (lines["Jam loaded: none"] ?? 0) + 1;
+    // A list cut for room (choiceContext leaves out what does not fit, the last lines first).
+    for (const list of ["Followed Paths", "Jams", "Presets"]) {
+      if (context.includes(`\n${list}: `)) continue;
+      lines[`${list} cut`] = (lines[`${list} cut`] ?? 0) + 1;
+      // A record that needs the list it lost cannot be read: named, so the next leg can see it.
+      if (/jam|preset|finisher|focus|follow/.test(r.intent)) lines[`${list} cut on ${r.intent}`] = (lines[`${list} cut on ${r.intent}`] ?? 0) + 1;
+    }
+  }
+  sizes.sort((a, b) => a - b);
+  const at = (q) => sizes[Math.min(sizes.length - 1, Math.floor(q * sizes.length))];
+  console.log(`contexts ${sizes.length}: median ${at(0.5)}, p99 ${at(0.99)}, max ${sizes[sizes.length - 1]} of ${ev.CHOICE_CONTEXT_TOKENS}`);
+  console.log(`lines ${JSON.stringify(lines)}`);
+}
+
 async function cmdSample(ev, opt) {
   if (typeof opt.lang !== "string" || typeof opt.out !== "string") fail("--lang L[,L...] and --out FILE|DIR are required");
   const langs = opt.lang === "all" ? [...ev.EVAL_LANGUAGES] : opt.lang.split(",");
   if (langs.length > 1) {
     mkdirSync(opt.out, { recursive: true });
-    for (const lng of langs) sampleOne(opt, lng, path.join(opt.out, `${lng}.jsonl`));
-  } else sampleOne(opt, langs[0], opt.out);
+    for (const lng of langs) sampleOne(opt, lng, path.join(opt.out, `${lng}.jsonl`), ev);
+  } else sampleOne(opt, langs[0], opt.out, ev);
 }
 
-function sampleOne(opt, lang, out) {
+function sampleOne(opt, lang, out, ev) {
   const n = Number(opt.n) || 50;
   const records = [...readJsonl(path.join(trainDir, "train.jsonl")), ...readJsonl(path.join(trainDir, "validation.jsonl"))].filter((r) => r.language === lang);
   // Spread over the kinds: an even share of each, the rest at random, seeded.
@@ -384,13 +466,23 @@ function sampleOne(opt, lang, out) {
   }
   // --blind (leg c3d2bd): what a second reader needs to answer, without the answer.
   if (opt.blind) {
-    const blind = picked.slice(0, n).map((r) => ({
-      id: r.id,
-      text: r.text,
-      situation: r.situation,
-      toolsShown: r.tools,
-      ...(r.world ? { jams: r.world.jams, presets: r.world.presets, ...(r.world.jamOnScreen ? { jamOpen: r.world.jamOnScreen } : {}) } : {}),
-    }));
+    // --context (leg pg1): the context lines exactly as the model reads them, instead of the raw situation.
+    const paths = opt.context ? loadPacks(ev, lang) : null;
+    const contextOf = (r) => {
+      const prompt = ev.renderRecord(r, paths).prompt;
+      return prompt.slice(prompt.lastIndexOf("<|im_start|>user\n") + 17, prompt.lastIndexOf("\n\nQuestion: "));
+    };
+    const blind = picked.slice(0, n).map((r) =>
+      opt.context
+        ? { id: r.id, text: r.text, toolsShown: r.tools, context: contextOf(r) }
+        : {
+            id: r.id,
+            text: r.text,
+            situation: r.situation,
+            toolsShown: r.tools,
+            ...(r.world ? { jams: r.world.jams, presets: r.world.presets, ...(r.world.jamOnScreen ? { jamOpen: r.world.jamOnScreen } : {}) } : {}),
+          },
+    );
     writeJsonl(out, blind);
     console.log(`${lang}: sampled ${blind.length} of ${records.length} (blind)`);
     return;
@@ -409,7 +501,7 @@ function sampleOne(opt, lang, out) {
 }
 
 const opt = args(process.argv.slice(2));
-const commands = { generate: cmdGenerate, render: cmdRender, sample: cmdSample, stats: cmdStats, "blind-compare": cmdBlindCompare, "check-wordings": cmdCheckWordings };
+const commands = { generate: cmdGenerate, render: cmdRender, sample: cmdSample, stats: cmdStats, "blind-compare": cmdBlindCompare, "check-wordings": cmdCheckWordings, "named-check": cmdNamedCheck, "prompt-stats": cmdPromptStats };
 if (!commands[opt._[0]]) fail(`usage: coach-train.mjs <${Object.keys(commands).join("|")}> ...`);
 const ev = await loadTrain();
 await commands[opt._[0]](ev, opt);

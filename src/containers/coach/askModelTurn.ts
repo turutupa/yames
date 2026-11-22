@@ -30,6 +30,8 @@ import {
   type GateCaps,
   type ModelChoice,
 } from "../../coach/ask/model";
+import { namedFacts, type NamedFacts } from "../../coach/ask/choicePrompt";
+import { commandTableFor } from "../../coach/ask/commandTable";
 import type { CoachToolHost } from "../../coach/tools/host";
 import { getCoachModelSnapshot } from "../../hooks/coachLoader";
 import { getCoachCapabilities } from "../../ipc";
@@ -135,6 +137,29 @@ function names(read: () => unknown): string[] {
   }
 }
 
+function ids(read: () => unknown): string[] {
+  try {
+    const list = read();
+    return Array.isArray(list) ? list.map((x: { id?: unknown }) => (typeof x?.id === "string" ? x.id : "")).filter(Boolean) : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * What the typed words name among the Paths, Steps and Exercises (leg pg1),
+ * in the scope the runner resolves each in (`pathForStep`: the Path open, else
+ * every Path). The same `namedFacts` the eval and the training data use.
+ */
+function namedHere(said: string, language: string, host: CoachToolHost, ctx: NonNullable<ReturnType<typeof askToolContext>>): NamedFacts {
+  try {
+    const openPath = host.pathsAt().pathId ?? ctx.path?.id ?? null;
+    return namedFacts(said, host.paths(), commandTableFor(language), openPath);
+  } catch {
+    return {};
+  }
+}
+
 async function choose(turn: Live, said: string, language: string, previous: string | null): Promise<void> {
   let caps: GateCaps | null = null;
   try {
@@ -160,7 +185,11 @@ async function choose(turn: Live, said: string, language: string, previous: stri
   }
   const request = choiceRequest(
     said,
-    choiceFactsFrom(ctx, { view: facts.view, possible: facts.possible, tempo }, { jams: names(() => host.jams()), presets: names(() => host.presets()) }),
+    choiceFactsFrom(
+      ctx,
+      { view: facts.view, possible: facts.possible, tempo },
+      { jams: names(() => host.jams()), jamIds: ids(() => host.jams()), presets: names(() => host.presets()), named: namedHere(said, language, host, ctx) },
+    ),
     newChoiceId(),
     previous,
   );
