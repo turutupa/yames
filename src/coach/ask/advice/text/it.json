@@ -43,7 +43,7 @@
     },
     "practice.littleTime": {
       "asks": ["ho solo dieci minuti per studiare", "cosa studio quando ho poco tempo", "come studio quando sono occupato", "ho poco tempo per studiare", "pochi minuti al giorno bastano", "come sfrutto una sessione breve", "studio veloce quando non ho tempo"],
-      "answer": "Scegli l'unica cosa che conta di più questa settimana e dedicale il tempo, piano e con attenzione. Salta il lungo riscaldamento e il ripasso di tutto ciò che sai. Oggi può costruire una sessione breve per i minuti che hai."
+      "answer": "Scegli l'unica cosa che conta di più questa settimana e dedicale il tempo, piano e con attenzione. Salta il lungo riscaldamento e il ripasso di tutto ciò che sai. La schermata Oggi può costruire una sessione breve per i minuti che hai."
     },
     "practice.hardPart": {
       "asks": ["come studio una parte difficile di un brano", "come faccio a suonare bene un passaggio difficile", "come imparo una sezione complicata", "come studio un passaggio ostico", "non riesco a suonare un pezzo del brano", "come isolo un punto difficile", "un passaggio mi viene sempre male"],

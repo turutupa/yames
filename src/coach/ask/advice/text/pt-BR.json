@@ -43,7 +43,7 @@
     },
     "practice.littleTime": {
       "asks": ["so tenho dez minutos pra estudar", "o que estudar quando tenho pouco tempo", "como estudar quando estou ocupado", "estudo rapido com pouco tempo", "tenho pouco tempo livre pra tocar", "como aproveitar poucos minutos de estudo", "corrido demais pra estudar o que faço", "estudo curto de dez minutos", "vida corrida como manter o estudo"],
-      "answer": "Escolha a única coisa que mais importa nesta semana e gaste o tempo nela, devagar e com atenção. Pule o aquecimento longo e a passada por tudo o que você sabe. Hoje pode montar uma sessão curta para os minutos que você tem."
+      "answer": "Escolha a única coisa que mais importa nesta semana e gaste o tempo nela, devagar e com atenção. Pule o aquecimento longo e a passada por tudo o que você sabe. A tela Hoje pode montar uma sessão curta para os minutos que você tem."
     },
     "practice.hardPart": {
       "asks": ["como estudar um trecho dificil de uma musica", "como acertar uma passagem dificil", "como aprender uma parte complicada", "como estudar um trecho complicado", "como tocar aquela parte dificil da musica", "como dominar uma passagem que nao sai", "tem um pedaço da musica que nao consigo tocar", "como treinar um riff dificil", "como destrinchar um trecho dificil"],

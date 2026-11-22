@@ -43,7 +43,7 @@
     },
     "practice.littleTime": {
       "asks": ["solo tengo diez minutos para practicar", "que practico cuando tengo poco tiempo", "como practico si estoy ocupado", "practicar con poco tiempo", "no tengo tiempo para practicar", "practica rapida cuando voy corto de tiempo", "sesion corta de practica", "como aprovecho quince minutos"],
-      "answer": "Elige lo único que más importa esta semana y dedícale el tiempo, despacio y con atención. Salta el calentamiento largo y el repaso de todo lo que sabes. Hoy puede armar una sesión corta para los minutos que tengas."
+      "answer": "Elige lo único que más importa esta semana y dedícale el tiempo, despacio y con atención. Salta el calentamiento largo y el repaso de todo lo que sabes. La pantalla Hoy puede armar una sesión corta para los minutos que tengas."
     },
     "practice.hardPart": {
       "asks": ["como practico una parte dificil de una cancion", "como logro que salga un pasaje dificil", "como aprendo una seccion complicada", "parte dificil de una cancion", "no me sale un pasaje de la cancion", "como estudio un riff dificil", "como saco una parte complicada", "como trabajo un solo pasaje rapido"],

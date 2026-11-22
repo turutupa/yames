@@ -43,7 +43,7 @@
     },
     "practice.littleTime": {
       "asks": ["pratik için sadece on dakikam var", "az vaktim varken ne çalışmalı", "meşgulken nasıl pratik yapılır", "kısa sürede ne çalışırım", "vakit yokken pratik nasıl olur", "az zamanda verimli çalışma", "çok yoğunum çalmaya zaman bulamıyorum"],
-      "answer": "Bu hafta en önemli olan tek şeyi seç ve zamanı ona harca; yavaş ve dikkatle. Uzun ısınmayı ve bilinen her şeyin tekrarını atla. Bugün, eldeki dakikalara göre kısa bir oturum hazırlayabilir."
+      "answer": "Bu hafta en önemli olan tek şeyi seç ve zamanı ona harca; yavaş ve dikkatle. Uzun ısınmayı ve bilinen her şeyin tekrarını atla. Bugün ekranı, eldeki dakikalara göre kısa bir oturum hazırlayabilir."
     },
     "practice.hardPart": {
       "asks": ["şarkının zor bölümü nasıl çalışılır", "zor bir pasaj nasıl oturur", "zor kısmı nasıl öğrenirim", "şarkıda takıldığım yer var", "zorlandığım kısım nasıl çalışılır", "zor ölçü nasıl öğrenilir", "tekniği zor bir bölümü nasıl çalışmalı"],
@@ -71,7 +71,7 @@
     },
     "metronome.countIn": {
       "asks": ["zamanında nasıl başlarım", "ilk vuruşa nasıl girerim", "sayım neden kullanılır", "çalmaya başlarken geç kalıyorum", "count in ne işe yarar", "ilk notaya zamanında girmek", "başlangıçta tempoyu nasıl tutturur"],
-      "answer": "Çalmadan önce tam bir ölçü klik dinle ve alçak sesle say; tempo ilk nota gelmeden hissedilsin. Son sayıda nefes al, bir sonrakinde çal. Metronom'daki ve Tempo Antrenmanı'ndaki sayım sana bu klikleri verir."
+      "answer": "Çalmadan önce tam bir ölçü klik dinle ve alçak sesle say; tempo ilk nota gelmeden hissedilsin. Son sayıda nefes al, bir sonrakinde çal. Metronom'daki ve Tempo Antrenmanı'ndaki giriş sayımı sana bu klikleri verir."
     },
     "rhythm.counting": {
       "asks": ["ritim nasıl sayılır", "yüksek sesle saymalı mı", "sekizlikleri ve onaltılıkları nasıl sayarım", "çalarken neden sayılır", "ritim sayma yöntemi", "sesli saymak işe yarar mı", "onaltılık nota nasıl sayılır"],

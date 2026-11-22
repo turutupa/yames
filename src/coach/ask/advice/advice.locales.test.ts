@@ -55,12 +55,64 @@ describe("the advice set's other languages", () => {
     const have = (files: Record<string, unknown>) =>
       Object.keys(files).map((p) => p.replace(/^.*\/(.+)\.json$/, "$1")).sort();
     expect(have(TEXT)).toEqual(["en", ...LOCALES].sort());
-    expect(have(FIXTURES)).toEqual(["en", ...LOCALES].sort());
+    // English also has adv4's held-out sets (`en-2.json`, `en-3.json`), read by the fit test.
+    expect(have(FIXTURES).filter((f) => !/^en-\d+$/.test(f))).toEqual(["en", ...LOCALES].sort());
   });
 
   it("is answered from in English only: no locale joins before its lookup is calibrated", () => {
     expect(ADVICE_LANGS).toEqual(["en"]);
   });
+});
+
+type Shell = { nav: Record<string, string>; transport: { countIn: string } };
+type SessionStrings = { session: { today: { title: string } } };
+const SHELL = import.meta.glob<Shell>("../../../locales/*/shell.json", { eager: true, import: "default" });
+const SESSION = import.meta.glob<SessionStrings>("../../../locales/*/session.json", { eager: true, import: "default" });
+
+/**
+ * The seven answers that send the player to a place in the app, and the places
+ * each names (leg adv5). A place is called exactly what that locale's own UI
+ * calls it, read here from the locale's files so a later rename fails this test:
+ * the tab names (`shell.json` nav), Today's title (`session.json`), the
+ * count-in's label (`shell.json` transport). Compared without case, as a
+ * substring, so a label opening a sentence or written in the sentence's case
+ * passes; an inflected form that changes the word's spelling does not (Russian
+ * quotes the tab's name instead: «Песни»).
+ */
+const NAMES_A_PLACE: Record<string, readonly ("metronome" | "drill" | "jam" | "songs" | "countIn" | "today")[]> = {
+  "practice.recordSelf": ["songs", "jam"],
+  "practice.littleTime": ["today"],
+  "metronome.subdivisions": ["metronome"],
+  "metronome.countIn": ["countIn", "metronome", "drill"],
+  "speed.build": ["drill"],
+  "songs.learn": ["songs"],
+  "jam.backingTrack": ["jam"],
+};
+
+describe("the app's own names in the advice", () => {
+  for (const lng of ["en", ...LOCALES]) {
+    it(`${lng}: an answer that names a place uses the label ${lng}'s own UI shows`, () => {
+      const shell = SHELL[`../../../locales/${lng}/shell.json`];
+      const session = SESSION[`../../../locales/${lng}/session.json`];
+      const label = {
+        metronome: shell.nav.metronome,
+        drill: shell.nav.drill,
+        jam: shell.nav.jam,
+        songs: shell.nav.songs,
+        countIn: shell.transport.countIn,
+        today: session.session.today.title,
+      };
+      const entries = TEXT[`./text/${lng}.json`].entries as Record<string, { answer: string }>;
+      const bad: string[] = [];
+      for (const [id, places] of Object.entries(NAMES_A_PLACE)) {
+        const answer = entries[id].answer.toLocaleLowerCase(lng);
+        for (const place of places) {
+          if (!answer.includes(label[place].toLocaleLowerCase(lng))) bad.push(`${id}: no "${label[place]}" (${place})`);
+        }
+      }
+      expect(bad).toEqual([]);
+    });
+  }
 });
 
 for (const lng of LOCALES) {

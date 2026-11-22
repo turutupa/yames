@@ -43,7 +43,7 @@
     },
     "practice.littleTime": {
       "asks": ["mam tylko dziesięć minut na ćwiczenie", "co ćwiczyć, gdy mam mało czasu", "jak ćwiczyć, kiedy jestem zajęty", "szybkie ćwiczenie w kilka minut", "brak czasu na ćwiczenie", "jak ćwiczyć przy braku czasu", "krótka sesja na szybko", "pięć minut dziennie wystarczy", "mało czasu na gitarę"],
-      "answer": "Wybierz jedną rzecz, która w tym tygodniu liczy się najbardziej, i poświęć jej ten czas, wolno i z uwagą. Pomiń długą rozgrzewkę i granie po kolei wszystkiego, co umiesz. Dzisiaj może ułożyć krótką sesję na te minuty, które masz."
+      "answer": "Wybierz jedną rzecz, która w tym tygodniu liczy się najbardziej, i poświęć jej ten czas, wolno i z uwagą. Pomiń długą rozgrzewkę i granie po kolei wszystkiego, co umiesz. Ekran Dzisiaj może ułożyć krótką sesję na te minuty, które masz."
     },
     "practice.hardPart": {
       "asks": ["jak ćwiczyć trudny fragment utworu", "jak opanować trudne miejsce", "jak nauczyć się trudnej partii", "trudny fragment w piosence", "jak przećwiczyć trudny pasaż", "nie umiem zagrać jednego miejsca w piosence", "jak wyćwiczyć trudny riff", "trudny takt w utworze", "jak rozgryźć trudną partię"],
@@ -71,7 +71,7 @@
     },
     "metronome.countIn": {
       "asks": ["jak wejść równo w tempo", "jak wejść na pierwsze uderzenie", "po co odliczanie", "jak zacząć w czasie", "odliczanie na początku", "jak zacząć grać równo z klikiem", "po co odliczać przed graniem", "jak odliczyć do wejścia", "wejście w utwór na raz", "jak zacząć w tempie utworu"],
-      "answer": "Posłuchaj całego taktu klików, zanim zaczniesz grać, i licz razem z nimi po cichu, żeby tempo było wyczuwalne przed pierwszą nutą. Wdech zrób na ostatnim uderzeniu odliczania, a graj na następnym. Odliczanie w Metronomie i w Rozbiegu daje ci te kliki."
+      "answer": "Posłuchaj całego taktu klików, zanim zaczniesz grać, i licz razem z nimi po cichu, żeby tempo było wyczuwalne przed pierwszą nutą. Wdech zrób na ostatnim uderzeniu odliczania, a graj na następnym. Odliczenie w Metronomie i w Rozbiegu daje ci te kliki."
     },
     "rhythm.counting": {
       "asks": ["jak liczyć rytm", "czy liczyć na głos", "jak liczyć ósemki i szesnastki", "po co liczyć podczas grania", "liczenie rytmu", "jak liczyć takt", "czy trzeba liczyć w głowie", "liczenie na głos przy grze", "jak liczyć raz i dwa i", "jak zliczać szesnastki"],

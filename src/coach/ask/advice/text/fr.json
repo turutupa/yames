@@ -43,7 +43,7 @@
     },
     "practice.littleTime": {
       "asks": ["je n'ai que dix minutes pour travailler", "que travailler quand on a peu de temps", "comment travailler quand je suis occupe", "pas beaucoup de temps pour jouer", "seance courte que travailler", "je n'ai que quelques minutes par jour", "comment progresser avec peu de temps", "manque de temps pour la guitare"],
-      "answer": "Choisis la seule chose qui compte le plus cette semaine et consacre-lui le temps, lentement et avec attention. Saute le long échauffement et le passage en revue de tout ce que tu sais. Aujourd'hui peut construire une courte séance pour les minutes dont tu disposes."
+      "answer": "Choisis la seule chose qui compte le plus cette semaine et consacre-lui le temps, lentement et avec attention. Saute le long échauffement et le passage en revue de tout ce que tu sais. L'écran Aujourd'hui peut construire une courte séance pour les minutes dont tu disposes."
     },
     "practice.hardPart": {
       "asks": ["comment travailler un passage difficile", "comment reussir un passage dur d'un morceau", "comment apprendre une partie compliquee", "un passage qui ne passe pas", "j'arrive pas a jouer ce passage", "passage difficile d'un morceau", "comment bosser un passage qui coince", "boucler un passage dur"],
