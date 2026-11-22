@@ -921,6 +921,20 @@ fn check_stats(records: &[CheckRecord], start_ns: u64, end_ns: u64) -> CheckStat
     s
 }
 
+/// Why an `--advice-check` row measured nothing, if it did not: no check
+/// started inside the window, or every one came back "other" (no model, an
+/// error, a dead end). Such a row timed the click with the LLM idle, so it
+/// is a setup error (exit 2), never a gate result.
+fn checks_measured_nothing(s: &CheckStats) -> Option<String> {
+    if s.sent == 0 {
+        Some("no advice check started inside the measured window".into())
+    } else if s.other == s.sent {
+        Some(format!("all {} advice checks came back \"other\" (no model, an error or a dead end)", s.sent))
+    } else {
+        None
+    }
+}
+
 /// `--advice-check`'s file: one `AskRequest` per line, read by the same
 /// `Deserialize` the `coach_ask` command reads the frontend's request with.
 #[cfg(feature = "coach-llm")]
@@ -2819,7 +2833,7 @@ fn main() -> ExitCode {
         if args.llm_cancel {
             println!("ask turns         {cancels} cancelled, {gens} finished first, {fails} failed");
         } else {
-            println!("generations       {gens} completed, {fails} failed");
+            println!("generations       {gens} completed, {fails} failed (whole run, not only the window)");
         }
     }
     println!(
@@ -2954,6 +2968,12 @@ fn main() -> ExitCode {
         );
     }
 
+    if let Some((.., Some(c))) = &llm_summary {
+        if let Some(why) = checks_measured_nothing(c) {
+            println!("\nRESULT SETUP ERROR: {why}; this row measured the click with the checks idle");
+            return ExitCode::from(2);
+        }
+    }
     if jitter_ok && beats_ok && arena_ok && alloc_ok && queue_ok && seek_ok && start_ok {
         println!("\nRESULT PASS");
         ExitCode::SUCCESS
@@ -3183,7 +3203,7 @@ fn start_capture(
 #[cfg(test)]
 mod tests {
     use super::{analyse, loads_in_window, start_to_first_click_ms, starts_not_from_zero, CallbackSample, LoadCount};
-    use super::{check_stats, CheckRecord, CheckVerdict};
+    use super::{check_stats, checks_measured_nothing, CheckRecord, CheckVerdict};
 
     fn cb(entry_ns: u64, sample_pos: u64) -> CallbackSample {
         CallbackSample { entry_ns, frames: 100, sample_pos, ticks: 0 }
@@ -3292,5 +3312,12 @@ mod tests {
         assert_eq!(s.p90_ms, 2_001.0);
         assert_eq!(s.max_ms, 2_001.0);
         assert_eq!(check_stats(&[], 100, 1_000).sent, 0);
+        // a row whose checks did nothing is a setup error, not a gate result
+        assert_eq!(checks_measured_nothing(&s), None);
+        assert!(checks_measured_nothing(&check_stats(&[], 100, 1_000)).is_some());
+        let idle = [r(100, 1.0, CheckVerdict::Other), r(200, 1.0, CheckVerdict::Other)];
+        assert!(checks_measured_nothing(&check_stats(&idle, 100, 1_000)).is_some());
+        let one_real = [r(100, 1.0, CheckVerdict::Other), r(200, 2_001.0, CheckVerdict::TimedOut)];
+        assert_eq!(checks_measured_nothing(&check_stats(&one_real, 100, 1_000)), None);
     }
 }

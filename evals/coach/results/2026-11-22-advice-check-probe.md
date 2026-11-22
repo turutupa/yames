@@ -22,7 +22,10 @@ list only; adv11's trial prefix was reverted, `/tmp/coach-orch/s12/adv11-check-c
 "+ Chat" = `Chat` generations back to back on the same worker as well, so each check queues behind
 one. Check times are the `ask` call's wall time, queue included (what the frontend waits). A verdict
 is an `answered` "yes" / "no" (as `readRelevance` reads it); the yes / no split is not an accuracy
-measure here.
+measure here. "other" = any other outcome (no model, an error, a dead end): 0 in every row (sent =
+yes + no + timed out). Since the review's finding 1, a row with no check in the window, or with every
+check "other", exits 2 (setup error) instead of printing a gate result. The Chat generation counts
+are for the whole run, not only the window.
 
 ## Build and backend
 - **cuda** rows: `--features coach-llm-cuda-eval` (eval only, never shipped: this machine has CUDA and
@@ -36,20 +39,20 @@ measure here.
 
 ## Table
 
-| row | model, checks | load start → end | p50 / p99 / max ms | missed | allocs / frees | dropped | checks sent / yes / no / timed out | check median / p90 / max ms |
+| row | model, checks | load start → end | p50 / p99 / max ms | missed | allocs / frees | dropped | checks sent / yes / no / timed out / other | check median / p90 / max ms |
 |---|---|---|---|---|---|---|---|---|
 | baseline | none (`--no-llm`) | 3.90 → 2.77 | 0.133 / 0.823 / 1.270 | 0 | 0 / 0 | 0 | - | - |
-| cuda-4b-250 | Standard 4B, every 250 ms | 4.01 → 13.67 | 0.203 / 2.955 / 11.161 | 0 | 0 / 0 | 0 | 240 / 149 / 91 / 0 | 44.4 / 46.4 / 52.4 |
-| cuda-4b-250b (repeat) | Standard 4B, every 250 ms | 2.94 → 1.80 | 0.098 / 0.627 / 0.820 | 0 | 0 / 0 | 0 | 240 / 149 / 91 / 0 | 41.5 / 42.6 / 43.9 |
-| cuda-8b-250 | Studio 8B, every 250 ms | 4.07 → 1.48 | 0.366 / 1.634 / 2.546 | 0 | 0 / 0 | 0 | 239 / 159 / 80 / 0 | 63.3 / 64.6 / 67.3 |
-| cuda-4b-burst | Standard 4B, back to back | 4.05 → 3.52 | 0.127 / 1.052 / 10.932 | 0 | 0 / 0 | 0 | 1423 / 875 / 548 / 0 | 41.0 / 47.1 / 55.2 |
-| cuda-8b-burst | Studio 8B, back to back | 5.83 → 3.82 | 0.156 / 0.808 / 1.340 | 0 | 0 / 0 | 0 | 936 / 616 / 320 / 0 | 63.0 / 71.0 / 85.5 |
-| cuda-4b-chat | Standard 4B, every 250 ms + Chat (122 generations) | 2.79 → 2.05 | 0.141 / 0.619 / 1.006 | 0 | 0 / 0 | 0 | 118 / 75 / 43 / 0 | 507.2 / 511.1 / 519.3 |
-| cuda-8b-chat | Studio 8B, every 250 ms + Chat (57 generations) | 2.51 → 2.40 | 0.103 / 0.563 / 1.037 | 0 | 0 / 0 | 0 | 55 / 38 / 17 / 0 | 1077.2 / 1086.9 / 1091.2 |
-| cuda-4b-jam | Standard 4B, every 250 ms; `--jam-swap --jam-move --jam-take` (176 swaps, 31 jumps, 61.5 s take) | 5.70 → 2.34 | 0.322 / 1.479 / 2.374 | 0 | 0 / 0 | 0 | 240 / 148 / 92 / 0 | 40.8 / 89.3 / 118.0 |
-| cuda-8b-jam | Studio 8B, every 250 ms; the same jam path | 5.87 → 2.64 | 0.106 / 0.685 / 1.127 | 0 | 0 / 0 | 0 | 240 / 160 / 80 / 0 | 63.7 / 65.3 / 70.2 |
-| cpu-4b-250 | Standard 4B on the CPU, every 250 ms | 5.78 → 14.74 | 0.100 / 3.402 / 8.776 | 0 | 0 / 0 | 0 | 30 / 0 / 0 / 30 | 2011.5 / 2015.2 / 2018.9 |
-| cpu-8b-250 | Studio 8B on the CPU, every 250 ms | 3.08 → 14.43 | 0.103 / 2.675 / 7.194 | 0 | 0 / 0 | 0 | 30 / 0 / 0 / 30 | 2012.2 / 2015.9 / 2018.6 |
+| cuda-4b-250 | Standard 4B, every 250 ms | 4.01 → 13.67 | 0.203 / 2.955 / 11.161 | 0 | 0 / 0 | 0 | 240 / 149 / 91 / 0 / 0 | 44.4 / 46.4 / 52.4 |
+| cuda-4b-250b (repeat) | Standard 4B, every 250 ms | 2.94 → 1.80 | 0.098 / 0.627 / 0.820 | 0 | 0 / 0 | 0 | 240 / 149 / 91 / 0 / 0 | 41.5 / 42.6 / 43.9 |
+| cuda-8b-250 | Studio 8B, every 250 ms | 4.07 → 1.48 | 0.366 / 1.634 / 2.546 | 0 | 0 / 0 | 0 | 239 / 159 / 80 / 0 / 0 | 63.3 / 64.6 / 67.3 |
+| cuda-4b-burst | Standard 4B, back to back | 4.05 → 3.52 | 0.127 / 1.052 / 10.932 | 0 | 0 / 0 | 0 | 1423 / 875 / 548 / 0 / 0 | 41.0 / 47.1 / 55.2 |
+| cuda-8b-burst | Studio 8B, back to back | 5.83 → 3.82 | 0.156 / 0.808 / 1.340 | 0 | 0 / 0 | 0 | 936 / 616 / 320 / 0 / 0 | 63.0 / 71.0 / 85.5 |
+| cuda-4b-chat | Standard 4B, every 250 ms + Chat (122 generations, whole run) | 2.79 → 2.05 | 0.141 / 0.619 / 1.006 | 0 | 0 / 0 | 0 | 118 / 75 / 43 / 0 / 0 | 507.2 / 511.1 / 519.3 |
+| cuda-8b-chat | Studio 8B, every 250 ms + Chat (57 generations, whole run) | 2.51 → 2.40 | 0.103 / 0.563 / 1.037 | 0 | 0 / 0 | 0 | 55 / 38 / 17 / 0 / 0 | 1077.2 / 1086.9 / 1091.2 |
+| cuda-4b-jam | Standard 4B, every 250 ms; `--jam-swap --jam-move --jam-take` (176 swaps, 31 jumps, 61.5 s take) | 5.70 → 2.34 | 0.322 / 1.479 / 2.374 | 0 | 0 / 0 | 0 | 240 / 148 / 92 / 0 / 0 | 40.8 / 89.3 / 118.0 |
+| cuda-8b-jam | Studio 8B, every 250 ms; the same jam path | 5.87 → 2.64 | 0.106 / 0.685 / 1.127 | 0 | 0 / 0 | 0 | 240 / 160 / 80 / 0 / 0 | 63.7 / 65.3 / 70.2 |
+| cpu-4b-250 | Standard 4B on the CPU, every 250 ms | 5.78 → 14.74 | 0.100 / 3.402 / 8.776 | 0 | 0 / 0 | 0 | 30 / 0 / 0 / 30 / 0 | 2011.5 / 2015.2 / 2018.9 |
+| cpu-8b-250 | Studio 8B on the CPU, every 250 ms | 3.08 → 14.43 | 0.103 / 2.675 / 7.194 | 0 | 0 / 0 | 0 | 30 / 0 / 0 / 30 / 0 | 2012.2 / 2015.9 / 2018.6 |
 
 ## What this says
 - **Hard gates: PASS for Standard 4B and Studio 8B**, on the GPU and on the CPU, every 250 ms, back to
