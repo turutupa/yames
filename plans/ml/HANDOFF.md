@@ -5,16 +5,18 @@
 The first leg-7 agent (account dgx-personal) ran out of budget at 19:07. The
 resumed session runs as `dgx-delgado`: use absolute paths under
 `/home/dgx-personal/projects/`; heavy work goes through `~/.local/bin/job`
-(wrappers in `/home/dgx-delgado/scratch/ml7/`), each heavy command under
-`flock /tmp/yames-ml-heavy.lock nice -n 19 ionice -c3`. Summary scripts take
+(wrappers in `/home/dgx-delgado/scratch/ml7/`), each heavy command under the
+shared lock (form below) at `nice -n 19 ionice -c3`. Summary scripts take
 `YAMES_PROJECTS=/home/dgx-personal/projects` (their default is `~/projects`).
 
 **Done** (numbers in PROGRESS "Leg 7"):
 - Dead-string suite (3147c4db, MEASURE.md): every N1 run counts 61-66% of
   dead octave strings heard (BP 7.8%), n1j-c 45%. The fast bench's 0/14 was
   one note. Recommendation in PROGRESS: do not promote n1i-s2.
-- n1k, n1k-s2 (arch c, n1i settings): both fail the fast check (laptop_noisy
-  left-out), n1k also dead 1/14; suite like the others (n1k 97/154).
+- n1k x 4 seeds (arch c, n1i settings): n1k and n1k-s2 fail the fast check
+  (laptop_noisy left-out; n1k also dead 1/14); n1k-s3 and n1k-s4 pass all
+  four gates (Five guitar measured). All four leak on the suite (97-102 of
+  154), like n1i-s2. Arch c brings nothing over n1i-s2.
 - Octave-onset verifier rule: branch `mvp-ml-octave-onset`, worktree
   `/home/dgx-personal/projects/yames-mvp-ml-oct`, write-up
   `plans/ml/results/octave-onset-rule.md` there. Not recommended to turn on.
@@ -26,27 +28,23 @@ resumed session runs as `dgx-delgado`: use absolute paths under
   refuses O_CREAT). Use `( flock 9; CMD ) 9</tmp/yames-ml-heavy.lock` (see
   `/home/dgx-delgado/scratch/ml7/ds-models.sh`).
 
-**Running (do not disturb)**: the old runner `/tmp/ml7-runner.sh` (user
-dgx-personal; log `/tmp/ml7-runner.log`, done markers `/tmp/ml7-done/`):
-train-n1k-s4 (started 22:11, about 1.5 h), then eval-n1k-s4 (10 min). n1k-s3
-is evaluated: passes 0 worse / dead 0/14 / GS05 3.8; Five guitar not yet
-measured (wrapper `/home/dgx-delgado/scratch/ml7/fiveguitar.sh n1k-s3
-n1i-s2`, output `fiveguitar-n1k-s3.txt` there). Queue job
-`yames-ml7-ds-n1k-s3` (suite for n1k-s3) waits on the lock. Until 07:00:
-queue jobs `--priority low`, at most one of ours queued at a time
-(coordinator's rule). Cargo as dgx-delgado would rebuild deps into the
-shared target dir and is refused: run
-`/home/dgx-personal/projects/.target-w1/release/detect-bench` directly (the
-mvp-ml build of 18:10).
+**Running**: nothing. The old runner ended ("no jobs left", 23:37). Every
+leg-7 measurement is in PROGRESS "Leg 7".
 
-**Next commands** when the runner's evals land (`ls /tmp/ml7-done/`):
-```sh
-env YAMES_PROJECTS=/home/dgx-personal/projects python3 /home/dgx-personal/projects/yames-mvp-ml/tools/ml/scripts/leg6_summary.py BP n1i-s2 n1k n1k-s2 n1k-s3 n1k-s4
-~/.local/bin/job submit --name yames-ml7-ds-n1k-s4 --priority low --ram 6G --est 15m --cwd /home/dgx-personal/projects/yames-mvp-ml -- bash /home/dgx-delgado/scratch/ml7/ds-models.sh n1k-s4
-env YAMES_PROJECTS=/home/dgx-personal/projects python3 /home/dgx-personal/projects/yames-mvp-ml/tools/ml/scripts/ds_summary.py BP=ds-bp n1i-s2=ds-octoff-n1i-s2 n1k n1k-s2 n1k-s3 n1k-s4
-```
-Then fill the n1k-s3/-s4 rows in PROGRESS "Leg 7" and the seeds count. Five
-guitar only for an n1k seed that passes the fast check, dead 0/14 and GS05.
+Notes for the next session as dgx-delgado: queue jobs `--priority low`, at
+most one of ours queued at a time, until 07:00 (coordinator's rule). Cargo
+as dgx-delgado would rebuild deps into the shared target dir and is refused
+(libsqlite3-sys build script: Operation not permitted): run
+`/home/dgx-personal/projects/.target-w1/release/detect-bench` directly (the
+mvp-ml build of 18:10), or build into a new target dir of your own. Wrappers:
+`/home/dgx-delgado/scratch/ml7/{ds-models,fiveguitar,s4-both}.sh`.
+
+**Next** (owner first): the owner decides; the recommendation is keep BP.
+Model work that could change it: real labelled dead-string chords (card #85);
+gate development on the dead-string suite (the `gaps` drills are the only
+lever that moved it, 66 -> 45%); if the octave-onset rule is pursued, fix
+review findings 1, 3, 6 on `mvp-ml-octave-onset` and re-run its matrix
+(needs a rebuild: own target dir).
 
 # Earlier: handoff after leg 6 (2026-11-21, late morning PT)
 

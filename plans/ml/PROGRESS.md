@@ -623,11 +623,15 @@ measured for a run that passes the first three).
 | n1i-s2 | 20261120 | 0 | 0 | 0.94 | 92.9 | 3.6 | 88.8 | 0.4 | fast-bench gates yes |
 | n1k | default | 2 (laptop_noisy left-out caught 82.2 -> 78.2, pooled and sweep) + dead 1/14 | 1 | 0.96 | 92.3 | 3.7 | 88.6 | 0.4 | no |
 | n1k-s2 | 20261120 | 1 (laptop_noisy left-out caught 82.2 -> 79.2) | 0 | 0.96 | 92.3 | 3.7 | 88.6 | 0.4 | no |
-| n1k-s3 | 20261121 | 0 | 0 | 0.96 | 92.3 | 3.8 | 88.6 | 0.4 | three gates yes; Five guitar pending |
-| n1k-s4 | 20261122 | 0 | 0 | 0.96 | 91.7 | 3.7 | 88.8 | 0.4 | three gates yes; Five guitar pending |
+| n1k-s3 | 20261121 | 0 | 0 | 0.96 | 92.3 | 3.8 | 88.6 | 0.4 | all four (Five guitar 91.8 / 91.6 own DI, 87.0 / 86.6 BP's DI) |
+| n1k-s4 | 20261122 | 0 | 0 | 0.96 | 91.7 | 3.7 | 88.8 | 0.4 | all four (Five guitar 91.7 / 91.5 own DI, 86.9 / 86.5 BP's DI) |
 
 Seeds passed: **n1i settings (arch b) 3 of 4** on the fast-bench gates;
-**n1k (arch c) 2 of 4** (n1k-s3, n1k-s4; Five guitar pending for both). The
+**n1k (arch c) 2 of 4** (n1k-s3 and n1k-s4 pass all four gates; n1k-s4's
+phone F1 against BP's DI equals BP's, 86.9). Five guitar (phone / laptop F1, `tools.ml.scripts.fiveguitar`,
+output `/home/dgx-delgado/scratch/ml7/fiveguitar-n1k-s3.txt`): BP 86.9 /
+86.2; n1k-s3 91.8 / 91.6 against its own DI, 87.0 / 86.6 against BP's;
+n1i-s2 re-measured in the same run 91.9 / 91.8 and 87.0 / 86.6 (as in leg 6). The
 attack features do not move the dead G3 (activation 0.96 on every seed, the
 highest yet), the laptop_noisy left-out miss comes and goes with the seed,
 and n1k-s3's GuitarSet 3.8 is just under BP's 3.9 (n1i-s2 3.6). On the
@@ -662,6 +666,7 @@ mvp-ml verifier).
 | n1k | 97 (63.0%) | 16 | 19.0 | 89.3 | 3.5 | 99.0 | 0.0 |
 | n1k-s2 | 102 (66.2%) | 18 | 18.1 | 89.9 | 3.3 | 99.0 | 0.0 |
 | n1k-s3 | 100 (64.9%) | 16 | 20.5 | 89.2 | 3.2 | 99.0 | 0.0 |
+| n1k-s4 | 98 (63.6%) | 16 | 20.0 | 90.0 | 3.2 | 99.0 | 0.0 |
 
 Every N1 run fails the suite's check against BP (19 or 20 cells worse, every
 chain). It is not one progression: per progression
@@ -723,7 +728,8 @@ with BP, not that it is safe. Not fixed in leg 7.
 - **Seeds**: n1i's settings pass the fast-bench gates on 3 of 4 seeds, 0 of 4
   on the dead-string suite. Arch c (n1k) with the same settings: 2 of 4
   seeds on the fast-bench gates (n1k-s3, n1k-s4), and the same
-  dead leak on the suite (n1k 97, n1k-s2 102, n1k-s3 100 of 154).
+  dead leak on the suite (n1k 97, n1k-s2 102, n1k-s3 100, n1k-s4 98 of
+  154). Arch c brings nothing over n1i-s2: same gates, same leak.
 - **Remaining risk if promoted anyway**: false credit for dead strings, as
   above; and the rule that could guard it, the octave-onset rule, only takes
   it from 2 in 3 to about 1 in 2 at a safe level.
