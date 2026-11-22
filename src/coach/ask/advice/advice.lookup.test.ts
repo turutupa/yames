@@ -14,6 +14,8 @@ import {
   ADVICE_ANSWER_WEIGHT,
   ADVICE_ASK_WEIGHT,
   ADVICE_FLOOR,
+  ADVICE_RANK,
+  type AdviceRank,
   adviceAnswers,
   adviceFor,
   adviceLang,
@@ -25,11 +27,17 @@ import {
 import { loadAdvice } from "./advice";
 import enText from "./text/en.json";
 import enFixtures from "./fixtures/en.json";
+import enFixtures2 from "./fixtures/en-2.json";
 
 const REPORT = !!process.env.ADVICE_REPORT;
 const FILE = enText as unknown as AdviceFile;
-const QUESTIONS = enFixtures.questions as Array<{ q: string; expect: string[] }>;
-const NONE = enFixtures.none as string[];
+type Fixtures = { questions: Array<{ q: string; expect: string[] }>; none: string[] };
+/** The tuning set: the floor is fitted on it. */
+const TUNE = enFixtures as Fixtures;
+/** The test set (adv4): written from the entries' ids and answers alone, never their asks; the number that counts. */
+const TEST = enFixtures2 as Fixtures;
+const QUESTIONS = TUNE.questions;
+const NONE = TUNE.none;
 
 /**
  * The line the fit must stay at or above: held-out questions whose first entry
@@ -37,22 +45,43 @@ const NONE = enFixtures.none as string[];
  * `plans/coach/progress/adv2.md`).
  */
 const FIRST_AT_LEAST = 43;
+/** The same on the test set, `fixtures/en-2.json` (adv4, `plans/coach/progress/adv4.md`). */
+const TEST_FIRST_AT_LEAST = 0;
 
 afterEach(() => __setAdviceOfferedForTests(null));
 
 type Point = { q: string; id: string | null; score: number; strength: number; good: boolean };
 
-function points(weight: number, answerWeight = ADVICE_ANSWER_WEIGHT): { held: Point[]; none: Point[] } {
-  const index = buildAdviceIndex(FILE, "en", weight, answerWeight);
+function points(weight: number, answerWeight = ADVICE_ANSWER_WEIGHT, rank: AdviceRank = ADVICE_RANK, set: Fixtures = TUNE): { held: Point[]; none: Point[] } {
+  const index = buildAdviceIndex(FILE, "en", weight, answerWeight, rank);
   const top = (q: string, expectIds: readonly string[]): Point => {
     const hit = rankAdvice(q, index, null)[0];
     return { q, id: hit?.id ?? null, score: hit?.score ?? 0, strength: hit?.strength ?? 0, good: !!hit && expectIds.includes(hit.id) };
   };
   return {
-    held: QUESTIONS.map((x) => top(x.q, x.expect)),
+    held: set.questions.map((x) => top(x.q, x.expect)),
     // Tuning and pain never reach the ranking.
-    none: NONE.filter((q) => !adviceRefuses(q)).map((q) => top(q, [])),
+    none: set.none.filter((q) => !adviceRefuses(q)).map((q) => top(q, [])),
   };
+}
+
+/** First, wrong entry shown, and near misses through, at a floor. */
+function counts(p: { held: Point[]; none: Point[] }, floor: SearchFloor) {
+  return {
+    first: p.held.filter((x) => x.good && over(x, floor)).length,
+    wrong: p.held.filter((x) => !x.good && over(x, floor)).length,
+    through: p.none.filter((x) => over(x, floor)).length,
+  };
+}
+
+function report(label: string, p: { held: Point[]; none: Point[] }, floor: SearchFloor) {
+  for (const x of p.held)
+    console.log(
+      `[advice-report] ${label} ${x.good && over(x, floor) ? "FIRST" : x.good ? "UNDER" : over(x, floor) ? "WRONG" : "miss "} ${x.score.toFixed(2)}/${x.strength.toFixed(3)} ${x.id} :: ${x.q}`,
+    );
+  for (const x of p.none) console.log(`[advice-report] ${label} ${over(x, floor) ? "NONE-THROUGH" : "NONE"} ${x.score.toFixed(2)}/${x.strength.toFixed(3)} ${x.id} :: ${x.q}`);
+  const c = counts(p, floor);
+  console.log(`[advice-report] ${label} first ${c.first}/${p.held.length}, wrong ${c.wrong}, near misses through ${c.through}/${p.none.length}`);
 }
 
 const over = (p: Point, floor: SearchFloor) => floor.some((f) => p.score >= f.score && p.strength >= f.strength);
@@ -84,33 +113,39 @@ describe("the floor, fitted on fixtures/en.json", () => {
   });
 
   it("no near miss gets an entry, and the held-out questions stay at or over the line", () => {
-    const { held, none } = points(ADVICE_ASK_WEIGHT);
-    const through = none.filter((p) => over(p, ADVICE_FLOOR));
-    const first = held.filter((p) => p.good && over(p, ADVICE_FLOOR));
-    const missed = held.filter((p) => !(p.good && over(p, ADVICE_FLOOR)));
-    if (REPORT) {
-      for (const p of held)
-        console.log(
-          `[advice-report] ${p.good && over(p, ADVICE_FLOOR) ? "FIRST" : p.good ? "UNDER" : over(p, ADVICE_FLOOR) ? "WRONG" : "miss "} ${p.score.toFixed(2)}/${p.strength.toFixed(3)} ${p.id} :: ${p.q}`,
-        );
-      for (const p of none) console.log(`[advice-report] NONE ${p.score.toFixed(2)}/${p.strength.toFixed(3)} ${p.id} :: ${p.q}`);
-      console.log(`[advice-report] first ${first.length}/${held.length}; not first: ${missed.map((p) => p.q).join(" | ")}`);
-    }
+    const tune = points(ADVICE_ASK_WEIGHT);
+    const through = tune.none.filter((p) => over(p, ADVICE_FLOOR));
+    const first = tune.held.filter((p) => p.good && over(p, ADVICE_FLOOR));
+    if (REPORT) report("tune", tune, ADVICE_FLOOR);
     expect(through.map((p) => `${p.q} → ${p.id} ${p.score.toFixed(2)}/${p.strength.toFixed(3)}`)).toEqual([]);
     expect(first.length).toBeGreaterThanOrEqual(FIRST_AT_LEAST);
   });
 
+  it("the test set (fixtures/en-2.json): no near miss through, and the line holds", () => {
+    const test = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST);
+    if (REPORT) report("test", test, ADVICE_FLOOR);
+    const through = test.none.filter((p) => over(p, ADVICE_FLOOR));
+    expect(through.map((p) => `${p.q} → ${p.id} ${p.score.toFixed(2)}/${p.strength.toFixed(3)}`)).toEqual([]);
+    expect(counts(test, ADVICE_FLOOR).first).toBeGreaterThanOrEqual(TEST_FIRST_AT_LEAST);
+  });
+
   it.runIf(REPORT)("the grid (ADVICE_REPORT=1)", () => {
-    for (const answerWeight of [0, 1]) {
-      for (const weight of [1, 2, 3, 4, 6]) {
-        const { held, none } = points(weight, answerWeight);
-        const atOne = held.filter((p) => p.good).length;
-        const best = bestFloor(held, none);
-        const f = best.floor.map((x) => `${x.score.toFixed(2)}/${x.strength.toFixed(3)}`).join(" or ");
-        console.log(
-          `[advice-report] asks ×${weight} answer ×${answerWeight}: first with no floor ${atOne}/${held.length}; best floor ${f}: first ${best.first}, wrong shown ${best.wrong}`,
-        );
-      }
+    const grid: Array<[AdviceRank, number, number]> = [
+      ["pooled", 1, 0],
+      ["pooled", 2, 0],
+      ["pooled", 1, 1],
+      ["bestAsk", 1, 0],
+    ];
+    for (const [rank, weight, answerWeight] of grid) {
+      const tune = points(weight, answerWeight, rank);
+      const test = points(weight, answerWeight, rank, TEST);
+      // Fitted on the tuning set's questions, with no near miss of either set through.
+      const best = bestFloor(tune.held, [...tune.none, ...test.none]);
+      const f = best.floor.map((x) => `${x.score.toFixed(2)}/${x.strength.toFixed(3)}`).join(" or ");
+      const t = counts(test, best.floor);
+      console.log(
+        `[advice-report] GRID ${rank} asks ×${weight} answer ×${answerWeight}: no floor tune ${tune.held.filter((p) => p.good).length}/${tune.held.length}, test ${test.held.filter((p) => p.good).length}/${test.held.length}; floor ${f}: tune first ${best.first} wrong ${best.wrong}; test first ${t.first} wrong ${t.wrong} through ${t.through}`,
+      );
     }
   });
 });

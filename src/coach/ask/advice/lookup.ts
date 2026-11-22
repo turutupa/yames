@@ -72,26 +72,55 @@ export function primeAdvice(lng: string): void {
 // The index and the ranking
 // ---------------------------------------------------------------------------
 
-export type AdviceIndex = { lng: string; ids: AdviceId[]; docs: Collection };
+/**
+ * How an entry is ranked. "pooled": the entry is one document of all its asks
+ * (adv2). "bestAsk": every ask is a document of its own, and an entry scores
+ * what its best single ask scores, so one ask matching in full outranks three
+ * matching in part, and an entry's ask count does not dilute it.
+ */
+export type AdviceRank = "pooled" | "bestAsk";
+export const ADVICE_RANK: AdviceRank = "pooled";
+
+export type AdviceIndex = {
+  lng: string;
+  ids: AdviceId[];
+  docs: Collection;
+  /** Every ask its own document (the "bestAsk" ranking), and the entry (an index into `ids`) each belongs to. */
+  askDocs: Collection;
+  askOwner: number[];
+  rank: AdviceRank;
+};
 
 /** One entry found: its id, its BM25 and its strength (as `SearchHit.strength`). */
 export type AdviceHit = { id: AdviceId; score: number; strength: number };
 
-export function buildAdviceIndex(file: AdviceFile, lng: string, askWeight = ADVICE_ASK_WEIGHT, answerWeight = ADVICE_ANSWER_WEIGHT): AdviceIndex {
+export function buildAdviceIndex(
+  file: AdviceFile,
+  lng: string,
+  askWeight = ADVICE_ASK_WEIGHT,
+  answerWeight = ADVICE_ANSWER_WEIGHT,
+  rank: AdviceRank = ADVICE_RANK,
+): AdviceIndex {
   const ids: AdviceId[] = [];
   const docs: string[][] = [];
+  const askDocs: string[][] = [];
+  const askOwner: number[] = [];
   for (const id of ADVICE_IDS) {
     const text = file.entries[id];
     if (!text) continue;
     const words: string[] = [];
-    const asks = text.asks.flatMap((a) => tokenize(a, lng, true));
-    for (let i = 0; i < askWeight; i++) words.push(...asks);
+    const asks = text.asks.map((a) => tokenize(a, lng, true));
+    for (let i = 0; i < askWeight; i++) for (const a of asks) words.push(...a);
     const answer = tokenize(text.answer, lng, true);
     for (let i = 0; i < answerWeight; i++) words.push(...answer);
+    for (const a of asks) {
+      askDocs.push(a);
+      askOwner.push(ids.length);
+    }
     ids.push(id);
     docs.push(words);
   }
-  return { lng, ids, docs: collection(docs) };
+  return { lng, ids, docs: collection(docs), askDocs: collection(askDocs), askOwner, rank };
 }
 
 const CACHE = new WeakMap<AdviceFile, AdviceIndex>();
@@ -105,11 +134,20 @@ function indexFor(file: AdviceFile, lng: string): AdviceIndex {
 /** The entries nearest `query`, best first; with `floor` null, every entry that shares a word (the calibration run). */
 export function rankAdvice(query: string, index: AdviceIndex, floor: SearchFloor | null = ADVICE_FLOOR): AdviceHit[] {
   const terms = [...new Set(tokenize(query, index.lng))];
-  const n = index.ids.length;
-  if (terms.length === 0 || n === 0) return [];
-  // What the whole question says, in the entries' idf; a word no entry has counts in full.
-  const said = terms.reduce((sum, t) => sum + idfOf(n, index.docs.postings.get(t)?.docs.length ?? 0), 0);
-  const { scores } = bm25(index.docs, terms);
+  if (terms.length === 0 || index.ids.length === 0) return [];
+  const docs = index.rank === "bestAsk" ? index.askDocs : index.docs;
+  const n = docs.lengths.length;
+  // What the whole question says, in the collection's idf; a word no document has counts in full.
+  const said = terms.reduce((sum, t) => sum + idfOf(n, docs.postings.get(t)?.docs.length ?? 0), 0);
+  let { scores } = bm25(docs, terms);
+  if (index.rank === "bestAsk") {
+    const best = new Map<number, number>();
+    for (const [ask, score] of scores) {
+      const entry = index.askOwner[ask];
+      if (score > (best.get(entry) ?? 0)) best.set(entry, score);
+    }
+    scores = best;
+  }
   const hits: AdviceHit[] = [];
   for (const [doc, score] of scores) {
     const strength = said > 0 ? score / (said * (BM25_K1 + 1)) : 0;
