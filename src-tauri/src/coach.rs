@@ -39,6 +39,10 @@ pub struct CoachStatus {
     /// What the resident model may be asked (`ModelRole`); `None` with
     /// nothing resident. Published with `resident`, by the same owner.
     role: RwLock<Option<ModelRole>>,
+    /// The resident router's warm-up is owed (review L3): it was held,
+    /// cancelled, failed or timed out. A cold router is resident but not
+    /// asked (`ask` answers `noModel`) until `warm_if_owed` runs it.
+    router_cold: AtomicBool,
 }
 
 /// What the resident model is, and so what it may be asked (`model_may`).
@@ -79,6 +83,7 @@ impl ModelRole {
 
 /// One thing a caller wants from the resident model.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(not(feature = "coach-llm"), allow(dead_code))]
 pub enum ModelUse<'a> {
     /// A `coach_generate` kind (tip, greeting, report, summary, chat, drill).
     Generate(GenKind),
@@ -96,6 +101,7 @@ pub enum ModelUse<'a> {
 /// choice, and only when the request names the catalogue version the
 /// router learnt; everything else behaves exactly as with no model (the
 /// template, or `noModel` and the rule-made answer).
+#[cfg_attr(not(feature = "coach-llm"), allow(dead_code))]
 pub fn model_may(role: Option<&ModelRole>, what: ModelUse<'_>) -> bool {
     match (role, what) {
         (None, _) => false,
@@ -156,6 +162,16 @@ impl CoachStatus {
         }
     }
 
+    /// True while the resident router's warm-up is owed.
+    pub fn router_cold(&self) -> bool {
+        self.router_cold.load(Ordering::Acquire)
+    }
+
+    #[cfg_attr(not(feature = "coach-llm"), allow(dead_code))]
+    fn set_router_cold(&self, cold: bool) {
+        self.router_cold.store(cold, Ordering::Release);
+    }
+
     /// The worker died under us. Residency is cleared so the status line
     /// stops claiming an active brain and the next `ensure_loaded` spawns
     /// a replacement; the message is logged exactly once per death rather
@@ -166,6 +182,7 @@ impl CoachStatus {
             eprintln!("[coach] inference worker is gone ({why}) — falling back to templates");
         }
         self.set_role(None);
+        self.router_cold.store(false, Ordering::Release);
         self.set_name(None);
         self.set_error(Some(why.to_string()));
     }
@@ -277,6 +294,9 @@ impl CoachEngine {
     /// whoever just mutated `llm`, while still holding the mutex.
     fn publish(&self, name: Option<String>) {
         let loaded = self.is_loaded();
+        if !loaded || !matches!(self.role, Some(ModelRole::Router { .. })) {
+            self.status.router_cold.store(false, Ordering::Release);
+        }
         self.status.set_role(if loaded { self.role.clone() } else { None });
         self.status.set_resident(loaded);
         self.status.set_name(name);
@@ -438,7 +458,7 @@ pub fn load_model(
     family: Option<&str>,
     fallback_name: &str,
 ) -> Result<bool, String> {
-    load_model_as(handle, model_path, family, fallback_name, ModelRole::Stock)
+    load_model_as(handle, model_path, family, fallback_name, ModelRole::Stock, warm::epoch())
 }
 
 /// Load the router (leg c3d3a): the same worker and the same load path as a
@@ -447,14 +467,62 @@ pub fn load_model(
 /// catalogue version it learnt. The stock family check does not apply: the
 /// router is pinned by its own artifact (`models::ROUTER_ARTIFACT`), or is
 /// a development file a debug build was pointed at.
+///
+/// `warm_since` is `warm::epoch()` read when the load was ASKED for
+/// (`load_coach_model` reads it before it waits for a thread or the
+/// residency lock, review M1): a cancel that lands while the load waits
+/// still stops its warm-up.
 pub fn load_router(
     handle: &CoachHandle,
     model_path: &Path,
     catalogue: &str,
     fallback_name: &str,
+    warm_since: u64,
 ) -> Result<bool, String> {
     let role = ModelRole::Router { catalogue: catalogue.to_string() };
-    load_model_as(handle, model_path, None, fallback_name, role)
+    load_model_as(handle, model_path, None, fallback_name, role, warm_since)
+}
+
+/// Run the resident router's owed warm-up, if one is owed and nothing holds
+/// it (review L3): called by a router load that found the router already
+/// resident, and by `set_coach_hold(false)` (a Take or Session ended).
+/// Returns whether the router is resident. Still `loading` while it warms.
+pub fn warm_if_owed(handle: &CoachHandle, warm_since: u64) -> Result<bool, String> {
+    let status = handle.status().clone();
+    #[cfg(feature = "coach-llm")]
+    {
+        let (worker, role) = {
+            let engine = handle.lock()?;
+            (engine.llm.clone(), engine.role.clone())
+        };
+        let Some(worker) = worker else { return Ok(false) };
+        if !matches!(role, Some(ModelRole::Router { .. })) || !status.router_cold() || warm::held() {
+            return Ok(true);
+        }
+        if status
+            .loading
+            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+            .is_err()
+        {
+            // A load is running; it settles the warm-up itself.
+            return Ok(true);
+        }
+        let _loading = LoadingGuard(&status);
+        match warm::run(&worker, warm_since) {
+            Ok(()) => status.set_router_cold(false),
+            Err(llm::AskError::WorkerGone) => {
+                status.clear_residency("inference thread is gone");
+                return Ok(false);
+            }
+            Err(e) => eprintln!("[coach] router warm-up still owed ({e:?})"),
+        }
+        Ok(true)
+    }
+    #[cfg(not(feature = "coach-llm"))]
+    {
+        let _ = warm_since;
+        Ok(status.resident())
+    }
 }
 
 /// `load_model` for either role. The same weights already resident under
@@ -467,11 +535,12 @@ pub fn load_model_as(
     family: Option<&str>,
     fallback_name: &str,
     role: ModelRole,
+    warm_since: u64,
 ) -> Result<bool, String> {
     let status = handle.status().clone();
-    // Any warm-up cancel from here on stops this load's warm-up.
+    // Any warm-up cancel after `warm_since` stops this load's warm-up.
     #[cfg_attr(not(feature = "coach-llm"), allow(unused_variables))]
-    let warm_epoch = warm::epoch();
+    let warm_epoch = warm_since;
 
     if !model_path.exists() {
         status.set_error(Some(NO_WEIGHTS.to_string()));
@@ -501,7 +570,8 @@ pub fn load_model_as(
     {
         let wanted = fingerprint(model_path);
 
-        // Fast path: the exact weights we already have, in the same role.
+        // Fast path: the exact weights we already have, in the same role. A
+        // router whose warm-up is owed gets it now, if nothing holds it.
         {
             let engine = handle.lock()?;
             if engine.is_loaded()
@@ -509,7 +579,8 @@ pub fn load_model_as(
                 && engine.role.as_ref() == Some(&role)
                 && status.resident()
             {
-                return Ok(true);
+                drop(engine);
+                return warm_if_owed(handle, warm_epoch);
             }
         }
 
@@ -569,6 +640,8 @@ pub fn load_model_as(
         // `loading` meanwhile. A warm-up that fails or is cancelled (a Take
         // started) leaves the model loaded: its first turn then pays the cold
         // start, inside that turn's own deadline.
+        // Owed until a warm-up completes; published with the model below.
+        let mut cold = false;
         if matches!(role, ModelRole::Router { .. }) {
             match warm::run(&worker, warm_epoch) {
                 Ok(()) => {}
@@ -584,7 +657,10 @@ pub fn load_model_as(
                     drop(worker);
                     return Err(e);
                 }
-                Err(e) => eprintln!("[coach] router warm-up skipped ({e:?})"),
+                Err(e) => {
+                    eprintln!("[coach] router warm-up owed ({e:?})");
+                    cold = true;
+                }
             }
         }
 
@@ -597,6 +673,7 @@ pub fn load_model_as(
         engine.llm = Some(worker);
         engine.fingerprint = wanted;
         engine.role = Some(role);
+        status.set_router_cold(cold);
         engine.publish(Some(display));
         status.set_error(None);
         Ok(true)
@@ -626,6 +703,27 @@ pub mod warm {
     static EPOCH: AtomicU64 = AtomicU64::new(0);
     /// The running warm-up's stop flag, if one is running.
     static RUNNING: Mutex<Option<Arc<AtomicBool>>> = Mutex::new(None);
+    /// The frontend's hold (review M1): up for the whole of a Take (the
+    /// click playing) or a Path Session (`set_coach_hold`). No warm-up
+    /// starts while it is up, and raising it stops one that runs. Sticky,
+    /// unlike a cancel: it cannot be missed by arriving early.
+    static HELD: AtomicBool = AtomicBool::new(false);
+
+    /// Raise or lower the hold. Raising it also stops a running warm-up.
+    pub fn hold(on: bool) {
+        let running = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
+        HELD.store(on, Ordering::Release);
+        if on {
+            EPOCH.fetch_add(1, Ordering::AcqRel);
+            if let Some(flag) = running.as_ref() {
+                flag.store(true, Ordering::Release);
+            }
+        }
+    }
+
+    pub fn held() -> bool {
+        HELD.load(Ordering::Acquire)
+    }
 
     /// Tests that start a warm-up or read the epoch hold this: both are
     /// process-wide.
@@ -656,7 +754,8 @@ pub mod warm {
     #[cfg_attr(not(feature = "coach-llm"), allow(dead_code))]
     pub(crate) fn begin(since: u64) -> Arc<AtomicBool> {
         let mut running = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
-        let flag = Arc::new(AtomicBool::new(EPOCH.load(Ordering::Acquire) != since));
+        let stopped = EPOCH.load(Ordering::Acquire) != since || HELD.load(Ordering::Acquire);
+        let flag = Arc::new(AtomicBool::new(stopped));
         *running = Some(flag.clone());
         flag
     }
@@ -666,10 +765,16 @@ pub mod warm {
         *RUNNING.lock().unwrap_or_else(|e| e.into_inner()) = None;
     }
 
-    /// One throwaway decode on the worker's thread, cancellable.
+    /// One throwaway decode on the worker's thread, cancellable. A warm-up
+    /// stopped before it began (held, or cancelled since `since`) sends no
+    /// job at all: it never STARTS while the click plays.
     #[cfg(feature = "coach-llm")]
     pub(crate) fn run(worker: &super::llm::LlmWorker, since: u64) -> Result<(), super::llm::AskError> {
         let flag = begin(since);
+        if flag.load(Ordering::Acquire) {
+            end();
+            return Err(super::llm::AskError::Cancelled);
+        }
         let stop = super::AskStop { cancel: flag, deadline: std::time::Instant::now() + DEADLINE };
         let out = worker.warm(&stop);
         end();
@@ -1021,6 +1126,7 @@ pub struct AskRequest {
 
 impl AskRequest {
     /// What this request wants of the resident model, for `model_may`.
+    #[cfg_attr(not(feature = "coach-llm"), allow(dead_code))]
     pub fn model_use(&self) -> ModelUse<'_> {
         match self.mode {
             AskMode::Choice => ModelUse::AskChoice { catalogue: self.catalogue_version.as_deref() },
@@ -1824,6 +1930,11 @@ pub fn ask(handle: &CoachHandle, req: &AskRequest) -> Result<AskOutcome, String>
         // The router answers a choice for its own catalogue and nothing
         // else: anything else is told there is no model, as with Off.
         if !model_may(role.as_ref(), req.model_use()) {
+            return Ok(AskOutcome::NoModel);
+        }
+        // A cold router (its warm-up owed) is not asked: on a cold shader
+        // cache its first turn would take most of the 8 s (review L3).
+        if matches!(role, Some(ModelRole::Router { .. })) && handle.status().router_cold() {
             return Ok(AskOutcome::NoModel);
         }
         let stop = AskStop { cancel: ticket.flag().clone(), deadline };
@@ -4299,6 +4410,23 @@ Accuracy: 82\nUser asks: hello?<|im_end|>\n\
         warm::end();
         let ticket = cancel::register(warm::GENERATION_ID).unwrap();
         assert!(!ticket.is_cancelled(), "the warm-up's cancel is not remembered on the board");
+        drop(ticket);
+
+        // Review M1: the hold is sticky. While it is up no warm-up begins,
+        // whenever its load started; raising it stops one that runs.
+        warm::hold(true);
+        assert!(warm::held());
+        let flag = warm::begin(warm::epoch());
+        assert!(flag.load(Ordering::Acquire), "held: stopped before it starts");
+        warm::end();
+        warm::hold(false);
+        let flag = warm::begin(warm::epoch());
+        assert!(!flag.load(Ordering::Acquire));
+        warm::hold(true);
+        assert!(flag.load(Ordering::Acquire), "raised while it runs: stopped");
+        warm::end();
+        warm::hold(false);
+        assert!(!warm::held());
     }
 
     #[test]
@@ -5268,7 +5396,7 @@ ws ::= " "?
         };
         let handle = create_shared_engine();
         let started = std::time::Instant::now();
-        assert_eq!(super::load_router(&handle, &path, TEST_CATALOGUE, "test router"), Ok(true));
+        assert_eq!(super::load_router(&handle, &path, TEST_CATALOGUE, "test router", super::warm::epoch()), Ok(true));
         eprintln!("[test] router load + warm-up: {} ms", started.elapsed().as_millis());
         let status = handle.status();
         assert!(status.resident() && !status.loading());
@@ -5277,7 +5405,7 @@ ws ::= " "?
             Some(super::ModelRole::Router { catalogue: TEST_CATALOGUE.into() })
         );
         // A second load of the same file in the same role is a no-op.
-        assert_eq!(super::load_router(&handle, &path, TEST_CATALOGUE, "test router"), Ok(true));
+        assert_eq!(super::load_router(&handle, &path, TEST_CATALOGUE, "test router", super::warm::epoch()), Ok(true));
 
         // Its own choice: an answer.
         let out = ask(&handle, &router_req(60_001, AskMode::Choice, Some(TEST_CATALOGUE)));
@@ -5328,7 +5456,7 @@ ws ::= " "?
         assert!(!turn(61_001));
         assert!(turn(61_002), "the stock model's second turn has its prefix");
 
-        assert_eq!(super::load_router(&handle, &path, TEST_CATALOGUE, "test router"), Ok(true));
+        assert_eq!(super::load_router(&handle, &path, TEST_CATALOGUE, "test router", super::warm::epoch()), Ok(true));
         assert!(!turn(61_003), "the router never reads the stock model's prefix");
         assert!(turn(61_004));
 
@@ -5352,7 +5480,8 @@ ws ::= " "?
         let handle = create_shared_engine();
         let h = handle.clone();
         let p = path.clone();
-        let load = std::thread::spawn(move || super::load_router(&h, &p, TEST_CATALOGUE, "test router"));
+        let since = super::warm::epoch();
+        let load = std::thread::spawn(move || super::load_router(&h, &p, TEST_CATALOGUE, "test router", since));
         // Cancel as soon as the load has begun (it is `loading` from then on).
         while !handle.status().loading() && !load.is_finished() {
             std::thread::sleep(std::time::Duration::from_millis(1));
@@ -5360,8 +5489,41 @@ ws ::= " "?
         super::cancel_generation(super::warm::GENERATION_ID);
         assert_eq!(load.join().unwrap(), Ok(true));
         assert!(handle.status().resident());
-        let out = ask(&handle, &router_req(62_001, AskMode::Choice, Some(TEST_CATALOGUE)));
-        answered(&out);
+        // Loaded, cold, owed: not asked meanwhile.
+        assert!(handle.status().router_cold());
+        let req = router_req(62_001, AskMode::Choice, Some(TEST_CATALOGUE));
+        assert_eq!(ask(&handle, &req), Ok(AskOutcome::NoModel));
+        // Held (a Take): the owed warm-up does not start.
+        super::warm::hold(true);
+        assert_eq!(super::warm_if_owed(&handle, super::warm::epoch()), Ok(true));
+        assert!(handle.status().router_cold());
+        // Released: it runs, and the router answers.
+        super::warm::hold(false);
+        assert_eq!(super::warm_if_owed(&handle, super::warm::epoch()), Ok(true));
+        assert!(!handle.status().router_cold() && !handle.status().loading());
+        answered(&ask(&handle, &router_req(62_002, AskMode::Choice, Some(TEST_CATALOGUE))));
+        assert!(unload_model(&handle).is_ok());
+        assert!(!handle.status().router_cold());
+    }
+
+    /// Review M1: with the hold up (a Take or a Session), a router load
+    /// starts no warm-up at all; it is loaded cold and owed.
+    #[test]
+    fn a_held_load_starts_no_warm_up() {
+        let _guard = BACKEND_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _warm = super::warm::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(path) = router_gguf() else {
+            skipped("a_held_load_starts_no_warm_up", "YAMES_TEST_ROUTER_GGUF");
+            return;
+        };
+        let handle = create_shared_engine();
+        // The cancel lands before the load is even asked for, then the hold.
+        let since = super::warm::epoch();
+        super::cancel_generation(super::warm::GENERATION_ID);
+        super::warm::hold(true);
+        assert_eq!(super::load_router(&handle, &path, TEST_CATALOGUE, "test router", since), Ok(true));
+        assert!(handle.status().router_cold());
+        super::warm::hold(false);
         assert!(unload_model(&handle).is_ok());
     }
 

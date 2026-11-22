@@ -42,7 +42,7 @@
  * process, not of a React tree, and two mounted components must not each
  * own their own idea of it. `useCoachModel` reads it.
  */
-import { cancelModelWarmUp, getCoachCapabilities, isCoachLoaded, loadCoachModel, unloadCoachModel } from "../ipc.desktop";
+import { setCoachHold, getCoachCapabilities, isCoachLoaded, loadCoachModel, unloadCoachModel } from "../ipc.desktop";
 import type { CoachCapabilities, ModelStatus } from "../ipc.desktop";
 import { modelMay, type ModelUse } from "../coach/ask/routerModel";
 import type { BrainTier, ModelTier } from "../types";
@@ -232,11 +232,28 @@ const listeners = new Set<() => void>();
 let snapshot: CoachModelSnapshot = buildSnapshot();
 // A Session ending (back to idle or at its recap) may let a held load start.
 subscribeCoachSessionBusy(() => {
-  // A Session starting while a load runs: the load runs on (it cannot be
-  // stopped), but a router's warm-up after it is cancelled (leg c3d3a).
-  if (coachSessionBusy() && inFlight) void cancelModelWarmUp().catch(() => false);
+  syncHold();
   reconcile();
 });
+
+/**
+ * Rust's hold on background model work (leg c3d3a, review M1), kept equal to
+ * `holding()`: up for the whole of a Take or a Path Session. A load in flight
+ * runs on, but no router warm-up starts while it is up and one that runs is
+ * stopped; lowering it lets Rust run a warm-up the router is owed. Sent only
+ * once the startup gate is open (no load can exist before), on each change.
+ */
+let sentHold: boolean | null = null;
+
+function syncHold(): void {
+  if (!gateOpen || IS_MOBILE) return;
+  const held = holding();
+  if (held === sentHold) return;
+  sentHold = held;
+  void setCoachHold(held).catch(() => {
+    sentHold = null;
+  });
+}
 
 // ── Reading ──────────────────────────────────────────────────────────
 
@@ -254,10 +271,10 @@ export function coachResident(): boolean {
  * What the resident model is, as Rust last said (`modelRole`,
  * `routerCatalogue`). Empty reads as a stock model (`residentRole`).
  */
-let residentRoleCaps: Partial<Pick<CoachCapabilities, "modelRole" | "routerCatalogue">> = {};
+let residentRoleCaps: Partial<Pick<CoachCapabilities, "modelRole" | "routerCatalogue" | "routerCold">> = {};
 
-function noteRole(caps: Partial<Pick<CoachCapabilities, "modelRole" | "routerCatalogue">>): void {
-  residentRoleCaps = { modelRole: caps.modelRole ?? null, routerCatalogue: caps.routerCatalogue ?? null };
+function noteRole(caps: Partial<Pick<CoachCapabilities, "modelRole" | "routerCatalogue" | "routerCold">>): void {
+  residentRoleCaps = { modelRole: caps.modelRole ?? null, routerCatalogue: caps.routerCatalogue ?? null, routerCold: caps.routerCold ?? false };
 }
 
 /**
@@ -330,9 +347,7 @@ export function setCoachModelDisk(status: ModelStatus | null, memoryMb: number |
 export function setCoachTakeRunning(running: boolean): void {
   if (running === takeRunning) return;
   takeRunning = running;
-  // A load in flight runs on, but a router's warm-up after it is cancelled
-  // like any generation when a Take starts (leg c3d3a).
-  if (running && inFlight) void cancelModelWarmUp().catch(() => false);
+  syncHold();
   // The click stopping is a moment to ask again after a failed probe.
   if (!running && probeFailed) void probe();
   reconcile();
@@ -346,6 +361,7 @@ export function setCoachTakeRunning(running: boolean): void {
 export async function openCoachStartupGate(): Promise<void> {
   if (gateOpen || IS_MOBILE) return;
   gateOpen = true;
+  syncHold();
   await probe();
 }
 
@@ -609,7 +625,7 @@ async function load(tier: ModelTier, stamp: string): Promise<void> {
   let reason: string | null = null;
   let stillResident: boolean | null = ok ? true : null;
   // A stock tier was asked for; Rust says otherwise only if it holds another.
-  let roleCaps: Partial<Pick<CoachCapabilities, "modelRole" | "routerCatalogue">> = { modelRole: "stock" };
+  let roleCaps: Partial<Pick<CoachCapabilities, "modelRole" | "routerCatalogue" | "routerCold">> = { modelRole: "stock" };
   try {
     const caps = await getCoachCapabilities();
     stillResident = caps.modelResident;
@@ -724,6 +740,7 @@ export function __resetCoachLoaderForTests(): void {
   probeFailed = false;
   probing = false;
   residentUnknown = false;
+  sentHold = null;
   asking = false;
   inputWhileAsking = false;
   setCoachSessionBusy(false);

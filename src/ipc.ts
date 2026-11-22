@@ -2618,14 +2618,11 @@ export async function cancelGeneration(generationId: number): Promise<boolean> {
   return invoke<boolean>("cancel_generation", { generationId });
 }
 
-/** The id Rust reserves for the router's warm-up (`coach::warm::GENERATION_ID`):
- *  `newGenerationId` never reaches it. */
-export const WARM_UP_GENERATION_ID = Number.MAX_SAFE_INTEGER;
-
-/** Stop the router's warm-up, if a load is running one (a Take started).
- *  The model stays loaded; true when a warm-up was running. */
-export async function cancelModelWarmUp(): Promise<boolean> {
-  return cancelGeneration(WARM_UP_GENERATION_ID);
+/** The hold on background model work: up for the whole of a Take or a Path
+ *  Session. No router warm-up starts while it is up; lowering it runs one
+ *  the resident router is owed. */
+export async function setCoachHold(held: boolean): Promise<void> {
+  return invoke<void>("set_coach_hold", { held });
 }
 
 /** One Ask turn. Rust ends it at its deadline with `timedOut`; if Rust has
@@ -2722,6 +2719,8 @@ export type CoachCapabilities = {
   modelRole?: "stock" | "router" | null;
   /** The catalogue version the resident router learnt; null otherwise. */
   routerCatalogue?: string | null;
+  /** The resident router's warm-up is owed: resident, not asked, not "ready". */
+  routerCold?: boolean;
 };
 
 export async function getCoachCapabilities(): Promise<CoachCapabilities> {

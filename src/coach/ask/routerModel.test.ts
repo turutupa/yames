@@ -65,6 +65,12 @@ describe("modelMay: every kind under every option", () => {
     for (const use of USES) expect(modelMay(use, caps)).toBe(true);
   });
 
+  it("a cold router (its warm-up owed) is asked nothing until it is warm", () => {
+    const cold = { ...OPTIONS.router.caps, routerCold: true };
+    for (const use of USES) expect(modelMay(use, cold)).toBe(false);
+    expect(modelMay({ kind: "choice" }, { ...cold, routerCold: false })).toBe(true);
+  });
+
   it("a router whose version nobody stated is asked nothing", () => {
     const caps: RoleCaps = { modelResident: true, modelRole: "router", routerCatalogue: "" };
     for (const use of USES) expect(modelMay(use, caps)).toBe(false);

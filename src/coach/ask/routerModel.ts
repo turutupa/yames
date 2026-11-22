@@ -107,7 +107,7 @@ export type ModelUse =
   | { kind: "choice" }
   | { kind: "prose" };
 
-export type RoleCaps = Pick<CoachCapabilities, "modelResident"> & Partial<Pick<CoachCapabilities, "modelRole" | "routerCatalogue">>;
+export type RoleCaps = Pick<CoachCapabilities, "modelResident"> & Partial<Pick<CoachCapabilities, "modelRole" | "routerCatalogue" | "routerCold">>;
 
 /** The resident model's role: null with nothing resident; "stock" from an older Rust side that does not say. */
 export function residentRole(caps: RoleCaps | null | undefined): "stock" | "router" | null {
@@ -127,6 +127,8 @@ export function modelMay(use: ModelUse, caps: RoleCaps | null | undefined, appVe
   if (role === null) return false;
   if (role === "stock") return true;
   if (use.kind !== "choice") return false;
+  // Its warm-up owed (held or cancelled): not asked until it is warm.
+  if (caps?.routerCold === true) return false;
   const learnt = caps?.routerCatalogue ?? "";
   return learnt !== "" && learnt === (appVersion ?? routerCatalogueVersion());
 }

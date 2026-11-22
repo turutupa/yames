@@ -233,6 +233,13 @@ pub const ROUTER_TIER: &str = "router";
 /// `ROUTER_ARTIFACT` (a test holds the two together).
 pub const ROUTER_OFFERED: bool = false;
 
+/// Whether the router's file has its SHA-256 checked against
+/// `ROUTER_ARTIFACT` before it can be loaded (review L2): through the
+/// existing download path's check, as the stock tiers'. **`false`**: no such
+/// check exists yet (c3d3b's first item). Set true only by the change that
+/// adds it; `ROUTER_OFFERED` cannot be true while this is false (a test).
+pub const ROUTER_SHA256_CHECKED_BEFORE_LOAD: bool = false;
+
 /// The router's download pin, as the stock tiers' (`BRAIN_ARTIFACTS`), plus
 /// the tool catalogue version it learnt. Kept beside that array, not in it:
 /// every iterator over the array classifies stock weights by their size,
@@ -305,7 +312,9 @@ pub fn locate_router(app: &AppHandle) -> Result<Option<RouterOnDisk>, String> {
     if dev.is_some() {
         return Ok(dev);
     }
-    if !ROUTER_OFFERED {
+    // Not offered, or offered with no checksum check before a load (review
+    // L2): nothing is loaded from the models folder.
+    if !ROUTER_OFFERED || !ROUTER_SHA256_CHECKED_BEFORE_LOAD {
         return Ok(None);
     }
     let dir = models_dir(app)?.join(ROUTER_TIER);
@@ -2903,7 +2912,15 @@ mod router_tests {
                 "an offered router needs its SHA-256"
             );
             assert!(!a.catalogue_version.is_empty(), "an offered router needs the version it learnt");
+            assert!(
+                ROUTER_SHA256_CHECKED_BEFORE_LOAD,
+                "an offered router needs its SHA-256 checked before any load (review L2)"
+            );
         }
+        // The placeholder pin can never be offered.
+        let placeholder = a.artifact.bytes == 0 || a.artifact.sha256.is_none() || a.catalogue_version.is_empty();
+        assert!(!(ROUTER_OFFERED && placeholder));
+        assert!(!ROUTER_OFFERED || ROUTER_SHA256_CHECKED_BEFORE_LOAD);
         assert_eq!(a.artifact.tier, ROUTER_TIER);
         assert!(a.artifact.url.starts_with("https://github.com/turutupa/yames/releases/download/"));
     }

@@ -9,7 +9,9 @@ import {
   __resetCoachLoaderForTests,
   cancelCoachModelDownload,
   coachLoadPending,
+  coachMayReword,
   coachResident,
+  coachResidentMay,
   getCoachModelSnapshot,
   openCoachStartupGate,
   pauseCoachModelDownload,
@@ -185,6 +187,72 @@ describe("the choice and the model's life", () => {
     await flush();
     expect(state()).toBe("ready");
     expect(calls("unload_coach_model")).toBe(0);
+  });
+
+  it("Rust's hold follows a Take and a Session, sticky, from the startup gate on; a load in flight runs on (c3d3a, review M1)", async () => {
+    const holds = () =>
+      mockInvoke.mock.calls.filter(([cmd]) => cmd === "set_coach_hold").map(([, args]) => (args as { held: boolean }).held);
+    setCoachModelDisk(disk(), 32_768);
+    setCoachModelChoice("standard");
+    // Before the gate no load can exist: nothing is sent.
+    setCoachTakeRunning(true);
+    setCoachTakeRunning(false);
+    await flush();
+    expect(holds()).toEqual([]);
+    const finish = heldLoad();
+    await openCoachStartupGate();
+    await flush();
+    expect(holds()).toEqual([false]);
+    expect(coachLoadPending()).toBe(true);
+    setCoachTakeRunning(true);
+    expect(holds()).toEqual([false, true]);
+    // Still held while the Session runs after the click stops; one change, one message.
+    setCoachSessionBusy(true);
+    setCoachTakeRunning(false);
+    expect(holds()).toEqual([false, true]);
+    finish(true);
+    await flush();
+    // The load itself ran on.
+    expect(state()).toBe("ready");
+    expect(calls("unload_coach_model")).toBe(0);
+    setCoachSessionBusy(false);
+    expect(holds()).toEqual([false, true, false]);
+  });
+
+  it("a cold router (its warm-up owed) is not asked, and not a model for anything else either (c3d3a, review L3)", async () => {
+    setCoachModelDisk(disk(), 32_768);
+    setCoachModelChoice("standard");
+    setInvokeResponse("get_coach_capabilities", caps({ modelResident: true, modelRole: "router", routerCatalogue: "cv1-0", routerCold: true }));
+    await openCoachStartupGate();
+    await flush();
+    expect(coachResidentMay({ kind: "choice" })).toBe(false);
+    expect(coachMayReword()).toBe(false);
+  });
+
+  it("with the router resident nothing rewords the coach's lines; a stock model does (c3d3a)", async () => {
+    setCoachModelDisk(disk(), 32_768);
+    setCoachModelChoice("standard");
+    setInvokeResponse("get_coach_capabilities", caps({ modelResident: true, modelRole: "router", routerCatalogue: "cv1-0" }));
+    await openCoachStartupGate();
+    await flush();
+    expect(coachResident()).toBe(true);
+    expect(coachMayReword()).toBe(false);
+    expect(coachResidentMay({ kind: "generate", gen: "summary" })).toBe(false);
+    __resetCoachLoaderForTests();
+    setInvokeResponse("get_coach_capabilities", caps({ modelResident: true, modelRole: "stock" }));
+    setCoachModelDisk(disk(), 32_768);
+    setCoachModelChoice("standard");
+    await openCoachStartupGate();
+    await flush();
+    expect(coachMayReword()).toBe(true);
+    // An older Rust side that names no role: a stock model.
+    __resetCoachLoaderForTests();
+    setInvokeResponse("get_coach_capabilities", caps({ modelResident: true }));
+    setCoachModelDisk(disk(), 32_768);
+    setCoachModelChoice("standard");
+    await openCoachStartupGate();
+    await flush();
+    expect(coachMayReword()).toBe(true);
   });
 
   it("Off during a load unloads once the load returns, and deletes nothing", async () => {

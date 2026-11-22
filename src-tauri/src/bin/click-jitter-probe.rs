@@ -902,7 +902,7 @@ fn start_llm(
     use std::time::Instant;
     use yames_lib::probe::{
         ask, cancel_generation, create_shared_engine, generate, load_model, load_router,
-        unload_model, AskOutcome, GenKind, CURRENT_BRAIN_FAMILY,
+        unload_model, warm, AskOutcome, GenKind, CURRENT_BRAIN_FAMILY,
     };
 
     let p = std::path::PathBuf::from(path);
@@ -917,7 +917,7 @@ fn start_llm(
                      p: &std::path::Path|
           -> Result<bool, String> {
         if router {
-            load_router(engine, p, PROBE_CATALOGUE, "probe router")
+            load_router(engine, p, PROBE_CATALOGUE, "probe router", warm::epoch())
         } else {
             load_model(engine, p, Some(CURRENT_BRAIN_FAMILY), "probe model")
         }

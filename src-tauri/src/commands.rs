@@ -3716,13 +3716,23 @@ pub async fn load_coach_model(
     // a debug build's development override can find one; with none it is
     // "not loaded", like a tier with nothing on disk.
     if tier.as_deref() == Some(models::ROUTER_TIER) {
+        // Read before anything this load may wait for (a blocking thread,
+        // the residency lock): a Take's cancel that lands meanwhile still
+        // stops the warm-up (review M1).
+        let warm_since = crate::coach::warm::epoch();
         let Some(router) = models::locate_router(&app_handle)? else {
             return Ok(false);
         };
         let handle: SharedCoachEngine = engine.inner().clone();
         return tokio::task::spawn_blocking(move || {
             models::load_and_record(router.dir.clone(), || {
-                crate::coach::load_router(&handle, &router.model, &router.catalogue, "Yames router")
+                crate::coach::load_router(
+                    &handle,
+                    &router.model,
+                    &router.catalogue,
+                    "Yames router",
+                    warm_since,
+                )
             })
         })
         .await
@@ -3818,6 +3828,26 @@ pub fn cancel_generation(generation_id: u64) -> bool {
     crate::coach::cancel_generation(generation_id)
 }
 
+/// The frontend's hold on background model work (leg c3d3a, review M1): up
+/// for the whole of a Take or a Path Session. While it is up no router
+/// warm-up starts, and raising it stops one that runs. Lowering it runs a
+/// warm-up the resident router is owed (review L3), off the async runtime.
+#[tauri::command]
+pub async fn set_coach_hold(
+    engine: State<'_, SharedCoachEngine>,
+    held: bool,
+) -> Result<(), String> {
+    crate::coach::warm::hold(held);
+    if held {
+        return Ok(());
+    }
+    let since = crate::coach::warm::epoch();
+    let handle: SharedCoachEngine = engine.inner().clone();
+    tokio::task::spawn_blocking(move || crate::coach::warm_if_owed(&handle, since).map(|_| ()))
+        .await
+        .map_err(|e| format!("set_coach_hold join failed: {e}"))?
+}
+
 /// Total physical RAM in MB, for the Studio-tier gate (ROADMAP §3: Studio
 /// is only offered at ≥ 16 GB). Returns 0 when the platform query fails,
 /// which the frontend treats as "unknown — don't block the user".
@@ -3903,6 +3933,10 @@ pub struct CoachCapabilities {
     /// the router is resident.
     #[serde(rename = "routerCatalogue")]
     pub router_catalogue: Option<String>,
+    /// The resident router's warm-up is owed: it is resident but not asked,
+    /// and the option does not read "ready" (c3d3b's row) until it is warm.
+    #[serde(rename = "routerCold")]
+    pub router_cold: bool,
 }
 
 /// Lock-free — see `is_coach_loaded`. The disk half reuses
@@ -3935,6 +3969,7 @@ pub async fn get_coach_capabilities(
             .as_ref()
             .and_then(crate::coach::ModelRole::router_catalogue)
             .map(str::to_string),
+        router_cold: status.router_cold(),
     })
 }
 

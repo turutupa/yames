@@ -112,6 +112,83 @@ RTX: tsc, vitest, build, `--rust`. DGX queue: `npm run test:rust` with `coach-ll
 `YAMES_TEST_ROUTER_GGUF` / `YAMES_TEST_GGUF` on the router's q8_0. Probe commands written below for
 the quiet-machine run (not run here).
 
+## As built (differences from the plan above)
+
+- The TS file is `src/coach/ask/routerModel.ts` (`router.ts` is the typed-command router).
+- `RoleCaps` / `GateCaps` take `modelRole` and `routerCatalogue` as optional: an older Rust side (or a
+  test's mocked capabilities) reads as a stock model.
+- The tips, drill lines and the load-grace wait read `coachMayReword()` (coachLoader) instead of
+  `coachResident()`. The ungated `coachGenerate("report" | "summary")` callers need no change: with the
+  router resident Rust's `generate` takes the same template branch it takes with nothing resident.
+- `locate_router`'s offered path (unreachable while `ROUTER_OFFERED` is false) loads only a file of the
+  pinned size from `models/router/model.bin`; the download into it is c3d3b's (or later).
+- `cancel_generation(2^53-1)` reports whether a warm-up was running; the reserved id is refused by
+  `coach_ask` and never reaches the cancel board.
+- Training needs to record the version: `routerCatalogueVersion()` is pure and can be exported from
+  `evalEntry.ts` for `coach-eval.mjs` (pg1's area; not done here). Open: the hash covers the choice
+  prefix and grammar, not Rust's `ASK_SYSTEM_PROMPT` (also in every training prompt): a change there
+  would not move the version.
+
+## Review fixes (`/tmp/coach-orch/c3d3a-review.md`, MERGE AFTER FIXES)
+
+- **M1, the warm-up's cancel could be lost.** (a) `load_coach_model` reads `warm::epoch()` before
+  `spawn_blocking` and the residency lock and passes it to `load_router(.., warm_since)`. (b) A sticky
+  hold: new command `set_coach_hold(held)` (`coach::warm::hold`), kept equal to the loader's `holding()`
+  (a Take's click or a Path Session) by `coachLoader.syncHold()` from the startup gate on. While held,
+  `warm::begin` raises the stop flag at once and `warm::run` sends no job at all; raising the hold stops
+  a running warm-up; the worker also checks the flag before the first decode. So a warm-up never STARTS
+  while the click plays. The old edge cancel (`cancel_generation(2^53-1)`) is kept in Rust (tests, probe)
+  but the frontend no longer sends it.
+- **L3, a skipped warm-up is owed.** `CoachStatus.router_cold`: set when the warm-up was held, cancelled,
+  failed or timed out. A cold router is resident but answers nothing (`ask` → `noModel`; TS `modelMay`
+  false via `routerCold`). It is warmed by `warm_if_owed` when the hold is lowered (`set_coach_hold(false)`,
+  on a blocking thread, still `loading` meanwhile) or when a router load finds it already resident.
+  **UI state meanwhile** (c3d3b's row): capabilities say `modelResident: true, modelRole: "router",
+  routerCold: true` and, during the warm-up itself, `loading: true`: the row must read "warming up" /
+  not ready, never "ready", until `routerCold` is false.
+- **L2, guard.** `models::ROUTER_SHA256_CHECKED_BEFORE_LOAD = false`; `the_router_is_offered_only_with_a_complete_pin`
+  fails the suite if `ROUTER_OFFERED` is true with the placeholder pin or with that const false.
+- Dead code: `model_may`, `ModelUse`, `AskRequest::model_use` and `set_router_cold` carry
+  `cfg_attr(not(feature = "coach-llm"), allow(dead_code))`, as the file's other inference-only items do:
+  a build without the LLM feature has no worker, so nothing calls them there.
+
+## c3d3b's first item
+
+**The router's download with its checksum check, through the existing download path** (`pinned_download`
+with the router's pin, the SHA-256 check ms2 built, into `models/router/`), then
+`ROUTER_SHA256_CHECKED_BEFORE_LOAD = true`. Only then the pin, `ROUTER_OFFERED`, the selector row (whose
+state reads `routerCold` / `loading` as above) and the strings.
+
+## Known limits (not fixed; the reviewer's reasoning)
+
+- **L1: two models in memory during a switch.** `Job::Reload` loads the new model while the old one and its
+  context are resident (the stock tiers' existing "swap in only if it succeeds" design). Stock → router peaks
+  at 2.5 / 5 GB + 610 MiB; router → Studio at 610 MiB + 5 GB. "One model at a time" holds in steady state
+  only. A strict reading would unload first for a role change (as the WorkerGone arm does), at the cost of
+  no model if the new load fails.
+- **L4: the capabilities say "stock" during a switch to the router.** Between `reload` returning and
+  `publish` (the load and up to 30 s of warm-up) `engine.role` / `status.role` keep the old Stock role while
+  the worker holds the router. Safe (the worker refuses every disallowed job: template / `noModel`), but
+  `modelRole`, `tipsUseModel` and `asksUseModel` read "stock" for that window, so rewording and prose
+  requests are sent and refused. A fix: clear the role (publish not-resident) before a `Reload` that
+  changes the role.
+
+## The probe with the router loaded (for the quiet-machine run; not run by this leg)
+
+```sh
+R=/home/dgx-delgado/scratch/yames-c3d/runs/b1-06b-full/gguf/final-q8_0.gguf   # or the retrained one
+cargo build --release --manifest-path src-tauri/Cargo.toml --features coach-llm --bin click-jitter-probe
+P=$CARGO_TARGET_DIR/release/click-jitter-probe
+$P --no-llm                                   # baseline
+$P --gguf $R --router                         # continuous: choice turns back to back (prefix cached)
+$P --gguf $R --router --llm-load             # load + warm-up while the click runs, one choice, unload, again
+$P --gguf $R --router --llm-cancel           # choice turns cancelled at random points
+# RTX (Vulkan): the same three with --features coach-llm-vulkan; the warm-up is what rtx2's 5-10 s cold
+# first turn becomes, so --llm-load there is the run that matters.
+```
+
 ## Progress
 
-- [ ] plan committed
+- [x] plan committed (`7a2fffec`)
+- [x] Rust committed (`151c85ed`, sha in `/tmp/coach-orch/s8/c3d3a-rust-committed`); TS (`710420aa`)
+- [ ] gates
