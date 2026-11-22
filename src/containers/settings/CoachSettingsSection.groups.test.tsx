@@ -104,7 +104,7 @@ describe("Settings → Coach's groups", () => {
     });
     // c3ce: as shipped (`PROSE_MODELS`), Studio usable in English says it may add advice; Standard promises none.
     expect(answersLine("full", "en", true).key).toBe("settings.coach.answersAdvice");
-    expect(answersLine("standard", "en", true).key).toBe("settings.coach.answersRuleMade");
+    expect(answersLine("standard", "en", true, { standard: [], full: [] }).key).toBe("settings.coach.answersRuleMade");
     expect(answersLine("full", "de", true).key).toBe("settings.coach.answersRuleMade");
     expect(t("settings.coach.answersAdvice")).toMatch(/With Studio ready, it may also give general advice in English/);
     // c3cb (review M3a): with prose switched on, a usable model with no language switched on writes labelled advice in English.
