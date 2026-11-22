@@ -281,6 +281,8 @@
       "reviewDueLeft": "{{step}} est terminé, ceci en reste. Une révision à {{bpm}} BPM.",
       "parked": "{{exercise}} est mis de côté {{days}} jours après trois sessions sans nouveau tempo propre. Il revient à neuf.",
       "parked_one": "{{exercise}} est mis de côté {{days}} jour après trois sessions sans nouveau tempo propre. Il revient à neuf.",
+      "parked_many": "{{exercise}} est mis de côté {{days}} jours après trois sessions sans nouveau tempo propre. Il revient à neuf.",
+      "parked_other": "{{exercise}} est mis de côté {{days}} jours après trois sessions sans nouveau tempo propre. Il revient à neuf.",
       "skippedToday": "{{path}} se repose aujourd'hui : joué il y a {{days}} jours.",
       "skippedTodayToday": "{{path}} se repose : déjà joué aujourd'hui.",
       "skippedTodayYesterday": "{{path}} se repose aujourd'hui : joué hier.",
