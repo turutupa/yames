@@ -239,6 +239,40 @@ a wrong refusal of a musical line is the HIGH failure there: any change runs the
 `progress/c3d2bd.md` are not yours. Gates (RTX): tsc, vitest, build, `ask ask-tools ask-typed
 ask-cards ask-help` in two shards.
 
+## c3ce: general advice per model: on for Studio, never for Standard (the orchestrator's read of the two runs)
+
+c3cd closed the guard (0 rule-breaking answers shown on three fixtures). What gets through was then
+read (`/tmp/coach-orch/s8/prose-4b-shown.md`, `prose-8b-shown.md`; copies in
+`~/scratch/yames-c3cd-results/`): the Standard model (Qwen3 4B) writes advice that is wrong or
+empty too often to show under the coach's name ("Hold the pick so the tip is facing up", "striking
+the string just before the beat"); the Studio model (Qwen3 8B) writes plain, correct advice ("Keep
+the fingers close to the fretboard to reduce movement. … Practice chord changes slowly"). So:
+
+1. `PROSE_ENABLED` becomes a decision per loaded model, in one place (`src/coach/ask/model.ts`):
+   **Studio may, Standard may not**, and a model the table does not name may not (the trained
+   router never writes prose). English only and a GPU backend only, as c3c built it. A table test
+   over every tier, language and backend; the tests' override stays.
+2. The vocabulary grows by: contact, blocking, endurance, equally, highlight, lowest, quality,
+   tensing, width, waist (with written-out inflections, each through `deniedWord`). Stay OFF: key,
+   solo, was, multiple, whole, quantity. Then the three fixtures again (shown violations 0) and the
+   8B's forty questions once more as a queue job on the GPU; every shown answer in full to
+   `/tmp/coach-orch/s8/prose-8b-shown-2.md`.
+3. **Every sentence that speaks about what a model does** (`progress/c3cc.md`'s table and the list
+   under it of strings not reachable while prose was off): true for the model that is loaded. With
+   Standard: as today. With Studio in English on a GPU: the advice strings come back. The wizard's
+   `modelBuys` and the help's `modelSelector` sentence ("Ask still answers from the app's own
+   rules") must be true for both: reword so it says which model adds labelled general advice in
+   English. Fifteen locales (sonnet translators, a second reader per language).
+4. Held to, with a test each: the advice is labelled "General advice"; never during a Take (a
+   generation is cancelled when a Take starts); nothing when the guard refuses (the plain statement
+   stands); a refused answer is never shown in part.
+5. The switch ships as built here (Studio on). **A fresh reader runs their own lines through
+   `prose-try` before the orchestrator merges this**: commit the code before your gates and write
+   the sha to `/tmp/coach-orch/s8/c3ce-code`.
+
+Gates (RTX): tsc, vitest, build, `ask ask-help coach-settings firstrun coach-model` in two shards.
+No Rust (if `coach.rs` must change, stop and report).
+
 ## inst2: the instrument question, the relay's three answers (OWNER-UPDATES 2026-11-21 ~15:45)
 
 Read `progress/inst1.md`, `inst1b.md`, `inst1c.md` and the two reviews
