@@ -384,10 +384,11 @@ describe("the floor, fitted on fixtures/en.json", () => {
     "how do i learn a poem by heart → songs.memorise",
   ];
 
-  it("en-7 (adv8, the fresh test, measured once): 137 of 166 first, the judged fourteen wrong, none refused", () => {
+  it("en-7 (adv8's fresh test, a development set since adv9): 138 of 166 first, the judged fourteen wrong, none refused", () => {
     const seven = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST7);
     expect(seven.held.length).toBe(166);
-    expect(counts(seven, ADVICE_FLOOR).first).toBeGreaterThanOrEqual(137);
+    // adv8 measured 137; adv9's dropped "shake" fold let "my vibrato wobbles unevenly" past the gate.
+    expect(counts(seven, ADVICE_FLOOR).first).toBeGreaterThanOrEqual(138);
     expect(seven.held.filter((p) => !p.good && over(p, ADVICE_FLOOR)).map((p) => `${p.q} → ${p.id}`)).toEqual(EN7_WRONG);
     expect(seven.held.filter((p) => p.refused).map((p) => p.q)).toEqual([]);
   });
@@ -708,13 +709,19 @@ describe("adv9: a shaking hand is not vibrato (review adv8 finding 4), both side
   it("\"shake\" no longer folds onto vibrato", () => {
     expect(adviceTokens("my hands shake when I play", "en")).not.toContain("vibrato");
     expect(adviceTokens("my hands shakes", "en")).not.toContain("vibrato");
+    // Kept only as a phrase: shaking a note or the string is vibrato.
+    expect(adviceTokens("how do I shake a note", "en")).toContain("vibrato");
+    expect(adviceTokens("shaking the long notes", "en")).toContain("vibrato");
+    expect(adviceTokens("a nice shake on long notes", "en")).toContain("vibrato");
   });
   it("\"my hands shake when I play\" never reaches the vibrato entry; the nerves entry may answer it", async () => {
     __setAdviceOfferedForTests(true);
     await loadAdvice("en");
     const index = buildAdviceIndex(FILE, "en");
     for (const q of ["my hands shake when I play", "my hands shake when people watch", "my hand shakes when I play for my friends"]) {
-      expect(rankAdvice(q, index, null).map((h) => h.id), q).not.toContain("technique.vibrato");
+      // Not the best entry, and not over the floor (with no floor every entry sharing "play" ranks).
+      expect(rankAdvice(q, index, null)[0]?.id, q).not.toBe("technique.vibrato");
+      expect(rankAdvice(q, index).map((h) => h.id), q).not.toContain("technique.vibrato");
       expect([null, "mind.nerves"], q).toContain(adviceFor(q, "en")?.id ?? null);
     }
   });

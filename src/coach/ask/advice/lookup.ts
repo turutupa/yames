@@ -97,8 +97,8 @@ export const ADVICE_SYNONYMS: Readonly<Record<string, string>> = {
   // One technique, several words. adv8 (review adv7 finding 2): not "shak" / "shaky", which
   // fold a hand that shakes or a shaky timing onto vibrato; not "tension", which folds string
   // tension (gear) onto a relaxed grip. adv9 (review adv8 finding 4): not "shake" either, which
-  // folded "my hands shake when I play" onto vibrato; "shake a note" keeps its own word, which the
-  // vibrato entry's asks hold.
+  // folded "my hands shake when I play" onto vibrato; only the phrase "shake a note / the string"
+  // folds (`SHAKE_A_NOTE`, below).
   wobble: "vibrato",
   wobbl: "vibrato",
   wobbly: "vibrato",
@@ -126,9 +126,13 @@ export const ADVICE_SYNONYMS: Readonly<Record<string, string>> = {
 /** Whether the lookup folds `ADVICE_SYNONYMS` (adv7's measured choice; the report's grid compares both). */
 export const ADVICE_FOLD = true;
 
+const SHAKE_A_NOTE = /\bshak(e|es|ing) ((on|to|into|in) )?((a|the|my|each|every|that|this) )?(\w+ )?(note|string)s?\b/gi;
+
 /** The lookup's terms: `search.ts`'s `tokenize`, then, in English, `ADVICE_SYNONYMS`. */
 export function adviceTokens(text: string, lng: string, asDocument = false, fold = ADVICE_FOLD): string[] {
-  const tokens = tokenize(text, lng, asDocument);
+  // adv9 (review adv8 finding 4): "shake" is vibrato only as "shake a note / the string", folded as a
+  // phrase before the words are split, so a hand that shakes keeps its own word (the nerves entry's).
+  const tokens = tokenize(fold && lng === "en" ? text.replace(SHAKE_A_NOTE, "vibrato") : text, lng, asDocument);
   return fold && lng === "en" ? tokens.map((t) => ADVICE_SYNONYMS[t] ?? t) : tokens;
 }
 
