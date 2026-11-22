@@ -37,6 +37,8 @@ suite). It prints the names and returns at once; wait with `job wait <name> --ti
 | `rtx-gate.ps1` | RTX Windows | `check`, `tsc`, `vitest` (6 workers), `build`, `paths-check`, `layout <specs / --shard i/n>` (2 workers), `rust-lib`; checks the sha out itself when HEAD moved; log `C:\yt-coach\logs\gates\<step>-<sha8>.log`; last line PASS/FAIL + minutes |
 | `rtx-setup.ps1` | RTX Windows | rtx3's steps: `look`, `owner-look` (read-only), `clone`, `eol`, `owner-undo`, `npm-install`, `pw-install`, `versions`, `procs`, `procs-stop` |
 | `look.sh` | RTX WSL | rtx1's first read-only look (argument of `bash -c`) |
+| `installer-rtx.sh` | DGX | the Windows ARM64 installer of a branch (section "The Windows installer") |
+| `rtx-installer.sh` / `.ps1` | RTX WSL / Windows | its `look`, `prep` and `build` steps |
 
 ## The lines by hand
 
@@ -105,6 +107,43 @@ bash plans/coach/tools/rtx/probe-rtx.sh build <sha8> && bash plans/coach/tools/r
 #   five runs: baseline --no-llm; hear (+ --hear-take); hear-song (+ --song-loop --song-take); jam (--jam-swap --jam-move --jam-take); song (--song-loop --song-take)
 #   a second pass: `runs <sha8> p2`; one run: `one <sha8> <pass> <label> <flags...>`; PREFIX=coach-<leg> names the jobs
 ```
+
+## The Windows installer (leg win1)
+
+The owner tests from a Windows ARM64 installer in `C:\Users\delgado\Desktop\yames-test\` (OWNER-UPDATES
+2026-11-21 ~20:55). One line on the DGX, from the main checkout:
+
+```sh
+bash plans/coach/tools/rtx/installer-rtx.sh coach            # returns at once: tools, prep, build submitted
+job wait coach-inst-<sha8>-build --timeout 9m                # 124 = still running (or queued for memory)
+bash plans/coach/tools/rtx/installer-rtx.sh --summary <sha8> # PASS installer <sha> <file> <bytes> <SHA-256> (<min> min)
+bash plans/coach/tools/rtx/installer-rtx.sh --look <branch> [sha]   # read-only: gate clone HEAD / status, does <sha> resolve
+```
+
+**It never writes the gate clone `C:\yt-coach\repo`** (not its HEAD, tree, refs or index; reads use
+`git --no-optional-locks`, and its HEAD is printed before and after each prep and build). All jobs take only the
+lock `coach-rtx-build`, in submission order:
+
+| Job | What |
+|---|---|
+| `coach-inst-<sha8>-tools` | a plain `scp.exe -B` (cwd `C:\yt-coach`) of rtx-installer.sh/.ps1, written by `git show <sha>:` on the DGX, into `C:\yt-coach\build-tools\` (never while a build runs: same lock) |
+| `coach-inst-<sha8>-prep` | `rtx-installer.sh prep`: scp of the bundle to `C:\yt-coach\bundles\build.bundle`, `git fetch` into the build clone `C:\yt-coach\build-repo`, `checkout --detach` there; `node_modules` robocopied from the gate clone only when missing or when `package.json` changed |
+| `coach-inst-<sha8>-build` | `C:\yt-coach\build-tools\rtx-installer.sh build`: `scripts\build-windows-arm64.ps1` of the build clone, `-TargetDir C:\yt-coach\tgt-inst -SkipNpmInstall -Priority BelowNormal`, the Vulkan SDK `yames-tools\VulkanSDK-1.4.313.0`, hidden; the installer `Yames_<version>_arm64-setup_<shortsha>.exe` is copied into the drop folder; the folder is listed before and after |
+
+- **The build clone is not the gate clone.** `C:\yt-coach\build-repo` is a `git clone --no-hardlinks` of
+  `C:\yt-coach\repo` (LF, longpaths, origin removed, made once), fed from the installer's own bundle. Nothing
+  here takes `coach-rtx`; gates and the build are serialised by memory only (the build asks 10G of ~13).
+- A prep refuses while a build runs (`C:\yt-coach\build-tools\BUILDING` names a live PID) and a build refuses
+  if the build clone is not at its sha or has tracked changes.
+- Until 22:00 on 2026-11-21 the flow synced the gate clone; that moved it between another leg's gates and
+  five refused. Do not bring that back (progress/win1.md). The same evening showed that `rtx-gate.ps1` cannot
+  check out a sha itself when HEAD has moved: its `cmd /c "git rev-parse ... "$Sha^{commit}""` returns empty
+  (PowerShell 5.1 drops the quotes, cmd eats `^`); call `& git.exe` directly instead.
+- Never started, no window, no Windows setting changed, `C:\Users\delgado\src\yames` never read. Outside
+  `C:\yt-coach\` it adds only the installer file. Shared caches it may use like the gates do: `~\.cargo`
+  (crates), `%LOCALAPPDATA%\tauri` (Tauri's NSIS tools).
+- Logs: `C:\yt-coach\logs\installer\{prep,build,look}-<sha8>-<HHmmss>.log`. On FAIL the job prints the first error
+  with its context, never the whole log. Progress and timings: `plans/coach/progress/win1.md`.
 
 ## Known limits (2026-11-21, rtx3)
 
