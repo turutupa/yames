@@ -303,12 +303,22 @@ test.describe("a click on the tab goes where it was clicked", () => {
  */
 test.describe("a click while the song is playing", () => {
   /** Every frame for `ms`: where the line is, and where the page is. */
-  async function watch(page: import("@playwright/test").Page, ms: number) {
+  async function watch(page: import("@playwright/test").Page, ms: number, afterPressMs = 0) {
     return page.evaluate(
-      (span: number) =>
-        new Promise<{ x: number; docY: number; scrollTop: number; at: number }[]>((resolve) => {
-          const out: { x: number; docY: number; scrollTop: number; at: number }[] = [];
+      ({ span, afterPress }: { span: number; afterPress: number }) =>
+        new Promise<{ x: number; docY: number; scrollTop: number; at: number; tick: number; bar: number }[]>((resolve) => {
+          const out: { x: number; docY: number; scrollTop: number; at: number; tick: number; bar: number }[] = [];
           const opened = performance.now();
+          const w = window as unknown as { __w36Opened?: number; __w36PressAt?: number };
+          w.__w36Opened = opened;
+          // With `afterPress`, the window also runs on until that long after the
+          // press reached the overlay (or four spans, if it never does): under
+          // load Playwright's press can land after a fixed window has closed.
+          const enough = (now: number) =>
+            now - opened >= span &&
+            (afterPress <= 0 ||
+              (w.__w36PressAt !== undefined && now - w.__w36PressAt >= afterPress) ||
+              now - opened >= span * 4);
           const sample = () => {
             const cursor = document.querySelector(".songs-tab-host .at-cursor-beat");
             const viewport = document.querySelector(".songs-tab-viewport") as HTMLElement | null;
@@ -316,6 +326,12 @@ test.describe("a click while the song is playing", () => {
             if (cursor && viewport && host) {
               const c = cursor.getBoundingClientRect();
               const h = host.getBoundingClientRect();
+              // What the stage told alphaTab to draw, and the bar it is in: the
+              // song's position as the app has it, beside where it was drawn.
+              const api = (window as unknown as { __SONGS_TAB_API__?: any }).__SONGS_TAB_API__;
+              const tick = Number(api?.tickPosition ?? -1);
+              const printed = (window as unknown as { __w36PrintedBar?: (t: number) => number }).__w36PrintedBar;
+              const bar = printed ? printed(tick) : -1;
               out.push({
                 // In the ENGRAVING's own coordinates, so a sample means the
                 // same thing however the page has been scrolled.
@@ -323,14 +339,16 @@ test.describe("a click while the song is playing", () => {
                 docY: c.top - h.top,
                 scrollTop: viewport.scrollTop,
                 at: performance.now() - opened,
+                tick,
+                bar,
               });
             }
-            if (performance.now() - opened < span) requestAnimationFrame(sample);
+            if (!enough(performance.now())) requestAnimationFrame(sample);
             else resolve(out);
           };
           requestAnimationFrame(sample);
         }),
-      ms,
+      { span: ms, afterPress: afterPressMs },
     );
   }
 
@@ -360,6 +378,14 @@ test.describe("a click while the song is playing", () => {
         if (v.y <= lineY + 8) continue;
         if (v.y < viewport.scrollTop) continue;
         if (v.y + v.h > viewport.scrollTop + viewport.clientHeight) break;
+        // Not a bar the music itself leaves backwards within the window: the
+        // window is the rest of the clicked bar and the whole of the next, and a
+        // repeat closing on either sends the line back to the repeat's first bar
+        // on purpose. On the RTX's layout the clicked bar was the fixture's
+        // repeat close (`\rc 2`), and the line went back to its `\ro` 1.3 s on:
+        // the song doing what it says, not the click walked back.
+        const mbs: { isRepeatEnd?: boolean }[] = api?.score?.masterBars ?? [];
+        if (mbs[i]?.isRepeatEnd || mbs[i + 1]?.isRepeatEnd) continue;
         best = { index: i, x: v.x, y: v.y, w: v.w, h: v.h };
       }
       if (!best) return null;
@@ -375,7 +401,31 @@ test.describe("a click while the song is playing", () => {
           break;
         }
       }
-      return { ...best, nextRowY, lineY, scrollTop: viewport.scrollTop, clientHeight: viewport.clientHeight };
+      // Where the song was when the bar was chosen, for the failure message.
+      const lineX = cursor.getBoundingClientRect().left - host.getBoundingClientRect().left;
+      const lineTick = Number(api?.tickPosition ?? -1);
+      const masters: { start: number }[] = api?.score?.masterBars ?? [];
+      const printed = (window as unknown as { __w36PrintedBar?: (t: number) => number }).__w36PrintedBar;
+      const lineBar = printed ? printed(lineTick) : -1;
+      // The bars of the clicked row, with their x, and the row's ticks.
+      const row: string[] = [];
+      for (let i = Math.max(0, best.index - 12); i < best.index + 12; i++) {
+        const b = lookup.findMasterBarByIndex(i);
+        if (b && Math.abs(b.visualBounds.y - best.y) < 2) row.push(`${String(i)}@${String(Math.round(b.visualBounds.x))}`);
+      }
+      return {
+        ...best,
+        nextRowY,
+        lineY,
+        lineX,
+        lineTick,
+        lineBar,
+        totalBars: masters.length,
+        barStart: masters[best.index]?.start ?? -1,
+        row: row.join(" "),
+        scrollTop: viewport.scrollTop,
+        clientHeight: viewport.clientHeight,
+      };
     });
   }
 
@@ -386,8 +436,56 @@ test.describe("a click while the song is playing", () => {
       await expect(page.locator(".transport-play.playing")).toHaveCount(1);
       await expect(page.locator(".songs-tab-host .at-cursor-beat")).toHaveCount(1);
 
+      // Every song command the page sends from here on, with when it went:
+      // what the engine was told after the click (a seek, a rebuild, a range).
+      await page.evaluate(() => {
+        const w = window as unknown as {
+          __TAURI_INTERNALS__?: { invoke: (cmd: string, args?: unknown, o?: unknown) => Promise<unknown> };
+          __w36Sent?: string[];
+        };
+        // A played tick to its PRINTED bar, the repeat unrolled: the song's
+        // ticks count the repeated bars twice, alphaTab's bar list once.
+        (w as unknown as { __w36PrintedBar?: (t: number) => number }).__w36PrintedBar = (tick: number) => {
+          const api = (window as unknown as { __SONGS_TAB_API__?: any }).__SONGS_TAB_API__;
+          const mbs: { start: number; isRepeatStart: boolean; repeatCount: number }[] = api?.score?.masterBars ?? [];
+          const done = new Map<number, number>();
+          let i = 0;
+          let open = 0;
+          let at = 0;
+          for (let steps = 0; i < mbs.length && steps < 5000; steps++) {
+            if (mbs[i].isRepeatStart) open = i;
+            const len = i + 1 < mbs.length ? mbs[i + 1].start - mbs[i].start : i > 0 ? mbs[i].start - mbs[i - 1].start : 3840;
+            if (tick < at + len) return i;
+            at += len;
+            const d = done.get(i) ?? 0;
+            if (mbs[i].repeatCount > 0 && d < mbs[i].repeatCount - 1) {
+              done.set(i, d + 1);
+              i = open;
+            } else i += 1;
+          }
+          return -1;
+        };
+        const internals = w.__TAURI_INTERNALS__;
+        if (!internals || w.__w36Sent) return;
+        w.__w36Sent = [];
+        const inner = internals.invoke.bind(internals);
+        internals.invoke = (cmd, args, o) => {
+          if (/song|schedule/.test(cmd)) {
+            const a = (args ?? {}) as Record<string, unknown>;
+            let keep = ["tick", "range", "loops", "startTick", "countInBars", "tempoPercent"]
+              .filter((k) => k in a)
+              .map((k) => `${k}=${JSON.stringify(a[k])}`)
+              .join(" ");
+            const t = a.transport as Record<string, unknown> | undefined;
+            if (t) keep += ` transport.range=${JSON.stringify(t.range)} loops=${String(t.loops)} startTick=${String(t.startTick)}`;
+            w.__w36Sent!.push(`${String(Math.round(performance.now()))} ${cmd} ${keep}`);
+          }
+          return inner(cmd, args, o);
+        };
+      });
       const box = await belowTheLine(page);
       expect(box, `no bar below the line and on screen at zoom ${String(zoom)}`).not.toBeNull();
+      const clickedAt = await page.evaluate(() => Math.round(performance.now()));
 
       // Clicked through the overlay's own box, so the point is in the
       // engraving's coordinates whatever the page has scrolled to by the
@@ -403,10 +501,69 @@ test.describe("a click while the song is playing", () => {
       const frames = await watch(page, 2600);
       expect(frames.length, "no frames were sampled").toBeGreaterThan(20);
 
-      // The first few frames may still carry alphaTab's previous transform —
-      // it defers a position change by two animation frames — and after that
-      // the line is at the clicked bar or past it, and never above it again.
-      const settled = frames.filter((f) => f.at > 120);
+      // Two clocks, and the check keeps them apart (seek1, 2026-11-22).
+      //
+      // `tick` is what the stage told alphaTab: the app's own position. It is at
+      // the clicked bar from the first frame after the click and must never go
+      // back above it. That is the check for a stale engine report drawn after
+      // the seek.
+      //
+      // `docY` is where alphaTab has DRAWN the line, and alphaTab draws a write
+      // two animation frames later (`beginInvoke` is a `requestAnimationFrame`,
+      // twice). The window used to open 120 ms after sampling began, on the
+      // assumption that two frames fit inside it. Under load they did not: the
+      // failing runs had their first frames 240 to 460 ms apart, so the line
+      // was still at the old place (as it had been before the click) on a frame
+      // counted as "settled", while `tick` on that same frame was already in the
+      // clicked bar. The app had not drawn the old place after the new one.
+      // So the window opens on what the app reports, in frames, not in ms:
+      // first the frame whose written tick is in the clicked bar, then the
+      // first frame drawn there, at most three frames later (alphaTab's two,
+      // plus one for the order of the callbacks within a frame). From then on
+      // it is never above the clicked bar again.
+      const sent = await page.evaluate(() => (window as unknown as { __w36Sent?: string[] }).__w36Sent ?? []);
+      const tickIdx = frames.findIndex((f) => f.bar >= box!.index);
+      const drawnIdx = frames.findIndex((f, i) => i >= Math.max(0, tickIdx) && f.docY >= box!.y - 2);
+      const sentAfter = sent.filter((s) => Number(s.split(" ")[0]) >= clickedAt - 50);
+      const seekTarget = Number(/seek_song tick=(\d+)/.exec(sentAfter.join(" "))?.[1] ?? -1);
+      // What the old 120 ms window would have counted, and where those frames
+      // were, so a run says which of the two clocks was behind.
+      const oldBad = frames.filter((f) => f.at > 120 && f.docY < box!.y - 2);
+      if (oldBad.length) {
+        // eslint-disable-next-line no-console
+        console.log(
+          `[seek1-sample] zoom ${String(zoom)}: seek target tick ${String(seekTarget)}, bar index ${String(box!.index)} at y=${String(Math.round(box!.y))}; ` +
+            `first written-tick frame #${String(tickIdx)}, first drawn frame #${String(drawnIdx)}` +
+            (drawnIdx >= 0 ? ` at ${String(Math.round(frames[drawnIdx].at))} ms` : "") +
+            `; old-window bad frames: ${oldBad
+              .map((f) => {
+                const i = frames.indexOf(f);
+                return `#${String(i)} ${String(Math.round(f.at))}ms tick ${String(f.tick)} bar ${String(f.bar)} y=${String(Math.round(f.docY))} ${
+                  drawnIdx >= 0 && i < drawnIdx ? "BEFORE-first-drawn" : "AFTER-first-drawn"
+                }`;
+              })
+              .join(" ; ")}; frame gaps ms: ${frames
+              .slice(0, 5)
+              .map((f) => String(Math.round(f.at)))
+              .join(",")}`,
+        );
+      }
+      expect(tickIdx, `the stage never wrote a tick in the clicked bar (seek target ${String(seekTarget)})`).toBeGreaterThanOrEqual(0);
+      expect(tickIdx, "the click's tick reached the stage only after several frames").toBeLessThanOrEqual(3);
+      const tickBack = frames.slice(tickIdx).filter((f) => f.bar >= 0 && f.bar < box!.index);
+      expect(
+        tickBack.length,
+        `the stage's own tick went back above the clicked bar on ${String(tickBack.length)} frames: ${tickBack
+          .slice(0, 3)
+          .map((f) => `#${String(frames.indexOf(f))} ${String(Math.round(f.at))}ms tick ${String(f.tick)} bar ${String(f.bar)}`)
+          .join(" ; ")} (seek target ${String(seekTarget)})`,
+      ).toBe(0);
+      expect(drawnIdx, "the line was never drawn at the clicked bar").toBeGreaterThanOrEqual(0);
+      expect(
+        drawnIdx - tickIdx,
+        `the line was drawn at the clicked bar ${String(drawnIdx - tickIdx)} frames after the stage was told; alphaTab takes two`,
+      ).toBeLessThanOrEqual(3);
+      const settled = frames.slice(drawnIdx);
       expect(settled.length, "nothing was sampled after the click settled").toBeGreaterThan(10);
       // eslint-disable-next-line no-console
       console.log(
@@ -421,12 +578,32 @@ test.describe("a click while the song is playing", () => {
         )} over ${String(settled.length)} frames`,
       );
 
+      // What decides a failure, printed with it: where the song was, what was
+      // clicked, what the page told the engine afterwards, and the song's own
+      // position (the tick the stage drew, and its bar) on the frames that failed.
+      const fr = (f: (typeof frames)[number]) =>
+        `#${String(frames.indexOf(f))} ${String(Math.round(f.at))}ms tick ${String(f.tick)} bar ${String(f.bar)} x=${String(Math.round(f.x))} y=${String(Math.round(f.docY))}`;
+      const why = (bad: typeof frames) => {
+        const i = bad.length ? frames.indexOf(bad[0]) : -1;
+        return [
+          `before the click: bar ${String(box!.lineBar)} tick ${String(box!.lineTick)} at x=${String(Math.round(box!.lineX))} y=${String(Math.round(box!.lineY))}`,
+          `clicked bar index ${String(box!.index)} of ${String(box!.totalBars)} (starts at tick ${String(box!.barStart)}), its row: ${box!.row}`,
+          `sent after ${String(clickedAt)}: ${sent.filter((s) => Number(s.split(" ")[0]) >= clickedAt - 50).join(" | ") || "nothing"}`,
+          `first frame: ${frames.length ? fr(frames[0]) : "-"}`,
+          `last good frame: ${i > 0 ? fr(frames[i - 1]) : "-"}`,
+          `first bad frames: ${bad.slice(0, 3).map(fr).join(" ; ") || "-"}`,
+          `last frame: ${fr(frames[frames.length - 1])}`,
+        ].join("\n");
+      };
+      // eslint-disable-next-line no-console
+      console.log(`[w36-why] zoom ${String(zoom)}\n${why([])}`);
+
       const above = settled.filter((f) => f.docY < box!.y - 2);
       expect(
         above.length,
         `the line was above the clicked bar on ${String(above.length)} of ${String(
           settled.length,
-        )} frames — it went back to where the song was`,
+        )} frames — it went back to where the song was\n${above.length ? why(above) : ""}`,
       ).toBe(0);
 
       // On the clicked bar's own row it is never left of the bar either.
@@ -439,7 +616,7 @@ test.describe("a click while the song is playing", () => {
           Math.round(box!.y),
         )}…${String(Math.round(box!.nextRowY))}) on ${String(before.length)} frames of its own row, the first at ${
           before.length ? `x=${String(Math.round(before[0].x))} y=${String(Math.round(before[0].docY))}, ${String(Math.round(before[0].at))} ms` : "-"
-        }`,
+        }\n${before.length ? why(before) : ""}`,
       ).toBe(0);
 
       // And the page never lost it: the line is on the screen on every frame.
@@ -473,14 +650,38 @@ test.describe("a click while the song is playing", () => {
         viewport.scrollTop = Math.max(0, y - 200);
       }, box.y);
 
+      // When the press reached the overlay, on the page's own clock.
+      await page.evaluate(() => {
+        const w = window as unknown as { __w36PressAt?: number };
+        w.__w36PressAt = undefined;
+        document.querySelector(".songs-tab-overlay")!.addEventListener(
+          "pointerdown",
+          () => {
+            w.__w36PressAt = performance.now();
+          },
+          { once: true, capture: true },
+        );
+      });
       // Sampling starts BEFORE the press, so the old position is in the
-      // series and "it moved once" is a thing that can be said about it.
-      const watching = watch(page, 1200);
+      // series and "it moved once" is a thing that can be said about it. It
+      // runs at least 1.2 s, and on until 1 s after the press landed: a fixed
+      // 1.2 s from the start closed, under load, before the press had (seek1).
+      const watching = watch(page, 1200, 1000);
       await page.locator(".songs-tab-overlay").click({
         position: { x: box.x + box.w / 2, y: box.y + box.h / 2 },
       });
       const frames = await watching;
       expect(frames.length, "no frames were sampled").toBeGreaterThan(20);
+      const pressedAt = await page.evaluate(() => {
+        const w = window as unknown as { __w36Opened?: number; __w36PressAt?: number };
+        return w.__w36PressAt !== undefined && w.__w36Opened !== undefined ? w.__w36PressAt - w.__w36Opened : -1;
+      });
+      // eslint-disable-next-line no-console
+      console.log(
+        `[seek1-stopped] zoom ${String(zoom)}: the press landed ${String(Math.round(pressedAt))} ms into the window, ${String(
+          frames.length,
+        )} frames over ${String(Math.round(frames[frames.length - 1].at))} ms`,
+      );
 
       const key = (f: { x: number; docY: number }) =>
         `${String(Math.round(f.x))},${String(Math.round(f.docY))}`;
