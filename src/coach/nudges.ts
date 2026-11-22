@@ -60,7 +60,7 @@ export const REST_WEEKDAY_ALONE_DAYS = 6;
  * or on a day that is not ahead, the weekday with its date ("Monday 30
  * November"), where the weekday alone would name the wrong week. Never
  * "today" or "tomorrow": the sentences in fifteen languages put the day after
- * a preposition and an article ("hasta el …", "jusqu'au …") that a relative
+ * a preposition and an article ("hasta el …", "fino a …") that a relative
  * word does not take; and while a rest lasts its day is never today (it ends
  * at a midnight still ahead). `Intl` writes the names, in the player's language.
  */
