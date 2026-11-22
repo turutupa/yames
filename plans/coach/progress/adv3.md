@@ -18,9 +18,24 @@ logs in `/tmp/coach-adv3/`. Brief: `plans/tasks/coach/NEXT-LEGS-s10.md` "adv3".
 
 ## The length bound
 
-Words for the languages that space words (90, against English's 60: one and a half times);
-Vietnamese spaces every syllable (130); characters, letters only, for ja (240), ko (200), zh-CN and
-zh-TW (180). Measured maxima per locale below.
+Words for the languages that space words (90, against English's 60: one and a half times; longest
+measured fr 66); Vietnamese spaces every syllable (100; longest 63); characters, letters only, for
+ja (180; longest 137), ko (160; 124), zh-CN and zh-TW (120; 83 and 88). First set looser (vi 130,
+ja 240, ko 200, zh 180) and tightened to about a third over the measured maxima once all fourteen
+were in. Asks: 2 to 12 per entry in the test (English keeps 2 to 6); every locale has at least six.
+
+## Final asks per locale (all 76 entries, min-max per entry, total)
+
+de 8-11 (724), es 7-10 (650), fr 8-10 (647), it 7-9 (633), ja 8-9 (611), ko 7-10 (640),
+zh-CN 9-10 (685), zh-TW 8-9 (650), nl 8-10 (730), pl 8-10 (694), pt-BR 8-10 (704), ru 8-10 (688),
+tr 6-8 (517), vi 6-7 (476). All fourteen have the long lists. Four asks the extenders wrote that
+matched a held-out question word for word were dropped by adv3 (es two, fr one, ko one); the
+fixtures were left as written. A scan for pain, tuning, set-up and gear words in every locale's asks
+(`/tmp/coach-adv3/scan.mjs`) found only false positives (zh 换弦 is string crossing in
+picking.economy; pl "skupić", ru "больше", vi "đầu").
+
+Leak note: a fixtures writer whose question matched an ask exactly was told so by the check and
+reworded it; it saw that one question was an ask, nothing else of the locale's asks.
 
 ## Per locale
 
@@ -38,8 +53,8 @@ zh-TW (180). Measured maxima per locale below.
 | pl | done (ty) | 41 / 41; asks 337 → 694 | 35 / 23 | 52 words |
 | pt-BR | done (você) | 25 / 25; asks ~265 → 704 | 37 / 22 | 63 words |
 | ru | done (вы) | 33 / 33; asks ~348 → 688 | 37 / 22 | 53 words |
-| tr | | | | |
-| vi | | | | |
+| tr | done (sen; 6-8 asks) | 40 / 40 | 39 / 22 | 49 words |
+| vi | done (bạn; 6-7 asks) | 16 / 16 | 34 / 22 | 63 words |
 
 ## Terms decided
 
@@ -70,6 +85,12 @@ zh-TW (180). Measured maxima per locale below.
   take = "take" (help.json's word for Jam and Músicas), sweep picking kept in English.
 - ru: Drill = Темповая тренировка, Songs = Песни, Today = Сегодня, take = дубль, count-in = отсчёт;
   off-beat said "на «и»" (not "слабая доля"); push = предвосхищение.
+- tr: Drill = Tempo Antrenmanı, Songs = Şarkılar, Today = Bugün, take = "take" (the locale's word for
+  Jam and Şarkılar recordings), count-in = sayım; playing = çalma (never "çalış", which reads as
+  work/study); triplets "Bir-iki-üç, iki-iki-üç".
+- vi: Drill = Luyện tempo, Songs = Bài hát, Today = Màn Hôm nay, Session = buổi tập, bend = "bend"
+  (the locale's word; "luyến" dropped), slide = slide/trượt, alternate picking = gảy luân phiên,
+  pentatonic = ngũ cung; triplets "một-hai-ba, hai-hai-ba".
 
 ## The longer asks (orchestrator, mid-leg)
 

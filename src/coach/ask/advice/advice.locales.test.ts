@@ -28,17 +28,19 @@ const BY_CHARACTER = new Set<string>(["ja", "ko", "zh-CN", "zh-TW"]);
 
 /**
  * The length bound per locale, scaled from English's sixty words with headroom.
- * Words for the languages that space their words; Vietnamese spaces every
- * syllable, so its count runs well over English's for the same sentence.
- * Characters (letters only, no punctuation or spaces) for Japanese, Korean
- * and Chinese. Each is set over the longest faithful translation measured
- * when the files were written (adv3's progress file has the numbers), so a
- * bound is a ceiling against padding, not a squeeze on a faithful sentence.
+ * Words for the languages that space their words: ninety, one and a half
+ * times English's sixty (the longest measured, French, is sixty-six).
+ * Vietnamese spaces every syllable, so its count runs over English's for the
+ * same sentence: a hundred (longest measured sixty-three). Characters
+ * (letters only, no punctuation or spaces) for Japanese, Korean and Chinese,
+ * about a third over the longest measured (ja 137, ko 124, zh-CN 83, zh-TW
+ * 88; adv3's progress file has them all). A bound is a ceiling against
+ * padding, not a squeeze on a faithful sentence.
  */
 const BOUND: Record<string, number> = {
   de: 90, es: 90, fr: 90, it: 90, nl: 90, pl: 90, "pt-BR": 90, ru: 90, tr: 90,
-  vi: 130,
-  ja: 240, ko: 200, "zh-CN": 180, "zh-TW": 180,
+  vi: 100,
+  ja: 180, ko: 160, "zh-CN": 120, "zh-TW": 120,
 };
 
 const length = (lng: string, text: string): number =>
