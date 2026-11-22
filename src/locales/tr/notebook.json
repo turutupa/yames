@@ -116,7 +116,10 @@
         "guitar": "Gitar",
         "bass": "Bas gitar",
         "savedGuitar": "Kaydedildi: gitar. Araçlar daha önce olduğu gibi hâlâ elektro gitarı dinliyor; hatırlatıcın ve koç artık gitarı adıyla anıyor.",
-        "savedBass": "Kaydedildi: bas gitar. Araçlar bas gitarı dinliyor; koç, hatırlatıcın, Jam’deki teller ve grup ile oturum demoları buna uyuyor. Yollar gitar için yazılmış olarak kalıyor, Bugün ve Yollar bunu belirtiyor."
+        "savedBass": "Kaydedildi: bas gitar. Araçlar bas gitarı dinliyor; koç, hatırlatıcın, Jam’deki teller ve grup ile oturum demoları buna uyuyor. Yollar gitar için yazılmış olarak kalıyor, Bugün ve Yollar bunu belirtiyor.",
+        "notNow": "Şimdi değil",
+        "notNowHidden": "Bugün'de yedi gün sorulmaz, sonra bir kez daha sorulur. Ayarlar → Pratik Koçu → Çalışma hatırlatıcısı da bunu sorar.",
+        "notNowForGood": "Bugün'de bir daha sorulmaz. Ayarlar → Pratik Koçu → Çalışma hatırlatıcısı hâlâ sorar."
       }
     }
   }
