@@ -76,7 +76,9 @@
       "notOnThisDevice": "not on this device",
       "downloading": "downloading {{percent}}",
       "downloadingNoPercent": "downloading",
-      "checking": "checking the download"
+      "checking": "checking the download",
+      "warming": "warming up",
+      "unloading": "unloading"
     },
     "state": {
       "ready": "Loaded and ready",
@@ -91,7 +93,16 @@
       "noRoom": "Not downloaded. Needs {{need}}, {{free}} free",
       "downloading": "Downloading",
       "checking": "Checking the download",
-      "lowMemory": "This computer has less memory than this model wants; it may be slow or fail to load"
+      "lowMemory": "This computer has less memory than this model wants; it may be slow or fail to load",
+      "warming": "Warming up. Ask uses it once this is done, never during a Take",
+      "unloading": "Unloading…"
+    },
+    "router": {
+      "name": "Ask helper",
+      "what": "Only helps Ask understand what you type. It writes nothing: tips and notes stay rule-made.",
+      "langs": "Understands requests in {{langs}}.",
+      "langsNotHere": "Understands requests in {{langs}} only, not in the language this app is set to, so it is not offered here.",
+      "langsNotHereChosen": "Understands requests in {{langs}} only. In the language this app is set to, Ask works from its own rules."
     },
     "why": {
       "phone": "Not on this device",

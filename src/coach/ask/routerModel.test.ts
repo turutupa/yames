@@ -103,17 +103,41 @@ describe("the catalogue version", () => {
 });
 
 describe("the router's switch and Ask's gates", () => {
-  it("ships empty: dark", () => {
-    expect(ROUTER_LANGS).toEqual([]);
-    expect(routerLangOn("en")).toBe(false);
+  it("is the four measured languages, and zh-TW is not one of them", () => {
+    expect(ROUTER_LANGS).toEqual(["en", "de", "fr", "zh-CN"]);
+    for (const on of ["en", "en-GB", "de", "de-AT", "fr", "fr-CA", "zh-CN"]) expect(routerLangOn(on), on).toBe(true);
+    for (const off of ["zh-TW", "zh", "es", "it", "ja", "ko", "nl", "pl", "pt-BR", "ru", "tr", "vi"]) expect(routerLangOn(off), off).toBe(false);
     expect(routerLangOn("de", ["de"])).toBe(true);
     expect(routerLangOn("pt-BR", ["pt"])).toBe(true);
+    expect(routerLangOn("en", [])).toBe(false);
+  });
+
+  it("with no router resident, the router's languages change nothing in any language", () => {
+    const LOCALES = ["en", "de", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt-BR", "ru", "tr", "vi", "zh-CN", "zh-TW"];
+    const none = { modelResident: false, backend: "vulkan", modelRole: null, routerCatalogue: null } as Caps;
+    for (const lang of LOCALES) {
+      for (const tier of ["off", "standard", "full"] as const) {
+        // Nothing resident: no model turn, whatever the switches say.
+        expect(asksUseModel(none, tier, lang, false, { routerLangs: ROUTER_LANGS, langs: { standard: [lang], full: [lang] }, medianMs: 100 })).toBe(false);
+        // A stock model resident: exactly what it was with the router's list empty.
+        const stock = tier === "off" ? OPTIONS.standard.caps : OPTIONS[tier].caps;
+        for (const langs of [{ standard: [], full: [] }, { standard: [lang], full: [lang] }]) {
+          const filled = asksUseModel(stock, tier, lang, false, { routerLangs: ROUTER_LANGS, langs, medianMs: 100 });
+          const empty = asksUseModel(stock, tier, lang, false, { routerLangs: [], langs, medianMs: 100 });
+          expect(filled, `${tier} ${lang}`).toBe(empty);
+        }
+      }
+    }
   });
 
   it("asksUseModel: the router only from ROUTER_LANGS, only for this app's catalogue", () => {
     const { caps, tier } = OPTIONS.router;
-    // Dark as shipped, whatever MODEL_LANGS says.
-    expect(asksUseModel(caps, tier, "en", false, { langs: { standard: ["en"], full: ["en"] }, medianMs: 100 })).toBe(false);
+    // An empty switch is dark, whatever MODEL_LANGS says.
+    expect(asksUseModel(caps, tier, "en", false, { langs: { standard: ["en"], full: ["en"] }, routerLangs: [], medianMs: 100 })).toBe(false);
+    // As shipped on this branch: the four languages, and not zh-TW or Spanish.
+    expect(asksUseModel(caps, tier, "zh-CN", false, { medianMs: 100 })).toBe(true);
+    expect(asksUseModel(caps, tier, "zh-TW", false, { medianMs: 100 })).toBe(false);
+    expect(asksUseModel(caps, tier, "es", false, { medianMs: 100 })).toBe(false);
     // On in the router's own switch.
     expect(asksUseModel(caps, tier, "en", false, { routerLangs: ["en"], medianMs: 100 })).toBe(true);
     // Whatever the player's stored tier, Off included: the router is what is resident.
