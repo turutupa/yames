@@ -294,6 +294,16 @@ let unloadingTier: LoadTier | null = null;
 let removingRouter = false;
 let download: CoachModelDownload | null = null;
 let routerDownload: CoachRouterDownload | null = null;
+/**
+ * The router's download events, numbered by Rust in start order like every
+ * download's (review c3d3g L1): the highest router number seen, and the
+ * oldest still listened to. A press of Download moves the floor above every
+ * router number seen, and then to the number Rust returns, so a stopped
+ * transfer's late word (after a webview reload, say) cannot put a newer
+ * transfer's row back to "paused".
+ */
+let routerGenSeen = 0;
+let routerGenFloor = 0;
 type DownloadPort = {
   start: (tier: ModelTier) => void;
   pause: () => void;
@@ -626,6 +636,18 @@ export function coachRouterDownloadRunning(): boolean {
 }
 
 /**
+ * False for a router download event older than the transfer this app last
+ * started (it is dropped); notes its number otherwise. Events without a
+ * number (an older backend) are taken, as the stock tiers' are.
+ */
+export function routerDownloadEventCurrent(generation: number | undefined): boolean {
+  if (typeof generation !== "number") return true;
+  if (generation < routerGenFloor) return false;
+  routerGenSeen = Math.max(routerGenSeen, generation);
+  return true;
+}
+
+/**
  * The router row's Download (or Resume) press. Refused, returning false,
  * when its row offers none (not offered, on disk, a download of any model
  * running, no room, a build that cannot run it).
@@ -644,7 +666,14 @@ export function startCoachRouterDownload(): boolean {
     code: null,
   };
   emit();
-  void startRouterDownload(r.status.url).catch((e: unknown) => {
+  // Anything numbered before this start is stale from here on, even before
+  // Rust answers with this transfer's own number (which is above them all).
+  routerGenFloor = routerGenSeen + 1;
+  void startRouterDownload(r.status.url).then((generation) => {
+    if (typeof generation !== "number") return;
+    routerGenSeen = Math.max(routerGenSeen, generation);
+    routerGenFloor = Math.max(routerGenFloor, generation);
+  }, (e: unknown) => {
     routerDownload = { ...(routerDownload ?? { stage: "transfer", fraction: null, downloadedBytes: null, totalBytes: null }), phase: "failed", error: String(e), code: null };
     emit();
   });
@@ -1093,6 +1122,8 @@ export function __resetCoachLoaderForTests(): void {
   removingRouter = false;
   download = null;
   routerDownload = null;
+  routerGenSeen = 0;
+  routerGenFloor = 0;
   downloadPort = null;
   choiceKnown = false;
   probeFailed = false;

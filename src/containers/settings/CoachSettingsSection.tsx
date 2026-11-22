@@ -16,7 +16,7 @@ import { MODEL_TIERS, gbText, tierOnDisk, tiersOnDisk } from "../../coach/brainD
 import { COACH_MODEL_TIERS } from "../../hooks/coachLoader";
 import type { CoachStance } from "../../coach/learningMode";
 import { formatBytes } from "./formatBytes";
-import { coachStatusLabel, coachTierLabel, withLoaderState, withRouterState } from "./coachStatus";
+import { coachStatusLabel, coachTierLabel, withLoaderState, withRouterState, withRouterTiers } from "./coachStatus";
 import { removeCoachRouter, useCoachModel } from "../../hooks/useCoachModel";
 import { ROUTER_MODEL_NAME } from "../main-window/CoachModelSelectorRouter";
 import { CoachGroup } from "./CoachGroup";
@@ -158,6 +158,13 @@ export function CoachSettingsSection({
   // loader (`hooks/coachLoader.ts`) moves: it loads and unloads on its own
   // timetable, so residency flips without this component's own inputs.
   const model = useCoachModel();
+  // `modelDownloading` is any download, the Ask helper's included, so every
+  // stock button waits for it. Only a stock download of its own makes a
+  // button read "Downloading…"; during the Ask helper's it keeps its own word,
+  // disabled, and says why on hover (review c3d3g L3).
+  const routerBusy = model.router?.download?.phase === "running";
+  const stockDownloading = modelDownloading && !routerBusy;
+  const busyTitle = routerBusy ? t("coachModel.router.busy") : undefined;
   const [coachCaps, setCoachCaps] = useState<CoachCapabilities | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -178,6 +185,9 @@ export function CoachSettingsSection({
     modelDownloading,
     coachBrainTier,
     model.state,
+    // The router's moves too: with it chosen `model.state` stays "off", so
+    // its load landing would otherwise leave the line on "not loaded".
+    model.router?.state,
   ]);
   // While a load is in flight the status line says "warming up"; nothing
   // in the dependency list above changes when it finishes, so poll until
@@ -205,7 +215,7 @@ export function CoachSettingsSection({
   // Which tiers actually reach the model on this machine (T04b). Null
   // unless a model is resident, so it never appears above the line that
   // says whether there is a brain at all.
-  const coachTiers = coachTierLabel(coachCaps);
+  const coachTiers = withRouterTiers(coachTierLabel(coachCaps), coachStatus);
 
   // Subscribe to the backend's "speech ended" event. Lifecycle:
   //   - mount: register listener
@@ -398,6 +408,7 @@ export function CoachSettingsSection({
           <button
             className="toggle-btn"
             disabled={modelDownloading}
+            title={busyTitle}
             onClick={() => {
               // The tier whose weights are the older family; it is updated
               // in its own folder, and the other tier is not touched.
@@ -406,7 +417,7 @@ export function CoachSettingsSection({
               onStartDownload(tier);
             }}
           >
-            {modelDownloading
+            {stockDownloading
               ? t("settings.coach.downloading")
               : t("settings.coach.brainUpdateAction")}
           </button>
@@ -793,6 +804,7 @@ export function CoachSettingsSection({
             <button
               className="coach-download-btn"
               disabled={modelDownloading}
+              title={busyTitle}
               onClick={() =>
                 onStartDownload(
                   // The voices come after any brain; the chosen one's when
@@ -821,7 +833,7 @@ export function CoachSettingsSection({
                 <polyline points="7 10 12 15 17 10" />
                 <line x1="12" y1="15" x2="12" y2="3" />
               </svg>
-              {modelDownloading ? t("settings.coach.downloading") : t("settings.coach.downloadVoices")}
+              {stockDownloading ? t("settings.coach.downloading") : t("settings.coach.downloadVoices")}
             </button>
           </div>
         )}

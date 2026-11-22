@@ -113,7 +113,7 @@ for (const size of SIZES) {
       const row = page.locator(".coach-model-row[data-router]");
       await expect(row).toContainText(text);
       await expect(row).toContainText("It writes nothing");
-      await expect(row).toContainText("Only helps Ask pick the right answer for what you type.");
+      await expect(row).toContainText("Only helps Ask pick an answer for what you type.");
       await expect(row).toContainText("Works with requests in English, German, French, and Simplified Chinese.");
       await checkMenu(page, `${scene}, ${size.width}`, true);
       if (SHOTS_DIR) await page.screenshot({ path: `${SHOTS_DIR}/router-${scene}-${size.width}.png` });

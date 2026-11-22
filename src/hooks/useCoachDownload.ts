@@ -5,7 +5,7 @@ import type { DownloadProgress, ModelStatus, VoiceDiagnostic } from "../ipc.desk
 import type { BrainTier, CoachMode, ModelTier, VoiceMode, Verbosity } from "../types";
 import type { CoachStance } from "../coach/learningMode";
 import { needsBrainUpdate, standardAvailable, studioAvailable } from "../coach/brainTiers";
-import { coachRouterDownloadRunning, registerCoachDownloadPort, restoreCoachModelChoice, setCoachModelChoice, setCoachModelDisk, setCoachModelDownload, setCoachRouterDownload } from "./coachLoader";
+import { coachRouterDownloadRunning, registerCoachDownloadPort, restoreCoachModelChoice, routerDownloadEventCurrent, setCoachModelChoice, setCoachModelDisk, setCoachModelDownload, setCoachRouterDownload } from "./coachLoader";
 import type { CoachChoice } from "./coachLoader";
 import { useCoachModel } from "./useCoachModel";
 
@@ -62,6 +62,12 @@ export function useCoachDownload() {
   const [downloadProgress, setDownloadProgress] =
     useState<DownloadProgress | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
+  /**
+   * A stock download pressed while the router's runs was not started (one
+   * download at a time). The window's bottom bar says so until dismissed or
+   * until a download starts (review c3d3g M1).
+   */
+  const [downloadRefused, setDownloadRefused] = useState(false);
   const [downloadSuccess, setDownloadSuccess] = useState(false);
   const [downloadingTier, setDownloadingTier] = useState<ModelTier | null>(
     null,
@@ -232,8 +238,16 @@ export function useCoachDownload() {
     // refused from every screen (Settings, the wizard, "Update brain"), as
     // the selector's rows refuse it and as the stock tiers refuse each other
     // (their buttons are disabled while one runs). Never a silent pause of
-    // the router (review finding 1).
-    if (coachRouterDownloadRunning()) return;
+    // the router (review finding 1). The screens say so before the press
+    // (the wizard's cards, the confirm dialog, Settings' buttons); a press
+    // that gets here anyway closes the confirm dialog and says why, rather
+    // than leave it open on a dead button (review c3d3g M1).
+    if (coachRouterDownloadRunning()) {
+      setPendingDownloadTier(null);
+      setDownloadRefused(true);
+      return;
+    }
+    setDownloadRefused(false);
     // Anything numbered before this start is stale from here on, even before
     // Rust answers with this download's own number.
     floorGenRef.current = latestGenRef.current + 1;
@@ -291,10 +305,14 @@ export function useCoachDownload() {
      */
     const noteRouter = (generation: number | undefined) => {
       if (typeof generation === "number") latestGenRef.current = Math.max(latestGenRef.current, generation);
+      // The router's own floor (review c3d3g L1): an event from a router
+      // transfer older than the one last started is dropped.
+      return routerDownloadEventCurrent(generation);
     };
     const unsubProgress = onDownloadProgress((progress) => {
-      if (progress.component === ROUTER_TIER) noteRouter(progress.generation);
-      else if (!current(progress.generation)) return;
+      if (progress.component === ROUTER_TIER) {
+        if (!noteRouter(progress.generation)) return;
+      } else if (!current(progress.generation)) return;
       if (progress.component === ROUTER_TIER) {
         // The router's download (leg c3d3b) is its own row's, in the loader;
         // none of the stock tiers' state follows it.
@@ -321,11 +339,14 @@ export function useCoachDownload() {
       }
     });
     const unsubComplete = onDownloadComplete((result) => {
-      if (result.component === ROUTER_TIER) noteRouter(result.generation);
-      else if (!current(result.generation)) return;
+      if (result.component === ROUTER_TIER) {
+        if (!noteRouter(result.generation)) return;
+      } else if (!current(result.generation)) return;
       if (result.component === ROUTER_TIER) {
         // Never the choice, never the stock rows' state: the router's row
-        // reads it, and what is on disk is asked again.
+        // reads it, and what is on disk is asked again. A "wait for the Ask
+        // helper's download" notice is no longer true once it has stopped.
+        setDownloadRefused(false);
         if (result.success || (result.cancelled && !result.discarded)) {
           // Done, or paused: a pause's kept bytes come from the disk's answer.
           setCoachRouterDownload(null);
@@ -484,6 +505,8 @@ export function useCoachDownload() {
     downloadProgress,
     downloadError,
     setDownloadError,
+    downloadRefused,
+    setDownloadRefused,
     downloadSuccess,
     setDownloadSuccess,
     downloadingTier,

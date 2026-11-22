@@ -100,11 +100,12 @@
     },
     "router": {
       "name": "Ask helper",
-      "what": "Only helps Ask pick the right answer for what you type. It writes nothing: tips and notes stay rule-made.",
+      "what": "Only helps Ask pick an answer for what you type. It writes nothing: tips and notes stay rule-made.",
       "langs": "Works with requests in {{langs}}.",
       "langsNotHere": "Works with requests in {{langs}} only, not in the language this app is set to, so it is not offered here.",
       "langsNotHereChosen": "Works with requests in {{langs}} only. In the language this app is set to, Ask works from its own rules.",
-      "removeFailed": "Couldn't remove the Ask helper."
+      "removeFailed": "Couldn't remove the Ask helper.",
+      "busy": "The Ask helper is downloading. One download at a time: this one can start when it finishes."
     },
     "why": {
       "phone": "Not on this device",

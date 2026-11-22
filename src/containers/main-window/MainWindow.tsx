@@ -1476,6 +1476,7 @@ export function MainWindow() {
       systemMemoryMb: coach.systemMemoryMb,
       modelStatus: coach.modelStatus,
       downloading: coach.modelDownloading,
+      routerDownloading: coach.routerDownloading,
       downloadFraction: coach.downloadProgress?.fraction ?? null,
       startDownload: (tier: ModelTier) => {
         void coach.handleStartDownload(tier);
@@ -1489,6 +1490,7 @@ export function MainWindow() {
       coach.systemMemoryMb,
       coach.modelStatus,
       coach.modelDownloading,
+      coach.routerDownloading,
       coach.downloadProgress?.fraction,
       coach.handleStartDownload,
       coach.setCoachBrainTier,
@@ -3429,6 +3431,15 @@ export function MainWindow() {
         <DownloadErrorBar
           error={coach.downloadError}
           onDismiss={() => coach.setDownloadError(null)}
+        />
+      )}
+      {/* A stock download pressed while the Ask helper's runs was not
+          started: said, never dropped (review c3d3g M1). */}
+      {!IS_MOBILE && coach.downloadRefused && !coach.downloadError && view !== "session" && (
+        <DownloadErrorBar
+          error=""
+          message={t("coachModel.router.busy")}
+          onDismiss={() => coach.setDownloadRefused(false)}
         />
       )}
 

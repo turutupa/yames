@@ -112,6 +112,17 @@ export function CoachStep(_props: WizardStepProps) {
   // home; `tryListening` is recorded false.
 
   const gb = memoryGb(coach.systemMemoryMb);
+  // One download at a time (review c3d3g M1): while the Ask helper's runs, a
+  // tier that would need a download is not offered, and its card says why.
+  // Next used to set the tier and start nothing, without a word. A tier whose
+  // weights and voices are already here needs no download and stays offered.
+  const routerBusy = !!coach.routerDownloading;
+  const busyFor = (tier: BrainTier | undefined): boolean => {
+    if (!routerBusy || tier === undefined || tier === "off") return false;
+    const here = tierOnDisk(coach.modelStatus, tier);
+    return !(here && !here.updateRecommended && coach.modelStatus?.voiceReady);
+  };
+  const busyReason = (tier: BrainTier) => (busyFor(tier) ? "coachModel.router.busy" : null);
   const options: Option[] = facts
     ? [
         {
@@ -124,13 +135,13 @@ export function CoachStep(_props: WizardStepProps) {
           tier: "standard",
           titleKey: "onboarding.coach.standard.title",
           descKey: "onboarding.coach.standard.desc",
-          disabledReason: standardDisabledReason(facts),
+          disabledReason: standardDisabledReason(facts) ?? busyReason("standard"),
         },
         {
           tier: "full",
           titleKey: "onboarding.coach.studio.title",
           descKey: "onboarding.coach.studio.desc",
-          disabledReason: studioDisabledReason(facts),
+          disabledReason: studioDisabledReason(facts) ?? busyReason("full"),
         },
       ]
     : [];
@@ -169,12 +180,16 @@ export function CoachStep(_props: WizardStepProps) {
     modelStatus,
   ]);
 
+  // A staged tier the Ask helper's download keeps from starting is not
+  // committed: Next waits (the card says why), Off and Skip still go on.
+  const stagedBusy = busyFor(staged);
   useEffect(() => {
-    setNextEnabled(staged !== undefined);
-    setStepCommit(staged !== undefined ? commit : null);
-  }, [staged, commit, setNextEnabled, setStepCommit]);
+    const ok = staged !== undefined && !stagedBusy;
+    setNextEnabled(ok);
+    setStepCommit(ok ? commit : null);
+  }, [staged, stagedBusy, commit, setNextEnabled, setStepCommit]);
 
-  const pending = staged !== undefined && staged !== "off" && !downloading;
+  const pending = staged !== undefined && staged !== "off" && !downloading && !stagedBusy;
   const stagedHere = staged !== undefined && staged !== "off" ? tierOnDisk(modelStatus, staged) : null;
   const alreadyHere = !!stagedHere && !stagedHere.updateRecommended;
 

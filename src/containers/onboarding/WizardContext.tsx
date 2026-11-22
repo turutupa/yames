@@ -37,6 +37,12 @@ export type WizardCoachEnv = {
   modelStatus: ModelStatus | null;
   /** A model download is in flight (the wizard never waits for it). */
   downloading: boolean;
+  /**
+   * The Ask helper's download is running (always false while it is not
+   * offered). One download at a time: a tier that needs one is not offered
+   * until it ends, and its card says why (review c3d3g M1).
+   */
+  routerDownloading?: boolean;
   /** 0..1, or null while the first progress event is outstanding. */
   downloadFraction: number | null;
   /** Hand-off to `useCoachDownload().handleStartDownload`. */

@@ -158,7 +158,9 @@ describe("the selector with the router's row", () => {
     expect(row.textContent).toContain("Ask helper · Qwen3 1.7B · 1.8 GB");
     expect(row.textContent).toContain("Not downloaded");
     // Review c3d3bu L9: it picks an answer; it claims no understanding.
-    expect(row.textContent).toContain("Only helps Ask pick the right answer for what you type. It writes nothing: tips and notes stay rule-made.");
+    // Review c3d3g L4: "an answer", not "the right answer" (no promise it is right).
+    expect(row.textContent).toContain("Only helps Ask pick an answer for what you type. It writes nothing: tips and notes stay rule-made.");
+    expect(row.textContent).not.toContain("the right answer");
     expect(row.textContent).toContain("Works with requests in English, German, French, and Simplified Chinese.");
     expect(row.textContent).not.toMatch(/[Uu]nderstand/);
     expect(actions.download).not.toHaveBeenCalled();

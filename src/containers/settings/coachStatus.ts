@@ -117,10 +117,38 @@ export function withRouterState(
   label: CoachStatusLabel | null,
   router: { chosen: boolean; state: string } | null | undefined,
 ): CoachStatusLabel | null {
-  if (!label || !router?.chosen) return label;
+  if (!label || !router) return label;
+  // "No model downloaded" with the Ask helper's file whole on disk was untrue
+  // (review c3d3g L3): no coach model is, and the helper is.
+  const helperOnDisk = router.state !== "notDownloaded" && router.state !== "notOnThisDevice";
+  if (!router.chosen) {
+    if (label.key === "settings.coach.statusNoModel" && router.state === "onDisk") {
+      return { key: "settings.coach.statusNoCoachModel", tone: "info" };
+    }
+    return label;
+  }
   // Caps are refetched when the loader moves; until they land, its word wins.
   if (label.key === "settings.coach.statusWarmingUp" || router.state === "loading") return { key: "settings.coach.statusRouterLoading", tone: "info" };
+  if (label.key === "settings.coach.statusNoModel" && helperOnDisk) {
+    return { key: "settings.coach.statusRouterChosen", tone: "info" };
+  }
   return label;
+}
+
+/**
+ * The tiers line under a router status line (review c3d3g L3). While the Ask
+ * helper loads, or is chosen and not loaded, "Tips and reports both use the
+ * AI" (from a stock model still resident during the switch) contradicts the
+ * line above it, which already says tips, notes and reports stay rule-made:
+ * no second line then. A resident helper's own line (`tiersRouter`) and every
+ * line with the router not chosen are left as they were.
+ */
+export function withRouterTiers(
+  tiers: CoachStatusLabel | null,
+  status: CoachStatusLabel | null,
+): CoachStatusLabel | null {
+  if (status?.key === "settings.coach.statusRouterLoading" || status?.key === "settings.coach.statusRouterChosen") return null;
+  return tiers;
 }
 
 /**

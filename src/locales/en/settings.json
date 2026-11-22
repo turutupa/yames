@@ -80,6 +80,8 @@
       "statusActive": "Coach model running — {{model}} on {{backend}}",
       "statusRouterActive": "Ask helper loaded — {{model}} on {{backend}}",
       "statusRouterLoading": "Loading the Ask helper — tips, notes and reports stay rule-made",
+      "statusRouterChosen": "Ask helper chosen, not loaded — tips, notes and reports stay rule-made",
+      "statusNoCoachModel": "No coach model downloaded — the coach uses short written tips. The Ask helper is on disk, not chosen",
       "tiersRouter": "It only helps Ask pick an answer · Tips, notes and reports: rule-made",
       "tiersAllModel": "Tips and reports both use the AI",
       "tiersTipsTemplate": "Tips: instant templates · Reports: AI",
