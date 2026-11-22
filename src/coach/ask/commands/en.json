@@ -202,5 +202,17 @@
       "rootAfter": ["an", "the", "in"],
       "rootBefore": ["minor pentatonic", "major pentatonic", "minor 7", "minor seventh", "major 7", "major seventh", "minor blues"]
     }
+  },
+  "finisher": {
+    "this": [
+      "make this my finisher", "make this jam my finisher", "make this the finisher", "make this jam the finisher",
+      "make this today's finisher", "make this jam today's finisher", "use this as my finisher", "use this jam as my finisher",
+      "use this as the finisher", "set this as my finisher", "set this jam as my finisher", "finish with this jam",
+      "finish on this jam", "finish with this", "finish on this"
+    ],
+    "named": [
+      "make # my finisher", "make # the finisher", "make # today's finisher", "use # as my finisher",
+      "use # as the finisher", "set # as my finisher", "finish with the jam #", "finish on the jam #"
+    ]
   }
 }

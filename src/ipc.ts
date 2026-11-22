@@ -5,6 +5,7 @@ import { IS_MOBILE } from "./platform";
 import { openUrlNative, requestMicrophone } from "./mobile/native";
 import { load } from "@tauri-apps/plugin-store";
 import { soundStarting } from "./soundGate";
+import { hearClaim, hearPending, hearSuperseded, noteSongLoad } from "./session/hearHold";
 import type { AppState, BeatEvent, ComponentScores, InstrumentId, SegmentEndReason, SpeedRamp, Subdivision } from "./types";
 
 // Shared store instance (lazy singleton)
@@ -66,6 +67,9 @@ export async function setSubdivision(subdivision: Subdivision): Promise<void> {
 }
 
 export async function togglePlayback(): Promise<void> {
+  // A "Hear it" preview lets go first (session/hearHold.ts); none out: same tick.
+  const held = hearClaim();
+  if (held) await held;
   // The engine's call leaves first, then the coach's voice is cut
   // (src/soundGate.ts): `tts_stop` may wait on a process kill on the main
   // thread, and the count-in must not queue behind it.
@@ -75,6 +79,15 @@ export async function togglePlayback(): Promise<void> {
 }
 
 export async function setPlaying(playing: boolean): Promise<void> {
+  // A Stop waits only while a held Start is waiting, so it cannot overtake it
+  // (hear1c, H1); none waiting: same tick.
+  const held = playing ? hearClaim() : hearPending(true);
+  if (held) {
+    await held;
+    // A Stop made while this Start waited carries the wanted state: the Start
+    // is not sent (hear1d, review L1). Only inside a held claim.
+    if (playing && hearSuperseded(held)) return;
+  }
   // Same order as `togglePlayback`: the Start first, the cut after it.
   const started = invoke<void>("set_playing", { playing });
   if (playing) soundStarting();
@@ -191,14 +204,20 @@ export async function configureSpeedRamp(config: {
 }
 
 export async function startSpeedRamp(): Promise<void> {
+  const held = hearClaim();
+  if (held) await held;
   return invoke("start_speed_ramp");
 }
 
 export async function startSpeedRampFrom(step: number, bpm: number, bar: number = 0): Promise<void> {
+  const held = hearClaim();
+  if (held) await held;
   return invoke("start_speed_ramp_from", { step, bpm, bar });
 }
 
 export async function stopSpeedRamp(): Promise<void> {
+  const held = hearPending();
+  if (held) await held;
   return invoke("stop_speed_ramp");
 }
 
@@ -549,6 +568,8 @@ export async function setAccentMode(mode: "groups" | "all" | "none"): Promise<vo
 }
 
 export async function armCountIn(beats: number): Promise<void> {
+  const held = hearClaim();
+  if (held) await held;
   return invoke("arm_count_in", { beats: Math.max(0, Math.min(8, Math.round(beats))) });
 }
 
@@ -1736,11 +1757,23 @@ export async function loadSong(
   transport: SongTransport,
   backing: SongBacking | null = null,
 ): Promise<SongLoaded> {
-  return invoke<SongLoaded>("load_song", { transport, backing });
+  // Counted in flight until it answers, either way: no preview starts while a
+  // song of someone else's could still land on its slot (hear1d, review M3).
+  const settled = noteSongLoad();
+  try {
+    const held = hearClaim();
+    if (held) await held;
+    return await invoke<SongLoaded>("load_song", { transport, backing });
+  } finally {
+    settled();
+  }
 }
 
 /** Take the song away and leave the plain click. */
 export async function clearSong(): Promise<void> {
+  // After a held `loadSong` it follows, never before (H1); none waiting: same tick.
+  const held = hearPending();
+  if (held) await held;
   return invoke("clear_song");
 }
 
@@ -1757,6 +1790,8 @@ export async function setSongRange(
   countInBars?: number,
   startTick?: number,
 ): Promise<SongLoaded> {
+  const held = hearClaim();
+  if (held) await held;
   return invoke<SongLoaded>("set_song_range", {
     range,
     loops,
@@ -3049,7 +3084,12 @@ export const jamQueue = (() => {
           slow = setTimeout(() => setJamLoading(true), JAM_LOADING_AFTER_MS);
         }
         try {
-          if (job.kind === "table") await invoke("set_jam", { config: job.config });
+          if (job.kind === "table") {
+            // A clear-down cuts no preview (L2): only a band claims.
+            const held = job.config !== null ? hearClaim() : null;
+            if (held) await held;
+            await invoke("set_jam", { config: job.config });
+          }
           else await invoke("set_jam_position", { command: job.command });
           for (const w of job.waiters) w.resolve();
         } catch (err) {

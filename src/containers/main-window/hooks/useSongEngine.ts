@@ -45,6 +45,7 @@ import {
 import type { SongLane, SongMixSetting } from "../../../songs/songEngine";
 import type { BarRange } from "../../../songs/schedule";
 import { MAX_COUNT_IN_BARS } from "../../../songs/types";
+import { whenHearFree } from "../../../session/hearHold";
 import type { SongBackingTrack, SongDrums, SongScore } from "../../../songs/types";
 
 /**
@@ -360,6 +361,8 @@ export function useSongEngine({
             startTick: heldStart.startTick,
           };
           const transport = importer.buildTransport(score, range, options);
+          // A "Hear it" preview let go as Songs opened: its clear lands first (hear1).
+          if (!sameSong) await whenHearFree();
           // A range or a speed change on a song the engine already holds is
           // a rebuild of the same piece, and `set_song_range` is that without
           // the backing crossing the wire again.

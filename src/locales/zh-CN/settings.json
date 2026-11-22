@@ -147,6 +147,7 @@
       },
       "answersRuleMade": "教练根据你的每一遍和路线来回答。",
       "answersLangs": "用它自己的话回答的语言：{{langs}}。",
+      "answersAdvice": "教练根据你的每一遍和路线来回答。模型就绪时，它还会用英语给出一般建议，并标明。",
       "notebook": {
         "leftOutTitle": "你排除的条目",
         "empty": "没有排除的条目。",

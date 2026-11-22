@@ -19,7 +19,7 @@
         "jam": "Jam, sen üstünde çalarken bir formu çalan bir gruptur ve asla değerlendirilmez. Bir tarz, havayı, formu ve akorları seç; pratik araçları grubu birkaç ölçü için çıkarabilir, seninle ölçü takas edebilir ya da her turda tempoyu yükseltebilir.",
         "songs": "Şarkılar bir Guitar Pro ya da MusicXML dosyası açar, tabını gösterir, zamanı tutar ve nerede olduğunu izler. Partini, ölçüleri ve hızı seç, bir bölümü döngüye al ve kimi duyacağını ayarla. Dosya bu cihazda kalır.",
         "settings": "Ayarlar uygulamanın seçimlerini tutar: Genel, Pratik (çalışının değerlendirilip değerlendirilmeyeceği dahil), ses girişi için Cihazlar, Pratik Koçu, Görünüm, araçlar, Şarkılar, Kısayollar ve daha fazlası. Sor orada açık değildir.",
-        "modelSelector": "Koç modeli, bu bilgisayarda bir dil modelinin çalışıp çalışmayacağını seçer: Kapalı koçu kendi kurallarında tutar; Standart ya da Studio ise önce İndir gerektiren bir modeldir. İndir'e basana kadar hiçbir şey inmez; seçtiğin model uygulama açıldıktan sonra kendiliğinden yüklenir, hiçbir zaman bir deneme sırasında yüklenmez ve sen Kapalı'yı ya da başka bir modeli seçene kadar yüklü kalır. Model yüklüyken burada başka hiçbir şeyin yanıtlamadığı yazılı bir soru, genel tavsiye diye işaretlenmiş, kendi sözleriyle bir yanıt alır.",
+        "modelSelector": "Koç modeli, bu bilgisayarda bir dil modelinin çalışıp çalışmayacağını seçer: Kapalı koçu kendi kurallarında tutar; Standart ya da Studio ise önce İndir gerektiren bir modeldir. İndir'e basana kadar hiçbir şey inmez; seçtiğin model uygulama açıldıktan sonra kendiliğinden yüklenir, hiçbir zaman bir deneme sırasında yüklenmez ve sen Kapalı'yı ya da başka bir modeli seçene kadar yüklü kalır. Yüklü bir modelle, denemeden sonraki not ve oturumdan sonraki özet modelin kendi sözleriyle yazılabilir, İngilizcede çalarken verilen ipuçları da öyle; Sor yine uygulamanın kendi kurallarından yanıt verir.",
         "ask": "Sor, bu ekran, denemelerin ve yolların hakkındaki soruları uygulamanın ölçtüğüne ve yolların söylediğine göre yanıtlar; bir çip tek basışla soru sorar. “Daha yavaş” ya da “İlerleme'yi aç” gibi yazılı komutlar yerine getirilir ya da tek basışa sunulur. Defter sekmesi koçun fark ettiklerini ve hedefini tutar."
       },
       "word": {
@@ -57,15 +57,12 @@
       "empty": {
         "local": "Bir soru yaz; uygulama denemelerinden, yollarından ve kendi yardımından, model olmadan yanıtlar. Ya da aşağıdaki bir soruya dokun.",
         "phone": "Bir soru yaz; uygulama denemelerinden, yollarından ve kendi yardımından yanıtlar. Ya da aşağıdaki bir soruya dokun.",
-        "search": "Bir soru yaz; uygulama onu yollarında arar. Denemelerin ve bu ekran hakkında sormak için aşağıdaki bir soruya dokun.",
-        "searchLoading": "Bir soru yaz; uygulama onu şimdi yollarında arar; denemelerin ve bu ekran hakkında sormak için aşağıdaki bir soruya dokun. Seçtiğin model hazırlanıyor; hazır olunca kendi sözleriyle, öyle işaretlenmiş genel tavsiye ekler.",
-        "searchModel": "Bir soru yaz; uygulama onu yollarında arar; onların yanıtlamadığını bu bilgisayardaki model kendi sözleriyle, genel tavsiye olarak yanıtlar. Denemelerin ve bu ekran hakkında sormak için aşağıdaki bir soruya dokun."
+        "search": "Bir soru yaz; uygulama onu yollarında arar. Denemelerin ve bu ekran hakkında sormak için aşağıdaki bir soruya dokun."
       },
       "reply": {
         "local": "Denemelerinde, yollarında ya da uygulamanın yardımında bunu yanıtlayan bir şey yok. Bu panelin altında seçilen bir model açıkken kendi sözleriyle yanıtlayabilir.",
         "phone": "Denemelerinde, yollarında ya da uygulamanın yardımında bunu yanıtlayan bir şey yok.",
-        "search": "Yollarında bunu yanıtlayan bir şey yok.",
-        "searchLocal": "Yollarında bunu yanıtlayan bir şey yok. Bu panelin altından seçilen bir model açıkken kendi sözleriyle yanıtlayabilir."
+        "search": "Yollarında bunu yanıtlayan bir şey yok."
       },
       "footer": {
         "local": "Yanıtlar denemelerinden ve yollarından. Yazdığın hiçbir şey bu bilgisayardan çıkmaz.",

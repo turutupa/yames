@@ -14,6 +14,7 @@ import i18n from "../../i18n";
 import { __resetAskStoreForTests, getAskState, useAskState } from "./askStore";
 import { __setAskToolsForTests, noteAskToolView, pressUndo, runAskCall } from "./askTools";
 import { AskToolTurn } from "./AskToolTurn";
+import { ExerciseHearContext, type ExerciseHear, type HearChip, type HearSource } from "./exerciseHear";
 
 function Thread() {
   const { turns } = useAskState();
@@ -239,5 +240,77 @@ describe("make_exercise in Ask", () => {
     expect(screen.getByTestId("ask-receipt")).toHaveTextContent("My exercises is full (50), so this one wasn't added.");
     expect(screen.queryByTestId("ask-undo")).toBeNull();
     expect(screen.queryByTestId("ask-receipt-next")).toBeNull();
+  });
+});
+
+describe("make_exercise in Ask: Hear it (hear1)", () => {
+  function hearWith(chip: HearChip) {
+    const pressed: { key: string; source: HearSource | null }[] = [];
+    const left: string[] = [];
+    const hear: ExerciseHear = {
+      chipFor: () => chip,
+      press: (key, source) => pressed.push({ key, source: source() }),
+      leave: (key) => left.push(key),
+    };
+    const Wrapped = () => (
+      <ExerciseHearContext.Provider value={hear}>
+        <Thread />
+      </ExerciseHearContext.Provider>
+    );
+    return { Wrapped, pressed, left };
+  }
+
+  it("first among the chips (mock 17); a press hands over the Exercise shown, at the tempo it starts at", () => {
+    hostWith("added");
+    const { Wrapped, pressed } = hearWith("hear");
+    render(<Wrapped />);
+    act(() => void runAskCall(MOCK_17, ""));
+    const row = screen.getByTestId("ask-make-variants");
+    expect(row.firstElementChild).toBe(screen.getByTestId("ask-make-hear"));
+    expect(screen.getByTestId("ask-make-hear")).toHaveTextContent("Hear it");
+    act(() => fireEvent.click(screen.getByTestId("ask-make-hear"), { detail: 1 }));
+    expect(pressed).toHaveLength(1);
+    expect(pressed[0].source?.bpm).toBe(60);
+    expect(pressed[0].source?.exercise.notes.length).toBeGreaterThan(0);
+    // A double click's second click is not a second press.
+    act(() => fireEvent.click(screen.getByTestId("ask-make-hear"), { detail: 2 }));
+    expect(pressed).toHaveLength(1);
+  });
+
+  it("absent when the app cannot play it now, and outside the provider", () => {
+    hostWith("added");
+    const { Wrapped } = hearWith(null);
+    const first = render(<Wrapped />);
+    act(() => void runAskCall(MOCK_17, ""));
+    expect(screen.queryByTestId("ask-make-hear")).toBeNull();
+    expect(screen.getByTestId("ask-make-variants")).toHaveTextContent("Next position");
+    first.unmount();
+    __resetAskStoreForTests();
+    render(<Thread />);
+    act(() => void runAskCall(MOCK_17, ""));
+    expect(screen.queryByTestId("ask-make-hear")).toBeNull();
+  });
+
+  it("says Stop while it plays, and stays (alone) once the proposal is answered; gone from the screen, it stops", () => {
+    hostWith("added");
+    const { Wrapped, left } = hearWith("stop");
+    const view = render(<Wrapped />);
+    act(() => void runAskCall(MOCK_17, ""));
+    expect(screen.getByTestId("ask-make-hear")).toHaveTextContent("Stop");
+    act(() => fireEvent.click(screen.getByTestId("ask-proposal-not-now")));
+    expect(screen.getByTestId("ask-make-hear")).toHaveTextContent("Stop");
+    expect(screen.getByTestId("ask-make-variants").children).toHaveLength(1);
+    view.unmount();
+    expect(left).toHaveLength(1);
+  });
+
+  it("once the proposal is answered a chip that is not playing goes", () => {
+    hostWith("added");
+    const { Wrapped } = hearWith("hear");
+    render(<Wrapped />);
+    act(() => void runAskCall(MOCK_17, ""));
+    act(() => fireEvent.click(screen.getByTestId("ask-proposal-not-now")));
+    expect(screen.queryByTestId("ask-make-hear")).toBeNull();
+    expect(screen.queryByTestId("ask-make-variants")).toBeNull();
   });
 });

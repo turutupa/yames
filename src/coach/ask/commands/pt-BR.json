@@ -205,5 +205,17 @@
       "words": ["a", "e"],
       "rootAfter": ["em", "do"]
     }
+  },
+  "finisher": {
+    "this": [
+      "faça desta jam o meu final", "faça desta jam o final", "faça desta jam o final de hoje", "faça desta jam o meu final de hoje",
+      "faça disto o meu final", "faça disto o final", "use esta jam como final", "use esta jam como meu final",
+      "use esta jam para fechar", "use isto como meu final", "coloque esta jam como final", "coloque esta jam como meu final",
+      "termine com esta jam", "feche com esta jam", "finalize com esta jam", "termine hoje com esta jam"
+    ],
+    "named": [
+      "faça de # o meu final", "faça de # o final", "faça de # o final de hoje", "use # como final",
+      "use # como meu final", "coloque # como final", "termine com a jam #", "feche com a jam #"
+    ]
   }
 }

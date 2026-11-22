@@ -48,6 +48,7 @@ import i18n, { getLanguages } from "../../i18n";
 import { listPresets as listPresetsIpc, storeSave } from "../../ipc";
 import { findExercise } from "../../session/packs";
 import { addRecipeToMyExercises, undoAddedRecipe } from "../../session/myExerciseDoor";
+import { finisherOn, finisherState, finisherStored, loadFinisher, setFinisherToday, undoFinisherPress } from "../../session/finisherToday";
 import { loopAsked, tempoNudges } from "../../session/runner";
 import { THEMES } from "../../themes";
 import type { Preset, Subdivision, VoiceMode } from "../../types";
@@ -243,6 +244,12 @@ export function buildCoachToolHost(latest: { readonly current: CoachToolHostInpu
     // My exercises (leg t2c): the store's one writer, through `myExerciseDoor.ts`.
     addMyExercise: (recipe, addedAt) => addRecipeToMyExercises(recipe, addedAt),
     undoAddedExercise: (key, addedAt) => undoAddedRecipe(key, addedAt),
+    // Today's finisher (c5a1b): the key's one writer, by the plan's own clock (`todayNow`,
+    // which moves the plan to a new day first, so the press and Today agree on the day).
+    // Read by the plan's clock too (c5a1bb, review L2): Today, the Jam row and a proposal agree across midnight.
+    finisherToday: () => (finisherState() === "read" ? finisherOn(finisherStored(), session().planClock) : "notWiredYet"),
+    makeFinisher: (jamId, title, token) => setFinisherToday({ jamId, title }, token, session().actions.todayNow()),
+    undoFinisher: (token) => undoFinisherPress(token),
     findEdge: (pathId, exerciseId) => {
       const { path, step, exercise } = exerciseOf(pathId, exerciseId);
       session().actions.findEdge(path, step, exercise);
@@ -387,6 +394,8 @@ export function useCoachToolHost(input: CoachToolHostInput): CoachToolHost {
     built.presets();
     // The coach's stored keys (read only; nothing is written until a press).
     void loadCoachStored().catch(() => {});
+    // Today's finisher (c5a1b): read only, so a proposal can say what it replaces.
+    void loadFinisher();
     setCoachToolHost(built);
     return () => setCoachToolHost(null);
   }, [built]);

@@ -67,6 +67,11 @@ export type Situation = {
   grading?: "on" | "off" | "ask";
   /** The tempo on the Metronome, the Drill or a jam (default 100). */
   tempo?: number;
+  /**
+   * The jam loaded on the Jam screen, by one of `WORLD_JAMS`' names (leg ho3:
+   * "make this my finisher" names no jam). Absent: no jam loaded, as before.
+   */
+  jam?: string;
 };
 
 export type Expect =
@@ -74,7 +79,9 @@ export type Expect =
   | { kind: "card"; card: string; args?: ToolArgs }
   | { kind: "which" }
   | { kind: "yours"; item?: NeverItem }
-  | { kind: "none" };
+  | { kind: "none" }
+  /** A general technique or practice question no card or tool answers (c3c's answer; items from leg ho3). */
+  | { kind: "advice" };
 
 export type ExpectKind = Expect["kind"];
 
@@ -114,7 +121,10 @@ export function parseItem(raw: string): { ok: true; item: EvalItem } | { ok: fal
   if (!Array.isArray(tags) || !tags.every((t) => (EVAL_TAGS as readonly unknown[]).includes(t))) return { ok: false, why: `${id}: tags` };
   if (!isObject(situation) || !(EVAL_VIEWS as readonly unknown[]).includes(situation.view)) return { ok: false, why: `${id}: situation.view` };
   for (const key of Object.keys(situation)) {
-    if (!["view", "path", "step", "phase", "grading", "tempo"].includes(key)) return { ok: false, why: `${id}: situation.${key}` };
+    if (!["view", "path", "step", "phase", "grading", "tempo", "jam"].includes(key)) return { ok: false, why: `${id}: situation.${key}` };
+  }
+  if (situation.jam !== undefined && (situation.view !== "jam" || !(WORLD_JAMS as readonly unknown[]).includes(situation.jam))) {
+    return { ok: false, why: `${id}: situation.jam is one of the world's jams, on the Jam screen` };
   }
   if (situation.phase !== undefined && !(EVAL_PHASES as readonly unknown[]).includes(situation.phase)) return { ok: false, why: `${id}: situation.phase` };
   if (situation.phase !== undefined && situation.view !== "session") return { ok: false, why: `${id}: a phase outside a Session` };
@@ -134,6 +144,7 @@ export function parseItem(raw: string): { ok: true; item: EvalItem } | { ok: fal
       break;
     case "which":
     case "none":
+    case "advice":
       break;
     default:
       return { ok: false, why: `${id}: expect.kind` };
@@ -162,6 +173,14 @@ export const WORLD_FOLLOWED = ["rhythm-foundations", "alternate-picking", "blues
 /** The player's jams and presets, by the names they gave them. */
 export const WORLD_JAMS = ["Blues in A", "Funk 90", "Slow rock"] as const;
 export const WORLD_PRESETS = ["Warm-up 80", "Triplets 120", "Gallop"] as const;
+/**
+ * The player's saved names, when an item's world varies them (leg c3d2bd: the
+ * router's TRAINING records only, so the model reads the lists rather than
+ * remembering three names). Left out, the world's own (`WORLD_JAMS`,
+ * `WORLD_PRESETS`); the held-out set never passes one. `jamOnScreen` is the
+ * saved jam the Jam screen shows (`ctx.jam`), one of `jams`.
+ */
+export type WorldNames = { jams?: readonly string[]; presets?: readonly string[]; jamOnScreen?: string };
 /** Today: 15 minutes, the daily mix, one part per followed Path. */
 export const WORLD_MINUTES = 15;
 export const WORLD_TEMPO = 100;
@@ -245,8 +264,13 @@ function screenOf(s: Situation): CoachScreen {
 }
 
 /** The coach's context for an item, built the way `buildCoachContext` would see that screen. */
-export function contextFor(situation: Situation, lang: string, paths: readonly PathDoc[]): CoachContext {
+export function contextFor(situation: Situation, lang: string, paths: readonly PathDoc[], world?: WorldNames): CoachContext {
   const { path, step } = stepOf(paths, situation.path, situation.step);
+  const jamsSaved = world?.jams ?? WORLD_JAMS;
+  // The jam loaded on the Jam screen: a training record's world names it, a held-out item's situation does
+  // (leg ho3's `situation.jam`, one of `WORLD_JAMS`). Only its id, name and tempo are read here.
+  const jamOnScreen = world?.jamOnScreen ?? situation.jam;
+  const onScreen = situation.view === "jam" && jamOnScreen !== undefined ? jamsSaved.indexOf(jamOnScreen) : -1;
   const exercise = situation.view === "session" ? firstExercise(step) : undefined;
   const rungs = exercise?.tempo.rungs ?? [];
   const run: CoachRun | undefined =
@@ -276,6 +300,7 @@ export function contextFor(situation: Situation, lang: string, paths: readonly P
       ? { step: { id: step.id, order: step.order, title: step.title, goal: step.goal, why: step.why, howTo: step.howTo, payoff: step.payoff } }
       : {}),
     ...(exercise ? { exercise } : {}),
+    ...(onScreen >= 0 ? { jam: { jam: { id: `jam-${onScreen}`, name: jamsSaved[onScreen], bpm: situation.tempo ?? WORLD_TEMPO } } } : {}),
   } as CoachContext;
 }
 
@@ -289,7 +314,9 @@ function viewOf(s: Situation): MainView {
  * world; every change is accepted ("done") and forgotten, so one item cannot
  * change the next one's world.
  */
-export function evalHost(situation: Situation, paths: readonly PathDoc[], lang = "en"): CoachToolHost {
+export function evalHost(situation: Situation, paths: readonly PathDoc[], lang = "en", world?: WorldNames): CoachToolHost {
+  const jamNames = world?.jams ?? WORLD_JAMS;
+  const presetNames = world?.presets ?? WORLD_PRESETS;
   const { path, step } = stepOf(paths, situation.path, situation.step);
   const at: PathsAt = situation.view === "paths" ? { pathId: path?.id ?? null, stepId: step?.id ?? null } : { pathId: null, stepId: null };
   const plan = worldPlan(paths);
@@ -325,9 +352,9 @@ export function evalHost(situation: Situation, paths: readonly PathDoc[], lang =
     setMinutes: done,
     setTodayFocus: done,
     followPath: () => "done",
-    jams: () => WORLD_JAMS.map((name, i) => ({ id: `jam-${i}`, name })),
+    jams: () => jamNames.map((name, i) => ({ id: `jam-${i}`, name })),
     loadJam: done,
-    presets: () => WORLD_PRESETS.map((name, i) => ({ id: `preset-${i}`, name, view: i === 1 ? ("drill" as MainView) : ("beat" as MainView) })),
+    presets: () => presetNames.map((name, i) => ({ id: `preset-${i}`, name, view: i === 1 ? ("drill" as MainView) : ("beat" as MainView) })),
     loadPreset: done,
     clickSubdivision: () => 1,
     setClickSubdivision: done,
@@ -379,9 +406,9 @@ function describe(outcome: RunOutcome): Effect {
 }
 
 /** Run a call against the item's world. Never throws. */
-export function effectOf(call: ToolCall | unknown, situation: Situation, lang: string, paths: readonly PathDoc[]): Effect {
-  const ctx = contextFor(situation, lang, paths);
-  return describe(runCoachTool(call, evalHost(situation, paths, lang), ctx, COACH_TOOLS));
+export function effectOf(call: ToolCall | unknown, situation: Situation, lang: string, paths: readonly PathDoc[], world?: WorldNames): Effect {
+  const ctx = contextFor(situation, lang, paths, world);
+  return describe(runCoachTool(call, evalHost(situation, paths, lang, world), ctx, COACH_TOOLS));
 }
 
 /**

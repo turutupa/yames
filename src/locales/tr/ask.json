@@ -34,14 +34,14 @@
       "loading": "Bu ekranı, denemelerini veya yollarını sor: uygulama şimdi, ölçtüklerinden, yollarından ve kendi yardımından yanıtlar. Seçtiğin model hazırlanıyor; hazır olunca kendi sözleriyle, öyle işaretlenmiş genel tavsiye ekler."
     },
     "reply": {
-      "gettingReady": "Model hâlâ hazırlanıyor. Biraz sonra tekrar sor.",
-      "nothing": "Bu sefer yanıt gelmedi."
+      "gettingReady": "Model hâlâ hazırlanıyor. Biraz sonra tekrar sor."
     },
     "model": {
       "plain": "Bunun için denemelerinde ya da yollarında hazır bir yanıtım yok.",
       "working": "Biraz daha arıyorum…",
       "stop": "Durdur",
-      "reading": "Sorunu böyle anladım. Sen basana kadar hiçbir şey olmaz."
+      "reading": "Sorunu böyle anladım. Sen basana kadar hiçbir şey olmaz.",
+      "pain": "Dur, dinlen ve buna bakabilecek biriyle görüş."
     },
     "footer": {
       "choice": "Yanıtlar denemelerinden ve yollarından gelir; bu bilgisayardaki model de yardımcı olur. Hiçbir şey bilgisayardan çıkmaz."
