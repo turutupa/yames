@@ -27,6 +27,13 @@ const STATES = [
   { scene: "ready", text: "Loaded and ready" },
   { scene: "unloading", text: "Unloading" },
   { scene: "failed", text: "Couldn't load" },
+  // Leg c3d3g-ui (review c3d3bu L8): the states that had no scene.
+  { scene: "loading", text: "Loading…" },
+  { scene: "waiting", text: "Loads when the app is idle" },
+  { scene: "checking", text: "Checking the download" },
+  { scene: "noRoom", text: "Not downloaded. Needs" },
+  { scene: "notOnThisDevice", text: "this build can't run a model" },
+  { scene: "paused", text: "Paused at" },
 ] as const;
 
 type Box = { left: number; right: number; top: number; bottom: number; width: number };
@@ -106,11 +113,12 @@ for (const size of SIZES) {
       const row = page.locator(".coach-model-row[data-router]");
       await expect(row).toContainText(text);
       await expect(row).toContainText("It writes nothing");
-      await expect(row).toContainText("Understands requests in English, German, French, and Simplified Chinese.");
+      await expect(row).toContainText("Only helps Ask pick the right answer for what you type.");
+      await expect(row).toContainText("Works with requests in English, German, French, and Simplified Chinese.");
       await checkMenu(page, `${scene}, ${size.width}`, true);
       if (SHOTS_DIR) await page.screenshot({ path: `${SHOTS_DIR}/router-${scene}-${size.width}.png` });
       // Closed, the button names the choice where the router is it.
-      if (scene === "warming" || scene === "ready" || scene === "failed") {
+      if (scene === "warming" || scene === "ready" || scene === "failed" || scene === "loading" || scene === "waiting") {
         await page.keyboard.press("Escape");
         await expect(page.locator(".coach-model-button")).toContainText("Ask helper");
         expect(await notHitTestable(page, ".ask-close, .ask-input, .ask-send, .coach-model-button")).toEqual([]);
@@ -138,6 +146,23 @@ test("the presses: Download, Pause, Cancel; then choose, warm up, ready", async 
   await expect(page.locator(".coach-model-button")).toContainText("Ask helper");
   await expect(page.locator(".coach-model-button")).toContainText("ready");
 });
+
+for (const size of SIZES) {
+  test(`chosen in a language it does not work in (es): the button says it is not used there, at ${size.width}px`, async ({ page }) => {
+    test.slow();
+    await openMenu(page, "coach-router-ready", size, "es");
+    const row = page.locator(".coach-model-row[data-router]");
+    await expect(row.locator('[data-router-langs="not-here"]')).toHaveCount(1);
+    await expect(row.getByRole("menuitemradio")).toHaveAttribute("aria-checked", "true");
+    await checkMenu(page, `chosen, es, ${size.width}`, true);
+    if (SHOTS_DIR) await page.screenshot({ path: `${SHOTS_DIR}/router-chosen-es-${size.width}.png` });
+    await page.keyboard.press("Escape");
+    const button = page.locator(".coach-model-button");
+    await expect(button).toContainText("no se usa en este idioma");
+    await expect(button.locator(".coach-model-mark")).toHaveAttribute("data-state", "off");
+    expect(await notHitTestable(page, ".ask-close, .ask-input, .ask-send, .coach-model-button")).toEqual([]);
+  });
+}
 
 for (const lng of ["es", "zh-TW", "ru"]) {
   test(`in ${lng}, a language it does not understand: it says so and offers no press`, async ({ page }) => {

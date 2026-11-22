@@ -9,7 +9,21 @@
 import { setRouterRowFeed, type RouterRowInput } from "../containers/main-window/CoachModelSelectorRouter";
 import type { RouterStatus } from "../ipc";
 
-export type RouterShot = "notDownloaded" | "downloading" | "onDisk" | "warming" | "ready" | "unloading" | "failed";
+export type RouterShot =
+  | "notDownloaded"
+  | "downloading"
+  | "onDisk"
+  | "warming"
+  | "ready"
+  | "unloading"
+  | "failed"
+  // Leg c3d3g-ui (review c3d3bu L8): the states that had no scene.
+  | "loading"
+  | "waiting"
+  | "checking"
+  | "noRoom"
+  | "notOnThisDevice"
+  | "paused";
 
 const BYTES = 1_834_426_208;
 
@@ -47,6 +61,21 @@ function start(scene: RouterShot): RouterRowInput {
       return { ...base, status: status(true), chosen: false, caps: RESIDENT, unloading: true };
     case "failed":
       return { ...base, status: status(true), chosen: true, failed: true, failure: "the file could not be read" };
+    case "loading":
+      return { ...base, status: status(true), chosen: true, loading: true };
+    case "waiting":
+      return { ...base, status: status(true), chosen: true };
+    case "checking":
+      return {
+        ...base,
+        download: { phase: "running", stage: "checking", fraction: 0.6, downloadedBytes: BYTES, totalBytes: BYTES, error: null },
+      };
+    case "noRoom":
+      return { ...base, freeBytes: 900_000_000 };
+    case "notOnThisDevice":
+      return { ...base, noModelHere: "noLlm" };
+    case "paused":
+      return { ...base, status: status(false, Math.round(BYTES * 0.42)) };
   }
 }
 

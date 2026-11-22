@@ -419,7 +419,20 @@ export interface Shot {
    * seam (`src/shots/routerRow.ts`) in one of its states. Beside a
    * `coachModel` world; nothing else in the app offers the router.
    */
-  coachRouter?: "notDownloaded" | "downloading" | "onDisk" | "warming" | "ready" | "unloading" | "failed";
+  coachRouter?:
+    | "notDownloaded"
+    | "downloading"
+    | "onDisk"
+    | "warming"
+    | "ready"
+    | "unloading"
+    | "failed"
+    | "loading"
+    | "waiting"
+    | "checking"
+    | "noRoom"
+    | "notOnThisDevice"
+    | "paused";
   /**
    * The first-run wizard, over a store with no player in it (MVP, 2026-11-16).
    *
@@ -585,7 +598,24 @@ export const SHOTS: Shot[] = [
     settleMs: 400,
   })),
   // c3d3bu: the router's row, offered through the harness's seam only.
-  ...(["notDownloaded", "downloading", "onDisk", "warming", "ready", "unloading", "failed"] as const).map((coachRouter) => ({
+  ...(
+    [
+      "notDownloaded",
+      "downloading",
+      "onDisk",
+      "warming",
+      "ready",
+      "unloading",
+      "failed",
+      // c3d3g-ui: the states that had no scene (review c3d3bu L8).
+      "loading",
+      "waiting",
+      "checking",
+      "noRoom",
+      "notOnThisDevice",
+      "paused",
+    ] as const
+  ).map((coachRouter) => ({
     id: `coach-router-${coachRouter}`,
     suffix: `coach-router-${coachRouter}`,
     window: "main" as const,
