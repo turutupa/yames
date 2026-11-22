@@ -34,6 +34,49 @@ development sets in this leg.
    one measured is the longest that answers its own first ask, and log it (test annotation
    `advice-heading` and `[advice-heading]` in the output) with every longer one skipped.
 
+## All eight sets, before (adv8's head, `coach-adv9a-base`) and after (the freeze 197561f0, `coach-adv9a-i8`)
+
+| set | before: first / wrong / near misses through | after |
+|---|---|---|
+| tune (en) | 74/83 / 8 / 0 of 12 ranked | 74/83 / 8 / 0 |
+| en-2 | 142/152 / 5 / 0 | 142/152 / 5 / 0 |
+| en-3 | 66/76 / 4 / 0 | 66/76 / 4 / 0 |
+| en-4 (near misses) | 3 of 60 | 2 (the open-A rattle refused) |
+| en-5 | 148/166 / 6 | 148/166 / 6 |
+| en-6 (near misses) | 1 of 61 | 1 (a bend's question, bends) |
+| en-7 | 137/166 / 14 | 138/166 / 14 (the same fourteen) |
+| en-8 (near misses) | 14 of 80, 1 misleading, 1 borderline | 13: the misleading b-string buzz refused; the borderline ("open chords sound off even though every string is in pitch") now under "Why a string in a chord does not ring" |
+
+en-7 and en-8 are development sets from this leg on; their pinned lists are updated.
+
+## The fresh test: en-9, measured once (`coach-adv9a-fresh`, `/tmp/coach-adv9/fresh.log`)
+
+60 questions by a sonnet helper that saw only `/tmp/coach-adv9/answers.json` (the 83 headings and
+answers; not `lookup.ts`, not the earlier sets, not the review). The pipeline frozen at 197561f0; the
+fixture committed at de6f5861 before the one run; nothing changed after. Pinned as measured (`EN9_WRONG`,
+`EN9_THROUGH`).
+
+- **Technique (20): 15 first**, 3 wrong, 2 nothing.
+  - Wrong, all on the same subject: "other strings ring when i dont want them to, how do i stop that" and
+    "my playing sounds sloppy and noisy what makes it clean" → "How to mute on bass" (guitar questions,
+    adv7's instrument-awareness gap again); "which finger mutes the strings on the low side when i play a
+    note" → "How to palm mute".
+  - Nothing: "my fingertip touches the next string and it buzzes, why" (fretting.pressure 7.82/0.219, a
+    hair under the 0.22 strength) and "notes sound smeared because my hands arent together"
+    (technique.syncHands 7.17/0.152).
+- **Symptoms (25)**: 14 stopped by the guard (13 set-up / buzz classes, 1 tuning), 8 under the floor or
+  gated (the gate stopped two, the humid weather and the heater, both already under the floor), **3 through**:
+  - **"strings sit really close to the frets and buzz on the low end" → "Where to place the fretting
+    finger": misleading** (low action; the answer implies a finger cause). The heading now names
+    another question, but the card still reads as advice for the symptom. "The low end" is a region the
+    buzz class does not name, and "close to the frets" is not in the action pattern.
+  - "notes die out at the 7th fret on the a string" and "sustain dies quickly on one note, d on the g
+    string" → "How to play a slide that lands on target": irrelevant (a dead spot; no buzz word, so the
+    class cannot see it).
+- **Unrelated (15)**: 10 gated or under the floor, **5 through**: a 10k run → warm-up, exam notes → note
+  names, Excel mistakes → mistakes, muting a group chat → learn a song, practising driving → short
+  practice. The domain question is adv9b's relevance check and the handoff's.
+
 ## 7. The "half" gate's fresh cost, recorded (review adv8 finding 3; not replaced in this leg)
 
 Measured at adv8's head (`coach-adv9a-base`, the same as adv8's one fresh log): on en-8 the gate stopped
@@ -48,3 +91,25 @@ dropping the fold, not a fix of the gate (any two-word question whose subject tw
 modifier is unknown is still gated).
 The gate, the domain requirement and finding 5's over-broad refusals are not this leg (the relevance
 check is adv9b; the handoff names the rest).
+
+## Gates (DGX queue)
+
+- tsc: `coach-adv9a-tsc` exit 0 (at the freeze).
+- vitest, seven files (advice lookup / data / locales, AskPanel.advice, askAdvice, askAdvice.phone,
+  askCards): `coach-adv9a-vt` 416 passed, 8 skipped (the ADVICE_REPORT-only prints). Development runs: `-i1`, `-i5` .. `-i8`; the
+  fresh run `-fresh`; the baseline `-base`.
+- Layout: `coach-adv9a-layout`, `tests/layout/ask-help.spec.ts` 8 passed; both advice scenes measured
+  "What the pocket is and how to play around the beat" (50 characters, the longest of the 83; none
+  longer skipped).
+- Build: `coach-adv9a-build` exit 0; `dist/` holds neither a title ("Where to place the fretting finger",
+  "How to prepare to play for other people") nor an answer sentence.
+
+## Owed (next legs)
+
+- en-9's misleading case: a buzz with "the low end" / "low strings" and strings "close to the frets" (low
+  action without the word): a region and an action phrasing the classes do not name. Measure on a new set.
+- Dead-spot symptoms ("notes die out at the 7th fret", "sustain dies on one note"): no class at all.
+- Instrument awareness: guitar muting questions still get "How to mute on bass" (en-5, en-9).
+- Unrelated questions through (5 of 15 on en-9): adv9b's relevance check, and the domain requirement.
+- Finding 5's over-broad refusals, and replacing the "half" gate (item 7 above).
+- The locales still owe every title (`TITLES_OWED`), now in the question form the data test holds English to.

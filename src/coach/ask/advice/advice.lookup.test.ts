@@ -416,6 +416,38 @@ describe("the floor, fitted on fixtures/en.json", () => {
       console.log(`[advice-report] test9 SHOWN ${x.id} "${title(x.id)}" :: ${x.q}`);
   });
 
+  /**
+   * en-9 at its one measurement (adv9a, `coach-adv9a-fresh`, `plans/coach/progress/adv9.md`), pinned,
+   * not tuned on. Technique: 15 of 20 first, three wrong (two muting questions under "How to mute on
+   * bass", one under "How to palm mute": the same subject), two with nothing. Near misses: 14 of 40
+   * stopped by the guard, 8 through: one misleading (low action answered with finger placement), two
+   * dead-note symptoms under the slides heading (irrelevant), five unrelated.
+   */
+  const EN9_WRONG = [
+    "other strings ring when i dont want them to, how do i stop that → bass.muting",
+    "my playing sounds sloppy and noisy what makes it clean → bass.muting",
+    "which finger mutes the strings on the low side when i play a note → picking.palmMute",
+  ];
+  const EN9_THROUGH = [
+    "notes die out at the 7th fret on the a string → technique.slides",
+    "strings sit really close to the frets and buzz on the low end → fretting.placement",
+    "sustain dies quickly on one note, d on the g string → technique.slides",
+    "how do i warm up before a 10k run → practice.warmUp",
+    "tips to memorise my exam notes fast → reading.neck",
+    "how do i stop making mistakes in excel → practice.mistakes",
+    "best way to mute a group chat → songs.learn",
+    "how long to practise driving before my test → practice.shortOften",
+  ];
+
+  it("en-9 (adv9a, the fresh test, measured once): 15 of 20 first, the three wrong and eight through as recorded", () => {
+    const nine = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST9);
+    expect(nine.held.length).toBe(20);
+    expect(TEST9.none.length).toBe(40);
+    expect(counts(nine, ADVICE_FLOOR).first).toBeGreaterThanOrEqual(15);
+    expect(nine.held.filter((p) => !p.good && over(p, ADVICE_FLOOR)).map((p) => `${p.q} → ${p.id}`)).toEqual(EN9_WRONG);
+    expect(nine.none.filter((p) => over(p, ADVICE_FLOOR)).map((p) => `${p.q} → ${p.id}`).sort()).toEqual([...EN9_THROUGH].sort());
+  });
+
   it("adv8: the gate holds a mostly unknown question to a content word, and costs no development question", () => {
     const index = buildAdviceIndex(FILE, "en");
     const tomatoes = rankAdvice("best way to grow tomatoes", index, null)[0];
