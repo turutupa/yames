@@ -39,6 +39,13 @@ Six examples were near copies of fresh questions, the two the review named among
 **So the prompt is not the one adv9b measured; adv9b's en-7 / en-8 / en-9 numbers describe the old prompt, and the
 en-10 run below is the one that counts.** The rules text and the six other examples are unchanged.
 
+## The freeze
+
+`coach-adv` 47e45b90 (adv9c-l: the lookup fixes and `fixtures/en-10.json`) merged as 3631849c; the vitest files
+and tsc green on it (`coach-advrc-vt3`: 11 files, 548 passed, 9 skipped; `coach-advrc-tsc3` exit 0); the prompt's
+examples checked against en-10 too (no near copy). The prompt, the deadline and the lookup are frozen at this
+commit, before the one en-10 run. en-10 at this head: 60 items, 22 with an entry found (the rest refused).
+
 EN10_SECTION
 
 ## Gates (DGX queue)
