@@ -78,7 +78,7 @@
       "downloadingNoPercent": "indiriliyor",
       "checking": "indirme denetleniyor",
       "warming": "ısınıyor",
-      "unloading": "kaldırılıyor"
+      "unloading": "boşaltılıyor"
     },
     "state": {
       "ready": "Yüklendi ve hazır",
@@ -99,7 +99,7 @@
     },
     "router": {
       "name": "Sor yardımcısı",
-      "what": "Yalnızca Sor'un yazdığını anlamasına yardım eder. Hiçbir şey yazmaz: ipuçları ve notlar yine kurallarla üretilir.",
+      "what": "Yalnızca Sor'un yazılan isteği anlamasına yardım eder. Hiçbir şey yazmaz: ipuçları ve notlar yine kurallarla üretilir.",
       "langs": "Şu dillerdeki istekleri anlar: {{langs}}.",
       "langsNotHere": "Yalnızca şu dillerdeki istekleri anlar: {{langs}}. Uygulamanın ayarlandığı dili anlamadığı için burada sunulmaz.",
       "langsNotHereChosen": "Yalnızca şu dillerdeki istekleri anlar: {{langs}}. Uygulamanın ayarlandığı dilde Sor kendi kurallarıyla çalışır."

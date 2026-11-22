@@ -78,7 +78,7 @@
       "downloadingNoPercent": "baixando",
       "checking": "verificando o download",
       "warming": "aquecendo",
-      "unloading": "descarregando"
+      "unloading": "liberando"
     },
     "state": {
       "ready": "Carregado e pronto",
@@ -94,8 +94,8 @@
       "downloading": "Baixando",
       "checking": "Verificando o download",
       "lowMemory": "Este computador tem menos memória do que este modelo precisa; pode ficar lento ou não carregar",
-      "warming": "Aquecendo. O Perguntar o usa quando isso terminar, nunca durante uma tomada",
-      "unloading": "Descarregando…"
+      "warming": "Aquecendo. Quando isso terminar, o Perguntar o usa, nunca durante uma tomada",
+      "unloading": "Liberando da memória…"
     },
     "router": {
       "name": "Ajudante Perguntar",

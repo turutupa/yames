@@ -78,7 +78,7 @@
       "downloadingNoPercent": "descargando",
       "checking": "comprobando la descarga",
       "warming": "calentando",
-      "unloading": "descargando de memoria"
+      "unloading": "liberando"
     },
     "state": {
       "ready": "Cargado y listo",
@@ -98,7 +98,7 @@
       "unloading": "Quitando de la memoria…"
     },
     "router": {
-      "name": "Ayudante Preguntar",
+      "name": "Ayudante de Preguntar",
       "what": "Solo ayuda a Preguntar a entender lo que escribes. No escribe nada: los consejos y las notas siguen saliendo de las reglas de la app.",
       "langs": "Entiende peticiones en {{langs}}.",
       "langsNotHere": "Entiende peticiones solo en {{langs}}, no en el idioma en que está la app, así que aquí no se ofrece.",

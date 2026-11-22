@@ -78,7 +78,7 @@
       "downloadingNoPercent": "pobieranie",
       "checking": "sprawdzanie pobranego pliku",
       "warming": "rozgrzewanie",
-      "unloading": "wyładowywanie"
+      "unloading": "zwalnianie pamięci"
     },
     "state": {
       "ready": "Wczytany i gotowy",
@@ -95,7 +95,7 @@
       "checking": "Sprawdzanie pobranego pliku",
       "lowMemory": "Ten komputer ma mniej pamięci, niż potrzebuje ten model; może działać wolno albo się nie wczytać",
       "warming": "Rozgrzewanie. Zapytaj użyje go, gdy to się skończy, nigdy podczas podejścia",
-      "unloading": "Wyładowywanie…"
+      "unloading": "Zwalnianie pamięci…"
     },
     "router": {
       "name": "Pomocnik Zapytaj",

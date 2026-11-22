@@ -78,7 +78,7 @@
       "downloadingNoPercent": "lädt herunter",
       "checking": "prüft den Download",
       "warming": "wärmt auf",
-      "unloading": "entlädt"
+      "unloading": "gibt frei"
     },
     "state": {
       "ready": "Geladen und bereit",
@@ -94,15 +94,15 @@
       "downloading": "Lädt herunter",
       "checking": "Prüft den Download",
       "lowMemory": "Dieser Computer hat weniger Arbeitsspeicher, als dieses Modell möchte; es kann langsam sein oder nicht laden",
-      "warming": "Wärmt auf. Fragen nutzt es, sobald das fertig ist, nie während eines Takes",
-      "unloading": "Entlädt…"
+      "warming": "Wärmt auf. „Fragen“ nutzt es, sobald das fertig ist, nie während eines Takes",
+      "unloading": "Gibt Speicher frei…"
     },
     "router": {
       "name": "Fragen-Helfer",
-      "what": "Hilft Fragen nur, zu verstehen, was du tippst. Es schreibt nichts: Tipps und Notizen kommen weiter aus den eigenen Regeln.",
+      "what": "Hilft nur „Fragen“, zu verstehen, was du tippst. Es schreibt nichts: Tipps und Notizen kommen weiter aus den Regeln der App.",
       "langs": "Versteht Anfragen auf {{langs}}.",
       "langsNotHere": "Versteht Anfragen nur auf {{langs}}, nicht in der Sprache, auf die diese App eingestellt ist, darum wird es hier nicht angeboten.",
-      "langsNotHereChosen": "Versteht Anfragen nur auf {{langs}}. In der Sprache, auf die diese App eingestellt ist, arbeitet Fragen mit seinen eigenen Regeln."
+      "langsNotHereChosen": "Versteht Anfragen nur auf {{langs}}. In der Sprache, auf die diese App eingestellt ist, arbeitet „Fragen“ mit seinen eigenen Regeln."
     },
     "why": {
       "phone": "Nicht auf diesem Gerät",

@@ -78,7 +78,7 @@
       "downloadingNoPercent": "téléchargement",
       "checking": "vérification du téléchargement",
       "warming": "préchauffage",
-      "unloading": "déchargement"
+      "unloading": "libération"
     },
     "state": {
       "ready": "Chargé et prêt",
@@ -95,10 +95,10 @@
       "checking": "Vérification du téléchargement",
       "lowMemory": "Cet ordinateur a moins de mémoire que ce modèle n'en demande ; il peut être lent ou ne pas se charger",
       "warming": "Préchauffage. Demander l'utilise une fois terminé, jamais pendant une prise",
-      "unloading": "Déchargement…"
+      "unloading": "Libération de la mémoire…"
     },
     "router": {
-      "name": "Aide Demander",
+      "name": "Aide pour Demander",
       "what": "Aide seulement Demander à comprendre ce que tu tapes. Il n'écrit rien : les conseils et les notes restent faits par les règles de l'app.",
       "langs": "Comprend les demandes en {{langs}}.",
       "langsNotHere": "Comprend les demandes en {{langs}} seulement, pas dans la langue de l'app, donc il n'est pas proposé ici.",

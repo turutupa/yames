@@ -78,7 +78,7 @@
       "downloadingNoPercent": "đang tải về",
       "checking": "đang kiểm tra bản tải về",
       "warming": "đang khởi động",
-      "unloading": "đang gỡ khỏi bộ nhớ"
+      "unloading": "đang gỡ tải"
     },
     "state": {
       "ready": "Đã tải và sẵn sàng",

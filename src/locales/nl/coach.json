@@ -78,7 +78,7 @@
       "downloadingNoPercent": "downloaden",
       "checking": "download controleren",
       "warming": "opwarmen",
-      "unloading": "ontladen"
+      "unloading": "uit geheugen"
     },
     "state": {
       "ready": "Geladen en klaar",
@@ -95,7 +95,7 @@
       "checking": "De download controleren",
       "lowMemory": "Deze computer heeft minder geheugen dan dit model wil; het kan traag zijn of niet laden",
       "warming": "Opwarmen. Vraag gebruikt het zodra dit klaar is, nooit tijdens een Take",
-      "unloading": "Ontladen…"
+      "unloading": "Uit het geheugen halen…"
     },
     "router": {
       "name": "Vraag-helper",

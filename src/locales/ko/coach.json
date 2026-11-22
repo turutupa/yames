@@ -78,7 +78,7 @@
       "downloadingNoPercent": "다운로드 중",
       "checking": "다운로드 확인 중",
       "warming": "준비 중",
-      "unloading": "내리는 중"
+      "unloading": "언로드 중"
     },
     "state": {
       "ready": "불러옴, 준비됨",
@@ -95,7 +95,7 @@
       "checking": "다운로드 확인 중",
       "lowMemory": "이 컴퓨터의 메모리가 이 모델에 필요한 양보다 적어서 느리거나 불러오지 못할 수 있습니다",
       "warming": "준비 중입니다. 준비가 끝나면 묻기가 이 모델을 사용하며, 테이크 중에는 사용하지 않습니다",
-      "unloading": "내리는 중…"
+      "unloading": "언로드하는 중…"
     },
     "router": {
       "name": "묻기 도우미",

@@ -78,7 +78,7 @@
       "downloadingNoPercent": "download",
       "checking": "verifica del download",
       "warming": "riscaldamento",
-      "unloading": "scaricamento"
+      "unloading": "liberazione"
     },
     "state": {
       "ready": "Caricato e pronto",
@@ -94,15 +94,15 @@
       "downloading": "Download in corso",
       "checking": "Verifica del download",
       "lowMemory": "Questo computer ha meno memoria di quella che vuole questo modello; potrebbe essere lento o non caricarsi",
-      "warming": "Si sta riscaldando. Chiedi lo usa quando ha finito, mai durante una Take",
-      "unloading": "Scaricamento dalla memoria…"
+      "warming": "Si sta riscaldando. «Chiedi» lo usa quando ha finito, mai durante una Take",
+      "unloading": "Liberazione della memoria…"
     },
     "router": {
       "name": "Aiuto per Chiedi",
-      "what": "Aiuta solo Chiedi a capire cosa scrivi. Non scrive nulla: consigli e note restano fatti dalle regole dell'app.",
+      "what": "Aiuta solo «Chiedi» a capire cosa scrivi. Non scrive nulla: consigli e note restano fatti dalle regole dell'app.",
       "langs": "Capisce le richieste in {{langs}}.",
       "langsNotHere": "Capisce le richieste solo in {{langs}}, non nella lingua impostata nell'app, quindi qui non viene proposto.",
-      "langsNotHereChosen": "Capisce le richieste solo in {{langs}}. Nella lingua impostata nell'app, Chiedi funziona con le sue regole."
+      "langsNotHereChosen": "Capisce le richieste solo in {{langs}}. Nella lingua impostata nell'app, «Chiedi» funziona con le sue regole."
     },
     "why": {
       "phone": "Non su questo dispositivo",
