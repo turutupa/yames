@@ -85,7 +85,7 @@ async function loadEval() {
     // The eval and the switch's test seam in one bundle (one module instance): the script turns the
     // switch on itself, so nothing under src/ but tests and the shot harness names the seam.
     stdin: {
-      contents: 'export * from "./src/coach/ask/advice/relevanceEval.ts";\nexport { __setAdviceOfferedForTests } from "./src/coach/ask/advice/advice.ts";\n',
+      contents: 'export * from "./src/coach/ask/advice/relevanceEval.ts";\nexport { __setAdviceOfferedForTests } from "./src/coach/ask/advice/advice.ts";\nexport { __setSymptomRouteForTests, __setSymptomGateForTests } from "./src/coach/ask/advice/lookup.ts";\n',
       resolveDir: root,
       sourcefile: "advice-relevance-entry.ts",
       loader: "ts",
@@ -139,6 +139,12 @@ async function prepare(ev, opt) {
   if (names.length === 0) fail("--sets is required");
   const sets = names.map((name) => ({ name, fixture: JSON.parse(readFileSync(path.join(fixturesDir, `${name}.json`), "utf8")), forced: forced.has(name) }));
   ev.__setAdviceOfferedForTests(true);
+  // adv12: `--symptom-route off` measures the lookup as it was before the triage route.
+  if (opt["symptom-route"] === "off" || opt["symptom-route"] === "triage") ev.__setSymptomRouteForTests(opt["symptom-route"]);
+  else if (opt["symptom-route"] !== undefined) fail("--symptom-route is triage or off");
+  // adv13: `--symptom-gate replace` measures adv12's gate (the triage entry instead of the caveat).
+  if (opt["symptom-gate"] === "replace" || opt["symptom-gate"] === "caveat") ev.__setSymptomGateForTests(opt["symptom-gate"]);
+  else if (opt["symptom-gate"] !== undefined) fail("--symptom-gate is caveat or replace");
   const file = await ev.loadEnglish();
   const items = ev.relevanceItems(sets, file);
   const deadlineMs = opt["deadline-ms"] !== undefined ? Number(opt["deadline-ms"]) : undefined;

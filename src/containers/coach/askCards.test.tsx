@@ -183,6 +183,26 @@ describe("answerCardFor: the seam for the text box's send path", () => {
     render(<AskCardTurn card={adviceCard("Slow the change down until it is clean.")} />);
     expect(screen.queryByTestId("ask-card-heading")).toBeNull();
   });
+
+  it("adv13: a caveat is drawn under the heading and above the answer, in the secondary caption, the source line unchanged; without one, none", () => {
+    const caveat = "If the problem stays at one fret or on one string however it is fretted and however gently it is played, or only a very hard press clears it, it is the instrument: a repair shop or a teacher should hear it.";
+    const { unmount } = render(<AskCardTurn card={adviceCard("Press only as hard as the note needs.", "How hard to press a note", caveat)} />);
+    const card = screen.getByTestId("ask-card");
+    const heading = screen.getByTestId("ask-card-heading");
+    const note = screen.getByTestId("ask-card-caveat");
+    expect(note).toHaveTextContent(caveat);
+    expect(note.className).toContain("coach-block-caption");
+    expect(card.firstElementChild).toBe(heading);
+    expect(heading.nextElementSibling).toBe(note);
+    // Above the answer: the answer's blocks come after it, and the caveat is not one of them.
+    const answer = screen.getByText("Press only as hard as the note needs.");
+    expect(note.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(note.contains(answer)).toBe(false);
+    expect(card).toHaveTextContent(t("coachBlocks.source.general"));
+    unmount();
+    render(<AskCardTurn card={adviceCard("Press only as hard as the note needs.", "How hard to press a note")} />);
+    expect(screen.queryByTestId("ask-card-caveat")).toBeNull();
+  });
 });
 
 describe("the seam: typed text, the router, then the cards, then the model (c2b1b)", () => {

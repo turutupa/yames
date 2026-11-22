@@ -1,5 +1,6 @@
 {
   "lng": "en",
+  "caveat": "If the problem stays at one fret or on one string however it is fretted and however gently it is played, or only a very hard press clears it, it is the instrument: a repair shop or a teacher should hear it.",
   "entries": {
     "practice.slowFirst": {
       "title": "What slow practice does for learning",
@@ -215,6 +216,11 @@
       "title": "How to practise position shifts",
       "asks": ["how do I move up and down the neck", "how do I shift positions", "my position shifts are not accurate", "how do I jump to another fret", "position change on the neck", "sliding to another position", "jumping to another fret accurately", "shifting hand position", "miss the target fret when shifting", "smooth shift up the neck", "move my hand along the fretboard", "I miss the fret when I jump up the neck", "moving my whole hand along the neck is clumsy", "how to land on the right fret after a big jump"],
       "answer": "Practise the shift as its own movement: the last note before it and the first note after. Look at the target fret before you move, keep the thumb loose so the hand can glide, and release pressure during the move. Slow and accurate first; the speed of the shift comes later."
+    },
+    "fretting.handsOrInstrument": {
+      "title": "Whether a buzz or dead note is the hands or instrument",
+      "asks": ["is the buzz my hands or my guitar", "a dead note on one fret only", "my notes die out too quickly", "the string sounds choked and thin"],
+      "answer": "Play the note alone and change one thing at a time. If it is clean when played gently but buzzes when the string is struck hard, it is the picking or plucking hand, and a lighter attack is what to practise. If it comes and goes with the fretting hand, try these in order: the fingertip just behind the fret; only as much pressure as gives a clean note; fingers arched clear of the next string; in a barre, the first finger rolled slightly onto its edge. If it stays at one fret or on one string however it is fretted and however gently it is played, or only a very hard press clears it, it is the instrument: a repair shop or a teacher should hear it."
     },
     "technique.legato": {
       "title": "How to play hammer-ons and pull-offs",

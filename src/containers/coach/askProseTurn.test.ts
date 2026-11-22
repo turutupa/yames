@@ -10,6 +10,7 @@ import type { CoachAskOutcome } from "../../ipc";
 import { mockInvoke, setInvokeResponse } from "../../test/mocks";
 import { publish, resetCoachBus } from "../../coach/bus";
 import { __resetModelForTests, __setModelLangsForTests, __setProseEnabledForTests, __setProseModelsForTests } from "../../coach/ask/model";
+import { __setAdviceOfferedForTests } from "../../coach/ask/advice/advice";
 import { PROSE_GRAMMAR } from "../../coach/ask/proseGrammar";
 import { fakeHost, toolCtx } from "../../coach/tools/fakeHost";
 import { __resetAskStoreForTests, getAskState, registerAskSender } from "./askStore";
@@ -77,6 +78,9 @@ beforeEach(() => {
   // Prose ships off (c3cc, `PROSE_ENABLED`); these tests are the prose turn, switched on for the test.
   // "prose as shipped" below switches it back.
   __setProseEnabledForTests(true);
+  // The authored advice ships on (advon); these tests are the prose turn without it, so it is
+  // switched off for them. A model choosing advice with the advice on is askAdvice.test.ts's.
+  __setAdviceOfferedForTests(false);
   setInvokeResponse("get_coach_capabilities", GPU);
   requests = [];
   unregister = registerAskSender(() => {});
@@ -84,6 +88,7 @@ beforeEach(() => {
   __setAskToolsForTests(fakeHost({ view: "beat", paths: [] }), toolCtx({ screen: "today" }));
 });
 afterEach(() => {
+  __setAdviceOfferedForTests(null);
   __resetModelTurnForTests();
   setAskNextAnswerer(null);
   unregister();

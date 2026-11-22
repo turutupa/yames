@@ -53,12 +53,16 @@ const entries = Object.values(advice.entries ?? {});
 const title = entries.map((e) => e.title ?? "").sort((a, b) => b.length - a.length)[0];
 const answer = (entries.find((e) => typeof e.answer === "string")?.answer ?? "").slice(0, 60);
 if (!title || !answer) fail("no advice title or answer in en.json");
+// adv13: the instrument caveat shown above a prone entry.
+const caveat = typeof advice.caveat === "string" ? advice.caveat.trim() : "";
+if (!caveat) fail("no instrument caveat in en.json: update this script");
 
 const needles = [
   ["the relevance prompt's task line", task],
   ["an example question", examples[examples.length - 1]],
   ["an advice title", title],
   ["an advice answer", answer],
+  ["the instrument caveat", caveat],
 ];
 
 function* files(dir) {

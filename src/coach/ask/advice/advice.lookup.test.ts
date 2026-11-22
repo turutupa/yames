@@ -7,7 +7,13 @@
  * With `ADVICE_REPORT=1` it prints every question's best entry and the grid
  * the floor was chosen from (ask weight × the best two-quadrant floor).
  */
-import { afterEach, describe, expect, it } from "vitest";
+/*
+ * adv12: every test in this file runs with `SYMPTOM_ROUTE` "off", which is the lookup exactly as it was
+ * before the triage route; so every pin here (the development sets, the fresh sets en-11 and en-12, the
+ * guard's both sides) holding unchanged IS the test that "off" restores it. The triage route's own tests
+ * are `advice.symptom.test.ts`.
+ */
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { SearchFloor } from "../search";
 import { __setAdviceOfferedForTests, ADVICE_IDS, ADVICE_OFFERED, adviceLoaded, type AdviceFile } from "./advice";
 import {
@@ -30,6 +36,8 @@ import {
   primeAdvice,
   rankAdvice,
   tuningSymptom,
+  __setSymptomRouteForTests,
+  TRIAGE_ID,
 } from "./lookup";
 import { loadAdvice } from "./advice";
 import enText from "./text/en.json";
@@ -116,6 +124,8 @@ const TEST_FIRST_AT_LEAST = 142;
 const TEST3_FIRST_AT_LEAST = 66;
 
 afterEach(() => __setAdviceOfferedForTests(null));
+beforeEach(() => __setSymptomRouteForTests("off"));
+afterEach(() => __setSymptomRouteForTests(null));
 
 /**
  * `refused`: `adviceRefuses` stops it before the ranking, as `adviceFor` does; never first.
@@ -235,7 +245,8 @@ function bestFloor(held: Point[], none: Point[], minStrength = 0): { floor: Sear
 describe("the floor, fitted on fixtures/en.json", () => {
   it("the fixtures are what the design says: every entry reached, near misses present", () => {
     const reached = new Set(QUESTIONS.flatMap((x) => x.expect));
-    for (const id of ADVICE_IDS) expect(reached.has(id), id).toBe(true);
+    // adv12: not the triage entry: it is never ranked (the symptom route reaches it; advice.symptom.test.ts).
+    for (const id of ADVICE_IDS.filter((x) => x !== TRIAGE_ID)) expect(reached.has(id), id).toBe(true);
     expect(NONE.length).toBeGreaterThanOrEqual(40);
   });
 
@@ -390,7 +401,8 @@ describe("the floor, fitted on fixtures/en.json", () => {
   const EN8_THROUGH = [
     "why does my g string go flat every time i bend → technique.bends",
     "my open chords sound off even though every string is in pitch → chords.cleanChords",
-    "notes get sharper the higher i play on the neck → reading.neck",
+    // adv14 (re-read of adv13, finding 3): "notes get sharper the higher i play on the neck" is refused, a tuning
+    // symptom ("sharper", "the higher i play"), under every route: the one change to "off".
     // adv9 (review adv8 finding 1): "fret buzz on just the b string" is refused, a buzz at a named string with no fretting cue.
     // adv9c (review adv9a G): "my high e string keeps snapping at the bridge" is refused, a string that keeps snapping.
     "strings buzz when i play loud but not soft → picking.dynamics",
@@ -1240,13 +1252,16 @@ describe("near misses and real phrasings, through adviceFor (switch on)", () => 
 });
 
 describe("the switch", () => {
-  it("ships off", () => {
-    expect(ADVICE_OFFERED).toBe(false);
-    expect(adviceAnswers("en")).toBe(false);
+  it("ships on, in English only (the owner, 2026-11-22)", () => {
+    expect(ADVICE_OFFERED).toBe(true);
+    expect(adviceAnswers("en")).toBe(true);
+    expect(adviceAnswers("de")).toBe(false);
   });
 
   // That priming loads nothing while off is `askAdvice.test.ts`'s first test (a fresh module, nothing loaded before it).
-  it("off: nothing answers, even with the words in memory", async () => {
+  it("off (the switch put back): nothing answers, even with the words in memory", async () => {
+    __setAdviceOfferedForTests(false);
+    expect(adviceAnswers("en")).toBe(false);
     await loadAdvice("en");
     expect(adviceFor("how should I practise chord changes", "en")).toBeNull();
   });

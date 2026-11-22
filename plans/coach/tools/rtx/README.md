@@ -108,6 +108,13 @@ bash plans/coach/tools/rtx/probe-rtx.sh build <sha8> && bash plans/coach/tools/r
 #   a second pass: `runs <sha8> p2`; one run: `one <sha8> <pass> <label> <flags...>`; PREFIX=coach-<leg> names the jobs
 ```
 
+## Vulkan: the router b2d, the probe with the router and M2 (leg rtxh, session 12)
+
+`rtxh-b2d.sh`, `rtxh-probe.sh [branch]`, `rtxh-m2.sh [branch]` (DGX; `--dry-run`, `--summary`), sharing
+`rtxh-lib.sh`; `rtxh-rtx.sh` / `rtxh-probe.ps1` on the RTX (`model`, `file`, `build` = coach-llm-vulkan
+probe + coach-eval into `C:\yt-coach\bin\*-vk-<sha8>.exe`, `run`, `cold`); `rtxh-b2d-score.sh` and
+`rtxh-lat.py` score on the DGX. The order, the commands and what a PASS looks like: `plans/coach/progress/rtxh.md`.
+
 ## The Windows installer (leg win1)
 
 The owner tests from a Windows ARM64 installer in `C:\Users\delgado\Desktop\yames-test\` (OWNER-UPDATES

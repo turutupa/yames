@@ -2,7 +2,9 @@
 
 A teacher's general answers to general questions ("how do I practise chord changes?"), written by
 us, never by a model, shown in Ask under "General advice · not from your playing". Design and
-history: `plans/coach/progress/adv1.md`. **Dark**: `ADVICE_OFFERED` in `advice.ts` ships false.
+history: `plans/coach/progress/adv1.md`. **On, English only**: `ADVICE_OFFERED` in `advice.ts` ships true, and `ADVICE_CHECK`
+in `relevance.ts` ships "required" (no card without a loaded model's yes); the advon commit is the
+switch, and reverting it alone gives back the dark build.
 
 - `advice.ts`: the ids (`ADVICE_IDS`, never renamed once published), topics, `see`, the switch,
   `ADVICE_LANGS`, the lazy loader.

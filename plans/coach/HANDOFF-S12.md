@@ -20,7 +20,35 @@ not offered; a plateau rest that ends on a day; **a delivery by 18:30 PT**; the 
 - Before 20:00 the RTX runs only `gates-rtx.sh coach --rust <touched specs>` and
   `installer-rtx.sh coach`.
 
-## DELIVERED at 13:10: delivery 4 (code 374afee2). Newer than everything below.
+## DELIVERED at 15:45: delivery 5 (code cb004564): THE ADVICE CARD IS ON. Newer than everything below.
+
+- **The switch is one commit: `git revert 587fc5ee`** (on `coach`, merged by cb004564; 68b6fb08
+  beside it only makes the screenshot harness draw the card). English only,
+  `ADVICE_CHECK = "required"`. On the relay's word of 15:10 ((A), flip tonight) under the owner's
+  entry of 11:05, after `en-13` and `en-14` came out clean under both models
+  (`progress/adv14.md`; STATUS's last line has the design and every number).
+- Installer `Yames_1.3.0-local.2611221536_arm64-setup_cb004564.exe`, SHA-256
+  `4378F0085D22E9F0D38843B9900DB2B6C8980F63251BC5CB86D357F3DAAF8F27`; TEST-TOMORROW.md opens with
+  "Since the 13:00 build"; the bundle is rewritten; the relay was told and builds the APK.
+- Gates on cb004564: all green but two layout scenes, neither from the change:
+  `ask.spec.ts` "the drawer over a Session at 1024 x 768" (the known flake: 6 of 6 alone) and
+  **`songs-review.spec.ts:191` "the verdict does not start where the tab did" (2.05 px against a
+  2 px allowance): a new-to-us intermittent, 1 of 18 alone, 3 of 36 on delivery 4's code**
+  (`/tmp/coach-orch/s12-review-base.log`). Open: a small leg (Songs, not coach code).
+- **If tonight's M2 fails** (the check on Vulkan: `rtxh-m2.sh`): revert 587fc5ee, gate (tsc,
+  vitest, build + `check:dist-advice`, the Ask layout specs), a new installer, tell the relay.
+- **The advice set's next round** (`coach-adv` 9be0a743 = merged): (1) the triage heading under
+  the check: the models say no to it for about half the symptom questions (25 to 34 of 60 get
+  nothing): a fallback or a better heading; (2) the 25 s after a Stop: let the question wait for
+  the worker; (3) Studio's median behind a generation turns the check off for 10 minutes: busy
+  answers must not feed the median; (4) the caveat on 21.8 % of technique cards on the development
+  sets (fragments and statements that are how-tos: "hammer ons and pull offs how"); (5) the last
+  read's fixes were not re-read (`adv14-review.md`: its findings 1 to 4 were fixed in the freeze
+  commit); (6) the fourteen languages: each owes the triage entry, the caveat (one fixed sentence,
+  measured at 360 px in the longest language), its own frames and guards, and its own two clean
+  fresh sets; (7) `en-13` and `en-14` are spent: development sets from now on.
+
+## DELIVERED at 13:10: delivery 4 (code 374afee2)
 
 - Installer `Yames_1.3.0-local.2611221258_arm64-setup_374afee2.exe`, SHA-256
   `EA41A52FDECDA9B203B39F9F83362A5084EF420174302A81C5334D533E36FB2C`, in the drop folder;
@@ -41,10 +69,77 @@ not offered; a plateau rest that ends on a day; **a delivery by 18:30 PT**; the 
   full layout suite 1,611 passed (11.5 minutes on the DGX); RTX tsc, vitest 54,104, build, the ten
   touched specs 193 passed, rust-lib 1,322 at 43433822 (the same Rust).
 
+**13:30, after the delivery:** the relay merged delivery 4 into `revamp` (555e5dfee9) and built the
+APK `Yames_1.3.0-beta.17_arm64_555e5dfee9.apk` (named in TEST-TOMORROW.md at `coach` 822264ab).
+`coach-advp` (42a6a650) is merged into `coach`: the probe's `--advice-check` mode (read: MERGE,
+numbers trustworthy; its finding 1 fixed: a row that measured nothing exits 2), the DGX rows, and
+**tonight's RTX scripts and runbook: `plans/coach/progress/rtxh.md`** (start commands in order,
+all on the lock `coach-rtx`; about 2.5 to 3 h in all; do not run `installer-rtx.sh` beside a probe
+row):
+1. `bash plans/coach/tools/rtx/rtxh-b2d.sh`, then after `job wait coach-rtxh-b2d-eval-r2`:
+   `bash plans/coach/tools/rtx/rtxh-b2d.sh score r2` (PASS: `VERDICT PASS vk-b2d-r2: en, de, fr,
+   zh-CN at the gate in the chain on Vulkan`);
+2. `bash plans/coach/tools/rtx/rtxh-probe.sh coach` (rows baseline, `router-load`, `router`,
+   `std-load`; read with `--summary` and `--rows`);
+3. `bash plans/coach/tools/rtx/rtxh-m2.sh coach` (needs run 2's binary; M2 fails on any timeout or
+   a max of 2 s or more in the 250 ms or burst rows, or a cold second check of 1 s or more);
+4. `bash plans/coach/tools/rtx/gates-rtx.sh coach --no-node --shards 4` (about 80 minutes).
+Not verified before a real run: the new `rtxh-probe.ps1`, the Vulkan build at the head (ninja),
+whether the 8B is on the PC, the pulls' times.
+
+**Running at 13:30: adv12** (`~/yames-coach-adv`, `coach-adv` from ce1cc2cf): the triage entry
+(`fretting.handsOrInstrument`, "Whether a buzz or dead note is the hands or instrument"; its text
+read and approved by the orchestrator: `/tmp/coach-orch/s12/adv12-entry.md`), the symptom route
+(`isSymptomQuestion` → triage; `SYMPTOM_ROUTE` "triage" / "off"), read once
+(`adv12-review.md`: MERGE AFTER 1 to 4: the sound vocabulary is a closed list and about 30 of 40
+rewordings still reached the ranking). **The orchestrator's addition after that read: a gate on
+the DESTINATION**: entries tagged `symptomProne` (those a faulty instrument can be mistaken for)
+are shown only for a close restatement of their own asks; anything else that lands on one gets
+the triage card. Then a second read (`adv12-code2` → `adv12-review2.md`), the freeze, and two
+fresh sets `en-13`, `en-14` (60 symptom or fault questions each, 20 everyday, 40 technique),
+each measured once; `adv12-done` says CLEAN / NOT CLEAN per set and model. The specificity cost
+of the word route alone on the development sets: 26 right-firsts go to the triage card (mostly
+"Why a string in a chord does not ring" and "How to make a barre chord sound clean"). A variant
+to put to the relay with numbers once the sets are in: the triage lines first, then the specific
+entry under them (wins the 26 back, and no card is shown without the conditional).
+
+**16:10: the advice round after adv12** (all on `coach-adv`, dark, not merged into `coach` since
+ce1cc2cf; notes `progress/adv12.md`, `adv13.md`, `adv13-HANDOFF.md`; reads
+`/tmp/coach-orch/s12/adv12-review.md`, `adv13-review.md`, `adv13-review2.md`):
+- adv12's destination gate as a REPLACEMENT (a prone entry only for a near-verbatim how-to, else
+  the triage card) leaked nothing but replaced 206 of 660 right-first answers on the development
+  sets, and the models say yes to the triage heading about one time in three: stopped before its
+  freeze, no fresh set spent.
+- **adv13 (b78612a3, not frozen): the gate keeps the specific entry and shows ONE fixed caveat
+  sentence above it** ("If it stays at one fret or on one string however it is fretted, or only a
+  very hard press clears it, it is the instrument: a repair shop or a teacher should hear it.";
+  the relay agreed at 14:10: "never to a pressing card" meant "never without the conditional").
+  The decision, as it stands: a symptom question (by sound words) → triage when no entry or a
+  non-prone entry ranks, a prone entry under the caveat when one ranks; any question landing on a
+  prone entry (23 entries whose subject is how a note sounds) is BARE only as a plain how-to
+  (a METHOD frame: the player is the subject of an action verb; no fix-verb; no instrument noun
+  as a verb's subject; **no single fret or string named**), else under the caveat; a complaint
+  form landing on a non-prone entry → triage. The rule that made this work: **enumerate the safe
+  side (ways of asking a plain how-to: closed), never the complaint side (open)**. A first
+  noise fix that showed the caveat only when the question named a listed sound re-opened the
+  leak and was taken out.
+- Development sets (route off / replace / caveat): right-first 660 / 453 / 658; symptom or fault
+  questions shown a bare card 0 (counted against the sets' labels, not the classifier); the 55
+  reviewer rewordings 26 triage / 23 caveat / 6 nothing / 0 bare; the caveat is on 21% of
+  technique cards (the relay wants it rare; about one in five).
+- **Running: adv14** (fresh agent, same worktree): the re-read of adv13's last delta
+  (`adv13-review2.md`), fixes, the freeze, then `en-13` and `en-14` (60 symptom or fault questions
+  labelled by their authors, 20 everyday, 40 technique; one run per model, `"required"`, no
+  refit); "misleading" = a labelled symptom or fault question shown a BARE card. Ends with
+  `/tmp/coach-orch/s12/adv14-done` (per model, per set: CLEAN / NOT CLEAN) and
+  `progress/adv14.md`. **The switch rule (the relay's): two consecutive clean fresh sets.** If
+  both are clean under both models: tell the relay; the switch is the owner's and the relay's
+  word, as its own commit (`ADVICE_OFFERED` true for English, `ADVICE_CHECK = "required"`), after
+  `coach-adv` is merged and gated (tsc, vitest, build + `check:dist-advice`, the three Ask layout
+  specs, `i18n.songs-wave`), and M2 from tonight's RTX runs.
+
 **Open after the delivery, in this order:**
-1. **`coach-advp` (ccad0bce)**: the probe's `--advice-check` mode, `probe-advp.sh`, the results
-   (`evals/coach/results/2026-11-22-advice-check-probe.md`): hard gates 0 in all 12 rows. Not in
-   delivery 4. A light read of `advp-review.diff` (the probe binary only), then merge, `test:rust`.
+1. (done at 13:25) `coach-advp` merged; `coach-s12-g3-rust` is the Rust suite on that head.
 2. **The triage entry, on a branch, dark** (the relay's call of 12:50, the owner is being told; if
    they object the branch is dropped): one authored entry for symptom questions ("a buzz, a dead
    note, short sustain, a note that chokes or will not ring: the hands or the instrument?"), every
