@@ -147,7 +147,7 @@
       },
       "answersRuleMade": "Trener odpowiada na podstawie twoich podejść i ścieżek.",
       "answersLangs": "Własnymi słowami w językach: {{langs}}.",
-      "answersAdvice": "Trener odpowiada na podstawie twoich podejść i ścieżek. Gdy model jest gotowy, daje też ogólne rady po angielsku, oznaczone jako takie.",
+      "answersAdvice": "Trener odpowiada na podstawie twoich podejść i ścieżek. Gdy Studio jest gotowe, może też dawać ogólne rady po angielsku, oznaczone jako takie.",
       "notebook": {
         "leftOutTitle": "Pominięte wiersze",
         "empty": "Nic nie pominięto.",

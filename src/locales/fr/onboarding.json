@@ -70,7 +70,7 @@
       "what1": "Le coach lit tes prises et tes parcours : il te donne la ligne d'Aujourd'hui, une note après une prise et des réponses quand tu demandes.",
       "question": "Un modèle doit-il aussi mettre les notes du coach dans ses propres mots ?",
       "withoutModel": "Désactivé te donne quand même la ligne, la note, les outils et des réponses tirées de tes prises et de tes parcours.",
-      "modelBuys": "Avec un modèle, la note après une prise et le résumé après une séance peuvent être mis dans les mots du modèle, et en anglais les conseils pendant que tu joues aussi. Demander répond toujours avec les règles propres à l'app, et tout ce qui est mesuré vient de l'app dans les deux cas.",
+      "modelBuys": "Avec un modèle, la note après une prise et le résumé après une séance peuvent être mis dans les mots du modèle, et en anglais les conseils pendant que tu joues aussi. Demander répond avec les règles propres à l'app ; en anglais, Studio peut aussi ajouter des conseils généraux dans ses propres mots, signalés comme tels. Tout ce qui est mesuré vient de l'app dans les deux cas.",
       "privacy": "Tout tourne sur cette machine. Ton audio n'en sort jamais et les versions publiées ne l'enregistrent pas.",
       "recommended": "Recommandé",
       "off": {

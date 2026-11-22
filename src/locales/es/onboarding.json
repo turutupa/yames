@@ -70,7 +70,7 @@
       "what1": "El coach lee tus tomas y tus rutas: te da la línea de Hoy, una nota tras una toma y respuestas cuando preguntas.",
       "question": "¿Quieres que un modelo ponga también las notas del coach en sus propias palabras?",
       "withoutModel": "Desactivado te sigue dando la línea, la nota, las herramientas y respuestas a partir de tus tomas y rutas.",
-      "modelBuys": "Con un modelo, la nota tras una toma y el resumen tras una sesión pueden ir en las palabras del propio modelo, y en inglés también los consejos mientras tocas. Preguntar sigue respondiendo con las reglas propias de la app, y todo lo medido sale de la app en cualquier caso.",
+      "modelBuys": "Con un modelo, la nota tras una toma y el resumen tras una sesión pueden ir en las palabras del propio modelo, y en inglés también los consejos mientras tocas. Preguntar responde con las reglas propias de la app; en inglés, Studio también puede añadir consejo general con sus propias palabras, indicado como tal. Todo lo medido sale de la app en cualquier caso.",
       "privacy": "Todo funciona en este equipo. Tu audio nunca sale de él y las versiones publicadas no lo graban.",
       "recommended": "Recomendado",
       "off": {
