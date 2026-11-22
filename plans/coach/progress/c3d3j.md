@@ -53,6 +53,23 @@ Findings from `/tmp/coach-orch/s11/c3d3g-review.md`.
   as today's, router not offered).
 - `coach-c3d3j-layout2`: settings: 17 passed.
 
+## The read (`/tmp/coach-orch/s12/c3d3j-review.md`, VERDICT: MERGE) and its fixes
+
+- 1 (LOW) pt-BR, ru, pl, vi `busy` said the held download "will start": now "can start".
+- 2 (LOW) de `tiersRouter` "die passende Antwort" → "eine Antwort".
+- 3 (LOW) the router row's state line read "Loads when the app is idle" where item 5 never loads
+  it: `routerStateText` says `coachModel.router.notLoadedHere` ("Downloaded, not loaded: not used in
+  this language") for a waiting row outside its languages; fifteen locales, second-read (nl, ru fixed;
+  pl's "niewczytany" kept: participles with "nie" are written together).
+- N2 the L1 comment now says what a reload does; N3 the dialog's note only where a Download is held
+  back for it; N4 the refusal bar only while the router's download runs; N5 Settings' Standard and
+  Studio tooltips give the reason during it.
+- N1 (startup language race: the gate may open before the stored language lands, and a router
+  loaded under "en" then stays resident) left: likely-ordered, and a router resident is by design
+  not unloaded on a language change.
+- Gates after the fixes: `coach-c3d3j-tsc4` clean; `coach-c3d3j-vitest3` 16 files, 307 tests pass;
+  `coach-c3d3j-layout3` coach-router, coach-model, coach-settings, firstrun, settings: 96 passed.
+
 ## Open
 
 - No picture of M1's screens: the shot harness offers the router only to the selector's row
