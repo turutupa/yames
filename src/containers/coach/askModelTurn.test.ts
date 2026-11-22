@@ -232,6 +232,20 @@ describe("the last exchange the model reads (`Before:`): never a line a tool ans
     await flush();
     expect(context()).toContain("Before: what should I practise for speed");
   });
+
+  // pol5 review 2, finding 1: a library jam with no usable name before the loaded one.
+  it("Jam loaded names the loaded jam's own library entry, past an unnamed jam", async () => {
+    const jams = [
+      { id: "j0", name: "" },
+      { id: "j2", name: "Rock in E" },
+      { id: "j1", name: "Funk, slow" },
+    ];
+    host = fakeHost({ view: "jam", paths: TEST_PATHS }, { jams: () => jams as unknown as ReturnType<FakeHost["jams"]> });
+    __setAskToolsForTests(host, toolCtx({ screen: "jam", jam: { jam: { id: "j1", name: "Funk 90", bpm: 90 } } as unknown as ReturnType<typeof toolCtx>["jam"] }));
+    answerTyped("what should I practise for speed", "en");
+    await flush();
+    expect(context()).toContain("Jam loaded: Funk, slow");
+  });
 });
 
 describe("every cancel: the generation is cancelled in Rust and its result dropped", () => {

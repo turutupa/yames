@@ -114,6 +114,29 @@ describe("the press and its Undo", () => {
     other.unmount();
   });
 
+  // pol3b2 F4: B's Undo puts A's value back; A's Undo, once hidden, does not come back.
+  it("a hidden Undo stays hidden when a later press's Undo puts its value back", async () => {
+    const fake = await installSettings({});
+    const ask = renderHook(() => useFinisherPressHolds("1"));
+    await act(async () => {
+      await setFinisherToday(BLUES, "1", NOW);
+    });
+    expect(ask.result.current).toBe(true);
+    await act(async () => {
+      await setFinisherToday(ROCK, "2", NOW);
+    });
+    expect(ask.result.current).toBe(false);
+    await act(async () => {
+      expect(await undoFinisherPress("2")).toBe("undone");
+    });
+    expect(finisherStored()).toEqual({ ...BLUES, day: TODAY });
+    expect(ask.result.current).toBe(false);
+    expect(finisherPressHolds("1")).toBe(false);
+    expect(await undoFinisherPress("1")).toBe("gone");
+    expect(fake.writes.at(-1)).toEqual([FINISHER_KEY, { ...BLUES, day: TODAY }]);
+    ask.unmount();
+  });
+
   it("the same jam again is unchanged: nothing written, nothing to undo", async () => {
     const fake = await installSettings({ [FINISHER_KEY]: { ...BLUES, day: TODAY } });
     expect(await setFinisherToday(BLUES, "1", NOW)).toBe("unchanged");

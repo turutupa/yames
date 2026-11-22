@@ -93,6 +93,8 @@ const listeners = new Set<() => void>();
  * so any later write retires its Undo even when the key reads null again.
  */
 const pressed = new Map<string, { before: StoredFinisher | null; wrote: StoredFinisher | null; gen?: number }>();
+/** Presses seen not to stand any more (`finisherPressHolds`): their Undo stays gone. */
+const retired = new Set<string>();
 /** Successful writes so far (fin1: a Remove's Undo holds only while it was the last). */
 let writes = 0;
 
@@ -227,6 +229,7 @@ export function resetFinisherForTest(): void {
   writing = Promise.resolve();
   writes = 0;
   pressed.clear();
+  retired.clear();
   listeners.clear();
 }
 
@@ -250,9 +253,15 @@ export function useFinisherStored(): StoredFinisher | null {
  * nothing from the store (c5a1bb review L3, pol3b).
  */
 export function finisherPressHolds(token: string): boolean {
+  if (retired.has(token)) return false;
   const press = pressed.get(token);
   if (!press || state !== "read") return true;
-  return pressStands(press);
+  if (pressStands(press)) return true;
+  // Gone for good the first time it is seen not to stand: a later press's Undo
+  // that puts this press's value back must not bring this Undo back (pol3b2 F4).
+  retired.add(token);
+  pressed.delete(token);
+  return false;
 }
 
 function watch(fn: () => void) {
