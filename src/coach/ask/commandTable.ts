@@ -83,6 +83,12 @@ export type CommandTable = {
    * `units.step` are still read before a number ("bar 3").
    */
   ordinalPlaces?: { bar?: Words; step?: Words };
+  /**
+   * Optional (pol3c, pol2 item 15). What a play verb names when it names no
+   * exercise ("play some music", "play something"): the whole of what follows
+   * the verb, fillers off. Such a line is a near-miss, never `play_exercise`.
+   */
+  vagueThings?: Words;
   verbs: WordsOf<VerbId>;
   /** `go_to`'s screens. */
   screens: WordsOf<(typeof GO_TO_SCREENS)[number]>;
@@ -346,6 +352,7 @@ function lists(table: CommandTable): Array<[string, Words]> {
   for (const [id, words] of Object.entries(table.gradesRule ?? {})) if (words) out.push([`gradesRule.${id}`, words]);
   if (table.neverNot !== undefined) out.push(["neverNot", table.neverNot]);
   for (const [id, words] of Object.entries(table.ordinalPlaces ?? {})) if (words) out.push([`ordinalPlaces.${id}`, words]);
+  if (table.vagueThings !== undefined) out.push(["vagueThings", table.vagueThings]);
   return out;
 }
 

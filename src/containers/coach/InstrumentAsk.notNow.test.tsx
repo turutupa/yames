@@ -257,6 +257,39 @@ describe("on Today", () => {
     expect(screen.queryByTestId("today-instrument-ask-undo")).toBeNull();
   });
 
+  it("pol3c: a Not now answered since in Settings → Coach leaves no receipt and no Undo on Today", async () => {
+    render(<InstrumentAsk testId="today-instrument-ask" now={Date.now()} />);
+    await settle();
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("today-instrument-ask-not-now"));
+    });
+    expect(screen.getByTestId("today-instrument-ask-undo")).toBeInTheDocument();
+    // Settings is an overlay: Today stays mounted while the player answers Bass there.
+    act(() => publishInstrumentChoice({ read: true, instrument: "bass", picked: true }));
+    expect(screen.queryByTestId("today-instrument-ask-receipt")).toBeNull();
+    expect(screen.queryByTestId("today-instrument-ask-undo")).toBeNull();
+    expect(screen.queryByTestId("today-instrument-ask")).toBeNull();
+  });
+
+  it("pol3c: a failed save that lands after a Take does not bring the retired Undo back (Settings stays mounted)", async () => {
+    let settleSave: (ok: boolean) => void = () => {};
+    registerInstrumentApplier(() => new Promise<boolean>((r) => (settleSave = r)));
+    render(<InstrumentAsk testId="settings-ask" />);
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("settings-ask-bass"));
+    });
+    expect(screen.getByTestId("settings-ask-undo")).toBeInTheDocument();
+    act(() => setCoachClickPlaying(true));
+    act(() => setCoachClickPlaying(false));
+    expect(screen.queryByTestId("settings-ask-undo")).toBeNull();
+    await act(async () => {
+      settleSave(false);
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(screen.getByTestId("settings-ask-receipt")).toHaveTextContent(t("notebook.ui.notSaved"));
+    expect(screen.queryByTestId("settings-ask-undo")).toBeNull();
+  });
+
   it("a save that does not land says so", async () => {
     failSave = "coach.cards";
     render(<InstrumentAsk testId="today-instrument-ask" now={Date.now()} />);

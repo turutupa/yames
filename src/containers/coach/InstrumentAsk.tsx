@@ -78,16 +78,25 @@ export function InstrumentAsk({
   // A Take (or a Session) retires the Undo; the receipt stays a plain line.
   // Noted during the render the hold arrives in, not by a state update after
   // it: that would commit a second render once the Take has started (inst1b, L1).
-  const retiredUndo = useRef<Receipt | null>(null);
-  if (hold && receipt) retiredUndo.current = receipt;
+  // The token is the press's own undo record, not the receipt object: a failed
+  // save replaces the receipt with a `notSaved` copy, which must not bring a
+  // retired Undo back (pol3c, inst2's LOW-1).
+  const retiredUndo = useRef<InstrumentUndo | InstrumentNotNow | null>(null);
+  const token = receipt ? (receipt.answer === "notNow" ? receipt.notNow : receipt.undo) : null;
+  if (hold && token) retiredUndo.current = token;
 
   if (hold) return null;
+
+  // A "Not now" answered since by another way (Settings → Coach, the wizard):
+  // its receipt would promise a question that is no longer owed, and its Undo
+  // would put back a record nothing reads (pol3c, inst2's LOW-2).
+  if (receipt?.answer === "notNow" && !instrumentAskDue(choice)) return null;
 
   if (receipt) {
     // Gone too once the instrument moved by any other way (Settings, W1), or,
     // for "Not now", once its record moved.
     const undoGood =
-      retiredUndo.current !== receipt &&
+      retiredUndo.current !== token &&
       (receipt.answer === "notNow" ? instrumentNotNowUndoGood(receipt.notNow) : instrumentUndoGood(receipt.undo));
     const said =
       receipt.answer === "notNow"

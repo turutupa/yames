@@ -74,6 +74,18 @@ export function pinNoteShown(record: PinRecord): boolean {
   }
 }
 
+/**
+ * A jam take started or ended (pol3c, review pol3a L1): the Ask panel stays
+ * mounted through a jam take, so a live Undo's "not during a Take" is drawn
+ * again here rather than waiting for the Undo's own expiry. Once per flip,
+ * never per beat; nothing is told when no live record carries a note.
+ */
+export function notePinsTakeChanged(): void {
+  for (const record of records.values()) {
+    if (record.state === "live" && record.note) return tell();
+  }
+}
+
 /** Set by `MainWindow` on mount; the returned function clears it. */
 export function registerJamPin(next: JamPinDoor | null): () => void {
   door = next;

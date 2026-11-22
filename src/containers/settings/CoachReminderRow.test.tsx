@@ -494,7 +494,8 @@ describe("Today's reminder line across midnight (rem2b M1)", () => {
   });
 
   it("the window brought forward fires visibilitychange and focus: one read for the pair (review rem2c L3)", async () => {
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+    // `performance` too: the pair is told apart on the monotonic clock (pol3c, review pol3a L5).
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date", "performance"] });
     vi.setSystemTime(new Date(2026, 10, 23, 18, 30));
     store.disk.set("coach.reminder", { on: true, time: "18:00", days: [1], since: Date.now() - DAY });
     render(today([]));
