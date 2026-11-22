@@ -12,8 +12,11 @@ history: `plans/coach/progress/adv1.md`. **Dark**: `ADVICE_OFFERED` in `advice.t
   is what is shown.
 - `fixtures/<lng>.json`: held-out questions with the entries that should answer them, and `none`,
   questions no entry may answer. The lookup's floor is set on them. English has two:
-  `fixtures/en.json`, the tuning set the floor is fitted on, and `fixtures/en-2.json`, the test set,
-  written by someone who saw only the ids and answers (never the asks). Never write an ask from
+  `fixtures/en.json`, the tuning set the floor is fitted on, and `fixtures/en-2.json` and
+  `en-3.json`, test sets written by someone who saw only the ids and answers (never the asks).
+  Before ranking, `adviceRefuses` stops tuning, pain, a fact card's question and `notAdvice`
+  (set-up, body, gear, the player's numbers, commands, theory facts; English only: a new language
+  needs its own before it joins `ADVICE_LANGS`). Never write an ask from
   either fixtures file: the moment a fixture question informs an ask, that set stops measuring.
 
 ## What makes a good ask

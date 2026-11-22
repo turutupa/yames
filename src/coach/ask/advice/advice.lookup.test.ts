@@ -58,7 +58,7 @@ const reachesLookup = (q: string) => !adviceRefuses(q);
 /**
  * The line the fit must stay at or above: held-out questions whose first entry
  * over the floor is one a teacher would answer with (measured 2026-11-22,
- * `plans/coach/progress/adv2.md`).
+ * adv4: 61 of 76; `plans/coach/progress/adv4.md`).
  */
 const FIRST_AT_LEAST = 60;
 /** The same on the test sets, `fixtures/en-2.json` and `en-3.json` (adv4, `plans/coach/progress/adv4.md`). */
