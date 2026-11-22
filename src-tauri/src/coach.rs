@@ -43,6 +43,10 @@ pub struct CoachStatus {
     /// cancelled, failed or timed out. A cold router is resident but not
     /// asked (`ask` answers `noModel`) until `warm_if_owed` runs it.
     router_cold: AtomicBool,
+    /// An owed warm-up is running (`warm_if_owed`): its own flag, not
+    /// `loading`, so a load arriving meanwhile is never told "a load is in
+    /// progress" (re-read M1); it cancels the warm-up and loads.
+    warming: AtomicBool,
 }
 
 /// What the resident model is, and so what it may be asked (`model_may`).
@@ -122,7 +126,8 @@ impl CoachStatus {
 
     /// True while a load/reload is in flight. The UI shows "warming up".
     pub fn loading(&self) -> bool {
-        self.loading.load(Ordering::Acquire)
+        // An owed warm-up reads as loading too: the router is not ready.
+        self.loading.load(Ordering::Acquire) || self.warming.load(Ordering::Acquire)
     }
 
     /// Display name of the resident model ("Qwen3 4B"), or `None`.
@@ -499,15 +504,17 @@ pub fn warm_if_owed(handle: &CoachHandle, warm_since: u64) -> Result<bool, Strin
         if !matches!(role, Some(ModelRole::Router { .. })) || !status.router_cold() || warm::held() {
             return Ok(true);
         }
-        if status
-            .loading
-            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
-            .is_err()
+        // A load running settles the warm-up itself; another warm-up running
+        // is this one.
+        if status.loading.load(Ordering::Acquire)
+            || status
+                .warming
+                .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+                .is_err()
         {
-            // A load is running; it settles the warm-up itself.
             return Ok(true);
         }
-        let _loading = LoadingGuard(&status);
+        let _warming = WarmingGuard(&status);
         match warm::run(&worker, warm_since) {
             Ok(()) => status.set_router_cold(false),
             Err(llm::AskError::WorkerGone) => {
@@ -580,8 +587,17 @@ pub fn load_model_as(
                 && status.resident()
             {
                 drop(engine);
-                return warm_if_owed(handle, warm_epoch);
+                if matches!(role, ModelRole::Router { .. }) {
+                    return warm_if_owed(handle, warm_epoch);
+                }
+                return Ok(true);
             }
+        }
+
+        // An owed warm-up running on the resident router is stopped: this
+        // load replaces it (re-read M1). One atomic read on a stock-only path.
+        if status.warming.load(Ordering::Acquire) {
+            warm::cancel();
         }
 
         // Exactly one loader at a time. A second caller is told the truth
@@ -676,6 +692,14 @@ pub fn load_model_as(
         status.set_router_cold(cold);
         engine.publish(Some(display));
         status.set_error(None);
+        drop(engine);
+        // A Take that fell inside the load and has ended since: the warm-up
+        // it stopped is run now, not at the next Take's end (re-read L1).
+        // `warm_if_owed` does nothing while the hold is up.
+        if cold && !warm::held() {
+            drop(_loading);
+            return warm_if_owed(handle, warm::epoch());
+        }
         Ok(true)
     }
 }
@@ -709,9 +733,30 @@ pub mod warm {
     /// unlike a cancel: it cannot be missed by arriving early.
     static HELD: AtomicBool = AtomicBool::new(false);
 
+    /// The newest `set_coach_hold` applied (re-read L2): invokes can arrive
+    /// out of order, and an older one must not undo a newer one.
+    static HOLD_SEQ: AtomicU64 = AtomicU64::new(0);
+
+    /// `hold`, from the frontend's numbered message: applied only when `seq`
+    /// is newer than every one applied so far. True when applied.
+    pub fn hold_at(on: bool, seq: u64) -> bool {
+        let running = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
+        if seq <= HOLD_SEQ.load(Ordering::Acquire) {
+            return false;
+        }
+        HOLD_SEQ.store(seq, Ordering::Release);
+        apply(&running, on);
+        true
+    }
+
     /// Raise or lower the hold. Raising it also stops a running warm-up.
     pub fn hold(on: bool) {
         let running = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
+        apply(&running, on);
+    }
+
+    /// Under `RUNNING`'s lock.
+    fn apply(running: &Option<Arc<AtomicBool>>, on: bool) {
         HELD.store(on, Ordering::Release);
         if on {
             EPOCH.fetch_add(1, Ordering::AcqRel);
@@ -830,6 +875,17 @@ struct LoadingGuard<'a>(&'a CoachStatus);
 impl Drop for LoadingGuard<'_> {
     fn drop(&mut self) {
         self.0.loading.store(false, Ordering::Release);
+    }
+}
+
+/// Resets the `warming` flag however an owed warm-up exits.
+#[cfg(feature = "coach-llm")]
+struct WarmingGuard<'a>(&'a CoachStatus);
+
+#[cfg(feature = "coach-llm")]
+impl Drop for WarmingGuard<'_> {
+    fn drop(&mut self) {
+        self.0.warming.store(false, Ordering::Release);
     }
 }
 
@@ -4427,6 +4483,15 @@ Accuracy: 82\nUser asks: hello?<|im_end|>\n\
         warm::end();
         warm::hold(false);
         assert!(!warm::held());
+
+        // Re-read L2: numbered messages, the newest wins whatever the order.
+        let base = 1u64 << 40;
+        assert!(warm::hold_at(true, base + 2));
+        assert!(!warm::hold_at(false, base + 1), "an older message arriving late is dropped");
+        assert!(warm::held());
+        assert!(!warm::hold_at(false, base + 2), "the same number twice is applied once");
+        assert!(warm::hold_at(false, base + 3));
+        assert!(!warm::held());
     }
 
     #[test]
@@ -5496,21 +5561,61 @@ ws ::= " "?
         super::cancel_generation(super::warm::GENERATION_ID);
         assert_eq!(load.join().unwrap(), Ok(true));
         assert!(handle.status().resident());
-        // Loaded, cold, owed: not asked meanwhile.
-        assert!(handle.status().router_cold());
-        let req = router_req(62_001, AskMode::Choice, Some(TEST_CATALOGUE));
-        assert_eq!(ask(&handle, &req), Ok(AskOutcome::NoModel));
-        // Held (a Take): the owed warm-up does not start.
-        super::warm::hold(true);
-        assert_eq!(super::warm_if_owed(&handle, super::warm::epoch()), Ok(true));
-        assert!(handle.status().router_cold());
-        // Released: it runs, and the router answers.
-        super::warm::hold(false);
-        assert_eq!(super::warm_if_owed(&handle, super::warm::epoch()), Ok(true));
+        // Nothing holds it once the load ends: the stopped warm-up was run
+        // again before the load returned (re-read L1), so it is warm now.
         assert!(!handle.status().router_cold() && !handle.status().loading());
-        answered(&ask(&handle, &router_req(62_002, AskMode::Choice, Some(TEST_CATALOGUE))));
+        answered(&ask(&handle, &router_req(62_001, AskMode::Choice, Some(TEST_CATALOGUE))));
         assert!(unload_model(&handle).is_ok());
-        assert!(!handle.status().router_cold());
+    }
+
+    /// Re-read M1: a stock load that arrives while the router's owed
+    /// warm-up runs is a real load, never "a load is in progress".
+    #[test]
+    fn a_stock_load_during_an_owed_warm_up_loads() {
+        let _guard = BACKEND_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _warm = super::warm::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(path) = router_gguf() else {
+            skipped("a_stock_load_during_an_owed_warm_up_loads", "YAMES_TEST_ROUTER_GGUF");
+            return;
+        };
+        let handle = create_shared_engine();
+        super::warm::hold(true);
+        assert_eq!(super::load_router(&handle, &path, TEST_CATALOGUE, "test router", super::warm::epoch()), Ok(true));
+        assert!(handle.status().router_cold());
+        super::warm::hold(false);
+        let h = handle.clone();
+        let warming = std::thread::spawn(move || super::warm_if_owed(&h, super::warm::epoch()));
+        let family = Some(crate::models::CURRENT_BRAIN_FAMILY);
+        assert_eq!(load_model(&handle, &path, family, "test"), Ok(true));
+        assert!(warming.join().unwrap().is_ok());
+        assert_eq!(handle.status().role(), Some(super::ModelRole::Stock), "the stock load happened");
+        assert!(!handle.status().router_cold() && !handle.status().loading());
+        assert!(unload_model(&handle).is_ok());
+    }
+
+    /// Re-read M1: with no router ever loaded, a stock load takes the steps
+    /// it took before this leg: no warm-up, no cancel, the same status.
+    #[test]
+    fn a_stock_only_load_is_as_before() {
+        let _guard = BACKEND_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let _warm = super::warm::TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let Some(path) = router_gguf() else {
+            skipped("a_stock_only_load_is_as_before", "YAMES_TEST_ROUTER_GGUF");
+            return;
+        };
+        let handle = create_shared_engine();
+        let epoch = super::warm::epoch();
+        let family = Some(crate::models::CURRENT_BRAIN_FAMILY);
+        assert_eq!(load_model(&handle, &path, family, "test"), Ok(true));
+        assert_eq!(load_model(&handle, &path, family, "test"), Ok(true));
+        let status = handle.status();
+        assert_eq!(super::warm::epoch(), epoch, "no warm-up was cancelled");
+        assert!(status.resident() && !status.loading() && !status.router_cold());
+        assert_eq!(status.role(), Some(super::ModelRole::Stock));
+        assert_eq!(status.last_error(), None);
+        assert!(status.model_name().is_some());
+        assert!(unload_model(&handle).is_ok());
+        assert!(!status.resident() && status.role().is_none());
     }
 
     /// Review M1: with the hold up (a Take or a Session), a router load
@@ -5529,9 +5634,20 @@ ws ::= " "?
         super::cancel_generation(super::warm::GENERATION_ID);
         super::warm::hold(true);
         assert_eq!(super::load_router(&handle, &path, TEST_CATALOGUE, "test router", since), Ok(true));
+        // Loaded, cold, owed: not asked meanwhile.
         assert!(handle.status().router_cold());
+        let req = router_req(63_001, AskMode::Choice, Some(TEST_CATALOGUE));
+        assert_eq!(ask(&handle, &req), Ok(AskOutcome::NoModel));
+        // Still held: the owed warm-up does not start.
+        assert_eq!(super::warm_if_owed(&handle, super::warm::epoch()), Ok(true));
+        assert!(handle.status().router_cold());
+        // Released: it runs, and the router answers.
         super::warm::hold(false);
+        assert_eq!(super::warm_if_owed(&handle, super::warm::epoch()), Ok(true));
+        assert!(!handle.status().router_cold() && !handle.status().loading());
+        answered(&ask(&handle, &router_req(63_002, AskMode::Choice, Some(TEST_CATALOGUE))));
         assert!(unload_model(&handle).is_ok());
+        assert!(!handle.status().router_cold());
     }
 
     /// The choice under its grammar, the prefix kept across turns and

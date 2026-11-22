@@ -219,6 +219,25 @@ describe("the choice and the model's life", () => {
     expect(holds()).toEqual([false, true, false]);
   });
 
+  it("the hold's messages are numbered upward, and a failed one is sent again once (c3d3a, re-read L2)", async () => {
+    const sent = () =>
+      mockInvoke.mock.calls.filter(([cmd]) => cmd === "set_coach_hold").map(([, args]) => args as { held: boolean; seq: number });
+    let fail = 1;
+    setInvokeResponse("set_coach_hold", () => (fail-- > 0 ? Promise.reject(new Error("boom")) : null));
+    setCoachModelDisk(disk(), 32_768);
+    await openCoachStartupGate();
+    await flush();
+    // The first failed and was resent.
+    expect(sent().map((m) => m.held)).toEqual([false, false]);
+    setCoachTakeRunning(true);
+    setCoachTakeRunning(false);
+    await flush();
+    const seqs = sent().map((m) => m.seq);
+    expect(sent().map((m) => m.held)).toEqual([false, false, true, false]);
+    expect([...seqs].sort((a, b) => a - b)).toEqual(seqs);
+    expect(new Set(seqs).size).toBe(seqs.length);
+  });
+
   it("a cold router (its warm-up owed) is not asked, and not a model for anything else either (c3d3a, review L3)", async () => {
     setCoachModelDisk(disk(), 32_768);
     setCoachModelChoice("standard");

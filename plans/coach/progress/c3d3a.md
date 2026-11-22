@@ -152,6 +152,26 @@ the quiet-machine run (not run here).
   `cfg_attr(not(feature = "coach-llm"), allow(dead_code))`, as the file's other inference-only items do:
   a build without the LLM feature has no worker, so nothing calls them there.
 
+## Second re-read (`/tmp/coach-orch/c3d3ab-review.md`)
+
+- **M1**: the owed warm-up has its own flag, `CoachStatus.warming` (`WarmingGuard`), never `loading`
+  (`loading()` reads either, so the router never reads ready while it warms). `load_model_as` cancels
+  a running warm-up before its compare-exchange. **What a stock-only load passes through that it did
+  not on `coach`**: one atomic read of `warm::epoch()` (in `load_model`), one of `status.warming`
+  (false: no cancel), a role equality in the fast path and in the family check, and at publish one
+  atomic store of `router_cold = false` plus the role's `RwLock` write. No warm-up, no job, no cancel,
+  no epoch change. Test `a_stock_only_load_is_as_before` (and `a_stock_load_during_an_owed_warm_up_loads`).
+  Rust emits no events on this path; the status fields after a load and an unload are the test's.
+- **L1**: a router load that ends cold with the hold down runs `warm_if_owed` before it returns (test:
+  `a_cancelled_warm_up_still_leaves_the_router_loaded` now ends warm).
+- **L2**: `set_coach_hold(held, seq)`: Rust applies only a newer number (`warm::hold_at`, under the
+  warm-up's lock); the loader numbers from the clock (`newHoldSeq`, across reloads) and resends a failed
+  message once with a new number. Tests: the warm-up epoch test (order), `coachLoader.test.ts` (resend).
+- **Known limit, L3**: a warm-up already inside its first decode runs to the end of that decode after
+  the hold is raised (the flag is read between steps; one prompt chunk is not interruptible). Measure
+  it with the click playing: `click-jitter-probe --gguf <router.gguf> --router --llm-load` (each load's
+  warm-up overlaps the click), on the RTX with `--features coach-llm-vulkan` for the cold-shader case.
+
 ## c3d3b's first item
 
 **The router's download with its checksum check, through the existing download path** (`pinned_download`

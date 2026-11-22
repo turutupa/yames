@@ -3836,8 +3836,17 @@ pub fn cancel_generation(generation_id: u64) -> bool {
 pub async fn set_coach_hold(
     engine: State<'_, SharedCoachEngine>,
     held: bool,
+    seq: Option<u64>,
 ) -> Result<(), String> {
-    crate::coach::warm::hold(held);
+    // Numbered by the frontend: an older message arriving late is dropped.
+    match seq {
+        Some(seq) => {
+            if !crate::coach::warm::hold_at(held, seq) {
+                return Ok(());
+            }
+        }
+        None => crate::coach::warm::hold(held),
+    }
     if held {
         return Ok(());
     }

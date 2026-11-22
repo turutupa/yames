@@ -42,7 +42,7 @@
  * process, not of a React tree, and two mounted components must not each
  * own their own idea of it. `useCoachModel` reads it.
  */
-import { setCoachHold, getCoachCapabilities, isCoachLoaded, loadCoachModel, unloadCoachModel } from "../ipc.desktop";
+import { newHoldSeq, setCoachHold, getCoachCapabilities, isCoachLoaded, loadCoachModel, unloadCoachModel } from "../ipc.desktop";
 import type { CoachCapabilities, ModelStatus } from "../ipc.desktop";
 import { modelMay, type ModelUse } from "../coach/ask/routerModel";
 import type { BrainTier, ModelTier } from "../types";
@@ -245,13 +245,18 @@ subscribeCoachSessionBusy(() => {
  */
 let sentHold: boolean | null = null;
 
-function syncHold(): void {
+function syncHold(retry = true): void {
   if (!gateOpen || IS_MOBILE) return;
   const held = holding();
   if (held === sentHold) return;
   sentHold = held;
-  void setCoachHold(held).catch(() => {
+  // Numbered, so Rust applies the latest even if two arrive out of order;
+  // a failed one is sent again once, with a new number (re-read L2).
+  const seq = newHoldSeq();
+  void setCoachHold(held, seq).catch(() => {
+    if (sentHold !== held) return;
     sentHold = null;
+    if (retry) syncHold(false);
   });
 }
 
