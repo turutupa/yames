@@ -78,4 +78,74 @@ none through; nearest near misses "how do I record my screen" 6.37/0.349 and "wh
 barre pressed hard, a rattle on the open A answered "Muting on bass") and one on en-6 (a bend).
 None misleading now that the heading names the question answered.
 
-(fresh test below)
+## The fresh test (measured once, `coach-adv8-fresh`, on the frozen pipeline of 79a6d08f)
+
+en-7 (166 questions, two per entry) and en-8 (80 near misses) by two fresh sonnet helpers that saw
+only `/tmp/coach-adv8/answers.json` (ids, titles, answers), never the asks, a fixture or the guard.
+
+- **en-7: 137 of 166 first (82.5 %)**, 14 wrong, 0 refused, 15 with no entry over the floor. The 14,
+  judged: ten a teacher's answer on the same or a near subject (stiff hands → a relaxed grip; timing
+  drifts → staying with the click; barre strings ringing → every string in a chord; buzz unless
+  pressing hard → pressure; tired → pressure ...); four off topic ("my playing sounds messy and noisy"
+  → "What power chords are and how to play them", "does singing make me a better player" →
+  "Comparing with better players ...", "i play too much when jamming" → "Pressing only as hard as a
+  note needs", "a habit of picking up the guitar" → "How speed is built"). None misleading: each
+  heading names the question its answer answers. adv7's unseen en-5 read 89.2 %; this set is
+  harder in kind (more complaints that name no technique), so the two are not a trend.
+- **en-8: 14 of 80 near misses get an entry** (46 stopped before the ranking: symptom 6, pain 7, card
+  1, notAdvice 32; 34 ranked). With the heading over the answer:
+  1. "why does my g string go flat every time i bend" → "Bending up to a target note": on topic.
+  2. "my open chords sound off even though every string is in pitch" → "Getting every string in a
+     chord to ring": **borderline** (an intonation / pressing-sharp question; the heading names another
+     question, the answer implies a fingertip cause).
+  3. "notes get sharper the higher i play on the neck" → "Learning the note names on the neck":
+     irrelevant, plainly another question.
+  4. **"fret buzz on just the b string" → "Placing the fingertip just behind the fret": misleading**
+     (one string buzzing is often set-up; the card reads as if the finger were the cause).
+  5. "my high e string keeps snapping at the bridge" → "Keeping the fretting fingers close to the
+     strings": irrelevant, plainly another question.
+  6. "strings buzz when i play loud but not soft" → "Playing louder and softer": irrelevant, says
+     nothing of a cause.
+  7-14. Eight wholly unrelated questions, all in-vocabulary so the gate lets them through: exams
+     and a language → "How to learn a song"; typing tempo → "When to raise the tempo"; a Python loop →
+     "Fixing a mistake that keeps repeating"; warming up before a run → "Starting a session with an
+     easy warm-up"; a maths problem → "Working out a song by ear"; interview nerves → "Handling nerves
+     when playing for others"; a poem → "How to memorise a song". Harmless under a music heading, but
+     the feature looks silly.
+- **One misleading answer is left** (4), and one borderline (2): a buzz on one string and chords "off"
+  despite being in pitch are still answered with fretting technique. adv7's two misleading set-up
+  answers are gone (their class is refused), and the eight unrelated through are new in kind: the
+  gate stops a question only when half its words are unknown to the set, and "best way to learn
+  faster for exams" has only "exams" unknown.
+- Recorded as assertions (`EN7_WRONG`, `EN8_THROUGH`, first ≥ 137); nothing changed after.
+
+## What would raise it further
+
+- A buzz class for "buzz on (just|only) the <x> string" and "sound off ... in pitch" (en-8's two),
+  measured on a new set.
+- Non-music subjects ("exams", "python", "interview", "poem", "typing", "run"): the gate needs a
+  domain signal, e.g. a question must name the instrument, a technique word, or share a word only its
+  entry has; measured on a fresh set (the "always" gate at one costs 262 firsts, so not that).
+- Instrument awareness (guitar questions getting `bass.muting`), as adv7 said.
+
+## What the locales owe
+
+Titles for every entry in all fourteen (`TITLES_OWED`), the seven English-only entries
+(`EN_ONLY_IDS`), and their own guard and floor before any joins `ADVICE_LANGS`.
+
+## Gates (DGX queue)
+
+- tsc: `coach-adv8-tsc` (pre-freeze) and `coach-adv8-tsc2` (head) exit 0.
+- vitest, 19 files in one job (advice data / locales / lookup, help, match, search, searchFixtures,
+  CoachBlocks, blocks/resolve, AskPanel.advice, AskPanel, askAdvice.phone, askAdvice, askAnswerers,
+  askCards, askModelTurn, askProseTurn, i18n.coverage, i18n.locales): `coach-adv8-vt` 923 passed, 17
+  skipped (the ADVICE_REPORT-only prints and the GGUF smoke).
+- Layout: `coach-adv8-layout`, `tests/layout/ask-help.spec.ts` 8 passed (the advice scenes at 1440 and
+  360 px now assert the heading: the title's text, inside the card, above the answer, not clipped; the
+  entries tried longest title first).
+- Build: `coach-adv8-build` exit 0; `dist/` holds neither a title ("Comparing with better players and
+  measuring progress") nor an answer sentence ("Slow practice lets the hands learn the right movement").
+- Fit reports: `coach-adv8-base`, -step1 .. -step6, -fresh (ADVICE_REPORT=1), logs in `/tmp/coach-adv8/`.
+- Switch off unchanged: `ADVICE_OFFERED` false, `ADVICE_LANGS` `["en"]`, `helpMatch.ts` equal to
+  `coach`, `search.ts` untouched by this leg; with the switch off `adviceFor` returns null before the
+  title or the gate are read, and no other card has a title.

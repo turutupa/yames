@@ -6,7 +6,11 @@ history: `plans/coach/progress/adv1.md`. **Dark**: `ADVICE_OFFERED` in `advice.t
 
 - `advice.ts`: the ids (`ADVICE_IDS`, never renamed once published), topics, `see`, the switch,
   `ADVICE_LANGS`, the lazy loader.
-- `text/<lng>.json`: `{ lng, entries: { <id>: { asks, answer } } }`. `asks` are questions as a
+- `text/<lng>.json`: `{ lng, entries: { <id>: { title, asks, answer } } }`. `title` (adv8) is the
+  question the answer answers, as a teacher words it ("How to learn a song"), at most sixty
+  characters, shown as the card's heading above the answer, so a near match reads as the answer to
+  another question; never about the player, no tuning, set-up, body or gear. Required in English; the
+  fourteen locales owe it (`TITLES_OWED` in `advice.locales.test.ts`). `asks` are questions as a
   player types them in that language (search terms, never shown; a translator writes natural
   phrasings, not word-for-word ones): 12 to 14 in English since adv7 (the data test allows 2 to 14;
   a locale 2 to 12). `answer` is what is shown. Seven entries are English only so far
@@ -18,9 +22,12 @@ history: `plans/coach/progress/adv1.md`. **Dark**: `ADVICE_OFFERED` in `advice.t
   questions no entry may answer. The lookup's floor is set on them. English has two:
   `fixtures/en.json`, the tuning set the floor is fitted on, and `fixtures/en-2.json` and
   `en-3.json`, test sets written by someone who saw only the ids and answers (never the asks).
-  Since adv7, `en.json` to `en-4.json` are development sets (their misses were read and fixed);
-  `en-5.json` (questions) and `en-6.json` (near misses) are the fresh test, measured once and
+  Since adv8, `en.json` to `en-6.json` are development sets (their misses were read and fixed);
+  `en-7.json` (questions) and `en-8.json` (near misses) are the fresh test, measured once and
   asserted as measured. The next unseen set has to be written fresh again.
+  After the ranking and the floor, the out-of-vocabulary gate (`ADVICE_GATE_MODE`, adv8): a
+  question of which half the words or more are in no entry's asks or title must share a word with
+  the winning entry that no other entry's asks hold ("best way to grow tomatoes" gets none).
   Before ranking, `adviceRefuses` stops tuning, pain, a fact card's question and `notAdvice`
   (set-up, body, gear, the player's numbers, commands, theory facts; English only: a new language
   needs its own before it joins `ADVICE_LANGS`). Never write an ask from

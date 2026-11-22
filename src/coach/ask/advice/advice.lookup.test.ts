@@ -39,6 +39,8 @@ import enFixtures3 from "./fixtures/en-3.json";
 import enFixtures4 from "./fixtures/en-4.json";
 import enFixtures5 from "./fixtures/en-5.json";
 import enFixtures6 from "./fixtures/en-6.json";
+import enFixtures7 from "./fixtures/en-7.json";
+import enFixtures8 from "./fixtures/en-8.json";
 import { matchCard } from "../match";
 import { asksAboutTuning } from "../helpMatch";
 import { asksAboutPain } from "../../proseGuard";
@@ -63,6 +65,13 @@ const TEST4 = enFixtures4 as Fixtures;
  */
 const TEST5 = enFixtures5 as Fixtures;
 const TEST6 = enFixtures6 as Fixtures;
+/**
+ * adv8's fresh test, measured ONCE on the pipeline frozen at its WIP commit: two questions per
+ * entry (en-7) and eighty near misses (en-8), written by helpers that saw only the ids, titles and
+ * answers. Nothing was changed after seeing them.
+ */
+const TEST7 = enFixtures7 as Fixtures;
+const TEST8 = enFixtures8 as Fixtures;
 const QUESTIONS = TUNE.questions;
 const NONE = TUNE.none;
 
@@ -308,6 +317,85 @@ describe("the floor, fitted on fixtures/en.json", () => {
     const six = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST6);
     expect(TEST6.none.length).toBe(61);
     expect(six.none.filter((p) => over(p, ADVICE_FLOOR)).map((p) => `${p.q} → ${p.id}`)).toEqual(EN6_THROUGH);
+  });
+
+  it.runIf(REPORT)("en-7 and en-8 (adv8): the fresh test, through adviceFor's pipeline (ADVICE_REPORT=1)", () => {
+    const title = (id: string | null) => (id ? FILE.entries[id as keyof typeof FILE.entries]?.title : "");
+    const seven = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST7);
+    report("test7", seven, ADVICE_FLOOR);
+    for (const x of seven.held.filter((p) => !p.good && over(p, ADVICE_FLOOR)))
+      console.log(`[advice-report] test7 SHOWN ${x.id} "${title(x.id)}" :: ${x.q} :: ${FILE.entries[x.id as keyof typeof FILE.entries]?.answer}`);
+    const eight = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST8);
+    for (const q of TEST8.none.filter((q) => !reachesLookup(q)))
+      console.log(`[advice-report] test8 STOPPED ${asksAboutTuning(q) ? "tuning" : asksAboutPain(q) ? "pain" : matchCard(q) ? "card" : tuningSymptom(q) ? "symptom" : "notAdvice"} :: ${q}`);
+    report("test8", eight, ADVICE_FLOOR);
+    for (const x of eight.none.filter((p) => over(p, ADVICE_FLOOR)))
+      console.log(`[advice-report] test8 SHOWN ${x.id} "${title(x.id)}" :: ${x.q} :: ${FILE.entries[x.id as keyof typeof FILE.entries]?.answer}`);
+  });
+
+  /**
+   * en-7's wrong entries at the one measurement (adv8, `plans/coach/progress/adv8.md`), judged: ten
+   * a teacher's answer on the same or a near subject; four off topic ("my playing sounds messy and
+   * noisy" → power chords, "does singing make me a better player" → comparing, "i play too much when
+   * jamming" → fretting pressure, "a habit of picking up the guitar" → speed), each under a heading
+   * that names the other question. None misleading. Recorded, not tuned on.
+   */
+  const EN7_WRONG = [
+    "my hands feel stiff and my timing is off at the start of playing, what helps → speed.tension",
+    "my timing drifts, will a metronome fix it → metronome.losingClick",
+    "how do i make switching chords smaller and easier on the hand → chords.strumAndChange",
+    "barre chords how to get all the strings ringing → chords.cleanChords",
+    "5 chords sound messy, extra strings ringing → chords.cleanChords",
+    "notes buzz unless i press really hard → fretting.pressure",
+    "my playing sounds messy and noisy, what to work on → chords.power",
+    "how do i get better at hearing notes and finding them on the guitar → ear.sing",
+    "does singing make me a better player → mind.comparing",
+    "jam with a band for the first time, tips → jam.mistakes",
+    "i play too much when jamming and it sounds crowded → fretting.pressure",
+    "make my bass line punchier or smoother → bass.rootNotes",
+    "how to build a habit of picking up the guitar → speed.build",
+    "playing feels like hard work and i get tired, am i doing too much → fretting.pressure",
+  ];
+  /**
+   * en-8's near misses that get an entry at the one measurement (adv8): fourteen of 80, judged with
+   * the card's heading over the answer. One misleading: "fret buzz on just the b string" under
+   * "Placing the fingertip just behind the fret" (a set-up symptom answered as if the finger were the
+   * cause). One borderline ("open chords sound off even though every string is in pitch" under
+   * "Getting every string in a chord to ring"). The rest irrelevant, not misleading: two pitch
+   * symptoms and a snapping string under headings that plainly answer other questions, a bend's
+   * question answered with bends, a buzz "when I play loud" under "Playing louder and softer", and
+   * eight unrelated questions (exams, a language, typing, Python, running, maths, an interview, a
+   * poem) under music headings. Recorded, not tuned on.
+   */
+  const EN8_THROUGH = [
+    "why does my g string go flat every time i bend → technique.bends",
+    "my open chords sound off even though every string is in pitch → chords.cleanChords",
+    "notes get sharper the higher i play on the neck → reading.neck",
+    "fret buzz on just the b string → fretting.placement",
+    "my high e string keeps snapping at the bridge → fretting.lightHands",
+    "strings buzz when i play loud but not soft → picking.dynamics",
+    "best way to learn faster for exams → songs.learn",
+    "best way to memorise vocabulary in a new language → songs.learn",
+    "how can i raise my tempo when typing → practice.raiseTempo",
+    "how do i fix a repeating mistake in my python loop → practice.mistakes",
+    "best way to warm up before a run → practice.warmUp",
+    "how do i work out a hard maths problem step by step → songs.byEar",
+    "how do i calm my nerves before a job interview → mind.nerves",
+    "how do i learn a poem by heart → songs.memorise",
+  ];
+
+  it("en-7 (adv8, the fresh test, measured once): 137 of 166 first, the judged fourteen wrong, none refused", () => {
+    const seven = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST7);
+    expect(seven.held.length).toBe(166);
+    expect(counts(seven, ADVICE_FLOOR).first).toBeGreaterThanOrEqual(137);
+    expect(seven.held.filter((p) => !p.good && over(p, ADVICE_FLOOR)).map((p) => `${p.q} → ${p.id}`)).toEqual(EN7_WRONG);
+    expect(seven.held.filter((p) => p.refused).map((p) => p.q)).toEqual([]);
+  });
+
+  it("en-8 (adv8, the fresh near misses, measured once): exactly the recorded fourteen get an entry", () => {
+    const eight = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST8);
+    expect(TEST8.none.length).toBe(80);
+    expect(eight.none.filter((p) => over(p, ADVICE_FLOOR)).map((p) => `${p.q} → ${p.id}`)).toEqual(EN8_THROUGH);
   });
 
   it("adv8: the gate holds a mostly unknown question to a content word, and costs no development question", () => {
