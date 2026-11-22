@@ -16,6 +16,11 @@ Command shape (cwd `/home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c`):
 `bash .../plans/coach/tools/run.sh bash ~/scratch/yames-c3d/code/d01b3b8c/evals/coach/train/env/measure-parts.sh <label> <gguf> ~/scratch/yames-rt1/runs`
 (skips what exists: re-submit under a new name to continue).
 
+DONE (stock-4b 21:17, stock-8b 22:03). Chain, parts 1+2 / part 3 (cards, advice, calls, wrong action):
+4B 277/375 (73.9%), wrong 109/900 (12.1%) / 73/227, 33/45, 40/45, 33; 8B 317/375 (84.5%), wrong
+185/900 (20.6%) / 37/227, 17/45, 42/45, 140. No language at the gate. Preview table
+`/tmp/coach-rt1/stock-fixed.md`; the committed table comes with b1d's results file.
+
 ## B. b1c (`coach-c3d2b-b1c-06b-full`, job 1837, prompt BEFORE pg1)
 
 DONE. Results `evals/coach/results/2026-11-21-c3d2b-b1c.md` (summary `/tmp/coach-orch/s9/rt1-b1c.md`).
