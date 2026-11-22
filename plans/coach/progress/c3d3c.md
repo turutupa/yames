@@ -29,8 +29,16 @@ untouched.
 - page retirement added to `the_warm_up_is_stopped_by_a_cancel_after_its_load_began` (finding 2).
 - with `YAMES_TEST_ROUTER_GGUF`: `off_during_an_owed_warm_up_lets_go_of_the_router` (finding 1, three rounds, then a load straight after), `an_owed_warm_up_on_a_dead_router_reports_it` (finding 3, the reachable half).
 
-## Gates
-(filled in as they run)
+## Gates (DGX queue, at aeff9ae0)
+- `cargo test --features coach-llm --lib coach::` with `YAMES_TEST_ROUTER_GGUF` (b1-06b-full q8_0): 64 passed, 0 failed (job `coach-c3d3c-rustllm2`; the first job failed to compile on a test's path, fixed in aeff9ae0). Off during the warm-up caught it in all three rounds; Off took 217 / 266 / 246 ms including the join.
+- `npm run test:rust`: 1,289 passed, 0 failed, 4 ignored (`coach-c3d3c-rustlib`). No warning in `coach.rs` in either build.
+- `tsc --noEmit`: clean (`coach-c3d3c-tsc`). `coachLoader.test.ts` + `parity/surface.test.ts`: 283 passed (`coach-c3d3c-vitest`).
 
 ## Owed (not this leg)
-- The click-jitter probe with `--router … --llm-load` before c3d3b.
+- The click-jitter probe with the router loading while the click runs, before c3d3b, on a quiet machine
+  (`plans/coach/progress/c3d3a.md` "The probe with the router loaded"):
+  `cargo build --release --manifest-path src-tauri/Cargo.toml --features coach-llm --bin click-jitter-probe`,
+  then `$CARGO_TARGET_DIR/release/click-jitter-probe --gguf ~/scratch/yames-c3d/runs/b1-06b-full/gguf/final-q8_0.gguf --router --llm-load`
+  (and `--no-llm` as the baseline); on the RTX the same with `--features coach-llm-vulkan`.
+- Finding 3's other half (a worker replaced between the check and the warm-up) has no deterministic test.
+- Generate / ask keep the older pattern finding 3 names (a stale WorkerGone clears residency); the review leaves that for later.
