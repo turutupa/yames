@@ -61,6 +61,8 @@ interface UseSessionOptions {
    */
   brainTier?: BrainTier;
   instrument?: string;
+  /** False while `instrument` is the wizard's fallback: the prompts then name none (inst1b). Default true. */
+  instrumentChosen?: boolean;
   /** Optional BPM setter so chip affordances can land tempo nudges
    *  (e.g. "Drop to 130 BPM"). When absent, set-bpm affordances are
    *  ignored — they still fire `kind: "set-bpm"` but the side-effect
@@ -112,13 +114,23 @@ interface UseSessionOptions {
   hushed?: boolean;
 }
 
-export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGroups, presetId, presetName, voiceMode = "silent", coachVerbosity = "default", coachMode = "default", coachStance = "strict", instrument = "electric-guitar", setBpm, inDrillRamp = false, drillStartBpm, drillTargetBpm, drillCompleted = false, jamMode = false, hushed = false }: UseSessionOptions) {
-  const instrumentLabel = instrument === "drums" ? "drums/percussion"
+/**
+ * The instrument as the model's prompts name it; empty while the instrument is
+ * the wizard's fallback, never chosen, so no prompt states it as known
+ * (inst1b, M5). The tip vocabulary below is not a statement and stays.
+ */
+export function coachInstrumentLabel(instrument: string, chosen: boolean): string {
+  if (!chosen) return "";
+  return instrument === "drums" ? "drums/percussion"
     : instrument === "electric-guitar" ? "electric guitar"
     : instrument === "acoustic-guitar" ? "acoustic guitar"
     : instrument === "bass" ? "bass guitar"
     : instrument === "piano" ? "piano/keys"
     : "general instrument";
+}
+
+export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGroups, presetId, presetName, voiceMode = "silent", coachVerbosity = "default", coachMode = "default", coachStance = "strict", instrument = "electric-guitar", instrumentChosen = true, setBpm, inDrillRamp = false, drillStartBpm, drillTargetBpm, drillCompleted = false, jamMode = false, hushed = false }: UseSessionOptions) {
+  const instrumentLabel = coachInstrumentLabel(instrument, instrumentChosen);
   // Map the raw instrument string to the templates' `Vocabulary` type.
   // Unknown instruments fall through to "generic" so the catalog still
   // resolves a template via the generic fallback.

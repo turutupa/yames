@@ -134,12 +134,22 @@
     "input": ["micro", "mic", "micrô", "đầu vào", "nghe", "lắng nghe"],
     "devices": ["thiết bị âm thanh", "thiết bị", "đầu ra âm thanh", "đầu ra", "loa", "tai nghe", "giao diện âm thanh", "card âm thanh"],
     "grading": ["chấm điểm", "chấm"],
-    "recording": ["ghi âm", "thu âm", "bản ghi", "bản thu", "ghi"],
+    "recording": ["ghi âm", "thu âm", "ghi hình", "thu hình", "bản ghi", "bản thu", "ghi tiếng", "ghi lại tiếng", "ghi phần chơi", "ghi lại phần chơi", "ghi lại bài tập", "ghi lại lúc tôi chơi"],
     "deleting": ["xóa", "xoá", "xóa bỏ", "loại bỏ", "dọn dẹp", "dọn", "quên", "gỡ", "bỏ"],
     "unfollowing": ["bỏ theo dõi", "bỏ theo", "ngừng theo dõi", "ngừng theo", "hủy theo dõi", "rời khỏi lộ trình", "bỏ lộ trình"],
     "model": ["tải xuống", "tải về", "mô hình", "model", "llm"],
     "grades": ["điểm số", "điểm", "bảng điểm", "kết quả", "tempo sạch"]
   },
+  "neverActs": ["tắt đi", "tắt giúp", "tắt chấm", "bật lên", "bật giúp", "dừng lại", "tạm dừng", "bỏ qua đi", "chấm giúp", "vô hiệu hóa", "chấm điểm cho tôi", "chấm điểm cho mình", "chấm cho tôi", "chấm cho mình", "không cần", "không muốn", "đừng", "không chấm", "không tính điểm", "ngừng chấm", "tắt", "ngừng", "bỏ qua", "thôi đừng", "tôi không muốn bị", "không muốn bị"],
+  "neverChange": ["tăng giúp", "tăng lên đi", "giảm giúp", "giảm xuống đi", "sửa giúp", "sửa lại", "chỉnh giúp", "chỉnh lại", "đặt lại", "xóa đi", "xóa giúp", "ẩn đi", "hủy đi", "tăng điểm cho", "tăng điểm giúp", "nâng điểm lên", "hạ điểm xuống", "nâng điểm", "tăng", "giảm", "ẩn", "nâng", "hạ", "sửa", "đổi"],
+  "neverWithout": { "before": ["không", "tôi không muốn", "mình không muốn", "không muốn", "tôi không muốn bị", "không muốn bị"] },
+  "gradesRule": {
+    "leads": ["tôi chơi", "chơi", "tập mà", "tập", "hôm nay", "lượt này", "lần này", "bạn có thể", "có thể"],
+    "setTo": ["lên", "thành"],
+    "tail": ["lần này", "nữa", "hôm nay", "tôi", "mình", "của tôi", "của mình", "từ giờ", "bây giờ", "lượt này", "lên"],
+    "not": ["điểm chấm", "các điểm", "điểm yếu", "điểm mạnh", "điểm bấm", "điểm nhấn", "điểm dừng", "điểm bắt đầu"]
+  },
+  "neverNot": ["bỏ qua", "nghe sai", "nghe đúng", "nghe hay", "nghe lạ", "nghe như"],
   "questions": [
     "tại sao", "vì sao", "sao", "làm sao", "như thế nào", "thế nào", "khi nào", "bao giờ", "bao nhiêu", "ở đâu", "đâu", "ai", "cái gì", "gì", "có thể", "có", "liệu", "nên", "phải",
     "tôi", "mình"

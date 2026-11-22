@@ -38,6 +38,8 @@
     { "id": "followPath", "text": "suis le parcours blues", "args": { "path": "blues" } }
   ],
   "nearMissNone": [
+    "montre mon score",
+    "montre mes notes",
     "pourquoi j'étais en retard ?",
     "pourquoi j'étais en retard à 80",
     "c'est quoi une pentatonique mineure",
@@ -81,11 +83,9 @@
     ["active le micro", "input"],
     ["change mon périphérique audio", "devices"],
     ["évalue-moi", "grading"],
-    ["montre mes notes", "grades"],
     ["télécharge le modèle", "model"],
     ["arrête de suivre blues", "unfollowing"],
     ["utilise un autre micro", "input"],
-    ["montre mon score", "grades"],
     ["supprime toutes les prises", "deleting"]
   ],
   "notes": "Un lecteur natif: la note 'la' est aussi un article, donc la racine s'écrit en lettre (a, c#, d dièse); 'note/notes' est sur la liste de ce qui est à toi (notes = résultats); 'non' est lu comme une négation, pas comme 'désactivé' (on dit désactivé/éteint/off); 'paramètres' (menu) et 'réglages' (coach) sont tous deux acceptés. Second reader: added 12 nearMissNone lines (past, complaints, 'sans accélérer', 'mon tempo accélère tout seul', 'joue pas à 80' without ne) and 3 nearMissYours (micro, score, supprime toutes les prises); none routed, so the table is unchanged. The dozen read as natural."

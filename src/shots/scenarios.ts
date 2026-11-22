@@ -1937,8 +1937,43 @@ export const SHOTS: Shot[] = [
   },
   {
     // c5a1b: the starter blues made today's finisher, a twenty-minute plan ending on it.
+    // c5a1bb (review M2): a first Session, whose plan ends with the band (the returning
+    // history's plan does not end with the band, and a finisher never replaces its end:
+    // that one is `today-finisher-noslot`).
     id: "today-finisher",
     suffix: "today-finisher",
+    window: "main",
+    session: { seed: "first", minutes: 20, stop: "today", finisherJam: 0 },
+    width: 1440,
+    height: 900,
+    settleMs: 300,
+  },
+  {
+    // c5a1bb (review M1): the same finisher on a fifteen-minute plan: Today says it comes at twenty.
+    // c5a1bc (review H1): a first Session, whose twenty-minute plan does end with the band, so the
+    // promise is true; the returning history's does not (`today-finisher-short-noslot`).
+    id: "today-finisher-short",
+    suffix: "today-finisher-short",
+    window: "main",
+    session: { seed: "first", minutes: 15, stop: "today", finisherJam: 0 },
+    width: 1440,
+    height: 900,
+    settleMs: 300,
+  },
+  {
+    // c5a1bc (review H1): fifteen minutes, and twenty would not end with the band either: no "choose 20".
+    id: "today-finisher-short-noslot",
+    suffix: "today-finisher-short-noslot",
+    window: "main",
+    session: { seed: "returning", minutes: 15, stop: "today", finisherJam: 0 },
+    width: 1440,
+    height: 900,
+    settleMs: 300,
+  },
+  {
+    // c5a1bb (review M2): twenty minutes whose plan does not end with the band: kept, and Today says so.
+    id: "today-finisher-noslot",
+    suffix: "today-finisher-noslot",
     window: "main",
     session: { seed: "returning", minutes: 20, stop: "today", finisherJam: 0 },
     width: 1440,

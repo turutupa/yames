@@ -147,6 +147,7 @@
       },
       "answersRuleMade": "Koç, denemelerinden ve yollarından yanıt verir.",
       "answersLangs": "Kendi sözleriyle şu dillerde: {{langs}}.",
+      "answersAdvice": "Koç, denemelerinden ve yollarından yanıt verir. Model hazırsa İngilizce genel tavsiyeler de verir ve bunları öyle işaretler.",
       "notebook": {
         "leftOutTitle": "Çıkardığın satırlar",
         "empty": "Çıkarılan bir şey yok.",
@@ -601,6 +602,7 @@
     "subtitleMobile": "Yollar ve Seanslar şimdilik gitar için yazıldı. Çaldığın gitarı seç.",
     "skip": "Atla — daha sonra seçerim",
     "otherInstruments": "Bas, bateri ya da piyano mu? Ayarlar'dan seç: metronom, alıştırmalar ve jam her enstrümanla çalışır.",
-    "keepCurrent": "Şu anki enstrümanın: {{instrument}}. Değiştirmek için bir gitar seç ya da korumak için devam et."
+    "keepCurrent": "Şu anki enstrümanın: {{instrument}}. Değiştirmek için bir gitar seç ya da korumak için devam et.",
+    "unreadable": "Enstrümanın bu sefer okunamadı, bu yüzden kurulum onu olduğu gibi bırakıyor; bir gitara basmak onu kaydeder."
   }
 }

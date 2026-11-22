@@ -1269,6 +1269,10 @@ export function installShotMock(shot: Shot, theme: string): void {
   // `?instrument=<id>` (rem2c): any scene with another stored instrument (the reminder's line names it).
   const urlInstrument = new URLSearchParams(window.location.search).get("instrument");
   if (urlInstrument) store.set("instrument", urlInstrument);
+  // `?instrumentPicked=0` (inst1): the stored instrument is the wizard's fallback, not a press.
+  if (new URLSearchParams(window.location.search).get("instrumentPicked") === "0") {
+    store.set("instrumentPicked", false);
+  }
   // The Tools page names the setlist and the jam last opened (acceptance
   // P2-13): a returning player has opened one of each.
   if (shot.session?.seed === "returning") {

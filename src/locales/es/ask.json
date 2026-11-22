@@ -34,14 +34,14 @@
       "loading": "Pregunta sobre esta pantalla, tus tomas o tus rutas: la app responde ahora, con lo que midió, tus rutas y su propia ayuda. El modelo que elegiste se está preparando; cuando esté listo, añade consejo general con sus propias palabras, indicado como tal."
     },
     "reply": {
-      "gettingReady": "El modelo aún se está preparando. Vuelve a preguntar en un momento.",
-      "nothing": "Esta vez no llegó ninguna respuesta."
+      "gettingReady": "El modelo aún se está preparando. Vuelve a preguntar en un momento."
     },
     "model": {
       "plain": "Para eso no tengo una respuesta lista en tus tomas ni en tus rutas.",
       "working": "Buscando algo más…",
       "stop": "Detener",
-      "reading": "Así he entendido lo que preguntaste. No pasa nada hasta que pulses."
+      "reading": "Así he entendido lo que preguntaste. No pasa nada hasta que pulses.",
+      "pain": "Para, descansa y consulta con alguien que pueda examinarlo."
     },
     "footer": {
       "choice": "Respuestas de tus tomas y tus rutas, con la ayuda del modelo de este ordenador. Nada sale de él."

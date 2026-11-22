@@ -138,13 +138,23 @@
   "never": {
     "input": ["microfono", "mic", "ingresso", "ingressi", "input", "ascolta", "ascoltare", "ascoltando", "ascoltami", "ascolto"],
     "devices": ["dispositivo", "dispositivi", "interfaccia", "uscita", "uscite", "altoparlante", "altoparlanti", "casse", "cuffia", "cuffie"],
-    "grading": ["valutazione", "valutazioni", "valutare", "valuta", "valutami", "valutata", "valutato"],
+    "grading": ["valutazione", "valutazioni", "valutare", "valuta", "valutami", "valutata", "valutato", "valutarmi"],
     "recording": ["registrazione", "registrazioni", "registrare", "registra", "registrando", "registrami"],
     "deleting": ["elimina", "eliminare", "eliminalo", "cancella", "cancellare", "cancellalo", "rimuovi", "rimuovere", "rimuovilo", "svuota", "svuotare", "dimentica", "dimenticare", "togli", "togliere", "azzera"],
     "unfollowing": ["smetti di seguire", "smettere di seguire", "abbandona il percorso", "abbandonare il percorso", "lascia il percorso", "lasciare il percorso", "esci dal percorso", "uscire dal percorso", "disiscriviti"],
     "model": ["scarica", "scaricare", "scaricalo", "download", "modello", "modelli", "llm"],
     "grades": ["voto", "voti", "punteggio", "punteggi", "tempo pulito"]
   },
+  "neverActs": ["disattivare", "attivare", "spegni", "accendi", "ferma", "fermare", "salta", "valutami", "dammi un voto", "niente voto", "nessun voto", "non voglio", "non valutarmi", "disattiva", "smetti di", "smettila di", "non darmi", "non mi valutare", "non mi dare", "basta", "togli", "nascondi", "non voglio essere", "smettila di darmi", "smetti di darmi"],
+  "neverChange": ["alza", "abbassa", "aumenta", "diminuisci", "correggi", "modifica", "resetta", "azzera", "annulla", "dammi", "metti", "cambia"],
+  "neverWithout": { "before": ["senza", "niente", "nessun", "nessuna", "basta"] },
+  "gradesRule": {
+    "leads": ["questa prova", "per questa prova", "puoi", "potresti", "fammi suonare"],
+    "setTo": ["a"],
+    "tail": ["oggi", "questa volta", "stavolta", "per questa prova", "in questa prova", "per questa take", "per oggi", "per le mie prove", "per ora", "d'ora in poi", "più", "più alto", "migliore"],
+    "elision": ["l'", "d'", "un'", "dell'", "all'", "nell'", "com'", "cos'", "dov'", "c'"]
+  },
+  "neverNot": ["togli la nota", "togli le note", "togliere la nota", "togliere le note"],
   "questions": [
     "perché", "perche", "cosa", "che", "che cosa", "come", "quando", "dove", "chi", "quale", "quali", "quanto", "quanta", "quanti", "quante",
     "cos'è", "cos'e", "com'è", "com'era", "dov'è", "puoi", "può", "potresti", "posso", "possiamo", "devo", "dovrei", "dobbiamo",

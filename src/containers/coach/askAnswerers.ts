@@ -25,6 +25,7 @@ import type { PathDoc } from "../../paths/format";
 import { variantIndexOf } from "../../session/take";
 import { line } from "../../coach/tools/types";
 import { typedCardAnswerer } from "./askCards";
+import { modelTurnWanted } from "./askModelTurn";
 import { appendAskTurn, askTurnId } from "./askStore";
 import { askToolContext, askToolHost } from "./askTools";
 
@@ -73,20 +74,31 @@ export function searchCard(found: SearchAnswer, paths: readonly PathDoc[]): Fact
   return { shape: "search", lines: [...intro, line("ask.card.path.quote", { text: found.hit.text })], source: found.source };
 }
 
-/** 4. Search of the player's Paths, in the player's language. */
-export function answerSearch(text: string, language: string): boolean {
+/** What search finds for `text`, as Ask's card and the passage's words; null for nothing (writes nothing). */
+export function findSearch(text: string, language: string): { card: FactCard; passage: string } | null {
   const host = askToolHost();
-  if (!host) return false;
+  if (!host) return null;
   let paths: readonly PathDoc[];
   try {
     paths = host.paths();
   } catch {
-    return false;
+    return null;
   }
-  const ctx = askToolContext();
-  const found = answerSearchFor(text, { language, paths, progress: ctx?.progress ?? null, played: playedOf(ctx) });
+  // A throw in search (a malformed pack) is no passage, not a broken turn: the slot used to catch it.
+  try {
+    const ctx = askToolContext();
+    const found = answerSearchFor(text, { language, paths, progress: ctx?.progress ?? null, played: playedOf(ctx) });
+    return found ? { card: searchCard(found, paths), passage: found.hit.text } : null;
+  } catch {
+    return null;
+  }
+}
+
+/** 4. Search of the player's Paths, in the player's language. */
+export function answerSearch(text: string, language: string): boolean {
+  const found = findSearch(text, language);
   if (!found) return false;
-  write(text, searchCard(found, paths));
+  write(text, found.card);
   return true;
 }
 
@@ -97,7 +109,9 @@ function engines(language: () => string): ReadonlyArray<[TypedEngine, (text: str
     ["tuning", (text) => answerTuning(text, language())],
     ["card", cards],
     ["help", (text) => answerHelp(text, language())],
-    ["search", (text) => answerSearch(text, language())],
+    // Where the model chooses for this language, a passage ends the turn only when the model says
+    // none (NEXT-LEGS-s7 c3c; c3da section 5 (d)): the model's turn searches itself, after the router.
+    ["search", (text) => !modelTurnWanted(language()) && answerSearch(text, language())],
   ];
 }
 

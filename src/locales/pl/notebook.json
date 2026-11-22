@@ -110,7 +110,14 @@
       "lineGuitar": "Twoje przypomnienie: gitara o {{time}}.",
       "lineBass": "Twoje przypomnienie: bas o {{time}}.",
       "lineDrums": "Twoje przypomnienie: perkusja o {{time}}.",
-      "linePiano": "Twoje przypomnienie: pianino o {{time}}."
+      "linePiano": "Twoje przypomnienie: pianino o {{time}}.",
+      "instrument": {
+        "ask": "Gitara czy bas?",
+        "guitar": "Gitara",
+        "bass": "Bas",
+        "savedGuitar": "Zapisano: gitara. Narzędzia nadal nasłuchują gitary elektrycznej, jak dotąd; przypomnienie i trener wymieniają teraz gitarę.",
+        "savedBass": "Zapisano: bas. Narzędzia nasłuchują basu; trener, przypomnienie, struny i zespół w Jamie oraz dema w sesji się do niego dostosowują. Ścieżki nadal są pisane na gitarę, o czym mówią Dzisiaj i Ścieżki."
+      }
     }
   }
 }

@@ -44,6 +44,7 @@ import { useCoachEvent } from "../../coach/useCoachEvent";
 import { jamStopLine } from "../../jam/heard";
 import type { Jam } from "../../jam/types";
 import { JamFinisher } from "./JamFinisher";
+import { dropFinisherPress } from "./finisherPress";
 import "../../styles/coach.css";
 
 /**
@@ -156,7 +157,13 @@ export const ToolCoach = /* @__PURE__ */ memo(function ToolCoach({
   const askHint = useFirstTimeHint("coach-ask", !!note && shouldHintCoachAsk(note.type));
   const jamLine = useJamStopLine(jam, isPlaying, runStartedAt);
 
-  // "Make this my finisher" (c5a1b): on Jam, with the band stopped.
+  // "Make this my finisher" (c5a1b): on Jam, with the band stopped. The band
+  // starting ends its receipt and spends its Undo: dropped here, where the
+  // start is seen, since the row is not mounted while the band plays (c5a1bb, H1).
+  const onJam = !!jam;
+  useEffect(() => {
+    if (onJam && isPlaying) dropFinisherPress();
+  }, [onJam, isPlaying]);
   const finisherRow = jam && !isPlaying ? <JamFinisher jam={jam} isPlaying={isPlaying} /> : null;
 
   if (!listenOn && !note && !jamLine && !finisherRow) return null;

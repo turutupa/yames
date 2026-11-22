@@ -906,6 +906,12 @@
 .main-window.is-mobile .session-today-reminder .coach-line {
   font-size: 16px;
 }
+/* inst1: "Guitar or bass?" under the line, aligned with its words (the
+   glyph's 18 px and the line's 10 px gap). */
+.session-today-reminder .instrument-ask {
+  margin: 8px 0 0 28px;
+  min-width: 0;
+}
 /* The eyebrow breaks only between its parts, and evenly: never "START" alone
    on a line of its own (acceptance P1-11). */
 .session-today-head > .session-kick {

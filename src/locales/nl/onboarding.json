@@ -68,9 +68,9 @@
     "coach": {
       "title": "Oefencoach",
       "what1": "De coach leest je takes en je leerpaden: hij geeft je de regel van Vandaag, een notitie na een take en antwoorden als je iets vraagt.",
-      "question": "Moet de coach ook in eigen woorden antwoorden?",
+      "question": "Moet een model de notities van de coach ook in eigen woorden zetten?",
       "withoutModel": "Uit geeft je nog steeds de regel, de notitie, de tools en antwoorden vanuit je takes en leerpaden.",
-      "modelBuys": "Met een model krijgt een vraag die de eigen antwoorden van de app niet dekken een antwoord in de eigen woorden van het model, gemarkeerd als algemeen advies. Alles wat gemeten is komt hoe dan ook uit de app.",
+      "modelBuys": "Met een model kunnen de notitie na een take en de samenvatting na een sessie in de eigen woorden van het model staan, en in het Engels ook de tips terwijl je speelt. Vraag antwoordt nog steeds vanuit de eigen regels van de app, en alles wat gemeten is komt hoe dan ook uit de app.",
       "privacy": "Alles draait op deze computer. Je audio verlaat hem nooit en releasebuilds nemen niets op.",
       "recommended": "Aanbevolen",
       "off": {
@@ -111,7 +111,27 @@
           "desc": "Een kabel van de gitaar naar een audio-interface. Het schoonste signaal."
         }
       },
-      "noInterface": "Geen audio-interface gevonden. Sluit hem aan en hij verschijnt in de lijst hieronder, of gebruik de microfoon.",
+      "anyInstrument": {
+        "subtitle": "Kies hoe je instrument bij de computer komt en speel een paar noten. De meter laat zien wat Yames hoort.",
+        "mode": {
+          "label": "Hoe je instrument is aangesloten",
+          "mic": {
+            "desc": "Je instrument in de kamer, via de microfoon van de computer of een USB-microfoon. Losse noten werken het best."
+          },
+          "direct": {
+            "desc": "Een kabel van het instrument naar een audio-interface. Het schoonste signaal."
+          }
+        },
+        "silent": {
+          "direct": "Draai de volumeknop van het instrument en de gain van de interface open, en kies het ingangskanaal waar je kabel in zit."
+        },
+        "phone": {
+          "subtitle": "Kies hoe je instrument de telefoon bereikt en speel een paar noten. De meter toont wat Yames hoort.",
+          "micDesc": "Je instrument in de kamer, via de microfoon van de telefoon. Losse noten werken het best; houd de telefoon dicht bij het instrument.",
+          "guidance": "Een interface of jack-adapter is beter, maar de microfoon van de telefoon werkt: leg hem dicht bij het instrument, niet in je zak."
+        }
+      },
+      "noInterface":"Geen audio-interface gevonden. Sluit hem aan en hij verschijnt in de lijst hieronder, of gebruik de microfoon.",
       "device": "Invoerapparaat",
       "guidance": {
         "electric-guitar": "Sluit aan op een interface of speel voor de laptopmicrofoon — de microfoon werkt, een interface is beter.",
@@ -189,6 +209,7 @@
       "controlFootswitch": "Voetschakelaar",
       "coachTiming": "Uit: antwoorden vanuit takes en leerpaden",
       "inputNone": "Niet ingesteld",
+      "instrumentNone": "Nog niet gekozen",
       "alwaysOnTop": "Altijd op voorgrond",
       "start": "Naar Vandaag",
       "tour": "Laat me rondkijken",

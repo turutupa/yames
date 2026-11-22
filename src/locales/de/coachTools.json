@@ -38,6 +38,7 @@
       "undoMakeExerciseDoing": "Wird wieder aus Meine Übungen herausgenommen …",
       "makeFinisher": "{{jam}} ist der heutige Abschluss: der letzte Teil deiner Session, nicht bewertet.",
       "makeFinisherShort": "{{jam}} ist der heutige Abschluss. Heute sind es {{minutes}} Minuten, und ein Abschluss kommt bei {{slot}}: Wähle {{slot}} Minuten, um ihn zu spielen.",
+      "makeFinisherNoSlot": "{{jam}} ist der heutige Abschluss. Der heutige Plan endet nicht mit der Band, und ein Abschluss nimmt nur den Platz der Band ein: nie eine Wiederholung, eine Tempo-Steigerung oder eine Übung, die du hinzugefügt hast.",
       "makeFinisherDoing": "{{jam}} wird zum heutigen Abschluss gemacht …",
       "undoMakeFinisher": "Der heutige Abschluss ist wieder so, wie er war.",
       "undoMakeFinisherDoing": "Der heutige Abschluss wird zurückgesetzt …"
@@ -76,6 +77,10 @@
       "undoMakeExercise": "Wieder aus Meine Übungen herausnehmen",
       "makeFinisher": "{{jam}} zum heutigen Abschluss machen: der letzte Teil der heutigen Session, nicht bewertet",
       "makeFinisherReplaces": "{{jam}} statt {{before}} zum heutigen Abschluss machen: der letzte Teil der heutigen Session, nicht bewertet",
+      "makeFinisherShort": "{{jam}} zum heutigen Abschluss machen: nicht bewertet, und er kommt bei {{slot}} Minuten (heute sind es {{minutes}})",
+      "makeFinisherShortReplaces": "{{jam}} statt {{before}} zum heutigen Abschluss machen: nicht bewertet, und er kommt bei {{slot}} Minuten (heute sind es {{minutes}})",
+      "makeFinisherNoSlot": "{{jam}} zum heutigen Abschluss machen: nicht bewertet, und er wird gespielt, wenn der Plan mit der Band endet (der heutige tut das nicht)",
+      "makeFinisherNoSlotReplaces": "{{jam}} statt {{before}} zum heutigen Abschluss machen: nicht bewertet, und er wird gespielt, wenn der Plan mit der Band endet (der heutige tut das nicht)",
       "undoMakeFinisher": "Den heutigen Abschluss wieder so setzen, wie er war"
     },
     "stops": {
@@ -233,12 +238,14 @@
       },
       "finisher": {
         "noJam": "Sag, welcher Jam, oder öffne zuerst einen unter Jam.",
+        "draft": "Speichere diesen Jam zuerst.",
+        "unsaved": "Speichere zuerst deine Änderungen an diesem Jam.",
         "already": "{{jam}} ist schon der heutige Abschluss.",
-        "unreadable": "Der heutige Abschluss ließ sich gerade nicht lesen, deshalb wurde nichts geändert.",
+        "unreadable": "Der heutige Abschluss ließ sich nicht lesen, deshalb wurde nichts geändert.",
         "failed": "Der heutige Abschluss ließ sich gerade nicht speichern, deshalb wurde nichts geändert.",
         "undo": {
           "gone": "Der heutige Abschluss hat sich inzwischen geändert, deshalb blieb er, wie er ist.",
-          "unreadable": "Der heutige Abschluss ließ sich gerade nicht lesen, deshalb wurde nichts zurückgesetzt.",
+          "unreadable": "Der heutige Abschluss ließ sich nicht lesen, deshalb wurde nichts zurückgesetzt.",
           "failed": "Der heutige Abschluss ließ sich gerade nicht speichern, deshalb bleibt er, wie er ist."
         }
       }
@@ -325,6 +332,8 @@
       "notesLabel": "{{n}} Töne, Bund {{from}} bis {{to}}",
       "openPaths": "Pfade öffnen",
       "undoLeft": "Das Rückgängig endete, als du den Bildschirm verlassen hast, auf dem das hinzugefügt wurde. Zum Herausnehmen nutze Entfernen in Meine Übungen unter Pfade.",
+      "hearIt": "Anhören",
+      "hearStop": "Stopp",
       "chip": {
         "fret": "Bund {{fret}}",
         "bars": "{{count}} Takt",

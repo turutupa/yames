@@ -19,7 +19,7 @@
         "jam": "Jam ist eine Band, die eine Form spielt, während du darüber spielst, und er wird nie bewertet. Wähle eine Stimmung, das Feeling, die Form und die Akkorde; die Übungswerkzeuge können die Band für ein paar Takte aussetzen lassen, mit dir Takte tauschen oder bei jedem Durchgang das Tempo erhöhen.",
         "songs": "Songs öffnet eine Guitar-Pro- oder MusicXML-Datei und zeigt ihre Tabulatur, hält den Takt und folgt dir. Wähle deine Stimme, die Takte und das Tempo, wiederhole eine Strecke und stelle ein, wen du hörst. Die Datei bleibt auf diesem Gerät.",
         "settings": "Einstellungen enthält die Wahlmöglichkeiten der App: Allgemein, Üben (auch ob dein Spiel bewertet wird), Geräte für den Audio-Eingang, Übungscoach, Darstellung, die Werkzeuge, Songs, Tastenkürzel und mehr. Fragen ist dort nicht offen.",
-        "modelSelector": "Das Coach-Modell bestimmt, ob ein Sprachmodell auf diesem Computer läuft: Aus lässt den Coach bei seinen eigenen Regeln, und Standard oder Studio ist ein Modell, das erst ein Herunterladen braucht. Nichts wird heruntergeladen, bis du Herunterladen drückst; ein gewähltes Modell wird nach dem Start der App von selbst geladen, nie während eines Takes, und bleibt geladen, bis du Aus oder ein anderes wählst. Mit geladenem Modell bekommt eine getippte Frage, die sonst nichts hier beantwortet, eine Antwort in eigenen Worten, als allgemeiner Rat gekennzeichnet.",
+        "modelSelector": "Das Coach-Modell bestimmt, ob ein Sprachmodell auf diesem Computer läuft: Aus lässt den Coach bei seinen eigenen Regeln, und Standard oder Studio ist ein Modell, das erst ein Herunterladen braucht. Nichts wird heruntergeladen, bis du Herunterladen drückst; ein gewähltes Modell wird nach dem Start der App von selbst geladen, nie während eines Takes, und bleibt geladen, bis du Aus oder ein anderes wählst. Mit geladenem Modell können die Notiz nach einem Take und die Zusammenfassung nach einer Session in den eigenen Worten des Modells stehen, auf Englisch auch die Tipps während des Spielens; Fragen antwortet weiterhin aus den eigenen Regeln der App.",
         "ask": "Fragen beantwortet Fragen zu diesem Bildschirm, deinen Takes und deinen Pfaden, aus dem, was die App gemessen hat und was die Pfade sagen; ein Chip stellt eine Frage mit einem Tipp. Getippte Befehle wie „langsamer“ oder „Fortschritt öffnen“ werden ausgeführt oder zum Bestätigen angeboten. Der Tab Notizbuch hält fest, was der Coach bemerkt hat, und dein Ziel."
       },
       "word": {
@@ -57,15 +57,12 @@
       "empty": {
         "local": "Tippe eine Frage, und die App antwortet aus deinen Takes, deinen Pfaden und ihrer eigenen Hilfe, ohne Modell. Oder tippe unten eine Frage an.",
         "phone": "Tippe eine Frage, und die App antwortet aus deinen Takes, deinen Pfaden und ihrer eigenen Hilfe. Oder tippe unten eine Frage an.",
-        "search": "Tippe eine Frage, und die App durchsucht deine Pfade danach. Tippe unten eine Frage an, um etwas zu deinen Takes und diesem Bildschirm zu erfahren.",
-        "searchLoading": "Tippe eine Frage, und die App durchsucht deine Pfade jetzt danach; tippe unten eine Frage an, um etwas zu deinen Takes und diesem Bildschirm zu erfahren. Das gewählte Modell wird gerade vorbereitet; sobald es bereit ist, ergänzt es allgemeinen Rat in eigenen Worten, als solcher gekennzeichnet.",
-        "searchModel": "Tippe eine Frage, und die App durchsucht deine Pfade danach; was sie nicht beantworten, beantwortet das Modell auf diesem Computer in eigenen Worten, als allgemeiner Rat gekennzeichnet. Tippe unten eine Frage an, um etwas zu deinen Takes und diesem Bildschirm zu erfahren."
+        "search": "Tippe eine Frage, und die App durchsucht deine Pfade danach. Tippe unten eine Frage an, um etwas zu deinen Takes und diesem Bildschirm zu erfahren."
       },
       "reply": {
         "local": "Nichts in deinen Takes, deinen Pfaden oder der Hilfe der App beantwortet das. Mit einem Modell, das du unten in diesem Fenster wählst, könnte es in eigenen Worten antworten.",
         "phone": "Nichts in deinen Takes, deinen Pfaden oder der Hilfe der App beantwortet das.",
-        "search": "Nichts in deinen Pfaden beantwortet das.",
-        "searchLocal": "Nichts in deinen Pfaden beantwortet das. Mit einem Modell, das du unten in diesem Fenster wählst, könnte es in eigenen Worten antworten."
+        "search": "Nichts in deinen Pfaden beantwortet das."
       },
       "footer": {
         "local": "Antworten aus deinen Takes und Pfaden. Nichts, was du tippst, verlässt diesen Computer.",

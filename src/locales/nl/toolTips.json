@@ -136,11 +136,11 @@
           "neutral": [
             "Nieuw sessierecord: vastgelockt.",
             "Het schoonste stuk tot nu toe. Houd het vast.",
-            "Beste reeks van vandaag. Verander niets.",
+            "Langste reeks slagen van deze sessie. Verander niets.",
             "Langste schone reeks van de sessie. Houd hem vast.",
-            "Beste reeks van vandaag. Blijf daar.",
-            "Strakste stuk tot nu toe: houd dit gevoel vast.",
-            "Beste timing van de sessie, precies hier.",
+            "Je langste reeks in deze sessie. Ga door.",
+            "Langste reeks tot nu toe in deze sessie. Houd dit gevoel vast.",
+            "De langste reeks van je sessie, precies hier.",
             "Dit is je sessiehoogte. Blijf erbij."
           ],
           "correction": [
@@ -158,19 +158,19 @@
           "encouragement": [
             "{bpmLow} BPM: nu is het van jou.",
             "Vastgezet op {bpmLow} BPM. Mooi.",
-            "Dit tempo schoon vastgehouden: nieuw plafond.",
-            "{bpmLow} BPM voelt nu makkelijk. Dat is vooruitgang.",
+            "Dit tempo een minuut lang schoon vastgehouden.",
+            "{bpmLow} BPM, een minuut lang schoon.",
             "{bpmLow} BPM is van jou. Raak het niet kwijt.",
-            "Stabiel op {bpmLow}. Dat is de nieuwe vloer.",
+            "Een minuut lang stabiel op {bpmLow}.",
             "Schoon op {bpmLow} BPM: houd het warm.",
             "{bpmLow} BPM: degelijk. Blijf hier nog even."
           ],
           "neutral": [
             "Een minuut lang schoon gespeeld op {bpmLow}–{bpmHigh} BPM.",
             "{bpmLow}–{bpmHigh} BPM-band: vastgelockt.",
-            "Nieuwe BPM-band in handen: {bpmLow}–{bpmHigh}.",
+            "BPM-band schoon vastgehouden: {bpmLow}–{bpmHigh}.",
             "Een hele minuut schoon op {bpmLow}–{bpmHigh} BPM.",
-            "{bpmLow}–{bpmHigh} BPM stabiel vastgehouden. Dat is de nieuwe basis.",
+            "{bpmLow}–{bpmHigh} BPM een minuut lang stabiel vastgehouden.",
             "Lange tijd vastgelockt op {bpmLow}–{bpmHigh} BPM.",
             "De {bpmLow}–{bpmHigh}-band schoon vastgehouden: dat is een echte winst.",
             "Pocket volgehouden op {bpmLow}–{bpmHigh} BPM. Raak hem nu niet kwijt."
@@ -181,30 +181,30 @@
             "{bpmLow}–{bpmHigh} voelt als van jou. Begin de volgende sessie hier.",
             "{bpmLow}–{bpmHigh} BPM is vastgelockt. Ga nog niet sneller.",
             "Je kunt vanaf {bpmLow}–{bpmHigh} klimmen, maar verdien het: eerst nog twee schone minuten.",
-            "{bpmLow}–{bpmHigh} BPM is de nieuwe vloer. Zak er niet weer onder.",
+            "{bpmLow}–{bpmHigh} BPM een minuut vastgehouden. Blijf op dit tempo voordat je omhoog gaat.",
             "Stabiel op {bpmLow}–{bpmHigh}. Ga pas omhoog als het saai voelt.",
             "{bpmLow}–{bpmHigh} BPM in handen. Bouw hier een paar minuten op voordat je klimt."
           ]
         },
         "check_in": {
           "encouragement": [
-            "Je zit er diep in. Is er iets waar je je hierna op wilt richten?",
-            "Meer dan vijf minuten vastgelockt. Wil je dat ik iets specifieks benoem?",
+            "Meer dan vijf minuten bezig. Is er iets waar je je hierna op wilt richten?",
+            "Meer dan vijf minuten bezig. Ga door, of verander het tempo als je wilt.",
             "Lange reeks: pauzeer als je wilt, ik ben er.",
-            "Er loopt een degelijke reeks. Wil je dat ik op iets bijzonders luister?",
+            "Al een tijd bezig. Ga door, of kies een nieuw tempo.",
             "Je bent hier al een tijd mee bezig. Een korte pauze mag, als je dat wilt.",
-            "Tot nu toe stil. Vertel me waar je aan werkt en ik let erop.",
-            "Nog niets om te benoemen. Waar wil je dat ik op luister?",
-            "Stabiele pocket. Ga door, of verander van versnelling als je er klaar voor bent."
+            "Al even bezig. Ga door in je eigen tempo.",
+            "Al een tijd bezig. Waar werk je hierna aan?",
+            "Ga door, of doe iets anders als je er klaar voor bent."
           ],
           "neutral": [
-            "Vijf minuten bezig, niets te melden. Degelijke pocket. Doorgaan of van focus wisselen?",
+            "Meer dan vijf minuten bezig. Doorgaan of van focus wisselen?",
             "Stil stuk. Vertel me waar je aan werkt.",
             "Ik heb een tijdje niets gezegd. Wil je ergens feedback op?",
-            "Vijf minuten diep erin. Geen problemen te melden: ga door.",
-            "Stabiele sessie. Wil je een andere invalshoek, of de koers houden?",
+            "Vijf minuten bezig. Ga door, of neem even pauze.",
+            "Al een tijd aan het spelen. Probeer iets anders, of ga zo door?",
             "Meer dan vijf minuten bezig. Wat is de volgende stap?",
-            "Je hebt in de pocket gezeten. Maak de balans op en kies een volgende focus.",
+            "Al een tijd bezig. Maak de balans op en kies een volgende focus.",
             "Tot nu toe een stille sessie. Kies een doel als je scherpere feedback wilt."
           ],
           "correction": [
@@ -275,7 +275,7 @@
             "Teruggehaald. Blijf hier."
           ],
           "neutral": [
-            "De nauwkeurigheid is terug. Houd dit gevoel.",
+            "Drie schone tellen op rij. Houd dit gevoel.",
             "Terug naar schoon na de dip.",
             "Herstel bevestigd. Houd stand."
           ],
@@ -318,34 +318,34 @@
         },
         "low_confidence": {
           "encouragement": [
-            "Het signaal is aan mijn kant wat troebel. Blijf spelen, ik haal het in.",
-            "Het geluid is hier moeilijker te lezen, maar je klinkt goed.",
-            "Ik heb wat moeite je te lezen. Ga door.",
-            "Moeilijk om je schoon te horen vanaf hier. Laat je daardoor niet afleiden.",
-            "De mic vangt wat ruis, maar je speelt prima.",
-            "Ik pik wat waas op het signaal op. Ga door, ik luister.",
-            "Mijn lezing van het geluid is wazig. Je klinkt wel op de tel.",
-            "Mijn meting is voorlopig ruwer dan normaal. Blijf spelen."
+            "Tot nu toe komen maar weinig van je noten overeen met de klik. Blijf spelen.",
+            "Mijn timingmeting moet nog op gang komen. Ga door.",
+            "Ik heb tot nu toe maar weinig noten opgepikt, dus mijn meting is ruw. Ga door.",
+            "Nog weinig noten die overeenkomen. Laat je daardoor niet afleiden.",
+            "Nog niet veel noten komen overeen met de klik. Blijf spelen.",
+            "Ik leer je timingverschuiving nog kennen. Ga door.",
+            "Mijn meting blijft ruw tot er meer noten overeenkomen. Blijf spelen.",
+            "Mijn meting is voorlopig ruw. Blijf spelen."
           ],
           "neutral": [
-            "Het detectievertrouwen is de laatste 30 s lager geweest: metingen kunnen ruisiger zijn dan gewoonlijk.",
-            "Lager onsetvertrouwen: feedback kan in dit stuk onnauwkeurig zijn.",
-            "Het geluidssignaal is minder helder: de metingen zijn iets minder betrouwbaar.",
-            "De leeskwaliteit is wat lager. Cijfers kunnen meer schommelen dan gewoonlijk.",
-            "De micingang is moeilijker te verwerken: de nauwkeurigheidsmeting kan afdrijven.",
-            "Er sluipt achtergrondgeluid in: feedback kan een tikje achterlopen.",
-            "Lagere signaalhelderheid het afgelopen halve minuut.",
-            "Het geluid is moeilijker te lezen: neem de metingen met een korreltje zout."
+            "Nog niet veel noten komen overeen met de klik. Neem de metingen losjes.",
+            "Tot nu toe zijn er maar weinig noten overeengekomen. Feedback kan voorlopig onnauwkeurig zijn.",
+            "Mijn timingmeting moet nog op gang komen. De cijfers zijn voorlopig minder betrouwbaar.",
+            "Nog weinig noten die overeenkomen. Cijfers kunnen meer schommelen dan gewoonlijk.",
+            "Ik heb tot nu toe maar weinig noten gematcht. De nauwkeurigheidsmeting kan voorlopig afdrijven.",
+            "Ik leer je timingverschuiving nog kennen. Feedback kan voorlopig ruw zijn.",
+            "Tot nu toe weinig noten die overeenkomen. Mijn meting is ruw.",
+            "Mijn meting moet nog op gang komen. Neem de metingen met een korreltje zout."
           ],
           "correction": [
-            "Je signaal is moeilijk te lezen: check je ingangsniveau of de positie van de mic.",
-            "Het signaal is moeilijk te lezen. Zet je ingangsversterking omhoog of ga dichter bij de mic zitten.",
-            "Notendetectie is onzeker: de ruimte is misschien te rumoerig.",
-            "Mijn lezing van je is onbetrouwbaar. Ga dichter bij de mic zitten als dat kan.",
-            "Het ingangsniveau is mogelijk te laag. Check de meter voordat je doorgaat.",
-            "Moeilijk om slagen van ruis te onderscheiden. Zet alles in de kamer uit en probeer opnieuw.",
-            "Het signaal valt weg. Plug-in of USB-mic: check de verbinding.",
-            "De geluidskwaliteit is zo slecht dat de score mogelijk afwijkt. Los eerst de ingang op."
+            "Tot nu toe komen maar weinig noten overeen met de klik. Als dat zo blijft, check het ingangsniveau.",
+            "Er zijn nog niet veel noten doorgekomen. Als de ingangsmeter nauwelijks beweegt, zet het niveau hoger.",
+            "Mijn timingmeting is nog ruw. Blijf spelen, zodat hij kan stabiliseren.",
+            "Mijn meting is tot nu toe onbetrouwbaar. Blijf spelen en check het ingangsniveau als het zo blijft.",
+            "Tot nu toe weinig noten die overeenkomen. Check of de ingangsmeter beweegt als je speelt.",
+            "Tot nu toe komen maar weinig noten overeen. Neem de cijfers voorlopig losjes.",
+            "Nog niet veel noten komen overeen met de klik. Als dit zo blijft, check het ingangsniveau.",
+            "Tot nu toe weinig noten die overeenkomen, dus de score kan afwijken. Neem hem voorlopig losjes."
           ]
         },
         "boundary_signal_a": {
@@ -393,7 +393,7 @@
             "Ramp klaar: {startBpm} tot {endBpm}. Je hebt het gehaald.",
             "Doel bereikt: {endBpm} BPM. Je klom vanaf {startBpm}.",
             "Ramp afgerond. {startBpm} → {endBpm} BPM voltooid.",
-            "Je hield het vol tot {endBpm} BPM. Ramp vanaf {startBpm} klaar."
+            "Je bereikte {endBpm} BPM. Ramp vanaf {startBpm} klaar."
           ]
         },
         "pace_coaching": {
@@ -582,8 +582,8 @@
         },
         "rushing_trend": {
           "neutral": [
-            "De sticks komen voor de klik. Laat de hi-hat erop wachten.",
-            "Je zit voor op de tel: zet de kick op de klik, niet er net voor.",
+            "Slagen komen voor de klik. Laat ze erop wachten.",
+            "Je loopt voor op de tel. Zet elke slag op de klik, niet er net voor.",
             "De pols kruipt omhoog. Speel de backbeat een tikje later dan goed voelt."
           ],
           "correction": [
@@ -592,26 +592,26 @@
             "Je jaagt de klik op. Laat hem de groove leiden.",
             "De slagen duwen vooruit. Laat de klik het tempo bepalen.",
             "De groove racet. Ga wat rustiger aan en laat hem ademen.",
-            "Zet een paar BPM lager. Laat de kick en snare OP de klik zitten voordat je weer omhoog gaat.",
-            "De sticks lopen voor. Houd ze in: laat eerst het metronoom komen.",
+            "Zet een paar BPM lager. Laat de groove OP de klik vallen voordat je weer omhoog gaat.",
+            "Slagen lopen voor. Speel ze iets later en laat eerst de metronoom komen.",
             "Pauzeer de kit. Speel een maat lang alleen de kick met de klik en neem daarna de rest erbij."
           ]
         },
         "dragging_trend": {
           "neutral": [
-            "Je zit achter de klik. Breng de kick naar voren om hem te ontmoeten.",
-            "De groove leunt laat: til de hi-hat terug op de tel.",
-            "Je zit een beetje achter. Speel de snare waar je denkt dat hij hoort, niet erna."
+            "Je speelt achter de klik. Speel elke slag eerder, zodat hij op de klik valt.",
+            "De groove komt te laat. Breng hem terug op de tel.",
+            "Je loopt een beetje achter. Speel elke slag waar je denkt dat de tel is, niet erna."
           ],
           "correction": [
             "Je valt achter de klik. Mik iets eerder op de volgende tel.",
             "Je sleept. Ga op tel 2 en 4 een tikje voorop, wacht niet op de klik.",
-            "Duw de hi-hat vooruit: de kick hoort OP de klik te zitten, niet erna.",
-            "De aanslag van de sticks is zwaar. Til eerder op: ontmoet de klik bovenop.",
+            "Speel de groove eerder; elke slag hoort OP de klik te vallen, niet erna.",
+            "Je bent te laat. Kom eerder binnen en raak de klik precies.",
             "Je bent laat op de klik. Duw tel 2 en 4 naar voren.",
             "Je zit achter de klik. Kom eerder binnen en speel met meer bounce.",
             "Zet het tempo omlaag en speel met meer lift. Het gesleep verdwijnt zodra het makkelijk voelt.",
-            "De sticks landen laat. Stel je voor dat de klik een haartje eerder komt dan hij doet."
+            "Slagen komen te laat. Stel je voor dat de klik een haartje eerder komt dan hij doet."
           ]
         },
         "personal_best_streak": {
@@ -630,11 +630,11 @@
           "encouragement": [
             "{bpmLow}–{bpmHigh} BPM-band volgehouden: de groove zit vast op de klik.",
             "Pocket houdt stand op {bpmLow}–{bpmHigh} BPM.",
-            "Volgehouden op {bpmLow}–{bpmHigh} BPM: dat is de nieuwe vloer.",
+            "Een minuut lang volgehouden op {bpmLow}–{bpmHigh} BPM.",
             "{bpmLow}–{bpmHigh} BPM schoon vastgehouden. De groove ligt stabiel.",
             "Vastgelockte groove op {bpmLow}–{bpmHigh} BPM. Raak hem niet kwijt.",
             "{bpmLow}–{bpmHigh} BPM is van jou. Blijf hier.",
-            "De kit gedraagt zich op {bpmLow}–{bpmHigh} BPM. Nieuwe basis.",
+            "Een hele minuut op de klik op {bpmLow}–{bpmHigh} BPM.",
             "Pocket een hele minuut volgehouden op {bpmLow}–{bpmHigh} BPM."
           ]
         },
@@ -672,18 +672,18 @@
         "check_in": {
           "neutral": [
             "Lange tijd op de kit: werk je aan iets specifieks?",
-            "Meer dan vijf minuten bezig. Wil je dat ik naar iets specifieks luister?",
-            "Je zat diep in de pocket. Vertel me wat je hierna wilt.",
-            "Degelijke reeks op de kit. Wil je op iets scherpere feedback?",
-            "Al een tijd bezig. Is er iets specifieks waar ik op moet luisteren?",
-            "De pocket was stabiel. Wat is de focus vanaf hier?",
-            "Lange groove: kies een doel en ik richt me erop.",
-            "Meer dan vijf minuten. Vertel me waar je de volgende feedback wilt."
+            "Meer dan vijf minuten bezig. Waar werk je hierna aan?",
+            "Al een tijd op de kit bezig. Wat wil je hierna?",
+            "Lange reeks op de kit. Wil je op iets feedback?",
+            "Al een tijd bezig. Het tempo veranderen, of doorgaan?",
+            "Meer dan vijf minuten bezig. Wat is de focus vanaf hier?",
+            "Lange groove bezig. Ga zo door, of probeer een ander tempo.",
+            "Meer dan vijf minuten. Ga door, of neem even pauze."
           ]
         },
         "ramp_complete": {
           "neutral": [
-            "Ramp klaar: {startBpm} naar {endBpm} op de kit. Degelijke klim.",
+            "Ramp klaar: {startBpm} naar {endBpm} op de kit.",
             "{endBpm} BPM gehaald. De ramp vanaf {startBpm} is voltooid.",
             "Ramp afgerond. {startBpm} → {endBpm} BPM.",
             "Doel bereikt: {endBpm} BPM. Je dreef het vanaf {startBpm} op de kit."
@@ -727,7 +727,7 @@
         "grid_discontinuity": {
           "neutral": [
             "Je kit dwaalde af van de klik. Kom binnen op de downbeat en zet hem vast.",
-            "De rastervolging viel weg: stop de fill, zoek de pols en kom schoon weer binnen.",
+            "De rastervolging viel weg. Zoek de pols en kom dan schoon weer binnen.",
             "Het tempo dreef weg van de klik. Zet je kickpatroon opnieuw en lock weer vast.",
             "Daar ging je van het raster af. Neem een pauze en kom dan weer binnen met je hi-hat op de tel."
           ]
@@ -766,9 +766,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "De kit loopt aan mijn kant door elkaar: ik lees het minder helder dan gewoonlijk.",
-            "De bekkens lopen in alles over. Mijn lezing van het laatste halve minuut is ruw.",
-            "Het is nu moeilijk om losse slagen uit de kit te halen. Neem de cijfers met een korreltje zout."
+            "Tot nu toe komen maar weinig slagen overeen met de klik. Mijn meting is ruw.",
+            "Nog niet veel slagen die overeenkomen. Neem de cijfers voorlopig losjes.",
+            "Mijn timingmeting op de kit moet nog op gang komen. Neem de cijfers losjes."
           ]
         },
         "boundary_signal_a": {
@@ -861,7 +861,7 @@
             "Zet het tempo wat lager en speel met meer lift. Het gesleep verdwijnt zodra het makkelijk voelt.",
             "Stel je voor dat de klik een haartje eerder komt dan hij doet en kom die tegemoet.",
             "Stop, tel een maat en kom dan binnen met een lichte duw naar voren.",
-            "Het plectrum blijft haken: neem de druk weg en laat het stromen."
+            "Je bent te laat. Begin elke noot een haartje eerder."
           ]
         },
         "personal_best_streak": {
@@ -871,7 +871,7 @@
             "De reeks houdt stand: verander niets.",
             "De riff zit in de pocket. Houd vast.",
             "Dat is het gevoel: houd het.",
-            "De aanslag is gelijkmatig. Ja.",
+            "Elke tel valt raak. Ja.",
             "Strak en schoon. Nog niet sneller.",
             "Lange schone reeks. Ga door."
           ]
@@ -880,11 +880,11 @@
           "encouragement": [
             "{bpmLow}–{bpmHigh} BPM-band volgehouden: vastgelockt op de klik.",
             "De pocket houdt stand op {bpmLow}–{bpmHigh} BPM in de riff.",
-            "Volgehouden op {bpmLow}–{bpmHigh} BPM: nieuwe vloer voor deze riff.",
-            "{bpmLow}–{bpmHigh} BPM schoon vastgehouden. De aanslag ligt rustig.",
-            "Vastgelockt op {bpmLow}–{bpmHigh} BPM. Nieuwe basis voor dit stuk.",
+            "Een minuut lang volgehouden op {bpmLow}–{bpmHigh} BPM.",
+            "{bpmLow}–{bpmHigh} BPM een minuut lang schoon vastgehouden.",
+            "Een minuut lang vastgehouden op {bpmLow}–{bpmHigh} BPM.",
             "{bpmLow}–{bpmHigh} BPM is van jou. Zak er niet onder.",
-            "Het neer-op-wisselen is stabiel op {bpmLow}–{bpmHigh} BPM.",
+            "Stabiel op de klik op {bpmLow}–{bpmHigh} BPM.",
             "Aanslag in de groove op {bpmLow}–{bpmHigh} BPM, een hele minuut lang."
           ]
         },
@@ -910,7 +910,7 @@
         "tempo_milestone": {
           "encouragement": [
             "Op {bpmLow} BPM: zorg dat de opslagen even luid zijn als de neerslagen voordat je duwt.",
-            "{bpmLow} BPM-mijlpaal. Houd dit vast tot de aanslag gelijkmatig is.",
+            "{bpmLow} BPM-mijlpaal. Blijf op dit tempo tot het schoon is.",
             "Nieuwe band: {bpmLow}-{bpmHigh}. Sla neer-op op één lege snaar voordat je klimt.",
             "{bpmLow} BPM is nieuw. Blijf op dit tempo en laat het bezinken.",
             "Parkeer op {bpmLow} BPM. De volgende sprong komt na een schone minuut.",
@@ -922,21 +922,21 @@
         "check_in": {
           "neutral": [
             "Lange tijd met de gitaar: riff, akkoorden, iets specifieks?",
-            "Meer dan vijf minuten bezig. Wil je dat ik de aanslag, het ritme of allebei benoem?",
-            "Je zit er diep in. Vertel me waar je feedback op wilt.",
-            "Er loopt een degelijke reeks. Wil je scherpere feedback op een bepaald stuk?",
-            "Je bent al een tijd bezig. Aanslag? Strumming? Vertel me waar ik op moet luisteren.",
-            "De pocket is stabiel. Kies een doel als je nauwkeurigere feedback wilt.",
+            "Meer dan vijf minuten bezig. Waar werk je hierna aan?",
+            "Al een tijd bezig. Waar wil je hierna aan werken?",
+            "Lange reeks bezig. Ga door, of probeer een ander tempo?",
+            "Al een tijd bezig. Ga door, of neem even pauze.",
+            "Meer dan vijf minuten bezig. Ga door, of verander het tempo.",
             "Lange tijd met de gitaar. Wil je dat ik ergens op let?",
-            "Je zit er diep in. Vertel me waar ik hierna op moet luisteren."
+            "Lange tijd bezig. Wat is de volgende stap?"
           ]
         },
         "ramp_complete": {
           "neutral": [
-            "{endBpm} gehaald. Degelijke ramp vanaf {startBpm}: de aanslag bleef gelijkmatig.",
+            "{endBpm} gehaald. Ramp vanaf {startBpm} afgerond.",
             "Ramp klaar: {startBpm} tot {endBpm}.",
             "Doel bereikt: {endBpm} BPM. Je speelde de hele ramp vanaf {startBpm} door.",
-            "{endBpm} BPM bereikt. Ramp vanaf {startBpm} afgerond: schone aanslag."
+            "{endBpm} BPM bereikt. De ramp vanaf {startBpm} is klaar."
           ]
         },
         "stamina": {
@@ -1016,9 +1016,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Je signaal is aan mijn kant ruisig: ik lees dit stuk minder duidelijk.",
-            "Het is nu moeilijk om aangeslagen noten van snaarruis te onderscheiden. Neem de cijfers met een korreltje zout.",
-            "De ingang is het afgelopen halve minuut troebel. Mijn lezing is zachter dan gewoonlijk."
+            "Tot nu toe komen maar weinig noten overeen met de klik. Mijn meting is ruw.",
+            "Nog niet veel noten die overeenkomen. Neem de cijfers voorlopig losjes.",
+            "Mijn timingmeting moet nog op gang komen. Hij wordt vaster naarmate er meer noten overeenkomen."
           ]
         },
         "boundary_signal_a": {
@@ -1111,7 +1111,7 @@
             "Zet het tempo lager en speel met meer lift. Het gesleep verdwijnt zodra het makkelijk voelt.",
             "Stel je voor dat de klik een haartje eerder komt dan hij doet en kom die tegemoet.",
             "Stop, tel een maat en kom dan binnen met een lichte duw naar voren.",
-            "De strum blijft haken: neem de druk weg en laat hem stromen."
+            "Je bent te laat. Begin elke strum een haartje eerder."
           ]
         },
         "personal_best_streak": {
@@ -1121,7 +1121,7 @@
             "De reeks houdt stand: blijf daar.",
             "De strum zit in de pocket. Houd vast.",
             "Dat is het gevoel: houd het.",
-            "De balans tussen neer en op klopt. Ja.",
+            "Elke strum valt raak. Ja.",
             "Strak en gelijkmatig. Nog niet sneller.",
             "Lange schone reeks. Ga door."
           ]
@@ -1130,11 +1130,11 @@
           "encouragement": [
             "{bpmLow}–{bpmHigh} BPM-band volgehouden: de strum zit vast.",
             "De strumpocket houdt stand op {bpmLow}–{bpmHigh} BPM.",
-            "Volgehouden op {bpmLow}–{bpmHigh} BPM: nieuwe vloer voor dit patroon.",
+            "Een minuut lang volgehouden op {bpmLow}–{bpmHigh} BPM.",
             "{bpmLow}–{bpmHigh} BPM schoon vastgehouden. De strum ligt rustig.",
-            "Vastgelockt op {bpmLow}–{bpmHigh} BPM. Nieuwe basis voor dit patroon.",
+            "Een minuut lang vastgehouden op {bpmLow}–{bpmHigh} BPM.",
             "{bpmLow}–{bpmHigh} BPM is van jou. Zak er niet onder.",
-            "Het neer-op-wisselen is stabiel op {bpmLow}–{bpmHigh} BPM.",
+            "Stabiel op de klik op {bpmLow}–{bpmHigh} BPM.",
             "Patroon in de groove op {bpmLow}–{bpmHigh} BPM, een hele minuut lang."
           ]
         },
@@ -1160,7 +1160,7 @@
         "tempo_milestone": {
           "encouragement": [
             "Op {bpmLow} BPM: zorg dat elke strum even zwaar is voordat je klimt.",
-            "{bpmLow} BPM-mijlpaal. Blijf hier tot de balans tussen neer en op gelijkmatig is.",
+            "{bpmLow} BPM-mijlpaal. Blijf op dit tempo tot het schoon is.",
             "Nieuwe band: {bpmLow}-{bpmHigh}. Probeer het patroon eerst op één akkoord en ga dan verder.",
             "{bpmLow} BPM is vers. Blijf op dit tempo tot de strum makkelijk voelt.",
             "Parkeer op {bpmLow} BPM. De volgende sprong komt na een schone minuut.",
@@ -1171,22 +1171,22 @@
         },
         "check_in": {
           "neutral": [
-            "Lange tijd op de akoestische: akkoorden, fingerpicking, iets specifieks?",
-            "Meer dan vijf minuten bezig. Wil je dat ik de strum of de akkoordwisselingen benoem?",
-            "Je zit er diep in. Vertel me waar je feedback op wilt.",
-            "Er loopt een degelijke reeks. Wil je scherpere feedback op een bepaald stuk?",
-            "Je bent al een tijd bezig. Strum? Akkoordwisselingen? Vertel me waar ik op moet luisteren.",
-            "De pocket is stabiel. Kies een doel als je nauwkeurigere feedback wilt.",
+            "Lange tijd op de akoestische. Werk je aan iets specifieks?",
+            "Meer dan vijf minuten bezig. Waar werk je hierna aan?",
+            "Al een tijd bezig. Waar wil je hierna aan werken?",
+            "Lange reeks bezig. Ga door, of probeer een ander tempo?",
+            "Al een tijd bezig. Ga door, of neem even pauze.",
+            "Meer dan vijf minuten bezig. Ga door, of verander het tempo.",
             "Lange tijd met de akoestische. Wil je dat ik ergens op let?",
-            "Je zit er diep in. Vertel me waar ik hierna op moet luisteren."
+            "Lange tijd bezig. Wat is de volgende stap?"
           ]
         },
         "ramp_complete": {
           "neutral": [
-            "Ramp klaar: {startBpm} tot {endBpm}. De strum hield de klim vol.",
+            "Ramp klaar: {startBpm} tot {endBpm}.",
             "{endBpm} BPM gehaald. Je speelde de ramp vanaf {startBpm} door.",
-            "Doel bereikt: {endBpm} BPM. Ramp vanaf {startBpm} afgerond: het patroon bleef.",
-            "{endBpm} BPM bereikt. Goede ramp vanaf {startBpm} op de akoestische."
+            "Doel bereikt: {endBpm} BPM. Ramp vanaf {startBpm} afgerond.",
+            "{endBpm} BPM bereikt. Ramp vanaf {startBpm} op de akoestische klaar."
           ]
         },
         "stamina": {
@@ -1265,9 +1265,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "De ruimte drukt op je signaal: ik lees dit stuk minder duidelijk.",
-            "Het is nu moeilijk om strums van ruimtegeluid te onderscheiden. Neem de cijfers met een korreltje zout.",
-            "Je geluid komt het afgelopen halve minuut troebel binnen. Mijn lezing is zachter dan gewoonlijk."
+            "Tot nu toe komen maar weinig strums overeen met de klik. Mijn meting is ruw.",
+            "Nog niet veel strums die overeenkomen. Neem de cijfers voorlopig losjes.",
+            "Mijn timingmeting moet nog op gang komen. Hij wordt vaster naarmate er meer strums overeenkomen."
           ]
         },
         "boundary_signal_a": {
@@ -1379,10 +1379,10 @@
           "encouragement": [
             "{bpmLow}–{bpmHigh} BPM-band volgehouden. De lijn is op de klik gelockt.",
             "De pocket op de grondtonen houdt stand op {bpmLow}–{bpmHigh} BPM.",
-            "Volgehouden op {bpmLow}–{bpmHigh} BPM: nieuwe vloer voor deze groove.",
+            "Een minuut lang volgehouden op {bpmLow}–{bpmHigh} BPM.",
             "{bpmLow}–{bpmHigh} BPM schoon vastgehouden. De lijn ligt stabiel.",
             "Vastgelockt op {bpmLow}–{bpmHigh} BPM. Zak er niet onder.",
-            "{bpmLow}–{bpmHigh} BPM is van jou. Nieuwe basis.",
+            "{bpmLow}–{bpmHigh} BPM een minuut vastgehouden.",
             "Bas en klik samen op {bpmLow}–{bpmHigh} BPM. Stevig.",
             "Pocket volgehouden op {bpmLow}–{bpmHigh} BPM, een hele minuut lang."
           ]
@@ -1422,20 +1422,20 @@
           "neutral": [
             "Lange tijd op de bas: lijn, groove, iets specifieks?",
             "Meer dan vijf minuten bezig. Wil je ergens op inzoomen?",
-            "Je zat diep in de pocket. Wat is de volgende stap?",
-            "Er loopt een degelijke reeks. Wil je scherpere feedback op een bepaald deel?",
-            "Je bent al een tijd bezig. Walking line? Grondtonen? Vertel me waar ik op moet luisteren.",
-            "De pocket is stabiel. Kies een doel als je nauwkeurigere feedback wilt.",
+            "Al een tijd op de bas bezig. Wat is de volgende stap?",
+            "Lange reeks bezig. Ga door, of probeer een ander tempo?",
+            "Al een tijd bezig. Ga door, of neem even pauze.",
+            "Meer dan vijf minuten bezig. Ga door, of verander het tempo.",
             "Lange tijd op de bas. Wil je dat ik ergens op let?",
-            "Je houdt het vast. Vertel me waar ik hierna op moet luisteren."
+            "Lange tijd bezig. Wat is de volgende stap?"
           ]
         },
         "ramp_complete": {
           "neutral": [
             "Ramp klaar: {startBpm} tot {endBpm}.",
             "{endBpm} BPM gehaald. Je tokkelde de ramp vanaf {startBpm} door.",
-            "Doel bereikt: {endBpm} BPM. Ramp vanaf {startBpm} afgerond: de groove bleef.",
-            "{endBpm} BPM bereikt. Stevige ramp vanaf {startBpm} op de bas."
+            "Doel bereikt: {endBpm} BPM. Ramp vanaf {startBpm} afgerond.",
+            "{endBpm} BPM bereikt. Ramp vanaf {startBpm} op de bas klaar."
           ]
         },
         "stamina": {
@@ -1514,9 +1514,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "De lage tonen zijn aan mijn kant moeilijk te lezen: ik ben minder zeker van dit stuk.",
-            "Je signaal is daar beneden troebel. Neem de cijfers van het afgelopen halve minuut met een korreltje zout.",
-            "Het is nu moeilijk om aanslagen uit de lage tonen te halen. Mijn lezing is zachter dan gewoonlijk."
+            "Tot nu toe komen maar weinig noten overeen met de klik. Mijn meting is ruw.",
+            "Nog niet veel noten die overeenkomen. Neem de cijfers voorlopig losjes.",
+            "Mijn timingmeting op de bas moet nog op gang komen. Hij wordt vaster naarmate er meer noten overeenkomen."
           ]
         },
         "boundary_signal_a": {
@@ -1628,9 +1628,9 @@
           "encouragement": [
             "{bpmLow}–{bpmHigh} BPM-band volgehouden: vastgelockt op de klik.",
             "De pocket houdt stand op {bpmLow}–{bpmHigh} BPM op de toetsen.",
-            "Volgehouden op {bpmLow}–{bpmHigh} BPM: nieuwe vloer voor deze voicing.",
+            "Een minuut lang volgehouden op {bpmLow}–{bpmHigh} BPM.",
             "{bpmLow}–{bpmHigh} BPM schoon vastgehouden. Het stuk ligt stabiel.",
-            "Vastgelockt op {bpmLow}–{bpmHigh} BPM. Nieuwe basis voor dit stuk.",
+            "Een minuut lang vastgehouden op {bpmLow}–{bpmHigh} BPM.",
             "{bpmLow}–{bpmHigh} BPM is van jou. Zak er niet onder.",
             "Timing stabiel op {bpmLow}–{bpmHigh} BPM.",
             "Pocket een hele minuut volgehouden op {bpmLow}–{bpmHigh} BPM."
@@ -1650,7 +1650,7 @@
         },
         "recovery_confirmed": {
           "encouragement": [
-            "De aanslag is weer schoon.",
+            "Weer schoon.",
             "Terug op de klik. Houd het vast.",
             "Terug op de toetsen. Blijf."
           ]
@@ -1671,12 +1671,12 @@
           "neutral": [
             "Lange tijd achter de toetsen: een stuk, een oefening, iets specifieks?",
             "Meer dan vijf minuten bezig. Is er iets in het stuk waar je feedback op wilt?",
-            "Je zat er helemaal in. Vertel me waar je feedback op wilt.",
-            "Degelijke reeks. Wil je scherpere feedback op een bepaalde passage?",
-            "Al een tijd bezig. Een passage? Een tempo? Vertel me waar ik moet luisteren.",
-            "De pocket was stabiel. Kies een doel als je nauwkeuriger feedback wilt.",
+            "Al een tijd bezig. Waar wil je hierna aan werken?",
+            "Lange reeks bezig. Ga door, of probeer een ander tempo?",
+            "Al een tijd bezig. Ga door, of neem even pauze.",
+            "Meer dan vijf minuten bezig. Ga door, of verander het tempo.",
             "Lange tijd achter de toetsen. Wil je dat ik iets markeer?",
-            "Je zat er diep in. Vertel me waar ik hierna op moet letten."
+            "Lange tijd bezig. Wat is de volgende stap?"
           ]
         },
         "ramp_complete": {
@@ -1684,7 +1684,7 @@
             "Ramp klaar: {startBpm} naar {endBpm} op de toetsen.",
             "{endBpm} BPM gehaald. Je speelde de ramp door vanaf {startBpm}.",
             "Doel bereikt: {endBpm} BPM. Ramp vanaf {startBpm} voltooid.",
-            "{endBpm} BPM bereikt. Goede ramp vanaf {startBpm} op de toetsen."
+            "{endBpm} BPM bereikt. Ramp vanaf {startBpm} op de toetsen klaar."
           ]
         },
         "stamina": {
@@ -1763,9 +1763,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "De noten lopen aan mijn kant in elkaar over: ik lees dit stuk minder helder.",
-            "Het pedaal smeert de aanslagen uit. Neem de cijfers van het laatste halve minuut met een korreltje zout.",
-            "Het is nu moeilijk om losse aanslagen uit de akkoorden te halen. Mijn lezing is zachter dan gewoonlijk."
+            "Tot nu toe komen maar weinig noten overeen met de klik. Mijn meting is ruw.",
+            "Nog niet veel noten die overeenkomen. Neem de cijfers voorlopig losjes.",
+            "Mijn timingmeting op de toetsen moet nog op gang komen. Hij wordt vaster naarmate er meer noten overeenkomen."
           ]
         },
         "boundary_signal_a": {

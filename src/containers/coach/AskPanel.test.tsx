@@ -21,6 +21,7 @@ import i18n from "../../i18n";
 import { within } from "@testing-library/react";
 import { fakeHost, toolCtx } from "../../coach/tools/fakeHost";
 import { __setAskToolsForTests } from "./askTools";
+import { __resetModelForTests, __setProseEnabledForTests } from "../../coach/ask/model";
 
 const t = i18n.t.bind(i18n);
 
@@ -34,7 +35,9 @@ vi.mock("../../hooks/coachLoader", async (importOriginal) => {
     getCoachModelSnapshot: () => {
       const base = real.getCoachModelSnapshot();
       if (!last || last.base !== base || last.state !== snapshot.state) {
-        last = { base, state: snapshot.state, out: { ...base, state: snapshot.state as typeof base.state } };
+        // A ready model is one the player selected (leg c3c: the prose turn asks for both).
+        const choice = snapshot.state === "ready" ? ("standard" as typeof base.choice) : base.choice;
+        last = { base, state: snapshot.state, out: { ...base, state: snapshot.state as typeof base.state, choice } };
       }
       return last.out;
     },
@@ -44,9 +47,48 @@ vi.mock("../../hooks/coachLoader", async (importOriginal) => {
 beforeEach(() => {
   __resetAskStoreForTests();
   __resetCoachLoaderForTests();
+  __resetModelForTests();
   snapshot.state = "off";
 });
-afterEach(() => __resetAskStoreForTests());
+afterEach(() => {
+  __resetAskStoreForTests();
+  __resetModelForTests();
+});
+
+describe("prose as shipped (c3cc: PROSE_ENABLED is false)", () => {
+  const GPU = { llmCompiled: true, modelResident: true, loading: false, backend: "vulkan", modelName: "m", loadError: null };
+  const PROMISE = /general advice|in its own words|could answer/i;
+
+  it("with a model ready on a GPU, in English: no prose request, and nothing on screen promises advice", async () => {
+    snapshot.state = "ready";
+    setInvokeResponse("get_coach_capabilities", GPU);
+    setInvokeResponse("coach_ask", { status: "answered", text: "Keep the wrist loose.", prefixCached: true, promptMs: 1, totalMs: 500 });
+    mockInvoke.mockClear();
+    openAsk();
+    render(<AskPanel lookingAt={null} onClose={() => {}} />);
+    await waitFor(() => expect(mockInvoke.mock.calls.some(([cmd]) => cmd === "get_coach_capabilities")).toBe(true));
+    expect(screen.getByTestId("ask-empty")).toHaveTextContent(t("help.ui.empty.local"));
+    expect(screen.getByTestId("ask-empty").textContent).not.toMatch(PROMISE);
+    const footer = document.querySelector(".ask-footer")!;
+    expect(footer).toHaveTextContent(t("help.ui.footer.local"));
+    expect(footer.textContent).not.toMatch(PROMISE);
+    await act(async () => {
+      await answerAsk("how do I keep my wrist loose?", t, () => "ctx");
+      for (let i = 0; i < 4; i++) await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(mockInvoke.mock.calls.some(([cmd]) => cmd === "coach_ask" || cmd === "coach_generate")).toBe(false);
+    expect(getAskState().turns.map((x) => x.kind)).toEqual(["user", "app"]);
+    expect(screen.queryByText("Keep the wrist loose.")).toBeNull();
+    expect(screen.queryByText(t("coachBlocks.source.general"))).toBeNull();
+    expect(screen.getByRole("log").textContent).not.toMatch(PROMISE);
+  });
+
+  it("with no model ready, nothing answered: no offer that a model could answer", async () => {
+    await answerAsk("how do I keep my wrist loose?", t, () => "ctx");
+    expect(getAskState().turns.at(-1)).toMatchObject({ kind: "app", text: t("help.ui.reply.phone") });
+    expect(t("help.ui.reply.phone")).not.toMatch(PROMISE);
+  });
+});
 
 describe("the panel", () => {
   it("is a complementary region with a log, the selector at its foot and one footer line", () => {
@@ -304,7 +346,8 @@ describe("answering", () => {
     await answerAsk("why?", t, () => "ctx");
     expect(getAskState().turns.map((x) => [x.kind, x.text])).toEqual([
       ["user", "why?"],
-      ["app", t("help.ui.reply.local")],
+      // c3cc: prose ships off, so no model is offered as one that could answer.
+      ["app", t("help.ui.reply.phone")],
     ]);
     expect(mockInvoke.mock.calls.some(([cmd]) => cmd === "coach_generate")).toBe(false);
   });
@@ -316,8 +359,9 @@ describe("answering", () => {
       render(<AskPanel lookingAt={null} onClose={() => {}} />);
       expect(screen.getByTestId("ask-empty")).toHaveTextContent(t("help.ui.empty.search"));
       await answerAsk("warum?", t, () => "ctx", "de");
-      expect(getAskState().turns.at(-1)).toMatchObject({ kind: "app", text: t("help.ui.reply.searchLocal") });
-      expect(t("help.ui.reply.searchLocal")).not.toBe(t("help.ui.reply.local"));
+      // Leg c3c: no model writes its own words outside English, so none is offered there.
+      expect(getAskState().turns.at(-1)).toMatchObject({ kind: "app", text: t("help.ui.reply.search") });
+      expect(t("help.ui.reply.search")).not.toBe(t("help.ui.reply.local"));
     } finally {
       await i18n.changeLanguage("en");
     }
@@ -329,31 +373,38 @@ describe("answering", () => {
     expect(getAskState().turns.at(-1)).toMatchObject({ kind: "app", text: t("ask.reply.gettingReady") });
   });
 
-  it("with a model ready: the chat kind, the context and the conversation, and the answer", async () => {
+  // Leg c3c: a ready model writes only guarded, labelled prose (one `coach_ask` call, mode prose);
+  // the old free chat (`coach_generate`, kind chat) is never called from Ask.
+  const prose = (text: string | (() => Promise<unknown>)) => {
+    // Prose ships off (c3cc); these tests are the prose turn, switched on for the test.
+    __setProseEnabledForTests(true);
+    setInvokeResponse("get_coach_capabilities", { llmCompiled: true, modelResident: true, loading: false, backend: "vulkan", modelName: "m", loadError: null });
+    setInvokeResponse("coach_ask", typeof text === "string" ? { status: "answered", text, prefixCached: true, promptMs: 1, totalMs: 500 } : text);
+  };
+
+  it("with a model ready: the plain statement, then one prose call (never the old chat), and its answer", async () => {
     snapshot.state = "ready";
-    let prompt = "";
-    setInvokeResponse("coach_generate", (args) => {
-      prompt = (args as { kind: string; context: string }).context;
-      expect((args as { kind: string }).kind).toBe("chat");
-      return "  Same tempo until it holds.  ";
-    });
-    await answerAsk("why 90?", t, () => "screen session; exercise: A tune");
-    expect(prompt).toContain("screen session; exercise: A tune");
-    expect(prompt).toContain("User asks: why 90?");
-    const turns = getAskState().turns;
-    expect(turns.at(-1)).toMatchObject({ kind: "coach", text: "Same tempo until it holds." });
+    mockInvoke.mockClear();
+    prose("  Same tempo until it holds.  ");
+    await answerAsk("why so slow?", t, () => "screen session");
+    await waitFor(() => expect(getAskState().turns.at(-1)).toMatchObject({ kind: "coach", text: "Same tempo until it holds." }));
+    expect(getAskState().turns.map((x) => x.kind)).toEqual(["user", "app", "coach"]);
+    expect(mockInvoke.mock.calls.some(([cmd]) => cmd === "coach_generate")).toBe(false);
+    const call = mockInvoke.mock.calls.find(([cmd]) => cmd === "coach_ask");
+    expect((call?.[1] as { request: { mode: string } }).request.mode).toBe("prose");
   });
 
-  it("an empty answer is said to be one", async () => {
+  it("an answer the guard refuses adds nothing: the plain statement stands", async () => {
     snapshot.state = "ready";
-    setInvokeResponse("coach_generate", () => "   ");
+    prose("Set the click to 90.");
     await answerAsk("why?", t, () => "ctx");
-    expect(getAskState().turns.at(-1)).toMatchObject({ kind: "app", text: t("ask.reply.nothing") });
+    await waitFor(() => expect(getAskState().turns.some((x) => x.kind === "model")).toBe(false));
+    expect(getAskState().turns.map((x) => x.kind)).toEqual(["user", "app"]);
   });
 
   it("a model's answer is labelled general advice", async () => {
     snapshot.state = "ready";
-    setInvokeResponse("coach_generate", () => "Keep the wrist loose.");
+    prose("Keep the wrist loose.");
     await answerAsk("how?", t, () => "ctx");
     openAsk();
     render(<AskPanel lookingAt={null} onClose={() => {}} />);
@@ -411,21 +462,24 @@ describe("the drawer in a Session", () => {
   });
 
   it("an answer in flight when a Take starts commits nothing during the Take, and lands after it", async () => {
+    // Leg c3c: the prose call's answer arriving during a Take commits nothing then (the store holds it).
     snapshot.state = "ready";
-    let reply!: (text: string) => void;
-    setInvokeResponse("coach_generate", () => new Promise<string>((resolve) => (reply = resolve)));
+    __setProseEnabledForTests(true);
+    let reply: ((o: unknown) => void) | undefined;
+    setInvokeResponse("get_coach_capabilities", { llmCompiled: true, modelResident: true, loading: false, backend: "vulkan", modelName: "m", loadError: null });
+    setInvokeResponse("coach_ask", () => new Promise((resolve) => (reply = resolve)));
     const { rerender } = rules({ ...base });
-    const answered = answerAsk("why 90?", t, () => "ctx");
+    await answerAsk("why so slow?", t, () => "ctx");
     await waitFor(() => expect(reply).toBeTypeOf("function"));
     rerender({ ...base, takeRunning: true });
     const changes = vi.fn();
     const off = subscribeAsk(changes);
     await act(async () => {
-      reply("Same tempo until it holds.");
-      await answered;
+      reply!({ status: "answered", text: "Same tempo until it holds.", prefixCached: true, promptMs: 1, totalMs: 500 });
+      for (let i = 0; i < 3; i++) await new Promise((r) => setTimeout(r, 0));
     });
     expect(changes).not.toHaveBeenCalled();
-    expect(getAskState().turns.at(-1)).toMatchObject({ kind: "coach", pending: true });
+    expect(getAskState().turns.at(-1)).toMatchObject({ kind: "model" });
     rerender({ ...base, takeRunning: false });
     expect(getAskState().turns.at(-1)).toMatchObject({ kind: "coach", text: "Same tempo until it holds." });
     off();

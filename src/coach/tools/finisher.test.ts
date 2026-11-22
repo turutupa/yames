@@ -12,6 +12,11 @@ import { COACH_TOOLS, findTool, toolCatalogue } from "./registry";
 import { confirmCoachTool, runCoachTool, runCoachUndo } from "./run";
 import { runIn } from "./testPaths";
 import type { Proposal, ToolResult } from "./types";
+import { finisherSlotOf, planSession } from "../../session/planner";
+import type { PlanMinutes, PlannerInput, SessionPlan } from "../../session/planner";
+import type { PlayerProgress } from "../../session/progress";
+import { buildCustomExercise, customPathDoc } from "../../paths/custom";
+import { ALT, DAY, NOW, ceiling, passed, progress, state, take } from "../../session/testKit";
 
 const JAMS = [
   { id: "j1", name: "Slow blues" },
@@ -105,16 +110,152 @@ describe("the proposal changes nothing; the press stores; the Undo puts it back"
     expect(proposal.line).toEqual({ key: "coachTools.propose.makeFinisherReplaces", values: { jam: "Slow blues", before: "Rock in E" } });
   });
 
+  // c5a1bb, review L5: a finisher whose jam was deleted is not one the proposal replaces.
+  it("today's finisher deleted from the library: no \"instead of\"", () => {
+    const h = host({ today: { jamId: "gone", title: "Old jam" } });
+    expect(proposalOf(runCoachTool({ tool: "make_finisher", args: {} }, h, onJam())).line).toEqual({ key: "coachTools.propose.makeFinisher", values: { jam: "Slow blues" } });
+  });
+
   it("while the key is unread, proposes without saying what it replaces (the press reads it first)", () => {
     const h = host({ today: "notWiredYet" });
     expect(proposalOf(runCoachTool({ tool: "make_finisher", args: {} }, h, onJam())).line.key).toBe("coachTools.propose.makeFinisher");
   });
 
+  // c5a1bc, review H1: "choose 20" only when the plan at twenty ends with the band.
+  const shortPlan = (minutes: number) =>
+    ({ minutes, mood: "returning", daysAway: 1, steps: [{ kind: "metronome", id: "warmup", minutes: 2 }, { kind: "exercise", id: "block-1", role: "next", minutes: minutes - 2 }] }) as unknown as SessionPlan;
+  const twentyEndsWith = (atTwenty: SessionPlan) => (change: { minutes?: number }) =>
+    change.minutes === 20 ? atTwenty : shortPlan(15);
+
   it("a plan too short for a finisher says so in the receipt", async () => {
-    const h = host({ minutes: 15 });
+    const h = host({ minutes: 15 }, { previewPlan: twentyEndsWith(BAND_LAST) });
     const ctx = onJam();
     const result = done(confirmCoachTool(proposalOf(runCoachTool({ tool: "make_finisher", args: {} }, h, ctx)), h, ctx));
     expect(await result.later).toEqual({ key: "coachTools.receipt.makeFinisherShort", values: { jam: "Slow blues", minutes: 15, slot: 20 } });
+  });
+
+  // c5a1bb, review M1: the proposal says what the receipt will, before the press.
+  it("a plan too short for a finisher says so in the proposal too", () => {
+    for (const minutes of [5, 10, 15] as const) {
+      const h = host({ minutes }, { previewPlan: (change) => (change.minutes === 20 ? BAND_LAST : shortPlan(minutes)) });
+      const proposal = proposalOf(runCoachTool({ tool: "make_finisher", args: {} }, h, onJam()));
+      expect(proposal.line).toEqual({ key: "coachTools.propose.makeFinisherShort", values: { jam: "Slow blues", minutes, slot: 20 } });
+    }
+    const h = host({ minutes: 10, today: { jamId: "j2", title: "Rock in E" } }, { previewPlan: twentyEndsWith(BAND_LAST) });
+    expect(proposalOf(runCoachTool({ tool: "make_finisher", args: {} }, h, onJam())).line).toEqual({
+      key: "coachTools.propose.makeFinisherShortReplaces",
+      values: { jam: "Slow blues", before: "Rock in E", minutes: 10, slot: 20 },
+    });
+  });
+
+  // c5a1bb, review M2: a plan that does not end with the band plays no finisher, and the lines say so.
+  const planEnding = (last: Record<string, unknown>) =>
+    ({ minutes: 20, mood: "returning", daysAway: 1, steps: [{ kind: "metronome", id: "warmup", minutes: 2 }, last] }) as unknown as SessionPlan;
+  const REVIEW_LAST = planEnding({ kind: "exercise", id: "block-3", role: "review", minutes: 4 });
+  const BAND_LAST = planEnding({ kind: "jam", id: "finisher", minutes: 4 });
+
+  it("a twenty-minute plan ending on a review: the proposal and the receipt say the jam won't play today", async () => {
+    const h = host({}, { previewPlan: () => REVIEW_LAST });
+    const ctx = onJam();
+    const proposal = proposalOf(runCoachTool({ tool: "make_finisher", args: {} }, h, ctx));
+    expect(proposal.line).toEqual({ key: "coachTools.propose.makeFinisherNoSlot", values: { jam: "Slow blues" } });
+    const result = done(confirmCoachTool(proposal, h, ctx));
+    expect(await result.later).toEqual({ key: "coachTools.receipt.makeFinisherNoSlot", values: { jam: "Slow blues" } });
+    const replacing = host({ today: { jamId: "j2", title: "Rock in E" } }, { previewPlan: () => REVIEW_LAST });
+    expect(proposalOf(runCoachTool({ tool: "make_finisher", args: {} }, replacing, ctx)).line.key).toBe("coachTools.propose.makeFinisherNoSlotReplaces");
+  });
+
+  it("a twenty-minute plan ending with the band: the finisher's own lines", async () => {
+    const h = host({}, { previewPlan: () => BAND_LAST });
+    const ctx = onJam();
+    const proposal = proposalOf(runCoachTool({ tool: "make_finisher", args: {} }, h, ctx));
+    expect(proposal.line.key).toBe("coachTools.propose.makeFinisher");
+    expect(await done(confirmCoachTool(proposal, h, ctx)).later).toEqual({ key: "coachTools.receipt.makeFinisher", values: { jam: "Slow blues" } });
+  });
+
+  // c5a1bc, review H1: the review's scene, through the real planner: one exercise added to today, fifteen minutes.
+  describe("under twenty, the plan at twenty decides (the real planner)", () => {
+    const built = buildCustomExercise({ v: 1, shape: "box", root: "A", scale: "minorPentatonic", position: 5, subdivision: "eighths", bars: 3, direction: "upAndBack" });
+    if (!built.ok) throw new Error("the recipe does not build");
+    const chosen = [{ path: customPathDoc(built.exercise), exercise: built.exercise }];
+    // As `planner.finisher.test.ts`' BAND_FINISHER: the planner's own finisher over the band ends twenty minutes.
+    const bandAtTwenty: PlayerProgress = {
+      ...progress({
+        states: [state({ pathId: ALT.id, startedAt: NOW - 30 * DAY })],
+        takes: [
+          take(ALT.steps[0].exercises[0].id, {
+            pathId: ALT.id,
+            stepId: ALT.steps[0].id,
+            startedAt: NOW - DAY,
+            facts: { session: NOW - DAY, role: "focus", verdict: "belowBar" },
+          }),
+        ],
+      }),
+      ceilings: [{ exerciseKey: `${ALT.id}/over-the-band.etude-eighths`, cleanBpm: 90, lastPracticed: NOW - 3 * DAY }],
+    };
+    const ids = ALT.steps[0].exercises.map((e) => e.id).slice(0, 3);
+    const due = progress({ takes: ids.map((id) => passed(id, 100)), ceilings: ids.map((id) => ceiling(id, 100)) });
+    const real = (input: Omit<PlannerInput, "minutes">) => (change: { minutes?: PlanMinutes }) =>
+      planSession({ ...input, minutes: change.minutes ?? 15 });
+    const lines = async (input: Omit<PlannerInput, "minutes">) => {
+      const h = host({ minutes: 15 }, { previewPlan: real(input) });
+      const ctx = onJam();
+      const proposal = proposalOf(runCoachTool({ tool: "make_finisher", args: {} }, h, ctx));
+      const later = await done(confirmCoachTool(proposal, h, ctx)).later;
+      return { proposal: proposal.line.key, receipt: later?.key };
+    };
+    const base = { now: NOW, paths: [ALT], progress: bandAtTwenty };
+
+    it("one exercise added to today: no \"choose 20\" (twenty gives the band's place to it)", async () => {
+      expect(finisherSlotOf(planSession({ ...base, chosen, minutes: 20 }))).toBe(-1);
+      expect(await lines({ ...base, chosen })).toEqual({
+        proposal: "coachTools.propose.makeFinisherNoSlot",
+        receipt: "coachTools.receipt.makeFinisherNoSlot",
+      });
+    });
+
+    it("a returning player whose twenty minutes end on a review: no \"choose 20\"", async () => {
+      expect(finisherSlotOf(planSession({ ...base, progress: due, minutes: 20 }))).toBe(-1);
+      expect(await lines({ ...base, progress: due })).toEqual({
+        proposal: "coachTools.propose.makeFinisherNoSlot",
+        receipt: "coachTools.receipt.makeFinisherNoSlot",
+      });
+    });
+
+    it("the honest case: twenty ends with the band, so \"choose 20\" is said", async () => {
+      expect(finisherSlotOf(planSession({ ...base, minutes: 20 }))).toBeGreaterThanOrEqual(0);
+      expect(await lines(base)).toEqual({
+        proposal: "coachTools.propose.makeFinisherShort",
+        receipt: "coachTools.receipt.makeFinisherShort",
+      });
+    });
+
+    // The tool and Today's footnote read one decision: the planner's own `finisherLeftOut` agrees in each case.
+    it("Today's footnote says the same as the tool in all three", () => {
+      for (const [input, why] of [
+        [{ ...base, chosen }, "noSlot"],
+        [{ ...base, progress: due }, "noSlot"],
+        [base, "minutes"],
+      ] as const) {
+        expect(planSession({ ...input, minutes: 15, finisher: { jamId: "j1", title: "Slow blues" } }).finisherLeftOut?.why).toBe(why);
+      }
+    });
+  });
+
+  // c5a1bc, review L-b: nothing will play, so never "the last part of your Session".
+  it("an empty plan (no Paths, nothing chosen): the no-place lines", async () => {
+    for (const minutes of [15, 20] as const) {
+      const h = host({ minutes }, { previewPlan: (change) => planSession({ minutes: change.minutes ?? minutes, now: NOW, paths: [], progress: progress({ states: [] }) }) });
+      const ctx = onJam();
+      const proposal = proposalOf(runCoachTool({ tool: "make_finisher", args: {} }, h, ctx));
+      expect(proposal.line.key, `${minutes}`).toBe("coachTools.propose.makeFinisherNoSlot");
+      expect((await done(confirmCoachTool(proposal, h, ctx)).later)?.key, `${minutes}`).toBe("coachTools.receipt.makeFinisherNoSlot");
+    }
+  });
+
+  it("a host that cannot draw the plan: never \"choose 20\" (under twenty, the no-place lines)", () => {
+    const h = host({ minutes: 15 });
+    expect(proposalOf(runCoachTool({ tool: "make_finisher", args: {} }, h, onJam())).line.key).toBe("coachTools.propose.makeFinisherNoSlot");
   });
 
   it("the store's no is said, never a receipt of a change", async () => {
@@ -137,10 +278,31 @@ describe("refused, and nothing stored", () => {
     nothing(h);
   });
 
-  it("no jam named and none on screen (Today), or an unsaved one", () => {
+  it("no jam named and none on screen (Today)", () => {
     const h = host({ view: "today" });
     expect(runCoachTool({ tool: "make_finisher", args: {} }, h, toolCtx({ screen: "today" }))).toMatchObject({ ok: false, line: { key: "coachTools.why.finisher.noJam" } });
-    expect(runCoachTool({ tool: "make_finisher", args: {} }, h, onJam("draft"))).toMatchObject({ ok: false, line: { key: "coachTools.why.finisher.noJam" } });
+    nothing(h);
+  });
+
+  // c5a1bb, review L1: the player has a jam open; it is a draft the library has never held.
+  it("a draft never saved, on Jam: save it first", () => {
+    const h = host();
+    expect(runCoachTool({ tool: "make_finisher", args: {} }, h, onJam("draft"))).toMatchObject({ ok: false, line: { key: "coachTools.why.finisher.draft" } });
+    nothing(h);
+  });
+
+  // c5a1bb, review M3: the runner plays the library's copy, so a jam with edits not saved is refused.
+  it("the jam on screen with edits not saved: save the changes first, by the button, by name, and at the press", () => {
+    const unsaved = toolCtx({ screen: "jam", jam: { jam: { id: "j1", name: "Slow blues" } as Jam, unsaved: true } });
+    const h = host();
+    expect(runCoachTool({ tool: "make_finisher", args: {} }, h, unsaved)).toMatchObject({ ok: false, line: { key: "coachTools.why.finisher.unsaved" } });
+    expect(runCoachTool({ tool: "make_finisher", args: { jam: "slow blues" } }, h, unsaved)).toMatchObject({ ok: false, line: { key: "coachTools.why.finisher.unsaved" } });
+    // Another jam by name is not the one being edited.
+    expect(proposalOf(runCoachTool({ tool: "make_finisher", args: { jam: "rock" } }, h, unsaved)).line.values).toEqual({ jam: "Rock in E" });
+    nothing(h);
+    // Proposed while saved, edited before the press: refused at the press, nothing stored.
+    const proposal = proposalOf(runCoachTool({ tool: "make_finisher", args: {} }, h, onJam()));
+    expect(confirmCoachTool(proposal, h, unsaved)).toMatchObject({ ok: false, line: { key: "coachTools.why.finisher.unsaved" } });
     nothing(h);
   });
 

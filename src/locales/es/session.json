@@ -138,6 +138,8 @@
       "chosenUnbuilt": "{{count}} ejercicio que añadiste para hoy ya no se puede construir, así que se queda fuera.",
       "chosenUnbuilt_many": "{{count}} ejercicios que añadiste para hoy ya no se pueden construir, así que se quedan fuera.",
       "chosenUnbuilt_other": "{{count}} ejercicios que añadiste para hoy ya no se pueden construir, así que se quedan fuera.",
+      "finisherShort": "{{jam}}, el cierre de hoy, llega a los {{slot}} minutos: elige {{slot}} para tocarlo.",
+      "finisherNoSlot": "{{jam}}, el cierre de hoy, no está en este plan: un cierre ocupa al final el lugar de la banda, nunca un repaso, una subida de tempo ni un ejercicio que añadiste.",
       "reason": {
         "firstEver": "Tu primero. Clávalo con el clic; la velocidad llega después.",
         "newExercise": "Es nuevo para ti. Ve despacio y que suene limpio.",
@@ -313,7 +315,7 @@
       "stripLabel": "Las últimas notas, frente a la rejilla",
       "countIn": "Contando la entrada",
       "honest": "Escucho las notas y su tiempo. La dirección de la púa no la oigo, así que esa la vigilas tú.",
-      "noInput": "Todavía no oigo tu guitarra. Para puntuar hace falta un micrófono o una entrada directa.",
+      "noInput": "Todavía no te oigo tocar. Para puntuar hace falta un micrófono o una entrada directa.",
       "checkSound": "Comprobar mi sonido",
       "engineTrouble": "El motor de sonido no aceptó este ejercicio. Sal y vuelve a empezar.",
       "hearing": "Te oigo",

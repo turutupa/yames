@@ -38,6 +38,7 @@
       "undoMakeExerciseDoing": "Wordt weer uit Mijn oefeningen gehaald…",
       "makeFinisher": "{{jam}} is de afsluiter van vandaag: het laatste deel van je sessie, niet beoordeeld.",
       "makeFinisherShort": "{{jam}} is de afsluiter van vandaag. Vandaag is {{minutes}} minuten, en een afsluiter komt bij {{slot}}: kies {{slot}} minuten om hem te spelen.",
+      "makeFinisherNoSlot": "{{jam}} is de afsluiter van vandaag. Het plan van vandaag eindigt niet met de band, en een afsluiter neemt alleen de plek van de band in: nooit een herhaling, een tempo-opvoering of een oefening die je toevoegde.",
       "makeFinisherDoing": "{{jam}} wordt de afsluiter van vandaag…",
       "undoMakeFinisher": "De afsluiter van vandaag is weer zoals hij was.",
       "undoMakeFinisherDoing": "De afsluiter van vandaag wordt teruggezet…"
@@ -76,6 +77,10 @@
       "undoMakeExercise": "Weer uit Mijn oefeningen halen",
       "makeFinisher": "{{jam}} de afsluiter van vandaag maken: het laatste deel van de sessie van vandaag, niet beoordeeld",
       "makeFinisherReplaces": "{{jam}} de afsluiter van vandaag maken in plaats van {{before}}: het laatste deel van de sessie van vandaag, niet beoordeeld",
+      "makeFinisherShort": "{{jam}} de afsluiter van vandaag maken: niet beoordeeld, en hij komt bij {{slot}} minuten (vandaag is {{minutes}})",
+      "makeFinisherShortReplaces": "{{jam}} de afsluiter van vandaag maken in plaats van {{before}}: niet beoordeeld, en hij komt bij {{slot}} minuten (vandaag is {{minutes}})",
+      "makeFinisherNoSlot": "{{jam}} de afsluiter van vandaag maken: niet beoordeeld, en hij wordt gespeeld als het plan met de band eindigt (dat van vandaag niet)",
+      "makeFinisherNoSlotReplaces": "{{jam}} de afsluiter van vandaag maken in plaats van {{before}}: niet beoordeeld, en hij wordt gespeeld als het plan met de band eindigt (dat van vandaag niet)",
       "undoMakeFinisher": "De afsluiter van vandaag terugzetten zoals hij was"
     },
     "stops": {
@@ -233,12 +238,14 @@
       },
       "finisher": {
         "noJam": "Zeg welke jam, of open eerst een jam bij Jam.",
+        "draft": "Sla deze jam eerst op.",
+        "unsaved": "Sla eerst je wijzigingen in deze jam op.",
         "already": "{{jam}} is al de afsluiter van vandaag.",
-        "unreadable": "De afsluiter van vandaag kon net niet gelezen worden, dus er is niets veranderd.",
+        "unreadable": "De afsluiter van vandaag kon niet gelezen worden, dus er is niets veranderd.",
         "failed": "De afsluiter van vandaag kon net niet opgeslagen worden, dus er is niets veranderd.",
         "undo": {
           "gone": "De afsluiter van vandaag is intussen veranderd, dus hij is gelaten zoals hij is.",
-          "unreadable": "De afsluiter van vandaag kon net niet gelezen worden, dus er is niets teruggezet.",
+          "unreadable": "De afsluiter van vandaag kon niet gelezen worden, dus er is niets teruggezet.",
           "failed": "De afsluiter van vandaag kon net niet opgeslagen worden, dus hij blijft zoals hij is."
         }
       }
@@ -325,6 +332,8 @@
       "notesLabel": "{{n}} noten, fret {{from}} tot {{to}}",
       "openPaths": "Leerpaden openen",
       "undoLeft": "Het Ongedaan maken is verlopen toen je het scherm verliet waarop dit is toegevoegd. Om het te verwijderen gebruik je Verwijderen bij Mijn oefeningen in Leerpaden.",
+      "hearIt": "Beluisteren",
+      "hearStop": "Stoppen",
       "chip": {
         "fret": "Fret {{fret}}",
         "bars": "{{count}} maat",

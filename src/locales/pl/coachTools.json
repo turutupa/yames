@@ -38,6 +38,7 @@
       "undoMakeExerciseDoing": "Wycofywanie z Moich ćwiczeń…",
       "makeFinisher": "{{jam}} to dzisiejszy finał: ostatnia część twojej sesji, bez oceny.",
       "makeFinisherShort": "{{jam}} to dzisiejszy finał. Dziś jest {{minutes}} minut, a finał pojawia się przy {{slot}}: wybierz {{slot}} minut, żeby go zagrać.",
+      "makeFinisherNoSlot": "{{jam}} to dzisiejszy finał. Dzisiejszy plan nie kończy się z zespołem, a finał zajmuje tylko miejsce zespołu: nigdy powtórki, podkręcania tempa ani dodanego przez ciebie ćwiczenia.",
       "makeFinisherDoing": "Ustawianie {{jam}} jako dzisiejszego finału…",
       "undoMakeFinisher": "Dzisiejszy finał wrócił do poprzedniego stanu.",
       "undoMakeFinisherDoing": "Przywracanie dzisiejszego finału…"
@@ -76,6 +77,10 @@
       "undoMakeExercise": "Wycofaj z Moich ćwiczeń",
       "makeFinisher": "Ustaw {{jam}} jako dzisiejszy finał: ostatnia część dzisiejszej sesji, bez oceny",
       "makeFinisherReplaces": "Ustaw {{jam}} jako dzisiejszy finał zamiast {{before}}: ostatnia część dzisiejszej sesji, bez oceny",
+      "makeFinisherShort": "Ustaw {{jam}} jako dzisiejszy finał: bez oceny, a pojawia się przy {{slot}} minutach (dziś jest {{minutes}} minut)",
+      "makeFinisherShortReplaces": "Ustaw {{jam}} jako dzisiejszy finał zamiast {{before}}: bez oceny, a pojawia się przy {{slot}} minutach (dziś jest {{minutes}} minut)",
+      "makeFinisherNoSlot": "Ustaw {{jam}} jako dzisiejszy finał: bez oceny, a gra, gdy plan kończy się z zespołem (dzisiejszy nie)",
+      "makeFinisherNoSlotReplaces": "Ustaw {{jam}} jako dzisiejszy finał zamiast {{before}}: bez oceny, a gra, gdy plan kończy się z zespołem (dzisiejszy nie)",
       "undoMakeFinisher": "Przywróć dzisiejszy finał, jak był"
     },
     "stops": {
@@ -237,12 +242,14 @@
       },
       "finisher": {
         "noJam": "Powiedz, który jam, albo najpierw otwórz jakiś w Jam.",
+        "draft": "Najpierw zapisz ten jam.",
+        "unsaved": "Najpierw zapisz zmiany w tym jamie.",
         "already": "{{jam}} jest już dzisiejszym finałem.",
-        "unreadable": "Dzisiejszego finału nie udało się teraz odczytać, więc nic nie zmieniono.",
+        "unreadable": "Dzisiejszego finału nie udało się odczytać, więc nic nie zmieniono.",
         "failed": "Dzisiejszego finału nie udało się teraz zapisać, więc nic nie zmieniono.",
         "undo": {
           "gone": "Dzisiejszy finał w międzyczasie się zmienił, więc zostawiono go, jak jest.",
-          "unreadable": "Dzisiejszego finału nie udało się teraz odczytać, więc nic nie przywrócono.",
+          "unreadable": "Dzisiejszego finału nie udało się odczytać, więc nic nie przywrócono.",
           "failed": "Dzisiejszego finału nie udało się teraz zapisać, więc zostaje, jak jest."
         }
       }
@@ -329,6 +336,8 @@
       "notesLabel": "Dźwięki: {{n}}, progi od {{from}} do {{to}}",
       "openPaths": "Otwórz Ścieżki",
       "undoLeft": "Cofnięcie wygasło, gdy opuszczono ekran, na którym to dodano. Aby to usunąć, użyj Usuń w Moich ćwiczeniach w Ścieżkach.",
+      "hearIt": "Posłuchaj",
+      "hearStop": "Zatrzymaj",
       "chip": {
         "fret": "Próg {{fret}}",
         "bars": "{{count}} takt",

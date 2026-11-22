@@ -147,6 +147,7 @@
       },
       "answersRuleMade": "El coach responde a partir de tus tomas y rutas.",
       "answersLangs": "Con sus propias palabras en: {{langs}}.",
+      "answersAdvice": "El coach responde a partir de tus tomas y rutas. Con un modelo listo, también da consejos generales en inglés, marcados como tales.",
       "notebook": {
         "leftOutTitle": "Líneas que dejaste fuera",
         "empty": "Nada dejado fuera.",
@@ -601,6 +602,7 @@
     "subtitleMobile": "Las Rutas y las Sesiones están escritas para guitarra, por ahora. Elige la que tocas.",
     "skip": "Saltar: elijo luego",
     "otherInstruments": "¿Bajo, batería o piano? Elígelo en Ajustes: el metrónomo, los ejercicios y el jam funcionan con cualquier instrumento.",
-    "keepCurrent": "Tu instrumento ahora: {{instrument}}. Elige una guitarra para cambiar, o sigue para conservarlo."
+    "keepCurrent": "Tu instrumento ahora: {{instrument}}. Elige una guitarra para cambiar, o sigue para conservarlo.",
+    "unreadable": "No se pudo leer tu instrumento esta vez, así que la configuración lo deja como está; al pulsar una guitarra se guarda."
   }
 }

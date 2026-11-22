@@ -779,7 +779,8 @@ function formatSessionContext(
   // pulling the letter into the LLM prompt would just push the model
   // back toward grade-flavoured language ("Tough session", "rough
   // patch") for the very players we're trying to encourage.
-  return `The player (${instrumentLabel}) has ended their practice session. Generate a brief, encouraging summary that names something specific to keep working on. Do NOT use letter grades or evaluative framing like "tough session" or "rough patch."
+  // An empty label: the fallback instrument, never chosen, is not named (inst1b, M5).
+  return `The player${instrumentLabel ? ` (${instrumentLabel})` : ""} has ended their practice session. Generate a brief, encouraging summary that names something specific to keep working on. Do NOT use letter grades or evaluative framing like "tough session" or "rough patch."
 Duration: ${durationSecs} seconds, ${segmentCount} segment(s)
 Score: ${score} out of 100
 Total beats: ${totalBeats}

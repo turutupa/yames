@@ -19,7 +19,7 @@
         "jam": "Jam es una banda que toca una forma mientras tú tocas encima, y nunca se evalúa. Elige un ambiente, el estilo, la forma y los acordes; las herramientas de práctica pueden dejar fuera a la banda unos compases, alternar compases contigo o subir el tempo en cada vuelta.",
         "songs": "Canciones abre un archivo de Guitar Pro o MusicXML y muestra su tablatura, lleva el tiempo y te sigue. Elige tu parte, los compases y la velocidad, repite un tramo y decide a quién oyes. El archivo se queda en este dispositivo.",
         "settings": "Ajustes reúne las opciones de la app: General, Práctica (incluido si se evalúa tu forma de tocar), Dispositivos para la entrada de audio, Entrenador, Apariencia, las herramientas, Canciones, Atajos y más. Preguntar no está abierto ahí.",
-        "modelSelector": "El modelo del coach elige si un modelo de lenguaje corre en este ordenador: Desactivado deja al coach con sus propias reglas, y Estándar o Studio es un modelo que primero necesita una Descarga. Nada se descarga hasta que pulses Descargar; un modelo que elegiste se carga solo después de que arranque la app, nunca durante una toma, y sigue cargado hasta que elijas Desactivado u otro. Con un modelo cargado, una pregunta escrita que nada más aquí responde recibe una respuesta con sus propias palabras, marcada como consejo general.",
+        "modelSelector": "El modelo del coach elige si un modelo de lenguaje corre en este ordenador: Desactivado deja al coach con sus propias reglas, y Estándar o Studio es un modelo que primero necesita una Descarga. Nada se descarga hasta que pulses Descargar; un modelo que elegiste se carga solo después de que arranque la app, nunca durante una toma, y sigue cargado hasta que elijas Desactivado u otro. Con un modelo cargado, la nota tras una toma y el resumen tras una sesión pueden ir en las palabras del propio modelo, y en inglés también los consejos mientras tocas; Preguntar sigue respondiendo con las reglas propias de la app.",
         "ask": "Preguntar responde preguntas sobre esta pantalla, tus tomas y tus rutas, con lo que la app midió y lo que dicen las rutas; un chip hace una pregunta con una pulsación. Los comandos escritos como «más lento» o «abrir Progreso» se ejecutan, o se ofrecen para confirmarlos con una pulsación. La pestaña Cuaderno guarda lo que el coach ha notado y tu objetivo."
       },
       "word": {
@@ -57,15 +57,12 @@
       "empty": {
         "local": "Escribe una pregunta y la app responde con tus tomas, tus rutas y su propia ayuda, sin necesitar un modelo. O toca una pregunta de abajo.",
         "phone": "Escribe una pregunta y la app responde con tus tomas, tus rutas y su propia ayuda. O toca una pregunta de abajo.",
-        "search": "Escribe una pregunta y la app la busca en tus rutas. Toca una pregunta de abajo para saber de tus tomas y de esta pantalla.",
-        "searchLoading": "Escribe una pregunta y la app la busca ahora en tus rutas; toca una pregunta de abajo para saber de tus tomas y de esta pantalla. El modelo que elegiste se está preparando; cuando esté listo, añade consejo general con sus propias palabras, indicado como tal.",
-        "searchModel": "Escribe una pregunta y la app la busca en tus rutas; lo que ellas no responden, lo responde el modelo de este ordenador con sus propias palabras, indicado como consejo general. Toca una pregunta de abajo para saber de tus tomas y de esta pantalla."
+        "search": "Escribe una pregunta y la app la busca en tus rutas. Toca una pregunta de abajo para saber de tus tomas y de esta pantalla."
       },
       "reply": {
         "local": "Nada en tus tomas, tus rutas ni la ayuda de la app responde eso. Con un modelo activado, elegido al pie de este panel, podría responder con sus propias palabras.",
         "phone": "Nada en tus tomas, tus rutas ni la ayuda de la app responde eso.",
-        "search": "Nada en tus rutas responde eso.",
-        "searchLocal": "Nada en tus rutas responde eso. Con un modelo activado, elegido al pie de este panel, podría responder con sus propias palabras."
+        "search": "Nada en tus rutas responde eso."
       },
       "footer": {
         "local": "Respuestas a partir de tus tomas y tus rutas. Nada de lo que escribes sale de este ordenador.",

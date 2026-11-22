@@ -129,6 +129,8 @@
       "chosenLeftOutGraded_other": "{{count}} bài bạn đã thêm không vừa: một buổi tập chỉ chơi tối đa {{max}} bài, và Lộ trình của bạn đã chiếm {{taken}} bài hôm nay. Thêm phút cũng không có thêm chỗ; hãy bỏ bớt một bài trong Bài của tôi.",
       "chosenUnbuilt": "{{count}} bài bạn đã thêm cho hôm nay không thể tạo được nữa, nên bị bỏ ra.",
       "chosenUnbuilt_other": "{{count}} bài bạn đã thêm cho hôm nay không thể tạo được nữa, nên bị bỏ ra.",
+      "finisherShort": "{{jam}}, phần kết hôm nay, có ở mốc {{slot}} phút: chọn {{slot}} phút để chơi nó.",
+      "finisherNoSlot": "{{jam}}, phần kết hôm nay, không có trong kế hoạch này: phần kết chỉ thế chỗ ban nhạc ở cuối, không bao giờ thế chỗ một bài ôn tập, một bài đẩy tempo hay một bài bạn đã thêm.",
       "reason": {
         "firstEver": "Bài đầu tiên. Bám sát tiếng click; tốc độ để sau.",
         "newExercise": "Bài mới với bạn. Chậm thôi và giữ cho sạch.",
@@ -304,7 +306,7 @@
       "stripLabel": "Các nốt mới nhất so với lưới nhịp",
       "countIn": "Đang đếm vào",
       "honest": "Tôi nghe các nốt và thời điểm của chúng. Chiều gảy thì tôi không nghe được, phần đó bạn tự để ý.",
-      "noInput": "Tôi chưa nghe thấy đàn của bạn. Chấm điểm cần micro hoặc cắm trực tiếp.",
+      "noInput": "Tôi chưa nghe thấy bạn chơi. Chấm điểm cần micro hoặc cắm trực tiếp.",
       "checkSound": "Kiểm tra âm thanh",
       "engineTrouble": "Bộ máy âm thanh không nhận bài tập này. Thoát ra và bắt đầu lại.",
       "hearing": "Đang nghe bạn",

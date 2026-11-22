@@ -115,7 +115,9 @@ export type OnboardingWizardProps = {
   appVersion: string;
   instrument: string;
   instrumentChosen: boolean;
-  onInstrumentChange: (id: string) => void;
+  /** The launch could not read the stored instrument (inst1c, M-1). */
+  instrumentUnread?: boolean;
+  onInstrumentChange: (id: string, picked: boolean) => void;
   soundType: string;
   themeId: string;
   coachTier: string;
@@ -176,6 +178,7 @@ export function OnboardingWizard({
   appVersion,
   instrument,
   instrumentChosen,
+  instrumentUnread = false,
   onInstrumentChange,
   soundType,
   themeId,
@@ -410,6 +413,7 @@ export function OnboardingWizard({
       appVersion,
       instrument,
       instrumentChosen,
+      instrumentUnread,
       setInstrument: onInstrumentChange,
       soundType,
       themeId,
@@ -443,6 +447,7 @@ export function OnboardingWizard({
       appVersion,
       instrument,
       instrumentChosen,
+      instrumentUnread,
       onInstrumentChange,
       soundType,
       themeId,

@@ -140,13 +140,25 @@
   "never": {
     "input": ["micrófono", "microfono", "micro", "mic", "entrada", "entradas", "input", "escuchar", "escucha", "escuchando", "escúchame", "escuchame"],
     "devices": ["dispositivo", "dispositivos", "interfaz", "salida", "salidas", "altavoz", "altavoces", "bocinas", "parlantes", "auriculares", "audífonos", "audifonos", "cascos"],
-    "grading": ["evaluación", "evaluacion", "evaluar", "evalúa", "evalua", "evalúame", "evaluame", "evaluada", "evaluado", "sin evaluar"],
+    "grading": ["evaluación", "evaluacion", "evaluar", "evalúa", "evalua", "evalúame", "evaluame", "evaluada", "evaluado", "sin evaluar", "evaluarme", "calificarme", "califiques", "evalúes", "evalues", "evalúe", "evalue", "puntúes", "puntues", "puntuarme"],
     "recording": ["grabación", "grabacion", "grabaciones", "grabar", "graba", "grabando", "grabe", "grabo"],
     "deleting": ["borrar", "borra", "bórralo", "borralo", "borrame", "elimina", "eliminar", "elimínalo", "eliminalo", "quitar", "quita", "limpiar", "limpia", "olvida", "olvidar", "suprimir", "suprime"],
     "unfollowing": ["dejar de seguir", "deja de seguir", "dejar la ruta", "deja la ruta", "abandonar la ruta", "abandona la ruta", "abandonar ruta", "salir de la ruta", "sal de la ruta"],
     "model": ["descargar", "descarga", "descargo", "modelo", "modelos", "llm"],
     "grades": ["nota", "notas", "puntuación", "puntuacion", "puntuaciones", "puntaje", "puntajes", "calificación", "calificacion", "calificaciones", "calificar", "califica", "tempo limpio"]
   },
+  "neverActs": ["desactivar", "activar", "apaga", "apagar", "enciende", "encender", "detén", "deten", "salta", "sáltate", "evalúame", "evaluame", "califícame", "calificame", "puntúame", "puntuame", "sin evaluar", "no quiero", "no me evalúes", "no me evalues", "no me califiques", "desactiva", "deja de", "para de", "dejar de", "parar de", "no me puntúes", "no me puntues", "no me evalúe", "no me evalue", "no quiero que me", "no me pongas", "no me des", "no quiero ser", "quita", "quitar", "oculta"],
+  "neverChange": ["sube", "subir", "súbeme", "subeme", "baja", "bajar", "aumenta", "corrige", "corregir", "modifica", "edita", "reinicia", "resetea", "anula", "dame", "ponme", "pon", "cambia", "cambiar"],
+  "neverWithout": { "before": ["sin", "no quiero", "nada de"] },
+  "gradesRule": {
+    "ambiguous": ["nota", "notas"],
+    "mine": ["mi", "mis", "súbeme la", "subeme la", "mejor"],
+    "music": ["semitono", "medio tono", "tono", "traste", "trastes", "cuerda", "cuerdas", "octava", "ejercicio", "canción", "cancion", "pieza", "acorde", "acordes", "escala", "solo", "frase", "vibrato", "bending", "al aire", "falsa", "falsas", "referencia", "do", "re", "fa", "sol", "sostenido", "bemol", "partitura", "compás", "compases", "riff"],
+    "leads": ["esta toma", "en esta toma", "para esta toma", "que", "ya", "quiero tocar", "déjame tocar", "dejame tocar", "puedes", "podrías", "podrias"],
+    "setTo": ["a", "en"],
+    "tail": ["hoy", "esta vez", "en esta toma", "para esta toma", "esta toma", "en mis tomas", "por ahora", "de ahora en adelante", "nunca más", "más", "más alta", "mejor", "porfa"]
+  },
+  "neverNot": ["quita la nota", "quita las notas", "quitar la nota", "quitar las notas"],
   "questions": [
     "por qué", "por que", "porqué", "qué", "que", "cuál", "cual", "cuáles", "cuales", "cuándo", "cuando", "cómo", "como",
     "dónde", "donde", "quién", "quien", "quiénes", "quienes", "cuánto", "cuanto", "cuánta", "cuántos", "cuántas", "para qué",

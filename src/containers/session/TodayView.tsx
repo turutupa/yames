@@ -5,7 +5,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import { MAX_GRADED, PLAN_MINUTES } from "../../session/planner";
+import { FINISHER_MINUTES, MAX_GRADED, PLAN_MINUTES } from "../../session/planner";
 import type { PlanStep } from "../../session/planner";
 import { reasonLine } from "../../session/coachWords";
 import { FIRST_PATH_ID } from "../../session/packs";
@@ -528,6 +528,16 @@ export function TodayView({
               {session.chosenUnbuilt > 0 && (
                 <span className="session-why">{t("session.today.chosenUnbuilt", { count: session.chosenUnbuilt })}</span>
               )}
+            </div>
+          )}
+          {/* Today's finisher when this plan does not play it, and when it would (c5a1bb, review M1 / M2). */}
+          {plan.finisherLeftOut && steps.length > 0 && (
+            <div className="session-footnote" data-testid="today-finisher-left-out">
+              <span className="session-why">
+                {plan.finisherLeftOut.why === "minutes"
+                  ? t("session.today.finisherShort", { jam: plan.finisherLeftOut.jam, slot: FINISHER_MINUTES })
+                  : t("session.today.finisherNoSlot", { jam: plan.finisherLeftOut.jam })}
+              </span>
             </div>
           )}
           {(plan.skipped ?? []).length > 0 && (

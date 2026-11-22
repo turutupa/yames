@@ -28,6 +28,7 @@
     { "id": "followPath", "text": "theo dõi lộ trình blues", "args": { "path": "blues" } }
   ],
   "nearMissNone": [
+    "cho xem điểm của tôi",
     "tại sao tôi trễ?",
     "tại sao tôi trễ ở 80",
     "ngũ cung thứ là gì",
@@ -70,7 +71,6 @@
     ["bật micro", "input"],
     ["đổi thiết bị âm thanh", "devices"],
     ["chấm điểm cho tôi", "grading"],
-    ["cho xem điểm của tôi", "grades"],
     ["tải xuống mô hình", "model"],
     ["bỏ theo blues", "unfollowing"],
     ["tắt chấm điểm", "grading"],

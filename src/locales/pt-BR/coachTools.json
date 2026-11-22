@@ -38,6 +38,7 @@
       "undoMakeExerciseDoing": "Tirando de Meus exercícios…",
       "makeFinisher": "{{jam}} é o final de hoje: a última parte da sua sessão, sem nota.",
       "makeFinisherShort": "{{jam}} é o final de hoje. Hoje são {{minutes}} minutos, e um final vem aos {{slot}}: escolha {{slot}} minutos para tocá-lo.",
+      "makeFinisherNoSlot": "{{jam}} é o final de hoje. O plano de hoje não termina com a banda, e um final só ocupa o lugar da banda: nunca uma revisão, um puxão de tempo ou um exercício que você adicionou.",
       "makeFinisherDoing": "Fazendo de {{jam}} o final de hoje…",
       "undoMakeFinisher": "O final de hoje voltou a ser como antes.",
       "undoMakeFinisherDoing": "Devolvendo o final de hoje ao que era…"
@@ -76,6 +77,10 @@
       "undoMakeExercise": "Tire de Meus exercícios",
       "makeFinisher": "Faça de {{jam}} o final de hoje: a última parte da sessão de hoje, sem nota",
       "makeFinisherReplaces": "Faça de {{jam}} o final de hoje no lugar de {{before}}: a última parte da sessão de hoje, sem nota",
+      "makeFinisherShort": "Faça de {{jam}} o final de hoje: sem nota, e ele vem aos {{slot}} minutos (hoje são {{minutes}})",
+      "makeFinisherShortReplaces": "Faça de {{jam}} o final de hoje no lugar de {{before}}: sem nota, e ele vem aos {{slot}} minutos (hoje são {{minutes}})",
+      "makeFinisherNoSlot": "Faça de {{jam}} o final de hoje: sem nota, e toca quando o plano termina com a banda (o de hoje não)",
+      "makeFinisherNoSlotReplaces": "Faça de {{jam}} o final de hoje no lugar de {{before}}: sem nota, e toca quando o plano termina com a banda (o de hoje não)",
       "undoMakeFinisher": "Deixe o final de hoje como estava"
     },
     "stops": {
@@ -235,12 +240,14 @@
       },
       "finisher": {
         "noJam": "Diga qual jam, ou abra uma antes em Jam.",
+        "draft": "Salve esta jam primeiro.",
+        "unsaved": "Salve primeiro as alterações desta jam.",
         "already": "{{jam}} já é o final de hoje.",
-        "unreadable": "Não foi possível ler o final de hoje agora, então nada foi alterado.",
+        "unreadable": "Não foi possível ler o final de hoje, então nada foi alterado.",
         "failed": "Não foi possível salvar o final de hoje agora, então nada foi alterado.",
         "undo": {
           "gone": "O final de hoje mudou desde então, por isso ficou como está.",
-          "unreadable": "Não foi possível ler o final de hoje agora, então nada foi devolvido.",
+          "unreadable": "Não foi possível ler o final de hoje, então nada foi devolvido.",
           "failed": "Não foi possível salvar o final de hoje agora, então continua como está."
         }
       }
@@ -327,6 +334,8 @@
       "notesLabel": "{{n}} notas, casas {{from}} a {{to}}",
       "openPaths": "Abrir Trilhas",
       "undoLeft": "O Desfazer terminou quando você saiu da tela em que isto foi adicionado. Para tirar, use Remover em Meus exercícios, em Trilhas.",
+      "hearIt": "Ouvir",
+      "hearStop": "Parar",
       "chip": {
         "fret": "Casa {{fret}}",
         "bars": "{{count}} compasso",

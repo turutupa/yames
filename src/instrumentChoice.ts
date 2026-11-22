@@ -1,0 +1,145 @@
+/**
+ * Whether the stored instrument is the player's own choice (leg inst1; the
+ * relay, 2026-11-21: "a fallback is not a choice. Never word it as 'you
+ * chose'. Where the instrument matters, ask once, as a one-press chip, and
+ * store the answer").
+ *
+ * The wizard falls back to an electric guitar when a player leaves it without
+ * a pick (Skip on W1, "Just give me the click"). That fallback used to be
+ * stored exactly as a pick, so the reminder then said "guitar" as if chosen.
+ * From now on every writer of `instrument` writes `instrumentPicked` beside
+ * it: `true` for a press (W1's Next, Settings → Devices, the question below),
+ * `false` for the fallback. An install from before has no marker; it is read
+ * once from what the store already holds (`instrumentPickedFrom`), and
+ * nothing is written by that reading.
+ *
+ * MainWindow owns the instrument (its state, the store, the DSP profile). It
+ * publishes what it knows here and registers the one function that applies a
+ * change, so the question can be asked from Today and from Settings → Coach
+ * without threading props through either. No IPC in this module.
+ */
+import { useSyncExternalStore } from "react";
+import { DEFAULT_INSTRUMENT } from "./constants/instruments";
+import { coachHeld } from "./hooks/coachLoadGate";
+
+/** The store key beside `instrument` (settings.json): the stored instrument was pressed, not fallen back to. */
+export const INSTRUMENT_PICKED_KEY = "instrumentPicked";
+
+/**
+ * Was the stored instrument the player's press? `null` when no instrument is
+ * stored at all (a first run: the wizard asks).
+ *
+ * - The marker, when it is there, says so; except that a non-default
+ *   instrument under a `false` marker was set by something that did not write
+ *   the marker (an older build after a downgrade), and only a press sets one.
+ * - Without the marker (an install from before inst1): the fallback has only
+ *   ever written the electric guitar, so anything else was picked; an electric
+ *   guitar is the fallback when the last wizard run listed W1 as skipped
+ *   (`onboarding.skipped`), and a pick otherwise. Asking a player who chose is
+ *   the worse mistake, so every case the store cannot tell apart reads as a pick.
+ */
+export function instrumentPickedFrom(instrument: unknown, picked: unknown, skipped: unknown): boolean | null {
+  if (typeof instrument !== "string" || instrument === "") return null;
+  if (instrument !== DEFAULT_INSTRUMENT) return true;
+  if (picked === true || picked === false) return picked;
+  return !(Array.isArray(skipped) && skipped.includes("instrument"));
+}
+
+export type InstrumentChoice = Readonly<{
+  /** MainWindow has read the store (or applied an instrument first). Until then nothing is asked. */
+  read: boolean;
+  instrument: string;
+  /** The instrument is the player's own press. */
+  picked: boolean;
+}>;
+
+const UNREAD: InstrumentChoice = Object.freeze({ read: false, instrument: DEFAULT_INSTRUMENT, picked: false });
+let current: InstrumentChoice = UNREAD;
+const listeners = new Set<() => void>();
+
+/** Saves the instrument and its marker and pushes the profile; resolves true when the store took it. */
+export type InstrumentApplier = (id: string, picked: boolean) => Promise<boolean>;
+let applier: InstrumentApplier | null = null;
+
+/** MainWindow, on every change of what it knows. */
+export function publishInstrumentChoice(next: InstrumentChoice): void {
+  if (next.read === current.read && next.instrument === current.instrument && next.picked === current.picked) return;
+  current = Object.freeze({ read: next.read, instrument: next.instrument, picked: next.picked });
+  for (const listener of [...listeners]) listener();
+}
+
+/** MainWindow, once: the way a press here changes the instrument. Returns the unregister. */
+export function registerInstrumentApplier(fn: InstrumentApplier): () => void {
+  applier = fn;
+  return () => {
+    if (applier === fn) applier = null;
+  };
+}
+
+export function instrumentChoice(): InstrumentChoice {
+  return current;
+}
+
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+export function useInstrumentChoice(): InstrumentChoice {
+  return useSyncExternalStore(subscribe, instrumentChoice, instrumentChoice);
+}
+
+/** The question is owed: the store was read and the instrument is the fallback. */
+export function instrumentAskDue(choice: InstrumentChoice): boolean {
+  return choice.read && !choice.picked && choice.instrument === DEFAULT_INSTRUMENT;
+}
+
+export type InstrumentAnswer = "guitar" | "bass";
+
+/** What a press changed, and the one way back: from `left` to `back`, fallen back again. */
+export type InstrumentUndo = Readonly<{ back: string; left: string }>;
+
+/**
+ * The answer's one press. Refused (null, nothing written) when the question is
+ * not owed (already answered, not read yet), when nothing can apply it, or
+ * while the click sounds or a Session runs. "Guitar" keeps the electric guitar
+ * the tools already listen for and only marks it picked; "Bass" sets the bass.
+ */
+export function answerInstrument(
+  answer: InstrumentAnswer,
+): { undo: InstrumentUndo; saved: Promise<boolean> } | null {
+  const was = current;
+  if (!instrumentAskDue(was) || !applier || coachHeld()) return null;
+  const to = answer === "bass" ? "bass" : was.instrument;
+  const saved = applier(to, true);
+  // At once, not when MainWindow's state comes back round: a second press in
+  // between finds the question answered.
+  publishInstrumentChoice({ read: true, instrument: to, picked: true });
+  return { undo: { back: was.instrument, left: to }, saved };
+}
+
+/** The Undo is still good: the instrument is still the one the answer left, still marked picked. */
+export function instrumentUndoGood(undo: InstrumentUndo): boolean {
+  return current.read && current.picked && current.instrument === undo.left && applier !== null;
+}
+
+/**
+ * Puts back exactly the fallback state: the instrument it was, unpicked, so the
+ * question is owed again. Refused once the instrument moved, and while the
+ * click sounds or a Session runs.
+ */
+export function undoInstrumentAnswer(undo: InstrumentUndo): Promise<boolean> | null {
+  if (!instrumentUndoGood(undo) || coachHeld() || !applier) return null;
+  const saved = applier(undo.back, false);
+  publishInstrumentChoice({ read: true, instrument: undo.back, picked: false });
+  return saved;
+}
+
+/** Tests only. */
+export function resetInstrumentChoiceForTests(): void {
+  current = UNREAD;
+  applier = null;
+  listeners.clear();
+}

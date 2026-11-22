@@ -141,12 +141,24 @@
   "never": {
     "input": ["microphone", "micro", "mic", "entrée", "entree", "entrées", "entrees", "input", "écoute", "ecoute", "écouter", "ecouter", "écoute-moi", "ecoute-moi"],
     "devices": ["périphérique", "peripherique", "périphériques", "peripheriques", "appareil", "appareils", "interface", "sortie", "sorties", "haut-parleur", "haut-parleurs", "enceintes", "casque", "écouteurs", "ecouteurs"],
-    "grading": ["évaluation", "evaluation", "évaluer", "evaluer", "évalue", "evalue", "évalue-moi", "evalue-moi", "évaluée", "evaluee", "évalué", "evalue", "notation", "noter"],
+    "grading": ["évaluation", "evaluation", "évaluer", "evaluer", "évalue", "evalue", "évalue-moi", "evalue-moi", "évaluée", "evaluee", "évalué", "evalue", "notation", "noter", "évaluez", "evaluez", "noté", "notée", "notes-moi"],
     "recording": ["enregistrement", "enregistrements", "enregistrer", "enregistre", "enregistres", "enregistrant", "enregistré", "enregistre-moi"],
     "deleting": ["supprime", "supprimer", "supprime-le", "supprime-la", "efface", "effacer", "efface-le", "retire", "retirer", "enlève", "enleve", "enlever", "vide", "vider", "oublie", "oublier"],
     "unfollowing": ["arrête de suivre", "arrete de suivre", "arrêter de suivre", "arreter de suivre", "quitte le parcours", "quitter le parcours", "quitte parcours", "quitter parcours", "abandonne le parcours", "abandonner le parcours", "désabonne", "desabonne", "se désabonner"],
     "model": ["télécharge", "telecharge", "télécharger", "telecharger", "téléchargement", "telechargement", "modèle", "modele", "modèles", "llm"],
     "grades": ["note", "notes", "score", "scores", "résultat", "résultats", "resultat", "resultats", "moyenne", "tempo propre"]
+  },
+  "neverActs": ["désactiver", "desactiver", "activer", "arrête", "arrete", "arrêter", "arreter", "coupe", "couper", "saute", "annule", "évalue-moi", "evalue-moi", "note-moi", "évaluez-moi", "pas de notation", "pas d'évaluation", "pas d'evaluation", "je ne veux pas", "ne me note pas", "ne m'évalue pas", "désactive", "desactive", "arrêtez", "arretez", "stop", "stoppe", "je veux pas", "ne m'", "ne me", "arrête de", "arrete de", "arrêtez de", "je ne veux pas être", "je veux pas être", "enlève", "enleve", "enlever", "cache"],
+  "neverChange": ["augmente", "augmenter", "baisse", "baisser", "remonte", "monte", "corrige", "corriger", "modifie", "modifier", "change", "réinitialise", "reinitialise", "remets", "mets", "donne-moi", "donne moi"],
+  "neverWithout": { "before": ["sans", "pas de", "pas d'", "plus de", "je veux pas de", "je ne veux pas de", "veux pas de"] },
+  "gradesRule": {
+    "ambiguous": ["note", "notes"],
+    "mine": ["ma", "mes", "meilleur", "meilleure"],
+    "music": ["demi-ton", "ton", "corde", "cordes", "case", "frette", "octave", "exercice", "morceau", "chanson", "accord", "accords", "gamme", "solo", "fantôme", "fantômes", "fantome", "fantomes", "aiguë", "aiguës", "aigue", "aigues", "grave", "graves", "référence", "reference", "do", "ré", "fa", "sol", "mi", "dièse", "diese", "bémol", "bemol", "partition", "mesure", "mesures", "phrase"],
+    "leads": ["pour cette prise", "cette prise", "peux-tu", "tu peux"],
+    "setTo": ["à", "en", "a"],
+    "tail": ["pour cette prise", "de cette prise", "pour celle-ci", "pour celle-là", "pour mes prises", "aujourd'hui", "cette fois", "pour l'instant", "désormais", "plus", "pas", "stp"],
+    "elision": ["l'", "d'", "m'", "qu'", "n'", "j'", "t'", "s'", "c'"]
   },
   "questions": [
     "pourquoi", "comment", "quand", "où", "qui", "quoi", "que", "qu'est-ce", "qu'est", "quel", "quelle", "quels", "quelles", "combien", "lequel", "laquelle",

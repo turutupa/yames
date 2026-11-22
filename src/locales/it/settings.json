@@ -147,6 +147,7 @@
       },
       "answersRuleMade": "Il coach risponde dalle tue take e dai tuoi percorsi.",
       "answersLangs": "Con parole proprie in: {{langs}}.",
+      "answersAdvice": "Il coach risponde dalle tue take e dai tuoi percorsi. Con un modello pronto, dà anche consigli generali in inglese, indicati come tali.",
       "notebook": {
         "leftOutTitle": "Righe che hai escluso",
         "empty": "Nessuna riga esclusa.",
@@ -601,6 +602,7 @@
     "subtitleMobile": "Percorsi e Sessioni sono scritti per chitarra, per ora. Scegli quella che suoni.",
     "skip": "Salta — lo sceglierò più tardi",
     "otherInstruments": "Basso, batteria o piano? Sceglilo nelle Impostazioni: metronomo, esercizi e jam funzionano con ogni strumento.",
-    "keepCurrent": "Il tuo strumento ora: {{instrument}}. Scegli una chitarra per cambiare, o vai avanti per tenerlo."
+    "keepCurrent": "Il tuo strumento ora: {{instrument}}. Scegli una chitarra per cambiare, o vai avanti per tenerlo.",
+    "unreadable": "Stavolta il tuo strumento non si è potuto leggere, quindi la configurazione lo lascia com'è; premere una chitarra lo salva."
   }
 }

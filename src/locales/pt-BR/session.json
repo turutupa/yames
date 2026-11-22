@@ -138,6 +138,8 @@
       "chosenUnbuilt": "{{count}} exercício que você adicionou para hoje não pode mais ser montado, então fica de fora.",
       "chosenUnbuilt_many": "{{count}} exercícios que você adicionou para hoje não podem mais ser montados, então ficam de fora.",
       "chosenUnbuilt_other": "{{count}} exercícios que você adicionou para hoje não podem mais ser montados, então ficam de fora.",
+      "finisherShort": "{{jam}}, o final de hoje, vem aos {{slot}} minutos: escolha {{slot}} para tocá-lo.",
+      "finisherNoSlot": "{{jam}}, o final de hoje, não está neste plano: um final ocupa no fim o lugar da banda, nunca uma revisão, um puxão de tempo ou um exercício que você adicionou.",
       "reason": {
         "firstEver": "Seu primeiro. Fique em cima do clique; a velocidade vem depois.",
         "newExercise": "Novo para você. Vá devagar e mantenha limpo.",
@@ -313,7 +315,7 @@
       "stripLabel": "As últimas notas, contra a grade",
       "countIn": "Contando a entrada",
       "honest": "Escuto as notas e o tempo delas. A direção da palheta eu não ouço, então essa fica com você.",
-      "noInput": "Ainda não estou ouvindo sua guitarra. Para dar nota é preciso um microfone ou uma entrada direta.",
+      "noInput": "Ainda não estou ouvindo você tocar. Para dar nota é preciso um microfone ou uma entrada direta.",
       "checkSound": "Testar meu som",
       "engineTrouble": "O motor de áudio não aceitou este exercício. Saia e comece de novo.",
       "hearing": "Estou ouvindo você",

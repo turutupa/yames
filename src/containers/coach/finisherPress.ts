@@ -14,14 +14,15 @@
 import { askToolContext, askToolHost, UNDO_MS } from "./askTools";
 import { confirmCoachTool, retireUndo, runCoachTool, runCoachUndo } from "../../coach/tools/run";
 import { line, type Line, type ToolCall, type ToolResult } from "../../coach/tools/types";
+import { finisherOn, type StoredFinisher } from "../../session/finisherToday";
 
 export type FinisherPress =
   /** The store has not answered yet: the receipt says the app is at it, and Undo waits. */
   | { state: "settling"; jamId: string; receipt: Line; undo: ToolCall | null }
   /** Done; Undo offered until `until`. `note`: an Undo refused for now (a jam take), still offered. */
   | { state: "live"; jamId: string; receipt: Line; undo: ToolCall | null; until: number; note?: Line }
-  /** Nothing more to press: the receipt or the refusal as it ended. */
-  | { state: "said"; jamId: string; receipt: Line };
+  /** Nothing more to press: the receipt or the refusal as it ended, said until `until`. */
+  | { state: "said"; jamId: string; receipt: Line; until: number };
 
 let record: FinisherPress | null = null;
 const listeners = new Set<() => void>();
@@ -58,7 +59,7 @@ function settle(jamId: string, result: ToolResult & { ok: true }, now: () => num
     }
     if (isRefusalLine(settled)) {
       if (undo) retireUndo(undo);
-      tell({ state: "said", jamId, receipt: settled });
+      tell({ state: "said", jamId, receipt: settled, until: now() + UNDO_MS });
       return;
     }
     tell({ state: "live", jamId, receipt: settled, undo, until: now() + UNDO_MS });
@@ -75,19 +76,20 @@ export function pressMakeFinisher(jamId: string, now: () => number = Date.now): 
   if (record?.state === "live" && record.undo) retireUndo(record.undo);
   const host = askToolHost();
   const ctx = askToolContext();
+  const say = (receipt: Line) => tell({ state: "said", jamId, receipt, until: now() + UNDO_MS });
   if (!host || !ctx) {
-    tell({ state: "said", jamId, receipt: line("coachTools.why.notWiredYet", { tool: "" }) });
+    say(line("coachTools.why.notWiredYet", { tool: "" }));
     return;
   }
   const outcome = runCoachTool({ tool: "make_finisher", args: {} }, host, ctx);
   if (!outcome.ok) {
-    tell({ state: "said", jamId, receipt: outcome.line });
+    say(outcome.line);
     return;
   }
   // The button's press is the press: the proposal is confirmed as it is minted.
   const result = "proposal" in outcome ? confirmCoachTool(outcome.proposal, host, ctx) : outcome;
   if (!result.ok) {
-    tell({ state: "said", jamId, receipt: result.line });
+    say(result.line);
     return;
   }
   settle(jamId, result, now);
@@ -109,16 +111,63 @@ export function pressFinisherUndo(now: () => number = Date.now): void {
   if (!result.ok) {
     // Not now (a jam take being written): still offered for the rest of its time.
     if (result.why === "notNow") tell({ ...r, note: result.line });
-    else tell({ state: "said", jamId: r.jamId, receipt: result.line });
+    else tell({ state: "said", jamId: r.jamId, receipt: result.line, until: now() + UNDO_MS });
     return;
   }
-  tell({ state: "said", jamId: r.jamId, receipt: result.receipt });
+  tell({ state: "said", jamId: r.jamId, receipt: result.receipt, until: now() + UNDO_MS });
   if (result.later) {
     void result.later.then((settled) => {
       if (record?.state === "said" && record.jamId === r.jamId && record.receipt === result.receipt) {
-        tell({ state: "said", jamId: r.jamId, receipt: settled });
+        tell({ state: "said", jamId: r.jamId, receipt: settled, until: now() + UNDO_MS });
       }
     });
+  }
+}
+
+/** What Jam's row shows for the jam on screen (c5a1bb, review H1). */
+export type FinisherRow =
+  | { kind: "receipt"; record: FinisherPress; undo: boolean }
+  /** The quiet "Today's finisher": the key holds this jam for today. */
+  | { kind: "tag" }
+  | { kind: "button" };
+
+/**
+ * Jam's row, derived at every render from the press's record, what the key
+ * holds for today (`today`, by the plan's clock) and the time (review H1): the
+ * receipt for its `UNDO_MS` (a press's receipt only while the key still holds
+ * its jam; a refusal or an Undo's line for its time), then the tag while the
+ * key holds this jam for today, otherwise the button. A finisher changed from
+ * Ask, undone from Ask, or a new day all show on the next render.
+ */
+export function finisherRow(
+  r: FinisherPress | null,
+  today: { jamId: string } | null,
+  jamId: string,
+  now: number,
+): FinisherRow {
+  const holds = today?.jamId === jamId;
+  const mine = r && r.jamId === jamId ? r : null;
+  if (mine) {
+    if (mine.state === "settling") return { kind: "receipt", record: mine, undo: false };
+    if (now < mine.until && (mine.state === "said" || holds)) {
+      return { kind: "receipt", record: mine, undo: finisherUndoLive(mine, now) };
+    }
+  }
+  return holds ? { kind: "tag" } : { kind: "button" };
+}
+
+/**
+ * Today's finisher as the tools read it (the plan's own clock, review L2), or
+ * by the wall clock from `stored` while no host is wired.
+ */
+export function finisherTodayForRow(stored: StoredFinisher | null, now: number): { jamId: string } | null {
+  const host = askToolHost();
+  if (!host) return finisherOn(stored, now);
+  try {
+    const today = host.finisherToday();
+    return today === "notWiredYet" ? finisherOn(stored, now) : today;
+  } catch {
+    return finisherOn(stored, now);
   }
 }
 
@@ -127,6 +176,11 @@ export function dropFinisherPress(): void {
   if (!record) return;
   if (record.state === "live" && record.undo) retireUndo(record.undo);
   tell(null);
+}
+
+/** Tests only: a press's record as it would be after the press. */
+export function setFinisherPressForTests(next: FinisherPress | null): void {
+  tell(next);
 }
 
 /** Tests only. */

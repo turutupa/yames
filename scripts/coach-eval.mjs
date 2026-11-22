@@ -9,6 +9,8 @@
 //   node scripts/coach-eval.mjs titles   --out FILE --lang L
 //   node scripts/coach-eval.mjs prompt   --out FILE
 //   node scripts/coach-eval.mjs check    [--lang L,...]   (each expected call judged by the runner)
+//   node scripts/coach-eval.mjs try      --file LINES.txt [--lang L] [--view V] [--quiet]   (typed lines through the rules; see cmdTry)
+//   node scripts/coach-eval.mjs prose    --out DIR (--bin PATH --gguf FILE | --outcomes FILE) [--deadline-ms MS]   (leg c3c)
 //
 // Every command that reads the set takes `--part 1|2|3|1,2|all` (default all): part 1
 // is `tools/<lng>.jsonl`, part 2 `tools/part2/<lng>.jsonl` (leg ho2), part 3
@@ -360,6 +362,38 @@ async function cmdModel(ev, opt) {
   scoreOutcomes(ev, sets, outcomes, dir, `Tool eval: ${path.basename(opt.gguf)} (grammar ${grammar}, prompt ${prompt})`, armNote(opt));
 }
 
+/**
+ * The prose set (leg c3c): `evals/coach/prose/en.jsonl`, one prose request an
+ * item, run by the bin (or `--outcomes FILE` from an earlier run), reported per
+ * model through the app's own guard (`proseOk`). The set is held out: its hash
+ * is checked against evals/coach/prose/README.md first.
+ */
+async function cmdProse(ev, opt) {
+  const dir = outDir(opt);
+  const proseDir = path.join(root, "evals/coach/prose");
+  const file = path.join(proseDir, "en.jsonl");
+  const raw = readFileSync(file);
+  const sha = createHash("sha256").update(raw).digest("hex");
+  if (!readFileSync(path.join(proseDir, "README.md"), "utf8").includes(`| en.jsonl | ${sha} |`)) fail("prose/en.jsonl does not match its hash in evals/coach/prose/README.md");
+  const items = ev.parseProseSet(raw.toString("utf8"));
+  const deadlineMs = Number(opt["deadline-ms"]) || 8000;
+  let outcomesFile = typeof opt.outcomes === "string" ? opt.outcomes : null;
+  if (!outcomesFile) {
+    if (typeof opt.bin !== "string" || typeof opt.gguf !== "string") fail("--bin and --gguf (or --outcomes FILE) are required");
+    const requests = path.join(dir, "prose-requests.jsonl");
+    writeFileSync(requests, `${items.map((item, i) => JSON.stringify(ev.proseRequestFor(item, i + 1, deadlineMs))).join("\n")}\n`);
+    outcomesFile = path.join(dir, "prose-outcomes.jsonl");
+    const run = spawnSync(opt.bin, ["--gguf", opt.gguf, "--requests", requests, "--outcomes", outcomesFile], { stdio: "inherit" });
+    if (run.status !== 0) fail(`${opt.bin} exited ${run.status}`);
+  }
+  const report = ev.proseReport(items, readOutcomes(outcomesFile));
+  const label = typeof opt.gguf === "string" ? path.basename(opt.gguf) : path.basename(outcomesFile);
+  writeFileSync(path.join(dir, "prose-results.json"), `${JSON.stringify(report, null, 1)}\n`);
+  writeFileSync(path.join(dir, "prose-summary.md"), ev.proseMarkdown(`Prose eval: ${label}`, `Deadline ${deadlineMs} ms a call; ${items.length} items; shown = answered and passed by proseOk.`, report));
+  console.log(`prose: ${report.shown}/${report.items} shown, rejected ${JSON.stringify(report.rejected)}, truncated ${report.truncated}, timed out ${report.timedOut}, median ${report.medianMs} ms, p90 ${report.p90Ms} ms, violations ${report.violations}`);
+  process.exit(report.violations === 0 ? 0 : 1);
+}
+
 async function cmdTitles(ev, opt) {
   if (typeof opt.out !== "string" || typeof opt.lang !== "string") fail("--out FILE and --lang L are required");
   const lines = [];
@@ -424,6 +458,64 @@ async function cmdPrompt(ev, opt) {
   );
 }
 
+/**
+ * `try --file F [--lang L] [--view V] [--quiet]` (leg rules1c; `--quiet` prints only the misses): each line of a text file
+ * through the typed-command router as Ask's text box calls it, and the rest of
+ * the rule chain after it. Prints, per line, what the router answered and what
+ * the chain then did. In the file:
+ *
+ *   # a comment              @lang es     @view beat      (switch language / screen from here on)
+ *   ! a line that must be refused ("that one is yours")
+ *   = a line that must NOT be refused (a command or passed on are both fine)
+ *   any other line           (shown, not judged)
+ *
+ * Exit 1 when a `!` or `=` line came out the other way, 0 otherwise.
+ */
+async function cmdTry(ev, opt) {
+  if (typeof opt.file !== "string") fail("--file FILE is required (one line per sentence; see the head of cmdTry)");
+  let lang = typeof opt.lang === "string" ? opt.lang : "en";
+  let view = typeof opt.view === "string" ? opt.view : "today";
+  const packs = new Map();
+  const pathsOf = (lng) => {
+    if (!packs.has(lng)) packs.set(lng, loadPacks(ev, lng));
+    return packs.get(lng);
+  };
+  const callText = (c) => `${c.tool} ${JSON.stringify(c.args)}`;
+  let judged = 0;
+  const misses = [];
+  for (const raw of readFileSync(opt.file, "utf8").split(/\r?\n/)) {
+    const lineText = raw.trim();
+    if (!lineText || lineText.startsWith("#")) continue;
+    const at = /^@(lang|view)\s+(\S+)$/.exec(lineText);
+    if (at) {
+      if (at[1] === "lang") lang = at[2];
+      else view = at[2];
+      continue;
+    }
+    const want = lineText[0] === "!" ? "refused" : lineText[0] === "=" ? "notRefused" : null;
+    const text = want ? lineText.slice(1).trim() : lineText;
+    // A Session plays the first Step of First Chords, between Takes.
+    const situation = view === "session" ? { view, path: "first-chords", step: 1 } : { view };
+    const { router, chain } = ev.tryLine(text, lang, situation, pathsOf(lang));
+    let said;
+    if (router === "noTable") said = "no command table for this language";
+    else if (router.kind === "yours") said = `REFUSED (yours: ${router.item})`;
+    else if (router.kind === "call") said = `command ${callText(router.call)}`;
+    else if (router.kind === "which") said = `which one? ${router.choices.map(callText).join(" | ")}`;
+    else if (router.notHere) said = `command, not here: ${callText(router.notHere)}`;
+    else said = "passed on";
+    const then =
+      chain.kind === "card" ? `card ${chain.card}` : chain.kind === "search" ? `search ${chain.step}` : chain.kind === "call" ? `run ${callText(chain.call)}` : chain.kind;
+    const refused = router !== "noTable" && router.kind === "yours";
+    const miss = want !== null && (want === "refused") !== refused;
+    if (want) judged++;
+    if (miss) misses.push(`${lang} ${lineText}`);
+    if (miss || !opt.quiet) console.log(`${miss ? "MISS " : want ? "ok   " : "     "}[${lang}] ${said}  ->  chain: ${then}  |  ${text}`);
+  }
+  console.log(`\n${judged} judged, ${misses.length} missed${misses.length ? `:\n  ${misses.join("\n  ")}` : ""}`);
+  if (misses.length) process.exit(1);
+}
+
 const opt = args(process.argv.slice(2));
 const command = opt._[0];
 /** The full choice grammar (every player tool, the cards): `src/coach/ask/choice-grammar.gbnf` is this. */
@@ -432,7 +524,7 @@ async function cmdGrammar(ev, opt) {
   writeFileSync(opt.out, ev.choiceGrammar(ev.toolCatalogue(ev.COACH_TOOLS), ev.EVAL_CARDS));
 }
 
-const commands = { grammar: cmdGrammar, rules: cmdRules, requests: cmdRequests, score: cmdScore, model: cmdModel, chain: cmdChain, titles: cmdTitles, prompt: cmdPrompt, check: cmdCheck };
+const commands = { prose: cmdProse, grammar: cmdGrammar, rules: cmdRules, requests: cmdRequests, score: cmdScore, model: cmdModel, chain: cmdChain, titles: cmdTitles, prompt: cmdPrompt, check: cmdCheck, try: cmdTry };
 if (!commands[command]) fail(`usage: coach-eval.mjs <${Object.keys(commands).join("|")}> --out ...`);
 const ev = await loadEval();
 await commands[command](ev, opt);

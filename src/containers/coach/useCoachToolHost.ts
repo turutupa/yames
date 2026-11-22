@@ -246,7 +246,8 @@ export function buildCoachToolHost(latest: { readonly current: CoachToolHostInpu
     undoAddedExercise: (key, addedAt) => undoAddedRecipe(key, addedAt),
     // Today's finisher (c5a1b): the key's one writer, by the plan's own clock (`todayNow`,
     // which moves the plan to a new day first, so the press and Today agree on the day).
-    finisherToday: () => (finisherState() === "read" ? finisherOn(finisherStored(), Date.now()) : "notWiredYet"),
+    // Read by the plan's clock too (c5a1bb, review L2): Today, the Jam row and a proposal agree across midnight.
+    finisherToday: () => (finisherState() === "read" ? finisherOn(finisherStored(), session().planClock) : "notWiredYet"),
     makeFinisher: (jamId, title, token) => setFinisherToday({ jamId, title }, token, session().actions.todayNow()),
     undoFinisher: (token) => undoFinisherPress(token),
     findEdge: (pathId, exerciseId) => {

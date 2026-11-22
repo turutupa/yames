@@ -68,9 +68,9 @@
     "coach": {
       "title": "Coach d'entraînement",
       "what1": "Le coach lit tes prises et tes parcours : il te donne la ligne d'Aujourd'hui, une note après une prise et des réponses quand tu demandes.",
-      "question": "Le coach doit-il aussi répondre avec ses propres mots ?",
+      "question": "Un modèle doit-il aussi mettre les notes du coach dans ses propres mots ?",
       "withoutModel": "Désactivé te donne quand même la ligne, la note, les outils et des réponses tirées de tes prises et de tes parcours.",
-      "modelBuys": "Avec un modèle, une question que les réponses propres à l'app ne couvrent pas reçoit une réponse avec les mots du modèle, signalée comme conseil général. Tout ce qui est mesuré vient de l'app dans les deux cas.",
+      "modelBuys": "Avec un modèle, la note après une prise et le résumé après une séance peuvent être mis dans les mots du modèle, et en anglais les conseils pendant que tu joues aussi. Demander répond toujours avec les règles propres à l'app, et tout ce qui est mesuré vient de l'app dans les deux cas.",
       "privacy": "Tout tourne sur cette machine. Ton audio n'en sort jamais et les versions publiées ne l'enregistrent pas.",
       "recommended": "Recommandé",
       "off": {
@@ -111,7 +111,27 @@
           "desc": "Un câble de la guitare vers une interface audio. Le signal le plus propre."
         }
       },
-      "noInterface": "Aucune interface audio trouvée. Branche-la et elle apparaîtra dans la liste ci-dessous, ou utilise le micro.",
+      "anyInstrument": {
+        "subtitle": "Choisis comment ton instrument arrive jusqu'à l'ordinateur, puis joue quelques notes. Le vumètre montre ce qu'entend Yames.",
+        "mode": {
+          "label": "Comment ton instrument est branché",
+          "mic": {
+            "desc": "Ton instrument dans la pièce, via le micro de l'ordinateur ou un micro USB. Les notes seules marchent le mieux."
+          },
+          "direct": {
+            "desc": "Un câble de l'instrument vers une interface audio. Le signal le plus propre."
+          }
+        },
+        "silent": {
+          "direct": "Monte le volume de l'instrument et le gain de l'interface, et choisis le canal d'entrée où ton câble est branché."
+        },
+        "phone": {
+          "subtitle": "Choisis comment ton instrument arrive au téléphone, puis joue quelques notes. Le vumètre montre ce que Yames entend.",
+          "micDesc": "Ton instrument dans la pièce, par le micro du téléphone. Les notes seules marchent le mieux ; tiens le téléphone près de l'instrument.",
+          "guidance": "Une interface ou un adaptateur jack, c'est mieux, mais le micro du téléphone marche : pose-le près de l'instrument, pas dans ta poche."
+        }
+      },
+      "noInterface":"Aucune interface audio trouvée. Branche-la et elle apparaîtra dans la liste ci-dessous, ou utilise le micro.",
       "device": "Périphérique d'entrée",
       "guidance": {
         "electric-guitar": "Branche-toi sur une interface ou joue devant le micro du portable — le micro suffit, l'interface est meilleure.",
@@ -189,6 +209,7 @@
       "controlFootswitch": "Pédale",
       "coachTiming": "Désactivé : réponses tirées de tes prises et de tes parcours",
       "inputNone": "Non configurée",
+      "instrumentNone": "Pas encore choisi",
       "alwaysOnTop": "Toujours au premier plan",
       "start": "Aller à Aujourd'hui",
       "tour": "Faites-moi visiter",

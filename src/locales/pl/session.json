@@ -147,6 +147,8 @@
       "chosenUnbuilt_few": "{{count}} dodane na dziś ćwiczenia nie mogą być już zbudowane, więc je pominięto.",
       "chosenUnbuilt_many": "{{count}} dodanych na dziś ćwiczeń nie może być już zbudowanych, więc je pominięto.",
       "chosenUnbuilt_other": "{{count}} dodanego na dziś ćwiczenia nie może być już zbudowane, więc je pominięto.",
+      "finisherShort": "{{jam}}, dzisiejszy finał, pojawia się przy {{slot}} minutach: wybierz {{slot}}, żeby go zagrać.",
+      "finisherNoSlot": "{{jam}}, dzisiejszego finału nie ma w tym planie: finał zajmuje na końcu miejsce zespołu, nigdy powtórki, podkręcania tempa ani dodanego przez ciebie ćwiczenia.",
       "reason": {
         "firstEver": "Twoje pierwsze. Trzymaj się dokładnie klika; szybkość przyjdzie później.",
         "newExercise": "Nowe dla ciebie. Powoli i czysto.",
@@ -322,7 +324,7 @@
       "stripLabel": "Ostatnie nuty na tle siatki",
       "countIn": "Odliczanie",
       "honest": "Słucham nut i ich timingu. Kierunku kostki nie słyszę, tego pilnujesz sam.",
-      "noInput": "Jeszcze nie słyszę twojej gitary. Do oceny potrzebny jest mikrofon albo wejście bezpośrednie.",
+      "noInput": "Jeszcze nie słyszę, jak grasz. Do oceny potrzebny jest mikrofon albo wejście bezpośrednie.",
       "checkSound": "Sprawdź mój dźwięk",
       "engineTrouble": "Silnik dźwięku nie przyjął tego ćwiczenia. Wyjdź i zacznij od nowa.",
       "hearing": "Słyszę cię",

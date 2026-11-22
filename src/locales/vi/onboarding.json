@@ -68,9 +68,9 @@
     "coach": {
       "title": "Huấn luyện viên luyện tập",
       "what1": "Huấn luyện viên đọc các lượt và Lộ trình của bạn: đưa ra dòng của Hôm nay, một ghi chú sau mỗi lượt, và trả lời khi bạn hỏi.",
-      "question": "Huấn luyện viên có nên trả lời cả bằng lời của riêng nó không?",
+      "question": "Có nên để một mô hình diễn đạt các ghi chú của huấn luyện viên bằng lời của riêng nó không?",
       "withoutModel": "Tắt vẫn cho bạn dòng đó, ghi chú, các công cụ và câu trả lời từ các lượt và Lộ trình của bạn.",
-      "modelBuys": "Với một mô hình, câu hỏi mà các câu trả lời có sẵn của ứng dụng không bao quát sẽ được trả lời bằng lời của chính mô hình, gắn nhãn là lời khuyên chung. Mọi thứ đã đo đều đến từ ứng dụng trong cả hai trường hợp.",
+      "modelBuys": "Với một mô hình, ghi chú sau một lượt và phần tóm tắt sau một buổi tập có thể được diễn đạt bằng lời của mô hình, và bằng tiếng Anh thì các gợi ý trong lúc bạn chơi cũng vậy. Hỏi vẫn trả lời từ các quy tắc có sẵn của ứng dụng, và mọi thứ đã đo đều đến từ ứng dụng trong cả hai trường hợp.",
       "privacy": "Mọi thứ chạy trên máy này. Âm thanh của bạn không bao giờ rời máy, và bản phát hành không ghi âm.",
       "recommended": "Khuyên dùng",
       "off": {
@@ -111,7 +111,27 @@
           "desc": "Dây cáp từ guitar vào sound card (audio interface). Tín hiệu sạch nhất."
         }
       },
-      "noInterface": "Không tìm thấy sound card. Cắm vào là nó hiện trong danh sách bên dưới, hoặc dùng micro.",
+      "anyInstrument": {
+        "subtitle": "Chọn cách nhạc cụ của bạn vào máy tính, rồi chơi vài nốt. Đồng hồ cho thấy Yames nghe được gì.",
+        "mode": {
+          "label": "Nhạc cụ của bạn được kết nối thế nào",
+          "mic": {
+            "desc": "Nhạc cụ trong phòng, qua micro của máy tính hoặc micro USB. Nốt đơn cho kết quả tốt nhất."
+          },
+          "direct": {
+            "desc": "Dây cáp từ nhạc cụ vào sound card (audio interface). Tín hiệu sạch nhất."
+          }
+        },
+        "silent": {
+          "direct": "Vặn to núm âm lượng trên nhạc cụ và gain trên sound card, rồi chọn kênh đầu vào mà dây cáp đang cắm."
+        },
+        "phone": {
+          "subtitle": "Chọn cách nhạc cụ của bạn vào điện thoại, rồi chơi vài nốt. Đồng hồ cho thấy Yames nghe được gì.",
+          "micDesc": "Nhạc cụ trong phòng, qua micro của điện thoại. Nốt đơn hiệu quả nhất; để điện thoại gần nhạc cụ.",
+          "guidance": "Interface hoặc bộ chuyển cổng tai nghe tốt hơn, nhưng micro điện thoại vẫn được: đặt gần nhạc cụ, đừng để trong túi."
+        }
+      },
+      "noInterface":"Không tìm thấy sound card. Cắm vào là nó hiện trong danh sách bên dưới, hoặc dùng micro.",
       "device": "Thiết bị đầu vào",
       "guidance": {
         "electric-guitar": "Cắm vào sound card, hoặc chơi trước micro laptop — micro vẫn được, sound card thì tốt hơn.",
@@ -189,6 +209,7 @@
       "controlFootswitch": "Bàn đạp",
       "coachTiming": "Tắt: trả lời từ các lượt và Lộ trình của bạn",
       "inputNone": "Chưa thiết lập",
+      "instrumentNone": "Chưa chọn",
       "alwaysOnTop": "Luôn ở trên cùng",
       "start": "Đến Hôm nay",
       "tour": "Dẫn tôi đi xem",

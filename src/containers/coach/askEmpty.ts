@@ -22,6 +22,12 @@ export type AskWhere = {
   english: boolean;
   /** False only when this build is known to have no model in it (a selector row says `noLlm`). */
   canRunModel: boolean;
+  /**
+   * A model here can add general advice (`proseOffered`, c3cb, review M3c):
+   * false on a CPU build or once this run's prose calls measured too slow, so
+   * nothing promises advice that will not come. Absent: true.
+   */
+  prose?: boolean;
 };
 
 function loading(model: CoachModelState): boolean {
@@ -33,19 +39,21 @@ export function askEmptyKey(w: AskWhere): string {
   const model = !w.mobile && w.canRunModel ? w.model : "off";
   if (w.english) {
     if (w.mobile) return "help.ui.empty.phone";
-    if (model === "ready") return "ask.empty.model";
-    if (loading(model)) return "ask.empty.loading";
+    const prose = w.prose !== false;
+    if (model === "ready" && prose) return "ask.empty.model";
+    if (loading(model) && prose) return "ask.empty.loading";
     return "help.ui.empty.local";
   }
-  if (model === "ready") return "help.ui.empty.searchModel";
-  if (loading(model)) return "help.ui.empty.searchLoading";
+  // Leg c3c: the model writes words of its own in English only, so no other language is promised
+  // them (the two lines that said it would are gone).
   return "help.ui.empty.search";
 }
 
 /** The plain statement when nothing before the model answered and no model is ready. */
 export function askNothingKey(w: AskWhere): string {
+  // Not in another language (leg c3c): no model writes words of its own there, so none is offered.
+  if (!w.english) return "help.ui.reply.search";
   if (!w.mobile && w.canRunModel && loading(w.model)) return "ask.reply.gettingReady";
-  const offer = !w.mobile && w.canRunModel;
-  if (w.english) return offer ? "help.ui.reply.local" : "help.ui.reply.phone";
-  return offer ? "help.ui.reply.searchLocal" : "help.ui.reply.search";
+  const offer = !w.mobile && w.canRunModel && w.prose !== false;
+  return offer ? "help.ui.reply.local" : "help.ui.reply.phone";
 }

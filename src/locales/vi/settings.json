@@ -147,6 +147,7 @@
       },
       "answersRuleMade": "Huấn luyện viên trả lời dựa trên các lượt và Lộ trình của bạn.",
       "answersLangs": "Bằng lời của riêng nó trong: {{langs}}.",
+      "answersAdvice": "Huấn luyện viên trả lời dựa trên các lượt và Lộ trình của bạn. Khi đã có mô hình sẵn sàng, nó còn đưa ra lời khuyên chung bằng tiếng Anh, có gắn nhãn như vậy.",
       "notebook": {
         "leftOutTitle": "Những dòng bạn đã bỏ ra",
         "empty": "Chưa bỏ dòng nào.",
@@ -601,6 +602,7 @@
     "subtitleMobile": "Lộ trình và Buổi tập hiện được viết cho guitar. Hãy chọn cây đàn bạn chơi.",
     "skip": "Bỏ qua — chọn sau",
     "otherInstruments": "Bass, trống hay piano? Hãy chọn trong Cài đặt: máy đếm nhịp, bài luyện và jam đều dùng được với mọi nhạc cụ.",
-    "keepCurrent": "Nhạc cụ hiện tại: {{instrument}}. Chọn một cây guitar để đổi, hoặc tiếp tục để giữ nguyên."
+    "keepCurrent": "Nhạc cụ hiện tại: {{instrument}}. Chọn một cây guitar để đổi, hoặc tiếp tục để giữ nguyên.",
+    "unreadable": "Lần này không đọc được nhạc cụ của bạn nên phần thiết lập giữ nguyên như hiện có; bấm một cây guitar sẽ lưu lại."
   }
 }

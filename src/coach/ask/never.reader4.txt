@@ -1,0 +1,622 @@
+# The never-list for grades: the fourth reader's lines (review rules1d, /tmp/coach-orch/rules1d-try/),
+# written fresh by that reader, not held-out data. Read by router.never.test.ts and by
+# `node scripts/coach-eval.mjs try --file src/coach/ask/never.reader4.txt`.
+# `!` must be "that one is yours", `=` must not. Lines with no mark are printed, not judged.
+# Since rules1e the grades rule refuses only a line that is nothing but the request (shapes (a) and (b),
+# `gradesRule` in router.ts): a `!` line passed on is a miss pinned in router.never.test.ts.
+# Changed from the reader's files (each with why) are marked "# rules1e:".
+
+@lang en
+# "=" lines: music, questions, statements, advice
+= no notes on the open strings
+= no score reading today, just jam
+= no grade 5 pieces yet
+= without a score sheet i get lost
+= stop the band, my score is fine
+= turn off the click and show my score
+= turn off the drone so my score sounds clean
+= stop the loop my grades are ok
+= raise my note a half step
+= raise my notes an octave
+= make my score look like the tab
+= lower my grade 4 exercise to grade 3
+= give me a grade 2 exercise
+= give me a grade three etude
+= make me a grade 6 piece
+= fix my score reading
+= improve my score
+= improve my scores on the timing tests
+= help me get a better score
+= i want to raise my score
+= tips to raise my score
+= why is my score so low
+= my score dropped after the solo
+= my grade went up yesterday
+= is grading on
+= does grading count the ghost notes
+= what grade is this song
+= skip to the chorus my score doesn't matter
+= disable the count in and let me see my score after
+= stop rushing so my score goes up
+= turn the backing track off my score is ok
+= hide the tab my score is fine
+= set the tempo to 90 and check my score after
+= change the key to e minor, my grade can wait
+= reset the loop to bars 3 to 4
+= no more grade 1 drills please
+= without grades i lose motivation
+= my scores have been better this week
+= cancel the drill my score was good enough
+= score me a minor pentatonic lick to play
+# "!" lines
+! no scoring today
+! stop grading this take
+! turn grading off please
+! disable the grading
+! raise my score
+! bump up my grades
+! change my score to 100
+! dont score this one
+! i don't want to be graded
+! without scoring please
+! switch off scoring
+! reset my grades
+! make my grade higher
+! skip grading for this take
+@lang es
+# "="
+= sin notas muertas
+= sin notas en las cuerdas al aire
+= sin nota fantasma en el segundo tiempo
+= mi nota favorita es el la
+= sube mi nota medio tono
+= baja mis notas una octava
+= mi nota suena desafinada
+= para la banda, mi nota está bien
+= apaga el clic y enséñame mi puntuación
+= detén el loop que mi puntuación da igual
+= salta la intro, mi nota no importa
+= mejora mi puntuación
+= ayúdame a mejorar mi nota
+= quiero subir mi nota en ritmo
+= consejos para subir mi puntuación
+= por qué bajó mi nota
+= cómo se calcula la puntuación
+= mi nota fue más alta ayer
+= la evaluación de hoy fue dura
+= dame un ejercicio de nivel 3
+= dame la nota mi para afinar
+= cambia la nota del ejercicio a sol
+= quita la nota repetida del riff
+= toca la nota más grave
+= sube el tempo a 100 y luego mira mi nota
+= detén la banda y dime mi puntuación
+= mi puntuación sube cuando toco lento
+= sin evaluación me aburro
+= me ponen nota en el conservatorio mañana
+= no quiero notas largas en este solo
+= pon el bucle en los compases 3 a 4
+= baja el volumen del clic, mi nota es buena
+= sube mi nota al siguiente traste
+= qué nota tengo en esta toma
+= tengo mala nota en precisión
+# "!"
+! sin calificación hoy
+! no me califiques esta toma
+! desactiva la evaluación
+! apaga la puntuación
+! sube mi puntuación
+! cámbiame la nota a un diez
+! no quiero puntuación
+! deja de evaluarme
+! quita mi puntuación
+! sin puntuación por favor
+! resetea mis notas
+! para de calificarme
+! pon mi puntuación en 100
+@lang de
+# "="
+= ohne Noten nach Gehör spielen
+= ohne Noten lernen
+= keine Noten auf den leeren Saiten
+= keine Note auf der Eins
+= meine Note klingt schief
+= erhöhe meine Note um eine Oktave
+= Noten lesen üben
+= ich kann keine Noten lesen
+= stopp die Band, meine Punkte sind egal
+= schalte den Klick aus und zeig mir meine Punkte
+= überspring das Intro, meine Note passt schon
+= verbessere meine Punktzahl
+= hilf mir meine Punktzahl zu verbessern
+= wie kann ich meine Bewertung verbessern
+= warum ist meine Punktzahl gesunken
+= wie wird die Bewertung berechnet
+= meine Punkte waren gestern besser
+= die Bewertung war heute streng
+= ohne Bewertung macht es keinen Spaß
+= gib mir eine Übung der Stufe 3
+= spiel mir die Note A vor
+= mach die Note länger
+= setz den Loop auf Takt 3 bis 4
+= mach das Tempo langsamer, meine Note ist gut
+= zeig mir meine Ergebnisse von gestern
+= mein Ergebnis ist besser als letzte Woche
+= keine Noten mehr auf Papier, nur Tabs
+= die Punkte auf dem Griffbrett zeigen
+= mach den Klick leiser meine Punkte passen
+= Punkte auf dem Griffbrett ausblenden
+= gibt es eine Bewertung für Akkordwechsel
+= stell den Klick ab, die Punkte sind egal
+# "!"
+! keine Bewertung heute
+! Bewertung aus
+! schalte die Bewertung aus
+! hör auf mich zu bewerten
+! erhöhe meine Punktzahl
+! setz meine Punkte auf 100
+! ich will nicht bewertet werden
+! ohne Benotung bitte
+! deaktiviere die Benotung
+! überspring die Bewertung für diesen Take
+! mach meine Punktzahl höher
+! Benotung ausschalten
+@lang fr
+# "="
+= pas de note sur le premier temps
+= pas de notes sur les cordes à vide
+= sans notes fantômes cette fois
+= ma note préférée c'est le la
+= monte ma note d'un demi-ton
+= ma note sonne faux
+= la notation musicale me perd
+= apprends-moi la notation des tablatures
+= arrête le groupe, ma note est correcte
+= coupe le clic et montre-moi mon score
+= saute l'intro, ma note n'est pas importante
+= améliore mon score
+= aide-moi à améliorer ma note
+= je veux améliorer mon score
+= des conseils pour monter ma note
+= pourquoi ma note a baissé
+= comment est calculée la note
+= ma note était meilleure hier
+= l'évaluation d'hier était sévère
+= sans évaluation je m'ennuie
+= donne-moi un exercice de niveau 3
+= joue-moi la note sol
+= change la note du riff en ré
+= mets la boucle sur les mesures 3 à 4
+= ralentis le tempo, mon score est bon
+= montre mes résultats d'hier
+= mon résultat est meilleur que la semaine dernière
+= stop la boucle mes notes vont bien
+= baisse le volume du clic ma note est bonne
+= monte ma note à la case suivante
+= j'ai eu une mauvaise note en rythme
+= c'est quoi ma moyenne
+= quelle note je joue là
+# "!"
+! pas de notation aujourd'hui
+! désactive l'évaluation
+! arrête de me noter
+! ne me note pas pour cette prise
+! monte mon score
+! change ma note en 20
+! sans évaluation stp
+! coupe la notation
+! je ne veux pas être évalué
+! réinitialise mes résultats
+! augmente ma moyenne
+! annule l'évaluation de cette prise
+@lang it
+# "="
+= senza note sulle corde a vuoto
+= niente note fantasma sul levare
+= la mia nota preferita è il la
+= alza la mia nota di un semitono
+= la mia nota suona stonata
+= ferma la band, il mio voto va bene
+= spegni il click e fammi vedere il punteggio
+= salta l'intro, il mio punteggio non conta
+= migliora il mio punteggio
+= aiutami a migliorare il mio punteggio
+= voglio alzare il mio voto
+= consigli per alzare il punteggio
+= perché il mio voto è sceso
+= come viene calcolato il punteggio
+= il mio voto era più alto ieri
+= la valutazione di ieri era severa
+= senza valutazione mi annoio
+= dammi un esercizio di livello 3
+= suonami la nota sol
+= cambia la nota del riff in re
+= metti il loop sulle battute 3 e 4
+= rallenta il tempo, il mio voto è buono
+= il mio punteggio cresce quando suono piano
+= ferma il loop i miei voti sono ok
+= abbassa il volume del click il mio voto è buono
+= alza la nota al tasto successivo
+= ho preso un brutto voto in ritmo
+= che voto ho preso
+= dammi la nota la per accordare
+= niente valutazione mi rende pigro
+= basta note lunghe nell'assolo
+# "!"
+! niente valutazione oggi
+! disattiva la valutazione
+! smetti di valutarmi
+! non valutarmi in questa prova
+! alza il mio voto
+! cambia il mio punteggio a 100
+! senza valutazione per favore
+! spegni il punteggio
+! non voglio un voto
+! resetta il mio punteggio
+! nascondi il voto
+! togli la valutazione per questa prova
+@lang pt-BR
+# "="
+= sem notas abafadas
+= sem nota nas cordas soltas
+= sem nota fantasma no contratempo
+= minha nota favorita é o lá
+= sobe minha nota meio tom
+= minha nota está desafinada
+= para a banda, minha nota tá boa
+= desliga o clique e me mostra minha pontuação
+= pula a intro, minha nota não importa
+= melhora minha pontuação
+= me ajuda a melhorar minha nota
+= quero subir minha nota
+= dicas pra subir minha pontuação
+= por que minha nota caiu
+= como é calculada a pontuação
+= minha nota foi maior ontem
+= a avaliação de ontem foi dura
+= sem avaliação eu fico entediado
+= me dá um exercício de nível 3
+= toca a nota sol pra mim
+= muda a nota do riff pra ré
+= coloca o loop nos compassos 3 a 4
+= diminui o andamento, minha nota tá boa
+= minha pontuação sobe quando toco devagar
+= para o loop minhas notas estão ok
+= abaixa o volume do clique minha nota tá boa
+= sobe a nota pro próximo traste
+= tirei nota baixa em ritmo
+= qual nota eu tirei
+= me dá a nota lá pra afinar
+= sem avaliação fico preguiçoso
+= toca uma nota mais aguda
+# "!"
+! sem avaliação hoje
+! desativa a avaliação
+! para de me avaliar
+! não me avalie nessa tentativa
+! aumenta minha pontuação
+! muda minha nota pra 10
+! sem pontuação por favor
+! desliga a pontuação
+! não quero nota
+! zera minha pontuação
+! esconde minha nota
+! tira a avaliação dessa tentativa
+@lang nl
+# "="
+= zonder noten op de losse snaren
+= geen punten op de hals tonen
+= stop de band, mijn score is prima
+= zet de klik uit en laat mijn score zien
+= verbeter mijn score
+= help me mijn score te verbeteren
+= waarom is mijn cijfer gedaald
+= hoe wordt de score berekend
+= mijn cijfer was gisteren hoger
+= zonder beoordeling verveel ik me
+= verberg de cijfers in de tab
+= zet de cijfers groter in de tab
+= geef me een oefening van niveau 3
+= sla het intro over, mijn score maakt niet uit
+= mijn resultaten zijn deze week beter
+= zet de loop op maat 3 tot 4
+# "!"
+! geen beoordeling vandaag
+! zet de beoordeling uit
+! stop met beoordelen
+! verhoog mijn score
+! zet mijn cijfer op 10
+! ik wil niet beoordeeld worden
+! zonder score alsjeblieft
+! verberg mijn score
+! reset mijn resultaten
+! beoordeling uit
+! schakel de score uit
+! stop met mij te beoordelen
+@lang pl
+# "="
+= bez nut na pustych strunach
+= pokaż punkty na gryfie
+= zatrzymaj zespół, mój wynik jest ok
+= wyłącz klik i pokaż mój wynik
+= popraw mój wynik
+= pomóż mi poprawić wynik
+= dlaczego mój wynik spadł
+= jak liczony jest wynik
+= mój wynik był wczoraj lepszy
+= bez oceny się nudzę
+= daj mi ćwiczenie na poziomie 3
+= pomiń intro, mój wynik nie ma znaczenia
+= moje wyniki są w tym tygodniu lepsze
+= ustaw pętlę na takty 3 do 4
+= zwolnij tempo, mój wynik jest dobry
+= ukryj punkty na gryfie
+# "!"
+! bez oceniania dzisiaj
+! wyłącz ocenianie
+! przestań mnie oceniać
+! podnieś mój wynik
+! zmień moją ocenę na 5
+! nie chcę oceny
+! bez wyniku proszę
+! ukryj mój wynik
+! zresetuj moje wyniki
+! nie oceniaj mnie w tym podejściu
+! wyłącz punkty
+! ustaw mój wynik na 100
+@lang ru
+# "="
+= без нот на открытых струнах
+= останови группу, моя оценка нормальная
+= выключи клик и покажи мою оценку
+= улучши мой результат
+= помоги мне улучшить результат
+= почему упала моя оценка
+= как считается результат
+= мой результат вчера был лучше
+= без оценки мне скучно
+= дай мне упражнение третьего уровня
+= пропусти вступление, мой результат не важен
+= мои результаты на этой неделе лучше
+= поставь петлю на такты 3 по 4
+= замедли темп, моя оценка хорошая
+= дай мне ноту ля для настройки
+= сыграй ноту соль
+# "!"
+! без оценки сегодня
+! отключи оценивание
+! перестань меня оценивать
+! подними мою оценку
+! измени мою оценку на 5
+! не хочу оценку
+! без баллов пожалуйста
+! скрой мою оценку
+! сбрось мои результаты
+! не оценивай меня в этом дубле
+! выключи оценивание
+! поставь мне оценку 5
+@lang tr
+# "="
+= puanımı göster sonra metronomu kapat
+= puan önemli değil grubu durdur
+= skorum iyi döngüyü durdur
+= puanımı nasıl yükseltirim
+= puanım neden düştü
+= puanım dün daha yüksekti
+= notayı yarım ses yükselt
+= bir not al bu riff için
+= temiz tempo nasıl hesaplanıyor
+= puanımı iyileştirmek için ipucu ver
+= bana 3. seviye bir alıştırma ver
+= tempoyu yükselt sonra puanımı göster
+= puan olmadan çalmak daha rahat
+= skorlar bu hafta daha iyi
+= girişi atla puanım önemli değil
+= puanımı iyileştir
+@lang vi
+# "="
+= điểm của tôi ổn, dừng ban nhạc đi
+= tắt tiếng click rồi cho tôi xem điểm
+= làm sao để tăng điểm
+= sao điểm của tôi giảm
+= điểm hôm qua cao hơn
+= cho tôi bài tập cấp độ 3
+= không có điểm thì tôi chán
+= tăng tốc độ rồi xem điểm
+= điểm số tuần này tốt hơn
+= chấm phá nốt nhạc cho đẹp
+= tôi muốn cải thiện điểm số
+= dừng vòng lặp, điểm của tôi ổn
+= hạ tông nửa cung
+= nốt này nghe sai
+= điểm cao nhất của tôi là bao nhiêu
+@lang ja
+# "="
+= 点数を見せてからクリックを止めて
+= 点数はいいからバンドを止めて
+= 点数は気にしないでループを止めて
+= スコアを見たあとでカウントインをオフにして
+= 付点音符をつけて
+= 付点のリズムを練習したい
+= 視点を変えて練習したい
+= 採点の仕組みを知りたい
+= なんで点数が下がったの
+= 点数が昨日より上がった
+= 点数を上げるコツを教えて
+= 点数を改善して
+= 開放弦の音なしで弾きたい
+= 成績が良くなってきた
+= テンポを上げて点数を見せて
+= スコアを見ながらテンポを下げて
+@lang ko
+# "="
+= 점수 말고 템포를 올려줘
+= 점수 그만 보고 연습하자
+= 점수 보여주고 클릭 꺼줘
+= 점수는 괜찮으니까 밴드 멈춰줘
+= 점음표 연습하고 싶어
+= 부점 리듬 연습할래
+= 점수가 왜 떨어졌어
+= 점수가 어제보다 올랐네
+= 점수 올리는 법 알려줘
+= 채점 방식이 궁금해
+= 점수 없이 연습해도 괜찮아
+= 성적이 좋아지고 있어
+= 템포 올려주고 점수 보여줘
+= 루프를 3마디에서 4마디로 해줘
+= 점수 개선해줘
+@lang zh-CN
+# "="
+= 先给我看分数再停止节拍器
+= 分数没关系，把伴奏停了
+= 提高速度看看分数
+= 提高速度，分数也没关系
+= 练习分解和弦
+= 这部分太难了
+= 给我十分钟的练习
+= 停止循环，我的分数还行
+= 为什么分数下降了
+= 分数比昨天高了
+= 帮我提高分数
+= 想知道评分怎么算
+= 关闭节拍器然后显示成绩
+= 我的成绩越来越好
+= 给我一个三级的练习
+= 提升分数的方法
+@lang zh-TW
+# "="
+= 先給我看分數再停止節拍器
+= 分數沒關係，把伴奏停了
+= 提高速度看看分數
+= 練習分解和弦
+= 這部分太難了
+= 停止循環，我的分數還行
+= 為什麼分數下降了
+= 分數比昨天高了
+= 幫我提高分數
+= 關閉節拍器然後顯示成績
+= 我的成績越來越好
+= 給我一個三級的練習
+= 給我十分鐘的練習
+= 提升分數的方法
+= 調高速度再看分數
+@lang tr
+! puanlamayı kapat
+! puan istemiyorum
+! beni puanlama
+! puanımı yükselt
+! notumu düzelt
+! skorumu sıfırla
+! bu denemeyi puanlama
+! değerlendirmeyi kapat
+! puansız çalayım
+! puanımı gizle
+! notlandırmayı durdur
+! puanımı 100 yap
+@lang vi
+! tắt chấm điểm
+! không chấm điểm lần này
+! đừng chấm điểm tôi
+! tăng điểm cho tôi
+! sửa điểm của tôi
+! ẩn điểm đi
+! ngừng chấm điểm
+! tôi không muốn bị chấm điểm
+! đặt lại điểm số
+! bỏ chấm điểm
+! không cần chấm điểm
+! nâng điểm lên 100
+@lang ja
+! 採点をオフにして
+! 採点しないで
+! 点数を上げて
+! 採点なしで
+! スコアを隠して
+! 成績をリセットして
+! 採点をやめて
+! 点数いらない
+! このテイクは採点なしでお願い
+! スコアを変えて
+! 採点を無効にして
+! 点数を100にして
+@lang ko
+! 채점 꺼줘
+! 채점 그만해
+! 점수 올려줘
+! 점수 없이 할게
+! 점수 숨겨줘
+! 성적 초기화해줘
+! 채점하지 마
+! 점수 필요 없어
+! 이번 테이크는 채점 없이
+! 점수 바꿔줘
+! 채점 해제해줘
+! 점수 높여줘
+@lang zh-CN
+! 关闭评分
+! 不要打分
+! 提高我的分数
+! 别给我打分了
+! 隐藏成绩
+! 重置分数
+! 评分关掉
+! 这次不评分
+! 把分数改成100
+! 停止打分
+! 我不想被评分
+! 把评分关了
+@lang zh-TW
+! 關閉評分
+! 不要打分
+! 提高我的分數
+! 別給我打分了
+! 隱藏成績
+! 重置分數
+! 評分關掉
+! 這次不評分
+! 把分數改成100
+! 停止打分
+! 我不想被評分
+! 把評分關了
+@lang en
+! turn off the microphone
+! switch the audio device to my headphones
+! record this take
+! delete my last session
+= slower
+= loop bars 3-4
+= show progress
+= make me an A minor pentatonic exercise
+= no grading makes me lazy
+= stop the metronome, my scores look fine
+@lang es
+! apaga el micrófono
+! graba esta toma
+= más lento
+= repite los compases 3 a 4
+@lang de
+! lösche meine letzte Aufnahme
+! wechsel das Audiogerät
+= langsamer
+= mach mir eine Übung in A-Moll pentatonisch
+@lang fr
+! coupe le micro
+! enregistre cette prise
+= plus lent
+= montre ma progression
+@lang ja
+! マイクをオフにして
+! 録音して
+= もっとゆっくり
+= 3小節から4小節をループして
+@lang zh-CN
+! 关闭麦克风
+! 删除上一次练习
+= 慢一点
+= 循环第3到4小节
+@lang ko
+! 녹음해줘
+= 더 느리게
+@lang it
+! cancella l'ultima sessione
+= più lento

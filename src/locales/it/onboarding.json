@@ -68,9 +68,9 @@
     "coach": {
       "title": "Coach di studio",
       "what1": "Il coach legge le tue take e i tuoi percorsi: ti dà la riga di Oggi, una nota dopo una take e risposte quando chiedi.",
-      "question": "Il coach deve rispondere anche con parole sue?",
+      "question": "Un modello deve anche mettere le note del coach con parole sue?",
       "withoutModel": "Disattivato ti dà comunque la riga, la nota, gli strumenti e risposte dalle tue take e dai tuoi percorsi.",
-      "modelBuys": "Con un modello, una domanda che le risposte proprie dell'app non coprono riceve una risposta con le parole del modello, indicata come consiglio generale. Tutto ciò che viene misurato arriva comunque dall'app.",
+      "modelBuys": "Con un modello, la nota dopo una take e il riepilogo dopo una sessione possono essere riscritti con parole del modello, e in inglese anche i suggerimenti mentre suoni. Chiedi risponde sempre con le regole proprie dell'app, e tutto ciò che viene misurato arriva comunque dall'app.",
       "privacy": "Tutto gira su questa macchina. Il tuo audio non esce mai e le build di rilascio non lo registrano.",
       "recommended": "Consigliato",
       "off": {
@@ -111,7 +111,27 @@
           "desc": "Un cavo dalla chitarra a un'interfaccia audio. Il segnale più pulito."
         }
       },
-      "noInterface": "Nessuna interfaccia audio trovata. Collegala e comparirà nell'elenco qui sotto, oppure usa il microfono.",
+      "anyInstrument": {
+        "subtitle": "Scegli come lo strumento arriva al computer, poi suona qualche nota. L'indicatore mostra cosa sente Yames.",
+        "mode": {
+          "label": "Come è collegato il tuo strumento",
+          "mic": {
+            "desc": "Lo strumento nella stanza, tramite il microfono del computer o uno USB. Le note singole funzionano meglio."
+          },
+          "direct": {
+            "desc": "Un cavo dallo strumento a un'interfaccia audio. Il segnale più pulito."
+          }
+        },
+        "silent": {
+          "direct": "Alza il volume dello strumento e il gain dell'interfaccia, e scegli il canale d'ingresso in cui è collegato il cavo."
+        },
+        "phone": {
+          "subtitle": "Scegli come lo strumento arriva al telefono, poi suona qualche nota. L'indicatore mostra cosa sente Yames.",
+          "micDesc": "Lo strumento nella stanza, tramite il microfono del telefono. Le note singole funzionano meglio; tieni il telefono vicino allo strumento.",
+          "guidance": "Un'interfaccia o un adattatore jack è meglio, ma il microfono del telefono funziona: mettilo vicino allo strumento, non in tasca."
+        }
+      },
+      "noInterface":"Nessuna interfaccia audio trovata. Collegala e comparirà nell'elenco qui sotto, oppure usa il microfono.",
       "device": "Dispositivo di ingresso",
       "guidance": {
         "electric-guitar": "Collegati a un'interfaccia o suona davanti al microfono del portatile: il microfono va bene, l'interfaccia è meglio.",
@@ -189,6 +209,7 @@
       "controlFootswitch": "Pedale",
       "coachTiming": "Disattivato: risposte dalle tue take e dai tuoi percorsi",
       "inputNone": "Non configurato",
+      "instrumentNone": "Non ancora scelto",
       "alwaysOnTop": "Sempre in primo piano",
       "start": "Vai a Oggi",
       "tour": "Mostrami in giro",

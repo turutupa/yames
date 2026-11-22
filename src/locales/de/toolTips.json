@@ -126,7 +126,7 @@
           "encouragement": [
             "Eingerastet – bleib dabei.",
             "Die Serie läuft. Schön.",
-            "Du bist auf einem Lauf – bleib dort.",
+            "Du bist auf einem Lauf – mach so weiter.",
             "Ja. Ändere nichts.",
             "Du reitest es sauber. Bleib.",
             "Das ist der Pocket – halt ihn fest.",
@@ -136,11 +136,11 @@
           "neutral": [
             "Neue Session-Bestleistung – eingerastet.",
             "Bisher der sauberste Abschnitt. Halte ihn.",
-            "Bester Lauf heute bisher. Ändere nichts.",
+            "Längste Serie von Treffern in dieser Session. Ändere nichts.",
             "Längster sauberer Lauf der Session. Behalte ihn.",
-            "Beste Serie von heute. Bleib dort.",
-            "Bisher der straffste Abschnitt – halte dieses Gefühl.",
-            "Das beste Timing der Session genau hier.",
+            "Deine längste Serie in dieser Session. Mach weiter.",
+            "Bisher die längste Serie dieser Session. Halte dieses Gefühl.",
+            "Die längste Serie deiner Session, genau hier.",
             "Das ist dein Session-Höchstwert. Bleib dabei."
           ],
           "correction": [
@@ -158,53 +158,53 @@
           "encouragement": [
             "{bpmLow} BPM – jetzt gehört es dir.",
             "Eingerastet bei {bpmLow} BPM. Schön.",
-            "Dieses Tempo sauber gehalten – neue Obergrenze.",
-            "{bpmLow} BPM fühlt sich jetzt leicht an. Das ist Fortschritt.",
+            "Dieses Tempo eine Minute lang sauber gehalten.",
+            "{bpmLow} BPM, eine Minute lang sauber.",
             "Dir gehören {bpmLow} BPM. Verlier es nicht.",
-            "Stabil bei {bpmLow}. Das ist der neue Boden.",
+            "Eine Minute lang stabil bei {bpmLow}.",
             "Sauber bei {bpmLow} BPM – halte es warm.",
-            "{bpmLow} BPM – solide. Bleib noch ein Weilchen hier."
+            "{bpmLow} BPM – solide. Bleib noch ein Weilchen bei diesem Tempo."
           ],
           "neutral": [
             "Eine Minute lang sauber gespielt bei {bpmLow}–{bpmHigh} BPM.",
             "Band {bpmLow}–{bpmHigh} BPM: eingerastet.",
-            "Neues BPM-Band gesichert: {bpmLow}–{bpmHigh}.",
+            "BPM-Band sauber gehalten: {bpmLow}–{bpmHigh}.",
             "Eine volle Minute sauber bei {bpmLow}–{bpmHigh} BPM.",
-            "{bpmLow}–{bpmHigh} BPM stabil gehalten. Das ist die neue Basis.",
+            "{bpmLow}–{bpmHigh} BPM eine Minute lang stabil gehalten.",
             "Über eine lange Strecke bei {bpmLow}–{bpmHigh} BPM eingerastet.",
             "Das Band {bpmLow}–{bpmHigh} sauber gehalten – das ist ein echter Gewinn.",
             "Pocket gehalten bei {bpmLow}–{bpmHigh} BPM. Verlier ihn jetzt nicht."
           ],
           "correction": [
-            "{bpmLow}–{bpmHigh} ist stabil. Bleib hier, dann schieb ein Stück weiter.",
+            "{bpmLow}–{bpmHigh} ist stabil. Bleib bei diesem Tempo, dann schieb ein Stück weiter.",
             "{bpmLow}–{bpmHigh} sauber gehalten. Bereit zum Klettern, wenn du es bist.",
             "{bpmLow}–{bpmHigh} fühlt sich wie deins an. Fang die nächste Session hier an.",
             "{bpmLow}–{bpmHigh} BPM sind eingerastet. Noch nicht schneller werden.",
             "Du kannst von {bpmLow}–{bpmHigh} aus klettern, aber verdien es dir – erst noch zwei saubere Minuten.",
-            "{bpmLow}–{bpmHigh} BPM ist der neue Boden. Fall nicht wieder darunter zurück.",
+            "{bpmLow}–{bpmHigh} BPM eine Minute gehalten. Bleib bei diesem Tempo, bevor du steigerst.",
             "Stabil bei {bpmLow}–{bpmHigh}. Geh erst hoch, wenn es langweilig wird.",
             "{bpmLow}–{bpmHigh} BPM gehören dir. Bau hier ein paar Minuten auf, bevor du kletterst."
           ]
         },
         "check_in": {
           "encouragement": [
-            "Du steckst tief drin. Willst du als Nächstes auf etwas Bestimmtes achten?",
-            "Über fünf Minuten eingerastet. Soll ich etwas Bestimmtes ansagen?",
+            "Über fünf Minuten drin. Willst du als Nächstes auf etwas Bestimmtes achten?",
+            "Über fünf Minuten drin. Mach weiter oder ändere das Tempo, wenn du willst.",
             "Lange Strecke – pausiere, wenn du willst, ich bin da.",
-            "Ein solider Lauf. Soll ich auf etwas Bestimmtes hören?",
+            "Schon eine Weile dabei. Mach weiter oder wähl ein neues Tempo.",
             "Du bist schon eine Weile dabei. Eine kurze Pause ist okay, wenn du magst.",
-            "Bisher ruhig. Sag mir, woran du arbeitest, und ich achte darauf.",
-            "Noch nichts anzusagen. Worauf soll ich hören?",
-            "Stabiler Pocket. Mach weiter oder wechsle den Gang, wenn du bereit bist."
+            "Schon eine Weile dabei. Mach weiter, wie es für dich passt.",
+            "Schon eine Weile dabei. Woran arbeitest du als Nächstes?",
+            "Mach weiter oder wechsle den Fokus, wenn du bereit bist."
           ],
           "neutral": [
-            "Fünf Minuten drin, nichts zu melden. Solider Pocket. Weitermachen oder den Fokus wechseln?",
+            "Über fünf Minuten drin. Weitermachen oder den Fokus wechseln?",
             "Ruhige Strecke. Sag mir, woran du arbeitest.",
             "Von mir kam eine Weile nichts. Wozu willst du Feedback?",
-            "Fünf Minuten tief drin. Keine Probleme anzusagen – mach weiter.",
-            "Gleichmäßige Session. Willst du einen anderen Blickwinkel oder den Kurs halten?",
+            "Fünf Minuten tief drin. Mach weiter oder mach eine kurze Pause.",
+            "Du spielst schon eine Weile. Etwas anderes ausprobieren oder den Kurs halten?",
             "Seit über fünf Minuten dabei. Was kommt als Nächstes?",
-            "Du warst im Pocket. Zieh Bilanz und wähl den nächsten Fokus.",
+            "Schon eine Weile dabei. Zieh Bilanz und wähl den nächsten Fokus.",
             "Bisher eine ruhige Session. Wähl ein Ziel, wenn du schärferes Feedback willst."
           ],
           "correction": [
@@ -237,7 +237,7 @@
         },
         "recovery": {
           "encouragement": [
-            "Schön gerettet – bleib hier.",
+            "Schön gerettet – halte es so.",
             "Du hast es zurückgeholt. Halte es.",
             "Erholt – behalte genau dieses Gefühl.",
             "Wieder da. Bleib eine Minute dabei.",
@@ -260,7 +260,7 @@
             "Die Erholung hält. Heb das Tempo noch nicht an.",
             "Zurück aus dem Tief. Bleib bei diesem Tempo, noch nicht steigern.",
             "Du hast es gerettet. Halte genau dieses BPM eine volle Minute.",
-            "Belohne die Erholung nicht mit einem Tempo-Sprung. Bleib hier.",
+            "Belohne die Erholung nicht mit einem Tempo-Sprung. Bleib bei diesem Tempo.",
             "Wieder auf Kurs. Widersteh dem Drang, schneller zu werden.",
             "Die Erholung ist frisch – lass sie zur Gewohnheit werden, bevor du schiebst.",
             "Bleib bei diesem BPM. Bau ein paar saubere Takte auf, bevor du etwas änderst.",
@@ -272,10 +272,10 @@
             "Wieder da.",
             "Schön gerettet – halte es.",
             "Zurück und sauber.",
-            "Zurückgeholt. Bleib hier."
+            "Zurückgeholt. Halte es so."
           ],
           "neutral": [
-            "Die Genauigkeit ist wieder da. Behalte dieses Gefühl.",
+            "Drei saubere Beats in Folge. Behalte dieses Gefühl.",
             "Nach dem Einbruch wieder sauber.",
             "Erholung bestätigt. Bleib stabil."
           ],
@@ -306,7 +306,7 @@
             "Das Tempo ist in die Zone {bpmLow}-{bpmHigh} gestiegen."
           ],
           "correction": [
-            "Bei {bpmLow} BPM – bleib hier, bis es sauber ist, geh noch nicht höher.",
+            "Bei {bpmLow} BPM – bleib bei diesem Tempo, bis es sauber ist, geh noch nicht höher.",
             "Meilenstein {bpmLow} BPM. Stabilisiere, bevor du schiebst.",
             "Neues Band: {bpmLow}-{bpmHigh}. Stell sicher, dass es hält, bevor du kletterst.",
             "{bpmLow} BPM ist brandneu – werde nicht schneller, bis es langweilig wird.",
@@ -318,34 +318,34 @@
         },
         "low_confidence": {
           "encouragement": [
-            "Das Signal ist bei mir etwas trüb – spiel weiter, ich komme nach.",
-            "Das Audio ist hier schwerer zu lesen, aber du klingst gut.",
-            "Ich habe etwas Mühe, dich zu lesen – mach weiter.",
-            "Von hier aus schwer sauber zu hören – lass dich davon nicht ablenken.",
-            "Das Mikro fängt Rauschen ein, aber du spielst gut.",
-            "Ich nehme etwas Dunst im Signal wahr – mach weiter, ich höre zu.",
-            "Mein Eindruck vom Audio ist unscharf. Du klingst aber auf dem Beat.",
-            "Meine Einschätzung ist gerade ungenauer als sonst. Spiel weiter."
+            "Bisher haben nur wenige deiner Noten zum Klick gepasst. Spiel weiter.",
+            "Meine Timing-Messung pendelt sich noch ein. Mach weiter.",
+            "Bisher habe ich nur wenige Noten erfasst, daher ist meine Einschätzung grob. Mach weiter.",
+            "Bisher wenige Noten zugeordnet. Lass dich davon nicht ablenken.",
+            "Bisher haben nicht viele Noten zum Klick gepasst. Spiel weiter.",
+            "Ich lerne noch deinen Timing-Versatz. Mach weiter.",
+            "Meine Einschätzung bleibt grob, bis mehr Noten passen. Spiel weiter.",
+            "Meine Einschätzung ist vorerst grob. Spiel weiter."
           ],
           "neutral": [
-            "Die Erkennungssicherheit ist seit 30 s niedriger – die Messwerte können unruhiger sein als sonst.",
-            "Niedrigere Einsatz-Sicherheit – das Feedback kann in diesem Abschnitt ungenau sein.",
-            "Das Audiosignal ist weniger klar; die Kennzahlen sind etwas weniger verlässlich.",
-            "Die Lesequalität ist etwas gesunken. Die Zahlen können stärker schwanken als sonst.",
-            "Der Mikrofoneingang ist schwerer auszuwerten – die Genauigkeitsanzeige kann driften.",
-            "Hintergrundgeräusche kommen durch; das Feedback kann etwas nachhinken.",
-            "Geringere Signalklarheit in der letzten halben Minute.",
-            "Das Audio ist schwerer zu lesen – nimm die Kennzahlen mit etwas Vorsicht."
+            "Bisher haben nicht viele Noten zum Klick gepasst. Nimm die Messwerte locker.",
+            "Bisher nur wenige Noten zugeordnet. Das Feedback kann vorerst ungenau sein.",
+            "Meine Timing-Messung pendelt sich noch ein. Die Zahlen sind vorerst weniger verlässlich.",
+            "Bisher wenige Noten zugeordnet. Die Zahlen können stärker schwanken als sonst.",
+            "Bisher habe ich nur wenige Noten zugeordnet. Die Genauigkeitsanzeige kann vorerst driften.",
+            "Ich lerne noch deinen Timing-Versatz. Das Feedback kann vorerst grob sein.",
+            "Bisher wenige Noten zugeordnet. Meine Einschätzung ist grob.",
+            "Meine Einschätzung pendelt sich noch ein. Nimm die Kennzahlen mit etwas Vorsicht."
           ],
           "correction": [
-            "Dein Signal ist schwer zu lesen – prüf deinen Eingangspegel oder die Mikrofonposition.",
-            "Das Signal ist schwer zu lesen. Erhöh die Eingangsverstärkung oder geh näher ans Mikro.",
-            "Die Notenerkennung ist unsicher – vielleicht ist der Raum zu laut.",
-            "Mein Eindruck von dir ist unzuverlässig. Geh näher ans Mikro, wenn du kannst.",
-            "Der Eingangspegel ist vielleicht zu niedrig. Prüf die Anzeige, bevor du weitermachst.",
-            "Schläge und Rauschen sind schwer zu unterscheiden. Schalte alles im Raum stumm und versuch es noch einmal.",
-            "Das Signal setzt aus. Kabel oder USB-Mikro – prüf die Verbindung.",
-            "Die Audioqualität ist so schlecht, dass die Bewertung danebenliegen kann. Bring zuerst den Eingang in Ordnung."
+            "Bisher haben nur wenige Noten zum Klick gepasst. Wenn das so bleibt, prüf den Eingangspegel.",
+            "Bisher sind nicht viele Noten angekommen. Wenn die Eingangsanzeige sich kaum bewegt, erhöh den Pegel.",
+            "Meine Timing-Messung ist noch grob. Spiel weiter, damit sie sich einpendeln kann.",
+            "Meine Einschätzung ist bisher unzuverlässig. Spiel weiter und prüf den Eingangspegel, falls es so bleibt.",
+            "Wenige Noten zugeordnet. Prüf, ob sich die Eingangsanzeige bewegt, wenn du spielst.",
+            "Bisher haben nur wenige Noten gepasst. Nimm die Zahlen vorerst locker.",
+            "Nicht viele Noten haben zum Klick gepasst. Wenn das so bleibt, prüf den Eingangspegel.",
+            "Wenige Noten zugeordnet, daher kann die Bewertung danebenliegen. Nimm sie vorerst locker."
           ]
         },
         "boundary_signal_a": {
@@ -393,7 +393,7 @@
             "Steigerung abgeschlossen – {startBpm} bis {endBpm}. Du hast es geschafft.",
             "Ziel erreicht: {endBpm} BPM. Du bist von {startBpm} hochgeklettert.",
             "Steigerung beendet. {startBpm} → {endBpm} BPM abgeschlossen.",
-            "Du hast es bis {endBpm} BPM gehalten. Steigerung von {startBpm} abgeschlossen."
+            "Du hast {endBpm} BPM erreicht. Steigerung von {startBpm} abgeschlossen."
           ]
         },
         "pace_coaching": {
@@ -582,8 +582,8 @@
         },
         "rushing_trend": {
           "neutral": [
-            "Die Sticks kommen vor dem Klick an. Lass die Hi-Hat auf ihn warten.",
-            "Du bist vor dem Beat – setz die Kick auf den Klick, nicht knapp davor.",
+            "Die Schläge kommen vor dem Klick an. Lass sie auf ihn warten.",
+            "Du bist vor dem Beat. Setz jeden Schlag auf den Klick, nicht knapp davor.",
             "Der Puls zieht an. Spiel den Backbeat einen Hauch später, als es sich richtig anfühlt."
           ],
           "correction": [
@@ -592,33 +592,33 @@
             "Du treibst den Klick. Lass ihn den Groove führen.",
             "Die Schläge schieben nach vorn. Lass den Klick das Tempo setzen.",
             "Der Groove rast. Geh sanft zurück und lass ihn atmen.",
-            "Nimm ein paar BPM raus. Bring Kick und Snare AUF den Klick, bevor du wieder schneller wirst.",
-            "Die Sticks führen. Halte sie zurück – lass das Metronom zuerst ankommen.",
+            "Nimm ein paar BPM raus. Bring den Groove AUF den Klick, bevor du wieder schneller wirst.",
+            "Die Schläge kommen zu früh. Spiel sie etwas später und lass das Metronom zuerst ankommen.",
             "Pausiere das Kit. Spiel einen Takt lang nur die Kick mit dem Klick, dann nimm den Rest dazu."
           ]
         },
         "dragging_trend": {
           "neutral": [
-            "Du sitzt hinter dem Klick. Bring die Kick nach vorn, um ihn zu treffen.",
-            "Der Groove hängt nach hinten – heb die Hi-Hat zurück auf den Beat.",
-            "Du bist etwas hinterher. Spiel die Snare dort, wo du sie vermutest, nicht danach."
+            "Du bist hinter dem Klick. Bring jeden Schlag früher, um ihn zu treffen.",
+            "Der Groove kommt spät. Bring ihn zurück auf den Beat.",
+            "Du bist etwas hinterher. Spiel jeden Schlag dort, wo du den Beat vermutest, nicht danach."
           ],
           "correction": [
             "Du landest hinter dem Klick. Spiel den nächsten Beat etwas früher an.",
             "Du schleppst. Führe Beat 2 und 4 ein Stück an, warte nicht auf den Klick.",
-            "Schieb die Hi-Hat nach vorn; die Kick soll AUF dem Klick sitzen, nicht danach.",
-            "Der Stick-Anschlag ist schwer. Hol früher aus – triff den Klick obenauf.",
+            "Zieh den Groove vor; jeder Schlag soll AUF dem Klick liegen, nicht danach.",
+            "Du bist spät dran. Komm früher und triff den Klick obenauf.",
             "Du kommst spät zum Klick. Schieb Beat 2 und 4 nach vorn.",
             "Du bist hinter dem Klick. Komm früher rein und spiel mit mehr Schwung.",
             "Senk das Tempo und spiel mit mehr Leichtigkeit. Das Schleppen verschwindet, sobald es sich leicht anfühlt.",
-            "Die Sticks landen spät. Stell dir vor, der Klick kommt ein Haar früher, als er es tut."
+            "Die Schläge kommen spät. Stell dir vor, der Klick käme einen Hauch früher, als er tatsächlich kommt."
           ]
         },
         "personal_best_streak": {
           "encouragement": [
             "Groove eingerastet.",
             "Pocket. Bleib.",
-            "Die Serie läuft – bleib dort.",
+            "Die Serie läuft – mach so weiter.",
             "Das Kit sitzt. Behalte es.",
             "Ja. Ändere nichts.",
             "Das ist der Groove. Bleib dabei.",
@@ -630,23 +630,23 @@
           "encouragement": [
             "Band {bpmLow}–{bpmHigh} BPM gehalten – der Groove sitzt auf dem Klick.",
             "Pocket hält bei {bpmLow}–{bpmHigh} BPM.",
-            "Gehalten bei {bpmLow}–{bpmHigh} BPM – das ist der neue Boden.",
+            "Gehalten bei {bpmLow}–{bpmHigh} BPM, eine Minute lang.",
             "{bpmLow}–{bpmHigh} BPM sauber gehalten. Der Groove sitzt.",
             "Der Groove sitzt bei {bpmLow}–{bpmHigh} BPM. Verlier ihn nicht.",
-            "{bpmLow}–{bpmHigh} BPM gehören dir. Bleib hier.",
-            "Das Kit benimmt sich bei {bpmLow}–{bpmHigh} BPM. Neue Basis.",
+            "{bpmLow}–{bpmHigh} BPM gehören dir. Bleib bei diesem Tempo.",
+            "Eine volle Minute auf dem Klick bei {bpmLow}–{bpmHigh} BPM.",
             "Pocket eine volle Minute lang gehalten bei {bpmLow}–{bpmHigh} BPM."
           ]
         },
         "recovery": {
           "encouragement": [
-            "Der Groove ist zurück. Bleib hier.",
+            "Der Groove ist zurück. Halte es so.",
             "Der Lock auf den Klick ist wieder da. Halte ihn.",
             "Der Groove ist wieder auf dem Klick. Behalte es.",
             "Du hast den Groove zurückgeholt. Ändere nichts.",
             "Pocket wiedergefunden. Bleib dabei.",
             "Wieder auf dem Klick. Halte.",
-            "Wieder im Groove. Bleib dort.",
+            "Wieder im Groove. Halte es so.",
             "Den Ausrutscher abgefangen, bevor er davonlief. Schön."
           ]
         },
@@ -654,12 +654,12 @@
           "encouragement": [
             "Zurück im Pocket.",
             "Der Groove ist zurück. Halte ihn.",
-            "Auf den Klick eingerastet – bleib dort."
+            "Auf den Klick eingerastet – halte es so."
           ]
         },
         "tempo_milestone": {
           "encouragement": [
-            "Bei {bpmLow} BPM – bleib hier, bis die Kick automatisch läuft. Geh noch nicht höher.",
+            "Bei {bpmLow} BPM – bleib bei diesem Tempo, bis die Kick automatisch läuft. Geh noch nicht höher.",
             "Meilenstein {bpmLow} BPM. Achte darauf, dass es sauber ist, bevor du schiebst.",
             "Neues Band: {bpmLow}-{bpmHigh}. Spiel einen Schlag pro Beat zum Klick, bevor du kletterst.",
             "{bpmLow} BPM ist frisch. Rast die Kick auf jeden Klick ein, bevor du Fills dazunimmst.",
@@ -672,18 +672,18 @@
         "check_in": {
           "neutral": [
             "Lange Strecke am Kit – arbeitest du an etwas Bestimmtem?",
-            "Über fünf Minuten drin. Soll ich auf etwas Bestimmtes achten?",
-            "Du warst tief im Pocket. Sag mir, was du als Nächstes willst.",
-            "Ein solider Lauf am Kit. Willst du schärferes Feedback zu etwas?",
-            "Du bist schon eine Weile dabei. Soll ich auf etwas Bestimmtes hören?",
-            "Der Pocket war stabil. Was ist ab hier der Fokus?",
-            "Langer Groove – wähl ein Ziel, dann achte ich verstärkt darauf.",
-            "Über fünf Minuten. Sag mir, wozu du den nächsten Hinweis willst."
+            "Über fünf Minuten drin. Woran arbeitest du als Nächstes?",
+            "Schon eine Weile am Kit. Was willst du als Nächstes?",
+            "Lange am Kit. Willst du zu etwas Feedback?",
+            "Schon eine Weile dabei. Tempo ändern oder weitermachen?",
+            "Über fünf Minuten drin. Was ist ab hier der Fokus?",
+            "Langer Groove. Behalte ihn oder probier ein anderes Tempo.",
+            "Über fünf Minuten. Mach weiter oder mach eine kurze Pause."
           ]
         },
         "ramp_complete": {
           "neutral": [
-            "Steigerung abgeschlossen – {startBpm} bis {endBpm} am Kit. Solider Aufstieg.",
+            "Steigerung abgeschlossen: {startBpm} bis {endBpm} am Kit.",
             "{endBpm} BPM erreicht. Die Steigerung ab {startBpm} ist abgeschlossen.",
             "Steigerung beendet. {startBpm} → {endBpm} BPM.",
             "Ziel erreicht: {endBpm} BPM. Du hast es am Kit ab {startBpm} vorangetrieben."
@@ -727,7 +727,7 @@
         "grid_discontinuity": {
           "neutral": [
             "Dein Kit ist vom Klick weggewandert. Steig auf dem Downbeat wieder ein und rast ein.",
-            "Die Raster-Verfolgung ist abgefallen – brich den Fill ab, finde den Puls, steig sauber wieder ein.",
+            "Die Rasterverfolgung ist ausgefallen. Finde den Puls und steig dann sauber wieder ein.",
             "Das Tempo ist vom Klick weggedriftet. Setz dein Kick-Pattern zurück und rast neu ein.",
             "Da bist du aus dem Raster gefallen. Mach eine Pause, dann steig mit der Hi-Hat auf dem Beat wieder ein."
           ]
@@ -766,9 +766,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Das Kit verschwimmt bei mir – ich lese es weniger klar als sonst.",
-            "Die Becken laufen in alles hinein. Mein Eindruck der letzten halben Minute ist grob.",
-            "Einzelne Schläge sind gerade schwer aus dem Kit herauszuhören. Nimm die Zahlen locker."
+            "Bisher haben nur wenige Schläge zum Klick gepasst. Meine Einschätzung ist grob.",
+            "Nicht viele Schläge zugeordnet. Nimm die Zahlen vorerst locker.",
+            "Meine Timing-Messung am Kit pendelt sich noch ein. Nimm die Zahlen locker."
           ]
         },
         "boundary_signal_a": {
@@ -861,7 +861,7 @@
             "Nimm das Tempo etwas zurück und spiel mit mehr Schwung. Das Schleppen verschwindet, wenn es leicht wirkt.",
             "Stell dir den Klick einen Hauch früher vor, als er ist, und triff den.",
             "Stopp, zähl einen Takt, dann steig mit leichtem Druck nach vorn ein.",
-            "Das Plektrum bleibt hängen – nimm den Druck raus und lass es fließen."
+            "Du bist spät dran. Setz jede Note einen Hauch früher ein."
           ]
         },
         "personal_best_streak": {
@@ -871,7 +871,7 @@
             "Die Serie hält – ändere nichts.",
             "Das Riff sitzt im Pocket. Halte das.",
             "Genau dieses Gefühl – behalte es.",
-            "Der Plektrumanschlag ist gleichmäßig. Ja.",
+            "Jeder Beat kommt an. Ja.",
             "Straff und sauber. Noch nicht schneller werden.",
             "Lange saubere Strecke. Weiter so."
           ]
@@ -880,11 +880,11 @@
           "encouragement": [
             "Das Band {bpmLow}–{bpmHigh} BPM gehalten – auf den Klick eingerastet.",
             "Das Pocket hält bei {bpmLow}–{bpmHigh} BPM auf dem Riff.",
-            "Gehalten bei {bpmLow}–{bpmHigh} BPM – neuer Boden für diesen Riff.",
-            "{bpmLow}–{bpmHigh} BPM sauber gehalten. Der Plektrumanschlag hat sich gesetzt.",
-            "Sitzt bei {bpmLow}–{bpmHigh} BPM. Neue Basis für diesen Part.",
+            "Gehalten bei {bpmLow}–{bpmHigh} BPM, eine Minute lang.",
+            "{bpmLow}–{bpmHigh} BPM eine Minute lang sauber gehalten.",
+            "Eingerastet bei {bpmLow}–{bpmHigh} BPM, eine Minute lang.",
             "{bpmLow}–{bpmHigh} BPM gehören dir. Fall nicht wieder darunter.",
-            "Der Wechselschlag ist stabil bei {bpmLow}–{bpmHigh} BPM.",
+            "Stabil auf dem Klick bei {bpmLow}–{bpmHigh} BPM.",
             "Anschlag im Groove bei {bpmLow}–{bpmHigh} BPM, eine volle Minute lang."
           ]
         },
@@ -902,7 +902,7 @@
         },
         "recovery_confirmed": {
           "encouragement": [
-            "Wieder sauber – bleib dort.",
+            "Wieder sauber – halte es so.",
             "Der Anschlag ist zurück. Halte ihn.",
             "Zurück auf dem Klick. Behalte ihn."
           ]
@@ -910,7 +910,7 @@
         "tempo_milestone": {
           "encouragement": [
             "Bei {bpmLow} BPM – achte darauf, dass die Aufschläge so laut sind wie die Abschläge, bevor du weiter hochgehst.",
-            "Meilenstein {bpmLow} BPM. Bleib hier, bis der Plektrumanschlag gleichmäßig ist.",
+            "Meilenstein {bpmLow} BPM. Bleib bei diesem Tempo, bis es sauber ist.",
             "Neues Band: {bpmLow}-{bpmHigh}. Schlag Abwärts-Aufwärts auf einer leeren Saite, bevor du steigst.",
             "{bpmLow} BPM ist neu. Bleib bei diesem Tempo und lass es sich setzen.",
             "Bleib bei {bpmLow} BPM. Der nächste Sprung kommt nach einer sauberen Minute.",
@@ -922,21 +922,21 @@
         "check_in": {
           "neutral": [
             "Lange Zeit mit der Gitarre – Riff, Akkorde, etwas Bestimmtes?",
-            "Über fünf Minuten drin. Soll ich den Anschlag, den Rhythmus oder beides benennen?",
-            "Du warst voll drin. Sag mir, wozu du Feedback willst.",
-            "Ein solider Lauf. Willst du genaueres Feedback zu einem bestimmten Abschnitt?",
-            "Du bist schon eine Weile dabei. Anschlag? Strumming? Sag mir, worauf ich hören soll.",
-            "Das Pocket war stabil. Wähl ein Ziel, wenn du genaueres Feedback willst.",
+            "Über fünf Minuten drin. Woran arbeitest du als Nächstes?",
+            "Schon eine Weile dabei. Woran willst du als Nächstes arbeiten?",
+            "Lange Strecke läuft. Weitermachen oder ein anderes Tempo probieren?",
+            "Schon eine Weile dabei. Mach weiter oder mach eine kurze Pause.",
+            "Über fünf Minuten drin. Mach weiter oder ändere das Tempo.",
             "Lange Zeit mit der Gitarre. Soll ich etwas markieren?",
-            "Du warst tief drin. Sag mir, worauf ich als Nächstes hören soll."
+            "Lange Strecke. Was kommt als Nächstes?"
           ]
         },
         "ramp_complete": {
           "neutral": [
-            "{endBpm} erreicht. Solide Steigerung ab {startBpm} – der Plektrumanschlag blieb gleichmäßig.",
+            "{endBpm} erreicht. Steigerung ab {startBpm} abgeschlossen.",
             "Steigerung geschafft – {startBpm} bis {endBpm}.",
             "Ziel erreicht: {endBpm} BPM. Du hast die ganze Steigerung ab {startBpm} durchgespielt.",
-            "{endBpm} BPM erreicht. Steigerung ab {startBpm} abgeschlossen – sauberer Anschlag."
+            "{endBpm} BPM erreicht. Die Steigerung ab {startBpm} ist geschafft."
           ]
         },
         "stamina": {
@@ -1016,9 +1016,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Dein Signal ist bei mir verrauscht – diesen Abschnitt lese ich weniger klar.",
-            "Gerade ist es schwer, gespielte Noten von Saitengeräuschen zu unterscheiden. Nimm die Zahlen mit Vorbehalt.",
-            "Das Eingangssignal ist seit einer halben Minute trüb. Meine Einschätzung ist weicher als sonst."
+            "Bisher haben nur wenige Noten zum Klick gepasst. Meine Einschätzung ist grob.",
+            "Nicht viele Noten zugeordnet. Nimm die Zahlen vorerst locker.",
+            "Meine Timing-Messung pendelt sich noch ein. Sie festigt sich, je mehr Noten passen."
           ]
         },
         "boundary_signal_a": {
@@ -1111,17 +1111,17 @@
             "Nimm das Tempo zurück und spiel mit mehr Schwung. Das Schleppen verschwindet, wenn es leicht wirkt.",
             "Stell dir den Klick einen Hauch früher vor, als er ist, und triff den.",
             "Stopp, zähl einen Takt, dann steig mit leichtem Druck nach vorn ein.",
-            "Der Schlag bleibt hängen – geh vom Druck weg und lass ihn fließen."
+            "Du bist spät dran. Setz jeden Strum einen Hauch früher ein."
           ]
         },
         "personal_best_streak": {
           "encouragement": [
             "Das Strumming sitzt – weiter so.",
             "Ein schöner Groove. Bleib dabei.",
-            "Die Serie hält – bleib dort.",
+            "Die Serie hält – mach so weiter.",
             "Der Schlag sitzt im Pocket. Halte das.",
             "Genau dieses Gefühl – behalte es.",
-            "Das Verhältnis von Ab- und Aufschlag stimmt. Ja.",
+            "Jeder Strum kommt an. Ja.",
             "Straff und gleichmäßig. Noch nicht schneller werden.",
             "Lange saubere Strecke. Weiter so."
           ]
@@ -1130,11 +1130,11 @@
           "encouragement": [
             "Das Band {bpmLow}–{bpmHigh} BPM gehalten – das Strumming sitzt.",
             "Das Strumming-Pocket hält bei {bpmLow}–{bpmHigh} BPM.",
-            "Gehalten bei {bpmLow}–{bpmHigh} BPM – neuer Boden für dieses Muster.",
+            "Gehalten bei {bpmLow}–{bpmHigh} BPM, eine Minute lang.",
             "{bpmLow}–{bpmHigh} BPM sauber gehalten. Der Schlag hat sich gesetzt.",
-            "Sitzt bei {bpmLow}–{bpmHigh} BPM. Neue Basis für dieses Muster.",
+            "Eingerastet bei {bpmLow}–{bpmHigh} BPM, eine Minute lang.",
             "{bpmLow}–{bpmHigh} BPM gehören dir. Fall nicht darunter.",
-            "Der Wechsel von Ab- und Aufschlag ist stabil bei {bpmLow}–{bpmHigh} BPM.",
+            "Stabil auf dem Klick bei {bpmLow}–{bpmHigh} BPM.",
             "Das Muster lief bei {bpmLow}–{bpmHigh} BPM eine volle Minute im Groove."
           ]
         },
@@ -1154,39 +1154,39 @@
           "encouragement": [
             "Wieder auf Kurs.",
             "Der Schlag ist wieder sauber. Halte ihn.",
-            "Zurückgeholt. Bleib dort."
+            "Zurückgeholt. Halte es so."
           ]
         },
         "tempo_milestone": {
           "encouragement": [
             "Bei {bpmLow} BPM – achte darauf, dass jeder Schlag gleich viel Gewicht hat, bevor du steigst.",
-            "Meilenstein {bpmLow} BPM. Bleib hier, bis das Verhältnis von Ab- und Aufschlag gleichmäßig ist.",
+            "Meilenstein {bpmLow} BPM. Bleib bei diesem Tempo, bis es sauber ist.",
             "Neues Band: {bpmLow}-{bpmHigh}. Probier das Muster zuerst auf einem Akkord, dann geh weiter.",
             "{bpmLow} BPM ist neu. Bleib bei diesem Tempo, bis sich der Schlag leicht anfühlt.",
             "Bleib bei {bpmLow} BPM. Der nächste Sprung kommt nach einer sauberen Minute.",
             "{bpmLow} BPM erreicht – baue jetzt ein paar saubere Takte auf, bevor es höher geht.",
             "{bpmLow}-{bpmHigh} BPM ist ganz neu. Halte es, bis es langweilig wird.",
-            "Verdiene dir {bpmLow} BPM, bevor du mehr willst. Bleib hier."
+            "Verdiene dir {bpmLow} BPM, bevor du mehr willst. Bleib bei diesem Tempo."
           ]
         },
         "check_in": {
           "neutral": [
-            "Lange Zeit an der Akustischen – Akkorde, Fingerpicking, etwas Bestimmtes?",
-            "Über fünf Minuten drin. Soll ich das Strumming oder die Akkordwechsel benennen?",
-            "Du warst voll drin. Sag mir, wozu du Feedback willst.",
-            "Ein solider Lauf. Willst du genaueres Feedback zu einem bestimmten Abschnitt?",
-            "Du bist schon eine Weile dabei. Strumming? Akkordwechsel? Sag mir, worauf ich hören soll.",
-            "Das Pocket war stabil. Wähl ein Ziel, wenn du genaueres Feedback willst.",
+            "Lange an der Akustischen. Arbeitest du an etwas Bestimmtem?",
+            "Über fünf Minuten drin. Woran arbeitest du als Nächstes?",
+            "Schon eine Weile dabei. Woran willst du als Nächstes arbeiten?",
+            "Lange Strecke läuft. Weitermachen oder ein anderes Tempo probieren?",
+            "Schon eine Weile dabei. Mach weiter oder mach eine kurze Pause.",
+            "Über fünf Minuten drin. Mach weiter oder ändere das Tempo.",
             "Lange Zeit mit der Akustischen. Soll ich etwas markieren?",
-            "Du warst tief drin. Sag mir, worauf ich als Nächstes hören soll."
+            "Lange Strecke. Was kommt als Nächstes?"
           ]
         },
         "ramp_complete": {
           "neutral": [
-            "Steigerung geschafft – {startBpm} bis {endBpm}. Das Strumming hat den Anstieg gehalten.",
+            "Steigerung geschafft: {startBpm} bis {endBpm}.",
             "{endBpm} BPM geschafft. Du hast die Steigerung ab {startBpm} durchgeschlagen.",
-            "Ziel erreicht: {endBpm} BPM. Steigerung ab {startBpm} abgeschlossen – das Muster blieb.",
-            "{endBpm} BPM erreicht. Gute Steigerung ab {startBpm} auf der Akustischen."
+            "Ziel erreicht: {endBpm} BPM. Steigerung ab {startBpm} abgeschlossen.",
+            "{endBpm} BPM erreicht. Steigerung ab {startBpm} auf der Akustischen abgeschlossen."
           ]
         },
         "stamina": {
@@ -1265,9 +1265,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Der Raum drängt sich in dein Signal – diesen Abschnitt lese ich weniger klar.",
-            "Gerade ist es schwer, Schläge von Raumgeräuschen zu unterscheiden. Nimm die Zahlen mit Vorbehalt.",
-            "Dein Klang kommt seit einer halben Minute trüb bei mir an. Meine Einschätzung ist weicher als sonst."
+            "Bisher haben nur wenige Schläge zum Klick gepasst. Meine Einschätzung ist grob.",
+            "Nicht viele Schläge zugeordnet. Nimm die Zahlen vorerst locker.",
+            "Meine Timing-Messung pendelt sich noch ein. Sie festigt sich, je mehr Schläge passen."
           ]
         },
         "boundary_signal_a": {
@@ -1367,22 +1367,22 @@
           "encouragement": [
             "Mit dem Klick verzahnt.",
             "Pocket. Bleib drin.",
-            "Die Serie läuft – bleib dort.",
+            "Die Serie läuft – mach so weiter.",
             "Ja. Ändere nichts.",
             "Die Linie sitzt im Pocket. Halte das.",
             "Bass und Klick sind jetzt eins. Behalte das.",
             "Straff. Bleib dabei.",
-            "Das ist der Groove – bleib dort."
+            "Das ist der Groove – halte ihn so."
           ]
         },
         "new_band_locked": {
           "encouragement": [
             "Das Band {bpmLow}–{bpmHigh} BPM gehalten. Die Linie ist mit dem Klick verzahnt.",
             "Das Pocket auf den Grundtönen hält bei {bpmLow}–{bpmHigh} BPM.",
-            "Gehalten bei {bpmLow}–{bpmHigh} BPM – neuer Boden für diesen Groove.",
+            "Gehalten bei {bpmLow}–{bpmHigh} BPM, eine Minute lang.",
             "{bpmLow}–{bpmHigh} BPM sauber gehalten. Die Linie hat sich gesetzt.",
             "Sitzt bei {bpmLow}–{bpmHigh} BPM. Fall nicht darunter.",
-            "{bpmLow}–{bpmHigh} BPM gehören dir. Neue Basis.",
+            "{bpmLow}–{bpmHigh} BPM eine Minute lang gehalten.",
             "Bass und Klick zusammen bei {bpmLow}–{bpmHigh} BPM. Solide.",
             "Das Pocket hielt bei {bpmLow}–{bpmHigh} BPM eine volle Minute lang."
           ]
@@ -1394,9 +1394,9 @@
             "Der Lock mit dem Klick ist wieder da. Behalte ihn.",
             "Wieder im Takt mit dem Klick. Ändere nichts.",
             "Du hast den Ausrutscher abgefangen. Bleib dabei.",
-            "Das Pocket ist zurück. Bleib dort.",
+            "Das Pocket ist zurück. Halte es so.",
             "Die Erholung ist sauber. Halte genau dieses Gefühl.",
-            "Heimgeholt. Bleib eine Minute dort."
+            "Heimgeholt. Halte es eine Minute so."
           ]
         },
         "recovery_confirmed": {
@@ -1411,7 +1411,7 @@
             "Bei {bpmLow} BPM – achte darauf, dass jede Note sauber klingt, bevor du steigst.",
             "Meilenstein {bpmLow} BPM. Rast die Grundtöne auf den Klick ein, bevor du weiter hochgehst.",
             "Neues Band: {bpmLow}-{bpmHigh}. Spiel es zuerst langsam durch, dann nimm die ausgefallenen Noten dazu.",
-            "{bpmLow} BPM ist neu. Bleib hier, bis jede Note voll klingt.",
+            "{bpmLow} BPM ist neu. Bleib bei diesem Tempo, bis jede Note voll klingt.",
             "Bleib bei {bpmLow} BPM. Der nächste Sprung kommt nach einer sauberen Minute.",
             "{bpmLow} BPM erreicht – baue jetzt ein paar saubere Takte auf, bevor es höher geht.",
             "{bpmLow}-{bpmHigh} BPM ist ganz neu. Halte es, bis es leicht wirkt.",
@@ -1422,20 +1422,20 @@
           "neutral": [
             "Lange Zeit am Bass – Linie, Groove, etwas Bestimmtes?",
             "Seit über fünf Minuten dabei. Willst du an etwas feilen?",
-            "Du warst tief im Pocket. Was kommt als Nächstes?",
-            "Ein solider Lauf. Willst du genaueres Feedback zu einem bestimmten Teil?",
-            "Du bist schon eine Weile dabei. Walking Line? Grundtöne? Sag mir, worauf ich hören soll.",
-            "Das Pocket war stabil. Wähl ein Ziel, wenn du genaueres Feedback willst.",
+            "Schon eine Weile am Bass. Was kommt als Nächstes?",
+            "Lange Strecke läuft. Weitermachen oder ein anderes Tempo probieren?",
+            "Schon eine Weile dabei. Mach weiter oder mach eine kurze Pause.",
+            "Über fünf Minuten drin. Mach weiter oder ändere das Tempo.",
             "Lange Zeit am Bass. Soll ich etwas markieren?",
-            "Du hast das Fundament gehalten. Sag mir, worauf ich als Nächstes hören soll."
+            "Lange Strecke. Was kommt als Nächstes?"
           ]
         },
         "ramp_complete": {
           "neutral": [
             "Steigerung geschafft: {startBpm} bis {endBpm}.",
             "{endBpm} BPM geschafft. Du hast die Steigerung ab {startBpm} durchgezupft.",
-            "Ziel erreicht: {endBpm} BPM. Steigerung ab {startBpm} abgeschlossen – der Groove blieb.",
-            "{endBpm} BPM erreicht. Solide Steigerung ab {startBpm} am Bass."
+            "Ziel erreicht: {endBpm} BPM. Steigerung ab {startBpm} abgeschlossen.",
+            "{endBpm} BPM erreicht. Steigerung ab {startBpm} am Bass abgeschlossen."
           ]
         },
         "stamina": {
@@ -1514,9 +1514,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Die Tiefen sind bei mir schwer zu lesen – bei diesem Abschnitt bin ich weniger sicher.",
-            "Dein Signal ist da unten matschig. Nimm die Zahlen der letzten halben Minute mit Vorbehalt.",
-            "Gerade ist es schwer, Anschläge aus den Tiefen herauszuhören. Meine Einschätzung ist weicher als sonst."
+            "Bisher haben nur wenige Noten zum Klick gepasst. Meine Einschätzung ist grob.",
+            "Nicht viele Noten zugeordnet. Nimm die Zahlen vorerst locker.",
+            "Meine Timing-Messung am Bass pendelt sich noch ein. Sie festigt sich, je mehr Noten passen."
           ]
         },
         "boundary_signal_a": {
@@ -1616,7 +1616,7 @@
           "encouragement": [
             "Auf den Klick eingerastet. Bleib.",
             "Synchron mit dem Klick.",
-            "Die Serie läuft – bleib dort.",
+            "Die Serie läuft – mach so weiter.",
             "Sauberer Lock auf den Klick. Halte.",
             "Ja. Ändere nichts.",
             "Genau auf dem Klick. Mach weiter.",
@@ -1628,9 +1628,9 @@
           "encouragement": [
             "Band {bpmLow}–{bpmHigh} BPM gehalten – auf den Klick eingerastet.",
             "Das Pocket hält bei {bpmLow}–{bpmHigh} BPM an den Tasten.",
-            "Gehalten bei {bpmLow}–{bpmHigh} BPM – neuer Boden für diese Stimmführung.",
+            "Gehalten bei {bpmLow}–{bpmHigh} BPM, eine Minute lang.",
             "{bpmLow}–{bpmHigh} BPM sauber gehalten. Das Stück sitzt.",
-            "Eingerastet bei {bpmLow}–{bpmHigh} BPM. Neue Basis für dieses Stück.",
+            "Eingerastet bei {bpmLow}–{bpmHigh} BPM, eine Minute lang.",
             "{bpmLow}–{bpmHigh} BPM gehören dir. Fall nicht darunter.",
             "Timing stabil bei {bpmLow}–{bpmHigh} BPM.",
             "Pocket eine volle Minute lang gehalten bei {bpmLow}–{bpmHigh} BPM."
@@ -1642,15 +1642,15 @@
             "Der Lock ist zurück. Ändere nichts.",
             "Erholt – bleib gleichmäßig.",
             "Du hast die Drift abgefangen. Bleib dabei.",
-            "Wieder synchron mit dem Klick. Bleib dort.",
+            "Wieder synchron mit dem Klick. Halte es so.",
             "Zurück aus dem Tief. Ändere nichts.",
             "Pocket wiedergefunden. Halte genau dieses Gefühl.",
-            "Nach Hause gebracht. Bleib eine Minute dort."
+            "Nach Hause gebracht. Halte es eine Minute so."
           ]
         },
         "recovery_confirmed": {
           "encouragement": [
-            "Der Anschlag ist wieder sauber.",
+            "Wieder sauber.",
             "Wieder auf dem Klick. Halte es.",
             "Zurück auf den Tasten. Bleib."
           ]
@@ -1671,12 +1671,12 @@
           "neutral": [
             "Lange Strecke an den Tasten – Stück, Übung, etwas Bestimmtes?",
             "Über fünf Minuten drin. Gibt es eine Stelle im Stück, zu der du Feedback willst?",
-            "Du warst voll drin. Sag mir, wozu du Feedback willst.",
-            "Ein solider Lauf. Willst du schärferes Feedback zu einer bestimmten Passage?",
-            "Du bist schon eine Weile dabei. Eine Passage? Ein Tempo? Sag mir, worauf ich hören soll.",
-            "Der Pocket war stabil. Wähl ein Ziel, wenn du genaueres Feedback willst.",
+            "Schon eine Weile dabei. Woran willst du als Nächstes arbeiten?",
+            "Lange Strecke läuft. Weitermachen oder ein anderes Tempo probieren?",
+            "Schon eine Weile dabei. Mach weiter oder mach eine kurze Pause.",
+            "Über fünf Minuten drin. Mach weiter oder ändere das Tempo.",
             "Lange Strecke an den Tasten. Soll ich etwas markieren?",
-            "Du steckst tief drin. Sag mir, worauf ich als Nächstes hören soll."
+            "Lange Strecke. Was kommt als Nächstes?"
           ]
         },
         "ramp_complete": {
@@ -1684,7 +1684,7 @@
             "Steigerung abgeschlossen – {startBpm} bis {endBpm} an den Tasten.",
             "{endBpm} BPM erreicht. Du hast die Steigerung ab {startBpm} durchgespielt.",
             "Ziel erreicht: {endBpm} BPM. Steigerung ab {startBpm} abgeschlossen.",
-            "{endBpm} BPM erreicht. Gute Steigerung ab {startBpm} an den Tasten."
+            "{endBpm} BPM erreicht. Steigerung ab {startBpm} an den Tasten abgeschlossen."
           ]
         },
         "stamina": {
@@ -1763,9 +1763,9 @@
         },
         "low_confidence": {
           "neutral": [
-            "Die Noten verschwimmen bei mir – diese Strecke lese ich weniger klar.",
-            "Das Pedal verschmiert die Anschläge. Nimm die Zahlen der letzten halben Minute locker.",
-            "Einzelne Anschläge sind gerade schwer aus den Akkorden herauszuhören. Mein Eindruck ist unschärfer als sonst."
+            "Bisher haben nur wenige Noten zum Klick gepasst. Meine Einschätzung ist grob.",
+            "Nicht viele Noten zugeordnet. Nimm die Zahlen vorerst locker.",
+            "Meine Timing-Messung an den Tasten pendelt sich noch ein. Sie festigt sich, je mehr Noten passen."
           ]
         },
         "boundary_signal_a": {

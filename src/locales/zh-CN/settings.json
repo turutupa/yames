@@ -147,6 +147,7 @@
       },
       "answersRuleMade": "教练根据你的每一遍和路线来回答。",
       "answersLangs": "用它自己的话回答的语言：{{langs}}。",
+      "answersAdvice": "教练根据你的每一遍和路线来回答。模型就绪时，它还会用英语给出一般建议，并标明。",
       "notebook": {
         "leftOutTitle": "你排除的条目",
         "empty": "没有排除的条目。",
@@ -601,6 +602,7 @@
     "subtitleMobile": "路线和练习课目前是为吉他编写的。选择你弹的那一把。",
     "skip": "跳过——之后再选",
     "otherInstruments": "弹贝斯、架子鼓或钢琴？请在设置中选择：节拍器、练习和即兴伴奏适用于任何乐器。",
-    "keepCurrent": "当前乐器：{{instrument}}。选择一把吉他即可切换，继续则保留。"
+    "keepCurrent": "当前乐器：{{instrument}}。选择一把吉他即可切换，继续则保留。",
+    "unreadable": "这次无法读取你的乐器，所以设置向导保持原样；点按一把吉他即可保存。"
   }
 }

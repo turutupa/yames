@@ -20,6 +20,7 @@ import { dayKey, reminderQuiet } from "../../coach/reminder";
 import { coachPressSettled, REMINDER_OFF, saveReminder, type ReminderChoice } from "../../coach/store";
 import { useReminderPractised, useStoredReminder } from "../../coach/useReminder";
 import { weekStartOf } from "../../session/totals";
+import { InstrumentAsk } from "../coach/InstrumentAsk";
 
 export function CoachReminderRow() {
   const { t, i18n } = useTranslation();
@@ -88,6 +89,13 @@ export function CoachReminderRow() {
           <span className="setting-hint" style={{ marginTop: 4 }} role="status" data-testid="coach-reminder-not-saved">
             {t("notebook.ui.notSaved")}
           </span>
+        )}
+        {/* inst1: while it is On, the reminder names the instrument, so a
+            player on the wizard's fallback is asked here too, once. */}
+        {reminder?.on && (
+          <div style={{ marginTop: 8 }}>
+            <InstrumentAsk testId="coach-reminder-instrument-ask" />
+          </div>
         )}
       </div>
       <div className="coach-reminder-controls">

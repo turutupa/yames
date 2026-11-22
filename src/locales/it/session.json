@@ -138,6 +138,8 @@
       "chosenUnbuilt": "{{count}} esercizio che hai aggiunto per oggi non si può più costruire, quindi resta fuori.",
       "chosenUnbuilt_many": "{{count}} esercizi che hai aggiunto per oggi non si possono più costruire, quindi restano fuori.",
       "chosenUnbuilt_other": "{{count}} esercizi che hai aggiunto per oggi non si possono più costruire, quindi restano fuori.",
+      "finisherShort": "{{jam}}, il finale di oggi, arriva a {{slot}} minuti: scegli {{slot}} per suonarlo.",
+      "finisherNoSlot": "{{jam}}, il finale di oggi, non è in questo piano: un finale prende alla fine il posto della band, mai quello di un ripasso, di una spinta di tempo o di un esercizio che hai aggiunto.",
       "reason": {
         "firstEver": "Il tuo primo. Stai preciso sul click; la velocità arriva dopo.",
         "newExercise": "Nuovo per te. Vai piano e tienilo pulito.",
@@ -313,7 +315,7 @@
       "stripLabel": "Le ultime note, sulla griglia",
       "countIn": "Conteggio d'entrata",
       "honest": "Ascolto le note e il loro tempo. La direzione del plettro non la sento, quella tienila d'occhio tu.",
-      "noInput": "Non sento ancora la tua chitarra. Per dare un voto serve un microfono o un ingresso diretto.",
+      "noInput": "Non ti sento ancora suonare. Per dare un voto serve un microfono o un ingresso diretto.",
       "checkSound": "Controlla il mio suono",
       "engineTrouble": "Il motore audio non ha accettato questo esercizio. Esci e ricomincia.",
       "hearing": "Ti sento",

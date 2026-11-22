@@ -1382,7 +1382,7 @@
     },
     "onboarding.skipped": {
       "store": "settings.json",
-      "read": false,
+      "read": true,
       "written": true
     },
     "onboarding.version": {
@@ -1731,6 +1731,11 @@
       "written": true
     },
     "myExercises.today": {
+      "store": "settings.json",
+      "read": true,
+      "written": true
+    },
+    "instrumentPicked": {
       "store": "settings.json",
       "read": true,
       "written": true

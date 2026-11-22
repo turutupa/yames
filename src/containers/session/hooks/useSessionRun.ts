@@ -48,6 +48,7 @@ import {
   storeSave,
 } from "../../../ipc";
 import { whenScheduleFree } from "../../../songs/scheduleHold";
+import { whenHearFree } from "../../../session/hearHold";
 import type { PathStateRow, PathTakeRow } from "../../../ipc";
 import { compileJam } from "../../../jam";
 import type { Jam, JamBand } from "../../../jam";
@@ -1160,6 +1161,8 @@ export function useSessionRun(input: SessionRunInput) {
         // one clock, and none of its notes in the schedule the scorer reads.
         const band = buildTakeBand(take.exercise, take.bars, take.bpm, latest.current.lineup ?? GUITAR_BAND);
         finisherLoaded.current = false;
+        // A "Hear it" preview let go as the Session opened: its clear lands first (hear1).
+        await whenHearFree();
         await loadSong(transport, band);
         loadedBand.current = band;
         await setSongMix(

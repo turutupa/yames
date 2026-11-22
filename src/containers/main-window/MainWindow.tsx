@@ -22,6 +22,12 @@ import { NO_BETA_PROMPT, useBetaPrompt } from "../../beta/useBetaPrompt";
 import { BetaUpdateNotice } from "../../beta/BetaUpdateNotice";
 import { getThemeById } from "../../themes";
 import { DEFAULT_INSTRUMENT } from "../../constants/instruments";
+import {
+  INSTRUMENT_PICKED_KEY,
+  instrumentPickedFrom,
+  publishInstrumentChoice,
+  registerInstrumentApplier,
+} from "../../instrumentChoice";
 import { useAndroidNative } from "./hooks/useAndroidNative";
 import { useInputRoute } from "../../mobile/inputRoute";
 import { useBackDismiss } from "../../mobile/backStack";
@@ -158,6 +164,8 @@ import { ToolsView } from "../session/ToolsView";
 import { useLastUsed } from "../session/tools/useLastUsed";
 import { LearningNeck } from "../session/NeckGate";
 import { useJamTakes } from "./hooks/useJamTakes";
+import { useExerciseHear } from "./hooks/useExerciseHear";
+import { ExerciseHearContext } from "../coach/exerciseHear";
 import { somethingOpen, useToolEscape } from "./hooks/useToolEscape";
 /* W32 — the camera comes to Jam. The hook and the preview are eager, like the
    take's machinery is, because they run while a jam is happening; the
@@ -331,24 +339,75 @@ export function MainWindow() {
   const [updateFeedback, setUpdateFeedback] = useState(false);
   const updateFeedbackTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [instrument, setInstrument] = useState<string>(DEFAULT_INSTRUMENT);
-  // Whether `instrument` reflects a real choice (stored or picked in the
-  // wizard) rather than the electric-guitar fallback. W1 uses it to decide
-  // whether to render a card as selected.
+  // Whether `instrument` reflects a real choice (a press: W1's Next, Settings,
+  // the "Guitar or bass?" question) rather than the electric-guitar fallback
+  // (inst1: the fallback is stored as `instrumentPicked: false` and read back
+  // as not chosen on every later launch). W1 uses it to decide whether to
+  // render a card as selected; the reminder names the instrument only then.
   const [instrumentChosen, setInstrumentChosen] = useState(false);
   const instrumentChosenRef = useRef(false);
+  // Some instrument is stored or was applied this run, chosen or not: the
+  // wizard's fallback is applied only when none is.
+  const instrumentKnownRef = useRef(false);
+  // The mount read finished (it may have found nothing). Until it has, or when
+  // it failed, the wizard writes no fallback over what may be stored (inst1b, L3).
+  const instrumentStoreReadRef = useRef(false);
+  // The read failed: W1 says so, and only a press on a card saves (inst1c, M-1).
+  const [instrumentUnread, setInstrumentUnread] = useState(false);
+  const [instrumentRead, setInstrumentRead] = useState(false);
   // First-launch onboarding (ONBOARDING_PLAN §3). The hook owns first-run
   // detection and the store keys; the wizard replaces the old
   // `InstrumentPickerModal` mount (the picker's grid is now W1's body).
   const onboarding = useOnboarding();
 
-  /** Persist an instrument choice + push the DSP profile to the backend. */
-  const applyInstrument = useCallback((id: string) => {
+  /**
+   * Persist an instrument + push the DSP profile to the backend. `picked` is
+   * false only for the wizard's fallback (inst1), and is stored beside it.
+   * Resolves true when the store took both keys.
+   *
+   * The one guard every caller goes through (W1's Next, the finish, "Just give
+   * me the click", the question): until the launch's read has finished, or when
+   * it failed, nothing but a press writes an instrument or the marker, so what
+   * may be stored (a chosen bass) is never replaced by the fallback. A press is
+   * a whole value the player chose, saved as every other setting saves one over
+   * a value that could not be read (inst1c, M-1).
+   */
+  const applyInstrument = useCallback((id: string, picked: boolean = true): Promise<boolean> => {
+    if (!picked && !instrumentStoreReadRef.current) return Promise.resolve(false);
+    if (picked) setInstrumentUnread(false);
+    instrumentKnownRef.current = true;
+    setInstrument(id);
+    setInstrumentChosen(picked);
+    instrumentChosenRef.current = picked;
+    setInstrumentRead(true);
+    const saved = Promise.all([storeSave("instrument", id), storeSave(INSTRUMENT_PICKED_KEY, picked)]).then(
+      () => true,
+      () => false,
+    );
+    setInstrumentBackend(id as InstrumentId).catch(() => {});
+    return saved;
+  }, []);
+
+  /**
+   * Settings → Devices' dropdown: it writes `instrument` and the backend
+   * itself; this keeps the window's state and marks the value as pressed.
+   */
+  const pickInstrumentInSettings = useCallback((id: string) => {
+    instrumentKnownRef.current = true;
+    setInstrumentUnread(false);
     setInstrument(id);
     setInstrumentChosen(true);
     instrumentChosenRef.current = true;
-    storeSave("instrument", id);
-    setInstrumentBackend(id as InstrumentId).catch(() => {});
+    setInstrumentRead(true);
+    storeSave(INSTRUMENT_PICKED_KEY, true).catch(() => {});
   }, []);
+
+  // The "Guitar or bass?" question (Today, Settings → Coach) reads this and
+  // applies its answer through `applyInstrument`.
+  useEffect(() => {
+    publishInstrumentChoice({ read: instrumentRead, instrument, picked: instrumentChosen });
+  }, [instrumentRead, instrument, instrumentChosen]);
+  useEffect(() => registerInstrumentApplier(applyInstrument), [applyInstrument]);
 
   /**
    * Whether a band is playing rather than a click.
@@ -375,6 +434,7 @@ export function MainWindow() {
     // No longer read: the model selector's loader owns the model (ms1).
     brainTier: coach.coachBrainTier,
     instrument,
+    instrumentChosen,
     // Phase 5 — chip "set-bpm" affordances delegate to the canonical
     // BPM IPC. The hook is `setBpm`-agnostic; we pass the IPC fn so
     // chip taps reach the metronome cleanly without going through the
@@ -654,6 +714,7 @@ export function MainWindow() {
     listening: evaluation.enabled,
     isPlaying: state.isPlaying,
     jam: jamSession.jam,
+    jamUnsaved: jamSession.dirty,
     song: songsSession.song,
   });
   // Listen (DESIGN 7): the tools' coach, on by the player's press only, ended
@@ -1298,12 +1359,30 @@ export function MainWindow() {
   // useAppUpdates).
   useEffect(() => {
     (async () => {
-      const inst = await storeLoad<string>("instrument");
-      if (inst) {
-        setInstrument(inst);
-        setInstrumentChosen(true);
-        instrumentChosenRef.current = true;
+      let inst: unknown, picked: unknown, skipped: unknown;
+      try {
+        [inst, picked, skipped] = await Promise.all([
+          storeLoad<unknown>("instrument"),
+          storeLoad<unknown>(INSTRUMENT_PICKED_KEY),
+          storeLoad<unknown>("onboarding.skipped"),
+        ]);
+      } catch {
+        // Unread: nothing is named and nothing is asked this run, and W1 says so.
+        if (!instrumentKnownRef.current) setInstrumentUnread(true);
+        return;
       }
+      instrumentStoreReadRef.current = true;
+      // A press or the fallback landed before the read: it is newer.
+      if (instrumentKnownRef.current) return;
+      // inst1: a fallback is not a choice (`instrumentPickedFrom`).
+      const chosen = instrumentPickedFrom(inst, picked, skipped);
+      if (chosen !== null) {
+        instrumentKnownRef.current = true;
+        setInstrument(inst as string);
+      }
+      setInstrumentChosen(chosen === true);
+      instrumentChosenRef.current = chosen === true;
+      setInstrumentRead(true);
       // No saved instrument → first launch. `useOnboarding` detects that and
       // opens the wizard at W0 (D0's "make an explicit choice" rule now lives
       // in W1); the electric-guitar fallback is applied when the wizard ends
@@ -1510,7 +1589,21 @@ export function MainWindow() {
       const fromSettings = wizardFromSettingsRef.current;
       wizardFromSettingsRef.current = false;
       void stopSoftClick().then(() => {
-        if (!instrumentChosenRef.current) applyInstrument(DEFAULT_INSTRUMENT);
+        // The fallback, stored as such (inst1), and only when the store was
+        // read and holds no instrument: never over one already there, chosen
+        // or not, nor over one that could not be read (`applyInstrument`'s
+        // guard; inst1b, L3; inst1c, M-1).
+        if (instrumentKnownRef.current) {
+          // inst1b, M2: the marker, written at every finish (this follows the
+          // player's own press). The reading of an install with no marker
+          // looks at `onboarding.skipped`, which the wizard has already
+          // overwritten by now (the window is a stop of the demo click); so
+          // what was known is written here: picked in this run, or what the
+          // launch's reading said before this run.
+          storeSave(INSTRUMENT_PICKED_KEY, instrumentChosenRef.current).catch(() => {});
+        } else {
+          void applyInstrument(DEFAULT_INSTRUMENT, false);
+        }
         // ONB-08, changed for the MVP (owner, 2026-11-16): a finished setup
         // lands on Today, the learning side's front door, rather than on the
         // Metronome. The click keeps the 80 BPM it was set up at, so the
@@ -2307,8 +2400,17 @@ export function MainWindow() {
     onZen: () => setIsFullscreen(true),
   });
 
+  // "Hear it" (hear1): one preview of an Exercise outside a Session, for Ask's chip and My exercises' rows.
+  const exerciseHear = useExerciseHear({
+    isPlaying: state.isPlaying,
+    view,
+    sessionActive: sessionRun.run.phase !== "idle",
+    jamTakeRunning: jamTakes.recording,
+    instrument,
+  });
+
   return (
-    <>
+    <ExerciseHearContext.Provider value={exerciseHear}>
     {/* Today's chosen exercises, built outside the runner and handed in (t2e). Memoised: no per-beat render. */}
     <ChosenTodayParts onParts={sessionRun.actions.setChosenParts} />
     <ZenTransition isActive={isFullscreen} themeId={state.theme} disabled={viewTransitions === "off"} level={viewTransitions} animStyle={animationStyle}>
@@ -3005,7 +3107,7 @@ export function MainWindow() {
             availableVoices={coach.availableVoices}
             voiceDiagnostics={coach.voiceDiagnostics}
             instrument={instrument}
-            setInstrument={setInstrument}
+            setInstrument={pickInstrumentInSettings}
             jamCues={jamCues}
             setJamCues={setJamCues}
             jamHear={jamHear}
@@ -3345,6 +3447,7 @@ export function MainWindow() {
       appVersion={appVersion}
       instrument={instrument}
       instrumentChosen={instrumentChosen}
+      instrumentUnread={instrumentUnread}
       onInstrumentChange={applyInstrument}
       soundType={state.soundType}
       themeId={state.theme}
@@ -3432,6 +3535,6 @@ export function MainWindow() {
       animate={!reducedMotion}
     />
     <RecordingPill />
-    </>
+    </ExerciseHearContext.Provider>
   );
 }
