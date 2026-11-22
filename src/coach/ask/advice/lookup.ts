@@ -19,7 +19,7 @@ import { asksAboutTuning } from "../helpMatch";
 import { matchCard, normalizeQuestion } from "../match";
 import { asksAboutPain } from "../../proseGuard";
 import { BM25_K1, bm25, collection, idfOf, tokenize, type Collection, type SearchFloor } from "../search";
-import { ADVICE_IDS, ADVICE_LANGS, adviceLoaded, adviceOffered, loadAdvice, SYMPTOM_PRONE_IDS, type AdviceFile, type AdviceId } from "./advice";
+import { ADVICE_IDS, ADVICE_LANGS, adviceLoaded, adviceOffered, loadAdvice, ADV12_EXTRA_PRONE_IDS, SYMPTOM_PRONE_IDS, type AdviceFile, type AdviceId } from "./advice";
 
 /**
  * How many times an entry's `asks` count in its document; the answer counts
@@ -892,14 +892,53 @@ export function closeRestatement(query: string, index: AdviceIndex, doc: number)
 }
 
 /**
- * adv13: under the gate "caveat", a question that is not a symptom question gets a prone entry under the caveat
- * only when it names a sound (true, ships); false puts the caveat on every such question (the orchestrator's
- * first design: 228 of 709 technique cards on the development sets carried it, 32%; with this, see adv13.md).
+ * adv13, the safe side, enumerated (the orchestrator, after the read's lesson that the complaint words are an open
+ * list): a non-symptom question that lands on a prone entry without closely restating it is shown BARE only when it
+ * has a plain how-to FORM. Everything else (a statement, "why does ...", a fragment, a how-to with a fix verb) gets
+ * the entry under the caveat: a complaint is caught by its form, whatever words it uses for the sound.
+ *
+ * (a) It opens with an asking frame (the development sets' how-tos, as a class).
  */
-export const CAVEAT_NEEDS_SOUND = true;
-/** Whether `query` holds a sound term (`SOUND_TERM`) on the lookup's own stemmed and folded terms. */
-function namesSound(query: string, index: AdviceIndex): boolean {
-  return adviceTokens(query, index.lng, false, index.fold).some((t) => SOUND_TERM.test(t));
+const ASKING_FRAME = new RegExp(
+  "^(" +
+    [
+      "how (do|does|did|can|could|should|would|will|to|much|long|far|hard|often|many|fast|slow|loud|soft|high|low|close|tight|wide|big|important|exactly)",
+      "how (i|you|we) ",
+      "what (is|are|s|does|do|kind|sort|type|should|would|exactly)",
+      "whats",
+      "which",
+      "when (should|do|does|is|are|to|can)",
+      "where (should|do|does|is|are|to|on|exactly|in)",
+      "(should|shall|can|could|may|must) (i|you|we|my|one|the|a|bass|guitar|beginners?) ",
+      "should \\w+ (notes?|strings?|chords?|lines?|fingers?|hands?) (be|go|ring|stay)",
+      "do (i|you|we|real|most|pro|good|professional) ",
+      "is (it|there|that|this) (ok|okay|alright|fine|bad|normal|better|worse|worth|possible|true|wrong|right|necessary|important|a (good|bad|trick|way|reason))",
+      "is (playing|using|practi[cs]ing|learning|pressing|holding|picking|strumming) ",
+      "am i ",
+      "are (there|you supposed)",
+      "any (tips|advice|tricks|exercises?)",
+      "tips? (for|to|on|about)",
+      "(the )?best (way|ways|method|exercises?) ",
+      "ways? to ",
+      "teach me",
+      "help me (learn|understand|practi[cs]e|get|play)",
+      "explain",
+      "is it better",
+      "should my",
+    ].join("|") +
+    ")\\b",
+);
+/** (b) No fix verb: a how-to that asks to stop, fix or get rid of something is a complaint. */
+const FIX_VERB = /\b(stop|stops|stopping|fix|fixing|fixed|avoid|avoiding|prevent|preventing|rid|cure|curing|solve|solving|eliminate|without|sort (it |this |that |them )?out|keeps? (\w+ ){0,3}from|kept (\w+ ){0,3}from|why|how come)\b/;
+/**
+ * Whether `query` is a plain how-to for entry `doc`: (a) an asking frame, (b) no fix verb, (c) no sound term
+ * (`SOUND_TERM`) that the entry's own asks and heading lack.
+ */
+export function plainHowTo(query: string, index: AdviceIndex, doc: number): boolean {
+  const s = normalizeQuestion(query).replace(/\?/g, "").trim();
+  if (!ASKING_FRAME.test(s) || FIX_VERB.test(s)) return false;
+  const terms = adviceTokens(query, index.lng, false, index.fold);
+  return !terms.some((t) => SOUND_TERM.test(t) && !index.entryTerms[doc].has(t));
 }
 
 /** The triage entry's answer, or null when the language has none. */
@@ -975,12 +1014,16 @@ export function adviceFor(text: string, lng: string): AdviceAnswer | null {
   // adv12, the destination gate (part of the route: never under "off"): a top entry that a faulty instrument
   // could be mistaken for is shown bare only for a close restatement of its own how-to; otherwise, under
   // "caveat", that entry under the caveat (adv13), and under "replace" the triage entry (adv12).
-  if (symptomRoute() === "triage" && SYMPTOM_PRONE_IDS.includes(hit.id) && !closeRestatement(text, index, index.ids.indexOf(hit.id))) {
-    if (symptomGate() === "replace") return triageAnswer(file);
-    // adv13 (the relay: the caveat must stay rare on plain how-tos): a question that is not a symptom question
-    // carries it only when it names a sound (`SOUND_TERM`); "how do i get faster on guitar" and "am i squeezing
-    // the neck too hard" describe no sound an instrument could be making, so the entry is shown bare.
-    if (!CAVEAT_NEEDS_SOUND || namesSound(text, index)) return withCaveat(file, hit.id);
+  if (symptomRoute() === "triage" && symptomGate() === "replace") {
+    // adv12 exactly: its prone list (with the technician's seven) and the triage entry.
+    if ([...SYMPTOM_PRONE_IDS, ...ADV12_EXTRA_PRONE_IDS].includes(hit.id) && !closeRestatement(text, index, index.ids.indexOf(hit.id))) {
+      return triageAnswer(file);
+    }
+  } else if (symptomRoute() === "triage" && SYMPTOM_PRONE_IDS.includes(hit.id)) {
+    // adv13: the caveat unless the question is a close restatement or has a plain how-to form (the relay: the
+    // caveat must stay rare on plain how-tos, and a complaint must not come back bare through open wording).
+    const doc = index.ids.indexOf(hit.id);
+    if (!closeRestatement(text, index, doc) && !plainHowTo(text, index, doc)) return withCaveat(file, hit.id);
   }
   return entryAnswer(file, hit.id);
 }

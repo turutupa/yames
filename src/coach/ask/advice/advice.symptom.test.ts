@@ -23,7 +23,7 @@ import { normalizeQuestion } from "../match";
 import enText from "./text/en.json";
 import faultParaphrases from "./fixtures/dev/fault-paraphrases.json";
 import symptomRewordings from "./fixtures/dev/symptom-rewordings.json";
-import { SYMPTOM_PRONE_IDS } from "./advice";
+import { ADV12_EXTRA_PRONE_IDS, SYMPTOM_PRONE_IDS } from "./advice";
 
 type Fixture = { questions?: { q: string; expect: string[] }[]; none?: string[] };
 const SETS = import.meta.glob<Fixture>("./fixtures/en*.json", { eager: true, import: "default" });
@@ -197,7 +197,7 @@ describe("adv12: the development sets through adviceFor (switch on), the route a
       if (a === b) continue;
       // The gate: a prone top entry becomes the triage entry, nothing else. The word route's gear-noise and
       // old-strings refusals run first under "triage" (none in the development sets).
-      if (b !== null && SYMPTOM_PRONE_IDS.includes(b) && a === TRIAGE_ID) continue;
+      if (b !== null && [...SYMPTOM_PRONE_IDS, ...ADV12_EXTRA_PRONE_IDS].includes(b) && a === TRIAGE_ID) continue;
       moved.push(`${x.set}: ${x.q}: ${b} -> ${a}`);
     }
     expect(moved).toEqual([]);

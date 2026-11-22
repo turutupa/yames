@@ -216,8 +216,10 @@ const SEE: Partial<Record<AdviceId, readonly AdviceId[]>> = {
  * adv12 (the orchestrator's destination gate): the entries whose subject is how a note or chord SOUNDS, or
  * whether it sounds at all, so that an instrument that needs a repair shop could produce the complaint they
  * answer. A question whose top entry is one of these gets it only as a close restatement of its own how-to
- * (`lookup.ts`, `closeRestatement`); otherwise the triage entry. Chosen entry by entry, then the union with a
- * repair technician's reading of the 84 headings and answers (`plans/coach/progress/adv12.md`).
+ * (`lookup.ts`, `closeRestatement`); otherwise the triage entry. Chosen entry by entry (`plans/coach/progress/adv12.md`).
+ * adv13: under the gate "caveat" such a question gets the entry under the instrument caveat unless it closely
+ * restates it or has a plain how-to form (`plainHowTo`); the deliberate-mute entries stay (a statement such as "my
+ * muted notes sound thuddy" carries the caveat). The technician's seven are `ADV12_EXTRA_PRONE_IDS`.
  */
 export const SYMPTOM_PRONE_IDS: readonly AdviceId[] = [
   "chords.cleanChords",
@@ -242,8 +244,15 @@ export const SYMPTOM_PRONE_IDS: readonly AdviceId[] = [
   "bass.pick",
   "bass.ghostNotes",
   "bass.slap",
-  // The technician's additions (an instrument that is hard to play, a skipped string that rattles, a jack
-  // that drops out), taken as the union whatever their strength.
+];
+
+/**
+ * adv13: the technician's seven additions to adv12's list (an instrument that is hard to play, a skipped string
+ * that rattles, a jack that drops out). Out of `SYMPTOM_PRONE_IDS`: their subject is not how a note or chord sounds
+ * (chord changes, string skipping, a wide reach, speed, tension, playing a song through, less effort), so their
+ * complaints are not sounds. Kept only so the gate "replace" stays adv12's behaviour exactly.
+ */
+export const ADV12_EXTRA_PRONE_IDS: readonly AdviceId[] = [
   "chords.anchor",
   "picking.stringSkipping",
   "fretting.stretches",

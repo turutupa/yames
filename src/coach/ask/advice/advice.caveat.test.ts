@@ -7,12 +7,11 @@
  * (`advice.symptom.test.ts` pins it); `SYMPTOM_ROUTE` "off" is adv11's (`advice.lookup.test.ts`).
  */
 import { afterEach, describe, expect, it } from "vitest";
-import { __setAdviceOfferedForTests, ADVICE_IDS, loadAdvice, SYMPTOM_PRONE_IDS, type AdviceFile, type AdviceId } from "./advice";
+import { __setAdviceOfferedForTests, ADV12_EXTRA_PRONE_IDS, ADVICE_IDS, loadAdvice, SYMPTOM_PRONE_IDS, type AdviceFile, type AdviceId } from "./advice";
 import {
   __setSymptomGateForTests,
   __setSymptomRouteForTests,
   adviceFor,
-  CAVEAT_NEEDS_SOUND,
   isSymptomQuestion,
   SYMPTOM_GATE,
   SYMPTOM_ROUTE,
@@ -98,24 +97,56 @@ describe("adv13: who gets what", () => {
     }
   });
 
-  it("a non-symptom question whose top entry is prone and that is not a close restatement: under the caveat when it names a sound, else bare", async () => {
+  it("the form rule, caveat side: a statement, a 'why', a fragment or a how-to with a fix verb that lands on a prone entry gets it under the caveat, whatever its sound words", async () => {
     await on();
-    expect(CAVEAT_NEEDS_SOUND).toBe(true);
-    expect(adviceFor("my hammer ons are not loud enough", "en")).toMatchObject({ id: "technique.legato", caveat: CAVEAT });
-    expect(adviceFor("how do i play power chords without noise from other strings", "en")).toMatchObject({ caveat: CAVEAT });
     for (const [q, id] of [
-      ["is playing bass with a plectrum ok", "bass.pick"],
+      ["the string hits the frets when i play", "fretting.pressure"],
+      ["how do i stop the weird noise on my a string", "picking.muting"],
+      ["short sustain g string", "bass.noteLength"],
+      ["my hammer ons barely register", "technique.legato"],
+      ["my legato runs disappear", "technique.legato"],
+      ["why do my bends never reach", "technique.bends"],
+      ["the notes on my barre chord feel lifeless and flat", "chords.barre"],
+      ["how do i play power chords without noise from other strings", "chords.power"],
+    ] as const) {
+      expect(adviceFor(q, "en"), q).toMatchObject({ id, caveat: CAVEAT });
+    }
+    // A symptom question with no prone entry to show: the triage card (it says it already).
+    expect(adviceFor("my notes dont last long on the high frets", "en")?.id).toBe(TRIAGE_ID);
+  });
+
+  it("the form rule, bare side: a plain how-to (an asking frame, no fix verb, no sound term the entry lacks) gets the entry bare", async () => {
+    await on();
+    for (const [q, id] of [
+      ["how hard should i press", "fretting.pressure"],
       ["am i squeezing the neck too hard", "fretting.pressure"],
-      ["how do i get faster on guitar", "speed.build"],
-      ["i stop every time i make a mistake in a song", "songs.keepGoing"],
+      ["how do i palm mute for chugging riffs", "picking.palmMute"],
+      ["is playing bass with a plectrum ok", "bass.pick"],
+      ["should bass notes be staccato", "bass.noteLength"],
     ] as const) {
       const a = adviceFor(q, "en");
       expect(a?.id, q).toBe(id);
       expect(a?.caveat, q).toBeUndefined();
     }
+    // Not prone any more (the technician's seven): untouched, bare.
+    for (const q of ["how do i go from g to c quickly", "how do i get faster on guitar", "i stop every time i make a mistake in a song"]) {
+      const a = adviceFor(q, "en");
+      expect(a?.caveat, q).toBeUndefined();
+      expect(a?.id, q).not.toBe(TRIAGE_ID);
+    }
   });
 
-  it("the relay's rule: the caveat stays rare on technique questions (at most one entry card in five; 110 of 709 on the development sets)", async () => {
+  it("the prone list is the entries whose subject is how a note or chord sounds; the technician's seven are only adv12's", () => {
+    expect(SYMPTOM_PRONE_IDS.length).toBe(22);
+    for (const id of ["chords.anchor", "picking.stringSkipping", "fretting.stretches", "speed.build", "speed.tension", "songs.keepGoing", "mind.tired"]) {
+      expect(SYMPTOM_PRONE_IDS, id).not.toContain(id);
+      expect(ADV12_EXTRA_PRONE_IDS, id).toContain(id);
+    }
+    // The deliberate-mute entries stay: a statement about them can be the instrument's.
+    for (const id of ["picking.palmMute", "picking.muting", "bass.muting", "bass.ghostNotes"]) expect(SYMPTOM_PRONE_IDS, id).toContain(id);
+  });
+
+  it("the relay's rule: the caveat stays rare on technique questions (at most one entry card in five on the development sets)", async () => {
     await on();
     let cards = 0;
     let caveats = 0;
@@ -125,7 +156,7 @@ describe("adv13: who gets what", () => {
       cards += 1;
       if (a.caveat) caveats += 1;
     }
-    expect([caveats, cards]).toEqual([110, 709]);
+    expect([caveats, cards]).toEqual([125, 709]);
     expect(caveats / cards).toBeLessThanOrEqual(0.2);
   });
 
@@ -187,13 +218,18 @@ describe("adv13: the development sets through adviceFor (switch on), against 're
       const off = under("off", "caveat", x.q);
       if (off && SYMPTOM_PRONE_IDS.includes(off.id)) continue;
       const cav = adviceFor(x.q, "en");
+      // The technician's seven: prone under "replace" only; under "caveat" they are shown as under "off".
+      if (off && ADV12_EXTRA_PRONE_IDS.includes(off.id)) {
+        if (JSON.stringify(cav) !== JSON.stringify(off)) moved.push(`${x.set}: ${x.q}`);
+        continue;
+      }
       const rep = under("triage", "replace", x.q);
       if (JSON.stringify(cav) !== JSON.stringify(rep) || JSON.stringify(cav) !== JSON.stringify(off)) moved.push(`${x.set}: ${x.q}`);
     }
     expect(moved).toEqual([]);
   });
 
-  it("where 'replace' gives the triage entry for a prone top entry, 'caveat' gives that entry, under the caveat when the question names a sound", async () => {
+  it("where 'replace' gives the triage entry for a prone top entry, 'caveat' gives that entry, under the caveat unless a plain how-to", async () => {
     await on();
     for (const x of items) {
       if (symptom(x.q)) continue;
