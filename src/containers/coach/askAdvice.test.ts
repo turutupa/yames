@@ -24,7 +24,7 @@ import type { FactCard } from "../../coach/ask/cards";
 import { fakeHost, toolCtx } from "../../coach/tools/fakeHost";
 import type { PathDoc } from "../../paths/format";
 import { loadAllPacks } from "../../session/packs";
-import { answerByRules, type TypedEngine } from "./askAnswerers";
+import { answerByRules, findAdvice, type TypedEngine } from "./askAnswerers";
 import { sourceAnswer } from "./askSources";
 import { __resetAskStoreForTests, getAskState, registerAskSender, type AskTurn } from "./askStore";
 import { __setAskToolsForTests } from "./askTools";
@@ -304,6 +304,34 @@ describe("on (the test seam), a model choosing advice", () => {
     answer(answered('{"answer":"advice"}'));
     await flush();
     expect(kinds()).toEqual(["user", "app"]);
+  });
+
+  it("a second send while the first's advice choice is pending supersedes it: only the second's entry is shown, once", async () => {
+    const pending: Array<(o: CoachAskOutcome) => void> = [];
+    setInvokeResponse("coach_ask", (args) => {
+      requests.push((args as { request: { mode: string; question: string } }).request);
+      return new Promise<CoachAskOutcome>((resolve) => pending.push(resolve));
+    });
+    answerTyped("how should I practise chord changes", "en");
+    await flush();
+    answerTyped("how do I count triplets", "en");
+    await flush();
+    expect(modes()).toEqual(["choice", "choice"]);
+    // The first choice comes back after the second send: dropped, nothing of it shown.
+    pending[0](answered('{"answer":"advice"}'));
+    await flush();
+    expect(cards(getAskState().turns).filter((c) => c.source.kind === "general")).toEqual([]);
+    expect(modelTurnLive()).toBe(true);
+    pending[1](answered('{"answer":"advice"}'));
+    await flush();
+    const general = cards(getAskState().turns).filter((c) => c.source.kind === "general");
+    expect(general).toHaveLength(1);
+    expect(general[0]).toEqual(findAdvice("how do I count triplets", "en"));
+    expect(general[0]).not.toEqual(findAdvice("how should I practise chord changes", "en"));
+    expect(modes()).toEqual(["choice", "choice"]);
+    expect(kinds().filter((k) => k === "model")).toEqual([]);
+    expect(kinds().at(-1)).toBe("card");
+    expect(modelTurnLive()).toBe(false);
   });
 
   it("a language not calibrated: as off (the prose step's rules: no prose outside English)", async () => {

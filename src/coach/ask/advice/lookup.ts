@@ -63,8 +63,10 @@ export function adviceAnswers(lng: string): boolean {
 }
 
 /**
- * Load the words for `lng` ahead of the first question (Ask's panel mounting),
- * so the synchronous answer chain finds them. Does nothing, and loads nothing,
+ * Load the words for `lng` ahead of the first question (the app starting and
+ * its language changing, in `MainWindow`; Ask's panel mounting, again), so the
+ * synchronous answer chain finds them (adv5: priming only on the panel's mount
+ * let the first question race the load, review adv2 finding 4). Does nothing, and loads nothing,
  * while the switch is off or the language is not calibrated.
  */
 export function primeAdvice(lng: string): void {
