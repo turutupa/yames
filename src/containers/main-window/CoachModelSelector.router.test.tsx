@@ -14,9 +14,9 @@ import {
   type RouterActions,
   type RouterRowInput,
 } from "./CoachModelSelectorRouter";
-import { __resetCoachLoaderForTests, openCoachStartupGate, setCoachModelChoice, setCoachModelDisk } from "../../hooks/coachLoader";
+import { __resetCoachLoaderForTests, getCoachModelSnapshot, openCoachStartupGate, setCoachModelChoice, setCoachModelDisk } from "../../hooks/coachLoader";
 import type { ModelStatus, RouterStatus } from "../../ipc";
-import { setInvokeResponse } from "../../test/mocks";
+import { mockInvoke, setInvokeResponse } from "../../test/mocks";
 
 const BYTES = 1_834_426_208;
 
@@ -273,6 +273,31 @@ describe("the selector with the router's row", () => {
     render(<CoachModelSelector />);
     fireEvent.click(screen.getByRole("button", { name: /./ }));
     expect(routerEl()!.querySelector('[data-router-langs="here"]')).not.toBeNull();
+  });
+
+  it("wired to the loader: Rust's `router` makes the row; Download goes through the router's own download; Off unchooses it", async () => {
+    setInvokeResponse("get_coach_capabilities", () => ({ llmCompiled: true, modelResident: false, modelName: null, loadError: null }));
+    setInvokeResponse("start_model_download", () => 1);
+    setCoachModelDisk({ ...NOTHING, freeBytes: 100e9, router: status() } as ModelStatus, 32_768);
+    setCoachModelChoice("off");
+    await act(async () => {
+      await openCoachStartupGate();
+    });
+    const { container } = render(<CoachModelSelector />);
+    const button = container.querySelector<HTMLElement>(".coach-model-button")!;
+    fireEvent.click(button);
+    expect(routerEl()!.textContent).toContain("Ask helper · Qwen3 1.7B · 1.8 GB");
+    fireEvent.click(screen.getByRole("menuitem", { name: /^Download: Ask helper/ }));
+    expect(mockInvoke).toHaveBeenCalledWith("start_model_download", expect.objectContaining({ component: "router", tier: "router" }));
+    // Downloaded: chosen through the loader, saved like a stock tier.
+    act(() => setCoachModelDisk({ ...NOTHING, freeBytes: 100e9, router: status({ onDisk: true, sizeBytes: BYTES }) } as ModelStatus, 32_768));
+    if (!screen.queryByRole("menu")) fireEvent.click(button);
+    fireEvent.click(screen.getByRole("menuitemradio", { name: /Ask helper/ }));
+    expect(getCoachModelSnapshot().router?.chosen).toBe(true);
+    expect(button.getAttribute("aria-label")).toMatch(/^Coach model: Ask helper, /);
+    fireEvent.click(button);
+    fireEvent.click(screen.getByRole("menuitemradio", { name: /^Off/ }));
+    expect(button.getAttribute("aria-label")).toMatch(/^Coach model: Off/);
   });
 
   it("the stored choice in a language it does not understand: still chosen, and says Ask works from its own rules", async () => {

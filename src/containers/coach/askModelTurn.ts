@@ -45,6 +45,7 @@ import {
   type GateCaps,
   type ModelChoice,
 } from "../../coach/ask/model";
+import { routerLangOn } from "../../coach/ask/routerModel";
 import { namedFacts, type NamedFacts } from "../../coach/ask/choicePrompt";
 import { commandTableFor } from "../../coach/ask/commandTable";
 import { asksAboutPain } from "../../coach/proseGuard";
@@ -71,7 +72,12 @@ let tokens = 0;
 /** Whether a typed line that nothing else answered goes to the model's turn: on for this language and tier. */
 export function modelTurnWanted(language: string): boolean {
   if (IS_MOBILE) return false;
-  return modelLangOn(getCoachModelSnapshot().choice, language);
+  const snap = getCoachModelSnapshot();
+  // The router chosen (leg c3d3bu): the stock choice then reads "off", so the
+  // router's own languages decide; `asksUseModel` still asks only a router that
+  // is resident, warm and of this app's catalogue.
+  if (snap.router?.chosen) return routerLangOn(language);
+  return modelLangOn(snap.choice, language);
 }
 
 /** Whether a model turn is in flight (tests, and the panel's Stop). */

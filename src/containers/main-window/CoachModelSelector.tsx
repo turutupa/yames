@@ -6,23 +6,44 @@ import { brainTierLabelKey } from "../../coach/brainTiers";
 import { gbDoneText, gbText } from "../../coach/brainDisk";
 import {
   cancelCoachModelDownload,
+  cancelCoachRouterDownload,
   chooseCoachModel,
   pauseCoachModelDownload,
+  pauseCoachRouterDownload,
   retryCoachModel,
   startCoachModelDownload,
+  startCoachRouterDownload,
   useCoachModel,
 } from "../../hooks/useCoachModel";
+import { getCoachModelSnapshot } from "../../hooks/coachLoader";
 import type { CoachModelRow, CoachModelSnapshot } from "../../hooks/coachLoader";
 import type { BrainTier, ModelTier } from "../../types";
 import {
   ROUTER_MODEL_NAME,
   routerLangNames,
   routerRow,
+  routerRowFromLoader,
   useRouterRowFeed,
+  type RouterActions,
   type RouterDownload,
   type RouterRow,
 } from "./CoachModelSelectorRouter";
 import "../../styles/coach-model.css";
+
+/**
+ * The router's presses, through the loader (leg c3d3b): choosing it (or
+ * Retry after a failed load, when it is the choice), its download.
+ */
+const LOADER_ROUTER_ACTIONS: RouterActions = {
+  choose: () => {
+    const r = getCoachModelSnapshot().router;
+    if (r?.chosen && r.state === "failed") retryCoachModel();
+    else chooseCoachModel("router");
+  },
+  download: () => void startCoachRouterDownload(),
+  pause: () => void pauseCoachRouterDownload(),
+  discard: () => void cancelCoachRouterDownload(),
+};
 
 /**
  * The model selector (owner, 2026-11-20): at the foot of the right-hand
@@ -161,8 +182,16 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
   const snap = useCoachModel();
   // The router's row (leg c3d3bu): null, and nothing of it drawn, unless the
   // loader feeds one, which it does only when Rust says the router is offered.
+  // The loader's row (leg c3d3b) wins; the feed is the test seam.
   const routerFeed = useRouterRowFeed();
-  const router = routerFeed ? routerRow(routerFeed.input, lng) : null;
+  const loaderRouter = snap.router;
+  const router = loaderRouter
+    ? routerRowFromLoader(loaderRouter, lng)
+    : routerFeed
+      ? routerRow(routerFeed.input, lng)
+      : null;
+  const routerActions: RouterActions | null = loaderRouter ? LOADER_ROUTER_ACTIONS : (routerFeed?.actions ?? null);
+  const routerFailure = loaderRouter ? loaderRouter.failure : (routerFeed?.input.failure ?? null);
   const routerChosen = !!router?.chosen;
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
@@ -246,7 +275,8 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
   };
 
   const pick = (tier: BrainTier) => {
-    if (tier !== snap.choice) chooseCoachModel(tier);
+    // With the router chosen the stock choice reads "off": Off is still a pick then.
+    if (tier !== snap.choice || routerChosen) chooseCoachModel(tier);
     close(true);
   };
 
@@ -274,7 +304,7 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
   // The router's presses go to the loader's feed; nothing here calls Rust.
   const pickRouter = (row: RouterRow) => {
     if (!row.selectable) return;
-    if (!row.chosen || row.state === "failed") routerFeed?.actions.choose();
+    if (!row.chosen || row.state === "failed") routerActions?.choose();
     close(true);
   };
 
@@ -286,7 +316,7 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
       return;
     }
     setConfirm(null);
-    routerFeed?.actions.download();
+    routerActions?.download();
   };
 
   const onMenuKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -540,7 +570,7 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
         <span className="coach-model-title">{entry}</span>
         <span className="coach-model-detail">
           <span className="coach-model-mark" data-state={row.state} aria-hidden="true" />
-          {routerStateText(row, t, row.state === "failed" ? (routerFeed?.input.failure ?? null) : null, lng)}
+          {routerStateText(row, t, row.state === "failed" ? routerFailure : null, lng)}
         </span>
         <span className="coach-model-about">{about[0]}</span>
         <span className="coach-model-about" data-router-langs={row.langsHere ? "here" : "not-here"}>{about[1]}</span>
@@ -577,7 +607,7 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
         hint: t("coachModel.download.cancelHint"),
         onPress: () => {
           setConfirm(null);
-          routerFeed?.actions.discard();
+          routerActions?.discard();
         },
         children: t("coachModel.download.cancel"),
       });
@@ -604,7 +634,7 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
           className: "coach-model-action coach-model-action-quiet",
           label: `${t("coachModel.download.pause")}: ${entry}`,
           hint: t("coachModel.download.pauseHint"),
-          onPress: () => routerFeed?.actions.pause(),
+          onPress: () => routerActions?.pause(),
           children: t("coachModel.download.pause"),
         }),
         cancelItem(),

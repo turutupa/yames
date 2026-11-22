@@ -17,7 +17,8 @@ import { COACH_MODEL_TIERS } from "../../hooks/coachLoader";
 import type { CoachStance } from "../../coach/learningMode";
 import { formatBytes } from "./formatBytes";
 import { coachStatusLabel, coachTierLabel, withLoaderState } from "./coachStatus";
-import { useCoachModel } from "../../hooks/useCoachModel";
+import { removeCoachRouter, useCoachModel } from "../../hooks/useCoachModel";
+import { ROUTER_MODEL_NAME } from "../main-window/CoachModelSelectorRouter";
 import { CoachGroup } from "./CoachGroup";
 import { CoachNotebookGroup } from "./CoachNotebookGroup";
 import { CoachAnswersLine, CoachSectionHead, CoachSuggestionsGroup } from "./CoachSettingsGroups";
@@ -410,6 +411,51 @@ export function CoachSettingsSection({
           the user can recover the disk space the coach is using. The
           size label combines brain + voices because both are
           uninstalled by `deleteModels()` in one shot. */}
+      {/* The router's file (leg c3d3bu), with its own Remove: only when Rust
+          offers the router and something of it is on disk. Remove unloads it
+          first when it is loaded, and leaves the choice alone (with no file
+          a router choice runs as Off). */}
+      {model.router && model.router.status.sizeBytes > 0 && (
+        <ul className="coach-tier-list" data-testid="coach-router-remove">
+          <li className="coach-tier-item" data-tier="router">
+            <span className="setting-hint coach-tier-name">
+              {t("coachModel.entry", {
+                tier: t("coachModel.router.name"),
+                model: ROUTER_MODEL_NAME,
+                size: gbText(model.router.status.sizeBytes, i18n.language),
+              })}
+            </span>
+            <button
+              className="coach-download-btn coach-tier-remove"
+              disabled={removing || removingTier !== null || model.router.state === "unloading" || model.router.download?.phase === "running"}
+              aria-label={t("settings.coach.removeTierLabel", {
+                name: t("coachModel.entry", {
+                  tier: t("coachModel.router.name"),
+                  model: ROUTER_MODEL_NAME,
+                  size: gbText(model.router.status.sizeBytes, i18n.language),
+                }),
+              })}
+              onClick={async () => {
+                setRemovingTier("router");
+                setRemoveError(null);
+                try {
+                  // The loader keeps Rust's reason to itself: the line names what failed.
+                  if (!(await removeCoachRouter())) setRemoveError(t("coachModel.router.name"));
+                } finally {
+                  setRemovingTier(null);
+                }
+              }}
+            >
+              {removingTier === "router" || model.router.state === "unloading" ? t("settings.coach.removing") : t("settings.coach.removeTier")}
+            </button>
+          </li>
+          {removeError && !modelStatus?.brainReady && (
+            <li className="coach-brain-status coach-brain-status-warn" role="alert">
+              {t("settings.coach.removeFailed", { error: removeError })}
+            </li>
+          )}
+        </ul>
+      )}
       {modelStatus?.brainReady && (
         <div className="coach-download-section coach-manage-section">
           {/* Each model on disk, with its own Remove (leg ms2): the two

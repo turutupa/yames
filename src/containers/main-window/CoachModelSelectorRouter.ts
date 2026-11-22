@@ -10,15 +10,18 @@
  * it is offered (`ModelStatus.router` present); `ROUTER_OFFERED` is false in
  * every build so far, so nothing here draws anything yet.
  *
- * The feed is empty until the loader registers one (`setRouterRowFeed`): the
- * loader owns the choice, the load, the unload and the download (leg c3d3b),
- * and this file never calls Rust. The shot harness sets a feed of its own.
+ * The selector reads the loader's snapshot (`useCoachModel().router`, leg
+ * c3d3b: it owns the choice, the load, the unload and the download) through
+ * `routerRowFromLoader`; this file never calls Rust. The feed
+ * (`setRouterRowFeed`) is the test seam: the shot harness and the tests offer
+ * the row through it, and the loader's row wins whenever there is one.
  */
 import { useSyncExternalStore } from "react";
 import type { CoachCapabilities, RouterStatus } from "../../ipc";
-import type { CoachModelDownload, CoachModelSpace } from "../../hooks/coachLoader";
+import type { CoachModelDownload, CoachModelSpace, CoachRouterSnapshot } from "../../hooks/coachLoader";
 import { downloadSpace } from "../../hooks/coachLoader";
 import { routerLangOn, routerLangs } from "../../coach/ask/routerModel";
+import { IS_MOBILE } from "../../platform";
 
 /** What it is, never translated (as the stock rows' "Qwen3 4B"). */
 export const ROUTER_MODEL_NAME = "Qwen3 1.7B";
@@ -138,6 +141,39 @@ export function routerRow(input: RouterRowInput, lang: string, langs: readonly s
     langsHere,
     selectable,
     chosen: input.chosen,
+  };
+}
+
+/**
+ * The row from the loader's own snapshot (`useCoachModel().router`, leg
+ * c3d3b): the loader decides the state; this adds the languages, which
+ * decide whether Download and choosing are offered here at all.
+ */
+export function routerRowFromLoader(r: CoachRouterSnapshot, lang: string, langs: readonly string[] = routerLangs()): RouterRow {
+  const langsHere = routerLangOn(lang, langs);
+  const d = r.download;
+  const download: RouterDownload | null = d
+    ? {
+        phase: d.phase,
+        stage: d.stage === "checking" ? "checking" : "brain",
+        fraction: d.fraction,
+        downloadedBytes: d.downloadedBytes,
+        totalBytes: d.totalBytes,
+        error: d.error,
+        code: d.code ?? null,
+      }
+    : null;
+  return {
+    state: r.state,
+    why: r.state === "notOnThisDevice" ? (IS_MOBILE ? "phone" : "noLlm") : null,
+    sizeBytes: r.status.onDisk ? r.status.sizeBytes || r.status.downloadBytes : r.status.downloadBytes,
+    download,
+    space: r.space,
+    canDownload: r.canDownload && langsHere,
+    langsHere,
+    selectable:
+      r.state !== "notDownloaded" && r.state !== "notOnThisDevice" && r.state !== "unloading" && (langsHere || r.chosen),
+    chosen: r.chosen,
   };
 }
 
