@@ -233,6 +233,20 @@ describe("the count-in a song is played with", () => {
   });
 });
 
+describe("a song opened while a \"Hear it\" preview lets go (hear1b, review M3)", () => {
+  it("is not loaded before the preview's hold is released", async () => {
+    const { holdHear, __resetHearHoldForTests } = await import("../../../session/hearHold");
+    __resetHearHoldForTests();
+    const release = holdHear();
+    open();
+    await new Promise((r) => setTimeout(r, DEBOUNCE_MS * 2));
+    expect(sent.some((s) => s.cmd === "load"), "the song was loaded under the preview's late clear").toBe(false);
+    release();
+    await waitFor(() => expect(sent.some((s) => s.cmd === "load")).toBe(true), { timeout: 4000 });
+    __resetHearHoldForTests();
+  });
+});
+
 /** `renderHook`'s result, narrowed, so the lines above read as sentences. */
 function result(view: ReturnType<typeof open>) {
   return view.result.current;

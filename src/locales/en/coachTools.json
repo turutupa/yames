@@ -332,6 +332,8 @@
       "notesLabel": "{{n}} notes, frets {{from}} to {{to}}",
       "openPaths": "Open Paths",
       "undoLeft": "The Undo ended when you left the screen this was added on. To take it out, use Remove on My exercises in Paths.",
+      "hearIt": "Hear it",
+      "hearStop": "Stop",
       "chip": {
         "fret": "Fret {{fret}}",
         "bars": "{{count}} bar",

@@ -334,6 +334,8 @@
       "notesLabel": "{{n}} note, tasti da {{from}} a {{to}}",
       "openPaths": "Apri Percorsi",
       "undoLeft": "Annulla è terminato quando hai lasciato la schermata in cui è stato aggiunto. Per toglierlo, usa Rimuovi in “I miei esercizi”, in Percorsi.",
+      "hearIt": "Ascoltalo",
+      "hearStop": "Ferma",
       "chip": {
         "fret": "Tasto {{fret}}",
         "bars": "{{count}} battuta",

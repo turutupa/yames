@@ -332,6 +332,8 @@
       "notesLabel": "{{n}} 个音，第 {{from}} 到 {{to}} 品",
       "openPaths": "打开路线",
       "undoLeft": "离开添加它的那个界面时，撤销就失效了。要移除它，请在路线里的我的练习中点“移除”。",
+      "hearIt": "听一听",
+      "hearStop": "停止",
       "chip": {
         "fret": "第 {{fret}} 品",
         "bars": "{{count}} 小节",

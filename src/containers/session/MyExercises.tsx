@@ -36,6 +36,7 @@ import {
 } from "../../session/chosenToday";
 import { dayKey } from "../../session/swap";
 import { buildMyExercises, keyOf, myExerciseLine } from "../../session/myExerciseBuild";
+import { HearItChip } from "../coach/HearItChip";
 import type { SessionRun } from "./hooks/useSessionRun";
 
 /**
@@ -220,6 +221,12 @@ export default function MyExercisesList({ session, style }: { session: SessionRu
                 )}
               </div>
               <div className="session-myex-actions">
+                <HearItChip
+                  hearKey={key}
+                  source={() => ({ exercise, bpm: summary.startBpm })}
+                  className="session-secondary"
+                  testId="my-exercise-hear"
+                />
                 <button
                   type="button"
                   className="session-secondary"

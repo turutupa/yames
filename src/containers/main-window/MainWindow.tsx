@@ -164,6 +164,8 @@ import { ToolsView } from "../session/ToolsView";
 import { useLastUsed } from "../session/tools/useLastUsed";
 import { LearningNeck } from "../session/NeckGate";
 import { useJamTakes } from "./hooks/useJamTakes";
+import { useExerciseHear } from "./hooks/useExerciseHear";
+import { ExerciseHearContext } from "../coach/exerciseHear";
 import { somethingOpen, useToolEscape } from "./hooks/useToolEscape";
 /* W32 — the camera comes to Jam. The hook and the preview are eager, like the
    take's machinery is, because they run while a jam is happening; the
@@ -2398,8 +2400,17 @@ export function MainWindow() {
     onZen: () => setIsFullscreen(true),
   });
 
+  // "Hear it" (hear1): one preview of an Exercise outside a Session, for Ask's chip and My exercises' rows.
+  const exerciseHear = useExerciseHear({
+    isPlaying: state.isPlaying,
+    view,
+    sessionActive: sessionRun.run.phase !== "idle",
+    jamTakeRunning: jamTakes.recording,
+    instrument,
+  });
+
   return (
-    <>
+    <ExerciseHearContext.Provider value={exerciseHear}>
     {/* Today's chosen exercises, built outside the runner and handed in (t2e). Memoised: no per-beat render. */}
     <ChosenTodayParts onParts={sessionRun.actions.setChosenParts} />
     <ZenTransition isActive={isFullscreen} themeId={state.theme} disabled={viewTransitions === "off"} level={viewTransitions} animStyle={animationStyle}>
@@ -3524,6 +3535,6 @@ export function MainWindow() {
       animate={!reducedMotion}
     />
     <RecordingPill />
-    </>
+    </ExerciseHearContext.Provider>
   );
 }

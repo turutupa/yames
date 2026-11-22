@@ -336,6 +336,8 @@
       "notesLabel": "Dźwięki: {{n}}, progi od {{from}} do {{to}}",
       "openPaths": "Otwórz Ścieżki",
       "undoLeft": "Cofnięcie wygasło, gdy opuszczono ekran, na którym to dodano. Aby to usunąć, użyj Usuń w Moich ćwiczeniach w Ścieżkach.",
+      "hearIt": "Posłuchaj",
+      "hearStop": "Zatrzymaj",
       "chip": {
         "fret": "Próg {{fret}}",
         "bars": "{{count}} takt",

@@ -332,6 +332,8 @@
       "notesLabel": "{{n}}개 음, {{from}}~{{to}}프렛",
       "openPaths": "코스 열기",
       "undoLeft": "실행 취소는 이것을 추가한 화면을 떠나면서 끝났어요. 빼려면 코스의 내 과제에서 삭제를 사용하세요.",
+      "hearIt": "들어 보기",
+      "hearStop": "정지",
       "chip": {
         "fret": "{{fret}}프렛",
         "bars": "{{count}}마디",
