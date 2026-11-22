@@ -5422,9 +5422,16 @@ ws ::= " "?
         }
         // Every `generate` kind: the template, never the worker.
         let worker = handle.lock().unwrap().llm.clone().expect("resident");
+        let off = create_shared_engine();
         for kind in [GenKind::Tip, GenKind::Greeting, GenKind::Report, GenKind::Summary, GenKind::Chat, GenKind::Drill] {
             let started = std::time::Instant::now();
-            assert!(super::generate(&handle, kind, "Accuracy: 80%").is_ok(), "{kind:?}");
+            // Exactly as with nothing resident (Drill has no template: an
+            // error there too, which the caller turns into its own line).
+            assert_eq!(
+                super::generate(&handle, kind, "Accuracy: 80%").is_ok(),
+                super::generate(&off, kind, "Accuracy: 80%").is_ok(),
+                "{kind:?}"
+            );
             // The template is microseconds; a generation on this model is not.
             assert!(started.elapsed() < std::time::Duration::from_millis(250), "{kind:?} ran a model");
             assert!(
