@@ -35,6 +35,7 @@ import {
   undoInstrumentAnswer,
   undoInstrumentNotNow,
   useInstrumentChoice,
+  useInstrumentPickCount,
   type InstrumentAnswer,
   type InstrumentNotNow,
   type InstrumentUndo,
@@ -66,6 +67,9 @@ export function InstrumentAsk({
 }) {
   const { t } = useTranslation();
   const choice = useInstrumentChoice();
+  // Read for its re-render: a press elsewhere (Settings → Devices, even of the
+  // same id) retires the Undo below through `instrumentUndoGood` (inst3 LOW-3).
+  useInstrumentPickCount();
   const gateHeld = useSyncExternalStore(subscribeCoachSessionBusy, coachHeld, coachHeld);
   const hold = held || gateHeld;
   const offersNotNow = now !== undefined;

@@ -433,6 +433,11 @@
   width: 100%;
   box-sizing: border-box;
 }
+/* Last on Paths, under the Path grids: as wide as they are, not the note's
+   820 px (at 1160 it stopped 34 px short of the grid's right edge; pol5). */
+.path-suggestion {
+  max-width: none;
+}
 .companion-head {
   display: flex;
   align-items: center;

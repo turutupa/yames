@@ -10,6 +10,7 @@ import i18n from "../../i18n";
 import { setCoachClickPlaying, setCoachSessionBusy } from "../../hooks/coachLoadGate";
 import {
   instrumentChoice,
+  noteInstrumentPick,
   publishInstrumentChoice,
   registerInstrumentApplier,
   resetInstrumentChoiceForTests,
@@ -199,6 +200,24 @@ describe("InstrumentAsk", () => {
     act(() => publishInstrumentChoice({ read: true, instrument: "drums", picked: true }));
     expect(screen.getByTestId("instrument-ask-receipt")).toBeInTheDocument();
     expect(screen.queryByTestId("instrument-ask-undo")).toBeNull();
+  });
+
+  // inst3 LOW-3: the Undo could unpick a choice made in Settings.
+  it("the Undo goes once the same instrument is picked again in Settings → Devices", async () => {
+    onFallback();
+    render(<InstrumentAsk />);
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("instrument-ask-bass"));
+    });
+    expect(screen.getByTestId("instrument-ask-undo")).toBeInTheDocument();
+    // MainWindow's Settings path: the press is counted; the choice is unchanged.
+    act(() => {
+      noteInstrumentPick();
+      publishInstrumentChoice({ read: true, instrument: "bass", picked: true });
+    });
+    expect(screen.getByTestId("instrument-ask-receipt")).toBeInTheDocument();
+    expect(screen.queryByTestId("instrument-ask-undo")).toBeNull();
+    expect(applied).toEqual([["bass", true]]);
   });
 
   it("nothing during a Take: hidden while the click sounds or a Session runs, and a Take retires the Undo", async () => {

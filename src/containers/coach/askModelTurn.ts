@@ -244,13 +244,23 @@ function names(read: () => unknown): string[] {
   }
 }
 
-function ids(read: () => unknown): string[] {
+/** One read of a list, or none when it throws. */
+function once(read: () => unknown): unknown {
   try {
-    const list = read();
-    return Array.isArray(list) ? list.map((x: { id?: unknown }) => (typeof x?.id === "string" ? x.id : "")).filter(Boolean) : [];
+    return read();
   } catch {
     return [];
   }
+}
+
+/** Each saved jam's name by its id, from the same element (pol5 review 2, finding 1). */
+function namesById(list: unknown): Map<string, string> {
+  const out = new Map<string, string>();
+  if (!Array.isArray(list)) return out;
+  for (const x of list as { id?: unknown; name?: unknown }[]) {
+    if (typeof x?.id === "string" && x.id) out.set(x.id, typeof x.name === "string" ? x.name : "");
+  }
+  return out;
 }
 
 /**
@@ -291,12 +301,13 @@ async function choose(turn: Live, said: string, language: string, previous: stri
   } catch {
     tempo = null;
   }
+  const jams = once(() => host.jams());
   const request = choiceRequest(
     said,
     choiceFactsFrom(
       ctx,
       { view: facts.view, possible: facts.possible, tempo },
-      { jams: names(() => host.jams()), jamIds: ids(() => host.jams()), presets: names(() => host.presets()), named: namedHere(said, language, host, ctx) },
+      { jams: names(() => jams), jamNames: namesById(jams), presets: names(() => host.presets()), named: namedHere(said, language, host, ctx) },
     ),
     newChoiceId(),
     previous,
