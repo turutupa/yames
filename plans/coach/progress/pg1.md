@@ -45,6 +45,61 @@ prompt's "Tools here" is exactly `when(ctx)` per tool), the eval world (`evalWor
 | 29 | `host.sounding()`, the instrument | `stops` in a proposal, drawings | not needed | never changes accept / refuse |
 | 30 | `host.view()` vs `ctx.screen` (set_tempo, countIn) | set_tempo, set_setting | `Screen:` | shown (equal in the eval world and the app) |
 
-## 2. The prompt changes
+## 2. The prompt changes (8451ee35)
 
-(filled in as the work lands)
+New context lines, verbatim shapes:
+
+```
+Jam loaded: Funk 90            (Jam and Today; "Jam loaded: none" when no saved jam is open)
+Steps these words name: A; B
+Exercises these words name: A; B; C; D; and 3 more
+```
+
+The format line now reads `{"answer":"which"} if it could mean two different things, as when a
+"these words name" line lists two or more` (was: `as when "Paths these words name" lists two or more`).
+
+- One function, `namedFacts` / `namedBy` (`choicePrompt.ts`), for the app (`askModelTurn.ts`, which
+  sent no named line at all before, not even the Paths'), the eval (`askRequestFor`) and the data
+  (`renderRecord`). It puts every run of the typed words to the runner's own matcher
+  (`titleMatches` = `matchByTitle` uncut; `stepHits` / `exerciseHits` split out of `resolve.ts`, so
+  the scopes are the runner's: Steps of the open Path else all, Exercises of all Paths with Level
+  warm-ups); the longest run that names anything wins. A run whose end is a command word names only
+  a title it is exactly. Bound: 4 titles a line, then "and N more"; each line only where a tool
+  that resolves that kind of name is in "Tools here".
+- `Grading: off` in the app when an ungraded run turns the Take cards away (`ungradedPlayer`).
+- `choiceContext` skips a line that does not fit instead of stopping there.
+- Budgets (`estimateTokens`): prefix **1449 of 1470 before and after** (tools and format 1142 of
+  1150, cards 305 of 320; the which line's rewording cost nothing). Contexts over the new data:
+  median 189, p99 410, max 449 of 450. Lists still cut for room on 28 (Jams), 48 (Presets), 13
+  (Followed) of 10,500 records, 1 of them a record that needs its list (finisher_named), 6
+  follow_path records lose the Followed or Jams/Presets lines.
+- The cached prefix stays byte-stable: every new fact is in the context (`choicePrompt.test.ts`,
+  `model.test.ts` "byte-identical turn to turn").
+
+## 3. The data (seed 1, 700 a language, `PG1_MIX`)
+
+- `PG1_MIX` = c3d2bd's with "not a request" 6% -> 5% and **noJam 1%**: "make this my finisher" on
+  Jam with no saved jam or on Today -> none, tag `no-jam` (105 records). finisher_here as a call
+  90, finisher_named 120 (the loaded jam differs from the named one in most Jam-screen records).
+- Ambiguous names that are the command table's own words ("faster", "erste", "aller") are no
+  longer drawn: the line can never list them.
+- 10,500 records: train 9,975, validation 525; call 3675, card 3150, none 1575, which 840, yours
+  735, advice 525. Leak guard: 106 texts dropped (part 3 read; trainData "never come near" green).
+- `coach-train.mjs named-check`: the line agrees with the runner on **678 of 696 which (97.4%)** and
+  573 of 573 Step / Exercise calls (Paths 220 / 223 calls, 161 / 163 which). Old code over the same
+  shape: no Step / Exercise line at all. `trainData.test.ts` now holds every language to 85%.
+- Gates (DGX): tsc pass (`coach-pg1-tsc`); vitest `choicePrompt model src/coach/train evalRun
+  resolve finisher finisher.router evalSet grammar src/containers/coach` 1432 passed, exit 1 on a
+  worker RPC timeout after teardown (`coach-pg1-vt1`, 1252 s under load); re-run of the changed
+  files 0 failures (`coach-pg1-vt2`).
+
+## 4. The blind readers (four sonnet readers, none a writer; seed 11, 36 a language, 540)
+
+Readers saw the rendered context lines (`sample --blind --context`), not the raw situation.
+**which: 86 of 90 agree with the runner (95.6%; c3d2bd: 0 of 90).** All kinds: 489 of 540 (90.6%;
+c3d2bd 382 of 540, 70.7%). By kind: call 89/90, advice 90/90, yours 87/90, card 85/90, none 52/90.
+The 4 which misses: ja ×3 (a name run together with particles reads as one title), pt-BR "etapa
+chamada acorde" (the Step line lists one; the runner's query also hits Paths). 3 cards read as which
+(exercise_purpose with noise lines in CJK). The none misses are the card gate (no Take on screen,
+ungraded, the plan cards) as before, and 3 "this jam" on Today read as make_finisher although the
+context says `Jam loaded: none` (the runner's answer stands: the call does nothing).
