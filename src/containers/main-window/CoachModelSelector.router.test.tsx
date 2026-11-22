@@ -64,8 +64,9 @@ async function mount() {
   await act(async () => {
     await openCoachStartupGate();
   });
-  render(<CoachModelSelector />);
-  return screen.getByRole("button", { name: /Coach model:/ });
+  const { container } = render(<CoachModelSelector />);
+  // By its class, not its English name: some tests run in other languages.
+  return container.querySelector<HTMLElement>(".coach-model-button")!;
 }
 
 const routerEl = () => document.querySelector<HTMLElement>('.coach-model-row[data-router]');

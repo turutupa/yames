@@ -21,6 +21,7 @@ import "../styles/fonts.css";
 import "../styles/global.css";
 import "../styles/session-narrative.css";
 import { installShotMock } from "./mockIpc";
+import { installRouterShot } from "./routerRow";
 import { shotById, SHOTS, SHOT_THEMES } from "./scenarios";
 import { RUNNABLE_PATH_IDS } from "../session/packs";
 import { CHOSEN_VARIANT } from "../containers/session/hooks/useSessionRun";
@@ -109,7 +110,11 @@ if (shot?.stage) {
     .catch((err) => {
       window.__SHOT_ERROR__ = String(err?.message ?? err);
     });
-} else if (shot) installShotMock(shot, theme);
+} else if (shot) {
+  installShotMock(shot, theme);
+  // c3d3bu: the router's row, offered through the seam only in its own scenes.
+  if (shot.coachRouter) installRouterShot(shot.coachRouter);
+}
 
 /**
  * Press something until it has done what it was meant to do.
