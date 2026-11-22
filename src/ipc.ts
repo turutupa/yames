@@ -5,7 +5,7 @@ import { IS_MOBILE } from "./platform";
 import { openUrlNative, requestMicrophone } from "./mobile/native";
 import { load } from "@tauri-apps/plugin-store";
 import { soundStarting } from "./soundGate";
-import { heldCallsMade, hearClaim, hearHeld, hearPending, hearSuperseded, noteSongLoad } from "./session/hearHold";
+import { heldCallsMade, hearEpoch, hearClaim, hearHeld, hearPending, hearSuperseded, noteSongLoad } from "./session/hearHold";
 import type { AppState, BeatEvent, ComponentScores, InstrumentId, SegmentEndReason, SpeedRamp, Subdivision } from "./types";
 
 // Shared store instance (lazy singleton)
@@ -71,12 +71,7 @@ export async function setSubdivision(subdivision: Subdivision): Promise<void> {
  * been made to wait when it was (pol3b, hear1d review L-a). Null whenever
  * nothing waits, which is always the case with nothing held.
  */
-let waitingToggle: { calls: number; merged: boolean } | null = null;
-
-/** Tests only (pol3b review L2): a toggle left waiting by one test is not merged into the next's. */
-export function __resetTogglePlaybackForTests(): void {
-  waitingToggle = null;
-}
+let waitingToggle: { calls: number; epoch: number; merged: boolean } | null = null;
 
 export async function togglePlayback(): Promise<void> {
   // A second press while the first still waits on the hold, with nothing else
@@ -84,7 +79,8 @@ export async function togglePlayback(): Promise<void> {
   // that has not moved, so neither is sent (no downbeat blip, then silence).
   // Nothing held: `waitingToggle` is null and this is one null check.
   const waiting = waitingToggle;
-  if (waiting !== null && hearHeld() && waiting.calls === heldCallsMade()) {
+  // `epoch`: a toggle left waiting by one test is never merged into the next's (review L2).
+  if (waiting !== null && hearHeld() && waiting.calls === heldCallsMade() && waiting.epoch === hearEpoch()) {
     waiting.merged = true;
     waitingToggle = null;
     return;
@@ -92,7 +88,7 @@ export async function togglePlayback(): Promise<void> {
   // A "Hear it" preview lets go first (session/hearHold.ts); none out: same tick.
   const held = hearClaim();
   if (held) {
-    const me = { calls: heldCallsMade(), merged: false };
+    const me = { calls: heldCallsMade(), epoch: hearEpoch(), merged: false };
     waitingToggle = me;
     await held;
     if (waitingToggle === me) waitingToggle = null;

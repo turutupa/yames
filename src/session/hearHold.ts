@@ -66,6 +66,11 @@ let epoch = 0;
  */
 let heldCalls = 0;
 
+/** The tests' reset count (`epoch`): `ipc.ts`'s waiting toggle belongs to one of them. */
+export function hearEpoch(): number {
+  return epoch;
+}
+
 /** How many calls have been made to wait so far (`heldCalls`). */
 export function heldCallsMade(): number {
   return heldCalls;

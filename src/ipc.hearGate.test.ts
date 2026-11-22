@@ -9,7 +9,6 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  __resetTogglePlaybackForTests,
   armCountIn,
   clearSong,
   loadSong,
@@ -59,13 +58,11 @@ const ticks = async () => {
 
 beforeEach(() => {
   __resetHearHoldForTests();
-  __resetTogglePlaybackForTests();
   mockInvoke.mockClear();
 });
 
 afterEach(() => {
   __resetHearHoldForTests();
-  __resetTogglePlaybackForTests();
   vi.useRealTimers();
 });
 
@@ -362,6 +359,19 @@ describe("the third read's findings (hear1d, review hear1c)", () => {
     release();
     await ticks();
     expect(order()).toEqual(["toggle_playback", "set_playing(true)", "toggle_playback"]);
+  });
+
+  it("L-a (pol3b review L2): a toggle left waiting by an earlier test never merges with a later one's", async () => {
+    holdHear();
+    void togglePlayback();
+    __resetHearHoldForTests();
+    mockInvoke.mockClear();
+    const release = holdHear();
+    void togglePlayback();
+    await ticks();
+    release();
+    await ticks();
+    expect(order()).toEqual(["toggle_playback"]);
   });
 
   it("L-a (pol3b): nothing held, two toggles both leave in the same tick", () => {

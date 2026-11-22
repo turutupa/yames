@@ -49,8 +49,9 @@ an agent's shell; the change is committed and takes effect when the orchestrator
 - L1 (not built, by decision): the toggle merge never fires when a Play arms a count-in (the metronome's default:
   `armCountIn` claims between the two toggles), so the double-press blip remains there; it works on Today, Paths
   and Progress.
-- L2 (fixed, tests only): `__resetHearHoldForTests` now resets `heldCalls`, and `ipc.ts`'s
-  `__resetTogglePlaybackForTests` clears `waitingToggle`; `ipc.hearGate.test.ts` calls both.
+- L2 (fixed): `__resetHearHoldForTests` now resets `heldCalls`, and `ipc.ts`'s `waitingToggle` carries the
+  hold's `hearEpoch()` (bumped by that reset), so a toggle from an earlier test never merges. Not a new `ipc.ts`
+  export: the frozen-surface test (`src/test/parity/surface.test.ts`) refuses one.
 
 Not built: L-a's other half (the hold dropped on an L2 cut, or a Stop in the main window waiting up to P's answer).
 
