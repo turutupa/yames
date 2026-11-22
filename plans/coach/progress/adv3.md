@@ -109,3 +109,7 @@ check's id order and shape held, and the answers they did not fix were copied ve
   syllables found in the locale (the reader's one unfixed finding).
 
 ## Gates
+
+At 87d18db6, on the DGX queue: `coach-adv3-tsc2` (tsc --noEmit) exit 0; `coach-adv3-vt2`
+(advice.locales.test.ts 58 tests + advice.data.test.ts) 147 passed; `coach-adv3-vt3`
+(src/test/i18n.locales.test.ts + src/test/i18n.coverage.test.ts) 11 passed. ADVICE_LANGS stays ["en"].
