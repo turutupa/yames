@@ -246,6 +246,16 @@
   min-width: 64px;
   justify-content: center;
 }
+/* inst2: "Not now", the quieter third answer: no ring, the quiet ink, the
+   same size as the two answers. */
+.instrument-ask-later {
+  border-color: transparent;
+  color: var(--coach-quiet);
+  font-weight: 500;
+}
+.instrument-ask-later:hover {
+  border-color: var(--coach-hair);
+}
 /* inst1: "Guitar or bass?" and its Undo, a thumb's size on a touch screen. */
 @media (pointer: coarse) {
   .instrument-ask .coach-chip {
@@ -655,6 +665,19 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+/* "Make this my finisher" on Jam (leg c5a1b): the button at the row's end, its
+   receipt in its place. */
+.jam-finisher-receipt {
+  margin: 0;
+  font-size: 14px;
+  color: var(--coach-ink);
+  overflow-wrap: anywhere;
+}
+.jam-finisher-tag {
+  flex: none;
+  font-size: 13px;
+  color: var(--coach-quiet);
 }
 .tool-coach .coach-note {
   max-width: none;

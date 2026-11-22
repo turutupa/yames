@@ -7,7 +7,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import i18n from "../../i18n";
-import { __setModelLangsForTests } from "../../coach/ask/model";
+import { __resetModelForTests, __setModelLangsForTests, __setProseEnabledForTests, noteProseBackend } from "../../coach/ask/model";
 import { CoachSettingsSection } from "./CoachSettingsSection";
 import { answersLine, modelUsable } from "./CoachSettingsGroups";
 import type { BrainTier } from "../../types";
@@ -102,8 +102,22 @@ describe("Settings → Coach's groups", () => {
       key: "settings.coach.answersLangs",
       params: { langs: "English and Spanish" },
     });
+    // c3cc: prose ships off (`PROSE_ENABLED`), so a usable model in English promises no advice.
     expect(answersLine("full", "en", true).key).toBe("settings.coach.answersRuleMade");
-    expect(answersLine("off", "en", true).key).toBe("settings.coach.answersRuleMade");
+    // c3cb (review M3a): with prose switched on, a usable model with no language switched on writes labelled advice in English.
+    __setProseEnabledForTests(true);
+    try {
+      expect(answersLine("full", "en", true).key).toBe("settings.coach.answersAdvice");
+      expect(answersLine("full", "de", true).key).toBe("settings.coach.answersRuleMade");
+      expect(answersLine("full", "en", false).key).toBe("settings.coach.answersRuleMade");
+      expect(answersLine("off", "en", true).key).toBe("settings.coach.answersRuleMade");
+      // c3cb re-read L2: not where Ask offers none (a CPU build).
+      noteProseBackend("cpu");
+      expect(answersLine("full", "en", true).key).toBe("settings.coach.answersRuleMade");
+    } finally {
+      __resetModelForTests();
+    }
+    expect(t("settings.coach.answersAdvice")).toMatch(/general advice in English/);
   });
 
   // Review c6a L1: "In its own words in: …" only with a model this device can use.

@@ -35,7 +35,13 @@
       "makeExercise": "已把{{what}}加入我的练习。",
       "makeExerciseAdding": "正在把{{what}}加入我的练习…",
       "undoMakeExercise": "已从我的练习中移除。",
-      "undoMakeExerciseDoing": "正在把它从我的练习中移除…"
+      "undoMakeExerciseDoing": "正在把它从我的练习中移除…",
+      "makeFinisher": "{{jam}}已成为今天的收尾：这次练习的最后一部分，不评分。",
+      "makeFinisherShort": "{{jam}}已成为今天的收尾。今天是{{minutes}}分钟，而收尾出现在{{slot}}分钟：选{{slot}}分钟才能弹它。",
+      "makeFinisherNoSlot": "{{jam}}已成为今天的收尾。今天的计划不以乐队收尾，而收尾只会取代乐队的位置：绝不会取代复习、提速或你自己添加的练习。",
+      "makeFinisherDoing": "正在把{{jam}}设为今天的收尾…",
+      "undoMakeFinisher": "今天的收尾已恢复原样。",
+      "undoMakeFinisherDoing": "正在恢复今天的收尾…"
     },
     "propose": {
       "goTo": "打开{{screen}}？",
@@ -68,7 +74,14 @@
       "setGoal": "把这个记为你的目标：“{{to}}”",
       "setGoalFrom": "把你的目标从“{{from}}”改为“{{to}}”",
       "makeExercise": "把它加入我的练习",
-      "undoMakeExercise": "把它从我的练习中移除"
+      "undoMakeExercise": "把它从我的练习中移除",
+      "makeFinisher": "把{{jam}}设为今天的收尾：今天这次练习的最后一部分，不评分",
+      "makeFinisherReplaces": "把{{jam}}设为今天的收尾，取代{{before}}：今天这次练习的最后一部分，不评分",
+      "makeFinisherShort": "把{{jam}}设为今天的收尾：不评分，出现在{{slot}}分钟（今天是{{minutes}}分钟）",
+      "makeFinisherShortReplaces": "把{{jam}}设为今天的收尾，取代{{before}}：不评分，出现在{{slot}}分钟（今天是{{minutes}}分钟）",
+      "makeFinisherNoSlot": "把{{jam}}设为今天的收尾：不评分，计划以乐队收尾时才会弹（今天的计划不是）",
+      "makeFinisherNoSlotReplaces": "把{{jam}}设为今天的收尾，取代{{before}}：不评分，计划以乐队收尾时才会弹（今天的计划不是）",
+      "undoMakeFinisher": "把今天的收尾恢复原样"
     },
     "stops": {
       "click": "节拍点击会停止。",
@@ -110,8 +123,10 @@
       "twoClicks": "每拍两下",
       "oneClick": "每拍一下",
       "openSettings": "打开设置 · {{section}}",
-      "showBars": "显示第{{from}}到{{to}}小节"
+      "showBars": "显示第{{from}}到{{to}}小节",
+      "makeFinisher": "把这个设为我的收尾"
     },
+    "finisherTag": "今天的收尾",
     "verb": {
       "start": "开始",
       "play": "播放",
@@ -220,6 +235,19 @@
           "unreadable": "刚才读不了我的练习，所以什么也没移除。",
           "failed": "刚才保存不了我的练习，所以它还在那里。"
         }
+      },
+      "finisher": {
+        "noJam": "说出是哪个即兴伴奏，或先在即兴伴奏页打开一个。",
+        "draft": "先保存这个即兴伴奏。",
+        "unsaved": "先保存对这个即兴伴奏的修改。",
+        "already": "{{jam}}已经是今天的收尾了。",
+        "unreadable": "读不了今天的收尾，所以什么也没改。",
+        "failed": "刚才保存不了今天的收尾，所以什么也没改。",
+        "undo": {
+          "gone": "今天的收尾后来变了，所以保持原样。",
+          "unreadable": "读不了今天的收尾，所以什么也没恢复。",
+          "failed": "刚才保存不了今天的收尾，所以它保持原样。"
+        }
       }
     },
     "yours": {
@@ -304,6 +332,8 @@
       "notesLabel": "{{n}} 个音，第 {{from}} 到 {{to}} 品",
       "openPaths": "打开路线",
       "undoLeft": "离开添加它的那个界面时，撤销就失效了。要移除它，请在路线里的我的练习中点“移除”。",
+      "hearIt": "听一听",
+      "hearStop": "停止",
       "chip": {
         "fret": "第 {{fret}} 品",
         "bars": "{{count}} 小节",

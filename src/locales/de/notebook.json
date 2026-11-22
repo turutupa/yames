@@ -116,7 +116,10 @@
         "guitar": "Gitarre",
         "bass": "Bass",
         "savedGuitar": "Gespeichert: Gitarre. Die Werkzeuge hören weiter auf eine E-Gitarre, wie bisher; deine Übungserinnerung und der Coach nennen sie jetzt.",
-        "savedBass": "Gespeichert: Bass. Die Werkzeuge hören auf einen Bass; der Coach, deine Übungserinnerung, die Saiten und die Band im Jam und die Session-Demos richten sich danach. Die Pfade bleiben für Gitarre geschrieben, und Heute und Pfade weisen darauf hin."
+        "savedBass": "Gespeichert: Bass. Die Werkzeuge hören auf einen Bass; der Coach, deine Übungserinnerung, die Saiten und die Band im Jam und die Session-Demos richten sich danach. Die Pfade bleiben für Gitarre geschrieben, und Heute und Pfade weisen darauf hin.",
+        "notNow": "Nicht jetzt",
+        "notNowHidden": "Hier sieben Tage lang nicht gefragt, danach noch einmal. Einstellungen → Übungscoach → Übungserinnerung fragt es auch.",
+        "notNowForGood": "Hier nicht mehr gefragt. Einstellungen → Übungscoach → Übungserinnerung fragt es weiterhin."
       }
     }
   }

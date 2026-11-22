@@ -35,7 +35,13 @@
       "makeExercise": "Đã thêm {{what}} vào Bài của tôi.",
       "makeExerciseAdding": "Đang thêm {{what}} vào Bài của tôi…",
       "undoMakeExercise": "Đã gỡ khỏi Bài của tôi.",
-      "undoMakeExerciseDoing": "Đang gỡ khỏi Bài của tôi…"
+      "undoMakeExerciseDoing": "Đang gỡ khỏi Bài của tôi…",
+      "makeFinisher": "{{jam}} là phần kết hôm nay: phần cuối của buổi tập, không chấm.",
+      "makeFinisherShort": "{{jam}} là phần kết hôm nay. Hôm nay tập {{minutes}} phút, và phần kết có ở mốc {{slot}} phút: chọn {{slot}} phút để chơi nó.",
+      "makeFinisherNoSlot": "{{jam}} là phần kết hôm nay. Kế hoạch hôm nay không kết thúc bằng ban nhạc, và phần kết chỉ thế chỗ của ban nhạc: không bao giờ thế chỗ một bài ôn tập, một bài đẩy tempo hay một bài bạn đã thêm.",
+      "makeFinisherDoing": "Đang đặt {{jam}} làm phần kết hôm nay…",
+      "undoMakeFinisher": "Phần kết hôm nay đã về như cũ.",
+      "undoMakeFinisherDoing": "Đang trả phần kết hôm nay về như cũ…"
     },
     "propose": {
       "goTo": "Mở {{screen}}?",
@@ -68,7 +74,14 @@
       "setGoal": "Giữ làm mục tiêu của bạn: “{{to}}”",
       "setGoalFrom": "Đổi mục tiêu của bạn từ “{{from}}” thành “{{to}}”",
       "makeExercise": "Thêm vào Bài của tôi",
-      "undoMakeExercise": "Gỡ khỏi Bài của tôi"
+      "undoMakeExercise": "Gỡ khỏi Bài của tôi",
+      "makeFinisher": "Đặt {{jam}} làm phần kết hôm nay: phần cuối của buổi tập hôm nay, không chấm",
+      "makeFinisherReplaces": "Đặt {{jam}} làm phần kết hôm nay thay cho {{before}}: phần cuối của buổi tập hôm nay, không chấm",
+      "makeFinisherShort": "Đặt {{jam}} làm phần kết hôm nay: không chấm, và nó có ở mốc {{slot}} phút (hôm nay {{minutes}} phút)",
+      "makeFinisherShortReplaces": "Đặt {{jam}} làm phần kết hôm nay thay cho {{before}}: không chấm, và nó có ở mốc {{slot}} phút (hôm nay {{minutes}} phút)",
+      "makeFinisherNoSlot": "Đặt {{jam}} làm phần kết hôm nay: không chấm, và nó chơi khi kế hoạch kết thúc bằng ban nhạc (kế hoạch hôm nay thì không)",
+      "makeFinisherNoSlotReplaces": "Đặt {{jam}} làm phần kết hôm nay thay cho {{before}}: không chấm, và nó chơi khi kế hoạch kết thúc bằng ban nhạc (kế hoạch hôm nay thì không)",
+      "undoMakeFinisher": "Trả phần kết hôm nay về như cũ"
     },
     "stops": {
       "click": "Tiếng click dừng.",
@@ -110,8 +123,10 @@
       "twoClicks": "Hai click mỗi phách",
       "oneClick": "Một click mỗi phách",
       "openSettings": "Mở Cài đặt · {{section}}",
-      "showBars": "Xem ô nhịp {{from}} đến {{to}}"
+      "showBars": "Xem ô nhịp {{from}} đến {{to}}",
+      "makeFinisher": "Đặt jam này làm phần kết"
     },
+    "finisherTag": "Phần kết hôm nay",
     "verb": {
       "start": "Bắt đầu",
       "play": "Chơi",
@@ -220,6 +235,19 @@
           "unreadable": "Lúc này không đọc được Bài của tôi, nên chưa xóa gì cả.",
           "failed": "Lúc này không lưu được Bài của tôi, nên nó vẫn còn đó."
         }
+      },
+      "finisher": {
+        "noJam": "Hãy nói jam nào, hoặc mở một jam ở Jam trước.",
+        "draft": "Hãy lưu jam này trước.",
+        "unsaved": "Hãy lưu các thay đổi của jam này trước.",
+        "already": "{{jam}} đã là phần kết hôm nay rồi.",
+        "unreadable": "Không đọc được phần kết hôm nay, nên chưa đổi gì cả.",
+        "failed": "Lúc này không lưu được phần kết hôm nay, nên chưa đổi gì cả.",
+        "undo": {
+          "gone": "Phần kết hôm nay đã thay đổi từ đó, nên được giữ nguyên.",
+          "unreadable": "Không đọc được phần kết hôm nay, nên chưa trả lại gì cả.",
+          "failed": "Lúc này không lưu được phần kết hôm nay, nên nó giữ nguyên như hiện tại."
+        }
       }
     },
     "yours": {
@@ -304,6 +332,8 @@
       "notesLabel": "{{n}} nốt, phím {{from}} đến {{to}}",
       "openPaths": "Mở Lộ trình",
       "undoLeft": "Hoàn tác đã hết hiệu lực khi bạn rời màn hình nơi bài này được thêm. Để gỡ bài này ra, hãy dùng Xóa trong Bài của tôi, ở Lộ trình.",
+      "hearIt": "Nghe thử",
+      "hearStop": "Dừng",
       "chip": {
         "fret": "Phím {{fret}}",
         "bars": "{{count}} ô nhịp",

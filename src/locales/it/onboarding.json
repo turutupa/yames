@@ -68,9 +68,9 @@
     "coach": {
       "title": "Coach di studio",
       "what1": "Il coach legge le tue take e i tuoi percorsi: ti dà la riga di Oggi, una nota dopo una take e risposte quando chiedi.",
-      "question": "Il coach deve rispondere anche con parole sue?",
+      "question": "Un modello deve anche mettere le note del coach con parole sue?",
       "withoutModel": "Disattivato ti dà comunque la riga, la nota, gli strumenti e risposte dalle tue take e dai tuoi percorsi.",
-      "modelBuys": "Con un modello, una domanda che le risposte proprie dell'app non coprono riceve una risposta con le parole del modello, indicata come consiglio generale. Tutto ciò che viene misurato arriva comunque dall'app.",
+      "modelBuys": "Con un modello, la nota dopo una take e il riepilogo dopo una sessione possono essere riscritti con parole del modello, e in inglese anche i suggerimenti mentre suoni. Chiedi risponde sempre con le regole proprie dell'app, e tutto ciò che viene misurato arriva comunque dall'app.",
       "privacy": "Tutto gira su questa macchina. Il tuo audio non esce mai e le build di rilascio non lo registrano.",
       "recommended": "Consigliato",
       "off": {

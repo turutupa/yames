@@ -159,6 +159,13 @@ const DELIBERATELY_REMOVED: readonly string[] = [
   "onboarding.coach.timing.desc",
   "onboarding.coach.tryListening.label",
   "onboarding.coach.tryListening.hint",
+  // Leg c3c: Ask no longer calls the old free chat, so "No answer came back this
+  // time." has no turn to end; and the model writes words of its own in English
+  // only, so the non-English lines that promised them went.
+  "ask.reply.nothing",
+  "help.ui.empty.searchLoading",
+  "help.ui.empty.searchModel",
+  "help.ui.reply.searchLocal",
 ];
 
 function englishKeys(): string[] {

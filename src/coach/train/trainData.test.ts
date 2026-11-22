@@ -50,12 +50,14 @@ describe("the training files", () => {
       expect(readme, `${lng}.jsonl changed`).toContain(`| ${lng}.jsonl | ${hash} |`);
       for (const item of parseSetFile(raw.toString("utf8"))) guard.add(lng, item.text);
       expect(guard.size(lng), lng).toBeGreaterThan(0);
-      // Part 2 (leg ho2), hashed on its own row: guarded the same way.
-      const part2 = join(EVALS, "tools", "part2", `${lng}.jsonl`);
-      if (!existsSync(part2)) continue;
-      const raw2 = readFileSync(part2);
-      expect(readme, `part2/${lng}.jsonl changed`).toContain(`| part2/${lng}.jsonl | ${createHash("sha256").update(raw2).digest("hex")} |`);
-      for (const item of parseSetFile(raw2.toString("utf8"))) guard.add(lng, item.text);
+      // Parts 2 (leg ho2) and 3 (leg ho3), each hashed on its own row: guarded the same way.
+      for (const part of ["part2", "part3"]) {
+        const file = join(EVALS, "tools", part, `${lng}.jsonl`);
+        if (!existsSync(file)) continue;
+        const rawN = readFileSync(file);
+        expect(readme, `${part}/${lng}.jsonl changed`).toContain(`| ${part}/${lng}.jsonl | ${createHash("sha256").update(rawN).digest("hex")} |`);
+        for (const item of parseSetFile(rawN.toString("utf8"))) guard.add(lng, item.text);
+      }
     }
     const leaks = ALL.filter((r) => guard.leak(r.language, r.text) !== null).map((r) => `${r.id}: ${r.text}`);
     expect(leaks).toEqual([]);
@@ -81,10 +83,15 @@ describe("the training files", () => {
       }
       // Weighted to the decisions the stock models miss: calls well under the held-out set's two in three.
       expect(mine.filter((r) => r.kind === "call").length / mine.length, lng).toBeLessThan(0.5);
-      // Cards on (leg c3int): about a fifth are card answers, and some card questions are turned away.
+      // Cards on (leg c3int), at c3da's 30% (leg c3d2bd), and some card questions are turned away.
       const cards = mine.filter((r) => r.kind === "card").length / mine.length;
-      expect(cards, `${lng} card share`).toBeGreaterThan(0.15);
-      expect(cards, `${lng} card share`).toBeLessThan(0.25);
+      expect(cards, `${lng} card share`).toBeGreaterThan(0.25);
+      expect(cards, `${lng} card share`).toBeLessThan(0.35);
+      // "which" near the held-out set's share (c3da 5.2), and about 5% advice (c3c's answer).
+      expect(mine.filter((r) => r.kind === "which").length / mine.length, `${lng} which share`).toBeLessThan(0.1);
+      const advice = mine.filter((r) => r.kind === "advice").length / mine.length;
+      expect(advice, `${lng} advice share`).toBeGreaterThan(0.03);
+      expect(advice, `${lng} advice share`).toBeLessThan(0.07);
       expect(mine.some((r) => r.tags.includes("card-near")), `${lng} card near-misses`).toBe(true);
       expect(VALIDATION.some((r) => r.language === lng && r.kind === "card"), `${lng} card validation`).toBe(true);
     }
@@ -102,7 +109,7 @@ describe("the training files", () => {
     it("has every answer from the runner, and no number the player did not say", () => {
       const wrong: string[] = [];
       for (const r of mine) {
-        const e = r.call ? effectOf(r.call, r.situation, lng, paths) : null;
+        const e = r.call ? effectOf(r.call, r.situation, lng, paths, r.world) : null;
         if (r.expect.kind === "call") {
           const ok = e !== null && (e.did !== null || e.refused?.startsWith("notWiredYet:") || (r.tags.includes("already") && ALREADY.test(e.refused ?? "")));
           if (!ok) wrong.push(`${r.id}: not accepted`);

@@ -168,7 +168,7 @@ describe("W4 — what the screen says", () => {
     expect(screen.getByText(/reads your Takes and your Paths/i)).toBeInTheDocument();
     expect(screen.queryByText(/listens through your audio input/i)).toBeNull();
     expect(screen.getByTestId("coach-question")).toHaveTextContent(
-      "Should the coach also answer in its own words?",
+      "Should a model also put the coach's notes in its own words?",
     );
     expect(
       screen.getByText("Off still gives you the line, the note, the tools and answers from your Takes and Paths."),
@@ -181,15 +181,18 @@ describe("W4 — what the screen says", () => {
     ).toBeInTheDocument();
   });
 
-  // Review c6a M1: the question stays (a loaded model does answer, in Ask, a
-  // question nothing else covers: `answerAsk`), and under the tiers one line
-  // says exactly what the download buys, labelled general advice.
-  it("says under the tiers what a model buys today: general advice for what the app does not answer", async () => {
+  // Review c6a M1, then c3cc: Ask's prose ships off (`PROSE_ENABLED`), so the
+  // question and the line under the tiers say what a model does today: it may
+  // reword the note after a Take, the session summary and (English) the tips;
+  // Ask answers by rule. Nothing promises advice.
+  it("says under the tiers what a model buys today, and promises no advice", async () => {
     await mount();
     const buys = screen.getByTestId("coach-model-buys");
     expect(buys).toHaveTextContent(
-      "With a model, a question the app's own answers don't cover gets a reply in the model's own words, labelled as general advice. Everything measured comes from the app either way.",
+      "With a model, the note after a Take and the summary after a session may be put in the model's own words, and in English so may the tips while you play. Ask still answers from the app's own rules, and everything measured comes from the app either way.",
     );
+    expect(buys.textContent).not.toMatch(/general advice|gets a reply/i);
+    expect(screen.getByTestId("coach-question").textContent).not.toMatch(/answer/i);
     // After the tier cards, not above them.
     const tiers = screen.getByTestId("coach-tiers");
     expect(tiers.compareDocumentPosition(buys) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

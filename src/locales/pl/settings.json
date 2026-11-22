@@ -147,6 +147,7 @@
       },
       "answersRuleMade": "Trener odpowiada na podstawie twoich podejść i ścieżek.",
       "answersLangs": "Własnymi słowami w językach: {{langs}}.",
+      "answersAdvice": "Trener odpowiada na podstawie twoich podejść i ścieżek. Gdy model jest gotowy, daje też ogólne rady po angielsku, oznaczone jako takie.",
       "notebook": {
         "leftOutTitle": "Pominięte wiersze",
         "empty": "Nic nie pominięto.",
@@ -596,12 +597,12 @@
     "other": "Inne"
   },
   "instrumentPicker": {
-    "title": "Na jakiej gitarze grasz?",
+    "title": "Na czym grasz?",
     "subtitle": "Ścieżki i sesje są na razie pisane na gitarę. Wybierz swoją, a Yames dostroi do niej słuchanie.",
     "subtitleMobile": "Ścieżki i sesje są na razie pisane na gitarę. Wybierz tę, na której grasz.",
     "skip": "Pomiń — wybiorę później",
-    "otherInstruments": "Bas, perkusja albo pianino? Wybierz w Ustawieniach: metronom, ćwiczenia i jam działają z każdym instrumentem.",
-    "keepCurrent": "Twój instrument teraz: {{instrument}}. Wybierz gitarę, żeby zmienić, albo idź dalej, żeby go zostawić.",
-    "unreadable": "Twojego instrumentu nie udało się teraz odczytać, więc konfiguracja zostawia go bez zmian; naciśnięcie gitary go zapisze."
+    "otherInstruments": "Perkusja albo pianino? Wybierz w Ustawieniach: metronom, ćwiczenia i jam działają z każdym instrumentem.",
+    "keepCurrent": "Twój instrument teraz: {{instrument}}. Wybierz powyżej, żeby zmienić, albo idź dalej, żeby go zostawić.",
+    "unreadable": "Twojego instrumentu nie udało się teraz odczytać, więc konfiguracja zostawia go bez zmian; naciśnięcie jednej z opcji powyżej go zapisze."
   }
 }

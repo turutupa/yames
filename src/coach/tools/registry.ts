@@ -22,6 +22,7 @@ import { PRACTICE_TOOLS } from "./practice";
 import { READ_TOOLS } from "./read";
 import { TODAY_TOOLS } from "./today";
 import { PLAY_TOOLS } from "./play";
+import { FINISHER_TOOLS } from "./finisher";
 import { SETTINGS_TOOLS } from "./settings";
 import type { CoachTool, ToolCatalogue, ToolSpec } from "./types";
 
@@ -75,6 +76,8 @@ export const COACH_TOOLS: readonly CoachTool[] = flagged([
   ...PRACTICE_TOOLS,
   ...TODAY_TOOLS,
   ...PLAY_TOOLS,
+  // The last tool (leg c5a1b): after it the catalogue is frozen for the router's training.
+  ...FINISHER_TOOLS,
   ...SETTINGS_TOOLS,
 ]);
 

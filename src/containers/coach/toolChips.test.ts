@@ -34,7 +34,7 @@ describe("the chips per screen", () => {
     ["Tools", { view: "tools" }, ["go-beat", "go-drill", "go-jam", "go-songs"]],
     ["Metronome", { view: "beat", subdivision: 1 }, ["slower", "faster", "subdivision", "go-today"]],
     ["Drill", { view: "drill", subdivision: 2 }, ["slower", "faster", "subdivision", "go-today"]],
-    ["Jam", { view: "jam" }, ["slower", "faster", "go-today"]],
+    ["Jam", { view: "jam" }, ["slower", "faster", "make-finisher", "go-today"]],
     ["Setlist", { view: "setlist" }, ["go-today", "settings-practice"]],
     ["Songs, a song open", { view: "songs", song: true }, ["bars", "go-today"]],
     ["Songs, none", { view: "songs" }, ["go-today"]],

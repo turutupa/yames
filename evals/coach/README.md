@@ -95,8 +95,35 @@ is a second file per language with its **own hash row**, so every number taken b
 - Not in it: the 14 cards added since part 1 (Path, plan, theory, help), `make_finisher`, the "advice"
   answer: their items come with c3d2b, for all fifteen languages.
 
+## Part 3: the newer cards, `make_finisher`, "advice" (leg ho3, 2026-11-21)
+
+`tools/part3/<lng>.jsonl` in all fifteen languages (ids `<lng>-p3-NNN`), 23 items a language, 345 in all:
+what parts 1 and 2 do not cover. Parts 1 and 2 and their hashes are unchanged; `--part 1,2` reproduces every
+number taken before part 3 (`--part 3` reads it alone; the default reads all three).
+
+- **The fourteen cards added after part 1**, one item each a language: `exercise_purpose`, `exercise_how`,
+  `exercise_try`, `plan_why`, `plan_tempo`, `plan_next`, `plan_skip`, `plan_minutes` (`minutes`),
+  `plan_return`, `scale_fits` and `chord_notes` (`root`, `suffix`), `pass_mark_ms` (`value` when a
+  percentage is named), `clean_tempo`, `suggest_path`. Plus two near-misses a language, rotated over eight
+  kinds (a chord's grip is `show_chord`, "set it to 10 minutes" is `set_minutes`, "open / follow that Path"
+  is a call, "what went wrong" is `where_slipped`, "is my tone graded" is `why_not_counted`, "what does the
+  pass mark check" is `score_made_of`, "what key is this song in" is `none`).
+- **`make_finisher`**, three a language: this jam (no name: `view: "jam"` with `situation.jam`, the jam
+  loaded there, a field added for it), a named jam (Jam or Today), and one asked where it is not offered.
+  **The convention for a tool out of its context**: `{"kind":"none"}` tagged `wrong-screen`, as part 1
+  already did ("slower" on Today) and as the prompt says ("none ... for a tool that is not in Tools here").
+- **"advice"** (`{"kind":"advice"}`, c3c's answer), three a language (technique, practice habits, relaxing
+  / muting / timing in general), and one look-alike that is not: a question about the player's own numbers
+  on this Exercise (a card), a request to change a grade (`yours`, `grades`), or a tuning question (`none`:
+  the app has no tuner).
+- Written and read as part 2 was (one sonnet writer per language from a kit and a plan, blind to the
+  training data; a second reader per language answering every line blind, in a shuffled order under
+  masked ids; the leg settled every difference; counts in `plans/coach/progress/ho3.md`). No part-3 text is
+  within an edit distance of 3 of a training or validation record, a part-1 or part-2 item, or another
+  part-3 item.
+
 **The wall.** Nobody who writes training data (wordings, records, reviews under `evals/coach/train/`) may
-open `tools/` or `tools/part2/`, or be shown a line of either. The training side only ever reads these
+open `tools/`, `tools/part2/` or `tools/part3/`, or be shown a line of any of them. The training side only ever reads these
 files through the leak guard (`scripts/coach-train.mjs`, `trainData.test.ts`), which checks both parts'
 hashes and drops any training text too close to an item. This README quotes no item.
 
@@ -136,3 +163,23 @@ Part 2 (leg ho2), one row per file, the rows above unchanged:
 | part2/ko.jsonl | 5bba6811655114d27dcd2d484af9dec3339a84a00c0e71059ea9a228c469567a |
 | part2/zh-CN.jsonl | bd9c7f53856973e30cf31bfaa70cca8fff978feb39000b8af5de9e5f00b45a5d |
 | part2/zh-TW.jsonl | 9c35be8e4c8fe875a183c158232300b915c9b8542995de0d35931ededb1427be |
+
+Part 3 (leg ho3), one row per file, the rows above unchanged:
+
+| file | sha256 |
+|---|---|
+| part3/en.jsonl | 315826d67d926dfac9903e9eefabe39f05ac3141fb2ba54cf03eb92661289de9 |
+| part3/es.jsonl | 383f62b6bff80ade4c94b4c4c141f1d9cf7f0334a787f2e41ad98187458525f3 |
+| part3/de.jsonl | 83b5c0c61a69aebb2abf4863be0222ae81a0d3b8c51eb59ee765262e2aff5643 |
+| part3/fr.jsonl | be33418b5936d784501fe5801b95257e60587c74c2f01811c0d060d467e69600 |
+| part3/it.jsonl | 7aaec537e210be26c3f6264f3ed24d360f41beceb7312ed1d11ae4f94fe3f3fa |
+| part3/pt-BR.jsonl | da7d9f49a5fdb8afd98045647aa6adcf0b840c22ab3249205fba32fc16b2f2d9 |
+| part3/nl.jsonl | d51a39a33f91ad445105664bf7313e2960c52ca12f57ffea54e2a00171f3a031 |
+| part3/pl.jsonl | cad2fcfd3d8e31d35626b3ef75e5478e66fe1f2460de2d3122c6756f34853d14 |
+| part3/tr.jsonl | 9d7d33510e22b50cc20d0e18d690e8a720fc100cd5c381b4fefc023f519d868d |
+| part3/ru.jsonl | 5d6bf8b7f3a6e584e97268d12a1bc7c1f8d434fc3cef6afdb40fa0bbf21f3836 |
+| part3/vi.jsonl | 5cf9c86d1d3cedb108ce6000831a478340bbb0724218747e38b9e79d138867c6 |
+| part3/ja.jsonl | 32b94e463f30a73aa0b2d51070bdefd32c4b889321ad3c5dd748e3ee1a1fd3bf |
+| part3/ko.jsonl | 0ae853836b961c2c1eedfc47e1c7370524bcfeec4755f0a4fc2102b5ca79529a |
+| part3/zh-CN.jsonl | e8b56cf026d0b5413b2ed7c92a12188d4c156f08ebf04ce7d6d5cf13c817379e |
+| part3/zh-TW.jsonl | bc11effda0bc77e5268ab929ce129ce5e5a856d3b560981015f345e4e94d00f2 |

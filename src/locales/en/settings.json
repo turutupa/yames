@@ -147,6 +147,7 @@
       },
       "answersRuleMade": "The coach answers from your Takes and Paths.",
       "answersLangs": "In its own words in: {{langs}}.",
+      "answersAdvice": "The coach answers from your Takes and Paths. With a model ready, it also gives general advice in English, labelled as such.",
       "notebook": {
         "leftOutTitle": "Lines you left out",
         "empty": "Nothing left out.",
@@ -596,12 +597,12 @@
     "other": "Other"
   },
   "instrumentPicker": {
-    "title": "Which guitar do you play?",
+    "title": "What do you play?",
     "subtitle": "Paths and Sessions are written for guitar for now. Pick yours and Yames tunes how it listens.",
     "subtitleMobile": "Paths and Sessions are written for guitar for now. Pick the one you play.",
     "skip": "Skip — I'll pick later",
-    "otherInstruments": "Bass, drums or piano? Choose it in Settings: the metronome, drills and jam work for every instrument.",
-    "keepCurrent": "Your instrument now: {{instrument}}. Pick a guitar to switch, or go on to keep it.",
-    "unreadable": "Your instrument could not be read this time, so setup leaves it as it is; pressing a guitar saves it."
+    "otherInstruments": "Drums or piano? Choose it in Settings: the metronome, drills and jam work for every instrument.",
+    "keepCurrent": "Your instrument now: {{instrument}}. Pick one above to switch, or go on to keep it.",
+    "unreadable": "Your instrument could not be read this time, so setup leaves it as it is; pressing one above saves it."
   }
 }
