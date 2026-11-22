@@ -1,21 +1,33 @@
 # Test this build (Sunday 2026-11-22)
 
-Both files are in `C:\Users\delgado\Desktop\yames-test\`.
+All files are in `C:\Users\delgado\Desktop\yames-test\`. There are two pairs; use the first.
 
-**Windows: `Yames_1.3.0-local.2611220039_arm64-setup_4aaf846b.exe`**, built at 00:42 from
-`coach` at 4aaf846b. SHA-256 `EE699E66108F33B59FAD404BDD2EDF71A1F373105D1A6D5B8050FF59F2A9F5B0`.
+**Use these (the coach work plus the note-detection work, its switches off):**
+- Windows: **`Yames_1.3.0-local.2611220139_arm64-setup_0a831f20.exe`**
+  (SHA-256 `8A358A98643FB656432788AF84B0FF831FF7EFAB21F900ACB5EEFBDE1DC1C05C`)
+- Android: **`Yames_1.3.0-beta.15_arm64_0a831f202d.apk`**
+  (SHA-256 `311036ef16140441b08ea1a6920ff6fa32b3273ea7b934ebdef322cd265e5fa5`)
+- Built by the relay from `revamp` at 0a831f20: everything in this checklist, plus the two
+  note-detection branches with every model switch off. On that exact code the Windows PC ran
+  the type check, 53,283 unit tests, the build and 1,307 Rust tests, all passing; the relay's
+  detection bench reads "0 worse, 0 better" with the switches off. The full screen-layout
+  suite and the click probe ran on the pair below, not on this one (the screens' code is the
+  same but for six lines).
 
-- Run it. SmartScreen: "More info" → "Run anyway". It is the same app with a newer version
-  stamp, so it should install over the older test build and find your settings (not tried:
-  nobody has run it).
-- It was built and never started: you are the first to open it. The Windows-only audio code
-  compiled; nothing on this PC was changed besides the files in that folder.
+**The fallback (the coach work alone; what every line below was checked against):**
+- Windows: `Yames_1.3.0-local.2611220039_arm64-setup_4aaf846b.exe`
+  (SHA-256 `EE699E66108F33B59FAD404BDD2EDF71A1F373105D1A6D5B8050FF59F2A9F5B0`)
+- Android: `Yames_1.3.0-beta.14_arm64_f33b814cba.apk`
+  (SHA-256 `d9ffbfcc0fdb8b381ae4955f7a2e4d868342c2f322432582f348b3992569e741`)
+- Use it if the newest misbehaves, and say what misbehaved: the difference is the detection code.
 
-**Android: `Yames_1.3.0-beta.14_arm64_f33b814cba.apk`** (75 MB, SHA-256
-`d9ffbfcc0fdb8b381ae4955f7a2e4d868342c2f322432582f348b3992569e741`), built by the relay from
-the same code as the Windows installer. Same test key as the beta.11 on your phone, so it
-installs over it. Never installed by anyone.
-
+How to install, either pair:
+- Windows: run the installer. SmartScreen: "More info" → "Run anyway". It is the same app with
+  a newer version stamp, so it should install over the older test build and find your settings
+  (not tried: nobody has run it). Every installer was built and never started: you are the
+  first to open it. Nothing on this PC was changed besides the files in that folder.
+- Android: same test key as the beta.11 on your phone, so it installs over it. Never installed
+  by anyone.
 - On the phone the coach is rule-made only: no model runs there (the selector's model rows
   should read "Not on this device"). Check the labelled "Ask" button in the header, a chip and
   a typed command in the sheet it opens, and Today's "What do you play?" (section 2).
@@ -24,7 +36,7 @@ installs over it. Never installed by anyone.
 Ignore the other files in that folder: `…2611200616…9970a23e.exe` and `…beta.11…9970a23e.apk`
 (from before any coach work), `…2611212139…d050bd9f.exe`, `…2611212227…8a84c0c2.exe`,
 `…2611220009…fb12b568.exe` and `…beta.13…539a640b8c.apk` (last night's rehearsals and the first
-delivery: this build without three reworded sentences).
+delivery). The four files of the optional note-model kit are described near the end.
 
 **NEW** = new since the last detailed report (delivery 2d). **NEW tonight** = your three answers of last night.
 
@@ -54,7 +66,11 @@ delivery: this build without three reworded sentences).
    trained router has passed the test (numbers under "Built but switched off"). If one does,
    you get what loading it beside Standard and beside Studio costs (memory, load time, the
    click) before anything is switched on.
-3. Nothing else is open from the last two reports: your answers of last night settled the
+3. **Which model hears your notes** (from the relay's note-detection work, not the coach's;
+   see "Try the candidate note model" near the end). Keep the shipped one (Basic Pitch) as the
+   default? The relay recommends yes. And: should real recordings of dead and muted strings be
+   made to settle it?
+4. Nothing else is open from the last two reports: your answers of last night settled the
    instrument question, the wizard's first step and the finisher's Remove.
 
 ## Before you start (2 minutes)
@@ -278,6 +294,23 @@ delivery: this build without three reworded sentences).
 
 Nothing of the app. Everything finished last night is in this build. Only the router's score
 tables are still being written (they are numbers, not code).
+
+## Try the candidate note model (optional, Windows only)
+
+This part is the relay's note-detection work. Its numbers are the relay's; the readers who
+checked this checklist did not check them.
+
+- In the test folder: `Yames-candidate-note-model.cmd`, `n1i-s2-final.nnef.tar`, `t1k.nnef.tar`,
+  `ML-KIT-READ-ME.txt`. The launcher starts the installed app with the candidate note model
+  switched on. It needs the newest installer (0a831f20) or later. It has never been run on
+  this PC.
+- Quit Yames first, then run the launcher. Nothing on screen says which model is running.
+- What to expect with it: chords are confirmed much more often (on the bench, chord tones 57%
+  to 93%), and wrong notes are counted as right less often (1.0% to 0.4%). But a muted or dead
+  string inside a chord gets credit about 2 times in 3 when the same note rings an octave away
+  (the shipped model: about 1 in 13). That is why the recommendation is not to make it the
+  default.
+- Android cannot be switched. The technique model shows nothing on screen yet.
 
 ## Footnote: running from the bundle instead
 
