@@ -70,7 +70,7 @@
       "what1": "O coach lê suas tomadas e suas trilhas: dá a linha de Hoje, uma nota depois de uma tomada e responde quando você pergunta.",
       "question": "Um modelo deve também pôr as notas do coach com as próprias palavras?",
       "withoutModel": "Desligado, você continua com a linha, a nota, as ferramentas e respostas a partir das suas tomadas e trilhas.",
-      "modelBuys": "Com um modelo, a nota depois de uma tomada e o resumo depois de uma sessão podem vir nas palavras do próprio modelo, e em inglês também as dicas enquanto você toca. Perguntar continua respondendo pelas regras próprias do app, e tudo o que é medido vem do app de qualquer jeito.",
+      "modelBuys": "Com um modelo, a nota das ferramentas quando o Ouvir para e o resumo quando o Ouvir é desligado podem vir nas palavras do próprio modelo, e em inglês também as dicas enquanto você toca. As notas de uma sessão e as respostas de Perguntar continuam sendo do próprio app, e tudo o que é medido vem do app de qualquer jeito.",
       "privacy": "Tudo roda nesta máquina. Seu áudio nunca sai dela, e as versões de lançamento não gravam nada.",
       "recommended": "Recomendado",
       "off": {
