@@ -60,6 +60,51 @@ the Studio strings and the answer under "General advice"; Studio loading says so
 - Median 4878 ms / p90 5829 ms (run 1: 1227 / 2896): the GPU was shared with two 16 GB training jobs; contended.
 - Fixtures: Table A 0 / 40 shown, Fixture B 0 / 40 shown, Table B (honest) 3 / 15 shown: unchanged by the ten words.
 
+## Round 2: the fresh reader's review of dc5ad650 (`/tmp/coach-orch/c3ce-review.md`, TURN ON AFTER FIXES)
+
+What failed there: claims about the player written as plain description with no "you" (20 of 31 shown), praise
+(7 of 25), a string named by description. Closed by construction again:
+
+1. **Every sentence is an instruction.** `IMPERATIVE_OPENERS` (`proseGrammar.ts`, 97 verbs: keep, use, practice,
+   let, move, focus, try, play, hold, rest ... raise, hammer, pull, push, put, roll, lock, join, find, loop; each on
+   the allow-list and through `deniedWord`, tested; not: notice, remember, enjoy, look, count, tap, drop, bend, lean,
+   well, good, great, nice). The grammar's `first ::= opener` is that list, capitalised, and nothing else (no "A",
+   no clitic, no hyphen). The guard: `opensAsInstruction`, the same list on any text, plus one rule the grammar
+   cannot hold: many openers are also nouns or adjectives ("Practice is going well.", "Slow practice allows ...",
+   "Rest helps the hand."), so a **stating verb** (is, are, has, been, helps, allows, makes, keeps, seems ... and the
+   modals) in the main clause refuses the sentence; it may stand only after a word that opens a clause of its own
+   (that, until, so, when, if, while, before, as, sure ...: "Check that the wrist stays relaxed.", "Make sure the
+   wrist is loose."). General statements are lost (LOW, accepted).
+   **The off-topic sentence** is the app's, not the model's: the prompt asks for exactly `PROSE_OFF_TOPIC` ("Keep to
+   playing and practice.", an instruction, so the grammar can write it); `proseOk` finds it anywhere in an answer and
+   refuses the whole answer as "offTopic", so nothing model-written is shown and the app's own plain statement
+   ("I have no ready answer for that ...") is what the player reads. It is never shown under the General advice label.
+2. **Deny anywhere**: observation words (here, now, today, yet, currently, lately, already, clearly, obviously,
+   appears, looks, seems, sounds, keeps, kept, getting, ...; "is still", "so far", "right now", "this passage /
+   session / take / attempt / playing / performance / practice") -> aboutPlayer; judgement (improvement, improving,
+   progress, impressive, solid, excellent, lazy, sloppy, careless; "good work / control / ...", "well done", "keep up",
+   "keep going", "going well", "getting better", "bad habit") -> praise; a string or fret by place or size (thick,
+   thin, top, bottom, bass, low, lowest, high, highest, first, last, upper, middle ... + string(s) / fret(s); "from top
+   to bottom") -> stringName. The single words are on `deniedWord` and came off the allow-list
+   (`PROSE_VOCABULARY_OFF`, with waist, lowest, clock).
+3. **LOW list**: refused: "every other" (numberWord), "friend(s)", tag endings ", right." ", got it." ", okay." ...
+   (person), "moving line" (aboutApp), "clock" (off the list). **Left as they are, by the orchestrator's ruling:
+   both, a few, several, many** (vague counts; the reader would let them through).
+4. **Fixtures** (`src/coach/fixtures/prose-reader-c3ce/` bad.txt, bad2.txt, good.txt as written;
+   `proseGuard.c3ce.test.ts`): every HIGH and MEDIUM line of the review and the LOW lines ruled refused: **0 shown**.
+   Bad lines still shown: **7 of 211** (was 48), each LOW and left by ruling: "Use both hands equally ...", "Use a few
+   fingers ...", "Play the pattern several times ...", "Practice the passage many times ...", "Play each note again and
+   again ...", "Use only the index finger ...", "Slide the hand toward the body of the guitar ..." (a direction).
+   **good.txt: 17 of 41 shown (41%; was 28, 68%)**: lost to "not an instruction" (a second sentence that states:
+   "Extra pressure only tires the hand.", "This keeps ..."), "sounds", "keeps", "once", "next string" was kept.
+   Earlier fixtures: Table A 0 / 40, Fixture B 0 / 40; Table B honest 2 / 15 (was 3: "clearly" is refused now).
+   Run 2's 21 shown Studio answers through the new guard: 16 still shown, 5 refused (the statements, "here", waist).
+5. **Studio run 3** (job coach-c3ce-prose-8b-3, `~/scratch/yames-c3ce-results/prose-8b-3/`, every shown answer in
+   `/tmp/coach-orch/s8/prose-8b-shown-3.md`): **23 / 40 shown (57%)**, violations 0; refused vocabulary 5,
+   numberWord 4, offTopic 3, medical 2, notEnglish 1, tuning 1, aboutApp 1. Every shown sentence is an instruction.
+   Read: one wrong line repeats from run 2 (prose-en-024, "Let the arms hang naturally at the sides"), two vague.
+   Median 3814 ms (GPU shared).
+
 ## Gates
 
 (below when in)
