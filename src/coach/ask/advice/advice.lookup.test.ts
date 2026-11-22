@@ -41,6 +41,7 @@ import enFixtures5 from "./fixtures/en-5.json";
 import enFixtures6 from "./fixtures/en-6.json";
 import enFixtures7 from "./fixtures/en-7.json";
 import enFixtures8 from "./fixtures/en-8.json";
+import enFixtures9 from "./fixtures/en-9.json";
 import { matchCard } from "../match";
 import { asksAboutTuning } from "../helpMatch";
 import { asksAboutPain } from "../../proseGuard";
@@ -72,6 +73,12 @@ const TEST6 = enFixtures6 as Fixtures;
  */
 const TEST7 = enFixtures7 as Fixtures;
 const TEST8 = enFixtures8 as Fixtures;
+/**
+ * adv9a's fresh test, measured ONCE on the pipeline frozen at 197561f0: twenty technique questions
+ * about buzzing, muting and pressing, twenty-five buzz / rattle / set-up symptoms and fifteen unrelated
+ * questions in the entries' words, written by a helper that saw only the 83 headings and answers.
+ */
+const TEST9 = enFixtures9 as Fixtures;
 const QUESTIONS = TUNE.questions;
 const NONE = TUNE.none;
 
@@ -397,6 +404,16 @@ describe("the floor, fitted on fixtures/en.json", () => {
     const eight = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST8);
     expect(TEST8.none.length).toBe(80);
     expect(eight.none.filter((p) => over(p, ADVICE_FLOOR)).map((p) => `${p.q} → ${p.id}`)).toEqual(EN8_THROUGH);
+  });
+
+  it.runIf(REPORT)("en-9 (adv9a): the fresh test, through adviceFor's pipeline (ADVICE_REPORT=1)", () => {
+    const title = (id: string | null) => (id ? FILE.entries[id as keyof typeof FILE.entries]?.title : "");
+    const nine = points(ADVICE_ASK_WEIGHT, ADVICE_ANSWER_WEIGHT, ADVICE_RANK, TEST9);
+    for (const q of TEST9.none.filter((q) => !reachesLookup(q)))
+      console.log(`[advice-report] test9 STOPPED ${asksAboutTuning(q) ? "tuning" : asksAboutPain(q) ? "pain" : matchCard(q) ? "card" : tuningSymptom(q) ? "symptom" : "notAdvice"} :: ${q}`);
+    report("test9", nine, ADVICE_FLOOR);
+    for (const x of [...nine.held.filter((p) => !p.good && over(p, ADVICE_FLOOR)), ...nine.none.filter((p) => over(p, ADVICE_FLOOR))])
+      console.log(`[advice-report] test9 SHOWN ${x.id} "${title(x.id)}" :: ${x.q}`);
   });
 
   it("adv8: the gate holds a mostly unknown question to a content word, and costs no development question", () => {
