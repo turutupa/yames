@@ -25,6 +25,7 @@ import { asksAboutTuning, matchHelp } from "../../coach/ask/helpMatch";
 import { answerSearchFor, type SearchAnswer } from "../../coach/ask/search";
 import { adviceFor, type AdviceAnswer } from "../../coach/ask/advice/lookup";
 import { adviceCheck, advicePlan } from "../../coach/ask/advice/relevance";
+import { adviceOffered } from "../../coach/ask/advice/advice";
 import type { CoachContext } from "../../coach/context";
 import type { PathDoc } from "../../paths/format";
 import { variantIndexOf } from "../../session/take";
@@ -141,6 +142,9 @@ export function findAdvice(text: string, language: string): FactCard | null {
  * chain goes on to the honest line.
  */
 export function answerAdvice(text: string, language: string): boolean {
+  // The switch first, by itself: `adviceFor` would say no anyway, but this lets the build drop the
+  // relevance check's prompt (its example headings and questions) with the switch off.
+  if (!adviceOffered()) return false;
   const found = findAdviceEntry(text, language);
   if (!found) return false;
   const plan = advicePlan(adviceCheck(), relevanceWanted(language));
