@@ -401,7 +401,8 @@ describe("the floor, fitted on fixtures/en.json", () => {
   const EN8_THROUGH = [
     "why does my g string go flat every time i bend → technique.bends",
     "my open chords sound off even though every string is in pitch → chords.cleanChords",
-    "notes get sharper the higher i play on the neck → reading.neck",
+    // adv14 (re-read of adv13, finding 3): "notes get sharper the higher i play on the neck" is refused, a tuning
+    // symptom ("sharper", "the higher i play"), under every route: the one change to "off".
     // adv9 (review adv8 finding 1): "fret buzz on just the b string" is refused, a buzz at a named string with no fretting cue.
     // adv9c (review adv9a G): "my high e string keeps snapping at the bridge" is refused, a string that keeps snapping.
     "strings buzz when i play loud but not soft → picking.dynamics",

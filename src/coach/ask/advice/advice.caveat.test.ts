@@ -17,6 +17,7 @@ import {
   SYMPTOM_GATE,
   SYMPTOM_ROUTE,
   TRIAGE_ID,
+  tuningSymptom,
   type AdviceAnswer,
 } from "./lookup";
 import { normalizeQuestion } from "../match";
@@ -146,6 +147,75 @@ describe("adv13: who gets what", () => {
     expect(adviceFor("what is wrong with my d string", "en")?.id).toBe(TRIAGE_ID);
   });
 
+  it("re-read adv13 findings 1 to 5: the classes, both sides, whichever entry ranks first", async () => {
+    await on();
+    // 2 and 4: an instrument-noun subject or a result clause in any frame, the instrument itself as the subject
+    // or a fret named by its ordinal alone: never a non-prone entry bare (the triage card instead).
+    for (const q of [
+      "which finger should i use when the note keeps dropping out",
+      "how can i make my g string last longer",
+      "how do i get the 7th fret to ring",
+      "how do i play this note so it comes out",
+      "my guitar feels impossible to play above the 5th",
+      "my bass is way harder to play than my friends",
+      "why is my guitar so hard to play",
+      "playing past the 12th is a nightmare",
+    ]) {
+      expect(instrumentComplaint(q), q).toBe(true);
+    }
+    expect(adviceFor("how do i play this note so it comes out", "en")?.id).toBe(TRIAGE_ID);
+    // The other side: a place alone in a method how-to, the player's playing, a timing or feel word, a span of
+    // frets, the article "a", an ordinal that is not a fret.
+    for (const q of [
+      "how do i find notes on the g string",
+      "how do i play 2 notes 4 frets apart",
+      "two notes on a string",
+      "my guitar playing is sloppy",
+      "i can't move up the neck fast enough",
+      "i keep rushing new riffs and they sound sloppy, should i just go slower?",
+      "i improvise but it sounds boring",
+      "my chord changes are always off",
+      "after the first chorus i lose the beat",
+      "i get lost past the second verse",
+    ]) {
+      expect(instrumentComplaint(q), q).toBe(false);
+    }
+    // 5: timing and feel statements on non-prone entries are adv11's cards again (en-7's right-first is back).
+    for (const [q, id] of [
+      ["i keep rushing new riffs and they sound sloppy, should i just go slower?", "practice.slowFirst"],
+      ["i improvise but it sounds boring", "technique.scales"],
+      ["my chord changes are always off", "chords.changes"],
+    ] as const) {
+      expect(adviceFor(q, "en"), q).toMatchObject({ id });
+      expect(adviceFor(q, "en")?.caveat, q).toBeUndefined();
+    }
+    // 1: a cause frame or a state subject is no method frame (prone top: the caveat); the player's own hand or a
+    // one-word technique still is (bare).
+    for (const q of ["how long should bass notes be", "what is causing my bass notes to be short"]) {
+      expect(kind(adviceFor(q, "en")), q).not.toBe("bare");
+    }
+    for (const [q, id] of [
+      ["how much force should my fingers use on the fretboard", "fretting.pressure"],
+      ["what is fingerpicking", "picking.fingerstyle"],
+      ["what is a hammer on", "technique.legato"],
+    ] as const) {
+      expect(adviceFor(q, "en"), q).toMatchObject({ id });
+      expect(adviceFor(q, "en")?.caveat, q).toBeUndefined();
+    }
+  });
+
+  it("re-read adv13 finding 3: a note getting sharper or flatter up the neck is a tuning symptom (nothing); a note's name is not", async () => {
+    await on();
+    for (const q of ["notes get sharper the higher i play", "notes get sharper the higher i play on the neck", "my notes go flatter as i go up the neck", "my g string goes flatter overnight"]) {
+      expect(tuningSymptom(q), q).toBe(true);
+      expect(adviceFor(q, "en"), q).toBeNull();
+    }
+    for (const q of ["how do i play an f sharp", "should my fingers be flatter or arched", "how do i play a flat five chord"]) {
+      expect(tuningSymptom(q), q).toBe(false);
+    }
+    expect(adviceFor("how do i play an f sharp", "en")).not.toBeNull();
+  });
+
   it("the form rule, bare side: a plain how-to (a method frame, no fix verb, no instrument subject or named place, no sound term the entry lacks) gets the entry bare", async () => {
     await on();
     for (const [q, id] of [
@@ -181,7 +251,9 @@ describe("adv13: who gets what", () => {
 
   // The relay asked for at most about one in five. After the read's findings 1 to 4 it is 154 of 709 (21.7%): just
   // over, said plainly in progress/adv13.md (69% of it statements; "am i <verb>ing" as a method frame would cut 5).
-  it("the caveat's share of technique cards on the development sets, pinned (154 of 709)", async () => {
+  // After the re-read (adv14): 155 of 710 (21.8%; "how long should bass notes be" twice in, a bend how-to out,
+  // en-7's "they sound sloppy" back as adv11's card).
+  it("the caveat's share of technique cards on the development sets, pinned (155 of 710)", async () => {
     await on();
     let cards = 0;
     let caveats = 0;
@@ -191,7 +263,7 @@ describe("adv13: who gets what", () => {
       cards += 1;
       if (a.caveat) caveats += 1;
     }
-    expect([caveats, cards]).toEqual([154, 709]);
+    expect([caveats, cards]).toEqual([155, 710]);
   });
 
   it("a chord or note that will not sound clean is a complaint, not a restatement: under the caveat", async () => {
@@ -298,7 +370,7 @@ describe("adv13: the development sets through adviceFor (switch on), against 're
       }
     }
     // right-first: off (adv11) 660, replace (adv12; 454 before adv13's "will not sound clean" class) 453,
-    // caveat 658 over the twelve development sets.
+    // caveat 659 over the twelve development sets (658 at adv13; the re-read's finding 5 gives en-7's back).
     expect(per).toEqual({
       en: [74, 0, 2, 1],
       "en-2": [142, 1, 5, 1],
@@ -306,7 +378,7 @@ describe("adv13: the development sets through adviceFor (switch on), against 're
       "en-4": [0, 2, 0, 1],
       "en-5": [148, 1, 6, 0],
       "en-6": [0, 3, 0, 3],
-      "en-7": [137, 1, 7, 0],
+      "en-7": [138, 1, 7, 0],
       "en-8": [0, 3, 1, 3],
       "en-9": [15, 19, 5, 4],
       "en-10": [15, 2, 6, 2],

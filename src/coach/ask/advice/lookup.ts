@@ -368,7 +368,7 @@ const DRIFT = "keeps? going|keeps? getting|kept going|goes|go|going|went|gone|dr
 const ADVERB = "(always|still|just|constantly|really|slowly|all|already) ";
 /** Not a note's name ("f sharp"), an interval, a technique or the tone ("flat wound", "flat fingers", "flat and boring"). */
 const SHARP_FLAT =
-  "(?<!\\b[a-g] )(sharp|flat)\\b(?! (pick|wound|fingers?|hand|palm|wrist|third|fifth|five|seventh|seven|nine|ninth|\\d|and (tinny|thin|bright|dull|boring|lifeless|harsh)))";
+  "(?<!\\b[a-g] )(sharp|flat)(er|ter)?\\b(?! (pick|wound|fingers?|hand|palm|wrist|third|fifth|five|seventh|seven|nine|ninth|\\d|and (tinny|thin|bright|dull|boring|lifeless|harsh)))";
 
 /**
  * A tuning symptom without a tuning word (adv6, review R1): a string or the
@@ -387,7 +387,7 @@ const TUNING_SYMPTOM: readonly RegExp[] = [
   `${NO_TECHNIQUE}.*\\bout of pitch\\b`,
   `${NO_TECHNIQUE}.*\\b(${DRIFT}) (down|up) in pitch\\b`,
   `${NO_TECHNIQUE}.*\\b(detunes|detuning)\\b`,
-  `${NO_TECHNIQUE}.*\\b(${STRONG}|everything|chords?|notes?)( \\w+){0,2} (sounds?|sound|sounding|is|are|go|goes|gets?|get|play|plays)( \\w+)? (${SHARP_FLAT}|sour\\b).*\\b(up the neck|higher up|high up|higher frets?|at the (12th|twelfth) fret)\\b`,
+  `${NO_TECHNIQUE}.*\\b(${STRONG}|everything|chords?|notes?)( \\w+){0,2} (sounds?|sound|sounding|is|are|go|goes|gets?|get|play|plays)( \\w+)? (${SHARP_FLAT}|sour\\b).*\\b(up the neck|higher up|high up|higher frets?|at the (12th|twelfth) fret|the higher (i|you|we) (go|play|get|move)|(further|farther) up)\\b`,
   // adv8 (en-6, now a development set): "chords sound off the higher up the neck I go".
   `${NO_TECHNIQUE}.*\\b(${STRONG}|everything|chords?|notes?)( \\w+){0,2} (sounds?|sound|sounding|is|are|go|goes|gets?|get)( \\w+)? (off|wrong|weird|odd|sour|worse)\\b.*\\b(up the neck|higher up|high up|higher frets?|at the (12th|twelfth) fret)\\b`,
   // en-4's class (adv6): a string or everything, a verb, sharp or flat ("the b string to stop sounding sharp").
@@ -828,7 +828,7 @@ const SYMPTOM_INTENT = new RegExp(
  * Exception (iii), a pitch symptom: left to the existing guards (the triage answer says nothing about pitch).
  * Review adv12 finding 3: "sharp" or "flat" as a tone ("flat and lifeless", "a sharp buzz") is no pitch word.
  */
-const PITCH_WORDS = /\b(out of tune|in tune|pitch\w*|detun\w*|off key)\b|\b(sharp|flat)(er)?\b(?! (and|buzz\w*|twang\w*|sound\w*|tone|click\w*|noise|rattl\w*|thud\w*|ping))/;
+const PITCH_WORDS = /\b(out of tune|in tune|pitch\w*|detun\w*|off key)\b|\b(sharp|flat)(er|ter)?\b(?! (and|buzz\w*|twang\w*|sound\w*|tone|click\w*|noise|rattl\w*|thud\w*|ping))/;
 /**
  * Review adv12 finding 4: an electrical noise is the gear's (a hum, a hiss, a ground; a noise that comes and
  * goes as the strings are touched). Under the route "triage" only, before the symptom route, so "off" is adv11's.
@@ -907,12 +907,17 @@ const ASKING_FRAME = new RegExp(
     [
       "how (do|can|could|should|would|will|did|might) (i|you|we|one) \\w+",
       "how to \\w+",
-      "how (hard|much|far|close|often|long|fast|slow|tight|high|low|loud|soft|firmly|lightly|many)( \\w+)? (do|does|should|can|could|must|would|to) (i |you |we )?\\w+",
+      // Re-read adv13 finding 1: the player is the subject ("how long should a note last" is a state question).
+      "how (hard|much|far|close|often|long|fast|slow|tight|high|low|loud|soft|firmly|lightly|many)( \\w+)? ((do|does|should|can|could|must|would) (i|you|we|one)|to) \\w+",
+      "how (hard|much|far|close|high|low|tight|firmly|lightly)( \\w+)? (do|does|should|can|could|must|would) (my|your) (fingers?|hands?|thumb|wrist|arm|palm) \\w+",
       "where( exactly)?( on the (fret|frets|neck|string|fretboard))? (do|should|can|would) (i|you|we) (put|place|rest|position|hold|keep|anchor|fret|press|start|begin|plant|go)",
       "where( exactly)?( on the (fret|frets|neck|string|fretboard))? should my (finger|fingers|hand|thumb|palm|wrist) (go|sit|rest|be)",
       "how should my (\\w+ )?(hand|hands|arm|wrist|fingers?|thumb|palm) (move|sit|be|look|go|rest)",
       "how (do|does) \\w+( \\w+){0,4} work",
-      "what (is|are) (a |an )?(?!(wrong|up|happening|going|the (reason|problem|matter|cause|issue|deal)|my|it|this|that)\\b)\\w+",
+      // Re-read adv13 finding 1: no cause frame ("what is making / causing ..."): a gerund only after "a" / "an".
+      "what (is|are) (a|an) \\w+",
+      "what (is|are) \\w+ing$",
+      "what (is|are) (?!(wrong|up|happening|going|the (reason|problem|matter|cause|issue|deal)|my|it|this|that|\\w+ing)\\b)\\w+",
       "(should|can|could|may|must) (i|you|we) \\w+",
       "when (should|do|can) (i|you|we) \\w+",
       "which \\w+ (should|do|can) (i|you|we) \\w+",
@@ -933,10 +938,30 @@ const ASKING_FRAME = new RegExp(
  * instrument noun as the subject of a sound or duration verb, a result clause ("so it rings", "make the note last"),
  * or one fret or one string named (the caveat's own condition).
  */
-const INSTRUMENT_SUBJECT =
-  /\b(it|they|notes?|the note|strings?|the string|frets?|chords?|sound|tone|sustain|[b-g] string|(low|high) e)( (?!to\b)\w+){0,2}? (sounds?|sounding|rings?|ringing|lasts?|dies|died|buzz\w*|rattl\w*|hits|cuts? out|drops? out|fades?|keeps (dropping|cutting|dying|buzzing|fading)|(is|are|gets|goes|seems) (\w+ )?(weak|weaker|quiet|quieter|dead|short|shorter|dull|thin|off|wrong|muted|muffled|louder|softer|gone))\b|\bso (that )?(it|they|the notes?|the strings?|notes?)\b|\bmake (it|them|the notes?|the strings?|notes?|the chord) (last|ring|sound|sustain|clean|clear|louder)\b/;
+// Re-read adv13 finding 5: "sounds" with a timing or feel word ("they sound sloppy", "it sounds boring") is no
+// complaint about the instrument; the same words (f) of `SYMPTOM_SOUND` skips, and "off" / "wrong" only with a place.
+const INSTRUMENT_SUBJECT = new RegExp(
+  "\\b(it|they|notes?|the note|strings?|the string|frets?|chords?|sound|tone|sustain|[b-g] string|(low|high) e)( (?!to\\b)\\w+){0,2}? " +
+    "((sounds?|sounding) ((really|very|so|quite|pretty|kind of|kinda|sort of|a bit|a little|super|too|way|just|all|much|more|less|always|still|kind|sort) )*" +
+    "(?!(good|great|fine|ok|okay|clean|clear|right|better|nice|amazing|cool|similar|the|same|rushed|dragging|late|early|robotic|mechanical|boring|stiff|sloppy|choppy|uneven|slow|slower|fast|faster|together|in|on|when|if|to|and|but|with|from|at|for|really|very|so|quite|pretty|kind|kinda|sort|a|super|too|way|just|all|much|more|less|always|still|louder|full|fuller|warm|warmer|bright|brighter|natural|smooth|smoother|tight|tighter|even|steady|off|wrong)\\b)[a-z]+" +
+    "|rings?|ringing|lasts?|dies|died|buzz\\w*|rattl\\w*|hits|cuts? out|drops? out|fades?|keeps (dropping|cutting|dying|buzzing|fading)" +
+    "|(is|are|gets|goes|seems) (\\w+ )?(weak|weaker|quiet|quieter|dead|short|shorter|dull|thin|muted|muffled|louder|softer|gone))\\b" +
+    // A result clause; re-read adv13 finding 2: "make my g string last".
+    "|\\bso (that )?(it|they|the notes?|the strings?|notes?)\\b" +
+    "|\\bmake (it|them|(my |the )?(notes?|strings?|[b-g] string|(low|high) e( string)?)|the chord) (last|ring|sound|sustain|clean|clear|louder|longer)\\b" +
+    // "how do i get the 7th fret to ring": the same result clause with "to" (not a chord: "chords to sound clean" is a goal).
+    "|\\b(get|make|let) (it|them|(my |the |this |that |each )?(notes?|strings?|[b-g] string|(low|high) e( string)?|(\\w+ )?fret)) to (ring|sound|last|sustain|come out)\\b",
+);
+/**
+ * Re-read adv13 finding 4: the instrument itself as the subject ("my guitar feels impossible", "why is my bass so
+ * hard to play"), not the player's playing of it. Only outside a method frame (`instrumentComplaint`).
+ */
+const INSTRUMENT_ITSELF =
+  /(^|\b(and|but|because|so|when|why|if|that|how come) )(my|the|this) (guitar|bass|neck|instrument) (is|feels|plays|seems|sounds|gets|has|keeps|wont|will not|does not|doesnt|can not|cant|is not|isnt)\b|\b(is|does|did|was) (my|this) (guitar|bass|neck|instrument)\b(?! (lines?|parts?|notes?|players?|playing|practi\w+|technique|skills?|teachers?|lessons?|riffs?|solos?|books?|course|routine|class)\b)/;
+// Re-read adv13 findings 4 and 6: an ordinal without "fret" ("above the 5th") is a place; "on a string" (the
+// article) and a span ("4 frets apart") are not.
 const ONE_PLACE =
-  /\b(\d+(st|nd|rd|th)?|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)( \w+)? frets?\b|\bfrets? \d+\b|\b(the|my|your|on|open|low|high) [a-g] string\b|\b[b-g] string\b|\b(low|high) e\b|\b(high|upper|top|first few|last few) frets\b/;
+  /\b(\d+(st|nd|rd|th)|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)( \w+)? frets?\b|\bfrets? \d+\b|\b(the|my|your|open|low|high) [a-g] string\b|\b[b-g] string\b|\b(low|high) e\b|\b(high|upper|top|first few|last few) frets\b|\b(above|past|beyond|below|around|up to|higher than|over) the (\d+(st|nd|rd|th)|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)\b(?! (time|times|bar|bars|beat|beats|note|notes|string|strings|chord|chords|position|finger|day|days|week|weeks|lesson|try|attempt|verse|chorus|song|minute|minutes)\b)/;
 /** (b) No fix verb: a how-to that asks to stop, fix or get rid of something is a complaint. */
 const FIX_VERB = /\b(stop|stops|stopping|fix|fixing|fixed|avoid|avoiding|prevent|preventing|rid|cure|curing|solve|solving|eliminate|without|sort (it |this |that |them )?out|keeps? (\w+ ){0,3}from|kept (\w+ ){0,3}from|why|how come)\b/;
 /** The form alone: an asking frame, no fix verb, no instrument-noun subject or result clause, no fret or string named. */
@@ -944,12 +969,17 @@ function howToForm(s: string): boolean {
   return ASKING_FRAME.test(s) && !FIX_VERB.test(s) && !INSTRUMENT_SUBJECT.test(s) && !ONE_PLACE.test(s);
 }
 /**
- * Review adv13 finding 3: a question that is not a how-to by form and speaks of the instrument's sound or of one
- * fret or string, landing on an entry that is not prone, gets the triage card (the caveat does not fit there).
+ * Review adv13 finding 3: a question that speaks of the instrument's sound (any frame), or that is not a method
+ * how-to and names one fret or string or makes the instrument itself the subject, landing on an entry that is not
+ * prone, gets the triage card (the caveat does not fit there).
  */
 export function instrumentComplaint(text: string): boolean {
   const s = normalizeQuestion(text).replace(/\?/g, "").trim();
-  return !(ASKING_FRAME.test(s) && !FIX_VERB.test(s)) && (INSTRUMENT_SUBJECT.test(s) || ONE_PLACE.test(s));
+  // Re-read adv13 finding 2: an instrument-noun subject or a result clause is the instrument's in ANY frame; a
+  // place alone, or the instrument itself as the subject, only outside a method how-to ("how do i find notes on
+  // the g string" stays bare).
+  if (INSTRUMENT_SUBJECT.test(s)) return true;
+  return !(ASKING_FRAME.test(s) && !FIX_VERB.test(s)) && (ONE_PLACE.test(s) || INSTRUMENT_ITSELF.test(s));
 }
 /**
  * Whether `query` is a plain how-to for entry `doc`: (a) a method frame, (b) no fix verb, (b2) no instrument-noun
