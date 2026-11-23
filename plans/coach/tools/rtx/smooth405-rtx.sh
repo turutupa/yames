@@ -86,6 +86,8 @@ case "${1:-}" in
     head -n 3 "$log"
     echo "-- tests"
     grep -n "^\s*\(ok\|x\|-\|✓\|✘\) \+[0-9]\+ " "$log" | cut -c1-200 | tail -n 40
+    echo "-- probe lines"
+    grep "PROBE " "$log" | head -n 40
     echo "-- summary"
     grep -n "^\s\+[0-9]\+ \(passed\|failed\|flaky\|skipped\)\|Error: \|Test timeout" "$log" | head -n 12
     echo "-- vite: $(grep -c "pw:webserver" "$log") lines; those that say something"

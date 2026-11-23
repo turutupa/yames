@@ -1,4 +1,9 @@
-Cause: not yet known (written 2026-11-22 23:56 PST). Being measured on the RTX.
+Cause (2026-11-23 00:15 PST, first written): the TEST ORDER, on the PC's headless Chromium. 405 is not slow and
+the app is not slow: the test before it in the same Playwright worker, 302 ("the tools' coach under the stage
+... while Listen is on"), leaves that worker's browser so that the next page load in it stalls for about 35 s
+after its first second; 405 has the default 30 s and times out in `page.goto`. Which part of 302 does it: being
+measured (probe below). Out: the dev server (it answers other workers meanwhile), the 3D test (388) before or
+beside it, load on the machine (CPU 1-8 % before each run, 15 GB free).
 
 # smooth405: `tests/layout/smooth.spec.ts:405` on the PC
 
@@ -40,4 +45,16 @@ were not changed.
    The server answered the other worker's tests through the whole window (shard 4: songs-seek passed meanwhile).
    So the page's renderer (or its browser) is stuck, and the dev server is not.
 
-Next: run `e` (388 and 405 at the same time in two workers, three pairs) and `f` (283, 302 then 405 in one worker).
+5. Not the 3D test beside it: run `e` (job `coach-smooth405-rtx-ef`), 388 and 405 at the same time in two
+   workers, three pairs: 6 of 6 passed (405 in 7.1-7.3 s).
+6. **302 before it in the same worker is enough**: run `f` (same job), one worker, 283, 302, 405, twice: 405 timed out
+   both times (35.9 s, 37.0 s); 283 and 302 passed. (After a failure Playwright starts a new worker, a new browser:
+   that is why the second round started clean.)
+7. **The stall is ~35 s and then ends; it is not 405's**: run `g` (job `coach-smooth405-rtx-g`), one worker, 302 then
+   356 ("the level meter pulses", `test.slow()`, 90 s): 356 passed but took 44.8 s (9-11 s in every other run). Its
+   trace: ~565 requests answered in the first 1.1 s, then **no request at all from 1.1 s to 36.5 s**, then the rest
+   of the page's ~440 modules in 2.5 s, and the test went on normally. 302's own trace: ~1000 requests answered in
+   2 s, all local (nothing outside localhost), its context closed 5 s after its last step.
+
+Next: the probe (`plans/coach/tools/rtx/smooth405-probe.spec.ts`, its own config, outside `tests/layout`): 302's
+steps one part at a time, each followed by a timed load of the metronome scene in a new context.
