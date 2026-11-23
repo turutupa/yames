@@ -86,8 +86,9 @@ export function sentenceKeys(kind: FindingKind): string[] {
  * review draws, so a sentence about a stretch says nothing false about the
  * bars around it.
  *
- * - `restHolds`: every bar outside the stretch has fewer than half its notes
- *   marked wrong (✕, ‹‹, ››). Only then may the coach say "the rest holds up".
+ * - `restHolds`: every bar outside the stretch, on every go, has fewer than
+ *   half its notes marked wrong (✕, ‹‹, ››). Only then may the coach say "the
+ *   rest holds up".
  * - `mostMissed`: more than half the passage's notes were ✕, some of them
  *   outside the stretch. The coach says that, rather than naming one stretch.
  * - `mixed`: neither; the coach names the stretch and claims nothing else.

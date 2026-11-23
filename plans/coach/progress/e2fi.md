@@ -17,4 +17,9 @@ Worktree `/home/dgx-delgado/yames-coach-e2fi`, branch `coach-e2fi` from `coach` 
 4. Part menu: `TrackMenu` takes `closeOn`; SongsView passes playing state + attempt id, so it
    closes when the song starts and when the verdict arrives.
 
-Status: code + English committed (WIP); translators next; then gates; then review.
+Status: done. Locales translated and read back. Review 1 MERGE AFTER M1 (tally per go): fixed; review 2 MERGE.
+Gates: tsc (tsc2), vitest (vit1, vit2, vit3, vit4), build (build2), layout songs-review/songs-coach/songs/tool-coach
+(layout3: 209 passed; layout1 had one songs-coach dock flake at 1160, passed on layout2 re-run).
+Tests failing on 8cb44b90 (job coach-e2fi-oldfail): 11 failures across TrackMenu, SongReview.note, verdict tests.
+Left: L1 tempo map summary names the range's opening BPM; L2 "what else" re-resolves per render (pre-existing);
+L4 repeat bars "Bars 5–5" (pre-existing); "most of the passage" counted over all goes.
