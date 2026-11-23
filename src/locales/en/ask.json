@@ -154,19 +154,33 @@
       "notNow": {
         "noTake": "There's no Take of this Exercise to answer from yet.",
         "notSaved": "Take {{take}} isn't saved yet, so I can't read the Takes before it.",
-        "ungraded": "You're playing without grading, so I didn't measure anything to answer that from."
+        "ungraded": "You're playing without grading, so I didn't measure anything to answer that from.",
+        "improvingLater": "I answer that from {{need}} measured Takes of one Exercise on the same notes. Ask me in a Session, after a Take of that Exercise.",
+        "changedLater": "I compare a Take with the measured Take before it on the same Exercise and the same notes, so it takes two of them. Ask me in a Session, after the second."
       },
       "history": {
         "leftOut": "I left out {{count}} Take you marked as not fair.",
         "leftOut_other": "I left out {{count}} Takes you marked as not fair.",
         "otherNotes": "I left out {{count}} Take played on another version of this Exercise.",
-        "otherNotes_other": "I left out {{count}} Takes played on other versions of this Exercise."
+        "otherNotes_other": "I left out {{count}} Takes played on other versions of this Exercise.",
+        "otherBy": {
+          "stringSet": "I left out {{count}} Take played on other strings.",
+          "stringSet_other": "I left out {{count}} Takes played on other strings.",
+          "key": "I left out {{count}} Take played in another key.",
+          "key_other": "I left out {{count}} Takes played in other keys.",
+          "position": "I left out {{count}} Take played at another place on the neck.",
+          "position_other": "I left out {{count}} Takes played at other places on the neck.",
+          "shapeOrder": "I left out {{count}} Take played with the shapes in another order.",
+          "shapeOrder_other": "I left out {{count}} Takes played with the shapes in other orders.",
+          "progression": "I left out {{count}} Take played over other chords.",
+          "progression_other": "I left out {{count}} Takes played over other chords."
+        }
       },
       "changed": {
-        "first": "I have no measured Take of this Exercise before Take {{take}}, so there is nothing to compare it with.",
-        "onlyUnfair": "The only measured Takes of this Exercise before Take {{take}} are ones you marked as not fair, so I don't compare it with them.",
+        "first": "Take {{take}} is the first measured Take of this Exercise, so there is nothing to compare it with yet: that takes two measured Takes of it on the same notes.",
+        "onlyUnfair": "The only measured Takes of this Exercise on these notes before Take {{take}} are ones you marked as not fair, so I don't compare it with them.",
         "thisUnfair": "You marked Take {{take}}'s grade as not fair, so I don't compare it with other Takes.",
-        "noneAlike": "I have no measured Take of this version of the Exercise before Take {{take}} that I can compare it with.",
+        "noneAlike": "Take {{take}} is the first measured Take of this Exercise on these notes, so there is nothing to compare it with yet: that takes two measured Takes of it on the same notes.",
         "sameTempo": "Take {{take}} and the last measured Take before it were both at {{bpm}} BPM.",
         "tempo": "The last measured Take before Take {{take}} was at {{before}} BPM; Take {{take}} was at {{bpm}} BPM.",
         "metric": {
@@ -186,8 +200,8 @@
         }
       },
       "improving": {
-        "tooFew": "I can compare {{count}} measured Take of this Exercise, and it takes {{need}}.",
-        "tooFew_other": "I can compare {{count}} measured Takes of this Exercise, and it takes {{need}}.",
+        "tooFew": "I answer that from {{need}} measured Takes of this Exercise on the same notes, and so far there is {{count}}. Ask me again once there are {{need}}.",
+        "tooFew_other": "I answer that from {{need}} measured Takes of this Exercise on the same notes, and so far there are {{count}}. Ask me again once there are {{need}}.",
         "window": "In your last {{count}} measured Take of this Exercise, the tempo was {{to}} BPM.",
         "window_other": "In your last {{count}} measured Takes of this Exercise, the tempo went from {{from}} BPM in the oldest to {{to}} BPM in the newest.",
         "windowSame": "In your last {{count}} measured Take of this Exercise, the tempo was {{to}} BPM.",

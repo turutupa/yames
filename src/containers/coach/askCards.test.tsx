@@ -13,8 +13,9 @@ import i18n from "../../i18n";
 import type { SessionPlan } from "../../session/planner";
 import { AskPanel } from "./AskPanel";
 import { AskCardTurn } from "./AskCardTurn";
-import { adviceCard } from "./askAnswerers";
-import { answerCardFor, askCard, lastCardShape, MAX_ASK_CHIPS, typedCardAnswerer, withinChipCap } from "./askCards";
+import { adviceCard, typedRuleAnswerer } from "./askAnswerers";
+import { IMPROVING_MIN_TAKES } from "../../coach/ask/cards";
+import { answerCardFor, askCard, historyLaterLine, lastCardShape, MAX_ASK_CHIPS, typedCardAnswerer, withinChipCap } from "./askCards";
 import { askPrompt } from "./askContext";
 import { __resetAskStoreForTests, getAskState, openAsk, registerAskSender } from "./askStore";
 import { answerTyped, setAskNextAnswerer } from "./askTyped";
@@ -146,6 +147,102 @@ describe("answerCardFor: the seam for the text box's send path", () => {
       }
     }
     expect(getAskState().turns).toEqual([]);
+  });
+
+  describe("'am I improving' / 'what changed' with no Take to read: what is missing and when (leg askrest, e2e finding 11)", () => {
+    const IMPROVING = "I answer that from 3 measured Takes of one Exercise on the same notes. Ask me in a Session, after a Take of that Exercise.";
+    const CHANGED =
+      "I compare a Take with the measured Take before it on the same Exercise and the same notes, so it takes two of them. Ask me in a Session, after the second.";
+    const lastLine = () => {
+      const turn = getAskState().turns.at(-1)!;
+      return turn.kind === "card" && turn.card.shape === null ? t(turn.card.line.key, turn.card.line.values) : null;
+    };
+
+    it.each(["today", "paths", "path", "step", "progress"] as const)("on %s: the two questions say what they need, not the nothing line", (screen) => {
+      __setAskToolsForTests(fakeHost(), toolCtx({ screen }));
+      expect(answerCardFor("am I improving")).not.toBeNull();
+      expect(getAskState().turns.at(-2)).toMatchObject({ kind: "user", text: "am I improving" });
+      expect(lastLine()).toBe(IMPROVING);
+      expect(answerCardFor("what changed")).not.toBeNull();
+      expect(lastLine()).toBe(CHANGED);
+      expect(answerCardFor("Am I getting better?")).not.toBeNull();
+      expect(lastLine()).toBe(IMPROVING);
+      expect(answerCardFor("What changed since the last Take?")).not.toBeNull();
+      expect(lastLine()).toBe(CHANGED);
+    });
+
+    it("in a Session before a Take of the Exercise on screen: the same lines", () => {
+      const f = fixture({});
+      __setAskToolsForTests(fakeHost(), { ...f.ctx, lastTake: undefined });
+      answerCardFor("am I improving");
+      expect(lastLine()).toBe(IMPROVING);
+      answerCardFor("what changed");
+      expect(lastLine()).toBe(CHANGED);
+    });
+
+    it("the line names the card's own minimum, not a number of its own", () => {
+      __setAskToolsForTests(fakeHost(), toolCtx({ screen: "today" }));
+      answerCardFor("am I improving");
+      const turn = getAskState().turns.at(-1)!;
+      expect(turn.kind === "card" && turn.card.shape === null && turn.card.line.values).toEqual({ need: IMPROVING_MIN_TAKES });
+    });
+
+    it("a Take of this Exercise there but not readable yet (not saved): says so, not 'ask after a Take' (review L4)", () => {
+      // The real case: an Exercise with variants, back on the ready screen, the Take not stored yet.
+      const f = fixture({});
+      const ex = f.ctx.exercise!;
+      const variant = (id: string) => ({ id, label: id, params: { position: id }, tab: ex.tab, position: ex.position, crossing: ex.crossing, notes: ex.notes, rests: ex.rests });
+      const varied = { ...ex, variation: { dimensions: ["position"], pooled: ["position"], notPooled: [], variants: [variant("a"), variant("b")] } } as unknown as typeof ex;
+      const ctx = { ...f.ctx, exercise: varied, run: { ...f.ctx.run!, phase: "ready" as const }, progress: { ...f.ctx.progress, takes: [] } };
+      __setAskToolsForTests(fakeHost(), ctx);
+      expect(answerCardFor("what changed")).not.toBeNull();
+      expect(lastLine()).toBe(t("ask.card.notNow.notSaved", { take: f.ctx.lastTake!.takeNumber }));
+      // A readable Take (its result screen) never gets that line: the card answers it.
+      expect(historyLaterLine({ tool: "what_changed", args: {} }, f.ctx)).toEqual({ key: "ask.card.notNow.changedLater", values: {} });
+    });
+
+    it("grading off: the card's own line (nothing was measured), not a promise", () => {
+      __setAskToolsForTests(fakeHost(), toolCtx({ screen: "today", grading: "off" }));
+      answerCardFor("am I improving");
+      expect(lastLine()).toBe(t("ask.card.notNow.ungraded"));
+    });
+
+    it("Songs, Jam and the tools: still null and nothing written, so the next answerer (a model with the song's review) gets it", () => {
+      for (const screen of ["songs", "jam", "beat", "drill", "setlist", "tools"] as const) {
+        __setAskToolsForTests(fakeHost(), toolCtx({ screen }));
+        expect(answerCardFor("am I improving"), screen).toBeNull();
+        expect(answerCardFor("what changed"), screen).toBeNull();
+      }
+      expect(getAskState().turns).toEqual([]);
+    });
+
+    it("asked by a chip or chosen by the model on Today: the same line, not 'no Take of this Exercise'", () => {
+      __setAskToolsForTests(fakeHost(), toolCtx({ screen: "today" }));
+      askCard({ tool: "improving", args: {} }, "");
+      expect(lastLine()).toBe(IMPROVING);
+      askCard({ tool: "what_changed", args: {} }, "");
+      expect(lastLine()).toBe(CHANGED);
+      // Another card keeps its own line.
+      askCard({ tool: "where_slipped", args: {} }, "");
+      expect(lastLine()).toBe(t("ask.card.notNow.noTake"));
+    });
+
+    it("typed with the model Off: the rule chain answers, and nothing reaches the plain statement", () => {
+      __setAskToolsForTests(fakeHost(), toolCtx({ screen: "today" }));
+      const sent: string[] = [];
+      const off = registerAskSender((q) => void sent.push(q));
+      setAskNextAnswerer(typedRuleAnswerer(() => "en"));
+      try {
+        expect(answerTyped("am I improving", "en")).toBe("next");
+        expect(answerTyped("what changed", "en")).toBe("next");
+      } finally {
+        setAskNextAnswerer(null);
+        off();
+      }
+      expect(sent).toEqual([]);
+      expect(getAskState().turns.map((x) => x.kind)).toEqual(["user", "card", "user", "card"]);
+      expect(lastLine()).toBe(CHANGED);
+    });
   });
 
   it("a metric question with the Exercise on screen and no Take yet still answers (c2b1d M4)", () => {

@@ -7,7 +7,7 @@ import { useCoachModel } from "../../hooks/useCoachModel";
 import { IS_MOBILE } from "../../platform";
 import { CoachModelSelector } from "../main-window/CoachModelSelector";
 import { CoachGlyph } from "./CoachGlyph";
-import { askDraft, consumeAskFocus, keepAskDraft, noteAskScreen, setAskTab, useAskState, type AskTab, type AskTurn } from "./askStore";
+import { askDraft, consumeAskFocus, keepAskDraft, noteAskScreen, restsHere, setAskTab, useAskState, type AskTab, type AskTurn } from "./askStore";
 import { Notebook } from "./Notebook";
 import { answerTyped, setAskNextAnswerer } from "./askTyped";
 import { modelTurnWanted, stopModelTurn } from "./askModelTurn";
@@ -260,9 +260,15 @@ function AskConversation({
   // the thread is written (a turn updated in place too: a proposal's press changes
   // what the chips may offer), never per beat (the panel renders from its store alone).
   // The fact cards' question chips (leg c2b1a), chosen the same way, never per beat.
-  const cards = useMemo(() => askCardChips(turns.length === 0 ? "askEmpty" : "askAbove", turns), [lookingKey, turns]);
+  // After an answer that tells the player to stop and rest, it stands alone: no chip at all, so
+  // none that starts or opens practice (e2e finding 10; the turn's own `rest` says so).
+  const resting = restsHere(turns);
+  const cards = useMemo(
+    () => (resting ? [] : askCardChips(turns.length === 0 ? "askEmpty" : "askAbove", turns)),
+    [lookingKey, turns, resting],
+  );
   // At most four chips at once (the tools' own cap): the cards' first, the tools' in the room left (review c2b1a F10).
-  const chips = useMemo(() => withinChipCap(cards.length, askToolChips()), [lookingKey, turns, cards]);
+  const chips = useMemo(() => (resting ? [] : withinChipCap(cards.length, askToolChips())), [lookingKey, turns, cards, resting]);
   const ungraded = useMemo(() => turns.length === 0 && askUngradedHere(), [lookingKey, turns]);
   const cardRow =
     cards.length > 0 ? (

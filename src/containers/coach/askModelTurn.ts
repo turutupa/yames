@@ -71,7 +71,7 @@ import { getCoachCapabilities } from "../../ipc";
 import { IS_MOBILE } from "../../platform";
 import { cardBodyFor } from "./askCards";
 import { answeredByTool } from "./askContext";
-import { appendAskTurn, askTakeGate, askTurnId, getAskState, settleAskTurn, type AskTurn } from "./askStore";
+import { appendAskTurn, askTakeGate, askTurnId, getAskState, restTurn, settleAskTurn, type AskTurn } from "./askStore";
 import { askCommandFacts, askTakeNow, askToolContext, askToolHost, modelCallBody, onAskTakeStart } from "./askTools";
 import { onWorkerFree, onWorkerModelChange, workerHeld, workerHeldByModelChange } from "../../coach/workerActivity";
 
@@ -212,8 +212,8 @@ export function answerWithModel(said: string, language: string): void {
 function answeredPain(said: string, language: string): boolean {
   if (!proseLang(language) || !asksAboutPain(said)) return false;
   // The app's own fixed sentence, not the model's (review c3c L1): an `app` turn, so no source line
-  // says "written by the model on this computer".
-  appendAskTurn({ id: askTurnId(), kind: "app", text: i18n.t("ask.model.pain") });
+  // says "written by the model on this computer". A rest answer (e2e finding 10): no chip follows it.
+  appendAskTurn(restTurn(i18n.t("ask.model.pain")));
   return true;
 }
 

@@ -156,7 +156,9 @@
       "notNow": {
         "noTake": "Il n'y a pas encore de prise de cet exercice pour répondre.",
         "notSaved": "La prise {{take}} n'est pas encore enregistrée, donc je ne peux pas lire les prises d'avant.",
-        "ungraded": "Tu joues sans évaluation, donc je n'ai rien mesuré pour répondre à cela."
+        "ungraded": "Tu joues sans évaluation, donc je n'ai rien mesuré pour répondre à cela.",
+        "improvingLater": "Je réponds à cela à partir de {{need}} prises mesurées d'un exercice sur les mêmes notes. Demande-le-moi dans une séance, après une prise de cet exercice.",
+        "changedLater": "Je compare une prise à la prise mesurée juste avant sur le même exercice et les mêmes notes, donc il en faut deux. Demande-le-moi dans une séance, après la deuxième."
       },
       "history": {
         "leftOut": "J'ai laissé de côté {{count}} prise que tu as marquée comme non équitable.",
@@ -164,13 +166,30 @@
         "leftOut_other": "J'ai laissé de côté {{count}} prises que tu as marquées comme non équitables.",
         "otherNotes": "J'ai laissé de côté {{count}} prise jouée sur une autre variante de cet exercice.",
         "otherNotes_many": "J'ai laissé de côté {{count}} prises jouées sur d'autres variantes de cet exercice.",
-        "otherNotes_other": "J'ai laissé de côté {{count}} prises jouées sur d'autres variantes de cet exercice."
+        "otherNotes_other": "J'ai laissé de côté {{count}} prises jouées sur d'autres variantes de cet exercice.",
+        "otherBy": {
+          "stringSet": "J'ai laissé de côté {{count}} prise jouée sur d'autres cordes.",
+          "stringSet_many": "J'ai laissé de côté {{count}} prises jouées sur d'autres cordes.",
+          "stringSet_other": "J'ai laissé de côté {{count}} prises jouées sur d'autres cordes.",
+          "key": "J'ai laissé de côté {{count}} prise jouée dans une autre tonalité.",
+          "key_many": "J'ai laissé de côté {{count}} prises jouées dans d'autres tonalités.",
+          "key_other": "J'ai laissé de côté {{count}} prises jouées dans d'autres tonalités.",
+          "position": "J'ai laissé de côté {{count}} prise jouée à un autre endroit du manche.",
+          "position_many": "J'ai laissé de côté {{count}} prises jouées à d'autres endroits du manche.",
+          "position_other": "J'ai laissé de côté {{count}} prises jouées à d'autres endroits du manche.",
+          "shapeOrder": "J'ai laissé de côté {{count}} prise jouée avec les formes dans un autre ordre.",
+          "shapeOrder_many": "J'ai laissé de côté {{count}} prises jouées avec les formes dans un autre ordre.",
+          "shapeOrder_other": "J'ai laissé de côté {{count}} prises jouées avec les formes dans un autre ordre.",
+          "progression": "J'ai laissé de côté {{count}} prise jouée sur d'autres accords.",
+          "progression_many": "J'ai laissé de côté {{count}} prises jouées sur d'autres accords.",
+          "progression_other": "J'ai laissé de côté {{count}} prises jouées sur d'autres accords."
+        }
       },
       "changed": {
-        "first": "Je n'ai aucune prise mesurée de cet exercice avant la prise {{take}}, donc il n'y a rien à comparer.",
-        "onlyUnfair": "Les seules prises mesurées de cet exercice avant la prise {{take}} sont des prises que tu as marquées comme non équitables, donc je ne la compare pas avec elles.",
+        "first": "La prise {{take}} est la première prise mesurée de cet exercice, donc il n'y a encore rien à comparer : il faut deux prises mesurées de cet exercice sur les mêmes notes.",
+        "onlyUnfair": "Les seules prises mesurées de cet exercice sur ces notes avant la prise {{take}} sont des prises que tu as marquées comme non équitables, donc je ne la compare pas avec elles.",
         "thisUnfair": "Tu as marqué l'évaluation de la prise {{take}} comme non équitable, donc je ne la compare pas avec d'autres prises.",
-        "noneAlike": "Je n'ai aucune prise mesurée de cette variante de l'exercice avant la prise {{take}} avec laquelle je puisse la comparer.",
+        "noneAlike": "La prise {{take}} est la première prise mesurée de cet exercice sur ces notes, donc il n'y a encore rien à comparer : il faut deux prises mesurées de cet exercice sur les mêmes notes.",
         "sameTempo": "La prise {{take}} et la dernière prise mesurée avant elle étaient toutes deux à {{bpm}} BPM.",
         "tempo": "La dernière prise mesurée avant la prise {{take}} était à {{before}} BPM ; la prise {{take}} était à {{bpm}} BPM.",
         "metric": {
@@ -190,9 +209,9 @@
         }
       },
       "improving": {
-        "tooFew": "Je peux comparer {{count}} prise mesurée de cet exercice, et il en faut {{need}}.",
-        "tooFew_many": "Je peux comparer {{count}} prises mesurées de cet exercice, et il en faut {{need}}.",
-        "tooFew_other": "Je peux comparer {{count}} prises mesurées de cet exercice, et il en faut {{need}}.",
+        "tooFew": "Je réponds à cela à partir de {{need}} prises mesurées de cet exercice sur les mêmes notes, et pour l'instant il y en a {{count}}. Redemande-le-moi quand il y en aura {{need}}.",
+        "tooFew_many": "Je réponds à cela à partir de {{need}} prises mesurées de cet exercice sur les mêmes notes, et pour l'instant il y en a {{count}}. Redemande-le-moi quand il y en aura {{need}}.",
+        "tooFew_other": "Je réponds à cela à partir de {{need}} prises mesurées de cet exercice sur les mêmes notes, et pour l'instant il y en a {{count}}. Redemande-le-moi quand il y en aura {{need}}.",
         "window": "Dans ta dernière prise mesurée de cet exercice ({{count}}), le tempo était de {{to}} BPM.",
         "window_many": "Dans tes {{count}} dernières prises mesurées de cet exercice, le tempo est passé de {{from}} BPM dans la plus ancienne à {{to}} BPM dans la plus récente.",
         "window_other": "Dans tes {{count}} dernières prises mesurées de cet exercice, le tempo est passé de {{from}} BPM dans la plus ancienne à {{to}} BPM dans la plus récente.",
