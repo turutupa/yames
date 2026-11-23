@@ -1,0 +1,267 @@
+{
+  "lng": "de",
+  "caveat": "Wenn das Problem an einem Bund oder auf einer Saite bleibt, wie auch immer gegriffen und wie sanft auch immer gespielt wird, oder nur ein sehr harter Druck es beseitigt, liegt es am Instrument: eine Werkstatt oder ein Lehrer sollte es sich anhören.",
+  "caveatShared": "an einem Bund oder auf einer Saite bleibt, wie auch immer gegriffen und wie sanft auch immer gespielt wird, oder nur ein sehr harter Druck es beseitigt, liegt es am Instrument: eine Werkstatt oder ein Lehrer sollte es sich anhören.",
+  "entries": {
+    "practice.slowFirst": {
+      "title": "Was langsames Üben für das Lernen bringt"
+    },
+    "practice.shortOften": {
+      "title": "Wie lange und wie oft man üben sollte"
+    },
+    "practice.oneThing": {
+      "title": "Wie viele Dinge man gleichzeitig üben sollte"
+    },
+    "practice.raiseTempo": {
+      "title": "Wann man das Tempo erhöht"
+    },
+    "practice.plateau": {
+      "title": "Wie sich ein Plateau überwinden lässt"
+    },
+    "practice.endSession": {
+      "title": "Wie sich eine Übesession beenden lässt"
+    },
+    "practice.warmUp": {
+      "title": "Wie sich eine Übesession beginnen lässt"
+    },
+    "practice.routine": {
+      "title": "Wie eine einfache Übe-Routine aussieht"
+    },
+    "practice.mistakes": {
+      "title": "Wie sich ein Fehler beheben lässt, der sich wiederholt"
+    },
+    "practice.recordSelf": {
+      "title": "Was das Anhören einer Aufnahme zeigt"
+    },
+    "practice.littleTime": {
+      "title": "Was bei knapper Zeit zu üben ist"
+    },
+    "practice.hardPart": {
+      "title": "Wie sich eine schwere Stelle üben lässt"
+    },
+    "practice.firstWeeks": {
+      "title": "Was in den ersten Wochen zu üben ist",
+      "answer": "Fang in den ersten Wochen klein an: ein paar Akkorde oder Töne, ein einfacher Rhythmus und ein leichter Song, den du magst. Spiel an den meisten Tagen ein wenig statt viel auf einmal. Jeder Spieler fängt langsam und ungelenk an."
+    },
+    "metronome.why": {
+      "title": "Was das Üben mit Metronom bewirkt"
+    },
+    "metronome.subdivisions": {
+      "title": "Was Unterteilungen sind und warum sie helfen"
+    },
+    "metronome.offBeats": {
+      "title": "Was Off-Beats sind und wie man sie übt"
+    },
+    "metronome.pocket": {
+      "title": "Was die Pocket ist und wie man um den Schlag herum spielt"
+    },
+    "metronome.losingClick": {
+      "title": "Wie man beim Klick bleibt"
+    },
+    "metronome.countIn": {
+      "title": "Wie sich ein Einzähler nutzen lässt"
+    },
+    "rhythm.counting": {
+      "title": "Wie sich Rhythmen zählen lassen"
+    },
+    "rhythm.rests": {
+      "title": "Wie man durch Pausen im Takt bleibt"
+    },
+    "rhythm.triplets": {
+      "title": "Wie sich Triolen zählen und spielen lassen"
+    },
+    "rhythm.syncopation": {
+      "title": "Was Synkope ist und wie man sie spielt"
+    },
+    "chords.changes": {
+      "title": "Wie sich Akkordwechsel üben lassen"
+    },
+    "chords.anchor": {
+      "title": "Wie sich Akkordwechsel kleiner machen lassen"
+    },
+    "chords.cleanChords": {
+      "title": "Warum eine Saite im Akkord nicht klingt"
+    },
+    "chords.barre": {
+      "title": "Wie ein Barré-Griff sauber klingt"
+    },
+    "chords.strumAndChange": {
+      "title": "Was die Schlaghand beim Akkordwechsel tut"
+    },
+    "chords.power": {
+      "title": "Was Powerchords sind und wie man sie spielt",
+      "answer": "Ein Powerchord besteht aus dem Grundton und der Quinte darüber, oft mit der Oktave dazu, auf den tieferen Saiten. Die Form bleibt gleich, wenn sie am Hals entlangwandert. Dämpfe die Saiten, die du nicht spielst, mit der Unterseite des Greiffingers und dem Handballen der Anschlaghand, sodass nur die Form klingt."
+    },
+    "picking.alternate": {
+      "title": "Wie sich Wechselschlag üben lässt"
+    },
+    "picking.economy": {
+      "title": "Was Economy und Sweep Picking sind"
+    },
+    "picking.stringSkipping": {
+      "title": "Wie sich über übersprungene Saiten picken lässt"
+    },
+    "picking.palmMute": {
+      "title": "Wie man Palm Mute spielt"
+    },
+    "picking.muting": {
+      "title": "Wie man die nicht gespielten Saiten ruhig hält"
+    },
+    "picking.strumming": {
+      "title": "Wie sich die Schlaghand bewegen sollte"
+    },
+    "picking.strumPatterns": {
+      "title": "Wie sich Schlagmuster lernen lassen"
+    },
+    "picking.dynamics": {
+      "title": "Wie man lauter und leiser spielt"
+    },
+    "picking.fingerstyle": {
+      "title": "Wie man mit Fingerstyle anfängt",
+      "answer": "Beim Fingerstyle deckt der Daumen meist die tieferen Saiten ab und die Finger die höheren, wobei jeder Finger nah an seiner Saite bleibt. Fang mit einem einfachen, sich wiederholenden Muster über einem Akkord an, langsam, bis der Daumen allein einen stetigen Schlag hält. Wechsle dann die Akkorde unter demselben Muster, bevor du ein neues Muster lernst."
+    },
+    "fretting.pressure": {
+      "title": "Wie fest eine Note gedrückt werden sollte"
+    },
+    "fretting.placement": {
+      "title": "Wo der Greiffinger aufgesetzt werden sollte"
+    },
+    "fretting.stretches": {
+      "title": "Wie man mit weiten Spannen zurechtkommt"
+    },
+    "fretting.lightHands": {
+      "title": "Wie weit die Greiffinger abheben sollten"
+    },
+    "fretting.shifts": {
+      "title": "Wie sich Lagenwechsel üben lassen"
+    },
+    "fretting.handsOrInstrument": {
+      "title": "Ob ein Schnarren oder toter Ton an Händen oder Instrument liegt",
+      "answer": "Spiel die Note allein und ändere immer nur eine Sache. Wenn sie sauber klingt, solange sie sanft gespielt wird, aber schnarrt, wenn die Saite hart angeschlagen wird, liegt es an der Anschlag- oder Zupfhand, und es gilt, einen leichteren Anschlag zu üben. Wenn es mit der Griffhand kommt und geht, probiere der Reihe nach: die Fingerspitze knapp hinter dem Bund; nur so viel Druck, wie für eine saubere Note nötig ist; Finger gewölbt, frei von der nächsten Saite; beim Barré der erste Finger leicht auf die Kante gerollt. Wenn es an einem Bund oder auf einer Saite bleibt, wie auch immer gegriffen und wie sanft auch immer gespielt wird, oder nur ein sehr harter Druck es beseitigt, liegt es am Instrument: eine Werkstatt oder ein Lehrer sollte es sich anhören."
+    },
+    "technique.legato": {
+      "title": "Wie man Hammer-Ons und Pull-Offs spielt"
+    },
+    "technique.bends": {
+      "title": "Wie weit eine Note gebendet werden sollte"
+    },
+    "technique.vibrato": {
+      "title": "Wie sich ein gleichmäßiges Vibrato spielen lässt"
+    },
+    "technique.slides": {
+      "title": "Wie ein Slide genau auf dem Ziel landet"
+    },
+    "technique.cleanPlaying": {
+      "title": "Was sauberes Spiel ausmacht"
+    },
+    "technique.syncHands": {
+      "title": "Wie beide Hände synchron werden"
+    },
+    "technique.scales": {
+      "title": "Wie sich Tonleitern in Musik nutzbar machen lassen",
+      "answer": "Lerne eine Tonleiterform nach der anderen, langsam und mit dem Klick, bis die Finger sie ohne Hinsehen finden. Mach dann Musik damit: Spiel sie in kurzen Gruppen, fang auf verschiedenen Tönen an und nutze sie über einem Backing. Eine Tonleiter, die nur rauf und runter gespielt wird, lässt sich in einem Song schwer verwenden."
+    },
+    "speed.build": {
+      "title": "Wie Geschwindigkeit aufgebaut wird"
+    },
+    "speed.bursts": {
+      "title": "Wie kurze Bursts beim Tempoaufbau helfen"
+    },
+    "speed.tension": {
+      "title": "Wie Verspannung das Tempo begrenzt"
+    },
+    "songs.learn": {
+      "title": "Wie sich ein Song lernen lässt"
+    },
+    "songs.memorise": {
+      "title": "Wie man sich einen Song merkt"
+    },
+    "songs.sections": {
+      "title": "Wie sich die Übergänge zwischen Abschnitten üben lassen"
+    },
+    "songs.byEar": {
+      "title": "Wie man einen Song nach Gehör herausfindet"
+    },
+    "songs.keepGoing": {
+      "title": "Wie man einen Song ohne Anhalten durchspielt"
+    },
+    "ear.train": {
+      "title": "Was Gehörbildung ist"
+    },
+    "ear.intervals": {
+      "title": "Wie sich Intervalle erkennen lernen lassen"
+    },
+    "ear.sing": {
+      "title": "Was das Singen einer Phrase für das Spielen bringt"
+    },
+    "reading.tab": {
+      "title": "Wie man Tabulatur liest"
+    },
+    "reading.rhythm": {
+      "title": "Wie man Notenwerte und Rhythmen liest"
+    },
+    "reading.neck": {
+      "title": "Wie sich die Notennamen auf dem Griffbrett lernen lassen"
+    },
+    "reading.theory": {
+      "title": "Wie sich Musiktheorie lernen lässt",
+      "answer": "Theorie gibt dem, was Spieler hören und spielen, Namen; deshalb ist sie am nützlichsten, wenn man sie neben dem Instrument lernt und nicht an seiner Stelle. Fang damit an, wie Dur- und Moll-Tonleitern und Akkorde aufgebaut sind und wie die Akkorde einer Tonart zusammenpassen, und probiere jede Idee auf dem Hals aus, während du sie lernst."
+    },
+    "jam.backingTrack": {
+      "title": "Wie man zu einem Backing Track mitspielt"
+    },
+    "jam.listen": {
+      "title": "Wie man sich beim Spielen in einer Band einfügt"
+    },
+    "jam.improvise": {
+      "title": "Wie man mit dem Improvisieren anfängt"
+    },
+    "jam.soloStart": {
+      "title": "Mit welcher Tonleiter man das Solospiel beginnt"
+    },
+    "jam.mistakes": {
+      "title": "Was nach einem falschen Ton zu tun ist"
+    },
+    "bass.plucking": {
+      "title": "Wie man den Bass mit zwei Fingern zupft"
+    },
+    "bass.muting": {
+      "title": "Wie man am Bass dämpft"
+    },
+    "bass.drums": {
+      "title": "Wie man sich am Bass mit dem Schlagzeug verzahnt"
+    },
+    "bass.rootNotes": {
+      "title": "Wie sich eine Basslinie aus den Grundtönen aufbauen lässt"
+    },
+    "bass.noteLength": {
+      "title": "Wie sich die Tonlänge am Bass steuern lässt"
+    },
+    "bass.pick": {
+      "title": "Ob man den Bass mit Plektrum oder Fingern spielt"
+    },
+    "bass.ghostNotes": {
+      "title": "Wie man Ghost Notes am Bass spielt",
+      "answer": "Eine Ghost Note ist ein gedämpfter, perkussiver Ton: ein dumpfer Schlag, der die Lücken im Rhythmus füllt. Leg einen Finger der Griffhand leicht auf die Saite, ohne sie hinunterzudrücken, und zupfe wie gewohnt. Spiel Ghost Notes leiser als die anderen Noten, damit die Hauptlinie klar bleibt."
+    },
+    "bass.slap": {
+      "title": "Wie sich Slap und Pop am Bass lernen lassen",
+      "answer": "Slap beginnt mit dem Daumen: Schlag die Saite mit der knöchernen Seite des Daumens über dem Ende des Griffbretts an, dreh dabei den Unterarm, als drehtest du einen Türknauf, und lass den Daumen abprallen. Der Pop ist ein Finger, der unter eine höhere Saite hakt und sie zurückschnappen lässt. Lerne beides langsam für sich, bevor du sie verbindest."
+    },
+    "mind.nerves": {
+      "title": "Wie man sich aufs Spielen vor anderen vorbereitet"
+    },
+    "mind.motivation": {
+      "title": "Wie sich das Üben leicht beginnen lässt"
+    },
+    "mind.tired": {
+      "title": "Wie sich mit weniger Kraftaufwand üben lässt"
+    },
+    "mind.comparing": {
+      "title": "Ob man den Fortschritt mit besseren Spielern vergleichen sollte"
+    },
+    "mind.talent": {
+      "title": "Warum stetiges Üben mehr zählt als Talent"
+    }
+  }
+}

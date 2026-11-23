@@ -1,9 +1,9 @@
 /**
  * Leg advl-a: the advice set's STAGED words for de, es, fr, it, nl, pl and pt-BR
  * (`text/staging/<lng>.json`, `plans/coach/progress/advl-a.md`). Staged, not in place: every
- * English id with its heading (the question it answers, adv9) and its answer (the locale's own
- * answer where it had one, unchanged; a new translation for the entries it lacked), plus the
- * instrument caveat (adv13). Nothing in the app imports these files: `advice.ts` loads
+ * English id with its heading (the question it answers, adv9), an answer for the entries the locale
+ * lacked (the others keep `text/<lng>.json`'s answer, not copied), plus the instrument caveat (adv13)
+ * and the clause it shares with the triage entry. The same shape as advl-b's. Nothing in the app imports these files: `advice.ts` loads
  * `./text/*.json` only, and no language here is in `ADVICE_LANGS`. A later leg moves them into
  * place, with the asks, guards, frames and fresh sets each language still owes.
  *
@@ -15,7 +15,8 @@ import { describe, expect, it } from "vitest";
 import { ADVICE_IDS, ADVICE_LANGS, type AdviceFile } from "./advice";
 import en from "./text/en.json";
 
-type Staged = { lng: string; caveat?: string; entries: Record<string, { title?: string; answer?: string }> };
+/** advl-b's shape (`advice.staging.b.test.ts`): an answer only for the ids the locale lacks; `caveatShared` is the clause the caveat and the triage entry share. */
+type Staged = { lng: string; caveat?: string; caveatShared?: string; entries: Record<string, { title?: string; answer?: string }> };
 
 const STAGED = import.meta.glob<Staged>("./text/staging/*.json", { eager: true, import: "default" });
 const TEXT = import.meta.glob<AdviceFile>("./text/*.json", { eager: true, import: "default" });
@@ -38,8 +39,8 @@ const word = (alts: string, flags = "i") => new RegExp(`(?<![\\p{L}\\p{N}])(?:${
 const OPENS: Record<Lng, RegExp> = {
   de: /^(?:(?:Bei|Mit|In|Ab|Nach|Für|Auf|Von|Zu) (?:welche[mnrs]?|was)|Wie|Warum|Wieso|Weshalb|Was|Wann|Wo|Wofür|Woran|Wozu|Worauf|Wobei|Womit|Wodurch|Woher|Wohin|Welche[mnrs]?|Ob|Inwiefern|Wieviel|Wie viel)(?![\p{L}])/u,
   es: /^(?:Cómo|Por qué|Para qué|Qué|Cuándo|Dónde|Cuál|Cuáles|Cuánto|Cuánta|Cuántos|Cuántas|Si|De qué|Con qué|En qué|A qué|Hasta qué|Hasta cuándo|Hasta dónde|Por dónde)(?![\p{L}])/u,
-  fr: /^(?:(?:Comment|Pourquoi|Que|Quand|Où|Quel|Quelle|Quels|Quelles|Ce que|Ce qui|Si|À quoi|À quel|À quelle|À quels|Combien|De quoi|Dans quel|Dans quels|Dans quelle|Avec quel|Avec quoi|Sur quoi|Par quoi|Par où|Jusqu'où|Jusqu’où|Pour quoi)(?![\p{L}])|Qu['’]|S['’]il)/u,
-  it: /^(?:Come|Perché|Cosa|Che|Che cosa|Quando|Dove|Quale|Qual|Quali|Quanto|Quanta|Quanti|Quante|Se|A cosa|A che|Per cosa|In che|In quali|Con che|Con quale|Da cosa|Da dove|Fino a)(?![\p{L}])/u,
+  fr: /^(?:(?:Comment|Pourquoi|Que|Quand|Où|Quel|Quelle|Quels|Quelles|Ce que|Ce qui|Si|À quoi|À quel|À quelle|À quels|Combien|De quoi|Dans quel|Dans quels|Dans quelle|Avec quel|Avec quelle|Avec quels|Avec quelles|Avec quoi|Sur quoi|Par quoi|Par où|Jusqu'où|Jusqu’où|Pour quoi)(?![\p{L}])|Qu['’]|Ce qu['’]|S['’]il)/u,
+  it: /^(?:(?:Come|Perché|Cosa|Che|Che cosa|Quando|Dove|Quale|Qual|Quali|Quanto|Quanta|Quanti|Quante|Se|A cosa|A che|Per cosa|In che|In quali|Con che|Con quale|Da cosa|Da dove|Fino a)(?![\p{L}])|(?:Com|Cos|Dov|Qual)['’])/u,
   nl: /^(?:Hoe|Waarom|Wat|Wanneer|Waar|Waarvoor|Waaraan|Waarop|Waarmee|Waardoor|Waarin|Welke|Welk|Of|Hoeveel|Hoelang|Bij welke|Met welke|In welke|Op welke)(?![\p{L}])/u,
   pl: /^(?:Jak|Jaki|Jaka|Jakie|Jakim|Jakich|Dlaczego|Czemu|Co|Czym|Czego|Kiedy|Gdzie|Który|Która|Które|Których|Czy|Po co|Ile|Na czym|Na co|W czym|W jaki|Do czego|Od czego|Przy jakim|Przy jakich|Z czym|Skąd|O czym|Po czym|Dokąd)(?![\p{L}])/u,
   "pt-BR": /^(?:Como|Por que|Por quê|Para que|O que|Quando|Onde|Qual|Quais|Quanto|Quanta|Quantos|Se|De que|Em que|A que|Com que|Até onde|Até quando|Pra que)(?![\p{L}])/u,
@@ -78,10 +79,10 @@ const IF: Record<Lng, RegExp> = {
  * `advice.caveat.test.ts` holds it for English.
  */
 const SHARED: Record<Lng, string> = {
-  de: "",
-  es: "",
-  fr: "",
-  it: "",
+  de: "an einem Bund oder auf einer Saite bleibt, wie auch immer gegriffen und wie sanft auch immer gespielt wird, oder nur ein sehr harter Druck es beseitigt, liegt es am Instrument: eine Werkstatt oder ein Lehrer sollte es sich anhören.",
+  es: "se queda en un mismo traste o en una misma cuerda, se pise como se pise y por suave que se toque, o solo desaparece con una presión muy fuerte, es el instrumento: debería oírlo un taller de reparación o un profesor.",
+  fr: "reste à la même case ou sur la même corde, quelle que soit la façon dont on la frette et aussi doucement qu'on la joue, ou si seule une très forte pression l'efface, c'est l'instrument : un atelier de réparation ou un professeur devrait l'entendre.",
+  it: "resta a un solo tasto o su una sola corda comunque si prema e per quanto piano si suoni, o se solo una pressione molto forte lo elimina, è lo strumento: un liutaio o un insegnante dovrebbe sentirlo.",
   nl: "",
   pl: "",
   "pt-BR": "",
@@ -131,16 +132,17 @@ for (const lng of LANGS) {
       expect(bad).toEqual([]);
     });
 
-    it("keeps the answers the language already had, unchanged, and gives each new entry an answer within the bound", () => {
+    it("leaves the answers the language already had where they are, and gives each new entry an answer within the bound", () => {
       const bad: string[] = [];
       for (const id of ADVICE_IDS) {
         const answer = entries[id]?.answer;
-        if (typeof answer !== "string" || answer.trim() === "") {
-          bad.push(`${id}: no answer`);
+        if (!isNew(id)) {
+          if (answer !== undefined) bad.push(`${id}: an answer staged for an entry text/${lng}.json already answers`);
+          if (!shipped[id].answer?.trim()) bad.push(`${id}: no answer in text/${lng}.json`);
           continue;
         }
-        if (!isNew(id)) {
-          if (answer !== shipped[id].answer) bad.push(`${id}: differs from text/${lng}.json`);
+        if (typeof answer !== "string" || answer.trim() === "") {
+          bad.push(`${id}: no answer`);
           continue;
         }
         const max = id === TRIAGE_ID ? TRIAGE_MAX : ANSWER_MAX;
@@ -159,6 +161,7 @@ for (const lng of LANGS) {
       expect(caveat).toMatch(IF[lng]);
       expect(caveat.split(/[.!?](\s|$)/).filter((s) => s && s.trim()).length).toBe(1);
       expect(SHARED[lng].length).toBeGreaterThan(60);
+      expect(file?.caveatShared).toBe(SHARED[lng]);
       expect(caveat).toContain(SHARED[lng]);
       expect(triage).toContain(SHARED[lng]);
       expect(caveat).toMatch(/\.$/);
