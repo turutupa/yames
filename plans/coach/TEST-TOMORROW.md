@@ -6,8 +6,10 @@
   (SHA-256 `B2682FDA8E754BF2542715B4DE43DED20C076E93D9FFBCCF6DEE172E24E81972`; 93,943,608 bytes;
   built at 00:53 and never started, in `C:\Users\delgado\Desktop\yames-test\`). It installs over
   the 22:53 build and every earlier one.
-- Android: the relay builds the APK (beta.20) from the same code; its name and SHA-256 are added
-  here when it exists. Until then beta.19 is the 22:53 build's code.
+- Android: **`Yames_1.3.0-beta.20_arm64_353311f594.apk`**
+  (SHA-256 `38f30f75c692b37a9ef689990aba6f369deb38cf29ce63035810bb68e32002da`; 75,471,032 bytes;
+  the relay's build from the same app code, same test key, in the same folder; it installs over
+  beta.19).
 
 **It is the 22:53 build (everything in the next section) plus five fixes for what the end-to-end
 run saw on that build.** So in the next section's list "Known in this build", 28, 29, 18, 26 and
