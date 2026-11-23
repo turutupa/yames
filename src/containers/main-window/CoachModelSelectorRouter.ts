@@ -177,6 +177,21 @@ export function routerRowFromLoader(r: CoachRouterSnapshot, lang: string, langs:
   };
 }
 
+/**
+ * Whether the selector draws the row at all. In a language the router is not
+ * offered in (English only since the owner's word of 2026-11-22 23:35), the
+ * selector is what it was before the router was offered: no row, unless
+ * something of it is already here (chosen, on disk, a kept or running
+ * download), which then stays in sight with the line saying it is not used
+ * in this language.
+ */
+export function routerRowShown(row: RouterRow): boolean {
+  if (row.langsHere || row.chosen) return true;
+  if (row.state !== "notDownloaded" && row.state !== "notOnThisDevice") return true;
+  const phase = row.download?.phase;
+  return phase === "running" || phase === "paused";
+}
+
 /** The presses the row offers; the loader does each (none of them is this file's). */
 export type RouterActions = {
   /** Choose the router (or Retry a failed load when it is the choice). */
