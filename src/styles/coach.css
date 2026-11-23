@@ -682,6 +682,16 @@
   margin: 0 auto;
   padding: 4px 0 12px;
 }
+/* With a card up in a short window (finding 38): the stage keeps its least
+   room (transitions.css), and the coach takes the rest and scrolls inside it
+   rather than pushing the transport down. Where everything fits, nothing
+   shrinks and this changes nothing. */
+.tool-coach:has(.coach-note) {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
 .tool-coach-row {
   display: flex;
   align-items: center;

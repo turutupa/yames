@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openShot, notHitTestable, settleAnimations } from "./fits";
+import { openShot, settleAnimations } from "./fits";
 
 /**
  * The stage beside the tools' coach's cards (finding 38, leg f38).
@@ -30,6 +30,8 @@ test.use({
 const SHOTS = process.env.YAMES_TOOL_SHOTS;
 const LISTEN = '[data-testid="transport-listen"]';
 const COACH = '[data-testid="tool-coach"]';
+// The shell's transport, not some other element of the same class in a stage.
+const BAR = ".main-content > .transport";
 
 type Size = { width: number; height: number };
 // The tool-coach suite's four sizes, and the window of the end-to-end run.
@@ -63,7 +65,7 @@ async function topOf(page: Page, sel: string): Promise<number> {
   return t!;
 }
 
-async function stageBesideCards(page: Page, where: string) {
+async function stageBesideCards(page: Page, where: string, barTop: number) {
   const out = await page.evaluate(() => {
     const stage = document.querySelector<HTMLElement>(".main-content > .view-transition-wrapper");
     const coach = document.querySelector<HTMLElement>('[data-testid="tool-coach"]');
@@ -79,26 +81,37 @@ async function stageBesideCards(page: Page, where: string) {
     // Asked for, and drawn: a drawn scrollbar takes a lane out of the width.
     const lane = stage.offsetWidth - stage.clientWidth - 2 * stage.clientLeft;
     const shown = cs.getPropertyValue("scrollbar-width") !== "none" && lane > 0;
+    const scroller = (e: HTMLElement) => {
+      const es = getComputedStyle(e);
+      return ["auto", "scroll"].includes(es.overflowY) || ["auto", "scroll"].includes(es.overflowX);
+    };
+    // A control inside a scroller of its own is that scroller's business; the
+    // scroller itself is still held to "never under the cards".
     const ownScroller = (e: HTMLElement) => {
-      for (let p = e.parentElement; p && p !== stage; p = p.parentElement) {
-        const ps = getComputedStyle(p);
-        if (ps.overflowY !== "visible" || ps.overflowX !== "visible") return true;
-      }
+      for (let p = e.parentElement; p && p !== stage; p = p.parentElement) if (scroller(p)) return true;
       return false;
+    };
+    const clips = cs.overflowY !== "visible";
+    const label = (e: HTMLElement) =>
+      `${e.tagName.toLowerCase()}.${String(e.getAttribute("class") ?? "").split(" ")[0]} "${(e.getAttribute("aria-label") || e.textContent || "").trim().slice(0, 24)}"`;
+    /** Whether what the stage lets show of `r` lies under the coach. */
+    const underCoach = (r: DOMRect) => {
+      const showTop = clips ? Math.max(r.top, top) : r.top;
+      const showBottom = clips ? Math.min(r.bottom, bottom) : r.bottom;
+      return showBottom > showTop + 0.5 && showTop < c.bottom - 0.5 && showBottom > c.top + 0.5 && r.left < c.right && r.right > c.left;
     };
     const covered: string[] = [];
     const unreachable: string[] = [];
+    for (const e of stage.querySelectorAll<HTMLElement>("*")) {
+      if (!scroller(e) || ownScroller(e)) continue;
+      const r = e.getBoundingClientRect();
+      if (r.width >= 3 && r.height >= 3 && underCoach(r)) covered.push(`scroller ${label(e)}`);
+    }
     for (const e of stage.querySelectorAll<HTMLElement>("button, input, select, a[href], [role='switch'], [role='slider']")) {
       const r = e.getBoundingClientRect();
       if (r.width < 3 || r.height < 3 || getComputedStyle(e).visibility === "hidden" || ownScroller(e)) continue;
-      const name = `${e.tagName.toLowerCase()}.${String(e.getAttribute("class") ?? "").split(" ")[0]} "${(e.getAttribute("aria-label") || e.textContent || "").trim().slice(0, 24)}"`;
-      // What of it the stage lets show: all of it, if the stage does not clip.
-      const clips = cs.overflowY !== "visible";
-      const showTop = clips ? Math.max(r.top, top) : r.top;
-      const showBottom = clips ? Math.min(r.bottom, bottom) : r.bottom;
-      if (showBottom > showTop + 0.5 && showTop < c.bottom - 0.5 && showBottom > c.top + 0.5 && r.left < c.right && r.right > c.left) {
-        covered.push(name);
-      }
+      const name = label(e);
+      if (underCoach(r)) covered.push(name);
       if (r.top >= top - 1 && r.bottom <= bottom + 1) continue;
       // How far the stage would have to move to show all of it.
       const need = r.bottom > bottom ? stage.scrollTop + (r.bottom - bottom) : stage.scrollTop - (top - r.top);
@@ -115,20 +128,42 @@ async function stageBesideCards(page: Page, where: string) {
   expect(out!.covered, `${where}: a control under the coach's cards`).toEqual([]);
   expect(out!.unreachable, `${where}: a control cut off with no visible way to it`).toEqual([]);
   expect(await bottomOf(page, COACH), `${where}: the cards above the transport`).toBeLessThanOrEqual(
-    (await topOf(page, ".transport")) + 1,
+    (await topOf(page, BAR)) + 1,
   );
-  expect(await notHitTestable(page, `${LISTEN}, .transport-play`), where).toEqual([]);
+  // The transport where it was before any card.
+  const barNow = await topOf(page, BAR);
+  expect(Math.abs(barNow - barTop), `${where}: the transport moved from ${barTop} to ${barNow}`).toBeLessThanOrEqual(1);
+  // Play and Listen take a press where they are drawn. Not `notHitTestable`:
+  // it scrolls each control into view first, and `.main-content` (overflow
+  // hidden) can be scrolled that way, which moves everything after it.
+  const hidden = await page.evaluate((sel) => {
+    const out: string[] = [];
+    for (const el of document.querySelectorAll<HTMLElement>(sel)) {
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (!top || !(top === el || el.contains(top))) out.push(`"${(el.textContent ?? "").trim().slice(0, 30)}"`);
+    }
+    return out;
+  }, `${LISTEN}, .transport-play`);
+  expect(hidden, `${where}: Play or Listen under something`).toEqual([]);
 }
 
 // The Drill and the Jam share the stage and its rule, but in this harness
 // their Play never showed as playing (run coach-f38-before), so no run's note
 // can be reached there: the Metronome and a loaded Setlist carry it.
+// Each with the plain note, and with the tallest note a run gets: a measured
+// finding leading, the report's own sentence under it.
+const NOTES = [
+  { tag: "", extra: {} },
+  { tag: "-finding", extra: { toolFinding: "subdivisionWeak" } },
+] as const;
 for (const scene of ["metronome", "setlist-jam"] as const) {
-  for (const size of SIZES) {
-    test(`stage-cards: ${scene} at ${size.width}x${size.height}, the run's note, then the end card`, async ({ page }) => {
+  for (const size of SIZES) for (const { tag, extra } of NOTES) {
+    test(`stage-cards${tag}: ${scene} at ${size.width}x${size.height}, the run's note, then the end card`, async ({ page }) => {
       test.slow();
       await page.clock.install();
-      await openShot(page, scene, size, "ember", { coachReport: "1" });
+      await openShot(page, scene, size, "ember", { coachReport: "1", ...extra });
       // No card yet: the stage draws no scrollbar, as before.
       const before = await page.evaluate(() => {
         const s = document.querySelector<HTMLElement>(".main-content > .view-transition-wrapper");
@@ -138,6 +173,11 @@ for (const scene of ["metronome", "setlist-jam"] as const) {
 
       await page.locator(LISTEN).click();
       await expect(page.locator(LISTEN)).toHaveAttribute("aria-checked", "true");
+      // Where the transport sits with Listen on and no card (the scene has
+      // settled by now; straight after it opens a Setlist was still loading).
+      await settleAnimations(page);
+      const barTop = await topOf(page, BAR);
+      await shot(page, `stage-cards${tag}-${scene}-${size.width}x${size.height}-start`);
       await page.locator(".transport-play").click();
       await expect(page.locator(".transport-play.playing")).toBeVisible();
       await pauseClock(page);
@@ -150,15 +190,15 @@ for (const scene of ["metronome", "setlist-jam"] as const) {
       await page.clock.resume();
       await expect(page.locator('[data-testid="tool-coach-note"]')).toBeVisible({ timeout: 15_000 });
       await settleAnimations(page);
-      await shot(page, `stage-cards-${scene}-${size.width}x${size.height}-note`);
-      await stageBesideCards(page, `${scene} ${size.width}x${size.height}, the note`);
+      await shot(page, `stage-cards${tag}-${scene}-${size.width}x${size.height}-note`);
+      await stageBesideCards(page, `${scene}${tag} ${size.width}x${size.height}, the note`, barTop);
 
       await page.locator(LISTEN).click();
       await expect(page.locator(LISTEN)).toHaveAttribute("aria-checked", "false");
       await expect(page.locator('[data-testid="tool-coach-runs"]')).toBeVisible({ timeout: 15_000 });
       await settleAnimations(page);
-      await shot(page, `stage-cards-${scene}-${size.width}x${size.height}-end`);
-      await stageBesideCards(page, `${scene} ${size.width}x${size.height}, the end card`);
+      await shot(page, `stage-cards${tag}-${scene}-${size.width}x${size.height}-end`);
+      await stageBesideCards(page, `${scene}${tag} ${size.width}x${size.height}, the end card`, barTop);
     });
   }
 }

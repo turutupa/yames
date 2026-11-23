@@ -63,6 +63,10 @@
  * the stage overflows. With no card nothing here applies. */
 .main-content:has(> .tool-coach .coach-note) > .view-transition-wrapper {
   scrollbar-width: thin;
+  /* And it keeps room for its tallest control (a subdivision button is 78px)
+     with its heading: in a short window the card gives way instead and scrolls
+     inside itself (coach.css), so the transport never moves. */
+  min-height: 160px;
 }
 .main-content:has(> .tool-coach .coach-note) > .view-transition-wrapper::-webkit-scrollbar {
   display: block;
