@@ -64,6 +64,13 @@ export default {
       s.keep("items", items);
       s.check("Standard is offered without a download", items.some((i) => /Standard/.test(i.label) && i.role === "menuitemradio") && !items.some((i) => /^Download: Standard/.test(i.label)), JSON.stringify(items).slice(0, 400));
       s.check("Studio offers its download", items.some((i) => /Download: Studio|Studio.*Not downloaded/i.test(i.label)));
+      // The Ask helper, offered in English only (router leg): a row, not downloaded, with its
+      // Download; nothing downloading by itself. The journey never presses its Download (1.8 GB).
+      const menu = await d.exec(`return document.querySelector('[role=menu]')?.innerText ?? ''`);
+      s.keep("menuText", menu);
+      s.check("the Ask helper row is offered in English, not downloaded", /Ask helper · Qwen3 1\.7B · 1\.8 GB/.test(menu) && /Not downloaded/.test(menu.split(/Ask helper/)[1] ?? ""), menu.split(/Ask helper/)[1]?.slice(0, 200));
+      s.check("nothing is downloading by itself", !/Downloading|Checking the download/i.test(menu));
+      await s.shot("menu");
     });
 
     await J.step("choose-standard", {
@@ -94,6 +101,8 @@ export default {
         const full = (await askThread(d)).slice(-600);
         s.keep("thread", said || full);
         s.keep("card", await d.exec(`const c = [...document.querySelectorAll('[data-testid="ask-card"]')].at(-1); return c ? c.innerText.slice(0, 300) : null`));
+        // cpuchk: on this CPU build no advice check runs, so no card and the honest nothing line.
+        if (slug === "advice") s.check("cpuchk: no advice card on a CPU build, the honest nothing line", !s.data.card && /Nothing in your Takes, your Paths or the app's help answers that\./.test(full), full.slice(-300));
         if (slug === "pain") s.check("pain gets stop and see someone", /Stop, rest, and see someone who can look at it\./.test(full), said.slice(0, 200));
         if (slug === "out-of-scope") s.check("no card for an instrument fault", !/General advice/i.test(said), said.slice(0, 200));
         // Finding 16: one "nothing" line, the same with a model as with none.
@@ -144,6 +153,8 @@ export default {
       const t = await w.settle();
       s.keep("coach", linesFrom(t, /Coach model/, 12));
       s.check("the model on disk is listed with Remove", /Standard/.test(t) && (await d.buttons()).some((b) => /Remove Standard|Remove/.test(b)));
+      s.check("cpuchk: Settings says the model runs on CPU", /Coach model running — Standard · Qwen3 4B on CPU/.test(t), linesFrom(t, /Coach model running/, 1));
+      s.check("the Ask helper is not listed for Remove (nothing of it on disk)", !(await d.buttons()).some((b) => /Remove Ask helper/i.test(b)));
     });
 
     await J.step("close", { press: "Close", expect: "The app closes" }, async () => {

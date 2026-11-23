@@ -275,11 +275,11 @@ export class AppWorld {
    * plays it again (Go again), up to `tries` times, and the journey keeps a
    * note of it. Returns the last result with `attempts`.
    */
-  async playGood(exercise, { tries = 3, again = false, journey } = {}) {
+  async playGood(exercise, { tries = 3, again = false, journey, during } = {}) {
     let r;
     for (let i = 0; i < tries; i++) {
       const useAgain = again || i > 0;
-      r = await this.playTake(exercise, "good", useAgain ? { startRe: /^Go again/, bpmRe: /Go again, (?:up to )?(\d+) BPM/ } : {});
+      r = await this.playTake(exercise, "good", { ...(useAgain ? { startRe: /^Go again/, bpmRe: /Go again, (?:up to )?(\d+) BPM/ } : {}), during });
       r.attempts = i + 1;
       if (!/didn.t catch enough/i.test(r.text)) return r;
       journey?.note(`A good Take on ${exercise.title} was not caught (attempt ${i + 1}; ${r.heard?.captureLostMs ?? "?"} ms of capture lost, load ${readFileSync("/proc/loadavg", "utf8").split(" ")[0]}); played again.`);
