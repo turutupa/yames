@@ -448,6 +448,42 @@ export function isUngradedTake(take: PathTakeRow): boolean {
   return factsOf(take).ungraded !== undefined;
 }
 
+/**
+ * The longest run of bars in a row that held, over one Exercise's graded Takes,
+ * at whatever tempo each was played (e2e finding 25: Progress says how far the
+ * player is from a clean tempo). The scorer's own `measures.pass.heldBars`: the
+ * very stretch `countsForCleanTempo` holds against `CLEAN_TEMPO_MIN_BARS`, so
+ * there is one notion of "held", never a second one counted here.
+ *
+ * A Take that was not caught or did not pass held nothing: 0, with or without
+ * the number on the row (the clean tempo also asks `caught && passed` first,
+ * `heldCleanTempo`). Takes played ungraded and Takes marked not
+ * fair are left out, as the clean tempo leaves them out.
+ *
+ * Null when it cannot be said from what is stored: no graded Take, or a Take
+ * that passed with no `heldBars` on it (a row from before the scorer kept it),
+ * which may have held longer than any other. Reads the Takes it is given (the
+ * store's newest 500, like the rest of Progress).
+ */
+export function bestHeldRunOf(takes: readonly PathTakeRow[]): number | null {
+  let best: number | null = null;
+  for (const take of takes) {
+    if (isUngradedTake(take) || isMarkedNotFair(take)) continue;
+    // Graded below the pass mark (or not heard): held nothing, whatever the
+    // scorer's stretch said; the app's verdict is the one the player was shown.
+    if (!take.caught || !take.passed) {
+      best = Math.max(best ?? 0, 0);
+      continue;
+    }
+    const held = factsOf(take).measures?.pass?.heldBars;
+    let run = 0;
+    if (typeof held === "number" && Number.isFinite(held) && held >= 0) run = held;
+    else return null;
+    best = Math.max(best ?? 0, run);
+  }
+  return best;
+}
+
 /** The most recent Take that was actually heard, at any tempo. */
 export function lastCaughtTake(takes: readonly PathTakeRow[]): PathTakeRow | null {
   return takes.find((t) => t.caught) ?? null;
