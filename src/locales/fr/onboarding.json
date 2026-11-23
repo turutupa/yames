@@ -23,7 +23,7 @@
       "soundHeading": "Son du clic",
       "themeHeading": "Thème",
       "moreThemes": "Plus de thèmes dans les Réglages",
-      "current": "Actuellement utilisé : {{name}}. Touche une carte pour le changer."
+      "current": "Actuellement utilisé : {{name}}. Choisis une autre carte pour changer."
     },
     "handsFree": {
       "title": "Les mains restent sur l'instrument",
@@ -211,7 +211,7 @@
       "coachTiming": "Désactivé : réponses tirées de tes prises et de tes parcours",
       "inputNone": "Non configurée",
       "instrumentNone": "Pas encore choisi",
-      "asNow": "{{name}}, tel que c'est actuellement",
+      "asNow": "{{name}}, réglage actuel",
       "alwaysOnTop": "Toujours au premier plan",
       "start": "Aller à Aujourd'hui",
       "tour": "Faites-moi visiter",

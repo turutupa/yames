@@ -696,9 +696,12 @@ describe("W2 — sound & look", () => {
     const { dispatch } = setup(at);
     fireEvent.click(screen.getByRole("button", { name: "Beep" }));
     fireEvent.click(screen.getByRole("button", { name: "Aurora" }));
-    expect(dispatch).not.toHaveBeenCalled();
+    // A press only records itself in the run's context (finding 8): no navigation.
+    const navigation = () =>
+      dispatch.mock.calls.map(([event]) => event).filter((event) => event.type !== "SET_CONTEXT");
+    expect(navigation()).toEqual([]);
     fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(dispatch).toHaveBeenCalledExactlyOnceWith({ type: "NEXT" });
+    expect(navigation()).toEqual([{ type: "NEXT" }]);
   });
 
   it("Esc/Back restores the previously confirmed sound and theme", () => {

@@ -23,7 +23,7 @@
       "soundHeading": "Suono del click",
       "themeHeading": "Tema",
       "moreThemes": "Altri temi nelle Impostazioni",
-      "current": "In uso ora: {{name}}. Tocca una scheda per cambiarlo."
+      "current": "In uso ora: {{name}}. Scegli un'altra scheda per cambiarlo."
     },
     "handsFree": {
       "title": "Le mani restano sullo strumento",

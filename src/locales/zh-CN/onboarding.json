@@ -23,7 +23,7 @@
       "soundHeading": "节拍音",
       "themeHeading": "主题",
       "moreThemes": "更多主题在设置中",
-      "current": "当前使用：{{name}}。点按卡片即可更换。"
+      "current": "当前使用：{{name}}。选择其他卡片即可更换。"
     },
     "handsFree": {
       "title": "双手一直留在乐器上",

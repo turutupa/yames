@@ -23,7 +23,7 @@
       "soundHeading": "Klikgeluid",
       "themeHeading": "Thema",
       "moreThemes": "Meer thema's in Instellingen",
-      "current": "Nu in gebruik: {{name}}. Tik op een kaart om te wisselen."
+      "current": "Nu in gebruik: {{name}}. Kies een andere kaart om te wisselen."
     },
     "handsFree": {
       "title": "Je handen blijven op het instrument",

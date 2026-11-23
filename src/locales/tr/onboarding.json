@@ -23,7 +23,7 @@
       "soundHeading": "Klik sesi",
       "themeHeading": "Tema",
       "moreThemes": "Ayarlar'da daha fazla tema",
-      "current": "Şu an kullanımda: {{name}}. Değiştirmek için bir karta dokun."
+      "current": "Şu an kullanımda: {{name}}. Değiştirmek için başka bir kart seç."
     },
     "handsFree": {
       "title": "Eller çalgının üzerinde kalır",

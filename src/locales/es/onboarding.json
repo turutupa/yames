@@ -23,7 +23,7 @@
       "soundHeading": "Sonido del clic",
       "themeHeading": "Tema",
       "moreThemes": "Más temas en Ajustes",
-      "current": "En uso ahora: {{name}}. Toca una tarjeta para cambiarlo."
+      "current": "En uso ahora: {{name}}. Elige otra tarjeta para cambiarlo."
     },
     "handsFree": {
       "title": "Las manos siguen en el instrumento",

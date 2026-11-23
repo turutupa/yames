@@ -23,7 +23,7 @@
       "soundHeading": "Dźwięk kliknięcia",
       "themeHeading": "Motyw",
       "moreThemes": "Więcej motywów w Ustawieniach",
-      "current": "Teraz używane: {{name}}. Dotknij karty, aby to zmienić."
+      "current": "Teraz używane: {{name}}. Wybierz inną kartę, aby to zmienić."
     },
     "handsFree": {
       "title": "Ręce zostają na instrumencie",
