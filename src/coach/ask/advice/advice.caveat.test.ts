@@ -534,8 +534,8 @@ describe("adv13: the development sets through adviceFor (switch on), against 're
     // right-first: off (adv11) 660, replace (adv12; 454 before adv13's "will not sound clean" class) 453,
     // caveat 659 over the twelve development sets (658 at adv13; the re-read's finding 5 gives en-7's back).
     // adv17: no right-first lost; the set-up reports lifted for a symptom question (nothing -> the triage card:
-    // en-9 1, en-11 1, en-13 4, en-14 2, en-15 3, en-16 1). FRESH below is what the sets measured when they were
-    // fresh; adv17's values are inline.
+    // en-9 1, en-13 3, en-14 1, en-15 2, en-16 1). FRESH below is what the sets measured when they were fresh;
+    // adv17's values are inline.
     expect(per).toEqual({
       ...FRESH,
       en: [74, 0, 2, 1],
@@ -543,11 +543,11 @@ describe("adv13: the development sets through adviceFor (switch on), against 're
       "en-8": [0, 3, 1, 3],
       "en-9": [15, 20, 5, 3],
       "en-10": [15, 2, 6, 2],
-      "en-11": [33, 25, 1, 11],
+      "en-11": [33, 24, 1, 12],
       "en-12": [28, 42, 11, 5],
-      "en-13": [35, 34, 16, 2],
-      "en-14": [34, 36, 12, 2],
-      "en-15": [34, 34, 15, 4],
+      "en-13": [35, 33, 16, 3],
+      "en-14": [34, 35, 12, 3],
+      "en-15": [34, 33, 15, 5],
       "en-16": [33, 32, 15, 5],
       "en-3": [66, 0, 3, 0],
       "en-4": [0, 2, 0, 1],
@@ -557,7 +557,7 @@ describe("adv13: the development sets through adviceFor (switch on), against 're
       "en-6": [0, 3, 0, 3],
       // adv15b: 137 ("what do i do when the next chord isnt ready in time while strumming" is the triage card).
       "en-7": [137, 1, 7, 0],
-      // Before adv17: en-9 [15, 19, 5, 4], en-11 [33, 24, 1, 12], en-13 to en-16 as FRESH.
+      // Before adv17: en-9 [15, 19, 5, 4], en-13 to en-16 as FRESH.
     });
   });
 

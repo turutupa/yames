@@ -15,6 +15,7 @@ import {
   buildAdviceIndex,
   isSymptomQuestion,
   rankAdvice,
+  SET_UP_LIFT,
   SYMPTOM_ROUTE,
   TRIAGE_ID,
 } from "./lookup";
@@ -24,6 +25,7 @@ import enText from "./text/en.json";
 import faultParaphrases from "./fixtures/dev/fault-paraphrases.json";
 import symptomRewordings from "./fixtures/dev/symptom-rewordings.json";
 import review17 from "./fixtures/dev/adv17-review1.json";
+import review17b from "./fixtures/dev/adv17-review2.json";
 import { ADV12_EXTRA_PRONE_IDS, SYMPTOM_PRONE_IDS } from "./advice";
 
 type Fixture = { questions?: { q: string; expect: string[] }[]; none?: string[] };
@@ -167,13 +169,28 @@ describe("adv12: the route, in the order the guards run", () => {
     await loadAdvice("en");
     __setSymptomGateForTests("caveat");
     const kinds = (qs: string[]) => qs.map((q) => adviceFor(q, "en")?.id ?? null);
-    // As on the tree before adv17: the electrics' three were the triage card already (a pickup or a hum as the sound).
     expect(kinds(review17.i_tuning).filter((id) => id === TRIAGE_ID)).toEqual([]);
-    expect(kinds(review17.ii_electronics).filter((id) => id === TRIAGE_ID).length).toBe(3);
+    // Read 2 finding 14: at most these, listed (the triage card on the tree before adv17 too: a pickup or a hum as
+    // the sound, no set-up word read); "after restringing my pickup makes a buzzing noise" is refused since adv17.
+    const known = ["raised the pickups and now it hums and buzzes", "after restringing my pickup makes a buzzing noise", "changed strings and now theres static buzz in my headphones"];
+    const elecTriage = review17.ii_electronics.filter((q) => adviceFor(q, "en")?.id === TRIAGE_ID);
+    expect(elecTriage.filter((q) => !known.includes(q))).toEqual([]);
     for (const cls of [review17.iii_pain, review17.iv_buying, review17.v_howto]) expect(kinds(cls)).toEqual(cls.map(() => null));
     for (const q of ["my new strings buzz", "the action is so high my fingertips hurt and it buzzes", "my guitars action feels super low and it buzzes everywhere, will raising it fix it"]) {
       expect(adviceRoute(q, "triage"), q).toBe("refuse");
     }
+  });
+
+  it("adv17 (read 2): a report whose rest is not a closed symptom clause keeps its refusal; the clean reports lift", async () => {
+    __setAdviceOfferedForTests(true);
+    await loadAdvice("en");
+    __setSymptomGateForTests("caveat");
+    for (const [cls, qs] of Object.entries(review17b)) {
+      if (cls === "note" || cls === "lift" || !Array.isArray(qs)) continue;
+      expect(qs.filter((q) => adviceFor(q, "en") !== null), cls).toEqual([]);
+    }
+    expect(review17b.lift.filter((q) => adviceFor(q, "en")?.id !== TRIAGE_ID)).toEqual([]);
+    expect(SET_UP_LIFT).toBe(true);
   });
 
   it("adv17: a symptom question whose only refusal is the set-up named in a report goes to the triage entry, and only to it", async () => {
@@ -266,8 +283,7 @@ describe("adv12: the development sets through adviceFor (switch on), the route a
     // After the read's fixes and the destination gate (adv12, second round). adv13: the twelve development
     // sets only (a fresh set is pinned under the gate that ships, in `advice.caveat.test.ts`).
     for (const set of ["en-13", "en-14", "en-15", "en-16"]) delete per[set];
-    // adv17: the set-up reports lifted for a symptom question add triage cards (en-9 1, en-11 1).
-    // Before: en-9 [36, 1], en-11 [36, 24].
+    // adv17: the set-up reports lifted for a symptom question add a triage card (en-9 1). Before: en-9 [36, 1].
     expect(per).toEqual({
       en: [25, 52],
       "en-2": [39, 104],
@@ -280,7 +296,7 @@ describe("adv12: the development sets through adviceFor (switch on), the route a
       "en-8": [6, 0],
       "en-9": [37, 1],
       "en-10": [20, 0],
-      "en-11": [37, 24],
+      "en-11": [36, 24],
       "en-12": [63, 16],
     });
   });

@@ -605,7 +605,8 @@ const SET_UP_REFUSALS: readonly { test(s: string): boolean }[] = [
   /\bsetups?\b|\bset (my|the|this|that|your|a) (\w+ )?(guitar|bass|instrument|strat|tele|les paul|p bass|j bass) up\b|\b(need|needs|needed|needing) (\w+ )?setting up\b|\bsetting up (my|the|this|a) (\w+ )?(guitar|bass|instrument)\b/,
   // adv17: the electrical and tuning words of this list moved to `REPAIR_REFUSALS` (never lifted).
   // Review adv17 findings 1 and 3: "gauges" (buying) and "pickup height" (the electrics) are in `REPAIR_REFUSALS`.
-  /\b(action|string height|truss|relief|saddle|nut|luthier|refret|fret (level|dress|job)|restring|re string|(change|changing|replace|replacing) (my |the )?strings|new strings)\b/,
+  // Review 2 finding 9: "restrung", "restringing" too.
+  /\b(action|string height|truss|relief|saddle|nut|luthier|refret|fret (level|dress|job)|restr(ing|ung)\w*|re string\w*|(change|changing|replace|replacing) (my |the )?strings|new strings)\b/,
   // adv8 (review adv7 finding 1, en-6's two misleading answers): the set-up symptoms. The strings
   // sitting too high or too far from the fretboard (the action without the word; the strings are the
   // subject, so "my fingers lift too far from the fretboard" stays a fretting question).
@@ -623,32 +624,62 @@ const REPAIR_REFUSALS: readonly { test(s: string): boolean }[] = [/\b(intonation
  */
 const SET_UP_REPORTS: readonly RegExp[] = [
   // After / since a set-up event.
-  /\b(after|since) (a |the |my |i |we |he |she |they |someone )?(\w+ ){0,2}?(setup|set up|truss rod (tweak|adjustment)|restring\w*|re string\w*|changed (the |my )?strings|new strings)\b/g,
+  /\b(after|since) (a |the |my |i |we |he |she |they |someone )?(\w+ ){0,2}?(setup|set up|truss rod (tweak|adjustment)|restr(ing|ung)\w*|re string\w*|changed (the |my )?strings|new strings)\b/g,
   // The action raised or lowered, then the sound ("i raised the action but ...").
   /\b(i|we|he|she|they) (raised|lowered) (the |my )?action (and|but)\b/g,
-  // A state of the set-up.
-  /\b(the |my |guitars |guitar s )?action (is|feels|seems) (\w+ )?(really |super |very |too |so |quite |a bit |pretty )?(low|high|fine|ok|okay|different)\b/g,
+  // A state of the set-up, the determiner required (review 2 finding 7: not "my picking action is fine").
+  /\b(the|my|guitars) action (is|feels|seems) (\w+ )?(really |super |very |too |so |quite |a bit |pretty )?(low|high|fine|ok|okay|different)\b/g,
   /\b(right )?at the nut( end)?$|\bthe nut end\b/g,
   // New strings, reported ("new strings and ... still", "even with new strings", "new strings last week").
-  /\b(new strings (and|but|last|this|yesterday)|even with new strings|put new strings on)\b/g,
+  /\b(new strings (and|but)|new strings (last|this) (week|month)|new strings yesterday|even with new strings|put new strings on( yesterday)?)\b/g,
+  // The weather as the event ("since the weather got cold").
+  /\bsince the weather (got|turned|changed)( (cold|colder|warm|warmer|dry|drier|humid|damp))?\b/g,
 ];
+/**
+ * Review 2 finding 5: after the frames are removed, EVERY remaining word must come from this closed allowlist (the
+ * safe side): the sound words, string / fret / chord names and numbers, positions, subjects and function words.
+ * Any other word keeps the refusal: a never-topic need not be spelt anywhere to stay refused.
+ */
+const REPORT_REST_WORD = new RegExp(
+  "^(" +
+    [
+      // The sound.
+      "buzz\\w*|rattl\\w*|dead|deaden\\w*|die|dies|died|dying|chok\\w*|muted|muffl\\w*|thin|dull|weak|muddy|tinny|lifeless",
+      "thud\\w*|plink\\w*|plunk\\w*|clunk\\w*|clank\\w*|sitar\\w*|fizz\\w*|noise|noisy|ping\\w*|clack\\w*|twang\\w*|zing\\w*|sizzl\\w*",
+      "squeak\\w*|squeal\\w*|scratchy|thunk\\w*|quiet|ring|rings|ringing|sustain|short|sound|sounds|sounding|fades?|fading|out|fret|frets|fretted",
+      // Strings, frets, chords, their names and numbers, the instrument.
+      "[a-g]|strings?|chords?|barre|notes?|neck|open|low|high|higher|lower|top|bottom|wound|plain|bass|guitar|acoustic|electric",
+      "\\d+(st|nd|rd|th)?|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth|one|two|three|four|five|six",
+      // Positions and playing.
+      "up|down|on|at|the|past|above|around|near|in|from|when|whenever|i|play|playing|strum|strumming|bend|bending|pick|picking|hard|soft|softly",
+      // Subjects and function words.
+      "it|everything|my|and|but|now|still|only|a|lot|every|all|some|just|even|more|everywhere|is|are",
+    ].join("|") +
+    ")$",
+);
+/** A constant: whether a symptom question's set-up report is lifted to the triage entry at all. */
+export const SET_UP_LIFT = true;
 /**
  * Never lifted (the read's ruling, findings 1 to 5): an asking frame anywhere (a question about doing or choosing a
  * set-up keeps its refusal), and the body, the electrics, pitch and buying named. The asking frame is the safe side
  * of a report; the four word lists are a backstop behind the closed report frames, not the safe side themselves.
  */
-const SET_UP_ASKING = /\b(how|what|which|should|recommend\w*|is it worth|can i|could i|do i need|does it need)\b|\bwill (\w+ ){0,3}fix\b/;
+const SET_UP_ASKING = /\?|\b(how|what|which|should|recommend\w*|is it worth|can i|could i|do i|does it need|need to|time to|maybe)\b|\bwill (\w+ ){0,3}fix\b/;
 const SET_UP_BACKSTOP = new RegExp(
   [
     "\\b(fingers?|fingertips?|hands?|wrists?|thumbs?|arms?|skin|cuts?|cutting|bleed\\w*|blood|hurts?|hurting|sore|pain\\w*)\\b",
     "\\b(pickups?|jack|output|amp|amps|hum|hums|humming|static|headphones|cables?|knobs?|pots?|wiring|distort\\w*)\\b",
     "\\b(in tune|out of tune|sharp|flat|pitch\\w*|intonation|harmonics?)\\b",
-    "\\b(gauges?|brands?|buy\\w*|recommend\\w*|which strings)\\b",
+    "\\b(gauges?|brands?|buy\\w*|which strings)\\b",
   ].join("|"),
 );
-/** Whether a question the set-up refusals name says the set-up only in a report (`SET_UP_REPORTS`). */
-function setUpReport(s: string): boolean {
-  if (SET_UP_ASKING.test(s) || SET_UP_BACKSTOP.test(s)) return false;
+/**
+ * Whether a question the set-up refusals name says the set-up only in a report (`SET_UP_REPORTS`) and the rest is a
+ * closed symptom clause (`REPORT_REST_WORD`). `raw` is the normalized text with its "?" (an asking frame).
+ */
+function setUpReport(s: string, raw: string): boolean {
+  if (!SET_UP_LIFT) return false;
+  if (SET_UP_ASKING.test(raw) || SET_UP_BACKSTOP.test(s)) return false;
   let rest = s;
   let found = false;
   for (const re of SET_UP_REPORTS) {
@@ -657,7 +688,8 @@ function setUpReport(s: string): boolean {
       return " ";
     });
   }
-  return found && !SET_UP_REFUSALS.some((re) => re.test(rest));
+  if (!found || SET_UP_REFUSALS.some((re) => re.test(rest))) return false;
+  return rest.split(" ").filter((w) => w !== "").every((w) => REPORT_REST_WORD.test(w));
 }
 const NOT_ADVICE: readonly { test(s: string): boolean }[] = [...SET_UP_REFUSALS, ...REPAIR_REFUSALS];
 /**
@@ -925,7 +957,7 @@ export function adviceRoute(text: string, route: SymptomRoute = symptomRoute()):
   // adv17: a symptom question whose only refusal is the set-up named, and named only in a report (`setUpReport`),
   // goes to the triage entry and only to it (`symptomAnswer`). Any other set-up wording keeps its refusal, as do
   // route "off" and a question with no sound in it.
-  if (setUpNamed(s)) return route === "triage" && isSymptomQuestion(s) && setUpReport(s) ? "triage" : "refuse";
+  if (setUpNamed(s)) return route === "triage" && isSymptomQuestion(s) && setUpReport(s, normalizeQuestion(text)) ? "triage" : "refuse";
   if (route === "triage" && isSymptomQuestion(s)) return "triage";
   return SET_UP_FAULTS.some((re) => re.test(s)) ? "refuse" : "rank";
 }
@@ -1668,8 +1700,9 @@ export const MUSIC_CONTEXT_IDS: readonly AdviceId[] = ["mind.nerves", "reading.r
 /** `mind.nerves`: a performing context, a closed list (or any word of `MUSIC_CONTEXT`). */
 const PERFORMING = new RegExp(
   [
-    "\\b(play|plays|playing|played|perform|performs|performing|performed|performance|stage fright|on stage|gigs?|recitals?|open mic|concerts?|lessons?|teacher|band|audience|in front of)\\b",
-    "\\b(people|someone|somebody|family|friends|anyone|others)( \\w+){0,2} (listen|listens|listening|watch|watches|watching|hear|hears|hearing)\\b",
+    "\\b(play|plays|playing|played|perform|performs|performing|performed|performance|stage fright|on stage|gigs?|recitals?|open mic|concerts?|lessons?|teacher|audience|in front of|show|going on|auditions?)\\b",
+    "\\b(my|our|the|a|school) band\\b",
+    "\\b(people|someone|somebody|family|friends|anyone|others|dad|mom|mum|parents|grandma|grandpa|girlfriend|boyfriend)( \\w+){0,2} (listen|listens|listening|watch|watches|watching|hear|hears|hearing)\\b",
     "\\b(listen|listens|listening|watch|watches|watching|hear|hears|hearing) me\\b",
   ].join("|"),
 );
@@ -1683,10 +1716,11 @@ const EVERYDAY_OCCASION =
   /\b(presentations?|presenting|speech|speeches|talk|toast|interviews?|exams?|tests?|meetings?|work|job|office|school|class|lectures?|pitch|date|wedding|match|games?|race|tournament|football|soccer|basketball|tennis|golf|chess|swimming|gym|dance|dancing|acting|theatre|theater|fishing)\b/;
 /** `reading.rhythm`: what is read, named ("reading" alone is not enough). */
 const READ_OBJECT =
-  /\b(rhythms?|note values?|note lengths?|(read|reading|count|counting) (the )?notes|notation|sheet music|tabs?|tablature|bars?|beats?|counting|time signatures?|rests|dotted|eighths?|sixteenths?|quarter notes?|triplets?|music)\b/;
+  /\b(rhythms?|note values?|note lengths?|(read|reading|count|counting) (the )?notes|notation|sheet music|tabs?|tablature|bars? (\d+|of music)|(\d+|one|two|four|eight) bars?|beats?|time signatures?|rests|dotted|eighths?|sixteenths?|quarter notes?|triplets?|music)\b/;
 /** Whether a guarded entry may be shown for the normalized question `s`. */
 function contextAllows(id: AdviceId, s: string): boolean {
-  if (id === "mind.nerves") return (PERFORMING.test(s) || MUSIC_CONTEXT.test(s)) && !EVERYDAY_OCCASION.test(s);
+  // "school band" and "school concert" are performing, not school (review 2 finding 11).
+  if (id === "mind.nerves") return (PERFORMING.test(s) || MUSIC_CONTEXT.test(s)) && !EVERYDAY_OCCASION.test(s.replace(/\bschool (band|concert|recital)\b/g, "$1"));
   if (id === "reading.rhythm") return READ_OBJECT.test(s) || MUSIC_CONTEXT.test(s);
   return true;
 }
@@ -1701,7 +1735,9 @@ function contextAllows(id: AdviceId, s: string): boolean {
 const MUSIC_CONTEXT = new RegExp(
   [
     // The instrument and its parts.
-    "\\b(guitars?|guitarists?|bassists?|instruments?|ukuleles?|ukes?|piano|keyboard|drums|drummer|les paul)\\b|\\bthe singer\\b",
+    "\\b(guitars?|guitarists?|bassists?|ukuleles?|ukes?|piano|drums|drummer|les paul)\\b|\\bthe singer\\b",
+    // Review 2 finding 12: not a typing keyboard, not surgical instruments.
+    "\\b(play|plays|playing|on the|my) keyboard\\b|\\b(play|plays|playing|musical|my|other|an) instruments?\\b",
     // Review finding 8: "bass" only in a musical phrase (not bass fishing).
     "\\bbass (guitars?|players?|lines?|amps?|strings?|notes?|tabs?|riffs?)\\b|\\b(play|plays|playing|played|on|learn|learning) (the |my |a )?bass\\b",
     // A string only after a determiner or an instrument word (not "python strings", "a string of").
