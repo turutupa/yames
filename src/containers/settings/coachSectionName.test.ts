@@ -20,8 +20,8 @@ const POINTERS: readonly (readonly [string, string])[] = [
   ["notebook", "notebook.reminder.instrument.notNowForGood"],
   ["companion", "companion.hidden"],
   ["companion", "companion.hiddenUntilAsked"],
-  ["coach", "coachStatus.state.update"],
-  ["coach", "coachStatus.state.unplaced"],
+  ["coach", "coachModel.state.update"],
+  ["coach", "coachModel.state.unplaced"],
 ];
 
 function read(locale: string, file: string): Record<string, unknown> {
