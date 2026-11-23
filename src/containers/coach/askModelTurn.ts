@@ -73,6 +73,7 @@ import { cardBodyFor } from "./askCards";
 import { answeredByTool } from "./askContext";
 import { appendAskTurn, askTakeGate, askTurnId, getAskState, settleAskTurn, type AskTurn } from "./askStore";
 import { askCommandFacts, askTakeNow, askToolContext, askToolHost, modelCallBody, onAskTakeStart } from "./askTools";
+import { onWorkerFree, onWorkerModelChange, workerHeld, workerHeldByModelChange } from "../../coach/workerActivity";
 
 type Live = {
   token: number;
@@ -81,7 +82,31 @@ type Live = {
   off: Array<() => void>;
   /** What the working line becomes when the turn is stopped; null: it goes (leg adv9b: the check's honest line). */
   onStop: ((id: string) => AskTurn) | null;
+  /** Leg advw: the working line says the turn is waiting for the worker. */
+  waitingShown?: boolean;
 };
+
+/**
+ * Leg advw: a model turn asked while the worker is held by something the app
+ * started (`workerHeld`: a report after a Stop, a summary, a tip or drill
+ * line) waits for it instead of timing out behind it in Rust's queue. After
+ * `ASK_WAIT_LINE_MS` the working line says it is finishing something else
+ * first (one line whatever holds the worker); when the
+ * worker lets go the turn runs with its usual budgets, counted from then.
+ */
+export const ASK_WAIT_LINE_MS = 2_000;
+
+/**
+ * How long a turn waits for the worker before the honest line, as before the
+ * wait. Measured on the DGX's GPU (progress/advw.md, `coach-eval --generate
+ * report`, a busy machine): a report held the worker 1.05 s at the median and
+ * 1.3 s at most on Standard, 1.5 s and 1.7 s on Studio (about 55 tokens); a
+ * report that runs to its 256-token cap is about 4.3 s and 6.4 s at the same
+ * rate. 15 s covers a report and a session summary back to back at that cap on
+ * Studio, and is the app's own longest budget for a generation
+ * (`COACH_GENERATE_TIMEOUT_MS.summary`).
+ */
+export const ASK_WAIT_MAX_MS = 15_000;
 
 let live: Live | null = null;
 let tokens = 0;
@@ -216,7 +241,7 @@ export function answerWithProse(said: string, language: string): void {
   if (getCoachModelSnapshot().state !== "ready" || askTakeGate() || askTakeNow()) return;
   const turn = startTurn();
   void (async () => {
-    const started = Date.now();
+    let started = Date.now();
     let caps: GateCaps | null = null;
     try {
       caps = await getCoachCapabilities();
@@ -231,6 +256,23 @@ export function answerWithProse(said: string, language: string): void {
     }
     turn.workingId = askTurnId();
     appendAskTurn({ id: turn.workingId, kind: "model" });
+    // Leg advw: behind a report the turn waits for the worker; its 8 s count from when it is free.
+    const waited = await waitForWorker(turn);
+    if (!waited.ok) {
+      finish(turn, null);
+      return;
+    }
+    if (waited.modelChanged) {
+      // Review advw finding 4: another model, or none, since the gate said yes: ask it again.
+      caps = await readCaps();
+      if (live !== turn) return;
+      noteProseBackend(caps?.backend);
+      if (!proseUsesModel(caps, getCoachModelSnapshot().choice, language, sounding(askToolHost())) || askTakeGate() || askTakeNow()) {
+        stopModelTurn();
+        return;
+      }
+    }
+    started = Date.now();
     const text = await prose(turn, said, null, ASK_DEADLINE_MS - (Date.now() - started));
     finish(turn, text);
   })();
@@ -316,6 +358,28 @@ export function answerAdviceChecked(said: string, language: string, found: Found
     }
     turn.workingId = askTurnId();
     appendAskTurn({ id: turn.workingId, kind: "model" });
+    // Leg advw: behind a report the check waits for the worker, then gets its whole 2 s; past
+    // `ASK_WAIT_MAX_MS` the honest line, as a timeout gave before the wait.
+    const waited = await waitForWorker(turn);
+    if (!waited.ok) {
+      settle(false);
+      return;
+    }
+    if (waited.modelChanged) {
+      // Review advw finding 4: another model, or none, since the gate said yes: ask it again. A no
+      // ends it as the same no before the wait does (`advicePlan`: the honest line under "required");
+      // a Take ends it as a Stop does.
+      const again = await capabilitiesWithin(RELEVANCE_CAPS_BACKSTOP_MS);
+      if (live !== turn) return;
+      if (askTakeGate() || askTakeNow()) {
+        stopModelTurn();
+        return;
+      }
+      if (!relevanceMay(again, getCoachModelSnapshot().choice, isEnglish(lang), sounding(askToolHost()))) {
+        settle(advicePlan(mode, false) === "card");
+        return;
+      }
+    }
     const request = relevanceRequest(said, found.entry, newChoiceId());
     turn.generationId = request.generationId;
     const { verdict } = await askRelevance(request);
@@ -324,6 +388,15 @@ export function answerAdviceChecked(said: string, language: string, found: Found
 }
 
 type Capabilities = Awaited<ReturnType<typeof getCoachCapabilities>>;
+
+/** The worker's capabilities, or null when the read fails (the choice and prose turns' read). */
+async function readCaps(): Promise<GateCaps | null> {
+  try {
+    return await getCoachCapabilities();
+  } catch {
+    return null;
+  }
+}
 
 /** The worker's capabilities, or null when the read fails or takes longer than `ms` (review adv9b L5). */
 async function capabilitiesWithin(ms: number): Promise<Capabilities | null> {
@@ -354,6 +427,78 @@ function startTurn(): Live {
     onAskTakeStart(() => stopModelTurn()),
   );
   return turn;
+}
+
+/**
+ * Leg advw: wait until nothing the app started holds the worker. `ok` when it
+ * is free and the turn is still live (no Take, count-in or jam take): the
+ * caller then runs with its usual budgets counted from now, and when
+ * `modelChanged` (a load or an unload came during the wait) reads the
+ * capabilities and runs its gate again first. Not `ok` when the
+ * turn was stopped or superseded (Stop, another send, a Take: `stopModelTurn`
+ * already settled its line) or the wait ran out (`ASK_WAIT_MAX_MS`: the
+ * caller ends the turn as a timeout ended it before the wait).
+ *
+ * Nothing here commits while a Take runs: a Take stops the turn, which ends
+ * the wait and clears both timers at once (`turn.off`); the line's timer and
+ * the free listener check the Take gates before they touch the thread, and
+ * `settleAskTurn` itself holds any change while a Take runs.
+ */
+type Waited = { ok: boolean; modelChanged: boolean };
+
+function waitForWorker(turn: Live): Promise<Waited> {
+  if (!workerHeld()) return Promise.resolve({ ok: live === turn, modelChanged: false });
+  return new Promise<Waited>((resolve) => {
+    let done = false;
+    // A load or an unload already holding the worker started before the listener below (second read, finding 3).
+    let modelChanged = workerHeldByModelChange();
+    let lineTimer: ReturnType<typeof setTimeout> | undefined;
+    let maxTimer: ReturnType<typeof setTimeout> | undefined;
+    let freeTimer: ReturnType<typeof setTimeout> | undefined;
+    const offs: Array<() => void> = [];
+    const taken = (): boolean => askTakeGate() || askTakeNow();
+    const end = (ok: boolean): void => {
+      if (done) return;
+      done = true;
+      clearTimeout(lineTimer);
+      clearTimeout(maxTimer);
+      clearTimeout(freeTimer);
+      for (const off of offs) off();
+      resolve({ ok, modelChanged });
+    };
+    // Idempotent: safe to leave in `turn.off` once the wait is over.
+    turn.off.push(() => end(false));
+    // Review advw finding 4: a load or an unload during the wait; the caller reads the gate again.
+    offs.push(onWorkerModelChange(() => (modelChanged = true)));
+    offs.push(
+      onWorkerFree(() => {
+        // Review advw finding 5: one macrotask later, in case another job took the worker in the
+        // same tick (a summary started as the note settled): then keep waiting, same deadline.
+        clearTimeout(freeTimer);
+        freeTimer = setTimeout(() => {
+          freeTimer = undefined;
+          if (live !== turn || taken()) {
+            end(false);
+            return;
+          }
+          if (workerHeld()) return;
+          if (turn.waitingShown && turn.workingId !== null) {
+            // The worker let go: back to "Looking for more…" while the turn itself runs.
+            turn.waitingShown = false;
+            settleAskTurn(turn.workingId, { id: turn.workingId, kind: "model" });
+          }
+          end(true);
+        }, 0);
+      }),
+    );
+    lineTimer = setTimeout(() => {
+      lineTimer = undefined;
+      if (live !== turn || turn.workingId === null || !workerHeld() || taken()) return;
+      turn.waitingShown = true;
+      settleAskTurn(turn.workingId, { id: turn.workingId, kind: "model", waiting: true });
+    }, ASK_WAIT_LINE_MS);
+    maxTimer = setTimeout(() => end(false), ASK_WAIT_MAX_MS);
+  });
 }
 
 /**
@@ -429,7 +574,7 @@ function namedHere(said: string, language: string, host: CoachToolHost, ctx: Non
 }
 
 async function choose(turn: Live, said: string, language: string, previous: string | null, passage: string | null): Promise<void> {
-  const started = Date.now();
+  let started = Date.now();
   let caps: GateCaps | null = null;
   try {
     caps = await getCoachCapabilities();
@@ -440,7 +585,7 @@ async function choose(turn: Live, said: string, language: string, previous: stri
   const host = askToolHost();
   const ctx = askToolContext();
   const facts = askCommandFacts();
-  const tier = getCoachModelSnapshot().choice;
+  let tier = getCoachModelSnapshot().choice;
   if (!host || !ctx || !facts || !asksUseModel(caps, tier, language, sounding(host)) || askTakeGate() || askTakeNow()) {
     stopModelTurn();
     return;
@@ -463,9 +608,28 @@ async function choose(turn: Live, said: string, language: string, previous: stri
     newChoiceId(),
     previous,
   );
-  turn.generationId = request.generationId;
   turn.workingId = askTurnId();
   appendAskTurn({ id: turn.workingId, kind: "model" });
+  // Leg advw: behind a report the turn waits for the worker (the facts above are the ones the
+  // question was asked about); its 8 s, the choice's and the check's, count from when it is free.
+  const waited = await waitForWorker(turn);
+  if (!waited.ok) {
+    finish(turn, null);
+    return;
+  }
+  if (waited.modelChanged) {
+    // Review advw finding 4: another model, or none, since the gate said yes: read it again (the
+    // request itself does not depend on the model); a no ends the turn as a Stop ends it.
+    caps = await readCaps();
+    if (live !== turn) return;
+    tier = getCoachModelSnapshot().choice;
+    if (!asksUseModel(caps, tier, language, sounding(askToolHost())) || askTakeGate() || askTakeNow()) {
+      stopModelTurn();
+      return;
+    }
+  }
+  started = Date.now();
+  turn.generationId = request.generationId;
   const { choice } = await askModelChoice(request);
   // Superseded (another send, Stop, a Take, the panel gone): dropped. Its working line went with the cancel.
   if (live !== turn) return;
