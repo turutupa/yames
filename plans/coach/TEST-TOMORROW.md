@@ -1,6 +1,107 @@
 # Test this build (Sunday 2026-11-22)
 
-## THE BUILD TO TEST: the second build of the night (2026-11-23, 00:53)
+## THE BUILD TO TEST: the wave's last build (2026-11-23, 02:33)
+
+- Windows: **`Yames_1.3.0-local.2611230233_arm64-setup_cff8393fb.exe`**
+  (SHA-256 `06A044B555547B631E6D7E9CE0B904097BE10F4E29757DAE77FC8B353FC00E42`; 93,920,509 bytes;
+  built at 02:33 and never started, in `C:\Users\delgado\Desktop\yames-test\`). It installs over
+  the 00:53 build and every earlier one.
+- Android: the relay builds the APK (beta.21) from the same code; its name and SHA-256 are added
+  here when it exists. Until then beta.20 is the 00:53 build's code.
+
+**It is the 00:53 build (the next section) plus what you asked for at 23:35 and 23:45**: the two
+design readings 24 and 25, the Ask helper offered in English, no advice check on a CPU fallback,
+one change in how a tool run's end card counts, and one layout fix. What feels different:
+
+- **The Ask helper (new, English only, a 1.8 GB download).** How to switch it on: open Ask (C),
+  press the coach model button at its foot, and in the menu's fourth row, "Ask helper · Qwen3
+  1.7B · 1.8 GB", press Download. The file comes from the app's GitHub release and is checked
+  against its SHA-256 before it is used. Then press the row to choose it. What it changes: a
+  question you TYPE in Ask is matched to a tool or a card by the helper instead of by the word
+  search. It writes nothing: tips, notes and reports stay rule-made. **It loads alone, in place
+  of Standard or Studio**, so while it is chosen there is no "General advice" card (that card
+  needs Standard's or Studio's yes) and nothing is rephrased by a model. Until it has loaded, and
+  if the download or the load fails, Ask answers exactly as it does with no helper. In any
+  language other than English there is no such row and Ask is as before.
+- **24: the result's bar strip shows which bars were measured.** Beside the strip's heading
+  ("Bar by bar · 8 bars in a row held · ⊓ measured") a bracket sits over the bars the line above
+  names ("Passed · Needs 85% · Measured on bars 2 to 5"), so a red bar outside the bracket no
+  longer looks like it contradicts a green "Passed". And the note "Passed with room to spare on
+  your first Take, two Sessions running." is not said when a bar outside the measured stretch
+  slipped. The rule itself (a Take is judged on its first four-bar stretch that holds) is
+  unchanged. The bracket is a thin, quiet line: say if it is too easy to miss.
+- **25: Progress says what a clean tempo needs, in the line itself.** Under an Exercise you
+  passed that has no clean tempo yet: "3 takes. No clean tempo yet: it needs 8 bars in a row at
+  the pass mark, your best is 7." (16 on an Exercise judged over 16 bars; "your best" is left out
+  when the app cannot be sure of it). The same line on Paths and My exercises.
+- **The advice check never runs on the CPU.** If this PC's GPU is not used for the model
+  (Settings → Practice Coach then reads "Coach model running — Standard · Qwen3 4B on CPU"), a
+  question that would get a "General advice" card gets the plain "Nothing in your Takes, your
+  Paths or the app's help answers that." and no check runs under the click. With the model on
+  the GPU nothing changes.
+- **38, a layout fix in the tools**: with the coach's note or the end card showing, the stage
+  (Metronome, Drill, Setlist, Jam) now shows a thin scrollbar at its right edge, so controls the
+  cards pushed out of sight can be reached. At 1280 x 960 the Metronome's SUBDIVISION row is
+  still cut at the same place: what is new is that you can see it scrolls. Giving the cards room
+  of their own is a design decision for the next wave.
+
+**Changed on purpose in the timing of the tools: yours to overrule**
+- **A tool run's end card now counts the same beats as the note you saw while playing**: the
+  beats up to the end of your last stretch of playing, without the four count-in beats, rests and
+  the beats after you stopped. So the end card's hit rate and accuracy differ a little from before
+  for the same playing; the score and grade do not; runs already saved keep their old numbers.
+  What you get from it: a run whose note showed a score always gets its "Session score" summary
+  and is saved (seen on the real app, also on runs with the false reading below: 70 / 70 / 70 and
+  60 / "60 · Fair" / 60).
+- To take it out: `git revert -m 1 f56cb9b0` (the three test recordings it came with, merge
+  `c93af79e`, can stay).
+
+**Known in this build**
+- **30, still there: playing one note a beat can now and then be read as a finer grid
+  ("Tracking sextuplets" or "Tracking 16ths"), more easily when the computer is busy.** You are
+  then scored against several times the beats. A short run like that now gets its summary and is
+  saved; a longer one still shows no score, no summary, and is not saved. **A fix for the false
+  reading itself exists on a branch and is held for your word**, because it trades something:
+  with it, playing ONLY on the off-beats over a slower click (upbeat eighths over a quarter
+  click) is no longer recognised and gets no score at all (today: about half its notes, and
+  saved), and in the end-to-end runs it narrowed the false reading without ending it (no
+  sextuplets or 16ths in eight runs, "Tracking triplets" twice, both on a busy machine). Say yes
+  or no to that trade.
+- 36: the note during a run and the end card use two different measures that read as one
+  ("Beats covered 96%" beside "100% accuracy"; "Really locked in" beside "Locked to the click
+  33%").
+- 37: the end card says "centered timing" on runs whose notes were 55 to 76 ms late in the log.
+  Not verified yet: it may be the test rig's latency.
+- 33, 34, 35: as in the next section.
+- The "General advice" set's fourth round did not pass its own bar on two fresh sets of
+  questions and is NOT in this build: advice is as in the 22:53 build.
+
+**For your hand** (the end-to-end run could not do these):
+- The Ask helper past its row: press Download, watch the progress, choose it, and type a
+  question in Ask ("slower", "what is this screen for", "loop the first bar"). The run saw the row
+  in English and no row in Spanish, Japanese and Italian, and that nothing downloads by itself.
+- The "No clean tempo yet: it needs …" line: every run of the end-to-end test reached a clean
+  tempo, so it never appeared there. To see it: pass a Take without holding eight bars in a row
+  (stop early, or slip once in the middle), then open Progress.
+- The advice card and the "on CPU" line on this PC, as in the next section.
+
+How it was checked: on this exact code the DGX ran the type check, 54,647 unit tests, the build
+and the whole screen-layout suite (1,680 scenes passed, none failed) and the Rust suite (1,333
+passed). The Windows PC ran the type check, the same unit tests and the build (on this code
+before the last layout fix, which is style rules only), the Rust suite (1,331 passed) and the
+layout files of every changed screen (379 scenes passed and 1 failed, the check described below;
+then 216 passed on the final code). The end-to-end run drove the real app through all eight
+journeys on this code and judged it safe to test. Two things about the PC's layout runs: the failure you were told about earlier ("a tool
+never loads the 3D engine" timing out) was the test's own doing, not the app's (under that test
+file's browser settings a page that pressed Play stalls every later page load in the same
+browser for about 33 seconds on Windows; the test now lives in another file and passes). And one
+check, "no long task while a Take plays", fails now and then on the PC (a task of 86 to 105 ms):
+run alternately, 1 run of 4 on this build and 1 run of 4 on the app code of two builds ago; over
+every run of the night 3 of 7 on this build's code and 2 of 7 on the older code. So nothing says
+this build made it worse, and nothing rules it out either; it never fails on the DGX. Finding
+what that long task is on the PC is the next wave's item.
+
+## The second build of the night (2026-11-23, 00:53): superseded by the build above
 
 - Windows: **`Yames_1.3.0-local.2611230053_arm64-setup_710f94d3.exe`**
   (SHA-256 `B2682FDA8E754BF2542715B4DE43DED20C076E93D9FFBCCF6DEE172E24E81972`; 93,943,608 bytes;
