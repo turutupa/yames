@@ -146,11 +146,16 @@ export function freeDisplay(from = 90) {
 
 /**
  * An X server on the NVIDIA GPU, with no monitor: what a desktop would give
- * WebKit, without a desktop. Needs passwordless sudo (Xorg on a real GPU runs
- * as root) and the NVIDIA Xorg driver. Returns a stop function.
+ * WebKit, without a desktop. Needs the NVIDIA Xorg driver, and either
+ * passwordless sudo or (with sudo off) a user who may open /dev/tty0 and the
+ * KMS node. Returns a stop function.
  */
 export async function startNvidiaX(display, dir) {
-  if (!sudoAllowed()) throw new Error("--gpu needs sudo (Xorg on the GPU runs as root), and this run is --no-sudo");
+  // With sudo off, Xorg is started as this user. That works only where the
+  // user may open /dev/tty0 and the GPU's KMS node (tests/e2e/probe.sh checks
+  // both first and says which is missing); on the DGX neither is open to an
+  // agent's account (2026-11-23: "parse_vt_settings: Cannot open /dev/tty0").
+  const rootless = !sudoAllowed();
   const bus = spawnSync("nvidia-smi", ["--query-gpu=pci.bus_id", "--format=csv,noheader"], { encoding: "utf8" }).stdout?.trim().split("\n")[0];
   const m = bus?.match(/^([0-9A-Fa-f]+):([0-9A-Fa-f]+):([0-9A-Fa-f]+)\.(\d+)$/);
   if (!m) throw new Error(`no NVIDIA GPU (nvidia-smi said ${JSON.stringify(bus)})`);
@@ -186,11 +191,13 @@ Section "Screen"
 EndSection
 `);
   const log = join(dir, `Xorg.${display}.log`);
-  const child = spawn("sudo", ["-n", "Xorg", `:${display}`, "-config", conf, "-logfile", log, "-noreset", "-nolisten", "tcp", "-novtswitch", "-sharevts", "-ac", `vt${display}`], {
-    stdio: "ignore",
-  });
+  const xArgs = [`:${display}`, "-config", conf, "-logfile", log, "-noreset", "-nolisten", "tcp", "-novtswitch", "-sharevts", "-ac"];
+  const child = rootless
+    ? spawn("Xorg", [...xArgs, "-keeptty"], { stdio: "ignore" })
+    : spawn("sudo", ["-n", "Xorg", ...xArgs, `vt${display}`], { stdio: "ignore" });
   const stop = async () => {
-    spawnSync("sudo", ["-n", "pkill", "-f", `Xorg :${display} -config ${conf}`]);
+    if (rootless) child.kill();
+    else spawnSync("sudo", ["-n", "pkill", "-f", `Xorg :${display} -config ${conf}`]);
     await sleep(300);
   };
   const t0 = Date.now();
