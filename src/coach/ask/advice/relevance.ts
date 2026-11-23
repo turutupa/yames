@@ -256,7 +256,7 @@ export function readRelevance(outcome: CoachAskOutcome | null | undefined): Rele
 // The gate
 // ---------------------------------------------------------------------------
 
-export type RelevanceCaps = RoleCaps & Partial<Pick<CoachCapabilities, "backend" | "tipsUseModel" | "rephraseP50Ms">>;
+export type RelevanceCaps = RoleCaps & Partial<Pick<CoachCapabilities, "backend" | "tipsUseModel" | "rephraseP50Ms" | "modelDevice">>;
 
 /**
  * The tiers whose model may check an entry (leg adv10): both stock tiers. A
@@ -412,6 +412,14 @@ export function __resetRelevanceRecordForTests(): void {
  * threads cannot be held off the click (`asksUseModel`, clause 5); until a
  * fast answer is seen, a "vulkan" build may be one.
  *
+ * Leg cpuchk (the owner's word of 2026-11-22 23:35, item c): before the
+ * record, the load's own answer. A GPU build whose model's layers went to the
+ * CPU, all or some (`modelDevice` "cpu" or "mixed": llama.cpp found no GPU,
+ * or `YAMES_LLM_GPU_LAYERS`), is never asked: on the owner's PC such a model
+ * answered inside the record's limit (median 889 ms) while the click's p99
+ * jitter rose to 3.96 ms. An older Rust side that does not report it
+ * (`undefined`) falls to the readings above, as before.
+ *
  * The Take and the hold are the caller's (`askTakeGate`, `askTakeNow`).
  */
 export function relevanceMay(caps: RelevanceCaps | null | undefined, tier: BrainTier, english: boolean, sounding: boolean = false): boolean {
@@ -419,6 +427,7 @@ export function relevanceMay(caps: RelevanceCaps | null | undefined, tier: Brain
   if (!caps || !caps.modelResident) return false;
   if (residentRole(caps) !== "stock") return false;
   if (caps.backend === undefined || caps.backend === "none" || caps.backend === "cpu") return false;
+  if (caps.modelDevice === "cpu" || caps.modelDevice === "mixed") return false;
   if (relevanceOff() || caps.tipsUseModel === false) return false;
   if (sounding && !provenFast(caps)) return false;
   return true;

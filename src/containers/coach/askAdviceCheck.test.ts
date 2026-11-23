@@ -319,6 +319,31 @@ describe("required", () => {
     expect(general()).toEqual([]);
     expect(kinds()).toEqual(["user", "app"]);
   });
+
+  // Leg cpuchk (the owner's word of 23:35, item c): a Vulkan build whose model went to the CPU.
+  it("a GPU build whose model's layers went to the CPU, all or some: no check, nothing sent, the honest line", async () => {
+    for (const device of ["cpu", "mixed"] as const) {
+      __resetAskStoreForTests();
+      unregister = registerAskSender((q) => void answerAsk(q, ((k: string) => i18n.t(k)) as never, () => "", "en"));
+      setInvokeResponse("get_coach_capabilities", { ...GPU, backend: "vulkan", modelDevice: device });
+      respond(answered("yes"));
+      send(Q);
+      await flush();
+      expect(requests).toEqual([]);
+      expect(general()).toEqual([]);
+      expect(kinds()).toEqual(["user", "app"]);
+      expect(lastApp()?.text).toBe(nothingLine("en"));
+    }
+  });
+
+  it("the same build with every layer on the GPU: the check runs as before, a yes shows the card", async () => {
+    setInvokeResponse("get_coach_capabilities", { ...GPU, backend: "vulkan", modelDevice: "gpu" });
+    respond(answered("yes"));
+    send(Q);
+    await flush();
+    expect(checks()).toHaveLength(1);
+    expect(general()).toEqual([findAdvice(Q, "en")]);
+  });
 });
 
 describe("the speed gate (review adv9b M1)", () => {
@@ -687,6 +712,16 @@ describe("the model's own turn (the choice dark-on through the test seam), when-
     await flush();
     expect(checks()).toHaveLength(1);
     expect(kinds()).toEqual(["user", "app"]);
+    expect(general()).toEqual([]);
+  });
+
+  it("leg cpuchk, required: the model's layers on the CPU: no check is sent, no card", async () => {
+    mode("required");
+    setInvokeResponse("get_coach_capabilities", { ...GPU, backend: "vulkan", modelDevice: "cpu" });
+    respond(answered("yes"));
+    answerTyped(Q, "en");
+    await flush();
+    expect(checks()).toEqual([]);
     expect(general()).toEqual([]);
   });
 
