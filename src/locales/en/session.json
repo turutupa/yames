@@ -354,6 +354,9 @@
       "barChipCount": "Needs {{bar}} or fewer in four bars",
       "barMissed": "Pass mark not met",
       "decidedPass": "Passed",
+      "judgedBars": "Measured on bars {{from}} to {{to}}",
+      "judgedExtras": "{{count}} extra note in bars {{from}} to {{to}}",
+      "judgedExtras_other": "{{count}} extra notes in bars {{from}} to {{to}}",
       "lastTime": "last time",
       "decidedMiss": "What held it back",
       "barsTitle": "Bar by bar",
@@ -387,9 +390,11 @@
       "below": {
         "even": "{{value}}% even against a pass mark of {{bar}}%. Every note was there; it's the spacing between them. Same notes, same tempo.",
         "heard": "I heard {{heard}} of {{expected}} notes, and timing can't pass without them.",
+        "heardBars": "I heard {{value}}% of the notes in bars {{from}} to {{to}}, and timing can't pass without them.",
         "extras": "{{extras}} notes I wasn't expecting. Keep the idle strings quiet if they're ringing.",
         "accents": "On average, the marked accents came out {{value}}% louder than the other notes.",
         "notes": "{{value}}% of the notes I could pitch were the written ones. Same notes, same tempo, and watch the frets.",
+        "notesBars": "In bars {{from}} to {{to}}, {{value}}% of the notes I could pitch were the written ones. Same notes, same tempo, and watch the frets.",
         "evenSome": "{{value}}% even against a pass mark of {{bar}}%, and {{missed}} notes didn't sound. Same notes, same tempo, every one of them."
       },
       "passedSome": "{{heard}} of {{expected}} notes landed, even across {{bars}} bars in a row at {{bpm}} BPM.",
@@ -447,6 +452,7 @@
       "takes_other": "{{count}} takes.",
       "none": "Nothing graded today.",
       "moved": "What moved",
+      "beforeSession": "Before this Session",
       "takesAt": "{{count}} take, last at {{bpm}} BPM",
       "takesAt_other": "{{count}} takes, last at {{bpm}} BPM",
       "noTakes": "No Takes this Session.",
@@ -851,10 +857,14 @@
       },
       "fact": {
         "heard": "{{heard}} of {{expected}} notes heard",
+        "heardWhole": "{{heard}} of {{expected}} notes heard in the whole Take",
         "noExtras": "no extras",
         "extras": "{{count}} extra note",
         "extras_other": "{{count}} extra notes",
+        "extrasWhole": "{{count}} extra note in the whole Take",
+        "extrasWhole_other": "{{count}} extra notes in the whole Take",
         "rightNotes": "{{value}}% right notes (of {{base}} I could pitch)",
+        "rightNotesWhole": "{{value}}% right notes in the whole Take (of {{base}} I could pitch)",
         "notesUnchecked": {
           "notRun": "right notes: not checked this time",
           "tooFast": "right notes: too fast for me to pitch",
@@ -879,6 +889,7 @@
       },
       "ready": {
         "lastValue": "Last Take: {{value}}% {{metric}}.",
+        "lastValueBars": "Last Take: {{value}}% {{metric}} on bars {{from}} to {{to}}.",
         "lastCount": "Last Take: {{value}} {{metric}}.",
         "lastPassed": "Last Take: passed at {{bpm}}.",
         "lastNotCaught": "Last Take: I didn't catch enough."

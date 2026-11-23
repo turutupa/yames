@@ -197,6 +197,41 @@ export function heldAgrees(nums) {
 }
 
 /**
+ * Finding 19's one right answer (English): one Take, one set of numbers. The
+ * fact line's heard count is the store's whole Take; a fact is ticked only
+ * when its own count meets the mark (heard / due against the notes-heard mark,
+ * extras per four bars against the extra-notes mark); and when the big number
+ * is a rate measured on fewer bars than the Take, the words over it name those
+ * bars ("Measured on bars 3 to 6") and the heard fact says "in the whole Take".
+ * `row` is the stored Take, `marks` the Exercise's passBars.
+ */
+export function oneTakeAgrees(nums, row, marks = []) {
+  const m = row?.facts?.measures ?? {};
+  const bad = [];
+  const heard = nums.facts?.heard ?? "";
+  const counts = (heard.match(/(\d+) of (\d+)/) ?? []).slice(1).map(Number);
+  if (counts.length && (counts[0] !== m.heard || counts[1] !== m.expected)) bad.push(`heard fact ${counts.join("/")} vs store ${m.heard}/${m.expected}`);
+  const mark = (metric) => marks.find((b) => b.metric === metric);
+  const heardMark = mark("notesHeard");
+  if (heardMark && /✓/.test(heard) && m.expected > 0 && m.heard / m.expected < heardMark.min) bad.push(`"${heard}" ticked under ${heardMark.min}`);
+  const extras = nums.facts?.extras ?? "";
+  const extrasMark = mark("extraNotes");
+  if (extrasMark && /✓/.test(extras) && m.barsPlayed > 0 && (m.extras * 4) / m.barsPlayed > extrasMark.max) bad.push(`"${extras}" ticked over ${extrasMark.max} in four bars`);
+  const pass = m.pass;
+  const windowed = pass && typeof pass.windowFromBar === "number" && !(pass.windowFromBar === 0 && pass.windowBars >= pass.finishedBars);
+  const rate = nums.metric && nums.metric !== "extraNotes";
+  if (windowed && rate) {
+    const from = pass.windowFromBar + 1;
+    // `headlineText` is the whole `session-moved` block: the words over the number included.
+    const named = new RegExp(`bars ${from} to ${from + pass.windowBars - 1}`, "i").test(nums.headlineText ?? "");
+    if (!named) bad.push(`the big number's bars (${from}..) not named`);
+    if (heard && !/whole Take/i.test(heard)) bad.push(`heard fact "${heard}" does not say whole Take`);
+    if (m.extras > 0 && extras && !/whole Take/i.test(extras)) bad.push(`extras fact "${extras}" does not say whole Take`);
+  }
+  return { ok: !bad.length, seen: { headline: nums.headlineText, facts: nums.facts, bad } };
+}
+
+/**
  * The evenness the app should show for a stored Take: its first evenness
  * check's measured value, else the headline's, else the pooled figure
  * (src/session/progress.ts `evennessOf`), as a whole percent.

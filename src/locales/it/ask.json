@@ -200,6 +200,8 @@
           "notes": "Note giuste: {{before}}% in quel take, {{now}}% nel take {{take}}.",
           "hold": "Regolarità mantenuta fino alla fine: {{before}}% in quel take, {{now}}% nel take {{take}}."
         },
+        "barsBefore": "Il numero di quel take è stato misurato sulle sue battute da {{from}} a {{to}}.",
+        "barsNow": "Il numero del take {{take}} è stato misurato sulle sue battute da {{from}} a {{to}}.",
         "noPair": "Quel take e il take {{take}} non condividono nessun dato misurato che io possa mettere accanto.",
         "verdict": {
           "bothPassed": "Entrambi hanno raggiunto l'asticella.",
@@ -266,6 +268,11 @@
         }
       },
       "distance": {
+        "bars": "Il take {{take}} è stato giudicato sulle sue battute da {{from}} a {{to}}, e i numeri qui sono di quelle battute.",
+        "barsExtras": {
+          "met": "Note in più: {{value}} nelle battute da {{from}} a {{to}} del take {{take}}, entro l'asticella di {{bar}} o meno in {{over}} battute.",
+          "short": "Note in più: {{value}} nelle battute da {{from}} a {{to}} del take {{take}}, più di quante ne ammetta l'asticella ({{bar}} o meno in {{over}} battute)."
+        },
         "short": {
           "even": "Regolare: {{value}}% nel take {{take}}, a {{count}} punto dall'asticella del {{bar}}%.",
           "even_many": "Regolare: {{value}}% nel take {{take}}, a {{count}} punti dall'asticella del {{bar}}%.",

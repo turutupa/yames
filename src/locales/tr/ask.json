@@ -191,6 +191,8 @@
           "notes": "Doğru nota: o denemede %{{before}}, {{take}}. denemede %{{now}}.",
           "hold": "Sona kadar korunan düzgünlük: o denemede %{{before}}, {{take}}. denemede %{{now}}."
         },
+        "barsBefore": "O denemenin sayısı, kendi {{from}}. ile {{to}}. ölçüleri arasında ölçüldü.",
+        "barsNow": "{{take}}. denemenin sayısı, kendi {{from}}. ile {{to}}. ölçüleri arasında ölçüldü.",
         "noPair": "O deneme ile {{take}}. deneme, yan yana koyabileceğim ortak bir ölçülmüş sayı paylaşmıyor.",
         "verdict": {
           "bothPassed": "İkisi de çıtayı geçti.",
@@ -250,6 +252,11 @@
         }
       },
       "distance": {
+        "bars": "{{take}}. deneme kendi {{from}}. ile {{to}}. ölçüleri üzerinden değerlendirildi ve buradaki sayılar o ölçülerden.",
+        "barsExtras": {
+          "met": "Fazla nota: {{take}}. denemenin {{from}}. ile {{to}}. ölçüleri arasında {{value}}, {{over}} ölçüde {{bar}} veya daha az olan çıtanın içinde.",
+          "short": "Fazla nota: {{take}}. denemenin {{from}}. ile {{to}}. ölçüleri arasında {{value}}, çıtanın izin verdiğinden fazla ({{over}} ölçüde {{bar}} veya daha az)."
+        },
         "short": {
           "even": "Düzgünlük: {{take}}. denemede %{{value}}, %{{bar}} olan çıtanın {{count}} puan altında.",
           "even_other": "Düzgünlük: {{take}}. denemede %{{value}}, %{{bar}} olan çıtanın {{count}} puan altında.",

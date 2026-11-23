@@ -366,6 +366,10 @@
       "barChipCount": "Meta: {{bar}} ou menos a cada quatro compassos",
       "barMissed": "Meta não batida",
       "decidedPass": "Aprovado",
+      "judgedBars": "Medido nos compassos {{from}} a {{to}}",
+      "judgedExtras": "{{count}} nota extra nos compassos {{from}} a {{to}}",
+      "judgedExtras_many": "{{count}} notas extras nos compassos {{from}} a {{to}}",
+      "judgedExtras_other": "{{count}} notas extras nos compassos {{from}} a {{to}}",
       "lastTime": "da última vez",
       "decidedMiss": "O que segurou",
       "barsTitle": "Compasso a compasso",
@@ -400,9 +404,11 @@
       "below": {
         "even": "{{value}}% de regularidade para uma meta de {{bar}}%. Todas as notas estavam lá; é o espaço entre elas. Mesmas notas, mesmo andamento.",
         "heard": "Ouvi {{heard}} de {{expected}} notas, e o tempo não passa sem elas.",
+        "heardBars": "Ouvi {{value}}% das notas nos compassos {{from}} a {{to}}, e o tempo não passa sem elas.",
         "extras": "{{extras}} notas que eu não esperava. Abafe as cordas soltas se estiverem soando.",
         "accents": "Em média, os acentos marcados saíram {{value}}% mais fortes que as outras notas.",
         "notes": "{{value}}% das notas que consegui identificar eram as escritas. Mesmas notas, mesmo andamento, e atenção às casas.",
+        "notesBars": "Nos compassos {{from}} a {{to}}, {{value}}% das notas que consegui identificar eram as escritas. Mesmas notas, mesmo andamento, e atenção às casas.",
         "evenSome": "{{value}}% de regularidade para uma meta de {{bar}}%, e {{missed}} notas não soaram. Mesmas notas, mesmo andamento, todas elas."
       },
       "passedSome": "Entraram {{heard}} de {{expected}} notas, regulares por {{bars}} compassos seguidos a {{bpm}} BPM.",
@@ -462,6 +468,7 @@
       "takes_other": "{{count}} tomadas.",
       "none": "Nada avaliado hoje.",
       "moved": "O que mudou",
+      "beforeSession": "Antes desta sessão",
       "takesAt": "{{count}} tomada, a última a {{bpm}} BPM",
       "takesAt_many": "{{count}} tomadas, a última a {{bpm}} BPM",
       "takesAt_other": "{{count}} tomadas, a última a {{bpm}} BPM",
@@ -876,11 +883,16 @@
       },
       "fact": {
         "heard": "{{heard}} de {{expected}} notas ouvidas",
+        "heardWhole": "{{heard}} de {{expected}} notas ouvidas na tomada inteira",
         "noExtras": "sem notas extras",
         "extras": "{{count}} nota extra",
         "extras_many": "{{count}} notas extras",
         "extras_other": "{{count}} notas extras",
+        "extrasWhole": "{{count}} nota extra na tomada inteira",
+        "extrasWhole_many": "{{count}} notas extras na tomada inteira",
+        "extrasWhole_other": "{{count}} notas extras na tomada inteira",
         "rightNotes": "{{value}}% de notas certas (de {{base}} que pude identificar)",
+        "rightNotesWhole": "{{value}}% de notas certas na tomada inteira (de {{base}} que pude identificar)",
         "notesUnchecked": {
           "notRun": "notas certas: não conferidas desta vez",
           "tooFast": "notas certas: rápido demais para eu identificar",
@@ -906,6 +918,7 @@
       },
       "ready": {
         "lastValue": "Última tomada: {{value}}% {{metric}}.",
+        "lastValueBars": "Última tomada: {{value}}% {{metric}} nos compassos {{from}} a {{to}}.",
         "lastCount": "Última tomada: {{value}} {{metric}}.",
         "lastPassed": "Última tomada: passou a {{bpm}}.",
         "lastNotCaught": "Última tomada: não captei o suficiente."

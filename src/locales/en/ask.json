@@ -191,6 +191,8 @@
           "notes": "Right notes: {{before}}% in that Take, {{now}}% in Take {{take}}.",
           "hold": "Evenness held to the end: {{before}}% in that Take, {{now}}% in Take {{take}}."
         },
+        "barsBefore": "That Take's number was measured on its bars {{from}} to {{to}}.",
+        "barsNow": "Take {{take}}'s number was measured on its bars {{from}} to {{to}}.",
         "noPair": "That Take and Take {{take}} don't share a measured number I can set side by side.",
         "verdict": {
           "bothPassed": "Both met the pass mark.",
@@ -250,6 +252,11 @@
         }
       },
       "distance": {
+        "bars": "Take {{take}} was judged on its bars {{from}} to {{to}}, and the numbers here are from those bars.",
+        "barsExtras": {
+          "met": "Extra notes: {{value}} in bars {{from}} to {{to}} of Take {{take}}, within the pass mark of {{bar}} or fewer in {{over}} bars.",
+          "short": "Extra notes: {{value}} in bars {{from}} to {{to}} of Take {{take}}, more than the pass mark allows ({{bar}} or fewer in {{over}} bars)."
+        },
         "short": {
           "even": "Even: {{value}}% in Take {{take}}, {{count}} point short of the pass mark of {{bar}}%.",
           "even_other": "Even: {{value}}% in Take {{take}}, {{count}} points short of the pass mark of {{bar}}%.",

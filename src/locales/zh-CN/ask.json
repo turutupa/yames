@@ -191,6 +191,8 @@
           "notes": "正确的音：那一遍 {{before}}%，第{{take}}遍 {{now}}%。",
           "hold": "保持到最后的均匀度：那一遍 {{before}}%，第{{take}}遍 {{now}}%。"
         },
+        "barsBefore": "那一遍的数字是按它的第 {{from}} 到 {{to}} 小节测得的。",
+        "barsNow": "第{{take}}遍的数字是按它的第 {{from}} 到 {{to}} 小节测得的。",
         "noPair": "那一遍和第{{take}}遍没有可以并排比较的共同测量数字。",
         "verdict": {
           "bothPassed": "两遍都达到了及格线。",
@@ -250,6 +252,11 @@
         }
       },
       "distance": {
+        "bars": "第{{take}}遍是按它的第 {{from}} 到 {{to}} 小节判断的，这里的数字来自这几个小节。",
+        "barsExtras": {
+          "met": "多余的音：第{{take}}遍第 {{from}} 到 {{to}} 小节 {{value}} 个，在及格线 {{over}} 个小节里 {{bar}} 个或更少的范围内。",
+          "short": "多余的音：第{{take}}遍第 {{from}} 到 {{to}} 小节 {{value}} 个，比及格线允许的多（{{over}} 个小节里 {{bar}} 个或更少）。"
+        },
         "short": {
           "even": "均匀度：第{{take}}遍 {{value}}%，比 {{bar}}% 的及格线低 {{count}} 个百分点。",
           "even_other": "均匀度：第{{take}}遍 {{value}}%，比 {{bar}}% 的及格线低 {{count}} 个百分点。",

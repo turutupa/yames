@@ -34,7 +34,7 @@ import { biasThresholdMs, heldStretchUncrossed, noteForTake, type TakeNote, type
 import type { Line, ToolCall } from "../tools/types";
 import { VARIATION_DIMENSIONS, type Exercise, type VariationDimension } from "../../paths/format";
 import { NOT_GRADED } from "../../paths/metrics";
-import { displayBar, displayValue, metricKey, shownValue } from "../../session/coachWords";
+import { displayBar, displayValue, judgedBars, metricKey, numberWindow, shownValue, windowExtras } from "../../session/coachWords";
 import { CLEAN_TEMPO_MIN_BARS } from "../../session/grade";
 import type { PlanStep } from "../../session/planner";
 import { factsOf, isMarkedNotFair, leanOf, takesOf } from "../../session/progress";
@@ -892,6 +892,12 @@ export function whatChanged(ctx: CoachContext): FactCard | NoCard {
   const nowValue = now ? shownValue(now, outcome.measures) : null;
   if (kind && beforeValue !== null && nowValue !== null) {
     lines.push(line(CHANGED_KEY[kind], { take, before: beforeValue, now: nowValue }));
+    // A rate is the scorer's window's: where that is a stretch of the Take,
+    // say which, for each (e2fd second review, item 2).
+    const beforeBars = numberWindow({ metric: metric! }, f.measures);
+    const nowBars = numberWindow({ metric: metric! }, outcome.measures);
+    if (beforeBars) lines.push(line("ask.card.changed.barsBefore", { from: beforeBars.from, to: beforeBars.to }));
+    if (nowBars) lines.push(line("ask.card.changed.barsNow", { take, from: nowBars.from, to: nowBars.to }));
   } else {
     lines.push(line("ask.card.changed.noPair", { take }));
   }
@@ -1087,6 +1093,11 @@ export function passMarkDistance(ctx: CoachContext): FactCard | NoCard {
   // A check the cards have no words for: counted and said, never skipped, so
   // no "none measured" line argues with a Take that was measured (review c2b1b, item 5).
   let unnamed = 0;
+  // The checks are the scorer's window's. Where that is a stretch of the
+  // Take, the card says so first, and the extra notes are that stretch's
+  // count, named with it: "6 in Take 2, within the pass mark" was the
+  // whole Take's six beside bars 3 to 6's verdict (e2fd second review, item 2).
+  const bars = judgedBars(outcome.measures);
   outcome.grade.checks.forEach((c, i) => {
     if (checkKind(c.metric) === null) {
       unnamed += 1;
@@ -1095,14 +1106,17 @@ export function passMarkDistance(ctx: CoachContext): FactCard | NoCard {
     const kind = namedCheck(c.metric, exercise);
     if (!kind) return;
     // On extra notes the Take's count, the number its result printed (e2e finding 2).
-    const value = shownValue(c, outcome.measures);
+    const value = bars && kind === "extras" ? windowExtras(c, outcome.measures) : shownValue(c, outcome.measures);
     const mark = displayBar(c);
     if (c.met === null || value === null || mark === null) {
       notMeasured += 1;
       return;
     }
     const over = overBarsOf(exercise, c.metric, i) ?? 0;
-    if (c.met) met.push(line(MET_KEY[kind], { take, value, bar: mark, over }));
+    if (bars && kind === "extras") {
+      const values = { take, value, bar: mark, over, from: bars.from, to: bars.to };
+      (c.met ? met : short).push(line(c.met ? "ask.card.distance.barsExtras.met" : "ask.card.distance.barsExtras.short", values));
+    } else if (c.met) met.push(line(MET_KEY[kind], { take, value, bar: mark, over }));
     else {
       const gap = mark - value;
       // Short of it by less than the rounding shows (84.6% against 85%): "just under",
@@ -1113,7 +1127,7 @@ export function passMarkDistance(ctx: CoachContext): FactCard | NoCard {
       else short.push(line(SHORT_KEY[kind], { take, value, bar: mark, over, count: gap }));
     }
   });
-  const lines: Line[] = [...short, ...met];
+  const lines: Line[] = [...(bars && short.length + met.length > 0 ? [line("ask.card.distance.bars", { take, from: bars.from, to: bars.to })] : []), ...short, ...met];
   if (notMeasured > 0) lines.push(line("ask.card.distance.unmeasured", { take, count: notMeasured }));
   if (unnamed > 0) lines.push(line("ask.card.distance.unnamed", { take, count: unnamed }));
   const passAt = exercise.tempo.passAtBpm;

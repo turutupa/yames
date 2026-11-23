@@ -354,6 +354,9 @@
       "barChipCount": "Lat: hoogstens {{bar}} in vier maten",
       "barMissed": "Lat niet gehaald",
       "decidedPass": "Gehaald",
+      "judgedBars": "Gemeten op maat {{from}} tot {{to}}",
+      "judgedExtras": "{{count}} extra noot in maat {{from}} tot {{to}}",
+      "judgedExtras_other": "{{count}} extra noten in maat {{from}} tot {{to}}",
       "lastTime": "vorige keer",
       "decidedMiss": "Waar het op stukliep",
       "barsTitle": "Maat voor maat",
@@ -387,9 +390,11 @@
       "below": {
         "even": "{{value}}% gelijkmatig bij een lat van {{bar}}%. Alle noten waren er; het zit in de ruimte ertussen. Zelfde noten, zelfde tempo.",
         "heard": "Ik hoorde {{heard}} van de {{expected}} noten, en zonder die noten kan de timing niet slagen.",
+        "heardBars": "Ik hoorde {{value}}% van de noten in maat {{from}} tot {{to}}, en zonder die noten kan de timing niet slagen.",
         "extras": "{{extras}} noten die ik niet verwachtte. Demp de vrije snaren als ze meeklinken.",
         "accents": "Gemiddeld kwamen de gemarkeerde accenten {{value}}% luider uit dan de andere noten.",
         "notes": "{{value}}% van de noten waarvan ik de toonhoogte kon horen waren de geschreven. Zelfde noten, zelfde tempo, en let op de frets.",
+        "notesBars": "In de maten {{from}} tot {{to}} waren {{value}}% van de noten waarvan ik de toonhoogte kon horen de genoteerde noten. Zelfde noten, zelfde tempo, en let op de frets.",
         "evenSome": "{{value}}% gelijkmatig bij een lat van {{bar}}%, en {{missed}} noten klonken niet. Zelfde noten, zelfde tempo, allemaal."
       },
       "passedSome": "{{heard}} van de {{expected}} noten zaten erin, gelijkmatig over {{bars}} maten achter elkaar op {{bpm}} BPM.",
@@ -447,6 +452,7 @@
       "takes_other": "{{count}} takes.",
       "none": "Vandaag niets beoordeeld.",
       "moved": "Wat er veranderd is",
+      "beforeSession": "Vóór deze sessie",
       "takesAt": "{{count}} take, laatste op {{bpm}} BPM",
       "takesAt_other": "{{count}} takes, laatste op {{bpm}} BPM",
       "noTakes": "Geen takes in deze sessie.",
@@ -851,10 +857,14 @@
       },
       "fact": {
         "heard": "{{heard}} van {{expected}} noten gehoord",
+        "heardWhole": "{{heard}} van {{expected}} noten gehoord in de hele take",
         "noExtras": "geen extra noten",
         "extras": "{{count}} extra noot",
         "extras_other": "{{count}} extra noten",
+        "extrasWhole": "{{count}} extra noot in de hele take",
+        "extrasWhole_other": "{{count}} extra noten in de hele take",
         "rightNotes": "{{value}}% juiste noten (van {{base}} waarvan ik de toonhoogte kon bepalen)",
+        "rightNotesWhole": "{{value}}% juiste noten in de hele take (van {{base}} waarvan ik de toonhoogte kon bepalen)",
         "notesUnchecked": {
           "notRun": "juiste noten: deze keer niet gecontroleerd",
           "tooFast": "juiste noten: te snel om de toonhoogte te bepalen",
@@ -879,6 +889,7 @@
       },
       "ready": {
         "lastValue": "Vorige take: {{value}}% {{metric}}.",
+        "lastValueBars": "Vorige take: {{value}}% {{metric}} in maat {{from}} tot {{to}}.",
         "lastCount": "Vorige take: {{value}} {{metric}}.",
         "lastPassed": "Vorige take: gehaald op {{bpm}}.",
         "lastNotCaught": "Vorige take: ik hoorde niet genoeg."

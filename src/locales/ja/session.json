@@ -352,6 +352,9 @@
       "barChipCount": "4 小節で {{bar}} 個以下",
       "barMissed": "合格ライン未達",
       "decidedPass": "合格",
+      "judgedBars": "{{from}}〜{{to}} 小節目で計測",
+      "judgedExtras": "{{from}}〜{{to}} 小節目に余分な音 {{count}} 個",
+      "judgedExtras_other": "{{from}}〜{{to}} 小節目に余分な音 {{count}} 個",
       "lastTime": "前回",
       "decidedMiss": "足りなかったところ",
       "barsTitle": "小節ごと",
@@ -385,9 +388,11 @@
       "below": {
         "even": "均等さ {{value}}%、合格ラインは {{bar}}%。音は全部出ていて、課題は音と音の間隔です。同じ音、同じテンポでもう一度。",
         "heard": "{{expected}} 音中 {{heard}} 音しか聞き取れませんでした。音が出ていないとタイミングも合格できません。",
+        "heardBars": "{{from}}〜{{to}} 小節目では音の {{value}}% しか聞き取れておらず、音が出ていないとタイミングも合格できません。",
         "extras": "予定にない音が {{extras}} 個ありました。弾かない弦が鳴っているならミュートしましょう。",
         "accents": "印のあるアクセントの平均は、他の音の平均より {{value}}% 大きく出ていました。",
         "notes": "音程を聞き取れた音のうち、楽譜どおりだったのは {{value}}%。同じ音、同じテンポで、フレットに注意してもう一度。",
+        "notesBars": "{{from}}〜{{to}} 小節目では、音程を聞き取れた音のうち、楽譜どおりだったのは {{value}}%。同じ音、同じテンポで、フレットに注意してもう一度。",
         "evenSome": "均等さ {{value}}%、合格ラインは {{bar}}%。{{missed}} 音が鳴っていませんでした。同じ音、同じテンポで、一音残らず。"
       },
       "passedSome": "{{expected}} 音中 {{heard}} 音が鳴っていて、{{bpm}} BPM で {{bars}} 小節続けて均等です。",
@@ -445,6 +450,7 @@
       "takes_other": "{{count}} テイク。",
       "none": "今日は採点した課題がありません。",
       "moved": "変わったこと",
+      "beforeSession": "このセッションの前",
       "takesAt": "{{count}} テイク、最後は {{bpm}} BPM",
       "takesAt_other": "{{count}} テイク、最後は {{bpm}} BPM",
       "noTakes": "このセッションではテイクがありません。",
@@ -849,10 +855,14 @@
       },
       "fact": {
         "heard": "{{expected}} 音中 {{heard}} 音を聞き取り",
+        "heardWhole": "テイク全体で {{expected}} 音中 {{heard}} 音を聞き取り",
         "noExtras": "余分な音なし",
         "extras": "余分な音 {{count}} 個",
         "extras_other": "余分な音 {{count}} 個",
+        "extrasWhole": "テイク全体で余分な音 {{count}} 個",
+        "extrasWhole_other": "テイク全体で余分な音 {{count}} 個",
         "rightNotes": "正しい音 {{value}}%（音程を判定できた {{base}} 音中）",
+        "rightNotesWhole": "テイク全体で正しい音 {{value}}%（音程を判定できた {{base}} 音中）",
         "notesUnchecked": {
           "notRun": "正しい音：今回は未確認",
           "tooFast": "正しい音：速すぎて音程を判定できず",
@@ -877,6 +887,7 @@
       },
       "ready": {
         "lastValue": "前回のテイク：{{metric}} {{value}}%。",
+        "lastValueBars": "前回のテイク：{{from}}〜{{to}} 小節目で{{metric}} {{value}}%。",
         "lastCount": "前回のテイク：{{metric}} {{value}}。",
         "lastPassed": "前回のテイク：{{bpm}} で合格。",
         "lastNotCaught": "前回のテイク：十分に聞き取れませんでした。"

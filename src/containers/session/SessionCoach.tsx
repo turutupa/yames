@@ -19,7 +19,7 @@ import type { FactItem, TakeNote, TakeReview } from "../../coach/takeNote";
 import { useCoachEvent } from "../../coach/useCoachEvent";
 import type { Exercise } from "../../paths/format";
 import type { Line } from "../../session/coachWords";
-import { metricKey, reasonLine, shownValue } from "../../session/coachWords";
+import { metricKey, numberWindow, reasonLine, shownValue } from "../../session/coachWords";
 import { readyHonestLineKey } from "../../session/caveats";
 import type { PlanStep } from "../../session/planner";
 import { heardItOf, lastRaisedOutcome, shownCleanTempoOf, upstrokeOf } from "../../session/progress";
@@ -399,13 +399,15 @@ export function lastTakeLead(t: T, outcome: TakeOutcome): string | null {
   // The number the result printed: on extra notes the Take's count (e2e finding 2).
   const value = check ? shownValue(check, outcome.measures) : null;
   if (!check || value === null) return null;
+  const metric = t(`session.metric.${metricKey(check.metric)}`);
+  // A rate from a stretch of the Take names that stretch, as the result did
+  // ("Measured on bars 1 to 4"; e2fd second review, item 2).
+  const bars = numberWindow(check, outcome.measures);
+  if (bars) return t("session.note.ready.lastValueBars", { value, metric, from: bars.from, to: bars.to });
   // `lastCount` puts the metric's word where each language wants it (before
   // the number in Japanese, Korean and Chinese): the plain word, not the
   // counted one that starts with a counter.
-  return t(check.metric === "extraNotes" ? "session.note.ready.lastCount" : "session.note.ready.lastValue", {
-    value,
-    metric: t(`session.metric.${metricKey(check.metric)}`),
-  });
+  return t(check.metric === "extraNotes" ? "session.note.ready.lastCount" : "session.note.ready.lastValue", { value, metric });
 }
 
 /**
