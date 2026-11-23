@@ -55,6 +55,19 @@ decision) and 20:25 (M2 is a PASS).
   section (first line: the second build is the one to test; "Known in this build" loses 28, 29,
   18, 26, 27, keeps 30 in plain words and 24, 25); STATUS (each merge and its revert; that e2fg's
   unplug tests were shown to fail on the old code by tracing, not by a run); the bundle; the relay.
+- **g30 is DONE and NOT MERGEABLE YET** (`coach-g30` 3da74a7a, gated at 2e8953b2; marker
+  `/tmp/coach-orch/s14/g30-done`; `plans/coach/progress/g30.md` on the branch). Against the 23:25
+  OWNER entry's five conditions: (1) the read of its last fixes said NOT READY on wording and the
+  reworded commit 3da74a7a was never read: owed, one short read of `2e8953b2..3da74a7a`; (2)
+  `test:rust` 1,333, dsp, tsc, build green on 2e8953b2; (3) `detect:check` 0 / 0 / 0, but
+  `detect:parity` prints threshold flips 2/0/1 and was never run on `coach` untouched, so
+  "unmoved" is NOT shown: owed, parity on b3d0dd06 to compare; (4) existing subdivision tests
+  lock as before, BUT offbeat-only playing (eighths on the "and", "e"/"a" sixteenths) no longer
+  locks a finer grid: a scoring change the owner was not shown; (5) the relay's tools journey
+  three times: owed. Commit (b) also changes the end card's and saved Tool runs' hits, misses,
+  accuracy and streak, and drops playing after the last close. **The relay has all of this
+  (00:45) and puts it to the owner. Do not merge on the 23:25 entry alone: it was given for "one
+  note a beat", on conditions that are not met.**
 - **adv19 is FROZEN at `coach-adv19` 6a9f8a79 and stays dark** (`/tmp/coach-orch/s14/adv19-done`,
   `plans/coach/progress/adv19.md` on the branch; four reads, the last MERGE). On the twelve
   development cells (en-13 to en-18, both models): row (c) everyday cards 0 in all twelve (r3: 2
