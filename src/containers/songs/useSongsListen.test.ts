@@ -98,6 +98,7 @@ describe("useSongsListen", () => {
     expect(hook.result.current.on).toBe(true);
     act(() => vi.advanceTimersByTime(2));
     expect(setListening).toHaveBeenLastCalledWith(false);
+    rerender({ listening: false });
     expect(hook.result.current.on).toBe(false);
   });
 
