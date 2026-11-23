@@ -98,8 +98,9 @@ were not changed.
 
 ## Verdict: the TEST (its launch arguments and its neighbour), on this machine's browser
 
-Not the app: a player never opens a second page beside a playing one; the app on Windows runs in WebView2 on
-the GPU (D3D11 above: no stall); and the page that plays stays responsive (its own fetches 20-40 ms through the
+Not the app: the stall needs a new page load beside or after a playing page (the desktop app's second
+webview, the floating widget, loads at start, not while the click plays); the app on Windows runs in WebView2
+on the GPU (D3D11 above: no stall), and even `--disable-gpu` does not stall; and the page that plays stays responsive (its own fetches 20-40 ms through the
 stall). Not load on the machine: CPU 1-8 %, 15-16 GB free before every run, and the stall is the same ~33 s
 every time. It is the test: 405 ran in smooth.spec.ts, whose top-level `test.use` gives every test in the file
 `--use-angle=swiftshader` (and drops the project's fake-media flags), and in a whole-spec run it always followed

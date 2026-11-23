@@ -291,8 +291,9 @@ test("Watch on the sweep: NOW's ring never reaches the dot on the next string", 
  * arguments, and on the Windows PC they cost it its page load: there, under
  * `--use-gl=angle --use-angle=swiftshader`, a page with the metronome playing makes every later page
  * load in the same browser stop for about 33 s after its first second, and this test (the default
- * 30 s) ran after that file's tools test in the same worker every time. With the project's
- * arguments, which this file uses, the same load takes 1.5 s after a page that played
+ * 30 s) ran after that file's tools test, which presses Play, in the same worker in each failing run
+ * that recorded its workers. With the project's arguments, which this file uses, the same load takes
+ * 1.4 s after a page that played
  * (plans/coach/progress/smooth405.md).
  *
  * The wait covers the warm-up's own delay: 1.2 s on a warm view, then an idle callback that may
