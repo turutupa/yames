@@ -39,6 +39,8 @@
     "model": {
       "plain": "I have no ready answer for that from your Takes or your Paths.",
       "working": "Looking for more…",
+      "waitReport": "One moment: I am finishing your report first.",
+      "waitBusy": "One moment: I am finishing something else first.",
       "stop": "Stop",
       "reading": "My reading of what you asked. Nothing happens until you press.",
       "pain": "Stop, rest, and see someone who can look at it."

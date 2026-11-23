@@ -24,8 +24,35 @@ let inFlight = 0;
 let lastMark = Number.NEGATIVE_INFINITY;
 const modelListeners = new Set<() => void>();
 
+/**
+ * Leg advw: what holds the worker NOW, by kind, until it lets go: every
+ * `workerJob` until its promise settles, and every Rust call `workerCall`
+ * wraps until Rust itself returns. The second matters because a frontend
+ * timeout settles `coachGenerate`'s promise while Rust is still generating
+ * (a report past its 8 s): the worker is held until the command returns.
+ * No window here: an Ask turn waits for this, not for the record's 15 s.
+ */
+const holds = new Map<number, WorkerJobKind>();
+let nextHold = 0;
+const freeListeners = new Set<() => void>();
+
 function mark(): void {
   lastMark = Date.now();
+}
+
+function hold(kind: WorkerJobKind, promise: Promise<unknown>): void {
+  nextHold += 1;
+  const id = nextHold;
+  holds.set(id, kind);
+  const release = (): void => {
+    if (!holds.delete(id) || holds.size > 0) return;
+    for (const listener of [...freeListeners]) listener();
+  };
+  promise.then(release, release);
+}
+
+function isPromise(value: unknown): value is Promise<unknown> {
+  return !!value && typeof (value as { then?: unknown }).then === "function";
 }
 
 /**
@@ -35,7 +62,7 @@ function mark(): void {
  */
 export function workerJob<T>(kind: WorkerJobKind, promise: Promise<T>): Promise<T> {
   // A test double that returns nothing is passed through untouched.
-  if (!promise || typeof (promise as { then?: unknown }).then !== "function") return promise;
+  if (!isPromise(promise)) return promise;
   inFlight += 1;
   mark();
   if (kind === "load" || kind === "unload") for (const listener of [...modelListeners]) listener();
@@ -44,12 +71,46 @@ export function workerJob<T>(kind: WorkerJobKind, promise: Promise<T>): Promise<
     mark();
   };
   promise.then(settle, settle);
+  hold(kind, promise);
   return promise;
+}
+
+/**
+ * Marks a Rust command's own promise (`invoke`, before any frontend timer is
+ * raced against it) as holding the worker until Rust returns; returns it
+ * unchanged. `coachGenerate` passes its call here.
+ */
+export function workerCall<T>(kind: WorkerJobKind, call: Promise<T>): Promise<T> {
+  if (!isPromise(call)) return call;
+  hold(kind, call);
+  return call;
 }
 
 /** Whether something the frontend started holds the worker now, or did within the window. */
 export function workerBusy(now: number = Date.now()): boolean {
-  return inFlight > 0 || now - lastMark < WORKER_BUSY_WINDOW_MS;
+  return inFlight > 0 || holds.size > 0 || now - lastMark < WORKER_BUSY_WINDOW_MS;
+}
+
+/** What a waiting Ask turn tells the player the worker is doing. */
+export type WorkerHolder = "report" | "other";
+
+/**
+ * Leg advw: what holds the worker now, or null when nothing the frontend
+ * started does. A report or a session summary reads "report" (the player
+ * just stopped and is reading it); anything else "other".
+ */
+export function workerHeld(): WorkerHolder | null {
+  if (holds.size === 0) return null;
+  for (const kind of holds.values()) if (kind === "report" || kind === "summary") return "report";
+  return "other";
+}
+
+/** Called once each time the last hold lets go (`workerHeld` turns null). */
+export function onWorkerFree(listener: () => void): () => void {
+  freeListeners.add(listener);
+  return () => {
+    freeListeners.delete(listener);
+  };
 }
 
 /** Called at the start of every model load or unload (`workerJob` "load" / "unload"). */
@@ -64,4 +125,6 @@ export function onWorkerModelChange(listener: () => void): () => void {
 export function __resetWorkerActivityForTests(): void {
   inFlight = 0;
   lastMark = Number.NEGATIVE_INFINITY;
+  holds.clear();
+  freeListeners.clear();
 }

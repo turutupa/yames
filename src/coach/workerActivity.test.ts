@@ -7,6 +7,7 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it } from "vitest";
+import { __resetWorkerActivityForTests, onWorkerFree, workerCall, workerHeld, workerJob } from "./workerActivity";
 
 const SRC = join(process.cwd(), "src");
 
@@ -136,5 +137,55 @@ describe("every call that starts work on the worker is marked (workerActivity)",
     expect(unmarked).toEqual([]);
     // tips, drill lines, the summary, two reports, a load, an unload
     expect(marked).toBeGreaterThanOrEqual(7);
+  });
+
+  it("leg advw: coachGenerate holds the worker on Rust's own call, before its timer is raced", () => {
+    const ipc = readFileSync(join(SRC, "ipc.ts"), "utf8");
+    expect(ipc).toMatch(/const call = workerCall\(kind, invoke<string>\("coach_generate"/);
+  });
+});
+
+describe("what holds the worker now (leg advw: a waiting Ask turn reads it)", () => {
+  const settle = async () => {
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+  };
+
+  it("a job holds it until it settles, a Rust call until Rust returns; the free listener runs when the last lets go", async () => {
+    __resetWorkerActivityForTests();
+    expect(workerHeld()).toBeNull();
+    let freed = 0;
+    const off = onWorkerFree(() => (freed += 1));
+    let tip: (s: string) => void = () => {};
+    void workerJob("tip", new Promise<string>((resolve) => (tip = resolve)));
+    expect(workerHeld()).toBe("other");
+    let rust: (s: string) => void = () => {};
+    void workerCall("report", new Promise<string>((resolve) => (rust = resolve)));
+    // A report or a summary is what the player is told about, whatever else holds the worker.
+    expect(workerHeld()).toBe("report");
+    tip("a tip");
+    await settle();
+    expect(workerHeld()).toBe("report");
+    expect(freed).toBe(0);
+    rust("a report");
+    await settle();
+    expect(workerHeld()).toBeNull();
+    expect(freed).toBe(1);
+    off();
+    __resetWorkerActivityForTests();
+  });
+
+  it("a rejection lets go too, and is passed through unchanged", async () => {
+    __resetWorkerActivityForTests();
+    const call = workerCall("summary", Promise.reject(new Error("boom")));
+    expect(workerHeld()).toBe("report");
+    await expect(call).rejects.toThrow("boom");
+    await settle();
+    expect(workerHeld()).toBeNull();
+  });
+
+  it("a test double that returns nothing is passed through and holds nothing", () => {
+    __resetWorkerActivityForTests();
+    expect(workerCall("report", undefined as unknown as Promise<string>)).toBeUndefined();
+    expect(workerHeld()).toBeNull();
   });
 });

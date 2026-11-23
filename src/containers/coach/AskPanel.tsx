@@ -387,8 +387,13 @@ function Turn({ turn }: { turn: AskTurn }) {
     case "model":
       // The model is choosing (mock 11): one line and its Stop.
       return (
-        <div className="ask-turn ask-turn-pending ask-model-working" aria-busy="true" data-testid="ask-model-working">
-          <span>{t("ask.model.working")}</span>{" "}
+        <div
+          className="ask-turn ask-turn-pending ask-model-working"
+          aria-busy="true"
+          data-testid="ask-model-working"
+          data-waiting={turn.waiting ?? undefined}
+        >
+          <span>{t(turn.waiting === "report" ? "ask.model.waitReport" : turn.waiting === "other" ? "ask.model.waitBusy" : "ask.model.working")}</span>{" "}
           <button type="button" className="ask-tool-quiet" onClick={() => stopModelTurn()} data-testid="ask-model-stop">
             {t("ask.model.stop")}
           </button>

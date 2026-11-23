@@ -2,6 +2,7 @@ import { Channel, invoke } from "@tauri-apps/api/core";
 import { currentFacts, feedbackUrl } from "./feedback/feedbackUrl";
 import { listen } from "@tauri-apps/api/event";
 import { IS_MOBILE } from "./platform";
+import { workerCall } from "./coach/workerActivity";
 import { openUrlNative, requestMicrophone } from "./mobile/native";
 import { load } from "@tauri-apps/plugin-store";
 import { soundStarting } from "./soundGate";
@@ -2652,7 +2653,9 @@ export async function coachGenerate(
   kind: CoachGenKind,
   context: string,
 ): Promise<string> {
-  const call = invoke<string>("coach_generate", { kind, context });
+  // Leg advw: the worker is held until Rust returns, also past the timer below
+  // (a timed-out report is still generating there); a waiting Ask turn reads it.
+  const call = workerCall(kind, invoke<string>("coach_generate", { kind, context }));
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([

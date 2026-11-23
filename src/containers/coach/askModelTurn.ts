@@ -73,6 +73,7 @@ import { cardBodyFor } from "./askCards";
 import { answeredByTool } from "./askContext";
 import { appendAskTurn, askTakeGate, askTurnId, getAskState, settleAskTurn, type AskTurn } from "./askStore";
 import { askCommandFacts, askTakeNow, askToolContext, askToolHost, modelCallBody, onAskTakeStart } from "./askTools";
+import { onWorkerFree, workerHeld } from "../../coach/workerActivity";
 
 type Live = {
   token: number;
@@ -81,7 +82,24 @@ type Live = {
   off: Array<() => void>;
   /** What the working line becomes when the turn is stopped; null: it goes (leg adv9b: the check's honest line). */
   onStop: ((id: string) => AskTurn) | null;
+  /** Leg advw: the working line says the turn is waiting for the worker. */
+  waitingShown?: boolean;
 };
+
+/**
+ * Leg advw: a model turn asked while the worker is held by something the app
+ * started (`workerHeld`: a report after a Stop, a summary, a tip or drill
+ * line) waits for it instead of timing out behind it in Rust's queue. After
+ * `ASK_WAIT_LINE_MS` the working line says what it is waiting for; when the
+ * worker lets go the turn runs with its usual budgets, counted from then.
+ */
+export const ASK_WAIT_LINE_MS = 2_000;
+
+/**
+ * How long a turn waits for the worker before the honest line, as before the
+ * wait. Measured (progress/advw.md): MEASUREMENT_PENDING.
+ */
+export const ASK_WAIT_MAX_MS = 20_000;
 
 let live: Live | null = null;
 let tokens = 0;
@@ -216,7 +234,7 @@ export function answerWithProse(said: string, language: string): void {
   if (getCoachModelSnapshot().state !== "ready" || askTakeGate() || askTakeNow()) return;
   const turn = startTurn();
   void (async () => {
-    const started = Date.now();
+    let started = Date.now();
     let caps: GateCaps | null = null;
     try {
       caps = await getCoachCapabilities();
@@ -231,6 +249,12 @@ export function answerWithProse(said: string, language: string): void {
     }
     turn.workingId = askTurnId();
     appendAskTurn({ id: turn.workingId, kind: "model" });
+    // Leg advw: behind a report the turn waits for the worker; its 8 s count from when it is free.
+    if (!(await waitForWorker(turn))) {
+      finish(turn, null);
+      return;
+    }
+    started = Date.now();
     const text = await prose(turn, said, null, ASK_DEADLINE_MS - (Date.now() - started));
     finish(turn, text);
   })();
@@ -316,6 +340,12 @@ export function answerAdviceChecked(said: string, language: string, found: Found
     }
     turn.workingId = askTurnId();
     appendAskTurn({ id: turn.workingId, kind: "model" });
+    // Leg advw: behind a report the check waits for the worker, then gets its whole 2 s; past
+    // `ASK_WAIT_MAX_MS` the honest line, as a timeout gave before the wait.
+    if (!(await waitForWorker(turn))) {
+      settle(false);
+      return;
+    }
     const request = relevanceRequest(said, found.entry, newChoiceId());
     turn.generationId = request.generationId;
     const { verdict } = await askRelevance(request);
@@ -354,6 +384,56 @@ function startTurn(): Live {
     onAskTakeStart(() => stopModelTurn()),
   );
   return turn;
+}
+
+/**
+ * Leg advw: wait until nothing the app started holds the worker. True when it
+ * is free and the turn is still live (no Take, count-in or jam take): the
+ * caller then runs with its usual budgets counted from now. False when the
+ * turn was stopped or superseded (Stop, another send, a Take: `stopModelTurn`
+ * already settled its line) or the wait ran out (`ASK_WAIT_MAX_MS`: the
+ * caller ends the turn as a timeout ended it before the wait).
+ *
+ * Nothing here commits while a Take runs: a Take stops the turn, which ends
+ * the wait and clears both timers at once (`turn.off`); the line's timer and
+ * the free listener check the Take gates before they touch the thread, and
+ * `settleAskTurn` itself holds any change while a Take runs.
+ */
+function waitForWorker(turn: Live): Promise<boolean> {
+  if (workerHeld() === null) return Promise.resolve(live === turn);
+  return new Promise<boolean>((resolve) => {
+    let done = false;
+    let lineTimer: ReturnType<typeof setTimeout> | undefined;
+    let maxTimer: ReturnType<typeof setTimeout> | undefined;
+    let offFree: () => void = () => {};
+    const end = (ok: boolean): void => {
+      if (done) return;
+      done = true;
+      clearTimeout(lineTimer);
+      clearTimeout(maxTimer);
+      offFree();
+      resolve(ok);
+    };
+    // Idempotent: safe to leave in `turn.off` once the wait is over.
+    turn.off.push(() => end(false));
+    offFree = onWorkerFree(() => {
+      const taken = askTakeGate() || askTakeNow();
+      if (live === turn && !taken && turn.waitingShown && turn.workingId !== null) {
+        // The worker let go: back to "Looking for more…" while the turn itself runs.
+        turn.waitingShown = false;
+        settleAskTurn(turn.workingId, { id: turn.workingId, kind: "model" });
+      }
+      end(live === turn && !taken);
+    });
+    lineTimer = setTimeout(() => {
+      lineTimer = undefined;
+      const holder = workerHeld();
+      if (live !== turn || turn.workingId === null || holder === null || askTakeGate() || askTakeNow()) return;
+      turn.waitingShown = true;
+      settleAskTurn(turn.workingId, { id: turn.workingId, kind: "model", waiting: holder });
+    }, ASK_WAIT_LINE_MS);
+    maxTimer = setTimeout(() => end(false), ASK_WAIT_MAX_MS);
+  });
 }
 
 /**
@@ -429,7 +509,7 @@ function namedHere(said: string, language: string, host: CoachToolHost, ctx: Non
 }
 
 async function choose(turn: Live, said: string, language: string, previous: string | null, passage: string | null): Promise<void> {
-  const started = Date.now();
+  let started = Date.now();
   let caps: GateCaps | null = null;
   try {
     caps = await getCoachCapabilities();
@@ -463,9 +543,16 @@ async function choose(turn: Live, said: string, language: string, previous: stri
     newChoiceId(),
     previous,
   );
-  turn.generationId = request.generationId;
   turn.workingId = askTurnId();
   appendAskTurn({ id: turn.workingId, kind: "model" });
+  // Leg advw: behind a report the turn waits for the worker (the facts above are the ones the
+  // question was asked about); its 8 s, the choice's and the check's, count from when it is free.
+  if (!(await waitForWorker(turn))) {
+    finish(turn, null);
+    return;
+  }
+  started = Date.now();
+  turn.generationId = request.generationId;
   const { choice } = await askModelChoice(request);
   // Superseded (another send, Stop, a Take, the panel gone): dropped. Its working line went with the cancel.
   if (live !== turn) return;

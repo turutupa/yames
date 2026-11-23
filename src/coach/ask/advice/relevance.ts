@@ -273,7 +273,9 @@ export function tierMayCheck(tier: BrainTier): boolean {
  *
  * Leg adv10 (review adv9c finding 1: the record read a busy worker as a slow
  * one, for the whole run):
- * - only answered times feed the median; a timeout never does;
+ * - only answered times feed the median; a timeout never does; an answer
+ *   sent or landing while the worker was busy does not either (leg advw: its
+ *   time holds the queue), though it still breaks a run of timeouts;
  * - a timeout sent while the worker was busy with something the frontend
  *   started (`workerBusy`: a report, a summary, a tip or drill rephrase, a
  *   load or an unload, in flight or within 15 s) says nothing about speed: it
@@ -333,7 +335,10 @@ export function noteRelevanceOutcome(
 ): void {
   if (epoch !== recordEpoch) return;
   if (status === "answered" || status === "truncated") {
-    if (typeof totalMs === "number" && Number.isFinite(totalMs) && totalMs >= 0) {
+    // Leg advw: a time answered while the worker was busy includes the queue (Studio behind a Chat
+    // answered in 1.08 s at the median, advp): it says nothing about the model's speed and does not
+    // feed the median. It still breaks a run of timeouts: the model did answer.
+    if (!busy && typeof totalMs === "number" && Number.isFinite(totalMs) && totalMs >= 0) {
       checkTimes = [...checkTimes.slice(-(RELEVANCE_TIMES_KEPT - 1)), totalMs];
     }
     timeoutsInARow = 0;
