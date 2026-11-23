@@ -6,8 +6,9 @@
  *
  * - **It goes through the doors that exist.** A Session is a coach session:
  *   `useSession.startSession` opens the input and `endSession` stops the
- *   analyzer, reads the final report and saves it, in that order, or there is no
- *   history (TOOLS_PARITY §3.1 item 4). A Take is a Songs pass: `useSongAttempt`
+ *   analyzer and reads the final report, in that order (TOOLS_PARITY §3.1 item
+ *   4). Since finding 22 a Session's (quiet) coach session saves no history row:
+ *   that history is Progress's Tool runs. A Take is a Songs pass: `useSongAttempt`
  *   runs the stop. Moving between screens is `setView`, which stops playback.
  * - **The engine is told things one at a time.** Every send goes through one
  *   queue, because a jam's table and a song's table refuse each other in the wrong
@@ -1662,7 +1663,7 @@ export function useSessionRun(input: SessionRunInput) {
     // open during a Take (`useAskSessionRules`).
   }, [enqueue]);
 
-  /** The recap is the end of the Session: the history is written as it opens. */
+  /** The recap is the end of the Session: the teardown runs as it opens. */
   const endedRef = useRef(false);
   useEffect(() => {
     if (run.phase === "recap" && !endedRef.current) {

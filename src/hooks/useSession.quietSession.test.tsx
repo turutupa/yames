@@ -3,8 +3,8 @@
  * the coach writes to it, and a session with nothing in it writes nothing.
  *
  * Owner report, 2026-11-18: "I haven't even started it and these are the
- * comments." A learning Session opens a coach session to listen and to save
- * the history (`useSessionRun`), and that session greeted the player and,
+ * comments." A learning Session opens a coach session to listen
+ * (`useSessionRun`; since finding 22 it saves no history), and that session greeted the player and,
  * having heard nothing, posted "Session ended — no data recorded." twice over
  * in one card.
  */

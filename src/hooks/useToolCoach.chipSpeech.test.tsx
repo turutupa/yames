@@ -21,7 +21,7 @@ type Evaluation = Parameters<typeof useToolCoach>[0]["evaluation"];
 function mount(opts: { active?: boolean } = {}) {
   const evaluation = { enabled: false, toggle: vi.fn(), setListening: vi.fn(async () => {}), selectedDevice: null } as unknown as Evaluation;
   return renderHook(() => {
-    const history = usePracticeHistoryState({ bpm: 100, isPlaying: false });
+    const history = usePracticeHistoryState({ bpm: 100 });
     return useToolCoach({
       evaluation,
       isPlaying: false,
