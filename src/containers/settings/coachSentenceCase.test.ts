@@ -11,7 +11,7 @@ import trSettings from "../../locales/tr/settings.json";
  * `text-transform: capitalize` for its one-word labels and turned every word
  * of a phrase into a capital. Happy-dom computes no stylesheet, so the rule
  * that undoes it is read from the CSS itself; the layout suite
- * (`coach-settings.spec.ts`) reads the rendered words in a real browser.
+ * (`tests/layout/edges.spec.ts`) reads the drawn words in a real browser.
  */
 
 const root = process.cwd();

@@ -77,9 +77,31 @@ test.describe("Show me around, the offer toast (finding 18)", () => {
       if (dir) await page.screenshot({ path: `${dir}/tour-offer-${size.width}${size.ask ? "-ask" : ""}.png` });
     });
   }
+  // A French offer is half again as long as the English: where it hangs under
+  // the bar beside a docked Ask, it wraps inside the bar's width.
+  test("covers no control in French at 1280x960 with Ask docked", async ({ page }) => {
+    const size = TOAST_SIZES[4];
+    await openShot(page, "today-returning", size, "ember", { tourOffer: "1", lng: "fr" });
+    await openAsk(page);
+    await expect(page.getByTestId("tour-offer")).toBeVisible();
+    expect(await controlsUnderToast(page), "fr 1280 docked: controls under the toast").toEqual([]);
+    expect(await notHitTestable(page, '[data-testid="tour-offer"] button'), "fr 1280 docked").toEqual([]);
+    const toast = (await page.getByTestId("tour-offer").boundingBox())!;
+    const ask = (await page.locator(".ask-panel").boundingBox())!;
+    expect(toast.x + toast.width, "fr: the toast stops before Ask").toBeLessThanOrEqual(ask.x + 0.5);
+    const dir = process.env.YAMES_SHOT_DIR;
+    if (dir) await page.screenshot({ path: `${dir}/tour-offer-fr-1280-ask.png` });
+  });
+
   // Where the bar has least room the toast hangs under it: on the other screens
-  // it may be shown on, too, it covers no control.
-  for (const scene of ["paths", "progress", "tools"]) {
+  // it may be shown on, too, it covers no control. (Not on Songs: the song's
+  // head has the bar's slot there, and the offer waits for another screen.)
+  test("waits on Songs", async ({ page }) => {
+    await openShot(page, "songs", TOAST_SIZES[2], "ember", { tourOffer: "1" });
+    await settleAnimations(page);
+    await expect(page.getByTestId("tour-offer")).toHaveCount(0);
+  });
+  for (const scene of ["paths", "progress", "tools", "metronome"]) {
     for (const size of [TOAST_SIZES[0], TOAST_SIZES[4]]) {
       const where = `${scene} at ${size.width}x${size.height}${size.ask ? " with Ask docked" : ""}`;
       test(`covers no control on ${where}`, async ({ page }) => {
@@ -92,6 +114,15 @@ test.describe("Show me around, the offer toast (finding 18)", () => {
       });
     }
   }
+});
+
+// Finding 17: the words as drawn (innerText applies text-transform).
+test("Settings → Practice Coach: Suggestions reads \"Only when I ask\"", async ({ page }) => {
+  test.skip(!IN_ENGLISH, "English words");
+  await openShot(page, "settings-update", { width: 1024, height: 900 });
+  const asked = page.getByTestId("coach-suggestions-asked");
+  await asked.scrollIntoViewIfNeeded();
+  expect(await asked.evaluate((el) => (el as HTMLElement).innerText.trim())).toBe("Only when I ask");
 });
 
 /** Whether each row's Swap shows its word, and the titles' widths beside it. */
@@ -117,9 +148,11 @@ test.describe("Today's SWAP follows its list's room, not the window (finding 18)
   for (const [where, size, ask] of [
     ["800 px", { width: 800, height: 900 }, false],
     ["1280 px with Ask docked", { width: 1280, height: 960 }, true],
+    ["600 px", { width: 600, height: 900 }, false],
+    ["600 px in German", { width: 600, height: 900 }, false],
   ] as const) {
     test(`labelled at ${where}`, async ({ page }) => {
-      await openShot(page, "today-returning", size);
+      await openShot(page, "today-returning", size, "ember", where.endsWith("German") ? { lng: "de" } : {});
       if (ask) await openAsk(page);
       const rows = await swapWords(page);
       expect(rows.length).toBeGreaterThan(1);

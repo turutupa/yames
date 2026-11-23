@@ -302,8 +302,10 @@
    Voice). The slot is what the bar's controls leave, so the toast is one more
    thing in the bar, never on top of one. Its sentence gives way first (an
    ellipsis, then nothing); when even the two buttons do not fit, it hangs
-   just under the bar, where only the page's top margin is. */
-.header-mode-slot:has(> .tour-offer) {
+   just under the bar, over the top of the page (its margin, or a heading),
+   as wide as the bar and no wider, wrapping its sentence (a French or Dutch
+   one is half again as long as the English). */
+.main-header:has(> .header-mode-slot > .tour-offer) {
   position: relative;
 }
 .header-mode-slot > .tour-offer {
@@ -331,13 +333,13 @@
 @container modebar (max-width: 200px) {
   .header-mode-slot > .tour-offer {
     position: absolute;
-    /* The slot is centred in the 56 px bar and holds nothing else here, so
-       its top is the bar's middle: 28 px down to the bar's edge, 8 more. */
-    top: 36px;
-    left: 0;
+    /* Against the bar itself (made relative above): 8 px under its edge,
+       inside its gutters (24 px left, 20 px right). */
+    top: calc(100% + 8px);
+    left: 24px;
     z-index: 200;
     width: max-content;
-    max-width: calc(100vw - 96px);
+    max-width: calc(100% - 44px);
     border-radius: 16px;
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
   }

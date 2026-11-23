@@ -45,11 +45,13 @@ export function useInputQuiet(hasSignal: boolean, heardTakes: number, takeRuns: 
     takesSeen.current = heardTakes;
   }
   const quiet = inputQuiet(hasSignal, heardAt.current, t);
-  const wait = !quiet && !hasSignal && heardAt.current !== null ? heardAt.current + QUIET_WINDOW_MS - t : null;
+  // The moment the chip turns quiet, so the timer is armed once per silence,
+  // not again on every spectrum frame's render.
+  const deadline = !quiet && !hasSignal && heardAt.current !== null ? heardAt.current + QUIET_WINDOW_MS : null;
   useEffect(() => {
-    if (wait === null || takeRuns) return;
-    const id = setTimeout(() => setTick((n) => n + 1), Math.max(0, wait));
+    if (deadline === null || takeRuns) return;
+    const id = setTimeout(() => setTick((n) => n + 1), Math.max(0, deadline - now()));
     return () => clearTimeout(id);
-  }, [wait, takeRuns]);
+  }, [deadline, takeRuns, now]);
   return quiet;
 }

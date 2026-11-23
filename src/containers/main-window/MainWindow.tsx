@@ -2534,7 +2534,10 @@ export function MainWindow() {
         )
       )}
 
-      {tour.offerVisible && view !== "settings" && !holdNudges && (
+      {/* Not on Songs: the offer sits in the bar's slot, which the song's
+          head fills there (review of finding 18's fix); it waits for the next
+          screen instead. */}
+      {tour.offerVisible && view !== "settings" && view !== "songs" && !holdNudges && (
         <TourOfferToast
           onAccept={tour.acceptOffer}
           onDismiss={tour.dismissOffer}
