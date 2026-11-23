@@ -75,16 +75,17 @@ describe("useSongsListen", () => {
     }
   });
 
-  it("a Path Session takes the input over: nothing here turns it off under it", () => {
+  it("a Path Session is leaving Songs too: the input this switch opened goes off, the Session asks for its own", () => {
+    // Review of songlisten, finding 1: carried into an ungraded Session, the
+    // microphone would listen to a Session the player chose not to have graded.
     const { setListening, hook, rerender, pressOn } = setup();
     pressOn();
     setListening.mockClear();
     rerender({ view: "session" });
-    expect(setListening).not.toHaveBeenCalled();
+    expect(setListening).toHaveBeenCalledWith(false);
+    expect(setListening).not.toHaveBeenCalledWith(true);
+    rerender({ listening: false });
     expect(hook.result.current.on).toBe(false);
-    // And when the Session is over and the player is elsewhere, still nothing.
-    rerender({ view: "today", listening: false });
-    expect(setListening).not.toHaveBeenCalled();
   });
 
   it("ten idle minutes end it; a pass that plays keeps it", () => {

@@ -44,3 +44,18 @@ Work order: OWNER-UPDATES 2026-11-22 20:45 PT relay, item "NEW 21"; brief NEXT-L
   mistake fixed and re-run `coach-songlisten-vitest2` 0; build `coach-songlisten-build` 0;
   layout `coach-songlisten-layout3` (tool-coach, songs, listen, songs-playhead, songs-review) 207
   passed, 2 skipped. Translations read back by a sonnet: 15 of 15 OK.
+
+## Independent read (`/tmp/coach-orch/s14/songlisten-review.md`, VERDICT: MERGE AFTER 1)
+
+- (1) MEDIUM, fixed: entering a Path Session from Songs used to let go of the input without turning
+  it off, so an ungraded Session (or a tour preview) would have run with the microphone on. Now a
+  Session counts as leaving Songs: the switch turns off the input it opened, and the Session asks for
+  its own under its grading rule (queued behind the stop in `useEvaluation`'s serial turn). Test updated.
+  Re-gated: `coach-songlisten-regate` (useSongsListen, Transport) 0, `coach-songlisten-tsc2` 0.
+- (2) LOW, left: arriving from a tool whose Listen is still ending, the Songs switch can read on for
+  that moment (it shows the input as it is); fixing it needs a getter on `useEvaluation`'s pending
+  intent, a store change kept out of this leg.
+- (3) LOW, intended: Songs' bar now takes the rules for a bar with Listen (readouts hidden under 900,
+  stacked under 1200, Listen's word hidden under 1024), as every tool's bar does; the tab's cursor
+  already shows the bar.
+- (4) LOW, noted: an input that will not start leaves the switch on reading "Input off", as the tools'.

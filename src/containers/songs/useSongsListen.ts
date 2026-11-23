@@ -14,9 +14,9 @@ import { LISTEN_IDLE_MS } from "../main-window/hooks/useToolListen";
  * |---|---|
  * | Listen turned on (the player's press) | the input on |
  * | Play, Stop, Play… | the review judges each pass, as it always did |
- * | Listen off; leaving Songs; ten idle minutes | the input off, if this switch turned it on |
+ * | Listen off; leaving Songs (a Path Session too); ten idle minutes | the input off, if this switch turned it on |
  * | Settings over Songs | nothing ends |
- * | A Path Session begins | it takes the input over (`useSessionRun`'s `inputWasOn`); nothing here turns it off |
+ * | The input will not start | the switch stays on and says "Input off", as the tools' does |
  * | Play with Listen off | the song and nothing else |
  *
  * The coach never turns the input on by itself: the only call to turn it on
@@ -82,17 +82,15 @@ export function useSongsListen({ view, isPlaying, listening, setListening }: Son
     wasListening.current = listening;
   }, [listening, claim]);
 
-  // Leaving Songs ends it. A Path Session takes the input over instead: it
-  // read it as on when it began and leaves it as it finds it, so turning it
-  // off here would only race the Session's own start.
+  // Leaving Songs ends it, for a Path Session too: the Session asks for the
+  // input under its own grading rule (graded: its coach session and its ready
+  // screen turn it on, queued behind this stop in `useEvaluation`'s serial
+  // turn; ungraded or not decided: it stays off), so a microphone this switch
+  // opened is never carried into a Session that was not graded.
   useEffect(() => {
     if (STAYS.has(view)) return;
-    if (view === "session") {
-      claim(false);
-      return;
-    }
     end();
-  }, [view, end, claim]);
+  }, [view, end]);
 
   // Ten idle minutes end it, as the tools' Listen.
   useEffect(() => {
