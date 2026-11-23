@@ -1,0 +1,26 @@
+# Locale keys translated without a read-back
+
+Since the owner's word of 2026-11-22 23:35 ("English first"): a new or changed sentence is written in
+English with care and gets an English read; the other fourteen locales get a plain translation in the same
+commit so the parity tests pass, with no read-back. Every such key is listed here (key, commit) for ONE batch
+read at the end of a later wave. A wording defect that exists only in a language other than English is also
+listed here, not fixed in a leg.
+
+## Keys (namespace:key · commit · leg)
+
+| key | commit | leg | English |
+|---|---|---|---|
+| `session:result.barMeasured` | 6e9513a8 | r24 | the accessible name of a marked cell on the result's strip ("Bar 2: held, measured") |
+| `session:note.strip.measured` | 6e9513a8 | r24 | the strip heading's word after the bracket mark: "measured" |
+| `session:session.paths.playedNoClean` (all plural forms) | bd37e917, a5395a53 | r25 | "{{count}} take. No clean tempo yet: it needs {{need}} bars in a row at the pass mark." |
+| `session:session.paths.playedNoCleanBest` (all plural forms, new) | bd37e917, a5395a53 | r25 | "... it needs {{need}} bars in a row at the pass mark, your best is {{best}}." |
+
+Legs of the same night with no new or changed key: cpuchk, router, flaky.
+
+## Notes on other languages (not fixed)
+
+- nl, pl, ru, tr, de, es, it render "the pass mark" in the two r25 keys with the word their existing strings
+  use for it (the old "the bar" term of `cleanMeans`; German "Messlatte" is the glossary's term).
+- zh-CN and zh-TW render "take" as 遍 in the r25 keys (as their neighbours do); fr uses "vous" (the existing
+  register).
+- r24's two keys were translated by the leg's own agent, plainly, not by a translator helper.
