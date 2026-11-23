@@ -22,7 +22,8 @@
       "subtitleTouch": "Tap a card to hear the click or try the theme. The theme dresses Today, the Paths and the neck.",
       "soundHeading": "Click sound",
       "themeHeading": "Theme",
-      "moreThemes": "More themes in Settings"
+      "moreThemes": "More themes in Settings",
+      "current": "In use now: {{name}}. Press a card to change it."
     },
     "handsFree": {
       "title": "Hands stay on the instrument",
@@ -210,6 +211,7 @@
       "coachTiming": "Off: answers from your Takes and Paths",
       "inputNone": "Not set up",
       "instrumentNone": "Not chosen yet",
+      "asNow": "{{name}}, as it is now",
       "alwaysOnTop": "Always on top",
       "start": "Go to Today",
       "tour": "Show me around",

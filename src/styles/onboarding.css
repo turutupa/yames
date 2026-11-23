@@ -328,6 +328,23 @@
   font-weight: 600;
 }
 
+/* Finding 8: what is in effect but was not pressed is CURRENT, not chosen.
+   A dashed border, no fill, no accent type: not the selected look. The line
+   under the column says it in words ("In use now: …"), and the card points a
+   screen reader at that line (aria-describedby). */
+.onboarding-sound-card.current,
+.onboarding-theme-card.current {
+  border-style: dashed;
+  border-color: var(--text-muted, var(--text-secondary));
+}
+
+.onboarding-current-note {
+  margin: 2px 0 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--text-muted, var(--text-secondary));
+}
+
 .onboarding-sound-icon {
   font-size: 1.125rem;
   line-height: 1;

@@ -22,7 +22,8 @@
       "subtitleTouch": "Chạm vào một thẻ để nghe tiếng gõ hoặc thử giao diện. Giao diện khoác lên Hôm nay, các Lộ trình và cần đàn.",
       "soundHeading": "Âm thanh click",
       "themeHeading": "Giao diện",
-      "moreThemes": "Thêm giao diện trong Cài đặt"
+      "moreThemes": "Thêm giao diện trong Cài đặt",
+      "current": "Đang dùng: {{name}}. Chạm vào một thẻ để đổi."
     },
     "handsFree": {
       "title": "Tay vẫn ở trên nhạc cụ",
@@ -210,6 +211,7 @@
       "coachTiming": "Tắt: trả lời từ các lượt và Lộ trình của bạn",
       "inputNone": "Chưa thiết lập",
       "instrumentNone": "Chưa chọn",
+      "asNow": "{{name}}, như hiện tại",
       "alwaysOnTop": "Luôn ở trên cùng",
       "start": "Đến Hôm nay",
       "tour": "Dẫn tôi đi xem",

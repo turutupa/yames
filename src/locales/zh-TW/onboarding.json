@@ -22,7 +22,8 @@
       "subtitleTouch": "點按卡片試聽節拍聲或預覽主題。主題決定「今天」、路線和指板的樣子。",
       "soundHeading": "節拍音",
       "themeHeading": "主題",
-      "moreThemes": "更多主題在設定中"
+      "moreThemes": "更多主題在設定中",
+      "current": "目前使用：{{name}}。點按卡片即可更換。"
     },
     "handsFree": {
       "title": "雙手一直留在樂器上",
@@ -210,6 +211,7 @@
       "coachTiming": "關閉：根據你的每一遍和路線回答",
       "inputNone": "未設定",
       "instrumentNone": "尚未選擇",
+      "asNow": "{{name}}（維持目前設定）",
       "alwaysOnTop": "永遠在最上層",
       "start": "前往今天",
       "tour": "帶我看看",

@@ -494,15 +494,81 @@ describe("W2 — sound & look", () => {
     }
     // Curated, not the full grid — the other eight live in Settings.
     expect(screen.queryByRole("button", { name: "Lavender" })).toBeNull();
-    // The current sound is marked, and Obsidian is the confirmed theme here.
-    expect(screen.getByRole("button", { name: "Wood" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    expect(screen.getByRole("button", { name: "Obsidian" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+  });
+
+  it("finding 8: what is in effect is marked as current, in words, and not as chosen", () => {
+    const { container } = setup(at);
+    // Nothing is pressed until the player presses it.
+    expect(container.querySelectorAll('[aria-pressed="true"]')).toHaveLength(0);
+    expect(container.querySelector(".onboarding-sound-card.selected")).toBeNull();
+    expect(container.querySelector(".onboarding-theme-card.active")).toBeNull();
+    // The sound and theme in effect carry the "current" mark and point a
+    // screen reader at the line that says so.
+    const wood = screen.getByRole("button", { name: "Wood" });
+    const obsidian = screen.getByRole("button", { name: "Obsidian" });
+    expect(wood).toHaveClass("current");
+    expect(obsidian).toHaveClass("current");
+    expect(wood).toHaveAccessibleDescription("In use now: Wood. Press a card to change it.");
+    expect(obsidian).toHaveAccessibleDescription("In use now: Obsidian. Press a card to change it.");
+    expect(screen.getByTestId("onboarding-sound-current")).toHaveTextContent("In use now: Wood.");
+    expect(screen.getByTestId("onboarding-theme-current")).toHaveTextContent("In use now: Obsidian.");
+  });
+
+  it("finding 8: arrival on a first run (Mono, never chosen) applies and writes nothing", () => {
+    const { container } = setup({ ...at, themeId: "mono", soundType: "click" });
+    settle();
+    // No repaint, no click change, no store write: not one setter is called.
+    const writes = mockInvoke.mock.calls
+      .map(([cmd]) => String(cmd))
+      .filter((cmd) => cmd.startsWith("set_") || cmd.includes("store|set") || cmd.includes("save"));
+    expect(writes).toEqual([]);
+    expect(container.querySelectorAll('[aria-pressed="true"]')).toHaveLength(0);
+    // Mono is not one of the three cards: the line names it all the same.
+    expect(screen.getByTestId("onboarding-theme-current")).toHaveTextContent("In use now: Mono.");
+    expect(container.querySelector(".onboarding-theme-card.current")).toBeNull();
+    expect(screen.getByRole("button", { name: "Click" })).toHaveClass("current");
+  });
+
+  it("finding 8: a press records the choice in the run's context and turns current into chosen", () => {
+    const { dispatch } = setup(at);
+    const beep = screen.getByRole("button", { name: "Beep" });
+    fireEvent.click(beep);
+    fireEvent.click(screen.getByRole("button", { name: "Obsidian" }));
+    expect(dispatch).toHaveBeenCalledWith({ type: "SET_CONTEXT", patch: { soundPicked: "beep" } });
+    expect(dispatch).toHaveBeenCalledWith({ type: "SET_CONTEXT", patch: { themePicked: "obsidian" } });
+    expect(beep).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Wood" })).not.toHaveClass("current");
+    expect(screen.queryByTestId("onboarding-sound-current")).toBeNull();
+    expect(screen.queryByTestId("onboarding-theme-current")).toBeNull();
+    // Pressing what was already in effect still makes it a choice.
+    expect(screen.getByRole("button", { name: "Obsidian" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("finding 8: Back then Next keeps a press a press, and never makes current into chosen", () => {
+    // Pressed Drum earlier in this run, still in effect: pressed again on return.
+    // Pressed Aurora earlier, but Ivory is in effect now (Settings): Ivory is current.
+    const { container } = setup({
+      state: {
+        status: "step",
+        stepId: "sound-look",
+        context: {
+          skipped: [],
+          visited: ["welcome", "instrument", "sound-look", "hands-free"],
+          soundPicked: "drum",
+          themePicked: "aurora",
+        },
+      },
+      soundType: "drum",
+      themeId: "ivory",
+    });
+    expect(screen.getByRole("button", { name: "Drum" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Aurora" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "Ivory" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByRole("button", { name: "Ivory" })).toHaveClass("current");
+    expect(container.querySelectorAll('[aria-pressed="true"]')).toHaveLength(1);
+    // A relaunch is a fresh context: nothing pressed, whatever the store holds.
+    const fresh = setup({ ...at, soundType: "drum", themeId: "ivory" });
+    expect(fresh.container.querySelectorAll('[aria-pressed="true"]')).toHaveLength(0);
   });
 
   it("keeps the click audible even when W0 was never shown", () => {
@@ -512,8 +578,29 @@ describe("W2 — sound & look", () => {
   });
 
   it("opens with the chosen sound focused, not the first card (acceptance 5, P2-6)", () => {
-    setup(at);
+    // Chosen = pressed earlier in this run (finding 8), then Back to the step.
+    setup({
+      ...at,
+      state: {
+        ...at.state,
+        context: { ...at.state.context, soundPicked: "wood" },
+      },
+    });
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Wood" }));
+  });
+
+  it("the opening-focus guard does not eat the player's own first focus", () => {
+    // Arrived by a pointer press with nothing pressed: the shell focuses the
+    // step card, not a sound card, so the player's first focus is their own.
+    const { rerender, props } = setup({ state: stateAt("ready", ["welcome", "instrument", "ready"]) });
+    fireEvent.pointerDown(document.body);
+    act(() => {
+      rerender(<OnboardingWizard {...props} state={at.state} />);
+    });
+    settle();
+    fireEvent.focus(screen.getByRole("button", { name: "Beep" }));
+    settle();
+    expect(calls("set_sound_type")).toEqual(["beep"]);
   });
 
   it("the shell's opening focus does not change the user's sound", () => {
@@ -528,11 +615,12 @@ describe("W2 — sound & look", () => {
     expect(calls("set_sound_type")).toEqual([]); // not yet — debounced
     settle();
     expect(calls("set_sound_type")).toEqual(["beep"]);
-    // A preview is not a choice: the confirmed card is still Wood.
-    expect(screen.getByRole("button", { name: "Wood" })).toHaveAttribute(
+    // A preview is not a choice: nothing is pressed, Wood is still the current one.
+    expect(screen.getByRole("button", { name: "Beep" })).toHaveAttribute(
       "aria-pressed",
-      "true",
+      "false",
     );
+    expect(screen.getByRole("button", { name: "Wood" })).toHaveClass("current");
   });
 
   it("a fast sweep across cards only reaches the engine once", () => {
@@ -639,13 +727,24 @@ describe("W2 — sound & look", () => {
     expect(calls("set_theme")).toEqual(["aurora"]);
   });
 
-  it("preselects Obsidian when no theme was ever chosen (decision 2)", () => {
-    setup({ ...at, themeId: "mono" });
-    expect(calls("set_theme")).toEqual(["obsidian"]);
+  it("finding 8: no Obsidian preselection any more: Mono stays, and a hover goes back to it", () => {
+    const { rerender, props } = setup({ ...at, themeId: "mono" });
+    expect(calls("set_theme")).toEqual([]);
     expect(screen.getByRole("button", { name: "Obsidian" })).toHaveAttribute(
       "aria-pressed",
-      "true",
+      "false",
     );
+    const aurora = screen.getByRole("button", { name: "Aurora" });
+    fireEvent.mouseEnter(aurora);
+    settle();
+    fireEvent.mouseLeave(aurora);
+    settle();
+    expect(calls("set_theme")).toEqual(["aurora", "mono"]);
+    // Leaving with nothing pressed leaves the app as it was.
+    act(() => {
+      rerender(<OnboardingWizard {...props} state={stateAt("ready")} />);
+    });
+    expect(calls("set_theme")).toEqual(["aurora", "mono"]);
   });
 
   it("never hijacks a theme the user already chose", () => {
@@ -715,12 +814,42 @@ describe("W7 — ready", () => {
     const rows = container.querySelectorAll(".onboarding-summary-row");
     expect(rows).toHaveLength(7); // 6 summary rows + the always-on-top row
     expect(screen.getByText("Bass")).toBeInTheDocument();
-    expect(screen.getByText("Wood")).toBeInTheDocument();
-    expect(screen.getByText("Obsidian")).toBeInTheDocument();
+    // Finding 8: not pressed on W2 in this run, so worded as what is in effect.
+    expect(screen.getByText("Wood, as it is now")).toBeInTheDocument();
+    expect(screen.getByText("Obsidian, as it is now")).toBeInTheDocument();
     expect(screen.getByText("Keyboard")).toBeInTheDocument();
     // Leg c6a: the coach row says what Off is now, as the coach step does.
     expect(screen.getByText("Off: answers from your Takes and Paths")).toBeInTheDocument();
     expect(screen.getByText("Not set up")).toBeInTheDocument();
+  });
+
+  it("finding 8: the summary lists a sound or theme as a choice only when it was pressed and is in effect", () => {
+    setup({
+      state: {
+        status: "step",
+        stepId: "ready",
+        context: {
+          skipped: [],
+          visited: ["welcome", "instrument", "sound-look", "ready"],
+          soundPicked: "beep",
+          // Pressed, then changed in Settings: Lavender is in effect, not a W2 choice.
+          themePicked: "aurora",
+        },
+      },
+      soundType: "beep",
+      themeId: "lavender",
+    });
+    expect(screen.getByText("Beep")).toBeInTheDocument();
+    expect(screen.queryByText("Beep, as it is now")).toBeNull();
+    expect(screen.getByText("Lavender, as it is now")).toBeInTheDocument();
+    expect(screen.queryByText("Aurora")).toBeNull();
+  });
+
+  it("finding 8: the first-run summary never calls the untouched Mono and Click a choice", () => {
+    setup({ ...ready, soundType: "click", themeId: "mono" });
+    expect(screen.getByText("Click, as it is now")).toBeInTheDocument();
+    expect(screen.getByText("Mono, as it is now")).toBeInTheDocument();
+    expect(screen.queryByText("Mono")).toBeNull();
   });
 
   it("inst1: the wizard's fallback is not shown as the player's instrument (Skip on W1)", () => {

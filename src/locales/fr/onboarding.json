@@ -22,7 +22,8 @@
       "subtitleTouch": "Touche une carte pour entendre le clic ou essayer le thème. Le thème habille Aujourd'hui, les Parcours et le manche.",
       "soundHeading": "Son du clic",
       "themeHeading": "Thème",
-      "moreThemes": "Plus de thèmes dans les Réglages"
+      "moreThemes": "Plus de thèmes dans les Réglages",
+      "current": "Actuellement utilisé : {{name}}. Touche une carte pour le changer."
     },
     "handsFree": {
       "title": "Les mains restent sur l'instrument",
@@ -210,6 +211,7 @@
       "coachTiming": "Désactivé : réponses tirées de tes prises et de tes parcours",
       "inputNone": "Non configurée",
       "instrumentNone": "Pas encore choisi",
+      "asNow": "{{name}}, tel que c'est actuellement",
       "alwaysOnTop": "Toujours au premier plan",
       "start": "Aller à Aujourd'hui",
       "tour": "Faites-moi visiter",

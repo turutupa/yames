@@ -22,7 +22,8 @@
       "subtitleTouch": "Tıkı duymak ya da temayı denemek için bir karta dokun. Tema Bugün'ü, Yolları ve sapı giydirir.",
       "soundHeading": "Klik sesi",
       "themeHeading": "Tema",
-      "moreThemes": "Ayarlar'da daha fazla tema"
+      "moreThemes": "Ayarlar'da daha fazla tema",
+      "current": "Şu an kullanımda: {{name}}. Değiştirmek için bir karta dokun."
     },
     "handsFree": {
       "title": "Eller çalgının üzerinde kalır",
@@ -210,6 +211,7 @@
       "coachTiming": "Kapalı: denemelerinden ve yollarından yanıtlar",
       "inputNone": "Ayarlanmadı",
       "instrumentNone": "Henüz seçilmedi",
+      "asNow": "{{name}}, şu anki haliyle",
       "alwaysOnTop": "Her zaman üstte",
       "start": "Bugün'e git",
       "tour": "Etrafı gezdir",

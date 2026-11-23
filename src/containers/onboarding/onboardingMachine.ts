@@ -53,6 +53,16 @@ export type OnboardingContext = {
   /** The answer to "What do you want most right now?", when there was one: W7 says why. */
   startGoal?: "basics" | "harmony" | "technique" | "speed";
   /**
+   * The click sound and the theme the player PRESSED on "Sound & look" in
+   * this run (finding 8). What was already in effect is not a choice: W2
+   * marks it as current and W7 words it as the app's current setting. Kept
+   * here, not in the step, so Back then Next keeps a press a press; a
+   * relaunch starts a fresh context, so nothing turns "current" into
+   * "chosen" on the way.
+   */
+  soundPicked?: string;
+  themePicked?: string;
+  /**
    * Opened again by the player ("Run setup again"), not by a first launch.
    * Esc on the welcome screen then closes the wizard, back where it was
    * opened from; on a first run it does nothing (acceptance P1-6).

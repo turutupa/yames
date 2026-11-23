@@ -22,7 +22,8 @@
       "subtitleTouch": "Tik op een kaart om de klik te horen of het thema te proberen. Het thema kleedt Vandaag, de leerpaden en de hals.",
       "soundHeading": "Klikgeluid",
       "themeHeading": "Thema",
-      "moreThemes": "Meer thema's in Instellingen"
+      "moreThemes": "Meer thema's in Instellingen",
+      "current": "Nu in gebruik: {{name}}. Tik op een kaart om te wisselen."
     },
     "handsFree": {
       "title": "Je handen blijven op het instrument",
@@ -210,6 +211,7 @@
       "coachTiming": "Uit: antwoorden vanuit takes en leerpaden",
       "inputNone": "Niet ingesteld",
       "instrumentNone": "Nog niet gekozen",
+      "asNow": "{{name}}, zoals het nu is",
       "alwaysOnTop": "Altijd op voorgrond",
       "start": "Naar Vandaag",
       "tour": "Laat me rondkijken",
