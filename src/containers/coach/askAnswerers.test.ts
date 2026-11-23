@@ -12,7 +12,7 @@ import type { PathDoc } from "../../paths/format";
 import { loadAllPacks } from "../../session/packs";
 import enFixtures from "../../coach/ask/searchData/fixtures/en.json";
 import jaFixtures from "../../coach/ask/searchData/fixtures/ja.json";
-import { answerByRules, typedRuleAnswerer, type TypedEngine } from "./askAnswerers";
+import { answerByRules, findSearch, searchRefuses, typedRuleAnswerer, type TypedEngine } from "./askAnswerers";
 import { __resetAskStoreForTests, getAskState, registerAskSender, type AskTurn } from "./askStore";
 import { __setAskToolsForTests } from "./askTools";
 import { answerTyped, setAskNextAnswerer } from "./askTyped";
@@ -101,6 +101,37 @@ describe("tuning never reaches search or help", () => {
     const cards = cardsOf(getAskState().turns);
     expect(cards).toHaveLength(1);
     expect(cards[0].shape === "help" ? cards[0].lines.map((l) => l.key) : null).toEqual(["help.tuning.none"]);
+  });
+});
+
+describe("a symptom question never gets a Path passage (leg e2fc; the end-to-end run's finding 1)", () => {
+  // ask-model 05: this sentence was answered with a passage of "Triads up the neck" in Sweep Picking.
+  const BUZZ = "my barre chord buzzes on the b and high e, f shape";
+  beforeEach(() => __setAskToolsForTests(fakeHost({ view: "today", paths: en }), toolCtx({ screen: "today", locale: "en" })));
+
+  it("search alone still finds a passage for it (so the guard below is what stops it)", () => {
+    expect(answerSearchFor(BUZZ, { language: "en", paths: en })).not.toBeNull();
+  });
+
+  it.each([BUZZ, "my notes sound dead on the g string", "there is a rattle when i play the open low e"])(
+    "'%s': no engine answers, no card is written, and the honest line comes next",
+    (text) => {
+      expect(searchRefuses(text, "en")).toBe(true);
+      expect(findSearch(text, "en")).toBeNull();
+      expect(engineFor(text, "en")).toBe("plain");
+      expect(cardsOf(getAskState().turns)).toEqual([]);
+      expect(asked).toEqual([text]);
+    },
+  );
+
+  it.each(["how do i play a barre chord", "how do i palm mute", "how do i play dead notes"])(
+    "'%s' (a how-to, the sound wanted) is not refused",
+    (text) => expect(searchRefuses(text, "en")).toBe(false),
+  );
+
+  it("outside English the guard does not read the words (its vocabulary is English)", () => {
+    expect(searchRefuses(BUZZ, "es")).toBe(false);
+    expect(searchRefuses(BUZZ, "en-GB")).toBe(true);
   });
 });
 
