@@ -37,8 +37,9 @@
       "gettingReady": "Het model maakt zich nog klaar. Vraag het zo nog eens."
     },
     "model": {
-      "plain": "Daar heb ik uit je takes of je leerpaden geen kant-en-klaar antwoord op.",
+      "plain": "Niets in je takes, je leerpaden of de help van de app beantwoordt dat.",
       "working": "Ik zoek meer…",
+      "waitBusy": "Een moment: ik rond eerst iets anders af.",
       "stop": "Stop",
       "reading": "Zo lees ik je vraag. Er gebeurt niets tot je drukt.",
       "pain": "Stop, rust uit en laat iemand ernaar kijken die er verstand van heeft."
@@ -240,7 +241,7 @@
           "even_other": "Gelijkmatig: {{value}}% in take {{take}}, {{count}} punten onder de lat van {{bar}}%.",
           "heard": "Gehoorde noten: {{value}}% in take {{take}}, {{count}} punt onder de lat van {{bar}}%.",
           "heard_other": "Gehoorde noten: {{value}}% in take {{take}}, {{count}} punten onder de lat van {{bar}}%.",
-          "extras": "Extra noten: {{value}} in take {{take}}, {{gap}} meer dan de lat toestaat ({{bar}} of minder in {{over}} maten).",
+          "extras": "Extra noten: {{value}} in take {{take}}, meer dan de lat toestaat ({{bar}} of minder in {{over}} maten).",
           "accents": "Accenten gemiddeld luider dan de andere noten: {{value}}% in take {{take}}, {{count}} punt onder de lat van {{bar}}%.",
           "accents_other": "Accenten gemiddeld luider dan de andere noten: {{value}}% in take {{take}}, {{count}} punten onder de lat van {{bar}}%.",
           "notes": "Juiste noten: {{value}}% in take {{take}}, {{count}} punt onder de lat van {{bar}}%.",

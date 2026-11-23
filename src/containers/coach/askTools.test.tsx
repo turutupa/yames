@@ -254,6 +254,18 @@ describe("a proposal", () => {
     act(() => fireEvent.click(screen.getByTestId("ask-proposal-go")));
     expect(host.changes()).toEqual([]);
     expect(screen.getByTestId("ask-refusal")).toHaveTextContent(t("coachTools.why.refused.proposal"));
+    expect(screen.getByTestId("ask-refusal")).toHaveTextContent(t("coachBlocks.source.app"));
+  });
+
+  it("Ask says \"nothing answered that\" in one sentence, with a model or without (e2e finding 16)", () => {
+    // `ask.model.plain` (a model on, nothing it could say) and the plain
+    // statement with no model to offer are the same words in every language.
+    const dir = join(process.cwd(), "src/locales");
+    for (const lang of readdirSync(dir)) {
+      const ask = JSON.parse(readFileSync(join(dir, lang, "ask.json"), "utf8")) as { ask: { model: { plain: string } } };
+      const help = JSON.parse(readFileSync(join(dir, lang, "help.json"), "utf8")) as { help: { ui: { reply: { phone: string } } } };
+      expect(ask.ask.model.plain, lang).toBe(help.help.ui.reply.phone);
+    }
   });
 
   it("names what stops, and says when it cannot be undone", () => {
@@ -715,6 +727,8 @@ describe("that one is yours", () => {
     act(() => void askYours(item));
     expect(host.calls).toEqual([]);
     expect(screen.getByTestId("ask-yours")).toHaveTextContent(t(entry.line));
+    // The app's own words, one label in Ask: the help answers' (e2e finding 16).
+    expect(screen.getByTestId("ask-yours")).toHaveTextContent(t("coachBlocks.source.app"));
     act(() => fireEvent.click(screen.getByTestId("ask-show-me")));
     // Only the view moved: nothing else was called that changes anything.
     expect(host.changes().every((c) => c.member === "setView" || c.member === "openSettingsSection" || c.member === "movePaths")).toBe(true);

@@ -37,8 +37,9 @@
       "gettingReady": "The model is still getting ready. Ask again in a moment."
     },
     "model": {
-      "plain": "I have no ready answer for that from your Takes or your Paths.",
+      "plain": "Nothing in your Takes, your Paths or the app's help answers that.",
       "working": "Looking for more…",
+      "waitBusy": "One moment: I am finishing something else first.",
       "stop": "Stop",
       "reading": "My reading of what you asked. Nothing happens until you press.",
       "pain": "Stop, rest, and see someone who can look at it."
@@ -240,7 +241,7 @@
           "even_other": "Even: {{value}}% in Take {{take}}, {{count}} points short of the pass mark of {{bar}}%.",
           "heard": "Notes heard: {{value}}% in Take {{take}}, {{count}} point short of the pass mark of {{bar}}%.",
           "heard_other": "Notes heard: {{value}}% in Take {{take}}, {{count}} points short of the pass mark of {{bar}}%.",
-          "extras": "Extra notes: {{value}} in Take {{take}}, {{gap}} more than the pass mark allows ({{bar}} or fewer in {{over}} bars).",
+          "extras": "Extra notes: {{value}} in Take {{take}}, more than the pass mark allows ({{bar}} or fewer in {{over}} bars).",
           "accents": "Accents louder than the other notes, on average: {{value}}% in Take {{take}}, {{count}} point short of the pass mark of {{bar}}%.",
           "accents_other": "Accents louder than the other notes, on average: {{value}}% in Take {{take}}, {{count}} points short of the pass mark of {{bar}}%.",
           "notes": "Right notes: {{value}}% in Take {{take}}, {{count}} point short of the pass mark of {{bar}}%.",

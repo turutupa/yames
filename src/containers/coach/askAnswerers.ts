@@ -9,7 +9,8 @@
  * 2. **cards** (English): c2b1b's `typedCardAnswerer`;
  * 3. **help** (English): an entry of the help set (`helpMatch.ts`);
  * 4. **search** (every language): the nearest passage of the player's Paths
- *    (`answerSearchFor`, c2ca), quoted byte for byte with its Step;
+ *    (`answerSearchFor`, c2ca), quoted byte for byte with its Step; never for
+ *    a symptom question in English (`searchRefuses`, leg e2fc);
  * 5. **advice** (dark, leg adv2): an authored general-advice entry
  *    (`advice/lookup.ts`), only while `adviceOffered()` and in a calibrated
  *    language; with the switch off it answers nothing and loads nothing.
@@ -23,7 +24,8 @@ import type { FactCard } from "../../coach/ask/cards";
 import { helpCard, helpKey, TUNING_KEY } from "../../coach/ask/help";
 import { asksAboutTuning, matchHelp } from "../../coach/ask/helpMatch";
 import { answerSearchFor, type SearchAnswer } from "../../coach/ask/search";
-import { adviceFor, type AdviceAnswer } from "../../coach/ask/advice/lookup";
+import { adviceFor, isSymptomQuestion, type AdviceAnswer } from "../../coach/ask/advice/lookup";
+import { normalizeQuestion } from "../../coach/ask/match";
 import { adviceCheck, advicePlan } from "../../coach/ask/advice/relevance";
 import { adviceOffered } from "../../coach/ask/advice/advice";
 import type { CoachContext } from "../../coach/context";
@@ -80,8 +82,20 @@ export function searchCard(found: SearchAnswer, paths: readonly PathDoc[]): Fact
   return { shape: "search", lines: [...intro, line("ask.card.path.quote", { text: found.hit.text })], source: found.source };
 }
 
+/**
+ * Leg e2fc (the end-to-end run's finding 1): a question that reports an unwanted sound (a buzz, a dead or
+ * choked note; the advice lookup's own `isSymptomQuestion`, read on the text as `adviceRoute` reads it) is
+ * never answered with a Path passage: the nearest passage shares "barre" or "chord" with it and says nothing
+ * about a buzz, and the buzz may be the instrument's. English only: the symptom words are English.
+ */
+export function searchRefuses(text: string, language: string): boolean {
+  return isEnglish(language) && isSymptomQuestion(normalizeQuestion(text).replace(/\?/g, "").trim());
+}
+
 /** What search finds for `text`, as Ask's card and the passage's words; null for nothing (writes nothing). */
 export function findSearch(text: string, language: string): { card: FactCard; passage: string } | null {
+  // Before anything is read: a symptom question gets no passage on any path (the chain's, the model turn's).
+  if (searchRefuses(text, language)) return null;
   const host = askToolHost();
   if (!host) return null;
   let paths: readonly PathDoc[];

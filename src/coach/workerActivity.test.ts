@@ -6,7 +6,8 @@
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { __resetWorkerActivityForTests, onWorkerFree, WORKER_HOLD_CEILING_MS, workerBusy, workerCall, workerHeld, workerJob } from "./workerActivity";
 
 const SRC = join(process.cwd(), "src");
 
@@ -136,5 +137,92 @@ describe("every call that starts work on the worker is marked (workerActivity)",
     expect(unmarked).toEqual([]);
     // tips, drill lines, the summary, two reports, a load, an unload
     expect(marked).toBeGreaterThanOrEqual(7);
+  });
+
+  it("leg advw: coachGenerate holds the worker on Rust's own call, before its timer is raced", () => {
+    const ipc = readFileSync(join(SRC, "ipc.ts"), "utf8");
+    expect(ipc).toMatch(/const call = workerCall\(kind, invoke<string>\("coach_generate"/);
+  });
+});
+
+describe("what holds the worker now (leg advw: a waiting Ask turn reads it)", () => {
+  const settle = async () => {
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+  };
+
+  it("a job holds it until it settles, a Rust call until Rust returns; the free listener runs when the last lets go", async () => {
+    __resetWorkerActivityForTests();
+    expect(workerHeld()).toBe(false);
+    let freed = 0;
+    const off = onWorkerFree(() => (freed += 1));
+    let tip: (s: string) => void = () => {};
+    void workerJob("tip", new Promise<string>((resolve) => (tip = resolve)));
+    expect(workerHeld()).toBe(true);
+    let rust: (s: string) => void = () => {};
+    void workerCall("report", new Promise<string>((resolve) => (rust = resolve)));
+    tip("a tip");
+    await settle();
+    expect(workerHeld()).toBe(true);
+    expect(freed).toBe(0);
+    rust("a report");
+    await settle();
+    expect(workerHeld()).toBe(false);
+    expect(freed).toBe(1);
+    off();
+    __resetWorkerActivityForTests();
+  });
+
+  it("a rejection lets go too, and is passed through unchanged", async () => {
+    __resetWorkerActivityForTests();
+    const call = workerCall("summary", Promise.reject(new Error("boom")));
+    expect(workerHeld()).toBe(true);
+    await expect(call).rejects.toThrow("boom");
+    await settle();
+    expect(workerHeld()).toBe(false);
+  });
+
+  it("a test double that returns nothing is passed through and holds nothing", () => {
+    __resetWorkerActivityForTests();
+    expect(workerCall("report", undefined as unknown as Promise<string>)).toBeUndefined();
+    expect(workerHeld()).toBe(false);
+  });
+
+  it("review advw finding 1: a hold that never lets go (a wedged decode) stops counting at the ceiling; the record counts again after the window", async () => {
+    vi.useFakeTimers();
+    try {
+      __resetWorkerActivityForTests();
+      let freed = 0;
+      const off = onWorkerFree(() => (freed += 1));
+      // A report whose Rust call never returns; the frontend's own race settled at its 8 s.
+      void workerCall("report", new Promise<string>(() => {}));
+      await workerJob("report", Promise.reject(new Error("coach_generate_timeout"))).catch(() => null);
+      expect(workerHeld()).toBe(true);
+      await vi.advanceTimersByTimeAsync(WORKER_HOLD_CEILING_MS - 1);
+      expect(workerHeld()).toBe(true);
+      expect(workerBusy()).toBe(true);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(workerHeld()).toBe(false);
+      expect(freed).toBe(1);
+      // The hold is gone; the busy window from the frontend's settle ran out long ago.
+      expect(workerBusy()).toBe(false);
+      off();
+    } finally {
+      vi.useRealTimers();
+      __resetWorkerActivityForTests();
+    }
+  });
+
+  it("the other side: a hold that lets go before the ceiling leaves no timer behind", async () => {
+    vi.useFakeTimers();
+    try {
+      __resetWorkerActivityForTests();
+      await workerCall("report", Promise.resolve("a report"));
+      await vi.advanceTimersByTimeAsync(0);
+      expect(workerHeld()).toBe(false);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      vi.useRealTimers();
+      __resetWorkerActivityForTests();
+    }
   });
 });

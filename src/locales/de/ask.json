@@ -37,8 +37,9 @@
       "gettingReady": "Das Modell wird noch vorbereitet. Frag gleich noch einmal."
     },
     "model": {
-      "plain": "Dazu habe ich aus deinen Takes und Pfaden keine fertige Antwort.",
+      "plain": "Nichts in deinen Takes, deinen Pfaden oder der Hilfe der App beantwortet das.",
       "working": "Ich suche nach mehr…",
+      "waitBusy": "Einen Moment: Ich schließe zuerst etwas anderes ab.",
       "stop": "Stopp",
       "reading": "So habe ich deine Frage verstanden. Es passiert nichts, bis du drückst.",
       "pain": "Hör auf, ruh dich aus und lass es von jemandem ansehen, der sich damit auskennt."
@@ -240,7 +241,7 @@
           "even_other": "Gleichmäßig: {{value}} % in Take {{take}}, {{count}} Punkte unter der Messlatte von {{bar}} %.",
           "heard": "Gehörte Töne: {{value}} % in Take {{take}}, {{count}} Punkt unter der Messlatte von {{bar}} %.",
           "heard_other": "Gehörte Töne: {{value}} % in Take {{take}}, {{count}} Punkte unter der Messlatte von {{bar}} %.",
-          "extras": "Zusätzliche Töne: {{value}} in Take {{take}}, {{gap}} mehr, als die Messlatte erlaubt ({{bar}} oder weniger in {{over}} Takten).",
+          "extras": "Zusätzliche Töne: {{value}} in Take {{take}}, mehr, als die Messlatte erlaubt ({{bar}} oder weniger in {{over}} Takten).",
           "accents": "Akzente im Durchschnitt lauter als die anderen Töne: {{value}} % in Take {{take}}, {{count}} Punkt unter der Messlatte von {{bar}} %.",
           "accents_other": "Akzente im Durchschnitt lauter als die anderen Töne: {{value}} % in Take {{take}}, {{count}} Punkte unter der Messlatte von {{bar}} %.",
           "notes": "Richtige Töne: {{value}} % in Take {{take}}, {{count}} Punkt unter der Messlatte von {{bar}} %.",

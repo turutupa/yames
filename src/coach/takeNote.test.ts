@@ -278,6 +278,16 @@ describe("takeNote: one fixture Take per finding kind", () => {
     expect(n.direction).toBeNull();
   });
 
+  it("FallsApart is not said when the strip shows a slip before that round (e2e finding 4)", () => {
+    // practice-day 11: bar 3 crossed in round 1 beside "It held until round 2 of 3".
+    const n = note({ failOn: "timingEvenness", slipped: [2, 5, 6, 8], findings: [finding("fallsApart", [5, 9])] });
+    expect(n.place?.shape).not.toBe("fromRound");
+    expect(n.placeLine?.key).not.toBe("session.note.place.slipped.fromRound");
+    // What it names instead is on the strip.
+    const crossed = new Set(n.strip!.cells.filter((c) => c.state === "missed").map((c) => c.patternBar));
+    for (const pb of n.place!.patternBars) expect(crossed.has(pb)).toBe(true);
+  });
+
   it("Extras: the deciding check is the extras, then where", () => {
     const n = note({ failOn: "extraNotes", extras: 5, slipped: [1, 5], findings: [finding("extras", [1, 1], { extras: 5 })] });
     expect(n.deciding?.metric).toBe("extraNotes");

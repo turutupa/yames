@@ -27,6 +27,8 @@
       "even": "düzgünlük",
       "heard": "duyulan nota",
       "extras": "fazla nota",
+      "extrasCount": "fazla nota",
+      "extrasCount_other": "fazla nota",
       "accents": "diğer notalardan daha yüksek aksan",
       "notes": "doğru nota"
     },
@@ -348,7 +350,7 @@
       "fairThanksYes": "Teşekkürler: adil olarak saklandı. Değiştirmek için Hayır'a dokun.",
       "fairThanksNo": "Teşekkürler: adil değil olarak saklandı. Değiştirmek için Evet'e dokun.",
       "barChip": "Çıta %{{bar}}",
-      "barChipCount": "Çıta: en fazla {{bar}}",
+      "barChipCount": "Çıta: dört ölçüde en fazla {{bar}}",
       "barMissed": "Çıta geçilmedi",
       "decidedPass": "Geçti",
       "lastTime": "geçen sefer",
@@ -375,7 +377,8 @@
     },
     "coach": {
       "passed": "Her nota yerinde, {{bpm}} BPM'de art arda {{bars}} ölçü boyunca düzgün.",
-      "passedExtras": "Art arda {{bars}} ölçü boyunca düzgün, yol boyunca {{extras}} fazla nota.",
+      "passedExtras": "Art arda {{bars}} ölçü boyunca düzgün, yol boyunca {{count}} fazla nota.",
+      "passedExtras_other": "Art arda {{bars}} ölçü boyunca düzgün, yol boyunca {{count}} fazla nota.",
       "heardNothing": "Hiçbir şey duymadım.",
       "heardLittle": "{{expected}} notadan {{heard}} tanesini duydum.",
       "tooShort": "Bu {{bars}} ölçüydü, değerlendirmek için çok kısa. Denemenin tamamı gerekiyor.",

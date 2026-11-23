@@ -148,7 +148,7 @@ const startToday = defineConfirmTool<StartToday>({
     const step = plan.steps[at ?? 0];
     const resolved = { at, stepId: step.id, parts: plan.steps.length };
     return at === null
-      ? { ok: true, line: line("coachTools.propose.startToday", { minutes: plan.minutes, parts: plan.steps.length, title: step.title }), resolved }
+      ? { ok: true, line: line("coachTools.propose.startToday", { minutes: plan.minutes, parts: plan.steps.length, count: plan.steps.length, title: step.title }), resolved }
       : { ok: true, line: line("coachTools.propose.startTodayAt", { minutes: plan.minutes, part: at + 1, title: step.title }), resolved };
   },
   commit({ at, stepId, parts }, host) {

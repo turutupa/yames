@@ -57,4 +57,58 @@ describe("i18n loader", () => {
     expect(langs[0].code).toBe("en");
     for (const { code, name } of langs) expect(name, code).not.toBe(code);
   });
+
+  it("keeps <html lang> on the app's language (e2e finding 14)", async () => {
+    expect(document.documentElement.lang).toBe(i18n.language);
+    try {
+      await i18n.changeLanguage("ja");
+      expect(document.documentElement.lang).toBe("ja");
+      await i18n.changeLanguage("pt-BR");
+      expect(document.documentElement.lang).toBe("pt-BR");
+    } finally {
+      await i18n.changeLanguage("en");
+    }
+    expect(document.documentElement.lang).toBe("en");
+  });
+
+  it("promises nothing a model does not do in this build (e2e finding 9)", () => {
+    const t = i18n.getFixedT("en");
+    const said = [
+      "coachDownload.stdDesc",
+      "coachDownload.studioDesc",
+      "settings.coach.brainHint",
+      "settings.coach.brainOffHint",
+      "settings.coach.brainStudioHint",
+      "onboarding.coach.studio.desc",
+      "onboarding.coach.question",
+    ].map((k) => [k, t(k)] as const);
+    for (const [key, text] of said) {
+      expect(text, key).not.toBe(key);
+      // Ask answers from the app's own rules, a model decides no timing, plans
+      // nothing, and writes no Session note (help.coach.modelSelector).
+      expect(text, key).not.toMatch(/Q&A|timing decisions|polyrhythm|practice plans|richer feedback|writes the coach's tips|AI coaching/i);
+    }
+    expect(t("onboarding.coach.question")).toMatch(/some of the coach's notes/);
+  });
+
+  it("says one part, and two parts, in the proposals that count them (e2e finding 13)", () => {
+    const t = i18n.getFixedT("en");
+    expect(t("coachTools.propose.startToday", { minutes: 5, parts: 1, count: 1, title: "A" })).toBe("Start today's 5 minutes: 1 part, first A");
+    expect(t("coachTools.propose.startToday", { minutes: 15, parts: 3, count: 3, title: "A" })).toBe("Start today's 15 minutes: 3 parts, first A");
+    expect(t("coachTools.propose.setMinutes", { from: 10, to: 5, parts: 1, count: 1 })).toBe("Today: 10 → 5 minutes, 1 part");
+    expect(t("coachTools.propose.setFocus", { from: "a", to: "b", parts: 1, count: 1 })).toBe("Today from b instead of a, 1 part");
+    // Every language that has plural forms has the ones it needs, for each of the three.
+    for (const { code } of getLanguages()) {
+      const forms = new Intl.PluralRules(code).resolvedOptions().pluralCategories;
+      if (forms.length < 2) continue;
+      for (const key of ["startToday", "setMinutes", "setFocus"]) {
+        // "many" is a form of its own only where small numbers use it (ru, pl);
+        // elsewhere (fr, es, it, pt: a million) it falls back to the base key.
+        const needed = forms.filter((f) => f === "one" || f === "other" || f === "few" || (f === "many" && forms.includes("few")));
+        for (const form of needed) {
+          expect(i18n.exists(`coachTools.propose.${key}_${form}`, { lng: code, fallbackLng: [] }), `${code} ${key}_${form}`).toBe(true);
+        }
+      }
+    }
+  });
 });

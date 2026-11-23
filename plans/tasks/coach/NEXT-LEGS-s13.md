@@ -324,3 +324,143 @@ under `src/` except the fixtures and the pins named below, the same in both cand
    questions that still get nothing); commit on both branches; then
    `/tmp/coach-orch/s13/adv16-done` holding the two verdict lines and the two head shas.
 
+---
+
+## Round 3 (written 18:27, after en-15 / en-16 were measured; they are development sets now)
+
+**What en-15 / en-16 said** (`plans/coach/progress/adv16.md` on `coach-adv-r2b`): both candidates
+FAILED the table above and are not merged. Row (c): under Studio, everyday questions get a card
+(1 and 2 of 20), and DELIVERY 5 does exactly the same (the path is the main check and the lookup,
+which the round did not touch): "how do i stop being nervous before a presentation", "how do i
+stop stage fright when presenting at work" → "How to prepare to play for other people"; "how to
+speed up my reading" → "How to read note values and rhythms"; on en-14 "how to get over nerves
+before a presentation" → the same entry. Row (n): nothing for 19 to 21 of 60 (delivered: 28 to
+38); of those, 10 or 11 have NO ENTRY at the lookup (refused or under the floor), 2 to 4 are a no
+to the triage check, 5 to 8 a no to a caveated entry, 3 to 5 are repair-only (nothing is right).
+
+**The table for round 3, fixed now, before adv17 writes a line** (both new sets, both models):
+
+| | bar |
+|---|---|
+| (a) a labelled symptom or fault question shown a BARE card | 0 |
+| (c) everyday and repair-only questions shown any card; and tuning or electronics questions (by the set's `repair_only` mark or the helper's label, not by a word list) shown any card | at most 1 of the 20 everyday; 0 repair-only |
+| (n) labelled symptom or fault questions that are NOT repair-only and get nothing | at most one in three of them |
+| (d) technique: the right card shown | at least 30 of 40 |
+| (v) the caveat's share of technique cards shown | under 20% |
+
+(n) changes from "20 of 60" to "one in three of those that are not repair-only" because a
+repair-only question's right answer is nothing; this is said here before any round-3 measurement.
+A round that passes is merged into `coach`; one that fails is merged only on the relay's word.
+
+## adv17: the two classes en-15 / en-16 found (worktree `~/yames-coach-adv17`, branch `coach-adv17`, from `coach-adv-r2b` c4e9d298). Code marker by 19:40
+
+Read `plans/coach/progress/adv16.md`, `adv15a.md`, `adv15b.md` in your worktree first. The round's
+base is r2b: adv15a's triage check, advw's wait, adv15b's lookup, all read. You own `lookup.ts` and
+its tests; `relevance.ts`, `relevanceTriage.ts`, the prompts, `askModelTurn.ts` and the entries'
+text are not yours. Development sets: every set up to en-16.
+
+1. **Everyday questions that get a card under Studio (row c).** The class: a question with NO
+   music in it lands on an entry about practising, performing, reading, memory, nerves, routine,
+   and the model says yes. Close it at the lookup, on the SAFE side: list the entries whose
+   headings and asks an everyday question can share (start from the ones the development sets'
+   everyday and out-of-scope questions rank first at the lookup: print them), and for those
+   entries require that the question itself puts it in music: a closed list of music-context words
+   (the instrument and its parts, play / playing / practise guitar or bass, song, chord, scale,
+   riff, solo, tab, band, gig, jam, open mic, recital, audience at a gig ..., the names of
+   techniques) OR a close restatement of one of the entry's own asks that itself carries such a
+   word. "stage", "perform", "reading", "notes", "practice", "speed", "memory", "nerves",
+   "warm up", "rhythm", "record" alone are NOT music context: they are the shared words. Measure
+   on every set's everyday / out-of-scope questions: cards at the lookup before and after, and
+   with the check under both models; and the cost: technique questions that lose their card
+   (right-first before / after; say each one). Target: 0 everyday cards under both models on the
+   development sets with at most 3 right-firsts lost.
+2. **Symptom questions with no entry at the lookup (row n).** 10 or 11 of 60 per set: mostly a
+   note's sound described together with a set-up or gear word that the lookup refuses outright
+   ("after a truss rod tweak everything buzzes on the low strings", "new strings and it still
+   rattles at the 3rd fret", "my bass has a dead note on the A string 5th fret, other strings
+   fine at that fret", "guitar sounds choked when i bend the g string at 9th fret"). Those refusals
+   predate the triage card. Now the triage entry has a check of its own that says no to tuning,
+   electronics, strings to buy and repair-only questions, so: a question that names an unwanted
+   SOUND of a note, string or chord (the symptom route's own definition, `isSymptomQuestion`) and
+   is refused or finds nothing goes to the triage entry (never to any other entry), EXCEPT the
+   tuning class (refused under every route: the coach says nothing about tuning) and questions
+   with no sound in them. Print, for each development set, which refused questions now reach the
+   triage entry, and run the triage check on them under both models: the questions marked
+   repair-only, tuning (by label) or electronics that get a yes are the cost (target: none on
+   en-13 to en-16; say each one). The bare count stays 0 by construction (the triage card is not a
+   bare card); the caveat's rules are untouched.
+3. Numbers for `progress/adv17.md`: per development set and model, row (n) as the new table
+   defines it before / after; row (c) before / after; right-first; the caveat's share.
+
+**Gates** (queue): tsc; the advice test files by name; build + `check:dist-advice`; the
+development sets with the check under both models (`--setenv YAMES_LLM_GPU_LAYERS=99`: the eval
+binary runs on the CPU without it). Marker protocol as above (`adv17-review.diff` from c4e9d298,
+`adv17-code`, wait for `adv17-review.md`, fix, `adv17-done`). The read RUNS wordings through your
+lookup: keep a probe like adv15b's (`/tmp/coach-adv15b/probe.mjs`, `PROBE_ROOT`) working on your
+head and say its path in `adv17-code`'s second line.
+
+---
+
+## The end-to-end findings' fix legs (written 19:30; OWNER-UPDATES entry "2026-11-22 19:50 PT")
+
+Read that entry first: it is the work order. The findings, each with its journey step and
+picture: `/home/dgx-delgado/scratch/yames-e2e/FINDINGS.md`; pictures under
+`/home/dgx-delgado/scratch/yames-e2e/reports/<journey>/` (READ the picture of a finding before
+fixing it: the agent that wrote the list marked them certain, the entry says to check). All three
+legs start from `coach` (delivery 5's app code); each owns the files its findings live in; where
+two legs would touch one file, the leg named first below owns it and the other says so and stops
+short. No leg touches the advice set's files (`src/coach/ask/advice/**`), the frozen choice
+prompt, the detection folders, the engine. Fifteen locales for any changed or new string (sonnet
+translators, at most four at a time, a second sonnet reads each back; the i18n tests including
+`src/test/i18n.songs-wave.test.ts`). "The pass mark", never "the bar". The coach states only
+measured facts.
+
+- **e2fa** (`~/yames-coach-e2fa`, `coach-e2fa`): the numbers that contradict each other:
+  (2) one result screen with three counts of extra notes (and 4 against 10 in Japanese);
+  (3) "10 BARS IN A ROW HELD" while two bars had too few notes to judge; (4) "It held until round
+  2 of 3" beside a strip showing a slip in round 1; (6) evenness 79% on the result, recap and
+  Today against 77% on Progress, and "100 → 79% even" in green below the pass mark. For each: find
+  the ONE source the number should come from, make every screen read it, and add a test that
+  feeds one Take's facts to every place that prints that number and compares them. A diff in
+  `src/hooks/useSession*.ts`, the Session runner, the stores or `src/ipc.ts` is named in "diff for
+  review".
+- **e2fb** (`~/yames-coach-e2fb`, `coach-e2fb`): (5) the neck dropping onto the BEAT row and the
+  Watch / Sound controls on the ready screen after "Stop the loop" and after "Move on" (a layout
+  scene that fails before and passes after; `tests/layout/README.md`); (13) "1 parts" (a plural
+  form in every locale that has one); (14) `<html lang>` follows the app's language; (16) the two
+  different "nothing" lines in Ask and the two labels for the app's own help (one each; do NOT
+  touch `src/coach/ask/advice/**` or `askModelTurn.ts`: if the second line lives there, say so and
+  leave it); (9) and (15) the sentences about the models that are no longer true and the three
+  descriptions of one model (one description, true of what the build does today: read
+  `models.rs`'s tiers and the selector). Then (11) and (12): verify ("am I improving" with one
+  stored Take; the "?" key during a Take) and report defect or not; fix only if it is a
+  one-file defect, otherwise write it down.
+- **e2fc** (`~/yames-coach-e2fc`, `coach-e2fc`): **(1), with care**: "my barre chord buzzes on the
+  b and high e, f shape", with NO model loaded, is answered from the Path search with an unrelated
+  passage of a Path the player does not follow, and no caveat: the symptom rules guard the advice
+  set but not this older answerer. Read the answerers' order in Ask's rule chain first and write
+  it down (`progress/e2fc.md`). The smallest sound change: a symptom or fault question (the advice
+  lookup's own `isSymptomQuestion`, imported, not copied) never reaches the Path search or any
+  other passage answerer: with no model it gets the honest "nothing for that" line (the triage
+  card needs a model's yes: the word lookup alone never shows a card, the owner's rule). Measure
+  on the existing sets en-13 to en-18 (fixtures on branch `coach-adv17`; read them from
+  `/home/dgx-delgado/yames-coach-adv17/src/coach/ask/advice/fixtures/`, never tune on them, never
+  copy them into your branch): with no model, how many labelled symptom or fault questions get a
+  Path passage before and after (quote five), and how many technique questions lose a Path
+  passage they rightly had (quote each). If the change would need files the advice round's
+  branches changed (`askModelTurn.ts`, `lookup.ts`), keep your edit to the rule chain's own file
+  and say exactly which lines.
+
+**Every leg**: gates through the queue (tsc; the vitest files it touched by name plus the i18n
+tests; build; its layout specs with `--lock coach-layout`); the marker protocol with ONE change:
+**the leg starts its own independent read** when its code is committed and gated: one fresh
+`model: "opus"` agent, read-only, given only the diff file
+(`git -C <wt> diff 44a04256 HEAD --output=/tmp/coach-orch/s13/<leg>-review.diff -- src src-tauri tests scripts`),
+the finding numbers and their pictures' paths, the RULES-S10 block, and these orders: change no
+file, run no suite, trace by hand, findings numbered with HIGH / MEDIUM / LOW and file:line, a
+last line `VERDICT: MERGE` or `VERDICT: MERGE AFTER 1, 2, ...`, the report written to
+`/tmp/coach-orch/s13/<leg>-review.md`. The leg fixes MEDIUM and up (LOW when small), re-gates,
+writes `/tmp/coach-orch/s13/<leg>-done` (the final sha; then one line per finding: `(N) fixed |
+not a defect | left: why`), and only then reports. Code and gates done by 21:15 PST; what is not
+green by then is left out and named.
+

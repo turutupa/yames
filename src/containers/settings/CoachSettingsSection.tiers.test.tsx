@@ -81,6 +81,17 @@ describe("Settings → Coach, each model on disk on its own (ms2)", () => {
     expect(screen.getAllByRole("button", { name: /^Remove (Standard|Studio)/ })).toHaveLength(2);
   });
 
+  it("one description of the model on disk, and the cues point at the voices, not at the model (e2e finding 15)", () => {
+    renderSection("standard", { ...status(["standard"]), voiceReady: false });
+    expect(screen.getByTestId("coach-tier-list").textContent).toContain("Standard · Qwen3 4B · 2.5 GB");
+    // No second line in other units ("Standard coach installed (2.33 GB)").
+    expect(screen.queryByTestId("coach-installed-line")).toBeNull();
+    expect(document.body.textContent).not.toMatch(/coach installed/i);
+    // Standard is there: "choose Standard or Studio above" would be untrue.
+    expect(document.body.textContent).not.toContain("choose Standard or Studio above");
+    expect(document.body.textContent).toContain("download the voices above");
+  });
+
   it("removing the model not chosen removes only it, and the choice stays", async () => {
     setInvokeResponse("get_model_status", () => status(["standard"]));
     const { setCoachBrainTier, setModelStatus } = renderSection("standard", status(["standard", "full"]));

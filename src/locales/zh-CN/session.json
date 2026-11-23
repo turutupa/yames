@@ -27,6 +27,8 @@
       "even": "均匀度",
       "heard": "听到的音",
       "extras": "多余的音",
+      "extrasCount": "个多余的音",
+      "extrasCount_other": "个多余的音",
       "accents": "重音平均比其他音更响的幅度",
       "notes": "正确的音"
     },
@@ -347,7 +349,7 @@
       "fairThanksYes": "谢谢：已记为公平。点“否”可以更改。",
       "fairThanksNo": "谢谢：已记为不公平。点“是”可以更改。",
       "barChip": "及格线 {{bar}}%",
-      "barChipCount": "及格线：不超过 {{bar}}",
+      "barChipCount": "及格线：每四小节不超过 {{bar}} 个",
       "barMissed": "未过及格线",
       "decidedPass": "通过",
       "lastTime": "上次",
@@ -374,7 +376,8 @@
     },
     "coach": {
       "passed": "每个音都到位了，{{bpm}} BPM 下连续 {{bars}} 小节都很均匀。",
-      "passedExtras": "连续 {{bars}} 小节都很均匀，途中多了 {{extras}} 个音。",
+      "passedExtras": "连续 {{bars}} 小节都很均匀，途中多了 {{count}} 个音。",
+      "passedExtras_other": "连续 {{bars}} 小节都很均匀，途中多了 {{count}} 个音。",
       "heardNothing": "我什么都没听到。",
       "heardLittle": "我听到 {{expected}} 个音中的 {{heard}} 个。",
       "tooShort": "只有 {{bars}} 小节，太短，没法判断。需要弹完整一遍。",

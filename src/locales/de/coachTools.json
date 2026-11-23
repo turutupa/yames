@@ -50,6 +50,8 @@
       "openSettings": "Einstellungen öffnen · {{section}}?",
       "returnTo": "Zurück zu {{screen}}?",
       "startToday": "Die heutigen {{minutes}} Minuten starten: {{parts}} Teile, zuerst {{title}}",
+      "startToday_one": "Die heutigen {{minutes}} Minuten starten: {{parts}} Teil, zuerst {{title}}",
+      "startToday_other": "Die heutigen {{minutes}} Minuten starten: {{parts}} Teile, zuerst {{title}}",
       "startTodayAt": "Heutige Session bei Teil {{part}} starten: {{title}}",
       "playExercise": "{{title}} spielen ({{path}} · Schritt {{step}}) mit {{bpm}} BPM",
       "playExerciseNotAt": "{{title}} spielen ({{path}} · Schritt {{step}}). Es startet bei {{bpm}} BPM, nicht bei {{asked}}: Mit Schneller geht es Stufe für Stufe hoch.",
@@ -64,7 +66,11 @@
       "swapPart": "Teil {{part}}: {{from}} → {{to}}",
       "restorePart": "Teil {{part}} zurück auf {{title}} setzen",
       "setMinutes": "Heute: {{from}} → {{to}} Minuten, {{parts}} Teile",
+      "setMinutes_one": "Heute: {{from}} → {{to}} Minuten, {{parts}} Teil",
+      "setMinutes_other": "Heute: {{from}} → {{to}} Minuten, {{parts}} Teile",
       "setFocus": "Heute aus {{to}} statt aus {{from}}, {{parts}} Teile",
+      "setFocus_one": "Heute aus {{to}} statt aus {{from}}, {{parts}} Teil",
+      "setFocus_other": "Heute aus {{to}} statt aus {{from}}, {{parts}} Teile",
       "followPath": "{{path}} folgen",
       "followPathLevel": "{{path}} ab {{level}} folgen",
       "loadJam": "{{jam}} laden",
@@ -265,8 +271,7 @@
       "showProgress": "Unter Fortschritt zeigen"
     },
     "source": {
-      "did": "Von der App erledigt",
-      "app": "Die App"
+      "did": "Von der App erledigt"
     },
     "ui": {
       "notNow": "Jetzt nicht",

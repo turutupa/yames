@@ -265,8 +265,7 @@
       "showProgress": "在进度里带我看"
     },
     "source": {
-      "did": "由应用完成",
-      "app": "应用"
+      "did": "由应用完成"
     },
     "ui": {
       "notNow": "先不了",

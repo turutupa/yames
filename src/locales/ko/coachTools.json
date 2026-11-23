@@ -265,8 +265,7 @@
       "showProgress": "진도에서 보여 줘요"
     },
     "source": {
-      "did": "앱이 실행함",
-      "app": "앱"
+      "did": "앱이 실행함"
     },
     "ui": {
       "notNow": "나중에",

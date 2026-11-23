@@ -37,8 +37,9 @@
       "gettingReady": "Model wciąż się przygotowuje. Zapytaj ponownie za chwilę."
     },
     "model": {
-      "plain": "Nie mam na to gotowej odpowiedzi z twoich podejść ani ścieżek.",
+      "plain": "Nic w twoich podejściach, ścieżkach ani pomocy aplikacji na to nie odpowiada.",
       "working": "Szukam więcej…",
+      "waitBusy": "Chwila: najpierw kończę coś innego.",
       "stop": "Zatrzymaj",
       "reading": "Tak rozumiem twoje pytanie. Nic się nie stanie, dopóki nie naciśniesz.",
       "pain": "Przestań grać, odpocznij i pokaż to komuś, kto się na tym zna."
@@ -266,7 +267,7 @@
           "heard_few": "Usłyszane nuty: {{value}}% w podejściu {{take}}, {{count}} punkty poniżej poprzeczki {{bar}}%.",
           "heard_many": "Usłyszane nuty: {{value}}% w podejściu {{take}}, {{count}} punktów poniżej poprzeczki {{bar}}%.",
           "heard_other": "Usłyszane nuty: {{value}}% w podejściu {{take}}, {{count}} punktu poniżej poprzeczki {{bar}}%.",
-          "extras": "Dodatkowe nuty: {{value}} w podejściu {{take}}, o {{gap}} więcej, niż dopuszcza poprzeczka ({{bar}} lub mniej w {{over}} taktach).",
+          "extras": "Dodatkowe nuty: {{value}} w podejściu {{take}}, więcej, niż dopuszcza poprzeczka ({{bar}} lub mniej w {{over}} taktach).",
           "accents": "Akcenty średnio głośniej niż pozostałe nuty: {{value}}% w podejściu {{take}}, {{count}} punkt poniżej poprzeczki {{bar}}%.",
           "accents_few": "Akcenty średnio głośniej niż pozostałe nuty: {{value}}% w podejściu {{take}}, {{count}} punkty poniżej poprzeczki {{bar}}%.",
           "accents_many": "Akcenty średnio głośniej niż pozostałe nuty: {{value}}% w podejściu {{take}}, {{count}} punktów poniżej poprzeczki {{bar}}%.",

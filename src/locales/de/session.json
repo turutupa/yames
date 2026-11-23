@@ -27,6 +27,8 @@
       "even": "gleichmäßig",
       "heard": "der Töne gehört",
       "extras": "zusätzliche Töne",
+      "extrasCount": "zusätzlicher Ton",
+      "extrasCount_other": "zusätzliche Töne",
       "accents": "lauter bei den Akzenten",
       "notes": "richtige Töne"
     },
@@ -349,7 +351,7 @@
       "fairThanksYes": "Danke: als fair gespeichert. Tippe auf Nein, um es zu ändern.",
       "fairThanksNo": "Danke: als nicht fair gespeichert. Tippe auf Ja, um es zu ändern.",
       "barChip": "Latte {{bar}} %",
-      "barChipCount": "Latte: höchstens {{bar}}",
+      "barChipCount": "Latte: höchstens {{bar}} in vier Takten",
       "barMissed": "Latte nicht erreicht",
       "decidedPass": "Bestanden",
       "lastTime": "letztes Mal",
@@ -376,7 +378,8 @@
     },
     "coach": {
       "passed": "Jeder Ton saß, gleichmäßig über {{bars}} Takte am Stück bei {{bpm}} BPM.",
-      "passedExtras": "Gleichmäßig über {{bars}} Takte am Stück, mit {{extras}} Extratönen unterwegs.",
+      "passedExtras": "Gleichmäßig über {{bars}} Takte am Stück, mit {{count}} Extraton unterwegs.",
+      "passedExtras_other": "Gleichmäßig über {{bars}} Takte am Stück, mit {{count}} Extratönen unterwegs.",
       "heardNothing": "Ich habe nichts gehört.",
       "heardLittle": "Ich habe {{heard}} von {{expected}} Tönen gehört.",
       "tooShort": "Das waren {{bars}} Takte, zu kurz für eine Bewertung. Es braucht den ganzen Take.",
