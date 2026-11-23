@@ -28,6 +28,54 @@ decision) and 20:25 (M2 is a PASS).
 | askrest | `~/yames-coach-askrest` / `coach-askrest` | findings 10, 11, 12 |
 | edges | `~/yames-coach-edges` / `coach-edges` | findings 17, 18: the plain rough edges, the checklist |
 
+## State (21:55): seven legs merged (head efd9c9ac); e2fd in a second fix round
+
+- efd9c9ac = songlisten (21; second read on its fix: MERGE); 9aa1f467 = askrest (10, 11, 23).
+- **e2fd is NOT merged**: its second read (`/tmp/coach-orch/s14/e2fd-review2.md`) said MERGE AFTER
+  1 (the right-notes fact still mixes the window's percentage with whole-Take counts) and named a
+  MEDIUM 2 the orchestrator ruled into the fix (the ready line, the recap's number and Ask's
+  pass-mark and changed cards print the window's number unnamed; card BODY text is not frozen, the
+  `short` lines and the prefix are). A fix agent works on `~/yames-coach-e2fd` (jobs
+  `coach-e2fd2-*`), with a third read (`e2fd-review3.md`); marker `/tmp/coach-orch/s14/e2fd2-done`,
+  due 23:15. Then: dry-run, merge, gates (`gates.sh`; the layout specs session result-number
+  session-contrast coach-session ask-cards ask), tell the relay the head.
+- Running: `coach-s14-g1-layout` (the full DGX layout suite on efd9c9ac;
+  `/tmp/coach-orch/s14-g1-layout.log`). RTX shards 1-3 of 5c4c8ae8 PASS (404, 403, 405), 4 running.
+- The relay was asked (21:50) whether the installer waits for its journeys' verdict on 19; without
+  an answer: build when the RTX gates pass, and say in STATUS the journeys' verdict is pending.
+
+## State (21:35): all eight legs have reported; six are merged; two wait for a re-read
+
+`coach` first-parent, newest first (each a revertable `--no-ff` merge, `git revert -m 1 <sha>`):
+askrest (findings 10, 11, 23; 12 verified) · 95ad5208 edges (17, 18) · 8a030ce7 tr22 (22: it WAS a
+defect: a Session saved a Tool run; `usePracticeHistory.endSessionNow` no longer saves a quiet
+session) · 80f89ca7 e2fe (9, 15) · ab1b1cb7 wizlook (8) · **813b061d nostreak (7): the streak's one
+revert** · 1e2cde2e e2e-journeys.
+
+- Gates on 95ad5208 (DGX, `coach-s14-g1-node`): tsc, vitest **54,392 passed, 0 failed**, build.
+- **Waiting for a short independent re-read, then merge** (both merge clean, no Rust):
+  - `coach-e2fd` f10199b3 (19, 4, 20): `/tmp/coach-orch/s14/e2fd-review2.md` (reads the fixes made
+    after its first read; the leg that this corrects introduced 19, so it gets a second read).
+  - `coach-songlisten` 716561aa (21): `/tmp/coach-orch/s14/songlisten-review2.md` (the first read's
+    MEDIUM, a Session started from Songs running with the microphone on, was fixed but not re-read).
+- **So the first and the second delivery become ONE build tonight**: everything of the owner's
+  item 3 and of the relay's 20:45 entry was done before the build the first delivery was held for.
+- **The RTX**: the stale tsc / vitest / build / layout gates of 66a62dd6 are cancelled (`job
+  cancel` works for one's own queued jobs now); `coach-rtx-66a62dd6-sync` and `-rust-lib` stay (no
+  Rust changed since: its result holds for the final head). After the last merge:
+  `gates-rtx.sh coach <specs>` WITHOUT `--rust` (specs: ask ask-help ask-tools ask-wait ask-cards
+  neck neck-after coach-settings coach-model settings session session-contrast result-number
+  coach-session firstrun tour swap edges tool-coach songs listen smooth), then `installer-rtx.sh
+  coach`.
+- Left by the legs, for the owner's list or a later leg: tr22's MEDIUM (Listen on in a tool, then a
+  Session: that Tool run holds the Session's playing); askrest: with the model Off a pain question
+  gets no rest answer (an earlier review's decision); e2fd: the right-notes fact mixes a four-bar
+  percentage with a whole-Take count, and Ask's "how far from the pass mark" card prints the
+  placement Take's numbers unnamed (`cards.ts` 1068-1075, may touch frozen lines); e2fe: during a
+  tier switch the status line can show the file's own name for a moment; songlisten: arriving from
+  a tool whose Listen is still ending, the Songs switch can read on for a moment; `help.json`
+  still says Tool runs keeps stretches "in the tools and in Sessions" (untrue since tr22).
+
 ## State (21:10): two legs merged
 
 - **813b061d = nostreak (finding 7): THE ONE REVERT for the streak** (`git revert -m 1 813b061d`).
