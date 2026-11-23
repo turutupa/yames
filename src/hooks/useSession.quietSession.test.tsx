@@ -3,8 +3,8 @@
  * the coach writes to it, and a session with nothing in it writes nothing.
  *
  * Owner report, 2026-11-18: "I haven't even started it and these are the
- * comments." A learning Session opens a coach session to listen and to save
- * the history (`useSessionRun`), and that session greeted the player and,
+ * comments." A learning Session opens a coach session to listen
+ * (`useSessionRun`; since finding 22 it saves no history), and that session greeted the player and,
  * having heard nothing, posted "Session ended — no data recorded." twice over
  * in one card.
  */
@@ -115,24 +115,47 @@ describe("whose feed it is", () => {
     expect(result.current.messages).toEqual([]);
   });
 
-  it("a quiet session with a report still writes the history, at the tempo it was played at, without the metronome's preset", async () => {
+  // Finding 22 (relay, 2026-11-22 20:45): the history `save_session` writes is
+  // what Progress lists as Tool runs. A learning Session's Takes are kept in
+  // their own store (`path_takes`); a row here from one read as a Tool run the
+  // player never played, at the metronome's idle 120 BPM while the Take was
+  // played at 60 by the song scheduler.
+  it("a quiet session with a report writes no history: a Session is not a Tool run", async () => {
     setInvokeResponse("get_final_session_report", () => REPORT);
-    const { result, rerender } = renderSession();
+    const { result, rerender } = renderSession({ bpm: 120, isPlaying: false });
     await act(async () => {
       await result.current.startSession({ quiet: true });
     });
-    // The Session plays its step at 80, then hands the metronome back to 120.
-    rerender({ bpm: 80, isPlaying: true });
-    rerender({ bpm: 80, isPlaying: false });
+    // A Take plays from the song scheduler; the metronome's own tempo stays 120.
+    rerender({ bpm: 120, isPlaying: true });
     rerender({ bpm: 120, isPlaying: false });
     await act(async () => {
       await result.current.endSession();
     });
-    await waitFor(() => expect(savedSessions()).toHaveLength(1));
-    expect(savedSessions()[0].bpm).toBe(80);
-    expect(savedSessions()[0].presetId).toBeUndefined();
+    // The end ran through to the report: what it did not do is save.
+    expect(mockInvoke.mock.calls.some(([cmd]) => cmd === "get_final_session_report")).toBe(true);
+    expect(savedSessions()).toHaveLength(0);
     expect(result.current.messages.some((m) => m.type === "session-end")).toBe(false);
     expect(result.current.messages.some((m) => m.type === "session-start")).toBe(false);
+  });
+
+  it("after a quiet session, the player's own Listen session still writes its run", async () => {
+    setInvokeResponse("get_final_session_report", () => REPORT);
+    const { result } = renderSession();
+    await act(async () => {
+      await result.current.startSession({ quiet: true });
+    });
+    await act(async () => {
+      await result.current.endSession();
+    });
+    await act(async () => {
+      await result.current.startSession();
+    });
+    await act(async () => {
+      await result.current.endSession();
+    });
+    await waitFor(() => expect(savedSessions()).toHaveLength(1));
+    expect(savedSessions()[0].presetId).toBe("metronome-preset");
   });
 
   it("the player's own session (Listen) opens no panel, greets nobody and still ends with its report", async () => {

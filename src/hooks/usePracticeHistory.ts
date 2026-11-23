@@ -66,9 +66,9 @@ type Evaluation = ReturnType<typeof useEvaluation>;
 /** How a coach session is opened. */
 export interface StartSessionOptions {
   /**
-   * Opened for a learning-side Session, not by the coach's Start: listen and
-   * save to the history, but greet nobody, open no card and leave the feed as
-   * it was (`quietRef`).
+   * Opened for a learning-side Session, not by the coach's Start: listen, but
+   * greet nobody, open no card, leave the feed as it was and save nothing to
+   * the history, which is Progress's Tool runs (`quietRef`, finding 22).
    */
   quiet?: boolean;
   /**
@@ -82,10 +82,9 @@ export interface StartSessionOptions {
 /** What `usePracticeHistoryState` reads from `useSession`'s options. */
 interface PracticeHistoryStateOptions {
   bpm: number;
-  isPlaying: boolean;
 }
 
-export function usePracticeHistoryState({ bpm, isPlaying }: PracticeHistoryStateOptions) {
+export function usePracticeHistoryState({ bpm }: PracticeHistoryStateOptions) {
   const [active, setActive] = useState(false);
   const [startedAt, setStartedAt] = useState<number | null>(null);
   /** `startedAt`, for the end of a session queued behind its start. */
@@ -112,15 +111,13 @@ export function usePracticeHistoryState({ bpm, isPlaying }: PracticeHistoryState
   const activeRef = useRef(false);
   /**
    * The session was opened by someone other than the player: a learning-side
-   * Session (`useSessionRun`) uses this hook only to listen and to write the
-   * history. It posts nothing to the coach's feed, does not open the card and
+   * Session (`useSessionRun`) uses this hook only to listen; it writes no
+   * history (its Takes have their own store). It posts nothing to the coach's feed, does not open the card and
    * does not greet: the player never pressed the coach's Start, and finding
    * a greeting and an end card there afterwards reads as the coach making
    * things up (owner report, 2026-11-18).
    */
   const quietRef = useRef(false);
-  /** The last tempo the click actually played at during this session. */
-  const playedBpmRef = useRef<number | null>(null);
 
   // Keep activeRef in sync — see the ref's declaration site for the
   // rationale (synchronous "is the session still alive?" check from
@@ -136,12 +133,6 @@ export function usePracticeHistoryState({ bpm, isPlaying }: PracticeHistoryState
   // segmentStartRef and beatsInSegmentRef (those are segment-scoped,
   // not playback-scoped).
   useEffect(() => { playBpmRef.current = bpm; }, [bpm]);
-  // What a quiet session saves as its tempo. The bpm at its end is not it: a
-  // learning Session hands the metronome back to the player's own tempo as it
-  // ends, so the end would record that (often the 120 default) instead.
-  useEffect(() => {
-    if (isPlaying && activeRef.current) playedBpmRef.current = bpm;
-  }, [bpm, isPlaying]);
 
   // Nothing is loaded here, at mount or at a session's start or end. The
   // model selector's loader (`hooks/coachLoader.ts`) owns the model's whole
@@ -169,7 +160,6 @@ export function usePracticeHistoryState({ bpm, isPlaying }: PracticeHistoryState
     sessionIdRef,
     activeRef,
     quietRef,
-    playedBpmRef,
     modelMaySpeak,
   };
 }
@@ -191,7 +181,6 @@ interface PracticeHistoryOptions extends Pick<
   | "sessionIdRef"
   | "activeRef"
   | "quietRef"
-  | "playedBpmRef"
 > {
   evaluation: Evaluation;
   bpm: number;
@@ -243,7 +232,6 @@ export function usePracticeHistory({
   sessionIdRef,
   activeRef,
   quietRef,
-  playedBpmRef,
   setMessages,
   resetSegmentCoach,
   prevBpmRef,
@@ -273,7 +261,6 @@ export function usePracticeHistory({
     // `=== true`: the card's Start button hands its click event in here.
     const quiet = options?.quiet === true;
     quietRef.current = quiet;
-    playedBpmRef.current = null;
     coachDebug("startSession", { bpm, presetId, presetName, timeSignature, instrument, quiet });
 
     // Bump session ID FIRST to invalidate any in-flight stale reports
@@ -564,17 +551,19 @@ export function usePracticeHistory({
     // Save session — same gate as segment reportability. A session
     // that aggregates to 0 real hits is noise (mic dropouts, accidental
     // session start, etc.) and shouldn't pollute history.
-    if (sessionReport && isSegmentReportable(sessionReport)) {
+    // Never a quiet one (finding 22): this history is Progress's Tool runs,
+    // and a learning Session's Takes are kept in their own store. Saved here,
+    // it read as a Tool run the player never played, at the metronome's idle
+    // tempo rather than the Take's.
+    if (!quiet && sessionReport && isSegmentReportable(sessionReport)) {
       saveSession({
         id: crypto.randomUUID(),
         timestamp: sessionStartedAt ?? now,
-        // A quiet session is a learning Session: its tempo is the one it was
-        // played at, and the metronome's preset is not what it played.
-        bpm: quiet ? (playedBpmRef.current ?? bpm) : bpm,
+        bpm,
         timeSignature,
         report: sessionReport,
-        presetId: quiet ? undefined : presetId,
-        presetName: quiet ? undefined : presetName,
+        presetId,
+        presetName,
         segments: miniReportSegments.length > 0 ? miniReportSegments : undefined,
       })
         .then((outcome) => {

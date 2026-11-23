@@ -154,9 +154,8 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
     sessionIdRef,
     activeRef,
     quietRef,
-    playedBpmRef,
     modelMaySpeak,
-  } = usePracticeHistoryState({ bpm, isPlaying });
+  } = usePracticeHistoryState({ bpm });
   const {
     messages,
     setMessages,
@@ -234,7 +233,6 @@ export function useSession({ evaluation, isPlaying, bpm, timeSignature, beatGrou
     sessionIdRef,
     activeRef,
     quietRef,
-    playedBpmRef,
     setMessages,
     resetSegmentCoach,
     prevBpmRef,

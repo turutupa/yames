@@ -662,7 +662,7 @@ export function MainWindow() {
    * Today's Session, and everything that runs it (`src/session/`).
    *
    * After the hooks above because it reuses them: it runs through the coach
-   * session's call order so a Session is kept in the history, and a jam step
+   * session's call order so a Session's input is opened and closed in turn, and a jam step
    * plays from the jam library.
    */
   const sessionRun = useSessionRun({
