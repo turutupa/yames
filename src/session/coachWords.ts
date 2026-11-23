@@ -135,8 +135,19 @@ export function shownWindow(
   measures: Pick<TakeMeasures, "pass" | "extras" | "barsPlayed"> | null | undefined,
 ): { from: number; to: number } | null {
   const check = decidingCheck(grade, measures);
-  if (!check || check.metric === "extraNotes") return null;
+  if (!check) return null;
+  // Extra notes print the Take's own count. Only a miss on them is the
+  // window's verdict, and that window is named with its own count
+  // (`windowExtras`) beside the Take's (e2fd review, item 1).
+  if (check.metric === "extraNotes" && check.met !== false) return null;
   return judgedBars(measures);
+}
+
+/** How many extra notes fell in the scorer's window: its rate per four bars, back to a count. */
+export function windowExtras(check: Pick<BarCheck, "metric" | "value">, measures: Pick<TakeMeasures, "pass"> | null | undefined): number | null {
+  const bars = measures?.pass?.windowBars;
+  if (check.metric !== "extraNotes" || check.value === null || !bars) return null;
+  return Math.round((check.value * bars) / EXTRAS_PER_BARS);
 }
 
 /** `score/pass.rs` EXTRAS_PER_BARS: the extra-notes mark is per four bars. */

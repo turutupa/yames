@@ -50,4 +50,24 @@ copies into `grade.checks`, `met` = `held`) are ONE window's: on a pass the firs
 3 new keys in 15 locales (two sonnet translators, one sonnet read-back; de corrected to "Gemessen in Takt").
 
 ## Gates
-- coach-e2fd-tsc: green. coach-e2fd-vitest (12 files, 201 tests incl. i18n, parity, itTakeGender): green.
+- first round: coach-e2fd-tsc, coach-e2fd-vitest (12 files, 201 tests incl. i18n, parity, itTakeGender),
+  coach-e2fd-build, coach-e2fd-layout (session, result-number, session-contrast, coach-session: 214 passed,
+  52 skipped). The placement result is the Session's result screen: no separate spec.
+
+## Review (`/tmp/coach-orch/s14/e2fd-review.md`, MERGE AFTER 1, 2, 5)
+- 1 MEDIUM fixed: a fact line carries a tick only when its whole-Take figure meets the mark and the check
+  held, a cross only when both miss; where window and whole Take disagree, no mark. A miss led by extra
+  notes names its bars with their own count: "What held it back · 3 of them in bars 5 to 8" over "4 extra
+  notes" (`session.result.judgedExtras`, `windowExtras`).
+- 2 MEDIUM fixed: the extras fact says "in the whole Take" when the window is named (`session.note.fact.extrasWhole`, plural forms).
+- 5 MEDIUM: the build and the layout specs had run (first round above); re-run after the fixes.
+- 3, 4 MEDIUM left (follow-ups): the right-notes fact (window % over a whole-Take base) and Ask's
+  pass-mark-distance card (`cards.ts`, possibly frozen card lines) carry the same two-stretch problem.
+  For the orchestrator.
+- 6 LOW noted: the 0.994/0.996 quoted in the relay's report are pooled figures; the diagnosis (two pairs)
+  stands; the relay should read the stored `headlineValue`s on the next run.
+- 7 LOW fixed: "Before this Session" only when no earlier step of the Session graded the Exercise.
+- 8 LOW noted: with the count first, sameSpot / the repeat table / "once more here" follow the most-slipped
+  bar, so a bar outnumbered once resets the repeat count. Consistent with the owner's "same count".
+- 9 LOW fixed: the e2e helper reads the whole number block, and checks the extras fact's naming.
+- 10 LOW fixed: `takesAt` spacing restored in 7 locales; fr "Relevé sur les mesures".

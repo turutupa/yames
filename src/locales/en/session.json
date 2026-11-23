@@ -355,6 +355,8 @@
       "barMissed": "Pass mark not met",
       "decidedPass": "Passed",
       "judgedBars": "Measured on bars {{from}} to {{to}}",
+      "judgedExtras": "{{count}} of them in bars {{from}} to {{to}}",
+      "judgedExtras_other": "{{count}} of them in bars {{from}} to {{to}}",
       "lastTime": "last time",
       "decidedMiss": "What held it back",
       "barsTitle": "Bar by bar",
@@ -860,6 +862,8 @@
         "noExtras": "no extras",
         "extras": "{{count}} extra note",
         "extras_other": "{{count}} extra notes",
+        "extrasWhole": "{{count}} extra note in the whole Take",
+        "extrasWhole_other": "{{count}} extra notes in the whole Take",
         "rightNotes": "{{value}}% right notes (of {{base}} I could pitch)",
         "notesUnchecked": {
           "notRun": "right notes: not checked this time",

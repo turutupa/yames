@@ -310,11 +310,17 @@ describe("takeNote: one fixture Take per finding kind", () => {
     expect(n.deciding?.metric).toBe("extraNotes");
     expect(n.lead.key).toBe("session.coach.below.extras");
     expect(n.place?.patternBars).toEqual([2]);
+    // Five extras over the Take's ten bars is two in four, within the mark, while
+    // the judged bars 1 to 4 failed it: the whole Take's line says so and carries
+    // no mark (e2e finding 19; the verdict's ✗ is on the big number).
     expect(n.facts.find((f) => f.kind === "extras")).toEqual({
       kind: "extras",
-      mark: "cross",
-      line: { key: "session.note.fact.extras", values: { count: 5 } },
+      mark: "none",
+      line: { key: "session.note.fact.extrasWhole", values: { count: 5 } },
     });
+    // Over the mark for the whole Take too: a cross.
+    const over = note({ failOn: "extraNotes", extras: 8, slipped: [1, 5], findings: [finding("extras", [1, 1], { extras: 8 })] });
+    expect(over.facts.find((f) => f.kind === "extras")?.mark).toBe("cross");
   });
 
   it("Uneven: spread with nowhere to point, so no place is named", () => {

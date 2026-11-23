@@ -21,6 +21,7 @@ import {
   reasonLine,
   shownValue,
   shownWindow,
+  windowExtras,
 } from "../../session/coachWords";
 import type { BarCheck } from "../../session/grade";
 import { EDGE_MINUTES, planSession } from "../../session/planner";
@@ -940,7 +941,14 @@ export function decidedKick(outcome: Pick<TakeOutcome, "grade" | "measures">, t:
   const check = decidingCheck(outcome.grade, outcome.measures);
   if (!check) return "";
   const judged = shownWindow(outcome.grade, outcome.measures);
-  const over = judged ? t("session.result.judgedBars", judged) : null;
+  const inWindow = judged ? windowExtras(check, outcome.measures) : null;
+  // A miss on extra notes: the big number is the Take's count, the verdict the
+  // window's, so the words say how many of them fell in those bars.
+  const over = !judged
+    ? null
+    : inWindow !== null
+      ? t("session.result.judgedExtras", { ...judged, count: inWindow })
+      : t("session.result.judgedBars", judged);
   const parts = check.met === true ? [t("session.result.decidedPass"), barText(check, t), over] : [t("session.result.decidedMiss"), over];
   return parts.filter(Boolean).join(" · ");
 }
@@ -1827,6 +1835,10 @@ function RecapItem({ step, session }: { step: PlanStep; session: SessionRun }) {
     );
   }
   const { metric, value, percent, met, before } = recapNumber(outcomes);
+  // "Before this Session" is only true when no earlier step of it graded this Exercise (e2fd review, item 7).
+  const gradedEarlierHere = session.run.outcomes.some(
+    (o) => o.exerciseId === first.exerciseId && o.stepId !== first.stepId && o.grade.verdict !== "notCaught",
+  );
   return (
     <div className="session-recap-item session-glass session-rise">
       <div className="session-recap-text">
@@ -1843,7 +1855,7 @@ function RecapItem({ step, session }: { step: PlanStep; session: SessionRun }) {
           {/* Named: the recap's "before" is the number from before this Session,
               the result's "last time" the Take before it, and the two side by
               side read as one pair rounded twice (e2e finding 20). */}
-          {before !== null && before !== value && (
+          {before !== null && before !== value && !gradedEarlierHere && (
             <small className="session-recap-before" data-testid="session-recap-before">
               {t("session.recap.beforeSession")}
             </small>

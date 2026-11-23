@@ -135,7 +135,8 @@ describe("finding 19: the placement result, one Take, one set of numbers", () =>
     const heard = facts.find((f) => f.kind === "heard")!;
     const extras = facts.find((f) => f.kind === "extras")!;
     expect(heard.line).toEqual({ key: "session.note.fact.heardWhole", values: { heard: 30, expected: 36 } });
-    expect(extras.line.values.count).toBe(6);
+    // Bars 3 to 6 had none: the six are the whole Take's, and the line says so (e2fd review, item 2).
+    expect(extras.line).toEqual({ key: "session.note.fact.extrasWhole", values: { count: 6 } });
     // 30 of 36 is 83%, under 95%; six extras in ten bars is 2.4 in four, over two.
     expect(wholeTakeValue("notesHeard", PLACEMENT.measures)).toBeLessThan(0.95);
     expect(wholeTakeValue("extraNotes", PLACEMENT.measures)).toBeGreaterThan(2);
@@ -219,8 +220,27 @@ describe("finding 19: the Exercise's result follows the same rule", () => {
     const check = decidingCheck(miss.grade, miss.measures)!;
     expect(check.metric).toBe("timingEvenness");
     expect(decidedKick(miss, t)).toBe('session.result.decidedMiss · session.result.judgedBars{"from":5,"to":8}');
-    // Four extras in ten bars is 1.6 in four, but the window's three failed the Take: a cross, never a tick.
-    expect(factLine(miss, EXERCISE).find((f) => f.kind === "extras")?.mark).toBe("cross");
+    // Four extras in ten bars is 1.6 in four, under the mark, while the window's
+    // three failed the Take: the two disagree, so the whole Take's line carries
+    // no mark, neither a tick nor a cross (e2fd review, item 1).
+    const facts = factLine(miss, EXERCISE);
+    expect(facts.find((f) => f.kind === "extras")?.mark).toBe("none");
+    expect(facts.find((f) => f.kind === "extras")?.line.key).toBe("session.note.fact.extrasWhole");
+    // The evenness check failed and the heard count meets: a tick for heard.
+    expect(facts.find((f) => f.kind === "heard")?.mark).toBe("check");
+  });
+
+  it("a whole-Take count that misses its mark on a failed check is a cross", () => {
+    const miss = outcomeOf({ verdict: "failed", windowFrom: 4, even: 0.9, heardRate: 0.8, extrasPerFour: 0, heard: 28, expected: 36, extras: 0, heldBars: 0 });
+    expect(factLine(miss, EXERCISE).find((f) => f.kind === "heard")?.mark).toBe("cross");
+  });
+
+  it("a miss on extra notes names the bars and how many fell in them, beside the Take's count", () => {
+    const miss = outcomeOf({ verdict: "failed", windowFrom: 4, even: 0.9, heardRate: 1, extrasPerFour: 3, heard: 36, expected: 36, extras: 4, heldBars: 0 });
+    const check = decidingCheck(miss.grade, miss.measures)!;
+    expect(check.metric).toBe("extraNotes");
+    expect(shownValue(check, miss.measures)).toBe(4);
+    expect(decidedKick(miss, t)).toBe('session.result.decidedMiss · session.result.judgedExtras{"from":5,"to":8,"count":3}');
   });
 
   it("extra notes print the Take's own count: no window named", () => {
@@ -236,7 +256,10 @@ describe("finding 19: the Exercise's result follows the same rule", () => {
       heldBars: 0,
     });
     expect(decidingCheck(extras.grade, extras.measures)?.metric).toBe("extraNotes");
+    // The Take's count is the big number; the bars are named only with their own count.
     expect(decidedKick(extras, t)).not.toContain("judgedBars");
+    expect(decidedKick(extras, t)).toContain('"count":3');
+    expect(decidedKick(CLEAN, t)).toBe("session.result.decidedPass · session.result.barChipCount{\"bar\":2}");
   });
 });
 

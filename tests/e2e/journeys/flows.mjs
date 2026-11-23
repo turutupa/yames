@@ -222,11 +222,13 @@ export function oneTakeAgrees(nums, row, marks = []) {
   const rate = nums.metric && nums.metric !== "extraNotes";
   if (windowed && rate) {
     const from = pass.windowFromBar + 1;
-    const named = new RegExp(`bars ${from} to ${from + pass.windowBars - 1}`, "i").test(nums.kickText ?? nums.headlineText ?? "");
+    // `headlineText` is the whole `session-moved` block: the words over the number included.
+    const named = new RegExp(`bars ${from} to ${from + pass.windowBars - 1}`, "i").test(nums.headlineText ?? "");
     if (!named) bad.push(`the big number's bars (${from}..) not named`);
     if (heard && !/whole Take/i.test(heard)) bad.push(`heard fact "${heard}" does not say whole Take`);
+    if (m.extras > 0 && extras && !/whole Take/i.test(extras)) bad.push(`extras fact "${extras}" does not say whole Take`);
   }
-  return { ok: !bad.length, seen: { headline: nums.headlineText, kick: nums.kickText, facts: nums.facts, bad } };
+  return { ok: !bad.length, seen: { headline: nums.headlineText, facts: nums.facts, bad } };
 }
 
 /**

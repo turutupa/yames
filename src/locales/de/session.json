@@ -355,6 +355,8 @@
       "barMissed": "Latte nicht erreicht",
       "decidedPass": "Bestanden",
       "judgedBars": "Gemessen in Takt {{from}} bis {{to}}",
+      "judgedExtras": "{{count}} davon in Takt {{from}} bis {{to}}",
+      "judgedExtras_other": "{{count}} davon in Takt {{from}} bis {{to}}",
       "lastTime": "letztes Mal",
       "decidedMiss": "Daran lag es",
       "barsTitle": "Takt für Takt",
@@ -860,6 +862,8 @@
         "noExtras": "keine zusätzlichen Töne",
         "extras": "{{count}} zusätzlicher Ton",
         "extras_other": "{{count}} zusätzliche Töne",
+        "extrasWhole": "{{count}} zusätzlicher Ton im ganzen Take",
+        "extrasWhole_other": "{{count}} zusätzliche Töne im ganzen Take",
         "rightNotes": "{{value}} % richtige Töne (von {{base}}, die ich bestimmen konnte)",
         "notesUnchecked": {
           "notRun": "richtige Töne: diesmal nicht geprüft",

@@ -353,6 +353,8 @@
       "barMissed": "기준 미달",
       "decidedPass": "통과",
       "judgedBars": "{{from}}~{{to}}번째 마디에서 측정",
+      "judgedExtras": "그중 {{count}}개가 {{from}}~{{to}}번째 마디",
+      "judgedExtras_other": "그중 {{count}}개가 {{from}}~{{to}}번째 마디",
       "lastTime": "지난번",
       "decidedMiss": "발목을 잡은 것",
       "barsTitle": "마디별",
@@ -858,6 +860,8 @@
         "noExtras": "불필요한 음 없음",
         "extras": "불필요한 음 {{count}}개",
         "extras_other": "불필요한 음 {{count}}개",
+        "extrasWhole": "테이크 전체에서 불필요한 음 {{count}}개",
+        "extrasWhole_other": "테이크 전체에서 불필요한 음 {{count}}개",
         "rightNotes": "맞는 음 {{value}}% (음높이를 판별한 {{base}}개 중)",
         "notesUnchecked": {
           "notRun": "맞는 음: 이번엔 확인 못 함",

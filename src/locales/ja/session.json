@@ -353,6 +353,8 @@
       "barMissed": "合格ライン未達",
       "decidedPass": "合格",
       "judgedBars": "{{from}}〜{{to}} 小節目で計測",
+      "judgedExtras": "そのうち {{count}} 個は {{from}}〜{{to}} 小節目",
+      "judgedExtras_other": "そのうち {{count}} 個は {{from}}〜{{to}} 小節目",
       "lastTime": "前回",
       "decidedMiss": "足りなかったところ",
       "barsTitle": "小節ごと",
@@ -858,6 +860,8 @@
         "noExtras": "余分な音なし",
         "extras": "余分な音 {{count}} 個",
         "extras_other": "余分な音 {{count}} 個",
+        "extrasWhole": "テイク全体で余分な音 {{count}} 個",
+        "extrasWhole_other": "テイク全体で余分な音 {{count}} 個",
         "rightNotes": "正しい音 {{value}}%（音程を判定できた {{base}} 音中）",
         "notesUnchecked": {
           "notRun": "正しい音：今回は未確認",

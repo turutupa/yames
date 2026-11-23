@@ -334,19 +334,21 @@ export function factLine(outcome: Pick<TakeOutcome, "grade" | "measures">, exerc
   // The heard and extras lines count the whole Take, so a tick is decided by
   // that count against its mark, not by the window the scorer judged (e2e
   // finding 19: "✓ 30 of 36 notes heard" and "✓ 6 extra notes" ticked under a
-  // 95% mark and two in four bars, because bars 3 to 6 held). A check the
-  // verdict failed on stays a cross; a whole-Take figure under its mark on a
-  // pass carries no mark at all.
+  // 95% mark and two in four bars, because bars 3 to 6 held). A tick or a
+  // cross only where the figure and the verdict agree: meets its mark and the
+  // check held, a tick; misses it and the check failed, a cross; otherwise
+  // the window and the whole Take differ, and the line carries no mark (the
+  // verdict's ✗ stands on the big number and its chip; e2fd review, item 1).
   const ownMark = (metric: string, fallback: Mark): Mark => {
     const bar = exercise.passBars.find((b) => b.metric === metric);
     const own = wholeTakeValue(metric, measures);
     if (!bar || own === null) return markOf(metric, fallback);
     const check = grade.checks.find((c) => c.metric === metric);
-    if (check?.met === false) return "cross";
     const meets = (bar.min === undefined || own >= bar.min - 1e-9) && (bar.max === undefined || own <= bar.max + 1e-9);
+    if (check?.met === false) return meets ? "none" : "cross";
     return meets ? "check" : "none";
   };
-  // The result's big number is a named window's: the heard line then says it is the whole Take's.
+  // The result's big number is a named window's: the heard and extras lines then say they are the whole Take's.
   const wholeTake = shownWindow(grade, measures) !== null;
   items.push({
     kind: "heard",
@@ -362,7 +364,7 @@ export function factLine(outcome: Pick<TakeOutcome, "grade" | "measures">, exerc
     line:
       measures.extras === 0
         ? { key: "session.note.fact.noExtras", values: {} }
-        : { key: "session.note.fact.extras", values: { count: measures.extras } },
+        : { key: wholeTake ? "session.note.fact.extrasWhole" : "session.note.fact.extras", values: { count: measures.extras } },
   });
   const notes = measures.pass?.notes;
   const asksNotes = exercise.passBars.some((b) => b.metric === "noteIdentity");

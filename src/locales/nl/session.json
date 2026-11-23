@@ -355,6 +355,8 @@
       "barMissed": "Lat niet gehaald",
       "decidedPass": "Gehaald",
       "judgedBars": "Gemeten op maat {{from}} tot {{to}}",
+      "judgedExtras": "{{count}} daarvan in maat {{from}} tot {{to}}",
+      "judgedExtras_other": "{{count}} daarvan in maat {{from}} tot {{to}}",
       "lastTime": "vorige keer",
       "decidedMiss": "Waar het op stukliep",
       "barsTitle": "Maat voor maat",
@@ -860,6 +862,8 @@
         "noExtras": "geen extra noten",
         "extras": "{{count}} extra noot",
         "extras_other": "{{count}} extra noten",
+        "extrasWhole": "{{count}} extra noot in de hele take",
+        "extrasWhole_other": "{{count}} extra noten in de hele take",
         "rightNotes": "{{value}}% juiste noten (van {{base}} waarvan ik de toonhoogte kon bepalen)",
         "notesUnchecked": {
           "notRun": "juiste noten: deze keer niet gecontroleerd",
