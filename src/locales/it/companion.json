@@ -4,8 +4,8 @@
     "hide": "Nascondi",
     "notNow": "Non ora",
     "undo": "Annulla",
-    "hidden": "Nascosto per sette giorni. Impostazioni → Coach → Suggerimenti disattiva queste note.",
-    "hiddenUntilAsked": "Nascosto finché non lo chiedi: premendo Attivi in Impostazioni → Coach → Suggerimenti, queste note tornano.",
+    "hidden": "Nascosto per sette giorni. Impostazioni → Coach di pratica → Suggerimenti disattiva queste note.",
+    "hiddenUntilAsked": "Nascosto finché non lo chiedi: premendo Attivi in Impostazioni → Coach di pratica → Suggerimenti, queste note tornano.",
     "cardsNotRead": "Le schede nascoste del coach non si sono potute leggere adesso, quindi restano nascoste.",
     "weekly": {
       "label": "La tua settimana, dal coach",
