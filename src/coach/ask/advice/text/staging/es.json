@@ -1,0 +1,267 @@
+{
+  "lng": "es",
+  "caveat": "Si el problema se queda en un mismo traste o en una misma cuerda, se pise como se pise y por suave que se toque, o solo desaparece con una presión muy fuerte, es el instrumento: debería oírlo un taller de reparación o un profesor.",
+  "caveatShared": "se queda en un mismo traste o en una misma cuerda, se pise como se pise y por suave que se toque, o solo desaparece con una presión muy fuerte, es el instrumento: debería oírlo un taller de reparación o un profesor.",
+  "entries": {
+    "practice.slowFirst": {
+      "title": "Qué aporta la práctica lenta al aprendizaje"
+    },
+    "practice.shortOften": {
+      "title": "Cuánto tiempo y con qué frecuencia practicar"
+    },
+    "practice.oneThing": {
+      "title": "Cuántas cosas trabajar a la vez"
+    },
+    "practice.raiseTempo": {
+      "title": "Cuándo subir el tempo"
+    },
+    "practice.plateau": {
+      "title": "Cómo salir de un estancamiento"
+    },
+    "practice.endSession": {
+      "title": "Cómo terminar una sesión de práctica"
+    },
+    "practice.warmUp": {
+      "title": "Cómo empezar una sesión de práctica"
+    },
+    "practice.routine": {
+      "title": "Cómo es una rutina de práctica sencilla"
+    },
+    "practice.mistakes": {
+      "title": "Cómo corregir un error que se repite"
+    },
+    "practice.recordSelf": {
+      "title": "Qué muestra escuchar una grabación propia"
+    },
+    "practice.littleTime": {
+      "title": "Qué practicar cuando falta tiempo"
+    },
+    "practice.hardPart": {
+      "title": "Cómo practicar un pasaje difícil"
+    },
+    "practice.firstWeeks": {
+      "title": "Qué practicar en las primeras semanas",
+      "answer": "En las primeras semanas, mantenlo pequeño: unos pocos acordes o notas, un ritmo sencillo y una canción fácil que te guste. Toca un poco casi todos los días en lugar de mucho de una vez. Todo músico empieza lento y torpe."
+    },
+    "metronome.why": {
+      "title": "Qué aporta practicar con metrónomo"
+    },
+    "metronome.subdivisions": {
+      "title": "Qué son las subdivisiones y por qué ayudan"
+    },
+    "metronome.offBeats": {
+      "title": "Qué son los contratiempos y cómo practicarlos"
+    },
+    "metronome.pocket": {
+      "title": "Qué es el pocket y cómo colocarse respecto al tiempo"
+    },
+    "metronome.losingClick": {
+      "title": "Cómo no perder el clic"
+    },
+    "metronome.countIn": {
+      "title": "Cómo usar una cuenta de entrada"
+    },
+    "rhythm.counting": {
+      "title": "Cómo contar los ritmos"
+    },
+    "rhythm.rests": {
+      "title": "Cómo mantener el pulso durante los silencios"
+    },
+    "rhythm.triplets": {
+      "title": "Cómo contar y tocar tresillos"
+    },
+    "rhythm.syncopation": {
+      "title": "Qué es la síncopa y cómo tocarla"
+    },
+    "chords.changes": {
+      "title": "Cómo practicar los cambios de acorde"
+    },
+    "chords.anchor": {
+      "title": "Cómo reducir el movimiento al cambiar de acorde"
+    },
+    "chords.cleanChords": {
+      "title": "Por qué una cuerda de un acorde no suena"
+    },
+    "chords.barre": {
+      "title": "Cómo lograr que una cejilla suene limpia"
+    },
+    "chords.strumAndChange": {
+      "title": "Qué hace la mano del rasgueo durante un cambio de acorde"
+    },
+    "chords.power": {
+      "title": "Qué son los power chords y cómo tocarlos",
+      "answer": "Un power chord es una fundamental y la nota que está una quinta por encima, a menudo con la octava añadida, en las cuerdas graves. La forma se mantiene igual al moverla por el mástil. Apaga las cuerdas que no tocas, con la parte de abajo del dedo que pisa y la palma de la mano de la púa, para que solo suene la forma."
+    },
+    "picking.alternate": {
+      "title": "Cómo practicar la púa alterna"
+    },
+    "picking.economy": {
+      "title": "Qué son el economy picking y el sweep picking"
+    },
+    "picking.stringSkipping": {
+      "title": "Cómo tocar con la púa a través de cuerdas saltadas"
+    },
+    "picking.palmMute": {
+      "title": "Cómo hacer un palm mute"
+    },
+    "picking.muting": {
+      "title": "Cómo mantener calladas las cuerdas que no se tocan"
+    },
+    "picking.strumming": {
+      "title": "Cómo debe moverse la mano del rasgueo"
+    },
+    "picking.strumPatterns": {
+      "title": "Cómo aprender patrones de rasgueo"
+    },
+    "picking.dynamics": {
+      "title": "Cómo tocar más fuerte y más suave"
+    },
+    "picking.fingerstyle": {
+      "title": "Cómo empezar con el fingerstyle",
+      "answer": "En el fingerstyle el pulgar suele encargarse de las cuerdas graves y los dedos de las agudas, cada dedo cerca de su propia cuerda. Empieza con un solo patrón sencillo que se repite sobre un acorde, despacio, hasta que el pulgar mantenga solo un pulso constante. Luego cambia de acorde bajo el mismo patrón antes de aprender un patrón nuevo."
+    },
+    "fretting.pressure": {
+      "title": "Cuánta presión hace falta para pisar una nota"
+    },
+    "fretting.placement": {
+      "title": "Dónde colocar el dedo que pisa"
+    },
+    "fretting.stretches": {
+      "title": "Cómo manejar una extensión grande"
+    },
+    "fretting.lightHands": {
+      "title": "Cuánto deben levantarse los dedos de la mano del mástil"
+    },
+    "fretting.shifts": {
+      "title": "Cómo practicar los cambios de posición"
+    },
+    "fretting.handsOrInstrument": {
+      "title": "Si un zumbido o nota muerta es de las manos o del instrumento",
+      "answer": "Toca la nota sola y cambia una sola cosa cada vez. Si suena limpia tocada con suavidad pero zumba cuando se golpea fuerte la cuerda, es la mano de la púa o de los dedos que pulsan, y lo que hay que practicar es un ataque más ligero. Si aparece y desaparece con la mano del mástil, prueba esto en orden: la yema justo detrás del traste; solo la presión que da una nota limpia; los dedos arqueados lejos de la cuerda de al lado; en una cejilla, el primer dedo girado un poco sobre su canto. Si se queda en un mismo traste o en una misma cuerda, se pise como se pise y por suave que se toque, o solo desaparece con una presión muy fuerte, es el instrumento: debería oírlo un taller de reparación o un profesor."
+    },
+    "technique.legato": {
+      "title": "Cómo tocar hammer-ons y pull-offs"
+    },
+    "technique.bends": {
+      "title": "Hasta dónde llevar un bend"
+    },
+    "technique.vibrato": {
+      "title": "Cómo hacer un vibrato parejo"
+    },
+    "technique.slides": {
+      "title": "Cómo hacer un slide que caiga en el destino"
+    },
+    "technique.cleanPlaying": {
+      "title": "Qué hace que el toque suene limpio"
+    },
+    "technique.syncHands": {
+      "title": "Cómo sincronizar las dos manos"
+    },
+    "technique.scales": {
+      "title": "Cómo hacer que las escalas sirvan en la música",
+      "answer": "Aprende una forma de escala a la vez, despacio, con el clic, hasta que los dedos la encuentren sin mirar. Luego haz música con ella: tócala en grupos cortos, empieza desde notas distintas y úsala sobre una base. Una escala que solo se toca de subida y de bajada es difícil de usar en una canción."
+    },
+    "speed.build": {
+      "title": "Cómo se construye la velocidad"
+    },
+    "speed.bursts": {
+      "title": "Cómo usar ráfagas cortas para ganar velocidad"
+    },
+    "speed.tension": {
+      "title": "Cómo limita la tensión la velocidad"
+    },
+    "songs.learn": {
+      "title": "Cómo aprender una canción"
+    },
+    "songs.memorise": {
+      "title": "Cómo memorizar una canción"
+    },
+    "songs.sections": {
+      "title": "Cómo practicar las uniones entre secciones"
+    },
+    "songs.byEar": {
+      "title": "Cómo sacar una canción de oído"
+    },
+    "songs.keepGoing": {
+      "title": "Cómo tocar una canción entera sin parar"
+    },
+    "ear.train": {
+      "title": "Qué es el entrenamiento del oído"
+    },
+    "ear.intervals": {
+      "title": "Cómo aprender a reconocer intervalos"
+    },
+    "ear.sing": {
+      "title": "Qué aporta cantar una frase al tocar"
+    },
+    "reading.tab": {
+      "title": "Cómo leer tablatura"
+    },
+    "reading.rhythm": {
+      "title": "Cómo leer figuras y ritmos"
+    },
+    "reading.neck": {
+      "title": "Cómo aprender los nombres de las notas en el mástil"
+    },
+    "reading.theory": {
+      "title": "Cómo aprender teoría musical",
+      "answer": "La teoría pone nombre a lo que los músicos oyen y tocan, así que es más útil aprenderla junto al instrumento y no en lugar de él. Empieza por cómo se construyen las escalas y los acordes mayores y menores y cómo encajan los acordes de una tonalidad, y prueba cada idea en el mástil mientras la aprendes."
+    },
+    "jam.backingTrack": {
+      "title": "Cómo tocar con una pista de acompañamiento"
+    },
+    "jam.listen": {
+      "title": "Cómo encajar al tocar con una banda"
+    },
+    "jam.improvise": {
+      "title": "Cómo empezar a improvisar"
+    },
+    "jam.soloStart": {
+      "title": "Con qué escala empezar a hacer solos"
+    },
+    "jam.mistakes": {
+      "title": "Qué hacer después de una nota equivocada"
+    },
+    "bass.plucking": {
+      "title": "Cómo pulsar el bajo con dos dedos"
+    },
+    "bass.muting": {
+      "title": "Cómo apagar las cuerdas en el bajo"
+    },
+    "bass.drums": {
+      "title": "Cómo acoplarse a la batería al tocar el bajo"
+    },
+    "bass.rootNotes": {
+      "title": "Cómo empezar una línea de bajo desde las fundamentales"
+    },
+    "bass.noteLength": {
+      "title": "Cómo controlar la duración de las notas en el bajo"
+    },
+    "bass.pick": {
+      "title": "Si tocar el bajo con púa o con los dedos"
+    },
+    "bass.ghostNotes": {
+      "title": "Cómo tocar ghost notes en el bajo",
+      "answer": "Una ghost note es una nota apagada y percusiva: un golpe sordo que llena los huecos de un ritmo. Apoya un dedo de la mano del mástil con suavidad sobre la cuerda, sin presionarla, y pulsa como siempre. Mantén las ghost notes más suaves que las demás notas, para que la línea principal se oiga clara."
+    },
+    "bass.slap": {
+      "title": "Cómo aprender slap y pop en el bajo",
+      "answer": "El slap empieza con el pulgar: golpea la cuerda con el lado óseo del pulgar sobre el final del diapasón, girando el antebrazo como al girar el pomo de una puerta, y deja que el pulgar rebote. El pop es un dedo que engancha por debajo una cuerda más aguda y la deja chasquear de vuelta. Aprende cada uno despacio por separado antes de combinarlos."
+    },
+    "mind.nerves": {
+      "title": "Cómo prepararse para tocar ante otras personas"
+    },
+    "mind.motivation": {
+      "title": "Cómo hacer que practicar sea fácil de empezar"
+    },
+    "mind.tired": {
+      "title": "Cómo practicar con menos esfuerzo"
+    },
+    "mind.comparing": {
+      "title": "Si conviene compararse con músicos mejores"
+    },
+    "mind.talent": {
+      "title": "Por qué la práctica constante importa más que el talento"
+    }
+  }
+}
