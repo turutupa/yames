@@ -68,7 +68,7 @@
     "coach": {
       "title": "Huấn luyện viên luyện tập",
       "what1": "Huấn luyện viên đọc các lượt và Lộ trình của bạn: đưa ra dòng của Hôm nay, một ghi chú sau mỗi lượt, và trả lời khi bạn hỏi.",
-      "question": "Có nên để một mô hình diễn đạt các ghi chú của huấn luyện viên bằng lời của riêng nó không?",
+      "question": "Có nên để một mô hình diễn đạt một số ghi chú của huấn luyện viên bằng lời của riêng nó không?",
       "withoutModel": "Tắt vẫn cho bạn dòng đó, ghi chú, các công cụ và câu trả lời từ các lượt và Lộ trình của bạn.",
       "modelBuys": "Với một mô hình, ghi chú của các công cụ khi một lần Nghe dừng và phần tóm tắt khi tắt Nghe có thể được diễn đạt bằng lời của mô hình, và bằng tiếng Anh thì các gợi ý trong lúc bạn chơi cũng vậy. Ghi chú của một buổi tập và câu trả lời của Hỏi vẫn do ứng dụng tự viết, và mọi thứ đã đo đều đến từ ứng dụng trong cả hai trường hợp.",
       "privacy": "Mọi thứ chạy trên máy này. Âm thanh của bạn không bao giờ rời máy, và bản phát hành không ghi âm.",
@@ -83,7 +83,7 @@
       },
       "studio": {
         "title": "Mô hình Studio",
-        "desc": "Qwen3 8B · tải ~5 GB · ~8 GB RAM. Nhận xét sâu hơn và kế hoạch luyện tập."
+        "desc": "Qwen3 8B · tải ~5 GB · ~8 GB RAM. Lớn hơn và chậm hơn Tiêu chuẩn, cho cùng các ghi chú."
       },
       "studioNeedsRam": "Studio cần ít nhất 16 GB RAM — máy này có {{gb}} GB.",
       "standardNeedsRam": "Mô hình Tiêu chuẩn cần ít nhất 8 GB RAM — máy này có {{gb}} GB.",

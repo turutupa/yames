@@ -68,7 +68,7 @@
     "coach": {
       "title": "Entrenador de práctica",
       "what1": "El coach lee tus tomas y tus rutas: te da la línea de Hoy, una nota tras una toma y respuestas cuando preguntas.",
-      "question": "¿Quieres que un modelo ponga también las notas del coach en sus propias palabras?",
+      "question": "¿Quieres que un modelo ponga también algunas notas del coach en sus propias palabras?",
       "withoutModel": "Desactivado te sigue dando la línea, la nota, las herramientas y respuestas a partir de tus tomas y rutas.",
       "modelBuys": "Con un modelo, la nota de las herramientas cuando termina una pasada con Escuchar y el resumen cuando se apaga Escuchar pueden ir en las palabras del propio modelo, y en inglés también los consejos mientras tocas. Las notas de una sesión y las respuestas de Preguntar siguen siendo las propias de la app, y todo lo medido sale de la app en cualquier caso.",
       "privacy": "Todo funciona en este equipo. Tu audio nunca sale de él y las versiones publicadas no lo graban.",
@@ -83,7 +83,7 @@
       },
       "studio": {
         "title": "Modelo Studio",
-        "desc": "Qwen3 8B · ~5 GB de descarga · ~8 GB de RAM. Feedback más rico y planes de práctica."
+        "desc": "Qwen3 8B · ~5 GB de descarga · ~8 GB de RAM. Más grande y más lento que Estándar, para las mismas notas."
       },
       "studioNeedsRam": "Studio necesita al menos 16 GB de RAM; este equipo tiene {{gb}} GB.",
       "standardNeedsRam": "El modelo Estándar necesita al menos 8 GB de RAM; este equipo tiene {{gb}} GB.",

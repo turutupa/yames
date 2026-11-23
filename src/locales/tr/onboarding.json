@@ -68,7 +68,7 @@
     "coach": {
       "title": "Çalışma koçu",
       "what1": "Koç denemelerini ve yollarını okur: sana Bugün'ün satırını, her denemeden sonra bir not verir ve sorduğunda yanıt verir.",
-      "question": "Bir model koçun notlarını kendi sözleriyle de yazsın mı?",
+      "question": "Bir model koçun notlarının bir kısmını kendi sözleriyle de yazsın mı?",
       "withoutModel": "Kapalıyken de satırı, notu, araçları ve denemelerine ve yollarına dayanan yanıtları alırsın.",
       "modelBuys": "Bir modelle, araçların Dinle çalışması durduğunda verdiği not ve Dinle kapatıldığında verdiği özet modelin kendi sözleriyle yazılabilir; İngilizcede çalarken verilen ipuçları da öyle. Bir oturumun notları ve Sor'un yanıtları uygulamanın kendi kurallarından gelir ve ölçülen her şey her iki durumda da uygulamadan gelir.",
       "privacy": "Her şey bu bilgisayarda çalışır. Sesin dışarı çıkmaz, yayın sürümleri kayıt yapmaz.",
@@ -83,7 +83,7 @@
       },
       "studio": {
         "title": "Studio modeli",
-        "desc": "Qwen3 8B · ~5 GB indirme · ~8 GB RAM. Daha zengin geri bildirim ve çalışma planları."
+        "desc": "Qwen3 8B · ~5 GB indirme · ~8 GB RAM. Standart'tan daha büyük ve yavaş, notlar aynı."
       },
       "studioNeedsRam": "Studio en az 16 GB RAM ister — bu bilgisayarda {{gb}} GB var.",
       "standardNeedsRam": "Standart model en az 8 GB RAM ister — bu bilgisayarda {{gb}} GB var.",
