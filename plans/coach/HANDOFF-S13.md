@@ -10,6 +10,55 @@ branches, dark); from 20:00 the RTX half (`plans/coach/progress/rtxh.md`: probe,
 layout shards, all on the lock `coach-rtx`); a delivery only when something that changes the app is
 merged and gated.
 
+## FOR SESSION 14: read this first (written 19:50 on 2026-11-22; session 13 is near its context limit)
+
+**The authority is OWNER-UPDATES.md's last two entries** ("19:50 PT relay: the end-to-end
+journeys' findings" and **"20:05 PT OWNER ... 'follow your recommendations that would give users
+the best experience'"**): merge the advice round and deliver it, the switch stays on, fix the
+end-to-end findings (the certain defects first, then the owner's item 3), the RTX half first and
+untouched on the delivered head.
+
+**1. The RTX half** (the section "The RTX half" below says what was submitted and when; if it
+says "not submitted", submit it: `plans/coach/progress/rtxh.md`, in the order probe, m2, b2d,
+gates-rtx). Read it with `bash plans/coach/tools/rtx/rtxh-probe.sh --summary` / `--rows`,
+`rtxh-m2.sh --summary` / `--rows`, `rtxh-b2d.sh --summary` (after `rtxh-b2d.sh score r2`),
+`gates-rtx.sh --summary <sha8>`. **M2's bar is in rtxh.md section 3; if M2 fails: revert 587fc5ee**
+(gate: tsc, vitest, build + `check:dist-advice`, the Ask layout specs), say so at the top of
+TEST-TOMORROW.md, STATUS, the bundle, the relay. Then a STATUS line with every number and a
+message to the relay (M2's verdict, the router's rows; the upload and `ROUTER_OFFERED` are the
+relay's and the owner's). No `installer-rtx.sh` while a probe or M2 row runs.
+
+**2. The first delivery (after the RTX half's jobs have ended)** = the advice round + the certain
+defects:
+- `coach-adv-r2b` a11a3777 into `coach` (`--no-ff`, message `/tmp/coach-orch/s13/merge-r2b.txt`,
+  copied under "Refused" below: change "ON THE RELAY'S WORD" to "ON THE OWNER'S WORD (OWNER-UPDATES
+  2026-11-22 20:05)" and add en-17 / en-18's numbers from `progress/adv18.md`). Session 13's
+  attempt at 18:32, before the owner's entry existed, was refused by the permission mode; whether
+  session 13 tried again after the entry is said under "The RTX half" / "Refused".
+- `coach-adv17` b3417bc3 (the guard; the lift off) into `coach` ONLY if
+  `/tmp/coach-orch/s13/adv17-review4.md` (a short read of its last unread commits, started 19:50)
+  ends `VERDICT: MERGE`; else fix what it names first (a fresh small agent on `~/yames-coach-adv17`).
+- `coach-e2fc` 86780cc4 (finding 1: a symptom question never gets a Path-search passage; its own
+  read: MERGE AFTER 1, fixed; one file, `askAnswerers.ts`), `coach-e2fa` ec67a293 (findings 2, 3,
+  4, 6: one source per number; its read found two HIGH, fixed; left for a decision: `context.ts`
+  still gives the model the rate, changing it would move the frozen choice prefix), `coach-e2fb`
+  (findings 5, 13, 14, 16, 9, 15; 11 and 12 verified; see `/tmp/coach-orch/s13/e2fb-done`).
+  Dry-run each merge (`git merge-tree --write-tree coach <branch>`); the locale files of e2fa,
+  e2fb and r2b's advw may conflict in `ask.json` / `session.json` (keep both sides' keys).
+- Gates on the merged head, main checkout: tsc, vitest, build + `check:dist-advice`, `test:rust`
+  (r2b changed `coach-eval.rs`), the full layout suite (12 minutes); on the RTX
+  `gates-rtx.sh coach --rust <touched specs>`, then `installer-rtx.sh coach`; STATUS (which
+  finding each fix closes, each revertable commit named, the bar that stays failed and its rows),
+  the bundle, a dated section at the top of TEST-TOMORROW.md written for a player ("what feels
+  different"; the advice card's measured error rate on six fresh sets, as the relay asked; the
+  rough edges that are now gone: the 25 s after a Stop, Studio's ten minutes), the relay.
+**3. The second delivery**: the owner's item 3 (no streak anywhere, as its own revertable commit;
+the wizard's "Sound & look" step; no practice chips after a stop-and-rest answer; "not enough
+history yet" lines; the "?" key during a Take; the plain rough edges of (17), (18)): not started.
+**4. Then**: the relay's `e2e-journeys` branch (tests only) merged; the next advice round (the
+relay's rules at 19:30 below: the everyday class by the question's object first, then the check's
+own prompt; the caveat's share); the fourteen languages (HANDOFF-S12 item 4, Spanish first).
+
 ## How session 13 runs
 
 - Briefs: `plans/tasks/coach/NEXT-LEGS-s13.md` (rules on top of `RULES-S10.md`; the round's pass
@@ -217,10 +266,10 @@ Studio, delivered / r2b / r3:
    by the question's object ("study", "work", "presentation", "gym", "exam").
 3. Nothing merges from these rounds without an owner entry or a round that passes its table.
 
-**19:35: a NEW OWNER-UPDATES entry ("2026-11-22 19:50 PT relay: the end-to-end journeys'
+**19:25: a NEW OWNER-UPDATES entry ("2026-11-22 19:50 PT relay: the end-to-end journeys'
 findings"; the relay's clock runs ahead): fix legs for the defects the end-to-end run found, a
 delivery of them allowed after the RTX half.** The list: `~/scratch/yames-e2e/FINDINGS.md`
-(pictures under `~/scratch/yames-e2e/reports/`). Three legs started at 19:35, all from `coach`
+(pictures under `~/scratch/yames-e2e/reports/`). Three legs started at 19:25, all from `coach`
 44a04256, brief at the end of NEXT-LEGS-s13.md, the shared prompt `/tmp/coach-orch/s13/e2f-prompt.md`
 (each leg STARTS ITS OWN independent opus read and fixes from it; marker
 `/tmp/coach-orch/s13/<leg>-done` = the final sha and one line per finding; code due 21:15):
