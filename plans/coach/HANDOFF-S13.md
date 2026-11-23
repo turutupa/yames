@@ -12,6 +12,33 @@ merged and gated.
 
 ## FOR SESSION 14: read this first (written 19:50 on 2026-11-22; session 13 is near its context limit)
 
+**STATE AT 20:45, WHERE SESSION 13 STOPPED (newest; it corrects the 20:10 state below where they
+differ). Nothing of session 13's is running except the RTX layout shards, which are queue jobs.**
+- `coach` = **09a52eed** (114863d7 + gfix1: the two unit failures of the combination). Gates:
+  tsc, vitest 54,317 passed 0 failed, build, `check:dist-advice` on 09a52eed
+  (`coach-s13-g2-node`); the full layout suite 1,616 passed 0 failed and `test:rust` 1,324 on
+  114863d7. STATUS has two new lines (20:30, 20:45) with every number.
+- **The RTX half: three of four runs read** (STATUS 20:45): **M2 PASS, no revert** (the relay,
+  and an OWNER-UPDATES entry dated 20:25: read it; the runbook's proxy was missed by one Studio
+  check of 2,612, said in STATUS and to be said at the top of TEST-TOMORROW.md); the probe's
+  Vulkan rows PASS (the router loading: p99 0.543 ms, hard gates 0); the router's b2d on Vulkan
+  `VERDICT PASS` (en, de, fr, zh-CN; the relay has the probe rows and still wants the b2d
+  per-language rows: they are in STATUS 20:45 and `~/scratch/yames-rtxh/vk-b2d-r2.md`: send
+  them). **Not read: the four layout shards** (`gates-rtx.sh --summary 5c4c8ae8`; running at
+  20:45, about 80 minutes; known Windows-only failures are listed in HANDOFF-S10). Then one more
+  STATUS line and the relay.
+- **A finding for a later leg (the relay knows)**: with the layers on the CPU on the Vulkan build,
+  the check keeps answering on this PC (median 889 ms, under the record's 1,000 ms limit) while
+  the click's jitter p99 rises to 3.96 ms: the speed record does not turn a CPU fallback off here.
+- **The first delivery is NOT made**: once the shards have ended: `gates-rtx.sh coach --rust`
+  with the touched specs (ask, ask-help, ask-tools, ask-wait, neck, neck-after, coach-settings,
+  session, session-contrast, result-number, smooth), `installer-rtx.sh coach`, the bundle, the
+  dated section at the top of TEST-TOMORROW.md (for a player: what feels different; M2's numbers
+  and the one timeout; the advice card's measured error rate on six fresh sets; the failed bar;
+  each revertable merge by sha; finding 5 as "likely fixed"; the findings left to the owner are
+  now decided by the 20:05 entry, so list what the second delivery will bring), a STATUS line,
+  the relay with the installer's name and SHA-256.
+
 **STATE AT 20:10 (newer than the numbered list below, which was written at 19:50):**
 - **The RTX half is SUBMITTED** (20:00 to 20:02, in the runbook's order, all on the lock
   `coach-rtx`) on `coach` **5c4c8ae8** = delivery 5's app code + the Songs test fixes + docs (the
