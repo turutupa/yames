@@ -1,16 +1,18 @@
 /**
  * The router chosen (leg c3d3bu): the stock choice then reads "off", so Ask's
  * model turn follows the router's languages (`ROUTER_LANGS`) and the router's
- * own state (leg c3d3g-ui, review c3d3bu H1): ready asks it; waiting, loading
- * and warming say the getting-ready line a stock model says; any other state
- * leaves the line to the rules, exactly as with Off (`sendAsk` runs).
+ * own state (leg c3d3g-ui, review c3d3bu H1): ready asks it; every other
+ * state leaves the line to the rules, exactly as with Off (`sendAsk` runs;
+ * review router M2). The languages are pinned to the shipped English-only
+ * switch here, so these hold whatever `ROUTER_LANGS` says
+ * (`routerSwitch.test.ts` pins the switch itself).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CoachAskOutcome } from "../../ipc";
 import { mockInvoke, setInvokeResponse } from "../../test/mocks";
 import { resetCoachBus } from "../../coach/bus";
 import { __resetModelForTests } from "../../coach/ask/model";
-import { routerCatalogueVersion } from "../../coach/ask/routerModel";
+import { __setRouterLangsForTests, routerCatalogueVersion } from "../../coach/ask/routerModel";
 import { fakeHost, toolCtx } from "../../coach/tools/fakeHost";
 import { TEST_PATHS } from "../../coach/tools/testPaths";
 import { __resetAskStoreForTests, getAskState, registerAskSender } from "./askStore";
@@ -57,9 +59,11 @@ const ANSWERS: Record<string, "ask" | "gettingReady" | "rules"> = {
   notOnThisDevice: "rules",
   notDownloaded: "rules",
   onDisk: "rules",
-  waiting: "gettingReady",
-  loading: "gettingReady",
-  warming: "gettingReady",
+  // Review router M2: never the stock model's getting-ready line for the
+  // helper ("waiting" lasts a whole Take); the rules answer as with no helper.
+  waiting: "rules",
+  loading: "rules",
+  warming: "rules",
   ready: "ask",
   unloading: "rules",
   failed: "rules",
@@ -75,6 +79,7 @@ const asks = () => mockInvoke.mock.calls.filter(([cmd]) => cmd === "coach_ask").
 const appTexts = () => getAskState().turns.flatMap((t) => (t.kind === "app" ? [t.text] : []));
 
 beforeEach(() => {
+  __setRouterLangsForTests(["en"]);
   __resetAskStoreForTests();
   __resetModelForTests();
   resetCoachBus();
@@ -86,6 +91,7 @@ beforeEach(() => {
   __setAskToolsForTests(fakeHost({ view: "beat", paths: TEST_PATHS }), toolCtx({ screen: "today" }));
 });
 afterEach(() => {
+  __setRouterLangsForTests(null);
   snap.routerChosen = false;
   snap.routerState = "ready";
   __resetModelTurnForTests();
@@ -97,18 +103,19 @@ afterEach(() => {
 });
 
 describe("modelTurnWanted with the router chosen", () => {
-  it("is the router's languages: en, de, fr, zh-CN; not zh-TW, not the rest", () => {
+  it("is the router's languages: English only; de, fr, zh-CN (measured, unoffered), zh-TW and the rest are not", () => {
     snap.routerChosen = true;
-    for (const lang of ["en", "de", "fr", "zh-CN", "en-GB"]) expect(modelTurnWanted(lang), lang).toBe(true);
-    for (const lang of ["zh-TW", "es", "it", "ja", "ko", "nl", "pl", "pt-BR", "ru", "tr", "vi"]) expect(modelTurnWanted(lang), lang).toBe(false);
+    for (const lang of ["en", "en-GB"]) expect(modelTurnWanted(lang), lang).toBe(true);
+    for (const lang of ["de", "fr", "zh-CN", "zh-TW", "es", "it", "ja", "ko", "nl", "pl", "pt-BR", "ru", "tr", "vi"])
+      expect(modelTurnWanted(lang), lang).toBe(false);
   });
 
   it("follows the router's state: a router that will not answer leaves the line to the rules (search, sendAsk)", () => {
     snap.routerChosen = true;
     for (const state of ALL_STATES) {
       snap.routerState = state;
-      for (const lang of ["en", "de", "zh-CN"]) expect(modelTurnWanted(lang), `${state} ${lang}`).toBe(ANSWERS[state] !== "rules");
-      for (const lang of ["es", "zh-TW"]) expect(modelTurnWanted(lang), `${state} ${lang}`).toBe(false);
+      expect(modelTurnWanted("en"), `${state} en`).toBe(ANSWERS[state] !== "rules");
+      for (const lang of ["de", "zh-CN", "es", "zh-TW"]) expect(modelTurnWanted(lang), `${state} ${lang}`).toBe(false);
     }
   });
 
@@ -120,7 +127,9 @@ describe("modelTurnWanted with the router chosen", () => {
 describe("answerWithModel with the router chosen (review c3d3bu H1)", () => {
   for (const state of ALL_STATES) {
     for (const lang of ["en", "de", "zh-CN", "es", "zh-TW"]) {
-      const on = lang !== "es" && lang !== "zh-TW";
+      // English only: in German (in the list until 2026-11-22 23:35) and the
+      // rest, Ask answers exactly as with Off, whatever the router's state.
+      const on = lang === "en";
       const expected = on ? ANSWERS[state] : "rules";
       it(`${state}, ${lang}: ${expected}`, async () => {
         snap.routerChosen = true;

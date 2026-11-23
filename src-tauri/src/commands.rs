@@ -3755,9 +3755,9 @@ pub async fn load_coach_model(
     tier: Option<String>,
 ) -> Result<bool, String> {
     // The router (leg c3d3a): the same worker and load path, alone in
-    // memory. Not offered in this build (`models::ROUTER_OFFERED`), so only
-    // a debug build's development override can find one; with none it is
-    // "not loaded", like a tier with nothing on disk.
+    // memory. Offered (`models::ROUTER_OFFERED`): the downloaded, checked
+    // file, or a debug build's development override; with none it is "not
+    // loaded", like a tier with nothing on disk.
     if tier.as_deref() == Some(models::ROUTER_TIER) {
         // Read before anything this load may wait for (a blocking thread,
         // the residency lock): a Take's cancel that lands meanwhile still

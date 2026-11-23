@@ -1,7 +1,7 @@
 /**
  * The router's row in the model selector (leg c3d3bu): every state, the
  * presses, the languages. Driven through the row's feed with fakes: the
- * loader's wiring is leg c3d3b's, and Rust's `ROUTER_OFFERED` is false.
+ * loader's wiring is leg c3d3b's; whether Rust offers it does not matter here.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -10,6 +10,7 @@ import { CoachModelSelector, routerStateText } from "./CoachModelSelector";
 import {
   routerLangNames,
   routerRow,
+  routerRowShown,
   setRouterRowFeed,
   type RouterActions,
   type RouterRowInput,
@@ -23,6 +24,7 @@ import {
   setCoachModelDownload,
 } from "../../hooks/coachLoader";
 import type { ModelStatus, RouterStatus } from "../../ipc";
+import { __setRouterLangsForTests } from "../../coach/ask/routerModel";
 import { mockInvoke, setInvokeResponse } from "../../test/mocks";
 
 const BYTES = 1_834_426_208;
@@ -79,10 +81,14 @@ async function mount() {
 const routerEl = () => document.querySelector<HTMLElement>('.coach-model-row[data-router]');
 
 beforeEach(() => {
+  // The shipped English-only switch, pinned here so these hold whatever
+  // `ROUTER_LANGS` says (`routerSwitch.test.ts` pins the switch itself).
+  __setRouterLangsForTests(["en"]);
   __resetCoachLoaderForTests();
   actions = { choose: vi.fn(), download: vi.fn(), pause: vi.fn(), discard: vi.fn() };
 });
 afterEach(async () => {
+  __setRouterLangsForTests(null);
   cleanup();
   setRouterRowFeed(null);
   __resetCoachLoaderForTests();
@@ -123,8 +129,9 @@ describe("routerRow: the row's state, from Rust's words and the loader's", () =>
     expect(routerRow(input({}), "en")!.canDownload).toBe(true);
     expect(routerRow(input({ freeBytes: 1e9 }), "en")!.canDownload).toBe(false);
     expect(routerRow(input({ otherDownloadRunning: true }), "en")!.canDownload).toBe(false);
-    for (const lang of ["de", "fr", "zh-CN", "en-GB"]) expect(routerRow(input({}), lang)!.canDownload, lang).toBe(true);
-    for (const lang of ["zh-TW", "es", "ja", "ru"]) expect(routerRow(input({}), lang)!.canDownload, lang).toBe(false);
+    expect(routerRow(input({}), "en-GB")!.canDownload).toBe(true);
+    // English only: de, fr and zh-CN were in the list until 2026-11-22 23:35.
+    for (const lang of ["de", "fr", "zh-CN", "zh-TW", "es", "ja", "ru"]) expect(routerRow(input({}), lang)!.canDownload, lang).toBe(false);
   });
 
   it("outside its languages it cannot be chosen, unless it is already the choice", () => {
@@ -132,13 +139,31 @@ describe("routerRow: the row's state, from Rust's words and the loader's", () =>
     expect(routerRow(input(onDisk), "es")!.selectable).toBe(false);
     expect(routerRow(input({ ...onDisk, chosen: true }), "es")!.selectable).toBe(true);
     expect(routerRow(input(onDisk), "zh-TW")!.langsHere).toBe(false);
-    expect(routerRow(input(onDisk), "zh-CN")!.langsHere).toBe(true);
+    expect(routerRow(input(onDisk), "zh-CN")!.langsHere).toBe(false);
+    expect(routerRow(input(onDisk), "de")!.langsHere).toBe(false);
+    expect(routerRow(input(onDisk), "en")!.langsHere).toBe(true);
     // Unloading is never a press.
     expect(routerRow(input({ ...onDisk, unloading: true }), "en")!.selectable).toBe(false);
   });
 
+  it("drawn in English always; elsewhere only when something of it is here", () => {
+    const shown = (over: Partial<RouterRowInput>, lang: string) => routerRowShown(routerRow(input(over), lang)!);
+    expect(shown({}, "en")).toBe(true);
+    expect(shown({ noModelHere: "phone" }, "en")).toBe(true);
+    for (const lang of ["de", "fr", "zh-CN", "es"]) {
+      expect(shown({}, lang), lang).toBe(false);
+      expect(shown({ noModelHere: "phone" }, lang), lang).toBe(false);
+      expect(shown({ status: status({ partialBytes: 1 }) }, lang), lang).toBe(true);
+      expect(shown({ status: status({ onDisk: true }) }, lang), lang).toBe(true);
+      expect(shown({ status: status({ onDisk: true }), chosen: true }, lang), lang).toBe(true);
+      // A failed or cancelled download left nothing: no row.
+      expect(shown({ download: { phase: "cancelled", stage: "brain", fraction: null, downloadedBytes: null, totalBytes: null, error: null, code: null } }, lang), lang).toBe(false);
+    }
+  });
+
   it("names its languages in the reader's own, Simplified Chinese by name", () => {
-    expect(routerLangNames("en")).toBe("English, German, French, and Simplified Chinese");
+    expect(routerLangNames("en", ["en"])).toBe("English");
+    expect(routerLangNames("en", ["en", "de", "fr", "zh-CN"])).toBe("English, German, French, and Simplified Chinese");
   });
 });
 
@@ -161,7 +186,8 @@ describe("the selector with the router's row", () => {
     // Review c3d3g L4: "an answer", not "the right answer" (no promise it is right).
     expect(row.textContent).toContain("Only helps Ask pick an answer for what you type. It writes nothing: tips and notes stay rule-made.");
     expect(row.textContent).not.toContain("the right answer");
-    expect(row.textContent).toContain("Works with requests in English, German, French, and Simplified Chinese.");
+    expect(row.textContent).toContain("Works with requests in English.");
+    expect(row.textContent).not.toMatch(/German|French|Chinese/);
     expect(row.textContent).not.toMatch(/[Uu]nderstand/);
     expect(actions.download).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("menuitem", { name: /^Download: Ask helper/ }));
@@ -258,14 +284,19 @@ describe("the selector with the router's row", () => {
     expect(actions.choose).toHaveBeenCalledTimes(1);
   });
 
-  it("never a row that silently does nothing: in a language it does not understand it says so, and offers no press", async () => {
+  it("never a row that silently does nothing: in a language it is not offered in, nothing of it here, no row; on disk, it says so and offers no press", async () => {
     await i18n.changeLanguage("es");
     const button = await mount();
     feed();
     fireEvent.click(button);
-    const row = routerEl()!;
-    expect(row.querySelector('[data-router-langs="not-here"]')).not.toBeNull();
-    expect(row.querySelectorAll('[role="menuitem"]:not([aria-disabled])')).toHaveLength(0);
+    // As before the router was offered: Off and the two stock rows only.
+    expect(routerEl()).toBeNull();
+    expect(screen.getByRole("menu").textContent).not.toContain("Qwen3 1.7B");
+    feed({ status: status({ partialBytes: 400_000_000 }) });
+    const kept = routerEl()!;
+    expect(kept.querySelector('[data-router-langs="not-here"]')).not.toBeNull();
+    // A kept download can be cancelled, never resumed here.
+    expect([...kept.querySelectorAll('[role="menuitem"]:not([aria-disabled])')].map((el) => el.textContent)).toEqual(["Cancelar"]);
     feed({ status: status({ onDisk: true }) });
     const option = routerEl()!.querySelector('[role="menuitemradio"]')!;
     expect(option.getAttribute("aria-disabled")).toBe("true");
@@ -273,7 +304,19 @@ describe("the selector with the router's row", () => {
     expect(actions.choose).not.toHaveBeenCalled();
   });
 
-  it("zh-TW is not one of its languages; zh-CN is", async () => {
+  it("German (in the list until 2026-11-22 23:35): offered, not downloaded, the selector is exactly as before: no row", async () => {
+    await i18n.changeLanguage("de");
+    const button = await mount();
+    fireEvent.click(button);
+    const before = screen.getByRole("menu").textContent;
+    // Offered by Rust, not downloaded: the menu, open, does not change.
+    feed();
+    expect(routerEl()).toBeNull();
+    expect(screen.getByRole("menu").textContent).toBe(before);
+    expect(screen.getByRole("menu").textContent).not.toContain("Qwen3 1.7B");
+  });
+
+  it("English only: zh-TW and zh-CN are not its languages; en is", async () => {
     await i18n.changeLanguage("zh-TW");
     const button = await mount();
     feed({ status: status({ onDisk: true }) });
@@ -281,6 +324,11 @@ describe("the selector with the router's row", () => {
     expect(routerEl()!.querySelector('[data-router-langs="not-here"]')).not.toBeNull();
     cleanup();
     await i18n.changeLanguage("zh-CN");
+    render(<CoachModelSelector />);
+    fireEvent.click(screen.getByRole("button", { name: /./ }));
+    expect(routerEl()!.querySelector('[data-router-langs="not-here"]')).not.toBeNull();
+    cleanup();
+    await i18n.changeLanguage("en");
     render(<CoachModelSelector />);
     fireEvent.click(screen.getByRole("button", { name: /./ }));
     expect(routerEl()!.querySelector('[data-router-langs="here"]')).not.toBeNull();

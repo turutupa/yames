@@ -23,6 +23,7 @@ import {
   routerLangNames,
   routerRow,
   routerRowFromLoader,
+  routerRowShown,
   useRouterRowFeed,
   type RouterActions,
   type RouterDownload,
@@ -193,11 +194,13 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
   // The loader's row (leg c3d3b) wins; the feed is the test seam.
   const routerFeed = useRouterRowFeed();
   const loaderRouter = snap.router;
-  const router = loaderRouter
+  const routerAny = loaderRouter
     ? routerRowFromLoader(loaderRouter, lng)
     : routerFeed
       ? routerRow(routerFeed.input, lng)
       : null;
+  // Not offered in this language and nothing of it here: no row, as before it was offered.
+  const router = routerAny && routerRowShown(routerAny) ? routerAny : null;
   const routerActions: RouterActions | null = loaderRouter ? LOADER_ROUTER_ACTIONS : (routerFeed?.actions ?? null);
   const routerFailure = loaderRouter ? loaderRouter.failure : (routerFeed?.input.failure ?? null);
   const routerChosen = !!router?.chosen;
