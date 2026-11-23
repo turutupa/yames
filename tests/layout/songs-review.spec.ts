@@ -190,24 +190,68 @@ test.describe("where the verdict appears", () => {
   for (const size of HEIGHTS) {
     test(`takes the tab's own frame at ${size.name}`, async ({ page }) => {
       await openShot(page, "songs-review-rushing", size);
-      const where = await page.evaluate(() => {
+      // Where it RESTS, not where it rises from (songs1, 2026-11-22). The
+      // verdict arrives with `songs-review-in`, 140 ms from `translateY(6px)`
+      // (songs.css), and a read taken inside those 140 ms sees the whole panel
+      // shifted down by what is left of the 6 px: the 2.05 px failures had
+      // the animation still running (`[songs1-review]` below prints it). So
+      // the entrance is waited out, on the animation's own `finished`, and
+      // the 2 px still holds against where the panel comes to rest.
+      const measure = () =>
+        page.evaluate(() => {
+          const review = document.querySelector(".songs-review");
+          const frame = document.querySelector(".songs-stage-frame");
+          const pane = document.querySelector(".songs-tab-pane");
+          if (!review || !frame || !pane) return null;
+          const r = review.getBoundingClientRect();
+          const f = frame.getBoundingClientRect();
+          return {
+            dTop: Math.abs(r.top - f.top),
+            dLeft: Math.abs(r.left - f.left),
+            dBottom: Math.abs(r.bottom - f.bottom),
+            // The tab is hidden, not unmounted: alphaTab engraved the score to
+            // this box's width and would have to do it again from scratch.
+            paneHidden: getComputedStyle(pane).visibility === "hidden",
+            paneWidth: pane.getBoundingClientRect().width,
+            transform: getComputedStyle(review).transform,
+            running: review
+              .getAnimations()
+              .map((a) =>
+                `${a instanceof CSSAnimation ? a.animationName : "?"} ${a.playState} at ${String(
+                  Math.round(Number(a.currentTime ?? -1)),
+                )} ms`,
+              )
+              .join(", "),
+          };
+        });
+      const early = await measure();
+      if (early && Math.max(early.dTop, early.dLeft, early.dBottom) > 2) {
+        // What the check used to read, at the same moment, and would have
+        // failed on. In 180 runs every read at once was inside the entrance
+        // (at 67 to 133 ms); the three at 67 ms read 2.05 px.
+        // eslint-disable-next-line no-console
+        console.log(
+          `[songs1-review] ${size.name}: read at once: dTop ${early.dTop.toFixed(2)} dBottom ${early.dBottom.toFixed(
+            2,
+          )} transform ${early.transform}; running: ${early.running || "nothing"}`,
+        );
+      }
+      await page.evaluate(async () => {
         const review = document.querySelector(".songs-review");
-        const frame = document.querySelector(".songs-stage-frame");
-        const pane = document.querySelector(".songs-tab-pane");
-        if (!review || !frame || !pane) return null;
-        const r = review.getBoundingClientRect();
-        const f = frame.getBoundingClientRect();
-        return {
-          dTop: Math.abs(r.top - f.top),
-          dLeft: Math.abs(r.left - f.left),
-          dBottom: Math.abs(r.bottom - f.bottom),
-          // The tab is hidden, not unmounted: alphaTab engraved the score to
-          // this box's width and would have to do it again from scratch.
-          paneHidden: getComputedStyle(pane).visibility === "hidden",
-          paneWidth: pane.getBoundingClientRect().width,
-        };
+        if (!review) return;
+        await Promise.all(
+          review
+            .getAnimations()
+            .filter((a) => a instanceof CSSAnimation && a.animationName === "songs-review-in")
+            .map((a) => a.finished.catch(() => undefined)),
+        );
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       });
+      const where = await measure();
       expect(where, `nothing to measure at ${size.name}`).not.toBeNull();
+      expect(where!.running, "the verdict is still moving after its entrance finished").not.toMatch(
+        /songs-review-in running/,
+      );
       expect(where!.dTop, "the verdict does not start where the tab did").toBeLessThanOrEqual(2);
       expect(where!.dLeft, "the verdict is not over the tab").toBeLessThanOrEqual(2);
       expect(where!.dBottom, "the verdict does not fill the frame").toBeLessThanOrEqual(2);
