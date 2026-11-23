@@ -576,7 +576,7 @@ describe("adv13: the development sets through adviceFor (switch on), against 're
   });
 });
 
-describe("adv17: the entries an everyday question shares need a music word in the question", () => {
+describe("adv17: mind.nerves needs a performing context and no everyday occasion; reading.rhythm needs what is read", () => {
   it("removes cards only: en-15 / en-16's everyday cards are gone, the same how-tos with music in them keep theirs", async () => {
     await on();
     for (const q of [
@@ -584,16 +584,16 @@ describe("adv17: the entries an everyday question shares need a music word in th
       "how do i stop stage fright when presenting at work",
       "how to get over nerves before a presentation",
       "how to speed up my reading",
-      "how to listen better in a meeting",
-      "best way to learn a language by repetition",
-      "tips for keeping a steady rhythm when jogging",
-      "how do i learn a poem by heart",
+      "how do i stop being nervous before my bar exam",
+      "how to stop being nervous before my bass fishing tournament",
+      "my gig job makes me nervous every day, help",
     ]) {
       expect(adviceFor(q, "en"), q).toBeNull();
     }
     for (const [q, id] of [
       ["how do i stop being nervous before a gig", "mind.nerves"],
       ["i get nervous playing in front of friends", "mind.nerves"],
+      ["how do i stop being nervous before playing", "mind.nerves"],
       ["can someone explain note values like quarter notes and eighths", "reading.rhythm"],
       ["how do i play with a band and not step on others", "jam.listen"],
       ["best way to memorise a whole song", "songs.learn"],
@@ -604,15 +604,14 @@ describe("adv17: the entries an everyday question shares need a music word in th
 
   it("no everyday question of en-13 to en-16 gets a card from a guarded entry", async () => {
     await on();
-    const guarded = ["mind.nerves", "songs.learn", "songs.memorise", "songs.byEar", "reading.rhythm", "reading.neck", "jam.listen", "picking.strumPatterns"];
+    const guarded = ["mind.nerves", "reading.rhythm"];
     const leaks: string[] = [];
     for (const [path, f] of Object.entries(SETS)) {
       if (!/en-1[3-6]\.json$/.test(path)) continue;
       const everyday = (f as Fixture & { groups?: { everyday?: string[] } }).groups?.everyday ?? [];
       for (const q of everyday) {
         const id = adviceFor(q, "en")?.id;
-        // "best way to learn to dance in time to music" names music: the list counts it (the check says no to it).
-        if (id && guarded.includes(id) && !/\bmusic\b/.test(q)) leaks.push(`${q} -> ${id}`);
+        if (id && guarded.includes(id)) leaks.push(`${q} -> ${id}`);
       }
     }
     expect(leaks).toEqual([]);

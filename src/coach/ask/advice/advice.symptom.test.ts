@@ -23,6 +23,7 @@ import { normalizeQuestion } from "../match";
 import enText from "./text/en.json";
 import faultParaphrases from "./fixtures/dev/fault-paraphrases.json";
 import symptomRewordings from "./fixtures/dev/symptom-rewordings.json";
+import review17 from "./fixtures/dev/adv17-review1.json";
 import { ADV12_EXTRA_PRONE_IDS, SYMPTOM_PRONE_IDS } from "./advice";
 
 type Fixture = { questions?: { q: string; expect: string[] }[]; none?: string[] };
@@ -161,13 +162,27 @@ describe("adv12: the route, in the order the guards run", () => {
     expect(refused.filter((q) => adviceRoute(q, "triage") !== "refuse")).toEqual([]);
   });
 
-  it("adv17: a symptom question whose only refusal is the set-up named goes to the triage entry, and only to it", async () => {
+  it("adv17 (read 1, finding 12): the read's set-up wordings of tuning, electrics, pain, buying and how-to get no triage card", async () => {
+    __setAdviceOfferedForTests(true);
+    await loadAdvice("en");
+    __setSymptomGateForTests("caveat");
+    const kinds = (qs: string[]) => qs.map((q) => adviceFor(q, "en")?.id ?? null);
+    // As on the tree before adv17: the electrics' three were the triage card already (a pickup or a hum as the sound).
+    expect(kinds(review17.i_tuning).filter((id) => id === TRIAGE_ID)).toEqual([]);
+    expect(kinds(review17.ii_electronics).filter((id) => id === TRIAGE_ID).length).toBe(3);
+    for (const cls of [review17.iii_pain, review17.iv_buying, review17.v_howto]) expect(kinds(cls)).toEqual(cls.map(() => null));
+    for (const q of ["my new strings buzz", "the action is so high my fingertips hurt and it buzzes", "my guitars action feels super low and it buzzes everywhere, will raising it fix it"]) {
+      expect(adviceRoute(q, "triage"), q).toBe("refuse");
+    }
+  });
+
+  it("adv17: a symptom question whose only refusal is the set-up named in a report goes to the triage entry, and only to it", async () => {
     const lifted = [
-      "my new strings buzz",
       "the action is too high and it buzzes",
       "buzz at the nut",
       "after a truss rod tweak everything buzzes on the low strings",
       "new strings and it still rattles at the 3rd fret",
+      "i raised the action but the low strings still fret buzz on one fret",
     ];
     for (const q of lifted) {
       expect(adviceRoute(q, "triage"), q).toBe("triage");
