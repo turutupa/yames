@@ -51,7 +51,8 @@ async function checkNumbers(s, d, row, { held = true } = {}) {
   // r24: the bracket on the strip covers exactly the bars "Measured on bars X to Y" names
   // (none when the words name none); "room to spare" never beside a slipped or thin bar outside them.
   const strip = await d.exec(`
-    const cells = [...document.querySelectorAll('[data-measured]')].map((el) => ({ n: Number(((el.getAttribute('aria-label') || el.innerText).match(/\\d+/) || [NaN])[0]), m: el.getAttribute('data-measured') }));
+    // The cells only: the row (ol.coach-bars-row) carries data-measured="" too.
+    const cells = [...document.querySelectorAll('.coach-bars-row [data-measured]')].map((el) => ({ n: Number(((el.getAttribute('aria-label') || el.innerText).match(/\\d+/) || [NaN])[0]), m: el.getAttribute('data-measured') }));
     const all = [...document.querySelectorAll('button[aria-label^="Bar "]')].map((b) => ({ n: Number(b.getAttribute('aria-label').match(/^Bar (\\d+)/)?.[1]), state: b.getAttribute('aria-label') }));
     const kick = [...document.querySelectorAll('*')].map((e) => e.childElementCount === 0 ? e.innerText : '').find((x) => /BAR BY BAR/i.test(x ?? '')) ?? null;
     return { cells, all, kick };`).catch(() => null);
