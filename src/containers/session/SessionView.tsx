@@ -23,7 +23,6 @@ import {
   reasonLine,
   shownValue,
   shownWindow,
-  windowExtras,
 } from "../../session/coachWords";
 import type { BarCheck } from "../../session/grade";
 import { EDGE_MINUTES, planSession } from "../../session/planner";
@@ -939,21 +938,16 @@ function metricWord(t: ReturnType<typeof useTranslation>["t"], metric: string, v
  * back", and the bars the number was measured on when that is not the whole
  * Take (e2e finding 19): a rate is the scorer's window's, while the fact line
  * under it counts the whole Take, so the window is named and the screen never
- * gives one Take two numbers. Extra notes print the Take's own count: no
+ * gives one Take two numbers. Extra notes too: the number is the count in the
  * window. Exported for its test.
  */
 export function decidedKick(outcome: Pick<TakeOutcome, "grade" | "measures">, t: ReturnType<typeof useTranslation>["t"]): string {
   const check = decidingCheck(outcome.grade, outcome.measures);
   if (!check) return "";
+  // Extra notes as well: the big number is the window's count (e2e finding
+  // 28), named here as a rate's window is.
   const judged = shownWindow(outcome.grade, outcome.measures);
-  const inWindow = judged ? windowExtras(check, outcome.measures) : null;
-  // A miss on extra notes: the big number is the Take's count, the verdict the
-  // window's, so the words say how many of them fell in those bars.
-  const over = !judged
-    ? null
-    : inWindow !== null
-      ? t("session.result.judgedExtras", { ...judged, count: inWindow })
-      : t("session.result.judgedBars", judged);
+  const over = judged ? t("session.result.judgedBars", judged) : null;
   const parts = check.met === true ? [t("session.result.decidedPass"), barText(check, t), over] : [t("session.result.decidedMiss"), over];
   return parts.filter(Boolean).join(" · ");
 }
@@ -970,10 +964,10 @@ function DecidingNumber({ outcome }: { outcome: TakeOutcome }) {
   // The pair on the screen's width in every theme's face (see useFitScale).
   const movedRef = useRef<HTMLDivElement>(null);
   const pairRef = useRef<HTMLSpanElement>(null);
-  // Keyed on the number shown, which on extra notes is the Take's count, not the check's rate.
+  // Keyed on the number shown, which on extra notes is a count, not the check's rate.
   useFitScale(movedRef, pairRef, `${outcome.previousValue}|${check?.metric}|${check ? shownValue(check, outcome.measures) : null}`);
   if (!check) return null;
-  // Extra notes: the Take's count, the one the note and the fact line give (e2e finding 2).
+  // Extra notes: a count, the window's when the window is named over it, else the Take's (e2e findings 2, 28).
   const value = shownValue(check, outcome.measures);
   const metric = metricKey(check.metric);
   const percent = check.metric !== "extraNotes";

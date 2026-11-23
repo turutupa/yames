@@ -151,6 +151,32 @@ describe("what changed since the last Take", () => {
     expect(c.source).toEqual({ kind: "measured", take: 2 });
   });
 
+  it("extra notes: each Take's count in the bars its result judged, as the result printed it, never the whole Take's beside a named window (e2e finding 28)", () => {
+    // This Take: 10 extra notes in ten bars, 4 in bars 1 to 4, the window that failed it.
+    const f = fixture({ extras: 10 });
+    const checks = f.outcome.grade.checks.map((c) => (c.metric === "extraNotes" ? { ...c, value: 4, met: false } : c));
+    const now = { ...f.outcome, grade: { ...f.outcome.grade, verdict: "belowBar" as const, checks } };
+    // The Take before: 9 in the whole Take, 3 per four bars in its bars 1 to 4.
+    const before = row(TUNE.id, {
+      bpm: BPM,
+      startedAt: NOW - DAY,
+      caught: true,
+      passed: false,
+      facts: {
+        verdict: "belowBar",
+        headlineMetric: "extraNotes",
+        headlineValue: 3,
+        headlineMax: 2,
+        measures: { extras: 9, pass: { ...f.outcome.measures.pass! } },
+      } as TakeFacts,
+    });
+    const ctx: CoachContext = { ...f.ctx, lastTake: now, path: PATH, progress: { ...f.ctx.progress, takes: [...f.ctx.progress.takes, before] } };
+    const got = card(whatChanged(ctx)).lines.map(said);
+    expect(got).toContain("ask.card.changed.metric.extras(take=2,before=3,now=4)");
+    expect(got).toContain("ask.card.changed.barsBefore(from=1,to=4)");
+    expect(got).toContain("ask.card.changed.barsNow(take=2,from=1,to=4)");
+  });
+
   it("the same tempo is said as one, never as a change", () => {
     const c = card(whatChanged(withHistory({}, [stored({ bpm: BPM, even: 0.8 })]).ctx));
     expect(said(c.lines[0])).toBe("ask.card.changed.sameTempo(take=2,bpm=90)");
