@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { openShot, noSidewaysScroll, insideViewport, notHitTestable, overlapping, spillingLabels, fitsOnOneLine } from "./fits";
+import { openShot, noSidewaysScroll, insideViewport, notHitTestable, overlapping, spillingLabels, fitsOnOneLine, settleAnimations } from "./fits";
 
 /**
  * The learning side, measured: Today, a Session, Paths and Progress.
@@ -141,6 +141,10 @@ for (const size of SIZES) {
   test(`progress and the recap count no days in a row at ${size.name}`, async ({ page }) => {
     await openShot(page, "progress", size);
     await expect(page.getByTestId("progress-takes")).toBeVisible();
+    // The tiles rise in one after another (`.session-rise`, staggered): on a
+    // busy machine a measure taken mid-rise reads three different tops for
+    // three tiles that rest in one row. Measure where they rest.
+    await settleAnimations(page);
     const tops = await page.getByTestId("progress-totals").evaluate((row) =>
       [...row.children].map((c) => Math.round(c.getBoundingClientRect().top)),
     );
