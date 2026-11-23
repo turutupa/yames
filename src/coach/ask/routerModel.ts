@@ -84,7 +84,7 @@ export function routerCatalogueVersion(): string {
  * their measurement and stay unoffered until the owner asks for them. Dark
  * (not offered), the list is the four measured languages, read by nothing.
  */
-export const ROUTER_LANGS: readonly string[] = ["en", "de", "fr", "zh-CN"];
+export const ROUTER_LANGS: readonly string[] = ["en"];
 
 /** Tests only: a switch other than `ROUTER_LANGS`. Never set by the app. */
 let routerLangsOverride: readonly string[] | null = null;
