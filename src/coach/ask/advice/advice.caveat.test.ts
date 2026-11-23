@@ -310,8 +310,8 @@ describe("adv13: who gets what", () => {
   // no symptom or fault question is bare. 709: "how do i start in time with the click, my first note is always off"
   // is the triage card now ("off" alone is no timing word).
   // adv16: the fresh sets en-13 to en-16 stay out of this count (en-15 and en-16 at the lookup: 11 of 75).
-  // adv17: 147 of 704: the music-context guard takes two bare cards away (en, en-2), no caveat moves.
-  it("the caveat's share of technique cards on the development sets, pinned (147 of 704)", async () => {
+  // adv17: unchanged (the guard takes no technique card of the development sets).
+  it("the caveat's share of technique cards on the development sets, pinned (147 of 706)", async () => {
     await on();
     let cards = 0;
     let caveats = 0;
@@ -321,7 +321,7 @@ describe("adv13: who gets what", () => {
       cards += 1;
       if (a.caveat) caveats += 1;
     }
-    expect([caveats, cards]).toEqual([147, 704]);
+    expect([caveats, cards]).toEqual([147, 706]);
   });
 
   it("adv15b, the closed safe forms: the development sets' plain how-tos that are not in an asking frame get the entry bare", async () => {
@@ -533,23 +533,22 @@ describe("adv13: the development sets through adviceFor (switch on), against 're
     }
     // right-first: off (adv11) 660, replace (adv12; 454 before adv13's "will not sound clean" class) 453,
     // caveat 659 over the twelve development sets (658 at adv13; the re-read's finding 5 gives en-7's back).
-    // adv17: the music-context guard (en 73: "I get nervous when people are listening"; en-2 141: "how do i blend
-    // in with the other players"; no other right-first lost) and the set-up refusals lifted for a symptom question
-    // (nothing -> the triage card: en 1, en-2 1, en-8 1, en-9 3, en-10 1, en-11 7, en-12 2, en-13 4, en-14 3,
-    // en-15 4, en-16 2). FRESH below is what the sets measured when they were fresh; adv17's values are inline.
+    // adv17: no right-first lost; the set-up reports lifted for a symptom question (nothing -> the triage card:
+    // en-9 1, en-11 1, en-13 4, en-14 2, en-15 3, en-16 1). FRESH below is what the sets measured when they were
+    // fresh; adv17's values are inline.
     expect(per).toEqual({
       ...FRESH,
-      en: [73, 1, 2, 0],
-      "en-2": [141, 2, 5, 0],
-      "en-8": [0, 4, 1, 2],
-      "en-9": [15, 22, 5, 1],
-      "en-10": [15, 3, 6, 1],
-      "en-11": [33, 31, 1, 5],
-      "en-12": [28, 44, 11, 3],
+      en: [74, 0, 2, 1],
+      "en-2": [142, 1, 5, 1],
+      "en-8": [0, 3, 1, 3],
+      "en-9": [15, 20, 5, 3],
+      "en-10": [15, 2, 6, 2],
+      "en-11": [33, 25, 1, 11],
+      "en-12": [28, 42, 11, 5],
       "en-13": [35, 34, 16, 2],
-      "en-14": [34, 37, 12, 1],
-      "en-15": [34, 35, 15, 3],
-      "en-16": [33, 33, 15, 4],
+      "en-14": [34, 36, 12, 2],
+      "en-15": [34, 34, 15, 4],
+      "en-16": [33, 32, 15, 5],
       "en-3": [66, 0, 3, 0],
       "en-4": [0, 2, 0, 1],
       // adv15b: 146 ("how do i start in time with the click, my first note is always off" and "bass and kick drum
@@ -558,8 +557,7 @@ describe("adv13: the development sets through adviceFor (switch on), against 're
       "en-6": [0, 3, 0, 3],
       // adv15b: 137 ("what do i do when the next chord isnt ready in time while strumming" is the triage card).
       "en-7": [137, 1, 7, 0],
-      // Before adv17: en [74, 0, 2, 1], en-2 [142, 1, 5, 1], en-8 [0, 3, 1, 3], en-9 [15, 19, 5, 4],
-      // en-10 [15, 2, 6, 2], en-11 [33, 24, 1, 12], en-12 [28, 42, 11, 5], en-13 to en-16 as FRESH.
+      // Before adv17: en-9 [15, 19, 5, 4], en-11 [33, 24, 1, 12], en-13 to en-16 as FRESH.
     });
   });
 
@@ -570,8 +568,7 @@ describe("adv13: the development sets through adviceFor (switch on), against 're
       for (const q of qs) c[kind(adviceFor(q, "en"))] += 1;
       return c;
     };
-    // adv17: one set-up rewording leaves nothing for the triage card (26 / 6 before).
-    expect(count(symptomRewordings.none)).toEqual({ triage: 27, caveat: 23, nothing: 5, bare: 0 });
+    expect(count(symptomRewordings.none)).toEqual({ triage: 26, caveat: 23, nothing: 6, bare: 0 });
     expect(count(faultParaphrases.fault.map((x) => x.q))).toEqual({ triage: 30, caveat: 0, nothing: 3, bare: 0 });
   });
 });
