@@ -874,19 +874,19 @@ export function adviceRoute(text: string, route: SymptomRoute = symptomRoute()):
   if (asksAboutTuning(text) || asksAboutPain(text) || matchCard(text) !== null || tuningSymptom(text)) return "refuse";
   const s = normalizeQuestion(text).replace(/\?/g, "").trim();
   if (REPAIR_REFUSALS.some((re) => re.test(s)) || NOT_ADVICE_MORE.some((re) => re.test(s))) return "refuse";
-  if (route === "triage" && GEAR_NOISE.test(s)) return "refuse";
+  // Old strings stay refused (review adv12 finding 7: the strings', not a triage).
+  if (route === "triage" && (GEAR_NOISE.test(s) || OLD_STRINGS.test(s))) return "refuse";
   // adv17: a symptom question whose only refusal is the set-up named (`setUpNamed`) goes to the triage entry, and
   // only to it (`symptomAnswer`); the triage entry's own check says no to repair-only questions. Under "off", and
   // for a question with no sound in it, the set-up refusals refuse as before.
-  const setUp = setUpNamed(s, route);
   if (route === "triage" && isSymptomQuestion(s)) return "triage";
-  if (setUp) return "refuse";
+  if (setUpNamed(s)) return "refuse";
   return SET_UP_FAULTS.some((re) => re.test(s)) ? "refuse" : "rank";
 }
 
-/** adv17: the set-up refusals (`SET_UP_REFUSALS`), and under the route "triage" strings gone old (`OLD_STRINGS`). */
-function setUpNamed(s: string, route: SymptomRoute = symptomRoute()): boolean {
-  return SET_UP_REFUSALS.some((re) => re.test(s)) || (route === "triage" && OLD_STRINGS.test(s));
+/** adv17: the set-up refusals (`SET_UP_REFUSALS`): the only refusals a symptom question leaves for the triage entry. */
+function setUpNamed(s: string): boolean {
+  return SET_UP_REFUSALS.some((re) => re.test(s));
 }
 
 /**

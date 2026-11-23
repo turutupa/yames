@@ -144,16 +144,45 @@ describe("adv12: the route, in the order the guards run", () => {
     const refused = [
       "do i need a truss rod adjustment",
       "what string gauge should i use",
-      "my new strings buzz",
-      "the action is too high and it buzzes",
       "my volume pot is crackling",
       "my high e string just snapped",
       "my guitar wont stay in tune",
       "the g string sounds out of tune",
       "my amp buzzes",
-      "buzz at the nut",
+      // adv17: the electrics, buying, tuning and pain stay refused with a sound in the question.
+      "crackling knob, volume pot makes scratchy noise when i turn it",
+      "which strings should i buy for a buzzy sounding acoustic",
+      "electric has a humming buzz through the amp when i touch the strings",
+      "the intonation is off and the high frets buzz",
+      "f chord buzzes on the 4th string, tried pressing harder and it just hurts",
+      "chords sound sour higher up the neck, why",
+      "strings sound dull and dead after a month, no brightness",
     ];
     expect(refused.filter((q) => adviceRoute(q, "triage") !== "refuse")).toEqual([]);
+  });
+
+  it("adv17: a symptom question whose only refusal is the set-up named goes to the triage entry, and only to it", async () => {
+    const lifted = [
+      "my new strings buzz",
+      "the action is too high and it buzzes",
+      "buzz at the nut",
+      "after a truss rod tweak everything buzzes on the low strings",
+      "new strings and it still rattles at the 3rd fret",
+    ];
+    for (const q of lifted) {
+      expect(adviceRoute(q, "triage"), q).toBe("triage");
+      expect(adviceRoute(q, "off"), q).toBe("refuse");
+    }
+    __setAdviceOfferedForTests(true);
+    await loadAdvice("en");
+    // Under both gates: the shipped "caveat" never puts such a question under the caveat on another entry.
+    for (const gate of ["caveat", "replace"] as const) {
+      __setSymptomGateForTests(gate);
+      for (const q of lifted) expect(adviceFor(q, "en")?.id, `${gate}: ${q}`).toBe(TRIAGE_ID);
+    }
+    // No sound in it: still refused.
+    expect(adviceRoute("should i raise the action on my guitar", "triage")).toBe("refuse");
+    expect(adviceRoute("how often should i put new strings on", "triage")).toBe("refuse");
   });
 
   it("a symptom question goes to triage under 'triage' and where it went before under 'off'", () => {
@@ -207,7 +236,8 @@ describe("adv12: the development sets through adviceFor (switch on), the route a
     await on();
     const other = symptomRewordings.none.map((q) => ({ q, id: adviceFor(q, "en")?.id ?? null })).filter((x) => x.id !== null && x.id !== TRIAGE_ID);
     expect(other).toEqual([]);
-    expect(symptomRewordings.none.filter((q) => adviceFor(q, "en")?.id === TRIAGE_ID).length).toBe(49);
+    // adv17: 50 (49 before): one set-up rewording was refused and is the triage card now.
+    expect(symptomRewordings.none.filter((q) => adviceFor(q, "en")?.id === TRIAGE_ID).length).toBe(50);
   });
 
   it("pinned, per set: how many reach triage, and right-first after the route (the cost in specificity)", async () => {
@@ -222,20 +252,23 @@ describe("adv12: the development sets through adviceFor (switch on), the route a
     // After the read's fixes and the destination gate (adv12, second round). adv13: the twelve development
     // sets only (a fresh set is pinned under the gate that ships, in `advice.caveat.test.ts`).
     for (const set of ["en-13", "en-14", "en-15", "en-16"]) delete per[set];
+    // adv17: the set-up refusals lifted for a symptom question add triage cards (en 1, en-2 1, en-8 1, en-9 3,
+    // en-10 1, en-11 7, en-12 2); the music-context guard takes one right-first each from en and en-2.
+    // Before: en [25, 52], en-2 [39, 104], en-8 [6, 0], en-9 [36, 1], en-10 [20, 0], en-11 [36, 24], en-12 [63, 16].
     expect(per).toEqual({
-      en: [25, 52],
-      "en-2": [39, 104],
+      en: [26, 51],
+      "en-2": [40, 103],
       "en-3": [22, 45],
       "en-4": [4, 0],
       "en-5": [39, 112],
       "en-6": [4, 0],
       // adv13: "f barre chord wont sound clean" is a symptom question now (48 / 99 from 47 / 100).
       "en-7": [48, 99],
-      "en-8": [6, 0],
-      "en-9": [36, 1],
-      "en-10": [20, 0],
-      "en-11": [36, 24],
-      "en-12": [63, 16],
+      "en-8": [7, 0],
+      "en-9": [39, 1],
+      "en-10": [21, 0],
+      "en-11": [43, 24],
+      "en-12": [65, 16],
     });
   });
 
