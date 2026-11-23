@@ -367,9 +367,9 @@
       "barMissed": "Listón no superado",
       "decidedPass": "Superado",
       "judgedBars": "Medido en los compases {{from}} a {{to}}",
-      "judgedExtras": "{{count}} de ellas en los compases {{from}} a {{to}}",
-      "judgedExtras_many": "{{count}} de ellas en los compases {{from}} a {{to}}",
-      "judgedExtras_other": "{{count}} de ellas en los compases {{from}} a {{to}}",
+      "judgedExtras": "{{count}} nota de más en los compases {{from}} a {{to}}",
+      "judgedExtras_many": "{{count}} notas de más en los compases {{from}} a {{to}}",
+      "judgedExtras_other": "{{count}} notas de más en los compases {{from}} a {{to}}",
       "lastTime": "la última vez",
       "decidedMiss": "Lo que lo frenó",
       "barsTitle": "Compás a compás",
@@ -404,6 +404,7 @@
       "below": {
         "even": "{{value}}% de regularidad con un listón del {{bar}}%. Estaban todas las notas; falla el espacio entre ellas. Mismas notas, mismo tempo.",
         "heard": "Oí {{heard}} de {{expected}} notas, y el tiempo no puede aprobar sin ellas.",
+        "heardBars": "Oí el {{value}}% de las notas en los compases {{from}} a {{to}}, y el tiempo no puede aprobar sin ellas.",
         "extras": "{{extras}} notas que no esperaba. Apaga las cuerdas al aire si están sonando.",
         "accents": "De media, los acentos marcados salieron un {{value}}% más fuertes que las otras notas.",
         "notes": "El {{value}}% de las notas que pude identificar eran las escritas. Mismas notas, mismo tempo, y atento a los trastes.",
@@ -890,6 +891,7 @@
         "extrasWhole_many": "{{count}} notas de más en toda la toma",
         "extrasWhole_other": "{{count}} notas de más en toda la toma",
         "rightNotes": "{{value}}% notas correctas (de {{base}} cuya altura pude oír)",
+        "rightNotesWhole": "{{value}}% notas correctas en toda la toma (de {{base}} cuya altura pude oír)",
         "notesUnchecked": {
           "notRun": "notas correctas: esta vez sin comprobar",
           "tooFast": "notas correctas: demasiado rápidas para que yo oiga su altura",
@@ -915,6 +917,7 @@
       },
       "ready": {
         "lastValue": "Última toma: {{value}}% {{metric}}.",
+        "lastValueBars": "Última toma: {{value}}% {{metric}} en los compases {{from}} a {{to}}.",
         "lastCount": "Última toma: {{value}} {{metric}}.",
         "lastPassed": "Última toma: superada a {{bpm}}.",
         "lastNotCaught": "Última toma: no oí lo suficiente."

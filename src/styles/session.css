@@ -2067,6 +2067,12 @@
   font-size: 0.4em;
   font-weight: 500;
 }
+/* The bars the number was measured on (e2fd second review, item 2): a line of its own under the pair. */
+.session-recap-number small.session-recap-bars {
+  display: block;
+  margin: 4px 0 0;
+  font-size: 11px;
+}
 /* What the number before the arrow is (e2e finding 20): a line of its own above the pair. */
 .session-recap-number small.session-recap-before {
   display: block;

@@ -367,9 +367,9 @@
       "barMissed": "Seuil non atteint",
       "decidedPass": "Réussi",
       "judgedBars": "Relevé sur les mesures {{from}} à {{to}}",
-      "judgedExtras": "{{count}} d'entre elles sur les mesures {{from}} à {{to}}",
-      "judgedExtras_many": "{{count}} d'entre elles sur les mesures {{from}} à {{to}}",
-      "judgedExtras_other": "{{count}} d'entre elles sur les mesures {{from}} à {{to}}",
+      "judgedExtras": "{{count}} note en trop sur les mesures {{from}} à {{to}}",
+      "judgedExtras_many": "{{count}} notes en trop sur les mesures {{from}} à {{to}}",
+      "judgedExtras_other": "{{count}} notes en trop sur les mesures {{from}} à {{to}}",
       "lastTime": "la dernière fois",
       "decidedMiss": "Ce qui a coincé",
       "barsTitle": "Mesure par mesure",
@@ -404,6 +404,7 @@
       "below": {
         "even": "{{value}} % de régularité pour un seuil de {{bar}} %. Toutes les notes étaient là ; c'est l'espace entre elles. Mêmes notes, même tempo.",
         "heard": "J'ai entendu {{heard}} notes sur {{expected}}, et le placement ne peut pas passer sans elles.",
+        "heardBars": "J'ai entendu {{value}} % des notes sur les mesures {{from}} à {{to}}, et le placement ne peut pas passer sans elles.",
         "extras": "{{extras}} notes que je n'attendais pas. Étouffe les cordes inutilisées si elles résonnent.",
         "accents": "En moyenne, les accents marqués sont sortis {{value}} % plus fort que les autres notes.",
         "notes": "{{value}} % des notes dont j'ai pu reconnaître la hauteur étaient celles écrites. Mêmes notes, même tempo, et attention aux cases.",
@@ -890,6 +891,7 @@
         "extrasWhole_many": "{{count}} notes en trop dans toute la prise",
         "extrasWhole_other": "{{count}} notes en trop dans toute la prise",
         "rightNotes": "{{value}} % de bonnes notes (sur {{base}} dont j'ai pu juger la hauteur)",
+        "rightNotesWhole": "{{value}} % de bonnes notes dans toute la prise (sur {{base}} dont j'ai pu juger la hauteur)",
         "notesUnchecked": {
           "notRun": "bonnes notes : pas vérifiées cette fois",
           "tooFast": "bonnes notes : trop rapides pour que j'en juge la hauteur",
@@ -915,6 +917,7 @@
       },
       "ready": {
         "lastValue": "Dernière prise : {{value}} % {{metric}}.",
+        "lastValueBars": "Dernière prise : {{value}} % {{metric}} sur les mesures {{from}} à {{to}}.",
         "lastCount": "Dernière prise : {{value}} {{metric}}.",
         "lastPassed": "Dernière prise : réussie à {{bpm}}.",
         "lastNotCaught": "Dernière prise : je n'en ai pas entendu assez."

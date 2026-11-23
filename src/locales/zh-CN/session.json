@@ -353,8 +353,8 @@
       "barMissed": "未过及格线",
       "decidedPass": "通过",
       "judgedBars": "按第 {{from}} 到 {{to}} 小节测得",
-      "judgedExtras": "其中 {{count}} 个在第 {{from}} 到 {{to}} 小节",
-      "judgedExtras_other": "其中 {{count}} 个在第 {{from}} 到 {{to}} 小节",
+      "judgedExtras": "第 {{from}} 到 {{to}} 小节里有 {{count}} 个多余的音",
+      "judgedExtras_other": "第 {{from}} 到 {{to}} 小节里有 {{count}} 个多余的音",
       "lastTime": "上次",
       "decidedMiss": "卡在这里",
       "barsTitle": "逐小节",
@@ -388,6 +388,7 @@
       "below": {
         "even": "均匀度 {{value}}%，及格线 {{bar}}%。音都在，问题在音与音之间的间隔。同样的音，同样的速度。",
         "heard": "我只听到 {{expected}} 个音中的 {{heard}} 个，没有这些音，节奏也过不了。",
+        "heardBars": "第 {{from}} 到 {{to}} 小节里我只听到 {{value}}% 的音，没有这些音，节奏也过不了。",
         "extras": "有 {{extras}} 个我没预料到的音。如果不弹的弦在响，把它们闷住。",
         "accents": "标记的重音平均比其他音更响 {{value}}%。",
         "notes": "我能听出音高的音里，{{value}}% 是谱上的音。同样的音，同样的速度，注意品位。",
@@ -860,6 +861,7 @@
         "extrasWhole": "整遍中 {{count}} 个多余的音",
         "extrasWhole_other": "整遍中 {{count}} 个多余的音",
         "rightNotes": "正确的音 {{value}}%（我能判断音高的 {{base}} 个音中）",
+        "rightNotesWhole": "整遍中正确的音 {{value}}%（我能判断音高的 {{base}} 个音中）",
         "notesUnchecked": {
           "notRun": "正确的音：这次没有检查",
           "tooFast": "正确的音：太快，我判断不了音高",
@@ -884,6 +886,7 @@
       },
       "ready": {
         "lastValue": "上一遍：{{metric}} {{value}}%。",
+        "lastValueBars": "上一遍：第 {{from}} 到 {{to}} 小节 {{metric}} {{value}}%。",
         "lastCount": "上一遍：{{metric}} {{value}}。",
         "lastPassed": "上一遍：在 {{bpm}} 通过。",
         "lastNotCaught": "上一遍：我听到的不够。"

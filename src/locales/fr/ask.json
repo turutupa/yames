@@ -200,6 +200,8 @@
           "notes": "Bonnes notes : {{before}} % dans cette prise, {{now}} % dans la prise {{take}}.",
           "hold": "Régularité tenue jusqu'à la fin : {{before}} % dans cette prise, {{now}} % dans la prise {{take}}."
         },
+        "barsBefore": "Le chiffre de cette prise a été relevé sur ses mesures {{from}} à {{to}}.",
+        "barsNow": "Le chiffre de la prise {{take}} a été relevé sur ses mesures {{from}} à {{to}}.",
         "noPair": "Cette prise et la prise {{take}} ne partagent aucun chiffre mesuré que je puisse mettre côte à côte.",
         "verdict": {
           "bothPassed": "Les deux ont atteint le seuil.",
@@ -266,6 +268,11 @@
         }
       },
       "distance": {
+        "bars": "La prise {{take}} a été jugée sur ses mesures {{from}} à {{to}}, et les chiffres ici viennent de ces mesures.",
+        "barsExtras": {
+          "met": "Notes en trop : {{value}} sur les mesures {{from}} à {{to}} de la prise {{take}}, dans le seuil de {{bar}} ou moins sur {{over}} mesures.",
+          "short": "Notes en trop : {{value}} sur les mesures {{from}} à {{to}} de la prise {{take}}, plus que le seuil n'en permet ({{bar}} ou moins sur {{over}} mesures)."
+        },
         "short": {
           "even": "Régulier : {{value}} % dans la prise {{take}}, à {{count}} point du seuil de {{bar}} %.",
           "even_many": "Régulier : {{value}} % dans la prise {{take}}, à {{count}} points du seuil de {{bar}} %.",

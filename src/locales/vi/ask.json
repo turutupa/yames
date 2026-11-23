@@ -191,6 +191,8 @@
           "notes": "Đúng nốt: {{before}}% ở lượt đó, {{now}}% ở lượt {{take}}.",
           "hold": "Độ đều giữ đến cuối: {{before}}% ở lượt đó, {{now}}% ở lượt {{take}}."
         },
+        "barsBefore": "Số đo của lượt đó được đo trên ô nhịp {{from}} đến {{to}} của nó.",
+        "barsNow": "Số đo của lượt {{take}} được đo trên ô nhịp {{from}} đến {{to}} của nó.",
         "noPair": "Lượt đó và lượt {{take}} không có chung một số đo nào để tôi đặt cạnh nhau.",
         "verdict": {
           "bothPassed": "Cả hai đều đạt mức đạt.",
@@ -250,6 +252,11 @@
         }
       },
       "distance": {
+        "bars": "Lượt {{take}} được đánh giá trên ô nhịp {{from}} đến {{to}} của nó, và các số ở đây lấy từ những ô nhịp đó.",
+        "barsExtras": {
+          "met": "Nốt thừa: {{value}} ở ô nhịp {{from}} đến {{to}} của lượt {{take}}, nằm trong mức đạt {{bar}} hoặc ít hơn trong {{over}} ô nhịp.",
+          "short": "Nốt thừa: {{value}} ở ô nhịp {{from}} đến {{to}} của lượt {{take}}, nhiều hơn mức đạt cho phép ({{bar}} hoặc ít hơn trong {{over}} ô nhịp)."
+        },
         "short": {
           "even": "Độ đều: {{value}}% ở lượt {{take}}, thiếu {{count}} điểm so với mức đạt {{bar}}%.",
           "even_other": "Độ đều: {{value}}% ở lượt {{take}}, thiếu {{count}} điểm so với mức đạt {{bar}}%.",

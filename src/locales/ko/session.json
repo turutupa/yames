@@ -353,8 +353,8 @@
       "barMissed": "기준 미달",
       "decidedPass": "통과",
       "judgedBars": "{{from}}~{{to}}번째 마디에서 측정",
-      "judgedExtras": "그중 {{count}}개가 {{from}}~{{to}}번째 마디",
-      "judgedExtras_other": "그중 {{count}}개가 {{from}}~{{to}}번째 마디",
+      "judgedExtras": "{{from}}~{{to}}번째 마디에 불필요한 음 {{count}}개",
+      "judgedExtras_other": "{{from}}~{{to}}번째 마디에 불필요한 음 {{count}}개",
       "lastTime": "지난번",
       "decidedMiss": "발목을 잡은 것",
       "barsTitle": "마디별",
@@ -388,6 +388,7 @@
       "below": {
         "even": "고르기 {{value}}%, 통과 기준은 {{bar}}%. 음은 다 있었고, 문제는 음 사이 간격이에요. 같은 음, 같은 템포로 다시.",
         "heard": "{{expected}}음 중 {{heard}}음만 들렸고, 음이 없으면 타이밍도 통과할 수 없습니다.",
+        "heardBars": "{{from}}~{{to}}번째 마디에서 음의 {{value}}%만 들렸고, 음이 없으면 타이밍도 통과할 수 없습니다.",
         "extras": "예상하지 못한 음이 {{extras}}개 있었습니다. 안 치는 줄이 울리면 뮤트하세요.",
         "accents": "표시된 액센트의 평균이 다른 음의 평균보다 {{value}}% 크게 나왔습니다.",
         "notes": "음정을 알아들은 음 중 {{value}}%가 악보대로였습니다. 같은 음, 같은 템포로, 프렛을 잘 보며 다시.",
@@ -860,6 +861,7 @@
         "extrasWhole": "테이크 전체에서 불필요한 음 {{count}}개",
         "extrasWhole_other": "테이크 전체에서 불필요한 음 {{count}}개",
         "rightNotes": "맞는 음 {{value}}% (음높이를 판별한 {{base}}개 중)",
+        "rightNotesWhole": "테이크 전체에서 맞는 음 {{value}}% (음높이를 판별한 {{base}}개 중)",
         "notesUnchecked": {
           "notRun": "맞는 음: 이번엔 확인 못 함",
           "tooFast": "맞는 음: 너무 빨라서 음높이를 판별하지 못함",
@@ -884,6 +886,7 @@
       },
       "ready": {
         "lastValue": "지난 테이크: {{metric}} {{value}}%.",
+        "lastValueBars": "지난 테이크: {{from}}~{{to}}번째 마디에서 {{metric}} {{value}}%.",
         "lastCount": "지난 테이크: {{metric}} {{value}}개.",
         "lastPassed": "지난 테이크: {{bpm}}에서 통과.",
         "lastNotCaught": "지난 테이크: 충분히 듣지 못했어요."

@@ -354,8 +354,8 @@
       "barMissed": "Çıta geçilmedi",
       "decidedPass": "Geçti",
       "judgedBars": "{{from}}. ile {{to}}. ölçüler arasında ölçüldü",
-      "judgedExtras": "bunların {{count}} tanesi {{from}}. ile {{to}}. ölçüler arasında",
-      "judgedExtras_other": "bunların {{count}} tanesi {{from}}. ile {{to}}. ölçüler arasında",
+      "judgedExtras": "{{from}}. ile {{to}}. ölçüler arasında {{count}} fazla nota",
+      "judgedExtras_other": "{{from}}. ile {{to}}. ölçüler arasında {{count}} fazla nota",
       "lastTime": "geçen sefer",
       "decidedMiss": "Geri tutan",
       "barsTitle": "Ölçü ölçü",
@@ -389,6 +389,7 @@
       "below": {
         "even": "Çıta %{{bar}} iken düzgünlük %{{value}}. Notaların hepsi vardı; sorun aralarındaki boşlukta. Aynı notalar, aynı tempo.",
         "heard": "{{expected}} notadan {{heard}} tanesini duydum; onlar olmadan zamanlama geçemez.",
+        "heardBars": "{{from}}. ile {{to}}. ölçüler arasındaki notaların %{{value}} kadarını duydum ve onlar olmadan zamanlama geçemez.",
         "extras": "Beklemediğim {{extras}} nota. Boştaki teller çınlıyorsa onları sustur.",
         "accents": "Ortalama olarak, işaretli aksanlar diğer notalardan %{{value}} daha yüksek çıktı.",
         "notes": "Perdesini seçebildiğim notaların %{{value}}'i yazılanlardı. Aynı notalar, aynı tempo, perdelere dikkat.",
@@ -861,6 +862,7 @@
         "extrasWhole": "tüm denemede {{count}} fazla nota",
         "extrasWhole_other": "tüm denemede {{count}} fazla nota",
         "rightNotes": "%{{value}} doğru nota (sesini belirleyebildiğim {{base}} notadan)",
+        "rightNotesWhole": "tüm denemede %{{value}} doğru nota (sesini belirleyebildiğim {{base}} notadan)",
         "notesUnchecked": {
           "notRun": "doğru notalar: bu sefer kontrol edilmedi",
           "tooFast": "doğru notalar: sesini belirlemek için çok hızlı",
@@ -885,6 +887,7 @@
       },
       "ready": {
         "lastValue": "Son deneme: %{{value}} {{metric}}.",
+        "lastValueBars": "Son deneme: {{from}}. ile {{to}}. ölçüler arasında %{{value}} {{metric}}.",
         "lastCount": "Son deneme: {{value}} {{metric}}.",
         "lastPassed": "Son deneme: {{bpm}} tempoda geçti.",
         "lastNotCaught": "Son deneme: yeterince duyamadım."

@@ -209,6 +209,8 @@
           "notes": "Właściwe nuty: {{before}}% w tamtym podejściu, {{now}}% w podejściu {{take}}.",
           "hold": "Równość utrzymana do końca: {{before}}% w tamtym podejściu, {{now}}% w podejściu {{take}}."
         },
+        "barsBefore": "Liczba z tamtego podejścia została zmierzona w jego taktach od {{from}} do {{to}}.",
+        "barsNow": "Liczba z podejścia {{take}} została zmierzona w jego taktach od {{from}} do {{to}}.",
         "noPair": "To podejście i podejście {{take}} nie mają wspólnej zmierzonej liczby, którą mogę zestawić.",
         "verdict": {
           "bothPassed": "Oba osiągnęły poprzeczkę.",
@@ -282,6 +284,11 @@
         }
       },
       "distance": {
+        "bars": "Podejście {{take}} oceniono w jego taktach od {{from}} do {{to}}, a liczby tutaj pochodzą z tych taktów.",
+        "barsExtras": {
+          "met": "Dodatkowe nuty: {{value}} w taktach od {{from}} do {{to}} podejścia {{take}}, w granicach poprzeczki: {{bar}} lub mniej w {{over}} taktach.",
+          "short": "Dodatkowe nuty: {{value}} w taktach od {{from}} do {{to}} podejścia {{take}}, więcej, niż dopuszcza poprzeczka ({{bar}} lub mniej w {{over}} taktach)."
+        },
         "short": {
           "even": "Równo: {{value}}% w podejściu {{take}}, {{count}} punkt poniżej poprzeczki {{bar}}%.",
           "even_few": "Równo: {{value}}% w podejściu {{take}}, {{count}} punkty poniżej poprzeczki {{bar}}%.",

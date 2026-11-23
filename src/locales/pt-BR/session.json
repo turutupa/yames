@@ -367,9 +367,9 @@
       "barMissed": "Meta não batida",
       "decidedPass": "Aprovado",
       "judgedBars": "Medido nos compassos {{from}} a {{to}}",
-      "judgedExtras": "{{count}} delas nos compassos {{from}} a {{to}}",
-      "judgedExtras_many": "{{count}} delas nos compassos {{from}} a {{to}}",
-      "judgedExtras_other": "{{count}} delas nos compassos {{from}} a {{to}}",
+      "judgedExtras": "{{count}} nota extra nos compassos {{from}} a {{to}}",
+      "judgedExtras_many": "{{count}} notas extras nos compassos {{from}} a {{to}}",
+      "judgedExtras_other": "{{count}} notas extras nos compassos {{from}} a {{to}}",
       "lastTime": "da última vez",
       "decidedMiss": "O que segurou",
       "barsTitle": "Compasso a compasso",
@@ -404,6 +404,7 @@
       "below": {
         "even": "{{value}}% de regularidade para uma meta de {{bar}}%. Todas as notas estavam lá; é o espaço entre elas. Mesmas notas, mesmo andamento.",
         "heard": "Ouvi {{heard}} de {{expected}} notas, e o tempo não passa sem elas.",
+        "heardBars": "Ouvi {{value}}% das notas nos compassos {{from}} a {{to}}, e o tempo não passa sem elas.",
         "extras": "{{extras}} notas que eu não esperava. Abafe as cordas soltas se estiverem soando.",
         "accents": "Em média, os acentos marcados saíram {{value}}% mais fortes que as outras notas.",
         "notes": "{{value}}% das notas que consegui identificar eram as escritas. Mesmas notas, mesmo andamento, e atenção às casas.",
@@ -890,6 +891,7 @@
         "extrasWhole_many": "{{count}} notas extras na tomada inteira",
         "extrasWhole_other": "{{count}} notas extras na tomada inteira",
         "rightNotes": "{{value}}% de notas certas (de {{base}} que pude identificar)",
+        "rightNotesWhole": "{{value}}% de notas certas na tomada inteira (de {{base}} que pude identificar)",
         "notesUnchecked": {
           "notRun": "notas certas: não conferidas desta vez",
           "tooFast": "notas certas: rápido demais para eu identificar",
@@ -915,6 +917,7 @@
       },
       "ready": {
         "lastValue": "Última tomada: {{value}}% {{metric}}.",
+        "lastValueBars": "Última tomada: {{value}}% {{metric}} nos compassos {{from}} a {{to}}.",
         "lastCount": "Última tomada: {{value}} {{metric}}.",
         "lastPassed": "Última tomada: passou a {{bpm}}.",
         "lastNotCaught": "Última tomada: não captei o suficiente."

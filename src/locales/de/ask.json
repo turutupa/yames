@@ -191,6 +191,8 @@
           "notes": "Richtige Töne: {{before}} % in jenem Take, {{now}} % in Take {{take}}.",
           "hold": "Gleichmäßigkeit bis zum Ende gehalten: {{before}} % in jenem Take, {{now}} % in Take {{take}}."
         },
+        "barsBefore": "Die Zahl jenes Takes wurde in seinen Takten {{from}} bis {{to}} gemessen.",
+        "barsNow": "Die Zahl von Take {{take}} wurde in seinen Takten {{from}} bis {{to}} gemessen.",
         "noPair": "Jener Take und Take {{take}} teilen keinen gemessenen Wert, den ich nebeneinanderstellen kann.",
         "verdict": {
           "bothPassed": "Beide haben die Messlatte erreicht.",
@@ -250,6 +252,11 @@
         }
       },
       "distance": {
+        "bars": "Take {{take}} wurde in seinen Takten {{from}} bis {{to}} bewertet, und die Zahlen hier stammen aus diesen Takten.",
+        "barsExtras": {
+          "met": "Zusätzliche Töne: {{value}} in Takt {{from}} bis {{to}} von Take {{take}}, innerhalb der Messlatte von {{bar}} oder weniger in {{over}} Takten.",
+          "short": "Zusätzliche Töne: {{value}} in Takt {{from}} bis {{to}} von Take {{take}}, mehr, als die Messlatte erlaubt ({{bar}} oder weniger in {{over}} Takten)."
+        },
         "short": {
           "even": "Gleichmäßig: {{value}} % in Take {{take}}, {{count}} Punkt unter der Messlatte von {{bar}} %.",
           "even_other": "Gleichmäßig: {{value}} % in Take {{take}}, {{count}} Punkte unter der Messlatte von {{bar}} %.",

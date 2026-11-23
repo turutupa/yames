@@ -353,8 +353,8 @@
       "barMissed": "Chưa đạt mức",
       "decidedPass": "Đạt",
       "judgedBars": "Đo trên ô nhịp {{from}} đến {{to}}",
-      "judgedExtras": "{{count}} nốt trong số đó ở ô nhịp {{from}} đến {{to}}",
-      "judgedExtras_other": "{{count}} nốt trong số đó ở ô nhịp {{from}} đến {{to}}",
+      "judgedExtras": "{{count}} nốt thừa ở ô nhịp {{from}} đến {{to}}",
+      "judgedExtras_other": "{{count}} nốt thừa ở ô nhịp {{from}} đến {{to}}",
       "lastTime": "lần trước",
       "decidedMiss": "Điều kéo lại",
       "barsTitle": "Từng ô nhịp",
@@ -388,6 +388,7 @@
       "below": {
         "even": "Độ đều {{value}}%, mức là {{bar}}%. Đủ nốt cả; vấn đề là khoảng cách giữa chúng. Cùng nốt, cùng tempo.",
         "heard": "Tôi nghe được {{heard}} trên {{expected}} nốt, mà thiếu nốt thì nhịp không thể đạt.",
+        "heardBars": "Tôi nghe được {{value}}% số nốt ở ô nhịp {{from}} đến {{to}}, mà thiếu nốt thì nhịp không thể đạt.",
         "extras": "{{extras}} nốt tôi không chờ đợi. Nếu dây không chơi đang ngân, hãy chặn chúng lại.",
         "accents": "Trung bình, các nhấn được đánh dấu vang to hơn các nốt khác {{value}}%.",
         "notes": "{{value}}% số nốt tôi nhận ra cao độ là đúng nốt đã viết. Cùng nốt, cùng tempo, và để ý phím đàn.",
@@ -860,6 +861,7 @@
         "extrasWhole": "{{count}} nốt thừa trong cả lượt",
         "extrasWhole_other": "{{count}} nốt thừa trong cả lượt",
         "rightNotes": "{{value}}% nốt đúng (trong {{base}} nốt tôi nhận ra được cao độ)",
+        "rightNotesWhole": "{{value}}% nốt đúng trong cả lượt (trong {{base}} nốt tôi nhận ra được cao độ)",
         "notesUnchecked": {
           "notRun": "đúng nốt: lần này chưa kiểm tra",
           "tooFast": "đúng nốt: nhanh quá nên tôi không nhận ra cao độ",
@@ -884,6 +886,7 @@
       },
       "ready": {
         "lastValue": "Lượt trước: {{value}}% {{metric}}.",
+        "lastValueBars": "Lượt trước: {{value}}% {{metric}} ở ô nhịp {{from}} đến {{to}}.",
         "lastCount": "Lượt trước: {{value}} {{metric}}.",
         "lastPassed": "Lượt trước: đạt ở {{bpm}}.",
         "lastNotCaught": "Lượt trước: tôi không nghe đủ."

@@ -150,6 +150,20 @@ export function windowExtras(check: Pick<BarCheck, "metric" | "value">, measures
   return Math.round((check.value * bars) / EXTRAS_PER_BARS);
 }
 
+/**
+ * The bars a check's printed number is about, when they are not the whole
+ * Take: every rate the scorer reports is its window's; extra notes print the
+ * Take's own count (`shownValue`), so they name none. For a line that quotes
+ * the number away from the result screen (the ready line, the recap, Ask).
+ */
+export function numberWindow(
+  check: Pick<BarCheck, "metric">,
+  measures: Pick<TakeMeasures, "pass"> | Partial<Pick<TakeMeasures, "pass">> | null | undefined,
+): { from: number; to: number } | null {
+  if (check.metric === "extraNotes") return null;
+  return judgedBars(measures as Pick<TakeMeasures, "pass"> | null | undefined);
+}
+
 /** `score/pass.rs` EXTRAS_PER_BARS: the extra-notes mark is per four bars. */
 const EXTRAS_PER_BARS = 4;
 
@@ -308,6 +322,16 @@ export function takeLine(grade: TakeGrade, measures: TakeMeasures, bpm: number):
     case "belowBar": {
       const check = decidingCheck(grade);
       const metric = check ? metricKey(check.metric) : "even";
+      // Notes heard measured on a stretch of the Take: the lead names that
+      // stretch and its own share, never the whole Take's count, which can
+      // meet the mark (e2fd second review, item 3).
+      const bars = check?.metric === "notesHeard" ? judgedBars(measures) : null;
+      if (check && bars) {
+        return {
+          key: "session.coach.below.heardBars",
+          values: { ...values, value: displayValue(check) ?? 0, bar: displayBar(check) ?? 0, from: bars.from, to: bars.to },
+        };
+      }
       const key =
         metric === "even" && measures.heard < measures.expected
           ? "session.coach.below.evenSome"

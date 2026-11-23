@@ -200,6 +200,8 @@
           "notes": "Notas correctas: {{before}}% en esa toma, {{now}}% en la toma {{take}}.",
           "hold": "Regularidad mantenida hasta el final: {{before}}% en esa toma, {{now}}% en la toma {{take}}."
         },
+        "barsBefore": "La cifra de esa toma se midió en sus compases {{from}} a {{to}}.",
+        "barsNow": "La cifra de la toma {{take}} se midió en sus compases {{from}} a {{to}}.",
         "noPair": "Esa toma y la toma {{take}} no comparten ninguna cifra medida que pueda poner una junto a otra.",
         "verdict": {
           "bothPassed": "Las dos alcanzaron el listón.",
@@ -266,6 +268,11 @@
         }
       },
       "distance": {
+        "bars": "La toma {{take}} se juzgó en sus compases {{from}} a {{to}}, y las cifras de aquí son de esos compases.",
+        "barsExtras": {
+          "met": "Notas de más: {{value}} en los compases {{from}} a {{to}} de la toma {{take}}, dentro del listón de {{bar}} o menos en {{over}} compases.",
+          "short": "Notas de más: {{value}} en los compases {{from}} a {{to}} de la toma {{take}}, más de las que permite el listón ({{bar}} o menos en {{over}} compases)."
+        },
         "short": {
           "even": "Regular: {{value}}% en la toma {{take}}, a {{count}} punto del listón del {{bar}}%.",
           "even_many": "Regular: {{value}}% en la toma {{take}}, a {{count}} puntos del listón del {{bar}}%.",

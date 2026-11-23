@@ -141,10 +141,12 @@ describe("what changed since the last Take", () => {
     expect(c.lines.map(said)).toEqual([
       "ask.card.changed.tempo(take=2,before=85,bpm=90)",
       "ask.card.changed.metric.even(take=2,before=79,now=90)",
+      // This Take's 90% is the scorer's bars 1 to 4: named (e2fd second review, item 2).
+      "ask.card.changed.barsNow(take=2,from=1,to=4)",
       "ask.card.changed.verdict.nowPassed(take=2)",
     ]);
     expect(text(c)).toBe(
-      "The last measured Take before Take 2 was at 85 BPM; Take 2 was at 90 BPM. Even: 79% in that Take, 90% in Take 2. That Take was below the pass mark; Take 2 met it.",
+      "The last measured Take before Take 2 was at 85 BPM; Take 2 was at 90 BPM. Even: 79% in that Take, 90% in Take 2. Take 2's number was measured on its bars 1 to 4. That Take was below the pass mark; Take 2 met it.",
     );
     expect(c.source).toEqual({ kind: "measured", take: 2 });
   });
@@ -499,11 +501,13 @@ describe("how far the pass mark is", () => {
     const { ctx, exercise } = fixture({ failOn: "timingEvenness", slipped: [0, 4] });
     const c = card(passMarkDistance(ctx));
     const got = c.lines.map(said);
-    expect(got[0]).toBe("ask.card.distance.short.even(take=2,value=79,bar=85,over=4,count=6)");
+    // The fixture's window is bars 1 to 4 of 10: named first (e2fd second review, item 2).
+    expect(got[0]).toBe("ask.card.distance.bars(take=2,from=1,to=4)");
+    expect(got[1]).toBe("ask.card.distance.short.even(take=2,value=79,bar=85,over=4,count=6)");
     expect(got).toContain("ask.card.distance.met.heard(take=2,value=100,bar=95,over=4)");
-    expect(got).toContain("ask.card.distance.met.extras(take=2,value=0,bar=2,over=4)");
+    expect(got).toContain("ask.card.distance.barsExtras.met(take=2,value=0,bar=2,over=4,from=1,to=4)");
     expect(got[got.length - 1]).toBe(`ask.card.distance.tempo(take=2,bpm=90,passAt=${exercise.tempo.passAtBpm})`);
-    expect(english(c.lines[0])).toBe("Even: 79% in Take 2, 6 points short of the pass mark of 85%.");
+    expect(english(c.lines[1])).toBe("Even: 79% in Take 2, 6 points short of the pass mark of 85%.");
     expect(c.source).toEqual({ kind: "measured", take: 2 });
   });
 
@@ -518,15 +522,15 @@ describe("how far the pass mark is", () => {
     const checks = f.outcome.grade.checks.map((c) => (c.metric === "timingEvenness" ? { ...c, value: 0.846, met: false } : c));
     const ctx = { ...f.ctx, lastTake: { ...f.outcome, grade: { ...f.outcome.grade, checks } } };
     const c = card(passMarkDistance(ctx));
-    expect(said(c.lines[0])).toBe("ask.card.distance.under.even(take=2,bar=85)");
-    expect(english(c.lines[0])).toBe("Even in Take 2: less than a point short of the pass mark of 85%.");
+    expect(said(c.lines[1])).toBe("ask.card.distance.under.even(take=2,bar=85)");
+    expect(english(c.lines[1])).toBe("Even in Take 2: less than a point short of the pass mark of 85%.");
   });
 
   it("short by one point: '1 point', never '1 points' (int1b)", () => {
     const f = fixture({ failOn: "timingEvenness", slipped: [0, 4] });
     const checks = f.outcome.grade.checks.map((c) => (c.metric === "timingEvenness" ? { ...c, value: 0.84, met: false } : c));
     const ctx = { ...f.ctx, lastTake: { ...f.outcome, grade: { ...f.outcome.grade, checks } } };
-    expect(english(card(passMarkDistance(ctx)).lines[0])).toBe("Even: 84% in Take 2, 1 point short of the pass mark of 85%.");
+    expect(english(card(passMarkDistance(ctx)).lines[1])).toBe("Even: 84% in Take 2, 1 point short of the pass mark of 85%.");
   });
 
   it("a check the cards have no words for is counted and said, never skipped (int1b)", () => {
@@ -545,9 +549,13 @@ describe("how far the pass mark is", () => {
     const f = fixture({ failOn: "timingEvenness", slipped: [0, 4] });
     // The scorer's rate is 4 per four bars; the Take had 10, and its result says 10.
     const checks = f.outcome.grade.checks.map((c) => (c.metric === "extraNotes" ? { ...c, value: 4, met: false } : c));
-    const measures = { ...f.outcome.measures, extras: 10 };
+    // A window that is the whole Take (a named stretch is the test above it).
+    const measures = { ...f.outcome.measures, extras: 10, pass: { ...f.outcome.measures.pass!, windowBars: 10 } };
     const ctx = { ...f.ctx, lastTake: { ...f.outcome, measures, grade: { ...f.outcome.grade, checks } } };
     expect(card(passMarkDistance(ctx)).lines.map(said)).toContain("ask.card.distance.short.extras(take=2,value=10,bar=2,over=4)");
+    // Bars 1 to 4 judged: their own count, named (4 per four bars over four bars is 4).
+    const windowed = { ...f.ctx, lastTake: { ...f.outcome, measures: { ...measures, pass: f.outcome.measures.pass }, grade: { ...f.outcome.grade, checks } } };
+    expect(card(passMarkDistance(windowed)).lines.map(said)).toContain("ask.card.distance.barsExtras.short(take=2,value=4,bar=2,over=4,from=1,to=4)");
   });
 
   it("a check not measured is counted, never given a number", () => {
@@ -557,6 +565,18 @@ describe("how far the pass mark is", () => {
     const c = card(passMarkDistance(ctx));
     expect(c.lines.map(said)).toContain("ask.card.distance.unmeasured(take=2,count=1)");
     expect(keys(c).some((k) => k.endsWith(".heard"))).toBe(false);
+  });
+
+  it("a window that is a stretch of the Take: named first, and the extra notes are that stretch's, never the Take's six 'within the pass mark' (e2fd second review, item 2)", () => {
+    // The scorer judged bars 1 to 4 (no extras there); the whole Take had 6 in 10 bars, over the mark.
+    const { ctx } = fixture({ extras: 6 });
+    const c = card(passMarkDistance(ctx));
+    const got = c.lines.map(said);
+    expect(got[0]).toBe("ask.card.distance.bars(take=2,from=1,to=4)");
+    expect(got).toContain("ask.card.distance.barsExtras.met(take=2,value=0,bar=2,over=4,from=1,to=4)");
+    expect(got.some((l) => l.startsWith("ask.card.distance.met.extras"))).toBe(false);
+    expect(text(c)).not.toMatch(/Extra notes: 6 .*within the pass mark/);
+    expect(english(c.lines[0])).toBe("Take 2 was judged on its bars 1 to 4, and the numbers here are from those bars.");
   });
 
   it("a Take not caught: its reason, no distance", () => {

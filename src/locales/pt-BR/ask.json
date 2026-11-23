@@ -200,6 +200,8 @@
           "notes": "Notas certas: {{before}}% nessa tomada, {{now}}% na tomada {{take}}.",
           "hold": "Regularidade mantida até o fim: {{before}}% nessa tomada, {{now}}% na tomada {{take}}."
         },
+        "barsBefore": "O número dessa tomada foi medido nos compassos {{from}} a {{to}} dela.",
+        "barsNow": "O número da tomada {{take}} foi medido nos compassos {{from}} a {{to}} dela.",
         "noPair": "Essa tomada e a tomada {{take}} não compartilham nenhum número medido que eu possa colocar lado a lado.",
         "verdict": {
           "bothPassed": "As duas atingiram a meta.",
@@ -266,6 +268,11 @@
         }
       },
       "distance": {
+        "bars": "A tomada {{take}} foi julgada nos compassos {{from}} a {{to}} dela, e os números aqui são desses compassos.",
+        "barsExtras": {
+          "met": "Notas a mais: {{value}} nos compassos {{from}} a {{to}} da tomada {{take}}, dentro da meta de {{bar}} ou menos em {{over}} compassos.",
+          "short": "Notas a mais: {{value}} nos compassos {{from}} a {{to}} da tomada {{take}}, mais do que a meta permite ({{bar}} ou menos em {{over}} compassos)."
+        },
         "short": {
           "even": "Regular: {{value}}% na tomada {{take}}, a {{count}} ponto da meta de {{bar}}%.",
           "even_many": "Regular: {{value}}% na tomada {{take}}, a {{count}} pontos da meta de {{bar}}%.",

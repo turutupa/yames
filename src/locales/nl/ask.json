@@ -191,6 +191,8 @@
           "notes": "Juiste noten: {{before}}% in die take, {{now}}% in take {{take}}.",
           "hold": "Gelijkmatigheid tot het einde volgehouden: {{before}}% in die take, {{now}}% in take {{take}}."
         },
+        "barsBefore": "Het getal van die take is gemeten op zijn maten {{from}} tot {{to}}.",
+        "barsNow": "Het getal van take {{take}} is gemeten op zijn maten {{from}} tot {{to}}.",
         "noPair": "Die take en take {{take}} delen geen gemeten getal dat ik naast elkaar kan zetten.",
         "verdict": {
           "bothPassed": "Beide haalden de lat.",
@@ -250,6 +252,11 @@
         }
       },
       "distance": {
+        "bars": "Take {{take}} is beoordeeld op zijn maten {{from}} tot {{to}}, en de getallen hier komen uit die maten.",
+        "barsExtras": {
+          "met": "Extra noten: {{value}} in maat {{from}} tot {{to}} van take {{take}}, binnen de lat van {{bar}} of minder in {{over}} maten.",
+          "short": "Extra noten: {{value}} in maat {{from}} tot {{to}} van take {{take}}, meer dan de lat toestaat ({{bar}} of minder in {{over}} maten)."
+        },
         "short": {
           "even": "Gelijkmatig: {{value}}% in take {{take}}, {{count}} punt onder de lat van {{bar}}%.",
           "even_other": "Gelijkmatig: {{value}}% in take {{take}}, {{count}} punten onder de lat van {{bar}}%.",

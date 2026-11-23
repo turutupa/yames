@@ -379,10 +379,10 @@
       "barMissed": "Poprzeczka nie przeskoczona",
       "decidedPass": "Zaliczone",
       "judgedBars": "Zmierzone w taktach od {{from}} do {{to}}",
-      "judgedExtras": "{{count}} z nich w taktach od {{from}} do {{to}}",
-      "judgedExtras_few": "{{count}} z nich w taktach od {{from}} do {{to}}",
-      "judgedExtras_many": "{{count}} z nich w taktach od {{from}} do {{to}}",
-      "judgedExtras_other": "{{count}} z nich w taktach od {{from}} do {{to}}",
+      "judgedExtras": "{{count}} nadmiarowa nuta w taktach od {{from}} do {{to}}",
+      "judgedExtras_few": "{{count}} nadmiarowe nuty w taktach od {{from}} do {{to}}",
+      "judgedExtras_many": "{{count}} nadmiarowych nut w taktach od {{from}} do {{to}}",
+      "judgedExtras_other": "{{count}} nadmiarowej nuty w taktach od {{from}} do {{to}}",
       "lastTime": "ostatnio",
       "decidedMiss": "Co zatrzymało",
       "barsTitle": "Takt po takcie",
@@ -418,6 +418,7 @@
       "below": {
         "even": "Równość {{value}}% przy poprzeczce {{bar}}%. Wszystkie nuty były; chodzi o odstępy między nimi. Te same nuty, to samo tempo.",
         "heard": "Usłyszałem {{heard}} z {{expected}} nut, a bez nich rytm nie może zaliczyć.",
+        "heardBars": "Usłyszałem {{value}}% nut w taktach od {{from}} do {{to}}, a bez nich rytm nie może zaliczyć.",
         "extras": "Nuty, których się nie spodziewałem: {{extras}}. Wycisz wolne struny, jeśli dzwonią.",
         "accents": "Zaznaczone akcenty wypadły średnio o {{value}}% głośniej niż pozostałe nuty.",
         "notes": "{{value}}% nut, których wysokość rozpoznałem, było zapisanymi. Te same nuty, to samo tempo, i uważaj na progi.",
@@ -918,6 +919,7 @@
         "extrasWhole_many": "{{count}} nadmiarowych nut w całym podejściu",
         "extrasWhole_other": "{{count}} nadmiarowej nuty w całym podejściu",
         "rightNotes": "{{value}}% właściwych nut (z {{base}}, których wysokość dało się określić)",
+        "rightNotesWhole": "{{value}}% właściwych nut w całym podejściu (z {{base}}, których wysokość dało się określić)",
         "notesUnchecked": {
           "notRun": "właściwe nuty: tym razem niesprawdzone",
           "tooFast": "właściwe nuty: za szybko, by określić wysokość",
@@ -944,6 +946,7 @@
       },
       "ready": {
         "lastValue": "Ostatnie podejście: {{value}}% {{metric}}.",
+        "lastValueBars": "Ostatnie podejście: {{value}}% {{metric}} w taktach od {{from}} do {{to}}.",
         "lastCount": "Ostatnie podejście: {{value}} {{metric}}.",
         "lastPassed": "Ostatnie podejście: zaliczone w {{bpm}}.",
         "lastNotCaught": "Ostatnie podejście: nie udało mi się wychwycić wystarczająco dużo."

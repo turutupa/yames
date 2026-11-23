@@ -355,8 +355,8 @@
       "barMissed": "Pass mark not met",
       "decidedPass": "Passed",
       "judgedBars": "Measured on bars {{from}} to {{to}}",
-      "judgedExtras": "{{count}} of them in bars {{from}} to {{to}}",
-      "judgedExtras_other": "{{count}} of them in bars {{from}} to {{to}}",
+      "judgedExtras": "{{count}} extra note in bars {{from}} to {{to}}",
+      "judgedExtras_other": "{{count}} extra notes in bars {{from}} to {{to}}",
       "lastTime": "last time",
       "decidedMiss": "What held it back",
       "barsTitle": "Bar by bar",
@@ -390,6 +390,7 @@
       "below": {
         "even": "{{value}}% even against a pass mark of {{bar}}%. Every note was there; it's the spacing between them. Same notes, same tempo.",
         "heard": "I heard {{heard}} of {{expected}} notes, and timing can't pass without them.",
+        "heardBars": "I heard {{value}}% of the notes in bars {{from}} to {{to}}, and timing can't pass without them.",
         "extras": "{{extras}} notes I wasn't expecting. Keep the idle strings quiet if they're ringing.",
         "accents": "On average, the marked accents came out {{value}}% louder than the other notes.",
         "notes": "{{value}}% of the notes I could pitch were the written ones. Same notes, same tempo, and watch the frets.",
@@ -887,6 +888,7 @@
       },
       "ready": {
         "lastValue": "Last Take: {{value}}% {{metric}}.",
+        "lastValueBars": "Last Take: {{value}}% {{metric}} on bars {{from}} to {{to}}.",
         "lastCount": "Last Take: {{value}} {{metric}}.",
         "lastPassed": "Last Take: passed at {{bpm}}.",
         "lastNotCaught": "Last Take: I didn't catch enough."

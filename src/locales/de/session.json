@@ -355,8 +355,8 @@
       "barMissed": "Latte nicht erreicht",
       "decidedPass": "Bestanden",
       "judgedBars": "Gemessen in Takt {{from}} bis {{to}}",
-      "judgedExtras": "{{count}} davon in Takt {{from}} bis {{to}}",
-      "judgedExtras_other": "{{count}} davon in Takt {{from}} bis {{to}}",
+      "judgedExtras": "{{count}} zusätzlicher Ton in Takt {{from}} bis {{to}}",
+      "judgedExtras_other": "{{count}} zusätzliche Töne in Takt {{from}} bis {{to}}",
       "lastTime": "letztes Mal",
       "decidedMiss": "Daran lag es",
       "barsTitle": "Takt für Takt",
@@ -390,6 +390,7 @@
       "below": {
         "even": "{{value}} % gleichmäßig bei einer Latte von {{bar}} %. Alle Töne waren da, es liegt am Abstand dazwischen. Gleiche Töne, gleiches Tempo.",
         "heard": "Ich habe {{heard}} von {{expected}} Tönen gehört, und ohne sie kann das Timing nicht bestehen.",
+        "heardBars": "Ich habe {{value}} % der Töne in Takt {{from}} bis {{to}} gehört, und ohne sie kann das Timing nicht bestehen.",
         "extras": "{{extras}} Töne, mit denen ich nicht gerechnet habe. Dämpf die freien Saiten, falls sie mitklingen.",
         "accents": "Im Durchschnitt kamen die markierten Akzente {{value}} % lauter heraus als die anderen Töne.",
         "notes": "{{value}} % der Töne, deren Höhe ich erkennen konnte, waren die notierten. Gleiche Töne, gleiches Tempo, und achte auf die Bünde.",
@@ -862,6 +863,7 @@
         "extrasWhole": "{{count}} zusätzlicher Ton im ganzen Take",
         "extrasWhole_other": "{{count}} zusätzliche Töne im ganzen Take",
         "rightNotes": "{{value}} % richtige Töne (von {{base}}, die ich bestimmen konnte)",
+        "rightNotesWhole": "{{value}} % richtige Töne im ganzen Take (von {{base}}, die ich bestimmen konnte)",
         "notesUnchecked": {
           "notRun": "richtige Töne: diesmal nicht geprüft",
           "tooFast": "richtige Töne: zu schnell, als dass ich sie bestimmen konnte",
@@ -886,6 +888,7 @@
       },
       "ready": {
         "lastValue": "Letzter Take: {{value}} % {{metric}}.",
+        "lastValueBars": "Letzter Take: {{value}} % {{metric}} in Takt {{from}} bis {{to}}.",
         "lastCount": "Letzter Take: {{value}} {{metric}}.",
         "lastPassed": "Letzter Take: bestanden bei {{bpm}}.",
         "lastNotCaught": "Letzter Take: Ich habe nicht genug mitbekommen."

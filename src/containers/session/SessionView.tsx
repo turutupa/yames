@@ -19,6 +19,7 @@ import {
   displayValue,
   metricKey,
   notCaughtHint,
+  numberWindow,
   reasonLine,
   shownValue,
   shownWindow,
@@ -1838,11 +1839,8 @@ function RecapItem({ step, session }: { step: PlanStep; session: SessionRun }) {
       </div>
     );
   }
-  const { metric, value, percent, met, before } = recapNumber(outcomes);
-  // "Before this Session" is only true when no earlier step of it graded this Exercise (e2fd review, item 7).
-  const gradedEarlierHere = session.run.outcomes.some(
-    (o) => o.exerciseId === first.exerciseId && o.stepId !== first.stepId && o.grade.verdict !== "notCaught",
-  );
+  const { metric, value, percent, met, before, bars } = recapNumber(outcomes);
+  const gradedEarlierHere = gradedBeforeInSession(session.run.outcomes, first);
   return (
     <div className="session-recap-item session-glass session-rise">
       <div className="session-recap-text">
@@ -1870,9 +1868,35 @@ function RecapItem({ step, session }: { step: PlanStep; session: SessionRun }) {
             {percent ? "%" : ""}
           </b>
           <small>{metricWord(t, metric, value)}</small>
+          {/* The result named the stretch this rate is from; so does the recap (e2fd second review, item 2). */}
+          {bars && (
+            <small className="session-recap-bars" data-testid="session-recap-bars">
+              {t("session.result.judgedBars", { from: bars.from, to: bars.to })}
+            </small>
+          )}
         </div>
       )}
     </div>
+  );
+}
+
+/**
+ * Whether a step played EARLIER in this Session graded the same Exercise: the
+ * recap's arrow then starts from a Take of this Session, and "Before this
+ * Session" would be false (e2fd review, item 7). Only Takes before the step's
+ * first, and only a pass or a miss: a later step ("Find my edge from here"),
+ * a Take not caught, too short or ungraded does not make it so (e2fd second
+ * review, item 4). Exported for its test.
+ */
+export function gradedBeforeInSession(outcomes: readonly TakeOutcome[], first: TakeOutcome): boolean {
+  const at = outcomes.indexOf(first);
+  const earlier = at < 0 ? [] : outcomes.slice(0, at);
+  return earlier.some(
+    (o) =>
+      o.exerciseId === first.exerciseId &&
+      o.stepId !== first.stepId &&
+      !o.ungraded &&
+      (o.grade.verdict === "passed" || o.grade.verdict === "belowBar"),
   );
 }
 
@@ -1886,6 +1910,8 @@ export function recapNumber(outcomes: readonly TakeOutcome[]): {
   percent: boolean;
   met: boolean;
   before: number | null;
+  /** The bars the number was measured on, when not the whole Take (as the result named them). */
+  bars: { from: number; to: number } | null;
 } {
   const graded = outcomes.filter((o) => o.grade.headline && o.grade.verdict !== "notCaught");
   const lastGraded = graded[graded.length - 1];
@@ -1909,6 +1935,7 @@ export function recapNumber(outcomes: readonly TakeOutcome[]): {
       graded[0]?.previousValue != null && head && comparable
         ? displayValue({ metric: head.metric, value: graded[0].previousValue })
         : null,
+    bars: head ? numberWindow(head, lastGraded?.measures) : null,
   };
 }
 

@@ -16,8 +16,9 @@ import { describe, expect, it } from "vitest";
 import type { ScorerPassResult } from "../ipc";
 import type { Exercise } from "../paths/format";
 import { factLine } from "../coach/takeNote";
-import { decidedKick, recapNumber } from "../containers/session/SessionView";
-import { decidingCheck, displayValue, judgedBars, shownValue, shownWindow, wholeTakeValue } from "./coachWords";
+import { lastTakeLead } from "../containers/session/SessionCoach";
+import { decidedKick, gradedBeforeInSession, recapNumber } from "../containers/session/SessionView";
+import { decidingCheck, displayValue, judgedBars, shownValue, shownWindow, takeLine, wholeTakeValue } from "./coachWords";
 import { gradeTake } from "./grade";
 import { evennessOf } from "./progress";
 import type { TakeFacts } from "./progress";
@@ -54,6 +55,21 @@ type Shape = {
   heldFrom?: number;
 };
 
+/**
+ * Ten bars whose counts agree with the Take's (second review, item 6): the
+ * notes due add up to `expected`, and the missed ones fall in the first bars,
+ * at most three a bar, which then slipped (the placement: bars 1 and 2).
+ */
+function perBarOf(expected: number, heard: number): TakeMeasures["perBar"] {
+  const due = Array.from({ length: 10 }, (_u, i) => Math.floor(expected / 10) + (i < expected % 10 ? 1 : 0));
+  let missing = expected - heard;
+  return due.map((d) => {
+    const miss = Math.min(missing, 3, d);
+    missing -= miss;
+    return { due: d, heard: d - miss, evenness: miss > 0 ? 0.6 : 0.95 };
+  });
+}
+
 function outcomeOf(s: Shape): TakeOutcome {
   const windowBars = s.windowBars ?? 4;
   const pass: ScorerPassResult = {
@@ -80,7 +96,7 @@ function outcomeOf(s: Shape): TakeOutcome {
     noteIdentity: null,
     barsPlayed: 10,
     barEvenness: null,
-    perBar: Array.from({ length: 10 }, () => ({ due: 4, heard: 4, evenness: 0.95 })),
+    perBar: perBarOf(s.expected, s.heard),
     caught: true,
     pass,
   };
@@ -265,7 +281,14 @@ describe("finding 19: the Exercise's result follows the same rule", () => {
     expect(decidedKick(miss, t)).toBe('session.result.decidedMiss · session.result.judgedExtras{"from":5,"to":8,"count":3}');
   });
 
-  it("extra notes print the Take's own count: no window named", () => {
+  it("the fixture's bars agree with its counts: the placement's slipped bars are 1 and 2", () => {
+    const bars = PLACEMENT.measures.perBar!;
+    expect(bars.reduce((n, b) => n + b.due, 0)).toBe(36);
+    expect(bars.reduce((n, b) => n + b.heard, 0)).toBe(30);
+    expect(bars.flatMap((b, i) => (b.heard < b.due ? [i + 1] : []))).toEqual([1, 2]);
+  });
+
+  it("extra notes as the big number are the Take's own count; the bars are named only with their own count", () => {
     const extras = outcomeOf({
       verdict: "failed",
       windowFrom: 4,
@@ -282,6 +305,60 @@ describe("finding 19: the Exercise's result follows the same rule", () => {
     expect(decidedKick(extras, t)).not.toContain("judgedBars");
     expect(decidedKick(extras, t)).toContain('"count":3');
     expect(decidedKick(CLEAN, t)).toBe("session.result.decidedPass · session.result.barChipCount{\"bar\":2}");
+  });
+});
+
+describe("second review, item 2: the window's number names its bars away from the result screen too", () => {
+  /** A miss on notes heard in bars 1 to 4 (15 of 16), the whole Take 35 of 36: it meets the mark. */
+  const heardMiss = () =>
+    outcomeOf({ verdict: "failed", windowFrom: 0, even: 0.9, heardRate: 15 / 16, extrasPerFour: 0, heard: 35, expected: 36, extras: 0, heldBars: 0 });
+
+  it("the ready line names the bars of the number it quotes", () => {
+    const miss = heardMiss();
+    expect(miss.grade.verdict).toBe("belowBar");
+    expect(lastTakeLead(t, miss)).toBe('session.note.ready.lastValueBars{"value":94,"metric":"session.metric.heard","from":1,"to":4}');
+    // A window that is the whole Take: the plain line, as before.
+    const whole = outcomeOf({ verdict: "failed", windowFrom: 0, windowBars: 10, even: 0.9, heardRate: 0.9, extrasPerFour: 0, heard: 36, expected: 40, extras: 0, heldBars: 0 });
+    expect(lastTakeLead(t, whole)).toContain("session.note.ready.lastValue{");
+  });
+
+  it("the recap names the bars of its number; the placement's 100% says bars 3 to 6", () => {
+    expect(recapNumber([PLACEMENT]).bars).toEqual({ from: 3, to: 6 });
+    expect(recapNumber([PLACEMENT]).value).toBe(100);
+    expect(recapNumber([WHOLE]).bars).toBeNull();
+    // Extra notes print the Take's own count: no bars.
+    expect(recapNumber([CLEAN]).percent).toBe(false);
+    expect(recapNumber([CLEAN]).bars).toBeNull();
+  });
+
+  it("the lead of a miss on notes heard names the bars, never the whole Take's count that meets the mark (item 3)", () => {
+    const miss = heardMiss();
+    const line = takeLine(miss.grade, miss.measures, BPM);
+    expect(line.key).toBe("session.coach.below.heardBars");
+    expect(line.values).toMatchObject({ value: 94, from: 1, to: 4 });
+  });
+});
+
+describe("second review, item 4: 'Before this Session' follows whether the arrow's start is from before it", () => {
+  const step = (stepId: string, verdict: "passed" | "failed", exerciseId = EXERCISE.id) => ({
+    ...outcomeOf({ verdict, windowFrom: 0, even: 0.9, heardRate: 1, extrasPerFour: 0, heard: 36, expected: 36, extras: 0, heldBars: verdict === "passed" ? 8 : 0 }),
+    stepId,
+    exerciseId,
+  });
+
+  it("a LATER step on the same Exercise (Find my edge from here) leaves the first step's label", () => {
+    const first = step("block-1", "passed");
+    const edge = step("edge-1", "failed");
+    expect(gradedBeforeInSession([first, edge], first)).toBe(false);
+    // The edge step's own recap starts from the first step's Take: no label there.
+    expect(gradedBeforeInSession([first, edge], edge)).toBe(true);
+  });
+
+  it("an earlier Take not graded, or on another Exercise, does not hide it", () => {
+    const notCaught = { ...step("warm-1", "failed"), grade: { ...step("warm-1", "failed").grade, verdict: "notCaught" as const } };
+    const other = step("block-0", "passed", "other-exercise");
+    const first = step("block-1", "passed");
+    expect(gradedBeforeInSession([notCaught, other, first], first)).toBe(false);
   });
 });
 
