@@ -22,7 +22,8 @@
       "subtitleTouch": "Tocca una scheda per sentire il clic o provare il tema. Il tema veste Oggi, i Percorsi e il manico.",
       "soundHeading": "Suono del click",
       "themeHeading": "Tema",
-      "moreThemes": "Altri temi nelle Impostazioni"
+      "moreThemes": "Altri temi nelle Impostazioni",
+      "current": "In uso ora: {{name}}. Scegli un'altra scheda per cambiarlo."
     },
     "handsFree": {
       "title": "Le mani restano sullo strumento",
@@ -174,7 +175,7 @@
         "yes": "Sì, valuta come suono",
         "yesDesc": "Yames ascolta da un microfono o un ingresso diretto e controlla tempo e note. Ora lo configuri.",
         "no": "No, solo il clic e l'immagine",
-        "noDesc": "Niente ascolta e non viene chiesto il microfono. Minuti e serie contano lo stesso.",
+        "noDesc": "Niente ascolta e non viene chiesto il microfono. Minuti e take contano lo stesso.",
         "noNote": "Le sessioni si suoneranno senza valutazione. Puoi attivarla da qualsiasi sessione o nelle Impostazioni."
       }
     },
@@ -210,6 +211,7 @@
       "coachTiming": "Disattivato: risposte dalle tue take e dai tuoi percorsi",
       "inputNone": "Non configurato",
       "instrumentNone": "Non ancora scelto",
+      "asNow": "{{name}}, come adesso",
       "alwaysOnTop": "Sempre in primo piano",
       "start": "Vai a Oggi",
       "tour": "Mostrami in giro",
@@ -325,7 +327,7 @@
         "progress": {
           "title": "Tempo pulito",
           "body": "Progressi conta il tempo pulito: il più veloce a cui hai superato l'asticella, non solo il più veloce che hai suonato. È questo il numero da far crescere.",
-          "bodyOff": "Progressi tiene i tuoi minuti, la tua serie e i tempi suonati. Con la valutazione accesa aggiunge il tuo tempo pulito.",
+          "bodyOff": "Progressi tiene i tuoi minuti, i tuoi take e i tempi suonati. Con la valutazione accesa aggiunge il tuo tempo pulito.",
           "bodyAsk": "Progressi conta il tempo pulito: il più veloce a cui hai superato l'asticella, non solo il più veloce che hai suonato. È questo il numero da far crescere."
         }
       }

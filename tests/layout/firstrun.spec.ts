@@ -51,6 +51,34 @@ for (const [scene, next] of Object.entries(SCENES)) {
   }
 }
 
+/**
+ * Finding 8 (the owner, 2026-11-22): "Sound & look" changes nothing by being
+ * opened. On a first run's Mono the window stays Mono, nothing is pressed, and
+ * the line that names what is in effect fits the card at all four widths.
+ */
+const LOOK_SIZES = [
+  { width: 1400, height: 900 },
+  { width: 1280, height: 800 },
+  { width: 960, height: 720 },
+  { width: 620, height: 780 },
+];
+for (const size of LOOK_SIZES) {
+  test(`finding 8: Sound & look arrives without a repaint and says what is current at ${size.width}px`, async ({ page }) => {
+    await openShot(page, "firstrun-sound-look", size, "mono");
+    await page.waitForTimeout(300);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "mono");
+    await expect(page.locator('.onboarding-card [aria-pressed="true"]')).toHaveCount(0);
+    for (const note of ['[data-testid="onboarding-sound-current"]', '[data-testid="onboarding-theme-current"]']) {
+      await page.locator(note).scrollIntoViewIfNeeded();
+      await expect(page.locator(note)).toBeVisible();
+      await insideViewport(page, note, `${note} at ${size.width}px`, size);
+    }
+    await expect(page.locator('[data-testid="onboarding-theme-current"]')).toContainText("Mono");
+    await noSidewaysScroll(page, `sound-look at ${size.width}px`);
+    await shot(page, `wizlook-sound-look-${size.width}`);
+  });
+}
+
 /** wiz1: a first run checks no card (a checked card that is no choice is a false statement). */
 async function noneChecked(page: Page) {
   const cards = page.locator(".instrument-picker-card");

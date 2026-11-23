@@ -103,6 +103,7 @@ import { SongsView } from "../songs/SongsView";
 import { useScheduleLeavesWithSong } from "../songs/useScheduleLeavesWithSong";
 import { useSongsDue } from "../songs/review/useSongsDue";
 import { useOpenedSong } from "../songs/useOpenedSong";
+import { useSongsListen } from "../songs/useSongsListen";
 import { FullscreenView } from "../zen/FullscreenView";
 import { PresetSidebar } from "../../components/presets/PresetSidebar";
 import type { PresetSidebarHandle } from "../../components/presets/PresetSidebar";
@@ -662,7 +663,7 @@ export function MainWindow() {
    * Today's Session, and everything that runs it (`src/session/`).
    *
    * After the hooks above because it reuses them: it runs through the coach
-   * session's call order so a Session is kept in the history, and a jam step
+   * session's call order so a Session's input is opened and closed in turn, and a jam step
    * plays from the jam library.
    */
   const sessionRun = useSessionRun({
@@ -734,6 +735,19 @@ export function MainWindow() {
   const listenSwitch = useMemo(
     () => ({ on: listen.on, onToggle: listen.toggle }),
     [listen.on, listen.toggle],
+  );
+  // Listen on Songs (finding 21): the same switch, the input and nothing else;
+  // the Songs review judges the pass. On by the player's press only, ended when
+  // they turn it off, leave Songs or leave it idle ten minutes.
+  const songsListen = useSongsListen({
+    view,
+    isPlaying: state.isPlaying,
+    listening: evaluation.enabled,
+    setListening: evaluation.setListening,
+  });
+  const songsListenSwitch = useMemo(
+    () => ({ on: songsListen.on, onToggle: songsListen.toggle, hint: "songs" as const }),
+    [songsListen.on, songsListen.toggle],
   );
   const openToolRuns = useCallback(() => {
     revealToolRuns();
@@ -2534,7 +2548,10 @@ export function MainWindow() {
         )
       )}
 
-      {tour.offerVisible && view !== "settings" && !holdNudges && (
+      {/* Not on Songs: the offer sits in the bar's slot, which the song's
+          head fills there (review of finding 18's fix); it waits for the next
+          screen instead. */}
+      {tour.offerVisible && view !== "settings" && view !== "songs" && !holdNudges && (
         <TourOfferToast
           onAccept={tour.acceptOffer}
           onDismiss={tour.dismissOffer}
@@ -3215,7 +3232,7 @@ export function MainWindow() {
             elapsedSeconds={elapsedSeconds}
             listening={evaluation.enabled}
             hasSignal={evaluation.hasSignal}
-            listen={LISTEN_VIEWS.has(view) ? listenSwitch : undefined}
+            listen={LISTEN_VIEWS.has(view) ? listenSwitch : view === "songs" ? songsListenSwitch : undefined}
             playShortcut={platformKey(keyBindings["play"] || "")}
             startBpm={state.speedRamp.startBpm}
             countIn={countInOn}

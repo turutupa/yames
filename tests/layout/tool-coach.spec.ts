@@ -466,6 +466,55 @@ async function cutText(page: Page, root: string): Promise<string[]> {
   }, root);
 }
 
+/**
+ * Listen on Songs (finding 21): the same switch on the Songs transport, off
+ * until the player presses it, and on it says "Listening" with its lamp. On
+ * Songs it is the input for the Songs review, so no tools' coach row appears
+ * under the stage, on or off.
+ */
+test.describe("Listen on Songs", () => {
+  test.slow();
+  for (const size of SIZES) {
+    test(`songs-listen off and on at ${size.width}x${size.height}`, async ({ page }) => {
+      await openShot(page, "songs", size);
+      await expect(page.locator(".transport")).toBeVisible();
+      const listen = page.locator(LISTEN);
+      await expect(listen).toBeVisible();
+      await expect(listen).toHaveAttribute("role", "switch");
+      await expect(listen).toHaveAttribute("aria-checked", "false");
+      if (IN_ENGLISH) {
+        await expect(listen).toContainText("Listen");
+        await expect(listen).not.toContainText("Listening");
+      }
+      await expect(listen.locator(".transport-switch-track")).toBeVisible();
+      await insideViewport(page, LISTEN, `Songs ${size.width}, off`, size);
+      expect(await notHitTestable(page, LISTEN), `Songs ${size.width}, off`).toEqual([]);
+      await fitsOnOneLine(page, ".transport", `Songs ${size.width}, off`);
+      await noSidewaysScroll(page, `Songs ${size.width}, off`);
+      await shot(page, `songs-listen-off-${size.width}`);
+
+      await listen.click();
+      await expect(listen).toHaveAttribute("aria-checked", "true");
+      if (IN_ENGLISH) await expect(listen).toContainText("Listening");
+      await expect(listen.locator(".transport-signal")).toBeVisible();
+      await expect(listen.locator(".transport-switch-track")).toBeVisible();
+      expect(await page.locator(COACH).count(), `Songs ${size.width}: no tools' coach row`).toBe(0);
+      await settleAnimations(page);
+      for (const sel of [".transport", LISTEN, ".transport-play"]) {
+        await insideViewport(page, sel, `Songs ${size.width}, on: ${sel}`, size);
+      }
+      await fitsOnOneLine(page, ".transport", `Songs ${size.width}, on`);
+      await noSidewaysScroll(page, `Songs ${size.width}, on`);
+      expect(await notHitTestable(page, `${LISTEN}, .transport-play`), `Songs ${size.width}, on`).toEqual([]);
+      await shot(page, `songs-listen-on-${size.width}`);
+
+      // Off again, by the same press.
+      await listen.click();
+      await expect(listen).toHaveAttribute("aria-checked", "false");
+    });
+  }
+});
+
 test.describe("the tools' coach on a phone: none of it", () => {
   test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
 

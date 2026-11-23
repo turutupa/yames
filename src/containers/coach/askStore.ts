@@ -28,8 +28,14 @@ export type AskTurn =
   | { id: string; kind: "user"; text: string }
   /** The model's words. `pending` while it is still writing them. */
   | { id: string; kind: "coach"; text: string; pending?: boolean }
-  /** The app saying something true about Ask itself (no model, nothing came back). */
-  | { id: string; kind: "app"; text: string }
+  /**
+   * The app saying something true about Ask itself (no model, nothing came back).
+   * `rest` (leg askrest, e2e finding 10): the answer tells the player to stop and
+   * rest ("Stop, rest, and see someone who can look at it."). It stands alone: no
+   * chip follows it (`restsHere`), so nothing offers to start or open practice
+   * under it. Write such an answer with `restTurn`, never as a plain `app` turn.
+   */
+  | { id: string; kind: "app"; text: string; rest?: true }
   /** "Now looking at: Progress": the screen changed mid-conversation. */
   | { id: string; kind: "divider"; text: string }
   /** The model is choosing an answer (leg c3b2a): "Looking for more… Stop". `waiting` (leg advw): the
@@ -121,6 +127,27 @@ export function useAskState(): AskState {
 export function askTurnId(): string {
   nextId += 1;
   return `ask-${nextId}`;
+}
+
+/** An answer that tells the player to stop and rest, as its turn: the kind carries "no chips after it". */
+export function restTurn(text: string): AskTurn {
+  return { id: askTurnId(), kind: "app", text, rest: true };
+}
+
+/**
+ * Whether the thread's last answer told the player to stop and rest (e2e
+ * finding 10): then Ask offers no chip under it, none that starts or opens
+ * practice and none other, until the player writes or presses something new.
+ * Read back to the player's last turn; a "Now looking at" line between does
+ * not lift it.
+ */
+export function restsHere(turns: readonly AskTurn[]): boolean {
+  for (let i = turns.length - 1; i >= 0; i -= 1) {
+    const turn = turns[i];
+    if (turn.kind === "user") return false;
+    if (turn.kind === "app" && turn.rest === true) return true;
+  }
+  return false;
 }
 
 /**

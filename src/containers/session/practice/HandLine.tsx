@@ -34,10 +34,14 @@ export function HandLine({ position }: { position: HandPosition | undefined }) {
  * The hand position the line speaks of. An Exercise that strums open chords
  * and names them bar by bar (`chords`) starts in its first chord's shape:
  * "index finger at fret 1, one finger per fret" is a scale's hand, and wrong
- * for E minor to A minor to C (card #74). Everything else: its own position.
+ * for E minor to A minor to C (card #74). An Exercise on open strings only
+ * frets nothing, so there is no hand position to speak of, whatever its
+ * pack says (finding 18: "Hand: index finger at fret 1" on One note a click).
+ * Everything else: its own position.
  */
 export function handOf(exercise: Pick<Exercise, "position" | "chords" | "notes">): HandPosition | undefined {
   const position = exercise.position;
+  if (exercise.notes.length > 0 && exercise.notes.every((n) => n.fret === 0)) return undefined;
   const first = exercise.chords?.[0];
   if (!position || position.chord || !first) return position;
   const strings = new Map<number, Set<number>>();

@@ -200,6 +200,15 @@ export function CoachSettingsSection({
     }, 1000);
     return () => clearInterval(id);
   }, [coachCaps?.loading]);
+  // One name for one model (e2e finding 15): the running line names the tier
+  // the loader holds as the list below names it ("Standard · Qwen3 4B"), not
+  // the file's own metadata ("Qwen3 4B Instruct Awq" is what the stock
+  // Standard download says of itself).
+  const residentRow = model.rows.find((r) => r.state === "ready");
+  const residentNames = {
+    stock: residentRow ? t("coachModel.name", { tier: t(brainTierLabelKey(residentRow.tier)), model: residentRow.name }) : null,
+    router: ROUTER_MODEL_NAME,
+  };
   const coachStatus = withRouterState(
     withLoaderState(
       coachStatusLabel(
@@ -207,6 +216,7 @@ export function CoachSettingsSection({
         // Prefer the capabilities snapshot: it and the residency flag were
         // read in the same call, so the two can never disagree.
         coachCaps?.brainDownloaded ?? !!modelStatus?.brainReady,
+        residentNames,
       ),
       model.state,
     ),

@@ -9,10 +9,14 @@ import { AskPanel } from "./AskPanel";
 import { answerAsk, useAskSessionRules } from "./useCoachPanel";
 import {
   __resetAskStoreForTests,
+  appendAskTurn,
+  askTurnId,
   closeAsk,
   getAskState,
   openAsk,
   registerAskSender,
+  restsHere,
+  restTurn,
   subscribeAsk,
 } from "./askStore";
 import { __resetCoachLoaderForTests } from "../../hooks/coachLoader";
@@ -336,6 +340,55 @@ describe("the panel", () => {
     expect(reads).toBeGreaterThan(first);
     expect(getAskState().turns.filter((t) => t.kind === "divider")).toEqual([]);
     __setAskToolsForTests(null, null);
+  });
+});
+
+describe("an answer that tells the player to stop and rest stands alone (leg askrest, e2e finding 10)", () => {
+  afterEach(() => __setAskToolsForTests(null, null));
+  const chipsUnder = (container: HTMLElement) => container.querySelectorAll(".ask-chip-row button, .ask-chip-row [data-chip]").length;
+
+  it.each([
+    ["today", "Today"],
+    ["beat", "Metronome"],
+    ["paths", "Paths"],
+  ] as const)("on %s: chips under a plain answer, none under the rest answer; a new question brings them back", (view, text) => {
+    __setAskToolsForTests(fakeHost({ view }), toolCtx({ screen: view }));
+    openAsk();
+    appendAskTurn({ id: askTurnId(), kind: "user", text: "what now" });
+    appendAskTurn({ id: askTurnId(), kind: "app", text: t("ask.model.plain") });
+    const { container } = render(<AskPanel lookingAt={{ text, key: view }} onClose={() => {}} />);
+    const before = chipsUnder(container);
+    // The control: this screen offers chips under an ordinary answer (else the test proves nothing).
+    expect(before, "chips under an ordinary answer").toBeGreaterThan(0);
+    act(() => {
+      appendAskTurn({ id: askTurnId(), kind: "user", text: "my wrist hurts when i play" });
+      appendAskTurn(restTurn(t("ask.model.pain")));
+    });
+    expect(screen.getAllByText("Stop, rest, and see someone who can look at it.")).toHaveLength(1);
+    expect(chipsUnder(container), "a chip under the rest answer").toBe(0);
+    expect(container.querySelector("[data-testid=ask-tool-chips]")).toBeNull();
+    expect(container.querySelector("[data-testid=ask-card-chips]")).toBeNull();
+    // A screen change (its "Now looking at" line) does not lift it.
+    act(() => appendAskTurn({ id: askTurnId(), kind: "divider", text: "Now looking at: Paths" }));
+    expect(chipsUnder(container)).toBe(0);
+    // The player asks something else: the chips are chosen again.
+    act(() => {
+      appendAskTurn({ id: askTurnId(), kind: "user", text: "what now" });
+      appendAskTurn({ id: askTurnId(), kind: "app", text: t("ask.model.plain") });
+    });
+    expect(chipsUnder(container)).toBe(before);
+  });
+
+  it("restsHere reads back to the player's last turn only", () => {
+    const user = { id: "u", kind: "user" as const, text: "x" };
+    const rest = { id: "r", kind: "app" as const, text: "rest", rest: true as const };
+    const plain = { id: "p", kind: "app" as const, text: "plain" };
+    const divider = { id: "d", kind: "divider" as const, text: "Now looking at: Today" };
+    expect(restsHere([])).toBe(false);
+    expect(restsHere([user, rest])).toBe(true);
+    expect(restsHere([user, rest, divider])).toBe(true);
+    expect(restsHere([user, rest, user, plain])).toBe(false);
+    expect(restsHere([user, plain])).toBe(false);
   });
 });
 

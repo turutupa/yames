@@ -90,16 +90,25 @@ export function ReadyStep(_props: WizardStepProps) {
       value: instrumentChosen ? t(`instrument.${instrument}`) : t("onboarding.ready.instrumentNone"),
       target: "instrument",
     },
+    // Finding 8: a sound or theme is listed as a choice only when the player
+    // pressed it on W2 in this run and it is still what is in effect; anything
+    // else is worded as what it is, the app's current setting.
     {
       key: "sound",
       label: t("onboarding.ready.rows.sound"),
-      value: t(`sound.${soundType}`),
+      value:
+        machineContext.soundPicked === soundType
+          ? t(`sound.${soundType}`)
+          : t("onboarding.ready.asNow", { name: t(`sound.${soundType}`) }),
       target: "sound-look",
     },
     {
       key: "theme",
       label: t("onboarding.ready.rows.theme"),
-      value: getThemeById(themeId).name,
+      value:
+        machineContext.themePicked === themeId
+          ? getThemeById(themeId).name
+          : t("onboarding.ready.asNow", { name: getThemeById(themeId).name }),
       target: "sound-look",
     },
     // The footswitch and the coach's model are not in a phone build, so a

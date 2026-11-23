@@ -22,7 +22,8 @@
       "subtitleTouch": "Touche une carte pour entendre le clic ou essayer le thème. Le thème habille Aujourd'hui, les Parcours et le manche.",
       "soundHeading": "Son du clic",
       "themeHeading": "Thème",
-      "moreThemes": "Plus de thèmes dans les Réglages"
+      "moreThemes": "Plus de thèmes dans les Réglages",
+      "current": "Actuellement utilisé : {{name}}. Choisis une autre carte pour changer."
     },
     "handsFree": {
       "title": "Les mains restent sur l'instrument",
@@ -174,7 +175,7 @@
         "yes": "Oui, évalue mon jeu",
         "yesDesc": "Yames écoute par un micro ou une entrée directe et vérifie ton timing et tes notes. Ensuite, tu le configures.",
         "no": "Non, juste le clic et l'image",
-        "noDesc": "Rien n'écoute et aucun micro n'est demandé. Tes minutes et ta série comptent quand même.",
+        "noDesc": "Rien n'écoute et aucun micro n'est demandé. Tes minutes et tes prises comptent quand même.",
         "noNote": "Les séances se joueront sans évaluation. Tu peux l'activer depuis n'importe quelle séance ou dans les Réglages."
       }
     },
@@ -210,6 +211,7 @@
       "coachTiming": "Désactivé : réponses tirées de tes prises et de tes parcours",
       "inputNone": "Non configurée",
       "instrumentNone": "Pas encore choisi",
+      "asNow": "{{name}}, réglage actuel",
       "alwaysOnTop": "Toujours au premier plan",
       "start": "Aller à Aujourd'hui",
       "tour": "Faites-moi visiter",
@@ -325,7 +327,7 @@
         "progress": {
           "title": "Tempo propre",
           "body": "Progrès compte le tempo propre : le plus rapide auquel tu as atteint le seuil, pas seulement le plus rapide que tu as joué. C'est ce chiffre qu'il faut faire monter.",
-          "bodyOff": "Progrès garde tes minutes, ta série et les tempos joués. Avec l'évaluation, il ajoute ton tempo propre.",
+          "bodyOff": "Progrès garde tes minutes, tes prises et les tempos joués. Avec l'évaluation, il ajoute ton tempo propre.",
           "bodyAsk": "Progrès compte le tempo propre : le plus rapide auquel tu as atteint le seuil, pas seulement le plus rapide que tu as joué. C'est ce chiffre qu'il faut faire monter."
         }
       }

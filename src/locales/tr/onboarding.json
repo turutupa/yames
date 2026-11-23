@@ -22,7 +22,8 @@
       "subtitleTouch": "Tıkı duymak ya da temayı denemek için bir karta dokun. Tema Bugün'ü, Yolları ve sapı giydirir.",
       "soundHeading": "Klik sesi",
       "themeHeading": "Tema",
-      "moreThemes": "Ayarlar'da daha fazla tema"
+      "moreThemes": "Ayarlar'da daha fazla tema",
+      "current": "Şu an kullanımda: {{name}}. Değiştirmek için başka bir kart seç."
     },
     "handsFree": {
       "title": "Eller çalgının üzerinde kalır",
@@ -174,7 +175,7 @@
         "yes": "Evet, çalışımı değerlendir",
         "yesDesc": "Yames bir mikrofon ya da doğrudan girişten dinler, zamanlamanı ve notalarını kontrol eder. Sırada kurulumu var.",
         "no": "Hayır, sadece klik ve görüntü",
-        "noDesc": "Hiçbir şey dinlemez, mikrofon istenmez. Dakikaların ve serin yine sayılır.",
+        "noDesc": "Hiçbir şey dinlemez, mikrofon istenmez. Dakikaların ve denemelerin yine sayılır.",
         "noNote": "Oturumlar değerlendirmesiz çalınacak. Herhangi bir oturumdan ya da Ayarlar'dan açabilirsin."
       }
     },
@@ -210,6 +211,7 @@
       "coachTiming": "Kapalı: denemelerinden ve yollarından yanıtlar",
       "inputNone": "Ayarlanmadı",
       "instrumentNone": "Henüz seçilmedi",
+      "asNow": "{{name}}, şu anki haliyle",
       "alwaysOnTop": "Her zaman üstte",
       "start": "Bugün'e git",
       "tour": "Etrafı gezdir",
@@ -325,7 +327,7 @@
         "progress": {
           "title": "Temiz tempo",
           "body": "İlerleme temiz tempoyu sayar: sadece çaldığın en hızlı tempoyu değil, çıtayı geçtiğin en hızlı tempoyu. Büyütmen gereken sayı bu.",
-          "bodyOff": "İlerleme dakikalarını, serini ve çaldığın tempoları tutar. Değerlendirme açıkken temiz tempon da eklenir.",
+          "bodyOff": "İlerleme dakikalarını, denemelerini ve çaldığın tempoları tutar. Değerlendirme açıkken temiz tempon da eklenir.",
           "bodyAsk": "İlerleme temiz tempoyu sayar: sadece çaldığın en hızlı tempoyu değil, çıtayı geçtiğin en hızlı tempoyu. Büyütmen gereken sayı bu."
         }
       }

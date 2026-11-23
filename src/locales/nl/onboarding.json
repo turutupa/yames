@@ -22,7 +22,8 @@
       "subtitleTouch": "Tik op een kaart om de klik te horen of het thema te proberen. Het thema kleedt Vandaag, de leerpaden en de hals.",
       "soundHeading": "Klikgeluid",
       "themeHeading": "Thema",
-      "moreThemes": "Meer thema's in Instellingen"
+      "moreThemes": "Meer thema's in Instellingen",
+      "current": "Nu in gebruik: {{name}}. Kies een andere kaart om te wisselen."
     },
     "handsFree": {
       "title": "Je handen blijven op het instrument",
@@ -174,7 +175,7 @@
         "yes": "Ja, beoordeel mijn spel",
         "yesDesc": "Yames luistert via een microfoon of directe ingang en controleert je timing en noten. Daarna stel je het in.",
         "no": "Nee, alleen de klik en het beeld",
-        "noDesc": "Niets luistert en er wordt geen microfoon gevraagd. Je minuten en reeks tellen gewoon mee.",
+        "noDesc": "Niets luistert en er wordt geen microfoon gevraagd. Je minuten en takes tellen gewoon mee.",
         "noNote": "Sessies worden zonder beoordeling gespeeld. Je kunt het aanzetten vanuit elke sessie of in Instellingen."
       }
     },
@@ -210,6 +211,7 @@
       "coachTiming": "Uit: antwoorden vanuit takes en leerpaden",
       "inputNone": "Niet ingesteld",
       "instrumentNone": "Nog niet gekozen",
+      "asNow": "{{name}}, zoals het nu is",
       "alwaysOnTop": "Altijd op voorgrond",
       "start": "Naar Vandaag",
       "tour": "Laat me rondkijken",
@@ -325,7 +327,7 @@
         "progress": {
           "title": "Schoon tempo",
           "body": "Voortgang telt schoon tempo: het snelste waarop je de lat haalde, niet alleen het snelste dat je speelde. Dat is het getal om te laten groeien.",
-          "bodyOff": "Voortgang houdt je minuten, je reeks en je gespeelde tempo's bij. Met beoordelen aan komt je schone tempo erbij.",
+          "bodyOff": "Voortgang houdt je minuten, je takes en je gespeelde tempo's bij. Met beoordelen aan komt je schone tempo erbij.",
           "bodyAsk": "Voortgang telt schoon tempo: het snelste waarop je de lat haalde, niet alleen het snelste dat je speelde. Dat is het getal om te laten groeien."
         }
       }

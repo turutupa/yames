@@ -134,6 +134,25 @@ test("the learning side's rail is the icon strip at 620px", async ({ page }) => 
   await expect(page.locator(".rail-mode-label").first()).toBeHidden();
 });
 
+// E2e finding 7 (owner, 2026-11-22): no streak anywhere. Progress's third
+// card is Takes, in the row with the other two (no hole where the day count
+// stood), and the recap says minutes and Takes only.
+for (const size of SIZES) {
+  test(`progress and the recap count no days in a row at ${size.name}`, async ({ page }) => {
+    await openShot(page, "progress", size);
+    await expect(page.getByTestId("progress-takes")).toBeVisible();
+    const tops = await page.getByTestId("progress-totals").evaluate((row) =>
+      [...row.children].map((c) => Math.round(c.getBoundingClientRect().top)),
+    );
+    expect(tops.length, "three numbers in the row").toBe(3);
+    expect(new Set(tops).size, "one row, no hole").toBe(1);
+    expect(await page.locator("body").innerText()).not.toMatch(/streak/i);
+    await openShot(page, "session-recap", size);
+    await expect(page.getByTestId("session-recap-stats")).toBeVisible();
+    expect(await page.getByTestId("session-recap-stats").innerText()).not.toMatch(/streak|day/i);
+  });
+}
+
 // #19: the runway's ready screen is the neck, and says the runway comes with the Take.
 test("session-runway-ready: the neck alone, and a line for the runway", async ({ page }) => {
   await openShot(page, "session-runway-ready", { width: 1024, height: 700 });

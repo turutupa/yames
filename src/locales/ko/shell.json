@@ -76,6 +76,7 @@
     "inputOff": "입력 꺼짐",
     "listen": "듣기",
     "listenHint": "켜면 코치가 여기서 하는 연주를 들어요. 끄거나 도구를 나갈 때까지 오디오 입력을 사용해요.",
+    "listenHintSongs": "켜면 코치가 여기서 하는 연주를 들어요. 끄거나 곡 화면을 나갈 때까지 오디오 입력을 사용해요.",
     "countIn": "카운트인",
     "backToStart": "처음으로",
     "setUpInput": "입력 설정"

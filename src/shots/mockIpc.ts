@@ -1253,6 +1253,9 @@ export function installShotMock(shot: Shot, theme: string): void {
   if (!shot.session && !shot.firstRun) store.set("openOn", "lastTool");
   // `?voice=1`: the coach's Voice on (Settings > Coach), for the speech scenes.
   if (new URLSearchParams(window.location.search).get("voice") === "1") store.set("coachVoiceMode", "voice");
+  // `?tourOffer=1`: the one-time "Show me around" offer of an existing player
+  // who has not seen this tour (tour.spec.ts, finding 18).
+  if (new URLSearchParams(window.location.search).get("tourOffer") === "1") store.set("tour.seenVersion", 0);
   // `?coachKeys=1`: the coach's three keys bound, as a player would bind them (J, U, Y are free everywhere).
   if (new URLSearchParams(window.location.search).get("coachKeys") === "1") {
     store.set("keyBindings", { "ask-explain-last": "J", "ask-what-next": "U", "accept-suggestion": "Y" });
