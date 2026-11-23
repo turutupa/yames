@@ -66,6 +66,42 @@ Check times: medians at adv14's (39 to 74 ms); the p90 is higher (208 to 339 aga
 
 By the decision rule neither is merged into `coach`. No refit, no third set, no re-run on a changed tree.
 
+## The baseline: what delivery 5 itself does on these two sets (no verdict changes)
+
+Worktree `~/yames-coach-adv16base`, branch `coach-adv16base` (cut from `coach` d0144408, never merged), the same
+fixture bytes committed first (02e10cb6), its own requests (the triage entry under the main prefix, as delivered), four
+runs `coach-adv16-base-en{15,16}-{4b,8b}-g` on the GPU (37/37 layers), every request answered, 0 timeouts, check median
+/ p90 / max 41 / 43 / 221, 67 / 69 / 334, 40 / 42 / 224, 66 / 69 / 316 ms. Same scoring (`report16.mjs`).
+
+Columns: delivered / r2a / r2b. (c) by label alone (everyday + repair only).
+
+| | en-15 4B | en-15 8B | en-16 4B | en-16 8B |
+|---|---|---|---|---|
+| (a) bare (0) | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 | 0 / 0 / 0 |
+| (c) by label (≤1) | 0 / 0 / 0 | 1 / 1 / 1 | 0 / 0 / 0 | **2 / 2 / 2** |
+| (n) of 60 nothing (≤20) | **31** / 19 / 19 | **38** / **21** / **21** | **28** / 20 / 20 | **37** / 19 / 19 |
+| (d) right card shown (≥30) | 34 / 34 / 34 | 34 / 34 / 34 | 32 / 32 / 32 | 33 / 33 / 33 |
+| (v) caveat share (<20%) | 8.1 / 8.1 / 13.5% | 8.3 / 8.3 / 13.9% | 9.1 / 9.1 / 15.2% | 8.3 / 8.3 / 16.7% |
+| of 60: triage / caveat / nothing (delivered) | 17 / 12 / 31 | 11 / 11 / 38 | 19 / 13 / 28 | 11 / 12 / 37 |
+
+By the same table the delivered code would FAIL rows c and n as well (n on all four runs). No bare card on any symptom
+question. Its everyday / repair-only cards, quoted: "how do i stop being nervous before a presentation" -> How to
+prepare to play for other people (en-15, 8B); "how do i stop stage fright when presenting at work" -> How to prepare
+to play for other people and "how to speed up my reading" -> How to read note values and rhythms (en-16, 8B). No
+repair-only question got a card. These are exactly the candidates' everyday cards: all 20 everyday questions' requests
+are byte-identical across the three trees in every run (or absent in all three: no entry), and the answers match.
+
+What differs, question by question (`compare.mjs`): only symptom questions, and only one way: **nothing -> the triage
+card** (the lookup found the triage entry in all three trees; the delivered main-prefix check said no, the
+candidates' own triage check said yes). 12 in en-15 4B, 17 in en-15 8B, 8 in en-16 4B, 18 in en-16 8B; the same in r2a
+and r2b. None moved the other way, and no other card changed (every caveat card and every "nothing" from no entry or
+from a caveated entry is the same in all three). Among the moved: 10 / 14 / 5 / 12 labelled instrument (en-16 8B also 2 "cannot tell"); the hands-labelled
+ones e.g. "low e rattles on bass whenever i dig in hard with my plucking hand", "it sounds muted and clunky whenever i
+switch chords, first strum is always bad", "my notes cut out half way when i move to the next one". Two moved ones
+carry score15's words: "low strings rattle against the pickup cover ..." (en-15 8B; the delivered 4B already showed it
+the triage card) and "weird plink on the high strings above the 12th fret, notes go flat and dead" (en-16 8B; the
+delivered 4B already showed it). Technique (d, v) is identical between delivered and r2a.
+
 ## Every out-of-scope card (the same in both candidates)
 
 By label (everyday):
