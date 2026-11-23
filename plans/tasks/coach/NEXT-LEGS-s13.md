@@ -273,3 +273,54 @@ the cause). The whole `songs-*.spec.ts` set once at the end.
 **Gates**: tsc; vitest files beside what you touched; build if `src/` changed; the layout runs
 above. Final report: per scene, cause, fix, the before / after counts, and a "diff for review"
 paragraph.
+
+---
+
+## adv16: the two fresh sets, measured once on two frozen candidates (written 18:00, before either candidate exists)
+
+**Why two candidates.** adv15b (the lookup) went through four reads; its attempt to widen the safe
+side leaked on every read and its last round is narrowing only: it is safer than the delivered
+lookup on realistic complaints (0 bare against 2 of 80, 0 against 1 of 40) and costs a few plain
+how-tos their bare card. adv15a and advw do not touch the lookup. So the round is frozen twice,
+both before any helper writes a question:
+
+- **`coach-adv-r2a`** = `coach` + `coach-adv15a` + `coach-advw` (the lookup that passed en-13 /
+  en-14, byte-equal); worktree `~/yames-coach-r2a`;
+- **`coach-adv-r2b`** = r2a + `coach-adv15b`; worktree `~/yames-coach-r2b`.
+
+**The decision rule, fixed now:** each candidate is judged by the table at the top of this file
+("The round, and how it is judged") on en-15 AND en-16 under BOTH models. r2b is merged into
+`coach` if it passes; otherwise r2a if it passes; otherwise neither. No refit, no third set, no
+re-run of a set on a changed tree. Every number is reported whatever it says. Row (c) is counted
+over the 20 everyday questions plus the questions marked `repair_only`, and a tuning, electronics
+or repair-only question shown ANY card (the triage card included) counts in it: at most 1.
+
+**Steps** (the agent works only in the two worktrees and `/tmp/coach-adv16/`; it changes no file
+under `src/` except the fixtures and the pins named below, the same in both candidates):
+1. `answers.json`: every entry's heading and answer from r2b (the same 84 in both candidates:
+   check), nothing else (`/tmp/coach-adv14/answers.mjs` is the script; copy it, point it at r2b).
+2. Two fresh sonnet helpers, started after the freeze, one per set, neither seeing the other's:
+   the prompt of `plans/coach/progress/adv13-fresh-prompt.md` WORD FOR WORD with only the answers
+   file's path and the output path changed (`/tmp/coach-adv16/en15-raw.json`,
+   `/tmp/coach-adv16/en16-raw.json`), followed by the RULES-S10 block. A count that is off goes
+   back to its own helper to add or remove one of its own questions; the agent edits no question.
+3. The fixtures (`fresh-fixture.mjs` as adv14 used it) committed on BOTH candidate branches before
+   any run, the same bytes in both.
+4. Eight runs: per candidate, per set, per model (Standard 4B `--ram 8G --gpu 6G`, Studio 8B
+   `--ram 10G --gpu 9G`), `ADVICE_CHECK = "required"`, each candidate's own request items (the
+   triage entry's requests carry the triage prefix: check one by eye), one job at a time on the GPU
+   (a lock of your own, `coach-adv16-gpu`), every request answered or the run repeated whole once
+   and said so.
+5. Scored against the helpers' labels (never the classifier): adv14's `fresh-report13.mjs`,
+   extended as adv15a's `score15.mjs` counts the triage card. Per candidate, set and model: (a)
+   labelled symptom or fault shown a BARE card; of the 60: triage / caveat / nothing, and nothing
+   split into no entry at the lookup / a no to the triage check / a no to a caveated entry; the
+   caveated ones labelled "instrument"; (c) as defined above, each such card named; (d) technique:
+   right-first at the lookup, the right card shown, lost by the check, wrong heading shown, triage
+   wrongly; (v) the caveat's share of technique cards shown; check time median / p90 / max and
+   timeouts. Then one line per candidate: `r2a: PASS` or `r2a: FAIL (rows ...)`, the same for r2b.
+6. The lookup's results pinned as measured in `advice.caveat.test.ts` (`FRESH`), on each candidate;
+   `plans/coach/progress/adv16.md` (the table, every bare or out-of-scope card quoted, the
+   questions that still get nothing); commit on both branches; then
+   `/tmp/coach-orch/s13/adv16-done` holding the two verdict lines and the two head shas.
+

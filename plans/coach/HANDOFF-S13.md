@@ -18,7 +18,7 @@ merged and gated.
   `<leg>-review.md`, `<leg>-done`).
 - The relay: peer sessions named `paseo-test-*` (16:30: `paseo-test-1c`, `paseo-test-3d`).
 
-## State (16:50)
+## State (16:40)
 
 Running (opus, medium; all from d95c98c0):
 
@@ -34,6 +34,43 @@ Then: the three advice branches merged into a round branch `coach-adv-r2` (from 
 of the combination if the merge touched shared lines, the freeze, **adv16**: two fresh sets `en-15`
 and `en-16` (helpers who saw no earlier set), one run per model, judged by the table in
 NEXT-LEGS-s13.md. Only a round that passes both sets under both models is merged into `coach`.
+
+**16:50: advr is in** (times in this file are from `date`; the orchestrator's own guesses between
+looks ran 50 minutes ahead once, as session 12's did: always run `date`) (`/tmp/coach-orch/s13/advr-review.md`: VERDICT FIX 1, 2, 3, 4): the freeze
+commit's rules `INSTRUMENT_ITSELF`, `NOTE_SUBJECT`, `SECOND_CLAUSE` enumerate the complaint side
+(open), and `MANNER` holds quality words ("better", "like", "the same"). Traced by hand; run through
+the real lookup on d95c98c0 (`advr-verified.md`): of the read's 37 wordings ONE symptom or fault
+question is bare at the lookup ("my cheap old guitar is hard to play" → `mind.talent`), and **both
+models' check says no to it: the delivered build shows nothing**. adv15b's own 64 variants found
+seven more bare at the lookup (not run through the check). No card of the misleading kind is known
+to be SHOWN by delivery 5; the classes are adv15b's first work. The advice sentence about waiting,
+approved (`advw-strings-ok.md`): "One moment: I am finishing your report first." / "... something
+else first."
+
+**17:40: where the advice legs stand.**
+- **adv15a** (code 17:25, read `adv15a-review.md`: MERGE AFTER 1, 2, 3, no HIGH; fixing): the triage
+  entry gets a check of its own (`relevanceTriage.ts`, a second prefix whose yes is about the SOUND
+  described whatever the player blames; text approved, `adv15a-prefix-ok.md`); `RELEVANCE_PREFIX`
+  byte-equal. Development sets, the 178 labelled symptom questions: nothing 82 → 44 (Standard),
+  102 → 41 (Studio); bare 0; right-first and out-of-scope cards unchanged. One wording revision
+  allowed as a single trial ("sitar" yes, "sour" on the tuning line). Owed by it: latency on a quiet
+  GPU, the dist guard's needle.
+- **adv15b** (four rounds, three reads that each RAN their wordings through the lookup, a fourth
+  running): advr's findings closed as classes; the attempt to WIDEN the safe side (a tail vocabulary,
+  then a tail grammar) leaked on every read and its regex was exponential, so the last round is
+  narrowing only (predicate words in no safe tail, a linear parser, eight words at most). The
+  caveat's share on the development sets is back at 20.8% (was 21.8%: the share goal is NOT met on
+  those sets; the fresh sets were 8 to 11%); right-first 656 (was 659). What the leg buys is safety:
+  on the third reader's 80 realistic complaints the DELIVERED lookup has 2 bare, the branch 0
+  (`/tmp/coach-orch/s13/adv15b-realistic.md`).
+- **Known about delivery 5 from that comparison**: "how do i play hammer ons they come out quiet" is
+  shown "technique.legato" BARE under both models (a sound complaint in a how-to frame with a
+  pronoun clause; the hands are the likely cause, so not of the misleading kind the owner's bar
+  names, but by the rule's letter it should carry the caveat). To tell the relay with the RTX half.
+- **The round will be frozen as two candidates**, both before any helper writes a fresh question:
+  `coach-adv-r2a` = adv15a + advw (the lookup that passed en-13 / en-14, untouched) and
+  `coach-adv-r2b` = r2a + adv15b. Each is measured once on en-15 and en-16 under both models; r2b is
+  merged if it passes the table in NEXT-LEGS-s13.md, else r2a if it passes, else neither.
 
 ## The RTX half (from 20:00)
 
