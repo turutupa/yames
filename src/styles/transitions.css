@@ -53,6 +53,27 @@
   height: 0;
 }
 
+/* …except while the tools' coach shows a card (finding 38). The run's note and
+ * the session's end card sit between the stage and the transport and take
+ * their height out of the stage, so a stage that fitted no longer does: at
+ * 1280 x 960 the Metronome's subdivision buttons were cut to their top few
+ * pixels under the end card, still reachable by the wheel but with nothing on
+ * the screen to say so. While a card is up the stage shows the app's own
+ * scrollbar (shell.css: thin, the ink at low alpha), which appears only where
+ * the stage overflows. With no card nothing here applies. */
+.main-content:has(> .tool-coach .coach-note) > .view-transition-wrapper {
+  scrollbar-width: thin;
+  /* And it keeps room for its tallest control (a subdivision button is 78px)
+     with its heading: in a short window the card gives way instead and scrolls
+     inside itself (coach.css), so the transport never moves. */
+  min-height: 160px;
+}
+.main-content:has(> .tool-coach .coach-note) > .view-transition-wrapper::-webkit-scrollbar {
+  display: block;
+  width: 9px;
+  height: 9px;
+}
+
 .main-content[data-view="settings"] .view-transition-wrapper {
   -webkit-mask-image: linear-gradient(to bottom, black calc(100% - 48px), transparent);
   mask-image: linear-gradient(to bottom, black calc(100% - 48px), transparent);
