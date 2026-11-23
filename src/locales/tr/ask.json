@@ -39,7 +39,6 @@
     "model": {
       "plain": "Bunun için denemelerinde ya da yollarında hazır bir yanıtım yok.",
       "working": "Biraz daha arıyorum…",
-      "waitReport": "Bir saniye: önce raporunu bitiriyorum.",
       "waitBusy": "Bir saniye: önce başka bir işi bitiriyorum.",
       "stop": "Durdur",
       "reading": "Sorunu böyle anladım. Sen basana kadar hiçbir şey olmaz.",

@@ -4,8 +4,8 @@
  * behind it in Rust's queue. The advice check is the shipped path (English,
  * "required"); the model's own turn waits the same way.
  *
- * - The working line at once; after `ASK_WAIT_LINE_MS` it says what it waits
- *   for; when the worker lets go, "Looking for more…" again and the check is
+ * - The working line at once; after `ASK_WAIT_LINE_MS` it says it is finishing
+ *   something else first (one line); when the worker lets go, "Looking for more…" again and the check is
  *   sent with its whole 2 s.
  * - A report the frontend timed out but Rust still writes (`workerCall`) is
  *   waited for until Rust returns.
@@ -21,12 +21,18 @@ import { setInvokeResponse } from "../../test/mocks";
 import { publish, resetCoachBus } from "../../coach/bus";
 import { __resetModelForTests, __setModelLangsForTests } from "../../coach/ask/model";
 import { __setAdviceOfferedForTests, loadAdvice } from "../../coach/ask/advice/advice";
-import { __resetRelevanceRecordForTests, __setAdviceCheckForTests, RELEVANCE_DEADLINE_MS, RELEVANCE_PREFIX } from "../../coach/ask/advice/relevance";
+import {
+  __resetRelevanceRecordForTests,
+  __setAdviceCheckForTests,
+  RELEVANCE_CAPS_BACKSTOP_MS,
+  RELEVANCE_DEADLINE_MS,
+  RELEVANCE_PREFIX,
+} from "../../coach/ask/advice/relevance";
 import { __resetWorkerActivityForTests, workerCall, workerHeld, workerJob } from "../../coach/workerActivity";
 import type { FactCard } from "../../coach/ask/cards";
 import { fakeHost, toolCtx } from "../../coach/tools/fakeHost";
 import { answerByRules, findAdvice } from "./askAnswerers";
-import { __resetAskStoreForTests, getAskState, registerAskSender, setAskTakeGate, subscribeAsk, type AskTurn } from "./askStore";
+import { __resetAskStoreForTests, getAskState, registerAskSender, releaseHeldAsk, setAskTakeGate, subscribeAsk, type AskTurn } from "./askStore";
 import { __setAskToolsForTests } from "./askTools";
 import { answerTyped, setAskNextAnswerer } from "./askTyped";
 import { __resetModelTurnForTests, ASK_WAIT_LINE_MS, ASK_WAIT_MAX_MS, modelTurnLive, stopModelTurn } from "./askModelTurn";
@@ -136,7 +142,7 @@ describe("a question behind a report waits for the worker (leg advw)", () => {
     await tick(ASK_WAIT_LINE_MS - 10);
     expect(working()?.waiting).toBeUndefined();
     await tick(20);
-    expect(working()?.waiting).toBe("report");
+    expect(working()?.waiting).toBe(true);
     // Well past the check's own 2 s: nothing was sent, so nothing timed out.
     await tick(RELEVANCE_DEADLINE_MS * 3);
     expect(checks()).toHaveLength(0);
@@ -149,13 +155,13 @@ describe("a question behind a report waits for the worker (leg advw)", () => {
     expect(kinds()).toEqual(["user", "card"]);
   });
 
-  it("the line names other work as other work: a tip rephrase", async () => {
+  it("one line whatever holds the worker: a tip rephrase waits the same way", async () => {
     respond(answered("yes"));
     let finish: (s: string) => void = () => {};
     void workerJob("tip", new Promise<string>((resolve) => (finish = resolve)));
     send(Q);
     await tick(ASK_WAIT_LINE_MS + 10);
-    expect(working()?.waiting).toBe("other");
+    expect(working()?.waiting).toBe(true);
     finish("a tip");
     await tick();
     expect(general()).toHaveLength(1);
@@ -179,11 +185,11 @@ describe("a question behind a report waits for the worker (leg advw)", () => {
     const rust = workerCall("report", new Promise<string>((resolve) => (rustDone = resolve)));
     // The frontend's race already settled (its 8 s timer): only Rust's own call holds the worker.
     await workerJob("report", Promise.reject(new Error("coach_generate_timeout"))).catch(() => null);
-    expect(workerHeld()).toBe("report");
+    expect(workerHeld()).toBe(true);
     send(Q);
     await tick(ASK_WAIT_LINE_MS + 10);
     expect(checks()).toHaveLength(0);
-    expect(working()?.waiting).toBe("report");
+    expect(working()?.waiting).toBe(true);
     rustDone("late report");
     await rust;
     await tick();
@@ -273,6 +279,95 @@ describe("a question behind a report waits for the worker (leg advw)", () => {
     take = false;
     finish();
     await tick();
+    // The gate down and the worker free: the turn goes on as usual.
+    expect(checks()).toHaveLength(1);
+    expect(general()).toHaveLength(1);
+  });
+
+  it("a Take after the waiting line is shown: nothing while it runs; after it, the held honest line", async () => {
+    respond(answered("yes"));
+    const finish = reportRunning();
+    send(Q);
+    await tick(ASK_WAIT_LINE_MS + 10);
+    expect(working()?.waiting).toBe(true);
+    let take = true;
+    setAskTakeGate(() => take);
+    let commits = 0;
+    const off = subscribeAsk(() => (commits += 1));
+    publish({ type: "takeStarted" } as never);
+    finish();
+    await tick(ASK_WAIT_MAX_MS);
+    expect(commits).toBe(0);
+    expect(working()?.waiting).toBe(true);
+    off();
+    take = false;
+    releaseHeldAsk();
+    expect(kinds()).toEqual(["user", "app"]);
+    expect(lastApp()?.text).toBe(i18n.t("ask.model.plain"));
+    expect(checks()).toHaveLength(0);
+  });
+
+  it("review advw finding 5: another job takes the worker in the same tick it was freed: keep waiting", async () => {
+    respond(answered("yes"));
+    const finishReport = reportRunning();
+    send(Q);
+    await tick(100);
+    let finishSummary: (s: string) => void = () => {};
+    finishReport();
+    // The summary starts as the note settles, before the next macrotask.
+    void workerJob("summary", new Promise<string>((resolve) => (finishSummary = resolve)));
+    await tick();
+    expect(checks()).toHaveLength(0);
+    expect(modelTurnLive()).toBe(true);
+    finishSummary("the summary");
+    await tick();
+    expect(checks()).toHaveLength(1);
+    expect(general()).toHaveLength(1);
+  });
+});
+
+describe("a load or an unload during the wait: the gate is read again (review advw finding 4)", () => {
+  it("the model unloaded meanwhile (nothing resident): no check, the honest line, as a Stop ends it", async () => {
+    respond(answered("yes"));
+    const finish = reportRunning();
+    send(Q);
+    await tick(100);
+    setInvokeResponse("get_coach_capabilities", { ...GPU, modelResident: false, backend: "none" });
+    void workerJob("unload", Promise.resolve());
+    finish();
+    await tick(RELEVANCE_CAPS_BACKSTOP_MS);
+    expect(checks()).toHaveLength(0);
+    expect(modelTurnLive()).toBe(false);
+    expect(kinds()).toEqual(["user", "app"]);
+    expect(lastApp()?.text).toBe(i18n.t("ask.model.plain"));
+  });
+
+  it("the other side: a swap to a model that may check: the check is sent", async () => {
+    respond(answered("yes"));
+    const finish = reportRunning();
+    send(Q);
+    await tick(100);
+    void workerJob("load", Promise.resolve(true));
+    finish();
+    await tick(10);
+    expect(checks()).toHaveLength(1);
+    expect(general()).toHaveLength(1);
+  });
+
+  it("no load or unload: the capabilities are read once", async () => {
+    let reads = 0;
+    setInvokeResponse("get_coach_capabilities", () => {
+      reads += 1;
+      return GPU;
+    });
+    respond(answered("yes"));
+    const finish = reportRunning();
+    send(Q);
+    await tick(100);
+    finish();
+    await tick(10);
+    expect(checks()).toHaveLength(1);
+    expect(reads).toBe(1);
   });
 });
 

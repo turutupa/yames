@@ -36,6 +36,17 @@ const holds = new Map<number, WorkerJobKind>();
 let nextHold = 0;
 const freeListeners = new Set<() => void>();
 
+/**
+ * The longest a hold counts (review advw finding 1). Rust's worker has no
+ * deadline of its own on a generation, so a wedged decode or a GPU stall
+ * would otherwise hold for ever and every question would wait. The reader's
+ * max(2 x the kind's frontend timeout, 30 s) is 30 s for every kind (the
+ * longest, a summary's or a chat's, is 15 s; a load has none): past it the
+ * hold is let go and, after the busy window,
+ * the check's record counts timeouts against the model again.
+ */
+export const WORKER_HOLD_CEILING_MS = 30_000;
+
 function mark(): void {
   lastMark = Date.now();
 }
@@ -44,10 +55,14 @@ function hold(kind: WorkerJobKind, promise: Promise<unknown>): void {
   nextHold += 1;
   const id = nextHold;
   holds.set(id, kind);
+  let ceiling: ReturnType<typeof setTimeout> | undefined;
   const release = (): void => {
+    if (ceiling !== undefined) clearTimeout(ceiling);
+    ceiling = undefined;
     if (!holds.delete(id) || holds.size > 0) return;
     for (const listener of [...freeListeners]) listener();
   };
+  ceiling = setTimeout(release, WORKER_HOLD_CEILING_MS);
   promise.then(release, release);
 }
 
@@ -91,21 +106,17 @@ export function workerBusy(now: number = Date.now()): boolean {
   return inFlight > 0 || holds.size > 0 || now - lastMark < WORKER_BUSY_WINDOW_MS;
 }
 
-/** What a waiting Ask turn tells the player the worker is doing. */
-export type WorkerHolder = "report" | "other";
-
 /**
- * Leg advw: what holds the worker now, or null when nothing the frontend
- * started does. A report or a session summary reads "report" (the player
- * just stopped and is reading it); anything else "other".
+ * Leg advw: whether something the frontend started holds the worker now (a
+ * hold past `WORKER_HOLD_CEILING_MS` no longer does). The kinds stay internal:
+ * the waiting line names none of them (the orchestrator's ruling on review
+ * advw findings 2 and 3).
  */
-export function workerHeld(): WorkerHolder | null {
-  if (holds.size === 0) return null;
-  for (const kind of holds.values()) if (kind === "report" || kind === "summary") return "report";
-  return "other";
+export function workerHeld(): boolean {
+  return holds.size > 0;
 }
 
-/** Called once each time the last hold lets go (`workerHeld` turns null). */
+/** Called once each time the last hold lets go (`workerHeld` turns false). */
 export function onWorkerFree(listener: () => void): () => void {
   freeListeners.add(listener);
   return () => {

@@ -391,9 +391,9 @@ function Turn({ turn }: { turn: AskTurn }) {
           className="ask-turn ask-turn-pending ask-model-working"
           aria-busy="true"
           data-testid="ask-model-working"
-          data-waiting={turn.waiting ?? undefined}
+          data-waiting={turn.waiting ? "1" : undefined}
         >
-          <span>{t(turn.waiting === "report" ? "ask.model.waitReport" : turn.waiting === "other" ? "ask.model.waitBusy" : "ask.model.working")}</span>{" "}
+          <span>{t(turn.waiting ? "ask.model.waitBusy" : "ask.model.working")}</span>{" "}
           <button type="button" className="ask-tool-quiet" onClick={() => stopModelTurn()} data-testid="ask-model-stop">
             {t("ask.model.stop")}
           </button>

@@ -39,7 +39,6 @@
     "model": {
       "plain": "Tôi chưa có câu trả lời sẵn cho việc này từ các lượt và lộ trình của bạn.",
       "working": "Tôi đang tìm thêm…",
-      "waitReport": "Một chút: tôi đang hoàn tất báo cáo của bạn trước.",
       "waitBusy": "Một chút: tôi đang hoàn tất việc khác trước.",
       "stop": "Dừng",
       "reading": "Đây là cách tôi hiểu câu hỏi của bạn. Sẽ không có gì xảy ra cho đến khi bạn bấm.",

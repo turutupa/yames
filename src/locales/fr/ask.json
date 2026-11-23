@@ -39,7 +39,6 @@
     "model": {
       "plain": "Je n'ai pas de réponse toute prête à cela dans tes prises ou tes parcours.",
       "working": "Je cherche plus loin…",
-      "waitReport": "Un instant : je termine d'abord ton rapport.",
       "waitBusy": "Un instant : je termine d'abord autre chose.",
       "stop": "Arrêter",
       "reading": "Ma lecture de ta question. Rien ne se passe tant que tu n'appuies pas.",

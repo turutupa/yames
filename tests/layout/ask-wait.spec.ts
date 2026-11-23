@@ -27,7 +27,7 @@ function lines(): Array<{ lng: string; key: string; text: string; stop: string }
     const ask = JSON.parse(readFileSync(join(LOCALES, lng, "ask.json"), "utf8")) as { ask?: { model?: Record<string, string> }; model?: Record<string, string> };
     const model = ask.ask?.model ?? ask.model;
     if (!model) throw new Error(`${lng}: no model block in ask.json`);
-    for (const key of ["waitReport", "waitBusy"]) {
+    for (const key of ["waitBusy"]) {
       expect(model[key], `${lng}: model.${key}`).toBeTruthy();
       out.push({ lng, key, text: model[key], stop: model.stop });
     }
@@ -35,11 +35,11 @@ function lines(): Array<{ lng: string; key: string; text: string; stop: string }
   return out;
 }
 
-async function putLine(page: Page, text: string, stop: string) {
+async function putLine(page: Page, panel: string, text: string, stop: string) {
   await page.evaluate(
-    ([t, s]) => {
-      const thread = document.querySelector(".sheet--ask .ask-thread") ?? document.querySelector(".sheet--ask .ask-turn")?.parentElement;
-      if (!thread) throw new Error("no thread in the drawer");
+    ([p, t, s]) => {
+      const thread = document.querySelector(`${p} .ask-thread`) ?? document.querySelector(`${p} .ask-turn`)?.parentElement;
+      if (!thread) throw new Error(`no thread in ${p}`);
       document.querySelector("[data-advw-line]")?.remove();
       const row = document.createElement("div");
       row.className = "ask-turn ask-turn-pending ask-model-working";
@@ -54,28 +54,20 @@ async function putLine(page: Page, text: string, stop: string) {
       thread.append(row);
       row.scrollIntoView({ block: "nearest" });
     },
-    [text, stop],
+    [panel, text, stop],
   );
 }
 
-// The drawer is the phone build's (as ask.spec.ts's "Ask on a phone").
-test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
-
-test("the waiting line fits the 360 px Ask drawer in every locale", async ({ page }) => {
-  test.slow();
-  await openShot(page, "phone-today-returning", { width: 844, height: 390 });
-  await page.locator('[data-testid="header-ask"]').click();
-  const sheet = page.locator(".sheet--ask");
-  await expect(sheet).toBeVisible();
-  await page.locator(".sheet--ask .ask-input").fill("why is 90 slow?");
+/** Every locale's line in `panel`: inside it, nothing cut off, three lines at most. */
+async function measure(page: Page, panel: string, label: string) {
+  await page.locator(`${panel} .ask-input`).fill("why is 90 slow?");
   await page.keyboard.press("Enter");
-  await expect(page.locator(".sheet--ask .ask-turn-app")).toBeVisible();
+  await expect(page.locator(`${panel} .ask-turn-app`).first()).toBeVisible();
   await page.waitForTimeout(400);
-  const box = (await sheet.boundingBox())!;
-  expect(Math.round(box.width)).toBe(360);
+  const box = (await page.locator(panel).boundingBox())!;
   let widest = { lng: "", key: "", height: 0 };
   for (const { lng, key, text, stop } of lines()) {
-    await putLine(page, text, stop);
+    await putLine(page, panel, text, stop);
     const m = await page.evaluate(() => {
       const row = document.querySelector("[data-advw-line]") as HTMLElement;
       const span = row.querySelector("span")!;
@@ -85,15 +77,41 @@ test("the waiting line fits the 360 px Ask drawer in every locale", async ({ pag
       const lineHeight = parseFloat(getComputedStyle(span).lineHeight) || 20;
       return { left: r.left, right: r.right, bRight: b.right, bLeft: b.left, overflow: row.scrollWidth - row.clientWidth, height: r.height, lines: Math.round(span.getBoundingClientRect().height / lineHeight) };
     });
-    const where = `${lng} model.${key}`;
+    const where = `${label}, ${lng} model.${key}`;
     expect(m.left, `${where}: left`).toBeGreaterThanOrEqual(box.x - 0.5);
     expect(m.right, `${where}: right`).toBeLessThanOrEqual(box.x + box.width + 0.5);
     expect(m.bRight, `${where}: Stop's right`).toBeLessThanOrEqual(box.x + box.width + 0.5);
     expect(m.overflow, `${where}: cut off`).toBeLessThanOrEqual(1);
     expect(m.lines, `${where}: lines`).toBeLessThanOrEqual(3);
     if (m.height > widest.height) widest = { lng, key, height: m.height };
-    if (SHOTS && key === "waitReport") await page.screenshot({ path: `${SHOTS}/advw-wait-${lng}.png` });
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/advw-wait-${label.replace(/\W+/g, "-")}-${lng}.png` });
   }
-  console.log(`[advw] tallest waiting line: ${widest.lng} model.${widest.key}, ${Math.round(widest.height)} px`);
-  await noSidewaysScroll(page, "the drawer with the waiting line");
+  console.log(`[advw] ${label}: tallest waiting line ${widest.lng} model.${widest.key}, ${Math.round(widest.height)} px`);
+  await noSidewaysScroll(page, `${label} with the waiting line`);
+  return box;
+}
+
+test.describe("on a computer, where the wait happens", () => {
+  test("the desktop Ask panel at 1024 x 700, the narrowest window the suite measures it in", async ({ page }) => {
+    test.slow();
+    await openShot(page, "metronome", { width: 1024, height: 700 });
+    await page.locator(".rail-footer .rail-action").first().click();
+    await expect(page.locator(".ask-panel")).toBeVisible();
+    await page.waitForTimeout(400);
+    await measure(page, ".ask-panel", "desktop 1024");
+  });
+});
+
+test.describe("the 360 px drawer, an upper bound (a phone runs no model turn)", () => {
+  // The drawer is the phone build's (as ask.spec.ts's "Ask on a phone").
+  test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
+
+  test("the waiting line fits the 360 px Ask drawer in every locale", async ({ page }) => {
+    test.slow();
+    await openShot(page, "phone-today-returning", { width: 844, height: 390 });
+    await page.locator('[data-testid="header-ask"]').click();
+    await expect(page.locator(".sheet--ask")).toBeVisible();
+    const box = await measure(page, ".sheet--ask", "drawer 360");
+    expect(Math.round(box.width)).toBe(360);
+  });
 });

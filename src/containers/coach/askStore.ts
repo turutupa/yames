@@ -33,9 +33,9 @@ export type AskTurn =
   /** "Now looking at: Progress": the screen changed mid-conversation. */
   | { id: string; kind: "divider"; text: string }
   /** The model is choosing an answer (leg c3b2a): "Looking for more… Stop". `waiting` (leg advw): the
-   *  turn has waited about two seconds for the worker, busy with a report or something else the app
-   *  started, and the line says so. */
-  | { id: string; kind: "model"; waiting?: "report" | "other" };
+   *  turn has waited about two seconds for the worker, busy with something else the app started,
+   *  and the line says so. */
+  | { id: string; kind: "model"; waiting?: true };
 
 /** What an entry point opens Ask with. */
 export type AskRequest = {
