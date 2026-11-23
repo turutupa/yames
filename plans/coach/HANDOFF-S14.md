@@ -61,7 +61,17 @@ decision) and 20:25 (M2 is a PASS).
   fallback; d. `smooth.spec.ts:405` on the PC; e. the flaky Rust timing test (50 runs) and
   `probe.sh`'s sudo leg; f. the advice round 4 only on a pass. The wave's last delivery when a to
   c are in.
-- **Session 14 reaches (a) at most.** b to f are NOT started: no leg, no brief. (b) changes the
+- **The router file: no longer owed as an upload** (the relay's message of 23:46, not checked by
+  session 14, which does not reach GitHub): the owner had it uploaded; the relay names its public
+  URL, 1,834,426,208 bytes, SHA-256 `ae6c7980…972b703d` against the pin. **Session 14 flipped
+  nothing**: `ROUTER_OFFERED` is false and `ROUTER_ARTIFACT`'s URL is still the placeholder.
+  Offering it (the URL, `ROUTER_OFFERED` true for `en` only) is session 15's item g, under the
+  conditions of OWNER-UPDATES.md's entry of 23:45: read that entry, not this line.
+- **Session 15 is already running beside session 14** (job `coach-orchestrator-15`, brief
+  `~/yames-coach-design-out/ORCHESTRATOR-15.md`): its legs for b, c, d, e are in their own
+  worktrees; it does not touch the main checkout, STATUS, TEST-TOMORROW or the handoffs until the
+  relay tells it session 14 has stopped.
+- **Session 14 reaches (a) at most.** b to f are NOT started by it: no leg, no brief. (b) changes the
   result screen again; that screen took four independent reads tonight and each found something,
   so brief it with the walk of Takes in `e2fd-review2.md` and do not skip the re-read.
 - Gates on `coach` with 28 and 29 merged (before e2fg): tsc, vitest 54,593 / 0, build
