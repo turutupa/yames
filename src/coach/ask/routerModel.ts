@@ -79,11 +79,12 @@ export function routerCatalogueVersion(): string {
  * one entry each; nothing else changes. English, German, French and
  * Simplified Chinese passed with the 1.7B router b2d (`/tmp/coach-orch/s10/
  * rt2-b2d.md`; owner entry 2026-11-22 09:30), and on Vulkan on the PC.
- * Offered in English only (the owner's word of 2026-11-22 23:35: English
- * first for the coach); de, fr and zh-CN passed their measurement and stay
- * unoffered until the owner asks for them. Rust's `ROUTER_OFFERED` is true.
+ * Offered (Rust's `ROUTER_OFFERED`) in English only, the owner's word of
+ * 2026-11-22 23:35 (English first for the coach): de, fr and zh-CN passed
+ * their measurement and stay unoffered until the owner asks for them. Dark
+ * (not offered), the list is the four measured languages, read by nothing.
  */
-export const ROUTER_LANGS: readonly string[] = ["en"];
+export const ROUTER_LANGS: readonly string[] = ["en", "de", "fr", "zh-CN"];
 
 /** Tests only: a switch other than `ROUTER_LANGS`. Never set by the app. */
 let routerLangsOverride: readonly string[] | null = null;

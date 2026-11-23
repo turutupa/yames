@@ -229,14 +229,14 @@ fn pinned_for_tier(tier: &str) -> Option<&'static BrainArtifact> {
 /// Remove never see it.
 pub const ROUTER_TIER: &str = "router";
 
-/// Whether this build offers the router at all. **`true`** since the owner's
-/// word of 2026-11-22 23:45 (the file is published at `ROUTER_URL`; the
-/// frontend offers it in English only, `ROUTER_LANGS`). `false` puts back
-/// the dark build: nothing lists it, downloads it or loads it from the
-/// models folder, and only a debug build's development override
-/// (`dev_router`) loads one. True only together with a complete
-/// `ROUTER_ARTIFACT` (a test holds the two together).
-pub const ROUTER_OFFERED: bool = true;
+/// Whether this build offers the router at all. Off is the dark build:
+/// nothing lists it, downloads it or loads it from the models folder, and
+/// only a debug build's development override (`dev_router`) loads one. On
+/// (the owner's word of 2026-11-22 23:45: the file is published at
+/// `ROUTER_URL`; the frontend offers it in English only, `ROUTER_LANGS`)
+/// only together with a complete `ROUTER_ARTIFACT` whose URL is
+/// `ROUTER_URL` (tests hold them together). The switch is its own commit.
+pub const ROUTER_OFFERED: bool = false;
 
 /// Whether the router's file has its SHA-256 checked against
 /// `ROUTER_ARTIFACT` before it can be loaded (review L2): through the
@@ -291,11 +291,12 @@ pub struct RouterArtifact {
 /// the snapshot d01b3b8c). Its size and SHA-256 are the file's own; the
 /// version is `routerCatalogueVersion()` of that snapshot, equal to this
 /// branch's (`src/coach/ask/routerPin.test.ts` pins the same value). The URL
-/// is where the owner published the file (`ROUTER_URL`).
+/// is where the owner published the file (`ROUTER_URL`) while the router is
+/// offered, and the unusable placeholder while it is not.
 pub const ROUTER_ARTIFACT: RouterArtifact = RouterArtifact {
     artifact: BrainArtifact {
         tier: ROUTER_TIER,
-        url: ROUTER_URL,
+        url: ROUTER_URL_PLACEHOLDER,
         bytes: 1_834_426_208,
         sha256: Some("ae6c7980b0e6ccad083e60e92723a5dab8c87c2717c5f325efa7e131972b703d"),
     },
@@ -306,7 +307,7 @@ pub const ROUTER_ARTIFACT: RouterArtifact = RouterArtifact {
 static ROUTER_DOWNLOAD: BrainArtifact = ROUTER_ARTIFACT.artifact;
 
 /// Whether this build offers the router: the switch, the checksum check
-/// before a load, and a complete pin with a real URL. True in this build.
+/// before a load, and a complete pin with a real URL.
 pub fn router_offered() -> bool {
     router_offered_with(ROUTER_OFFERED, &ROUTER_ARTIFACT)
 }
