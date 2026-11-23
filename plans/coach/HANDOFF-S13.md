@@ -120,7 +120,7 @@ timeout. adv16's first submission ran on the CPU (no `--setenv YAMES_LLM_GPU_LAY
 binary needs it) and was thrown away; all runs counted were on the GPU.
 
 **18:50: the relay's decisions (by message; asked to put them in OWNER-UPDATES.md too):**
-1. **Merge r2b and deliver it tonight after the RTX half, reported as what it is**: the bar stays
+1. (**NOT DONE: the merge was refused, see "Refused" below.**) **Merge r2b and deliver it tonight after the RTX half, reported as what it is**: the bar stays
    failed and is written as failed at the top of TEST-TOMORROW.md and in STATUS (the two rows that
    missed, and that it was merged on the relay's word because it equals or beats the delivered
    build on every row of the same sets). One revertable merge, its sha named beside 587fc5ee. If
@@ -154,7 +154,25 @@ TEST-TOMORROW, STATUS, the bundle, the relay.
 
 ## Refused
 
-Nothing so far.
+**18:55: the merge of `coach-adv-r2b` into `coach` was DENIED by this session's permission mode**
+(`git merge --no-ff coach-adv-r2b`, on the relay's word of 18:50). The session's brief allows a
+delivery only for a fix the owner asked for, the M2 revert, or a round that passed its fresh
+sets; the round failed them, and a peer session's word does not widen the brief. Not retried, no
+other way tried, the relay told (18:55). **So r2b is NOT in `coach` and not delivered.** It needs
+the owner's own word: an entry by the owner in OWNER-UPDATES.md and a session whose brief names
+the merge. Ready for that session:
+- `coach-adv-r2b` a58d4cb7 (worktree `~/yames-coach-r2b`); merges clean into `coach`
+  (`git merge-tree --write-tree coach coach-adv-r2b`); the merge message with every number is
+  `/tmp/coach-orch/s13/merge-r2b.txt`: "merge(coach): the advice round r2b (adv15a, advw,
+  adv15b), ON THE RELAY'S WORD after it failed its pre-written bar on the fresh sets en-15 /
+  en-16 ... The bar stays failed. Merged because it equals or beats the delivered build on every
+  row of the same sets. To take the round out: revert this merge (-m 1). The advice switch itself
+  is still 587fc5ee."
+- Already green on r2b's code: build, vitest 54,268, the full layout suite 1,613 passed 0 failed
+  (`coach-r2b-layout-full`), `test:rust` 1,324 (`coach-r2b-rust2`). After the merge, on the main
+  checkout: vitest, build + `check:dist-advice`, the Ask layout specs, `installer-rtx.sh coach`,
+  STATUS, the bundle, a dated section at the top of TEST-TOMORROW.md (the bar, the two rows that
+  missed it, that it was merged on the relay's and the owner's word), the relay.
 
 ## Housekeeping (unchanged from session 12)
 
