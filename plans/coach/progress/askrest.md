@@ -85,7 +85,8 @@ Branch `coach-askrest` from `coach` 66a62dd6. Brief: `plans/tasks/coach/NEXT-LEG
 
 ## Gates on the final head
 - coach-askrest-tsc3 0; coach-askrest-vitest5 (src/containers/coach, src/coach/ask, src/test, src/containers/session,
-  src/hooks) 7,321 passed, 20 skipped; build and the ask specs: see the done marker.
+  src/hooks) 7,321 passed, 20 skipped; coach-askrest-build3 0; coach-askrest-layout6 (ask, ask-help, ask-tools,
+  ask-wait, one worker) 54 passed. coach-askrest-smooth ("Ask commits nothing during a running Take") passed.
 - ask.spec "Ask, ember, the drawer over a Session at 1024 x 700" failed in the four-spec runs (layout2, layout4:
   970 x 279.7 against 967.6 x 279.0) and passed alone (layout3 x3, layout5: ask.spec 24 passed). No stylesheet or
   Session file in this diff: a load flake of the parallel run.
