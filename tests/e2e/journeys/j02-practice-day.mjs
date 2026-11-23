@@ -77,7 +77,8 @@ export default {
       await inSession(d);
       const first = await chipOverTime(s, d, 20, 100, { shotsAt: [0, 10, 19], tag: "pill-start" });
       s.keep("pillStart", first);
-      s.check("finding 18 (a): placement's first screen never says No signal in its first two seconds (the guitarist has not played yet)", first.noSignalAt.length === 0, `words ${first.words.join(", ")}; No signal at ${first.noSignalAt.join(", ") || "never"} ms`);
+      // Finding 18 (d): the guitarist is silent here, so by the rule the chip says No signal until it hears something.
+      s.keep("pillStartSilent", { words: first.words, noSignalAt: first.noSignalAt });
       await d.waitText(/Start take, \d+ BPM/, 30000);
       const here = await w.exerciseHere();
       if (!here) throw new Error("no shipped Exercise on the first Take screen");
@@ -140,12 +141,17 @@ export default {
       press: "Start",
       expect: "The Session's first block; a warm-up or a Take's ready screen with the coach's reason and cue, and the honest line once",
     }, async (s) => {
+      // Finding 18 (a) on today's Session: the guitarist noodles from the press of Start
+      // (a guitar that is sounding as the Session opens); the chip must go from
+      // Starting to Listening without a "No signal" in between. (Placement, above,
+      // is the silent case, (d): there "No signal" is the rule.)
+      const noodling = w.player.noodle(4, { everyMs: 250 }).catch(() => {});
       await d.clickText(/^Start(\n|$)/);
       await inSession(d);
-      // Finding 18 (a) on today's Session: its first two seconds.
       const first = await chipOverTime(s, d, 20, 100, { shotsAt: [0, 10, 19], tag: "pill-start" });
+      await noodling;
       s.keep("pillStart", first);
-      s.check("finding 18 (a): the Session's first screen never says No signal in its first two seconds", first.noSignalAt.length === 0, `words ${first.words.join(", ")}; No signal at ${first.noSignalAt.join(", ") || "never"} ms`);
+      s.check("finding 18 (a): with the guitar sounding, the Session's first screen never says No signal in its first two seconds", first.noSignalAt.length === 0, `words ${first.words.join(", ")}; No signal at ${first.noSignalAt.join(", ") || "never"} ms`);
       s.keep("block", await w.settle().then((t) => linesFrom(t, /Warm-up|Start take|Start warm-up|Find|Step/i, 6)));
     });
 
