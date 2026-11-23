@@ -236,7 +236,7 @@ pub const ROUTER_TIER: &str = "router";
 /// `ROUTER_URL`; the frontend offers it in English only, `ROUTER_LANGS`)
 /// only together with a complete `ROUTER_ARTIFACT` whose URL is
 /// `ROUTER_URL` (tests hold them together). The switch is its own commit.
-pub const ROUTER_OFFERED: bool = false;
+pub const ROUTER_OFFERED: bool = true;
 
 /// Whether the router's file has its SHA-256 checked against
 /// `ROUTER_ARTIFACT` before it can be loaded (review L2): through the
@@ -296,7 +296,7 @@ pub struct RouterArtifact {
 pub const ROUTER_ARTIFACT: RouterArtifact = RouterArtifact {
     artifact: BrainArtifact {
         tier: ROUTER_TIER,
-        url: ROUTER_URL_PLACEHOLDER,
+        url: ROUTER_URL,
         bytes: 1_834_426_208,
         sha256: Some("ae6c7980b0e6ccad083e60e92723a5dab8c87c2717c5f325efa7e131972b703d"),
     },
@@ -3358,6 +3358,20 @@ mod router_tests {
         // branch, equal; `src/coach/ask/routerPin.test.ts` pins the same.
         assert_eq!(ROUTER_ARTIFACT.catalogue_version, "cv1-f62e7d931c557043");
         assert!(ROUTER_SHA256_CHECKED_BEFORE_LOAD);
+    }
+
+    /// The switch (the owner's word of 2026-11-22 23:45): offered, with the
+    /// published URL. `git revert` of the switch commit takes this test out
+    /// with the values it pins.
+    #[test]
+    fn the_switch_offers_the_published_file() {
+        assert!(ROUTER_OFFERED);
+        assert_eq!(ROUTER_ARTIFACT.artifact.url, ROUTER_URL);
+        assert!(router_offered());
+        assert_eq!(
+            pinned_download("router", ROUTER_TIER, ROUTER_URL).unwrap().sha256,
+            Some("ae6c7980b0e6ccad083e60e92723a5dab8c87c2717c5f325efa7e131972b703d")
+        );
     }
 
     #[test]
