@@ -6035,11 +6035,16 @@ button.session-input-chip:hover {
  * A narrow list (a phone, a narrow window): the button is its icon alone, a
  * 44 px square, so the title keeps the width it needs. Its name is still its
  * label for a screen reader, and its tooltip for a pointer.
+ *
+ * Asked of the list's own width, and under 440 px: Today's column is 560 px
+ * at most, so the old 560 took the word away wherever Ask was docked beside
+ * it (1280 px) while an 800 px window kept it (finding 18). A 560 px list has
+ * room for the word and a title of 150 px; a phone's 360 does not.
  */
 .session-today-plan .session-plan-list:has(.session-plan-row[data-swap]) {
   container: today-plan / inline-size;
 }
-@container today-plan (max-width: 560px) {
+@container today-plan (max-width: 440px) {
   .session-plan-swapcell {
     padding-right: 6px;
   }
