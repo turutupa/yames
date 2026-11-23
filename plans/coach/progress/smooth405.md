@@ -127,9 +127,15 @@ every time. It is the test: 405 ran in smooth.spec.ts, whose top-level `test.use
     ("a running Take, desktop › session-playing" longest 81 ms, "session-runway-playing" 101 ms). Not this
     change: the same check failed the same way on untouched 5cdfc246 in run `d2` (longest 71 ms). A flake of
     the PC's, left as it is.
-  - `coach-smooth405-rtx-fix3`: see below.
+  - `coach-smooth405-rtx-fix3`: PASS, 49 passed (4.0 min); the moved test ok in 6.8 s.
+- DGX, `npx playwright test --trace off tests/layout/smooth.spec.ts tests/layout/neck.spec.ts` (job
+  `coach-smooth405-dgx-layout`): 49 passed (1.2 min).
+- Independent read (opus, `/tmp/coach-orch/s15/smooth405-review.md`): VERDICT: MERGE; five LOW findings, 1-3
+  (wording: "every time", 1.5 -> 1.4 s, the second-webview caveat) fixed in 49c12668 (comment only); 4 (an
+  optional request listener on the engine chunk) not taken; 5 is the follow-up below.
+- The RTX gate clone was left at d9fd03bc, clean (the delivery's gates check out their own sha).
 
-## What is left (not this leg's to change)
+## What is left (not this leg's to change; wants its own card: no board in this build, so the orchestrator files it)
 
 - **Every other test in smooth.spec.ts that follows a Play in the same worker pays the same ~33 s on the PC**,
   silently, because they are all `test.slow()` (90 s): run `g`, 356 took 44.8 s instead of 9-11 s. smooth.spec's
