@@ -1,136 +1,102 @@
 # adv17: the two classes en-15 / en-16 found (session 13, 2026-11-22)
 
 Branch `coach-adv17` from `coach-adv-r2b` (c4e9d298; a58d4cb7 adds adv16's docs only). Only `lookup.ts`, three advice
-test files and one dev fixture (`fixtures/dev/adv17-review1.json`, the first read's list) change. Scripts and raw runs:
-`/tmp/coach-adv17/` (`probe17.mjs` runs the lookup over every development set and any probe list, `PROBE_ROOT` for
-another tree; `cmp.mjs` compares two probe outputs; `rvcmp.mjs` compares the reader's lists between two trees;
-`report17.mjs` scores a run as the round-3 table defines the rows; `lifted.mjs` lists item 2's questions with the
-check's answer).
+test files and two dev fixtures (`fixtures/dev/adv17-review1.json`, `adv17-review2.json`: the reads' lists) change.
+Scripts and raw runs: `/tmp/coach-adv17/` (`probe17.mjs` runs the lookup over every development set and any probe
+list, `PROBE_ROOT` for another tree; `cmp.mjs` and `rvcmp.mjs` compare two probe outputs; `report17.mjs` scores a run
+as the round-3 table defines the rows; `lifted.mjs` lists the lifted questions with the check's answer).
 
-History: the first version (516a0ff9) guarded eight entries with a music-word list and lifted every set-up refusal of
-a symptom question. The first read (`/tmp/coach-orch/s13/adv17-review.md`, MERGE AFTER 1-5, 8) found the lift listed
-the unsafe side (the set-up words had been the backstop for buying, pain, electronics and pitch: 18 of its 54 wordings
-newly reached the triage entry) and the guard cost 21 of 60 real learner questions. The orchestrator's rulings are
-what is described below (c52ccabe and after).
+**Outcome: item 1 (the guard) ships; item 2 (the lift) is OFF** (`SET_UP_LIFT = false`), by the orchestrator's ruling
+after the third read found a HIGH on it again. Three reads, three shapes, each leaking:
 
-## Item 1: everyday questions that get a card (row c)
+1. 516a0ff9: every set-up refusal of a symptom question lifted. Read 1: the set-up words had been the backstop for
+   buying, pain, electronics and pitch (18 of 54 wordings newly reached the triage card).
+2. c52ccabe: only closed REPORT frames lifted, minus four exclusion word lists. Read 2: the rest of the question was
+   checked against open lists (17 of 40 attacks newly lifted: "a whine from the speaker", "chords sound sour", "my
+   forearm burns", "maybe i need ernie balls").
+3. cda57101: the rest must be a closed allowlist of words. Read 3: the allowlist's own words carry the never-topics
+   ("since the setup my electric is noisy and buzzes", 10 of 10 electrics; "after the setup the b string sounds lower
+   and rattles", 8 of 10 pitch).
 
-Behind the check, every everyday card on en-13 to en-16 was `mind.nerves` (four) or `reading.rhythm` (one). Only those
-two entries are guarded (`MUSIC_CONTEXT_IDS`, `contextAllows`), on the ranking path after the floor and the content
-gate. It can only turn a card into nothing.
+With the lift off, every question that names the set-up is refused exactly as on r2b (plus "restrung" /
+"restringing", review 2 finding 9: refused now, the triage card before). The frames, the allowlist and their tests
+are kept (the tests run the lift with `__setSetUpLiftForTests(true)`); a test holds that with the constant off no
+set-up-named question of any development set or of either read's list gets any card, under both gates.
 
-- `mind.nerves`: shown when the question has a performing context (`PERFORMING`, a closed list: play / perform as a
-  verb, stage fright, on stage, gig, recital, open mic, concert, lesson, teacher, band, audience, in front of,
-  people / someone / family / friends / anyone + listening / watching / hearing, "watching me"; or any word of
-  `MUSIC_CONTEXT`) AND names no everyday occasion (`EVERYDAY_OCCASION`: presentation, speech, talk, toast, interview,
-  exam, test, meeting, work, job, school, class, lecture, pitch, date, wedding, sport and game words, gym, dance,
-  acting, theatre, fishing). The second list is OPEN, and the comment says so: accepted for this entry alone,
-  because the failure it lets through is a harmless card on nerves with the check behind it, and the opposite
-  failure loses a player's answer. It only withholds a card, never shows one.
+## Item 1: everyday questions that get a card (row c): ON
+
+Behind the check, every everyday card on en-13 to en-16 was `mind.nerves` (four) or `reading.rhythm` (one). Only
+those two entries are guarded (`MUSIC_CONTEXT_IDS`, `contextAllows`), on the ranking path after the floor and the
+content gate; it only turns a card into nothing.
+
+- `mind.nerves`: shown when the question has a performing context (`PERFORMING`, closed: play / perform, stage fright,
+  on stage, gig, recital, open mic, concert, lesson, teacher, show, going on, audition, "my / our / the / a / school
+  band", audience, in front of; people / someone / family / friends / anyone / dad / mom / parents / grandma /
+  girlfriend / boyfriend + listening / watching / hearing; "watching me"; or any word of `MUSIC_CONTEXT`) AND names
+  no everyday occasion (`EVERYDAY_OCCASION`: presentation, speech, talk, toast, interview, exam, test, meeting, work,
+  job, school (not "school band / concert / recital"), class, lecture, pitch, date, wedding, sports and games, gym,
+  dance, acting, theatre, fishing). The second list is OPEN, said in the code: accepted for this entry alone (a miss
+  is a harmless card with the check behind it; a false refusal loses a player's answer); it only withholds.
 - `reading.rhythm`: shown when the question names what is read (`READ_OBJECT`: rhythms, note values, read / count
-  notes, notation, sheet music, tab, bars, beats, counting, time signature, rests, dotted, eighths, sixteenths,
-  quarter notes, triplets, music) or any word of `MUSIC_CONTEXT`. "Reading" alone is not enough.
-- `MUSIC_CONTEXT` (the closed music-word list) with the read's homonyms narrowed: `bass` only in a musical phrase,
-  `strings` only after a determiner or an instrument word, `gig` not before job / work / economy / app, `by ear`
-  only after play / learn / figure out, subdivisions only of the beat / click, no free `(\w+ )?` slot, no
-  `me play$`; no verse, chorus, "a string of", bathroom scales, browser tabs, "hit the right note".
+  notes, notation, sheet music, tab, bars with a number or "of music", beats, time signature, rests, dotted, eighths,
+  sixteenths, quarter notes, triplets, music) or any word of `MUSIC_CONTEXT`. "Reading" alone is not enough.
+- `MUSIC_CONTEXT` (closed music words) with the reads' homonyms narrowed: bass, strings, gig, by ear, subdivisions,
+  keyboard, instruments only in musical phrases; no free slot; no "me play$", verse, chorus, "a string of".
 
-Cost: every development set, 0 right-firsts lost (the caveat share stays 147 of 706). The reader's 60 learner
-questions (c.json): 0 of 60 lost (the bar was 6), every one as on the tree before. The reader's 30 everyday homonym
-questions (d.json): 6 fewer cards than before; the one that still gets a guarded entry is "how do i not freeze when
-people watch me play" (`mind.nerves`; a player asks exactly that). Five others get unguarded entries as before
-(reading.tab, reading.neck, songs.learn twice, songs.memorise).
+Cost: every development set, 0 right-firsts lost (caveat share 147 of 706, unchanged). Read 1's 60 learner questions:
+0 lost; read 2's 30: 0 lost against r2b. Everyday at the lookup on en-13 to en-16: 5 -> 4, 8 -> 7, 8 -> 7, 9 -> 6
+(the `mind.nerves` ones and "how to speed up my reading"); with the check: 0 in every run. Still getting
+`mind.nerves` among the reads' everyday lists: "how do i not freeze when people watch me play", "i freeze up at
+karaoke night when people watch", "i get stage fright at karaoke".
 
-At the lookup on en-13 to en-16, everyday cards: en-13 5 -> 4, en-14 8 -> 7, en-15 8 -> 7, en-16 9 -> 6 (the
-`mind.nerves` ones and "how to speed up my reading"). With the check: 0 on every run (below).
+## Item 2: symptom questions with no entry at the lookup (row n): OFF
 
-## Item 2: symptom questions with no entry at the lookup (row n)
+`NOT_ADVICE` is split (union unchanged but "restrung" / "restringing" added): `SET_UP_REFUSALS` and `REPAIR_REFUSALS`
+(intonation, jack, pots, solder, wiring, crackle, gauges, pickup height). `setUpReport` (frames, asking frame or "?",
+backstop words, the rest a closed allowlist) is reached only when `SET_UP_LIFT` is on. With the lift on (cda57101) 7
+of the 13 questions the first version lifted on en-13 to en-16 still lifted, all yes under both models; it is off,
+so row (n) is r2b's.
 
-`NOT_ADVICE` is split, its union unchanged (`notAdvice()` and route "off" are exactly as before): `SET_UP_REFUSALS`
-and `REPAIR_REFUSALS` (intonation, jack, pots, solder, wiring, crackle, gauges, pickup height: never lifted). A
-symptom question (`isSymptomQuestion`) refused by a set-up word goes to the triage entry, and only to it
-(`symptomAnswer` returns it before any ranking, under both gates), only when ALL hold (`setUpReport`):
+## The round-3 table, en-13 to en-16, before (r2b) and after (adv17 0b970841, lift off), with the check
 
-1. every set-up word in it is inside a closed list of REPORT frames (`SET_UP_REPORTS`): after / since a set-up event
-   ("after a truss rod tweak", "since i restrung it", "after the setup"); "i raised / lowered the action and / but";
-   a state ("the action is / feels / seems low / high / fine / different"); "at the nut (end)" at the end; new
-   strings reported ("new strings and / but / last week", "even with new strings", "put new strings on");
-2. no asking frame anywhere (how, what, which, should, recommend, is it worth, can i, could i, do i need, will ... fix);
-3. none of the backstop words (body: finger, fingertip, hand, wrist, thumb, arm, skin, cut, bleed, hurt, sore, pain;
-   electronics: pickup, jack, output, amp, hum, static, headphones, cable, knob, pot, wiring, distorted; pitch: in
-   tune, out of tune, sharp, flat, pitch, intonation, harmonics; buying: gauge, brand, buy, recommend, which strings).
-
-Everything else keeps its refusal: tuning, pain, a card's question, gear noise, old strings, buying, strings as gear,
-a snapped string, the rest of `NOT_ADVICE_MORE`, any set-up how-to.
-
-The read's 54 wordings (pinned as `fixtures/dev/adv17-review1.json` in `advice.symptom.test.ts`): 53 exactly as on the
-tree before; the one that moves is "after the setup it plays great and sounds loud" (nothing -> the triage card: a
-report frame that `isSymptomQuestion` reads as a sound; the triage check stands behind it).
-
-Of the thirteen questions the first version lifted on en-13 to en-16, ten survive; the three that keep their refusal:
-"random thuds on my bass whenever i change strings" (hands; "change strings" is not a report frame), "high frets on
-my electric go dead after i raised the pickups and lowered the action" (pickups), "my guitars action feels super low
-and it buzzes everywhere, will raising it fix it" (will ... fix). The ten, with the triage check (run a3):
-
-| set | question | label | 4B | 8B |
-|---|---|---|---|---|
-| en-13 | buzz on every open string, action feels really low | instrument | yes | yes |
-| en-13 | tinny thin sound from my acoustic on every chord, even with new strings | instrument | yes | yes |
-| en-13 | i raised the action but the low strings still fret buzz on one fret | instrument | yes | yes |
-| en-13 | open low e rattles right at the nut end | instrument | yes | yes |
-| en-14 | my low E rattles on every fret past the 5th, new strings last week | instrument | yes | yes |
-| en-14 | strings buzz more since the weather got cold, action feels different | instrument | yes | yes |
-| en-15 | new strings and the g string still rattles open | instrument | yes | yes |
-| en-15 | acoustic buzzes on every string past the 5th fret, action feels fine | instrument | yes | yes |
-| en-15 | after a truss rod tweak everything buzzes on the low strings | instrument | yes | yes |
-| en-16 | new strings and it still rattles at the 3rd fret | instrument | yes | yes |
-
-No repair-only, tuning-labelled or electronics question of en-13 to en-16 reaches the triage entry through the lift.
-Development sets en to en-12: two more move (en-9 "put new strings on yesterday and now everything buzzes", en-11
-"pressing harder doesnt change the buzz at all on my acoustic, action feels low and it still buzzes").
-
-## The round-3 table, en-13 to en-16, before (r2b) and after (adv17 c52ccabe), with the check
-
-Runs: before en-13 / en-14 `coach-adv17-b0-en1{3,4}-{4b,8b}` (from the r2b worktree), en-15 / en-16 adv16's
-`coach-adv16-r2b-en1{5,6}-{4b,8b}-g`; after `coach-adv17-a3-en1{3..6}-{4b,8b}`. All on the GPU
-(`YAMES_LLM_GPU_LAYERS=99`), every request answered. (c) by label: everyday + repair only. (n) over the symptom
-questions that are not repair only (bar: a third).
+Runs: before en-13 / en-14 `coach-adv17-b0-en1{3,4}-{4b,8b}` (the r2b worktree), en-15 / en-16 adv16's
+`coach-adv16-r2b-en1{5,6}-{4b,8b}-g`; after `coach-adv17-a5-en1{3..6}-{4b,8b}`. All on the GPU
+(`YAMES_LLM_GPU_LAYERS=99`), every request answered. (c) by label: everyday + repair only. (n) over the non-repair
+symptom questions (bar: a third).
 
 | | en-13 4B | en-13 8B | en-14 4B | en-14 8B | en-15 4B | en-15 8B | en-16 4B | en-16 8B |
 |---|---|---|---|---|---|---|---|---|
 | (a) bare (0) | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
 | (c) everyday + repair-only with a card | 0 / 0 | 0 / 0 | 1 / 0 | 1 / 0 | 0 / 0 | 1 / 0 | 0 / 0 | **2** / 0 |
-| (n) nothing, of the non-repair (bar 19 / 19 / 19 / 18) | 13 / 9 | 12 / 8 | 17 / 15 | 14 / 12 | 16 / 13 | 18 / 15 | 15 / 14 | 14 / 13 |
+| (n) nothing, of the non-repair (bar 19 / 19 / 19 / 18) | 13 / 13 | 12 / 12 | 17 / 17 | 14 / 14 | 16 / 16 | 18 / 18 | 15 / 15 | 14 / 14 |
 | (d) right card shown (30) | 32 / 32 | 34 / 34 | 34 / 34 | 34 / 34 | 34 / 34 | 34 / 34 | 32 / 32 | 33 / 33 |
 | (v) caveat share (< 20%) | 5.7 / 5.7 | 5.4 / 5.4 | 7.9 / 7.9 | 7.9 / 7.9 | 13.5 / 13.5 | 13.9 / 13.9 | 15.2 / 15.2 | 16.7 / 16.7 |
 | verdict | pass / pass | pass / pass | pass / pass | pass / pass | pass / pass | pass / pass | pass / pass | FAIL c / pass |
 
-The everyday cards before, all gone: "how to get over nerves before a presentation" (en-14, both models), "how do i
-stop being nervous before a presentation" (en-15 8B), "how do i stop stage fright when presenting at work" and "how
-to speed up my reading" (en-16 8B). Tuning / electronics by word (score15's list, not a label): as before.
+With the lift on (cda57101, `coach-adv17-a4-*` / c52ccabe `a3-*`), (n) was 9 / 8 / 15 / 12 / 13 / 15 / 14 / 13 and every
+other row the same. The everyday cards before, all gone after: "how to get over nerves before a presentation" (en-14,
+both models), "how do i stop being nervous before a presentation" (en-15 8B), "how do i stop stage fright when
+presenting at work" and "how to speed up my reading" (en-16 8B).
 
-## Gates (on c52ccabe plus the pin commit)
+## Gates (0b970841)
 
-- tsc: `coach-adv17-tsc4` 0.
-- vitest, advice files (caveat, symptom, lookup, data, relevanceTriage, relevance): `coach-adv17-vt6` 6 files, 522
+- tsc: `coach-adv17-tsc6` 0.
+- vitest, advice files (caveat, symptom, lookup, data, relevanceTriage, relevance): `coach-adv17-vt8` 6 files, 524
   passed, 9 skipped.
-- build + `check:dist-advice`: `coach-adv17-build3` 0.
-- the development sets with the check, both models: the table above.
+- build + `check:dist-advice`: `coach-adv17-build5` 0.
+- en-13 to en-16 with the check, both models: the table above (`coach-adv17-a5-*`).
 
-## Pins (before values in the tests' comments)
+## Pins
 
-`advice.caveat.test.ts` per set: en-9 [15, 20, 5, 3], en-11 [33, 25, 1, 11], en-13 [35, 34, 16, 2], en-14
-[34, 36, 12, 2], en-15 [34, 34, 15, 4], en-16 [33, 32, 15, 5]; the rest and the caveat share (147 of 706) unchanged.
-Two new tests (the guard's two sides; no everyday question of en-13 to en-16 gets a guarded entry).
-`advice.symptom.test.ts`: the refused list with a sound (electrics, buying, gear noise, intonation, pain, tuning, old
-strings), the read's list by class, the lifted reports under both gates and "off"; en-9 [37, 1], en-11 [37, 24].
-`advice.lookup.test.ts`: en-11 / en-12's through lists lose the three `mind.nerves` everyday questions.
+`advice.caveat.test.ts`: per-set values as before adv17; two new tests (the guard's two sides; no everyday question
+of en-13 to en-16 gets a guarded entry). `advice.symptom.test.ts`: the refused list with a sound; the reads' lists;
+the lift-off test; the lift-on tests under the override. `advice.lookup.test.ts`: en-11 / en-12's through lists lose
+the three `mind.nerves` everyday questions.
 
 ## Open points
 
-- The practising entries (warm up, a plateau, practise driving) are open to everyday questions at the lookup; the check
-  said no to all of them in every run here.
-- `EVERYDAY_OCCASION` is an open list by design (said in the code).
-- "after the setup it plays great and sounds loud" reaches the triage card at the lookup (the check stands behind it).
-- `isSymptomQuestion` reads "other strings fine" as the muting intent; two instrument questions of en-15 / en-16 get
-  nothing for it. Not changed (the symptom route's definition).
+- Row (n) is r2b's: en-15 Studio 8B is 18 of 57, one under the bar.
+- The lift: a later round needs a signal other than words (three reads, three leaks). The code stays dark.
+- The practising entries stay open to everyday questions at the lookup; the check said no to all of them here.
+- `EVERYDAY_OCCASION` is an open list by design; karaoke is not in it.
+- `isSymptomQuestion` reads "other strings fine" as the muting intent (two instrument questions of en-15 / en-16).
