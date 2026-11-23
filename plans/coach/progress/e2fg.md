@@ -41,6 +41,18 @@ Worktree `/home/dgx-delgado/yames-coach-e2fg`, branch `coach-e2fg`, from `coach`
 - Merged `coach` (e2fh, e2fi, tr30): clean. An extra-notes count measured on a stretch now gets the
   recap's one bars line ("0: measured on bars 1 to 4"), tested.
 
+- Review 2 (`/tmp/coach-orch/s14/e2fg-review2.md`, MERGE AFTER MEDIUM 1): a device unplugged while
+  SOUNDING kept a stale level (the dead stream's spectrum thread re-reads its last samples). Fixed: a gone
+  device is quiet whatever the level, and nothing it reports counts as heard. Review 3: VERDICT: MERGE.
+
+## Owed (follow-ups, not in this leg)
+- Rust (needs the `reviewer` agent): the spectrum thread in `src-tauri/src/audio_input.rs` should send
+  `rms: 0` when `write_pos` has not moved; until then a device pulled while sounding and plugged back in
+  reads "Listening" over a dead stream (the front end cannot tell a stale level from a live one).
+- A device opened as the system default (`openDevice` null) is never seen as gone: record the default's
+  name when it is opened and check presence against it.
+- `session.result.judgedExtras` is no longer read (e2fh), still in all 15 locales.
+
 ## Left
 - The result screen's own kick "WHAT HELD IT BACK · MEASURED ON BARS 1 TO 4" over "LAST TIME 99 → 81%"
   (11) has the same shape; it is e2fd's ground (the result's numbers) and not in this brief.
