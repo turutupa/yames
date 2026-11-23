@@ -958,7 +958,8 @@
         "hearBack": "Posłuchaj taktu {{bar}}: twój, potem demo",
         "hearYours": "Twój: takt {{bar}} · Stop",
         "hearDemo": "Demo: takt {{bar}} · Stop",
-        "hearBackTune": "Posłuchaj twojego taktu {{played}}, potem dema taktu {{tune}}",
+        "hearBackTune": "Posłuchaj taktu {{tune}} melodii, raz {{round}}: twój, potem demo",
+        "hearYoursTune": "Twój: takt {{tune}} melodii, raz {{round}} · Stop",
         "hearDemoTune": "Demo: takt {{tune}} melodii · Stop",
         "try": "Co mam spróbować?"
       },

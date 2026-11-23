@@ -25,14 +25,18 @@ const PHONE = { width: 390, height: 844 };
 const HEARD = { hearBack: "1" };
 const CHIP = '[data-testid="coach-hear-back"]';
 
-/** The chip at rest: "Hear bar N: ..." when the played bar is the tune's, "Hear your bar N, then the demo of bar M" when not (c5b2b, L1). */
-const AT_REST = /^(?:Hear bar (\d+): yours, then the demo|Hear your bar (\d+), then the demo of bar (\d+))$/;
+/**
+ * The chip at rest: "Hear bar N: ..." when the played bar is the tune's (its
+ * first round), "Hear bar M of the tune, round R: ..." when not: one way of
+ * counting in one label, the note's sentence's (e2e run 2026-11-22, item 3).
+ */
+const AT_REST = /^(?:Hear bar (\d+): yours, then the demo|Hear bar (\d+) of the tune, round (\d+): yours, then the demo)$/;
 
-/** The played bar and the tune's bar the chip at rest names. */
-function barsOf(text: string): { played: number; tune: number } {
+/** The tune's bar the chip at rest names, and its round (1 for the short words). */
+function barsOf(text: string): { tune: number; round: number } {
   const m = AT_REST.exec(text);
-  if (!m) return { played: NaN, tune: NaN };
-  return m[1] ? { played: Number(m[1]), tune: Number(m[1]) } : { played: Number(m[2]), tune: Number(m[3]) };
+  if (!m) return { tune: NaN, round: NaN };
+  return m[1] ? { tune: Number(m[1]), round: 1 } : { tune: Number(m[2]), round: Number(m[3]) };
 }
 
 async function hearLog(page: Page): Promise<string[]> {
@@ -74,16 +78,17 @@ test("one press: the player's bar, then the demo, in the safe order", async ({ p
   const chip = page.locator(CHIP);
   await expect(chip).toBeVisible({ timeout: 30_000 });
   const rest = (await chip.textContent()) ?? "";
-  const { played: bar, tune } = barsOf(rest);
-  expect(bar).toBeGreaterThan(0);
+  const { tune, round } = barsOf(rest);
   expect(tune).toBeGreaterThan(0);
+  expect(round).toBeGreaterThan(0);
   await page.evaluate(() => {
     (window as unknown as { __yamesHearBack?: string[] }).__yamesHearBack = [];
   });
   await chip.click();
-  // Each label names the bar it plays: the player's bar, then the tune's.
-  await expect(chip).toHaveText(`Yours: bar ${bar} · Stop`);
-  await expect(chip).toHaveText(bar === tune ? `Demo: bar ${tune} · Stop` : `Demo: bar ${tune} of the tune · Stop`, {
+  // Each label names the bar it plays, counted the one way: the player's
+  // round of the tune's bar, then the tune's bar.
+  await expect(chip).toHaveText(round === 1 ? `Yours: bar ${tune} · Stop` : `Yours: bar ${tune} of the tune, round ${round} · Stop`);
+  await expect(chip).toHaveText(round === 1 ? `Demo: bar ${tune} · Stop` : `Demo: bar ${tune} of the tune · Stop`, {
     timeout: 10_000,
   });
   await expect(chip).toHaveText(rest, { timeout: 30_000 });
@@ -94,7 +99,12 @@ test("one press: the player's bar, then the demo, in the safe order", async ({ p
   const at = (prefix: string) => log.findIndex((e) => e.startsWith(prefix));
   expect(log[0], "the input is gated before anything sounds").toBe("gate(on)");
   expect(at("hear_take(")).toBeGreaterThan(0);
-  expect(log[at("hear_take(")]).toMatch(new RegExp(`^hear_take\\(\\d+,${bar},${bar}\\)$`));
+  // The played bar: the tune's own on its first round; a later round is a later bar of the Take.
+  const played = /^hear_take\(\d+,(\d+),(\d+)\)$/.exec(log[at("hear_take(")] ?? "");
+  expect(played, "hear_take(serial, bar, bar)").not.toBeNull();
+  expect(played![1]).toBe(played![2]);
+  if (round === 1) expect(Number(played![1])).toBe(tune);
+  else expect(Number(played![1])).toBeGreaterThan(tune);
   expect(at("stop_hear_take(")).toBeGreaterThan(at("hear_take("));
   expect(at("ended(")).toBeGreaterThan(at("hear_take("));
   expect(at("set_playing(true)"), "the player's bar is stopped before the demo starts").toBeGreaterThan(at("stop_hear_take("));
@@ -111,7 +121,7 @@ test("a second press stops it during the player's bar, and nothing of the demo i
     (window as unknown as { __yamesHearBack?: string[] }).__yamesHearBack = [];
   });
   await chip.click();
-  await expect(chip).toHaveText(/^Yours: bar \d+ · Stop$/);
+  await expect(chip).toHaveText(/^Yours: bar \d+(?: of the tune, round \d+)? · Stop$/);
   await chip.click();
   await expect(chip).toHaveText(AT_REST);
   // Past the bar's own length: had it gone on, the demo would have started by now.

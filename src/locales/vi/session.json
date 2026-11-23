@@ -898,7 +898,8 @@
         "hearBack": "Nghe ô nhịp {{bar}}: của bạn, rồi bản mẫu",
         "hearYours": "Của bạn: ô nhịp {{bar}} · Dừng",
         "hearDemo": "Bản mẫu: ô nhịp {{bar}} · Dừng",
-        "hearBackTune": "Nghe ô nhịp {{played}} của bạn, rồi bản mẫu ô nhịp {{tune}}",
+        "hearBackTune": "Nghe ô nhịp {{tune}} của giai điệu, vòng {{round}}: của bạn, rồi bản mẫu",
+        "hearYoursTune": "Của bạn: ô nhịp {{tune}} của giai điệu, vòng {{round}} · Dừng",
         "hearDemoTune": "Bản mẫu: ô nhịp {{tune}} của giai điệu · Dừng",
         "try": "Tôi nên thử gì?"
       },

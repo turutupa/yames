@@ -167,7 +167,7 @@ test("hear-back: the player's bar plays without a commit per frame, and a Take h
   // The result screen's own commits (the Session's clock) with nothing playing: the baseline.
   const quiet = await samplePerf(page, 700);
   await chip.click();
-  await expect(chip).toHaveText(/^Yours: bar \d+ · Stop$/);
+  await expect(chip).toHaveText(/^Yours: bar \d+(?: of the tune, round \d+)? · Stop$/);
   // The harness's bar lasts 1.2 s; this window sits inside it, after the press's own commit.
   const s = await samplePerf(page, 700);
   expect(
@@ -178,7 +178,7 @@ test("hear-back: the player's bar plays without a commit per frame, and a Take h
     rendersOf(s, "CoachNote"),
     `CoachNote rendered ${rendersOf(s, "CoachNote")} times while it played, ${rendersOf(quiet, "CoachNote")} quiet`,
   ).toBeLessThanOrEqual(rendersOf(quiet, "CoachNote") + 2);
-  await expect(chip).toHaveText(/^(?:Hear bar \d+: yours, then the demo|Hear your bar \d+, then the demo of bar \d+)$/, {
+  await expect(chip).toHaveText(/^Hear bar \d+(?: of the tune, round \d+)?: yours, then the demo$/, {
     timeout: 30_000,
   });
 
