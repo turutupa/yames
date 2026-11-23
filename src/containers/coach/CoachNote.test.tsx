@@ -86,12 +86,57 @@ describe("the note", () => {
       patternBars: 4,
       rounds: 3,
       held: null,
+      measured: null,
       label: { key: "session.note.strip.roundEvery", values: { count: 4 } },
     };
     render(<NoteBars strip={strip} label="the tune comes round every 4" />);
     expect(document.querySelectorAll(".coach-bars-round")).toHaveLength(3);
     const missed = [...document.querySelectorAll('.coach-bar[data-state="missed"]')];
     expect(missed.map((m) => m.textContent)).toEqual(["×1", "×5"]);
+  });
+
+  it("marks the bars the result was measured on, across rounds, with a label in words (e2e finding 24)", () => {
+    const cells = Array.from({ length: 10 }, (_, i) => ({
+      n: i + 1,
+      state: (i >= 7 ? "missed" : "met") as "missed" | "met",
+      round: Math.floor(i / 4) + 1,
+      patternBar: (i % 4) + 1,
+      spot: false,
+    }));
+    const strip: NoteStrip = {
+      cells,
+      patternBars: 4,
+      rounds: 3,
+      held: { from: 2, count: 6 },
+      measured: { from: 2, to: 5 },
+      label: { key: "session.note.strip.held", values: { count: 6 } },
+    };
+    render(<NoteBars strip={strip} label="6 bars in a row held" />);
+    const marked = [...document.querySelectorAll(".coach-bar[data-measured]")];
+    expect(marked.map((m) => m.textContent)).toEqual(["2", "3", "4", "5"]);
+    // The bracket's ends: bar 2 opens it, bar 5 (in the next round) closes it.
+    expect(document.querySelector('.coach-bar[data-measured="start"]')?.textContent).toBe("2");
+    expect(document.querySelector('.coach-bar[data-measured="end"]')?.textContent).toBe("5");
+    // Not by colour alone: a label in words, and each marked bar says so to a screen reader.
+    const legend = screen.getByTestId("coach-bars-measured");
+    expect(legend).toHaveTextContent(/measured/i);
+    expect(legend).toHaveTextContent("Measured on bars 2 to 5");
+    expect(marked[0]).toHaveAttribute("aria-label", "Bar 2: held, measured");
+    expect(document.querySelector('.coach-bar:not([data-measured])')).toHaveAttribute("aria-label", "Bar 1: held");
+  });
+
+  it("marks nothing when the Take was judged whole", () => {
+    const strip: NoteStrip = {
+      cells: [1, 2, 3, 4].map((n) => ({ n, state: "met" as const, round: 1, patternBar: n, spot: false })),
+      patternBars: 4,
+      rounds: 1,
+      held: { from: 1, count: 4 },
+      measured: null,
+      label: { key: "session.note.strip.held", values: { count: 4 } },
+    };
+    render(<NoteBars strip={strip} label="4 bars in a row held" />);
+    expect(document.querySelectorAll(".coach-bar[data-measured]")).toHaveLength(0);
+    expect(screen.queryByTestId("coach-bars-measured")).toBeNull();
   });
 
   it("given onAsk, its sentence and each bar open Ask about themselves (DESIGN 5.1)", () => {
@@ -101,6 +146,7 @@ describe("the note", () => {
       patternBars: 3,
       rounds: 1,
       held: null,
+      measured: null,
       label: { key: "session.note.strip.roundEvery", values: { count: 3 } },
     };
     render(
