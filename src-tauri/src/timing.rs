@@ -4347,6 +4347,7 @@ mod tests {
                     });
                 }
             }
+            wait_for_onsets_taken(&analyzer);
             {
                 let mut log = beat_log.lock().unwrap();
                 for s in 0..2u8 {
@@ -6131,6 +6132,9 @@ mod tests {
                 confidence: 0.9,
             });
         }
+        // The order alone left a gap inside the loop's pass; see
+        // `wait_for_onsets_taken`.
+        wait_for_onsets_taken(&analyzer);
         {
             let mut log = beat_log.lock().unwrap();
             for i in 0..TICKS {
@@ -6227,6 +6231,28 @@ mod tests {
     // invented positions behind `last_processed_ts_ns` and they would
     // be skipped as already-seen. The engine delivers one tick at a
     // time; so does this.
+
+    /// Block until the analysis loop has taken every onset the test
+    /// logged. Publishing the onsets before the ticks is not enough on
+    /// its own: the loop drains the onset log and then, after letting go
+    /// of its lock, the beat log, and a test thread that runs in that gap
+    /// (a loop thread preempted there, on a busy machine) puts both a
+    /// quarter's onsets and its tick in front of the second drain. The
+    /// tick's deadline is already past, so it is scored that pass against
+    /// an empty buffer and the note on it is lost: "threw away 1 of 32
+    /// settled sixteenths at (10, 0)", once, under load (flaky.md). The
+    /// loop moves the whole log to `pending_onsets` under the lock, so an
+    /// empty log means they are there before any later tick is drained.
+    fn wait_for_onsets_taken(analyzer: &TimingAnalyzer) {
+        let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+        while !analyzer.onset_log.lock().unwrap().is_empty() {
+            assert!(
+                std::time::Instant::now() < deadline,
+                "the analysis loop never took the onsets"
+            );
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+    }
 
     /// What became of every note the test played, in the order it was
     /// played. Index into `notes` is the same index the telemetry
@@ -6327,6 +6353,7 @@ mod tests {
                     });
                 }
             }
+            wait_for_onsets_taken(&analyzer);
             {
                 let mut log = beat_log.lock().unwrap();
                 for s in 0..click {
@@ -6431,6 +6458,60 @@ mod tests {
         assert!(
             settled.iter().all(|n| !n.spurious),
             "a sixteenth a player actually played was recorded as spurious"
+        );
+    }
+
+    /// The interleaving `wait_for_onsets_taken` closes, forced: a tick
+    /// whose deadline is past is scored the pass it is drained, and a
+    /// note on it that reaches the loop a pass later is lost. This is
+    /// the flaky failure of `every_sixteenth_reaches_the_scorer_on_the_live_path`
+    /// made certain, and why `play_live` waits.
+    #[test]
+    fn a_note_that_reaches_the_loop_after_its_past_tick_is_lost() {
+        let quarter_ns: u64 = 600_000_000;
+        let beat_log = create_beat_log();
+        let mut analyzer = TimingAnalyzer::new(beat_log.clone());
+        let (tick_tx, tick_rx) = std::sync::mpsc::channel::<u32>();
+        analyzer.start(
+            Instrument::ElectricGuitar.profile(),
+            "test".to_string(),
+            None,
+            None,
+            CoachMode::Default,
+            move |fb| {
+                let _ = tick_tx.send(fb.beat_index);
+            },
+            |_seg, _emit_ui| {},
+            |_| {},
+            |_| {},
+            |_| {},
+        );
+        let base_ns = crate::clock::now_ns().saturating_sub(quarter_ns * 14 + 1_000_000_000);
+        for q in 0..12u32 {
+            let anchor = base_ns + u64::from(q) * quarter_ns;
+            beat_log.lock().unwrap().push_back(BeatTick {
+                ts_ns: anchor,
+                beat_index: q,
+                is_downbeat: q % 4 == 0,
+                expected_interval_ms: 600.0,
+                subdivision_index: 0,
+                subdivision_total: 1,
+                beats_per_bar: 4,
+                bar_beat: q % 4,
+            });
+            let index = tick_rx
+                .recv_timeout(std::time::Duration::from_secs(10))
+                .expect("the analysis loop never scored the tick");
+            assert_eq!(index, q);
+            analyzer.log_onset(Onset { ts_ns: anchor, amplitude: 0.6, centroid: 900.0, confidence: 1.0 });
+            wait_for_onsets_taken(&analyzer);
+        }
+        analyzer.stop();
+        let tel = analyzer.drain_telemetry();
+        assert_eq!(tel.detected_onsets.len(), 12);
+        assert!(
+            tel.matches.iter().all(|m| m.onset_indices.is_empty()),
+            "a note that came after its tick was scored was still matched to it"
         );
     }
 
