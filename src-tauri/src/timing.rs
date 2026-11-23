@@ -1896,6 +1896,22 @@ impl TimingAnalyzer {
                             let mut tel = telemetry.lock().unwrap();
                             tel.push_spurious(i);
                         }
+                        // g30 — this beat is in the telemetry's expected
+                        // beats already and gets no feedback, so the run's
+                        // note does not count it. Its match says so, which
+                        // keeps the match list one per expected beat, in
+                        // order: the session's end reads it that way
+                        // (`session_log::beats_counted_at_end`).
+                        {
+                            let mut tel = telemetry.lock().unwrap();
+                            tel.push_match(MatchDecision {
+                                beat_index: beat.beat_index,
+                                onset_indices: Vec::new(),
+                                deviation_ms: 0,
+                                classification: Classification::Skipped,
+                                reason: MatchReason::InsideWindow,
+                            });
+                        }
                         continue;
                     }
 
@@ -6411,6 +6427,13 @@ mod tests {
             tel.detected_onsets.len(),
             notes.len(),
             "the analyzer did not see every note the test played"
+        );
+        // g30 — one match per expected beat, in order: the session's end
+        // reads the two lists side by side (`beats_counted_at_end`).
+        assert_eq!(
+            tel.matches.len(),
+            tel.expected_beats.len(),
+            "the match list fell out of step with the expected beats"
         );
         notes
     }
