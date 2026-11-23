@@ -2,7 +2,7 @@
 // Notebook, and My exercises: one made from Ask ("Hear it", "Add it", Undo)
 // and found again on Paths.
 import { AppWorld, linesFrom } from "./harness.mjs";
-import { askType, clickInAsk, closeAsk, openAsk, placementYesterday, scrollToSection, settingsSections } from "./flows.mjs";
+import { askType, clickInAsk, closeAsk, modelMenu, openAsk, placementYesterday, scrollToSection, settingsSections } from "./flows.mjs";
 
 const playing = async (d) => !!(await d.invoke("get_state").catch(() => ({}))).isPlaying;
 
@@ -159,6 +159,23 @@ export default {
       s.check("it plays", on);
       await s.shot("playing");
       await d.clickText(/^Stop$/, { timeoutMs: 5000 }).catch(() => {});
+    });
+
+    // The Ask helper (router leg), offered in English: its row in the coach model menu; nothing
+    // downloads by itself. Its Download (1.8 GB) is never pressed here.
+    await J.step("ask-helper-row", {
+      press: "Ask; the coach model button at its foot; read; Escape",
+      expect: "A fourth row \"Ask helper · Qwen3 1.7B · 1.8 GB\", \"Not downloaded\", what it is, \"Works with requests in English.\", Download; nothing downloading",
+    }, async (s) => {
+      await openAsk(d);
+      const menu = await modelMenu(d).catch((e) => `ERROR ${e.message}`);
+      s.keep("menu", menu);
+      const row = menu.split(/Ask helper/)[1] ?? "";
+      s.check("the Ask helper row is there in English", /Ask helper · Qwen3 1\.7B · 1\.8 GB/.test(menu), menu.slice(0, 300));
+      s.check("it says it is not downloaded and offers Download", /Not downloaded/.test(row) && /Download/.test(row), row.slice(0, 300));
+      s.check("nothing is downloading", !/Downloading|Checking the download/i.test(menu));
+      s.check("no model file was written", w.filesUnder("models").every((f) => f.bytes === 0), JSON.stringify(w.filesUnder("models")));
+      await closeAsk(d).catch(() => {});
     });
 
     await J.step("close", { press: "Close", expect: "The app closes" }, async () => {

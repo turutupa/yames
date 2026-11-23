@@ -48,6 +48,26 @@ async function checkNumbers(s, d, row, { held = true } = {}) {
   const extras = row.facts?.measures?.extras;
   const ex = extrasAgree(nums, extras, "en", row.facts?.measures?.pass);
   s.check("findings 2 and 28: one extra-notes count per stretch (the judged bars' on the headline, the Take's on the fact line, the note one of them, named)", ex.ok, JSON.stringify(ex.seen));
+  // r24: the bracket on the strip covers exactly the bars "Measured on bars X to Y" names
+  // (none when the words name none); "room to spare" never beside a slipped or thin bar outside them.
+  const strip = await d.exec(`
+    const cells = [...document.querySelectorAll('[data-measured]')].map((el) => ({ n: Number(((el.getAttribute('aria-label') || el.innerText).match(/\\d+/) || [NaN])[0]), m: el.getAttribute('data-measured') }));
+    const all = [...document.querySelectorAll('button[aria-label^="Bar "]')].map((b) => ({ n: Number(b.getAttribute('aria-label').match(/^Bar (\\d+)/)?.[1]), state: b.getAttribute('aria-label') }));
+    const kick = [...document.querySelectorAll('*')].map((e) => e.childElementCount === 0 ? e.innerText : '').find((x) => /BAR BY BAR/i.test(x ?? '')) ?? null;
+    return { cells, all, kick };`).catch(() => null);
+  if (strip) {
+    const named = /Measured on bars (\d+) to (\d+)/i.exec(nums.headlineText ?? "");
+    const want = named ? Array.from({ length: Number(named[2]) - Number(named[1]) + 1 }, (_, i) => Number(named[1]) + i) : [];
+    const got = strip.cells.map((c) => c.n);
+    s.keep("bracket", { named: named?.[0] ?? null, cells: strip.cells, stripHead: strip.kick });
+    s.check("r24: the strip's bracket covers exactly the bars the words name", JSON.stringify(got) === JSON.stringify(want), `named ${named?.[0] ?? "none"}; bracket over ${got.join(",") || "none"}`);
+    if (want.length) s.check("r24: the strip's heading says what the bracket is", /measured/i.test(strip.kick ?? "") || /measured/i.test(await d.text()), strip.kick);
+    const text = await d.text();
+    if (/room to spare/i.test(text)) {
+      const outside = strip.all.filter((b) => !want.includes(b.n) && /slipped|too few/i.test(b.state));
+      s.check("r24: \"room to spare\" only when no bar outside the measured stretch slipped", !outside.length, outside.map((b) => b.state).join("; "));
+    }
+  }
   if (held) {
     const h = heldAgrees(nums);
     if (h.applies) s.check("finding 3: \"N bars in a row held\" = the underlined bars, none slipped or thin, and the note's \"across N bars\" agrees", h.ok, JSON.stringify(h.seen));
@@ -347,6 +367,14 @@ export default {
       s.keep("cleanTempo", clean);
       // A clean tempo needs eight bars in a row at the pass mark; with none stored the screen must say so.
       s.check("Progress shows the clean tempo the store holds", clean ? new RegExp(`\\b${clean}\\b`).test(text) : /No clean tempo yet/i.test(text), `${clean}`);
+      // r25: "No clean tempo yet: it needs 8 bars in a row at the pass mark, your best is N." N = the
+      // longest stored pass.heldBars over this Exercise's passed Takes.
+      const rows = w.takesSince(0).filter((r) => r.exercise_id === take.exercise.id && r.caught);
+      const best = Math.max(0, ...rows.map((r) => (r.passed ? r.facts?.measures?.pass?.heldBars ?? 0 : 0)));
+      const line = /No clean tempo yet[^.]*\./.exec(text)?.[0] ?? null;
+      s.keep("cleanLine", { line, storeBest: best, rows: rows.map((r) => `${r.bpm}:${r.passed}:${r.facts?.measures?.pass?.heldBars}`) });
+      const said = /your best is (\d+)/.exec(line ?? "");
+      if (said) s.check("r25: \"your best is N\" is the stored Takes' longest held stretch", Number(said[1]) === best, `said ${said[1]}, store ${best}`);
       const ev = evennessOfRow(J.lastRow);
       s.keep("evenness", { store: ev, onScreen: evennessOnPage(text) });
       s.check("finding 6: Progress's evenness is the stored Take's (the same number as the result, the recap and Today)", evennessOnPage(text).length > 0 && evennessOnPage(text).every((n) => n === ev), JSON.stringify(s.data.evenness));

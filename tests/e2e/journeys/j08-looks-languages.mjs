@@ -5,7 +5,7 @@
 // words, so it walks any language.
 import { linesFrom } from "./harness.mjs";
 import { Driver } from "../lib/webdriver.mjs";
-import { resultNumbers, extrasAgree, evennessOfRow } from "./flows.mjs";
+import { resultNumbers, extrasAgree, evennessOfRow, modelMenu } from "./flows.mjs";
 
 const COMBOS = [
   { theme: "ivory", language: "es" },
@@ -94,6 +94,14 @@ export default {
         s.check("Ask opened", open);
         const t = await w.settle();
         s.keep("englishLeft", englishLines(t));
+        // The Ask helper (router leg): offered in English only; in other languages no row at all.
+        if (open) {
+          const menu = await modelMenu(d).catch((e) => `ERROR ${e.message}`);
+          s.keep("modelMenu", menu);
+          const row = /1\.7B/.test(menu);
+          s.check(`the Ask helper row ${language === "en" ? "is offered (English)" : "is absent (not English)"}`, language === "en" ? row : !row, menu.slice(0, 400));
+          s.check("nothing is downloading by itself", !/Downloading|\d+(\.\d+)? of 1\.8 GB/i.test(menu));
+        }
       });
       await J.step(`${tag}-leave`, { press: "Close Ask; Exit, Leave; close the app", expect: "Back on Today; closed" }, async () => {
         await d.clickTestId("ask-close").catch(() => {});
