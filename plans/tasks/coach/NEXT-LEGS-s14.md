@@ -155,3 +155,93 @@ runs out):
 Not yours, name them in the report as left: the 5- against 10-minute plan; "Hear it work" showing 7
 dots after 8 beats and a bare "70" (a reading, not verified); Settings showing "Electric Guitar"
 while asking "What do you play?".
+
+# The second wave (written 21:25 PST): OWNER-UPDATES' entry "2026-11-22 20:45 PT relay: the journeys were re-run on the fixed head"
+
+Read that entry: it is the work order for the four legs below (the pictures: BEFORE
+`~/scratch/yames-e2e/reports/`, AFTER `~/scratch/yames-e2e/reports-after/` (A) and
+`reports-after2/` (A2)). They start from `coach` at the merge of `e2e-journeys` (the journeys'
+suite is in the tree: `tests/e2e/journeys/`). "What binds all four" above binds these too, with
+these owners added: e2fd owns the result screen's, the recap's and the placement result's numbers
+and the round sentence (e2fa's ground: `git log --first-parent -1 701c99ac` and
+`plans/coach/progress/e2fa.md` say what it changed); e2fe owns the sentences and names of the
+models in Settings and the wizard (e2fb's ground: `progress/e2fb.md`); songlisten owns
+`src/containers/songs/**` and `useToolListen`; tr22 changes nothing unless it finds a defect.
+The review diff is against the leg's own base (`git merge-base HEAD coach`).
+
+## e2fd: the numbers again (findings 19, 4, 20). `~/yames-coach-e2fd`, `coach-e2fd`. THE FIRST DELIVERY WAITS FOR THIS LEG. Code by 23:00, done by 23:45
+
+- **(19), new, made by e2fa's fix**: a placement result shows, in green, "100% of the notes heard ·
+  PASSED · NEEDS 95%" while the fact line under it says "✓met: 30 of 36 notes heard · ✓met: 6
+  extra notes" (the store has 30 of 36; six extras ticked against a mark of two or fewer per four
+  bars). Picture: `reports-after/practice-day/01-yesterday-placement.png`. Find where the headline's
+  rate, the ticks and the fact line each read their numbers (e2fa's `shownValue` and the change
+  that stops a pass from leading with extra notes: the headline now reads the passing window's
+  rate, the fact line the whole Take's). **One Take, one set of numbers on every line**: the
+  headline, the ticks and the fact line say the same heard / written and the same extras; a tick
+  only where that line's own number meets its mark. **The verdict itself is the grader's and is not
+  yours to change** (no threshold, no rule about which window passes): if a Take passes on a
+  stretch of it, every line is about that same stretch and says so, or every line is about the
+  whole Take; what cannot stand is two stretches on one screen unnamed. Write in
+  `progress/e2fd.md` what the grader's verdict is computed from before you choose. A test feeds
+  that Take's stored facts to every line of the placement result AND of the Exercise's result and
+  compares them. Extend the journeys' `extrasAgree` / `heldAgrees` checks
+  (`tests/e2e/journeys/`) to the placement result (you cannot run the journeys: the relay does).
+- **(4), changed but not right**: the round sentence says "Bar 1 of the tune slipped on 1 of 3
+  rounds" while the strip shows tune bar 3 slipped on 2 of 3 rounds, and "Loop the first bar"
+  loops the less-slipped bar (`reports-after/practice-day/11-sloppy-take-result.png`). The
+  sentence, the strip and the loop chip's bar come from the same count. If the loop's choice
+  follows a different measure on purpose (a rule of the Session's loop offer), do not change the
+  rule: make the sentence and the chip name what that measure is, and say so in your report.
+- **(20), new**: the result says "LAST TIME 100 → 81% even", the recap "99 → 81%" for the same pair
+  (the earlier Take is stored at 0.994): one rounding, through e2fa's `evennessOf`, everywhere a
+  percentage of evenness is printed (a test over every caller).
+- Layout specs: `session`, `result-number`, `session-contrast`, `coach-session`, and the one that
+  shows the placement result (find it).
+
+## e2fe: the model's sentences and names (findings 9, 15, the rest). `~/yames-coach-e2fe`, `coach-e2fe`. Into the first delivery if done by 23:45, else the second
+
+- **(9)**: under the fixed download dialog the status line still says "No model downloaded — the
+  coach uses short written tips" (find the A / A2 picture under `settings-notebook/`): every
+  sentence about the models says what the build does today (e2fb rewrote the others; sweep again,
+  Settings and the wizard, every state of the selector).
+- **(15)**: "Qwen3 4B Instruct Awq on CPU" still beside "Standard · Qwen3 4B · 2.5 GB"
+  (`ask-model/10*`). e2fb's reading: the running line prints the loaded GGUF's own name and the
+  journey loaded its own file. One model, one name: when the loaded file is a tier's file the
+  running line uses the tier's name; a file that is not a tier's is named as what it is and is
+  not shown beside a tier's label as if it were that tier.
+- Fifteen locales; layout specs `coach-settings`, `coach-model`, `settings`, `firstrun`. The edges
+  leg is changing other Settings strings ("Only when I ask", the section's name): leave those keys.
+
+## songlisten: Songs gets the tools' Listen switch (finding 21). `~/yames-coach-songlisten`, `coach-songlisten`. Second delivery. Code by 23:45, done by 00:45
+
+The relay: "Songs has no way to turn the input on, so a song attempt's verdict ('How that went')
+cannot be reached outside a Session: Listen ends on leaving to Songs (`useToolListen`'s STAYS has
+no 'songs'), Songs has no switch, and the header's set-up chip is only on Today, Paths and
+Progress. Give Songs the same Listen switch the tools' transports have (same control, same words,
+same rules: off by default, never turned on uninvited); it touches the session lifecycle, so it
+gets the independent read."
+
+- Read how the tools' transports carry Listen (`useToolListen`, the Jam's and the Metronome's
+  transport, `tests/layout/listen.spec.ts`, `plans/tasks/coach/c2a2-listen-and-no-start.md`) and
+  how a song attempt gets its verdict in a Session. Reuse the control and its strings (no new
+  wording unless Songs needs one; fifteen locales if so).
+- The never-rules: grading is opt-in, the coach never pushes the microphone, nothing is turned on
+  uninvited, nothing during a Take costs the click (no per-beat React state), the audio devices
+  are not touched by the coach. Listen on Songs is the player's own press, and it ends where the
+  tools' Listen ends.
+- No Rust near the engine. If the verdict cannot be reached without one, stop and report.
+- Layout: the Songs specs that show the transport, at the four widths, with the switch off and on;
+  `listen.spec.ts`. "Diff for review": `useToolListen`, `useSession*.ts`, the Session runner,
+  `ipc.ts`, any store.
+
+## tr22: can a Session save a Tool run? (finding 22, a reading). `~/yames-coach-tr22`, `coach-tr22`. Report by 23:15
+
+A Tool run ("TODAY 93 · 8:13 PM · 120 BPM · Solid performance…") appeared on Progress though the
+player never used a tool; in time it lines up with the placement Session whose first Take was
+missed under load and replayed (find the journey's A / A2 report and its picture of Progress).
+Trace every path that writes a tool run (the store, `useToolCoach`, the tools' Listen, the
+Session's and the placement's runner, a replayed Take) and answer: can a Session, a placement or
+their replay save a tool run? If yes: a test that shows it, the smallest fix, the independent read
+(a store is involved), the marker. If no: say what the entry on Progress was and where it came
+from (the journey's own steps?), in `progress/tr22.md` and the marker, and change nothing.
