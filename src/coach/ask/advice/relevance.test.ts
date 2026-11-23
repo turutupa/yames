@@ -293,6 +293,35 @@ describe("the run's record does not read a busy worker as a slow one (leg adv10,
     expect(relevanceMay(stock, "standard", true)).toBe(false);
   });
 
+  it("leg advw: three answers behind a generation (Studio behind a Chat, 1.08 s each): not in the median, the check stays on", () => {
+    for (const ms of [1_070, 1_080, 1_090]) noteRelevanceOutcome("answered", ms, RELEVANCE_DEADLINE_MS, true);
+    expect(relevanceMedianMs()).toBeNull();
+    expect(relevanceOff()).toBe(false);
+    expect(relevanceMay(stock, "standard", true)).toBe(true);
+  });
+
+  it("leg advw, the other side: the same three answers on an idle worker still turn it off", () => {
+    for (const ms of [1_070, 1_080, 1_090]) noteRelevanceOutcome("answered", ms, RELEVANCE_DEADLINE_MS, false);
+    expect(relevanceMedianMs()).toBe(1_080);
+    expect(relevanceOff()).toBe(true);
+  });
+
+  it("leg advw: a busy answer still breaks a run of timeouts (the model did answer)", () => {
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS, false);
+    noteRelevanceOutcome("answered", 1_080, RELEVANCE_DEADLINE_MS, true);
+    noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS, false);
+    expect(relevanceOff()).toBe(false);
+    expect(relevanceMedianMs()).toBeNull();
+  });
+
+  it("leg advw: busy and idle answers mixed: only the idle ones are the median", () => {
+    noteRelevanceOutcome("answered", 1_500, RELEVANCE_DEADLINE_MS, true);
+    noteRelevanceOutcome("answered", 1_500, RELEVANCE_DEADLINE_MS, true);
+    for (const ms of [60, 70, 80]) noteRelevanceOutcome("answered", ms, RELEVANCE_DEADLINE_MS, false);
+    expect(relevanceMedianMs()).toBe(70);
+    expect(relevanceOff()).toBe(false);
+  });
+
   it("a load or an unload (a swap, Off) starts the record again; a report or a tip does not", async () => {
     noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);
     noteRelevanceOutcome("timedOut", null, RELEVANCE_DEADLINE_MS);

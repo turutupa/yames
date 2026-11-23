@@ -409,18 +409,17 @@ describe("the speed gate does not read a busy worker as slow (leg adv10, review 
   };
 
   for (const m of ["when-model", "required"] as const) {
-    it(`${m}: a report generating after a Take, two checks time out behind it: not counted, the third is checked and its yes shows the card`, async () => {
+    it(`${m}: a report settled inside the busy window, two checks time out: not counted, the third is checked and its yes shows the card`, async () => {
+      // Leg advw: a report still in flight is now waited for (below); what the record excuses is a
+      // timeout inside the window after the frontend saw it settle.
       mode(m);
-      let finish: (s: string) => void = () => {};
-      void workerJob("report", new Promise<string>((resolve) => (finish = resolve)));
+      await workerJob("report", Promise.resolve("the report"));
       respond(timedOut());
       send(Q);
       await flush();
       send(Q);
       await flush();
       expect(checks()).toHaveLength(2);
-      finish("the report");
-      await flush();
       respond(answered("yes"));
       fresh();
       send(Q);
