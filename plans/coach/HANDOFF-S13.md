@@ -138,6 +138,49 @@ requirement for the entries everyday questions land on; symptom questions with n
 lookup go to the triage entry (its own check guards it). Code marker 19:40 → a read that runs its
 wordings → `adv17-done`; then two fresh sets en-17 / en-18. Not in it yet: the caveat's share.
 
+**19:05: adv17 after two reads** (`adv17-review.md`, `adv17-review2.md`; a third and last read
+is running; the agent finishes by itself and writes `adv17-done` with `LIFT: on|off`):
+- **The guard is accepted.** A first form (eight entries need a music word) lost 21 of 60 real
+  learner questions their card ("how do i stop being nervous before playing", "how do i memorize
+  a piece"): too dear. Ruling: guard ONLY the two entries that ever SHOWED an everyday card behind
+  the check on four fresh sets: `mind.nerves` (a performing context from a closed list AND no
+  everyday occasion from a second list that is knowingly open: for this class a miss is a harmless
+  card and a false refusal loses a player's answer; never do this in the bare-card gate) and
+  `reading.rhythm` (the question names what is read). Second read: 0 of 60 and 3 of 30 learners
+  lose their card; the four presentation cards and "speed up my reading" are gone.
+- **The lift** (a refused symptom question that REPORTS a set-up event or state goes to the triage
+  card) leaked never-topics twice (18 of 54, then 17 of 40: buying, pain, electronics, pitch),
+  because what follows the report frame was checked against open exclusion lists. Last round:
+  every word after the frame must come from a closed allowlist. **If the third read finds one more
+  HIGH on it, the lift ships OFF behind `SET_UP_LIFT = false`** (the agent does that itself).
+  Its gain is small anyway: about 3 of 60 symptom questions per set.
+- On en-13 to en-16 (development sets now) with the check, adv17's first form passed the round-3
+  table in all eight cells (row c 0 everywhere; row n 8 to 15 of the non-repair symptom questions).
+- Owed for round 3 (session 14): two fresh sets en-17 / en-18 on `coach-adv17`'s final head (the
+  adv16 recipe: `NEXT-LEGS-s13.md` "adv16" and "Round 3"; `--setenv YAMES_LLM_GPU_LAYERS=99`),
+  with DELIVERY 5 and r2b measured beside it; and the relay's second item, the caveat's share
+  (13 to 17% on r2b back towards 10% without reopening a bare case: only whole-question closed
+  forms; adv15b's four reads say how it goes wrong).
+
+**19:10: adv17 is DONE: `coach-adv17` beb432ac, `LIFT: off`** (`progress/adv17.md` on the branch;
+reads `adv17-review{,2,3}.md`). The third read found two more HIGH on the lift (the allowlist's
+own words carried electronics and pitch: "my electric is noisy", "sounds lower"), so by the rule
+set beforehand it ships OFF behind `SET_UP_LIFT = false` (code and tests kept dark; with it off
+every question naming a set-up is refused exactly as on r2b, plus "restrung" / "restringing").
+The guard on `mind.nerves` and `reading.rhythm` is ON. **Not re-read: the last commit 0b970841**
+(the lift switched off, read 3's small rulings folded in): a short read of
+`git diff cda57101 beb432ac -- src` is owed before this branch merges anywhere. On en-13 to en-16
+with the check, both models: row (c) 0 in all eight cells (r2b: 1, 1, 1, 2 in four of them), the
+other rows as r2b; 0 right-firsts lost on the development sets; gates `coach-adv17-tsc6`, `-vt8`,
+`-build5` green.
+
+**Running since 19:10: adv18** (opus; scratch `/tmp/coach-adv18/`): two fresh sets en-17 / en-18
+by fresh helpers, measured once on THREE trees: r3 = `coach-adv17` beb432ac, r2b a58d4cb7,
+delivered (`coach-adv16base`); judged by the Round-3 table of NEXT-LEGS-s13.md. Ends with
+`/tmp/coach-orch/s13/adv18-done` (three verdict lines) and `progress/adv18.md` on the r3 and r2b
+branches. A PASS for r3 does not merge it from this session either way: r3 contains r2b, whose
+merge waits for the owner's word; say the result to the relay.
+
 **The relay's branch in this repository (its message of about 18:25):** `e2e-journeys`, worktree
 `~/yames-e2e` (from `coach` at the 17:57 head), queue jobs `yames-e2e-*` (ours have priority): an
 optional end-to-end suite driving the real app; it touches only `tests/e2e/**`, `package.json`
