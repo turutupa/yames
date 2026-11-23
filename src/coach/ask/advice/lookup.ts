@@ -657,8 +657,24 @@ const REPORT_REST_WORD = new RegExp(
     ].join("|") +
     ")$",
 );
-/** A constant: whether a symptom question's set-up report is lifted to the triage entry at all. */
-export const SET_UP_LIFT = true;
+/**
+ * Whether a symptom question's set-up report is lifted to the triage entry at all. OFF (the orchestrator's ruling
+ * after adv17's third read, `plans/coach/progress/adv17.md`): three reads each found a new class of never-topic
+ * reaching the triage card through the lift (buying, pain, electrics, pitch; then words of the allowlist itself:
+ * "the electric is noisy", "the b string sounds lower"). With it off every question that names the set-up is
+ * refused as on r2b (and "restrung" / "restringing" are refused too). The frames, the allowlist and their tests
+ * are kept for a later round.
+ */
+export const SET_UP_LIFT: boolean = false;
+let liftOverride: boolean | null = null;
+/** Tests only: the lift on or off whatever `SET_UP_LIFT` says (null: the constant). */
+export function __setSetUpLiftForTests(on: boolean | null): void {
+  liftOverride = on;
+}
+/** Tests only: whether the set-up refusals name the question (`SET_UP_REFUSALS`), on the normalized text. */
+export function __namesSetUpForTests(text: string): boolean {
+  return SET_UP_REFUSALS.some((re) => re.test(normalizeQuestion(text).replace(/\?/g, "").trim()));
+}
 /**
  * Never lifted (the read's ruling, findings 1 to 5): an asking frame anywhere (a question about doing or choosing a
  * set-up keeps its refusal), and the body, the electrics, pitch and buying named. The asking frame is the safe side
@@ -678,7 +694,7 @@ const SET_UP_BACKSTOP = new RegExp(
  * closed symptom clause (`REPORT_REST_WORD`). `raw` is the normalized text with its "?" (an asking frame).
  */
 function setUpReport(s: string, raw: string): boolean {
-  if (!SET_UP_LIFT) return false;
+  if (!(liftOverride ?? SET_UP_LIFT)) return false;
   if (SET_UP_ASKING.test(raw) || SET_UP_BACKSTOP.test(s)) return false;
   let rest = s;
   let found = false;

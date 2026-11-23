@@ -15,6 +15,8 @@ import {
   buildAdviceIndex,
   isSymptomQuestion,
   rankAdvice,
+  __namesSetUpForTests,
+  __setSetUpLiftForTests,
   SET_UP_LIFT,
   SYMPTOM_ROUTE,
   TRIAGE_ID,
@@ -44,6 +46,7 @@ afterEach(() => {
   __setAdviceOfferedForTests(null);
   __setSymptomRouteForTests(null);
   __setSymptomGateForTests(null);
+  __setSetUpLiftForTests(null);
 });
 
 async function on(): Promise<void> {
@@ -181,19 +184,38 @@ describe("adv12: the route, in the order the guards run", () => {
     }
   });
 
-  it("adv17 (read 2): a report whose rest is not a closed symptom clause keeps its refusal; the clean reports lift", async () => {
+  it("adv17 (read 2, lift on): a report whose rest is not a closed symptom clause keeps its refusal; the clean reports lift", async () => {
     __setAdviceOfferedForTests(true);
     await loadAdvice("en");
     __setSymptomGateForTests("caveat");
+    __setSetUpLiftForTests(true);
     for (const [cls, qs] of Object.entries(review17b)) {
       if (cls === "note" || cls === "lift" || !Array.isArray(qs)) continue;
-      expect(qs.filter((q) => adviceFor(q, "en") !== null), cls).toEqual([]);
+      expect(qs.filter((q) => adviceFor(q, "en") !== null), `lift on: ${cls}`).toEqual([]);
     }
     expect(review17b.lift.filter((q) => adviceFor(q, "en")?.id !== TRIAGE_ID)).toEqual([]);
-    expect(SET_UP_LIFT).toBe(true);
   });
 
-  it("adv17: a symptom question whose only refusal is the set-up named in a report goes to the triage entry, and only to it", async () => {
+  it("adv17, SET_UP_LIFT off (the ruling after the third read): every question that names the set-up is refused, as on r2b", async () => {
+    expect(SET_UP_LIFT).toBe(false);
+    const all = [
+      ...Object.values(SETS).flatMap((f) => [...(f.questions ?? []).map((x) => x.q), ...(f.none ?? [])]),
+      ...Object.values(review17).filter(Array.isArray).flat(),
+      ...Object.values(review17b).filter(Array.isArray).flat(),
+    ] as string[];
+    const named = all.filter((q) => __namesSetUpForTests(q));
+    expect(named.length).toBeGreaterThan(40);
+    expect(named.filter((q) => adviceRoute(q, "triage") !== "refuse")).toEqual([]);
+    __setAdviceOfferedForTests(true);
+    await loadAdvice("en");
+    for (const gate of ["caveat", "replace"] as const) {
+      __setSymptomGateForTests(gate);
+      expect(named.filter((q) => adviceFor(q, "en") !== null), gate).toEqual([]);
+    }
+  });
+
+  it("adv17 (lift on, kept for a later round): a symptom question whose only refusal is the set-up named in a report goes to the triage entry, and only to it", async () => {
+    __setSetUpLiftForTests(true);
     const lifted = [
       "the action is too high and it buzzes",
       "buzz at the nut",
@@ -283,7 +305,7 @@ describe("adv12: the development sets through adviceFor (switch on), the route a
     // After the read's fixes and the destination gate (adv12, second round). adv13: the twelve development
     // sets only (a fresh set is pinned under the gate that ships, in `advice.caveat.test.ts`).
     for (const set of ["en-13", "en-14", "en-15", "en-16"]) delete per[set];
-    // adv17: the set-up reports lifted for a symptom question add a triage card (en-9 1). Before: en-9 [36, 1].
+    // adv17: unchanged (SET_UP_LIFT off).
     expect(per).toEqual({
       en: [25, 52],
       "en-2": [39, 104],
@@ -294,7 +316,7 @@ describe("adv12: the development sets through adviceFor (switch on), the route a
       // adv13: "f barre chord wont sound clean" is a symptom question now (48 / 99 from 47 / 100).
       "en-7": [48, 99],
       "en-8": [6, 0],
-      "en-9": [37, 1],
+      "en-9": [36, 1],
       "en-10": [20, 0],
       "en-11": [36, 24],
       "en-12": [63, 16],
