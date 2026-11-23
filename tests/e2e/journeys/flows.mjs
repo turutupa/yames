@@ -153,6 +153,7 @@ export function extrasInSentence(text, lang = "en") {
     en: /(\d+) extra notes?/gi,
     es: /(\d+) notas? de más/gi,
     ja: /(\d+)\s*個/g,
+    it: /(\d+) note? in più/gi,
   }[lang] ?? /(\d+) extra notes?/gi;
   return [...String(text).matchAll(re)].map((m) => Number(m[1]));
 }
