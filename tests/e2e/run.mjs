@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
-import { Env, appDataDir, freeDisplay, seedSettings, startNvidiaX } from "./lib/env.mjs";
+import { Env, appDataDir, canSudo, freeDisplay, seedSettings, startNvidiaX } from "./lib/env.mjs";
 import { Driver } from "./lib/webdriver.mjs";
 import { Player, renderTake } from "./lib/player.mjs";
 import {
@@ -69,12 +69,16 @@ if (flag("--help")) {
   --app-env K=V       an extra variable for the app (repeatable), e.g.
                       WEBKIT_DMABUF_RENDERER_FORCE_SHM=1 for WebGL on the
                       NVIDIA X server (see README)
+  --no-sudo           never call sudo, not even to ask whether it is there (no real-time
+                      PipeWire threads, no render-group helper; --gpu is refused). Also
+                      YAMES_E2E_NO_SUDO=1
   --stalls            log every WebDriver call that took over 400 ms ([stall]) and, per launch, the
                       page's main-thread gaps over 250 ms ([heartbeat]); see README, "When the page dies"
   --keep              leave the profile and logs behind`);
   process.exit(0);
 }
 if (flag("--stalls")) process.env.YAMES_E2E_STALLS = "1";
+if (flag("--no-sudo")) process.env.YAMES_E2E_NO_SUDO = "1";
 /** The page's memory guard: twice the most a launch's web process was seen to hold (0.65 GB, 2026-11-19). */
 const WEB_RSS_LIMIT_MB = 1536;
 const scenarios = new Set(opt("--scenarios", "placement,session,relaunch,two-paths,four-fingers,warmup,input-off,gpu-info").split(","));
@@ -180,7 +184,7 @@ function driverCommand(vars) {
     readable = !existsSync(node);
   }
   const group = spawnSync("getent", ["group", "render"], { encoding: "utf8" }).stdout?.split(":")[2];
-  if (readable || !group || spawnSync("sudo", ["-n", "true"]).status !== 0) {
+  if (readable || !group || !canSudo()) {
     return { cmd: tauriDriver, args: ["--port", "4444"], render: readable };
   }
   const full = env.env(vars);

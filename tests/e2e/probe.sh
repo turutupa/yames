@@ -31,7 +31,10 @@ status=0
 load "before Xvfb"
 node "$here/run.mjs" "${build[@]}" "${fps[@]}" --scenarios gpu-info,baseline,neck --out "$out/xvfb" || status=1
 load "after Xvfb"
-if command -v nvidia-smi >/dev/null && sudo -n true 2>/dev/null; then
+if [ "${YAMES_E2E_NO_SUDO:-}" = "1" ]; then
+  # Never ask sudo at all (the DGX's rule since 2026-11-22: no agent uses sudo, also not through a script).
+  echo "YAMES_E2E_NO_SUDO=1: GPU part skipped (it needs sudo for Xorg on the GPU)" | tee -a "$out/load.txt"
+elif command -v nvidia-smi >/dev/null && sudo -n true 2>/dev/null; then
   node "$here/run.mjs" --no-build --gpu "${fps[@]}" --scenarios gpu-info,neck --out "$out/gpu" || status=1
   load "after GPU"
 else

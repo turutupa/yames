@@ -150,6 +150,7 @@ export function freeDisplay(from = 90) {
  * as root) and the NVIDIA Xorg driver. Returns a stop function.
  */
 export async function startNvidiaX(display, dir) {
+  if (!sudoAllowed()) throw new Error("--gpu needs sudo (Xorg on the GPU runs as root), and this run is --no-sudo");
   const bus = spawnSync("nvidia-smi", ["--query-gpu=pci.bus_id", "--format=csv,noheader"], { encoding: "utf8" }).stdout?.trim().split("\n")[0];
   const m = bus?.match(/^([0-9A-Fa-f]+):([0-9A-Fa-f]+):([0-9A-Fa-f]+)\.(\d+)$/);
   if (!m) throw new Error(`no NVIDIA GPU (nvidia-smi said ${JSON.stringify(bus)})`);
@@ -202,6 +203,20 @@ EndSection
   throw new Error(`the NVIDIA X server did not start; see ${log}`);
 }
 
+/**
+ * Whether this run may call sudo at all. `--no-sudo` (or YAMES_E2E_NO_SUDO=1)
+ * says never: not even the `sudo -n true` probe that decides whether the
+ * PipeWire threads can be made real-time. The journeys run this way.
+ */
+export function sudoAllowed() {
+  return process.env.YAMES_E2E_NO_SUDO !== "1";
+}
+
+/** Passwordless sudo, asked only when sudo is allowed at all. */
+export function canSudo() {
+  return sudoAllowed() && spawnSync("sudo", ["-n", "true"]).status === 0;
+}
+
 export class Env {
   constructor({ root, display, gpu = false } = {}) {
     this.dirs = makeProfile(root ?? mkdtempSync(join(tmpdir(), "yames-e2e-")));
@@ -231,7 +246,7 @@ export class Env {
   env(extra = {}) {
     const base = { ...process.env };
     // Never inherit the caller's session: bus, audio and display are ours.
-    for (const k of ["DBUS_SESSION_BUS_ADDRESS", "WAYLAND_DISPLAY", "PULSE_SERVER"]) delete base[k];
+    for (const k of ["DBUS_SESSION_BUS_ADDRESS", "WAYLAND_DISPLAY", "PULSE_SERVER", "PIPEWIRE_REMOTE", "XAUTHORITY"]) delete base[k];
     return { ...base, ...this.vars, ...extra };
   }
 
@@ -286,8 +301,12 @@ export class Env {
     load("module-null-sink", "sink_name=guitar", "sink_properties=device.description=Guitar");
     // wireplumber can take a moment to see the new nodes.
     await this.waitFor(() => /guitar\.monitor/.test(this.sh("pactl", ["list", "short", "sources"])), "the guitar source");
-    this.sh("pactl", ["set-default-sink", "yames_out"]);
-    this.sh("pactl", ["set-default-source", "guitar.monitor"]);
+    // Under load wireplumber's default-node metadata can lag the new nodes, and
+    // pactl answers "Not supported" until it is there (2026-11-22, load 45).
+    const setDefault = (what, name) =>
+      this.waitFor(() => spawnSync("pactl", [what, name], { env: this.env() }).status === 0, `pactl ${what} ${name}`);
+    await setDefault("set-default-sink", "yames_out");
+    await setDefault("set-default-source", "guitar.monitor");
     this.rtThreads = this.promoteAudioThreads();
     await sleep(300);
     return this;
@@ -303,7 +322,7 @@ export class Env {
    * and the probe should measure what users get.
    */
   promoteAudioThreads() {
-    if (spawnSync("sudo", ["-n", "true"]).status !== 0) return 0;
+    if (!canSudo()) return 0;
     let promoted = 0;
     for (const pid of readdirSync("/proc")) {
       if (!/^\d+$/.test(pid)) continue;
