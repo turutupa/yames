@@ -147,7 +147,7 @@
         "consistentMiss": {
           "1": "毎回同じところです。{{goes}}のうち {{affected}} 回、{{bars}}が抜けています。",
           "2": "{{bars}}で崩れます。{{goes}}のうち {{affected}} 回、落ちています。",
-          "3": "ほかは持ちこたえています。毎回こぼれるのは{{bars}}で、{{goes}}のうち {{affected}} 回です。"
+          "3": "ほかは持ちこたえています。何度もこぼれるのは{{bars}}で、{{goes}}のうち {{affected}} 回です。"
         },
         "consistentMissOnce": {
           "1": "その回は{{bars}}が抜けました。",

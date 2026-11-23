@@ -146,13 +146,13 @@
       "say": {
         "consistentMiss": {
           "1": "Her seferinde aynı yer — {{goes}} turun {{affected}} tanesinde {{bars}} kaybediyorsun.",
-          "2": "{{bars}} dağılıyor: {{goes}} turun {{affected}} tanesinde düşüyor.",
-          "3": "Geri kalanı duruyor. Sürekli kaybolan yer {{bars}}, {{goes}} turun {{affected}} tanesinde."
+          "2": "{{bars}} dağılıyor: {{goes}} arasında {{affected}} turda düşüyor.",
+          "3": "Geri kalanı duruyor. {{bars}} sürekli kayboluyor: {{goes}} arasında {{affected}} turda."
         },
         "consistentMissOnce": {
-          "1": "O turda {{bars}} kaybettin.",
+          "1": "O turda {{bars}} nota kaybettin.",
           "2": "O tur {{bars}} dağıldı.",
-          "3": "Geri kalanı durdu. Kaybolan yer {{bars}} oldu."
+          "3": "Geri kalanı durdu. {{bars}} notalar kayboldu."
         },
         "consistentMissWide": {
           "1": "Bölümün çoğu kayboldu, yalnızca {{bars}} değil."

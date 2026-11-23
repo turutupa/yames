@@ -158,12 +158,12 @@
         "consistentMiss": {
           "1": "Sempre nello stesso punto — ti si perde {{bars}} su {{affected}} giri di {{goes}}.",
           "2": "Si sfalda {{bars}}: via {{affected}} volte su {{goes}}.",
-          "3": "Il resto regge. È {{bars}} che continua a sparire, su {{affected}} giri di {{goes}}."
+          "3": "Il resto regge. È {{bars}} che continua a sparire, su {{affected}} dei {{goes}}."
         },
         "consistentMissOnce": {
-          "1": "Hai perso {{bars}} in quel giro.",
+          "1": "In quel giro hai perso delle note {{bars}}.",
           "2": "Quel giro si è sfaldato {{bars}}.",
-          "3": "Il resto ha retto. Quello che è sparito è {{bars}}."
+          "3": "Il resto ha retto. Sono sparite delle note {{bars}}."
         },
         "consistentMissWide": {
           "1": "Gran parte del passaggio è sparita, non solo {{bars}}."

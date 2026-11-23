@@ -158,12 +158,12 @@
         "consistentMiss": {
           "1": "Sempre no mesmo ponto — você perde {{bars}} em {{affected}} de {{goes}}.",
           "2": "Desmonta {{bars}}: sumiu em {{affected}} de {{goes}}.",
-          "3": "O resto aguenta. O que some sempre é {{bars}}, em {{affected}} de {{goes}}."
+          "3": "O resto aguenta. Continua sumindo {{bars}}, em {{affected}} de {{goes}}."
         },
         "consistentMissOnce": {
-          "1": "Você perdeu {{bars}} nessa passada.",
-          "2": "Essa passada desmontou {{bars}}.",
-          "3": "O resto aguentou. O que sumiu foi {{bars}}."
+          "1": "Nessa passada, você perdeu notas {{bars}}.",
+          "2": "Essa passada desmoronou {{bars}}.",
+          "3": "O resto aguentou. Sumiram notas {{bars}}."
         },
         "consistentMissWide": {
           "1": "A maior parte do trecho sumiu, não só {{bars}}."

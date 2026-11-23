@@ -168,13 +168,13 @@
       "say": {
         "consistentMiss": {
           "1": "Zawsze to samo miejsce — gubisz to {{bars}}, w {{affected}} z {{goes}}.",
-          "2": "Rozsypuje się {{bars}}: znika w {{affected}} z {{goes}}.",
-          "3": "Reszta trzyma. Gubi się wciąż to samo {{bars}} — w {{affected}} z {{goes}}."
+          "2": "Rozsypuje się {{bars}}: {{goes}} łącznie, a znika w {{affected}} z nich.",
+          "3": "Reszta trzyma. Gubi się wciąż to samo {{bars}} — {{goes}} łącznie, a znika w {{affected}} z nich."
         },
         "consistentMissOnce": {
-          "1": "W tym podejściu przepadło {{bars}}.",
+          "1": "W tym podejściu przepadły nuty {{bars}}.",
           "2": "To podejście rozsypało się {{bars}}.",
-          "3": "Reszta wytrzymała. Przepadło {{bars}}."
+          "3": "Reszta wytrzymała. Przepadły nuty {{bars}}."
         },
         "consistentMissWide": {
           "1": "Przepadła większość fragmentu, nie tylko {{bars}}."

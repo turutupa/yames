@@ -147,11 +147,11 @@
         "consistentMiss": {
           "1": "Elke keer dezelfde plek — {{bars}} raak je het kwijt, bij {{affected}} van {{goes}}.",
           "2": "Het valt uit elkaar {{bars}}: weg bij {{affected}} van {{goes}}.",
-          "3": "De rest houdt stand. Het is {{bars}} dat steeds verdwijnt, bij {{affected}} van {{goes}}."
+          "3": "De rest houdt stand. Steeds raak je iets kwijt {{bars}}, bij {{affected}} van {{goes}}."
         },
         "consistentMissOnce": {
-          "1": "Je raakte {{bars}} kwijt in die ronde.",
-          "2": "Die ronde viel uit elkaar {{bars}}.",
+          "1": "In die ronde raakte je {{bars}} noten kwijt.",
+          "2": "Die ronde viel {{bars}} uit elkaar.",
           "3": "De rest hield stand. Het ging mis {{bars}}."
         },
         "consistentMissWide": {

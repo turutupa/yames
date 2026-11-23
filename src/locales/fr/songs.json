@@ -158,12 +158,12 @@
         "consistentMiss": {
           "1": "Toujours au même endroit — ça t'échappe {{bars}} sur {{affected}} essais sur {{goes}}.",
           "2": "Ça se défait {{bars}} : perdu {{affected}} fois sur {{goes}}.",
-          "3": "Le reste tient. C'est {{bars}} que ça disparaît, sur {{affected}} essais sur {{goes}}."
+          "3": "Le reste tient. C'est {{bars}} que ça disparaît, sur {{affected}} des {{goes}}."
         },
         "consistentMissOnce": {
-          "1": "Tu as perdu {{bars}} sur cet essai.",
+          "1": "Sur cet essai, tu as perdu des notes {{bars}}.",
           "2": "Cet essai s'est défait {{bars}}.",
-          "3": "Le reste a tenu. Ce qui a disparu, c'est {{bars}}."
+          "3": "Le reste a tenu. Des notes ont disparu {{bars}}."
         },
         "consistentMissWide": {
           "1": "Presque tout le passage a disparu, pas seulement {{bars}}."

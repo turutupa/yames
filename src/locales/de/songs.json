@@ -150,9 +150,9 @@
           "3": "Der Rest hält. Weg ist es immer wieder {{bars}} — bei {{affected}} von {{goes}}."
         },
         "consistentMissOnce": {
-          "1": "Du hast {{bars}} bei diesem Durchgang verloren.",
-          "2": "Dieser Durchgang fällt {{bars}} auseinander.",
-          "3": "Der Rest hielt. Weg war {{bars}}."
+          "1": "Bei diesem Durchgang hast du {{bars}} Noten verloren.",
+          "2": "Dieser Durchgang ist {{bars}} auseinandergefallen.",
+          "3": "Der Rest hielt. Verloren gingen die Noten {{bars}}."
         },
         "consistentMissWide": {
           "1": "Der größte Teil der Passage fehlte, nicht nur {{bars}}."
