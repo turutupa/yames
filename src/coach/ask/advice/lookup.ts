@@ -1637,17 +1637,20 @@ export const MUSIC_CONTEXT_IDS: readonly AdviceId[] = [
  * everyday topics to refuse). The instrument and its parts, music and its pieces, the band and the gig, the
  * metronome, and the techniques by name. Not "stage", "perform", "reading", "notes", "practice", "speed",
  * "memory", "nerves", "warm up", "rhythm", "tempo", "record", "play": an everyday question shares those.
- * A word that has an everyday sense too ("solo", "band", "jam", "tab", "bend") counts only in a musical phrase.
+ * A word that has an everyday sense too ("solo", "band", "jam", "tab", "bend", "scales", "string") counts only
+ * in a musical phrase; "verse", "chorus" and "hit the right note" are left out (a poem, a choir, a speech).
  */
 const MUSIC_CONTEXT = new RegExp(
   [
     // The instrument and its parts.
     "\\b(guitars?|guitarists?|bass|basses|bassists?|bass player|instruments?|ukuleles?|ukes?|acoustic|strat|tele|les paul)\\b",
-    "\\b(strings?|frets?|fretted|fretting|fretboard|fingerboard|headstock|capo|plectrums?|picking hand|fretting hand|strumming hand)\\b",
-    // Music and its pieces.
-    "\\b(music|musical|musicians?|songs?|melod(y|ies)|chords?|scales|riffs?|licks?|arpeggios?|pentatonic|soloing|tablature|sheet music|notation|key signature|time signature|chorus|verse|lyrics|bass ?lines?)\\b",
+    // A string as the instrument's, not "a string of" (a run of things).
+    "\\bstrings?\\b(?! of\\b)|\\b(frets?|fretted|fretting|fretboard|fingerboard|headstock|capo|plectrums?|picking hand|fretting hand|strumming hand)\\b",
+    // Music and its pieces. Scales only as the player's ("learn scales", "the pentatonic scales").
+    "\\b(music|musical|musicians?|songs?|melod(y|ies)|chords?|riffs?|licks?|arpeggios?|pentatonic|soloing|tablature|sheet music|notation|key signature|time signature|lyrics|bass ?lines?)\\b",
+    "\\b(major|minor|pentatonic|blues|chromatic|learn|learning|practi[cs]e|practi[cs]ing|play|playing|my|the|some) scales\\b",
     "\\b(play|playing|played|learn|learning|improvis\\w*|write|writing|practi[cs]e|practi[cs]ing) (a |the |my |this |that |some )?(\\w+ )?solos?\\b",
-    "\\b(read|reading|learn|learning|from|use|using|with|without|guitar|bass) (the |a |some )?tabs?\\b",
+    "\\b(read|reading|learn|learning|guitar|bass) (the |a |some )?tabs?\\b",
     // Singing and the ear.
     "\\b(sing|sings|singing|sang|vocals?|by ear|ear training|sight ?read\\w*)\\b",
     // The band, the gig, the stage of a musician.
@@ -1671,7 +1674,8 @@ const MUSIC_CONTEXT = new RegExp(
     // Playing faster or slower, with no object between ("how do i play faster"); shredding; noodling.
     "\\bplay(ing)? (way |much |a lot |a bit |really |so )?(fast|faster|quicker|slow|slower|cleaner)\\b|\\b(shred|shredding|noodl\\w*)\\b",
     // Notes fluffed or hit, and the ear trained.
-    "\\b(mess\\w* up|fluff\\w*|flub\\w*|botch\\w*|hit|hitting|play|playing|played) (a |the |the same |some |any |few )?(wrong |right |high |low )?notes?\\b|\\b(train|training|trained) (my |your |the |an )?ears?\\b",
+    // Not "hit the right note" (an idiom of any speech).
+    "\\b(mess\\w* up|fluff\\w*|flub\\w*|botch\\w*|play|playing|played) (a |the |the same |some |any |few )?(wrong |right |high |low )?notes?\\b|\\b(train|training|trained) (my |your |the |an )?ears?\\b",
   ].join("|"),
 );
 /** adv17: whether the question itself names music (`MUSIC_CONTEXT`). */
