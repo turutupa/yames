@@ -17,8 +17,8 @@
  *   for every caller in the frontend. A router resident is, for everything but
  *   Ask's choice, exactly no model: the template stands, nothing is sent.
  *
- * Nothing lists, downloads or loads the router in this build (Rust's
- * `ROUTER_OFFERED` is false); the selector's row and its words are leg c3d3b's.
+ * Rust's `ROUTER_OFFERED` decides whether anything lists, downloads or loads
+ * the router; the selector's row and its words are leg c3d3b's.
  */
 import type { CoachCapabilities, CoachGenKind } from "../../ipc";
 import { COACH_TOOLS, toolCatalogue } from "../tools/registry";
@@ -78,9 +78,11 @@ export function routerCatalogueVersion(): string {
  * measured run (right tool at least 90% in the chain, wrong action under 2%),
  * one entry each; nothing else changes. English, German, French and
  * Simplified Chinese passed with the 1.7B router b2d (`/tmp/coach-orch/s10/
- * rt2-b2d.md`; owner entry 2026-11-22 09:30). `zh-TW` is not on: "zh-CN" is
- * matched as a whole code, never by its base "zh". Still dark: the list is
- * read only while a router is resident, and Rust's `ROUTER_OFFERED` is false.
+ * rt2-b2d.md`; owner entry 2026-11-22 09:30), and on Vulkan on the PC.
+ * Offered (Rust's `ROUTER_OFFERED`) in English only, the owner's word of
+ * 2026-11-22 23:35 (English first for the coach): de, fr and zh-CN passed
+ * their measurement and stay unoffered until the owner asks for them. Dark
+ * (not offered), the list is the four measured languages, read by nothing.
  */
 export const ROUTER_LANGS: readonly string[] = ["en", "de", "fr", "zh-CN"];
 

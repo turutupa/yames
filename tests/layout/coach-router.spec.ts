@@ -4,8 +4,9 @@ import { openShot, settleAnimations, notHitTestable, noSidewaysScroll } from "./
 /**
  * The router's row in the model selector (leg c3d3bu), at four window sizes.
  *
- * The router is offered through the shot harness's seam only
- * (`src/shots/routerRow.ts`); Rust's `ROUTER_OFFERED` is false. Each state of
+ * The router is offered through the shot harness's seam
+ * (`src/shots/routerRow.ts`; Rust's `ROUTER_OFFERED` is true, in English
+ * only, but the harness has no Rust: its plain scenes stay unoffered). Each state of
  * the row sits inside the coach panel and the window, under the panel's head,
  * with nothing cut or sticking out; and with the router not offered the
  * selector is today's: Off and the two stock models, no fourth row.
@@ -114,7 +115,8 @@ for (const size of SIZES) {
       await expect(row).toContainText(text);
       await expect(row).toContainText("It writes nothing");
       await expect(row).toContainText("Only helps Ask pick an answer for what you type.");
-      await expect(row).toContainText("Works with requests in English, German, French, and Simplified Chinese.");
+      // "in English." as shipped; any list starting with English if the switch is reverted.
+      await expect(row).toContainText(/Works with requests in English[.,]/);
       await checkMenu(page, `${scene}, ${size.width}`, true);
       if (SHOTS_DIR) await page.screenshot({ path: `${SHOTS_DIR}/router-${scene}-${size.width}.png` });
       // Closed, the button names the choice where the router is it.
@@ -164,15 +166,22 @@ for (const size of SIZES) {
   });
 }
 
+// Languages the helper is offered in under neither switch (German is
+// covered by the unit tests, which pin the switch: routerSwitch.test.ts).
 for (const lng of ["es", "zh-TW", "ru"]) {
-  test(`in ${lng}, a language it does not understand: it says so and offers no press`, async ({ page }) => {
+  test(`in ${lng}, a language it is not offered in: no row when nothing of it is here; on disk, it says so and offers no press`, async ({ page }) => {
     test.slow();
     for (const size of [SIZES[0], SIZES[3]]) {
       await openMenu(page, "coach-router-notDownloaded", size, lng);
+      await expect(page.locator(".coach-model-row[data-router]")).toHaveCount(0);
+      await expect(page.locator(".coach-model-row")).toHaveCount(3);
+      await checkMenu(page, `${lng}, not downloaded, ${size.width}`, false);
+      await openMenu(page, "coach-router-onDisk", size, lng);
       const row = page.locator(".coach-model-row[data-router]");
       await expect(row.locator('[data-router-langs="not-here"]')).toHaveCount(1);
       await expect(row.locator('[role="menuitem"]:not([aria-disabled])')).toHaveCount(0);
-      await checkMenu(page, `${lng}, ${size.width}`, true);
+      await expect(row.getByRole("menuitemradio")).toHaveAttribute("aria-disabled", "true");
+      await checkMenu(page, `${lng}, on disk, ${size.width}`, true);
       if (SHOTS_DIR) await page.screenshot({ path: `${SHOTS_DIR}/router-not-here-${lng}-${size.width}.png` });
     }
   });
