@@ -58,6 +58,18 @@ were told so. zh-CN says 小调的音阶 and zh-TW 大調和小調的音階 (wri
 The vi reader judged the headings against the English only, not against the vi answers. The three new-entry
 words to confirm with a player: ja ブリッジミュート (the ja file's own word), ru «pocket» in Latin, zh 鬼音.
 
+## Gates (DGX queue)
+
+- tsc: `coach-advl-b-tsc`, `coach-advl-b-tsc2` exit 0.
+- Named vitest, `coach-advl-b-vt`: staging.b (36), advice data (103), advice locales (75), i18n songs-wave,
+  coverage, locales: 6 files, 231 passed.
+- Full vitest, `coach-advl-b-vtall`: 550 files passed, 54184 tests; the one failure is the known
+  `TabStage.render.test.tsx`, which cannot load through the `node_modules` link.
+- Build `coach-advl-b-build` exit 0; `check:dist-advice` (`coach-advl-b-distadv`) exit 0, but it checks nothing
+  while `ADVICE_OFFERED` is true. So `dist/` was grepped for one staged heading per language: none present
+  (a ko fragment matched an unrelated first-chords string, so the full ko heading and the ko caveat clause were
+  grepped: absent). Control: an existing ja answer is in `dist/assets/ja-*.js`, as it should be.
+
 ## What each language still owes before it can be switched on
 
 The staged words moved into place; asks for the eight new entries; its own guards (refusals, symptom route and
