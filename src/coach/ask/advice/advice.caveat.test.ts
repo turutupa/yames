@@ -43,7 +43,14 @@ type Kind = "triage" | "caveat" | "nothing" | "bare";
 /** The fresh sets, pinned as measured once after the freeze (adv13: en-13, en-14). */
 // adv14: measured once at the freeze (679de11b), no refit: [right-first, symptom triage, caveat, nothing] at the lookup
 // (no check). With the check, both models, all four runs CLEAN (progress/adv14.md).
-const FRESH: Record<string, [number, number, number, number]> = { "en-13": [35, 30, 16, 6], "en-14": [34, 34, 12, 4] };
+// adv16: en-15 and en-16, measured once on the round's two frozen candidates (r2a 44815a8d, r2b b80fd11f), no
+// refit; the same at the lookup in both. With the check: progress/adv16.md (both candidates FAIL rows c and n).
+const FRESH: Record<string, [number, number, number, number]> = {
+  "en-13": [35, 30, 16, 6],
+  "en-14": [34, 34, 12, 4],
+  "en-15": [34, 31, 15, 7],
+  "en-16": [33, 31, 15, 6],
+};
 const kind = (a: AdviceAnswer | null): Kind => (!a ? "nothing" : a.id === TRIAGE_ID ? "triage" : a.caveat ? "caveat" : "bare");
 function under(route: "triage" | "off", gate: "caveat" | "replace", q: string): AdviceAnswer | null {
   __setSymptomRouteForTests(route);
@@ -302,11 +309,12 @@ describe("adv13: who gets what", () => {
   // listed in plans/coach/progress/adv15b.md); every frame's tail must parse as a closed grammar, which put some back;
   // no symptom or fault question is bare. 709: "how do i start in time with the click, my first note is always off"
   // is the triage card now ("off" alone is no timing word).
+  // adv16: the fresh sets en-13 to en-16 stay out of this count (en-15 and en-16 at the lookup: 11 of 75).
   it("the caveat's share of technique cards on the development sets, pinned (147 of 706)", async () => {
     await on();
     let cards = 0;
     let caveats = 0;
-    for (const x of items.filter((i) => i.expect.length > 0 && !/^en-1[34]$/.test(i.set))) {
+    for (const x of items.filter((i) => i.expect.length > 0 && !/^en-1[3-6]$/.test(i.set))) {
       const a = adviceFor(x.q, "en");
       if (!a || a.id === TRIAGE_ID) continue;
       cards += 1;
