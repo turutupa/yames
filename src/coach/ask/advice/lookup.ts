@@ -1211,7 +1211,7 @@ const TAIL_CLASSES: Record<string, string> = {
     "hand hands finger fingers thumb thumbs wrist wrists arm arms palm palms pinky fingertip fingertips knuckle " +
     "knuckles elbow shoulder posture vibrato legato staccato dynamics accent accents chops trill trills hammer hammers " +
     "ons offs bends slides fingerstyle fingerpicking speed step steps space player players control purpose memory " +
-    "heart ear it them me myself e a b c d f g metal rock blues jazz funk country punk pop folk reggae vs",
+    "heart ear it them me myself e a b c d f g metal rock blues jazz funk country punk pop folk reggae",
   // M: modifiers, only before a noun.
   M:
     "power barre open top bottom middle lead rhythm alternate economy hybrid tremolo sweep palm ghost double walking " +
@@ -1238,7 +1238,7 @@ const TAIL_CLASSES: Record<string, string> = {
   // A: manner adverbs.
   A:
     "properly correctly cleanly accurately quickly fast faster slowly slower smoothly evenly together steadily " +
-    "consistently loosely lightly firmly gently better well exactly closer further harder hard daily " +
+    "consistently loosely lightly firmly gently better well exactly closer further harder hard _time " +
     "enough more less instead close",
   // P: prepositions; R: particles and prepositions that may also stand after a verb.
   // (No "than": "quieter than the open strings" is a comparison of how notes sound; "faster than" is read as "vs".)
@@ -1345,7 +1345,10 @@ function parseTail(c: string): boolean {
   }
   return true;
 }
-/** The third read, finding 4: a tail of more than eight words is never safe (and the parse stays short). */
+/**
+ * The third read, finding 4: a tail of more than eight words is never safe (and the parse stays short), counted after
+ * the fixed phrases are read as one word and the asides are taken out.
+ */
 const TAIL_MAX_WORDS = 8;
 /** Fixed phrases read as one word before the parse (each a closed form). */
 const TAIL_PHRASES: readonly [RegExp, string][] = [
@@ -1357,7 +1360,7 @@ const TAIL_PHRASES: readonly [RegExp, string][] = [
   // "than" only after faster / slower.
   [/\b(faster|slower) than\b/g, "$1 vs"],
   // The closed time phrase, the one noun phrase that may follow another ("scales every day").
-  [/\b(every|each|this|that|one) (time|day|week|morning|night|evening)\b/g, "daily"],
+  [/\b(every|each|this|that|one) (time|day|week)\b/g, "_time"],
 ];
 /**
  * Safe asides, each a WHOLE closed clause (the orchestrator's ruling): at the END of the question, the player's

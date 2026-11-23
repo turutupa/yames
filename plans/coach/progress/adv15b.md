@@ -203,6 +203,14 @@ right-first shown 614 / lost 42, caveat **127 of 646 (19.7%)**; 8B 40 / 40 / 97 
 (20.4%)**. Gates: vitest (eight advice files) `coach-adv15b-vt12` 652 passed, 9 skipped; build + check:dist-advice
 `coach-adv15b-build6` 0.
 
+## 4e. The fourth read (`/tmp/coach-orch/s13/adv15b-review4.md`: MERGE; four LOW)
+
+LOW 1 / 2 / 3 done: the time phrase is the token "_time" (only every / each / this / that / one + time / day / week; no
+real word "daily" in a class); "vs" only a preposition; the cap's comment says it counts after phrases and asides.
+Nothing moved (probe r4-3 -> r4-4: no row and no bare line changed; the development items `cmp`-equal to the ones the
+with-check runs `coach-adv15b-dev5-*` scored, so those numbers stand). LOW 4 (the asides' cost) left, as ruled.
+Gates at the final head: vitest `coach-adv15b-vt13` 652 passed, 9 skipped; build + check:dist-advice `coach-adv15b-build7` 0.
+
 ## 5. Gates (at the code commit)
 
 - tsc `coach-adv15b-tsc2` 0 (tsc1 failed on the unused `TIMING_FEEL`, removed).
