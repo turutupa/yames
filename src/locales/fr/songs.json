@@ -102,7 +102,8 @@
     },
     "review": {
       "title": "Ce que ça a donné",
-      "summary": "Mesures {{bars}} à {{percent}} % — {{hits}} notes sur {{of}} sont tombées juste",
+      "summary": "Mesures {{bars}} à {{bpm}} BPM — {{hits}} notes sur {{of}} sont tombées juste",
+      "summaryBar": "Mesure {{bar}} à {{bpm}} BPM — {{hits}} notes sur {{of}} sont tombées juste",
       "again": "On y retourne",
       "working": "Réécoute en cours...",
       "passes": "Quel essai",
@@ -156,8 +157,16 @@
       "say": {
         "consistentMiss": {
           "1": "Toujours au même endroit — ça t'échappe {{bars}} sur {{affected}} essais sur {{goes}}.",
-          "2": "Ça se défait {{bars}} : parti {{affected}} fois sur {{passes}}.",
-          "3": "Le reste tient. C'est {{bars}} que ça disparaît, sur {{affected}} essais sur {{goes}}."
+          "2": "Ça se défait {{bars}} : perdu {{affected}} fois sur {{goes}}.",
+          "3": "Le reste tient. C'est {{bars}} que ça disparaît, sur {{affected}} des {{goes}}."
+        },
+        "consistentMissOnce": {
+          "1": "Sur cet essai, tu as perdu des notes {{bars}}.",
+          "2": "Cet essai s'est défait {{bars}}.",
+          "3": "Le reste a tenu. Des notes ont disparu {{bars}}."
+        },
+        "consistentMissWide": {
+          "1": "Presque tout le passage a disparu, pas seulement {{bars}}."
         },
         "rushing": {
           "1": "Tu es devant le clic {{bars}} — {{amount}} en avance, d'un bout à l'autre.",

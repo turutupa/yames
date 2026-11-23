@@ -94,7 +94,8 @@
     },
     "review": {
       "title": "방금은 어땠는지",
-      "summary": "{{bars}}마디, {{percent}}% — {{of}}개 중 {{hits}}개가 자리에 들어왔습니다",
+      "summary": "{{bars}}마디, {{bpm}} BPM — {{of}}개 중 {{hits}}개가 자리에 들어왔습니다",
+      "summaryBar": "{{bar}}마디, {{bpm}} BPM — {{of}}개 중 {{hits}}개가 자리에 들어왔습니다",
       "again": "한 번 더",
       "working": "다시 듣는 중...",
       "passes": "어느 번",
@@ -145,8 +146,16 @@
       "say": {
         "consistentMiss": {
           "1": "늘 같은 자리입니다. {{goes}} 가운데 {{affected}}번, {{bars}}에서 놓쳤습니다.",
-          "2": "{{bars}}에서 무너집니다. {{passes}}번 중 {{affected}}번 빠졌습니다.",
+          "2": "{{bars}}에서 무너집니다. {{goes}} 가운데 {{affected}}번 빠졌습니다.",
           "3": "나머지는 버팁니다. 자꾸 사라지는 건 {{bars}}이고, {{goes}} 가운데 {{affected}}번입니다."
+        },
+        "consistentMissOnce": {
+          "1": "그 한 번에서 놓친 곳은 {{bars}}입니다.",
+          "2": "그 한 번은 {{bars}}에서 무너졌습니다.",
+          "3": "나머지는 버텼습니다. 사라진 건 {{bars}}입니다."
+        },
+        "consistentMissWide": {
+          "1": "이 대목의 대부분이 빠졌습니다. {{bars}}만이 아닙니다."
         },
         "rushing": {
           "1": "{{bars}}에서 클릭보다 앞서 있습니다. 끝까지 {{amount}} 빠릅니다.",

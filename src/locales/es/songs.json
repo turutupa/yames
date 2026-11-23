@@ -102,7 +102,8 @@
     },
     "review": {
       "title": "Cómo ha ido",
-      "summary": "Compases {{bars}} al {{percent}}% — {{hits}} de {{of}} notas en su sitio",
+      "summary": "Compases {{bars}} a {{bpm}} BPM — {{hits}} de {{of}} notas en su sitio",
+      "summaryBar": "Compás {{bar}} a {{bpm}} BPM — {{hits}} de {{of}} notas en su sitio",
       "again": "Otra vez",
       "working": "Escuchándolo de nuevo...",
       "passes": "Qué pasada",
@@ -156,8 +157,16 @@
       "say": {
         "consistentMiss": {
           "1": "Siempre en el mismo sitio: se te fue {{bars}} en {{affected}} de {{goes}}.",
-          "2": "Se descose {{bars}}: fuera {{affected}} veces de {{passes}}.",
-          "3": "El resto aguanta. Lo que se pierde una y otra vez es {{bars}}, en {{affected}} de {{goes}}."
+          "2": "Se descose {{bars}}: fuera en {{affected}} de {{goes}}.",
+          "3": "El resto aguanta. Se pierde una y otra vez {{bars}}, en {{affected}} de {{goes}}."
+        },
+        "consistentMissOnce": {
+          "1": "En esa pasada perdiste notas {{bars}}.",
+          "2": "Esa pasada se descosió {{bars}}.",
+          "3": "El resto aguantó. Se perdieron las notas {{bars}}."
+        },
+        "consistentMissWide": {
+          "1": "Gran parte del pasaje se perdió, no solo {{bars}}."
         },
         "rushing": {
           "1": "Vas por delante del clic {{bars}}: {{amount}} antes, de principio a fin.",

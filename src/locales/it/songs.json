@@ -102,7 +102,8 @@
     },
     "review": {
       "title": "Com'è andata",
-      "summary": "Battute {{bars}} al {{percent}}% — {{hits}} note su {{of}} a posto",
+      "summary": "Battute {{bars}} a {{bpm}} BPM — {{hits}} note su {{of}} a posto",
+      "summaryBar": "Battuta {{bar}} a {{bpm}} BPM — {{hits}} note su {{of}} a posto",
       "again": "Di nuovo",
       "working": "Riascolto in corso...",
       "passes": "Quale giro",
@@ -156,8 +157,16 @@
       "say": {
         "consistentMiss": {
           "1": "Sempre nello stesso punto — ti si perde {{bars}} su {{affected}} giri di {{goes}}.",
-          "2": "Si sfalda {{bars}}: via {{affected}} volte su {{passes}}.",
-          "3": "Il resto regge. È {{bars}} che continua a sparire, su {{affected}} giri di {{goes}}."
+          "2": "Si sfalda {{bars}}: via {{affected}} volte su {{goes}}.",
+          "3": "Il resto regge. È {{bars}} che continua a sparire, su {{affected}} dei {{goes}}."
+        },
+        "consistentMissOnce": {
+          "1": "In quel giro hai perso delle note {{bars}}.",
+          "2": "Quel giro si è sfaldato {{bars}}.",
+          "3": "Il resto ha retto. Sono sparite delle note {{bars}}."
+        },
+        "consistentMissWide": {
+          "1": "Gran parte del passaggio è sparita, non solo {{bars}}."
         },
         "rushing": {
           "1": "Sei davanti al clic {{bars}} — {{amount}} in anticipo, dall'inizio alla fine.",

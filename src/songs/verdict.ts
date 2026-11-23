@@ -81,6 +81,51 @@ export function sentenceKeys(kind: FindingKind): string[] {
   return Array.from({ length: VARIANTS_PER_KIND }, (_, i) => `songs.review.say.${kind}.${String(i + 1)}`);
 }
 
+/**
+ * Finding 29 (e2fi) — what the rest of the passage did, by the marks the
+ * review draws, so a sentence about a stretch says nothing false about the
+ * bars around it.
+ *
+ * - `restHolds`: every bar outside the stretch, on every go, has fewer than
+ *   half its notes marked wrong (✕, ‹‹, ››). Only then may the coach say "the
+ *   rest holds up".
+ * - `mostMissed`: more than half the passage's notes were ✕, some of them
+ *   outside the stretch. The coach says that, rather than naming one stretch.
+ * - `mixed`: neither; the coach names the stretch and claims nothing else.
+ *
+ * Computed by the host (`review/missShape.ts`) from the results it draws;
+ * nothing here grades anything.
+ */
+export type MissShape = "restHolds" | "mostMissed" | "mixed";
+
+/**
+ * The keys a sentence is drawn from, and the bag slot that holds them.
+ *
+ * Every kind but `consistentMiss` is its three variants. A consistent miss
+ * is chosen by what is true: "the rest holds up" only when the rest did; a
+ * count of goes only when there was more than one go ("on 1 of 1 go" counts
+ * nothing); and "most of the passage went missing" when that is the truth.
+ * An unknown shape claims nothing about the rest.
+ */
+export function sentenceChoice(
+  finding: Finding,
+  shape?: MissShape,
+): { keys: string[]; slot: string } {
+  if (finding.kind !== "consistentMiss") {
+    return { keys: sentenceKeys(finding.kind), slot: finding.kind };
+  }
+  if (shape === "mostMissed") {
+    return { keys: ["songs.review.say.consistentMissWide.1"], slot: "consistentMissWide" };
+  }
+  const once = finding.evidence.passes <= 1;
+  const base = once ? "consistentMissOnce" : "consistentMiss";
+  const all = Array.from({ length: VARIANTS_PER_KIND }, (_, i) => `songs.review.say.${base}.${String(i + 1)}`);
+  // The third variant of each is the one that says the rest held up.
+  return shape === "restHolds"
+    ? { keys: all, slot: base }
+    : { keys: all.slice(0, 2), slot: `${base}.named` };
+}
+
 // ---------------------------------------------------------------------------
 // Turning evidence into words
 // ---------------------------------------------------------------------------
@@ -186,13 +231,15 @@ export function sentenceFor(
   score: SongScore | null,
   state: ShuffleState,
   rng: () => number = Math.random,
+  shape?: MissShape,
 ): string {
   const values = sentenceValues(t, finding, score);
-  const variants = sentenceKeys(finding.kind).map((key) => t(key, values));
+  const choice = sentenceChoice(finding, shape);
+  const variants = choice.keys.map((key) => t(key, values));
   // The catalogue's key and the scenario asked for have to be the same
   // string, or `resolveVariants` finds nothing and the bag hands back null —
   // which looks exactly like a coach that always says the first thing.
-  const scenario = `songs.${finding.kind}`;
+  const scenario = `songs.${choice.slot}`;
   const severity = severityOf(finding.kind);
   const chosen = pickTemplate(
     { generic: { [scenario]: { [severity]: variants } } },
@@ -349,6 +396,8 @@ export type BlocksOptions = {
    * it was" it is the evidence (`COACH_UX.md` C3, `plans/ECHORA.md` A2).
    */
   olderAttemptId?: string;
+  /** Finding 29 — what the bars around a consistent miss did (`MissShape`). */
+  missShape?: MissShape;
 };
 
 /**
@@ -363,7 +412,9 @@ export type BlocksOptions = {
  * the block if they point at nothing.
  */
 export function blocksFor(t: Translate, finding: Finding, score: SongScore | null, opts: BlocksOptions, state: ShuffleState, rng?: () => number): CoachBlock[] {
-  const blocks: CoachBlock[] = [{ type: "text", text: sentenceFor(t, finding, score, state, rng) }];
+  const blocks: CoachBlock[] = [
+    { type: "text", text: sentenceFor(t, finding, score, state, rng, opts.missShape) },
+  ];
 
   // Played bars, from 1 — see the note above `actionFor`.
   const played = finding.bars;

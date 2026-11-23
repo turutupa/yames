@@ -863,6 +863,7 @@ export function SongsView({ session, currentBeat, isPlaying, themeId, listening 
             currentName={score.source.trackName}
             onChoose={(index) => void session.switchTrack(index)}
             facts={factsInMenu ? factsList : null}
+            closeOn={`${isPlaying ? "playing" : "still"}:${attempt.review?.attemptId ?? ""}`}
           />
         </p>
         <dl className="songs-facts" data-folded={factsFolded ? "" : undefined}>
