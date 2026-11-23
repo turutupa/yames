@@ -28,6 +28,19 @@ Worktree `/home/dgx-delgado/yames-coach-e2fg`, branch `coach-e2fg`, from `coach`
   What plays is untouched (`played`/`pattern` as before; `round` is for the label only).
 - Tests: `src/coach/hearBack.test.ts`; layout `coach-hear-back`, `smooth` regexes.
 
+## Review fixes (wave 3, after /tmp/coach-orch/s14/e2fg-review.md)
+- MEDIUM 1: after a heard Take an unplugged device read "Listening" for good (the stream's error path
+  only prints; the input stays on). MainWindow passes `inputPresent` (the open device is in
+  `evaluation.devices`; the system default counts as present); the hook says "No signal" while it is
+  gone, and a device that comes back starts over. LOW 3: the channel is in the key. Tests in
+  `useInputQuiet.test.tsx` (unplug, replug, list refresh, channel).
+- MEDIUM 2: the recap line no longer says "the last Take" (it was false when the step's last Take was
+  not caught): "81%: measured on bars 1 to 4", 15 locales, read back. Test in `oneTake.test.ts`.
+  No SessionView render harness exists, so no render test of `session-recap-bars`.
+- LOW 4: `coach-hear-back.spec.ts` pins the played bar to the strip's cell again.
+- Merged `coach` (e2fh, e2fi, tr30): clean. An extra-notes count measured on a stretch now gets the
+  recap's one bars line ("0: measured on bars 1 to 4"), tested.
+
 ## Left
 - The result screen's own kick "WHAT HELD IT BACK · MEASURED ON BARS 1 TO 4" over "LAST TIME 99 → 81%"
   (11) has the same shape; it is e2fd's ground (the result's numbers) and not in this brief.
