@@ -692,6 +692,12 @@
   overflow-y: auto;
   overflow-x: hidden;
 }
+/* Its rows and the note keep their own height and the coach scrolls them: a
+   squeezed row (it has a min-height of its own) would spill its line above
+   the scroll origin, where nothing can reach it. */
+.tool-coach:has(.coach-note) > * {
+  flex-shrink: 0;
+}
 .tool-coach-row {
   display: flex;
   align-items: center;

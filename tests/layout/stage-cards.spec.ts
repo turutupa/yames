@@ -41,6 +41,8 @@ const SIZES: Size[] = [
   { width: 800, height: 900 },
   { width: 620, height: 780 },
   { width: 1280, height: 960 },
+  // The window's minimum (tauri.conf.json), where the note is tallest.
+  { width: 480, height: 780 },
 ];
 
 async function shot(page: Page, name: string) {
@@ -120,6 +122,24 @@ async function stageBesideCards(page: Page, where: string, barTop: number) {
         unreachable.push(
           `${name} (top ${Math.round(r.top)}, bottom ${Math.round(r.bottom)}; stage ${Math.round(top)}..${Math.round(bottom)}, scrolls ${scrolls}, scrollbar ${cs.getPropertyValue("scrollbar-width")} ${lane}px, room ${maxScroll})`,
         );
+      }
+    }
+    // The coach's own content: no child of it runs into the next, and none of
+    // its buttons starts above the coach's scroll origin (unreachable there).
+    const origin = c.top + coach.clientTop - coach.scrollTop;
+    const kids = [...coach.children] as HTMLElement[];
+    for (let i = 0; i + 1 < kids.length; i++) {
+      const a = kids[i].getBoundingClientRect();
+      const b = kids[i + 1].getBoundingClientRect();
+      if (a.bottom > b.top + 0.5) covered.push(`coach ${label(kids[i])} runs into ${label(kids[i + 1])}`);
+    }
+    for (const k of kids) {
+      const kr = k.getBoundingClientRect();
+      for (const e of k.querySelectorAll<HTMLElement>("button")) {
+        const r = e.getBoundingClientRect();
+        if (r.width < 3 || r.height < 3) continue;
+        if (r.top < origin - 0.5) unreachable.push(`coach ${label(e)} above the coach's origin`);
+        if (r.top < kr.top - 0.5 || r.bottom > kr.bottom + 0.5) covered.push(`coach ${label(e)} outside its row`);
       }
     }
     return { covered, unreachable };
