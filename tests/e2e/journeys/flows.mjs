@@ -149,12 +149,14 @@ export async function resultNumbers(d) {
 
 /** The extra-notes counts a note sentence states, by language ("1 extra note", "10 個", "3 notas de más"). */
 export function extrasInSentence(text, lang = "en") {
+  // The miss's lead says it as "notes I wasn't expecting" (finding 28's
+  // review, item 1: without it the lead's count was never read).
   const re = {
-    en: /(\d+) extra notes?/gi,
-    es: /(\d+) notas? de más/gi,
+    en: /(\d+) (?:extra notes?|notes? I wasn't expecting)/gi,
+    es: /(\d+) notas? (?:de más|que no esperaba)/gi,
     ja: /(\d+)\s*個/g,
-    it: /(\d+) note? in più/gi,
-  }[lang] ?? /(\d+) extra notes?/gi;
+    it: /(\d+) note? (?:in più|che non mi aspettavo)/gi,
+  }[lang] ?? /(\d+) (?:extra notes?|notes? I wasn't expecting)/gi;
   return [...String(text).matchAll(re)].map((m) => Number(m[1]));
 }
 

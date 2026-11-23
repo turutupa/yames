@@ -32,3 +32,17 @@ Branch `coach-e2fh` from `coach` 8cb44b90. Rules: `/tmp/coach-orch/s14/wave3-rul
 
 ## Gates
 - coach-e2fh-tsc 0; coach-e2fh-vt1 (1 failed: takeNote's old extras lead, updated).
+- coach-e2fh-vt2 0 (src/session, src/coach/ask, src/containers/session, src/test, i18n, itTakeGender, takeNote:
+  140 files, 5562 passed); coach-e2fh-build 0; coach-e2fh-layout (session, result-number, session-contrast,
+  coach-session, ask-cards): 219 passed, 1 failed "Watch lights the order..." (session.spec), which passed alone
+  on this branch (coach-e2fh-layout-watch) and on 8cb44b90 (coach-e2fh-layout-watchbase): flaky, not this change.
+- Strings: 4 sonnet translators, 1 sonnet read-back (no errors, all 15 files parse).
+
+## Review (`/tmp/coach-orch/s14/e2fh-review.md`, MERGE AFTER 1)
+- 1 MEDIUM fixed: the journeys' `extrasInSentence` now reads "notes I wasn't expecting" / "notas que no
+  esperaba" / "note che non mi aspettavo" (the miss's lead was invisible to it, in en/es/it).
+- 2 LOW fixed (comment); 6 LOW: j08's check name fixed; evennessHold excluded from oneTakeAgrees (left).
+- 3 LOW left (card for the orchestrator): on Exercises whose window is 8 or 16 bars the big count is over the
+  window while the chip says per four bars ("Needs 2 or fewer in four bars · Measured on bars 1 to 8" over 3).
+- 4 LOW left: frozen `coach/context.ts` gives the model the rate and the whole Take's count, no window.
+- 5 LOW left: `session.result.judgedExtras` unused in 15 locales.

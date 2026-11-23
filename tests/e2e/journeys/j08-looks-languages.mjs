@@ -71,7 +71,7 @@ export default {
         if (row && nums && row.caught) {
           const ex = extrasAgree(nums, row.facts?.measures?.extras, language, row.facts?.measures?.pass);
           s.keep("numbers", { metric: nums.metric, headline: nums.headline, facts: nums.facts, note: nums.note.slice(0, 3) });
-          s.check("finding 2: one extra-notes count on the result (headline, note, fact line)", ex.ok, JSON.stringify(ex.seen));
+          s.check("findings 2 and 28: one extra-notes count per stretch on the result (headline = the judged bars', fact line = the Take's, note one of them)", ex.ok, JSON.stringify(ex.seen));
           // Finding 6 in this language: an evenness headline is the store's evenness (evennessOf).
           const ev = evennessOfRow(row);
           if (nums.metric === "timingEvenness") s.check("finding 6: the evenness headline is the stored Take's", nums.headline === ev, `${nums.headline} vs ${ev}`);

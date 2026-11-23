@@ -237,7 +237,9 @@ export function decidingCheck(
     // A pass never leads with a count of the Take's extra notes that is over
     // the pass mark for the Take's length: "Passed · Needs 2 or fewer in four
     // bars" over "8 extra notes" (all in bars the verdict did not judge) read
-    // as a breach (e2fa review, item 3). Shown values are the Take's count.
+    // as a breach (e2fa review, item 3). Shown values are now the judged
+    // window's count when it is a stretch (finding 28), which on a pass is
+    // within the mark; the rule stays, unchanged, for which check leads.
     if (c.metric === "extraNotes" && measures && c.max !== undefined && measures.extras > (c.max * measures.barsPlayed) / 4) {
       continue;
     }
