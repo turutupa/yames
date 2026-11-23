@@ -53,6 +53,7 @@ describe.skipIf(DIR === "")("e2fc: the fresh sets through the chain, no model", 
     let techLost = 0;
     let techSearched = 0;
     const quotes: string[] = [];
+    const engines = new Map<string, number>();
     for (const name of SETS) {
       const file = JSON.parse(readFileSync(join(DIR, `${name}.json`), "utf8")) as SetFile;
       const symptoms = file.groups?.symptom ?? [];
@@ -60,9 +61,11 @@ describe.skipIf(DIR === "")("e2fc: the fresh sets through the chain, no model", 
       let sa = 0;
       for (const q of symptoms) {
         const r = run(q);
+        if (r.after !== null) engines.set(r.after, (engines.get(r.after) ?? 0) + 1);
         if (r.after === "search") {
           sa++;
-          out.push(`  STILL ${name}: "${q}"`);
+          const found = answerSearchFor(q, { language: "en", paths: en, progress: null, played: null });
+          out.push(`  STILL ${name}: "${q}" -> ${found ? `${found.hit.pathId} / ${found.hit.stepId}: ${found.hit.text.slice(0, 90)}` : "?"}`);
         } else if (r.before !== null && searchRefuses(q, "en")) {
           sb++;
           if (quotes.length < 5) quotes.push(`${name}: "${q}" -> ${r.before}`);
@@ -88,6 +91,7 @@ describe.skipIf(DIR === "")("e2fc: the fresh sets through the chain, no model", 
     }
     out.push(`TOTAL symptom/fault ${symptomTotal}: a passage before ${symptomBefore}, after ${symptomAfter}`);
     out.push(`TOTAL technique ${techTotal}: a passage after ${techSearched}, lost ${techLost}`);
+    out.push(`symptom/fault answered by an engine after the fix: ${[...engines].map(([k, v]) => `${k} ${v}`).join(", ") || "none"}`);
     out.push("QUOTES (before):", ...quotes.map((s) => `  ${s}`));
     console.log(["E2FC-MEASURE", ...out].join("\n"));
     // What the fix promises, nothing more: a symptom question the lookup recognises is never a passage.

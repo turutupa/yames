@@ -47,8 +47,43 @@ English only: the symptom vocabulary is English.
 
 ## Measurement (en-13 to en-18, read from `~/yames-coach-adv17`, not copied)
 
-(filled in below once run)
+`src/containers/coach/askAnswerers.symptomSets.test.ts`, skipped unless `YAMES_E2FC_SETS` names the folder; job
+`coach-e2fc-measure2` (`--setenv YAMES_E2FC_SETS=/home/dgx-delgado/yames-coach-adv17/src/coach/ask/advice/fixtures`).
+The real en packs, Today, no model, the advice switch off (as shipped). Run once, nothing tuned after it.
+
+| set | symptom / fault (groups.symptom) | a passage before | after | technique (questions) | a passage after | lost |
+|---|---|---|---|---|---|---|
+| en-13 | 60 | 6 | 2 | 40 | 7 | 0 |
+| en-14 | 60 | 6 | 1 | 40 | 11 | 0 |
+| en-15 | 60 | 4 | 2 | 40 | 9 | 0 |
+| en-16 | 60 | 5 | 2 | 40 | 5 | 0 |
+| en-17 | 60 | 5 | 2 | 40 | 7 | 0 |
+| en-18 | 60 | 1 | 1 | 40 | 7 | 0 |
+| total | 360 | 27 | 10 | 240 | 46 | **0** |
+
+Five of the 17 passages the fix removes (before):
+- en-13 "my barre chord buzzes on the b and high e, f shape" → Sweep Picking / qualities, "D minor's three shapes…" (the finding itself)
+- en-13 "plink sound on every fret of the g string on my bass, even playing soft" → First Chords / light-and-shade, "Strumming that has loud and soft…"
+- en-13 "i put my finger right on top of the fret and get a thud" → Metal Rhythm / the-chug, "Rest the side of the picking hand…"
+- en-13 "top string doesnt ring in a C chord, sounds muted" → Metal Rhythm / chug-and-chord, "The same idea with holes in it…"
+- en-14 "high frets fret out on bends no matter what i do" → Blues Pentatonics / slow-blues, "Rest where it rests…"
+
+The 10 that still get a passage are the ones `isSymptomQuestion` itself leaves to the technique (its
+`SYMPTOM_INTENT`: a technique's own weakness, palm muting, unplayed strings ringing): 5 hammer-on questions → Legato /
+first-hammers; 5 palm-muting / open-strings-ringing questions → Metal Rhythm / the-chug or Classic Rock / riffs. Each
+passage is about the technique the question names; not changed (the lookup's rule, and no tuning on these sets).
+8 symptom-set questions are answered by the tuning sentence (unchanged). Technique questions losing a passage: none.
 
 ## Tests
 
-(filled in below)
+`src/containers/coach/askAnswerers.test.ts`, "a symptom question never gets a Path passage": search alone still
+finds a passage for the finding's sentence (so the guard is what stops it); for it and two other symptoms
+`findSearch` is null, no engine answers, no card is written and the sentence goes on to the honest line; three
+how-tos (barre chord, palm mute, play dead notes) are not refused; Spanish is not read. Without the guard the
+"no engine answers" test fails (search answers).
+
+## Left
+
+- Outside English a symptom question can still get a passage (the vocabulary is English).
+- With a model ready in English the sentence now goes to `answerWithProse` (the plain statement, then Studio's prose
+  through `proseOk`); that path is `askModelTurn.ts`, not this leg's.
