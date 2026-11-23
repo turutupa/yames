@@ -2,7 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { openShot, noSidewaysScroll } from "./fits";
+import { openShot, noSidewaysScroll, MOBILE_URL } from "./fits";
 
 /**
  * Leg advw: the working line while a question waits for the worker ("One
@@ -57,6 +57,9 @@ async function putLine(page: Page, text: string, stop: string) {
     [text, stop],
   );
 }
+
+// The drawer is the phone build's (as ask.spec.ts's "Ask on a phone").
+test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
 
 test("the waiting line fits the 360 px Ask drawer in every locale", async ({ page }) => {
   test.slow();

@@ -58,8 +58,11 @@ Scratch and logs: `/tmp/coach-advw/`.
 
 ## Gates
 - tsc `coach-advw-tsc1` 0; vitest (8 files, 228 tests) `coach-advw-vt1` passed.
-- After the locales: `coach-advw-tsc2`, `coach-advw-vt2` (+ the three i18n tests), `coach-advw-build1`,
-  `coach-advw-layout1` (ask-wait, ask, ask-help, ask-tools, smooth): see below.
+- After the locales: tsc `coach-advw-tsc2` 0; vitest `coach-advw-vt2` (11 files with the three i18n
+  tests) passed; build `coach-advw-build1` 0; layout `coach-advw-layout1` (ask, ask-help,
+  ask-tools, smooth: 70 passed; ask-wait failed: it needed the phone build's URL) and
+  `coach-advw-layout2` (ask-wait fixed: passed; the tallest line de `waitReport`, 65 px, 3 lines
+  at most in every locale).
 
 ## Open
 - The owner's PC's own numbers (Vulkan on the RTX) are not measured here (RTX is off limits).
