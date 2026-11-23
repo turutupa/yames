@@ -16,6 +16,15 @@
  * The shell owns the footer, so the step cannot tell Next from Esc; it does
  * not need to — a confirmed value is already persisted and a preview is always
  * rolled back on unmount.
+ *
+ * Opening the step changes nothing (finding 8, the owner, 2026-11-22): no
+ * theme is applied on arrival and nothing is written to the settings store.
+ * The sound and theme already in effect are marked as CURRENT (a dashed
+ * card and a line in words, "In use now: …"), never as chosen; a card is
+ * pressed (`aria-pressed`) only when the player pressed it in this run, which
+ * the machine context keeps (`soundPicked` / `themePicked`) so Back then Next
+ * keeps a press a press. Same rule as W1's instrument cards. It replaces
+ * decision 2's Obsidian preselection, which repainted the app on arrival.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { MutableRefObject } from "react";
@@ -32,18 +41,6 @@ import "../../../styles/onboarding-learning.css";
 /** The three themes W2 offers; the other eight live in Settings → Appearance. */
 export const CURATED_THEME_IDS = ["obsidian", "aurora", "ivory"] as const;
 
-/** Decision 2: Obsidian is the wizard's preselection. */
-export const WIZARD_DEFAULT_THEME = "obsidian";
-
-/**
- * The engine's own default (`AppState::default()` in `src-tauri/src/state.rs`).
- * A theme still sitting on it means the user has never chosen one, which is
- * the only case where W2 may preselect Obsidian for them — someone who
- * already picked Lavender does not get their window hijacked by a step they
- * only walked past.
- */
-const UNCHOSEN_THEME = "mono";
-
 /**
  * Preview delay. Short enough that the click changes well inside one beat at
  * 80 BPM (750 ms), long enough that sweeping the mouse across four cards does
@@ -51,24 +48,34 @@ const UNCHOSEN_THEME = "mono";
  */
 export const PREVIEW_DEBOUNCE_MS = 60;
 
-type Choice = { sound: string; theme: string | null };
+/** What the player pressed in this run; null = nothing pressed in that column. */
+type Choice = { sound: string | null; theme: string | null };
 
 export function SoundLookStep({ isActive }: WizardStepProps) {
   const { t } = useTranslation();
-  const { soundType, themeId, startSoftClick, openThemeSettings, learning } = useWizardEnv();
+  const {
+    soundType,
+    themeId,
+    startSoftClick,
+    openThemeSettings,
+    learning,
+    machineContext,
+    setMachineContext,
+  } = useWizardEnv();
   // The theme under the pointer or focus, for the preview card; null = the chosen one.
   const [hoveredTheme, setHoveredTheme] = useState<string | null>(null);
 
-  // What the app was set to on the way in, and what a pick has confirmed
-  // since. Captured once: `soundType` / `themeId` follow every preview, so
-  // reading them later would make the baseline drift with the mouse.
+  // What was in effect on the way in: the CURRENT sound and theme. Captured
+  // once: `soundType` / `themeId` follow every preview, so reading them later
+  // would make the baseline drift with the mouse.
+  const [entered] = useState(() => ({ sound: soundType, theme: themeId }));
+
+  // What a press has confirmed in this run. A press made before Back / Next
+  // counts again only while it is still what is in effect: a theme changed in
+  // Settings since is the current one, not this step's choice.
   const [confirmed, setConfirmed] = useState<Choice>(() => ({
-    sound: soundType,
-    theme: (CURATED_THEME_IDS as readonly string[]).includes(themeId)
-      ? themeId
-      : themeId === UNCHOSEN_THEME
-        ? WIZARD_DEFAULT_THEME
-        : null,
+    sound: machineContext.soundPicked === soundType ? soundType : null,
+    theme: machineContext.themePicked === themeId ? themeId : null,
   }));
   const confirmedRef = useRef(confirmed);
   confirmedRef.current = confirmed;
@@ -76,10 +83,14 @@ export function SoundLookStep({ isActive }: WizardStepProps) {
   // What the engine is actually set to right now (preview included), so a
   // revert only fires when something really changed.
   const appliedRef = useRef({ sound: soundType, theme: themeId });
-  // The theme the window had on the way in. A theme outside the three offered
-  // here (Ember, say) is never "confirmed" by this step, so a hover preview
-  // must still go back to it: before, hovering Ivory over Ember stuck.
-  const enteredThemeRef = useRef(themeId);
+  // What a preview goes back to: the press, else what was in effect.
+  const baseline = useCallback(
+    () => ({
+      sound: confirmedRef.current.sound ?? entered.sound,
+      theme: confirmedRef.current.theme ?? entered.theme,
+    }),
+    [entered],
+  );
   // One timer per column, never one shared: moving the mouse off a sound card
   // and onto a theme card would otherwise cancel the sound's pending rollback
   // and leave the click stuck on a preview the user never picked.
@@ -132,34 +143,39 @@ export function SoundLookStep({ isActive }: WizardStepProps) {
     if (isActive) startSoftClick();
   }, [isActive, startSoftClick]);
 
-  // Decision 2: land on Obsidian when no theme was ever chosen. Applied, not
-  // just highlighted — a card marked selected while the window shows something
-  // else is a lie (same reasoning as W1's "no pre-highlight on first run").
+  // Arrival applies nothing (finding 8): no theme or sound is pushed on mount.
+
+  // The shell focuses a step's first control when it opens, or (after a
+  // pointer press, with nothing pressed) the step card itself. In the second
+  // case no card focus is coming from the shell, so the guard must not eat
+  // the player's own first Tab: it lasts only for the opening tick.
   useEffect(() => {
-    // Mount only: later changes go through the preview/pick handlers.
-    if (confirmedRef.current.theme) pushTheme(confirmedRef.current.theme);
-  }, [pushTheme]);
+    const id = setTimeout(() => {
+      skipAutoFocusRef.current = false;
+    }, 0);
+    return () => clearTimeout(id);
+  }, []);
 
   // Leaving the step (Esc, Back, Skip, Next, or the Settings detour) drops any
-  // hover preview still in flight and puts the confirmed choice back.
+  // hover preview still in flight and puts the confirmed choice back, or what
+  // was in effect on the way in when nothing was pressed.
   useEffect(
     () => () => {
       for (const ref of [soundTimerRef, themeTimerRef]) {
         if (ref.current !== null) clearTimeout(ref.current);
         ref.current = null;
       }
-      const { sound } = confirmedRef.current;
-      const theme = confirmedRef.current.theme ?? enteredThemeRef.current;
+      const { sound, theme } = baseline();
       if (appliedRef.current.sound !== sound) {
         appliedRef.current.sound = sound;
         void setSoundType(sound);
       }
-      if (theme && appliedRef.current.theme !== theme) {
+      if (appliedRef.current.theme !== theme) {
         appliedRef.current.theme = theme;
         void setTheme(theme);
       }
     },
-    [],
+    [baseline],
   );
 
   const previewSound = useCallback(
@@ -174,35 +190,36 @@ export function SoundLookStep({ isActive }: WizardStepProps) {
     [schedule, pushTheme],
   );
   const revertSound = useCallback(
-    () => schedule(soundTimerRef, () => pushSound(confirmedRef.current.sound)),
-    [schedule, pushSound],
+    () => schedule(soundTimerRef, () => pushSound(baseline().sound)),
+    [schedule, pushSound, baseline],
   );
   const revertTheme = useCallback(
     () => {
       setHoveredTheme(null);
-      schedule(themeTimerRef, () => {
-        const theme = confirmedRef.current.theme ?? enteredThemeRef.current;
-        if (theme) pushTheme(theme);
-      });
+      schedule(themeTimerRef, () => pushTheme(baseline().theme));
     },
-    [schedule, pushTheme],
+    [schedule, pushTheme, baseline],
   );
 
+  // A press applies and persists at once, as today, and is recorded in the
+  // machine context as this run's choice.
   const pickSound = useCallback(
     (id: string) => {
       cancelPending(soundTimerRef);
       pushSound(id);
       setConfirmed((c) => ({ ...c, sound: id }));
+      setMachineContext({ soundPicked: id });
     },
-    [cancelPending, pushSound],
+    [cancelPending, pushSound, setMachineContext],
   );
   const pickTheme = useCallback(
     (id: string) => {
       cancelPending(themeTimerRef);
       pushTheme(id);
       setConfirmed((c) => ({ ...c, theme: id }));
+      setMachineContext({ themePicked: id });
     },
-    [cancelPending, pushTheme],
+    [cancelPending, pushTheme, setMachineContext],
   );
 
   /** Swallow the shell's opening focus, preview every focus after it. */
@@ -216,6 +233,10 @@ export function SoundLookStep({ isActive }: WizardStepProps) {
     },
     [],
   );
+
+  // What is in effect and not pressed: marked as current, in words.
+  const soundIsCurrent = (id: string) => confirmed.sound === null && entered.sound === id;
+  const themeIsCurrent = (id: string) => confirmed.theme === null && entered.theme === id;
 
   return (
     <div className="onboarding-step">
@@ -247,8 +268,9 @@ export function SoundLookStep({ isActive }: WizardStepProps) {
                 type="button"
                 className={`onboarding-sound-card${
                   confirmed.sound === sound.id ? " selected" : ""
-                }`}
+                }${soundIsCurrent(sound.id) ? " current" : ""}`}
                 aria-pressed={confirmed.sound === sound.id}
+                aria-describedby={soundIsCurrent(sound.id) ? "onboarding-sound-current" : undefined}
                 onMouseEnter={() => previewSound(sound.id)}
                 onMouseLeave={revertSound}
                 onFocus={() => onCardFocus(() => previewSound(sound.id))}
@@ -264,6 +286,11 @@ export function SoundLookStep({ isActive }: WizardStepProps) {
               </button>
             ))}
           </div>
+          {confirmed.sound === null && (
+            <p className="onboarding-current-note" id="onboarding-sound-current" data-testid="onboarding-sound-current">
+              {t("onboarding.soundLook.current", { name: t(`sound.${entered.sound}`) })}
+            </p>
+          )}
         </div>
 
         <div className="onboarding-choice-col">
@@ -279,8 +306,9 @@ export function SoundLookStep({ isActive }: WizardStepProps) {
                   type="button"
                   className={`theme-card onboarding-theme-card${
                     confirmed.theme === id ? " active" : ""
-                  }`}
+                  }${themeIsCurrent(id) ? " current" : ""}`}
                   aria-pressed={confirmed.theme === id}
+                  aria-describedby={themeIsCurrent(id) ? "onboarding-theme-current" : undefined}
                   onMouseEnter={() => previewTheme(id)}
                   onMouseLeave={revertTheme}
                   onFocus={() => onCardFocus(() => previewTheme(id))}
@@ -301,6 +329,12 @@ export function SoundLookStep({ isActive }: WizardStepProps) {
               );
             })}
           </div>
+          {/* Right under the cards it describes, as in the sound column. */}
+          {confirmed.theme === null && (
+            <p className="onboarding-current-note" id="onboarding-theme-current" data-testid="onboarding-theme-current">
+              {t("onboarding.soundLook.current", { name: getThemeById(entered.theme).name })}
+            </p>
+          )}
           {/* What the theme does: the learning side, in it (the wizard keeps its own look). */}
           <ThemePreview
             themeId={hoveredTheme ?? confirmed.theme ?? themeId}

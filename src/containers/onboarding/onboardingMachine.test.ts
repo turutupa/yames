@@ -260,6 +260,26 @@ describe("done", () => {
     expect(s.context.visited).toEqual(["instrument"]);
   });
 
+  it("finding 8: a press on Sound & look survives Back and Next, and a new run drops it", () => {
+    const pressed = run([
+      { type: "START_SETUP" },
+      { type: "START_SETUP" },
+      { type: "SET_CONTEXT", patch: { soundPicked: "drum", themePicked: "ivory" } },
+      { type: "NEXT" },
+      { type: "BACK" },
+    ]);
+    expect(pressed.context.soundPicked).toBe("drum");
+    expect(pressed.context.themePicked).toBe("ivory");
+    const closed = reduce(pressed, { type: "SKIP_ALL" });
+    for (const reopened of [
+      reduce(closed, { type: "START_SETUP" }),
+      reduce(closed, { type: "JUMP", stepId: "instrument" }),
+    ]) {
+      expect(reopened.context.soundPicked).toBeUndefined();
+      expect(reopened.context.themePicked).toBeUndefined();
+    }
+  });
+
   it("ignores navigation events", () => {
     for (const type of ["NEXT", "BACK", "SKIP_STEP", "SKIP_ALL", "CLOSE"] as const) {
       expect(reduce(done, { type })).toBe(done);

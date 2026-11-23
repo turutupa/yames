@@ -22,7 +22,8 @@
       "subtitleTouch": "Tocca una scheda per sentire il clic o provare il tema. Il tema veste Oggi, i Percorsi e il manico.",
       "soundHeading": "Suono del click",
       "themeHeading": "Tema",
-      "moreThemes": "Altri temi nelle Impostazioni"
+      "moreThemes": "Altri temi nelle Impostazioni",
+      "current": "In uso ora: {{name}}. Scegli un'altra scheda per cambiarlo."
     },
     "handsFree": {
       "title": "Le mani restano sullo strumento",
@@ -210,6 +211,7 @@
       "coachTiming": "Disattivato: risposte dalle tue take e dai tuoi percorsi",
       "inputNone": "Non configurato",
       "instrumentNone": "Non ancora scelto",
+      "asNow": "{{name}}, come adesso",
       "alwaysOnTop": "Sempre in primo piano",
       "start": "Vai a Oggi",
       "tour": "Mostrami in giro",

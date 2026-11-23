@@ -22,7 +22,8 @@
       "subtitleTouch": "Toca una tarjeta para oír el clic o probar el tema. El tema viste Hoy, las Rutas y el mástil.",
       "soundHeading": "Sonido del clic",
       "themeHeading": "Tema",
-      "moreThemes": "Más temas en Ajustes"
+      "moreThemes": "Más temas en Ajustes",
+      "current": "En uso ahora: {{name}}. Elige otra tarjeta para cambiarlo."
     },
     "handsFree": {
       "title": "Las manos siguen en el instrumento",
@@ -210,6 +211,7 @@
       "coachTiming": "Desactivado: respuestas a partir de tus tomas y rutas",
       "inputNone": "Sin configurar",
       "instrumentNone": "Aún sin elegir",
+      "asNow": "{{name}}, como está ahora",
       "alwaysOnTop": "Siempre visible",
       "start": "Ir a Hoy",
       "tour": "Enséñame",

@@ -22,7 +22,8 @@
       "subtitleTouch": "Tippe auf eine Karte, um den Klick zu hören oder das Design zu testen. Das Design kleidet Heute, die Pfade und das Griffbrett.",
       "soundHeading": "Klick-Sound",
       "themeHeading": "Design",
-      "moreThemes": "Mehr Designs in den Einstellungen"
+      "moreThemes": "Mehr Designs in den Einstellungen",
+      "current": "Gerade aktiv: {{name}}. Wähle eine andere Karte, um zu wechseln."
     },
     "handsFree": {
       "title": "Die Hände bleiben am Instrument",
@@ -210,6 +211,7 @@
       "coachTiming": "Aus: Antworten aus deinen Takes und Pfaden",
       "inputNone": "Nicht eingerichtet",
       "instrumentNone": "Noch nicht gewählt",
+      "asNow": "{{name}}, wie bisher",
       "alwaysOnTop": "Immer im Vordergrund",
       "start": "Weiter zu Heute",
       "tour": "Zeig mir alles",
