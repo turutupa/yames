@@ -375,7 +375,8 @@
       "barsTitle": "Battuta per battuta",
       "barHeld": "Battuta {{n}}: tenuta",
       "barSlipped": "Battuta {{n}}: scivolata",
-      "barThin": "Battuta {{n}}: troppe poche note per giudicare"
+      "barThin": "Battuta {{n}}: troppe poche note per giudicare",
+      "barMeasured": "{{bar}}, misurata"
     },
     "edge": {
       "kick": "Trova il mio limite",
@@ -920,7 +921,8 @@
         "held_many": "{{count}} battute di fila tenute",
         "held_other": "{{count}} battute di fila tenute",
         "roundEvery": "la melodia ricomincia ogni {{count}} battute",
-        "plain": "come suonato"
+        "plain": "come suonato",
+        "measured": "misurato"
       },
       "ready": {
         "lastValue": "Ultimo take: {{value}}% {{metric}}.",

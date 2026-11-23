@@ -375,7 +375,8 @@
       "barsTitle": "Compasso a compasso",
       "barHeld": "Compasso {{n}}: sustentado",
       "barSlipped": "Compasso {{n}}: escapou",
-      "barThin": "Compasso {{n}}: poucas notas para julgar"
+      "barThin": "Compasso {{n}}: poucas notas para julgar",
+      "barMeasured": "{{bar}}, medido"
     },
     "edge": {
       "kick": "Achar meu limite",
@@ -920,7 +921,8 @@
         "held_many": "{{count}} compassos seguidos sustentados",
         "held_other": "{{count}} compassos seguidos sustentados",
         "roundEvery": "a melodia recomeça a cada {{count}} compassos",
-        "plain": "como tocado"
+        "plain": "como tocado",
+        "measured": "medido"
       },
       "ready": {
         "lastValue": "Última tomada: {{value}}% {{metric}}.",

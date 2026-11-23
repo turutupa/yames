@@ -360,7 +360,8 @@
       "barsTitle": "마디별",
       "barHeld": "{{n}}마디: 유지",
       "barSlipped": "{{n}}마디: 흔들림",
-      "barThin": "{{n}}마디: 판단하기엔 음이 너무 적음"
+      "barThin": "{{n}}마디: 판단하기엔 음이 너무 적음",
+      "barMeasured": "{{bar}}, 측정 구간"
     },
     "edge": {
       "kick": "한계 찾기",
@@ -887,7 +888,8 @@
         "held": "{{count}}마디 연속 유지",
         "held_other": "{{count}}마디 연속 유지",
         "roundEvery": "곡이 {{count}}마디마다 한 바퀴",
-        "plain": "연주한 그대로"
+        "plain": "연주한 그대로",
+        "measured": "측정 구간"
       },
       "ready": {
         "lastValue": "지난 테이크: {{metric}} {{value}}%.",

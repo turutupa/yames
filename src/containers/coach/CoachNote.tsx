@@ -129,13 +129,22 @@ export function FactLine({ facts, render }: { facts: readonly FactItem[]; render
 /**
  * The Take bar by bar, inside the note. One cell a bar played; a round of the
  * tune is a group, set apart from the next; the stretch that counted for a
- * pass is underlined.
+ * pass is underlined; the bars the result's number was measured on are
+ * bracketed above, with a label in words (e2e finding 24).
  */
 export function NoteBars({ strip, label, onAsk }: { strip: NoteStrip; label: string; onAsk?: AskHandler }) {
   const { t } = useTranslation();
   if (strip.cells.length < 2) return null;
   const held = strip.held;
   const inHeld = (n: number) => !!held && n >= held.from && n < held.from + held.count;
+  // The bars the result's number was measured on (e2e finding 24): a bracket
+  // over them, a label in words, and each one says so to a screen reader.
+  const measured = strip.measured;
+  const measuredEdge = (n: number): "start" | "end" | "both" | "" | undefined => {
+    if (!measured || n < measured.from || n > measured.to) return undefined;
+    if (measured.from === measured.to) return "both";
+    return n === measured.from ? "start" : n === measured.to ? "end" : "";
+  };
   const rounds: Array<typeof strip.cells> = [];
   for (const cell of strip.cells) {
     const last = rounds[rounds.length - 1];
@@ -148,8 +157,18 @@ export function NoteBars({ strip, label, onAsk }: { strip: NoteStrip; label: str
         <span>{t("session.result.barsTitle")}</span>
         <span aria-hidden="true"> · </span>
         <span>{label}</span>
+        {measured && (
+          <>
+            <span aria-hidden="true"> · </span>
+            <span className="coach-bars-measured" data-testid="coach-bars-measured">
+              <span className="coach-bars-bracket" aria-hidden="true" />
+              <span aria-hidden="true">{t("session.note.strip.measured")}</span>
+              <span className="sr-only">{t("session.result.judgedBars", { from: measured.from, to: measured.to })}</span>
+            </span>
+          </>
+        )}
       </p>
-      <ol className="coach-bars-row">
+      <ol className="coach-bars-row" data-measured={measured ? "" : undefined}>
         {rounds.map((round) => (
           <li key={round[0].round} className="coach-bars-round" style={{ flexGrow: round.length }}>
             <ol>
@@ -162,14 +181,17 @@ export function NoteBars({ strip, label, onAsk }: { strip: NoteStrip; label: str
                       : "session.result.barThin",
                   { n: c.n },
                 );
+                const edge = measuredEdge(c.n);
+                const named = edge === undefined ? said : t("session.result.barMeasured", { bar: said });
                 return (
                   <li
                     key={c.n}
                     className="coach-bar"
                     data-state={c.state}
                     data-held={inHeld(c.n) ? "" : undefined}
+                    data-measured={edge}
                     data-spot={c.spot ? "" : undefined}
-                    aria-label={onAsk ? undefined : said}
+                    aria-label={onAsk ? undefined : named}
                   >
                     <span aria-hidden="true">
                       {c.state === "missed" && <span className="coach-bar-x">×</span>}
@@ -180,7 +202,7 @@ export function NoteBars({ strip, label, onAsk }: { strip: NoteStrip; label: str
                       <button
                         type="button"
                         className="coach-bar-ask"
-                        aria-label={said}
+                        aria-label={named}
                         onClick={(e) => onAsk({ about: said, from: e.currentTarget })}
                         data-testid={`coach-bar-ask-${c.n}`}
                       />

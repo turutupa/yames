@@ -362,7 +362,8 @@
       "barsTitle": "Bar by bar",
       "barHeld": "Bar {{n}}: held",
       "barSlipped": "Bar {{n}}: slipped",
-      "barThin": "Bar {{n}}: too few notes to judge"
+      "barThin": "Bar {{n}}: too few notes to judge",
+      "barMeasured": "{{bar}}, measured"
     },
     "edge": {
       "kick": "Find my edge",
@@ -889,7 +890,8 @@
         "held": "{{count}} bar in a row held",
         "held_other": "{{count}} bars in a row held",
         "roundEvery": "the tune comes round every {{count}}",
-        "plain": "as played"
+        "plain": "as played",
+        "measured": "measured"
       },
       "ready": {
         "lastValue": "Last Take: {{value}}% {{metric}}.",
