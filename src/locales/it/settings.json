@@ -75,7 +75,7 @@
       "statusLegacyWeights": "Il modello scaricato è di una generazione precedente e non verrà caricato — aggiornalo qui sotto",
       "statusWarmingUp": "Caricamento del modello del coach — finché non è pronto, ogni nota è dell'app",
       "statusOnDiskOff": "Modello del coach sul computer, non caricato",
-      "statusWaitingToLoad": "Modello del coach sul computer — si carica in background quando l'app è inattiva, mai durante una Take",
+      "statusWaitingToLoad": "Modello del coach sul computer — si carica in background quando l'app è inattiva, mai durante un Take",
       "statusLoadFailed": "Non è stato possibile caricare il modello del coach. Sceglilo di nuovo per riprovare",
       "statusActive": "Modello del coach attivo — {{model}} su {{backend}}",
       "statusRouterActive": "Aiuto per Chiedi caricato — {{model}} su {{backend}}",
@@ -151,16 +151,16 @@
         "notebook": "Taccuino",
         "tools": "Negli strumenti"
       },
-      "answersRuleMade": "Il coach risponde dalle tue take e dai tuoi percorsi.",
+      "answersRuleMade": "Il coach risponde dai tuoi take e dai tuoi percorsi.",
       "answersLangs": "Con parole proprie in: {{langs}}.",
-      "answersAdvice": "Il coach risponde dalle tue take e dai tuoi percorsi. Con Studio pronto, può anche dare consigli generali in inglese, indicati come tali.",
+      "answersAdvice": "Il coach risponde dai tuoi take e dai tuoi percorsi. Con Studio pronto, può anche dare consigli generali in inglese, indicati come tali.",
       "notebook": {
         "leftOutTitle": "Righe che hai escluso",
         "empty": "Nessuna riga esclusa.",
         "leftOutOn": "Esclusa il {{date}}",
         "bringBack": "Reinserisci",
         "broughtBack": "Di nuovo nel tuo Taccuino.",
-        "lineGone": "Una riga che le tue take recenti non mostrano più",
+        "lineGone": "Una riga che i tuoi take recenti non mostrano più",
         "comesBack": "Una riga che escludi torna da sola dopo trenta giorni. Non viene cancellato nulla.",
         "unreadableEntries": "Alcune righe sono state escluse in un modo che questa versione non sa leggere. Restano escluse, così come sono salvate."
       }
@@ -209,7 +209,7 @@
       "midi": "MIDI",
       "refreshMidi": "Aggiorna dispositivi MIDI",
       "noMidi": "Nessun dispositivo MIDI rilevato",
-      "audioInputHint": "Ciò che Yames ascolta. Le take vengono valutate da qui.",
+      "audioInputHint": "Ciò che Yames ascolta. I take vengono valutati da qui.",
       "audioOutputHint": "Dove suonano il clic e la band",
       "midiHint": "Una pedaliera o un controller, per avere le mani libere"
     },
@@ -272,7 +272,7 @@
         "jam-next-section": "Sezione successiva",
         "jam-prev-section": "Sezione precedente",
         "jam-loop-section": "Ripeti questa sezione",
-        "jam-take": "Registra la take",
+        "jam-take": "Registra il take",
         "tab-5": "Brani",
         "songs-loop-start": "La ripetizione inizia qui",
         "songs-loop-end": "La ripetizione finisce qui",
@@ -280,7 +280,7 @@
         "songs-loop-clear": "Di nuovo tutto il brano",
         "songs-loop-earlier": "La parte una battuta prima",
         "songs-loop-later": "La parte una battuta dopo",
-        "songs-take": "Registra la take",
+        "songs-take": "Registra il take",
         "songs-camera": "Registra l'immagine",
         "jam-camera": "Registra l'immagine",
         "tab-today": "Oggi",
@@ -295,10 +295,10 @@
         "tab-tools": "Strumenti",
         "session-view": "Cambia vista",
         "session-pause": "Pausa / riprendi",
-        "session-restart": "Ricomincia la take",
+        "session-restart": "Ricomincia il take",
         "session-prev": "Torna al blocco precedente",
         "session-watch": "Guarda l'ordine",
-        "ask-explain-last": "Spiega l'ultima take",
+        "ask-explain-last": "Spiega l'ultimo take",
         "ask-what-next": "Cosa c'è dopo",
         "accept-suggestion": "Accetta il suggerimento"
       },
@@ -347,12 +347,12 @@
         "songs-camera": "Riprendi alla prossima riproduzione, oppure spegni la videocamera",
         "jam-camera": "Riprendi alla prossima riproduzione, oppure spegni la videocamera",
         "tab-today": "Vai a Oggi",
-        "session-go": "In una sessione: avvia la take, fermala o fai quello che dice il pulsante grande",
-        "session-slower": "Tra una take e l'altra: un gradino più lento",
-        "session-faster": "Tra una take e l'altra: un gradino più veloce",
-        "session-next": "Tra una take e l'altra: passa alla prossima cosa della sessione",
+        "session-go": "In una sessione: avvia il take, fermalo o fai quello che dice il pulsante grande",
+        "session-slower": "Tra un take e l'altro: un gradino più lento",
+        "session-faster": "Tra un take e l'altro: un gradino più veloce",
+        "session-next": "Tra un take e l'altro: passa alla prossima cosa della sessione",
         "session-pedal": "Per un solo pedale. Tocco: la prossima azione (mette in pausa un riscaldamento in corso). Doppio tocco: più lento. Tieni premuto: di nuovo",
-        "session-exit": "In una sessione: uscire, come fa Esci. Una take in corso si ferma prima.",
+        "session-exit": "In una sessione: uscire, come fa Esci. Un take in corso si ferma prima.",
         "tab-paths": "Vai a Percorsi",
         "tab-progress": "Vai a Progressi",
         "tab-tools": "Vai a Strumenti",
@@ -360,8 +360,8 @@
         "session-pause": "In un riscaldamento o in un blocco a tempo: mettilo in pausa, o continua",
         "session-restart": "In un riscaldamento o in un blocco a tempo: dall'inizio. Dopo una presa: la stessa presa di nuovo",
         "session-prev": "In una sessione: torna al blocco prima di questo",
-        "session-watch": "Prima di una take, sul manico: accende le note in ordine al tempo, o ferma. Senza suono, senza voto",
-        "ask-explain-last": "In una sessione: il coach dice in una riga cosa ha trovato nella tua ultima take",
+        "session-watch": "Prima di un take, sul manico: accende le note in ordine al tempo, o ferma. Senza suono, senza voto",
+        "ask-explain-last": "In una sessione: il coach dice in una riga cosa ha trovato nel tuo ultimo take",
         "ask-what-next": "In una sessione: il coach dice cosa farà il pulsante grande, e perché",
         "accept-suggestion": "In una sessione: premi il suggerimento del coach sullo schermo, quando ce n'è uno solo"
       },
@@ -498,12 +498,12 @@
         "off": "Suona e basta",
         "offHint": "Il clic e l'immagine. Niente ascolta, niente viene valutato.",
         "ask": "Chiedimelo",
-        "askHint": "Ogni sessione chiede prima della prima take, finché non scegli."
+        "askHint": "Ogni sessione chiede prima del primo take, finché non scegli."
       }
     },
     "keepTakes": {
-      "title": "Conserva le mie ultime take per la diagnosi",
-      "hint": "Se una take viene valutata male, il suo audio e ciò che Yames si aspettava possono essere riprodotti per capire il perché. Conserva la registrazione grezza del microfono delle tue ultime 20 take su questo dispositivo (fino a circa 460 MB); non viene inviato nulla. Disattivato per impostazione predefinita.",
+      "title": "Conserva i miei ultimi take per la diagnosi",
+      "hint": "Se un take viene valutato male, il suo audio e ciò che Yames si aspettava possono essere riprodotti per capire il perché. Conserva la registrazione grezza del microfono dei tuoi ultimi 20 take su questo dispositivo (fino a circa 460 MB); non viene inviato nulla. Disattivato per impostazione predefinita.",
       "folder": "Cartella: {{folder}}"
     },
     "recordingSession": {

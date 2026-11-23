@@ -163,7 +163,7 @@
         "backEasedNoClean": "{{days}} giorni di pausa, quindi si riparte piano.",
         "warmUp": "Sciogliti con il click. Niente voti.",
         "warmUpClean": "Tranquillo, sotto il tuo tempo pulito di {{clean}}. Niente voti.",
-        "edge": "Ogni take pulita lo alza un po'. Vediamo dove arrivi.",
+        "edge": "Ogni take pulito lo alza un po'. Vediamo dove arrivi.",
         "edgeFirst": "Cerchiamo il tuo tempo massimo: sale finché resti pulito.",
         "reviewDue": "Superato {{days}} giorni fa. Due take per tenerlo fresco.",
         "reviewDueNoClean": "Superato {{days}} giorni fa. Due take per tenerlo fresco.",
@@ -172,8 +172,8 @@
         "finisher": "Suonalo con la band, a un tempo che hai già in mano.",
         "finisherJam": "{{jam}}, la jam con cui hai scelto di finire oggi.",
         "placement": "Una breve salita per capire da dove parti. Superala e salti uno step.",
-        "testOut": "Una take a tempo pieno. Superala e lo step è fatto.",
-        "benchmark": "Verifica del giorno {{day}}: sempre la stessa take, per sentire il cambiamento.",
+        "testOut": "Un take a tempo pieno. Superalo e lo step è fatto.",
+        "benchmark": "Verifica del giorno {{day}}: sempre lo stesso take, per sentire il cambiamento.",
         "yourTurn": "Questo non posso ancora valutarlo, quindi giudichi tu.",
         "jam": "Chiudiamo con un po' di musica."
       },
@@ -245,7 +245,7 @@
         "heard": "Perché ho sentito il {{value}}% delle note a {{bpm}} BPM. L'asticella è al {{bar}}%.",
         "extras": "Per le note in più a {{bpm}} BPM. L'asticella è {{bar}} al massimo su quattro battute.",
         "accents": "Perché a {{bpm}} BPM gli accenti sono usciti, in media, il {{value}}% più forti delle altre note. L'asticella è al {{bar}}%.",
-        "plain": "Perché l'ultima take a {{bpm}} BPM non ha superato l'asticella.",
+        "plain": "Perché l'ultimo take a {{bpm}} BPM non ha superato l'asticella.",
         "notes": "Perché il {{value}}% delle note di cui ho riconosciuto l'altezza erano quelle scritte a {{bpm}} BPM. L'asticella è al {{bar}}%."
       },
       "easing": {
@@ -253,7 +253,7 @@
         "heard": "Ho sentito il {{value}}% delle note a {{bpm}} BPM e l'asticella è al {{bar}}%, quindi ora si va a {{next}} BPM.",
         "extras": "C'erano note in più a {{bpm}} BPM, quindi ora si va a {{next}} BPM.",
         "accents": "A {{bpm}} BPM gli accenti sono usciti, in media, il {{value}}% più forti delle altre note e l'asticella è al {{bar}}%, quindi ora si va a {{next}} BPM.",
-        "plain": "Le ultime take a {{bpm}} BPM non hanno superato l'asticella, quindi ora si va a {{next}} BPM.",
+        "plain": "Gli ultimi take a {{bpm}} BPM non hanno superato l'asticella, quindi ora si va a {{next}} BPM.",
         "notes": "Il {{value}}% delle note riconosciute erano quelle scritte a {{bpm}} BPM e l'asticella è al {{bar}}%, quindi ora si va a {{next}} BPM."
       },
       "climb": "Perché hai superato l'asticella a {{bpm}} BPM. Prossimo gradino: {{next}}.",
@@ -292,8 +292,8 @@
       "skippedTodayNever": "{{path}} riposa oggi: non ancora suonato.",
       "finisher": "Per finire: {{exercise}} con la band a {{bpm}} BPM, un tempo già superato. Senza voto.",
       "finisherJam": "Per finire: {{jam}}, la jam che hai scelto come finale di oggi. Senza voto.",
-      "placement": "Nuovo qui? Una breve salita da {{bpm}} BPM fino a {{pass}} e oltre, una take ciascuno, fermandosi al primo errore. Supera a {{pass}} e passi al passo successivo.",
-      "testOut": "Supera «{{step}}»: una take al tempo di superamento, {{bpm}} BPM.",
+      "placement": "Nuovo qui? Una breve salita da {{bpm}} BPM fino a {{pass}} e oltre, un take ciascuno, fermandosi al primo errore. Supera a {{pass}} e passi al passo successivo.",
+      "testOut": "Supera «{{step}}»: un take al tempo di superamento, {{bpm}} BPM.",
       "benchmark": "Riferimento, giorno {{day}}: lo stesso esercizio a {{bpm}} BPM ogni volta, per confrontare.",
       "yourTurn": "Tocca a te: {{exercise}}. Non ancora controllato, quindi giudichi tu.",
       "newFromSibling": "Nuovo. Parte da {{bpm}} BPM, circa l’80% del tuo tempo pulito di {{clean}} BPM su {{sibling}}.",
@@ -313,8 +313,8 @@
       "timeUp": "Tempo scaduto",
       "pathStep": "{{path}}, tappa {{step}}",
       "bpm": "BPM",
-      "playTake": "Avvia la take, {{bpm}} BPM",
-      "endTake": "Chiudi la take",
+      "playTake": "Avvia il take, {{bpm}} BPM",
+      "endTake": "Chiudi il take",
       "goAgain": "Ancora, {{bpm}} BPM",
       "next": "Prossimo: {{title}}",
       "finish": "Termina la sessione",
@@ -379,12 +379,12 @@
     },
     "edge": {
       "kick": "Trova il mio limite",
-      "how": "Sale di un gradino dopo ogni take che supera l'asticella, e resta fermo quando una non la supera. Due errori allo stesso tempo e finisce.",
+      "how": "Sale di un gradino dopo ogni take che supera l'asticella, e resta fermo quando uno non la supera. Due errori allo stesso tempo e finisce.",
       "climb": "La salita finora",
       "reached": "Il tuo limite finora: {{bpm}} BPM",
       "done": "Il tuo limite oggi: {{bpm}} BPM",
       "slipped": "L'asticella non è stata superata a {{bpm}} BPM.",
-      "none": "Stavolta nessuna take ha superato l'asticella, quindi il tuo tempo pulito resta com'era.",
+      "none": "Stavolta nessun take ha superato l'asticella, quindi il tuo tempo pulito resta com'era.",
       "offerTitle": "Trova il mio limite da qui",
       "offerBody": "Sale da {{bpm}} BPM finché superi l'asticella, e salva il tuo tempo pulito. Aggiunge {{minutes}} minuti.",
       "start": "Trova il mio limite",
@@ -399,7 +399,7 @@
       "passedExtras_other": "Regolare per {{bars}} battute di fila, con {{count}} note in più lungo la strada.",
       "heardNothing": "Non ho sentito niente.",
       "heardLittle": "Ho sentito {{heard}} note su {{expected}}.",
-      "tooShort": "Erano {{bars}} battute, troppo poche per giudicare. Serve la take intera.",
+      "tooShort": "Erano {{bars}} battute, troppo poche per giudicare. Serve il take intero.",
       "ungraded": "Questo non ha voto. Il giudice sei tu.",
       "below": {
         "even": "{{value}}% di regolarità con un'asticella del {{bar}}%. C'erano tutte le note; è lo spazio tra loro. Stesse note, stesso tempo.",
@@ -416,10 +416,10 @@
       "passedTimingSome": "{{heard}} note su {{expected}} a tempo, {{bars}} battute di fila. Stavolta non ho potuto controllare le altezze."
     },
     "noCatch": {
-      "kick": "Nessun voto per questa take",
+      "kick": "Nessun voto per questo take",
       "title": "Non ho colto abbastanza. Suonalo di nuovo.",
       "heardOf": "note sentite su {{expected}}",
-      "noGuess": "Non tiro a indovinare, quindi questa take non conta contro di te.",
+      "noGuess": "Non tiro a indovinare, quindi questo take non conta contro di te.",
       "hintNothing": "Non mi è arrivato nessun segnale: controlla l'ingresso nelle Impostazioni.",
       "hintQuiet": "Il segnale potrebbe essere debole: avvicinati al microfono o alza l'ingresso.",
       "hintExtras": "Ho sentito più note di quelle scritte. Forse un altro suono arriva all'ingresso.",
@@ -469,10 +469,10 @@
       "none": "Oggi niente di valutato.",
       "moved": "Cosa è cambiato",
       "beforeSession": "Prima di questa sessione",
-      "takesAt": "{{count}} take, l'ultima a {{bpm}} BPM",
-      "takesAt_many": "{{count}} take, l'ultima a {{bpm}} BPM",
-      "takesAt_other": "{{count}} take, l'ultima a {{bpm}} BPM",
-      "noTakes": "Nessuna take in questa sessione.",
+      "takesAt": "{{count}} take, l'ultimo a {{bpm}} BPM",
+      "takesAt_many": "{{count}} take, l'ultimo a {{bpm}} BPM",
+      "takesAt_other": "{{count}} take, l'ultimo a {{bpm}} BPM",
+      "noTakes": "Nessun take in questa sessione.",
       "notGraded": "Il riscaldamento e la jam non avevano voto.",
       "nextSession": "Prossima sessione, {{minutes}} min",
       "headClean": "{{title}}: tempo pulito salito a {{bpm}} BPM.",
@@ -570,8 +570,8 @@
       "subscribeCap": "In questo test puoi seguire fino a {{cap}} percorsi. Annulla prima un'iscrizione; la sua cronologia resta.",
       "unsubscribedNote": "Non è nel piano di oggi. La tua cronologia resta; iscriviti di nuovo quando vuoi.",
       "testOut": "Fai la verifica",
-      "testOutHow": "Una take al tempo di superamento per ogni esercizio non ancora superato. Superane {{need}} su {{count}} e il passo è fatto.",
-      "testOutRetests": "Hai superato tutti gli esercizi qui, quindi questo li riverifica tutti: una take ciascuno al tempo di superamento.",
+      "testOutHow": "Un take al tempo di superamento per ogni esercizio non ancora superato. Superane {{need}} su {{count}} e il passo è fatto.",
+      "testOutRetests": "Hai superato tutti gli esercizi qui, quindi questo li riverifica tutti: un take ciascuno al tempo di superamento.",
       "levelName": {
         "beginner": "Principiante",
         "intermediate": "Intermedio",
@@ -634,7 +634,7 @@
       "toolRunsDeleteFailed": "Non è stato possibile eliminarlo, quindi non è stato rimosso nulla. Riprova tra un momento.",
       "intro": "Tutto qui è stato misurato da come suoni: note sentite, regolarità del tempo, tempo pulito.",
       "cleanMeans": "Il tempo più veloce a cui hai superato l'asticella, per otto battute di fila qualsiasi.",
-      "sparkLabel": "Regolarità nelle varie take, {{title}}",
+      "sparkLabel": "Regolarità nei vari take, {{title}}",
       "statMinutes": "Minuti nei take",
       "statSessions": "Sessioni",
       "statTakes": "Take",
@@ -691,7 +691,7 @@
       "watchSoundTitle": "Ascolta un passaggio a questo tempo dopo una battuta di conteggio, con le note illuminate mentre suonano. Nessun voto.",
       "sound": "Suono",
       "soundTitle": "Guarda suona le note ad alta voce. Spento: le illumina soltanto.",
-      "demoPlaying": "Te lo suono io. Avvia la take quando sei pronto.",
+      "demoPlaying": "Te lo suono io. Avvia il take quando sei pronto.",
       "legendPlayed": "appena suonata",
       "beats": "I movimenti della battuta",
       "beatLabel": "battito",
@@ -727,7 +727,7 @@
     "inputChanged": "L'ingresso è cambiato. Ora ascolto da {{device}}.",
     "export": {
       "button": "Esporta i miei dati di pratica",
-      "note": "Un file JSON con le tue take, i tempi puliti e i motivi del pianificatore. Allegalo a un feedback se vuoi; non viene inviato nulla.",
+      "note": "Un file JSON con i tuoi take, i tempi puliti e i motivi del pianificatore. Allegalo a un feedback se vuoi; non viene inviato nulla.",
       "done": "Salvato in {{path}}.",
       "failed": "Impossibile salvare il file."
     },
@@ -764,10 +764,10 @@
     },
     "leave": {
       "title": "Uscire da questa sessione?",
-      "body": "Le tue take finora sono salvate.",
+      "body": "I tuoi take finora sono salvati.",
       "stay": "Continua",
       "leave": "Esci",
-      "bodyNothingSaved": "Ancora nessuna take: si ferma solo quello che sta suonando."
+      "bodyNothingSaved": "Ancora nessun take: si ferma solo quello che sta suonando."
     },
     "placement": {
       "result": "Parti dal passo {{n}}: {{step}}"
@@ -810,16 +810,16 @@
     "ungraded": {
       "ready": "Non valutato: l'ingresso è spento, in questa sessione non ascolto.",
       "result": "Non valutato: l'ingresso era spento",
-      "resultOff": "Suonata, senza valutazione",
+      "resultOff": "Suonato, senza valutazione",
       "body": "Conta come pratica, per i tuoi minuti e i tuoi take. Il tempo pulito e gli step avanzano solo con take valutati.",
       "recap": "non valutato",
       "bodyOff": "Conta per i tuoi minuti e i tuoi take."
     },
     "ask": {
-      "graded": "Avvia la take, {{bpm}} BPM · valutata",
+      "graded": "Avvia il take, {{bpm}} BPM · valutato",
       "justPlay": "Suona e basta",
       "remember": "Ricorda la mia scelta",
-      "line": "Valutata, ascolto dal tuo microfono o ingresso. Oppure suona e basta: il clic e l'immagine, niente voto."
+      "line": "Valutato, ascolto dal tuo microfono o ingresso. Oppure suona e basta: il clic e l'immagine, niente voto."
     },
     "grademe": {
       "fix": "Valutami",
@@ -859,8 +859,8 @@
           "loop": "Il pattern ti ha fatto inciampare in {{count}} giri su {{of}}.",
           "all": "Tutta la melodia ti ha fatto inciampare in {{count}} giri su {{of}}."
         },
-        "lastTake": "Nell'ultima take erano {{count}}.",
-        "lastTakeHeld": "Nell'ultima take ha tenuto."
+        "lastTake": "Nell'ultimo take erano {{count}}.",
+        "lastTakeHeld": "Nell'ultimo take ha tenuto."
       },
       "direction": {
         "early": "Le note lì sono arrivate in anticipo.",
@@ -872,14 +872,14 @@
       },
       "history": {
         "newClean": "Nuovo tempo pulito: {{bpm}} BPM.",
-        "tooEasy": "Superato con margine alla prima take, per due sessioni di fila.",
-        "goingDown": "Tre take di fila a {{bpm}} sono andate peggio.",
-        "stuck": "Tre take a {{bpm}}, tutte entro due punti.",
+        "tooEasy": "Superato con margine al primo take, per due sessioni di fila.",
+        "goingDown": "Tre take di fila a {{bpm}} sono andati peggio.",
+        "stuck": "Tre take a {{bpm}}, tutti entro due punti.",
         "closer": "Dal {{from}}% al {{to}}% a questo tempo."
       },
       "repeat": {
         "leaveIt": "Tre volte nello stesso punto. Lascialo per oggi; di solito domani va meglio.",
-        "onceMore": "Ancora una volta a {{bpm}} prima di {{up}}, perché quella battuta è scivolata nell'ultima take."
+        "onceMore": "Ancora una volta a {{bpm}} prima di {{up}}, perché quella battuta è scivolata nell'ultimo take."
       },
       "fact": {
         "heard": "{{heard}} note su {{expected}} sentite",
@@ -976,18 +976,18 @@
       }
     },
     "eyes": {
-      "offer": "Questa è per i tuoi occhi",
+      "offer": "Questo è per i tuoi occhi",
       "watch": "Stavolta guarda il plettro.",
-      "result": "Quella era per i tuoi occhi",
-      "body": "Non valutata e non ascoltata. Hai visto cosa faceva il plettro.",
+      "result": "Quello era per i tuoi occhi",
+      "body": "Non valutato e non ascoltato. Hai visto cosa faceva il plettro.",
       "question": "Qualche colpo è partito in risalita?",
       "yes": "Sì",
       "no": "No"
     },
     "keys": {
-      "noTakeYet": "Ancora nessuna take, quindi non ho niente su cui basarmi.",
-      "ungradedLast": "La tua ultima take non è stata valutata, quindi non ci ho misurato niente.",
-      "lastBelow": "Ultima take: sotto l'asticella a {{bpm}} BPM.",
+      "noTakeYet": "Ancora nessun take, quindi non ho niente su cui basarmi.",
+      "ungradedLast": "Il tuo ultimo take non è stato valutato, quindi non ci ho misurato niente.",
+      "lastBelow": "Ultimo take: sotto l'asticella a {{bpm}} BPM.",
       "whatNext": "{{action}}. {{why}}",
       "whatNextAlone": "{{action}}."
     }

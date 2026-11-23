@@ -66,7 +66,11 @@ describe("the help set", () => {
     // c3cc: Ask's prose ships off, so the help line promises no reply in the model's words.
     expect(w("screen.modelSelector")).not.toMatch(/general advice|gets a reply/);
     expect(w("screen.modelSelector")).toMatch(/Ask still answers from the app's own rules/);
-    expect(w("screen.progress")).toMatch(/in the tools and in Sessions/);
+    // strfix: since tr22 a Session saves no Tool run; Tool runs holds only the tools' Listen.
+    expect(w("screen.progress")).toMatch(/in the tools with Listen on/);
+    expect(w("screen.progress")).not.toMatch(/in Sessions/);
+    expect(w("word.toolRuns")).toMatch(/in the tools with Listen on/);
+    expect(w("word.toolRuns")).not.toMatch(/in Sessions/);
     expect(w("screen.progress")).toMatch(/milestone/);
     expect(w("word.passMark")).toMatch(/every one it could measure/);
     expect(w("word.benchmark")).toMatch(/counted from the day you subscribe/);
