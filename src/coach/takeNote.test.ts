@@ -308,7 +308,9 @@ describe("takeNote: one fixture Take per finding kind", () => {
   it("Extras: the deciding check is the extras, then where", () => {
     const n = note({ failOn: "extraNotes", extras: 5, slipped: [1, 5], findings: [finding("extras", [1, 1], { extras: 5 })] });
     expect(n.deciding?.metric).toBe("extraNotes");
-    expect(n.lead.key).toBe("session.coach.below.extras");
+    // Judged on bars 1 to 4 of ten: the lead names them and counts theirs (e2e finding 28).
+    expect(n.lead.key).toBe("session.coach.below.extrasBars");
+    expect(n.lead.values).toMatchObject({ from: 1, to: 4 });
     expect(n.place?.patternBars).toEqual([2]);
     // Five extras over the Take's ten bars is two in four, within the mark, while
     // the judged bars 1 to 4 failed it: the whole Take's line says so and carries
