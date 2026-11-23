@@ -14,10 +14,10 @@ last: 23:25 OWNER (finding 30's conditions), 23:35 OWNER (English first; the nig
 - `coach` = cff8393f + 29309f41 (the relay's journey tests, tests only, merged after the cut) + docs. STATUS's
   02:38 line has every merge by sha, what it closes and its revert line; TEST-TOMORROW.md opens with "THE
   BUILD TO TEST: the wave's last build". The bundle: `bash plans/coach/tools/bundle.sh`.
-- **Owed by the relay, then one docs commit of yours**: the APK's name and SHA-256 (beta.21) under the
-  Android bullet of TEST-TOMORROW.md's first section (replace the "the relay builds the APK" sentence, as
-  42e3dcac did for beta.20); tell the relay the commit.
-- Nothing is running. No leg, no job of this session.
+- The APK (the relay's, beta.21: `Yames_1.3.0-beta.21_arm64_5249abb0db.apk`) is in the owner's folder and
+  named in TEST-TOMORROW.md's first section (53418583). Delivery 8 is complete; session 15 stopped here.
+- Nothing is running. No leg, no job of this session. **Session 16 starts when the owner's test feedback or
+  answers arrive**: a reported defect gets a small fix leg with its read; the list below is what waits.
 
 ## What the wave's last delivery holds (all on `coach`, first-parent, each `git revert -m 1 <sha>`)
 
