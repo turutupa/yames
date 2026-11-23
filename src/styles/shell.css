@@ -2715,6 +2715,14 @@ body[data-sheet-maximized] .rail {
     min-width: 112px;
     padding: 0 18px;
   }
+
+  /* Songs' bar carries one control more, Back to the start beside Play, and
+   * with Listen on it (finding 21) the row was 12px wider than a 620 window
+   * (14 with Listen's lamp lit). The gaps between the controls give it back;
+   * no control and no word goes. */
+  .transport:has(.transport-listen):has(.transport-rewind) {
+    gap: 8px;
+  }
 }
 
 .transport .transport-listen span.transport-switch-track {

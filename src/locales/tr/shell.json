@@ -76,6 +76,7 @@
     "inputOff": "Giriş kapalı",
     "listen": "Dinle",
     "listenHint": "Koçun burada çalışını dinlemesi için aç. Sen kapatana ya da araçlardan çıkana kadar ses girişini kullanır.",
+    "listenHintSongs": "Koçun burada çalışını dinlemesi için aç. Sen kapatana ya da Şarkılar'dan çıkana kadar ses girişini kullanır.",
     "countIn": "Giriş sayımı",
     "backToStart": "Başa dön",
     "setUpInput": "Girişi ayarla"
