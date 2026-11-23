@@ -12,7 +12,12 @@ All four causes are the TEST's; nothing under `src/` changed.
 | 3007 `coach-songs1-seek-diag` | d95c98c0 checks + diagnostics | keeps your place, lands x3; `--repeat-each 100` | 6 failed / 394 passed (keeps your place 6 of 100), every failure with a resize render between the read and the click |
 | 3044 `coach-songs1-seek-after` | the fix | as 2999 | 700 passed (23.5m): keeps your place 0 of 100, lands 0 of 300, never walks back 0 of 300 |
 | 3045 `coach-songs1-tsc` | the fix | `tsc --noEmit` | green |
-| 3066 `coach-songs1-songs-all` | the fix | every `tests/layout/songs-*.spec.ts`, once | pending |
+| 3066 `coach-songs1-songs-all` | f3026155 (reviewed head) | every `tests/layout/songs-*.spec.ts`, once | 176 passed |
+| 3069 `coach-songs1-seek-final` | after the read's LOWs | the whole of `songs-seek.spec.ts`, `--repeat-each 34` | 442 passed |
+
+The read (`/tmp/coach-orch/s13/songs1-review.md`): MERGE, four LOWs. Done: 1 (the playing and the
+stopped scenes open through `openSongs` too), 2 (a named timeout), 4 (the diagnostic log capped).
+Left: 3 (the review test no longer bounds the size of the entrance itself; a design choice).
 
 ## Scenes
 
