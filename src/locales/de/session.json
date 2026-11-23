@@ -453,7 +453,7 @@
       "none": "Heute wurde nichts bewertet.",
       "moved": "Was sich getan hat",
       "beforeSession": "Vor dieser Session",
-      "judgedBars": "{{value}}: der letzte Take, gemessen in Takt {{from}} bis {{to}}",
+      "judgedBars": "{{value}}: gemessen in Takt {{from}} bis {{to}}",
       "takesAt": "{{count}} Take, zuletzt bei {{bpm}} BPM",
       "takesAt_other": "{{count}} Takes, zuletzt bei {{bpm}} BPM",
       "noTakes": "Keine Takes in dieser Session.",

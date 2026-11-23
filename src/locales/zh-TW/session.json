@@ -451,7 +451,7 @@
       "none": "今天沒有評分的內容。",
       "moved": "有什麼變化",
       "beforeSession": "本次練習之前",
-      "judgedBars": "{{value}}：最後一遍，依第 {{from}} 到 {{to}} 小節測得",
+      "judgedBars": "{{value}}：依第 {{from}} 到 {{to}} 小節測得",
       "takesAt": "{{count}} 遍，最後一遍 {{bpm}} BPM",
       "takesAt_other": "{{count}} 遍，最後一遍 {{bpm}} BPM",
       "noTakes": "這節課沒有彈任何一遍。",

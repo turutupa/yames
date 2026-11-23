@@ -469,7 +469,7 @@
       "none": "Oggi niente di valutato.",
       "moved": "Cosa è cambiato",
       "beforeSession": "Prima di questa sessione",
-      "judgedBars": "{{value}}: l'ultimo take, misurato sulle battute da {{from}} a {{to}}",
+      "judgedBars": "{{value}}: misurato sulle battute da {{from}} a {{to}}",
       "takesAt": "{{count}} take, l'ultimo a {{bpm}} BPM",
       "takesAt_many": "{{count}} take, l'ultimo a {{bpm}} BPM",
       "takesAt_other": "{{count}} take, l'ultimo a {{bpm}} BPM",

@@ -453,7 +453,7 @@
       "none": "Vandaag niets beoordeeld.",
       "moved": "Wat er veranderd is",
       "beforeSession": "Vóór deze sessie",
-      "judgedBars": "{{value}}: de laatste take, gemeten op maat {{from}} tot {{to}}",
+      "judgedBars": "{{value}}: gemeten op maat {{from}} tot {{to}}",
       "takesAt": "{{count}} take, laatste op {{bpm}} BPM",
       "takesAt_other": "{{count}} takes, laatste op {{bpm}} BPM",
       "noTakes": "Geen takes in deze sessie.",

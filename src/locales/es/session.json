@@ -469,7 +469,7 @@
       "none": "Hoy no se ha puntuado nada.",
       "moved": "Qué ha cambiado",
       "beforeSession": "Antes de esta sesión",
-      "judgedBars": "{{value}}: la última toma, medida en los compases {{from}} a {{to}}",
+      "judgedBars": "{{value}}: medido en los compases {{from}} a {{to}}",
       "takesAt": "{{count}} toma, la última a {{bpm}} BPM",
       "takesAt_many": "{{count}} tomas, la última a {{bpm}} BPM",
       "takesAt_other": "{{count}} tomas, la última a {{bpm}} BPM",

@@ -451,7 +451,7 @@
       "none": "오늘은 채점한 것이 없습니다.",
       "moved": "달라진 점",
       "beforeSession": "이번 세션 이전",
-      "judgedBars": "{{value}}: 마지막 테이크, {{from}}~{{to}}번째 마디에서 측정",
+      "judgedBars": "{{value}}: {{from}}~{{to}}번째 마디에서 측정",
       "takesAt": "테이크 {{count}}개, 마지막은 {{bpm}} BPM",
       "takesAt_other": "테이크 {{count}}개, 마지막은 {{bpm}} BPM",
       "noTakes": "이번 세션에는 테이크가 없습니다.",

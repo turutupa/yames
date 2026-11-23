@@ -469,7 +469,7 @@
       "none": "Rien de noté aujourd'hui.",
       "moved": "Ce qui a bougé",
       "beforeSession": "Avant cette séance",
-      "judgedBars": "{{value}} : la dernière prise, relevée sur les mesures {{from}} à {{to}}",
+      "judgedBars": "{{value}} : relevé sur les mesures {{from}} à {{to}}",
       "takesAt": "{{count}} prise, la dernière à {{bpm}} BPM",
       "takesAt_many": "{{count}} prises, la dernière à {{bpm}} BPM",
       "takesAt_other": "{{count}} prises, la dernière à {{bpm}} BPM",
