@@ -53,7 +53,8 @@ Also (from the adversarial wordings): `ONE_INSTRUMENT_OF_MINE`, one particular i
 | a body part then a how-to ("flying fingers, how do i keep them close") | 1 | wrong: now bare |
 | a technique and a bare ask ("ghost notes on bass how"; en-13's "hammer ons and pull offs how") | 1 (+1) | wrong: now bare |
 | where to start, learning a technique (en-13 / en-14 only) | (+2) | wrong: now bare |
-| a bass line's articulation ("how long should bass notes be", "should bass notes be staccato") | 3 | wrong: now bare |
+| a bass line's articulation ("how long should bass notes be", "should bass notes be staccato") | 3 | left: the re-read of adv13 (finding 1) pinned them as state frames |
+| thumb and fingers will not work together; hand tired then how much pressure; slap technique for bass | 3 | wrong: now bare |
 | landing a slide ("how do i slide and stop on the exact note") | 1 | wrong: now bare |
 | statement + how-to ("hand gets tired fretting, how much pressure do i need") and other fragments | ~8 | left: kept |
 
@@ -71,8 +72,10 @@ instrument or note as a subject, and NO sound term at all (outside the technique
 8. (open) "should my <body> ...", "where does my <body> go ...", "do i (need to) press / squeeze / hold ...", a body part
    then a how-to: the tail after the frame at most twelve words, and no clause opener in it (a subject pronoun,
    "mine", "there", a conjunction);
-9. how long should (my) bass notes be / last; should bass notes / lines be staccato / short / long / legato, anchored;
-10. FIX_VERB: "stop on / at the (exact / right / target / next) note / fret / chord / beat" is landing, not stopping.
+9. thumb and fingers / left and right hand(s) will not / do not / never work together, anchored;
+10. my hand / fingers get(s) tired (fretting) how much pressure / how hard do i need / use / press, anchored;
+    and "<technique> technique / basics / tips for bass (thumb and finger)", anchored;
+11. FIX_VERB: "stop on / at the (exact / right / target / next) note / fret / chord / beat" is landing, not stopping.
 
 ## 4. Numbers
 
@@ -85,11 +88,29 @@ instrument or note as a subject, and NO sound term at all (outside the technique
 | the 55 rewordings: triage / caveat / nothing / bare | 26 / 23 / 6 / 0 | 26 / 23 / 6 / 0 |
 | the 33 fault paraphrases | 30 / 0 / 3 / 0 | 30 / 0 / 3 / 0 |
 | en-13 / en-14 pins [right-first, triage, caveat, nothing] | [35,30,16,6] / [34,34,12,4] | unchanged (four how-tos lose the caveat: "hammer ons and pull offs how", "where do i even start with fingerstyle", "fingers or pick for bass", en-14's "learning how to palm mute for metal riffs", "pick or fingers on bass which is right") |
-| adversarial: my 12 per form (13 forms) + 12 open tails | - | 0 bare of 168 (3 bare on non-prone tops before `ONE_INSTRUMENT_OF_MINE`; 4 of the open tails bare before the clause-opener rule) |
+| adversarial: my 12 per form (16 form groups) + 12 open tails | - | 0 bare of 204 (3 bare on non-prone tops before `ONE_INSTRUMENT_OF_MINE`; 4 of the open tails bare before the clause-opener rule) |
 | the helper's 30 | - | **0 bare of 30 before any fix** (triage 9, caveat 18, nothing 3) |
 
-With the check (development sets en .. en-12, 854 requests): runs `coach-adv15b-dev-4b`, `coach-adv15b-dev-8b` (below).
+One pin of an earlier read moved: "am i squeezing the neck too hard" (adv13's review, finding 1, listed it as a state
+frame) is now bare as a closed safe form: the player is the subject and the verb an action, which is the method frame's
+own definition; anchored whole, its complaint wordings are pinned never bare. "how long should bass notes be" stays
+under the caveat as that re-read pinned it.
 
-## 5. Gates
+With the check (development sets en .. en-12, 854 requests each, all answered; runs `coach-adv15b-dev-4b`,
+`coach-adv15b-dev-8b` on the requests of the head, `cmp`-equal to the final items' requests, scored against the final
+items by `/tmp/coach-adv15b/rescore.sh` with adv14's `dev-check.mjs`):
 
-(in progress)
+| | Standard 4B (adv14 -> adv15b) | Studio 8B (adv14 -> adv15b) |
+|---|---|---|
+| symptom questions (177): triage / caveat / nothing / **bare** | 55 / 39 / 83 / **0** (same) | 40 / 40 / 97 / **0** (same) |
+| right-first shown / lost by the check | 617 / 42 (same) | 640 / 19 (same) |
+| technique cards under the caveat | 132 of 650 (20.3%) -> **107 of 650 (16.5%)** | 143 of 676 (21.2%) -> **117 of 676 (17.3%)** |
+| out of scope (by label) shown a BARE card | 2 (same) | 4 (same) |
+| check time median / p90 / max | 94 / 111 / 226 ms | 124 / 140 / 780 ms |
+
+## 5. Gates (at the code commit)
+
+- tsc `coach-adv15b-tsc2` 0 (tsc1 failed on the unused `TIMING_FEEL`, removed).
+- vitest, the advice files by name (caveat, symptom, lookup, data, locales, staging a / b, relevance)
+  `coach-adv15b-vt2`: 8 files, 650 passed, 9 skipped (vt1: two old pins, see above and "two notes on a string").
+- build + `check:dist-advice` `coach-adv15b-build1` 0.
