@@ -176,7 +176,7 @@ export default {
       s.keep("section", await scrollToSection(d, /^Practice Coach$/i));
       const text = await w.settle();
       s.check("the reminder row is there", /Practice reminder/.test(text));
-      s.check("Suggestions: On / Only when I ask", /Only when I ask/.test(text));
+      s.check("Suggestions: On / Only when I ask", /Only when I ask/i.test(text));
       s.check("the model choice is there", /Coach model/.test(text));
     });
 

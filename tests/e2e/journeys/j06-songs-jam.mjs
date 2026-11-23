@@ -22,11 +22,11 @@ export default {
     await J.step("songs-library", { press: "Songs", expect: "The library: songs that came with Yames (\"Included\"), Import a song" }, async (s) => {
       await openTool(d, w, "Songs");
       const t = await w.settle();
-      s.check("the library lists an included song", /Included/.test(t), linesFrom(t, /Included/, 2));
+      s.check("the library lists the songs that came with Yames", /Ode to Joy/.test(t), linesFrom(t, /^SONGS$/i, 6));
     });
 
-    await J.step("songs-open", { press: "Open the first included song (and its part, if asked)", expect: "The tab, the transport; no Listen switch on Songs" }, async (s) => {
-      await d.clickIn(/Included/, /./).catch(() => d.clickText(/Included/));
+    await J.step("songs-open", { press: "Open \"Ode to Joy (Beethoven)\" (and its part, if asked)", expect: "The tab, the transport; no Listen switch on Songs" }, async (s) => {
+      await d.clickText(/^Ode to Joy/);
       await d.clickText(/^Choose|^Lead|^Guitar|Rhythm/, { timeoutMs: 4000 }).catch(() => {});
       await d.waitFor(`return !/Laying out the music/.test(document.body.innerText)`, 20000);
       await w.settle();

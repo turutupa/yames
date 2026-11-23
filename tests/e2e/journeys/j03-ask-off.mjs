@@ -251,7 +251,11 @@ export default {
         during: async () => {
           await d.waitFor(`return document.querySelector('[data-testid="session-take"]')?.dataset.phase === 'playing'`, 15000);
           const hit = await d.clickText(/^Ask$/, { timeoutMs: 1500 }).catch(() => null);
-          if (!hit) await d.exec(`document.activeElement?.blur?.(); document.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true })); return true;`);
+          // No Ask in the bar while a Take runs (DESIGN 3.4): the player presses the "?" key, a real key press.
+          if (!hit) {
+            await d.exec(`document.activeElement?.blur?.(); return true;`);
+            await d.pressKeys("?");
+          }
           await d.waitFor(`return /Ask opens after this Take/.test(document.body.innerText)`, 3000);
           s.keep("duringTake", { label: await d.exec(`return /Ask opens after this Take/.test(document.body.innerText)`), panel: await askOpen(d) });
           await s.shot("during-take");

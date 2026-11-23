@@ -141,6 +141,18 @@ export class Driver {
   }
 
   /**
+   * Type keys as a keyboard does (W3C Actions), to the focused element or the
+   * page: real key events, with the modifiers the character needs ("?" comes
+   * with Shift), which a script's synthetic KeyboardEvent does not carry.
+   */
+  async pressKeys(text) {
+    const actions = [];
+    for (const ch of text) actions.push({ type: "keyDown", value: ch }, { type: "keyUp", value: ch });
+    await this.call("POST", this.s("/actions"), { actions: [{ type: "key", id: "keyboard", actions }] });
+    await this.call("DELETE", this.s("/actions")).catch(() => {});
+  }
+
+  /**
    * Like `clickText`, but through WebDriver's own Element Click, which moves a
    * real pointer and presses it: what a mouse does, so `:focus-visible` and
    * pointer handlers see a mouse rather than a script's `click()`.

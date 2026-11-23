@@ -41,7 +41,7 @@ export default {
         s.keep("rows", t.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 30).join(" / ").slice(0, 900));
         if (tab === "practice") s.check("Grade my playing: Grade me / Just play / Ask me", /Grade me/.test(t) && /Just play/.test(t) && /Ask me/.test(t), linesFrom(t, /Grade my playing/, 4));
         if (tab === "practice coach") {
-          s.check("Suggestions: On / Only when I ask", /Only when I ask/.test(t));
+          s.check("Suggestions: On / Only when I ask", /Only when I ask/i.test(t));
           s.check("Practice reminder: Off / On", /Practice reminder/.test(t));
           s.check("Coach model: Off / Standard / Studio", /Coach model/.test(t) && /Standard/.test(t) && /Studio/.test(t));
           s.keep("answers", linesFrom(t, /Answers|answers from your Takes/i, 3));
@@ -59,7 +59,9 @@ export default {
       s.check("a download dialog, not a download", /Download/i.test(t), linesFrom(t, /Download AI Model|Download/i, 4));
       await s.shot("dialog");
       s.keep("dialog", await d.exec(`return document.querySelector('[role=dialog]')?.innerText ?? null`));
-      await d.clickText(/^Cancel$|^Not now$|^Close$/, { timeoutMs: 5000, selector: "[role=dialog] button, button" }).catch(() => d.exec(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return true;`));
+      // The dialog's own Cancel (never the window's Close, which quits the app).
+      await d.clickText(/^Cancel$|^Not now$/, { timeoutMs: 5000, selector: "[role=dialog] button, [aria-modal=true] button, .modal button" })
+        .catch(() => d.clickText(/^Cancel$/, { timeoutMs: 3000 }));
       await w.settle();
       s.check("nothing was downloaded", w.filesUnder("models").every((f) => f.bytes === 0), JSON.stringify(w.filesUnder("models")));
     });

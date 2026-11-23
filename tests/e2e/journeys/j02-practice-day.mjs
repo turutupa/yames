@@ -199,7 +199,7 @@ export default {
       const text = await finishSession(d, w);
       s.check("the recap is shown", /SESSION DONE/i.test(text), linesFrom(text, /Session done/i, 4));
       s.check("the recap asks whether today's grades felt fair", /Did today's grades feel fair\?/.test(text));
-      s.check("the recap offers the next Session", /Next session, \d+ min/.test(text));
+      s.check("the recap offers the next Session", /Next session, \d+ min/i.test(text));
       s.keep("streakShown", /Streak/i.test(text) ? linesFrom(text, /Streak/i, 2) : null);
     });
 

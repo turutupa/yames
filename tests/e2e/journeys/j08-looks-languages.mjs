@@ -21,6 +21,7 @@ export default {
   async run(J, w) {
     w.seedReturning();
     w.size = [1280, 960];
+    J.note("Exercise titles are translated, so the guitarist cannot always tell which Exercise is on screen; it then plays the first Path's first Exercise. A result here can be a miss for that reason: this journey is for the look of the screens, not their verdicts.");
     for (const { theme, language } of COMBOS) {
       w.patchSettings({ theme, language });
       let d;
@@ -63,7 +64,8 @@ export default {
         press: "Ask (the session bar's button, by the \"?\" key)",
         expect: "Ask as a drawer: in that language, the same parts as in English",
       }, async (s) => {
-        await d.exec(`document.activeElement?.blur?.(); document.dispatchEvent(new KeyboardEvent('keydown', { key: '?', bubbles: true })); return true;`);
+        await d.exec(`document.activeElement?.blur?.(); return true;`);
+        await d.pressKeys("?");
         let open = await d.waitFor(`return !!document.querySelector('[data-testid="ask-panel"]')`, 4000);
         if (!open) {
           await d.exec(`const b = [...document.querySelectorAll('button')].find((x) => x.querySelector('.coach-glyph, svg') && /ask/i.test(x.className)); if (b) b.click(); return !!b;`);

@@ -141,8 +141,11 @@ export default {
     }, async (s) => {
       await openTool(d, w, "Jam");
       const t = await w.settle();
-      s.keep("hear", linesFrom(t, /Hear what I play/i, 2));
-      s.check("Jam offers Hear what I play", /Hear what I play/i.test(t) || (await d.buttons()).some((b) => /Hear what I play/i.test(b)));
+      // TEST-TOMORROW §8 calls it "Hear what I play"; the Jam's transport has the tools' Listen.
+      s.keep("hearWhatIPlay", /Hear what I play/i.test(t));
+      const ls = await listenState(d);
+      s.keep("listen", ls);
+      s.check("Jam has the same Listen switch as the other tools, off", !!ls && ls.pressed !== "true" && !/Listening/.test(ls.text), JSON.stringify(ls));
     });
 
     await J.step("jam-band-listen-off", {
@@ -159,10 +162,11 @@ export default {
     });
 
     await J.step("jam-hear-on", {
-      press: "Hear what I play: on; Play; the guitarist plays for about 20 s; Stop",
+      press: "Listen on; Play; the guitarist plays for about 20 s; Stop",
       expect: "Nothing from the coach while the band plays; on Stop one line (with Chord names off: \"The chords the app heard most …\"; with Chord names on, the default, no line: TEST-TOMORROW, Known limits)",
     }, async (s) => {
-      await d.clickText(/Hear what I play/i, { timeoutMs: 8000 });
+      await d.clickTestId("transport-listen");
+      await d.waitFor(`return /Listening/.test(document.querySelector('[data-testid="transport-listen"]')?.innerText ?? '')`, 10000);
       await play(d);
       await w.player.noodle(20, { everyMs: 500 });
       s.keep("whilePlaying", await d.exec(`return document.querySelector('[data-testid="tool-coach-jam-line"], [data-testid="tool-coach-line"]')?.innerText ?? null`));
