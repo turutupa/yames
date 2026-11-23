@@ -105,17 +105,27 @@ async function barBox(page: import("@playwright/test").Page, printed: number) {
  * playhead mark and the follow-scroll are drawn from it).
  */
 async function engravedAtItsWidth(page: import("@playwright/test").Page) {
-  await page.waitForFunction(
-    () => {
-      const api = (window as unknown as { __SONGS_TAB_API__?: any }).__SONGS_TAB_API__;
-      const host = document.querySelector(".songs-tab-host[data-ready]");
-      const laidOut = Number(api?.renderer?.width ?? -1);
-      const box = Number(api?.container?.width ?? -2);
-      return !!host && laidOut > 0 && laidOut === box;
-    },
-    undefined,
-    { timeout: 20_000 },
-  );
+  await page
+    .waitForFunction(
+      () => {
+        const api = (window as unknown as { __SONGS_TAB_API__?: any }).__SONGS_TAB_API__;
+        const host = document.querySelector(".songs-tab-host[data-ready]");
+        const laidOut = Number(api?.renderer?.width ?? -1);
+        const box = Number(api?.container?.width ?? -2);
+        return !!host && laidOut > 0 && laidOut === box;
+      },
+      undefined,
+      { timeout: 20_000 },
+    )
+    .catch(async () => {
+      const state = await page.evaluate(() => {
+        const api = (window as unknown as { __SONGS_TAB_API__?: any }).__SONGS_TAB_API__;
+        return `laid out at ${String(api?.renderer?.width)}, box ${String(api?.container?.width)}, box visible ${String(
+          api?.container?.isVisible,
+        )}, ready ${String(!!document.querySelector(".songs-tab-host[data-ready]"))}`;
+      });
+      throw new Error(`the engraving never reached its box in 20 s: ${state}`);
+    });
   await page.evaluate(
     () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
   );
@@ -142,10 +152,13 @@ async function recordRenders(page: import("@playwright/test").Page) {
       for (const type of ["pointerdown", "pointerup"]) {
         window.addEventListener(
           type,
-          (e) =>
-            presses.push(
-              `${String(Math.round(performance.now()))} ${type} on ${String((e.target as HTMLElement | null)?.className ?? "?")}`,
-            ),
+          (e) => {
+            if (presses.length < 400) {
+              presses.push(
+                `${String(Math.round(performance.now()))} ${type} on ${String((e.target as HTMLElement | null)?.className ?? "?")}`,
+              );
+            }
+          },
           true,
         );
       }
@@ -168,10 +181,14 @@ async function recordRenders(page: import("@playwright/test").Page) {
     w.__songs1Hooked = api;
     const log = w.__songs1Renders;
     const at = () => String(Math.round(performance.now()));
-    api.renderStarted?.on?.(() => log.push(`${at()} started`));
-    api.postRenderFinished?.on?.(() => log.push(`${at()} finished`));
+    // Capped like the scroll log: a failure needs the first few, not all.
+    const push = (s: string) => {
+      if (log.length < 400) log.push(`${at()} ${s}`);
+    };
+    api.renderStarted?.on?.(() => push("started"));
+    api.postRenderFinished?.on?.(() => push("finished"));
     api.resize?.on?.((e: { oldWidth: number; newWidth: number }) =>
-      log.push(`${at()} resize ${String(e.oldWidth)}->${String(e.newWidth)}`),
+      push(`resize ${String(e.oldWidth)}->${String(e.newWidth)}`),
     );
   });
 }
@@ -572,7 +589,7 @@ test.describe("a click while the song is playing", () => {
 
   for (const zoom of ZOOMS) {
     test(`never walks back to where the song was at zoom ${String(zoom)}`, async ({ page }) => {
-      await openShot(page, "songs-playing", WINDOW, "ember", LONG);
+      await openSongs(page, "songs-playing");
       await setZoom(page, zoom);
       await expect(page.locator(".transport-play.playing")).toHaveCount(1);
       await expect(page.locator(".songs-tab-host .at-cursor-beat")).toHaveCount(1);
@@ -782,7 +799,7 @@ test.describe("a click while the song is playing", () => {
    */
   for (const zoom of ZOOMS) {
     test(`moves once and not twice, stopped, at zoom ${String(zoom)}`, async ({ page }) => {
-      await openShot(page, "songs", WINDOW, "ember", LONG);
+      await openSongs(page, "songs");
       await setZoom(page, zoom);
 
       const box = (await barBox(page, 39))!;
