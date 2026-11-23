@@ -37,7 +37,7 @@
       "gettingReady": "Le modèle se prépare encore. Pose ta question de nouveau dans un instant."
     },
     "model": {
-      "plain": "Je n'ai pas de réponse toute prête à cela dans tes prises ou tes parcours.",
+      "plain": "Rien dans tes prises, tes parcours ou l'aide de l'appli ne répond à ça.",
       "working": "Je cherche plus loin…",
       "waitBusy": "Un instant : je termine d'abord autre chose.",
       "stop": "Arrêter",

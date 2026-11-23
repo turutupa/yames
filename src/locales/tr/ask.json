@@ -37,7 +37,7 @@
       "gettingReady": "Model hâlâ hazırlanıyor. Biraz sonra tekrar sor."
     },
     "model": {
-      "plain": "Bunun için denemelerinde ya da yollarında hazır bir yanıtım yok.",
+      "plain": "Denemelerinde, yollarında ya da uygulamanın yardımında bunu yanıtlayan bir şey yok.",
       "working": "Biraz daha arıyorum…",
       "waitBusy": "Bir saniye: önce başka bir işi bitiriyorum.",
       "stop": "Durdur",

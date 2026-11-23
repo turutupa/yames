@@ -68,7 +68,7 @@
     "coach": {
       "title": "Practice coach",
       "what1": "The coach reads your Takes and your Paths: it gives you Today's line, a note after a Take, and answers when you ask.",
-      "question": "Should a model also put the coach's notes in its own words?",
+      "question": "Should a model also put some of the coach's notes in its own words?",
       "withoutModel": "Off still gives you the line, the note, the tools and answers from your Takes and Paths.",
       "modelBuys": "With a model, the tools' note when a Listen run stops and the summary when Listen goes off may be in the model's own words, and in English so may the tips while you play. A Session's notes and Ask's answers stay the app's own, and everything measured comes from the app either way.",
       "privacy": "Everything runs on this machine. Your audio never leaves it, and release builds never record it.",
@@ -83,7 +83,7 @@
       },
       "studio": {
         "title": "Studio model",
-        "desc": "Qwen3 8B · ~5 GB download · ~8 GB RAM. Richer feedback and practice plans."
+        "desc": "Qwen3 8B · ~5 GB download · ~8 GB RAM. Larger and slower than Standard, for the same notes."
       },
       "studioNeedsRam": "Studio needs at least 16 GB of RAM — this machine has {{gb}} GB.",
       "standardNeedsRam": "The Standard model needs at least 8 GB of RAM — this machine has {{gb}} GB.",

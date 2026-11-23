@@ -37,7 +37,7 @@
       "gettingReady": "Il modello si sta ancora preparando. Chiedi di nuovo tra un attimo."
     },
     "model": {
-      "plain": "Non ho una risposta pronta a questo dai tuoi take o dai tuoi percorsi.",
+      "plain": "Niente nelle tue take, nei tuoi percorsi o nell'aiuto dell'app risponde a questo.",
       "working": "Cerco altro…",
       "waitBusy": "Un momento: prima finisco un'altra cosa.",
       "stop": "Ferma",

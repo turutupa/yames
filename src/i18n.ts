@@ -50,6 +50,18 @@ i18n.use(initReactI18next).init({
   interpolation: { escapeValue: false },
 });
 
+/**
+ * `<html lang>` follows the app's language (e2e finding 14): a screen reader
+ * picks its voice from it, and the webview picks the CJK glyphs (a Japanese
+ * 直 is not a Chinese one) from it. `index.html` says "en" until this runs.
+ */
+export function syncDocumentLang(lng: string | undefined): void {
+  if (typeof document === "undefined" || !lng) return;
+  if (document.documentElement.lang !== lng) document.documentElement.lang = lng;
+}
+syncDocumentLang(i18n.language);
+i18n.on("languageChanged", syncDocumentLang);
+
 export interface LanguageInfo {
   code: string;
   name: string;

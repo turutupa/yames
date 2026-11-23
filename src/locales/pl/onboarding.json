@@ -68,7 +68,7 @@
     "coach": {
       "title": "Trener ćwiczeń",
       "what1": "Trener czyta twoje podejścia i ścieżki: daje ci wiersz na Dzisiaj, notatkę po podejściu i odpowiada, gdy zapytasz.",
-      "question": "Czy model ma też ujmować notatki trenera własnymi słowami?",
+      "question": "Czy model ma też ujmować niektóre notatki trenera własnymi słowami?",
       "withoutModel": "Po wyłączeniu nadal dostajesz wiersz, notatkę, narzędzia i odpowiedzi z twoich podejść i ścieżek.",
       "modelBuys": "Z modelem notatka narzędzi po zatrzymaniu przebiegu ze Słuchaj i podsumowanie po wyłączeniu Słuchaj mogą być ujęte słowami modelu, a po angielsku także wskazówki w trakcie gry. Notatki sesji i odpowiedzi Zapytaj zostają własne aplikacji, a wszystko, co zmierzone, tak czy inaczej pochodzi z aplikacji.",
       "privacy": "Wszystko działa na tym komputerze. Dźwięk nigdy go nie opuszcza, a wydania nie nagrywają go.",
@@ -83,7 +83,7 @@
       },
       "studio": {
         "title": "Model Studio",
-        "desc": "Qwen3 8B · ~5 GB pobierania · ~8 GB RAM. Bogatsze uwagi i plany ćwiczeń."
+        "desc": "Qwen3 8B · ~5 GB pobierania · ~8 GB RAM. Większy i wolniejszy niż Standard, dla tych samych notatek."
       },
       "studioNeedsRam": "Studio wymaga co najmniej 16 GB RAM — ten komputer ma {{gb}} GB.",
       "standardNeedsRam": "Model Standard wymaga co najmniej 8 GB RAM — ten komputer ma {{gb}} GB.",

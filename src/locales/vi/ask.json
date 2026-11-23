@@ -37,7 +37,7 @@
       "gettingReady": "Mô hình vẫn đang được chuẩn bị. Hãy hỏi lại sau một lát."
     },
     "model": {
-      "plain": "Tôi chưa có câu trả lời sẵn cho việc này từ các lượt và lộ trình của bạn.",
+      "plain": "Không có gì trong các lượt chơi, lộ trình hay phần trợ giúp của ứng dụng trả lời được câu đó.",
       "working": "Tôi đang tìm thêm…",
       "waitBusy": "Một chút: tôi đang hoàn tất việc khác trước.",
       "stop": "Dừng",

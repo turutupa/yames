@@ -166,6 +166,10 @@ const DELIBERATELY_REMOVED: readonly string[] = [
   "help.ui.empty.searchLoading",
   "help.ui.empty.searchModel",
   "help.ui.reply.searchLocal",
+  // The app's own words carry one label in Ask (e2e finding 16, leg e2fb):
+  // a refusal and "That one is yours" said "The app" while a help answer said
+  // "Worked out by the app". Both read `coachBlocks.source.app` now.
+  "coachTools.source.app",
 ];
 
 function englishKeys(): string[] {
