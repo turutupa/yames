@@ -72,7 +72,7 @@ else first."
   `coach-adv-r2b` = r2a + adv15b. Each is measured once on en-15 and en-16 under both models; r2b is
   merged if it passes the table in NEXT-LEGS-s13.md, else r2a if it passes, else neither.
 
-**18:15: the round is FROZEN as two candidates; adv16 is measuring.**
+**18:10: the round is FROZEN as two candidates; adv16 is measuring.**
 - `coach` = d95c98c0 + docs + **songs1 merged** (tests only: the four Songs intermittents were the
   tests': the review scene measured inside the verdict's 140 ms entrance, the seek scenes read bars
   before alphaTab re-laid the score at the window's width; before 13 of 100 and 1 of 100, after 700
@@ -100,7 +100,7 @@ else first."
   `rtxh-m2.sh <round head>` re-run after the delivery would measure both prefixes.
 - Worktrees `-adv15a`, `-adv15b`, `-advw` stay until their branch is in `coach` (`done-leg.sh`).
 
-**18:30: adv16's result: BOTH CANDIDATES FAILED the pre-written table** (`progress/adv16.md` on
+**18:25: adv16's result: BOTH CANDIDATES FAILED the pre-written table** (`progress/adv16.md` on
 `coach-adv-r2b`; a third column there is DELIVERY 5 itself on the same sets, branch
 `coach-adv16base`, never merged). In the order en-15 Standard / en-15 Studio / en-16 Standard /
 en-16 Studio:
@@ -119,7 +119,7 @@ up my reading" → "How to read note values and rhythms"; Studio only. Check 44 
 timeout. adv16's first submission ran on the CPU (no `--setenv YAMES_LLM_GPU_LAYERS=99`: the eval
 binary needs it) and was thrown away; all runs counted were on the GPU.
 
-**18:50: the relay's decisions (by message; asked to put them in OWNER-UPDATES.md too):**
+**18:30: the relay's decisions (by message):**
 1. (**NOT DONE: the merge was refused, see "Refused" below.**) **Merge r2b and deliver it tonight after the RTX half, reported as what it is**: the bar stays
    failed and is written as failed at the top of TEST-TOMORROW.md and in STATUS (the two rows that
    missed, and that it was merged on the relay's word because it equals or beats the delivered
@@ -132,7 +132,7 @@ binary needs it) and was thrown away; all runs counted were on the GPU.
    (`coach-r2b-rust`: "the live loop threw away 1 of 32 settled sixteenths at (10, 0)"), passed
    alone (`coach-r2b-rust2`, 1,324): **not ours, seen once; do not touch timing.rs.**
 
-**Running since 18:50: adv17** (`~/yames-coach-adv17` / `coach-adv17`, from `coach-adv-r2b`
+**Running since 18:28: adv17** (`~/yames-coach-adv17` / `coach-adv17`, from `coach-adv-r2b`
 c4e9d298; brief and the round-3 pass table at the end of NEXT-LEGS-s13.md): a music-context
 requirement for the entries everyday questions land on; symptom questions with no entry at the
 lookup go to the triage entry (its own check guards it). Code marker 19:40 → a read that runs its
@@ -154,11 +154,14 @@ TEST-TOMORROW, STATUS, the bundle, the relay.
 
 ## Refused
 
-**18:55: the merge of `coach-adv-r2b` into `coach` was DENIED by this session's permission mode**
-(`git merge --no-ff coach-adv-r2b`, on the relay's word of 18:50). The session's brief allows a
+**18:32: the merge of `coach-adv-r2b` into `coach` was DENIED by this session's permission mode**
+(`git merge --no-ff coach-adv-r2b`, on the relay's word of 18:30; the relay then agreed: "a round
+that failed its pre-written bar is the owner's to wave through", and is asking the owner; on a
+yes the owner's word goes into OWNER-UPDATES.md as an owner entry and the session running then
+merges with the saved message). The session's brief allows a
 delivery only for a fix the owner asked for, the M2 revert, or a round that passed its fresh
 sets; the round failed them, and a peer session's word does not widen the brief. Not retried, no
-other way tried, the relay told (18:55). **So r2b is NOT in `coach` and not delivered.** It needs
+other way tried, the relay told (18:32). **So r2b is NOT in `coach` and not delivered.** It needs
 the owner's own word: an entry by the owner in OWNER-UPDATES.md and a session whose brief names
 the merge. Ready for that session:
 - `coach-adv-r2b` a58d4cb7 (worktree `~/yames-coach-r2b`); merges clean into `coach`

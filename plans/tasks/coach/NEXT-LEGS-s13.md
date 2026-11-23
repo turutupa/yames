@@ -326,7 +326,7 @@ under `src/` except the fixtures and the pins named below, the same in both cand
 
 ---
 
-## Round 3 (written 18:45, after en-15 / en-16 were measured; they are development sets now)
+## Round 3 (written 18:27, after en-15 / en-16 were measured; they are development sets now)
 
 **What en-15 / en-16 said** (`plans/coach/progress/adv16.md` on `coach-adv-r2b`): both candidates
 FAILED the table above and are not merged. Row (c): under Studio, everyday questions get a card
