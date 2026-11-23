@@ -82,6 +82,63 @@ async function barBox(page: import("@playwright/test").Page, printed: number) {
   }, printed);
 }
 
+/**
+ * Every engraving alphaTab starts and finishes from here on, with when
+ * (songs1, 2026-11-22): a read of the bounds is only about the page on screen
+ * if no render began after it. Hooked on the api of the moment, so it is
+ * called again after anything that builds a new one (a zoom).
+ */
+async function recordRenders(page: import("@playwright/test").Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as { __SONGS_TAB_API__?: any; __songs1Renders?: string[]; __songs1Hooked?: unknown };
+    const api = w.__SONGS_TAB_API__;
+    if (!w.__songs1Renders) {
+      w.__songs1Renders = [];
+      const presses = w.__songs1Renders;
+      for (const type of ["pointerdown", "pointerup"]) {
+        window.addEventListener(
+          type,
+          (e) =>
+            presses.push(
+              `${String(Math.round(performance.now()))} ${type} on ${String((e.target as HTMLElement | null)?.className ?? "?")}`,
+            ),
+          true,
+        );
+      }
+      // Who moves the page: the app's own `scrollTo` calls, and where the
+      // page then sits on each scroll event (the first sixty).
+      const viewport = document.querySelector(".songs-tab-viewport") as HTMLElement | null;
+      if (viewport) {
+        const own = viewport.scrollTo.bind(viewport) as (o?: ScrollToOptions) => void;
+        (viewport as unknown as { scrollTo: (o?: ScrollToOptions) => void }).scrollTo = (o?: ScrollToOptions) => {
+          presses.push(`${String(Math.round(performance.now()))} scrollTo ${String(Math.round(Number(o?.top ?? -1)))} from ${String(Math.round(viewport.scrollTop))}`);
+          own(o);
+        };
+        let n = 0;
+        viewport.addEventListener("scroll", () => {
+          if (n++ < 60) presses.push(`${String(Math.round(performance.now()))} at ${String(Math.round(viewport.scrollTop))}`);
+        });
+      }
+    }
+    if (!api || w.__songs1Hooked === api) return;
+    w.__songs1Hooked = api;
+    const log = w.__songs1Renders;
+    const at = () => String(Math.round(performance.now()));
+    api.renderStarted?.on?.(() => log.push(`${at()} started`));
+    api.postRenderFinished?.on?.(() => log.push(`${at()} finished`));
+    api.resize?.on?.((e: { oldWidth: number; newWidth: number }) =>
+      log.push(`${at()} resize ${String(e.oldWidth)}->${String(e.newWidth)}`),
+    );
+  });
+}
+
+async function rendersSoFar(page: import("@playwright/test").Page): Promise<string> {
+  return page.evaluate(() => {
+    const w = window as unknown as { __songs1Renders?: string[] };
+    return `now ${String(Math.round(performance.now()))}; renders: ${(w.__songs1Renders ?? []).join(", ") || "none"}`;
+  });
+}
+
 /** The scroller, once it has stopped moving — the scroll is smooth. */
 async function settled(page: import("@playwright/test").Page): Promise<number> {
   let last = -1;
@@ -100,9 +157,12 @@ test.describe("a click on the tab goes where it was clicked", () => {
   for (const zoom of ZOOMS) {
     test(`lands on the bar it was given at zoom ${String(zoom)}`, async ({ page }) => {
       await openShot(page, "songs", WINDOW, "ember", LONG);
+      await recordRenders(page);
       await setZoom(page, zoom);
+      await recordRenders(page);
 
       for (const printed of BARS) {
+        const readAt = await page.evaluate(() => Math.round(performance.now()));
         const box = await barBox(page, printed);
         expect(box, `printed bar ${String(printed + 1)} is not engraved at zoom ${String(zoom)}`)
           .not.toBeNull();
@@ -130,6 +190,11 @@ test.describe("a click on the tab goes where it was clicked", () => {
           `the test did not manage to show the whole of bar ${String(printed + 1)}`,
         ).toBe(true);
 
+        const markBefore = await page.evaluate(() => {
+          const head = document.querySelector(".songs-tab-playhead") as HTMLElement | null;
+          return head ? `${head.style.left},${head.style.top}` : "none";
+        });
+        const clickAt = await page.evaluate(() => Math.round(performance.now()));
         await page.mouse.click(
           before.overlayLeft + box!.x + box!.w / 2,
           before.overlayTop + box!.y + box!.h / 2,
@@ -144,11 +209,24 @@ test.describe("a click on the tab goes where it was clicked", () => {
           return head ? { left: parseFloat(head.style.left), top: parseFloat(head.style.top) } : null;
         });
         expect(mark, `no playhead after clicking bar ${String(printed + 1)}`).not.toBeNull();
+        const landed = Math.abs(mark!.top - box!.y) <= 2 && Math.abs(mark!.left - box!.x) <= 2;
+        const renders = landed
+          ? ""
+          : `; mark before the click ${markBefore}; bounds read at ${String(readAt)}, click at ${String(clickAt)}, ${await rendersSoFar(page)}`;
+        if (!landed) {
+          const nowBox = await barBox(page, printed);
+          // eslint-disable-next-line no-console
+          console.log(
+            `[songs1-lands] zoom ${String(zoom)} bar ${String(printed + 1)}: mark ${JSON.stringify(mark)}, bar read ${JSON.stringify(
+              box,
+            )}, bar now ${JSON.stringify(nowBox)}, page ${String(before.scrollTop)} -> ${String(after)}${renders}`,
+          );
+        }
         expect(
           Math.abs(mark!.top - box!.y),
           `clicking printed bar ${String(printed + 1)} at zoom ${String(zoom)} put the playhead on the row at y=${String(
             Math.round(mark!.top),
-          )}, and that bar is at y=${String(Math.round(box!.y))}`,
+          )}, and that bar is at y=${String(Math.round(box!.y))}${renders}`,
         ).toBeLessThanOrEqual(2);
         expect(Math.abs(mark!.left - box!.x)).toBeLessThanOrEqual(2);
 
@@ -246,6 +324,7 @@ test.describe("a click on the tab goes where it was clicked", () => {
    */
   test("keeps your place in the music when the zoom changes", async ({ page }) => {
     await openShot(page, "songs", WINDOW, "ember", LONG);
+    await recordRenders(page);
 
     const box = (await barBox(page, 59))!;
     const seat = await page.evaluate((y: number) => {
@@ -255,14 +334,32 @@ test.describe("a click on the tab goes where it was clicked", () => {
       return { overlayTop: overlay.y, overlayLeft: overlay.x };
     }, box.y);
     await page.mouse.click(seat.overlayLeft + box.x + box.w / 2, seat.overlayTop + box.y + box.h / 2);
-    await settled(page);
+    const seated = await settled(page);
+    const markAt1 = await page.evaluate(() => {
+      const head = document.querySelector(".songs-tab-playhead") as HTMLElement | null;
+      return head ? `${head.style.left},${head.style.top}` : "none";
+    });
 
     await setZoom(page, 1.4);
+    await recordRenders(page);
     const after = await settled(page);
     const grown = (await barBox(page, 59))!;
     const frame = await page.evaluate(
       () => document.querySelector(".songs-tab-viewport")!.clientHeight,
     );
+    if (!(grown.y + grown.h <= after + frame + 1 && grown.y >= after - 1)) {
+      const markAt14 = await page.evaluate(() => {
+        const head = document.querySelector(".songs-tab-playhead") as HTMLElement | null;
+        return head ? `${head.style.left},${head.style.top}` : "none";
+      });
+      const later = await settled(page);
+      // eslint-disable-next-line no-console
+      console.log(
+        `[songs1-zoom] bar 60 at zoom 1 ${JSON.stringify(box)}, page ${String(seated)}, mark ${markAt1}; at 1.4 ${JSON.stringify(
+          grown,
+        )}, page ${String(after)} (then ${String(later)}), mark ${markAt14}; ${await rendersSoFar(page)}`,
+      );
+    }
 
     expect(
       grown.y + grown.h <= after + frame + 1 && grown.y >= after - 1,
