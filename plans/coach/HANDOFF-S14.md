@@ -55,6 +55,16 @@ decision) and 20:25 (M2 is a PASS).
   section (first line: the second build is the one to test; "Known in this build" loses 28, 29,
   18, 26, 27, keeps 30 in plain words and 24, 25); STATUS (each merge and its revert; that e2fg's
   unplug tests were shown to fail on the old code by tracing, not by a run); the bundle; the relay.
+- **adv19 is FROZEN at `coach-adv19` 6a9f8a79 and stays dark** (`/tmp/coach-orch/s14/adv19-done`,
+  `plans/coach/progress/adv19.md` on the branch; four reads, the last MERGE). On the twelve
+  development cells (en-13 to en-18, both models): row (c) everyday cards 0 in all twelve (r3: 2
+  and 1 on en-17); row (a) 0; rows (d) and (v) unchanged; no right card lost. **Row (n) still
+  FAILS one development cell: en-17 Standard, 20 of 56 against 18.7** (r3: 21). So it does not
+  pass its own table even before fresh sets. Step 1 = a refusal by the question's object
+  (`EVERYDAY_REFUSAL`, lookup only, can only withhold); step 3 = one change to the triage prefix
+  (pin moved to 2816 / c60af2ec); step 2 not needed. **adv20 (two fresh sets, measured once, the
+  brief's last section) is NOT started**: session 15's, as item f. Report every set; nothing
+  merges without a pass of the whole table or the owner's word. Tell the relay the numbers above.
 - e2fg's left items, for a later leg: a device pulled while sounding and plugged back in reads
   "Listening" over a dead stream (needs `audio_input.rs`: Rust, with the audio reviewer); the
   system default device is never seen as gone; `session.result.judgedExtras` is unused.
