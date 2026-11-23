@@ -458,6 +458,7 @@
       "none": "Vandaag niets beoordeeld.",
       "moved": "Wat er veranderd is",
       "beforeSession": "Vóór deze sessie",
+      "judgedBars": "{{value}}: gemeten op maat {{from}} tot {{to}}",
       "takesAt": "{{count}} take, laatste op {{bpm}} BPM",
       "takesAt_other": "{{count}} takes, laatste op {{bpm}} BPM",
       "noTakes": "Geen takes in deze sessie.",
@@ -906,7 +907,8 @@
         "hearBack": "Luister naar maat {{bar}}: jouw versie, dan de demo",
         "hearYours": "Jouw versie: maat {{bar}} · Stop",
         "hearDemo": "Demo: maat {{bar}} · Stop",
-        "hearBackTune": "Luister naar jouw maat {{played}}, dan de demo van maat {{tune}}",
+        "hearBackTune": "Luister naar maat {{tune}} van de melodie, keer {{round}}: jouw versie, dan de demo",
+        "hearYoursTune": "Jouw versie: maat {{tune}} van de melodie, keer {{round}} · Stop",
         "hearDemoTune": "Demo: maat {{tune}} van de melodie · Stop",
         "try": "Wat kan ik proberen?"
       },

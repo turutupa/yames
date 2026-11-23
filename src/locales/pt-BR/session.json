@@ -476,6 +476,7 @@
       "none": "Nada avaliado hoje.",
       "moved": "O que mudou",
       "beforeSession": "Antes desta sessão",
+      "judgedBars": "{{value}}: medido nos compassos {{from}} a {{to}}",
       "takesAt": "{{count}} tomada, a última a {{bpm}} BPM",
       "takesAt_many": "{{count}} tomadas, a última a {{bpm}} BPM",
       "takesAt_other": "{{count}} tomadas, a última a {{bpm}} BPM",
@@ -937,7 +938,8 @@
         "hearBack": "Ouvir o compasso {{bar}}: o seu, depois a demo",
         "hearYours": "O seu: compasso {{bar}} · Parar",
         "hearDemo": "Demo: compasso {{bar}} · Parar",
-        "hearBackTune": "Ouvir o seu compasso {{played}}, depois a demo do compasso {{tune}}",
+        "hearBackTune": "Ouvir o compasso {{tune}} da melodia, vez {{round}}: o seu, depois a demo",
+        "hearYoursTune": "O seu: compasso {{tune}} da melodia, vez {{round}} · Parar",
         "hearDemoTune": "Demo: compasso {{tune}} da melodia · Parar",
         "try": "O que devo tentar?"
       },

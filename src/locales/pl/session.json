@@ -494,6 +494,7 @@
       "none": "Dziś nic nie zostało ocenione.",
       "moved": "Co się zmieniło",
       "beforeSession": "Przed tą sesją",
+      "judgedBars": "{{value}}: zmierzone w taktach od {{from}} do {{to}}",
       "takesAt": "{{count}} podejście, ostatnie przy {{bpm}} BPM",
       "takesAt_few": "{{count}} podejścia, ostatnie przy {{bpm}} BPM",
       "takesAt_many": "{{count}} podejść, ostatnie przy {{bpm}} BPM",
@@ -968,7 +969,8 @@
         "hearBack": "Posłuchaj taktu {{bar}}: twój, potem demo",
         "hearYours": "Twój: takt {{bar}} · Stop",
         "hearDemo": "Demo: takt {{bar}} · Stop",
-        "hearBackTune": "Posłuchaj twojego taktu {{played}}, potem dema taktu {{tune}}",
+        "hearBackTune": "Posłuchaj taktu {{tune}} melodii, raz {{round}}: twój, potem demo",
+        "hearYoursTune": "Twój: takt {{tune}} melodii, raz {{round}} · Stop",
         "hearDemoTune": "Demo: takt {{tune}} melodii · Stop",
         "try": "Co mam spróbować?"
       },
