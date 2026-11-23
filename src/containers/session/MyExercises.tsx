@@ -14,7 +14,8 @@ import type { Exercise, PathDoc } from "../../paths/format";
 import { CUSTOM_PATH_ID, customPathDoc } from "../../paths/custom";
 import type { CustomSummary } from "../../paths/custom";
 import { tempoRange } from "../../session/coachWords";
-import { shownCleanTempoOf, takesOf } from "../../session/progress";
+import { bestHeldRunOf, shownCleanTempoOf, takesOf } from "../../session/progress";
+import { playedNoCleanLine } from "./playedLine";
 import {
   myExercisesNow,
   myExercisesStoredEntries,
@@ -185,7 +186,8 @@ export default function MyExercisesList({ session, style }: { session: SessionRu
           const { exercise, summary } = built;
           const line = myExerciseLine(t, summary);
           const range = tempoRange(exercise);
-          const played = takesOf(session.progress, CUSTOM_PATH_ID, exercise.id).length;
+          const playedTakes = takesOf(session.progress, CUSTOM_PATH_ID, exercise.id);
+          const played = playedTakes.length;
           const inToday = todayKeys.includes(key);
           // The clean tempo the app shows: a Take marked not fair left out (nf1).
           const clean = shownCleanTempoOf(session.progress, CUSTOM_PATH_ID, exercise.id);
@@ -209,7 +211,7 @@ export default function MyExercisesList({ session, style }: { session: SessionRu
                   <div className="session-quiet">
                     <b>
                       {clean === null
-                        ? t("session.paths.playedNoClean", { count: played })
+                        ? playedNoCleanLine(t, played, bestHeldRunOf(playedTakes))
                         : t("session.paths.playedClean", { count: played, bpm: clean })}
                     </b>
                   </div>

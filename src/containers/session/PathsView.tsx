@@ -29,7 +29,9 @@ import {
   isSubscribed,
   passesNeeded,
   takesOf,
+  bestHeldRunOf,
 } from "../../session/progress";
+import { playedNoCleanLine } from "./playedLine";
 import { SUBSCRIPTION_CAP } from "../../session/rotation";
 import { levelsOf } from "../../session/variants";
 import type { SessionRun } from "./hooks/useSessionRun";
@@ -821,7 +823,8 @@ function ExerciseRow({
   const { progress, actions } = session;
   const clean = shownCleanTempoOf(progress, path.id, exercise.id);
   const passed = isExercisePassed(progress, path.id, exercise);
-  const played = takesOf(progress, path.id, exercise.id).length;
+  const playedTakes = takesOf(progress, path.id, exercise.id);
+  const played = playedTakes.length;
   const bar = barLine(exercise, exercise.tempo.passAtBpm);
   const gradable = isGradable(exercise);
   const gradingKey = exerciseGradingKey(exercise, isRunnable(path.id));
@@ -869,7 +872,7 @@ function ExerciseRow({
           <div className="session-quiet">
             <b>
               {clean === null
-                ? t("session.paths.playedNoClean", { count: played })
+                ? playedNoCleanLine(t, played, bestHeldRunOf(playedTakes))
                 : t("session.paths.playedClean", { count: played, bpm: clean })}
             </b>
           </div>

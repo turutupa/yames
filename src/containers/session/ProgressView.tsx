@@ -13,7 +13,8 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { PathTakeRow } from "../../ipc";
 import type { PathDoc } from "../../paths/format";
-import { countsTowardCleanTempo, currentStepOf, evennessOf, isUngradedTake } from "../../session/progress";
+import { bestHeldRunOf, countsTowardCleanTempo, currentStepOf, evennessOf, isUngradedTake } from "../../session/progress";
+import { playedNoCleanLine } from "./playedLine";
 import { findExercise } from "../../session/packs";
 import { totalsFrom } from "../../session/totals";
 import type { SessionRun } from "./hooks/useSessionRun";
@@ -38,6 +39,8 @@ type Series = {
   ungraded: number;
   /** The fastest tempo played, graded or not: what an ungraded player has to go by. */
   topPlayed: number;
+  /** The longest run of bars in a row that held (`bestHeldRunOf`); null: not known from the rows. */
+  bestRun: number | null;
   lastAt: number;
 };
 
@@ -92,6 +95,7 @@ export function groupsFrom(takes: readonly PathTakeRow[], paths: readonly PathDo
         takes: list.length,
         ungraded: list.filter(isUngradedTake).length,
         topPlayed: Math.max(0, ...list.map((t) => t.bpm)),
+        bestRun: bestHeldRunOf(list),
         lastAt: list[list.length - 1].startedAt,
       });
     }
@@ -217,11 +221,11 @@ function PathCard({
             <li className="session-skill" key={s.exerciseId} data-testid={`progress-exercise-${s.exerciseId}`}>
               <div className="session-exercise-text">
                 <div className="session-skill-name">{s.title}</div>
-                <div className="session-quiet">
+                <div className="session-quiet" data-testid={`progress-played-${s.exerciseId}`}>
                   {s.ungraded === s.takes
                     ? t("session.paths.playedUngraded", { count: s.takes, bpm: s.topPlayed })
                     : clean === undefined
-                      ? t("session.paths.playedNoClean", { count: s.takes })
+                      ? playedNoCleanLine(t, s.takes, s.bestRun)
                       : t("session.paths.playedClean", { count: s.takes, bpm: clean })}
                 </div>
               </div>
