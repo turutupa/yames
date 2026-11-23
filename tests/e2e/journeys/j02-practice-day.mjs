@@ -164,7 +164,8 @@ export default {
       expect: "\"What held it back\": the evenness against its pass mark (\"Needs 85%\"); the coach's note says where or how it came apart; the clean tempo does not move",
     }, async (s) => {
       const clean = w.cleanTempo(`${take.path.id}/${take.exercise.id}`);
-      const r = await w.playTake(take.exercise, "sloppy", { startRe: /^Go again/, bpmRe: /Go again, (?:up to )?(\d+) BPM/ });
+      // After the loop the Session is back on the ready screen (Start take), not the result.
+      const r = await w.playTake(take.exercise, "sloppy");
       const row = w.takesSince(t0).at(-1);
       s.keep("take", AppWorld.takeSummary(row));
       s.check("the result says what held it back, against the pass mark", /WHAT HELD IT BACK/i.test(r.text) && /NEEDS \d+%|against a pass mark of \d+%/i.test(r.text),

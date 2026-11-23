@@ -1,0 +1,138 @@
+// Songs and Jam: a song attempt and its verdict as the coach's note; a jam
+// made today's finisher (from Jam's coach row and from Ask), Today's finisher
+// row at 20 and at 10 minutes, "Remove from today" and its Undo.
+import { AppWorld, linesFrom } from "./harness.mjs";
+import { askType, closeAsk, openAsk, openTool } from "./flows.mjs";
+
+const playing = async (d) => !!(await d.invoke("get_state").catch(() => ({}))).isPlaying;
+const has = (d, id) => d.exec(`return !!document.querySelector('[data-testid="${id}"]')`).catch(() => false);
+
+export default {
+  name: "songs-jam",
+  title: "Songs and Jam: a song attempt's verdict, a jam made today's finisher, Today's finisher row, Remove from today and Undo",
+  covers: "Songs library (an included song), play a passage with the input on, \"How that went\"; Jam: save, \"Make this my finisher\" (coach row) with receipt and Undo, the same from Ask; Today at 20 and 10 minutes; Remove from today; Undo",
+  minutes: 6,
+  /** @param {import('./harness.mjs').Journey} J @param {AppWorld} w */
+  async run(J, w) {
+    w.seedReturning();
+    w.size = [1280, 960];
+    const d = await w.launch({ ready: /How long have you got/ });
+    await d.clickText(/^Got it$/, { timeoutMs: 3000 }).catch(() => {});
+
+    await J.step("songs-library", { press: "Songs", expect: "The library: songs that came with Yames (\"Included\"), Import a song" }, async (s) => {
+      await openTool(d, w, "Songs");
+      const t = await w.settle();
+      s.check("the library lists an included song", /Included/.test(t), linesFrom(t, /Included/, 2));
+    });
+
+    await J.step("songs-open", { press: "Open the first included song (and its part, if asked)", expect: "The tab, the transport; no Listen switch on Songs" }, async (s) => {
+      await d.clickIn(/Included/, /./).catch(() => d.clickText(/Included/));
+      await d.clickText(/^Choose|^Lead|^Guitar|Rhythm/, { timeoutMs: 4000 }).catch(() => {});
+      await d.waitFor(`return !/Laying out the music/.test(document.body.innerText)`, 20000);
+      await w.settle();
+      s.check("no Listen switch on Songs", !(await has(d, "transport-listen")));
+    });
+
+    await J.step("songs-attempt", {
+      press: "Play; the guitarist plays for about 10 s; Stop",
+      expect: "Nothing from the coach while it plays; on Stop \"How that went\" with the verdict as a coach note and \"Go again\"",
+    }, async (s) => {
+      await d.clickText(/^Play$/, { timeoutMs: 8000 });
+      await w.env.waitFor(() => playing(d), "the song", 15000).catch(() => {});
+      const during = await w.player.noodle(10, { everyMs: 300 }).then(() => d.exec(`return document.querySelector('[data-testid="tool-coach-line"]')?.innerText ?? null`));
+      s.keep("coachWhilePlaying", during);
+      await s.shot("playing");
+      await d.clickText(/^Stop$/, { timeoutMs: 8000 });
+      const ok = await d.waitText(/How that went|Listening back/, 20000).then(() => true, () => false);
+      await d.waitFor(`return !/Listening back/.test(document.body.innerText)`, 20000);
+      const t = await w.settle();
+      s.check("the verdict comes as \"How that went\"", ok, linesFrom(t, /How that went/, 4));
+      s.check("Go again is offered", /Go again/.test(t));
+      s.keep("verdict", linesFrom(t, /How that went/, 8));
+    });
+
+    await J.step("jam-open", { press: "Tools → Jam", expect: "Jam with the band stopped; the coach row" }, async (s) => {
+      await openTool(d, w, "Jam");
+      const t = await w.settle();
+      s.keep("finisherControl", { make: await has(d, "jam-finisher-make"), row: await has(d, "jam-finisher") });
+      s.keep("top", linesFrom(t, /JAM|New jam/, 4));
+    });
+
+    await J.step("jam-save", { press: "Save (if the jam is not saved yet)", expect: "\"Saved\"; with a saved jam open and the band stopped, \"Make this my finisher\" at the end of the coach row" }, async (s) => {
+      if (!(await has(d, "jam-finisher-make"))) await d.clickText(/^Save$/, { timeoutMs: 5000 }).catch(() => {});
+      const ok = await d.waitFor(`return !!document.querySelector('[data-testid="jam-finisher-make"]')`, 8000);
+      s.check("Make this my finisher is offered on a saved jam", ok);
+      J.jamName = await d.exec(`return document.querySelector('[data-testid="jam-finisher"]')?.innerText ?? null`);
+    });
+
+    await J.step("jam-make-finisher", {
+      press: "Make this my finisher",
+      expect: "\"(jam) is today's finisher: the last part of your Session, not graded.\" with Undo (10 s); the row then shows \"Today's finisher\"",
+    }, async (s) => {
+      await d.clickTestId("jam-finisher-make", 8000);
+      const ok = await d.waitFor(`return !!document.querySelector('[data-testid="jam-finisher-receipt"]')`, 8000);
+      const t = await w.settle(3000);
+      s.check("the receipt", ok, linesFrom(t, /today's finisher/i, 2));
+      s.check("Undo is offered", await has(d, "jam-finisher-undo"));
+      s.keep("receipt", await d.exec(`return document.querySelector('[data-testid="jam-finisher-receipt"]')?.innerText ?? null`));
+    });
+
+    await J.step("jam-ask-make-finisher", {
+      press: "Ask; type \"make this my finisher\", Send",
+      expect: "Already the finisher: \"(jam) is today's finisher already.\" (or an offer with the button \"Make this my finisher\")",
+    }, async (s) => {
+      await openAsk(d);
+      const said = await askType(d, w, "make this my finisher");
+      s.keep("thread", said);
+      s.check("Ask knows the jam on screen", /finisher/i.test(said), said.slice(0, 300));
+      await closeAsk(d);
+    });
+
+    await J.step("today-20", {
+      press: "Today; 20 minutes",
+      expect: "The plan's last row is the jam: \"Finisher · not graded\", \"… the jam you chose to finish on today.\"",
+    }, async (s) => {
+      await d.clickText(/^Today$/);
+      await d.waitText(/How long have you got/, 10000);
+      await d.clickText(/^20$/);
+      const t = await w.settle();
+      s.check("a finisher row", /Finisher · not graded/i.test(t), linesFrom(t, /Finisher/i, 3));
+      s.check("its reason names the jam", /the jam you chose to finish on today/.test(t), linesFrom(t, /chose to finish/, 1));
+    });
+
+    await J.step("today-10", {
+      press: "10 minutes",
+      expect: "\"…, today's finisher, comes at 20 minutes: choose 20 to play it.\" with \"Remove from today\" beside it",
+    }, async (s) => {
+      await d.clickText(/^10$/);
+      const t = await w.settle();
+      s.check("the line says the finisher comes at 20", /today's finisher, comes at 20 minutes/.test(t), linesFrom(t, /comes at/, 1));
+      s.check("Remove from today beside it", (await d.buttons()).some((b) => /Remove from today/.test(b)));
+    });
+
+    await J.step("today-remove", {
+      press: "20 minutes; on the finisher's row \"Remove from today\"",
+      expect: "The row goes; \"Removed (jam) from today's Session. The jam itself is kept.\" with Undo for 10 s",
+    }, async (s) => {
+      await d.clickText(/^20$/);
+      await w.settle();
+      await d.clickText(/^Remove from today$/);
+      const ok = await d.waitFor(`return !!document.querySelector('[data-testid="today-finisher-removed"]')`, 8000);
+      const t = await w.settle(3000);
+      s.check("the receipt", ok && /The jam itself is kept\./.test(t), linesFrom(t, /Removed/, 1));
+      s.check("the finisher row is gone", !/Finisher · not graded/i.test(t));
+      s.check("Undo", await has(d, "today-finisher-remove-undo"));
+    });
+
+    await J.step("today-undo", { press: "Undo", expect: "\"Today's finisher is back as it was.\" and the row is back" }, async (s) => {
+      await d.clickTestId("today-finisher-remove-undo");
+      const t = await d.waitText(/back as it was/, 8000).then(() => w.settle(), () => d.text());
+      s.check("the Undo's receipt", /Today's finisher is back as it was\./.test(t), linesFrom(t, /back as it was/, 1));
+      s.check("the row is back", /Finisher · not graded/i.test(t));
+    });
+
+    await J.step("close", { press: "Close", expect: "The app closes" }, async () => {
+      await w.quit();
+    });
+  },
+};

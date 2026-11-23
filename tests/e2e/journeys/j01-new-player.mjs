@@ -2,7 +2,8 @@
 // Today, then the first Session's offer and "What do you play?" where it
 // applies (Today, with the practice reminder set; Settings → Coach).
 import { AppWorld, linesFrom } from "./harness.mjs";
-import { inSession } from "./flows.mjs";
+import { renderTake } from "../lib/player.mjs";
+import { inSession, scrollToSection } from "./flows.mjs";
 
 /** Set an <input> the way typing does, so React sees it. */
 const setInput = (d, testid, value) =>
@@ -50,16 +51,21 @@ export default {
     });
 
     await J.step("welcome-set-me-up", { press: "Set me up (about two minutes)", expect: "Step 1: \"What do you play?\": Electric Guitar, Acoustic Guitar, Bass; none checked" }, async (s) => {
-      await d.clickText(/^Set me up/);
-      const text = await d.waitText(/What do you play\?|Step \d+ of \d+/, 15000).then(() => w.settle());
-      s.check("the first step asks what you play", /What do you play\?/.test(text), linesFrom(text, /Step \d+ of/, 3));
-      const cards = await d.exec(`return [...document.querySelectorAll('[role=radio]')].filter((r) => r.getBoundingClientRect().width > 0)
-        .map((r) => ({ label: (r.getAttribute('aria-label') || r.innerText || '').trim().split('\\n')[0], checked: r.getAttribute('aria-checked') }))`);
+      // A real pointer click (WebDriver's Element Click), so focus rings behave as for a mouse.
+      await d.clickTextNative(/^Set me up/, { timeoutMs: 5000 }).catch(async (e) => {
+        J.note(`A pointer click (WebDriver Element Click) could not press "Set me up" (${e.message.split("\n")[0]}); pressed by script instead, so the focus-ring check below is not a mouse's.`);
+        await d.clickText(/^Set me up/);
+      });
+      const text = await d.waitText(/What do you play\?/, 15000).then(() => w.settle());
+      s.check("the first step asks what you play", /What do you play\?/.test(text));
+      const cards = await d.exec(`return [...document.querySelectorAll('.onboarding-instrument button[aria-pressed]')].filter((r) => r.getBoundingClientRect().width > 0)
+        .map((r) => ({ label: (r.getAttribute('aria-label') || r.innerText || '').trim().split('\\n')[0], pressed: r.getAttribute('aria-pressed') }))`);
       s.keep("cards", cards);
       s.check("three cards: Electric Guitar, Acoustic Guitar, Bass", ["Electric", "Acoustic", "Bass"].every((n) => cards.some((c) => c.label.includes(n))), cards.map((c) => c.label).join(", "));
-      s.check("none is checked", cards.length > 0 && cards.every((c) => c.checked !== "true"), cards.map((c) => `${c.label}=${c.checked}`).join(", "));
-      const focusRing = await d.exec(`const a = document.activeElement; return a && a.getAttribute('role') === 'radio' ? a.innerText.slice(0, 40) : null`);
-      s.check("opened with the mouse, no card holds the focus", !focusRing, focusRing ?? "");
+      s.check("none is checked", cards.length > 0 && cards.every((c) => c.pressed !== "true"), cards.map((c) => `${c.label}=${c.pressed}`).join(", "));
+      const focus = await d.exec(`const a = document.activeElement; return a ? { text: (a.innerText || a.getAttribute('aria-label') || a.tagName).trim().slice(0, 40), visible: a.matches(':focus-visible') } : null`);
+      s.keep("focus", focus);
+      s.check("opened with the mouse, no card shows a focus ring", !(focus?.visible && /Guitar|Bass/.test(focus.text)), JSON.stringify(focus));
     });
 
     await J.step("instrument-next-unchecked", { press: "Next, with nothing checked", expect: "It moves on; nothing calls the fallback a choice" }, async (s) => {
@@ -76,19 +82,51 @@ export default {
       if (!screen || seen.includes(screen) && screen !== "ready") break;
       seen.push(screen);
       if (screen === "grading") {
-        await J.step("wizard-grading", { press: "Read; then \"Yes, grade my playing\", Next", expect: "Neither answer chosen at first; Next waits for one" }, async (s) => {
-          const next = await d.exec(`const b = [...document.querySelectorAll('button')].find((x) => x.innerText.trim() === 'Next'); return b ? (b.disabled || b.getAttribute('aria-disabled') === 'true') : null`);
-          s.check("Next waits until an answer is chosen", next === true, `Next disabled: ${next}`);
+        const nextDisabled = () => d.exec(`const b = [...document.querySelectorAll('button')].find((x) => x.innerText.trim() === 'Next'); return b ? (b.disabled || b.getAttribute('aria-disabled') === 'true') : null`);
+        await J.step("wizard-grading", { press: "Read; then \"Yes, grade my playing\"", expect: "Neither answer chosen at first; Next waits for one. Yes opens \"How will I hear you?\" in the same step" }, async (s) => {
+          s.check("Next waits until an answer is chosen", (await nextDisabled()) === true);
           await s.shot("before");
-          await d.clickText(/Yes, grade my playing/);
-          await d.clickText(/^Next$/);
+          await d.clickTextNative(/^Yes, grade my playing/, { timeoutMs: 5000 }).catch(() => d.clickText(/^Yes, grade my playing/));
+          await d.waitText(/How will I hear you\?/, 10000);
+          s.keep("nextAfterYes", { disabled: await nextDisabled() });
         });
+        await J.step("wizard-input-heard", {
+          press: "Play a few notes into the input (the virtual guitar, 3 s)",
+          expect: "The meter moves; \"Got it. Yames can hear you.\"; Next is enabled",
+        }, async (s) => {
+          const playing = w.player.noodle(4);
+          const heard = await d.waitText(/Got it\. Yames can hear you\./, 20000).then(() => true, () => false);
+          await s.shot("meter");
+          await playing;
+          s.check("the wizard hears the guitar", heard);
+          s.check("Next is enabled once heard", (await nextDisabled()) === false);
+          if (heard) await d.clickText(/^Next$/);
+          else await d.clickText(/^Skip, I'll set this up later$/);
+        });
+        seen.push("input");
       } else if (screen === "input") {
         await J.step("wizard-input", { press: "Read; then \"Skip, I'll set this up later\"", expect: "Microphone / Direct input, the device list, a meter; a way to skip" }, async (s) => {
           await s.shot("before");
           const t = await d.text();
           s.keep("devices", linesFrom(t, /Input device/i, 3));
           await d.clickText(/^Skip, I'll set this up later$|^Skip$/);
+        });
+      } else if (screen === "hear") {
+        await J.step("wizard-hear-it-work", {
+          press: "Start; the guitarist plays one note on each of the eight beats after the count-in",
+          expect: "\"Starting in 4…\", \"Beat n of 8\", \"Scoring…\", then the eight beats as dots: what was heard, nothing invented",
+        }, async (s) => {
+          await s.shot("before");
+          const notes = [0, 960, 1920, 2880].map((tick) => ({ tick, midi: 52, dur: 480 }));
+          const take = renderTake({ bpm: 90, notes, barTicks: 3840, exerciseBars: 1, bars: 2, style: "good", seed: 3 });
+          const playing = w.player.playOnCountIn(take).catch((e) => ({ error: e.message }));
+          await d.clickText(/^Start$/);
+          const heard = await playing;
+          s.keep("player", { clicksHeard: heard?.clicksHeard, endedBy: heard?.endedBy, error: heard?.error });
+          const t = await d.waitText(/Your eight beats|Didn't hear anything|Try again/, 30000).then(() => w.settle());
+          s.check("the result shows the beats heard", !/Didn't hear anything/.test(t), linesFrom(t, /Hear it work/, 6));
+          await s.shot("result");
+          await d.clickText(/^Next$/, { timeoutMs: 5000 }).catch(() => d.clickText(/^Skip$/));
         });
       } else if (screen === "coach") {
         await J.step("wizard-coach", {
@@ -134,7 +172,8 @@ export default {
       expect: "Suggestions On / Only when I ask; Practice reminder Off / On; Coach model Off / Standard / Studio; no \"What do you play?\" while the reminder is Off",
     }, async (s) => {
       await d.clickText(/^Settings$/);
-      await d.clickText(/^Practice Coach$/);
+      await w.settle();
+      s.keep("section", await scrollToSection(d, /^Practice Coach$/i));
       const text = await w.settle();
       s.check("the reminder row is there", /Practice reminder/.test(text));
       s.check("Suggestions: On / Only when I ask", /Only when I ask/.test(text));

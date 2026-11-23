@@ -141,6 +141,35 @@ export class Driver {
   }
 
   /**
+   * Like `clickText`, but through WebDriver's own Element Click, which moves a
+   * real pointer and presses it: what a mouse does, so `:focus-visible` and
+   * pointer handlers see a mouse rather than a script's `click()`.
+   */
+  async clickTextNative(re, { timeoutMs = 15000, selector = "button, [role=button], [role=radio], [role=tab], a, label" } = {}) {
+    const t0 = Date.now();
+    while (Date.now() - t0 < timeoutMs) {
+      const el = await this.exec(
+        `const [src, flags, sel] = arguments;
+         const re = new RegExp(src, flags);
+         return [...document.querySelectorAll(sel)].find((el) => {
+           const r = el.getBoundingClientRect();
+           const labels = [el.getAttribute('aria-label') || '', (el.innerText || el.textContent || '').trim()];
+           return r.width > 0 && r.height > 0 && !el.disabled && labels.some((l) => l && re.test(l));
+         }) ?? null;`,
+        [re.source, re.flags, selector],
+      );
+      // A W3C element reference; some drivers still answer with the legacy "ELEMENT" key.
+      const id = el && typeof el === "object" ? (el[ELEMENT] ?? el.ELEMENT ?? Object.values(el)[0]) : null;
+      if (id) {
+        await this.call("POST", this.s(`/element/${id}/click`), {});
+        return true;
+      }
+      await sleep(200);
+    }
+    throw new Error(`no clickable ${re} within ${timeoutMs} ms`);
+  }
+
+  /**
    * Click a button matching `buttonRe` inside the smallest element whose text
    * matches `containerRe`: "the Play this of the Four fingers card".
    */

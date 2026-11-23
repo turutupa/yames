@@ -63,6 +63,18 @@ export class AppWorld {
     writeFileSync(file, JSON.stringify(now, null, 2));
   }
 
+  /** Every file under the app's data dir at `rel`, with its size (a download leaves a `.part` there). */
+  filesUnder(rel) {
+    const root = join(this.dataDir, rel);
+    if (!existsSync(root)) return [];
+    return readdirSync(root, { recursive: true, withFileTypes: true })
+      .filter((e) => e.isFile())
+      .map((e) => {
+        const p = join(e.parentPath ?? e.path, e.name);
+        return { file: p.slice(root.length + 1), bytes: Number(spawnSync("stat", ["-c", "%s", p], { encoding: "utf8" }).stdout.trim()) };
+      });
+  }
+
   settings() {
     const file = join(this.dataDir, "settings.json");
     return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
@@ -219,7 +231,7 @@ export class AppWorld {
    * Arm the guitarist, press the Take's start (`startRe`), play `style`, and
    * wait for the result screen. Returns { bpm, text, heard, endedItself }.
    */
-  async playTake(exercise, style, { startRe = /^Start(?: take)?, \d+ BPM/, bpmRe = /Start(?: take)?, (\d+) BPM/, seed } = {}) {
+  async playTake(exercise, style, { startRe = /^(Start(?: take)?, \d+ BPM|Go again)/, bpmRe = /(?:Start(?: take)?|Go again), (?:up to )?(\d+) BPM/, seed, during, startTestId } = {}) {
     const d = this.d;
     const m = await d.waitText(bpmRe, 30000);
     const bpm = Number(m[1]);
@@ -235,7 +247,10 @@ export class AppWorld {
     // Over a band the click stops after the count-in: keep time from the band.
     const playing = exercise.backing?.kind === "jam" ? this.player.playOverBand(take) : this.player.playOnCountIn(take);
     playing.catch(() => {});
-    await d.clickText(startRe, { timeoutMs: 30000 });
+    if (startTestId) await d.clickTestId(startTestId, 30000);
+    else await d.clickText(startRe, { timeoutMs: 30000 });
+    // Something the journey does while the Take runs (a press, a picture).
+    if (during) await during().catch((e) => ({ error: e.message }));
     const heard = await playing.catch((e) => ({ error: e.message }));
     let endedItself = false;
     for (let i = 0; i < 24; i++) {
@@ -247,7 +262,8 @@ export class AppWorld {
       await sleep(250);
     }
     if (!endedItself) await d.clickText(/^End take$/).catch(() => {});
-    await d.waitText(/Go again|Move on|Next|Finish the Session|Back to /i, 60000);
+    // The result screen, in any language.
+    await d.waitFor(`return !!document.querySelector('[data-testid="session-result"]') || /didn.t catch enough/i.test(document.body.innerText)`, 60000);
     const text = await this.settle();
     return { bpm, text, heard, endedItself };
   }

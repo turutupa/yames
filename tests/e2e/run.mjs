@@ -29,6 +29,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 /** A result that met its bar: the pass leads with its closest call (UX audit SES-3). */
 // A pass heads its result "Passed · Needs …" (acceptance pass 2; it was "Closest to the bar").
 const PASSED = /PASS MARK MET|PASSED · /i;
+/** Today on a fresh profile: the kicker "Your first session" and the line "Your first Session finds where you start." (coach, 2026-11-21). */
+const FIRST_SESSION = /YOUR FIRST SESSION|Your first Session finds where you start|FIRST SESSION · FINDS WHERE YOU START/i;
 /** The Paths the suite plays: the one a new player starts on, and a second. */
 const PATHS = [loadPath(FIRST_PATH), loadPath(SECOND_PATH)];
 /**
@@ -494,7 +496,7 @@ async function scenarioPlacement() {
     const today = await d.text();
     await shot(d, "today-first-run");
     check("Today opens for a returning player", /Today/.test(today));
-    check("a fresh profile's Today plans a first Session", /FIRST SESSION · FINDS WHERE YOU START/i.test(today), firstLines(today, /SESSION/i));
+    check("a fresh profile's Today plans a first Session", FIRST_SESSION.test(today), firstLines(today, /SESSION/i));
     await d.clickText(/^5$/);
     await sleep(800);
     const now = await d.text();
@@ -607,7 +609,8 @@ async function scenarioSession() {
     const evenBar = exercise.passBars.find((b) => b.metric === "timingEvenness")?.min;
     // The result leads with what held it back, the bar beside it (UX audit SES-3).
     check("sloppy take: the result names the evenness bar",
-      new RegExp(`against a pass mark of ${Math.round((evenBar ?? 0) * 100)}%`, "i").test(sloppy.text) && /WHAT HELD IT BACK/i.test(sloppy.text),
+      // The pass mark beside the number: "✗ Needs 85%" (it read "… against a pass mark of 85%" before the coach work).
+      new RegExp(`(against a pass mark of|NEEDS) ${Math.round((evenBar ?? 0) * 100)}%`, "i").test(sloppy.text) && /WHAT HELD IT BACK/i.test(sloppy.text),
       firstLines(sloppy.text, /against a pass mark|WHAT HELD IT BACK/i));
     check("sloppy take: saved, caught, not passed, evenness under the bar",
       sloppyRow?.passed === 0 && sloppyRow?.caught === 1 && evenCheck && evenCheck.held === false,
@@ -664,7 +667,7 @@ async function scenarioRelaunch() {
     const today = await d.text();
     await shot(d, "today-after-relaunch");
     info.todayAfterRelaunch = firstLines(today, /WHAT'S IN IT/i, 8);
-    check("after a restart, Today no longer plans a first Session", !/FIRST SESSION · FINDS WHERE YOU START/i.test(today), firstLines(today, /SESSION/i));
+    check("after a restart, Today no longer plans a first Session", !FIRST_SESSION.test(today), firstLines(today, /SESSION/i));
     await d.clickText(/^Progress$/);
     await sleep(1500);
     const progress = await d.text();

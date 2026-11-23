@@ -380,6 +380,21 @@ export class Player {
   }
 
   /**
+   * Noodle: a pluck every `everyMs` for `seconds`, with no click to follow
+   * (a player trying the input in the wizard, or playing over the metronome
+   * without caring where the beat is). Resolves when it has been played.
+   */
+  async noodle(seconds = 3, { everyMs = 400, midi = 52 } = {}) {
+    const play = new Playback(this.env, "guitar");
+    const n = Math.ceil((seconds * 1000) / everyMs);
+    const t0 = now() + 200;
+    for (let k = 0; k < n; k++) play.schedule(play.indexAt(t0 + k * everyMs), pluck(midi + (k % 3) * 2, 0.5, 0.45, rng(k + 1)));
+    await sleep(200 + seconds * 1000);
+    await play.drain();
+    play.stop();
+  }
+
+  /**
    * Arm: listen for the count-in, then play `take` in time with the click.
    *
    * Like a player, it follows the click rather than a clock of its own: every
