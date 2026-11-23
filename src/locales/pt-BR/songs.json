@@ -102,7 +102,8 @@
     },
     "review": {
       "title": "Como foi",
-      "summary": "Compassos {{bars}} a {{percent}}% — {{hits}} de {{of}} notas no lugar",
+      "summary": "Compassos {{bars}} a {{bpm}} BPM — {{hits}} de {{of}} notas no lugar",
+      "summaryBar": "Compasso {{bar}} a {{bpm}} BPM — {{hits}} de {{of}} notas no lugar",
       "again": "De novo",
       "working": "Ouvindo de novo...",
       "passes": "Qual passada",
@@ -156,8 +157,16 @@
       "say": {
         "consistentMiss": {
           "1": "Sempre no mesmo ponto — você perde {{bars}} em {{affected}} de {{goes}}.",
-          "2": "Desmonta {{bars}}: sumiu {{affected}} vezes de {{passes}}.",
+          "2": "Desmonta {{bars}}: sumiu em {{affected}} de {{goes}}.",
           "3": "O resto aguenta. O que some sempre é {{bars}}, em {{affected}} de {{goes}}."
+        },
+        "consistentMissOnce": {
+          "1": "Você perdeu {{bars}} nessa passada.",
+          "2": "Essa passada desmontou {{bars}}.",
+          "3": "O resto aguentou. O que sumiu foi {{bars}}."
+        },
+        "consistentMissWide": {
+          "1": "A maior parte do trecho sumiu, não só {{bars}}."
         },
         "rushing": {
           "1": "Você está na frente do clique {{bars}} — {{amount}} adiantado, do começo ao fim.",

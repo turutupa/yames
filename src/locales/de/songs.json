@@ -94,7 +94,8 @@
     },
     "review": {
       "title": "Wie das lief",
-      "summary": "Takte {{bars}} bei {{percent}} % — {{hits}} von {{of}} Noten saßen",
+      "summary": "Takte {{bars}} bei {{bpm}} BPM — {{hits}} von {{of}} Noten saßen",
+      "summaryBar": "Takt {{bar}} bei {{bpm}} BPM — {{hits}} von {{of}} Noten saßen",
       "again": "Noch mal",
       "working": "Hört noch mal rein ...",
       "passes": "Welcher Durchgang",
@@ -145,8 +146,16 @@
       "say": {
         "consistentMiss": {
           "1": "Immer dieselbe Stelle — {{bars}} ist es bei {{affected}} von {{goes}} weg.",
-          "2": "Es fällt {{bars}} auseinander: {{affected}}-mal von {{passes}} weg.",
+          "2": "Es fällt {{bars}} auseinander: bei {{affected}} von {{goes}} weg.",
           "3": "Der Rest hält. Weg ist es immer wieder {{bars}} — bei {{affected}} von {{goes}}."
+        },
+        "consistentMissOnce": {
+          "1": "Du hast {{bars}} bei diesem Durchgang verloren.",
+          "2": "Dieser Durchgang fällt {{bars}} auseinander.",
+          "3": "Der Rest hielt. Weg war {{bars}}."
+        },
+        "consistentMissWide": {
+          "1": "Der größte Teil der Passage fehlte, nicht nur {{bars}}."
         },
         "rushing": {
           "1": "Du bist {{bars}} vor dem Klick — durchgehend {{amount}} zu früh.",
