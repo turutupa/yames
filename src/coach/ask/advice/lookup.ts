@@ -589,20 +589,31 @@ const HANDS_NO_EFFECT_SPAN = new RegExp(`(${HANDS_NO_EFFECT.source}).*?${CLAUSE_
  * question naming one of these gets no entry however it scores. The data test
  * holds that no ask matches any of them.
  */
-const NOT_ADVICE: readonly { test(s: string): boolean }[] = [
+/**
+ * adv17: the set-up refusals, split out of `NOT_ADVICE` (whose union is unchanged) because they are the only
+ * refusals a SYMPTOM question may leave for the triage entry (`adviceRoute`): the set-up named (a setup, the
+ * action, the truss rod or relief, the nut or saddle, new strings, a string's height). This list is the lifted
+ * side, enumerated; every other refusal (`REPAIR_REFUSALS`, `NOT_ADVICE_MORE`, tuning, pain, a card, gear noise)
+ * stays a refusal whatever the question says about a sound.
+ */
+const SET_UP_REFUSALS: readonly { test(s: string): boolean }[] = [
   // Set-up and repair. "Set up" only of the instrument (adv6, review R3: "set up a practice routine" is advice).
   /\b(get|getting|got|have|having|had|need|needs|needed|do|does|doing|did|book) (it |my guitar |my bass |the guitar |the bass |this guitar |this bass )?(a |an )?(pro |proper |professional |new |full )?set ?up\b/,
   /\bset ?up (on )?(my|the|a|an|this|that|your) (guitar|bass|instrument|neck|electric|acoustic)\b|\b(guitar|bass|instrument|neck)s? set ?ups?\b/,
   // Review adv6 LOW 3: the one-word noun always (the advice phrasings say "set up"), "set my guitar up",
   // "needs setting up".
   /\bsetups?\b|\bset (my|the|this|that|your|a) (\w+ )?(guitar|bass|instrument|strat|tele|les paul|p bass|j bass) up\b|\b(need|needs|needed|needing) (\w+ )?setting up\b|\bsetting up (my|the|this|a) (\w+ )?(guitar|bass|instrument)\b/,
-  /\b(action|string height|truss|relief|saddle|nut|intonation|luthier|refret|fret (level|dress|job)|restring|re string|(change|changing|replace|replacing) (my |the )?strings|new strings|gauges?|pickup height|jack|pots|solder\w*|wiring|crackl\w*)\b/,
+  // adv17: the electrical and tuning words of this list moved to `REPAIR_REFUSALS` (never lifted).
+  /\b(action|string height|truss|relief|saddle|nut|luthier|refret|fret (level|dress|job)|restring|re string|(change|changing|replace|replacing) (my |the )?strings|new strings|gauges?|pickup height)\b/,
   // adv8 (review adv7 finding 1, en-6's two misleading answers): the set-up symptoms. The strings
   // sitting too high or too far from the fretboard (the action without the word; the strings are the
   // subject, so "my fingers lift too far from the fretboard" stays a fretting question).
   /\bstrings? (are |is |sit |sits |seem |seems |feel |feels |look |looks )?(\w+ )?(too |very |really |so |quite |way )?(high|far|low) (up )?(off|above|from|over) the (fretboard|fingerboard|frets?|neck)\b/,
   /\bstrings? (are |is |sit |sits |seem |seems |feel |feels )(\w+ )?(too|very|really|so|way) (high|low)$/,
 ];
+/** adv17: the rest of the old set-up and repair word list: tuning (intonation) and the electrics. Never lifted. */
+const REPAIR_REFUSALS: readonly { test(s: string): boolean }[] = [/\b(intonation|jack|pots|solder\w*|wiring|crackl\w*)\b/];
+const NOT_ADVICE: readonly { test(s: string): boolean }[] = [...SET_UP_REFUSALS, ...REPAIR_REFUSALS];
 /**
  * adv12: the guards that read a SOUND (a buzz, a dead or choked note, strings gone dead) or ask whether the
  * instrument is at fault. Under `SYMPTOM_ROUTE = "triage"` a symptom question (`isSymptomQuestion`) leaves
@@ -862,10 +873,20 @@ export type AdviceRoute = "refuse" | "triage" | "rank";
 export function adviceRoute(text: string, route: SymptomRoute = symptomRoute()): AdviceRoute {
   if (asksAboutTuning(text) || asksAboutPain(text) || matchCard(text) !== null || tuningSymptom(text)) return "refuse";
   const s = normalizeQuestion(text).replace(/\?/g, "").trim();
-  if (NOT_ADVICE.some((re) => re.test(s)) || NOT_ADVICE_MORE.some((re) => re.test(s))) return "refuse";
-  if (route === "triage" && (GEAR_NOISE.test(s) || OLD_STRINGS.test(s))) return "refuse";
+  if (REPAIR_REFUSALS.some((re) => re.test(s)) || NOT_ADVICE_MORE.some((re) => re.test(s))) return "refuse";
+  if (route === "triage" && GEAR_NOISE.test(s)) return "refuse";
+  // adv17: a symptom question whose only refusal is the set-up named (`setUpNamed`) goes to the triage entry, and
+  // only to it (`symptomAnswer`); the triage entry's own check says no to repair-only questions. Under "off", and
+  // for a question with no sound in it, the set-up refusals refuse as before.
+  const setUp = setUpNamed(s, route);
   if (route === "triage" && isSymptomQuestion(s)) return "triage";
+  if (setUp) return "refuse";
   return SET_UP_FAULTS.some((re) => re.test(s)) ? "refuse" : "rank";
+}
+
+/** adv17: the set-up refusals (`SET_UP_REFUSALS`), and under the route "triage" strings gone old (`OLD_STRINGS`). */
+function setUpNamed(s: string, route: SymptomRoute = symptomRoute()): boolean {
+  return SET_UP_REFUSALS.some((re) => re.test(s)) || (route === "triage" && OLD_STRINGS.test(s));
 }
 
 /**
@@ -1590,6 +1611,74 @@ export function bareRestatement(query: string, index: AdviceIndex, doc: number):
   return form && closeRestatement(query, index, doc);
 }
 
+/**
+ * adv17 (en-15 / en-16: "how do i stop being nervous before a presentation" shown "How to prepare to play for
+ * other people", "how to speed up my reading" shown "How to read note values and rhythms"): the entries whose
+ * headings and asks an everyday question shares (nerves, learning and memorising, listening, reading, a steady
+ * rhythm) and whose own technique questions name music. Such an entry is shown only when the question itself
+ * puts it in music (`MUSIC_CONTEXT`). Removes cards only. Measured on every development set
+ * (`plans/coach/progress/adv17.md`): the practising entries (warming up, mistakes, going slow, raising the
+ * tempo, building speed, the ear) are left out, because their own questions are asked without a music word
+ * ("is 15 minutes a day enough", "do i need to warm up before i play") and guarding them cost 2 to 6 right
+ * answers each; the check says no to the everyday questions that reach them.
+ */
+export const MUSIC_CONTEXT_IDS: readonly AdviceId[] = [
+  "mind.nerves",
+  "songs.learn",
+  "songs.memorise",
+  "songs.byEar",
+  "reading.rhythm",
+  "reading.neck",
+  "jam.listen",
+  "picking.strumPatterns",
+];
+/**
+ * adv17: the words that put a question in music, a closed list (the SAFE side: what counts, never a list of
+ * everyday topics to refuse). The instrument and its parts, music and its pieces, the band and the gig, the
+ * metronome, and the techniques by name. Not "stage", "perform", "reading", "notes", "practice", "speed",
+ * "memory", "nerves", "warm up", "rhythm", "tempo", "record", "play": an everyday question shares those.
+ * A word that has an everyday sense too ("solo", "band", "jam", "tab", "bend") counts only in a musical phrase.
+ */
+const MUSIC_CONTEXT = new RegExp(
+  [
+    // The instrument and its parts.
+    "\\b(guitars?|guitarists?|bass|basses|bassists?|bass player|instruments?|ukuleles?|ukes?|acoustic|strat|tele|les paul)\\b",
+    "\\b(strings?|frets?|fretted|fretting|fretboard|fingerboard|headstock|capo|plectrums?|picking hand|fretting hand|strumming hand)\\b",
+    // Music and its pieces.
+    "\\b(music|musical|musicians?|songs?|melod(y|ies)|chords?|scales|riffs?|licks?|arpeggios?|pentatonic|soloing|tablature|sheet music|notation|key signature|time signature|chorus|verse|lyrics|bass ?lines?)\\b",
+    "\\b(play|playing|played|learn|learning|improvis\\w*|write|writing|practi[cs]e|practi[cs]ing) (a |the |my |this |that |some )?(\\w+ )?solos?\\b",
+    "\\b(read|reading|learn|learning|from|use|using|with|without|guitar|bass) (the |a |some )?tabs?\\b",
+    // Singing and the ear.
+    "\\b(sing|sings|singing|sang|vocals?|by ear|ear training|sight ?read\\w*)\\b",
+    // The band, the gig, the stage of a musician.
+    "\\b(in|with|join|joining|for) (a |the |my |our )?band\\b|\\b(my|our|the) band\\b|\\bband (practice|mates?|rehearsal)\\b|\\bbandmates?\\b",
+    "\\b(gigs?|gigging|open mic|recitals?|concerts?|setlist|busk\\w*|jamming|jam sessions?|jam (along|with|over))\\b",
+    // The metronome.
+    "\\b(metronome|click track|bpm|beats per minute)\\b",
+    // The techniques, by name.
+    "\\b(palm mut\\w*|hammer ?ons?|pull ?offs?|vibrato|legato|staccato|alternate picking|economy picking|sweep picking|fingerpick\\w*|fingerstyle|strum\\w*|barre|power chords?|ghost notes?|syncopation|subdivisions?|off ?beats?)\\b",
+    "\\b(bend|bends|bending|slide|slides|sliding) (a |the |my |each |every )?(\\w+ )?(notes?|strings?)\\b",
+    // Note values, a wrong note played, notes on the neck, a tune or a jam as the thing played.
+    "\\b((quarter|eighth|sixteenth|half|whole|dotted) notes?|eighths|sixteenths|note (values|lengths))\\b",
+    "\\bwrong notes?\\b|\\b(notes?|frets?|positions?|shapes?) (are |is )?(on|up|along|across) the neck\\b",
+    "\\b(a|the|this|that|new|whole) tunes?\\b|\\b(a|the|this|that|our|my) jam\\b",
+    // The player's playing, as a noun, and playing for listeners.
+    "\\b(my|your|the|our) playing\\b|\\bplay(ing)? (\\w+ )?(for|in front of) (my |the |other |some |a few )?(people|friends|family|others|an audience|audience|a crowd|crowds?|listeners)\\b",
+    // Someone hearing or watching the player play, the question ending there ("when people are watching me play").
+    "\\bme play(ing)?$",
+    // A strumming pattern written out ("down down up up down up"); the metronome's click as the thing to play to.
+    "\\b(down|up)( (down|up)){2,}\\b|\\b(with|to|off|lose|losing|lost|follow|following) (a |the )?click\\b",
+    // Playing faster or slower, with no object between ("how do i play faster"); shredding; noodling.
+    "\\bplay(ing)? (way |much |a lot |a bit |really |so )?(fast|faster|quicker|slow|slower|cleaner)\\b|\\b(shred|shredding|noodl\\w*)\\b",
+    // Notes fluffed or hit, and the ear trained.
+    "\\b(mess\\w* up|fluff\\w*|flub\\w*|botch\\w*|hit|hitting|play|playing|played) (a |the |the same |some |any |few )?(wrong |right |high |low )?notes?\\b|\\b(train|training|trained) (my |your |the |an )?ears?\\b",
+  ].join("|"),
+);
+/** adv17: whether the question itself names music (`MUSIC_CONTEXT`). */
+export function musicContext(text: string): boolean {
+  return MUSIC_CONTEXT.test(normalizeQuestion(text).replace(/\?/g, "").trim());
+}
+
 /** The triage entry's answer, or null when the language has none. */
 function triageAnswer(file: AdviceFile): AdviceAnswer | null {
   const triage = file.entries[TRIAGE_ID];
@@ -1633,7 +1722,8 @@ function withCaveat(file: AdviceFile, id: AdviceId): AdviceAnswer | null {
  */
 function symptomAnswer(text: string, file: AdviceFile, lang: string): AdviceAnswer | null {
   const s = normalizeQuestion(text).replace(/\?/g, "").trim();
-  if (SET_UP_FAULTS.some((re) => re.test(s))) return triageAnswer(file);
+  // adv17: a symptom question that names the set-up gets the triage entry and never any other entry.
+  if (SET_UP_FAULTS.some((re) => re.test(s)) || setUpNamed(s)) return triageAnswer(file);
   const index = indexFor(file, lang);
   const hit = rankAdvice(text, index)[0];
   if (!hit || !passesGate(hit) || !SYMPTOM_PRONE_IDS.includes(hit.id)) return triageAnswer(file);
@@ -1660,6 +1750,8 @@ export function adviceFor(text: string, lng: string): AdviceAnswer | null {
   const index = indexFor(file, lang);
   const hit = rankAdvice(text, index)[0];
   if (!hit || !passesGate(hit)) return null;
+  // adv17: an entry an everyday question can share is shown only when the question names music.
+  if (MUSIC_CONTEXT_IDS.includes(hit.id) && !musicContext(text)) return null;
   // adv12, the destination gate (part of the route: never under "off"): a top entry that a faulty instrument
   // could be mistaken for is shown bare only for a close restatement of its own how-to; otherwise, under
   // "caveat", that entry under the caveat (adv13), and under "replace" the triage entry (adv12).
