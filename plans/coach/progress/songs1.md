@@ -10,7 +10,9 @@ All four causes are the TEST's; nothing under `src/` changed.
 | 2999 `coach-songs1-seek-before` | d95c98c0 | never walks back x3 zooms, keeps your place, lands x3 zooms; `--repeat-each 100` | 14 failed / 686 passed: keeps your place 13 of 100, lands at zoom 1 1 of 100, never walks back 0 of 300 |
 | 3006 `coach-songs1-review-a` | review fix + "old check" log | takes the tab's own frame x3 heights, `--repeat-each 60` | 180 passed; the old read would have failed 3 of 180 (2.05 px) |
 | 3007 `coach-songs1-seek-diag` | d95c98c0 checks + diagnostics | keeps your place, lands x3; `--repeat-each 100` | 6 failed / 394 passed (keeps your place 6 of 100), every failure with a resize render between the read and the click |
-| 3044 `coach-songs1-seek-after` | the fix | as 2999 | pending |
+| 3044 `coach-songs1-seek-after` | the fix | as 2999 | 700 passed (23.5m): keeps your place 0 of 100, lands 0 of 300, never walks back 0 of 300 |
+| 3045 `coach-songs1-tsc` | the fix | `tsc --noEmit` | green |
+| 3066 `coach-songs1-songs-all` | the fix | every `tests/layout/songs-*.spec.ts`, once | pending |
 
 ## Scenes
 
