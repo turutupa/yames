@@ -475,6 +475,7 @@
       "none": "Oggi niente di valutato.",
       "moved": "Cosa è cambiato",
       "beforeSession": "Prima di questa sessione",
+      "judgedBars": "{{value}}: misurato sulle battute da {{from}} a {{to}}",
       "takesAt": "{{count}} take, l'ultimo a {{bpm}} BPM",
       "takesAt_many": "{{count}} take, l'ultimo a {{bpm}} BPM",
       "takesAt_other": "{{count}} take, l'ultimo a {{bpm}} BPM",
@@ -938,7 +939,8 @@
         "hearBack": "Ascolta la battuta {{bar}}: la tua, poi la demo",
         "hearYours": "La tua: battuta {{bar}} · Stop",
         "hearDemo": "Demo: battuta {{bar}} · Stop",
-        "hearBackTune": "Ascolta la tua battuta {{played}}, poi la demo della battuta {{tune}}",
+        "hearBackTune": "Ascolta la battuta {{tune}} della melodia, giro {{round}}: la tua, poi la demo",
+        "hearYoursTune": "La tua: battuta {{tune}} della melodia, giro {{round}} · Stop",
         "hearDemoTune": "Demo: battuta {{tune}} della melodia · Stop",
         "try": "Cosa dovrei provare?"
       },

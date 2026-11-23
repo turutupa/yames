@@ -455,6 +455,7 @@
       "none": "今日は採点した課題がありません。",
       "moved": "変わったこと",
       "beforeSession": "このセッションの前",
+      "judgedBars": "{{value}}：{{from}}〜{{to}} 小節目で計測",
       "takesAt": "{{count}} テイク、最後は {{bpm}} BPM",
       "takesAt_other": "{{count}} テイク、最後は {{bpm}} BPM",
       "noTakes": "このセッションではテイクがありません。",
@@ -904,7 +905,8 @@
         "hearBack": "{{bar}} 小節目を聴く：自分の演奏、次にお手本",
         "hearYours": "自分の演奏：{{bar}} 小節目 · 停止",
         "hearDemo": "お手本：{{bar}} 小節目 · 停止",
-        "hearBackTune": "自分の {{played}} 小節目を聴く、次に曲の {{tune}} 小節目のお手本",
+        "hearBackTune": "曲の {{tune}} 小節目を聴く、{{round}} 回目：自分の演奏、次にお手本",
+        "hearYoursTune": "自分の演奏：曲の {{tune}} 小節目、{{round}} 回目 · 停止",
         "hearDemoTune": "お手本：曲の {{tune}} 小節目 · 停止",
         "try": "何を試せばいいですか？"
       },

@@ -78,7 +78,7 @@ import { ALT } from "../../../session/testKit";
 
 const EXERCISE = ALT.steps.flatMap((s) => s.exercises).find((e) => e.bars >= 3) ?? ALT.steps[0].exercises[0];
 const TAKE = buildTake(ALT, EXERCISE, 90);
-const BAR = { played: 7, pattern: Math.min(3, EXERCISE.bars) };
+const BAR = { played: 7, pattern: Math.min(3, EXERCISE.bars), round: 2 };
 
 function setup(over: Partial<HearBackInput> = {}) {
   let queue: Promise<unknown> = Promise.resolve();

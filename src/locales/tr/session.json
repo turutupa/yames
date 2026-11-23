@@ -456,6 +456,7 @@
       "none": "Bugün hiçbir şey notlanmadı.",
       "moved": "Ne değişti",
       "beforeSession": "Bu oturumdan önce",
+      "judgedBars": "{{value}}: {{from}}. ile {{to}}. ölçüler arasında ölçüldü",
       "takesAt": "{{count}} deneme, sonuncusu {{bpm}} BPM'de",
       "takesAt_other": "{{count}} deneme, sonuncusu {{bpm}} BPM'de",
       "noTakes": "Bu seansta deneme yok.",
@@ -905,7 +906,8 @@
         "hearBack": "{{bar}}. ölçüyü dinle: seninki, sonra demo",
         "hearYours": "Seninki: {{bar}}. ölçü · Durdur",
         "hearDemo": "Demo: {{bar}}. ölçü · Durdur",
-        "hearBackTune": "Senin {{played}}. ölçünü dinle, sonra {{tune}}. ölçünün demosunu",
+        "hearBackTune": "Melodinin {{tune}}. ölçüsünü dinle, {{round}}. geçiş: seninki, sonra demo",
+        "hearYoursTune": "Seninki: melodinin {{tune}}. ölçüsü, {{round}}. geçiş · Durdur",
         "hearDemoTune": "Demo: melodinin {{tune}}. ölçüsü · Durdur",
         "try": "Ne denemeliyim?"
       },

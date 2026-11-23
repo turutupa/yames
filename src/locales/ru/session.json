@@ -493,6 +493,7 @@
       "none": "Сегодня ничего не оценивалось.",
       "moved": "Что сдвинулось",
       "beforeSession": "До этой сессии",
+      "judgedBars": "{{value}}: измерено по тактам с {{from}} по {{to}}",
       "takesAt": "{{count}} дубль, последний на {{bpm}} BPM",
       "takesAt_few": "{{count}} дубля, последний на {{bpm}} BPM",
       "takesAt_many": "{{count}} дублей, последний на {{bpm}} BPM",
@@ -970,7 +971,8 @@
         "hearBack": "Послушать такт {{bar}}: ваш, затем демо",
         "hearYours": "Ваш: такт {{bar}} · Стоп",
         "hearDemo": "Демо: такт {{bar}} · Стоп",
-        "hearBackTune": "Послушать ваш такт {{played}}, затем демо такта {{tune}}",
+        "hearBackTune": "Послушать такт {{tune}} мелодии, раз {{round}}: ваш, затем демо",
+        "hearYoursTune": "Ваш: такт {{tune}} мелодии, раз {{round}} · Стоп",
         "hearDemoTune": "Демо: такт {{tune}} мелодии · Стоп",
         "try": "Что мне попробовать?"
       },

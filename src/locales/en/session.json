@@ -457,6 +457,7 @@
       "none": "Nothing graded today.",
       "moved": "What moved",
       "beforeSession": "Before this Session",
+      "judgedBars": "{{value}}: measured on bars {{from}} to {{to}}",
       "takesAt": "{{count}} take, last at {{bpm}} BPM",
       "takesAt_other": "{{count}} takes, last at {{bpm}} BPM",
       "noTakes": "No Takes this Session.",
@@ -906,7 +907,8 @@
         "hearBack": "Hear bar {{bar}}: yours, then the demo",
         "hearYours": "Yours: bar {{bar}} · Stop",
         "hearDemo": "Demo: bar {{bar}} · Stop",
-        "hearBackTune": "Hear your bar {{played}}, then the demo of bar {{tune}}",
+        "hearBackTune": "Hear bar {{tune}} of the tune, round {{round}}: yours, then the demo",
+        "hearYoursTune": "Yours: bar {{tune}} of the tune, round {{round}} · Stop",
         "hearDemoTune": "Demo: bar {{tune}} of the tune · Stop",
         "try": "What should I try?"
       },

@@ -455,6 +455,7 @@
       "none": "Hôm nay chưa có gì được chấm.",
       "moved": "Điều đã thay đổi",
       "beforeSession": "Trước buổi tập này",
+      "judgedBars": "{{value}}: đo trên ô nhịp {{from}} đến {{to}}",
       "takesAt": "{{count}} lượt, lượt cuối ở {{bpm}} BPM",
       "takesAt_other": "{{count}} lượt, lượt cuối ở {{bpm}} BPM",
       "noTakes": "Buổi tập này không có lượt nào.",
@@ -904,7 +905,8 @@
         "hearBack": "Nghe ô nhịp {{bar}}: của bạn, rồi bản mẫu",
         "hearYours": "Của bạn: ô nhịp {{bar}} · Dừng",
         "hearDemo": "Bản mẫu: ô nhịp {{bar}} · Dừng",
-        "hearBackTune": "Nghe ô nhịp {{played}} của bạn, rồi bản mẫu ô nhịp {{tune}}",
+        "hearBackTune": "Nghe ô nhịp {{tune}} của giai điệu, vòng {{round}}: của bạn, rồi bản mẫu",
+        "hearYoursTune": "Của bạn: ô nhịp {{tune}} của giai điệu, vòng {{round}} · Dừng",
         "hearDemoTune": "Bản mẫu: ô nhịp {{tune}} của giai điệu · Dừng",
         "try": "Tôi nên thử gì?"
       },

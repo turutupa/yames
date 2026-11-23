@@ -455,6 +455,7 @@
       "none": "今天沒有評分的內容。",
       "moved": "有什麼變化",
       "beforeSession": "本次練習之前",
+      "judgedBars": "{{value}}：依第 {{from}} 到 {{to}} 小節測得",
       "takesAt": "{{count}} 遍，最後一遍 {{bpm}} BPM",
       "takesAt_other": "{{count}} 遍，最後一遍 {{bpm}} BPM",
       "noTakes": "這節課沒有彈任何一遍。",
@@ -904,7 +905,8 @@
         "hearBack": "聽第 {{bar}} 小節：先聽你的，再聽示範",
         "hearYours": "你的：第 {{bar}} 小節 · 停止",
         "hearDemo": "示範：第 {{bar}} 小節 · 停止",
-        "hearBackTune": "聽你的第 {{played}} 小節，再聽曲子第 {{tune}} 小節的示範",
+        "hearBackTune": "聽曲子第 {{tune}} 小節，第 {{round}} 輪：先聽你的，再聽示範",
+        "hearYoursTune": "你的：曲子第 {{tune}} 小節，第 {{round}} 輪 · 停止",
         "hearDemoTune": "示範：曲子第 {{tune}} 小節 · 停止",
         "try": "我該試什麼？"
       },

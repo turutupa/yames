@@ -3026,6 +3026,14 @@ export function MainWindow() {
             skipKey={platformKey(keyBindings["session-next"] || "")}
             previousKey={platformKey(keyBindings["session-prev"] || "")}
             inputDevice={evaluation.openDevice ?? evaluation.selectedDevice ?? null}
+            inputChannel={evaluation.selectedChannel}
+            // The open device is still listed (the list follows plug and
+            // unplug); the system default (no name) counts as present.
+            inputPresent={
+              !evaluation.enabled ||
+              evaluation.openDevice === null ||
+              evaluation.devices.some((d) => d.name === evaluation.openDevice)
+            }
             onChooseInput={openAudioSettings}
             onTestInput={() => setInputTestOpen(true)}
             pedalMapped={
