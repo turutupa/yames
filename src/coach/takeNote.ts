@@ -30,7 +30,7 @@
 import type { PathTakeRow, PracticeSegmentEndedPayload } from "../ipc";
 import type { Exercise } from "../paths/format";
 import type { BarCell, Line } from "../session/coachWords";
-import { barStrip, decidingCheck, notCaughtHint, shownWindow, takeLine, wholeTakeValue } from "../session/coachWords";
+import { barStrip, decidingCheck, judgedBars, notCaughtHint, shownWindow, takeLine, wholeTakeValue } from "../session/coachWords";
 import type { BarCheck, TakeVerdict } from "../session/grade";
 import { rungAbove } from "../session/ladder";
 import { factsOf, heardItOf, isUngradedTake, takesOf, type PlayerProgress } from "../session/progress";
@@ -373,7 +373,10 @@ export function factLine(outcome: Pick<TakeOutcome, "grade" | "measures">, exerc
     // When the result names a window, the line prints the whole Take's own
     // share over that base and marks it by the same rule as the two above
     // (e2fd second review, item 1).
-    const whole = wholeTake ? wholeTakeValue("noteIdentity", measures) : null;
+    // Whenever the scorer's window is a stretch, not only when the result
+    // names it: a pass led by extra notes names none, and its window share
+    // over the whole Take's base was still false (e2fd third read, M1).
+    const whole = judgedBars(measures) !== null ? wholeTakeValue("noteIdentity", measures) : null;
     items.push({
       kind: "rightNotes",
       mark: whole !== null ? ownMark("noteIdentity", "none") : markOf("noteIdentity", "none"),

@@ -74,3 +74,30 @@ copies into `grade.checks`, `met` = `held`) are ONE window's: on a pass the firs
   bar, so a bar outnumbered once resets the repeat count. Consistent with the owner's "same count".
 - 9 LOW fixed: the e2e helper reads the whole number block, and checks the extras fact's naming.
 - 10 LOW fixed: `takesAt` spacing restored in 7 locales; fr "Relevé sur les mesures".
+
+## Second review (`/tmp/coach-orch/s14/e2fd-review2.md`, MERGE AFTER 1), round 2 (`coach` merged in first: b246cecc)
+- 1 MEDIUM fixed (8dc104a2): with a window named, the right-notes fact prints the whole Take's share
+  (right / (right+wrong+octave), pass.rs's formula on every finished bar) over its base, "in the whole
+  Take" (`session.note.fact.rightNotesWhole`), marked by `ownMark` (`wholeTakeValue("noteIdentity")`).
+  Ask's right-notes line reads the same fact.
+- 2 MEDIUM fixed (56b4d0c0), `coachWords.numberWindow` (a rate's window when it is a stretch; extra notes
+  print the Take's count, so none):
+  - ready line: "Last Take: 94% of the notes heard on bars 1 to 4." (`session.note.ready.lastValueBars`);
+  - recap: a line under its number, "Measured on bars 3 to 6" (reuses `session.result.judgedBars`,
+    `.session-recap-bars`);
+  - Ask pass-mark card: first line "Take 2 was judged on its bars 3 to 6, and the numbers here are from
+    those bars."; extra notes are that stretch's count, named ("Extra notes: 0 in bars 3 to 6 of Take 2,
+    within the pass mark of 2 or fewer in 4 bars."): the false "6 … within the pass mark" is gone;
+  - Ask changed card: "Take N's number was measured on its bars X to Y." (and the earlier Take's, from its
+    stored `measures.pass`). Bodies only: no `short` line, no choice-prefix input changed.
+  Note: most Takes are longer than the scorer's window, so these lines appear on ordinary Takes too.
+- 4 LOW fixed: "Before this Session" hides only when an EARLIER step passed or missed on the Exercise
+  (`gradedBeforeInSession`); test in oneTake.test.ts.
+- 3 LOW fixed: a notes-heard miss on a named stretch leads "I heard 94% of the notes in bars 1 to 4, and
+  timing can't pass without them." (`session.coach.below.heardBars`).
+- 8 LOW fixed: `judgedExtras` = "3 extra notes in bars 5 to 8".
+- 6 LOW: the fixture's `perBar` agrees with its counts (tested); the old misleading title renamed.
+  LEFT: a test that renders the result screen itself (no render harness for SessionView's result exists
+  in vitest; the layout spec `result-number` renders it). 5, 7 LOW left as the review left them.
+- it: "Ultimo take" in the ready lines (Take masculine).
+- Strings: 8 new keys + 1 changed, 15 locales (4 sonnet translators, 1 sonnet read-back, pl fixed).

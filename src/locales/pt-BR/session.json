@@ -408,6 +408,7 @@
         "extras": "{{extras}} notas que eu não esperava. Abafe as cordas soltas se estiverem soando.",
         "accents": "Em média, os acentos marcados saíram {{value}}% mais fortes que as outras notas.",
         "notes": "{{value}}% das notas que consegui identificar eram as escritas. Mesmas notas, mesmo andamento, e atenção às casas.",
+        "notesBars": "Nos compassos {{from}} a {{to}}, {{value}}% das notas que consegui identificar eram as escritas. Mesmas notas, mesmo andamento, e atenção às casas.",
         "evenSome": "{{value}}% de regularidade para uma meta de {{bar}}%, e {{missed}} notas não soaram. Mesmas notas, mesmo andamento, todas elas."
       },
       "passedSome": "Entraram {{heard}} de {{expected}} notas, regulares por {{bars}} compassos seguidos a {{bpm}} BPM.",

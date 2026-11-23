@@ -422,6 +422,7 @@
         "extras": "Nuty, których się nie spodziewałem: {{extras}}. Wycisz wolne struny, jeśli dzwonią.",
         "accents": "Zaznaczone akcenty wypadły średnio o {{value}}% głośniej niż pozostałe nuty.",
         "notes": "{{value}}% nut, których wysokość rozpoznałem, było zapisanymi. Te same nuty, to samo tempo, i uważaj na progi.",
+        "notesBars": "W taktach od {{from}} do {{to}} {{value}}% nut, których wysokość rozpoznałem, było zgodnych z zapisem. Te same nuty, to samo tempo, i uważaj na progi.",
         "evenSome": "Równość {{value}}% przy poprzeczce {{bar}}%, a {{missed}} nut nie zabrzmiało. Te same nuty, to samo tempo, każda z nich."
       },
       "passedSome": "Na miejscu {{heard}} z {{expected}} nut, równo przez {{bars}} taktów z rzędu przy {{bpm}} BPM.",

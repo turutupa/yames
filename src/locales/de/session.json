@@ -394,6 +394,7 @@
         "extras": "{{extras}} Töne, mit denen ich nicht gerechnet habe. Dämpf die freien Saiten, falls sie mitklingen.",
         "accents": "Im Durchschnitt kamen die markierten Akzente {{value}} % lauter heraus als die anderen Töne.",
         "notes": "{{value}} % der Töne, deren Höhe ich erkennen konnte, waren die notierten. Gleiche Töne, gleiches Tempo, und achte auf die Bünde.",
+        "notesBars": "In Takt {{from}} bis {{to}} waren {{value}} % der Töne, deren Höhe ich erkennen konnte, die notierten. Gleiche Töne, gleiches Tempo, und achte auf die Bünde.",
         "evenSome": "{{value}} % gleichmäßig bei einer Latte von {{bar}} %, und {{missed}} Töne kamen nicht. Gleiche Töne, gleiches Tempo, jeder einzelne."
       },
       "passedSome": "{{heard}} von {{expected}} Tönen saßen, gleichmäßig über {{bars}} Takte am Stück bei {{bpm}} BPM.",

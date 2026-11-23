@@ -140,7 +140,27 @@ export function shownWindow(
   // window's verdict, and that window is named with its own count
   // (`windowExtras`) beside the Take's (e2fd review, item 1).
   if (check.metric === "extraNotes" && check.met !== false) return null;
-  return judgedBars(measures);
+  return checkBars(check.metric, measures);
+}
+
+/**
+ * The bars one check's figure was measured on, when they are not the whole
+ * Take. Every check reads the scorer's window, except `evennessHold`, which
+ * `score/pass.rs` reads over the LAST `overBars` bars of that window (e2fd
+ * third read, M2): "70% even" held to the end of bars 13 to 16, not 1 to 16.
+ */
+export function checkBars(
+  metric: string,
+  measures: Pick<TakeMeasures, "pass"> | null | undefined,
+): { from: number; to: number } | null {
+  const pass = measures?.pass;
+  if (metric !== "evennessHold" || !pass || pass.windowFromBar === undefined || pass.windowBars < 1) return judgedBars(measures);
+  const over = pass.checks?.find((c) => c.metric === "evennessHold")?.overBars;
+  if (!over || over < 1) return judgedBars(measures);
+  const to = pass.windowFromBar + pass.windowBars;
+  const from = to - Math.min(over, pass.windowBars) + 1;
+  if (from === 1 && to >= pass.finishedBars) return null;
+  return { from, to };
 }
 
 /** How many extra notes fell in the scorer's window: its rate per four bars, back to a count. */
@@ -161,7 +181,7 @@ export function numberWindow(
   measures: Pick<TakeMeasures, "pass"> | Partial<Pick<TakeMeasures, "pass">> | null | undefined,
 ): { from: number; to: number } | null {
   if (check.metric === "extraNotes") return null;
-  return judgedBars(measures as Pick<TakeMeasures, "pass"> | null | undefined);
+  return checkBars(check.metric, measures as Pick<TakeMeasures, "pass"> | null | undefined);
 }
 
 /** `score/pass.rs` EXTRAS_PER_BARS: the extra-notes mark is per four bars. */
@@ -325,10 +345,11 @@ export function takeLine(grade: TakeGrade, measures: TakeMeasures, bpm: number):
       // Notes heard measured on a stretch of the Take: the lead names that
       // stretch and its own share, never the whole Take's count, which can
       // meet the mark (e2fd second review, item 3).
-      const bars = check?.metric === "notesHeard" ? judgedBars(measures) : null;
+      // Right notes the same: the fact under it says the whole Take's share (e2fd third read, M3).
+      const bars = check?.metric === "notesHeard" || check?.metric === "noteIdentity" ? judgedBars(measures) : null;
       if (check && bars) {
         return {
-          key: "session.coach.below.heardBars",
+          key: check.metric === "notesHeard" ? "session.coach.below.heardBars" : "session.coach.below.notesBars",
           values: { ...values, value: displayValue(check) ?? 0, bar: displayBar(check) ?? 0, from: bars.from, to: bars.to },
         };
       }

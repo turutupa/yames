@@ -393,6 +393,7 @@
         "extras": "Beklemediğim {{extras}} nota. Boştaki teller çınlıyorsa onları sustur.",
         "accents": "Ortalama olarak, işaretli aksanlar diğer notalardan %{{value}} daha yüksek çıktı.",
         "notes": "Perdesini seçebildiğim notaların %{{value}}'i yazılanlardı. Aynı notalar, aynı tempo, perdelere dikkat.",
+        "notesBars": "{{from}}. ile {{to}}. ölçüler arasında perdesini seçebildiğim notaların %{{value}} kadarı yazılanlardı. Aynı notalar, aynı tempo, perdelere dikkat.",
         "evenSome": "Çıta %{{bar}} iken düzgünlük %{{value}}, ve {{missed}} nota çıkmadı. Aynı notalar, aynı tempo, her biri."
       },
       "passedSome": "{{expected}} notadan {{heard}} tanesi yerinde, {{bpm}} BPM'de art arda {{bars}} ölçü boyunca düzgün.",

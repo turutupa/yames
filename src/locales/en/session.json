@@ -394,6 +394,7 @@
         "extras": "{{extras}} notes I wasn't expecting. Keep the idle strings quiet if they're ringing.",
         "accents": "On average, the marked accents came out {{value}}% louder than the other notes.",
         "notes": "{{value}}% of the notes I could pitch were the written ones. Same notes, same tempo, and watch the frets.",
+        "notesBars": "In bars {{from}} to {{to}}, {{value}}% of the notes I could pitch were the written ones. Same notes, same tempo, and watch the frets.",
         "evenSome": "{{value}}% even against a pass mark of {{bar}}%, and {{missed}} notes didn't sound. Same notes, same tempo, every one of them."
       },
       "passedSome": "{{heard}} of {{expected}} notes landed, even across {{bars}} bars in a row at {{bpm}} BPM.",

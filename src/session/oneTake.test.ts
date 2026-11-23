@@ -18,7 +18,7 @@ import type { Exercise } from "../paths/format";
 import { factLine } from "../coach/takeNote";
 import { lastTakeLead } from "../containers/session/SessionCoach";
 import { decidedKick, gradedBeforeInSession, recapNumber } from "../containers/session/SessionView";
-import { decidingCheck, displayValue, judgedBars, shownValue, shownWindow, takeLine, wholeTakeValue } from "./coachWords";
+import { checkBars, decidingCheck, displayValue, judgedBars, numberWindow, shownValue, shownWindow, takeLine, wholeTakeValue } from "./coachWords";
 import { gradeTake } from "./grade";
 import { evennessOf } from "./progress";
 import type { TakeFacts } from "./progress";
@@ -336,6 +336,41 @@ describe("second review, item 2: the window's number names its bars away from th
     const line = takeLine(miss.grade, miss.measures, BPM);
     expect(line.key).toBe("session.coach.below.heardBars");
     expect(line.values).toMatchObject({ value: 94, from: 1, to: 4 });
+  });
+});
+
+describe("third read: M1, M2, M3", () => {
+  it("M1: a pass led by extra notes (no window named) still prints the whole Take's right notes", () => {
+    const notes = { status: "measured" as const, right: 35, wrong: 4, octave: 1, unpitched: 0 };
+    const pass = { ...CLEAN.measures.pass!, notes };
+    const outcome = { ...CLEAN, measures: { ...CLEAN.measures, noteIdentity: 1, pass } };
+    expect(shownWindow(outcome.grade, outcome.measures)).toBeNull();
+    const right = factLine(outcome, EXERCISE).find((f) => f.kind === "rightNotes")!;
+    expect(right.line).toEqual({ key: "session.note.fact.rightNotesWhole", values: { value: 88, base: 40 } });
+  });
+
+  it("M2: evenness held to the end names the last bars of the window, as pass.rs reads it", () => {
+    const pass = (windowBars: number, finishedBars: number) =>
+      ({
+        ...PLACEMENT.measures.pass!,
+        windowFromBar: 0,
+        windowBars,
+        finishedBars,
+        checks: [{ metric: "evennessHold", min: 0.85, overBars: 4, measured: 0.7, held: false }],
+      }) as ScorerPassResult;
+    expect(checkBars("evennessHold", { pass: pass(16, 20) })).toEqual({ from: 13, to: 16 });
+    // A window that is the whole Take: the hold is still its last four bars.
+    expect(checkBars("evennessHold", { pass: pass(16, 16) })).toEqual({ from: 13, to: 16 });
+    expect(checkBars("timingEvenness", { pass: pass(16, 20) })).toEqual({ from: 1, to: 16 });
+    expect(numberWindow({ metric: "evennessHold" }, { pass: pass(16, 20) })).toEqual({ from: 13, to: 16 });
+  });
+
+  it("M3: a miss on right notes measured on a stretch names it in the lead", () => {
+    const base = outcomeOf({ verdict: "failed", windowFrom: 2, even: 0.9, heardRate: 1, extrasPerFour: 0, heard: 36, expected: 36, extras: 0, heldBars: 0 });
+    const grade = { ...base.grade, verdict: "belowBar" as const, checks: [{ metric: "noteIdentity", value: 0.75, min: 0.9, met: false }] };
+    const line = takeLine(grade, base.measures, BPM);
+    expect(line.key).toBe("session.coach.below.notesBars");
+    expect(line.values).toMatchObject({ value: 75, from: 3, to: 6 });
   });
 });
 

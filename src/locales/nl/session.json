@@ -394,6 +394,7 @@
         "extras": "{{extras}} noten die ik niet verwachtte. Demp de vrije snaren als ze meeklinken.",
         "accents": "Gemiddeld kwamen de gemarkeerde accenten {{value}}% luider uit dan de andere noten.",
         "notes": "{{value}}% van de noten waarvan ik de toonhoogte kon horen waren de geschreven. Zelfde noten, zelfde tempo, en let op de frets.",
+        "notesBars": "In de maten {{from}} tot {{to}} waren {{value}}% van de noten waarvan ik de toonhoogte kon horen de genoteerde noten. Zelfde noten, zelfde tempo, en let op de frets.",
         "evenSome": "{{value}}% gelijkmatig bij een lat van {{bar}}%, en {{missed}} noten klonken niet. Zelfde noten, zelfde tempo, allemaal."
       },
       "passedSome": "{{heard}} van de {{expected}} noten zaten erin, gelijkmatig over {{bars}} maten achter elkaar op {{bpm}} BPM.",

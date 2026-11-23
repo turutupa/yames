@@ -408,6 +408,7 @@
         "extras": "{{extras}} notes que je n'attendais pas. Étouffe les cordes inutilisées si elles résonnent.",
         "accents": "En moyenne, les accents marqués sont sortis {{value}} % plus fort que les autres notes.",
         "notes": "{{value}} % des notes dont j'ai pu reconnaître la hauteur étaient celles écrites. Mêmes notes, même tempo, et attention aux cases.",
+        "notesBars": "Sur les mesures {{from}} à {{to}}, {{value}} % des notes dont j'ai pu reconnaître la hauteur étaient celles écrites. Mêmes notes, même tempo, et attention aux cases.",
         "evenSome": "{{value}} % de régularité pour un seuil de {{bar}} %, et {{missed}} notes n'ont pas sonné. Mêmes notes, même tempo, toutes."
       },
       "passedSome": "{{heard}} notes sur {{expected}}, régulières sur {{bars}} mesures d'affilée à {{bpm}} BPM.",
