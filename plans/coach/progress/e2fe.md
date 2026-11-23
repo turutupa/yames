@@ -17,6 +17,17 @@ Branch `coach-e2fe` from `coach` 5c3b9fb7. Work order: OWNER-UPDATES "2026-11-22
 - Tests: `src/i18n.test.ts` "the model's status lines say what the build does" (every key in every language, no old
   words in English); `CoachSettingsSection.router.test.tsx` (the rendered lines).
 
+## Review (opus, `/tmp/coach-orch/s14/e2fe-review.md`): VERDICT: MERGE AFTER 1
+- Fixed: 1 (the measured seconds sat after the Listen notes; they are the tips' rephrase median: now "Tips while you
+  play: the app's own (the model took N s a tip here) · ..." in 15 languages), 3 (ru "не скачана", "от самого
+  приложения"; tr tips "ipuçları"), 4 (a test title quoting the old line).
+- Left: 2 (LOW: during a tier switch before Rust raises its loading flag, or at startup with both tiers on disk and a
+  model already resident, the line can briefly show the GGUF's own name; a fix wants the loader's resident tier in its
+  snapshot, a store change for a later leg); 5 (LOW, optional: `brainHint` / `coachDownload.stdDesc` name only the
+  Listen notes, not the English tips; true as far as they go).
+- Gates after the fixes: vitest 8 files 67 tests green (coach-e2fe-vitest3); before them tsc, build, layout
+  (coach-settings, coach-model, settings, firstrun: 80 passed) green.
+
 ## (15) "Qwen3 4B Instruct Awq on CPU" beside "Standard · Qwen3 4B · 2.5 GB"
 - Picture: `reports-after2/ask-model/10-settings-with-model.png`.
 - Cause: the running line printed the GGUF's own `general.name`. e2fb read it as "the journey's own file", but the
