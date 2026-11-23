@@ -31,12 +31,13 @@ import {
   RELEVANCE_PREFIX,
   type AdviceCheck,
 } from "../../coach/ask/advice/relevance";
+import { RELEVANCE_TRIAGE_PREFIX, TRIAGE_CHECK_ID } from "../../coach/ask/advice/relevanceTriage";
 import { __resetWorkerActivityForTests, workerJob } from "../../coach/workerActivity";
 import { routerCatalogueVersion } from "../../coach/ask/routerModel";
 import type { FactCard } from "../../coach/ask/cards";
 import { fakeHost, toolCtx } from "../../coach/tools/fakeHost";
 import { COACH_ASK_BACKSTOP_MS } from "../../ipc";
-import { answerByRules, findAdvice } from "./askAnswerers";
+import { answerByRules, findAdvice, findAdviceEntry } from "./askAnswerers";
 import { __resetAskStoreForTests, getAskState, registerAskSender, type AskTurn } from "./askStore";
 import { __setAskToolsForTests } from "./askTools";
 import { answerTyped, setAskNextAnswerer } from "./askTyped";
@@ -733,5 +734,62 @@ describe("the model's own turn (the choice dark-on through the test seam), when-
     } finally {
       clock.mockRestore();
     }
+  });
+});
+
+describe("the triage entry's own check (leg adv15a)", () => {
+  /** A symptom the lookup routes to the triage entry (TEST-TOMORROW's example). */
+  const SYMPTOM = "fret buzz on the 3rd fret high e only, doesnt matter how gently i play it";
+
+  /** Either check prefix answers `check`; anything else is the model's choice turn. */
+  function respondBoth(check: CoachAskOutcome) {
+    setInvokeResponse("coach_ask", (args) => {
+      const request = (args as { request: Sent }).request;
+      requests.push(request);
+      if (request.prefix === RELEVANCE_PREFIX || request.prefix === RELEVANCE_TRIAGE_PREFIX) return check;
+      return answered('{"answer":"advice"}');
+    });
+  }
+  const triageChecks = () => requests.filter((r) => r.prefix === RELEVANCE_TRIAGE_PREFIX);
+
+  it("the lookup gives the triage entry for the symptom, and any other entry for the chord question", () => {
+    expect(findAdviceEntry(SYMPTOM, "en")?.entry.id).toBe(TRIAGE_CHECK_ID);
+    expect(findAdviceEntry(Q, "en")?.entry.id).toBeTruthy();
+    expect(findAdviceEntry(Q, "en")?.entry.id).not.toBe(TRIAGE_CHECK_ID);
+  });
+
+  it("the rule chain: the triage prefix is sent (not RELEVANCE_PREFIX), same grammar and deadline; a yes shows the card", async () => {
+    mode("required");
+    respondBoth(answered("yes"));
+    send(SYMPTOM);
+    await flush();
+    expect(checks()).toEqual([]);
+    expect(triageChecks()).toHaveLength(1);
+    const sent = triageChecks()[0];
+    expect(sent.mode).toBe("choice");
+    expect(sent.grammar).toBe(RELEVANCE_GRAMMAR);
+    expect(sent.catalogueVersion ?? null).toBeNull();
+    expect(sent.deadlineMs).toBe(RELEVANCE_DEADLINE_MS);
+    expect(sent.context).toBe("Entry: Whether a buzz or dead note is the hands or instrument");
+    expect(general()).toEqual([findAdvice(SYMPTOM, "en")]);
+  });
+
+  it("the rule chain: a no to the triage check shows nothing", async () => {
+    mode("required");
+    respondBoth(answered("no"));
+    send(SYMPTOM);
+    await flush();
+    expect(triageChecks()).toHaveLength(1);
+    expect(general()).toEqual([]);
+  });
+
+  it("the model's own turn: choice, then the triage check; a yes shows the card", async () => {
+    mode("when-model");
+    __setModelLangsForTests({ standard: ["en"], full: ["en"] });
+    respondBoth(answered("yes"));
+    expect(answerTyped(SYMPTOM, "en")).toBe("model");
+    await flush();
+    expect(requests.map((r) => (r.prefix === RELEVANCE_TRIAGE_PREFIX ? "triage" : r.prefix === RELEVANCE_PREFIX ? "check" : "choice"))).toEqual(["choice", "triage"]);
+    expect(general()).toEqual([findAdvice(SYMPTOM, "en")]);
   });
 });
