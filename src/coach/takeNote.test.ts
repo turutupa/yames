@@ -380,7 +380,8 @@ describe("takeNote: one fixture Take per finding kind", () => {
       ["extras", "check"],
       ["rightNotes", "check"],
     ]);
-    expect(n.facts[2].line).toEqual({ key: "session.note.fact.rightNotes", values: { value: 97, base: 58 } });
+    // The fixture's window is bars 1 to 4 of 10: the whole Take's share, 56 of 58 (e2fd third read, M1).
+    expect(n.facts[2].line).toEqual({ key: "session.note.fact.rightNotesWhole", values: { value: 97, base: 58 } });
   });
 });
 
