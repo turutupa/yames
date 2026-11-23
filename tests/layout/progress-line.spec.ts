@@ -4,8 +4,8 @@ import { openShot, noSidewaysScroll, overlapping, settleAnimations, MOBILE_URL, 
 /**
  * e2e finding 25 (owner, 2026-11-22 23:35, item 3b): an Exercise passed with no
  * clean tempo says in its own line what a clean tempo needs and the player's
- * best run ("No clean tempo yet: it needs 8 bars in a row held, your best is
- * 7."). The line is longer than it was: it must stay inside its row, clear of
+ * best run ("No clean tempo yet: it needs 8 bars in a row at the pass mark,
+ * your best is 7."). The line is longer than it was: it must stay inside its row, clear of
  * the evenness trend and the number beside it, at every width.
  */
 const SHOTS_DIR = process.env.YAMES_SHOT_DIR;
@@ -26,7 +26,9 @@ async function lineFitsItsRow(page: Page, where: string) {
   const line = page.getByTestId(`progress-played-${EXERCISE}`);
   await expect(line).toBeVisible();
   await settleAnimations(page);
-  if (IN_ENGLISH) await expect(line).toHaveText(/No clean tempo yet: it needs 8 bars in a row held, your best is 7\./);
+  await line.scrollIntoViewIfNeeded();
+  await settleAnimations(page);
+  if (IN_ENGLISH) await expect(line).toHaveText(/No clean tempo yet: it needs 8 bars in a row at the pass mark, your best is 7\./);
   const m = await page.getByTestId(`progress-exercise-${EXERCISE}`).evaluate((row, id) => {
     const r = (el: Element) => {
       const b = el.getBoundingClientRect();

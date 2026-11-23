@@ -29,9 +29,8 @@ import {
   isSubscribed,
   passesNeeded,
   takesOf,
-  bestHeldRunOf,
 } from "../../session/progress";
-import { playedNoCleanLine } from "./playedLine";
+import { bestRunShownOf, cleanTempoNeedOf, playedNoCleanLine } from "./playedLine";
 import { SUBSCRIPTION_CAP } from "../../session/rotation";
 import { levelsOf } from "../../session/variants";
 import type { SessionRun } from "./hooks/useSessionRun";
@@ -872,7 +871,7 @@ function ExerciseRow({
           <div className="session-quiet">
             <b>
               {clean === null
-                ? playedNoCleanLine(t, played, bestHeldRunOf(playedTakes))
+                ? playedNoCleanLine(t, played, bestRunShownOf(progress.takes, playedTakes), cleanTempoNeedOf(exercise))
                 : t("session.paths.playedClean", { count: played, bpm: clean })}
             </b>
           </div>

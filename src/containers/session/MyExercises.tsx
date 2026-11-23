@@ -14,8 +14,8 @@ import type { Exercise, PathDoc } from "../../paths/format";
 import { CUSTOM_PATH_ID, customPathDoc } from "../../paths/custom";
 import type { CustomSummary } from "../../paths/custom";
 import { tempoRange } from "../../session/coachWords";
-import { bestHeldRunOf, shownCleanTempoOf, takesOf } from "../../session/progress";
-import { playedNoCleanLine } from "./playedLine";
+import { shownCleanTempoOf, takesOf } from "../../session/progress";
+import { bestRunShownOf, cleanTempoNeedOf, playedNoCleanLine } from "./playedLine";
 import {
   myExercisesNow,
   myExercisesStoredEntries,
@@ -211,7 +211,7 @@ export default function MyExercisesList({ session, style }: { session: SessionRu
                   <div className="session-quiet">
                     <b>
                       {clean === null
-                        ? playedNoCleanLine(t, played, bestHeldRunOf(playedTakes))
+                        ? playedNoCleanLine(t, played, bestRunShownOf(session.progress.takes, playedTakes), cleanTempoNeedOf(exercise))
                         : t("session.paths.playedClean", { count: played, bpm: clean })}
                     </b>
                   </div>

@@ -538,10 +538,10 @@
       "playThis": "Chơi bài này",
       "tempoRange": "{{from}}→{{to}} BPM",
       "tempoFrom": "Từ {{from}} BPM",
-      "playedNoClean": "{{count}} lượt. Chưa có tempo sạch: cần {{need}} ô nhịp liền được giữ.",
-      "playedNoClean_other": "{{count}} lượt. Chưa có tempo sạch: cần {{need}} ô nhịp liền được giữ.",
-      "playedNoCleanBest": "{{count}} lượt. Chưa có tempo sạch: cần {{need}} ô nhịp liền được giữ, kỷ lục của bạn là {{best}}.",
-      "playedNoCleanBest_other": "{{count}} lượt. Chưa có tempo sạch: cần {{need}} ô nhịp liền được giữ, kỷ lục của bạn là {{best}}.",
+      "playedNoClean": "{{count}} lượt. Chưa có tempo sạch: cần {{need}} ô nhịp liền đạt mức.",
+      "playedNoClean_other": "{{count}} lượt. Chưa có tempo sạch: cần {{need}} ô nhịp liền đạt mức.",
+      "playedNoCleanBest": "{{count}} lượt. Chưa có tempo sạch: cần {{need}} ô nhịp liền đạt mức, kỷ lục của bạn là {{best}}.",
+      "playedNoCleanBest_other": "{{count}} lượt. Chưa có tempo sạch: cần {{need}} ô nhịp liền đạt mức, kỷ lục của bạn là {{best}}.",
       "playedClean": "{{count}} lượt. Tempo sạch {{bpm}} BPM.",
       "playedClean_other": "{{count}} lượt. Tempo sạch {{bpm}} BPM.",
       "whereYouAre": "Bạn đang ở đâu",
@@ -887,8 +887,8 @@
         "dash": "không nói được:"
       },
       "strip": {
-        "held": "{{count}} ô nhịp liền được giữ",
-        "held_other": "{{count}} ô nhịp liền được giữ",
+        "held": "{{count}} ô nhịp liền đạt mức",
+        "held_other": "{{count}} ô nhịp liền đạt mức",
         "roundEvery": "giai điệu quay lại sau mỗi {{count}} ô nhịp",
         "plain": "như đã chơi"
       },
