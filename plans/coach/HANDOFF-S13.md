@@ -72,6 +72,34 @@ else first."
   `coach-adv-r2b` = r2a + adv15b. Each is measured once on en-15 and en-16 under both models; r2b is
   merged if it passes the table in NEXT-LEGS-s13.md, else r2a if it passes, else neither.
 
+**18:15: the round is FROZEN as two candidates; adv16 is measuring.**
+- `coach` = d95c98c0 + docs + **songs1 merged** (tests only: the four Songs intermittents were the
+  tests': the review scene measured inside the verdict's 140 ms entrance, the seek scenes read bars
+  before alphaTab re-laid the score at the window's width; before 13 of 100 and 1 of 100, after 700
+  of 700; read: MERGE; worktree removed).
+- **`coach-adv-r2a` 44815a8d** (`~/yames-coach-r2a`) = `coach` + adv15a (b34626fc; read MERGE AFTER
+  1, 2, 3, fixed; the one wording trial not kept; the triage prefix pinned by sha256) + advw
+  (6af2c52a; two reads, the second MERGE; ONE waiting line, "One moment: I am finishing something
+  else first.", the UI never says "report"; `ASK_WAIT_MAX_MS` 15 s; a 30 s ceiling on a hold; the
+  capabilities read again after a wait in which the model changed).
+- **`coach-adv-r2b` b80fd11f** (`~/yames-coach-r2b`) = r2a + adv15b (63d65915; fourth read MERGE
+  AFTER 1, fixed: a two-line narrowing the orchestrator read).
+- Gates on both: build (tsc + vite) 0; vitest 54,263 (r2a) / 54,268 (r2b) passed, the one failure
+  the known worktree-only `TabStage.render.test.tsx`. On r2b also queued: the full layout suite
+  (`coach-r2b-layout-full`, log `/tmp/coach-orch/s13-r2b-layout.log`), `coach-r2b-rust`.
+- **adv16** (running since 18:12, opus): two sonnet helpers write en-15 and en-16 from the 84
+  headings and answers only; fixtures committed on both branches before any run; eight runs (two
+  candidates x two sets x two models, lock `coach-adv16-gpu`); ends with
+  `/tmp/coach-orch/s13/adv16-done` (`r2a: PASS|FAIL`, `r2b: PASS|FAIL`) and `progress/adv16.md`.
+  **Rule: r2b is merged into `coach` if it passes, else r2a if it passes, else neither.**
+- If a candidate passes: merge it into `coach` (`--no-ff`), gates on `coach` (tsc, vitest, build +
+  `check:dist-advice`, `test:rust` because `coach-eval.rs` changed, the full layout suite), then a
+  delivery: STATUS, the bundle, `installer-rtx.sh coach` AFTER the RTX half's jobs have ended, a
+  dated section at the top of TEST-TOMORROW.md, the relay. Owed with it: M2 on the RTX does not
+  cover the triage prefix (adv15a's notes) and the DGX's latency rows were on a loaded GPU: an
+  `rtxh-m2.sh <round head>` re-run after the delivery would measure both prefixes.
+- Worktrees `-adv15a`, `-adv15b`, `-advw` stay until their branch is in `coach` (`done-leg.sh`).
+
 ## The RTX half (from 20:00)
 
 Not started. Order: `rtxh-probe.sh coach`, `rtxh-m2.sh coach`, `rtxh-b2d.sh` (+ `score r2`),
