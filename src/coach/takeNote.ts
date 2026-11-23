@@ -132,8 +132,43 @@ export type NoteStrip = {
   rounds: number;
   /** The stretch the scorer judged as held, from 1. */
   held: { from: number; count: number } | null;
+  /**
+   * The bars, from 1 as the cells count them, that the result's words name
+   * ("Measured on bars 2 to 5", `shownWindow`): marked on the strip so a bar
+   * that slipped outside them is understood (e2e finding 24). Null when the
+   * result names none: the Take was judged whole, or the window is not known.
+   */
+  measured: { from: number; to: number } | null;
   label: Line;
 };
+
+/**
+ * A bar outside `window` that the strip does not show as held: slipped, or too
+ * few notes to judge. With no window the whole Take was measured: none.
+ */
+function outsideNotHeld(cells: readonly BarCell[], window: { from: number; to: number } | null): boolean {
+  if (!window) return false;
+  return cells.some((c) => (c.n < window.from || c.n > window.to) && c.state !== "met");
+}
+
+/** The same for a stored Take: its own strip, against the scorer's window it kept. */
+function storedOutsideNotHeld(take: PathTakeRow, exercise: Exercise): boolean {
+  const measures = factsOf(take).measures;
+  if (!measures?.perBar || measures.perBar.length === 0) return false;
+  const strip = barStrip(exercise, { perBar: measures.perBar, pass: measures.pass });
+  return strip ? outsideNotHeld(strip.cells, judgedBars(measures) ?? scoredBars(measures)) : false;
+}
+
+/**
+ * With no window named, the bars the scorer counted: all of them. A Take
+ * stopped mid-bar has one more cell on the strip than the scorer finished
+ * (`score.rs` `finished_bars_of`), and that cell is outside what was measured
+ * (r24 review, item 1). Null without a scorer's result: the whole Take.
+ */
+function scoredBars(measures: Partial<Pick<TakeMeasures, "pass">> | null | undefined): { from: number; to: number } | null {
+  const finished = measures?.pass?.finishedBars;
+  return finished !== undefined && finished >= 1 ? { from: 1, to: finished } : null;
+}
 
 /**
  * Where it happened, in the tune's own bars.
@@ -737,7 +772,15 @@ export function takeNote(
             : patternBars > 1 && rounds > 1
               ? { key: "session.note.strip.roundEvery", values: { count: patternBars } }
               : { key: "session.note.strip.plain", values: {} };
-        return { cells, patternBars, rounds, held: stripped.held, label };
+        // The bars the result's words name, on the cells that are the Take's
+        // own bars (`judgedBars` counts from 1 as `n` does), whatever round
+        // each one sits in.
+        const named = shownWindow(grade, measures);
+        const measured =
+          named && named.from <= cells.length
+            ? { from: Math.max(1, named.from), to: Math.min(cells.length, named.to) }
+            : null;
+        return { cells, patternBars, rounds, held: stripped.held, measured, label };
       })()
     : null;
 
@@ -771,7 +814,16 @@ export function takeNote(
   const history: HistoryFacts = { closer, sameSpot, stuck, goingDown, newClean, tooEasy };
   const historyLines: Line[] = [];
   if (newClean && grade.cleanBpm !== null) historyLines.push({ key: "session.note.history.newClean", values: { bpm: grade.cleanBpm } });
-  if (tooEasy) historyLines.push({ key: "session.note.history.tooEasy", values: { bpm } });
+  // "Passed with room to spare" is the measured stretch's margin. Beside a bar
+  // outside that stretch that slipped, or had too few notes to judge, it read
+  // as the whole Take's (e2e finding 24): not said then, on this Take or on
+  // the last Session's first. The fact stays as measured; nothing decides on it.
+  const opener = tooEasy ? lastOpener(earlier, context.session) : undefined;
+  const roomShown =
+    tooEasy &&
+    !outsideNotHeld(stripped?.cells ?? [], shownWindow(grade, measures) ?? judgedBars(measures) ?? scoredBars(measures)) &&
+    !(opener && storedOutsideNotHeld(opener, exercise));
+  if (roomShown) historyLines.push({ key: "session.note.history.tooEasy", values: { bpm } });
   if (closer) historyLines.push({ key: "session.note.history.closer", values: closer });
   if (goingDown) historyLines.push({ key: "session.note.history.goingDown", values: { bpm } });
   else if (stuck) historyLines.push({ key: "session.note.history.stuck", values: { bpm } });
@@ -846,14 +898,19 @@ function tooEasyNow(outcome: TakeOutcome, earlier: readonly PathTakeRow[], conte
   const first =
     thisSession !== undefined ? !earlier.some((t) => sessionOf(t) === thisSession) : outcome.takeNumber === 1;
   if (!first) return false;
-  const before = earlier.filter((t) => sessionOf(t) !== undefined && sessionOf(t) !== thisSession);
-  const last = before[0] ? sessionOf(before[0]) : undefined;
-  if (last === undefined) return false;
-  const lastSession = before.filter((t) => sessionOf(t) === last);
-  const opener = lastSession[lastSession.length - 1];
+  const opener = lastOpener(earlier, thisSession);
   if (!opener || !isGraded(opener) || !opener.passed) return false;
   const was = storedSpare(opener);
   return was !== null && was >= TOO_EASY_POINTS - 1e-9;
+}
+
+/** The first Take of the last Session before this one: the other half of `tooEasy`'s "twice running". */
+function lastOpener(earlier: readonly PathTakeRow[], thisSession: number | undefined): PathTakeRow | undefined {
+  const before = earlier.filter((t) => sessionOf(t) !== undefined && sessionOf(t) !== thisSession);
+  const last = before[0] ? sessionOf(before[0]) : undefined;
+  if (last === undefined) return undefined;
+  const lastSession = before.filter((t) => sessionOf(t) === last);
+  return lastSession[lastSession.length - 1];
 }
 
 function ungradedPart(

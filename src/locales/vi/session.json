@@ -360,7 +360,8 @@
       "barsTitle": "Từng ô nhịp",
       "barHeld": "Ô nhịp {{n}}: giữ được",
       "barSlipped": "Ô nhịp {{n}}: bị lệch",
-      "barThin": "Ô nhịp {{n}}: quá ít nốt để đánh giá"
+      "barThin": "Ô nhịp {{n}}: quá ít nốt để đánh giá",
+      "barMeasured": "{{bar}}, đã đo"
     },
     "edge": {
       "kick": "Tìm giới hạn",
@@ -888,7 +889,8 @@
         "held": "{{count}} ô nhịp liền được giữ",
         "held_other": "{{count}} ô nhịp liền được giữ",
         "roundEvery": "giai điệu quay lại sau mỗi {{count}} ô nhịp",
-        "plain": "như đã chơi"
+        "plain": "như đã chơi",
+        "measured": "đã đo"
       },
       "ready": {
         "lastValue": "Lượt trước: {{value}}% {{metric}}.",

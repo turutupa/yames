@@ -361,7 +361,8 @@
       "barsTitle": "Ölçü ölçü",
       "barHeld": "{{n}}. ölçü: tutuldu",
       "barSlipped": "{{n}}. ölçü: kaydı",
-      "barThin": "{{n}}. ölçü: değerlendirmek için nota az"
+      "barThin": "{{n}}. ölçü: değerlendirmek için nota az",
+      "barMeasured": "{{bar}}, ölçülen"
     },
     "edge": {
       "kick": "Sınırımı bul",
@@ -889,7 +890,8 @@
         "held": "art arda {{count}} ölçü tutuldu",
         "held_other": "art arda {{count}} ölçü tutuldu",
         "roundEvery": "melodi her {{count}} ölçüde bir başa dönüyor",
-        "plain": "çalındığı gibi"
+        "plain": "çalındığı gibi",
+        "measured": "ölçülen"
       },
       "ready": {
         "lastValue": "Son deneme: %{{value}} {{metric}}.",
