@@ -4,6 +4,8 @@
 // still reads as one thing. Driven by test ids and digits, never by English
 // words, so it walks any language.
 import { linesFrom } from "./harness.mjs";
+import { Driver } from "../lib/webdriver.mjs";
+import { resultNumbers, extrasAgree, evennessOfRow } from "./flows.mjs";
 
 const COMBOS = [
   { theme: "ivory", language: "es" },
@@ -36,8 +38,8 @@ export default {
         await d.exec(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return true;`);
         await d.clickText(/^5$/);
         const t = await w.settle();
-        s.keep("lang", await d.exec(`return document.documentElement.lang`));
-        s.check("the page is in the chosen language", (await d.exec(`return document.documentElement.lang`))?.startsWith(language));
+        const lang = await d.exec(`return document.documentElement.lang`);
+        s.check("finding 14: <html lang> is the chosen language", lang === language || lang?.startsWith(`${language}-`), `lang="${lang}"`);
         s.keep("englishLeft", englishLines(t));
       });
       await J.step(`${tag}-result`, {
@@ -56,16 +58,29 @@ export default {
         // Exercise titles are translated: the placement block is the first Path's first Exercise.
         const here = (await w.exerciseHere()) ?? (await import("../lib/exercises.mjs")).placementExercise((await import("../lib/exercises.mjs")).loadPath("rhythm-foundations"));
         // The big button by its test id: its words are the language's.
+        const t0 = Date.now() - 1000;
         const r = await w.playTake(here.exercise, "good", { startTestId: "session-big", bpmRe: /(\d+) ?BPM/ });
         s.keep("result", r.text.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 18).join(" / "));
         s.keep("englishLeft", englishLines(await d.text()));
+        // Finding 2 in this language: the big number (when it is the extra notes), the note and the
+        // fact line all give the Take's own count of extra notes, the store's measures.extras.
+        const row = w.takesSince(t0).at(-1);
+        const nums = await resultNumbers(d).catch(() => null);
+        if (row && nums && row.caught) {
+          const ex = extrasAgree(nums, row.facts?.measures?.extras, language);
+          s.keep("numbers", { metric: nums.metric, headline: nums.headline, facts: nums.facts, note: nums.note.slice(0, 3) });
+          s.check("finding 2: one extra-notes count on the result (headline, note, fact line)", ex.ok, JSON.stringify(ex.seen));
+          // Finding 6 in this language: an evenness headline is the store's evenness (evennessOf).
+          const ev = evennessOfRow(row);
+          if (nums.metric === "timingEvenness") s.check("finding 6: the evenness headline is the stored Take's", nums.headline === ev, `${nums.headline} vs ${ev}`);
+        } else s.keep("numbers", `no caught Take to compare (${row ? "not caught" : "no row"})`);
       });
       await J.step(`${tag}-ask`, {
-        press: "Ask (the session bar's button, by the \"?\" key)",
+        press: "Ask (the Ask key, Shift+?)",
         expect: "Ask as a drawer: in that language, the same parts as in English",
       }, async (s) => {
         await d.exec(`document.activeElement?.blur?.(); return true;`);
-        await d.pressKeys("?");
+        await d.pressChord([Driver.SHIFT, "?"]);
         let open = await d.waitFor(`return !!document.querySelector('[data-testid="ask-panel"]')`, 4000);
         if (!open) {
           await d.exec(`const b = [...document.querySelectorAll('button')].find((x) => x.querySelector('.coach-glyph, svg') && /ask/i.test(x.className)); if (b) b.click(); return !!b;`);

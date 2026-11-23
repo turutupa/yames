@@ -153,6 +153,19 @@ export class Driver {
   }
 
   /**
+   * A key chord as a keyboard sends it: every key down in order, then up in
+   * reverse. `pressChord([Driver.SHIFT, "?"])` is the Ask key (Shift+?): the
+   * engine does not add the Shift a "?" needs, so it is held explicitly.
+   */
+  async pressChord(keys) {
+    const actions = [...keys.map((k) => ({ type: "keyDown", value: k })), ...[...keys].reverse().map((k) => ({ type: "keyUp", value: k }))];
+    await this.call("POST", this.s("/actions"), { actions: [{ type: "key", id: "keyboard", actions }] });
+    await this.call("DELETE", this.s("/actions")).catch(() => {});
+  }
+
+  static SHIFT = "";
+
+  /**
    * Like `clickText`, but through WebDriver's own Element Click, which moves a
    * real pointer and presses it: what a mouse does, so `:focus-visible` and
    * pointer handlers see a mouse rather than a script's `click()`.

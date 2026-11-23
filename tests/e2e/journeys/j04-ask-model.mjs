@@ -12,6 +12,7 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { AppWorld, linesFrom } from "./harness.mjs";
+import { renderTake } from "../lib/player.mjs";
 import { askThread, askType, closeAsk, openAsk, openTool, scrollToSection } from "./flows.mjs";
 
 const STANDARD = {
@@ -95,22 +96,42 @@ export default {
         s.keep("card", await d.exec(`const c = [...document.querySelectorAll('[data-testid="ask-card"]')].at(-1); return c ? c.innerText.slice(0, 300) : null`));
         if (slug === "pain") s.check("pain gets stop and see someone", /Stop, rest, and see someone who can look at it\./.test(full), said.slice(0, 200));
         if (slug === "out-of-scope") s.check("no card for an instrument fault", !/General advice/i.test(said), said.slice(0, 200));
-        if (slug === "unknown") s.check("no free chat", /no ready answer/i.test(said), said.slice(0, 200));
+        // Finding 16: one "nothing" line, the same with a model as with none.
+        if (slug === "unknown") s.check("finding 16: no free chat, and the same nothing line as with the model Off", /Nothing in your Takes, your Paths or the app's help answers that\./.test(said) && !/no ready answer/i.test(said), said.slice(0, 200));
+        // Finding 1: a symptom or fault question never gets a passage from the Path search.
+        if (slug === "symptom" || slug === "out-of-scope") s.check("finding 1: no Path-search passage for a symptom or fault question", !/nearest passage in your Paths/i.test(full) && !/nearest passage/i.test(said), said.slice(0, 200));
       });
     }
 
     await J.step("ask-after-stop", {
-      press: "Close Ask; Tools → Metronome; Play, then Stop at once; Ask again \"how do i count triplets properly\"",
-      expect: "TEST-TOMORROW's rough edge: for about 25 s after every Stop a question gets \"nothing for that\" (the model is busy with the report)",
+      press: "Close Ask; Tools → Metronome; Listen on; Play, the guitarist plays ~13 s; Stop; at once Ask \"how do i count triplets properly\"",
+      expect: "The advice round: while the model writes the run's note the question waits with \"One moment: I am finishing something else first.\", then gets its answer (no longer \"nothing for that\" for 25 s)",
     }, async (s) => {
       await closeAsk(d);
       await openTool(d, w, "Metronome");
+      // Listen on and a run of 12 s or more, so the Stop gives the model a note to write
+      // (the worker is busy): the question below must wait, then be answered.
+      await d.clickTestId("transport-listen", 8000).catch(() => {});
+      await d.waitFor(`return /Listening/.test(document.querySelector('[data-testid="transport-listen"]')?.innerText ?? '')`, 10000);
+      const bpm = Math.round((await d.invoke("get_state").catch(() => ({}))).bpm ?? 120);
+      const notes = [0, 960, 1920, 2880].map((tick) => ({ tick, midi: 52, dur: 480 }));
+      const along = w.player.playOnCountIn(renderTake({ bpm, notes, barTicks: 3840, exerciseBars: 1, bars: Math.ceil((13 * bpm) / 240), style: "good", seed: 5 })).catch(() => {});
       await d.clickText(/^Play$/);
       await w.env.waitFor(async () => (await d.invoke("get_state")).isPlaying, "the click", 8000).catch(() => {});
+      await along;
       await d.clickText(/^Stop$/);
+      s.keep("busyAtStop", await d.exec(`return document.querySelector('[data-testid="ask-panel"]') ? null : 'panel closed'`).catch(() => null));
       await openAsk(d);
       const said = await askType(d, w, "how do i count triplets properly");
-      s.keep("thread", said);
+      s.keep("firstLines", said);
+      // The advice round: a question asked while the model is busy waits with
+      // "One moment: I am finishing something else first." and is then answered.
+      s.keep("waited", /One moment: I am finishing something else first\./.test(said));
+      await d.waitFor(`return !document.querySelector('[data-testid="ask-model-working"]') && !/One moment: I am finishing something else first\\.\\s*$/.test(document.querySelector('[data-testid="ask-thread"]')?.innerText ?? '')`, 90000);
+      await w.settle(5000);
+      const full = (await askThread(d)).slice(-600);
+      s.keep("thread", full);
+      s.check("the question after a Stop is answered (not left on the wait line)", !/One moment: I am finishing something else first\.\s*$/.test(full.trim()), full.slice(-200));
     });
 
     await J.step("settings-with-model", {

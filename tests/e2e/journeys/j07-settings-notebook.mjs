@@ -80,16 +80,27 @@ export default {
     });
 
     await J.step("notebook-add-goal", {
-      press: "Add a goal",
-      expect: "\"What are you working toward?\" with \"A song\", \"A tempo\", … and \"Save\"",
+      press: "Add a goal; type \"Ode to Joy at 96\"; Save",
+      expect: "Under \"What you're working toward\": \"A song, a tempo, a style, just playing, or your own words.\", a box \"Your goal\", Save and Cancel; saved, the goal is listed",
     }, async (s) => {
       await d.clickText(/^Add a goal$/);
       const t = await w.settle();
-      s.check("the goal question", /What are you working toward\?/i.test(t));
-      s.keep("choices", linesFrom(t, /What are you working toward\?/, 8));
-      await d.clickText(/^Just playing$/, { timeoutMs: 4000 }).catch(() => {});
-      await d.clickText(/^Save$/, { timeoutMs: 4000 }).catch(() => {});
-      await w.settle();
+      // The first run looked for a question; the app asks with a hint and a box (16-notebook-add-goal.png).
+      const box = await d.exec(`const el = [...document.querySelectorAll('[data-testid="ask-panel"] input, [data-testid="ask-panel"] textarea')].find((e) => /goal/i.test(e.placeholder || e.getAttribute('aria-label') || ''));
+        return el ? { placeholder: el.placeholder, label: el.getAttribute('aria-label') } : null`);
+      s.keep("box", box);
+      s.check("the goal's hint and its box", /A song, a tempo, a style/i.test(t) && !!box, linesFrom(t, /WORKING TOWARD/i, 3));
+      const typed = await d.exec(
+        `const el = [...document.querySelectorAll('[data-testid="ask-panel"] input, [data-testid="ask-panel"] textarea')].find((e) => /goal/i.test(e.placeholder || e.getAttribute('aria-label') || ''));
+         if (!el) return false; el.focus();
+         const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+         Object.getOwnPropertyDescriptor(proto, 'value').set.call(el, arguments[0]);
+         el.dispatchEvent(new Event('input', { bubbles: true })); return true;`,
+        ["Ode to Joy at 96"],
+      );
+      if (typed) await d.clickText(/^Save$/, { timeoutMs: 4000, selector: '[data-testid="ask-panel"] button' }).catch(() => {});
+      const after = await w.settle();
+      s.check("the saved goal is listed", /Ode to Joy at 96/.test(after), linesFrom(after, /WORKING TOWARD/i, 3));
     });
 
     await J.step("ask-make-exercise", {
@@ -136,7 +147,10 @@ export default {
       await closeAsk(d);
       const t = await w.settle();
       s.check("My exercises on Paths", /My exercises/i.test(t), linesFrom(t, /My exercises/i, 4));
-      s.check("Hear it and Add to today there", (await d.buttons()).some((b) => /Hear it/.test(b)) && (await d.buttons()).some((b) => /Add to today/.test(b)));
+      // The buttons' visible words (their accessible names name the exercise: "Add <name> to today's Session").
+      const words = await d.exec(`return [...document.querySelectorAll('button')].filter((b) => b.getBoundingClientRect().height > 0 || b.offsetParent).map((b) => b.innerText.trim())`);
+      s.keep("buttonWords", words.filter((x) => /Hear it|Play this|Add to today|Remove/.test(x)));
+      s.check("Hear it and Add to today there", words.includes("Hear it") && words.includes("Add to today"), words.filter((x) => /Hear|Add/.test(x)).join(", "));
     });
 
     await J.step("my-exercises-hear-it", { press: "Hear it (on Paths)", expect: "It plays; Stop stops it" }, async (s) => {

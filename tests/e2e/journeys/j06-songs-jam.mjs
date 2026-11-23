@@ -19,6 +19,20 @@ export default {
     const d = await w.launch({ ready: /How long have you got/ });
     await d.clickText(/^Got it$/, { timeoutMs: 3000 }).catch(() => {});
 
+    // Songs has no Listen switch of its own (its transport only reads "Listening" /
+    // "Input off"): the input is the tools' one. The guitarist turns it on in the
+    // Metronome first, as the first run showed a song played with the input off
+    // gets no "How that went".
+    await J.step("input-on", {
+      press: "Tools → Metronome; Listen (on)",
+      expect: "\"Listening\" on the transport: the tools' input is on, and stays on in the tools",
+    }, async (s) => {
+      await openTool(d, w, "Metronome");
+      await d.clickTestId("transport-listen", 10000);
+      const ok = await d.waitFor(`return /Listening/.test(document.querySelector('[data-testid="transport-listen"]')?.innerText ?? '')`, 10000);
+      s.check("Listen reads Listening", ok);
+    });
+
     await J.step("songs-library", { press: "Songs", expect: "The library: songs that came with Yames (\"Included\"), Import a song" }, async (s) => {
       await openTool(d, w, "Songs");
       const t = await w.settle();
@@ -29,8 +43,11 @@ export default {
       await d.clickText(/^Ode to Joy/);
       await d.clickText(/^Choose|^Lead|^Guitar|Rhythm/, { timeoutMs: 4000 }).catch(() => {});
       await d.waitFor(`return !/Laying out the music/.test(document.body.innerText)`, 20000);
-      await w.settle();
+      const t = await w.settle();
       s.check("no Listen switch on Songs", !(await has(d, "transport-listen")));
+      const input = await d.exec(`return document.querySelector('.transport-input')?.innerText?.trim() ?? null`).catch(() => null);
+      s.keep("transportInput", input);
+      s.check("the input is on for the song (the transport reads Listening)", /Listening/.test(input ?? "") || (!/Input off/.test(t) && /Listening/.test(t)), input);
     });
 
     await J.step("songs-attempt", {

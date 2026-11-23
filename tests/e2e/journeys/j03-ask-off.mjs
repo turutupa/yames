@@ -3,6 +3,7 @@
 // Undo; fact cards; questions it cannot answer; the way back; and that a
 // typed change waits for a press.
 import { AppWorld, linesFrom } from "./harness.mjs";
+import { Driver } from "../lib/webdriver.mjs";
 import { askOpen, askThread, askType, clickInAsk, closeAsk, inSession, nextTakeOrRecap, openAsk, openTool, placementYesterday } from "./flows.mjs";
 
 const engineBpm = async (d) => Math.round((await d.invoke("get_state").catch(() => ({}))).bpm ?? NaN);
@@ -76,6 +77,9 @@ export default {
       const inSessionNow = await d.exec(`return !!document.querySelector('[data-testid="session-exit"]')`);
       s.check("typing did not start the Session", !inSessionNow);
       s.check("an offer with a button", await d.exec(`return !!document.querySelector('[data-testid="ask-proposal"]')`), said.slice(0, 200));
+      // Finding 13: "1 part", never "1 parts" (the offer, and Today's plan head beside it).
+      const page = await d.text();
+      s.check("finding 13: no \"1 parts\" (the offer or Today)", !/\b1 parts\b/i.test(said) && !/\b1 parts\b/i.test(page), linesFrom(said, /part/i, 1));
     });
 
     await J.step("today-not-now", { press: "Not now", expect: "\"Not now: nothing was changed.\"" }, async (s) => {
@@ -90,7 +94,10 @@ export default {
     }, async (s) => {
       const said = await askType(d, w, "am I improving");
       s.keep("thread", said);
-      s.check("a card answers", await d.exec(`return document.querySelectorAll('[data-testid="ask-card"]').length > 0`), said.slice(0, 300));
+      // Finding 11 was judged not a defect: the cards read the Exercise on screen, and Today has
+      // none. Here the honest line is expected; the cards are asked in the Session below.
+      s.keep("card", await d.exec(`return document.querySelectorAll('[data-testid="ask-card"]').length > 0`));
+      s.check("a card, or an honest line saying what it lacks", s.data.card || /Nothing in your Takes|no ready answer|not enough|only one|one Take/i.test(said), said.slice(0, 300));
     });
 
     await J.step("today-what-changed", { press: "Type \"what changed\", Send", expect: "A fact card about the last Take against the one before, or an honest \"not enough\"" }, async (s) => {
@@ -116,6 +123,8 @@ export default {
       s.keep("thread", said);
       s.check("the coach says it is the player's", /That one is yours/.test(said), said.slice(0, 300));
       s.check("Show me in Settings is offered", (await d.buttons()).some((b) => /Show me in Settings/.test(b)));
+      // Finding 16: the app's own answers carry one label (the loop's answer said "Worked out by the app", this one "The app").
+      s.check("finding 16: no bare \"The app\" source label", !said.split("\n").some((l) => l.trim() === "The app"), said.slice(0, 300));
       s.keep("grading", w.settings()["session.grading"]);
     });
 
@@ -137,6 +146,16 @@ export default {
       const said = await askType(d, w, "how do i memorise a speech");
       s.keep("thread", said);
       s.check("no card for an out-of-scope question", !/General advice/i.test(said), said.slice(0, 300));
+    });
+
+    await J.step("today-buzz", {
+      press: "Type \"my barre chord buzzes on the b and high e, f shape\", Send",
+      expect: "With no model: the honest nothing line, never a passage from the Path search (finding 1)",
+    }, async (s) => {
+      const said = await askType(d, w, "my barre chord buzzes on the b and high e, f shape");
+      s.keep("thread", said);
+      s.check("finding 1: no Path-search passage for a symptom question", !/nearest passage/i.test(said), said.slice(0, 300));
+      s.check("the nothing line", /Nothing in your Takes, your Paths or the app's help answers that\./.test(said), said.slice(0, 300));
     });
 
     await J.step("metronome-open", {
@@ -251,10 +270,11 @@ export default {
         during: async () => {
           await d.waitFor(`return document.querySelector('[data-testid="session-take"]')?.dataset.phase === 'playing'`, 15000);
           const hit = await d.clickText(/^Ask$/, { timeoutMs: 1500 }).catch(() => null);
-          // No Ask in the bar while a Take runs (DESIGN 3.4): the player presses the "?" key, a real key press.
+          // No Ask in the bar while a Take runs (DESIGN 3.4): the player presses the Ask key,
+          // Shift+? (Settings → Hotkeys), as a real chord: Shift held, then "?".
           if (!hit) {
             await d.exec(`document.activeElement?.blur?.(); return true;`);
-            await d.pressKeys("?");
+            await d.pressChord([Driver.SHIFT, "?"]);
           }
           await d.waitFor(`return /Ask opens after this Take/.test(document.body.innerText)`, 3000);
           s.keep("duringTake", { label: await d.exec(`return /Ask opens after this Take/.test(document.body.innerText)`), panel: await askOpen(d) });
@@ -277,6 +297,24 @@ export default {
       s.check("a card answers from the Take", await d.exec(`return document.querySelectorAll('[data-testid="ask-card"]').length > 0`), said.slice(0, 300));
       s.check("it says where it comes from", /Measured/i.test(said), linesFrom(said, /Measured/i, 1));
     });
+
+    // Finding 11, asked where the fact cards can answer: a Session screen with an
+    // Exercise on it and at least two Takes of it (yesterday's placement, the Take above).
+    for (const [slug, q] of [["session-am-i-improving", "am I improving"], ["session-what-changed", "what changed"]]) {
+      await J.step(slug, {
+        press: `Type "${q}", Send (on the result of the Exercise's second Take)`,
+        expect: "A fact card from the stored Takes of this Exercise, marked \"Measured\"",
+      }, async (s) => {
+        const takes = w.rows("SELECT COUNT(*) AS n FROM path_takes WHERE exercise_id = ?", J.take.exercise.id)[0]?.n ?? 0;
+        s.keep("takesOfThisExercise", takes);
+        const count = () => d.exec(`return document.querySelectorAll('[data-testid="ask-card"]').length`);
+        const before = await count();
+        const said = await askType(d, w, q);
+        s.keep("thread", said);
+        s.check(`at least two Takes of ${J.take.exercise.title} are stored`, takes >= 2, `${takes}`);
+        s.check("a new fact card answers", (await count()) > before && !/Nothing in your Takes|no ready answer/i.test(said), said.slice(0, 300));
+      });
+    }
 
     await J.step("session-leave", { press: "Close Ask; Exit (Leave)", expect: "Back on Today" }, async () => {
       await closeAsk(d);

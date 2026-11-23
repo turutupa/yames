@@ -119,6 +119,164 @@ export async function openTool(d, w, name) {
 }
 
 // ---------------------------------------------------------------------------
+// One number, one source (findings 2, 3, 6)
+// ---------------------------------------------------------------------------
+
+/**
+ * A result screen's numbers by where they sit, in any language: the big
+ * number and its metric (`session-moved`), the fact line by kind
+ * (`coach-fact[data-kind]`), the coach's note's sentences, the bar strip's
+ * cells (state, held) and its label.
+ */
+export async function resultNumbers(d) {
+  return d.exec(`
+    const root = document.querySelector('[data-testid="session-result"]') ?? document;
+    const moved = root.querySelector('[data-testid="session-moved"]');
+    const digits = (s) => (s ?? '').match(/\\d+/g)?.map(Number) ?? [];
+    const facts = {};
+    for (const f of root.querySelectorAll('.coach-fact')) facts[f.dataset.kind] = f.innerText.replace(/\\s+/g, ' ').trim();
+    const note = [...root.querySelectorAll('.coach-note-head, .coach-note-line, .coach-note p')].map((p) => p.innerText.replace(/\\s+/g, ' ').trim()).filter(Boolean);
+    const cells = [...root.querySelectorAll('.coach-bar')].map((c) => ({ n: Number(c.querySelector('span')?.innerText.replace(/\\D/g, '')), state: c.dataset.state, held: c.dataset.held !== undefined }));
+    const kick = root.querySelector('.coach-bars-kick')?.innerText.replace(/\\s+/g, ' ').trim() ?? null;
+    return {
+      metric: moved?.dataset.metric ?? null,
+      headline: digits(moved?.querySelector('.session-moved-value')?.innerText)[0] ?? null,
+      headlineText: moved?.innerText.replace(/\\s+/g, ' ').trim() ?? null,
+      facts, note: [...new Set(note)], cells, kick,
+    };
+  `);
+}
+
+/** The extra-notes counts a note sentence states, by language ("1 extra note", "10 個", "3 notas de más"). */
+export function extrasInSentence(text, lang = "en") {
+  const re = {
+    en: /(\d+) extra notes?/gi,
+    es: /(\d+) notas? de más/gi,
+    ja: /(\d+)\s*個/g,
+  }[lang] ?? /(\d+) extra notes?/gi;
+  return [...String(text).matchAll(re)].map((m) => Number(m[1]));
+}
+
+/**
+ * Finding 2's one right answer: the headline (when it is the extra-notes
+ * number), the note and the fact line all give the Take's own count
+ * (`measures.extras` in the store). Returns { ok, seen } for a check.
+ */
+export function extrasAgree(nums, extras, lang = "en") {
+  const seen = { store: extras, headline: nums.metric === "extraNotes" ? nums.headline : "(not the headline)" };
+  const bad = [];
+  if (nums.metric === "extraNotes" && nums.headline !== extras) bad.push(`headline ${nums.headline}`);
+  const fact = nums.facts?.extras;
+  if (fact) {
+    const n = (fact.match(/\d+/g) ?? []).map(Number);
+    seen.fact = fact;
+    // "no extra notes" / "sin notas de más" carries no digit: right only when the count is 0.
+    if (n.length ? !n.includes(extras) : extras !== 0) bad.push(`fact "${fact}"`);
+  }
+  const said = nums.note.flatMap((l) => extrasInSentence(l, lang));
+  seen.note = said;
+  for (const n of said) if (n !== extras) bad.push(`note ${n}`);
+  return { ok: typeof extras === "number" && !bad.length, seen: { ...seen, bad } };
+}
+
+/**
+ * Finding 3's one right answer: the strip's "N bars in a row held" counts the
+ * cells it underlines as held, none of them slipped, and the note's "across N
+ * bars" says the same N. English only (the label's words).
+ */
+export function heldAgrees(nums) {
+  const label = /(\d+) bars in a row held/i.exec(nums.kick ?? "");
+  const heldCells = nums.cells.filter((c) => c.held);
+  const across = nums.note.map((l) => /across (\d+) bars/i.exec(l)?.[1]).filter(Boolean).map(Number);
+  const bad = [];
+  if (label && Number(label[1]) !== heldCells.length) bad.push(`label ${label[1]} vs ${heldCells.length} underlined`);
+  if (heldCells.some((c) => c.state === "missed")) bad.push("a slipped bar underlined as held");
+  if (label && nums.cells.some((c) => c.held && c.state !== "met")) bad.push(`underlined but drawn ${nums.cells.filter((c) => c.held && c.state !== "met").map((c) => `${c.n}:${c.state}`).join(",")}`);
+  for (const n of across) if (label && n !== Number(label[1])) bad.push(`note says across ${n}`);
+  return { ok: !bad.length, applies: !!label, seen: { kick: nums.kick, held: heldCells.map((c) => c.n), states: nums.cells.map((c) => `${c.n}${c.state[0]}`).join(" "), across, bad } };
+}
+
+/**
+ * The evenness the app should show for a stored Take: its first evenness
+ * check's measured value, else the headline's, else the pooled figure
+ * (src/session/progress.ts `evennessOf`), as a whole percent.
+ */
+export function evennessOfRow(row) {
+  if (!row?.caught) return null;
+  const f = row.facts ?? {};
+  const check = f.measures?.pass?.checks?.find((c) => c.metric === "timingEvenness");
+  const v = typeof check?.measured === "number" ? check.measured
+    : f.headlineMetric === "timingEvenness" && typeof f.headlineValue === "number" ? f.headlineValue
+    : f.measures?.evenness;
+  return typeof v === "number" ? Math.round(v * 100) : null;
+}
+
+/** Every "N% even" / "evenness was N%" on a page (English). */
+export function evennessOnPage(text) {
+  const t = String(text).replace(/\s+/g, " ");
+  return [...t.matchAll(/(\d+)\s*%\s*even\b|evenness (?:was|of|at) (\d+)\s*%/gi)].map((m) => Number(m[1] ?? m[2]));
+}
+
+// ---------------------------------------------------------------------------
+// The neck on a ready screen (finding 5)
+// ---------------------------------------------------------------------------
+
+/**
+ * Where the 3D neck is drawn against the ready screen's boxes, once the
+ * camera has settled. Reads the stage's controller (`window.__NECK__`, which
+ * the app exposes for the e2e): the rectangle it last framed the neck on, the
+ * slot's rectangle now, and every dot's projected place; and the DOM boxes of
+ * the BEAT row, the Watch / Sound controls and the coach's note. `ok` is the
+ * one right answer: the neck is framed on its slot (1 px), no dot falls below
+ * the BEAT row, and the framed neck overlaps none of the controls or the note.
+ */
+export async function neckPlacement(d, w) {
+  // The scene's own settle (2.5 s glide) and the 350 ms / 1.2 s refits: wait on state, the
+  // framed rect staying the same for 1.5 s, up to 8 s.
+  await d.execAsync(
+    `const done = arguments[arguments.length - 1];
+     const c = window.__NECK__?.current; if (!c) return done(null);
+     let last = JSON.stringify(c.lastRect), since = Date.now(); const t0 = Date.now();
+     const tick = () => { const now = JSON.stringify(c.lastRect);
+       if (now !== last) { last = now; since = Date.now(); }
+       if (Date.now() - since > 1500 || Date.now() - t0 > 8000) return done(true);
+       setTimeout(tick, 100); };
+     tick();`,
+  ).catch(() => null);
+  await w.settle(3000);
+  return d.exec(`
+    const c = window.__NECK__?.current;
+    const root = document.querySelector('[data-testid="session-take"]');
+    const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return r.width || r.height ? { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.right), bottom: Math.round(r.bottom) } : null; };
+    const rect = (r) => r ? { left: Math.round(r.left), top: Math.round(r.top), right: Math.round(r.left + r.width), bottom: Math.round(r.top + r.height) } : null;
+    const over = (a, b) => !!(a && b && a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1);
+    const slot = box(root?.querySelector('.practice-neck-slot'));
+    const foot = box(root?.querySelector('.practice-neck-foot'));
+    const beats = box(root?.querySelector('[data-testid="practice-beats"]'));
+    const ctl = [...(root?.querySelectorAll('.practice-foot-end button') ?? [])].map((b) => ({ label: b.innerText.trim().split('\\n')[0], box: box(b) })).filter((x) => x.box);
+    const note = box(root?.querySelector('.coach-note'));
+    const framed = rect(c?.lastRect ?? null);
+    let now = null; try { now = rect(c?.frameRect()); } catch {}
+    let dots = [];
+    try { dots = c ? c.getSnapshot().notes.map((n) => ({ s: n.string, f: n.fret, p: c.project(n.string, n.fret) })).filter((x) => x.p).map((x) => ({ s: x.s, f: x.f, y: Math.round(x.p.y), r: Math.round(x.p.r) })) : []; } catch {}
+    const drift = framed && now ? Math.max(...['left', 'top', 'right', 'bottom'].map((k) => Math.abs(framed[k] - now[k]))) : null;
+    const dotBelow = foot ? dots.filter((x) => x.y + x.r > foot.top + 1) : [];
+    // The board as drawn: every string at frets 0 to 7 through the camera (the part on screen at 800 px).
+    const pts = [];
+    if (c) for (let s = 0; s <= 6; s++) for (const f of [0, 1, 3, 5, 7]) { let p = null; try { p = c.project(s, f); } catch {} if (p && isFinite(p.x) && isFinite(p.y)) pts.push(p); }
+    const drawn = pts.length ? { left: Math.round(Math.min(...pts.map((p) => p.x))), right: Math.round(Math.max(...pts.map((p) => p.x))),
+      top: Math.round(Math.min(...pts.map((p) => p.y))), bottom: Math.round(Math.max(...pts.map((p) => p.y))) } : null;
+    const overlaps = [];
+    if (over(drawn, beats)) overlaps.push('BEAT row');
+    for (const x of ctl) if (over(drawn, x.box)) overlaps.push(x.label);
+    if (over(drawn, note)) overlaps.push('coach note');
+    const mode = c?.mode ?? 'none';
+    return { mode, phase: root?.dataset.phase ?? null, framed, now, drift, drawn, slot, foot, beats, controls: ctl, note, dots: dots.length, dotBelow, overlaps,
+      ok: mode === '3d' ? drift !== null && drift <= 1 && !dotBelow.length && !overlaps.length : null };
+  `);
+}
+
+// ---------------------------------------------------------------------------
 // Ask
 // ---------------------------------------------------------------------------
 
