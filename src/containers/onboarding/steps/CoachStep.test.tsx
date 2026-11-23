@@ -171,7 +171,7 @@ describe("W4 — what the screen says", () => {
     expect(screen.getByText(/reads your Takes and your Paths/i)).toBeInTheDocument();
     expect(screen.queryByText(/listens through your audio input/i)).toBeNull();
     expect(screen.getByTestId("coach-question")).toHaveTextContent(
-      "Should a model also put the coach's notes in its own words?",
+      "Should a model also put some of the coach's notes in its own words?",
     );
     expect(
       screen.getByText("Off still gives you the line, the note, the tools and answers from your Takes and Paths."),
