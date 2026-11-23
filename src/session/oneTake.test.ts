@@ -346,6 +346,11 @@ describe("second review, item 2: the window's number names its bars away from th
     );
   });
 
+  it("an extra-notes count measured on a stretch (finding 28) gets the one line, the count with no percent sign", () => {
+    const r = recapNumber([CLEAN]);
+    expect(recapBarsLine(t, r.value!, r.percent, r.bars!)).toBe('session.recap.judgedBars{"value":"0","from":1,"to":4}');
+  });
+
   it("the line names no Take: the number is the last graded one's, not the step's last when that was not caught (review of e2fg, MEDIUM 2)", () => {
     const notCaught = { ...PLACEMENT, grade: { ...PLACEMENT.grade, verdict: "notCaught" as const } };
     const r = recapNumber([PLACEMENT, notCaught]);
