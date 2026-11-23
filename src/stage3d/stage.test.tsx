@@ -293,7 +293,6 @@ describe("the stage with an engine", () => {
       top = 160;
       await wait(SETTLE_CHECK_MS[SETTLE_CHECK_MS.length - 1] + 120);
       expect(e.calls).toContain("refit");
-      expect(c.frameRect().top).toBe(160);
 
       // During a Take nothing extra reads the layout.
       act(() => c.setTakeRunning(true));

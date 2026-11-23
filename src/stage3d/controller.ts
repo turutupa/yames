@@ -491,6 +491,8 @@ export class StageController {
         if (this.snap.view.kind !== "hidden") {
           this.lastRect = this.frameRect();
           engine.setView(this.snap.view, this.lastRect, true);
+          // The screen that asked may still be settling as the engine lands (review e2fb, 2).
+          this.settleRect();
         }
         if (this.deps.probe && !this.passesProbe(engine, canvas)) {
           engine.dispose();

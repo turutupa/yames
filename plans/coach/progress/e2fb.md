@@ -15,7 +15,16 @@ Branch `coach-e2fb` from `coach` 44a04256. Findings: `/home/dgx-delgado/scratch/
 - Tests: `src/stage3d/stage.test.tsx` "a slot that moves without resizing ... (e2e finding 5)" (fails without the fix:
   nothing else calls `queueRectCheck`); `tests/layout/neck-after.spec.ts` (three scenes: after the loop, ready after a
   result, a block inserted above the neck and taken away) is the guard in a real browser; it passed before the fix too.
-  The proof in the real app is the practice-day journey re-run.
+  The proof in the real app is the practice-day journey re-run: until then (5) is "likely fixed" (the review's M1: a
+  slot that moves later than 1.2 s after the view is still missed; a ResizeObserver on the slot's column would catch
+  more, at the cost of layout reads during a Take, so it is left for a later leg). The settle checks also run when the
+  engine lands after a load (review L2).
+
+## Review (opus, `/tmp/coach-orch/s13/e2fb-review.md`): VERDICT: MERGE
+- Fixed: L2 (settleRect after the engine loads), L3 (the tautological `frameRect().top` assertion dropped).
+- Left: M1 (above), L4 (the layout scenes pass without the fix: kept as guards, not evidence), L5 ("Listen notes"
+  against the tiers line's "Reports: AI": a copy pass), L6 (the voices' size is no longer named beside "Remove models
+  and voices"), L7 (ru / tr: Session words differ between settings and onboarding, each matching its own file).
 
 ## (13) "1 parts"
 - `coachTools.propose.startToday`, `setMinutes`, `setFocus` take `count` too, with `_one` / `_other` (ru, pl: `_few`,
