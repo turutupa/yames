@@ -28,6 +28,41 @@ decision) and 20:25 (M2 is a PASS).
 | askrest | `~/yames-coach-askrest` / `coach-askrest` | findings 10, 11, 12 |
 | edges | `~/yames-coach-edges` / `coach-edges` | findings 17, 18: the plain rough edges, the checklist |
 
+## State (23:05): DELIVERY 6 IS OUT; a second build is in work
+
+- **Delivered**: `Yames_1.3.0-local.2611222253_arm64-setup_5cdfc246b.exe` (SHA-256 `55AB32F3...BFBA06`),
+  built from the branch `coach-build6` = 5cdfc246; STATUS's 22:30 and 23:05 lines; TEST-TOMORROW's
+  top section; the bundle. The relay's journeys on 5cdfc246: "safe to ship". The relay builds the
+  APK (beta.19) and sends its name and hash: add them to TEST-TOMORROW's top section (the Android
+  bullet) when they come.
+- **The second build** (the relay's messages of 22:42 and 22:50; its numbering): legs from `coach`
+  8cb44b90 (= 5cdfc246 + the journeys' newer tests + docs), rules in
+  `/tmp/coach-orch/s14/wave3-rules.md`, each with its own read and a `<leg>-done` marker in
+  `/tmp/coach-orch/s14/`:
+
+| leg | worktree / branch | what | marker due |
+|---|---|---|---|
+| e2fh | `~/yames-coach-e2fh` / `coach-e2fh` | 28: the extras headline is the measured window's count; `oneTakeAgrees` extended to extras | 00:30 |
+| e2fi | `~/yames-coach-e2fi` / `coach-e2fi` | 29: the Songs verdict ("100%" beside "7 of 30", "The rest holds up", "Go again", the part menu) | 00:30 |
+| tr30 | `~/yames-coach-tr30` / `coach-tr30` | 30: no summary after Listen off, once: verify (first suspect: tr22's `!quiet` and `quietRef`) | 00:15 |
+| e2fg | `~/yames-coach-e2fg` / `coach-e2fg` (from 507f580b) | 18's pill (once heard in a Session, silence reads "Listening"), 26 (the recap's line names its Take), 27 (the hear-back label counts one way) | 00:15 |
+
+  **e2fg handed back early at 22:50 with items 2 and 3 uncommitted and two translators still
+  running; the harness resumed it**: wait for its second report; if it stops again without the
+  marker, start a fresh small agent on that worktree with its report as the work list (check and
+  parse the seven unconfirmed locale files first: ja, ko, zh-CN, zh-TW, nl, pl, pt-BR).
+- **Then**: per leg read the report and the review file, dry-run, merge `--no-ff`, `done-leg.sh`;
+  gates on the main checkout (`gates.sh`, `gates-layout.sh <name>` for the full suite: job
+  commands as `coach-s14-g3-*`); tell the relay the head (it re-runs looks-languages and
+  songs-jam); RTX: `gates-rtx.sh coach session result-number coach-session ask-cards songs
+  songs-review songs-coach tool-coach coach-hear-back edges` then, after the relay's verdict,
+  a branch at the gated code head and `installer-rtx.sh <that branch>` (the RTX: before 08:00
+  freely; after 08:00 only what a delivery needs); TEST-TOMORROW's first line says the second
+  build is the one to test; STATUS; the bundle; the relay.
+- **To look at on the RTX** (not started): `smooth.spec.ts:405` "a tool never loads the 3D engine"
+  times out in `page.goto` (30 s) on the PC, on delivery 5's code and on tonight's alike; passes
+  on the DGX.
+
 ## State (22:30): EVERYTHING IS MERGED; `coach` = 5cdfc246, gated; the installer waits for the relay's journeys
 
 - **5cdfc246** = 93f58ce7 (e2fd merged after four reads) + lfix1 (119e8bba, layout test races) +
