@@ -329,6 +329,12 @@ export function SoundLookStep({ isActive }: WizardStepProps) {
               );
             })}
           </div>
+          {/* Right under the cards it describes, as in the sound column. */}
+          {confirmed.theme === null && (
+            <p className="onboarding-current-note" id="onboarding-theme-current" data-testid="onboarding-theme-current">
+              {t("onboarding.soundLook.current", { name: getThemeById(entered.theme).name })}
+            </p>
+          )}
           {/* What the theme does: the learning side, in it (the wizard keeps its own look). */}
           <ThemePreview
             themeId={hoveredTheme ?? confirmed.theme ?? themeId}
@@ -342,11 +348,6 @@ export function SoundLookStep({ isActive }: WizardStepProps) {
             >
               {t("onboarding.soundLook.moreThemes")}
             </button>
-          )}
-          {confirmed.theme === null && (
-            <p className="onboarding-current-note" id="onboarding-theme-current" data-testid="onboarding-theme-current">
-              {t("onboarding.soundLook.current", { name: getThemeById(entered.theme).name })}
-            </p>
           )}
         </div>
       </div>

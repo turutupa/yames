@@ -335,6 +335,10 @@
 .onboarding-sound-card.current,
 .onboarding-theme-card.current {
   border-style: dashed;
+}
+/* The muted colour only at rest: hover and focus still light the border. */
+.onboarding-sound-card.current:not(:hover):not(:focus-visible),
+.onboarding-theme-card.current:not(:hover):not(:focus-visible) {
   border-color: var(--text-muted, var(--text-secondary));
 }
 

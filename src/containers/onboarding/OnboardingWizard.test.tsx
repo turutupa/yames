@@ -547,7 +547,7 @@ describe("W2 — sound & look", () => {
   it("finding 8: Back then Next keeps a press a press, and never makes current into chosen", () => {
     // Pressed Drum earlier in this run, still in effect: pressed again on return.
     // Pressed Aurora earlier, but Ivory is in effect now (Settings): Ivory is current.
-    const { container } = setup({
+    const { container, unmount } = setup({
       state: {
         status: "step",
         stepId: "sound-look",
@@ -567,6 +567,7 @@ describe("W2 — sound & look", () => {
     expect(screen.getByRole("button", { name: "Ivory" })).toHaveClass("current");
     expect(container.querySelectorAll('[aria-pressed="true"]')).toHaveLength(1);
     // A relaunch is a fresh context: nothing pressed, whatever the store holds.
+    unmount();
     const fresh = setup({ ...at, soundType: "drum", themeId: "ivory" });
     expect(fresh.container.querySelectorAll('[aria-pressed="true"]')).toHaveLength(0);
   });
@@ -587,6 +588,13 @@ describe("W2 — sound & look", () => {
       },
     });
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Wood" }));
+  });
+
+  it("finding 8: with nothing pressed, a keyboard arrival lands on the current sound, and previews nothing", () => {
+    setup(at);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Wood" }));
+    settle();
+    expect(calls("set_sound_type")).toEqual([]);
   });
 
   it("the opening-focus guard does not eat the player's own first focus", () => {

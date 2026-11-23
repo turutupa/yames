@@ -211,7 +211,7 @@
       "coachTiming": "Wyłączone: odpowiedzi z podejść i ścieżek",
       "inputNone": "Nie skonfigurowano",
       "instrumentNone": "Jeszcze nie wybrano",
-      "asNow": "{{name}}, bez zmian (ustawienie obecne)",
+      "asNow": "{{name}}, obecne ustawienie",
       "alwaysOnTop": "Zawsze na wierzchu",
       "start": "Przejdź do Dzisiaj",
       "tour": "Oprowadź mnie",
