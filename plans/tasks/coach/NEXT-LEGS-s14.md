@@ -156,6 +156,71 @@ Not yours, name them in the report as left: the 5- against 10-minute plan; "Hear
 dots after 8 beats and a bare "70" (a reading, not verified); Settings showing "Electric Guitar"
 while asking "What do you play?".
 
+# The advice set's round 4 (written 22:25 PST, before any measurement of it): adv19, then adv20
+
+On a branch, dark for merging: **nothing of this round merges into `coach` unless it passes the
+table below on both fresh sets under both models, or the owner says so.** From `coach` 5cdfc246
+(the advice round r2b and adv17's guard are in it: the tree "r3" of `progress/adv18.md`).
+Read first: `plans/coach/HANDOFF-S13.md`, the entries "19:25: adv18's result" and "19:30: the
+relay's answer" (the rules for this round), then `plans/tasks/coach/NEXT-LEGS-s13.md`: "Rules for
+every leg", "adv16" (the recipe for fresh sets and the eight runs; `--setenv
+YAMES_LLM_GPU_LAYERS=99`, the lock `coach-adv16-gpu`), "Round 3" (the table) and "adv17" (what was
+tried, what leaked), and `plans/coach/progress/adv17.md`, `adv18.md`.
+
+**The table (Round 3's, unchanged; per run = one set under one model):** (a) a symptom or fault
+question shown a bare card: 0; (c) everyday or repair-only questions with a card: at most 1; (n)
+symptom questions that are not repair-only and get nothing: at most one in three; (d) technique
+questions with the right card shown: at least 30 of 40; (v) the caveat on technique cards: under
+20%. A round passes when all eight cells of every row pass.
+
+## adv19: the everyday class, by the question's object (`~/yames-coach-adv19`, `coach-adv19`)
+
+- en-13 to en-18 are DEVELOPMENT sets now (fixtures under `src/coach/ask/advice/fixtures/`): use
+  them to measure, never copy a question of theirs into a rule, an example or a prompt.
+- **Step 1 (try first, the relay's order): a refusal by the question's OBJECT.** An everyday
+  question names something that is not music as what it is about ("a study session", "working from
+  home", "a presentation", "the gym", "an exam", "my homework", "a job interview"). The everyday
+  class moved from entry to entry (nerves, then practising), so a guard per entry does not close
+  it: the refusal sits before the lookup's cards, for every entry. It can only turn a card into
+  the honest nothing line, never the other way. Closed lists, a linear parser, whole-question
+  forms where you can (adv15b's four reads say how open lists and tail grammars go wrong). A
+  question that names an everyday object AND music ("how long should a practice session be before
+  an exam", "nerves before a recital at school") keeps its card: write that rule and its tests
+  first. Measure on the development sets with and without the check, both models: row (c), and
+  the cost in rows (d) and (n) (right cards lost: quote each one).
+- **Step 2, only if row (c) is not 0 or 1 in every development cell after step 1: ONE change to
+  the relevance check's own prompt** (`RELEVANCE_PREFIX` in `relevance.ts`; it is NOT the frozen
+  choice prompt, which stays untouched): examples written fresh by you, never taken from or
+  modelled on a measured set; one change; the pin's sha256 updated with the reason; the cost in
+  right technique answers beside the gain, both models.
+- **Step 3, row (n)** (r3: 16 to 21 of 56 / 57 get nothing; the bar is 18.7 / 19): at most ONE
+  change to the triage entry's own prefix (`relevanceTriage.ts`, pinned), under the same rules
+  (fresh examples, one change, measured cost in rows (a) and (c): a never-topic or an everyday
+  question must not get the triage card). If it does not move row (n) on the development sets
+  without cost, do not keep it. The set-up lift stays OFF (`SET_UP_LIFT = false`).
+- Not this round: the caveat's share (row v passes; leave it).
+- The switches stay as they are; nothing in the frozen choice prompt, the detection folders, the
+  planner, grading. Gates: tsc, the advice folder's vitest files and the pins, build +
+  `npm run check:dist-advice`; the Ask layout specs only if a string or a screen changed.
+- **Its own independent read** when the code is committed: one fresh opus agent, read-only, that
+  RUNS its own wordings through the lookup (as adv15b's and adv17's reads did: 40 everyday
+  questions of its own, 40 real learner questions that mention everyday life AND music, 20
+  symptom questions), findings HIGH / MEDIUM / LOW, a verdict, the report to
+  `/tmp/coach-orch/s14/adv19-review.md`. Fix, re-read what the fix touched, then FREEZE: write
+  `/tmp/coach-orch/s14/adv19-done` (the frozen sha; the development sets' table, eight cells per
+  row, before and after; right cards lost, quoted) and `plans/coach/progress/adv19.md`.
+- Until 23:30 PST every job you submit is `--priority low` (an end-to-end suite that decides
+  tonight's build is running on this machine and is sensitive to load); no GPU run before 23:30.
+
+## adv20: two fresh sets, measured once, after the freeze (started by the orchestrator when adv19-done exists)
+
+The adv16 recipe: two sonnet helpers who are given ONLY the entries' headings and answers write
+en-19 and en-20 (60 symptom or fault, 20 everyday, 40 technique each, labelled as en-15 / en-16
+were); fixtures committed before any run; one run per set and model on two trees: the frozen
+`coach-adv19` and `coach` 5cdfc246 beside it; judged by the table above; every set reported
+whatever it says. Ends with `/tmp/coach-orch/s14/adv20-done` (`adv19: PASS|FAIL` and the rows) and
+`plans/coach/progress/adv20.md` on the branch.
+
 # The second wave (written 21:25 PST): OWNER-UPDATES' entry "2026-11-22 20:45 PT relay: the journeys were re-run on the fixed head"
 
 Read that entry: it is the work order for the four legs below (the pictures: BEFORE

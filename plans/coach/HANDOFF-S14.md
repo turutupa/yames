@@ -28,6 +28,30 @@ decision) and 20:25 (M2 is a PASS).
 | askrest | `~/yames-coach-askrest` / `coach-askrest` | findings 10, 11, 12 |
 | edges | `~/yames-coach-edges` / `coach-edges` | findings 17, 18: the plain rough edges, the checklist |
 
+## State (22:30): EVERYTHING IS MERGED; `coach` = 5cdfc246, gated; the installer waits for the relay's journeys
+
+- **5cdfc246** = 93f58ce7 (e2fd merged after four reads) + lfix1 (119e8bba, layout test races) +
+  strfix (strings: Tool runs in Ask's help, Italian masculine Take). STATUS's 22:30 line has every
+  merge by sha, the gates and what was left. No leg worktree is left except `~/yames-coach-adv19`.
+- **Gates on 5cdfc246**: DGX tsc, vitest 54,562 / 0, build, the full layout suite 1,646 / 0. RTX:
+  93f58ce7's tsc / vitest / build PASS, rust-lib 1,322 on 66a62dd6 (same Rust); running or queued:
+  `coach-rtx-93f58ce7-layout` (23 specs), `coach-rtx-5cdfc246-{sync,tsc,vitest,build,layout}`
+  (read `gates-rtx.sh --summary 93f58ce7` and `--summary 5cdfc246`).
+- **The relay has the head since 22:17 and runs its journeys on it.** Its verdict per finding comes
+  by message (and OWNER-UPDATES). **Build the installer (`installer-rtx.sh coach`) after that
+  verdict, or at 23:32 without one** (then STATUS says the journeys' verdict is pending). A finding
+  it still sees gets a fix leg first (and the head moves: gates again, tell the relay).
+- **TEST-TOMORROW.md's new top section is written but NOT committed**: it holds two placeholders,
+  `INSTALLER-LINES` and `GATES-LINES`, to fill when the installer exists (its name, SHA-256, bytes;
+  the gates in a player's words), then commit, then `bash plans/coach/tools/bundle.sh`, a STATUS
+  line, the relay (the installer's name and SHA-256).
+- **Running, dark: adv19** (`~/yames-coach-adv19` / `coach-adv19`, from 5cdfc246; brief: "The
+  advice set's round 4" in NEXT-LEGS-s14.md): the everyday class refused by the question's object;
+  no model run before 23:30; its marker `/tmp/coach-orch/s14/adv19-done` (the frozen sha) by 01:30.
+  Then start **adv20** (the brief's last section: two fresh sets en-19 / en-20 by fresh helpers,
+  measured once on `coach-adv19` and `coach` 5cdfc246). Nothing of it merges unless it passes its
+  table on both sets under both models, or the owner says so.
+
 ## State (21:55): seven legs merged (head efd9c9ac); e2fd in a second fix round
 
 - efd9c9ac = songlisten (21; second read on its fix: MERGE); 9aa1f467 = askrest (10, 11, 23).
