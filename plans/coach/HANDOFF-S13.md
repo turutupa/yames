@@ -217,6 +217,31 @@ Studio, delivered / r2b / r3:
    by the question's object ("study", "work", "presentation", "gym", "exam").
 3. Nothing merges from these rounds without an owner entry or a round that passes its table.
 
+**19:35: a NEW OWNER-UPDATES entry ("2026-11-22 19:50 PT relay: the end-to-end journeys'
+findings"; the relay's clock runs ahead): fix legs for the defects the end-to-end run found, a
+delivery of them allowed after the RTX half.** The list: `~/scratch/yames-e2e/FINDINGS.md`
+(pictures under `~/scratch/yames-e2e/reports/`). Three legs started at 19:35, all from `coach`
+44a04256, brief at the end of NEXT-LEGS-s13.md, the shared prompt `/tmp/coach-orch/s13/e2f-prompt.md`
+(each leg STARTS ITS OWN independent opus read and fixes from it; marker
+`/tmp/coach-orch/s13/<leg>-done` = the final sha and one line per finding; code due 21:15):
+
+| leg | worktree / branch | findings |
+|---|---|---|
+| e2fa | `~/yames-coach-e2fa` / `coach-e2fa` | (2) three counts of extra notes on one result screen, (3) "10 bars in a row held" with two bars unjudged, (4) the round sentence against its strip, (6) evenness 79% against 77% and green below the pass mark |
+| e2fb | `~/yames-coach-e2fb` / `coach-e2fb` | (5) the neck over the controls after "Stop the loop" / "Move on", (13) "1 parts", (14) `<html lang>`, (16) two "nothing" lines and two help labels, (9) (15) the model sentences; (11) (12) to verify |
+| e2fc | `~/yames-coach-e2fc` / `coach-e2fc` | (1) the serious one: with no model, a symptom question is answered from the Path search with an unrelated passage, no caveat; fix: a symptom or fault question never reaches a passage answerer |
+
+**Then (this session if its context allows, else session 14)**: per leg, read its report and its
+review file, merge into `coach` (`--no-ff`; these are fixes the owner's testing asked for, so the
+brief allows them: if a merge is refused, note it and stop), gates on the main checkout (tsc,
+vitest, build + `check:dist-advice`, the full layout suite; `test:rust` only if Rust changed),
+`installer-rtx.sh coach` AFTER the RTX half's jobs have ended, STATUS (which finding each fix
+closes), the bundle, a dated section at the top of TEST-TOMORROW.md (the fixes; the six fresh
+sets' counts on the advice card as the relay asked; "Found by the end-to-end run, yours to
+decide": (7) the streak, (8) the wizard's preselected theme, (10) the chips after "see someone",
+(17) the checklist mismatches, (18) the rough edges), the relay. The relay's `e2e-journeys`
+branch (0e876a6f, tests and scripts only) is ours to merge when convenient: not a gate.
+
 **The relay's branch in this repository (its message of about 18:25):** `e2e-journeys`, worktree
 `~/yames-e2e` (from `coach` at the 17:57 head), queue jobs `yames-e2e-*` (ours have priority): an
 optional end-to-end suite driving the real app; it touches only `tests/e2e/**`, `package.json`
