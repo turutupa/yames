@@ -5,7 +5,7 @@ Kept current by session 14's orchestrator. Started Sunday 2026-11-22 at 20:38 PS
 wins. The authority: OWNER-UPDATES.md's entries of 2026-11-22 19:45 OWNER (the newest in order of
 decision) and 20:25 (M2 is a PASS).
 
-## State (21:00)
+## State (20:50; the times in this file are from `date`: the orchestrator's guesses ran 40 minutes ahead in its first half hour)
 
 - **The RTX half on 5c4c8ae8, read at 20:45 and sent to the relay (`paseo-test-1c`)**: M2 PASS (no
   revert of 587fc5ee; the proxy missed by one Studio check of 2,612); the router b2d on Vulkan
@@ -27,6 +27,53 @@ decision) and 20:25 (M2 is a PASS).
 | wizlook | `~/yames-coach-wizlook` / `coach-wizlook` | finding 8: the wizard's "Sound & look" step |
 | askrest | `~/yames-coach-askrest` / `coach-askrest` | findings 10, 11, 12 |
 | edges | `~/yames-coach-edges` / `coach-edges` | findings 17, 18: the plain rough edges, the checklist |
+
+## State (21:10): two legs merged
+
+- **813b061d = nostreak (finding 7): THE ONE REVERT for the streak** (`git revert -m 1 813b061d`).
+  Read MERGE AFTER 1-5, fixed. The recap: "PLAYED 3 min · TAKES 3"; Progress's third card: TAKES.
+  Its read's finding 7, outside the leg, for a card of its own: Italian still has a feminine Take
+  in `it/help.json` `sessionResult`, `it/session.json` `sparkLabel`, `ask.graded`, `resultOff`;
+  German "Messlatte" / "Latte" is the old "the bar".
+- **ab1b1cb7 = wizlook (finding 8).** Read MERGE. To tell the owner: a first run now stays in Mono
+  (the look the app starts in) unless the player presses a theme; before, arriving on the step
+  applied and saved Obsidian. Left, there before: a hover preview goes through `set_theme` until
+  rolled back; the soft click sets volume and tempo when the wizard is entered without the welcome
+  screen.
+- Both are item 3 (the second delivery's), merged because they were ready; the first delivery is
+  built from whatever is merged and gated when e2fd is in, and STATUS says which.
+- Not yet gated on the merged head (the DGX is short of memory at 21:05: jobs wait for it; the
+  combined gates run once e2fd is merged). `done-leg.sh nostreak wizlook` is owed.
+
+## State (21:00): the first delivery is HELD for finding 19; four more legs
+
+**OWNER-UPDATES has a new entry, "2026-11-22 20:45 PT relay: the journeys were re-run on the fixed
+head"** (read it): findings 1, 2, 3, 5 (the neck, on WebKitGTK), 6, 13, 14, 16 are closed on the
+real app; **NEW 19** (made by e2fa's fix: a placement result's headline against its fact line) and
+4 (not right yet) go into the FIRST delivery, which waits for them; 9, 15, 20, 23 with it if ready,
+else the second; 21 and 22 in the second.
+
+- `e2e-journeys` (b50705cf) is MERGED into `coach` (tests and one `package.json` script; `coach` =
+  5c3b9fb7 with the second wave's briefs).
+- The RTX gates of 66a62dd6 (`coach-rtx-66a62dd6-*`: tsc, vitest, build, rust-lib, eleven layout
+  specs) are queued behind the shards: the code of 09a52eed. After e2fd (and e2fe) merge, the new
+  head needs `gates-rtx.sh coach <touched specs>` again (no `--rust` unless Rust changed), then the
+  installer.
+- The second wave, from 5c3b9fb7 (briefs: "The second wave" in NEXT-LEGS-s14.md):
+
+| leg | worktree / branch | what | delivery |
+|---|---|---|---|
+| e2fd | `~/yames-coach-e2fd` / `coach-e2fd` | 19, 4, 20 (the numbers) | first: it waits for this; done marker due 23:45 |
+| e2fe | `~/yames-coach-e2fe` / `coach-e2fe` | 9, 15 (the models' sentences and names) | first if done by 23:45 |
+| songlisten | `~/yames-coach-songlisten` / `coach-songlisten` | 21: the tools' Listen switch on Songs | second |
+| tr22 | `~/yames-coach-tr22` / `coach-tr22` | 22: can a Session save a Tool run (verify) | second |
+
+- askrest also has finding 23 (sent by message at 20:58; its deadlines moved 30 minutes).
+- When a leg's `<leg>-done` marker exists: read its report and `<leg>-review.md`, dry-run the merge
+  (`git merge-tree --write-tree coach coach-<leg>`), merge `--no-ff` with a message that names the
+  findings and "To take it out: revert this merge (-m 1)", gates on the main checkout, then
+  `done-leg.sh`. After the first delivery's merges: tell the relay the head (it re-runs the
+  journeys).
 
 ## Refused
 
