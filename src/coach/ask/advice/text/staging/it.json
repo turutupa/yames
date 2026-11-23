@@ -1,0 +1,267 @@
+{
+  "lng": "it",
+  "caveat": "Se il problema resta a un solo tasto o su una sola corda comunque si prema e per quanto piano si suoni, o se solo una pressione molto forte lo elimina, è lo strumento: un liutaio o un insegnante dovrebbe sentirlo.",
+  "caveatShared": "resta a un solo tasto o su una sola corda comunque si prema e per quanto piano si suoni, o se solo una pressione molto forte lo elimina, è lo strumento: un liutaio o un insegnante dovrebbe sentirlo.",
+  "entries": {
+    "practice.slowFirst": {
+      "title": "A cosa serve lo studio lento per l'apprendimento"
+    },
+    "practice.shortOften": {
+      "title": "Quanto a lungo e quanto spesso studiare"
+    },
+    "practice.oneThing": {
+      "title": "Quante cose studiare alla volta"
+    },
+    "practice.raiseTempo": {
+      "title": "Quando alzare il tempo"
+    },
+    "practice.plateau": {
+      "title": "Come uscire da uno stallo nello studio"
+    },
+    "practice.endSession": {
+      "title": "Come concludere una sessione di studio"
+    },
+    "practice.warmUp": {
+      "title": "Come cominciare una sessione di studio"
+    },
+    "practice.routine": {
+      "title": "Com'è fatta una semplice routine di studio"
+    },
+    "practice.mistakes": {
+      "title": "Come correggere un errore che si ripete"
+    },
+    "practice.recordSelf": {
+      "title": "Cosa si scopre riascoltando una registrazione"
+    },
+    "practice.littleTime": {
+      "title": "Cosa studiare quando il tempo è poco"
+    },
+    "practice.hardPart": {
+      "title": "Come studiare un passaggio difficile"
+    },
+    "practice.firstWeeks": {
+      "title": "Cosa studiare nelle prime settimane",
+      "answer": "Nelle prime settimane tieni tutto piccolo: pochi accordi o poche note, un ritmo semplice e un brano facile che ti piace. Suona un po' quasi ogni giorno invece di molto in una volta. All'inizio si è lenti e impacciati: è così che comincia ogni musicista."
+    },
+    "metronome.why": {
+      "title": "A cosa serve lo studio con il metronomo"
+    },
+    "metronome.subdivisions": {
+      "title": "Cosa sono le suddivisioni e perché aiutano"
+    },
+    "metronome.offBeats": {
+      "title": "Cos'è il levare e come studiarlo"
+    },
+    "metronome.pocket": {
+      "title": "Cos'è il pocket e come suonare attorno al beat"
+    },
+    "metronome.losingClick": {
+      "title": "Come restare con il click"
+    },
+    "metronome.countIn": {
+      "title": "Come usare il conteggio iniziale"
+    },
+    "rhythm.counting": {
+      "title": "Come contare i ritmi"
+    },
+    "rhythm.rests": {
+      "title": "Come tenere il tempo durante le pause"
+    },
+    "rhythm.triplets": {
+      "title": "Come contare e suonare le terzine"
+    },
+    "rhythm.syncopation": {
+      "title": "Cos'è la sincope e come suonarla"
+    },
+    "chords.changes": {
+      "title": "Come studiare i cambi di accordo"
+    },
+    "chords.anchor": {
+      "title": "Come rendere più piccoli i cambi di accordo"
+    },
+    "chords.cleanChords": {
+      "title": "Perché una corda di un accordo non suona"
+    },
+    "chords.barre": {
+      "title": "Come far suonare pulito un barré"
+    },
+    "chords.strumAndChange": {
+      "title": "Cosa fa la mano che strimpella nel cambio di accordo"
+    },
+    "chords.power": {
+      "title": "Cosa sono i power chord e come suonarli",
+      "answer": "Un power chord è la fondamentale più la nota una quinta sopra, spesso con l'ottava aggiunta, sulle corde più gravi. La forma resta la stessa mentre si sposta lungo il manico. Smorza le corde che non suoni, con la parte inferiore del dito che preme e il palmo della mano del plettro, così suona solo la forma."
+    },
+    "picking.alternate": {
+      "title": "Come studiare la plettrata alternata"
+    },
+    "picking.economy": {
+      "title": "Cosa sono l'economy picking e lo sweep picking"
+    },
+    "picking.stringSkipping": {
+      "title": "Come plettrare attraverso corde saltate"
+    },
+    "picking.palmMute": {
+      "title": "Come fare il palm mute"
+    },
+    "picking.muting": {
+      "title": "Come tenere zitte le corde non suonate"
+    },
+    "picking.strumming": {
+      "title": "Come deve muoversi la mano che strimpella"
+    },
+    "picking.strumPatterns": {
+      "title": "Come imparare i pattern di strimpellata"
+    },
+    "picking.dynamics": {
+      "title": "Come suonare più forte e più piano"
+    },
+    "picking.fingerstyle": {
+      "title": "Come cominciare a suonare il fingerstyle",
+      "answer": "Nel fingerstyle il pollice di solito copre le corde più gravi e le dita quelle più acute, ognuna vicina alla propria corda. Comincia con un solo pattern semplice che si ripete su un accordo, piano, finché il pollice tiene da solo un beat regolare. Poi cambia accordo sotto lo stesso pattern prima di impararne uno nuovo."
+    },
+    "fretting.pressure": {
+      "title": "Quanto forte premere una nota"
+    },
+    "fretting.placement": {
+      "title": "Dove mettere il dito sul tasto"
+    },
+    "fretting.stretches": {
+      "title": "Come affrontare un'estensione ampia"
+    },
+    "fretting.lightHands": {
+      "title": "Quanto devono alzarsi le dita sulla tastiera"
+    },
+    "fretting.shifts": {
+      "title": "Come studiare gli spostamenti di posizione"
+    },
+    "fretting.handsOrInstrument": {
+      "title": "Se una nota sporca o morta dipende dalle mani o dallo strumento",
+      "answer": "Suona la nota da sola e cambia una cosa alla volta. Se è pulita suonata piano ma frigge quando la corda è colpita forte, dipende dalla mano che plettra o pizzica, e conviene studiare un attacco più leggero. Se va e viene con la mano sulla tastiera, prova in quest'ordine: il polpastrello appena dietro il tasto; solo la pressione che dà una nota pulita; le dita inarcate lontano dalla corda accanto; in un barré, il primo dito ruotato leggermente sul fianco. Se resta a un solo tasto o su una sola corda comunque si prema e per quanto piano si suoni, o se solo una pressione molto forte lo elimina, è lo strumento: un liutaio o un insegnante dovrebbe sentirlo."
+    },
+    "technique.legato": {
+      "title": "Come suonare hammer-on e pull-off"
+    },
+    "technique.bends": {
+      "title": "Quanto piegare la corda in un bending"
+    },
+    "technique.vibrato": {
+      "title": "Come suonare un vibrato regolare"
+    },
+    "technique.slides": {
+      "title": "Come suonare uno slide che arriva a segno"
+    },
+    "technique.cleanPlaying": {
+      "title": "Cosa rende pulito il suono"
+    },
+    "technique.syncHands": {
+      "title": "Come sincronizzare le due mani"
+    },
+    "technique.scales": {
+      "title": "Come rendere le scale utilizzabili nella musica",
+      "answer": "Impara una forma di scala alla volta, piano, con il click, finché le dita la trovano senza guardare. Poi falla diventare musica: suonala in brevi gruppi, parti da note diverse e usala sopra una base. Una scala suonata solo su e giù è difficile da usare in un brano."
+    },
+    "speed.build": {
+      "title": "Come si costruisce la velocità"
+    },
+    "speed.bursts": {
+      "title": "Come usare brevi raffiche per costruire velocità"
+    },
+    "speed.tension": {
+      "title": "Come la tensione limita la velocità"
+    },
+    "songs.learn": {
+      "title": "Come imparare un brano"
+    },
+    "songs.memorise": {
+      "title": "Come memorizzare un brano"
+    },
+    "songs.sections": {
+      "title": "Come studiare i raccordi tra le sezioni"
+    },
+    "songs.byEar": {
+      "title": "Come ricavare un brano a orecchio"
+    },
+    "songs.keepGoing": {
+      "title": "Come suonare un brano fino in fondo senza fermarsi"
+    },
+    "ear.train": {
+      "title": "Cos'è l'allenamento dell'orecchio"
+    },
+    "ear.intervals": {
+      "title": "Come imparare a riconoscere gli intervalli"
+    },
+    "ear.sing": {
+      "title": "A cosa serve cantare una frase quando si suona"
+    },
+    "reading.tab": {
+      "title": "Come leggere la tab"
+    },
+    "reading.rhythm": {
+      "title": "Come leggere i valori delle note e i ritmi"
+    },
+    "reading.neck": {
+      "title": "Come imparare i nomi delle note sul manico"
+    },
+    "reading.theory": {
+      "title": "Come imparare la teoria musicale",
+      "answer": "La teoria dà un nome a ciò che si sente e si suona, quindi è più utile se si studia accanto allo strumento e non al suo posto. Comincia da come si costruiscono le scale e gli accordi maggiori e minori e da come gli accordi di una tonalità stanno insieme, e prova ogni idea sul manico mentre la impari."
+    },
+    "jam.backingTrack": {
+      "title": "Come suonare insieme a una base"
+    },
+    "jam.listen": {
+      "title": "Come inserirsi quando si suona con una band"
+    },
+    "jam.improvise": {
+      "title": "Come cominciare a improvvisare"
+    },
+    "jam.soloStart": {
+      "title": "Con quale scala cominciare a fare assoli"
+    },
+    "jam.mistakes": {
+      "title": "Cosa fare dopo una nota sbagliata"
+    },
+    "bass.plucking": {
+      "title": "Come pizzicare il basso con due dita"
+    },
+    "bass.muting": {
+      "title": "Come smorzare sul basso"
+    },
+    "bass.drums": {
+      "title": "Come incastrarsi con il batterista sul basso"
+    },
+    "bass.rootNotes": {
+      "title": "Come cominciare una linea di basso dalle fondamentali"
+    },
+    "bass.noteLength": {
+      "title": "Come controllare la durata delle note sul basso"
+    },
+    "bass.pick": {
+      "title": "Se suonare il basso con il plettro o con le dita"
+    },
+    "bass.ghostNotes": {
+      "title": "Come suonare le ghost note sul basso",
+      "answer": "Una ghost note è una nota smorzata e percussiva: un tonfo sordo che riempie gli spazi di un ritmo. Appoggia leggermente sulla corda un dito della mano sulla tastiera, senza premerla, e pizzica come al solito. Tieni le ghost note più piano delle altre note, così la linea principale resta chiara."
+    },
+    "bass.slap": {
+      "title": "Come imparare slap e pop sul basso",
+      "answer": "Lo slap comincia dal pollice: colpisci la corda con il lato osseo del pollice sopra la fine della tastiera, ruotando l'avambraccio come per girare una maniglia, e lascia che il pollice rimbalzi via. Il pop è un dito che aggancia una corda più acuta da sotto e la lascia schioccare indietro. Impara ciascuno piano e da solo prima di unirli."
+    },
+    "mind.nerves": {
+      "title": "Come prepararsi a suonare davanti ad altri"
+    },
+    "mind.motivation": {
+      "title": "Come rendere facile cominciare a studiare"
+    },
+    "mind.tired": {
+      "title": "Come studiare con meno sforzo"
+    },
+    "mind.comparing": {
+      "title": "Se confrontare i progressi con musicisti più bravi"
+    },
+    "mind.talent": {
+      "title": "Perché lo studio costante conta più del talento"
+    }
+  }
+}
