@@ -1,0 +1,267 @@
+{
+  "lng": "fr",
+  "caveat": "Si le problème reste à la même case ou sur la même corde, quelle que soit la façon dont on la frette et aussi doucement qu'on la joue, ou si seule une très forte pression l'efface, c'est l'instrument : un atelier de réparation ou un professeur devrait l'entendre.",
+  "caveatShared": "reste à la même case ou sur la même corde, quelle que soit la façon dont on la frette et aussi doucement qu'on la joue, ou si seule une très forte pression l'efface, c'est l'instrument : un atelier de réparation ou un professeur devrait l'entendre.",
+  "entries": {
+    "practice.slowFirst": {
+      "title": "Ce que le travail lent apporte à l'apprentissage"
+    },
+    "practice.shortOften": {
+      "title": "Combien de temps et à quelle fréquence travailler"
+    },
+    "practice.oneThing": {
+      "title": "Combien de choses travailler à la fois"
+    },
+    "practice.raiseTempo": {
+      "title": "Quand monter le tempo"
+    },
+    "practice.plateau": {
+      "title": "Comment dépasser un plateau"
+    },
+    "practice.endSession": {
+      "title": "Comment finir une séance de travail"
+    },
+    "practice.warmUp": {
+      "title": "Comment commencer une séance de travail"
+    },
+    "practice.routine": {
+      "title": "À quoi ressemble une routine de travail simple"
+    },
+    "practice.mistakes": {
+      "title": "Comment corriger une erreur qui se répète"
+    },
+    "practice.recordSelf": {
+      "title": "Ce que montre la réécoute d'un enregistrement"
+    },
+    "practice.littleTime": {
+      "title": "Que travailler quand le temps manque"
+    },
+    "practice.hardPart": {
+      "title": "Comment travailler un passage difficile"
+    },
+    "practice.firstWeeks": {
+      "title": "Que travailler pendant les premières semaines",
+      "answer": "Pendant les premières semaines, reste modeste : quelques accords ou notes, un rythme simple et un morceau facile que tu aimes. Joue un peu presque chaque jour plutôt que beaucoup d'un coup. Lent et maladroit au début, c'est ainsi que tout joueur commence."
+    },
+    "metronome.why": {
+      "title": "À quoi sert le travail avec un métronome"
+    },
+    "metronome.subdivisions": {
+      "title": "Ce que sont les subdivisions et à quoi elles servent"
+    },
+    "metronome.offBeats": {
+      "title": "Ce que sont les contretemps et comment les travailler"
+    },
+    "metronome.pocket": {
+      "title": "Ce qu'est le groove et comment jouer autour du temps"
+    },
+    "metronome.losingClick": {
+      "title": "Comment rester avec le clic"
+    },
+    "metronome.countIn": {
+      "title": "Comment utiliser un décompte"
+    },
+    "rhythm.counting": {
+      "title": "Comment compter les rythmes"
+    },
+    "rhythm.rests": {
+      "title": "Comment garder le temps pendant les silences"
+    },
+    "rhythm.triplets": {
+      "title": "Comment compter et jouer les triolets"
+    },
+    "rhythm.syncopation": {
+      "title": "Ce qu'est la syncope et comment la jouer"
+    },
+    "chords.changes": {
+      "title": "Comment travailler les changements d'accord"
+    },
+    "chords.anchor": {
+      "title": "Comment réduire le mouvement dans un changement d'accord"
+    },
+    "chords.cleanChords": {
+      "title": "Pourquoi une corde d'un accord ne sonne pas"
+    },
+    "chords.barre": {
+      "title": "Comment obtenir un barré propre"
+    },
+    "chords.strumAndChange": {
+      "title": "Ce que fait la main qui gratte pendant un changement d'accord"
+    },
+    "chords.power": {
+      "title": "Ce que sont les power chords et comment les jouer",
+      "answer": "Un power chord est une fondamentale et la note située une quinte au-dessus, souvent avec l'octave ajoutée, sur les cordes graves. La forme reste la même quand elle se déplace le long du manche. Étouffe les cordes que tu ne joues pas, avec le dessous du doigt qui frette et la paume de la main qui pince, pour que seule la forme sonne."
+    },
+    "picking.alternate": {
+      "title": "Comment travailler le jeu alterné"
+    },
+    "picking.economy": {
+      "title": "Ce que sont l'economy picking et le sweep picking"
+    },
+    "picking.stringSkipping": {
+      "title": "Comment jouer au médiator en sautant des cordes"
+    },
+    "picking.palmMute": {
+      "title": "Comment faire un palm mute"
+    },
+    "picking.muting": {
+      "title": "Comment garder silencieuses les cordes non jouées"
+    },
+    "picking.strumming": {
+      "title": "Comment la main qui gratte doit bouger"
+    },
+    "picking.strumPatterns": {
+      "title": "Comment apprendre les motifs de grattage"
+    },
+    "picking.dynamics": {
+      "title": "Comment jouer plus fort et plus doux"
+    },
+    "picking.fingerstyle": {
+      "title": "Comment débuter le jeu aux doigts",
+      "answer": "Au jeu aux doigts, le pouce couvre en général les cordes graves et les doigts les aiguës, chaque doigt restant près de sa propre corde. Commence par un seul motif simple répété sur un accord, lentement, jusqu'à ce que le pouce tienne seul un temps régulier. Change ensuite d'accord sous le même motif avant d'apprendre un nouveau motif."
+    },
+    "fretting.pressure": {
+      "title": "Avec quelle force appuyer sur une note"
+    },
+    "fretting.placement": {
+      "title": "Où placer le doigt qui frette"
+    },
+    "fretting.stretches": {
+      "title": "Comment aborder un grand écart"
+    },
+    "fretting.lightHands": {
+      "title": "À quelle hauteur lever les doigts qui frettent"
+    },
+    "fretting.shifts": {
+      "title": "Comment travailler les changements de position"
+    },
+    "fretting.handsOrInstrument": {
+      "title": "Si un grésillement vient des mains ou de l'instrument",
+      "answer": "Joue la note seule et ne change qu'une chose à la fois. Si elle est propre jouée doucement mais grésille quand la corde est frappée fort, cela vient de la main qui pince, et une attaque plus légère est ce qu'il faut travailler. Si cela va et vient avec la main qui frette, essaie dans l'ordre : le bout du doigt juste derrière la frette ; seulement la pression qui donne une note propre ; les doigts arrondis, loin de la corde voisine ; dans un barré, le premier doigt roulé légèrement sur sa tranche. Si cela reste à la même case ou sur la même corde, quelle que soit la façon dont on la frette et aussi doucement qu'on la joue, ou si seule une très forte pression l'efface, c'est l'instrument : un atelier de réparation ou un professeur devrait l'entendre."
+    },
+    "technique.legato": {
+      "title": "Comment jouer les hammer-ons et les pull-offs"
+    },
+    "technique.bends": {
+      "title": "Jusqu'où tirer une note"
+    },
+    "technique.vibrato": {
+      "title": "Comment jouer un vibrato régulier"
+    },
+    "technique.slides": {
+      "title": "Comment jouer un glissé qui arrive sur la cible"
+    },
+    "technique.cleanPlaying": {
+      "title": "Ce qui rend le jeu propre"
+    },
+    "technique.syncHands": {
+      "title": "Comment synchroniser les deux mains"
+    },
+    "technique.scales": {
+      "title": "Comment rendre les gammes utilisables en musique",
+      "answer": "Apprends une forme de gamme à la fois, lentement, avec le clic, jusqu'à ce que les doigts la trouvent sans regarder. Fais ensuite de la musique avec elle : joue-la en petits groupes, pars de notes différentes et sers-t'en sur un accompagnement. Une gamme jouée seulement en montant et en descendant est difficile à utiliser dans un morceau."
+    },
+    "speed.build": {
+      "title": "Comment la vitesse se construit"
+    },
+    "speed.bursts": {
+      "title": "Comment utiliser de courtes rafales pour gagner en vitesse"
+    },
+    "speed.tension": {
+      "title": "Comment la crispation limite la vitesse"
+    },
+    "songs.learn": {
+      "title": "Comment apprendre un morceau"
+    },
+    "songs.memorise": {
+      "title": "Comment mémoriser un morceau"
+    },
+    "songs.sections": {
+      "title": "Comment travailler les liaisons entre les parties"
+    },
+    "songs.byEar": {
+      "title": "Comment relever un morceau à l'oreille"
+    },
+    "songs.keepGoing": {
+      "title": "Comment jouer un morceau en entier sans s'arrêter"
+    },
+    "ear.train": {
+      "title": "Ce qu'est le travail de l'oreille"
+    },
+    "ear.intervals": {
+      "title": "Comment apprendre à reconnaître les intervalles"
+    },
+    "ear.sing": {
+      "title": "Ce que chanter une phrase apporte au jeu"
+    },
+    "reading.tab": {
+      "title": "Comment lire une tablature"
+    },
+    "reading.rhythm": {
+      "title": "Comment lire les valeurs de notes et les rythmes"
+    },
+    "reading.neck": {
+      "title": "Comment apprendre le nom des notes sur le manche"
+    },
+    "reading.theory": {
+      "title": "Comment apprendre la théorie musicale",
+      "answer": "La théorie donne des noms à ce que les joueurs entendent et jouent ; elle est donc plus utile apprise à côté de l'instrument plutôt qu'à la place de l'instrument. Commence par la construction des gammes et des accords majeurs et mineurs et par la façon dont les accords d'une tonalité vont ensemble, et essaie chaque idée sur le manche à mesure que tu l'apprends."
+    },
+    "jam.backingTrack": {
+      "title": "Comment jouer avec un backing track"
+    },
+    "jam.listen": {
+      "title": "Comment s'intégrer quand on joue avec un groupe"
+    },
+    "jam.improvise": {
+      "title": "Comment commencer à improviser"
+    },
+    "jam.soloStart": {
+      "title": "Quelle gamme choisir pour débuter les solos"
+    },
+    "jam.mistakes": {
+      "title": "Que faire après une fausse note"
+    },
+    "bass.plucking": {
+      "title": "Comment pincer la basse avec deux doigts"
+    },
+    "bass.muting": {
+      "title": "Comment étouffer à la basse"
+    },
+    "bass.drums": {
+      "title": "Comment se caler avec le batteur à la basse"
+    },
+    "bass.rootNotes": {
+      "title": "Comment débuter une ligne de basse par les fondamentales"
+    },
+    "bass.noteLength": {
+      "title": "Comment contrôler la durée des notes à la basse"
+    },
+    "bass.pick": {
+      "title": "S'il faut jouer la basse au médiator ou aux doigts"
+    },
+    "bass.ghostNotes": {
+      "title": "Comment jouer les ghost notes à la basse",
+      "answer": "Une ghost note est une note étouffée et percussive : un son sourd qui remplit les creux d'un rythme. Pose légèrement un doigt qui frette sur la corde, sans l'enfoncer, et pince comme d'habitude. Garde les ghost notes plus douces que les autres notes, pour que la ligne principale reste claire."
+    },
+    "bass.slap": {
+      "title": "Comment apprendre le slap et le pop à la basse",
+      "answer": "Le slap commence par le pouce : frappe la corde avec le côté osseux du pouce au-dessus de la fin de la touche, en tournant l'avant-bras comme pour tourner une poignée de porte, et laisse le pouce rebondir. Le pop est un doigt qui s'accroche sous une corde plus aiguë et la laisse claquer en retour. Apprends chacun lentement à part avant de les combiner."
+    },
+    "mind.nerves": {
+      "title": "Comment se préparer à jouer devant d'autres personnes"
+    },
+    "mind.motivation": {
+      "title": "Comment rendre le travail facile à commencer"
+    },
+    "mind.tired": {
+      "title": "Comment travailler avec moins d'effort"
+    },
+    "mind.comparing": {
+      "title": "S'il faut comparer ses progrès à ceux de meilleurs joueurs"
+    },
+    "mind.talent": {
+      "title": "Pourquoi un travail régulier compte plus que le talent"
+    }
+  }
+}
