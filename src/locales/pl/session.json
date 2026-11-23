@@ -953,7 +953,7 @@
       "strip": {
         "held": "{{count}} takt z rzędu utrzymany",
         "held_few": "{{count}} takty z rzędu utrzymane",
-        "held_many": "{{count}} taktów z rzędu na poziomie poprzeczki",
+        "held_many": "{{count}} taktów z rzędu utrzymanych",
         "held_other": "{{count}} taktu z rzędu utrzymanego",
         "roundEvery": "melodia wraca co {{count}}. takt",
         "plain": "jak zagrano"

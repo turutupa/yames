@@ -1,7 +1,7 @@
 import type { PathTakeRow } from "../../ipc";
 import type { Exercise } from "../../paths/format";
 import { CLEAN_TEMPO_MIN_BARS } from "../../session/grade";
-import { bestHeldRunOf } from "../../session/progress";
+import { bestHeldRunOf, isGradable } from "../../session/progress";
 import { TAKES_TO_READ } from "./hooks/useSessionRun";
 
 /**
@@ -10,8 +10,13 @@ import { TAKES_TO_READ } from "./hooks/useSessionRun";
  * (the Stamina minutes judge over 16): `score/pass.rs` holds a window only over
  * its whole `overBars`, so no stretch shorter than that ever holds. The same
  * number `takeBarsOf` sizes a Take for. Read here, never changed here.
+ *
+ * Null on an Exercise the app does not grade (self-checked, practice only) or
+ * with no pass mark: no clean tempo can ever be earned there, so no line may
+ * say what one needs. Unknown Exercise (null): the rule's constant.
  */
-export function cleanTempoNeedOf(exercise: Pick<Exercise, "passBars"> | null | undefined): number {
+export function cleanTempoNeedOf(exercise: Exercise | null | undefined): number | null {
+  if (exercise && (!isGradable(exercise) || exercise.passBars.length === 0)) return null;
   const longest = (exercise?.passBars ?? []).reduce((most, bar) => Math.max(most, bar.overBars), 0);
   return Math.max(CLEAN_TEMPO_MIN_BARS, longest);
 }
@@ -35,13 +40,17 @@ export function bestRunShownOf(allTakes: readonly PathTakeRow[], exerciseTakes: 
  * "your best is 0" (no window held, or nothing graded) and never a run the
  * stored rows cannot vouch for (null). A run at or past the need with no clean
  * tempo shown is a Take marked not fair or an odd row: the need alone, then.
+ * No need (an Exercise the app does not grade): the Takes and the fastest
+ * tempo played, as for a player who plays ungraded.
  */
 export function playedNoCleanLine(
   t: (key: string, values?: Record<string, string | number>) => string,
   count: number,
   best: number | null,
-  need: number,
+  need: number | null,
+  topBpm: number,
 ): string {
+  if (need === null) return t("session.paths.playedUngraded", { count, bpm: topBpm });
   if (best !== null && best > 0 && best < need) {
     return t("session.paths.playedNoCleanBest", { count, need, best });
   }

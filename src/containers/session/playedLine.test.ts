@@ -8,13 +8,15 @@ import i18n from "../../i18n";
 import type { PathTakeRow } from "../../ipc";
 import { ALT } from "../../session/testKit";
 import { CLEAN_TEMPO_MIN_BARS } from "../../session/grade";
-import { bestHeldRunOf, type TakeFacts } from "../../session/progress";
+import { bestHeldRunOf, isGradable, type TakeFacts } from "../../session/progress";
 import { groupsFrom } from "./ProgressView";
 import { bestRunShownOf, cleanTempoNeedOf, playedNoCleanLine } from "./playedLine";
 import { TAKES_TO_READ } from "./hooks/useSessionRun";
 
 const PATH = ALT;
 const EX = PATH.steps[0].exercises[0];
+const ALL = PATH.steps.flatMap((s) => s.exercises);
+const stepOf = (exerciseId: string) => PATH.steps.find((s) => s.exercises.some((e) => e.id === exerciseId))!.id;
 
 type Pass = NonNullable<TakeFacts["measures"]>["pass"];
 const pass = (heldBars: number, counts = false): Pass =>
@@ -49,7 +51,7 @@ const en = () => i18n.getFixedT("en");
 function progressLine(takes: PathTakeRow[]): string {
   const s = groupsFrom([...takes].sort((a, b) => b.startedAt - a.startedAt), [PATH])[0].exercises[0];
   expect(s.clean).toEqual([]);
-  return playedNoCleanLine(en(), s.takes, s.bestRun, s.need);
+  return playedNoCleanLine(en(), s.takes, s.bestRun, s.need, s.topPlayed);
 }
 
 beforeAll(async () => {
@@ -60,9 +62,26 @@ describe("finding 25: the no-clean-tempo line says what it needs and how far the
   it("the number it needs is the rule's own constant, or the pass mark's longer stretch", () => {
     expect(CLEAN_TEMPO_MIN_BARS).toBe(8);
     expect(cleanTempoNeedOf(EX)).toBe(8);
-    expect(cleanTempoNeedOf({ passBars: [{ metric: "timingEvenness", min: 0.85, overBars: 4 }] })).toBe(8);
-    expect(cleanTempoNeedOf({ passBars: [{ metric: "evennessHold", min: 0.8, overBars: 16 }] })).toBe(16);
+    expect(cleanTempoNeedOf({ ...EX, passBars: [{ metric: "timingEvenness", min: 0.85, overBars: 4 }] })).toBe(8);
     expect(cleanTempoNeedOf(null)).toBe(8);
+  });
+
+  it("a real 16-bar pass mark from the pack: the line says 16, through Progress", () => {
+    const long = ALL.find((e) => isGradable(e) && e.passBars.some((b) => b.overBars === 16));
+    expect(long, "a graded Exercise with a 16-bar pass mark in the pack").toBeDefined();
+    expect(cleanTempoNeedOf(long)).toBe(16);
+    const row = { ...passedHeld("a", 1, 60, 0), stepId: stepOf(long!.id), exerciseId: long!.id, passed: false };
+    const s = groupsFrom([row], [PATH])[0].exercises[0];
+    expect(playedNoCleanLine(en(), s.takes, s.bestRun, s.need, s.topPlayed)).toBe(
+      "1 take. No clean tempo yet: it needs 16 bars in a row at the pass mark.",
+    );
+  });
+
+  it("an Exercise the app does not grade: no clean tempo can be earned, so no need is said", () => {
+    const self = ALL.find((e) => !isGradable(e) || e.passBars.length === 0);
+    expect(self, "an ungraded Exercise in the pack").toBeDefined();
+    expect(cleanTempoNeedOf(self)).toBeNull();
+    expect(playedNoCleanLine(en(), 2, null, null, 72)).toBe("2 takes, up to 72 BPM.");
   });
 
   it("one Take passed at 60 whose best run is 7", () => {
@@ -77,7 +96,7 @@ describe("finding 25: the no-clean-tempo line says what it needs and how far the
   });
 
   it("a 16-bar pass mark: the need is 16, never 8", () => {
-    expect(playedNoCleanLine(en(), 2, 0, 16)).toBe("2 takes. No clean tempo yet: it needs 16 bars in a row at the pass mark.");
+    expect(playedNoCleanLine(en(), 2, 0, 16, 60)).toBe("2 takes. No clean tempo yet: it needs 16 bars in a row at the pass mark.");
   });
 
   it("every Take below the pass mark: no 'your best is 0'", () => {
@@ -93,7 +112,7 @@ describe("finding 25: the no-clean-tempo line says what it needs and how far the
   it("zero graded Takes: unknown, never a measured 0", () => {
     const takes = [ungraded("a", 1), ungraded("b", 2)];
     expect(bestHeldRunOf(takes)).toBeNull();
-    expect(playedNoCleanLine(en(), 2, bestHeldRunOf(takes), 8)).toBe("2 takes. No clean tempo yet: it needs 8 bars in a row at the pass mark.");
+    expect(playedNoCleanLine(en(), 2, bestHeldRunOf(takes), 8, 60)).toBe("2 takes. No clean tempo yet: it needs 8 bars in a row at the pass mark.");
   });
 
   it("an older Take that passed with no held stretch stored: the best is unknown, left out", () => {
@@ -120,7 +139,7 @@ describe("finding 25: the no-clean-tempo line says what it needs and how far the
   });
 
   it("a run at or past the need with no clean tempo shown says the need alone", () => {
-    expect(playedNoCleanLine(en(), 3, 9, 8)).toBe("3 takes. No clean tempo yet: it needs 8 bars in a row at the pass mark.");
+    expect(playedNoCleanLine(en(), 3, 9, 8, 60)).toBe("3 takes. No clean tempo yet: it needs 8 bars in a row at the pass mark.");
   });
 
   it("a clean tempo stored: the clean line, unchanged", () => {

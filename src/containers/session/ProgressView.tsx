@@ -41,8 +41,8 @@ type Series = {
   topPlayed: number;
   /** The longest run of bars in a row that held (`bestRunShownOf`); null: not known from the rows. */
   bestRun: number | null;
-  /** Bars in a row a clean tempo takes on this Exercise (`cleanTempoNeedOf`). */
-  need: number;
+  /** Bars in a row a clean tempo takes on this Exercise (`cleanTempoNeedOf`); null: not graded by the app. */
+  need: number | null;
   lastAt: number;
 };
 
@@ -228,7 +228,7 @@ function PathCard({
                   {s.ungraded === s.takes
                     ? t("session.paths.playedUngraded", { count: s.takes, bpm: s.topPlayed })
                     : clean === undefined
-                      ? playedNoCleanLine(t, s.takes, s.bestRun, s.need)
+                      ? playedNoCleanLine(t, s.takes, s.bestRun, s.need, s.topPlayed)
                       : t("session.paths.playedClean", { count: s.takes, bpm: clean })}
                 </div>
               </div>

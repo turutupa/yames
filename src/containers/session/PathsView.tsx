@@ -871,7 +871,13 @@ function ExerciseRow({
           <div className="session-quiet">
             <b>
               {clean === null
-                ? playedNoCleanLine(t, played, bestRunShownOf(progress.takes, playedTakes), cleanTempoNeedOf(exercise))
+                ? playedNoCleanLine(
+                    t,
+                    played,
+                    bestRunShownOf(progress.takes, playedTakes),
+                    cleanTempoNeedOf(exercise),
+                    Math.max(0, ...playedTakes.map((r) => r.bpm)),
+                  )
                 : t("session.paths.playedClean", { count: played, bpm: clean })}
             </b>
           </div>

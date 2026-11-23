@@ -887,8 +887,8 @@
         "dash": "không nói được:"
       },
       "strip": {
-        "held": "{{count}} ô nhịp liền đạt mức",
-        "held_other": "{{count}} ô nhịp liền đạt mức",
+        "held": "{{count}} ô nhịp liền được giữ",
+        "held_other": "{{count}} ô nhịp liền được giữ",
         "roundEvery": "giai điệu quay lại sau mỗi {{count}} ô nhịp",
         "plain": "như đã chơi"
       },
