@@ -86,6 +86,9 @@ export function pluck(midi, seconds = 0.6, gain = 0.5, rand = rng(midi)) {
  *        "wrong"  timed like "good", every other note a semitone sharp
  *        "fluffed" the first bar alternately 60 ms early and late, the rest like "good":
  *                 the slack a Take has (owner, 2026-11-17) leaves it behind
+ *        "slipped" the tune's first bar alternately 60 ms early and late on every
+ *                 other round (rounds 1, 3, 5...), the rest like "good": one place in
+ *                 the tune that slips, for the coach's note to name (the journeys)
  *        "silent" nothing
  */
 export function renderTake({ bpm, notes, barTicks, exerciseBars, bars, style, seed = 7 }) {
@@ -101,10 +104,12 @@ export function renderTake({ bpm, notes, barTicks, exerciseBars, bars, style, se
     for (const note of notes) {
       const tick = note.tick + p * passTicks;
       if (tick >= bars * barTicks) continue;
-      const rough = style === "sloppier" || (style === "fluffed" && tick < barTicks);
+      const slip = style === "slipped" && p % 2 === 0 && note.tick < barTicks;
+      const rough = style === "sloppier" || (style === "fluffed" && tick < barTicks) || slip;
       const spread = style === "sloppy" ? 35 : rough ? 80 : 1.5;
       const clip = rough ? 160 : 70;
       let jitterMs = gauss(rand) * spread;
+      if (slip) jitterMs = (fluffIndex++ % 2 === 0 ? -60 : 60) + gauss(rand) * 5;
       // "fluffed": the first bar must FAIL, every run. Random scatter of 80 ms
       // came out 0.91 even once (a 75 BPM grid, a lucky draw), so the bar
       // "held" and the check that the clean bars come after it failed. Notes
@@ -372,6 +377,21 @@ export class Player {
     this.offsetMs = diffs[Math.floor(diffs.length / 2)];
     this.calibration = { offsetMs: this.offsetMs, spreadMs: diffs[diffs.length - 1] - diffs[0] };
     return this.calibration;
+  }
+
+  /**
+   * Noodle: a pluck every `everyMs` for `seconds`, with no click to follow
+   * (a player trying the input in the wizard, or playing over the metronome
+   * without caring where the beat is). Resolves when it has been played.
+   */
+  async noodle(seconds = 3, { everyMs = 400, midi = 52 } = {}) {
+    const play = new Playback(this.env, "guitar");
+    const n = Math.ceil((seconds * 1000) / everyMs);
+    const t0 = now() + 200;
+    for (let k = 0; k < n; k++) play.schedule(play.indexAt(t0 + k * everyMs), pluck(midi + (k % 3) * 2, 0.5, 0.45, rng(k + 1)));
+    await sleep(200 + seconds * 1000);
+    await play.drain();
+    play.stop();
   }
 
   /**
