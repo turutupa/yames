@@ -158,7 +158,9 @@
       "notNow": {
         "noTake": "Nie ma jeszcze podejścia do tego ćwiczenia, z którego mógłbym odpowiedzieć.",
         "notSaved": "Podejście {{take}} nie jest jeszcze zapisane, więc nie mogę odczytać podejść sprzed niego.",
-        "ungraded": "Grasz bez oceny, więc nic nie zmierzyłem, z czego mógłbym na to odpowiedzieć."
+        "ungraded": "Grasz bez oceny, więc nic nie zmierzyłem, z czego mógłbym na to odpowiedzieć.",
+        "improvingLater": "Odpowiadam na to ze zmierzonych podejść do jednego ćwiczenia, a potrzeba ich {{need}}. Zapytaj mnie w sesji, po podejściu do tego ćwiczenia.",
+        "changedLater": "Porównuję podejście ze zmierzonym podejściem sprzed niego do tego samego ćwiczenia, więc potrzeba dwóch. Zapytaj mnie w sesji, po drugim."
       },
       "history": {
         "leftOut": "Pominąłem {{count}} podejście, które oznaczono jako niesprawiedliwe.",

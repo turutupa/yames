@@ -13,15 +13,15 @@
  * pressed and nothing can be typed.
  */
 import type { FactCard, CardShape } from "../../coach/ask/cards";
-import { isCard, lastTakeHere, ungradedPlayer } from "../../coach/ask/cards";
+import { IMPROVING_MIN_TAKES, isCard, lastTakeHere, UNGRADED_LINE, ungradedPlayer } from "../../coach/ask/cards";
 import { explainScreen, helpCard } from "../../coach/ask/help";
 import type { BlockSource } from "../../coach/blocks/resolve";
 import type { TakeOutcome } from "../../session/runner";
 import { findCard, runFactCard } from "../../coach/ask/intents";
 import { matchCard, type CardCall } from "../../coach/ask/match";
-import type { CoachContext } from "../../coach/context";
+import type { CoachContext, CoachScreen } from "../../coach/context";
 import { cardChipsFor, type ChipChoice } from "../../coach/ask/suggest";
-import type { ToolCall } from "../../coach/tools/types";
+import type { Line, ToolCall } from "../../coach/tools/types";
 import { appendAskTurn, askTurnId, type AskTurn } from "./askStore";
 import { askToolContext, runAskCall } from "./askTools";
 
@@ -48,7 +48,9 @@ export function cardBodyFor(call: ToolCall): CardBody {
     return out.ok ? helpCard(out.receipt) : { shape: null, line: out.line };
   }
   const out = ctx ? runFactCard(call, ctx) : { line: { key: NO_TAKE_KEY, values: {} } };
-  if (!isCard(out)) return { shape: null, line: out.line };
+  // A chip, or the model's choice, asking a history card with no Take here: when it will answer (finding 11).
+  const later = ctx && !isCard(out) && out.line.key === NO_TAKE_KEY ? historyLaterLine(call, ctx) : null;
+  if (!isCard(out)) return { shape: null, line: later ?? out.line };
   // A measured card reads the last Take of the Exercise on screen (`lastTakeHere`).
   const cites = out.source.kind === "measured" && ctx ? lastTakeHere(ctx)?.outcome : undefined;
   return cites ? { ...out, cites } : out;
@@ -96,10 +98,41 @@ export function answerCardFor(text: string): string | null {
     const card = cardBodyFor(call);
     return card.shape === null ? null : writeCard(card, text);
   }
-  if (!readsSomethingHere(call, ctx)) return null;
+  if (!readsSomethingHere(call, ctx)) {
+    // "Am I improving?" / "What changed?" where no Take is on screen (Today, Paths, a Session before
+    // its first Take): what the answer needs and when there will be one (e2e finding 11), not the
+    // generic nothing line. Elsewhere (Songs, Jam, the tools) it goes on to the next answerer.
+    const later = historyLaterLine(call, ctx);
+    return later ? writeCard({ shape: null, line: later }, text) : null;
+  }
   const card = cardBodyFor(call);
   if (card.shape === null && card.line.key === NO_TAKE_KEY) return null;
   return writeCard(card, text);
+}
+
+/** The screens where Takes of an Exercise are played or planned: a history question there is the cards' alone. */
+const HISTORY_SCREENS: ReadonlySet<CoachScreen> = new Set<CoachScreen>(["today", "paths", "path", "step", "session", "progress"]);
+
+/** The history cards' line for "not yet", by tool. */
+const HISTORY_LATER: Readonly<Record<string, string>> = {
+  improving: "ask.card.notNow.improvingLater",
+  what_changed: "ask.card.notNow.changedLater",
+};
+
+/**
+ * Leg askrest (e2e finding 11): "am I improving" and "what changed" read the
+ * Takes of the Exercise on screen, right after a Take of it (`lastTakeHere`).
+ * Where there is none, the one line that says what is missing and when the
+ * answer comes: two measured Takes of one Exercise to compare, or
+ * `IMPROVING_MIN_TAKES` for the window, asked in a Session after a Take. With
+ * grading off the card's own line (nothing measured) says it instead. Null off
+ * those two cards and off the screens where Takes of an Exercise live.
+ */
+export function historyLaterLine(call: CardCall | ToolCall, ctx: CoachContext): Line | null {
+  const key = HISTORY_LATER[call.tool];
+  if (!key || !HISTORY_SCREENS.has(ctx.screen)) return null;
+  if (ungradedPlayer(ctx)) return UNGRADED_LINE;
+  return key === HISTORY_LATER.improving ? { key, values: { need: IMPROVING_MIN_TAKES } } : { key, values: {} };
 }
 
 /**

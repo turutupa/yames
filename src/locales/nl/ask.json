@@ -154,7 +154,9 @@
       "notNow": {
         "noTake": "Er is nog geen take van deze oefening om uit te antwoorden.",
         "notSaved": "Take {{take}} is nog niet opgeslagen, dus ik kan de takes ervoor niet lezen.",
-        "ungraded": "Je speelt zonder beoordeling, dus ik heb niets gemeten om dat uit te beantwoorden."
+        "ungraded": "Je speelt zonder beoordeling, dus ik heb niets gemeten om dat uit te beantwoorden.",
+        "improvingLater": "Dat beantwoord ik uit de gemeten takes van één oefening, en daarvoor zijn er {{need}} nodig. Vraag het me in een sessie, na een take van die oefening.",
+        "changedLater": "Ik vergelijk een take met de gemeten take ervoor van dezelfde oefening, dus daarvoor zijn er twee nodig. Vraag het me in een sessie, na de tweede."
       },
       "history": {
         "leftOut": "Ik heb {{count}} take weggelaten die je als niet eerlijk hebt gemarkeerd.",

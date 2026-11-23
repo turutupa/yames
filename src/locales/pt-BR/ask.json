@@ -156,7 +156,9 @@
       "notNow": {
         "noTake": "Ainda não há nenhuma tomada deste exercício para responder.",
         "notSaved": "A tomada {{take}} ainda não foi salva, então não consigo ler as tomadas anteriores a ela.",
-        "ungraded": "Você está tocando sem avaliação, então eu não medi nada para responder a isso."
+        "ungraded": "Você está tocando sem avaliação, então eu não medi nada para responder a isso.",
+        "improvingLater": "Eu respondo isso a partir das tomadas medidas de um exercício, e são necessárias {{need}}. Pergunte em uma sessão, depois de uma tomada desse exercício.",
+        "changedLater": "Eu comparo uma tomada com a tomada medida anterior do mesmo exercício, então são necessárias duas. Pergunte em uma sessão, depois da segunda."
       },
       "history": {
         "leftOut": "Deixei de fora {{count}} tomada que você marcou como não justa.",

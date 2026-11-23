@@ -13,7 +13,7 @@ import { __resetModelForTests, __setModelLangsForTests, __setProseEnabledForTest
 import { __setAdviceOfferedForTests } from "../../coach/ask/advice/advice";
 import { PROSE_GRAMMAR } from "../../coach/ask/proseGrammar";
 import { fakeHost, toolCtx } from "../../coach/tools/fakeHost";
-import { __resetAskStoreForTests, getAskState, registerAskSender } from "./askStore";
+import { __resetAskStoreForTests, getAskState, registerAskSender, restsHere } from "./askStore";
 import { __setAskToolsForTests } from "./askTools";
 import { answerTyped, setAskNextAnswerer } from "./askTyped";
 import { __resetModelTurnForTests, answerWithProse, modelTurnLive, stopModelTurn } from "./askModelTurn";
@@ -218,6 +218,42 @@ describe("pain is answered by rule (guardrail 4)", () => {
     expect(kinds()).toEqual(["user", "app"]);
     const last = getAskState().turns[1];
     expect(last.kind === "app" ? last.text : null).toBe("Stop, rest, and see someone who can look at it.");
+  });
+
+  // Leg askrest (e2e finding 10): every path that can write the rest answer writes it as a rest turn,
+  // so Ask offers no chip under it (AskPanel.test.tsx renders that).
+  const PAIN_ASKED = [
+    "my wrist hurts when i play",
+    "my wrist hurts when I play fast, what should I do",
+    "sharp pain in my wrist when I play up the neck",
+    "the strings cause sharp pain in my fingertips",
+  ];
+  it.each(PAIN_ASKED.map((q) => [q]))("the model's choice path: %j is a rest answer, alone", async (q) => {
+    respond(answered('{"answer":"advice"}'), answered(ADVICE));
+    expect(answerTyped(q, "en")).toBe("model");
+    await flush();
+    const turns = getAskState().turns;
+    expect(kinds()).toEqual(["user", "app"]);
+    expect(turns[1]).toMatchObject({ kind: "app", text: "Stop, rest, and see someone who can look at it.", rest: true });
+    expect(restsHere(turns)).toBe(true);
+  });
+  it.each(PAIN_ASKED.map((q) => [q]))("the prose path: %j is a rest answer, alone", async (q) => {
+    __setModelLangsForTests(null);
+    answerWithProse(q, "en");
+    await flush();
+    const turns = getAskState().turns;
+    expect(turns.at(-1)).toMatchObject({ kind: "app", text: "Stop, rest, and see someone who can look at it.", rest: true });
+    expect(restsHere(turns)).toBe(true);
+  });
+  it("no turn says the rest sentence without carrying `rest`", async () => {
+    respond(answered('{"answer":"advice"}'), answered(ADVICE));
+    for (const q of PAIN_ASKED) answerTyped(q, "en");
+    __setModelLangsForTests(null);
+    for (const q of PAIN_ASKED) answerWithProse(q, "en");
+    await flush();
+    const said = getAskState().turns.filter((t) => t.kind === "app" && t.text === "Stop, rest, and see someone who can look at it.");
+    expect(said).toHaveLength(PAIN_ASKED.length * 2);
+    for (const turn of said) expect(turn).toMatchObject({ rest: true });
   });
 
   it("tiredness is not pain: it goes to the model as advice", async () => {

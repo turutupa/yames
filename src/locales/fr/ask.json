@@ -156,7 +156,9 @@
       "notNow": {
         "noTake": "Il n'y a pas encore de prise de cet exercice pour répondre.",
         "notSaved": "La prise {{take}} n'est pas encore enregistrée, donc je ne peux pas lire les prises d'avant.",
-        "ungraded": "Tu joues sans évaluation, donc je n'ai rien mesuré pour répondre à cela."
+        "ungraded": "Tu joues sans évaluation, donc je n'ai rien mesuré pour répondre à cela.",
+        "improvingLater": "Je réponds à cela à partir des prises mesurées d'un exercice, et il en faut {{need}}. Demande-le-moi dans une séance, après une prise de cet exercice.",
+        "changedLater": "Je compare une prise à la prise mesurée juste avant sur le même exercice, donc il en faut deux. Demande-le-moi dans une séance, après la deuxième."
       },
       "history": {
         "leftOut": "J'ai laissé de côté {{count}} prise que tu as marquée comme non équitable.",

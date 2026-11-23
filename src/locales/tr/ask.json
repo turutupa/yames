@@ -154,7 +154,9 @@
       "notNow": {
         "noTake": "Bu alıştırmanın henüz yanıt verebileceğim bir denemesi yok.",
         "notSaved": "{{take}}. deneme henüz kaydedilmedi, bu yüzden ondan önceki denemeleri okuyamıyorum.",
-        "ungraded": "Değerlendirmesiz çalıyorsun, bu yüzden buna yanıt verecek hiçbir şey ölçmedim."
+        "ungraded": "Değerlendirmesiz çalıyorsun, bu yüzden buna yanıt verecek hiçbir şey ölçmedim.",
+        "improvingLater": "Buna bir alıştırmanın ölçülmüş denemelerinden yanıt veririm, bunun için {{need}} deneme gerekir. Bir oturumda, o alıştırmanın bir denemesinden sonra sor.",
+        "changedLater": "Bir denemeyi aynı alıştırmadaki ondan önceki ölçülmüş deneme ile karşılaştırırım, bunun için iki deneme gerekir. Bir oturumda, ikincisinden sonra sor."
       },
       "history": {
         "leftOut": "Adil değil diye işaretlediğin {{count}} denemeyi dışarıda bıraktım.",

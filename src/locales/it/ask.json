@@ -156,7 +156,9 @@
       "notNow": {
         "noTake": "Non c'è ancora nessun take di questo esercizio da cui rispondere.",
         "notSaved": "Il take {{take}} non è ancora salvato, quindi non posso leggere i take precedenti.",
-        "ungraded": "Stai suonando senza valutazione, quindi non ho misurato nulla da cui rispondere a questo."
+        "ungraded": "Stai suonando senza valutazione, quindi non ho misurato nulla da cui rispondere a questo.",
+        "improvingLater": "Rispondo a questo dai take misurati di un esercizio, e ne servono {{need}}. Chiedimelo in una sessione, dopo un take di quell'esercizio.",
+        "changedLater": "Confronto un take con il take misurato precedente dello stesso esercizio, quindi ne servono due. Chiedimelo in una sessione, dopo il secondo."
       },
       "history": {
         "leftOut": "Ho escluso {{count}} take che hai segnato come non equo.",

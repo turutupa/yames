@@ -154,7 +154,9 @@
       "notNow": {
         "noTake": "Chưa có lượt nào của bài này để trả lời.",
         "notSaved": "Lượt {{take}} chưa được lưu, nên tôi không đọc được các lượt trước nó.",
-        "ungraded": "Bạn đang chơi không chấm điểm, nên tôi không đo gì để trả lời điều đó."
+        "ungraded": "Bạn đang chơi không chấm điểm, nên tôi không đo gì để trả lời điều đó.",
+        "improvingLater": "Tôi trả lời điều đó từ các lượt được đo của một bài, và cần {{need}} lượt. Hãy hỏi tôi trong một buổi tập, sau một lượt của bài đó.",
+        "changedLater": "Tôi so sánh một lượt với lượt được đo ngay trước nó của cùng bài, nên cần hai lượt. Hãy hỏi tôi trong một buổi tập, sau lượt thứ hai."
       },
       "history": {
         "leftOut": "Tôi đã bỏ ra {{count}} lượt bạn đánh dấu là không công bằng.",

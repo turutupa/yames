@@ -154,7 +154,9 @@
       "notNow": {
         "noTake": "Es gibt noch keinen Take dieser Übung, aus dem ich antworten könnte.",
         "notSaved": "Take {{take}} ist noch nicht gespeichert, deshalb kann ich die Takes davor nicht lesen.",
-        "ungraded": "Du spielst ohne Bewertung, deshalb habe ich nichts gemessen, woraus ich das beantworten könnte."
+        "ungraded": "Du spielst ohne Bewertung, deshalb habe ich nichts gemessen, woraus ich das beantworten könnte.",
+        "improvingLater": "Das beantworte ich aus den gemessenen Takes einer Übung, und es braucht {{need}} davon. Frag mich in einer Session, nach einem Take dieser Übung.",
+        "changedLater": "Ich vergleiche einen Take mit dem gemessenen Take davor in derselben Übung, also braucht es zwei davon. Frag mich in einer Session, nach dem zweiten."
       },
       "history": {
         "leftOut": "Ich habe {{count}} Take weggelassen, den du als nicht fair markiert hast.",
