@@ -25,7 +25,7 @@
  */
 import type { CoachContext } from "../context";
 import type { Line, ToolCall } from "../tools/types";
-import { ungradedPlayer, type CardShape } from "./cards";
+import { improving, isCard, ungradedPlayer, whatChanged, type CardShape } from "./cards";
 import { cardsHere } from "./intents";
 
 export const MAX_CHIPS = 3;
@@ -152,12 +152,32 @@ export function cardChipsFor(ctx: CoachContext, place: "askEmpty" | "askAbove", 
   const verdict = take ? (take.ungraded !== undefined ? "ungraded" : take.grade.verdict) : null;
   // A player without grading sees no card chips (Ask's empty state says why in
   // one line); the Path's words and the plan still answer a typed question.
-  const cards = ungradedPlayer(ctx) ? [] : cardsHere(ctx).filter((c) => c !== "suggest_path" || SUGGEST_PATH_CHIP_SCREENS.has(ctx.screen));
+  // A history chip that could only answer "nothing to compare yet" is not offered (leg askrest, the
+  // relay's finding 23): a button rule only, the card itself still answers when asked.
+  const cards = ungradedPlayer(ctx)
+    ? []
+    : cardsHere(ctx).filter((c) => (c !== "suggest_path" || SUGGEST_PATH_CHIP_SCREENS.has(ctx.screen)) && historyAnswers(c, ctx));
   const chips = suggestChips(place, { cards, verdict, answered });
   // Ask's empty state always offers "What is this screen for?" (leg c2cb): every
   // screen has a help entry. Last, in the third place at most, so the cards keep two.
   if (place !== "askEmpty" || answered === "help") return chips;
   return [...chips.slice(0, MAX_CHIPS - 1), SCREEN_HELP_CHIP];
+}
+
+/**
+ * "What changed since the last Take?" and "Am I improving?" have an answer
+ * here: the card compares measured Takes (its source is "measured"), not the
+ * line that says there is nothing to compare yet. Every other card: true.
+ * Read when the chips are chosen (a screen or a turn changes), never per beat.
+ */
+function historyAnswers(shape: CardShape, ctx: CoachContext): boolean {
+  if (shape !== "what_changed" && shape !== "improving") return true;
+  try {
+    const out = shape === "what_changed" ? whatChanged(ctx) : improving(ctx);
+    return isCard(out) && out.source.kind === "measured";
+  } catch {
+    return false;
+  }
 }
 
 /** The help set's chip: `explain_screen`, answered in Ask as a help card. */

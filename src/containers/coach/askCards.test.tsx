@@ -15,7 +15,7 @@ import { AskPanel } from "./AskPanel";
 import { AskCardTurn } from "./AskCardTurn";
 import { adviceCard, typedRuleAnswerer } from "./askAnswerers";
 import { IMPROVING_MIN_TAKES } from "../../coach/ask/cards";
-import { answerCardFor, askCard, lastCardShape, MAX_ASK_CHIPS, typedCardAnswerer, withinChipCap } from "./askCards";
+import { answerCardFor, askCard, historyLaterLine, lastCardShape, MAX_ASK_CHIPS, typedCardAnswerer, withinChipCap } from "./askCards";
 import { askPrompt } from "./askContext";
 import { __resetAskStoreForTests, getAskState, openAsk, registerAskSender } from "./askStore";
 import { answerTyped, setAskNextAnswerer } from "./askTyped";
@@ -150,8 +150,9 @@ describe("answerCardFor: the seam for the text box's send path", () => {
   });
 
   describe("'am I improving' / 'what changed' with no Take to read: what is missing and when (leg askrest, e2e finding 11)", () => {
-    const IMPROVING = "I answer that from the measured Takes of one Exercise, and it takes 3 of them. Ask me in a Session, after a Take of that Exercise.";
-    const CHANGED = "I compare a Take with the measured Take before it on the same Exercise, so it takes two of them. Ask me in a Session, after the second.";
+    const IMPROVING = "I answer that from 3 measured Takes of one Exercise on the same notes. Ask me in a Session, after a Take of that Exercise.";
+    const CHANGED =
+      "I compare a Take with the measured Take before it on the same Exercise and the same notes, so it takes two of them. Ask me in a Session, after the second.";
     const lastLine = () => {
       const turn = getAskState().turns.at(-1)!;
       return turn.kind === "card" && turn.card.shape === null ? t(turn.card.line.key, turn.card.line.values) : null;
@@ -184,6 +185,12 @@ describe("answerCardFor: the seam for the text box's send path", () => {
       answerCardFor("am I improving");
       const turn = getAskState().turns.at(-1)!;
       expect(turn.kind === "card" && turn.card.shape === null && turn.card.line.values).toEqual({ need: IMPROVING_MIN_TAKES });
+    });
+
+    it("a Take of this Exercise there but not readable yet (not saved): says so, not 'ask after a Take' (review L4)", () => {
+      const f = fixture({});
+      const line = historyLaterLine({ tool: "what_changed", args: {} }, f.ctx);
+      expect(line).toEqual({ key: "ask.card.notNow.notSaved", values: { take: f.ctx.lastTake!.takeNumber } });
     });
 
     it("grading off: the card's own line (nothing was measured), not a promise", () => {

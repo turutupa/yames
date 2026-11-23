@@ -32,7 +32,7 @@ import type { CoachContext } from "../context";
 import { takeLean } from "../rounds";
 import { biasThresholdMs, heldStretchUncrossed, noteForTake, type TakeNote, type TakeReview } from "../takeNote";
 import type { Line, ToolCall } from "../tools/types";
-import type { Exercise } from "../../paths/format";
+import { VARIATION_DIMENSIONS, type Exercise, type VariationDimension } from "../../paths/format";
 import { NOT_GRADED } from "../../paths/metrics";
 import { displayBar, displayValue, metricKey, shownValue } from "../../session/coachWords";
 import { CLEAN_TEMPO_MIN_BARS } from "../../session/grade";
@@ -663,9 +663,35 @@ function historyOf(ctx: CoachContext, outcome: TakeOutcome): { rows: PathTakeRow
   return { rows, otherNotes };
 }
 
-/** The "I left out N Takes played on another version of this Exercise" line, when there were any. */
-function otherNotesLine(count: number): Line[] {
-  return count > 0 ? [line("ask.card.history.otherNotes", { count })] : [];
+/**
+ * The "I left out N Takes played on another version of this Exercise" line, when there were any.
+ * Leg askrest (the relay's finding 23): when every one of them differs from this Take's notes in
+ * one and the same way (other strings, another key, another place on the neck...), the line says
+ * that way in a player's words; else, or when a Take's notes are not known, "another version".
+ */
+function otherNotesLine(ctx: CoachContext, outcome: TakeOutcome, others: readonly PathTakeRow[]): Line[] {
+  const count = others.length;
+  if (count === 0) return [];
+  const way = otherWay(ctx, outcome, others);
+  return [line(way ? `ask.card.history.otherBy.${way}` : "ask.card.history.otherNotes", { count })];
+}
+
+/** The one dimension in which all of `others` differ from this Take's variant; null for none, several or unknown. */
+function otherWay(ctx: CoachContext, outcome: TakeOutcome, others: readonly PathTakeRow[]): VariationDimension | null {
+  const base = ctx.exercise;
+  const variants = base?.variation?.variants;
+  if (!base || !variants?.length) return null;
+  const mine = variantIndexOf(base, seedOfTake(ctx, outcome));
+  if (mine === null) return null;
+  let found: VariationDimension | null = null;
+  for (const row of others) {
+    const at = variantIndexOf(base, row.variantSeed);
+    if (at === null) return null;
+    const differ = VARIATION_DIMENSIONS.filter((d) => (variants[at].params[d] ?? null) !== (variants[mine].params[d] ?? null));
+    if (differ.length !== 1 || (found !== null && found !== differ[0])) return null;
+    found = differ[0];
+  }
+  return found;
 }
 
 /** The card's answer when the Take has no Path to read its history from: it is not saved yet. */
@@ -823,7 +849,8 @@ export function whatChanged(ctx: CoachContext): FactCard | NoCard {
   }
   // Takes on another variant passed over on the way to `before` (all of them when there is none).
   const startedAt = before?.startedAt ?? Number.NEGATIVE_INFINITY;
-  const otherNotes = history.otherNotes.filter((r) => r.id !== outcome.takeId && measuredRow(r) && r.startedAt > startedAt).length;
+  const otherRows = history.otherNotes.filter((r) => r.id !== outcome.takeId && measuredRow(r) && r.startedAt > startedAt);
+  const otherNotes = otherRows.length;
   if (!before) {
     // "No measured Take before it" would be false beside Takes left out as not fair, or
     // played on other notes: say those were all there is.
@@ -833,7 +860,7 @@ export function whatChanged(ctx: CoachContext): FactCard | NoCard {
         : leftOut > 0
           ? line("ask.card.changed.onlyUnfair", { take })
           : line("ask.card.changed.first", { take });
-    return { shape, lines: [first, ...leftOutLine(leftOut), ...otherNotesLine(otherNotes)], source: APP };
+    return { shape, lines: [first, ...leftOutLine(leftOut), ...otherNotesLine(ctx, outcome, otherRows)], source: APP };
   }
   const lines: Line[] = [
     before.bpm === outcome.bpm
@@ -873,7 +900,7 @@ export function whatChanged(ctx: CoachContext): FactCard | NoCard {
       { take },
     ),
   );
-  lines.push(...leftOutLine(leftOut), ...otherNotesLine(otherNotes));
+  lines.push(...leftOutLine(leftOut), ...otherNotesLine(ctx, outcome, otherRows));
   return { shape, lines, source: measured(outcome) };
 }
 
@@ -925,7 +952,7 @@ export function improving(ctx: CoachContext): FactCard | NoCard {
   const measuredRows = history.rows.filter(measuredRow);
   const window = measuredRows.filter((r) => !markedNotFair(r));
   const leftOut = measuredRows.length - window.length;
-  const leftOutLines = [...leftOutLine(leftOut), ...otherNotesLine(history.otherNotes.filter(measuredRow).length)];
+  const leftOutLines = [...leftOutLine(leftOut), ...otherNotesLine(ctx, outcome, history.otherNotes.filter(measuredRow))];
   if (window.length < IMPROVING_MIN_TAKES) {
     return {
       shape,

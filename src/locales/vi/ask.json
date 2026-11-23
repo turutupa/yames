@@ -155,20 +155,32 @@
         "noTake": "Chưa có lượt nào của bài này để trả lời.",
         "notSaved": "Lượt {{take}} chưa được lưu, nên tôi không đọc được các lượt trước nó.",
         "ungraded": "Bạn đang chơi không chấm điểm, nên tôi không đo gì để trả lời điều đó.",
-        "improvingLater": "Tôi trả lời điều đó từ các lượt được đo của một bài, và cần {{need}} lượt. Hãy hỏi tôi trong một buổi tập, sau một lượt của bài đó.",
-        "changedLater": "Tôi so sánh một lượt với lượt được đo ngay trước nó của cùng bài, nên cần hai lượt. Hãy hỏi tôi trong một buổi tập, sau lượt thứ hai."
+        "improvingLater": "Tôi trả lời điều đó từ {{need}} lượt được đo của một bài trên cùng các nốt. Hãy hỏi tôi trong một buổi tập, sau một lượt của bài đó.",
+        "changedLater": "Tôi so sánh một lượt với lượt được đo ngay trước nó của cùng bài trên cùng các nốt, nên cần hai lượt. Hãy hỏi tôi trong một buổi tập, sau lượt thứ hai."
       },
       "history": {
         "leftOut": "Tôi đã bỏ ra {{count}} lượt bạn đánh dấu là không công bằng.",
         "leftOut_other": "Tôi đã bỏ ra {{count}} lượt bạn đánh dấu là không công bằng.",
         "otherNotes": "Tôi đã bỏ ra {{count}} lượt chơi ở một biến thể khác của bài này.",
-        "otherNotes_other": "Tôi đã bỏ ra {{count}} lượt chơi ở các biến thể khác của bài này."
+        "otherNotes_other": "Tôi đã bỏ ra {{count}} lượt chơi ở các biến thể khác của bài này.",
+        "otherBy": {
+          "stringSet": "Tôi đã bỏ ra {{count}} lượt chơi trên một bộ dây khác.",
+          "stringSet_other": "Tôi đã bỏ ra {{count}} lượt chơi trên các bộ dây khác.",
+          "key": "Tôi đã bỏ ra {{count}} lượt chơi ở một tông khác.",
+          "key_other": "Tôi đã bỏ ra {{count}} lượt chơi ở các tông khác.",
+          "position": "Tôi đã bỏ ra {{count}} lượt chơi ở một vị trí khác trên cần đàn.",
+          "position_other": "Tôi đã bỏ ra {{count}} lượt chơi ở các vị trí khác trên cần đàn.",
+          "shapeOrder": "Tôi đã bỏ ra {{count}} lượt chơi với các hình bấm theo một thứ tự khác.",
+          "shapeOrder_other": "Tôi đã bỏ ra {{count}} lượt chơi với các hình bấm theo các thứ tự khác.",
+          "progression": "Tôi đã bỏ ra {{count}} lượt chơi trên các hợp âm khác.",
+          "progression_other": "Tôi đã bỏ ra {{count}} lượt chơi trên các hợp âm khác."
+        }
       },
       "changed": {
-        "first": "Tôi không có lượt nào của bài này được đo trước lượt {{take}}, nên không có gì để so sánh.",
+        "first": "Lượt {{take}} là lượt được đo đầu tiên của bài này, nên chưa có gì để so sánh: cần hai lượt được đo của bài trên cùng các nốt.",
         "onlyUnfair": "Các lượt của bài này được đo trước lượt {{take}} chỉ là những lượt bạn đánh dấu là không công bằng, nên tôi không so sánh với chúng.",
         "thisUnfair": "Bạn đã đánh dấu điểm của lượt {{take}} là không công bằng, nên tôi không so sánh nó với các lượt khác.",
-        "noneAlike": "Tôi không có lượt nào được đo của biến thể này của bài trước lượt {{take}} để so sánh với nó.",
+        "noneAlike": "Lượt {{take}} là lượt được đo đầu tiên của bài này trên các nốt này, nên chưa có gì để so sánh: cần hai lượt được đo của bài trên cùng các nốt.",
         "sameTempo": "Lượt {{take}} và lượt được đo gần nhất trước đó đều ở {{bpm}} BPM.",
         "tempo": "Lượt được đo gần nhất trước lượt {{take}} ở {{before}} BPM; lượt {{take}} ở {{bpm}} BPM.",
         "metric": {
@@ -188,8 +200,8 @@
         }
       },
       "improving": {
-        "tooFew": "Tôi có thể so sánh {{count}} lượt được đo của bài này, và cần {{need}}.",
-        "tooFew_other": "Tôi có thể so sánh {{count}} lượt được đo của bài này, và cần {{need}}.",
+        "tooFew": "Tôi trả lời điều đó từ {{need}} lượt được đo của bài này trên cùng các nốt, và hiện có {{count}}. Hãy hỏi lại tôi khi có đủ {{need}}.",
+        "tooFew_other": "Tôi trả lời điều đó từ {{need}} lượt được đo của bài này trên cùng các nốt, và hiện có {{count}}. Hãy hỏi lại tôi khi có đủ {{need}}.",
         "window": "Trong {{count}} lượt được đo gần nhất của bài này, tempo là {{to}} BPM.",
         "window_other": "Trong {{count}} lượt được đo gần nhất của bài này, tempo đi từ {{from}} BPM ở lượt cũ nhất đến {{to}} BPM ở lượt mới nhất.",
         "windowSame": "Trong {{count}} lượt được đo gần nhất của bài này, tempo là {{to}} BPM.",

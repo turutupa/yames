@@ -155,20 +155,32 @@
         "noTake": "Bu alıştırmanın henüz yanıt verebileceğim bir denemesi yok.",
         "notSaved": "{{take}}. deneme henüz kaydedilmedi, bu yüzden ondan önceki denemeleri okuyamıyorum.",
         "ungraded": "Değerlendirmesiz çalıyorsun, bu yüzden buna yanıt verecek hiçbir şey ölçmedim.",
-        "improvingLater": "Buna bir alıştırmanın ölçülmüş denemelerinden yanıt veririm, bunun için {{need}} deneme gerekir. Bir oturumda, o alıştırmanın bir denemesinden sonra sor.",
-        "changedLater": "Bir denemeyi aynı alıştırmadaki ondan önceki ölçülmüş deneme ile karşılaştırırım, bunun için iki deneme gerekir. Bir oturumda, ikincisinden sonra sor."
+        "improvingLater": "Buna bir alıştırmanın aynı notalarda ölçülmüş {{need}} denemesinden yanıt veririm. Bir oturumda, o alıştırmanın bir denemesinden sonra sor.",
+        "changedLater": "Bir denemeyi aynı alıştırmadaki ve aynı notalardaki ondan önceki ölçülmüş deneme ile karşılaştırırım, bunun için iki deneme gerekir. Bir oturumda, ikincisinden sonra sor."
       },
       "history": {
         "leftOut": "Adil değil diye işaretlediğin {{count}} denemeyi dışarıda bıraktım.",
         "leftOut_other": "Adil değil diye işaretlediğin {{count}} denemeyi dışarıda bıraktım.",
         "otherNotes": "Bu alıştırmanın başka bir varyantında çalınan {{count}} denemeyi dışarıda bıraktım.",
-        "otherNotes_other": "Bu alıştırmanın başka bir varyantında çalınan {{count}} denemeyi dışarıda bıraktım."
+        "otherNotes_other": "Bu alıştırmanın başka bir varyantında çalınan {{count}} denemeyi dışarıda bıraktım.",
+        "otherBy": {
+          "stringSet": "Başka teller üzerinde çalınan {{count}} denemeyi dışarıda bıraktım.",
+          "stringSet_other": "Başka teller üzerinde çalınan {{count}} denemeyi dışarıda bıraktım.",
+          "key": "Başka bir tonda çalınan {{count}} denemeyi dışarıda bıraktım.",
+          "key_other": "Başka tonlarda çalınan {{count}} denemeyi dışarıda bıraktım.",
+          "position": "Sapta başka bir yerde çalınan {{count}} denemeyi dışarıda bıraktım.",
+          "position_other": "Sapta başka yerlerde çalınan {{count}} denemeyi dışarıda bıraktım.",
+          "shapeOrder": "Kalıpları başka bir sırayla çalınan {{count}} denemeyi dışarıda bıraktım.",
+          "shapeOrder_other": "Kalıpları başka sıralarla çalınan {{count}} denemeyi dışarıda bıraktım.",
+          "progression": "Başka akorlar üzerinde çalınan {{count}} denemeyi dışarıda bıraktım.",
+          "progression_other": "Başka akorlar üzerinde çalınan {{count}} denemeyi dışarıda bıraktım."
+        }
       },
       "changed": {
-        "first": "Bu alıştırmanın {{take}}. denemeden önce ölçülmüş denemesi yok, bu yüzden karşılaştıracak bir şey yok.",
+        "first": "{{take}}. deneme bu alıştırmanın ilk ölçülmüş denemesi, bu yüzden henüz karşılaştıracak bir şey yok: bunun için aynı notalarda ölçülmüş iki deneme gerekir.",
         "onlyUnfair": "Bu alıştırmanın {{take}}. denemeden önce ölçülmüş tek denemeleri adil değil diye işaretlediklerin, bu yüzden onlarla karşılaştırmıyorum.",
         "thisUnfair": "{{take}}. denemenin değerlendirmesini adil değil diye işaretledin, bu yüzden diğer denemelerle karşılaştırmıyorum.",
-        "noneAlike": "Alıştırmanın bu varyantının {{take}}. denemeden önce ölçülmüş, karşılaştırabileceğim bir denemesi yok.",
+        "noneAlike": "{{take}}. deneme bu alıştırmanın bu notalardaki ilk ölçülmüş denemesi, bu yüzden henüz karşılaştıracak bir şey yok: bunun için aynı notalarda ölçülmüş iki deneme gerekir.",
         "sameTempo": "{{take}}. deneme ve ondan önceki son ölçülmüş deneme ikisi de {{bpm}} BPM'deydi.",
         "tempo": "{{take}}. denemeden önceki son ölçülmüş deneme {{before}} BPM'deydi; {{take}}. deneme {{bpm}} BPM'deydi.",
         "metric": {
@@ -188,8 +200,8 @@
         }
       },
       "improving": {
-        "tooFew": "Bu alıştırmanın ölçülmüş {{count}} denemesini karşılaştırabilirim, bunun için {{need}} gerekir.",
-        "tooFew_other": "Bu alıştırmanın ölçülmüş {{count}} denemesini karşılaştırabilirim, bunun için {{need}} gerekir.",
+        "tooFew": "Buna bu alıştırmanın aynı notalarda ölçülmüş {{need}} denemesinden yanıt veririm, şimdiye kadar {{count}} deneme var. {{need}} olunca bana tekrar sor.",
+        "tooFew_other": "Buna bu alıştırmanın aynı notalarda ölçülmüş {{need}} denemesinden yanıt veririm, şimdiye kadar {{count}} deneme var. {{need}} olunca bana tekrar sor.",
         "window": "Bu alıştırmanın son {{count}} ölçülmüş denemesinde tempo {{to}} BPM'ydi.",
         "window_other": "Bu alıştırmanın son {{count}} ölçülmüş denemesinde tempo en eskide {{from}} BPM'den en yenide {{to}} BPM'ye değişti.",
         "windowSame": "Bu alıştırmanın son {{count}} ölçülmüş denemesinde tempo {{to}} BPM'ydi.",

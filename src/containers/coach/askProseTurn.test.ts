@@ -16,6 +16,7 @@ import { fakeHost, toolCtx } from "../../coach/tools/fakeHost";
 import { __resetAskStoreForTests, getAskState, registerAskSender, restsHere } from "./askStore";
 import { __setAskToolsForTests } from "./askTools";
 import { answerTyped, setAskNextAnswerer } from "./askTyped";
+import { typedRuleAnswerer } from "./askAnswerers";
 import { __resetModelTurnForTests, answerWithProse, modelTurnLive, stopModelTurn } from "./askModelTurn";
 import { answerAsk } from "./useCoachPanel";
 
@@ -254,6 +255,18 @@ describe("pain is answered by rule (guardrail 4)", () => {
     const said = getAskState().turns.filter((t) => t.kind === "app" && t.text === "Stop, rest, and see someone who can look at it.");
     expect(said).toHaveLength(PAIN_ASKED.length * 2);
     for (const turn of said) expect(turn).toMatchObject({ rest: true });
+  });
+
+  it("finding 11 with a model ready: 'am I improving' / 'what changed' on Today are the cards' line, never the model's", async () => {
+    respond(answered('{"answer":"advice"}'), answered(ADVICE));
+    setAskNextAnswerer(typedRuleAnswerer(() => "en"));
+    expect(answerTyped("am I improving", "en")).toBe("next");
+    expect(answerTyped("what changed", "en")).toBe("next");
+    await flush();
+    expect(requests).toEqual([]);
+    expect(kinds()).toEqual(["user", "card", "user", "card"]);
+    const keysSaid = getAskState().turns.flatMap((t) => (t.kind === "card" && t.card.shape === null ? [t.card.line.key] : []));
+    expect(keysSaid).toEqual(["ask.card.notNow.improvingLater", "ask.card.notNow.changedLater"]);
   });
 
   it("tiredness is not pain: it goes to the model as advice", async () => {
