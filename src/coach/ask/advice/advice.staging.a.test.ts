@@ -83,7 +83,7 @@ const SHARED: Record<Lng, string> = {
   es: "se queda en un mismo traste o en una misma cuerda, se pise como se pise y por suave que se toque, o solo desaparece con una presión muy fuerte, es el instrumento: debería oírlo un taller de reparación o un profesor.",
   fr: "reste à la même case ou sur la même corde, quelle que soit la façon dont on la frette et aussi doucement qu'on la joue, ou si seule une très forte pression l'efface, c'est l'instrument : un atelier de réparation ou un professeur devrait l'entendre.",
   it: "resta a un solo tasto o su una sola corda comunque si prema e per quanto piano si suoni, o se solo una pressione molto forte lo elimina, è lo strumento: un liutaio o un insegnante dovrebbe sentirlo.",
-  nl: "blijft bij één fret of bij één snaar, hoe het ook wordt gegrepen en hoe zacht het ook wordt gespeeld, of alleen een heel harde druk het verhelpt, dan ligt het aan het instrument: een reparatiewerkplaats of een leraar moet ernaar luisteren.",
+  nl: "blijft bij één fret of bij één snaar, hoe het ook wordt ingedrukt en hoe zacht het ook wordt gespeeld, of alleen een heel harde druk het verhelpt, dan ligt het aan het instrument: een reparatiewerkplaats of een leraar moet ernaar luisteren.",
   pl: "zostaje na jednym progu albo na jednej strunie, niezależnie od palcowania i od tego, jak delikatnie się gra, albo ustępuje dopiero pod bardzo mocnym dociskiem, to sprawa instrumentu: powinien to usłyszeć serwis lub nauczyciel.",
   "pt-BR": "continuar num só traste ou numa só corda, seja qual for a forma de pressionar e por mais leve que se toque, ou só uma pressão muito forte o resolver, é o instrumento: um luthier ou um professor deve ouvi-lo.",
 };
