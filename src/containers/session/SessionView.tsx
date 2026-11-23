@@ -9,6 +9,7 @@ import { heardRecap, heardSince } from "../../jam/heard";
 import type { HeardKeyName } from "../../jam/heard";
 import { useEffect, useRef, useState } from "react";
 import { useFitOneLine, useFitScale } from "./hooks/useFitOneLine";
+import { useInputQuiet } from "./hooks/useInputQuiet";
 import { setCoachSessionBusy } from "../../hooks/coachLoadGate";
 import { useTranslation } from "react-i18next";
 import {
@@ -268,6 +269,10 @@ function InputChip({
 }) {
   const { t } = useTranslation();
   const { run, inputStart, actions } = session;
+  // "No signal" only once the input has been quiet for its own window since
+  // it last heard anything, a heard Take included (finding 18): display only.
+  const heardTakes = run.outcomes.filter((o) => !o.ungraded && o.measures.heard > 0).length;
+  const quiet = useInputQuiet(hasSignal, heardTakes, run.phase === "playing" || run.phase === "listening" || run.phase === "looping");
   // The tour's look (card #50) asked for no input: no chip saying one is off.
   if (session.preview) return null;
   // Not graded by choice: a quiet "Not graded · Grade me", nothing about the
@@ -297,7 +302,7 @@ function InputChip({
       </button>
     );
   }
-  const state = listening ? (hasSignal ? "on" : "quiet") : inputStart.status === "starting" ? "starting" : "off";
+  const state = listening ? (quiet ? "quiet" : "on") : inputStart.status === "starting" ? "starting" : "off";
   const word =
     state === "on"
       ? t("transport.listening")

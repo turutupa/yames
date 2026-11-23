@@ -4,8 +4,8 @@
     "hide": "Hide",
     "notNow": "Not now",
     "undo": "Undo",
-    "hidden": "Hidden for seven days. Settings → Coach → Suggestions turns these off.",
-    "hiddenUntilAsked": "Hidden until you ask for it: pressing On under Settings → Coach → Suggestions lets these come back.",
+    "hidden": "Hidden for seven days. Settings → Practice Coach → Suggestions turns these off.",
+    "hiddenUntilAsked": "Hidden until you ask for it: pressing On under Settings → Practice Coach → Suggestions lets these come back.",
     "cardsNotRead": "The coach's hidden cards could not be read just now, so they stay hidden.",
     "weekly": {
       "label": "Your week, from the coach",

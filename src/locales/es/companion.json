@@ -4,8 +4,8 @@
     "hide": "Ocultar",
     "notNow": "Ahora no",
     "undo": "Deshacer",
-    "hidden": "Oculto durante siete días. Ajustes → Coach → Sugerencias desactiva estas notas.",
-    "hiddenUntilAsked": "Oculto hasta que lo pidas: al pulsar Sí en Ajustes → Coach → Sugerencias, estas notas vuelven.",
+    "hidden": "Oculto durante siete días. Ajustes → Entrenador → Sugerencias desactiva estas notas.",
+    "hiddenUntilAsked": "Oculto hasta que lo pidas: al pulsar Sí en Ajustes → Entrenador → Sugerencias, estas notas vuelven.",
     "cardsNotRead": "Las tarjetas ocultas del coach no se pudieron leer ahora, así que siguen ocultas.",
     "weekly": {
       "label": "Tu semana, del coach",

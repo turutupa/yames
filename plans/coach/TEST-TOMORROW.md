@@ -313,7 +313,8 @@ delivery). The four files of the optional note-model kit are described near the 
 
 ### 2. Today
 
-- Above "Today": "Your first session" or "Last Session: 3 days ago". Beside the plan, one sentence
+- Above "Today": "Your first session"; after a gap "Last Session: 3 days ago"; otherwise the day of
+  the week ("SUNDAY"). Beside the plan, one sentence
   from your stored Takes, e.g. "Your first Session finds where you start. Nothing to prepare."
 - With the reminder set (see above): "Your reminder: practice at 7:00 PM."
 - **NEW tonight** Under it: "What do you play?" with "Electric Guitar", "Acoustic Guitar", "Bass"
@@ -322,8 +323,8 @@ delivery). The four files of the optional note-model kit are described near the 
   acoustic guitar and Session demos play one; your reminder and the coach name it." and "Undo".
   The reminder line now says "guitar". Press "Undo" → the question is back.
 - **NEW tonight** Press "Bass" → "Saved: bass. The tools listen for a bass; …" with "Undo".
-- **NEW** Press "Not now" → "Not asked here for seven days, then once more. Settings → Coach →
-  Practice reminder asks it too." with "Undo".
+- **NEW** Press "Not now" → "Not asked here for seven days, then once more. Settings → Practice
+  Coach → Practice reminder asks it too." with "Undo".
 - The plan: "What's in it, and why", one row per part, each with "Swap". Press "Swap" → "Swap it
   for" with "Harder", "Something different", "Another style".
 - **NEW tonight** If you added exercises of your own to today (Paths → "My exercises" → "Add to today"; that section shows once you have made one)
@@ -360,7 +361,7 @@ delivery). The four files of the optional note-model kit are described near the 
 - Press "Ask the coach" (bottom of the left rail) → "What do you want to know?" and up to four
   buttons for this screen. During a Take it says "Ask opens after this Take".
 - Ask on the Metronome: press the button "Slower" → it changes at once: "Tempo 120 → … BPM"
-  with "Undo" (10 s). Type "slower" instead → an offer: "Slower: 120 → … BPM" with "Set the
+  with "Undo" (10 s). Type "slower" instead → an offer: "Tempo 120 → 115 BPM" with "Set the
   tempo" and "Not now". "Not now" → "Not now: nothing was changed."
 - On Today type "open paths" → Paths opens; "Opened Paths" with "Back to Today" (the button
   names the screen you typed on).
@@ -386,7 +387,7 @@ delivery). The four files of the optional note-model kit are described near the 
 
 ### 5. Ask, with a model
 
-- The button at the foot of Ask reads "Coach model: Off, off". Open it → Standard's row says
+- The button at the foot of Ask reads "Off" ("Coach model: Off, off" is only its name for a screen reader). Open it → Standard's row says
   "Not downloaded" → "Download" → "Downloading", then "Checking the download". Choose it →
   "Loading…" (or "Loads when the app is idle, never during a Take"), then "Loaded and ready".
 - **What a model changes in Ask today: almost nothing.** Typed lines go through the same rules,
@@ -422,7 +423,7 @@ delivery). The four files of the optional note-model kit are described near the 
   with "Undo" (10 s). Then the row shows "Today's finisher".
 - **NEW** At under 20 minutes on Today the receipt says so: "… Today is 10 minutes, and a
   finisher comes at 20: choose 20 minutes to play it."
-- Stop line: with "Hear what I play" on, input on, the timeline's "Chord names" **off**, play 20 s
+- Stop line: with "Listen" on, input on, the timeline's "Chord names" **off**, play 20 s
   of chords and stop → "The chords the app heard most in your playing: … The chart has …."
 
 ### 9. Progress
@@ -432,7 +433,7 @@ delivery). The four files of the optional note-model kit are described near the 
 - **NEW** The weekly look-back card "Your week · … to …" shows **once** per week, then never
   again. It only exists for last calendar week if you played 3 or more Sessions in it.
 - A milestone card ("From your Session on (date)") is said once, and stays said after a restart.
-- "Hide" on a card → "Hidden for seven days. Settings → Coach → Suggestions turns these off."
+- "Hide" on a card → "Hidden for seven days. Settings → Practice Coach → Suggestions turns these off."
 - After a graded Take answer "Was this grade fair?" with "No" → "Thanks: kept as not fair. Tap Yes
   to change it." That Take is left out of clean tempo.
 
