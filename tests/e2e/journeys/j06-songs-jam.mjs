@@ -57,7 +57,7 @@ export default {
 
     await J.step("songs-attempt", {
       press: "Play; the guitarist plays for about 10 s; Stop",
-      expect: "Nothing from the coach while it plays; on Stop \"How that went\" with the verdict as a coach note and \"Go again\"",
+      expect: "Nothing from the coach while it plays; on Stop \"How that went\" with the verdict as a coach note and \"Back to the tab\"; the summary names bars, BPM and notes landed; the sentence says nothing about the rest the marks do not show; the part menu is closed",
     }, async (s) => {
       await d.clickText(/^Play$/, { timeoutMs: 8000 });
       await w.env.waitFor(() => playing(d), "the song", 15000).catch(() => {});
@@ -69,8 +69,50 @@ export default {
       await d.waitFor(`return !/Listening back/.test(document.body.innerText)`, 20000);
       const t = await w.settle();
       s.check("the verdict comes as \"How that went\"", ok, linesFrom(t, /How that went/, 4));
-      s.check("Go again is offered", /Go again/.test(t));
+      // Finding 29 item 3: "Go again" became "Back to the tab" on purpose (the
+      // press goes back to the tab; SongReview.tsx says why). The verdict's
+      // one way on is that button, and the fix's own button when there is one.
+      s.check("Back to the tab is offered", /Back to the tab/.test(t));
+      // Finding 29 item 4: the part menu (opened by "Guitar" above) is put away.
+      s.check("the part menu is not open over the verdict", !(await d.exec(`return !!document.querySelector('.songs-track-pop')`).catch(() => false)));
       s.keep("verdict", linesFrom(t, /How that went/, 8));
+
+      // Finding 29 item 1: one attempt, one set of numbers, each named — the
+      // speed in BPM (the loop button's unit), never a bare "100%".
+      const sub = await d.exec(`return document.querySelector('.songs-review-sub')?.innerText?.trim() ?? null`).catch(() => null);
+      s.check("the summary names its numbers: bars, BPM, notes landed", typeof sub === "string" && /^Bars? [\d–]+ at \d+ BPM — \d+ of \d+ notes landed$/.test(sub), sub);
+      s.check("no bare percentage beside the notes landed", typeof sub === "string" && !/\d\s?%/.test(sub), sub);
+
+      // Finding 29 item 2: the sentence only says the rest held when the
+      // marks outside its bars say so; "most of the passage" when most is ✕;
+      // no count of a single go; no "bars … that keeps".
+      const marks = await d.exec(`
+        const tabs = [...document.querySelectorAll('[data-testid="songs-review-tab"]')];
+        const whole = tabs.sort((a, b) => b.querySelectorAll('.songs-review-bar').length - a.querySelectorAll('.songs-review-bar').length)[0];
+        if (!whole) return null;
+        return [...whole.querySelectorAll('.songs-review-bar')].map((bar) => {
+          const cols = [...bar.querySelectorAll('.songs-review-col[data-mark]')].map((c) => c.getAttribute('data-mark')).filter((m) => m !== 'extra' && m !== 'notAssessed');
+          return { bar: Number(bar.querySelector('.songs-review-barno')?.innerText ?? NaN), scored: cols.length, missed: cols.filter((m) => m === 'missed').length, wrong: cols.filter((m) => m === 'missed' || m === 'early' || m === 'late').length };
+        });`).catch(() => null);
+      const said = await d.exec(`return document.querySelector('[data-testid="songs-note"] .coach-note-head')?.innerText?.trim() ?? null`).catch(() => null);
+      s.keep("verdictSentence", said);
+      s.keep("verdictMarks", marks);
+      if (typeof said === "string" && Array.isArray(marks) && marks.length > 0) {
+        const named = said.match(/bars? (\d+)(?:–(\d+))?/);
+        const from = named ? Number(named[1]) : NaN;
+        const to = named ? Number(named[2] ?? named[1]) : NaN;
+        const outside = marks.filter((m) => m.scored > 0 && !(m.bar >= from && m.bar <= to));
+        const restHolds = outside.length > 0 && outside.every((m) => m.wrong * 2 < m.scored);
+        const scored = marks.reduce((n, m) => n + m.scored, 0);
+        const missed = marks.reduce((n, m) => n + m.missed, 0);
+        const missedOutside = outside.reduce((n, m) => n + m.missed, 0);
+        s.check("\"the rest holds up\" only when the bars outside it did", !/rest hold|rest held/i.test(said) || restHolds, { said, outside });
+        if (/missing|lost|came apart|comes apart/i.test(said) && missedOutside > 0 && missed * 2 > scored) {
+          s.check("most of the passage missed: the sentence says so", /Most of the passage went missing/.test(said), { said, missed, scored });
+        }
+        s.check("no count of a single go, no \"1 times\"", !/\b1 of 1 go\b|\b1 times\b/.test(said), said);
+        s.check("no \"bars … that keeps\"", !/bars [\d–]+ that keeps/.test(said), said);
+      }
     });
 
     // Finding 21's last rule: a Session begun from Songs does not keep the

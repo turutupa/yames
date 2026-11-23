@@ -24,3 +24,36 @@ describe("TrackMenu inside the song head's paragraph", () => {
     error.mockRestore();
   });
 });
+
+// Finding 29 (e2fi): the list stayed open over "How that went". It closes
+// when the song starts and again when the verdict arrives.
+describe("TrackMenu is put away by the song", () => {
+  const tracks = [track(0, "Lead"), track(1, "Rhythm")];
+  const menu = (closeOn: string) => (
+    <TrackMenu tracks={tracks} current={0} currentName="Lead" onChoose={() => {}} closeOn={closeOn} />
+  );
+
+  it("closes when the verdict appears", () => {
+    const { rerender } = render(menu("still:"));
+    fireEvent.click(screen.getByRole("button"));
+    expect(screen.queryByRole("listbox")).not.toBeNull();
+    rerender(menu("still:attempt-1"));
+    expect(screen.queryByRole("listbox"), "the part menu is still open over the verdict").toBeNull();
+  });
+
+  it("closes when the song starts, and opens again after", () => {
+    const { rerender } = render(menu("still:"));
+    fireEvent.click(screen.getByRole("button"));
+    rerender(menu("playing:"));
+    expect(screen.queryByRole("listbox")).toBeNull();
+    fireEvent.click(screen.getByRole("button"));
+    expect(screen.queryByRole("listbox")).not.toBeNull();
+  });
+
+  it("stays open across a render that changes nothing", () => {
+    const { rerender } = render(menu("still:"));
+    fireEvent.click(screen.getByRole("button"));
+    rerender(menu("still:"));
+    expect(screen.queryByRole("listbox")).not.toBeNull();
+  });
+});
