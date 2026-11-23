@@ -862,6 +862,7 @@
         "extrasWhole": "{{count}} extra note in the whole Take",
         "extrasWhole_other": "{{count}} extra notes in the whole Take",
         "rightNotes": "{{value}}% right notes (of {{base}} I could pitch)",
+        "rightNotesWhole": "{{value}}% right notes in the whole Take (of {{base}} I could pitch)",
         "notesUnchecked": {
           "notRun": "right notes: not checked this time",
           "tooFast": "right notes: too fast for me to pitch",

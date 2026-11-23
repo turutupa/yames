@@ -369,12 +369,17 @@ export function factLine(outcome: Pick<TakeOutcome, "grade" | "measures">, exerc
   const notes = measures.pass?.notes;
   const asksNotes = exercise.passBars.some((b) => b.metric === "noteIdentity");
   if (notes?.status === "measured" && measures.noteIdentity !== null) {
+    // The base is every finished bar's; the scorer's value is its window's.
+    // When the result names a window, the line prints the whole Take's own
+    // share over that base and marks it by the same rule as the two above
+    // (e2fd second review, item 1).
+    const whole = wholeTake ? wholeTakeValue("noteIdentity", measures) : null;
     items.push({
       kind: "rightNotes",
-      mark: markOf("noteIdentity", "none"),
+      mark: whole !== null ? ownMark("noteIdentity", "none") : markOf("noteIdentity", "none"),
       line: {
-        key: "session.note.fact.rightNotes",
-        values: { value: points(measures.noteIdentity), base: notes.right + notes.wrong + notes.octave },
+        key: whole !== null ? "session.note.fact.rightNotesWhole" : "session.note.fact.rightNotes",
+        values: { value: points(whole ?? measures.noteIdentity), base: notes.right + notes.wrong + notes.octave },
       },
     });
   } else if (notes && notes.status !== "measured" && (notes.status !== "notRun" || asksNotes)) {

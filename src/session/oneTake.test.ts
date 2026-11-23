@@ -159,6 +159,28 @@ describe("finding 19: the placement result, one Take, one set of numbers", () =>
       }
     }
   });
+
+  it("the right-notes fact is the whole Take's share over the whole Take's base, marked by its own figure (second review, item 1)", () => {
+    // Bars 3 to 6 had 16 of 16 right notes (the scorer's 100%); the whole
+    // Take 35 of 40 pitched (88%), under a 90% mark.
+    const exercise: Exercise = { ...EXERCISE, passBars: [...EXERCISE.passBars, { metric: "noteIdentity", min: 0.9, overBars: 4 }] };
+    const pass: ScorerPassResult = {
+      ...PLACEMENT.measures.pass!,
+      checks: [...PLACEMENT.measures.pass!.checks, { metric: "noteIdentity", min: 0.9, overBars: 4, measured: 1, held: true }],
+      notes: { status: "measured", right: 35, wrong: 4, octave: 1, unpitched: 0 },
+    };
+    const measures: TakeMeasures = { ...PLACEMENT.measures, noteIdentity: 1, pass };
+    const outcome = { ...PLACEMENT, measures, grade: gradeTake(exercise, BPM, measures) };
+    expect(outcome.grade.verdict).toBe("passed");
+    const right = factLine(outcome, exercise).find((f) => f.kind === "rightNotes")!;
+    expect(right.line).toEqual({ key: "session.note.fact.rightNotesWhole", values: { value: 88, base: 40 } });
+    // 88% is under 90% on a pass: no tick, and no cross (the verdict's).
+    expect(right.mark).toBe("none");
+    // Without a named window the line is the scorer's figure, as before.
+    const plain = { ...WHOLE, measures: { ...WHOLE.measures, noteIdentity: 0.95, pass: { ...WHOLE.measures.pass!, notes: pass.notes } } };
+    const plainRight = factLine(plain, EXERCISE).find((f) => f.kind === "rightNotes")!;
+    expect(plainRight.line).toEqual({ key: "session.note.fact.rightNotes", values: { value: 95, base: 40 } });
+  });
 });
 
 /** An Exercise's ordinary good Take: every note, one extra, the window bars 1 to 4. */

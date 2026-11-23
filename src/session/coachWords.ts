@@ -162,10 +162,18 @@ const EXTRAS_PER_BARS = 4;
  */
 export function wholeTakeValue(
   metric: string,
-  measures: Pick<TakeMeasures, "heard" | "expected" | "extras" | "barsPlayed">,
+  measures: Pick<TakeMeasures, "heard" | "expected" | "extras" | "barsPlayed"> & Partial<Pick<TakeMeasures, "pass">>,
 ): number | null {
   if (metric === "notesHeard") return measures.expected > 0 ? measures.heard / measures.expected : null;
   if (metric === "extraNotes") return measures.barsPlayed > 0 ? (measures.extras * EXTRAS_PER_BARS) / measures.barsPlayed : null;
+  if (metric === "noteIdentity") {
+    // `score/pass.rs`: right notes over the pitched ones (right, wrong, an
+    // octave out); `pass.notes` sums them over every finished bar.
+    const notes = measures.pass?.notes;
+    if (!notes || notes.status !== "measured") return null;
+    const pitched = notes.right + notes.wrong + notes.octave;
+    return pitched > 0 ? notes.right / pitched : null;
+  }
   return null;
 }
 
