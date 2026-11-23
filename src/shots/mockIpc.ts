@@ -779,8 +779,13 @@ function mockPass(
     verdict: passed ? "passed" : "failed",
     checks,
     windowFromBar: movedFrom,
+    // `passWindow`: held from bar 2 up to the bar before the last, which slipped.
     ...(passed && movedFrom > 0
-      ? { heldBars: windowBars, heldFromBar: movedFrom, countsForCleanTempo: windowBars >= 8 }
+      ? {
+          heldBars: finishedBars - movedFrom - 1,
+          heldFromBar: movedFrom,
+          countsForCleanTempo: finishedBars - movedFrom - 1 >= 8,
+        }
       : passed
         ? { heldBars: finishedBars, heldFromBar: 0, countsForCleanTempo: finishedBars >= 8 }
         : {}),

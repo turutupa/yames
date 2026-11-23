@@ -156,7 +156,18 @@ function storedOutsideNotHeld(take: PathTakeRow, exercise: Exercise): boolean {
   const measures = factsOf(take).measures;
   if (!measures?.perBar || measures.perBar.length === 0) return false;
   const strip = barStrip(exercise, { perBar: measures.perBar, pass: measures.pass });
-  return strip ? outsideNotHeld(strip.cells, judgedBars(measures)) : false;
+  return strip ? outsideNotHeld(strip.cells, judgedBars(measures) ?? scoredBars(measures)) : false;
+}
+
+/**
+ * With no window named, the bars the scorer counted: all of them. A Take
+ * stopped mid-bar has one more cell on the strip than the scorer finished
+ * (`score.rs` `finished_bars_of`), and that cell is outside what was measured
+ * (r24 review, item 1). Null without a scorer's result: the whole Take.
+ */
+function scoredBars(measures: Partial<Pick<TakeMeasures, "pass">> | null | undefined): { from: number; to: number } | null {
+  const finished = measures?.pass?.finishedBars;
+  return finished !== undefined && finished >= 1 ? { from: 1, to: finished } : null;
 }
 
 /**
@@ -810,7 +821,7 @@ export function takeNote(
   const opener = tooEasy ? lastOpener(earlier, context.session) : undefined;
   const roomShown =
     tooEasy &&
-    !outsideNotHeld(stripped?.cells ?? [], shownWindow(grade, measures) ?? judgedBars(measures)) &&
+    !outsideNotHeld(stripped?.cells ?? [], shownWindow(grade, measures) ?? judgedBars(measures) ?? scoredBars(measures)) &&
     !(opener && storedOutsideNotHeld(opener, exercise));
   if (roomShown) historyLines.push({ key: "session.note.history.tooEasy", values: { bpm } });
   if (closer) historyLines.push({ key: "session.note.history.closer", values: closer });

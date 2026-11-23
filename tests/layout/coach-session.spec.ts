@@ -236,10 +236,12 @@ test("the measured stretch: the strip brackets the bars the result names, at fou
   await openShot(page, "session-result", WIDE);
   await expect(page.locator('[data-testid="coach-note"]')).toBeVisible({ timeout: 20_000 });
   const kick = (await page.locator('[data-testid="session-decided-why"]').textContent()) ?? "";
-  if (!/\d+\D+\d+\s*$/.test(kick)) {
-    await expect(page.locator(".coach-bar[data-measured]")).toHaveCount(0);
-    await expect(page.locator('[data-testid="coach-bars-measured"]')).toHaveCount(0);
-  }
+  // Whichever it is, the strip agrees with the words: no bars named, no
+  // bracket and no label; bars named, both (r24 review, item 5).
+  const named = /\d+\D+\d+\s*$/.test(kick);
+  await expect(page.locator('[data-testid="coach-bars-measured"]')).toHaveCount(named ? 1 : 0);
+  if (!named) await expect(page.locator(".coach-bar[data-measured]")).toHaveCount(0);
+  else expect(await page.locator(".coach-bar[data-measured]").count()).toBeGreaterThan(0);
 });
 
 test("ungraded: nothing about the microphone or grading in the coach's words", async ({ page }) => {

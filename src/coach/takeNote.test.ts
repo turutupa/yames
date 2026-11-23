@@ -673,6 +673,22 @@ describe("takeNote: the measured stretch on the strip (e2e finding 24)", () => {
     expect(n.historyLines).not.toContainEqual(roomLine);
   });
 
+  it("nor beside a last bar the scorer did not count (a Take stopped mid-bar), when the window was every counted bar", () => {
+    const g = easyToday([]);
+    const clean = windowed({ evenness: 0.95, takeNumber: 1 }, { windowFromBar: 0, windowBars: 10, heldBars: 10 });
+    const perBar = [...clean.measures.perBar!, { due: 6, heard: 2, evenness: 0.6 }];
+    const measures: TakeMeasures = { ...clean.measures, perBar };
+    const outcome: TakeOutcome = { ...g.outcome, measures };
+    const n = takeNote(outcome, g.review, [opener([])], g.exercise, { session: SESSION });
+    expect(n.strip?.measured).toBeNull();
+    expect(n.strip?.cells.length).toBe(11);
+    expect(n.strip?.cells[10].state).toBe("missed");
+    expect(n.historyLines).not.toContainEqual(roomLine);
+    // The same Take without that extra bar still says it.
+    const whole = takeNote({ ...g.outcome, measures: clean.measures }, g.review, [opener([])], g.exercise, { session: SESSION });
+    expect(whole.historyLines).toContainEqual(roomLine);
+  });
+
   it("nor when yesterday's first Take, the other half of 'two Sessions running', slipped outside its window", () => {
     const t = easyToday([]);
     const n = takeNote(t.outcome, t.review, [opener([7])], t.exercise, { session: SESSION });
