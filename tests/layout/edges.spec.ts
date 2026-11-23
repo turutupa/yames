@@ -72,7 +72,25 @@ test.describe("Show me around, the offer toast (finding 18)", () => {
       expect(box.x, `${where}: left edge`).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width, `${where}: right edge`).toBeLessThanOrEqual(size.width + 0.5);
       if (IN_ENGLISH) await expect(page.locator('[data-testid="tour-offer"] .tour-offer-accept')).toHaveText("Show me around");
+      // `YAMES_SHOT_DIR=<dir>`: the picture the review looks at.
+      const dir = process.env.YAMES_SHOT_DIR;
+      if (dir) await page.screenshot({ path: `${dir}/tour-offer-${size.width}${size.ask ? "-ask" : ""}.png` });
     });
+  }
+  // Where the bar has least room the toast hangs under it: on the other screens
+  // it may be shown on, too, it covers no control.
+  for (const scene of ["paths", "progress", "tools"]) {
+    for (const size of [TOAST_SIZES[0], TOAST_SIZES[4]]) {
+      const where = `${scene} at ${size.width}x${size.height}${size.ask ? " with Ask docked" : ""}`;
+      test(`covers no control on ${where}`, async ({ page }) => {
+        await openShot(page, scene, size, "ember", { tourOffer: "1" });
+        if (size.ask) await openAsk(page);
+        await expect(page.getByTestId("tour-offer")).toBeVisible();
+        expect(await controlsUnderToast(page), `${where}: controls under the toast`).toEqual([]);
+        const dir = process.env.YAMES_SHOT_DIR;
+        if (dir) await page.screenshot({ path: `${dir}/tour-offer-${scene}-${size.width}${size.ask ? "-ask" : ""}.png` });
+      });
+    }
   }
 });
 
