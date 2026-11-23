@@ -63,6 +63,7 @@
     "label": "Coachmodel",
     "button": "Coachmodel: {{choice}}, {{state}}",
     "entry": "{{tier}} · {{model}} · {{size}}",
+    "name": "{{tier}} · {{model}}",
     "offHint": "Geen taalmodel geladen. De coach werkt nog steeds met zijn eigen regels.",
     "memory": "Gebruikt minstens {{used}} van de {{total}} geheugen van deze computer",
     "memoryUnknown": "Gebruikt minstens {{used}} geheugen",

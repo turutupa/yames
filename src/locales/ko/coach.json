@@ -63,6 +63,7 @@
     "label": "코치 모델",
     "button": "코치 모델: {{choice}}, {{state}}",
     "entry": "{{tier}} · {{model}} · {{size}}",
+    "name": "{{tier}} · {{model}}",
     "offHint": "언어 모델이 로드되지 않았습니다. 코치는 자체 규칙으로 계속 동작합니다.",
     "memory": "이 컴퓨터의 메모리 {{total}} 중 최소 {{used}}를 사용합니다",
     "memoryUnknown": "메모리를 최소 {{used}} 사용합니다",

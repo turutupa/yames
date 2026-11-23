@@ -91,6 +91,24 @@ describe("i18n loader", () => {
     expect(t("onboarding.coach.question")).toMatch(/some of the coach's notes/);
   });
 
+  it("the model's status lines say what the build does, in every state (e2e finding 9, second pass)", () => {
+    const keys = [
+      "statusTemplateBuild", "statusNoModel", "statusReadyNotLoaded", "statusWarmingUp", "statusNoCoachModel",
+      "tiersAllModel", "tiersTipsTemplate", "tiersTipsTemplateMeasured", "brainStandardHint",
+    ];
+    for (const { code } of getLanguages()) {
+      const t = i18n.getFixedT(code);
+      for (const k of keys) {
+        const text = t(`settings.coach.${k}`, { seconds: "1.0" });
+        expect(i18n.exists(`settings.coach.${k}`, { lng: code, fallbackLng: [] }), `${code} ${k}`).toBe(true);
+        // No model leaves every note the app's own, not "short written tips"; a
+        // session loads nothing; no "Reports: AI" (a Session's notes stay the app's).
+        if (code === "en") expect(text, k).not.toMatch(/written tips|instant templates|Reports: AI|use the AI|start practising|The floor/i);
+      }
+      expect(t("coachModel.name", { tier: "Standard", model: "Qwen3 4B" }), code).toBe("Standard · Qwen3 4B");
+    }
+  });
+
   it("says one part, and two parts, in the proposals that count them (e2e finding 13)", () => {
     const t = i18n.getFixedT("en");
     expect(t("coachTools.propose.startToday", { minutes: 5, parts: 1, count: 1, title: "A" })).toBe("Start today's 5 minutes: 1 part, first A");

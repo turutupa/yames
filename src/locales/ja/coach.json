@@ -63,6 +63,7 @@
     "label": "コーチのモデル",
     "button": "コーチのモデル: {{choice}}、{{state}}",
     "entry": "{{tier}} · {{model}} · {{size}}",
+    "name": "{{tier}} · {{model}}",
     "offHint": "言語モデルは読み込まれていません。コーチは独自のルールで引き続き動作します。",
     "memory": "このコンピューターのメモリ {{total}} のうち、最低 {{used}} を使用します",
     "memoryUnknown": "メモリを最低 {{used}} 使用します",

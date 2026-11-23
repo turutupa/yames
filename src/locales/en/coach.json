@@ -63,6 +63,7 @@
     "label": "Coach model",
     "button": "Coach model: {{choice}}, {{state}}",
     "entry": "{{tier}} · {{model}} · {{size}}",
+    "name": "{{tier}} · {{model}}",
     "offHint": "No language model loaded. The coach still works from its own rules.",
     "memory": "Takes at least {{used}} of this computer's {{total}} of memory",
     "memoryUnknown": "Takes at least {{used}} of memory",

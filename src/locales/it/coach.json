@@ -63,6 +63,7 @@
     "label": "Modello del coach",
     "button": "Modello del coach: {{choice}}, {{state}}",
     "entry": "{{tier}} · {{model}} · {{size}}",
+    "name": "{{tier}} · {{model}}",
     "offHint": "Nessun modello linguistico caricato. Il coach continua a funzionare con le sue regole.",
     "memory": "Occupa almeno {{used}} dei {{total}} di memoria di questo computer",
     "memoryUnknown": "Occupa almeno {{used}} di memoria",
