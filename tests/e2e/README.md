@@ -13,7 +13,7 @@ npm run test:e2e -- --no-build           # use the binary already built
 npm run test:e2e:probe                   # the click with the neck vs the headless probe
 node tests/e2e/run.mjs --help
 npm run test:e2e -- --no-build --stalls    # also log the page's stalls ("When the page dies")
-npm run test:e2e -- --no-build --no-sudo   # never call sudo (no real-time PipeWire threads; --gpu refused)
+npm run test:e2e -- --no-build --no-sudo   # never call sudo (no real-time PipeWire threads; --gpu starts Xorg as you)
 npm run test:e2e:journeys -- --no-build    # the journeys: the app walked like a player (below)
 ```
 
@@ -124,7 +124,8 @@ with the styles of `lib/player.mjs` (`good`, `slipped`, `sloppy`, `fluffed`,
   the first-run wizard is M1's and not tested here.
 - **Display.** `Xvfb` by default. `--gpu` starts `Xorg` on the NVIDIA GPU with
   no monitor (`AllowEmptyInitialConfiguration`, a virtual 1280x1024 screen),
-  which needs passwordless sudo and the NVIDIA Xorg driver. With it the app is
+  which needs the NVIDIA Xorg driver and passwordless sudo (with `--no-sudo`:
+  Xorg as this user, see "The GPU leg" below). With sudo the app is
   started with the `render` group (via `sudo setpriv`, as a desktop seat's ACL
   would give), and with `WEBKIT_DMABUF_RENDERER_FORCE_SHM=1`: WebKit's DMABuf
   renderer otherwise asks the KMS node for dumb buffers, which only the X
@@ -200,7 +201,9 @@ cargo install tauri-driver --locked
 ```
 
 Node 22.5 or later (`node:sqlite`). The Tauri build dependencies as for any
-build. `--gpu` also needs `xserver-xorg-video-nvidia-*` and passwordless sudo.
+build. `--gpu` also needs `xserver-xorg-video-nvidia-*`, and either
+passwordless sudo or, with `--no-sudo`, a user who may write `/dev/tty0` and
+open `/dev/dri/card0` (Xorg is then started as that user).
 
 ## Known bugs it finds (2026-11-16)
 
@@ -270,12 +273,101 @@ Take at the display's rate is held against the click's gates on this machine.
 actually were (`info.neck.frames` in `results.json`).
 
 Runs the headless `click-jitter-probe` (60 s) and the app with the neck for
-three Takes on Xvfb, then, when there is an NVIDIA GPU and passwordless sudo,
-the same three Takes on an X server on the GPU. Writes `summary.md` (one row
+three Takes on Xvfb, then the same three Takes on an X server on the GPU when
+it can have one (below). Writes `summary.md` (one row
 per run: the four numbers, CPU per process while playing, the load average)
 and `load.txt` (`uptime` and the top CPU users before and after each part).
 The numbers are a gate result only on a quiet machine; the load is beside
 them so a reader can tell.
+
+### The GPU leg
+
+The probe never calls sudo (since 2026-11-23: it runs the harness with
+`YAMES_E2E_NO_SUDO=1`, so not even `sudo -n true`; PipeWire's threads are
+then not made real-time). The GPU leg runs on the first of:
+
+1. `YAMES_E2E_GPU_DISPLAY=:50` (any X server on the GPU you name);
+2. an X server already up whose socket in `/tmp/.X11-unix` is yours or root's
+   and whose `glxinfo -B` says `OpenGL vendor string: NVIDIA`;
+3. an Xorg the probe starts as you (`run.mjs --gpu --no-sudo`), only when you
+   may write `/dev/tty0` and read and write `/dev/dri/card0`. Untried: those
+   two are necessary, not shown to be enough (no logind session, the VT's own
+   tty); if Xorg still refuses, the GPU part fails with the Xorg log's path.
+
+Finding a display needs `glxinfo` (`mesa-utils`). Otherwise the part is
+skipped, and `load.txt` says what is missing. A GPU row is labelled
+`NOT a GPU run` in `summary.md` when its page frames came more than 25 ms
+apart (under Xvfb WebKitGTK gets a frame every 43 ms, on the X server on the
+GB10 every 16 to 17 ms) or when the app could not open `/dev/dri/renderD128`
+(`info.renderNode`: without sudo the harness cannot add the `render` group,
+so the account must be in it).
+
+On the DGX an agent's account has none of the three (2026-11-23: no X server
+running; `/dev/tty0` is `root:tty` 0620, `/dev/dri/card0` `root:video` 0660
+and `renderD128` `root:render` 0660 with no seat ACL, the account in none of
+those groups; Xorg run as the account stops at `parse_vt_settings: Cannot
+open /dev/tty0 (Permission denied)`; no Wayland compositor is installed). A
+human sets it up once, with root, as a headless X server on display :50 that
+the probe then finds by itself (case 2):
+
+```sh
+# 1. The config env.mjs writes for --gpu, BusID from
+#    `nvidia-smi --query-gpu=pci.bus_id` (0000000F:01:00.0 on the DGX).
+sudo tee /etc/X11/yames-gpu-x.conf >/dev/null <<'EOF'
+Section "ServerLayout"
+    Identifier "e2e"
+    Screen 0 "gpu"
+EndSection
+Section "Files"
+    ModulePath "/usr/lib/aarch64-linux-gnu/nvidia/xorg"
+    ModulePath "/usr/lib/xorg/modules"
+EndSection
+Section "ServerFlags"
+    Option "AutoAddDevices" "false"
+    Option "AutoAddGPU" "false"
+EndSection
+Section "Device"
+    Identifier "nv"
+    Driver "nvidia"
+    BusID "PCI:1@15:0:0"
+    Option "AllowEmptyInitialConfiguration" "true"
+    Option "ConnectedMonitor" "DFP-0"
+EndSection
+Section "Screen"
+    Identifier "gpu"
+    Device "nv"
+    DefaultDepth 24
+    SubSection "Display"
+        Depth 24
+        Virtual 1280 1024
+    EndSubSection
+EndSection
+EOF
+# 2. The server, as a system service (root). -ac with -nolisten tcp: any
+#    local account may draw on it, nothing from the network.
+sudo tee /etc/systemd/system/yames-gpu-x.service >/dev/null <<'EOF'
+[Unit]
+Description=Headless X server on the NVIDIA GPU for the Yames e2e probe
+After=systemd-user-sessions.service
+[Service]
+ExecStart=/usr/lib/xorg/Xorg :50 -config /etc/X11/yames-gpu-x.conf -nolisten tcp -noreset -novtswitch -sharevts -ac vt50
+Restart=on-failure
+[Install]
+WantedBy=multi-user.target
+EOF
+sudo systemctl daemon-reload
+sudo systemctl enable --now yames-gpu-x.service
+# 3. The render node for WebKit's GL (what a desktop seat's ACL would give);
+#    takes effect for new logins and after the user's manager restarts.
+sudo usermod -aG render "$USER"   # the account the agents' jobs run as
+```
+
+Untried as of 2026-11-23 (it needs root). Check it with
+`DISPLAY=:50 glxinfo -B` (NVIDIA), `id` (render listed) in the job's
+environment, and one short probe run whose GPU row says `(GPU)` with page
+frames 16 to 17 ms apart. `-ac` lets any local account connect to :50 (and so
+read and drive the app on it); use `-auth` with a cookie instead if other
+people share the machine.
 
 ## The in-app click probe
 

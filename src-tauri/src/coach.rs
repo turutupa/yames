@@ -5,7 +5,7 @@
 //! and chat Q&A. Without the feature, generates template-based responses.
 
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU32, AtomicU8, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, RwLock};
 
 static VARIANT_COUNTER: AtomicU32 = AtomicU32::new(0);
@@ -47,6 +47,76 @@ pub struct CoachStatus {
     /// `loading`, so a load arriving meanwhile is never told "a load is in
     /// progress" (re-read M1); it cancels the warm-up and loads.
     warming: AtomicBool,
+    /// Where the resident model's layers went (`ModelDevice::code`): 0 with
+    /// nothing resident. Published with `resident`, by the same owner.
+    device: AtomicU8,
+}
+
+/// Where the resident model's layers went when it was loaded (leg cpuchk).
+///
+/// `backend_name()` is the compile-time backend: a Vulkan or Metal build
+/// whose model in fact runs on the CPU (llama.cpp found no GPU, or
+/// `YAMES_LLM_GPU_LAYERS=0`) still says "vulkan". This is the load's own
+/// answer, worked out from what is known for certain at the load: the
+/// layer count asked for and loaded with (0 after a GPU load failed and was
+/// retried on the CPU), the model's layer count, and whether llama.cpp
+/// lists a GPU device to put them on. llama-cpp-2 0.1.146 reports no count
+/// of the layers it actually offloaded, so a device that took the layers
+/// and then fell over is not seen here.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ModelDevice {
+    /// Every layer, the output layer included, on a GPU.
+    Gpu,
+    /// Some layers on a GPU, the rest on the CPU (a `YAMES_LLM_GPU_LAYERS`
+    /// below the model's layer count).
+    Mixed,
+    /// Every layer on the CPU.
+    Cpu,
+}
+
+impl ModelDevice {
+    /// The name the capabilities report (`modelDevice`).
+    pub fn wire(self) -> &'static str {
+        match self {
+            ModelDevice::Gpu => "gpu",
+            ModelDevice::Mixed => "mixed",
+            ModelDevice::Cpu => "cpu",
+        }
+    }
+
+    fn code(device: Option<ModelDevice>) -> u8 {
+        match device {
+            None => 0,
+            Some(ModelDevice::Gpu) => 1,
+            Some(ModelDevice::Mixed) => 2,
+            Some(ModelDevice::Cpu) => 3,
+        }
+    }
+
+    fn from_code(code: u8) -> Option<ModelDevice> {
+        match code {
+            1 => Some(ModelDevice::Gpu),
+            2 => Some(ModelDevice::Mixed),
+            3 => Some(ModelDevice::Cpu),
+            _ => None,
+        }
+    }
+
+    /// llama.cpp's own rule (`llama-model.cpp`, `i_gpu_start`): with
+    /// `n_gpu_layers` asked for and `n_layer` repeating layers, the last
+    /// `n_gpu_layers` of the `n_layer + 1` (the output layer counted) go to
+    /// a GPU, and none do when it lists no GPU device. So every layer is on
+    /// a GPU only when `n_gpu_layers > n_layer` and a GPU device exists.
+    #[cfg_attr(not(feature = "coach-llm"), allow(dead_code))]
+    pub fn of_load(n_gpu_layers: u32, n_layer: u32, gpu_devices: usize) -> ModelDevice {
+        if gpu_devices == 0 || n_gpu_layers == 0 {
+            ModelDevice::Cpu
+        } else if n_gpu_layers > n_layer {
+            ModelDevice::Gpu
+        } else {
+            ModelDevice::Mixed
+        }
+    }
 }
 
 /// What the resident model is, and so what it may be asked (`model_may`).
@@ -167,6 +237,16 @@ impl CoachStatus {
         }
     }
 
+    /// Where the resident model's layers went, or `None` with nothing
+    /// resident (and always on a build without the LLM feature).
+    pub fn device(&self) -> Option<ModelDevice> {
+        ModelDevice::from_code(self.device.load(Ordering::Acquire))
+    }
+
+    fn set_device(&self, device: Option<ModelDevice>) {
+        self.device.store(ModelDevice::code(device), Ordering::Release);
+    }
+
     /// True while the resident router's warm-up is owed.
     pub fn router_cold(&self) -> bool {
         self.router_cold.load(Ordering::Acquire)
@@ -187,6 +267,7 @@ impl CoachStatus {
             eprintln!("[coach] inference worker is gone ({why}) — falling back to templates");
         }
         self.set_role(None);
+        self.set_device(None);
         self.router_cold.store(false, Ordering::Release);
         self.set_name(None);
         self.set_error(Some(why.to_string()));
@@ -302,6 +383,19 @@ impl CoachEngine {
         }
     }
 
+    /// Where the resident worker's model went at its last load; `None` with
+    /// nothing resident. Derived, never stored here.
+    fn resident_device(&self) -> Option<ModelDevice> {
+        #[cfg(feature = "coach-llm")]
+        {
+            self.llm.as_ref().and_then(|w| w.device())
+        }
+        #[cfg(not(feature = "coach-llm"))]
+        {
+            None
+        }
+    }
+
     /// Push the derived residency into the lock-free snapshot. Called by
     /// whoever just mutated `llm`, while still holding the mutex.
     fn publish(&mut self, name: Option<String>) {
@@ -311,6 +405,7 @@ impl CoachEngine {
             self.status.router_cold.store(false, Ordering::Release);
         }
         self.status.set_role(if loaded { self.role.clone() } else { None });
+        self.status.set_device(self.resident_device());
         self.status.set_resident(loaded);
         self.status.set_name(name);
     }
@@ -3059,9 +3154,12 @@ pub fn lower_current_thread_priority() {}
 mod llm {
     use std::collections::HashMap;
     use std::path::{Path, PathBuf};
+    use std::sync::atomic::{AtomicU8, Ordering};
     use std::sync::mpsc::{channel, sync_channel, Receiver, RecvTimeoutError, Sender, SyncSender};
+    use std::sync::Arc;
     use std::time::{Duration, Instant};
 
+    use super::ModelDevice;
     use llama_cpp_2::context::params::LlamaContextParams;
     use llama_cpp_2::context::LlamaContext;
     use llama_cpp_2::llama_backend::LlamaBackend;
@@ -3419,6 +3517,10 @@ mod llm {
         /// `Option` only so `Drop` can close the channel before joining.
         jobs: Option<Sender<Job>>,
         handle: Option<std::thread::JoinHandle<()>>,
+        /// Where the model this thread holds went (`ModelDevice::code`):
+        /// written by the thread at each load, before it reports the load,
+        /// so whoever is told "loaded" reads this load's answer.
+        device: Arc<AtomicU8>,
     }
 
     impl LlmWorker {
@@ -3431,10 +3533,12 @@ mod llm {
             let (ready_tx, ready_rx) = sync_channel::<Result<String, String>>(1);
             let owned = path.to_path_buf();
             let role = role.clone();
+            let device = Arc::new(AtomicU8::new(0));
+            let device_w = device.clone();
 
             let handle = std::thread::Builder::new()
                 .name("yames-coach-llm".to_string())
-                .spawn(move || run(owned, role, ready_tx, job_rx))
+                .spawn(move || run(owned, role, ready_tx, job_rx, device_w))
                 .map_err(|e| format!("Failed to spawn inference thread: {e}"))?;
 
             match ready_rx.recv() {
@@ -3442,6 +3546,7 @@ mod llm {
                     LlmWorker {
                         jobs: Some(job_tx),
                         handle: Some(handle),
+                        device,
                     },
                     name,
                 )),
@@ -3568,6 +3673,11 @@ mod llm {
                 .map_err(GenError::Failed)
         }
 
+        /// Where the model this thread holds went at its last load.
+        pub fn device(&self) -> Option<ModelDevice> {
+            ModelDevice::from_code(self.device.load(Ordering::Acquire))
+        }
+
         /// Test-only: make the inference thread exit while this handle
         /// stays installed on the engine — the exact shape of "the worker
         /// died but `engine.llm` is still `Some`" that item 4 fixes.
@@ -3600,21 +3710,42 @@ mod llm {
     /// devices and keeps every layer on the CPU — but a broken driver can
     /// fail the load outright, so retry rather than leaving the user with
     /// a dead brain.
-    fn load_with_fallback(backend: &LlamaBackend, path: &Path) -> Result<LlamaModel, String> {
+    ///
+    /// Also returns where the layers went (`ModelDevice::of_load`): the
+    /// layer count the load that succeeded asked for, the model's own layer
+    /// count, and the GPU devices llama.cpp lists (`GPU` or `IGPU`, the two
+    /// kinds it offloads layers to).
+    fn load_with_fallback(backend: &LlamaBackend, path: &Path) -> Result<(LlamaModel, ModelDevice), String> {
         let requested = requested_gpu_layers();
         let n_threads = inference_threads();
         eprintln!(
             "[coach] loading {} (backend={BACKEND}, n_gpu_layers={requested}, n_threads={n_threads})",
             path.display(),
         );
-        match load_model_file(backend, path, requested) {
-            Ok(model) => Ok(model),
+        let (model, loaded_with) = match load_model_file(backend, path, requested) {
+            Ok(model) => (model, requested),
             Err(gpu_err) if requested != 0 => {
                 eprintln!("[coach] GPU load failed ({gpu_err}) — retrying with n_gpu_layers = 0");
-                load_model_file(backend, path, 0)
+                (load_model_file(backend, path, 0)?, 0)
             }
-            Err(e) => Err(e),
-        }
+            Err(e) => return Err(e),
+        };
+        let gpus = llama_cpp_2::list_llama_ggml_backend_devices()
+            .iter()
+            .filter(|d| {
+                matches!(
+                    d.device_type,
+                    llama_cpp_2::LlamaBackendDeviceType::Gpu | llama_cpp_2::LlamaBackendDeviceType::IntegratedGpu
+                )
+            })
+            .count();
+        let device = ModelDevice::of_load(loaded_with, model.n_layer(), gpus);
+        eprintln!(
+            "[coach] model layers: {} (n_gpu_layers={loaded_with}, n_layer={}, gpu devices={gpus})",
+            device.wire(),
+            model.n_layer(),
+        );
+        Ok((model, device))
     }
 
     /// Human-readable model identity, from GGUF metadata.
@@ -3657,6 +3788,7 @@ mod llm {
         role: super::ModelRole,
         ready: SyncSender<Result<String, String>>,
         jobs: Receiver<Job>,
+        device: Arc<AtomicU8>,
     ) {
         // Lowered once, never restored — see `LlmWorker`.
         lower_current_thread_priority();
@@ -3670,7 +3802,11 @@ mod llm {
         };
 
         let mut model = match load_with_fallback(&backend, &path) {
-            Ok(model) => model,
+            Ok((model, on)) => {
+                // Before `ready` says "loaded" (below), so the load's caller reads this answer.
+                device.store(ModelDevice::code(Some(on)), Ordering::Release);
+                model
+            }
             Err(e) => {
                 let _ = ready.send(Err(e));
                 return;
@@ -3832,7 +3968,9 @@ mod llm {
                         let _ = reply.send(out.map(|_| ()));
                     }
                     Job::Reload { path, role: next_role, reply } => match load_with_fallback(&backend, &path) {
-                        Ok(new_model) => {
+                        Ok((new_model, on)) => {
+                            // Before the reply, so the reload's caller publishes the new model's answer.
+                            device.store(ModelDevice::code(Some(on)), Ordering::Release);
                             let _ = reply.send(Ok(model_display_name(&new_model)));
                             swap_in = Some((new_model, next_role));
                             break;
@@ -4613,6 +4751,50 @@ mod tests {
     fn backend_and_compiled_flags_report_an_llm_build() {
         assert!(llm_compiled());
         assert_ne!(backend_name(), "none");
+    }
+
+    /// Leg cpuchk: where a load put the layers, by llama.cpp's own rule
+    /// (Qwen3 4B has 36 repeating layers; the output layer is the 37th).
+    #[test]
+    fn model_device_follows_llama_cpp_offload_rule() {
+        // A GPU build asking for every layer (`u32::MAX`), a GPU listed.
+        assert_eq!(ModelDevice::of_load(u32::MAX, 36, 1), ModelDevice::Gpu);
+        assert_eq!(ModelDevice::of_load(37, 36, 1), ModelDevice::Gpu);
+        // Equal counts: the first repeating layer stays on the CPU (`i_gpu_start` 1): not every layer on a GPU.
+        assert_eq!(ModelDevice::of_load(36, 36, 1), ModelDevice::Mixed);
+        assert_eq!(ModelDevice::of_load(10, 36, 2), ModelDevice::Mixed);
+        // `YAMES_LLM_GPU_LAYERS=0`, a CPU build, or the GPU load retried with 0.
+        assert_eq!(ModelDevice::of_load(0, 36, 1), ModelDevice::Cpu);
+        // A Vulkan or Metal build on a machine where llama.cpp lists no GPU.
+        assert_eq!(ModelDevice::of_load(u32::MAX, 36, 0), ModelDevice::Cpu);
+        assert_eq!(ModelDevice::Gpu.wire(), "gpu");
+        assert_eq!(ModelDevice::Mixed.wire(), "mixed");
+        assert_eq!(ModelDevice::Cpu.wire(), "cpu");
+    }
+
+    /// The status round-trips each answer, and reads nothing with nothing
+    /// resident: a fresh status, and after the worker died.
+    #[test]
+    fn status_device_round_trips_and_clears_with_residency() {
+        let status = CoachStatus::default();
+        assert_eq!(status.device(), None);
+        for d in [ModelDevice::Gpu, ModelDevice::Mixed, ModelDevice::Cpu] {
+            status.set_device(Some(d));
+            assert_eq!(status.device(), Some(d));
+        }
+        status.set_resident(true);
+        status.clear_residency("test");
+        assert_eq!(status.device(), None);
+    }
+
+    /// With nothing resident (and always without the LLM feature) a publish
+    /// reports no device.
+    #[test]
+    fn publish_with_nothing_resident_reports_no_device() {
+        let handle = create_shared_engine();
+        handle.status().set_device(Some(ModelDevice::Cpu));
+        handle.lock().unwrap().publish(None);
+        assert_eq!(handle.status().device(), None);
     }
 
     /// Template generation is available regardless of residency — the

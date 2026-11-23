@@ -375,7 +375,8 @@
       "barsTitle": "Mesure par mesure",
       "barHeld": "Mesure {{n}} : tenue",
       "barSlipped": "Mesure {{n}} : a glissé",
-      "barThin": "Mesure {{n}} : trop peu de notes pour juger"
+      "barThin": "Mesure {{n}} : trop peu de notes pour juger",
+      "barMeasured": "{{bar}}, mesurée"
     },
     "edge": {
       "kick": "Trouver ma limite",
@@ -563,9 +564,12 @@
       "playThis": "Jouer ça",
       "tempoRange": "{{from}}→{{to}} BPM",
       "tempoFrom": "À partir de {{from}} BPM",
-      "playedNoClean": "{{count}} prise. Pas encore de tempo propre.",
-      "playedNoClean_many": "{{count}} prises. Pas encore de tempo propre.",
-      "playedNoClean_other": "{{count}} prises. Pas encore de tempo propre.",
+      "playedNoClean": "{{count}} prise. Pas encore de tempo propre : il faut {{need}} mesures d'affilée au seuil.",
+      "playedNoClean_many": "{{count}} prises. Pas encore de tempo propre : il faut {{need}} mesures d'affilée au seuil.",
+      "playedNoClean_other": "{{count}} prises. Pas encore de tempo propre : il faut {{need}} mesures d'affilée au seuil.",
+      "playedNoCleanBest": "{{count}} prise. Pas encore de tempo propre : il faut {{need}} mesures d'affilée au seuil, votre meilleur est {{best}}.",
+      "playedNoCleanBest_many": "{{count}} prises. Pas encore de tempo propre : il faut {{need}} mesures d'affilée au seuil, votre meilleur est {{best}}.",
+      "playedNoCleanBest_other": "{{count}} prises. Pas encore de tempo propre : il faut {{need}} mesures d'affilée au seuil, votre meilleur est {{best}}.",
       "playedClean": "{{count}} prise. Tempo propre : {{bpm}} BPM.",
       "playedClean_many": "{{count}} prises. Tempo propre : {{bpm}} BPM.",
       "playedClean_other": "{{count}} prises. Tempo propre : {{bpm}} BPM.",
@@ -921,7 +925,8 @@
         "held_many": "{{count}} mesures d'affilée tenues",
         "held_other": "{{count}} mesures d'affilée tenues",
         "roundEvery": "la mélodie revient toutes les {{count}} mesures",
-        "plain": "tel que joué"
+        "plain": "tel que joué",
+        "measured": "mesuré"
       },
       "ready": {
         "lastValue": "Dernière prise : {{value}} % {{metric}}.",

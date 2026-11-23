@@ -65,14 +65,15 @@ if (flag("--help")) {
   --baseline-seconds <n>  length of the headless probe run (default 60)
   --out <dir>         where results, screenshots and the probe reports go
                       (default: a new temp dir, printed at the end)
-  --gpu               start an X server on the NVIDIA GPU (sudo) instead of
-                      Xvfb, so WebKit draws the neck on the GPU (see README)
+  --gpu               start an X server on the NVIDIA GPU instead of Xvfb, so WebKit
+                      draws the neck on the GPU (see README); with --no-sudo it is
+                      started as this user, which needs /dev/tty0 and the KMS node
   --gpu-display <:n>  run on an existing X server instead of starting one
   --app-env K=V       an extra variable for the app (repeatable), e.g.
                       WEBKIT_DMABUF_RENDERER_FORCE_SHM=1 for WebGL on the
                       NVIDIA X server (see README)
   --no-sudo           never call sudo, not even to ask whether it is there (no real-time
-                      PipeWire threads, no render-group helper; --gpu is refused). Also
+                      PipeWire threads, no render-group helper; --gpu runs Xorg as this user). Also
                       YAMES_E2E_NO_SUDO=1
   --stalls            log every WebDriver call that took over 400 ms ([stall]) and, per launch, the
                       page's main-thread gaps over 250 ms ([heartbeat]); see README, "When the page dies"

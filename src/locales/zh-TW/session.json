@@ -360,7 +360,8 @@
       "barsTitle": "逐小節",
       "barHeld": "第 {{n}} 小節：穩住",
       "barSlipped": "第 {{n}} 小節：亂了",
-      "barThin": "第 {{n}} 小節：音太少，無法判斷"
+      "barThin": "第 {{n}} 小節：音太少，無法判斷",
+      "barMeasured": "{{bar}}，計入測量"
     },
     "edge": {
       "kick": "挑戰極限",
@@ -538,8 +539,10 @@
       "playThis": "彈這個",
       "tempoRange": "{{from}}→{{to}} BPM",
       "tempoFrom": "從 {{from}} BPM 起",
-      "playedNoClean": "{{count}} 遍。還沒有乾淨速度。",
-      "playedNoClean_other": "{{count}} 遍。還沒有乾淨速度。",
+      "playedNoClean": "{{count}} 遍。還沒有乾淨速度：需要連續 {{need}} 小節達到及格線。",
+      "playedNoClean_other": "{{count}} 遍。還沒有乾淨速度：需要連續 {{need}} 小節達到及格線。",
+      "playedNoCleanBest": "{{count}} 遍。還沒有乾淨速度：需要連續 {{need}} 小節達到及格線，你目前最多連續 {{best}} 小節。",
+      "playedNoCleanBest_other": "{{count}} 遍。還沒有乾淨速度：需要連續 {{need}} 小節達到及格線，你目前最多連續 {{best}} 小節。",
       "playedClean": "{{count}} 遍。乾淨速度 {{bpm}} BPM。",
       "playedClean_other": "{{count}} 遍。乾淨速度 {{bpm}} BPM。",
       "whereYouAre": "你所在的位置",
@@ -888,7 +891,8 @@
         "held": "連續 {{count}} 小節穩住",
         "held_other": "連續 {{count}} 小節穩住",
         "roundEvery": "曲子每 {{count}} 小節一輪",
-        "plain": "按實際演奏"
+        "plain": "按實際演奏",
+        "measured": "測量範圍"
       },
       "ready": {
         "lastValue": "上一遍：{{metric}} {{value}}%。",

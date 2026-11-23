@@ -31,6 +31,7 @@ import {
 } from "./coachLoader";
 import { setCoachSessionBusy } from "./coachLoadGate";
 import i18n from "../i18n";
+import { __setRouterLangsForTests } from "../coach/ask/routerModel";
 import type { ModelStatus, RouterStatus } from "../ipc.desktop";
 import type { ModelTier } from "../types";
 import { mockInvoke, setInvokeResponse } from "../test/mocks";
@@ -890,6 +891,7 @@ describe("the router as its own choice (leg c3d3b; warm-read F5)", () => {
 
   it("the router chosen in a language it does not work in is not loaded; it loads once the language is one of its own (handoff s11)", async () => {
     const before = i18n.language;
+    __setRouterLangsForTests(["en"]);
     try {
       await i18n.changeLanguage("es");
       const finish = heldLoad();
@@ -901,12 +903,54 @@ describe("the router as its own choice (leg c3d3b; warm-read F5)", () => {
       // Still chosen: the row says so, and nothing was unchosen or deleted.
       expect(routerRow()?.chosen).toBe(true);
       expect(routerRow()?.state).toBe("waiting");
+      // German: measured, not offered (English only since 2026-11-22 23:35).
       await i18n.changeLanguage("de");
+      await flush();
+      expect(calls("load_coach_model")).toBe(0);
+      await i18n.changeLanguage("en");
       await flush();
       expect(argsOf("load_coach_model")).toEqual([{ tier: "router" }]);
       finish(true);
       await flush();
     } finally {
+      __setRouterLangsForTests(null);
+      await i18n.changeLanguage(before);
+    }
+  });
+
+  it("the router resident, then the language becomes one it is not offered in (de): unloaded, still chosen; back in English it loads again (the startup language race)", async () => {
+    const before = i18n.language;
+    __setRouterLangsForTests(["en"]);
+    try {
+      await i18n.changeLanguage("en");
+      setInvokeResponse("load_coach_model", () => {
+        setInvokeResponse("get_coach_capabilities", caps({ modelResident: true, modelRole: "router", routerCatalogue: "cv1-f62e7d931c557043" }));
+        return true;
+      });
+      setInvokeResponse("unload_coach_model", () => {
+        setInvokeResponse("get_coach_capabilities", caps({ modelResident: false }));
+        return undefined;
+      });
+      setCoachModelDisk(withRouter(routerStatus()), 32_768);
+      restoreCoachModelChoice("router");
+      await openCoachStartupGate();
+      await flush();
+      expect(routerRow()?.state).toBe("ready");
+      expect(calls("unload_coach_model")).toBe(0);
+      // The stored language arrives (or the player switches): German.
+      await i18n.changeLanguage("de");
+      await flush();
+      expect(calls("unload_coach_model")).toBe(1);
+      expect(routerRow()?.chosen).toBe(true);
+      expect(routerRow()?.state).toBe("waiting");
+      expect(getCoachModelSnapshot().residentBytes).toBeNull();
+      expect(calls("load_coach_model")).toBe(1);
+      await i18n.changeLanguage("en");
+      await flush();
+      expect(argsOf("load_coach_model")).toEqual([{ tier: "router" }, { tier: "router" }]);
+      expect(routerRow()?.state).toBe("ready");
+    } finally {
+      __setRouterLangsForTests(null);
       await i18n.changeLanguage(before);
     }
   });

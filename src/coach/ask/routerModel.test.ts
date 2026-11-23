@@ -103,10 +103,13 @@ describe("the catalogue version", () => {
 });
 
 describe("the router's switch and Ask's gates", () => {
-  it("is the four measured languages, and zh-TW is not one of them", () => {
-    expect(ROUTER_LANGS).toEqual(["en", "de", "fr", "zh-CN"]);
-    for (const on of ["en", "en-GB", "de", "de-AT", "fr", "fr-CA", "zh-CN"]) expect(routerLangOn(on), on).toBe(true);
-    for (const off of ["zh-TW", "zh", "es", "it", "ja", "ko", "nl", "pl", "pt-BR", "ru", "tr", "vi"]) expect(routerLangOn(off), off).toBe(false);
+  it("a language is on by its code or its base; zh-TW is never zh-CN (the switch itself: routerSwitch.test.ts)", () => {
+    for (const on of ["en", "en-GB"]) expect(routerLangOn(on, ["en"]), on).toBe(true);
+    for (const off of ["de", "de-AT", "fr", "fr-CA", "zh-CN", "zh-TW", "zh", "es", "it", "ja", "ko", "nl", "pl", "pt-BR", "ru", "tr", "vi"])
+      expect(routerLangOn(off, ["en"]), off).toBe(false);
+    const four = ["en", "de", "fr", "zh-CN"];
+    for (const on of ["de-AT", "fr-CA", "zh-CN"]) expect(routerLangOn(on, four), on).toBe(true);
+    for (const off of ["zh-TW", "zh", "es"]) expect(routerLangOn(off, four), off).toBe(false);
     expect(routerLangOn("de", ["de"])).toBe(true);
     expect(routerLangOn("pt-BR", ["pt"])).toBe(true);
     expect(routerLangOn("en", [])).toBe(false);
@@ -134,10 +137,13 @@ describe("the router's switch and Ask's gates", () => {
     const { caps, tier } = OPTIONS.router;
     // An empty switch is dark, whatever MODEL_LANGS says.
     expect(asksUseModel(caps, tier, "en", false, { langs: { standard: ["en"], full: ["en"] }, routerLangs: [], medianMs: 100 })).toBe(false);
-    // As shipped on this branch: the four languages, and not zh-TW or Spanish.
-    expect(asksUseModel(caps, tier, "zh-CN", false, { medianMs: 100 })).toBe(true);
-    expect(asksUseModel(caps, tier, "zh-TW", false, { medianMs: 100 })).toBe(false);
-    expect(asksUseModel(caps, tier, "es", false, { medianMs: 100 })).toBe(false);
+    // English only (the shipped switch): German, French and Simplified
+    // Chinese (in the list until 2026-11-22 23:35) are not asked, nor zh-TW or Spanish.
+    expect(asksUseModel(caps, tier, "en", false, { routerLangs: ["en"], medianMs: 100 })).toBe(true);
+    for (const lang of ["de", "fr", "zh-CN", "zh-TW", "es"])
+      expect(asksUseModel(caps, tier, lang, false, { routerLangs: ["en"], medianMs: 100 }), lang).toBe(false);
+    // The measured languages still work when a switch names them.
+    expect(asksUseModel(caps, tier, "zh-CN", false, { routerLangs: ["en", "de", "fr", "zh-CN"], medianMs: 100 })).toBe(true);
     // On in the router's own switch.
     expect(asksUseModel(caps, tier, "en", false, { routerLangs: ["en"], medianMs: 100 })).toBe(true);
     // Whatever the player's stored tier, Off included: the router is what is resident.

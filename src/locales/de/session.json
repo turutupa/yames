@@ -362,7 +362,8 @@
       "barsTitle": "Takt für Takt",
       "barHeld": "Takt {{n}}: gehalten",
       "barSlipped": "Takt {{n}}: verrutscht",
-      "barThin": "Takt {{n}}: zu wenige Töne zum Beurteilen"
+      "barThin": "Takt {{n}}: zu wenige Töne zum Beurteilen",
+      "barMeasured": "{{bar}}, gemessen"
     },
     "edge": {
       "kick": "Mein Limit finden",
@@ -540,8 +541,10 @@
       "playThis": "Spielen",
       "tempoRange": "{{from}}→{{to}} BPM",
       "tempoFrom": "Ab {{from}} BPM",
-      "playedNoClean": "{{count}} Take. Noch kein sauberes Tempo.",
-      "playedNoClean_other": "{{count}} Takes. Noch kein sauberes Tempo.",
+      "playedNoClean": "{{count}} Take. Noch kein sauberes Tempo: Es braucht {{need}} Takte am Stück an der Messlatte.",
+      "playedNoClean_other": "{{count}} Takes. Noch kein sauberes Tempo: Es braucht {{need}} Takte am Stück an der Messlatte.",
+      "playedNoCleanBest": "{{count}} Take. Noch kein sauberes Tempo: Es braucht {{need}} Takte am Stück an der Messlatte, dein Bestwert ist {{best}}.",
+      "playedNoCleanBest_other": "{{count}} Takes. Noch kein sauberes Tempo: Es braucht {{need}} Takte am Stück an der Messlatte, dein Bestwert ist {{best}}.",
       "playedClean": "{{count}} Take. Sauberes Tempo {{bpm}} BPM.",
       "playedClean_other": "{{count}} Takes. Sauberes Tempo {{bpm}} BPM.",
       "whereYouAre": "Wo du stehst",
@@ -890,7 +893,8 @@
         "held": "{{count}} Takt am Stück gehalten",
         "held_other": "{{count}} Takte am Stück gehalten",
         "roundEvery": "die Melodie kommt alle {{count}} Takte wieder",
-        "plain": "wie gespielt"
+        "plain": "wie gespielt",
+        "measured": "gemessen"
       },
       "ready": {
         "lastValue": "Letzter Take: {{value}} % {{metric}}.",
