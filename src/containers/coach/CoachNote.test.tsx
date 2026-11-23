@@ -117,6 +117,8 @@ describe("the note", () => {
     // The bracket's ends: bar 2 opens it, bar 5 (in the next round) closes it.
     expect(document.querySelector('.coach-bar[data-measured="start"]')?.textContent).toBe("2");
     expect(document.querySelector('.coach-bar[data-measured="end"]')?.textContent).toBe("5");
+    // It carries on across the gap between round 1 and round 2, and only there.
+    expect([...document.querySelectorAll(".coach-bar[data-bridge]")].map((m) => m.textContent)).toEqual(["4"]);
     // Not by colour alone: a label in words, and each marked bar says so to a screen reader.
     const legend = screen.getByTestId("coach-bars-measured");
     expect(legend).toHaveTextContent(/measured/i);

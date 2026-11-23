@@ -172,7 +172,7 @@ export function NoteBars({ strip, label, onAsk }: { strip: NoteStrip; label: str
         {rounds.map((round) => (
           <li key={round[0].round} className="coach-bars-round" style={{ flexGrow: round.length }}>
             <ol>
-              {round.map((c) => {
+              {round.map((c, i) => {
                 const said = t(
                   c.state === "met"
                     ? "session.result.barHeld"
@@ -183,6 +183,8 @@ export function NoteBars({ strip, label, onAsk }: { strip: NoteStrip; label: str
                 );
                 const edge = measuredEdge(c.n);
                 const named = edge === undefined ? said : t("session.result.barMeasured", { bar: said });
+                // The bracket carries on across the gap to the next round when the stretch does.
+                const bridge = (edge === "" || edge === "start") && i === round.length - 1;
                 return (
                   <li
                     key={c.n}
@@ -190,6 +192,7 @@ export function NoteBars({ strip, label, onAsk }: { strip: NoteStrip; label: str
                     data-state={c.state}
                     data-held={inHeld(c.n) ? "" : undefined}
                     data-measured={edge}
+                    data-bridge={bridge ? "" : undefined}
                     data-spot={c.spot ? "" : undefined}
                     aria-label={onAsk ? undefined : named}
                   >
