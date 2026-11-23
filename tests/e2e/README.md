@@ -13,6 +13,8 @@ npm run test:e2e -- --no-build           # use the binary already built
 npm run test:e2e:probe                   # the click with the neck vs the headless probe
 node tests/e2e/run.mjs --help
 npm run test:e2e -- --no-build --stalls    # also log the page's stalls ("When the page dies")
+npm run test:e2e -- --no-build --no-sudo   # never call sudo (no real-time PipeWire threads; --gpu refused)
+npm run test:e2e:journeys -- --no-build    # the journeys: the app walked like a player (below)
 ```
 
 Exit 0 when every check passes, 1 when one fails, 2 for a setup error.
@@ -48,6 +50,68 @@ started. Which Exercise a Session screen is on is read off the screen
 (`exerciseOnScreen` in `lib/exercises.mjs`) and looked up in the shipped packs,
 so a change to the planner's choice moves the Take rather than failing to find
 it.
+
+## Journeys: the app walked like a player (optional)
+
+Not part of the default gates. Eight scripted walks through the real built
+app, each on a profile of its own, with a numbered screenshot at **every**
+step, the step's visible text and buttons, the store rows it looked at, and a
+report a person or an agent can read from top to bottom.
+
+```sh
+npm run test:e2e:journeys                                  # build (coach model compiled in, CPU llama.cpp), then all eight
+npm run test:e2e:journeys -- --no-build                    # the binary already built
+npm run test:e2e:journeys -- --no-build --only practice-day,3 --out /tmp/j   # some, by name or number
+npm run test:e2e:journeys -- --list                        # what each covers
+```
+
+| # | Journey | What a player does | About |
+|---|---|---|---|
+| 1 | `new-player` | An empty profile: the wizard from its welcome to Today (instrument with nothing checked, Next unchecked; grading Yes; the input heard through the virtual guitar; Hear it work played along; coach Off; the summary), Today's first line, Settings → Practice Coach (reminder On, "What do you play?" there), Today's instrument question (Bass, its receipt, Undo, Not now), the first Session's ready screen | 4 min |
+| 2 | `practice-day` | Placement "yesterday", then Today (line, plan at 10 minutes), Start, the ready note, a good Take, a Take that slips on one bar of the tune, "Loop the first bar" and Stop, a sloppy Take, Move on, the recap, Today again, Progress | 8 min |
+| 3 | `ask-off` | Ask with no model from Today, Paths, the Metronome and a Session: "open paths" / Back to Today, "start today" (an offer), Not now, "am I improving", "what changed", "what is a loop?", "no grading please", "play some music", an out-of-scope question; the Slower chip (acts, Undo) against typed "slower" and "80" (offers); "loop bars 1 to 2"; Ask during a Take; "where did I slip" after it | 7 min |
+| 4 | `ask-model` | Standard placed on disk by a link (never downloaded; `--models` or `YAMES_E2E_MODELS` names the folder with `Qwen3-4B-Q4_K_M.gguf`), chosen in the selector, loaded; advice, symptom, out-of-scope, pain and unknown questions; one right after a Stop; Settings with a model on disk | 5 min |
+| 5 | `tools` | Metronome with Listen off and on (the line, the note after a run of 10 s or more, the summary when Listen goes off, Tool runs on Progress), Drill and Setlist's Listen in the same place, Jam with Hear what I play off and on | 6 min |
+| 6 | `songs-jam` | An included song played and stopped ("How that went"); Jam saved, "Make this my finisher" (receipt, Undo), the same asked in Ask; Today at 20 and 10 minutes; Remove from today; Undo | 5 min |
+| 7 | `settings-notebook` | Every Settings section; Practice Coach's Standard (a download dialog, cancelled, nothing downloaded); the Notebook under five Takes and Add a goal; "make me an a minor pentatonic exercise" in Ask: Hear it, Stop, Add it; My exercises on Paths, Hear it | 5 min |
+| 8 | `looks-languages` | Today, a Take's result and Ask in a Session, in Ivory and Ember, in Spanish and Japanese (driven by test ids and digits, never English words); English left on a translated screen is listed | 7 min |
+
+About 45 minutes for all eight on a quiet DGX (the times above, each with its
+own launch and a calibration). Run it through the queue (`job submit ... --ram 6G
+--est 60m`; 12G for `ask-model`, which loads the 4B model on the CPU).
+
+**Never sudo.** The journeys set `--no-sudo` (`YAMES_E2E_NO_SUDO=1`) themselves:
+the harness then never calls sudo, not even to ask whether it may, so the
+private PipeWire's threads are not real-time. On a busy machine a Take's
+capture can lose audio and the app rightly says "I didn't catch enough"; a
+"good" Take that is not caught is played again (up to three times) and the
+report's notes say so with the load. The older scenarios take `--no-sudo` too.
+
+**The report.** `<out>/index.md` lists the journeys; `<out>/<journey>/report.md`
+has, per step, its picture (`NN-step.png`, plus any extra pictures inside the
+step), what was pressed, what was expected, the checks (PASS/FAIL with what
+was seen), the store rows it kept, and the first lines of the page;
+`NN-step.txt` holds the whole page's text and every button's accessible name;
+`steps.json` the same as data. Exit 0 when every check passes, 1 when one fails
+or a step could not finish (the journey stops there: the steps after it depend
+on it), 2 for a setup error.
+
+**The look pass.** The checks hold what has one right answer (a receipt, an
+Undo, a store row, the words on a screen). Whether the whole thing reads as one
+product is judged by looking: `journeys/REVIEW.md` is the prompt for an agent
+that reads a report folder against the owner's checklist and the design.
+
+**Adding a journey.** A file `journeys/jNN-name.mjs` exporting `{ name, title,
+covers, minutes, run(J, w, { models }) }`. In `run`: seed the profile
+(`w.seedReturning()`, `w.patchSettings()`, `w.placeModel()`), `w.size = [1280, 960]`
+for a desktop-sized window, `const d = await w.launch()`, then one
+`await J.step(slug, { press, expect }, async (s) => { ...; s.check(name, ok, seen); s.keep(key, value); })`
+per thing a player does. Wait on state (`d.waitText`, `d.waitFor`, `w.settle()`,
+`w.env.waitFor`), never on a fixed time. Shared moves are in `journeys/flows.mjs`
+(placement "yesterday", moving through a Session, opening Ask and typing in it,
+Settings' sections); takes are `w.playTake(exercise, style)` / `w.playGood(...)`
+with the styles of `lib/player.mjs` (`good`, `slipped`, `sloppy`, `fluffed`,
+`silent`, ...). The Windows plan is `WINDOWS.md`.
 
 ## How it is put together
 

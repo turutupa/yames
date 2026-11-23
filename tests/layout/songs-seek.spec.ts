@@ -67,6 +67,7 @@ async function setZoom(page: import("@playwright/test").Page, want: number) {
     await page.locator(`.songs-zoom-btn`).nth(at > want ? 0 : 1).click();
     await expect(page.locator(".songs-tab-host[data-ready]")).toHaveCount(1, { timeout: 20_000 });
     await page.waitForTimeout(150);
+    await engravedAtItsWidth(page);
   }
   expect(await zoomOf(page), `the zoom never reached ${String(want)}`).toBeCloseTo(want, 2);
 }
@@ -80,6 +81,123 @@ async function barBox(page: import("@playwright/test").Page, printed: number) {
     const b = bounds.visualBounds;
     return { x: b.x, y: b.y, w: b.w, h: b.h };
   }, printed);
+}
+
+/**
+ * The scene, opened, and engraved at the width it is shown at (songs1,
+ * 2026-11-22).
+ *
+ * `openShot` builds the scene at 1440 px and then widens the window to 2000.
+ * alphaTab hears of that through its own `ResizeObserver`, waits out a 10 ms
+ * throttle (`resizeThrottle`) and lays the whole score out again — and under
+ * load that lands AFTER `openShot` has returned. Caught in
+ * `coach-songs1-seek-diag`: a resize 1126 -> 1686 and its render at 1479 ms,
+ * after the test had read bar 60's box off the 1126-wide page (y=1630) and
+ * before its click at 1531 ms, which then landed on the bar at that point of
+ * the NEW page (the mark at y=1415). The app went where it was clicked and kept
+ * that bar through the zoom; the test had asked about a different bar. 13 of
+ * 100 "keeps your place" and 1 of 100 "lands on the bar at zoom 1" failed so.
+ *
+ * So the bounds are read only once the engraving's width is the box's:
+ * `renderer.width` is what the page was laid out at, `container.width` is the
+ * host's live `offsetWidth`, and alphaTab re-lays out exactly when the two
+ * differ. Two frames after that for React's commit of `rendered` (the
+ * playhead mark and the follow-scroll are drawn from it).
+ */
+async function engravedAtItsWidth(page: import("@playwright/test").Page) {
+  await page
+    .waitForFunction(
+      () => {
+        const api = (window as unknown as { __SONGS_TAB_API__?: any }).__SONGS_TAB_API__;
+        const host = document.querySelector(".songs-tab-host[data-ready]");
+        const laidOut = Number(api?.renderer?.width ?? -1);
+        const box = Number(api?.container?.width ?? -2);
+        return !!host && laidOut > 0 && laidOut === box;
+      },
+      undefined,
+      { timeout: 20_000 },
+    )
+    .catch(async () => {
+      const state = await page.evaluate(() => {
+        const api = (window as unknown as { __SONGS_TAB_API__?: any }).__SONGS_TAB_API__;
+        return `laid out at ${String(api?.renderer?.width)}, box ${String(api?.container?.width)}, box visible ${String(
+          api?.container?.isVisible,
+        )}, ready ${String(!!document.querySelector(".songs-tab-host[data-ready]"))}`;
+      });
+      throw new Error(`the engraving never reached its box in 20 s: ${state}`);
+    });
+  await page.evaluate(
+    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+  );
+}
+
+async function openSongs(page: import("@playwright/test").Page, shot: "songs" | "songs-playing") {
+  await openShot(page, shot, WINDOW, "ember", LONG);
+  await engravedAtItsWidth(page);
+}
+
+/**
+ * Every engraving alphaTab starts and finishes from here on, with when
+ * (songs1, 2026-11-22): a read of the bounds is only about the page on screen
+ * if no render began after it. Hooked on the api of the moment, so it is
+ * called again after anything that builds a new one (a zoom).
+ */
+async function recordRenders(page: import("@playwright/test").Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as { __SONGS_TAB_API__?: any; __songs1Renders?: string[]; __songs1Hooked?: unknown };
+    const api = w.__SONGS_TAB_API__;
+    if (!w.__songs1Renders) {
+      w.__songs1Renders = [];
+      const presses = w.__songs1Renders;
+      for (const type of ["pointerdown", "pointerup"]) {
+        window.addEventListener(
+          type,
+          (e) => {
+            if (presses.length < 400) {
+              presses.push(
+                `${String(Math.round(performance.now()))} ${type} on ${String((e.target as HTMLElement | null)?.className ?? "?")}`,
+              );
+            }
+          },
+          true,
+        );
+      }
+      // Who moves the page: the app's own `scrollTo` calls, and where the
+      // page then sits on each scroll event (the first sixty).
+      const viewport = document.querySelector(".songs-tab-viewport") as HTMLElement | null;
+      if (viewport) {
+        const own = viewport.scrollTo.bind(viewport) as (o?: ScrollToOptions) => void;
+        (viewport as unknown as { scrollTo: (o?: ScrollToOptions) => void }).scrollTo = (o?: ScrollToOptions) => {
+          presses.push(`${String(Math.round(performance.now()))} scrollTo ${String(Math.round(Number(o?.top ?? -1)))} from ${String(Math.round(viewport.scrollTop))}`);
+          own(o);
+        };
+        let n = 0;
+        viewport.addEventListener("scroll", () => {
+          if (n++ < 60) presses.push(`${String(Math.round(performance.now()))} at ${String(Math.round(viewport.scrollTop))}`);
+        });
+      }
+    }
+    if (!api || w.__songs1Hooked === api) return;
+    w.__songs1Hooked = api;
+    const log = w.__songs1Renders;
+    const at = () => String(Math.round(performance.now()));
+    // Capped like the scroll log: a failure needs the first few, not all.
+    const push = (s: string) => {
+      if (log.length < 400) log.push(`${at()} ${s}`);
+    };
+    api.renderStarted?.on?.(() => push("started"));
+    api.postRenderFinished?.on?.(() => push("finished"));
+    api.resize?.on?.((e: { oldWidth: number; newWidth: number }) =>
+      push(`resize ${String(e.oldWidth)}->${String(e.newWidth)}`),
+    );
+  });
+}
+
+async function rendersSoFar(page: import("@playwright/test").Page): Promise<string> {
+  return page.evaluate(() => {
+    const w = window as unknown as { __songs1Renders?: string[] };
+    return `now ${String(Math.round(performance.now()))}; renders: ${(w.__songs1Renders ?? []).join(", ") || "none"}`;
+  });
 }
 
 /** The scroller, once it has stopped moving — the scroll is smooth. */
@@ -99,10 +217,13 @@ async function settled(page: import("@playwright/test").Page): Promise<number> {
 test.describe("a click on the tab goes where it was clicked", () => {
   for (const zoom of ZOOMS) {
     test(`lands on the bar it was given at zoom ${String(zoom)}`, async ({ page }) => {
-      await openShot(page, "songs", WINDOW, "ember", LONG);
+      await openSongs(page, "songs");
+      await recordRenders(page);
       await setZoom(page, zoom);
+      await recordRenders(page);
 
       for (const printed of BARS) {
+        const readAt = await page.evaluate(() => Math.round(performance.now()));
         const box = await barBox(page, printed);
         expect(box, `printed bar ${String(printed + 1)} is not engraved at zoom ${String(zoom)}`)
           .not.toBeNull();
@@ -130,6 +251,11 @@ test.describe("a click on the tab goes where it was clicked", () => {
           `the test did not manage to show the whole of bar ${String(printed + 1)}`,
         ).toBe(true);
 
+        const markBefore = await page.evaluate(() => {
+          const head = document.querySelector(".songs-tab-playhead") as HTMLElement | null;
+          return head ? `${head.style.left},${head.style.top}` : "none";
+        });
+        const clickAt = await page.evaluate(() => Math.round(performance.now()));
         await page.mouse.click(
           before.overlayLeft + box!.x + box!.w / 2,
           before.overlayTop + box!.y + box!.h / 2,
@@ -144,11 +270,24 @@ test.describe("a click on the tab goes where it was clicked", () => {
           return head ? { left: parseFloat(head.style.left), top: parseFloat(head.style.top) } : null;
         });
         expect(mark, `no playhead after clicking bar ${String(printed + 1)}`).not.toBeNull();
+        const landed = Math.abs(mark!.top - box!.y) <= 2 && Math.abs(mark!.left - box!.x) <= 2;
+        const renders = landed
+          ? ""
+          : `; mark before the click ${markBefore}; bounds read at ${String(readAt)}, click at ${String(clickAt)}, ${await rendersSoFar(page)}`;
+        if (!landed) {
+          const nowBox = await barBox(page, printed);
+          // eslint-disable-next-line no-console
+          console.log(
+            `[songs1-lands] zoom ${String(zoom)} bar ${String(printed + 1)}: mark ${JSON.stringify(mark)}, bar read ${JSON.stringify(
+              box,
+            )}, bar now ${JSON.stringify(nowBox)}, page ${String(before.scrollTop)} -> ${String(after)}${renders}`,
+          );
+        }
         expect(
           Math.abs(mark!.top - box!.y),
           `clicking printed bar ${String(printed + 1)} at zoom ${String(zoom)} put the playhead on the row at y=${String(
             Math.round(mark!.top),
-          )}, and that bar is at y=${String(Math.round(box!.y))}`,
+          )}, and that bar is at y=${String(Math.round(box!.y))}${renders}`,
         ).toBeLessThanOrEqual(2);
         expect(Math.abs(mark!.left - box!.x)).toBeLessThanOrEqual(2);
 
@@ -174,7 +313,7 @@ test.describe("a click on the tab goes where it was clicked", () => {
    */
   for (const zoom of ZOOMS) {
     test(`brings a half-shown bar in at zoom ${String(zoom)}`, async ({ page }) => {
-      await openShot(page, "songs", WINDOW, "ember", LONG);
+      await openSongs(page, "songs");
       await setZoom(page, zoom);
 
       // A bar that starts under the first screenful, found by where it is
@@ -245,7 +384,8 @@ test.describe("a click on the tab goes where it was clicked", () => {
    * scrolled to the top of the piece the first time the music was redrawn.
    */
   test("keeps your place in the music when the zoom changes", async ({ page }) => {
-    await openShot(page, "songs", WINDOW, "ember", LONG);
+    await openSongs(page, "songs");
+    await recordRenders(page);
 
     const box = (await barBox(page, 59))!;
     const seat = await page.evaluate((y: number) => {
@@ -255,14 +395,32 @@ test.describe("a click on the tab goes where it was clicked", () => {
       return { overlayTop: overlay.y, overlayLeft: overlay.x };
     }, box.y);
     await page.mouse.click(seat.overlayLeft + box.x + box.w / 2, seat.overlayTop + box.y + box.h / 2);
-    await settled(page);
+    const seated = await settled(page);
+    const markAt1 = await page.evaluate(() => {
+      const head = document.querySelector(".songs-tab-playhead") as HTMLElement | null;
+      return head ? `${head.style.left},${head.style.top}` : "none";
+    });
 
     await setZoom(page, 1.4);
+    await recordRenders(page);
     const after = await settled(page);
     const grown = (await barBox(page, 59))!;
     const frame = await page.evaluate(
       () => document.querySelector(".songs-tab-viewport")!.clientHeight,
     );
+    if (!(grown.y + grown.h <= after + frame + 1 && grown.y >= after - 1)) {
+      const markAt14 = await page.evaluate(() => {
+        const head = document.querySelector(".songs-tab-playhead") as HTMLElement | null;
+        return head ? `${head.style.left},${head.style.top}` : "none";
+      });
+      const later = await settled(page);
+      // eslint-disable-next-line no-console
+      console.log(
+        `[songs1-zoom] bar 60 at zoom 1 ${JSON.stringify(box)}, page ${String(seated)}, mark ${markAt1}; at 1.4 ${JSON.stringify(
+          grown,
+        )}, page ${String(after)} (then ${String(later)}), mark ${markAt14}; ${await rendersSoFar(page)}`,
+      );
+    }
 
     expect(
       grown.y + grown.h <= after + frame + 1 && grown.y >= after - 1,
@@ -431,7 +589,7 @@ test.describe("a click while the song is playing", () => {
 
   for (const zoom of ZOOMS) {
     test(`never walks back to where the song was at zoom ${String(zoom)}`, async ({ page }) => {
-      await openShot(page, "songs-playing", WINDOW, "ember", LONG);
+      await openSongs(page, "songs-playing");
       await setZoom(page, zoom);
       await expect(page.locator(".transport-play.playing")).toHaveCount(1);
       await expect(page.locator(".songs-tab-host .at-cursor-beat")).toHaveCount(1);
@@ -641,7 +799,7 @@ test.describe("a click while the song is playing", () => {
    */
   for (const zoom of ZOOMS) {
     test(`moves once and not twice, stopped, at zoom ${String(zoom)}`, async ({ page }) => {
-      await openShot(page, "songs", WINDOW, "ember", LONG);
+      await openSongs(page, "songs");
       await setZoom(page, zoom);
 
       const box = (await barBox(page, 39))!;

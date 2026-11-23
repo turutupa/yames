@@ -12,6 +12,7 @@ import type { Exercise } from "../paths/format";
 import { gradeTake } from "../session/grade";
 import type { TakeFacts } from "../session/progress";
 import type { TakeOutcome } from "../session/runner";
+import { loopBars } from "../session/runner";
 import { buildTake, withVariant } from "../session/take";
 import type { TakeMeasures } from "../session/takeMeasures";
 import { ALT, NOW, take as row } from "../session/testKit";
@@ -278,16 +279,48 @@ describe("takeNote: one fixture Take per finding kind", () => {
     expect(n.direction).toBeNull();
   });
 
+  it("FallsApart is not said when the strip shows a slip before that round (e2e finding 4)", () => {
+    // practice-day 11: bar 3 crossed in round 1 beside "It held until round 2 of 3".
+    const n = note({ failOn: "timingEvenness", slipped: [2, 5, 6, 8], findings: [finding("fallsApart", [5, 9])] });
+    expect(n.place?.shape).not.toBe("fromRound");
+    expect(n.placeLine?.key).not.toBe("session.note.place.slipped.fromRound");
+    // What it names instead is on the strip.
+    const crossed = new Set(n.strip!.cells.filter((c) => c.state === "missed").map((c) => c.patternBar));
+    for (const pb of n.place!.patternBars) expect(crossed.has(pb)).toBe(true);
+  });
+
+  it("the sentence, the strip's spot and the loop name the bar that slipped on the most rounds (e2e finding 4)", () => {
+    // practice-day 11: tune bar 3 crossed on both of its rounds (bars 3 and 7),
+    // tune bars 1 and 2 on one round of three each; tune bar 1 had slipped last
+    // Take. The note said "Bar 1 of the tune slipped on 1 of 3 rounds" and the
+    // loop offered the first bar.
+    const earlier = [stored([0, 8])];
+    const n = note({ failOn: "timingEvenness", slipped: [2, 5, 6, 8], findings: [finding("fallsApart", [5, 9])] }, earlier);
+    expect(n.place).toMatchObject({ shape: "bar", patternBars: [3], slipped: 2, of: 2 });
+    expect(n.placeLine?.values).toMatchObject({ bar: 3, slipped: 2, of: 2 });
+    expect(n.strip?.cells.filter((c) => c.spot).map((c) => c.n)).toEqual([3, 7]);
+    expect(loopBars(n.place!.patternBars, 4)).toEqual({ fromBar: 3, toBar: 3 });
+    // The count the sentence gives is the strip's own.
+    const crossed = n.strip!.cells.filter((c) => c.state === "missed" && c.patternBar === 3).length;
+    expect(crossed).toBe(n.place!.slipped);
+  });
+
   it("Extras: the deciding check is the extras, then where", () => {
     const n = note({ failOn: "extraNotes", extras: 5, slipped: [1, 5], findings: [finding("extras", [1, 1], { extras: 5 })] });
     expect(n.deciding?.metric).toBe("extraNotes");
     expect(n.lead.key).toBe("session.coach.below.extras");
     expect(n.place?.patternBars).toEqual([2]);
+    // Five extras over the Take's ten bars is two in four, within the mark, while
+    // the judged bars 1 to 4 failed it: the whole Take's line says so and carries
+    // no mark (e2e finding 19; the verdict's ✗ is on the big number).
     expect(n.facts.find((f) => f.kind === "extras")).toEqual({
       kind: "extras",
-      mark: "cross",
-      line: { key: "session.note.fact.extras", values: { count: 5 } },
+      mark: "none",
+      line: { key: "session.note.fact.extrasWhole", values: { count: 5 } },
     });
+    // Over the mark for the whole Take too: a cross.
+    const over = note({ failOn: "extraNotes", extras: 8, slipped: [1, 5], findings: [finding("extras", [1, 1], { extras: 8 })] });
+    expect(over.facts.find((f) => f.kind === "extras")?.mark).toBe("cross");
   });
 
   it("Uneven: spread with nowhere to point, so no place is named", () => {
@@ -347,7 +380,8 @@ describe("takeNote: one fixture Take per finding kind", () => {
       ["extras", "check"],
       ["rightNotes", "check"],
     ]);
-    expect(n.facts[2].line).toEqual({ key: "session.note.fact.rightNotes", values: { value: 97, base: 58 } });
+    // The fixture's window is bars 1 to 4 of 10: the whole Take's share, 56 of 58 (e2fd third read, M1).
+    expect(n.facts[2].line).toEqual({ key: "session.note.fact.rightNotesWhole", values: { value: 97, base: 58 } });
   });
 });
 

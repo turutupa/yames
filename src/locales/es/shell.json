@@ -76,6 +76,7 @@
     "inputOff": "Entrada apagada",
     "listen": "Escuchar",
     "listenHint": "Actívalo para que el entrenador escuche cómo tocas aquí. Usa tu entrada de audio hasta que lo apagues o salgas de las herramientas.",
+    "listenHintSongs": "Actívalo para que el entrenador escuche cómo tocas aquí. Usa tu entrada de audio hasta que lo apagues o salgas de Canciones.",
     "countIn": "Cuenta de entrada",
     "backToStart": "Volver al principio",
     "setUpInput": "Configurar entrada"

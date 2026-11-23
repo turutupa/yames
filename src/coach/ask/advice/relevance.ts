@@ -22,6 +22,7 @@ import type { CoachAskOutcome, CoachAskRequest, CoachCapabilities } from "../../
 import type { BrainTier, ModelTier } from "../../../types";
 import { onWorkerModelChange } from "../../workerActivity";
 import { residentRole, type RoleCaps } from "../routerModel";
+import { RELEVANCE_TRIAGE_PREFIX, TRIAGE_CHECK_ID } from "./relevanceTriage";
 
 // ---------------------------------------------------------------------------
 // The owner's switch
@@ -193,13 +194,28 @@ export function relevanceHeading(entry: { title?: string; answer: string }): str
 }
 
 /**
- * One check: the static prefix, the entry, the player's words, the yes / no
- * grammar. Mode `choice` (greedy, 48 tokens at most) and no catalogue version:
- * a resident router answers `noModel`.
+ * The static prefix for an entry (leg adv15a): the triage entry's own
+ * (`relevanceTriage.ts`) for the triage entry, `RELEVANCE_PREFIX` for every
+ * other entry and for an entry given without its id.
+ *
+ * English only, like the check itself (`relevanceMay` refuses every other
+ * language). The triage prefix's thirteen examples carry the English heading:
+ * a language that gets the check needs its own triage prefix (or this function
+ * returning the main path for it) before its triage entry is checked (review
+ * adv15a finding 7; owed in progress/adv15a.md, "the languages").
+ */
+export function relevancePrefixFor(entry: { id?: string }): string {
+  return entry.id === TRIAGE_CHECK_ID ? RELEVANCE_TRIAGE_PREFIX : RELEVANCE_PREFIX;
+}
+
+/**
+ * One check: the static prefix (`relevancePrefixFor`), the entry, the player's
+ * words, the yes / no grammar. Mode `choice` (greedy, 48 tokens at most) and no
+ * catalogue version: a resident router answers `noModel`.
  */
 export function relevanceRequest(
   question: string,
-  entry: { title?: string; answer: string },
+  entry: { id?: string; title?: string; answer: string },
   generationId: number,
   deadlineMs: number = RELEVANCE_DEADLINE_MS,
   withAnswer: boolean = RELEVANCE_WITH_ANSWER,
@@ -207,7 +223,7 @@ export function relevanceRequest(
   return {
     generationId,
     mode: "choice",
-    prefix: RELEVANCE_PREFIX,
+    prefix: relevancePrefixFor(entry),
     context: relevanceContext(relevanceHeading(entry), entry.answer, withAnswer),
     question: question.replace(/\s+/g, " ").trim(),
     grammar: RELEVANCE_GRAMMAR,
@@ -273,7 +289,9 @@ export function tierMayCheck(tier: BrainTier): boolean {
  *
  * Leg adv10 (review adv9c finding 1: the record read a busy worker as a slow
  * one, for the whole run):
- * - only answered times feed the median; a timeout never does;
+ * - only answered times feed the median; a timeout never does; an answer
+ *   sent or landing while the worker was busy does not either (leg advw: its
+ *   time holds the queue), though it still breaks a run of timeouts;
  * - a timeout sent while the worker was busy with something the frontend
  *   started (`workerBusy`: a report, a summary, a tip or drill rephrase, a
  *   load or an unload, in flight or within 15 s) says nothing about speed: it
@@ -333,7 +351,10 @@ export function noteRelevanceOutcome(
 ): void {
   if (epoch !== recordEpoch) return;
   if (status === "answered" || status === "truncated") {
-    if (typeof totalMs === "number" && Number.isFinite(totalMs) && totalMs >= 0) {
+    // Leg advw: a time answered while the worker was busy includes the queue (Studio behind a Chat
+    // answered in 1.08 s at the median, advp): it says nothing about the model's speed and does not
+    // feed the median. It still breaks a run of timeouts: the model did answer.
+    if (!busy && typeof totalMs === "number" && Number.isFinite(totalMs) && totalMs >= 0) {
       checkTimes = [...checkTimes.slice(-(RELEVANCE_TIMES_KEPT - 1)), totalMs];
     }
     timeoutsInARow = 0;

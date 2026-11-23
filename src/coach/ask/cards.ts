@@ -32,9 +32,9 @@ import type { CoachContext } from "../context";
 import { takeLean } from "../rounds";
 import { biasThresholdMs, heldStretchUncrossed, noteForTake, type TakeNote, type TakeReview } from "../takeNote";
 import type { Line, ToolCall } from "../tools/types";
-import type { Exercise } from "../../paths/format";
+import { VARIATION_DIMENSIONS, type Exercise, type VariationDimension } from "../../paths/format";
 import { NOT_GRADED } from "../../paths/metrics";
-import { displayBar, displayValue, metricKey } from "../../session/coachWords";
+import { displayBar, displayValue, judgedBars, metricKey, numberWindow, shownValue, windowExtras } from "../../session/coachWords";
 import { CLEAN_TEMPO_MIN_BARS } from "../../session/grade";
 import type { PlanStep } from "../../session/planner";
 import { factsOf, isMarkedNotFair, leanOf, takesOf } from "../../session/progress";
@@ -663,9 +663,35 @@ function historyOf(ctx: CoachContext, outcome: TakeOutcome): { rows: PathTakeRow
   return { rows, otherNotes };
 }
 
-/** The "I left out N Takes played on another version of this Exercise" line, when there were any. */
-function otherNotesLine(count: number): Line[] {
-  return count > 0 ? [line("ask.card.history.otherNotes", { count })] : [];
+/**
+ * The "I left out N Takes played on another version of this Exercise" line, when there were any.
+ * Leg askrest (the relay's finding 23): when every one of them differs from this Take's notes in
+ * one and the same way (other strings, another key, another place on the neck...), the line says
+ * that way in a player's words; else, or when a Take's notes are not known, "another version".
+ */
+function otherNotesLine(ctx: CoachContext, outcome: TakeOutcome, others: readonly PathTakeRow[]): Line[] {
+  const count = others.length;
+  if (count === 0) return [];
+  const way = otherWay(ctx, outcome, others);
+  return [line(way ? `ask.card.history.otherBy.${way}` : "ask.card.history.otherNotes", { count })];
+}
+
+/** The one dimension in which all of `others` differ from this Take's variant; null for none, several or unknown. */
+function otherWay(ctx: CoachContext, outcome: TakeOutcome, others: readonly PathTakeRow[]): VariationDimension | null {
+  const base = ctx.exercise;
+  const variants = base?.variation?.variants;
+  if (!base || !variants?.length) return null;
+  const mine = variantIndexOf(base, seedOfTake(ctx, outcome));
+  if (mine === null) return null;
+  let found: VariationDimension | null = null;
+  for (const row of others) {
+    const at = variantIndexOf(base, row.variantSeed);
+    if (at === null) return null;
+    const differ = VARIATION_DIMENSIONS.filter((d) => (variants[at].params[d] ?? null) !== (variants[mine].params[d] ?? null));
+    if (differ.length !== 1 || (found !== null && found !== differ[0])) return null;
+    found = differ[0];
+  }
+  return found;
 }
 
 /** The card's answer when the Take has no Path to read its history from: it is not saved yet. */
@@ -759,8 +785,15 @@ function namedCheck(metric: string, exercise: Exercise): CheckKind | null {
   return kind;
 }
 
+/** The bars an extra-notes pass mark is counted over (`score/pass.rs`). */
+const EXTRAS_PER_BARS = 4;
+
 /** The number of bars a check holds over, from the Exercise's own pass marks. */
 function overBarsOf(exercise: Exercise, metric: string, index: number): number | null {
+  // Extra notes are counted per four bars whatever stretch the mark holds over
+  // (`score/pass.rs` EXTRAS_PER_BARS): "2 or fewer in 4 bars", as the result's
+  // chip says (e2e finding 2), never "in 8 bars".
+  if (metric === "extraNotes") return EXTRAS_PER_BARS;
   const at = exercise.passBars[index];
   if (at && at.metric === metric) return at.overBars;
   return exercise.passBars.find((b) => b.metric === metric)?.overBars ?? null;
@@ -816,17 +849,21 @@ export function whatChanged(ctx: CoachContext): FactCard | NoCard {
   }
   // Takes on another variant passed over on the way to `before` (all of them when there is none).
   const startedAt = before?.startedAt ?? Number.NEGATIVE_INFINITY;
-  const otherNotes = history.otherNotes.filter((r) => r.id !== outcome.takeId && measuredRow(r) && r.startedAt > startedAt).length;
+  const otherRows = history.otherNotes.filter((r) => r.id !== outcome.takeId && measuredRow(r) && r.startedAt > startedAt);
+  const otherNotes = otherRows.length;
   if (!before) {
     // "No measured Take before it" would be false beside Takes left out as not fair, or
     // played on other notes: say those were all there is.
+    // Takes on these notes left out as not fair come first (review askrest-2 M1): "the first measured
+    // Take on these notes" would be false beside them; "the only ones on these notes were marked not
+    // fair" is true with or without Takes on other notes.
     const first =
-      otherNotes > 0
-        ? line("ask.card.changed.noneAlike", { take })
-        : leftOut > 0
-          ? line("ask.card.changed.onlyUnfair", { take })
+      leftOut > 0
+        ? line("ask.card.changed.onlyUnfair", { take })
+        : otherNotes > 0
+          ? line("ask.card.changed.noneAlike", { take })
           : line("ask.card.changed.first", { take });
-    return { shape, lines: [first, ...leftOutLine(leftOut), ...otherNotesLine(otherNotes)], source: APP };
+    return { shape, lines: [first, ...leftOutLine(leftOut), ...otherNotesLine(ctx, outcome, otherRows)], source: APP };
   }
   const lines: Line[] = [
     before.bpm === outcome.bpm
@@ -841,10 +878,26 @@ export function whatChanged(ctx: CoachContext): FactCard | NoCard {
   const now = metric
     ? outcome.grade.checks.find((c) => c.metric === metric && c.min === f.headlineMin && c.max === f.headlineMax)
     : undefined;
-  const beforeValue = metric && typeof f.headlineValue === "number" ? displayValue({ metric, value: f.headlineValue }) : null;
-  const nowValue = now ? displayValue(now) : null;
+  // Extra notes: each Take's own count, the number its result printed (e2e
+  // finding 2); the stored headline there is the pass mark's rate per four bars.
+  const storedExtras = f.measures?.extras;
+  const beforeValue =
+    metric === "extraNotes"
+      ? typeof storedExtras === "number"
+        ? storedExtras
+        : null
+      : metric && typeof f.headlineValue === "number"
+        ? displayValue({ metric, value: f.headlineValue })
+        : null;
+  const nowValue = now ? shownValue(now, outcome.measures) : null;
   if (kind && beforeValue !== null && nowValue !== null) {
     lines.push(line(CHANGED_KEY[kind], { take, before: beforeValue, now: nowValue }));
+    // A rate is the scorer's window's: where that is a stretch of the Take,
+    // say which, for each (e2fd second review, item 2).
+    const beforeBars = numberWindow({ metric: metric! }, f.measures);
+    const nowBars = numberWindow({ metric: metric! }, outcome.measures);
+    if (beforeBars) lines.push(line("ask.card.changed.barsBefore", { from: beforeBars.from, to: beforeBars.to }));
+    if (nowBars) lines.push(line("ask.card.changed.barsNow", { take, from: nowBars.from, to: nowBars.to }));
   } else {
     lines.push(line("ask.card.changed.noPair", { take }));
   }
@@ -856,7 +909,7 @@ export function whatChanged(ctx: CoachContext): FactCard | NoCard {
       { take },
     ),
   );
-  lines.push(...leftOutLine(leftOut), ...otherNotesLine(otherNotes));
+  lines.push(...leftOutLine(leftOut), ...otherNotesLine(ctx, outcome, otherRows));
   return { shape, lines, source: measured(outcome) };
 }
 
@@ -908,7 +961,7 @@ export function improving(ctx: CoachContext): FactCard | NoCard {
   const measuredRows = history.rows.filter(measuredRow);
   const window = measuredRows.filter((r) => !markedNotFair(r));
   const leftOut = measuredRows.length - window.length;
-  const leftOutLines = [...leftOutLine(leftOut), ...otherNotesLine(history.otherNotes.filter(measuredRow).length)];
+  const leftOutLines = [...leftOutLine(leftOut), ...otherNotesLine(ctx, outcome, history.otherNotes.filter(measuredRow))];
   if (window.length < IMPROVING_MIN_TAKES) {
     return {
       shape,
@@ -1040,6 +1093,11 @@ export function passMarkDistance(ctx: CoachContext): FactCard | NoCard {
   // A check the cards have no words for: counted and said, never skipped, so
   // no "none measured" line argues with a Take that was measured (review c2b1b, item 5).
   let unnamed = 0;
+  // The checks are the scorer's window's. Where that is a stretch of the
+  // Take, the card says so first, and the extra notes are that stretch's
+  // count, named with it: "6 in Take 2, within the pass mark" was the
+  // whole Take's six beside bars 3 to 6's verdict (e2fd second review, item 2).
+  const bars = judgedBars(outcome.measures);
   outcome.grade.checks.forEach((c, i) => {
     if (checkKind(c.metric) === null) {
       unnamed += 1;
@@ -1047,24 +1105,29 @@ export function passMarkDistance(ctx: CoachContext): FactCard | NoCard {
     }
     const kind = namedCheck(c.metric, exercise);
     if (!kind) return;
-    const value = displayValue(c);
+    // On extra notes the Take's count, the number its result printed (e2e finding 2).
+    const value = bars && kind === "extras" ? windowExtras(c, outcome.measures) : shownValue(c, outcome.measures);
     const mark = displayBar(c);
     if (c.met === null || value === null || mark === null) {
       notMeasured += 1;
       return;
     }
     const over = overBarsOf(exercise, c.metric, i) ?? 0;
-    if (c.met) met.push(line(MET_KEY[kind], { take, value, bar: mark, over }));
+    if (bars && kind === "extras") {
+      const values = { take, value, bar: mark, over, from: bars.from, to: bars.to };
+      (c.met ? met : short).push(line(c.met ? "ask.card.distance.barsExtras.met" : "ask.card.distance.barsExtras.short", values));
+    } else if (c.met) met.push(line(MET_KEY[kind], { take, value, bar: mark, over }));
     else {
-      const gap = kind === "extras" ? value - mark : mark - value;
+      const gap = mark - value;
       // Short of it by less than the rounding shows (84.6% against 85%): "just under",
-      // never "85%, < 1 points short of 85%" (review c2b1b, item 6). Extra notes are whole.
+      // never "85%, < 1 points short of 85%" (review c2b1b, item 6). Extra notes:
+      // the Take's count against a mark per four bars, so no "N more" (not a measured difference).
       if (kind !== "extras" && gap < 1) short.push(line(UNDER_KEY[kind], { take, bar: mark }));
-      else if (kind === "extras") short.push(line(SHORT_KEY[kind], { take, value, bar: mark, over, gap }));
+      else if (kind === "extras") short.push(line(SHORT_KEY[kind], { take, value, bar: mark, over }));
       else short.push(line(SHORT_KEY[kind], { take, value, bar: mark, over, count: gap }));
     }
   });
-  const lines: Line[] = [...short, ...met];
+  const lines: Line[] = [...(bars && short.length + met.length > 0 ? [line("ask.card.distance.bars", { take, from: bars.from, to: bars.to })] : []), ...short, ...met];
   if (notMeasured > 0) lines.push(line("ask.card.distance.unmeasured", { take, count: notMeasured }));
   if (unnamed > 0) lines.push(line("ask.card.distance.unnamed", { take, count: unnamed }));
   const passAt = exercise.tempo.passAtBpm;

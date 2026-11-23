@@ -169,7 +169,27 @@ describe("Transport", () => {
     expect(screen.getByTestId("transport-listen").textContent).toContain("Input off");
   });
 
-  it("shows the plain input readout where there is no tools' coach (Songs)", () => {
+  it("gives Songs the same Listen switch, with the hint that says it ends on leaving Songs (finding 21)", () => {
+    const onToggle = vi.fn();
+    const { rerender } = render(
+      <Transport {...base} view="songs" listen={{ on: false, onToggle, hint: "songs" }} />,
+    );
+    const listen = screen.getByTestId("transport-listen");
+    expect(listen.getAttribute("role")).toBe("switch");
+    expect(listen.getAttribute("aria-checked")).toBe("false");
+    expect(listen.textContent).toContain("Listen");
+    expect(listen.getAttribute("title")).toContain("leave Songs");
+    fireEvent.click(listen);
+    expect(onToggle).toHaveBeenCalledTimes(1);
+    rerender(<Transport {...base} view="songs" listening hasSignal listen={{ on: true, onToggle, hint: "songs" }} />);
+    expect(screen.getByTestId("transport-listen").getAttribute("aria-checked")).toBe("true");
+    expect(screen.getByTestId("transport-listen").textContent).toContain("Listening");
+    // The tools keep their own words.
+    rerender(<Transport {...base} view="beat" listen={{ on: false, onToggle }} />);
+    expect(screen.getByTestId("transport-listen").getAttribute("title")).toContain("leave the tools");
+  });
+
+  it("shows the plain input readout where no switch is given", () => {
     const { container, rerender } = render(<Transport {...base} view="songs" />);
     expect(screen.queryByRole("switch", { name: /Listen/ })).toBeNull();
     expect(container.querySelector(".transport-input")?.textContent).toContain("Input off");

@@ -9,6 +9,7 @@ import { heardRecap, heardSince } from "../../jam/heard";
 import type { HeardKeyName } from "../../jam/heard";
 import { useEffect, useRef, useState } from "react";
 import { useFitOneLine, useFitScale } from "./hooks/useFitOneLine";
+import { useInputQuiet } from "./hooks/useInputQuiet";
 import { setCoachSessionBusy } from "../../hooks/coachLoadGate";
 import { useTranslation } from "react-i18next";
 import {
@@ -18,7 +19,11 @@ import {
   displayValue,
   metricKey,
   notCaughtHint,
+  numberWindow,
   reasonLine,
+  shownValue,
+  shownWindow,
+  windowExtras,
 } from "../../session/coachWords";
 import type { BarCheck } from "../../session/grade";
 import { EDGE_MINUTES, planSession } from "../../session/planner";
@@ -77,7 +82,6 @@ import { ContextLine, StepTag, rise, stepTitle } from "./TodayView";
 import { roleKey } from "./todayPlan";
 import { cleanBeforeOutcome, factsOf, lastRaisedOutcome, outcomeCountsTowardCleanTempo } from "../../session/progress";
 import type { PathTakeRow } from "../../ipc";
-import { totalsFrom } from "./ProgressView";
 import type { MainView } from "../main-window/MainHeader";
 import { LeaveSessionDialog } from "./LeaveSessionDialog";
 import { LiveLevelBars } from "../../components/LiveLevelBars";
@@ -268,6 +272,10 @@ function InputChip({
 }) {
   const { t } = useTranslation();
   const { run, inputStart, actions } = session;
+  // "No signal" only once the input has been quiet for its own window since
+  // it last heard anything, a heard Take included (finding 18): display only.
+  const heardTakes = run.outcomes.filter((o) => !o.ungraded && o.measures.heard > 0).length;
+  const quiet = useInputQuiet(hasSignal, heardTakes, run.phase === "playing" || run.phase === "listening" || run.phase === "looping");
   // The tour's look (card #50) asked for no input: no chip saying one is off.
   if (session.preview) return null;
   // Not graded by choice: a quiet "Not graded · Grade me", nothing about the
@@ -297,7 +305,7 @@ function InputChip({
       </button>
     );
   }
-  const state = listening ? (hasSignal ? "on" : "quiet") : inputStart.status === "starting" ? "starting" : "off";
+  const state = listening ? (quiet ? "quiet" : "on") : inputStart.status === "starting" ? "starting" : "off";
   const word =
     state === "on"
       ? t("transport.listening")
@@ -919,6 +927,37 @@ function barText(check: Pick<BarCheck, "metric" | "min" | "max">, t: ReturnType<
   return check.metric === "extraNotes" ? t("session.result.barChipCount", { bar }) : t("session.result.barChip", { bar });
 }
 
+/** The word after a result's number: "1 extra note", "2 extra notes" (a count has plural forms). */
+function metricWord(t: ReturnType<typeof useTranslation>["t"], metric: string, value: number | null): string {
+  return metric === "extras" && value !== null
+    ? t("session.metric.extrasCount", { count: value })
+    : t(`session.metric.${metric}`);
+}
+
+/**
+ * The words over the result's number: "Passed · Needs 95%" or "What held it
+ * back", and the bars the number was measured on when that is not the whole
+ * Take (e2e finding 19): a rate is the scorer's window's, while the fact line
+ * under it counts the whole Take, so the window is named and the screen never
+ * gives one Take two numbers. Extra notes print the Take's own count: no
+ * window. Exported for its test.
+ */
+export function decidedKick(outcome: Pick<TakeOutcome, "grade" | "measures">, t: ReturnType<typeof useTranslation>["t"]): string {
+  const check = decidingCheck(outcome.grade, outcome.measures);
+  if (!check) return "";
+  const judged = shownWindow(outcome.grade, outcome.measures);
+  const inWindow = judged ? windowExtras(check, outcome.measures) : null;
+  // A miss on extra notes: the big number is the Take's count, the verdict the
+  // window's, so the words say how many of them fell in those bars.
+  const over = !judged
+    ? null
+    : inWindow !== null
+      ? t("session.result.judgedExtras", { ...judged, count: inWindow })
+      : t("session.result.judgedBars", judged);
+  const parts = check.met === true ? [t("session.result.decidedPass"), barText(check, t), over] : [t("session.result.decidedMiss"), over];
+  return parts.filter(Boolean).join(" · ");
+}
+
 /**
  * The number the verdict turned on (UX audit SES-3), the same kind of number
  * whichever way the Take went: on a miss what held it back, on a pass the
@@ -927,18 +966,21 @@ function barText(check: Pick<BarCheck, "metric" | "min" | "max">, t: ReturnType<
  */
 function DecidingNumber({ outcome }: { outcome: TakeOutcome }) {
   const { t } = useTranslation();
-  const check = decidingCheck(outcome.grade);
+  const check = decidingCheck(outcome.grade, outcome.measures);
   // The pair on the screen's width in every theme's face (see useFitScale).
   const movedRef = useRef<HTMLDivElement>(null);
   const pairRef = useRef<HTMLSpanElement>(null);
-  useFitScale(movedRef, pairRef, `${outcome.previousValue}|${check?.metric}|${check?.value}`);
+  // Keyed on the number shown, which on extra notes is the Take's count, not the check's rate.
+  useFitScale(movedRef, pairRef, `${outcome.previousValue}|${check?.metric}|${check ? shownValue(check, outcome.measures) : null}`);
   if (!check) return null;
-  const value = displayValue(check);
+  // Extra notes: the Take's count, the one the note and the fact line give (e2e finding 2).
+  const value = shownValue(check, outcome.measures);
   const metric = metricKey(check.metric);
   const percent = check.metric !== "extraNotes";
   // The last Take's number is kept for the grade's own headline; it only
-  // means something beside the same metric.
-  const sameAsStored = outcome.grade.headline?.metric === check.metric;
+  // means something beside the same metric. Not on extra notes: what is kept
+  // there is the pass mark's rate per four bars, not a count of the Take's.
+  const sameAsStored = outcome.grade.headline?.metric === check.metric && percent;
   const before =
     outcome.previousValue === null || !sameAsStored
       ? null
@@ -950,10 +992,8 @@ function DecidingNumber({ outcome }: { outcome: TakeOutcome }) {
     <div className="session-decided" data-testid="session-moved" data-metric={check.metric} data-met={met ? "" : undefined}>
       {/* A pass says so, with the bar it met ("Passed · Bar 85%"); "closest
           to the bar" over a pass read as a near miss (acceptance pass 2). */}
-      <div className="session-kick session-decided-why">
-        {met
-          ? [t("session.result.decidedPass"), bar].filter(Boolean).join(" · ")
-          : t("session.result.decidedMiss")}
+      <div className="session-kick session-decided-why" data-testid="session-decided-why">
+        {decidedKick(outcome, t)}
       </div>
       <div className="session-moved" ref={movedRef}>
         {/* The two numbers never part: "78 →" alone on a line above the
@@ -970,7 +1010,7 @@ function DecidingNumber({ outcome }: { outcome: TakeOutcome }) {
             {percent ? "%" : ""}
           </span>
         </span>
-        <span className="session-moved-metric session-fade" style={rise(3)}>{t(`session.metric.${metric}`)}</span>
+        <span className="session-moved-metric session-fade" style={rise(3)}>{metricWord(t, metric, value)}</span>
         {bar !== null && !met && (
           <span className="session-tag session-barchip" data-met={met ? "" : undefined} data-testid="session-barchip">
             <span aria-hidden="true">{met ? "✓" : "✗"}</span> {bar}
@@ -1024,7 +1064,7 @@ export const FAIR_BAND = 3;
  * Exported for its test.
  */
 export function borderline(outcome: TakeOutcome): boolean {
-  const check = decidingCheck(outcome.grade);
+  const check = decidingCheck(outcome.grade, outcome.measures);
   if (!check) return false;
   const value = displayValue(check);
   const bar = displayBar(check);
@@ -1791,22 +1831,16 @@ function RecapItem({ step, session }: { step: PlanStep; session: SessionRun }) {
         {reached !== null && (
           <div className="session-recap-number">
             {before !== null && before !== reached && <span>{before} → </span>}
-            <b>{reached}</b>
+            {/* A clean tempo reached is a pass mark met: the pass colour. */}
+            <b data-met="">{reached}</b>
             <small>{t("session.edge.recap")}</small>
           </div>
         )}
       </div>
     );
   }
-  const graded = outcomes.filter((o) => o.grade.headline && o.grade.verdict !== "notCaught");
-  const head = graded[graded.length - 1]?.grade.headline ?? null;
-  const metric = head ? metricKey(head.metric) : null;
-  const value = head ? displayValue(head) : null;
-  const percent = head?.metric !== "extraNotes";
-  const before =
-    graded[0]?.previousValue != null && head
-      ? displayValue({ metric: head.metric, value: graded[0].previousValue })
-      : null;
+  const { metric, value, percent, met, before, bars } = recapNumber(outcomes);
+  const gradedEarlierHere = gradedBeforeInSession(session.run.outcomes, first);
   return (
     <div className="session-recap-item session-glass session-rise">
       <div className="session-recap-text">
@@ -1819,17 +1853,90 @@ function RecapItem({ step, session }: { step: PlanStep; session: SessionRun }) {
         </div>
       </div>
       {value !== null && metric && (
-        <div className="session-recap-number">
+        <div className="session-recap-number" data-testid="session-recap-number">
+          {/* Named: the recap's "before" is the number from before this Session,
+              the result's "last time" the Take before it, and the two side by
+              side read as one pair rounded twice (e2e finding 20). */}
+          {before !== null && before !== value && !gradedEarlierHere && (
+            <small className="session-recap-before" data-testid="session-recap-before">
+              {t("session.recap.beforeSession")}
+            </small>
+          )}
           {before !== null && before !== value && <span>{before} → </span>}
-          <b>
+          <b data-met={met ? "" : undefined}>
             {value}
             {percent ? "%" : ""}
           </b>
-          <small>{t(`session.metric.${metric}`)}</small>
+          <small>{metricWord(t, metric, value)}</small>
+          {/* The result named the stretch this rate is from; so does the recap (e2fd second review, item 2). */}
+          {bars && (
+            <small className="session-recap-bars" data-testid="session-recap-bars">
+              {t("session.result.judgedBars", { from: bars.from, to: bars.to })}
+            </small>
+          )}
         </div>
       )}
     </div>
   );
+}
+
+/**
+ * Whether a step played EARLIER in this Session graded the same Exercise: the
+ * recap's arrow then starts from a Take of this Session, and "Before this
+ * Session" would be false (e2fd review, item 7). Only Takes before the step's
+ * first, and only a pass or a miss: a later step ("Find my edge from here"),
+ * a Take not caught, too short or ungraded does not make it so (e2fd second
+ * review, item 4). Exported for its test.
+ */
+export function gradedBeforeInSession(outcomes: readonly TakeOutcome[], first: TakeOutcome): boolean {
+  const at = outcomes.indexOf(first);
+  const earlier = at < 0 ? [] : outcomes.slice(0, at);
+  return earlier.some(
+    (o) =>
+      o.exerciseId === first.exerciseId &&
+      o.stepId !== first.stepId &&
+      !o.ungraded &&
+      (o.grade.verdict === "passed" || o.grade.verdict === "belowBar"),
+  );
+}
+
+/**
+ * The recap's number for one Exercise: the last graded Take's headline, the
+ * same number its result printed (e2e findings 2 and 6). Exported for its test.
+ */
+export function recapNumber(outcomes: readonly TakeOutcome[]): {
+  metric: ReturnType<typeof metricKey> | null;
+  value: number | null;
+  percent: boolean;
+  met: boolean;
+  before: number | null;
+  /** The bars the number was measured on, when not the whole Take (as the result named them). */
+  bars: { from: number; to: number } | null;
+} {
+  const graded = outcomes.filter((o) => o.grade.headline && o.grade.verdict !== "notCaught");
+  const lastGraded = graded[graded.length - 1];
+  // The check the result led with (`DecidingNumber`), not the grade's first
+  // met one: on a pass the two can differ, and the recap printed another
+  // number than the result had.
+  const head = lastGraded ? decidingCheck(lastGraded.grade, lastGraded.measures) : null;
+  const percent = head?.metric !== "extraNotes";
+  // The stored value is the grade's headline: only beside the same metric.
+  const comparable = !!head && percent && graded[0]?.grade.headline?.metric === head.metric;
+  return {
+    metric: head ? metricKey(head.metric) : null,
+    value: head ? shownValue(head, lastGraded?.measures) : null,
+    percent,
+    // Coloured as met only when it met its pass mark: "100 → 79%" in the
+    // pass colour under an 85% mark read as a pass (e2e finding 6).
+    met: head?.met === true,
+    // Not on extra notes: what a stored Take keeps there is the pass mark's
+    // rate per four bars, not a count of the Take's.
+    before:
+      graded[0]?.previousValue != null && head && comparable
+        ? displayValue({ metric: head.metric, value: graded[0].previousValue })
+        : null,
+    bars: head ? numberWindow(head, lastGraded?.measures) : null,
+  };
 }
 
 /** A learning screen's name, as the rail calls it. */
@@ -1839,7 +1946,7 @@ function placeName(view: MainView, t: ReturnType<typeof useTranslation>["t"]): s
 
 /**
  * The recap (UX audit SES-10): what the Session did, in numbers that mean
- * something (minutes, Takes, the streak), what changed, what comes next, and
+ * something (minutes, Takes), what changed, what comes next, and
  * three ways on. No empty neck, and no button the width of the window.
  */
 function RecapScreen({ session }: { session: SessionRun }) {
@@ -1853,7 +1960,6 @@ function RecapScreen({ session }: { session: SessionRun }) {
   const notGraded = run.timedSteps.length > 0;
   // Played, not watched: the Watch demo's time is left out (acceptance 5, P2-11).
   const minutes = Math.max(1, Math.round(session.playedMs / 60_000));
-  const streak = totalsFrom(session.progress.takes, session.paths).streak;
   // The best news first: a clean tempo that rose, then a pass, then the time put in.
   // "Rose" against the "before" read now (nf1c L2).
   const raised = lastRaisedOutcome(session.progress, run.outcomes);
@@ -1914,12 +2020,7 @@ function RecapScreen({ session }: { session: SessionRun }) {
             <dt>{t("session.recap.statTakesLabel")}</dt>
             <dd>{takes}</dd>
           </div>
-          {streak > 0 && (
-            <div data-testid="session-recap-streak">
-              <dt>{t("session.recap.statStreakLabel")}</dt>
-              <dd>{t("session.recap.statStreak", { count: streak })}</dd>
-            </div>
-          )}
+          {/* Never a count of days in a row (e2e finding 7, DESIGN): what was played, only. */}
         </dl>
         {/* The coach's one line: what moved, and when it comes back (DESIGN 4.1). */}
         <RecapLine session={session} />

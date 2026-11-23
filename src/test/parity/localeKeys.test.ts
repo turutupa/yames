@@ -166,6 +166,18 @@ const DELIBERATELY_REMOVED: readonly string[] = [
   "help.ui.empty.searchLoading",
   "help.ui.empty.searchModel",
   "help.ui.reply.searchLocal",
+  // The app's own words carry one label in Ask (e2e finding 16, leg e2fb):
+  // a refusal and "That one is yours" said "The app" while a help answer said
+  // "Worked out by the app". Both read `coachBlocks.source.app` now.
+  "coachTools.source.app",
+  // No streak anywhere (e2e finding 7, owner 2026-11-22, as DESIGN says): the
+  // recap's "Streak 1 day" went, and Progress's "Day streak" card is "Takes"
+  // (`session.progress.statTakes`). A count a missed day resets is not a fact
+  // of the playing.
+  "session.recap.statStreakLabel",
+  "session.recap.statStreak",
+  "session.recap.statStreak_other",
+  "session.progress.statStreak",
 ];
 
 function englishKeys(): string[] {

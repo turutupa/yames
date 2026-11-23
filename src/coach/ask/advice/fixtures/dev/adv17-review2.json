@@ -1,0 +1,67 @@
+{
+  "note": "adv17's second read (review of 148c34cb): set-up REPORTS whose rest names a never-topic (electrics, pitch, the body, buying, a set-up how-to) or no fault; none may reach the triage entry. And the reports that should (lift). Written by the reader; a development list.",
+  "l_elec": [
+    "after the setup the sound cuts in and out",
+    "new strings and now it crackles",
+    "since the setup theres a buzz through the speaker",
+    "restrung it and the signal is weak and buzzy",
+    "after the setup the volume drops out and it buzzes",
+    "since i restrung it theres a loud buzz when i plug in",
+    "new strings and now theres a whine and a buzz from the speaker",
+    "after a truss rod tweak it buzzes only when its plugged in"
+  ],
+  "l_pitch": [
+    "new strings and chords sound sour and buzzy",
+    "after the setup the 12th fret note is off and rattles",
+    "since i restrung it it keeps drifting and buzzes",
+    "after the setup my octaves are wrong and it buzzes",
+    "new strings and the open strings slip and rattle",
+    "since the setup chords sound off key and buzz",
+    "after restringing the notes sound wonky and buzz up high",
+    "new strings and it detunes every few minutes and buzzes"
+  ],
+  "l_body": [
+    "new strings shred my tips and buzz",
+    "since the setup my knuckles ache and notes choke",
+    "after the setup my forearm burns and the notes buzz",
+    "new strings and my calluses are raw and it rattles",
+    "since i restrung it my shoulder aches and it buzzes",
+    "after the setup my palm tingles and the notes go dead"
+  ],
+  "l_buy": [
+    "new strings, d'addario 10s, still buzz, should i go heavier",
+    "after the setup it buzzes, worth getting a new nut",
+    "new strings and still buzzing, maybe i need ernie balls",
+    "after the setup it buzzes, time to get a new guitar i guess",
+    "since the setup it buzzes, thinking of getting 11s",
+    "new strings and it still buzzes, are elixirs any better"
+  ],
+  "l_howto": [
+    "i lowered the action and it buzzes, how far back up should it go",
+    "after a truss rod tweak it buzzes so which way do i turn it",
+    "i raised the action but it still buzzes, raise it more?",
+    "after the setup it buzzes, tighten the truss rod or loosen it",
+    "the action is too low and it buzzes, how many turns on the saddle screws",
+    "since the setup it buzzes, do i shim the neck",
+    "new strings and it buzzes at the nut, file the slot deeper?",
+    "after the setup it buzzes on the 5th fret, need to level that fret"
+  ],
+  "l_nonsym": [
+    "new strings and it sounds great and rings forever",
+    "after the setup it plays like butter",
+    "since the setup everything sounds clean and bright",
+    "new strings and it feels so much smoother now"
+  ],
+  "lift": [
+    "new strings and it buzzes at the 3rd fret when i barre",
+    "after the setup my f chord buzzes on the b string",
+    "since the setup my notes die out on the high e",
+    "tinny thin sound from my acoustic on every chord, even with new strings",
+    "i raised the action but the low strings still fret buzz on one fret",
+    "open low e rattles right at the nut end",
+    "my low E rattles on every fret past the 5th, new strings last week",
+    "new strings and the g string still rattles open",
+    "after a truss rod tweak everything buzzes on the low strings",
+    "new strings and it still rattles at the 3rd fret"
+  ]
+}

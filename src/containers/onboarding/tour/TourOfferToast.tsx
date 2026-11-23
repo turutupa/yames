@@ -5,7 +5,10 @@
  * toast that can be ignored is the whole intervention. Either button records
  * `tour.seenVersion`, so it is genuinely one-time.
  */
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { useHeaderSlot } from "../../main-window/headerSlot";
+import { IS_MOBILE } from "../../../platform";
 
 export type TourOfferToastProps = {
   onAccept: () => void;
@@ -24,11 +27,18 @@ export function TourOfferToast({
   animate = true,
 }: TourOfferToastProps) {
   const { t } = useTranslation();
-  return (
+  // In the bar's own room on a desktop (finding 18: laid over the bar, it
+  // covered Vol and Voice). The bar gives the slot only the width its controls
+  // leave, so the toast cannot sit on one of them; `tour.css` says what it
+  // does when that room is small. The phone keeps its place under the bar.
+  const slot = useHeaderSlot("bar");
+  const inBar = !!slot && !IS_MOBILE;
+  const toast = (
     <div
       className={`tour-offer${animate ? "" : " no-motion"}`}
       role="status"
       data-testid="tour-offer"
+      data-place={inBar ? "bar" : undefined}
     >
       <span className="tour-offer-text">{t("onboarding.tour.offer")}</span>
       <button type="button" className="tour-offer-accept" onClick={onAccept}>
@@ -55,4 +65,5 @@ export function TourOfferToast({
       </button>
     </div>
   );
+  return inBar ? createPortal(toast, slot) : toast;
 }

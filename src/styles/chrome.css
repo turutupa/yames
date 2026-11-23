@@ -1364,6 +1364,15 @@
   text-transform: none;
 }
 
+/* "Only when I ask", not "Only When I Ask" (finding 17): the Practice
+   Coach section's choices are written in sentence case in every locale
+   ("Only when I ask", "Silent", "Standard"), so capitalising each word
+   only ever adds capitals the string does not have. The section exists
+   in two shapes (desktop and phone), both with this id. */
+#settings-coach .toggle-btn {
+  text-transform: none;
+}
+
 /* Hotkeys: the action takes the room; a key column only needs a keycap. */
 .main-content[data-view="settings"] .hotkey-table-header,
 .main-content[data-view="settings"] .hotkey-row {

@@ -22,7 +22,8 @@
       "subtitleTouch": "Tap a card to hear the click or try the theme. The theme dresses Today, the Paths and the neck.",
       "soundHeading": "Click sound",
       "themeHeading": "Theme",
-      "moreThemes": "More themes in Settings"
+      "moreThemes": "More themes in Settings",
+      "current": "In use now: {{name}}. Press a card to change it."
     },
     "handsFree": {
       "title": "Hands stay on the instrument",
@@ -68,7 +69,7 @@
     "coach": {
       "title": "Practice coach",
       "what1": "The coach reads your Takes and your Paths: it gives you Today's line, a note after a Take, and answers when you ask.",
-      "question": "Should a model also put the coach's notes in its own words?",
+      "question": "Should a model also put some of the coach's notes in its own words?",
       "withoutModel": "Off still gives you the line, the note, the tools and answers from your Takes and Paths.",
       "modelBuys": "With a model, the tools' note when a Listen run stops and the summary when Listen goes off may be in the model's own words, and in English so may the tips while you play. A Session's notes and Ask's answers stay the app's own, and everything measured comes from the app either way.",
       "privacy": "Everything runs on this machine. Your audio never leaves it, and release builds never record it.",
@@ -83,7 +84,7 @@
       },
       "studio": {
         "title": "Studio model",
-        "desc": "Qwen3 8B · ~5 GB download · ~8 GB RAM. Richer feedback and practice plans."
+        "desc": "Qwen3 8B · ~5 GB download · ~8 GB RAM. Larger and slower than Standard, for the same notes."
       },
       "studioNeedsRam": "Studio needs at least 16 GB of RAM — this machine has {{gb}} GB.",
       "standardNeedsRam": "The Standard model needs at least 8 GB of RAM — this machine has {{gb}} GB.",
@@ -174,7 +175,7 @@
         "yes": "Yes, grade my playing",
         "yesDesc": "Yames listens through a mic or direct input and checks your timing and notes. Next, set it up.",
         "no": "No, just the click and the visuals",
-        "noDesc": "Nothing listens and no microphone is asked for. Your minutes and streak still count.",
+        "noDesc": "Nothing listens and no microphone is asked for. Your minutes and Takes still count.",
         "noNote": "Sessions will play without grading. You can turn it on from any Session or in Settings."
       }
     },
@@ -210,6 +211,7 @@
       "coachTiming": "Off: answers from your Takes and Paths",
       "inputNone": "Not set up",
       "instrumentNone": "Not chosen yet",
+      "asNow": "{{name}}, as it is now",
       "alwaysOnTop": "Always on top",
       "start": "Go to Today",
       "tour": "Show me around",
@@ -325,7 +327,7 @@
         "progress": {
           "title": "Clean tempo",
           "body": "Progress counts clean tempo: the fastest you met the pass mark, not just the fastest you played. That is the number to grow.",
-          "bodyOff": "Progress keeps your minutes, your streak and the tempos you played. With grading on it adds your clean tempo.",
+          "bodyOff": "Progress keeps your minutes, your Takes and the tempos you played. With grading on it adds your clean tempo.",
           "bodyAsk": "Progress counts clean tempo: the fastest you met the pass mark, not just the fastest you played. That is the number to grow."
         }
       }

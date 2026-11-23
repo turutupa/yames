@@ -63,6 +63,7 @@
     "label": "Model trenera",
     "button": "Model trenera: {{choice}}, {{state}}",
     "entry": "{{tier}} · {{model}} · {{size}}",
+    "name": "{{tier}} · {{model}}",
     "offHint": "Żaden model językowy nie jest wczytany. Trener nadal działa według własnych reguł.",
     "memory": "Zajmuje co najmniej {{used}} z {{total}} pamięci tego komputera",
     "memoryUnknown": "Zajmuje co najmniej {{used}} pamięci",

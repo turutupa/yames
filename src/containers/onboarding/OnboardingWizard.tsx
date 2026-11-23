@@ -335,7 +335,12 @@ export function OnboardingWizard({
     const card = cardRef.current;
     if (!card) return;
     const chosen = [...card.querySelectorAll<HTMLElement>(SELECTED)].find((el) => el.matches(FOCUSABLE));
-    const first = chosen ?? card.querySelector<HTMLElement>(FOCUSABLE);
+    // Finding 8: with nothing chosen, the option marked as current (what is in
+    // effect, W2) before the first control, so a keyboard or screen-reader
+    // player lands on what is in use. After a pointer press the rule below
+    // still focuses the card itself.
+    const current = chosen ? null : card.querySelector<HTMLElement>(".current[aria-pressed]");
+    const first = chosen ?? current ?? card.querySelector<HTMLElement>(FOCUSABLE);
     // wiz1: with nothing chosen and an option card first (W1 on a first run),
     // a ring on that card after a mouse click reads as "this one is selected".
     // Then the card itself takes focus (tabIndex -1, no ring), and Tab still

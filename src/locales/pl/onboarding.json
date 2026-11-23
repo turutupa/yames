@@ -22,7 +22,8 @@
       "subtitleTouch": "Dotknij karty, aby usłyszeć klik albo wypróbować motyw. Motyw ubiera Dzisiaj, Ścieżki i gryf.",
       "soundHeading": "Dźwięk kliknięcia",
       "themeHeading": "Motyw",
-      "moreThemes": "Więcej motywów w Ustawieniach"
+      "moreThemes": "Więcej motywów w Ustawieniach",
+      "current": "Teraz używane: {{name}}. Wybierz inną kartę, aby to zmienić."
     },
     "handsFree": {
       "title": "Ręce zostają na instrumencie",
@@ -68,7 +69,7 @@
     "coach": {
       "title": "Trener ćwiczeń",
       "what1": "Trener czyta twoje podejścia i ścieżki: daje ci wiersz na Dzisiaj, notatkę po podejściu i odpowiada, gdy zapytasz.",
-      "question": "Czy model ma też ujmować notatki trenera własnymi słowami?",
+      "question": "Czy model ma też ujmować niektóre notatki trenera własnymi słowami?",
       "withoutModel": "Po wyłączeniu nadal dostajesz wiersz, notatkę, narzędzia i odpowiedzi z twoich podejść i ścieżek.",
       "modelBuys": "Z modelem notatka narzędzi po zatrzymaniu przebiegu ze Słuchaj i podsumowanie po wyłączeniu Słuchaj mogą być ujęte słowami modelu, a po angielsku także wskazówki w trakcie gry. Notatki sesji i odpowiedzi Zapytaj zostają własne aplikacji, a wszystko, co zmierzone, tak czy inaczej pochodzi z aplikacji.",
       "privacy": "Wszystko działa na tym komputerze. Dźwięk nigdy go nie opuszcza, a wydania nie nagrywają go.",
@@ -83,7 +84,7 @@
       },
       "studio": {
         "title": "Model Studio",
-        "desc": "Qwen3 8B · ~5 GB pobierania · ~8 GB RAM. Bogatsze uwagi i plany ćwiczeń."
+        "desc": "Qwen3 8B · ~5 GB pobierania · ~8 GB RAM. Większy i wolniejszy niż Standard, dla tych samych notatek."
       },
       "studioNeedsRam": "Studio wymaga co najmniej 16 GB RAM — ten komputer ma {{gb}} GB.",
       "standardNeedsRam": "Model Standard wymaga co najmniej 8 GB RAM — ten komputer ma {{gb}} GB.",
@@ -174,7 +175,7 @@
         "yes": "Tak, oceniaj moją grę",
         "yesDesc": "Yames słucha przez mikrofon lub wejście bezpośrednie i sprawdza timing i dźwięki. Teraz to ustawisz.",
         "no": "Nie, tylko klik i obraz",
-        "noDesc": "Nic nie słucha i nikt nie prosi o mikrofon. Minuty i seria liczą się tak samo.",
+        "noDesc": "Nic nie słucha i nikt nie prosi o mikrofon. Minuty i podejścia liczą się tak samo.",
         "noNote": "Sesje będą grane bez oceny. Możesz ją włączyć w każdej sesji albo w Ustawieniach."
       }
     },
@@ -210,6 +211,7 @@
       "coachTiming": "Wyłączone: odpowiedzi z podejść i ścieżek",
       "inputNone": "Nie skonfigurowano",
       "instrumentNone": "Jeszcze nie wybrano",
+      "asNow": "{{name}}, obecne ustawienie",
       "alwaysOnTop": "Zawsze na wierzchu",
       "start": "Przejdź do Dzisiaj",
       "tour": "Oprowadź mnie",
@@ -325,7 +327,7 @@
         "progress": {
           "title": "Czyste tempo",
           "body": "Postępy liczą czyste tempo: najszybsze, przy którym przeskoczyłeś poprzeczkę, a nie tylko najszybsze, jakie zagrałeś. To tę liczbę warto podnosić.",
-          "bodyOff": "Postępy pokazują twoje minuty, serię i zagrane tempa. Z włączoną oceną dochodzi czyste tempo.",
+          "bodyOff": "Postępy pokazują twoje minuty, podejścia i zagrane tempa. Z włączoną oceną dochodzi czyste tempo.",
           "bodyAsk": "Postępy liczą czyste tempo: najszybsze, przy którym przeskoczyłeś poprzeczkę, a nie tylko najszybsze, jakie zagrałeś. To tę liczbę warto podnosić."
         }
       }

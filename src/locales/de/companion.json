@@ -4,8 +4,8 @@
     "hide": "Ausblenden",
     "notNow": "Nicht jetzt",
     "undo": "Rückgängig",
-    "hidden": "Für sieben Tage ausgeblendet. Einstellungen → Coach → Vorschläge schaltet diese aus.",
-    "hiddenUntilAsked": "Ausgeblendet, bis du danach fragst: Wenn du unter Einstellungen → Coach → Vorschläge auf An drückst, kommen sie zurück.",
+    "hidden": "Für sieben Tage ausgeblendet. Einstellungen → Übungscoach → Vorschläge schaltet diese aus.",
+    "hiddenUntilAsked": "Ausgeblendet, bis du danach fragst: Wenn du unter Einstellungen → Übungscoach → Vorschläge auf An drückst, kommen sie zurück.",
     "cardsNotRead": "Die ausgeblendeten Karten des Coachs konnten gerade nicht gelesen werden, deshalb bleiben sie ausgeblendet.",
     "weekly": {
       "label": "Deine Woche, vom Coach",

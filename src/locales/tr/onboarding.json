@@ -22,7 +22,8 @@
       "subtitleTouch": "Tıkı duymak ya da temayı denemek için bir karta dokun. Tema Bugün'ü, Yolları ve sapı giydirir.",
       "soundHeading": "Klik sesi",
       "themeHeading": "Tema",
-      "moreThemes": "Ayarlar'da daha fazla tema"
+      "moreThemes": "Ayarlar'da daha fazla tema",
+      "current": "Şu an kullanımda: {{name}}. Değiştirmek için başka bir kart seç."
     },
     "handsFree": {
       "title": "Eller çalgının üzerinde kalır",
@@ -68,7 +69,7 @@
     "coach": {
       "title": "Çalışma koçu",
       "what1": "Koç denemelerini ve yollarını okur: sana Bugün'ün satırını, her denemeden sonra bir not verir ve sorduğunda yanıt verir.",
-      "question": "Bir model koçun notlarını kendi sözleriyle de yazsın mı?",
+      "question": "Bir model koçun notlarının bir kısmını kendi sözleriyle de yazsın mı?",
       "withoutModel": "Kapalıyken de satırı, notu, araçları ve denemelerine ve yollarına dayanan yanıtları alırsın.",
       "modelBuys": "Bir modelle, araçların Dinle çalışması durduğunda verdiği not ve Dinle kapatıldığında verdiği özet modelin kendi sözleriyle yazılabilir; İngilizcede çalarken verilen ipuçları da öyle. Bir oturumun notları ve Sor'un yanıtları uygulamanın kendi kurallarından gelir ve ölçülen her şey her iki durumda da uygulamadan gelir.",
       "privacy": "Her şey bu bilgisayarda çalışır. Sesin dışarı çıkmaz, yayın sürümleri kayıt yapmaz.",
@@ -83,7 +84,7 @@
       },
       "studio": {
         "title": "Studio modeli",
-        "desc": "Qwen3 8B · ~5 GB indirme · ~8 GB RAM. Daha zengin geri bildirim ve çalışma planları."
+        "desc": "Qwen3 8B · ~5 GB indirme · ~8 GB RAM. Standart'tan daha büyük ve yavaş, notlar aynı."
       },
       "studioNeedsRam": "Studio en az 16 GB RAM ister — bu bilgisayarda {{gb}} GB var.",
       "standardNeedsRam": "Standart model en az 8 GB RAM ister — bu bilgisayarda {{gb}} GB var.",
@@ -174,7 +175,7 @@
         "yes": "Evet, çalışımı değerlendir",
         "yesDesc": "Yames bir mikrofon ya da doğrudan girişten dinler, zamanlamanı ve notalarını kontrol eder. Sırada kurulumu var.",
         "no": "Hayır, sadece klik ve görüntü",
-        "noDesc": "Hiçbir şey dinlemez, mikrofon istenmez. Dakikaların ve serin yine sayılır.",
+        "noDesc": "Hiçbir şey dinlemez, mikrofon istenmez. Dakikaların ve denemelerin yine sayılır.",
         "noNote": "Oturumlar değerlendirmesiz çalınacak. Herhangi bir oturumdan ya da Ayarlar'dan açabilirsin."
       }
     },
@@ -210,6 +211,7 @@
       "coachTiming": "Kapalı: denemelerinden ve yollarından yanıtlar",
       "inputNone": "Ayarlanmadı",
       "instrumentNone": "Henüz seçilmedi",
+      "asNow": "{{name}}, şu anki haliyle",
       "alwaysOnTop": "Her zaman üstte",
       "start": "Bugün'e git",
       "tour": "Etrafı gezdir",
@@ -325,7 +327,7 @@
         "progress": {
           "title": "Temiz tempo",
           "body": "İlerleme temiz tempoyu sayar: sadece çaldığın en hızlı tempoyu değil, çıtayı geçtiğin en hızlı tempoyu. Büyütmen gereken sayı bu.",
-          "bodyOff": "İlerleme dakikalarını, serini ve çaldığın tempoları tutar. Değerlendirme açıkken temiz tempon da eklenir.",
+          "bodyOff": "İlerleme dakikalarını, denemelerini ve çaldığın tempoları tutar. Değerlendirme açıkken temiz tempon da eklenir.",
           "bodyAsk": "İlerleme temiz tempoyu sayar: sadece çaldığın en hızlı tempoyu değil, çıtayı geçtiğin en hızlı tempoyu. Büyütmen gereken sayı bu."
         }
       }

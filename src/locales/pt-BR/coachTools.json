@@ -50,6 +50,9 @@
       "openSettings": "Abrir Ajustes · {{section}}?",
       "returnTo": "Voltar para {{screen}}?",
       "startToday": "Começar os {{minutes}} minutos de hoje: {{parts}} partes, primeiro {{title}}",
+      "startToday_one": "Começar os {{minutes}} minutos de hoje: {{parts}} parte, primeiro {{title}}",
+      "startToday_many": "Começar os {{minutes}} minutos de hoje: {{parts}} partes, primeiro {{title}}",
+      "startToday_other": "Começar os {{minutes}} minutos de hoje: {{parts}} partes, primeiro {{title}}",
       "startTodayAt": "Começar a sessão de hoje na parte {{part}}: {{title}}",
       "playExercise": "Tocar {{title}} ({{path}} · Etapa {{step}}) a {{bpm}} BPM",
       "playExerciseNotAt": "Tocar {{title}} ({{path}} · Etapa {{step}}). Começa a {{bpm}} BPM, não a {{asked}}: Mais rápido sobe um degrau de cada vez.",
@@ -64,7 +67,13 @@
       "swapPart": "Parte {{part}}: {{from}} → {{to}}",
       "restorePart": "Devolver a parte {{part}} para {{title}}",
       "setMinutes": "Hoje: {{from}} → {{to}} minutos, {{parts}} partes",
+      "setMinutes_one": "Hoje: {{from}} → {{to}} minutos, {{parts}} parte",
+      "setMinutes_many": "Hoje: {{from}} → {{to}} minutos, {{parts}} partes",
+      "setMinutes_other": "Hoje: {{from}} → {{to}} minutos, {{parts}} partes",
       "setFocus": "Hoje de {{to}} em vez de {{from}}, {{parts}} partes",
+      "setFocus_one": "Hoje de {{to}} em vez de {{from}}, {{parts}} parte",
+      "setFocus_many": "Hoje de {{to}} em vez de {{from}}, {{parts}} partes",
+      "setFocus_other": "Hoje de {{to}} em vez de {{from}}, {{parts}} partes",
       "followPath": "Seguir {{path}}",
       "followPathLevel": "Seguir {{path}} a partir de {{level}}",
       "loadJam": "Carregar {{jam}}",
@@ -267,8 +276,7 @@
       "showProgress": "Mostre em Progresso"
     },
     "source": {
-      "did": "Feito pelo app",
-      "app": "O app"
+      "did": "Feito pelo app"
     },
     "ui": {
       "notNow": "Agora não",

@@ -37,8 +37,9 @@
       "gettingReady": "O modelo ainda está se preparando. Pergunte de novo em instantes."
     },
     "model": {
-      "plain": "Não tenho uma resposta pronta para isso nas suas tomadas ou trilhas.",
+      "plain": "Nada nas suas tomadas, nas suas trilhas ou na ajuda do app responde a isso.",
       "working": "Procurando mais…",
+      "waitBusy": "Um momento: estou terminando outra coisa primeiro.",
       "stop": "Parar",
       "reading": "Como entendi sua pergunta. Nada acontece até você pressionar.",
       "pain": "Pare, descanse e procure alguém que possa examinar isso."
@@ -155,7 +156,9 @@
       "notNow": {
         "noTake": "Ainda não há nenhuma tomada deste exercício para responder.",
         "notSaved": "A tomada {{take}} ainda não foi salva, então não consigo ler as tomadas anteriores a ela.",
-        "ungraded": "Você está tocando sem avaliação, então eu não medi nada para responder a isso."
+        "ungraded": "Você está tocando sem avaliação, então eu não medi nada para responder a isso.",
+        "improvingLater": "Eu respondo isso a partir de {{need}} tomadas medidas de um exercício, nas mesmas notas. Pergunte em uma sessão, depois de uma tomada desse exercício.",
+        "changedLater": "Eu comparo uma tomada com a tomada medida anterior do mesmo exercício, nas mesmas notas, então são necessárias duas. Pergunte em uma sessão, depois da segunda."
       },
       "history": {
         "leftOut": "Deixei de fora {{count}} tomada que você marcou como não justa.",
@@ -163,13 +166,30 @@
         "leftOut_other": "Deixei de fora {{count}} tomadas que você marcou como não justas.",
         "otherNotes": "Deixei de fora {{count}} tomada tocada em outra variante deste exercício.",
         "otherNotes_many": "Deixei de fora {{count}} tomadas tocadas em outras variantes deste exercício.",
-        "otherNotes_other": "Deixei de fora {{count}} tomadas tocadas em outras variantes deste exercício."
+        "otherNotes_other": "Deixei de fora {{count}} tomadas tocadas em outras variantes deste exercício.",
+        "otherBy": {
+          "stringSet": "Deixei de fora {{count}} tomada tocada em outras cordas.",
+          "stringSet_many": "Deixei de fora {{count}} tomadas tocadas em outras cordas.",
+          "stringSet_other": "Deixei de fora {{count}} tomadas tocadas em outras cordas.",
+          "key": "Deixei de fora {{count}} tomada tocada em outro tom.",
+          "key_many": "Deixei de fora {{count}} tomadas tocadas em outros tons.",
+          "key_other": "Deixei de fora {{count}} tomadas tocadas em outros tons.",
+          "position": "Deixei de fora {{count}} tomada tocada em outro lugar do braço.",
+          "position_many": "Deixei de fora {{count}} tomadas tocadas em outros lugares do braço.",
+          "position_other": "Deixei de fora {{count}} tomadas tocadas em outros lugares do braço.",
+          "shapeOrder": "Deixei de fora {{count}} tomada tocada com as formas em outra ordem.",
+          "shapeOrder_many": "Deixei de fora {{count}} tomadas tocadas com as formas em outras ordens.",
+          "shapeOrder_other": "Deixei de fora {{count}} tomadas tocadas com as formas em outras ordens.",
+          "progression": "Deixei de fora {{count}} tomada tocada sobre outros acordes.",
+          "progression_many": "Deixei de fora {{count}} tomadas tocadas sobre outros acordes.",
+          "progression_other": "Deixei de fora {{count}} tomadas tocadas sobre outros acordes."
+        }
       },
       "changed": {
-        "first": "Não tenho nenhuma tomada medida deste exercício antes da tomada {{take}}, então não há com o que compará-la.",
-        "onlyUnfair": "As únicas tomadas medidas deste exercício antes da tomada {{take}} são tomadas que você marcou como não justas, então não a comparo com elas.",
+        "first": "A tomada {{take}} é a primeira tomada medida deste exercício, então ainda não há com o que compará-la: são necessárias duas tomadas medidas dele nas mesmas notas.",
+        "onlyUnfair": "As únicas tomadas medidas deste exercício nestas notas antes da tomada {{take}} são tomadas que você marcou como não justas, então não a comparo com elas.",
         "thisUnfair": "Você marcou a avaliação da tomada {{take}} como não justa, então não a comparo com outras tomadas.",
-        "noneAlike": "Não tenho nenhuma tomada medida desta variante do exercício antes da tomada {{take}} com a qual eu possa compará-la.",
+        "noneAlike": "A tomada {{take}} é a primeira tomada medida deste exercício nestas notas, então ainda não há com o que compará-la: são necessárias duas tomadas medidas dele nas mesmas notas.",
         "sameTempo": "A tomada {{take}} e a última tomada medida antes dela estavam as duas a {{bpm}} BPM.",
         "tempo": "A última tomada medida antes da tomada {{take}} estava a {{before}} BPM; a tomada {{take}} estava a {{bpm}} BPM.",
         "metric": {
@@ -180,6 +200,8 @@
           "notes": "Notas certas: {{before}}% nessa tomada, {{now}}% na tomada {{take}}.",
           "hold": "Regularidade mantida até o fim: {{before}}% nessa tomada, {{now}}% na tomada {{take}}."
         },
+        "barsBefore": "O número dessa tomada foi medido nos compassos {{from}} a {{to}} dela.",
+        "barsNow": "O número da tomada {{take}} foi medido nos compassos {{from}} a {{to}} dela.",
         "noPair": "Essa tomada e a tomada {{take}} não compartilham nenhum número medido que eu possa colocar lado a lado.",
         "verdict": {
           "bothPassed": "As duas atingiram a meta.",
@@ -189,9 +211,9 @@
         }
       },
       "improving": {
-        "tooFew": "Posso comparar {{count}} tomada medida deste exercício, e são necessárias {{need}}.",
-        "tooFew_many": "Posso comparar {{count}} tomadas medidas deste exercício, e são necessárias {{need}}.",
-        "tooFew_other": "Posso comparar {{count}} tomadas medidas deste exercício, e são necessárias {{need}}.",
+        "tooFew": "Eu respondo isso a partir de {{need}} tomadas medidas deste exercício nas mesmas notas, e até agora há {{count}}. Pergunte de novo quando houver {{need}}.",
+        "tooFew_many": "Eu respondo isso a partir de {{need}} tomadas medidas deste exercício nas mesmas notas, e até agora há {{count}}. Pergunte de novo quando houver {{need}}.",
+        "tooFew_other": "Eu respondo isso a partir de {{need}} tomadas medidas deste exercício nas mesmas notas, e até agora há {{count}}. Pergunte de novo quando houver {{need}}.",
         "window": "Na sua última tomada medida deste exercício ({{count}}), o andamento foi de {{to}} BPM.",
         "window_many": "Nas suas últimas {{count}} tomadas medidas deste exercício, o andamento foi de {{from}} BPM na mais antiga a {{to}} BPM na mais recente.",
         "window_other": "Nas suas últimas {{count}} tomadas medidas deste exercício, o andamento foi de {{from}} BPM na mais antiga a {{to}} BPM na mais recente.",
@@ -246,6 +268,11 @@
         }
       },
       "distance": {
+        "bars": "A tomada {{take}} foi julgada nos compassos {{from}} a {{to}} dela, e os números aqui são desses compassos.",
+        "barsExtras": {
+          "met": "Notas a mais: {{value}} nos compassos {{from}} a {{to}} da tomada {{take}}, dentro da meta de {{bar}} ou menos em {{over}} compassos.",
+          "short": "Notas a mais: {{value}} nos compassos {{from}} a {{to}} da tomada {{take}}, mais do que a meta permite ({{bar}} ou menos em {{over}} compassos)."
+        },
         "short": {
           "even": "Regular: {{value}}% na tomada {{take}}, a {{count}} ponto da meta de {{bar}}%.",
           "even_many": "Regular: {{value}}% na tomada {{take}}, a {{count}} pontos da meta de {{bar}}%.",
@@ -253,7 +280,7 @@
           "heard": "Notas ouvidas: {{value}}% na tomada {{take}}, a {{count}} ponto da meta de {{bar}}%.",
           "heard_many": "Notas ouvidas: {{value}}% na tomada {{take}}, a {{count}} pontos da meta de {{bar}}%.",
           "heard_other": "Notas ouvidas: {{value}}% na tomada {{take}}, a {{count}} pontos da meta de {{bar}}%.",
-          "extras": "Notas a mais: {{value}} na tomada {{take}}, {{gap}} a mais do que a meta permite ({{bar}} ou menos em {{over}} compassos).",
+          "extras": "Notas a mais: {{value}} na tomada {{take}}, mais do que a meta permite ({{bar}} ou menos em {{over}} compassos).",
           "accents": "Acentos mais fortes que as outras notas, em média: {{value}}% na tomada {{take}}, a {{count}} ponto da meta de {{bar}}%.",
           "accents_many": "Acentos mais fortes que as outras notas, em média: {{value}}% na tomada {{take}}, a {{count}} pontos da meta de {{bar}}%.",
           "accents_other": "Acentos mais fortes que as outras notas, em média: {{value}}% na tomada {{take}}, a {{count}} pontos da meta de {{bar}}%.",

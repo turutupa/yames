@@ -2057,7 +2057,8 @@
   color: var(--l-quiet);
   font-size: 0.66em;
 }
-.session-recap-number b {
+/* The pass colour only on a number that met its pass mark (e2e finding 6). */
+.session-recap-number b[data-met] {
   color: var(--l-tone-text);
 }
 .session-recap-number small {
@@ -2065,6 +2066,20 @@
   color: var(--l-quiet);
   font-size: 0.4em;
   font-weight: 500;
+}
+/* The bars the number was measured on (e2fd second review, item 2): a line of its own under the pair. */
+.session-recap-number small.session-recap-bars {
+  display: block;
+  margin: 4px 0 0;
+  font-size: 11px;
+}
+/* What the number before the arrow is (e2e finding 20): a line of its own above the pair. */
+.session-recap-number small.session-recap-before {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 /* ── Paths, a Path, a Step ─────────────────────────────────────────────── */
@@ -6034,11 +6049,16 @@ button.session-input-chip:hover {
  * A narrow list (a phone, a narrow window): the button is its icon alone, a
  * 44 px square, so the title keeps the width it needs. Its name is still its
  * label for a screen reader, and its tooltip for a pointer.
+ *
+ * Asked of the list's own width, and under 440 px: Today's column is 560 px
+ * at most, so the old 560 took the word away wherever Ask was docked beside
+ * it (1280 px) while an 800 px window kept it (finding 18). A 560 px list has
+ * room for the word and a title of 150 px; a phone's 360 does not.
  */
 .session-today-plan .session-plan-list:has(.session-plan-row[data-swap]) {
   container: today-plan / inline-size;
 }
-@container today-plan (max-width: 560px) {
+@container today-plan (max-width: 440px) {
   .session-plan-swapcell {
     padding-right: 6px;
   }

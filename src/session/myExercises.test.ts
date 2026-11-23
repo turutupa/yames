@@ -394,14 +394,13 @@ describe("custom Takes stay out of the Paths", () => {
     expect(after.daysAway).toBeLessThanOrEqual(1);
   });
 
-  it("minutes, Sessions and the streak count them: it is practice", () => {
-    const without = totalsFrom(packOnly.takes, [ALT, SWEEP], NOW);
-    const withThem = totalsFrom(withMine.takes, [ALT, SWEEP], NOW);
+  it("minutes, Sessions and Takes count them: it is practice", () => {
+    const without = totalsFrom(packOnly.takes, [ALT, SWEEP]);
+    const withThem = totalsFrom(withMine.takes, [ALT, SWEEP]);
     expect(withThem.sessions).toBe(without.sessions + 1);
     expect(withThem.seconds).toBeGreaterThan(without.seconds);
-    // Yesterday's custom Session joins the day before's Path Session: a streak of two.
-    expect(without.streak).toBe(0);
-    expect(withThem.streak).toBe(2);
+    expect(withThem.takes).toBe(withMine.takes.length);
+    expect(withThem.takes).toBeGreaterThan(without.takes);
   });
 
   it("the tendencies' reader can leave them out with one test", () => {

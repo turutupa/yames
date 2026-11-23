@@ -37,8 +37,9 @@
       "gettingReady": "Model wciąż się przygotowuje. Zapytaj ponownie za chwilę."
     },
     "model": {
-      "plain": "Nie mam na to gotowej odpowiedzi z twoich podejść ani ścieżek.",
+      "plain": "Nic w twoich podejściach, ścieżkach ani pomocy aplikacji na to nie odpowiada.",
       "working": "Szukam więcej…",
+      "waitBusy": "Chwila: najpierw kończę coś innego.",
       "stop": "Zatrzymaj",
       "reading": "Tak rozumiem twoje pytanie. Nic się nie stanie, dopóki nie naciśniesz.",
       "pain": "Przestań grać, odpocznij i pokaż to komuś, kto się na tym zna."
@@ -157,7 +158,9 @@
       "notNow": {
         "noTake": "Nie ma jeszcze podejścia do tego ćwiczenia, z którego mógłbym odpowiedzieć.",
         "notSaved": "Podejście {{take}} nie jest jeszcze zapisane, więc nie mogę odczytać podejść sprzed niego.",
-        "ungraded": "Grasz bez oceny, więc nic nie zmierzyłem, z czego mógłbym na to odpowiedzieć."
+        "ungraded": "Grasz bez oceny, więc nic nie zmierzyłem, z czego mógłbym na to odpowiedzieć.",
+        "improvingLater": "Odpowiadam na to z {{need}} zmierzonych podejść do jednego ćwiczenia na tych samych nutach. Zapytaj mnie w sesji, po podejściu do tego ćwiczenia.",
+        "changedLater": "Porównuję podejście ze zmierzonym podejściem sprzed niego do tego samego ćwiczenia na tych samych nutach, więc potrzeba dwóch. Zapytaj mnie w sesji, po drugim."
       },
       "history": {
         "leftOut": "Pominąłem {{count}} podejście, które oznaczono jako niesprawiedliwe.",
@@ -167,13 +170,35 @@
         "otherNotes": "Pominąłem {{count}} podejście zagrane w innym wariancie tego ćwiczenia.",
         "otherNotes_few": "Pominąłem {{count}} podejścia zagrane w innych wariantach tego ćwiczenia.",
         "otherNotes_many": "Pominąłem {{count}} podejść zagranych w innych wariantach tego ćwiczenia.",
-        "otherNotes_other": "Pominąłem {{count}} podejścia zagranego w innych wariantach tego ćwiczenia."
+        "otherNotes_other": "Pominąłem {{count}} podejścia zagranego w innych wariantach tego ćwiczenia.",
+        "otherBy": {
+          "stringSet": "Pominąłem {{count}} podejście zagrane na innych strunach.",
+          "stringSet_few": "Pominąłem {{count}} podejścia zagrane na innych strunach.",
+          "stringSet_many": "Pominąłem {{count}} podejść zagranych na innych strunach.",
+          "stringSet_other": "Pominąłem {{count}} podejścia zagranego na innych strunach.",
+          "key": "Pominąłem {{count}} podejście zagrane w innej tonacji.",
+          "key_few": "Pominąłem {{count}} podejścia zagrane w innych tonacjach.",
+          "key_many": "Pominąłem {{count}} podejść zagranych w innych tonacjach.",
+          "key_other": "Pominąłem {{count}} podejścia zagranego w innej tonacji.",
+          "position": "Pominąłem {{count}} podejście zagrane w innym miejscu na gryfie.",
+          "position_few": "Pominąłem {{count}} podejścia zagrane w innych miejscach na gryfie.",
+          "position_many": "Pominąłem {{count}} podejść zagranych w innych miejscach na gryfie.",
+          "position_other": "Pominąłem {{count}} podejścia zagranego w innym miejscu na gryfie.",
+          "shapeOrder": "Pominąłem {{count}} podejście zagrane z kształtami w innej kolejności.",
+          "shapeOrder_few": "Pominąłem {{count}} podejścia zagrane z kształtami w innych kolejnościach.",
+          "shapeOrder_many": "Pominąłem {{count}} podejść zagranych z kształtami w innych kolejnościach.",
+          "shapeOrder_other": "Pominąłem {{count}} podejścia zagranego z kształtami w innej kolejności.",
+          "progression": "Pominąłem {{count}} podejście zagrane na innych akordach.",
+          "progression_few": "Pominąłem {{count}} podejścia zagrane na innych akordach.",
+          "progression_many": "Pominąłem {{count}} podejść zagranych na innych akordach.",
+          "progression_other": "Pominąłem {{count}} podejścia zagranego na innych akordach."
+        }
       },
       "changed": {
-        "first": "Nie mam zmierzonego podejścia do tego ćwiczenia sprzed podejścia {{take}}, więc nie ma z czym go porównać.",
-        "onlyUnfair": "Jedyne zmierzone podejścia do tego ćwiczenia sprzed podejścia {{take}} to te, które oznaczono jako niesprawiedliwe, więc nie porównuję go z nimi.",
+        "first": "Podejście {{take}} to pierwsze zmierzone podejście do tego ćwiczenia, więc nie ma jeszcze z czym go porównać: potrzeba do tego dwóch zmierzonych podejść do niego na tych samych nutach.",
+        "onlyUnfair": "Jedyne zmierzone podejścia do tego ćwiczenia na tych nutach sprzed podejścia {{take}} to te, które oznaczono jako niesprawiedliwe, więc nie porównuję go z nimi.",
         "thisUnfair": "Ocena podejścia {{take}} została oznaczona jako niesprawiedliwa, więc nie porównuję go z innymi podejściami.",
-        "noneAlike": "Nie mam zmierzonego podejścia do tego wariantu ćwiczenia sprzed podejścia {{take}}, z którym mógłbym je porównać.",
+        "noneAlike": "Podejście {{take}} to pierwsze zmierzone podejście do tego ćwiczenia na tych nutach, więc nie ma jeszcze z czym go porównać: potrzeba do tego dwóch zmierzonych podejść do niego na tych samych nutach.",
         "sameTempo": "Podejście {{take}} i ostatnie zmierzone podejście przed nim były oba przy {{bpm}} BPM.",
         "tempo": "Ostatnie zmierzone podejście przed podejściem {{take}} było przy {{before}} BPM; podejście {{take}} było przy {{bpm}} BPM.",
         "metric": {
@@ -184,6 +209,8 @@
           "notes": "Właściwe nuty: {{before}}% w tamtym podejściu, {{now}}% w podejściu {{take}}.",
           "hold": "Równość utrzymana do końca: {{before}}% w tamtym podejściu, {{now}}% w podejściu {{take}}."
         },
+        "barsBefore": "Liczba z tamtego podejścia została zmierzona w jego taktach od {{from}} do {{to}}.",
+        "barsNow": "Liczba z podejścia {{take}} została zmierzona w jego taktach od {{from}} do {{to}}.",
         "noPair": "To podejście i podejście {{take}} nie mają wspólnej zmierzonej liczby, którą mogę zestawić.",
         "verdict": {
           "bothPassed": "Oba osiągnęły poprzeczkę.",
@@ -193,10 +220,10 @@
         }
       },
       "improving": {
-        "tooFew": "Mogę porównać {{count}} zmierzone podejście do tego ćwiczenia, a potrzeba {{need}}.",
-        "tooFew_few": "Mogę porównać {{count}} zmierzone podejścia do tego ćwiczenia, a potrzeba {{need}}.",
-        "tooFew_many": "Mogę porównać {{count}} zmierzonych podejść do tego ćwiczenia, a potrzeba {{need}}.",
-        "tooFew_other": "Mogę porównać {{count}} zmierzonego podejścia do tego ćwiczenia, a potrzeba {{need}}.",
+        "tooFew": "Odpowiadam na to z {{need}} zmierzonych podejść do tego ćwiczenia na tych samych nutach, a na razie jest {{count}}. Zapytaj mnie ponownie, gdy będzie ich {{need}}.",
+        "tooFew_few": "Odpowiadam na to z {{need}} zmierzonych podejść do tego ćwiczenia na tych samych nutach, a na razie są {{count}}. Zapytaj mnie ponownie, gdy będzie ich {{need}}.",
+        "tooFew_many": "Odpowiadam na to z {{need}} zmierzonych podejść do tego ćwiczenia na tych samych nutach, a na razie jest {{count}}. Zapytaj mnie ponownie, gdy będzie ich {{need}}.",
+        "tooFew_other": "Odpowiadam na to z {{need}} zmierzonych podejść do tego ćwiczenia na tych samych nutach, a na razie jest {{count}}. Zapytaj mnie ponownie, gdy będzie ich {{need}}.",
         "window": "W twoim ostatnim zmierzonym podejściu ({{count}}) do tego ćwiczenia tempo wynosiło {{to}} BPM.",
         "window_few": "W twoich ostatnich {{count}} zmierzonych podejściach do tego ćwiczenia tempo zmieniło się z {{from}} BPM w najstarszym na {{to}} BPM w najnowszym.",
         "window_many": "W twoich ostatnich {{count}} zmierzonych podejściach do tego ćwiczenia tempo zmieniło się z {{from}} BPM w najstarszym na {{to}} BPM w najnowszym.",
@@ -257,6 +284,11 @@
         }
       },
       "distance": {
+        "bars": "Podejście {{take}} oceniono w jego taktach od {{from}} do {{to}}, a liczby tutaj pochodzą z tych taktów.",
+        "barsExtras": {
+          "met": "Dodatkowe nuty: {{value}} w taktach od {{from}} do {{to}} podejścia {{take}}, w granicach poprzeczki: {{bar}} lub mniej w {{over}} taktach.",
+          "short": "Dodatkowe nuty: {{value}} w taktach od {{from}} do {{to}} podejścia {{take}}, więcej, niż dopuszcza poprzeczka ({{bar}} lub mniej w {{over}} taktach)."
+        },
         "short": {
           "even": "Równo: {{value}}% w podejściu {{take}}, {{count}} punkt poniżej poprzeczki {{bar}}%.",
           "even_few": "Równo: {{value}}% w podejściu {{take}}, {{count}} punkty poniżej poprzeczki {{bar}}%.",
@@ -266,7 +298,7 @@
           "heard_few": "Usłyszane nuty: {{value}}% w podejściu {{take}}, {{count}} punkty poniżej poprzeczki {{bar}}%.",
           "heard_many": "Usłyszane nuty: {{value}}% w podejściu {{take}}, {{count}} punktów poniżej poprzeczki {{bar}}%.",
           "heard_other": "Usłyszane nuty: {{value}}% w podejściu {{take}}, {{count}} punktu poniżej poprzeczki {{bar}}%.",
-          "extras": "Dodatkowe nuty: {{value}} w podejściu {{take}}, o {{gap}} więcej, niż dopuszcza poprzeczka ({{bar}} lub mniej w {{over}} taktach).",
+          "extras": "Dodatkowe nuty: {{value}} w podejściu {{take}}, więcej, niż dopuszcza poprzeczka ({{bar}} lub mniej w {{over}} taktach).",
           "accents": "Akcenty średnio głośniej niż pozostałe nuty: {{value}}% w podejściu {{take}}, {{count}} punkt poniżej poprzeczki {{bar}}%.",
           "accents_few": "Akcenty średnio głośniej niż pozostałe nuty: {{value}}% w podejściu {{take}}, {{count}} punkty poniżej poprzeczki {{bar}}%.",
           "accents_many": "Akcenty średnio głośniej niż pozostałe nuty: {{value}}% w podejściu {{take}}, {{count}} punktów poniżej poprzeczki {{bar}}%.",

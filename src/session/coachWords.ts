@@ -79,10 +79,136 @@ export function displayValue(check: Pick<BarCheck, "metric" | "value">): number 
   return check.metric === "extraNotes" ? Math.round(check.value) : Math.round(check.value * 100);
 }
 
+/**
+ * The number a result screen prints for a check (e2e finding 2). On every
+ * metric but one this is `displayValue`. Extra notes are judged per four bars
+ * of the scorer's window (`score/pass.rs`), a rate, while the coach's note and
+ * the fact line count the Take's own extra notes: the big number printed the
+ * rate ("0 extra notes") beside "1 extra note" under it. Every place that
+ * prints a count of extra notes reads the Take's count, `measures.extras`, and
+ * the pass mark beside it says it is per four bars.
+ */
+export function shownValue(
+  check: Pick<BarCheck, "metric" | "value">,
+  measures: Pick<TakeMeasures, "extras"> | null | undefined,
+): number | null {
+  if (check.metric === "extraNotes" && measures) return measures.extras;
+  return displayValue(check);
+}
+
 /** The bar itself, on the same scale. */
 export function displayBar(check: Pick<BarCheck, "metric" | "min" | "max">): number | null {
   if (check.metric === "extraNotes") return check.max ?? null;
   return check.min === undefined ? null : Math.round(check.min * 100);
+}
+
+/**
+ * The bars, from 1, the scorer's checks were measured over, when that is not
+ * the whole Take (e2e finding 19). `score/pass.rs` judges every window of
+ * `windowBars` and reports the checks of one: on a pass the first window of
+ * the stretch that held, on a miss the one that met the most marks. A rate the
+ * result prints from a check ("100% of the notes heard") is that window's,
+ * while the fact line counts the whole Take ("30 of 36 notes heard"): without
+ * the window named, the screen gave one Take two numbers. Null when the window
+ * is the whole Take, or with no scorer's result (the checks were then read
+ * over the whole Take, `grade.ts`).
+ */
+export function judgedBars(
+  measures: Pick<TakeMeasures, "pass"> | null | undefined,
+): { from: number; to: number } | null {
+  const pass = measures?.pass;
+  if (!pass || pass.windowFromBar === undefined || pass.windowBars < 1) return null;
+  if (pass.windowFromBar === 0 && pass.windowBars >= pass.finishedBars) return null;
+  const from = pass.windowFromBar + 1;
+  return { from, to: from + pass.windowBars - 1 };
+}
+
+/**
+ * The window the result's big number was measured on, when the result names
+ * one: the number is a rate from the scorer's checks (extra notes print the
+ * Take's own count, `shownValue`) and the window is not the whole Take. The
+ * words over the number name it, and the fact line then says it counts the
+ * whole Take.
+ */
+export function shownWindow(
+  grade: TakeGrade,
+  measures: Pick<TakeMeasures, "pass" | "extras" | "barsPlayed"> | null | undefined,
+): { from: number; to: number } | null {
+  const check = decidingCheck(grade, measures);
+  if (!check) return null;
+  // Extra notes print the Take's own count. Only a miss on them is the
+  // window's verdict, and that window is named with its own count
+  // (`windowExtras`) beside the Take's (e2fd review, item 1).
+  if (check.metric === "extraNotes" && check.met !== false) return null;
+  return checkBars(check.metric, measures);
+}
+
+/**
+ * The bars one check's figure was measured on, when they are not the whole
+ * Take. Every check reads the scorer's window, except `evennessHold`, which
+ * `score/pass.rs` reads over the LAST `overBars` bars of that window (e2fd
+ * third read, M2): "70% even" held to the end of bars 13 to 16, not 1 to 16.
+ */
+export function checkBars(
+  metric: string,
+  measures: Pick<TakeMeasures, "pass"> | null | undefined,
+): { from: number; to: number } | null {
+  const pass = measures?.pass;
+  if (metric !== "evennessHold" || !pass || pass.windowFromBar === undefined || pass.windowBars < 1) return judgedBars(measures);
+  const over = pass.checks?.find((c) => c.metric === "evennessHold")?.overBars;
+  if (!over || over < 1) return judgedBars(measures);
+  const to = pass.windowFromBar + pass.windowBars;
+  const from = to - Math.min(over, pass.windowBars) + 1;
+  if (from === 1 && to >= pass.finishedBars) return null;
+  return { from, to };
+}
+
+/** How many extra notes fell in the scorer's window: its rate per four bars, back to a count. */
+export function windowExtras(check: Pick<BarCheck, "metric" | "value">, measures: Pick<TakeMeasures, "pass"> | null | undefined): number | null {
+  const bars = measures?.pass?.windowBars;
+  if (check.metric !== "extraNotes" || check.value === null || !bars) return null;
+  return Math.round((check.value * bars) / EXTRAS_PER_BARS);
+}
+
+/**
+ * The bars a check's printed number is about, when they are not the whole
+ * Take: every rate the scorer reports is its window's; extra notes print the
+ * Take's own count (`shownValue`), so they name none. For a line that quotes
+ * the number away from the result screen (the ready line, the recap, Ask).
+ */
+export function numberWindow(
+  check: Pick<BarCheck, "metric">,
+  measures: Pick<TakeMeasures, "pass"> | Partial<Pick<TakeMeasures, "pass">> | null | undefined,
+): { from: number; to: number } | null {
+  if (check.metric === "extraNotes") return null;
+  return checkBars(check.metric, measures as Pick<TakeMeasures, "pass"> | null | undefined);
+}
+
+/** `score/pass.rs` EXTRAS_PER_BARS: the extra-notes mark is per four bars. */
+const EXTRAS_PER_BARS = 4;
+
+/**
+ * The whole Take's own figure for a pass mark, on the mark's scale, or null
+ * when the Take has none: notes heard as a share of the notes due, extra notes
+ * as a rate per four bars (the mark's own unit). What the fact line counts, so
+ * its tick is decided by its own number (e2e finding 19: "✓ 30 of 36 notes
+ * heard" under a 95% mark, ticked because a four-bar window held).
+ */
+export function wholeTakeValue(
+  metric: string,
+  measures: Pick<TakeMeasures, "heard" | "expected" | "extras" | "barsPlayed"> & Partial<Pick<TakeMeasures, "pass">>,
+): number | null {
+  if (metric === "notesHeard") return measures.expected > 0 ? measures.heard / measures.expected : null;
+  if (metric === "extraNotes") return measures.barsPlayed > 0 ? (measures.extras * EXTRAS_PER_BARS) / measures.barsPlayed : null;
+  if (metric === "noteIdentity") {
+    // `score/pass.rs`: right notes over the pitched ones (right, wrong, an
+    // octave out); `pass.notes` sums them over every finished bar.
+    const notes = measures.pass?.notes;
+    if (!notes || notes.status !== "measured") return null;
+    const pitched = notes.right + notes.wrong + notes.octave;
+    return pitched > 0 ? notes.right / pitched : null;
+  }
+  return null;
 }
 
 /**
@@ -91,13 +217,23 @@ export function displayBar(check: Pick<BarCheck, "metric" | "min" | "max">): num
  * it whichever way the Take went, so the big number always means "this is what
  * the verdict turned on", never "% even" on one screen and "% heard" on the next.
  */
-export function decidingCheck(grade: TakeGrade): BarCheck | null {
+export function decidingCheck(
+  grade: TakeGrade,
+  measures?: Pick<TakeMeasures, "extras" | "barsPlayed"> | null,
+): BarCheck | null {
   const measured = grade.checks.filter((c) => c.met !== null && c.value !== null);
   const failed = measured.find((c) => c.met === false);
   if (failed) return failed;
   let best: BarCheck | null = null;
   let bestMargin = Number.POSITIVE_INFINITY;
   for (const c of measured) {
+    // A pass never leads with a count of the Take's extra notes that is over
+    // the pass mark for the Take's length: "Passed · Needs 2 or fewer in four
+    // bars" over "8 extra notes" (all in bars the verdict did not judge) read
+    // as a breach (e2fa review, item 3). Shown values are the Take's count.
+    if (c.metric === "extraNotes" && measures && c.max !== undefined && measures.extras > (c.max * measures.barsPlayed) / 4) {
+      continue;
+    }
     const value = displayValue(c);
     const bar = displayBar(c);
     if (value === null || bar === null) continue;
@@ -131,22 +267,28 @@ export function barStrip(
   if (!bars || bars.length === 0) return null;
   const even = exercise.passBars.find((b) => b.metric === "timingEvenness")?.min;
   const heard = exercise.passBars.find((b) => b.metric === "notesHeard")?.min;
-  const cells: BarCell[] = bars.map((bar, i) => {
-    if (bar.due === 0) return { n: i + 1, state: "thin" };
-    const heardOk = heard === undefined || bar.heard / bar.due >= heard;
-    if (bar.evenness === null) {
-      // Too few notes due to read evenness from: judged on the notes alone.
-      if (bar.due < 3) return { n: i + 1, state: heardOk ? "thin" : "missed" };
-      return { n: i + 1, state: "missed" };
-    }
-    const evenOk = even === undefined || bar.evenness >= even;
-    return { n: i + 1, state: heardOk && evenOk ? "met" : "missed" };
-  });
   const pass = measures.pass;
   const held =
     pass && pass.heldBars > 0 && pass.heldFromBar !== undefined
       ? { from: pass.heldFromBar + 1, count: pass.heldBars }
       : null;
+  // A bar with too few notes to judge alone that lies inside the stretch the
+  // scorer held was judged, pooled with its neighbours, and held (e2e finding
+  // 3): drawn as "too few notes to judge" under "10 bars in a row held", the
+  // strip argued with its own label. One source: the scorer's held stretch.
+  const inHeld = (n: number) => held !== null && n >= held.from && n < held.from + held.count;
+  const thin = (n: number): BarCell => ({ n, state: inHeld(n) ? "met" : "thin" });
+  const cells: BarCell[] = bars.map((bar, i) => {
+    if (bar.due === 0) return thin(i + 1);
+    const heardOk = heard === undefined || bar.heard / bar.due >= heard;
+    if (bar.evenness === null) {
+      // Too few notes due to read evenness from: judged on the notes alone.
+      if (bar.due < 3) return heardOk ? thin(i + 1) : { n: i + 1, state: "missed" };
+      return { n: i + 1, state: "missed" };
+    }
+    const evenOk = even === undefined || bar.evenness >= even;
+    return { n: i + 1, state: heardOk && evenOk ? "met" : "missed" };
+  });
   return { cells, held };
 }
 
@@ -187,19 +329,30 @@ export function takeLine(grade: TakeGrade, measures: TakeMeasures, bpm: number):
           values: held,
         };
       }
+      // "with 1 extra note", "with 2 extra notes": the plural forms count the
+      // Take's extra notes, the same count the fact line gives (e2e finding 2).
+      if (measures.extras > 0) {
+        return { key: "session.coach.passedExtras", values: { ...held, count: measures.extras } };
+      }
       return {
-        key:
-          measures.extras > 0
-            ? "session.coach.passedExtras"
-            : measures.heard >= measures.expected
-              ? "session.coach.passed"
-              : "session.coach.passedSome",
+        key: measures.heard >= measures.expected ? "session.coach.passed" : "session.coach.passedSome",
         values: held,
       };
     }
     case "belowBar": {
       const check = decidingCheck(grade);
       const metric = check ? metricKey(check.metric) : "even";
+      // Notes heard measured on a stretch of the Take: the lead names that
+      // stretch and its own share, never the whole Take's count, which can
+      // meet the mark (e2fd second review, item 3).
+      // Right notes the same: the fact under it says the whole Take's share (e2fd third read, M3).
+      const bars = check?.metric === "notesHeard" || check?.metric === "noteIdentity" ? judgedBars(measures) : null;
+      if (check && bars) {
+        return {
+          key: check.metric === "notesHeard" ? "session.coach.below.heardBars" : "session.coach.below.notesBars",
+          values: { ...values, value: displayValue(check) ?? 0, bar: displayBar(check) ?? 0, from: bars.from, to: bars.to },
+        };
+      }
       const key =
         metric === "even" && measures.heard < measures.expected
           ? "session.coach.below.evenSome"

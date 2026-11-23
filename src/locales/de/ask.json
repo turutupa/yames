@@ -37,8 +37,9 @@
       "gettingReady": "Das Modell wird noch vorbereitet. Frag gleich noch einmal."
     },
     "model": {
-      "plain": "Dazu habe ich aus deinen Takes und Pfaden keine fertige Antwort.",
+      "plain": "Nichts in deinen Takes, deinen Pfaden oder der Hilfe der App beantwortet das.",
       "working": "Ich suche nach mehr…",
+      "waitBusy": "Einen Moment: Ich schließe zuerst etwas anderes ab.",
       "stop": "Stopp",
       "reading": "So habe ich deine Frage verstanden. Es passiert nichts, bis du drückst.",
       "pain": "Hör auf, ruh dich aus und lass es von jemandem ansehen, der sich damit auskennt."
@@ -153,19 +154,33 @@
       "notNow": {
         "noTake": "Es gibt noch keinen Take dieser Übung, aus dem ich antworten könnte.",
         "notSaved": "Take {{take}} ist noch nicht gespeichert, deshalb kann ich die Takes davor nicht lesen.",
-        "ungraded": "Du spielst ohne Bewertung, deshalb habe ich nichts gemessen, woraus ich das beantworten könnte."
+        "ungraded": "Du spielst ohne Bewertung, deshalb habe ich nichts gemessen, woraus ich das beantworten könnte.",
+        "improvingLater": "Das beantworte ich aus {{need}} gemessenen Takes einer Übung auf denselben Tönen. Frag mich in einer Session, nach einem Take dieser Übung.",
+        "changedLater": "Ich vergleiche einen Take mit dem gemessenen Take davor in derselben Übung auf denselben Tönen, also braucht es zwei davon. Frag mich in einer Session, nach dem zweiten."
       },
       "history": {
         "leftOut": "Ich habe {{count}} Take weggelassen, den du als nicht fair markiert hast.",
         "leftOut_other": "Ich habe {{count}} Takes weggelassen, die du als nicht fair markiert hast.",
         "otherNotes": "Ich habe {{count}} Take weggelassen, der auf einer anderen Version dieser Übung gespielt wurde.",
-        "otherNotes_other": "Ich habe {{count}} Takes weggelassen, die auf anderen Versionen dieser Übung gespielt wurden."
+        "otherNotes_other": "Ich habe {{count}} Takes weggelassen, die auf anderen Versionen dieser Übung gespielt wurden.",
+        "otherBy": {
+          "stringSet": "Ich habe {{count}} Take weggelassen, der auf anderen Saiten gespielt wurde.",
+          "stringSet_other": "Ich habe {{count}} Takes weggelassen, die auf anderen Saiten gespielt wurden.",
+          "key": "Ich habe {{count}} Take weggelassen, der in einer anderen Tonart gespielt wurde.",
+          "key_other": "Ich habe {{count}} Takes weggelassen, die in anderen Tonarten gespielt wurden.",
+          "position": "Ich habe {{count}} Take weggelassen, der an einer anderen Stelle auf dem Hals gespielt wurde.",
+          "position_other": "Ich habe {{count}} Takes weggelassen, die an anderen Stellen auf dem Hals gespielt wurden.",
+          "shapeOrder": "Ich habe {{count}} Take weggelassen, der mit den Griffbildern in einer anderen Reihenfolge gespielt wurde.",
+          "shapeOrder_other": "Ich habe {{count}} Takes weggelassen, die mit den Griffbildern in anderen Reihenfolgen gespielt wurden.",
+          "progression": "Ich habe {{count}} Take weggelassen, der über anderen Akkorden gespielt wurde.",
+          "progression_other": "Ich habe {{count}} Takes weggelassen, die über anderen Akkorden gespielt wurden."
+        }
       },
       "changed": {
-        "first": "Ich habe keinen gemessenen Take dieser Übung vor Take {{take}}, deshalb gibt es nichts zum Vergleichen.",
-        "onlyUnfair": "Die einzigen gemessenen Takes dieser Übung vor Take {{take}} sind welche, die du als nicht fair markiert hast, deshalb vergleiche ich ihn nicht mit ihnen.",
+        "first": "Take {{take}} ist der erste gemessene Take dieser Übung, deshalb gibt es noch nichts zum Vergleichen: dafür braucht es zwei gemessene Takes davon auf denselben Tönen.",
+        "onlyUnfair": "Die einzigen gemessenen Takes dieser Übung auf diesen Tönen vor Take {{take}} sind welche, die du als nicht fair markiert hast, deshalb vergleiche ich ihn nicht mit ihnen.",
         "thisUnfair": "Du hast die Bewertung von Take {{take}} als nicht fair markiert, deshalb vergleiche ich ihn nicht mit anderen Takes.",
-        "noneAlike": "Ich habe vor Take {{take}} keinen gemessenen Take dieser Version der Übung, mit dem ich ihn vergleichen kann.",
+        "noneAlike": "Take {{take}} ist der erste gemessene Take dieser Übung auf diesen Tönen, deshalb gibt es noch nichts zum Vergleichen: dafür braucht es zwei gemessene Takes davon auf denselben Tönen.",
         "sameTempo": "Take {{take}} und der letzte gemessene Take davor lagen beide bei {{bpm}} BPM.",
         "tempo": "Der letzte gemessene Take vor Take {{take}} lag bei {{before}} BPM; Take {{take}} lag bei {{bpm}} BPM.",
         "metric": {
@@ -176,6 +191,8 @@
           "notes": "Richtige Töne: {{before}} % in jenem Take, {{now}} % in Take {{take}}.",
           "hold": "Gleichmäßigkeit bis zum Ende gehalten: {{before}} % in jenem Take, {{now}} % in Take {{take}}."
         },
+        "barsBefore": "Die Zahl jenes Takes wurde in seinen Takten {{from}} bis {{to}} gemessen.",
+        "barsNow": "Die Zahl von Take {{take}} wurde in seinen Takten {{from}} bis {{to}} gemessen.",
         "noPair": "Jener Take und Take {{take}} teilen keinen gemessenen Wert, den ich nebeneinanderstellen kann.",
         "verdict": {
           "bothPassed": "Beide haben die Messlatte erreicht.",
@@ -185,8 +202,8 @@
         }
       },
       "improving": {
-        "tooFew": "Ich kann {{count}} gemessenen Take dieser Übung vergleichen, und es braucht {{need}}.",
-        "tooFew_other": "Ich kann {{count}} gemessene Takes dieser Übung vergleichen, und es braucht {{need}}.",
+        "tooFew": "Das beantworte ich aus {{need}} gemessenen Takes dieser Übung auf denselben Tönen, und bisher gibt es {{count}}. Frag mich noch einmal, sobald es {{need}} sind.",
+        "tooFew_other": "Das beantworte ich aus {{need}} gemessenen Takes dieser Übung auf denselben Tönen, und bisher gibt es {{count}}. Frag mich noch einmal, sobald es {{need}} sind.",
         "window": "In deinem letzten gemessenen Take ({{count}}) dieser Übung lag das Tempo bei {{to}} BPM.",
         "window_other": "In deinen letzten {{count}} gemessenen Takes dieser Übung ging das Tempo von {{from}} BPM im ältesten auf {{to}} BPM im neuesten.",
         "windowSame": "In deinem letzten gemessenen Take ({{count}}) dieser Übung lag das Tempo bei {{to}} BPM.",
@@ -235,12 +252,17 @@
         }
       },
       "distance": {
+        "bars": "Take {{take}} wurde in seinen Takten {{from}} bis {{to}} bewertet, und die Zahlen hier stammen aus diesen Takten.",
+        "barsExtras": {
+          "met": "Zusätzliche Töne: {{value}} in Takt {{from}} bis {{to}} von Take {{take}}, innerhalb der Messlatte von {{bar}} oder weniger in {{over}} Takten.",
+          "short": "Zusätzliche Töne: {{value}} in Takt {{from}} bis {{to}} von Take {{take}}, mehr, als die Messlatte erlaubt ({{bar}} oder weniger in {{over}} Takten)."
+        },
         "short": {
           "even": "Gleichmäßig: {{value}} % in Take {{take}}, {{count}} Punkt unter der Messlatte von {{bar}} %.",
           "even_other": "Gleichmäßig: {{value}} % in Take {{take}}, {{count}} Punkte unter der Messlatte von {{bar}} %.",
           "heard": "Gehörte Töne: {{value}} % in Take {{take}}, {{count}} Punkt unter der Messlatte von {{bar}} %.",
           "heard_other": "Gehörte Töne: {{value}} % in Take {{take}}, {{count}} Punkte unter der Messlatte von {{bar}} %.",
-          "extras": "Zusätzliche Töne: {{value}} in Take {{take}}, {{gap}} mehr, als die Messlatte erlaubt ({{bar}} oder weniger in {{over}} Takten).",
+          "extras": "Zusätzliche Töne: {{value}} in Take {{take}}, mehr, als die Messlatte erlaubt ({{bar}} oder weniger in {{over}} Takten).",
           "accents": "Akzente im Durchschnitt lauter als die anderen Töne: {{value}} % in Take {{take}}, {{count}} Punkt unter der Messlatte von {{bar}} %.",
           "accents_other": "Akzente im Durchschnitt lauter als die anderen Töne: {{value}} % in Take {{take}}, {{count}} Punkte unter der Messlatte von {{bar}} %.",
           "notes": "Richtige Töne: {{value}} % in Take {{take}}, {{count}} Punkt unter der Messlatte von {{bar}} %.",

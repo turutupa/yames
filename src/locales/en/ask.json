@@ -37,8 +37,9 @@
       "gettingReady": "The model is still getting ready. Ask again in a moment."
     },
     "model": {
-      "plain": "I have no ready answer for that from your Takes or your Paths.",
+      "plain": "Nothing in your Takes, your Paths or the app's help answers that.",
       "working": "Looking for more…",
+      "waitBusy": "One moment: I am finishing something else first.",
       "stop": "Stop",
       "reading": "My reading of what you asked. Nothing happens until you press.",
       "pain": "Stop, rest, and see someone who can look at it."
@@ -153,19 +154,33 @@
       "notNow": {
         "noTake": "There's no Take of this Exercise to answer from yet.",
         "notSaved": "Take {{take}} isn't saved yet, so I can't read the Takes before it.",
-        "ungraded": "You're playing without grading, so I didn't measure anything to answer that from."
+        "ungraded": "You're playing without grading, so I didn't measure anything to answer that from.",
+        "improvingLater": "I answer that from {{need}} measured Takes of one Exercise on the same notes. Ask me in a Session, after a Take of that Exercise.",
+        "changedLater": "I compare a Take with the measured Take before it on the same Exercise and the same notes, so it takes two of them. Ask me in a Session, after the second."
       },
       "history": {
         "leftOut": "I left out {{count}} Take you marked as not fair.",
         "leftOut_other": "I left out {{count}} Takes you marked as not fair.",
         "otherNotes": "I left out {{count}} Take played on another version of this Exercise.",
-        "otherNotes_other": "I left out {{count}} Takes played on other versions of this Exercise."
+        "otherNotes_other": "I left out {{count}} Takes played on other versions of this Exercise.",
+        "otherBy": {
+          "stringSet": "I left out {{count}} Take played on other strings.",
+          "stringSet_other": "I left out {{count}} Takes played on other strings.",
+          "key": "I left out {{count}} Take played in another key.",
+          "key_other": "I left out {{count}} Takes played in other keys.",
+          "position": "I left out {{count}} Take played at another place on the neck.",
+          "position_other": "I left out {{count}} Takes played at other places on the neck.",
+          "shapeOrder": "I left out {{count}} Take played with the shapes in another order.",
+          "shapeOrder_other": "I left out {{count}} Takes played with the shapes in other orders.",
+          "progression": "I left out {{count}} Take played over other chords.",
+          "progression_other": "I left out {{count}} Takes played over other chords."
+        }
       },
       "changed": {
-        "first": "I have no measured Take of this Exercise before Take {{take}}, so there is nothing to compare it with.",
-        "onlyUnfair": "The only measured Takes of this Exercise before Take {{take}} are ones you marked as not fair, so I don't compare it with them.",
+        "first": "Take {{take}} is the first measured Take of this Exercise, so there is nothing to compare it with yet: that takes two measured Takes of it on the same notes.",
+        "onlyUnfair": "The only measured Takes of this Exercise on these notes before Take {{take}} are ones you marked as not fair, so I don't compare it with them.",
         "thisUnfair": "You marked Take {{take}}'s grade as not fair, so I don't compare it with other Takes.",
-        "noneAlike": "I have no measured Take of this version of the Exercise before Take {{take}} that I can compare it with.",
+        "noneAlike": "Take {{take}} is the first measured Take of this Exercise on these notes, so there is nothing to compare it with yet: that takes two measured Takes of it on the same notes.",
         "sameTempo": "Take {{take}} and the last measured Take before it were both at {{bpm}} BPM.",
         "tempo": "The last measured Take before Take {{take}} was at {{before}} BPM; Take {{take}} was at {{bpm}} BPM.",
         "metric": {
@@ -176,6 +191,8 @@
           "notes": "Right notes: {{before}}% in that Take, {{now}}% in Take {{take}}.",
           "hold": "Evenness held to the end: {{before}}% in that Take, {{now}}% in Take {{take}}."
         },
+        "barsBefore": "That Take's number was measured on its bars {{from}} to {{to}}.",
+        "barsNow": "Take {{take}}'s number was measured on its bars {{from}} to {{to}}.",
         "noPair": "That Take and Take {{take}} don't share a measured number I can set side by side.",
         "verdict": {
           "bothPassed": "Both met the pass mark.",
@@ -185,8 +202,8 @@
         }
       },
       "improving": {
-        "tooFew": "I can compare {{count}} measured Take of this Exercise, and it takes {{need}}.",
-        "tooFew_other": "I can compare {{count}} measured Takes of this Exercise, and it takes {{need}}.",
+        "tooFew": "I answer that from {{need}} measured Takes of this Exercise on the same notes, and so far there is {{count}}. Ask me again once there are {{need}}.",
+        "tooFew_other": "I answer that from {{need}} measured Takes of this Exercise on the same notes, and so far there are {{count}}. Ask me again once there are {{need}}.",
         "window": "In your last {{count}} measured Take of this Exercise, the tempo was {{to}} BPM.",
         "window_other": "In your last {{count}} measured Takes of this Exercise, the tempo went from {{from}} BPM in the oldest to {{to}} BPM in the newest.",
         "windowSame": "In your last {{count}} measured Take of this Exercise, the tempo was {{to}} BPM.",
@@ -235,12 +252,17 @@
         }
       },
       "distance": {
+        "bars": "Take {{take}} was judged on its bars {{from}} to {{to}}, and the numbers here are from those bars.",
+        "barsExtras": {
+          "met": "Extra notes: {{value}} in bars {{from}} to {{to}} of Take {{take}}, within the pass mark of {{bar}} or fewer in {{over}} bars.",
+          "short": "Extra notes: {{value}} in bars {{from}} to {{to}} of Take {{take}}, more than the pass mark allows ({{bar}} or fewer in {{over}} bars)."
+        },
         "short": {
           "even": "Even: {{value}}% in Take {{take}}, {{count}} point short of the pass mark of {{bar}}%.",
           "even_other": "Even: {{value}}% in Take {{take}}, {{count}} points short of the pass mark of {{bar}}%.",
           "heard": "Notes heard: {{value}}% in Take {{take}}, {{count}} point short of the pass mark of {{bar}}%.",
           "heard_other": "Notes heard: {{value}}% in Take {{take}}, {{count}} points short of the pass mark of {{bar}}%.",
-          "extras": "Extra notes: {{value}} in Take {{take}}, {{gap}} more than the pass mark allows ({{bar}} or fewer in {{over}} bars).",
+          "extras": "Extra notes: {{value}} in Take {{take}}, more than the pass mark allows ({{bar}} or fewer in {{over}} bars).",
           "accents": "Accents louder than the other notes, on average: {{value}}% in Take {{take}}, {{count}} point short of the pass mark of {{bar}}%.",
           "accents_other": "Accents louder than the other notes, on average: {{value}}% in Take {{take}}, {{count}} points short of the pass mark of {{bar}}%.",
           "notes": "Right notes: {{value}}% in Take {{take}}, {{count}} point short of the pass mark of {{bar}}%.",

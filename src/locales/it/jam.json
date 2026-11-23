@@ -481,25 +481,25 @@
     "takes": {
       "label": "Registrazioni",
       "lead": "quello che hai suonato, da riascoltare",
-      "record": "Registra la take",
+      "record": "Registra il take",
       "recording": "Registrazione",
-      "recordingNow": "Sta registrando. La take compare qui quando ti fermi.",
-      "empty": "Ancora niente di registrato. Attiva Registra la take e suona — tu e la band, tenuti qui per riascoltarti.",
+      "recordingNow": "Sta registrando. Il take compare qui quando ti fermi.",
+      "empty": "Ancora niente di registrato. Attiva Registra il take e suona — tu e la band, tenuti qui per riascoltarti.",
       "unavailable": "La registrazione non è disponibile in questa versione. Tutto il resto di questa schermata funziona come sempre.",
-      "play": "Riproduci questa take",
+      "play": "Riproduci questo take",
       "stop": "Ferma",
       "bandOff": "band in silenzio",
       "delete": "Elimina",
-      "confirm": "La elimino? Non si torna indietro.",
+      "confirm": "Lo elimino? Non si torna indietro.",
       "confirmDelete": "Elimina",
       "confirmKeep": "Tieni",
       "size": "circa {{megabytes}} MB sul disco",
-      "introTitle": "Sulle take",
-      "introWhat": "Una take sei tu insieme alla band, dalla prima battuta dopo le battute d'intro fino a quando ti fermi.",
-      "introWhere": "Viene scritta come file WAV nella cartella di questa app su questa macchina, e resta lì finché non la elimini.",
+      "introTitle": "Sui take",
+      "introWhat": "Un take sei tu insieme alla band, dalla prima battuta dopo le battute d'intro fino a quando ti fermi.",
+      "introWhere": "Viene scritto come file WAV nella cartella di questa app su questa macchina, e resta lì finché non lo elimini.",
       "introPrivate": "Non viene caricato niente, non viene analizzato niente, niente lascia la macchina.",
       "introNotNow": "Non ora",
-      "introStart": "Registra le take"
+      "introStart": "Registra i take"
     },
     "sheet": {
       "setUp": "Impostazioni",
@@ -753,7 +753,7 @@
       "nudge": "Immagine",
       "nudgeBack": "Immagine un po' prima",
       "nudgeOn": "Immagine un po' dopo",
-      "broken": "Questa take non si è riprodotta. Il file potrebbe essere stato spostato o eliminato."
+      "broken": "Questo take non si è riprodotto. Il file potrebbe essere stato spostato o eliminato."
     },
     "hear": {
       "label": "Ascolta quello che suono",

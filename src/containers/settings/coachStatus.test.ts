@@ -191,6 +191,13 @@ describe("the router (Ask helper) resident or loading (leg c3d3g-ui, review c3d3
     expect(coachTierLabel(caps({ modelResident: true, modelRole: "stock", tipsUseModel: true }))?.key).toBe("settings.coach.tiersAllModel");
   });
 
+  it("one name for one model (e2e finding 15): the tier's name when the loader holds a tier, else the file's own", () => {
+    const stock = caps({ modelResident: true, backend: "cpu", modelName: "Qwen3 4B Instruct Awq", modelRole: "stock" });
+    expect(coachStatusLabel(stock, true, { stock: "Standard · Qwen3 4B" })?.params?.model).toBe("Standard · Qwen3 4B");
+    expect(coachStatusLabel(stock, true, { stock: null })?.params?.model).toBe("Qwen3 4B Instruct Awq");
+    expect(coachStatusLabel(routerCaps, true, { stock: "Standard · Qwen3 4B", router: "Qwen3 1.7B" })?.params?.model).toBe("Qwen3 1.7B");
+  });
+
   it("chosen and loading: names the helper, not a coach model with written tips until it is ready", () => {
     const warming = { key: "settings.coach.statusWarmingUp", tone: "info" as const };
     expect(withRouterState(warming, { chosen: true, state: "loading" })).toEqual({ key: "settings.coach.statusRouterLoading", tone: "info" });

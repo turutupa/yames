@@ -37,8 +37,9 @@
       "gettingReady": "Mô hình vẫn đang được chuẩn bị. Hãy hỏi lại sau một lát."
     },
     "model": {
-      "plain": "Tôi chưa có câu trả lời sẵn cho việc này từ các lượt và lộ trình của bạn.",
+      "plain": "Không có gì trong các lượt chơi, lộ trình hay phần trợ giúp của ứng dụng trả lời được câu đó.",
       "working": "Tôi đang tìm thêm…",
+      "waitBusy": "Một chút: tôi đang hoàn tất việc khác trước.",
       "stop": "Dừng",
       "reading": "Đây là cách tôi hiểu câu hỏi của bạn. Sẽ không có gì xảy ra cho đến khi bạn bấm.",
       "pain": "Hãy dừng lại, nghỉ ngơi và nhờ người có thể kiểm tra giúp bạn."
@@ -153,19 +154,33 @@
       "notNow": {
         "noTake": "Chưa có lượt nào của bài này để trả lời.",
         "notSaved": "Lượt {{take}} chưa được lưu, nên tôi không đọc được các lượt trước nó.",
-        "ungraded": "Bạn đang chơi không chấm điểm, nên tôi không đo gì để trả lời điều đó."
+        "ungraded": "Bạn đang chơi không chấm điểm, nên tôi không đo gì để trả lời điều đó.",
+        "improvingLater": "Tôi trả lời điều đó từ {{need}} lượt được đo của một bài trên cùng các nốt. Hãy hỏi tôi trong một buổi tập, sau một lượt của bài đó.",
+        "changedLater": "Tôi so sánh một lượt với lượt được đo ngay trước nó của cùng bài trên cùng các nốt, nên cần hai lượt. Hãy hỏi tôi trong một buổi tập, sau lượt thứ hai."
       },
       "history": {
         "leftOut": "Tôi đã bỏ ra {{count}} lượt bạn đánh dấu là không công bằng.",
         "leftOut_other": "Tôi đã bỏ ra {{count}} lượt bạn đánh dấu là không công bằng.",
         "otherNotes": "Tôi đã bỏ ra {{count}} lượt chơi ở một biến thể khác của bài này.",
-        "otherNotes_other": "Tôi đã bỏ ra {{count}} lượt chơi ở các biến thể khác của bài này."
+        "otherNotes_other": "Tôi đã bỏ ra {{count}} lượt chơi ở các biến thể khác của bài này.",
+        "otherBy": {
+          "stringSet": "Tôi đã bỏ ra {{count}} lượt chơi trên một bộ dây khác.",
+          "stringSet_other": "Tôi đã bỏ ra {{count}} lượt chơi trên các bộ dây khác.",
+          "key": "Tôi đã bỏ ra {{count}} lượt chơi ở một tông khác.",
+          "key_other": "Tôi đã bỏ ra {{count}} lượt chơi ở các tông khác.",
+          "position": "Tôi đã bỏ ra {{count}} lượt chơi ở một vị trí khác trên cần đàn.",
+          "position_other": "Tôi đã bỏ ra {{count}} lượt chơi ở các vị trí khác trên cần đàn.",
+          "shapeOrder": "Tôi đã bỏ ra {{count}} lượt chơi với các hình bấm theo một thứ tự khác.",
+          "shapeOrder_other": "Tôi đã bỏ ra {{count}} lượt chơi với các hình bấm theo các thứ tự khác.",
+          "progression": "Tôi đã bỏ ra {{count}} lượt chơi trên các hợp âm khác.",
+          "progression_other": "Tôi đã bỏ ra {{count}} lượt chơi trên các hợp âm khác."
+        }
       },
       "changed": {
-        "first": "Tôi không có lượt nào của bài này được đo trước lượt {{take}}, nên không có gì để so sánh.",
-        "onlyUnfair": "Các lượt của bài này được đo trước lượt {{take}} chỉ là những lượt bạn đánh dấu là không công bằng, nên tôi không so sánh với chúng.",
+        "first": "Lượt {{take}} là lượt được đo đầu tiên của bài này, nên chưa có gì để so sánh: cần hai lượt được đo của bài trên cùng các nốt.",
+        "onlyUnfair": "Các lượt của bài này trên các nốt này được đo trước lượt {{take}} chỉ là những lượt bạn đánh dấu là không công bằng, nên tôi không so sánh với chúng.",
         "thisUnfair": "Bạn đã đánh dấu điểm của lượt {{take}} là không công bằng, nên tôi không so sánh nó với các lượt khác.",
-        "noneAlike": "Tôi không có lượt nào được đo của biến thể này của bài trước lượt {{take}} để so sánh với nó.",
+        "noneAlike": "Lượt {{take}} là lượt được đo đầu tiên của bài này trên các nốt này, nên chưa có gì để so sánh: cần hai lượt được đo của bài trên cùng các nốt.",
         "sameTempo": "Lượt {{take}} và lượt được đo gần nhất trước đó đều ở {{bpm}} BPM.",
         "tempo": "Lượt được đo gần nhất trước lượt {{take}} ở {{before}} BPM; lượt {{take}} ở {{bpm}} BPM.",
         "metric": {
@@ -176,6 +191,8 @@
           "notes": "Đúng nốt: {{before}}% ở lượt đó, {{now}}% ở lượt {{take}}.",
           "hold": "Độ đều giữ đến cuối: {{before}}% ở lượt đó, {{now}}% ở lượt {{take}}."
         },
+        "barsBefore": "Số đo của lượt đó được đo trên ô nhịp {{from}} đến {{to}} của nó.",
+        "barsNow": "Số đo của lượt {{take}} được đo trên ô nhịp {{from}} đến {{to}} của nó.",
         "noPair": "Lượt đó và lượt {{take}} không có chung một số đo nào để tôi đặt cạnh nhau.",
         "verdict": {
           "bothPassed": "Cả hai đều đạt mức đạt.",
@@ -185,8 +202,8 @@
         }
       },
       "improving": {
-        "tooFew": "Tôi có thể so sánh {{count}} lượt được đo của bài này, và cần {{need}}.",
-        "tooFew_other": "Tôi có thể so sánh {{count}} lượt được đo của bài này, và cần {{need}}.",
+        "tooFew": "Tôi trả lời điều đó từ {{need}} lượt được đo của bài này trên cùng các nốt, và hiện có {{count}}. Hãy hỏi lại tôi khi có đủ {{need}}.",
+        "tooFew_other": "Tôi trả lời điều đó từ {{need}} lượt được đo của bài này trên cùng các nốt, và hiện có {{count}}. Hãy hỏi lại tôi khi có đủ {{need}}.",
         "window": "Trong {{count}} lượt được đo gần nhất của bài này, tempo là {{to}} BPM.",
         "window_other": "Trong {{count}} lượt được đo gần nhất của bài này, tempo đi từ {{from}} BPM ở lượt cũ nhất đến {{to}} BPM ở lượt mới nhất.",
         "windowSame": "Trong {{count}} lượt được đo gần nhất của bài này, tempo là {{to}} BPM.",
@@ -235,12 +252,17 @@
         }
       },
       "distance": {
+        "bars": "Lượt {{take}} được đánh giá trên ô nhịp {{from}} đến {{to}} của nó, và các số ở đây lấy từ những ô nhịp đó.",
+        "barsExtras": {
+          "met": "Nốt thừa: {{value}} ở ô nhịp {{from}} đến {{to}} của lượt {{take}}, nằm trong mức đạt {{bar}} hoặc ít hơn trong {{over}} ô nhịp.",
+          "short": "Nốt thừa: {{value}} ở ô nhịp {{from}} đến {{to}} của lượt {{take}}, nhiều hơn mức đạt cho phép ({{bar}} hoặc ít hơn trong {{over}} ô nhịp)."
+        },
         "short": {
           "even": "Độ đều: {{value}}% ở lượt {{take}}, thiếu {{count}} điểm so với mức đạt {{bar}}%.",
           "even_other": "Độ đều: {{value}}% ở lượt {{take}}, thiếu {{count}} điểm so với mức đạt {{bar}}%.",
           "heard": "Số nốt nghe được: {{value}}% ở lượt {{take}}, thiếu {{count}} điểm so với mức đạt {{bar}}%.",
           "heard_other": "Số nốt nghe được: {{value}}% ở lượt {{take}}, thiếu {{count}} điểm so với mức đạt {{bar}}%.",
-          "extras": "Nốt thừa: {{value}} ở lượt {{take}}, nhiều hơn mức đạt cho phép {{gap}} ({{bar}} hoặc ít hơn trong {{over}} ô nhịp).",
+          "extras": "Nốt thừa: {{value}} ở lượt {{take}}, nhiều hơn mức đạt cho phép ({{bar}} hoặc ít hơn trong {{over}} ô nhịp).",
           "accents": "Nhấn to hơn các nốt khác, tính trung bình: {{value}}% ở lượt {{take}}, thiếu {{count}} điểm so với mức đạt {{bar}}%.",
           "accents_other": "Nhấn to hơn các nốt khác, tính trung bình: {{value}}% ở lượt {{take}}, thiếu {{count}} điểm so với mức đạt {{bar}}%.",
           "notes": "Đúng nốt: {{value}}% ở lượt {{take}}, thiếu {{count}} điểm so với mức đạt {{bar}}%.",

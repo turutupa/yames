@@ -38,7 +38,7 @@ export type TakeFacts = {
   /**
    * Played without grading (owner, 2026-11-18): the input was off and the
    * player chose to play anyway, or Settings has grading off. Practice, so it
-   * counts toward minutes and the streak; never an attempt at the bar.
+   * counts toward minutes and Takes; never an attempt at the bar.
    */
   ungraded?: "inputOff" | "gradingOff" | "chosen" | "eyes";
   /**
@@ -456,6 +456,27 @@ export function lastCaughtTake(takes: readonly PathTakeRow[]): PathTakeRow | nul
 /** Read a row's facts, tolerating anything an older build wrote. */
 export function factsOf(take: PathTakeRow): TakeFacts {
   return take.facts && typeof take.facts === "object" ? (take.facts as TakeFacts) : {};
+}
+
+/**
+ * A stored Take's evenness, 0 to 1, as its result, the recap and Today said it
+ * (e2e finding 6): the scorer's `timingEvenness` check over the window its
+ * verdict judged, else the headline kept with it when that was evenness, and
+ * only for a row with neither the whole Take's pooled evenness. Progress read
+ * the pooled figure (77%) beside a result that said 79%. Null: none measured.
+ */
+export function evennessOf(take: PathTakeRow, exercise?: Pick<Exercise, "passBars"> | null): number | null {
+  if (!take.caught) return null;
+  const facts = factsOf(take);
+  // The Exercise's first evenness pass mark, matched on its length as `grade.ts` does.
+  const over = exercise?.passBars.find((b) => b.metric === "timingEvenness")?.overBars;
+  const check = facts.measures?.pass?.checks?.find(
+    (c) => c.metric === "timingEvenness" && (over === undefined || c.overBars === over),
+  );
+  if (check && typeof check.measured === "number") return check.measured;
+  if (facts.headlineMetric === "timingEvenness" && typeof facts.headlineValue === "number") return facts.headlineValue;
+  const pooled = facts.measures?.evenness;
+  return typeof pooled === "number" ? pooled : null;
 }
 
 /** Which Session a Take was played in: its tag, or the day for an older row. */

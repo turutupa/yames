@@ -37,8 +37,9 @@
       "gettingReady": "Il modello si sta ancora preparando. Chiedi di nuovo tra un attimo."
     },
     "model": {
-      "plain": "Non ho una risposta pronta a questo dai tuoi take o dai tuoi percorsi.",
+      "plain": "Niente nei tuoi take, nei tuoi percorsi o nell'aiuto dell'app risponde a questo.",
       "working": "Cerco altro…",
+      "waitBusy": "Un momento: prima finisco un'altra cosa.",
       "stop": "Ferma",
       "reading": "Come ho capito la tua domanda. Non succede nulla finché non premi.",
       "pain": "Fermati, riposa e fatti visitare da qualcuno che possa valutarlo."
@@ -155,7 +156,9 @@
       "notNow": {
         "noTake": "Non c'è ancora nessun take di questo esercizio da cui rispondere.",
         "notSaved": "Il take {{take}} non è ancora salvato, quindi non posso leggere i take precedenti.",
-        "ungraded": "Stai suonando senza valutazione, quindi non ho misurato nulla da cui rispondere a questo."
+        "ungraded": "Stai suonando senza valutazione, quindi non ho misurato nulla da cui rispondere a questo.",
+        "improvingLater": "Rispondo a questo da {{need}} take misurati di un esercizio sulle stesse note. Chiedimelo in una sessione, dopo un take di quell'esercizio.",
+        "changedLater": "Confronto un take con il take misurato precedente dello stesso esercizio sulle stesse note, quindi ne servono due. Chiedimelo in una sessione, dopo il secondo."
       },
       "history": {
         "leftOut": "Ho escluso {{count}} take che hai segnato come non equo.",
@@ -163,13 +166,30 @@
         "leftOut_other": "Ho escluso {{count}} take che hai segnato come non equi.",
         "otherNotes": "Ho escluso {{count}} take suonato su un'altra variante di questo esercizio.",
         "otherNotes_many": "Ho escluso {{count}} take suonati su altre varianti di questo esercizio.",
-        "otherNotes_other": "Ho escluso {{count}} take suonati su altre varianti di questo esercizio."
+        "otherNotes_other": "Ho escluso {{count}} take suonati su altre varianti di questo esercizio.",
+        "otherBy": {
+          "stringSet": "Ho escluso {{count}} take suonato su altre corde.",
+          "stringSet_many": "Ho escluso {{count}} take suonati su altre corde.",
+          "stringSet_other": "Ho escluso {{count}} take suonati su altre corde.",
+          "key": "Ho escluso {{count}} take suonato in un'altra tonalità.",
+          "key_many": "Ho escluso {{count}} take suonati in altre tonalità.",
+          "key_other": "Ho escluso {{count}} take suonati in altre tonalità.",
+          "position": "Ho escluso {{count}} take suonato in un altro punto del manico.",
+          "position_many": "Ho escluso {{count}} take suonati in altri punti del manico.",
+          "position_other": "Ho escluso {{count}} take suonati in altri punti del manico.",
+          "shapeOrder": "Ho escluso {{count}} take suonato con le forme in un altro ordine.",
+          "shapeOrder_many": "Ho escluso {{count}} take suonati con le forme in altri ordini.",
+          "shapeOrder_other": "Ho escluso {{count}} take suonati con le forme in altri ordini.",
+          "progression": "Ho escluso {{count}} take suonato su altri accordi.",
+          "progression_many": "Ho escluso {{count}} take suonati su altri accordi.",
+          "progression_other": "Ho escluso {{count}} take suonati su altri accordi."
+        }
       },
       "changed": {
-        "first": "Non ho nessun take misurato di questo esercizio prima del take {{take}}, quindi non c'è nulla con cui confrontarlo.",
-        "onlyUnfair": "Gli unici take misurati di questo esercizio prima del take {{take}} sono take che hai segnato come non equi, quindi non lo confronto con loro.",
+        "first": "Il take {{take}} è il primo take misurato di questo esercizio, quindi non c'è ancora nulla con cui confrontarlo: servono due take misurati di questo esercizio sulle stesse note.",
+        "onlyUnfair": "Gli unici take misurati di questo esercizio su queste note prima del take {{take}} sono take che hai segnato come non equi, quindi non lo confronto con loro.",
         "thisUnfair": "Hai segnato la valutazione del take {{take}} come non equa, quindi non lo confronto con altri take.",
-        "noneAlike": "Non ho nessun take misurato di questa variante dell'esercizio prima del take {{take}} con cui possa confrontarlo.",
+        "noneAlike": "Il take {{take}} è il primo take misurato di questo esercizio su queste note, quindi non c'è ancora nulla con cui confrontarlo: servono due take misurati di questo esercizio sulle stesse note.",
         "sameTempo": "Il take {{take}} e l'ultimo take misurato prima di esso erano entrambi a {{bpm}} BPM.",
         "tempo": "L'ultimo take misurato prima del take {{take}} era a {{before}} BPM; il take {{take}} era a {{bpm}} BPM.",
         "metric": {
@@ -180,6 +200,8 @@
           "notes": "Note giuste: {{before}}% in quel take, {{now}}% nel take {{take}}.",
           "hold": "Regolarità mantenuta fino alla fine: {{before}}% in quel take, {{now}}% nel take {{take}}."
         },
+        "barsBefore": "Il numero di quel take è stato misurato sulle sue battute da {{from}} a {{to}}.",
+        "barsNow": "Il numero del take {{take}} è stato misurato sulle sue battute da {{from}} a {{to}}.",
         "noPair": "Quel take e il take {{take}} non condividono nessun dato misurato che io possa mettere accanto.",
         "verdict": {
           "bothPassed": "Entrambi hanno raggiunto l'asticella.",
@@ -189,9 +211,9 @@
         }
       },
       "improving": {
-        "tooFew": "Posso confrontare {{count}} take misurato di questo esercizio, e ne servono {{need}}.",
-        "tooFew_many": "Posso confrontare {{count}} take misurati di questo esercizio, e ne servono {{need}}.",
-        "tooFew_other": "Posso confrontare {{count}} take misurati di questo esercizio, e ne servono {{need}}.",
+        "tooFew": "Rispondo a questo da {{need}} take misurati di questo esercizio sulle stesse note, e finora ce n'è {{count}}. Richiedimelo quando saranno {{need}}.",
+        "tooFew_many": "Rispondo a questo da {{need}} take misurati di questo esercizio sulle stesse note, e finora ce ne sono {{count}}. Richiedimelo quando saranno {{need}}.",
+        "tooFew_other": "Rispondo a questo da {{need}} take misurati di questo esercizio sulle stesse note, e finora ce ne sono {{count}}. Richiedimelo quando saranno {{need}}.",
         "window": "Nel tuo ultimo take misurato di questo esercizio ({{count}}), il tempo era di {{to}} BPM.",
         "window_many": "Negli ultimi {{count}} take misurati di questo esercizio, il tempo è passato da {{from}} BPM nel più vecchio a {{to}} BPM nel più recente.",
         "window_other": "Negli ultimi {{count}} take misurati di questo esercizio, il tempo è passato da {{from}} BPM nel più vecchio a {{to}} BPM nel più recente.",
@@ -246,6 +268,11 @@
         }
       },
       "distance": {
+        "bars": "Il take {{take}} è stato giudicato sulle sue battute da {{from}} a {{to}}, e i numeri qui sono di quelle battute.",
+        "barsExtras": {
+          "met": "Note in più: {{value}} nelle battute da {{from}} a {{to}} del take {{take}}, entro l'asticella di {{bar}} o meno in {{over}} battute.",
+          "short": "Note in più: {{value}} nelle battute da {{from}} a {{to}} del take {{take}}, più di quante ne ammetta l'asticella ({{bar}} o meno in {{over}} battute)."
+        },
         "short": {
           "even": "Regolare: {{value}}% nel take {{take}}, a {{count}} punto dall'asticella del {{bar}}%.",
           "even_many": "Regolare: {{value}}% nel take {{take}}, a {{count}} punti dall'asticella del {{bar}}%.",
@@ -253,7 +280,7 @@
           "heard": "Note sentite: {{value}}% nel take {{take}}, a {{count}} punto dall'asticella del {{bar}}%.",
           "heard_many": "Note sentite: {{value}}% nel take {{take}}, a {{count}} punti dall'asticella del {{bar}}%.",
           "heard_other": "Note sentite: {{value}}% nel take {{take}}, a {{count}} punti dall'asticella del {{bar}}%.",
-          "extras": "Note in più: {{value}} nel take {{take}}, {{gap}} in più di quante ne ammetta l'asticella ({{bar}} o meno in {{over}} battute).",
+          "extras": "Note in più: {{value}} nel take {{take}}, più di quante ne ammetta l'asticella ({{bar}} o meno in {{over}} battute).",
           "accents": "Accenti più forti delle altre note, in media: {{value}}% nel take {{take}}, a {{count}} punto dall'asticella del {{bar}}%.",
           "accents_many": "Accenti più forti delle altre note, in media: {{value}}% nel take {{take}}, a {{count}} punti dall'asticella del {{bar}}%.",
           "accents_other": "Accenti più forti delle altre note, in media: {{value}}% nel take {{take}}, a {{count}} punti dall'asticella del {{bar}}%.",

@@ -14,6 +14,8 @@ const BYTES = 1_834_426_208;
 const feed = vi.hoisted(() => ({
   router: null as null | { chosen: boolean; state: string; download: null | { phase: string }; status: { sizeBytes: number } },
   remove: null as unknown as ReturnType<typeof vi.fn>,
+  /** The selector's rows, when a test needs a tier resident (e2e finding 15). */
+  rows: null as null | { tier: string; name: string; state: string }[],
 }));
 
 vi.mock("../../hooks/useCoachModel", async (orig) => {
@@ -21,7 +23,10 @@ vi.mock("../../hooks/useCoachModel", async (orig) => {
   const loader = await import("../../hooks/coachLoader");
   return {
     ...real,
-    useCoachModel: () => ({ ...loader.getCoachModelSnapshot(), router: feed.router }),
+    useCoachModel: () => {
+      const snap = loader.getCoachModelSnapshot();
+      return { ...snap, router: feed.router, ...(feed.rows ? { rows: feed.rows.map((r) => ({ ...snap.rows[0], ...r })) } : {}) };
+    },
     removeCoachRouter: (...args: unknown[]) => feed.remove(...args),
   };
 });
@@ -83,6 +88,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   feed.router = null;
+  feed.rows = null;
 });
 
 describe("Settings → Coach, the router's Remove", () => {
@@ -186,17 +192,19 @@ describe("Settings → Coach, the status lines with the router (M3)", () => {
     feed.router = router("onDisk", { chosen: false });
     renderSection();
     await settle();
-    expect(document.body.textContent).toContain("No coach model downloaded — the coach uses short written tips. The Ask helper is on disk, not chosen");
+    expect(document.body.textContent).toContain("No coach model downloaded — every note is the app's own. The Ask helper is on disk, not chosen");
   });
 
   it("not offered: today's 'No model downloaded'", async () => {
     setInvokeResponse("get_coach_capabilities", notResident);
     renderSection();
     await settle();
-    expect(document.body.textContent).toContain("No model downloaded — the coach uses short written tips");
+    expect(document.body.textContent).toContain("No model downloaded — every note is the app's own");
+    // e2e finding 9: no model leaves the coach whole, not reduced to "short written tips".
+    expect(document.body.textContent).not.toMatch(/written tips/);
   });
 
-  it("loading the helper while a stock model is still resident: no 'Tips and reports both use the AI' under it", async () => {
+  it("loading the helper while a stock model is still resident: no line under it saying what the stock model writes", async () => {
     setInvokeResponse("get_coach_capabilities", () => ({
       ...notResident(), modelResident: true, modelName: "Qwen3 4B", brainDownloaded: true, tipsUseModel: true, modelRole: "stock",
     }));
@@ -205,7 +213,42 @@ describe("Settings → Coach, the status lines with the router (M3)", () => {
     await settle();
     const text = document.body.textContent ?? "";
     expect(text).toContain("Loading the Ask helper — tips, notes and reports stay rule-made");
-    expect(text).not.toContain("Tips and reports both use the AI");
+    expect(text).not.toContain("Tips while you play (in English)");
+  });
+
+  // e2e finding 15: one name for one model. The stock Standard download's own
+  // GGUF metadata says "Qwen3 4B Instruct Awq"; the list under it says
+  // "Standard · Qwen3 4B · 2.5 GB".
+  it("Standard loaded: the running line names it as the list does, never by the file's own metadata", async () => {
+    setInvokeResponse("get_coach_capabilities", () => ({
+      ...notResident(), backend: "cpu", modelResident: true, modelName: "Qwen3 4B Instruct Awq", brainDownloaded: true, tipsUseModel: false, modelRole: "stock",
+    }));
+    feed.rows = [
+      { tier: "standard", name: "Qwen3 4B", state: "ready" },
+      { tier: "full", name: "Qwen3 8B", state: "notDownloaded" },
+    ];
+    renderSection({ coachBrainTier: "standard" });
+    await settle();
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("Coach model running — Standard · Qwen3 4B on CPU");
+    expect(text).not.toContain("Instruct Awq");
+    expect(text).toContain("Tips while you play: the app's own · The tools' Listen notes: may be in its own words");
+    expect(text).not.toMatch(/Reports: AI|instant templates/);
+  });
+
+  it("a resident stock model the loader cannot place in a tier keeps its own name, beside no tier's label", async () => {
+    setInvokeResponse("get_coach_capabilities", () => ({
+      ...notResident(), backend: "cpu", modelResident: true, modelName: "Some Other Model", brainDownloaded: true, tipsUseModel: false, modelRole: "stock",
+    }));
+    feed.rows = [
+      { tier: "standard", name: "Qwen3 4B", state: "onDisk" },
+      { tier: "full", name: "Qwen3 8B", state: "onDisk" },
+    ];
+    renderSection();
+    await settle();
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("Coach model running — Some Other Model on CPU");
+    expect(text).not.toMatch(/running — (Standard|Studio)/);
   });
 
   it("during the helper's download, Update and Download voices wait with their own words, not 'Downloading…'", async () => {

@@ -29,6 +29,8 @@ export type StageSnapshot = {
 
 /** How long a `hidden` waits before it is applied, so that a screen's unmount and the next one's mount do not blink. */
 export const HIDE_DELAY_MS = 120;
+/** After a new view off a Take, when the slot's rect is looked at again (`settleRect`). */
+export const SETTLE_CHECK_MS = [350, 1200] as const;
 /** How long a lost WebGL context may stay lost before the fallback takes over. */
 export const LOST_GRACE_MS = 3000;
 /**
@@ -107,6 +109,8 @@ export class StageController {
   /** A window resize arrived while no engine was there to take it. */
   private resizedWhileLoading = false;
   private rectCheck: number | null = null;
+  /** The settle checks after a new view (`settleRect`). */
+  private settleTimers: ReturnType<typeof setTimeout>[] = [];
   private takeRunning = false;
   private pluckSeq = 0;
   private unsubPalette: (() => void) | null = null;
@@ -213,6 +217,8 @@ export class StageController {
     this.lost = false;
     if (this.rectCheck !== null) cancelAnimationFrame(this.rectCheck);
     this.rectCheck = null;
+    for (const id of this.settleTimers) clearTimeout(id);
+    this.settleTimers = [];
     this.unobserveSlot();
     document.removeEventListener("visibilitychange", this.onVisibility);
     window.removeEventListener("resize", this.onResize);
@@ -254,6 +260,30 @@ export class StageController {
       this.engine.setView(view, this.lastRect, instant);
       this.scheduler.invalidate();
       this.queueRectCheck();
+      this.settleRect();
+    }
+  }
+
+  /**
+   * A screen that has just arrived is still moving for a moment: its entrance,
+   * a line that lands a render later, a font. A slot that MOVES and keeps its
+   * size is something no ResizeObserver reports, and the neck stayed framed
+   * where the slot was, over the BEAT row and the Watch / Sound controls of
+   * the ready screen after "Stop the loop" and "Move on" (e2e finding 5,
+   * 2026-11-22). So the rect is looked at again twice once the screen has
+   * settled; it is a refit only when it really moved. Never during a Take:
+   * nothing extra reads the layout then.
+   */
+  private settleRect() {
+    for (const id of this.settleTimers) clearTimeout(id);
+    this.settleTimers = [];
+    if (this.takeRunning) return;
+    for (const ms of SETTLE_CHECK_MS) {
+      this.settleTimers.push(
+        setTimeout(() => {
+          if (!this.takeRunning) this.queueRectCheck();
+        }, ms),
+      );
     }
   }
 
@@ -461,6 +491,8 @@ export class StageController {
         if (this.snap.view.kind !== "hidden") {
           this.lastRect = this.frameRect();
           engine.setView(this.snap.view, this.lastRect, true);
+          // The screen that asked may still be settling as the engine lands (review e2fb, 2).
+          this.settleRect();
         }
         if (this.deps.probe && !this.passesProbe(engine, canvas)) {
           engine.dispose();

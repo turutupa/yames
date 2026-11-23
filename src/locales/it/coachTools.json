@@ -50,6 +50,9 @@
       "openSettings": "Aprire le Impostazioni · {{section}}?",
       "returnTo": "Tornare su {{screen}}?",
       "startToday": "Avviare i {{minutes}} minuti di oggi: {{parts}} parti, prima {{title}}",
+      "startToday_one": "Avviare i {{minutes}} minuti di oggi: {{parts}} parte, prima {{title}}",
+      "startToday_many": "Avviare i {{minutes}} minuti di oggi: {{parts}} parti, prima {{title}}",
+      "startToday_other": "Avviare i {{minutes}} minuti di oggi: {{parts}} parti, prima {{title}}",
       "startTodayAt": "Avviare la sessione di oggi alla parte {{part}}: {{title}}",
       "playExercise": "Suonare {{title}} ({{path}} · Tappa {{step}}) a {{bpm}} BPM",
       "playExerciseNotAt": "Suonare {{title}} ({{path}} · Tappa {{step}}). Parte a {{bpm}} BPM, non a {{asked}}: Più veloce lo porta su un gradino alla volta.",
@@ -64,7 +67,13 @@
       "swapPart": "Parte {{part}}: {{from}} → {{to}}",
       "restorePart": "Rimettere la parte {{part}} su {{title}}",
       "setMinutes": "Oggi: {{from}} → {{to}} minuti, {{parts}} parti",
+      "setMinutes_one": "Oggi: {{from}} → {{to}} minuti, {{parts}} parte",
+      "setMinutes_many": "Oggi: {{from}} → {{to}} minuti, {{parts}} parti",
+      "setMinutes_other": "Oggi: {{from}} → {{to}} minuti, {{parts}} parti",
       "setFocus": "Oggi da {{to}} invece che da {{from}}, {{parts}} parti",
+      "setFocus_one": "Oggi da {{to}} invece che da {{from}}, {{parts}} parte",
+      "setFocus_many": "Oggi da {{to}} invece che da {{from}}, {{parts}} parti",
+      "setFocus_other": "Oggi da {{to}} invece che da {{from}}, {{parts}} parti",
       "followPath": "Seguire {{path}}",
       "followPathLevel": "Seguire {{path}} da {{level}}",
       "loadJam": "Caricare {{jam}}",
@@ -166,7 +175,7 @@
         "loopOneBar": "Questo Esercizio ha una sola battuta: chiedi la battuta 1."
       },
       "notNow": {
-        "take": "Dopo questa take.",
+        "take": "Dopo questo take.",
         "session": "Non durante una sessione. Esci prima.",
         "sessionOver": "Quella sessione è finita.",
         "here": "Non in questa schermata.",
@@ -195,7 +204,7 @@
         "alreadySubdivision": "Sono già {{subdivision}} click per battito.",
         "alreadySetting": "{{key}} è già {{value}}.",
         "alreadyGoal": "È già il tuo obiettivo.",
-        "loopHere": "Un loop parte da un Esercizio in una sessione, tra una take e l'altra."
+        "loopHere": "Un loop parte da un Esercizio in una sessione, tra un take e l'altro."
       },
       "notWiredYet": "L'app non può ancora farlo da qui.",
       "refused": {
@@ -258,17 +267,16 @@
       "devices": "Questo spetta a te. Il coach non sceglie né cambia mai i tuoi dispositivi audio. Sono nelle Impostazioni.",
       "grading": "Questo spetta a te. Il coach non cambia mai se vieni valutato. È nelle Impostazioni, e la barra della sessione lo chiede all'inizio.",
       "recording": "Questo spetta a te. Il coach non avvia né ferma mai una registrazione. La registrazione è nelle Impostazioni.",
-      "deleting": "Questo spetta a te. Il coach non elimina mai nulla: né una take, né una serie, né un preset, né un brano. Ciò che viene conservato è nelle Impostazioni.",
+      "deleting": "Questo spetta a te. Il coach non elimina mai nulla: né un take, né una serie, né un preset, né un brano. Ciò che viene conservato è nelle Impostazioni.",
       "unfollowing": "Questo spetta a te. Il coach non ti fa mai smettere di seguire un percorso. Lascialo dalla sua pagina in Percorsi.",
       "model": "Questo spetta a te. Il coach non scarica mai un modello e non ne sceglie uno. La scelta è in fondo a questo pannello e nelle Impostazioni.",
-      "grades": "Questo spetta a te. Il coach non cambia mai un voto, un tempo pulito o se una take era valida: sono misurati. Le tue take sono in Progressi.",
+      "grades": "Questo spetta a te. Il coach non cambia mai un voto, un tempo pulito o se un take era valido: sono misurati. I tuoi take sono in Progressi.",
       "showSettings": "Mostrami nelle Impostazioni",
       "showPaths": "Mostrami in Percorsi",
       "showProgress": "Mostrami in Progressi"
     },
     "source": {
-      "did": "Fatto dall'app",
-      "app": "L'app"
+      "did": "Fatto dall'app"
     },
     "ui": {
       "notNow": "Non ora",
@@ -303,7 +311,7 @@
       "tools": "Strumenti",
       "songs": "Brani",
       "recording": "Registrazione",
-      "keepTakes": "Conservare le take",
+      "keepTakes": "Conservare i take",
       "about": "Informazioni"
     },
     "setting": {
@@ -318,7 +326,7 @@
     "value": {
       "on": "attivo",
       "off": "disattivo",
-      "auto": "non impostato: sceglie l'app (disattivo in una take valutata con il microfono)",
+      "auto": "non impostato: sceglie l'app (disattivo in un take valutato con il microfono)",
       "percent": "{{n}}%",
       "mix": "il tuo mix di percorsi",
       "view": {

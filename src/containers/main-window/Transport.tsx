@@ -22,9 +22,11 @@ interface TransportProps {
    * sentence was never how the code worked: Play never turned the input on,
    * the coach panel's Start did. With the panel's Start gone this switch is
    * the only thing in the tools that does, and it is never on by itself.
-   * Absent where the screen has no tools' coach (Songs).
+   * On Songs (finding 21) the same switch turns the input on for the Songs
+   * review (`useSongsListen`); `hint: "songs"` says where it ends. Absent,
+   * the bar shows the plain input readout.
    */
-  listen?: { on: boolean; onToggle: () => void };
+  listen?: { on: boolean; onToggle: () => void; hint?: "songs" };
   playShortcut?: string;
   /**
    * Count the first bar in before anything starts. EVERY mode (2026-09-19).
@@ -438,7 +440,8 @@ export function Transport({
        * place, not in colour alone; while it listens the lamp beside the word
        * is the one place in the app that shows whether sound is arriving.
        *
-       * Where there is no tools' coach (Songs) it is the readout it always
+       * On Songs it is the same switch, for the input the Songs review listens
+       * on (finding 21). Where no switch is given it is the readout it always
        * was: "Listening" with the lamp, or "Input off".
        *
        * All of these are the coach and the microphone it listens on. A phone
@@ -452,7 +455,7 @@ export function Transport({
             aria-checked={listen.on}
             className={`transport-input transport-listen ${listen.on ? "on" : ""} ${listen.on && listening ? "listening" : ""}`}
             onClick={listen.onToggle}
-            title={t("transport.listenHint")}
+            title={listen.hint === "songs" ? t("transport.listenHintSongs") : t("transport.listenHint")}
             data-testid="transport-listen"
           >
             <span className="transport-switch-track" aria-hidden="true" />

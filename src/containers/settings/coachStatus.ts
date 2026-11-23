@@ -27,9 +27,21 @@ export type CoachStatusLabel = {
   tone: "ok" | "warn" | "info";
 };
 
+/**
+ * The name the running line gives the resident model (e2e finding 15: one
+ * name for one model). `stock`: the tier the loader holds, named as the list
+ * of models on disk names it ("Standard · Qwen3 4B"), or null when the loader
+ * cannot say which tier's file is resident; `router`: the Ask helper's model.
+ * Without one, the line falls back to the file's own GGUF name, which is then
+ * not the name of any tier ("Qwen3 4B Instruct Awq" is the stock Standard
+ * file's own metadata, so a tier's file is never left to it).
+ */
+export type ResidentNames = { stock?: string | null; router?: string | null };
+
 export function coachStatusLabel(
   caps: CoachCapabilities | null,
   brainDownloaded: boolean,
+  names: ResidentNames = {},
 ): CoachStatusLabel | null {
   // Capabilities not fetched yet — render nothing rather than guessing.
   // A flash of "Template coach" on a machine that has a working brain
@@ -55,15 +67,16 @@ export function coachStatusLabel(
     if (caps.modelRole === "router") {
       return {
         key: "settings.coach.statusRouterActive",
-        params: { model: caps.modelName ?? "model", backend: backendLabel(caps.backend) },
+        params: { model: names.router ?? caps.modelName ?? "model", backend: backendLabel(caps.backend) },
         tone: "ok",
       };
     }
     return {
       key: "settings.coach.statusActive",
       params: {
-        // From GGUF metadata ("Qwen3 4B"), not the file name on disk.
-        model: caps.modelName ?? "model",
+        // The tier's name when the loader holds a tier's file; else the
+        // GGUF metadata's own name, never the file name on disk.
+        model: names.stock ?? caps.modelName ?? "model",
         backend: backendLabel(caps.backend),
       },
       tone: "ok",

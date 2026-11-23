@@ -22,7 +22,8 @@
       "subtitleTouch": "Tippe auf eine Karte, um den Klick zu hören oder das Design zu testen. Das Design kleidet Heute, die Pfade und das Griffbrett.",
       "soundHeading": "Klick-Sound",
       "themeHeading": "Design",
-      "moreThemes": "Mehr Designs in den Einstellungen"
+      "moreThemes": "Mehr Designs in den Einstellungen",
+      "current": "Gerade aktiv: {{name}}. Wähle eine andere Karte, um zu wechseln."
     },
     "handsFree": {
       "title": "Die Hände bleiben am Instrument",
@@ -68,7 +69,7 @@
     "coach": {
       "title": "Übungscoach",
       "what1": "Der Coach liest deine Takes und deine Pfade: Er gibt dir die Zeile für Heute, eine Notiz nach einem Take und antwortet, wenn du fragst.",
-      "question": "Soll ein Modell die Notizen des Coachs auch mit eigenen Worten formulieren?",
+      "question": "Soll ein Modell einige Notizen des Coachs auch mit eigenen Worten formulieren?",
       "withoutModel": "Aus gibt dir trotzdem die Zeile, die Notiz, die Werkzeuge und Antworten aus deinen Takes und Pfaden.",
       "modelBuys": "Mit einem Modell können die Notiz der Werkzeuge, wenn ein Lauf mit Zuhören endet, und die Zusammenfassung, wenn Zuhören ausgeschaltet wird, in den eigenen Worten des Modells stehen, auf Englisch auch die Tipps während des Spielens. Die Notizen einer Session und die Antworten von Fragen bleiben die eigenen der App, und alles Gemessene kommt in jedem Fall aus der App.",
       "privacy": "Alles läuft auf diesem Rechner. Dein Audio verlässt ihn nie, und Release-Builds nehmen nichts auf.",
@@ -83,7 +84,7 @@
       },
       "studio": {
         "title": "Studio-Modell",
-        "desc": "Qwen3 8B · ~5 GB Download · ~8 GB RAM. Ausführlicheres Feedback und Übungspläne."
+        "desc": "Qwen3 8B · ~5 GB Download · ~8 GB RAM. Größer und langsamer als Standard, für dieselben Notizen."
       },
       "studioNeedsRam": "Studio braucht mindestens 16 GB RAM – dieser Rechner hat {{gb}} GB.",
       "standardNeedsRam": "Das Standard-Modell braucht mindestens 8 GB RAM – dieser Rechner hat {{gb}} GB.",
@@ -174,7 +175,7 @@
         "yes": "Ja, bewerte mein Spiel",
         "yesDesc": "Yames hört über ein Mikrofon oder einen direkten Eingang zu und prüft Timing und Töne. Als Nächstes richtest du es ein.",
         "no": "Nein, nur Klick und Bild",
-        "noDesc": "Nichts hört zu, und kein Mikrofon wird angefragt. Minuten und Serie zählen trotzdem.",
+        "noDesc": "Nichts hört zu, und kein Mikrofon wird angefragt. Minuten und Takes zählen trotzdem.",
         "noNote": "Sessions laufen ohne Bewertung. Du kannst sie in jeder Session oder in den Einstellungen einschalten."
       }
     },
@@ -210,6 +211,7 @@
       "coachTiming": "Aus: Antworten aus deinen Takes und Pfaden",
       "inputNone": "Nicht eingerichtet",
       "instrumentNone": "Noch nicht gewählt",
+      "asNow": "{{name}}, wie bisher",
       "alwaysOnTop": "Immer im Vordergrund",
       "start": "Weiter zu Heute",
       "tour": "Zeig mir alles",
@@ -325,7 +327,7 @@
         "progress": {
           "title": "Sauberes Tempo",
           "body": "Fortschritt zählt sauberes Tempo: das schnellste, bei dem du die Latte geschafft hast, nicht nur das schnellste, das du gespielt hast. Diese Zahl soll wachsen.",
-          "bodyOff": "Fortschritt zeigt deine Minuten, deine Serie und die Tempos, die du gespielt hast. Mit Bewertung kommt dein sauberes Tempo dazu.",
+          "bodyOff": "Fortschritt zeigt deine Minuten, deine Takes und die Tempos, die du gespielt hast. Mit Bewertung kommt dein sauberes Tempo dazu.",
           "bodyAsk": "Fortschritt zählt sauberes Tempo: das schnellste, bei dem du die Latte geschafft hast, nicht nur das schnellste, das du gespielt hast. Diese Zahl soll wachsen."
         }
       }

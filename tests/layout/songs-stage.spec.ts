@@ -293,21 +293,26 @@ test.describe("the tab uses all the room", () => {
       .poll(() => page.evaluate(() => document.activeElement?.className ?? ""))
       .toContain("songs-tab-overlay");
 
-    const watching = page.evaluate(
-      () =>
-        new Promise<boolean>((resolve) => {
-          document.addEventListener(
-            "keydown",
-            (e) => {
-              if (e.key === " ") resolve(e.defaultPrevented);
-            },
-            { once: true },
-          );
-        }),
-    );
+    // The listener is in place before the key is pressed (an awaited step:
+    // a promise left pending raced the press under load and waited out the
+    // test's 90 s), and it notes the first Space only, whatever other key
+    // comes by.
+    type Watch = { yamesSpacePrevented?: boolean | null };
+    await page.evaluate(() => {
+      const w = window as unknown as Watch;
+      w.yamesSpacePrevented = null;
+      document.addEventListener("keydown", (e) => {
+        if (e.key === " " && w.yamesSpacePrevented === null) w.yamesSpacePrevented = e.defaultPrevented;
+      });
+    });
     await page.keyboard.press("Space");
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as Watch).yamesSpacePrevented ?? null), {
+        message: "the page saw the space bar",
+      })
+      .not.toBeNull();
     expect(
-      await watching,
+      await page.evaluate(() => (window as unknown as Watch).yamesSpacePrevented),
       "the space bar was left to the browser, which scrolls the page of music",
     ).toBe(true);
 

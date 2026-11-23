@@ -17,6 +17,7 @@ import { BPM, fixture, said, TUNE } from "./cardFixtures";
 import { CUSTOM_PATH_ID } from "../../paths/custom";
 import { isMarkedNotFair } from "../../session/progress";
 import { cardsHere, runFactCard } from "./intents";
+import { cardChipsFor } from "./suggest";
 
 /** English, as i18next would say it: the bare key is the singular, `_other` the rest. */
 function english(l: Line): string {
@@ -128,7 +129,10 @@ describe("what changed since the last Take", () => {
     const c = card(whatChanged(withHistory({}, []).ctx));
     expect(keys(c)).toEqual(["changed.first"]);
     expect(c.source).toEqual({ kind: "app" });
-    expect(text(c)).toBe("I have no measured Take of this Exercise before Take 2, so there is nothing to compare it with.");
+    // Finding 23: what is needed and when.
+    expect(text(c)).toBe(
+      "Take 2 is the first measured Take of this Exercise, so there is nothing to compare it with yet: that takes two measured Takes of it on the same notes.",
+    );
   });
 
   it("79 → 90: the number each Take kept, the tempo of each, and the verdict of each", () => {
@@ -137,10 +141,12 @@ describe("what changed since the last Take", () => {
     expect(c.lines.map(said)).toEqual([
       "ask.card.changed.tempo(take=2,before=85,bpm=90)",
       "ask.card.changed.metric.even(take=2,before=79,now=90)",
+      // This Take's 90% is the scorer's bars 1 to 4: named (e2fd second review, item 2).
+      "ask.card.changed.barsNow(take=2,from=1,to=4)",
       "ask.card.changed.verdict.nowPassed(take=2)",
     ]);
     expect(text(c)).toBe(
-      "The last measured Take before Take 2 was at 85 BPM; Take 2 was at 90 BPM. Even: 79% in that Take, 90% in Take 2. That Take was below the pass mark; Take 2 met it.",
+      "The last measured Take before Take 2 was at 85 BPM; Take 2 was at 90 BPM. Even: 79% in that Take, 90% in Take 2. Take 2's number was measured on its bars 1 to 4. That Take was below the pass mark; Take 2 met it.",
     );
     expect(c.source).toEqual({ kind: "measured", take: 2 });
   });
@@ -216,15 +222,71 @@ describe("what changed since the last Take", () => {
     expect(c.lines.map(said)).toContain("ask.card.changed.metric.even(take=2,before=70,now=90)");
     expect(c.lines.map(said)[0]).toBe("ask.card.changed.tempo(take=2,before=80,bpm=90)");
     expect(text(c)).not.toMatch(/100|82%/);
-    expect(english(c.lines[c.lines.length - 1])).toBe("I left out 1 Take played on another version of this Exercise.");
+    // Leg askrest (finding 23): the one way the left-out Take differs, in a player's words.
+    expect(english(c.lines[c.lines.length - 1])).toBe("I left out 1 Take played at another place on the neck.");
+  });
+
+  it("finding 23: the chips offer 'What changed' and 'Am I improving' only where the card compares something", () => {
+    const shapes = (ctx: CoachContext) => cardChipsFor(ctx, "askAbove").flatMap((c) => (c.kind === "card" ? [c.shape] : []));
+    // Take 1 of the Exercise, nothing before it: neither chip (each could only say "nothing yet").
+    const first = withHistory({}, []).ctx;
+    expect(cardsHere(first)).toContain("what_changed");
+    expect(shapes(first)).not.toContain("what_changed");
+    expect(shapes(first)).not.toContain("improving");
+    // The earlier Take on other notes only: still nothing to compare.
+    const other = withHistory({ exercise: VARIED }, [stored({ variantSeed: 0 })], { exercise: VARIED, variantSeed: 1 }).ctx;
+    expect(shapes(other)).not.toContain("what_changed");
+    // A measured Take before it on the same notes: offered.
+    const before = withHistory({}, [stored({})]).ctx;
+    expect(card(whatChanged(before)).source.kind).toBe("measured");
+    expect(shapes(before)).toContain("what_changed");
+  });
+
+  it("finding 23: each way two versions can differ is said in its own words; two ways at once, or a Take whose notes are not known, say 'another version'", () => {
+    const by = (params: Array<Record<string, string>>): Exercise => ({
+      ...VARIED,
+      variation: { ...VARIED.variation!, variants: VARIED.variation!.variants!.map((v, i) => ({ ...v, params: params[i] })) },
+    });
+    const cases: Array<[Array<Record<string, string>>, string]> = [
+      [[{ stringSet: "low E and A" }, { stringSet: "D and G" }], "I left out 1 Take played on other strings."],
+      [[{ key: "A" }, { key: "C" }], "I left out 1 Take played in another key."],
+      [[{ position: "1" }, { position: "5" }], "I left out 1 Take played at another place on the neck."],
+      [[{ shapeOrder: "up" }, { shapeOrder: "down" }], "I left out 1 Take played with the shapes in another order."],
+      [[{ progression: "I-IV" }, { progression: "I-V" }], "I left out 1 Take played over other chords."],
+      [[{ key: "A", position: "1" }, { key: "C", position: "5" }], "I left out 1 Take played on another version of this Exercise."],
+    ];
+    for (const [params, words] of cases) {
+      const ex = by(params);
+      const c = card(whatChanged(withHistory({ exercise: ex }, [stored({ variantSeed: 0, ago: 1 })], { exercise: ex, variantSeed: 1 }).ctx));
+      expect(english(c.lines[c.lines.length - 1]), JSON.stringify(params)).toBe(words);
+    }
+    // Two left out on other strings: the plural.
+    const strings = by([{ stringSet: "low E and A" }, { stringSet: "D and G" }]);
+    const two = card(improving(withHistory({ exercise: strings }, [stored({ variantSeed: 0 }), stored({ variantSeed: 0, ago: 2 })], { exercise: strings, variantSeed: 1 }).ctx));
+    expect(english(two.lines[two.lines.length - 1])).toBe("I left out 2 Takes played on other strings.");
+    // A stored Take with no variant kept: its notes are not known, so not "other strings".
+    const unknown = card(whatChanged(withHistory({ exercise: strings }, [stored({ ago: 1 })], { exercise: strings, variantSeed: 1 }).ctx));
+    expect(english(unknown.lines[unknown.lines.length - 1])).toBe("I left out 1 Take played on another version of this Exercise.");
   });
 
   it("only Takes on other variants before it: says so, never 'no measured Take of this Exercise'", () => {
     const history = [stored({ variantSeed: 0, ago: 1 }), stored({ variantSeed: 0, ago: 2 })];
     const c = card(whatChanged(withHistory({ exercise: VARIED }, history, { exercise: VARIED, variantSeed: 1 }).ctx));
-    expect(keys(c)).toEqual(["changed.noneAlike", "history.otherNotes"]);
+    expect(keys(c)).toEqual(["changed.noneAlike", "history.otherBy.position"]);
+    // Finding 23: what is needed and when, and what differed in the left-out Takes.
     expect(text(c)).toBe(
-      "I have no measured Take of this version of the Exercise before Take 2 that I can compare it with. I left out 2 Takes played on other versions of this Exercise.",
+      "Take 2 is the first measured Take of this Exercise on these notes, so there is nothing to compare it with yet: that takes two measured Takes of it on the same notes. I left out 2 Takes played at other places on the neck.",
+    );
+  });
+
+  it("review askrest-2 M1: a Take on these notes marked not fair, and one on other notes: never 'the first on these notes'", () => {
+    // The planner's own rotation: variant b marked not fair, then a, then b again (this Take).
+    const history = [stored({ variantSeed: 0, ago: 1 }), stored({ variantSeed: 1, fair: "no", ago: 2 })];
+    const c = card(whatChanged(withHistory({ exercise: VARIED }, history, { exercise: VARIED, variantSeed: 1 }).ctx));
+    expect(keys(c)).not.toContain("changed.noneAlike");
+    expect(keys(c)).toEqual(["changed.onlyUnfair", "history.leftOut", "history.otherBy.position"]);
+    expect(text(c)).toBe(
+      "The only measured Takes of this Exercise on these notes before Take 2 are ones you marked as not fair, so I don't compare it with them. I left out 1 Take you marked as not fair. I left out 1 Take played at another place on the neck.",
     );
   });
 
@@ -249,7 +311,10 @@ describe("am I improving", () => {
   it("fewer than three measured Takes: says how many, and that it takes three", () => {
     const c = card(improving(withHistory({}, [stored({}), stored({ ago: 2 })]).ctx));
     expect(c.lines.map(said)).toEqual(["ask.card.improving.tooFew(count=2,need=3)"]);
-    expect(text(c)).toBe("I can compare 2 measured Takes of this Exercise, and it takes 3.");
+    // Finding 23: "3" of what, and when there will be an answer.
+    expect(text(c)).toBe("I answer that from 3 measured Takes of this Exercise on the same notes, and so far there are 2. Ask me again once there are 3.");
+    const one = card(improving(withHistory({}, [stored({})]).ctx));
+    expect(text(one)).toBe("I answer that from 3 measured Takes of this Exercise on the same notes, and so far there is 1. Ask me again once there are 3.");
     expect(c.source).toEqual({ kind: "app" });
   });
 
@@ -328,7 +393,7 @@ describe("am I improving", () => {
     const c = card(improving(withHistory({ exercise: VARIED }, history, { exercise: VARIED, variantSeed: 1 }).ctx));
     expect(said(c.lines[0])).toBe("ask.card.improving.window(count=3,from=80,to=90)");
     expect(text(c)).not.toMatch(/140|99%/);
-    expect(english(c.lines[c.lines.length - 1])).toBe("I left out 1 Take played on another version of this Exercise.");
+    expect(english(c.lines[c.lines.length - 1])).toBe("I left out 1 Take played at another place on the neck.");
   });
 
   it("none earned one: says none", () => {
@@ -436,11 +501,13 @@ describe("how far the pass mark is", () => {
     const { ctx, exercise } = fixture({ failOn: "timingEvenness", slipped: [0, 4] });
     const c = card(passMarkDistance(ctx));
     const got = c.lines.map(said);
-    expect(got[0]).toBe("ask.card.distance.short.even(take=2,value=79,bar=85,over=4,count=6)");
+    // The fixture's window is bars 1 to 4 of 10: named first (e2fd second review, item 2).
+    expect(got[0]).toBe("ask.card.distance.bars(take=2,from=1,to=4)");
+    expect(got[1]).toBe("ask.card.distance.short.even(take=2,value=79,bar=85,over=4,count=6)");
     expect(got).toContain("ask.card.distance.met.heard(take=2,value=100,bar=95,over=4)");
-    expect(got).toContain("ask.card.distance.met.extras(take=2,value=0,bar=2,over=4)");
+    expect(got).toContain("ask.card.distance.barsExtras.met(take=2,value=0,bar=2,over=4,from=1,to=4)");
     expect(got[got.length - 1]).toBe(`ask.card.distance.tempo(take=2,bpm=90,passAt=${exercise.tempo.passAtBpm})`);
-    expect(english(c.lines[0])).toBe("Even: 79% in Take 2, 6 points short of the pass mark of 85%.");
+    expect(english(c.lines[1])).toBe("Even: 79% in Take 2, 6 points short of the pass mark of 85%.");
     expect(c.source).toEqual({ kind: "measured", take: 2 });
   });
 
@@ -455,15 +522,15 @@ describe("how far the pass mark is", () => {
     const checks = f.outcome.grade.checks.map((c) => (c.metric === "timingEvenness" ? { ...c, value: 0.846, met: false } : c));
     const ctx = { ...f.ctx, lastTake: { ...f.outcome, grade: { ...f.outcome.grade, checks } } };
     const c = card(passMarkDistance(ctx));
-    expect(said(c.lines[0])).toBe("ask.card.distance.under.even(take=2,bar=85)");
-    expect(english(c.lines[0])).toBe("Even in Take 2: less than a point short of the pass mark of 85%.");
+    expect(said(c.lines[1])).toBe("ask.card.distance.under.even(take=2,bar=85)");
+    expect(english(c.lines[1])).toBe("Even in Take 2: less than a point short of the pass mark of 85%.");
   });
 
   it("short by one point: '1 point', never '1 points' (int1b)", () => {
     const f = fixture({ failOn: "timingEvenness", slipped: [0, 4] });
     const checks = f.outcome.grade.checks.map((c) => (c.metric === "timingEvenness" ? { ...c, value: 0.84, met: false } : c));
     const ctx = { ...f.ctx, lastTake: { ...f.outcome, grade: { ...f.outcome.grade, checks } } };
-    expect(english(card(passMarkDistance(ctx)).lines[0])).toBe("Even: 84% in Take 2, 1 point short of the pass mark of 85%.");
+    expect(english(card(passMarkDistance(ctx)).lines[1])).toBe("Even: 84% in Take 2, 1 point short of the pass mark of 85%.");
   });
 
   it("a check the cards have no words for is counted and said, never skipped (int1b)", () => {
@@ -478,11 +545,17 @@ describe("how far the pass mark is", () => {
     expect(keys(card(passMarkDistance(only)))).toContain("distance.unnamed");
   });
 
-  it("extra notes over the ceiling: how many more than it allows", () => {
+  it("extra notes over the ceiling: the Take's count, as its result printed it, and the mark per four bars (e2e finding 2)", () => {
     const f = fixture({ failOn: "timingEvenness", slipped: [0, 4] });
+    // The scorer's rate is 4 per four bars; the Take had 10, and its result says 10.
     const checks = f.outcome.grade.checks.map((c) => (c.metric === "extraNotes" ? { ...c, value: 4, met: false } : c));
-    const ctx = { ...f.ctx, lastTake: { ...f.outcome, grade: { ...f.outcome.grade, checks } } };
-    expect(card(passMarkDistance(ctx)).lines.map(said)).toContain("ask.card.distance.short.extras(take=2,value=4,bar=2,over=4,gap=2)");
+    // A window that is the whole Take (a named stretch is the test above it).
+    const measures = { ...f.outcome.measures, extras: 10, pass: { ...f.outcome.measures.pass!, windowBars: 10 } };
+    const ctx = { ...f.ctx, lastTake: { ...f.outcome, measures, grade: { ...f.outcome.grade, checks } } };
+    expect(card(passMarkDistance(ctx)).lines.map(said)).toContain("ask.card.distance.short.extras(take=2,value=10,bar=2,over=4)");
+    // Bars 1 to 4 judged: their own count, named (4 per four bars over four bars is 4).
+    const windowed = { ...f.ctx, lastTake: { ...f.outcome, measures: { ...measures, pass: f.outcome.measures.pass }, grade: { ...f.outcome.grade, checks } } };
+    expect(card(passMarkDistance(windowed)).lines.map(said)).toContain("ask.card.distance.barsExtras.short(take=2,value=4,bar=2,over=4,from=1,to=4)");
   });
 
   it("a check not measured is counted, never given a number", () => {
@@ -492,6 +565,18 @@ describe("how far the pass mark is", () => {
     const c = card(passMarkDistance(ctx));
     expect(c.lines.map(said)).toContain("ask.card.distance.unmeasured(take=2,count=1)");
     expect(keys(c).some((k) => k.endsWith(".heard"))).toBe(false);
+  });
+
+  it("a window that is a stretch of the Take: named first, and the extra notes are that stretch's, never the Take's six 'within the pass mark' (e2fd second review, item 2)", () => {
+    // The scorer judged bars 1 to 4 (no extras there); the whole Take had 6 in 10 bars, over the mark.
+    const { ctx } = fixture({ extras: 6 });
+    const c = card(passMarkDistance(ctx));
+    const got = c.lines.map(said);
+    expect(got[0]).toBe("ask.card.distance.bars(take=2,from=1,to=4)");
+    expect(got).toContain("ask.card.distance.barsExtras.met(take=2,value=0,bar=2,over=4,from=1,to=4)");
+    expect(got.some((l) => l.startsWith("ask.card.distance.met.extras"))).toBe(false);
+    expect(text(c)).not.toMatch(/Extra notes: 6 .*within the pass mark/);
+    expect(english(c.lines[0])).toBe("Take 2 was judged on its bars 1 to 4, and the numbers here are from those bars.");
   });
 
   it("a Take not caught: its reason, no distance", () => {

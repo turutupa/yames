@@ -298,6 +298,57 @@
   padding: 5px 8px;
 }
 
+/* In the bar's own room (finding 18: over the bar, the toast covered Vol and
+   Voice). The slot is what the bar's controls leave, so the toast is one more
+   thing in the bar, never on top of one. Its sentence gives way first (an
+   ellipsis, then nothing); when even the two buttons do not fit, it hangs
+   just under the bar, over the top of the page (its margin, or a heading),
+   as wide as the bar and no wider, wrapping its sentence (a French or Dutch
+   one is half again as long as the English). */
+.main-header:has(> .header-mode-slot > .tour-offer) {
+  position: relative;
+}
+.header-mode-slot > .tour-offer {
+  position: relative;
+  top: auto;
+  left: auto;
+  transform: none;
+  z-index: auto;
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 999px;
+  box-shadow: none;
+  animation-name: tour-fade-in;
+}
+.header-mode-slot > .tour-offer .tour-offer-text {
+  min-width: 0;
+  white-space: nowrap;
+}
+@container modebar (max-width: 300px) {
+  .header-mode-slot > .tour-offer .tour-offer-text {
+    display: none;
+  }
+}
+@container modebar (max-width: 200px) {
+  .header-mode-slot > .tour-offer {
+    position: absolute;
+    /* Against the bar itself (made relative above): 8 px under its edge,
+       inside its gutters (24 px left, 20 px right). */
+    top: calc(100% + 8px);
+    left: 24px;
+    z-index: 200;
+    width: max-content;
+    max-width: calc(100% - 44px);
+    border-radius: 16px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+  }
+  .header-mode-slot > .tour-offer .tour-offer-text {
+    display: inline;
+    white-space: normal;
+  }
+}
+
 @keyframes tour-fade-in {
   from {
     opacity: 0;

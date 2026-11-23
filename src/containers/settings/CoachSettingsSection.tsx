@@ -200,6 +200,15 @@ export function CoachSettingsSection({
     }, 1000);
     return () => clearInterval(id);
   }, [coachCaps?.loading]);
+  // One name for one model (e2e finding 15): the running line names the tier
+  // the loader holds as the list below names it ("Standard · Qwen3 4B"), not
+  // the file's own metadata ("Qwen3 4B Instruct Awq" is what the stock
+  // Standard download says of itself).
+  const residentRow = model.rows.find((r) => r.state === "ready");
+  const residentNames = {
+    stock: residentRow ? t("coachModel.name", { tier: t(brainTierLabelKey(residentRow.tier)), model: residentRow.name }) : null,
+    router: ROUTER_MODEL_NAME,
+  };
   const coachStatus = withRouterState(
     withLoaderState(
       coachStatusLabel(
@@ -207,6 +216,7 @@ export function CoachSettingsSection({
         // Prefer the capabilities snapshot: it and the residency flag were
         // read in the same call, so the two can never disagree.
         coachCaps?.brainDownloaded ?? !!modelStatus?.brainReady,
+        residentNames,
       ),
       model.state,
     ),
@@ -571,14 +581,18 @@ export function CoachSettingsSection({
               })}
             </ul>
           )}
-          <p className="setting-hint" style={{ marginBottom: 8 }}>
-            {t("settings.coach.installed", {
-              tier: tiersOnDisk(modelStatus)
-                .map((x) => t(brainTierLabelKey(x)))
-                .join(" + ") || t(brainTierLabelKey(modelStatus.brainTier)),
-              size: formatBytes(modelStatus.brainSizeBytes + modelStatus.voiceSizeBytes),
-            })}
-          </p>
+          {/* Only when no model is listed above: the list already names each
+              one with its size, and a second line in other units ("Standard
+              coach installed (2.33 GB)" under "Standard · Qwen3 4B · 2.5 GB")
+              was a third description of one model (e2e finding 15). */}
+          {tiersOnDisk(modelStatus).length === 0 && (
+            <p className="setting-hint" style={{ marginBottom: 8 }} data-testid="coach-installed-line">
+              {t("settings.coach.installed", {
+                tier: t(brainTierLabelKey(modelStatus.brainTier)),
+                size: formatBytes(modelStatus.brainSizeBytes + modelStatus.voiceSizeBytes),
+              })}
+            </p>
+          )}
           <button
             className="coach-download-btn"
             disabled={removing || removingTier !== null || modelDownloading}
@@ -848,7 +862,15 @@ export function CoachSettingsSection({
         <div className="setting-label">
           <label>{t("jam.cues.label")}</label>
           <span className="setting-hint">
-            {modelStatus?.voiceReady ? t("jam.cues.hint") : t("settings.coach.cuesNoVoice")}
+            {/* With a model already installed the way to a voice is the
+                Download voices button above, not choosing a model again
+                (e2e finding 15: "choose Standard or Studio" beside a
+                Standard that was running). */}
+            {modelStatus?.voiceReady
+              ? t("jam.cues.hint")
+              : modelStatus?.brainReady
+                ? t("settings.coach.cuesNoVoiceDownload")
+                : t("settings.coach.cuesNoVoice")}
           </span>
         </div>
         <div className="toggle-group">

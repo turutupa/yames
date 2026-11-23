@@ -284,7 +284,7 @@ describe("SettingsView on a phone", () => {
     expect(coach.querySelector('[data-coach-group="answers"] button')).toBeNull();
     expect(screen.getByTestId("coach-reminder-row")).toBeInTheDocument();
     expect(screen.queryByText("Download voices")).toBeNull();
-    expect(screen.queryByText("Voice Name")).toBeNull();
+    expect(screen.queryByText("Voice name")).toBeNull();
     // Review c6a L5: Voice and In the tools are absent from the whole page, not
     // only from the coach section, with the rows they hold.
     expect(document.querySelector('[data-coach-group="voice"]')).toBeNull();

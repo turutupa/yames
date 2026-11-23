@@ -63,6 +63,7 @@
     "label": "Koç modeli",
     "button": "Koç modeli: {{choice}}, {{state}}",
     "entry": "{{tier}} · {{model}} · {{size}}",
+    "name": "{{tier}} · {{model}}",
     "offHint": "Yüklü dil modeli yok. Koç yine de kendi kurallarıyla çalışır.",
     "memory": "Bu bilgisayarın {{total}} belleğinden en az {{used}} kullanır",
     "memoryUnknown": "En az {{used}} bellek kullanır",

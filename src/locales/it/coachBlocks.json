@@ -46,9 +46,9 @@
       "soon": "La tablatura di queste battute arriva presto."
     },
     "take": {
-      "whole": "La tua take di {{title}}",
-      "any": "La tua take",
-      "soon": "Riascoltare una take arriva presto."
+      "whole": "Il tuo take di {{title}}",
+      "any": "Il tuo take",
+      "soon": "Riascoltare un take arriva presto."
     },
     "source": {
       "measured": "Misurato",

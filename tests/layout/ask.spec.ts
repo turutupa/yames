@@ -29,6 +29,41 @@ async function rect(page: Page, sel: string): Promise<R | null> {
   }, sel);
 }
 
+/**
+ * Where a box rests: every finite animation or transition on it or on a box
+ * that holds it (the view's entrance is a scale on the page, and it is not
+ * one of the `session-` ones `settleAnimations` finishes) is waited out
+ * first, then two frames. What was still moving is logged, so a run says
+ * which measurement it would have caught mid-way.
+ */
+async function restingRect(page: Page, sel: string): Promise<R | null> {
+  const moving = await page.evaluate(async (s) => {
+    const e = document.querySelector(s);
+    if (!e) return [];
+    const running = document.getAnimations().filter((a) => {
+      const target = (a.effect as KeyframeEffect | null)?.target;
+      const end = a.effect?.getComputedTiming().endTime;
+      return (
+        !!target &&
+        target.contains(e) &&
+        a.playState === "running" &&
+        typeof end === "number" &&
+        Number.isFinite(end)
+      );
+    });
+    const named = running.map((a) => {
+      const target = (a.effect as KeyframeEffect).target as Element;
+      const what = a instanceof CSSAnimation ? a.animationName : a instanceof CSSTransition ? `transition ${a.transitionProperty}` : "animation";
+      return `${what} on .${String(target.className).split(" ").join(".")} at ${Math.round(Number(a.currentTime))} ms, scale ${(e.getBoundingClientRect().width / (e as HTMLElement).offsetWidth).toFixed(4)}`;
+    });
+    await Promise.all(running.map((a) => a.finished.catch(() => undefined)));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    return named;
+  }, sel);
+  if (moving.length) console.log(`restingRect(${sel}) waited for: ${moving.join("; ")}`);
+  return rect(page, sel);
+}
+
 async function position(page: Page, sel: string): Promise<string> {
   return page.evaluate((s) => getComputedStyle(document.querySelector(s)!).position, sel);
 }
@@ -151,7 +186,7 @@ for (const theme of THEMES) {
         await openShot(page, "session-ready", size, theme);
         await settleAnimations(page);
         await page.waitForTimeout(1000);
-        const before = (await rect(page, ".session-practice-hero"))!;
+        const before = (await restingRect(page, ".session-practice-hero"))!;
         const headBefore = (await rect(page, ".practice-head"))!;
         await page.locator('[data-testid="session-coach-ask"]').click();
         await expect(page.locator(".ask-panel")).toBeVisible();
@@ -168,7 +203,7 @@ for (const theme of THEMES) {
         expect(title.right, "the title left of the switch").toBeLessThanOrEqual(sw!.left + 0.5);
         const head = (await rect(page, ".practice-head"))!;
         expect(head.height, "the head keeps its height").toBeCloseTo(headBefore.height, 0);
-        const open = (await rect(page, ".session-practice-hero"))!;
+        const open = (await restingRect(page, ".session-practice-hero"))!;
         expect([open.width, open.height], "the picture keeps its frame").toEqual([before.width, before.height]);
       });
     }

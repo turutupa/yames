@@ -22,7 +22,8 @@
       "subtitleTouch": "Toque em um cartão para ouvir o clique ou testar o tema. O tema veste Hoje, as Trilhas e o braço.",
       "soundHeading": "Som do clique",
       "themeHeading": "Tema",
-      "moreThemes": "Mais temas em Configurações"
+      "moreThemes": "Mais temas em Configurações",
+      "current": "Em uso agora: {{name}}. Escolha outro cartão para mudar."
     },
     "handsFree": {
       "title": "As mãos ficam no instrumento",
@@ -68,7 +69,7 @@
     "coach": {
       "title": "Coach de estudo",
       "what1": "O coach lê suas tomadas e suas trilhas: dá a linha de Hoje, uma nota depois de uma tomada e responde quando você pergunta.",
-      "question": "Um modelo deve também pôr as notas do coach com as próprias palavras?",
+      "question": "Um modelo deve também pôr algumas notas do coach com as próprias palavras?",
       "withoutModel": "Desligado, você continua com a linha, a nota, as ferramentas e respostas a partir das suas tomadas e trilhas.",
       "modelBuys": "Com um modelo, a nota das ferramentas quando o Ouvir para e o resumo quando o Ouvir é desligado podem vir nas palavras do próprio modelo, e em inglês também as dicas enquanto você toca. As notas de uma sessão e as respostas de Perguntar continuam sendo do próprio app, e tudo o que é medido vem do app de qualquer jeito.",
       "privacy": "Tudo roda nesta máquina. Seu áudio nunca sai dela, e as versões de lançamento não gravam nada.",
@@ -83,7 +84,7 @@
       },
       "studio": {
         "title": "Modelo Studio",
-        "desc": "Qwen3 8B · ~5 GB de download · ~8 GB de RAM. Retorno mais rico e planos de estudo."
+        "desc": "Qwen3 8B · ~5 GB de download · ~8 GB de RAM. Maior e mais lento que Padrão, para as mesmas notas."
       },
       "studioNeedsRam": "O Studio precisa de pelo menos 16 GB de RAM — esta máquina tem {{gb}} GB.",
       "standardNeedsRam": "O modelo Padrão precisa de pelo menos 8 GB de RAM — esta máquina tem {{gb}} GB.",
@@ -174,7 +175,7 @@
         "yes": "Sim, avalie meu toque",
         "yesDesc": "O Yames escuta por um microfone ou entrada direta e confere seu tempo e suas notas. Em seguida, você configura.",
         "no": "Não, só o clique e a imagem",
-        "noDesc": "Nada escuta e nenhum microfone é pedido. Seus minutos e sua sequência contam do mesmo jeito.",
+        "noDesc": "Nada escuta e nenhum microfone é pedido. Seus minutos e suas tomadas contam do mesmo jeito.",
         "noNote": "As sessões vão tocar sem avaliação. Você pode ligar em qualquer sessão ou nas Configurações."
       }
     },
@@ -210,6 +211,7 @@
       "coachTiming": "Desligado: respostas das tomadas e trilhas",
       "inputNone": "Não configurada",
       "instrumentNone": "Ainda não escolhido",
+      "asNow": "{{name}}, como está agora",
       "alwaysOnTop": "Sempre visível",
       "start": "Ir para Hoje",
       "tour": "Me mostre",
@@ -325,7 +327,7 @@
         "progress": {
           "title": "Andamento limpo",
           "body": "Progresso conta o andamento limpo: o mais rápido em que você bateu a meta, não só o mais rápido que tocou. É esse o número para fazer crescer.",
-          "bodyOff": "Progresso guarda seus minutos, sua sequência e os andamentos que você tocou. Com a avaliação ligada, entra seu andamento limpo.",
+          "bodyOff": "Progresso guarda seus minutos, suas tomadas e os andamentos que você tocou. Com a avaliação ligada, entra seu andamento limpo.",
           "bodyAsk": "Progresso conta o andamento limpo: o mais rápido em que você bateu a meta, não só o mais rápido que tocou. É esse o número para fazer crescer."
         }
       }

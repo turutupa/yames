@@ -408,7 +408,8 @@ describe("right notes", () => {
     const g = gradeTake(WITH_PITCH, 100, m);
     expect(g.verdict).toBe("belowBar");
     expect(g.headline).toMatchObject({ metric: "noteIdentity", value: 0.75, met: false });
-    expect(takeLine(g, m, 100).key).toBe("session.coach.below.notes");
+    // The scorer judged a stretch shorter than the Take: the lead names it (e2fd third read, M3).
+    expect(takeLine(g, m, 100).key).toBe("session.coach.below.notesBars");
   });
 
   it("notes the pitch pass could not believe are named as not measured, and decide nothing", () => {
