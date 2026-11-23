@@ -102,6 +102,28 @@ describe("missShapeOf: what the bars around a stretch did", () => {
     expect(shape([good, half, gone, good], [2, 2])).toBe("mixed");
   });
 
+  it("on a loop, a bar all ✕ on one go is not holding up, however clean the other goes", () => {
+    const score = scoreOf(4);
+    const range = { startBar: 0, endBar: 3 };
+    const schedule = buildSchedule(score, range);
+    const results: OnsetResult[] = [];
+    for (const pass of [0, 1, 2]) {
+      schedule.onsets.forEach((onset, i) => {
+        const bar = Math.floor(i / 4);
+        // Bars 3–4 (the stretch) gone every go; bar 1 gone on the last go only.
+        const miss = bar >= 2 || (bar === 0 && pass === 2);
+        results.push(miss
+          ? { id: onset.id, state: "miss", deviationMs: null, pass }
+          : { id: onset.id, state: "hit", deviationMs: 5, pass });
+      });
+    }
+    expect(missShapeOf({ score, range, schedule, results, bands: BANDS, bars: [2, 3] })).not.toBe("restHolds");
+  });
+
+  it("a finding with no stretch claims nothing about a rest", () => {
+    expect(shape([good, good], undefined)).toBe("mixed");
+  });
+
   it("without the scorer's bands only a miss is wrong", () => {
     const sloppy: Mark[] = ["early", "late", "late", "hit"];
     expect(shape([sloppy, sloppy, gone, gone], [2, 3], null)).toBe("restHolds");

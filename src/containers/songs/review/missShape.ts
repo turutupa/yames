@@ -26,8 +26,9 @@ export type MissShapeInput = {
 };
 
 /**
- * - `restHolds`: there are bars outside the stretch, and in every one of them
- *   fewer than half the notes are marked wrong (missed, early, late).
+ * - `restHolds`: there are bars outside the stretch, and in every one of them,
+ *   on every go, fewer than half the notes are marked wrong (missed, early,
+ *   late). No stretch at all is `mixed`: there is no "rest" to speak of.
  * - `mostMissed`: more than half of all the passage's notes were missed, and
  *   some of those misses are outside the stretch.
  * - `mixed`: neither.
@@ -43,7 +44,10 @@ export function missShapeOf(input: MissShapeInput): MissShape {
   let scored = 0;
   let missed = 0;
   let missedOutside = 0;
-  const outside = new Map<number, { scored: number; wrong: number }>();
+  // Keyed by go and bar: the picture draws one go at a time, so a bar that
+  // is all ✕ on any go is not "holding up" however clean the others were.
+  const outside = new Map<string, { scored: number; wrong: number }>();
+  if (!bars) return "mixed";
   for (const result of results) {
     if (result.state === "softAbsent") continue;
     const bar = barOf.get(result.id);
@@ -51,12 +55,13 @@ export function missShapeOf(input: MissShapeInput): MissShape {
     scored += 1;
     const miss = result.state === "miss";
     if (miss) missed += 1;
-    if (bars && bar >= bars[0] && bar <= bars[1]) continue;
+    if (bar >= bars[0] && bar <= bars[1]) continue;
     if (miss) missedOutside += 1;
-    const tally = outside.get(bar) ?? { scored: 0, wrong: 0 };
+    const key = `${String(result.pass)}:${String(bar)}`;
+    const tally = outside.get(key) ?? { scored: 0, wrong: 0 };
     tally.scored += 1;
     if (isWrong(markFor(result, bands))) tally.wrong += 1;
-    outside.set(bar, tally);
+    outside.set(key, tally);
   }
 
   if (outside.size > 0 && [...outside.values()].every((bar) => bar.wrong * 2 < bar.scored)) {

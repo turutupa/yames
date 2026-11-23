@@ -107,7 +107,11 @@ export default {
         const missed = marks.reduce((n, m) => n + m.missed, 0);
         const missedOutside = outside.reduce((n, m) => n + m.missed, 0);
         s.check("\"the rest holds up\" only when the bars outside it did", !/rest hold|rest held/i.test(said) || restHolds, { said, outside });
-        if (/missing|lost|came apart|comes apart/i.test(said) && missedOutside > 0 && missed * 2 > scored) {
+        // Only a consistent miss's sentences (the other kinds have no "most of
+        // the passage" to say); the app checks "the rest held" first. This
+        // journey plays one go, so the pass on screen is the whole attempt.
+        const consistentMiss = /[Yy]ou lost|: gone on|keeps going missing|came apart in|went missing/.test(said);
+        if (consistentMiss && !restHolds && missedOutside > 0 && missed * 2 > scored) {
           s.check("most of the passage missed: the sentence says so", /Most of the passage went missing/.test(said), { said, missed, scored });
         }
         s.check("no count of a single go, no \"1 times\"", !/\b1 of 1 go\b|\b1 times\b/.test(said), said);
