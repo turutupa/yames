@@ -139,7 +139,30 @@ final**: `RELEVANCE_TRIAGE_PREFIX`, 2,744 characters, sha256 `3ca6b9c9...446627e
 
 ## Latency
 
-(cache rounds, filled in when `coach-adv15a-r2-*` ends)
+`coach-adv15a-lat2` (`run-lat.sh`, 25 rounds, 4B then 8B in one job, never side by side; deadline 8 s per request).
+Started when `job ls` showed no other GPU job in the queue; outside the queue the GPU held the resident Nemotron
+`llama-server` (about 50 GB) and a second small `llama-server`, and songs1's layout runs and the orchestrator ran
+beside it. **The absolute times are not the DGX's normal**: a cached check took 0.6 s (4B) and 0.9 s (8B) against
+adv14's 39 and 63 ms, and 8B's choice turns timed out. Earlier rounds (`lat1`, `r2-*/cache`) ran with other legs'
+model runs on the GPU and were slower still. The order between rows is what this run can say:
+
+| ms, median / p90 / max | 4B | 8B |
+|---|---|---|
+| main check after a choice turn | 1070 / 1262 / 1367 | 1546 / 1809 / 4599 |
+| **triage check after a choice turn** | **532 / 661 / 754** | **781 / 998 / 3614** |
+| main check after a main check (prefix cached) | 596 / 922 / 1026 | 928 / 1209 / 6093 |
+| main check after a triage check | 1011 / 1261 / 1520 | 1472 / 1636 / 1715 (1 of 25 timed out at 8 s) |
+| triage check after a main check | 528 / 759 / 841 | 789 / 1075 / 1937 |
+| choice turn after a check (main / triage) | 1674 / 1530 median | 21 of 25 timed out, both |
+
+The triage check after a choice turn costs about half the main check after one, on both models (its question is
+shorter against its own decoded examples; the prompt step dominates here). A main check after a triage check costs
+what it costs after a choice turn (the prefix is re-decoded either way); in the model's own turn every check follows
+a choice turn already, so the new cost falls only on the rule chain's main check right after a triage check. The
+check never sends two requests (no fallback). Against `RELEVANCE_DEADLINE_MS` (2 s): inside it on 4B at every
+percentile; on 8B the p90s are inside and the maxima of the main check are not, on this loaded GPU, as before this
+leg. A quiet-GPU run (the brief's numbers) is owed: `bash /tmp/coach-adv15a/run-lat.sh <out> 25` as a queue job
+(`--ram 10G --gpu 9G`) when nothing else holds the GPU.
 
 ## Gates
 
@@ -148,6 +171,10 @@ final**: `RELEVANCE_TRIAGE_PREFIX`, 2,744 characters, sha256 `3ca6b9c9...446627e
 - tsc `coach-adv15a-tsc1` 0; build + `check:dist-advice` `coach-adv15a-build1` 0 (the build runs tsc again on the
   final tests; check:dist-advice: the switch is on as shipped, nothing to check).
 - layout `coach-adv15a-layout1`: ask-help 8 passed. (`ask` not run: the turn's code did not change.)
+- After the read: vitest `coach-adv15a-vt4` the same 13 files, 795 passed, 9 skipped; build (tsc + vite) and
+  check:dist-advice in both states of the switch `coach-adv15a-build2` 0 (on as committed: nothing to check; off:
+  advice.ts swapped for the run and restored, a vite build into /tmp/coach-adv15a/dist-off, 259 files, none holds
+  either prompt's task line, an example, a title, an answer or the caveat).
 
 ## Open points
 
