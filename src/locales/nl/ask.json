@@ -39,6 +39,8 @@
     "model": {
       "plain": "Daar heb ik uit je takes of je leerpaden geen kant-en-klaar antwoord op.",
       "working": "Ik zoek meer…",
+      "waitReport": "Een moment: ik rond eerst je rapport af.",
+      "waitBusy": "Een moment: ik rond eerst iets anders af.",
       "stop": "Stop",
       "reading": "Zo lees ik je vraag. Er gebeurt niets tot je drukt.",
       "pain": "Stop, rust uit en laat iemand ernaar kijken die er verstand van heeft."

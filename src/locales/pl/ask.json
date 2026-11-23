@@ -39,6 +39,8 @@
     "model": {
       "plain": "Nie mam na to gotowej odpowiedzi z twoich podejść ani ścieżek.",
       "working": "Szukam więcej…",
+      "waitReport": "Chwila: najpierw kończę twój raport.",
+      "waitBusy": "Chwila: najpierw kończę coś innego.",
       "stop": "Zatrzymaj",
       "reading": "Tak rozumiem twoje pytanie. Nic się nie stanie, dopóki nie naciśniesz.",
       "pain": "Przestań grać, odpocznij i pokaż to komuś, kto się na tym zna."

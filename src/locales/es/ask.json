@@ -39,6 +39,8 @@
     "model": {
       "plain": "Para eso no tengo una respuesta lista en tus tomas ni en tus rutas.",
       "working": "Buscando algo más…",
+      "waitReport": "Un momento: primero termino tu informe.",
+      "waitBusy": "Un momento: primero termino otra cosa.",
       "stop": "Detener",
       "reading": "Así he entendido lo que preguntaste. No pasa nada hasta que pulses.",
       "pain": "Para, descansa y consulta con alguien que pueda examinarlo."

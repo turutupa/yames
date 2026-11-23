@@ -97,9 +97,15 @@ export const ASK_WAIT_LINE_MS = 2_000;
 
 /**
  * How long a turn waits for the worker before the honest line, as before the
- * wait. Measured (progress/advw.md): MEASUREMENT_PENDING.
+ * wait. Measured on the DGX's GPU (progress/advw.md, `coach-eval --generate
+ * report`, a busy machine): a report held the worker 1.05 s at the median and
+ * 1.3 s at most on Standard, 1.5 s and 1.7 s on Studio (about 55 tokens); a
+ * report that runs to its 256-token cap is about 4.3 s and 6.4 s at the same
+ * rate. 15 s covers a report and a session summary back to back at that cap on
+ * Studio, and is the app's own longest budget for a generation
+ * (`COACH_GENERATE_TIMEOUT_MS.summary`).
  */
-export const ASK_WAIT_MAX_MS = 20_000;
+export const ASK_WAIT_MAX_MS = 15_000;
 
 let live: Live | null = null;
 let tokens = 0;
