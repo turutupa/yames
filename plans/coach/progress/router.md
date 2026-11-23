@@ -43,6 +43,77 @@ A Rust test of the app's own downloader against the real URL, skipped unless
 `YAMES_TEST_ROUTER_DOWNLOAD` is set: `models::router_tests::the_published_router_downloads_and_checks_with_the_app_s_own_downloader`
 (writes into a folder of its own under the temp dir).
 
+Run once through the queue inside `coach-router-gates1` (`YAMES_TEST_ROUTER_DOWNLOAD=1`):
+`... the_published_router_downloads_and_checks_with_the_app_s_own_downloader ... ok` (over 60 s:
+the real 1.8 GB through `curl -L`, the size, the SHA-256, the marker, `router_status_in` on disk).
+
+## What the offered state needed (each its own commit, each with a test seen failing first)
+
+1. **458bcdc4, the selector in a language it is not offered in.** With `ROUTER_LANGS = ["en"]`, a
+   German, French or Chinese player would have seen a fourth row "Works with requests in English
+   only, not in the language this app is set to, so it is not offered here." The selector now
+   draws the row only in English, or when something of the helper is already here (chosen, on
+   disk, a kept or running download): then that line, greyed, no press but Cancel for a kept
+   part. Settings lists it (for Remove) only when its folder has bytes, as before. Tests:
+   `routerRowShown` cases; the selector in de (menu text unchanged when Rust offers it) and es;
+   `coach-router.spec.ts` in de, es, zh-TW, ru. Seen failing with the rule disabled (job
+   `coach-router-failcheck`: the two selector tests ×).
+2. **7e53c932, the startup language race (HANDOFF-S12 item 6).** A chosen helper resident while
+   the language is not English (loaded before the stored language was read, or the player
+   switched) held 1.8 GB that nothing asks. The loader unloads it; it stays chosen; the row reads
+   "Downloaded, not loaded: not used in this language"; it loads again in English. Test in
+   `coachLoader.test.ts`; seen failing with the rule disabled (`coach-router-failcheck2`).
+3. **029bc9a5**, the third placeholder-era Rust assert (`the_router_is_not_a_brain_tier...`)
+   failed with the switch on (`coach-router-gates1`); it now holds either way of the switch.
+
+## The walk (English; German in brackets)
+
+- Offered, not downloaded: "Ask helper · Qwen3 1.7B · 1.8 GB", "Not downloaded", "Only helps Ask
+  pick an answer for what you type. It writes nothing: tips and notes stay rule-made.", "Works
+  with requests in English.", Download. [de: no row; Ask as with Off.]
+- Downloading: "Downloading… 0.7 of 1.8 GB", Pause, Cancel; then "Checking the download against
+  its published checksum… N%". Cancel: "Cancelled. What had downloaded was removed."
+- Quit halfway: the part stays (`-C -`); next start "Paused at X of 1.8 GB. Resume carries on
+  from there." Resume, Cancel. Nothing is loadable until the check passes and the marker is
+  written (`router_on_disk_in`).
+- Wrong hash: the part is removed; "The downloaded file didn't match its published checksum, so
+  it was removed. Nothing you already had was changed." Try again.
+- Network down mid-way: "The download stopped: curl exited with status exit status: N" (the
+  stock tiers' wording, raw; the part is kept and Try again resumes). Left as the stock rows are.
+- No room: "Not downloaded. Needs X, Y free", no Download; mid-way "Not enough room: ...".
+- Loading while a question is asked: "The model is still getting ready. Ask again in a moment."
+  (as a stock model). Ready: Ask's choice step goes to the helper (tools and cards only: it writes
+  nothing); tips, notes and reports stay rule-made. Memory line: "Takes at least 1.8 GB of this
+  computer's N GB of memory" (the helper is loaded alone, in place of Standard / Studio).
+- Off: unloaded, Ask as with Off. Load fails: "Couldn't load (reason). Choose it to try again";
+  Ask from its rules.
+- The wizard's download during the helper's: refused with "The Ask helper is downloading. One
+  download at a time: this one can start when it finishes." The other order: the helper's row
+  shows no Download while a stock download runs (no line says why: LOW, left).
+- Phone: "Not on this device" (as the stock rows), never downloadable or loadable; in other
+  languages no row.
+- CPU backend: before a choice turn is measured, `asksUseModel` says no on `cpu` (as for the
+  stock models), so a loaded helper on a CPU-only backend is not asked: the row says "Loaded and
+  ready". Same as the stock tiers; left.
+
+## Pictures
+
+`/tmp/coach-router/shots/router-<state>-<width>.png` (job `coach-router-layout`). Read:
+`router-notDownloaded-1440.png` (the menu: Off ticked, Standard and Studio "Not downloaded" with
+Download, then "Ask helper · Qwen3 1.7B · 1.8 GB", "Not downloaded", the what-line, "Works with
+requests in English.", Download; inside the menu, nothing cut), `router-not-here-de-700.png`
+(German, on disk: "Fragen-Helfer · Qwen3 1.7B · 1,8 GB", greyed, "Heruntergeladen, nicht
+geladen", the English-only line).
+
+## For TEST-TOMORROW (the orchestrator's top section)
+
+How to switch it on: open Ask (C), press the coach model button at its foot, "Ask helper · Qwen3
+1.7B · 1.8 GB" → Download (a 1.8 GB download from the app's GitHub release; checked against its
+SHA-256 before it is used), then press the row to choose it. It loads alone, in place of Standard
+or Studio. What changes: typed questions in Ask are matched to a tool or a card by the helper
+instead of the word search; it writes nothing, so tips, notes and reports stay rule-made. English
+only: in another language there is no row and Ask works as before. Revert: `git revert fe7d31db`.
+
 ## LOCALES-UNREAD
 
-(none yet)
+(none: no locale key was added or changed)
