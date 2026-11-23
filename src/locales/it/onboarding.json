@@ -53,9 +53,9 @@
         "go": "Avvia o chiudi la ripresa: il pulsante grande",
         "next": "Passo successivo",
         "or": "o",
-        "tempo": "Più veloce o più lento, tra una take e l'altra",
+        "tempo": "Più veloce o più lento, tra un take e l'altro",
         "view": "Cambia vista: {{neck}}, {{runway}} o {{tab}}",
-        "watch": "Prima di una take, guarda le note in ordine ({{neck}})"
+        "watch": "Prima di un take, guarda le note in ordine ({{neck}})"
       },
       "pedal": {
         "title": "Un solo pedale",
@@ -68,15 +68,15 @@
     },
     "coach": {
       "title": "Coach di studio",
-      "what1": "Il coach legge le tue take e i tuoi percorsi: ti dà la riga di Oggi, una nota dopo una take e risposte quando chiedi.",
+      "what1": "Il coach legge i tuoi take e i tuoi percorsi: ti dà la riga di Oggi, una nota dopo un take e risposte quando chiedi.",
       "question": "Un modello deve anche mettere alcune note del coach con parole sue?",
-      "withoutModel": "Disattivato ti dà comunque la riga, la nota, gli strumenti e risposte dalle tue take e dai tuoi percorsi.",
+      "withoutModel": "Disattivato ti dà comunque la riga, la nota, gli strumenti e risposte dai tuoi take e dai tuoi percorsi.",
       "modelBuys": "Con un modello, la nota degli strumenti quando si ferma un'esecuzione con Ascolta e il riepilogo quando Ascolta si spegne possono essere riscritti con parole del modello, e in inglese anche i suggerimenti mentre suoni. Le note di una sessione e le risposte di Chiedi restano quelle proprie dell'app, e tutto ciò che viene misurato arriva comunque dall'app.",
       "privacy": "Tutto gira su questa macchina. Il tuo audio non esce mai e le build di rilascio non lo registrano.",
       "recommended": "Consigliato",
       "off": {
         "title": "Disattivato",
-        "desc": "Nessun download. Il coach risponde dalle tue take e dai tuoi percorsi."
+        "desc": "Nessun download. Il coach risponde dai tuoi take e dai tuoi percorsi."
       },
       "standard": {
         "title": "Modello standard",
@@ -208,7 +208,7 @@
       },
       "controlKeyboard": "Tastiera",
       "controlFootswitch": "Pedale",
-      "coachTiming": "Disattivato: risposte dalle tue take e dai tuoi percorsi",
+      "coachTiming": "Disattivato: risposte dai tuoi take e dai tuoi percorsi",
       "inputNone": "Non configurato",
       "instrumentNone": "Non ancora scelto",
       "asNow": "{{name}}, come adesso",
@@ -315,10 +315,10 @@
           "body": "Guarda te lo suona una volta con il suono, dopo una battuta di conteggio, ogni nota accesa mentre suona: lo senti e lo vedi prima di provarlo."
         },
         "take": {
-          "title": "Avvia la take",
-          "body": "Quando sei pronto, avvia una take. Yames ascolta e valuta tempo e note. Più lento e Più veloce cambiano il tempo.",
+          "title": "Avvia il take",
+          "body": "Quando sei pronto, avvia un take. Yames ascolta e valuta tempo e note. Più lento e Più veloce cambiano il tempo.",
           "bodyOff": "Quando sei pronto, inizia. La valutazione è spenta: il clic e l'immagine, niente voto. Più lento e Più veloce cambiano il tempo.",
-          "bodyAsk": "Quando sei pronto, avvia una take: valutata, con Yames in ascolto, o solo suonata. Scegli tu. Più lento e Più veloce cambiano il tempo."
+          "bodyAsk": "Quando sei pronto, avvia un take: valutato, con Yames in ascolto, o solo suonato. Scegli tu. Più lento e Più veloce cambiano il tempo."
         },
         "blocks": {
           "title": "I blocchi di oggi",
