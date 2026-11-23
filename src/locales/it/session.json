@@ -819,7 +819,7 @@
       "graded": "Avvia il take, {{bpm}} BPM · valutato",
       "justPlay": "Suona e basta",
       "remember": "Ricorda la mia scelta",
-      "line": "Valutata, ascolto dal tuo microfono o ingresso. Oppure suona e basta: il clic e l'immagine, niente voto."
+      "line": "Valutato, ascolto dal tuo microfono o ingresso. Oppure suona e basta: il clic e l'immagine, niente voto."
     },
     "grademe": {
       "fix": "Valutami",
@@ -976,10 +976,10 @@
       }
     },
     "eyes": {
-      "offer": "Questa è per i tuoi occhi",
+      "offer": "Questo è per i tuoi occhi",
       "watch": "Stavolta guarda il plettro.",
-      "result": "Quella era per i tuoi occhi",
-      "body": "Non valutata e non ascoltata. Hai visto cosa faceva il plettro.",
+      "result": "Quello era per i tuoi occhi",
+      "body": "Non valutato e non ascoltato. Hai visto cosa faceva il plettro.",
       "question": "Qualche colpo è partito in risalita?",
       "yes": "Sì",
       "no": "No"

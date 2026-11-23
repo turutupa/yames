@@ -20,6 +20,7 @@ function strings(node: unknown, out: string[] = []): string[] {
 const FEMININE: RegExp[] = [
   /\b(la|una|della|nella|sulla|alla|dalla|le|delle|nelle|sulle|alle|dalle|tue|sue|mie|questa|queste|quella|quelle|ultima|ultime|stessa|stesse|nessuna|varie|nuova|altra)\s+take\b/i,
   /\bl'ultima\s+take\b/i,
+  /\b(tua|mia|sua|vostra|nostra)\s+take\b/i,
   /\bprima\s+take\b/i,
   /\btake\b[^.!?:;"]{0,25}\b(pulita|valutata|registrata|suonata|salvata|segnata|superata|intera|successiva|riuscita|stata|finita|scivolata|andate|salvate|valutate|segnate|registrate)\b/i,
 ];
@@ -57,5 +58,12 @@ describe("src/locales/it: one gender for Take", () => {
     expect(all).toContain("Suonato, senza valutazione");
     expect(all).toContain("Ecco com'è andato il take");
     expect(all).toContain("su questo take");
+  });
+
+  it("the lines about a take that never name it are masculine too (read-back: the eyes-only take, the graded mode)", () => {
+    const session = JSON.parse(readFileSync(join(IT, "session.json"), "utf8"));
+    const all = strings(session).join("\n");
+    for (const s of ["Questo è per i tuoi occhi", "Quello era per i tuoi occhi", "Non valutato e non ascoltato", "Valutato, ascolto dal tuo"]) expect(all).toContain(s);
+    expect(all).not.toMatch(/Questa è per i tuoi occhi|Quella era per i tuoi occhi|Non valutata e non ascoltata|Valutata, ascolto/);
   });
 });
