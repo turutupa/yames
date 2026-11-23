@@ -174,7 +174,7 @@
         "yes": "Evet, çalışımı değerlendir",
         "yesDesc": "Yames bir mikrofon ya da doğrudan girişten dinler, zamanlamanı ve notalarını kontrol eder. Sırada kurulumu var.",
         "no": "Hayır, sadece klik ve görüntü",
-        "noDesc": "Hiçbir şey dinlemez, mikrofon istenmez. Dakikaların ve serin yine sayılır.",
+        "noDesc": "Hiçbir şey dinlemez, mikrofon istenmez. Dakikaların ve denemelerin yine sayılır.",
         "noNote": "Oturumlar değerlendirmesiz çalınacak. Herhangi bir oturumdan ya da Ayarlar'dan açabilirsin."
       }
     },
@@ -325,7 +325,7 @@
         "progress": {
           "title": "Temiz tempo",
           "body": "İlerleme temiz tempoyu sayar: sadece çaldığın en hızlı tempoyu değil, çıtayı geçtiğin en hızlı tempoyu. Büyütmen gereken sayı bu.",
-          "bodyOff": "İlerleme dakikalarını, serini ve çaldığın tempoları tutar. Değerlendirme açıkken temiz tempon da eklenir.",
+          "bodyOff": "İlerleme dakikalarını, denemelerini ve çaldığın tempoları tutar. Değerlendirme açıkken temiz tempon da eklenir.",
           "bodyAsk": "İlerleme temiz tempoyu sayar: sadece çaldığın en hızlı tempoyu değil, çıtayı geçtiğin en hızlı tempoyu. Büyütmen gereken sayı bu."
         }
       }

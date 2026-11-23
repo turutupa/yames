@@ -174,7 +174,7 @@
         "yes": "Sim, avalie meu toque",
         "yesDesc": "O Yames escuta por um microfone ou entrada direta e confere seu tempo e suas notas. Em seguida, você configura.",
         "no": "Não, só o clique e a imagem",
-        "noDesc": "Nada escuta e nenhum microfone é pedido. Seus minutos e sua sequência contam do mesmo jeito.",
+        "noDesc": "Nada escuta e nenhum microfone é pedido. Seus minutos e suas tomadas contam do mesmo jeito.",
         "noNote": "As sessões vão tocar sem avaliação. Você pode ligar em qualquer sessão ou nas Configurações."
       }
     },
@@ -325,7 +325,7 @@
         "progress": {
           "title": "Andamento limpo",
           "body": "Progresso conta o andamento limpo: o mais rápido em que você bateu a meta, não só o mais rápido que tocou. É esse o número para fazer crescer.",
-          "bodyOff": "Progresso guarda seus minutos, sua sequência e os andamentos que você tocou. Com a avaliação ligada, entra seu andamento limpo.",
+          "bodyOff": "Progresso guarda seus minutos, suas tomadas e os andamentos que você tocou. Com a avaliação ligada, entra seu andamento limpo.",
           "bodyAsk": "Progresso conta o andamento limpo: o mais rápido em que você bateu a meta, não só o mais rápido que tocou. É esse o número para fazer crescer."
         }
       }

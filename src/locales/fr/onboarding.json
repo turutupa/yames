@@ -174,7 +174,7 @@
         "yes": "Oui, évalue mon jeu",
         "yesDesc": "Yames écoute par un micro ou une entrée directe et vérifie ton timing et tes notes. Ensuite, tu le configures.",
         "no": "Non, juste le clic et l'image",
-        "noDesc": "Rien n'écoute et aucun micro n'est demandé. Tes minutes et ta série comptent quand même.",
+        "noDesc": "Rien n'écoute et aucun micro n'est demandé. Tes minutes et tes prises comptent quand même.",
         "noNote": "Les séances se joueront sans évaluation. Tu peux l'activer depuis n'importe quelle séance ou dans les Réglages."
       }
     },
@@ -325,7 +325,7 @@
         "progress": {
           "title": "Tempo propre",
           "body": "Progrès compte le tempo propre : le plus rapide auquel tu as atteint le seuil, pas seulement le plus rapide que tu as joué. C'est ce chiffre qu'il faut faire monter.",
-          "bodyOff": "Progrès garde tes minutes, ta série et les tempos joués. Avec l'évaluation, il ajoute ton tempo propre.",
+          "bodyOff": "Progrès garde tes minutes, tes prises et les tempos joués. Avec l'évaluation, il ajoute ton tempo propre.",
           "bodyAsk": "Progrès compte le tempo propre : le plus rapide auquel tu as atteint le seuil, pas seulement le plus rapide que tu as joué. C'est ce chiffre qu'il faut faire monter."
         }
       }

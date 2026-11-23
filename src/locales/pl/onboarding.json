@@ -174,7 +174,7 @@
         "yes": "Tak, oceniaj moją grę",
         "yesDesc": "Yames słucha przez mikrofon lub wejście bezpośrednie i sprawdza timing i dźwięki. Teraz to ustawisz.",
         "no": "Nie, tylko klik i obraz",
-        "noDesc": "Nic nie słucha i nikt nie prosi o mikrofon. Minuty i seria liczą się tak samo.",
+        "noDesc": "Nic nie słucha i nikt nie prosi o mikrofon. Minuty i podejścia liczą się tak samo.",
         "noNote": "Sesje będą grane bez oceny. Możesz ją włączyć w każdej sesji albo w Ustawieniach."
       }
     },
@@ -325,7 +325,7 @@
         "progress": {
           "title": "Czyste tempo",
           "body": "Postępy liczą czyste tempo: najszybsze, przy którym przeskoczyłeś poprzeczkę, a nie tylko najszybsze, jakie zagrałeś. To tę liczbę warto podnosić.",
-          "bodyOff": "Postępy pokazują twoje minuty, serię i zagrane tempa. Z włączoną oceną dochodzi czyste tempo.",
+          "bodyOff": "Postępy pokazują twoje minuty, podejścia i zagrane tempa. Z włączoną oceną dochodzi czyste tempo.",
           "bodyAsk": "Postępy liczą czyste tempo: najszybsze, przy którym przeskoczyłeś poprzeczkę, a nie tylko najszybsze, jakie zagrałeś. To tę liczbę warto podnosić."
         }
       }
