@@ -854,11 +854,14 @@ export function whatChanged(ctx: CoachContext): FactCard | NoCard {
   if (!before) {
     // "No measured Take before it" would be false beside Takes left out as not fair, or
     // played on other notes: say those were all there is.
+    // Takes on these notes left out as not fair come first (review askrest-2 M1): "the first measured
+    // Take on these notes" would be false beside them; "the only ones on these notes were marked not
+    // fair" is true with or without Takes on other notes.
     const first =
-      otherNotes > 0
-        ? line("ask.card.changed.noneAlike", { take })
-        : leftOut > 0
-          ? line("ask.card.changed.onlyUnfair", { take })
+      leftOut > 0
+        ? line("ask.card.changed.onlyUnfair", { take })
+        : otherNotes > 0
+          ? line("ask.card.changed.noneAlike", { take })
           : line("ask.card.changed.first", { take });
     return { shape, lines: [first, ...leftOutLine(leftOut), ...otherNotesLine(ctx, outcome, otherRows)], source: APP };
   }

@@ -187,7 +187,7 @@
       },
       "changed": {
         "first": "Il take {{take}} è il primo take misurato di questo esercizio, quindi non c'è ancora nulla con cui confrontarlo: servono due take misurati di questo esercizio sulle stesse note.",
-        "onlyUnfair": "Gli unici take misurati di questo esercizio prima del take {{take}} sono take che hai segnato come non equi, quindi non lo confronto con loro.",
+        "onlyUnfair": "Gli unici take misurati di questo esercizio su queste note prima del take {{take}} sono take che hai segnato come non equi, quindi non lo confronto con loro.",
         "thisUnfair": "Hai segnato la valutazione del take {{take}} come non equa, quindi non lo confronto con altri take.",
         "noneAlike": "Il take {{take}} è il primo take misurato di questo esercizio su queste note, quindi non c'è ancora nulla con cui confrontarlo: servono due take misurati di questo esercizio sulle stesse note.",
         "sameTempo": "Il take {{take}} e l'ultimo take misurato prima di esso erano entrambi a {{bpm}} BPM.",

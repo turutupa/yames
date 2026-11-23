@@ -277,6 +277,17 @@ describe("what changed since the last Take", () => {
     );
   });
 
+  it("review askrest-2 M1: a Take on these notes marked not fair, and one on other notes: never 'the first on these notes'", () => {
+    // The planner's own rotation: variant b marked not fair, then a, then b again (this Take).
+    const history = [stored({ variantSeed: 0, ago: 1 }), stored({ variantSeed: 1, fair: "no", ago: 2 })];
+    const c = card(whatChanged(withHistory({ exercise: VARIED }, history, { exercise: VARIED, variantSeed: 1 }).ctx));
+    expect(keys(c)).not.toContain("changed.noneAlike");
+    expect(keys(c)).toEqual(["changed.onlyUnfair", "history.leftOut", "history.otherBy.position"]);
+    expect(text(c)).toBe(
+      "The only measured Takes of this Exercise on these notes before Take 2 are ones you marked as not fair, so I don't compare it with them. I left out 1 Take you marked as not fair. I left out 1 Take played at another place on the neck.",
+    );
+  });
+
   it("no Path and the Take not stored yet: says it isn't saved, never 'no Take'", () => {
     const f = withHistory({}, [stored({})]);
     const ctx = { ...f.ctx, path: undefined };

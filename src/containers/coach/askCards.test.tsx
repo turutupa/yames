@@ -188,9 +188,17 @@ describe("answerCardFor: the seam for the text box's send path", () => {
     });
 
     it("a Take of this Exercise there but not readable yet (not saved): says so, not 'ask after a Take' (review L4)", () => {
+      // The real case: an Exercise with variants, back on the ready screen, the Take not stored yet.
       const f = fixture({});
-      const line = historyLaterLine({ tool: "what_changed", args: {} }, f.ctx);
-      expect(line).toEqual({ key: "ask.card.notNow.notSaved", values: { take: f.ctx.lastTake!.takeNumber } });
+      const ex = f.ctx.exercise!;
+      const variant = (id: string) => ({ id, label: id, params: { position: id }, tab: ex.tab, position: ex.position, crossing: ex.crossing, notes: ex.notes, rests: ex.rests });
+      const varied = { ...ex, variation: { dimensions: ["position"], pooled: ["position"], notPooled: [], variants: [variant("a"), variant("b")] } } as unknown as typeof ex;
+      const ctx = { ...f.ctx, exercise: varied, run: { ...f.ctx.run!, phase: "ready" as const }, progress: { ...f.ctx.progress, takes: [] } };
+      __setAskToolsForTests(fakeHost(), ctx);
+      expect(answerCardFor("what changed")).not.toBeNull();
+      expect(lastLine()).toBe(t("ask.card.notNow.notSaved", { take: f.ctx.lastTake!.takeNumber }));
+      // A readable Take (its result screen) never gets that line: the card answers it.
+      expect(historyLaterLine({ tool: "what_changed", args: {} }, f.ctx)).toEqual({ key: "ask.card.notNow.changedLater", values: {} });
     });
 
     it("grading off: the card's own line (nothing was measured), not a promise", () => {

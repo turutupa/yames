@@ -36,9 +36,56 @@ Branch `coach-askrest` from `coach` 66a62dd6. Brief: `plans/tasks/coach/NEXT-LEG
   choice prefix touched. 15 locales.
 - Tests: `askCards.test.tsx` "'am I improving' / 'what changed' with no Take to read".
 
+## (23) The history cards in a Session (the relay's re-run, OWNER-UPDATES 20:45 "NEW 23")
+- Page text `reports-after/ask-off/26-session-what-changed.txt`: after Take 1 of One note a click, "I can compare 1
+  measured Take of this Exercise, and it takes 3. I left out 1 Take played on another version of this Exercise.";
+  "what changed" → "I have no measured Take of this version ...". The chip "What changed since the last Take?" was
+  offered there.
+- "Another version" was TRUE: `open-quarters` varies by `stringSet` (pairs of open strings), and the planner rotates
+  the variant Take by Take (`variants.ts` `pickVariantSeed`: never the last Take's seed). The earlier Session's Take
+  was on another pair of strings. The cards compare only Takes on the same variant (review c2b1b item 1): kept.
+- Fix: `cards.ts` `otherNotesLine` says the one way the left-out Takes differ (`ask.card.history.otherBy.<dimension>`:
+  other strings, another key, another place on the neck, the shapes in another order, other chords); "another
+  version" stays for several ways at once or unknown notes. `changed.first`, `changed.noneAlike`, `improving.tooFew`
+  say what is needed ("two / 3 measured Takes of it on the same notes") and when. The chips "What changed" and
+  "Am I improving?" are offered only where the card compares something (`suggest.ts` `historyAnswers`): a button
+  rule; the tool registry's `when`, `short` lines and the choice prefix are unchanged (`cardChipsFor` feeds only Ask's
+  chip row).
+- Review fixes folded in: L3 (the later lines name "the same notes"), L4 (a Take there but unreadable: "not saved"),
+  L6 (finding 11 with a model ready, `askProseTurn.test.ts`).
+- Tests: `cards.history.test.ts` (each dimension's words, plural, unknown notes, the chips), `askCards.test.tsx`.
+
 ## (12) The Ask key during a Take
 - Picture `reports/ask-off/22-session-ask-during-take-during-take.png`: nothing shown. e2fb: the journey pressed "?"
   without Shift; the binding is `⇧?`.
 - Verified: `tests/layout/smooth.spec.ts` "Ask commits nothing during a running Take" already presses Shift+Slash in
   a running Take and asserts "Ask opens after this Take" visible, the panel not mounted, zero AskPanel renders.
   Not a defect; run as this leg's gate.
+
+## Gates on af1dfdaa
+- coach-askrest-tsc 0; coach-askrest-vitest 15 files 1,304 passed; coach-askrest-vitest2 (src/containers/coach,
+  src/coach/ask, src/containers/session, src/hooks) 149 files 6,904 passed, 1 file skipped as on coach;
+  coach-askrest-build 0.
+- coach-askrest-layout2 (ask, ask-help, ask-tools, ask-wait): 53 passed, 1 failed: ask.spec "Ask, ember, the drawer
+  over a Session at 1024 x 700 ... the picture keeps its frame" (970 x 279.7 against 968.2 x 279.2). Nothing in this
+  diff touches a stylesheet or the Session; coach-askrest-layout3 re-ran the four "drawer over a Session" tests three
+  times each: 12 passed. A flake.
+- coach-askrest-smooth ("Ask commits nothing during a running Take", finding 12): passed.
+- Translations: sonnet translator, sonnet read-back: all 14 OK.
+
+## Reviews
+- Round 1 (`/tmp/coach-orch/s14/askrest-review.md`, af1dfdaa): VERDICT MERGE, LOWs only. Folded in: L3, L4, L6.
+  Left: L1 (pain with the model Off gets no rest line: reverses c3c's decision, the owner's call), L2 (grading off
+  on Today shows the ungraded line), L5 (typed questions reach the cards in English only: existing design), L7 (note).
+- Round 2 (`/tmp/coach-orch/s14/askrest-review2.md`, 8222f27b): VERDICT MERGE AFTER 1. Fixed: M1 (`onlyUnfair` before
+  `noneAlike`, `onlyUnfair` says "on these notes" in 15 locales, test), L3 (guard `!lastTakeHere`, test on the real
+  case), L6 (pl "z {{need}}"). Left: L2 (tooFew counts fair Takes; the left-out line follows), L4 (pre-variant rows
+  read as other notes; older behaviour), L5 (note: with the variants rotating, "Am I improving?" can stay hidden for
+  several Sessions: for STATUS).
+
+## Gates on the final head
+- coach-askrest-tsc3 0; coach-askrest-vitest5 (src/containers/coach, src/coach/ask, src/test, src/containers/session,
+  src/hooks) 7,321 passed, 20 skipped; build and the ask specs: see the done marker.
+- ask.spec "Ask, ember, the drawer over a Session at 1024 x 700" failed in the four-spec runs (layout2, layout4:
+  970 x 279.7 against 967.6 x 279.0) and passed alone (layout3 x3, layout5: ask.spec 24 passed). No stylesheet or
+  Session file in this diff: a load flake of the parallel run.

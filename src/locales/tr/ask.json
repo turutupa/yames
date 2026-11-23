@@ -178,7 +178,7 @@
       },
       "changed": {
         "first": "{{take}}. deneme bu alıştırmanın ilk ölçülmüş denemesi, bu yüzden henüz karşılaştıracak bir şey yok: bunun için aynı notalarda ölçülmüş iki deneme gerekir.",
-        "onlyUnfair": "Bu alıştırmanın {{take}}. denemeden önce ölçülmüş tek denemeleri adil değil diye işaretlediklerin, bu yüzden onlarla karşılaştırmıyorum.",
+        "onlyUnfair": "Bu alıştırmanın bu notalarda {{take}}. denemeden önce ölçülmüş tek denemeleri adil değil diye işaretlediklerin, bu yüzden onlarla karşılaştırmıyorum.",
         "thisUnfair": "{{take}}. denemenin değerlendirmesini adil değil diye işaretledin, bu yüzden diğer denemelerle karşılaştırmıyorum.",
         "noneAlike": "{{take}}. deneme bu alıştırmanın bu notalardaki ilk ölçülmüş denemesi, bu yüzden henüz karşılaştıracak bir şey yok: bunun için aynı notalarda ölçülmüş iki deneme gerekir.",
         "sameTempo": "{{take}}. deneme ve ondan önceki son ölçülmüş deneme ikisi de {{bpm}} BPM'deydi.",

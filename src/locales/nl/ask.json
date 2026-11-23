@@ -178,7 +178,7 @@
       },
       "changed": {
         "first": "Take {{take}} is de eerste gemeten take van deze oefening, dus er is nog niets om mee te vergelijken: daarvoor zijn twee gemeten takes ervan op dezelfde noten nodig.",
-        "onlyUnfair": "De enige gemeten takes van deze oefening vóór take {{take}} zijn takes die je als niet eerlijk hebt gemarkeerd, dus ik vergelijk hem er niet mee.",
+        "onlyUnfair": "De enige gemeten takes van deze oefening op deze noten vóór take {{take}} zijn takes die je als niet eerlijk hebt gemarkeerd, dus ik vergelijk hem er niet mee.",
         "thisUnfair": "Je hebt de beoordeling van take {{take}} als niet eerlijk gemarkeerd, dus ik vergelijk hem niet met andere takes.",
         "noneAlike": "Take {{take}} is de eerste gemeten take van deze oefening op deze noten, dus er is nog niets om mee te vergelijken: daarvoor zijn twee gemeten takes ervan op dezelfde noten nodig.",
         "sameTempo": "Take {{take}} en de laatste gemeten take ervoor stonden allebei op {{bpm}} BPM.",

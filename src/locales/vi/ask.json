@@ -178,7 +178,7 @@
       },
       "changed": {
         "first": "Lượt {{take}} là lượt được đo đầu tiên của bài này, nên chưa có gì để so sánh: cần hai lượt được đo của bài trên cùng các nốt.",
-        "onlyUnfair": "Các lượt của bài này được đo trước lượt {{take}} chỉ là những lượt bạn đánh dấu là không công bằng, nên tôi không so sánh với chúng.",
+        "onlyUnfair": "Các lượt của bài này trên các nốt này được đo trước lượt {{take}} chỉ là những lượt bạn đánh dấu là không công bằng, nên tôi không so sánh với chúng.",
         "thisUnfair": "Bạn đã đánh dấu điểm của lượt {{take}} là không công bằng, nên tôi không so sánh nó với các lượt khác.",
         "noneAlike": "Lượt {{take}} là lượt được đo đầu tiên của bài này trên các nốt này, nên chưa có gì để so sánh: cần hai lượt được đo của bài trên cùng các nốt.",
         "sameTempo": "Lượt {{take}} và lượt được đo gần nhất trước đó đều ở {{bpm}} BPM.",

@@ -135,7 +135,7 @@ export function historyLaterLine(call: CardCall | ToolCall, ctx: CoachContext): 
   // A Take of this very Exercise is there but cannot be read yet (not saved, its notes unknown;
   // review askrest L4): say that, not "ask after a Take".
   const last = ctx.lastTake;
-  if (last && ctx.exercise && last.exerciseId === ctx.exercise.id) return { key: "ask.card.notNow.notSaved", values: { take: last.takeNumber } };
+  if (last && ctx.exercise && last.exerciseId === ctx.exercise.id && !lastTakeHere(ctx)) return { key: "ask.card.notNow.notSaved", values: { take: last.takeNumber } };
   return key === HISTORY_LATER.improving ? { key, values: { need: IMPROVING_MIN_TAKES } } : { key, values: {} };
 }
 

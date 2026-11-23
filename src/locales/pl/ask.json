@@ -159,7 +159,7 @@
         "noTake": "Nie ma jeszcze podejścia do tego ćwiczenia, z którego mógłbym odpowiedzieć.",
         "notSaved": "Podejście {{take}} nie jest jeszcze zapisane, więc nie mogę odczytać podejść sprzed niego.",
         "ungraded": "Grasz bez oceny, więc nic nie zmierzyłem, z czego mógłbym na to odpowiedzieć.",
-        "improvingLater": "Odpowiadam na to ze {{need}} zmierzonych podejść do jednego ćwiczenia na tych samych nutach. Zapytaj mnie w sesji, po podejściu do tego ćwiczenia.",
+        "improvingLater": "Odpowiadam na to z {{need}} zmierzonych podejść do jednego ćwiczenia na tych samych nutach. Zapytaj mnie w sesji, po podejściu do tego ćwiczenia.",
         "changedLater": "Porównuję podejście ze zmierzonym podejściem sprzed niego do tego samego ćwiczenia na tych samych nutach, więc potrzeba dwóch. Zapytaj mnie w sesji, po drugim."
       },
       "history": {
@@ -196,7 +196,7 @@
       },
       "changed": {
         "first": "Podejście {{take}} to pierwsze zmierzone podejście do tego ćwiczenia, więc nie ma jeszcze z czym go porównać: potrzeba do tego dwóch zmierzonych podejść do niego na tych samych nutach.",
-        "onlyUnfair": "Jedyne zmierzone podejścia do tego ćwiczenia sprzed podejścia {{take}} to te, które oznaczono jako niesprawiedliwe, więc nie porównuję go z nimi.",
+        "onlyUnfair": "Jedyne zmierzone podejścia do tego ćwiczenia na tych nutach sprzed podejścia {{take}} to te, które oznaczono jako niesprawiedliwe, więc nie porównuję go z nimi.",
         "thisUnfair": "Ocena podejścia {{take}} została oznaczona jako niesprawiedliwa, więc nie porównuję go z innymi podejściami.",
         "noneAlike": "Podejście {{take}} to pierwsze zmierzone podejście do tego ćwiczenia na tych nutach, więc nie ma jeszcze z czym go porównać: potrzeba do tego dwóch zmierzonych podejść do niego na tych samych nutach.",
         "sameTempo": "Podejście {{take}} i ostatnie zmierzone podejście przed nim były oba przy {{bpm}} BPM.",
@@ -218,10 +218,10 @@
         }
       },
       "improving": {
-        "tooFew": "Odpowiadam na to ze {{need}} zmierzonych podejść do tego ćwiczenia na tych samych nutach, a na razie jest {{count}}. Zapytaj mnie ponownie, gdy będzie ich {{need}}.",
-        "tooFew_few": "Odpowiadam na to ze {{need}} zmierzonych podejść do tego ćwiczenia na tych samych nutach, a na razie są {{count}}. Zapytaj mnie ponownie, gdy będzie ich {{need}}.",
-        "tooFew_many": "Odpowiadam na to ze {{need}} zmierzonych podejść do tego ćwiczenia na tych samych nutach, a na razie jest {{count}}. Zapytaj mnie ponownie, gdy będzie ich {{need}}.",
-        "tooFew_other": "Odpowiadam na to ze {{need}} zmierzonych podejść do tego ćwiczenia na tych samych nutach, a na razie jest {{count}}. Zapytaj mnie ponownie, gdy będzie ich {{need}}.",
+        "tooFew": "Odpowiadam na to z {{need}} zmierzonych podejść do tego ćwiczenia na tych samych nutach, a na razie jest {{count}}. Zapytaj mnie ponownie, gdy będzie ich {{need}}.",
+        "tooFew_few": "Odpowiadam na to z {{need}} zmierzonych podejść do tego ćwiczenia na tych samych nutach, a na razie są {{count}}. Zapytaj mnie ponownie, gdy będzie ich {{need}}.",
+        "tooFew_many": "Odpowiadam na to z {{need}} zmierzonych podejść do tego ćwiczenia na tych samych nutach, a na razie jest {{count}}. Zapytaj mnie ponownie, gdy będzie ich {{need}}.",
+        "tooFew_other": "Odpowiadam na to z {{need}} zmierzonych podejść do tego ćwiczenia na tych samych nutach, a na razie jest {{count}}. Zapytaj mnie ponownie, gdy będzie ich {{need}}.",
         "window": "W twoim ostatnim zmierzonym podejściu ({{count}}) do tego ćwiczenia tempo wynosiło {{to}} BPM.",
         "window_few": "W twoich ostatnich {{count}} zmierzonych podejściach do tego ćwiczenia tempo zmieniło się z {{from}} BPM w najstarszym na {{to}} BPM w najnowszym.",
         "window_many": "W twoich ostatnich {{count}} zmierzonych podejściach do tego ćwiczenia tempo zmieniło się z {{from}} BPM w najstarszym na {{to}} BPM w najnowszym.",

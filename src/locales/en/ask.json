@@ -178,7 +178,7 @@
       },
       "changed": {
         "first": "Take {{take}} is the first measured Take of this Exercise, so there is nothing to compare it with yet: that takes two measured Takes of it on the same notes.",
-        "onlyUnfair": "The only measured Takes of this Exercise before Take {{take}} are ones you marked as not fair, so I don't compare it with them.",
+        "onlyUnfair": "The only measured Takes of this Exercise on these notes before Take {{take}} are ones you marked as not fair, so I don't compare it with them.",
         "thisUnfair": "You marked Take {{take}}'s grade as not fair, so I don't compare it with other Takes.",
         "noneAlike": "Take {{take}} is the first measured Take of this Exercise on these notes, so there is nothing to compare it with yet: that takes two measured Takes of it on the same notes.",
         "sameTempo": "Take {{take}} and the last measured Take before it were both at {{bpm}} BPM.",

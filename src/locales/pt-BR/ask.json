@@ -187,7 +187,7 @@
       },
       "changed": {
         "first": "A tomada {{take}} é a primeira tomada medida deste exercício, então ainda não há com o que compará-la: são necessárias duas tomadas medidas dele nas mesmas notas.",
-        "onlyUnfair": "As únicas tomadas medidas deste exercício antes da tomada {{take}} são tomadas que você marcou como não justas, então não a comparo com elas.",
+        "onlyUnfair": "As únicas tomadas medidas deste exercício nestas notas antes da tomada {{take}} são tomadas que você marcou como não justas, então não a comparo com elas.",
         "thisUnfair": "Você marcou a avaliação da tomada {{take}} como não justa, então não a comparo com outras tomadas.",
         "noneAlike": "A tomada {{take}} é a primeira tomada medida deste exercício nestas notas, então ainda não há com o que compará-la: são necessárias duas tomadas medidas dele nas mesmas notas.",
         "sameTempo": "A tomada {{take}} e a última tomada medida antes dela estavam as duas a {{bpm}} BPM.",

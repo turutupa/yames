@@ -178,7 +178,7 @@
       },
       "changed": {
         "first": "Take {{take}} ist der erste gemessene Take dieser Übung, deshalb gibt es noch nichts zum Vergleichen: dafür braucht es zwei gemessene Takes davon auf denselben Tönen.",
-        "onlyUnfair": "Die einzigen gemessenen Takes dieser Übung vor Take {{take}} sind welche, die du als nicht fair markiert hast, deshalb vergleiche ich ihn nicht mit ihnen.",
+        "onlyUnfair": "Die einzigen gemessenen Takes dieser Übung auf diesen Tönen vor Take {{take}} sind welche, die du als nicht fair markiert hast, deshalb vergleiche ich ihn nicht mit ihnen.",
         "thisUnfair": "Du hast die Bewertung von Take {{take}} als nicht fair markiert, deshalb vergleiche ich ihn nicht mit anderen Takes.",
         "noneAlike": "Take {{take}} ist der erste gemessene Take dieser Übung auf diesen Tönen, deshalb gibt es noch nichts zum Vergleichen: dafür braucht es zwei gemessene Takes davon auf denselben Tönen.",
         "sameTempo": "Take {{take}} und der letzte gemessene Take davor lagen beide bei {{bpm}} BPM.",

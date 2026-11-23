@@ -187,7 +187,7 @@
       },
       "changed": {
         "first": "La prise {{take}} est la première prise mesurée de cet exercice, donc il n'y a encore rien à comparer : il faut deux prises mesurées de cet exercice sur les mêmes notes.",
-        "onlyUnfair": "Les seules prises mesurées de cet exercice avant la prise {{take}} sont des prises que tu as marquées comme non équitables, donc je ne la compare pas avec elles.",
+        "onlyUnfair": "Les seules prises mesurées de cet exercice sur ces notes avant la prise {{take}} sont des prises que tu as marquées comme non équitables, donc je ne la compare pas avec elles.",
         "thisUnfair": "Tu as marqué l'évaluation de la prise {{take}} comme non équitable, donc je ne la compare pas avec d'autres prises.",
         "noneAlike": "La prise {{take}} est la première prise mesurée de cet exercice sur ces notes, donc il n'y a encore rien à comparer : il faut deux prises mesurées de cet exercice sur les mêmes notes.",
         "sameTempo": "La prise {{take}} et la dernière prise mesurée avant elle étaient toutes deux à {{bpm}} BPM.",
