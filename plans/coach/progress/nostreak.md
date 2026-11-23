@@ -70,3 +70,14 @@ no problems (cosmetic: pt-BR keeps "takes" in the one sentence that already said
   itTakeGender, help, tools/read, askCards, askAnswerers, tendencies)
 - coach-nostreak-build1: exit 0
 - coach-nostreak-layout1: session + companion + firstrun specs, 145 passed
+
+## Independent read (opus, /tmp/coach-orch/s14/nostreak-review.md): MERGE AFTER 1-5
+- 1 (MEDIUM, pt-BR "seus takes" -> "suas tomadas ... tomadas avaliadas"), 2 (fr "vos" -> "tes"),
+  3 (ru list comma -> "а также"), 4 (stale comment in runner.jump.test.ts): fixed in 671e28b8.
+- 5 (one revert): not a defect as asked: the branch is this finding only, so the orchestrator's merge
+  commit of `coach-nostreak` is the one revert (`git revert -m 1 <merge sha>`); no squash/amend
+  (rules forbid rewriting history).
+- 6 (guard scope), 7 (Italian feminine "la take" in lines outside this finding; German "Latte"): left,
+  outside this finding.
+- Re-gate: coach-nostreak-vitest2, 11 files, 272 passed (locale and comment changes only; tsc, build
+  and layout unchanged in substance from the first gates).
