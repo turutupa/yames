@@ -843,6 +843,25 @@ function sessionSeed(seed: NonNullable<Shot["session"]>["seed"]): PathStoreSeed 
     return { ...base, takes: [{ ...last, facts: { ...facts, measures: { ...facts.measures, perBar } } }, ...rest] };
   }
   if (seed === "three") return threePaths();
+  // e2e finding 25: the returning history, but "four fingers" passed at 60 and
+  // at 70 without a clean tempo, its longest stretch held 7 bars of the 8 a
+  // clean tempo needs (`score/pass.rs` `heldBars`), and no ceiling stored.
+  if (seed === "noClean") {
+    const base = sessionSeed("returning");
+    const four = "even-eighths.four-fingers";
+    const held = (t: PathTakeRow, heldBars: number): PathTakeRow => {
+      const facts = t.facts as { measures: Record<string, unknown> };
+      const pass = { verdict: t.passed ? "passed" : "failed", windowBars: 4, finishedBars: 10, heldBars, countsForCleanTempo: false, checks: [], notAssessed: [] };
+      return { ...t, bars: 10, facts: { ...facts, newClean: false, measures: { ...facts.measures, pass } } };
+    };
+    return {
+      states: base.states,
+      takes: base.takes.map((t) =>
+        t.exerciseId !== four ? t : held(t, !t.passed ? 0 : t.bpm === 70 ? 6 : 7),
+      ),
+      ceilings: base.ceilings.filter((c) => !c.exerciseKey.endsWith(four)),
+    };
+  }
   const away = seed === "back" ? 12 : 1;
   const open = "even-eighths.open-string";
   const four = "even-eighths.four-fingers";

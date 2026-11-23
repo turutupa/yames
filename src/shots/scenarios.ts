@@ -71,7 +71,7 @@ export interface Shot {
      * question, `milestone` the first Exercise passed yesterday, `levelDone` a
      * Level finished yesterday (its milestone, and the Path suggestion on Paths).
      */
-    seed: "first" | "returning" | "back" | "three" | "none" | "ungraded" | "slipped" | "notebook" | "week" | "plateau" | "milestone" | "levelDone";
+    seed: "first" | "returning" | "back" | "three" | "none" | "ungraded" | "slipped" | "notebook" | "week" | "plateau" | "milestone" | "levelDone" | "noClean";
     /**
      * c5a2: a Songs passage of the library's first song came due three days
      * ago (`list_due`), bars 2 to 4 as played; Today's line names it.
@@ -2097,6 +2097,16 @@ export const SHOTS: Shot[] = [
     settleMs: 300,
   },
   {
+    // e2e finding 25: passed at 60 and 70, no clean tempo, best stretch 7 of 8.
+    id: "progress-no-clean",
+    suffix: "progress-no-clean",
+    window: "main",
+    session: { seed: "noClean", stop: "progress" },
+    width: 1400,
+    height: 900,
+    settleMs: 300,
+  },
+  {
     id: "progress-empty",
     suffix: "progress-empty",
     window: "main",
@@ -2590,6 +2600,12 @@ for (const id of PHONE_LEARNING_SCENES) {
   if (desktop) {
     SHOTS.push({ ...desktop, id: `phone-${id}`, suffix: `phone-${id}`, width: 360, height: 800 });
   }
+}
+// Finding 25's longer line on a phone, measured by `progress-line.spec.ts`
+// (not in the list above, whose every scene the thumb sweep walks).
+{
+  const desktop = SHOTS.find((s) => s.id === "progress-no-clean");
+  if (desktop) SHOTS.push({ ...desktop, id: "phone-progress-no-clean", suffix: "phone-progress-no-clean", width: 360, height: 800 });
 }
 
 // A key-moved Exercise's own how-to on a phone (card #79), measured by
