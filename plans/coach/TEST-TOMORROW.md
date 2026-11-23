@@ -6,8 +6,12 @@
   (SHA-256 `06A044B555547B631E6D7E9CE0B904097BE10F4E29757DAE77FC8B353FC00E42`; 93,920,509 bytes;
   built at 02:33 and never started, in `C:\Users\delgado\Desktop\yames-test\`). It installs over
   the 00:53 build and every earlier one.
-- Android: the relay builds the APK (beta.21) from the same code; its name and SHA-256 are added
-  here when it exists. Until then beta.20 is the 00:53 build's code.
+- Android: **`Yames_1.3.0-beta.21_arm64_5249abb0db.apk`**
+  (SHA-256 `48d4b8a7bb2273cbf91107330ecbc4455ba150101d92e58d087acd4042dcfdb3`; 75,459,056 bytes;
+  the relay's build from the same app code, same test key, in the same folder; it installs over
+  beta.20). A phone runs no model: the Ask helper cannot be downloaded or loaded there (where
+  its row shows, it reads "Not on this device"), and there is no advice card. The bracket, the
+  clean-tempo line and the end card's count are there.
 
 **It is the 00:53 build (the next section) plus what you asked for at 23:35 and 23:45**: the two
 design readings 24 and 25, the Ask helper offered in English, no advice check on a CPU fallback,
