@@ -220,7 +220,7 @@ fn pinned_for_tier(tier: &str) -> Option<&'static BrainArtifact> {
 }
 
 // ---------------------------------------------------------------------------
-// The router (leg c3d3a): a third local option, not offered yet
+// The router (leg c3d3a): a third local option, offered by `ROUTER_OFFERED`
 // ---------------------------------------------------------------------------
 
 /// The router's tier id, for `load_coach_model`. Not a brain tier: it is not
@@ -268,6 +268,8 @@ pub const ROUTER_URL_PLACEHOLDER: &str = "https://router-url-not-set.invalid/yam
 /// Where the router's file is published (the owner's word of 2026-11-22
 /// 23:45): the pre-release `router-1.7b-cv1` on the app's repository. GitHub
 /// answers it with a redirect to its download host; the downloader follows it.
+/// The pin carries it only while the router is offered (the switch commit).
+#[allow(dead_code)]
 pub const ROUTER_URL: &str =
     "https://github.com/turutupa/yames/releases/download/router-1.7b-cv1/yames-router-1.7b-q8_0.gguf";
 
@@ -3344,13 +3346,13 @@ mod router_tests {
             Some("ae6c7980b0e6ccad083e60e92723a5dab8c87c2717c5f325efa7e131972b703d")
         );
         assert_eq!(ROUTER_FILE_NAME, "yames-router-1.7b-q8_0.gguf");
-        // Published where the owner put it (2026-11-22 23:45), and offered.
+        // Where the owner published it (2026-11-22 23:45); whether the pin
+        // carries it is the switch's own test (`the_switch_offers_the_published_file`).
         assert_eq!(
-            ROUTER_ARTIFACT.artifact.url,
+            ROUTER_URL,
             "https://github.com/turutupa/yames/releases/download/router-1.7b-cv1/yames-router-1.7b-q8_0.gguf"
         );
-        assert!(ROUTER_OFFERED);
-        assert!(router_offered());
+        assert!(ROUTER_URL.ends_with(ROUTER_FILE_NAME));
         // `routerCatalogueVersion()` of the snapshot d01b3b8c and of this
         // branch, equal; `src/coach/ask/routerPin.test.ts` pins the same.
         assert_eq!(ROUTER_ARTIFACT.catalogue_version, "cv1-f62e7d931c557043");
@@ -3377,9 +3379,12 @@ mod router_tests {
                 assert!(pinned_download_when(offered, "router", a.tier, a.url).is_err());
             }
         }
-        // And the command's own answer is the offered one (the switch on).
-        assert_eq!(pinned_download("router", ROUTER_TIER, url).unwrap().sha256, ROUTER_ARTIFACT.artifact.sha256);
-        assert!(pinned_download("router", ROUTER_TIER, ROUTER_URL_PLACEHOLDER).is_err());
+        // And the command's own answer is the build's switch.
+        assert_eq!(pinned_download("router", ROUTER_TIER, url).is_ok(), router_offered());
+        if router_offered() {
+            assert_eq!(pinned_download("router", ROUTER_TIER, url).unwrap().sha256, ROUTER_ARTIFACT.artifact.sha256);
+        }
+        assert!(pinned_download("router", ROUTER_TIER, "https://router-url-not-set.invalid/other.gguf").is_err());
     }
 
     /// A folder of the test's own under the temp dir (never a fixed path),
@@ -3444,7 +3449,9 @@ mod router_tests {
         }
         let tmp = test_dir("real-download");
         let dir = tmp.path().join(ROUTER_TIER);
-        let pin = &ROUTER_ARTIFACT.artifact;
+        // The published file under the pinned size and hash, whatever the switch says.
+        let router = RouterArtifact { artifact: BrainArtifact { url: ROUTER_URL, ..ROUTER_ARTIFACT.artifact }, ..ROUTER_ARTIFACT };
+        let pin = &router.artifact;
         let mut stages: Vec<&'static str> = Vec::new();
         fetch_router_in(&dir, pin.url, pin, &AtomicBool::new(false), &mut |_, _, _, stage| {
             if stages.last() != Some(&stage) {
@@ -3454,10 +3461,10 @@ mod router_tests {
         .unwrap_or_else(|e| panic!("the download failed: {e:?}"));
         assert_eq!(file_len(&dir.join("model.bin")), pin.bytes);
         assert!(router_whole_in(&dir, pin), "the marker records the pinned hash");
-        let s = router_status_in(&dir, true, &ROUTER_ARTIFACT).unwrap();
+        let s = router_status_in(&dir, true, &router).unwrap();
         assert!(s.on_disk);
         assert_eq!(s.partial_bytes, 0);
-        let r = router_on_disk_in(&dir, true, &ROUTER_ARTIFACT).unwrap();
+        let r = router_on_disk_in(&dir, true, &router).unwrap();
         assert_eq!(r.model, dir.join("model.bin"));
         eprintln!("REAL-ROUTER-DOWNLOAD PASS: {} bytes, stages {stages:?}", pin.bytes);
     }

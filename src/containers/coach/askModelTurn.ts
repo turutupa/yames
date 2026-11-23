@@ -125,14 +125,14 @@ export function modelTurnWanted(language: string): boolean {
 }
 
 /**
- * The router's state as the model's turn reads it: "ready" asks it; "loading"
- * (waiting, loading, warming) says the getting-ready line a stock model says;
- * null for any other state (no model turn: the rules answer).
+ * The router's state as the model's turn reads it: "ready" asks it; any other
+ * state is no model turn, and the rules answer as with no helper. Not the
+ * stock model's getting-ready line: the helper only helps Ask choose, and
+ * "waiting" lasts a whole Take or Session (and a held warm-up as long), so
+ * "Ask again in a moment" would not be true (review router M2).
  */
-function routerTurnState(state: string): "ready" | "loading" | null {
-  if (state === "ready") return "ready";
-  if (state === "waiting" || state === "loading" || state === "warming") return "loading";
-  return null;
+function routerTurnState(state: string): "ready" | null {
+  return state === "ready" ? "ready" : null;
 }
 
 /** The state that decides the turn: the router's while it is chosen (the stock state then reads "off"), else the stock choice's. */

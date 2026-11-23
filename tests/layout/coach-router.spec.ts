@@ -115,7 +115,8 @@ for (const size of SIZES) {
       await expect(row).toContainText(text);
       await expect(row).toContainText("It writes nothing");
       await expect(row).toContainText("Only helps Ask pick an answer for what you type.");
-      await expect(row).toContainText("Works with requests in English.");
+      // "in English." as shipped; any list starting with English if the switch is reverted.
+      await expect(row).toContainText(/Works with requests in English[.,]/);
       await checkMenu(page, `${scene}, ${size.width}`, true);
       if (SHOTS_DIR) await page.screenshot({ path: `${SHOTS_DIR}/router-${scene}-${size.width}.png` });
       // Closed, the button names the choice where the router is it.
@@ -165,7 +166,9 @@ for (const size of SIZES) {
   });
 }
 
-for (const lng of ["de", "es", "zh-TW", "ru"]) {
+// Languages the helper is offered in under neither switch (German is
+// covered by the unit tests, which pin the switch: routerSwitch.test.ts).
+for (const lng of ["es", "zh-TW", "ru"]) {
   test(`in ${lng}, a language it is not offered in: no row when nothing of it is here; on disk, it says so and offers no press`, async ({ page }) => {
     test.slow();
     for (const size of [SIZES[0], SIZES[3]]) {

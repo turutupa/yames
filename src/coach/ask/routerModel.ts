@@ -17,8 +17,8 @@
  *   for every caller in the frontend. A router resident is, for everything but
  *   Ask's choice, exactly no model: the template stands, nothing is sent.
  *
- * Nothing lists, downloads or loads the router in this build (Rust's
- * `ROUTER_OFFERED` is false); the selector's row and its words are leg c3d3b's.
+ * Rust's `ROUTER_OFFERED` decides whether anything lists, downloads or loads
+ * the router; the selector's row and its words are leg c3d3b's.
  */
 import type { CoachCapabilities, CoachGenKind } from "../../ipc";
 import { COACH_TOOLS, toolCatalogue } from "../tools/registry";

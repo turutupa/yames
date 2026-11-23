@@ -7,8 +7,8 @@
  * The router is a small model trained for one job: it picks Ask's tool or
  * card from what was typed. It writes nothing; with it chosen, tips, notes
  * and reports stay rule-made (`modelMay`). Its row exists only when Rust says
- * it is offered (`ModelStatus.router` present); `ROUTER_OFFERED` is false in
- * every build so far, so nothing here draws anything yet.
+ * it is offered (`ModelStatus.router` present, Rust's `ROUTER_OFFERED`), and
+ * only in its languages unless something of it is here (`routerRowShown`).
  *
  * The selector reads the loader's snapshot (`useCoachModel().router`, leg
  * c3d3b: it owns the choice, the load, the unload and the download) through

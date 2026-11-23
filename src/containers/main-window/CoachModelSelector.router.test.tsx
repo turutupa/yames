@@ -1,7 +1,7 @@
 /**
  * The router's row in the model selector (leg c3d3bu): every state, the
  * presses, the languages. Driven through the row's feed with fakes: the
- * loader's wiring is leg c3d3b's, and Rust's `ROUTER_OFFERED` is false.
+ * loader's wiring is leg c3d3b's; whether Rust offers it does not matter here.
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -24,6 +24,7 @@ import {
   setCoachModelDownload,
 } from "../../hooks/coachLoader";
 import type { ModelStatus, RouterStatus } from "../../ipc";
+import { __setRouterLangsForTests } from "../../coach/ask/routerModel";
 import { mockInvoke, setInvokeResponse } from "../../test/mocks";
 
 const BYTES = 1_834_426_208;
@@ -80,10 +81,14 @@ async function mount() {
 const routerEl = () => document.querySelector<HTMLElement>('.coach-model-row[data-router]');
 
 beforeEach(() => {
+  // The shipped English-only switch, pinned here so these hold whatever
+  // `ROUTER_LANGS` says (`routerSwitch.test.ts` pins the switch itself).
+  __setRouterLangsForTests(["en"]);
   __resetCoachLoaderForTests();
   actions = { choose: vi.fn(), download: vi.fn(), pause: vi.fn(), discard: vi.fn() };
 });
 afterEach(async () => {
+  __setRouterLangsForTests(null);
   cleanup();
   setRouterRowFeed(null);
   __resetCoachLoaderForTests();
@@ -157,7 +162,7 @@ describe("routerRow: the row's state, from Rust's words and the loader's", () =>
   });
 
   it("names its languages in the reader's own, Simplified Chinese by name", () => {
-    expect(routerLangNames("en")).toBe("English");
+    expect(routerLangNames("en", ["en"])).toBe("English");
     expect(routerLangNames("en", ["en", "de", "fr", "zh-CN"])).toBe("English, German, French, and Simplified Chinese");
   });
 });

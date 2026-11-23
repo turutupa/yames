@@ -103,11 +103,13 @@ describe("the catalogue version", () => {
 });
 
 describe("the router's switch and Ask's gates", () => {
-  it("is English only (the owner's word of 2026-11-22 23:35); de, fr and zh-CN are measured and unoffered", () => {
-    expect(ROUTER_LANGS).toEqual(["en"]);
-    for (const on of ["en", "en-GB"]) expect(routerLangOn(on), on).toBe(true);
+  it("a language is on by its code or its base; zh-TW is never zh-CN (the switch itself: routerSwitch.test.ts)", () => {
+    for (const on of ["en", "en-GB"]) expect(routerLangOn(on, ["en"]), on).toBe(true);
     for (const off of ["de", "de-AT", "fr", "fr-CA", "zh-CN", "zh-TW", "zh", "es", "it", "ja", "ko", "nl", "pl", "pt-BR", "ru", "tr", "vi"])
-      expect(routerLangOn(off), off).toBe(false);
+      expect(routerLangOn(off, ["en"]), off).toBe(false);
+    const four = ["en", "de", "fr", "zh-CN"];
+    for (const on of ["de-AT", "fr-CA", "zh-CN"]) expect(routerLangOn(on, four), on).toBe(true);
+    for (const off of ["zh-TW", "zh", "es"]) expect(routerLangOn(off, four), off).toBe(false);
     expect(routerLangOn("de", ["de"])).toBe(true);
     expect(routerLangOn("pt-BR", ["pt"])).toBe(true);
     expect(routerLangOn("en", [])).toBe(false);
@@ -135,10 +137,11 @@ describe("the router's switch and Ask's gates", () => {
     const { caps, tier } = OPTIONS.router;
     // An empty switch is dark, whatever MODEL_LANGS says.
     expect(asksUseModel(caps, tier, "en", false, { langs: { standard: ["en"], full: ["en"] }, routerLangs: [], medianMs: 100 })).toBe(false);
-    // As shipped: English only. German, French and Simplified Chinese (in
-    // the list until 2026-11-22 23:35) are not asked, nor zh-TW or Spanish.
-    expect(asksUseModel(caps, tier, "en", false, { medianMs: 100 })).toBe(true);
-    for (const lang of ["de", "fr", "zh-CN", "zh-TW", "es"]) expect(asksUseModel(caps, tier, lang, false, { medianMs: 100 }), lang).toBe(false);
+    // English only (the shipped switch): German, French and Simplified
+    // Chinese (in the list until 2026-11-22 23:35) are not asked, nor zh-TW or Spanish.
+    expect(asksUseModel(caps, tier, "en", false, { routerLangs: ["en"], medianMs: 100 })).toBe(true);
+    for (const lang of ["de", "fr", "zh-CN", "zh-TW", "es"])
+      expect(asksUseModel(caps, tier, lang, false, { routerLangs: ["en"], medianMs: 100 }), lang).toBe(false);
     // The measured languages still work when a switch names them.
     expect(asksUseModel(caps, tier, "zh-CN", false, { routerLangs: ["en", "de", "fr", "zh-CN"], medianMs: 100 })).toBe(true);
     // On in the router's own switch.

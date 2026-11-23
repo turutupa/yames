@@ -31,6 +31,7 @@ import {
 } from "./coachLoader";
 import { setCoachSessionBusy } from "./coachLoadGate";
 import i18n from "../i18n";
+import { __setRouterLangsForTests } from "../coach/ask/routerModel";
 import type { ModelStatus, RouterStatus } from "../ipc.desktop";
 import type { ModelTier } from "../types";
 import { mockInvoke, setInvokeResponse } from "../test/mocks";
@@ -890,6 +891,7 @@ describe("the router as its own choice (leg c3d3b; warm-read F5)", () => {
 
   it("the router chosen in a language it does not work in is not loaded; it loads once the language is one of its own (handoff s11)", async () => {
     const before = i18n.language;
+    __setRouterLangsForTests(["en"]);
     try {
       await i18n.changeLanguage("es");
       const finish = heldLoad();
@@ -911,12 +913,14 @@ describe("the router as its own choice (leg c3d3b; warm-read F5)", () => {
       finish(true);
       await flush();
     } finally {
+      __setRouterLangsForTests(null);
       await i18n.changeLanguage(before);
     }
   });
 
   it("the router resident, then the language becomes one it is not offered in (de): unloaded, still chosen; back in English it loads again (the startup language race)", async () => {
     const before = i18n.language;
+    __setRouterLangsForTests(["en"]);
     try {
       await i18n.changeLanguage("en");
       setInvokeResponse("load_coach_model", () => {
@@ -946,6 +950,7 @@ describe("the router as its own choice (leg c3d3b; warm-read F5)", () => {
       expect(argsOf("load_coach_model")).toEqual([{ tier: "router" }, { tier: "router" }]);
       expect(routerRow()?.state).toBe("ready");
     } finally {
+      __setRouterLangsForTests(null);
       await i18n.changeLanguage(before);
     }
   });

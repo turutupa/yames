@@ -1,16 +1,18 @@
 /**
  * The router chosen (leg c3d3bu): the stock choice then reads "off", so Ask's
  * model turn follows the router's languages (`ROUTER_LANGS`) and the router's
- * own state (leg c3d3g-ui, review c3d3bu H1): ready asks it; waiting, loading
- * and warming say the getting-ready line a stock model says; any other state
- * leaves the line to the rules, exactly as with Off (`sendAsk` runs).
+ * own state (leg c3d3g-ui, review c3d3bu H1): ready asks it; every other
+ * state leaves the line to the rules, exactly as with Off (`sendAsk` runs;
+ * review router M2). The languages are pinned to the shipped English-only
+ * switch here, so these hold whatever `ROUTER_LANGS` says
+ * (`routerSwitch.test.ts` pins the switch itself).
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CoachAskOutcome } from "../../ipc";
 import { mockInvoke, setInvokeResponse } from "../../test/mocks";
 import { resetCoachBus } from "../../coach/bus";
 import { __resetModelForTests } from "../../coach/ask/model";
-import { routerCatalogueVersion } from "../../coach/ask/routerModel";
+import { __setRouterLangsForTests, routerCatalogueVersion } from "../../coach/ask/routerModel";
 import { fakeHost, toolCtx } from "../../coach/tools/fakeHost";
 import { TEST_PATHS } from "../../coach/tools/testPaths";
 import { __resetAskStoreForTests, getAskState, registerAskSender } from "./askStore";
@@ -57,9 +59,11 @@ const ANSWERS: Record<string, "ask" | "gettingReady" | "rules"> = {
   notOnThisDevice: "rules",
   notDownloaded: "rules",
   onDisk: "rules",
-  waiting: "gettingReady",
-  loading: "gettingReady",
-  warming: "gettingReady",
+  // Review router M2: never the stock model's getting-ready line for the
+  // helper ("waiting" lasts a whole Take); the rules answer as with no helper.
+  waiting: "rules",
+  loading: "rules",
+  warming: "rules",
   ready: "ask",
   unloading: "rules",
   failed: "rules",
@@ -75,6 +79,7 @@ const asks = () => mockInvoke.mock.calls.filter(([cmd]) => cmd === "coach_ask").
 const appTexts = () => getAskState().turns.flatMap((t) => (t.kind === "app" ? [t.text] : []));
 
 beforeEach(() => {
+  __setRouterLangsForTests(["en"]);
   __resetAskStoreForTests();
   __resetModelForTests();
   resetCoachBus();
@@ -86,6 +91,7 @@ beforeEach(() => {
   __setAskToolsForTests(fakeHost({ view: "beat", paths: TEST_PATHS }), toolCtx({ screen: "today" }));
 });
 afterEach(() => {
+  __setRouterLangsForTests(null);
   snap.routerChosen = false;
   snap.routerState = "ready";
   __resetModelTurnForTests();
