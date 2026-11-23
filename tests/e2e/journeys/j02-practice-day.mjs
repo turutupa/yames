@@ -251,6 +251,7 @@ export default {
       const next = await d.waitText(/Next session, \d+ min/i, 5000).then(() => true, () => false);
       s.check("the recap offers the next Session", next, linesFrom(await d.text(), /Next session/i, 1));
       s.keep("streakShown", /Streak/i.test(text) ? linesFrom(text, /Streak/i, 2) : null);
+      s.check("finding 7: no streak on the recap", !/streak/i.test(text), linesFrom(text, /streak/i, 2));
       // Finding 6: the recap's evenness is the last Take's, coloured as met only when it met the pass mark.
       const ev = evennessOfRow(J.lastRow);
       const rec = await d.exec(`const el = document.querySelector('[data-testid="session-recap-number"]'); return el ? { text: el.innerText.replace(/\\s+/g, ' '), met: el.querySelector('b')?.dataset.met !== undefined } : null`).catch(() => null);
@@ -292,6 +293,10 @@ export default {
       const ev = evennessOfRow(J.lastRow);
       s.keep("evenness", { store: ev, onScreen: evennessOnPage(text) });
       s.check("finding 6: Progress's evenness is the stored Take's (the same number as the result, the recap and Today)", evennessOnPage(text).length > 0 && evennessOnPage(text).every((n) => n === ev), JSON.stringify(s.data.evenness));
+      s.check("finding 7: no streak on Progress", !/streak/i.test(text), linesFrom(text, /streak/i, 2));
+      // Finding 22: this journey never uses a tool, so Tool runs lists nothing (a Session is not a Tool run).
+      s.keep("toolRuns", linesFrom(text, /Tool runs/i, 4));
+      s.check("finding 22: no Tool run from a Session", /Tool runs[\s\S]{0,300}Nothing here yet/i.test(text) || !/BPM · \d+|· \d+ BPM/.test(linesFrom(text, /Tool runs/i, 4)), linesFrom(text, /Tool runs/i, 4));
     });
 
     // Finding 5, twice more each way: the ready screen after "Stop the loop" and
