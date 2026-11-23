@@ -12,6 +12,39 @@ merged and gated.
 
 ## FOR SESSION 14: read this first (written 19:50 on 2026-11-22; session 13 is near its context limit)
 
+**STATE AT 20:10 (newer than the numbered list below, which was written at 19:50):**
+- **The RTX half is SUBMITTED** (20:00 to 20:02, in the runbook's order, all on the lock
+  `coach-rtx`) on `coach` **5c4c8ae8** = delivery 5's app code + the Songs test fixes + docs (the
+  delivered head, as the owner's entry asks): `rtxh-probe.sh coach` (jobs `coach-rtxh-probe-*`),
+  `rtxh-m2.sh coach` (`coach-rtxh-m2-*`; 66 requests, sha256 c1fb10b5...), `rtxh-b2d.sh`
+  (`coach-rtxh-b2d-*`; **still to do after `job wait coach-rtxh-b2d-eval-r2`:
+  `bash plans/coach/tools/rtx/rtxh-b2d.sh score r2`**), `gates-rtx.sh coach --no-node --shards 4`
+  (`coach-rtx-5c4c8ae8-layout-1..4`; read `gates-rtx.sh --summary 5c4c8ae8`). About 2.5 to 3 h.
+  Nothing of it was read by session 13. M2 measures the DELIVERED single prefix; the merged head's
+  triage prefix has no RTX latency row yet (an `rtxh-m2.sh coach` re-run on the merged head after
+  the delivery would give it; `rtxh-probe.sh` must be re-submitted first for that sha).
+- **MERGED into `coach` at 20:05, after the owner's entry (the permission mode allowed it this
+  time), each a revertable `--no-ff` merge:** 6907cf6d the advice round r2b (the message says the
+  bar stays failed, with en-15 to en-18's rows); 0e92c4ee adv17's guard (fourth read: MERGE; two
+  test-pin conflicts resolved to adv17's side, the code tree checked equal to `coach-adv17`);
+  12d1de40 e2fc (finding 1); 701c99ac e2fa (findings 2, 3, 4, 6); **114863d7 e2fb (findings 5,
+  13, 14, 16, 9, 15) = the head.** The advice switch is still 587fc5ee.
+- **Gates QUEUED on 114863d7, main checkout, not read**: `coach-s13-g1-node-rust` (tsc, vitest,
+  build, then `test:rust`; logs `/tmp/coach-orch/{tsc,vitest,build,rust}.log`),
+  `coach-s13-g1-layout` (the full suite; `/tmp/coach-orch/s13-g1-layout.log`). Owed beside them:
+  `npm run check:dist-advice` after the build; the practice-day journey on WebKitGTK for finding 5
+  (the relay's `e2e-journeys` suite, `npm run test:e2e:journeys` once that branch is merged).
+- **Still owed for the first delivery** (after the RTX half's jobs have ended, never beside a probe
+  or M2 row): the gates read and green (fix what is red with a small leg and its read);
+  `gates-rtx.sh coach --rust <touched specs>` then `installer-rtx.sh coach`; STATUS (the merges
+  above by sha, which finding each closes, the failed bar and its rows, the six fresh sets' counts
+  on delivery 5); the bundle (`bash plans/coach/tools/bundle.sh`); a dated section at the top of
+  TEST-TOMORROW.md written for a player; the relay (installer name and SHA-256). **If M2 FAILS:
+  `git revert 587fc5ee` goes into that same delivery** (r2b then ships dark with it).
+- Worktrees to clean once the delivery is out (`done-leg.sh adv15a adv15b advw adv17 e2fa e2fb
+  e2fc`; `-r2a`, `-r2b`, `-adv16base` hold only measurement branches: `-r2a` and `-adv16base` are
+  not merged and stay until someone says otherwise).
+
 **The authority is OWNER-UPDATES.md's last two entries** ("19:50 PT relay: the end-to-end
 journeys' findings" and **"20:05 PT OWNER ... 'follow your recommendations that would give users
 the best experience'"**): merge the advice round and deliver it, the switch stays on, fix the
@@ -301,12 +334,15 @@ legs through OWNER-UPDATES. For that merge: no leg of session 13 touched `tests/
 
 ## The RTX half (from 20:00)
 
-Not started. Order: `rtxh-probe.sh coach`, `rtxh-m2.sh coach`, `rtxh-b2d.sh` (+ `score r2`),
-`gates-rtx.sh coach --no-node --shards 4`. If M2 fails: revert 587fc5ee, gate, installer,
-TEST-TOMORROW, STATUS, the bundle, the relay.
+SUBMITTED at 20:00 on `coach` 5c4c8ae8 (see "STATE AT 20:10" at the top): `rtxh-probe.sh coach`,
+`rtxh-m2.sh coach`, `rtxh-b2d.sh` (`score r2` still to submit), `gates-rtx.sh coach --no-node
+--shards 4`. If M2 fails: revert 587fc5ee, gate, installer, TEST-TOMORROW, STATUS, the bundle,
+the relay.
 
 ## Refused
 
+**(Resolved at 20:05: with the OWNER's entry of 20:05 in OWNER-UPDATES.md the same merge was
+allowed and is 6907cf6d. What follows is the record of the first attempt.)**
 **18:32: the merge of `coach-adv-r2b` into `coach` was DENIED by this session's permission mode**
 (`git merge --no-ff coach-adv-r2b`, on the relay's word of 18:30; the relay then agreed: "a round
 that failed its pre-written bar is the owner's to wave through", and is asking the owner; on a
