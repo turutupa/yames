@@ -76,6 +76,7 @@
     "inputOff": "Input off",
     "listen": "Listen",
     "listenHint": "Turn on to have the coach listen to your playing here. It uses your audio input until you turn it off or leave the tools.",
+    "listenHintSongs": "Turn on to have the coach listen to your playing here. It uses your audio input until you turn it off or leave Songs.",
     "countIn": "Count-in",
     "backToStart": "Back to the start",
     "setUpInput": "Set up input"

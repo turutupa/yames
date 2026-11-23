@@ -76,6 +76,7 @@
     "inputOff": "Ingresso spento",
     "listen": "Ascolta",
     "listenHint": "Attivalo per far ascoltare al coach come suoni qui. Usa il tuo ingresso audio finché non lo spegni o esci dagli strumenti.",
+    "listenHintSongs": "Attivalo per far ascoltare al coach come suoni qui. Usa il tuo ingresso audio finché non lo spegni o esci da Brani.",
     "countIn": "Conteggio iniziale",
     "backToStart": "Torna all'inizio",
     "setUpInput": "Imposta l'ingresso"

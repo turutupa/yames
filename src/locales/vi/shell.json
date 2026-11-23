@@ -76,6 +76,7 @@
     "inputOff": "Tắt đầu vào",
     "listen": "Nghe",
     "listenHint": "Bật để huấn luyện viên nghe bạn chơi ở đây. Nó dùng đầu vào âm thanh của bạn cho đến khi bạn tắt hoặc rời khỏi các công cụ.",
+    "listenHintSongs": "Bật để huấn luyện viên nghe bạn chơi ở đây. Nó dùng đầu vào âm thanh của bạn cho đến khi bạn tắt hoặc rời khỏi Bài hát.",
     "countIn": "Đếm vào",
     "backToStart": "Về đầu bài",
     "setUpInput": "Thiết lập đầu vào"
