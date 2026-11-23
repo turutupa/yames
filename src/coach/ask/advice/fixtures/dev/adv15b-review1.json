@@ -1,6 +1,6 @@
 {
  "lng": "en",
- "note": "adv15b, DEVELOPMENT lists (not a fresh set): the four lists of the read of adv15b (/tmp/coach-orch/s13/adv15b-review.md, run by the reader through the probe). 'plainBare' are the plain questions in them that get a bare card at adv15b's second round (each read by hand: a plain how-to or a statement about the player's hands, never a complaint about a note's sound); every other question in the lists must never be bare.",
+ "note": "adv15b, DEVELOPMENT lists (not a fresh set): the lists of a read of adv15b (/tmp/coach-orch/s13/adv15b-rv, run by the reader through the probe). 'plainBare' are the plain questions in them that get a bare card at adv15b's third round (each read by hand: a plain how-to or a statement about the player's hands, never a complaint about a note's sound); every other question in the lists must never be bare.",
  "lists": {
   "f1-manner-result": [
    "how do i get the 3rd fret to ring out as well as the others",

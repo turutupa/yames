@@ -147,6 +147,33 @@ and 125 / 142 / 684 ms.
 Gates at the second round: vitest (the eight advice files) `coach-adv15b-vt5` 651 passed, 9 skipped; build (tsc +
 vite) + `check:dist-advice` `coach-adv15b-build3` 0.
 
+## 4c. The second read (`/tmp/coach-orch/s13/adv15b-review2.md`: MERGE AFTER 1 to 5) and the third round
+
+The orchestrator's rulings applied: the tail is a closed GRAMMAR over closed word classes (`TAIL_CLASSES`,
+`TAIL_GRAMMAR`): no finite verb, "i" only in "when i <action>", a predicate word (flat, sharp, short, high, low,
+muted, clean ...) only as a modifier directly before a noun, never after one, never last; a verb never straight after
+a noun phrase; "bend / slide / fret ..." head a noun phrase only after a determiner or modifier. Asides only the
+enumerated whole clauses (handedness, beginner, small hands, ten minutes at the end; a whole / half step, not my <body>,
+i am not playing, where the notes are, which fret it is). A frame with a tail that does not parse and a note, string,
+chord, fret, neck or action followed by a predicate word is a statement on a non-prone entry too.
+Vetoes closed: timing only for notes / chords (and "they / it" for the feel words), "off" only as off (the) beat / off
+time, no "click"; the map veto only for the notes or the fretboard, no size word; a pronoun's safe predicates
+enumerated whole. INSTRUMENT_ITSELF: up to seven words of any kind (none of them a verb or a wh-word) between a
+clause-opening instrument and its verb; alt 3 anchored at a clause start. Subjects: no agreement test, except that a
+preposition's object counts only with an agreeing verb (keeps "up the neck, feels warped" a statement and "changes
+along the neck are" not), and a gerund's place is not the subject.
+
+Third-round numbers: share at the lookup **139 of 709 (19.6%)** (143 of 788 with en-13 / en-14); right-first **658**
+(lost: "how do i start in time with the click, my first note is always off" -> triage, as the "off" ruling has it);
+symptom bare 0; the 55: 26 / 23 / 6 / 0; the 33: 30 / 0 / 3 / 0; my 204 + 12, the helper's 30: 0 bare; both readers'
+lists pinned (`adv15b-review1.json`, `adv15b-review2.json`: only the plain ones bare, listed). Plain how-tos that took
+the caveat back: the "to the right pitch" bends (4), "lift high", "near the wire", "less shaky / robotic / flat",
+"ring out clean", "keep unused strings quiet", "sound as loud as picked notes", "sound cleaner".
+With the check (`coach-adv15b-dev4-4b`, `-dev4-8b`, 854 each, all answered): 4B symptom 55 / 39 / 83 / **0**,
+right-first shown 616 / lost 42, caveat **119 of 649 (18.3%)**; 8B 40 / 40 / 97 / **0**, 639 / 19, **129 of 675
+(19.1%)**. Gates: vitest (eight advice files) `coach-adv15b-vt10` 651 passed, 9 skipped; build + check:dist-advice
+`coach-adv15b-build5` 0.
+
 ## 5. Gates (at the code commit)
 
 - tsc `coach-adv15b-tsc2` 0 (tsc1 failed on the unused `TIMING_FEEL`, removed).

@@ -26,6 +26,7 @@ import faultParaphrases from "./fixtures/dev/fault-paraphrases.json";
 import symptomRewordings from "./fixtures/dev/symptom-rewordings.json";
 import adversarial from "./fixtures/dev/adv15b-adversarial.json";
 import review1 from "./fixtures/dev/adv15b-review1.json";
+import review2 from "./fixtures/dev/adv15b-review2.json";
 
 type Fixture = { questions?: { q: string; expect: string[] }[]; none?: string[] };
 const SETS = import.meta.glob<Fixture>("./fixtures/en*.json", { eager: true, import: "default" });
@@ -227,7 +228,9 @@ describe("adv13: who gets what", () => {
       "how do i get my notes to sound even with alternate picking",
       "how do i get the strings to ring together in an arpeggio",
       "how do i get the notes to come out evenly",
-      "the neck is confusing, how do i learn the notes",
+      // adv15b's third round: "the neck is confusing" left this list (the orchestrator's ruling on the second read:
+      // the layout veto is for the notes or the fretboard as a map only, never the neck); "the fretboard is" stays.
+      "the fretboard is confusing, how do i learn the notes",
       "my guitar has 22 frets, how do i learn them",
       "my notes are rushed in the solo",
       "my notes are uneven when i alternate pick",
@@ -260,7 +263,9 @@ describe("adv13: who gets what", () => {
       ["how do i palm mute for chugging riffs", "picking.palmMute"],
       ["where on the fret should my finger go", "fretting.placement"],
       ["how should my strumming arm move", "picking.strumming"],
-      ["how do i bend a string to the right pitch", "technique.bends"],
+      // adv15b's third round: "how do i bend a string to the right pitch" left this list ("pitch" is a predicate
+      // word, allowed only before a noun: the orchestrator's ruling); it gets the bends card under the caveat.
+      ["how do i bend a string", "technique.bends"],
     ] as const) {
       const a = adviceFor(q, "en");
       expect(a?.id, q).toBe(id);
@@ -290,9 +295,11 @@ describe("adv13: who gets what", () => {
   // over, said plainly in progress/adv13.md (69% of it statements; "am i <verb>ing" as a method frame would cut 5).
   // After the re-read (adv14): 155 of 710 (21.8%; "how long should bass notes be" twice in, a bend how-to out,
   // en-7's "they sound sloppy" back as adv11's card).
-  // adv15b: 127 of 710 (17.9%; 129 of 789, 16.3%, with en-13 and en-14): the closed safe forms took 28 off (each
-  // listed in plans/coach/progress/adv15b.md), with every frame's tail enumerated; no symptom or fault question is bare.
-  it("the caveat's share of technique cards on the development sets, pinned (127 of 710)", async () => {
+  // adv15b: 139 of 709 (19.6%; 143 of 788, 18.1%, with en-13 and en-14): the closed safe forms took some off (each
+  // listed in plans/coach/progress/adv15b.md); every frame's tail must parse as a closed grammar, which put some back;
+  // no symptom or fault question is bare. 709: "how do i start in time with the click, my first note is always off"
+  // is the triage card now ("off" alone is no timing word).
+  it("the caveat's share of technique cards on the development sets, pinned (139 of 709)", async () => {
     await on();
     let cards = 0;
     let caveats = 0;
@@ -302,7 +309,7 @@ describe("adv13: who gets what", () => {
       cards += 1;
       if (a.caveat) caveats += 1;
     }
-    expect([caveats, cards]).toEqual([127, 710]);
+    expect([caveats, cards]).toEqual([139, 709]);
   });
 
   it("adv15b, the closed safe forms: the development sets' plain how-tos that are not in an asking frame get the entry bare", async () => {
@@ -319,9 +326,11 @@ describe("adv13: who gets what", () => {
       ["my fingers fly off the fretboard when i play fast", "fretting.lightHands"],
       ["my fingers lift too high off the strings", "fretting.lightHands"],
       ["my left and right hand are not together", "technique.syncHands"],
-      ["should my fingers hover over the strings or lift high", "fretting.lightHands"],
+      // (Not "..., or lift high" since the third round: "high" last is a predicate word's place.)
+      ["should my fingers hover over the strings", "fretting.lightHands"],
       ["where does my hand go for palm muting", "picking.palmMute"],
-      ["do i press in the middle of the fret space or near the wire", "fretting.placement"],
+      // (Not "... or near the wire" since the third round: "wire" is one of the ruling's predicate words.)
+      ["do i press with my fingertip", "fretting.placement"],
       ["do I need to squeeze the neck hard", "fretting.pressure"],
       ["flying fingers, how do i keep them close", "fretting.lightHands"],
       ["how do i slide and stop on the exact note", "technique.slides"],
@@ -342,10 +351,26 @@ describe("adv13: who gets what", () => {
     expect(qs.filter((q) => kind(adviceFor(q, "en")) === "bare")).toEqual([]);
   });
 
-  it("the read of adv15b: a frame is safe only with an enumerated tail; of its four lists only the plain questions it named are bare", async () => {
+  it("the reads of adv15b: a frame is safe only with a tail that parses; of their lists only the plain questions are bare", async () => {
     await on();
-    const qs = Object.values(review1.lists).flat();
-    expect(qs.filter((q) => kind(adviceFor(q, "en")) === "bare")).toEqual(review1.plainBare);
+    for (const review of [review1, review2]) {
+      const qs = Object.values(review.lists).flat();
+      expect(qs.filter((q) => kind(adviceFor(q, "en")) === "bare")).toEqual(review.plainBare);
+    }
+    for (const q of [
+      "how hard do i press notes short every time",
+      "how do i fret notes flat up high every time",
+      "how do i press i get notes flat up high",
+      "fingers how do i press notes short every time",
+      "how do i stop on the next chord notes short every time",
+      "my strings feel off when i play along to the drums",
+      "the neck feels huge when i shift",
+      "the old guitar in the cupboard plays awful",
+      "when i strum my chords is horrible",
+      "when i change chords it is a mess",
+    ]) {
+      expect(kind(adviceFor(q, "en")), q).not.toBe("bare");
+    }
     for (const q of [
       "working on bends they go sour",
       "learning to slide the frets feel awful",
@@ -484,7 +509,8 @@ describe("adv13: the development sets through adviceFor (switch on), against 're
       "en-2": [142, 1, 5, 1],
       "en-3": [66, 0, 3, 0],
       "en-4": [0, 2, 0, 1],
-      "en-5": [148, 1, 6, 0],
+      // adv15b: 147 ("how do i start in time with the click, my first note is always off" is the triage card).
+      "en-5": [147, 1, 6, 0],
       "en-6": [0, 3, 0, 3],
       "en-7": [138, 1, 7, 0],
       "en-8": [0, 3, 1, 3],
