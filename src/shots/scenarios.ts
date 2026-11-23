@@ -38,7 +38,8 @@ export type ShotTheme = (typeof SHOT_THEMES)[number];
 /** What the mocked scorer reports for one Session Take. */
 /** `nearMiss`: 83% against a bar of 85, the result the fairness question is for. */
 /** `passSlip`: a pass in which the tune's first bar still slipped (bars 1 and 5), for P1's scene. */
-export type TakeRecipe = "pass" | "below" | "nearMiss" | "noCatch" | "passSlip";
+/** `passWindow`: a pass measured on bars 2 onwards, bar 1 and the last bar slipped outside them (e2e finding 24). */
+export type TakeRecipe = "pass" | "below" | "nearMiss" | "noCatch" | "passSlip" | "passWindow";
 
 export interface Shot {
   /** `?shot=` value, and the folder under docs/img/. */
@@ -1731,6 +1732,17 @@ export const SHOTS: Shot[] = [
     height: 900,
     settleMs: 600,
   },
+  // r24 (e2e finding 24): a pass measured on a stretch that starts at bar 2,
+  // with bars outside it slipped: the strip brackets the measured bars.
+  {
+    id: "coach-measured",
+    suffix: "coach-measured",
+    window: "main",
+    session: { seed: "returning", minutes: 5, take: "passWindow", stop: "result" },
+    width: 1440,
+    height: 900,
+    settleMs: 600,
+  },
   // c1c: the loop running, and the ready screen after it.
   {
     id: "coach-loop",
@@ -2571,6 +2583,7 @@ export const PHONE_LEARNING_SCENES = [
   "coach-loop-front",
   "coach-leave-it",
   "coach-once-more",
+  "coach-measured",
   "coach-loop",
   "coach-after-loop",
   "progress-ungraded",

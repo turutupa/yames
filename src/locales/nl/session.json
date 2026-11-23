@@ -362,7 +362,8 @@
       "barsTitle": "Maat voor maat",
       "barHeld": "Maat {{n}}: gehouden",
       "barSlipped": "Maat {{n}}: gegleden",
-      "barThin": "Maat {{n}}: te weinig noten om te beoordelen"
+      "barThin": "Maat {{n}}: te weinig noten om te beoordelen",
+      "barMeasured": "{{bar}}, gemeten"
     },
     "edge": {
       "kick": "Mijn grens vinden",
@@ -890,7 +891,8 @@
         "held": "{{count}} maat achter elkaar gehouden",
         "held_other": "{{count}} maten achter elkaar gehouden",
         "roundEvery": "de melodie komt elke {{count}} maten terug",
-        "plain": "zoals gespeeld"
+        "plain": "zoals gespeeld",
+        "measured": "gemeten"
       },
       "ready": {
         "lastValue": "Vorige take: {{value}}% {{metric}}.",

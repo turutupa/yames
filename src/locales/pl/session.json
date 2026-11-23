@@ -388,7 +388,8 @@
       "barsTitle": "Takt po takcie",
       "barHeld": "Takt {{n}}: utrzymany",
       "barSlipped": "Takt {{n}}: rozjechał się",
-      "barThin": "Takt {{n}}: za mało nut, by ocenić"
+      "barThin": "Takt {{n}}: za mało nut, by ocenić",
+      "barMeasured": "{{bar}}, mierzony"
     },
     "edge": {
       "kick": "Znajdź mój limit",
@@ -952,7 +953,8 @@
         "held_many": "{{count}} taktów z rzędu utrzymanych",
         "held_other": "{{count}} taktu z rzędu utrzymanego",
         "roundEvery": "melodia wraca co {{count}}. takt",
-        "plain": "jak zagrano"
+        "plain": "jak zagrano",
+        "measured": "mierzone"
       },
       "ready": {
         "lastValue": "Ostatnie podejście: {{value}}% {{metric}}.",

@@ -13,7 +13,7 @@
  * it gives is a decision about what the pictures show.
  */
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
-import type { Shot } from "./scenarios";
+import type { Shot, TakeRecipe } from "./scenarios";
 import { RUNNABLE_PATH_IDS } from "../session/packs";
 import { storedFocus } from "../session/focus";
 import { dayKey } from "../session/swap";
@@ -691,14 +691,19 @@ function songLibraryRecords(which: "three" | "longTitle"): SongRecord[] {
  * Bars are four beats: every Exercise a scene plays is in 4/4.
  */
 function mockTakeGrade(
-  recipe: "pass" | "below" | "nearMiss" | "noCatch" | "passSlip",
+  recipe: TakeRecipe,
   onsets: ScoreSchedule["onsets"],
   passBars: readonly ScorerPassBar[] = [],
 ): ScorerTakeGrade {
-  const even = recipe === "pass" || recipe === "passSlip" ? 0.87 : recipe === "nearMiss" ? 0.83 : 0.74;
+  const even = recipe === "pass" || recipe === "passSlip" || recipe === "passWindow" ? 0.87 : recipe === "nearMiss" ? 0.83 : 0.74;
   const caught = recipe !== "noCatch";
   const lastBeat = onsets.reduce((most, o) => Math.max(most, o.beat), 0);
   const barCount = Math.floor(lastBeat / 4) + 1;
+  // `passWindow`: the stretch that held starts on bar 2 (e2e finding 24), with
+  // bar 1 and the last bar slipped outside it, when the Take is long enough.
+  const windowBars = passBars.reduce((most, b) => Math.max(most, b.overBars, 1), 1);
+  const movedFrom = recipe === "passWindow" && barCount >= windowBars + 2 ? 1 : 0;
+  const slipsOutside = (bar: number) => movedFrom > 0 && (bar === 0 || bar === barCount - 1);
   const bars = Array.from({ length: barCount }, (_, bar) => {
     const mine = onsets.filter((o) => Math.floor(o.beat / 4) === bar);
     const heard = caught ? mine.length : 0;
@@ -716,7 +721,7 @@ function mockTakeGrade(
           ? bar < 4
             ? 0.86 + (bar % 2) * 0.02
             : 0.68 + (bar % 3) * 0.04
-          : recipe === "passSlip" && bar % 4 === 0 && bar > 0
+          : (recipe === "passSlip" && bar % 4 === 0 && bar > 0) || slipsOutside(bar)
             ? 0.7
             : Math.min(1, even + ((bar % 3) - 1) * 0.02),
       evennessSigmaMs: caught ? 6 : null,
@@ -739,7 +744,7 @@ function mockTakeGrade(
     calibration: { offsetMs: 0, source: "none" },
     bars,
     bpm: 80,
-    ...(passBars.length > 0 ? { pass: mockPass(recipe, even, barCount, passBars) } : {}),
+    ...(passBars.length > 0 ? { pass: mockPass(recipe, even, barCount, passBars, movedFrom) } : {}),
     // The pitch pass that made it: what `heard_take` is asked about (c5b2).
     ...(caught ? { notesSerial: ++mockNotesSerial } : {}),
   };
@@ -748,10 +753,12 @@ let mockNotesSerial = 100;
 
 /** What `score/pass.rs` would say of a recipe's Take, for the bars it was loaded with. */
 function mockPass(
-  recipe: "pass" | "below" | "nearMiss" | "noCatch" | "passSlip",
+  recipe: TakeRecipe,
   even: number,
   finishedBars: number,
   passBars: readonly ScorerPassBar[],
+  /** Where the window (and, on a pass, the held stretch) starts, from 0. */
+  movedFrom = 0,
 ): ScorerPassResult {
   const windowBars = passBars.reduce((most, b) => Math.max(most, b.overBars, 1), 1);
   const timing = new Set(["timingEvenness", "notesHeard", "extraNotes", "evennessHold"]);
@@ -771,10 +778,17 @@ function mockPass(
     ...base,
     verdict: passed ? "passed" : "failed",
     checks,
-    windowFromBar: 0,
-    ...(passed
-      ? { heldBars: finishedBars, heldFromBar: 0, countsForCleanTempo: finishedBars >= 8 }
-      : {}),
+    windowFromBar: movedFrom,
+    // `passWindow`: held from bar 2 up to the bar before the last, which slipped.
+    ...(passed && movedFrom > 0
+      ? {
+          heldBars: finishedBars - movedFrom - 1,
+          heldFromBar: movedFrom,
+          countsForCleanTempo: finishedBars - movedFrom - 1 >= 8,
+        }
+      : passed
+        ? { heldBars: finishedBars, heldFromBar: 0, countsForCleanTempo: finishedBars >= 8 }
+        : {}),
   };
 }
 
@@ -2413,7 +2427,7 @@ export function installShotMock(shot: Shot, theme: string): void {
           // What each recipe is about. The scorer is not the subject here: what
           // the app does with its report is.
           intervalConsistency:
-            recipe === "pass" || recipe === "passSlip" ? 0.87 : recipe === "nearMiss" ? 0.83 : recipe === "below" ? 0.74 : 0.5,
+            recipe === "pass" || recipe === "passSlip" || recipe === "passWindow" ? 0.87 : recipe === "nearMiss" ? 0.83 : recipe === "below" ? 0.74 : 0.5,
           gridAlignment: 0.8,
           hitCompleteness: 1,
           onsetEfficiency: 1,

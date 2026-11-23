@@ -360,7 +360,8 @@
       "barsTitle": "逐小节",
       "barHeld": "第 {{n}} 小节：稳住",
       "barSlipped": "第 {{n}} 小节：乱了",
-      "barThin": "第 {{n}} 小节：音太少，无法判断"
+      "barThin": "第 {{n}} 小节：音太少，无法判断",
+      "barMeasured": "{{bar}}，计入测量"
     },
     "edge": {
       "kick": "挑战极限",
@@ -888,7 +889,8 @@
         "held": "连续 {{count}} 小节稳住",
         "held_other": "连续 {{count}} 小节稳住",
         "roundEvery": "曲子每 {{count}} 小节一轮",
-        "plain": "按实际演奏"
+        "plain": "按实际演奏",
+        "measured": "测量范围"
       },
       "ready": {
         "lastValue": "上一遍：{{metric}} {{value}}%。",
