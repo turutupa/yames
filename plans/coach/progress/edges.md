@@ -55,6 +55,17 @@ Brief: `plans/tasks/coach/NEXT-LEGS-s14.md`, section "edges". Pictures under
 - Weekday above Today, "Tempo 120 → 115 BPM", Ask's foot "Off", Jam's "Listen", and the two receipts
   quoted with "Settings → Practice Coach".
 
+## Review (/tmp/coach-orch/s14/edges-review.md: MERGE AFTER 1, 2; 0 HIGH, 2 MEDIUM, 7 LOW)
+- Fixed: 1 (the offer waits on Songs, whose head fills the bar's slot), 2 (the hanging toast is
+  placed against the bar, inside its gutters, wraps; measured in French at 1280 docked), 3 (one
+  timer per silence), 6, 7 (comments), 8 (SWAP at 600 px, en and de).
+- Left: 4 (ref writes in render: benign, as the review says), 5 (no InputChip-level test: the hook
+  is tested; rendering SessionView's bar needs a whole session mock), 9 (the full vitest is the
+  orchestrator's run on the combined head).
+- Gates after the fixes: coach-edges-tsc3 0, coach-edges-build2 0, coach-edges-lay4 41 passed
+  (edges, tour, swap, coach-settings), coach-edges-vt6 772 of 774 with sessionOrigin.test.tsx timing
+  out under load, coach-edges-vt7 the same two files alone 18 passed.
+
 ## Left (not this leg's)
 - The 5- against 10-minute plan's tempo choice (a planner rule); "Hear it work" 7 dots / a bare "70";
   Settings showing "Electric Guitar" while asking "What do you play?".
