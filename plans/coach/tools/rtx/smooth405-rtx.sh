@@ -105,5 +105,13 @@ case "${1:-}" in
     done
     exit $code
     ;;
-  *) echo "usage: smooth405-rtx.sh look | traces <dir> | exp <label> <sha> <gate words...> | pw <label> <sha> <pw words...>"; exit 2 ;;
+  grepgate)
+    # grepgate <sha8> <regex>: the matching lines of every layout gate log of that sha, newest last
+    for f in $(ls -tr "$G"/layout-"${2:?sha8}"-*.log); do
+      echo "== $f"
+      grep -n "${3:?regex}" "$f" | cut -c1-220 | head -n 10
+      tail -n 1 "$f"
+    done
+    ;;
+  *) echo "usage: smooth405-rtx.sh look | traces <dir> | exp <label> <sha> <gate words...> | pw <label> <sha> <pw words...> | grepgate <sha8> <regex>"; exit 2 ;;
 esac

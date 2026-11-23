@@ -79,7 +79,62 @@ were not changed.
    the perf probe have nothing to do with it. On the DGX the same probe (job `coach-smooth405-probe-dgx2`) loads in
    0.4-1.1 s after every step.
 
-Next: probe 2 (`smooth405-probe2.spec.ts`): first load, Play, the load after Play, under four launch
-configurations: smooth.spec's (`--use-gl=angle --use-angle=swiftshader`), the project's (fake media), ANGLE on
-D3D11, and `--disable-gpu`; each prints the WebGL renderer string. The traces said the RTX's WebGL under
-smooth.spec's arguments is a desktop-OpenGL driver ("GL Driver Message (OpenGL ...)"), not SwiftShader.
+9. **Probe 2** (`smooth405-probe2.spec.ts`, the config's four projects = four Chromium launch configurations; job
+   `coach-smooth405-rtx-probe2b`, clone at f7dca5d0): a first load, Play left playing, a load after it.
+
+   | launch arguments | first load | after Play | WebGL renderer |
+   |---|---|---|---|
+   | smooth.spec's: `--use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader` | 1552 | **32772** | ANGLE, Vulkan SwiftShader |
+   | the project's (fake media only) | 1423 | 1424 | ANGLE, Vulkan SwiftShader |
+   | `--use-gl=angle --use-angle=d3d11` | 1568 | 1413 | ANGLE, NVIDIA RTX Spark N1X, D3D11 |
+   | `--disable-gpu` | 1457 | 1448 | ANGLE, Vulkan SwiftShader |
+
+   (goto, ms.) So the stall belongs to smooth.spec's launch arguments on this PC's Chromium (Windows ARM64
+   headless shell, Playwright 1.65.1, Chromium 159): with them the browser's whole GPU process runs on
+   SwiftShader, and a page that keeps animating (the metronome playing) holds up every new page's start for
+   ~33 s. WebGL itself is SwiftShader in three of the four rows, so it is not WebGL; with the project's
+   arguments, the ones every other spec uses, nothing stalls. (An earlier reading of "GL Driver Message
+   (OpenGL ...)" in a trace as a desktop-OpenGL driver was wrong: that is ANGLE's message text.)
+
+## Verdict: the TEST (its launch arguments and its neighbour), on this machine's browser
+
+Not the app: a player never opens a second page beside a playing one; the app on Windows runs in WebView2 on
+the GPU (D3D11 above: no stall); and the page that plays stays responsive (its own fetches 20-40 ms through the
+stall). Not load on the machine: CPU 1-8 %, 15-16 GB free before every run, and the stall is the same ~33 s
+every time. It is the test: 405 ran in smooth.spec.ts, whose top-level `test.use` gives every test in the file
+`--use-angle=swiftshader` (and drops the project's fake-media flags), and in a whole-spec run it always followed
+302, which presses Play, in the same worker. It needs none of those arguments.
+
+## The fix (d9fd03bc)
+
+- `tests/layout/smooth.spec.ts`: 405 removed; a comment where it was points to its new place.
+- `tests/layout/neck.spec.ts`: "a tool never loads the 3D engine", same check (the metronome scene, then
+  `window.__NECK__?.current?.mode ?? "idle"` must be `"idle"`), under the project's launch arguments. The wait
+  after the scene is ready is 4 s instead of 2.5 s: the warm-up starts 1.2 s after a warm view opens and then
+  waits for an idle callback allowed up to 2 s (`useNeckPrewarm`), so 2.5 s could miss a tool that warmed on a
+  busy machine.
+- No player-visible change, no new sentence, no locale.
+
+## Gates and checks of the fix
+
+- **It still fails when a tool loads the engine** (job `coach-smooth405-mutant`, DGX): with `"beat"` (the
+  metronome) added to `useNeckPrewarm`'s warm views, uncommitted and reverted after, the moved test failed:
+  `Expected: "idle", Received: "3d"` (6.4 s).
+- RTX, the gate's own layout step on d9fd03bc, `smooth neck` (2 workers):
+  - `coach-smooth405-rtx-fix1`: PASS, 49 passed (4.1 min); the moved test ok in 6.8 s.
+  - `coach-smooth405-rtx-fix2`: the moved test ok in 6.9 s; the run FAILED on two of smooth.spec's long-task checks
+    ("a running Take, desktop › session-playing" longest 81 ms, "session-runway-playing" 101 ms). Not this
+    change: the same check failed the same way on untouched 5cdfc246 in run `d2` (longest 71 ms). A flake of
+    the PC's, left as it is.
+  - `coach-smooth405-rtx-fix3`: see below.
+
+## What is left (not this leg's to change)
+
+- **Every other test in smooth.spec.ts that follows a Play in the same worker pays the same ~33 s on the PC**,
+  silently, because they are all `test.slow()` (90 s): run `g`, 356 took 44.8 s instead of 9-11 s. smooth.spec's
+  whole run on the PC is longer than it needs to be by up to ~33 s per such pair. Changing its launch arguments
+  on Windows (e.g. dropping `--use-angle=swiftshader` there, where WebGL is SwiftShader by default anyway) would
+  change what the Take tests measure there; it wants its own decision and its own A/B on the PC.
+  `runway.spec.ts` and `stage.spec.ts` use the same arguments.
+- smooth.spec's `test.use` replaces the project's `--use-fake-device-for-media-stream` /
+  `--use-fake-ui-for-media-stream`; nothing in it opens a camera or a microphone today.
