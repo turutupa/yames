@@ -946,9 +946,9 @@ const ASKING_FRAME = new RegExp(
 // is the complaint. And never with one fret or string named (`placeResult`).
 const MANNER = "((really|more|very|nice and|perfectly) )?(even|evenly|together|smooth|smoothly|in time|connected|legato|staccato|fluid|fluent|tight)\\b";
 const RESULT_MAKE =
-  "\\bmake (it|them|(my |the )?(notes?|strings?|[b-g] string|(low|high) e( string)?)|the chord) (last|ring|sound|sustain|clean|clear|louder|longer)\\b";
+  "\\bmake (it|them|(my |the )?(notes?|strings?|[b-g] string|(low|high) e( string)?)|the chord) (last|ring|sound|sustain|clean|clear|louder|longer|come through|carry|sing|project)\\b";
 const RESULT_GET =
-  "\\b(get|make|let) (it|them|(my |the |this |that |each )?(notes?|strings?|[b-g] string|(low|high) e( string)?|(\\w+ )?fret)) to (ring|sound|last|sustain|come out)\\b";
+  "\\b(get|make|let) (it|them|(my |the |this |that |each )?(notes?|strings?|[b-g] string|(low|high) e( string)?|(\\w+ )?fret)) to (ring|sound|last|sustain|come out|come through|carry|sing|project)\\b";
 const INSTRUMENT_SUBJECT = new RegExp(
   "\\b(it|they|notes?|the note|strings?|the string|frets?|chords?|sound|tone|sustain|[b-g] string|(low|high) e)( (?!to\\b)\\w+){0,2}? " +
     "((sounds?|sounding) ((really|very|so|quite|pretty|kind of|kinda|sort of|a bit|a little|super|too|way|just|all|much|more|less|always|still|kind|sort) )*" +
@@ -975,12 +975,19 @@ const RESULT_CLAUSE = new RegExp(`${RESULT_MAKE}|${RESULT_GET}`);
 // question ("where do the notes go" asks where they are); with a determiner, two words may stand between it and the
 // noun ("my bass notes", "the notes i play have no punch"). Any word may follow: the verb is not enumerated. An
 // object ("i hit the strings too hard", "i forget the notes") is in none of those positions.
-const NOTE_NOUN = "(notes?|strings?|[b-g] string|(low|high) e)";
-const NOTE_DET = "(my|the|this|these|those|one|a|all|some|both|your)";
+/**
+ * The read of adv15b, finding 7: a spacing predicate is the layout the player stretches over ("my strings are hard to
+ * reach on the bass", "the notes on the bass are far apart"), not how the instrument plays (the safe side).
+ */
+const SPACING = " (\\w+ )?(far apart|close together|hard to reach|wide apart|so wide|too wide|spread out|a stretch|a big stretch|a reach|a big reach|too far apart)\\b";
+// The read of adv15b, finding 5: chords too, and every quantifier ("every single note", "most of my notes").
+const NOTE_NOUN = "(notes?|strings?|chords?|[b-g] string|(low|high) e)";
+const NOTE_DET =
+  "(my|the|this|these|those|one|a|both|your|every|each|any|all( of)?( my| the)?|some( of)?( my| the)?|most of( my| the)?|half( of)?( my| the)?|none of( my| the)?)";
 // Not a modifier of the subject: a pronoun or a function word, a wh-word ("what notes should a bass line use"), a
 // note's value or role in the music ("quarter notes", "the same wrong note", "root notes": reading and choosing).
 const NOT_A_MODIFIER =
-  "(?!(i|you|we|they|he|she|it|my|the|a|and|but|so|what|which|how|quarter|eighth|eighths|half|whole|sixteenth|dotted|wrong|right|same|correct|root|passing|grace|target|ghost|chord|scale|two|three|four|five|six|\\d+|few|many|several|multiple|more|other|different|single|individual|skipping|crossing|changing|reading|learning|finding|naming|memori\\w+|playing|picking)\\b)";
+  "(?!(i|you|we|they|he|she|it|my|the|a|and|but|so|what|which|how|quarter|eighth|eighths|half|whole|sixteenth|dotted|wrong|right|same|correct|root|passing|grace|target|ghost|chord|scale|two|three|four|five|six|\\d+|few|many|several|multiple|more|other|different|skipping|crossing|changing|reading|learning|finding|naming|memori\\w+|playing|picking)\\b)";
 /** The noun is a compound's first half or a list's first item ("wide string leaps", "quarter notes and eighths"). */
 const NOT_THE_HEAD = "(?! (and|or|vs|versus|leaps?|skip\\w*|cross\\w*|changes?|names?|sets?|patterns?|order|positions?|values?|how|what|which)\\b)";
 const NOTE_SUBJECT = new RegExp(
@@ -989,7 +996,9 @@ const NOTE_SUBJECT = new RegExp(
     `(${NOTE_DET}( ${NOT_A_MODIFIER}\\w+){0,2}? )?` +
     "|(?<!\\b(where|what|which|what order|which order|how) )\\b(do|does|did|is|are|was|were|can|will) " +
     `(${NOTE_DET}( ${NOT_A_MODIFIER}\\w+){0,2}? )?` +
-    `)${NOTE_NOUN}\\b${NOT_THE_HEAD}((?: \\w+){1,3})`,
+    // The read of adv15b, finding 5: anywhere, a determiner and the noun followed at once by a linking verb.
+    // The read of adv15b, finding 8: the predicate is captured in a lookahead, so the matches may overlap.
+    `)${NOTE_NOUN}\\b${NOT_THE_HEAD}(?=((?: \\w+){1,5}))`,
   "g",
 );
 /**
@@ -1000,9 +1009,58 @@ const NOTE_SUBJECT = new RegExp(
 const NOTE_TIMING = new RegExp(
   "\\b(rush\\w*|dragg?\\w*|late|ahead|uneven\\w*|sloppy|in time|out of time|on time|together|off beat|boring|robotic|mechanical|tempo|beats?|rhythm|timing|bpm|metronome|forget\\w*|forgot|remember\\w*|memori\\w*|names?)\\b",
 );
+/**
+ * The read of adv15b, finding 7 (closed safe exceptions): with the beat, the metronome or the timing named anywhere,
+ * "early / late / behind / ahead" as the predicate is timing too; a spacing predicate is the layout.
+ */
+const TIMING_CONTEXT = /\b(beat|beats|metronome|click|timing|tempo|bpm|drummer|drums|groove)\b/;
+const TIMING_PLACE = /\b(early|late|behind|ahead|off)\b/;
+/** A chord shape that is hard for the player's hands: the player's reach, not the instrument. */
+const CHORD_DIFFICULTY = /^ (is|are) (\w+ )?(hard|difficult|tricky) (for|to) (my|me)\b/;
+const SPACING_RE = new RegExp(SPACING);
+/**
+ * The read of adv15b, findings 3 and 5: anywhere in the question, a subject followed AT ONCE by a linking verb starts
+ * a statement: a note, string or chord (with or without a determiner: "every chord i fret is over", "frets feel
+ * weird"), the neck, the frets or the action, or "it / mine / they" ("how do i stop on the note, it goes wonky").
+ * Not inside an embedded question or after a verb of knowing ("i dont know where the notes are on the neck").
+ */
+const ANY_SUBJECT = new RegExp(
+  "(?<!\\b(where|what|which|how|whether|if|know|knowing|remember|learn|learning|find|finding|wherever)( \\w+)? )" +
+    // Nor a preposition's object ("changes along the neck are clumsy"), a causative's or a question's ("make it feel
+    // groovy", "can it get better"), nor a note named by its value or role ("the same wrong note keeps happening").
+    "(?<!\\b(make|makes|making|let|lets|help|helps|can|could|will|would|should|does|do|did|is|are|was|wrong|right|same|correct|root|passing|grace|target|ghost|quarter|eighth|half|whole)( (the|my|a|an|this|that|your|its))? )" +
+    `\\b(${NOTE_DET} (${NOT_A_MODIFIER}\\w+ ){0,2})?(?<noun>${NOTE_NOUN}|neck|fretboard|frets?|action|it|mine|they)` +
+    "(?= (is|are|was|were|feels?|go|goes|went|keeps?|kept|seems?|gets?|got|sounds?)\\b)(?=(?<pred>(?: \\w+){1,5}))",
+  "g",
+);
+/** Layout and learning predicates of the neck or the notes: the player's map, not the instrument's state. */
+const LAYOUT =
+  /^ (is|are|seems?|feels?) (\w+ )?(confusing|overwhelming|a mystery|a maze|huge|so big|so long|endless|everywhere|hard to (learn|memori\w+|remember|read|find)|too many)\b/;
+/** What a pronoun's statement may be without being about the sound: the safe predicates, enumerated. */
+const PRONOUN_SAFE = /^ (is|are|was) (a|an|the|ok|okay|fine|normal|possible|best|better|to|for|my (first|second|third)|in (a|the) (song|tab|key|scale|chord|book|lesson|video))\b/;
 function noteSubject(s: string): boolean {
+  for (const m of s.matchAll(ANY_SUBJECT)) {
+    const noun = m.groups?.noun ?? "";
+    const predicate = m.groups?.pred ?? "";
+    // The verb must agree with the noun, or the noun is not its subject ("position changes along the neck are
+    // clumsy": "are" belongs to "changes"; "make it feel groovy", "can it get better").
+    const verb = predicate.trim().split(" ")[0];
+    const pluralNoun = /^(notes|strings|chords|frets|they)$/.test(noun);
+    const pluralVerb = /^(are|were|feel|go|keep|seem|get|sound)$/.test(verb);
+    const anyVerb = /^(went|kept|got)$/.test(verb);
+    if (!anyVerb && noun !== "mine" && pluralNoun !== pluralVerb) continue;
+    if (NOTE_TIMING.test(predicate) || LAYOUT.test(predicate) || SPACING_RE.test(predicate)) continue;
+    if (TIMING_CONTEXT.test(s) && TIMING_PLACE.test(predicate)) continue;
+    if (/^chords?$/.test(noun) && CHORD_DIFFICULTY.test(predicate)) continue;
+    if (/^(it|mine|they)$/.test(noun) && PRONOUN_SAFE.test(predicate)) continue;
+    return true;
+  }
   for (const m of s.matchAll(NOTE_SUBJECT)) {
-    if (!NOTE_TIMING.test(m[m.length - 1] ?? "")) return true;
+    const predicate = m[m.length - 1] ?? "";
+    if (NOTE_TIMING.test(predicate) || SPACING_RE.test(s.slice(m.index).split(" ").slice(0, 8).join(" "))) continue;
+    if (TIMING_CONTEXT.test(s) && TIMING_PLACE.test(predicate)) continue;
+    if (/\bchords?$/.test(m[0]) && CHORD_DIFFICULTY.test(predicate)) continue;
+    return true;
   }
   return false;
 }
@@ -1021,17 +1079,19 @@ function noteSubject(s: string): boolean {
 // nightmare on my old guitar"; not "which is harder on the guitar, sweep or tapping", a comparison of techniques).
 // "has" stays; only its enumerated safe objects are the player's ("my guitar has 22 frets", "has a short scale").
 const INSTRUMENT_NOUN =
-  "(guitars?|bass|basses|instruments?|acoustics?|electrics?|strats?|stratocasters?|teles?|telecasters?|les pauls?|axes?|ukes?|ukuleles?)";
+  "(guitars?|bass|basses|instruments?|acoustics?|electrics?|strats?|stratocasters?|teles?|telecasters?|les pauls?|axes?|ukes?|ukuleles?|fenders?|gibsons?|ibanez|yamaha|epiphone|squier|jackson|schecter|prs|martin|taylor)";
 const INSTRUMENT_DET = "(my|the|this|that|these|those)( (?!(rhythm|lead|slide|backing)\\b)\\w+){0,2}?";
 /** A question that asks (which is harder, is it ok to ..., how do i ...), not a statement about the instrument. */
 const NOT_A_STATEMENT = "(which|what|who|whether|is|are|was|does|do|did|can|could|should|would|will|how|when|where)";
 const INSTRUMENT_HAS_SAFE = "(has|have) ((\\d+|\\w+) (frets|strings)|a (\\w+ )?(neck|scale|body|bridge|fretboard|headstock|cutaway)\\b)";
 const INSTRUMENT_ITSELF = new RegExp(
-  `\\b${INSTRUMENT_DET} ${INSTRUMENT_NOUN} (?!${INSTRUMENT_HAS_SAFE})((just|always|never|still|really|actually|so|too|kind of|now|also) )?` +
+  // The read of adv15b, finding 4: a relative clause may stand between the noun and its verb ("the guitar i bought is").
+  `\\b${INSTRUMENT_DET} ${INSTRUMENT_NOUN}( (that |which )?(i|we|my \\w+) \\w+( \\w+){0,2}?)? (?!${INSTRUMENT_HAS_SAFE})((just|always|never|still|really|actually|so|too|kind of|now|also) )?` +
     "(is|are|was|were|has|have|had|does|do|did|can|could|will|would|should|may|might|must|keeps?|gets?|feels?|seems?|sounds?|looks?|plays?|refuses?|wont|cant)\\b" +
     `|\\b(is|are|does|do|did|was|were) ${INSTRUMENT_DET} ${INSTRUMENT_NOUN}\\b(?! (lines?|parts?|notes?|players?|playing|practi\\w+|technique|skills?|teachers?|lessons?|riffs?|solos?|books?|course|routine|class)\\b)` +
-    `|^(?!${NOT_A_STATEMENT}\\b).*\\b(is|are|was|feels?|gets?|seems?|becomes?)\\b.*\\b(on|with|for) ${INSTRUMENT_DET} ${INSTRUMENT_NOUN}\\b` +
-    `|^(?!(which|what|who|whether)\\b).*\\b(hard|harder|difficult|impossible|tough|tougher|easier|uncomfortable|stiff|stiffer|awkward)( to (play|fret|press))? (on|with|for) ${INSTRUMENT_DET} ${INSTRUMENT_NOUN}\\b` +
+    // Bounded to a clause's length (the read of adv15b, finding 9).
+    `|^(?!${NOT_A_STATEMENT}\\b)(\\w+ ){0,8}(is|are|was|feels?|gets?|seems?|becomes?)\\b(?!${SPACING})( \\w+){0,8} (on|with|for) ${INSTRUMENT_DET} ${INSTRUMENT_NOUN}\\b` +
+    `|^(?!(which|what|who|whether)\\b)(\\w+ ){0,8}(hard|harder|difficult|impossible|tough|tougher|easier|uncomfortable|stiff|stiffer|awkward)( to (play|fret|press))? (on|with|for) ${INSTRUMENT_DET} ${INSTRUMENT_NOUN}\\b` +
     // "i hate how stiff my strings are" (SET_UP_FAULTS refuses the other order).
     "|\\b(stiff|stiffer|tight|tighter|hard|harder)( \\w+)? (my|the) strings (are|feel|feels)\\b",
 );
@@ -1070,11 +1130,83 @@ function placeTailSafe(s: string): boolean {
   for (const m of s.matchAll(ONE_PLACE_ALL)) end = m.index + m[0].length;
   return end < 0 || PLACE_TAIL_SAFE.test(s.slice(end).trim());
 }
-/** A method how-to's frame: an asking frame, no fix verb, no second clause, nothing but a safe tail after a place. */
-function methodFrame(s: string): boolean {
-  return ASKING_FRAME.test(s) && !FIX_VERB.test(s) && !SECOND_CLAUSE.test(s) && placeTailSafe(s);
-}
 /**
+ * adv15b (the read of adv15b, finding 3, and the orchestrator's ruling): a frame is safe only when the WHOLE question
+ * parses as the frame plus a safe TAIL, and what the tail may hold is enumerated: every word after the frame's own
+ * words is one of `TAIL_WORDS` (function words, the instrument's and the music's nouns, the player's body and
+ * actions, technique names, a handful of manner and goal adverbs), a number or an ordinal. No finite linking verb,
+ * no state or verdict word is in the list, so "how hard do i press, the frets feel weird", "do i press harder, still
+ * awful", "how hard should i press, everything goes wrong" are statements whatever words they use.
+ */
+const TAIL_WORDS = new Set(
+  (
+    // Function words: articles, possessives, prepositions, conjunctions that join phrases, "to".
+    "a an the my your this that these those each every all both any some one other another more less much many " +
+    "to of on in at for with from into onto over under behind near between across along around up down off out " +
+    "about through by without than as or and then while when i me myself you we " +
+    // Questions' own small words that may follow the frame.
+    "do does can should would will be it them its get getting got have has need use using make making " +
+    // Nouns of the instrument and of the music.
+    "guitar guitars bass basses acoustic electric instrument neck fretboard fret frets string strings note notes " +
+    "chord chords pick plectrum picks body head headstock bridge nut pickup pickups amp metronome click tab tabs " +
+    "song songs riff riffs solo solos lick licks scale scales mode modes arpeggio arpeggios key keys line lines " +
+    "part parts bar bars beat beats rhythm rhythms tempo bpm time timing groove grooves pattern patterns shape shapes " +
+    "position positions box boxes octave octaves interval intervals root roots melody melodies progression " +
+    "progressions sheet music piece pieces exercise exercises warmup warm drill drills lesson lessons technique " +
+    "techniques style styles genre metal rock blues jazz funk country punk pop folk classical reggae fingerstyle " +
+    "practice practise practicing practising routine session sessions day days week weeks minute minutes hour hours " +
+    "beginner beginners teacher band gig gigs stage audience chorus verse intro outro bridge solo " +
+    "low high open top bottom middle first second third fourth fifth sixth seventh eighth ninth tenth eleventh twelfth " +
+    "e a b c d f g sharp flat major minor seventh power barre triad triads pentatonic blues dorian diatonic " +
+    // The player's body and its parts.
+    "hand hands finger fingers thumb thumbs wrist wrists arm arms palm palms pinky index middle ring fingertip " +
+    "fingertips knuckle knuckles elbow shoulder posture left right fretting picking plucking strumming " +
+    // The player's actions (base forms and -ing).
+    "play playing press pressing hold holding fret placing place put rest resting keep keeping move moving shift " +
+    "shifting slide sliding bend bending strum pluck mute muting palm hammer hammering pull pulling tap tapping " +
+    "trill trilling slap slapping pop popping alternate alternating sweep sweeping skip skipping reach reaching " +
+    "stretch stretching change changing switch switching learn learning memorise memorize memorising memorizing " +
+    "remember read reading count counting improvise improvising jam jamming write writing record recording " +
+    "build building speed improve improving practise warm start starting begin beginning finish land landing " +
+    "stop stopping anchor anchoring grip gripping squeeze squeezing angle angling lift lifting hover hovering " +
+    "relax relaxing transpose find finding follow following lock locking count tune vibrato legato staccato " +
+    "dynamics accent accents ghost hammers pulls bends slides chops " +
+    // Manner, amount and goal words.
+    "properly correctly cleanly accurately quickly fast faster slow slower slowly smooth smoothly smoother even " +
+    "evenly together steady steadily consistent consistently loose loosely light lightly firm firmly hard harder " +
+    "soft softer gently strong stronger better best well right exact exactly close closer far further apart " +
+    "long longer short shorter how what which where enough first next last again also just only each every " +
+    "time times without looking memory heart ear easy easier instead like as purpose control on started heavy " +
+    "nice two three four real pro professional player players cheating ok okay allowed hit shake pitch " +
+    "robotic musical mechanical shaky king ons offs fingerpicking unused picked space wire economy hybrid tremolo " +
+    "double stops walking " +
+    // How a technique should sound, as a goal (a clause with one of them as its verb is still `INSTRUMENT_SUBJECT`'s,
+    // and a sound word the entry lacks still keeps the caveat: `plainHowTo`).
+    "sound sounds ring clean cleaner clear quiet quieter loud louder muted chunky chuggy chugging punchy percussive"
+  ).split(/\s+/),
+);
+const TAIL_WORD = /^(\d+|\d+(st|nd|rd|th)|\d+s)$/;
+/** An embedded question's own "is": "how do i find which fret it is on the g string" (advr finding 6). */
+const EMBEDDED_IS = /\b(which|what|where) (\w+ )?(it|that|this|they) (is|are)\b/g;
+function safeTail(tail: string): boolean {
+  const t = tail
+    .replace(EMBEDDED_IS, "$1 $2")
+    // "..., this is my first week": how long the player has played, a safe aside (enumerated).
+    .replace(/\b(this|it) is my (first|second|third) (week|day|month|year|time|lesson)$/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return t === "" || t.split(" ").every((w) => TAIL_WORDS.has(w) || TAIL_WORD.test(w));
+}
+/** The frame's own words and its tail, or null when no asking frame opens the question. */
+function frameTail(s: string): string | null {
+  const m = ASKING_FRAME.exec(s);
+  return m ? s.slice(m[0].length) : null;
+}
+/** A method how-to's frame: an asking frame and a safe tail, no fix verb, no second clause, a safe tail after a place. */
+function methodFrame(s: string): boolean {
+  const tail = frameTail(s);
+  return tail !== null && safeTail(tail) && !FIX_VERB.test(s) && !SECOND_CLAUSE.test(s) && placeTailSafe(s);
+}/**
  * The instrument's sound in any frame: an instrument-noun subject, a result clause (not with a manner word), or a
  * result clause of any kind with one fret or string named (advr finding 1: "get the b string to sound even").
  */
@@ -1086,9 +1218,24 @@ function instrumentSubject(s: string): boolean {
  * bass"), in any frame: the question is then about that instrument. Only a KIND of instrument is no description
  * (acoustic, electric, bass, classical ...: the safe side, enumerated).
  */
-const ONE_INSTRUMENT_OF_MINE = new RegExp(
-  `\\b(on|with|for) (my|this|that) (?!(acoustic|electric|bass|classical|nylon|steel|twelve|six|seven|eight|left|right|lead|rhythm)\\b)\\w+( (?!(guitar|bass)\\b)\\w+)? ${INSTRUMENT_NOUN}\\b`,
+// The read of adv15b, finding 6: ownership, age, size and model words are no description either ("on my new guitar",
+// "with my first bass", "on my small guitar"); old, cheap, used, secondhand and the like still are.
+const NOT_A_DESCRIPTION = new Set(
+  (
+    "acoustic electric bass classical nylon steel twelve six seven eight five four left right lead rhythm handed " +
+    "new first own starter beginner beginners spare travel small little kids kid full size short scale long " +
+    "string dads mums moms brothers sisters friends teachers second main other practice"
+  ).split(" "),
 );
+const ONE_INSTRUMENT_OF_MINE_RE = new RegExp(`\\b(on|with|for) (my|this|that)((?: (?!(guitar|bass)\\b)\\w+){1,2}) ${INSTRUMENT_NOUN}\\b`, "g");
+const ONE_INSTRUMENT_OF_MINE = {
+  test(s: string): boolean {
+    for (const m of s.matchAll(ONE_INSTRUMENT_OF_MINE_RE)) {
+      if (m[3].trim().split(" ").some((w) => !NOT_A_DESCRIPTION.has(w) && !/^\d+$/.test(w))) return true;
+    }
+    return false;
+  },
+};
 /** The form alone: a method frame, no instrument-noun subject or result clause, no fret or string named. */
 function howToForm(s: string): boolean {
   return methodFrame(s) && !instrumentSubject(s) && !ONE_PLACE.test(s);
@@ -1118,7 +1265,9 @@ const SAFE_FORMS: readonly RegExp[] = [
   ),
   // Learning a technique: "learning how to palm mute for metal riffs", "trying to learn sweep picking".
   new RegExp(
-    `^((i am|im) )?(learning|trying to learn|want to learn|wanna learn|starting to learn|working on|practi[cs]ing)( how)?( to ${TECHNIQUE_VERB}| ${TECHNIQUE})( \\w+){0,5}$`,
+    // The read of adv15b, finding 1: the tail enumerated (a style, a genre or a kind of instrument), never free.
+    `^(i am )?(learning|trying to learn|want to learn|wanna learn|starting to learn|working on|practi[cs]ing)( how)?( to ${TECHNIQUE_VERB}| ${TECHNIQUE})` +
+      "( (on|for|in) (the )?(bass|guitar|acoustic|electric|metal|rock|funk|blues|jazz|country|beginners?)( (riffs?|songs?|solos?|lines?|bass|guitar))?)?$",
   ),
   // Whether the player's own action is too much: "am i squeezing the neck too hard".
   /^am i (pressing|squeezing|gripping|holding|clamping|pushing|digging|fretting|picking|strumming|plucking)( (the|my) (neck|strings|pick|fretboard|fingers))? ((way|much|a bit) )?too (hard|much|tight|tightly|lightly|soft|softly|firmly|deep|deeply)( (on|into) the (strings|neck|fretboard))?$/,
@@ -1134,9 +1283,9 @@ const SAFE_FORMS: readonly RegExp[] = [
   new RegExp(`^(my )?${BODY} (gets?|is|are) (tired|exhausted)( (fretting|playing|quickly|fast))? how (much pressure|hard) (do|should) i (need|use|press)$`),
 ];
 /**
- * The player's body in a question's frame, whose TAIL (what follows the frame) is one short clause: at most twelve
- * words, none of which opens another clause (a subject pronoun, "mine", "there", a conjunction: "do i press harder,
- * mine goes plonk", "should my fingers press harder, i get a weird plonk" are statements about the sound).
+ * The player's body in a question's frame, whose TAIL (what follows the frame) holds only `TAIL_WORDS` (the read of
+ * adv15b, finding 2: "do i press harder, mine goes plonk", "should my fingers press harder, the frets feel awful" are
+ * statements about the sound, whatever words they use).
  */
 const SAFE_OPEN_FORMS: readonly RegExp[] = [
   // "should my fingers hover over the strings or lift high".
@@ -1148,13 +1297,10 @@ const SAFE_OPEN_FORMS: readonly RegExp[] = [
   // The player's body named, then a method frame: "flying fingers, how do i keep them close".
   new RegExp(`^((?!(my|the|a|i)\\b)\\w+ )?${BODY} (how (do|can|should) i|how to|any tips|tips|help)\\b`),
 ];
-const CLAUSE_OPENER = /\b(i|im|ive|id|it|mine|there|they|this|that|these|those|which|everything|something|nothing|he|she|we|you|my|me|and|but|so|because|cause|cuz|though|although|while|when|if|then)\b/;
 function safeOpenForm(s: string): boolean {
   return SAFE_OPEN_FORMS.some((re) => {
     const m = re.exec(s);
-    if (!m) return false;
-    const tail = s.slice(m[0].length).trim();
-    return (tail === "" || tail.split(" ").length <= 12) && !CLAUSE_OPENER.test(tail);
+    return m !== null && safeTail(s.slice(m[0].length));
   });
 }
 function safeForm(s: string): boolean {
@@ -1173,6 +1319,7 @@ function safeForm(s: string): boolean {
  * how-to and names one fret or string or makes the instrument itself the subject, landing on an entry that is not
  * prone, gets the triage card (the caveat does not fit there).
  */
+const FRETTING_VERB = /\b(fret|frets|fretting|fretted|press|pressing|squeeze|squeezing|grip|gripping|barre|hold|holding)\b/;
 export function instrumentComplaint(text: string): boolean {
   const s = normalizeQuestion(text).replace(/\?/g, "").trim();
   // Re-read adv13 finding 2: an instrument-noun subject or a result clause is the instrument's in ANY frame; a
@@ -1181,7 +1328,12 @@ export function instrumentComplaint(text: string): boolean {
   if (instrumentSubject(s)) return true;
   // adv14 review findings 1 to 3: the instrument anywhere as the subject, a note or string as the subject of a
   // statement, and a method frame with a second clause counts as no method frame (advr findings 2 to 5: by position).
-  return !methodFrame(s) && (ONE_PLACE.test(s) || instrumentItself(s) || noteSubject(s));
+  if (methodFrame(s)) return false;
+  if (ONE_PLACE.test(s) || instrumentItself(s) || noteSubject(s)) return true;
+  // The read of adv15b, finding 3 (a verdict with no verb: "how do i fret properly, total mess every time"): a
+  // how-to about fretting a note whose tail is not a safe tail is a statement about how the note came out.
+  const tail = frameTail(s);
+  return tail !== null && !safeTail(tail) && /^(how|where|should|can|do)\b/.test(s) && FRETTING_VERB.test(s.slice(0, s.length - tail.length));
 }
 /**
  * Whether `query` is a plain how-to for entry `doc`: (a) a method frame, (b) no fix verb, (b2) no instrument-noun

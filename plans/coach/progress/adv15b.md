@@ -108,6 +108,45 @@ items by `/tmp/coach-adv15b/rescore.sh` with adv14's `dev-check.mjs`):
 | out of scope (by label) shown a BARE card | 2 (same) | 4 (same) |
 | check time median / p90 / max | 94 / 111 / 226 ms | 124 / 140 / 780 ms |
 
+## 4b. The read of adv15b (`/tmp/coach-orch/s13/adv15b-review.md`: MERGE AFTER 1 to 5) and the second round
+
+The orchestrator's ruling: a frame is safe only when the WHOLE question parses as the frame plus an ENUMERATED tail.
+Fixed (lookup.ts), the reader's four lists pinned (`fixtures/dev/adv15b-review1.json`: of 337, the bare ones are
+exactly the 40 plain questions the reader named; every complaint in them is never bare):
+
+1. / 2. / 3. `safeTail`: every word after an asking frame (and after the open body frames) must be one of
+   `TAIL_WORDS` (function words, the instrument's and the music's nouns, the body, the player's actions, technique
+   names, manner and goal words; no finite linking verb, no verdict word), a number or an ordinal; an embedded
+   question's own "is" and "this is my first week" are the two enumerated asides. `CLAUSE_OPENER` and the free tail of
+   form 3 are gone; form 3's tail is a style / genre / kind of instrument. A fretting how-to (fret / press / squeeze /
+   hold) with an unsafe tail is a statement about the note on a non-prone entry too ("how do i fret properly, total
+   mess every time" -> triage).
+4. INSTRUMENT_ITSELF: a relative clause between the noun and its verb ("the guitar i bought is"); common brand names
+   in the noun list; the two `.*` bounded to eight words.
+5. Subjects anywhere (`ANY_SUBJECT`): a note, string, chord, the neck, the frets, the action or it / mine / they,
+   followed at once by a linking verb THAT AGREES with it (so "changes along the neck are" and "make it feel" are not
+   its verb); quantifier determiners (every, each, most of ...); chords in NOTE_NOUN.
+6. ONE_INSTRUMENT_OF_MINE: ownership, age, size and model words are no description (new, first, own, small ...).
+7. Timing: early / late / behind / ahead / off are timing with the beat, the metronome, the click named; spacing
+   (far apart, hard to reach, a big reach) and layout predicates (confusing, overwhelming) are the player's map;
+   a chord hard for my hands is the player's reach.
+8. The predicate captured in a lookahead (matches overlap). 9. Dead "im" gone. 10. come through / carry / sing /
+   project are result verbs.
+
+Numbers at the second round: the share at the lookup **127 of 710 (17.9%)** (129 of 789 with en-13 / en-14); the one
+how-to that took the caveat back: "do real bass players use a plectrum, is it cheating" (its "is" is no safe tail);
+right-first **659**; symptom bare 0; rewordings 26 / 23 / 6 / 0, paraphrases 30 / 0 / 3 / 0; my 204 + 12 and the
+helper's 30: 0 bare. One out-of-scope question moved: "how to speed up my phone, it is so slow" bare
+practice.slowFirst -> triage.
+
+With the check (`coach-adv15b-dev3-4b`, `-dev3-8b`, 854 requests each, all answered, `/tmp/coach-adv15b/rescore3.sh`):
+4B symptom 55 / 39 / 83 / **0** bare, right-first shown 617 / lost 42, caveat **108 of 650 (16.6%)**, out of scope
+bare 2; 8B 40 / 40 / 97 / **0**, 640 / 19, **117 of 676 (17.3%)**, out of scope bare 4. Check time 96 / 111 / 232 ms
+and 125 / 142 / 684 ms.
+
+Gates at the second round: vitest (the eight advice files) `coach-adv15b-vt5` 651 passed, 9 skipped; build (tsc +
+vite) + `check:dist-advice` `coach-adv15b-build3` 0.
+
 ## 5. Gates (at the code commit)
 
 - tsc `coach-adv15b-tsc2` 0 (tsc1 failed on the unused `TIMING_FEEL`, removed).

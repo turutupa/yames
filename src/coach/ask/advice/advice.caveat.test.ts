@@ -25,6 +25,7 @@ import enText from "./text/en.json";
 import faultParaphrases from "./fixtures/dev/fault-paraphrases.json";
 import symptomRewordings from "./fixtures/dev/symptom-rewordings.json";
 import adversarial from "./fixtures/dev/adv15b-adversarial.json";
+import review1 from "./fixtures/dev/adv15b-review1.json";
 
 type Fixture = { questions?: { q: string; expect: string[] }[]; none?: string[] };
 const SETS = import.meta.glob<Fixture>("./fixtures/en*.json", { eager: true, import: "default" });
@@ -289,9 +290,9 @@ describe("adv13: who gets what", () => {
   // over, said plainly in progress/adv13.md (69% of it statements; "am i <verb>ing" as a method frame would cut 5).
   // After the re-read (adv14): 155 of 710 (21.8%; "how long should bass notes be" twice in, a bend how-to out,
   // en-7's "they sound sloppy" back as adv11's card).
-  // adv15b: 126 of 710 (17.7%; 128 of 789, 16.2%, with en-13 and en-14): the closed safe forms took 29 off (each
-  // listed in plans/coach/progress/adv15b.md), and no symptom or fault question is bare.
-  it("the caveat's share of technique cards on the development sets, pinned (126 of 710)", async () => {
+  // adv15b: 127 of 710 (17.9%; 129 of 789, 16.3%, with en-13 and en-14): the closed safe forms took 28 off (each
+  // listed in plans/coach/progress/adv15b.md), with every frame's tail enumerated; no symptom or fault question is bare.
+  it("the caveat's share of technique cards on the development sets, pinned (127 of 710)", async () => {
     await on();
     let cards = 0;
     let caveats = 0;
@@ -301,7 +302,7 @@ describe("adv13: who gets what", () => {
       cards += 1;
       if (a.caveat) caveats += 1;
     }
-    expect([caveats, cards]).toEqual([126, 710]);
+    expect([caveats, cards]).toEqual([127, 710]);
   });
 
   it("adv15b, the closed safe forms: the development sets' plain how-tos that are not in an asking frame get the entry bare", async () => {
@@ -339,6 +340,29 @@ describe("adv13: who gets what", () => {
     const qs = [...Object.values(adversarial.forms).flat(), ...adversarial.helper30];
     expect(qs.length).toBe(17 * 12 + 30);
     expect(qs.filter((q) => kind(adviceFor(q, "en")) === "bare")).toEqual([]);
+  });
+
+  it("the read of adv15b: a frame is safe only with an enumerated tail; of its four lists only the plain questions it named are bare", async () => {
+    await on();
+    const qs = Object.values(review1.lists).flat();
+    expect(qs.filter((q) => kind(adviceFor(q, "en")) === "bare")).toEqual(review1.plainBare);
+    for (const q of [
+      "working on bends they go sour",
+      "learning to slide the frets feel awful",
+      "do i press harder the frets are awful",
+      "do i press harder still awful",
+      "should my fingers press harder the frets feel awful",
+      "how hard do i press my guitar is junk",
+      "how hard should i press everything goes wrong",
+      "how do i fret properly, total mess every time",
+      "how do i stop on the right note the fret feels weird",
+      "the guitar i bought is really hard to play",
+      "every single note is over in a heartbeat",
+      "every chord i fret is over instantly",
+      "should my hand move up the neck feels warped",
+    ]) {
+      expect(kind(adviceFor(q, "en")), q).not.toBe("bare");
+    }
   });
 
   it("advr findings 1 to 9: by position and by the safe side; every complaint wording is an instrument complaint whichever entry ranks first, and is never bare", async () => {
