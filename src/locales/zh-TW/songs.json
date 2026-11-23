@@ -94,7 +94,8 @@
     },
     "review": {
       "title": "剛才那遍如何",
-      "summary": "第 {{bars}} 小節，{{percent}}% — {{of}} 個音裡有 {{hits}} 個落到位",
+      "summary": "第 {{bars}} 小節，{{bpm}} BPM — {{of}} 個音裡有 {{hits}} 個落到位",
+      "summaryBar": "第 {{bar}} 小節，{{bpm}} BPM — {{of}} 個音裡有 {{hits}} 個落到位",
       "again": "再來一遍",
       "working": "正在回聽...",
       "passes": "哪一遍",
@@ -145,8 +146,16 @@
       "say": {
         "consistentMiss": {
           "1": "每次都是同一個地方 —— {{goes}}裡有 {{affected}} 遍在{{bars}}丟了。",
-          "2": "在{{bars}}散掉：{{passes}} 遍裡掉了 {{affected}} 遍。",
+          "2": "在{{bars}}散掉：{{goes}}裡掉了 {{affected}} 遍。",
           "3": "其餘都撐得住。一直丟的是{{bars}}，{{goes}}裡佔了 {{affected}} 遍。"
+        },
+        "consistentMissOnce": {
+          "1": "那一遍你在{{bars}}丟了。",
+          "2": "那一遍在{{bars}}散掉了。",
+          "3": "其餘都撐住了。丟的是{{bars}}。"
+        },
+        "consistentMissWide": {
+          "1": "這一段大半都沒彈出來，不只是{{bars}}。"
         },
         "rushing": {
           "1": "你在{{bars}}走在滴答前面 —— 從頭到尾早了{{amount}}。",

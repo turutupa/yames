@@ -24,8 +24,8 @@ async function checkNumbers(s, d, row, { held = true } = {}) {
   if (!nums || !row) return;
   s.keep("numbers", { metric: nums.metric, headline: nums.headline, facts: nums.facts, kick: nums.kick, note: nums.note.slice(0, 4) });
   const extras = row.facts?.measures?.extras;
-  const ex = extrasAgree(nums, extras, "en");
-  s.check("finding 2: the headline, the note and the fact line give the Take's own extra-notes count", ex.ok, JSON.stringify(ex.seen));
+  const ex = extrasAgree(nums, extras, "en", row.facts?.measures?.pass);
+  s.check("findings 2 and 28: one extra-notes count per stretch (the judged bars' on the headline, the Take's on the fact line, the note one of them, named)", ex.ok, JSON.stringify(ex.seen));
   if (held) {
     const h = heldAgrees(nums);
     if (h.applies) s.check("finding 3: \"N bars in a row held\" = the underlined bars, none slipped or thin, and the note's \"across N bars\" agrees", h.ok, JSON.stringify(h.seen));

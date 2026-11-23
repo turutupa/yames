@@ -94,7 +94,8 @@
     },
     "review": {
       "title": "Vừa rồi thế nào",
-      "summary": "Ô nhịp {{bars}} ở {{percent}}% — {{hits}} trên {{of}} nốt vào đúng chỗ",
+      "summary": "Ô nhịp {{bars}} ở {{bpm}} BPM — {{hits}} trên {{of}} nốt vào đúng chỗ",
+      "summaryBar": "Ô nhịp {{bar}} ở {{bpm}} BPM — {{hits}} trên {{of}} nốt vào đúng chỗ",
       "again": "Chơi lại",
       "working": "Đang nghe lại...",
       "passes": "Lượt nào",
@@ -145,8 +146,16 @@
       "say": {
         "consistentMiss": {
           "1": "Lần nào cũng đúng chỗ đó — bạn mất {{bars}} ở {{affected}} trên {{goes}}.",
-          "2": "Nó vỡ {{bars}}: rơi mất {{affected}} lần trên {{passes}}.",
+          "2": "Nó vỡ {{bars}}: mất {{affected}} trên {{goes}}.",
           "3": "Phần còn lại vẫn trụ. Chỗ cứ biến mất là {{bars}}, ở {{affected}} trên {{goes}}."
+        },
+        "consistentMissOnce": {
+          "1": "Bạn mất {{bars}} ở lượt đó.",
+          "2": "Lượt đó vỡ {{bars}}.",
+          "3": "Phần còn lại vẫn trụ. Chỗ biến mất là {{bars}}."
+        },
+        "consistentMissWide": {
+          "1": "Phần lớn đoạn này bị mất, không chỉ {{bars}}."
         },
         "rushing": {
           "1": "Bạn đi trước tiếng gõ {{bars}} — sớm {{amount}}, suốt cả đoạn.",

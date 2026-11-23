@@ -17,7 +17,8 @@ import type { ScorerPassResult } from "../ipc";
 import type { Exercise } from "../paths/format";
 import { factLine } from "../coach/takeNote";
 import { lastTakeLead } from "../containers/session/SessionCoach";
-import { decidedKick, gradedBeforeInSession, recapNumber } from "../containers/session/SessionView";
+import { decidedKick, gradedBeforeInSession, recapBarsLine, recapNumber } from "../containers/session/SessionView";
+import enSession from "../locales/en/session.json";
 import { checkBars, decidingCheck, displayValue, judgedBars, numberWindow, shownValue, shownWindow, takeLine, wholeTakeValue } from "./coachWords";
 import { gradeTake } from "./grade";
 import { evennessOf } from "./progress";
@@ -231,10 +232,11 @@ describe("finding 19: the Exercise's result follows the same rule", () => {
     const facts = factLine(CLEAN, EXERCISE);
     expect(facts.find((f) => f.kind === "heard")?.mark).toBe("check");
     expect(facts.find((f) => f.kind === "extras")?.mark).toBe("check");
-    // It leads with the Take's own count of extra notes: no window, and the plain fact.
+    // It leads with the extra notes of bars 1 to 4, the window the pass mark
+    // judged, named; the facts then say they are the whole Take's (finding 28).
     expect(decidingCheck(CLEAN.grade, CLEAN.measures)?.metric).toBe("extraNotes");
-    expect(decidedKick(CLEAN, t)).not.toContain("judgedBars");
-    expect(facts.find((f) => f.kind === "heard")?.line.key).toBe("session.note.fact.heard");
+    expect(decidedKick(CLEAN, t)).toContain('session.result.judgedBars{"from":1,"to":4}');
+    expect(facts.find((f) => f.kind === "heard")?.line.key).toBe("session.note.fact.heardWhole");
   });
 
   it("a window that is the whole Take names nothing and keeps the plain fact", () => {
@@ -273,12 +275,12 @@ describe("finding 19: the Exercise's result follows the same rule", () => {
     expect(factLine(miss, EXERCISE).find((f) => f.kind === "heard")?.mark).toBe("cross");
   });
 
-  it("a miss on extra notes names the bars and how many fell in them, beside the Take's count", () => {
+  it("a miss on extra notes: the big number is the bars' own count, and the words over it name them (finding 28)", () => {
     const miss = outcomeOf({ verdict: "failed", windowFrom: 4, even: 0.9, heardRate: 1, extrasPerFour: 3, heard: 36, expected: 36, extras: 4, heldBars: 0 });
     const check = decidingCheck(miss.grade, miss.measures)!;
     expect(check.metric).toBe("extraNotes");
-    expect(shownValue(check, miss.measures)).toBe(4);
-    expect(decidedKick(miss, t)).toBe('session.result.decidedMiss · session.result.judgedExtras{"from":5,"to":8,"count":3}');
+    expect(shownValue(check, miss.measures)).toBe(3);
+    expect(decidedKick(miss, t)).toBe('session.result.decidedMiss · session.result.judgedBars{"from":5,"to":8}');
   });
 
   it("the fixture's bars agree with its counts: the placement's slipped bars are 1 and 2", () => {
@@ -288,7 +290,7 @@ describe("finding 19: the Exercise's result follows the same rule", () => {
     expect(bars.flatMap((b, i) => (b.heard < b.due ? [i + 1] : []))).toEqual([1, 2]);
   });
 
-  it("extra notes as the big number are the Take's own count; the bars are named only with their own count", () => {
+  it("extra notes as the big number are the window's count, named as a rate's window is (finding 28)", () => {
     const extras = outcomeOf({
       verdict: "failed",
       windowFrom: 4,
@@ -301,10 +303,10 @@ describe("finding 19: the Exercise's result follows the same rule", () => {
       heldBars: 0,
     });
     expect(decidingCheck(extras.grade, extras.measures)?.metric).toBe("extraNotes");
-    // The Take's count is the big number; the bars are named only with their own count.
-    expect(decidedKick(extras, t)).not.toContain("judgedBars");
-    expect(decidedKick(extras, t)).toContain('"count":3');
-    expect(decidedKick(CLEAN, t)).toBe("session.result.decidedPass · session.result.barChipCount{\"bar\":2}");
+    // The window's count is the big number, and the words over it name the window.
+    expect(shownValue(decidingCheck(extras.grade, extras.measures)!, extras.measures)).toBe(3);
+    expect(decidedKick(extras, t)).toBe('session.result.decidedMiss · session.result.judgedBars{"from":5,"to":8}');
+    expect(decidedKick(CLEAN, t)).toBe('session.result.decidedPass · session.result.barChipCount{"bar":2} · session.result.judgedBars{"from":1,"to":4}');
   });
 });
 
@@ -326,9 +328,38 @@ describe("second review, item 2: the window's number names its bars away from th
     expect(recapNumber([PLACEMENT]).bars).toEqual({ from: 3, to: 6 });
     expect(recapNumber([PLACEMENT]).value).toBe(100);
     expect(recapNumber([WHOLE]).bars).toBeNull();
-    // Extra notes print the Take's own count: no bars.
+    // Extra notes print the window's count, with its bars (finding 28).
     expect(recapNumber([CLEAN]).percent).toBe(false);
-    expect(recapNumber([CLEAN]).bars).toBeNull();
+    expect(recapNumber([CLEAN]).value).toBe(0);
+    expect(recapNumber([CLEAN]).bars).toEqual({ from: 1, to: 4 });
+  });
+
+  it("the recap's bars line names the number it is about, and nothing of the earlier one (e2e 2026-11-22, item 2)", () => {
+    // "100 → 81% even / Measured on bars 1 to 4" read as true of both numbers.
+    const r = recapNumber([PLACEMENT]);
+    expect(r.bars).not.toBeNull();
+    const line = recapBarsLine(t, r.value!, r.percent, r.bars!);
+    expect(line).toBe('session.recap.judgedBars{"value":"100%","from":3,"to":6}');
+    const en = (enSession as unknown as { session: { recap: Record<string, string> } }).session.recap.judgedBars;
+    expect(en.replace("{{value}}", "81%").replace("{{from}}", "1").replace("{{to}}", "4")).toBe(
+      "81%: measured on bars 1 to 4",
+    );
+  });
+
+  it("an extra-notes count measured on a stretch (finding 28) gets the one line, the count with no percent sign", () => {
+    const r = recapNumber([CLEAN]);
+    expect(recapBarsLine(t, r.value!, r.percent, r.bars!)).toBe('session.recap.judgedBars{"value":"0","from":1,"to":4}');
+  });
+
+  it("the line names no Take: the number is the last graded one's, not the step's last when that was not caught (review of e2fg, MEDIUM 2)", () => {
+    const notCaught = { ...PLACEMENT, grade: { ...PLACEMENT.grade, verdict: "notCaught" as const } };
+    const r = recapNumber([PLACEMENT, notCaught]);
+    // The number is still the placement's, from bars 3 to 6, though the last Take was not caught.
+    expect(r.value).toBe(100);
+    expect(r.bars).toEqual({ from: 3, to: 6 });
+    // So no locale's line may call it "the last Take": English says only what was measured.
+    const en = (enSession as unknown as { session: { recap: Record<string, string> } }).session.recap.judgedBars;
+    expect(en).not.toMatch(/take/i);
   });
 
   it("the lead of a miss on notes heard names the bars, never the whole Take's count that meets the mark (item 3)", () => {
@@ -340,11 +371,11 @@ describe("second review, item 2: the window's number names its bars away from th
 });
 
 describe("third read: M1, M2, M3", () => {
-  it("M1: a pass led by extra notes (no window named) still prints the whole Take's right notes", () => {
+  it("M1: a pass led by extra notes on a stretch still prints the whole Take's right notes", () => {
     const notes = { status: "measured" as const, right: 35, wrong: 4, octave: 1, unpitched: 0 };
     const pass = { ...CLEAN.measures.pass!, notes };
     const outcome = { ...CLEAN, measures: { ...CLEAN.measures, noteIdentity: 1, pass } };
-    expect(shownWindow(outcome.grade, outcome.measures)).toBeNull();
+    expect(shownWindow(outcome.grade, outcome.measures)).toEqual({ from: 1, to: 4 });
     const right = factLine(outcome, EXERCISE).find((f) => f.kind === "rightNotes")!;
     expect(right.line).toEqual({ key: "session.note.fact.rightNotesWhole", values: { value: 88, base: 40 } });
   });
@@ -371,6 +402,71 @@ describe("third read: M1, M2, M3", () => {
     const line = takeLine(grade, base.measures, BPM);
     expect(line.key).toBe("session.coach.below.notesBars");
     expect(line.values).toMatchObject({ value: 75, from: 3, to: 6 });
+  });
+});
+
+/**
+ * Every line of one Take that prints a count of extra notes, as the screens
+ * print them: which count, and which stretch it names (null: the whole Take,
+ * unlabelled; "whole": labelled as the whole Take's).
+ */
+function extrasLines(o: TakeOutcome) {
+  const check = decidingCheck(o.grade, o.measures)!;
+  const fact = factLine(o, EXERCISE).find((f) => f.kind === "extras")!;
+  const note = takeLine(o.grade, o.measures, BPM);
+  return {
+    big: check.metric === "extraNotes" ? { count: shownValue(check, o.measures), bars: shownWindow(o.grade, o.measures) } : null,
+    kick: decidedKick(o, t),
+    fact: { key: fact.line.key, count: fact.line.values.count ?? 0 },
+    note,
+    recap: recapNumber([o]),
+    ready: lastTakeLead(t, o),
+  };
+}
+
+describe("finding 28: extra notes as the big number are the judged window's count, named; the whole Take's is the fact line's", () => {
+  /** looks-languages 18 / 14: 26 of 26 heard, 10 extras in ten bars, 4 of them in bars 1 to 4, the window the verdict judged. */
+  const ITALIAN = outcomeOf({ verdict: "failed", windowFrom: 0, even: 0.9, heardRate: 1, extrasPerFour: 4, heard: 26, expected: 26, extras: 10, heldBars: 0 });
+
+  it("a miss decided by extra notes: 4 in bars 1 to 4 on the big number, the words over it and the note; 10 in the whole Take on the fact line", () => {
+    const l = extrasLines(ITALIAN);
+    expect(l.big).toEqual({ count: 4, bars: { from: 1, to: 4 } });
+    expect(l.kick).toBe('session.result.decidedMiss · session.result.judgedBars{"from":1,"to":4}');
+    expect(l.fact).toEqual({ key: "session.note.fact.extrasWhole", count: 10 });
+    expect(l.note).toEqual({ key: "session.coach.below.extrasBars", values: expect.objectContaining({ count: 4, from: 1, to: 4 }) });
+    expect(l.recap).toMatchObject({ metric: "extras", value: 4, bars: { from: 1, to: 4 } });
+    expect(l.ready).toBe('session.note.ready.lastCountBars{"value":4,"metric":"session.metric.extras","from":1,"to":4}');
+  });
+
+  it("a pass with extra notes in the whole Take and none in the window: 0 in bars 1 to 4, the Take's 1 labelled as the whole Take's", () => {
+    const l = extrasLines(CLEAN);
+    expect(l.big).toEqual({ count: 0, bars: { from: 1, to: 4 } });
+    expect(l.kick).toContain('session.result.judgedBars{"from":1,"to":4}');
+    expect(l.fact).toEqual({ key: "session.note.fact.extrasWhole", count: 1 });
+    expect(l.note.key).toBe("session.coach.passedExtrasWhole");
+    expect(l.note.values.count).toBe(1);
+    expect(l.recap).toMatchObject({ value: 0, bars: { from: 1, to: 4 } });
+  });
+
+  it("a miss decided by something else, extra notes present: no count of them but the fact line's, labelled", () => {
+    const miss = outcomeOf({ verdict: "failed", windowFrom: 4, even: 0.81, heardRate: 1, extrasPerFour: 1, heard: 36, expected: 36, extras: 4, heldBars: 0 });
+    const l = extrasLines(miss);
+    expect(l.big).toBeNull();
+    expect(l.kick).toBe('session.result.decidedMiss · session.result.judgedBars{"from":5,"to":8}');
+    expect(l.fact).toEqual({ key: "session.note.fact.extrasWhole", count: 4 });
+    expect(l.note.key).toBe("session.coach.below.even");
+    expect(l.recap.metric).toBe("even");
+  });
+
+  it("a window that is the whole Take: one number, the Take's, on every line, and no 'whole Take' label", () => {
+    const whole = outcomeOf({ verdict: "failed", windowFrom: 0, windowBars: 10, even: 0.9, heardRate: 1, extrasPerFour: 4, heard: 26, expected: 26, extras: 10, heldBars: 0 });
+    const l = extrasLines(whole);
+    expect(l.big).toEqual({ count: 10, bars: null });
+    expect(l.kick).toBe("session.result.decidedMiss");
+    expect(l.fact).toEqual({ key: "session.note.fact.extras", count: 10 });
+    expect(l.note).toEqual({ key: "session.coach.below.extras", values: expect.objectContaining({ extras: 10 }) });
+    expect(l.recap).toMatchObject({ value: 10, bars: null });
+    expect(l.ready).toBe('session.note.ready.lastCount{"value":10,"metric":"session.metric.extras"}');
   });
 });
 

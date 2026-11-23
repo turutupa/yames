@@ -94,7 +94,8 @@
     },
     "review": {
       "title": "今のはどうだったか",
-      "summary": "{{bars}} 小節、{{percent}}% — {{of}} 音中 {{hits}} 音が決まりました",
+      "summary": "{{bars}} 小節、{{bpm}} BPM — {{of}} 音中 {{hits}} 音が決まりました",
+      "summaryBar": "{{bar}} 小節目、{{bpm}} BPM — {{of}} 音中 {{hits}} 音が決まりました",
       "again": "もう一度",
       "working": "聴き返しています...",
       "passes": "どの回",
@@ -145,8 +146,16 @@
       "say": {
         "consistentMiss": {
           "1": "毎回同じところです。{{goes}}のうち {{affected}} 回、{{bars}}が抜けています。",
-          "2": "{{bars}}で崩れます。{{passes}} 回中 {{affected}} 回、落ちています。",
-          "3": "ほかは持ちこたえています。毎回こぼれるのは{{bars}}で、{{goes}}のうち {{affected}} 回です。"
+          "2": "{{bars}}で崩れます。{{goes}}のうち {{affected}} 回、落ちています。",
+          "3": "ほかは持ちこたえています。何度もこぼれるのは{{bars}}で、{{goes}}のうち {{affected}} 回です。"
+        },
+        "consistentMissOnce": {
+          "1": "その回は{{bars}}が抜けました。",
+          "2": "その回は{{bars}}で崩れました。",
+          "3": "ほかは持ちこたえました。抜けたのは{{bars}}です。"
+        },
+        "consistentMissWide": {
+          "1": "この箇所の大半が抜けています。{{bars}}だけではありません。"
         },
         "rushing": {
           "1": "{{bars}}でクリックより前に出ています。最後まで{{amount}}早いままです。",

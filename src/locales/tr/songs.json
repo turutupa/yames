@@ -94,7 +94,8 @@
     },
     "review": {
       "title": "Nasıl gitti",
-      "summary": "{{bars}}. ölçüler, %{{percent}} — {{of}} notadan {{hits}} tanesi yerine oturdu",
+      "summary": "{{bars}}. ölçüler, {{bpm}} BPM — {{of}} notadan {{hits}} tanesi yerine oturdu",
+      "summaryBar": "{{bar}}. ölçü, {{bpm}} BPM — {{of}} notadan {{hits}} tanesi yerine oturdu",
       "again": "Bir daha",
       "working": "Geri dinleniyor...",
       "passes": "Hangi tur",
@@ -145,8 +146,16 @@
       "say": {
         "consistentMiss": {
           "1": "Her seferinde aynı yer — {{goes}} turun {{affected}} tanesinde {{bars}} kaybediyorsun.",
-          "2": "{{bars}} dağılıyor: {{passes}} turun {{affected}} tanesinde düşüyor.",
-          "3": "Geri kalanı duruyor. Sürekli kaybolan yer {{bars}}, {{goes}} turun {{affected}} tanesinde."
+          "2": "{{bars}} dağılıyor: {{goes}} arasında {{affected}} turda düşüyor.",
+          "3": "Geri kalanı duruyor. {{bars}} sürekli kayboluyor: {{goes}} arasında {{affected}} turda."
+        },
+        "consistentMissOnce": {
+          "1": "O turda {{bars}} nota kaybettin.",
+          "2": "O tur {{bars}} dağıldı.",
+          "3": "Geri kalanı durdu. {{bars}} notalar kayboldu."
+        },
+        "consistentMissWide": {
+          "1": "Bölümün çoğu kayboldu, yalnızca {{bars}} değil."
         },
         "rushing": {
           "1": "{{bars}} tıkın önündesin — baştan sona {{amount}} erken.",

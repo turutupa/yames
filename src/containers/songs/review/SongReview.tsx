@@ -107,6 +107,7 @@ import { askCoach } from "../../coach/askStore";
 import { lineText } from "../../session/lineText";
 import { IS_MOBILE } from "../../../platform";
 import { songFacts } from "./songNote";
+import { missShapeOf } from "./missShape";
 import "../../../styles/songs-review.css";
 
 
@@ -205,6 +206,15 @@ export function SongReview({
 
   const headline = findings[0] ?? null;
   const rest = findings.slice(1);
+  /**
+   * Finding 29 — what the bars around a finding's stretch did, by the marks
+   * drawn below, so "the rest holds up" is only said when it did.
+   */
+  const shapeOf = useCallback(
+    (finding: Finding) =>
+      missShapeOf({ score, range, schedule, results: facts.results, bands, bars: finding.bars }),
+    [score, range, schedule, facts.results, bands],
+  );
   const [showRest, setShowRest] = useState(false);
   useEffect(() => {
     setShowRest(false);
@@ -465,6 +475,7 @@ export function SongReview({
             attemptId: review.attemptId,
             withProgress: progressFor !== undefined,
             withTake: video?.videoPath != null,
+            missShape: shapeOf(headline),
             // W25 — and, on an `improved` finding, the older run of these
             // bars to hold this one against. Only the headline gets it: one
             // then-and-now is the evidence, two is a slideshow.
@@ -479,7 +490,7 @@ export function SongReview({
     // `t` is stable per language and the bag is a ref; re-resolving on every
     // render would draw a different variant of the same sentence each time.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [headline, score, review.scoreId, context, progressFor, video, compare, t]);
+  }, [headline, score, review.scoreId, context, progressFor, video, compare, t, shapeOf]);
 
   /**
    * The headline, split where A4 splits it.
@@ -532,6 +543,7 @@ export function SongReview({
                 // "what else" is also something you can watch rather than
                 // only read about.
                 withTake: video?.videoPath != null,
+                missShape: shapeOf(finding),
               },
               bag.current,
             ),
@@ -541,7 +553,7 @@ export function SongReview({
         ),
       })),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [rest, score, review.scoreId, context, video, t],
+    [rest, score, review.scoreId, context, video, t, shapeOf],
   );
 
   /**
@@ -607,12 +619,23 @@ export function SongReview({
             {t("songs.review.title")}
           </h3>
           <p className="songs-review-sub">
-            {t("songs.review.summary", {
-              bars,
-              percent: review.tempoPercent,
-              hits: facts.hits,
-              of: facts.scoredOnsets,
-            })}
+            {/* Finding 29: one attempt, one set of numbers, each naming what
+                it measures. The speed is said in BPM, the unit the loop
+                button beside it uses; a bare "100%" next to "7 of 30" read
+                as a score. */}
+            {range.startBar === range.endBar
+              ? t("songs.review.summaryBar", {
+                  bar: printedBarNumber(score, range.startBar),
+                  bpm: Math.round(review.bpm),
+                  hits: facts.hits,
+                  of: facts.scoredOnsets,
+                })
+              : t("songs.review.summary", {
+                  bars,
+                  bpm: Math.round(review.bpm),
+                  hits: facts.hits,
+                  of: facts.scoredOnsets,
+                })}
           </p>
         </div>
         {/* What the button does is go back to the tab; "Go again" was what it

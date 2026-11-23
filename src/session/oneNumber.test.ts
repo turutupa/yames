@@ -115,30 +115,35 @@ describe("extra notes: one count on the result, the note, the fact line and the 
   // looks-languages 10: ten extras over ten bars, four per four bars.
   const failed = outcomeOf({ verdict: "failed", even: 0.95, extrasPerFour: 4, extras: 10, pooledEven: 0.95, heldBars: 0 });
 
+  // The scorer judged bars 1 to 8 of 10: the big number is those bars' count,
+  // named; the fact line the whole Take's, labelled (e2e finding 28). One
+  // count per stretch on every line.
   it.each([
-    ["a pass with one extra note", passed, 1],
-    ["a miss on extra notes", failed, 10],
-  ])("%s", (_name, outcome, count) => {
+    ["a pass with one extra note", passed, 0, 1],
+    ["a miss on extra notes", failed, 8, 10],
+  ])("%s", (_name, outcome, inWindow, whole) => {
     const check = decidingCheck(outcome.grade);
     expect(check?.metric).toBe("extraNotes");
     // The result's big number.
-    expect(shownValue(check!, outcome.measures)).toBe(count);
+    expect(shownValue(check!, outcome.measures)).toBe(inWindow);
     // The fact line.
     const facts = factLine(outcome, EXERCISE);
-    expect(facts.find((f) => f.kind === "extras")?.line.values.count).toBe(count);
+    expect(facts.find((f) => f.kind === "extras")?.line).toEqual({ key: "session.note.fact.extrasWhole", values: { count: whole } });
     // The recap.
-    expect(recapNumber([outcome]).value).toBe(count);
+    expect(recapNumber([outcome]).value).toBe(inWindow);
+    expect(recapNumber([outcome]).bars).toEqual({ from: 1, to: 8 });
   });
 
-  it("the note counts the same extra notes, in a plural form", () => {
+  it("the note counts the same extra notes, in a plural form, and says they are the whole Take's", () => {
     const line = takeLine(passed.grade, passed.measures, BPM);
-    expect(line.key).toBe("session.coach.passedExtras");
+    expect(line.key).toBe("session.coach.passedExtrasWhole");
     expect(line.values.count).toBe(1);
   });
 
   it("the ready screen's Last Take quotes the same count, with the plain word the line places itself", () => {
     const said = lastTakeLead(t, failed)!;
-    expect(said).toContain('"value":10');
+    expect(said).toContain('"value":8');
+    expect(said).toContain("session.note.ready.lastCountBars");
     // Not the counted word: in Japanese, Korean and Chinese it starts with a
     // counter and the line puts the word before the number (e2fa review, item 1).
     expect(said).not.toContain("extrasCount");

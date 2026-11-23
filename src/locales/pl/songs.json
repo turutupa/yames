@@ -110,7 +110,8 @@
     },
     "review": {
       "title": "Jak poszło",
-      "summary": "Takty {{bars}} przy {{percent}}% — {{hits}} z {{of}} nut na miejscu",
+      "summary": "Takty {{bars}} przy {{bpm}} BPM — {{hits}} z {{of}} nut na miejscu",
+      "summaryBar": "Takt {{bar}} przy {{bpm}} BPM — {{hits}} z {{of}} nut na miejscu",
       "again": "Jeszcze raz",
       "working": "Odsłuchuję...",
       "passes": "Które podejście",
@@ -167,8 +168,16 @@
       "say": {
         "consistentMiss": {
           "1": "Zawsze to samo miejsce — gubisz to {{bars}}, w {{affected}} z {{goes}}.",
-          "2": "Rozsypuje się {{bars}}: znika {{affected}} razy na {{passes}}.",
-          "3": "Reszta trzyma. Gubi się wciąż to samo {{bars}} — w {{affected}} z {{goes}}."
+          "2": "Rozsypuje się {{bars}}: {{goes}} łącznie, a znika w {{affected}} z nich.",
+          "3": "Reszta trzyma. Gubi się wciąż to samo {{bars}} — {{goes}} łącznie, a znika w {{affected}} z nich."
+        },
+        "consistentMissOnce": {
+          "1": "W tym podejściu przepadły nuty {{bars}}.",
+          "2": "To podejście rozsypało się {{bars}}.",
+          "3": "Reszta wytrzymała. Przepadły nuty {{bars}}."
+        },
+        "consistentMissWide": {
+          "1": "Przepadła większość fragmentu, nie tylko {{bars}}."
         },
         "rushing": {
           "1": "Jesteś przed klikiem {{bars}} — przez cały czas {{amount}} za wcześnie.",

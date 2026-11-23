@@ -28,6 +28,185 @@ decision) and 20:25 (M2 is a PASS).
 | askrest | `~/yames-coach-askrest` / `coach-askrest` | findings 10, 11, 12 |
 | edges | `~/yames-coach-edges` / `coach-edges` | findings 17, 18: the plain rough edges, the checklist |
 
+## LAST STATE (01:00 on 2026-11-23, by `date`): DELIVERY 7 IS OUT; session 14 stops here
+
+- **Delivery 7** = `Yames_1.3.0-local.2611230053_arm64-setup_710f94d3.exe` (SHA-256
+  `B2682FDA…E81972`, 93,943,608 bytes), cut from `coach-build7` = 710f94d3 after the relay's line
+  "safe to cut the installer". STATUS's 01:00 line has every merge, gate and what is known;
+  TEST-TOMORROW.md's FIRST section names it as the build to test. The relay builds the APK
+  (beta.20): **add its name and SHA-256 to that first section's Android bullet when it sends
+  them** (the only thing delivery 7 still owes).
+- **The open question in the section below is CLOSED**: the relay measured the input chip on the
+  real app (width steady at 101.9 px while the level moves, no "No signal" flash at a Session's
+  start); the RTX ran `grading.spec` clean; the DGX's one 97 / 98 px failure was load.
+- No agent of session 14 is running. Worktrees left: `~/yames-coach-g30`, `~/yames-coach-adv19`
+  (both dark, session 15's), and the scratch ones named under "Housekeeping owed" below.
+- **Session 15 owns from here**: g30 (the three owed items and the owner's answer on the off-beat
+  trade; OWNER-UPDATES' entry of 00:40), adv19 / adv20, and items b to g of the 23:35 and 23:45
+  entries. New readings for the next wave, by the relay's numbers: 33, 34, 35 (in TEST-TOMORROW's
+  first section).
+
+## (00:20 on 2026-11-23): the second build's head is 710f94d3, NOT yet a build; one open question
+
+- **`coach-build7` = 710f94d3** = delivery 6 (5cdfc246) + e2fh (28) + e2fi (29) + e2fg (18's
+  pill, 26, 27; three reads, the last MERGE) + the journeys' tests + j30 + docs. No Rust changed
+  since 5cdfc246 (`git diff --stat 5cdfc246 710f94d3 -- src-tauri` is empty).
+- **Gates on 710f94d3 (DGX)**: tsc, vitest 54,607 / 0, build (`coach-s14-g5-node`). **The full
+  layout suite: 1,644 passed, 2 FAILED** (`coach-s14-g5-layout`): `jam-camera.spec.ts:59` (ivory,
+  1100 px: the fake camera's video not ready) and **`grading.spec.ts:238` "the live level moves
+  inside a chip that does not": the input chip's width took 97 and 98 px**. Both specs alone on
+  the same head, ten times each: 430 passed, 0 failed (`coach-s14-g5-two`). The suite was 1,646 /
+  0 on the head before e2fg; this run was slower (session 15's legs were running).
+- **OPEN, not settled by session 14: is `grading.spec.ts:238` a load flake or e2fg's doing?** It
+  is the chip e2fg changed, e2fg's own gates never ran that spec, and it failed in the first full
+  run after the merge. Ten clean repeats make a steady regression unlikely, not a timing-dependent
+  one (the reading to check: `useInputQuiet` now keys on the device being present in
+  `evaluation.devices`; if that list arrives after the chip mounts, the chip may read "No signal"
+  for a moment at a Session's start, then change). Nobody has read the code for this. Evidence
+  still to come: the relay was asked (00:15) to look at the chip on practice-day's first ready
+  screen; the RTX gates of 710f94d3 include `grading` (`gates-rtx.sh --summary 710f94d3`).
+  **If the chip is seen to flash or resize: 710f94d3 is not the build**; e2fg's pill goes to a
+  fix leg with a read, and 28 + 29 can ship without it (revert e2fg's merge, `git revert -m 1`
+  on the merge whose subject starts "merge(coach): e2fg", or build from the commit before it).
+- **The installer is NOT cut.** It waits for the relay's verdict on 710f94d3 (its own rule since
+  finding 19). Then `installer-rtx.sh coach-build7`, `--summary 710f94d3`; TEST-TOMORROW's top
+  section (first line: the second build is the one to test; "Known in this build" loses 28, 29,
+  18, 26, 27, keeps 30 in plain words and 24, 25); STATUS (each merge and its revert; that e2fg's
+  unplug tests were shown to fail on the old code by tracing, not by a run); the bundle; the relay.
+- **g30 is DONE and NOT MERGEABLE YET** (`coach-g30` 3da74a7a, gated at 2e8953b2; marker
+  `/tmp/coach-orch/s14/g30-done`; `plans/coach/progress/g30.md` on the branch). Against the 23:25
+  OWNER entry's five conditions: (1) the read of its last fixes said NOT READY on wording and the
+  reworded commit 3da74a7a was never read: owed, one short read of `2e8953b2..3da74a7a`; (2)
+  `test:rust` 1,333, dsp, tsc, build green on 2e8953b2; (3) `detect:check` 0 / 0 / 0, but
+  `detect:parity` prints threshold flips 2/0/1 and was never run on `coach` untouched, so
+  "unmoved" is NOT shown: owed, parity on b3d0dd06 to compare; (4) existing subdivision tests
+  lock as before, BUT offbeat-only playing (eighths on the "and", "e"/"a" sixteenths) no longer
+  locks a finer grid: a scoring change the owner was not shown; (5) the relay's tools journey
+  three times: owed. Commit (b) also changes the end card's and saved Tool runs' hits, misses,
+  accuracy and streak, and drops playing after the last close. **The relay has all of this
+  (00:45) and puts it to the owner. Do not merge on the 23:25 entry alone: it was given for "one
+  note a beat", on conditions that are not met.**
+- **adv19 is FROZEN at `coach-adv19` 6a9f8a79 and stays dark** (`/tmp/coach-orch/s14/adv19-done`,
+  `plans/coach/progress/adv19.md` on the branch; four reads, the last MERGE). On the twelve
+  development cells (en-13 to en-18, both models): row (c) everyday cards 0 in all twelve (r3: 2
+  and 1 on en-17); row (a) 0; rows (d) and (v) unchanged; no right card lost. **Row (n) still
+  FAILS one development cell: en-17 Standard, 20 of 56 against 18.7** (r3: 21). So it does not
+  pass its own table even before fresh sets. Step 1 = a refusal by the question's object
+  (`EVERYDAY_REFUSAL`, lookup only, can only withhold); step 3 = one change to the triage prefix
+  (pin moved to 2816 / c60af2ec); step 2 not needed. **adv20 (two fresh sets, measured once, the
+  brief's last section) is NOT started**: session 15's, as item f. Report every set; nothing
+  merges without a pass of the whole table or the owner's word. Tell the relay the numbers above.
+- e2fg's left items, for a later leg: a device pulled while sounding and plugged back in reads
+  "Listening" over a dead stream (needs `audio_input.rs`: Rust, with the audio reviewer); the
+  system default device is never seen as gone; `session.result.judgedExtras` is unused.
+
+## NEWER THAN THE SECTION BELOW (23:45): two OWNER entries, and what session 14 will not reach
+
+**OWNER-UPDATES.md has two entries headed OWNER after the 23:05 one. Read both whole.**
+- **23:25 OWNER: finding 30's fix (`coach-g30`) may merge and be delivered, ON CONDITIONS.** It
+  lifts the 19:45 line "nothing touches detection, grading thresholds…" for these two commits
+  ONLY. Session 14's own brief also forbade legs that change detection or grading, so this merge
+  rests on that entry and on nothing else: a relay message is not enough, and neither is this
+  file. **Do not merge unless ALL of these are shown, each by its own evidence**: (1) each commit
+  ((a) the grid inference, (b) the note and the end counting the same beats) has an independent
+  read ending MERGE-READY (`/tmp/coach-orch/s14/g30a-review.md`, `g30b-review.md`); (2)
+  `test:rust`, `test:dsp` and the tools' suites green; (3) `test:detect` and `detect:parity`
+  re-run with the baselines UNMOVED (if a row moves: no merge, the rows go to the relay); (4)
+  every existing subdivision test locks as before (the leg lists each, before and after); (5) the
+  relay's tools journey three times in a row with no "Tracking sextuplets" for the one-note-a-beat
+  player (the relay runs it: send it the branch). Then two revertable `--no-ff` merges, one per
+  commit, each named in STATUS with its `git revert -m 1` line and "merged on the OWNER entry of
+  2026-11-22 23:25"; `gates-rust.sh` on the main checkout; RTX `gates-rtx.sh coach --rust`. The
+  0.2 report floor, the detection folders, the baselines, the switches, the planner stay untouched.
+  It goes into the second build only if all of that is met before that installer is cut and
+  without holding 28, 29, 18, 26, 27 for more than about an hour; otherwise the build after.
+- **23:35 OWNER: English first; tonight closes the wave.** (1) The model-backed coach is English
+  only; the router, when uploaded, is offered for `en` only; the fourteen languages' share of the
+  advice set is off the list. (2) The fifteen locales stay, but **no read-back legs any more**: a
+  new sentence gets careful English and an English read, a plain translation in the same commit
+  so parity holds, and its keys are listed in `plans/coach/LOCALES-UNREAD.md` (key, commit: the
+  file does not exist yet); a defect that exists only in another language goes into that file,
+  not into a leg. (3) The starting look stays Mono. (4) The night's list, in order: a. the second
+  build; b. readings 25 (Progress says in the line itself what a clean tempo needs and how far
+  the player is) and 24 (the bar strip marks the measured stretch; no "Passed with room to spare"
+  when bars outside it slipped; the scorer's rule unchanged); c. no advice check on a CPU
+  fallback; d. `smooth.spec.ts:405` on the PC; e. the flaky Rust timing test (50 runs) and
+  `probe.sh`'s sudo leg; f. the advice round 4 only on a pass. The wave's last delivery when a to
+  c are in.
+- **The router file: no longer owed as an upload** (the relay's message of 23:46, not checked by
+  session 14, which does not reach GitHub): the owner had it uploaded; the relay names its public
+  URL, 1,834,426,208 bytes, SHA-256 `ae6c7980…972b703d` against the pin. **Session 14 flipped
+  nothing**: `ROUTER_OFFERED` is false and `ROUTER_ARTIFACT`'s URL is still the placeholder.
+  Offering it (the URL, `ROUTER_OFFERED` true for `en` only) is session 15's item g, under the
+  conditions of OWNER-UPDATES.md's entry of 23:45: read that entry, not this line.
+- **Session 15 is already running beside session 14** (job `coach-orchestrator-15`, brief
+  `~/yames-coach-design-out/ORCHESTRATOR-15.md`): its legs for b, c, d, e are in their own
+  worktrees; it does not touch the main checkout, STATUS, TEST-TOMORROW or the handoffs until the
+  relay tells it session 14 has stopped.
+- **Session 14 reaches (a) at most.** b to f are NOT started by it: no leg, no brief. (b) changes the
+  result screen again; that screen took four independent reads tonight and each found something,
+  so brief it with the walk of Takes in `e2fd-review2.md` and do not skip the re-read.
+- Gates on `coach` with 28 and 29 merged (before e2fg): tsc, vitest 54,593 / 0, build
+  (`coach-s14-g4-node`), the full layout suite exit 0 (`coach-s14-g4-layout`).
+- e2fg's fix agent (started 23:35 from 6596f21e, jobs `coach-e2fg3-*`) was briefed before the
+  23:35 entry and runs one read-back for the recap line's fourteen translations: left to finish.
+
+## FOR SESSION 15: read this first (written 23:40 on 2026-11-22; session 14 is past 300k tokens)
+
+**Where things stand.** Delivery 6 is out and closed on the relay's side (installer of 5cdfc246,
+APK beta.19, `revamp` = coach 9bbaf14a). OWNER-UPDATES.md's newest entries: 20:45 (the journeys'
+re-run), 23:05 (finding 30's fix is built DARK). A SECOND BUILD is half merged:
+
+- **Merged for the second build** (on `coach`, after 9bbaf14a, each a revertable `--no-ff` merge):
+  e2fh = finding 28 (the extras headline is the measured window's count; read MERGE AFTER 1,
+  fixed), e2fi = finding 29 (the Songs verdict: BPM not "100%", "the rest holds up" only when
+  true, the part menu closes; two reads, MERGE), tr30's notes (docs). `coach` = b3d0dd06 + docs.
+- **Still to merge for the second build: `coach-e2fg`** (`~/yames-coach-e2fg`, from 507f580b): 18's
+  pill (committed bee25959: once the input has heard the player in a Session, silence reads
+  "Listening"), 26 (the recap's line: "81%: the last Take, measured on bars 1 to 4") and 27 (the
+  hear-back label: "Hear bar 1 of the tune, round 3: yours, then the demo") were UNCOMMITTED at
+  23:30 with seven locale files unconfirmed; the agent was resumed by message at 23:32 with the
+  order: check the locales, commit, read-back, gates, its own opus read, merge `coach` into its
+  branch, marker `/tmp/coach-orch/s14/e2fg-done` by 00:30. If the marker never comes: a fresh
+  small agent on that worktree (rules: `/tmp/coach-orch/s14/wave3-rules.md`, LEG = e2fg).
+- **Then the second build**: merge e2fg (and `coach-j30`, tests only, when its marker exists);
+  `gates.sh` and `gates-layout.sh s14-g4-layout` on the main checkout (job commands as
+  `coach-s14-g3-*`); send the relay the head (it runs looks-languages and songs-jam; its
+  journeys' checks were extended by e2fh and e2fi); RTX `gates-rtx.sh coach session result-number
+  session-contrast coach-session ask-cards songs songs-review songs-coach tool-coach
+  coach-hear-back edges smooth`; after the relay's verdict a branch at the gated code head
+  (`git branch coach-build7 <sha>`) and `installer-rtx.sh coach-build7` (the script takes a branch
+  name; `--summary <sha8>` prints the file, bytes and SHA-256); TEST-TOMORROW.md: the first line
+  of its top section says the second build is the one to test, its "Known in this build" list
+  loses 28, 29, 18, 26, 27 and keeps 30 in plain words ("playing one note a beat can now and then
+  be read as sextuplets; that run then shows no summary and is not saved"), 24, 25; STATUS; the
+  bundle (`bash plans/coach/tools/bundle.sh`); the relay (name, SHA-256, head). The RTX: freely
+  before 08:00; from 08:00 only what a delivery needs.
+- **Dark, nothing merges without the owner's word:**
+  - `coach-g30` (`~/yames-coach-g30`): finding 30's fix in `src-tauri/src/timing.rs` (the grid
+    inference never locks a finer subdivision without notes on its positions) and, in its own
+    commit, the run's note and the session's end counting the same beats; each with its own read
+    (`g30a-review.md`, `g30b-review.md`), `test:rust`, `test:dsp`, `test:detect` + `detect:parity`
+    to show the baselines unmoved; marker `/tmp/coach-orch/s14/g30-done` by 02:00. Tell the relay
+    its result (it asks the owner in the morning report; it runs the tools journey three times on
+    the branch). `timing.rs` is outside the detection folders; the gate's 0.2 threshold stays.
+  - `coach-adv19` (`~/yames-coach-adv19`): the advice set's round 4 (brief in NEXT-LEGS-s14.md);
+    `adv19-done` (the frozen sha) by 01:30; then start **adv20** (the brief's last section: two
+    fresh sets en-19 / en-20 by fresh helpers, one run per set and model on `coach-adv19` and on
+    `coach` 5cdfc246; `--setenv YAMES_LLM_GPU_LAYERS=99`, lock `coach-adv16-gpu`); report every
+    set; merge only on a pass of the whole table or the owner's word; tell the relay.
+- **Housekeeping owed**: two scratch worktrees the legs left, each with a `node_modules` link:
+  `/tmp/coach-e2fh/base`, `/tmp/coach-e2fi/base` (detached at 8cb44b90): `unlink
+  <path>/node_modules`, then `git worktree remove <path>`. Session 13's scratch worktrees
+  (`-advon-rv`, `-night`, `-base`, `-r2a`, `-r2b`, `-adv16base`) stay until a human says.
+  The branch `coach-build6` marks delivery 6's code (5cdfc246): keep it.
+- **For the owner's list / later legs** (all in STATUS's 22:30 and 23:05 lines): findings 24 and
+  25 (the owner's); tr22's MEDIUM (Listen on in a tool, then a Session); the wizard's default look
+  (Mono, since wizlook); a pain question with the selector on Off; `smooth.spec.ts:405` timing
+  out in `page.goto` on the RTX only (delivery 5's code too); the check on a CPU fallback (M2's
+  finding); e2fh's item 3 (on Exercises judged on 8 or 16 bars the chip says "per four bars");
+  e2fi's left items (a tempo change inside a passage; "Bars 5–5").
+
 ## State (23:05): DELIVERY 6 IS OUT; a second build is in work
 
 - **Delivered**: `Yames_1.3.0-local.2611222253_arm64-setup_5cdfc246b.exe` (SHA-256 `55AB32F3...BFBA06`),

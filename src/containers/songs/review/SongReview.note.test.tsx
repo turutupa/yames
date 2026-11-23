@@ -141,6 +141,62 @@ describe("the Songs verdict, in the coach's note", () => {
   });
 });
 
+// Finding 29 (e2fi): "Bars 1–8 at 100% — 7 of 30 notes landed", and "The
+// rest holds up" over a picture whose first bars were mostly ✕.
+describe("the verdict's head says one set of numbers, each named", () => {
+  function reviewOf(over: Partial<SongAttemptReview>): SongAttemptReview {
+    return { ...review([RUSHING]), ...over };
+  }
+
+  it("says the speed in BPM, the loop button's unit, not a bare percentage", () => {
+    render(<SongReview review={reviewOf({ tempoPercent: 100, bpm: 96 })} onAction={() => {}} onDismiss={() => {}} />);
+    const sub = document.querySelector(".songs-review-sub")?.textContent ?? "";
+    expect(sub).toBe("Bars 1–4 at 96 BPM — 16 of 16 notes landed");
+    expect(sub).not.toMatch(/%/);
+  });
+
+  it("at a slower speed, says the BPM the click ran at", () => {
+    render(<SongReview review={reviewOf({ tempoPercent: 80, bpm: 76.8 })} onAction={() => {}} onDismiss={() => {}} />);
+    expect(document.querySelector(".songs-review-sub")?.textContent).toBe("Bars 1–4 at 77 BPM — 16 of 16 notes landed");
+  });
+
+  it("a one-bar passage is a bar, not 'Bars 2–2'", () => {
+    const range = { startBar: 1, endBar: 1 };
+    const schedule = buildSchedule(SCORE, range);
+    const results = schedule.onsets.map((o) => ({ id: o.id, state: "hit" as const, deviationMs: 0, pass: 0 }));
+    const facts = attemptFacts({ results, extras: [], score: 80 });
+    render(<SongReview review={reviewOf({ range, schedule, facts, findings: [] })} onAction={() => {}} onDismiss={() => {}} />);
+    expect(document.querySelector(".songs-review-sub")?.textContent).toBe("Bar 2 at 96 BPM — 4 of 4 notes landed");
+  });
+
+  it("the picture's attempt: most of it missed, so it says so and not that the rest held", () => {
+    const MISS: Finding = {
+      kind: "consistentMiss",
+      bars: [2, 3],
+      noteIds: [8, 9, 10, 11, 12, 13, 14, 15],
+      severity: 0.9,
+      evidence: { ...RUSHING.evidence, hits: 0, hitRate: 0, passes: 1, passesAffected: 1 },
+      fix: { type: "loopBars", start: 2, end: 3, tempoPercent: 80 },
+    };
+    const schedule = buildSchedule(SCORE, RANGE);
+    // Bar 1 gone, one note of bar 2 landed, bars 3–4 gone.
+    const results = schedule.onsets.map((o, i) =>
+      i === 5
+        ? { id: o.id, state: "hit" as const, deviationMs: 0, pass: 0 }
+        : { id: o.id, state: "miss" as const, deviationMs: null, pass: 0 },
+    );
+    const facts = attemptFacts({ results, extras: [], score: 10 });
+    for (let i = 0; i < 3; i += 1) {
+      render(<SongReview review={reviewOf({ facts, findings: [MISS] })} onAction={() => {}} onDismiss={() => {}} />);
+      const head = screen.getByTestId("songs-note").querySelector(".coach-note-head")?.textContent ?? "";
+      expect(head).not.toMatch(/rest holds|rest held/i);
+      expect(head).not.toMatch(/1 of 1/);
+      expect(head).toContain("Most of the passage went missing, not only bars 3–4.");
+      cleanup();
+    }
+  });
+});
+
 describe("songFacts", () => {
   const verdict = (state: NoteVerdict["state"]): NoteVerdict => ({
     noteId: 0,

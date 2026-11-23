@@ -150,12 +150,23 @@ export interface TrackMenuProps {
    * for them, so they are never in two places at once.
    */
   facts?: React.ReactNode;
+  /**
+   * Finding 29 (e2fi): a value whose change puts the menu away — the song
+   * starting, and the verdict arriving. A press that does not reach the
+   * window as a pointer (a key, Space on the transport) would otherwise
+   * leave the list open over "How that went".
+   */
+  closeOn?: string;
 }
 
-export function TrackMenu({ tracks, current, currentName, onChoose, facts = null }: TrackMenuProps) {
+export function TrackMenu({ tracks, current, currentName, onChoose, facts = null, closeOn }: TrackMenuProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const { wrapRef, menuRef, style } = useMenuPlacement(open);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [closeOn]);
 
   useEffect(() => {
     if (!open) return;
