@@ -81,6 +81,11 @@ test("one press: the player's bar, then the demo, in the safe order", async ({ p
   const { tune, round } = barsOf(rest);
   expect(tune).toBeGreaterThan(0);
   expect(round).toBeGreaterThan(0);
+  // The Take's bar the chip names, read from the strip: the tune-th cell of
+  // the round-th group (each cell's number is the Take's bar).
+  const cell = page.locator(".coach-bars-round").nth(round - 1).locator("li.coach-bar").nth(tune - 1);
+  const takeBar = Number(/\d+/.exec((await cell.textContent()) ?? "")?.[0] ?? NaN);
+  expect(takeBar, "the strip's cell for the chip's bar").toBeGreaterThan(0);
   await page.evaluate(() => {
     (window as unknown as { __yamesHearBack?: string[] }).__yamesHearBack = [];
   });
@@ -99,12 +104,13 @@ test("one press: the player's bar, then the demo, in the safe order", async ({ p
   const at = (prefix: string) => log.findIndex((e) => e.startsWith(prefix));
   expect(log[0], "the input is gated before anything sounds").toBe("gate(on)");
   expect(at("hear_take(")).toBeGreaterThan(0);
-  // The played bar: the tune's own on its first round; a later round is a later bar of the Take.
+  // The played bar is exactly the strip's cell for the bar the chip names
+  // (review of e2fg, LOW 4): a wrong round or an off-by-one fails here.
   const played = /^hear_take\(\d+,(\d+),(\d+)\)$/.exec(log[at("hear_take(")] ?? "");
   expect(played, "hear_take(serial, bar, bar)").not.toBeNull();
   expect(played![1]).toBe(played![2]);
-  if (round === 1) expect(Number(played![1])).toBe(tune);
-  else expect(Number(played![1])).toBeGreaterThan(tune);
+  expect(Number(played![1])).toBe(takeBar);
+  if (round === 1) expect(takeBar).toBe(tune);
   expect(at("stop_hear_take(")).toBeGreaterThan(at("hear_take("));
   expect(at("ended(")).toBeGreaterThan(at("hear_take("));
   expect(at("set_playing(true)"), "the player's bar is stopped before the demo starts").toBeGreaterThan(at("stop_hear_take("));
