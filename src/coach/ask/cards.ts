@@ -34,7 +34,7 @@ import { biasThresholdMs, heldStretchUncrossed, noteForTake, type TakeNote, type
 import type { Line, ToolCall } from "../tools/types";
 import type { Exercise } from "../../paths/format";
 import { NOT_GRADED } from "../../paths/metrics";
-import { displayBar, displayValue, metricKey } from "../../session/coachWords";
+import { displayBar, displayValue, metricKey, shownValue } from "../../session/coachWords";
 import { CLEAN_TEMPO_MIN_BARS } from "../../session/grade";
 import type { PlanStep } from "../../session/planner";
 import { factsOf, isMarkedNotFair, leanOf, takesOf } from "../../session/progress";
@@ -759,8 +759,15 @@ function namedCheck(metric: string, exercise: Exercise): CheckKind | null {
   return kind;
 }
 
+/** The bars an extra-notes pass mark is counted over (`score/pass.rs`). */
+const EXTRAS_PER_BARS = 4;
+
 /** The number of bars a check holds over, from the Exercise's own pass marks. */
 function overBarsOf(exercise: Exercise, metric: string, index: number): number | null {
+  // Extra notes are counted per four bars whatever stretch the mark holds over
+  // (`score/pass.rs` EXTRAS_PER_BARS): "2 or fewer in 4 bars", as the result's
+  // chip says (e2e finding 2), never "in 8 bars".
+  if (metric === "extraNotes") return EXTRAS_PER_BARS;
   const at = exercise.passBars[index];
   if (at && at.metric === metric) return at.overBars;
   return exercise.passBars.find((b) => b.metric === metric)?.overBars ?? null;
@@ -841,8 +848,18 @@ export function whatChanged(ctx: CoachContext): FactCard | NoCard {
   const now = metric
     ? outcome.grade.checks.find((c) => c.metric === metric && c.min === f.headlineMin && c.max === f.headlineMax)
     : undefined;
-  const beforeValue = metric && typeof f.headlineValue === "number" ? displayValue({ metric, value: f.headlineValue }) : null;
-  const nowValue = now ? displayValue(now) : null;
+  // Extra notes: each Take's own count, the number its result printed (e2e
+  // finding 2); the stored headline there is the pass mark's rate per four bars.
+  const storedExtras = f.measures?.extras;
+  const beforeValue =
+    metric === "extraNotes"
+      ? typeof storedExtras === "number"
+        ? storedExtras
+        : null
+      : metric && typeof f.headlineValue === "number"
+        ? displayValue({ metric, value: f.headlineValue })
+        : null;
+  const nowValue = now ? shownValue(now, outcome.measures) : null;
   if (kind && beforeValue !== null && nowValue !== null) {
     lines.push(line(CHANGED_KEY[kind], { take, before: beforeValue, now: nowValue }));
   } else {
@@ -1047,7 +1064,8 @@ export function passMarkDistance(ctx: CoachContext): FactCard | NoCard {
     }
     const kind = namedCheck(c.metric, exercise);
     if (!kind) return;
-    const value = displayValue(c);
+    // On extra notes the Take's count, the number its result printed (e2e finding 2).
+    const value = shownValue(c, outcome.measures);
     const mark = displayBar(c);
     if (c.met === null || value === null || mark === null) {
       notMeasured += 1;
@@ -1056,11 +1074,12 @@ export function passMarkDistance(ctx: CoachContext): FactCard | NoCard {
     const over = overBarsOf(exercise, c.metric, i) ?? 0;
     if (c.met) met.push(line(MET_KEY[kind], { take, value, bar: mark, over }));
     else {
-      const gap = kind === "extras" ? value - mark : mark - value;
+      const gap = mark - value;
       // Short of it by less than the rounding shows (84.6% against 85%): "just under",
-      // never "85%, < 1 points short of 85%" (review c2b1b, item 6). Extra notes are whole.
+      // never "85%, < 1 points short of 85%" (review c2b1b, item 6). Extra notes:
+      // the Take's count against a mark per four bars, so no "N more" (not a measured difference).
       if (kind !== "extras" && gap < 1) short.push(line(UNDER_KEY[kind], { take, bar: mark }));
-      else if (kind === "extras") short.push(line(SHORT_KEY[kind], { take, value, bar: mark, over, gap }));
+      else if (kind === "extras") short.push(line(SHORT_KEY[kind], { take, value, bar: mark, over }));
       else short.push(line(SHORT_KEY[kind], { take, value, bar: mark, over, count: gap }));
     }
   });

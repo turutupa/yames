@@ -935,11 +935,12 @@ function metricWord(t: ReturnType<typeof useTranslation>["t"], metric: string, v
  */
 function DecidingNumber({ outcome }: { outcome: TakeOutcome }) {
   const { t } = useTranslation();
-  const check = decidingCheck(outcome.grade);
+  const check = decidingCheck(outcome.grade, outcome.measures);
   // The pair on the screen's width in every theme's face (see useFitScale).
   const movedRef = useRef<HTMLDivElement>(null);
   const pairRef = useRef<HTMLSpanElement>(null);
-  useFitScale(movedRef, pairRef, `${outcome.previousValue}|${check?.metric}|${check?.value}`);
+  // Keyed on the number shown, which on extra notes is the Take's count, not the check's rate.
+  useFitScale(movedRef, pairRef, `${outcome.previousValue}|${check?.metric}|${check ? shownValue(check, outcome.measures) : null}`);
   if (!check) return null;
   // Extra notes: the Take's count, the one the note and the fact line give (e2e finding 2).
   const value = shownValue(check, outcome.measures);
@@ -1034,7 +1035,7 @@ export const FAIR_BAND = 3;
  * Exported for its test.
  */
 export function borderline(outcome: TakeOutcome): boolean {
-  const check = decidingCheck(outcome.grade);
+  const check = decidingCheck(outcome.grade, outcome.measures);
   if (!check) return false;
   const value = displayValue(check);
   const bar = displayBar(check);
@@ -1801,7 +1802,8 @@ function RecapItem({ step, session }: { step: PlanStep; session: SessionRun }) {
         {reached !== null && (
           <div className="session-recap-number">
             {before !== null && before !== reached && <span>{before} → </span>}
-            <b>{reached}</b>
+            {/* A clean tempo reached is a pass mark met: the pass colour. */}
+            <b data-met="">{reached}</b>
             <small>{t("session.edge.recap")}</small>
           </div>
         )}
@@ -1850,7 +1852,7 @@ export function recapNumber(outcomes: readonly TakeOutcome[]): {
   // The check the result led with (`DecidingNumber`), not the grade's first
   // met one: on a pass the two can differ, and the recap printed another
   // number than the result had.
-  const head = lastGraded ? decidingCheck(lastGraded.grade) : null;
+  const head = lastGraded ? decidingCheck(lastGraded.grade, lastGraded.measures) : null;
   const percent = head?.metric !== "extraNotes";
   // The stored value is the grade's headline: only beside the same metric.
   const comparable = !!head && percent && graded[0]?.grade.headline?.metric === head.metric;

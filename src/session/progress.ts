@@ -465,10 +465,14 @@ export function factsOf(take: PathTakeRow): TakeFacts {
  * only for a row with neither the whole Take's pooled evenness. Progress read
  * the pooled figure (77%) beside a result that said 79%. Null: none measured.
  */
-export function evennessOf(take: PathTakeRow): number | null {
+export function evennessOf(take: PathTakeRow, exercise?: Pick<Exercise, "passBars"> | null): number | null {
   if (!take.caught) return null;
   const facts = factsOf(take);
-  const check = facts.measures?.pass?.checks?.find((c) => c.metric === "timingEvenness");
+  // The Exercise's first evenness pass mark, matched on its length as `grade.ts` does.
+  const over = exercise?.passBars.find((b) => b.metric === "timingEvenness")?.overBars;
+  const check = facts.measures?.pass?.checks?.find(
+    (c) => c.metric === "timingEvenness" && (over === undefined || c.overBars === over),
+  );
   if (check && typeof check.measured === "number") return check.measured;
   if (facts.headlineMetric === "timingEvenness" && typeof facts.headlineValue === "number") return facts.headlineValue;
   const pooled = facts.measures?.evenness;

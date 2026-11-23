@@ -763,7 +763,7 @@ export function takeNote(
 
   return {
     ...base,
-    deciding: decidingCheck(grade),
+    deciding: decidingCheck(grade, measures),
     finding: lead?.kind ?? null,
     findingLine,
     place,

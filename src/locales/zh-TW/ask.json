@@ -240,7 +240,7 @@
           "even_other": "均勻度：第{{take}}遍 {{value}}%，比 {{bar}}% 的及格線低 {{count}} 個百分點。",
           "heard": "聽到的音：第{{take}}遍 {{value}}%，比 {{bar}}% 的及格線低 {{count}} 個百分點。",
           "heard_other": "聽到的音：第{{take}}遍 {{value}}%，比 {{bar}}% 的及格線低 {{count}} 個百分點。",
-          "extras": "多餘的音：第{{take}}遍 {{value}} 個，比及格線允許的多 {{gap}} 個（{{over}} 個小節裡 {{bar}} 個或更少）。",
+          "extras": "多餘的音：第{{take}}遍 {{value}} 個，比及格線允許的多（{{over}} 個小節裡 {{bar}} 個或更少）。",
           "accents": "重音平均比其他音更響的幅度：第{{take}}遍 {{value}}%，比 {{bar}}% 的及格線低 {{count}} 個百分點。",
           "accents_other": "重音平均比其他音更響的幅度：第{{take}}遍 {{value}}%，比 {{bar}}% 的及格線低 {{count}} 個百分點。",
           "notes": "正確的音：第{{take}}遍 {{value}}%，比 {{bar}}% 的及格線低 {{count}} 個百分點。",

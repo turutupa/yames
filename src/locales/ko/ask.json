@@ -240,7 +240,7 @@
           "even_other": "고르기: 테이크 {{take}}에서 {{value}}%, 통과 기준 {{bar}}%에 {{count}}포인트 못 미쳐요.",
           "heard": "들린 음: 테이크 {{take}}에서 {{value}}%, 통과 기준 {{bar}}%에 {{count}}포인트 못 미쳐요.",
           "heard_other": "들린 음: 테이크 {{take}}에서 {{value}}%, 통과 기준 {{bar}}%에 {{count}}포인트 못 미쳐요.",
-          "extras": "여분의 음: 테이크 {{take}}에서 {{value}}개, 통과 기준의 허용치보다 {{gap}}개 많아요({{over}}마디에 {{bar}}개 이하).",
+          "extras": "여분의 음: 테이크 {{take}}에서 {{value}}개, 통과 기준의 허용치보다 많아요({{over}}마디에 {{bar}}개 이하).",
           "accents": "악센트가 다른 음보다 큰 평균 정도: 테이크 {{take}}에서 {{value}}%, 통과 기준 {{bar}}%에 {{count}}포인트 못 미쳐요.",
           "accents_other": "악센트가 다른 음보다 큰 평균 정도: 테이크 {{take}}에서 {{value}}%, 통과 기준 {{bar}}%에 {{count}}포인트 못 미쳐요.",
           "notes": "맞은 음: 테이크 {{take}}에서 {{value}}%, 통과 기준 {{bar}}%에 {{count}}포인트 못 미쳐요.",

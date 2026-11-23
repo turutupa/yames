@@ -399,12 +399,12 @@ export function lastTakeLead(t: T, outcome: TakeOutcome): string | null {
   // The number the result printed: on extra notes the Take's count (e2e finding 2).
   const value = check ? shownValue(check, outcome.measures) : null;
   if (!check || value === null) return null;
-  const extras = check.metric === "extraNotes";
-  return t(extras ? "session.note.ready.lastCount" : "session.note.ready.lastValue", {
+  // `lastCount` puts the metric's word where each language wants it (before
+  // the number in Japanese, Korean and Chinese): the plain word, not the
+  // counted one that starts with a counter.
+  return t(check.metric === "extraNotes" ? "session.note.ready.lastCount" : "session.note.ready.lastValue", {
     value,
-    metric: extras
-      ? t("session.metric.extrasCount", { count: value })
-      : t(`session.metric.${metricKey(check.metric)}`),
+    metric: t(`session.metric.${metricKey(check.metric)}`),
   });
 }
 

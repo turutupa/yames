@@ -136,8 +136,21 @@ describe("extra notes: one count on the result, the note, the fact line and the 
     expect(line.values.count).toBe(1);
   });
 
-  it("the ready screen's Last Take quotes the same count", () => {
-    expect(lastTakeLead(t, failed)).toContain('"value":10');
+  it("the ready screen's Last Take quotes the same count, with the plain word the line places itself", () => {
+    const said = lastTakeLead(t, failed)!;
+    expect(said).toContain('"value":10');
+    // Not the counted word: in Japanese, Korean and Chinese it starts with a
+    // counter and the line puts the word before the number (e2fa review, item 1).
+    expect(said).not.toContain("extrasCount");
+  });
+
+  it("a pass never leads with a count over the mark for the Take's length (e2fa review, item 3)", () => {
+    // Eight extras, all in the two bars the verdict did not judge.
+    const slack = outcomeOf({ verdict: "passed", even: 0.95, extrasPerFour: 0, extras: 8, pooledEven: 0.95, heldBars: 8 });
+    expect(decidingCheck(slack.grade, slack.measures)?.metric).not.toBe("extraNotes");
+    expect(recapNumber([slack]).metric).not.toBe("extras");
+    // One extra over ten bars is within it, and still the closest call.
+    expect(decidingCheck(passed.grade, passed.measures)?.metric).toBe("extraNotes");
   });
 
   it("a stored rate per four bars is never shown as the count it moved from", () => {

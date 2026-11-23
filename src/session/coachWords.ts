@@ -108,13 +108,23 @@ export function displayBar(check: Pick<BarCheck, "metric" | "min" | "max">): num
  * it whichever way the Take went, so the big number always means "this is what
  * the verdict turned on", never "% even" on one screen and "% heard" on the next.
  */
-export function decidingCheck(grade: TakeGrade): BarCheck | null {
+export function decidingCheck(
+  grade: TakeGrade,
+  measures?: Pick<TakeMeasures, "extras" | "barsPlayed"> | null,
+): BarCheck | null {
   const measured = grade.checks.filter((c) => c.met !== null && c.value !== null);
   const failed = measured.find((c) => c.met === false);
   if (failed) return failed;
   let best: BarCheck | null = null;
   let bestMargin = Number.POSITIVE_INFINITY;
   for (const c of measured) {
+    // A pass never leads with a count of the Take's extra notes that is over
+    // the pass mark for the Take's length: "Passed · Needs 2 or fewer in four
+    // bars" over "8 extra notes" (all in bars the verdict did not judge) read
+    // as a breach (e2fa review, item 3). Shown values are the Take's count.
+    if (c.metric === "extraNotes" && measures && c.max !== undefined && measures.extras > (c.max * measures.barsPlayed) / 4) {
+      continue;
+    }
     const value = displayValue(c);
     const bar = displayBar(c);
     if (value === null || bar === null) continue;

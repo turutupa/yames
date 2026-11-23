@@ -75,7 +75,7 @@ export function groupsFrom(takes: readonly PathTakeRow[], paths: readonly PathDo
       const evenness: number[] = [];
       for (const take of list) {
         // The number the Take's result said (e2e finding 6), not the pooled one.
-        const measured = evennessOf(take);
+        const measured = evennessOf(take, found?.exercise);
         if (measured !== null) evenness.push(measured);
         const best = clean[clean.length - 1]?.bpm ?? 0;
         // A Take marked not fair is left out (`countsTowardCleanTempo`).

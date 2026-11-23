@@ -253,7 +253,7 @@
           "heard": "Notas oídas: {{value}}% en la toma {{take}}, a {{count}} punto del listón del {{bar}}%.",
           "heard_many": "Notas oídas: {{value}}% en la toma {{take}}, a {{count}} puntos del listón del {{bar}}%.",
           "heard_other": "Notas oídas: {{value}}% en la toma {{take}}, a {{count}} puntos del listón del {{bar}}%.",
-          "extras": "Notas de más: {{value}} en la toma {{take}}, {{gap}} más de las que permite el listón ({{bar}} o menos en {{over}} compases).",
+          "extras": "Notas de más: {{value}} en la toma {{take}}, más de las que permite el listón ({{bar}} o menos en {{over}} compases).",
           "accents": "Acentos más fuertes que las otras notas, de media: {{value}}% en la toma {{take}}, a {{count}} punto del listón del {{bar}}%.",
           "accents_many": "Acentos más fuertes que las otras notas, de media: {{value}}% en la toma {{take}}, a {{count}} puntos del listón del {{bar}}%.",
           "accents_other": "Acentos más fuertes que las otras notas, de media: {{value}}% en la toma {{take}}, a {{count}} puntos del listón del {{bar}}%.",

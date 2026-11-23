@@ -78,7 +78,11 @@ export type RoundCount = {
   patternBar: number;
   /** Rounds (from 1) in which it slipped. */
   slippedIn: number[];
-  /** Rounds in which it could be judged: a bar with too few notes to say is not one. */
+  /**
+   * Rounds in which it could be judged: a bar with too few notes to say is not
+   * one, unless it lay inside the stretch the scorer held, where it was judged
+   * pooled with its neighbours (`coachWords.barStrip` draws it held).
+   */
   of: number;
 };
 
