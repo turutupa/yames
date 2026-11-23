@@ -50,6 +50,10 @@
       "openSettings": "Открыть настройки · {{section}}?",
       "returnTo": "Вернуться в раздел «{{screen}}»?",
       "startToday": "Начать сегодняшние {{minutes}} мин: частей {{parts}}, первая: {{title}}",
+      "startToday_one": "Начать сегодняшние {{minutes}} мин: {{parts}} часть, первая: {{title}}",
+      "startToday_few": "Начать сегодняшние {{minutes}} мин: {{parts}} части, первая: {{title}}",
+      "startToday_many": "Начать сегодняшние {{minutes}} мин: {{parts}} частей, первая: {{title}}",
+      "startToday_other": "Начать сегодняшние {{minutes}} мин: {{parts}} части, первая: {{title}}",
       "startTodayAt": "Начать сегодняшнюю сессию с части {{part}}: {{title}}",
       "playExercise": "Сыграть {{title}} ({{path}} · Шаг {{step}}), {{bpm}} BPM",
       "playExerciseNotAt": "Сыграть {{title}} ({{path}} · Шаг {{step}}). Старт с {{bpm}} BPM, а не с {{asked}}: «Быстрее» поднимает темп на одну ступень.",
@@ -64,7 +68,15 @@
       "swapPart": "Часть {{part}}: {{from}} → {{to}}",
       "restorePart": "Вернуть в части {{part}}: {{title}}",
       "setMinutes": "Сегодня: {{from}} → {{to}} мин, частей {{parts}}",
+      "setMinutes_one": "Сегодня: {{from}} → {{to}} мин, {{parts}} часть",
+      "setMinutes_few": "Сегодня: {{from}} → {{to}} мин, {{parts}} части",
+      "setMinutes_many": "Сегодня: {{from}} → {{to}} мин, {{parts}} частей",
+      "setMinutes_other": "Сегодня: {{from}} → {{to}} мин, {{parts}} части",
       "setFocus": "Сегодня из: {{to}} вместо {{from}}, частей {{parts}}",
+      "setFocus_one": "Сегодня из: {{to}} вместо {{from}}, {{parts}} часть",
+      "setFocus_few": "Сегодня из: {{to}} вместо {{from}}, {{parts}} части",
+      "setFocus_many": "Сегодня из: {{to}} вместо {{from}}, {{parts}} частей",
+      "setFocus_other": "Сегодня из: {{to}} вместо {{from}}, {{parts}} части",
       "followPath": "Идти по курсу {{path}}",
       "followPathLevel": "Идти по курсу {{path}} с уровня {{level}}",
       "loadJam": "Загрузить {{jam}}",
@@ -269,8 +281,7 @@
       "showProgress": "Покажите в «Прогрессе»"
     },
     "source": {
-      "did": "Сделало приложение",
-      "app": "Приложение"
+      "did": "Сделало приложение"
     },
     "ui": {
       "notNow": "Не сейчас",

@@ -50,6 +50,10 @@
       "openSettings": "Otworzyć Ustawienia · {{section}}?",
       "returnTo": "Wrócić do: {{screen}}?",
       "startToday": "Zacząć dzisiejsze {{minutes}} min: części: {{parts}}, najpierw {{title}}",
+      "startToday_one": "Zacząć dzisiejsze {{minutes}} min: {{parts}} część, najpierw {{title}}",
+      "startToday_few": "Zacząć dzisiejsze {{minutes}} min: {{parts}} części, najpierw {{title}}",
+      "startToday_many": "Zacząć dzisiejsze {{minutes}} min: {{parts}} części, najpierw {{title}}",
+      "startToday_other": "Zacząć dzisiejsze {{minutes}} min: {{parts}} części, najpierw {{title}}",
       "startTodayAt": "Zacząć dzisiejszą sesję od części {{part}}: {{title}}",
       "playExercise": "Zagrać {{title}} ({{path}} · Krok {{step}}), {{bpm}} BPM",
       "playExerciseNotAt": "Zagrać {{title}} ({{path}} · Krok {{step}}). Start od {{bpm}} BPM, a nie {{asked}}: Szybciej podnosi tempo o jeden szczebel.",
@@ -64,7 +68,15 @@
       "swapPart": "Część {{part}}: {{from}} → {{to}}",
       "restorePart": "Przywrócić w części {{part}}: {{title}}",
       "setMinutes": "Dzisiaj: {{from}} → {{to}} min, części: {{parts}}",
+      "setMinutes_one": "Dzisiaj: {{from}} → {{to}} min, {{parts}} część",
+      "setMinutes_few": "Dzisiaj: {{from}} → {{to}} min, {{parts}} części",
+      "setMinutes_many": "Dzisiaj: {{from}} → {{to}} min, {{parts}} części",
+      "setMinutes_other": "Dzisiaj: {{from}} → {{to}} min, {{parts}} części",
       "setFocus": "Dzisiaj z: {{to}} zamiast {{from}}, części: {{parts}}",
+      "setFocus_one": "Dzisiaj z: {{to}} zamiast {{from}}, {{parts}} część",
+      "setFocus_few": "Dzisiaj z: {{to}} zamiast {{from}}, {{parts}} części",
+      "setFocus_many": "Dzisiaj z: {{to}} zamiast {{from}}, {{parts}} części",
+      "setFocus_other": "Dzisiaj z: {{to}} zamiast {{from}}, {{parts}} części",
       "followPath": "Śledzić: {{path}}",
       "followPathLevel": "Śledzić: {{path}}, od poziomu {{level}}",
       "loadJam": "Wczytać: {{jam}}",
@@ -269,8 +281,7 @@
       "showProgress": "Pokaż mi w Postępach"
     },
     "source": {
-      "did": "Zrobiła aplikacja",
-      "app": "Aplikacja"
+      "did": "Zrobiła aplikacja"
     },
     "ui": {
       "notNow": "Nie teraz",

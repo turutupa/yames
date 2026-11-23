@@ -50,6 +50,8 @@
       "openSettings": "Aprire le Impostazioni · {{section}}?",
       "returnTo": "Tornare su {{screen}}?",
       "startToday": "Avviare i {{minutes}} minuti di oggi: {{parts}} parti, prima {{title}}",
+      "startToday_one": "Avviare i {{minutes}} minuti di oggi: {{parts}} parte, prima {{title}}",
+      "startToday_other": "Avviare i {{minutes}} minuti di oggi: {{parts}} parti, prima {{title}}",
       "startTodayAt": "Avviare la sessione di oggi alla parte {{part}}: {{title}}",
       "playExercise": "Suonare {{title}} ({{path}} · Tappa {{step}}) a {{bpm}} BPM",
       "playExerciseNotAt": "Suonare {{title}} ({{path}} · Tappa {{step}}). Parte a {{bpm}} BPM, non a {{asked}}: Più veloce lo porta su un gradino alla volta.",
@@ -64,7 +66,11 @@
       "swapPart": "Parte {{part}}: {{from}} → {{to}}",
       "restorePart": "Rimettere la parte {{part}} su {{title}}",
       "setMinutes": "Oggi: {{from}} → {{to}} minuti, {{parts}} parti",
+      "setMinutes_one": "Oggi: {{from}} → {{to}} minuti, {{parts}} parte",
+      "setMinutes_other": "Oggi: {{from}} → {{to}} minuti, {{parts}} parti",
       "setFocus": "Oggi da {{to}} invece che da {{from}}, {{parts}} parti",
+      "setFocus_one": "Oggi da {{to}} invece che da {{from}}, {{parts}} parte",
+      "setFocus_other": "Oggi da {{to}} invece che da {{from}}, {{parts}} parti",
       "followPath": "Seguire {{path}}",
       "followPathLevel": "Seguire {{path}} da {{level}}",
       "loadJam": "Caricare {{jam}}",
@@ -267,8 +273,7 @@
       "showProgress": "Mostrami in Progressi"
     },
     "source": {
-      "did": "Fatto dall'app",
-      "app": "L'app"
+      "did": "Fatto dall'app"
     },
     "ui": {
       "notNow": "Non ora",

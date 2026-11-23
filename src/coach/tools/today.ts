@@ -169,7 +169,7 @@ const setMinutes = defineConfirmTool<SetMinutes>({
     if (to === from) return refuse("notNow", "coachTools.why.notNow.alreadyMinutes", { minutes: from });
     const plan = host.previewPlan({ minutes: to });
     if (plan === "notWiredYet") return notWiredYet("set_minutes");
-    return { ok: true, line: line("coachTools.propose.setMinutes", { from, to, parts: plan.steps.length }), resolved: { from, to }, plan };
+    return { ok: true, line: line("coachTools.propose.setMinutes", { from, to, parts: plan.steps.length, count: plan.steps.length }), resolved: { from, to }, plan };
   },
   commit({ from, to }, host) {
     if (host.sessionActive()) return sessionOpen();
@@ -235,7 +235,7 @@ const setFocus = defineConfirmTool<SetFocus>({
     if (plan === "notWiredYet") return notWiredYet("set_focus");
     return {
       ok: true,
-      line: line("coachTools.propose.setFocus", { from: focusName(from, paths), to: focusName(to, paths), parts: plan.steps.length }),
+      line: line("coachTools.propose.setFocus", { from: focusName(from, paths), to: focusName(to, paths), parts: plan.steps.length, count: plan.steps.length }),
       resolved: { from, to },
       plan,
     };

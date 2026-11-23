@@ -37,7 +37,7 @@
       "gettingReady": "El modelo aún se está preparando. Vuelve a preguntar en un momento."
     },
     "model": {
-      "plain": "Para eso no tengo una respuesta lista en tus tomas ni en tus rutas.",
+      "plain": "Nada en tus tomas, tus rutas ni la ayuda de la app responde eso.",
       "working": "Buscando algo más…",
       "stop": "Detener",
       "reading": "Así he entendido lo que preguntaste. No pasa nada hasta que pulses.",

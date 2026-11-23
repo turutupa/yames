@@ -265,8 +265,7 @@
       "showProgress": "Chỉ cho tôi trong Tiến bộ"
     },
     "source": {
-      "did": "Do ứng dụng thực hiện",
-      "app": "Ứng dụng"
+      "did": "Do ứng dụng thực hiện"
     },
     "ui": {
       "notNow": "Để sau",

@@ -37,7 +37,7 @@
       "gettingReady": "The model is still getting ready. Ask again in a moment."
     },
     "model": {
-      "plain": "I have no ready answer for that from your Takes or your Paths.",
+      "plain": "Nothing in your Takes, your Paths or the app's help answers that.",
       "working": "Looking for more…",
       "stop": "Stop",
       "reading": "My reading of what you asked. Nothing happens until you press.",

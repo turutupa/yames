@@ -2,7 +2,7 @@ import { act, render, screen } from "@testing-library/react";
 import { useEffect, useRef } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NOOP_STAGE, useNeck, type NeckNote, type NeckStage, type NeckView } from "./api";
-import { CALM_FPS, HIDE_DELAY_MS, LOST_GRACE_MS, StageController, stripHeight } from "./controller";
+import { CALM_FPS, HIDE_DELAY_MS, LOST_GRACE_MS, SETTLE_CHECK_MS, StageController, stripHeight } from "./controller";
 import { TAKE_FPS_LOW, TAKE_FPS_MAX, TakeRate } from "./takeRate";
 import type { EngineModule, EngineOptions, StageEngine } from "./engineTypes";
 import { fallbackRange, pitchOf } from "./FallbackNeck";
@@ -267,6 +267,46 @@ describe("the stage with an engine", () => {
     const calls = fake.engines[0].calls;
     expect(calls).toContain("resize");
     expect(calls.indexOf("resize")).toBeLessThan(calls.indexOf("view:whole:cut"));
+  });
+
+  it("a slot that moves without resizing after a new view is followed once it settles, never during a Take (e2e finding 5)", async () => {
+    const c = controller();
+    render(
+      <NeckStageHost controllerFactory={() => c}>
+        <Screen view={{ kind: "whole" }} notes={D7} />
+      </NeckStageHost>,
+    );
+    await flush();
+    const slot = screen.getByTestId("slot");
+    let top = 100;
+    const rect = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockImplementation(() => ({ x: 0, y: top, left: 0, top, right: 800, bottom: top + 300, width: 800, height: 300, toJSON: () => ({}) }) as DOMRect);
+    try {
+      const e = fake.engines[0];
+      const wait = (ms: number) => act(async () => void (await new Promise((r) => setTimeout(r, ms))));
+      // A new ready screen: framed where the slot is as it arrives...
+      act(() => c.setView({ kind: "zoom", from: 3, to: 8 }, slot));
+      await wait(40);
+      e.calls.length = 0;
+      // ...and the blocks above it settle a moment later: the slot moves, its size does not.
+      top = 160;
+      await wait(SETTLE_CHECK_MS[SETTLE_CHECK_MS.length - 1] + 120);
+      expect(e.calls).toContain("refit");
+      expect(c.frameRect().top).toBe(160);
+
+      // During a Take nothing extra reads the layout.
+      act(() => c.setTakeRunning(true));
+      act(() => c.setView({ kind: "zoom", from: 4, to: 9 }, slot));
+      await wait(40);
+      e.calls.length = 0;
+      top = 220;
+      await wait(SETTLE_CHECK_MS[SETTLE_CHECK_MS.length - 1] + 120);
+      expect(e.calls).not.toContain("refit");
+      act(() => c.setTakeRunning(false));
+    } finally {
+      rect.mockRestore();
+    }
   });
 
   it("does not resize an engine that missed nothing", async () => {

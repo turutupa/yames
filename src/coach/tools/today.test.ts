@@ -99,7 +99,7 @@ describe("set_minutes", () => {
   it("proposes the plan as it would be, changes it only on the press, and the undo puts it back", () => {
     const h = today();
     const proposal = proposalOf(runCoachTool(call("set_minutes", { minutes: 20 }), h, toolCtx()));
-    expect(proposal.line).toEqual({ key: "coachTools.propose.setMinutes", values: { from: 15, to: 20, parts: 4 } });
+    expect(proposal.line).toEqual({ key: "coachTools.propose.setMinutes", values: { from: 15, to: 20, parts: 4, count: 4 } });
     expect(proposal.plan?.minutes).toBe(20);
     expect(proposal.plan?.steps.map((s) => s.title)).toContain("Box one, up and down");
     expect(h.changes()).toEqual([]);
@@ -127,7 +127,7 @@ describe("set_focus", () => {
   it("only a Path the player follows; plans from it on the press; the undo goes back to the mix", () => {
     const h = today({ prog: following });
     const proposal = proposalOf(runCoachTool(call("set_focus", { path: "ligado" }), h, toolCtx()));
-    expect(proposal.line).toEqual({ key: "coachTools.propose.setFocus", values: { from: "mix", to: "Ligado", parts: 3 } });
+    expect(proposal.line).toEqual({ key: "coachTools.propose.setFocus", values: { from: "mix", to: "Ligado", parts: 3, count: 3 } });
     expect(proposal.plan).toBeDefined();
     expect(h.changes()).toEqual([]);
     const out = done(confirmCoachTool(proposal, h, toolCtx()));

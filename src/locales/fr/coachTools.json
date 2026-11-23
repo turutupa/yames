@@ -50,6 +50,8 @@
       "openSettings": "Ouvrir les Réglages · {{section}} ?",
       "returnTo": "Revenir sur {{screen}} ?",
       "startToday": "Lancer les {{minutes}} minutes du jour : {{parts}} parties, d'abord {{title}}",
+      "startToday_one": "Lancer les {{minutes}} minutes du jour : {{parts}} partie, d'abord {{title}}",
+      "startToday_other": "Lancer les {{minutes}} minutes du jour : {{parts}} parties, d'abord {{title}}",
       "startTodayAt": "Lancer la séance du jour à la partie {{part}} : {{title}}",
       "playExercise": "Jouer {{title}} ({{path}} · Étape {{step}}) à {{bpm}} BPM",
       "playExerciseNotAt": "Jouer {{title}} ({{path}} · Étape {{step}}). Il démarre à {{bpm}} BPM, pas à {{asked}} : Plus vite le monte d'un cran à la fois.",
@@ -64,7 +66,11 @@
       "swapPart": "Partie {{part}} : {{from}} → {{to}}",
       "restorePart": "Remettre la partie {{part}} sur {{title}}",
       "setMinutes": "Aujourd'hui : {{from}} → {{to}} minutes, {{parts}} parties",
+      "setMinutes_one": "Aujourd'hui : {{from}} → {{to}} minutes, {{parts}} partie",
+      "setMinutes_other": "Aujourd'hui : {{from}} → {{to}} minutes, {{parts}} parties",
       "setFocus": "Aujourd'hui à partir de {{to}} au lieu de {{from}}, {{parts}} parties",
+      "setFocus_one": "Aujourd'hui à partir de {{to}} au lieu de {{from}}, {{parts}} partie",
+      "setFocus_other": "Aujourd'hui à partir de {{to}} au lieu de {{from}}, {{parts}} parties",
       "followPath": "Suivre {{path}}",
       "followPathLevel": "Suivre {{path}} à partir de {{level}}",
       "loadJam": "Charger {{jam}}",
@@ -267,8 +273,7 @@
       "showProgress": "Me montrer dans Progrès"
     },
     "source": {
-      "did": "Fait par l'app",
-      "app": "L'app"
+      "did": "Fait par l'app"
     },
     "ui": {
       "notNow": "Pas maintenant",

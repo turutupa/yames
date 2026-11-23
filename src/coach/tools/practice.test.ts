@@ -51,7 +51,7 @@ describe("start_today", () => {
   it("proposes today's plan from the start, and starts it only on the press", () => {
     const h = host();
     const proposal = proposalOf(runCoachTool(call("start_today"), h, toolCtx()));
-    expect(proposal.line).toEqual({ key: "coachTools.propose.startToday", values: { minutes: 15, parts: 3, title: "Warm up" } });
+    expect(proposal.line).toEqual({ key: "coachTools.propose.startToday", values: { minutes: 15, parts: 3, count: 3, title: "Warm up" } });
     expect(h.changes()).toEqual([]);
     const out = done(confirmCoachTool(proposal, h, toolCtx()));
     expect(out.receipt).toEqual({ key: "coachTools.receipt.startToday", values: { part: 1, title: "Warm up" } });

@@ -290,7 +290,8 @@ function Refusal({ body }: { body: ToolBody & { kind: "refusal" } }) {
         <p className="ask-receipt-text">{lineText(t, body.line)}</p>
       </div>
       {body.choices.length > 0 && <Choices choices={body.choices} testId="ask-choices" />}
-      <Source words={t("coachTools.source.app")} />
+      {/* The app's own words carry one label everywhere in Ask (e2e finding 16). */}
+      <Source words={t("coachBlocks.source.app")} />
     </div>
   );
 }
@@ -310,7 +311,7 @@ function Yours({ body }: { body: ToolBody & { kind: "yours" } }) {
           {show}
         </button>
       </div>
-      <Source words={t("coachTools.source.app")} />
+      <Source words={t("coachBlocks.source.app")} />
     </div>
   );
 }

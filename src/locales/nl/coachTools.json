@@ -50,6 +50,8 @@
       "openSettings": "Instellingen openen · {{section}}?",
       "returnTo": "Terug naar {{screen}}?",
       "startToday": "De {{minutes}} minuten van vandaag starten: {{parts}} delen, eerst {{title}}",
+      "startToday_one": "De {{minutes}} minuten van vandaag starten: {{parts}} deel, eerst {{title}}",
+      "startToday_other": "De {{minutes}} minuten van vandaag starten: {{parts}} delen, eerst {{title}}",
       "startTodayAt": "De sessie van vandaag starten bij deel {{part}}: {{title}}",
       "playExercise": "{{title}} spelen ({{path}} · Stap {{step}}) op {{bpm}} BPM",
       "playExerciseNotAt": "{{title}} spelen ({{path}} · Stap {{step}}). Het begint op {{bpm}} BPM, niet op {{asked}}: Sneller brengt het een trede per keer omhoog.",
@@ -64,7 +66,11 @@
       "swapPart": "Deel {{part}}: {{from}} → {{to}}",
       "restorePart": "Deel {{part}} terugzetten op {{title}}",
       "setMinutes": "Vandaag: {{from}} → {{to}} minuten, {{parts}} delen",
+      "setMinutes_one": "Vandaag: {{from}} → {{to}} minuten, {{parts}} deel",
+      "setMinutes_other": "Vandaag: {{from}} → {{to}} minuten, {{parts}} delen",
       "setFocus": "Vandaag uit {{to}} in plaats van uit {{from}}, {{parts}} delen",
+      "setFocus_one": "Vandaag uit {{to}} in plaats van uit {{from}}, {{parts}} deel",
+      "setFocus_other": "Vandaag uit {{to}} in plaats van uit {{from}}, {{parts}} delen",
       "followPath": "{{path}} volgen",
       "followPathLevel": "{{path}} volgen vanaf {{level}}",
       "loadJam": "{{jam}} laden",
@@ -265,8 +271,7 @@
       "showProgress": "Laat het me zien in Voortgang"
     },
     "source": {
-      "did": "Gedaan door de app",
-      "app": "De app"
+      "did": "Gedaan door de app"
     },
     "ui": {
       "notNow": "Nu niet",

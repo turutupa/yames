@@ -37,7 +37,7 @@
       "gettingReady": "Model wciąż się przygotowuje. Zapytaj ponownie za chwilę."
     },
     "model": {
-      "plain": "Nie mam na to gotowej odpowiedzi z twoich podejść ani ścieżek.",
+      "plain": "Nic w twoich podejściach, ścieżkach ani pomocy aplikacji na to nie odpowiada.",
       "working": "Szukam więcej…",
       "stop": "Zatrzymaj",
       "reading": "Tak rozumiem twoje pytanie. Nic się nie stanie, dopóki nie naciśniesz.",

@@ -50,6 +50,8 @@
       "openSettings": "Ayarlar · {{section}} açılsın mı?",
       "returnTo": "{{screen}} ekranına dönülsün mü?",
       "startToday": "Bugünün {{minutes}} dakikası başlasın: {{parts}} bölüm, ilki {{title}}",
+      "startToday_one": "Bugünün {{minutes}} dakikası başlasın: {{parts}} bölüm, ilki {{title}}",
+      "startToday_other": "Bugünün {{minutes}} dakikası başlasın: {{parts}} bölüm, ilki {{title}}",
       "startTodayAt": "Bugünün oturumu {{part}}. bölümden başlasın: {{title}}",
       "playExercise": "{{title}} çalınsın ({{path}} · Adım {{step}}), {{bpm}} BPM",
       "playExerciseNotAt": "{{title}} çalınsın ({{path}} · Adım {{step}}). {{asked}} değil, {{bpm}} BPM ile başlar: Daha Hızlı onu bir basamak yükseltir.",
@@ -64,7 +66,11 @@
       "swapPart": "{{part}}. bölüm: {{from}} → {{to}}",
       "restorePart": "{{part}}. bölüm yine {{title}} olsun",
       "setMinutes": "Bugün: {{from}} → {{to}} dakika, {{parts}} bölüm",
+      "setMinutes_one": "Bugün: {{from}} → {{to}} dakika, {{parts}} bölüm",
+      "setMinutes_other": "Bugün: {{from}} → {{to}} dakika, {{parts}} bölüm",
       "setFocus": "Bugün {{from}} yerine {{to}} üzerinden, {{parts}} bölüm",
+      "setFocus_one": "Bugün {{from}} yerine {{to}} üzerinden, {{parts}} bölüm",
+      "setFocus_other": "Bugün {{from}} yerine {{to}} üzerinden, {{parts}} bölüm",
       "followPath": "Takip et: {{path}}",
       "followPathLevel": "Takip et: {{path}}, başlangıç: {{level}}",
       "loadJam": "Yükle: {{jam}}",
@@ -265,8 +271,7 @@
       "showProgress": "İlerleme'de göster"
     },
     "source": {
-      "did": "Uygulama yaptı",
-      "app": "Uygulama"
+      "did": "Uygulama yaptı"
     },
     "ui": {
       "notNow": "Şimdi değil",
