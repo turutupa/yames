@@ -78,7 +78,6 @@ import { ContextLine, StepTag, rise, stepTitle } from "./TodayView";
 import { roleKey } from "./todayPlan";
 import { cleanBeforeOutcome, factsOf, lastRaisedOutcome, outcomeCountsTowardCleanTempo } from "../../session/progress";
 import type { PathTakeRow } from "../../ipc";
-import { totalsFrom } from "./ProgressView";
 import type { MainView } from "../main-window/MainHeader";
 import { LeaveSessionDialog } from "./LeaveSessionDialog";
 import { LiveLevelBars } from "../../components/LiveLevelBars";
@@ -1879,7 +1878,7 @@ function placeName(view: MainView, t: ReturnType<typeof useTranslation>["t"]): s
 
 /**
  * The recap (UX audit SES-10): what the Session did, in numbers that mean
- * something (minutes, Takes, the streak), what changed, what comes next, and
+ * something (minutes, Takes), what changed, what comes next, and
  * three ways on. No empty neck, and no button the width of the window.
  */
 function RecapScreen({ session }: { session: SessionRun }) {
@@ -1893,7 +1892,6 @@ function RecapScreen({ session }: { session: SessionRun }) {
   const notGraded = run.timedSteps.length > 0;
   // Played, not watched: the Watch demo's time is left out (acceptance 5, P2-11).
   const minutes = Math.max(1, Math.round(session.playedMs / 60_000));
-  const streak = totalsFrom(session.progress.takes, session.paths).streak;
   // The best news first: a clean tempo that rose, then a pass, then the time put in.
   // "Rose" against the "before" read now (nf1c L2).
   const raised = lastRaisedOutcome(session.progress, run.outcomes);
@@ -1954,12 +1952,7 @@ function RecapScreen({ session }: { session: SessionRun }) {
             <dt>{t("session.recap.statTakesLabel")}</dt>
             <dd>{takes}</dd>
           </div>
-          {streak > 0 && (
-            <div data-testid="session-recap-streak">
-              <dt>{t("session.recap.statStreakLabel")}</dt>
-              <dd>{t("session.recap.statStreak", { count: streak })}</dd>
-            </div>
-          )}
+          {/* Never a count of days in a row (e2e finding 7, DESIGN): what was played, only. */}
         </dl>
         {/* The coach's one line: what moved, and when it comes back (DESIGN 4.1). */}
         <RecapLine session={session} />

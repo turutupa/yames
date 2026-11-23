@@ -38,7 +38,7 @@ export type TakeFacts = {
   /**
    * Played without grading (owner, 2026-11-18): the input was off and the
    * player chose to play anyway, or Settings has grading off. Practice, so it
-   * counts toward minutes and the streak; never an attempt at the bar.
+   * counts toward minutes and Takes; never an attempt at the bar.
    */
   ungraded?: "inputOff" | "gradingOff" | "chosen" | "eyes";
   /**

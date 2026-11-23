@@ -8,14 +8,14 @@
 import type { PathTakeRow } from "../ipc";
 import type { PathDoc } from "../paths/format";
 import { barLengthTicks } from "../paths/format";
-import { calendarDaysBetween, sessionKeyOf } from "./progress";
+import { sessionKeyOf } from "./progress";
 import { findExercise } from "./packs";
 
 /**
  * The top row. Minutes are the Takes' own length, from their bars and tempo,
  * so a warm-up or a pause is not counted: played, not "spent in the app".
  */
-export function totalsFrom(takes: readonly PathTakeRow[], paths: readonly PathDoc[], now = Date.now()) {
+export function totalsFrom(takes: readonly PathTakeRow[], paths: readonly PathDoc[]) {
   let seconds = 0;
   for (const take of takes) {
     const path = paths.find((p) => p.id === take.pathId);
@@ -23,13 +23,10 @@ export function totalsFrom(takes: readonly PathTakeRow[], paths: readonly PathDo
     if (take.bpm > 0) seconds += (take.bars * (barLengthTicks(meter) / 960) * 60) / take.bpm;
   }
   const sessions = new Set(takes.map(sessionKeyOf)).size;
-  // Days back from today with a Take on them; a streak still counts until a
-  // whole day has gone by without one.
-  const days = new Set(takes.map((t) => calendarDaysBetween(t.startedAt, now)));
-  const start = days.has(0) ? 0 : days.has(1) ? 1 : -1;
-  let streak = 0;
-  if (start >= 0) while (days.has(start + streak)) streak += 1;
-  return { minutes: Math.round(seconds / 60), seconds, sessions, streak };
+  // No count of days in a row (DESIGN; e2e finding 7, owner 2026-11-22): a
+  // number that a missed day resets punishes the day, not the playing. The row
+  // says what was played: minutes, Sessions and Takes.
+  return { minutes: Math.round(seconds / 60), seconds, sessions, takes: takes.length };
 }
 
 /** A day of the week as `Date.getDay()` numbers it: 0 is Sunday, 6 is Saturday. */
@@ -100,7 +97,7 @@ function totalsIn(
   span: { start: number; end: number },
 ): WeekTotals {
   const inside = takes.filter((t) => t.startedAt >= span.start && t.startedAt < span.end);
-  const { minutes, seconds, sessions } = totalsFrom(inside, paths, span.end);
+  const { minutes, seconds, sessions } = totalsFrom(inside, paths);
   return { ...span, sessions, minutes, seconds, takes: inside.length };
 }
 
