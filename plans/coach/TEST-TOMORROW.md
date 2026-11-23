@@ -11,9 +11,11 @@ before the build could go out, because the build was held for one new defect (fi
   (SHA-256 `55AB32F3846AA8D9D18F798F58E79CEC2F22AEAD199B6ABD0EC99DF9C3BFBA06`; 93,924,045 bytes;
   built at 22:53 and never started, in `C:\Users\delgado\Desktop\yames-test\`). It installs over
   the earlier builds; every older file in that folder can be ignored.
-- Android: the relay builds the APK (beta.19) from the same code, `coach` 5cdfc246; its name and
-  SHA-256 are added here when it exists. A phone has no model, so the advice card is not there;
-  everything else in this section is.
+- Android: **`Yames_1.3.0-beta.19_arm64_d35d24071f.apk`**
+  (SHA-256 `b1786d3fa96a792797821a629f83cfcf3c87a051ae1fc5bff11309d09e91754c`; 75,468,700 bytes;
+  the relay's build from the same app code, same test key, in the same folder; it installs over
+  beta.18). A phone has no model, so the advice card is not there; everything else in this
+  section is.
 - If a second build lands before your morning (it would fix 28, 29 and the wording items under
   "Known in this build"), this section says so in its first line and that build is the one to
   test.
