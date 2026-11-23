@@ -915,6 +915,41 @@ describe("the router as its own choice (leg c3d3b; warm-read F5)", () => {
     }
   });
 
+  it("the router resident, then the language becomes one it is not offered in (de): unloaded, still chosen; back in English it loads again (the startup language race)", async () => {
+    const before = i18n.language;
+    try {
+      await i18n.changeLanguage("en");
+      setInvokeResponse("load_coach_model", () => {
+        setInvokeResponse("get_coach_capabilities", caps({ modelResident: true, modelRole: "router", routerCatalogue: "cv1-f62e7d931c557043" }));
+        return true;
+      });
+      setInvokeResponse("unload_coach_model", () => {
+        setInvokeResponse("get_coach_capabilities", caps({ modelResident: false }));
+        return undefined;
+      });
+      setCoachModelDisk(withRouter(routerStatus()), 32_768);
+      restoreCoachModelChoice("router");
+      await openCoachStartupGate();
+      await flush();
+      expect(routerRow()?.state).toBe("ready");
+      expect(calls("unload_coach_model")).toBe(0);
+      // The stored language arrives (or the player switches): German.
+      await i18n.changeLanguage("de");
+      await flush();
+      expect(calls("unload_coach_model")).toBe(1);
+      expect(routerRow()?.chosen).toBe(true);
+      expect(routerRow()?.state).toBe("waiting");
+      expect(getCoachModelSnapshot().residentBytes).toBeNull();
+      expect(calls("load_coach_model")).toBe(1);
+      await i18n.changeLanguage("en");
+      await flush();
+      expect(argsOf("load_coach_model")).toEqual([{ tier: "router" }, { tier: "router" }]);
+      expect(routerRow()?.state).toBe("ready");
+    } finally {
+      await i18n.changeLanguage(before);
+    }
+  });
+
   it("a stock model resident when the router is chosen in another language is unloaded, as with Off", async () => {
     const before = i18n.language;
     try {

@@ -958,6 +958,14 @@ function reconcile(): void {
     // the current model for a stock choice, nor a stock model for the router.
     const roleMatches = (residentRoleCaps.modelRole === "router") === (want === ROUTER_TIER);
     const current = want !== null && residentTier === want && residentStamp === stamp && roleMatches;
+    // The router resident in a language it is not offered in: nothing asks
+    // it there, so it does not hold the memory. It went in under another
+    // language (the player switched, or it loaded before the stored language
+    // was read at startup); it loads again once the language is its own.
+    if (current && want === ROUTER_TIER && choiceKnown && !routerLangHere()) {
+      void unload();
+      return;
+    }
     // Until the saved choice is read, "off" is only the default: nothing is
     // unloaded for it. Until the disk is read, only Off unloads.
     if (!current && choiceKnown) {
