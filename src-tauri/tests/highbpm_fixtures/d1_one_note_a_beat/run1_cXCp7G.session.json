@@ -1,0 +1,839 @@
+{
+  "bpm": 120,
+  "timeSignature": 4,
+  "beatGroups": [
+    4
+  ],
+  "subdivision": 1,
+  "timestamp": 1795417065,
+  "startedAt": "2026-11-23T06:57:45Z",
+  "durationMs": 17726,
+  "instrument": "electric-guitar",
+  "instrumentProfileVersion": 2,
+  "expectedBeats": [
+    {
+      "index": 0,
+      "timestampMs": 1795417067395,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 1,
+      "timestampMs": 1795417067895,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 2,
+      "timestampMs": 1795417068395,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 3,
+      "timestampMs": 1795417068895,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 4,
+      "timestampMs": 1795417069395,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 5,
+      "timestampMs": 1795417069894,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 6,
+      "timestampMs": 1795417070395,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 7,
+      "timestampMs": 1795417070896,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 8,
+      "timestampMs": 1795417071395,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 9,
+      "timestampMs": 1795417071895,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 10,
+      "timestampMs": 1795417072395,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 11,
+      "timestampMs": 1795417072895,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 12,
+      "timestampMs": 1795417073395,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 13,
+      "timestampMs": 1795417073895,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 14,
+      "timestampMs": 1795417074395,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 15,
+      "timestampMs": 1795417074895,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 16,
+      "timestampMs": 1795417075395,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 17,
+      "timestampMs": 1795417075895,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 18,
+      "timestampMs": 1795417076395,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 19,
+      "timestampMs": 1795417076895,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 20,
+      "timestampMs": 1795417077395,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 21,
+      "timestampMs": 1795417077895,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 22,
+      "timestampMs": 1795417078395,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 23,
+      "timestampMs": 1795417078895,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 24,
+      "timestampMs": 1795417079395,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 25,
+      "timestampMs": 1795417079895,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 26,
+      "timestampMs": 1795417080395,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 27,
+      "timestampMs": 1795417080895,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 28,
+      "timestampMs": 1795417081395,
+      "isAccent": true,
+      "expectedBpm": 120
+    },
+    {
+      "index": 29,
+      "timestampMs": 1795417081895,
+      "isAccent": true,
+      "expectedBpm": 120
+    }
+  ],
+  "detectedOnsets": [
+    {
+      "timestampMs": 1795417067949,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417068456,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417068949,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417069452,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417069956,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417070451,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417070954,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417071455,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417071947,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417072210,
+      "amplitude": 0.54534847,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417072949,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417073456,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417073954,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417074456,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417074953,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417075454,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417075954,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417076450,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417076950,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417077451,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417077951,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417078453,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417078955,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417079457,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417079950,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417080451,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417080950,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    },
+    {
+      "timestampMs": 1795417081456,
+      "amplitude": 1.0,
+      "centroid": 0.0,
+      "confidence": 1.0
+    }
+  ],
+  "matches": [
+    {
+      "beatIndex": 0,
+      "onsetIndices": [],
+      "deviationMs": 0,
+      "classification": "miss",
+      "reason": "outside-window"
+    },
+    {
+      "beatIndex": 1,
+      "onsetIndices": [
+        0
+      ],
+      "deviationMs": 54,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 2,
+      "onsetIndices": [
+        1
+      ],
+      "deviationMs": 61,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 3,
+      "onsetIndices": [
+        2
+      ],
+      "deviationMs": 54,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 4,
+      "onsetIndices": [
+        3
+      ],
+      "deviationMs": 57,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 5,
+      "onsetIndices": [
+        4
+      ],
+      "deviationMs": 62,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 6,
+      "onsetIndices": [
+        5
+      ],
+      "deviationMs": 56,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 7,
+      "onsetIndices": [
+        6
+      ],
+      "deviationMs": 58,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 8,
+      "onsetIndices": [
+        7
+      ],
+      "deviationMs": 60,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 9,
+      "onsetIndices": [
+        8
+      ],
+      "deviationMs": 52,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 10,
+      "onsetIndices": [],
+      "deviationMs": 0,
+      "classification": "miss",
+      "reason": "outside-window"
+    },
+    {
+      "beatIndex": 11,
+      "onsetIndices": [
+        10
+      ],
+      "deviationMs": 54,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 12,
+      "onsetIndices": [
+        11
+      ],
+      "deviationMs": 61,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 13,
+      "onsetIndices": [
+        12
+      ],
+      "deviationMs": 59,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 14,
+      "onsetIndices": [
+        13
+      ],
+      "deviationMs": 61,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 15,
+      "onsetIndices": [
+        14
+      ],
+      "deviationMs": 58,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 16,
+      "onsetIndices": [
+        15
+      ],
+      "deviationMs": 59,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 17,
+      "onsetIndices": [
+        16
+      ],
+      "deviationMs": 59,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 18,
+      "onsetIndices": [
+        17
+      ],
+      "deviationMs": 55,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 19,
+      "onsetIndices": [
+        18
+      ],
+      "deviationMs": 55,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 20,
+      "onsetIndices": [
+        19
+      ],
+      "deviationMs": 56,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 21,
+      "onsetIndices": [
+        20
+      ],
+      "deviationMs": 56,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 22,
+      "onsetIndices": [
+        21
+      ],
+      "deviationMs": 58,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 23,
+      "onsetIndices": [
+        22
+      ],
+      "deviationMs": 60,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 24,
+      "onsetIndices": [
+        23
+      ],
+      "deviationMs": 62,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 25,
+      "onsetIndices": [
+        24
+      ],
+      "deviationMs": 55,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 26,
+      "onsetIndices": [
+        25
+      ],
+      "deviationMs": 56,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 27,
+      "onsetIndices": [
+        26
+      ],
+      "deviationMs": 55,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 28,
+      "onsetIndices": [
+        27
+      ],
+      "deviationMs": 61,
+      "classification": "ok",
+      "reason": "inside-window"
+    },
+    {
+      "beatIndex": 29,
+      "onsetIndices": [],
+      "deviationMs": 0,
+      "classification": "miss",
+      "reason": "outside-window"
+    }
+  ],
+  "spuriousOnsets": [
+    0,
+    1,
+    2,
+    9,
+    23
+  ],
+  "activityTransitions": [
+    {
+      "timestampMs": 1795417069452,
+      "transition": "idle→active"
+    }
+  ],
+  "segments": [
+    {
+      "startMs": 1795417069507,
+      "endMs": 1795417081507,
+      "startBpm": 120,
+      "endBpm": 120,
+      "score": 70.00001,
+      "componentScores": {
+        "intervalConsistency": 0.5,
+        "gridAlignment": 1.0,
+        "hitCompleteness": 0.88461536,
+        "onsetEfficiency": 0.89876574,
+        "downbeatAmpAvg": 1.0,
+        "upbeatAmpAvg": 1.0,
+        "ampStdDev": 0.0
+      },
+      "endReason": "user-stopped",
+      "inferredDivisor": 1,
+      "inferredDivisorConfidence": 0.0,
+      "intervalErrors": [],
+      "burstStartIndices": []
+    }
+  ],
+  "audioLevels": [
+    {
+      "timestampMs": 1015,
+      "peak": 0.0,
+      "mean": 0.0,
+      "frames": 44659
+    },
+    {
+      "timestampMs": 2039,
+      "peak": 0.0,
+      "mean": 0.0,
+      "frames": 45158
+    },
+    {
+      "timestampMs": 3063,
+      "peak": 5.8772755,
+      "mean": 0.4000469,
+      "frames": 45159
+    },
+    {
+      "timestampMs": 4087,
+      "peak": 5.300144,
+      "mean": 0.43309662,
+      "frames": 45158
+    },
+    {
+      "timestampMs": 5111,
+      "peak": 5.2684603,
+      "mean": 0.44850963,
+      "frames": 45159
+    },
+    {
+      "timestampMs": 6135,
+      "peak": 5.844236,
+      "mean": 0.43079844,
+      "frames": 45158
+    },
+    {
+      "timestampMs": 7160,
+      "peak": 5.4062033,
+      "mean": 0.36268586,
+      "frames": 45158
+    },
+    {
+      "timestampMs": 8183,
+      "peak": 5.9356165,
+      "mean": 0.41595936,
+      "frames": 45159
+    },
+    {
+      "timestampMs": 9207,
+      "peak": 5.777638,
+      "mean": 0.45258522,
+      "frames": 45158
+    },
+    {
+      "timestampMs": 10231,
+      "peak": 5.786786,
+      "mean": 0.41326985,
+      "frames": 45159
+    },
+    {
+      "timestampMs": 11255,
+      "peak": 5.809881,
+      "mean": 0.43344778,
+      "frames": 45158
+    },
+    {
+      "timestampMs": 12279,
+      "peak": 5.4579263,
+      "mean": 0.39222553,
+      "frames": 45158
+    },
+    {
+      "timestampMs": 13303,
+      "peak": 6.237668,
+      "mean": 0.4875267,
+      "frames": 45159
+    },
+    {
+      "timestampMs": 14327,
+      "peak": 6.0886674,
+      "mean": 0.4547445,
+      "frames": 45158
+    },
+    {
+      "timestampMs": 15351,
+      "peak": 5.5455246,
+      "mean": 0.4460494,
+      "frames": 45159
+    },
+    {
+      "timestampMs": 16375,
+      "peak": 6.408152,
+      "mean": 0.33104813,
+      "frames": 45158
+    },
+    {
+      "timestampMs": 17399,
+      "peak": 0.0,
+      "mean": 0.0,
+      "frames": 45158
+    }
+  ],
+  "inputRingDrops": 1,
+  "report": {
+    "totalBeats": 30,
+    "hitsCount": 27,
+    "missCount": 3,
+    "skippedBeats": 0,
+    "perfectCount": 0,
+    "goodCount": 0,
+    "okCount": 27,
+    "meanDeviationMs": 57.55555555555556,
+    "stdDeviationMs": 2.846500325410854,
+    "meanAbsDeviationMs": 57.55555555555556,
+    "meanIntervalErrorMs": 3.608695652173913,
+    "grade": "B",
+    "score": 70,
+    "deviations": [
+      54.0,
+      61.0,
+      54.0,
+      57.0,
+      62.0,
+      56.0,
+      58.0,
+      60.0,
+      52.0,
+      54.0,
+      61.0,
+      59.0,
+      61.0,
+      58.0,
+      59.0,
+      59.0,
+      55.0,
+      55.0,
+      56.0,
+      56.0,
+      58.0,
+      60.0,
+      62.0,
+      55.0,
+      56.0,
+      55.0,
+      61.0
+    ],
+    "dynamicsStd": 0.0,
+    "meanAmplitude": 1.0,
+    "tempoStabilityMs": 2.4071697910953547,
+    "longestStreak": 18,
+    "comment": "Good work! A few rough edges, but strong overall.",
+    "insights": [
+      "You tend to drag — averaging 58ms behind the beat.",
+      "Extremely consistent — your timing barely varies.",
+      "Impressive streak of 18 beats in a row without a miss!"
+    ],
+    "gridCorrelation": 1.0,
+    "onsetEfficiency": 0.89876574,
+    "playMode": "structured",
+    "hitCompleteness": 0.88461536,
+    "intervalConsistency": 0.5,
+    "gridAlignment": 1.0,
+    "coachMode": "default",
+    "downbeatAmpAvg": 1.0,
+    "upbeatAmpAvg": 1.0,
+    "ampStdDev": 0.0,
+    "accentHitsCount": 27,
+    "accentBeatsCount": 30,
+    "subdivision": 1
+  }
+}
