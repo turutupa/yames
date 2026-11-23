@@ -442,4 +442,16 @@ describe("the gate", () => {
     expect(relevanceMay(stock, "standard", false)).toBe(false);
     expect(relevanceMay(null, "standard", true)).toBe(false);
   });
+  it("leg cpuchk: a GPU build whose model's layers went to the CPU, all or some: no, before the record and whatever it measured", () => {
+    expect(relevanceMay({ ...stock, modelDevice: "cpu" }, "standard", true)).toBe(false);
+    expect(relevanceMay({ ...stock, modelDevice: "mixed" }, "full", true)).toBe(false);
+    expect(relevanceMay({ ...stock, backend: "metal", modelDevice: "cpu" }, "standard", true)).toBe(false);
+    // A fast answer seen this run and a fast tip median do not lift it.
+    noteRelevanceOutcome("answered", 60, RELEVANCE_DEADLINE_MS);
+    expect(relevanceMay({ ...stock, modelDevice: "cpu", tipsUseModel: true, rephraseP50Ms: 400 }, "standard", true)).toBe(false);
+    // Every layer on the GPU, or an older Rust side that does not say: as before.
+    expect(relevanceMay({ ...stock, modelDevice: "gpu" }, "standard", true)).toBe(true);
+    expect(relevanceMay({ ...stock, modelDevice: null }, "standard", true)).toBe(true);
+    expect(relevanceMay(stock, "standard", true)).toBe(true);
+  });
 });
