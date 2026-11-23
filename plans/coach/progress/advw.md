@@ -91,5 +91,14 @@ Scratch and logs: `/tmp/coach-advw/`.
   i18n tests); build `coach-advw-build2` 0; layout `coach-advw-layout3` (ask-wait, ask, ask-help,
   ask-tools, smooth) 72 passed; the tallest line de, 57 px on the desktop panel, 65 px in the drawer.
 
+## The second read (advw-review2.md: MERGE) and its LOWs (d6873a9b)
+- 1: ceiling timers kept by id and cleared by the reset. 2: the check's re-read "no" after the wait
+  ends as the same "no" before it (`advicePlan`); a Take still ends it as a Stop. 3: a load or unload
+  already holding when the wait starts counts as a model change (`workerHeldByModelChange`). 5: the
+  wedged-hold test (sent at the 30 s ceiling, its timeout counted, a second turns the check off).
+  4 (a wedged load's `inFlight`) left as before this leg.
+- Gates: tsc `coach-advw-tsc4` 0; vitest `coach-advw-vt4` 11 files, 255 tests passed; build
+  `coach-advw-build3` 0. Layout not re-run (no stylesheet, markup or locale change since layout3).
+
 ## Open
 - The owner's PC's own numbers (Vulkan on the RTX) are not measured here (RTX is off limits).
