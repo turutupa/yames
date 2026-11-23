@@ -221,7 +221,7 @@ describe("adv12: the development sets through adviceFor (switch on), the route a
     }
     // After the read's fixes and the destination gate (adv12, second round). adv13: the twelve development
     // sets only (a fresh set is pinned under the gate that ships, in `advice.caveat.test.ts`).
-    for (const set of ["en-13", "en-14", "en-15", "en-16"]) delete per[set];
+    for (const set of ["en-13", "en-14", "en-15", "en-16", "en-17", "en-18"]) delete per[set];
     expect(per).toEqual({
       en: [25, 52],
       "en-2": [39, 104],

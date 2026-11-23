@@ -50,6 +50,11 @@ const FRESH: Record<string, [number, number, number, number]> = {
   "en-14": [34, 34, 12, 4],
   "en-15": [34, 31, 15, 7],
   "en-16": [33, 31, 15, 6],
+  // adv18: en-17 and en-18, measured once on round 3's frozen trees (r3 coach-adv17 beb432ac, r2b a58d4cb7,
+  // delivered 02e10cb6), no refit; the same at the lookup on r3 and r2b. With the check: progress/adv18.md (r3 and
+  // r2b FAIL rows c and n on en-17 under Standard 4B).
+  "en-17": [35, 25, 16, 6],
+  "en-18": [31, 31, 12, 8],
 };
 const kind = (a: AdviceAnswer | null): Kind => (!a ? "nothing" : a.id === TRIAGE_ID ? "triage" : a.caveat ? "caveat" : "bare");
 function under(route: "triage" | "off", gate: "caveat" | "replace", q: string): AdviceAnswer | null {
@@ -310,11 +315,12 @@ describe("adv13: who gets what", () => {
   // no symptom or fault question is bare. 709: "how do i start in time with the click, my first note is always off"
   // is the triage card now ("off" alone is no timing word).
   // adv16: the fresh sets en-13 to en-16 stay out of this count (en-15 and en-16 at the lookup: 11 of 75).
+  // adv18: en-17 and en-18 stay out of it too.
   it("the caveat's share of technique cards on the development sets, pinned (147 of 706)", async () => {
     await on();
     let cards = 0;
     let caveats = 0;
-    for (const x of items.filter((i) => i.expect.length > 0 && !/^en-1[3-6]$/.test(i.set))) {
+    for (const x of items.filter((i) => i.expect.length > 0 && !/^en-1[3-8]$/.test(i.set))) {
       const a = adviceFor(x.q, "en");
       if (!a || a.id === TRIAGE_ID) continue;
       cards += 1;
