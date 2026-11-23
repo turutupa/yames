@@ -359,7 +359,7 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now yames-gpu-x.service
 # 3. The render node for WebKit's GL (what a desktop seat's ACL would give);
 #    takes effect for new logins and after the user's manager restarts.
-sudo usermod -aG render dgx-delgado
+sudo usermod -aG render "$USER"   # the account the agents' jobs run as
 ```
 
 Untried as of 2026-11-23 (it needs root). Check it with

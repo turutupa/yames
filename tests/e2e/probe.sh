@@ -106,12 +106,14 @@ for (const part of ["xvfb", "gpu"]) {
     const f = info.neck?.frames ?? {};
     // A GPU run needs both: frames at a display's pace (a server that fell
     // back to software paces the page as Xvfb does, 43 ms apart) and the
-    // app able to open the DRM render node (without it WebKit draws in
-    // software whatever the server's pace).
+    // app able to open the DRM render node (without it WebKit composites in
+    // software whatever the server's pace). `renderNode` is also true when
+    // there is no node at all, so the node must exist too.
     const page = f.pageFrameMedianMs;
+    const node = info.renderNode === true && fs.existsSync("/dev/dri/renderD128");
     const where = part !== "gpu" ? part
-      : typeof page === "number" && page <= 25 && info.renderNode === true ? "GPU"
-      : `NOT a GPU run: page frames ${page ?? "?"} ms apart, render node ${info.renderNode === true ? "open" : "not open"}`;
+      : typeof page === "number" && page <= 25 && node ? "GPU"
+      : `NOT a GPU run: page frames ${page ?? "?"} ms apart, render node ${node ? "open" : "not open"}`;
     rows.push([`app, neck ${info.neck?.kind} (${where}), Take fps ${info.takeFpsAsked ?? "auto"}: frames ${f.neckGapMedianMs ?? "?"} ms apart (page ${f.pageFrameMedianMs ?? "?"})`, p.jitter_p99_ms, p.missed_beats, `${p.callback_allocs}/${p.callback_frees}`, p.dropped_notifications,
       JSON.stringify(info.neck?.cpuCoresWhilePlaying ?? {}), info.loadAtStart]);
   }
