@@ -478,11 +478,13 @@ describe("how far the pass mark is", () => {
     expect(keys(card(passMarkDistance(only)))).toContain("distance.unnamed");
   });
 
-  it("extra notes over the ceiling: how many more than it allows", () => {
+  it("extra notes over the ceiling: the Take's count, as its result printed it, and the mark per four bars (e2e finding 2)", () => {
     const f = fixture({ failOn: "timingEvenness", slipped: [0, 4] });
+    // The scorer's rate is 4 per four bars; the Take had 10, and its result says 10.
     const checks = f.outcome.grade.checks.map((c) => (c.metric === "extraNotes" ? { ...c, value: 4, met: false } : c));
-    const ctx = { ...f.ctx, lastTake: { ...f.outcome, grade: { ...f.outcome.grade, checks } } };
-    expect(card(passMarkDistance(ctx)).lines.map(said)).toContain("ask.card.distance.short.extras(take=2,value=4,bar=2,over=4,gap=2)");
+    const measures = { ...f.outcome.measures, extras: 10 };
+    const ctx = { ...f.ctx, lastTake: { ...f.outcome, measures, grade: { ...f.outcome.grade, checks } } };
+    expect(card(passMarkDistance(ctx)).lines.map(said)).toContain("ask.card.distance.short.extras(take=2,value=10,bar=2,over=4)");
   });
 
   it("a check not measured is counted, never given a number", () => {

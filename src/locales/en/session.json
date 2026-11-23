@@ -27,6 +27,8 @@
       "even": "even",
       "heard": "of the notes heard",
       "extras": "extra notes",
+      "extrasCount": "extra note",
+      "extrasCount_other": "extra notes",
       "accents": "louder on the accents",
       "notes": "right notes"
     },
@@ -349,7 +351,7 @@
       "fairThanksYes": "Thanks: kept as fair. Tap No to change it.",
       "fairThanksNo": "Thanks: kept as not fair. Tap Yes to change it.",
       "barChip": "Needs {{bar}}%",
-      "barChipCount": "Needs {{bar}} or fewer",
+      "barChipCount": "Needs {{bar}} or fewer in four bars",
       "barMissed": "Pass mark not met",
       "decidedPass": "Passed",
       "lastTime": "last time",
@@ -376,7 +378,8 @@
     },
     "coach": {
       "passed": "Every note landed, even across {{bars}} bars in a row at {{bpm}} BPM.",
-      "passedExtras": "Even across {{bars}} bars in a row, with {{extras}} extra notes along the way.",
+      "passedExtras": "Even across {{bars}} bars in a row, with {{count}} extra note along the way.",
+      "passedExtras_other": "Even across {{bars}} bars in a row, with {{count}} extra notes along the way.",
       "heardNothing": "I didn't hear anything.",
       "heardLittle": "I heard {{heard}} of {{expected}} notes.",
       "tooShort": "That was {{bars}} bars, too short to judge. It takes the whole Take.",

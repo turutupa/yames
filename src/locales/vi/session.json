@@ -27,6 +27,8 @@
       "even": "độ đều",
       "heard": "số nốt nghe được",
       "extras": "nốt thừa",
+      "extrasCount": "nốt thừa",
+      "extrasCount_other": "nốt thừa",
       "accents": "to hơn các nốt khác, tính trung bình, ở các nốt nhấn",
       "notes": "đúng nốt"
     },
@@ -347,7 +349,7 @@
       "fairThanksYes": "Cảm ơn: đã lưu là công bằng. Chạm Không để đổi.",
       "fairThanksNo": "Cảm ơn: đã lưu là không công bằng. Chạm Có để đổi.",
       "barChip": "Mức {{bar}}%",
-      "barChipCount": "Mức: tối đa {{bar}}",
+      "barChipCount": "Mức: tối đa {{bar}} trong bốn ô nhịp",
       "barMissed": "Chưa đạt mức",
       "decidedPass": "Đạt",
       "lastTime": "lần trước",
@@ -374,7 +376,8 @@
     },
     "coach": {
       "passed": "Nốt nào cũng vào, đều suốt {{bars}} ô nhịp liền ở {{bpm}} BPM.",
-      "passedExtras": "Đều suốt {{bars}} ô nhịp liền, có {{extras}} nốt thừa trên đường.",
+      "passedExtras": "Đều suốt {{bars}} ô nhịp liền, có {{count}} nốt thừa trên đường.",
+      "passedExtras_other": "Đều suốt {{bars}} ô nhịp liền, có {{count}} nốt thừa trên đường.",
       "heardNothing": "Tôi không nghe thấy gì.",
       "heardLittle": "Tôi nghe được {{heard}} trên {{expected}} nốt.",
       "tooShort": "Mới {{bars}} ô nhịp, quá ngắn để đánh giá. Cần cả lượt.",

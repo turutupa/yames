@@ -241,7 +241,7 @@
           "even_other": "Düzgünlük: {{take}}. denemede %{{value}}, %{{bar}} olan çıtanın {{count}} puan altında.",
           "heard": "Duyulan nota: {{take}}. denemede %{{value}}, %{{bar}} olan çıtanın {{count}} puan altında.",
           "heard_other": "Duyulan nota: {{take}}. denemede %{{value}}, %{{bar}} olan çıtanın {{count}} puan altında.",
-          "extras": "Fazla nota: {{take}}. denemede {{value}}, çıtanın izin verdiğinden {{gap}} fazla ({{over}} ölçüde {{bar}} veya daha az).",
+          "extras": "Fazla nota: {{take}}. denemede {{value}}, çıtanın izin verdiğinden fazla ({{over}} ölçüde {{bar}} veya daha az).",
           "accents": "Aksanlar diğer notalardan ortalama olarak daha yüksek: {{take}}. denemede %{{value}}, %{{bar}} olan çıtanın {{count}} puan altında.",
           "accents_other": "Aksanlar diğer notalardan ortalama olarak daha yüksek: {{take}}. denemede %{{value}}, %{{bar}} olan çıtanın {{count}} puan altında.",
           "notes": "Doğru nota: {{take}}. denemede %{{value}}, %{{bar}} olan çıtanın {{count}} puan altında.",

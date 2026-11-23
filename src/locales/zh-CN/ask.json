@@ -241,7 +241,7 @@
           "even_other": "均匀度：第{{take}}遍 {{value}}%，比 {{bar}}% 的及格线低 {{count}} 个百分点。",
           "heard": "听到的音：第{{take}}遍 {{value}}%，比 {{bar}}% 的及格线低 {{count}} 个百分点。",
           "heard_other": "听到的音：第{{take}}遍 {{value}}%，比 {{bar}}% 的及格线低 {{count}} 个百分点。",
-          "extras": "多余的音：第{{take}}遍 {{value}} 个，比及格线允许的多 {{gap}} 个（{{over}} 个小节里 {{bar}} 个或更少）。",
+          "extras": "多余的音：第{{take}}遍 {{value}} 个，比及格线允许的多（{{over}} 个小节里 {{bar}} 个或更少）。",
           "accents": "重音平均比其他音更响的幅度：第{{take}}遍 {{value}}%，比 {{bar}}% 的及格线低 {{count}} 个百分点。",
           "accents_other": "重音平均比其他音更响的幅度：第{{take}}遍 {{value}}%，比 {{bar}}% 的及格线低 {{count}} 个百分点。",
           "notes": "正确的音：第{{take}}遍 {{value}}%，比 {{bar}}% 的及格线低 {{count}} 个百分点。",

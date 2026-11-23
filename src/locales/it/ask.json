@@ -254,7 +254,7 @@
           "heard": "Note sentite: {{value}}% nel take {{take}}, a {{count}} punto dall'asticella del {{bar}}%.",
           "heard_many": "Note sentite: {{value}}% nel take {{take}}, a {{count}} punti dall'asticella del {{bar}}%.",
           "heard_other": "Note sentite: {{value}}% nel take {{take}}, a {{count}} punti dall'asticella del {{bar}}%.",
-          "extras": "Note in più: {{value}} nel take {{take}}, {{gap}} in più di quante ne ammetta l'asticella ({{bar}} o meno in {{over}} battute).",
+          "extras": "Note in più: {{value}} nel take {{take}}, più di quante ne ammetta l'asticella ({{bar}} o meno in {{over}} battute).",
           "accents": "Accenti più forti delle altre note, in media: {{value}}% nel take {{take}}, a {{count}} punto dall'asticella del {{bar}}%.",
           "accents_many": "Accenti più forti delle altre note, in media: {{value}}% nel take {{take}}, a {{count}} punti dall'asticella del {{bar}}%.",
           "accents_other": "Accenti più forti delle altre note, in media: {{value}}% nel take {{take}}, a {{count}} punti dall'asticella del {{bar}}%.",

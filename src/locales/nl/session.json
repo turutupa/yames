@@ -27,6 +27,8 @@
       "even": "gelijkmatig",
       "heard": "van de noten gehoord",
       "extras": "extra noten",
+      "extrasCount": "extra noot",
+      "extrasCount_other": "extra noten",
       "accents": "luider bij de accenten",
       "notes": "juiste noten"
     },
@@ -349,7 +351,7 @@
       "fairThanksYes": "Bedankt: bewaard als eerlijk. Tik op Nee om het te wijzigen.",
       "fairThanksNo": "Bedankt: bewaard als niet eerlijk. Tik op Ja om het te wijzigen.",
       "barChip": "Lat {{bar}}%",
-      "barChipCount": "Lat: hoogstens {{bar}}",
+      "barChipCount": "Lat: hoogstens {{bar}} in vier maten",
       "barMissed": "Lat niet gehaald",
       "decidedPass": "Gehaald",
       "lastTime": "vorige keer",
@@ -376,7 +378,8 @@
     },
     "coach": {
       "passed": "Elke noot zat erin, gelijkmatig over {{bars}} maten achter elkaar op {{bpm}} BPM.",
-      "passedExtras": "Gelijkmatig over {{bars}} maten achter elkaar, met onderweg {{extras}} extra noten.",
+      "passedExtras": "Gelijkmatig over {{bars}} maten achter elkaar, met onderweg {{count}} extra noot.",
+      "passedExtras_other": "Gelijkmatig over {{bars}} maten achter elkaar, met onderweg {{count}} extra noten.",
       "heardNothing": "Ik heb niets gehoord.",
       "heardLittle": "Ik hoorde {{heard}} van de {{expected}} noten.",
       "tooShort": "Dat waren {{bars}} maten, te kort om te beoordelen. Er is een hele take voor nodig.",
