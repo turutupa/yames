@@ -17,7 +17,8 @@ import type { ScorerPassResult } from "../ipc";
 import type { Exercise } from "../paths/format";
 import { factLine } from "../coach/takeNote";
 import { lastTakeLead } from "../containers/session/SessionCoach";
-import { decidedKick, gradedBeforeInSession, recapNumber } from "../containers/session/SessionView";
+import { decidedKick, gradedBeforeInSession, recapBarsLine, recapNumber } from "../containers/session/SessionView";
+import enSession from "../locales/en/session.json";
 import { checkBars, decidingCheck, displayValue, judgedBars, numberWindow, shownValue, shownWindow, takeLine, wholeTakeValue } from "./coachWords";
 import { gradeTake } from "./grade";
 import { evennessOf } from "./progress";
@@ -331,6 +332,34 @@ describe("second review, item 2: the window's number names its bars away from th
     expect(recapNumber([CLEAN]).percent).toBe(false);
     expect(recapNumber([CLEAN]).value).toBe(0);
     expect(recapNumber([CLEAN]).bars).toEqual({ from: 1, to: 4 });
+  });
+
+  it("the recap's bars line names the number it is about, and nothing of the earlier one (e2e 2026-11-22, item 2)", () => {
+    // "100 → 81% even / Measured on bars 1 to 4" read as true of both numbers.
+    const r = recapNumber([PLACEMENT]);
+    expect(r.bars).not.toBeNull();
+    const line = recapBarsLine(t, r.value!, r.percent, r.bars!);
+    expect(line).toBe('session.recap.judgedBars{"value":"100%","from":3,"to":6}');
+    const en = (enSession as unknown as { session: { recap: Record<string, string> } }).session.recap.judgedBars;
+    expect(en.replace("{{value}}", "81%").replace("{{from}}", "1").replace("{{to}}", "4")).toBe(
+      "81%: measured on bars 1 to 4",
+    );
+  });
+
+  it("an extra-notes count measured on a stretch (finding 28) gets the one line, the count with no percent sign", () => {
+    const r = recapNumber([CLEAN]);
+    expect(recapBarsLine(t, r.value!, r.percent, r.bars!)).toBe('session.recap.judgedBars{"value":"0","from":1,"to":4}');
+  });
+
+  it("the line names no Take: the number is the last graded one's, not the step's last when that was not caught (review of e2fg, MEDIUM 2)", () => {
+    const notCaught = { ...PLACEMENT, grade: { ...PLACEMENT.grade, verdict: "notCaught" as const } };
+    const r = recapNumber([PLACEMENT, notCaught]);
+    // The number is still the placement's, from bars 3 to 6, though the last Take was not caught.
+    expect(r.value).toBe(100);
+    expect(r.bars).toEqual({ from: 3, to: 6 });
+    // So no locale's line may call it "the last Take": English says only what was measured.
+    const en = (enSession as unknown as { session: { recap: Record<string, string> } }).session.recap.judgedBars;
+    expect(en).not.toMatch(/take/i);
   });
 
   it("the lead of a miss on notes heard names the bars, never the whole Take's count that meets the mark (item 3)", () => {

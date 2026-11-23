@@ -18,6 +18,12 @@ export type HearBar = {
   played: number;
   /** The tune's own bar it is a round of, from 1: what the demo plays. */
   pattern: number;
+  /**
+   * Which round of the tune the played bar is, from 1, as the strip's cell
+   * and the note's sentence count rounds: for the label only ("bar 1 of the
+   * tune, round 3"), never for what is played.
+   */
+  round: number;
 };
 
 /**
@@ -34,9 +40,9 @@ export function hearBarOf(note: TakeNote | null): HearBar | null {
   if (!Number.isInteger(pattern) || pattern < 1) return null;
   const cells = note.strip?.cells ?? [];
   const slipped = cells.find((cell) => cell.spot && cell.patternBar === pattern);
-  if (slipped) return { played: slipped.n, pattern };
+  if (slipped) return { played: slipped.n, pattern, round: slipped.round };
   const any = cells.find((cell) => cell.patternBar === pattern);
-  return { played: any ? any.n : pattern, pattern };
+  return any ? { played: any.n, pattern, round: any.round } : { played: pattern, pattern, round: 1 };
 }
 
 export type HearBackFacts = {
@@ -75,12 +81,18 @@ export type HearStage = "off" | "yours" | "demo" | "stopped";
  * praises or judges. Each names the bar it plays (c5b2 review L1): the
  * player's half a played bar, the demo half the tune's own bar. When the two
  * are one number (the first round) the short words stand; when they differ,
- * the words say which is which, so "Bar 3 of the tune" on the note and
- * "your bar 7" on the chip under it do not read as two places.
+ * the chip counts as the note's sentence does, in bars of the tune and rounds
+ * ("Hear bar 1 of the tune, round 3: yours, then the demo"), never a bar of
+ * the Take beside a bar of the tune in one label (e2e run 2026-11-22, item 3:
+ * "Hear your bar 9, then the demo of bar 1").
  */
 export function hearBackLabel(stage: HearStage, bar: HearBar): Line {
   const same = bar.played === bar.pattern;
-  if (stage === "yours") return { key: "session.note.chip.hearYours", values: { bar: bar.played } };
+  if (stage === "yours") {
+    return same
+      ? { key: "session.note.chip.hearYours", values: { bar: bar.played } }
+      : { key: "session.note.chip.hearYoursTune", values: { tune: bar.pattern, round: bar.round } };
+  }
   if (stage === "demo") {
     return same
       ? { key: "session.note.chip.hearDemo", values: { bar: bar.pattern } }
@@ -88,5 +100,5 @@ export function hearBackLabel(stage: HearStage, bar: HearBar): Line {
   }
   return same
     ? { key: "session.note.chip.hearBack", values: { bar: bar.played } }
-    : { key: "session.note.chip.hearBackTune", values: { played: bar.played, tune: bar.pattern } };
+    : { key: "session.note.chip.hearBackTune", values: { tune: bar.pattern, round: bar.round } };
 }

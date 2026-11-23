@@ -457,6 +457,7 @@
       "none": "Heute wurde nichts bewertet.",
       "moved": "Was sich getan hat",
       "beforeSession": "Vor dieser Session",
+      "judgedBars": "{{value}}: gemessen in Takt {{from}} bis {{to}}",
       "takesAt": "{{count}} Take, zuletzt bei {{bpm}} BPM",
       "takesAt_other": "{{count}} Takes, zuletzt bei {{bpm}} BPM",
       "noTakes": "Keine Takes in dieser Session.",
@@ -904,7 +905,8 @@
         "hearBack": "Takt {{bar}} hören: deiner, dann die Demo",
         "hearYours": "Deiner: Takt {{bar}} · Stopp",
         "hearDemo": "Demo: Takt {{bar}} · Stopp",
-        "hearBackTune": "Deinen Takt {{played}} hören, dann die Demo von Takt {{tune}}",
+        "hearBackTune": "Takt {{tune}} der Melodie hören, Durchgang {{round}}: deiner, dann die Demo",
+        "hearYoursTune": "Deiner: Takt {{tune}} der Melodie, Durchgang {{round}} · Stopp",
         "hearDemoTune": "Demo: Takt {{tune}} der Melodie · Stopp",
         "try": "Was soll ich versuchen?"
       },
