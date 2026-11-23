@@ -332,7 +332,7 @@ describe("second review, item 2: the window's number names its bars away from th
     expect(recapNumber([CLEAN]).bars).toBeNull();
   });
 
-  it("the recap's bars line names the number it is about, the last Take's, and nothing of the earlier one (e2e 2026-11-22, item 2)", () => {
+  it("the recap's bars line names the number it is about, and nothing of the earlier one (e2e 2026-11-22, item 2)", () => {
     // "100 → 81% even / Measured on bars 1 to 4" read as true of both numbers.
     const r = recapNumber([PLACEMENT]);
     expect(r.bars).not.toBeNull();
@@ -340,8 +340,19 @@ describe("second review, item 2: the window's number names its bars away from th
     expect(line).toBe('session.recap.judgedBars{"value":"100%","from":3,"to":6}');
     const en = (enSession as unknown as { session: { recap: Record<string, string> } }).session.recap.judgedBars;
     expect(en.replace("{{value}}", "81%").replace("{{from}}", "1").replace("{{to}}", "4")).toBe(
-      "81%: the last Take, measured on bars 1 to 4",
+      "81%: measured on bars 1 to 4",
     );
+  });
+
+  it("the line names no Take: the number is the last graded one's, not the step's last when that was not caught (review of e2fg, MEDIUM 2)", () => {
+    const notCaught = { ...PLACEMENT, grade: { ...PLACEMENT.grade, verdict: "notCaught" as const } };
+    const r = recapNumber([PLACEMENT, notCaught]);
+    // The number is still the placement's, from bars 3 to 6, though the last Take was not caught.
+    expect(r.value).toBe(100);
+    expect(r.bars).toEqual({ from: 3, to: 6 });
+    // So no locale's line may call it "the last Take": English says only what was measured.
+    const en = (enSession as unknown as { session: { recap: Record<string, string> } }).session.recap.judgedBars;
+    expect(en).not.toMatch(/take/i);
   });
 
   it("the lead of a miss on notes heard names the bars, never the whole Take's count that meets the mark (item 3)", () => {
