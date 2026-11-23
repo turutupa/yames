@@ -402,8 +402,5 @@ test("the 3D neck is ready before the first Start: a Session does not open on th
   expect(await page.evaluate(() => window.__NECK__!.current!.mode)).toBe("3d");
 });
 
-test("a tool never loads the 3D engine", async ({ page }) => {
-  await openShot(page, "metronome", WIDE);
-  await page.waitForTimeout(2500);
-  expect(await page.evaluate(() => window.__NECK__?.current?.mode ?? "idle")).toBe("idle");
-});
+// The other half of that promise, "a tool never loads the 3D engine", is in neck.spec.ts: it needs
+// none of this file's launch arguments, and on the Windows PC they cost it its page load (leg smooth405).
