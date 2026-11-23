@@ -226,16 +226,14 @@ test.describe("where the verdict appears", () => {
         });
       const early = await measure();
       if (early && Math.max(early.dTop, early.dLeft, early.dBottom) > 2) {
-        // What the check used to read, at the same moment, and would have failed on.
-        // eslint-disable-next-line no-console
-        console.log(`[songs1-review-old-fail] ${size.name}: dTop ${early.dTop.toFixed(2)}`);
-      }
-      if (early && early.running) {
+        // What the check used to read, at the same moment, and would have
+        // failed on. In 180 runs every read at once was inside the entrance
+        // (at 67 to 133 ms); the three at 67 ms read 2.05 px.
         // eslint-disable-next-line no-console
         console.log(
           `[songs1-review] ${size.name}: read at once: dTop ${early.dTop.toFixed(2)} dBottom ${early.dBottom.toFixed(
             2,
-          )} transform ${early.transform}; running: ${early.running}`,
+          )} transform ${early.transform}; running: ${early.running || "nothing"}`,
         );
       }
       await page.evaluate(async () => {

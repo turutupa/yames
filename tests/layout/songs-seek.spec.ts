@@ -67,6 +67,7 @@ async function setZoom(page: import("@playwright/test").Page, want: number) {
     await page.locator(`.songs-zoom-btn`).nth(at > want ? 0 : 1).click();
     await expect(page.locator(".songs-tab-host[data-ready]")).toHaveCount(1, { timeout: 20_000 });
     await page.waitForTimeout(150);
+    await engravedAtItsWidth(page);
   }
   expect(await zoomOf(page), `the zoom never reached ${String(want)}`).toBeCloseTo(want, 2);
 }
@@ -80,6 +81,49 @@ async function barBox(page: import("@playwright/test").Page, printed: number) {
     const b = bounds.visualBounds;
     return { x: b.x, y: b.y, w: b.w, h: b.h };
   }, printed);
+}
+
+/**
+ * The scene, opened, and engraved at the width it is shown at (songs1,
+ * 2026-11-22).
+ *
+ * `openShot` builds the scene at 1440 px and then widens the window to 2000.
+ * alphaTab hears of that through its own `ResizeObserver`, waits out a 10 ms
+ * throttle (`resizeThrottle`) and lays the whole score out again — and under
+ * load that lands AFTER `openShot` has returned. Caught in
+ * `coach-songs1-seek-diag`: a resize 1126 -> 1686 and its render at 1479 ms,
+ * after the test had read bar 60's box off the 1126-wide page (y=1630) and
+ * before its click at 1531 ms, which then landed on the bar at that point of
+ * the NEW page (the mark at y=1415). The app went where it was clicked and kept
+ * that bar through the zoom; the test had asked about a different bar. 13 of
+ * 100 "keeps your place" and 1 of 100 "lands on the bar at zoom 1" failed so.
+ *
+ * So the bounds are read only once the engraving's width is the box's:
+ * `renderer.width` is what the page was laid out at, `container.width` is the
+ * host's live `offsetWidth`, and alphaTab re-lays out exactly when the two
+ * differ. Two frames after that for React's commit of `rendered` (the
+ * playhead mark and the follow-scroll are drawn from it).
+ */
+async function engravedAtItsWidth(page: import("@playwright/test").Page) {
+  await page.waitForFunction(
+    () => {
+      const api = (window as unknown as { __SONGS_TAB_API__?: any }).__SONGS_TAB_API__;
+      const host = document.querySelector(".songs-tab-host[data-ready]");
+      const laidOut = Number(api?.renderer?.width ?? -1);
+      const box = Number(api?.container?.width ?? -2);
+      return !!host && laidOut > 0 && laidOut === box;
+    },
+    undefined,
+    { timeout: 20_000 },
+  );
+  await page.evaluate(
+    () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+  );
+}
+
+async function openSongs(page: import("@playwright/test").Page, shot: "songs" | "songs-playing") {
+  await openShot(page, shot, WINDOW, "ember", LONG);
+  await engravedAtItsWidth(page);
 }
 
 /**
@@ -156,7 +200,7 @@ async function settled(page: import("@playwright/test").Page): Promise<number> {
 test.describe("a click on the tab goes where it was clicked", () => {
   for (const zoom of ZOOMS) {
     test(`lands on the bar it was given at zoom ${String(zoom)}`, async ({ page }) => {
-      await openShot(page, "songs", WINDOW, "ember", LONG);
+      await openSongs(page, "songs");
       await recordRenders(page);
       await setZoom(page, zoom);
       await recordRenders(page);
@@ -252,7 +296,7 @@ test.describe("a click on the tab goes where it was clicked", () => {
    */
   for (const zoom of ZOOMS) {
     test(`brings a half-shown bar in at zoom ${String(zoom)}`, async ({ page }) => {
-      await openShot(page, "songs", WINDOW, "ember", LONG);
+      await openSongs(page, "songs");
       await setZoom(page, zoom);
 
       // A bar that starts under the first screenful, found by where it is
@@ -323,7 +367,7 @@ test.describe("a click on the tab goes where it was clicked", () => {
    * scrolled to the top of the piece the first time the music was redrawn.
    */
   test("keeps your place in the music when the zoom changes", async ({ page }) => {
-    await openShot(page, "songs", WINDOW, "ember", LONG);
+    await openSongs(page, "songs");
     await recordRenders(page);
 
     const box = (await barBox(page, 59))!;
