@@ -73,6 +73,35 @@ export default {
       s.keep("verdict", linesFrom(t, /How that went/, 8));
     });
 
+    // Finding 21's last rule: a Session begun from Songs does not keep the
+    // microphone on. Listen on Songs, start today's Session from Ask, leave it,
+    // come back to Songs: the switch is off and nothing reads "Listening".
+    const listenWord = () => d.exec(`const b = document.querySelector('[data-testid="transport-listen"]'); return b ? (b.getAttribute('aria-checked') + ' ' + b.innerText.trim()) : null`).catch(() => null);
+    await J.step("songs-session", {
+      press: "On Songs, Listen (on); Ask, type \"start today\", Start; then Exit (Leave); Songs again",
+      expect: "The Session starts; after it, back on Songs, Listen is off (\"Listen\", not \"Listening\")",
+    }, async (s) => {
+      if (!/^true/.test((await listenWord()) ?? "")) await d.clickTestId("transport-listen", 10000).catch(() => {});
+      s.keep("listenBefore", await listenWord());
+      await openAsk(d);
+      const said = await askType(d, w, "start today");
+      s.keep("offer", said.slice(-200));
+      await d.clickTestId("ask-proposal-go", 8000);
+      const started = await d.waitFor(`return !!document.querySelector('[data-testid="session-exit"]')`, 20000);
+      s.check("the Session starts from Songs", started);
+      await closeAsk(d).catch(() => {});
+      await s.shot("in-session");
+      await d.leaveSession();
+      await d.waitText(/How long have you got/, 15000).catch(() => {});
+      await openTool(d, w, "Songs");
+      await d.waitFor(`return !/Laying out the music/.test(document.body.innerText)`, 20000);
+      const t = await w.settle();
+      const after = await listenWord();
+      s.keep("listenAfter", after);
+      s.check("back on Songs the input is off", after === null || /^false/.test(after), after);
+      s.check("nothing reads Listening", !/\bListening\b/.test(t), linesFrom(t, /Listening/, 1));
+    });
+
     await J.step("jam-open", { press: "Tools → Jam", expect: "Jam with the band stopped; the coach row" }, async (s) => {
       await openTool(d, w, "Jam");
       const t = await w.settle();

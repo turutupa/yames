@@ -12,6 +12,8 @@ const COMBOS = [
   { theme: "ember", language: "es" },
   { theme: "ivory", language: "ja" },
   { theme: "ember", language: "ja" },
+  // The Italian strings were reworked on 2026-11-22: one look at a result in Italian.
+  { theme: "ember", language: "it" },
 ];
 
 export default {

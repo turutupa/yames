@@ -113,7 +113,10 @@ export default {
       press: "Open Tool runs in Progress",
       expect: "Progress → Tool runs: today's run listed with its score and tempo; its detail opens",
     }, async (s) => {
-      await d.clickText(/^Open Tool runs in Progress$/);
+      // Without the summary's link (step 05's failure), go by the rail so the store is still looked at.
+      const linked = await d.clickText(/^Open Tool runs in Progress$/, { timeoutMs: 5000 }).then(() => true, () => false);
+      s.keep("viaLink", linked);
+      if (!linked) await d.clickText(/^Progress$/);
       const ok = await d.waitFor(`return !!document.querySelector('[data-testid="tool-runs"], [data-testid="tool-runs-list"], [data-testid="tool-runs-empty"]')`, 10000);
       const t = await w.settle();
       s.check("Tool runs opened", ok, linesFrom(t, /Tool runs/i, 4));
