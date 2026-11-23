@@ -82,6 +82,14 @@ finds a passage for the finding's sentence (so the guard is what stops it); for 
 how-tos (barre chord, palm mute, play dead notes) are not refused; Spanish is not read. Without the guard the
 "no engine answers" test fails (search answers).
 
+## Review (`/tmp/coach-orch/s13/e2fc-review.md`, VERDICT: MERGE AFTER 1)
+
+Fixed: 1 (MEDIUM, the measurement's assertion could not fail: it now asserts no refused question is answered by
+search), 3 (LOW, the two extra sentences named as classifier-only). Left: 2 (the classifier refuses some how-tos
+such as "how do i make my chords sound bigger"; 0 of 240 technique questions measured lost a passage), 4 (the search
+eval counts passages the product now refuses; English only), 5 (no test drives `answerWithModel` directly).
+Gates after the fixes: `coach-e2fc-measure3` 32/32, `coach-e2fc-tsc3` 0.
+
 ## Left
 
 - Outside English a symptom question can still get a passage (the vocabulary is English).
