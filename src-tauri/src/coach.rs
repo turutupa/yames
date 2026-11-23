@@ -4760,7 +4760,7 @@ mod tests {
         // A GPU build asking for every layer (`u32::MAX`), a GPU listed.
         assert_eq!(ModelDevice::of_load(u32::MAX, 36, 1), ModelDevice::Gpu);
         assert_eq!(ModelDevice::of_load(37, 36, 1), ModelDevice::Gpu);
-        // The output layer stays on the CPU: not every layer on a GPU.
+        // Equal counts: the first repeating layer stays on the CPU (`i_gpu_start` 1): not every layer on a GPU.
         assert_eq!(ModelDevice::of_load(36, 36, 1), ModelDevice::Mixed);
         assert_eq!(ModelDevice::of_load(10, 36, 2), ModelDevice::Mixed);
         // `YAMES_LLM_GPU_LAYERS=0`, a CPU build, or the GPU load retried with 0.
