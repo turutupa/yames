@@ -101,3 +101,17 @@ copies into `grade.checks`, `met` = `held`) are ONE window's: on a pass the firs
   in vitest; the layout spec `result-number` renders it). 5, 7 LOW left as the review left them.
 - it: "Ultimo take" in the ready lines (Take masculine).
 - Strings: 8 new keys + 1 changed, 15 locales (4 sonnet translators, 1 sonnet read-back, pl fixed).
+
+## Third read (`/tmp/coach-orch/s14/e2fd-review3.md`, MERGE AFTER M1, M2, M3): all three fixed (e9ff2fe3)
+- M1: the right-notes fact is the whole Take's whenever the window is a stretch (`judgedBars`), named or not.
+- M2: `evennessHold` names the window's last `overBars` bars (`checkBars`), as pass.rs reads it.
+- M3: a right-notes miss on a stretch leads with it (`session.coach.below.notesBars`, 15 locales).
+- LOW left: L1 the recap's "before" number's own bars are not named (the bars line sits under the pair);
+  L2 older stored rows have no window, so the changed card names only this Take's bars; Ask's pass-mark
+  preface says "the numbers here are from those bars" also over an evennessHold line (its last bars).
+- Gates on the final code: coach-e2fd2-tsc3 0; coach-e2fd2-vt3 (src/coach, src/session, src/containers/coach,
+  src/containers/session, src/test, src/i18n.test.ts, songs/review: 45838 passed, 2 failed = the two older
+  expectations M1/M3 move, updated in 23785db6) + coach-e2fd2-vt4 (those files + oneTake) 0;
+  coach-e2fd2-build2 0; coach-e2fd2-layout2 (session, result-number, session-contrast, coach-session,
+  ask-cards): 219 passed, 1 failed: session.spec "progress and the recap count no days in a row at
+  narrow" (Progress' stat row), which fails on `coach` untouched too (orchestrator's coach-s14-g1-layout).
