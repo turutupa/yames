@@ -181,6 +181,42 @@ delivered (`coach-adv16base`); judged by the Round-3 table of NEXT-LEGS-s13.md. 
 branches. A PASS for r3 does not merge it from this session either way: r3 contains r2b, whose
 merge waits for the owner's word; say the result to the relay.
 
+**19:25: adv18's result (en-17 / en-18, three trees; `progress/adv18.md` on `coach-adv17`
+b3417bc3 and `coach-adv-r2b` a11a3777; the relay told at 19:25): r3 FAIL (c, n), r2b FAIL (c, n),
+delivered FAIL (a, c, n).** In the order en-17 Standard / en-17 Studio / en-18 Standard / en-18
+Studio, delivered / r2b / r3:
+- (a) bare: 1/0/0, 0, 0, 0. **Delivery 5 under Standard shows "one note in this riff always sounds
+  wrong and i cant figure out why" → "How to work out a song by ear" BARE** (labelled "cannot
+  tell"); r2b and r3 show it the triage card.
+- (c) everyday with a card: 2, 1, 0, 0 on ALL three trees: "how do i keep to a daily routine when
+  working from home" → "What a simple practice routine looks like" (Standard); "how long should a
+  study session be" → "How long and how often to practise" (both). The practising entries, which
+  adv17's guard does not cover (their own questions carry no music word). Repair-only: 0.
+- (n) nothing, of the 56 / 57 that are not repair-only (bar 18.7 / 19): 30/21/21, 36/16/16,
+  28/18/18, 32/18/18. (d) 34, 35, 31, 31 on all three. (v) delivered 11 to 15%, r2b and r3 15 to
+  17%. Check 40 / 65 ms median, no timeout. The guard cost no right card on these sets.
+- **Six fresh sets on delivery 5 now**: a symptom or fault question shown a bare card: Standard 1
+  of 360, Studio 0 of 360; everyday with a card: Standard 3 of 120, Studio 5 of 120 (over 1 in 20
+  on en-16 Studio and en-17 Standard alone). The orchestrator's reading sent to the relay: not the
+  kind the owner's bar was written for, no revert on this alone, the owner to be told; a strict
+  reading is the relay's or the owner's to make (through OWNER-UPDATES.md).
+- en-13 to en-18 are all development sets now. **The everyday class moves from entry to entry**
+  (nerves, then practising): a word list will not close it for entries whose own questions carry
+  no music word; the next signal to try is the main check's prompt (frozen by the relay's rule:
+  ask) or the question's object ("study", "working from home", "gym").
+
+**19:30: the relay's answer** (it is putting it to the owner as theirs to overrule):
+1. **The switch stays on tonight.** The six sets' counts and the quoted everyday cards go into
+   STATUS and into TEST-TOMORROW.md's advice paragraph the next time that file changes, "so the
+   owner sees the measured error rate of what they are running and not only the two sets that were
+   clean". The revert stays: only on an M2 failure, or on an owner entry.
+2. **The next round may touch the relevance check's own prompt** (`RELEVANCE_PREFIX` in
+   `relevance.ts`; it is not the frozen choice prompt): examples written fresh and never taken from
+   a measured set; one change at a time; the cost in right technique answers beside the gain; two
+   new fresh sets after the freeze. Try first, before the prompt: the everyday class as a refusal
+   by the question's object ("study", "work", "presentation", "gym", "exam").
+3. Nothing merges from these rounds without an owner entry or a round that passes its table.
+
 **The relay's branch in this repository (its message of about 18:25):** `e2e-journeys`, worktree
 `~/yames-e2e` (from `coach` at the 17:57 head), queue jobs `yames-e2e-*` (ours have priority): an
 optional end-to-end suite driving the real app; it touches only `tests/e2e/**`, `package.json`
