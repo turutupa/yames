@@ -51,7 +51,22 @@ Other senses: LEFT (a measured fact of the playing, or code-only):
   `session.recap.statStreak` (+ plural forms), `session.progress.statStreak`.
 
 ## Tests
-(filled in as they land)
+- `src/test/noStreak.test.ts` (new): fifteen locales have no `session.(recap|progress).statStreak*` key
+  and a `session.progress.statTakes`; the six sentences carry no day-count word in their language;
+  English says "streak" only in the in-run keys (`toolTips.*`, `coachReport.bestStreak`, `eval.longestStreak`).
+- `src/session/totals.test.ts`: `totalsFrom` returns minutes, seconds, sessions, takes and nothing
+  else; a gap of days changes nothing.
+- `tests/layout/session.spec.ts`: "progress and the recap count no days in a row" at both sizes
+  (Progress's Takes card in one row of three; no "streak"/"day" in the recap's stats).
+- `localeKeys.test.ts`: the four removed keys named in DELIBERATELY_REMOVED.
 
-## Gates
-(filled in as they land)
+## Translations
+Two sonnet translators (de es fr it pt-BR nl pl / ru tr vi ja ko zh-CN zh-TW), one sonnet read-back:
+no problems (cosmetic: pt-BR keeps "takes" in the one sentence that already said "takes avaliados").
+
+## Gates (all on 4bdaaac0 + b26d0720)
+- coach-nostreak-tsc1: exit 0
+- coach-nostreak-vitest1: 14 files, 368 passed (noStreak, localeKeys, totals, myExercises, i18n x4,
+  itTakeGender, help, tools/read, askCards, askAnswerers, tendencies)
+- coach-nostreak-build1: exit 0
+- coach-nostreak-layout1: session + companion + firstrun specs, 145 passed
