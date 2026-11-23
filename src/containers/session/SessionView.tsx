@@ -122,6 +122,8 @@ function SessionBar({
   listening,
   hasSignal,
   inputDevice = null,
+  inputChannel = 0,
+  inputPresent = true,
   onTestInput,
   onAsk,
   askLater = false,
@@ -136,6 +138,10 @@ function SessionBar({
   hasSignal: boolean;
   /** The device the input is open on, when known (the input chip's "heard" starts over on a change). */
   inputDevice?: string | null;
+  /** The channel the input is open on (a change starts "heard" over too). */
+  inputChannel?: number;
+  /** The open device is still in the device list (false once it is unplugged). */
+  inputPresent?: boolean;
   onTestInput: () => void;
   /** Ask's pill (leg c2a1). Absent while a Take runs: nothing of Ask then. */
   onAsk?: () => void;
@@ -199,6 +205,8 @@ function SessionBar({
         listening={listening}
         hasSignal={hasSignal}
         inputDevice={inputDevice}
+        inputChannel={inputChannel}
+        inputPresent={inputPresent}
         onTestInput={onTestInput}
       />
       {/* Started from a Step: no countdown, only a quiet clock of the time
@@ -273,6 +281,8 @@ function InputChip({
   listening,
   hasSignal,
   inputDevice,
+  inputChannel,
+  inputPresent,
   onTestInput,
 }: {
   session: SessionRun;
@@ -280,16 +290,25 @@ function InputChip({
   hasSignal: boolean;
   /** The device the input is open on, when known: a change starts "heard" over. */
   inputDevice: string | null;
+  /** Its channel: a change starts "heard" over too. */
+  inputChannel: number;
+  /** The open device is still listed: a device that is gone is "No signal", heard or not. */
+  inputPresent: boolean;
   onTestInput: () => void;
 }) {
   const { t } = useTranslation();
   const { run, inputStart, actions } = session;
   // "No signal" only while the input has heard nothing since it was turned on
-  // (or reopened on another device) in this Session; once it has heard the
-  // player, a level or a heard Take, silence is "Listening" (finding 18, the
-  // owner's rule): display only.
+  // (or reopened on another device or channel) in this Session, or while its
+  // device is gone; once it has heard the player, a level or a heard Take,
+  // silence is "Listening" (finding 18, the owner's rule): display only.
   const heardTakes = run.outcomes.filter((o) => !o.ungraded && o.measures.heard > 0).length;
-  const quiet = useInputQuiet(hasSignal, heardTakes, `${listening ? "on" : "off"}|${inputDevice ?? ""}`);
+  const quiet = useInputQuiet(
+    hasSignal,
+    heardTakes,
+    `${listening ? "on" : "off"}|${inputDevice ?? ""}|${inputChannel}`,
+    inputPresent,
+  );
   // The tour's look (card #50) asked for no input: no chip saying one is off.
   if (session.preview) return null;
   // Not graded by choice: a quiet "Not graded · Grade me", nothing about the
@@ -1958,10 +1977,12 @@ export function recapNumber(outcomes: readonly TakeOutcome[]): {
 }
 
 /**
- * The recap's line under its number, naming the number it is about: the last
- * Take's, measured on the stretch the result named. The "before" number is a
- * stored value with no stretch kept, so the line says nothing of it (e2e run
- * 2026-11-22, item 2). Exported for its test.
+ * The recap's line under its number, naming the number it is about ("81%:
+ * measured on bars 1 to 4"), measured on the stretch the result named. The
+ * "before" number is a stored value with no stretch kept, so the line says
+ * nothing of it (e2e run 2026-11-22, item 2). It names no Take: the number is
+ * the last GRADED Take's, which is not the step's last when that one was not
+ * caught or not graded (review of e2fg, MEDIUM 2). Exported for its test.
  */
 export function recapBarsLine(
   t: ReturnType<typeof useTranslation>["t"],
@@ -2148,6 +2169,8 @@ export function SessionView({
   onTestInput,
   onChooseInput,
   inputDevice = null,
+  inputChannel = 0,
+  inputPresent = true,
   onAsk,
   askLater = false,
 }: {
@@ -2179,6 +2202,14 @@ export function SessionView({
   onChooseInput?: () => void;
   /** The device the input is on, when known: the bar's input chip starts "heard" over when it changes. */
   inputDevice?: string | null;
+  /** The channel the input is on: a change starts "heard" over too. */
+  inputChannel?: number;
+  /**
+   * The device the input is open on is still in the device list. False once it
+   * is unplugged: the chip then says "No signal" even after a heard Take (the
+   * stream's error path only prints, so nothing else turns the input off).
+   */
+  inputPresent?: boolean;
   /** Open Ask (leg c2a1): the bar's pill on ready, result, a timed step and the recap. */
   onAsk?: () => void;
   /** The Ask key was pressed during the Take: the bar says Ask opens after it. */
@@ -2236,6 +2267,8 @@ export function SessionView({
           listening={listening}
           hasSignal={hasSignal}
           inputDevice={inputDevice}
+          inputChannel={inputChannel}
+          inputPresent={inputPresent}
           onTestInput={testInput}
           // Nothing of Ask while a Take runs (or its result is worked out).
           onAsk={run.phase === "playing" || run.phase === "listening" ? undefined : onAsk}

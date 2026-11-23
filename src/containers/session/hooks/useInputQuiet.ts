@@ -15,9 +15,13 @@
  * heard nothing since it was turned on (or moved to another device) in this
  * Session; once it has heard the player (a level over the line, or a graded
  * Take that heard notes), it stays at the chip's neutral "Listening" until the
- * input is turned off or reopened. The front end has no "device gone" signal:
- * a device that disappears either stops the input (the chip then says the
- * input is off) or is reopened on another one, which starts over here.
+ * input is turned off or reopened (another device or channel).
+ *
+ * A device that disappears does not stop the input: the stream's error path
+ * only prints (audio_input.rs), so the input stays "on" with nothing behind it.
+ * The caller says whether the open device is still in the device list (that
+ * list follows plug and unplug); a device that is gone is "No signal", heard
+ * or not, and one that comes back starts over (it has heard nothing yet).
  *
  * Display only: what counts as heard, the grading and the detection are not
  * touched. No timer and no state: the hook never renders by itself, so it
@@ -26,17 +30,25 @@
 import { useRef } from "react";
 
 /** The rule, without React: is the input quiet, as the chip should say it? */
-export function inputQuiet(hasSignal: boolean, heardSinceOpen: boolean): boolean {
-  return !hasSignal && !heardSinceOpen;
+export function inputQuiet(hasSignal: boolean, heardSinceOpen: boolean, present = true): boolean {
+  return !hasSignal && (!heardSinceOpen || !present);
 }
 
 /**
  * @param hasSignal the level is over the line right now
  * @param heardTakes how many graded Takes this Session heard notes in
- * @param openKey what the input is open on (on/off and the device): a change
- *   starts "heard" over, since a reopened input has heard nothing yet
+ * @param openKey what the input is open on (on/off, the device, the channel):
+ *   a change starts "heard" over, since a reopened input has heard nothing yet
+ * @param present the open device is still in the device list
  */
-export function useInputQuiet(hasSignal: boolean, heardTakes: number, openKey: string): boolean {
+export function useInputQuiet(
+  hasSignal: boolean,
+  heardTakes: number,
+  openKey: string,
+  present = true,
+): boolean {
+  // A device that goes and comes back has heard nothing since: part of the key.
+  openKey = `${openKey}|${present ? "here" : "gone"}`;
   const heard = useRef(false);
   const key = useRef(openKey);
   // Takes heard before the input was last reopened do not count for the new
@@ -50,5 +62,5 @@ export function useInputQuiet(hasSignal: boolean, heardTakes: number, openKey: s
   }
   if (heardTakes < takesAtOpen.current) takesAtOpen.current = heardTakes;
   if (hasSignal || heardTakes > takesAtOpen.current) heard.current = true;
-  return inputQuiet(hasSignal, heard.current);
+  return inputQuiet(hasSignal, heard.current, present);
 }

@@ -74,6 +74,39 @@ describe("useInputQuiet", () => {
     expect(result.current).toBe(false);
   });
 
+  it("heard, then the device unplugged: No signal (review of e2fg, MEDIUM 1); plugged back in, No signal until it hears again", () => {
+    const { result, rerender } = renderHook(({ s, n, p }) => useInputQuiet(s, n, "on|Interface A|0", p), {
+      initialProps: { s: false, n: 1, p: true },
+    });
+    expect(result.current).toBe(false);
+    rerender({ s: false, n: 1, p: false });
+    expect(result.current).toBe(true);
+    // Back in the list: the input has heard nothing since.
+    rerender({ s: false, n: 1, p: true });
+    expect(result.current).toBe(true);
+    rerender({ s: true, n: 1, p: true });
+    rerender({ s: false, n: 1, p: true });
+    expect(result.current).toBe(false);
+  });
+
+  it("the device list refreshing while the device stays listed changes nothing", () => {
+    const { result, rerender } = renderHook(({ s, p }) => useInputQuiet(s, 1, "on|Interface A|0", p), {
+      initialProps: { s: false, p: true },
+    });
+    rerender({ s: false, p: true });
+    rerender({ s: false, p: true });
+    expect(result.current).toBe(false);
+  });
+
+  it("a channel change on the same device starts over (review of e2fg, LOW 3)", () => {
+    const { result, rerender } = renderHook(({ s, k }) => useInputQuiet(s, 1, k), {
+      initialProps: { s: false, k: "on|Interface A|0" },
+    });
+    expect(result.current).toBe(false);
+    rerender({ s: false, k: "on|Interface A|1" });
+    expect(result.current).toBe(true);
+  });
+
   it("an input turned off and on again starts over", () => {
     const { result, rerender } = renderHook(({ s, k }) => useInputQuiet(s, 0, k), { initialProps: { s: true, k: ON } });
     rerender({ s: false, k: "off|" });
