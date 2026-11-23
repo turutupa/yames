@@ -174,7 +174,7 @@
         "yes": "Có, chấm điểm phần chơi của tôi",
         "yesDesc": "Yames nghe qua micro hoặc cắm trực tiếp và kiểm tra nhịp và nốt. Tiếp theo, bạn thiết lập nó.",
         "no": "Không, chỉ tiếng click và hình ảnh",
-        "noDesc": "Không gì nghe và không xin quyền micro. Số phút và chuỗi ngày vẫn được tính.",
+        "noDesc": "Không gì nghe và không xin quyền micro. Số phút và số lượt vẫn được tính.",
         "noNote": "Các buổi sẽ chơi không chấm điểm. Bạn có thể bật trong bất kỳ buổi nào hoặc trong Cài đặt."
       }
     },
@@ -325,7 +325,7 @@
         "progress": {
           "title": "Tempo sạch",
           "body": "Tiến bộ tính tempo sạch: tempo nhanh nhất bạn đạt mức, không chỉ tempo nhanh nhất bạn đã chơi. Đó là con số cần tăng.",
-          "bodyOff": "Tiến bộ giữ số phút, chuỗi ngày và các tempo bạn đã chơi. Khi bật chấm điểm, có thêm tempo sạch của bạn.",
+          "bodyOff": "Tiến bộ giữ số phút, số lượt và các tempo bạn đã chơi. Khi bật chấm điểm, có thêm tempo sạch của bạn.",
           "bodyAsk": "Tiến bộ tính tempo sạch: tempo nhanh nhất bạn đạt mức, không chỉ tempo nhanh nhất bạn đã chơi. Đó là con số cần tăng."
         }
       }

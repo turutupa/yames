@@ -1396,7 +1396,7 @@ export function useSessionRun(input: SessionRunInput) {
 
     const played = take?.bars ?? 0;
     // Played without grading (owner, 2026-11-18): practice, kept as such.
-    // Minutes and the streak count it; nothing about the bar moves.
+    // Minutes and Takes count it; nothing about the bar moves.
     if (state.ungraded) {
       const barsPlayed = playedOut.current ? played : Math.min(played, Math.max(0, barsReached.current - 1));
       const quiet: TakeMeasures = { ...measureTake(null, { barsPlayed }), caught: false };

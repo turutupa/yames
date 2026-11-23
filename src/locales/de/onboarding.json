@@ -174,7 +174,7 @@
         "yes": "Ja, bewerte mein Spiel",
         "yesDesc": "Yames hört über ein Mikrofon oder einen direkten Eingang zu und prüft Timing und Töne. Als Nächstes richtest du es ein.",
         "no": "Nein, nur Klick und Bild",
-        "noDesc": "Nichts hört zu, und kein Mikrofon wird angefragt. Minuten und Serie zählen trotzdem.",
+        "noDesc": "Nichts hört zu, und kein Mikrofon wird angefragt. Minuten und Takes zählen trotzdem.",
         "noNote": "Sessions laufen ohne Bewertung. Du kannst sie in jeder Session oder in den Einstellungen einschalten."
       }
     },
@@ -325,7 +325,7 @@
         "progress": {
           "title": "Sauberes Tempo",
           "body": "Fortschritt zählt sauberes Tempo: das schnellste, bei dem du die Latte geschafft hast, nicht nur das schnellste, das du gespielt hast. Diese Zahl soll wachsen.",
-          "bodyOff": "Fortschritt zeigt deine Minuten, deine Serie und die Tempos, die du gespielt hast. Mit Bewertung kommt dein sauberes Tempo dazu.",
+          "bodyOff": "Fortschritt zeigt deine Minuten, deine Takes und die Tempos, die du gespielt hast. Mit Bewertung kommt dein sauberes Tempo dazu.",
           "bodyAsk": "Fortschritt zählt sauberes Tempo: das schnellste, bei dem du die Latte geschafft hast, nicht nur das schnellste, das du gespielt hast. Diese Zahl soll wachsen."
         }
       }

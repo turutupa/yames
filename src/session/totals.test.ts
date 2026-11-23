@@ -26,7 +26,7 @@ const EX = ALT.steps[0].exercises[0];
 const at = (y: number, m: number, d: number, h = 12, min = 0) => new Date(y, m - 1, d, h, min).getTime();
 
 describe("totalsFrom", () => {
-  it("counts an ungraded Take toward minutes and the streak", () => {
+  it("counts an ungraded Take toward minutes and Takes", () => {
     const quiet = take(EX.id, {
       bpm: 60,
       bars: 16,
@@ -34,11 +34,20 @@ describe("totalsFrom", () => {
       caught: false,
       facts: { verdict: "ungraded", ungraded: "inputOff" },
     });
-    const without = totalsFrom([], [ALT], NOW);
-    const withIt = totalsFrom([quiet], [ALT], NOW);
+    const without = totalsFrom([], [ALT]);
+    const withIt = totalsFrom([quiet], [ALT]);
     expect(withIt.seconds).toBeGreaterThan(without.seconds);
-    expect(withIt.streak).toBe(1);
-    expect(totalsFrom([quiet, take(EX.id, { startedAt: NOW - DAY })], [ALT], NOW).streak).toBe(2);
+    expect(withIt.takes).toBe(1);
+    expect(totalsFrom([quiet, take(EX.id, { startedAt: NOW - DAY })], [ALT]).takes).toBe(2);
+  });
+
+  // E2e finding 7 (owner, 2026-11-22): no count of days in a row anywhere. A
+  // day missed changes nothing here; only what was played does.
+  it("keeps no count of days in a row: a gap of days changes nothing", () => {
+    const together = totalsFrom([take(EX.id, { startedAt: NOW - 1000 }), take(EX.id, { startedAt: NOW - DAY })], [ALT]);
+    const apart = totalsFrom([take(EX.id, { startedAt: NOW - 1000 }), take(EX.id, { startedAt: NOW - 9 * DAY })], [ALT]);
+    expect(Object.keys(together).sort()).toEqual(["minutes", "seconds", "sessions", "takes"]);
+    expect(apart).toEqual(together);
   });
 });
 
@@ -141,7 +150,7 @@ describe("weekTotals", () => {
       take(EX.id, { startedAt: at(2026, 3, 31, 9), bars: 120, bpm: 90, caught: false, facts: { ungraded: "chosen", session: 20 } }),
     ];
     const { thisWeek, lastWeek } = weekTotals(week, [ALT], now, MON);
-    const all = totalsFrom(week, [ALT], now);
+    const all = totalsFrom(week, [ALT]);
     expect(thisWeek.takes).toBe(3);
     expect(thisWeek.sessions).toBe(2);
     expect(thisWeek.seconds).toBeCloseTo(all.seconds);

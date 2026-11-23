@@ -208,5 +208,5 @@ describe("played without grading", () => {
     expect(isExercisePassed(withQuiet, ALT.id, EX)).toBe(false);
   });
 
-  // "Counts toward minutes and the streak" lives in `totals.test.ts`, with `totalsFrom`.
+  // "Counts toward minutes and Takes" lives in `totals.test.ts`, with `totalsFrom`.
 });

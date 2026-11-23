@@ -2,7 +2,7 @@
  * Progress: only what was measured, and it says so.
  *
  * A top row of three numbers anyone reads at a glance (minutes played, Sessions,
- * the streak), then one card per Path: its clean tempos as a sparkline and the
+ * Takes; never a count of days in a row), then one card per Path: its clean tempos as a sparkline and the
  * Exercises played on it, each with its own evenness trend (UX audit PROG-1).
  * Single series everywhere, so no legends: the heading names each one. The
  * rows are the table view of the same numbers.
@@ -114,10 +114,6 @@ export function groupsFrom(takes: readonly PathTakeRow[], paths: readonly PathDo
   }
   return out.sort((a, b) => b.lastAt - a.lastAt);
 }
-
-// The top row's numbers live in `src/session/totals.ts`; re-exported so the
-// Session's streak keeps its import.
-export { totalsFrom };
 
 /** A value's trend in a row. Decorative beside the number it sits next to; each point says its value on hover. */
 function Spark({
@@ -300,7 +296,8 @@ export function ProgressView({ session, onStart }: { session: SessionRun; onStar
           <div className="session-stat-row" data-testid="progress-totals">
             <Stat i={1} value={minutes} label={t("session.progress.statMinutes")} testId="progress-minutes" />
             <Stat i={2} value={String(totals.sessions)} label={t("session.progress.statSessions")} testId="progress-sessions" />
-            <Stat i={3} value={String(totals.streak)} label={t("session.progress.statStreak")} testId="progress-streak" />
+            {/* Takes, never a count of days in a row (e2e finding 7). */}
+            <Stat i={3} value={String(totals.takes)} label={t("session.progress.statTakes")} testId="progress-takes" />
           </div>
           <div className="session-prog-paths">
             {groups.map((g, i) => (
