@@ -64,5 +64,32 @@ Scratch and logs: `/tmp/coach-advw/`.
   `coach-advw-layout2` (ask-wait fixed: passed; the tallest line de `waitReport`, 65 px, 3 lines
   at most in every locale).
 
+## The read (advw-review.md: MERGE AFTER 1, 2, 3) and the fixes (c484278d)
+- 2 and 3, the orchestrator's ruling: ONE line, `model.waitBusy` ("One moment: I am finishing
+  something else first."), in every wait; `model.waitReport` dropped from the code and all fifteen
+  locales (the UI says "note" and "summary", never "report", and a report hold could outlive the
+  note the player already has). `workerHeld()` is a boolean now.
+- 1: `WORKER_HOLD_CEILING_MS` 30 s (max(2 x the kind's frontend timeout, 30 s) is 30 s for every
+  kind): a hold past it no longer counts for `workerHeld` / `workerBusy`; a question after that does
+  not wait, and its check's timeout counts once the busy window has passed. Not covered: a load whose
+  `invoke` never returns keeps `inFlight` (adv10's busy count) up, as before this leg; the snapshot
+  is not "ready" then, so no turn starts.
+- 4: a load or unload during the wait (`onWorkerModelChange`) re-reads the capabilities and runs the
+  turn's gate again (check: `relevanceMay`; choice: `asksUseModel`; prose: `proseUsesModel`); a no
+  ends the turn as a Stop ends it. In `choose`, `tier` became `let` (its declaration line) and is
+  reassigned after the wait; adv15a's lines (the check's request) are textually unchanged.
+- 5: the free event is re-checked one macrotask later; a job taken in that tick is waited for under
+  the same deadline (never during a Take: the timer ends the wait when a Take gate is up).
+- 6 (a note): not wrapped, so the old 2 s timeout behind them stays: the router's warm-up
+  (`LlmWorker::warm`, the router is never checked) and a cancelled earlier Ask turn still finishing
+  on the worker.
+- 7: the layout scene also measures the desktop Ask panel at 1024 x 700 (the narrowest window the
+  layout suite opens it in); the 360 px drawer stays as an upper bound.
+- 8: tests for a Take after the waiting line (nothing while it runs, the held honest line after
+  `releaseHeldAsk`), the gate-only test's after-side, the ceiling, the re-gate both ways, the re-check.
+- Gates: tsc `coach-advw-tsc3` 0; vitest `coach-advw-vt3` 11 files, 252 tests passed (incl. the three
+  i18n tests); build `coach-advw-build2` 0; layout `coach-advw-layout3` (ask-wait, ask, ask-help,
+  ask-tools, smooth) 72 passed; the tallest line de, 57 px on the desktop panel, 65 px in the drawer.
+
 ## Open
 - The owner's PC's own numbers (Vulkan on the RTX) are not measured here (RTX is off limits).
