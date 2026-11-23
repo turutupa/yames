@@ -56,5 +56,30 @@ were not changed.
    of the page's ~440 modules in 2.5 s, and the test went on normally. 302's own trace: ~1000 requests answered in
    2 s, all local (nothing outside localhost), its context closed 5 s after its last step.
 
-Next: the probe (`plans/coach/tools/rtx/smooth405-probe.spec.ts`, its own config, outside `tests/layout`): 302's
-steps one part at a time, each followed by a timed load of the metronome scene in a new context.
+8. **Probe 1** (`plans/coach/tools/rtx/smooth405-probe.spec.ts` with its own config, outside `tests/layout`; job
+   `coach-smooth405-rtx-probe1`, the clone synced to 512ca334; smooth.spec's launch arguments). Each step, then a
+   timed load of the metronome scene in a new context, while the test process asks the dev server itself for
+   three of the stalled modules once a second:
+
+   | before the timed load | goto (ms) |
+   |---|---|
+   | nothing (first test of the worker) | 1727 |
+   | 302's steps (perf, Listen on, Play, sample, Listen off) | 36209 |
+   | Listen on, Play, Listen off (no perf) | 35203 |
+   | Listen on, Play, Listen left on | 34287 |
+   | **Play only** | **34441** |
+   | Listen on, then off, **no Play** | **1510** |
+   | Listen on, Play, Listen off, then a SECOND page in the same context, the first still open | 35908 |
+
+   Every load of the scene a test makes for itself, before it presses anything, took 1.5-1.7 s. The dev server
+   answered the test process in 1-18 ms all through every stall. The playing page's own `fetch` stayed at 20-40 ms
+   before, during and after the second page's stalled load.
+   So: **pressing Play on the metronome scene** makes every NEW page load in that browser (same context or a new
+   one, while the playing page lives or after it is closed) stop after its first second for ~33-35 s. Listen and
+   the perf probe have nothing to do with it. On the DGX the same probe (job `coach-smooth405-probe-dgx2`) loads in
+   0.4-1.1 s after every step.
+
+Next: probe 2 (`smooth405-probe2.spec.ts`): first load, Play, the load after Play, under four launch
+configurations: smooth.spec's (`--use-gl=angle --use-angle=swiftshader`), the project's (fake media), ANGLE on
+D3D11, and `--disable-gpu`; each prints the WebGL renderer string. The traces said the RTX's WebGL under
+smooth.spec's arguments is a desktop-OpenGL driver ("GL Driver Message (OpenGL ...)"), not SwiftShader.

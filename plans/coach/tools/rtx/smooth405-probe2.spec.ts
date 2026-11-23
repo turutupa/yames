@@ -6,18 +6,11 @@ import { test, expect, type Page } from "@playwright/test";
  * server answering in milliseconds throughout. smooth.spec.ts launches Chromium with
  * `--use-gl=angle --use-angle=swiftshader`, and the RTX's WebGL then reports a desktop-OpenGL
  * driver ("GL Driver Message (OpenGL ...)" in the traces), not SwiftShader. So: the same three
- * steps (a first load, Play, a timed load after it) under four launch configurations, each
- * printing what WebGL says it renders with. Prints `PROBE2 <cfg> ...`; asserts nothing the stall
- * could fail.
+ * steps (a first load, Play, a timed load after it) under each of the config's four projects
+ * (launch configurations), each printing what WebGL says it renders with. Prints
+ * `PROBE2 <project> ...`; asserts nothing the stall could fail.
  */
 const URL = "/shots.html?shot=metronome&theme=ember&window=main&lng=en";
-
-const CONFIGS: Array<{ cfg: string; args: string[] }> = [
-  { cfg: "smooth", args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] },
-  { cfg: "project", args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] },
-  { cfg: "d3d11", args: ["--use-gl=angle", "--use-angle=d3d11"] },
-  { cfg: "nogpu", args: ["--disable-gpu"] },
-];
 
 async function timedLoad(page: Page, tag: string) {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -25,7 +18,7 @@ async function timedLoad(page: Page, tag: string) {
   await page.goto(URL, { timeout: 100_000 });
   const goto = Date.now() - t0;
   await page.waitForFunction(() => window.__SHOT_READY__ === true || typeof window.__SHOT_ERROR__ === "string", undefined, { timeout: 100_000 });
-  console.log(`PROBE2 ${tag} goto=${goto} ready=${Date.now() - t0}`);
+  console.log(`PROBE2 ${test.info().project.name} ${tag} goto=${goto} ready=${Date.now() - t0}`);
 }
 
 async function renderer(page: Page): Promise<string> {
@@ -37,27 +30,21 @@ async function renderer(page: Page): Promise<string> {
   });
 }
 
-for (const { cfg, args } of CONFIGS) {
-  test.describe(cfg, () => {
-    test.use({ launchOptions: { args } });
+test("a: first load", async ({ page }) => {
+  test.setTimeout(150_000);
+  await timedLoad(page, "first");
+});
 
-    test(`${cfg} a: first load`, async ({ page }) => {
-      test.setTimeout(150_000);
-      await timedLoad(page, `${cfg} first`);
-    });
+test("b: Play, then leave it playing", async ({ page }) => {
+  test.setTimeout(150_000);
+  await timedLoad(page, "play-own");
+  await page.locator(".transport-play").click();
+  await expect(page.locator(".transport-play.playing")).toBeVisible();
+  await page.waitForTimeout(3000);
+  console.log(`PROBE2 ${test.info().project.name} webgl=${await renderer(page)}`);
+});
 
-    test(`${cfg} b: Play, then leave it playing`, async ({ page }) => {
-      test.setTimeout(150_000);
-      await timedLoad(page, `${cfg} play-own`);
-      await page.locator(".transport-play").click();
-      await expect(page.locator(".transport-play.playing")).toBeVisible();
-      await page.waitForTimeout(3000);
-      console.log(`PROBE2 ${cfg} webgl=${await renderer(page)}`);
-    });
-
-    test(`${cfg} c: the load after Play`, async ({ page }) => {
-      test.setTimeout(150_000);
-      await timedLoad(page, `${cfg} after-play`);
-    });
-  });
-}
+test("c: the load after Play", async ({ page }) => {
+  test.setTimeout(150_000);
+  await timedLoad(page, "after-play");
+});
