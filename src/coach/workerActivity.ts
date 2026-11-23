@@ -51,19 +51,27 @@ function mark(): void {
   lastMark = Date.now();
 }
 
+/** Each hold's ceiling timer, by id, so a reset clears them too (second read, finding 1). */
+const ceilings = new Map<number, ReturnType<typeof setTimeout>>();
+
 function hold(kind: WorkerJobKind, promise: Promise<unknown>): void {
   nextHold += 1;
   const id = nextHold;
   holds.set(id, kind);
-  let ceiling: ReturnType<typeof setTimeout> | undefined;
   const release = (): void => {
-    if (ceiling !== undefined) clearTimeout(ceiling);
-    ceiling = undefined;
+    clearTimeout(ceilings.get(id));
+    ceilings.delete(id);
     if (!holds.delete(id) || holds.size > 0) return;
     for (const listener of [...freeListeners]) listener();
   };
-  ceiling = setTimeout(release, WORKER_HOLD_CEILING_MS);
+  ceilings.set(id, setTimeout(release, WORKER_HOLD_CEILING_MS));
   promise.then(release, release);
+}
+
+/** Leg advw: whether a model load or unload holds the worker now (a waiting turn reads its gate again after it). */
+export function workerHeldByModelChange(): boolean {
+  for (const kind of holds.values()) if (kind === "load" || kind === "unload") return true;
+  return false;
 }
 
 function isPromise(value: unknown): value is Promise<unknown> {
@@ -137,5 +145,7 @@ export function __resetWorkerActivityForTests(): void {
   inFlight = 0;
   lastMark = Number.NEGATIVE_INFINITY;
   holds.clear();
+  for (const timer of ceilings.values()) clearTimeout(timer);
+  ceilings.clear();
   freeListeners.clear();
 }

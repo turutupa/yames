@@ -27,8 +27,9 @@ import {
   RELEVANCE_CAPS_BACKSTOP_MS,
   RELEVANCE_DEADLINE_MS,
   RELEVANCE_PREFIX,
+  relevanceOff,
 } from "../../coach/ask/advice/relevance";
-import { __resetWorkerActivityForTests, workerCall, workerHeld, workerJob } from "../../coach/workerActivity";
+import { __resetWorkerActivityForTests, WORKER_HOLD_CEILING_MS, workerCall, workerHeld, workerJob } from "../../coach/workerActivity";
 import type { FactCard } from "../../coach/ask/cards";
 import { fakeHost, toolCtx } from "../../coach/tools/fakeHost";
 import { answerByRules, findAdvice } from "./askAnswerers";
@@ -326,6 +327,24 @@ describe("a question behind a report waits for the worker (leg advw)", () => {
   });
 });
 
+describe("a hold that never lets go (second read, finding 5)", () => {
+  it("a question 20 s into a wedged generation: sent at the 30 s ceiling, its timeout counted; a second idle one turns the check off", async () => {
+    respond({ status: "timedOut" });
+    void workerCall("report", new Promise<string>(() => {}));
+    await tick(20_000);
+    send(Q);
+    await tick(WORKER_HOLD_CEILING_MS - 20_000 - 10);
+    expect(checks()).toHaveLength(0);
+    await tick(20);
+    expect(checks()).toHaveLength(1);
+    expect(relevanceOff()).toBe(false);
+    send(Q);
+    await tick(10);
+    expect(checks()).toHaveLength(2);
+    expect(relevanceOff()).toBe(true);
+  });
+});
+
 describe("a load or an unload during the wait: the gate is read again (review advw finding 4)", () => {
   it("the model unloaded meanwhile (nothing resident): no check, the honest line, as a Stop ends it", async () => {
     respond(answered("yes"));
@@ -352,6 +371,34 @@ describe("a load or an unload during the wait: the gate is read again (review ad
     await tick(10);
     expect(checks()).toHaveLength(1);
     expect(general()).toHaveLength(1);
+  });
+
+  it("when-model (second read, finding 2): the same no after the wait as before it: the card as the lookup found it", async () => {
+    __setAdviceCheckForTests("when-model");
+    respond(answered("no"));
+    const finish = reportRunning();
+    send(Q);
+    await tick(100);
+    setInvokeResponse("get_coach_capabilities", { ...GPU, modelResident: false, backend: "none" });
+    void workerJob("unload", Promise.resolve());
+    finish();
+    await tick(RELEVANCE_CAPS_BACKSTOP_MS);
+    expect(checks()).toHaveLength(0);
+    expect(general()).toEqual([findAdvice(Q, "en")]);
+  });
+
+  it("a load already holding the worker when the wait starts (second read, finding 3): the gate is read again after it", async () => {
+    respond(answered("yes"));
+    let loaded: (v: boolean) => void = () => {};
+    void workerJob("load", new Promise<boolean>((resolve) => (loaded = resolve)));
+    // The question is asked with the old model's capabilities; the load ends with none resident.
+    send(Q);
+    await tick(100);
+    setInvokeResponse("get_coach_capabilities", { ...GPU, modelResident: false, backend: "none" });
+    loaded(false);
+    await tick(RELEVANCE_CAPS_BACKSTOP_MS);
+    expect(checks()).toHaveLength(0);
+    expect(kinds()).toEqual(["user", "app"]);
   });
 
   it("no load or unload: the capabilities are read once", async () => {

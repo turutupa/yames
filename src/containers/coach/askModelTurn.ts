@@ -73,7 +73,7 @@ import { cardBodyFor } from "./askCards";
 import { answeredByTool } from "./askContext";
 import { appendAskTurn, askTakeGate, askTurnId, getAskState, settleAskTurn, type AskTurn } from "./askStore";
 import { askCommandFacts, askTakeNow, askToolContext, askToolHost, modelCallBody, onAskTakeStart } from "./askTools";
-import { onWorkerFree, onWorkerModelChange, workerHeld } from "../../coach/workerActivity";
+import { onWorkerFree, onWorkerModelChange, workerHeld, workerHeldByModelChange } from "../../coach/workerActivity";
 
 type Live = {
   token: number;
@@ -366,12 +366,17 @@ export function answerAdviceChecked(said: string, language: string, found: Found
       return;
     }
     if (waited.modelChanged) {
-      // Review advw finding 4: another model, or none, since the gate said yes: ask it again, and
-      // end as a Stop ends it (the honest line) when it now says no.
+      // Review advw finding 4: another model, or none, since the gate said yes: ask it again. A no
+      // ends it as the same no before the wait does (`advicePlan`: the honest line under "required");
+      // a Take ends it as a Stop does.
       const again = await capabilitiesWithin(RELEVANCE_CAPS_BACKSTOP_MS);
       if (live !== turn) return;
-      if (!relevanceMay(again, getCoachModelSnapshot().choice, isEnglish(lang), sounding(askToolHost())) || askTakeGate() || askTakeNow()) {
+      if (askTakeGate() || askTakeNow()) {
         stopModelTurn();
+        return;
+      }
+      if (!relevanceMay(again, getCoachModelSnapshot().choice, isEnglish(lang), sounding(askToolHost()))) {
+        settle(advicePlan(mode, false) === "card");
         return;
       }
     }
@@ -445,7 +450,8 @@ function waitForWorker(turn: Live): Promise<Waited> {
   if (!workerHeld()) return Promise.resolve({ ok: live === turn, modelChanged: false });
   return new Promise<Waited>((resolve) => {
     let done = false;
-    let modelChanged = false;
+    // A load or an unload already holding the worker started before the listener below (second read, finding 3).
+    let modelChanged = workerHeldByModelChange();
     let lineTimer: ReturnType<typeof setTimeout> | undefined;
     let maxTimer: ReturnType<typeof setTimeout> | undefined;
     let freeTimer: ReturnType<typeof setTimeout> | undefined;
