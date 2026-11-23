@@ -81,8 +81,8 @@ the real 1.8 GB through `curl -L`, the size, the SHA-256, the marker, `router_st
 - Network down mid-way: "The download stopped: curl exited with status exit status: N" (the
   stock tiers' wording, raw; the part is kept and Try again resumes). Left as the stock rows are.
 - No room: "Not downloaded. Needs X, Y free", no Download; mid-way "Not enough room: ...".
-- Loading while a question is asked: "The model is still getting ready. Ask again in a moment."
-  (as a stock model). Ready: Ask's choice step goes to the helper (tools and cards only: it writes
+- Loading (or waiting, warming) while a question is asked: Ask answers from its rules, as with
+  no helper (after review M2; it used to say "The model is still getting ready."). Ready: Ask's choice step goes to the helper (tools and cards only: it writes
   nothing); tips, notes and reports stay rule-made. Memory line: "Takes at least 1.8 GB of this
   computer's N GB of memory" (the helper is loaded alone, in place of Standard / Studio).
 - Off: unloaded, Ask as with Off. Load fails: "Couldn't load (reason). Choose it to try again";
@@ -112,7 +112,38 @@ How to switch it on: open Ask (C), press the coach model button at its foot, "As
 SHA-256 before it is used), then press the row to choose it. It loads alone, in place of Standard
 or Studio. What changes: typed questions in Ask are matched to a tool or a card by the helper
 instead of the word search; it writes nothing, so tips, notes and reports stay rule-made. English
-only: in another language there is no row and Ask works as before. Revert: `git revert fe7d31db`.
+only: in another language there is no row and Ask works as before. Revert: `git revert 29381192`
+(a helper already downloaded keeps its 1.8 GB until "Remove models").
+
+## The reads, and the switch as its own last commit (00:30 to 00:50)
+
+First read (`/tmp/coach-orch/s15/router-review.md`): MERGE AFTER 1, 2.
+- **M1**: `git revert fe7d31db` alone was neither clean nor green (later tests assumed de
+  unoffered). Fixed: every router test now pins the list itself (`__setRouterLangsForTests` or
+  an explicit list; Rust reads the switch); 7f50b145 puts the router back to dark and is gated
+  on its own (job `coach-router-gates-dark2`: tsc, 13 vitest files 331 passed, build, test:rust
+  1325 passed 0 failed, `cargo check --features coach-llm`); **29381192 is THE SWITCH**, the last
+  code commit: the three values plus the two tests that pin them. `git revert 29381192` gives the
+  dark commit's tree exactly. fe7d31db stays in history (the first switch-on, superseded).
+- **M2**: with the helper chosen in English and waiting (a whole Take), loading or warming,
+  Ask said "The model is still getting ready. Ask again in a moment." Fixed (e86cfe8d): only a
+  ready helper is a model turn; otherwise the rules answer, as with no helper. Test
+  `askModelTurn.router.test.ts`, seen failing (job `coach-router-failcheck3`, 4 ×).
+Second read of the fixes (`router-review2.md`): VERDICT: MERGE.
+
+Gates on 29381192 (job `coach-router-gates-on`): tsc 0; 14 vitest files 334 passed; build 0;
+test:rust 1326 passed 0 failed; `cargo check --features coach-llm` 0. Layout:
+`coach-router-layout2`, coach-router + coach-model + coach-settings specs, 49 passed (the de
+layout case moved to the unit tests: 50 before).
+
+Left (LOW): curl has no `--fail` (an error page is caught by the size and hash check, after a
+wasted transfer); a curl child is not stopped when the app quits (older than this leg); the raw
+"curl exited with status ..." reason (the stock rows' wording); no reason shown for the missing
+Download while a stock download runs; a CPU-only backend never asks the helper (as the stock
+tiers); two comments (`askModelTurn.ts:5-6`, `askTyped.ts:140`) and one unreachable test branch;
+"no row in German" is covered by unit tests, not the layout suite; after a revert, a downloaded
+helper's 1.8 GB stays on disk, listed nowhere, until "Remove models". HANDOFF-S12 item 6's stale
+router event after a webview reload and the warm-up held over 5 s stay as they were.
 
 ## LOCALES-UNREAD
 
