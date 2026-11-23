@@ -4,6 +4,7 @@
 //   node scripts/advice-relevance-eval.mjs items --out DIR --sets en,en-2 [--forced en-4,en-6]
 //   node scripts/advice-relevance-eval.mjs run   --out DIR --bin PATH --gguf FILE --sets ... [--forced ...]
 //                                                [--with-answer] [--deadline-ms MS] [--cache-rounds N]
+//                                                [--variants [--triage-title T]]   (adv15a: see `prepare`)
 //   node scripts/advice-relevance-eval.mjs score --out DIR [--deadline-ms MS]
 //
 // `items` runs every question of the named fixtures
@@ -151,6 +152,19 @@ async function prepare(ev, opt) {
   const requests = ev.relevanceRequests(items, file, { deadlineMs, withAnswer: opt["with-answer"] === true });
   writeFileSync(path.join(opt.out, "items.json"), JSON.stringify(items, null, 1));
   writeJsonl(path.join(opt.out, "requests.jsonl"), requests);
+  // adv15a: the triage entry's candidates, as extra request files beside the app's own (requests.jsonl):
+  // the triage items under the main prefix (the baseline), under the main prefix with another heading
+  // (`--triage-title`, candidate (i)), and the fallback's triage check for every caveated item under
+  // either prefix (candidate (iii)). Only the triage entry's requests differ between them.
+  if (opt.variants === true) {
+    const triageOnly = (rows) => rows.filter((r) => items.find((x) => x.id === r.id)?.found === "fretting.handsOrInstrument");
+    writeJsonl(path.join(opt.out, "variant-main.jsonl"), triageOnly(ev.relevanceRequests(items, file, { deadlineMs, triage: "main" })));
+    if (typeof opt["triage-title"] === "string") {
+      writeJsonl(path.join(opt.out, "variant-title.jsonl"), triageOnly(ev.relevanceRequests(items, file, { deadlineMs, triage: "main", triageTitle: opt["triage-title"] })));
+    }
+    writeJsonl(path.join(opt.out, "fallback-own.jsonl"), ev.fallbackRequests(items, file, { deadlineMs }));
+    writeJsonl(path.join(opt.out, "fallback-main.jsonl"), ev.fallbackRequests(items, file, { deadlineMs, triage: "main" }));
+  }
   writeFileSync(path.join(opt.out, "run.json"), JSON.stringify({ routerCatalogueVersion: ev.routerCatalogueVersion(), sets: names, forced: [...forced], deadlineMs: requests[0]?.deadlineMs ?? null, withAnswer: opt["with-answer"] === true, prefix: requests[0]?.prefix ?? null }, null, 1));
   console.error(`[relevance] ${items.length} items, ${requests.length} with an entry`);
   return { items, requests, file };

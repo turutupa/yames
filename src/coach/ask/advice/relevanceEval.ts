@@ -17,6 +17,7 @@ import { EVAL_CARDS } from "../evalCards";
 import { choiceContext, choicePrefix } from "../choicePrompt";
 import { choiceGrammar } from "../grammar";
 import { readRelevanceText, relevanceRequest, RELEVANCE_DEADLINE_MS, RELEVANCE_GRAMMAR, RELEVANCE_PREFIX } from "./relevance";
+import { RELEVANCE_TRIAGE_PREFIX, TRIAGE_CHECK_ID } from "./relevanceTriage";
 
 export { routerCatalogueVersion } from "../routerModel";
 
@@ -64,15 +65,46 @@ export function relevanceItems(sets: { name: string; fixture: FixtureFile; force
 
 export type RequestJson = CoachAskRequest & { id: string };
 
+/**
+ * adv15a, how the triage entry is checked:
+ * - `"own"`: as the app does it, the triage entry's own prefix (`relevanceTriage.ts`);
+ * - `"main"`: as before adv15a, `RELEVANCE_PREFIX` for every entry (the baseline);
+ * `triageTitle` reads the triage entry under another heading (candidate (i): a reworded heading).
+ */
+export type TriageVariant = { triage?: "own" | "main"; triageTitle?: string };
+
+function checkRequest(q: string, id: string, entry: { title?: string; answer: string }, gen: number, deadlineMs: number, withAnswer: boolean | undefined, v: TriageVariant): CoachAskRequest {
+  const triage = id === TRIAGE_CHECK_ID;
+  const title = triage && v.triageTitle ? v.triageTitle : entry.title;
+  const req = relevanceRequest(q, { id, title, answer: entry.answer }, gen, deadlineMs, withAnswer);
+  return triage && v.triage === "main" ? { ...req, prefix: RELEVANCE_PREFIX } : req;
+}
+
 /** One request per item that has an entry. */
-export function relevanceRequests(items: EvalItem[], file: AdviceFile, opts: { deadlineMs?: number; withAnswer?: boolean } = {}): RequestJson[] {
+export function relevanceRequests(items: EvalItem[], file: AdviceFile, opts: { deadlineMs?: number; withAnswer?: boolean } & TriageVariant = {}): RequestJson[] {
   const out: RequestJson[] = [];
   let gen = 1;
   for (const item of items) {
     if (!item.found) continue;
     const entry = file.entries[item.found as keyof AdviceFile["entries"]];
     if (!entry) continue;
-    out.push({ id: item.id, ...relevanceRequest(item.q, { title: entry.title, answer: entry.answer }, gen++, opts.deadlineMs ?? RELEVANCE_DEADLINE_MS, opts.withAnswer) });
+    out.push({ id: item.id, ...checkRequest(item.q, item.found, entry, gen++, opts.deadlineMs ?? RELEVANCE_DEADLINE_MS, opts.withAnswer, opts) });
+  }
+  return out;
+}
+
+/**
+ * adv15a, candidate (iii): for every item shown under the caveat, the triage entry's check on the same
+ * question (id `<item>#fb`), asked when the check says no to the caveated entry.
+ */
+export function fallbackRequests(items: EvalItem[], file: AdviceFile, opts: { deadlineMs?: number } & TriageVariant = {}): RequestJson[] {
+  const out: RequestJson[] = [];
+  const triage = file.entries[TRIAGE_CHECK_ID];
+  if (!triage) return out;
+  let gen = 100_000;
+  for (const item of items) {
+    if (!item.found || !item.caveat) continue;
+    out.push({ id: `${item.id}#fb`, ...checkRequest(item.q, TRIAGE_CHECK_ID, triage, gen++, opts.deadlineMs ?? RELEVANCE_DEADLINE_MS, false, opts) });
   }
   return out;
 }
@@ -96,6 +128,13 @@ export function cacheRequests(choice: CoachAskRequest, rounds: number): RequestJ
   const out: RequestJson[] = [];
   let gen = 1;
   const add = (label: string, req: CoachAskRequest) => out.push({ ...req, generationId: gen, id: `${label}#${gen++}` });
+  // adv15a: the triage entry's own check, as the app sends it.
+  const triage = (gen: number): CoachAskRequest => ({
+    ...check(gen),
+    prefix: RELEVANCE_TRIAGE_PREFIX,
+    context: "Entry: Whether a buzz or dead note is the hands or instrument",
+    question: "the a string buzzes at the 4th fret",
+  });
   for (let r = 0; r < rounds; r += 1) {
     // choice → choice (cached), relevance (after a choice), relevance (cached), choice (after a relevance)
     add("choice-after-choice", choice);
@@ -103,6 +142,11 @@ export function cacheRequests(choice: CoachAskRequest, rounds: number): RequestJ
     add("check-after-choice", check(gen));
     add("check-after-check", check(gen));
     add("choice-after-check", choice);
+    // adv15a: the triage check right after a choice turn (the app's order), and right after the main check.
+    add("triage-after-choice", triage(gen));
+    add("check-after-triage", check(gen));
+    add("triage-after-check", triage(gen));
+    add("choice-after-triage", choice);
   }
   // The first is cold whatever came before.
   out[0] = { ...out[0], id: `cold#${out[0].generationId}` };

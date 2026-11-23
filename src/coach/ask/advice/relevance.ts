@@ -22,6 +22,7 @@ import type { CoachAskOutcome, CoachAskRequest, CoachCapabilities } from "../../
 import type { BrainTier, ModelTier } from "../../../types";
 import { onWorkerModelChange } from "../../workerActivity";
 import { residentRole, type RoleCaps } from "../routerModel";
+import { RELEVANCE_TRIAGE_PREFIX, TRIAGE_CHECK_ID } from "./relevanceTriage";
 
 // ---------------------------------------------------------------------------
 // The owner's switch
@@ -193,13 +194,22 @@ export function relevanceHeading(entry: { title?: string; answer: string }): str
 }
 
 /**
- * One check: the static prefix, the entry, the player's words, the yes / no
- * grammar. Mode `choice` (greedy, 48 tokens at most) and no catalogue version:
- * a resident router answers `noModel`.
+ * The static prefix for an entry (leg adv15a): the triage entry's own
+ * (`relevanceTriage.ts`) for the triage entry, `RELEVANCE_PREFIX` for every
+ * other entry and for an entry given without its id.
+ */
+export function relevancePrefixFor(entry: { id?: string }): string {
+  return entry.id === TRIAGE_CHECK_ID ? RELEVANCE_TRIAGE_PREFIX : RELEVANCE_PREFIX;
+}
+
+/**
+ * One check: the static prefix (`relevancePrefixFor`), the entry, the player's
+ * words, the yes / no grammar. Mode `choice` (greedy, 48 tokens at most) and no
+ * catalogue version: a resident router answers `noModel`.
  */
 export function relevanceRequest(
   question: string,
-  entry: { title?: string; answer: string },
+  entry: { id?: string; title?: string; answer: string },
   generationId: number,
   deadlineMs: number = RELEVANCE_DEADLINE_MS,
   withAnswer: boolean = RELEVANCE_WITH_ANSWER,
@@ -207,7 +217,7 @@ export function relevanceRequest(
   return {
     generationId,
     mode: "choice",
-    prefix: RELEVANCE_PREFIX,
+    prefix: relevancePrefixFor(entry),
     context: relevanceContext(relevanceHeading(entry), entry.answer, withAnswer),
     question: question.replace(/\s+/g, " ").trim(),
     grammar: RELEVANCE_GRAMMAR,
