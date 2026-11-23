@@ -60,8 +60,8 @@
         "search": "Scrivi una domanda e l'app la cerca nei tuoi percorsi. Tocca una domanda qui sotto per le tue take e questa schermata."
       },
       "reply": {
-        "local": "Niente nelle tue take, nei tuoi percorsi o nell'aiuto dell'app risponde a questo. Con un modello attivo, scelto in fondo a questo pannello, potrebbe rispondere con parole sue.",
-        "phone": "Niente nelle tue take, nei tuoi percorsi o nell'aiuto dell'app risponde a questo.",
+        "local": "Niente nei tuoi take, nei tuoi percorsi o nell'aiuto dell'app risponde a questo. Con un modello attivo, scelto in fondo a questo pannello, potrebbe rispondere con parole sue.",
+        "phone": "Niente nei tuoi take, nei tuoi percorsi o nell'aiuto dell'app risponde a questo.",
         "search": "Niente nei tuoi percorsi risponde a questo."
       },
       "footer": {
