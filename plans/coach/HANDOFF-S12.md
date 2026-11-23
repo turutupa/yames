@@ -20,7 +20,67 @@ not offered; a plateau rest that ends on a day; **a delivery by 18:30 PT**; the 
 - Before 20:00 the RTX runs only `gates-rtx.sh coach --rust <touched specs>` and
   `installer-rtx.sh coach`.
 
-## DELIVERED at 15:45: delivery 5 (code cb004564): THE ADVICE CARD IS ON. Newer than everything below.
+## FOR SESSION 13: where session 12 stopped (16:35 on 2026-11-22, at its context limit). Read this first.
+
+**Nothing is running.** `coach` is delivery 5's code (cb004564: the advice card on in English)
+plus, merged after it and NOT in any installer: the fourteen languages' staged advice text
+(0154f609; tsc, vitest 54,227 passed in 552 files, build: `coach-s12-g6-node`). The owner has
+delivery 5's installer and APK (both named at the top of TEST-TOMORROW.md). The relay is the peer
+session `paseo-test-1c`; it merges `coach` into `revamp` and builds the APK.
+
+**Session 13, in order:**
+1. **The owner's feedback** on delivery 5 (OWNER-UPDATES below the 11:05 entry; the relay's
+   messages), as `HANDOFF-S10.md` "FOR SESSION 11" item 1 says. **To switch the advice card off:
+   `git revert 587fc5ee`**, then tsc, vitest, build + `check:dist-advice`, the Ask layout specs,
+   `installer-rtx.sh coach`, a note at the top of TEST-TOMORROW.md, STATUS, the bundle, the relay.
+2. **The RTX half, after 20:00 PT (not started: session 12 stopped at 16:35).** The runbook is
+   `plans/coach/progress/rtxh.md`; the four start commands and their PASS lines are in the 13:30
+   section below. **M2 first is the relay's wish**, but `rtxh-m2.sh` needs `rtxh-probe.sh`'s
+   Vulkan binary: so submit `rtxh-probe.sh coach`, then `rtxh-m2.sh coach`, then `rtxh-b2d.sh`
+   (+ `score r2`), then `gates-rtx.sh coach --no-node --shards 4`; all take the lock `coach-rtx`
+   and run in submission order; no `installer-rtx.sh` meanwhile. Then a STATUS line with the
+   numbers (the router on Vulkan per language, the probe's rows, M2's rows against its bar, the
+   layout shards) and a message to the relay. **If M2 fails: revert 587fc5ee in the next build**
+   (item 1's steps). The upload of the router file and `ROUTER_OFFERED` are the relay's and the
+   owner's.
+3. **The advice set's next round** (the list under "delivery 5" below: the triage heading under
+   the check, the 25 s after a Stop, Studio's median behind a generation, the caveat's share,
+   one more read of the freeze's last fixes).
+4. **The languages**: the text is staged (`src/coach/ask/advice/text/staging/<lng>.json`, tests
+   `advice.staging.a.test.ts` / `.b.test.ts`; notes `progress/advl-a.md`, `advl-b.md`): every
+   heading as a question, the eight entries each locale lacked, the triage entry, the caveat;
+   each language had a translator and a teacher-reader (real errors caught: pt-BR's caveat
+   contradicted itself; de's "weite Griffe"; left for a native's ear: nl's passive headings,
+   it's "suonare attorno al beat"). Each language still owes, before it can be switched on: asks
+   for the eight new entries; the staged text moved into place with its lookup refit on its own
+   fixtures; its own guards and method frames (the symptom route and the caveat gate are
+   grammar: they do not translate); the check's prompt in that language with its own
+   measurement; two consecutive clean fresh sets. One language at a time.
+5. **`songs-review.spec.ts:191`** ("the verdict does not start where the tab did", 2.05 px against
+   2): an intermittent older than today (3 of 36 on 374afee2); and the two `songs-seek` ones of
+   `HANDOFF-S10.md`. Songs code, a small leg.
+6. Housekeeping: `~/yames-coach-advon-rv` is a scratch worktree (the revert proof: detached at
+   587fc5ee with the revert applied, not committed): unlink its `node_modules`, then
+   `git worktree remove --force` it on a human's word (it holds an uncommitted revert on
+   purpose); `-night` and `-base` are older scratch worktrees. `tests/e2e/probe.sh`'s GPU leg
+   still calls sudo: not run, still to fix.
+
+**What session 12 learned, for whoever briefs the next legs:**
+- A list of complaint words is an open class: three fresh sets and four reads each found a new
+  wording. What held was to enumerate the SAFE side (the forms of a plain how-to) and to gate by
+  the DESTINATION (the entries a faulty instrument can be mistaken for), with an honest answer
+  (the caveat, the triage card) as the default for everything else.
+- A fix that cuts noise by adding a word condition to a safety gate re-opens the gate
+  (`CAVEAT_NEEDS_SOUND`): ask of every such fix "which side is now the enumerated one?".
+- A leg that adds a counted string runs `src/test/i18n.songs-wave.test.ts`; a leg that adds a
+  suite-wide scan test (adv10's `workerActivity.test.ts`) meets the other branches' comments at
+  the merge: the combined vitest run before a delivery is not optional.
+- The DGX's full layout suite takes 11 to 12 minutes: run it on every merged head.
+- An agent that reports while its helpers still run sends their reports to the orchestrator
+  (advl-a): say in every prompt "do not report while a helper runs".
+- The time written in earlier notes of this session before 13:00 ran ahead; `date` is right.
+
+## DELIVERED at 15:45: delivery 5 (code cb004564): THE ADVICE CARD IS ON
 
 - **The switch is one commit: `git revert 587fc5ee`** (on `coach`, merged by cb004564; 68b6fb08
   beside it only makes the screenshot harness draw the card). English only,
