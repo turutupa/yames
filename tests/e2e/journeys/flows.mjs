@@ -159,14 +159,34 @@ export function extrasInSentence(text, lang = "en") {
 }
 
 /**
- * Finding 2's one right answer: the headline (when it is the extra-notes
- * number), the note and the fact line all give the Take's own count
- * (`measures.extras` in the store). Returns { ok, seen } for a check.
+ * The scorer's window, from 1, when it is a stretch of the Take, and the extra
+ * notes counted in it (its rate per four bars, back to a count: pass.rs
+ * EXTRAS_PER_BARS), as `src/session/coachWords.ts` `judgedBars` /
+ * `windowExtras` read them. Null when the window is the whole Take.
  */
-export function extrasAgree(nums, extras, lang = "en") {
-  const seen = { store: extras, headline: nums.metric === "extraNotes" ? nums.headline : "(not the headline)" };
+export function judgedWindow(pass) {
+  if (!pass || typeof pass.windowFromBar !== "number" || !(pass.windowBars >= 1)) return null;
+  if (pass.windowFromBar === 0 && pass.windowBars >= pass.finishedBars) return null;
+  const from = pass.windowFromBar + 1;
+  const rate = pass.checks?.find((c) => c.metric === "extraNotes")?.measured;
+  return { from, to: from + pass.windowBars - 1, extras: typeof rate === "number" ? Math.round((rate * pass.windowBars) / 4) : null };
+}
+
+/**
+ * Findings 2 and 28's one right answer: one count of extra notes per stretch.
+ * The headline (when it is the extra-notes number) is the count in the bars
+ * the verdict judged when those are a stretch of the Take (named over it,
+ * finding 28), else the Take's own count; the fact line gives the Take's own
+ * count (`measures.extras` in the store); every count in the note is one of
+ * the two, and in English says which ("in bars X to Y" / "in the whole Take").
+ * `pass` is the stored `measures.pass`. Returns { ok, seen } for a check.
+ */
+export function extrasAgree(nums, extras, lang = "en", pass = null) {
+  const win = judgedWindow(pass);
+  const inWindow = win && win.extras !== null ? win.extras : extras;
+  const seen = { store: extras, window: win, headline: nums.metric === "extraNotes" ? nums.headline : "(not the headline)" };
   const bad = [];
-  if (nums.metric === "extraNotes" && nums.headline !== extras) bad.push(`headline ${nums.headline}`);
+  if (nums.metric === "extraNotes" && nums.headline !== inWindow) bad.push(`headline ${nums.headline} vs ${inWindow}${win ? ` in bars ${win.from} to ${win.to}` : ""}`);
   const fact = nums.facts?.extras;
   if (fact) {
     const n = (fact.match(/\d+/g) ?? []).map(Number);
@@ -174,9 +194,18 @@ export function extrasAgree(nums, extras, lang = "en") {
     // "no extra notes" / "sin notas de más" carries no digit: right only when the count is 0.
     if (n.length ? !n.includes(extras) : extras !== 0) bad.push(`fact "${fact}"`);
   }
-  const said = nums.note.flatMap((l) => extrasInSentence(l, lang));
+  const said = [];
+  for (const l of nums.note) {
+    for (const n of extrasInSentence(l, lang)) {
+      said.push(n);
+      if (n !== extras && n !== inWindow) bad.push(`note ${n}`);
+      else if (lang === "en" && win && extras !== inWindow) {
+        if (n === inWindow && !new RegExp(`bars ${win.from} to ${win.to}`, "i").test(l)) bad.push(`note "${l}": ${n} without its bars`);
+        if (n === extras && !/whole Take/i.test(l)) bad.push(`note "${l}": ${n} not said to be the whole Take's`);
+      }
+    }
+  }
   seen.note = said;
-  for (const n of said) if (n !== extras) bad.push(`note ${n}`);
   return { ok: typeof extras === "number" && !bad.length, seen: { ...seen, bad } };
 }
 
@@ -202,8 +231,9 @@ export function heldAgrees(nums) {
  * fact line's heard count is the store's whole Take; a fact is ticked only
  * when its own count meets the mark (heard / due against the notes-heard mark,
  * extras per four bars against the extra-notes mark); and when the big number
- * is a rate measured on fewer bars than the Take, the words over it name those
- * bars ("Measured on bars 3 to 6") and the heard fact says "in the whole Take".
+ * is measured on fewer bars than the Take (a rate, or the extra notes counted
+ * in those bars, finding 28), the words over it name those bars ("Measured on
+ * bars 3 to 6") and the heard and extras facts say "in the whole Take".
  * `row` is the stored Take, `marks` the Exercise's passBars.
  */
 export function oneTakeAgrees(nums, row, marks = []) {
@@ -219,17 +249,21 @@ export function oneTakeAgrees(nums, row, marks = []) {
   const extrasMark = mark("extraNotes");
   if (extrasMark && /✓/.test(extras) && m.barsPlayed > 0 && (m.extras * 4) / m.barsPlayed > extrasMark.max) bad.push(`"${extras}" ticked over ${extrasMark.max} in four bars`);
   const pass = m.pass;
-  const windowed = pass && typeof pass.windowFromBar === "number" && !(pass.windowFromBar === 0 && pass.windowBars >= pass.finishedBars);
-  const rate = nums.metric && nums.metric !== "extraNotes";
-  if (windowed && rate) {
-    const from = pass.windowFromBar + 1;
+  const win = judgedWindow(pass);
+  // Every big number, extra notes included (finding 28: "10 extra notes", the
+  // whole Take's, sat under "4 extra notes in bars 1 to 4" and over a pass
+  // mark it was not judged against; this check skipped extra notes, so it passed).
+  // evennessHold is read over the window's last bars (`checkBars`): its own test.
+  if (win && nums.metric && nums.metric !== "evennessHold") {
     // `headlineText` is the whole `session-moved` block: the words over the number included.
-    const named = new RegExp(`bars ${from} to ${from + pass.windowBars - 1}`, "i").test(nums.headlineText ?? "");
-    if (!named) bad.push(`the big number's bars (${from}..) not named`);
+    const named = new RegExp(`bars ${win.from} to ${win.to}`, "i").test(nums.headlineText ?? "");
+    if (!named) bad.push(`the big number's bars (${win.from} to ${win.to}) not named`);
+    if (nums.metric === "extraNotes" && win.extras !== null && nums.headline !== win.extras) bad.push(`big extra-notes number ${nums.headline} vs ${win.extras} in bars ${win.from} to ${win.to}`);
     if (heard && !/whole Take/i.test(heard)) bad.push(`heard fact "${heard}" does not say whole Take`);
     if (m.extras > 0 && extras && !/whole Take/i.test(extras)) bad.push(`extras fact "${extras}" does not say whole Take`);
   }
-  return { ok: !bad.length, seen: { headline: nums.headlineText, facts: nums.facts, bad } };
+  if (!win && nums.metric === "extraNotes" && typeof m.extras === "number" && nums.headline !== m.extras) bad.push(`big extra-notes number ${nums.headline} vs the Take's ${m.extras}`);
+  return { ok: !bad.length, seen: { headline: nums.headlineText, facts: nums.facts, window: win, bad } };
 }
 
 /**

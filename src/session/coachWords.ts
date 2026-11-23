@@ -87,12 +87,24 @@ export function displayValue(check: Pick<BarCheck, "metric" | "value">): number 
  * rate ("0 extra notes") beside "1 extra note" under it. Every place that
  * prints a count of extra notes reads the Take's count, `measures.extras`, and
  * the pass mark beside it says it is per four bars.
+ *
+ * When the scorer judged a stretch of the Take rather than all of it, the
+ * count is that stretch's (e2e finding 28): the big "10 extra notes" (the
+ * whole Take) sat under "4 extra notes in bars 1 to 4" and over a pass mark
+ * it was not judged against. The number is the window's, named with its bars
+ * as the rates are (`numberWindow`), and the whole Take's count is the fact
+ * line's, labelled "in the whole Take". When the window is the whole Take the
+ * Take's own count, so there is one number.
  */
 export function shownValue(
   check: Pick<BarCheck, "metric" | "value">,
-  measures: Pick<TakeMeasures, "extras"> | null | undefined,
+  measures: Partial<Pick<TakeMeasures, "extras" | "pass">> | null | undefined,
 ): number | null {
-  if (check.metric === "extraNotes" && measures) return measures.extras;
+  if (check.metric === "extraNotes" && measures) {
+    const inWindow = judgedBars(measures) ? windowExtras(check, measures) : null;
+    if (inWindow !== null) return inWindow;
+    if (typeof measures.extras === "number") return measures.extras;
+  }
   return displayValue(check);
 }
 
@@ -114,7 +126,7 @@ export function displayBar(check: Pick<BarCheck, "metric" | "min" | "max">): num
  * over the whole Take, `grade.ts`).
  */
 export function judgedBars(
-  measures: Pick<TakeMeasures, "pass"> | null | undefined,
+  measures: Partial<Pick<TakeMeasures, "pass">> | null | undefined,
 ): { from: number; to: number } | null {
   const pass = measures?.pass;
   if (!pass || pass.windowFromBar === undefined || pass.windowBars < 1) return null;
@@ -125,10 +137,10 @@ export function judgedBars(
 
 /**
  * The window the result's big number was measured on, when the result names
- * one: the number is a rate from the scorer's checks (extra notes print the
- * Take's own count, `shownValue`) and the window is not the whole Take. The
- * words over the number name it, and the fact line then says it counts the
- * whole Take.
+ * one: the number is from the scorer's checks (a rate, or the extra notes
+ * counted in the window, `shownValue`) and the window is not the whole Take.
+ * The words over the number name it, and the fact line then says it counts
+ * the whole Take.
  */
 export function shownWindow(
   grade: TakeGrade,
@@ -136,11 +148,7 @@ export function shownWindow(
 ): { from: number; to: number } | null {
   const check = decidingCheck(grade, measures);
   if (!check) return null;
-  // Extra notes print the Take's own count. Only a miss on them is the
-  // window's verdict, and that window is named with its own count
-  // (`windowExtras`) beside the Take's (e2fd review, item 1).
-  if (check.metric === "extraNotes" && check.met !== false) return null;
-  return checkBars(check.metric, measures);
+  return numberWindow(check, measures);
 }
 
 /**
@@ -164,7 +172,7 @@ export function checkBars(
 }
 
 /** How many extra notes fell in the scorer's window: its rate per four bars, back to a count. */
-export function windowExtras(check: Pick<BarCheck, "metric" | "value">, measures: Pick<TakeMeasures, "pass"> | null | undefined): number | null {
+export function windowExtras(check: Pick<BarCheck, "metric" | "value">, measures: Partial<Pick<TakeMeasures, "pass">> | null | undefined): number | null {
   const bars = measures?.pass?.windowBars;
   if (check.metric !== "extraNotes" || check.value === null || !bars) return null;
   return Math.round((check.value * bars) / EXTRAS_PER_BARS);
@@ -172,15 +180,14 @@ export function windowExtras(check: Pick<BarCheck, "metric" | "value">, measures
 
 /**
  * The bars a check's printed number is about, when they are not the whole
- * Take: every rate the scorer reports is its window's; extra notes print the
- * Take's own count (`shownValue`), so they name none. For a line that quotes
- * the number away from the result screen (the ready line, the recap, Ask).
+ * Take: every figure the scorer reports is its window's, the extra notes'
+ * count included (`shownValue`, e2e finding 28). For the result and for a
+ * line that quotes the number away from it (the ready line, the recap, Ask).
  */
 export function numberWindow(
   check: Pick<BarCheck, "metric">,
   measures: Pick<TakeMeasures, "pass"> | Partial<Pick<TakeMeasures, "pass">> | null | undefined,
 ): { from: number; to: number } | null {
-  if (check.metric === "extraNotes") return null;
   return checkBars(check.metric, measures as Pick<TakeMeasures, "pass"> | null | undefined);
 }
 
@@ -331,8 +338,12 @@ export function takeLine(grade: TakeGrade, measures: TakeMeasures, bpm: number):
       }
       // "with 1 extra note", "with 2 extra notes": the plural forms count the
       // Take's extra notes, the same count the fact line gives (e2e finding 2).
+      // When the result's number is a stretch's (`shownWindow`), this count
+      // is not that stretch's, so it says it is the whole Take's, as the fact
+      // line does (e2e finding 28).
       if (measures.extras > 0) {
-        return { key: "session.coach.passedExtras", values: { ...held, count: measures.extras } };
+        const whole = shownWindow(grade, measures) !== null;
+        return { key: whole ? "session.coach.passedExtrasWhole" : "session.coach.passedExtras", values: { ...held, count: measures.extras } };
       }
       return {
         key: measures.heard >= measures.expected ? "session.coach.passed" : "session.coach.passedSome",
@@ -352,6 +363,14 @@ export function takeLine(grade: TakeGrade, measures: TakeMeasures, bpm: number):
           key: check.metric === "notesHeard" ? "session.coach.below.heardBars" : "session.coach.below.notesBars",
           values: { ...values, value: displayValue(check) ?? 0, bar: displayBar(check) ?? 0, from: bars.from, to: bars.to },
         };
+      }
+      // Extra notes decided on a stretch: that stretch's count, named, the
+      // number the result prints over it; the whole Take's is the fact line's
+      // (e2e finding 28: "10 notes I wasn't expecting" under "4 in bars 1 to 4").
+      const extrasBars = check?.metric === "extraNotes" ? numberWindow(check, measures) : null;
+      const inWindow = check && extrasBars ? shownValue(check, measures) : null;
+      if (extrasBars && inWindow !== null) {
+        return { key: "session.coach.below.extrasBars", values: { ...values, count: inWindow, from: extrasBars.from, to: extrasBars.to } };
       }
       const key =
         metric === "even" && measures.heard < measures.expected

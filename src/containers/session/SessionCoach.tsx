@@ -396,14 +396,18 @@ export function lastTakeLead(t: T, outcome: TakeOutcome): string | null {
   if (grade.verdict === "notCaught") return t("session.note.ready.lastNotCaught");
   if (grade.verdict === "passed") return t("session.note.ready.lastPassed", { bpm: outcome.bpm });
   const check = grade.verdict === "belowBar" ? (grade.checks.find((c) => c.met === false) ?? null) : null;
-  // The number the result printed: on extra notes the Take's count (e2e finding 2).
+  // The number the result printed: on extra notes a count (e2e findings 2, 28).
   const value = check ? shownValue(check, outcome.measures) : null;
   if (!check || value === null) return null;
   const metric = t(`session.metric.${metricKey(check.metric)}`);
   // A rate from a stretch of the Take names that stretch, as the result did
   // ("Measured on bars 1 to 4"; e2fd second review, item 2).
+  // Extra notes too: the count in that stretch (e2e finding 28).
   const bars = numberWindow(check, outcome.measures);
-  if (bars) return t("session.note.ready.lastValueBars", { value, metric, from: bars.from, to: bars.to });
+  if (bars) {
+    const key = check.metric === "extraNotes" ? "session.note.ready.lastCountBars" : "session.note.ready.lastValueBars";
+    return t(key, { value, metric, from: bars.from, to: bars.to });
+  }
   // `lastCount` puts the metric's word where each language wants it (before
   // the number in Japanese, Korean and Chinese): the plain word, not the
   // counted one that starts with a counter.
