@@ -60,7 +60,10 @@ copies into `grade.checks`, `met` = `held`) are ONE window's: on a pass the firs
   notes names its bars with their own count: "What held it back · 3 of them in bars 5 to 8" over "4 extra
   notes" (`session.result.judgedExtras`, `windowExtras`).
 - 2 MEDIUM fixed: the extras fact says "in the whole Take" when the window is named (`session.note.fact.extrasWhole`, plural forms).
-- 5 MEDIUM: the build and the layout specs had run (first round above); re-run after the fixes.
+- 5 MEDIUM: the build and the layout specs had run (first round above); re-run after the fixes:
+  coach-e2fd-tsc2, coach-e2fd-vitest3 (12 files, 204 tests), coach-e2fd-build2, coach-e2fd-layout2
+  (214 passed, 52 skipped): all green. (coach-e2fd-vitest2 failed on one old fixture expecting a cross
+  the review's rule removes; the test was updated, with a case that keeps the cross.)
 - 3, 4 MEDIUM left (follow-ups): the right-notes fact (window % over a whole-Take base) and Ask's
   pass-mark-distance card (`cards.ts`, possibly frozen card lines) carry the same two-stretch problem.
   For the orchestrator.
