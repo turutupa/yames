@@ -26,5 +26,13 @@ Branch `coach-e2fa` from `coach` 44a04256. Brief: `plans/tasks/coach/NEXT-LEGS-s
 - Fix: `evennessOf()` in `src/session/progress.ts` (the scorer's check, else the stored headline, else pooled for old rows) read by Progress; the recap leads with `decidingCheck` and its number carries `data-met` (CSS colours only that).
 - Test: `oneNumber.test.ts` "evenness: one number…".
 
-## Gates
-see the final report / `/tmp/coach-orch/s13/e2fa-done`.
+## Review (`/tmp/coach-orch/s13/e2fa-review.md`, MERGE AFTER 1, 2)
+- 1 HIGH fixed: "Last Take" keeps the plain metric word (ja/ko/zh put it before the number; the counted word starts with a counter).
+- 2 HIGH fixed: Ask's distance and "what changed" cards print the Take's count; extras mark "in 4 bars"; `{{gap}}` dropped from `ask.card.distance.short.extras` in 15 locales.
+- 3 MEDIUM fixed: `decidingCheck(grade, measures)` never leads a pass with an over-mark count.
+- 4 MEDIUM left: `coach/context.ts` takeLine feeds the choice prompt's context; changing it changes the frozen rendered prefix (RULES-S10). For the owner/orchestrator.
+- 5, 7, 8, 9 LOW fixed; 6 partly (tests at helper level); 10 left (the metric's existing pl word is the same "dodatkowe").
+
+## Gates (all green, DGX queue)
+- first round: coach-e2fa-tsc, coach-e2fa-vitest (102 files / 1774), coach-e2fa-build, coach-e2fa-layout (result-number, session, session-contrast: 190 passed)
+- after the review: coach-e2fa-tsc2, coach-e2fa-vitest2 (143 files / 4283, incl. src/test i18n + parity, Ask cards, context), coach-e2fa-build2, coach-e2fa-layout2 (190 passed)
