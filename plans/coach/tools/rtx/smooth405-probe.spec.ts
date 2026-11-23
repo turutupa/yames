@@ -88,7 +88,7 @@ async function play(page: Page) {
 async function fetchMs(page: Page, tag: string) {
   const ms = await page.evaluate(async () => {
     const t = performance.now();
-    await fetch(`/src/ipc.ts?probe=${Math.random()}`);
+    await fetch(`/src/ipc.ts?probe=${Date.now()}`);
     return Math.round(performance.now() - t);
   });
   console.log(`PROBE ${tag} fetch=${ms}`);
