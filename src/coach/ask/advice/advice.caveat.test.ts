@@ -27,6 +27,7 @@ import symptomRewordings from "./fixtures/dev/symptom-rewordings.json";
 import adversarial from "./fixtures/dev/adv15b-adversarial.json";
 import review1 from "./fixtures/dev/adv15b-review1.json";
 import review2 from "./fixtures/dev/adv15b-review2.json";
+import review3 from "./fixtures/dev/adv15b-review3.json";
 
 type Fixture = { questions?: { q: string; expect: string[] }[]; none?: string[] };
 const SETS = import.meta.glob<Fixture>("./fixtures/en*.json", { eager: true, import: "default" });
@@ -260,7 +261,8 @@ describe("adv13: who gets what", () => {
     await on();
     for (const [q, id] of [
       ["how hard should i press", "fretting.pressure"],
-      ["how do i palm mute for chugging riffs", "picking.palmMute"],
+      // ("chugging" left the tail's words in the fourth round: a sound word.)
+      ["how do i palm mute for metal riffs", "picking.palmMute"],
       ["where on the fret should my finger go", "fretting.placement"],
       ["how should my strumming arm move", "picking.strumming"],
       // adv15b's third round: "how do i bend a string to the right pitch" left this list ("pitch" is a predicate
@@ -295,11 +297,12 @@ describe("adv13: who gets what", () => {
   // over, said plainly in progress/adv13.md (69% of it statements; "am i <verb>ing" as a method frame would cut 5).
   // After the re-read (adv14): 155 of 710 (21.8%; "how long should bass notes be" twice in, a bend how-to out,
   // en-7's "they sound sloppy" back as adv11's card).
-  // adv15b: 139 of 709 (19.6%; 143 of 788, 18.1%, with en-13 and en-14): the closed safe forms took some off (each
+  // adv15b's fourth round (narrowing only): 147 of 706 (20.8%; 153 of 785, 19.5%, with en-13 and en-14), reported as
+  // it is. Earlier: 139 of 709 (19.6%; 143 of 788, 18.1%, with en-13 and en-14): the closed safe forms took some off (each
   // listed in plans/coach/progress/adv15b.md); every frame's tail must parse as a closed grammar, which put some back;
   // no symptom or fault question is bare. 709: "how do i start in time with the click, my first note is always off"
   // is the triage card now ("off" alone is no timing word).
-  it("the caveat's share of technique cards on the development sets, pinned (139 of 709)", async () => {
+  it("the caveat's share of technique cards on the development sets, pinned (147 of 706)", async () => {
     await on();
     let cards = 0;
     let caveats = 0;
@@ -309,7 +312,7 @@ describe("adv13: who gets what", () => {
       cards += 1;
       if (a.caveat) caveats += 1;
     }
-    expect([caveats, cards]).toEqual([139, 709]);
+    expect([caveats, cards]).toEqual([147, 706]);
   });
 
   it("adv15b, the closed safe forms: the development sets' plain how-tos that are not in an asking frame get the entry bare", async () => {
@@ -353,7 +356,7 @@ describe("adv13: who gets what", () => {
 
   it("the reads of adv15b: a frame is safe only with a tail that parses; of their lists only the plain questions are bare", async () => {
     await on();
-    for (const review of [review1, review2]) {
+    for (const review of [review1, review2, review3]) {
       const qs = Object.values(review.lists).flat();
       expect(qs.filter((q) => kind(adviceFor(q, "en")) === "bare")).toEqual(review.plainBare);
     }
@@ -368,8 +371,25 @@ describe("adv13: who gets what", () => {
       "the old guitar in the cupboard plays awful",
       "when i strum my chords is horrible",
       "when i change chords it is a mess",
+      "how do i play on a neck with sharp frets",
+      "how do i play with high strings",
+      "my notes are ahead of the beat and kinda fuzzy",
+      "old guitar from my dad plays terrible",
+      "how do i fret notes quieter than the open strings",
     ]) {
       expect(kind(adviceFor(q, "en")), q).not.toBe("bare");
+    }
+  });
+
+  it("the third read, finding 4: the lookup is linear: a 300-word question and a 36-noun tail each in under 50 ms", async () => {
+    await on();
+    adviceFor("how do i palm mute", "en");
+    const long = `how do i play ${Array.from({ length: 296 }, (_, i) => ["g", "c", "d", "the"][i % 4]).join(" ")}`;
+    for (const q of [long, "how do i play g c d g c d g c d g c d g c d g c d g c d g c d g c d g c d g c d g c d the"]) {
+      const t0 = performance.now();
+      adviceFor(q, "en");
+      instrumentComplaint(q);
+      expect(performance.now() - t0, q.slice(0, 40)).toBeLessThan(50);
     }
     for (const q of [
       "working on bends they go sour",
@@ -509,10 +529,12 @@ describe("adv13: the development sets through adviceFor (switch on), against 're
       "en-2": [142, 1, 5, 1],
       "en-3": [66, 0, 3, 0],
       "en-4": [0, 2, 0, 1],
-      // adv15b: 147 ("how do i start in time with the click, my first note is always off" is the triage card).
-      "en-5": [147, 1, 6, 0],
+      // adv15b: 146 ("how do i start in time with the click, my first note is always off" and "bass and kick drum
+      // dont sound tight together" are the triage card).
+      "en-5": [146, 1, 6, 0],
       "en-6": [0, 3, 0, 3],
-      "en-7": [138, 1, 7, 0],
+      // adv15b: 137 ("what do i do when the next chord isnt ready in time while strumming" is the triage card).
+      "en-7": [137, 1, 7, 0],
       "en-8": [0, 3, 1, 3],
       "en-9": [15, 19, 5, 4],
       "en-10": [15, 2, 6, 2],

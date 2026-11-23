@@ -174,6 +174,35 @@ right-first shown 616 / lost 42, caveat **119 of 649 (18.3%)**; 8B 40 / 40 / 97 
 (19.1%)**. Gates: vitest (eight advice files) `coach-adv15b-vt10` 651 passed, 9 skipped; build + check:dist-advice
 `coach-adv15b-build5` 0.
 
+## 4d. The third read (`/tmp/coach-orch/s13/adv15b-review3.md`: MERGE AFTER 1 to 4) and the fourth round (NARROWING ONLY)
+
+Every hunk removes bare outcomes (the bare lists over every regression list only shrank: `diff` of the probe's BARE
+lines, r3-6 -> r4-3):
+1. The predicate words (high, low, flat, sharp, short, long, loose, heavy, muted, quiet, loud, clean, clear, dead,
+   wrong, punchy, nice, chuggy; quieter / louder / softer) are in no tail class at all; the string's name "the high /
+   low e" is the one fixed phrase. "than" only after faster / slower. No noun phrase straight after another except the
+   time phrase (every / each / this time, day ...). "sound" is no tail word; a gerund after a noun only in the
+   enumerated compounds. A frame's unparsed tail with a predicate word before a part of the instrument ("with sharp
+   frets") is a statement on a non-prone entry.
+4. The parser is a hand-written linear one (`parseTail`), and a safe tail is at most eight words; a test holds a
+   300-word question and the reader's 36-noun tail under 50 ms each.
+2. INSTRUMENT_ITSELF: the determiner optional at the question's start and after the clause openers.
+3. The timing veto only when the predicate up to the clause boundary IS the timing phrase, and not when the boundary
+   opens a second predicate with no subject ("... ahead of the beat and kinda fuzzy").
+7. LAYOUT: only an intensifier before the map word; "everywhere" only as "are everywhere". 9. The sound verbs in
+   INSTRUMENT_VERB.
+(8, the cost asides, not done: a widening.)
+
+Fourth-round numbers: share at the lookup **147 of 706 (20.8%)** (153 of 785, 19.5%, with en-13 / en-14); right-first
+**656** (lost to triage: "my first note is always off" with the click, "bass and kick drum dont sound tight
+together", "what do i do when the next chord isnt ready in time while strumming"); symptom bare 0; the 55 and the 33
+unchanged with 0 bare; my 216 and the helper's 30: 0 bare; all three readers' lists pinned (`adv15b-review1/2/3.json`).
+The third reader's 80 realistic complaints: delivered 2 bare, head 0 (`/tmp/coach-orch/s13/adv15b-realistic.md`).
+With the check (`coach-adv15b-dev5-4b`, `-dev5-8b`, 854 each, all answered): 4B symptom 55 / 39 / 83 / **0**,
+right-first shown 614 / lost 42, caveat **127 of 646 (19.7%)**; 8B 40 / 40 / 97 / **0**, 637 / 19, **137 of 672
+(20.4%)**. Gates: vitest (eight advice files) `coach-adv15b-vt12` 652 passed, 9 skipped; build + check:dist-advice
+`coach-adv15b-build6` 0.
+
 ## 5. Gates (at the code commit)
 
 - tsc `coach-adv15b-tsc2` 0 (tsc1 failed on the unused `TIMING_FEEL`, removed).

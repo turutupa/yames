@@ -1002,20 +1002,10 @@ const NOTE_SUBJECT = new RegExp(
   "g",
 );
 /**
- * advr finding 2: the timing, feel or memory word vetoes the statement only as its predicate (within three words
- * after the noun: "my notes are rushed in the solo"), and duration or stiffness words are no veto ("my notes end too
- * early" is about how long they last).
+ * The reads of adv15b (first read finding 7, second read finding 2): with the beat, the metronome or the timing named
+ * anywhere, "early / behind / off (the) beat" about the notes or chords is timing too (`timingClause`); no "click".
  */
-const NOTE_TIMING = new RegExp(
-  "\\b(rush\\w*|dragg?\\w*|late|ahead|uneven\\w*|sloppy|in time|out of time|on time|together|off beat|boring|robotic|mechanical|tempo|beats?|rhythm|timing|bpm|metronome|forget\\w*|forgot|remember\\w*|memori\\w*|names?)\\b",
-);
-/**
- * The read of adv15b, finding 7 (closed safe exceptions): with the beat, the metronome or the timing named anywhere,
- * "early / late / behind / ahead" as the predicate is timing too; a spacing predicate is the layout.
- */
-// The second read, finding 2: only for notes or chords, and "off" only as "off (the) beat" / "off time"; no "click".
 const TIMING_CONTEXT = /\b(beat|beats|metronome|timing|tempo|bpm|drummer|drums|groove)\b/;
-const TIMING_PLACE = /\b(early|late|behind|ahead|off (the )?beat|off time)\b/;
 const TIMED_NOUN = /^(notes?|chords?)$/;
 /** A chord shape that is hard for the player's hands: the player's reach, not the instrument. */
 const CHORD_DIFFICULTY = /^ (is|are) (\w+ )?(hard|difficult|tricky) (for|to) (my|me)\b/;
@@ -1039,8 +1029,10 @@ const ANY_SUBJECT = new RegExp(
  * The second read, finding 3: the notes or the fretboard as a MAP the player learns, never a size word, never the
  * neck, the frets or the action.
  */
+// The third read, finding 7: only an intensifier between the verb and the map word; "everywhere" only as "are
+// everywhere".
 const LAYOUT =
-  /^ (is|are|seems?|feels?) (\w+ )?(confusing|overwhelming|a mystery|a maze|everywhere|hard to (learn|memori\w+|remember|read|find)|too many)\b/;
+  /^ ((is|are|seems?|feels?) ((so|really|just|pretty|kind of|a bit) )?(confusing|overwhelming|a mystery|a maze|hard to (learn|memori\w+|remember|read|find)|too many)|(is|are) everywhere)\b/;
 const MAP_NOUN = /^(notes?|fretboard)$/;
 /** The second read, finding 6: what a pronoun's statement may be, enumerated whole (after a / an / the, the nouns). */
 const PRONOUN_SAFE =
@@ -1051,6 +1043,29 @@ function agrees(noun: string, predicate: string): boolean {
   const verb = predicate.trim().split(" ")[0];
   if (/^(went|kept|got|was|were)$/.test(verb) || noun === "mine") return true;
   return /^(notes|strings|chords|frets|they)$/.test(noun) === /^(are|feel|go|keep|seem|get|sound)$/.test(verb);
+}
+/**
+ * The third read, finding 3: a timing or feel word vetoes the statement only when the predicate up to the clause's
+ * boundary IS the timing phrase ("my notes are rushed in the solo", "they sound sloppy"); "my notes are ahead of the
+ * beat and kinda fuzzy" goes on to a second clause, which is read as its own predicate.
+ */
+const TIMING_WORDS =
+  "rush\\w*|dragg?\\w*|late|ahead|uneven\\w*|sloppy|in time|out of time|on time|together|off beat|boring|robotic|mechanical";
+const CLAUSE_BOUNDARY = /\b(and|but|because|cause|cuz|when|while|if|should|how|what|can|could|do|does)\b/;
+function timingClause(after: string, place: boolean): boolean {
+  const b = CLAUSE_BOUNDARY.exec(after);
+  const clause = (b ? after.slice(0, b.index) : after).trim();
+  // What follows the boundary with no subject of its own is this subject's second predicate ("... ahead of the beat
+  // and kinda fuzzy"): no veto then.
+  if (b && !/^(and|but|because|cause|cuz|when|while|if) (i|you|we|it|they|he|she|my|the|this|that|there|everything|nothing)\b|^(should|how|what|can|could|do|does)\b/.test(after.slice(b.index))) {
+    return false;
+  }
+  const words = place ? `${TIMING_WORDS}|early|behind|off (the )?beat|off time` : TIMING_WORDS;
+  const re = new RegExp(
+    `^(is|are|was|were|feels?|seems?|sounds?|sounding|comes?( in| out)?|keeps? being|gets?|go|goes)( (always|a bit|slightly|kinda|kind of|so|too|really|all|pretty|way|just|often))*` +
+      ` (${words})( (of|on|with|to|behind) (the )?(beat|metronome|drums|drummer|groove|click|song|band|track))?( (in|on|at|during) (the|my|a) \\w+)?$`,
+  );
+  return re.test(clause);
 }
 function noteSubject(s: string): boolean {
   for (const m of s.matchAll(ANY_SUBJECT)) {
@@ -1063,8 +1078,8 @@ function noteSubject(s: string): boolean {
     // A gerund's place ("jumping up the neck sounds sloppy"): the subject is the gerund, not the place.
     if (/\b\w+ing (along|on|in|at|up|down|across|over|to|from)( (the|my|a))? $/.test(before)) continue;
     // A feel or timing word about the notes, chords or "they / it" ("they sound sloppy", adv14's finding 5).
-    if ((TIMED_NOUN.test(noun) || /^(it|they)$/.test(noun)) && NOTE_TIMING.test(predicate)) continue;
-    if (TIMED_NOUN.test(noun) && TIMING_CONTEXT.test(s) && TIMING_PLACE.test(predicate)) continue;
+    const after = s.slice(m.index + m[0].length);
+    if ((TIMED_NOUN.test(noun) || /^(it|they)$/.test(noun)) && timingClause(after, TIMED_NOUN.test(noun) && TIMING_CONTEXT.test(s))) continue;
     if (MAP_NOUN.test(noun) && LAYOUT.test(predicate)) continue;
     if (SPACING_RE.test(predicate)) continue;
     if (/^chords?$/.test(noun) && CHORD_DIFFICULTY.test(predicate)) continue;
@@ -1074,8 +1089,7 @@ function noteSubject(s: string): boolean {
   for (const m of s.matchAll(NOTE_SUBJECT)) {
     const predicate = m[m.length - 1] ?? "";
     const noun = /(\w+)$/.exec(m[0])?.[1] ?? "";
-    if (TIMED_NOUN.test(noun) && NOTE_TIMING.test(predicate)) continue;
-    if (TIMED_NOUN.test(noun) && TIMING_CONTEXT.test(s) && TIMING_PLACE.test(predicate)) continue;
+    if (TIMED_NOUN.test(noun) && timingClause(s.slice(m.index + m[0].length), TIMING_CONTEXT.test(s))) continue;
     // The second read, finding 11: the spacing veto bound to the predicate.
     if (SPACING_RE.test(predicate)) continue;
     if (/^chords?$/.test(noun) && CHORD_DIFFICULTY.test(predicate)) continue;
@@ -1104,10 +1118,11 @@ const INSTRUMENT_DET = "(my|the|this|that|these|those)( (?!(rhythm|lead|slide|ba
 const NOT_A_STATEMENT = "(which|what|who|whether|is|are|was|does|do|did|can|could|should|would|will|how|when|where)";
 const INSTRUMENT_HAS_SAFE = "(has|have) ((\\d+|\\w+) (frets|strings)|a (\\w+ )?(neck|scale|body|bridge|fretboard|headstock|cutaway)\\b)";
 const INSTRUMENT_VERB =
-  "((just|always|never|still|really|actually|so|too|kind of|now|also) )?(is|are|was|were|has|have|had|does|do|did|can|could|will|would|should|may|might|must|keeps?|gets?|feels?|seems?|sounds?|looks?|plays?|refuses?|wont|cant)\\b";
+  // (The third read, finding 9: the sound verbs too: "my new guitar buzzes".)
+  "((just|always|never|still|really|actually|so|too|kind of|now|also) )?(is|are|was|were|has|have|had|does|do|did|can|could|will|would|should|may|might|must|keeps?|gets?|feels?|seems?|sounds?|looks?|plays?|refuses?|wont|cant|buzz\\w*|rattl\\w*|rings?|hums?|dies|fizz\\w*|clanks?)\\b";
 /** The words of `INSTRUMENT_VERB`, so the span before it holds none of them (the first verb is the one read). */
 const INSTRUMENT_VERB_WORD =
-  "(is|are|was|were|has|have|had|does|do|did|can|could|will|would|should|may|might|must|keeps?|gets?|feels?|seems?|sounds?|looks?|plays?|refuses?|wont|cant)\\b";
+  "(is|are|was|were|has|have|had|does|do|did|can|could|will|would|should|may|might|must|keeps?|gets?|feels?|seems?|sounds?|looks?|plays?|refuses?|wont|cant|buzz\\w*|rattl\\w*|rings?|hums?|dies|fizz\\w*|clanks?)\\b";
 const INSTRUMENT_ROLE =
   "(lines?|parts?|notes?|players?|playing|practi\\w+|technique|skills?|teachers?|lessons?|riffs?|solos?|books?|course|routine|class|tabs?|chords?|songs?|music|scales?|exercises?|neck|fretboard|frets|strings|hero|teacher|tutor|channel|video|videos|app)";
 const INSTRUMENT_ITSELF = new RegExp(
@@ -1116,7 +1131,9 @@ const INSTRUMENT_ITSELF = new RegExp(
     // instrument, up to seven words of any kind (a relative clause, a place: "the old guitar in the cupboard plays
     // awful", "the bass i got second hand from a shop is awful") may stand before its verb; not a role noun after it
     // ("my guitar teacher says"), and "is a / an <kind or name>" is no statement ("the guitar i use is a yamaha").
-    `|(^|\\b(and|but|so|because|cause|cuz|now|honestly|though|although|when) )${INSTRUMENT_DET} ${INSTRUMENT_NOUN}\\b(?! ${INSTRUMENT_ROLE}\\b)( (?!${INSTRUMENT_VERB_WORD}|(how|what|why|where|when|which|who)\\b)\\w+){0,7}? (?!${INSTRUMENT_HAS_SAFE})(?!(is|was) (a|an) (\\w+ )?${INSTRUMENT_NOUN}\\b)${INSTRUMENT_VERB}` +
+    // The third read, finding 2: the determiner optional there ("old guitar from my dad plays terrible"), up to two
+    // words before the noun that are not a role, a gerund ("learning guitar is"), a pronoun or a question word.
+    `|(^|\\b(and|but|so|because|cause|cuz|now|honestly|though|although|when) )(${INSTRUMENT_DET} |((?!(rhythm|lead|slide|backing|how|what|why|where|when|which|who|i|you|we|is|are|do|does|did|can|should|could|would|will)\\b)(?!\\w+ing\\b)\\w+ ){0,2})${INSTRUMENT_NOUN}\\b(?! ${INSTRUMENT_ROLE}\\b)( (?!${INSTRUMENT_VERB_WORD}|(how|what|why|where|when|which|who)\\b)\\w+){0,7}? (?!${INSTRUMENT_HAS_SAFE})(?!(is|was) (a|an) (\\w+ )?${INSTRUMENT_NOUN}\\b)${INSTRUMENT_VERB}` +
     `|\\b(is|are|does|do|did|was|were) ${INSTRUMENT_DET} ${INSTRUMENT_NOUN}\\b(?! ${INSTRUMENT_ROLE}\\b)` +
     // Bounded to a clause's length (the read of adv15b, finding 9), from a clause's start (the second read, finding 8).
     `|(^|\\b(and|but|so|now|honestly|because) )(?!${NOT_A_STATEMENT}\\b)(\\w+ ){0,8}(is|are|was|feels?|gets?|seems?|becomes?)\\b(?!${SPACING})( \\w+){0,8} (on|with|for) ${INSTRUMENT_DET} ${INSTRUMENT_NOUN}\\b` +
@@ -1194,17 +1211,17 @@ const TAIL_CLASSES: Record<string, string> = {
     "hand hands finger fingers thumb thumbs wrist wrists arm arms palm palms pinky fingertip fingertips knuckle " +
     "knuckles elbow shoulder posture vibrato legato staccato dynamics accent accents chops trill trills hammer hammers " +
     "ons offs bends slides fingerstyle fingerpicking speed step steps space player players control purpose memory " +
-    "heart ear it them me myself e a b c d f g metal rock blues jazz funk country punk pop folk reggae sound",
+    "heart ear it them me myself e a b c d f g metal rock blues jazz funk country punk pop folk reggae vs",
   // M: modifiers, only before a noun.
   M:
     "power barre open top bottom middle lead rhythm alternate economy hybrid tremolo sweep palm ghost double walking " +
     "fingerstyle major minor pentatonic dorian diatonic seventh triad sheet warm left right fretting picking plucking " +
     "strumming index ring bass guitar acoustic electric two three four five six whole half second third fourth fifth " +
     "sixth eighth ninth tenth eleventh twelfth next last exact correct target new same different single string " +
-    "unused picked real pro professional classical metal rock blues jazz funk country chunky chugging percussive " +
-    // Words that can be a predicate about a note or the instrument: ONLY directly before a noun ("muted notes", "a
-    // clean sound", "the high e"), never after one, never last (the orchestrator's ruling on the second read).
-    "high low flat sharp short long loose heavy muted quiet loud clean clear dead wrong punchy nice chuggy",
+    // The third read, finding 1: no word that can be a predicate about a note or the instrument (high, low, flat,
+    // sharp, short, long, loose, heavy, muted, quiet, loud, clean, clear, dead, wrong ...) is in any class, not even
+    // as a modifier: "with high strings", "loose frets", "dead strings" state the instrument's fault.
+    "unused picked real pro professional classical metal rock blues jazz funk country",
   // F: either a modifier or an adverb.
   F: "first even",
   // V: the player's actions, base and -ing forms.
@@ -1221,10 +1238,11 @@ const TAIL_CLASSES: Record<string, string> = {
   // A: manner adverbs.
   A:
     "properly correctly cleanly accurately quickly fast faster slowly slower smoothly evenly together steadily " +
-    "consistently loosely lightly firmly gently better well exactly closer further harder softer louder quieter hard " +
+    "consistently loosely lightly firmly gently better well exactly closer further harder hard daily " +
     "enough more less instead close",
   // P: prepositions; R: particles and prepositions that may also stand after a verb.
-  P: "to of on in at for with from into onto over under behind near between across along around about through by without than as like during before after",
+  // (No "than": "quieter than the open strings" is a comparison of how notes sound; "faster than" is read as "vs".)
+  P: "to of on in at for with from into onto over under behind near between across along around about through by without as like during before after vs",
   R: "up down off out",
   T: "",
   W: "when while",
@@ -1235,16 +1253,112 @@ const TAIL_CLASSES: Record<string, string> = {
 const TAIL_CLASS = new Map<string, string>();
 for (const [c, words] of Object.entries(TAIL_CLASSES)) for (const w of words.split(" ").filter(Boolean)) if (!TAIL_CLASS.has(w)) TAIL_CLASS.set(w, c);
 TAIL_CLASS.set("to", "T");
-// A noun phrase; a verb phrase (a particle only straight after its verb: "fly off the strings", never "notes out");
-// "to" is a preposition or the infinitive's.
-// An H or G word heads a noun phrase only after a determiner or a modifier ("a slide", "the 5th fret", "palm
-// muting"), so "the strings bend" (a noun then a verb) never parses as one phrase.
-// A technique's gerund may follow a noun as a compound ("palm muting", "string skipping"); a verb never does.
-const TAIL_NP = "(?:D?[MFG]{0,3}N{1,3}G?|(?:D[MFG]{0,3}|[MFG]{1,3})[HG])";
-const TAIL_VP = `[VH]+R?(?:${TAIL_NP}|G)?`;
-const TAIL_UNIT = `(?:${TAIL_NP}|[PT](?:${TAIL_NP}|G|${TAIL_VP})|[AF]|T${TAIL_VP}|WI${TAIL_VP}|Q(?:${TAIL_NP})?)`;
-// The tail may open with the frame verb's particle ("how do i bend up to the right note").
-const TAIL_GRAMMAR = new RegExp(`^(?:${TAIL_VP}|G|R)?(?:${TAIL_UNIT}|O(?:${TAIL_VP})?)*$`);
+/**
+ * The tail's parser (the third read, finding 4: LINEAR, one pass, no backtracking). A noun phrase is [determiner]
+ * [up to three modifiers] then up to three nouns, or an H / G word heading it after a determiner or a modifier ("a
+ * slide", "the 5th fret", "my picking"), so "the strings bend" never parses as one phrase. A verb phrase is
+ * verbs, [a particle straight after them: "fly off the strings"], [a noun phrase or a gerund]. Units: a noun phrase
+ * (never straight after another: finding 5), a preposition or "to" + noun phrase / gerund / verb phrase, a manner
+ * adverb, "when i" + verb phrase, which / what [+ noun phrase], or / and [+ verb phrase]. The tail may open with a
+ * verb phrase, a gerund or the frame verb's particle ("how do i bend | up to the note").
+ */
+function tailNP(c: string, i: number): number {
+  let j = i;
+  const det = c[j] === "D";
+  if (det) j += 1;
+  let mods = 0;
+  while (mods < 3 && (c[j] === "M" || c[j] === "F" || c[j] === "G")) {
+    j += 1;
+    mods += 1;
+  }
+  if (c[j] === "N") {
+    let n = 0;
+    while (n < 3 && c[j] === "N") {
+      j += 1;
+      n += 1;
+    }
+    return j;
+  }
+  if ((det || mods > 0) && (c[j] === "H" || c[j] === "G")) return j + 1;
+  // A gerund modifier was the head after all ("my picking | faster").
+  if (mods > 0 && c[j - 1] === "G" && (det || mods > 1)) return j;
+  return -1;
+}
+/** A verb phrase from `i`: the end and whether it ended in a noun phrase, or null. */
+function tailVP(c: string, i: number): { end: number; np: boolean } | null {
+  let j = i;
+  while (c[j] === "V" || c[j] === "H") j += 1;
+  if (j === i) return null;
+  if (c[j] === "R") j += 1;
+  const k = tailNP(c, j);
+  if (k > 0) return { end: k, np: true };
+  if (c[j] === "G") return { end: j + 1, np: false };
+  return { end: j, np: false };
+}
+function parseTail(c: string): boolean {
+  let i = 0;
+  let lastNP = false;
+  const vp0 = tailVP(c, 0);
+  if (vp0) {
+    i = vp0.end;
+    lastNP = vp0.np;
+  } else if (c[0] === "G" || c[0] === "R") i = 1;
+  while (i < c.length) {
+    const ch = c[i];
+    if (ch === "O") {
+      const vp = tailVP(c, i + 1);
+      i = vp ? vp.end : i + 1;
+      lastNP = vp ? vp.np : false;
+    } else if (ch === "P" || ch === "T") {
+      const k = tailNP(c, i + 1);
+      if (k > 0) {
+        i = k;
+        lastNP = true;
+      } else if (c[i + 1] === "G") {
+        i += 2;
+        lastNP = false;
+      } else {
+        const vp = tailVP(c, i + 1);
+        if (!vp) return false;
+        i = vp.end;
+        lastNP = vp.np;
+      }
+    } else if (ch === "A" || ch === "F") {
+      i += 1;
+      lastNP = false;
+    } else if (ch === "W" && c[i + 1] === "I") {
+      const vp = tailVP(c, i + 2);
+      if (!vp) return false;
+      i = vp.end;
+      lastNP = vp.np;
+    } else if (ch === "Q") {
+      const k = tailNP(c, i + 1);
+      i = k > 0 ? k : i + 1;
+      lastNP = k > 0;
+    } else {
+      if (lastNP) return false;
+      const k = tailNP(c, i);
+      if (k < 0) return false;
+      i = k;
+      lastNP = true;
+    }
+  }
+  return true;
+}
+/** The third read, finding 4: a tail of more than eight words is never safe (and the parse stays short). */
+const TAIL_MAX_WORDS = 8;
+/** Fixed phrases read as one word before the parse (each a closed form). */
+const TAIL_PHRASES: readonly [RegExp, string][] = [
+  [/\b(right next to|next to|close to|on top of|in front of)\b/g, "near"],
+  // The string's own name (the one place "high" / "low" may stand).
+  [/\bthe (high|low) e( string)?\b/g, "the e"],
+  // The enumerated technique compounds (a gerund after a noun nowhere else).
+  [/\b(palm muting|string skipping|alternate picking|economy picking|hybrid picking|finger picking)\b/g, "technique"],
+  // "than" only after faster / slower.
+  [/\b(faster|slower) than\b/g, "$1 vs"],
+  // The closed time phrase, the one noun phrase that may follow another ("scales every day").
+  [/\b(every|each|this|that|one) (time|day|week|morning|night|evening)\b/g, "daily"],
+];
 /**
  * Safe asides, each a WHOLE closed clause (the orchestrator's ruling): at the END of the question, the player's
  * handedness, being a beginner, small hands, little time, or the week they are in; inside the frame, "a whole / half
@@ -1266,18 +1380,20 @@ const TAIL_ASIDES: readonly RegExp[] = [
   /^(on|ons|off|offs)$/,
 ];
 function safeTail(tail: string): boolean {
-  // Compound prepositions read as one ("right next to the fret").
-  let t = tail.trim().replace(/\b(right next to|next to|close to|on top of|in front of)\b/g, "near");
+  let t = tail.trim();
+  for (const [re, to] of TAIL_PHRASES) t = t.replace(re, to);
   for (const re of TAIL_ASIDES) t = t.replace(re, " ").trim();
   const words = t.replace(/\s+/g, " ").trim();
   if (words === "") return true;
+  const list = words.split(" ");
+  if (list.length > TAIL_MAX_WORDS) return false;
   let classes = "";
-  for (const w of words.split(" ")) {
+  for (const w of list) {
     const c = TAIL_CLASS.get(w) ?? (/^\d+(st|nd|rd|th|s)?$/.test(w) ? "M" : null);
     if (c === null) return false;
     classes += c;
   }
-  return TAIL_GRAMMAR.test(classes);
+  return parseTail(classes);
 }
 /** The frame's own words and its tail, or null when no asking frame opens the question. */
 function frameTail(s: string): string | null {
@@ -1421,7 +1537,10 @@ const PREDICATE_AFTER_NOUN = new RegExp(
     "((high|low|flat|sharp|short|long|loose|heavy|muted|quiet|loud|clean|clear|dead|wrong|weird|awful|bad)(?! (notes?|strings?|chords?|frets?|e|sound|tone|parts?|lines?|riffs?)\\b)" +
     "|(off|out|up)(?! (the|a|an|my|of|to|in|on|at)\\b))",
 );
-const FRETTING_VERB =/\b(fret|frets|fretting|fretted|press|pressing|squeeze|squeezing|grip|gripping|barre|hold|holding)\b/;
+/** The third read, finding 1: a predicate word before a part of the instrument states its fault ("with sharp frets"). */
+const PREDICATE_BEFORE_PART =
+  /\b(high|low|flat|sharp|short|long|loose|heavy|muted|quiet|loud|dead|wrong|old|rusty|worn|bent|warped|rough|stiff|tight|thick|thin)( \w+)? (strings?|frets?|neck|action|nut|bridge|fretboard|body|saddle|pickups?)\b/;
+const FRETTING_VERB = /\b(fret|frets|fretting|fretted|press|pressing|squeeze|squeezing|grip|gripping|barre|hold|holding)\b/;
 export function instrumentComplaint(text: string): boolean {
   const s = normalizeQuestion(text).replace(/\?/g, "").trim();
   // Re-read adv13 finding 2: an instrument-noun subject or a result clause is the instrument's in ANY frame; a
@@ -1439,7 +1558,7 @@ export function instrumentComplaint(text: string): boolean {
   // the neck or the action, is such a statement too.
   const tail = frameTail(s) ?? openFormTail(s);
   if (tail === null || safeTail(tail)) return false;
-  return FRETTING_VERB.test(s.slice(0, s.length - tail.length)) || PREDICATE_AFTER_NOUN.test(tail);
+  return FRETTING_VERB.test(s.slice(0, s.length - tail.length)) || PREDICATE_AFTER_NOUN.test(tail) || PREDICATE_BEFORE_PART.test(tail);
 }
 /**
  * Whether `query` is a plain how-to for entry `doc`: (a) a method frame, (b) no fix verb, (b2) no instrument-noun
