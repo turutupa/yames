@@ -83,7 +83,8 @@ test("one press: the player's bar, then the demo, in the safe order", async ({ p
   expect(round).toBeGreaterThan(0);
   // The Take's bar the chip names, read from the strip: the tune-th cell of
   // the round-th group (each cell's number is the Take's bar).
-  const cell = page.locator(".coach-bars-round").nth(round - 1).locator("li.coach-bar").nth(tune - 1);
+  const cell = page
+    .locator('[data-testid="coach-note"] [data-testid="coach-bars"] .coach-bars-round').nth(round - 1).locator("li.coach-bar").nth(tune - 1);
   const takeBar = Number(/\d+/.exec((await cell.textContent()) ?? "")?.[0] ?? NaN);
   expect(takeBar, "the strip's cell for the chip's bar").toBeGreaterThan(0);
   await page.evaluate(() => {

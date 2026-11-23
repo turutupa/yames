@@ -31,7 +31,10 @@ import { useRef } from "react";
 
 /** The rule, without React: is the input quiet, as the chip should say it? */
 export function inputQuiet(hasSignal: boolean, heardSinceOpen: boolean, present = true): boolean {
-  return !hasSignal && (!heardSinceOpen || !present);
+  // A device that is gone is quiet whatever the level says: once its stream
+  // dies the spectrum thread keeps re-reading the last samples it got, so a
+  // device unplugged while sounding would keep a stale level up (e2fg review 2).
+  return !present || (!hasSignal && !heardSinceOpen);
 }
 
 /**
@@ -61,6 +64,7 @@ export function useInputQuiet(
     takesAtOpen.current = heardTakes;
   }
   if (heardTakes < takesAtOpen.current) takesAtOpen.current = heardTakes;
-  if (hasSignal || heardTakes > takesAtOpen.current) heard.current = true;
+  // Nothing a gone device reports counts as heard (its level may be stale).
+  if (present && (hasSignal || heardTakes > takesAtOpen.current)) heard.current = true;
   return inputQuiet(hasSignal, heard.current, present);
 }

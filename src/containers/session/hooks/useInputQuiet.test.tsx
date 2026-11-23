@@ -89,6 +89,16 @@ describe("useInputQuiet", () => {
     expect(result.current).toBe(false);
   });
 
+  it("unplugged while sounding: No signal, though the stale level stays up (e2fg review 2, MEDIUM 1)", () => {
+    const { result, rerender } = renderHook(({ s, p }) => useInputQuiet(s, 1, "on|Interface A|0", p), {
+      initialProps: { s: true, p: true },
+    });
+    expect(result.current).toBe(false);
+    rerender({ s: true, p: false });
+    expect(result.current).toBe(true);
+    expect(inputQuiet(true, true, false)).toBe(true);
+  });
+
   it("the device list refreshing while the device stays listed changes nothing", () => {
     const { result, rerender } = renderHook(({ s, p }) => useInputQuiet(s, 1, "on|Interface A|0", p), {
       initialProps: { s: false, p: true },
