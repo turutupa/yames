@@ -3431,6 +3431,37 @@ mod router_tests {
 
     const BODY: &[u8] = b"GGUF a small stand-in for the router's weights, checked like them";
 
+    /// The app's own downloader against the published file: the URL through
+    /// GitHub's redirect, the size and SHA-256 check, the marker, and the
+    /// status the selector reads. Skipped unless `YAMES_TEST_ROUTER_DOWNLOAD`
+    /// is set (1.8 GB over the network); writes only into a folder of its own
+    /// under the temp dir, removed when it ends.
+    #[test]
+    fn the_published_router_downloads_and_checks_with_the_app_s_own_downloader() {
+        if std::env::var_os("YAMES_TEST_ROUTER_DOWNLOAD").is_none() {
+            eprintln!("skipped: YAMES_TEST_ROUTER_DOWNLOAD is not set");
+            return;
+        }
+        let tmp = test_dir("real-download");
+        let dir = tmp.path().join(ROUTER_TIER);
+        let pin = &ROUTER_ARTIFACT.artifact;
+        let mut stages: Vec<&'static str> = Vec::new();
+        fetch_router_in(&dir, pin.url, pin, &AtomicBool::new(false), &mut |_, _, _, stage| {
+            if stages.last() != Some(&stage) {
+                stages.push(stage);
+            }
+        })
+        .unwrap_or_else(|e| panic!("the download failed: {e:?}"));
+        assert_eq!(file_len(&dir.join("model.bin")), pin.bytes);
+        assert!(router_whole_in(&dir, pin), "the marker records the pinned hash");
+        let s = router_status_in(&dir, true, &ROUTER_ARTIFACT).unwrap();
+        assert!(s.on_disk);
+        assert_eq!(s.partial_bytes, 0);
+        let r = router_on_disk_in(&dir, true, &ROUTER_ARTIFACT).unwrap();
+        assert_eq!(r.model, dir.join("model.bin"));
+        eprintln!("REAL-ROUTER-DOWNLOAD PASS: {} bytes, stages {stages:?}", pin.bytes);
+    }
+
     #[test]
     fn with_the_router_not_offered_nothing_is_listed_or_loaded() {
         let tmp = test_dir("list");
