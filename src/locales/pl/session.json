@@ -485,6 +485,7 @@
       "none": "Dziś nic nie zostało ocenione.",
       "moved": "Co się zmieniło",
       "beforeSession": "Przed tą sesją",
+      "judgedBars": "{{value}}: ostatnie podejście, zmierzone w taktach od {{from}} do {{to}}",
       "takesAt": "{{count}} podejście, ostatnie przy {{bpm}} BPM",
       "takesAt_few": "{{count}} podejścia, ostatnie przy {{bpm}} BPM",
       "takesAt_many": "{{count}} podejść, ostatnie przy {{bpm}} BPM",

@@ -451,6 +451,7 @@
       "none": "Hôm nay chưa có gì được chấm.",
       "moved": "Điều đã thay đổi",
       "beforeSession": "Trước buổi tập này",
+      "judgedBars": "{{value}}: lượt cuối, đo trên ô nhịp {{from}} đến {{to}}",
       "takesAt": "{{count}} lượt, lượt cuối ở {{bpm}} BPM",
       "takesAt_other": "{{count}} lượt, lượt cuối ở {{bpm}} BPM",
       "noTakes": "Buổi tập này không có lượt nào.",

@@ -1882,10 +1882,14 @@ function RecapItem({ step, session }: { step: PlanStep; session: SessionRun }) {
             {percent ? "%" : ""}
           </b>
           <small>{metricWord(t, metric, value)}</small>
-          {/* The result named the stretch this rate is from; so does the recap (e2fd second review, item 2). */}
+          {/* The result named the stretch this rate is from; so does the recap
+              (e2fd second review, item 2), and says which number it is about:
+              under "100 → 81%" a bare "Measured on bars 1 to 4" read as true of
+              both, and the earlier number's row has no stretch recorded (e2e run
+              2026-11-22, item 2). */}
           {bars && (
             <small className="session-recap-bars" data-testid="session-recap-bars">
-              {t("session.result.judgedBars", { from: bars.from, to: bars.to })}
+              {recapBarsLine(t, value, percent, bars)}
             </small>
           )}
         </div>
@@ -1951,6 +1955,21 @@ export function recapNumber(outcomes: readonly TakeOutcome[]): {
         : null,
     bars: head ? numberWindow(head, lastGraded?.measures) : null,
   };
+}
+
+/**
+ * The recap's line under its number, naming the number it is about: the last
+ * Take's, measured on the stretch the result named. The "before" number is a
+ * stored value with no stretch kept, so the line says nothing of it (e2e run
+ * 2026-11-22, item 2). Exported for its test.
+ */
+export function recapBarsLine(
+  t: ReturnType<typeof useTranslation>["t"],
+  value: number,
+  percent: boolean,
+  bars: { from: number; to: number },
+): string {
+  return t("session.recap.judgedBars", { value: `${value}${percent ? "%" : ""}`, from: bars.from, to: bars.to });
 }
 
 /** A learning screen's name, as the rail calls it. */

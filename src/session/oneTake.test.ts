@@ -17,7 +17,8 @@ import type { ScorerPassResult } from "../ipc";
 import type { Exercise } from "../paths/format";
 import { factLine } from "../coach/takeNote";
 import { lastTakeLead } from "../containers/session/SessionCoach";
-import { decidedKick, gradedBeforeInSession, recapNumber } from "../containers/session/SessionView";
+import { decidedKick, gradedBeforeInSession, recapBarsLine, recapNumber } from "../containers/session/SessionView";
+import enSession from "../locales/en/session.json";
 import { checkBars, decidingCheck, displayValue, judgedBars, numberWindow, shownValue, shownWindow, takeLine, wholeTakeValue } from "./coachWords";
 import { gradeTake } from "./grade";
 import { evennessOf } from "./progress";
@@ -329,6 +330,18 @@ describe("second review, item 2: the window's number names its bars away from th
     // Extra notes print the Take's own count: no bars.
     expect(recapNumber([CLEAN]).percent).toBe(false);
     expect(recapNumber([CLEAN]).bars).toBeNull();
+  });
+
+  it("the recap's bars line names the number it is about, the last Take's, and nothing of the earlier one (e2e 2026-11-22, item 2)", () => {
+    // "100 → 81% even / Measured on bars 1 to 4" read as true of both numbers.
+    const r = recapNumber([PLACEMENT]);
+    expect(r.bars).not.toBeNull();
+    const line = recapBarsLine(t, r.value!, r.percent, r.bars!);
+    expect(line).toBe('session.recap.judgedBars{"value":"100%","from":3,"to":6}');
+    const en = (enSession as unknown as { session: { recap: Record<string, string> } }).session.recap.judgedBars;
+    expect(en.replace("{{value}}", "81%").replace("{{from}}", "1").replace("{{to}}", "4")).toBe(
+      "81%: the last Take, measured on bars 1 to 4",
+    );
   });
 
   it("the lead of a miss on notes heard names the bars, never the whole Take's count that meets the mark (item 3)", () => {

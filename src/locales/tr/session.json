@@ -452,6 +452,7 @@
       "none": "Bugün hiçbir şey notlanmadı.",
       "moved": "Ne değişti",
       "beforeSession": "Bu oturumdan önce",
+      "judgedBars": "{{value}}: son deneme, {{from}}. ile {{to}}. ölçüler arasında ölçüldü",
       "takesAt": "{{count}} deneme, sonuncusu {{bpm}} BPM'de",
       "takesAt_other": "{{count}} deneme, sonuncusu {{bpm}} BPM'de",
       "noTakes": "Bu seansta deneme yok.",

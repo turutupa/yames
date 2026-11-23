@@ -453,6 +453,7 @@
       "none": "Nothing graded today.",
       "moved": "What moved",
       "beforeSession": "Before this Session",
+      "judgedBars": "{{value}}: the last Take, measured on bars {{from}} to {{to}}",
       "takesAt": "{{count}} take, last at {{bpm}} BPM",
       "takesAt_other": "{{count}} takes, last at {{bpm}} BPM",
       "noTakes": "No Takes this Session.",
