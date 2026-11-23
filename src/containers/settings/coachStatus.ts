@@ -38,6 +38,18 @@ export type CoachStatusLabel = {
  */
 export type ResidentNames = { stock?: string | null; router?: string | null };
 
+/**
+ * What the running line says the model runs on (leg cpuchk: one name for one
+ * fact). `backend` is the compile-time backend, so a Vulkan build whose model
+ * went to the CPU (no GPU found, or `YAMES_LLM_GPU_LAYERS=0`) said "on Vulkan";
+ * the load's own answer (`modelDevice`) wins when Rust reports it.
+ */
+export function runsOnLabel(caps: Pick<CoachCapabilities, "backend" | "modelDevice">): string {
+  if (caps.modelDevice === "cpu") return backendLabel("cpu");
+  if (caps.modelDevice === "mixed") return `${backendLabel(caps.backend)} + ${backendLabel("cpu")}`;
+  return backendLabel(caps.backend);
+}
+
 export function coachStatusLabel(
   caps: CoachCapabilities | null,
   brainDownloaded: boolean,
@@ -67,7 +79,7 @@ export function coachStatusLabel(
     if (caps.modelRole === "router") {
       return {
         key: "settings.coach.statusRouterActive",
-        params: { model: names.router ?? caps.modelName ?? "model", backend: backendLabel(caps.backend) },
+        params: { model: names.router ?? caps.modelName ?? "model", backend: runsOnLabel(caps) },
         tone: "ok",
       };
     }
@@ -77,7 +89,7 @@ export function coachStatusLabel(
         // The tier's name when the loader holds a tier's file; else the
         // GGUF metadata's own name, never the file name on disk.
         model: names.stock ?? caps.modelName ?? "model",
-        backend: backendLabel(caps.backend),
+        backend: runsOnLabel(caps),
       },
       tone: "ok",
     };

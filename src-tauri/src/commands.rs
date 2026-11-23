@@ -4006,6 +4006,12 @@ pub struct CoachCapabilities {
     /// and the option does not read "ready" (c3d3b's row) until it is warm.
     #[serde(rename = "routerCold")]
     pub router_cold: bool,
+    /// Where the resident model's layers went at its load (leg cpuchk):
+    /// "gpu" (every layer), "mixed", "cpu", or null with nothing resident.
+    /// Unlike `backend`, a Vulkan build that found no GPU, or runs with
+    /// `YAMES_LLM_GPU_LAYERS=0`, reads "cpu" here.
+    #[serde(rename = "modelDevice")]
+    pub model_device: Option<&'static str>,
 }
 
 /// Lock-free — see `is_coach_loaded`. The disk half reuses
@@ -4039,6 +4045,7 @@ pub async fn get_coach_capabilities(
             .and_then(crate::coach::ModelRole::router_catalogue)
             .map(str::to_string),
         router_cold: status.router_cold(),
+        model_device: status.device().map(crate::coach::ModelDevice::wire),
     })
 }
 

@@ -2872,6 +2872,14 @@ export type CoachCapabilities = {
   routerCatalogue?: string | null;
   /** The resident router's warm-up is owed: resident, not asked, not "ready". */
   routerCold?: boolean;
+  /**
+   * Where the resident model's layers went at its load (leg cpuchk): "gpu"
+   * (every layer), "mixed", "cpu", or null with nothing resident. Unlike
+   * `backend` (compile-time), a Vulkan or Metal build that found no GPU, or
+   * runs with `YAMES_LLM_GPU_LAYERS=0`, reads "cpu". Absent from an older
+   * Rust side.
+   */
+  modelDevice?: "gpu" | "mixed" | "cpu" | null;
 };
 
 export async function getCoachCapabilities(): Promise<CoachCapabilities> {

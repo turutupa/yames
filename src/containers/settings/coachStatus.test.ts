@@ -111,6 +111,19 @@ describe("coachStatusLabel", () => {
     expect(label?.params).toEqual({ model: "model", backend: "Metal" });
   });
 
+  // Leg cpuchk: the load's own answer, not the compile-time backend.
+  it("says CPU when a Vulkan build's model went to the CPU, and both when it went to both", () => {
+    const on = (modelDevice: CoachCapabilities["modelDevice"]) =>
+      coachStatusLabel(caps({ modelResident: true, modelName: "Qwen3 4B", backend: "vulkan", modelDevice }), true)?.params?.backend;
+    expect(on("cpu")).toBe("CPU");
+    expect(on("mixed")).toBe("Vulkan + CPU");
+    expect(on("gpu")).toBe("Vulkan");
+    expect(on(undefined)).toBe("Vulkan");
+    expect(
+      coachStatusLabel(caps({ modelResident: true, modelName: "R", backend: "vulkan", modelRole: "router", modelDevice: "cpu" }), true)?.params?.backend,
+    ).toBe("CPU");
+  });
+
   it("trusts residency over the on-disk flag", () => {
     // brainDownloaded is derived from a separate IPC that can lag a
     // load; a resident model wins so the line never regresses to
