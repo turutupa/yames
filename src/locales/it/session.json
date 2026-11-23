@@ -366,6 +366,7 @@
       "barChipCount": "Asticella: {{bar}} al massimo su quattro battute",
       "barMissed": "Asticella non superata",
       "decidedPass": "Superato",
+      "judgedBars": "Misurato sulle battute da {{from}} a {{to}}",
       "lastTime": "l'ultima volta",
       "decidedMiss": "Cosa l'ha frenato",
       "barsTitle": "Battuta per battuta",
@@ -462,6 +463,7 @@
       "takes_other": "{{count}} take.",
       "none": "Oggi niente di valutato.",
       "moved": "Cosa è cambiato",
+      "beforeSession": "Prima di questa sessione",
       "takesAt": "{{count}} take, l'ultima a {{bpm}} BPM",
       "takesAt_many": "{{count}} take, l'ultima a {{bpm}} BPM",
       "takesAt_other": "{{count}} take, l'ultima a {{bpm}} BPM",
@@ -880,6 +882,7 @@
       },
       "fact": {
         "heard": "{{heard}} note su {{expected}} sentite",
+        "heardWhole": "{{heard}} note su {{expected}} sentite in tutto il take",
         "noExtras": "nessuna nota in più",
         "extras": "{{count}} nota in più",
         "extras_many": "{{count}} note in più",

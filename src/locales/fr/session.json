@@ -366,6 +366,7 @@
       "barChipCount": "Seuil : {{bar}} au plus sur quatre mesures",
       "barMissed": "Seuil non atteint",
       "decidedPass": "Réussi",
+      "judgedBars": "Mesuré sur les mesures {{from}} à {{to}}",
       "lastTime": "la dernière fois",
       "decidedMiss": "Ce qui a coincé",
       "barsTitle": "Mesure par mesure",
@@ -462,6 +463,7 @@
       "takes_other": "{{count}} prises.",
       "none": "Rien de noté aujourd'hui.",
       "moved": "Ce qui a bougé",
+      "beforeSession": "Avant cette séance",
       "takesAt": "{{count}} prise, la dernière à {{bpm}} BPM",
       "takesAt_many": "{{count}} prises, la dernière à {{bpm}} BPM",
       "takesAt_other": "{{count}} prises, la dernière à {{bpm}} BPM",
@@ -880,6 +882,7 @@
       },
       "fact": {
         "heard": "{{heard}} notes entendues sur {{expected}}",
+        "heardWhole": "{{heard}} notes entendues sur {{expected}} dans toute la prise",
         "noExtras": "aucune note en trop",
         "extras": "{{count}} note en trop",
         "extras_many": "{{count}} notes en trop",

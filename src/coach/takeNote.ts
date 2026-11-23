@@ -30,7 +30,7 @@
 import type { PathTakeRow, PracticeSegmentEndedPayload } from "../ipc";
 import type { Exercise } from "../paths/format";
 import type { BarCell, Line } from "../session/coachWords";
-import { barStrip, decidingCheck, notCaughtHint, takeLine } from "../session/coachWords";
+import { barStrip, decidingCheck, notCaughtHint, shownWindow, takeLine, wholeTakeValue } from "../session/coachWords";
 import type { BarCheck, TakeVerdict } from "../session/grade";
 import { rungAbove } from "../session/ladder";
 import { factsOf, heardItOf, isUngradedTake, takesOf, type PlayerProgress } from "../session/progress";
@@ -331,14 +331,34 @@ export function factLine(outcome: Pick<TakeOutcome, "grade" | "measures">, exerc
     if (check?.met === false) return "cross";
     return fallback;
   };
+  // The heard and extras lines count the whole Take, so a tick is decided by
+  // that count against its mark, not by the window the scorer judged (e2e
+  // finding 19: "✓ 30 of 36 notes heard" and "✓ 6 extra notes" ticked under a
+  // 95% mark and two in four bars, because bars 3 to 6 held). A check the
+  // verdict failed on stays a cross; a whole-Take figure under its mark on a
+  // pass carries no mark at all.
+  const ownMark = (metric: string, fallback: Mark): Mark => {
+    const bar = exercise.passBars.find((b) => b.metric === metric);
+    const own = wholeTakeValue(metric, measures);
+    if (!bar || own === null) return markOf(metric, fallback);
+    const check = grade.checks.find((c) => c.metric === metric);
+    if (check?.met === false) return "cross";
+    const meets = (bar.min === undefined || own >= bar.min - 1e-9) && (bar.max === undefined || own <= bar.max + 1e-9);
+    return meets ? "check" : "none";
+  };
+  // The result's big number is a named window's: the heard line then says it is the whole Take's.
+  const wholeTake = shownWindow(grade, measures) !== null;
   items.push({
     kind: "heard",
-    mark: markOf("notesHeard", measures.heard >= measures.expected ? "check" : "none"),
-    line: { key: "session.note.fact.heard", values: { heard: measures.heard, expected: measures.expected } },
+    mark: ownMark("notesHeard", measures.heard >= measures.expected ? "check" : "none"),
+    line: {
+      key: wholeTake ? "session.note.fact.heardWhole" : "session.note.fact.heard",
+      values: { heard: measures.heard, expected: measures.expected },
+    },
   });
   items.push({
     kind: "extras",
-    mark: markOf("extraNotes", measures.extras === 0 ? "check" : "none"),
+    mark: ownMark("extraNotes", measures.extras === 0 ? "check" : "none"),
     line:
       measures.extras === 0
         ? { key: "session.note.fact.noExtras", values: {} }
@@ -454,11 +474,17 @@ function choosePlace(
   if (slipped.length === 0) return null;
   const pointed = new Set(placed?.bars ? patternBarsOf(placed.bars, patternBars) : []);
   const before = (pb: number) => (previous?.[pb]?.slippedIn.length ?? 0) > 0;
+  // The bar that slipped on the most rounds of the strip comes first; the
+  // engine's finding and last Take's place only break a tie (e2e finding 4:
+  // "Bar 1 of the tune slipped on 1 of 3 rounds", and a loop of bar 1, beside
+  // a strip with bar 3 crossed on both of its rounds, because bar 1 had slipped
+  // last Take). The sentence, the strip's spot, the hear-back chip and the loop
+  // all follow this one choice.
   const ranked = [...slipped].sort(
     (a, b) =>
+      b.slippedIn.length - a.slippedIn.length ||
       Number(pointed.has(b.patternBar)) - Number(pointed.has(a.patternBar)) ||
       Number(before(b.patternBar)) - Number(before(a.patternBar)) ||
-      b.slippedIn.length - a.slippedIn.length ||
       a.patternBar - b.patternBar,
   );
   const first = ranked[0];

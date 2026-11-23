@@ -352,6 +352,7 @@
       "barChipCount": "4 小節で {{bar}} 個以下",
       "barMissed": "合格ライン未達",
       "decidedPass": "合格",
+      "judgedBars": "{{from}}〜{{to}} 小節目で計測",
       "lastTime": "前回",
       "decidedMiss": "足りなかったところ",
       "barsTitle": "小節ごと",
@@ -445,6 +446,7 @@
       "takes_other": "{{count}} テイク。",
       "none": "今日は採点した課題がありません。",
       "moved": "変わったこと",
+      "beforeSession": "このセッションの前",
       "takesAt": "{{count}} テイク、最後は {{bpm}} BPM",
       "takesAt_other": "{{count}} テイク、最後は {{bpm}} BPM",
       "noTakes": "このセッションではテイクがありません。",
@@ -852,6 +854,7 @@
       },
       "fact": {
         "heard": "{{expected}} 音中 {{heard}} 音を聞き取り",
+        "heardWhole": "テイク全体で {{expected}} 音中 {{heard}} 音を聞き取り",
         "noExtras": "余分な音なし",
         "extras": "余分な音 {{count}} 個",
         "extras_other": "余分な音 {{count}} 個",

@@ -366,6 +366,7 @@
       "barChipCount": "Listón: {{bar}} o menos en cuatro compases",
       "barMissed": "Listón no superado",
       "decidedPass": "Superado",
+      "judgedBars": "Medido en los compases {{from}} a {{to}}",
       "lastTime": "la última vez",
       "decidedMiss": "Lo que lo frenó",
       "barsTitle": "Compás a compás",
@@ -462,6 +463,7 @@
       "takes_other": "{{count}} tomas.",
       "none": "Hoy no se ha puntuado nada.",
       "moved": "Qué ha cambiado",
+      "beforeSession": "Antes de esta sesión",
       "takesAt": "{{count}} toma, la última a {{bpm}} BPM",
       "takesAt_many": "{{count}} tomas, la última a {{bpm}} BPM",
       "takesAt_other": "{{count}} tomas, la última a {{bpm}} BPM",
@@ -880,6 +882,7 @@
       },
       "fact": {
         "heard": "{{heard}} de {{expected}} notas oídas",
+        "heardWhole": "{{heard}} de {{expected}} notas oídas en toda la toma",
         "noExtras": "sin notas de más",
         "extras": "{{count}} nota de más",
         "extras_many": "{{count}} notas de más",

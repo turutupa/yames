@@ -354,6 +354,7 @@
       "barChipCount": "Needs {{bar}} or fewer in four bars",
       "barMissed": "Pass mark not met",
       "decidedPass": "Passed",
+      "judgedBars": "Measured on bars {{from}} to {{to}}",
       "lastTime": "last time",
       "decidedMiss": "What held it back",
       "barsTitle": "Bar by bar",
@@ -447,6 +448,7 @@
       "takes_other": "{{count}} takes.",
       "none": "Nothing graded today.",
       "moved": "What moved",
+      "beforeSession": "Before this Session",
       "takesAt": "{{count}} take, last at {{bpm}} BPM",
       "takesAt_other": "{{count}} takes, last at {{bpm}} BPM",
       "noTakes": "No Takes this Session.",
@@ -854,6 +856,7 @@
       },
       "fact": {
         "heard": "{{heard}} of {{expected}} notes heard",
+        "heardWhole": "{{heard}} of {{expected}} notes heard in the whole Take",
         "noExtras": "no extras",
         "extras": "{{count}} extra note",
         "extras_other": "{{count}} extra notes",

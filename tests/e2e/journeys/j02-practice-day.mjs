@@ -3,7 +3,7 @@
 // Take, plays a good Take, one that slips in one place, a sloppy one, loops the
 // first bar, moves on, reads the recap, and goes back to Today and Progress.
 import { AppWorld, PASSED, linesFrom } from "./harness.mjs";
-import { inSession, nextTakeOrRecap, finishSession, neckPlacement, resultNumbers, extrasAgree, heldAgrees, evennessOfRow, evennessOnPage } from "./flows.mjs";
+import { inSession, nextTakeOrRecap, finishSession, neckPlacement, resultNumbers, extrasAgree, heldAgrees, oneTakeAgrees, evennessOfRow, evennessOnPage } from "./flows.mjs";
 
 /** Finding 5's check on a ready screen: the neck framed on its slot, clear of the BEAT row, Watch / Sound and the note. */
 async function checkNeck(s, d, w, where) {
@@ -61,6 +61,13 @@ export default {
       s.check("placement Take passes and is saved as placement", PASSED.test(r.text) && row?.passed === 1 && row?.facts?.role === "placement",
         `${linesFrom(r.text, /PASS|HELD|catch/i)}; role ${row?.facts?.role}`);
       s.keep("exercise", here.exercise.title);
+      // Finding 19 on the placement result: the numbers of findings 2 and 3, and one Take's numbers on every line.
+      await checkNumbers(s, d, row);
+      const nums = await resultNumbers(d).catch(() => null);
+      if (nums && row) {
+        const one = oneTakeAgrees(nums, row, here.exercise.passBars ?? []);
+        s.check("finding 19: the headline, the ticks and the fact line are one Take's numbers, each stretch named", one.ok, JSON.stringify(one.seen));
+      }
       J.placement = { path: here.path.id, exercise: here.exercise, bpm: r.bpm };
     });
     await J.step("yesterday-leave", { press: "Exit (and Leave when asked), then Close the window", expect: "Back on Today; the app closes" }, async () => {

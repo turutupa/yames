@@ -20,6 +20,7 @@ import {
   notCaughtHint,
   reasonLine,
   shownValue,
+  shownWindow,
 } from "../../session/coachWords";
 import type { BarCheck } from "../../session/grade";
 import { EDGE_MINUTES, planSession } from "../../session/planner";
@@ -928,6 +929,23 @@ function metricWord(t: ReturnType<typeof useTranslation>["t"], metric: string, v
 }
 
 /**
+ * The words over the result's number: "Passed · Needs 95%" or "What held it
+ * back", and the bars the number was measured on when that is not the whole
+ * Take (e2e finding 19): a rate is the scorer's window's, while the fact line
+ * under it counts the whole Take, so the window is named and the screen never
+ * gives one Take two numbers. Extra notes print the Take's own count: no
+ * window. Exported for its test.
+ */
+export function decidedKick(outcome: Pick<TakeOutcome, "grade" | "measures">, t: ReturnType<typeof useTranslation>["t"]): string {
+  const check = decidingCheck(outcome.grade, outcome.measures);
+  if (!check) return "";
+  const judged = shownWindow(outcome.grade, outcome.measures);
+  const over = judged ? t("session.result.judgedBars", judged) : null;
+  const parts = check.met === true ? [t("session.result.decidedPass"), barText(check, t), over] : [t("session.result.decidedMiss"), over];
+  return parts.filter(Boolean).join(" · ");
+}
+
+/**
  * The number the verdict turned on (UX audit SES-3), the same kind of number
  * whichever way the Take went: on a miss what held it back, on a pass the
  * closest call. Said in words above it: on a pass "Passed" and the bar it
@@ -961,10 +979,8 @@ function DecidingNumber({ outcome }: { outcome: TakeOutcome }) {
     <div className="session-decided" data-testid="session-moved" data-metric={check.metric} data-met={met ? "" : undefined}>
       {/* A pass says so, with the bar it met ("Passed · Bar 85%"); "closest
           to the bar" over a pass read as a near miss (acceptance pass 2). */}
-      <div className="session-kick session-decided-why">
-        {met
-          ? [t("session.result.decidedPass"), bar].filter(Boolean).join(" · ")
-          : t("session.result.decidedMiss")}
+      <div className="session-kick session-decided-why" data-testid="session-decided-why">
+        {decidedKick(outcome, t)}
       </div>
       <div className="session-moved" ref={movedRef}>
         {/* The two numbers never part: "78 →" alone on a line above the
@@ -1824,6 +1840,14 @@ function RecapItem({ step, session }: { step: PlanStep; session: SessionRun }) {
       </div>
       {value !== null && metric && (
         <div className="session-recap-number" data-testid="session-recap-number">
+          {/* Named: the recap's "before" is the number from before this Session,
+              the result's "last time" the Take before it, and the two side by
+              side read as one pair rounded twice (e2e finding 20). */}
+          {before !== null && before !== value && (
+            <small className="session-recap-before" data-testid="session-recap-before">
+              {t("session.recap.beforeSession")}
+            </small>
+          )}
           {before !== null && before !== value && <span>{before} → </span>}
           <b data-met={met ? "" : undefined}>
             {value}

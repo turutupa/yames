@@ -352,6 +352,7 @@
       "barChipCount": "기준: 네 마디에 {{bar}}개 이하",
       "barMissed": "기준 미달",
       "decidedPass": "통과",
+      "judgedBars": "{{from}}~{{to}}번째 마디에서 측정",
       "lastTime": "지난번",
       "decidedMiss": "발목을 잡은 것",
       "barsTitle": "마디별",
@@ -445,6 +446,7 @@
       "takes_other": "테이크 {{count}}개.",
       "none": "오늘은 채점한 것이 없습니다.",
       "moved": "달라진 점",
+      "beforeSession": "이번 세션 이전",
       "takesAt": "테이크 {{count}}개, 마지막은 {{bpm}} BPM",
       "takesAt_other": "테이크 {{count}}개, 마지막은 {{bpm}} BPM",
       "noTakes": "이번 세션에는 테이크가 없습니다.",
@@ -852,6 +854,7 @@
       },
       "fact": {
         "heard": "{{expected}}개 음 중 {{heard}}개 들림",
+        "heardWhole": "테이크 전체에서 {{expected}}개 음 중 {{heard}}개 들림",
         "noExtras": "불필요한 음 없음",
         "extras": "불필요한 음 {{count}}개",
         "extras_other": "불필요한 음 {{count}}개",

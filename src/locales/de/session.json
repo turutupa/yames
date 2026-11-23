@@ -354,6 +354,7 @@
       "barChipCount": "Latte: höchstens {{bar}} in vier Takten",
       "barMissed": "Latte nicht erreicht",
       "decidedPass": "Bestanden",
+      "judgedBars": "Gemessen in Takt {{from}} bis {{to}}",
       "lastTime": "letztes Mal",
       "decidedMiss": "Daran lag es",
       "barsTitle": "Takt für Takt",
@@ -447,6 +448,7 @@
       "takes_other": "{{count}} Takes.",
       "none": "Heute wurde nichts bewertet.",
       "moved": "Was sich getan hat",
+      "beforeSession": "Vor dieser Session",
       "takesAt": "{{count}} Take, zuletzt bei {{bpm}} BPM",
       "takesAt_other": "{{count}} Takes, zuletzt bei {{bpm}} BPM",
       "noTakes": "Keine Takes in dieser Session.",
@@ -854,6 +856,7 @@
       },
       "fact": {
         "heard": "{{heard}} von {{expected}} Tönen gehört",
+        "heardWhole": "{{heard}} von {{expected}} Tönen im ganzen Take gehört",
         "noExtras": "keine zusätzlichen Töne",
         "extras": "{{count}} zusätzlicher Ton",
         "extras_other": "{{count}} zusätzliche Töne",

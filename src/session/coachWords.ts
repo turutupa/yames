@@ -103,6 +103,62 @@ export function displayBar(check: Pick<BarCheck, "metric" | "min" | "max">): num
 }
 
 /**
+ * The bars, from 1, the scorer's checks were measured over, when that is not
+ * the whole Take (e2e finding 19). `score/pass.rs` judges every window of
+ * `windowBars` and reports the checks of one: on a pass the first window of
+ * the stretch that held, on a miss the one that met the most marks. A rate the
+ * result prints from a check ("100% of the notes heard") is that window's,
+ * while the fact line counts the whole Take ("30 of 36 notes heard"): without
+ * the window named, the screen gave one Take two numbers. Null when the window
+ * is the whole Take, or with no scorer's result (the checks were then read
+ * over the whole Take, `grade.ts`).
+ */
+export function judgedBars(
+  measures: Pick<TakeMeasures, "pass"> | null | undefined,
+): { from: number; to: number } | null {
+  const pass = measures?.pass;
+  if (!pass || pass.windowFromBar === undefined || pass.windowBars < 1) return null;
+  if (pass.windowFromBar === 0 && pass.windowBars >= pass.finishedBars) return null;
+  const from = pass.windowFromBar + 1;
+  return { from, to: from + pass.windowBars - 1 };
+}
+
+/**
+ * The window the result's big number was measured on, when the result names
+ * one: the number is a rate from the scorer's checks (extra notes print the
+ * Take's own count, `shownValue`) and the window is not the whole Take. The
+ * words over the number name it, and the fact line then says it counts the
+ * whole Take.
+ */
+export function shownWindow(
+  grade: TakeGrade,
+  measures: Pick<TakeMeasures, "pass" | "extras" | "barsPlayed"> | null | undefined,
+): { from: number; to: number } | null {
+  const check = decidingCheck(grade, measures);
+  if (!check || check.metric === "extraNotes") return null;
+  return judgedBars(measures);
+}
+
+/** `score/pass.rs` EXTRAS_PER_BARS: the extra-notes mark is per four bars. */
+const EXTRAS_PER_BARS = 4;
+
+/**
+ * The whole Take's own figure for a pass mark, on the mark's scale, or null
+ * when the Take has none: notes heard as a share of the notes due, extra notes
+ * as a rate per four bars (the mark's own unit). What the fact line counts, so
+ * its tick is decided by its own number (e2e finding 19: "✓ 30 of 36 notes
+ * heard" under a 95% mark, ticked because a four-bar window held).
+ */
+export function wholeTakeValue(
+  metric: string,
+  measures: Pick<TakeMeasures, "heard" | "expected" | "extras" | "barsPlayed">,
+): number | null {
+  if (metric === "notesHeard") return measures.expected > 0 ? measures.heard / measures.expected : null;
+  if (metric === "extraNotes") return measures.barsPlayed > 0 ? (measures.extras * EXTRAS_PER_BARS) / measures.barsPlayed : null;
+  return null;
+}
+
+/**
  * The check that decided a Take (UX audit SES-3): on a miss, the first bar not
  * met; on a pass, the one that came closest to its bar. The result leads with
  * it whichever way the Take went, so the big number always means "this is what

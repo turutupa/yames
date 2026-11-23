@@ -2067,6 +2067,14 @@
   font-size: 0.4em;
   font-weight: 500;
 }
+/* What the number before the arrow is (e2e finding 20): a line of its own above the pair. */
+.session-recap-number small.session-recap-before {
+  display: block;
+  margin: 0 0 4px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
 
 /* ── Paths, a Path, a Step ─────────────────────────────────────────────── */
 .session-pathgroup {

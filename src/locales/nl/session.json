@@ -354,6 +354,7 @@
       "barChipCount": "Lat: hoogstens {{bar}} in vier maten",
       "barMissed": "Lat niet gehaald",
       "decidedPass": "Gehaald",
+      "judgedBars": "Gemeten op maat {{from}} tot {{to}}",
       "lastTime": "vorige keer",
       "decidedMiss": "Waar het op stukliep",
       "barsTitle": "Maat voor maat",
@@ -447,6 +448,7 @@
       "takes_other": "{{count}} takes.",
       "none": "Vandaag niets beoordeeld.",
       "moved": "Wat er veranderd is",
+      "beforeSession": "Vóór deze sessie",
       "takesAt": "{{count}} take, laatste op {{bpm}} BPM",
       "takesAt_other": "{{count}} takes, laatste op {{bpm}} BPM",
       "noTakes": "Geen takes in deze sessie.",
@@ -854,6 +856,7 @@
       },
       "fact": {
         "heard": "{{heard}} van {{expected}} noten gehoord",
+        "heardWhole": "{{heard}} van {{expected}} noten gehoord in de hele take",
         "noExtras": "geen extra noten",
         "extras": "{{count}} extra noot",
         "extras_other": "{{count}} extra noten",

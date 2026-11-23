@@ -12,6 +12,7 @@ import type { Exercise } from "../paths/format";
 import { gradeTake } from "../session/grade";
 import type { TakeFacts } from "../session/progress";
 import type { TakeOutcome } from "../session/runner";
+import { loopBars } from "../session/runner";
 import { buildTake, withVariant } from "../session/take";
 import type { TakeMeasures } from "../session/takeMeasures";
 import { ALT, NOW, take as row } from "../session/testKit";
@@ -286,6 +287,22 @@ describe("takeNote: one fixture Take per finding kind", () => {
     // What it names instead is on the strip.
     const crossed = new Set(n.strip!.cells.filter((c) => c.state === "missed").map((c) => c.patternBar));
     for (const pb of n.place!.patternBars) expect(crossed.has(pb)).toBe(true);
+  });
+
+  it("the sentence, the strip's spot and the loop name the bar that slipped on the most rounds (e2e finding 4)", () => {
+    // practice-day 11: tune bar 3 crossed on both of its rounds (bars 3 and 7),
+    // tune bars 1 and 2 on one round of three each; tune bar 1 had slipped last
+    // Take. The note said "Bar 1 of the tune slipped on 1 of 3 rounds" and the
+    // loop offered the first bar.
+    const earlier = [stored([0, 8])];
+    const n = note({ failOn: "timingEvenness", slipped: [2, 5, 6, 8], findings: [finding("fallsApart", [5, 9])] }, earlier);
+    expect(n.place).toMatchObject({ shape: "bar", patternBars: [3], slipped: 2, of: 2 });
+    expect(n.placeLine?.values).toMatchObject({ bar: 3, slipped: 2, of: 2 });
+    expect(n.strip?.cells.filter((c) => c.spot).map((c) => c.n)).toEqual([3, 7]);
+    expect(loopBars(n.place!.patternBars, 4)).toEqual({ fromBar: 3, toBar: 3 });
+    // The count the sentence gives is the strip's own.
+    const crossed = n.strip!.cells.filter((c) => c.state === "missed" && c.patternBar === 3).length;
+    expect(crossed).toBe(n.place!.slipped);
   });
 
   it("Extras: the deciding check is the extras, then where", () => {
