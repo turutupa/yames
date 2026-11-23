@@ -1136,10 +1136,11 @@ pub fn recompute_matches(
 /// closes, the note is read, and `stop_evaluation` runs some hundreds of
 /// milliseconds later with the click still going, so the telemetry holds
 /// the beats expected in between too. With nothing played in them they
-/// are all misses. In the tr30 run the note read 28 hits of 125 and the
-/// end 28 of 135: 0.224 against 0.207, either side of the reportable
-/// floor of 0.2, so the note showed a score and the session was neither
-/// summarised nor saved.
+/// are all misses. In tr30's run 3 the beats up to the close hold 28
+/// hits of 125 (0.224) and the end counted 28 of 135 (0.207). The run
+/// that failed locked harder: its note was over the reportable floor of
+/// 0.2 and its end under it, so the note showed a score and the session
+/// was neither summarised nor saved.
 ///
 /// The end counts what the note counted:
 ///
