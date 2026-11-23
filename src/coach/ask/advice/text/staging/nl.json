@@ -1,0 +1,267 @@
+{
+  "lng": "nl",
+  "caveat": "Als het probleem blijft bij één fret of bij één snaar, hoe het ook wordt ingedrukt en hoe zacht het ook wordt gespeeld, of alleen een heel harde druk het verhelpt, dan ligt het aan het instrument: een reparatiewerkplaats of een leraar moet ernaar luisteren.",
+  "caveatShared": "blijft bij één fret of bij één snaar, hoe het ook wordt ingedrukt en hoe zacht het ook wordt gespeeld, of alleen een heel harde druk het verhelpt, dan ligt het aan het instrument: een reparatiewerkplaats of een leraar moet ernaar luisteren.",
+  "entries": {
+    "practice.slowFirst": {
+      "title": "Wat langzaam oefenen doet voor het leren"
+    },
+    "practice.shortOften": {
+      "title": "Hoe lang en hoe vaak er geoefend wordt"
+    },
+    "practice.oneThing": {
+      "title": "Hoeveel dingen er tegelijk worden geoefend"
+    },
+    "practice.raiseTempo": {
+      "title": "Wanneer het tempo omhoog kan"
+    },
+    "practice.plateau": {
+      "title": "Hoe een plateau wordt doorbroken"
+    },
+    "practice.endSession": {
+      "title": "Hoe een oefensessie wordt afgesloten"
+    },
+    "practice.warmUp": {
+      "title": "Hoe een oefensessie wordt begonnen"
+    },
+    "practice.routine": {
+      "title": "Hoe een eenvoudige oefenroutine eruitziet"
+    },
+    "practice.mistakes": {
+      "title": "Hoe een steeds terugkerende fout wordt verholpen"
+    },
+    "practice.recordSelf": {
+      "title": "Wat terugluisteren naar een opname laat zien"
+    },
+    "practice.littleTime": {
+      "title": "Wat te oefenen als er weinig tijd is"
+    },
+    "practice.hardPart": {
+      "title": "Hoe een moeilijke passage wordt geoefend"
+    },
+    "practice.firstWeeks": {
+      "title": "Wat te oefenen in de eerste weken",
+      "answer": "Houd het de eerste weken klein: een paar akkoorden of noten, een eenvoudig ritme en één makkelijk nummer dat je mooi vindt. Speel de meeste dagen een beetje in plaats van één keer veel. Eerst langzaam en onhandig is hoe elke speler begint."
+    },
+    "metronome.why": {
+      "title": "Wat oefenen met een metronoom doet"
+    },
+    "metronome.subdivisions": {
+      "title": "Wat onderverdelingen zijn en waarom ze helpen"
+    },
+    "metronome.offBeats": {
+      "title": "Wat offbeats zijn en hoe ze worden geoefend"
+    },
+    "metronome.pocket": {
+      "title": "Wat de pocket is en hoe rond de beat wordt gespeeld"
+    },
+    "metronome.losingClick": {
+      "title": "Hoe bij de klik wordt gebleven"
+    },
+    "metronome.countIn": {
+      "title": "Hoe een inteller wordt gebruikt"
+    },
+    "rhythm.counting": {
+      "title": "Hoe ritmes worden geteld"
+    },
+    "rhythm.rests": {
+      "title": "Hoe de tijd wordt vastgehouden door rusten heen"
+    },
+    "rhythm.triplets": {
+      "title": "Hoe triolen worden geteld en gespeeld"
+    },
+    "rhythm.syncopation": {
+      "title": "Wat syncope is en hoe het wordt gespeeld"
+    },
+    "chords.changes": {
+      "title": "Hoe akkoordwissels worden geoefend"
+    },
+    "chords.anchor": {
+      "title": "Hoe akkoordwissels kleiner worden gemaakt"
+    },
+    "chords.cleanChords": {
+      "title": "Waarom een snaar in een akkoord niet klinkt"
+    },
+    "chords.barre": {
+      "title": "Hoe een barré-akkoord schoon klinkt"
+    },
+    "chords.strumAndChange": {
+      "title": "Wat de slaghand doet tijdens een akkoordwissel"
+    },
+    "chords.power": {
+      "title": "Wat power chords zijn en hoe ze worden gespeeld",
+      "answer": "Een power chord is een grondtoon met de noot een kwint erboven, vaak met het octaaf erbij, op de lagere snaren. De vorm blijft hetzelfde als hij langs de hals schuift. Demp de snaren die je niet speelt, met de onderkant van de greepvinger en de handpalm van de plectrumhand, zodat alleen de vorm klinkt."
+    },
+    "picking.alternate": {
+      "title": "Hoe alternate picking wordt geoefend"
+    },
+    "picking.economy": {
+      "title": "Wat economy picking en sweep picking zijn"
+    },
+    "picking.stringSkipping": {
+      "title": "Hoe een overgeslagen snaar nauwkeurig wordt geraakt"
+    },
+    "picking.palmMute": {
+      "title": "Hoe palm muting wordt gedaan"
+    },
+    "picking.muting": {
+      "title": "Hoe de ongespeelde snaren stil blijven"
+    },
+    "picking.strumming": {
+      "title": "Hoe de slaghand hoort te bewegen"
+    },
+    "picking.strumPatterns": {
+      "title": "Hoe strumpatronen worden geleerd"
+    },
+    "picking.dynamics": {
+      "title": "Hoe harder en zachter wordt gespeeld"
+    },
+    "picking.fingerstyle": {
+      "title": "Hoe met fingerstyle wordt begonnen",
+      "answer": "Bij fingerstyle neemt de duim meestal de lagere snaren en nemen de vingers de hogere, elke vinger dicht bij zijn eigen snaar. Begin langzaam met één simpel herhalend patroon over één akkoord, tot de duim zelf een gestage beat houdt. Wissel daarna van akkoord onder hetzelfde patroon voordat je een nieuw patroon leert."
+    },
+    "fretting.pressure": {
+      "title": "Hoe hard een noot wordt ingedrukt"
+    },
+    "fretting.placement": {
+      "title": "Waar de greepvinger wordt geplaatst"
+    },
+    "fretting.stretches": {
+      "title": "Hoe met een grote spreiding wordt omgegaan"
+    },
+    "fretting.lightHands": {
+      "title": "Hoe ver de greepvingers van de snaren tillen"
+    },
+    "fretting.shifts": {
+      "title": "Hoe positiewissels worden geoefend"
+    },
+    "fretting.handsOrInstrument": {
+      "title": "Of een snorrende of dode noot aan handen of instrument ligt",
+      "answer": "Speel de noot los en verander telkens één ding. Klinkt hij schoon als hij zacht wordt gespeeld, maar snort hij als de snaar hard wordt aangeslagen, dan ligt het aan de plectrum- of tokkelhand, en is een lichtere aanslag wat je oefent. Komt en gaat het afhankelijk van de greephand, probeer dan deze dingen op volgorde: de vingertop vlak achter het fret; alleen zo veel druk als een schone noot geeft; vingers gebogen en vrij van de volgende snaar; bij een barré de wijsvinger iets op zijn rand gerold. Als het blijft bij één fret of bij één snaar, hoe het ook wordt ingedrukt en hoe zacht het ook wordt gespeeld, of alleen een heel harde druk het verhelpt, dan ligt het aan het instrument: een reparatiewerkplaats of een leraar moet ernaar luisteren."
+    },
+    "technique.legato": {
+      "title": "Hoe hammer-ons en pull-offs worden gespeeld"
+    },
+    "technique.bends": {
+      "title": "Hoe ver een bend hoort te gaan"
+    },
+    "technique.vibrato": {
+      "title": "Hoe een gelijkmatig vibrato wordt gespeeld"
+    },
+    "technique.slides": {
+      "title": "Hoe een slide op het doel landt"
+    },
+    "technique.cleanPlaying": {
+      "title": "Waardoor spel schoon klinkt"
+    },
+    "technique.syncHands": {
+      "title": "Hoe beide handen synchroon lopen"
+    },
+    "technique.scales": {
+      "title": "Hoe toonladders bruikbaar worden in muziek",
+      "answer": "Leer één toonladdervorm tegelijk, langzaam en met de klik, tot de vingers hem vinden zonder te kijken. Maak er dan muziek mee: speel hem in korte groepen, begin op verschillende noten en probeer hem uit over een backing. Een toonladder die alleen op en neer wordt gespeeld, is moeilijk te gebruiken in een nummer."
+    },
+    "speed.build": {
+      "title": "Hoe snelheid wordt opgebouwd"
+    },
+    "speed.bursts": {
+      "title": "Hoe korte bursts worden gebruikt voor snelheid"
+    },
+    "speed.tension": {
+      "title": "Hoe spanning de snelheid beperkt"
+    },
+    "songs.learn": {
+      "title": "Hoe een nummer wordt geleerd"
+    },
+    "songs.memorise": {
+      "title": "Hoe een nummer uit het hoofd wordt geleerd"
+    },
+    "songs.sections": {
+      "title": "Hoe de overgangen tussen delen worden geoefend"
+    },
+    "songs.byEar": {
+      "title": "Hoe een nummer op gehoor wordt uitgezocht"
+    },
+    "songs.keepGoing": {
+      "title": "Hoe een nummer zonder stoppen wordt doorgespeeld"
+    },
+    "ear.train": {
+      "title": "Wat gehoortraining is"
+    },
+    "ear.intervals": {
+      "title": "Hoe intervallen worden herkend"
+    },
+    "ear.sing": {
+      "title": "Wat een frase zingen doet voor het spelen"
+    },
+    "reading.tab": {
+      "title": "Hoe tab wordt gelezen"
+    },
+    "reading.rhythm": {
+      "title": "Hoe notenwaarden en ritmes worden gelezen"
+    },
+    "reading.neck": {
+      "title": "Hoe de notennamen op de hals worden geleerd"
+    },
+    "reading.theory": {
+      "title": "Hoe muziektheorie wordt geleerd",
+      "answer": "Theorie geeft namen aan wat spelers horen en spelen, dus ze is het nuttigst als je haar naast het instrument leert en niet in plaats ervan. Begin met hoe majeur- en mineurtoonladders en akkoorden zijn opgebouwd en hoe de akkoorden van een toonsoort bij elkaar passen, en probeer elk idee op de hals uit terwijl je het leert."
+    },
+    "jam.backingTrack": {
+      "title": "Hoe met een backing track wordt meegespeeld"
+    },
+    "jam.listen": {
+      "title": "Hoe er wordt aangesloten bij een band"
+    },
+    "jam.improvise": {
+      "title": "Hoe met improviseren wordt begonnen"
+    },
+    "jam.soloStart": {
+      "title": "Met welke toonladder het soleren begint"
+    },
+    "jam.mistakes": {
+      "title": "Wat te doen na een foute noot"
+    },
+    "bass.plucking": {
+      "title": "Hoe op bas met twee vingers wordt getokkeld"
+    },
+    "bass.muting": {
+      "title": "Hoe op bas wordt gedempt"
+    },
+    "bass.drums": {
+      "title": "Hoe bas strak samenspeelt met de drummer"
+    },
+    "bass.rootNotes": {
+      "title": "Hoe een baslijn vanuit de grondtonen begint"
+    },
+    "bass.noteLength": {
+      "title": "Hoe de nootlengte op bas wordt bepaald"
+    },
+    "bass.pick": {
+      "title": "Of bas met plectrum of met vingers wordt gespeeld"
+    },
+    "bass.ghostNotes": {
+      "title": "Hoe ghost notes op bas worden gespeeld",
+      "answer": "Een ghost note is een gedempte, percussieve noot: een doffe tik die de gaten in een ritme vult. Laat een greepvinger licht op de snaar rusten, zonder hem in te drukken, en tokkel zoals normaal. Houd ghost notes zachter dan de andere noten, zodat de hoofdlijn helder blijft."
+    },
+    "bass.slap": {
+      "title": "Hoe slap en pop op bas worden geleerd",
+      "answer": "Slap begint met de duim: sla de snaar aan met de benige kant van de duim boven het uiteinde van de toets, draai de onderarm alsof je een deurknop omdraait, en laat de duim terugveren. De pop is een vinger die onder een hogere snaar haakt en hem terug laat snappen. Leer elk langzaam apart voordat je ze combineert."
+    },
+    "mind.nerves": {
+      "title": "Hoe spelen voor anderen wordt voorbereid"
+    },
+    "mind.motivation": {
+      "title": "Hoe het beginnen met oefenen makkelijk wordt"
+    },
+    "mind.tired": {
+      "title": "Hoe met minder inspanning wordt geoefend"
+    },
+    "mind.comparing": {
+      "title": "Of vooruitgang met betere spelers moet worden vergeleken"
+    },
+    "mind.talent": {
+      "title": "Waarom gestaag oefenen meer telt dan talent"
+    }
+  }
+}

@@ -1,0 +1,267 @@
+{
+  "lng": "pl",
+  "caveat": "Jeśli problem zostaje na jednym progu albo na jednej strunie, niezależnie od palcowania i od tego, jak delikatnie się gra, albo ustępuje dopiero pod bardzo mocnym dociskiem, to sprawa instrumentu: powinien to usłyszeć serwis lub nauczyciel.",
+  "caveatShared": "zostaje na jednym progu albo na jednej strunie, niezależnie od palcowania i od tego, jak delikatnie się gra, albo ustępuje dopiero pod bardzo mocnym dociskiem, to sprawa instrumentu: powinien to usłyszeć serwis lub nauczyciel.",
+  "entries": {
+    "practice.slowFirst": {
+      "title": "Co daje powolne ćwiczenie w nauce"
+    },
+    "practice.shortOften": {
+      "title": "Jak długo i jak często ćwiczyć"
+    },
+    "practice.oneThing": {
+      "title": "Ile rzeczy ćwiczyć naraz"
+    },
+    "practice.raiseTempo": {
+      "title": "Kiedy podnosić tempo"
+    },
+    "practice.plateau": {
+      "title": "Jak wyjść z zastoju"
+    },
+    "practice.endSession": {
+      "title": "Jak zakończyć sesję ćwiczeń"
+    },
+    "practice.warmUp": {
+      "title": "Jak zacząć sesję ćwiczeń"
+    },
+    "practice.routine": {
+      "title": "Jak wygląda prosta rutyna ćwiczeń"
+    },
+    "practice.mistakes": {
+      "title": "Jak poprawić błąd, który ciągle się powtarza"
+    },
+    "practice.recordSelf": {
+      "title": "Co pokazuje odsłuch nagrania"
+    },
+    "practice.littleTime": {
+      "title": "Co ćwiczyć, gdy brakuje czasu"
+    },
+    "practice.hardPart": {
+      "title": "Jak ćwiczyć trudny fragment"
+    },
+    "practice.firstWeeks": {
+      "title": "Co ćwiczyć w pierwszych tygodniach",
+      "answer": "W pierwszych tygodniach trzymaj się małego zakresu: kilka akordów albo nut, prosty rytm i jedna łatwa piosenka, którą lubisz. Graj po trochu w większość dni, a nie dużo naraz. Na początku jest wolno i niezgrabnie; tak zaczyna każdy gracz."
+    },
+    "metronome.why": {
+      "title": "Co daje ćwiczenie z metronomem"
+    },
+    "metronome.subdivisions": {
+      "title": "Czym są podziały rytmiczne i jak pomagają"
+    },
+    "metronome.offBeats": {
+      "title": "Czym jest off-beat i jak go ćwiczyć"
+    },
+    "metronome.pocket": {
+      "title": "Czym jest pocket i jak grać wokół uderzenia"
+    },
+    "metronome.losingClick": {
+      "title": "Jak trzymać się klika"
+    },
+    "metronome.countIn": {
+      "title": "Jak korzystać z odliczania"
+    },
+    "rhythm.counting": {
+      "title": "Jak liczyć rytmy"
+    },
+    "rhythm.rests": {
+      "title": "Jak trzymać czas podczas pauz"
+    },
+    "rhythm.triplets": {
+      "title": "Jak liczyć i grać triole"
+    },
+    "rhythm.syncopation": {
+      "title": "Czym jest synkopa i jak ją grać"
+    },
+    "chords.changes": {
+      "title": "Jak ćwiczyć zmiany akordów"
+    },
+    "chords.anchor": {
+      "title": "Jak zmniejszyć ruch przy zmianie akordów"
+    },
+    "chords.cleanChords": {
+      "title": "Dlaczego struna w akordzie nie dźwięczy"
+    },
+    "chords.barre": {
+      "title": "Jak zagrać czyste barré"
+    },
+    "chords.strumAndChange": {
+      "title": "Co robi ręka do uderzania podczas zmiany akordu"
+    },
+    "chords.power": {
+      "title": "Czym są power chordy i jak je grać",
+      "answer": "Power chord to pryma i kwinta nad nią, często z dodaną oktawą, na niższych strunach. Kształt zostaje ten sam, gdy przesuwa się go po gryfie. Wyciszaj struny, na których nie grasz, spodem palca na gryfie i dłonią ręki z kostką, żeby brzmiał tylko ten kształt."
+    },
+    "picking.alternate": {
+      "title": "Jak ćwiczyć kostkowanie naprzemienne"
+    },
+    "picking.economy": {
+      "title": "Czym są economy i sweep picking"
+    },
+    "picking.stringSkipping": {
+      "title": "Jak kostkować przez pominięte struny"
+    },
+    "picking.palmMute": {
+      "title": "Jak grać palm mute"
+    },
+    "picking.muting": {
+      "title": "Jak wyciszać struny, na których się nie gra"
+    },
+    "picking.strumming": {
+      "title": "Jak powinna poruszać się ręka do uderzania"
+    },
+    "picking.strumPatterns": {
+      "title": "Jak uczyć się wzorów uderzeń"
+    },
+    "picking.dynamics": {
+      "title": "Jak grać głośniej i ciszej"
+    },
+    "picking.fingerstyle": {
+      "title": "Jak zacząć grę fingerstyle",
+      "answer": "W grze fingerstyle kciuk zwykle obsługuje niższe struny, a palce wyższe; każdy palec zostaje blisko swojej struny. Zacznij od jednego prostego, powtarzalnego wzoru na jednym akordzie, wolno, aż kciuk sam utrzyma równy puls. Potem zmieniaj akordy pod tym samym wzorem, zanim nauczysz się nowego."
+    },
+    "fretting.pressure": {
+      "title": "Jak mocno dociskać nutę"
+    },
+    "fretting.placement": {
+      "title": "Gdzie ustawiać palec na progu"
+    },
+    "fretting.stretches": {
+      "title": "Jak radzić sobie z szerokim rozstawem"
+    },
+    "fretting.lightHands": {
+      "title": "Jak wysoko mają się unosić palce na gryfie"
+    },
+    "fretting.shifts": {
+      "title": "Jak ćwiczyć zmiany pozycji"
+    },
+    "fretting.handsOrInstrument": {
+      "title": "Czy brzęk lub głucha nuta wynika z rąk, czy z instrumentu",
+      "answer": "Zagraj nutę osobno i zmieniaj jedną rzecz naraz. Jeśli jest czysta przy delikatnym graniu, a dzwoni przy mocnym uderzeniu struny, to sprawa ręki z kostką albo szarpiącej, i trzeba ćwiczyć lżejszy atak. Jeśli pojawia się i znika razem z ręką na gryfie, wypróbuj po kolei: opuszek tuż za progiem; tylko tyle nacisku, ile trzeba na czystą nutę; palce wygięte w łuk, z dala od sąsiedniej struny; w barré pierwszy palec lekko przechylony na bok. Jeśli zostaje na jednym progu albo na jednej strunie, niezależnie od palcowania i od tego, jak delikatnie się gra, albo ustępuje dopiero pod bardzo mocnym dociskiem, to sprawa instrumentu: powinien to usłyszeć serwis lub nauczyciel."
+    },
+    "technique.legato": {
+      "title": "Jak grać hammer-on i pull-off"
+    },
+    "technique.bends": {
+      "title": "Jak daleko podciągać nutę"
+    },
+    "technique.vibrato": {
+      "title": "Jak grać równe wibrato"
+    },
+    "technique.slides": {
+      "title": "Jak zagrać slajd, który trafia w cel"
+    },
+    "technique.cleanPlaying": {
+      "title": "Co sprawia, że gra jest czysta"
+    },
+    "technique.syncHands": {
+      "title": "Jak zgrać obie ręce"
+    },
+    "technique.scales": {
+      "title": "Jak sprawić, by gamy przydawały się w muzyce",
+      "answer": "Ucz się jednego kształtu gamy naraz, wolno, z klikiem, aż palce znajdą go bez patrzenia. Potem rób z nim muzykę: graj go w krótkich grupach, zaczynaj od różnych nut i graj go do podkładu. Gamę, którą się tylko biega w górę i w dół, trudno wykorzystać w utworze."
+    },
+    "speed.build": {
+      "title": "Jak buduje się szybkość"
+    },
+    "speed.bursts": {
+      "title": "Jak budować szybkość krótkimi seriami"
+    },
+    "speed.tension": {
+      "title": "Jak napięcie ogranicza szybkość"
+    },
+    "songs.learn": {
+      "title": "Jak nauczyć się utworu"
+    },
+    "songs.memorise": {
+      "title": "Jak zapamiętać utwór"
+    },
+    "songs.sections": {
+      "title": "Jak ćwiczyć przejścia między częściami"
+    },
+    "songs.byEar": {
+      "title": "Jak wyłapać utwór ze słuchu"
+    },
+    "songs.keepGoing": {
+      "title": "Jak zagrać utwór do końca bez zatrzymywania"
+    },
+    "ear.train": {
+      "title": "Czym jest trening słuchu"
+    },
+    "ear.intervals": {
+      "title": "Jak nauczyć się rozpoznawać interwały"
+    },
+    "ear.sing": {
+      "title": "Co daje w grze zaśpiewanie frazy"
+    },
+    "reading.tab": {
+      "title": "Jak czytać tabulaturę"
+    },
+    "reading.rhythm": {
+      "title": "Jak czytać wartości nut i rytmy"
+    },
+    "reading.neck": {
+      "title": "Jak nauczyć się nazw nut na gryfie"
+    },
+    "reading.theory": {
+      "title": "Jak uczyć się teorii muzyki",
+      "answer": "Teoria nadaje nazwy temu, co gracze słyszą i grają, więc najbardziej przydaje się, gdy uczy się jej przy instrumencie, a nie zamiast niego. Zacznij od tego, jak budują się gamy durowe i molowe oraz akordy i jak akordy jednej tonacji łączą się ze sobą, a każdy pomysł sprawdzaj na gryfie, gdy go poznajesz."
+    },
+    "jam.backingTrack": {
+      "title": "Jak grać do podkładu"
+    },
+    "jam.listen": {
+      "title": "Jak wpasować się w zespół"
+    },
+    "jam.improvise": {
+      "title": "Jak zacząć improwizować"
+    },
+    "jam.soloStart": {
+      "title": "Którą gamę wybrać na początek solowania"
+    },
+    "jam.mistakes": {
+      "title": "Co robić po zagraniu złej nuty"
+    },
+    "bass.plucking": {
+      "title": "Jak szarpać bas dwoma palcami"
+    },
+    "bass.muting": {
+      "title": "Jak tłumić na basie"
+    },
+    "bass.drums": {
+      "title": "Jak zgrać się z perkusistą na basie"
+    },
+    "bass.rootNotes": {
+      "title": "Jak zacząć linię basu od prym"
+    },
+    "bass.noteLength": {
+      "title": "Jak kontrolować długość nut na basie"
+    },
+    "bass.pick": {
+      "title": "Czy grać na basie kostką, czy palcami"
+    },
+    "bass.ghostNotes": {
+      "title": "Jak grać ghost notes na basie",
+      "answer": "Ghost note to stłumiona, perkusyjna nuta: głuche stuknięcie, które wypełnia luki w rytmie. Oprzyj lekko na strunie palec ręki na gryfie, bez dociskania, i szarp jak zwykle. Ghost notes trzymaj ciszej niż pozostałe nuty, żeby główna linia została czytelna."
+    },
+    "bass.slap": {
+      "title": "Jak uczyć się slapu i popu na basie",
+      "answer": "Slap zaczyna się od kciuka: uderz strunę kostną stroną kciuka nad końcem podstrunnicy, obracając przedramię jak klamkę, i pozwól kciukowi odbić się. Pop to palec zahaczający strunę wyższą od spodu i pozwalający jej strzelić z powrotem. Naucz się każdego wolno osobno, zanim je połączysz."
+    },
+    "mind.nerves": {
+      "title": "Jak przygotować się do gry dla innych"
+    },
+    "mind.motivation": {
+      "title": "Jak sprawić, by łatwo było zacząć ćwiczyć"
+    },
+    "mind.tired": {
+      "title": "Jak ćwiczyć z mniejszym wysiłkiem"
+    },
+    "mind.comparing": {
+      "title": "Czy porównywać postępy z lepszymi graczami"
+    },
+    "mind.talent": {
+      "title": "Dlaczego regularne ćwiczenie liczy się bardziej niż talent"
+    }
+  }
+}
