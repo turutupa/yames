@@ -360,7 +360,8 @@
       "barsTitle": "마디별",
       "barHeld": "{{n}}마디: 유지",
       "barSlipped": "{{n}}마디: 흔들림",
-      "barThin": "{{n}}마디: 판단하기엔 음이 너무 적음"
+      "barThin": "{{n}}마디: 판단하기엔 음이 너무 적음",
+      "barMeasured": "{{bar}}, 측정 구간"
     },
     "edge": {
       "kick": "한계 찾기",
@@ -538,8 +539,10 @@
       "playThis": "이것 연주하기",
       "tempoRange": "{{from}}→{{to}} BPM",
       "tempoFrom": "{{from}} BPM부터",
-      "playedNoClean": "테이크 {{count}}개. 아직 클린 템포가 없습니다.",
-      "playedNoClean_other": "테이크 {{count}}개. 아직 클린 템포가 없습니다.",
+      "playedNoClean": "테이크 {{count}}개. 아직 클린 템포가 없습니다. 통과 기준으로 {{need}}마디 연속 쳐야 합니다.",
+      "playedNoClean_other": "테이크 {{count}}개. 아직 클린 템포가 없습니다. 통과 기준으로 {{need}}마디 연속 쳐야 합니다.",
+      "playedNoCleanBest": "테이크 {{count}}개. 아직 클린 템포가 없습니다. 통과 기준으로 {{need}}마디 연속 쳐야 하며, 최고 기록은 {{best}}마디입니다.",
+      "playedNoCleanBest_other": "테이크 {{count}}개. 아직 클린 템포가 없습니다. 통과 기준으로 {{need}}마디 연속 쳐야 하며, 최고 기록은 {{best}}마디입니다.",
       "playedClean": "테이크 {{count}}개. 클린 템포 {{bpm}} BPM.",
       "playedClean_other": "테이크 {{count}}개. 클린 템포 {{bpm}} BPM.",
       "whereYouAre": "현재 위치",
@@ -888,7 +891,8 @@
         "held": "{{count}}마디 연속 유지",
         "held_other": "{{count}}마디 연속 유지",
         "roundEvery": "곡이 {{count}}마디마다 한 바퀴",
-        "plain": "연주한 그대로"
+        "plain": "연주한 그대로",
+        "measured": "측정 구간"
       },
       "ready": {
         "lastValue": "지난 테이크: {{metric}} {{value}}%.",

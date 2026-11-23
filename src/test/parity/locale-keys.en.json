@@ -1906,6 +1906,8 @@
 "session.paths.playedClean",
 "session.paths.playedClean_other",
 "session.paths.playedNoClean",
+"session.paths.playedNoCleanBest",
+"session.paths.playedNoCleanBest_other",
 "session.paths.playedNoClean_other",
 "session.paths.playedUngraded",
 "session.paths.playedUngraded_other",

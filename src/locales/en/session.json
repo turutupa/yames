@@ -362,7 +362,8 @@
       "barsTitle": "Bar by bar",
       "barHeld": "Bar {{n}}: held",
       "barSlipped": "Bar {{n}}: slipped",
-      "barThin": "Bar {{n}}: too few notes to judge"
+      "barThin": "Bar {{n}}: too few notes to judge",
+      "barMeasured": "{{bar}}, measured"
     },
     "edge": {
       "kick": "Find my edge",
@@ -540,8 +541,10 @@
       "playThis": "Play this",
       "tempoRange": "{{from}}→{{to}} BPM",
       "tempoFrom": "From {{from}} BPM",
-      "playedNoClean": "{{count}} take. No clean tempo yet.",
-      "playedNoClean_other": "{{count}} takes. No clean tempo yet.",
+      "playedNoClean": "{{count}} take. No clean tempo yet: it needs {{need}} bars in a row at the pass mark.",
+      "playedNoClean_other": "{{count}} takes. No clean tempo yet: it needs {{need}} bars in a row at the pass mark.",
+      "playedNoCleanBest": "{{count}} take. No clean tempo yet: it needs {{need}} bars in a row at the pass mark, your best is {{best}}.",
+      "playedNoCleanBest_other": "{{count}} takes. No clean tempo yet: it needs {{need}} bars in a row at the pass mark, your best is {{best}}.",
       "playedClean": "{{count}} take. Clean tempo {{bpm}} BPM.",
       "playedClean_other": "{{count}} takes. Clean tempo {{bpm}} BPM.",
       "whereYouAre": "Where you are",
@@ -890,7 +893,8 @@
         "held": "{{count}} bar in a row held",
         "held_other": "{{count}} bars in a row held",
         "roundEvery": "the tune comes round every {{count}}",
-        "plain": "as played"
+        "plain": "as played",
+        "measured": "measured"
       },
       "ready": {
         "lastValue": "Last Take: {{value}}% {{metric}}.",

@@ -550,6 +550,152 @@ describe("takeNote: what only history knows", () => {
   });
 });
 
+/**
+ * The stretch the result was measured on, on the strip (e2e finding 24; OWNER
+ * 2026-11-22 23:35, item 3b): the strip marks the bars the result's words name,
+ * and "Passed with room to spare" is not said beside a bar outside them that
+ * slipped. Wording and marking only: the window and the verdict are the
+ * scorer's, as before.
+ */
+describe("takeNote: the measured stretch on the strip (e2e finding 24)", () => {
+  /** `shape`'s Take with the scorer's window at `windowFromBar` (from 0) and its held stretch. */
+  function windowed(
+    shape: Shape,
+    pass: { windowFromBar: number; windowBars?: number; heldFromBar?: number; heldBars?: number },
+    perBar?: (bars: NonNullable<TakeMeasures["perBar"]>) => NonNullable<TakeMeasures["perBar"]>,
+  ) {
+    const g = graded(shape);
+    const scorer = g.measures.pass!;
+    const passed = scorer.verdict === "passed";
+    const nextPass: ScorerPassResult = {
+      ...scorer,
+      windowFromBar: pass.windowFromBar,
+      windowBars: pass.windowBars ?? scorer.windowBars,
+      ...(passed ? { heldFromBar: pass.heldFromBar ?? pass.windowFromBar, heldBars: pass.heldBars ?? 4 } : {}),
+    };
+    const measures: TakeMeasures = { ...g.measures, pass: nextPass, perBar: perBar ? perBar(g.measures.perBar!) : g.measures.perBar };
+    const grade = gradeTake(TUNE, BPM, measures);
+    const outcome: TakeOutcome = { ...g.outcome, measures, grade };
+    return { ...g, outcome, measures };
+  }
+  const markedOf = (n: TakeNote) => n.strip!.cells.filter((c) => n.strip!.measured !== null && c.n >= n.strip!.measured.from && c.n <= n.strip!.measured.to);
+
+  it("a pass measured on bars 2 to 5 marks those four bars, beside a slipped bar 9 outside them", () => {
+    const t = windowed({ slipped: [8] }, { windowFromBar: 1, heldFromBar: 1, heldBars: 6 });
+    const n = takeNote(t.outcome, t.review, [], t.exercise, { session: SESSION });
+    expect(n.verdict).toBe("passed");
+    expect(n.strip?.measured).toEqual({ from: 2, to: 5 });
+    expect(markedOf(n).map((c) => c.n)).toEqual([2, 3, 4, 5]);
+    expect(n.strip?.cells.find((c) => c.n === 9)?.state).toBe("missed");
+  });
+
+  it("a miss names its window over the number, and the strip marks the same bars", () => {
+    const t = windowed({ failOn: "timingEvenness", slipped: [0, 5, 6] }, { windowFromBar: 4 });
+    const n = takeNote(t.outcome, t.review, [], t.exercise, { session: SESSION });
+    expect(n.verdict).toBe("belowBar");
+    expect(n.strip?.measured).toEqual({ from: 5, to: 8 });
+  });
+
+  it("no mark when the Take was judged whole: a window as long as the Take, or no scorer's window", () => {
+    const whole = windowed({}, { windowFromBar: 0, windowBars: 10, heldBars: 10 });
+    expect(takeNote(whole.outcome, whole.review, [], whole.exercise, { session: SESSION }).strip?.measured).toBeNull();
+    const g = graded({});
+    const old: TakeMeasures = { ...g.measures, pass: { ...g.measures.pass!, windowFromBar: undefined } };
+    const outcome: TakeOutcome = { ...g.outcome, measures: old, grade: gradeTake(TUNE, BPM, old) };
+    const n = takeNote(outcome, g.review, [], g.exercise, { session: SESSION });
+    expect(n.strip).not.toBeNull();
+    expect(n.strip?.measured).toBeNull();
+  });
+
+  it("on a strip of rounds the mark sits on the Take's own bars: bars 4 to 7 are round 1's last bar and round 2's first three", () => {
+    const t = windowed({ slipped: [0, 8] }, { windowFromBar: 3, heldFromBar: 3, heldBars: 5 });
+    const n = takeNote(t.outcome, t.review, [], t.exercise, { session: SESSION });
+    expect(n.strip?.patternBars).toBe(4);
+    expect(markedOf(n).map((c) => [c.n, c.round, c.patternBar])).toEqual([
+      [4, 1, 4],
+      [5, 2, 1],
+      [6, 2, 2],
+      [7, 2, 3],
+    ]);
+  });
+
+  /** Yesterday's opener, passed with ten points to spare on its window, bars 1 to 4. */
+  function opener(slipped: number[]) {
+    const yesterday = SESSION - 86_400_000;
+    const r = stored(slipped, { passed: true, value: 0.95, session: yesterday, ago: 86_400_000, facts: { headlineMin: 0.85 } });
+    const facts = r.facts as TakeFacts;
+    const pass: ScorerPassResult = {
+      verdict: "passed",
+      windowBars: 4,
+      finishedBars: 10,
+      heldBars: 4,
+      heldFromBar: 0,
+      countsForCleanTempo: false,
+      windowFromBar: 0,
+      checks: [{ metric: "timingEvenness", min: 0.85, overBars: 4, measured: 0.95, held: true }],
+      notAssessed: [],
+    };
+    return { ...r, facts: { ...facts, measures: { ...facts.measures, pass } } } as PathTakeRow;
+  }
+  /** Today's first Take, every check ten points over its mark or at full marks. */
+  function easyToday(slipped: number[], perBar?: Parameters<typeof windowed>[2]) {
+    const t = windowed({ evenness: 0.95, takeNumber: 1, slipped }, { windowFromBar: 0 }, perBar);
+    const outcome: TakeOutcome = {
+      ...t.outcome,
+      grade: {
+        ...t.outcome.grade,
+        checks: t.outcome.grade.checks.map((c) => (c.metric === "noteIdentity" ? { ...c, value: 1 } : c)),
+      },
+    };
+    return { ...t, outcome };
+  }
+  const roomLine = { key: "session.note.history.tooEasy", values: { bpm: BPM } };
+
+  it("'Passed with room to spare' is still said when every bar outside the measured stretch held", () => {
+    const t = easyToday([]);
+    const n = takeNote(t.outcome, t.review, [opener([])], t.exercise, { session: SESSION });
+    expect(n.strip?.measured).toEqual({ from: 1, to: 4 });
+    expect(n.historyLines).toContainEqual(roomLine);
+  });
+
+  it("'Passed with room to spare' is not said when a bar outside the measured stretch slipped", () => {
+    const t = easyToday([8]);
+    const n = takeNote(t.outcome, t.review, [opener([])], t.exercise, { session: SESSION });
+    // The fact is kept as measured; only the sentence is not said.
+    expect(n.history.tooEasy).toBe(true);
+    expect(n.historyLines).not.toContainEqual(roomLine);
+  });
+
+  it("nor when a bar outside it had too few notes to judge", () => {
+    const t = easyToday([], (bars) => bars.map((b, i) => (i === 6 ? { due: 0, heard: 0, evenness: null } : b)));
+    const n = takeNote(t.outcome, t.review, [opener([])], t.exercise, { session: SESSION });
+    expect(n.strip?.cells.find((c) => c.n === 7)?.state).toBe("thin");
+    expect(n.historyLines).not.toContainEqual(roomLine);
+  });
+
+  it("nor beside a last bar the scorer did not count (a Take stopped mid-bar), when the window was every counted bar", () => {
+    const g = easyToday([]);
+    const clean = windowed({ evenness: 0.95, takeNumber: 1 }, { windowFromBar: 0, windowBars: 10, heldBars: 10 });
+    const perBar = [...clean.measures.perBar!, { due: 6, heard: 2, evenness: 0.6 }];
+    const measures: TakeMeasures = { ...clean.measures, perBar };
+    const outcome: TakeOutcome = { ...g.outcome, measures };
+    const n = takeNote(outcome, g.review, [opener([])], g.exercise, { session: SESSION });
+    expect(n.strip?.measured).toBeNull();
+    expect(n.strip?.cells.length).toBe(11);
+    expect(n.strip?.cells[10].state).toBe("missed");
+    expect(n.historyLines).not.toContainEqual(roomLine);
+    // The same Take without that extra bar still says it.
+    const whole = takeNote({ ...g.outcome, measures: clean.measures }, g.review, [opener([])], g.exercise, { session: SESSION });
+    expect(whole.historyLines).toContainEqual(roomLine);
+  });
+
+  it("nor when yesterday's first Take, the other half of 'two Sessions running', slipped outside its window", () => {
+    const t = easyToday([]);
+    const n = takeNote(t.outcome, t.review, [opener([7])], t.exercise, { session: SESSION });
+    expect(n.historyLines).not.toContainEqual(roomLine);
+  });
+});
+
 describe("takeNote: what it never says", () => {
   it("tuning: kept as a fact when most wrong notes are off the same way, never a line", () => {
     const sharp = (n: number): NoteVerdict => ({

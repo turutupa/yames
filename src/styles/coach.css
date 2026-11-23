@@ -384,6 +384,51 @@
   border-radius: 2px;
   background: var(--coach-good);
 }
+/* The bars the result's number was measured on (e2e finding 24): a bracket
+   over them, its ends turned down, in the strip's quiet ink. A shape and a
+   label in words, never a colour alone; drawn inside the row's own padding. */
+.coach-bars-row[data-measured] {
+  padding-top: 9px;
+}
+.coach-bar[data-measured]::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: -9px;
+  height: 5px;
+  border-top: 2px solid var(--coach-quiet);
+  pointer-events: none;
+}
+.coach-bar[data-measured="start"]::before,
+.coach-bar[data-measured="both"]::before {
+  left: 0;
+  border-left: 2px solid var(--coach-quiet);
+  border-top-left-radius: 2px;
+}
+.coach-bar[data-measured="end"]::before,
+.coach-bar[data-measured="both"]::before {
+  right: 0;
+  border-right: 2px solid var(--coach-quiet);
+  border-top-right-radius: 2px;
+}
+/* Across the gap between two rounds: the row's gap plus the next cell's 2 px. */
+.coach-bar[data-measured][data-bridge]::before {
+  right: -12px;
+}
+.coach-bars-measured {
+  white-space: normal;
+}
+.coach-bars-bracket {
+  display: inline-block;
+  width: 1.5em;
+  height: 0.45em;
+  margin-right: 0.35em;
+  border: 2px solid var(--coach-quiet);
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+  vertical-align: middle;
+}
 @media (max-width: 480px) {
   .coach-bars-row {
     gap: 6px;
@@ -394,6 +439,9 @@
   .coach-bar {
     font-size: 13px;
     height: 32px;
+  }
+  .coach-bar[data-measured][data-bridge]::before {
+    right: -8px;
   }
 }
 
@@ -633,6 +681,22 @@
   width: min(820px, calc(100% - 48px));
   margin: 0 auto;
   padding: 4px 0 12px;
+}
+/* With a card up in a short window (finding 38): the stage keeps its least
+   room (transitions.css), and the coach takes the rest and scrolls inside it
+   rather than pushing the transport down. Where everything fits, nothing
+   shrinks and this changes nothing. */
+.tool-coach:has(.coach-note) {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+/* Its rows and the note keep their own height and the coach scrolls them: a
+   squeezed row (it has a min-height of its own) would spill its line above
+   the scroll origin, where nothing can reach it. */
+.tool-coach:has(.coach-note) > * {
+  flex-shrink: 0;
 }
 .tool-coach-row {
   display: flex;

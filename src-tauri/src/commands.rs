@@ -1746,39 +1746,25 @@ pub async fn stop_evaluation(
     // telemetry before it's consumed by persist_session_log. Results are
     // stored in session_acc so get_final_session_report can use them via
     // report_final() without needing the (now-consumed) telemetry.
-    if !telemetry.detected_onsets.is_empty() && !telemetry.expected_beats.is_empty() {
-        let new_matches = crate::session_log::recompute_matches(
-            &telemetry.detected_onsets,
-            &telemetry.expected_beats,
-        );
-        let new_feedbacks =
-            crate::session_log::matches_to_feedbacks(&new_matches, &telemetry.detected_onsets);
-
-        // Compute accent (downbeat) hit counts for Default-mode accuracy display.
-        // Build a set of expected-beat indices that are accent beats, then count
-        // how many were matched (hit) vs. total non-idle accent beats.
-        // NoActivity reason is excluded (player was in warmup/idle for that beat).
-        let accent_beat_indices: std::collections::HashSet<u32> = telemetry.expected_beats
-            .iter()
-            .filter(|b| b.is_accent)
-            .map(|b| b.index)
-            .collect();
-        let mut accent_hits = 0u32;
-        let mut accent_beats = 0u32;
-        for m in &new_matches {
-            if accent_beat_indices.contains(&m.beat_index)
-                && m.reason != crate::session_log::MatchReason::NoActivity
-            {
-                accent_beats += 1;
-                if m.classification != crate::session_log::Classification::Miss {
-                    accent_hits += 1;
-                }
-            }
-        }
-
+    //
+    // g30 — over the beats up to the last segment's close only, which are
+    // the beats the run's note counted (`beats_counted_at_end`): a run
+    // whose note showed a score is then summarised and saved like it.
+    // The segments are all pushed by now: the analyzer has joined, and its
+    // own stop closes any segment still open.
+    let segments_so_far = session_acc
+        .lock()
+        .map(|acc| acc.all_segments().to_vec())
+        .unwrap_or_default();
+    if let Some(end) = crate::session_log::match_at_session_end(
+        &telemetry.detected_onsets,
+        &telemetry.expected_beats,
+        &telemetry.matches,
+        &segments_so_far,
+    ) {
         if let Ok(mut acc) = session_acc.lock() {
-            acc.set_recomputed_feedbacks(new_feedbacks);
-            acc.set_accent_counts(accent_hits, accent_beats);
+            acc.set_recomputed_feedbacks(end.feedbacks);
+            acc.set_accent_counts(end.accent_hits, end.accent_beats);
         }
     }
 
@@ -3755,9 +3741,9 @@ pub async fn load_coach_model(
     tier: Option<String>,
 ) -> Result<bool, String> {
     // The router (leg c3d3a): the same worker and load path, alone in
-    // memory. Not offered in this build (`models::ROUTER_OFFERED`), so only
-    // a debug build's development override can find one; with none it is
-    // "not loaded", like a tier with nothing on disk.
+    // memory. Offered (`models::ROUTER_OFFERED`): the downloaded, checked
+    // file, or a debug build's development override; with none it is "not
+    // loaded", like a tier with nothing on disk.
     if tier.as_deref() == Some(models::ROUTER_TIER) {
         // Read before anything this load may wait for (a blocking thread,
         // the residency lock): a Take's cancel that lands meanwhile still
@@ -4006,6 +3992,12 @@ pub struct CoachCapabilities {
     /// and the option does not read "ready" (c3d3b's row) until it is warm.
     #[serde(rename = "routerCold")]
     pub router_cold: bool,
+    /// Where the resident model's layers went at its load (leg cpuchk):
+    /// "gpu" (every layer), "mixed", "cpu", or null with nothing resident.
+    /// Unlike `backend`, a Vulkan build that found no GPU, or runs with
+    /// `YAMES_LLM_GPU_LAYERS=0`, reads "cpu" here.
+    #[serde(rename = "modelDevice")]
+    pub model_device: Option<&'static str>,
 }
 
 /// Lock-free — see `is_coach_loaded`. The disk half reuses
@@ -4039,6 +4031,7 @@ pub async fn get_coach_capabilities(
             .and_then(crate::coach::ModelRole::router_catalogue)
             .map(str::to_string),
         router_cold: status.router_cold(),
+        model_device: status.device().map(crate::coach::ModelDevice::wire),
     })
 }
 

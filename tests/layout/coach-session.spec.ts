@@ -166,6 +166,84 @@ test("the result note: the strip inside it, drawn once, and one fact line", asyn
   if ((await missed.count()) > 0) await expect(missed.first()).toContainText("×");
 });
 
+/**
+ * The bracket over the bars the result was measured on (e2e finding 24): on
+ * exactly the bars the words over the number name, inside the strip, with
+ * its label, at every width.
+ */
+async function checkMeasured(page: Page, where: string) {
+  const note = page.locator('[data-testid="coach-note"]');
+  await expect(note, `${where}: the coach's note`).toBeVisible({ timeout: 20_000 });
+  await settleAnimations(page);
+  const kick = (await page.locator('[data-testid="session-decided-why"]').textContent()) ?? "";
+  const named = /(\d+)\D+(\d+)\s*$/.exec(kick);
+  expect(named, `${where}: the words over the number name the bars ("${kick}")`).not.toBeNull();
+  const from = Number(named![1]);
+  const to = Number(named![2]);
+  const f = await page.evaluate(() => {
+    const bars = document.querySelector<HTMLElement>('[data-testid="coach-bars"]')!;
+    const row = bars.querySelector<HTMLElement>(".coach-bars-row")!;
+    const box = bars.getBoundingClientRect();
+    const rowBox = row.getBoundingClientRect();
+    const marked = [...bars.querySelectorAll<HTMLElement>(".coach-bar[data-measured]")].map((el) => {
+      const r = el.getBoundingClientRect();
+      const before = getComputedStyle(el, "::before");
+      return {
+        n: Number(el.textContent!.replace(/[^\d]/g, "")),
+        edge: el.dataset.measured,
+        left: r.left,
+        right: r.right,
+        bracketTop: r.top + parseFloat(before.top),
+        bracketWidth: parseFloat(before.borderTopWidth),
+      };
+    });
+    const legend = bars.querySelector<HTMLElement>('[data-testid="coach-bars-measured"]');
+    const lr = legend?.getBoundingClientRect();
+    return {
+      marked,
+      box: { left: box.left, right: box.right, top: box.top },
+      rowTop: rowBox.top,
+      legend: legend ? { text: legend.textContent ?? "", visible: lr!.width > 0 && lr!.height > 0, left: lr!.left, right: lr!.right } : null,
+    };
+  });
+  expect(f.marked.map((m) => m.n), `${where}: the bracket covers bars ${from} to ${to}`).toEqual(
+    Array.from({ length: to - from + 1 }, (_, i) => from + i),
+  );
+  expect(f.marked[0].edge === "start" || f.marked[0].edge === "both", `${where}: the bracket opens on bar ${from}`).toBe(true);
+  expect(f.marked[f.marked.length - 1].edge === "end" || f.marked[f.marked.length - 1].edge === "both").toBe(true);
+  for (const m of f.marked) {
+    expect(m.bracketWidth, `${where}: bar ${m.n} carries the bracket`).toBeGreaterThan(0);
+    expect(m.left, `${where}: bar ${m.n} inside the strip`).toBeGreaterThanOrEqual(f.box.left - 0.5);
+    expect(m.right, `${where}: bar ${m.n} inside the strip`).toBeLessThanOrEqual(f.box.right + 0.5);
+    expect(m.bracketTop, `${where}: the bracket over bar ${m.n} stays inside the row`).toBeGreaterThanOrEqual(f.rowTop - 0.5);
+  }
+  expect(f.legend, `${where}: the bracket's label`).not.toBeNull();
+  expect(f.legend!.visible).toBe(true);
+  expect(f.legend!.text).toMatch(/measured/i);
+  expect(f.legend!.right, `${where}: the label inside the strip`).toBeLessThanOrEqual(f.box.right + 0.5);
+  await noSidewaysScroll(page, where);
+}
+
+test("the measured stretch: the strip brackets the bars the result names, at four widths (e2e finding 24)", async ({ page }) => {
+  test.slow();
+  const shots = process.env.YAMES_SHOT_DIR;
+  for (const size of [WIDE, SHORT, { width: 820, height: 900 }, { width: 520, height: 900 }]) {
+    await openShot(page, "coach-measured", size);
+    await checkMeasured(page, `coach-measured at ${size.width}x${size.height}`);
+    if (shots) await page.screenshot({ path: `${shots}/coach-measured--${size.width}.png`, fullPage: true });
+  }
+  // A Take judged whole carries no bracket and no label.
+  await openShot(page, "session-result", WIDE);
+  await expect(page.locator('[data-testid="coach-note"]')).toBeVisible({ timeout: 20_000 });
+  const kick = (await page.locator('[data-testid="session-decided-why"]').textContent()) ?? "";
+  // Whichever it is, the strip agrees with the words: no bars named, no
+  // bracket and no label; bars named, both (r24 review, item 5).
+  const named = /\d+\D+\d+\s*$/.test(kick);
+  await expect(page.locator('[data-testid="coach-bars-measured"]')).toHaveCount(named ? 1 : 0);
+  if (!named) await expect(page.locator(".coach-bar[data-measured]")).toHaveCount(0);
+  else expect(await page.locator(".coach-bar[data-measured]").count()).toBeGreaterThan(0);
+});
+
 test("ungraded: nothing about the microphone or grading in the coach's words", async ({ page }) => {
   for (const scene of ["session-ungraded-ready", "coach-ungraded-ready", "coach-ungraded-result"]) {
     await openShot(page, scene, WIDE);
@@ -273,6 +351,14 @@ test.describe("on a phone", () => {
       await checkNote(page, `${scene} on a phone`, kind);
     });
   }
+
+  test("the measured stretch on a phone (e2e finding 24)", async ({ page }) => {
+    test.slow();
+    await openShot(page, "phone-coach-measured", PHONE);
+    await checkMeasured(page, "coach-measured on a phone");
+    const shots = process.env.YAMES_SHOT_DIR;
+    if (shots) await page.screenshot({ path: `${shots}/coach-measured--phone.png`, fullPage: true });
+  });
 
   test("the order during a Take is 20 px on a phone", async ({ page }) => {
     test.slow();

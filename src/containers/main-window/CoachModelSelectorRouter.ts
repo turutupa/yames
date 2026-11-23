@@ -7,8 +7,8 @@
  * The router is a small model trained for one job: it picks Ask's tool or
  * card from what was typed. It writes nothing; with it chosen, tips, notes
  * and reports stay rule-made (`modelMay`). Its row exists only when Rust says
- * it is offered (`ModelStatus.router` present); `ROUTER_OFFERED` is false in
- * every build so far, so nothing here draws anything yet.
+ * it is offered (`ModelStatus.router` present, Rust's `ROUTER_OFFERED`), and
+ * only in its languages unless something of it is here (`routerRowShown`).
  *
  * The selector reads the loader's snapshot (`useCoachModel().router`, leg
  * c3d3b: it owns the choice, the load, the unload and the download) through
@@ -175,6 +175,21 @@ export function routerRowFromLoader(r: CoachRouterSnapshot, lang: string, langs:
       r.state !== "notDownloaded" && r.state !== "notOnThisDevice" && r.state !== "unloading" && (langsHere || r.chosen),
     chosen: r.chosen,
   };
+}
+
+/**
+ * Whether the selector draws the row at all. In a language the router is not
+ * offered in (English only since the owner's word of 2026-11-22 23:35), the
+ * selector is what it was before the router was offered: no row, unless
+ * something of it is already here (chosen, on disk, a kept or running
+ * download), which then stays in sight with the line saying it is not used
+ * in this language.
+ */
+export function routerRowShown(row: RouterRow): boolean {
+  if (row.langsHere || row.chosen) return true;
+  if (row.state !== "notDownloaded" && row.state !== "notOnThisDevice") return true;
+  const phase = row.download?.phase;
+  return phase === "running" || phase === "paused";
 }
 
 /** The presses the row offers; the loader does each (none of them is this file's). */

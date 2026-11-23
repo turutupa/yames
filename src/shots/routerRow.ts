@@ -1,8 +1,8 @@
 /**
  * The router's row in the shot harness (leg c3d3bu): the test seam the
  * layout suite offers the router through. Nothing in the app sets this feed
- * but the loader, and Rust's `ROUTER_OFFERED` is false; here a fake stands in
- * for both, and answers the row's presses the way they would be answered
+ * but the loader, which feeds it from Rust; the harness has no Rust, so here a
+ * fake stands in for both, and answers the row's presses the way they would be answered
  * (Download → a download at 42%, Pause → paused, Cancel → removed, choose →
  * loading, then warming up, then ready).
  */

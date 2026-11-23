@@ -38,7 +38,8 @@ export type ShotTheme = (typeof SHOT_THEMES)[number];
 /** What the mocked scorer reports for one Session Take. */
 /** `nearMiss`: 83% against a bar of 85, the result the fairness question is for. */
 /** `passSlip`: a pass in which the tune's first bar still slipped (bars 1 and 5), for P1's scene. */
-export type TakeRecipe = "pass" | "below" | "nearMiss" | "noCatch" | "passSlip";
+/** `passWindow`: a pass measured on bars 2 onwards, bar 1 and the last bar slipped outside them (e2e finding 24). */
+export type TakeRecipe = "pass" | "below" | "nearMiss" | "noCatch" | "passSlip" | "passWindow";
 
 export interface Shot {
   /** `?shot=` value, and the folder under docs/img/. */
@@ -71,7 +72,7 @@ export interface Shot {
      * question, `milestone` the first Exercise passed yesterday, `levelDone` a
      * Level finished yesterday (its milestone, and the Path suggestion on Paths).
      */
-    seed: "first" | "returning" | "back" | "three" | "none" | "ungraded" | "slipped" | "notebook" | "week" | "plateau" | "milestone" | "levelDone";
+    seed: "first" | "returning" | "back" | "three" | "none" | "ungraded" | "slipped" | "notebook" | "week" | "plateau" | "milestone" | "levelDone" | "noClean";
     /**
      * c5a2: a Songs passage of the library's first song came due three days
      * ago (`list_due`), bars 2 to 4 as played; Today's line names it.
@@ -1731,6 +1732,17 @@ export const SHOTS: Shot[] = [
     height: 900,
     settleMs: 600,
   },
+  // r24 (e2e finding 24): a pass measured on a stretch that starts at bar 2,
+  // with bars outside it slipped: the strip brackets the measured bars.
+  {
+    id: "coach-measured",
+    suffix: "coach-measured",
+    window: "main",
+    session: { seed: "returning", minutes: 5, take: "passWindow", stop: "result" },
+    width: 1440,
+    height: 900,
+    settleMs: 600,
+  },
   // c1c: the loop running, and the ready screen after it.
   {
     id: "coach-loop",
@@ -2092,6 +2104,16 @@ export const SHOTS: Shot[] = [
     suffix: "progress",
     window: "main",
     session: { seed: "returning", stop: "progress" },
+    width: 1400,
+    height: 900,
+    settleMs: 300,
+  },
+  {
+    // e2e finding 25: passed at 60 and 70, no clean tempo, best stretch 7 of 8.
+    id: "progress-no-clean",
+    suffix: "progress-no-clean",
+    window: "main",
+    session: { seed: "noClean", stop: "progress" },
     width: 1400,
     height: 900,
     settleMs: 300,
@@ -2571,6 +2593,7 @@ export const PHONE_LEARNING_SCENES = [
   "coach-loop-front",
   "coach-leave-it",
   "coach-once-more",
+  "coach-measured",
   "coach-loop",
   "coach-after-loop",
   "progress-ungraded",
@@ -2590,6 +2613,12 @@ for (const id of PHONE_LEARNING_SCENES) {
   if (desktop) {
     SHOTS.push({ ...desktop, id: `phone-${id}`, suffix: `phone-${id}`, width: 360, height: 800 });
   }
+}
+// Finding 25's longer line on a phone, measured by `progress-line.spec.ts`
+// (not in the list above, whose every scene the thumb sweep walks).
+{
+  const desktop = SHOTS.find((s) => s.id === "progress-no-clean");
+  if (desktop) SHOTS.push({ ...desktop, id: "phone-progress-no-clean", suffix: "phone-progress-no-clean", width: 360, height: 800 });
 }
 
 // A key-moved Exercise's own how-to on a phone (card #79), measured by

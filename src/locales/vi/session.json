@@ -360,7 +360,8 @@
       "barsTitle": "Từng ô nhịp",
       "barHeld": "Ô nhịp {{n}}: giữ được",
       "barSlipped": "Ô nhịp {{n}}: bị lệch",
-      "barThin": "Ô nhịp {{n}}: quá ít nốt để đánh giá"
+      "barThin": "Ô nhịp {{n}}: quá ít nốt để đánh giá",
+      "barMeasured": "{{bar}}, đã đo"
     },
     "edge": {
       "kick": "Tìm giới hạn",
@@ -538,8 +539,10 @@
       "playThis": "Chơi bài này",
       "tempoRange": "{{from}}→{{to}} BPM",
       "tempoFrom": "Từ {{from}} BPM",
-      "playedNoClean": "{{count}} lượt. Chưa có tempo sạch.",
-      "playedNoClean_other": "{{count}} lượt. Chưa có tempo sạch.",
+      "playedNoClean": "{{count}} lượt. Chưa có tempo sạch: cần {{need}} ô nhịp liền đạt mức.",
+      "playedNoClean_other": "{{count}} lượt. Chưa có tempo sạch: cần {{need}} ô nhịp liền đạt mức.",
+      "playedNoCleanBest": "{{count}} lượt. Chưa có tempo sạch: cần {{need}} ô nhịp liền đạt mức, kỷ lục của bạn là {{best}}.",
+      "playedNoCleanBest_other": "{{count}} lượt. Chưa có tempo sạch: cần {{need}} ô nhịp liền đạt mức, kỷ lục của bạn là {{best}}.",
       "playedClean": "{{count}} lượt. Tempo sạch {{bpm}} BPM.",
       "playedClean_other": "{{count}} lượt. Tempo sạch {{bpm}} BPM.",
       "whereYouAre": "Bạn đang ở đâu",
@@ -888,7 +891,8 @@
         "held": "{{count}} ô nhịp liền được giữ",
         "held_other": "{{count}} ô nhịp liền được giữ",
         "roundEvery": "giai điệu quay lại sau mỗi {{count}} ô nhịp",
-        "plain": "như đã chơi"
+        "plain": "như đã chơi",
+        "measured": "đã đo"
       },
       "ready": {
         "lastValue": "Lượt trước: {{value}}% {{metric}}.",

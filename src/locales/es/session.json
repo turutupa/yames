@@ -375,7 +375,8 @@
       "barsTitle": "Compás a compás",
       "barHeld": "Compás {{n}}: aguantado",
       "barSlipped": "Compás {{n}}: se escapó",
-      "barThin": "Compás {{n}}: muy pocas notas para juzgar"
+      "barThin": "Compás {{n}}: muy pocas notas para juzgar",
+      "barMeasured": "{{bar}}, medido"
     },
     "edge": {
       "kick": "Buscar mi límite",
@@ -563,9 +564,12 @@
       "playThis": "Tocar esto",
       "tempoRange": "{{from}}→{{to}} BPM",
       "tempoFrom": "Desde {{from}} BPM",
-      "playedNoClean": "{{count}} toma. Aún sin tempo limpio.",
-      "playedNoClean_many": "{{count}} tomas. Aún sin tempo limpio.",
-      "playedNoClean_other": "{{count}} tomas. Aún sin tempo limpio.",
+      "playedNoClean": "{{count}} toma. Aún sin tempo limpio: hacen falta {{need}} compases seguidos al listón.",
+      "playedNoClean_many": "{{count}} tomas. Aún sin tempo limpio: hacen falta {{need}} compases seguidos al listón.",
+      "playedNoClean_other": "{{count}} tomas. Aún sin tempo limpio: hacen falta {{need}} compases seguidos al listón.",
+      "playedNoCleanBest": "{{count}} toma. Aún sin tempo limpio: hacen falta {{need}} compases seguidos al listón, tu mejor marca es {{best}}.",
+      "playedNoCleanBest_many": "{{count}} tomas. Aún sin tempo limpio: hacen falta {{need}} compases seguidos al listón, tu mejor marca es {{best}}.",
+      "playedNoCleanBest_other": "{{count}} tomas. Aún sin tempo limpio: hacen falta {{need}} compases seguidos al listón, tu mejor marca es {{best}}.",
       "playedClean": "{{count}} toma. Tempo limpio: {{bpm}} BPM.",
       "playedClean_many": "{{count}} tomas. Tempo limpio: {{bpm}} BPM.",
       "playedClean_other": "{{count}} tomas. Tempo limpio: {{bpm}} BPM.",
@@ -921,7 +925,8 @@
         "held_many": "{{count}} compases seguidos aguantados",
         "held_other": "{{count}} compases seguidos aguantados",
         "roundEvery": "la melodía vuelve cada {{count}} compases",
-        "plain": "tal como se tocó"
+        "plain": "tal como se tocó",
+        "measured": "medido"
       },
       "ready": {
         "lastValue": "Última toma: {{value}}% {{metric}}.",

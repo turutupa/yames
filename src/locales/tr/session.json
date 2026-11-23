@@ -361,7 +361,8 @@
       "barsTitle": "Ölçü ölçü",
       "barHeld": "{{n}}. ölçü: tutuldu",
       "barSlipped": "{{n}}. ölçü: kaydı",
-      "barThin": "{{n}}. ölçü: değerlendirmek için nota az"
+      "barThin": "{{n}}. ölçü: değerlendirmek için nota az",
+      "barMeasured": "{{bar}}, ölçülen"
     },
     "edge": {
       "kick": "Sınırımı bul",
@@ -539,8 +540,10 @@
       "playThis": "Bunu çal",
       "tempoRange": "{{from}}→{{to}} BPM",
       "tempoFrom": "{{from}} BPM'den",
-      "playedNoClean": "{{count}} deneme. Henüz temiz tempo yok.",
-      "playedNoClean_other": "{{count}} deneme. Henüz temiz tempo yok.",
+      "playedNoClean": "{{count}} deneme. Henüz temiz tempo yok: art arda {{need}} ölçü çıta seviyesinde olmalı.",
+      "playedNoClean_other": "{{count}} deneme. Henüz temiz tempo yok: art arda {{need}} ölçü çıta seviyesinde olmalı.",
+      "playedNoCleanBest": "{{count}} deneme. Henüz temiz tempo yok: art arda {{need}} ölçü çıta seviyesinde olmalı, en iyin {{best}}.",
+      "playedNoCleanBest_other": "{{count}} deneme. Henüz temiz tempo yok: art arda {{need}} ölçü çıta seviyesinde olmalı, en iyin {{best}}.",
       "playedClean": "{{count}} deneme. Temiz tempo {{bpm}} BPM.",
       "playedClean_other": "{{count}} deneme. Temiz tempo {{bpm}} BPM.",
       "whereYouAre": "Neredesin",
@@ -889,7 +892,8 @@
         "held": "art arda {{count}} ölçü tutuldu",
         "held_other": "art arda {{count}} ölçü tutuldu",
         "roundEvery": "melodi her {{count}} ölçüde bir başa dönüyor",
-        "plain": "çalındığı gibi"
+        "plain": "çalındığı gibi",
+        "measured": "ölçülen"
       },
       "ready": {
         "lastValue": "Son deneme: %{{value}} {{metric}}.",

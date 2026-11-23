@@ -360,7 +360,8 @@
       "barsTitle": "小節ごと",
       "barHeld": "{{n}} 小節目：キープ",
       "barSlipped": "{{n}} 小節目：崩れた",
-      "barThin": "{{n}} 小節目：判定するには音が少なすぎ"
+      "barThin": "{{n}} 小節目：判定するには音が少なすぎ",
+      "barMeasured": "{{bar}}、測定範囲"
     },
     "edge": {
       "kick": "限界に挑戦",
@@ -538,8 +539,10 @@
       "playThis": "これを弾く",
       "tempoRange": "{{from}}→{{to}} BPM",
       "tempoFrom": "{{from}} BPMから",
-      "playedNoClean": "{{count}} テイク。クリーンテンポはまだありません。",
-      "playedNoClean_other": "{{count}} テイク。クリーンテンポはまだありません。",
+      "playedNoClean": "{{count}} テイク。クリーンテンポはまだありません。必要なのは合格ラインで {{need}} 小節続けることです。",
+      "playedNoClean_other": "{{count}} テイク。クリーンテンポはまだありません。必要なのは合格ラインで {{need}} 小節続けることです。",
+      "playedNoCleanBest": "{{count}} テイク。クリーンテンポはまだありません。必要なのは合格ラインで {{need}} 小節続けることで、これまでの最高は {{best}} です。",
+      "playedNoCleanBest_other": "{{count}} テイク。クリーンテンポはまだありません。必要なのは合格ラインで {{need}} 小節続けることで、これまでの最高は {{best}} です。",
       "playedClean": "{{count}} テイク。クリーンテンポ {{bpm}} BPM。",
       "playedClean_other": "{{count}} テイク。クリーンテンポ {{bpm}} BPM。",
       "whereYouAre": "現在地",
@@ -888,7 +891,8 @@
         "held": "{{count}} 小節続けてキープ",
         "held_other": "{{count}} 小節続けてキープ",
         "roundEvery": "曲は {{count}} 小節で一巡",
-        "plain": "演奏どおり"
+        "plain": "演奏どおり",
+        "measured": "測定範囲"
       },
       "ready": {
         "lastValue": "前回のテイク：{{metric}} {{value}}%。",

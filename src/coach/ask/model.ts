@@ -252,7 +252,7 @@ export type GateCaps = Pick<CoachCapabilities, "modelResident" | "backend"> & Pa
  *    learnt is this app's, leg c3d3a);
  * 2. the brain tier is not Off (a stock model);
  * 3. the language is on for that tier (`MODEL_LANGS`), or, for the router, in
- *    `ROUTER_LANGS` (both empty in this build);
+ *    `ROUTER_LANGS`;
  * 4. this run's median choice turn is within 8 s; before any is measured,
  *    yes on a GPU backend (Metal, Vulkan) and no on `cpu`, as
  *    `should_use_model` decides for tips (judgement call 4);

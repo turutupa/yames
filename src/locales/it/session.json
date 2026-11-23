@@ -375,7 +375,8 @@
       "barsTitle": "Battuta per battuta",
       "barHeld": "Battuta {{n}}: tenuta",
       "barSlipped": "Battuta {{n}}: scivolata",
-      "barThin": "Battuta {{n}}: troppe poche note per giudicare"
+      "barThin": "Battuta {{n}}: troppe poche note per giudicare",
+      "barMeasured": "{{bar}}, misurata"
     },
     "edge": {
       "kick": "Trova il mio limite",
@@ -563,9 +564,12 @@
       "playThis": "Suona questo",
       "tempoRange": "{{from}}→{{to}} BPM",
       "tempoFrom": "Da {{from}} BPM",
-      "playedNoClean": "{{count}} take. Ancora nessun tempo pulito.",
-      "playedNoClean_many": "{{count}} take. Ancora nessun tempo pulito.",
-      "playedNoClean_other": "{{count}} take. Ancora nessun tempo pulito.",
+      "playedNoClean": "{{count}} take. Ancora nessun tempo pulito: servono {{need}} battute di fila all'asticella.",
+      "playedNoClean_many": "{{count}} take. Ancora nessun tempo pulito: servono {{need}} battute di fila all'asticella.",
+      "playedNoClean_other": "{{count}} take. Ancora nessun tempo pulito: servono {{need}} battute di fila all'asticella.",
+      "playedNoCleanBest": "{{count}} take. Ancora nessun tempo pulito: servono {{need}} battute di fila all'asticella, il tuo meglio è {{best}}.",
+      "playedNoCleanBest_many": "{{count}} take. Ancora nessun tempo pulito: servono {{need}} battute di fila all'asticella, il tuo meglio è {{best}}.",
+      "playedNoCleanBest_other": "{{count}} take. Ancora nessun tempo pulito: servono {{need}} battute di fila all'asticella, il tuo meglio è {{best}}.",
       "playedClean": "{{count}} take. Tempo pulito: {{bpm}} BPM.",
       "playedClean_many": "{{count}} take. Tempo pulito: {{bpm}} BPM.",
       "playedClean_other": "{{count}} take. Tempo pulito: {{bpm}} BPM.",
@@ -921,7 +925,8 @@
         "held_many": "{{count}} battute di fila tenute",
         "held_other": "{{count}} battute di fila tenute",
         "roundEvery": "la melodia ricomincia ogni {{count}} battute",
-        "plain": "come suonato"
+        "plain": "come suonato",
+        "measured": "misurato"
       },
       "ready": {
         "lastValue": "Ultimo take: {{value}}% {{metric}}.",

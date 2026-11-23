@@ -352,6 +352,19 @@ export async function neckPlacement(d, w) {
 // Ask
 // ---------------------------------------------------------------------------
 
+/**
+ * The coach model menu at Ask's foot (Ask must be open): its text, then put away
+ * with Escape. Language-free: the Ask helper's row is found by "1.7B".
+ */
+export async function modelMenu(d) {
+  await d.exec(`document.querySelector('[data-testid="ask-panel"] button[aria-haspopup="menu"]')?.click(); return true;`);
+  await d.waitFor(`return !!document.querySelector('[role=menu]')`, 5000);
+  const text = await d.exec(`return document.querySelector('[role=menu]')?.innerText ?? ''`);
+  await d.exec(`const m = document.querySelector('[role=menu]'); (m?.querySelector('[role^=menuitem]') ?? m ?? document).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); return true;`);
+  await d.waitFor(`return !document.querySelector('[role=menu]')`, 2000);
+  return text;
+}
+
 export const askOpen = (d) => d.exec(`return !!document.querySelector('[data-testid="ask-panel"]')`).catch(() => false);
 
 /** Open Ask the way a player does: the rail's "Ask the coach", or the bar's "Ask". */

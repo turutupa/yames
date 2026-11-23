@@ -375,7 +375,8 @@
       "barsTitle": "Compasso a compasso",
       "barHeld": "Compasso {{n}}: sustentado",
       "barSlipped": "Compasso {{n}}: escapou",
-      "barThin": "Compasso {{n}}: poucas notas para julgar"
+      "barThin": "Compasso {{n}}: poucas notas para julgar",
+      "barMeasured": "{{bar}}, medido"
     },
     "edge": {
       "kick": "Achar meu limite",
@@ -563,9 +564,12 @@
       "playThis": "Tocar este",
       "tempoRange": "{{from}}→{{to}} BPM",
       "tempoFrom": "A partir de {{from}} BPM",
-      "playedNoClean": "{{count}} tomada. Ainda sem andamento limpo.",
-      "playedNoClean_many": "{{count}} tomadas. Ainda sem andamento limpo.",
-      "playedNoClean_other": "{{count}} tomadas. Ainda sem andamento limpo.",
+      "playedNoClean": "{{count}} tomada. Ainda sem andamento limpo: são necessários {{need}} compassos seguidos na meta.",
+      "playedNoClean_many": "{{count}} tomadas. Ainda sem andamento limpo: são necessários {{need}} compassos seguidos na meta.",
+      "playedNoClean_other": "{{count}} tomadas. Ainda sem andamento limpo: são necessários {{need}} compassos seguidos na meta.",
+      "playedNoCleanBest": "{{count}} tomada. Ainda sem andamento limpo: são necessários {{need}} compassos seguidos na meta, seu melhor é {{best}}.",
+      "playedNoCleanBest_many": "{{count}} tomadas. Ainda sem andamento limpo: são necessários {{need}} compassos seguidos na meta, seu melhor é {{best}}.",
+      "playedNoCleanBest_other": "{{count}} tomadas. Ainda sem andamento limpo: são necessários {{need}} compassos seguidos na meta, seu melhor é {{best}}.",
       "playedClean": "{{count}} tomada. Andamento limpo: {{bpm}} BPM.",
       "playedClean_many": "{{count}} tomadas. Andamento limpo: {{bpm}} BPM.",
       "playedClean_other": "{{count}} tomadas. Andamento limpo: {{bpm}} BPM.",
@@ -921,7 +925,8 @@
         "held_many": "{{count}} compassos seguidos sustentados",
         "held_other": "{{count}} compassos seguidos sustentados",
         "roundEvery": "a melodia recomeça a cada {{count}} compassos",
-        "plain": "como tocado"
+        "plain": "como tocado",
+        "measured": "medido"
       },
       "ready": {
         "lastValue": "Última tomada: {{value}}% {{metric}}.",
