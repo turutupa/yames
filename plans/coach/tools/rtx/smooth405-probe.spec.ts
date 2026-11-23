@@ -29,9 +29,46 @@ async function timedLoad(page: Page, name: string) {
   console.log(`PROBE ${name} goto=${goto} ready=${ready}`);
 }
 
+/**
+ * A timed load, while this (Node) process asks the dev server itself for three of the modules the
+ * stalled loads were waiting on, once a second: a module it has served (`a`), the same one under a
+ * query it has never seen, so Vite transforms it afresh (`b`), and a pre-bundled dependency (`c`).
+ * `t:a/b/c` = ms into the load : ms each answer took. If these stay fast while the page stalls, the
+ * stall is in the browser, not the server.
+ */
 async function victim(page: Page, name: string) {
   test.setTimeout(150_000);
-  await timedLoad(page, name);
+  const base = String(test.info().project.use.baseURL);
+  let stop = false;
+  const t0 = Date.now();
+  const ask = async (path: string) => {
+    const t = Date.now();
+    try {
+      const r = await fetch(base + path);
+      await r.text();
+      return r.ok ? String(Date.now() - t) : `s${r.status}`;
+    } catch {
+      return "err";
+    }
+  };
+  const poll = (async () => {
+    const out: string[] = [];
+    while (!stop) {
+      const at = Date.now() - t0;
+      const a = await ask("/src/feedback/feedbackUrl.ts");
+      const b = await ask(`/src/feedback/feedbackUrl.ts?probe=${at}`);
+      const c = await ask("/.layout-cache/desktop/deps/@tauri-apps_api_event.js?v=f7ecc68b");
+      out.push(`${at}:${a}/${b}/${c}`);
+      await new Promise((r) => setTimeout(r, 1000));
+    }
+    return out;
+  })();
+  try {
+    await timedLoad(page, name);
+  } finally {
+    stop = true;
+    console.log(`PROBE ${name} server ${(await poll).join(" ")}`);
+  }
 }
 
 async function listenOn(page: Page) {
