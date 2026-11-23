@@ -85,7 +85,7 @@
       "tiersRouter": "Só ajuda o Perguntar a escolher uma resposta · Dicas, notas e relatórios: feitos por regras",
       "tiersAllModel": "Dicas enquanto você toca (em inglês) e as notas de Ouvir das ferramentas: podem vir nas próprias palavras do modelo",
       "tiersTipsTemplate": "Dicas enquanto você toca: do próprio app · Notas de Ouvir das ferramentas: podem vir nas próprias palavras do modelo",
-      "tiersTipsTemplateMeasured": "Dicas enquanto você toca: do próprio app · Notas de Ouvir das ferramentas: podem vir nas próprias palavras do modelo ({{seconds}} s cada)",
+      "tiersTipsTemplateMeasured": "Dicas enquanto você toca: do próprio app (o modelo levou aqui {{seconds}} s por dica) · Notas de Ouvir das ferramentas: podem vir nas próprias palavras do modelo",
       "scoringMode": "Modo de avaliação",
       "scoringModeHint": "Como o coach avalia seu tempo nas ferramentas. As sessões sempre avaliam do mesmo jeito.",
       "scoringDefault": "Padrão",

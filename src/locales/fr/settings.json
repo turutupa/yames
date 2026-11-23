@@ -85,7 +85,7 @@
       "tiersRouter": "Aide seulement Demander à choisir une réponse · Conseils, notes et rapports : faits par les règles",
       "tiersAllModel": "Conseils pendant que tu joues (en anglais) et notes d'Écouter des outils : peuvent être dans ses propres mots",
       "tiersTipsTemplate": "Conseils pendant que tu joues : ceux de l'app · Notes d'Écouter des outils : peuvent être dans ses propres mots",
-      "tiersTipsTemplateMeasured": "Conseils pendant que tu joues : ceux de l'app · Notes d'Écouter des outils : peuvent être dans ses propres mots ({{seconds}} s chacun)",
+      "tiersTipsTemplateMeasured": "Conseils pendant que tu joues : ceux de l'app (le modèle a mis ici {{seconds}} s par conseil) · Notes d'Écouter des outils : peuvent être dans ses propres mots",
       "scoringMode": "Mode de notation",
       "scoringModeHint": "Comment le coach note ton timing dans les outils. Les séances notent toujours de la même façon.",
       "scoringDefault": "Par défaut",

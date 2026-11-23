@@ -204,7 +204,7 @@ describe("Settings → Coach, the status lines with the router (M3)", () => {
     expect(document.body.textContent).not.toMatch(/written tips/);
   });
 
-  it("loading the helper while a stock model is still resident: no 'Tips and reports both use the AI' under it", async () => {
+  it("loading the helper while a stock model is still resident: no line under it saying what the stock model writes", async () => {
     setInvokeResponse("get_coach_capabilities", () => ({
       ...notResident(), modelResident: true, modelName: "Qwen3 4B", brainDownloaded: true, tipsUseModel: true, modelRole: "stock",
     }));

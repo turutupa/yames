@@ -85,7 +85,7 @@
       "tiersRouter": "Aiuta solo «Chiedi» a scegliere una risposta · Consigli, note e report: fatti dalle regole",
       "tiersAllModel": "Consigli mentre suoni (in inglese) e note di Ascolta degli strumenti: possono essere con parole sue",
       "tiersTipsTemplate": "Consigli mentre suoni: quelli dell'app · Note di Ascolta degli strumenti: possono essere con parole sue",
-      "tiersTipsTemplateMeasured": "Consigli mentre suoni: quelli dell'app · Note di Ascolta degli strumenti: possono essere con parole sue ({{seconds}} s ciascuno)",
+      "tiersTipsTemplateMeasured": "Consigli mentre suoni: quelli dell'app (il modello ha impiegato qui {{seconds}} s per consiglio) · Note di Ascolta degli strumenti: possono essere con parole sue",
       "scoringMode": "Modalità di valutazione",
       "scoringModeHint": "Come il coach valuta il tuo tempo negli strumenti. Le sessioni valutano sempre allo stesso modo.",
       "scoringDefault": "Predefinita",

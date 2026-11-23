@@ -85,7 +85,7 @@
       "tiersRouter": "Pomaga tylko Zapytaj wybrać odpowiedź · Wskazówki, notatki i raporty: z reguł",
       "tiersAllModel": "Wskazówki podczas gry (po angielsku) i notatki ze Słuchaj z narzędzi: mogą być własnymi słowami modelu",
       "tiersTipsTemplate": "Wskazówki podczas gry: własne aplikacji · Notatki ze Słuchaj z narzędzi: mogą być własnymi słowami modelu",
-      "tiersTipsTemplateMeasured": "Wskazówki podczas gry: własne aplikacji · Notatki ze Słuchaj z narzędzi: mogą być własnymi słowami modelu (po {{seconds}} s)",
+      "tiersTipsTemplateMeasured": "Wskazówki podczas gry: własne aplikacji (model potrzebował tu {{seconds}} s na wskazówkę) · Notatki ze Słuchaj z narzędzi: mogą być własnymi słowami modelu",
       "scoringMode": "Tryb oceniania",
       "scoringModeHint": "Jak trener ocenia twoje timing w narzędziach. Sesje zawsze oceniają tak samo.",
       "scoringDefault": "Domyślny",

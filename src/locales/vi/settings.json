@@ -85,7 +85,7 @@
       "tiersRouter": "Chỉ giúp Hỏi chọn câu trả lời · Mẹo, ghi chú và báo cáo: do quy tắc tạo ra",
       "tiersAllModel": "Mẹo khi bạn chơi (bằng tiếng Anh) và ghi chú Nghe của công cụ: có thể bằng lời của riêng mô hình",
       "tiersTipsTemplate": "Mẹo khi bạn chơi: của chính ứng dụng · Ghi chú Nghe của công cụ: có thể bằng lời của riêng mô hình",
-      "tiersTipsTemplateMeasured": "Mẹo khi bạn chơi: của chính ứng dụng · Ghi chú Nghe của công cụ: có thể bằng lời của riêng mô hình (mỗi lần {{seconds}} giây)",
+      "tiersTipsTemplateMeasured": "Mẹo khi bạn chơi: của chính ứng dụng (ở đây mô hình mất {{seconds}} giây cho mỗi mẹo) · Ghi chú Nghe của công cụ: có thể bằng lời của riêng mô hình",
       "scoringMode": "Chế độ chấm điểm",
       "scoringModeHint": "Cách huấn luyện viên chấm nhịp của bạn trong các công cụ. Buổi tập luôn chấm điểm như nhau.",
       "scoringDefault": "Mặc định",

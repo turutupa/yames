@@ -85,7 +85,7 @@
       "tiersRouter": "Solo ayuda a Preguntar a elegir una respuesta · Consejos, notas e informes: salen de las reglas",
       "tiersAllModel": "Consejos mientras tocas (en inglés) y notas de Escuchar de las herramientas: pueden ir con sus propias palabras",
       "tiersTipsTemplate": "Consejos mientras tocas: los de la app · Notas de Escuchar de las herramientas: pueden ir con sus propias palabras",
-      "tiersTipsTemplateMeasured": "Consejos mientras tocas: los de la app · Notas de Escuchar de las herramientas: pueden ir con sus propias palabras ({{seconds}} s cada uno)",
+      "tiersTipsTemplateMeasured": "Consejos mientras tocas: los de la app (el modelo tardó aquí {{seconds}} s por consejo) · Notas de Escuchar de las herramientas: pueden ir con sus propias palabras",
       "scoringMode": "Modo de puntuación",
       "scoringModeHint": "Cómo califica el coach tu tiempo en las herramientas. Las sesiones siempre califican igual.",
       "scoringDefault": "Por defecto",

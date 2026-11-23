@@ -85,7 +85,7 @@
       "tiersRouter": "Helpt Vraag alleen een antwoord te kiezen · Tips, notities en rapporten: door regels gemaakt",
       "tiersAllModel": "Tips tijdens het spelen (in het Engels) en de Luister-notities van de tools: kunnen in eigen woorden zijn",
       "tiersTipsTemplate": "Tips tijdens het spelen: van de app zelf · Luister-notities van de tools: kunnen in eigen woorden zijn",
-      "tiersTipsTemplateMeasured": "Tips tijdens het spelen: van de app zelf · Luister-notities van de tools: kunnen in eigen woorden zijn ({{seconds}} s per stuk)",
+      "tiersTipsTemplateMeasured": "Tips tijdens het spelen: van de app zelf (het model deed hier {{seconds}} s over een tip) · Luister-notities van de tools: kunnen in eigen woorden zijn",
       "scoringMode": "Scoremodus",
       "scoringModeHint": "Hoe de coach je timing in de tools beoordeelt. Sessies beoordelen altijd op dezelfde manier.",
       "scoringDefault": "Standaard",

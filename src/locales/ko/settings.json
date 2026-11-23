@@ -85,7 +85,7 @@
       "tiersRouter": "묻기에서 답을 고르는 일만 돕습니다 · 팁, 노트, 리포트: 규칙",
       "tiersAllModel": "플레이 중 팁(영어)과 도구의 듣기 메모: 모델이 자체 표현으로 쓸 수 있습니다",
       "tiersTipsTemplate": "플레이 중 팁: 앱이 직접 만든 것 · 도구의 듣기 메모: 모델이 자체 표현으로 쓸 수 있습니다",
-      "tiersTipsTemplateMeasured": "플레이 중 팁: 앱이 직접 만든 것 · 도구의 듣기 메모: 모델이 자체 표현으로 쓸 수 있습니다(각 {{seconds}}초)",
+      "tiersTipsTemplateMeasured": "플레이 중 팁: 앱이 직접 만든 것(여기서는 모델이 팁 하나에 {{seconds}}초 걸렸습니다) · 도구의 듣기 메모: 모델이 자체 표현으로 쓸 수 있습니다",
       "scoringMode": "채점 모드",
       "scoringModeHint": "도구에서 코치가 타이밍을 채점하는 방식입니다. 세션은 항상 같은 방식으로 채점합니다.",
       "scoringDefault": "기본",

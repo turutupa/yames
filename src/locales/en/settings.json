@@ -85,7 +85,7 @@
       "tiersRouter": "It only helps Ask pick an answer · Tips, notes and reports: rule-made",
       "tiersAllModel": "Tips while you play (in English) and the tools' Listen notes: may be in its own words",
       "tiersTipsTemplate": "Tips while you play: the app's own · The tools' Listen notes: may be in its own words",
-      "tiersTipsTemplateMeasured": "Tips while you play: the app's own · The tools' Listen notes: may be in its own words ({{seconds}} s each)",
+      "tiersTipsTemplateMeasured": "Tips while you play: the app's own (the model took {{seconds}} s a tip here) · The tools' Listen notes: may be in its own words",
       "scoringMode": "Scoring Mode",
       "scoringModeHint": "How the coach grades your timing in the tools. Sessions always grade the same way.",
       "scoringDefault": "Default",

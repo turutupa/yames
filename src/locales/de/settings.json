@@ -85,7 +85,7 @@
       "tiersRouter": "Hilft nur „Fragen“, eine Antwort zu finden · Tipps, Notizen und Berichte: aus den Regeln",
       "tiersAllModel": "Tipps beim Spielen (auf Englisch) und die Zuhören-Notizen der Werkzeuge: können in eigenen Worten sein",
       "tiersTipsTemplate": "Tipps beim Spielen: die der App · Zuhören-Notizen der Werkzeuge: können in eigenen Worten sein",
-      "tiersTipsTemplateMeasured": "Tipps beim Spielen: die der App · Zuhören-Notizen der Werkzeuge: können in eigenen Worten sein ({{seconds}} s pro Antwort)",
+      "tiersTipsTemplateMeasured": "Tipps beim Spielen: die der App (das Modell brauchte hier {{seconds}} s pro Tipp) · Zuhören-Notizen der Werkzeuge: können in eigenen Worten sein",
       "scoringMode": "Bewertungsmodus",
       "scoringModeHint": "Wie der Coach dein Timing in den Werkzeugen bewertet. Sitzungen bewerten immer gleich.",
       "scoringDefault": "Standard",

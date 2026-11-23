@@ -85,7 +85,7 @@
       "tiersRouter": "只協助「提問」選出答案 · 提示、筆記和報告：規則產生",
       "tiersAllModel": "演奏時的提示（英文）和工具裡「聆聽」的筆記：可能由模型用自己的話寫出",
       "tiersTipsTemplate": "演奏時的提示：由應用程式自己給出 · 工具裡「聆聽」的筆記：可能由模型用自己的話寫出",
-      "tiersTipsTemplateMeasured": "演奏時的提示：由應用程式自己給出 · 工具裡「聆聽」的筆記：可能由模型用自己的話寫出（各 {{seconds}} 秒）",
+      "tiersTipsTemplateMeasured": "演奏時的提示：由應用程式自己給出（在這台裝置上，模型每則提示用了 {{seconds}} 秒） · 工具裡「聆聽」的筆記：可能由模型用自己的話寫出",
       "scoringMode": "評分模式",
       "scoringModeHint": "教練在工具中如何為你的節奏評分。課程的評分方式始終不變。",
       "scoringDefault": "預設",

@@ -85,7 +85,7 @@
       "tiersRouter": "只帮“提问”选出答案 · 提示、笔记和报告：规则生成",
       "tiersAllModel": "演奏时的提示（英文）和工具里“聆听”的笔记：可能由模型用自己的话写出",
       "tiersTipsTemplate": "演奏时的提示：由应用自己给出 · 工具里“聆听”的笔记：可能由模型用自己的话写出",
-      "tiersTipsTemplateMeasured": "演奏时的提示：由应用自己给出 · 工具里“聆听”的笔记：可能由模型用自己的话写出（各 {{seconds}} 秒）",
+      "tiersTipsTemplateMeasured": "演奏时的提示：由应用自己给出（在这台设备上，模型每条提示用了 {{seconds}} 秒） · 工具里“聆听”的笔记：可能由模型用自己的话写出",
       "scoringMode": "评分模式",
       "scoringModeHint": "教练在工具中如何为你的节奏评分。课程的评分方式始终不变。",
       "scoringDefault": "默认",
