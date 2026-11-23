@@ -13,6 +13,6 @@ const servers = Array.isArray(base.webServer) ? base.webServer : base.webServer 
 export default defineConfig({
   ...base,
   testDir: ".",
-  testMatch: "smooth405-probe.spec.ts",
+  testMatch: "smooth405-probe*.spec.ts",
   webServer: servers.map((s) => ({ ...s, cwd: process.cwd() })),
 });
