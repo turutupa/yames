@@ -949,9 +949,6 @@ const RESULT_MAKE =
   "\\bmake (it|them|(my |the )?(notes?|strings?|[b-g] string|(low|high) e( string)?)|the chord) (last|ring|sound|sustain|clean|clear|louder|longer)\\b";
 const RESULT_GET =
   "\\b(get|make|let) (it|them|(my |the |this |that |each )?(notes?|strings?|[b-g] string|(low|high) e( string)?|(\\w+ )?fret)) to (ring|sound|last|sustain|come out)\\b";
-/** adv14 review finding 2's other side: a timing, feel or memory word makes a note's statement a technique question. */
-const TIMING_FEEL =
-  "rush\\w*|dragg?\\w*|late|early|behind|ahead|uneven\\w*|sloppy|fast|faster|slow|slower|in time|out of time|on time|together|off beat|boring|robotic|mechanical|stiff|tempo|beats?|rhythm|timing|bpm|metronome|forget\\w*|forgot|remember\\w*|memori\\w*|names?";
 const INSTRUMENT_SUBJECT = new RegExp(
   "\\b(it|they|notes?|the note|strings?|the string|frets?|chords?|sound|tone|sustain|[b-g] string|(low|high) e)( (?!to\\b)\\w+){0,2}? " +
     "((sounds?|sounding) ((really|very|so|quite|pretty|kind of|kinda|sort of|a bit|a little|super|too|way|just|all|much|more|less|always|still|kind|sort) )*" +
@@ -983,7 +980,7 @@ const NOTE_DET = "(my|the|this|these|those|one|a|all|some|both|your)";
 // Not a modifier of the subject: a pronoun or a function word, a wh-word ("what notes should a bass line use"), a
 // note's value or role in the music ("quarter notes", "the same wrong note", "root notes": reading and choosing).
 const NOT_A_MODIFIER =
-  "(?!(i|you|we|they|he|she|it|my|the|a|and|but|so|what|which|how|quarter|eighth|eighths|half|whole|sixteenth|dotted|wrong|right|same|correct|root|passing|grace|target|ghost|chord|scale|skipping|crossing|changing|reading|learning|finding|naming|memori\\w+|playing|picking)\\b)";
+  "(?!(i|you|we|they|he|she|it|my|the|a|and|but|so|what|which|how|quarter|eighth|eighths|half|whole|sixteenth|dotted|wrong|right|same|correct|root|passing|grace|target|ghost|chord|scale|two|three|four|five|six|\\d+|few|many|several|multiple|more|other|different|single|individual|skipping|crossing|changing|reading|learning|finding|naming|memori\\w+|playing|picking)\\b)";
 /** The noun is a compound's first half or a list's first item ("wide string leaps", "quarter notes and eighths"). */
 const NOT_THE_HEAD = "(?! (and|or|vs|versus|leaps?|skip\\w*|cross\\w*|changes?|names?|sets?|patterns?|order|positions?|values?|how|what|which)\\b)";
 const NOTE_SUBJECT = new RegExp(
@@ -1111,8 +1108,10 @@ const BODY = "(fingers?|hands?|thumb|wrist|arm|palm|pinky)";
 const SAFE_FORMS: readonly RegExp[] = [
   // A technique and a bare ask: "hammer ons and pull offs how", "ghost notes on bass how".
   new RegExp(
-    `^${TECHNIQUE}( and ${TECHNIQUE})?( (on|for|in) (the )?(bass|guitar|acoustic|electric|funk|metal|rock|blues|jazz|beginners?)( (bass|guitar))?)? (how|how to|tips|help|technique|exercises?|basics)$`,
+    `^${TECHNIQUE}( and ${TECHNIQUE})?( (on|for|in) (the )?(bass|guitar|acoustic|electric|funk|metal|rock|blues|jazz|beginners?)( (bass|guitar))?)? (how|how to|tips|help|technique|exercises?|basics)( thumb and fingers?)?$`,
   ),
+  // "slap and pop technique for bass, thumb and finger".
+  new RegExp(`^${TECHNIQUE}( and ${TECHNIQUE})? (technique|basics|tips|exercises?) (on|for) (the )?(bass|guitar)( thumb and fingers?)?$`),
   // Where to start: "where do i even start with fingerstyle".
   new RegExp(
     `^(where|how) (do|should|can|would) (i|you|we|one) ((even|actually|best|really) )?(start|begin)( (with|on|learning|to learn|to play|practi[cs]ing))? ${TECHNIQUE}( (on|for) (the )?(bass|guitar))?$`,
@@ -1129,9 +1128,10 @@ const SAFE_FORMS: readonly RegExp[] = [
   /^(my )?((left|right|fretting|picking|plucking) )?(fingers|hands?) (fly|lift|jump|move)( (way|too|so|really))?( (far|high|much))?( (up|off|away))+( (off|from))?( the (strings|neck|fretboard))?( (when i play( fast)?|after (each|every) note))?$/,
   // The two hands not together: "my left and right hand are not together".
   /^(my )?(left and right|two|both) (hand|hands) (are |is )?(not together|out of sync|not in sync|out of time( with each other)?|do not line up|will not line up)$/,
-  // A bass line's articulation, whole: "how long should bass notes be", "should bass notes be staccato".
-  /^how long should (my |the )?bass notes (be|last)$/,
-  /^should (my |the )?bass (notes|lines) be (staccato|short|long|legato)( or (staccato|short|long|legato))?$/,
+  // The player's own hands or fingers not working together: "thumb and fingers wont work together".
+  /^(my )?(thumb and fingers?|fingers and thumb|index and middle( fingers?)?|left and right hands?|two hands|hands) (will not|do not|can not|never) work together$/,
+  // The player's hand tired, then how much pressure: "hand gets tired fretting, how much pressure do i need".
+  new RegExp(`^(my )?${BODY} (gets?|is|are) (tired|exhausted)( (fretting|playing|quickly|fast))? how (much pressure|hard) (do|should) i (need|use|press)$`),
 ];
 /**
  * The player's body in a question's frame, whose TAIL (what follows the frame) is one short clause: at most twelve

@@ -24,6 +24,7 @@ import { normalizeQuestion } from "../match";
 import enText from "./text/en.json";
 import faultParaphrases from "./fixtures/dev/fault-paraphrases.json";
 import symptomRewordings from "./fixtures/dev/symptom-rewordings.json";
+import adversarial from "./fixtures/dev/adv15b-adversarial.json";
 
 type Fixture = { questions?: { q: string; expect: string[] }[]; none?: string[] };
 const SETS = import.meta.glob<Fixture>("./fixtures/en*.json", { eager: true, import: "default" });
@@ -128,7 +129,10 @@ describe("adv13: who gets what", () => {
       "what is wrong with my d string",
       "should my low e hit the frets",
       "how long should a note last on the g string",
-      "am i squeezing the neck too hard",
+      // adv15b: "am i squeezing the neck too hard" left this list: the player is the subject and the verb an
+      // action (the method frame's own definition), anchored whole as a closed safe form; its complaint wordings
+      // ("am i pressing too hard on the g string", "..., it sounds harsh") are pinned never bare below.
+      "am i squeezing the neck too hard when it buzzes",
       // 2: a method frame with a result clause or one fret or string.
       "how do i play the 7th fret on the a string so it sounds",
       "can i press harder to make the note last",
@@ -285,7 +289,9 @@ describe("adv13: who gets what", () => {
   // over, said plainly in progress/adv13.md (69% of it statements; "am i <verb>ing" as a method frame would cut 5).
   // After the re-read (adv14): 155 of 710 (21.8%; "how long should bass notes be" twice in, a bend how-to out,
   // en-7's "they sound sloppy" back as adv11's card).
-  it("the caveat's share of technique cards on the development sets, pinned (155 of 710)", async () => {
+  // adv15b: 126 of 710 (17.7%; 128 of 789, 16.2%, with en-13 and en-14): the closed safe forms took 29 off (each
+  // listed in plans/coach/progress/adv15b.md), and no symptom or fault question is bare.
+  it("the caveat's share of technique cards on the development sets, pinned (126 of 710)", async () => {
     await on();
     let cards = 0;
     let caveats = 0;
@@ -295,7 +301,53 @@ describe("adv13: who gets what", () => {
       cards += 1;
       if (a.caveat) caveats += 1;
     }
-    expect([caveats, cards]).toEqual([155, 710]);
+    expect([caveats, cards]).toEqual([126, 710]);
+  });
+
+  it("adv15b, the closed safe forms: the development sets' plain how-tos that are not in an asking frame get the entry bare", async () => {
+    await on();
+    for (const [q, id] of [
+      ["hammer ons and pull offs how", "technique.legato"],
+      ["ghost notes on bass how", "bass.ghostNotes"],
+      ["where do i even start with fingerstyle", "picking.fingerstyle"],
+      ["learning how to palm mute for metal riffs", "picking.palmMute"],
+      ["am i squeezing the neck too hard", "fretting.pressure"],
+      ["am i pressing too hard on the strings", "fretting.pressure"],
+      ["fingers or pick for bass", "bass.pick"],
+      ["pick or fingers on bass which is right", "bass.pick"],
+      ["my fingers fly off the fretboard when i play fast", "fretting.lightHands"],
+      ["my fingers lift too high off the strings", "fretting.lightHands"],
+      ["my left and right hand are not together", "technique.syncHands"],
+      ["should my fingers hover over the strings or lift high", "fretting.lightHands"],
+      ["where does my hand go for palm muting", "picking.palmMute"],
+      ["do i press in the middle of the fret space or near the wire", "fretting.placement"],
+      ["do I need to squeeze the neck hard", "fretting.pressure"],
+      ["flying fingers, how do i keep them close", "fretting.lightHands"],
+      ["how do i slide and stop on the exact note", "technique.slides"],
+      ["thumb and fingers wont work together", "picking.fingerstyle"],
+      ["hand gets tired fretting, how much pressure do i need", "fretting.pressure"],
+      ["slap and pop technique for bass, thumb and finger", "bass.slap"],
+    ] as const) {
+      const a = adviceFor(q, "en");
+      expect(a?.id, q).toBe(id);
+      expect(a?.caveat, q).toBeUndefined();
+    }
+  });
+
+  it("adv15b, the closed safe forms' other side: a complaint wearing any of them is never bare (the twelve per form, the open forms' tails, the helper's thirty)", async () => {
+    await on();
+    const qs = [...Object.values(adversarial.forms).flat(), ...adversarial.helper30];
+    expect(qs.length).toBe(17 * 12 + 30);
+    expect(qs.filter((q) => kind(adviceFor(q, "en")) === "bare")).toEqual([]);
+  });
+
+  it("advr findings 1 to 9: by position and by the safe side; every complaint wording is an instrument complaint whichever entry ranks first, and is never bare", async () => {
+    await on();
+    for (const q of adversarial.advrComplaint) {
+      expect(instrumentComplaint(q), q).toBe(true);
+      expect(kind(adviceFor(q, "en")), q).not.toBe("bare");
+    }
+    for (const q of adversarial.advrSafe) expect(instrumentComplaint(q), q).toBe(false);
   });
 
   it("a chord or note that will not sound clean is a complaint, not a restatement: under the caveat", async () => {
