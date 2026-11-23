@@ -42,8 +42,8 @@ const OPENS: Record<Lng, RegExp> = {
   fr: /^(?:(?:Comment|Pourquoi|Que|Quand|Où|Quel|Quelle|Quels|Quelles|Ce que|Ce qui|Si|À quoi|À quel|À quelle|À quels|Combien|De quoi|Dans quel|Dans quels|Dans quelle|Avec quel|Avec quelle|Avec quels|Avec quelles|Avec quoi|Sur quoi|Par quoi|Par où|Jusqu'où|Jusqu’où|Pour quoi)(?![\p{L}])|Qu['’]|Ce qu['’]|S['’]il)/u,
   it: /^(?:(?:Come|Perché|Cosa|Che|Che cosa|Quando|Dove|Quale|Qual|Quali|Quanto|Quanta|Quanti|Quante|Se|A cosa|A che|Per cosa|In che|In quali|Con che|Con quale|Da cosa|Da dove|Fino a)(?![\p{L}])|(?:Com|Cos|Dov|Qual)['’])/u,
   nl: /^(?:Hoe|Waarom|Wat|Wanneer|Waar|Waarvoor|Waaraan|Waarop|Waarmee|Waardoor|Waarin|Welke|Welk|Of|Hoeveel|Hoelang|Bij welke|Met welke|In welke|Op welke)(?![\p{L}])/u,
-  pl: /^(?:Jak|Jaki|Jaka|Jakie|Jakim|Jakich|Dlaczego|Czemu|Co|Czym|Czego|Kiedy|Gdzie|Który|Która|Które|Których|Czy|Po co|Ile|Na czym|Na co|W czym|W jaki|Do czego|Od czego|Przy jakim|Przy jakich|Z czym|Skąd|O czym|Po czym|Dokąd)(?![\p{L}])/u,
-  "pt-BR": /^(?:Como|Por que|Por quê|Para que|O que|Quando|Onde|Qual|Quais|Quanto|Quanta|Quantos|Se|De que|Em que|A que|Com que|Até onde|Até quando|Pra que)(?![\p{L}])/u,
+  pl: /^(?:Jak|Jaki|Jaka|Jakie|Jakim|Jakich|Dlaczego|Czemu|Co|Czym|Czego|Kiedy|Gdzie|Który|Która|Które|Których|Którą|Którego|Którym|Jaką|Jakiego|Czy|Po co|Ile|Na czym|Na co|W czym|W jaki|Do czego|Od czego|Przy jakim|Przy jakich|Z czym|Skąd|O czym|Po czym|Dokąd)(?![\p{L}])/u,
+  "pt-BR": /^(?:Como|Por que|Por quê|Para que|O que|Quando|Onde|Qual|Quais|Quanto|Quanta|Quantos|Se|De que|Em que|A que|Com que|Com qual|Com quais|Em qual|De qual|Em quanto|Em quanta|Em quantos|Em quantas|Até onde|Até quando|Pra que)(?![\p{L}])/u,
 };
 
 /** The player in person (you / your / I / my), as a heading must never speak. */
@@ -83,9 +83,9 @@ const SHARED: Record<Lng, string> = {
   es: "se queda en un mismo traste o en una misma cuerda, se pise como se pise y por suave que se toque, o solo desaparece con una presión muy fuerte, es el instrumento: debería oírlo un taller de reparación o un profesor.",
   fr: "reste à la même case ou sur la même corde, quelle que soit la façon dont on la frette et aussi doucement qu'on la joue, ou si seule une très forte pression l'efface, c'est l'instrument : un atelier de réparation ou un professeur devrait l'entendre.",
   it: "resta a un solo tasto o su una sola corda comunque si prema e per quanto piano si suoni, o se solo una pressione molto forte lo elimina, è lo strumento: un liutaio o un insegnante dovrebbe sentirlo.",
-  nl: "",
-  pl: "",
-  "pt-BR": "",
+  nl: "blijft bij één fret of bij één snaar, hoe het ook wordt gegrepen en hoe zacht het ook wordt gespeeld, of alleen een heel harde druk het verhelpt, dan ligt het aan het instrument: een reparatiewerkplaats of een leraar moet ernaar luisteren.",
+  pl: "zostaje na jednym progu albo na jednej strunie, niezależnie od palcowania i od tego, jak delikatnie się gra, albo ustępuje dopiero pod bardzo mocnym dociskiem, to sprawa instrumentu: powinien to usłyszeć serwis lub nauczyciel.",
+  "pt-BR": "continuar num só traste ou numa só corda, seja qual for a forma de pressionar e por mais leve que se toque, ou só uma pressão muito forte o resolver, é o instrumento: um luthier ou um professor deve ouvi-lo.",
 };
 
 const ENGLISH_LEFT = word("the|and|with|your|when|how|why|what|should|it is");

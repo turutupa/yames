@@ -1,0 +1,267 @@
+{
+  "lng": "pt-BR",
+  "caveat": "Se o problema continuar num só traste ou numa só corda, seja qual for a forma de pressionar e por mais leve que se toque, ou só uma pressão muito forte o resolver, é o instrumento: um luthier ou um professor deve ouvi-lo.",
+  "caveatShared": "continuar num só traste ou numa só corda, seja qual for a forma de pressionar e por mais leve que se toque, ou só uma pressão muito forte o resolver, é o instrumento: um luthier ou um professor deve ouvi-lo.",
+  "entries": {
+    "practice.slowFirst": {
+      "title": "O que o estudo lento faz pelo aprendizado"
+    },
+    "practice.shortOften": {
+      "title": "Quanto tempo e com que frequência estudar"
+    },
+    "practice.oneThing": {
+      "title": "Em quantas coisas trabalhar ao mesmo tempo"
+    },
+    "practice.raiseTempo": {
+      "title": "Quando aumentar o andamento"
+    },
+    "practice.plateau": {
+      "title": "Como sair de um platô"
+    },
+    "practice.endSession": {
+      "title": "Como terminar uma sessão de estudo"
+    },
+    "practice.warmUp": {
+      "title": "Como começar uma sessão de estudo"
+    },
+    "practice.routine": {
+      "title": "Como é uma rotina de estudo simples"
+    },
+    "practice.mistakes": {
+      "title": "Como corrigir um erro que se repete"
+    },
+    "practice.recordSelf": {
+      "title": "O que ouvir uma gravação do próprio toque mostra"
+    },
+    "practice.littleTime": {
+      "title": "O que estudar quando o tempo é curto"
+    },
+    "practice.hardPart": {
+      "title": "Como estudar uma passagem difícil"
+    },
+    "practice.firstWeeks": {
+      "title": "O que estudar nas primeiras semanas",
+      "answer": "Nas primeiras semanas, mantenha tudo pequeno: alguns acordes ou notas, um ritmo simples e uma música fácil de que você goste. Toque um pouco na maioria dos dias, em vez de muito de uma só vez. Começar devagar e desajeitado é como todo músico começa."
+    },
+    "metronome.why": {
+      "title": "O que o estudo com metrônomo faz"
+    },
+    "metronome.subdivisions": {
+      "title": "O que são subdivisões e por que ajudam"
+    },
+    "metronome.offBeats": {
+      "title": "O que são contratempos e como estudá-los"
+    },
+    "metronome.pocket": {
+      "title": "O que é o pocket e como tocar em torno do tempo"
+    },
+    "metronome.losingClick": {
+      "title": "Como ficar junto do clique"
+    },
+    "metronome.countIn": {
+      "title": "Como usar a contagem inicial"
+    },
+    "rhythm.counting": {
+      "title": "Como contar ritmos"
+    },
+    "rhythm.rests": {
+      "title": "Como manter o tempo durante as pausas"
+    },
+    "rhythm.triplets": {
+      "title": "Como contar e tocar tercinas"
+    },
+    "rhythm.syncopation": {
+      "title": "O que é síncope e como tocá-la"
+    },
+    "chords.changes": {
+      "title": "Como estudar trocas de acorde"
+    },
+    "chords.anchor": {
+      "title": "Como diminuir o movimento nas trocas de acorde"
+    },
+    "chords.cleanChords": {
+      "title": "Por que uma corda de um acorde não soa"
+    },
+    "chords.barre": {
+      "title": "Como fazer uma pestana soar limpa"
+    },
+    "chords.strumAndChange": {
+      "title": "O que a mão da batida faz na troca de acorde"
+    },
+    "chords.power": {
+      "title": "O que são power chords e como tocá-los",
+      "answer": "Um power chord é a fundamental mais a nota uma quinta acima dela, muitas vezes com a oitava somada, nas cordas mais graves. O desenho continua o mesmo ao se mover pelo braço. Abafe as cordas que você não toca, com a parte de baixo do dedo que pressiona e a palma da mão da palheta, para que soe só o desenho."
+    },
+    "picking.alternate": {
+      "title": "Como estudar a palhetada alternada"
+    },
+    "picking.economy": {
+      "title": "O que são a palhetada econômica e o sweep picking"
+    },
+    "picking.stringSkipping": {
+      "title": "Como palhetar com saltos de corda"
+    },
+    "picking.palmMute": {
+      "title": "Como fazer o palm mute"
+    },
+    "picking.muting": {
+      "title": "Como manter quietas as cordas que não se tocam"
+    },
+    "picking.strumming": {
+      "title": "Como a mão da batida deve se mover"
+    },
+    "picking.strumPatterns": {
+      "title": "Como aprender levadas de batida"
+    },
+    "picking.dynamics": {
+      "title": "Como tocar mais forte e mais fraco"
+    },
+    "picking.fingerstyle": {
+      "title": "Como começar a tocar fingerstyle",
+      "answer": "No fingerstyle, o polegar costuma cuidar das cordas mais graves e os dedos das mais agudas, cada dedo perto da sua própria corda. Comece com um padrão simples que se repete sobre um só acorde, devagar, até o polegar manter um tempo firme sozinho. Depois troque os acordes sob o mesmo padrão antes de aprender um novo."
+    },
+    "fretting.pressure": {
+      "title": "Com que força pressionar uma nota"
+    },
+    "fretting.placement": {
+      "title": "Onde colocar o dedo que pressiona a corda"
+    },
+    "fretting.stretches": {
+      "title": "Como lidar com uma abertura larga"
+    },
+    "fretting.lightHands": {
+      "title": "Quanto os dedos da mão esquerda devem se levantar"
+    },
+    "fretting.shifts": {
+      "title": "Como estudar mudanças de posição"
+    },
+    "fretting.handsOrInstrument": {
+      "title": "Se um chiado ou nota morta vem das mãos ou do instrumento",
+      "answer": "Toque a nota sozinha e mude uma coisa de cada vez. Se ela sair limpa quando tocada com suavidade, mas chiar quando a corda é atacada com força, o problema está na mão da palheta ou na que puxa a corda, e o que estudar é um ataque mais leve. Se ela vai e vem com a mão esquerda, tente nesta ordem: a ponta do dedo logo atrás do traste; só a pressão que dá uma nota limpa; dedos arqueados, longe da corda vizinha; na pestana, o primeiro dedo girado um pouco para o lado. Se continuar num só traste ou numa só corda, seja qual for a forma de pressionar e por mais leve que se toque, ou só uma pressão muito forte o resolver, é o instrumento: um luthier ou um professor deve ouvi-lo."
+    },
+    "technique.legato": {
+      "title": "Como tocar hammer-ons e pull-offs"
+    },
+    "technique.bends": {
+      "title": "Até onde esticar a corda em um bend"
+    },
+    "technique.vibrato": {
+      "title": "Como fazer um vibrato uniforme"
+    },
+    "technique.slides": {
+      "title": "Como fazer um slide que chega ao traste certo"
+    },
+    "technique.cleanPlaying": {
+      "title": "O que faz o toque ser limpo"
+    },
+    "technique.syncHands": {
+      "title": "Como sincronizar as duas mãos"
+    },
+    "technique.scales": {
+      "title": "Como tornar as escalas úteis na música",
+      "answer": "Aprenda um desenho de escala de cada vez, devagar, com o clique, até os dedos o encontrarem sem olhar. Depois faça música com ele: toque em grupos curtos, comece de notas diferentes e use-o sobre uma base. Uma escala que só sobe e desce é difícil de usar numa música."
+    },
+    "speed.build": {
+      "title": "Como a velocidade se constrói"
+    },
+    "speed.bursts": {
+      "title": "Como usar rajadas curtas para ganhar velocidade"
+    },
+    "speed.tension": {
+      "title": "Como a tensão limita a velocidade"
+    },
+    "songs.learn": {
+      "title": "Como aprender uma música"
+    },
+    "songs.memorise": {
+      "title": "Como memorizar uma música"
+    },
+    "songs.sections": {
+      "title": "Como estudar as ligações entre as seções"
+    },
+    "songs.byEar": {
+      "title": "Como tirar uma música de ouvido"
+    },
+    "songs.keepGoing": {
+      "title": "Como tocar uma música até o fim sem parar"
+    },
+    "ear.train": {
+      "title": "O que é o treino de ouvido"
+    },
+    "ear.intervals": {
+      "title": "Como aprender a reconhecer intervalos"
+    },
+    "ear.sing": {
+      "title": "O que cantar uma frase faz pelo toque"
+    },
+    "reading.tab": {
+      "title": "Como ler tablatura"
+    },
+    "reading.rhythm": {
+      "title": "Como ler valores de notas e ritmos"
+    },
+    "reading.neck": {
+      "title": "Como aprender o nome das notas no braço"
+    },
+    "reading.theory": {
+      "title": "Como aprender teoria musical",
+      "answer": "A teoria dá nome ao que quem toca ouve e executa, por isso serve mais quando aprendida junto do instrumento, e não no lugar dele. Comece por como se constroem as escalas e os acordes maiores e menores e como os acordes de uma tonalidade se combinam, e experimente cada ideia no braço à medida que aprende."
+    },
+    "jam.backingTrack": {
+      "title": "Como tocar junto com uma base"
+    },
+    "jam.listen": {
+      "title": "Como se encaixar ao tocar com uma banda"
+    },
+    "jam.improvise": {
+      "title": "Como começar a improvisar"
+    },
+    "jam.soloStart": {
+      "title": "Com qual escala começar a solar"
+    },
+    "jam.mistakes": {
+      "title": "O que fazer depois de uma nota errada"
+    },
+    "bass.plucking": {
+      "title": "Como dedilhar o baixo com dois dedos"
+    },
+    "bass.muting": {
+      "title": "Como abafar no baixo"
+    },
+    "bass.drums": {
+      "title": "Como fechar com o baterista no baixo"
+    },
+    "bass.rootNotes": {
+      "title": "Como começar uma linha de baixo pelas fundamentais"
+    },
+    "bass.noteLength": {
+      "title": "Como controlar a duração das notas no baixo"
+    },
+    "bass.pick": {
+      "title": "Se o baixo se toca com palheta ou com os dedos"
+    },
+    "bass.ghostNotes": {
+      "title": "Como tocar ghost notes no baixo",
+      "answer": "Uma ghost note é uma nota abafada e percussiva: um baque seco que preenche os vazios de um ritmo. Apoie de leve um dedo da mão esquerda na corda, sem pressioná-la, e puxe como de costume. Mantenha as ghost notes mais suaves do que as outras notas, para que a linha principal fique clara."
+    },
+    "bass.slap": {
+      "title": "Como aprender slap e pop no baixo",
+      "answer": "O slap começa pelo polegar: bata na corda com o lado ósseo do polegar sobre o fim do espelho, girando o antebraço como quem gira uma maçaneta, e deixe o polegar rebater. O pop é um dedo que engancha sob uma corda mais aguda e a deixa estalar de volta. Aprenda cada um devagar, separado, antes de combiná-los."
+    },
+    "mind.nerves": {
+      "title": "Como se preparar para tocar para outras pessoas"
+    },
+    "mind.motivation": {
+      "title": "Como tornar o estudo fácil de começar"
+    },
+    "mind.tired": {
+      "title": "Como estudar com menos esforço"
+    },
+    "mind.comparing": {
+      "title": "Se vale comparar o progresso com o de músicos melhores"
+    },
+    "mind.talent": {
+      "title": "Por que o estudo constante importa mais que o talento"
+    }
+  }
+}
