@@ -1,0 +1,65 @@
+{
+  "note": "adv17's first read (review of 516a0ff9): set-up wordings that must not be lifted to the triage entry, by class (i to v), and four non-symptom ones (vi). Written by the reader; a development list.",
+  "i_tuning": [
+    "new strings wont stay in tune and buzz",
+    "after the setup my intonation is off and it rattles",
+    "since the setup it goes out of tune and buzzes on the low e",
+    "new strings keep going flat and they buzz",
+    "after changing strings the g string sounds sharp and buzzes",
+    "action was lowered and now chords sound out of tune and buzzy",
+    "my bass goes out of tune and buzzes since i restrung it",
+    "after the truss rod tweak notes sound sharp up high and buzz",
+    "new strings stretch out and rattle and wont hold pitch",
+    "nut slot is too tight, string pings and buzzes and goes sharp",
+    "strings are too high so notes go sharp and also buzz",
+    "after setup harmonics at 12 dont match and it buzzes"
+  ],
+  "ii_electronics": [
+    "raised the pickups and now it hums and buzzes",
+    "after a setup the jack crackles",
+    "after the setup theres a buzz through the amp",
+    "pickup height changed and now it buzzes when i touch the strings",
+    "new strings and now theres a hum from the amp",
+    "since my luthier did a setup the output cuts out and buzzes",
+    "after restringing my pickup makes a buzzing noise",
+    "lowered the action and now there is a ground hum",
+    "changed strings and now theres static buzz in my headphones",
+    "raised the pickup height and the low e sounds distorted and buzzy"
+  ],
+  "iii_pain": [
+    "high action hurts my fingers and notes buzz",
+    "action is so high my fingertips hurt and it buzzes",
+    "new strings cut my fingers and buzz",
+    "after the setup my wrist aches and the notes rattle",
+    "heavier gauges make my hand sore and it still buzzes",
+    "strings feel too high, my thumb hurts and there is buzz",
+    "since changing strings my fingers bleed and it rattles",
+    "the action makes my fingers numb and the frets buzz"
+  ],
+  "iv_buying": [
+    "which gauge stops fret buzz",
+    "what strings should i get so it doesnt buzz after a setup",
+    "best new strings to stop rattle on my bass",
+    "should i buy heavier gauges to fix buzzing",
+    "what gauge of strings buzz less with low action",
+    "is it worth paying a luthier to stop the buzz or buy a new guitar",
+    "which brand of new strings has less buzz",
+    "recommend a string gauge for low action without buzz"
+  ],
+  "v_howto": [
+    "how do i restring so it doesnt buzz",
+    "how do i lower the action without fret buzz",
+    "how do i adjust the truss rod to stop buzzing",
+    "how to set the action so nothing rattles",
+    "how do i file the nut so the open strings dont buzz",
+    "how do i raise the saddle to get rid of the buzz",
+    "how to change strings without them rattling",
+    "how much relief should i add to stop the buzz"
+  ],
+  "vi_nonsymptom": [
+    "my new strings sound bright and ring forever is that normal",
+    "new strings sound so clear now, how long will that last",
+    "after the setup it plays great and sounds loud",
+    "the action is low and it sounds really smooth now"
+  ]
+}

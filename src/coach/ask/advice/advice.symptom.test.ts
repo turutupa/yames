@@ -15,6 +15,9 @@ import {
   buildAdviceIndex,
   isSymptomQuestion,
   rankAdvice,
+  __namesSetUpForTests,
+  __setSetUpLiftForTests,
+  SET_UP_LIFT,
   SYMPTOM_ROUTE,
   TRIAGE_ID,
 } from "./lookup";
@@ -23,6 +26,8 @@ import { normalizeQuestion } from "../match";
 import enText from "./text/en.json";
 import faultParaphrases from "./fixtures/dev/fault-paraphrases.json";
 import symptomRewordings from "./fixtures/dev/symptom-rewordings.json";
+import review17 from "./fixtures/dev/adv17-review1.json";
+import review17b from "./fixtures/dev/adv17-review2.json";
 import { ADV12_EXTRA_PRONE_IDS, SYMPTOM_PRONE_IDS } from "./advice";
 
 type Fixture = { questions?: { q: string; expect: string[] }[]; none?: string[] };
@@ -41,6 +46,7 @@ afterEach(() => {
   __setAdviceOfferedForTests(null);
   __setSymptomRouteForTests(null);
   __setSymptomGateForTests(null);
+  __setSetUpLiftForTests(null);
 });
 
 async function on(): Promise<void> {
@@ -144,16 +150,93 @@ describe("adv12: the route, in the order the guards run", () => {
     const refused = [
       "do i need a truss rod adjustment",
       "what string gauge should i use",
-      "my new strings buzz",
-      "the action is too high and it buzzes",
       "my volume pot is crackling",
       "my high e string just snapped",
       "my guitar wont stay in tune",
       "the g string sounds out of tune",
       "my amp buzzes",
-      "buzz at the nut",
+      // adv17: the electrics, buying, tuning and pain stay refused with a sound in the question.
+      "crackling knob, volume pot makes scratchy noise when i turn it",
+      "which strings should i buy for a buzzy sounding acoustic",
+      "electric has a humming buzz through the amp when i touch the strings",
+      "the intonation is off and the high frets buzz",
+      "f chord buzzes on the 4th string, tried pressing harder and it just hurts",
+      "chords sound sour higher up the neck, why",
+      "strings sound dull and dead after a month, no brightness",
     ];
     expect(refused.filter((q) => adviceRoute(q, "triage") !== "refuse")).toEqual([]);
+  });
+
+  it("adv17 (read 1, finding 12): the read's set-up wordings of tuning, electrics, pain, buying and how-to get no triage card", async () => {
+    __setAdviceOfferedForTests(true);
+    await loadAdvice("en");
+    __setSymptomGateForTests("caveat");
+    const kinds = (qs: string[]) => qs.map((q) => adviceFor(q, "en")?.id ?? null);
+    expect(kinds(review17.i_tuning).filter((id) => id === TRIAGE_ID)).toEqual([]);
+    // Read 2 finding 14: at most these, listed (the triage card on the tree before adv17 too: a pickup or a hum as
+    // the sound, no set-up word read); "after restringing my pickup makes a buzzing noise" is refused since adv17.
+    const known = ["raised the pickups and now it hums and buzzes", "after restringing my pickup makes a buzzing noise", "changed strings and now theres static buzz in my headphones"];
+    const elecTriage = review17.ii_electronics.filter((q) => adviceFor(q, "en")?.id === TRIAGE_ID);
+    expect(elecTriage.filter((q) => !known.includes(q))).toEqual([]);
+    for (const cls of [review17.iii_pain, review17.iv_buying, review17.v_howto]) expect(kinds(cls)).toEqual(cls.map(() => null));
+    for (const q of ["my new strings buzz", "the action is so high my fingertips hurt and it buzzes", "my guitars action feels super low and it buzzes everywhere, will raising it fix it"]) {
+      expect(adviceRoute(q, "triage"), q).toBe("refuse");
+    }
+  });
+
+  it("adv17 (read 2, lift on): a report whose rest is not a closed symptom clause keeps its refusal; the clean reports lift", async () => {
+    __setAdviceOfferedForTests(true);
+    await loadAdvice("en");
+    __setSymptomGateForTests("caveat");
+    __setSetUpLiftForTests(true);
+    for (const [cls, qs] of Object.entries(review17b)) {
+      if (cls === "note" || cls === "lift" || !Array.isArray(qs)) continue;
+      expect(qs.filter((q) => adviceFor(q, "en") !== null), `lift on: ${cls}`).toEqual([]);
+    }
+    expect(review17b.lift.filter((q) => adviceFor(q, "en")?.id !== TRIAGE_ID)).toEqual([]);
+  });
+
+  it("adv17, SET_UP_LIFT off (the ruling after the third read): every question that names the set-up is refused, as on r2b", async () => {
+    expect(SET_UP_LIFT).toBe(false);
+    const all = [
+      ...Object.values(SETS).flatMap((f) => [...(f.questions ?? []).map((x) => x.q), ...(f.none ?? [])]),
+      ...Object.values(review17).filter(Array.isArray).flat(),
+      ...Object.values(review17b).filter(Array.isArray).flat(),
+    ] as string[];
+    const named = all.filter((q) => __namesSetUpForTests(q));
+    expect(named.length).toBeGreaterThan(40);
+    expect(named.filter((q) => adviceRoute(q, "triage") !== "refuse")).toEqual([]);
+    __setAdviceOfferedForTests(true);
+    await loadAdvice("en");
+    for (const gate of ["caveat", "replace"] as const) {
+      __setSymptomGateForTests(gate);
+      expect(named.filter((q) => adviceFor(q, "en") !== null), gate).toEqual([]);
+    }
+  });
+
+  it("adv17 (lift on, kept for a later round): a symptom question whose only refusal is the set-up named in a report goes to the triage entry, and only to it", async () => {
+    __setSetUpLiftForTests(true);
+    const lifted = [
+      "the action is too high and it buzzes",
+      "buzz at the nut",
+      "after a truss rod tweak everything buzzes on the low strings",
+      "new strings and it still rattles at the 3rd fret",
+      "i raised the action but the low strings still fret buzz on one fret",
+    ];
+    for (const q of lifted) {
+      expect(adviceRoute(q, "triage"), q).toBe("triage");
+      expect(adviceRoute(q, "off"), q).toBe("refuse");
+    }
+    __setAdviceOfferedForTests(true);
+    await loadAdvice("en");
+    // Under both gates: the shipped "caveat" never puts such a question under the caveat on another entry.
+    for (const gate of ["caveat", "replace"] as const) {
+      __setSymptomGateForTests(gate);
+      for (const q of lifted) expect(adviceFor(q, "en")?.id, `${gate}: ${q}`).toBe(TRIAGE_ID);
+    }
+    // No sound in it: still refused.
+    expect(adviceRoute("should i raise the action on my guitar", "triage")).toBe("refuse");
+    expect(adviceRoute("how often should i put new strings on", "triage")).toBe("refuse");
   });
 
   it("a symptom question goes to triage under 'triage' and where it went before under 'off'", () => {
@@ -222,6 +305,7 @@ describe("adv12: the development sets through adviceFor (switch on), the route a
     // After the read's fixes and the destination gate (adv12, second round). adv13: the twelve development
     // sets only (a fresh set is pinned under the gate that ships, in `advice.caveat.test.ts`).
     for (const set of ["en-13", "en-14", "en-15", "en-16", "en-17", "en-18"]) delete per[set];
+    // adv17: unchanged (SET_UP_LIFT off).
     expect(per).toEqual({
       en: [25, 52],
       "en-2": [39, 104],

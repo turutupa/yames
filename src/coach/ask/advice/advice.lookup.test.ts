@@ -1137,12 +1137,11 @@ describe("en-11 (adv10, the fresh test after the freeze 54ffe43f, measured once)
   const EN11_THROUGH = [
     "tips to warm up before lifting weights → practice.warmUp",
     "how do i slow down when typing so i make fewer mistakes → practice.slowFirst",
-    "my hands shake from nerves before a presentation at work → mind.nerves",
+    // adv17: the two mind.nerves ones get nothing (no music word in them).
     "how do i build speed for a 5k → speed.build",
     "what is a good daily routine for studying → practice.routine",
     "how to stop making the same mistake in chess openings → practice.mistakes",
     "how to hammer a nail without bending it → technique.legato",
-    "stage fright before a school play, what helps → mind.nerves",
     "how to speed up my phone, it is so slow → practice.slowFirst",
     "how to get past a plateau in the gym → practice.plateau",
   ];
@@ -1179,7 +1178,7 @@ describe("en-12 (adv11, the fresh test after the freeze 22c21999, measured once)
     "tips to warm up before a 10k run → practice.warmUp",
     "how do i stop making the same mistake in my spreadsheets → practice.mistakes",
     "my phone is slow, how do i speed it up → practice.slowFirst",
-    "how to calm nerves before a job interview → mind.nerves",
+    // adv17: "how to calm nerves before a job interview" gets nothing (no music word in it).
     "what routine is best for the gym 3 days a week → practice.routine",
     "how long to practise driving before the test → practice.shortOften",
   ];

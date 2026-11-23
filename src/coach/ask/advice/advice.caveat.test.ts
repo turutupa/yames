@@ -315,6 +315,7 @@ describe("adv13: who gets what", () => {
   // no symptom or fault question is bare. 709: "how do i start in time with the click, my first note is always off"
   // is the triage card now ("off" alone is no timing word).
   // adv16: the fresh sets en-13 to en-16 stay out of this count (en-15 and en-16 at the lookup: 11 of 75).
+  // adv17: unchanged (the guard takes no technique card of the development sets).
   // adv18: en-17 and en-18 stay out of it too.
   it("the caveat's share of technique cards on the development sets, pinned (147 of 706)", async () => {
     await on();
@@ -538,9 +539,18 @@ describe("adv13: the development sets through adviceFor (switch on), against 're
     }
     // right-first: off (adv11) 660, replace (adv12; 454 before adv13's "will not sound clean" class) 453,
     // caveat 659 over the twelve development sets (658 at adv13; the re-read's finding 5 gives en-7's back).
+    // adv17: no right-first lost; the set-up reports lifted for a symptom question (nothing -> the triage card:
+    // with SET_UP_LIFT on: en-9 1, en-13 3, en-14 1, en-15 2, en-16 1). The lift is OFF (the third read), so every
+    // set is as before adv17; FRESH is what en-13 to en-16 measured when they were fresh.
     expect(per).toEqual({
+      ...FRESH,
       en: [74, 0, 2, 1],
       "en-2": [142, 1, 5, 1],
+      "en-8": [0, 3, 1, 3],
+      "en-9": [15, 19, 5, 4],
+      "en-10": [15, 2, 6, 2],
+      "en-11": [33, 24, 1, 12],
+      "en-12": [28, 42, 11, 5],
       "en-3": [66, 0, 3, 0],
       "en-4": [0, 2, 0, 1],
       // adv15b: 146 ("how do i start in time with the click, my first note is always off" and "bass and kick drum
@@ -549,12 +559,6 @@ describe("adv13: the development sets through adviceFor (switch on), against 're
       "en-6": [0, 3, 0, 3],
       // adv15b: 137 ("what do i do when the next chord isnt ready in time while strumming" is the triage card).
       "en-7": [137, 1, 7, 0],
-      "en-8": [0, 3, 1, 3],
-      "en-9": [15, 19, 5, 4],
-      "en-10": [15, 2, 6, 2],
-      "en-11": [33, 24, 1, 12],
-      "en-12": [28, 42, 11, 5],
-      ...FRESH,
     });
   });
 
@@ -567,5 +571,47 @@ describe("adv13: the development sets through adviceFor (switch on), against 're
     };
     expect(count(symptomRewordings.none)).toEqual({ triage: 26, caveat: 23, nothing: 6, bare: 0 });
     expect(count(faultParaphrases.fault.map((x) => x.q))).toEqual({ triage: 30, caveat: 0, nothing: 3, bare: 0 });
+  });
+});
+
+describe("adv17: mind.nerves needs a performing context and no everyday occasion; reading.rhythm needs what is read", () => {
+  it("removes cards only: en-15 / en-16's everyday cards are gone, the same how-tos with music in them keep theirs", async () => {
+    await on();
+    for (const q of [
+      "how do i stop being nervous before a presentation",
+      "how do i stop stage fright when presenting at work",
+      "how to get over nerves before a presentation",
+      "how to speed up my reading",
+      "how do i stop being nervous before my bar exam",
+      "how to stop being nervous before my bass fishing tournament",
+      "my gig job makes me nervous every day, help",
+    ]) {
+      expect(adviceFor(q, "en"), q).toBeNull();
+    }
+    for (const [q, id] of [
+      ["how do i stop being nervous before a gig", "mind.nerves"],
+      ["i get nervous playing in front of friends", "mind.nerves"],
+      ["how do i stop being nervous before playing", "mind.nerves"],
+      ["can someone explain note values like quarter notes and eighths", "reading.rhythm"],
+      ["how do i play with a band and not step on others", "jam.listen"],
+      ["best way to memorise a whole song", "songs.learn"],
+    ] as const) {
+      expect(adviceFor(q, "en")?.id, q).toBe(id);
+    }
+  });
+
+  it("no everyday question of en-13 to en-16 gets a card from a guarded entry", async () => {
+    await on();
+    const guarded = ["mind.nerves", "reading.rhythm"];
+    const leaks: string[] = [];
+    for (const [path, f] of Object.entries(SETS)) {
+      if (!/en-1[3-6]\.json$/.test(path)) continue;
+      const everyday = (f as Fixture & { groups?: { everyday?: string[] } }).groups?.everyday ?? [];
+      for (const q of everyday) {
+        const id = adviceFor(q, "en")?.id;
+        if (id && guarded.includes(id)) leaks.push(`${q} -> ${id}`);
+      }
+    }
+    expect(leaks).toEqual([]);
   });
 });
