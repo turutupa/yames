@@ -290,12 +290,17 @@ then not made real-time). The GPU leg runs on the first of:
 2. an X server already up whose socket in `/tmp/.X11-unix` is yours or root's
    and whose `glxinfo -B` says `OpenGL vendor string: NVIDIA`;
 3. an Xorg the probe starts as you (`run.mjs --gpu --no-sudo`), only when you
-   may write `/dev/tty0` and read and write `/dev/dri/card0`.
+   may write `/dev/tty0` and read and write `/dev/dri/card0`. Untried: those
+   two are necessary, not shown to be enough (no logind session, the VT's own
+   tty); if Xorg still refuses, the GPU part fails with the Xorg log's path.
 
-Otherwise it is skipped, and `load.txt` says what is missing. A GPU row whose
-page frames came more than 25 ms apart is labelled `NOT a GPU run` in
-`summary.md`: under Xvfb WebKitGTK gets a frame every 43 ms, on the X server
-on the GB10 every 16 to 17 ms.
+Finding a display needs `glxinfo` (`mesa-utils`). Otherwise the part is
+skipped, and `load.txt` says what is missing. A GPU row is labelled
+`NOT a GPU run` in `summary.md` when its page frames came more than 25 ms
+apart (under Xvfb WebKitGTK gets a frame every 43 ms, on the X server on the
+GB10 every 16 to 17 ms) or when the app could not open `/dev/dri/renderD128`
+(`info.renderNode`: without sudo the harness cannot add the `render` group,
+so the account must be in it).
 
 On the DGX an agent's account has none of the three (2026-11-23: no X server
 running; `/dev/tty0` is `root:tty` 0620, `/dev/dri/card0` `root:video` 0660
@@ -358,8 +363,11 @@ sudo usermod -aG render dgx-delgado
 ```
 
 Untried as of 2026-11-23 (it needs root). Check it with
-`DISPLAY=:50 glxinfo -B` (NVIDIA) and one short probe run whose GPU row says
-`(GPU)` with page frames 16 to 17 ms apart.
+`DISPLAY=:50 glxinfo -B` (NVIDIA), `id` (render listed) in the job's
+environment, and one short probe run whose GPU row says `(GPU)` with page
+frames 16 to 17 ms apart. `-ac` lets any local account connect to :50 (and so
+read and drive the app on it); use `-auth` with a cookie instead if other
+people share the machine.
 
 ## The in-app click probe
 

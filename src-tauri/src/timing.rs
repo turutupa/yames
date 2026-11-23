@@ -6110,7 +6110,8 @@ mod tests {
         //
         // ORDER MATTERS: onsets first, beats second. The analysis loop
         // drains the onset log *before* the beat log inside a single
-        // iteration, so publishing the onsets first guarantees they are
+        // iteration, so publishing the onsets first (and, since the flaky
+        // leg, waiting for the loop to take them) guarantees they are
         // already sitting in `pending_onsets` on whichever iteration the
         // beats become matchable. (Nothing prunes them meanwhile: the
         // spurious-onset prune only runs on an iteration that processed
@@ -6318,10 +6319,10 @@ mod tests {
         let mut notes: Vec<LiveNote> = Vec::new();
         for q in 0..quarters {
             let anchor = base_ns + q as u64 * quarter_ns;
-            // Onsets first, ticks second: the loop drains the onset log
-            // before the beat log inside one iteration, so this is what
-            // guarantees the notes are in `pending_onsets` on the pass
-            // that makes the beat matchable.
+            // Onsets first, ticks second, and the ticks only once the loop
+            // has taken the onsets (`wait_for_onsets_taken`): that is what
+            // puts the notes in `pending_onsets` before the pass that makes
+            // the beat matchable. The order alone left a gap.
             for j in 0..divisor {
                 let ts = anchor + (quarter_ns / divisor as u64) * j as u64;
                 analyzer.log_onset(Onset {

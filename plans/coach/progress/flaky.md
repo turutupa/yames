@@ -67,6 +67,11 @@ now makes these tests slower, never red.
 `a_note_that_reaches_the_loop_after_its_past_tick_is_lost` forces the
 interleaving (tick first, wait for it to be scored, then its note) and shows
 the note is never matched: the failure made certain, and why the helper waits.
+It passes before and after the fix alike: it shows the mechanism, not the fix.
+There is no test that fails on the old helper every time (the race needs the
+loop thread to be preempted in a gap of microseconds); the old failure was
+seen once in the job `coach-r2b-rust`, and the evidence below is the fixed
+helper passing under load.
 
 ### Evidence
 

@@ -20,8 +20,10 @@
 #    GPU's KMS node. Otherwise the part is skipped with a line naming what is
 #    missing. On the DGX an agent's account has neither: a GPU display there
 #    needs a one-time setup by a human (tests/e2e/README.md, "The GPU leg").
-# A GPU row whose page frames came more than 25 ms apart is labelled as not a
-# GPU run (Xvfb paces WebKitGTK at 43 ms; the X server on the GB10 at 16-17).
+# A GPU row whose page frames came more than 25 ms apart (Xvfb paces WebKitGTK
+# at 43 ms; the X server on the GB10 at 16-17), or whose app could not open the
+# DRM render node, is labelled as not a GPU run. Needs glxinfo (mesa-utils) to
+# find a display; starting Xorg as this user is untried on any machine so far.
 # The load before and after each part is written beside the numbers.
 set -u
 export YAMES_E2E_NO_SUDO=1
@@ -102,12 +104,14 @@ for (const part of ["xvfb", "gpu"]) {
   const p = info.probe_neck;
   if (p) {
     const f = info.neck?.frames ?? {};
-    // Only frames at a display's pace make a GPU run: a server that fell back
-    // to software paces the page as Xvfb does, 43 ms apart.
+    // A GPU run needs both: frames at a display's pace (a server that fell
+    // back to software paces the page as Xvfb does, 43 ms apart) and the
+    // app able to open the DRM render node (without it WebKit draws in
+    // software whatever the server's pace).
     const page = f.pageFrameMedianMs;
     const where = part !== "gpu" ? part
-      : typeof page === "number" && page <= 25 ? "GPU"
-      : `NOT a GPU run: page frames ${page ?? "?"} ms apart`;
+      : typeof page === "number" && page <= 25 && info.renderNode === true ? "GPU"
+      : `NOT a GPU run: page frames ${page ?? "?"} ms apart, render node ${info.renderNode === true ? "open" : "not open"}`;
     rows.push([`app, neck ${info.neck?.kind} (${where}), Take fps ${info.takeFpsAsked ?? "auto"}: frames ${f.neckGapMedianMs ?? "?"} ms apart (page ${f.pageFrameMedianMs ?? "?"})`, p.jitter_p99_ms, p.missed_beats, `${p.callback_allocs}/${p.callback_frees}`, p.dropped_notifications,
       JSON.stringify(info.neck?.cpuCoresWhilePlaying ?? {}), info.loadAtStart]);
   }
