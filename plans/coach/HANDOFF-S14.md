@@ -28,7 +28,25 @@ decision) and 20:25 (M2 is a PASS).
 | askrest | `~/yames-coach-askrest` / `coach-askrest` | findings 10, 11, 12 |
 | edges | `~/yames-coach-edges` / `coach-edges` | findings 17, 18: the plain rough edges, the checklist |
 
-## NEWEST (00:20 on 2026-11-23): the second build's head is 710f94d3, NOT yet a build; one open question
+## LAST STATE (01:00 on 2026-11-23, by `date`): DELIVERY 7 IS OUT; session 14 stops here
+
+- **Delivery 7** = `Yames_1.3.0-local.2611230053_arm64-setup_710f94d3.exe` (SHA-256
+  `B2682FDA…E81972`, 93,943,608 bytes), cut from `coach-build7` = 710f94d3 after the relay's line
+  "safe to cut the installer". STATUS's 01:00 line has every merge, gate and what is known;
+  TEST-TOMORROW.md's FIRST section names it as the build to test. The relay builds the APK
+  (beta.20): **add its name and SHA-256 to that first section's Android bullet when it sends
+  them** (the only thing delivery 7 still owes).
+- **The open question in the section below is CLOSED**: the relay measured the input chip on the
+  real app (width steady at 101.9 px while the level moves, no "No signal" flash at a Session's
+  start); the RTX ran `grading.spec` clean; the DGX's one 97 / 98 px failure was load.
+- No agent of session 14 is running. Worktrees left: `~/yames-coach-g30`, `~/yames-coach-adv19`
+  (both dark, session 15's), and the scratch ones named under "Housekeeping owed" below.
+- **Session 15 owns from here**: g30 (the three owed items and the owner's answer on the off-beat
+  trade; OWNER-UPDATES' entry of 00:40), adv19 / adv20, and items b to g of the 23:35 and 23:45
+  entries. New readings for the next wave, by the relay's numbers: 33, 34, 35 (in TEST-TOMORROW's
+  first section).
+
+## (00:20 on 2026-11-23): the second build's head is 710f94d3, NOT yet a build; one open question
 
 - **`coach-build7` = 710f94d3** = delivery 6 (5cdfc246) + e2fh (28) + e2fi (29) + e2fg (18's
   pill, 26, 27; three reads, the last MERGE) + the journeys' tests + j30 + docs. No Rust changed

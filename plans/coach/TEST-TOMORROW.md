@@ -1,5 +1,57 @@
 # Test this build (Sunday 2026-11-22)
 
+## THE BUILD TO TEST: the second build of the night (2026-11-23, 00:53)
+
+- Windows: **`Yames_1.3.0-local.2611230053_arm64-setup_710f94d3.exe`**
+  (SHA-256 `B2682FDA8E754BF2542715B4DE43DED20C076E93D9FFBCCF6DEE172E24E81972`; 93,943,608 bytes;
+  built at 00:53 and never started, in `C:\Users\delgado\Desktop\yames-test\`). It installs over
+  the 22:53 build and every earlier one.
+- Android: the relay builds the APK (beta.20) from the same code; its name and SHA-256 are added
+  here when it exists. Until then beta.19 is the 22:53 build's code.
+
+**It is the 22:53 build (everything in the next section) plus five fixes for what the end-to-end
+run saw on that build.** So in the next section's list "Known in this build", 28, 29, 18, 26 and
+27 are fixed here:
+- **28**: when a result's big number is the extra notes, it now counts the same bars as the line
+  over it and the pass mark under it: "What held it back · Measured on bars 1 to 4", a big "4 extra
+  notes", "✗ needs 2 or fewer in four bars"; the whole Take's count stays in the fact line ("10
+  extra notes in the whole Take").
+- **29**: the Songs result gives the speed in BPM, not "100%" ("Bars 1–8 at 96 BPM — 7 of 30 notes
+  landed"), says "The rest held up" only when it did ("Most of the passage went missing, not only
+  bars 4–8." otherwise), and the part menu closes when the verdict appears. "Go again" is not
+  missing: that button is "Back to the tab".
+- **18**: once the input has heard you in a Session, a quiet input reads "Listening", never "No
+  signal". "No signal" is for an input that has heard nothing since it was opened, or whose
+  device is gone.
+- **26**: under the recap's number: "81%: measured on bars 1 to 4".
+- **27**: the hear-back button counts one way: "Hear bar 1 of the tune, round 3: yours, then the
+  demo".
+
+**Known in this build** (the end-to-end run drove the real app on this exact code, 00:00 to 00:53,
+and judged it safe to test):
+- **30: playing one note a beat can now and then be read as sextuplets in the tools; that run
+  then shows a score while you play, and no summary afterwards, and is not saved.** A fix exists
+  on a branch and is NOT in this build: it also changes how playing only on the off-beats is
+  scored and what the end card counts, and it had not met the conditions set for it.
+- 24 and 25, yours to decide, as in the next section (a pass on four bars beside slipped bars
+  elsewhere; "Passed at 60" beside "No clean tempo yet").
+- 33: after a slipped Take, the chip "This one is for your eyes" does not say what it does (an
+  unheard, ungraded Take to watch your picking hand).
+- 34: before your first note of a Session the input pill reads "No signal" through the ready
+  screen and the count-in. It is true (nothing has been heard yet) and can look like a fault.
+- 35: the Songs result offers only "Loop bars 4–8" even when most of the passage went missing.
+- Not exercised by the run (no GPU there), for your hand: the advice card, the "One moment…"
+  line, Ask's "how far from the pass mark" card, as described in the next section.
+
+How it was checked: on this exact code the DGX ran the type check, 54,607 unit tests and the
+build, all passed, and the whole screen-layout suite: 1,644 scenes passed and 2 failed in that
+run (the Jam camera preview not ready; the input chip measured 1 px wider once). Both passed ten
+times of ten when run alone on the DGX. The Windows PC ran the type check, the same 54,607 unit
+tests, the build and the layout files of every changed screen (481 scenes, all passed): the
+input chip's file was among them, the Jam camera's was not (nothing in this build touches Jam's
+stage). The end-to-end run then measured that chip on the real app: its width did not change.
+Nothing in Rust changed since the 22:53 build.
+
 ## Since the 15:45 build (written 2026-11-22, late evening): what feels different
 
 **One build holds both deliveries you asked for**: the advice round and the defects your
