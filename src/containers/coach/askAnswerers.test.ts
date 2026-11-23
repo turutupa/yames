@@ -113,6 +113,8 @@ describe("a symptom question never gets a Path passage (leg e2fc; the end-to-end
     expect(answerSearchFor(BUZZ, { language: "en", paths: en })).not.toBeNull();
   });
 
+  // BUZZ is the one shown above to reach search without the guard; the other two check the guard's reading
+  // and the chain's end only (search may find nothing for them anyway; review e2fc, finding 3).
   it.each([BUZZ, "my notes sound dead on the g string", "there is a rattle when i play the open low e"])(
     "'%s': no engine answers, no card is written, and the honest line comes next",
     (text) => {

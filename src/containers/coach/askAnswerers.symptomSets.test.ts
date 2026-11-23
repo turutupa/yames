@@ -2,7 +2,8 @@
  * Leg e2fc, the measurement (not a gate): with no model, what Ask's rule chain gives the labelled questions of
  * the fresh advice sets en-13 to en-18, before and after `searchRefuses`. Skipped unless `YAMES_E2FC_SETS` names
  * the folder holding `en-13.json` ... `en-18.json` (they live on another branch and are never copied here). It
- * prints its counts and quotes and asserts only what the fix promises: no symptom question gets a passage.
+ * prints its counts and quotes and asserts only what the fix promises: no question `searchRefuses` reads as a
+ * symptom is answered by search.
  *
  * "Before" is what search would have quoted had the chain reached it: tuning, cards and help come first and
  * are unchanged, so a question none of them answered reached search before the fix.
@@ -94,7 +95,12 @@ describe.skipIf(DIR === "")("e2fc: the fresh sets through the chain, no model", 
     out.push(`symptom/fault answered by an engine after the fix: ${[...engines].map(([k, v]) => `${k} ${v}`).join(", ") || "none"}`);
     out.push("QUOTES (before):", ...quotes.map((s) => `  ${s}`));
     console.log(["E2FC-MEASURE", ...out].join("\n"));
-    // What the fix promises, nothing more: a symptom question the lookup recognises is never a passage.
-    expect(symptomAfter).toBeLessThanOrEqual(symptomBefore);
+    // What the fix promises, nothing more (review e2fc, finding 1): a question the lookup reads as a symptom is
+    // never answered by search, in any set or group.
+    const passaged = SETS.flatMap((name) => {
+      const file = JSON.parse(readFileSync(join(DIR, `${name}.json`), "utf8")) as SetFile;
+      return [...(file.groups?.symptom ?? []), ...(file.groups?.everyday ?? []), ...file.questions.map((x) => x.q)];
+    }).filter((q) => searchRefuses(q, "en") && run(q).after === "search");
+    expect(passaged).toEqual([]);
   }, 300_000);
 });
