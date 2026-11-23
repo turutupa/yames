@@ -398,6 +398,13 @@ export function tuningSuspected(verdicts: readonly NoteVerdict[] | undefined): b
   return Math.max(sharp, off.length - sharp) / off.length >= TUNING_SAME_WAY_SHARE;
 }
 
+/** Whether the strip crossed a bar played before `playedBar` (from 0). False without a strip. */
+function slippedBefore(counts: RoundCount[] | null, patternBars: number, playedBar: number): boolean {
+  if (!counts) return false;
+  const length = Math.max(1, Math.floor(patternBars));
+  return counts.some((c, pb) => pb > 0 && c.slippedIn.some((round) => (round - 1) * length + (pb - 1) < playedBar));
+}
+
 /** Choose the pattern bars the note names, from the strip and the leading finding. */
 function choosePlace(
   counts: RoundCount[] | null,
@@ -409,7 +416,15 @@ function choosePlace(
 ): Omit<Place, "before" | "key"> | null {
   const placed = lead && lead.bars && PLACED.has(lead.kind) ? lead : null;
   // Came apart from one round on: a place in the Take's time, not the tune's.
-  if (placed?.kind === "fallsApart" && placed.bars && verdict === "belowBar") {
+  // Only when the strip agrees that it held until then (e2e finding 4): "It
+  // held until round 2 of 3" beside bar 3 crossed in round 1 argued with the
+  // picture. The strip is the one source for which bars slipped.
+  if (
+    placed?.kind === "fallsApart" &&
+    placed.bars &&
+    verdict === "belowBar" &&
+    !slippedBefore(counts, patternBars, placed.bars[0])
+  ) {
     const from = foldBar(placed.bars[0], patternBars);
     if (from) {
       const pbs = patternBarsOf(placed.bars, patternBars);

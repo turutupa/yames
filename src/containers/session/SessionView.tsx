@@ -19,6 +19,7 @@ import {
   metricKey,
   notCaughtHint,
   reasonLine,
+  shownValue,
 } from "../../session/coachWords";
 import type { BarCheck } from "../../session/grade";
 import { EDGE_MINUTES, planSession } from "../../session/planner";
@@ -919,6 +920,13 @@ function barText(check: Pick<BarCheck, "metric" | "min" | "max">, t: ReturnType<
   return check.metric === "extraNotes" ? t("session.result.barChipCount", { bar }) : t("session.result.barChip", { bar });
 }
 
+/** The word after a result's number: "1 extra note", "2 extra notes" (a count has plural forms). */
+function metricWord(t: ReturnType<typeof useTranslation>["t"], metric: string, value: number | null): string {
+  return metric === "extras" && value !== null
+    ? t("session.metric.extrasCount", { count: value })
+    : t(`session.metric.${metric}`);
+}
+
 /**
  * The number the verdict turned on (UX audit SES-3), the same kind of number
  * whichever way the Take went: on a miss what held it back, on a pass the
@@ -933,12 +941,14 @@ function DecidingNumber({ outcome }: { outcome: TakeOutcome }) {
   const pairRef = useRef<HTMLSpanElement>(null);
   useFitScale(movedRef, pairRef, `${outcome.previousValue}|${check?.metric}|${check?.value}`);
   if (!check) return null;
-  const value = displayValue(check);
+  // Extra notes: the Take's count, the one the note and the fact line give (e2e finding 2).
+  const value = shownValue(check, outcome.measures);
   const metric = metricKey(check.metric);
   const percent = check.metric !== "extraNotes";
   // The last Take's number is kept for the grade's own headline; it only
-  // means something beside the same metric.
-  const sameAsStored = outcome.grade.headline?.metric === check.metric;
+  // means something beside the same metric. Not on extra notes: what is kept
+  // there is the pass mark's rate per four bars, not a count of the Take's.
+  const sameAsStored = outcome.grade.headline?.metric === check.metric && percent;
   const before =
     outcome.previousValue === null || !sameAsStored
       ? null
@@ -970,7 +980,7 @@ function DecidingNumber({ outcome }: { outcome: TakeOutcome }) {
             {percent ? "%" : ""}
           </span>
         </span>
-        <span className="session-moved-metric session-fade" style={rise(3)}>{t(`session.metric.${metric}`)}</span>
+        <span className="session-moved-metric session-fade" style={rise(3)}>{metricWord(t, metric, value)}</span>
         {bar !== null && !met && (
           <span className="session-tag session-barchip" data-met={met ? "" : undefined} data-testid="session-barchip">
             <span aria-hidden="true">{met ? "✓" : "✗"}</span> {bar}
@@ -1798,15 +1808,7 @@ function RecapItem({ step, session }: { step: PlanStep; session: SessionRun }) {
       </div>
     );
   }
-  const graded = outcomes.filter((o) => o.grade.headline && o.grade.verdict !== "notCaught");
-  const head = graded[graded.length - 1]?.grade.headline ?? null;
-  const metric = head ? metricKey(head.metric) : null;
-  const value = head ? displayValue(head) : null;
-  const percent = head?.metric !== "extraNotes";
-  const before =
-    graded[0]?.previousValue != null && head
-      ? displayValue({ metric: head.metric, value: graded[0].previousValue })
-      : null;
+  const { metric, value, percent, met, before } = recapNumber(outcomes);
   return (
     <div className="session-recap-item session-glass session-rise">
       <div className="session-recap-text">
@@ -1819,17 +1821,53 @@ function RecapItem({ step, session }: { step: PlanStep; session: SessionRun }) {
         </div>
       </div>
       {value !== null && metric && (
-        <div className="session-recap-number">
+        <div className="session-recap-number" data-testid="session-recap-number">
           {before !== null && before !== value && <span>{before} → </span>}
-          <b>
+          <b data-met={met ? "" : undefined}>
             {value}
             {percent ? "%" : ""}
           </b>
-          <small>{t(`session.metric.${metric}`)}</small>
+          <small>{metricWord(t, metric, value)}</small>
         </div>
       )}
     </div>
   );
+}
+
+/**
+ * The recap's number for one Exercise: the last graded Take's headline, the
+ * same number its result printed (e2e findings 2 and 6). Exported for its test.
+ */
+export function recapNumber(outcomes: readonly TakeOutcome[]): {
+  metric: ReturnType<typeof metricKey> | null;
+  value: number | null;
+  percent: boolean;
+  met: boolean;
+  before: number | null;
+} {
+  const graded = outcomes.filter((o) => o.grade.headline && o.grade.verdict !== "notCaught");
+  const lastGraded = graded[graded.length - 1];
+  // The check the result led with (`DecidingNumber`), not the grade's first
+  // met one: on a pass the two can differ, and the recap printed another
+  // number than the result had.
+  const head = lastGraded ? decidingCheck(lastGraded.grade) : null;
+  const percent = head?.metric !== "extraNotes";
+  // The stored value is the grade's headline: only beside the same metric.
+  const comparable = !!head && percent && graded[0]?.grade.headline?.metric === head.metric;
+  return {
+    metric: head ? metricKey(head.metric) : null,
+    value: head ? shownValue(head, lastGraded?.measures) : null,
+    percent,
+    // Coloured as met only when it met its pass mark: "100 → 79%" in the
+    // pass colour under an 85% mark read as a pass (e2e finding 6).
+    met: head?.met === true,
+    // Not on extra notes: what a stored Take keeps there is the pass mark's
+    // rate per four bars, not a count of the Take's.
+    before:
+      graded[0]?.previousValue != null && head && comparable
+        ? displayValue({ metric: head.metric, value: graded[0].previousValue })
+        : null,
+  };
 }
 
 /** A learning screen's name, as the rail calls it. */

@@ -79,6 +79,23 @@ export function displayValue(check: Pick<BarCheck, "metric" | "value">): number 
   return check.metric === "extraNotes" ? Math.round(check.value) : Math.round(check.value * 100);
 }
 
+/**
+ * The number a result screen prints for a check (e2e finding 2). On every
+ * metric but one this is `displayValue`. Extra notes are judged per four bars
+ * of the scorer's window (`score/pass.rs`), a rate, while the coach's note and
+ * the fact line count the Take's own extra notes: the big number printed the
+ * rate ("0 extra notes") beside "1 extra note" under it. Every place that
+ * prints a count of extra notes reads the Take's count, `measures.extras`, and
+ * the pass mark beside it says it is per four bars.
+ */
+export function shownValue(
+  check: Pick<BarCheck, "metric" | "value">,
+  measures: Pick<TakeMeasures, "extras"> | null | undefined,
+): number | null {
+  if (check.metric === "extraNotes" && measures) return measures.extras;
+  return displayValue(check);
+}
+
 /** The bar itself, on the same scale. */
 export function displayBar(check: Pick<BarCheck, "metric" | "min" | "max">): number | null {
   if (check.metric === "extraNotes") return check.max ?? null;
@@ -131,22 +148,28 @@ export function barStrip(
   if (!bars || bars.length === 0) return null;
   const even = exercise.passBars.find((b) => b.metric === "timingEvenness")?.min;
   const heard = exercise.passBars.find((b) => b.metric === "notesHeard")?.min;
-  const cells: BarCell[] = bars.map((bar, i) => {
-    if (bar.due === 0) return { n: i + 1, state: "thin" };
-    const heardOk = heard === undefined || bar.heard / bar.due >= heard;
-    if (bar.evenness === null) {
-      // Too few notes due to read evenness from: judged on the notes alone.
-      if (bar.due < 3) return { n: i + 1, state: heardOk ? "thin" : "missed" };
-      return { n: i + 1, state: "missed" };
-    }
-    const evenOk = even === undefined || bar.evenness >= even;
-    return { n: i + 1, state: heardOk && evenOk ? "met" : "missed" };
-  });
   const pass = measures.pass;
   const held =
     pass && pass.heldBars > 0 && pass.heldFromBar !== undefined
       ? { from: pass.heldFromBar + 1, count: pass.heldBars }
       : null;
+  // A bar with too few notes to judge alone that lies inside the stretch the
+  // scorer held was judged, pooled with its neighbours, and held (e2e finding
+  // 3): drawn as "too few notes to judge" under "10 bars in a row held", the
+  // strip argued with its own label. One source: the scorer's held stretch.
+  const inHeld = (n: number) => held !== null && n >= held.from && n < held.from + held.count;
+  const thin = (n: number): BarCell => ({ n, state: inHeld(n) ? "met" : "thin" });
+  const cells: BarCell[] = bars.map((bar, i) => {
+    if (bar.due === 0) return thin(i + 1);
+    const heardOk = heard === undefined || bar.heard / bar.due >= heard;
+    if (bar.evenness === null) {
+      // Too few notes due to read evenness from: judged on the notes alone.
+      if (bar.due < 3) return heardOk ? thin(i + 1) : { n: i + 1, state: "missed" };
+      return { n: i + 1, state: "missed" };
+    }
+    const evenOk = even === undefined || bar.evenness >= even;
+    return { n: i + 1, state: heardOk && evenOk ? "met" : "missed" };
+  });
   return { cells, held };
 }
 
@@ -187,13 +210,13 @@ export function takeLine(grade: TakeGrade, measures: TakeMeasures, bpm: number):
           values: held,
         };
       }
+      // "with 1 extra note", "with 2 extra notes": the plural forms count the
+      // Take's extra notes, the same count the fact line gives (e2e finding 2).
+      if (measures.extras > 0) {
+        return { key: "session.coach.passedExtras", values: { ...held, count: measures.extras } };
+      }
       return {
-        key:
-          measures.extras > 0
-            ? "session.coach.passedExtras"
-            : measures.heard >= measures.expected
-              ? "session.coach.passed"
-              : "session.coach.passedSome",
+        key: measures.heard >= measures.expected ? "session.coach.passed" : "session.coach.passedSome",
         values: held,
       };
     }

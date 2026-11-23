@@ -27,6 +27,8 @@
       "even": "均等さ",
       "heard": "聞き取れた音",
       "extras": "余分な音",
+      "extrasCount": "個の余分な音",
+      "extrasCount_other": "個の余分な音",
       "accents": "アクセントが他の音より大きかった平均幅",
       "notes": "正しい音"
     },
@@ -347,7 +349,7 @@
       "fairThanksYes": "ありがとう：「妥当」として保存しました。変えるには「いいえ」をタップ。",
       "fairThanksNo": "ありがとう：「妥当でない」として保存しました。変えるには「はい」をタップ。",
       "barChip": "{{bar}}% 以上",
-      "barChipCount": "{{bar}} 以下",
+      "barChipCount": "4 小節で {{bar}} 個以下",
       "barMissed": "合格ライン未達",
       "decidedPass": "合格",
       "lastTime": "前回",
@@ -374,7 +376,8 @@
     },
     "coach": {
       "passed": "全部の音が鳴っていて、{{bpm}} BPM で {{bars}} 小節続けて均等です。",
-      "passedExtras": "{{bars}} 小節続けて均等。途中で余分な音が {{extras}} 個ありました。",
+      "passedExtras": "{{bars}} 小節続けて均等。途中で余分な音が {{count}} 個ありました。",
+      "passedExtras_other": "{{bars}} 小節続けて均等。途中で余分な音が {{count}} 個ありました。",
       "heardNothing": "何も聞こえませんでした。",
       "heardLittle": "{{expected}} 音中 {{heard}} 音しか聞き取れませんでした。",
       "tooShort": "{{bars}} 小節では短すぎて判定できません。テイクを最後まで弾いてください。",

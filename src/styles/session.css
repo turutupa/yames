@@ -2057,7 +2057,8 @@
   color: var(--l-quiet);
   font-size: 0.66em;
 }
-.session-recap-number b {
+/* The pass colour only on a number that met its pass mark (e2e finding 6). */
+.session-recap-number b[data-met] {
   color: var(--l-tone-text);
 }
 .session-recap-number small {

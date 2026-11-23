@@ -27,6 +27,8 @@
       "even": "고르기",
       "heard": "들린 음",
       "extras": "불필요한 음",
+      "extrasCount": "개의 불필요한 음",
+      "extrasCount_other": "개의 불필요한 음",
       "accents": "악센트가 다른 음보다 큰 평균 정도",
       "notes": "맞는 음"
     },
@@ -347,7 +349,7 @@
       "fairThanksYes": "감사합니다: '공정함'으로 저장했어요. 바꾸려면 아니요를 누르세요.",
       "fairThanksNo": "감사합니다: '공정하지 않음'으로 저장했어요. 바꾸려면 예를 누르세요.",
       "barChip": "기준 {{bar}}%",
-      "barChipCount": "기준: {{bar}}개 이하",
+      "barChipCount": "기준: 네 마디에 {{bar}}개 이하",
       "barMissed": "기준 미달",
       "decidedPass": "통과",
       "lastTime": "지난번",
@@ -374,7 +376,8 @@
     },
     "coach": {
       "passed": "모든 음이 제자리에, {{bpm}} BPM에서 {{bars}}마디 연속으로 고르게.",
-      "passedExtras": "{{bars}}마디 연속으로 고르게, 중간에 군음 {{extras}}개.",
+      "passedExtras": "{{bars}}마디 연속으로 고르게, 중간에 군음 {{count}}개.",
+      "passedExtras_other": "{{bars}}마디 연속으로 고르게, 중간에 군음 {{count}}개.",
       "heardNothing": "아무것도 들리지 않았습니다.",
       "heardLittle": "{{expected}}음 중 {{heard}}음만 들렸습니다.",
       "tooShort": "{{bars}}마디는 판단하기에 너무 짧습니다. 테이크를 끝까지 연주해야 합니다.",

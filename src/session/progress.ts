@@ -458,6 +458,23 @@ export function factsOf(take: PathTakeRow): TakeFacts {
   return take.facts && typeof take.facts === "object" ? (take.facts as TakeFacts) : {};
 }
 
+/**
+ * A stored Take's evenness, 0 to 1, as its result, the recap and Today said it
+ * (e2e finding 6): the scorer's `timingEvenness` check over the window its
+ * verdict judged, else the headline kept with it when that was evenness, and
+ * only for a row with neither the whole Take's pooled evenness. Progress read
+ * the pooled figure (77%) beside a result that said 79%. Null: none measured.
+ */
+export function evennessOf(take: PathTakeRow): number | null {
+  if (!take.caught) return null;
+  const facts = factsOf(take);
+  const check = facts.measures?.pass?.checks?.find((c) => c.metric === "timingEvenness");
+  if (check && typeof check.measured === "number") return check.measured;
+  if (facts.headlineMetric === "timingEvenness" && typeof facts.headlineValue === "number") return facts.headlineValue;
+  const pooled = facts.measures?.evenness;
+  return typeof pooled === "number" ? pooled : null;
+}
+
 /** Which Session a Take was played in: its tag, or the day for an older row. */
 export function sessionKeyOf(take: PathTakeRow): string {
   const session = factsOf(take).session;

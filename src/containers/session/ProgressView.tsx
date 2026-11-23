@@ -13,7 +13,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { PathTakeRow } from "../../ipc";
 import type { PathDoc } from "../../paths/format";
-import { countsTowardCleanTempo, currentStepOf, factsOf, isUngradedTake } from "../../session/progress";
+import { countsTowardCleanTempo, currentStepOf, evennessOf, isUngradedTake } from "../../session/progress";
 import { findExercise } from "../../session/packs";
 import { totalsFrom } from "../../session/totals";
 import type { SessionRun } from "./hooks/useSessionRun";
@@ -74,8 +74,9 @@ export function groupsFrom(takes: readonly PathTakeRow[], paths: readonly PathDo
       const clean: Point[] = [];
       const evenness: number[] = [];
       for (const take of list) {
-        const measured = factsOf(take).measures?.evenness;
-        if (take.caught && typeof measured === "number") evenness.push(measured);
+        // The number the Take's result said (e2e finding 6), not the pooled one.
+        const measured = evennessOf(take);
+        if (measured !== null) evenness.push(measured);
         const best = clean[clean.length - 1]?.bpm ?? 0;
         // A Take marked not fair is left out (`countsTowardCleanTempo`).
         if (countsTowardCleanTempo(take) && take.bpm > best) {
