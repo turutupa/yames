@@ -289,7 +289,8 @@ export default {
       s.check("Progress says where its numbers come from", /measured from your playing/i.test(text), linesFrom(text, /measured/i, 1));
       const clean = w.cleanTempo(`${take.path.id}/${take.exercise.id}`);
       s.keep("cleanTempo", clean);
-      s.check("Progress shows the clean tempo the store holds", clean && new RegExp(`\\b${clean}\\b`).test(text), `${clean}`);
+      // A clean tempo needs eight bars in a row at the pass mark; with none stored the screen must say so.
+      s.check("Progress shows the clean tempo the store holds", clean ? new RegExp(`\\b${clean}\\b`).test(text) : /No clean tempo yet/i.test(text), `${clean}`);
       const ev = evennessOfRow(J.lastRow);
       s.keep("evenness", { store: ev, onScreen: evennessOnPage(text) });
       s.check("finding 6: Progress's evenness is the stored Take's (the same number as the result, the recap and Today)", evennessOnPage(text).length > 0 && evennessOnPage(text).every((n) => n === ev), JSON.stringify(s.data.evenness));
