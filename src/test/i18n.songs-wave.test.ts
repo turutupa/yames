@@ -436,6 +436,14 @@ const ADDED_BY_THE_SONGS_WAVE = [
   "settings.hotkeys.actions.songs-take",
   "settings.hotkeys.descs.songs-camera",
   "settings.hotkeys.descs.songs-take",
+  // Finding 29 (e2fi) — the verdict on a one-bar passage, a single go's
+  // consistent miss, and a passage most of which went missing. Unpluralised:
+  // a single go is said without a count, and the rest say no number.
+  "songs.review.summaryBar",
+  "songs.review.say.consistentMissOnce.1",
+  "songs.review.say.consistentMissOnce.2",
+  "songs.review.say.consistentMissOnce.3",
+  "songs.review.say.consistentMissWide.1",
 ];
 
 /**

@@ -94,7 +94,8 @@
     },
     "review": {
       "title": "How that went",
-      "summary": "Bars {{bars}} at {{percent}}% — {{hits}} of {{of}} notes landed",
+      "summary": "Bars {{bars}} at {{bpm}} BPM — {{hits}} of {{of}} notes landed",
+      "summaryBar": "Bar {{bar}} at {{bpm}} BPM — {{hits}} of {{of}} notes landed",
       "again": "Go again",
       "working": "Listening back...",
       "passes": "Which go",
@@ -145,8 +146,16 @@
       "say": {
         "consistentMiss": {
           "1": "Same spot every time — you lost {{bars}} on {{affected}} of {{goes}}.",
-          "2": "It comes apart in {{bars}}: gone {{affected}} times out of {{passes}}.",
-          "3": "The rest holds up. It's {{bars}} that keeps going missing, on {{affected}} of {{goes}}."
+          "2": "It comes apart in {{bars}}: gone on {{affected}} of {{goes}}.",
+          "3": "The rest holds up. What keeps going missing is {{bars}}, on {{affected}} of {{goes}}."
+        },
+        "consistentMissOnce": {
+          "1": "You lost {{bars}} on that go.",
+          "2": "That go came apart in {{bars}}.",
+          "3": "The rest held up. What went missing was {{bars}}."
+        },
+        "consistentMissWide": {
+          "1": "Most of the passage went missing, not only {{bars}}."
         },
         "rushing": {
           "1": "You're ahead of the click through {{bars}} — {{amount}} early, all the way through.",

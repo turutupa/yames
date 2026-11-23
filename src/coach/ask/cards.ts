@@ -34,7 +34,7 @@ import { biasThresholdMs, heldStretchUncrossed, noteForTake, type TakeNote, type
 import type { Line, ToolCall } from "../tools/types";
 import { VARIATION_DIMENSIONS, type Exercise, type VariationDimension } from "../../paths/format";
 import { NOT_GRADED } from "../../paths/metrics";
-import { displayBar, displayValue, judgedBars, metricKey, numberWindow, shownValue, windowExtras } from "../../session/coachWords";
+import { displayBar, displayValue, judgedBars, metricKey, numberWindow, shownValue } from "../../session/coachWords";
 import { CLEAN_TEMPO_MIN_BARS } from "../../session/grade";
 import type { PlanStep } from "../../session/planner";
 import { factsOf, isMarkedNotFair, leanOf, takesOf } from "../../session/progress";
@@ -878,14 +878,19 @@ export function whatChanged(ctx: CoachContext): FactCard | NoCard {
   const now = metric
     ? outcome.grade.checks.find((c) => c.metric === metric && c.min === f.headlineMin && c.max === f.headlineMax)
     : undefined;
-  // Extra notes: each Take's own count, the number its result printed (e2e
-  // finding 2); the stored headline there is the pass mark's rate per four bars.
+  // Extra notes: each Take's count as its result printed it (e2e findings 2,
+  // 28): the window's when that was a stretch, from the stored headline (the
+  // pass mark's rate per four bars over that window), else the Take's own.
   const storedExtras = f.measures?.extras;
   const beforeValue =
     metric === "extraNotes"
-      ? typeof storedExtras === "number"
-        ? storedExtras
-        : null
+      ? judgedBars(f.measures)
+        ? typeof f.headlineValue === "number"
+          ? shownValue({ metric, value: f.headlineValue }, f.measures)
+          : null
+        : typeof storedExtras === "number"
+          ? storedExtras
+          : null
       : metric && typeof f.headlineValue === "number"
         ? displayValue({ metric, value: f.headlineValue })
         : null;
@@ -1105,8 +1110,9 @@ export function passMarkDistance(ctx: CoachContext): FactCard | NoCard {
     }
     const kind = namedCheck(c.metric, exercise);
     if (!kind) return;
-    // On extra notes the Take's count, the number its result printed (e2e finding 2).
-    const value = bars && kind === "extras" ? windowExtras(c, outcome.measures) : shownValue(c, outcome.measures);
+    // The number its result printed: on extra notes the window's count when
+    // the window is a stretch, else the Take's (e2e findings 2, 28).
+    const value = shownValue(c, outcome.measures);
     const mark = displayBar(c);
     if (c.met === null || value === null || mark === null) {
       notMeasured += 1;

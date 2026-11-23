@@ -94,7 +94,8 @@
     },
     "review": {
       "title": "Hoe dat ging",
-      "summary": "Maten {{bars}} op {{percent}}% — {{hits}} van {{of}} noten zaten goed",
+      "summary": "Maten {{bars}} op {{bpm}} BPM — {{hits}} van {{of}} noten zaten goed",
+      "summaryBar": "Maat {{bar}} op {{bpm}} BPM — {{hits}} van {{of}} noten zaten goed",
       "again": "Nog een keer",
       "working": "Aan het terugluisteren...",
       "passes": "Welke ronde",
@@ -145,8 +146,16 @@
       "say": {
         "consistentMiss": {
           "1": "Elke keer dezelfde plek — {{bars}} raak je het kwijt, bij {{affected}} van {{goes}}.",
-          "2": "Het valt uit elkaar {{bars}}: {{affected}} van de {{passes}} keer weg.",
-          "3": "De rest houdt stand. Het is {{bars}} dat steeds verdwijnt, bij {{affected}} van {{goes}}."
+          "2": "Het valt uit elkaar {{bars}}: weg bij {{affected}} van {{goes}}.",
+          "3": "De rest houdt stand. Steeds raak je iets kwijt {{bars}}, bij {{affected}} van {{goes}}."
+        },
+        "consistentMissOnce": {
+          "1": "In die ronde raakte je {{bars}} noten kwijt.",
+          "2": "Die ronde viel {{bars}} uit elkaar.",
+          "3": "De rest hield stand. Het ging mis {{bars}}."
+        },
+        "consistentMissWide": {
+          "1": "Het grootste deel van de passage ging verloren, niet alleen {{bars}}."
         },
         "rushing": {
           "1": "Je loopt voor de klik uit {{bars}} — {{amount}} te vroeg, de hele weg.",

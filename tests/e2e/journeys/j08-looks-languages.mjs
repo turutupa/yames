@@ -12,6 +12,8 @@ const COMBOS = [
   { theme: "ember", language: "es" },
   { theme: "ivory", language: "ja" },
   { theme: "ember", language: "ja" },
+  // The Italian strings were reworked on 2026-11-22: one look at a result in Italian.
+  { theme: "ember", language: "it" },
 ];
 
 export default {
@@ -62,14 +64,14 @@ export default {
         const r = await w.playTake(here.exercise, "good", { startTestId: "session-big", bpmRe: /(\d+) ?BPM/ });
         s.keep("result", r.text.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 18).join(" / "));
         s.keep("englishLeft", englishLines(await d.text()));
-        // Finding 2 in this language: the big number (when it is the extra notes), the note and the
-        // fact line all give the Take's own count of extra notes, the store's measures.extras.
+        // Findings 2 and 28 in this language: the big number (when it is the extra notes) is the count
+        // in the bars the verdict judged, the fact line the store's measures.extras, the note one of them.
         const row = w.takesSince(t0).at(-1);
         const nums = await resultNumbers(d).catch(() => null);
         if (row && nums && row.caught) {
-          const ex = extrasAgree(nums, row.facts?.measures?.extras, language);
+          const ex = extrasAgree(nums, row.facts?.measures?.extras, language, row.facts?.measures?.pass);
           s.keep("numbers", { metric: nums.metric, headline: nums.headline, facts: nums.facts, note: nums.note.slice(0, 3) });
-          s.check("finding 2: one extra-notes count on the result (headline, note, fact line)", ex.ok, JSON.stringify(ex.seen));
+          s.check("findings 2 and 28: one extra-notes count per stretch on the result (headline = the judged bars', fact line = the Take's, note one of them)", ex.ok, JSON.stringify(ex.seen));
           // Finding 6 in this language: an evenness headline is the store's evenness (evennessOf).
           const ev = evennessOfRow(row);
           if (nums.metric === "timingEvenness") s.check("finding 6: the evenness headline is the stored Take's", nums.headline === ev, `${nums.headline} vs ${ev}`);

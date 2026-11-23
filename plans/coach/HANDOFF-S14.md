@@ -28,6 +28,97 @@ decision) and 20:25 (M2 is a PASS).
 | askrest | `~/yames-coach-askrest` / `coach-askrest` | findings 10, 11, 12 |
 | edges | `~/yames-coach-edges` / `coach-edges` | findings 17, 18: the plain rough edges, the checklist |
 
+## FOR SESSION 15: read this first (written 23:40 on 2026-11-22; session 14 is past 300k tokens)
+
+**Where things stand.** Delivery 6 is out and closed on the relay's side (installer of 5cdfc246,
+APK beta.19, `revamp` = coach 9bbaf14a). OWNER-UPDATES.md's newest entries: 20:45 (the journeys'
+re-run), 23:05 (finding 30's fix is built DARK). A SECOND BUILD is half merged:
+
+- **Merged for the second build** (on `coach`, after 9bbaf14a, each a revertable `--no-ff` merge):
+  e2fh = finding 28 (the extras headline is the measured window's count; read MERGE AFTER 1,
+  fixed), e2fi = finding 29 (the Songs verdict: BPM not "100%", "the rest holds up" only when
+  true, the part menu closes; two reads, MERGE), tr30's notes (docs). `coach` = b3d0dd06 + docs.
+- **Still to merge for the second build: `coach-e2fg`** (`~/yames-coach-e2fg`, from 507f580b): 18's
+  pill (committed bee25959: once the input has heard the player in a Session, silence reads
+  "Listening"), 26 (the recap's line: "81%: the last Take, measured on bars 1 to 4") and 27 (the
+  hear-back label: "Hear bar 1 of the tune, round 3: yours, then the demo") were UNCOMMITTED at
+  23:30 with seven locale files unconfirmed; the agent was resumed by message at 23:32 with the
+  order: check the locales, commit, read-back, gates, its own opus read, merge `coach` into its
+  branch, marker `/tmp/coach-orch/s14/e2fg-done` by 00:30. If the marker never comes: a fresh
+  small agent on that worktree (rules: `/tmp/coach-orch/s14/wave3-rules.md`, LEG = e2fg).
+- **Then the second build**: merge e2fg (and `coach-j30`, tests only, when its marker exists);
+  `gates.sh` and `gates-layout.sh s14-g4-layout` on the main checkout (job commands as
+  `coach-s14-g3-*`); send the relay the head (it runs looks-languages and songs-jam; its
+  journeys' checks were extended by e2fh and e2fi); RTX `gates-rtx.sh coach session result-number
+  session-contrast coach-session ask-cards songs songs-review songs-coach tool-coach
+  coach-hear-back edges smooth`; after the relay's verdict a branch at the gated code head
+  (`git branch coach-build7 <sha>`) and `installer-rtx.sh coach-build7` (the script takes a branch
+  name; `--summary <sha8>` prints the file, bytes and SHA-256); TEST-TOMORROW.md: the first line
+  of its top section says the second build is the one to test, its "Known in this build" list
+  loses 28, 29, 18, 26, 27 and keeps 30 in plain words ("playing one note a beat can now and then
+  be read as sextuplets; that run then shows no summary and is not saved"), 24, 25; STATUS; the
+  bundle (`bash plans/coach/tools/bundle.sh`); the relay (name, SHA-256, head). The RTX: freely
+  before 08:00; from 08:00 only what a delivery needs.
+- **Dark, nothing merges without the owner's word:**
+  - `coach-g30` (`~/yames-coach-g30`): finding 30's fix in `src-tauri/src/timing.rs` (the grid
+    inference never locks a finer subdivision without notes on its positions) and, in its own
+    commit, the run's note and the session's end counting the same beats; each with its own read
+    (`g30a-review.md`, `g30b-review.md`), `test:rust`, `test:dsp`, `test:detect` + `detect:parity`
+    to show the baselines unmoved; marker `/tmp/coach-orch/s14/g30-done` by 02:00. Tell the relay
+    its result (it asks the owner in the morning report; it runs the tools journey three times on
+    the branch). `timing.rs` is outside the detection folders; the gate's 0.2 threshold stays.
+  - `coach-adv19` (`~/yames-coach-adv19`): the advice set's round 4 (brief in NEXT-LEGS-s14.md);
+    `adv19-done` (the frozen sha) by 01:30; then start **adv20** (the brief's last section: two
+    fresh sets en-19 / en-20 by fresh helpers, one run per set and model on `coach-adv19` and on
+    `coach` 5cdfc246; `--setenv YAMES_LLM_GPU_LAYERS=99`, lock `coach-adv16-gpu`); report every
+    set; merge only on a pass of the whole table or the owner's word; tell the relay.
+- **Housekeeping owed**: two scratch worktrees the legs left, each with a `node_modules` link:
+  `/tmp/coach-e2fh/base`, `/tmp/coach-e2fi/base` (detached at 8cb44b90): `unlink
+  <path>/node_modules`, then `git worktree remove <path>`. Session 13's scratch worktrees
+  (`-advon-rv`, `-night`, `-base`, `-r2a`, `-r2b`, `-adv16base`) stay until a human says.
+  The branch `coach-build6` marks delivery 6's code (5cdfc246): keep it.
+- **For the owner's list / later legs** (all in STATUS's 22:30 and 23:05 lines): findings 24 and
+  25 (the owner's); tr22's MEDIUM (Listen on in a tool, then a Session); the wizard's default look
+  (Mono, since wizlook); a pain question with the selector on Off; `smooth.spec.ts:405` timing
+  out in `page.goto` on the RTX only (delivery 5's code too); the check on a CPU fallback (M2's
+  finding); e2fh's item 3 (on Exercises judged on 8 or 16 bars the chip says "per four bars");
+  e2fi's left items (a tempo change inside a passage; "Bars 5–5").
+
+## State (23:05): DELIVERY 6 IS OUT; a second build is in work
+
+- **Delivered**: `Yames_1.3.0-local.2611222253_arm64-setup_5cdfc246b.exe` (SHA-256 `55AB32F3...BFBA06`),
+  built from the branch `coach-build6` = 5cdfc246; STATUS's 22:30 and 23:05 lines; TEST-TOMORROW's
+  top section; the bundle. The relay's journeys on 5cdfc246: "safe to ship". The relay builds the
+  APK (beta.19) and sends its name and hash: add them to TEST-TOMORROW's top section (the Android
+  bullet) when they come.
+- **The second build** (the relay's messages of 22:42 and 22:50; its numbering): legs from `coach`
+  8cb44b90 (= 5cdfc246 + the journeys' newer tests + docs), rules in
+  `/tmp/coach-orch/s14/wave3-rules.md`, each with its own read and a `<leg>-done` marker in
+  `/tmp/coach-orch/s14/`:
+
+| leg | worktree / branch | what | marker due |
+|---|---|---|---|
+| e2fh | `~/yames-coach-e2fh` / `coach-e2fh` | 28: the extras headline is the measured window's count; `oneTakeAgrees` extended to extras | 00:30 |
+| e2fi | `~/yames-coach-e2fi` / `coach-e2fi` | 29: the Songs verdict ("100%" beside "7 of 30", "The rest holds up", "Go again", the part menu) | 00:30 |
+| tr30 | `~/yames-coach-tr30` / `coach-tr30` | 30: no summary after Listen off, once: verify (first suspect: tr22's `!quiet` and `quietRef`) | 00:15 |
+| e2fg | `~/yames-coach-e2fg` / `coach-e2fg` (from 507f580b) | 18's pill (once heard in a Session, silence reads "Listening"), 26 (the recap's line names its Take), 27 (the hear-back label counts one way) | 00:15 |
+
+  **e2fg handed back early at 22:50 with items 2 and 3 uncommitted and two translators still
+  running; the harness resumed it**: wait for its second report; if it stops again without the
+  marker, start a fresh small agent on that worktree with its report as the work list (check and
+  parse the seven unconfirmed locale files first: ja, ko, zh-CN, zh-TW, nl, pl, pt-BR).
+- **Then**: per leg read the report and the review file, dry-run, merge `--no-ff`, `done-leg.sh`;
+  gates on the main checkout (`gates.sh`, `gates-layout.sh <name>` for the full suite: job
+  commands as `coach-s14-g3-*`); tell the relay the head (it re-runs looks-languages and
+  songs-jam); RTX: `gates-rtx.sh coach session result-number coach-session ask-cards songs
+  songs-review songs-coach tool-coach coach-hear-back edges` then, after the relay's verdict,
+  a branch at the gated code head and `installer-rtx.sh <that branch>` (the RTX: before 08:00
+  freely; after 08:00 only what a delivery needs); TEST-TOMORROW's first line says the second
+  build is the one to test; STATUS; the bundle; the relay.
+- **To look at on the RTX** (not started): `smooth.spec.ts:405` "a tool never loads the 3D engine"
+  times out in `page.goto` (30 s) on the PC, on delivery 5's code and on tonight's alike; passes
+  on the DGX.
+
 ## State (22:30): EVERYTHING IS MERGED; `coach` = 5cdfc246, gated; the installer waits for the relay's journeys
 
 - **5cdfc246** = 93f58ce7 (e2fd merged after four reads) + lfix1 (119e8bba, layout test races) +

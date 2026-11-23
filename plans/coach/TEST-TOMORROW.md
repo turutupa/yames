@@ -1,5 +1,191 @@
 # Test this build (Sunday 2026-11-22)
 
+## Since the 15:45 build (written 2026-11-22, late evening): what feels different
+
+**One build holds both deliveries you asked for**: the advice round and the defects your
+end-to-end testing found, and everything you decided at 19:45 (no streak, the wizard's look step,
+no chips after "stop and rest", the honest history lines, the rough edges). All of it was finished
+before the build could go out, because the build was held for one new defect (finding 19, below).
+
+- Windows: **`Yames_1.3.0-local.2611222253_arm64-setup_5cdfc246b.exe`**
+  (SHA-256 `55AB32F3846AA8D9D18F798F58E79CEC2F22AEAD199B6ABD0EC99DF9C3BFBA06`; 93,924,045 bytes;
+  built at 22:53 and never started, in `C:\Users\delgado\Desktop\yames-test\`). It installs over
+  the earlier builds; every older file in that folder can be ignored.
+- Android: **`Yames_1.3.0-beta.19_arm64_d35d24071f.apk`**
+  (SHA-256 `b1786d3fa96a792797821a629f83cfcf3c87a051ae1fc5bff11309d09e91754c`; 75,468,700 bytes;
+  the relay's build from the same app code, same test key, in the same folder; it installs over
+  beta.18). A phone has no model, so the advice card is not there; everything else in this
+  section is.
+- If a second build lands before your morning (it would fix 28, 29 and the wording items under
+  "Known in this build"), this section says so in its first line and that build is the one to
+  test.
+
+### What you will notice
+
+**Results and numbers (your testing's findings 2, 3, 4, 6, 19, 20)**
+- **One Take, one set of numbers.** The scorer judges a Take on four bars at a time and passes it
+  on the first stretch that holds. The result now says so: over the big number, "Passed · Needs
+  95% · Measured on bars 3 to 6"; under it the facts are the whole Take's and say it ("30 of 36
+  notes heard in the whole Take · 6 extra notes in the whole Take"). A fact is ticked only when
+  the whole Take meets the mark too. The same naming is on the ready line ("Last Take: 94% of the
+  notes heard on bars 1 to 4"), the recap, and Ask's "how far from the pass mark" card.
+  (The 20:30 code said "100% of the notes heard · PASSED" above "✓ 30 of 36 notes heard · ✓ 6
+  extra notes": that was finding 19, made by the first fix of finding 2, caught by the journeys
+  before any build went out.)
+- One count of extra notes on the result, its note, the fact line, the recap and Ask's cards.
+- "10 bars in a row held" no longer contradicts a bar that had too few notes to judge.
+- The round sentence, the strip and the loop button name the same bar, the one that slipped on
+  the most rounds ("Bar 3 of the tune slipped on 2 of 2 rounds", "Loop bar 3").
+- Progress shows the same evenness as the result, the recap and Today. The recap colours a number
+  only when it met the pass mark, and labels where its arrow starts: "Before this Session".
+- The neck no longer drops onto the BEAT row and the Watch / Sound controls after "Stop the loop"
+  or "Move on" (seen fixed on the real app, three times each way).
+
+**No streak anywhere (your decision; one commit to have it back: `git revert -m 1 813b061d`)**
+- The recap reads "PLAYED 3 min · TAKES 3". Progress's third card is TAKES. The wizard says "Your
+  minutes and Takes still count." Nothing counts days in a row any more. "Bars in a row" and the
+  tools' beat streaks are about the playing and stay.
+
+**The wizard's "Sound & look" step**
+- Opening it changes nothing. What is in effect is marked "In use now: Mono. Press a card to
+  change it." and the summary says "Mono, as it is now" unless you pressed a theme.
+- **Yours to decide**: a first run therefore stays in Mono, the look the app starts in. Before,
+  arriving on this step quietly applied Obsidian. If Obsidian should be what a new player starts
+  in, that is the app's default to change (a small change), not this step's.
+
+**Ask**
+- After "Stop, rest, and see someone who can look at it." there are no chips: the answer stands
+  alone until you ask something new.
+- "am I improving" and "what changed" with too little history say what is missing: "I compare a
+  Take with the measured Take before it on the same Exercise and the same notes, so it takes two
+  of them. Ask me in a Session, after the second." In a Session the card says how far it is ("...
+  from 3 measured Takes of this Exercise on the same notes, and so far there is 1") and why a Take
+  was left out ("played on other strings": One note a click changes its string pair every
+  Session). The chips "What changed since the last Take?" and "Am I improving?" appear only when
+  they can answer.
+- With the selector on Off, "my barre chord buzzes on the b and high e, f shape" gets the honest
+  "Nothing in your Takes, your Paths or the app's help answers that." and no longer an unrelated
+  passage from a Path. There is one "nothing" line now, and one label for the app's own answers.
+- "start today" offers "1 part", not "1 parts". Screen readers get the app's language.
+
+**The advice card (English, Standard or Studio loaded)**
+- **Asking right after a Stop no longer gets "nothing for that" for 25 seconds.** You see "One
+  moment: I am finishing something else first.", then the answer.
+- **More symptom questions get the "hands or instrument?" card** and fewer get nothing (about a
+  third fewer on four fresh question sets): the card has a check of its own now.
+- Studio's check no longer switches itself off for ten minutes behind a generation.
+- "how to get over nerves before a presentation" and "how do I speed up my reading" now rightly
+  get nothing.
+- **The round's own bar stays FAILED, and it was merged on your word** ("follow your
+  recommendations that would give users the best experience"). What missed, on four fresh sets
+  written by people who had seen none of this: in one run of eight, 21 of 60 symptom questions got
+  nothing against a bar of 20; and everyday questions still get a card now and then (2 of 20 in
+  one run; on the newest sets "how do i keep to a daily routine when working from home" → "What a
+  simple practice routine looks like", "how long should a study session be" → "How long and how
+  often to practise"). It was merged because it equals or beats the 15:45 build on every row of
+  the same sets. To take the round out: `git revert -m 1 6907cf6d`; the guard: `0e92c4ee`; the
+  whole advice switch: `587fc5ee`.
+- **The measured error rate of the 15:45 build, on six fresh sets** (360 symptom or fault and 120
+  everyday questions per model): a symptom or fault question shown a card with neither the caveat
+  nor the "hands or instrument?" card: Standard 1 of 360 ("one note in this riff always sounds
+  wrong and i cant figure out why" → "How to work out a song by ear"; this build shows the "hands
+  or instrument?" card), Studio 0 of 360. Everyday questions with a card: Standard 3 of 120,
+  Studio 5 of 120. About half the symptom questions got nothing there; about a third here.
+- **The check's speed on this PC's GPU (measured 20:00 to 20:40): it passes, the switch stays on.**
+  Standard: 0 of 1,612 checks timed out, median 43 to 48 ms. Studio: 1 of 1,000 timed out (2,020
+  ms, in a back-to-back burst of 763 that no player produces), median 72 to 73 ms. The first check
+  after a load: 253 / 374 ms. The runbook's stricter stand-in ("no check may time out") was missed
+  by that one check and is said here as it is; a timed-out check costs one "nothing for that",
+  never a wrong answer. Found beside it, for a later build: if the model ever runs on the CPU on
+  this PC the check keeps answering (median 889 ms) and the click's jitter rises to 3.96 ms; the
+  check should not run on a CPU fallback at all.
+
+**Songs: a Listen switch (new, found missing by the testing)**
+- The bar on Songs ends in the same "Listen" switch the tools have. Off by default; press it,
+  play, Stop: "How that went" now appears outside a Session too. It goes off when you leave Songs
+  or after ten idle minutes. Nothing speaks during a song and no Tool run is saved for one.
+
+**Progress → Tool runs**
+- A Session no longer shows up there as a Tool run (it could, at the idle metronome's 120 BPM).
+  Rows that earlier builds saved stay; nothing deletes them.
+- **Yours to decide**: if you turn Listen on in a tool and then start a Session, that one Tool
+  run still holds the Session's playing (you started the run). Splitting it is a product call.
+
+**Settings and the model's words**
+- "No model downloaded — every note is the app's own"; "Coach model running — Standard · Qwen3 4B
+  on CPU" (one name for one model); no line claims "Reports: AI" any more.
+- Practice Coach reads in sentence case ("Only when I ask"), and every pointer to it says
+  "Settings → Practice Coach".
+
+**Smaller things**
+- The input chip says "Listening" on the result of a heard Take, and "No signal" only after ten
+  seconds of silence.
+- No "Hand: index finger at fret 1" on an Exercise that only plays open strings.
+- The "Show me around" offer sits in the top bar and covers neither Vol nor Voice.
+- SWAP keeps its word with Ask docked. Japanese uses one kind of question mark.
+
+### Left alone, or yours to decide
+- The 5- against 10-minute plan choosing different tempos: a planner rule, not touched.
+- "Hear it work" showing 7 dots after 8 beats and a bare "70": not verified, not touched.
+- Settings showing "Electric Guitar" while asking "What do you play?": not touched.
+- With the selector on Off a question about pain gets the "nothing" line, not a rest answer (an
+  earlier review's decision), so chips follow it.
+- The result now carries more words on ordinary Takes ("Measured on bars 3 to 6"). It is the
+  honest reading of a scorer that judges four bars at a time; changing what the scorer judges is
+  grading, and not something a fix leg may touch.
+- The language model is still given the extra-notes rate, not the count (changing it would move
+  the frozen choice prompt).
+
+### Known in this build (found by the end-to-end run on this exact code, 22:30 to 22:50; none held it)
+The run's verdict on this code: safe to test. Seen closed on the real app: findings 1 to 16, 19,
+20, 22, 23 and most of 18. Open, by the run's numbers:
+- **28: when the big number on a result is the extra notes, it counts the whole Take, and the
+  line above it counts only the measured bars** ("4 extra notes in bars 1 to 4" over a big "10
+  extra notes", beside a pass mark of 2 the 10 is not judged against). Being fixed for the next
+  build.
+- **29: the Songs result can say "100%" beside a low note count** ("Bars 1–8 at 100% — 7 of 30
+  notes landed"), says "The rest holds up" when it does not, and offers no "Go again". Being fixed
+  for the next build.
+- 30: in the tools, once, turning Listen off showed no "Session score" summary and no way to Tool
+  runs; the second run was fine. Being traced.
+- **18: the "No signal" pill can still show on the result of a Take that heard every note**, and
+  on the next ready screen (the fix in this build waits for ten seconds of silence, and under load
+  the result came later than that). Being fixed for the next build: once the input has heard you
+  in a Session, silence reads "Listening".
+- **24, yours to decide: the stretch a Take is judged on moves from Take to Take** (bars 1 to 4, then
+  2 to 5, then 4 to 7): the scorer passes a Take on its first four bars in a row that hold. So a
+  big green "100% · Passed" can sit beside three red slipped bars elsewhere in the same Take. The
+  screen now says which bars it measured; whether a Take with slipped bars should pass at all is
+  the scorer's rule, and yours.
+- **25, yours to decide: "Passed at 60 BPM" on the result while Progress says "No clean tempo
+  yet".** A pass needs four bars in a row; a clean tempo needs eight (the best there was seven).
+  Only Progress's footnote explains it.
+- 26: on the recap, "Measured on bars 1 to 4" sits under the whole pair "Before this Session 100 →
+  81% even" but is only about the 81. Wording, for the next build.
+- 27: the button "Hear your bar 9, then the demo of bar 1" counts your bars and the tune's bars in
+  one label. Wording, for the next build.
+- **Not exercised by the run (it has no GPU): the advice card, the "One moment…" line and Ask's
+  "how far from the pass mark" card.** Those are for your hand: load Standard, ask "if i hit the
+  string hard it buzzes, soft is fine" (the "hands or instrument?" card), ask a question straight
+  after a Stop (the waiting line), and after a Take ask "how far from the pass mark" (it should
+  open "Take N was judged on its bars X to Y").
+
+### How it was checked
+On this exact code (`coach` 5cdfc246): the DGX ran the type check, 54,562 unit tests, the build
+and the whole screen-layout suite (1,646 scenes), all passed. The Windows PC ran the type check,
+the same 54,562 unit tests and the build, all passed; 1,322 Rust tests passed on the same Rust
+code (nothing in Rust changed tonight); and the layout files of every screen that changed (23
+files, 631 scenes): 630 passed and 1 failed, "a tool never loads the 3D engine", whose page did
+not load within 30 seconds on the PC. That same scene failed the same way on the 15:45 build's
+code tonight (1,610 of 1,611 there), so it is not from these changes; it passes on the DGX and is
+being looked at. Then the end-to-end run drove the real app through eight journeys on this code
+(the counts are under "Known in this build"). Every change had a separate reader who saw only
+the diff; the fix for finding 19 had four.
+
+The earlier sections below are unchanged, except that the checklist now says what the app says
+(the weekday above Today, "Tempo 120 → 115 BPM" for a typed "slower", "Off" at Ask's foot,
+"Listen" on Jam, "Settings → Practice Coach").
+
 ## Since the 13:00 build (2026-11-22, 16:00): the advice card is ON, in English, as a first showing
 
 **One change: the advice card (your decision 1) is switched on**, for English, and only after a

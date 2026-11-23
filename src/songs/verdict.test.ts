@@ -188,6 +188,56 @@ describe("the numbers a sentence quotes", () => {
   });
 });
 
+// Finding 29 (e2fi): "The rest holds up. It's bars 4–8 that keeps going
+// missing, on 1 of 1 go." while bars 1–3 were mostly ✕.
+describe("a consistent miss says only what is true of the rest", () => {
+  const ONE_GO: Evidence = { ...EVIDENCE, passes: 1, passesAffected: 1, printedBars: [3, 7] };
+  const said = (f: Finding, shape?: "restHolds" | "mostMissed" | "mixed") => {
+    const bag = createShuffleState();
+    let n = 0;
+    // Every variant the bag holds, in turn: a fresh bag drains in three draws.
+    return Array.from({ length: 6 }, () => sentenceFor(t, f, score(), bag, () => (n++ % 3) / 3, shape));
+  };
+
+  it("most of the passage went missing: says so, and not that the rest held", () => {
+    for (const line of said(finding("consistentMiss", { evidence: ONE_GO }), "mostMissed")) {
+      expect(line).toBe("Most of the passage went missing, not only bars 4–8.");
+    }
+  });
+
+  it("never says the rest held up unless it did", () => {
+    for (const shape of ["mixed", "mostMissed", undefined] as const) {
+      for (const evidence of [ONE_GO, EVIDENCE]) {
+        for (const line of said(finding("consistentMiss", { evidence }), shape)) {
+          expect(line, String(shape)).not.toMatch(/rest hold|rest held/i);
+        }
+      }
+    }
+  });
+
+  it("says the rest held up, among its variants, when it did", () => {
+    const lines = said(finding("consistentMiss", { evidence: ONE_GO }), "restHolds");
+    expect(lines.some((line) => /The rest held up/.test(line))).toBe(true);
+  });
+
+  it("does not count a single go", () => {
+    for (const shape of ["restHolds", "mixed"] as const) {
+      for (const line of said(finding("consistentMiss", { evidence: ONE_GO }), shape)) {
+        expect(line).not.toMatch(/\b1 of 1\b|out of 1\b|\bof 1 go\b/);
+        expect(line).toContain("bars 4–8");
+      }
+    }
+  });
+
+  it("counts goes in agreement when there were several", () => {
+    const lines = said(finding("consistentMiss", { evidence: { ...EVIDENCE, passesAffected: 1 } }), "restHolds");
+    for (const line of lines) {
+      expect(line).not.toMatch(/\b1 times\b|bars? \d+(–\d+)? that keeps/);
+    }
+    expect(lines.some((line) => /on 1 of 3 goes/.test(line))).toBe(true);
+  });
+});
+
 describe("the same finding twice is not the same sentence twice", () => {
   it("draws from the bag rather than repeating itself", () => {
     const bag = createShuffleState();

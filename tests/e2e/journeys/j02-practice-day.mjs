@@ -24,8 +24,8 @@ async function checkNumbers(s, d, row, { held = true } = {}) {
   if (!nums || !row) return;
   s.keep("numbers", { metric: nums.metric, headline: nums.headline, facts: nums.facts, kick: nums.kick, note: nums.note.slice(0, 4) });
   const extras = row.facts?.measures?.extras;
-  const ex = extrasAgree(nums, extras, "en");
-  s.check("finding 2: the headline, the note and the fact line give the Take's own extra-notes count", ex.ok, JSON.stringify(ex.seen));
+  const ex = extrasAgree(nums, extras, "en", row.facts?.measures?.pass);
+  s.check("findings 2 and 28: one extra-notes count per stretch (the judged bars' on the headline, the Take's on the fact line, the note one of them, named)", ex.ok, JSON.stringify(ex.seen));
   if (held) {
     const h = heldAgrees(nums);
     if (h.applies) s.check("finding 3: \"N bars in a row held\" = the underlined bars, none slipped or thin, and the note's \"across N bars\" agrees", h.ok, JSON.stringify(h.seen));
@@ -251,6 +251,7 @@ export default {
       const next = await d.waitText(/Next session, \d+ min/i, 5000).then(() => true, () => false);
       s.check("the recap offers the next Session", next, linesFrom(await d.text(), /Next session/i, 1));
       s.keep("streakShown", /Streak/i.test(text) ? linesFrom(text, /Streak/i, 2) : null);
+      s.check("finding 7: no streak on the recap", !/streak/i.test(text), linesFrom(text, /streak/i, 2));
       // Finding 6: the recap's evenness is the last Take's, coloured as met only when it met the pass mark.
       const ev = evennessOfRow(J.lastRow);
       const rec = await d.exec(`const el = document.querySelector('[data-testid="session-recap-number"]'); return el ? { text: el.innerText.replace(/\\s+/g, ' '), met: el.querySelector('b')?.dataset.met !== undefined } : null`).catch(() => null);
@@ -288,10 +289,15 @@ export default {
       s.check("Progress says where its numbers come from", /measured from your playing/i.test(text), linesFrom(text, /measured/i, 1));
       const clean = w.cleanTempo(`${take.path.id}/${take.exercise.id}`);
       s.keep("cleanTempo", clean);
-      s.check("Progress shows the clean tempo the store holds", clean && new RegExp(`\\b${clean}\\b`).test(text), `${clean}`);
+      // A clean tempo needs eight bars in a row at the pass mark; with none stored the screen must say so.
+      s.check("Progress shows the clean tempo the store holds", clean ? new RegExp(`\\b${clean}\\b`).test(text) : /No clean tempo yet/i.test(text), `${clean}`);
       const ev = evennessOfRow(J.lastRow);
       s.keep("evenness", { store: ev, onScreen: evennessOnPage(text) });
       s.check("finding 6: Progress's evenness is the stored Take's (the same number as the result, the recap and Today)", evennessOnPage(text).length > 0 && evennessOnPage(text).every((n) => n === ev), JSON.stringify(s.data.evenness));
+      s.check("finding 7: no streak on Progress", !/streak/i.test(text), linesFrom(text, /streak/i, 2));
+      // Finding 22: this journey never uses a tool, so Tool runs lists nothing (a Session is not a Tool run).
+      s.keep("toolRuns", linesFrom(text, /Tool runs/i, 4));
+      s.check("finding 22: no Tool run from a Session", /Tool runs[\s\S]{0,300}Nothing here yet/i.test(text) || !/BPM · \d+|· \d+ BPM/.test(linesFrom(text, /Tool runs/i, 4)), linesFrom(text, /Tool runs/i, 4));
     });
 
     // Finding 5, twice more each way: the ready screen after "Stop the loop" and
