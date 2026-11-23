@@ -11,6 +11,7 @@ import { routerCatalogueVersion } from "../routerModel";
 import { RELEVANCE_DEADLINE_MS, RELEVANCE_GRAMMAR, RELEVANCE_PREFIX, relevancePrefixFor, relevanceRequest } from "./relevance";
 import { RELEVANCE_TRIAGE_PREFIX, TRIAGE_CHECK_ID } from "./relevanceTriage";
 import { TRIAGE_ID } from "./lookup";
+import en from "./text/en.json";
 
 type Fixture = { questions?: { q: string }[]; none?: string[] };
 const DEV = import.meta.glob<Fixture>("./fixtures/en-{2,3,4,5,6,7,8,9,10}.json", { eager: true, import: "default" });
@@ -49,7 +50,9 @@ function nearCopy(a: string, b: string): boolean {
   return (gram && ratio >= 0.5) || (shared >= 3 && ratio >= 0.75);
 }
 
-const ENTRY = { title: "Whether a buzz or dead note is the hands or instrument", answer: "Play the note alone. More." };
+/** The triage entry's heading as the English text has it (review adv15a finding 8: not a second copy). */
+const TRIAGE_TITLE = (en.entries as Record<string, { title?: string }>)[TRIAGE_ID]?.title ?? "";
+const ENTRY = { title: TRIAGE_TITLE, answer: "Play the note alone. More." };
 
 describe("which prefix a check carries", () => {
   it("the triage entry: its own prefix; same mode, grammar, deadline and no catalogue version", () => {
@@ -80,6 +83,11 @@ describe("which prefix a check carries", () => {
     expect(createHash("sha256").update(RELEVANCE_PREFIX).digest("hex")).toBe("ebc7653826d754ea57d3324e8d989dd664fe21ff72ecccd9c96637c17f42516e");
   });
 
+  it("RELEVANCE_TRIAGE_PREFIX is byte-equal to the text approved and measured at adv15a (review finding 9: a pin, not only shape checks)", () => {
+    expect(RELEVANCE_TRIAGE_PREFIX.length).toBe(2744);
+    expect(createHash("sha256").update(RELEVANCE_TRIAGE_PREFIX).digest("hex")).toBe("3ca6b9c98149372cc38ad44bdad401ec84e1287692b76ba512fcda15446627e1");
+  });
+
   it("neither prefix is the choice prompt's, and the router's catalogue version has not moved", () => {
     expect(RELEVANCE_TRIAGE_PREFIX).not.toBe(askChoicePrefix());
     expect(RELEVANCE_TRIAGE_PREFIX).not.toBe(RELEVANCE_PREFIX);
@@ -100,6 +108,7 @@ describe("the triage prefix", () => {
   });
 
   it("every example is the triage entry's heading, answered with one of the two words, both answers present", () => {
+    expect(TRIAGE_TITLE.length).toBeGreaterThan(0);
     expect(examples.length).toBeGreaterThanOrEqual(10);
     expect(entries.length).toBe(examples.length);
     expect(new Set(entries)).toEqual(new Set([ENTRY.title]));

@@ -63,6 +63,8 @@ const needles = [
   ["an advice title", title],
   ["an advice answer", answer],
   ["the instrument caveat", caveat],
+  // adv15a: the triage entry's own check prompt (relevanceTriage.ts) is the relevance check's second prompt.
+  ["the triage prompt's task line", readFileSync(join(root, "src/coach/ask/advice/relevanceTriage.ts"), "utf8").match(/Decide whether the player describes the kind of sound that entry is about/)?.[0] ?? fail("the triage prompt's task line is not in relevanceTriage.ts: update this script")],
 ];
 
 function* files(dir) {

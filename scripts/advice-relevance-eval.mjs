@@ -165,7 +165,7 @@ async function prepare(ev, opt) {
     writeJsonl(path.join(opt.out, "fallback-own.jsonl"), ev.fallbackRequests(items, file, { deadlineMs }));
     writeJsonl(path.join(opt.out, "fallback-main.jsonl"), ev.fallbackRequests(items, file, { deadlineMs, triage: "main" }));
   }
-  writeFileSync(path.join(opt.out, "run.json"), JSON.stringify({ routerCatalogueVersion: ev.routerCatalogueVersion(), sets: names, forced: [...forced], deadlineMs: requests[0]?.deadlineMs ?? null, withAnswer: opt["with-answer"] === true, prefix: requests[0]?.prefix ?? null }, null, 1));
+  writeFileSync(path.join(opt.out, "run.json"), JSON.stringify({ routerCatalogueVersion: ev.routerCatalogueVersion(), sets: names, forced: [...forced], deadlineMs: requests[0]?.deadlineMs ?? null, withAnswer: opt["with-answer"] === true, prefix: requests[0]?.prefix ?? null, prefixes: [...new Set(requests.map((r) => r.prefix))] }, null, 1));
   console.error(`[relevance] ${items.length} items, ${requests.length} with an entry`);
   return { items, requests, file };
 }

@@ -19,9 +19,10 @@
  * `en-14` (a test says so, by the rule `relevance.test.ts` uses).
  */
 import type { AdviceId } from "./advice";
+import { TRIAGE_ID } from "./lookup";
 
-/** The entry this prefix checks. The same id as the lookup's `TRIAGE_ID`. */
-export const TRIAGE_CHECK_ID: AdviceId = "fretting.handsOrInstrument";
+/** The entry this prefix checks: the lookup's `TRIAGE_ID` itself (review adv15a finding 6: no second literal). */
+export const TRIAGE_CHECK_ID: AdviceId = TRIAGE_ID;
 
 export const RELEVANCE_TRIAGE_PREFIX = `TASK: A guitar or bass player typed a question. The app found its help entry on telling a fault in the playing from a fault in the instrument, shown by its heading. Decide whether the player describes the kind of sound that entry is about.
 

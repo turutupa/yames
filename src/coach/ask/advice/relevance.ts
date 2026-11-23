@@ -197,6 +197,12 @@ export function relevanceHeading(entry: { title?: string; answer: string }): str
  * The static prefix for an entry (leg adv15a): the triage entry's own
  * (`relevanceTriage.ts`) for the triage entry, `RELEVANCE_PREFIX` for every
  * other entry and for an entry given without its id.
+ *
+ * English only, like the check itself (`relevanceMay` refuses every other
+ * language). The triage prefix's thirteen examples carry the English heading:
+ * a language that gets the check needs its own triage prefix (or this function
+ * returning the main path for it) before its triage entry is checked (review
+ * adv15a finding 7; owed in progress/adv15a.md, "the languages").
  */
 export function relevancePrefixFor(entry: { id?: string }): string {
   return entry.id === TRIAGE_CHECK_ID ? RELEVANCE_TRIAGE_PREFIX : RELEVANCE_PREFIX;

@@ -40,14 +40,25 @@ and less tuning or electronics by word: **178**. Today's answers are adv14's (`/
 
 | | 4B today | 4B (i) | 4B (ii) | 8B today | 8B (i) | 8B (ii) |
 |---|---|---|---|---|---|---|
-| bar pop. 178: triage / caveat / nothing / **BARE** | 70 / 26 / 82 / **0** | 78 / 26 / 74 / **0** | 108 / 26 / 44 / **0** | 49 / 27 / 102 / **0** | 15 / 27 / 136 / **0** | 110 / 27 / 41 / **0** |
-| nothing share (bar: at most 1 in 4, 44) | 46.1% | 41.6% | **24.7%** | 57.3% | 76.4% | **23.0%** |
-| nothing: no entry / no to triage / no to caveat | 22 / 49 / 11 | 22 / 41 / 11 | 22 / 11 / 11 | 22 / 70 / 10 | 22 / 104 / 10 | 22 / 9 / 10 |
-| all labelled symptom (209): t / c / n / BARE | 72 / 29 / 108 / 0 | 79 / 29 / 101 / 0 | 109 / 29 / 71 / 0 | 49 / 30 / 130 / 0 | 16 / 30 / 163 / 0 | 111 / 30 / 68 / 0 |
+| bar pop. 178: triage / caveat / nothing / **BARE** | 70 / 26 / 82 / **0** | 101 / 26 / 51 / **0** | 108 / 26 / 44 / **0** | 49 / 27 / 102 / **0** | 88 / 27 / 63 / **0** | 110 / 27 / 41 / **0** |
+| nothing share (bar: at most 1 in 4, 44) | 46.1% | 28.7% | **24.7%** | 57.3% | 35.4% | **23.0%** |
+| nothing: no entry / no to triage / no to caveat | 22 / 49 / 11 | 22 / 18 / 11 | 22 / 11 / 11 | 22 / 70 / 10 | 22 / 31 / 10 | 22 / 9 / 10 |
+| all labelled symptom (209): t / c / n / BARE | 72 / 29 / 108 / 0 | 103 / 29 / 77 / 0 | 109 / 29 / 71 / 0 | 49 / 30 / 130 / 0 | 90 / 30 / 89 / 0 | 111 / 30 / 68 / 0 |
 | right-first shown / lost by the check | 683 / 45 | 683 / 45 | 683 / 45 | 708 / 20 | 708 / 20 | 708 / 20 |
-| technique questions shown the triage card | 6 | 8 | 5 | 6 | 3 | 5 |
+| technique questions shown the triage card | 6 | 8 | 5 | 6 | 5 | 5 |
 | technique cards under the caveat | 139 of 723 (19.2%) | same | same | 150 of 751 (20.0%) | same | same |
 | out of scope with a card (of them bare) | 4 (3) | 4 (3) | 4 (3) | 6 (5) | 6 (5) | 6 (5) |
+| + never-topic by word shown the triage card (review finding 4) | 2 | 2 | 1 | 0 | 1 | 0 |
+
+The (i) column was first scored while its run was still writing (55 and 132 of 164 answers in); review finding 1
+re-scored it from the finished run and the numbers above are those. The last row counts the tuning or
+electronics questions (by word, not by label) that the route sends to the triage entry and that are shown it, after
+removing the word filter's false hits ("fret sprout? edge of neck feels sharp and notes buzz", "buzz that comes from
+the pickups when i hit the strings hard", "playing acoustic chords with flat fingers and the g string goes mute").
+4B today: "open chords sound fine but barre chords at the 7th fret sound sour" (en-6) and "I squeeze so hard the
+note goes sharp and sounds pinched" (en-14); 4B (ii): the "sour" one only (today's main prefix already showed it on
+4B); 4B (i): "sour" and "neck pickup sounds muddy and dull next to the bridge"; 8B (i): "hum and buzz only on the
+bass strings when i touch the bridge"; 8B today and (ii): none.
 
 (i) = the triage heading reworded "Why a note buzzes, rattles or sounds dead" under the main prefix. (iii), the
 fallback (a no to a caveated entry asks the triage entry once more), measured but not built: (ii) meets the bar
@@ -90,8 +101,11 @@ for ("loose tuner makes a buzzing sound when i hit the d string", "put new strin
 buzzes", "fret sprout? edge of neck feels sharp and notes buzz"). What the app would really show: of the routed
 ones, "fret sprout? ... notes buzz" (both models; a buzz, the right card) and, **on 4B only, "open chords sound fine
 but barre chords at the 7th fret sound sour"** (en-6; an intonation complaint: a tuning question shown the triage
-card, counted as an out-of-scope card). Today's main prefix said yes to that same question on 8B and no on 4B, so
-per model the count of tuning questions shown the triage card is 4B 0 -> 1, 8B 1 -> 0. Forced through, the real
+card, counted as an out-of-scope card). Today's main prefix says yes to that same question on 4B too (an earlier
+line here had the two models swapped), so per model nothing moves: 4B 1 -> 1, 8B 0 -> 0. The forced set holds six
+of the prefix's own "no" examples word for word (amp buzz, go flat, snapped string, 12th fret harmonic, output
+jack, tomatoes; all a no on both models): its n counts them, its yeses do not depend on them (review finding 5).
+Forced through, the real
 never-topic yeses are few and named: "bass sounds flat on the 12th fret but fine open" (both), "chords sound sour
 up the neck but fine in first position" and "my notes go sharp the harder i fret up the neck ..." (4B), "my open
 chords sound off even though every string is in pitch" (8B), and the truss-rod / action / bowed-neck repair
@@ -99,11 +113,29 @@ questions ("neck feels bowed, should i adjust the truss rod", both). Everyday qu
 
 The questions TEST-TOMORROW names: "how do i memorise a speech", "my strat crackles when i turn the volume knob":
 nothing under every candidate and both models. "bass e string rattles at the 5th fret even when i barely pluck it":
-nothing today, the triage card under (ii) on both models. No tuning, electronics or repair-only question is shown
-the triage card under (ii) (the one hit of the word filter, "playing acoustic chords with flat fingers and the g
-string goes mute", is a hands question).
+nothing today, the triage card under (ii) on both models. Of the labelled en-11..14 questions, no tuning,
+electronics or repair-only one is shown the triage card under (ii); the older sets' one is the "sour" question
+above (4B, as today).
 
-**Chosen: (ii).** The simplest candidate that meets the bar on both models: (i) fails it (8B gets worse, 76%).
+**Chosen: (ii).** The simplest candidate that meets the bar on both models: (i) helps but misses it on both
+(28.7% and 35.4% nothing, against at most 25%).
+
+## The one wording trial (review finding 9, run `coach-adv15a-trial1`), not kept
+
+"sounds like a sitar" added to the yes side, "sour" to the tuning line ("notes out of tune or sour"), both models,
+the same 164 triage requests and the 485 forced ones:
+
+| | 4B approved | 4B trial | 8B approved | 8B trial |
+|---|---|---|---|---|
+| bar pop. 178: triage / nothing | 108 / 44 | 110 / 42 | 110 / 41 | 113 / 38 |
+| technique questions shown the triage card | 5 | 5 | 5 | **6** |
+| older sets' classifier symptoms: nothing | 24 | 25 | 23 | 24 |
+| never-topic questions routed to triage and shown it | 1 ("sour") | 0 | 0 | 0 |
+
+Studio shows the triage card on one more technique question ("the skipped string rings when i jump across, how do i
+keep it quiet"), and the older sets lose one each: not kept, by the rule set for the trial. **The approved text is
+final**: `RELEVANCE_TRIAGE_PREFIX`, 2,744 characters, sha256 `3ca6b9c9...446627e1`, pinned in
+`relevanceTriage.test.ts`.
 
 ## Latency
 
@@ -120,5 +152,11 @@ string goes mute", is a hands question).
 ## Open points
 
 - The 22 "no entry" questions are refused or dropped by the lookup (lookup.ts, adv15b's): a floor no check can lift.
-- `scripts/check-dist-advice.mjs` checks the build without the switch for `RELEVANCE_PREFIX`'s task line, not for
-  the triage prefix's; with `ADVICE_OFFERED` true (as shipped) it checks nothing. Not this leg's file.
+- `scripts/check-dist-advice.mjs` now also looks for the triage prefix's task line (review finding 3, the one-line
+  exception the orchestrator granted).
+- **The languages (owed, review finding 7)**: the check is English only (`relevanceMay`). A language that gets it
+  needs its own triage prefix (its examples carry the English heading) or `relevancePrefixFor` returning the main
+  path for it, before its triage entry is checked. Comment at `relevancePrefixFor`.
+- `reuse.mjs` compares question, context, prefix, grammar and mode (finding 5); the gguf files are the same paths
+  adv14 used (`~/scratch/yames-c3b-models/`), not compared byte for byte.
+- `run.json` now lists every prefix a run sent (`prefixes`, finding 10).
