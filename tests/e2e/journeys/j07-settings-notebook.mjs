@@ -74,8 +74,8 @@ export default {
       await openAsk(d);
       await d.clickText(/^Notebook$/, { selector: '[data-testid="ask-tabs"] button, [role=tab]' });
       const t = await w.settle();
-      s.check("What I've noticed", /What I've noticed/.test(t));
-      s.check("What you're working toward", /What you're working toward/.test(t));
+      s.check("What I've noticed", /What I've noticed/i.test(t));
+      s.check("What you're working toward", /What you're working toward/i.test(t));
       s.check("under five Takes it says so", /I need five Takes before I say anything here/.test(t), linesFrom(t, /five Takes/, 1));
     });
 
@@ -85,7 +85,7 @@ export default {
     }, async (s) => {
       await d.clickText(/^Add a goal$/);
       const t = await w.settle();
-      s.check("the goal question", /What are you working toward\?/.test(t));
+      s.check("the goal question", /What are you working toward\?/i.test(t));
       s.keep("choices", linesFrom(t, /What are you working toward\?/, 8));
       await d.clickText(/^Just playing$/, { timeoutMs: 4000 }).catch(() => {});
       await d.clickText(/^Save$/, { timeoutMs: 4000 }).catch(() => {});
@@ -135,12 +135,12 @@ export default {
     }, async (s) => {
       await closeAsk(d);
       const t = await w.settle();
-      s.check("My exercises on Paths", /My exercises/.test(t), linesFrom(t, /My exercises/, 4));
+      s.check("My exercises on Paths", /My exercises/i.test(t), linesFrom(t, /My exercises/i, 4));
       s.check("Hear it and Add to today there", (await d.buttons()).some((b) => /Hear it/.test(b)) && (await d.buttons()).some((b) => /Add to today/.test(b)));
     });
 
     await J.step("my-exercises-hear-it", { press: "Hear it (on Paths)", expect: "It plays; Stop stops it" }, async (s) => {
-      await d.clickIn(/My exercises/, /^Hear it$/);
+      await d.clickIn(/My exercises/i, /^Hear it$/);
       const on = await w.env.waitFor(() => playing(d), "Hear it", 8000).then(() => true, () => false);
       s.check("it plays", on);
       await s.shot("playing");

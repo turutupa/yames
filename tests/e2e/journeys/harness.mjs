@@ -9,7 +9,7 @@
 // never on a fixed time, so a loaded machine slows a journey down rather than
 // failing it.
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync, symlinkSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync, readdirSync, symlinkSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { Env, appDataDir, seedSettings } from "../lib/env.mjs";
@@ -324,6 +324,8 @@ export class Journey {
     this.title = title;
     this.covers = covers;
     this.dir = join(out, name);
+    // A fresh folder per run: a picture left from an earlier run would be read as this one's.
+    rmSync(this.dir, { recursive: true, force: true });
     mkdirSync(this.dir, { recursive: true });
     this.world = world;
     this.steps = [];

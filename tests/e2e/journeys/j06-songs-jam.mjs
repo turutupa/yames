@@ -107,7 +107,7 @@ export default {
       await d.clickText(/^10$/);
       const t = await w.settle();
       s.check("the line says the finisher comes at 20", /today's finisher, comes at 20 minutes/.test(t), linesFrom(t, /comes at/, 1));
-      s.check("Remove from today beside it", (await d.buttons()).some((b) => /Remove from today/.test(b)));
+      s.check("Remove from today beside it", (await d.buttons()).some((b) => /Remove from today/i.test(b) || /^Remove .* from today's Session/.test(b)));
     });
 
     await J.step("today-remove", {
@@ -116,7 +116,8 @@ export default {
     }, async (s) => {
       await d.clickText(/^20$/);
       await w.settle();
-      await d.clickText(/^Remove from today$/);
+      // Its words are upper-cased by CSS at 20 minutes; its accessible name says which jam.
+      await d.clickText(/^Remove from today$|^Remove .* from today's Session/i);
       const ok = await d.waitFor(`return !!document.querySelector('[data-testid="today-finisher-removed"]')`, 8000);
       const t = await w.settle(3000);
       s.check("the receipt", ok && /The jam itself is kept\./.test(t), linesFrom(t, /Removed/, 1));
