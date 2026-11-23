@@ -1127,6 +1127,97 @@ pub fn recompute_matches(
     results
 }
 
+/// g30 — finding (30). The expected beats a session's end counts: every
+/// beat up to the close of the session's last practice segment.
+///
+/// The run's note is read from the live window just after
+/// `close_open_segment` closed the segment, so it counts the beats up to
+/// that close. The input does not stop there: on Listen off the segment
+/// closes, the note is read, and `stop_evaluation` runs some hundreds of
+/// milliseconds later with the click still going, so the telemetry holds
+/// the beats expected in between too. With nothing played in them they
+/// are all misses. In the tr30 run the note read 28 hits of 125 and the
+/// end 28 of 135: 0.224 against 0.207, either side of the reportable
+/// floor of 0.2, so the note showed a score and the session was neither
+/// summarised nor saved.
+///
+/// The end counts what the note counted:
+///
+/// * beats after the last segment's close are left out (`end_ms`, which
+///   is where the segment stopped scoring: its last scored beat or the
+///   moment it was closed). A session with no closed segment is counted
+///   whole, as before; the analyzer's own stop closes an open segment at
+///   the stop, so this only bites on beats after a close nothing
+///   reopened;
+/// * beats the live loop skipped (the warm-up grace beats and beats
+///   while the player was idle, `Classification::Skipped`) are left out
+///   too: the note's report does not count a skipped beat as a hit or a
+///   miss, and the recompute, which has no notion of either, would score
+///   them (review M1: a silent count-in, 25 of 122 in the note, 25 of 126
+///   at the end). `live_matches` is the telemetry's match list, one per
+///   expected beat in the same order (every path of the live loop pushes
+///   one, the density cap's too since g30, and both buffers stop at the
+///   same cap); should the two lengths ever differ, nothing is left out
+///   on that account.
+pub fn beats_counted_at_end(
+    expected_beats: &[ExpectedBeat],
+    live_matches: &[MatchDecision],
+    segments: &[PracticeSegment],
+) -> Vec<ExpectedBeat> {
+    let close_ms = segments.iter().map(|s| s.end_ms).max().unwrap_or(u64::MAX);
+    let aligned = live_matches.len() == expected_beats.len();
+    expected_beats
+        .iter()
+        .enumerate()
+        .filter(|(i, b)| {
+            b.timestamp_ms <= close_ms
+                && !(aligned && live_matches[*i].classification == Classification::Skipped)
+        })
+        .map(|(_, b)| b.clone())
+        .collect()
+}
+
+/// What POSTMATCH_1 hands the session's end: the recomputed feedbacks and
+/// the accent counts, over `beats_counted_at_end`.
+pub struct EndOfSessionMatch {
+    pub feedbacks: Vec<BeatFeedback>,
+    pub accent_hits: u32,
+    pub accent_beats: u32,
+}
+
+/// POSTMATCH_1 at the session's end (`stop_evaluation`), over the beats
+/// `beats_counted_at_end` keeps. `None` when there is nothing to match.
+pub fn match_at_session_end(
+    onsets: &[DetectedOnset],
+    expected_beats: &[ExpectedBeat],
+    live_matches: &[MatchDecision],
+    segments: &[PracticeSegment],
+) -> Option<EndOfSessionMatch> {
+    let counted = beats_counted_at_end(expected_beats, live_matches, segments);
+    if onsets.is_empty() || counted.is_empty() {
+        return None;
+    }
+    let matches = recompute_matches(onsets, &counted);
+    let feedbacks = matches_to_feedbacks(&matches, onsets);
+
+    // Accent (downbeat) hit counts for Default-mode accuracy display:
+    // the matched accent beats against every non-idle accent beat.
+    // NoActivity reason is excluded (player was in warmup/idle for that beat).
+    let accent_beat_indices: std::collections::HashSet<u32> =
+        counted.iter().filter(|b| b.is_accent).map(|b| b.index).collect();
+    let mut accent_hits = 0u32;
+    let mut accent_beats = 0u32;
+    for m in &matches {
+        if accent_beat_indices.contains(&m.beat_index) && m.reason != MatchReason::NoActivity {
+            accent_beats += 1;
+            if m.classification != Classification::Miss {
+                accent_hits += 1;
+            }
+        }
+    }
+    Some(EndOfSessionMatch { feedbacks, accent_hits, accent_beats })
+}
+
 /// Convert `Vec<MatchDecision>` → `Vec<BeatFeedback>` for use with
 /// `score_feedbacks` / `SessionAccumulator::report()`.
 ///
@@ -1400,6 +1491,100 @@ fn days_in_month(year: u32) -> [u32; 12] {
 mod tests {
     use super::*;
     use std::time::{SystemTime, UNIX_EPOCH};
+
+    /// g30 — a D1 log of the tr30 runs (`tests/highbpm_fixtures/d1_one_note_a_beat/`).
+    fn tr30_log(name: &str) -> SessionLog {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/highbpm_fixtures/d1_one_note_a_beat")
+            .join(name);
+        let raw = fs::read_to_string(&path).unwrap_or_else(|e| panic!("read {}: {e}", path.display()));
+        serde_json::from_str(&raw).unwrap_or_else(|e| panic!("parse {}: {e}", path.display()))
+    }
+
+    /// The session's end, as `stop_evaluation` and then
+    /// `get_final_session_report` compute it: (hits, hits + misses).
+    fn end_report_counts(log: &SessionLog) -> (u32, u32) {
+        let mut acc = crate::session::SessionAccumulator::new();
+        for seg in &log.segments {
+            acc.push_segment(seg.clone());
+        }
+        let end = match_at_session_end(
+            &log.detected_onsets,
+            &log.expected_beats,
+            &log.matches,
+            &log.segments,
+        )
+        .expect("the log has onsets and beats");
+        acc.set_recomputed_feedbacks(end.feedbacks);
+        acc.set_accent_counts(end.accent_hits, end.accent_beats);
+        let r = acc.report_final();
+        (r.hits_count, r.hits_count + r.miss_count)
+    }
+
+    /// g30 — finding (30). Run 3 of tr30 (the false sextuplet lock, kept
+    /// as it was recorded): the run's note counted the beats up to the
+    /// segment's close; the end also counted the 10 beats expected in
+    /// the 800 ms after it, all misses (28 of 135 over every beat, 28 of
+    /// 125 up to the close, before the grace beats are taken out). The
+    /// end now stops at the close.
+    #[test]
+    fn the_session_end_counts_the_beats_the_run_note_counted() {
+        let log = tr30_log("run3_T24WoF.session.json");
+        // What the end counted before g30: every beat in the telemetry.
+        let all = recompute_matches(&log.detected_onsets, &log.expected_beats);
+        let all_hits = all.iter().filter(|m| m.classification != Classification::Miss).count();
+        assert_eq!((all_hits, all.len()), (28, 135), "the recorded run is not the tr30 run");
+        // The log's `matches` is the recompute's list, not the live one
+        // (`build_log_from_session`), so it carries no Skipped beats: this
+        // test is the cut at the close alone. The live run also skipped
+        // its four grace quarters (3 of them hits in the recompute), so in
+        // the app this run ends at 25 of 121 (0.207): the next test.
+        assert_eq!(log.matches.len(), 135);
+        assert_eq!(beats_counted_at_end(&log.expected_beats, &log.matches, &log.segments).len(), 125);
+        let (hits, scored) = end_report_counts(&log);
+        assert_eq!((hits, scored), (28, 125), "the session's end must stop at the close");
+        // The reportable floor (`MIN_SEGMENT_HIT_RATE_FOR_REPORT`, 0.2, in
+        // src/coach/miniReport.ts).
+        assert!(hits as f64 / scored as f64 >= 0.2);
+    }
+
+    /// g30 — runs 1 and 2 of tr30 (no lock): the one beat after the close
+    /// leaves the end's count; nothing else moves.
+    #[test]
+    fn the_session_end_leaves_out_only_the_beats_after_the_close() {
+        for name in ["run1_cXCp7G.session.json", "run2_Ewrw06.session.json"] {
+            let log = tr30_log(name);
+            assert_eq!(log.expected_beats.len(), 30, "{name}");
+            assert_eq!(end_report_counts(&log), (27, 29), "{name}");
+        }
+        // No closed segment: every beat counts, as before g30.
+        let log = tr30_log("run1_cXCp7G.session.json");
+        assert_eq!(beats_counted_at_end(&log.expected_beats, &log.matches, &[]).len(), 30);
+    }
+
+    /// g30 (review M1) — a beat the live loop skipped (warm-up grace, or
+    /// the player idle) is not a hit or a miss in the run's note, so the
+    /// end does not count it either. Run 3 with its first four beats made
+    /// grace beats, as the live loop's match list has them (the log's
+    /// list is the recompute's): the end counts 25 hits of 121 (0.207,
+    /// over the 0.2 floor), not 28 of 125. A match list that does not
+    /// line up with the beats leaves nothing out on that account.
+    #[test]
+    fn the_session_end_leaves_out_the_beats_the_live_loop_skipped() {
+        let mut log = tr30_log("run3_T24WoF.session.json");
+        for m in log.matches.iter_mut().take(4) {
+            m.classification = Classification::Skipped;
+            m.reason = MatchReason::NoActivity;
+        }
+        let counted = beats_counted_at_end(&log.expected_beats, &log.matches, &log.segments);
+        assert_eq!(counted.len(), 121);
+        assert_eq!(counted[0].timestamp_ms, log.expected_beats[4].timestamp_ms);
+        let (hits, scored) = end_report_counts(&log);
+        assert_eq!((hits, scored), (25, 121));
+        assert!(hits as f64 / scored as f64 >= 0.2);
+        let short = &log.matches[..100];
+        assert_eq!(beats_counted_at_end(&log.expected_beats, short, &log.segments).len(), 125);
+    }
 
     fn tmp_dir(name: &str) -> PathBuf {
         let base = std::env::temp_dir().join(format!(
