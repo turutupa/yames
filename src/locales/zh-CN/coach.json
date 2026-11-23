@@ -63,6 +63,7 @@
     "label": "教练模型",
     "button": "教练模型：{{choice}}，{{state}}",
     "entry": "{{tier}} · {{model}} · {{size}}",
+    "name": "{{tier}} · {{model}}",
     "offHint": "未加载语言模型。教练仍按自己的规则工作。",
     "memory": "至少占用这台电脑 {{total}} 内存中的 {{used}}",
     "memoryUnknown": "至少占用 {{used}} 内存",

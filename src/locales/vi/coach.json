@@ -63,6 +63,7 @@
     "label": "Mô hình huấn luyện viên",
     "button": "Mô hình huấn luyện viên: {{choice}}, {{state}}",
     "entry": "{{tier}} · {{model}} · {{size}}",
+    "name": "{{tier}} · {{model}}",
     "offHint": "Chưa tải mô hình ngôn ngữ nào. Huấn luyện viên vẫn hoạt động theo quy tắc riêng.",
     "memory": "Chiếm ít nhất {{used}} trong {{total}} bộ nhớ của máy tính này",
     "memoryUnknown": "Chiếm ít nhất {{used}} bộ nhớ",

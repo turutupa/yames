@@ -63,6 +63,7 @@
     "label": "Coach-Modell",
     "button": "Coach-Modell: {{choice}}, {{state}}",
     "entry": "{{tier}} · {{model}} · {{size}}",
+    "name": "{{tier}} · {{model}}",
     "offHint": "Kein Sprachmodell geladen. Der Coach arbeitet weiter mit seinen eigenen Regeln.",
     "memory": "Belegt mindestens {{used}} von {{total}} Arbeitsspeicher dieses Computers",
     "memoryUnknown": "Belegt mindestens {{used}} Arbeitsspeicher",

@@ -63,6 +63,7 @@
     "label": "教練模型",
     "button": "教練模型：{{choice}}，{{state}}",
     "entry": "{{tier}} · {{model}} · {{size}}",
+    "name": "{{tier}} · {{model}}",
     "offHint": "未載入語言模型。教練仍依自己的規則運作。",
     "memory": "至少佔用這台電腦 {{total}} 記憶體中的 {{used}}",
     "memoryUnknown": "至少佔用 {{used}} 記憶體",
