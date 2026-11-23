@@ -121,6 +121,7 @@ function SessionBar({
   previousKey,
   listening,
   hasSignal,
+  inputDevice = null,
   onTestInput,
   onAsk,
   askLater = false,
@@ -133,6 +134,8 @@ function SessionBar({
   previousKey?: string;
   listening: boolean;
   hasSignal: boolean;
+  /** The device the input is open on, when known (the input chip's "heard" starts over on a change). */
+  inputDevice?: string | null;
   onTestInput: () => void;
   /** Ask's pill (leg c2a1). Absent while a Take runs: nothing of Ask then. */
   onAsk?: () => void;
@@ -191,7 +194,13 @@ function SessionBar({
             );
           })}
       </div>
-      <InputChip session={session} listening={listening} hasSignal={hasSignal} onTestInput={onTestInput} />
+      <InputChip
+        session={session}
+        listening={listening}
+        hasSignal={hasSignal}
+        inputDevice={inputDevice}
+        onTestInput={onTestInput}
+      />
       {/* Started from a Step: no countdown, only a quiet clock of the time
           spent so far (UX audit SES-11). */}
       <span className="session-quiet session-bar-left" data-untimed={run.untimed ? "" : undefined}>
@@ -263,19 +272,24 @@ function InputChip({
   session,
   listening,
   hasSignal,
+  inputDevice,
   onTestInput,
 }: {
   session: SessionRun;
   listening: boolean;
   hasSignal: boolean;
+  /** The device the input is open on, when known: a change starts "heard" over. */
+  inputDevice: string | null;
   onTestInput: () => void;
 }) {
   const { t } = useTranslation();
   const { run, inputStart, actions } = session;
-  // "No signal" only once the input has been quiet for its own window since
-  // it last heard anything, a heard Take included (finding 18): display only.
+  // "No signal" only while the input has heard nothing since it was turned on
+  // (or reopened on another device) in this Session; once it has heard the
+  // player, a level or a heard Take, silence is "Listening" (finding 18, the
+  // owner's rule): display only.
   const heardTakes = run.outcomes.filter((o) => !o.ungraded && o.measures.heard > 0).length;
-  const quiet = useInputQuiet(hasSignal, heardTakes, run.phase === "playing" || run.phase === "listening" || run.phase === "looping");
+  const quiet = useInputQuiet(hasSignal, heardTakes, `${listening ? "on" : "off"}|${inputDevice ?? ""}`);
   // The tour's look (card #50) asked for no input: no chip saying one is off.
   if (session.preview) return null;
   // Not graded by choice: a quiet "Not graded · Grade me", nothing about the
@@ -2114,7 +2128,7 @@ export function SessionView({
   onCheckSound,
   onTestInput,
   onChooseInput,
-  inputDevice: _inputDevice = null,
+  inputDevice = null,
   onAsk,
   askLater = false,
 }: {
@@ -2144,7 +2158,7 @@ export function SessionView({
   onTestInput?: () => void;
   /** "Choose input": Settings, at the input devices. Defaults to `onCheckSound`. */
   onChooseInput?: () => void;
-  /** The device the input is on, when known. Kept for the caller; the Session reads its own. */
+  /** The device the input is on, when known: the bar's input chip starts "heard" over when it changes. */
   inputDevice?: string | null;
   /** Open Ask (leg c2a1): the bar's pill on ready, result, a timed step and the recap. */
   onAsk?: () => void;
@@ -2202,6 +2216,7 @@ export function SessionView({
           previousKey={previousKey}
           listening={listening}
           hasSignal={hasSignal}
+          inputDevice={inputDevice}
           onTestInput={testInput}
           // Nothing of Ask while a Take runs (or its result is worked out).
           onAsk={run.phase === "playing" || run.phase === "listening" ? undefined : onAsk}
