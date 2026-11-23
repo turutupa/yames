@@ -28,6 +28,47 @@ decision) and 20:25 (M2 is a PASS).
 | askrest | `~/yames-coach-askrest` / `coach-askrest` | findings 10, 11, 12 |
 | edges | `~/yames-coach-edges` / `coach-edges` | findings 17, 18: the plain rough edges, the checklist |
 
+## NEWER THAN THE SECTION BELOW (23:45): two OWNER entries, and what session 14 will not reach
+
+**OWNER-UPDATES.md has two entries headed OWNER after the 23:05 one. Read both whole.**
+- **23:25 OWNER: finding 30's fix (`coach-g30`) may merge and be delivered, ON CONDITIONS.** It
+  lifts the 19:45 line "nothing touches detection, grading thresholds…" for these two commits
+  ONLY. Session 14's own brief also forbade legs that change detection or grading, so this merge
+  rests on that entry and on nothing else: a relay message is not enough, and neither is this
+  file. **Do not merge unless ALL of these are shown, each by its own evidence**: (1) each commit
+  ((a) the grid inference, (b) the note and the end counting the same beats) has an independent
+  read ending MERGE-READY (`/tmp/coach-orch/s14/g30a-review.md`, `g30b-review.md`); (2)
+  `test:rust`, `test:dsp` and the tools' suites green; (3) `test:detect` and `detect:parity`
+  re-run with the baselines UNMOVED (if a row moves: no merge, the rows go to the relay); (4)
+  every existing subdivision test locks as before (the leg lists each, before and after); (5) the
+  relay's tools journey three times in a row with no "Tracking sextuplets" for the one-note-a-beat
+  player (the relay runs it: send it the branch). Then two revertable `--no-ff` merges, one per
+  commit, each named in STATUS with its `git revert -m 1` line and "merged on the OWNER entry of
+  2026-11-22 23:25"; `gates-rust.sh` on the main checkout; RTX `gates-rtx.sh coach --rust`. The
+  0.2 report floor, the detection folders, the baselines, the switches, the planner stay untouched.
+  It goes into the second build only if all of that is met before that installer is cut and
+  without holding 28, 29, 18, 26, 27 for more than about an hour; otherwise the build after.
+- **23:35 OWNER: English first; tonight closes the wave.** (1) The model-backed coach is English
+  only; the router, when uploaded, is offered for `en` only; the fourteen languages' share of the
+  advice set is off the list. (2) The fifteen locales stay, but **no read-back legs any more**: a
+  new sentence gets careful English and an English read, a plain translation in the same commit
+  so parity holds, and its keys are listed in `plans/coach/LOCALES-UNREAD.md` (key, commit: the
+  file does not exist yet); a defect that exists only in another language goes into that file,
+  not into a leg. (3) The starting look stays Mono. (4) The night's list, in order: a. the second
+  build; b. readings 25 (Progress says in the line itself what a clean tempo needs and how far
+  the player is) and 24 (the bar strip marks the measured stretch; no "Passed with room to spare"
+  when bars outside it slipped; the scorer's rule unchanged); c. no advice check on a CPU
+  fallback; d. `smooth.spec.ts:405` on the PC; e. the flaky Rust timing test (50 runs) and
+  `probe.sh`'s sudo leg; f. the advice round 4 only on a pass. The wave's last delivery when a to
+  c are in.
+- **Session 14 reaches (a) at most.** b to f are NOT started: no leg, no brief. (b) changes the
+  result screen again; that screen took four independent reads tonight and each found something,
+  so brief it with the walk of Takes in `e2fd-review2.md` and do not skip the re-read.
+- Gates on `coach` with 28 and 29 merged (before e2fg): tsc, vitest 54,593 / 0, build
+  (`coach-s14-g4-node`), the full layout suite exit 0 (`coach-s14-g4-layout`).
+- e2fg's fix agent (started 23:35 from 6596f21e, jobs `coach-e2fg3-*`) was briefed before the
+  23:35 entry and runs one read-back for the recap line's fourteen translations: left to finish.
+
 ## FOR SESSION 15: read this first (written 23:40 on 2026-11-22; session 14 is past 300k tokens)
 
 **Where things stand.** Delivery 6 is out and closed on the relay's side (installer of 5cdfc246,
