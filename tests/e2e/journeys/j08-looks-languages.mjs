@@ -14,6 +14,9 @@ const COMBOS = [
   { theme: "ember", language: "ja" },
   // The Italian strings were reworked on 2026-11-22: one look at a result in Italian.
   { theme: "ember", language: "it" },
+  // Finding 28 in English: the guitarist plays the first Path's first Exercise whatever is on
+  // screen (as happens in the other languages), so the Take has extra notes and the big number is them.
+  { theme: "ivory", language: "en", wrong: true },
 ];
 
 export default {
@@ -26,7 +29,7 @@ export default {
     w.seedReturning();
     w.size = [1280, 960];
     J.note("Exercise titles are translated, so the guitarist cannot always tell which Exercise is on screen; it then plays the first Path's first Exercise. A result here can be a miss for that reason: this journey is for the look of the screens, not their verdicts.");
-    for (const { theme, language } of COMBOS) {
+    for (const { theme, language, wrong } of COMBOS) {
       w.patchSettings({ theme, language });
       let d;
       const tag = `${theme}-${language}`;
@@ -58,7 +61,7 @@ export default {
           await d.waitFor(`return document.querySelector('[data-testid="session-timed"]')?.dataset.kind !== ${JSON.stringify(kind)}`, 5000);
         }
         // Exercise titles are translated: the placement block is the first Path's first Exercise.
-        const here = (await w.exerciseHere()) ?? (await import("../lib/exercises.mjs")).placementExercise((await import("../lib/exercises.mjs")).loadPath("rhythm-foundations"));
+        const here = (wrong ? null : await w.exerciseHere()) ?? (await import("../lib/exercises.mjs")).placementExercise((await import("../lib/exercises.mjs")).loadPath("rhythm-foundations"));
         // The big button by its test id: its words are the language's.
         const t0 = Date.now() - 1000;
         const r = await w.playTake(here.exercise, "good", { startTestId: "session-big", bpmRe: /(\d+) ?BPM/ });

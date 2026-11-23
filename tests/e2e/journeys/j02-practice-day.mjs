@@ -18,6 +18,28 @@ async function checkNeck(s, d, w, where) {
   return n;
 }
 
+/** The Session bar's input chip now: its state, its word, its box. */
+const chipNow = (d) => d.exec(`const c = document.querySelector('[data-testid="session-input-chip"]'); if (!c) return null; const r = c.getBoundingClientRect(); return { state: c.dataset.state ?? null, word: c.querySelector('.session-input-chip-word')?.innerText?.trim() ?? c.innerText.trim(), w: Math.round(r.width * 10) / 10, h: Math.round(r.height * 10) / 10, t: Date.now() };`).catch(() => null);
+
+/**
+ * Finding 18's chip over time: `n` reads `everyMs` apart from now, pictures
+ * at the reads named in `shotsAt` (indexes). Returns { samples, words, minW, maxW, noSignalAt }.
+ */
+async function chipOverTime(s, d, n, everyMs, { shotsAt = [], tag = "chip" } = {}) {
+  const t0 = Date.now();
+  const samples = [];
+  for (let i = 0; i < n; i++) {
+    const c = await chipNow(d);
+    if (c) samples.push({ ...c, ms: c.t - t0 });
+    if (shotsAt.includes(i)) await s.shot(`${tag}-${i}`).catch(() => {});
+    await new Promise((r) => setTimeout(r, everyMs));
+  }
+  const widths = samples.map((c) => c.w);
+  const words = [...new Set(samples.map((c) => c.word))];
+  const noSignal = samples.filter((c) => c.state === "quiet" || /No signal/i.test(c.word));
+  return { samples: samples.map((c) => `${c.ms}ms ${c.state}/${c.word} ${c.w}x${c.h}`), words, minW: widths.length ? Math.min(...widths) : null, maxW: widths.length ? Math.max(...widths) : null, noSignalAt: noSignal.map((c) => c.ms) };
+}
+
 /** Findings 2 and 3 on a result screen: the extra-notes count and the held stretch agree with the store and each other. */
 async function checkNumbers(s, d, row, { held = true } = {}) {
   const nums = await resultNumbers(d).catch(() => null);
@@ -51,11 +73,23 @@ export default {
       await d.clickText(/^Got it$/, { timeoutMs: 3000 }).catch(() => {});
       await d.clickText(/^5$/);
       await d.clickText(/^Start(\n|$)/);
+      // Finding 18 (a): the chip in the first two seconds of placement's first screen.
+      await inSession(d);
+      const first = await chipOverTime(s, d, 20, 100, { shotsAt: [0, 10, 19], tag: "pill-start" });
+      s.keep("pillStart", first);
+      s.check("finding 18 (a): placement's first screen never says No signal in its first two seconds (the guitarist has not played yet)", first.noSignalAt.length === 0, `words ${first.words.join(", ")}; No signal at ${first.noSignalAt.join(", ") || "never"} ms`);
       await d.waitText(/Start take, \d+ BPM/, 30000);
       const here = await w.exerciseHere();
       if (!here) throw new Error("no shipped Exercise on the first Take screen");
       const t0 = Date.now() - 1000;
-      const r = await w.playGood(here.exercise, { journey: J });
+      // (a) after the count-in and (b) its width while the guitarist plays: 40 reads 150 ms apart from Start take.
+      let during = null;
+      const r = await w.playGood(here.exercise, { journey: J, during: async () => { during = await chipOverTime(s, d, 40, 150, { shotsAt: [2, 30], tag: "pill-take" }); } });
+      s.keep("pillTake", during);
+      if (during?.samples.length) s.check("finding 18 (b): the chip keeps its width while the level moves", during.maxW - during.minW <= 1, `min ${during.minW} px, max ${during.maxW} px; words ${during.words.join(", ")}`);
+      const after = await chipNow(d);
+      s.keep("pillResult", after);
+      s.check("finding 18 (c): on the result of a heard Take the chip reads Listening", !!after && after.state !== "quiet", JSON.stringify(after));
       const row = w.takesSince(t0).at(-1);
       s.keep("take", AppWorld.takeSummary(row));
       s.check("placement Take passes and is saved as placement", PASSED.test(r.text) && row?.passed === 1 && row?.facts?.role === "placement",
@@ -108,6 +142,10 @@ export default {
     }, async (s) => {
       await d.clickText(/^Start(\n|$)/);
       await inSession(d);
+      // Finding 18 (a) on today's Session: its first two seconds.
+      const first = await chipOverTime(s, d, 20, 100, { shotsAt: [0, 10, 19], tag: "pill-start" });
+      s.keep("pillStart", first);
+      s.check("finding 18 (a): the Session's first screen never says No signal in its first two seconds", first.noSignalAt.length === 0, `words ${first.words.join(", ")}; No signal at ${first.noSignalAt.join(", ") || "never"} ms`);
       s.keep("block", await w.settle().then((t) => linesFrom(t, /Warm-up|Start take|Start warm-up|Find|Step/i, 6)));
     });
 
@@ -134,7 +172,13 @@ export default {
       press: "Start take; the guitarist plays a good Take (1.5 ms of scatter)",
       expect: "The result: \"Pass mark met\" / \"Passed\", the coach's note (what decided it, the bar strip, one fact line: N of N notes heard, extras), \"Was this grade fair?\", Go again up to the next rung",
     }, async (s) => {
-      good = await w.playGood(take.exercise, { journey: J });
+      let during = null;
+      good = await w.playGood(take.exercise, { journey: J, during: async () => { during = await chipOverTime(s, d, 40, 150, { shotsAt: [2, 30], tag: "pill-take" }); } });
+      s.keep("pillTake", during);
+      if (during?.samples.length) s.check("finding 18 (b): the chip keeps its width while the level moves", during.maxW - during.minW <= 1, `min ${during.minW} px, max ${during.maxW} px; words ${during.words.join(", ")}`);
+      const pill = await chipNow(d);
+      s.keep("pillResult", pill);
+      s.check("finding 18 (c): on the result of a heard Take the chip reads Listening", !!pill && pill.state !== "quiet", JSON.stringify(pill));
       const row = w.takesSince(t0).at(-1);
       s.keep("take", AppWorld.takeSummary(row));
       s.check("the result says it passed", PASSED.test(good.text) && row?.passed === 1, linesFrom(good.text, /PASS|HELD/i));
@@ -210,6 +254,9 @@ export default {
       s.check("the result says what held it back, against the pass mark", /WHAT HELD IT BACK/i.test(r.text) && /NEEDS \d+%|against a pass mark of \d+%/i.test(r.text),
         linesFrom(r.text, /HELD IT BACK/i, 6));
       s.check("saved, caught, not passed", row?.passed === 0 && row?.caught === 1);
+      const pill = await chipNow(d);
+      s.keep("pillResult", pill);
+      s.check("finding 18 (c): on the result of a heard Take the chip reads Listening", !!pill && pill.state !== "quiet", JSON.stringify(pill));
       s.check("the clean tempo did not move", w.cleanTempo(`${take.path.id}/${take.exercise.id}`) === clean);
       await checkNumbers(s, d, row);
       J.lastRow = row;
@@ -235,6 +282,9 @@ export default {
       const hit = await d.clickText(/^(Move on|Next: .*|Finish the Session)$/, { timeoutMs: 10000 });
       s.keep("pressed", hit);
       await w.settle();
+      const pill = await chipNow(d);
+      s.keep("pill", pill);
+      s.check("finding 18 (c): the next screen after heard Takes reads Listening", !pill || pill.state !== "quiet", JSON.stringify(pill));
       if (await d.exec(`return document.querySelector('[data-testid="session-take"]')?.dataset.phase === 'ready'`).catch(() => false)) {
         await checkNeck(s, d, w, "after Move on (1 of 3)");
         J.mainMoveOn = 1;
@@ -331,6 +381,8 @@ export default {
         if (where !== "take") throw new Error(`no Take's ready screen (${where})`);
         J.here = await w.exerciseHere();
         s.keep("exercise", J.here ? J.here.exercise.title : null);
+        // Finding 18 (d): a ready screen the guitarist has not played on yet in this Session (none in a new one).
+        s.keep("pillBeforePlaying", await chipNow(d));
       });
       if (!J.here) {
         J.note(`neck round ${round}: the Exercise on screen is not one the guitarist knows; skipped it.`);
