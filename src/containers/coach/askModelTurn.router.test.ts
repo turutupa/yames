@@ -97,18 +97,19 @@ afterEach(() => {
 });
 
 describe("modelTurnWanted with the router chosen", () => {
-  it("is the router's languages: en, de, fr, zh-CN; not zh-TW, not the rest", () => {
+  it("is the router's languages: English only; de, fr, zh-CN (measured, unoffered), zh-TW and the rest are not", () => {
     snap.routerChosen = true;
-    for (const lang of ["en", "de", "fr", "zh-CN", "en-GB"]) expect(modelTurnWanted(lang), lang).toBe(true);
-    for (const lang of ["zh-TW", "es", "it", "ja", "ko", "nl", "pl", "pt-BR", "ru", "tr", "vi"]) expect(modelTurnWanted(lang), lang).toBe(false);
+    for (const lang of ["en", "en-GB"]) expect(modelTurnWanted(lang), lang).toBe(true);
+    for (const lang of ["de", "fr", "zh-CN", "zh-TW", "es", "it", "ja", "ko", "nl", "pl", "pt-BR", "ru", "tr", "vi"])
+      expect(modelTurnWanted(lang), lang).toBe(false);
   });
 
   it("follows the router's state: a router that will not answer leaves the line to the rules (search, sendAsk)", () => {
     snap.routerChosen = true;
     for (const state of ALL_STATES) {
       snap.routerState = state;
-      for (const lang of ["en", "de", "zh-CN"]) expect(modelTurnWanted(lang), `${state} ${lang}`).toBe(ANSWERS[state] !== "rules");
-      for (const lang of ["es", "zh-TW"]) expect(modelTurnWanted(lang), `${state} ${lang}`).toBe(false);
+      expect(modelTurnWanted("en"), `${state} en`).toBe(ANSWERS[state] !== "rules");
+      for (const lang of ["de", "zh-CN", "es", "zh-TW"]) expect(modelTurnWanted(lang), `${state} ${lang}`).toBe(false);
     }
   });
 
@@ -120,7 +121,9 @@ describe("modelTurnWanted with the router chosen", () => {
 describe("answerWithModel with the router chosen (review c3d3bu H1)", () => {
   for (const state of ALL_STATES) {
     for (const lang of ["en", "de", "zh-CN", "es", "zh-TW"]) {
-      const on = lang !== "es" && lang !== "zh-TW";
+      // English only: in German (in the list until 2026-11-22 23:35) and the
+      // rest, Ask answers exactly as with Off, whatever the router's state.
+      const on = lang === "en";
       const expected = on ? ANSWERS[state] : "rules";
       it(`${state}, ${lang}: ${expected}`, async () => {
         snap.routerChosen = true;

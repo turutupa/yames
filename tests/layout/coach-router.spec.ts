@@ -4,8 +4,9 @@ import { openShot, settleAnimations, notHitTestable, noSidewaysScroll } from "./
 /**
  * The router's row in the model selector (leg c3d3bu), at four window sizes.
  *
- * The router is offered through the shot harness's seam only
- * (`src/shots/routerRow.ts`); Rust's `ROUTER_OFFERED` is false. Each state of
+ * The router is offered through the shot harness's seam
+ * (`src/shots/routerRow.ts`; Rust's `ROUTER_OFFERED` is true, in English
+ * only, but the harness has no Rust: its plain scenes stay unoffered). Each state of
  * the row sits inside the coach panel and the window, under the panel's head,
  * with nothing cut or sticking out; and with the router not offered the
  * selector is today's: Off and the two stock models, no fourth row.
@@ -114,7 +115,7 @@ for (const size of SIZES) {
       await expect(row).toContainText(text);
       await expect(row).toContainText("It writes nothing");
       await expect(row).toContainText("Only helps Ask pick an answer for what you type.");
-      await expect(row).toContainText("Works with requests in English, German, French, and Simplified Chinese.");
+      await expect(row).toContainText("Works with requests in English.");
       await checkMenu(page, `${scene}, ${size.width}`, true);
       if (SHOTS_DIR) await page.screenshot({ path: `${SHOTS_DIR}/router-${scene}-${size.width}.png` });
       // Closed, the button names the choice where the router is it.

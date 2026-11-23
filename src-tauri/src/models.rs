@@ -229,12 +229,14 @@ fn pinned_for_tier(tier: &str) -> Option<&'static BrainArtifact> {
 /// Remove never see it.
 pub const ROUTER_TIER: &str = "router";
 
-/// Whether this build offers the router at all. **`false`**: no trained
-/// file is pinned yet, so nothing lists it, downloads it or loads it from
-/// the models folder. Only a debug build's development override
-/// (`dev_router`) loads one. Turned on only together with a complete
+/// Whether this build offers the router at all. **`true`** since the owner's
+/// word of 2026-11-22 23:45 (the file is published at `ROUTER_URL`; the
+/// frontend offers it in English only, `ROUTER_LANGS`). `false` puts back
+/// the dark build: nothing lists it, downloads it or loads it from the
+/// models folder, and only a debug build's development override
+/// (`dev_router`) loads one. True only together with a complete
 /// `ROUTER_ARTIFACT` (a test holds the two together).
-pub const ROUTER_OFFERED: bool = false;
+pub const ROUTER_OFFERED: bool = true;
 
 /// Whether the router's file has its SHA-256 checked against
 /// `ROUTER_ARTIFACT` before it can be loaded (review L2): through the
@@ -263,6 +265,12 @@ pub const ROUTER_FILE_NAME: &str = "yames-router-1.7b-q8_0.gguf";
 /// (a test, and `router_offered()`).
 pub const ROUTER_URL_PLACEHOLDER: &str = "https://router-url-not-set.invalid/yames-router-1.7b-q8_0.gguf";
 
+/// Where the router's file is published (the owner's word of 2026-11-22
+/// 23:45): the pre-release `router-1.7b-cv1` on the app's repository. GitHub
+/// answers it with a redirect to its download host; the downloader follows it.
+pub const ROUTER_URL: &str =
+    "https://github.com/turutupa/yames/releases/download/router-1.7b-cv1/yames-router-1.7b-q8_0.gguf";
+
 /// The router's download pin, as the stock tiers' (`BRAIN_ARTIFACTS`), plus
 /// the tool catalogue version it learnt. Kept beside that array, not in it:
 /// every iterator over the array classifies stock weights by their size,
@@ -281,11 +289,11 @@ pub struct RouterArtifact {
 /// the snapshot d01b3b8c). Its size and SHA-256 are the file's own; the
 /// version is `routerCatalogueVersion()` of that snapshot, equal to this
 /// branch's (`src/coach/ask/routerPin.test.ts` pins the same value). The URL
-/// is the placeholder until the owner says where the file is published.
+/// is where the owner published the file (`ROUTER_URL`).
 pub const ROUTER_ARTIFACT: RouterArtifact = RouterArtifact {
     artifact: BrainArtifact {
         tier: ROUTER_TIER,
-        url: ROUTER_URL_PLACEHOLDER,
+        url: ROUTER_URL,
         bytes: 1_834_426_208,
         sha256: Some("ae6c7980b0e6ccad083e60e92723a5dab8c87c2717c5f325efa7e131972b703d"),
     },
@@ -296,7 +304,7 @@ pub const ROUTER_ARTIFACT: RouterArtifact = RouterArtifact {
 static ROUTER_DOWNLOAD: BrainArtifact = ROUTER_ARTIFACT.artifact;
 
 /// Whether this build offers the router: the switch, the checksum check
-/// before a load, and a complete pin with a real URL. False in this build.
+/// before a load, and a complete pin with a real URL. True in this build.
 pub fn router_offered() -> bool {
     router_offered_with(ROUTER_OFFERED, &ROUTER_ARTIFACT)
 }
@@ -3305,8 +3313,13 @@ mod router_tests {
     fn the_placeholder_url_is_unusable_and_never_offered() {
         let host = ROUTER_URL_PLACEHOLDER.trim_start_matches("https://").split('/').next().unwrap();
         assert!(host.ends_with(".invalid"), "{host}");
-        assert_eq!(ROUTER_ARTIFACT.artifact.url, ROUTER_URL_PLACEHOLDER);
-        assert!(!router_offered_with(true, &ROUTER_ARTIFACT));
+        let placeholder = RouterArtifact {
+            artifact: BrainArtifact { url: ROUTER_URL_PLACEHOLDER, ..ROUTER_ARTIFACT.artifact },
+            ..ROUTER_ARTIFACT
+        };
+        assert!(!router_offered_with(true, &placeholder));
+        assert!(!router_offered_with(false, &placeholder));
+        // The pin's switch off is the dark build again: not offered.
         assert!(!router_offered_with(false, &ROUTER_ARTIFACT));
         // A real URL with the switch on is offered; off is not.
         let real = RouterArtifact {
@@ -3331,6 +3344,13 @@ mod router_tests {
             Some("ae6c7980b0e6ccad083e60e92723a5dab8c87c2717c5f325efa7e131972b703d")
         );
         assert_eq!(ROUTER_FILE_NAME, "yames-router-1.7b-q8_0.gguf");
+        // Published where the owner put it (2026-11-22 23:45), and offered.
+        assert_eq!(
+            ROUTER_ARTIFACT.artifact.url,
+            "https://github.com/turutupa/yames/releases/download/router-1.7b-cv1/yames-router-1.7b-q8_0.gguf"
+        );
+        assert!(ROUTER_OFFERED);
+        assert!(router_offered());
         // `routerCatalogueVersion()` of the snapshot d01b3b8c and of this
         // branch, equal; `src/coach/ask/routerPin.test.ts` pins the same.
         assert_eq!(ROUTER_ARTIFACT.catalogue_version, "cv1-f62e7d931c557043");
@@ -3357,8 +3377,9 @@ mod router_tests {
                 assert!(pinned_download_when(offered, "router", a.tier, a.url).is_err());
             }
         }
-        // And the command's own answer is the not-offered one.
-        assert!(pinned_download("router", ROUTER_TIER, url).is_err());
+        // And the command's own answer is the offered one (the switch on).
+        assert_eq!(pinned_download("router", ROUTER_TIER, url).unwrap().sha256, ROUTER_ARTIFACT.artifact.sha256);
+        assert!(pinned_download("router", ROUTER_TIER, ROUTER_URL_PLACEHOLDER).is_err());
     }
 
     /// A folder of the test's own under the temp dir (never a fixed path),

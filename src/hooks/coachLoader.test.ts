@@ -901,7 +901,11 @@ describe("the router as its own choice (leg c3d3b; warm-read F5)", () => {
       // Still chosen: the row says so, and nothing was unchosen or deleted.
       expect(routerRow()?.chosen).toBe(true);
       expect(routerRow()?.state).toBe("waiting");
+      // German: measured, not offered (English only since 2026-11-22 23:35).
       await i18n.changeLanguage("de");
+      await flush();
+      expect(calls("load_coach_model")).toBe(0);
+      await i18n.changeLanguage("en");
       await flush();
       expect(argsOf("load_coach_model")).toEqual([{ tier: "router" }]);
       finish(true);

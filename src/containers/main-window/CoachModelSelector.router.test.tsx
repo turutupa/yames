@@ -123,8 +123,9 @@ describe("routerRow: the row's state, from Rust's words and the loader's", () =>
     expect(routerRow(input({}), "en")!.canDownload).toBe(true);
     expect(routerRow(input({ freeBytes: 1e9 }), "en")!.canDownload).toBe(false);
     expect(routerRow(input({ otherDownloadRunning: true }), "en")!.canDownload).toBe(false);
-    for (const lang of ["de", "fr", "zh-CN", "en-GB"]) expect(routerRow(input({}), lang)!.canDownload, lang).toBe(true);
-    for (const lang of ["zh-TW", "es", "ja", "ru"]) expect(routerRow(input({}), lang)!.canDownload, lang).toBe(false);
+    expect(routerRow(input({}), "en-GB")!.canDownload).toBe(true);
+    // English only: de, fr and zh-CN were in the list until 2026-11-22 23:35.
+    for (const lang of ["de", "fr", "zh-CN", "zh-TW", "es", "ja", "ru"]) expect(routerRow(input({}), lang)!.canDownload, lang).toBe(false);
   });
 
   it("outside its languages it cannot be chosen, unless it is already the choice", () => {
@@ -132,13 +133,16 @@ describe("routerRow: the row's state, from Rust's words and the loader's", () =>
     expect(routerRow(input(onDisk), "es")!.selectable).toBe(false);
     expect(routerRow(input({ ...onDisk, chosen: true }), "es")!.selectable).toBe(true);
     expect(routerRow(input(onDisk), "zh-TW")!.langsHere).toBe(false);
-    expect(routerRow(input(onDisk), "zh-CN")!.langsHere).toBe(true);
+    expect(routerRow(input(onDisk), "zh-CN")!.langsHere).toBe(false);
+    expect(routerRow(input(onDisk), "de")!.langsHere).toBe(false);
+    expect(routerRow(input(onDisk), "en")!.langsHere).toBe(true);
     // Unloading is never a press.
     expect(routerRow(input({ ...onDisk, unloading: true }), "en")!.selectable).toBe(false);
   });
 
   it("names its languages in the reader's own, Simplified Chinese by name", () => {
-    expect(routerLangNames("en")).toBe("English, German, French, and Simplified Chinese");
+    expect(routerLangNames("en")).toBe("English");
+    expect(routerLangNames("en", ["en", "de", "fr", "zh-CN"])).toBe("English, German, French, and Simplified Chinese");
   });
 });
 
@@ -161,7 +165,8 @@ describe("the selector with the router's row", () => {
     // Review c3d3g L4: "an answer", not "the right answer" (no promise it is right).
     expect(row.textContent).toContain("Only helps Ask pick an answer for what you type. It writes nothing: tips and notes stay rule-made.");
     expect(row.textContent).not.toContain("the right answer");
-    expect(row.textContent).toContain("Works with requests in English, German, French, and Simplified Chinese.");
+    expect(row.textContent).toContain("Works with requests in English.");
+    expect(row.textContent).not.toMatch(/German|French|Chinese/);
     expect(row.textContent).not.toMatch(/[Uu]nderstand/);
     expect(actions.download).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("menuitem", { name: /^Download: Ask helper/ }));
@@ -273,7 +278,7 @@ describe("the selector with the router's row", () => {
     expect(actions.choose).not.toHaveBeenCalled();
   });
 
-  it("zh-TW is not one of its languages; zh-CN is", async () => {
+  it("English only: zh-TW and zh-CN are not its languages; en is", async () => {
     await i18n.changeLanguage("zh-TW");
     const button = await mount();
     feed({ status: status({ onDisk: true }) });
@@ -281,6 +286,11 @@ describe("the selector with the router's row", () => {
     expect(routerEl()!.querySelector('[data-router-langs="not-here"]')).not.toBeNull();
     cleanup();
     await i18n.changeLanguage("zh-CN");
+    render(<CoachModelSelector />);
+    fireEvent.click(screen.getByRole("button", { name: /./ }));
+    expect(routerEl()!.querySelector('[data-router-langs="not-here"]')).not.toBeNull();
+    cleanup();
+    await i18n.changeLanguage("en");
     render(<CoachModelSelector />);
     fireEvent.click(screen.getByRole("button", { name: /./ }));
     expect(routerEl()!.querySelector('[data-router-langs="here"]')).not.toBeNull();
