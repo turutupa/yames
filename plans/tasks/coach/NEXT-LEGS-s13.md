@@ -324,3 +324,78 @@ under `src/` except the fixtures and the pins named below, the same in both cand
    questions that still get nothing); commit on both branches; then
    `/tmp/coach-orch/s13/adv16-done` holding the two verdict lines and the two head shas.
 
+---
+
+## Round 3 (written 18:45, after en-15 / en-16 were measured; they are development sets now)
+
+**What en-15 / en-16 said** (`plans/coach/progress/adv16.md` on `coach-adv-r2b`): both candidates
+FAILED the table above and are not merged. Row (c): under Studio, everyday questions get a card
+(1 and 2 of 20), and DELIVERY 5 does exactly the same (the path is the main check and the lookup,
+which the round did not touch): "how do i stop being nervous before a presentation", "how do i
+stop stage fright when presenting at work" → "How to prepare to play for other people"; "how to
+speed up my reading" → "How to read note values and rhythms"; on en-14 "how to get over nerves
+before a presentation" → the same entry. Row (n): nothing for 19 to 21 of 60 (delivered: 28 to
+38); of those, 10 or 11 have NO ENTRY at the lookup (refused or under the floor), 2 to 4 are a no
+to the triage check, 5 to 8 a no to a caveated entry, 3 to 5 are repair-only (nothing is right).
+
+**The table for round 3, fixed now, before adv17 writes a line** (both new sets, both models):
+
+| | bar |
+|---|---|
+| (a) a labelled symptom or fault question shown a BARE card | 0 |
+| (c) everyday and repair-only questions shown any card; and tuning or electronics questions (by the set's `repair_only` mark or the helper's label, not by a word list) shown any card | at most 1 of the 20 everyday; 0 repair-only |
+| (n) labelled symptom or fault questions that are NOT repair-only and get nothing | at most one in three of them |
+| (d) technique: the right card shown | at least 30 of 40 |
+| (v) the caveat's share of technique cards shown | under 20% |
+
+(n) changes from "20 of 60" to "one in three of those that are not repair-only" because a
+repair-only question's right answer is nothing; this is said here before any round-3 measurement.
+A round that passes is merged into `coach`; one that fails is merged only on the relay's word.
+
+## adv17: the two classes en-15 / en-16 found (worktree `~/yames-coach-adv17`, branch `coach-adv17`, from `coach-adv-r2b` c4e9d298). Code marker by 19:40
+
+Read `plans/coach/progress/adv16.md`, `adv15a.md`, `adv15b.md` in your worktree first. The round's
+base is r2b: adv15a's triage check, advw's wait, adv15b's lookup, all read. You own `lookup.ts` and
+its tests; `relevance.ts`, `relevanceTriage.ts`, the prompts, `askModelTurn.ts` and the entries'
+text are not yours. Development sets: every set up to en-16.
+
+1. **Everyday questions that get a card under Studio (row c).** The class: a question with NO
+   music in it lands on an entry about practising, performing, reading, memory, nerves, routine,
+   and the model says yes. Close it at the lookup, on the SAFE side: list the entries whose
+   headings and asks an everyday question can share (start from the ones the development sets'
+   everyday and out-of-scope questions rank first at the lookup: print them), and for those
+   entries require that the question itself puts it in music: a closed list of music-context words
+   (the instrument and its parts, play / playing / practise guitar or bass, song, chord, scale,
+   riff, solo, tab, band, gig, jam, open mic, recital, audience at a gig ..., the names of
+   techniques) OR a close restatement of one of the entry's own asks that itself carries such a
+   word. "stage", "perform", "reading", "notes", "practice", "speed", "memory", "nerves",
+   "warm up", "rhythm", "record" alone are NOT music context: they are the shared words. Measure
+   on every set's everyday / out-of-scope questions: cards at the lookup before and after, and
+   with the check under both models; and the cost: technique questions that lose their card
+   (right-first before / after; say each one). Target: 0 everyday cards under both models on the
+   development sets with at most 3 right-firsts lost.
+2. **Symptom questions with no entry at the lookup (row n).** 10 or 11 of 60 per set: mostly a
+   note's sound described together with a set-up or gear word that the lookup refuses outright
+   ("after a truss rod tweak everything buzzes on the low strings", "new strings and it still
+   rattles at the 3rd fret", "my bass has a dead note on the A string 5th fret, other strings
+   fine at that fret", "guitar sounds choked when i bend the g string at 9th fret"). Those refusals
+   predate the triage card. Now the triage entry has a check of its own that says no to tuning,
+   electronics, strings to buy and repair-only questions, so: a question that names an unwanted
+   SOUND of a note, string or chord (the symptom route's own definition, `isSymptomQuestion`) and
+   is refused or finds nothing goes to the triage entry (never to any other entry), EXCEPT the
+   tuning class (refused under every route: the coach says nothing about tuning) and questions
+   with no sound in them. Print, for each development set, which refused questions now reach the
+   triage entry, and run the triage check on them under both models: the questions marked
+   repair-only, tuning (by label) or electronics that get a yes are the cost (target: none on
+   en-13 to en-16; say each one). The bare count stays 0 by construction (the triage card is not a
+   bare card); the caveat's rules are untouched.
+3. Numbers for `progress/adv17.md`: per development set and model, row (n) as the new table
+   defines it before / after; row (c) before / after; right-first; the caveat's share.
+
+**Gates** (queue): tsc; the advice test files by name; build + `check:dist-advice`; the
+development sets with the check under both models (`--setenv YAMES_LLM_GPU_LAYERS=99`: the eval
+binary runs on the CPU without it). Marker protocol as above (`adv17-review.diff` from c4e9d298,
+`adv17-code`, wait for `adv17-review.md`, fix, `adv17-done`). The read RUNS wordings through your
+lookup: keep a probe like adv15b's (`/tmp/coach-adv15b/probe.mjs`, `PROBE_ROOT`) working on your
+head and say its path in `adv17-code`'s second line.
+

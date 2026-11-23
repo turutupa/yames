@@ -100,6 +100,52 @@ else first."
   `rtxh-m2.sh <round head>` re-run after the delivery would measure both prefixes.
 - Worktrees `-adv15a`, `-adv15b`, `-advw` stay until their branch is in `coach` (`done-leg.sh`).
 
+**18:30: adv16's result: BOTH CANDIDATES FAILED the pre-written table** (`progress/adv16.md` on
+`coach-adv-r2b`; a third column there is DELIVERY 5 itself on the same sets, branch
+`coach-adv16base`, never merged). In the order en-15 Standard / en-15 Studio / en-16 Standard /
+en-16 Studio:
+
+| row (bar) | delivered | r2a | r2b |
+|---|---|---|---|
+| (a) symptom or fault shown a bare card (0) | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 | 0 / 0 / 0 / 0 |
+| (c) everyday or repair-only with a card (at most 1) | 0 / 1 / 0 / **2** | 0 / 1 / 0 / **2** | 0 / 1 / 0 / **2** |
+| (n) of 60 symptom questions, nothing (at most 20) | 31 / 38 / 28 / 37 | 19 / **21** / 20 / 19 | 19 / **21** / 20 / 19 |
+| (d) technique, the right card shown (at least 30) | 34 / 34 / 32 / 33 | the same | the same |
+| (v) the caveat on technique cards (under 20%) | 8 to 9% | 8 to 9% | 13.5 / 13.9 / 15.2 / 16.7% |
+
+Row (c)'s cards are the delivered path's (byte-identical requests in the three trees): nerves
+before a presentation → "How to prepare to play for other people" (en-15, en-16), "how to speed
+up my reading" → "How to read note values and rhythms"; Studio only. Check 44 / 72 ms median, no
+timeout. adv16's first submission ran on the CPU (no `--setenv YAMES_LLM_GPU_LAYERS=99`: the eval
+binary needs it) and was thrown away; all runs counted were on the GPU.
+
+**18:50: the relay's decisions (by message; asked to put them in OWNER-UPDATES.md too):**
+1. **Merge r2b and deliver it tonight after the RTX half, reported as what it is**: the bar stays
+   failed and is written as failed at the top of TEST-TOMORROW.md and in STATUS (the two rows that
+   missed, and that it was merged on the relay's word because it equals or beats the delivered
+   build on every row of the same sets). One revertable merge, its sha named beside 587fc5ee. If
+   M2 fails tonight: 587fc5ee is reverted as planned and r2b ships dark with it.
+2. **Studio keeps checking** (four everyday questions of 80 with a card over four fresh sets, three
+   of them one entry); the owner is told. The guard for that class is the next round's first item;
+   the caveat's share (13 to 17% back towards 10% without reopening the bare cases) its second.
+3. `timing::tests::every_sixteenth_reaches_the_scorer_on_the_live_path` failed once under load
+   (`coach-r2b-rust`: "the live loop threw away 1 of 32 settled sixteenths at (10, 0)"), passed
+   alone (`coach-r2b-rust2`, 1,324): **not ours, seen once; do not touch timing.rs.**
+
+**Running since 18:50: adv17** (`~/yames-coach-adv17` / `coach-adv17`, from `coach-adv-r2b`
+c4e9d298; brief and the round-3 pass table at the end of NEXT-LEGS-s13.md): a music-context
+requirement for the entries everyday questions land on; symptom questions with no entry at the
+lookup go to the triage entry (its own check guards it). Code marker 19:40 → a read that runs its
+wordings → `adv17-done`; then two fresh sets en-17 / en-18. Not in it yet: the caveat's share.
+
+**The relay's branch in this repository (its message of about 18:25):** `e2e-journeys`, worktree
+`~/yames-e2e` (from `coach` at the 17:57 head), queue jobs `yames-e2e-*` (ours have priority): an
+optional end-to-end suite driving the real app; it touches only `tests/e2e/**`, `package.json`
+scripts and the e2e READMEs, nothing on the RTX; **we merge it later**. Its findings arrive as fix
+legs through OWNER-UPDATES. For that merge: no leg of session 13 touched `tests/e2e/` or
+`package.json` (adv15a changed `scripts/check-dist-advice.mjs` and
+`scripts/advice-relevance-eval.mjs`; advw added `tests/layout/ask-wait.spec.ts`).
+
 ## The RTX half (from 20:00)
 
 Not started. Order: `rtxh-probe.sh coach`, `rtxh-m2.sh coach`, `rtxh-b2d.sh` (+ `score r2`),
