@@ -3770,7 +3770,10 @@ mod router_tests {
         assert!(!is_brain_tier(ROUTER_TIER));
         assert!(BRAIN_ARTIFACTS.iter().all(|a| a.tier != ROUTER_TIER && a.url != ROUTER_ARTIFACT.artifact.url));
         assert!(pinned_download("brain", ROUTER_TIER, ROUTER_ARTIFACT.artifact.url).is_err());
-        assert!(pinned_download("router", ROUTER_TIER, ROUTER_ARTIFACT.artifact.url).is_err());
+        // Offered: the router's own component answers with the router's pin,
+        // and only that (never a brain tier's).
+        assert_eq!(router_offered(), pinned_download("router", ROUTER_TIER, ROUTER_ARTIFACT.artifact.url).is_ok());
+        assert!(pinned_download_when(false, "router", ROUTER_TIER, ROUTER_ARTIFACT.artifact.url).is_err());
     }
 
     #[test]
