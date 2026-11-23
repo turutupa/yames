@@ -28,6 +28,37 @@ decision) and 20:25 (M2 is a PASS).
 | askrest | `~/yames-coach-askrest` / `coach-askrest` | findings 10, 11, 12 |
 | edges | `~/yames-coach-edges` / `coach-edges` | findings 17, 18: the plain rough edges, the checklist |
 
+## NEWEST (00:20 on 2026-11-23): the second build's head is 710f94d3, NOT yet a build; one open question
+
+- **`coach-build7` = 710f94d3** = delivery 6 (5cdfc246) + e2fh (28) + e2fi (29) + e2fg (18's
+  pill, 26, 27; three reads, the last MERGE) + the journeys' tests + j30 + docs. No Rust changed
+  since 5cdfc246 (`git diff --stat 5cdfc246 710f94d3 -- src-tauri` is empty).
+- **Gates on 710f94d3 (DGX)**: tsc, vitest 54,607 / 0, build (`coach-s14-g5-node`). **The full
+  layout suite: 1,644 passed, 2 FAILED** (`coach-s14-g5-layout`): `jam-camera.spec.ts:59` (ivory,
+  1100 px: the fake camera's video not ready) and **`grading.spec.ts:238` "the live level moves
+  inside a chip that does not": the input chip's width took 97 and 98 px**. Both specs alone on
+  the same head, ten times each: 430 passed, 0 failed (`coach-s14-g5-two`). The suite was 1,646 /
+  0 on the head before e2fg; this run was slower (session 15's legs were running).
+- **OPEN, not settled by session 14: is `grading.spec.ts:238` a load flake or e2fg's doing?** It
+  is the chip e2fg changed, e2fg's own gates never ran that spec, and it failed in the first full
+  run after the merge. Ten clean repeats make a steady regression unlikely, not a timing-dependent
+  one (the reading to check: `useInputQuiet` now keys on the device being present in
+  `evaluation.devices`; if that list arrives after the chip mounts, the chip may read "No signal"
+  for a moment at a Session's start, then change). Nobody has read the code for this. Evidence
+  still to come: the relay was asked (00:15) to look at the chip on practice-day's first ready
+  screen; the RTX gates of 710f94d3 include `grading` (`gates-rtx.sh --summary 710f94d3`).
+  **If the chip is seen to flash or resize: 710f94d3 is not the build**; e2fg's pill goes to a
+  fix leg with a read, and 28 + 29 can ship without it (revert e2fg's merge, `git revert -m 1`
+  on the merge whose subject starts "merge(coach): e2fg", or build from the commit before it).
+- **The installer is NOT cut.** It waits for the relay's verdict on 710f94d3 (its own rule since
+  finding 19). Then `installer-rtx.sh coach-build7`, `--summary 710f94d3`; TEST-TOMORROW's top
+  section (first line: the second build is the one to test; "Known in this build" loses 28, 29,
+  18, 26, 27, keeps 30 in plain words and 24, 25); STATUS (each merge and its revert; that e2fg's
+  unplug tests were shown to fail on the old code by tracing, not by a run); the bundle; the relay.
+- e2fg's left items, for a later leg: a device pulled while sounding and plugged back in reads
+  "Listening" over a dead stream (needs `audio_input.rs`: Rust, with the audio reviewer); the
+  system default device is never seen as gone; `session.result.judgedExtras` is unused.
+
 ## NEWER THAN THE SECTION BELOW (23:45): two OWNER entries, and what session 14 will not reach
 
 **OWNER-UPDATES.md has two entries headed OWNER after the 23:05 one. Read both whole.**
