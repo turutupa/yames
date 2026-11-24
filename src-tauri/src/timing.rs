@@ -2653,6 +2653,8 @@ const MIN_ONSETS_FOR_LOCK: usize = 8;
 /// Rolling window of onsets considered by the inference. Long enough
 /// to be stable, short enough to react when the player switches feel.
 const ONSET_WINDOW_CAP: usize = 24;
+/// Seven in eight attacks must support an ambiguous change of feel on a sparse grid.
+const SPARSE_LOCK_FIT: f64 = 0.875;
 
 /// Path B — per-segment adaptive grid inference.
 #[derive(Debug, Clone)]
@@ -2740,12 +2742,18 @@ impl RhythmInference {
         // same acceptance window as the quarter-note matcher for that cadence.
         // If the player is consistently *between* beats, retain their offbeat
         // grid; scattered phases alone are weak evidence for extra pulses.
-        let short_gap_ns = beat_interval_ns - beat_interval_ns / 4;
+        let min_gap = beat_interval_ns - beat_interval_ns / 4;
+        let max_gap = beat_interval_ns.saturating_add(beat_interval_ns / 4);
         let sparse_quarters = self.subdivision_total == 1 && {
-            let short_gaps = self.onset_history.iter().zip(self.onset_history.iter().skip(1))
-                .filter(|(first, next)| next.saturating_sub(**first) < short_gap_ns)
-                .count();
-            short_gaps * 8 <= self.onset_history.len() - 1
+            let gaps = self.onset_history.len() - 1;
+            let mut short = 0;
+            let mut one_beat = 0;
+            for (first, next) in self.onset_history.iter().zip(self.onset_history.iter().skip(1)) {
+                let gap = next.saturating_sub(*first);
+                short += usize::from(gap < min_gap);
+                one_beat += usize::from((min_gap..=max_gap).contains(&gap));
+            }
+            short * 8 <= gaps && one_beat * 2 > gaps
         };
         // The nearest supported offbeat is a sixth of a quarter away. Leave
         // room around it for onset jitter, on both sides of the beat.
@@ -2766,7 +2774,7 @@ impl RhythmInference {
             // A mixture of sparse near-beat and offbeat notes needs clearer
             // evidence to change grids. When all notes are away from the
             // click, judge an imperfect offbeat figure like any other figure.
-            let threshold = if sparse_quarters && quarter_fit > 0.0 && d > 1 { 0.875 } else { MIN_LOCK_FIT };
+            let threshold = if sparse_quarters && quarter_fit > 0.0 && d > 1 { SPARSE_LOCK_FIT } else { MIN_LOCK_FIT };
             if fit >= threshold {
                 picked = Some((d, fit));
                 break;
@@ -2800,7 +2808,7 @@ impl RhythmInference {
                 // are a quarter apart, a previously perfect fine fit cannot
                 // be beaten numerically; the player's new cadence breaks the tie.
                 let incumbent_fit = if sparse_quarters { fit_for(current_d) } else { self.locked_fit };
-                if (sparse_quarters && best_d < current_d)
+                if (sparse_quarters && best_d < current_d && best_fit >= SPARSE_LOCK_FIT)
                     || best_fit >= incumbent_fit + HYSTERESIS_MARGIN {
                     if self.hysteresis_candidate == Some(best_d) {
                         self.hysteresis_streak = self.hysteresis_streak.saturating_add(1);
@@ -4726,6 +4734,21 @@ mod tests {
                 inference.refit();
             }
             assert_eq!(inference.current_divisor(), divisor);
+        }
+    }
+
+    #[test]
+    fn a_repeating_three_three_two_figure_retains_its_eighth_note_grid() {
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        for bar in 0..24 {
+            for offset_ms in [0, 750, 1500] {
+                inference.push_onset((bar * 2000 + offset_ms) * 1_000_000);
+                inference.refit();
+                if bar >= 3 {
+                    assert_eq!(inference.current_divisor(), 2);
+                }
+            }
         }
     }
 
