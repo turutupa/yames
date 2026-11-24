@@ -514,12 +514,14 @@ export class StageController {
 
   /** The frame-time guard (`speed.ts`): false when this renderer is too slow to be a GPU. */
   private passesProbe(engine: StageEngine, canvas: HTMLCanvasElement): boolean {
-    let times: number[];
+    this.lastProbe = null;
+    let times: number[] | null;
     try {
       times = engine.probe(PROBE_FRAMES);
     } catch {
       return true; // a probe that cannot run says nothing; the adaptive step-down still watches
     }
+    if (!times) return true;
     const v = judgeProbe(times, Math.max(1, canvas.width * canvas.height));
     this.lastProbe = v;
     return !v.slow;

@@ -32,8 +32,9 @@ export interface StageEngine {
    * (a one-pixel read), and give the time of each in ms. The renderer string
    * can lie (WebKitGTK says "Apple GPU" whatever draws), the clock cannot:
    * this is how the stage tells a CPU rasteriser from a GPU (see `speed.ts`).
+   * Returns null for a positively identified Direct3D hardware adapter.
    */
-  probe(frames: number): number[];
+  probe(frames: number): number[] | null;
   dispose(): void;
 }
 

@@ -182,6 +182,25 @@ function mount(view = "jam", extra: Omit<Props, "v"> = {}) {
 }
 
 describe("warming the library", () => {
+  it("cancels a pending warm for a Session and resumes after the transport is idle", async () => {
+    vi.useFakeTimers();
+    try {
+      const { rerender } = mount("today");
+      await act(async () => { await vi.advanceTimersByTimeAsync(1000); });
+      rerender({ v: "session", playing: false });
+      await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+      expect(names("warmJam")).toHaveLength(0);
+      rerender({ v: "metronome", playing: true });
+      await act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+      expect(names("warmJam")).toHaveLength(0);
+      rerender({ v: "metronome", playing: false });
+      await act(async () => { await vi.advanceTimersByTimeAsync(2600); });
+      expect(names("warmJam")).toHaveLength(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("decodes each distinct band the saved jams use, once, a moment after they load", async () => {
     const { result, rerender } = mount();
     await waitFor(() => expect(result.current.jams).toHaveLength(STARTER_JAMS.length));

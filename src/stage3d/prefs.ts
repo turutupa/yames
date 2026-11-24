@@ -21,6 +21,7 @@
 import { useSyncExternalStore } from "react";
 import { storeLoad, storeSave } from "../ipc";
 import { setTakeFpsOverride } from "./takeRate";
+import { hasHardwareDirect3D } from "./webgl";
 
 export type Neck3dMode = "auto" | "off";
 export type StagePrefs = { readonly neck3d: Neck3dMode; readonly forceFlat: boolean };
@@ -49,7 +50,14 @@ export function stagePrefsReady(): Promise<void> {
       .then(([mode, flat, fps, s]) => {
         setTakeFpsOverride(fps);
         strikes = typeof s === "number" && Number.isFinite(s) ? s : 0;
-        set({ neck3d: mode === "off" ? "off" : "auto", forceFlat: flat === true });
+        // The old readback guard could remember a slow transfer on Windows
+        // hardware. Forget only that automatic decision on affected adapters.
+        const retry = (flat === true || strikes > 0) && hasHardwareDirect3D();
+        if (retry) {
+          noteFastProbe();
+          if (flat === true) void storeSave(FORCE_FLAT_KEY, false).catch(() => {});
+        }
+        set({ neck3d: mode === "off" ? "off" : "auto", forceFlat: flat === true && !retry });
       })
       .catch(() => {
         /* no store (a browser, a test): the defaults */

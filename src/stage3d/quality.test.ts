@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { Adaptive, pickTier, tierSettings } from "./quality";
-import { isSoftwareRenderer } from "./webgl";
+import { isHardwareDirect3D, isSoftwareRenderer } from "./webgl";
 
 describe("pickTier", () => {
   const desk = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)";
@@ -59,6 +59,14 @@ describe("Adaptive", () => {
 
 
 describe("software renderers", () => {
+  it("skips the readback only for named ANGLE Direct3D hardware", () => {
+    expect(isHardwareDirect3D("ANGLE (NVIDIA, NVIDIA RTX Spark N1X (0x00002E03) Direct3D11 vs_5_0 ps_5_0, D3D11)")).toBe(true);
+    expect(isHardwareDirect3D("ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0, D3D11)")).toBe(true);
+    expect(isHardwareDirect3D("ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11)")).toBe(false);
+    expect(isHardwareDirect3D("ANGLE (NVIDIA, WARP Direct3D11)")).toBe(false);
+    expect(isHardwareDirect3D("ANGLE (NVIDIA Corporation, NVIDIA GB10/PCIe, OpenGL ES 3.2)")).toBe(false);
+    expect(isHardwareDirect3D("Apple GPU")).toBe(false);
+  });
   it("are recognised, so the stage falls back to the SVG neck on them", () => {
     expect(isSoftwareRenderer("ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0)), SwiftShader driver)")).toBe(true);
     expect(isSoftwareRenderer("llvmpipe (LLVM 15.0.7, 256 bits)")).toBe(true);

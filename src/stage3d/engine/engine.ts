@@ -20,6 +20,7 @@
  */
 import * as THREE from "three";
 import type { NeckKind, NeckNote } from "../api";
+import { isHardwareDirect3D } from "../webgl";
 import type { EngineOptions, SlotRect, StageEngine, VisibleView } from "../engineTypes";
 import { framingFor } from "../framing";
 import { pickTier, tierSettings, type QualityStep, type Tier } from "../quality";
@@ -376,7 +377,10 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
       // The flat neck has no shadow map to give up: nothing left to lower.
       return false;
     },
-    probe(frames: number): number[] {
+    probe(frames: number): number[] | null {
+      // ANGLE/D3D readPixels includes a GPU → CPU transfer. On a real RTX this
+      // exceeded the software guard's budget even though the neck ran at 60 Hz.
+      if (isHardwareDirect3D(gpu)) return null;
       const gl = renderer.getContext();
       const px = new Uint8Array(4);
       const out: number[] = [];
