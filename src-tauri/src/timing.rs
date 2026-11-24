@@ -1405,7 +1405,7 @@ impl TimingAnalyzer {
                     // that signal a higher divisor than the matcher
                     // currently scores.
                     match onset.rhythm_ts_ns {
-                        Some(ts) => rhythm_inference.push_clocked_onset(ts, true),
+                        Some(attack) => rhythm_inference.push_clocked_onset(attack.ts_ns, attack.has_output_reference),
                         None => rhythm_inference.push_onset(onset.ts_ns),
                     }
                     // D3b — count every observed onset against the

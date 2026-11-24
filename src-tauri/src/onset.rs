@@ -11,6 +11,12 @@ use crate::onset_flux::FluxDetector;
 // flux pipeline. Aliased to avoid shadowing our own `Onset` event struct.
 use aubio::Onset as AubioOnset;
 
+#[derive(Debug, Copy, Clone, PartialEq, Eq)]
+pub struct AcousticGridTime {
+    pub ts_ns: u64,
+    pub has_output_reference: bool,
+}
+
 /// A detected onset event.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct Onset {
@@ -23,7 +29,7 @@ pub struct Onset {
     /// Acoustic attack in the beat log's timebase. MIDI and injected events
     /// already use that clock. The original timestamp still drives grading.
     #[serde(skip)]
-    pub rhythm_ts_ns: Option<u64>,
+    pub rhythm_ts_ns: Option<AcousticGridTime>,
     /// Peak amplitude at onset (0.0–1.0)
     pub amplitude: f32,
     /// Spectral centroid at onset (Hz) — higher = brighter sound
@@ -94,9 +100,13 @@ impl TempoContext {
         self.rhythm_output_delta_ns.store(delta, Ordering::Relaxed);
     }
 
-    fn acoustic_grid_ts_ns(&self, raw_ns: u64, detection_delay_ns: u64) -> Option<u64> {
+    fn acoustic_grid_time(&self, raw_ns: u64, detection_delay_ns: u64) -> AcousticGridTime {
+        let attack = raw_ns.saturating_sub(detection_delay_ns);
         let delta = self.rhythm_output_delta_ns.load(Ordering::Relaxed);
-        (delta != i64::MIN).then(|| raw_ns.saturating_sub(detection_delay_ns).saturating_add_signed(-delta))
+        AcousticGridTime {
+            ts_ns: if delta == i64::MIN { attack } else { attack.saturating_add_signed(-delta) },
+            has_output_reference: delta != i64::MIN,
+        }
     }
 
     pub fn set_bpm(&self, bpm: u16) {
@@ -509,7 +519,7 @@ impl OnsetDetector {
             // Both detectors emit on aubio's timebase, including a soft
             // attack held until the primary could claim it. Keep raw grading
             // and pitch timestamps separate from the acoustic rhythm clock.
-            onset.rhythm_ts_ns = tempo_ctx.acoustic_grid_ts_ns(onset.ts_ns, detection_delay_ns);
+            onset.rhythm_ts_ns = Some(tempo_ctx.acoustic_grid_time(onset.ts_ns, detection_delay_ns));
             on_onset(onset);
         };
         let mut in_demo = false;
@@ -1289,7 +1299,9 @@ mod tests {
             (Some(Duration::from_secs(20)), None),
         ] {
             ctx.set_rhythm_output_lead(lead, 50 * MS);
-            assert_eq!(ctx.acoustic_grid_ts_ns(110 * MS, 24 * MS), expected_ms.map(|ms| ms * MS));
+            let time = ctx.acoustic_grid_time(110 * MS, 24 * MS);
+            assert_eq!(time.ts_ns, expected_ms.unwrap_or(86) * MS);
+            assert_eq!(time.has_output_reference, expected_ms.is_some());
         }
     }
 
@@ -1332,7 +1344,8 @@ mod tests {
                 subdivision_total: 1, beats_per_bar: 4, bar_beat: 0, song_position: None,
             });
             for &ms in raw {
-                grid.push_clocked_onset(ctx.acoustic_grid_ts_ns((ms + 1_000) * MS, delay).unwrap(), true);
+                let attack = ctx.acoustic_grid_time((ms + 1_000) * MS, delay);
+                grid.push_clocked_onset(attack.ts_ns, attack.has_output_reference);
                 grid.refit();
                 if grid.is_locked() {
                     assert_eq!(grid.current_divisor(), divisor, "{bpm} BPM at {ms} ms");
@@ -1602,6 +1615,64 @@ mod tests {
         }
         core.finish(&mut sink);
         found
+    }
+
+    #[test]
+    fn unreported_output_clock_preserves_quarter_and_displaced_sixth_waveforms() {
+        use crate::timing::{BeatTick, RhythmInference};
+
+        let rate = 44_100;
+        let mut note = vec![0.0; rate as usize / 5];
+        pluck(&mut note, rate, 0.0, 196.0, 0.35);
+        let beat = rate as usize / 2;
+        // The sample indices specify the actual times of these guitar attacks.
+        // First establish quarters, then switch to the tested phase. A second
+        // classifier hears only the new phrase, so it has no preceding lock.
+        for (offset, divisor) in [(-1, 6), (0, 1), (1, 6)] {
+            let mut samples = vec![0.0; (1 + 28 + 36 + 1) * beat];
+            for i in 0..64 {
+                let downbeat = (i + 1) * beat;
+                let phase = if i < 28 { 0 } else { offset * (beat / 6) as isize };
+                let start = downbeat.checked_add_signed(phase).unwrap();
+                samples[start..start + note.len()].copy_from_slice(&note);
+            }
+            let tempo = TempoContext::new(120, 1);
+            let mut core = OnsetCore::new(&crate::instrument::Instrument::ElectricGuitar.profile(), rate);
+            let delay_ns = core.detection_delay_ns();
+            let anchor = BeatTick { ts_ns: CORE_BASE_NS, beat_index: 0, subdivision_index: 0,
+                subdivision_total: 1, is_downbeat: true, expected_interval_ms: 500.0,
+                beats_per_bar: 4, bar_beat: 0, song_position: None };
+            let mut warm = RhythmInference::new();
+            warm.update_reference(&anchor);
+            let mut fresh = warm.clone();
+            let mut before = 0;
+            let mut after = 0;
+            let mut hear = |o: Onset| {
+                let attack = tempo.acoustic_grid_time(o.ts_ns, delay_ns);
+                assert!(!attack.has_output_reference);
+                warm.push_clocked_onset(attack.ts_ns, attack.has_output_reference);
+                warm.refit();
+                if attack.ts_ns < CORE_BASE_NS + 14_250_000_000 {
+                    before += 1;
+                    if before >= 12 { assert_eq!(warm.current_divisor(), 1); }
+                } else {
+                    after += 1;
+                    fresh.push_clocked_onset(attack.ts_ns, attack.has_output_reference);
+                    fresh.refit();
+                }
+            };
+            for (i, hop) in samples.chunks_exact(ONSET_HOP_SIZE).enumerate() {
+                core.fresh.extend_from_slice(hop);
+                let end = (i + 1) as u64 * ONSET_HOP_SIZE as u64 * 1_000_000_000 / u64::from(rate);
+                core.process(CORE_BASE_NS + end, &tempo, &mut hear);
+            }
+            core.finish(&mut hear);
+            assert_eq!((before, after), (28, 36), "heard at phase {offset}/6");
+            for grid in [&warm, &fresh] {
+                assert!(grid.is_locked(), "unlocked at phase {offset}/6");
+                assert_eq!(grid.current_divisor(), divisor, "phase {offset}/6");
+            }
+        }
     }
 
     #[test]
