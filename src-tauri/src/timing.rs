@@ -2727,13 +2727,35 @@ impl RhythmInference {
         }
         let beat_interval_ns = (self.last_beat_interval_ms * 1_000_000.0) as u64;
         let candidates = candidate_divisors(self.subdivision_total);
+        // One attack per beat can land near a finer grid by accident. Use the
+        // same acceptance window as the quarter-note matcher for that cadence.
+        // If the player is consistently *between* beats, retain their offbeat
+        // grid; scattered phases alone are weak evidence for extra pulses.
+        let short_gap_ns = beat_interval_ns - beat_interval_ns / 4;
+        let sparse_quarters = self.subdivision_total == 1 && {
+            let short_gaps = self.onset_history.iter().zip(self.onset_history.iter().skip(1))
+                .filter(|(first, next)| next.saturating_sub(**first) < short_gap_ns)
+                .count();
+            short_gaps * 8 <= self.onset_history.len() - 1
+        };
+        // Keep the widened window clear of the sixteenth-note offbeat even
+        // at fast tempos (at 200 BPM that offbeat is just 75 ms away).
+        let quarter_window = ((tempo_aware_window_ms(self.last_beat_interval_ms) * 1_000_000.0) as u64)
+            .min(beat_interval_ns / 5);
+        let fit_for = |d| {
+            let tolerance = (sparse_quarters && d == 1).then_some(quarter_window);
+            compute_divisor_fit(&self.onset_history, reference_ns, beat_interval_ns, d, tolerance)
+        };
 
         // "Smallest divisor that fits" — iterate ascending and pick the
         // first whose fit clears the threshold.
         let mut picked: Option<(u8, f64)> = None;
         for &d in &candidates {
-            let fit = compute_divisor_fit(&self.onset_history, reference_ns, beat_interval_ns, d);
-            if fit >= MIN_LOCK_FIT {
+            let fit = fit_for(d);
+            // A sparse offbeat figure can establish its phase without ever
+            // striking the downbeat. Require seven out of eight notes for it.
+            let threshold = if sparse_quarters && d > 1 { 0.875 } else { MIN_LOCK_FIT };
+            if fit >= threshold {
                 picked = Some((d, fit));
                 break;
             }
@@ -2758,11 +2780,16 @@ impl RhythmInference {
                 self.hysteresis_candidate = None;
                 self.hysteresis_streak = 0;
             }
-            Some(_) => {
+            Some(current_d) => {
                 // Different divisor wins this pass — only swap after
                 // it wins by `HYSTERESIS_MARGIN` for
                 // `HYSTERESIS_STREAK_REQUIRED` consecutive refits.
-                if best_fit >= self.locked_fit + HYSTERESIS_MARGIN {
+                // A dense grid contains the coarser grid. Once the attacks
+                // are a quarter apart, a previously perfect fine fit cannot
+                // be beaten numerically; the player's new cadence breaks the tie.
+                let incumbent_fit = if sparse_quarters { fit_for(current_d) } else { self.locked_fit };
+                if (sparse_quarters && best_d < current_d)
+                    || best_fit >= incumbent_fit + HYSTERESIS_MARGIN {
                     if self.hysteresis_candidate == Some(best_d) {
                         self.hysteresis_streak = self.hysteresis_streak.saturating_add(1);
                     } else {
@@ -2959,6 +2986,7 @@ fn compute_divisor_fit(
     reference_ns: u64,
     beat_interval_ns: u64,
     divisor: u8,
+    tolerance_ns: Option<u64>,
 ) -> f64 {
     if onset_history.is_empty() || beat_interval_ns == 0 || divisor == 0 {
         return 0.0;
@@ -2971,7 +2999,7 @@ fn compute_divisor_fit(
     // jitter), capped at 40ms (so divisor 1 at 60 BPM doesn't claim
     // every onset is "on grid"). The 20% / 10ms / 40ms triplet matches
     // the empirical window we tuned for `compute_grid_correlation`.
-    let tol_ns = ((grid_step_ns * 20) / 100).max(10_000_000).min(40_000_000);
+    let tol_ns = tolerance_ns.unwrap_or_else(|| (grid_step_ns / 5).clamp(10_000_000, 40_000_000));
     let interval = beat_interval_ns as i64;
     let mut on_grid: usize = 0;
     for &onset_ns in onset_history.iter() {
@@ -4622,6 +4650,85 @@ mod tests {
         inference.refit();
         assert!(inference.is_locked());
         assert_eq!(inference.current_divisor(), 3);
+    }
+
+    #[test]
+    fn sparse_offbeats_still_lock_and_late_quarters_use_the_quarter_grid() {
+        for (phase_ms, expected) in [(70, 1), (125, 4), (250, 2), (375, 4)] {
+            let mut inference = RhythmInference::new();
+            inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+            for i in 0..32 {
+                // Small human timing variations, plus a note right on the
+                // click every fourth beat in the delayed-quarter regression.
+                let phase = if expected == 1 && i % 4 == 0 { 0 } else { phase_ms };
+                inference.push_onset((i * 500 + phase + (i % 3) * 3) * 1_000_000);
+                inference.refit();
+                if i >= 7 {
+                    assert!(inference.is_locked());
+                    assert_eq!(inference.current_divisor(), expected, "phase {phase_ms}, note {i}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn one_note_per_beat_under_load_does_not_lock_to_sixteenths() {
+        // Actual clock and detector timestamps (ms from the first click) from
+        // the RTX/DGX tools investigation, b-run-1. The drifting click and the
+        // occasional extra onset made the original analyzer announce 16ths.
+        let beats = [0,499,1023,1521,2021,2541,3073,3573,4076,4585,5084,5627,6137,
+            6648,7148,7660,8169,8669,9182,9680,10185,10744,11255,11755,12298,12801,
+            13340,13842,14352,14852,15362];
+        let attacks = [553,1109,1588,2152,2640,3192,3710,4224,4714,5231,5517,5747,6285,
+            6832,6959,7345,7850,8014,8411,8877,9419,9921,10435,10964,11158,11485,
+            12048,12147,12586,13104,13672,14160,14719];
+        let mut events: Vec<_> = beats.iter().map(|&ms| (ms, false))
+            .chain(attacks.iter().map(|&ms| (ms, true))).collect();
+        events.sort_unstable();
+        let mut inference = RhythmInference::new();
+        for (ms, attack) in events {
+            if attack {
+                inference.push_onset(ms * 1_000_000);
+            } else {
+                inference.update_reference(&tick(ms * 1_000_000, 0, 0, 1, 500.0));
+            }
+            inference.refit();
+            assert_eq!(inference.current_divisor(), 1, "at {ms} ms");
+        }
+    }
+
+    #[test]
+    fn a_player_can_move_from_quarters_to_offbeats_at_a_fast_tempo() {
+        for (phase, divisor) in [(75, 4), (150, 2)] {
+            let mut inference = RhythmInference::new();
+            inference.update_reference(&tick(0, 0, 0, 1, 300.0));
+            for i in 0..24 {
+                inference.push_onset(i * 300_000_000);
+                inference.refit();
+            }
+            assert_eq!(inference.current_divisor(), 1);
+            for i in 24..60 {
+                inference.push_onset((i * 300 + phase) * 1_000_000);
+                inference.refit();
+            }
+            assert_eq!(inference.current_divisor(), divisor);
+        }
+    }
+
+    #[test]
+    fn returning_to_quarters_releases_a_previously_perfect_dense_lock() {
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        for i in 0..32 {
+            inference.push_onset(i * 125_000_000);
+            inference.refit();
+        }
+        assert_eq!(inference.current_divisor(), 4);
+        for i in 0..32 {
+            inference.push_onset(4_000_000_000 + i * 500_000_000 + 70_000_000);
+            inference.refit();
+        }
+        assert_eq!(inference.current_divisor(), 1);
     }
 
     #[test]
