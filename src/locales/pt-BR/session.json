@@ -697,6 +697,8 @@
       "legendShift": "= a mão se desloca",
       "watch": "Ver",
       "watchStop": "Parar",
+      "playAlong": "Tocar junto (sem avaliação)",
+      "stopPlayAlong": "Parar o acompanhamento",
       "watchTitle": "Acende as notas em ordem neste andamento. Sem som, sem nota.",
       "watchAgain": "Ver de novo",
       "watchSoundTitle": "Ouça uma passada neste andamento após um compasso de contagem, com as notas acesas enquanto soam. Nada é avaliado.",

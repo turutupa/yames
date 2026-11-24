@@ -668,6 +668,8 @@
       "legendShift": "= de hand schuift",
       "watch": "Bekijk",
       "watchStop": "Stop",
+      "playAlong": "Meespelen (zonder beoordeling)",
+      "stopPlayAlong": "Meespelen stoppen",
       "watchTitle": "Laat de noten op volgorde oplichten in dit tempo. Zonder geluid, zonder beoordeling.",
       "watchAgain": "Nog eens bekijken",
       "watchSoundTitle": "Hoor één keer in dit tempo na een maat aftellen, de noten lichten op terwijl ze klinken. Er wordt niets beoordeeld.",

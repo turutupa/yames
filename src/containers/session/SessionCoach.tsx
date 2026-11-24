@@ -467,6 +467,15 @@ export function ReadyNote({
         ? [{ kind: "ask", label: t("session.note.chip.try"), onClick: () => onTry(pick?.cue.more), testId: "coach-try" }]
         : [],
   );
+  const listen = session.listen;
+  if (watch?.canWatch && listen?.canPlayAlong && (!watch.showing || listen.playingAlong)) {
+    chips.push({
+      kind: "play",
+      label: t(listen.playingAlong ? "session.practice.stopPlayAlong" : "session.practice.playAlong"),
+      onClick: () => listen.playingAlong ? listen.stop() : listen.start("playAlong"),
+      testId: "coach-play-along",
+    });
+  }
 
   // The Take for the eyes: what to watch, and nothing else.
   if (run.ungraded === "eyes") {

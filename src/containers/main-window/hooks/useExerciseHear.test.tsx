@@ -438,6 +438,27 @@ describe("useExerciseHear: the hold always goes (hear1b, M2)", () => {
     expect(hook.result.current.chipFor("a")).toBe("hear");
   });
 
+  it("a late Start response cannot silence the input after a new Take claimed it", async () => {
+    await fakeClock();
+    let finishStart = () => {};
+    slow.play = () => new Promise<void>((resolve) => { finishStart = resolve; });
+    const { hook } = setup();
+    act(() => hook.result.current.press("a", SOURCE));
+    await advance(0);
+    expect(calls).toContain("setPlaying(true)");
+    let claimed = false;
+    act(() => {
+      void hearClaim()!.then(() => { claimed = true; });
+    });
+    await advance(HEAR_LET_GO_MS);
+    expect(claimed).toBe(true);
+    expect(calls.at(-1)).toBe("gate(off)");
+    const before = calls.length;
+    finishStart();
+    await advance(0);
+    expect(calls.slice(before)).toEqual([]);
+  });
+
   it("a stop whose clear never answers: a Session's prepare waits HEAR_LET_GO_MS at most, and no stray clear follows", async () => {
     await fakeClock();
     const { hook, set } = setup();

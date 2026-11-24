@@ -939,6 +939,14 @@ export function useSessionRun(input: SessionRunInput) {
   const bandVolumeRef = useRef(bandVolume);
   bandVolumeRef.current = bandVolume;
 
+  const canPlayAlong = useMemo(() => {
+    if (!current || step?.kind !== "exercise" || !["focus", "next", "recap", "review"].includes(step.role)) return false;
+    const { path } = current;
+    const chosen = chosenLevelOf(progress, path);
+    const level = levelOfStep(path, step.stepId)?.id ?? path.level;
+    return path.id !== CUSTOM_PATH_ID && level === "beginner" && (!chosen || chosen.id === "beginner");
+  }, [current, step, progress]);
+
   // Listen first (card #28): Watch with Sound plays one pass on the engine.
   // While it has the engine (`demoOn`) the transport is the demo's, never a Take's.
   const listen = useListenDemo({
@@ -946,6 +954,7 @@ export function useSessionRun(input: SessionRunInput) {
     isPlaying,
     take,
     ready: !!take && ((run.phase === "ready" && onExercise) || run.phase === "timedReady"),
+    canPlayAlong,
     shown: view === "session",
     instrument: input.state.instrument,
     lineup: input.lineup,
@@ -1802,11 +1811,20 @@ export function useSessionRun(input: SessionRunInput) {
     [begin, plan, chosenPending],
   );
 
+  // The Step page's preview and its Take start in the same key and at the same tempo.
+  const stepPlayback = useCallback(
+    (path: PathDoc, exercise: Exercise) => {
+      const takes = takesOf(progress, path.id, exercise.id);
+      return {
+        bpm: lastCaughtTake(takes)?.bpm ?? exercise.tempo.rungs[0]?.bpm ?? 60,
+        variantSeed: CHOSEN_VARIANT.seed ?? stepPageSeed(exercise, takes, chosenKeysRef.current[chosenKeyId(path.id, exercise.id)]),
+      };
+    },
+    [progress],
+  );
   /** One Exercise, from its Step's page: a short Session of just that. */
   const playExercise = useCallback(
     (path: PathDoc, pathStep: Step, exercise: Exercise) => {
-      const takes = takesOf(progress, path.id, exercise.id);
-      const last = lastCaughtTake(takes);
       // A custom Exercise's document is not a pack's: the runner holds it.
       if (path.id === CUSTOM_PATH_ID) setCustomPath(path);
       begin({
@@ -1822,19 +1840,14 @@ export function useSessionRun(input: SessionRunInput) {
             stepId: pathStep.id,
             exerciseId: exercise.id,
             title: exercise.title,
-            bpm: last?.bpm ?? exercise.tempo.rungs[0]?.bpm ?? 60,
+            ...stepPlayback(path, exercise),
             minutes: 5,
-            // The key chosen for it, else the next in turn, as Today picks
-            // it (card #93). The harness pins one for its pictures.
-            variantSeed:
-              CHOSEN_VARIANT.seed ??
-              stepPageSeed(exercise, takes, chosenKeysRef.current[chosenKeyId(path.id, exercise.id)]),
             why: { code: "chosen", values: { step: pathStep.title } },
           },
         ],
       }, { untimed: true });
     },
-    [begin, progress],
+    [begin, stepPlayback],
   );
 
   /**
@@ -2650,6 +2663,7 @@ export function useSessionRun(input: SessionRunInput) {
     setMinutes,
     practiceView: preview ? ("neck" as PracticeView) : practiceView,
     setPracticeView,
+    stepPlayback,
     /** The tour's look at a ready screen, not a Session being played. */
     preview,
     viewHintSeen,

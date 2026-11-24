@@ -666,6 +666,8 @@
       "legendShift": "= 手移位",
       "watch": "觀看",
       "watchStop": "停止",
+      "playAlong": "跟著示範彈（不評分）",
+      "stopPlayAlong": "停止跟彈",
       "watchTitle": "依此速度逐一點亮各音。沒有聲音，不評分。",
       "watchAgain": "再看一次",
       "watchSoundTitle": "先數一小節，再以此速度聽一遍，音符隨聲音亮起。不評分。",

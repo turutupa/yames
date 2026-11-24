@@ -10,7 +10,7 @@ import { DEFAULT_TEST_STATE, mockInvoke, setInvokeResponse } from "../../../test
 import { useSessionRun } from "./useSessionRun";
 import type { SessionRunInput } from "./useSessionRun";
 import { LISTEN_SOUND_KEY } from "../../../session/listenDemo";
-import type { SongBacking } from "../../../songs/types";
+import type { SongBacking, SongTransport } from "../../../songs/types";
 import type { MainView } from "../../main-window/MainHeader";
 import { load } from "@tauri-apps/plugin-store";
 
@@ -88,6 +88,51 @@ const takeLoads = () => calls("load_song").filter(([, a]) => !isDemo((a as { bac
 describe("useSessionRun — listen first", () => {
   beforeEach(() => mockInvoke.mockClear());
 
+  it("rehearses a beginner Take at its selected tempo and key without input, score, or progression", async () => {
+    const h = mount();
+    await playOne(h);
+    const { take, listen } = h.result.current;
+    expect(listen.canPlayAlong).toBe(true);
+    expect(listen.playingAlong).toBe(false);
+    const inputAsks = h.startInput.mock.calls.length;
+    const schedules = calls("load_score_schedule").length;
+    act(() => listen.start("playAlong"));
+    await waitFor(() => expect(playing(true)).toHaveLength(1));
+    const { transport, backing } = demoLoads()[0][1] as { transport: SongTransport; backing: SongBacking };
+    expect(transport.range).toEqual(take!.range);
+    expect(transport.tempoMap).toEqual(take!.score.tempoMap);
+    expect(transport.countInBars).toBe(1);
+    expect(transport.loops).toBe(false);
+    const guide = backing.tracks.find(t => t.guide)!;
+    expect(guide.notes.map(n => n.midi)).toEqual(take!.pitches.map(n => n.midi));
+    expect(gates().find(g => g.on)!.at).toBeLessThan(lastAt("set_playing", { playing: true }));
+    h.set({ isPlaying: true });
+    expect(h.result.current.listen.playingAlong).toBe(true);
+    expect(h.result.current.run.phase).toBe("ready");
+    expect(calls("load_score_schedule")).toHaveLength(schedules);
+    expect(h.startInput.mock.calls.length).toBe(inputAsks);
+    act(() => h.result.current.listen.stop());
+    h.set({ isPlaying: false });
+    await waitFor(() => expect(h.result.current.prepared).toBe(true));
+    expect(h.result.current.run.outcomes).toEqual([]);
+    expect(takeLoads().at(-1)![1]).not.toHaveProperty("backing.tracks.0.guide", true);
+  });
+
+  it.each(["intermediate", "advanced"])("offers only the one-pass demo for a %s exercise", async (level) => {
+    const h = mount();
+    await waitFor(() => expect(h.result.current.paths.length).toBeGreaterThan(0));
+    const path = h.result.current.paths.find(p => p.id === "alternate-picking")!;
+    const stepId = path.levels!.find(l => l.id === level)!.stepIds[0];
+    const step = path.steps.find(s => s.id === stepId)!;
+    act(() => h.result.current.actions.playExercise(path, step, step.exercises[0]));
+    await waitFor(() => expect(h.result.current.prepared).toBe(true));
+    expect(h.result.current.listen.canPlayAlong).toBe(false);
+    act(() => h.result.current.listen.start("playAlong"));
+    expect(h.result.current.listen.active).toBe(false);
+    act(() => h.result.current.listen.start());
+    await waitFor(() => expect(demoLoads()).toHaveLength(1));
+  });
+
   it("plays the demo song without a Take, an input or a schedule", async () => {
     const h = mount();
     await playOne(h);
@@ -125,6 +170,30 @@ describe("useSessionRun — listen first", () => {
     expect(first.at).toBeLessThan(lastAt("load_song"));
     expect(again.at).toBeGreaterThan(play);
     expect(again.lengthMs).toBe(first.lengthMs);
+  });
+
+  it.each([1, 2])("returns to the independent Take when input protection fails on arm %i", async (refusal) => {
+    const h = mount();
+    await playOne(h);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    let arms = 0;
+    setInvokeResponse("set_listen_demo", (a) => {
+      if ((a as Gate).on && ++arms === refusal) throw new Error("engine busy");
+      return null;
+    });
+    try {
+      act(() => h.result.current.listen.start("playAlong"));
+      await waitFor(() => expect(warn).toHaveBeenCalled());
+      await waitFor(() => expect(h.result.current.prepared).toBe(true));
+      expect(h.result.current.run.phase).toBe("ready");
+      expect(h.result.current.listen.active).toBe(false);
+      expect(playing(true)).toHaveLength(refusal === 1 ? 0 : 1);
+      expect(lastAt("set_playing", { playing: false })).toBeGreaterThan(lastAt("set_playing", { playing: true }));
+      expect(gates().at(-1)?.on).toBe(false);
+    } finally {
+      setInvokeResponse("set_listen_demo", null);
+      warn.mockRestore();
+    }
   });
 
   it("a fresh page tells the engine the input is the player's, at once", async () => {

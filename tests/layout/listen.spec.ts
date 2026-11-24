@@ -11,6 +11,33 @@ import { openShot, insideViewport, notHitTestable } from "./fits";
 
 const SHOTS = process.env.LISTEN_SHOTS;
 
+test("a Path exercise plays a reference in place and stops when its Take opens", async ({ page }) => {
+  await openShot(page, "step-detail", { width: 1400, height: 900 });
+  const row = page.locator(".session-exercise:has([data-testid^='play-'])").first();
+  const hear = row.getByTestId(/^hear-/);
+  await hear.click();
+  await expect(hear).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("session-take")).toHaveCount(0);
+  await row.getByTestId(/^play-/).click();
+  await expect(page.getByTestId("session-take")).toHaveAttribute("data-phase", "ready");
+  await expect(page.getByTestId("practice-watch")).toHaveAttribute("aria-pressed", "false");
+});
+
+for (const size of [{ width: 1400, height: 900 }, { width: 390, height: 844 }]) {
+  test(`a beginner can rehearse with the reference and then start an independent Take at ${size.width}px`, async ({ page }) => {
+    await openShot(page, "session-neck-fingers", size);
+    const guide = page.getByTestId("coach-play-along");
+    await guide.click();
+    await expect(guide).toContainText("Stop play-along");
+    await expect(page.getByTestId("session-take")).toHaveAttribute("data-phase", "ready");
+    await expect(page.getByTestId("session-listen-note")).toBeVisible();
+    await page.getByTestId("session-big").click();
+    await expect(page.getByTestId("session-take")).toHaveAttribute("data-phase", "playing", { timeout: 10_000 });
+    await expect(guide).toHaveCount(0);
+    await expect(page.getByTestId("session-listen-note")).toHaveCount(0);
+  });
+}
+
 for (const size of [
   { width: 1400, height: 900 },
   { width: 390, height: 844 },
@@ -27,18 +54,25 @@ for (const size of [
     expect(await notHitTestable(page, '[data-testid="practice-sound"]')).toEqual([]);
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/ready-watch-sound-${size.width}.png` });
 
+    const now = () => page.evaluate(() => {
+      const note = window.__NECK__?.current?.getSnapshot().notes.find(n => n.kind === "now");
+      return note ? [note.string, note.fret].join("/") : null;
+    });
+    const first = await now();
+    expect(first).toBeTruthy();
     await watch.click();
     await expect(watch).toHaveAttribute("aria-pressed", "true");
     // Past the count-in: a note is NOW, the dots count, and it is still the ready screen.
     await expect(page.locator('[data-testid="practice-beats"] i[data-on]')).toHaveCount(1, { timeout: 5000 });
-    await page.waitForTimeout(4200);
+    // The sweep has moved from its first note; this follows playback even on a busy host.
+    await expect.poll(async () => (await now()) ?? first, { timeout: 15_000 }).not.toBe(first);
     await expect(watch).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator('[data-testid="session-live"]')).toHaveCount(0);
     await expect(page.locator('[data-testid="session-take"]')).toHaveAttribute("data-phase", "ready");
     // The input line says the app is playing it, not "Play a note to check."
     await expect(page.locator('[data-testid="session-listen-note"]')).toContainText("Playing it for you");
     await expect(page.locator('[data-testid="session-input-on"]')).toHaveCount(0);
-        // Start take stays pressable while it plays: it stops the demo, then starts the Take.
+    // Start take stays pressable while it plays: it stops the demo, then starts the Take.
     await expect(page.locator('[data-testid="session-big"]')).toBeEnabled();
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/mid-listen-${size.width}.png` });
 

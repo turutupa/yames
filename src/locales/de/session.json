@@ -668,6 +668,8 @@
       "legendShift": "= die Hand rückt",
       "watch": "Ansehen",
       "watchStop": "Stopp",
+      "playAlong": "Mitspielen (ohne Wertung)",
+      "stopPlayAlong": "Mitspielen beenden",
       "watchTitle": "Die Töne der Reihe nach im Tempo aufleuchten lassen. Ohne Ton, ohne Bewertung.",
       "watchAgain": "Nochmal ansehen",
       "watchSoundTitle": "Einmal in diesem Tempo hören, nach einem Takt Einzählen, die Töne leuchten beim Klingen. Nichts wird bewertet.",

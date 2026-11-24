@@ -268,7 +268,7 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
       void enqueue(async () => {
         if (generation.current !== mine) return;
         try {
-          await setListenDemo(true, { lengthMs: demo.lengthMs }).catch(() => {});
+          await setListenDemo(true, { lengthMs: demo.lengthMs });
           const importer = await import("../../../songs/import");
           const transport = importer.buildTransport(demo.score, demo.range, {
             loops: false,
@@ -311,8 +311,10 @@ export function useExerciseHear(input: ExerciseHearInput): ExerciseHear {
           selfStart.current = false;
           startSent.current = true;
           await started;
+          // A slow Start may answer after a Take has already claimed the input.
+          if (generation.current !== mine) return;
           // Armed again as it starts to sound: the deadline is from now.
-          await setListenDemo(true, { lengthMs: demo.lengthMs }).catch(() => {});
+          await setListenDemo(true, { lengthMs: demo.lengthMs });
           if (generation.current !== mine) return;
           clearBound();
           bound.current = setTimeout(() => {

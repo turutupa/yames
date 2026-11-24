@@ -29,6 +29,8 @@ function demo(over: Partial<ListenDemoControl> = {}): ListenDemoControl {
     setSound: vi.fn(),
     active: false,
     playing: false,
+    canPlayAlong: false,
+    playingAlong: false,
     heard: 0,
     start: vi.fn(),
     stop: vi.fn(),

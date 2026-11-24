@@ -666,6 +666,8 @@
       "legendNext": "next",
       "watch": "Watch",
       "watchStop": "Stop",
+      "playAlong": "Play along (ungraded)",
+      "stopPlayAlong": "Stop play-along",
       "watchTitle": "Light the notes in order at this tempo. No sound, nothing graded.",
       "watchAgain": "Watch again",
       "watchSoundTitle": "Hear one pass at this tempo after a bar of count-in, the notes lit as they sound. Nothing graded.",

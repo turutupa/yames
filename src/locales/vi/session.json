@@ -666,6 +666,8 @@
       "legendShift": "= tay dịch chuyển",
       "watch": "Xem",
       "watchStop": "Dừng",
+      "playAlong": "Chơi theo mẫu (không chấm điểm)",
+      "stopPlayAlong": "Dừng phát mẫu",
       "watchTitle": "Sáng lần lượt từng nốt theo tempo này. Không có tiếng, không chấm điểm.",
       "watchAgain": "Xem lại",
       "watchSoundTitle": "Nghe một lượt ở tempo này sau một ô nhịp đếm vào, các nốt sáng khi vang lên. Không chấm điểm.",

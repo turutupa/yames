@@ -33,9 +33,11 @@ import {
 } from "../../../ipc";
 import type { JamBand } from "../../../jam";
 import { LISTEN_SOUND_KEY, buildListenDemo } from "../../../session/listenDemo";
+import { writtenOut } from "../../../session/take";
 import type { TakePlan } from "../../../session/take";
 
-export type ListenPhase = "off" | "on" | "stopping" | "stopped";
+type ListenMode = "preview" | "playAlong";
+type ListenPhase = "off" | ListenMode | "stopping" | "stopped";
 
 export type ListenDemoInput = {
   enqueue: (work: () => Promise<unknown>) => Promise<unknown>;
@@ -44,6 +46,8 @@ export type ListenDemoInput = {
   take: TakePlan | null;
   /** A ready screen (a Take's, or a timed block's) is on: the only place a demo plays. */
   ready: boolean;
+  /** A beginner exercise in a practice block can be rehearsed for the full Take. */
+  canPlayAlong: boolean;
   /** The Session's view is on screen. */
   shown: boolean;
   instrument?: string;
@@ -61,9 +65,11 @@ export type ListenDemoControl = {
   active: boolean;
   /** The demo is playing, as Watch shows it. */
   playing: boolean;
+  canPlayAlong: boolean;
+  playingAlong: boolean;
   /** How many demos have finished on this screen: Watch says "again" after one. */
   heard: number;
-  start: () => void;
+  start: (mode?: ListenMode) => void;
   /**
    * Stop it. `tail: false` when something the player plays starts straight
    * after (a warm-up's Start): the input counts at once rather than after the
@@ -139,25 +145,24 @@ export function useListenDemo(input: ListenDemoInput): ListenDemoControl {
     });
   }, []);
 
-  const start = useCallback(() => {
-    const { take: plan, ready: onReady, instrument, lineup, bandVolume } = latest.current;
-    if (!plan || !onReady || phaseRef.current !== "off") return;
+  const start = useCallback((mode: ListenMode = "preview") => {
+    const { take: plan, ready: onReady, shown: onScreen, canPlayAlong, instrument, lineup, bandVolume } = latest.current;
+    if (!plan || !onReady || !onScreen || phaseRef.current !== "off" || (mode === "playAlong" && !canPlayAlong)) return;
     const mine = ++generation.current;
-    phaseRef.current = "on";
-    setPhase("on");
+    phaseRef.current = mode;
+    setPhase(mode);
     playingTake.current = plan;
     latest.current.onTakeOff?.();
-    const demo = buildListenDemo(plan, { instrument, lineup, bandVolume });
+    const part = mode === "playAlong" ? { ...plan, exercise: writtenOut(plan.exercise, plan.bars) } : plan;
+    const demo = buildListenDemo(part, { instrument, lineup, bandVolume });
     void latest.current.enqueue(async () => {
       if (generation.current !== mine) return;
       try {
         await setPlaying(false).catch(() => {});
         // Nothing for the scorer, and nothing the input hears counts: the
         // demo is never heard as a Take, nor as practice.
-        await clearScoreSchedule().catch(() => {});
-        await setListenDemo(true, { lengthMs: demo.lengthMs }).catch((err) => {
-          console.warn("[yames] the engine was not told a listen demo is playing", err);
-        });
+        await clearScoreSchedule();
+        await setListenDemo(true, { lengthMs: demo.lengthMs });
         const importer = await import("../../../songs/import");
         const transport = importer.buildTransport(demo.score, demo.range, {
           loops: false,
@@ -169,14 +174,14 @@ export function useListenDemo(input: ListenDemoInput): ListenDemoControl {
         await setSongMix(demo.mix);
         if (generation.current !== mine) return;
         await setPlaying(true);
+        if (generation.current !== mine) return;
         // Armed again as it starts to sound: the deadline is from now, so a
         // slow load cannot let the last note through.
-        await setListenDemo(true, { lengthMs: demo.lengthMs }).catch((err) => {
-          console.warn("[yames] the engine was not told the listen demo started", err);
-        });
+        await setListenDemo(true, { lengthMs: demo.lengthMs });
       } catch (err) {
         console.warn("[yames] the listen demo would not load", err);
         if (generation.current === mine) {
+          await setPlaying(false).catch(() => {});
           await clearSong().catch(() => {});
           await liftGate(false);
           phaseRef.current = "stopped";
@@ -198,7 +203,7 @@ export function useListenDemo(input: ListenDemoInput): ListenDemoControl {
 
   // The song played to its end and stopped itself.
   useEffect(() => {
-    if (phase !== "on") return;
+    if (phase !== "preview" && phase !== "playAlong") return;
     const off = onJamEnded(() => stop());
     return () => {
       void off.then((fn) => fn()).catch(() => {});
@@ -207,7 +212,7 @@ export function useListenDemo(input: ListenDemoInput): ListenDemoControl {
 
   // Leaving the ready screen, the Session, or a new pattern: it stops.
   useEffect(() => {
-    if (phaseRef.current !== "on") return;
+    if (phaseRef.current !== "preview" && phaseRef.current !== "playAlong") return;
     if (!ready || !shown || (playingTake.current && take !== playingTake.current)) stop();
   }, [ready, shown, take, stop]);
 
@@ -217,7 +222,10 @@ export function useListenDemo(input: ListenDemoInput): ListenDemoControl {
   }, [take]);
 
   return useMemo(
-    () => ({ sound, setSound, active: phase !== "off", playing: phase === "on", heard, start, stop }),
-    [sound, setSound, phase, heard, start, stop],
+    () => ({
+      sound, setSound, active: phase !== "off", playing: phase === "preview" || phase === "playAlong",
+      canPlayAlong: input.canPlayAlong, playingAlong: phase === "playAlong", heard, start, stop,
+    }),
+    [sound, setSound, phase, input.canPlayAlong, heard, start, stop],
   );
 }
