@@ -1633,6 +1633,7 @@ pub async fn start_evaluation(
         let listener = midi.lock().unwrap();
         listener.set_onset_callback(move |velocity| {
             let onset = crate::onset::Onset {
+                rhythm_ts_ns: None,
                 ts_ns: crate::clock::now_ns(),
                 amplitude: velocity as f32 / 127.0,
                 centroid: 0.0, // no spectral info from MIDI

@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
@@ -20,6 +20,10 @@ pub struct Onset {
     /// that out; the pitch pass subtracts it.
     #[serde(rename = "tsNs")]
     pub ts_ns: u64,
+    /// Acoustic attack in the beat log's timebase. MIDI and injected events
+    /// already use that clock. The original timestamp still drives grading.
+    #[serde(skip)]
+    pub rhythm_ts_ns: Option<u64>,
     /// Peak amplitude at onset (0.0–1.0)
     pub amplitude: f32,
     /// Spectral centroid at onset (Hz) — higher = brighter sound
@@ -64,6 +68,8 @@ pub struct TempoContext {
     /// A score is loaded, so what is due is known. See
     /// [`KNOWN_SCORE_REFRACTORY_FACTOR`].
     known_score: AtomicBool,
+    /// Actual playback lead minus the lead already applied to logged beats.
+    rhythm_output_delta_ns: AtomicI64,
 }
 
 impl TempoContext {
@@ -74,8 +80,25 @@ impl TempoContext {
             is_playing: AtomicBool::new(false),
             played_interval_cms: AtomicU32::new(0),
             known_score: AtomicBool::new(false),
+            rhythm_output_delta_ns: AtomicI64::new(0),
         }
     }
+    /// ALSA provides the queued frames before the first sample in this buffer.
+    /// Other hosts use the existing output estimate. A missing or implausible
+    /// driver timestamp likewise leaves that estimate in place.
+    #[cfg(any(target_os = "linux", test))]
+    pub fn set_rhythm_output_lead(&self, measured: Option<Duration>, beat_lead_ns: u64) {
+        let delta = measured
+            .filter(|d| !d.is_zero() && *d <= Duration::from_millis(500))
+            .map_or(0, |d| d.as_nanos() as i64 - beat_lead_ns.min(i64::MAX as u64) as i64);
+        self.rhythm_output_delta_ns.store(delta, Ordering::Relaxed);
+    }
+
+    fn acoustic_grid_ts_ns(&self, raw_ns: u64, detection_delay_ns: u64) -> u64 {
+        let attack = raw_ns.saturating_sub(detection_delay_ns);
+        attack.saturating_add_signed(-self.rhythm_output_delta_ns.load(Ordering::Relaxed))
+    }
+
     pub fn set_bpm(&self, bpm: u16) {
         self.bpm_x100.store((bpm as u32) * 100, Ordering::Relaxed);
     }
@@ -481,7 +504,14 @@ impl OnsetDetector {
         let free_tap = crate::capture::global().free_tap();
         free_tap.set_rate(sample_rate);
         free_tap.set_detection_delay_ns(core.detection_delay_ns());
-        let mut emit = |onset: Onset| on_onset(onset);
+        let detection_delay_ns = core.detection_delay_ns();
+        let mut emit = |mut onset: Onset| {
+            // Both detectors emit on aubio's timebase, including a soft
+            // attack held until the primary could claim it. Keep raw grading
+            // and pitch timestamps separate from the acoustic rhythm clock.
+            onset.rhythm_ts_ns = Some(tempo_ctx.acoustic_grid_ts_ns(onset.ts_ns, detection_delay_ns));
+            on_onset(onset);
+        };
         let mut in_demo = false;
 
         while alive.load(Ordering::SeqCst) {
@@ -678,16 +708,16 @@ impl OnsetCore {
     /// `h_end`, which is `h_start + hop`. So the attack is `ts_ns - delay`,
     /// to within half a hop.
     ///
-    /// **Only the pitch pass applies this.** `ts_ns` stays the moment aubio
+    /// The pitch pass and acoustic rhythm inference apply this separately.
+    /// `ts_ns` stays the moment aubio
     /// called the peak, because everything that times a note is calibrated
     /// against that: the scorer's per-Take lag (`estimate_constant_lag_ms`,
     /// `NOMINAL_LAG_MS`), the calibration cache, free play's running offset
     /// and every deadline that waits for an onset to arrive. A constant
     /// shift changes no deviation's spread, so evenness and notes heard
     /// gain nothing from moving it, and every cached offset would be wrong
-    /// by this much. The pitch pass is the one consumer that puts an
-    /// onset's time onto the input's own samples (`score::notes`), and it
-    /// is where reading at `ts_ns` meant reading 25 ms into the note.
+    /// by this much. The pitch pass uses the attack on the input's own
+    /// samples, and rhythm inference compares that attack with the audible click.
     pub fn detection_delay_ns(&self) -> u64 {
         (self.detector.get_delay() as f64 * 1e9 / self.sample_rate as f64) as u64
     }
@@ -945,6 +975,7 @@ impl OnsetCore {
 
                 let onset = Onset {
                     ts_ns: now_ns,
+                    rhythm_ts_ns: None,
                     amplitude: rms.clamp(0.0, 1.0),
                     // aubio doesn't expose spectral centroid directly;
                     // field is preserved for schema compatibility and
@@ -1214,6 +1245,7 @@ impl PendingCluster {
     fn flush(self) -> Onset {
         Onset {
             ts_ns: self.loudest_ts_ns,
+            rhythm_ts_ns: None,
             amplitude: self.summed_amp.clamp(0.0, 1.0),
             centroid: self.centroid,
             confidence: self.max_confidence,
@@ -1242,6 +1274,61 @@ mod tests {
 
     fn approx_eq(a: f32, b: f32, eps: f32) -> bool {
         (a - b).abs() < eps
+    }
+
+    #[test]
+    fn acoustic_clock_preserves_existing_lead_and_rejects_invalid_measurements() {
+        let ctx = TempoContext::new(120, 1);
+        const MS: u64 = 1_000_000;
+        for (lead, expected_ms) in [
+            (Some(Duration::from_millis(60)), 76),
+            (Some(Duration::from_millis(50)), 86),
+            (Some(Duration::from_millis(40)), 96),
+            (None, 86),
+            (Some(Duration::ZERO), 86),
+            (Some(Duration::from_secs(20)), 86),
+        ] {
+            ctx.set_rhythm_output_lead(lead, 50 * MS);
+            assert_eq!(ctx.acoustic_grid_ts_ns(110 * MS, 24 * MS), expected_ms * MS);
+        }
+    }
+
+    #[test]
+    fn acoustic_grid_replays_delayed_quarters_and_actual_displaced_sixths() {
+        use crate::instrument::Instrument;
+        use crate::timing::{BeatTick, RhythmInference};
+
+        // D1 raw detection times in milliseconds from the first logged quarter.
+        // DGX tools run 1795546899: 28 attacks on quarters, originally called
+        // sextuplets at confidence 1. A separate simultaneous two-monitor run
+        // measured the output click 46–48 ms after its logged position.
+        let quarters = [574,1080,1577,2076,2580,3082,3580,4078,4578,5075,5579,6084,6581,7080,
+            7580,8079,8577,9075,9579,10079,10575,11078,11579,12083,12580,13076,13584,14079];
+        // DGX run 1795547394: the microphone's waveform independently put the
+        // attacks 58 ms before the 160 BPM click (one sixth is 62.5 ms).
+        let displaced = [762,1140,1509,1886,2264,2642,3014,3390,3762,4142,4512,4888,5265,5637,
+            6019,6389,6764,7137,7514,7890,8260,8641,9015,9394,9767,10140,10517,10893,11266,
+            11642,12012,12388];
+        let delay = OnsetCore::new(&Instrument::ElectricGuitar.profile(), 48_000).detection_delay_ns();
+        const MS: u64 = 1_000_000;
+        for (bpm, raw, divisor) in [(120, quarters.as_slice(), 1), (160, displaced.as_slice(), 6)] {
+            let ctx = TempoContext::new(bpm, 1);
+            ctx.set_rhythm_output_lead(Some(Duration::from_millis(57)), 10 * MS);
+            let mut grid = RhythmInference::new();
+            grid.update_reference(&BeatTick {
+                ts_ns: 1_000 * MS, beat_index: 0, is_downbeat: true,
+                expected_interval_ms: 60_000.0 / f64::from(bpm), subdivision_index: 0,
+                subdivision_total: 1, beats_per_bar: 4, bar_beat: 0, song_position: None,
+            });
+            for &ms in raw {
+                grid.push_onset(ctx.acoustic_grid_ts_ns((ms + 1_000) * MS, delay));
+                grid.refit();
+                if grid.is_locked() {
+                    assert_eq!(grid.current_divisor(), divisor, "{bpm} BPM at {ms} ms");
+                }
+            }
+            assert!(grid.is_locked(), "{bpm} BPM");
+        }
     }
 
     #[test]
@@ -1603,6 +1690,7 @@ mod tests {
     fn mk_onset(ts_ns: u64, amp: f32, centroid: f32, conf: f32) -> Onset {
         Onset {
             ts_ns,
+            rhythm_ts_ns: None,
             amplitude: amp,
             centroid,
             confidence: conf,

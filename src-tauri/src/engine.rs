@@ -6167,6 +6167,8 @@ impl MetronomeEngine {
         let exit_state = state.clone();
         let exit_sink = app_handle.clone();
         let exit_tempo = self.tempo_ctx.clone();
+        #[cfg(target_os = "linux")]
+        let acoustic_tempo = self.tempo_ctx.clone();
         // The event loop's own handle, for a jam that ends its own form:
         // that is a stop, and a stop takes the onset detector's playing gate
         // down with it.
@@ -6638,7 +6640,7 @@ impl MetronomeEngine {
             // builds the stream, and called inside the probe's allocation
             // span below, so the probe proves it allocates nothing.
             let mut priority = crate::callback_priority::CallbackPriority::new();
-            let render = move |data: &mut [f32]| {
+            let render = move |data: &mut [f32], _presentation_lead: Option<std::time::Duration>| {
                     let frames = data.len() / channels;
 
                     // Which pair of outputs everything this buffer plays
@@ -6686,6 +6688,10 @@ impl MetronomeEngine {
                     // reached the DAC yet).
                     let buffer_us = (frames as u64 * 1_000_000) / sr as u64;
                     let output_latency_us = buffer_us + device_latency_us_cb;
+                    #[cfg(target_os = "linux")]
+                    if let Some(tempo) = &acoustic_tempo {
+                        tempo.set_rhythm_output_lead(_presentation_lead, output_latency_us * 1000);
+                    }
                     // Published for the take writer, which has to know how
                     // late the mic's version of the band is. One relaxed
                     // store: no lock, no allocation, no branch.
@@ -8589,7 +8595,19 @@ impl MetronomeEngine {
                 // `priority` above it), inside the probe's allocation span.
                 let built = device.build_output_stream(
                     &config,
-                    move |data: &mut [f32], _info: &cpal::OutputCallbackInfo| render(data),
+                    move |data: &mut [f32], _info: &cpal::OutputCallbackInfo| {
+                        // CPAL's ALSA backend reports the device's queued playback
+                        // frames. WASAPI and CoreAudio synthesize this field from
+                        // the buffer length, already accounted for by the engine.
+                        #[cfg(target_os = "linux")]
+                        let lead = {
+                            let ts = _info.timestamp();
+                            ts.playback.duration_since(&ts.callback)
+                        };
+                        #[cfg(not(target_os = "linux"))]
+                        let lead = None;
+                        render(data, lead);
+                    },
                     |err| {
                         eprintln!("Audio stream error: {}", err);
                     },
@@ -8611,7 +8629,10 @@ impl MetronomeEngine {
             #[cfg(target_os = "android")]
             let mut stream = match crate::android_audio::open_output_stream(
                 &android_format,
-                render,
+                {
+                    let mut render = render;
+                    move |data| render(data, None)
+                },
                 output_dead.clone(),
             ) {
                 Ok(s) => s,

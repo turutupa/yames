@@ -1404,7 +1404,7 @@ impl TimingAnalyzer {
                     // matter because they're exactly the off-grid hits
                     // that signal a higher divisor than the matcher
                     // currently scores.
-                    rhythm_inference.push_onset(onset.ts_ns);
+                    rhythm_inference.push_onset(onset.rhythm_ts_ns.unwrap_or(onset.ts_ns));
                     // D3b — count every observed onset against the
                     // active segment. Matched ones are bumped on the
                     // matching path; the difference is "spurious".
@@ -4405,6 +4405,7 @@ mod tests {
             for slot in 0..4u8 {
                 if !drop(q, slot) {
                     analyzer.log_onset(Onset {
+                        rhythm_ts_ns: None,
                         ts_ns: anchor + (quarter_ns / 4) * u64::from(slot),
                         amplitude: 0.6,
                         centroid: 900.0,
@@ -6318,6 +6319,7 @@ mod tests {
         let base_ns: u64 = 1_000;
         for i in 0..TICKS {
             analyzer.log_onset(Onset {
+                rhythm_ts_ns: None,
                 ts_ns: base_ns + i as u64,
                 amplitude: 0.8,
                 centroid: 900.0,
@@ -6518,6 +6520,7 @@ mod tests {
             for j in 0..divisor {
                 let ts = anchor + (quarter_ns / divisor as u64) * j as u64;
                 analyzer.log_onset(Onset {
+                    rhythm_ts_ns: None,
                     ts_ns: ts,
                     amplitude: 0.6,
                     centroid: 900.0,
@@ -6532,6 +6535,7 @@ mod tests {
                 });
                 if let Some(gap_ms) = ghost_after_ms {
                     analyzer.log_onset(Onset {
+                        rhythm_ts_ns: None,
                         ts_ns: ts + (gap_ms * 1_000_000.0) as u64,
                         amplitude: 0.6,
                         centroid: 900.0,
@@ -6705,7 +6709,7 @@ mod tests {
                 .recv_timeout(std::time::Duration::from_secs(10))
                 .expect("the analysis loop never scored the tick");
             assert_eq!(index, q);
-            analyzer.log_onset(Onset { ts_ns: anchor, amplitude: 0.6, centroid: 900.0, confidence: 1.0 });
+            analyzer.log_onset(Onset { rhythm_ts_ns: None, ts_ns: anchor, amplitude: 0.6, centroid: 900.0, confidence: 1.0 });
             wait_for_onsets_taken(&analyzer);
         }
         analyzer.stop();
@@ -6993,6 +6997,7 @@ mod tests {
             if q < PLAYED_QUARTERS {
                 for slot in 0..4u64 {
                     analyzer.log_onset(Onset {
+                        rhythm_ts_ns: None,
                         ts_ns: anchor + (quarter_ns / 4) * slot,
                         amplitude: 0.6,
                         centroid: 900.0,
@@ -7291,7 +7296,7 @@ mod notes_pass_tests {
         let analyzer = TimingAnalyzer::new(Arc::new(Mutex::new(VecDeque::new())));
         let notes = analyzer.notes.clone();
         assert!(!notes.midi_seen.load(Ordering::Acquire));
-        analyzer.log_midi_onset(Onset { ts_ns: 1, amplitude: 0.5, centroid: 0.0, confidence: 1.0 });
+        analyzer.log_midi_onset(Onset { rhythm_ts_ns: None, ts_ns: 1, amplitude: 0.5, centroid: 0.0, confidence: 1.0 });
         assert!(notes.midi_seen.load(Ordering::Acquire));
         let schedule = ScoreSchedule {
             onsets: vec![crate::score::ExpectedOnset { id: 0, beat: 0.0, note_ids: vec![0], soft: false, accent: false }],
@@ -7394,7 +7399,7 @@ mod listen_demo_tests {
     use super::*;
 
     fn onset(ts_ns: u64) -> Onset {
-        Onset { ts_ns, amplitude: 0.5, centroid: 0.0, confidence: 1.0 }
+        Onset { rhythm_ts_ns: None, ts_ns, amplitude: 0.5, centroid: 0.0, confidence: 1.0 }
     }
 
     fn queued(ta: &TimingAnalyzer) -> Vec<u64> {
