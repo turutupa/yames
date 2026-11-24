@@ -1421,7 +1421,7 @@ fn a_song_seek_after_the_last_onset_owes_nothing_until_the_loop_returns() {
     run.note_song_beat(0, 8, 101, 1000.0, 0, 4);
     run.note_song_beat(960, 8, 102, 1500.0, 1, 4);
     let mut live = Vec::new();
-    run.settle(2200.0, &mut live);
+    run.settle(1500.0 + LIVE_HOLD_MS, &mut live);
     let report = run.report(&ScoreWeights::default()).unwrap();
     assert_eq!(report.results.iter().map(|r| (r.pass, r.id)).collect::<Vec<_>>(), [(1, 42), (1, 43)]);
     assert_eq!(live.iter().map(|r| (r.pass, r.id)).collect::<Vec<_>>(), [(1, 42), (1, 43)]);

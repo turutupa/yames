@@ -1636,7 +1636,7 @@ fn measure_take_lag(
             schedule
                 .onsets
                 .iter()
-                .filter(|o| o.beat >= 0.0 && (!schedule.loops || o.beat < length))
+                .filter(|o| o.beat >= 0.0 && origin + o.beat >= beats.first_expected && (!schedule.loops || o.beat < length))
                 .filter_map(|o| beats.time_at_beat(origin + o.beat)),
         );
     }
@@ -2705,7 +2705,7 @@ impl ScheduleRun {
             let origin = pass as f64 * length;
             for o in &self.pass_onsets {
                 let abs = origin + o.beat;
-                if abs >= from && abs <= to {
+                if abs >= from.max(self.beats.first_expected) && abs <= to {
                     if let Some(t) = self.beats.time_at_beat(abs) {
                         expected.push(t);
                     }
