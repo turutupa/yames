@@ -2738,10 +2738,11 @@ impl RhythmInference {
                 .count();
             short_gaps * 8 <= self.onset_history.len() - 1
         };
-        // Keep the widened window clear of the sixteenth-note offbeat even
-        // at fast tempos (at 200 BPM that offbeat is just 75 ms away).
+        // The nearest supported offbeat is a sixth of a quarter away. Leave
+        // room around it for onset jitter, on both sides of the beat.
+        let first_offbeat_ns = beat_interval_ns / 6;
         let quarter_window = ((tempo_aware_window_ms(self.last_beat_interval_ms) * 1_000_000.0) as u64)
-            .min(beat_interval_ns / 5);
+            .min(first_offbeat_ns.saturating_sub(6_000_000));
         let fit_for = |d| {
             let tolerance = (sparse_quarters && d == 1).then_some(quarter_window);
             compute_divisor_fit(&self.onset_history, reference_ns, beat_interval_ns, d, tolerance)
@@ -4712,6 +4713,22 @@ mod tests {
                 inference.refit();
             }
             assert_eq!(inference.current_divisor(), divisor);
+        }
+    }
+
+    #[test]
+    fn sparse_sextuplet_offbeats_still_lock_on_both_sides_of_a_fast_click() {
+        let quarter_ns = 375_000_000; // 160 BPM
+        for phase_ns in [quarter_ns / 6, quarter_ns - quarter_ns / 6] {
+            let mut inference = RhythmInference::new();
+            inference.update_reference(&tick(0, 0, 0, 1, 375.0));
+            for i in 0..32 {
+                let jitter_ns = (i % 3) * 4_000_000;
+                inference.push_onset(i * quarter_ns + phase_ns + jitter_ns - 4_000_000);
+                inference.refit();
+            }
+            assert!(inference.is_locked());
+            assert_eq!(inference.current_divisor(), 6);
         }
     }
 
