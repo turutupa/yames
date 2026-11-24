@@ -1404,7 +1404,10 @@ impl TimingAnalyzer {
                     // matter because they're exactly the off-grid hits
                     // that signal a higher divisor than the matcher
                     // currently scores.
-                    rhythm_inference.push_onset(onset.rhythm_ts_ns.unwrap_or(onset.ts_ns));
+                    match onset.rhythm_ts_ns {
+                        Some(ts) => rhythm_inference.push_clocked_onset(ts, true),
+                        None => rhythm_inference.push_onset(onset.ts_ns),
+                    }
                     // D3b — count every observed onset against the
                     // active segment. Matched ones are bumped on the
                     // matching path; the difference is "spurious".
@@ -2661,6 +2664,8 @@ const SPARSE_LOCK_FIT: f64 = 0.875;
 pub struct RhythmInference {
     /// Recent onset timestamps (ns, monotonic clock).
     onset_history: VecDeque<u64>,
+    /// Consecutive attacks for which the device supplied an output phase reference.
+    acoustic_reference_count: usize,
     /// Reference: most recent downbeat (`subdivision_index == 0`).
     /// Phase of each onset is measured against this anchor.
     last_downbeat_ns: Option<u64>,
@@ -2687,6 +2692,7 @@ impl RhythmInference {
     pub fn new() -> Self {
         Self {
             onset_history: VecDeque::with_capacity(ONSET_WINDOW_CAP),
+            acoustic_reference_count: 0,
             last_downbeat_ns: None,
             last_beat_interval_ms: 0.0,
             subdivision_total: 1,
@@ -2701,10 +2707,19 @@ impl RhythmInference {
     /// Push a new onset into the rolling window. Older onsets are
     /// evicted to keep the window at `ONSET_WINDOW_CAP`.
     pub fn push_onset(&mut self, ts_ns: u64) {
+        self.push_clocked_onset(ts_ns, false);
+    }
+
+    pub(crate) fn push_clocked_onset(&mut self, ts_ns: u64, acoustic_reference: bool) {
         self.onset_history.push_back(ts_ns);
         while self.onset_history.len() > ONSET_WINDOW_CAP {
             self.onset_history.pop_front();
         }
+        self.acoustic_reference_count = if acoustic_reference {
+            (self.acoustic_reference_count + 1).min(self.onset_history.len())
+        } else {
+            0
+        };
     }
 
     /// Refresh the inference's reference frame from the latest beat
@@ -2761,7 +2776,11 @@ impl RhythmInference {
         let quarter_window = ((tempo_aware_window_ms(self.last_beat_interval_ms) * 1_000_000.0) as u64)
             .min(first_offbeat_ns.saturating_sub(6_000_000));
         let fit_for = |d| {
-            let tolerance = (sparse_quarters && d == 1).then_some(quarter_window);
+            // The widened quarter tolerance absorbs unknown I/O lag. Once
+            // every attack has a device phase reference, use the ordinary
+            // musical fit for quarters as well as the finer subdivisions.
+            let unknown_phase = self.acoustic_reference_count < self.onset_history.len();
+            let tolerance = (unknown_phase && sparse_quarters && d == 1).then_some(quarter_window);
             compute_divisor_fit(&self.onset_history, reference_ns, beat_interval_ns, d, tolerance)
         };
 

@@ -80,7 +80,7 @@ impl TempoContext {
             is_playing: AtomicBool::new(false),
             played_interval_cms: AtomicU32::new(0),
             known_score: AtomicBool::new(false),
-            rhythm_output_delta_ns: AtomicI64::new(0),
+            rhythm_output_delta_ns: AtomicI64::new(i64::MIN),
         }
     }
     /// ALSA provides the queued frames before the first sample in this buffer.
@@ -90,13 +90,13 @@ impl TempoContext {
     pub fn set_rhythm_output_lead(&self, measured: Option<Duration>, beat_lead_ns: u64) {
         let delta = measured
             .filter(|d| !d.is_zero() && *d <= Duration::from_millis(500))
-            .map_or(0, |d| d.as_nanos() as i64 - beat_lead_ns.min(i64::MAX as u64) as i64);
+            .map_or(i64::MIN, |d| d.as_nanos() as i64 - beat_lead_ns.min(i64::MAX as u64) as i64);
         self.rhythm_output_delta_ns.store(delta, Ordering::Relaxed);
     }
 
-    fn acoustic_grid_ts_ns(&self, raw_ns: u64, detection_delay_ns: u64) -> u64 {
-        let attack = raw_ns.saturating_sub(detection_delay_ns);
-        attack.saturating_add_signed(-self.rhythm_output_delta_ns.load(Ordering::Relaxed))
+    fn acoustic_grid_ts_ns(&self, raw_ns: u64, detection_delay_ns: u64) -> Option<u64> {
+        let delta = self.rhythm_output_delta_ns.load(Ordering::Relaxed);
+        (delta != i64::MIN).then(|| raw_ns.saturating_sub(detection_delay_ns).saturating_add_signed(-delta))
     }
 
     pub fn set_bpm(&self, bpm: u16) {
@@ -509,7 +509,7 @@ impl OnsetDetector {
             // Both detectors emit on aubio's timebase, including a soft
             // attack held until the primary could claim it. Keep raw grading
             // and pitch timestamps separate from the acoustic rhythm clock.
-            onset.rhythm_ts_ns = Some(tempo_ctx.acoustic_grid_ts_ns(onset.ts_ns, detection_delay_ns));
+            onset.rhythm_ts_ns = tempo_ctx.acoustic_grid_ts_ns(onset.ts_ns, detection_delay_ns);
             on_onset(onset);
         };
         let mut in_demo = false;
@@ -1281,15 +1281,15 @@ mod tests {
         let ctx = TempoContext::new(120, 1);
         const MS: u64 = 1_000_000;
         for (lead, expected_ms) in [
-            (Some(Duration::from_millis(60)), 76),
-            (Some(Duration::from_millis(50)), 86),
-            (Some(Duration::from_millis(40)), 96),
-            (None, 86),
-            (Some(Duration::ZERO), 86),
-            (Some(Duration::from_secs(20)), 86),
+            (Some(Duration::from_millis(60)), Some(76)),
+            (Some(Duration::from_millis(50)), Some(86)),
+            (Some(Duration::from_millis(40)), Some(96)),
+            (None, None),
+            (Some(Duration::ZERO), None),
+            (Some(Duration::from_secs(20)), None),
         ] {
             ctx.set_rhythm_output_lead(lead, 50 * MS);
-            assert_eq!(ctx.acoustic_grid_ts_ns(110 * MS, 24 * MS), expected_ms * MS);
+            assert_eq!(ctx.acoustic_grid_ts_ns(110 * MS, 24 * MS), expected_ms.map(|ms| ms * MS));
         }
     }
 
@@ -1309,11 +1309,22 @@ mod tests {
         let displaced = [762,1140,1509,1886,2264,2642,3014,3390,3762,4142,4512,4888,5265,5637,
             6019,6389,6764,7137,7514,7890,8260,8641,9015,9394,9767,10140,10517,10893,11266,
             11642,12012,12388];
-        let delay = OnsetCore::new(&Instrument::ElectricGuitar.profile(), 48_000).detection_delay_ns();
+        // Run 1795548775: both signals recorded in the same stereo PCM frame,
+        // measured positive one-sixth at 120 BPM (median +83.11 ms).
+        let after = [627,1136,1637,2134,2639,3154,3658,4158,4653,5159,5656,6157,6659,7153,
+            7660,8157,8656,9156,9655,10155,10657,11159,11659,12159,12660,13158,13655,14159,
+            14660,15155,15657,16158];
+        let delay = OnsetCore::new(&Instrument::ElectricGuitar.profile(), 44_100).detection_delay_ns();
         const MS: u64 = 1_000_000;
-        for (bpm, raw, divisor) in [(120, quarters.as_slice(), 1), (160, displaced.as_slice(), 6)] {
+        for (bpm, raw, divisor, delta) in [
+            (120, quarters.as_slice(), 1, 36),
+            (160, displaced.as_slice(), 6, 47),
+            (120, after.as_slice(), 6, 36),
+        ] {
             let ctx = TempoContext::new(bpm, 1);
-            ctx.set_rhythm_output_lead(Some(Duration::from_millis(57)), 10 * MS);
+            // The steady ALSA queue implied ~36 ms more than the model; an
+            // independent click monitor measured ~47 ms on this virtual rig.
+            ctx.set_rhythm_output_lead(Some(Duration::from_millis(32 + delta)), 32 * MS);
             let mut grid = RhythmInference::new();
             grid.update_reference(&BeatTick {
                 ts_ns: 1_000 * MS, beat_index: 0, is_downbeat: true,
@@ -1321,7 +1332,7 @@ mod tests {
                 subdivision_total: 1, beats_per_bar: 4, bar_beat: 0, song_position: None,
             });
             for &ms in raw {
-                grid.push_onset(ctx.acoustic_grid_ts_ns((ms + 1_000) * MS, delay));
+                grid.push_clocked_onset(ctx.acoustic_grid_ts_ns((ms + 1_000) * MS, delay).unwrap(), true);
                 grid.refit();
                 if grid.is_locked() {
                     assert_eq!(grid.current_divisor(), divisor, "{bpm} BPM at {ms} ms");
