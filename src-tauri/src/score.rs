@@ -311,6 +311,11 @@ pub struct PlayedOnset {
 /// that again.
 #[derive(Debug, Clone, Default)]
 pub struct BeatMap {
+    // Songs reports the exact score position of each metrical beat. In 6/8
+    // two of these positions span a quarter. A seek can start between them.
+    song_beats: Vec<f64>,
+    first_expected: f64,
+    initial_quarter_ms: f64,
     beats_ms: Vec<f64>,
     /// Which logged quarter each bar opened on, as the engine counted them.
     /// Empty when nobody said, which is only a fixture's beat map.
@@ -363,10 +368,27 @@ impl BeatMap {
         self.beats_ms.push(time_ms);
     }
 
+    fn last_logged_beat(&self) -> f64 {
+        self.song_beats.last().copied().unwrap_or_else(|| self.len().saturating_sub(1) as f64)
+    }
+
+    fn end_of_last_beat(&self) -> f64 {
+        let width = match self.song_beats.as_slice() {
+            [.., previous, last] => last - previous,
+            _ => 1.0,
+        };
+        self.last_logged_beat() + width
+    }
+
     /// Which played bar a beat falls in, from 0. Before the first beat is the
     /// first bar: a note a hair early belongs to the bar it was aiming at.
     pub fn bar_at_beat(&self, beat: f64) -> u32 {
-        let beat = beat.max(0.0);
+        let beat = if self.song_beats.len() >= 2 {
+            let (i, fraction) = interpolant(&self.song_beats, beat);
+            (i as f64 + fraction).max(0.0)
+        } else {
+            (beat - self.first_expected).max(0.0)
+        };
         let per_bar = if self.beats_per_bar > 0 {
             self.beats_per_bar
         } else {
@@ -419,7 +441,12 @@ impl BeatMap {
     /// after a step at bar 9.
     pub fn interval_ms_at(&self, beat: f64) -> f64 {
         if self.beats_ms.len() < 2 {
-            return 500.0;
+            return if self.initial_quarter_ms > 0.0 { self.initial_quarter_ms } else { 500.0 };
+        }
+        if !self.song_beats.is_empty() {
+            let (i, _) = interpolant(&self.song_beats, beat);
+            return ((self.beats_ms[i + 1] - self.beats_ms[i]) /
+                (self.song_beats[i + 1] - self.song_beats[i])).max(1.0);
         }
         let i = (beat.floor().max(0.0) as usize).min(self.beats_ms.len() - 2);
         (self.beats_ms[i + 1] - self.beats_ms[i]).max(1.0)
@@ -464,7 +491,12 @@ impl BeatMap {
             if next > self.beats_ms.len() {
                 break;
             }
-            let Some(end) = self.time_at_beat(next as f64) else { break };
+            let end_beat = if self.song_beats.is_empty() {
+                next as f64
+            } else {
+                self.song_beats.get(next).copied().unwrap_or_else(|| self.end_of_last_beat())
+            };
+            let Some(end) = self.time_at_beat(end_beat) else { break };
             bars.push((self.beats_ms[start], end));
         }
         bars
@@ -483,6 +515,13 @@ impl BeatMap {
             return None;
         }
         let last = self.beats_ms.len() - 1;
+        if let Some(&first) = self.song_beats.first() {
+            if last == 0 {
+                return Some(self.beats_ms[0] + (beat - first) * self.interval_ms_at(first));
+            }
+            let (i, fraction) = interpolant(&self.song_beats, beat);
+            return Some(self.beats_ms[i] + fraction * (self.beats_ms[i + 1] - self.beats_ms[i]));
+        }
         let i = beat.floor() as usize;
         let frac = beat - beat.floor();
         if i >= last {
@@ -501,6 +540,13 @@ impl BeatMap {
             return None;
         }
         let last = self.beats_ms.len() - 1;
+        if let Some(&first) = self.song_beats.first() {
+            if last == 0 {
+                return Some(first + (time_ms - self.beats_ms[0]) / self.interval_ms_at(first));
+            }
+            let (i, fraction) = interpolant(&self.beats_ms, time_ms);
+            return Some(self.song_beats[i] + fraction * (self.song_beats[i + 1] - self.song_beats[i]));
+        }
         if time_ms < self.beats_ms[0] {
             let interval = self.interval_ms_at(0.0);
             return Some((time_ms - self.beats_ms[0]) / interval);
@@ -528,6 +574,13 @@ impl BeatMap {
 // ──────────────────────────────────────────────────────────────────────
 // Alignment
 // ──────────────────────────────────────────────────────────────────────
+
+/// The bracketing pair in a strictly growing sequence, extrapolating from
+/// the nearest pair at either end. Used in both directions of the song clock.
+fn interpolant(axis: &[f64], value: f64) -> (usize, f64) {
+    let i = axis.partition_point(|&x| x <= value).saturating_sub(1).min(axis.len() - 2);
+    (i, (value - axis[i]) / (axis[i + 1] - axis[i]))
+}
 
 /// Cost of leaving an expected onset unplayed. Soft onsets pay
 /// `SOFT_SKIP_COST` instead.
@@ -1352,7 +1405,8 @@ fn match_attempt_graded(
         .and_then(|p| beats.beat_at_time(p.time_ms))
         .unwrap_or(0.0);
     let passes = if schedule.loops {
-        ((last_beat / length).floor() as i64 + 1).clamp(1, 4096) as u32
+        let reached = if beats.song_beats.is_empty() { last_beat } else { last_beat.max(beats.last_logged_beat()) };
+        ((reached / length).floor() as i64 + 1).clamp(1, 4096) as u32
     } else {
         1
     };
@@ -1373,7 +1427,8 @@ fn match_attempt_graded(
         let expected: Vec<ExpectedOnset> = schedule
             .onsets
             .iter()
-            .filter(|o| o.beat >= 0.0 && (!schedule.loops || o.beat < length))
+            .filter(|o| o.beat >= 0.0 && origin + o.beat >= beats.first_expected &&
+                (!schedule.loops || o.beat < length))
             .cloned()
             .collect();
         let times: Vec<f64> = expected
@@ -1408,7 +1463,7 @@ fn match_attempt_graded(
         // dropped rather than reported (LP C4).
         let lead = windows.first().copied().unwrap_or(0.0);
         let pass_start = beats
-            .time_at_beat(origin)
+            .time_at_beat(origin.max(beats.first_expected))
             .map(|t| t - lead)
             .unwrap_or(f64::MIN);
         let pass_end = if pass + 1 < passes {
@@ -1615,13 +1670,13 @@ impl Tally {
         // because the Take was over, which is not a miss, and with misses now
         // costing the number it must not count as one. A stored beat map that
         // has no quarters at all reaches nothing, and nothing is due.
-        let last_logged = beats.len().saturating_sub(1) as f64;
+        let last_logged = beats.last_logged_beat();
         // Except at the end of a non-looping pass, which leaves no quarter
         // after it to log: the engine stops on the pass's last sample, so the
         // notes inside the last quarter (an eighth on its "and") were played
         // out, not cut off. A silent 64-note Take said "of 63 notes" for it.
         // The same rule as `finished_bars_of`.
-        let played_out = !schedule.loops && !beats.is_empty() && beats.len() as f64 >= length;
+        let played_out = !schedule.loops && !beats.is_empty() && beats.end_of_last_beat() >= length;
         let beat_of: std::collections::HashMap<u32, f64> =
             schedule.onsets.iter().map(|o| (o.id, o.beat)).collect();
         let mut tally = Self {
@@ -1705,7 +1760,7 @@ fn grade_take(input: GradeInputs<'_>, score: f32, calibration: TakeCalibration) 
 
     // The detector's own opinion, from the first beat on: a count-in that the
     // player noodled through has nothing to do with this Take.
-    let first_beat_ms = beats.time_at_beat(0.0).unwrap_or(0.0);
+    let first_beat_ms = beats.time_at_beat(beats.first_expected).unwrap_or(0.0);
     let mut confidences: Vec<f64> = played
         .iter()
         .filter(|p| p.time_ms >= first_beat_ms - 100.0)
@@ -2117,6 +2172,8 @@ fn ratio(part: u32, whole: u32) -> f32 {
 /// dropped rather than reported — see `match_attempt`.
 #[derive(Debug, Clone)]
 pub struct ScheduleRun {
+    song_clock: Option<(SongScoreClock, u64)>,
+    song_first_pass: Option<u32>,
     schedule: ScoreSchedule,
     beats: BeatMap,
     played: Vec<PlayedOnset>,
@@ -2163,6 +2220,17 @@ pub struct ScheduleRun {
     /// Said on the grade: the pitch pass with this serial is running and its
     /// grade will follow.
     notes_pending: Option<u64>,
+}
+
+/// Positions in the original song's ticks. The first traversal can begin
+/// inside a portion; every subsequent traversal still starts at its head.
+#[derive(Debug, Clone, Copy, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct SongScoreClock {
+    pub range_start_tick: u32,
+    pub start_tick: u32,
+    pub quarter_ms: f64,
+    pub seek_after_ns: Option<u64>,
 }
 
 /// How long after an expected onset's matching window closes its live verdict
@@ -2246,6 +2314,8 @@ impl ScheduleRun {
         let smallest_gap = smallest_gap_beats(&schedule.onsets).unwrap_or(1.0);
         Self {
             schedule,
+            song_clock: None,
+            song_first_pass: None,
             beats: BeatMap::default(),
             played: Vec::with_capacity(512),
             started: false,
@@ -2264,6 +2334,56 @@ impl ScheduleRun {
             technique_shift_s: 0.0,
             notes_pending: None,
         }
+    }
+
+    pub fn with_song_clock(mut self, clock: Option<(SongScoreClock, u64)>) -> Self {
+        if let Some((at, _)) = clock {
+            self.beats.first_expected = (at.start_tick.saturating_sub(at.range_start_tick) as f64 /
+                TICKS_PER_QUARTER as f64).min(pass_length(&self.schedule));
+            self.beats.initial_quarter_ms = at.quarter_ms;
+            self.settled = self.pass_onsets.partition_point(|o| o.beat < self.beats.first_expected) as u64;
+        }
+        self.song_clock = clock;
+        self
+    }
+
+    pub fn uses_song_clock(&self) -> bool {
+        self.song_clock.is_some()
+    }
+
+    /// The written position comes from the same notification that moved the
+    /// tab cursor. The monotonic timestamp drops clicks already in flight
+    /// when a seek replaced the run. Keep IDs and the full loop length.
+    pub fn note_song_beat(&mut self, tick: u32, pass: u32, ts_ns: u64, wall_ms: f64, bar_beat: u32, beats_per_bar: u32) {
+        let Some((clock, loaded_ns)) = self.song_clock else { return };
+        if ts_ns < loaded_ns || tick < clock.range_start_tick {
+            return;
+        }
+        let relative = (tick - clock.range_start_tick) as f64 / TICKS_PER_QUARTER as f64;
+        let length = pass_length(&self.schedule);
+        if relative >= length {
+            return;
+        }
+        let first_pass = match self.song_first_pass {
+            Some(first) => first,
+            None if relative >= self.beats.first_expected => pass,
+            None if self.schedule.loops && pass > 0 => pass - 1,
+            None => return,
+        };
+        let Some(lap) = pass.checked_sub(first_pass) else { return };
+        let at = relative + lap as f64 * length;
+        if self.beats.song_beats.last().is_some_and(|&last| at <= last)
+            || self.beats.beats_ms.last().is_some_and(|&last| wall_ms <= last) {
+            return;
+        }
+        self.song_first_pass = Some(first_pass);
+        self.started = true;
+        if bar_beat == 0 || self.beats.is_empty() {
+            self.beats.bar_starts.push(self.beats.len());
+        }
+        self.beats.beats_per_bar = beats_per_bar.max(1);
+        self.beats.song_beats.push(at);
+        self.beats.beats_ms.push(wall_ms);
     }
 
     /// The written pitches the pitch pass checks the notes against: one per
@@ -2487,7 +2607,7 @@ impl ScheduleRun {
         let length = pass_length(&self.schedule);
         // The last quarter the engine actually reported. Nothing past it is
         // judged, however long ago its nominal time was.
-        let last_logged = (self.beats.len() - 1) as f64;
+        let last_logged = self.beats.last_logged_beat();
 
         // ── How far the cursor can go ──────────────────────────────────
         let start = self.settled;
@@ -2612,7 +2732,10 @@ impl ScheduleRun {
         out: &mut Vec<LiveOnset>,
     ) {
         let n = self.pass_onsets.len();
-        let lo = first.saturating_sub(LIVE_CONTEXT);
+        let first_playable = if pass == 0 {
+            self.pass_onsets.partition_point(|o| o.beat < self.beats.first_expected)
+        } else { 0 };
+        let lo = first.saturating_sub(LIVE_CONTEXT).max(first_playable);
         let hi = (last + 1 + LIVE_CONTEXT).min(n);
         let expected = &self.pass_onsets[lo..hi];
         let origin = pass as f64 * length;
@@ -2695,7 +2818,7 @@ impl ScheduleRun {
 fn finished_bars_of(beats: &BeatMap, schedule: &ScoreSchedule) -> u32 {
     let finished = beats.finished_bars();
     let length = pass_length(schedule);
-    if schedule.loops || beats.is_empty() || (beats.len() as f64) < length {
+    if schedule.loops || beats.is_empty() || beats.end_of_last_beat() < length {
         return finished;
     }
     finished.max(beats.bar_at_beat(length - 1e-6) + 1)
@@ -2720,7 +2843,10 @@ fn median_interval_ms(beats: &BeatMap) -> f64 {
     let mut gaps: Vec<f64> = beats
         .beats_ms
         .windows(2)
-        .map(|w| (w[1] - w[0]).max(1.0))
+        .enumerate()
+        .map(|(i, w)| (if beats.song_beats.is_empty() { w[1] - w[0] } else {
+            (w[1] - w[0]) / (beats.song_beats[i + 1] - beats.song_beats[i])
+        }).max(1.0))
         .collect();
     gaps.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
     median(&gaps)

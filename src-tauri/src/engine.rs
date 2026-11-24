@@ -7399,6 +7399,10 @@ impl MetronomeEngine {
                     // in cache, and a walk over the voices that are already
                     // sounding. No allocation, no free, no lock, and nothing
                     // that depends on how far the seek went.
+                    // The start of this buffer is also the origin of its frame delays.
+                    // Record it before consuming a seek, so an older queued buffer
+                    // can never be mistaken for the new cursor by the scorer.
+                    let song_buffer_ns = if song_active { crate::clock::now_ns() } else { 0 };
                     if song_active && !song_ended_here {
                         if let Some(target) = song_shared.take_seek() {
                             if let Some(song) = cached.song.as_deref() {
@@ -7664,7 +7668,7 @@ impl MetronomeEngine {
                                         let notif = song_notification(
                                             t,
                                             session,
-                                            crate::clock::now_ns() + total_delay_us * 1000,
+                                            song_buffer_ns + total_delay_us * 1000,
                                             total_delay_us,
                                             level,
                                             song_pass,
@@ -9036,6 +9040,10 @@ impl MetronomeEngine {
                 // is playing and score against THAT.
                 if let Ok(mut log) = beat_log.lock() {
                     log.push_back(BeatTick {
+                        song_position: (notif.song_bar != crate::song::NO_SONG_BAR).then_some((
+                            notif.song_tick, notif.song_pass,
+                            notif.ts_ns.saturating_sub(notif.delay_us * 1000),
+                        )),
                         ts_ns: notif.ts_ns,
                         beat_index: notif.beat,
                         is_downbeat: notif.is_downbeat,

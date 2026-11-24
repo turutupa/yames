@@ -359,6 +359,7 @@ fn replay(spec: &PlayedSpec, key: RefractoryKey) -> Replay {
     for q in 0..quarters {
         for s in 0..click_total {
             ticks.push(BeatTick {
+                song_position: None,
                 ts_ns: LEAD_NS + q as u64 * quarter_ns + s as u64 * click_step_ns,
                 beat_index: q,
                 is_downbeat: s == 0 && q % 4 == 0,
@@ -1058,6 +1059,7 @@ fn one_note_a_beat_d1_logs_never_lock_a_finer_grid() {
             };
             if take_tick {
                 inference.update_reference(&BeatTick {
+                    song_position: None,
                     ts_ns: quarters[qi] * 1_000_000,
                     beat_index: qi as u32,
                     is_downbeat: qi % 4 == 0,

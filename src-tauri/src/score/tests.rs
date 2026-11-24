@@ -1324,3 +1324,106 @@ fn a_part_played_to_its_end_owes_every_note_even_in_its_last_quarter() {
     assert_eq!(g.due, 39, "beats 0 to 19 logged: eighths up to 19.0 are due; {g:?}");
     assert_eq!(g.not_reached, 25);
 }
+
+
+#[test]
+fn song_seek_grades_only_the_written_notes_after_the_clicked_tick() {
+    // As in the bar-46 Windows reproduction: click an eighth note half-way
+    // between two transport beats. The next click is not beat zero.
+    let schedule = ScoreSchedule {
+        onsets: (0..992).map(|id| ExpectedOnset {
+            id, beat: id as f64 / 2.0, note_ids: vec![id], soft: false, accent: false,
+        }).collect(),
+        length_beats: 496.0,
+        loops: false,
+    };
+    let mut run = ScheduleRun::new(schedule).with_song_clock(Some((SongScoreClock {
+        range_start_tick: 0, start_tick: 174_240, quarter_ms: 625.0, seek_after_ns: None,
+    }, 100))).with_calibration_seed(Some(0.0));
+    run.note_song_beat(960, 0, 99, 0.0, 1, 4); // pending click from before the seek
+    for i in 0..5 {
+        run.note_song_beat((182 + i) * 960, 0, 110 + i as u64, 1312.5 + i as f64 * 625.0, (182 + i) % 4, 4);
+    }
+    for i in 0..8 {
+        run.note_onset(PlayedOnset { time_ms: 1000.0 + i as f64 * 312.5, amplitude: 1.0, confidence: 1.0 });
+    }
+    let mut live = Vec::new();
+    run.settle(4100.0, &mut live);
+    let hit_ids = |rows: &[OnsetResult]| rows.iter().filter(|r| r.state == OnsetState::Hit).map(|r| r.id).collect::<Vec<_>>();
+    let report = run.report(&ScoreWeights::default()).unwrap();
+    assert_eq!(hit_ids(&report.results), (363..371).collect::<Vec<_>>());
+    assert_eq!(report.results.first().unwrap().id, 363);
+    assert_eq!(live.iter().filter(|r| r.state == OnsetState::Hit).map(|r| r.id).collect::<Vec<_>>(), (363..371).collect::<Vec<_>>());
+}
+
+#[test]
+fn song_seek_into_a_loop_grades_the_partial_pass_then_the_full_portion() {
+    let mut run = ScheduleRun::new(ScoreSchedule {
+        onsets: (0..8).map(|id| ExpectedOnset {
+            id, beat: id as f64 / 2.0, note_ids: vec![id], soft: false, accent: false,
+        }).collect(),
+        length_beats: 4.0, loops: true,
+    }).with_song_clock(Some((SongScoreClock {
+        range_start_tick: 3840, start_tick: 6240, quarter_ms: 600.0, seek_after_ns: None,
+    }, 0))).with_calibration_seed(Some(0.0));
+    // Eighth-note clicks; a seek on a later transport lap begins a fresh grade.
+    for i in 0..11u32 {
+        let half = 5 + i;
+        let wall_ms = 1000.0 + i as f64 * 300.0;
+        run.note_song_beat(3840 + (half % 8) * 480, 7 + half / 8, i as u64, wall_ms, half % 8, 8);
+        run.note_onset(PlayedOnset { time_ms: wall_ms, amplitude: 1.0, confidence: 1.0 });
+    }
+    let report = run.report(&ScoreWeights::default()).unwrap();
+    let expected: Vec<_> = (5..8).map(|id| (0, id)).chain((0..8).map(|id| (1, id))).collect();
+    assert_eq!(report.results.iter().map(|r| (r.pass, r.id)).collect::<Vec<_>>(), expected);
+    assert!(report.results.iter().all(|r| r.state == OnsetState::Hit));
+    assert!(report.results.iter().all(|r| r.deviation_ms.unwrap().abs() < 1e-6));
+    let mut live = Vec::new();
+    run.settle(4500.0, &mut live);
+    assert_eq!(live.iter().map(|r| (r.pass, r.id)).collect::<Vec<_>>(), expected);
+}
+
+#[test]
+fn a_backward_song_seek_rejects_an_older_buffer_even_if_it_sounds_later() {
+    let schedule = ScoreSchedule {
+        onsets: (0..32).map(|id| onset(id, id as f64 * 0.5)).collect(),
+        length_beats: 16.0, loops: false,
+    };
+    let mut run = ScheduleRun::new(schedule).with_song_clock(Some((SongScoreClock {
+        range_start_tick: 0, start_tick: 1920, quarter_ms: 500.0, seek_after_ns: Some(100),
+    }, 100)));
+    // Two pre-rendered beats from the old bar, including a later loop pass.
+    run.note_song_beat(12 * 960, 3, 99, 1100.0, 0, 4);
+    run.note_song_beat(13 * 960, 3, 99, 1200.0, 1, 4);
+    assert!(!run.has_started());
+    // 4/4 quarter clicks at 120 BPM followed by a bar of 6/8 at 150 BPM.
+    for (tick, wall, beat, meter) in [
+        (1920, 1500.0, 2, 4), (2880, 2000.0, 3, 4), (3840, 2500.0, 0, 6),
+        (4320, 2700.0, 1, 6), (4800, 2900.0, 2, 6),
+    ] {
+        run.note_song_beat(tick, 0, 101, wall, beat, meter);
+        run.note_onset(PlayedOnset { time_ms: wall, amplitude: 1.0, confidence: 1.0 });
+    }
+    let report = run.report(&ScoreWeights::default()).unwrap();
+    assert_eq!(report.results.iter().filter(|r| r.state == OnsetState::Hit).map(|r| r.id).collect::<Vec<_>>(), [4, 6, 8, 9, 10]);
+    assert_eq!(run.beats.interval_ms_at(4.5), 400.0);
+}
+
+#[test]
+fn a_song_seek_after_the_last_onset_owes_nothing_until_the_loop_returns() {
+    let mut run = ScheduleRun::new(ScoreSchedule {
+        onsets: vec![onset(42, 0.0), onset(43, 1.0)], length_beats: 4.0, loops: true,
+    }).with_song_clock(Some((SongScoreClock {
+        range_start_tick: 0, start_tick: 3600, quarter_ms: 500.0, seek_after_ns: None,
+    }, 100)));
+    // The seek fell after the last metrical beat too. The first notification
+    // belongs to the next traversal; a silent second pass still owes its notes.
+    run.note_song_beat(0, 8, 101, 1000.0, 0, 4);
+    run.note_song_beat(960, 8, 102, 1500.0, 1, 4);
+    let mut live = Vec::new();
+    run.settle(2200.0, &mut live);
+    let report = run.report(&ScoreWeights::default()).unwrap();
+    assert_eq!(report.results.iter().map(|r| (r.pass, r.id)).collect::<Vec<_>>(), [(1, 42), (1, 43)]);
+    assert_eq!(live.iter().map(|r| (r.pass, r.id)).collect::<Vec<_>>(), [(1, 42), (1, 43)]);
+    assert!(report.results.iter().all(|r| r.state == OnsetState::Miss));
+}

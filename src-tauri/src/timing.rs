@@ -22,6 +22,9 @@ use crate::session_log::{
 /// actually playing — see `RhythmInference` below.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct BeatTick {
+    /// The transport's written tick and loop pass, for Songs grading.
+    #[serde(skip)]
+    pub song_position: Option<(u32, u32, u64)>,
     /// Monotonic timestamp in nanoseconds (shared clock)
     #[serde(rename = "tsNs")]
     pub ts_ns: u64,
@@ -396,7 +399,7 @@ pub struct TimingAnalyzer {
 
 /// What `load_exercise_schedule` was handed: the schedule, the Exercise's pass
 /// bars, and the written pitch of each note for the pitch pass.
-type LoadedSchedule = (ScoreSchedule, Vec<PassBar>, Vec<crate::pitch::ScoreNote>, Vec<crate::score::verify::NoteDetail>);
+type LoadedSchedule = (ScoreSchedule, Vec<PassBar>, Vec<crate::pitch::ScoreNote>, Vec<crate::score::verify::NoteDetail>, Option<(crate::score::SongScoreClock, u64)>);
 
 /// Right notes on a Session Take (`score::notes`), the second half of its
 /// grade.
@@ -617,7 +620,7 @@ impl TimingAnalyzer {
         pitches: Vec<crate::pitch::ScoreNote>,
         input_rate: Option<u32>,
     ) {
-        self.load_exercise_with_details(schedule, pass_bars, pitches, Vec::new(), input_rate);
+        self.load_exercise_with_details(schedule, pass_bars, pitches, Vec::new(), input_rate, None);
     }
 
     /// [`Self::load_exercise_with_notes`], with what else is known of each
@@ -632,6 +635,7 @@ impl TimingAnalyzer {
         pitches: Vec<crate::pitch::ScoreNote>,
         details: Vec<crate::score::verify::NoteDetail>,
         input_rate: Option<u32>,
+        song_clock: Option<crate::score::SongScoreClock>,
     ) {
         self.notes.forget();
         let wanted = pass_bars.iter().any(|b| b.metric == "noteIdentity")
@@ -652,7 +656,8 @@ impl TimingAnalyzer {
         } else {
             self.notes.tap.disarm();
         }
-        *self.schedule.lock().unwrap() = Some((schedule, pass_bars, pitches, details));
+        *self.schedule.lock().unwrap() = Some((schedule, pass_bars, pitches, details,
+            song_clock.map(|clock| (clock, clock.seek_after_ns.unwrap_or_else(crate::clock::now_ns)))));
         self.schedule_version
             .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     }
@@ -1236,11 +1241,12 @@ impl TimingAnalyzer {
                         .lock()
                         .unwrap()
                         .clone()
-                        .map(|(schedule, pass_bars, pitches, details)| {
+                        .map(|(schedule, pass_bars, pitches, details, song_clock)| {
                             // A schedule loaded with pass bars is a Session
                             // Take; only those get the lag correction.
                             let session_take = !pass_bars.is_empty();
                             ScheduleRun::new(schedule)
+                                .with_song_clock(song_clock)
                                 .with_calibration_seed(initial_calibration_offset_ms)
                                 .with_lag_correction(session_take)
                                 .with_pass_bars(pass_bars)
@@ -1625,11 +1631,14 @@ impl TimingAnalyzer {
                     take_watch.quarter(std::time::Instant::now());
                 }
                 for beat in beats.iter().filter(|b| b.subdivision_index == 0) {
-                    run.note_quarter_in_bar(
-                        beat.is_downbeat,
-                        ts_ns_to_wall_ms(beat.ts_ns, beat_base_wall_ms, beat_base_ns) as f64,
-                        beat.beats_per_bar as u32,
-                    );
+                    let wall = ts_ns_to_wall_ms(beat.ts_ns, beat_base_wall_ms, beat_base_ns) as f64;
+                    if run.uses_song_clock() {
+                        if let Some((tick, pass, buffer_ns)) = beat.song_position {
+                            run.note_song_beat(tick, pass, buffer_ns, wall, beat.bar_beat, beat.beats_per_bar.into());
+                        }
+                    } else {
+                        run.note_quarter_in_bar(beat.is_downbeat, wall, beat.beats_per_bar.into());
+                    }
                 }
                 // The Take starts here, at its first downbeat. A MIDI note
                 // from before it (a keyboard tried out on the ready screen,
@@ -4076,6 +4085,7 @@ mod tests {
 
     fn tick(ts_ns: u64, beat_index: u32, sub_index: u8, sub_total: u8, interval_ms: f64) -> BeatTick {
         BeatTick {
+            song_position: None,
             ts_ns,
             beat_index,
             is_downbeat: sub_index == 0 && beat_index % 4 == 0,
@@ -4399,6 +4409,7 @@ mod tests {
                 let mut log = beat_log.lock().unwrap();
                 for s in 0..2u8 {
                     log.push_back(BeatTick {
+                        song_position: None,
                         ts_ns: anchor + (quarter_ns / 2) * u64::from(s),
                         beat_index: q,
                         is_downbeat: s == 0 && q % 4 == 0,
@@ -5992,6 +6003,7 @@ mod tests {
         let make_ticks = |count: u32, base_ts_ns: u64, first_beat_index: u32| -> Vec<BeatTick> {
             (0..count)
                 .map(|i| BeatTick {
+                    song_position: None,
                     ts_ns: base_ts_ns + i as u64,
                     beat_index: first_beat_index + i,
                     is_downbeat: i % 4 == 0,
@@ -6095,6 +6107,7 @@ mod tests {
         let make_ticks = |count: u32, base_ts_ns: u64, first_idx: u32| -> Vec<BeatTick> {
             (0..count)
                 .map(|i| BeatTick {
+                    song_position: None,
                     ts_ns: base_ts_ns + i as u64,
                     beat_index: first_idx + i,
                     is_downbeat: i % 4 == 0,
@@ -6295,6 +6308,7 @@ mod tests {
             let mut log = beat_log.lock().unwrap();
             for i in 0..TICKS {
                 log.push_back(BeatTick {
+                    song_position: None,
                     ts_ns: base_ns + i as u64,
                     beat_index: i,
                     is_downbeat: i % 4 == 0,
@@ -6514,6 +6528,7 @@ mod tests {
                 let mut log = beat_log.lock().unwrap();
                 for s in 0..click {
                     log.push_back(BeatTick {
+                        song_position: None,
                         ts_ns: anchor + (quarter_ns / click as u64) * s as u64,
                         beat_index: q,
                         is_downbeat: s == 0 && q % 4 == 0,
@@ -6653,6 +6668,7 @@ mod tests {
         for q in 0..12u32 {
             let anchor = base_ns + u64::from(q) * quarter_ns;
             beat_log.lock().unwrap().push_back(BeatTick {
+                song_position: None,
                 ts_ns: anchor,
                 beat_index: q,
                 is_downbeat: q % 4 == 0,
@@ -6963,6 +6979,7 @@ mod tests {
             }
             let mut log = beat_log.lock().unwrap();
             log.push_back(BeatTick {
+                song_position: None,
                 ts_ns: anchor,
                 beat_index: q as u32,
                 is_downbeat: q == 0,

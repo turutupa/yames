@@ -280,6 +280,19 @@ export function useSongAttempt(input: SongAttemptInput): SongAttemptState {
     });
   }, [input.isPlaying]);
 
+  useEffect(() => {
+    const pass = passRef.current;
+    if (!input.isPlaying || !pass || !input.score) return;
+    if (pass.score === input.score && pass.range.startBar === input.range.startBar &&
+        pass.range.endBar === input.range.endBar && pass.schedule.loops === input.loop) return;
+    passRef.current = {
+      ...pass, score: input.score, scoreId: input.scoreId, range: input.range,
+      schedule: buildSchedule(input.score, input.range, { loops: input.loop }),
+      tempoPercent: input.tempoPercent, bpm: input.bpm, startedAt: Date.now(),
+    };
+    runRef.current = null;
+  }, [input.isPlaying, input.score, input.scoreId, input.range, input.loop, input.tempoPercent, input.bpm]);
+
   return { review, working, tooShort, dismiss, settled, lastGrade };
 }
 

@@ -2029,6 +2029,7 @@ pub fn get_take_grade(
 #[tauri::command]
 pub fn load_score_schedule(
     schedule: crate::score::ScoreSchedule,
+    song_clock: Option<crate::score::SongScoreClock>,
     pass_bars: Option<Vec<crate::score::PassBar>>,
     notes: Option<Vec<crate::pitch::ScoreNote>>,
     details: Option<Vec<crate::score::verify::NoteDetail>>,
@@ -2047,6 +2048,7 @@ pub fn load_score_schedule(
         notes.unwrap_or_default(),
         details.unwrap_or_default(),
         input_rate,
+        song_clock,
     );
     Ok(())
 }
@@ -4913,7 +4915,7 @@ pub fn clear_song(
 /// played is clamped into it: a click past the end of a portion means the end
 /// of the portion, not silence.
 #[tauri::command]
-pub fn seek_song(tick: u32, engine_state: State<EngineState>) -> Result<(), String> {
+pub fn seek_song(tick: u32, engine_state: State<EngineState>) -> Result<u64, String> {
     let engine = engine_state.0.lock().unwrap();
     let Some(table) = engine.song_table() else {
         return Err("there is no song loaded to seek in".to_string());
@@ -4925,7 +4927,8 @@ pub fn seek_song(tick: u32, engine_state: State<EngineState>) -> Result<(), Stri
     // the two cannot disagree about where bar 34 beat 3 is, whatever the
     // tempo map and the speed did to it.
     engine.seek_song(table.sample_at_tick(tick));
-    Ok(())
+    // A buffer started before this fence may still be waiting for the speakers.
+    Ok(crate::clock::now_ns())
 }
 
 /// Play the song's other parts out of a sound set of the player's own.

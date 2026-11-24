@@ -46,8 +46,13 @@ vi.mock("./useSongEngine", () => ({
   }),
 }));
 
+const { loadScoreSchedule, seekSong } = vi.hoisted(() => ({
+  loadScoreSchedule: vi.fn().mockResolvedValue(undefined),
+  seekSong: vi.fn().mockResolvedValue(undefined),
+}));
 vi.mock("../../../ipc", () => ({
-  loadScoreSchedule: () => Promise.resolve(),
+  loadScoreSchedule,
+  seekSong,
   // Opening a song also tells the library it was opened (W19's
   // "recently played"); the session does not wait on the answer.
   markScoreOpened: () => Promise.resolve(),
@@ -93,8 +98,8 @@ const library: SongLibrary = {
 const today = Math.floor((Date.now() - new Date().getTimezoneOffset() * 60_000) / 86_400_000);
 
 /** Open the song the way the library row does, and wait for it to be there. */
-async function openTheSong() {
-  const hook = renderHook(() => useSongsSession(library));
+async function openTheSong(isPlaying = false) {
+  const hook = renderHook(() => useSongsSession(library, { isPlaying }));
   await waitFor(() => {
     expect(hook.result.current.songs).toHaveLength(1);
   });
@@ -186,6 +191,39 @@ describe("a click on a note", () => {
       await Promise.resolve();
     });
     expect(result.current.playheadTick).toBe(7680 + 1920);
+  });
+
+  it("sends the live seek tick to both transport and grader, retaining the portion for later laps", async () => {
+    stored = { ...DEFAULT_MIX_SETTING, selection: { startBar: 1, endBar: 4 }, loop: true };
+    const result = await openTheSong(true);
+    await settle();
+    await act(async () => result.current.seekTo(2, 480));
+    expect(seekSong).toHaveBeenLastCalledWith(8160);
+    expect(loadScoreSchedule).toHaveBeenLastCalledWith(
+      expect.objectContaining({ loops: true, lengthBeats: 16 }),
+      expect.objectContaining({ startTick: 8160, rangeStartTick: 3840 }),
+    );
+    await act(async () => result.current.backToStart());
+    expect(loadScoreSchedule).toHaveBeenLastCalledWith(
+      expect.objectContaining({ loops: true, lengthBeats: 16 }),
+      expect.objectContaining({ startTick: 3840, rangeStartTick: 3840 }),
+    );
+  });
+
+  it("arms only the newest seek when two transport replies arrive out of order", async () => {
+    const result = await openTheSong(true);
+    await settle();
+    let acknowledgeFirst!: (ns: number) => void;
+    seekSong.mockImplementationOnce(() => new Promise<number>((done) => { acknowledgeFirst = done; }));
+    seekSong.mockResolvedValueOnce(202);
+    loadScoreSchedule.mockClear();
+    await act(async () => {
+      result.current.seekTo(6);
+      result.current.seekTo(1);
+    });
+    await act(async () => acknowledgeFirst(101));
+    expect(loadScoreSchedule).toHaveBeenCalledTimes(1);
+    expect(loadScoreSchedule).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ startTick: 3840, seekAfterNs: 202 }));
   });
 
   it("never lands past the bar that was clicked", async () => {

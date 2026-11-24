@@ -940,7 +940,7 @@ export type {
  */
 export async function loadScoreSchedule(
   schedule: ScoreSchedule,
-  passBars?: readonly ScorerPassBar[],
+  passBars?: readonly ScorerPassBar[] | { rangeStartTick: number; startTick: number; quarterMs: number; seekAfterNs?: number },
   notes?: readonly ScorerNotePitch[],
   details?: readonly ScorerNoteDetail[],
 ): Promise<void> {
@@ -949,6 +949,7 @@ export async function loadScoreSchedule(
   // With the written pitches too, a `noteIdentity` bar is checked from the
   // Take's own audio after it (`score/notes.rs`).
   if (!passBars) return invoke("load_score_schedule", { schedule });
+  if ("rangeStartTick" in passBars) return invoke("load_score_schedule", { schedule, songClock: passBars });
   // `details` (length, bend, technique of each note) is for the note verifier
   // (`score/verify.rs`), which confirms the written notes one by one after
   // the Take; it is only worth sending with the pitches.
@@ -1914,7 +1915,7 @@ export async function setSongMix(mix: SongMixGains): Promise<void> {
  * everywhere above this (W37 item 1), so the mark on the page, the place the
  * next press of Play begins and what this moves are the same number.
  */
-export async function seekSong(tick: number): Promise<void> {
+export async function seekSong(tick: number): Promise<number> {
   return invoke("seek_song", { tick: Math.max(0, Math.round(tick)) });
 }
 

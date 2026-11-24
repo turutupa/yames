@@ -1472,6 +1472,17 @@ export function installShotMock(shot: Shot, theme: string): void {
 
   /** Which onsets of the pushed schedule have already been reported. */
   let onsetsSaid = 0;
+  let onsetPass = 0;
+
+  // Starting or seeking into a range skips its historical notes. The next
+  // lap starts from zero again, just as it does on the native transport.
+  function resetOnsetsAt(tick: number, rangeStart: number) {
+    const beat = (tick - rangeStart) / (songTransport?.ticksPerQuarter ?? 960);
+    const onsets = songSchedule?.onsets ?? [];
+    const first = onsets.findIndex((onset) => onset.beat >= beat);
+    onsetsSaid = first < 0 ? onsets.length : first;
+    onsetPass = 0;
+  }
   /** Session Takes the mocked scorer has answered, for a per-Take recipe. */
   let takesScored = 0;
 
@@ -1578,6 +1589,10 @@ export function installShotMock(shot: Shot, theme: string): void {
   function sayOnsets(beatInRange: number, pass: number) {
     const schedule = songSchedule;
     if (!schedule) return;
+    if (pass !== onsetPass) {
+      onsetsSaid = 0;
+      onsetPass = pass;
+    }
     while (onsetsSaid < schedule.onsets.length) {
       const onset = schedule.onsets[onsetsSaid];
       if (onset.beat > beatInRange) return;
@@ -1706,8 +1721,8 @@ export function installShotMock(shot: Shot, theme: string): void {
     // the engine's own first frame is — not at the top of the range with a
     // correction arriving a buffer later.
     beatCount = next ? beatAtPlayhead() : 0;
-    // A new pass has said nothing about any note yet.
-    onsetsSaid = 0;
+    const rangeStart = songTransport?.bars[songTransport.range.startBar]?.startTick ?? 0;
+    resetOnsetsAt(next ? songTransport?.startTick ?? rangeStart : rangeStart, rangeStart);
     emit("state-changed", STATE);
     if (next) beatLoop();
     else clearTimeout(beatTimer);
@@ -2216,7 +2231,8 @@ export function installShotMock(shot: Shot, theme: string): void {
         };
       }
       beatCount = beatAtPlayhead();
-      onsetsSaid = 0;
+      const start = songTransport?.bars[songTransport.range.startBar]?.startTick ?? 0;
+      resetOnsetsAt(songTransport?.startTick ?? start, start);
       return { bars: 8, passMs: 20_000, playedNotes: 96, droppedNotes: 0 };
     },
     /*
@@ -2244,9 +2260,9 @@ export function installShotMock(shot: Shot, theme: string): void {
       // The nearest edge for a tick the range does not hold, which is what
       // the real command's clamp falls back to.
       const asked = Math.min(Math.max(Number(a?.tick) || 0, first.startTick), end);
-      beatCount = countInBeats + Math.round((asked - first.startTick) / beatTicks);
-      onsetsSaid = 0;
-      return null;
+      beatCount = countInBeats + (asked - first.startTick) / beatTicks;
+      resetOnsetsAt(asked, first.startTick);
+      return Math.round(performance.now() * 1_000_000);
     },
     clear_song: () => {
       songTransport = null;
@@ -2415,7 +2431,8 @@ export function installShotMock(shot: Shot, theme: string): void {
     if (cmd === "load_score_schedule") {
       songSchedule = a?.schedule as ScoreSchedule;
       songPassBars = (a?.passBars as ScorerPassBar[] | undefined) ?? [];
-      onsetsSaid = 0;
+      const clock = a?.songClock as { startTick: number; rangeStartTick: number } | undefined;
+      resetOnsetsAt(clock?.startTick ?? 0, clock?.rangeStartTick ?? 0);
       return null;
     }
     // Listen first (card #28): the engine ignores the input while a demo plays.
