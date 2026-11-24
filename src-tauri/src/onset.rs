@@ -1621,16 +1621,14 @@ mod tests {
     fn unreported_output_clock_preserves_quarter_and_displaced_sixth_waveforms() {
         use crate::timing::{BeatTick, RhythmInference};
 
-        let rate = 44_100;
-        let mut note = vec![0.0; rate as usize / 5];
-        pluck(&mut note, rate, 0.0, 196.0, 0.35);
-        // This short sample is followed by silence. Release the string
-        // smoothly: cutting its sustained harmonics at 200 ms makes a
-        // second, broadband attack at that sample boundary.
-        let last = (note.len() - 1) as f32;
-        for (i, sample) in note.iter_mut().enumerate() {
-            *sample *= 0.5 * (1.0 + (std::f32::consts::PI * i as f32 / last).cos());
-        }
+        // Exact first pluck of the native audio journey, from renderTake in
+        // tests/e2e/lib/player.mjs: MIDI 52 at tick 0, duration 280 ticks at
+        // 120 BPM, seed 5. Raw little-endian f32 at the player's 48 kHz.
+        let rate = 48_000;
+        let note: Vec<f32> = include_bytes!("../tests/highbpm_fixtures/native-pluck-52.f32le")
+            .chunks_exact(4)
+            .map(|sample| f32::from_le_bytes(sample.try_into().unwrap()))
+            .collect();
         let beat = rate as usize / 2;
         // The sample indices specify the actual times of these guitar attacks.
         // First establish quarters, then switch to the tested phase. A second
