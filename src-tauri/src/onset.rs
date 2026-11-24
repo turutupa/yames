@@ -1624,6 +1624,13 @@ mod tests {
         let rate = 44_100;
         let mut note = vec![0.0; rate as usize / 5];
         pluck(&mut note, rate, 0.0, 196.0, 0.35);
+        // This short sample is followed by silence. Release the string
+        // smoothly: cutting its sustained harmonics at 200 ms makes a
+        // second, broadband attack at that sample boundary.
+        let last = (note.len() - 1) as f32;
+        for (i, sample) in note.iter_mut().enumerate() {
+            *sample *= 0.5 * (1.0 + (std::f32::consts::PI * i as f32 / last).cos());
+        }
         let beat = rate as usize / 2;
         // The sample indices specify the actual times of these guitar attacks.
         // First establish quarters, then switch to the tested phase. A second
