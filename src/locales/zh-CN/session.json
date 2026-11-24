@@ -667,6 +667,7 @@
       "watch": "观看",
       "watchStop": "停止",
       "playAlong": "跟着示范弹（不评分）",
+      "playAlongPlain": "跟着示范弹",
       "stopPlayAlong": "停止跟弹",
       "watchTitle": "按此速度依次点亮各音。没有声音，不评分。",
       "watchAgain": "再看一次",

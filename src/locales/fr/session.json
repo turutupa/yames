@@ -698,6 +698,7 @@
       "watch": "Voir",
       "watchStop": "Arrêter",
       "playAlong": "Jouer avec le modèle (sans note)",
+      "playAlongPlain": "Jouer avec le modèle",
       "stopPlayAlong": "Arrêter le modèle",
       "watchTitle": "Allume les notes dans l'ordre à ce tempo. Sans son, sans note.",
       "watchAgain": "Revoir",

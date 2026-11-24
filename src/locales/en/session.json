@@ -667,6 +667,7 @@
       "watch": "Watch",
       "watchStop": "Stop",
       "playAlong": "Play along (ungraded)",
+      "playAlongPlain": "Play along",
       "stopPlayAlong": "Stop play-along",
       "watchTitle": "Light the notes in order at this tempo. No sound, nothing graded.",
       "watchAgain": "Watch again",

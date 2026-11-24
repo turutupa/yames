@@ -14,8 +14,9 @@ listed here, not fixed in a leg.
 | `session:note.strip.measured` | 6e9513a8 | r24 | the strip heading's word after the bracket mark: "measured" |
 | `session:session.paths.playedNoClean` (all plural forms) | bd37e917, a5395a53 | r25 | "{{count}} take. No clean tempo yet: it needs {{need}} bars in a row at the pass mark." |
 | `session:session.paths.playedNoCleanBest` (all plural forms, new) | bd37e917, a5395a53 | r25 | "... it needs {{need}} bars in a row at the pass mark, your best is {{best}}." |
-| `session:session.practice.playAlong` | pending | beginner play-along | "Play along (ungraded)" |
-| `session:session.practice.stopPlayAlong` | pending | beginner play-along | "Stop play-along" |
+| `session:session.practice.playAlong` | c3a28c88 | beginner play-along | "Play along (ungraded)" |
+| `session:session.practice.stopPlayAlong` | c3a28c88 | beginner play-along | "Stop play-along" |
+| `session:session.practice.playAlongPlain` | pending | beginner play-along | "Play along" on an already ungraded Ready screen |
 
 Legs of the same night with no new or changed key: cpuchk, router, flaky.
 

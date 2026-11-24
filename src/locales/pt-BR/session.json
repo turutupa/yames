@@ -698,6 +698,7 @@
       "watch": "Ver",
       "watchStop": "Parar",
       "playAlong": "Tocar junto (sem avaliação)",
+      "playAlongPlain": "Tocar junto",
       "stopPlayAlong": "Parar o acompanhamento",
       "watchTitle": "Acende as notas em ordem neste andamento. Sem som, sem nota.",
       "watchAgain": "Ver de novo",

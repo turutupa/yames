@@ -727,6 +727,7 @@
       "watch": "Pokaż",
       "watchStop": "Stop",
       "playAlong": "Graj z wzorcem (bez oceny)",
+      "playAlongPlain": "Graj z wzorcem",
       "stopPlayAlong": "Zatrzymaj wzorzec",
       "watchTitle": "Podświetla dźwięki po kolei w tym tempie. Bez dźwięku, bez oceny.",
       "watchAgain": "Pokaż ponownie",

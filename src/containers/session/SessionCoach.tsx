@@ -469,9 +469,10 @@ export function ReadyNote({
   );
   const listen = session.listen;
   if (watch?.canWatch && listen?.canPlayAlong && (!watch.showing || listen.playingAlong)) {
+    const startLabel = run.ungraded ? "session.practice.playAlongPlain" : "session.practice.playAlong";
     chips.push({
       kind: "play",
-      label: t(listen.playingAlong ? "session.practice.stopPlayAlong" : "session.practice.playAlong"),
+      label: t(listen.playingAlong ? "session.practice.stopPlayAlong" : startLabel),
       onClick: () => listen.playingAlong ? listen.stop() : listen.start("playAlong"),
       testId: "coach-play-along",
     });

@@ -667,6 +667,7 @@
       "watch": "보기",
       "watchStop": "정지",
       "playAlong": "시범 연주와 함께 연주 (채점 없음)",
+      "playAlongPlain": "시범 연주와 함께 연주",
       "stopPlayAlong": "시범 연주 중지",
       "watchTitle": "이 템포로 음을 순서대로 비춥니다. 소리 없음, 채점 없음.",
       "watchAgain": "다시 보기",

@@ -23,6 +23,15 @@ test("a Path exercise plays a reference in place and stops when its Take opens",
   await expect(page.getByTestId("practice-watch")).toHaveAttribute("aria-pressed", "false");
 });
 
+test("a beginner who chose Just play can still rehearse with the reference", async ({ page }) => {
+  await openShot(page, "session-ungraded-ready", { width: 1400, height: 900 });
+  const guide = page.getByTestId("coach-play-along");
+  await expect(guide).toHaveText("Play along");
+  await guide.click();
+  await expect(guide).toContainText("Stop play-along");
+  await expect(page.getByTestId("session-take")).toHaveAttribute("data-phase", "ready");
+});
+
 for (const size of [{ width: 1400, height: 900 }, { width: 390, height: 844 }]) {
   test(`a beginner can rehearse with the reference and then start an independent Take at ${size.width}px`, async ({ page }) => {
     await openShot(page, "session-neck-fingers", size);

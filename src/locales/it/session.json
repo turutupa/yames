@@ -698,6 +698,7 @@
       "watch": "Guarda",
       "watchStop": "Ferma",
       "playAlong": "Suona con la guida (senza voto)",
+      "playAlongPlain": "Suona con la guida",
       "stopPlayAlong": "Ferma la guida",
       "watchTitle": "Accende le note in ordine a questo tempo. Senza suono, senza voto.",
       "watchAgain": "Guarda di nuovo",
