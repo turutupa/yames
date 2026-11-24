@@ -263,6 +263,9 @@ const COMMANDS: ReadonlyArray<[string, keyof typeof facts, string, ToolArgs]> = 
   ["make this my finisher", "jam", "make_finisher", {}],
   ["make slow blues my finisher", "today", "make_finisher", { jam: "slow blues" }],
   ["2 clicks per beat", "beat", "click_subdivision", { subdivision: 2 }],
+  ["make the click play three to a beat", "beat", "click_subdivision", { subdivision: 3 }],
+  ["please make the metronome play 4 to a beat", "beat", "click_subdivision", { subdivision: 4 }],
+  ["two clicks per beat", "beat", "click_subdivision", { subdivision: 2 }],
   ["theme velvet", "today", "set_setting", { key: "theme", value: "velvet" }],
   ["set count in on", "beat", "set_setting", { key: "countIn", value: "on" }],
   ["band volume 80", "jam", "set_setting", { key: "bandVolume", value: "80" }],
@@ -294,6 +297,10 @@ describe("commands", () => {
     for (const text of ["slower now and then", "loop bar 3 and 9", "show a minor pentatonic in the shed", "set the tempo to fast", "swap part 2 for a sandwich", "explain the plan"]) {
       expect(route(text, facts.beat).kind, text).toBe("none");
     }
+  });
+
+  it.each(["how do I make the click play three to a beat?", "make the click play seven to a beat", "make the click play three to a beat tomorrow"])("does not change the click for %s", (text) => {
+    expect(route(text, facts.beat).kind).toBe("none");
   });
 
   it("'show' and a screen's own name is going there, in another language too (pol2 item 15)", () => {

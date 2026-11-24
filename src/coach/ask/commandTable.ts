@@ -102,6 +102,8 @@ export type CommandTable = {
   settingKeys: WordsOf<(typeof SAFE_SETTING_KEYS)[number]>;
   onOff: WordsOf<"on" | "off">;
   units: WordsOf<UnitId>;
+  /** Complete click commands with a single count slot, and the locale's spoken counts. */
+  clickRate?: { phrases: Words; counts: Readonly<Record<string, number>> };
   nouns: WordsOf<NounId>;
   connectors: WordsOf<ConnectorId>;
   swapChoices: WordsOf<(typeof SWAP_CHOICE_IDS)[number]>;
