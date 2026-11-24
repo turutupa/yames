@@ -2751,11 +2751,13 @@ impl RhythmInference {
         // "Smallest divisor that fits" — iterate ascending and pick the
         // first whose fit clears the threshold.
         let mut picked: Option<(u8, f64)> = None;
+        let quarter_fit = fit_for(1);
         for &d in &candidates {
-            let fit = fit_for(d);
-            // A sparse offbeat figure can establish its phase without ever
-            // striking the downbeat. Require seven out of eight notes for it.
-            let threshold = if sparse_quarters && d > 1 { 0.875 } else { MIN_LOCK_FIT };
+            let fit = if d == 1 { quarter_fit } else { fit_for(d) };
+            // A mixture of sparse near-beat and offbeat notes needs clearer
+            // evidence to change grids. When all notes are away from the
+            // click, judge an imperfect offbeat figure like any other figure.
+            let threshold = if sparse_quarters && quarter_fit > 0.0 && d > 1 { 0.875 } else { MIN_LOCK_FIT };
             if fit >= threshold {
                 picked = Some((d, fit));
                 break;
@@ -4714,6 +4716,19 @@ mod tests {
             }
             assert_eq!(inference.current_divisor(), divisor);
         }
+    }
+
+    #[test]
+    fn offbeat_eighths_can_lock_with_an_occasional_late_attack() {
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        for i in 0..32 {
+            let phase_ms = if i % 4 == 3 { 310 } else { 250 };
+            inference.push_onset((i * 500 + phase_ms) * 1_000_000);
+            inference.refit();
+        }
+        assert!(inference.is_locked());
+        assert_eq!(inference.current_divisor(), 2);
     }
 
     #[test]
