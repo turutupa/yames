@@ -1762,6 +1762,11 @@
       "store": "settings.json",
       "read": true,
       "written": true
+    },
+    "coach.warmupNoteNames": {
+      "store": "settings.json",
+      "read": true,
+      "written": true
     }
   },
   "tools": [
