@@ -18,12 +18,18 @@ import { installPerf, samplePerf, type PerfSample } from "./perf";
  *   per commit, the lane's frames per frame the page got, and a long task is
  *   looked for in the best of three windows: load can add a long task to a
  *   window, it cannot take one out.
- * - The neck draws on SwiftShader here, which is slow on purpose-built
- *   grounds (`stage.spec.ts`); nothing below reads how fast it drew.
+ * - The running neck uses the player's renderer choice. The stage geometry
+ *   tests in `stage.spec.ts` also exercise forced 3D on a software adapter.
  */
+const neckCheck = process.env.YAMES_TAKE_NECK_CHECK ?? "player-software";
+if (!["player-software", "hardware-3d", "forced-software-3d"].includes(neckCheck)) {
+  throw new Error(`Unknown YAMES_TAKE_NECK_CHECK: ${neckCheck}`);
+}
 test.use({
   launchOptions: {
-    args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+    args: neckCheck === "hardware-3d"
+      ? ["--use-gl=angle", "--use-angle=d3d11"]
+      : ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
   },
 });
 
@@ -59,6 +65,42 @@ async function takeRunning(page: Page) {
   await expect(page.locator('[data-testid="session-take"]')).toHaveAttribute("data-phase", "playing", { timeout: 30_000 });
 }
 
+async function expectTakeNeck(page: Page) {
+  const stage = page.getByTestId("neck-stage");
+  const canvas = page.locator("canvas.neck-stage-canvas");
+  if (neckCheck === "player-software") {
+    await expect(stage).toHaveAttribute("data-mode", "fallback");
+    const board = page.getByTestId("session-take").getByTestId("neck-fallback").locator('svg[role="img"]');
+    await expect(board).toBeVisible();
+    await expect(board.locator('[data-testid="fret-dot"]:visible').first()).toBeVisible();
+    await expect(canvas).toBeHidden();
+    return;
+  }
+  await expect(stage).toHaveAttribute("data-mode", "3d");
+  await expect(canvas).toBeVisible();
+  await expect.poll(() => page.evaluate(() => {
+    const c = window.__NECK__?.current;
+    const slot = c?.getSnapshot().slot?.getBoundingClientRect();
+    if (!c || !slot || c.frames === 0) return false;
+    return c.getSnapshot().notes.some(note => {
+      const dot = c.project(note.string, note.fret);
+      return dot && dot.r > 0 && dot.x >= slot.left && dot.x <= slot.right && dot.y >= slot.top && dot.y <= slot.bottom;
+    });
+  }), "a 3D note projects inside the playing fretboard").toBe(true);
+}
+
+async function neckAdapter(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const board = document.querySelector<HTMLCanvasElement>("canvas.neck-stage-canvas");
+    const gl = (board ?? document.createElement("canvas")).getContext("webgl2");
+    if (!gl) return "unavailable";
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const name = String(gl.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER));
+    if (!board) gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return name;
+  });
+}
+
 const TAKES: Array<{ scene: string; phone?: boolean; what: string }> = [
   { scene: "session-playing", what: "the neck" },
   { scene: "session-runway-playing", what: "the runway" },
@@ -73,10 +115,31 @@ for (const build of ["desktop", "phone"] as const) {
     for (const take of TAKES.filter((t) => !!t.phone === (build === "phone"))) {
       test(`${take.scene}: no long task, and nothing redrawn that did not change (${take.what})`, async ({ page }) => {
         test.slow();
+        const neck = take.scene === "session-playing";
+        if (neck && neckCheck !== "forced-software-3d") {
+          // shots/main.tsx enables software 3D for screenshots. Keep the
+          // player's default in this performance check, on either adapter.
+          await page.addInitScript(() => {
+            Object.defineProperty(window, "__YAMES_ALLOW_SOFTWARE_GL__", { get: () => false, set() {} });
+          });
+        }
         await installPerf(page, { countRenders: true });
         await openShot(page, take.scene, take.phone ? PHONE : WIDE);
         await takeRunning(page);
+        if (neck) await expectTakeNeck(page);
         const s = await bestWindow(page);
+        if (neck) {
+          await takeRunning(page);
+          await expectTakeNeck(page);
+          const renderer = await neckAdapter(page);
+          if (neckCheck === "hardware-3d") {
+            expect(renderer).toMatch(/\b(NVIDIA|AMD|Intel|Qualcomm|Adreno|ATI)\b.*\b(?:Direct3D|D3D)11\b/i);
+            expect(renderer).not.toMatch(/SwiftShader|WARP|Basic Render|software/i);
+          } else {
+            expect(renderer).toMatch(/SwiftShader/i);
+          }
+          console.log(`Take neck ${neckCheck}: ${renderer}; ${s.longTasks} long tasks, longest ${s.longTaskMaxMs} ms, ${s.commits} commits`);
+        }
 
         // 1. The main thread is never held for a frame budget three times over.
         expect(s.longTasks, `long tasks in the best of three windows (longest ${s.longTaskMaxMs} ms)`).toBe(0);
