@@ -19,7 +19,7 @@
 // version of the mirror sat ten pixels off the bottom of the stage and landed
 // on Stop at 1100×720, and the second was a hundred and sixty pixels below
 // the fold at 480×780 because the jam stage is a column that scrolls.
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
 import { openShot, noSidewaysScroll } from "./fits";
@@ -53,20 +53,23 @@ function overlaps(a: Box, b: Box): boolean {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 }
 
+async function expectVideoMetadata(video: Locator): Promise<void> {
+  // A mounted camera preview can still be waiting for its first frame.
+  await expect
+    .poll(() => video.evaluate((node: HTMLVideoElement) => node.readyState), {
+      message: "the camera has not supplied video metadata",
+      timeout: 15_000,
+    })
+    .toBeGreaterThanOrEqual(1);
+}
+
 test.describe("the mirror on the jam stage", () => {
   for (const theme of THEMES) {
     for (const size of ROOMY) {
       test(`covers nothing at ${size.name} (${size.width}px) under ${theme}`, async ({ page }) => {
         await openShot(page, "jam-camera", size, theme);
 
-        // There is a picture at all — the point of the scene. `readyState >= 1`
-        // is the element having metadata, which is the difference between a
-        // video and an empty box.
-        const ready = await page.$eval(
-          ".jam-camera-preview .songs-camera-video",
-          (node) => (node as HTMLVideoElement).readyState,
-        );
-        expect(ready, "the preview has no video in it").toBeGreaterThanOrEqual(1);
+        await expectVideoMetadata(page.locator(".jam-camera-preview .songs-camera-video"));
 
         await noSidewaysScroll(page, `the jam stage with the camera on at ${size.width}px`);
 
@@ -199,19 +202,7 @@ test.describe("seeing yourself when there is no mirror", () => {
 
       const pop = page.locator(".songs-camera-peek-pop");
       await expect(pop).toHaveCount(1);
-      // A real picture, not an empty box: the same `readyState >= 1` the
-      // stage's own preview is held to. Polled, because a camera hands over
-      // its first frame when it is ready and not when a test asks.
-      await expect
-        .poll(
-          () =>
-            page.$eval(
-              ".songs-camera-peek-pop video",
-              (node) => (node as HTMLVideoElement).readyState,
-            ),
-          { message: "the picture has no video in it", timeout: 15_000 },
-        )
-        .toBeGreaterThanOrEqual(1);
+      await expectVideoMetadata(pop.locator("video"));
 
       // Inside the window, both ways. It is allowed to cover the grid while
       // it is open — you are not reading the form while you are framing up —
