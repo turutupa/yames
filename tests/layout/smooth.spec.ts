@@ -280,6 +280,38 @@ async function windowsInTake(page: Page, most: number): Promise<{ windows: PerfS
   return { windows, ended: false };
 }
 
+/** A memoized component keeps its hook list when React skips its render. */
+async function watchComponentRenders(page: Page, selector: string, name: string) {
+  const probe = await page.locator(selector).evaluateHandle((element, name) => {
+    type Fiber = { type: unknown; return: Fiber | null; alternate: Fiber | null; memoizedState: unknown };
+    const key = Object.keys(element).find(key => key.startsWith("__reactFiber$"));
+    let fiber = key ? (element as unknown as Record<string, Fiber>)[key] : null;
+    const expected = new RegExp(`^${name}\\d*$`);
+    while (fiber && !(typeof fiber.type === "function" && expected.test(fiber.type.name))) fiber = fiber.return;
+    if (!fiber) throw new Error(`Could not find ${name}'s React fiber`);
+    const component = fiber;
+    const original = new Set([component.memoizedState, component.alternate?.memoizedState]);
+    return () => [component.memoizedState, component.alternate?.memoizedState].some(
+      state => state !== undefined && !original.has(state),
+    );
+  }, name);
+  return () => probe.evaluate(changed => changed());
+}
+
+/** Wait for the running drill to light a different beat on screen. */
+async function nextDrillBeat(page: Page) {
+  const active = ".drill-beat-dots .drill-dot.active";
+  const previous = await page.locator(active).elementHandle({ timeout: 12_000 });
+  try {
+    await page.waitForFunction(({ previous, active }) => {
+      const dot = document.querySelector(active);
+      return !!dot && dot !== previous;
+    }, { previous, active }, { timeout: 12_000 });
+  } finally {
+    await previous.dispose();
+  }
+}
+
 test("the open Ask panel on a tool screen does not re-render with the beat", async ({ page }) => {
   test.slow();
   /*
@@ -294,9 +326,21 @@ test("the open Ask panel on a tool screen does not re-render with the beat", asy
   await openShot(page, "drill", WIDE);
   await page.locator(".rail-footer .rail-action").first().click();
   await expect(page.locator(".ask-panel")).toBeVisible();
-  const s = await samplePerf(page, WINDOW_MS);
+  await expect(page.locator(".transport-play.playing")).toBeVisible();
+  await nextDrillBeat(page);
+  const rendered = await watchComponentRenders(page, ".ask-panel", "AskPanel");
+  // A busy browser can deliver two beats more than 2.5 seconds apart. Count
+  // every commit from the start of the sample through two visible advances.
+  const s = await samplePerf(page, WINDOW_MS, async () => {
+    await nextDrillBeat(page);
+    await nextDrillBeat(page);
+  });
   expect(s.commits, "the click is playing: the shell commits as the engine reports").toBeGreaterThan(0);
-  expect(rendersOf(s, "AskPanel"), `AskPanel rendered in ${s.commits} commits`).toBe(0);
+  expect(await rendered(), `AskPanel rendered in ${s.commits} commits`).toBe(false);
+  expect(rendersOf(s, "AskPanel"), `AskPanel counted in ${s.commits} commits`).toBe(0);
+  await page.getByTestId("ask-tab-notebook").click();
+  await expect(page.getByTestId("ask-tab-notebook")).toHaveAttribute("aria-selected", "true");
+  await expect.poll(rendered, { message: "AskPanel renders when its own tab changes" }).toBe(true);
 });
 
 test("the tools' coach under the stage does not re-render with the beat while Listen is on", async ({ page }) => {
@@ -328,21 +372,7 @@ test("the tools' coach under the stage does not re-render with the beat while Li
    * list; one that `memo` bails out of keeps the one it had. So: the hook
    * lists on the fiber pair before the window, and after it.
    */
-  await page.evaluate(() => {
-    type F = { type: unknown; return: F | null; alternate: F | null; memoizedState: unknown };
-    const el = document.querySelector('[data-testid="tool-coach"]')!;
-    const key = Object.keys(el).find((k) => k.startsWith("__reactFiber$"))!;
-    let f: F | null = (el as unknown as Record<string, F>)[key];
-    while (f && !(typeof f.type === "function" && /^ToolCoach\d*$/.test((f.type as { name: string }).name))) f = f.return;
-    const w = window as unknown as { __TC__: { fiber: F; seen: unknown[] } };
-    w.__TC__ = { fiber: f!, seen: [f!.memoizedState, f!.alternate?.memoizedState] };
-  });
-  const rendered = () =>
-    page.evaluate(() => {
-      const { fiber, seen } = (window as unknown as { __TC__: { fiber: { memoizedState: unknown; alternate: { memoizedState: unknown } | null }; seen: unknown[] } }).__TC__;
-      return [fiber.memoizedState, fiber.alternate?.memoizedState].some((s) => s !== undefined && !seen.includes(s));
-    });
-  expect(await page.evaluate(() => !!(window as unknown as { __TC__?: { fiber: unknown } }).__TC__?.fiber), "found ToolCoach's fiber").toBe(true);
+  const rendered = await watchComponentRenders(page, '[data-testid="tool-coach"]', "ToolCoach");
   const s = await samplePerf(page, WINDOW_MS);
   expect(s.commits, "the click is playing: the shell commits as the engine reports").toBeGreaterThan(0);
   expect(await rendered(), `ToolCoach rendered during ${s.commits} commits of the shell`).toBe(false);
