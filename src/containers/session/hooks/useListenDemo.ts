@@ -127,16 +127,20 @@ export function useListenDemo(input: ListenDemoInput): ListenDemoControl {
   const stop = useCallback((options?: { tail?: boolean }) => {
     const tail = options?.tail ?? true;
     const now = phaseRef.current;
-    if (now === "off" || now === "stopping" || now === "stopped") return;
+    const draining = now === "stopping" || now === "stopped";
+    const takingOver = !tail && playingTake.current !== null;
+    if (now === "off" || (draining && !takingOver)) return;
+    if (!tail) playingTake.current = null;
     const mine = ++generation.current;
     phaseRef.current = "stopping";
     setPhase("stopping");
-    playingTake.current = null;
     void latest.current.enqueue(async () => {
-      await setPlaying(false).catch(() => {});
-      await clearSong().catch(() => {});
+      if (!draining) {
+        await setPlaying(false).catch(() => {});
+        await clearSong().catch(() => {});
+      }
       // Silent now: the input is the player's again (after the last note's
-      // tail, unless what comes next is the player's own).
+      // tail, unless Start Take claimed the input during the previous stop).
       await liftGate(tail);
       if (generation.current === mine) {
         phaseRef.current = "stopped";
@@ -147,7 +151,11 @@ export function useListenDemo(input: ListenDemoInput): ListenDemoControl {
 
   const start = useCallback((mode: ListenMode = "preview") => {
     const { take: plan, ready: onReady, shown: onScreen, canPlayAlong, instrument, lineup, bandVolume } = latest.current;
-    if (!plan || !onReady || !onScreen || phaseRef.current !== "off" || (mode === "playAlong" && !canPlayAlong)) return;
+    if (!plan || !onReady || !onScreen || (mode === "playAlong" && !canPlayAlong)) return;
+    const now = phaseRef.current;
+    // A rapid replay follows the previous demo's stop in the same engine queue.
+    const replay = (now === "stopping" || now === "stopped") && playingTake.current === plan;
+    if (now !== "off" && !replay) return;
     const mine = ++generation.current;
     phaseRef.current = mode;
     setPhase(mode);
@@ -195,7 +203,8 @@ export function useListenDemo(input: ListenDemoInput): ListenDemoControl {
   // ready screen (a warm-up's Start already playing) there is no Take edge to
   // mistake, so the sends being done is enough.
   useEffect(() => {
-    if (phase !== "stopped" || (isPlaying && ready)) return;
+    if (phase !== "stopped" || phaseRef.current !== "stopped" || (isPlaying && ready)) return;
+    playingTake.current = null;
     phaseRef.current = "off";
     setPhase("off");
     setHeard((n) => n + 1);

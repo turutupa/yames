@@ -80,6 +80,13 @@ describe("Watch on every view (acceptance 5, P1-1)", () => {
     expect(listen.start).toHaveBeenCalledTimes(1);
   });
 
+  it("forwards a replay key while the stopped demo still owns the engine", () => {
+    const listen = demo({ active: true, playing: false });
+    renderHook(() => useWatch({ ...base, listen }));
+    act(() => toggleWatch());
+    expect(listen.start).toHaveBeenCalledTimes(1);
+  });
+
   it("another view stops it, as it always has; a running Take has no Watch", () => {
     const playing = demo({ active: true, playing: true });
     const { result, rerender } = renderHook((p: Props) => useWatch(p), { initialProps: { ...base, listen: playing, view: "neck" } });

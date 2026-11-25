@@ -250,6 +250,8 @@ describe("useSessionRun — listen first", () => {
     h.set({ isPlaying: true });
 
     act(() => h.result.current.actions.go());
+    // Pressing Watch while Start is waiting for silence leaves the Take in charge.
+    act(() => h.result.current.listen.start());
     // The Take is the player's: the input counts at once, no tail.
     await waitFor(() => expect(gates().at(-1)).toMatchObject({ on: false, tail: false }));
     await waitFor(() => expect(playing(false).length).toBeGreaterThan(1));
@@ -268,6 +270,8 @@ describe("useSessionRun — listen first", () => {
     expect(order.lastIndexOf("load_score_schedule")).toBeLessThan(order.lastIndexOf("set_playing"));
     h.set({ isPlaying: true });
     expect(h.result.current.run.phase).toBe("playing");
+    act(() => h.result.current.listen.start());
+    expect(h.result.current.listen.active).toBe(false);
   });
 
   it("leaving the Session stops it", async () => {
@@ -279,6 +283,8 @@ describe("useSessionRun — listen first", () => {
     const cleared = calls("clear_song").length;
     h.set({ view: "today" });
     await waitFor(() => expect(calls("clear_song").length).toBeGreaterThan(cleared));
+    act(() => h.result.current.listen.start());
+    expect(playing(true)).toHaveLength(1);
     h.set({ isPlaying: false });
     await waitFor(() => expect(h.result.current.listen.active).toBe(false));
   });
@@ -292,6 +298,70 @@ describe("useSessionRun — listen first", () => {
     });
     await waitFor(() => expect(h.result.current.listen.active).toBe(false));
     expect(playing(true)).toHaveLength(0);
+  });
+
+  it("replays once when Watch is pressed during a stop, before the transport reports silence", async () => {
+    const h = mount();
+    await playOne(h);
+    act(() => h.result.current.listen.start());
+    await waitFor(() => expect(playing(true)).toHaveLength(1));
+    h.set({ isPlaying: true });
+    const schedules = calls("load_score_schedule").length;
+    act(() => h.result.current.listen.stop());
+    expect(h.result.current.listen.playing).toBe(false);
+    expect(h.result.current.listen.active).toBe(true);
+    act(() => h.result.current.listen.start());
+    await waitFor(() => expect(playing(true)).toHaveLength(2));
+    expect(demoLoads()).toHaveLength(2);
+    expect(h.result.current.listen.playing).toBe(true);
+    expect(h.result.current.run.phase).toBe("ready");
+    expect(calls("load_score_schedule")).toHaveLength(schedules);
+    expect(calls("save_attempt")).toHaveLength(0);
+    const released = gates().filter(g => !g.on).at(-1)!;
+    const rearmed = gates().find(g => g.on && g.at > released.at)!;
+    expect(rearmed.at).toBeLessThan(lastAt("set_playing", { playing: true }));
+  });
+
+  it("lets Stop cancel a replay before the engine gets to it", async () => {
+    const h = mount();
+    await playOne(h);
+    act(() => h.result.current.listen.start());
+    await waitFor(() => expect(playing(true)).toHaveLength(1));
+    h.set({ isPlaying: true });
+    act(() => {
+      const listen = h.result.current.listen;
+      listen.stop();
+      listen.start();
+      listen.stop();
+    });
+    h.set({ isPlaying: false });
+    await waitFor(() => expect(h.result.current.listen.active).toBe(false));
+    expect(playing(true)).toHaveLength(1);
+    expect(demoLoads()).toHaveLength(1);
+    expect(calls("save_attempt")).toHaveLength(0);
+  });
+
+  it.each(["stopping", "stopped"])("gives Start Take immediate input when the preview is %s", async status => {
+    const h = mount();
+    await playOne(h);
+    act(() => h.result.current.listen.start());
+    await waitFor(() => expect(playing(true)).toHaveLength(1));
+    h.set({ isPlaying: true });
+    act(() => h.result.current.listen.stop());
+    if (status === "stopped") {
+      await waitFor(() => expect(gates().at(-1)).toMatchObject({ on: false, tail: true }));
+    }
+    act(() => h.result.current.actions.go());
+    act(() => h.result.current.listen.start());
+    await waitFor(() => expect(gates().at(-1)).toMatchObject({ on: false, tail: false }));
+    const playerGate = gates().at(-1)!;
+    expect(demoLoads()).toHaveLength(1);
+    expect(playing(true)).toHaveLength(1);
+    h.set({ isPlaying: false });
+    await waitFor(() => expect(playing(true)).toHaveLength(2));
+    expect(playerGate.at).toBeLessThan(lastAt("set_playing", { playing: true }));
+    h.set({ isPlaying: true });
+    expect(h.result.current.run.phase).toBe("playing");
   });
 
   it("the Sound switch is kept in settings, on unless turned off", async () => {
