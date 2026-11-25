@@ -327,6 +327,33 @@ export async function neckPlacement(d, w) {
     const beats = box(root?.querySelector('[data-testid="practice-beats"]'));
     const ctl = [...(root?.querySelectorAll('.practice-foot-end button') ?? [])].map((b) => ({ label: b.innerText.trim().split('\\n')[0], box: box(b) })).filter((x) => x.box);
     const note = box(root?.querySelector('.coach-note'));
+    if (arguments[0]) {
+      // The software run draws the board and its labels inside the slot as SVG.
+      // Inspect the rendered elements; the camera projection belongs to the 3D path.
+      const svg = root?.querySelector('.practice-neck-slot [data-testid="neck-fallback"] svg[role="img"]');
+      const visibleBox = (el) => {
+        for (let p = el; p; p = p.parentElement) {
+          const style = getComputedStyle(p);
+          if (style.display === 'none' || style.visibility !== 'visible' || Number(style.opacity) === 0) return null;
+        }
+        const r = box(el);
+        return r && r.right > r.left && r.bottom > r.top ? r : null;
+      };
+      const inside = (a, b) => !!(a && b && a.left >= b.left - 1 && a.top >= b.top - 1 && a.right <= b.right + 1 && a.bottom <= b.bottom + 1);
+      const drawn = visibleBox(svg);
+      const board = visibleBox(svg?.querySelector(':scope > rect'));
+      const labels = [...(svg?.querySelectorAll('.neck-fallback-num text') ?? [])]
+        .filter((el) => /^[0-9]+$/.test(el.textContent.trim()) && inside(visibleBox(el), drawn))
+        .map((el) => el.textContent.trim());
+      const markers = [...(svg?.querySelectorAll('[data-testid="fret-dot"]') ?? [])]
+        .map(visibleBox);
+      const overlaps = [{ label: 'BEAT row', box: beats }, ...ctl, { label: 'coach note', box: note }]
+        .filter((control) => over(drawn, control.box)).map((control) => control.label);
+      const mode = c?.mode ?? 'none';
+      const ok = mode === 'fallback' && inside(drawn, slot) && inside(board, drawn) && labels.length > 0
+        && markers.length > 0 && markers.every((r) => inside(r, drawn)) && !!beats && !overlaps.length;
+      return { mode, phase: root?.dataset.phase ?? null, drawn, board, slot, beats, controls: ctl, note, labels, markers, overlaps, ok };
+    }
     const framed = rect(c?.lastRect ?? null);
     let now = null; try { now = rect(c?.frameRect()); } catch {}
     let dots = [];
@@ -345,7 +372,7 @@ export async function neckPlacement(d, w) {
     const mode = c?.mode ?? 'none';
     return { mode, phase: root?.dataset.phase ?? null, framed, now, drift, drawn, slot, foot, beats, controls: ctl, note, dots: dots.length, dotBelow, overlaps,
       ok: mode === '3d' ? drift !== null && drift <= 1 && !dotBelow.length && !overlaps.length : null };
-  `);
+  `, [w.appEnv.GALLIUM_DRIVER === "llvmpipe"]);
 }
 
 // ---------------------------------------------------------------------------

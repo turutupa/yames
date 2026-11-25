@@ -9,6 +9,10 @@ import { inSession, nextTakeOrRecap, finishSession, neckPlacement, resultNumbers
 async function checkNeck(s, d, w, where) {
   const n = await neckPlacement(d, w).catch((e) => ({ error: e.message }));
   s.keep(`neck`, n);
+  if (w.appEnv.GALLIUM_DRIVER === "llvmpipe") {
+    s.check(`${where}: the flat fretboard, numbers and note markers fit the slot and clear the controls`, n?.ok === true, JSON.stringify(n));
+    return n;
+  }
   if (n?.mode !== "3d") {
     s.check(`${where}: the 3D neck is up (to measure it)`, false, JSON.stringify({ mode: n?.mode, phase: n?.phase, error: n?.error }));
     return n;
