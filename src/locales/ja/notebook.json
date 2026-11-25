@@ -1,5 +1,14 @@
 {
   "notebook": {
+    "warmupNames": {
+      "title": "ウォームアップの音名",
+      "letters": "英字の音名（C、D、E）",
+      "fixedDo": "固定ド唱法（ド、レ、ミ）",
+      "useFixedDo": "固定ド唱法を使う",
+      "forget": "この設定を解除",
+      "unavailable": "ウォームアップの音名設定を読み込めませんでした。",
+      "notSaved": "ウォームアップの音名設定を保存できませんでした。もう一度お試しください。"
+    },
     "noticed": {
       "tempoEvenness": "{{fast}} BPMでのテイクは均一度が{{fastScore}}%、{{slow}} BPMでは{{slowScore}}%でした。",
       "lean": {

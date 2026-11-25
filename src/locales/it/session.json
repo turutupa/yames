@@ -688,6 +688,7 @@
       "keyHint": "Cambia vista: {{key}}"
     },
     "practice": {
+      "warmupOpeningNotes": "Prime note · {{notes}}",
       "next": "dopo",
       "finger": "dito {{n}}",
       "start": "inizia qui",

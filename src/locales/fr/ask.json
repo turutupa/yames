@@ -1,5 +1,14 @@
 {
   "ask": {
+    "warmupNames": {
+      "offer": "Je peux afficher les noms des notes en do fixe pendant vos échauffements.",
+      "remember": "Mémoriser ce choix pour mes échauffements",
+      "skip": "Passer",
+      "saved": "J’utiliserai les noms des notes en do fixe pendant vos échauffements.",
+      "skipped": "Suggestion écartée.",
+      "saving": "Enregistrement…",
+      "already": "Vos échauffements utilisent déjà les noms des notes en do fixe."
+    },
     "title": "Demander",
     "button": "Demander",
     "close": "Fermer Demander",

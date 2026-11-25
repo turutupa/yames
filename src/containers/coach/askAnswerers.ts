@@ -25,6 +25,9 @@ import { helpCard, helpKey, TUNING_KEY } from "../../coach/ask/help";
 import { asksAboutTuning, matchHelp } from "../../coach/ask/helpMatch";
 import { answerSearchFor, type SearchAnswer } from "../../coach/ask/search";
 import { adviceFor, isSymptomQuestion, type AdviceAnswer } from "../../coach/ask/advice/lookup";
+import { fixedDoNoteName } from "../../paths/theory";
+import { readWarmupNoteNames } from "../../coach/warmupNoteNames";
+import { matchWarmupScaleQuestion } from "./warmupScaleQuestion";
 import { normalizeQuestion } from "../../coach/ask/match";
 import { adviceCheck, advicePlan } from "../../coach/ask/advice/relevance";
 import { adviceOffered } from "../../coach/ask/advice/advice";
@@ -34,11 +37,11 @@ import { variantIndexOf } from "../../session/take";
 import { line } from "../../coach/tools/types";
 import { typedCardAnswerer } from "./askCards";
 import { answerAdviceChecked, modelTurnWanted, relevanceWanted } from "./askModelTurn";
-import { appendAskTurn, askTurnId } from "./askStore";
+import { appendAskTurn, askTurnId, settleAskTurn } from "./askStore";
 import { askToolContext, askToolHost } from "./askTools";
 
 /** Which engine answered a typed sentence (for the table test and the log). */
-export type TypedEngine = "tuning" | "card" | "help" | "search" | "advice";
+export type TypedEngine = "warmupScale" | "warmupNoteNames" | "tuning" | "card" | "help" | "search" | "advice";
 
 export function isEnglish(language: string): boolean {
   return language === "en" || language.startsWith("en-");
@@ -47,6 +50,46 @@ export function isEnglish(language: string): boolean {
 function write(said: string, card: FactCard): void {
   if (said.trim()) appendAskTurn({ id: askTurnId(), kind: "user", text: said.trim() });
   appendAskTurn({ id: askTurnId(), kind: "card", card });
+}
+
+// Accept only affirmative preference clauses. An unrelated second sentence or a
+// qualification such as “for choir” must not become a warm-up preference.
+function isNoteNamePreferenceClause(clause: string): boolean {
+  const words = clause
+    .replace(/\bfixed do(?: solfege| solfa)? do re mi\b/, "fixed do")
+    .replace(/\binstead of letter names(?: (?:like )?c d e)?\b/, "").replace(/\s+/g, " ").trim()
+    .replace(/^(?:can|could|would) you /, "").replace(/^please /, "")
+    .replace(/^(?:for|in|during) (?:all )?(?:my |our |the )?(?:guitar )?warm ?ups? /, "")
+    .replace(/ (?:for|in|during) (?:all )?(?:my |our |the )?(?:guitar )?warm ?ups?$/, "")
+    .replace(/^(?:i (?:prefer to |like to |want to )|always )/, "");
+  const request = /^(?:i (?:use|prefer|like|want)|use|give(?: me)?|show(?: me)?|display|write|label|name) (.+)$/.exec(words);
+  if (!request) return false;
+  const style = request[1].replace(/^(?:the |my )?(?:notes?|note names|pitches) (?:in|as|using|with) /, "");
+  return /^(?:fixed do(?: solfege| solfa)?(?: note names| notation)?|do re mi)$/.test(style);
+}
+
+function offerWarmupNoteNames(text: string, language: string): boolean {
+  if (!isEnglish(language)) return false;
+  const clauses = text.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .split(/[.!?]+/).map(normalizeQuestion).filter(Boolean);
+  if (!clauses.some((clause) => /\bfixed do\b/.test(clause)) || !clauses.every(isNoteNamePreferenceClause)) return false;
+  appendAskTurn({ id: askTurnId(), kind: "user", text: text.trim() });
+  appendAskTurn({ id: askTurnId(), kind: "warmupNoteNames", state: "offer" });
+  return true;
+}
+
+function answerWarmupScale(text: string, language: string): boolean {
+  if (!isEnglish(language)) return false;
+  const notes = matchWarmupScaleQuestion(text);
+  if (!notes) return false;
+  appendAskTurn({ id: askTurnId(), kind: "user", text: text.trim() });
+  const id = askTurnId();
+  appendAskTurn({ id, kind: "warmupScale", notes: null });
+  void readWarmupNoteNames().then(
+    (style) => settleAskTurn(id, { id, kind: "warmupScale", notes: style === "fixed-do" ? notes.map(fixedDoNoteName) : notes }),
+    () => settleAskTurn(id, { id, kind: "warmupScale", notes, preferenceUnavailable: true }),
+  );
+  return true;
 }
 
 /** 1. A question about tuning (English): the one sentence, and nothing else answers it. */
@@ -178,6 +221,8 @@ function engines(language: () => string): ReadonlyArray<[TypedEngine, (text: str
   const cards = typedCardAnswerer(language);
   return [
     ["tuning", (text) => answerTuning(text, language())],
+    ["warmupNoteNames", (text) => offerWarmupNoteNames(text, language())],
+    ["warmupScale", (text) => answerWarmupScale(text, language())],
     ["card", cards],
     ["help", (text) => answerHelp(text, language())],
     // Where the model chooses for this language, a passage ends the turn only when the model says

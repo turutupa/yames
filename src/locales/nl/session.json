@@ -659,6 +659,7 @@
       "keyHint": "Weergave wisselen: {{key}}"
     },
     "practice": {
+      "warmupOpeningNotes": "Eerste noten · {{notes}}",
       "next": "hierna",
       "finger": "vinger {{n}}",
       "start": "begin hier",

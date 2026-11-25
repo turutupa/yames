@@ -659,6 +659,7 @@
       "keyHint": "Switch views: {{key}}"
     },
     "practice": {
+      "warmupOpeningNotes": "Opening notes · {{notes}}",
       "next": "next",
       "finger": "finger {{n}}",
       "start": "start here",

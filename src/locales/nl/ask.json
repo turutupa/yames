@@ -1,5 +1,14 @@
 {
   "ask": {
+    "warmupNames": {
+      "offer": "Ik kan bij het opwarmen de nootnamen met vaste do tonen.",
+      "remember": "Onthouden voor mijn warming-up",
+      "skip": "Overslaan",
+      "saved": "Ik zal bij het opwarmen de nootnamen met vaste do tonen.",
+      "skipped": "Voorstel overgeslagen.",
+      "saving": "Opslaan…",
+      "already": "Je gebruikt bij het opwarmen al nootnamen met vaste do."
+    },
     "title": "Vraag",
     "button": "Vraag",
     "close": "Vraag sluiten",

@@ -657,6 +657,7 @@
       "keyHint": "表示の切り替え: {{key}}"
     },
     "practice": {
+      "warmupOpeningNotes": "最初の音 · {{notes}}",
       "next": "次",
       "finger": "{{n}}の指",
       "start": "ここから",

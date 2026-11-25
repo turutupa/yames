@@ -1,5 +1,14 @@
 {
   "ask": {
+    "warmupNames": {
+      "offer": "I can show fixed-do note names in your warm-ups.",
+      "remember": "Remember this for my warm-ups",
+      "skip": "Skip",
+      "saved": "I’ll use fixed-do note names in your warm-ups.",
+      "skipped": "Preference dismissed.",
+      "saving": "Saving…",
+      "already": "Your warm-ups already use fixed-do note names."
+    },
     "title": "Ask",
     "button": "Ask",
     "close": "Close Ask",

@@ -16,9 +16,10 @@ async function getStore() {
   return _store;
 }
 
-export async function storeSave(key: string, value: unknown): Promise<void> {
+export async function storeSave(key: string, value: unknown, options?: { flush: boolean }): Promise<void> {
   const store = await getStore();
   await store.set(key, value);
+  if (options?.flush) await store.save();
 }
 
 export async function storeLoad<T>(key: string): Promise<T | undefined> {

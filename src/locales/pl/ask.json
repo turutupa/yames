@@ -1,5 +1,14 @@
 {
   "ask": {
+    "warmupNames": {
+      "offer": "Mogę wyświetlać nazwy nut w solmizacji absolutnej podczas rozgrzewek.",
+      "remember": "Zapamiętaj ten wybór dla moich rozgrzewek",
+      "skip": "Pomiń",
+      "saved": "Podczas rozgrzewek będę wyświetlać nazwy nut w solmizacji absolutnej.",
+      "skipped": "Pominięto propozycję.",
+      "saving": "Zapisywanie…",
+      "already": "W rozgrzewkach nazwy nut są już wyświetlane w solmizacji absolutnej."
+    },
     "title": "Zapytaj",
     "button": "Zapytaj",
     "close": "Zamknij Zapytaj",

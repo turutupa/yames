@@ -1,5 +1,14 @@
 {
   "ask": {
+    "warmupNames": {
+      "offer": "Puedo mostrarte los nombres de las notas con do fijo en tus calentamientos.",
+      "remember": "Recordar esto para mis calentamientos",
+      "skip": "Omitir",
+      "saved": "Usaré los nombres de las notas con do fijo en tus calentamientos.",
+      "skipped": "Sugerencia descartada.",
+      "saving": "Guardando…",
+      "already": "Tus calentamientos ya usan los nombres de las notas con do fijo."
+    },
     "title": "Preguntar",
     "button": "Preguntar",
     "close": "Cerrar Preguntar",

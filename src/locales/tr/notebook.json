@@ -1,5 +1,14 @@
 {
   "notebook": {
+    "warmupNames": {
+      "title": "Isınmada nota adları",
+      "letters": "Harflerle (C, D, E)",
+      "fixedDo": "Sabit do solfeji (Do, Re, Mi)",
+      "useFixedDo": "Sabit do solfeji kullan",
+      "forget": "Bu tercihi unut",
+      "unavailable": "Isınmada nota adları için yaptığın tercih okunamadı.",
+      "notSaved": "Isınmada nota adları için yaptığın tercih kaydedilemedi. Tekrar dene."
+    },
     "noticed": {
       "tempoEvenness": "{{fast}} BPM'de denemelerin %{{fastScore}} düzenliydi; {{slow}} BPM'de %{{slowScore}}.",
       "lean": {

@@ -657,6 +657,7 @@
       "keyHint": "Đổi chế độ xem: {{key}}"
     },
     "practice": {
+      "warmupOpeningNotes": "Các nốt đầu · {{notes}}",
       "next": "tiếp theo",
       "finger": "ngón {{n}}",
       "start": "bắt đầu ở đây",

@@ -1,5 +1,14 @@
 {
   "notebook": {
+    "warmupNames": {
+      "title": "워밍업 음 이름",
+      "letters": "알파벳 음이름 (C, D, E)",
+      "fixedDo": "고정도법 (도, 레, 미)",
+      "useFixedDo": "고정도법 사용",
+      "forget": "이 설정 지우기",
+      "unavailable": "워밍업 음 이름 설정을 불러올 수 없어요.",
+      "notSaved": "워밍업 음 이름 설정을 저장할 수 없어요. 다시 시도해 주세요."
+    },
     "noticed": {
       "tempoEvenness": "{{fast}} BPM에서는 테이크의 균일도가 {{fastScore}}%였고, {{slow}} BPM에서는 {{slowScore}}%였어요.",
       "lean": {

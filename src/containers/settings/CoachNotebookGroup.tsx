@@ -32,6 +32,7 @@ import { readNotebookSource, type NotebookSource } from "../coach/askStore";
 import { onePress } from "../coach/askTools";
 // `dayOf` never throws (review c6a H1): one formatter for both Notebooks.
 import { dayOf, Goal, LEAVE_OUT_UNDO_MS } from "../coach/Notebook";
+import { WarmupNoteNamesRow } from "../coach/WarmupNoteNamesRow";
 import { CoachGroup } from "./CoachGroup";
 import "../../styles/ask.css";
 
@@ -187,6 +188,7 @@ export function CoachNotebookGroup() {
           <p className="nb-empty">{t("settings.coach.notebook.comesBack")}</p>
         </section>
         <Goal book={book} lang={lang} offer={false} />
+        <WarmupNoteNamesRow />
       </div>
     </CoachGroup>
   );

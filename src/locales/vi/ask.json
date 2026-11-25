@@ -1,5 +1,14 @@
 {
   "ask": {
+    "warmupNames": {
+      "offer": "Tôi có thể hiển thị tên nốt theo hệ Đô cố định trong các bài khởi động của bạn.",
+      "remember": "Ghi nhớ cho các bài khởi động của tôi",
+      "skip": "Bỏ qua",
+      "saved": "Tôi sẽ dùng tên nốt theo hệ Đô cố định trong các bài khởi động của bạn.",
+      "skipped": "Đã bỏ qua gợi ý.",
+      "saving": "Đang lưu…",
+      "already": "Các bài khởi động của bạn đã dùng tên nốt theo hệ Đô cố định."
+    },
     "title": "Hỏi",
     "button": "Hỏi",
     "close": "Đóng Hỏi",

@@ -658,6 +658,7 @@
       "keyHint": "Görünümü değiştir: {{key}}"
     },
     "practice": {
+      "warmupOpeningNotes": "İlk notalar · {{notes}}",
       "next": "sonraki",
       "finger": "{{n}}. parmak",
       "start": "buradan başla",

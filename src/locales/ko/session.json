@@ -657,6 +657,7 @@
       "keyHint": "보기 전환: {{key}}"
     },
     "practice": {
+      "warmupOpeningNotes": "첫 음들 · {{notes}}",
       "next": "다음",
       "finger": "{{n}}번 손가락",
       "start": "여기서 시작",

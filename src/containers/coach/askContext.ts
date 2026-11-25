@@ -62,7 +62,7 @@ export function answeredByTool(turns: readonly AskTurn[], index: number): boolea
     const next = turns[i];
     if (next.kind === "divider") continue;
     // A fact card answers its question the same way (leg c2b1a).
-    return next.kind === "tool" || next.kind === "card";
+    return next.kind === "tool" || next.kind === "card" || next.kind === "warmupNoteNames" || next.kind === "warmupScale";
   }
   return false;
 }

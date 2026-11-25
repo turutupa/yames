@@ -1,5 +1,14 @@
 {
   "ask": {
+    "warmupNames": {
+      "offer": "Posso mostrar os nomes das notas em dó fixo nos seus aquecimentos.",
+      "remember": "Lembrar disso nos meus aquecimentos",
+      "skip": "Pular",
+      "saved": "Vou usar os nomes das notas em dó fixo nos seus aquecimentos.",
+      "skipped": "Sugestão dispensada.",
+      "saving": "Salvando…",
+      "already": "Seus aquecimentos já usam os nomes das notas em dó fixo."
+    },
     "title": "Perguntar",
     "button": "Perguntar",
     "close": "Fechar Perguntar",

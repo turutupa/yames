@@ -68,6 +68,7 @@ import { WatchFooterRow, WatchRow } from "./practice/WatchControls";
 import { hideTipUntilLeft, showTipAgain, usePreviousWordFits } from "./sessionBarParts";
 import { PracticeTab } from "./practice/PracticeTab";
 import { HandLine, handOf } from "./practice/HandLine";
+import { WarmupOpeningNotes } from "./practice/WarmupOpeningNotes";
 import { resumeBeats, useWarmupBeat, warmupClockOf } from "./practice/useWarmupBeat";
 import { Key, MetaClock, MetaTempo, PracticeHead, clockText } from "./practice/PracticeChrome";
 import type { PracticeBeat } from "./practice/useWarmupBeat";
@@ -1713,6 +1714,7 @@ function TimedScreen({
       <div className="practice-foot">
         {ready ? (
           <span className="practice-note" data-testid="session-timed-how">
+            {pattern && <WarmupOpeningNotes step={step} take={pattern} />}
             {pattern && <HandLine position={handOf(pattern.exercise)} />} {t(timedHowKey(step))}
           </span>
         ) : ended ? (

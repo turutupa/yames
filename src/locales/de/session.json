@@ -659,6 +659,7 @@
       "keyHint": "Ansicht wechseln: {{key}}"
     },
     "practice": {
+      "warmupOpeningNotes": "Erste Noten · {{notes}}",
       "next": "als Nächstes",
       "finger": "Finger {{n}}",
       "start": "hier beginnen",

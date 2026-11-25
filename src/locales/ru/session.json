@@ -717,6 +717,7 @@
       "keyHint": "Сменить вид: {{key}}"
     },
     "practice": {
+      "warmupOpeningNotes": "Первые ноты · {{notes}}",
       "next": "дальше",
       "finger": "палец {{n}}",
       "start": "начни здесь",

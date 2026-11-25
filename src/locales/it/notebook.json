@@ -1,5 +1,14 @@
 {
   "notebook": {
+    "warmupNames": {
+      "title": "Nomi delle note nel riscaldamento",
+      "letters": "Lettere (C, D, E)",
+      "fixedDo": "Solfeggio a do fisso (Do, Re, Mi)",
+      "useFixedDo": "Usa il solfeggio a do fisso",
+      "forget": "Dimentica questa preferenza",
+      "unavailable": "Non è stato possibile leggere la tua preferenza per i nomi delle note nel riscaldamento.",
+      "notSaved": "Non è stato possibile salvare la tua preferenza per i nomi delle note nel riscaldamento. Riprova."
+    },
     "noticed": {
       "tempoEvenness": "A {{fast}} BPM i tuoi take erano regolari al {{fastScore}}%; a {{slow}} BPM, al {{slowScore}}%.",
       "lean": {

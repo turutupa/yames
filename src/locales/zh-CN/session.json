@@ -657,6 +657,7 @@
       "keyHint": "切换视图：{{key}}"
     },
     "practice": {
+      "warmupOpeningNotes": "开头的音符 · {{notes}}",
       "next": "下一个",
       "finger": "{{n}} 指",
       "start": "从这里开始",

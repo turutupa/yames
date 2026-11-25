@@ -12,6 +12,7 @@ import { Notebook } from "./Notebook";
 import { answerTyped, setAskNextAnswerer } from "./askTyped";
 import { modelTurnWanted, stopModelTurn } from "./askModelTurn";
 import { AskToolTurn } from "./AskToolTurn";
+import { WarmupNoteNamesOffer } from "./WarmupNoteNamesOffer";
 import { AskCardChips, AskCardTurn } from "./AskCardTurn";
 import { pressSource } from "./askSources";
 import { askCardChips, askUngradedHere, withinChipCap } from "./askCards";
@@ -380,6 +381,15 @@ function Turn({ turn }: { turn: AskTurn }) {
       return <div className="ask-turn ask-turn-user">{turn.text}</div>;
     case "app":
       return <div className="ask-turn ask-turn-app">{turn.text}</div>;
+    case "warmupScale":
+      return turn.notes && (
+        <div className="ask-turn ask-turn-app" data-testid="ask-warmup-scale-notes">
+          {turn.notes.join(", ")}
+          {turn.preferenceUnavailable && <p className="ask-tool-note">{t("notebook.warmupNames.unavailable")}</p>}
+        </div>
+      );
+    case "warmupNoteNames":
+      return <WarmupNoteNamesOffer turn={turn} />;
     case "tool":
       return <AskToolTurn id={turn.id} body={turn.body} />;
     case "card":
