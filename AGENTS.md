@@ -2,6 +2,13 @@
 
 Quick reference for Claude / Wibey / other coding agents working in this repo.
 
+## Yames jobs on the DGX and RTX
+
+Submit every Yames job, including release prerequisites and jobs started by helpers, with
+`job submit --name yames-<task> --priority low`. Give other projects the next eligible
+slot ahead of Yames. Check the live dispatcher before relying on ordering among low-priority
+jobs. The three-tier dispatcher orders those jobs by submission time.
+
 ## Tech stack
 
 - **Frontend**: React 18 + TypeScript + Vite 6
