@@ -17,6 +17,21 @@ listed here, not fixed in a leg.
 | `session:session.practice.playAlong` | c3a28c88 | beginner play-along | "Play along (ungraded)" |
 | `session:session.practice.stopPlayAlong` | c3a28c88 | beginner play-along | "Stop play-along" |
 | `session:session.practice.playAlongPlain` | pending | beginner play-along | "Play along" on an already ungraded Ready screen |
+| `notebook:notebook.warmupNames.title` | 726ddba9 | warm-up note names | "Warm-up note names" |
+| `notebook:notebook.warmupNames.letters` | 726ddba9 | warm-up note names | "Letter names (C, D, E)" |
+| `notebook:notebook.warmupNames.fixedDo` | 726ddba9 | warm-up note names | "Fixed-do solfège (Do, Re, Mi)" |
+| `notebook:notebook.warmupNames.useFixedDo` | 726ddba9 | warm-up note names | "Use fixed-do solfège" |
+| `notebook:notebook.warmupNames.forget` | 726ddba9 | warm-up note names | "Forget this preference" |
+| `notebook:notebook.warmupNames.unavailable` | 726ddba9 | warm-up note names | "Your warm-up note preference couldn’t be read." |
+| `notebook:notebook.warmupNames.notSaved` | 726ddba9 | warm-up note names | "Your warm-up note preference couldn’t be saved. Try again." |
+| `session:session.practice.warmupOpeningNotes` | 726ddba9 | warm-up note names | "Opening notes · {{notes}}" |
+| `ask:ask.warmupNames.offer` | 726ddba9 | warm-up note names | "I can show fixed-do note names in your warm-ups." |
+| `ask:ask.warmupNames.remember` | 726ddba9 | warm-up note names | "Remember this for my warm-ups" |
+| `ask:ask.warmupNames.skip` | 726ddba9 | warm-up note names | "Skip" |
+| `ask:ask.warmupNames.saved` | 726ddba9 | warm-up note names | "I’ll use fixed-do note names in your warm-ups." |
+| `ask:ask.warmupNames.skipped` | 726ddba9 | warm-up note names | "Preference dismissed." |
+| `ask:ask.warmupNames.saving` | 726ddba9 | warm-up note names | "Saving…" |
+| `ask:ask.warmupNames.already` | 726ddba9 | warm-up note names | "Your warm-ups already use fixed-do note names." |
 
 Legs of the same night with no new or changed key: cpuchk, router, flaky.
 
