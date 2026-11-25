@@ -1,5 +1,18 @@
 # Test this build (Sunday 2026-11-22)
 
+## Delivery 9 Windows practice build · 2026-11-25
+
+Use **`Yames_1.3.0-local.2611251530_arm64-setup_65e8c972.exe`** in `C:\Users\delgado\Desktop\yames-test` for this test. It supersedes the Windows installer ending in `cff8393fb.exe`. The new file is 93,954,523 bytes, SHA-256 `8C9EF34E4A14C11A6393F845844BC16E72EA257D53764B67B6C60BF71A01E3F9`, from revision `65e8c972`.
+
+- **Loop a passage.** In **Songs**, drag across the tab or set the first and last measure under **Bars → From / To**. Both bars are included. Selecting the passage turns **Loop** on. Press Play. Clicking inside jumps there and keeps the loop. Switch **Loop** off to play the passage once, or choose **Whole song** to clear the selection.
+- **Hear a Path exercise.** Choose **Hear it** beside a written exercise to hear it at your upcoming Take’s key and tempo. On the ready screen, **Hear it first** plays one example. With **Sound** on, use **Watch** or **L** to play, stop and replay the example. You can restart it immediately.
+- **Rehearse as a beginner.** On eligible beginner exercises, **Play along (ungraded)** plays the reference guitar for the full Take so you can play with it. In **Just play**, the button reads **Play along**. Use **Stop play-along** or press **Start take** to switch directly to an independent attempt. Rehearsal leaves your score and attempt history untouched. Intermediate and advanced exercises offer the one-pass example before your independent Take.
+- **Keep your warm-up note names.** In Ask, request fixed-do note names for your guitar warm-ups and choose **Remember this for my warm-ups**. Quit and reopen Yames, then ask “Give me the first three notes of a C-major warm-up.” You should see **Do, Re, Mi**. **Forget this preference** in Notebook restores **C, D, E**. **Skip** on the initial offer keeps your existing preference.
+- **Recheck a graded song.** Play several bars, jump forward or back and play the notes at the new position. The app should credit those notes to that passage. Try zooming a tab that already has many graded notes. In English Ask, “make the click play three to a beat” now offers the triplet subdivision.
+- **Watch the 3D fretboard during a Take.** When Yames limits the fretboard animation to 30 frames per second, it now stays within that limit as a busy computer catches up. Keep playing at the tempo you selected.
+
+**With your own guitar and Windows audio interface**, turn on **Listen** in the metronome. At 120 BPM play one note per click, then repeat at 160 BPM. Listen should identify quarter notes at both tempos. This checks the timing on your usual input and output.
+
 ## THE BUILD TO TEST: the wave's last build (2026-11-23, 02:33)
 
 - Windows: **`Yames_1.3.0-local.2611230233_arm64-setup_cff8393fb.exe`**
