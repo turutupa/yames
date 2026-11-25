@@ -3,7 +3,7 @@
     "warmupNames": {
       "title": "워밍업 음 이름",
       "letters": "알파벳 음이름 (C, D, E)",
-      "fixedDo": "고정도법 (도, 레, 미)",
+      "fixedDo": "고정도법 (Do, Re, Mi)",
       "useFixedDo": "고정도법 사용",
       "forget": "이 설정 지우기",
       "unavailable": "워밍업 음 이름 설정을 불러올 수 없어요.",

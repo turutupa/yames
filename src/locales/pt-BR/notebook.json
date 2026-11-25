@@ -3,7 +3,7 @@
     "warmupNames": {
       "title": "Nomes das notas nos aquecimentos",
       "letters": "Letras (C, D, E)",
-      "fixedDo": "Solfejo em dó fixo (Dó, Ré, Mi)",
+      "fixedDo": "Solfejo em dó fixo (Do, Re, Mi)",
       "useFixedDo": "Usar solfejo em dó fixo",
       "forget": "Esquecer esta preferência",
       "unavailable": "Não foi possível ler sua preferência de nomes das notas nos aquecimentos.",

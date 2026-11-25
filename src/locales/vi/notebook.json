@@ -3,7 +3,7 @@
     "warmupNames": {
       "title": "Tên nốt trong bài khởi động",
       "letters": "Tên nốt bằng chữ cái (C, D, E)",
-      "fixedDo": "Xướng âm Đô cố định (Đô, Rê, Mi)",
+      "fixedDo": "Xướng âm Đô cố định (Do, Re, Mi)",
       "useFixedDo": "Dùng xướng âm Đô cố định",
       "forget": "Quên tùy chọn này",
       "unavailable": "Không đọc được tùy chọn tên nốt cho bài khởi động của bạn.",
