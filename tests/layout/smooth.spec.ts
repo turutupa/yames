@@ -50,19 +50,32 @@ function rendersOf(s: PerfSample, name: string): number {
 }
 
 /** Up to three windows of a running scene; the one with the fewest long tasks. */
-async function bestWindow(page: Page): Promise<PerfSample> {
+async function bestWindow(page: Page, during?: () => Promise<void>): Promise<PerfSample> {
   let best: PerfSample | null = null;
   for (let i = 0; i < 3; i++) {
-    const s = await samplePerf(page, WINDOW_MS);
+    const s = await samplePerf(page, WINDOW_MS, during);
     if (!best || s.longTasks < best.longTasks) best = s;
     if (s.longTasks === 0) break;
   }
   return best!;
 }
 
-/** The Take in the scene is running: the big button says so and the engine has reported. */
+/** The Take's big button has switched to End take. */
 async function takeRunning(page: Page) {
   await expect(page.locator('[data-testid="session-take"]')).toHaveAttribute("data-phase", "playing", { timeout: 30_000 });
+}
+
+/** Only song-bar reports advance this count. The tab cursor also moves between reports. */
+async function nextTakeBar(page: Page) {
+  const completed = () => page.evaluate(() => {
+    const bars = document.querySelector('[data-testid="session-take"][data-phase="playing"] [data-testid="session-live-bars"]');
+    return Number.parseInt(bars?.textContent ?? "", 10);
+  });
+  const bar = await completed();
+  expect(bar, "the playing Tab Take shows its completed bar count").toBeGreaterThanOrEqual(0);
+  await expect.poll(completed, {
+    timeout: 12_000, message: "the playing Tab Take receives a later song bar from the engine",
+  }).toBeGreaterThan(bar);
 }
 
 async function expectTakeNeck(page: Page) {
@@ -127,7 +140,11 @@ for (const build of ["desktop", "phone"] as const) {
         await openShot(page, take.scene, take.phone ? PHONE : WIDE);
         await takeRunning(page);
         if (neck) await expectTakeNeck(page);
-        const s = await bestWindow(page);
+        // A quiet tab can still say End take while the next song report is due.
+        // Keep each timed window open until the player also sees a bar advance.
+        const tab = take.scene === "session-playing-tab" || take.scene === "phone-session-playing";
+        const s = await bestWindow(page, tab ? () => nextTakeBar(page) : undefined);
+        if (tab) await takeRunning(page);
         if (neck) {
           await takeRunning(page);
           await expectTakeNeck(page);
