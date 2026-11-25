@@ -181,6 +181,7 @@ async function takeFrames(page: Page) {
   return page.evaluate(async () => {
     const c = window.__NECK__!.current!;
     const drawn: number[] = [];
+    const timing: { observed: number; drawTime: number; stamp: number; displayMs: number; uncapped: boolean }[] = [];
     const frames: number[] = [];
     const raf = window.requestAnimationFrame.bind(window);
     // The scheduler asks `window.requestAnimationFrame` by name each time, so
@@ -190,7 +191,16 @@ async function takeFrames(page: Page) {
         const before = c.frames;
         const began = performance.now();
         cb(stamp);
-        if (c.frames > before) drawn.push(began);
+        if (c.frames > before) {
+          drawn.push(began);
+          timing.push({
+            observed: began,
+            drawTime: c.scheduler.lastDrawTime,
+            stamp,
+            displayMs: c.scheduler.displayMs,
+            uncapped: c.scheduler.uncapped,
+          });
+        }
       });
     // The display's own beat, for comparison: every animation frame the page gets.
     let watching = true;
@@ -213,7 +223,7 @@ async function takeFrames(page: Page) {
     c.setTakeRunning(false);
     watching = false;
     window.requestAnimationFrame = raf;
-    return { drawn, frames, cap, capAfter, why };
+    return { drawn, timing, frames, cap, capAfter, why };
   });
 }
 
@@ -227,18 +237,22 @@ test("a Take held to 30 draws at most 30 frames a second", async ({ page }) => {
    * frame the stage drew while strings rang began. Load can only stretch
    * those gaps, never shrink them. Uncapped, they are a vsync (16.7 ms).
    */
-  const { drawn: times, cap } = await takeFrames(page);
+  const { drawn: times, timing, cap } = await takeFrames(page);
   expect(cap).toBe(30);
   expect(times.length, "the stage stopped drawing while strings rang").toBeGreaterThanOrEqual(40);
-  const gaps = times.slice(1).map((t, i) => t - times[i]);
   const CAP_MS = 1000 / 30;
   // Every frame waited out the cap, less the scheduler's own slack (it wakes
   // a millisecond early to catch the vsync, and takes a frame under 2 ms out).
-  const tightest = Math.min(...gaps);
-  expect(tightest, `two frames ${tightest.toFixed(1)} ms apart`).toBeGreaterThanOrEqual(CAP_MS - 2.5);
-  // And over the run: 30 a second, with that slack.
-  const perSecond = (gaps.length * 1000) / (times[times.length - 1] - times[0]);
-  expect(perSecond, `${perSecond.toFixed(1)} frames a second`).toBeLessThanOrEqual(31);
+  for (const clock of ["observed", "drawTime"] as const) {
+    const gaps = timing.slice(1).map((frame, i) => frame[clock] - timing[i][clock]);
+    const tightest = Math.min(...gaps);
+    const i = gaps.indexOf(tightest);
+    const pair = JSON.stringify(timing.slice(i, i + 2));
+    if (process.env.YAMES_FRAME_TIMING) console.log(`${clock} tightest ${tightest.toFixed(1)} ms, ${pair}`);
+    expect(tightest, `${clock}: two frames ${tightest.toFixed(1)} ms apart, ${pair}`).toBeGreaterThanOrEqual(CAP_MS - 2.5);
+    const perSecond = (gaps.length * 1000) / (timing[timing.length - 1][clock] - timing[0][clock]);
+    expect(perSecond, `${clock}: ${perSecond.toFixed(1)} frames a second`).toBeLessThanOrEqual(31);
+  }
 });
 
 test("a Take at the display's rate draws on every frame the display gives it", async ({ page }) => {
