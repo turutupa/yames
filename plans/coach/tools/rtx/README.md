@@ -1,7 +1,7 @@
 # The coach build's gates on the RTX (through jobq only)
 
-The RTX (Windows 11 ARM64, RTX Spark N1X) is reached only with `job submit --machine rtx --env any`:
-the job runs in the RTX's WSL, hidden, and these scripts call the Windows side by full path
+Use `job submit --priority low --setenv JOBQ_PROJECT=yames --machine rtx --env any` on the RTX (Windows 11 ARM64, RTX Spark N1X).
+The job runs in the RTX's WSL, hidden, and these scripts call the Windows side by full path
 (`/mnt/c/Windows/System32/...`; a jobq WSL job has no Windows PATH). Nobody runs ssh/scp from the DGX:
 the RTX pulls from the DGX with its own Windows ssh config (host `dgx`, the one dgx-run uses), `scp -B`.
 

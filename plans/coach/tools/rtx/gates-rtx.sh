@@ -59,7 +59,7 @@ list="$OUT/jobs-$s8.txt"
 
 submit() { # name ram est -- args for rtx-job.sh
   local name=$1 ram=$2 est=$3; shift 3
-  if "$J" submit --name "$name" --machine rtx --env any --ram "$ram" --est "$est" --lock coach-rtx \
+  if "$J" submit --priority low --setenv JOBQ_PROJECT=yames --name "$name" --machine rtx --env any --ram "$ram" --est "$est" --lock coach-rtx \
       -- bash /mnt/c/yt-coach/tools/rtx-job.sh "$@" >/dev/null; then
     echo "$name" >> "$list"; echo "  $name"
   else

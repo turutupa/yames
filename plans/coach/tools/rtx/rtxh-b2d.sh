@@ -43,7 +43,7 @@ case "${1:-}" in
     n=$(wc -l < "$d/$r-outcomes.jsonl")
     echo "outcomes: $n lines in $d/$r-outcomes.jsonl"
     [ "$n" -gt 0 ] || { echo "no outcomes between the markers: the eval did not finish; nothing to score"; exit 2; }
-    "$J" submit --name "$P-b2d-score-$r" --ram 4G --est 6m --cwd /home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c -- \
+    "$J" submit --priority low --setenv JOBQ_PROJECT=yames --name "$P-b2d-score-$r" --ram 4G --est 6m --cwd /home/dgx-delgado/scratch/yames-c3d/code/d01b3b8c -- \
       bash /home/dgx-delgado/yames-coach-build/plans/coach/tools/run.sh \
       bash "$HERE/rtxh-b2d-score.sh" "$label" "$d/$r-outcomes.jsonl" "$REQ_DGX" >/dev/null || exit 2
     echo "$P-b2d-score-$r" > "$OUT/b2d-score-job.txt"
