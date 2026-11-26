@@ -763,10 +763,11 @@ export function MainWindow() {
   const sessionStep = sessionRun.run.plan?.steps[sessionRun.run.stepIndex];
   const heardJam = mode === "jam" ? jamSession.jam : null;
   const heardInSession = mode === "session" && sessionStep?.kind === "jam" && !sessionStep.exerciseId;
+  const transportAudible = state.isPlaying && !(mode === "session" && sessionRun.run.paused);
   const heardChartNow = useMemo(() => (heardJam ? heardChart(heardJam) : null), [heardJam]);
   const heardJamKey = useMemo(() => (heardJam ? jamHeardKey(heardJam, jamHarmony(heardJam)) : null), [heardJam]);
   const heardLive = useHeard({
-    active: jamHear && state.isPlaying && evaluation.enabled && (!!heardJam || heardInSession),
+    active: jamHear && transportAudible && evaluation.enabled && (!!heardJam || heardInSession),
     chart: heardChartNow,
     bpm: state.bpm,
     formBar: currentBeat?.formBar ?? 0,
@@ -778,7 +779,7 @@ export function MainWindow() {
   // while it plays and the input listens. A finisher too, ungraded.
   const freeKind = mode === "jam" ? "jam" : mode === "session" && sessionStep?.kind === "jam" ? (sessionStep.exerciseId ? "jam" : "freeplay") : null;
   useFreeCapture({
-    active: freeKind !== null && state.isPlaying && evaluation.enabled,
+    active: freeKind !== null && transportAudible && evaluation.enabled,
     context: {
       kind: freeKind ?? "freeplay",
       mode: "ungraded",

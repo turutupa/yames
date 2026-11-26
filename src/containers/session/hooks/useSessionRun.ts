@@ -43,6 +43,7 @@ import {
   setPlaying,
   setSongMix,
   setSubdivision,
+  setTimedTransportPaused,
   startSpeedRamp,
   stopSpeedRamp,
   storeLoad,
@@ -1062,8 +1063,14 @@ export function useSessionRun(input: SessionRunInput) {
     [enqueue],
   );
 
-  /** The timed step whose sound is on: which step, and which of its runs (Start, Resume, Restart). */
-  const lastEntered = useRef<{ index: number; kind: PlanStep["kind"]; runs: number } | null>(null);
+  /** The timed transport we own, including while it is held. */
+  const lastEntered = useRef<{
+    index: number;
+    kind: PlanStep["kind"];
+    runs: number;
+    paused: boolean;
+    bpm: number;
+  } | null>(null);
 
   /**
    * The loop's rounds as the scorer's live verdicts count them, for the one
@@ -1210,12 +1217,29 @@ export function useSessionRun(input: SessionRunInput) {
     });
   }, [run.phase, take, onExercise, enqueue, demoOn]);
 
-  /** Start whatever a timed step is. It moves on by the clock, in the reducer. */
+  const loadFinisher = useCallback(async (finisher: TakePlan, preservePosition: boolean) => {
+    const band = buildTakeBand(finisher.exercise, finisher.bars, finisher.bpm, latest.current.lineup ?? GUITAR_BAND);
+    if (!band) return false;
+    const importer = await import("../../../songs/import");
+    const transport = importer.buildTransport(finisher.score, finisher.range, {
+      loops: true,
+      tempoPercent: 100,
+      countInBars: TAKE_COUNT_IN_BARS,
+      startTick: 0,
+    });
+    await loadSong(transport, band, preservePosition);
+    finisherLoaded.current = true;
+    loadedBand.current = band;
+    await setSongMix(takeMix(band, bandVolumeRef.current, DEFAULT_MIX_SETTING.mix.click));
+    return true;
+  }, []);
+
+  /** Only Start and Restart create a fresh transport. */
   useEffect(() => {
-    if (run.phase !== "timed" || !step || run.paused || run.ended) return;
+    if (run.phase !== "timed" || !step || run.ended) return;
     const entered = lastEntered.current;
     if (entered?.index === run.stepIndex && entered.runs === run.runs) return;
-    lastEntered.current = { index: run.stepIndex, kind: step.kind, runs: run.runs };
+    lastEntered.current = { index: run.stepIndex, kind: step.kind, runs: run.runs, paused: false, bpm: run.bpm };
     const { jams, lineup, state } = latest.current;
     const finisher = step.kind === "jam" ? takeRef.current : null;
     // The player's tempo (- / + on the ready screen or while paused), else the step's.
@@ -1228,6 +1252,7 @@ export function useSessionRun(input: SessionRunInput) {
       await whenScheduleFree();
       await clearScoreSchedule().catch(() => {});
       await clearSong().catch(() => {});
+      finisherLoaded.current = false;
       loadedBand.current = null;
       await clearJam(null);
       if (step.kind === "metronome") {
@@ -1239,25 +1264,13 @@ export function useSessionRun(input: SessionRunInput) {
       } else if (step.kind === "jam" && step.exerciseId && finisher) {
         // The finisher: its Exercise over the band it asks for, looping, at a
         // tempo already passed. Nothing is scheduled for the scorer: ungraded.
-        const band = buildTakeBand(finisher.exercise, finisher.bars, finisher.bpm, lineup ?? GUITAR_BAND);
-        if (band) {
-          const importer = await import("../../../songs/import");
-          const transport = importer.buildTransport(finisher.score, finisher.range, {
-            loops: true,
-            tempoPercent: 100,
-            countInBars: TAKE_COUNT_IN_BARS,
-            startTick: 0,
-          });
-          try {
-            await loadSong(transport, band);
-            finisherLoaded.current = true;
-            loadedBand.current = band;
-            await setSongMix(takeMix(band, bandVolumeRef.current, DEFAULT_MIX_SETTING.mix.click));
+        try {
+          if (await loadFinisher(finisher, false)) {
             await setPlaying(true).catch(() => {});
             return;
-          } catch (err) {
-            console.warn("[yames] the finisher's band would not load; the jam plays instead", err);
           }
+        } catch (err) {
+          console.warn("[yames] the finisher's band would not load; the jam plays instead", err);
         }
         const first = jams[0];
         if (!first) return;
@@ -1291,32 +1304,41 @@ export function useSessionRun(input: SessionRunInput) {
       }
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [run.phase, run.stepIndex, run.paused, run.runs, step, enqueue]);
+  }, [run.phase, run.stepIndex, run.ended, run.runs, step, enqueue, loadFinisher]);
 
-  /**
-   * A warm-up's tempo moved while it plays (↑ / ↓, or its own - / +): the
-   * click follows at once, without starting the step over.
-   */
+  /** Apply changes in order, with any finisher tempo edit inside the hold. */
   useEffect(() => {
-    if (run.phase !== "timed" || run.paused || run.ended || !step || !timedTempoLive(step)) return;
+    if (run.phase !== "timed" || run.ended) return;
     const entered = lastEntered.current;
-    if (entered?.index !== run.stepIndex || entered.runs !== run.runs || run.bpm <= 0) return;
-    const bpm = run.bpm;
+    if (!entered || entered.index !== run.stepIndex || entered.runs !== run.runs) return;
+    const { paused, bpm } = run;
+    const holdChanged = paused !== entered.paused;
+    const tempoChanged = bpm !== entered.bpm;
+    if (!holdChanged && !tempoChanged) return;
+    entered.paused = paused;
+    entered.bpm = bpm;
+    const finisher = step?.kind === "jam" ? takeRef.current : null;
     void enqueue(async () => {
-      await setBpm(bpm).catch(() => {});
+      if (holdChanged && paused) await setTimedTransportPaused(true);
+      try {
+        if (tempoChanged && bpm > 0) {
+          if (finisher && finisherLoaded.current) await loadFinisher(finisher, true);
+          else await setBpm(bpm);
+        }
+      } finally {
+        if (holdChanged && !paused) await setTimedTransportPaused(false);
+      }
     });
-    // Only a change of tempo: starting the step is the effect above's.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [run.bpm]);
+  }, [run.phase, run.stepIndex, run.runs, run.paused, run.ended, run.bpm, step, enqueue, loadFinisher]);
 
-  /** Leaving a timed step for anything else, or pausing it: stop what it started. */
+  /** Leaving or finishing a timed step releases its transport, even if paused. */
   useEffect(() => {
     const entered = lastEntered.current;
     if (!entered) return;
-    if (run.phase === "timed" && entered.index === run.stepIndex && !run.paused && !run.ended) return;
+    if (run.phase === "timed" && entered.index === run.stepIndex && !run.ended) return;
     lastEntered.current = null;
     void stopTimed(entered.kind);
-  }, [run.phase, run.stepIndex, run.paused, run.ended, stopTimed]);
+  }, [run.phase, run.stepIndex, run.ended, stopTimed]);
 
   // --- the clock -----------------------------------------------------------
   const running = run.phase !== "idle" && run.phase !== "recap";

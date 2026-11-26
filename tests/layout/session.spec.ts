@@ -1,6 +1,52 @@
 import { test, expect } from "@playwright/test";
 import { openShot, noSidewaysScroll, insideViewport, notHitTestable, overlapping, spillingLabels, fitsOnOneLine, settleAnimations } from "./fits";
 
+test("Today warm-up pauses in place and resumes on the remaining fraction of the beat", async ({ page }) => {
+  await page.clock.install();
+  await openShot(page, "today-first", { width: 1400, height: 900 }, "ember", { lng: "en" });
+  await page.getByTestId("today-start").click();
+  await page.getByTestId("practice-view-tab").click();
+  const timer = page.getByTestId("session-countdown");
+  const fullTime = await timer.innerText();
+  const note = page.locator(".tabstrip-note[data-current]").first();
+  const status = page.getByTestId("practice-status");
+  const now = await page.evaluate(() => Date.now());
+  await page.clock.pauseAt(now + 1000);
+  await page.getByTestId("session-big").click({ force: true });
+  await expect(page.getByTestId("session-pause")).toBeVisible();
+
+  // This first warm-up is 50 BPM: four count-in clicks, then one note per
+  // click. Stop halfway between the third note and the fourth.
+  await page.clock.runFor(7800);
+  const heldNote = await note.getAttribute("data-id");
+  expect(Number(heldNote)).toBeGreaterThan(0);
+  await page.getByTestId("session-pause").click({ force: true });
+  await expect(page.getByTestId("session-resume")).toBeVisible();
+  await expect(note).toHaveAttribute("data-id", heldNote!);
+  const heldTime = await timer.innerText();
+  await page.clock.runFor(5000);
+  await expect(timer).toHaveText(heldTime, { useInnerText: true });
+  await expect(note).toHaveAttribute("data-id", heldNote!);
+
+  await page.getByTestId("session-resume").click({ force: true });
+  await page.clock.runFor(240);
+  await expect(status).not.toHaveText("Counting in");
+  await expect(note).toHaveAttribute("data-id", heldNote!);
+  await page.clock.runFor(700);
+  await expect(note).toHaveAttribute("data-id", String(Number(heldNote) + 1));
+
+  await page.getByTestId("session-restart").click({ force: true });
+  await page.clock.runFor(32);
+  await expect(status).toHaveText("Counting in");
+  await expect(page.locator(".tabstrip-cursor")).toHaveAttribute("data-countin", "");
+  await expect(timer).toHaveText(fullTime, { useInnerText: true });
+  // The strip prompts the upcoming note shortly after each onset. Sample
+  // the first downbeat inside that grace period (4 x 1200 ms, plus 64 ms).
+  await page.clock.runFor(4832);
+  await expect(status).not.toHaveText("Counting in");
+  await expect(note).toHaveAttribute("data-id", "0");
+});
+
 /**
  * The learning side, measured: Today, a Session, Paths and Progress.
  *

@@ -3,8 +3,8 @@
  * picture (`tabstrip/TabStrip.tsx`), and under it the slim fret strip the
  * Neck view has, the frets in use framed (the approved mock).
  *
- * Before the start, and while paused, the whole pattern as an overview, every
- * bar numbered and wrapped onto rows (paused: where it stopped, marked).
+ * Before the start, the whole pattern as an overview, every bar numbered.
+ * During a pause the strip holds the playing view and its current position.
  * While it runs, "now" and "next", the amber column going note to note, the
  * played notes keeping their timing colour (a Take).
  *
@@ -56,7 +56,7 @@ export function PracticeTab({
   lights?: ReadonlyMap<number, TimingMark>;
   /** The pattern repeats for as long as it runs (a warm-up, a finisher): one loop's ticks. Null: a graded Take, its own length. */
   loopTicks?: number | null;
-  /** Paused: the whole pattern, where it stopped marked; `beat` is where. */
+  /** Hold the follow cursor at the supplied position. */
   paused?: boolean;
   /** The slim fret strip under the panel (the Tab view's own; off where a neck already has one). */
   fretStrip?: boolean;
@@ -81,7 +81,7 @@ export function PracticeTab({
   const position = (running || watching) && at
     ? stripPosition(at, start, input.barTicks, watching ? watch.loopTicks : loopTicks)
     : -input.barTicks;
-  const follow = (running && !paused) || watching;
+  const follow = running || watching;
   const neckNotes = useMemo(() => neckNotesOf(take.exercise.notes, "aim"), [take.exercise.notes]);
   const frets = take.exercise.notes.map((n) => n.fret).filter((f) => f > 0);
   const lo = frets.length ? Math.min(...frets) : 0;
@@ -108,7 +108,6 @@ export function PracticeTab({
           playing={live && !!at && !at.songCountIn}
           results={results}
           mode={follow ? "follow" : "preview"}
-          marker={!watching && paused && beat && !beat.songCountIn ? position : null}
           maxFretPx={compact ? 18 : undefined}
           growToFit={IS_MOBILE && !running && !compact}
         />

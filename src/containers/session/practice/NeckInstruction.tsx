@@ -33,7 +33,6 @@ import { useNeck } from "../../../stage3d/api";
 import { stripHeight } from "../../../stage3d/controller";
 import { markerExtent } from "../../../stage3d/neckTheme";
 import type { NeckKind, NeckView } from "../../../stage3d/api";
-import type { BeatPosition } from "../../../songs/position";
 import { TICKS_PER_QUARTER } from "../../../songs/types";
 import type { TakePlan } from "../../../session/take";
 import { TAKE_COUNT_IN_BARS } from "../../../session/take";
@@ -48,6 +47,7 @@ import {
   fingering,
   nowNextNeck,
   onsetFingers,
+  type PracticePosition,
   readyNeck,
   SPAN_FRETS,
   soundingIndex,
@@ -83,10 +83,11 @@ export type NeckInstructionProps = {
   take: TakePlan;
   /** The pattern is running (a warm-up after Start, a Take after Start). */
   running: boolean;
-  /** Where it is: the engine's report for a Take, the click's for a warm-up (`useWarmupBeat`). */
-  beat: BeatPosition | null;
+  /** Where it is: the engine's report for a Take, the click's for a warm-up. */
+  beat: PracticePosition | null;
   /** The engine is playing it. */
   playing: boolean;
+  paused?: boolean;
   /** Verdicts so far, by onset id: a Take's lights. A warm-up has none. */
   lights?: ReadonlyMap<number, TimingMark>;
   /** Pluck each heard note (a Take, the neck view): the stage's own feedback. */
@@ -108,6 +109,7 @@ export function NeckInstruction({
   running,
   beat,
   playing,
+  paused,
   lights = NO_LIGHTS,
   pluck = false,
   theory = false,
@@ -593,6 +595,7 @@ export function NeckInstruction({
     endTick: model.endTick,
     beat,
     playing: running && playing,
+    paused,
     onTick,
   });
 

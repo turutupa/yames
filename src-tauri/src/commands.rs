@@ -370,6 +370,19 @@ pub fn set_playing(
     emit_state_changed(&state, &app_handle);
 }
 
+/// Hold the timed exercise's audio clock. The transport still belongs to the
+/// current exercise; a real Stop will release it and reset the next start.
+#[tauri::command]
+pub fn set_timed_transport_paused(
+    paused: bool,
+    engine_state: State<EngineState>,
+    tempo_ctx: State<SharedTempoContext>,
+) {
+    let engine = engine_state.0.lock().unwrap();
+    engine.set_timed_transport_paused(paused);
+    tempo_ctx.set_playing(!paused && engine.is_running());
+}
+
 #[tauri::command]
 pub fn set_widget_mode(mode: String, state: State<SharedState>, app_handle: AppHandle) {
     {
@@ -4676,9 +4689,10 @@ pub async fn load_song(
     app_handle: AppHandle,
     transport: crate::song::SongTransport,
     backing: Option<crate::song::SongBacking>,
+    preserve_timed_position: Option<bool>,
 ) -> Result<SongLoaded, String> {
     tokio::task::spawn_blocking(move || {
-        let loaded = build_and_install_song(&app_handle, &transport, backing.as_ref())?;
+        let loaded = build_and_install_song(&app_handle, &transport, backing.as_ref(), preserve_timed_position == Some(true))?;
         // Kept for `set_song_range`, and only once the compile succeeded: a
         // transport that would not build is not one to rebuild later.
         *app_handle
@@ -4722,6 +4736,7 @@ fn build_and_install_song(
     app_handle: &AppHandle,
     transport: &crate::song::SongTransport,
     backing: Option<&crate::song::SongBacking>,
+    preserve_timed_position: bool,
 ) -> Result<SongLoaded, String> {
     let rate = jam_rate(app_handle);
     // The click's resolution while the song plays. The app's own, taken here
@@ -4804,7 +4819,11 @@ fn build_and_install_song(
         // and the mixer prefers the song — which is the right answer, and
         // still a window where the jam's bar line could fire under it.
         engine.set_jam_table(None);
-        engine.set_song_table(Some(table));
+        if preserve_timed_position {
+            engine.set_retimed_song(table);
+        } else {
+            engine.set_song_table(Some(table));
+        }
     }
     // A drill climbing its own ladder under a song would be two things moving
     // the tempo, and a count-in the metronome armed would be a second one
@@ -4995,7 +5014,7 @@ pub async fn set_song_range(
         if let Some(tick) = start_tick {
             src.transport.start_tick = tick;
         }
-        match build_and_install_song(&app_handle, &src.transport, src.backing.as_ref()) {
+        match build_and_install_song(&app_handle, &src.transport, src.backing.as_ref(), false) {
             Ok(loaded) => {
                 // AND A COUNT-IN THE CLICK HAD ARMED IS SPENT, exactly as
                 // `load_song` spends one (W37 item 2). A song's count-in is
