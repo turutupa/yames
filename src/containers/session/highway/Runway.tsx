@@ -21,7 +21,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { onScoreOnset } from "../../../ipc";
-import { cursorTickAt, leadFromFrame, onReport, snapTo } from "../../../songs/cursor";
+import { cursorTickAt, onReport, snapTo } from "../../../songs/cursor";
 import type { CursorMotion } from "../../../songs/cursor";
 import { practiceReportTick, type PracticePosition } from "../practice/practiceModel";
 import type { TakePlan } from "../../../session/take";
@@ -220,13 +220,11 @@ export function Runway({ take, beat, playing, paused = false, lights, collapsed 
     const display = new DisplayClock();
     let frame = 0;
     let previous = 0;
-    let frameMs = 0;
     let drawn = -Infinity;
     const step = (now: number) => {
       frame = requestAnimationFrame(step);
       if (previous > 0) {
         const delta = now - previous;
-        frameMs = frameMs > 0 ? frameMs * 0.9 + delta * 0.1 : delta;
         display.sample(delta);
         if (delta < 250) takeRate.sample(delta, display.ms);
       }
@@ -238,8 +236,8 @@ export function Runway({ take, beat, playing, paused = false, lights, collapsed 
       const next = cursorTickAt(take.score, m, now, {
         percent: 100,
         endTick: model.endTick,
-        // One frame: the transform lands on the next composite.
-        leadMs: leadFromFrame(frameMs) / 2,
+        // The strip transform is written in this frame's paint cycle.
+        leadMs: 0,
       });
       motion.current = next.motion;
       place(next.tick);
