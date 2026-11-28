@@ -198,11 +198,15 @@ describe("the stage with an engine", () => {
     const c = controller();
     render(<NeckStageHost controllerFactory={() => c}>{null}</NeckStageHost>);
     await flush();
-    act(() => c.prewarm());
-    // The engine is made in one task and handed on in the next.
-    await flush();
+    // The engine is made in one task, warmed in the next and handed on in a
+    // third: wait for the prewarm itself, not for a guess at the timers
+    // (Windows orders them differently: the RTX's vitest gate, 2026-11-28).
+    let warmed!: Promise<void>;
+    act(() => {
+      warmed = c.prewarm();
+    });
     await act(async () => {
-      await new Promise((r) => setTimeout(r, 5));
+      await warmed;
     });
     await flush();
     expect(loads).toBe(1);
@@ -214,7 +218,9 @@ describe("the stage with an engine", () => {
     expect(c.scheduler.active).toBe(false);
     expect(screen.getByTestId("neck-stage").dataset.on).toBe("false");
     // Asked twice, it does nothing more.
-    act(() => c.prewarm());
+    act(() => {
+      void c.prewarm();
+    });
     await flush();
     expect(loads).toBe(1);
     // And the Session's first view is a cut on the engine already there.
@@ -222,6 +228,36 @@ describe("the stage with an engine", () => {
     await flush();
     expect(fake.engines.length).toBe(1);
     expect(e.calls).toContain("view:zoom:cut");
+  });
+
+  it("a view that arrives between the prewarm's tasks is the one the engine shows (fw-neckperf, RTX gate)", async () => {
+    const c = controller();
+    render(<NeckStageHost controllerFactory={() => c}>{null}</NeckStageHost>);
+    await flush();
+    const orig = fake.mod.createEngine;
+    fake.mod.createEngine = async (opts) => {
+      const e = await orig(opts);
+      const warm = e.warm;
+      // The Session's first view lands after the warm-up's task, before the handover's.
+      e.warm = () => {
+        warm();
+        setTimeout(() => c.setView({ kind: "zoom", from: 3, to: 8 }, null), 0);
+      };
+      return e;
+    };
+    let warmed!: Promise<void>;
+    act(() => {
+      warmed = c.prewarm();
+    });
+    await act(async () => {
+      await warmed;
+    });
+    await flush();
+    expect(c.mode).toBe("3d");
+    expect(c.getSnapshot().view.kind).toBe("zoom");
+    const e = fake.engines[0];
+    expect(e.calls).toContain("view:zoom:cut");
+    expect(e.calls.indexOf("warm")).toBeLessThan(e.calls.indexOf("view:zoom:cut"));
   });
 
   it("loads on the first view, reports is3d, and hands over the state asked for while loading", async () => {
