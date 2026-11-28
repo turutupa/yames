@@ -1059,6 +1059,17 @@ the other two miss by GuitarSet 05 4.0 and one laptop_noisy chord cell:
 checkpoint selection on a validation split with GuitarSet-like chords (the
 relay's idea; not built yet) is the next lever for those.
 
+**Relay call (2026-11-28, round 3), same reasoning as the slides: widen the
+evidence, do not loosen the rule.** (1) A sweep suite like `--suite slides`
+(several sweep Takes with left-out notes, every chain, a few tempos; own kinds,
+BP baseline, a fresh independent review before it gates); once merged, the
+5-note `omitted|phone_mic|sweep|verifier_caught` cell is advisory and the
+suite's pooled cells gate; "couldn't tell" still never counts as credit. (2)
+Checkpoint selection on a validation split with GuitarSet-like chords (never
+the GuitarSet test players); n1u's four seeds re-run with it. (3) Target as
+before: 3 of 4 seeds pass every gate and are 0 worse than BP on the
+dead-string suite. A lean round: just these two changes.
+
 **(a) The octave-onset rule v2** (branch `mvp-ml-octave-onset`, b91f01c3;
 write-up `plans/ml/results/octave-onset-rule.md` there). The review's
 findings are fixed: the partner must lie below (12/24/36; optionally 19/31)
