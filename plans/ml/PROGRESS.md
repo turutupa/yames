@@ -764,11 +764,11 @@ are equal). BP fast against `fast-synth2.json`: 0 worse / 0 better (1,653).
 
 **Every earlier N1 fails one cell on bench synth 2** (`~/projects/.ml8/rebench.sh`):
 `good|all|slide_to|verifier_scatter_ms` 5.2 ms (BP) -> n1i-s2 17.6, n1f
-15.8, n1j-c 16.5, n1k-s3 9.0 (n=24, paired). They were trained on synth-v1,
-where a slid-to note was a pick; on audio where it slides, their start time
-for it scatters. Nothing else moves. So n1i-s2's "0 worse" was on the old
-bench; on the corrected one it is 1 worse. Retrains on synth-v3 should fix it
-(n1l-c below is the control).
+15.8, n1j-c 16.5, n1k-s3 9.0 (n=24, paired). Nothing else moves. So
+n1i-s2's "0 worse" was on the old bench; on the corrected one it is 1 worse.
+(First read as "they learned slid-to notes as picks from synth-v1"; that is
+wrong, see "The slide-timing cell" below: it is one-frame moves on a few of
+24 notes.)
 
 **(b) Training data: drill `deadoct`, set synth-dead-v1** (1534c8c7).
 `factory/takes.py`: every gap is a STRUCK dead inner string (a thump at the
@@ -812,12 +812,10 @@ not fixed by fine-tuning on synth-v3 either. Two diagnoses:
   renderer: factory labels now keep a dead string's fretted pitch
   (`dead_midi`; set synth-dead-v1p, same audio), and `--dead-pitch-neg W`
   weights the note loss there for 0.4 s (runs **n1m**, W 10; **n1m-b**, W 30).
-- **The slide timing comes from the base.** n1b3 (n1b-clean's recipe on
-  synth-v3, 24,000 steps) has no slide_to timing cell worse on bench synth 2
-  (its 4 worse are elsewhere: harmony inside precision, laptop_noisy and
-  chord-tone left-outs, dead 3/14; it is a base, not a candidate). Any
-  candidate that is to pass the corrected bench must start from a synth-v3
-  base, not n1b-clean: the runs that work get repeated from n1b3.
+- **The slide timing does not come from the base** (first thought it did:
+  n1b3, n1b-clean's recipe on synth-v3, passes that cell). n1n (n1m-d's
+  recipe from n1b3) fails it again (15.4 ms), and adds two left-out cells and
+  GuitarSet 05 4.2%: the synth-v3 base is no better a start. See below.
 
 **The loss fix works: `--dead-pitch-neg`** (all from n1b-clean, n1i's
 settings, synth-v3, synth-dead-v1p; `~/projects/.ml8/summary.sh <run>`):
@@ -838,8 +836,39 @@ dead chord tone (0 of 14) and GuitarSet 05 (3.8 <= 3.9). Its suite check
 against BP is still 8 worse (pooled dead octave 7.8 -> 11.7%, di_gain and
 phone chains, one clean plain cell on DI 97.6 -> 90.2), so not 0 yet. The
 price: clean octave tones confirmed 89.6 (n1i-s2) -> 74.5 (BP 57.0).
-Queued: n1m-d's seeds (-s2, -s3, -s4), W 300 (n1m-e), the octave-onset rule
-on top of n1m-d, Five guitar.
+Five guitar (`tools.ml.scripts.fiveguitar`): n1m-d 91.3 / 91.3 against its
+own DI, **87.3 / 86.8 against BP's DI** (BP 86.9 / 86.2; n1i-s2 re-measured
+87.0 / 86.6). **n1m-d passes all four leg-6 gates on the corrected bench.**
+
+Seeds and neighbours:
+
+| run | fast check vs fast-synth2 | dead /14 | GS05 declined | GS05 confirmed | suite dead octave /154 | plain /56 | clean octave confirmed |
+|---|---|---|---|---|---|---|---|
+| n1m-d (seed 1) | 0 | 0 | 3.8 | 88.2 | 18 | 2 | 74.5 |
+| n1m-d-s2 | 1 (slide_to timing 15.4 ms) | 0 | 3.9 | 88.1 | 17 | 2 | 74.3 |
+| n1m-d-s3 | 1 (slide_to timing 8.0 ms) | 0 | 3.9 | 88.1 | 20 | 2 | 74.5 |
+| n1m-d-s4 | 1 (slide_to timing 15.1 ms) | 0 | 3.9 | 88.1 | 15 | 2 | 72.9 |
+| n1m-e (W 300) | 6 (correct chord tones declined, pooled and 5 chains) | 0 | **4.2** | 87.6 | **4** | 2 | 59.9 |
+| n1n (n1m-d from n1b3) | 3 (slide_to timing; 2 left-out cells) | 0 | 4.2 | 87.8 | 18 | 2 | 74.6 |
+
+The dead-string fix is robust across seeds (15-20 of 154 and 2 of 56 on
+every seed; dead chord tone 0 of 14 and GuitarSet 05 <= 3.9 on every seed).
+W 300 overshoots: 4 of 154 (better than BP's 12) but it starts declining
+correctly played chord tones (fast 6 worse, GuitarSet 4.2). W 150 and 200
+are queued.
+
+**The slide-timing cell** (`good|all|slide_to|verifier_scatter_ms`, BP 5.2
+ms, tolerance 1 ms) is the only fast-bench cell the n1m-d seeds fail, and it
+is fragile, not a slide skill: its 24 notes are 4 slid-to notes in each of
+six chains of one Take (`05_slides_good_*`), a robust spread after each
+Take's lag is removed, and the N1 runs differ from BP there only by single
+frames (11.6 ms) on 5 to 10 of the 24 (mostly a frame earlier, i.e. nearer
+the true arrival: BP's starts sit 50-75 ms late on the mic chains). Which
+notes move decides 2.1-2.3 ms (better than BP) or 8-17 ms (worse), and the
+seed decides which notes move. It is gated by the owner's timing rule (n >=
+10 paired), so it counts; but it is one Take's four notes per chain. Worth
+an owner decision (or more slide Takes in the fast bench, as the suite did for
+dead strings) before it vetoes a model on its own.
 
 **(a) The octave-onset rule v2** (branch `mvp-ml-octave-onset`, b91f01c3;
 write-up `plans/ml/results/octave-onset-rule.md` there). The review's
