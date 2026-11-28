@@ -80,6 +80,8 @@ def main():
     ap.add_argument("--restrike-pos", type=float, default=1.0)
     ap.add_argument("--dead-neg", type=float, default=1.0)
     ap.add_argument("--octave-neg", type=float, default=1.0)
+    ap.add_argument("--octave-pos", type=float, default=1.0,
+                    help="note loss weight on a SOUNDING pitch whose octave below sounds too (a played octave in a chord), on the --octave-sets: the counterweight to --dead-pitch-neg")
     ap.add_argument("--dead-pitch-neg", type=float, default=1.0,
                     help="note loss weight at a dead string's fretted pitch for 0.4 s after it was struck (sets whose labels carry dead_midi, e.g. synth-dead-v1p)")
     ap.add_argument("--init", default="")
@@ -240,8 +242,11 @@ def main():
                 lo_loss = F.binary_cross_entropy_with_logits(lo, yo, weight=w, pos_weight=torch.tensor(a.onset_pos, device=dev))
             else:
                 lo_loss = bce(lo, yo, a.onset_pos)
-            if a.octave_neg != 1.0 or a.dead_pitch_neg != 1.0:
+            if a.octave_neg != 1.0 or a.dead_pitch_neg != 1.0 or a.octave_pos != 1.0:
                 wn = torch.where(octave_ghost(yn), scaled(a.octave_neg, on).expand_as(yn), torch.ones_like(yn))
+                if a.octave_pos != 1.0:
+                    played_octave = (yn > 0.5) & (F.pad(yn, (12, 0))[:, :, :-12] > 0.5)
+                    wn = torch.where(played_octave, torch.maximum(wn, scaled(a.octave_pos, on).expand_as(wn)), wn)
                 if a.dead_pitch_neg != 1.0:
                     wn = torch.where(dead[:, :, 1:] > 0, torch.maximum(wn, torch.full_like(wn, a.dead_pitch_neg)), wn)
                 ln_loss = F.binary_cross_entropy_with_logits(ln, yn, weight=wn, pos_weight=torch.tensor(a.note_pos, device=dev))
