@@ -22,7 +22,7 @@ npm run detect:bench -- <command>     # builds release, with the note model
 | Command | What it does | Time here |
 |---|---|---|
 | `run --fast` | 329 synthetic Takes: one Exercise per technique, every chain | 20 to 30 s |
-| `run --fast --check` (= `npm run detect:check`) | the same, and fails if a gated metric got worse than `plans/detection/baselines/fast.json` | 20 to 30 s |
+| `run --fast --check` (= `npm run detect:check`) | the same, and fails if a gated metric got worse than `plans/detection/baselines/fast-synth2.json` (bench synth 2, below) | 20 to 30 s |
 | `run --full` | every Exercise of the selection, longer Takes | a few minutes |
 | `run --dir <folder>` | recordings with sidecars: public datasets, the owner's corpus | by size |
 | `replay <wav>` | one recording: JSON and a page to look at | seconds |
@@ -165,9 +165,10 @@ verdicts happen to do. It reads about 1 ms today.
 
 ## Baselines
 
-`plans/detection/baselines/fast.json` (with the note model) and
-`fast-no-model.json` (`--no-model`, for a machine that cannot fetch ONNX
-Runtime). One metric a line, so `git diff` on a baseline is the list of what
+`plans/detection/baselines/fast-synth2.json` (with the note model) and
+`fast-synth2-no-model.json` (`--no-model`, for a machine that cannot fetch ONNX
+Runtime), for bench synth 2, the default; `fast.json` and `fast-no-model.json` are
+bench synth 1's (`--bench-synth 1`, "Bench synth versions" below). One metric a line, so `git diff` on a baseline is the list of what
 moved. After the metrics, `verifierTimes` holds one Take a line: the
 confirmed notes' verifier times for the paired timing check (above).
 
@@ -176,6 +177,37 @@ npm run detect:check                                  # the gate
 npm run detect:bench -- run --fast --update-baseline  # after a change you can explain
 npm run detect:bench -- run --fast --no-model --update-baseline
 ```
+
+With `YAMES_TECH_MODEL` set (the technique classifier, T1), `about` records the model (name, size and FNV-1a of the
+bytes it loaded), the Takes it ran on (`techniqueRanTakes`) and the notes it could not run on
+(`techniqueFailedNotes`). The `tech|` cells are compared only against a baseline made with the same model, and are
+not counted as compared when skipped. The check fails when the run's model is on and differs from an on
+baseline's (pass `--allow-other-tech-model` to skip its cells instead), ran on fewer Takes than the baseline's, or
+failed on any note.
+
+### Bench synth versions
+
+The synthetic Takes' audio has a version, `run --bench-synth 1|2` (also `render` and `parity`), recorded in `about.benchSynth`
+(absent means 1). Each version has its own baselines: 1 is `fast.json` / `fast-no-model.json`, 2 is
+`fast-synth2.json` / `fast-synth2-no-model.json`. The check refuses a baseline of the other version (other audio, not
+a regression). **The default is 2** since its review (card #140, `plans/ml/results/t1-slide-start.md`); 1 stays runnable
+for comparing with older numbers.
+
+| version | what changed | card |
+|---|---|---|
+| 1 | the synth as it was through T1-4 | |
+| 2 | a note written as the START of a slide (its own `slide` mark, no `slide_from`) on a string still ringing was rendered by the legato branch, as a hammer-on, while its truth says picked; 2 picks it. Such a note still draws 1's random numbers (dropped) and its pick's noise comes from its own generator, so every other string, and the slide's own string before it, is the same sample (later notes on that string ring on from a new state; `synth.rs` test `v2_picks_a_slide_start_and_moves_nothing_else`) | #140 |
+
+What 1 to 2 moved (fast, Basic Pitch; only the `slides` Takes' audio changes): 53 gated cells, all in `slides` Takes.
+`good|all|picked|onset_heard` 99.89 to 100% (the two picked notes the live detector missed were these slide starts),
+`good|all|slide_to|verifier_yes` 75 to 86% (n 28; the slid-to note after a real pick), `wrong|all|picked|pitch_right`
+1 to 3 of 196 (a wrong slide start, now picked, read right by the pitch pass), `takes|all|all|spurious_per_min` 0.301
+to 0.290. With T1 (`tech|`): good legato asked 354 to 357, called picked 0 in both; picked caught t1d 22 to 21 of 84,
+t1j 38 to 35 (the slides' played-picked targets now follow a real pick). `plans/ml/results/t1-slide-start.md`.
+
+The training factory has the same fix: `tools/ml/factory/synth.py` `render_strings(rev=...)`, `render --synth-rev`
+(default 3, which also slides a slid-to note the factory rendered as a pick; every set rendered before synth-v3 is rev 1
+and reproduces only with `--synth-rev 1`; `plans/ml/results/t1-slide-start.md`).
 
 Update a baseline in the same commit as the change that moved it, and say in
 the commit message which metrics moved and why. An improvement is not a
@@ -225,9 +257,10 @@ YAMES_NOTE_MODEL=<model.nnef.tar> npm run detect:bench -- run --suite dead-strin
 
 | Gate | Command | Covers |
 |---|---|---|
-| **All of the below but the probe** | `npm run test:detect` | `test:rust`, `test:rust:detect`, `test:grading`, `test:pitch`, `test:dsp`, `test:highbpm`, `detect:check`, in that order. Run it for any change to detection or grading |
+| **All of the below but the probe** | `npm run test:detect` | `test:rust`, `test:rust:detect`, `test:rust:bench`, `test:grading`, `test:pitch`, `test:dsp`, `test:highbpm`, `detect:check`, in that order. Run it for any change to detection or grading |
 | Unit tests | `npm run test:rust` | everything in the lib, without the model (includes `score::notes::tests`, the truth-vs-look-up check with the detector's delay in it) |
 | The same with the model | `npm run test:rust:detect` | the whole lib with `detect-tract` (the shipped runtime), including the real model on a plucked A |
+| The bench's own tests | `npm run test:rust:bench` | `cargo test --bin detect-bench`: the check's rules (`eval::tests`: `tech|` cells compared only against the same technique model, a model that ran on fewer Takes or failed on notes fails); not in `test:rust`, whose `--lib` gate keeps bins out on Windows |
 | Runtime parity | `npm run detect:parity` | tract against ONNX Runtime over the fast bench's posteriors (`RUNTIME.md`); after any change to `detect/model.rs`, the NNEF archive or the tract version |
 | Fixture-level grading | `npm run test:grading` | `tests/audio_fixtures.rs`: the scorer on synthetic plucks, **including the M0 production-path tests**; not part of `test:rust` |
 | Detector goldens | `npm run test:dsp`, `npm run test:highbpm` | onset detector and Songs scoring, byte for byte |

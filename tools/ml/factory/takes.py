@@ -11,6 +11,7 @@ from __future__ import annotations
 import glob
 import json
 import math
+import os
 import pathlib
 from typing import Dict, List
 
@@ -19,7 +20,7 @@ import numpy as np
 from . import synth as gs
 
 REPO = pathlib.Path(__file__).resolve().parents[3]
-PACKS = REPO / "src/paths/packs"
+PACKS = pathlib.Path(os.environ["YAMES_PACKS"]) if os.environ.get("YAMES_PACKS") else REPO / "src/paths/packs"  # YAMES_PACKS: an older set's packs (card #140)
 LEAD_S = 1.0
 MAX_TAKE_S = 20.0
 TUNING = gs.STANDARD_TUNING
@@ -227,6 +228,43 @@ def drill(kind: str, rng: np.random.Generator, idx: int) -> dict:
                 notes.append(_n(s, f, tick, dur, ["dead"] if (s, f) == gap else [], pick="d" if down else "u"))
             tick += dur
             k += 1
+    elif kind == "deadoct":  # leg 8: a STRUCK dead inner string whose pitch class rings elsewhere in the shape
+        # The dead-string suite (detect-bench --suite dead-strings) shows every
+        # N1 model counting about 2 in 3 dead strings as played when the same
+        # pitch class sounds an octave away on another string (and 1 in 3 when
+        # a lower string's third harmonic is its second: a fifth). `gaps` mixes
+        # left-off and dead strings and keeps one gap for a whole bar; here
+        # every gap is struck dead (a thump at the strum), 80% of them an
+        # octave (12, 24, 36) of a sounding string and the rest a fifth above a
+        # lower sounding one (7, 19), and each shape is played clean and dead
+        # by turns, so "this string is dead" is decided strum by strum on the
+        # same chord. The suite's own (shape, dead string) pairs at the nut are
+        # held out (DEAD_SUITE_HELD_OUT), so it stays a test.
+        tick = 0
+        pattern = [[960, 960, 960, 960], [1920, 1920], [960, 480, 480, 960, 480, 480], [480] * 8][r(0, 3)]
+        shapes = [sh for sh in CHORD_SHAPES if sum(v is not None for v in sh) >= 4]
+        k, strings, gaps_ = 0, [], []
+        while tick < 4 * 3840:
+            if k % 2 == 0:
+                shape = shapes[r(0, len(shapes) - 1)]
+                shift = r(1, 9) if all(v is None or v > 0 for v in shape) or rng.random() < 0.4 else 0
+                strings = [(6 - i, v + shift) for i, v in enumerate(shape) if v is not None]
+                pitch = {st: TUNING[st - 1] + f for st, f in strings}
+                inner = strings[1:-1]
+                rel = lambda sf, ds: any((pitch[sf[0]] - pitch[o]) in ds or (ds == (12, 24, 36) and abs(pitch[sf[0]] - pitch[o]) in ds) for o, _ in strings if o != sf[0])
+                held = lambda sf: shift == 0 and (tuple(shape), sf[0]) in DEAD_SUITE_HELD_OUT
+                octs = [sf for sf in inner if rel(sf, (12, 24, 36)) and not held(sf)]
+                fifths = [sf for sf in inner if rel(sf, (7, 19)) and not held(sf)]
+                pool = octs if octs and (rng.random() < 0.8 or not fifths) else fifths
+                gaps_ = [pool[r(0, len(pool) - 1)]] if pool else []
+                clean_first = rng.random() < 0.5
+            dur = pattern[k % len(pattern)]
+            down = (k % 2 == 0) or dur >= 960
+            dead_now = gaps_ and ((k % 2 == 1) == clean_first)
+            for st, f in strings:
+                notes.append(_n(st, f, tick, dur, ["dead"] if dead_now and (st, f) == gaps_[0] else [], pick="d" if down else "u"))
+            tick += dur
+            k += 1
     elif kind == "arpeggio":  # chord shapes one string at a time, left ringing
         tick = 0
         while tick < 4 * 3840:
@@ -255,7 +293,13 @@ def drill(kind: str, rng: np.random.Generator, idx: int) -> dict:
 
 
 DRILLS = {"melody": 5, "legato": 4, "tap": 2, "slide": 3, "bend": 2, "vibrato": 1, "harmonic": 2, "chords": 8, "arpeggio": 2, "chug": 2}  # relative counts
-EXTRA_DRILLS = {"stacks": 1, "gaps": 1}  # only with `render --kinds` (synth-v1 is drawn from DRILLS alone)
+# detect-bench's dead-string suite (cases.rs, dead_string_progressions): shapes (strings 6..1) and the string
+# struck dead, at the nut. `deadoct` never strikes these dead, so the suite stays held out.
+_G, _C, _D, _E, _A = (3, 2, 0, 0, 0, 3), (None, 3, 2, 0, 1, 0), (None, None, 0, 2, 3, 2), (0, 2, 2, 1, 0, 0), (None, 0, 2, 2, 2, 0)
+_AM, _EM, _F, _DM, _BM = (None, 0, 2, 2, 1, 0), (0, 2, 2, 0, 0, 0), (1, 3, 3, 2, 1, 1), (None, None, 0, 2, 3, 1), (None, 2, 4, 4, 3, 2)
+DEAD_SUITE_HELD_OUT = {(_G, 3), (_C, 2), (_D, 3), (_EM, 4), (_AM, 3), (_E, 3), (_F, 4), (_DM, 2), (_A, 2), (_G, 4), (_C, 4), (_BM, 3),
+                       (_E, 4), (_A, 4), (_D, 2), (_G, 5), (_AM, 2), (_C, 3), (_EM, 3), (_F, 3), (_BM, 4), (_E, 2), (_A, 3), (_F, 2)}
+EXTRA_DRILLS = {"stacks": 1, "gaps": 1, "deadoct": 1}  # only with `render --kinds` (synth-v1 is drawn from DRILLS alone)
 
 
 def technique_class(tech, legato: bool, slid: bool) -> int:
@@ -327,6 +371,10 @@ def build_take(ex: dict, bpm: float, style: str, seed: int, timbre: gs.Timbre):
         strength = legato_level
         bend = float(n.get("bend") or 0.0) if "bend" in tech else 0.0
         count += 1
+        if style == "picked_legato" and (set(tech) & {"hammer", "pull", "tap", "slide"} or slide_from is not None):
+            # written legato, played picked: the labels say picked (they are of what sounds). T1's hard negatives
+            tech = [x for x in tech if x not in ("hammer", "pull", "tap", "slide")]
+            slide_from = None
         if style == "weak" and set(tech) & {"hammer", "pull", "tap"}:
             strength = float(rng.uniform(0.06, 0.15))
         if style == "omit" and rng.random() < 0.15:

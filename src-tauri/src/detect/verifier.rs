@@ -81,44 +81,92 @@ const RANG_ON_AFTER: f64 = 0.25;
 /// tell" rather than "no".
 const UNSURE_SHARE: f32 = 0.5;
 
-/// PROTOTYPE, off by default (leg 7 of the ML track; needs an independent
-/// review before it is turned on anywhere). `YAMES_VERIFY_OCTAVE_ONSET=<t>`
-/// (a "just started" level, e.g. 0.25; `onset:<t>` reads the model's onset
-/// output alone, without the climbing note posterior that "just started"
-/// also counts) turns on one more doubt: a chord
-/// tone with another written tone of its chord an octave (or two) away that
-/// is sounding over the note counts as heard only if its own "just started"
-/// reaches `t` at the strum. Otherwise it is UNSURE. A string struck dead
-/// under its octave (the G string of a G chord: G2's second harmonic and G4
-/// are G3) reads as sounding in its column with no start of its own. Unset,
-/// empty, unparsable or not above 0: off, and the verifier is unchanged.
-pub const OCTAVE_ONSET_ENV: &str = "YAMES_VERIFY_OCTAVE_ONSET";
+/// An experiment, off unless `YAMES_VERIFY_SOFT_RISE=<rise>` is set (card
+/// #141, `plans/ml/results/t1-legato-recall.md`): a note written as a
+/// hammer-on or pull-off, with no attack, whose own pitch plainly started
+/// (its "just started" at `<rise>` or more, 0.3 to 0.9) and is at least
+/// [`SOFT_RESCUE_ACT`] of the "sounding" threshold over the note, did not
+/// sound before (`pre` under half of `act`) and no neighbouring semitone
+/// started harder, is HEARD. It is the attack path's "the written pitch
+/// started here" (rise 0.5, act 0.4 of the threshold) for the soft path,
+/// where a quick, quiet hammer-on's "sounding" output has not caught up
+/// within the note. Read once per process.
+pub fn soft_rise_rescue() -> Option<f32> {
+    static V: std::sync::OnceLock<Option<f32>> = std::sync::OnceLock::new();
+    *V.get_or_init(|| std::env::var("YAMES_VERIFY_SOFT_RISE").ok().and_then(|v| v.trim().parse::<f32>().ok()).filter(|r| (0.3..=0.9).contains(r)))
+}
+const SOFT_RESCUE_ACT: f32 = 0.4;
 
-/// The rules a verification runs with (the prototype's switch, read from
-/// [`OCTAVE_ONSET_ENV`] by [`verify`]).
+/// PROTOTYPE, off by default (ML track legs 7 and 8, card #138; v2 after the
+/// review in `plans/ml/results/octave-onset-rule.md`). Needs a second review
+/// before it is turned on anywhere. `YAMES_VERIFY_OCTAVE_ONSET` is a comma
+/// list: `own=<t>` and/or `ratio=<r>` turn it on, `partner=<p>` (default
+/// 0.5), `nineteen`, `probe`. A chord tone with a written tone of its chord
+/// 12, 24 or 36 semitones BELOW it (with `nineteen`, also 19 or 31: the
+/// lower string's third harmonic) that is sounding over the note and plainly
+/// started (its onset output reaches `p` within [`OCTAVE_WINDOW_S`] of the
+/// strum) counts as heard only if its own onset output there reaches
+/// `max(t, r x the partner's)`. Otherwise UNSURE, never NO or WRONG. A
+/// string struck dead under its octave (the G string of a G chord: G2's
+/// second harmonic is G3) reads as sounding in its column with no start of
+/// its own. `probe` records the evidence on each such chord tone
+/// ([`Verdict::octave`]) and changes nothing. Read once per process; unset,
+/// empty or nothing parsable: off, and the verifier is unchanged.
+pub const OCTAVE_ONSET_ENV: &str = "YAMES_VERIFY_OCTAVE_ONSET";
+/// Either side of the written strum (lag put in) the rule reads onsets over.
+pub const OCTAVE_WINDOW_S: f64 = 0.04;
+
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
-pub struct Rules {
-    /// The octave-onset rule's "just started" level; `None`: off.
-    pub octave_onset: Option<f32>,
-    /// The rule reads the onset output alone (`onset:<t>`), not "just started".
-    pub octave_raw: bool,
+pub struct OctaveRule {
+    /// Own onset output under this: doubted.
+    pub own: Option<f32>,
+    /// Own onset output under this share of the partner's: doubted.
+    pub ratio: Option<f32>,
+    /// A partner below counts as started at this onset output.
+    pub partner: f32,
+    /// Also a partner 19 or 31 semitones below.
+    pub nineteen: bool,
+    /// Record [`Verdict::octave`]; with no `own`/`ratio`, change nothing.
+    pub probe: bool,
 }
 
-impl Rules {
-    pub fn from_env() -> Self {
-        let v = std::env::var(OCTAVE_ONSET_ENV).unwrap_or_default();
-        let (raw, v) = match v.trim().strip_prefix("onset:") {
-            Some(rest) => (true, rest),
-            None => (false, v.as_str()),
-        };
-        Rules { octave_onset: level(v), octave_raw: raw }
+impl OctaveRule {
+    pub fn on(&self) -> bool {
+        self.own.is_some() || self.ratio.is_some()
+    }
+    pub fn parse(v: &str) -> Self {
+        let mut r = OctaveRule { partner: 0.5, ..Default::default() };
+        for part in v.split(',').map(str::trim).filter(|p| !p.is_empty()) {
+            match part.split_once('=') {
+                Some(("own", x)) => r.own = level(x),
+                Some(("ratio", x)) => r.ratio = level(x),
+                Some(("partner", x)) => r.partner = level(x).unwrap_or(0.5),
+                None if part == "nineteen" => r.nineteen = true,
+                None if part == "probe" => r.probe = true,
+                _ => {}
+            }
+        }
+        r
     }
 }
 
-/// A rule's level as the environment gives it: a number above 0, else off.
+/// The octave-onset rule as the environment asked for it, read once.
+pub fn octave_rule() -> OctaveRule {
+    static V: std::sync::OnceLock<OctaveRule> = std::sync::OnceLock::new();
+    *V.get_or_init(|| {
+        let r = OctaveRule::parse(&std::env::var(OCTAVE_ONSET_ENV).unwrap_or_default());
+        if r.on() || r.probe {
+            eprintln!("verifier: {OCTAVE_ONSET_ENV} prototype {r:?}");
+        }
+        r
+    })
+}
+
+/// A level as the environment gives it: a number above 0, else none.
 fn level(v: &str) -> Option<f32> {
     v.trim().parse::<f32>().ok().filter(|t| t.is_finite() && *t > 0.0)
 }
+
 
 /// What the model saw, cut to the guitar's range, with the attack envelope.
 pub struct Evidence {
@@ -198,6 +246,9 @@ pub struct Expected {
     pub chord: bool,
     /// Semitones it is bent up, 0 for none.
     pub bend: f64,
+    /// Written as a hammer-on or pull-off (not a tap or a slide): only
+    /// [`soft_rise_rescue`] reads it.
+    pub legato: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -240,6 +291,10 @@ pub struct Verdict {
     /// The pitch that sounded instead, when one did.
     pub alt_midi: Option<i32>,
     pub how: How,
+    /// The octave-onset rule's evidence (prototype; only with the rule on or
+    /// `probe`): own onset output, the highest of a sounding octave partner
+    /// below, of a sounding 19/31 partner below (-1: none).
+    pub octave: Option<[f32; 3]>,
 }
 
 struct Attacks {
@@ -321,11 +376,16 @@ pub struct Verified {
 
 /// Verify every expected note. `lag`: `None` to estimate it from the audio.
 pub fn verify(ev: &Evidence, expected: &[Expected], lag: Option<f64>) -> Verified {
-    verify_with(ev, expected, lag, Rules::from_env())
+    verify_rules(ev, expected, lag, soft_rise_rescue(), octave_rule())
 }
 
-/// [`verify`] with the rules given rather than read from the environment.
-pub fn verify_with(ev: &Evidence, expected: &[Expected], lag: Option<f64>, rules: Rules) -> Verified {
+/// [`verify`] with the soft-path rescue at `soft_rise` (`None`: off).
+pub fn verify_with(ev: &Evidence, expected: &[Expected], lag: Option<f64>, soft_rise: Option<f32>) -> Verified {
+    verify_rules(ev, expected, lag, soft_rise, OctaveRule::default())
+}
+
+/// [`verify_with`] with the octave-onset rule given (prototype).
+pub fn verify_rules(ev: &Evidence, expected: &[Expected], lag: Option<f64>, soft_rise: Option<f32>, octave: OctaveRule) -> Verified {
     let mut grid: Vec<f64> = expected.iter().map(|e| (e.t * 1e4).round() / 1e4).collect();
     grid.sort_by(|a, b| a.total_cmp(b));
     grid.dedup();
@@ -436,20 +496,49 @@ pub fn verify_with(ev: &Evidence, expected: &[Expected], lag: Option<f64>, rules
         // starting: the strum is not there, whatever is still ringing
         let strum_unclear = |attack: f32| e.chord && attack < STRUM_ATTACK && chord_rise.get(&key(e.t)).copied().unwrap_or(0.0) < STRUM_RISE;
         let t_rise = ((i0 + rk).clamp(0, (frames - 1).max(0))) as f64 * dt;
-        // the octave-onset rule (prototype, off unless asked): another tone of
-        // this chord an octave away sounds over the note, and this pitch's own
-        // start does not show
-        let own_start = if rules.octave_raw && i1 > i0 { (i0..=i1).map(|k| ev.onset[k as usize * NP + c]).fold(0.0f32, f32::max) } else { rise_peak };
-        let octave_unstarted = |t0: f64| {
-            rules.octave_onset.is_some_and(|need| {
-                e.chord
-                    && own_start < need
-                    && expected.iter().any(|o| {
-                        let apart = (o.midi - e.midi).abs().round() as i32;
-                        o.note_id != e.note_id && key(o.t) == key(e.t) && apart > 0 && apart % 12 == 0 && sounding(t0, Evidence::col(o.midi), false) >= ACT_THRESHOLD
-                    })
-            })
+        // the octave-onset rule (prototype, off unless asked): a tone of this
+        // chord an octave below sounds over the note and plainly started, and
+        // this pitch's own onset output does not show. (fires, probe)
+        let octave_check = |t0: f64, capped: bool| -> (bool, Option<[f32; 3]>) {
+            if !e.chord || !(octave.on() || octave.probe) {
+                return (false, None);
+            }
+            let j0 = fr(e.t + lag - OCTAVE_WINDOW_S).max(0);
+            let j1 = fr(e.t + lag + OCTAVE_WINDOW_S).min(frames - 1);
+            if j1 < j0 {
+                return (false, None);
+            }
+            let peak = |col: usize| (j0..=j1).map(|k| ev.onset[k as usize * NP + col]).fold(0.0f32, f32::max);
+            let own = peak(c);
+            let (mut oct, mut fifth) = (-1.0f32, -1.0f32);
+            for o in expected {
+                if o.note_id == e.note_id || key(o.t) != key(e.t) || o.midi.round() < P_LO as f64 || o.midi.round() > P_HI as f64 {
+                    continue;
+                }
+                let below = (e.midi - o.midi).round() as i32;
+                let (is_oct, is_19) = (matches!(below, 12 | 24 | 36), matches!(below, 19 | 31));
+                if !(is_oct || is_19) {
+                    continue;
+                }
+                let col = Evidence::col(o.midi);
+                if sounding(t0, col, capped) < ACT_THRESHOLD {
+                    continue;
+                }
+                let p = peak(col);
+                if is_oct {
+                    oct = oct.max(p);
+                } else {
+                    fifth = fifth.max(p);
+                }
+            }
+            if oct < 0.0 && fifth < 0.0 {
+                return (false, None);
+            }
+            let partner = if octave.nineteen { oct.max(fifth) } else { oct };
+            let need = octave.own.unwrap_or(0.0).max(octave.ratio.unwrap_or(0.0) * partner);
+            (octave.on() && partner >= octave.partner && own < need, Some([own, oct, fifth]))
         };
+        let mut octave_probe = None;
 
         let mut alt_midi = None;
         let (heard, how, t_est, act, pre, strength);
@@ -506,7 +595,9 @@ pub fn verify_with(ev: &Evidence, expected: &[Expected], lag: Option<f64>, rules
                 && e.dur >= CHOKED_MIN_DUR
                 && fr(t_a + 0.5) <= frames // the audio goes on that long
                 && ev.mean_act(fr(t_a + 0.25), fr(t_a + 0.5), c) < CHOKED_ACT;
-            let doubt = yes && (ringing || strum_unclear(st) || choked || octave_unstarted(t_a));
+            let (octave_fires, probe) = octave_check(t_a, false);
+            octave_probe = probe;
+            let doubt = yes && (ringing || strum_unclear(st) || choked || octave_fires);
             if yes && !doubt {
                 heard = Heard::Yes;
                 how = How::Pick;
@@ -559,8 +650,19 @@ pub fn verify_with(ev: &Evidence, expected: &[Expected], lag: Option<f64>, rules
             // started here: it sounds after and did not before. A sharp rise is
             // one way to know; a pitch that was absent and is now present (a
             // slide arriving, a gentle hammer-on) is the other.
-            let yes = act >= ACT_THRESHOLD && pre < 0.5 * act && (rise_peak >= RISE_THRESHOLD || pre < 0.5 * ACT_THRESHOLD);
-            if yes && (strum_unclear(0.0) || octave_unstarted(t_rise)) {
+            let mut yes = act >= ACT_THRESHOLD && pre < 0.5 * act && (rise_peak >= RISE_THRESHOLD || pre < 0.5 * ACT_THRESHOLD);
+            if let Some(need) = soft_rise.filter(|_| !yes && e.legato && !e.chord && e.bend <= 0.0 && i1 > i0) {
+                // a neighbouring semitone (or two) that started harder in the window answers instead
+                let rival = [-2i32, -1, 1, 2]
+                    .iter()
+                    .filter_map(|d| usize::try_from(c as i32 + d).ok().filter(|cc| *cc < NP))
+                    .flat_map(|cc| (i0..=i1).map(move |k| ev.rise[k as usize * NP + cc]))
+                    .fold(0.0f32, f32::max);
+                yes = rise_peak >= need && act >= SOFT_RESCUE_ACT * ACT_THRESHOLD && pre < 0.5 * act && rise_peak >= rival;
+            }
+            let (octave_fires, probe) = if yes { octave_check(t_rise, true) } else { (false, None) };
+            octave_probe = probe;
+            if yes && (strum_unclear(0.0) || octave_fires) {
                 // a chord tone with no attack and no string plainly starting
                 // (or, with the octave-onset rule, under its sounding octave
                 // with no start of its own)
@@ -602,6 +704,7 @@ pub fn verify_with(ev: &Evidence, expected: &[Expected], lag: Option<f64>, rules
             attack: strength,
             alt_midi,
             how,
+            octave: octave_probe,
         });
     }
     Verified {
@@ -637,7 +740,7 @@ mod tests {
     }
 
     fn want(id: u32, t: f64, midi: i32) -> Expected {
-        Expected { note_id: id, t, midi: midi as f64, dur: 0.25, chord: false, bend: 0.0 }
+        Expected { note_id: id, t, midi: midi as f64, dur: 0.25, chord: false, bend: 0.0, legato: false }
     }
 
     #[test]
@@ -666,6 +769,50 @@ mod tests {
             assert_eq!(v.verdicts[2].heard, verdict, "64 written, {played} read");
             assert_eq!(v.verdicts[2].alt_midi, Some(played));
         }
+    }
+
+    /// Card #141: a quick, quiet hammer-on whose "sounding" output stays at
+    /// 0.25 (under the 0.40 threshold) but whose own start is plain (0.6) is
+    /// heard with the soft-path rescue on, only if it is written legato,
+    /// and only if no neighbouring semitone started harder; off, it stays
+    /// "couldn't tell".
+    #[test]
+    fn the_soft_rise_rescue_hears_a_quiet_hammer_on_written_legato() {
+        let build = |rival: bool| {
+            let mut ev = evidence(3.0, &[(0.5, 0.75, 60, true), (1.25, 1.5, 64, true)]);
+            let dt = ev.dt;
+            let c = Evidence::col(62.0);
+            for k in (0.75 / dt) as usize..(1.0 / dt) as usize {
+                ev.act[k * NP + c] = 0.25;
+            }
+            ev.rise[(0.75 / dt).round() as usize * NP + c] = 0.6;
+            if rival {
+                ev.rise[(0.76 / dt).round() as usize * NP + c + 1] = 0.8;
+            }
+            ev
+        };
+        let legato = |l: bool| [want(0, 0.5, 60), Expected { legato: l, ..want(1, 0.75, 62) }, want(3, 1.25, 64)];
+        let ev = build(false);
+        assert_eq!(verify_with(&ev, &legato(true), Some(0.0), None).verdicts[1].heard, Heard::Unsure, "off");
+        let on = verify_with(&ev, &legato(true), Some(0.0), Some(0.5)).verdicts[1].clone();
+        assert_eq!((on.heard, on.how), (Heard::Yes, How::Soft));
+        assert_eq!(verify_with(&ev, &legato(true), Some(0.0), Some(0.7)).verdicts[1].heard, Heard::Unsure, "rise under the bar");
+        assert_eq!(verify_with(&ev, &legato(false), Some(0.0), Some(0.5)).verdicts[1].heard, Heard::Unsure, "not written legato");
+        assert_eq!(verify_with(&build(true), &legato(true), Some(0.0), Some(0.5)).verdicts[1].heard, Heard::Unsure, "a neighbour started harder");
+        // too quiet, sounding before, a chord tone: each stays as it was
+        let mut quiet = build(false);
+        let c = Evidence::col(62.0);
+        for k in (0.75 / quiet.dt) as usize..(1.0 / quiet.dt) as usize {
+            quiet.act[k * NP + c] = 0.10;
+        }
+        assert_eq!(verify_with(&quiet, &legato(true), Some(0.0), Some(0.5)).verdicts[1].heard, Heard::No, "act under 0.16");
+        let mut before = build(false);
+        for k in (0.55 / before.dt) as usize..(0.74 / before.dt) as usize {
+            before.act[k * NP + c] = 0.25;
+        }
+        assert_ne!(verify_with(&before, &legato(true), Some(0.0), Some(0.5)).verdicts[1].heard, Heard::Yes, "it sounded before");
+        let chord = [want(0, 0.5, 60), Expected { legato: true, chord: true, ..want(1, 0.75, 62) }, want(3, 1.25, 64)];
+        assert_ne!(verify_with(&ev, &chord, Some(0.0), Some(0.5)).verdicts[1].heard, Heard::Yes, "a chord tone");
     }
 
     #[test]
@@ -760,7 +907,7 @@ mod tests {
         let exp: Vec<Expected> = [0.5, 1.0, 1.5]
             .iter()
             .enumerate()
-            .flat_map(|(k, &t)| chord.iter().enumerate().map(move |(j, &m)| Expected { note_id: (3 * k + j) as u32, t, midi: m as f64, dur: 0.5, chord: true, bend: 0.0 }))
+            .flat_map(|(k, &t)| chord.iter().enumerate().map(move |(j, &m)| Expected { note_id: (3 * k + j) as u32, t, midi: m as f64, dur: 0.5, chord: true, bend: 0.0, legato: false }))
             .collect();
         let v = verify(&ev, &exp, Some(0.0));
         let heard: Vec<Heard> = v.verdicts.iter().map(|x| x.heard).collect();
@@ -779,7 +926,7 @@ mod tests {
         let exp: Vec<Expected> = [52, 55, 59]
             .iter()
             .enumerate()
-            .map(|(j, &m)| Expected { note_id: j as u32, t: 0.5, midi: m as f64, dur: 1.2, chord: true, bend: 0.0 })
+            .map(|(j, &m)| Expected { note_id: j as u32, t: 0.5, midi: m as f64, dur: 1.2, chord: true, bend: 0.0, legato: false })
             .chain([want(3, 2.0, 64)])
             .collect();
         let v = verify(&ev, &exp, Some(0.0));
@@ -824,7 +971,7 @@ mod tests {
             let mut exp = vec![];
             for (k, (t, ms)) in [(0.5, [40, 43, 47]), (1.0, [41, 44, 48]), (2.0, chord), (2.5, [42, 45, 49])].iter().enumerate() {
                 for (j, m) in ms.iter().enumerate() {
-                    exp.push(Expected { note_id: (3 * k + j) as u32, t: *t, midi: *m as f64, dur: 0.45, chord: true, bend: 0.0 });
+                    exp.push(Expected { note_id: (3 * k + j) as u32, t: *t, midi: *m as f64, dur: 0.45, chord: true, bend: 0.0, legato: false });
                 }
             }
             let v = verify(&ev, &exp, Some(0.0));
@@ -846,42 +993,99 @@ mod tests {
         assert!(v.verdicts[1].attack > 0.5);
     }
 
-    #[test]
-    fn the_octave_onset_rule_is_off_unless_asked_and_doubts_an_unstarted_octave() {
-        // G2 G3 G4 strummed; G3 sounds in its column (G2's harmonic, G4's
-        // undertone) but its own start is weak (0.15); B3 starts plainly
-        let mut ev = evidence(3.0, &[(1.0, 2.0, 43, true), (1.0, 2.0, 55, true), (1.0, 2.0, 67, true), (1.0, 2.0, 59, true)]);
-        let c = Evidence::col(55.0);
-        for k in 0..ev.frames {
-            ev.rise[k * NP + c] = ev.rise[k * NP + c].min(0.15);
+    /// G2 G3 G4 B3 strummed at 1 s; `quiet` columns get onset output (and
+    /// "just started") of at most `to`: a string with no start of its own.
+    fn octave_chord(quiet: &[(i32, f32)], extra: &[(f64, f64, i32, bool)]) -> (Evidence, Vec<Expected>) {
+        let mut notes = vec![(1.0, 2.0, 43, true), (1.0, 2.0, 55, true), (1.0, 2.0, 67, true), (1.0, 2.0, 59, true)];
+        notes.extend_from_slice(extra);
+        let mut ev = evidence(3.0, &notes);
+        for &(midi, to) in quiet {
+            let c = Evidence::col(midi as f64);
+            for k in 0..ev.frames {
+                ev.onset[k * NP + c] = ev.onset[k * NP + c].min(to);
+                ev.rise[k * NP + c] = ev.rise[k * NP + c].min(to);
+            }
         }
-        let chord = |id, midi| Expected { chord: true, dur: 1.0, ..want(id, 1.0, midi) };
-        let exp = [chord(0, 43), chord(1, 55), chord(2, 67), chord(3, 59)];
-        let off = verify_with(&ev, &exp, Some(0.0), Rules::default());
-        assert_eq!(off.verdicts[1].heard, Heard::Yes, "off: unchanged {:?}", off.verdicts[1]);
-        let on = verify_with(&ev, &exp, Some(0.0), Rules { octave_onset: Some(0.25), octave_raw: false });
-        assert_eq!(on.verdicts[1].heard, Heard::Unsure, "on: {:?}", on.verdicts[1]);
-        // the others started plainly (or have no octave in the chord): untouched
-        for i in [0, 2, 3] {
-            assert_eq!(on.verdicts[i].heard, off.verdicts[i].heard, "{i}");
-        }
-        // a level its own start reaches: heard again
-        assert_eq!(verify_with(&ev, &exp, Some(0.0), Rules { octave_onset: Some(0.1), octave_raw: false }).verdicts[1].heard, Heard::Yes);
-        // `onset:` reads the onset output alone: here it fired (0.9), so heard;
-        // quieted to 0.15 at G3, unsure, whatever the climbing posterior says
-        let raw = Rules { octave_onset: Some(0.25), octave_raw: true };
-        assert_eq!(verify_with(&ev, &exp, Some(0.0), raw).verdicts[1].heard, Heard::Yes);
-        for k in 0..ev.frames {
-            ev.onset[k * NP + c] = ev.onset[k * NP + c].min(0.15);
-            ev.rise[k * NP + c] = 0.9f32.min(ev.rise[k * NP + c].max(if k == (1.0 / ev.dt).round() as usize { 0.9 } else { 0.0 }));
-        }
-        assert_eq!(verify_with(&ev, &exp, Some(0.0), Rules { octave_onset: Some(0.25), octave_raw: false }).verdicts[1].heard, Heard::Yes, "rise says started");
-        assert_eq!(verify_with(&ev, &exp, Some(0.0), raw).verdicts[1].heard, Heard::Unsure, "the onset output says not");
+        let exp = notes.iter().enumerate().map(|(i, n)| Expected { chord: true, dur: 1.0, ..want(i as u32, 1.0, n.2) }).collect();
+        (ev, exp)
+    }
+
+    fn heard(ev: &Evidence, exp: &[Expected], rule: OctaveRule) -> Vec<Heard> {
+        verify_rules(ev, exp, Some(0.0), None, rule).verdicts.iter().map(|v| v.heard).collect()
+    }
+
+    fn rule(v: &str) -> OctaveRule {
+        OctaveRule::parse(v)
     }
 
     #[test]
-    fn the_octave_onset_rule_reads_its_level_from_the_environment() {
-        for (v, want) in [("0.25", Some(0.25)), ("", None), ("0", None), ("-1", None), ("x", None), ("nan", None)] {
+    fn the_octave_onset_rule_doubts_a_tone_with_no_start_over_a_started_octave_below() {
+        let (ev, exp) = octave_chord(&[(55, 0.15)], &[]);
+        let off = heard(&ev, &exp, OctaveRule::default());
+        assert_eq!(off, [Heard::Yes; 4], "off: as without the rule");
+        assert_eq!(verify_with(&ev, &exp, Some(0.0), None).verdicts.iter().map(|v| v.heard).collect::<Vec<_>>(), off, "verify_with: rule off");
+        // G3 doubted; G2 has nothing below it, G4 started (its partners below
+        // started too, but its own onset is plain), B3 has no octave below
+        assert_eq!(heard(&ev, &exp, rule("own=0.25")), [Heard::Yes, Heard::Unsure, Heard::Yes, Heard::Yes]);
+        assert_eq!(heard(&ev, &exp, rule("own=0.1"))[1], Heard::Yes, "a level its own start reaches");
+        // the climbing note posterior does not count as its own start
+        let (mut ev2, _) = octave_chord(&[(55, 0.15)], &[]);
+        let c = Evidence::col(55.0);
+        ev2.rise[(1.0 / ev2.dt).round() as usize * NP + c] = 0.9;
+        assert_eq!(heard(&ev2, &exp, rule("own=0.25"))[1], Heard::Unsure);
+    }
+
+    #[test]
+    fn the_partner_below_must_have_started_and_be_sounding() {
+        // G2 with no start of its own either: G3 is not doubted (and neither is G2)
+        let (ev, exp) = octave_chord(&[(55, 0.15), (43, 0.15)], &[]);
+        assert_eq!(heard(&ev, &exp, rule("own=0.25"))[..2], [Heard::Yes, Heard::Yes]);
+        assert_eq!(heard(&ev, &exp, rule("own=0.25,partner=0.1"))[1], Heard::Unsure, "a lower partner level");
+        // G2 struck but gone at once (not sounding over the note): not a partner
+        let (mut ev, exp) = octave_chord(&[(55, 0.15)], &[]);
+        let g2 = Evidence::col(43.0);
+        for k in ((1.03 / ev.dt) as usize)..ev.frames {
+            ev.act[k * NP + g2] = 0.02;
+        }
+        assert_eq!(heard(&ev, &exp, rule("own=0.25"))[1], Heard::Yes);
+    }
+
+    #[test]
+    fn the_ratio_form_compares_with_the_partner() {
+        let (ev, exp) = octave_chord(&[(55, 0.3)], &[]);
+        assert_eq!(heard(&ev, &exp, rule("ratio=0.5"))[1], Heard::Unsure, "0.3 under 0.5 x 0.9");
+        assert_eq!(heard(&ev, &exp, rule("ratio=0.3"))[1], Heard::Yes, "0.3 over 0.3 x 0.9");
+        assert_eq!(heard(&ev, &exp, rule("own=0.2,ratio=0.3"))[1], Heard::Yes);
+        assert_eq!(heard(&ev, &exp, rule("own=0.35,ratio=0.3"))[1], Heard::Unsure, "the larger of the two");
+    }
+
+    #[test]
+    fn nineteen_adds_the_lower_strings_third_harmonic() {
+        // D4 (62) is 19 above G2 (43)
+        let (ev, exp) = octave_chord(&[(62, 0.15)], &[(1.0, 2.0, 62, true)]);
+        assert_eq!(heard(&ev, &exp, rule("own=0.25"))[4], Heard::Yes);
+        assert_eq!(heard(&ev, &exp, rule("own=0.25,nineteen"))[4], Heard::Unsure);
+    }
+
+    #[test]
+    fn probe_records_and_changes_nothing() {
+        let (ev, exp) = octave_chord(&[(55, 0.15)], &[]);
+        let v = verify_rules(&ev, &exp, Some(0.0), None, rule("probe"));
+        assert_eq!(v.verdicts.iter().map(|v| v.heard).collect::<Vec<_>>(), [Heard::Yes; 4]);
+        let [own, oct, fifth] = v.verdicts[1].octave.unwrap();
+        assert!((own - 0.15).abs() < 1e-6 && oct > 0.85 && fifth < 0.0, "{own} {oct} {fifth}");
+        assert_eq!(v.verdicts[0].octave, None, "G2: nothing below");
+        assert_eq!(verify_rules(&ev, &exp, Some(0.0), None, OctaveRule::default()).verdicts[1].octave, None, "off: not recorded");
+    }
+
+    #[test]
+    fn the_octave_onset_rule_parses_its_settings() {
+        assert_eq!(OctaveRule::parse(""), OctaveRule { partner: 0.5, ..Default::default() });
+        assert!(!OctaveRule::parse("").on() && !OctaveRule::parse("own=0,ratio=x,partner=-1").on());
+        let r = OctaveRule::parse(" own=0.25 , ratio=0.4,partner=0.3,nineteen,probe,junk=1 ");
+        assert_eq!((r.own, r.ratio, r.partner, r.nineteen, r.probe), (Some(0.25), Some(0.4), 0.3, true, true));
+        assert_eq!(OctaveRule::parse("partner=nan").partner, 0.5);
+        for (v, want) in [("0.25", Some(0.25)), ("", None), ("0", None), ("-1", None), ("x", None), ("nan", None), ("inf", None)] {
             assert_eq!(level(v), want, "{v}");
         }
     }

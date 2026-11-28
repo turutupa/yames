@@ -193,6 +193,9 @@ pub fn warm_in_background() {
         let _ = std::thread::Builder::new().name("yames-note-model-warm".into()).spawn(|| {
             crate::coach::lower_current_thread_priority();
             with_shared(|_| ());
+            // and the technique classifier, when `YAMES_TECH_MODEL` asks for
+            // it (`detect::technique`): its first Take would pay for it too
+            super::technique::warm();
         });
     });
 }
@@ -456,6 +459,37 @@ mod tests {
         assert_eq!(run().ok(), Some("no model"), "the next Take does not meet the broken model");
         assert_eq!(run().ok(), Some("no model"));
         assert_eq!((loads.load(Ordering::SeqCst), asked.load(Ordering::SeqCst)), (1, 1), "loaded once, run once");
+    }
+
+    /// The verifier's shape (`score::verify`): the technique classifier runs
+    /// inside the note model's lock. Its panic must stop in its own slot.
+    #[test]
+    fn a_technique_model_that_panics_leaves_the_note_model_in() {
+        use crate::detect::technique::{self, TechModel};
+        struct TechPanics;
+        impl TechModel for TechPanics {
+            fn classify(&mut self, _: &[f32]) -> Result<[f32; 7], String> {
+                panic!("the test technique model panics")
+            }
+        }
+        let notes: Shared = std::sync::Mutex::new(None);
+        let techs: technique::Slot = std::sync::Mutex::new(None);
+        let take = || {
+            with_slot(
+                &notes,
+                || Ok(Box::new(testing::Counting(0)) as Box<dyn NoteModel>),
+                |m| {
+                    let m = m.expect("the note model is in");
+                    let tech = technique::with_slot(&techs, Some("t1.nnef.tar".into()), |_| Ok(Box::new(TechPanics) as Box<dyn TechModel>), |t| t.classify(&[0.0; technique::WINDOW]));
+                    (m.infer(&[]).is_ok(), tech.is_some())
+                },
+            )
+        };
+        // no panic out of either call: the Take is not `failed`
+        assert_eq!(take(), (true, false));
+        assert_eq!(take(), (true, false), "the next Take still has its note model");
+        assert!(matches!(*notes.lock().unwrap(), Some(Some(_))));
+        assert!(matches!(*techs.lock().unwrap(), Some(None)), "only the technique model is retired");
     }
 
     #[test]
