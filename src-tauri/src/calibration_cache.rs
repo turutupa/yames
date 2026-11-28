@@ -878,8 +878,10 @@ mod tests {
         assert!((back.wander_ms - 63f64.sqrt()).abs() < 0.05, "{back:?}");
         assert!(bands(&back).1 < 35.0, "{:?}", bands(&back));
         // Back to where the session is, more than to where the entry was.
+        // (The kept lag weighs 64 notes against the session's 200: 49.1.
+        // Weighing a whole 96 it would be 48.1.)
         let (back, _) = absorb(Some(&entry), &measured(52.0, 200), 6_000);
-        assert!((back.unwrap().offset_ms - 49.0).abs() < 1.0);
+        assert!((back.unwrap().offset_ms - (40.0 * 64.0 + 52.0 * 200.0) / 264.0).abs() < 0.01);
         // The click's reading of the old figure is a return too, not
         // agreement with the new one (30 ms is "agrees" at these bands).
         assert_eq!(absorb(Some(&entry), &from_the_click(45.0, 100), 6_000).1, Absorbed::Replaced);
@@ -889,7 +891,9 @@ mod tests {
         assert_eq!(did, Absorbed::Refined);
         let stays = stays.unwrap();
         assert_eq!(stays.pending, None);
-        assert!(stays.wander_ms < 12.0, "{stays:?}");
+        // 12 from the replacement, and this session 1 ms out: the old lag,
+        // never repeated, is not a day of wander (it was not a session).
+        assert!((stays.wander_ms - (0.75f64 * 144.0 + 0.25).sqrt()).abs() < 0.01, "{stays:?}");
         // And 35 ms faster.
         assert_eq!(absorb(Some(&stored(75.0, 6)), &measured(40.0, 96), 5_000).1, Absorbed::Replaced);
         // Not over fewer notes: noted, the stored lag where it was.
@@ -905,6 +909,19 @@ mod tests {
         assert_eq!(entry.sessions, 2);
         // Not when it is not large: 25 ms is still "near".
         assert_eq!(absorb(Some(&stored(40.0, 6)), &measured(65.0, 5_000), 5_000).1, Absorbed::Noted);
+    }
+
+    #[test]
+    fn a_disagreement_repeated_is_not_the_players_wander() {
+        // 20 ms out, then 21: the second says the same as the first, short
+        // of enough notes to replace. That is a rig in question, not a day
+        // the player wandered: the wander is not touched.
+        let entry = CalibrationEntry { pending: pending(60.0, 40, 1, 5_000), ..stored(40.0, 6) };
+        let (entry, did) = absorb(Some(&entry), &measured(61.0, 40), 6_000);
+        assert_eq!(did, Absorbed::Noted);
+        let entry = entry.unwrap();
+        assert_eq!(entry.pending.as_ref().map(|p| p.sessions), Some(2));
+        assert_eq!(entry.wander_ms, 0.0, "{entry:?}");
     }
 
     #[test]
