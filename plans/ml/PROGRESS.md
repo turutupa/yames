@@ -870,6 +870,62 @@ seed decides which notes move. It is gated by the owner's timing rule (n >=
 an owner decision (or more slide Takes in the fast bench, as the suite did for
 dead strings) before it vetoes a model on its own.
 
+**W 150 and W 200, and the seeds of W 150:**
+
+| run | fast check vs fast-synth2 | dead /14 | GS05 declined | GS05 confirmed | suite dead octave /154 | plain /56 | clean octave confirmed | suite check vs BP | Five guitar (own DI / BP's DI, phone / laptop) |
+|---|---|---|---|---|---|---|---|---|---|
+| BP | 0 | 0 | 3.9 | 82.7 | 12 | 0 | 57.0 | 0 | 86.9 / 86.2 |
+| n1m-d (W 100) | **0** | 0 | 3.8 | 88.2 | 18 | 2 | 74.5 | 8 worse (dead pooled 7.8 -> 11.7%, di_gain, phone) | 91.3 / 91.3, **87.3 / 86.8** |
+| n1m-d-s2, -s3, -s4 | 1 each (slide_to timing) | 0 | 3.9 | 88.1 | 17, 20, 15 | 2 | 72.9-74.5 | 7, 8, 7 worse | - |
+| **n1m-g (W 150)** | **0** | 0 | **3.9** | 88.0 | **8** | 2 | 69.5 | **3 worse, no dead cell** (clean tones: laptop_mic declined 7.8 -> 10.4, DI plain confirmed 97.6 -> 90.2) | 91.2 / 91.2, **87.3 / 86.9** |
+| n1m-g-s2 | 1 (slide_to timing) | 0 | 4.0 | 87.9 | 10 | 2 | 68.6 | 7 worse | - |
+| n1m-g-s3 | 2 (slide_to timing; laptop_noisy chord declined) | 0 | 4.0 | 87.9 | 9 | 2 | 69.9 | 4 worse | - |
+| n1m-g-s4 | 3 (slide_to timing; chord declined pooled, laptop_noisy) | 0 | 4.0 | 87.9 | 6 | 2 | 68.1 | 10 worse | - |
+| n1m-f (W 200) | 3 (chord tones declined) | 0 | 4.1 | 87.8 | 6 | 2 | 65.9 | 12 worse | - |
+
+The octave-onset rule on top of the trained fix adds little: `own=0.5` on
+n1m-d's seeds takes 17 / 20 / 15 to 16 / 19 / 14 of 154 (n1m-d 18 -> 16),
+the suite check from 7-8 worse to 2 (pooled only) for seeds 1-3; once the
+model stops hearing dead octave strings there is not much left for it.
+
+**Promotion case, leg 8 (plain words for the owner).**
+
+- **Recommendation: still do not promote; the leak is fixed in training,
+  but no configuration passes every gate on 3 of 4 seeds yet.** Closest:
+  **n1m-d** (W 100) and **n1m-g** (W 150), both from n1b-clean with n1i's
+  settings on synth-v3 plus the new dead-string drills, with the note loss
+  weighted at the dead string's pitch (`--dead-pitch-neg`). Seed 1 of each
+  passes all four leg-6 gates on the corrected bench (fast 0 worse against
+  `fast-synth2.json`, dead chord tone 0 of 14, GuitarSet 05 3.8 / 3.9 <=
+  3.9, Five guitar above BP); n1m-g is also within BP on every dead-string
+  cell of the suite (8 of 154 dead octave strings heard against BP's 12; 2
+  of 56 others against 0).
+- **Seeds passed** (all four leg-6 gates, fast check strict): n1m-d 1 of 4,
+  n1m-g 1 of 4. What fails on the other seeds is the fragile slide-timing
+  cell (all of them; one frame on a few of 24 notes, above) and, for W 150,
+  GuitarSet 05 at 4.0 (0.1 over BP) with chord tones declined on
+  laptop_noisy. Without the slide cell, n1m-d passes 4 of 4 (GuitarSet 3.8
+  to 3.9 on every seed), n1m-g 1 of 4.
+- **What changes for a player** (n1m-d against BP): correctly played chords
+  confirmed more often (GuitarSet player 05 82.7 -> 88.1-88.2%, suite clean
+  octave tones 57 -> 73-75%, other chord tones 77 -> 99%), wrong notes
+  counted right less often, single-line playing as good or better (Five
+  guitar). A dead string in a chord: credited about 1 time in 9 when its
+  pitch rings an octave away (BP 1 in 13; leg 7's n1i-s2 2 in 3), 1 in 28
+  otherwise (BP never). With n1m-g: 1 in 19 and 1 in 28.
+- **Risk that remains**: the dead strings are synthetic (two renderers, but
+  one synth design); the suite's "other" dead strings (2 of 56) are still
+  above BP's 0; the slide-timing cell is unresolved (gate design or model);
+  W 150 trades GuitarSet chord declines (4.0) for fewer dead-string credits.
+  Real labelled dead-string chords (card #85) remain the measurement that
+  would settle it.
+- **Owner decisions that would unblock**: (1) whether the slide-timing cell
+  (one Take, 4 notes a chain) should veto a model alone, or the fast bench
+  should get more slide Takes first; (2) whether n1m-d's trade (dead octave
+  string credited 11.7% against BP's 7.8%, everything else better) is
+  acceptable, or the bar is BP-or-better on the suite (then n1m-g's recipe
+  needs its GuitarSet seeds fixed).
+
 **(a) The octave-onset rule v2** (branch `mvp-ml-octave-onset`, b91f01c3;
 write-up `plans/ml/results/octave-onset-rule.md` there). The review's
 findings are fixed: the partner must lie below (12/24/36; optionally 19/31)

@@ -10,135 +10,30 @@ low --setenv JOBQ_PROJECT=yames ...` (no flock/systemd-run, no dgx-mode full).
 Wrappers: `~/projects/.ml8/` (train-eval.sh <run>, rebench.sh, oct-probe.sh,
 oct-confirm.sh, merge-check.sh). Numbers: PROGRESS "Leg 8".
 
-Done: mvp-ml-t1 merged into mvp-ml (bench synth 2 default, synth-rev 3);
-`dead-strings-synth2.json`; old N1 runs are 1 worse on bench synth 2 (slid-to
-timing); drill `deadoct` + set synth-dead-v1; runs n1l/-s2/-s3 (synth-v3 +
-synth-dead-v1) and n1l-c (control) queued as a chain (jobs 4604-4607); rule
-v2 on `mvp-ml-octave-onset` (b91f01c3), inert with BP in simulation, cuts
-n1i-s2's octave leak 102 -> 53-65 of 154; confirmation job 4615.
+Done (numbers: PROGRESS "Leg 8"):
+- mvp-ml-t1 merged into mvp-ml (2913c3e8): bench synth 2 default, synth-rev 3;
+  `dead-strings-synth2.json` (= the synth-1 file). Gates now: fast-synth2 +
+  dead-strings-synth2.
+- Rule v2 (`mvp-ml-octave-onset`, b91f01c3 + docs b43ffcd2): review fixes,
+  BP 0 worse at own=0.5 / ratio=0.5 / ratio=0.7, cuts leg-7 N1 octave leaks
+  40-60%; on the trained fix (n1m-d) it adds only 1-2 notes. Off by default;
+  needs a second review before anything else.
+- Training fix: drill `deadoct` (synth-dead-v1, -v1p with `dead_midi`),
+  `--dead-pitch-neg` (data.py, train/n1.py). n1l (data alone) did nothing;
+  n1m-d (W 100) and n1m-g (W 150) fix the leak: suite 15-20 and 6-10 of 154
+  over 4 seeds each (BP 12). Seed 1 of each passes all four leg-6 gates on
+  the corrected bench (Five guitar measured, `~/projects/.ml8/fiveguitar-*.txt`);
+  the other seeds fail the slide-timing cell (one frame on a few of 24 notes)
+  and, for W 150, GuitarSet 05 at 4.0.
+- `dead_diag.py`: in-domain check of what a model hears at a dead pitch.
 
-Next: read n1l* with `train-eval.sh`'s outputs
-(`~/projects/.models/yames-ml/<run>/<run>-final.{bench,gs05}.log`,
-`.detect-bench/ds-<run>-final`; `tools/ml/scripts/ds_summary.py`); Five guitar
-for any run that passes; the rule on the best n1l; second review of rule v2.
+Not promoted. Owner decisions in PROGRESS ("Promotion case, leg 8"): the
+slide-timing cell's weight; n1m-d's trade vs BP-or-better on the suite.
 
-# T1-5, resumed 11-21 evening (cards #140, #141): branch `mvp-ml-t1`
-
-The first T1-5 agent stopped at 19:17 (budget). Resumed by a new agent running as the Linux user `dgx-delgado`
-(paths below are absolute: `/home/dgx-personal/projects/...`; that user's `~/projects`).
-
-State found:
-- **#140 (slide-start quirk) done and reviewed** (`results/t1-slide-start.md`; commits d5c08284, 1c88aba0): bench
-  synth version 2 (`--bench-synth 2`, now the default, baselines `fast-synth2*.json`), factory `--synth-rev 3`; the
-  review also found the factory's slid-to notes rendered as picks (94-97% of synthetic `slide` labels). Sets
-  synth-v3 and synth-lg-v3 rendered. The only uncommitted change was the re-render's diff numbers in that file
-  (coherent; committed with this section).
-- **#141 (legato recall) diagnosed, flag built, reviewed** (`results/t1-legato-recall.md`; c03d6cfb, 210983db):
-  the loss is the note model's "sounding" output on quick quiet mic notes, not the onset detector or the rule;
-  `YAMES_VERIFY_SOFT_RISE` off by default, 0 worse on detect:check, not recommended for default.
-- **`tools/ml/scripts/t1k_chain.sh` finished** (both instances, the second at about 20:20; log
-  `/tmp/t1-5/t1k_chain.out`): t1k and t1k-s2 trained (t1j's recipe on synth-v3 / synth-lg-v3, seeds 20261119 and
-  20261122), evals, AG-PT, NNEF (`.models/yames-ml/t1k{,-s2}/t1k{,-s2}.nnef.tar`, 0.62 ms an onset, NNEF = ONNX),
-  detect:check on bench synth 1 with each on: 1,704 gated, 0 worse / 0 better; bench synth 2 runs in
-  `.detect-bench/t1k{,-s2}-on-v2`. Results and verdict: `results/t1-slide-start.md`, section "t1k".
-
-Done in the resumed session:
-- t1k measured to t1j's bars (`t1_app_gates.py`, t1j-s2 on bench synth 2, t1k `--check` on bench synth 2: 0 worse
-  against `fast-synth2.json`). **t1k is the flag candidate** (`.models/yames-ml/t1k/t1k.nnef.tar`): table and verdict
-  in `results/t1-slide-start.md`, section "t1k". The reviews of #140 and #141 are recorded in the two results files
-  (sections "Review"); the raw review files are not on disk any more.
-- `npm run test:detect` green at 42a20dbc (11-21 21:52, all flags unset): test:rust 1241, test:rust:detect 1245,
-  test:rust:bench 6, the node suites, detect:check 0 worse / 0 better against `fast-synth2.json` (1,704 gated).
-  Run as another user, `take_video`'s tests need `TMPDIR` set to a dir of one's own (they use fixed names under
-  the temp dir, and `/tmp` holds `dgx-personal`'s copies: 15 Permission denied failures otherwise).
-- The heavy lock `/tmp/yames-ml-heavy.lock` belongs to `dgx-personal` and `dgx-delgado` cannot open it (`/tmp` is
-  sticky, `flock` opens with O_CREAT): the resumed session's jobs ran through the job queue without it.
-
-**For the merge into the integration branch (with every flag off).** Since bench synth 2 is the default, the bench
-appends `-synth2` to every synthetic suite's baseline name (`detect-bench/main.rs`, `synth_suffix`, about line 412;
-`recordings` is exempt). `mvp-ml`'s `--suite dead-strings` has only `dead-strings.json`, so after the merge
-`run --suite dead-strings --check` looks for `dead-strings-synth2.json` and fails. Its cases (`cases::dead_strings`)
-have no slide marks, so versions 1 and 2 render it byte for byte. Recommended: after the merge, make the v2 file
-the same way the fast suite got one, and show it changed nothing:
-`detect-bench run --suite dead-strings --bench-synth 1 --check` (0 / 0 against `dead-strings.json`), then
-`detect-bench run --suite dead-strings --update-baseline` (writes `dead-strings-synth2.json`; the refusal only
-fires when a file of the other version already sits at that path), then compare the two files' `metrics` (expected
-equal). Do not make the suffix fall back to the unsuffixed file: the check refuses a baseline of the other version
-by design, and a suite with slides would then compare other audio. Any other suite added on another branch needs
-the same.
-
-Next, in order:
-1. The owner: whether t1k goes behind `YAMES_TECH_MODEL` in place of t1j (report only, off by default), and
-   `t1-bench-finger.md` (keep the 0/354 bar: decided, kept).
-2. Optional: a rev-3 validation set for `train.t1 --eval` (it still reads synth-v1, whose slide labels are wrong, so
-   synthetic slide rows understate t1k); the No-to-Unsure idea of the #141 review (`t1-legato-recall.md` section 4)
-   once a botched-hammer-on bench case exists; owner corpus (card #85) for real second-player legato.
-3. N1 owner: synth-v1 (used by N1 training in `yames-mvp-ml`) has the slid-to-as-pick bug; synth-v3 is the fixed
-   copy with the same labels.
-
-# T1-4 (card #137, 2026-11-21 day): branch `mvp-ml-t1`
-
-Worktree `~/projects/yames-mvp-ml-t1`; not pushed. Results: `results/t1-di-diagnosis.md`, `results/t1f.md`,
-`results/t1-bench-finger.md` (a reviewed proposal waiting on the owner).
-
-- **Diagnosis**: the DI picked notes sit at p(picked) 0.4 to 0.8 (hammer the runner-up); they are plainly picked
-  and the bench truth is fair. Cause: the factory synth's hammer-on and pull-off are, on a DI, as bright as its
-  picks (HF jump +28 dB; a real EG-IPT one +8).
-- **Fix**: a calibrated soft finger in the factory (`factory.render --legato --soft-finger`, set **synth-lg-v2**,
-  seed 20261121, `--variants 3 --drills 1200`), trainer `--drop synth-v1@di:hammer+tap`.
-  **t1j is the new flag candidate** (`~/projects/.models/yames-ml/t1j/t1j.nnef.tar`): bench picked caught 22 to 38
-  of 84, DI 0 to 8 of 24, 0/354 kept, EG-IPT legato called picked 2 to 1 of 10,764, AG-PT 0.000%, detect:check 0
-  worse off and on, real legato coverage (app's sum) 92.2 to 91.8%.
-- `t1_gates.py`'s "legato answered" is per class and under-counts what the app says; use `t1_app_gates.py` for
-  coverage (t1e lost nothing there).
-- Tools: `detect-bench run --dump-tech <jsonl>` (each note's technique window), `--bench-finger soft` (experiment),
-  `scripts/t1_di_diag.py`, `t1_finger_cal.py`, `t1_app_gates.py`; chain `scripts/t1f_chain.sh <run ...>` (one hold
-  of the lock: dumps, render, train, evals, NNEF, bench, dumps).
-
-Next: owner decision on `t1-bench-finger.md` (recommended: keep the bar, revisit the bench's hammer-on with the
-owner corpus, card #85); the slide-start quirk in both synths (separate fix and re-baseline); the verifier hears 21%
-fewer soft hammer-ons; t1f/t1i (DI 15-16 of 24, coverage +2-3 points) are the runs to revisit if the bar changes.
-
-# T1-3 (card #131, 2026-11-21 night): branch `mvp-ml-t1`
-
-Worktree `~/projects/yames-mvp-ml-t1`; not pushed. Commits f6c7644e (second-review polish: R1, R2, N1-N4),
-4efec1a2 (`--tech-shift-ms`, trainer `--jitter`/`--clean-di`, t1e recipe), then the t1e report.
-
-- Gates green: test:rust 1239, test:rust:detect 1243, test:rust:bench 5; detect:check 0 worse off, with t1d on
-  (357 Takes ran, 0 failed) and against a t1d baseline (1,784 gated incl. tech| cells).
-- DI: the window offset is not the cause (`results/t1e.md`); t1e (wider jitter, clean DI) passes the gates but
-  does not move DI picked caught (1 of 24). **t1d stays the flag candidate.**
-
-Next: dump p(picked) for the 24 bench DI picked_legato notes before more training (near 0.9 or far?); then
-either a DI-specific hard-negative set (legato played picked rendered clean, more of it) or accept DI as the
-verifier's quiet chain. Still open from `results/t1-wiring-fixes.md`: slid-to soft starts +55 ms; per-thread
-technique model in the bench; tap in `is_legato`.
-
-# T1-2 leg (card #117, 2026-11-20 evening): branch `mvp-ml-t1`
-
-Worktree `~/projects/yames-mvp-ml-t1`, cut from `mvp-ml` 6542911d; not pushed, not merged. Numbers:
-`PROGRESS.md` (T1-2 paragraph under T1), `results/t1cd.md`, `results/t1-bench.md`.
-
-- **t1c** (chain augmentation) and **t1d** (+ `synth-pl-v1`, legato played picked) trained and measured.
-  Through phone-like chains on real legato, "picked" coverage went from 0 to 26% to 64 to 87%, no false accusation
-  through any chain. Candidate for the flag: **t1d** (`~/projects/.models/yames-ml/t1d/t1d.nnef.tar`).
-- **Wired** behind `YAMES_TECH_MODEL` (report only: `KindTally::picked`, `VerifiedNote::playedPicked`).
-  detect:check 0 worse / 0 better with it off and on; test:rust, test:rust:detect, tsc green.
-- **Waiting on**: the independent review of `results/t1-wiring-review.md` (orchestrator runs it).
-
-Next, in order:
-1. Review fixes, then merge `mvp-ml` into `mvp-ml-t1` (leg 5 merges revamp there; expect conflicts only in
-   `PROGRESS.md` / `HANDOFF.md` / `config.json`), re-run `detect:check` off and on.
-2. The weak cell: a picked note inside a legato line is caught 17 to 34% (unsure otherwise). Ideas: more
-   `synth-pl` weight (it is a quarter of the picked class's real share now), a longer pre-window (the ringing
-   note before), or the verifier's own attack strength as a second input.
-3. UI: nothing shows `picked` yet. The legato line in `takeMeasures.ts` could add "K were picked" (owner
-   decision; 15 locales). Not before a real second player's legato (owner corpus, card #85).
-4. Reproduce: `python -m tools.ml.factory.render --name synth-pl-v1 --seed 20261120 --variants 3 --drills 400
-   --picked-legato`; runs `t1c`, `t1d` in `config.json`; `tools/ml/scripts/t1_eval_chain.sh` is the whole
-   chain (train t1d, evals, `agpt_t1.py --chain phone_agc|laptop_noisy`, `tools/t1-nnef`, detect:check on).
-
-# ML track: handoff after leg 4 (2026-11-20, 10:00 PT)
+Next (model side): W 100-150 with a fix for GuitarSet's seed spread (e.g.
+the dead-pitch weight only on synth-dead-v1p frames with no octave partner
+labelled sounding, or a lower synth-dead share at W 150); more slide Takes in
+the fast bench (bench side, an owner call); rule v2 second review.
 
 ## Leg 7, resumed (2026-11-21 evening, account dgx-delgado)
 
