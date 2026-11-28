@@ -1070,6 +1070,32 @@ the GuitarSet test players); n1u's four seeds re-run with it. (3) Target as
 before: 3 of 4 seeds pass every gate and are 0 worse than BP on the
 dead-string suite. A lean round: just these two changes.
 
+**Relay call round 3, part 1 done: the sweep suite** (`--suite sweeps`,
+merged 4429db9f; MEASURE.md "The sweep suite"). Four `sweep-picking` pack
+Exercises at two tempos, good and omit, every chain: 112 Takes, 80 left-out
+notes a chain. The fresh review (Opus) found it unfit as first written: the
+omit rule hit the same notes every loop (581 left-outs were about 14
+positions), 70% of left-outs had the same pitch still ringing on the string
+(there "couldn't tell" is the honest answer), the suite's per-chain `all`
+cells duplicated the advisory ones, and the fast advisory change reached the
+full bench too. Fixed as reviewed (phase turns each pass; kind
+`sweep_wide_rings`; `advisory_key(key, mode)`); re-review: fit to merge and
+gate. What gates: pooled cells; every credit cell (`verifier_yes`, a left-out
+note confirmed) for every kind; "called not sounded" for `sweep_wide`,
+hammer and pull, but not for the ringing ones, the `all` pool or the 14
+slid-to left-outs. **From this merge on, the fast bench's per-chain left-out
+sweep cells are advisory** (the pooled one gates).
+
+BP on the suite: clean left-outs (112) 92% called not sounded, 0 credited;
+ringing left-outs (308) 52%, 1.0% credited (BP itself). The four n1u seeds:
+0 worse on every gated cell, clean left-outs caught 92-93%. **Advisory
+deficits, recorded so they do not vanish** (review): N1 calls ringing
+left-outs not sounded far less often (0.52 -> 0.30-0.33 over 308: "couldn't
+tell" instead, never credit), and slid-to left-outs (0.857 -> 0.50-0.64 over
+14). The first, unfixed version had also shown N1 crediting 2-3% of all
+left-outs; with the positions spread, every credit cell is within BP's
+tolerance.
+
 **(a) The octave-onset rule v2** (branch `mvp-ml-octave-onset`, b91f01c3;
 write-up `plans/ml/results/octave-onset-rule.md` there). The review's
 findings are fixed: the partner must lie below (12/24/36; optionally 19/31)
