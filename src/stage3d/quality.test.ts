@@ -124,6 +124,8 @@ describe("Adaptive", () => {
 describe("software renderers", () => {
   it("skips the readback only for named ANGLE Direct3D hardware", () => {
     expect(isHardwareDirect3D("ANGLE (NVIDIA, NVIDIA RTX Spark N1X (0x00002E03) Direct3D11 vs_5_0 ps_5_0, D3D11)")).toBe(true);
+    // The string the RTX really reports (headless Chromium, --use-angle=d3d11; fw-gpu R4, 2026-11-28).
+    expect(isHardwareDirect3D("ANGLE (NVIDIA, NVIDIA RTX Spark N1X (6144-core Blackwell RTX GPU) (0x00002E03) Direct3D11 vs_5_0 ps_5_0, D3D11)")).toBe(true);
     expect(isHardwareDirect3D("ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0, D3D11)")).toBe(true);
     expect(isHardwareDirect3D("ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11)")).toBe(false);
     expect(isHardwareDirect3D("ANGLE (NVIDIA, WARP Direct3D11)")).toBe(false);
