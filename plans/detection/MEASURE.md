@@ -253,6 +253,36 @@ YAMES_NOTE_MODEL=<model.nnef.tar> npm run detect:bench -- run --suite dead-strin
   rendering of it; real dead-string chords with labels (the owner corpus,
   card #85) are still the measurement that counts.
 
+## The slide suite (`--suite slides`)
+
+The fast bench's slid-to timing cell (`good|*|slide_to|verifier_scatter_ms`)
+rests on one Take (`05_slides_good_*`: 4 slid-to notes a chain, 24 paired
+over the six chains that confirm them), and a robust spread of four notes a
+Take, each Take's lag removed, moves by several ms when one note's start
+moves by one frame (11.6 ms). The suite measures slides over many more notes
+without touching the fast or full bench (relay call, leg 8 of the ML track):
+
+```sh
+npm run detect:bench -- run --suite slides --notes [--check]     # 28 Takes, seconds
+YAMES_NOTE_MODEL=<model.nnef.tar> npm run detect:bench -- run --suite slides --check --out .detect-bench/sl-<tag>
+```
+
+- **Takes** (`cases.rs::slides`): four phrases written in `cases.rs`, pairs
+  of a picked note marked `slide` and the note it slides to: quarters at 70
+  BPM (middle strings, two or three frets), eighths at 100 and 130, and
+  eighths at 90 on the low strings with five-fret slides; up and down. 8
+  slides a phrase, 32 a chain, style `good`, every chain: 28 Takes, 224 slides.
+  Same synth (bench synth 2, which slides a slid-to note), own seeds (800 +
+  phrase).
+- **Cells**: own kinds, so no name meets a fast-bench cell: `slide_arrive`
+  (the slid-to note) and `slide_leave` (the picked note a slide leaves), with
+  the usual `good|<chain>|<kind>|{onset_heard, verifier_yes, verifier_no,
+  verifier_unsure, verifier_scatter_ms, onset_scatter_ms, ...}`. Per chain a
+  timing cell spreads 8 slid-to notes over each of four Takes (32), pooled 224.
+- **Baseline**: `plans/detection/baselines/slides-synth2.json` (Basic Pitch,
+  bench synth 2). Until it has been reviewed and merged, the fast bench's old
+  `slide_to` timing cell keeps gating.
+
 ## The other gates around detection
 
 | Gate | Command | Covers |

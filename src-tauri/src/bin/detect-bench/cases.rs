@@ -511,6 +511,72 @@ pub fn dead_strings(mode: &Mode) -> Vec<Case> {
     cases
 }
 
+/// The slide suite's four phrases (leg 8, relay call 1): (id, tempo, ticks a
+/// note, bars, the pairs). A pair is (string, fret picked, fret slid to): the
+/// first note is picked and marked `slide` (as the app's tab writes it, on the
+/// note the slide leaves), the second is the slid-to note, no attack of its own.
+fn slide_phrases() -> Vec<(&'static str, f64, i64, u32, Vec<(u8, i32, i32)>)> {
+    vec![
+        // quarters, middle strings, slides of two and three frets, up and down
+        ("bench.slides.a", 70.0, 960, 4, vec![(3, 5, 7), (2, 8, 6), (1, 5, 7), (4, 7, 9), (3, 9, 7), (2, 5, 8), (1, 10, 8), (4, 5, 3)]),
+        // eighths at a moderate tempo
+        ("bench.slides.b", 100.0, 480, 2, vec![(2, 5, 7), (3, 7, 9), (1, 8, 10), (2, 10, 8), (3, 4, 6), (1, 12, 10), (4, 9, 7), (2, 3, 5)]),
+        // eighths, quick
+        ("bench.slides.c", 130.0, 480, 2, vec![(1, 5, 7), (2, 6, 8), (3, 7, 5), (1, 8, 10), (2, 10, 12), (3, 9, 7), (4, 5, 7), (2, 7, 5)]),
+        // low strings, long slides (five frets)
+        ("bench.slides.d", 90.0, 480, 2, vec![(6, 3, 8), (5, 7, 2), (6, 8, 3), (5, 2, 7), (6, 5, 10), (5, 10, 5), (4, 2, 7), (5, 3, 8)]),
+    ]
+}
+
+/// The slide suite (`detect-bench run --suite slides`, leg 8): the fast
+/// bench's slid-to timing cell rests on one Take (4 slid-to notes a chain,
+/// 24 paired), and one frame on a few of them decides it. Four phrases written
+/// here (32 slides a chain: slid-to and slid-from notes, quarters and eighths,
+/// 70 to 130 BPM, every string, one to five frets, up and down), style `good`,
+/// every chain: 28 Takes. Own kinds (`slide_arrive`, the slid-to note;
+/// `slide_leave`, the picked note a slide leaves) and own baseline
+/// (`baselines/slides-synth2.json`), so no fast-bench cell moves.
+pub fn slides(mode: &Mode) -> Vec<Case> {
+    let mut cases = Vec::new();
+    for (idx, (id, bpm, step, bars, pairs)) in slide_phrases().into_iter().enumerate() {
+        let mut notes = Vec::new();
+        for (k, (string, from, to)) in pairs.iter().enumerate() {
+            let tick = 2 * k as i64 * step;
+            let mut leave = plain(*string, *from, tick, step);
+            leave.tech = vec!["slide".into()];
+            notes.push(leave);
+            notes.push(plain(*string, *to, tick + step, step));
+        }
+        let ex = written(id, "Slides", bars, notes, bpm, vec![], &[]);
+        let seed = 800 + idx as u64;
+        let (notes, truth, schedule, seconds, beats_per_bar) = build_take(&ex, bpm, "good", seed, "slides_wide", 0.0);
+        for chain in &mode.chains {
+            cases.push(Case {
+                meta: TakeMeta {
+                    name: format!("sl{idx}_slides_wide_good_{chain}"),
+                    category: "slides_wide".into(),
+                    style: "good".into(),
+                    chain: chain.clone(),
+                    pack: "bench".into(),
+                    exercise: ex.id.clone(),
+                    title: ex.title.clone(),
+                    bpm,
+                    beats_per_bar,
+                    lead_s: LEAD_S,
+                    seconds,
+                    flags: vec![],
+                    truth: truth.clone(),
+                    schedule: schedule.clone(),
+                    pass_bars: vec![],
+                    audio: None,
+                },
+                source: Source::Synth { notes: notes.clone(), seed },
+            });
+        }
+    }
+    cases
+}
+
 /// Written on the string the dead-string suite strikes dead; never reaches
 /// the synth, the truth or the engine.
 const DEAD_MARK: &str = "benchDeadHere";
@@ -797,6 +863,10 @@ pub fn from_dir(dir: &Path, only: Option<&str>) -> Result<Vec<Case>, String> {
 /// The kind a truth note is tallied under.
 pub fn kind_of(meta: &TakeMeta, n: &TruthNote) -> &'static str {
     let has = |t: &str| n.tech.iter().any(|x| x == t);
+    if meta.category == "slides_wide" && n.tech.iter().any(|t| t == "slide") {
+        // the slide suite's own cells
+        return if n.legato { "slide_arrive" } else { "slide_leave" };
+    }
     if n.chord_size > 1 && meta.category == "dead_strings" {
         // the dead-string suite's own cells: is another string of the shape
         // an octave (or two) of this one, as written?
@@ -841,6 +911,23 @@ pub fn kind_of(meta: &TakeMeta, n: &TruthNote) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_slide_suite_has_its_own_cells() {
+        let cases = slides(&Mode { fast: true, chains: vec!["di".into(), "phone_mic".into()] });
+        assert_eq!(cases.len(), 8, "four phrases, two chains");
+        for c in &cases {
+            let kinds: Vec<&str> = c.meta.truth.iter().map(|n| kind_of(&c.meta, n)).collect();
+            let arrive = kinds.iter().filter(|k| **k == "slide_arrive").count();
+            assert_eq!(arrive, 8, "{}: {kinds:?}", c.meta.name);
+            assert_eq!(kinds.iter().filter(|k| **k == "slide_leave").count(), 8, "{}", c.meta.name);
+            assert!(kinds.iter().all(|k| *k == "slide_arrive" || *k == "slide_leave"), "{kinds:?}");
+            assert!(c.meta.truth.iter().all(|n| n.fault.is_none() && n.t_played.is_some()));
+        }
+        // a slid-to note is legato with no attack of its own
+        let a = cases[0].meta.truth.iter().find(|n| kind_of(&cases[0].meta, n) == "slide_arrive").unwrap();
+        assert!(a.legato && a.tech.iter().any(|t| t == "slide"));
+    }
 
     #[test]
     fn the_dead_string_suite_has_its_own_cells() {

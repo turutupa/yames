@@ -394,7 +394,7 @@ pub fn metrics(rows: &[Row], takes: &[TakeRow], has_verifier: bool) -> BTreeMap<
         // left in (+25 ms) or taken out twice (-25 ms) shows here whatever the
         // pitch verdicts happen to do.
         for (name, get) in [("lookup_bias_ms", (|r: &Row| r.onset_t) as fn(&Row) -> Option<f64>), ("cut_bias_ms", |r: &Row| r.cut_t)] {
-            for r in rs.iter().filter(|r| r.style == "good" && r.fault.is_none() && !r.kind.starts_with("chord_tone") && r.kind != "slide_to") {
+            for r in rs.iter().filter(|r| r.style == "good" && r.fault.is_none() && !r.kind.starts_with("chord_tone") && r.kind != "slide_to" && r.kind != "slide_arrive") {
                 if let (Some(t), Some(truth)) = (get(r), r.t_played) {
                     acc.bias(format!("good|{}|all|{name}", r.chain), (t - truth) * 1000.0);
                     acc.bias(format!("good|all|all|{name}"), (t - truth) * 1000.0);
