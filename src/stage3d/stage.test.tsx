@@ -616,6 +616,45 @@ describe("the frame-time guard and the 3D fretboard setting", () => {
     c.detach();
   });
 
+  it("warms the programs again after a WebGL context restore (review fw-neckperf F1)", async () => {
+    const fake = fakeEngineModule();
+    const c = new StageController({ loadEngine: async () => fake.mod, webgl2: () => true });
+    c.attach(document.createElement("div"));
+    c.setView({ kind: "whole" }, null);
+    await flush();
+    expect(c.mode).toBe("3d");
+    const e = fake.engines[0];
+    expect(e.calls.filter((x) => x === "warm")).toHaveLength(1);
+    e.opts.onLost();
+    e.opts.onRestored();
+    expect(e.calls.filter((x) => x === "warm")).toHaveLength(2);
+    c.detach();
+  });
+
+  it("built ahead of need, draws the warm-up and the probe's frames in separate tasks (review fw-neckperf F3)", async () => {
+    const fake = fakeEngineModule([40, 2, 2, 3, 2]);
+    let taskEnded = false;
+    let probeInLaterTask: boolean | null = null;
+    const orig = fake.mod.createEngine;
+    fake.mod.createEngine = async (opts) => {
+      const e = await orig(opts);
+      const probe = e.probe;
+      // A timer set in the warm-up's task fires before any task queued after it.
+      e.warm = () => (e as FakeEngine).calls.push("warm") && void setTimeout(() => (taskEnded = true), 0);
+      e.probe = (n) => ((probeInLaterTask = taskEnded), probe(n));
+      return e;
+    };
+    const c = new StageController({ loadEngine: async () => fake.mod, webgl2: () => true, probe: true, ready: async () => {} });
+    c.attach(document.createElement("div"));
+    c.prewarm();
+    for (let i = 0; i < 6; i++) await act(async () => { await new Promise((r) => setTimeout(r, 5)); });
+    expect(fake.engines[0].calls).toContain("warm");
+    expect(fake.engines[0].calls).toContain("probe:5");
+    expect(probeInLaterTask).toBe(true);
+    expect(c.mode).toBe("3d");
+    c.detach();
+  });
+
   it("draws the warm-up frame once as the engine is built, before the probe and before any frame of a screen (fw-neckperf)", async () => {
     for (const probe of [true, false]) {
       const fake = fakeEngineModule([40, 2, 2, 3, 2]);
