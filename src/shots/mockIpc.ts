@@ -1396,9 +1396,12 @@ export function installShotMock(shot: Shot, theme: string): void {
     }
   }
 
-  // A beat every 60/bpm seconds while playing. Only the Zen shot runs it, and
-  // only because Zen is a picture of a metronome that is going.
+  // The next beat of the mock transport. A timed practice hold keeps the
+  // unsounded fraction of its interval as well as the beat number.
   let beatTimer: ReturnType<typeof setTimeout> | undefined;
+  let nextBeatAt = 0;
+  let beatIntervalMs = 0;
+  let heldBeatFraction: number | null = null;
   /** The first run's mocked input level, while the stream is open. */
   let firstRunMeter: ReturnType<typeof setInterval> | undefined;
   let beatCount = 0;
@@ -1472,6 +1475,17 @@ export function installShotMock(shot: Shot, theme: string): void {
 
   /** Which onsets of the pushed schedule have already been reported. */
   let onsetsSaid = 0;
+  let onsetPass = 0;
+
+  // Starting or seeking into a range skips its historical notes. The next
+  // lap starts from zero again, just as it does on the native transport.
+  function resetOnsetsAt(tick: number, rangeStart: number) {
+    const beat = (tick - rangeStart) / (songTransport?.ticksPerQuarter ?? 960);
+    const onsets = songSchedule?.onsets ?? [];
+    const first = onsets.findIndex((onset) => onset.beat >= beat);
+    onsetsSaid = first < 0 ? onsets.length : first;
+    onsetPass = 0;
+  }
   /** Session Takes the mocked scorer has answered, for a per-Take recipe. */
   let takesScored = 0;
 
@@ -1553,6 +1567,7 @@ export function installShotMock(shot: Shot, theme: string): void {
     const beatTicks = (transport.ticksPerQuarter * 4) / (first.denominator || 4);
     const countInBeats = (transport.countInBars || 0) * (first.numerator || 4);
     const into = Math.max(0, (transport.startTick ?? first.startTick) - first.startTick);
+    if (shot.session && transport.loops && !songDemo && into === 0) return 0;
     // Not rounded. The engine starts at the exact sample of the playhead; a
     // beat counter that rounds DOWN starts up to half a beat early, and the
     // layout suite (rightly) reads that as a stop that rewound — it failed
@@ -1578,6 +1593,10 @@ export function installShotMock(shot: Shot, theme: string): void {
   function sayOnsets(beatInRange: number, pass: number) {
     const schedule = songSchedule;
     if (!schedule) return;
+    if (pass !== onsetPass) {
+      onsetsSaid = 0;
+      onsetPass = pass;
+    }
     while (onsetsSaid < schedule.onsets.length) {
       const onset = schedule.onsets[onsetsSaid];
       if (onset.beat > beatInRange) return;
@@ -1598,7 +1617,7 @@ export function installShotMock(shot: Shot, theme: string): void {
    */
   function takeIsOver(): boolean {
     const transport = songTransport;
-    if (!shot.session || !transport) return false;
+    if (!shot.session || !transport || transport.loops) return false;
     const first = transport.bars[transport.range.startBar];
     if (!first) return false;
     const beatTicks = (transport.ticksPerQuarter * 4) / (first.denominator || 4);
@@ -1611,9 +1630,22 @@ export function installShotMock(shot: Shot, theme: string): void {
     return beatCount >= countIn + span / beatTicks;
   }
 
+  function scheduleBeat(fraction = 1) {
+    // A warm-up and a timed finisher run at practice tempo. Scenes built for
+    // a Take's verdict hurry through its song, apart from a Take being watched.
+    const watched = (window as unknown as { __SHOT_TAKE_WATCHED__?: boolean }).__SHOT_TAKE_WATCHED__ === true;
+    const fast = shot.session && shot.session.stop !== "playing" && shot.session.stop !== "timed" &&
+      !watched && !!songTransport && !songTransport.loops && !songDemo;
+    const songBpm = songDemo || (shot.session && songTransport?.loops) ? songTransport?.tempoMap[0]?.bpm : undefined;
+    beatIntervalMs = fast ? 15 : 60000 / (songBpm || (STATE.bpm as number));
+    const delayMs = fraction * beatIntervalMs;
+    nextBeatAt = performance.now() + delayMs;
+    beatTimer = setTimeout(beatLoop, delayMs);
+  }
+
   function beatLoop() {
     clearTimeout(beatTimer);
-    if (!STATE.isPlaying) return;
+    if (!STATE.isPlaying || heldBeatFraction !== null) return;
     if (takeIsOver()) {
       setPlaying(false);
       emit("jam-ended", null);
@@ -1686,28 +1718,18 @@ export function installShotMock(shot: Shot, theme: string): void {
       sayOnsets((song.songTick - start) / tpq, song.songPass);
     }
     beatCount += 1;
-    // A Take's verdict is the point of those scenes, not sitting through one.
-    // A warm-up after its Start is watched as it runs, at its own tempo: a
-    // warm-up loads no song, so only a Take (a song loaded) is hurried. A
-    // warm-up at 15 ms a beat moved the camera every 60 ms and hid what the
-    // neck does at a real tempo (acceptance P0-1).
-    // The Take after "Go again" in a `playingAgain` scene is the one the scene
-    // is about, so it runs at its tempo too: hurried, it was over before the
-    // smoothness suite could watch it on the neck (pol1).
-    const watched = (window as unknown as { __SHOT_TAKE_WATCHED__?: boolean }).__SHOT_TAKE_WATCHED__ === true;
-    const fast = shot.session && shot.session.stop !== "playing" && shot.session.stop !== "timed" && !watched && !!songTransport;
-    const demoBpm = songDemo ? songTransport?.tempoMap[0]?.bpm : undefined;
-    beatTimer = setTimeout(beatLoop, fast && !songDemo ? 15 : 60000 / (demoBpm || (STATE.bpm as number)));
+    scheduleBeat();
   }
 
   function setPlaying(next: boolean) {
+    heldBeatFraction = null;
     STATE.isPlaying = next;
     // A press of Play begins AT THE PLAYHEAD (W37 item 1), which is where
     // the engine's own first frame is — not at the top of the range with a
     // correction arriving a buffer later.
     beatCount = next ? beatAtPlayhead() : 0;
-    // A new pass has said nothing about any note yet.
-    onsetsSaid = 0;
+    const rangeStart = songTransport?.bars[songTransport.range.startBar]?.startTick ?? 0;
+    resetOnsetsAt(next ? songTransport?.startTick ?? rangeStart : rangeStart, rangeStart);
     emit("state-changed", STATE);
     if (next) beatLoop();
     else clearTimeout(beatTimer);
@@ -1945,6 +1967,17 @@ export function installShotMock(shot: Shot, theme: string): void {
     },
     stop_metronome: () => {
       setPlaying(false);
+      return null;
+    },
+    set_timed_transport_paused: (a) => {
+      if (STATE.isPlaying && a?.paused === true && heldBeatFraction === null) {
+        heldBeatFraction = Math.min(1, Math.max(0, (nextBeatAt - performance.now()) / beatIntervalMs));
+        clearTimeout(beatTimer);
+      } else if (a?.paused === false && heldBeatFraction !== null) {
+        const remaining = heldBeatFraction;
+        heldBeatFraction = null;
+        scheduleBeat(remaining);
+      }
       return null;
     },
     arm_count_in: () => null,
@@ -2194,6 +2227,12 @@ export function installShotMock(shot: Shot, theme: string): void {
       // which no Take's band does: it plays at its own tempo, never hurried.
       const tracks = (a?.backing as { tracks?: { role: string; guide: boolean }[] } | null)?.tracks ?? [];
       songDemo = tracks.some((t) => t.role === "synth" && t.guide);
+      if (heldBeatFraction !== null && a?.preserveTimedPosition !== true) {
+        // A replacement starts at its own playhead on release. Only a tempo
+        // edit to the held finisher inherits its next beat and its phase.
+        beatCount = beatAtPlayhead();
+        heldBeatFraction = 0;
+      }
       return { bars: 8, passMs: 20_000, playedNotes: 96, droppedNotes: 0 };
     },
     /*
@@ -2216,7 +2255,8 @@ export function installShotMock(shot: Shot, theme: string): void {
         };
       }
       beatCount = beatAtPlayhead();
-      onsetsSaid = 0;
+      const start = songTransport?.bars[songTransport.range.startBar]?.startTick ?? 0;
+      resetOnsetsAt(songTransport?.startTick ?? start, start);
       return { bars: 8, passMs: 20_000, playedNotes: 96, droppedNotes: 0 };
     },
     /*
@@ -2244,9 +2284,9 @@ export function installShotMock(shot: Shot, theme: string): void {
       // The nearest edge for a tick the range does not hold, which is what
       // the real command's clamp falls back to.
       const asked = Math.min(Math.max(Number(a?.tick) || 0, first.startTick), end);
-      beatCount = countInBeats + Math.round((asked - first.startTick) / beatTicks);
-      onsetsSaid = 0;
-      return null;
+      beatCount = countInBeats + (asked - first.startTick) / beatTicks;
+      resetOnsetsAt(asked, first.startTick);
+      return Math.round(performance.now() * 1_000_000);
     },
     clear_song: () => {
       songTransport = null;
@@ -2415,7 +2455,8 @@ export function installShotMock(shot: Shot, theme: string): void {
     if (cmd === "load_score_schedule") {
       songSchedule = a?.schedule as ScoreSchedule;
       songPassBars = (a?.passBars as ScorerPassBar[] | undefined) ?? [];
-      onsetsSaid = 0;
+      const clock = a?.songClock as { startTick: number; rangeStartTick: number } | undefined;
+      resetOnsetsAt(clock?.startTick ?? 0, clock?.rangeStartTick ?? 0);
       return null;
     }
     // Listen first (card #28): the engine ignores the input while a demo plays.

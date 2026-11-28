@@ -1,5 +1,14 @@
 {
   "notebook": {
+    "warmupNames": {
+      "title": "热身时的音名",
+      "letters": "字母音名（C、D、E）",
+      "fixedDo": "固定唱名（Do、Re、Mi）",
+      "useFixedDo": "使用固定唱名",
+      "forget": "清除此偏好",
+      "unavailable": "无法读取你的热身音名偏好。",
+      "notSaved": "无法保存你的热身音名偏好。请重试。"
+    },
     "noticed": {
       "tempoEvenness": "在 {{fast}} BPM 时，你的几遍均匀度为 {{fastScore}}%；在 {{slow}} BPM 时为 {{slowScore}}%。",
       "lean": {

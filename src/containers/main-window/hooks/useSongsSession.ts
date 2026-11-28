@@ -40,7 +40,7 @@ import {
 } from "../../../songs/playhead";
 import type { PlayheadState } from "../../../songs/playhead";
 import type { BeatPosition } from "../../../songs/position";
-import { buildSchedule, clampRange, rangeTempo, wholeSong } from "../../../songs/schedule";
+import { buildSchedule, clampRange, rangeTempo, tempoAt, wholeSong } from "../../../songs/schedule";
 import { loadScoreSchedule, markScoreOpened, seekSong } from "../../../ipc";
 import { scheduleHeld } from "../../../songs/scheduleHold";
 /**
@@ -573,12 +573,18 @@ export function useSongsSession(
    * song on a loop is a thing you can still ask for with the repeat switch,
    * but it is not what pressing "Whole song" means.
    */
+  const seekTick = useRef(0);
+  const pendingSeek = useRef<{ tick: number; ready: Promise<number | null> } | null>(null);
+  const [engineStartTick, setEngineStartTick] = useState(0);
   const setSelection = useCallback(
     (next: BarRange | null) => {
       // A new portion starts at its own first bar: the playhead was a place
       // inside the LAST one, and carrying it across would begin a freshly
       // chosen passage somewhere in the middle of itself (W29).
       setPlayhead(playheadToStart());
+      pendingSeek.current = null;
+      seekTick.current = score && next ? rangeStartTick(score, clampRange(score, next)) : 0;
+      setEngineStartTick(seekTick.current);
       if (!next) {
         setSelectionState(null);
         setLoop(false);
@@ -613,16 +619,40 @@ export function useSongsSession(
    * throws. The boolean is what lets the review be honest about which
    * happened rather than showing a verdict on a pass nobody scored.
    */
-  const pushSchedule = useCallback(async () => {
+  // A held schedule can be requested after a seek. Keep the intended start
+  // stable while the playhead follows beat events.
+  const stoppedTick = isPlaying ? null : playheadTick;
+  if (!isPlaying) {
+    seekTick.current = playheadTick;
+    pendingSeek.current = null;
+  }
+  const pushSchedule = useCallback(async (target = stoppedTick ?? seekTick.current) => {
     if (!score) return false;
     try {
-      await loadScoreSchedule(buildSchedule(score, range, { loops: loop }));
+      const seek = pendingSeek.current;
+      const seekAfterNs = seek?.tick === target ? await seek.ready : undefined;
+      // A second click or a stop can win while the transport answers the first.
+      if (seek !== pendingSeek.current || seekAfterNs === null) return false;
+      const rangeStart = rangeStartTick(score, range);
+      const startTick = clampTick(score, range, target);
+      await loadScoreSchedule(buildSchedule(score, range, { loops: loop }), {
+        seekAfterNs,
+        rangeStartTick: rangeStart,
+        startTick,
+        quarterMs: 60_000 / (tempoAt(score, startTick) * tempoPercent / 100),
+      });
       return true;
     } catch (err) {
       console.warn("[yames] the engine would not take the song's schedule", err);
       return false;
     }
-  }, [score, range, loop]);
+  }, [score, range, loop, stoppedTick, tempoPercent]);
+
+  const seekPlaying = useCallback((tick: number) => {
+    seekTick.current = tick;
+    pendingSeek.current = { tick, ready: seekSong(tick).catch(() => null) };
+    if (!scheduleHeld()) void pushSchedule(tick);
+  }, [pushSchedule]);
 
   /**
    * GO THERE (W37 item 1) — a click on the tab, an arrow key, a chip.
@@ -663,23 +693,31 @@ export function useSongsSession(
       // Written here rather than through `setSelection`, which also sends the
       // playhead back to the top — that one is about CHOOSING a portion and
       // this is about leaving one, and the playhead is the point of it.
-      if (clickClearsPortion(selection, bar)) {
+      const leavesPortion = clickClearsPortion(selection, bar);
+      if (leavesPortion) {
         setSelectionState(null);
         setLoop(false);
       }
       setPlayhead(goToTick(at));
       if (!isPlaying) return;
       // The engine moves its own cursor and the piece carries on.
-      void seekSong(at).catch(() => {});
+      seekTick.current = at;
+      setEngineStartTick(at);
+      if (leavesPortion) {
+        // The old transport cannot seek beyond its loop. Rebuild the newly
+        // selected whole song at the clicked tick and grade it once installed.
+        pendingSeek.current = null;
+        return;
+      }
       // And the scorer starts again from here. An attempt that was seeked
       // scores what was actually played AFTER the seek: the onsets that were
       // jumped over never happened, and a note nobody was in a position to
       // play must not be marked as one they missed. Not while the last stop
       // is still being graded: the push its hold makes on release covers it
       // (`src/songs/scheduleHold.ts`).
-      if (!scheduleHeld()) void pushSchedule();
+      seekPlaying(at);
     },
-    [score, isPlaying, pushSchedule, selection],
+    [score, isPlaying, seekPlaying, selection],
   );
 
   /** The same thing, said in bars, which is what the tab reports. */
@@ -709,9 +747,10 @@ export function useSongsSession(
     if (!score) return;
     setPlayhead(playheadToStart());
     if (!isPlaying) return;
-    void seekSong(rangeStartTick(score, portion)).catch(() => {});
-    if (!scheduleHeld()) void pushSchedule();
-  }, [score, portion, isPlaying, pushSchedule]);
+    const at = rangeStartTick(score, portion);
+    setEngineStartTick(at);
+    seekPlaying(at);
+  }, [score, portion, isPlaying, seekPlaying]);
 
   /**
    * The transport stopped, and **a stop is a pause** (W37 item 1).
@@ -737,7 +776,6 @@ export function useSongsSession(
    * it runs the engine is moved by `seek_song`; this catches up on the stop,
    * which is the same moment the pause writes where the music stopped.
    */
-  const [engineStartTick, setEngineStartTick] = useState(0);
   useEffect(() => {
     if (isPlaying) return;
     setEngineStartTick(playheadTick);
@@ -758,6 +796,15 @@ export function useSongsSession(
     tempoPercent,
     isPlaying,
     startTick: engineStartTick,
+    onPlayingRangeLoaded: (at) => {
+      // A newer click may have arrived while the old range was compiling.
+      if (seekTick.current !== at) {
+        seekPlaying(seekTick.current);
+      } else {
+        pendingSeek.current = null;
+        if (!scheduleHeld()) void pushSchedule(at);
+      }
+    },
   });
 
   /**

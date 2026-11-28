@@ -657,6 +657,7 @@
       "keyHint": "보기 전환: {{key}}"
     },
     "practice": {
+      "warmupOpeningNotes": "첫 음들 · {{notes}}",
       "next": "다음",
       "finger": "{{n}}번 손가락",
       "start": "여기서 시작",
@@ -666,6 +667,9 @@
       "legendShift": "= 손 이동",
       "watch": "보기",
       "watchStop": "정지",
+      "playAlong": "시범 연주와 함께 연주 (채점 없음)",
+      "playAlongPlain": "시범 연주와 함께 연주",
+      "stopPlayAlong": "시범 연주 중지",
       "watchTitle": "이 템포로 음을 순서대로 비춥니다. 소리 없음, 채점 없음.",
       "watchAgain": "다시 보기",
       "watchSoundTitle": "카운트인 한 마디 뒤 이 템포로 한 번 들어 보세요. 소리 나는 음이 켜집니다. 채점하지 않습니다.",

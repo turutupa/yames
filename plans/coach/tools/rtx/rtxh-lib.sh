@@ -26,7 +26,7 @@ CAND_DIRS=('C:\yt06models' 'C:\yt-coach\models')
 sub() {
   local list=$1 name=$2 ram=$3 gpu=$4 est=$5 lock=$6
   shift 7
-  local a=(submit --name "$name" --machine rtx --env any --ram "$ram" --est "$est" --lock "$lock")
+  local a=(submit --priority low --setenv JOBQ_PROJECT=yames --name "$name" --machine rtx --env any --ram "$ram" --est "$est" --lock "$lock")
   [ "$gpu" != "-" ] && a+=(--gpu "$gpu")
   if [ "$DRY" = 1 ]; then
     printf 'DRY %q' "$J"; printf ' %q' "${a[@]}" -- "$@"; printf '\n'

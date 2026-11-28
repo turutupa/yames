@@ -28,7 +28,7 @@ vi.mock("../../ipc", async (importOriginal) => {
 import i18n from "../../i18n";
 import { coachStored, loadCoachStored, resetCoachStored } from "../../coach/store";
 import { __resetAskStoreForTests, registerNotebookSource } from "../coach/askStore";
-import { dayOf, LEAVE_OUT_UNDO_MS } from "../coach/Notebook";
+import { dayOf, LEAVE_OUT_UNDO_MS, Notebook } from "../coach/Notebook";
 import { CoachNotebookGroup } from "./CoachNotebookGroup";
 import { CoachSettingsSection } from "./CoachSettingsSection";
 
@@ -77,6 +77,22 @@ afterEach(() => {
 });
 
 describe("Settings → Coach → Notebook", () => {
+  it("lets the player choose warm-up note names in the Notebook and forget them in Settings", async () => {
+    const notebook = render(<Notebook />);
+    const choose = await screen.findByRole("button", { name: t("notebook.warmupNames.useFixedDo") });
+    expect(store.saves).toEqual([]);
+    await act(async () => { fireEvent.click(choose); });
+    expect(store.disk.get("coach.warmupNoteNames")).toBe("fixed-do");
+    notebook.unmount();
+
+    await mount();
+    expect(screen.getByText(t("notebook.warmupNames.fixedDo"))).toBeTruthy();
+    const forget = screen.getByRole("button", { name: t("notebook.warmupNames.forget") });
+    await act(async () => { fireEvent.click(forget); });
+    expect(store.disk.get("coach.warmupNoteNames")).toBeNull();
+    expect(screen.getByText(t("notebook.warmupNames.letters"))).toBeTruthy();
+  });
+
   it("says nothing is left out, and that a line comes back by itself after thirty days", async () => {
     await mount();
     expect(screen.getByRole("heading", { name: t("settings.coach.groups.notebook") })).toBeTruthy();

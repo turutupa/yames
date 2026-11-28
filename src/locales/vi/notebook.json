@@ -1,5 +1,14 @@
 {
   "notebook": {
+    "warmupNames": {
+      "title": "Tên nốt trong bài khởi động",
+      "letters": "Tên nốt bằng chữ cái (C, D, E)",
+      "fixedDo": "Xướng âm Đô cố định (Do, Re, Mi)",
+      "useFixedDo": "Dùng xướng âm Đô cố định",
+      "forget": "Quên tùy chọn này",
+      "unavailable": "Không đọc được tùy chọn tên nốt cho bài khởi động của bạn.",
+      "notSaved": "Không lưu được tùy chọn tên nốt cho bài khởi động của bạn. Hãy thử lại."
+    },
     "noticed": {
       "tempoEvenness": "Ở {{fast}} BPM, các lượt của bạn đều {{fastScore}}%; ở {{slow}} BPM, {{slowScore}}%.",
       "lean": {

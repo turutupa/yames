@@ -29,6 +29,8 @@ function demo(over: Partial<ListenDemoControl> = {}): ListenDemoControl {
     setSound: vi.fn(),
     active: false,
     playing: false,
+    canPlayAlong: false,
+    playingAlong: false,
     heard: 0,
     start: vi.fn(),
     stop: vi.fn(),
@@ -74,6 +76,13 @@ describe("Watch on every view (acceptance 5, P1-1)", () => {
   it("the hotkey reaches whichever view is on", () => {
     const listen = demo();
     renderHook((p: Props) => useWatch(p), { initialProps: { ...base, listen, view: "runway" } });
+    act(() => toggleWatch());
+    expect(listen.start).toHaveBeenCalledTimes(1);
+  });
+
+  it("forwards a replay key while the stopped demo still owns the engine", () => {
+    const listen = demo({ active: true, playing: false });
+    renderHook(() => useWatch({ ...base, listen }));
     act(() => toggleWatch());
     expect(listen.start).toHaveBeenCalledTimes(1);
   });

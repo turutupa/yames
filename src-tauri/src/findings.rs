@@ -3065,6 +3065,7 @@ mod tests {
         invented: bool,
     ) -> FreePlayBeat {
         let tick = BeatTick {
+            song_position: None,
             ts_ns: u64::from(index) * 1_000_000,
             beat_index: index,
             is_downbeat: bar_beat == 0 && subdivision_index == 0,

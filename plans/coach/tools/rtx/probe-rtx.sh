@@ -32,7 +32,7 @@ one() {
   local sha="$1" pass="$2" label="$3"
   shift 3
   local name="$P-probe-$label-$pass"
-  "$J" submit --name "$name" --machine rtx --env any --ram 2G --est 4m --lock coach-rtx -- \
+  "$J" submit --priority low --setenv JOBQ_PROJECT=yames --name "$name" --machine rtx --env any --ram 2G --est 4m --lock coach-rtx -- \
     bash /mnt/c/yt-coach/tools/rtx-probe.sh run "$sha" "$label-$pass" "$@" >/dev/null || return 2
   wait_job "$name"
 }
@@ -41,7 +41,7 @@ case "${1:-}" in
   build)
     sha="${2:?sha}"
     name="$P-probe-build-$sha"
-    "$J" submit --name "$name" --machine rtx --env any --ram 10G --est 20m --lock coach-rtx -- \
+    "$J" submit --priority low --setenv JOBQ_PROJECT=yames --name "$name" --machine rtx --env any --ram 10G --est 20m --lock coach-rtx -- \
       bash -c 'renice -n 19 $$ >/dev/null; cd /mnt/c/yt-coach && /mnt/c/Windows/System32/OpenSSH/scp.exe -B -q dgx:$1/rtx-probe.sh dgx:$1/rtx-probe.ps1 tools/ && bash tools/rtx-probe.sh build $2' _ "$T" "$sha" >/dev/null || exit 2
     wait_job "$name"
     ;;

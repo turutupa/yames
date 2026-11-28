@@ -1,5 +1,14 @@
 {
   "ask": {
+    "warmupNames": {
+      "offer": "Ich kann dir beim Aufwärmen die Notennamen in absoluter Solmisation anzeigen.",
+      "remember": "Für mein Aufwärmen merken",
+      "skip": "Überspringen",
+      "saved": "Beim Aufwärmen zeige ich dir die Notennamen in absoluter Solmisation.",
+      "skipped": "Vorschlag verworfen.",
+      "saving": "Wird gespeichert…",
+      "already": "Beim Aufwärmen werden die Notennamen bereits in absoluter Solmisation angezeigt."
+    },
     "title": "Fragen",
     "button": "Fragen",
     "close": "Fragen schließen",

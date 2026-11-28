@@ -1,5 +1,14 @@
 {
   "ask": {
+    "warmupNames": {
+      "offer": "Posso mostrarti i nomi delle note con il do fisso durante il riscaldamento.",
+      "remember": "Ricorda questa scelta per i miei riscaldamenti",
+      "skip": "Salta",
+      "saved": "Userò i nomi delle note con il do fisso durante il riscaldamento.",
+      "skipped": "Suggerimento ignorato.",
+      "saving": "Salvataggio…",
+      "already": "I tuoi riscaldamenti usano già i nomi delle note con il do fisso."
+    },
     "title": "Chiedi",
     "button": "Chiedi",
     "close": "Chiudi Chiedi",

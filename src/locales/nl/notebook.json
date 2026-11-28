@@ -1,5 +1,14 @@
 {
   "notebook": {
+    "warmupNames": {
+      "title": "Nootnamen bij het opwarmen",
+      "letters": "Letternamen (C, D, E)",
+      "fixedDo": "Solmisatie met vaste do (Do, Re, Mi)",
+      "useFixedDo": "Solmisatie met vaste do gebruiken",
+      "forget": "Deze voorkeur vergeten",
+      "unavailable": "Je voorkeur voor nootnamen bij het opwarmen kon niet worden gelezen.",
+      "notSaved": "Je voorkeur voor nootnamen bij het opwarmen kon niet worden opgeslagen. Probeer het opnieuw."
+    },
     "noticed": {
       "tempoEvenness": "Op {{fast}} BPM waren je takes {{fastScore}}% gelijkmatig; op {{slow}} BPM {{slowScore}}%.",
       "lean": {

@@ -22,6 +22,9 @@ use crate::session_log::{
 /// actually playing — see `RhythmInference` below.
 #[derive(Debug, Clone, serde::Serialize)]
 pub struct BeatTick {
+    /// The transport's written tick and loop pass, for Songs grading.
+    #[serde(skip)]
+    pub song_position: Option<(u32, u32, u64)>,
     /// Monotonic timestamp in nanoseconds (shared clock)
     #[serde(rename = "tsNs")]
     pub ts_ns: u64,
@@ -396,7 +399,7 @@ pub struct TimingAnalyzer {
 
 /// What `load_exercise_schedule` was handed: the schedule, the Exercise's pass
 /// bars, and the written pitch of each note for the pitch pass.
-type LoadedSchedule = (ScoreSchedule, Vec<PassBar>, Vec<crate::pitch::ScoreNote>, Vec<crate::score::verify::NoteDetail>);
+type LoadedSchedule = (ScoreSchedule, Vec<PassBar>, Vec<crate::pitch::ScoreNote>, Vec<crate::score::verify::NoteDetail>, Option<(crate::score::SongScoreClock, u64)>);
 
 /// Right notes on a Session Take (`score::notes`), the second half of its
 /// grade.
@@ -599,6 +602,13 @@ impl TimingAnalyzer {
         self.load_exercise_schedule(schedule, Vec::new());
     }
 
+    /// Is an exercise's expected notes loaded, i.e. is this a graded run?
+    /// The timed hold is refused while one is: the scorer's beat log has no
+    /// notion of a held clock (fw-pause review, F3).
+    pub fn has_score_schedule(&self) -> bool {
+        self.schedule.lock().map(|s| s.is_some()).unwrap_or(false)
+    }
+
     /// [`Self::load_score_schedule`], for an Exercise: the Take's grade is
     /// also judged against its pass bars (`score::pass`).
     pub fn load_exercise_schedule(&self, schedule: ScoreSchedule, pass_bars: Vec<PassBar>) {
@@ -617,7 +627,7 @@ impl TimingAnalyzer {
         pitches: Vec<crate::pitch::ScoreNote>,
         input_rate: Option<u32>,
     ) {
-        self.load_exercise_with_details(schedule, pass_bars, pitches, Vec::new(), input_rate);
+        self.load_exercise_with_details(schedule, pass_bars, pitches, Vec::new(), input_rate, None);
     }
 
     /// [`Self::load_exercise_with_notes`], with what else is known of each
@@ -632,6 +642,7 @@ impl TimingAnalyzer {
         pitches: Vec<crate::pitch::ScoreNote>,
         details: Vec<crate::score::verify::NoteDetail>,
         input_rate: Option<u32>,
+        song_clock: Option<crate::score::SongScoreClock>,
     ) {
         self.notes.forget();
         let wanted = pass_bars.iter().any(|b| b.metric == "noteIdentity")
@@ -652,7 +663,8 @@ impl TimingAnalyzer {
         } else {
             self.notes.tap.disarm();
         }
-        *self.schedule.lock().unwrap() = Some((schedule, pass_bars, pitches, details));
+        *self.schedule.lock().unwrap() = Some((schedule, pass_bars, pitches, details,
+            song_clock.map(|clock| (clock, clock.seek_after_ns.unwrap_or_else(crate::clock::now_ns)))));
         self.schedule_version
             .fetch_add(1, std::sync::atomic::Ordering::SeqCst);
     }
@@ -1027,6 +1039,11 @@ impl TimingAnalyzer {
             }
             calibration_offset_ms = seed;
         }
+        // What the rhythm grid takes off a guitar note's stamp: the cached
+        // lag of this instrument and input where there is a plausible one,
+        // the detector's own delay otherwise (`GridLag`). Read once, here;
+        // it follows nothing during the session, and can only be given up.
+        let mut grid_lag = GridLag::from_cache(initial_calibration_offset_ms);
         // Convergence callback gating. Fires once per session, after
         // ≥`calibration_window` REAL onset offsets have entered the
         // buffer. With no cache seed that's "buffer first becomes
@@ -1236,11 +1253,12 @@ impl TimingAnalyzer {
                         .lock()
                         .unwrap()
                         .clone()
-                        .map(|(schedule, pass_bars, pitches, details)| {
+                        .map(|(schedule, pass_bars, pitches, details, song_clock)| {
                             // A schedule loaded with pass bars is a Session
                             // Take; only those get the lag correction.
                             let session_take = !pass_bars.is_empty();
                             ScheduleRun::new(schedule)
+                                .with_song_clock(song_clock)
                                 .with_calibration_seed(initial_calibration_offset_ms)
                                 .with_lag_correction(session_take)
                                 .with_pass_bars(pass_bars)
@@ -1398,7 +1416,20 @@ impl TimingAnalyzer {
                     // matter because they're exactly the off-grid hits
                     // that signal a higher divisor than the matcher
                     // currently scores.
-                    rhythm_inference.push_onset(onset.ts_ns);
+                    // On the attack, not the stamp: the stamp is the
+                    // detector's delay (24.5 ms at 48 kHz) after the note
+                    // was struck, and the grid has no other correction for
+                    // what a rig is behind the logged click by.
+                    // Where this rig's whole lag is known from the
+                    // calibration cache, that is taken off in its place
+                    // (never on top: it contains the detector's delay).
+                    if let Some(later_ns) = grid_lag.take_restart() {
+                        // Refit at once: a pass without ticks does not, and
+                        // a segment that closes meanwhile reports the lock.
+                        rhythm_inference.restart_on_a_later_clock(later_ns);
+                        rhythm_inference.refit();
+                    }
+                    rhythm_inference.push_onset(grid_lag.grid_ts_ns(&onset));
                     // D3b — count every observed onset against the
                     // active segment. Matched ones are bumped on the
                     // matching path; the difference is "spurious".
@@ -1501,7 +1532,20 @@ impl TimingAnalyzer {
             if let Some(latest_beat) = beats.last() {
                 rhythm_inference.update_reference(latest_beat);
             }
+            // A cache given up by the matcher in the last pass: the grid
+            // restarts here, between passes (`GridLag::take_restart`).
+            if let Some(later_ns) = grid_lag.take_restart() {
+                rhythm_inference.restart_on_a_later_clock(later_ns);
+            }
             rhythm_inference.refit();
+            // A cached lag that has locked a finer grid than the same notes
+            // need without it, or keeps off every grid notes that sit on one
+            // without it, is given up (`GridLag`), and the window is read
+            // again on the fallback's clock.
+            if let Some(later_ns) = grid_lag.overruled_by_the_window(&rhythm_inference) {
+                rhythm_inference.restart_on_a_later_clock(later_ns);
+                rhythm_inference.refit();
+            }
 
             // Roadmap 1.3 — tell the onset detector what the player is
             // playing, so its refractory stops being the click's. Only
@@ -1625,11 +1669,14 @@ impl TimingAnalyzer {
                     take_watch.quarter(std::time::Instant::now());
                 }
                 for beat in beats.iter().filter(|b| b.subdivision_index == 0) {
-                    run.note_quarter_in_bar(
-                        beat.is_downbeat,
-                        ts_ns_to_wall_ms(beat.ts_ns, beat_base_wall_ms, beat_base_ns) as f64,
-                        beat.beats_per_bar as u32,
-                    );
+                    let wall = ts_ns_to_wall_ms(beat.ts_ns, beat_base_wall_ms, beat_base_ns) as f64;
+                    if run.uses_song_clock() {
+                        if let Some((tick, pass, buffer_ns)) = beat.song_position {
+                            run.note_song_beat(tick, pass, buffer_ns, wall, beat.bar_beat, beat.beats_per_bar.into());
+                        }
+                    } else {
+                        run.note_quarter_in_bar(beat.is_downbeat, wall, beat.beats_per_bar.into());
+                    }
                 }
                 // The Take starts here, at its first downbeat. A MIDI note
                 // from before it (a keyboard tried out on the ready screen,
@@ -1925,6 +1972,14 @@ impl TimingAnalyzer {
                     }
                     calibration_offset_ms = running_median(&calibration_offsets);
                     real_offsets_seen = real_offsets_seen.saturating_add(1);
+                    // When the session's own matched notes say the cached lag
+                    // is too high (`GridLag::disagrees_with`), the grid goes
+                    // back to the detector's delay for the rest of the
+                    // session. Its restart (the notes it holds move, and a
+                    // lock made from them on the wrong clock is let go)
+                    // waits for the end of this pass, which is being scored
+                    // against the lock it began with.
+                    grid_lag.disagrees_with(raw_offset_ms);
                     // Convergence callback. Two preconditions:
                     //  1. Buffer is full → confidence saturated to 1.0.
                     //  2. `calibration_window` REAL samples have flowed
@@ -2644,6 +2699,282 @@ const MIN_ONSETS_FOR_LOCK: usize = 8;
 /// Rolling window of onsets considered by the inference. Long enough
 /// to be stable, short enough to react when the player switches feel.
 const ONSET_WINDOW_CAP: usize = 24;
+/// Seven in eight attacks must support an ambiguous change of feel on a sparse grid.
+const SPARSE_LOCK_FIT: f64 = 0.875;
+/// How late one note a beat may sit and still be a quarter note, where no
+/// played position is nearer (`sparse_quarter_window_ns`). The one rig
+/// measured, the DGX's virtual one, stamps an on-time note 52 to 84 ms after
+/// the logged click (tr30 and the D1 logs); the detector's own delay
+/// (24.5 ms at 48 kHz, 26.7 at 44.1) is taken off before the grid sees it,
+/// which leaves an attack up to 60 ms late.
+const LATE_QUARTER_FLOOR_NS: u64 = 62_000_000;
+/// How many notes in a row, whole beats apart and all on one coarser grid,
+/// say that a player on a finer lock has left it: two bars of quarters.
+const RETURN_TO_BEAT_ONSETS: usize = 8;
+
+/// The largest cached lag the rhythm grid will take a rig's word for, ms.
+/// The loosest rig measured stamps an on-time note 84 ms after the logged
+/// click, and the matcher cannot learn a lag from scratch past its 80 ms
+/// window; a cached figure beyond this is an alias (a note matched to the
+/// neighbouring tick) or a route the engine cannot see, and is not used.
+/// The bound is also what keeps a wrong figure findable: no rig is under
+/// about 30 ms, so a cache within the bound is at most 70 ms too high, and
+/// a note on the click is then still inside the matcher's window of where
+/// the cache says it should be, to be measured (`disagrees_with`), as long
+/// as that window is its full 80 ms: a click of quarters or eighths up to
+/// about 150 BPM. Past that the window of notes itself has to show it
+/// (`overruled_by_the_window`).
+pub const GRID_LAG_MAX_MS: f64 = 100.0;
+/// How much more than the detector's delay a cached lag must take off for
+/// the session's matched notes to be able to give it up, ms. Under this the
+/// two clocks are nearly one (a tight rig): a cache given up gains nothing a
+/// grid can use, and the restart costs a lock.
+pub const GRID_LAG_WORTH_GIVING_UP_MS: f64 = 25.0;
+/// How far past half-way from the cache to the detector's delay the
+/// session's matched notes must sit before the cache is given up, ms: a
+/// player who leans 10 to 15 ms ahead of the click on a loose rig is not a
+/// different rig.
+pub const GRID_LAG_DISAGREEMENT_MARGIN_MS: f64 = 5.0;
+/// The matched notes the session's own reading of the lag is taken over (the
+/// last 48: three bars of sixteenths), and how many of them there must be
+/// before it counts. The median of 24 notes from a player whose timing
+/// spreads 20 ms sits within about 5 ms of where the player is.
+pub const GRID_LAG_EVIDENCE_NOTES: usize = 48;
+pub const GRID_LAG_EVIDENCE_NOTES_MIN: usize = 24;
+/// How tightly those notes must agree with each other to say anything about
+/// the rig, ms: half of them within this of their median. Playing on the
+/// click from a player who spreads 25 ms does (17); noodling over the click,
+/// which the matcher pairs with whatever tick is nearest, does not (40).
+pub const GRID_LAG_EVIDENCE_SPREAD_MS: f64 = 20.0;
+/// How many notes running a window must read better without the cached lag
+/// than with it before that overrules the cache: a bar of one note a beat,
+/// on top of the eight notes any fit needs. Being wrong here costs the
+/// cache and nothing else, and every bar it waits is a bar a figure that is
+/// never on the click goes unread.
+pub const GRID_LAG_OVERRULED_AFTER_NOTES: u64 = 4;
+
+/// What the rhythm grid takes off an acoustic onset's stamp to put the note
+/// where the player meant it against the logged click.
+///
+/// With nothing known about the rig that is the detector's own delay
+/// (`Onset::rhythm_ts_ns`, 24.5 ms at 48 kHz): a floor, which leaves a rig's
+/// input and unreported output latency in the grid's picture. The calibration
+/// cache holds the whole of it for an `(instrument, input)` the player has
+/// used before: the median of `stamp - logged click` over matched notes,
+/// which for a player on the click is the rig's lag, detector included. Where
+/// there is such a figure the grid uses it IN PLACE of the delay, never on
+/// top. Scoring is untouched: the matcher keeps comparing the stamp with the
+/// tick moved by its own running calibration, and nothing here feeds it.
+///
+/// A cached figure can be wrong (another interface behind the same device
+/// name, a buffer size changed, a first session that converged on an alias),
+/// and taking too much off is worse than taking too little: a note moved
+/// ahead of the click is not what any rig does, and no rule reads it. Three
+/// things keep a wrong figure from costing more than having none:
+///   * it is never under the detector's delay: a figure below it is read as
+///     the delay, which is the fallback;
+///   * over [`GRID_LAG_MAX_MS`], or not a number, it is not used;
+///   * once the session's own matched notes sit well under it, nearer the
+///     detector's delay than the cache (`disagrees_with`), it is dropped
+///     for the session;
+///   * so it is when it has locked a grid that the same notes, read without
+///     it, do not need, or keeps off every grid notes that are on one
+///     without it (`overruled_by_the_window`).
+///
+/// Dropped means the fallback from there on: the notes in the window move to
+/// the fallback's clock and a lock made on the cache's is let go
+/// (`RhythmInference::restart_on_a_later_clock`). What a wrong cache can
+/// still cost is the time it takes to find out.
+#[derive(Debug, Clone, PartialEq)]
+pub struct GridLag {
+    /// The cached lag in use, ms. `None`: the detector's delay alone.
+    cached_ms: Option<f64>,
+    /// The detector's delay on the last acoustic onset read, ns.
+    detection_delay_ns: u64,
+    /// Acoustic onsets read so far.
+    notes_read: u64,
+    /// `notes_read` when the window began to read better on the fallback's
+    /// clock, while it has gone on doing so (`overruled_by_the_window`).
+    overruling_since: Option<u64>,
+    /// See [`Self::take_restart`].
+    restart_due_ns: Option<u64>,
+    /// `stamp - tick` of the session's last matched notes, ms, newest last,
+    /// while a cache is in use (`disagrees_with`).
+    matched_ms: VecDeque<f64>,
+}
+
+impl GridLag {
+    /// From the calibration cache's entry for this instrument and input.
+    pub fn from_cache(cached_offset_ms: Option<f64>) -> Self {
+        Self {
+            cached_ms: cached_offset_ms.filter(|ms| ms.is_finite() && (0.0..=GRID_LAG_MAX_MS).contains(ms)),
+            detection_delay_ns: 0,
+            notes_read: 0,
+            overruling_since: None,
+            restart_due_ns: None,
+            matched_ms: VecDeque::with_capacity(GRID_LAG_EVIDENCE_NOTES),
+        }
+    }
+
+    /// Whether a cached lag is in use.
+    pub fn uses_cache(&self) -> bool {
+        self.cached_ms.is_some()
+    }
+
+    /// What comes off a stamp whose detector delay is `detection_delay_ns`.
+    pub fn lag_ns(&self, detection_delay_ns: u64) -> u64 {
+        self.cached_ms.map_or(detection_delay_ns, |ms| ((ms * 1_000_000.0) as u64).max(detection_delay_ns))
+    }
+
+    /// The time the grid reads this onset at. MIDI and injected onsets carry
+    /// no attack (`rhythm_ts_ns` is `None`): their stamp is the note, and no
+    /// audio rig's lag applies to it.
+    pub fn grid_ts_ns(&mut self, onset: &Onset) -> u64 {
+        match onset.rhythm_ts_ns {
+            Some(attack_ns) => {
+                self.detection_delay_ns = onset.ts_ns.saturating_sub(attack_ns);
+                self.notes_read += 1;
+                onset.ts_ns.saturating_sub(self.lag_ns(self.detection_delay_ns))
+            }
+            None => onset.ts_ns,
+        }
+    }
+
+    /// Hand in `stamp - tick` of each note the matcher pairs with a tick, ms.
+    /// The cache is given up for the rest of the session (the return says
+    /// so) when the session's own notes say the cached lag is too HIGH, and
+    /// by enough that the fallback is the better clock:
+    ///   * the cache takes at least [`GRID_LAG_WORTH_GIVING_UP_MS`] more off
+    ///     than the detector's delay (else the two clocks are one);
+    ///   * there are [`GRID_LAG_EVIDENCE_NOTES_MIN`] notes, and they agree
+    ///     with each other ([`GRID_LAG_EVIDENCE_SPREAD_MS`]): a player on the
+    ///     click, not one noodling over it;
+    ///   * and their median is nearer the detector's delay than the cache, by
+    ///     [`GRID_LAG_DISAGREEMENT_MARGIN_MS`] past half-way: taking the delay
+    ///     off would put these notes closer to the click than taking the
+    ///     cache off does.
+    ///
+    /// Not when the notes sit OVER the cache: the fallback takes off less
+    /// still, so it can only be further out, and a player who drags, or a
+    /// figure the matcher has paired with the tick before it, would cost the
+    /// session a cache that is right. Not on the matcher's running
+    /// calibration either: that is the median of sixteen notes, and a
+    /// player whose timing spreads 20 ms walks it 15 ms off within minutes.
+    ///
+    /// The restart the grid owes for a cache given up here waits in
+    /// [`Self::take_restart`]: the matcher is in the middle of a pass scored
+    /// against the lock it began with, and that lock must not go from under
+    /// it.
+    pub fn disagrees_with(&mut self, matched_offset_ms: f64) -> bool {
+        let Some(cached) = self.cached_ms else { return false };
+        if self.matched_ms.len() == GRID_LAG_EVIDENCE_NOTES {
+            self.matched_ms.pop_front();
+        }
+        self.matched_ms.push_back(matched_offset_ms);
+        let n = self.matched_ms.len();
+        if n < GRID_LAG_EVIDENCE_NOTES_MIN {
+            return false;
+        }
+        let mut sorted = [0.0f64; GRID_LAG_EVIDENCE_NOTES];
+        for (slot, ms) in sorted.iter_mut().zip(&self.matched_ms) {
+            *slot = *ms;
+        }
+        let middle = |sorted: &mut [f64]| {
+            sorted.sort_by(|a, b| a.total_cmp(b));
+            (sorted[(sorted.len() - 1) / 2] + sorted[sorted.len() / 2]) / 2.0
+        };
+        let session = middle(&mut sorted[..n]);
+        for ms in &mut sorted[..n] {
+            *ms = (*ms - session).abs();
+        }
+        let spread = middle(&mut sorted[..n]);
+        let delay_ms = self.detection_delay_ns as f64 / 1_000_000.0;
+        let worth_it = cached - delay_ms >= GRID_LAG_WORTH_GIVING_UP_MS;
+        let too_high = session < (cached + delay_ms) / 2.0 - GRID_LAG_DISAGREEMENT_MARGIN_MS;
+        if !worth_it || spread > GRID_LAG_EVIDENCE_SPREAD_MS || !too_high {
+            return false;
+        }
+        self.restart_due_ns = self.give_up();
+        true
+    }
+
+    /// The restart owed since the cache was given up in `disagrees_with`,
+    /// once: how far (ns) the notes read with the cache have to move later
+    /// to be on the fallback's clock. Take it before the next note is read
+    /// and before the next refit (`RhythmInference::restart_on_a_later_clock`).
+    pub fn take_restart(&mut self) -> Option<u64> {
+        self.restart_due_ns.take()
+    }
+
+    /// How much more the cached lag takes off a stamp than the fallback
+    /// would, ns: how much later the fallback's clock reads every note. 0
+    /// with no cache in use, and before any acoustic onset has been read
+    /// (`detection_delay_ns` still 0: nothing in the window was moved).
+    pub fn over_the_fallback_ns(&self) -> u64 {
+        match self.detection_delay_ns {
+            0 => 0,
+            delay_ns => self.lag_ns(delay_ns) - delay_ns,
+        }
+    }
+
+    /// Ask after each refit. The session's calibration cannot see every
+    /// wrong cache; the window of notes can see two that it misses, by
+    /// reading itself on the fallback's clock as well.
+    ///
+    /// A cached lag too high by about one step of a fine grid: the notes sit
+    /// on that grid, it locks, and the matcher, scoring against it, finds
+    /// every note one step from where it is and measures the cached lag
+    /// back. If the same notes on the fallback's clock are a coarser grid
+    /// that holds them as well, with its notes on the click, the finer lock
+    /// is the cache's doing (`reads_coarser_on_a_later_clock`).
+    ///
+    /// A cached lag too high under a figure that is never on the click
+    /// (off-beat eighths): moved ahead, the notes are on no grid, nothing
+    /// locks, and the matcher, scoring the click alone, meets none of them.
+    /// If they sit on a grid on the fallback's clock, and on none on the
+    /// cache's, the cache is what keeps them off it
+    /// (`fits_only_on_a_later_clock`).
+    ///
+    /// Either picture has to hold for [`GRID_LAG_OVERRULED_AFTER_NOTES`]
+    /// notes running. Then the cache is given up, and the return is the restart the
+    /// grid owes (as [`Self::take_restart`]'s; here the caller is between
+    /// passes of the matcher and applies it at once).
+    ///
+    /// Two limits, both the same ambiguity. One note a beat just BEFORE the
+    /// click, with a cache that is right, reads on the fallback's clock as a
+    /// late quarter, and the cache is given up: the window cannot tell that
+    /// figure from quarters under a cache that is too high, and quarters are
+    /// what people play; so, read as the "and", is one note a beat on the
+    /// second triplet or the "e". And a cache too high under nothing but an
+    /// off-beat figure that it moves onto another fine off-beat position
+    /// (one note a beat on the "e", 45 ms ahead at 120 BPM, is the second
+    /// sextuplet) is not overruled: the window cannot tell that from the
+    /// other figure under a right cache. The first notes played on the click
+    /// settle it (`disagrees_with`).
+    pub fn overruled_by_the_window(&mut self, inference: &RhythmInference) -> Option<u64> {
+        self.cached_ms?;
+        let later_ns = self.over_the_fallback_ns();
+        if !inference.reads_coarser_on_a_later_clock(later_ns) && !inference.fits_only_on_a_later_clock(later_ns) {
+            self.overruling_since = None;
+            return None;
+        }
+        let since = *self.overruling_since.get_or_insert(self.notes_read);
+        if self.notes_read - since < GRID_LAG_OVERRULED_AFTER_NOTES {
+            return None;
+        }
+        self.give_up()
+    }
+
+    /// Drop the cache. The return is how far the notes read with it have to
+    /// move: `None` when that is nowhere (a cache at or under the detector's
+    /// delay, or no acoustic note read yet), where there is nothing to
+    /// restart and whatever is locked stands.
+    fn give_up(&mut self) -> Option<u64> {
+        let later_ns = self.over_the_fallback_ns();
+        self.matched_ms.clear();
+        self.cached_ms.take().map(|_| later_ns).filter(|&ns| ns > 0)
+    }
+}
 
 /// Path B — per-segment adaptive grid inference.
 #[derive(Debug, Clone)]
@@ -2696,6 +3027,22 @@ impl RhythmInference {
         }
     }
 
+    /// The clock the notes were read on was wrong, by `later_ns`
+    /// (`GridLag::disagrees_with`): every note in the window moves that much
+    /// later, and whatever was locked from them on the wrong clock is let
+    /// go. The next refit decides from the moved window alone, as a session
+    /// that had read them right would from the same notes. A lock is never
+    /// dropped otherwise, so one made on the wrong clock would outlive it.
+    pub fn restart_on_a_later_clock(&mut self, later_ns: u64) {
+        for onset_ns in self.onset_history.iter_mut() {
+            *onset_ns = onset_ns.saturating_add(later_ns);
+        }
+        self.locked_divisor = None;
+        self.locked_fit = 0.0;
+        self.hysteresis_candidate = None;
+        self.hysteresis_streak = 0;
+    }
+
     /// Refresh the inference's reference frame from the latest beat
     /// tick. Tracks both the downbeat anchor and the user-selected
     /// subdivision (which may change mid-session via Signal A).
@@ -2727,17 +3074,83 @@ impl RhythmInference {
         }
         let beat_interval_ns = (self.last_beat_interval_ms * 1_000_000.0) as u64;
         let candidates = candidate_divisors(self.subdivision_total);
+        let quarter_window =
+            sparse_quarter_window_ns(self.last_beat_interval_ms, beat_interval_ns, self.subdivision_total);
 
-        // "Smallest divisor that fits" — iterate ascending and pick the
-        // first whose fit clears the threshold.
-        let mut picked: Option<(u8, f64)> = None;
-        for &d in &candidates {
-            let fit = compute_divisor_fit(&self.onset_history, reference_ns, beat_interval_ns, d);
-            if fit >= MIN_LOCK_FIT {
-                picked = Some((d, fit));
-                break;
+        // Finding 32, the one case of it handled: a player on a finer lock
+        // who has plainly gone back to one note a beat (or every two). The
+        // window still holds the finer playing, which fits the finer grid as
+        // well as it ever did, so no fit can release the lock; the last notes
+        // can. Eight in a row whole beats apart, every one of them on a
+        // coarser grid: that grid is locked, and the older notes, no longer
+        // evidence of what is being played, are dropped. Which coarser grid:
+        // one the locked one contains (quarters, or one position of a
+        // coarser subdivision for an off-beat figure), or one it does not
+        // contain when none of the eight is on the locked grid at all (the
+        // "and" under a triplet lock: off-beat eighths that a rig's lag had
+        // first passed off as triplets). Not otherwise: triplets are not
+        // "coarser" than sixteenths, and a note on the "e" played a little
+        // late sits on the sixteenth grid and inside the triplets' tolerance.
+        if let Some(current_d) = self.locked_divisor.filter(|_| self.onset_history.len() >= RETURN_TO_BEAT_ONSETS) {
+            let from = self.onset_history.len() - RETURN_TO_BEAT_ONSETS;
+            let whole_beats = self
+                .onset_history
+                .range(from..)
+                .zip(self.onset_history.range(from + 1..))
+                .all(|(first, next)| whole_beats_apart(next.saturating_sub(*first), beat_interval_ns));
+            let coarser = whole_beats
+                .then(|| {
+                    let off_the_lock = !self
+                        .onset_history
+                        .range(from..)
+                        .any(|&onset_ns| on_grid(onset_ns, reference_ns, beat_interval_ns, current_d, None));
+                    candidates
+                        .iter()
+                        .copied()
+                        .filter(|&d| d < current_d && (current_d % d == 0 || off_the_lock))
+                        .find(|&d| {
+                            let tolerance = (d == 1).then_some(quarter_window);
+                            self.onset_history.range(from..).all(|&onset_ns| {
+                                on_grid(onset_ns, reference_ns, beat_interval_ns, d, tolerance)
+                            })
+                        })
+                })
+                .flatten();
+            if let Some(d) = coarser {
+                self.onset_history.drain(..from);
+                self.locked_divisor = Some(d);
+                self.locked_fit = 1.0;
+                self.hysteresis_candidate = None;
+                self.hysteresis_streak = 0;
+                return;
             }
         }
+
+        // And the other case of finding 32: a finer lock under playing that
+        // has gone plain. A whole window, 24 notes, every one of them on one
+        // coarser grid the lock contains: not one on a position only the
+        // finer grid has. (Contains: a note on the "e" played a little late
+        // is inside the triplets' tolerance too, and is not triplets.) No
+        // fit says so (the coarser notes fit the
+        // finer grid as well as the finer ones did, so the lock would stand
+        // for good and every position between them be scored as a miss);
+        // the window does. Sixteenths, then eighths, are eighths after three
+        // bars of them; and eighths that two stray notes among a player's
+        // first eight had made sixteenths are eighths again.
+        if let Some(current_d) = self.locked_divisor.filter(|_| self.onset_history.len() >= ONSET_WINDOW_CAP) {
+            let plain = candidates.iter().copied().filter(|&d| d < current_d && current_d % d == 0).find(|&d| {
+                self.onset_history.iter().all(|&onset_ns| on_grid(onset_ns, reference_ns, beat_interval_ns, d, None))
+            });
+            if let Some(d) = plain {
+                self.locked_divisor = Some(d);
+                self.locked_fit = 1.0;
+                self.hysteresis_candidate = None;
+                self.hysteresis_streak = 0;
+                return;
+            }
+        }
+
+        let picked = self.smallest_that_fits(reference_ns, beat_interval_ns);
 
         let Some((best_d, best_fit)) = picked else {
             // Nothing clears the threshold this pass — hold prior lock
@@ -2781,6 +3194,166 @@ impl RhythmInference {
                 }
             }
         }
+    }
+
+    /// Whether the window is one note a beat (or every two): hardly any gap
+    /// shorter than three quarters of a beat, most of them whole beats.
+    fn one_note_a_beat(&self, beat_interval_ns: u64) -> bool {
+        let gaps = self.onset_history.len().saturating_sub(1);
+        let mut short = 0;
+        let mut whole_beats = 0;
+        for (first, next) in self.onset_history.iter().zip(self.onset_history.iter().skip(1)) {
+            let gap = next.saturating_sub(*first);
+            short += usize::from(gap < beat_interval_ns - beat_interval_ns / 4);
+            whole_beats += usize::from(whole_beats_apart(gap, beat_interval_ns));
+        }
+        short * 8 <= gaps && whole_beats * 2 > gaps
+    }
+
+    /// The grid this window is read as against a click at `reference_ns`,
+    /// and how much of the window it holds: the smallest divisor that fits,
+    /// or the finer one a figure is on. `None`: nothing fits. It reads the
+    /// window and the click's settings and no lock, so the same window can
+    /// be read against another clock (`reads_coarser_on_a_later_clock`).
+    fn smallest_that_fits(&self, reference_ns: u64, beat_interval_ns: u64) -> Option<(u8, f64)> {
+        let candidates = candidate_divisors(self.subdivision_total);
+        // One note a beat is the same picture whether it is a quarter played
+        // through a rig's lag or a figure played off the beat (findings 30
+        // and 31). What tells them apart is how far from the click it sits:
+        // a rig can only make a note late, and only by so much. The click's
+        // own subdivision does not decide which it is: a quarter played late
+        // over an eighth click is the same note. It only bounds how late (a
+        // click that itself sounds a position inside the late floor lowers
+        // the floor to it; see `sparse_quarter_window_ns`).
+        let sparse_quarters = self.one_note_a_beat(beat_interval_ns);
+        let quarter_window =
+            sparse_quarter_window_ns(self.last_beat_interval_ms, beat_interval_ns, self.subdivision_total);
+        let fit_for = |d| {
+            let tolerance = (sparse_quarters && d == 1).then_some(quarter_window);
+            compute_divisor_fit(&self.onset_history, reference_ns, beat_interval_ns, d, tolerance)
+        };
+
+        // "Smallest divisor that fits" — iterate ascending and pick the
+        // first whose fit clears the threshold.
+        let mut picked: Option<(u8, f64)> = None;
+        let quarter_fit = fit_for(1);
+        for &d in &candidates {
+            let fit = if d == 1 { quarter_fit } else { fit_for(d) };
+            // A mixture of sparse near-beat and offbeat notes needs clearer
+            // evidence to change grids. When all notes are away from the
+            // click, judge an imperfect offbeat figure like any other figure.
+            let threshold = if sparse_quarters && quarter_fit > 0.0 && d > 1 { SPARSE_LOCK_FIT } else { MIN_LOCK_FIT };
+            if fit >= threshold {
+                picked = Some((d, fit));
+                break;
+            }
+        }
+
+        // A figure with a finer note in it. "Smallest that fits" takes the
+        // gallop (an eighth and two sixteenths: 0, 1/2, 3/4 of every beat)
+        // for eighths, which hold two notes in three, over the 0.65 bar; the
+        // third note of every beat is then an extra. The sixteenth grid
+        // holds all three. So when the grid picked leaves out a quarter of
+        // the window or more (`FIGURE_COARSE_FIT_MAX`), the pick moves to
+        // the first finer grid that holds the playing
+        // (`FIGURE_FINER_FIT_MIN`). It need not contain the coarser one:
+        // beats, triplet notes and the odd "and" are triplets, though the
+        // eighths hold more than 0.65 of them.
+        //
+        // At most twice as fine. A grid is scored position by position, and
+        // a figure the coarser grid holds two thirds of cannot fill half of
+        // a grid three times as fine: read there it would be marked for more
+        // missing notes than it has notes, where on the coarser grid its
+        // stray notes are extras. So a quarter and the last triplet of the
+        // next beat stay quarters; one note a beat with the odd one a
+        // sixteenth late (a machine under load) is never sixteenths; and a
+        // player moving between two grids, a bar of eighths and a bar of
+        // triplets, is never on sextuplets, the one grid that holds both.
+        picked.map(|(d, fit)| {
+            if fit > FIGURE_COARSE_FIT_MAX {
+                return (d, fit);
+            }
+            candidates
+                .iter()
+                .copied()
+                .filter(|&finer| finer > d && finer <= 2 * d)
+                .map(|finer| (finer, fit_for(finer)))
+                .find(|&(_, finer_fit)| finer_fit >= FIGURE_FINER_FIT_MIN)
+                .unwrap_or((d, fit))
+        })
+    }
+
+    /// Whether the same notes, read `later_ns` later against the same
+    /// click, are a coarser grid than the one locked, and hold to it as well
+    /// as they hold to the lock. That is the picture a lag taken off in
+    /// excess leaves: quarters moved a sixth of a beat ahead of the click
+    /// are sextuplets, eighths moved a sixteenth ahead are sixteenths, and
+    /// on the clock that takes less off they are plain quarters and eighths
+    /// again (`GridLag::overruled_by_the_window`). A figure that
+    /// really is on the finer grid does not read as well on the coarser one
+    /// (a gallop moved later is two notes in three on the eighths), and a
+    /// fine off-beat figure read later as another fine off-beat figure
+    /// proves nothing. (`GridLag::overruled_by_the_window` says what the
+    /// readings that do count cost a figure really played there.)
+    pub fn reads_coarser_on_a_later_clock(&self, later_ns: u64) -> bool {
+        let Some(locked) = self.locked_divisor.filter(|&d| d > 1 && self.is_locked()) else { return false };
+        let Some(reference_ns) = self.last_downbeat_ns else { return false };
+        if later_ns == 0 || self.onset_history.len() < MIN_ONSETS_FOR_LOCK || self.last_beat_interval_ms <= 0.0 {
+            return false;
+        }
+        let beat_interval_ns = (self.last_beat_interval_ms * 1_000_000.0) as u64;
+        // A note `later_ns` later against the click is the click `later_ns`
+        // earlier against the note (and any whole number of beats on: only
+        // the phase is read).
+        let earlier_click_ns = reference_ns + (later_ns / beat_interval_ns + 1) * beat_interval_ns - later_ns;
+        let Some((coarser, fit)) = self.smallest_that_fits(earlier_click_ns, beat_interval_ns) else {
+            return false;
+        };
+        let locked_fit = compute_divisor_fit(&self.onset_history, reference_ns, beat_interval_ns, locked, None);
+        // And the coarser reading is the plain one: quarters or eighths (the
+        // "and" alone included: off-beat eighths are what a figure off the
+        // click nearly always is), or a grid with its notes on the click, at
+        // least half of what a figure on every position of it would put on
+        // the beat. The click is the one thing both readings share, and a
+        // reading that puts the playing on it, or on the "and", needs no
+        // finer grid. One that only moves an off-beat figure from one fine
+        // off-beat position to another (a note on the "e" read later is a
+        // triplet) says nothing about which clock is right.
+        let quarter_window = self
+            .one_note_a_beat(beat_interval_ns)
+            .then(|| sparse_quarter_window_ns(self.last_beat_interval_ms, beat_interval_ns, self.subdivision_total));
+        let on_the_click =
+            compute_divisor_fit(&self.onset_history, earlier_click_ns, beat_interval_ns, 1, quarter_window);
+        coarser < locked
+            && fit + HYSTERESIS_MARGIN >= locked_fit
+            && (coarser <= 2 || on_the_click * 2.0 * coarser as f64 >= 1.0)
+    }
+
+    /// Whether nothing is locked while the same notes, read `later_ns` later
+    /// against the same click, sit on a grid seven in eight: the other
+    /// picture a lag taken off in excess leaves, where the notes moved ahead
+    /// of the click land on no grid at all (off-beat eighths moved a tenth
+    /// of a beat early are nothing; the matcher, scoring the click, never
+    /// meets one of them and can measure nothing). Seven in eight, not the
+    /// 0.65 of a lock: this is evidence about the clock, and random playing
+    /// must not supply it.
+    ///
+    /// To be asked right after a `refit` of the same window: "nothing is
+    /// locked" stands in for "nothing fits on this clock".
+    pub fn fits_only_on_a_later_clock(&self, later_ns: u64) -> bool {
+        let Some(reference_ns) = self.last_downbeat_ns else { return false };
+        if self.locked_divisor.is_some()
+            || later_ns == 0
+            || self.onset_history.len() < MIN_ONSETS_FOR_LOCK
+            || self.last_beat_interval_ms <= 0.0
+        {
+            return false;
+        }
+        let beat_interval_ns = (self.last_beat_interval_ms * 1_000_000.0) as u64;
+        let earlier_click_ns = reference_ns + (later_ns / beat_interval_ns + 1) * beat_interval_ns - later_ns;
+        // (Nothing locked after a refit is nothing that fits on this clock:
+        // an unlocked window locks the first grid that does.)
+        self.smallest_that_fits(earlier_click_ns, beat_interval_ns).is_some_and(|(_, fit)| fit >= SPARSE_LOCK_FIT)
     }
 
     /// The divisor to score against right now. During cold-start (no
@@ -2951,6 +3524,54 @@ pub fn onsets_per_quarter_cap(profile_max_onsets_per_beat: u8, grid_onsets_per_q
     grid_onsets_per_quarter.max(1).saturating_add(headroom)
 }
 
+/// Whether two notes this far apart are "one note a beat" playing: one
+/// beat, or two (half notes are the same question), give or take a quarter
+/// of a beat. A beat and a half is not: that is a syncopated figure (3-3-2),
+/// whose notes off the click are meant.
+fn whole_beats_apart(gap_ns: u64, beat_interval_ns: u64) -> bool {
+    let slack = beat_interval_ns / 4;
+    (1..=2u64).any(|beats| gap_ns.abs_diff(beats * beat_interval_ns) <= slack)
+}
+
+/// How far before and after the click one note a beat may sit and still be
+/// read as a quarter note, ns: `(early, late)`.
+///
+/// A rig's lag only ever makes a note late, so the two sides differ.
+///
+/// Early is the ordinary tolerance of the quarter grid (a fifth of the beat,
+/// 40 ms at most): a player's own anticipation, nothing more.
+///
+/// Late starts from the matcher's window (`tempo_aware_window_ms`), stops
+/// 6 ms short of the nearest position a figure can be played on after the
+/// beat (a sixth of a beat away) so that such a figure still locks its own
+/// grid, and is then raised to [`LATE_QUARTER_FLOOR_NS`] where that is
+/// larger, which it is from about 150 BPM: a sixth of a beat is by then
+/// inside what a rig adds, and one note a beat just after the click is read
+/// as a late quarter (which every loose rig produces) and not as the second
+/// sextuplet played alone. Two things keep the floor out: the sixteenth
+/// after the beat, 6 ms short of which it stops (from about 220 BPM), and a
+/// click that itself sounds a position inside it (a sextuplet click), where
+/// a note on that position is on the click.
+fn sparse_quarter_window_ns(beat_interval_ms: f64, beat_interval_ns: u64, subdivision_total: u8) -> (u64, u64) {
+    let sixth = (beat_interval_ns / 6).saturating_sub(6_000_000);
+    let early = (beat_interval_ns / 5).clamp(10_000_000, 40_000_000).min(sixth);
+    let late = ((tempo_aware_window_ms(beat_interval_ms) * 1_000_000.0) as u64).min(sixth);
+    let click_step = (beat_interval_ns / subdivision_total.max(1) as u64).saturating_sub(6_000_000);
+    let floor = LATE_QUARTER_FLOOR_NS
+        .min((beat_interval_ns / 4).saturating_sub(6_000_000))
+        .min(if subdivision_total > 1 { click_step } else { u64::MAX });
+    (early, late.max(floor))
+}
+
+/// The most of a window's notes a coarser grid may hold and still be the
+/// wrong reading of a figure the finer grid holds: three in four. A coarser
+/// grid that holds more than that is the grid, and the rest are ornaments.
+const FIGURE_COARSE_FIT_MAX: f64 = 0.75;
+/// What the finer grid must hold of the window to be the figure's grid:
+/// seven notes in eight, as for any other change of grid on thin evidence.
+/// Its tolerance is no wider than the coarser grid's, so a note it adds is
+/// at one of its own positions, not a coarser note played loosely.
+const FIGURE_FINER_FIT_MIN: f64 = SPARSE_LOCK_FIT;
 /// Compute the fit of a single divisor candidate: the fraction of
 /// recent onsets that land within tolerance of the divisor's grid
 /// points (any of them, modulo a beat). Returns 0.0–1.0.
@@ -2959,38 +3580,54 @@ fn compute_divisor_fit(
     reference_ns: u64,
     beat_interval_ns: u64,
     divisor: u8,
+    tolerance_ns: Option<(u64, u64)>,
 ) -> f64 {
-    if onset_history.is_empty() || beat_interval_ns == 0 || divisor == 0 {
+    if onset_history.is_empty() || beat_interval_ns == 0 || divisor == 0 || beat_interval_ns / divisor as u64 == 0 {
         return 0.0;
     }
-    let grid_step_ns = beat_interval_ns / divisor as u64;
+    let on_grid_count = onset_history
+        .iter()
+        .filter(|&&onset_ns| on_grid(onset_ns, reference_ns, beat_interval_ns, divisor, tolerance_ns))
+        .count();
+    on_grid_count as f64 / onset_history.len() as f64
+}
+
+/// Whether one onset is on the divisor's grid: within tolerance of its
+/// nearest grid point, modulo a beat. `tolerance_ns` is `(early, late)`,
+/// how far before and after the point; `None` is the ordinary one.
+fn on_grid(
+    onset_ns: u64,
+    reference_ns: u64,
+    beat_interval_ns: u64,
+    divisor: u8,
+    tolerance_ns: Option<(u64, u64)>,
+) -> bool {
+    let grid_step_ns = beat_interval_ns / divisor.max(1) as u64;
     if grid_step_ns == 0 {
-        return 0.0;
+        return false;
     }
     // Tolerance: 20% of the grid step, floored at 10ms (room for human
     // jitter), capped at 40ms (so divisor 1 at 60 BPM doesn't claim
     // every onset is "on grid"). The 20% / 10ms / 40ms triplet matches
     // the empirical window we tuned for `compute_grid_correlation`.
-    let tol_ns = ((grid_step_ns * 20) / 100).max(10_000_000).min(40_000_000);
+    let (early_ns, late_ns) = tolerance_ns.unwrap_or_else(|| {
+        let tol = (grid_step_ns / 5).clamp(10_000_000, 40_000_000);
+        (tol, tol)
+    });
     let interval = beat_interval_ns as i64;
-    let mut on_grid: usize = 0;
-    for &onset_ns in onset_history.iter() {
-        let diff = onset_ns as i64 - reference_ns as i64;
-        let phase = ((diff % interval) + interval) % interval;
-        let grid = grid_step_ns as i64;
-        let nearest = ((phase + grid / 2) / grid) * grid;
-        // Wrap-around: an onset just before the next beat is closest
-        // to grid[0] of the NEXT beat, not the last grid point of this
-        // one. Take the min over phase, phase-interval, phase+interval.
-        let dist = (phase - nearest)
-            .abs()
-            .min((phase - (nearest - interval)).abs())
-            .min((phase - (nearest + interval)).abs());
-        if dist <= tol_ns as i64 {
-            on_grid += 1;
-        }
-    }
-    on_grid as f64 / onset_history.len() as f64
+    let diff = onset_ns as i64 - reference_ns as i64;
+    let phase = ((diff % interval) + interval) % interval;
+    let grid = grid_step_ns as i64;
+    let nearest = ((phase + grid / 2) / grid) * grid;
+    // Wrap-around: an onset just before the next beat is closest
+    // to grid[0] of the NEXT beat, not the last grid point of this
+    // one. Take the nearest of phase, phase-interval, phase+interval,
+    // keeping its sign: negative is before the grid point.
+    let dist = [phase - nearest, phase - (nearest - interval), phase - (nearest + interval)]
+        .into_iter()
+        .min_by_key(|d| d.abs())
+        .unwrap_or(0);
+    (-(early_ns as i64)..=late_ns as i64).contains(&dist)
 }
 
 /// D3a — tempo-aware classification thresholds derived from the
@@ -4045,6 +4682,7 @@ mod tests {
 
     fn tick(ts_ns: u64, beat_index: u32, sub_index: u8, sub_total: u8, interval_ms: f64) -> BeatTick {
         BeatTick {
+            song_position: None,
             ts_ns,
             beat_index,
             is_downbeat: sub_index == 0 && beat_index % 4 == 0,
@@ -4356,6 +4994,7 @@ mod tests {
             for slot in 0..4u8 {
                 if !drop(q, slot) {
                     analyzer.log_onset(Onset {
+                        rhythm_ts_ns: None,
                         ts_ns: anchor + (quarter_ns / 4) * u64::from(slot),
                         amplitude: 0.6,
                         centroid: 900.0,
@@ -4368,6 +5007,7 @@ mod tests {
                 let mut log = beat_log.lock().unwrap();
                 for s in 0..2u8 {
                     log.push_back(BeatTick {
+                        song_position: None,
                         ts_ns: anchor + (quarter_ns / 2) * u64::from(s),
                         beat_index: q,
                         is_downbeat: s == 0 && q % 4 == 0,
@@ -4622,6 +5262,932 @@ mod tests {
         inference.refit();
         assert!(inference.is_locked());
         assert_eq!(inference.current_divisor(), 3);
+    }
+
+    #[test]
+    fn sparse_offbeats_still_lock_and_late_quarters_use_the_quarter_grid() {
+        for (phase_ms, expected) in [(70, 1), (125, 4), (250, 2), (375, 4)] {
+            let mut inference = RhythmInference::new();
+            inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+            for i in 0..32 {
+                // Small human timing variations, plus a note right on the
+                // click every fourth beat in the delayed-quarter regression.
+                let phase = if expected == 1 && i % 4 == 0 { 0 } else { phase_ms };
+                inference.push_onset((i * 500 + phase + (i % 3) * 3) * 1_000_000);
+                inference.refit();
+                if i >= 7 {
+                    assert!(inference.is_locked());
+                    assert_eq!(inference.current_divisor(), expected, "phase {phase_ms}, note {i}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn one_note_per_beat_under_load_does_not_lock_to_sixteenths() {
+        // Actual clock and detector timestamps (ms from the first click) from
+        // the RTX/DGX tools investigation, b-run-1. The drifting click and the
+        // occasional extra onset made the original analyzer announce 16ths.
+        // Fed as stamps, without the detector's delay taken off: 25 ms later
+        // than the app now hands them over, which is the harder case.
+        let beats = [0,499,1023,1521,2021,2541,3073,3573,4076,4585,5084,5627,6137,
+            6648,7148,7660,8169,8669,9182,9680,10185,10744,11255,11755,12298,12801,
+            13340,13842,14352,14852,15362];
+        let attacks = [553,1109,1588,2152,2640,3192,3710,4224,4714,5231,5517,5747,6285,
+            6832,6959,7345,7850,8014,8411,8877,9419,9921,10435,10964,11158,11485,
+            12048,12147,12586,13104,13672,14160,14719];
+        let mut events: Vec<_> = beats.iter().map(|&ms| (ms, false))
+            .chain(attacks.iter().map(|&ms| (ms, true))).collect();
+        events.sort_unstable();
+        let mut inference = RhythmInference::new();
+        for (ms, attack) in events {
+            if attack {
+                inference.push_onset(ms * 1_000_000);
+            } else {
+                inference.update_reference(&tick(ms * 1_000_000, 0, 0, 1, 500.0));
+            }
+            inference.refit();
+            assert_eq!(inference.current_divisor(), 1, "at {ms} ms");
+        }
+    }
+
+    #[test]
+    fn a_player_can_move_from_quarters_to_offbeats_at_a_fast_tempo() {
+        for (phase, divisor) in [(75, 4), (150, 2)] {
+            let mut inference = RhythmInference::new();
+            inference.update_reference(&tick(0, 0, 0, 1, 300.0));
+            for i in 0..24 {
+                inference.push_onset(i * 300_000_000);
+                inference.refit();
+            }
+            assert_eq!(inference.current_divisor(), 1);
+            for i in 24..60 {
+                inference.push_onset((i * 300 + phase) * 1_000_000);
+                inference.refit();
+            }
+            assert_eq!(inference.current_divisor(), divisor);
+        }
+    }
+
+    #[test]
+    fn a_repeating_three_three_two_figure_retains_its_eighth_note_grid() {
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        for bar in 0..24 {
+            for offset_ms in [0, 750, 1500] {
+                inference.push_onset((bar * 2000 + offset_ms) * 1_000_000);
+                inference.refit();
+                if bar >= 3 {
+                    assert_eq!(inference.current_divisor(), 2);
+                }
+            }
+        }
+    }
+
+    /// The same figure as a rig delivers it: every attack 30 ms late and
+    /// every fourth one 15 ms later still, off the eighth grid. Its notes
+    /// are a beat and a half apart, not one note a beat, so the late-quarter
+    /// rule must leave it alone: read as one note a beat, six in eight on
+    /// the eighths is not enough to lock them, and the two in three that
+    /// sit near a click lock quarters instead.
+    #[test]
+    fn a_three_three_two_figure_through_a_rig_is_not_one_note_a_beat() {
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        let mut note = 0u64;
+        for bar in 0..24u64 {
+            for offset_ms in [0u64, 750, 1500] {
+                let late_ms = if note % 4 == 3 { 45 } else { 30 };
+                inference.push_onset((bar * 2000 + offset_ms + late_ms) * 1_000_000);
+                inference.refit();
+                note += 1;
+                if note >= 8 {
+                    assert!(inference.is_locked(), "note {note}");
+                    assert_eq!(inference.current_divisor(), 2, "note {note}");
+                }
+            }
+        }
+    }
+
+    fn acoustic(stamp_ms: u64) -> Onset {
+        Onset {
+            rhythm_ts_ns: Some(stamp_ms * 1_000_000 - 24_500_000),
+            ts_ns: stamp_ms * 1_000_000,
+            amplitude: 0.6,
+            centroid: 0.0,
+            confidence: 1.0,
+        }
+    }
+
+    #[test]
+    fn the_grid_takes_a_plausible_cached_lag_off_in_place_of_the_detectors_delay() {
+        // No cache: the attack, 24.5 ms before the stamp.
+        assert_eq!(GridLag::from_cache(None).grid_ts_ns(&acoustic(1000)), 975_500_000);
+        // A cached 70 ms: 70 off, not 70 + 24.5.
+        let mut lag = GridLag::from_cache(Some(70.0));
+        assert!(lag.uses_cache());
+        assert_eq!(lag.grid_ts_ns(&acoustic(1000)), 930_000_000);
+        // Under the detector's delay it cannot be the whole lag: the delay.
+        assert_eq!(GridLag::from_cache(Some(10.0)).grid_ts_ns(&acoustic(1000)), 975_500_000);
+        // Past what a rig adds, negative, or not a number: not used.
+        for implausible in [GRID_LAG_MAX_MS + 0.1, 400.0, -5.0, f64::NAN, f64::INFINITY] {
+            let mut lag = GridLag::from_cache(Some(implausible));
+            assert!(!lag.uses_cache(), "{implausible}");
+            assert_eq!(lag.grid_ts_ns(&acoustic(1000)), 975_500_000, "{implausible}");
+        }
+        assert!(GridLag::from_cache(Some(GRID_LAG_MAX_MS)).uses_cache());
+        // MIDI and injected onsets have no rig: their stamp is the note.
+        let midi = Onset { rhythm_ts_ns: None, ..acoustic(1000) };
+        assert_eq!(GridLag::from_cache(Some(70.0)).grid_ts_ns(&midi), 1_000_000_000);
+    }
+
+    /// `notes` matched notes at `offsets_ms`, over and over, handed to a
+    /// cache of `cached_ms` that has read one acoustic note. The note at
+    /// which it was given up, from 1.
+    fn given_up_at(cached_ms: f64, offsets_ms: &[f64], notes: usize) -> Option<usize> {
+        let mut lag = GridLag::from_cache(Some(cached_ms));
+        lag.grid_ts_ns(&acoustic(1000));
+        (0..notes).find(|i| lag.disagrees_with(offsets_ms[i % offsets_ms.len()])).map(|i| i + 1)
+    }
+
+    #[test]
+    fn a_cached_lag_is_given_up_when_the_sessions_notes_say_it_is_too_high() {
+        // A 70 ms cache, and notes that keep arriving 35 ms after the click:
+        // nearer the detector's 24.5 than the cache, by more than 5 ms past
+        // half-way (47). Gone at the twenty-fourth, and the notes read 70 ms
+        // early are owed a move to where the fallback would have put them,
+        // 45.5 ms later. Owed, not done: the matcher is in the middle of a
+        // pass.
+        let mut lag = GridLag::from_cache(Some(70.0));
+        assert_eq!(lag.grid_ts_ns(&acoustic(1000)), 930_000_000);
+        for note in 1..=23 {
+            assert!(!lag.disagrees_with(35.0), "note {note}");
+        }
+        assert!(lag.uses_cache());
+        assert_eq!(lag.take_restart(), None);
+        assert!(lag.disagrees_with(35.0));
+        assert!(!lag.uses_cache());
+        assert_eq!(lag.grid_ts_ns(&acoustic(1000)), 975_500_000);
+        assert_eq!(lag.take_restart(), Some(45_500_000));
+        assert_eq!(lag.take_restart(), None, "owed once");
+        // Given up is for the session: it does not come back, or fire twice.
+        for _ in 0..60 {
+            assert!(!lag.disagrees_with(35.0));
+        }
+        assert!(!lag.uses_cache());
+        assert_eq!(lag.take_restart(), None);
+
+        // A player's spread is not a rig: 35 +/- 20 ms is the same answer.
+        assert_eq!(given_up_at(70.0, &[15.0, 55.0, 30.0, 40.0, 20.0, 50.0], 200), Some(24));
+        // Half-way from 70 to the delay is 47.25, and the margin 5 past it:
+        // notes at 43 stay with the cache (a player leaning ahead on a loose
+        // rig), notes at 41 do not.
+        assert_eq!(given_up_at(70.0, &[57.0], 200), None);
+        assert_eq!(given_up_at(70.0, &[43.0], 200), None);
+        assert_eq!(given_up_at(70.0, &[41.0], 200), Some(24));
+        // OVER the cache, by any amount: the fallback takes off less still.
+        assert_eq!(given_up_at(40.0, &[60.0], 200), None);
+        assert_eq!(given_up_at(60.0, &[110.0], 200), None);
+        // A cache within 25 ms of the delay is the same clock: whatever the
+        // notes say, there is nothing to restart a session over.
+        assert_eq!(given_up_at(45.0, &[5.0], 200), None);
+        assert_eq!(given_up_at(50.0, &[5.0], 200), Some(24));
+        // Noodling over the click: the matcher pairs each note with the
+        // nearest tick, anywhere in its window. Their median is as low as
+        // the stale cache's notes were; they agree on nothing.
+        assert_eq!(given_up_at(70.0, &[-10.0, 80.0, 35.0, 0.0, 70.0, -5.0, 75.0, 30.0], 200), None);
+        // Evidence is the last 48 notes: a bad start is forgotten, and a
+        // rig that changes mid-session is found once the old notes have gone.
+        let mut lag = GridLag::from_cache(Some(70.0));
+        lag.grid_ts_ns(&acoustic(1000));
+        let gone_at = (0..200).find(|&i| lag.disagrees_with(if i < 60 { 70.0 } else { 35.0 })).map(|i| i + 1);
+        assert_eq!(gone_at, Some(60 + 25), "when more than half of the 48 are the new rig's");
+
+        // In a session that has read no acoustic note (MIDI) the cache moved
+        // nothing: there is no restart to take a standing lock away with.
+        let mut lag = GridLag::from_cache(Some(70.0));
+        let midi = Onset { rhythm_ts_ns: None, ..acoustic(1000) };
+        assert_eq!(lag.grid_ts_ns(&midi), 1_000_000_000);
+        assert!((0..24).any(|_| lag.disagrees_with(5.0)));
+        assert_eq!(lag.take_restart(), None);
+        // No cache: nothing to disagree with.
+        assert!(!GridLag::from_cache(None).disagrees_with(-500.0));
+    }
+
+    #[test]
+    fn a_finer_lock_the_fallback_clock_does_not_need_overrules_the_cache() {
+        // One note a beat at 120 BPM, read 83 ms early: the last sextuplet.
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        for i in 0..16u64 {
+            inference.push_onset(4_000_000_000 + (i * 500 + 417) * 1_000_000);
+            inference.refit();
+        }
+        assert_eq!((inference.is_locked(), inference.current_divisor()), (true, 6));
+        // 83 ms later they are quarters: coarser, and every note of them.
+        assert!(inference.reads_coarser_on_a_later_clock(83_000_000));
+        // 40 ms later they are on nothing; no clock at all is no evidence.
+        assert!(!inference.reads_coarser_on_a_later_clock(40_000_000));
+        assert!(!inference.reads_coarser_on_a_later_clock(0));
+
+        let mut lag = GridLag::from_cache(Some(83.0 + 24.5));
+        assert!(!lag.uses_cache(), "past the bound: never in use, never overruled");
+        assert_eq!(lag.overruled_by_the_window(&inference), None);
+        // Four notes of that picture, and the cache goes.
+        let mut lag = GridLag::from_cache(Some(100.0));
+        lag.grid_ts_ns(&acoustic(1000));
+        assert_eq!(lag.over_the_fallback_ns(), 75_500_000);
+        assert!(inference.reads_coarser_on_a_later_clock(75_500_000));
+        for note in 0..4 {
+            assert_eq!(lag.overruled_by_the_window(&inference), None, "note {note}");
+            lag.grid_ts_ns(&acoustic(1000));
+        }
+        assert_eq!(lag.overruled_by_the_window(&inference), Some(75_500_000));
+        assert!(!lag.uses_cache());
+        assert_eq!(lag.overruled_by_the_window(&inference), None);
+
+        // One note a beat on the "e", locked as sixteenths. Read 42 ms later
+        // it is on the second triplet: coarser, every note of it, and not
+        // one of them on the click. That is no reason to doubt the clock.
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        for i in 0..16u64 {
+            inference.push_onset(4_000_000_000 + (i * 500 + 125) * 1_000_000);
+            inference.refit();
+        }
+        assert_eq!((inference.is_locked(), inference.current_divisor()), (true, 4));
+        for later_ms in (5..=75).step_by(5).chain([42]) {
+            assert!(!inference.reads_coarser_on_a_later_clock(later_ms * 1_000_000), "the e, {later_ms} ms later");
+        }
+
+        // One note a beat on the second triplet, locked as triplets. Read
+        // 83 ms later it is the "and": off-beat eighths, the plain reading
+        // of a figure off the click, and that does overrule.
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        for i in 0..16u64 {
+            inference.push_onset(4_000_000_000 + (i * 500 + 167) * 1_000_000);
+            inference.refit();
+        }
+        assert_eq!((inference.is_locked(), inference.current_divisor()), (true, 3));
+        assert!(inference.reads_coarser_on_a_later_clock(83_000_000));
+        assert!(!inference.reads_coarser_on_a_later_clock(40_000_000));
+
+        // The limit: one note a beat on the "a" at 200 BPM, 75 ms BEFORE the
+        // click, locked as sixteenths. Read 60 ms later it is 15 ms ahead of
+        // the click: a quarter, on the click. The window cannot tell this
+        // from quarters under a cache 60 ms too high, and says quarters.
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 300.0));
+        for i in 0..16u64 {
+            inference.push_onset(3_000_000_000 + (i * 300 + 225) * 1_000_000);
+            inference.refit();
+        }
+        assert_eq!((inference.is_locked(), inference.current_divisor()), (true, 4));
+        assert!(inference.reads_coarser_on_a_later_clock(60_000_000));
+
+        // A gallop is on the sixteenths it locks. Read later, the eighths
+        // hold two notes in three of it: coarser, but not as well. Sixteenths
+        // read later are on nothing coarser at all. Neither overrules.
+        for (figure, per_beat) in [(vec![0.0, 0.5, 0.75], 3u64), (vec![0.0, 0.25, 0.5, 0.75], 4)] {
+            let mut inference = RhythmInference::new();
+            inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+            for beat in 0..(32 / per_beat) {
+                for position in &figure {
+                    inference.push_onset(((beat as f64 + position) * 500_000_000.0) as u64 + 4_000_000_000);
+                    inference.refit();
+                }
+            }
+            assert_eq!((inference.is_locked(), inference.current_divisor()), (true, 4), "{figure:?}");
+            for later_ms in (5..=75).step_by(5) {
+                assert!(!inference.reads_coarser_on_a_later_clock(later_ms * 1_000_000), "{figure:?} {later_ms} ms later");
+            }
+        }
+    }
+
+    #[test]
+    fn notes_on_a_grid_only_without_the_cache_overrule_it_after_a_bar_of_it() {
+        // Off-beat eighths at 120 BPM read 45 ms early: on no grid.
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        let mut lag = GridLag::from_cache(Some(69.5));
+        let mut overruled_at = None;
+        for i in 0..24u64 {
+            inference.push_onset(lag.grid_ts_ns(&acoustic(4_000 + i * 500 + 250 + 24)));
+            inference.refit();
+            assert!(!inference.is_locked(), "note {i}");
+            assert_eq!(inference.fits_only_on_a_later_clock(45_000_000), i >= 7, "note {i}");
+            if let Some(later_ns) = lag.overruled_by_the_window(&inference) {
+                assert_eq!(later_ns, 45_000_000);
+                overruled_at = Some(i);
+                break;
+            }
+        }
+        // Fits from the eighth note; overruled four notes after that.
+        assert_eq!(overruled_at, Some(11));
+        inference.restart_on_a_later_clock(45_000_000);
+        inference.refit();
+        assert_eq!((inference.is_locked(), inference.current_divisor()), (true, 2));
+
+        // Four notes running: a window that stops fitting starts the count
+        // again. Ten notes on the "and", three nowhere near it on either
+        // clock, then the "and" again. The first run of fits is three notes
+        // old when the strays end it; the window fits again once only three
+        // strays in twenty-four are left in it, and it is four notes after
+        // THAT that the cache goes.
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        let mut lag = GridLag::from_cache(Some(69.5));
+        let (mut fits, mut overruled_at) = (Vec::new(), None);
+        for i in 0..60u64 {
+            let astray = if (10..13).contains(&i) { 140 } else { 0 };
+            inference.push_onset(lag.grid_ts_ns(&acoustic(4_000 + i * 500 + 250 + 24 + astray)));
+            inference.refit();
+            fits.push(inference.fits_only_on_a_later_clock(45_000_000));
+            if lag.overruled_by_the_window(&inference).is_some() {
+                overruled_at = Some(i as usize);
+                break;
+            }
+        }
+        let refit_from = fits.iter().rposition(|f| !f).expect("the strays stop the fit") + 1;
+        assert!(fits[7..10].iter().all(|f| *f) && refit_from > 13, "{fits:?}");
+        assert_eq!(overruled_at, Some(refit_from + 4), "{fits:?}");
+
+        // Locked notes are not this rule's business.
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        for i in 0..16u64 {
+            inference.push_onset(4_000_000_000 + i * 250_000_000);
+            inference.refit();
+        }
+        assert!(inference.is_locked());
+        assert!(!inference.fits_only_on_a_later_clock(60_000_000));
+    }
+
+    #[test]
+    fn a_restart_on_a_later_clock_moves_the_window_and_lets_the_lock_go() {
+        // Eighths at 120 BPM read 60 ms early are on no grid; moved 60 ms
+        // later they are eighths.
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        for i in 4..20u64 {
+            inference.push_onset((i * 250 - 60) * 1_000_000);
+            inference.refit();
+        }
+        assert!(!inference.is_locked());
+        inference.restart_on_a_later_clock(60_000_000);
+        inference.refit();
+        assert!(inference.is_locked());
+        assert_eq!(inference.current_divisor(), 2);
+
+        // One note a beat read 83 ms early sits on the last sextuplet, and
+        // locks sextuplets. That lock does not outlive the clock it was made
+        // on: after the restart the same notes are quarters.
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        for i in 0..16u64 {
+            inference.push_onset(4_000_000_000 + (i * 500 + 417) * 1_000_000);
+            inference.refit();
+        }
+        assert_eq!((inference.is_locked(), inference.current_divisor()), (true, 6), "the setup: a wrong lock");
+        inference.restart_on_a_later_clock(83_000_000);
+        assert!(!inference.is_locked());
+        inference.refit();
+        assert_eq!((inference.is_locked(), inference.current_divisor()), (true, 1));
+
+        // Triplets read half a triplet early are every other sextuplet, and
+        // lock sextuplets. Moved back they fit sextuplets as well as they
+        // did, so a lock that was kept would never leave; let go, the first
+        // refit reads triplets.
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 600.0));
+        for i in 0..24u64 {
+            inference.push_onset(6_000_000_000 + (i * 200 + 100) * 1_000_000);
+            inference.refit();
+        }
+        assert_eq!((inference.is_locked(), inference.current_divisor()), (true, 6), "the setup: a wrong lock");
+        inference.restart_on_a_later_clock(100_000_000);
+        inference.refit();
+        assert_eq!((inference.is_locked(), inference.current_divisor()), (true, 3));
+    }
+
+    /// Feed `bars` bars of a figure (note positions in beats, one bar of
+    /// four) at 120 BPM and return what was locked after every note from
+    /// the eighth on.
+    fn locks_of_a_figure(figure: &[f64], bars: u64) -> Vec<Option<u8>> {
+        locks_of_a_loop(figure, 4.0, bars)
+    }
+
+    /// The same for a figure `beats` beats long, played `times` times.
+    fn locks_of_a_loop(figure: &[f64], beats: f64, times: u64) -> Vec<Option<u8>> {
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        let mut locks = Vec::new();
+        let mut notes = 0;
+        for bar in 0..times {
+            for &beat in figure {
+                inference.push_onset(((bar as f64 * beats + beat) * 500_000_000.0).round() as u64 + 1_000_000_000);
+                inference.refit();
+                notes += 1;
+                if notes >= 8 {
+                    locks.push(inference.is_locked().then(|| inference.current_divisor()));
+                }
+            }
+        }
+        locks
+    }
+
+    fn every_beat(figure: &[f64]) -> Vec<f64> {
+        (0..4).flat_map(|b| figure.iter().map(move |p| b as f64 + p)).collect()
+    }
+
+    /// The gallop: an eighth and two sixteenths. Two notes in three sit on
+    /// the eighth grid, over the 0.65 bar, and "smallest that fits" locked
+    /// eighths: the third note of every beat was an extra. The sixteenth
+    /// grid holds all three.
+    #[test]
+    fn a_gallop_locks_sixteenths_not_the_eighths_two_thirds_of_it_sit_on() {
+        for figure in [[0.0, 0.5, 0.75], [0.0, 0.25, 0.5]] {
+            let locks = locks_of_a_figure(&every_beat(&figure), 8);
+            assert!(locks.iter().all(|l| *l == Some(4)), "{figure:?}: {locks:?}");
+        }
+    }
+
+    /// The same one grid up: a quarter and two eighths is eighths, not the
+    /// quarters two notes in three sit on.
+    #[test]
+    fn a_quarter_and_two_eighths_lock_eighths() {
+        let locks = locks_of_a_figure(&[0.0, 1.0, 1.5, 2.0, 3.0, 3.5], 8);
+        assert!(locks.iter().all(|l| *l == Some(2)), "{locks:?}");
+    }
+
+    /// Eighths with a sixteenth pickup into every bar are eighths: the
+    /// coarser grid holds eight notes in nine.
+    #[test]
+    fn eighths_with_one_sixteenth_a_bar_stay_eighths() {
+        let locks = locks_of_a_figure(&[0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 3.75], 8);
+        assert!(locks.iter().all(|l| *l == Some(2)), "{locks:?}");
+    }
+
+    /// One note a beat with every third one a sixteenth late is not a figure
+    /// on the sixteenths: two in three are quarters, and the late-quarter
+    /// rules, not the figure rule, read one note a beat. (On sixteenths its
+    /// player would be marked for three missing notes a beat.)
+    #[test]
+    fn one_note_a_beat_with_every_third_a_sixteenth_late_stays_quarters() {
+        let locks = locks_of_a_loop(&[0.0, 1.0, 2.25], 3.0, 16);
+        assert!(locks.iter().all(|l| *l == Some(1)), "{locks:?}");
+    }
+
+    /// The finer grid need not contain the coarser one. Beats and the last
+    /// triplet of some of them, with an "and" now and then: the eighths hold
+    /// the beats and the "and", 11 notes in 16 and over the bar; the triplets
+    /// hold all but the "and", 14 in 16. And they are not sextuplets, the
+    /// one grid that holds all 16 and three times as fine as the eighths.
+    #[test]
+    fn beats_and_triplet_notes_with_the_odd_and_are_triplets() {
+        let t = 2.0 / 3.0;
+        let figure = [0.0, t, 1.0, 1.5, 2.0, 2.0 + t, 3.0, 4.0, 4.0 + t, 5.0, 5.5, 6.0, 6.0 + t, 7.0, 8.0, 8.0 + t];
+        let locks = locks_of_a_loop(&figure, 9.0, 4);
+        assert!(locks.iter().all(|l| *l == Some(3)), "{locks:?}");
+    }
+
+    /// Where the line is: a sixteenth in every five notes (two beats of
+    /// eighths ending in a pair of sixteenths) is still eighths with an
+    /// ornament. The coarser grid has to leave out a quarter of the notes or
+    /// more.
+    #[test]
+    fn eighths_with_a_sixteenth_every_two_beats_stay_eighths() {
+        let locks = locks_of_a_figure(&[0.0, 0.5, 1.0, 1.5, 1.75, 2.0, 2.5, 3.0, 3.5, 3.75], 8);
+        assert!(locks.iter().all(|l| *l == Some(2)), "{locks:?}");
+    }
+
+    /// At most twice as fine. A quarter, then a quarter and the last
+    /// triplet: quarters hold two notes in three and the triplet grid holds
+    /// all three, on one position in two of its six a bar's half. It stays
+    /// quarters, with an extra, and is not marked for the triplets it never
+    /// set out to play.
+    #[test]
+    fn a_figure_is_not_read_on_a_grid_three_times_as_fine() {
+        let locks = locks_of_a_figure(&[0.0, 1.0, 1.0 + 2.0 / 3.0, 2.0, 3.0, 3.0 + 2.0 / 3.0], 8);
+        assert!(locks.iter().all(|l| *l == Some(1)), "{locks:?}");
+    }
+
+    /// A player moving between two grids is not playing the grid that holds
+    /// both. A bar of eighths and a bar of triplets, over and over: the
+    /// sextuplet grid holds every note and is never what is locked. (The
+    /// eighths hold two thirds of such a window and the triplets, half as
+    /// fine again, never seven in eight of it; sextuplets are three times as
+    /// fine.) A player who moves to a finer grid and stays is followed: a bar
+    /// of quarters, then eighths, is eighths.
+    #[test]
+    fn bars_on_two_grids_do_not_lock_the_grid_that_holds_both() {
+        let mut two_bars: Vec<f64> = (0..8).map(|i| i as f64 * 0.5).collect();
+        two_bars.extend((0..12).map(|i| 4.0 + i as f64 / 3.0));
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        for pair in 0..6u64 {
+            for &beat in &two_bars {
+                inference.push_onset(((pair as f64 * 8.0 + beat) * 500_000_000.0).round() as u64 + 1_000_000_000);
+                inference.refit();
+                assert_ne!(inference.current_divisor(), 6, "pair {pair}, beat {beat}");
+            }
+        }
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        let quarters_then_eighths = (0..8).map(|i| i as f64).chain((0..32).map(|i| 8.0 + i as f64 * 0.5));
+        let mut seen = Vec::new();
+        for beat in quarters_then_eighths {
+            inference.push_onset((beat * 500_000_000.0).round() as u64 + 1_000_000_000);
+            inference.refit();
+            seen.push(inference.current_divisor());
+        }
+        assert_eq!(seen[7], 1);
+        assert_eq!(*seen.last().unwrap(), 2);
+        assert!(seen.iter().all(|d| *d == 1 || *d == 2), "{seen:?}");
+    }
+
+    /// A finer lock is let go when the playing has gone plain: a whole
+    /// window with nothing on a position only the finer grid has.
+    /// Sixteenths, then eighths: no fit can say so (the eighths sit on the
+    /// sixteenth grid too), and the lock used to stand for good, two
+    /// positions a beat scored as missed. Twenty-four eighths and it is
+    /// eighths. Not before: while one sixteenth is in the window, the player
+    /// may be on a figure with eighths in it.
+    #[test]
+    fn a_finer_lock_is_let_go_when_a_whole_window_has_gone_plain() {
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        let mut t = 1_000_000_000u64;
+        for _ in 0..32 {
+            inference.push_onset(t);
+            inference.refit();
+            t += 125_000_000;
+        }
+        assert_eq!(inference.current_divisor(), 4);
+        for note in 1..=24 {
+            inference.push_onset(t);
+            inference.refit();
+            assert_eq!(inference.current_divisor(), if note < 24 { 4 } else { 2 }, "eighth {note}");
+            t += 250_000_000;
+        }
+        assert!(inference.is_locked());
+
+        // A gallop is not plain: its third note is on a position only the
+        // sixteenths have, every beat, and the lock stands.
+        let locks = locks_of_a_figure(&every_beat(&[0.0, 0.5, 0.75]), 16);
+        assert!(locks.iter().all(|l| *l == Some(4)), "{locks:?}");
+
+        // Eighths with two notes astray among the first eight, on sixteenth
+        // positions: sixteenths lock (a gallop heard through a detector
+        // still keyed to the click looks the same), and three bars of plain
+        // eighths later they are eighths.
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        let mut seen = Vec::new();
+        for i in 0..40u64 {
+            let astray = if i == 2 || i == 5 { 125_000_000 } else { 0 };
+            inference.push_onset(1_000_000_000 + i * 250_000_000 + astray);
+            inference.refit();
+            seen.push(inference.current_divisor());
+        }
+        assert_eq!(seen[7], 4, "the setup: {seen:?}");
+        assert_eq!(seen[5 + 23], 4, "the second stray is still in the window: {seen:?}");
+        assert_eq!(seen[5 + 24], 2, "{seen:?}");
+        assert_eq!(*seen.last().unwrap(), 2);
+
+        // Sextuplets, then triplets, the same.
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 600.0));
+        let mut t = 1_200_000_000u64;
+        for _ in 0..32 {
+            inference.push_onset(t);
+            inference.refit();
+            t += 100_000_000;
+        }
+        assert_eq!(inference.current_divisor(), 6);
+        for note in 1..=24 {
+            inference.push_onset(t);
+            inference.refit();
+            assert_eq!(inference.current_divisor(), if note < 24 { 6 } else { 3 }, "triplet {note}");
+            t += 200_000_000;
+        }
+    }
+
+    #[test]
+    fn offbeat_eighths_can_lock_with_an_occasional_late_attack() {
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        for i in 0..32 {
+            let phase_ms = if i % 4 == 3 { 310 } else { 250 };
+            inference.push_onset((i * 500 + phase_ms) * 1_000_000);
+            inference.refit();
+        }
+        assert!(inference.is_locked());
+        assert_eq!(inference.current_divisor(), 2);
+    }
+
+    /// One note a beat a sixth of a beat off the click is its own figure
+    /// wherever a rig's lag cannot explain it: before the click at any tempo
+    /// (a rig never makes a note early), and after it while a sixth of a
+    /// beat is longer than a rig's lag (to about 160 BPM, where the two are
+    /// half a millisecond apart). After the click at 180 BPM and up it is
+    /// read as a late quarter, on purpose (`sparse_quarter_window_ns`),
+    /// unless the click itself sounds sextuplets.
+    #[test]
+    fn a_lone_sextuplet_offbeat_locks_where_a_rig_cannot_explain_it() {
+        for (click, bpm, sixths, expected) in [(1u8, 160u64, -1i64, 6u8), (1, 200, -1, 6), (1, 120, 1, 6), (1, 140, 1, 6), (1, 180, 1, 1), (1, 200, 1, 1), (6, 180, 1, 6)] {
+            let quarter_ns = (60_000_000_000 / bpm) as i64;
+            let mut inference = RhythmInference::new();
+            inference.update_reference(&tick(0, 0, 0, click, quarter_ns as f64 / 1e6));
+            for i in 0..32i64 {
+                let jitter_ns = (i % 3) * 4_000_000 - 4_000_000;
+                inference.push_onset(((i + 1) * quarter_ns + sixths * quarter_ns / 6 + jitter_ns) as u64);
+                inference.refit();
+            }
+            assert!(inference.is_locked(), "click {click}, {bpm} BPM, {sixths}/6");
+            assert_eq!(inference.current_divisor(), expected, "click {click}, {bpm} BPM, {sixths}/6");
+        }
+    }
+
+    #[test]
+    fn returning_to_quarters_releases_a_previously_perfect_dense_lock() {
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        for i in 0..32 {
+            inference.push_onset(i * 125_000_000);
+            inference.refit();
+        }
+        assert_eq!(inference.current_divisor(), 4);
+        for i in 0..32 {
+            inference.push_onset(4_000_000_000 + i * 500_000_000 + 70_000_000);
+            inference.refit();
+        }
+        assert_eq!(inference.current_divisor(), 1);
+    }
+
+    /// Finding 30 inside the lags a rig really has. An attack 53 to 59 ms
+    /// after the click is an on-time note on a loose rig (a stamp about
+    /// 80 ms late: the DGX's). At 180 and 200 BPM it is also the second
+    /// sextuplet, and both the original grid and the first fix locked
+    /// sextuplets there. An eighth click changes none of it.
+    #[test]
+    fn one_note_a_beat_an_ordinary_lag_late_is_a_quarter_at_every_tempo() {
+        // One note a beat over a quarter click and an eighth click, then a
+        // note every two beats.
+        for (click, beats_apart) in [(1u8, 1u64), (2, 1), (1, 2)] {
+            for bpm in [60u64, 80, 100, 120, 140, 160, 180, 200] {
+                let quarter_ns = 60_000_000_000 / bpm;
+                let mut inference = RhythmInference::new();
+                inference.update_reference(&tick(0, 0, 0, click, quarter_ns as f64 / 1e6));
+                for i in 0..32u64 {
+                    inference.push_onset(i * beats_apart * quarter_ns + (53 + (i % 3) * 3) * 1_000_000);
+                    inference.refit();
+                    if i >= 7 {
+                        let case = format!("click {click}, every {beats_apart} beats, {bpm} BPM, note {i}");
+                        assert!(inference.is_locked(), "{case}");
+                        assert_eq!(inference.current_divisor(), 1, "{case}");
+                    }
+                }
+            }
+        }
+    }
+
+    /// A rig never makes a note early, so the widened window has no early
+    /// side: one note a beat 56 to 60 ms ahead of the click is what it was
+    /// before any of this, on no grid, and not a quarter.
+    #[test]
+    fn one_note_a_beat_well_ahead_of_the_click_is_not_widened_into_a_quarter() {
+        let quarter_ns = 500_000_000u64;
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        for i in 1..=32u64 {
+            inference.push_onset(i * quarter_ns - (56 + (i % 3) * 2) * 1_000_000);
+            inference.refit();
+            assert!(!inference.is_locked(), "note {i}");
+        }
+    }
+
+    /// The late side of that window stops short of the sixteenth after the
+    /// click, which at the fastest clicks is closer than a rig's lag: at
+    /// 300 BPM the "e" is 50 ms after the beat. One note a beat there is
+    /// still a sixteenth figure.
+    #[test]
+    fn at_the_fastest_click_a_note_on_the_e_is_not_a_late_quarter() {
+        let quarter_ns = 200_000_000u64;
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 200.0));
+        for i in 0..32u64 {
+            inference.push_onset(i * quarter_ns + (48 + (i % 3) * 2) * 1_000_000);
+            inference.refit();
+        }
+        assert!(inference.is_locked());
+        assert_eq!(inference.current_divisor(), 4);
+    }
+
+    /// Finding 32, the case handled: two bars back on the click release a
+    /// finer lock, and the finer grid comes back when the player does.
+    #[test]
+    fn two_bars_back_on_the_click_release_a_finer_lock_and_it_can_return() {
+        // Over a quarter click and a sixteenth click; four bars of quarters,
+        // and exactly the two that release (the window then holds nothing
+        // but them: with the sixteenths still in it, the quarter grid never
+        // fits again and the lock could not move back).
+        for (click, quarters) in [(1u8, 16u64), (4, 16), (1, 8)] {
+            two_bars_back_on_the_click(click, quarters);
+        }
+    }
+
+    /// The same for half notes: eight of them, on the click, release it too.
+    #[test]
+    fn half_notes_on_the_click_release_a_finer_lock() {
+        let quarter_ns = 500_000_000u64;
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        let mut t = 0u64;
+        for _ in 0..32 {
+            inference.push_onset(t + 20_000_000);
+            inference.refit();
+            t += quarter_ns / 4;
+        }
+        assert_eq!(inference.current_divisor(), 4);
+        for i in 0..12 {
+            inference.push_onset(t + 20_000_000);
+            inference.refit();
+            assert_eq!(inference.current_divisor(), if i < 7 { 4 } else { 1 }, "half note {}", i + 1);
+            t += 2 * quarter_ns;
+        }
+    }
+
+    /// A release only goes to a grid the lock contains. One note a beat on
+    /// the "e", 12 to 16 ms late, sits on the sixteenth grid and inside the
+    /// triplet grid's tolerance as well; it is not triplets.
+    #[test]
+    fn a_note_on_the_e_does_not_release_sixteenths_to_triplets() {
+        let quarter_ns = 500_000_000u64;
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        let mut t = 0u64;
+        for _ in 0..32 {
+            inference.push_onset(t);
+            inference.refit();
+            t += quarter_ns / 4;
+        }
+        assert_eq!(inference.current_divisor(), 4);
+        for i in 0..24 {
+            inference.push_onset(t + quarter_ns / 4 + (12 + (i % 3) * 2) * 1_000_000);
+            inference.refit();
+            assert_eq!(inference.current_divisor(), 4, "note {} on the e", i + 1);
+            t += quarter_ns;
+        }
+    }
+
+    /// A release may go to a grid the lock does not contain when the notes
+    /// are not on the locked grid at all. A triplet lock, then two bars on
+    /// the "and", none of them a triplet: the lock is eighths at once, not
+    /// after the triplets have left the window. (How a rig gets off-beat
+    /// eighths locked as triplets in the first place: each "and" late enough
+    /// to sit inside the third triplet's tolerance.)
+    #[test]
+    fn two_bars_on_the_and_release_a_wrong_triplet_lock_to_eighths() {
+        let quarter_ns = 500_000_000u64;
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        let mut t = 0u64;
+        for _ in 0..24 {
+            inference.push_onset(t);
+            inference.refit();
+            t += quarter_ns / 3;
+        }
+        assert_eq!(inference.current_divisor(), 3);
+        for i in 0..8 {
+            assert_eq!(inference.current_divisor(), 3, "before note {} on the and", i + 1);
+            inference.push_onset(t + quarter_ns / 2 + (i % 3) * 2_000_000);
+            inference.refit();
+            t += quarter_ns;
+        }
+        assert!(inference.is_locked());
+        assert_eq!(inference.current_divisor(), 2);
+    }
+
+    /// "Not on the locked grid" is all eight of them. One note a beat on the
+    /// "e", late by 20 and 30 ms in turn: every one is inside the triplets'
+    /// tolerance and every other one is outside the sixteenths'. Half of them
+    /// still say sixteenths, and a player dragging the "e" is not on triplets.
+    #[test]
+    fn a_dragged_note_on_the_e_half_off_its_grid_does_not_release_to_triplets() {
+        let quarter_ns = 500_000_000u64;
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        let mut t = 0u64;
+        for _ in 0..32 {
+            inference.push_onset(t);
+            inference.refit();
+            t += quarter_ns / 4;
+        }
+        assert_eq!(inference.current_divisor(), 4);
+        // Sixteen of them: two chances for the release. (Past that the
+        // sixteenths have left the window and the ordinary fit, which is not
+        // this rule, reads what is there.)
+        for i in 0..16 {
+            inference.push_onset(t + quarter_ns / 4 + (20 + (i % 2) * 10) * 1_000_000);
+            inference.refit();
+            assert_eq!(inference.current_divisor(), 4, "note {} on the e", i + 1);
+            t += quarter_ns;
+        }
+    }
+
+    fn two_bars_back_on_the_click(click: u8, quarters: u64) {
+        let quarter_ns = 500_000_000u64;
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, click, 500.0));
+        let mut t = 0u64;
+        for _ in 0..32 {
+            inference.push_onset(t + 20_000_000);
+            inference.refit();
+            t += quarter_ns / 4;
+        }
+        assert_eq!(inference.current_divisor(), 4);
+        for i in 0..quarters {
+            inference.push_onset(t + 20_000_000 + (i % 3) * 3_000_000);
+            inference.refit();
+            if i < 7 {
+                assert_eq!(inference.current_divisor(), 4, "released after {} quarter notes", i + 1);
+            } else {
+                assert!(inference.is_locked());
+                assert_eq!(inference.current_divisor(), 1, "quarter note {}", i + 1);
+            }
+            t += quarter_ns;
+        }
+        for _ in 0..48 {
+            inference.push_onset(t + 20_000_000);
+            inference.refit();
+            t += quarter_ns / 4;
+        }
+        assert_eq!(inference.current_divisor(), 4);
+    }
+
+    /// The same release onto a grid that is not the click's: sixteenths,
+    /// then one note a beat on the "and", is eighths within two bars. Before,
+    /// the sixteenth lock held for good and three notes in four were misses.
+    #[test]
+    fn two_bars_on_the_and_release_a_sixteenth_lock_to_eighths() {
+        let quarter_ns = 500_000_000u64;
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        let mut t = 0u64;
+        for _ in 0..32 {
+            inference.push_onset(t);
+            inference.refit();
+            t += quarter_ns / 4;
+        }
+        assert_eq!(inference.current_divisor(), 4);
+        for i in 0..16 {
+            inference.push_onset(t + quarter_ns / 2 + (i % 3) * 3_000_000);
+            inference.refit();
+            assert_eq!(inference.current_divisor(), if i < 7 { 4 } else { 2 }, "off-beat note {}", i + 1);
+            t += quarter_ns;
+        }
+        assert!(inference.is_locked());
+    }
+
+    /// What the release must leave alone: an off-beat figure that never held
+    /// a finer lock stays on its own grid, and one bar of quarters or of
+    /// straight eighths inside finer playing does not release it.
+    #[test]
+    fn an_offbeat_figure_a_bar_of_quarters_and_a_bar_of_eighths_keep_their_lock() {
+        let quarter_ns = 500_000_000u64;
+        let mut offbeat = RhythmInference::new();
+        offbeat.update_reference(&tick(0, 0, 0, 1, 500.0));
+        for i in 0..48u64 {
+            offbeat.push_onset(i * quarter_ns + 250_000_000 + (i % 3) * 3_000_000);
+            offbeat.refit();
+            if i >= 7 {
+                assert_eq!(offbeat.current_divisor(), 2, "off-beat note {i}");
+            }
+        }
+
+        let mut inference = RhythmInference::new();
+        inference.update_reference(&tick(0, 0, 0, 1, 500.0));
+        let mut t = 0u64;
+        for bar in 0..16 {
+            // Three bars of sixteenths, then one of quarters, three more, then
+            // one of straight eighths (eight notes on a coarser grid, but not
+            // one note a beat), round and round.
+            let per_beat = match bar % 8 {
+                3 => 1,
+                7 => 2,
+                _ => 4,
+            };
+            for _ in 0..4 * per_beat {
+                inference.push_onset(t);
+                inference.refit();
+                if bar >= 1 {
+                    assert_eq!(inference.current_divisor(), 4, "bar {bar}");
+                }
+                t += quarter_ns / per_beat;
+            }
+        }
     }
 
     #[test]
@@ -5853,6 +7419,7 @@ mod tests {
         let make_ticks = |count: u32, base_ts_ns: u64, first_beat_index: u32| -> Vec<BeatTick> {
             (0..count)
                 .map(|i| BeatTick {
+                    song_position: None,
                     ts_ns: base_ts_ns + i as u64,
                     beat_index: first_beat_index + i,
                     is_downbeat: i % 4 == 0,
@@ -5956,6 +7523,7 @@ mod tests {
         let make_ticks = |count: u32, base_ts_ns: u64, first_idx: u32| -> Vec<BeatTick> {
             (0..count)
                 .map(|i| BeatTick {
+                    song_position: None,
                     ts_ns: base_ts_ns + i as u64,
                     beat_index: first_idx + i,
                     is_downbeat: i % 4 == 0,
@@ -6143,6 +7711,7 @@ mod tests {
         let base_ns: u64 = 1_000;
         for i in 0..TICKS {
             analyzer.log_onset(Onset {
+                rhythm_ts_ns: None,
                 ts_ns: base_ns + i as u64,
                 amplitude: 0.8,
                 centroid: 900.0,
@@ -6156,6 +7725,7 @@ mod tests {
             let mut log = beat_log.lock().unwrap();
             for i in 0..TICKS {
                 log.push_back(BeatTick {
+                    song_position: None,
                     ts_ns: base_ns + i as u64,
                     beat_index: i,
                     is_downbeat: i % 4 == 0,
@@ -6300,6 +7870,27 @@ mod tests {
         quarters: u32,
         ghost_after_ms: Option<f64>,
     ) -> Vec<LiveNote> {
+        play_live_on_a_rig(profile, bpm, click_subdivision, played_divisor, quarters, ghost_after_ms, None, &[])
+    }
+
+    /// [`play_live`] as a rig delivers it. `rig` is `(raw lag ms, cached lag
+    /// ms)`: every stamp that long after its position, its attack 24.5 ms
+    /// before the stamp, in a session that started with that calibration
+    /// cache entry. `None` is `play_live`: stamps on the click, no attack
+    /// (as MIDI), no cache. `rests` are the `(quarter, slot)` the player
+    /// leaves out.
+    fn play_live_on_a_rig(
+        profile: InstrumentProfile,
+        bpm: f64,
+        click_subdivision: u8,
+        played_divisor: u8,
+        quarters: u32,
+        ghost_after_ms: Option<f64>,
+        rig: Option<(f64, Option<f64>)>,
+        rests: &[(u32, u8)],
+    ) -> Vec<LiveNote> {
+        let raw_lag_ns = rig.map_or(0, |(lag_ms, _)| (lag_ms * 1_000_000.0) as u64);
+        let attack_of = |stamp_ns: u64| rig.map(|_| stamp_ns - 24_500_000);
         let quarter_ms = 60_000.0 / bpm;
         let quarter_ns = (quarter_ms * 1_000_000.0) as u64;
         let divisor = played_divisor.max(1);
@@ -6316,7 +7907,7 @@ mod tests {
             profile,
             "test".to_string(),
             None,
-            None,
+            rig.and_then(|(_, cached_ms)| cached_ms),
             CoachMode::Default,
             move |fb| {
                 let _ = tick_tx.send(fb.beat_index);
@@ -6339,9 +7930,10 @@ mod tests {
             // has taken the onsets (`wait_for_onsets_taken`): that is what
             // puts the notes in `pending_onsets` before the pass that makes
             // the beat matchable. The order alone left a gap.
-            for j in 0..divisor {
-                let ts = anchor + (quarter_ns / divisor as u64) * j as u64;
+            for j in (0..divisor).filter(|&j| !rests.contains(&(q, j))) {
+                let ts = anchor + (quarter_ns / divisor as u64) * j as u64 + raw_lag_ns;
                 analyzer.log_onset(Onset {
+                    rhythm_ts_ns: attack_of(ts),
                     ts_ns: ts,
                     amplitude: 0.6,
                     centroid: 900.0,
@@ -6356,6 +7948,7 @@ mod tests {
                 });
                 if let Some(gap_ms) = ghost_after_ms {
                     analyzer.log_onset(Onset {
+                        rhythm_ts_ns: None,
                         ts_ns: ts + (gap_ms * 1_000_000.0) as u64,
                         amplitude: 0.6,
                         centroid: 900.0,
@@ -6375,6 +7968,7 @@ mod tests {
                 let mut log = beat_log.lock().unwrap();
                 for s in 0..click {
                     log.push_back(BeatTick {
+                        song_position: None,
                         ts_ns: anchor + (quarter_ns / click as u64) * s as u64,
                         beat_index: q,
                         is_downbeat: s == 0 && q % 4 == 0,
@@ -6438,6 +8032,345 @@ mod tests {
         notes
     }
 
+    /// The analyzer hands the grid a guitar note's attack, not its stamp
+    /// (`Onset::rhythm_ts_ns`). One note a beat at 120 BPM, each stamped
+    /// 80 ms after its click: the stamp sits on the second sextuplet (83 ms)
+    /// and the attack, 24.5 ms before it, is a late quarter. On the stamp
+    /// this run locks sextuplets (finding 30) and is scored against five
+    /// times its beats.
+    #[test]
+    fn the_grid_reads_a_guitar_note_at_its_attack_on_the_live_path() {
+        const QUARTERS: u32 = 20;
+        let quarter_ns = 500_000_000u64;
+        let beat_log = create_beat_log();
+        let mut analyzer = TimingAnalyzer::new(beat_log.clone());
+        let (tick_tx, tick_rx) = std::sync::mpsc::channel::<u32>();
+        let grids = Arc::new(Mutex::new(Vec::<InferredGridChanged>::new()));
+        let seen = grids.clone();
+        analyzer.start(
+            crate::instrument::Instrument::ElectricGuitar.profile(),
+            "test".to_string(),
+            None,
+            None,
+            CoachMode::Default,
+            move |fb| {
+                let _ = tick_tx.send(fb.beat_index);
+            },
+            |_seg, _emit_ui| {},
+            |_| {},
+            move |grid| seen.lock().unwrap().push(grid),
+            |_| {},
+        );
+        let span_ns = quarter_ns * (QUARTERS as u64 + 2);
+        let base_ns = crate::clock::now_ns().saturating_sub(span_ns + 1_000_000_000);
+        for q in 0..QUARTERS {
+            let anchor = base_ns + q as u64 * quarter_ns;
+            let stamp = anchor + 80_000_000;
+            analyzer.log_onset(Onset {
+                rhythm_ts_ns: Some(stamp - 24_500_000),
+                ts_ns: stamp,
+                amplitude: 0.6,
+                centroid: 900.0,
+                confidence: 1.0,
+            });
+            wait_for_onsets_taken(&analyzer);
+            beat_log.lock().unwrap().push_back(BeatTick {
+                song_position: None,
+                ts_ns: anchor,
+                beat_index: q,
+                is_downbeat: q % 4 == 0,
+                expected_interval_ms: 500.0,
+                subdivision_index: 0,
+                subdivision_total: 1,
+                beats_per_bar: 4,
+                bar_beat: q % 4,
+            });
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+            loop {
+                match tick_rx.recv_timeout(std::time::Duration::from_millis(200)) {
+                    Ok(index) if index == q => break,
+                    Ok(_) => {}
+                    Err(_) if std::time::Instant::now() >= deadline => {
+                        panic!("the analysis loop never scored quarter {q}")
+                    }
+                    Err(_) => {}
+                }
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        std::thread::sleep(std::time::Duration::from_millis(60));
+        analyzer.stop();
+        let grids = grids.lock().unwrap();
+        assert!(
+            grids.iter().all(|g| g.divisor == 1),
+            "one note a beat was read as a finer grid: {:?}",
+            grids.iter().map(|g| (g.divisor, g.locked)).collect::<Vec<_>>()
+        );
+        assert!(grids.iter().any(|g| g.locked), "the quarter grid never locked");
+    }
+
+    /// `played_divisor` notes a beat over a quarter click through the shipped
+    /// analysis loop, as a rig whose raw lag is `raw_lag_ms` delivers them
+    /// (every stamp that long after its click, its attack 24.5 ms before the
+    /// stamp), in a session that started with `cached_lag_ms` from the
+    /// calibration cache. Returns every grid the analyzer announced.
+    fn play_through_a_rig(
+        bpm: f64,
+        played_divisor: u8,
+        quarters: u32,
+        raw_lag_ms: f64,
+        cached_lag_ms: Option<f64>,
+    ) -> Vec<InferredGridChanged> {
+        let positions: Vec<f64> = (0..played_divisor.max(1)).map(|j| j as f64 / played_divisor.max(1) as f64).collect();
+        play_a_figure_through_a_rig(bpm, &positions, quarters, raw_lag_ms, cached_lag_ms)
+    }
+
+    /// One note a beat on the "and", 120 BPM, a 35 ms rig.
+    fn play_offbeats_through_a_rig(cached_lag_ms: Option<f64>) -> Vec<InferredGridChanged> {
+        play_a_figure_through_a_rig(120.0, &[0.5], 40, 35.0, cached_lag_ms)
+    }
+
+    /// The same for any figure: `positions` are where in every beat a note
+    /// is struck, in beats.
+    fn play_a_figure_through_a_rig(
+        bpm: f64,
+        positions: &[f64],
+        quarters: u32,
+        raw_lag_ms: f64,
+        cached_lag_ms: Option<f64>,
+    ) -> Vec<InferredGridChanged> {
+        play_bars_through_a_rig(bpm, &|_| positions.to_vec(), quarters, raw_lag_ms, cached_lag_ms)
+    }
+
+    /// The same for playing that changes: `positions_in(quarter)` are where
+    /// in that beat a note is struck.
+    fn play_bars_through_a_rig(
+        bpm: f64,
+        positions_in: &dyn Fn(u32) -> Vec<f64>,
+        quarters: u32,
+        raw_lag_ms: f64,
+        cached_lag_ms: Option<f64>,
+    ) -> Vec<InferredGridChanged> {
+        let quarter_ms = 60_000.0 / bpm;
+        let quarter_ns = (quarter_ms * 1_000_000.0) as u64;
+        let beat_log = create_beat_log();
+        let mut analyzer = TimingAnalyzer::new(beat_log.clone());
+        let (tick_tx, tick_rx) = std::sync::mpsc::channel::<u32>();
+        let grids = Arc::new(Mutex::new(Vec::<InferredGridChanged>::new()));
+        let seen = grids.clone();
+        analyzer.start(
+            crate::instrument::Instrument::ElectricGuitar.profile(),
+            "test".to_string(),
+            None,
+            cached_lag_ms,
+            CoachMode::Default,
+            move |fb| {
+                let _ = tick_tx.send(fb.beat_index);
+            },
+            |_seg, _emit_ui| {},
+            |_| {},
+            move |grid| seen.lock().unwrap().push(grid),
+            |_| {},
+        );
+        let span_ns = quarter_ns * (quarters as u64 + 2);
+        let base_ns = crate::clock::now_ns().saturating_sub(span_ns + 1_000_000_000);
+        for q in 0..quarters {
+            let anchor = base_ns + q as u64 * quarter_ns;
+            for position in positions_in(q) {
+                let stamp = anchor + (position * quarter_ns as f64) as u64 + (raw_lag_ms * 1_000_000.0) as u64;
+                analyzer.log_onset(Onset {
+                    rhythm_ts_ns: Some(stamp - 24_500_000),
+                    ts_ns: stamp,
+                    amplitude: 0.6,
+                    centroid: 900.0,
+                    confidence: 1.0,
+                });
+            }
+            wait_for_onsets_taken(&analyzer);
+            beat_log.lock().unwrap().push_back(BeatTick {
+                song_position: None,
+                ts_ns: anchor,
+                beat_index: q,
+                is_downbeat: q % 4 == 0,
+                expected_interval_ms: quarter_ms,
+                subdivision_index: 0,
+                subdivision_total: 1,
+                beats_per_bar: 4,
+                bar_beat: q % 4,
+            });
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+            loop {
+                match tick_rx.recv_timeout(std::time::Duration::from_millis(200)) {
+                    Ok(index) if index == q => break,
+                    Ok(_) => {}
+                    Err(_) if std::time::Instant::now() >= deadline => {
+                        panic!("the analysis loop never scored quarter {q}")
+                    }
+                    Err(_) => {}
+                }
+            }
+            std::thread::sleep(std::time::Duration::from_millis(20));
+        }
+        std::thread::sleep(std::time::Duration::from_millis(60));
+        analyzer.stop();
+        let grids = grids.lock().unwrap().clone();
+        grids
+    }
+
+    fn last_lock(grids: &[InferredGridChanged]) -> Option<u8> {
+        grids.last().filter(|g| g.locked).map(|g| g.divisor)
+    }
+
+    /// The loose rig: sixteenths at 100 BPM stamped 70 ms after the click.
+    /// With the detector's delay alone taken off they sit 45 ms after every
+    /// sixteenth, on no grid at all (the 0% of every version before this).
+    /// The calibration cache knows this rig is 70 ms behind; with that taken
+    /// off in its place they are sixteenths.
+    #[test]
+    fn a_cached_lag_puts_sixteenths_on_a_loose_rig_on_their_grid() {
+        let without = play_through_a_rig(100.0, 4, 20, 70.0, None);
+        assert_ne!(last_lock(&without), Some(4), "the fallback alone was enough: this test proves nothing");
+        let with = play_through_a_rig(100.0, 4, 20, 70.0, Some(70.0));
+        assert_eq!(
+            last_lock(&with),
+            Some(4),
+            "sixteenths on a 70 ms rig with its lag cached: {:?}",
+            with.iter().map(|g| (g.divisor, g.locked)).collect::<Vec<_>>()
+        );
+        assert!(with.iter().all(|g| g.divisor == 4 || !g.locked), "a wrong grid on the way: {with:?}");
+    }
+
+    /// A cache that is wrong for the rig in use (another interface behind
+    /// the same device name): it says 100 ms, the rig is 35. Taking 100 off
+    /// puts every eighth 65 ms ahead of the click, on no grid, where without
+    /// the cache they are plainly eighths. Twelve notes of that and the cache is
+    /// given up (`overruled_by_the_window`; the matcher's calibration would
+    /// take a bar or two longer), and the session reads as it would have
+    /// with no cache.
+    #[test]
+    fn a_cache_too_high_under_eighths_is_given_up_for_the_fallback() {
+        let no_cache = play_through_a_rig(120.0, 2, 28, 35.0, None);
+        assert_eq!(last_lock(&no_cache), Some(2), "{no_cache:?}");
+        let wrong = play_through_a_rig(120.0, 2, 28, 35.0, Some(100.0));
+        assert_eq!(
+            last_lock(&wrong),
+            Some(2),
+            "a wrong cache cost the lock the fallback has: {:?}",
+            wrong.iter().map(|g| (g.divisor, g.locked)).collect::<Vec<_>>()
+        );
+        assert!(wrong.iter().all(|g| g.divisor == 2 || !g.locked), "a wrong grid on the way: {wrong:?}");
+    }
+
+    /// Off-beat eighths at 120 BPM on a 35 ms rig with 95 ms cached sit 60 ms
+    /// ahead of the "and", inside the second triplet's tolerance: triplets
+    /// lock. The matcher, scoring that triplet, finds each note 118 ms after
+    /// it, over the cache, which says nothing against it. The window does:
+    /// without the cache the same notes are off-beat eighths, the plain
+    /// reading. The cache is given up, and the triplet lock with it, which
+    /// the eighths that follow could never have displaced (they fit no
+    /// better than it once did).
+    #[test]
+    fn a_cache_that_makes_triplets_of_offbeat_eighths_is_overruled() {
+        let wrong = play_offbeats_through_a_rig(Some(95.0));
+        assert_eq!(
+            last_lock(&wrong),
+            Some(2),
+            "off-beat eighths with a cache 60 ms too high: {:?}",
+            wrong.iter().map(|g| (g.divisor, g.locked)).collect::<Vec<_>>()
+        );
+    }
+
+    /// The matcher's own notes give a cache up. Eighths at 120 BPM on a
+    /// 35 ms rig with 70 ms cached are 35 ms ahead of the click on the
+    /// grid's clock: still eighths, and locked, so nothing in the window
+    /// says the cache is wrong. The matcher pairs every one of them with its
+    /// tick 35 ms after it, twenty-four notes running: 35 under the cache and
+    /// nearer the detector's delay. From there the grid is on the fallback,
+    /// and the sixteenths the player moves to, which the cache would have
+    /// put 35 ms ahead of their grid and on none, lock.
+    #[test]
+    fn the_matcher_gives_up_a_cache_the_sessions_notes_sit_well_under() {
+        let eighths_then_sixteenths = |quarter: u32| -> Vec<f64> {
+            let n = if quarter < 20 { 2 } else { 4 };
+            (0..n).map(|j| j as f64 / n as f64).collect()
+        };
+        let no_cache = play_bars_through_a_rig(120.0, &eighths_then_sixteenths, 36, 35.0, None);
+        assert_eq!(last_lock(&no_cache), Some(4), "{no_cache:?}");
+        let wrong = play_bars_through_a_rig(120.0, &eighths_then_sixteenths, 36, 35.0, Some(70.0));
+        assert_eq!(
+            last_lock(&wrong),
+            Some(4),
+            "sixteenths after eighths with a cache 35 ms too high: {:?}",
+            wrong.iter().map(|g| (g.divisor, g.locked)).collect::<Vec<_>>()
+        );
+    }
+
+    /// A cache too high by a sixth of a beat, where the session's calibration
+    /// cannot see it: quarters at 200 BPM on a 35 ms rig with 90 ms cached
+    /// sit 55 ms ahead of the click, on the last sextuplet. Sextuplets lock,
+    /// and the matcher, scoring sextuplets, finds each note on the sextuplet
+    /// before its own and measures 85 ms: the cache, confirmed. The window
+    /// read without the cache is plain quarters, and that overrules it.
+    #[test]
+    fn a_cache_that_turns_quarters_into_sextuplets_is_overruled() {
+        let grids = play_through_a_rig(200.0, 1, 40, 35.0, Some(90.0));
+        assert_eq!(
+            last_lock(&grids),
+            Some(1),
+            "quarters with a cache 55 ms too high: {:?}",
+            grids.iter().map(|g| (g.divisor, g.locked)).collect::<Vec<_>>()
+        );
+    }
+
+    /// A cache too high under a figure that is never on the click, where
+    /// neither the calibration nor a wrong lock can show it: off-beat eighths
+    /// at 120 BPM on a 35 ms rig with 80 ms cached sit 45 ms ahead of the
+    /// "and", on no grid. Nothing locks, and the matcher, scoring the click,
+    /// meets none of them. Without the cache they are plainly eighths; after
+    /// a bar of that (on the two bars any fit needs) the cache is given up.
+    #[test]
+    fn a_cache_that_keeps_offbeat_eighths_off_every_grid_is_overruled() {
+        let no_cache = play_offbeats_through_a_rig(None);
+        assert_eq!(last_lock(&no_cache), Some(2), "{no_cache:?}");
+        let wrong = play_offbeats_through_a_rig(Some(80.0));
+        assert_eq!(
+            last_lock(&wrong),
+            Some(2),
+            "off-beat eighths with a cache 45 ms too high: {:?}",
+            wrong.iter().map(|g| (g.divisor, g.locked)).collect::<Vec<_>>()
+        );
+    }
+
+    /// The lock a wrong cache made goes with the cache. Eighths at 200 BPM
+    /// on a 35 ms rig with 100 ms cached sit 65 ms ahead of the click, 10 ms
+    /// off the sixteenth before: sixteenths lock. Without the cache they are
+    /// plainly eighths, and that overrules it. Were the cache dropped and the
+    /// lock kept, it would stand for three more bars: the eighths that follow
+    /// sit on the sixteenth grid as well, and never fit their own grid better
+    /// than the lock once fitted.
+    #[test]
+    fn a_cache_that_makes_sixteenths_of_eighths_is_overruled_and_its_lock_with_it() {
+        // Fourteen beats: the cache goes in the sixth or seventh. (A lock
+        // that was kept would be let go in the end, when 24 notes in a row
+        // had been plain eighths; that is twelve beats later, past the end
+        // of this run, and twelve beats scored on the wrong grid.)
+        let wrong = play_through_a_rig(200.0, 2, 14, 35.0, Some(100.0));
+        assert!(wrong.iter().any(|g| g.locked && g.divisor == 4), "the setup: sixteenths were to lock first: {wrong:?}");
+        assert_eq!(
+            last_lock(&wrong),
+            Some(2),
+            "eighths with a cache 65 ms too high: {:?}",
+            wrong.iter().map(|g| (g.divisor, g.locked)).collect::<Vec<_>>()
+        );
+    }
+
+    /// A cached lag the grid will not take at all reads exactly as none.
+    #[test]
+    fn an_implausible_cached_lag_is_the_fallback_on_the_live_path() {
+        let grids = play_through_a_rig(120.0, 2, 20, 35.0, Some(400.0));
+        assert_eq!(last_lock(&grids), Some(2), "{grids:?}");
+    }
+
     /// The quarter from which the run is judged. Four quarters are
     /// burned by the analyzer's warmup grace and the inference needs
     /// eight onsets before it can lock; until it does, the click's own
@@ -6485,6 +8418,50 @@ mod tests {
         );
     }
 
+    /// A cache given up in the middle of a pass does not take that pass's
+    /// lock with it. Sixteenths at 90 BPM on a 40 ms rig with 70 ms cached:
+    /// 30 ms early on the grid's clock, still sixteenths, and locked. The
+    /// matcher measures 40, and at its twenty-fourth note the cache is given
+    /// up. A beat is scored position by position, the positions between
+    /// clicks invented for the grid in force; the grid's restart waits for
+    /// the pass to end. Done there and then, the lock would go, the beat's
+    /// remaining positions with it (they were invented for a grid no longer
+    /// in force), and the sixteenths played on them would come back
+    /// unmatched. Which position the twenty-fourth note falls on depends on
+    /// how the loop's passes fall, so the run is made four times, with none
+    /// to three notes rested beforehand: the give-up lands on each of a
+    /// beat's four positions in turn.
+    #[test]
+    fn a_cache_given_up_in_the_middle_of_a_beat_costs_that_beat_nothing() {
+        // The rule this test leans on: notes 40 ms after their ticks give a
+        // 70 ms cache up at the twenty-fourth.
+        assert_eq!(given_up_at(70.0, &[40.0], 60), Some(24));
+        let rests = [(5, 2), (6, 2), (7, 2)];
+        for rested in 0..=rests.len() {
+            let notes = play_live_on_a_rig(
+                Instrument::ElectricGuitar.profile(),
+                90.0,
+                1,
+                4,
+                20,
+                None,
+                Some((40.0, Some(70.0))),
+                &rests[..rested],
+            );
+            // From quarter 4 (of 0..20): the warmup grace is over and the
+            // lock is two beats old. The cache goes in quarter 9 or 10.
+            let lost: Vec<(u32, u8)> = notes
+                .iter()
+                .filter(|n| n.quarter >= 4 && (!n.matched || n.spurious))
+                .map(|n| (n.quarter, n.slot))
+                .collect();
+            assert!(
+                lost.is_empty(),
+                "with {rested} notes rested, sixteenths lost when the cache was given up, at (quarter, slot) {lost:?}"
+            );
+        }
+    }
+
     /// The interleaving `wait_for_onsets_taken` closes, forced: a tick
     /// whose deadline is past is scored the pass it is drained, and a
     /// note on it that reaches the loop a pass later is lost. This is
@@ -6514,6 +8491,7 @@ mod tests {
         for q in 0..12u32 {
             let anchor = base_ns + u64::from(q) * quarter_ns;
             beat_log.lock().unwrap().push_back(BeatTick {
+                song_position: None,
                 ts_ns: anchor,
                 beat_index: q,
                 is_downbeat: q % 4 == 0,
@@ -6527,7 +8505,7 @@ mod tests {
                 .recv_timeout(std::time::Duration::from_secs(10))
                 .expect("the analysis loop never scored the tick");
             assert_eq!(index, q);
-            analyzer.log_onset(Onset { ts_ns: anchor, amplitude: 0.6, centroid: 900.0, confidence: 1.0 });
+            analyzer.log_onset(Onset { rhythm_ts_ns: None, ts_ns: anchor, amplitude: 0.6, centroid: 900.0, confidence: 1.0 });
             wait_for_onsets_taken(&analyzer);
         }
         analyzer.stop();
@@ -6815,6 +8793,7 @@ mod tests {
             if q < PLAYED_QUARTERS {
                 for slot in 0..4u64 {
                     analyzer.log_onset(Onset {
+                        rhythm_ts_ns: None,
                         ts_ns: anchor + (quarter_ns / 4) * slot,
                         amplitude: 0.6,
                         centroid: 900.0,
@@ -6824,6 +8803,7 @@ mod tests {
             }
             let mut log = beat_log.lock().unwrap();
             log.push_back(BeatTick {
+                song_position: None,
                 ts_ns: anchor,
                 beat_index: q as u32,
                 is_downbeat: q == 0,
@@ -7112,7 +9092,7 @@ mod notes_pass_tests {
         let analyzer = TimingAnalyzer::new(Arc::new(Mutex::new(VecDeque::new())));
         let notes = analyzer.notes.clone();
         assert!(!notes.midi_seen.load(Ordering::Acquire));
-        analyzer.log_midi_onset(Onset { ts_ns: 1, amplitude: 0.5, centroid: 0.0, confidence: 1.0 });
+        analyzer.log_midi_onset(Onset { rhythm_ts_ns: None, ts_ns: 1, amplitude: 0.5, centroid: 0.0, confidence: 1.0 });
         assert!(notes.midi_seen.load(Ordering::Acquire));
         let schedule = ScoreSchedule {
             onsets: vec![crate::score::ExpectedOnset { id: 0, beat: 0.0, note_ids: vec![0], soft: false, accent: false }],
@@ -7215,7 +9195,7 @@ mod listen_demo_tests {
     use super::*;
 
     fn onset(ts_ns: u64) -> Onset {
-        Onset { ts_ns, amplitude: 0.5, centroid: 0.0, confidence: 1.0 }
+        Onset { rhythm_ts_ns: None, ts_ns, amplitude: 0.5, centroid: 0.0, confidence: 1.0 }
     }
 
     fn queued(ta: &TimingAnalyzer) -> Vec<u64> {

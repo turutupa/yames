@@ -688,6 +688,7 @@
       "keyHint": "Cambia vista: {{key}}"
     },
     "practice": {
+      "warmupOpeningNotes": "Prime note · {{notes}}",
       "next": "dopo",
       "finger": "dito {{n}}",
       "start": "inizia qui",
@@ -697,6 +698,9 @@
       "legendShift": "= la mano si sposta",
       "watch": "Guarda",
       "watchStop": "Ferma",
+      "playAlong": "Suona con la guida (senza voto)",
+      "playAlongPlain": "Suona con la guida",
+      "stopPlayAlong": "Ferma la guida",
       "watchTitle": "Accende le note in ordine a questo tempo. Senza suono, senza voto.",
       "watchAgain": "Guarda di nuovo",
       "watchSoundTitle": "Ascolta un passaggio a questo tempo dopo una battuta di conteggio, con le note illuminate mentre suonano. Nessun voto.",

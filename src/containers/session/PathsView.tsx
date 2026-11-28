@@ -51,6 +51,8 @@ import { buildsOnPaths, prerequisitesToOffer } from "../../session/prerequisites
 import { START_HERE_PATH_ID, pathTracks, trackOf } from "../../session/tracks";
 import type { TrackId } from "../../session/tracks";
 import { PathSuggestion } from "../coach/PathSuggestion";
+import { HearItChip } from "../coach/HearItChip";
+import { withVariant } from "../../session/take";
 import { useIsProposalTarget } from "../coach/proposalTarget";
 import "../../styles/session.css";
 
@@ -826,6 +828,7 @@ function ExerciseRow({
   const played = playedTakes.length;
   const bar = barLine(exercise, exercise.tempo.passAtBpm);
   const gradable = isGradable(exercise);
+  const canTake = gradable && isRunnable(path.id);
   const gradingKey = exerciseGradingKey(exercise, isRunnable(path.id));
   const range = tempoRange(exercise);
   // pol4 (brief 12): an open proposal in Ask about this Exercise marks its row.
@@ -884,17 +887,30 @@ function ExerciseRow({
         )}
       </div>
       <TabPreview exercise={exercise} />
-      {gradable && isRunnable(path.id) && (
+      {(exercise.notes.length > 0 || canTake) && (
         <div className="session-exercise-actions">
-          <button
-            className={current ? "session-big" : "session-secondary"}
-            data-size={current ? "small" : undefined}
-            onClick={() => actions.playExercise(path, step, exercise)}
-            data-testid={`play-${exercise.id}`}
-          >
-            {t("session.paths.playThis")}
-          </button>
-          {played > 0 && (
+          {exercise.notes.length > 0 && (
+            <HearItChip
+              hearKey={`path/${path.id}/${exercise.id}`}
+              source={() => {
+                const { bpm, variantSeed } = session.stepPlayback(path, exercise);
+                return { exercise: withVariant(exercise, variantSeed), bpm };
+              }}
+              className="session-secondary"
+              testId={`hear-${exercise.id}`}
+            />
+          )}
+          {canTake && (
+            <button
+              className={current ? "session-big" : "session-secondary"}
+              data-size={current ? "small" : undefined}
+              onClick={() => actions.playExercise(path, step, exercise)}
+              data-testid={`play-${exercise.id}`}
+            >
+              {t("session.paths.playThis")}
+            </button>
+          )}
+          {canTake && played > 0 && (
             <button
               className="session-secondary"
               onClick={() => actions.findEdge(path, step, exercise)}

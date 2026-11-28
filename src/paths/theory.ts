@@ -16,6 +16,14 @@ import type { ScaleId } from "../jam/scales";
 
 const LETTERS = ["C", "D", "E", "F", "G", "A", "B"] as const;
 const LETTER_PC = [0, 2, 4, 5, 7, 9, 11] as const;
+const FIXED_DO: Record<string, string> = { C: "Do", D: "Re", E: "Mi", F: "Fa", G: "Sol", A: "La", B: "Si" };
+
+/** Keep a written pitch's letter and accidentals, including the distinction between C# and Db. */
+export function fixedDoNoteName(name: string): string {
+  const match = /^([A-Ga-g])([#b♯♭]*)$/.exec(name);
+  if (!match) return name;
+  return FIXED_DO[match[1].toUpperCase()] + match[2].replace(/#/g, "♯").replace(/b/g, "♭");
+}
 
 /** Letters above the root, per interval of the scale in `SCALES`. */
 const SCALE_LETTER_OFFSETS: Partial<Record<ScaleId, readonly number[]>> = {

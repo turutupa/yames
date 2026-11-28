@@ -198,6 +198,8 @@ type Compiled = {
   /** `neverNot`: phrases holding a never word that mean something else ("bỏ qua", skip). */
   neverNot: Phrases;
   units: Record<UnitId, Phrases>;
+  clickRates: readonly Place[];
+  clickCounts: Readonly<Record<string, number>>;
   nouns: Record<NounId, Phrases>;
   connectors: Record<ConnectorId, Phrases>;
   sharp: Phrases;
@@ -346,6 +348,8 @@ function compile(table: CommandTable): Compiled {
     grades: compileGrades(table, ns),
     neverNot: phrases(table.neverNot),
     units,
+    clickRates: places(table.clickRate?.phrases),
+    clickCounts: table.clickRate?.counts ?? {},
     nouns: record(NOUN_IDS, table.nouns),
     connectors: record(CONNECTOR_IDS, table.connectors),
     sharp: phrases(table.roots.sharp),
@@ -1506,6 +1510,14 @@ export function routeCommand(text: string, table: CommandTable, facts: CommandFa
   const never = neverItem(t, c);
   if (never === "about") return NONE;
   if (never) return { kind: "yours", item: never };
+  for (const { pre, post } of c.clickRates) {
+    if (t.length !== pre.length + post.length + 1) continue;
+    if ((pre.length && !startsWith(t, pre)) || (post.length && !endsWith(t, post))) continue;
+    const token = t[pre.length];
+    const n = num(token) ?? c.clickCounts[token];
+    const click = typeof n === "number" ? unitCall(n, "clicks") : null;
+    if (click) return settle([click], facts);
+  }
   // "make this my finisher" (leg c5a1b): a whole line of its own, before the verbs ("make" leads a recipe).
   const finisher = finisherCall(t, c);
   if (finisher) return settle([finisher], facts);

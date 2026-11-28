@@ -155,6 +155,65 @@ describe("FrameScheduler: render on demand", () => {
     s.dispose();
   });
 
+  it("keeps the low Take ceiling when a busy display speeds up after the calm stage settles", () => {
+    const slow = fakeDeps(30);
+    const fast = fakeDeps(60);
+    let display = slow;
+    const draws: number[] = [];
+    const s = new FrameScheduler(() => {
+      draws.push(Date.now());
+      return draws.length !== 7;
+    }, { ...slow, raf: (cb) => display.raf(cb) });
+    s.invalidate();
+    vi.advanceTimersByTime(500);
+    expect(s.active).toBe(false);
+    expect(s.displayMs).toBeCloseTo(1000 / 30, 0);
+    display = fast;
+    s.setMaxFps(30);
+    s.invalidate();
+    vi.advanceTimersByTime(200);
+    s.dispose();
+    const take = draws.slice(7);
+    expect(take.length).toBeGreaterThanOrEqual(5);
+    for (let i = 1; i < take.length; i++) expect(take[i] - take[i - 1]).toBeGreaterThanOrEqual(1000 / 30 - 2);
+  });
+
+  it("enforces the new Take deadline on a frame already requested at the display rate", () => {
+    const draws: number[] = [];
+    const s = new FrameScheduler(() => {
+      draws.push(Date.now());
+      return true;
+    }, chromiumDeps());
+    s.invalidate();
+    vi.advanceTimersByTime(19);
+    const before = draws[draws.length - 1];
+    const count = draws.length;
+    s.setMaxFps(30);
+    vi.advanceTimersByTime(40);
+    s.dispose();
+    expect(draws.length).toBeGreaterThan(count);
+    expect(draws[count] - before).toBeGreaterThanOrEqual(1000 / 30 - 2);
+  });
+
+  it("checks the draw deadline after an early timer delivers an animation frame", () => {
+    const deps = chromiumDeps();
+    const draws: number[] = [];
+    let early = true;
+    const s = new FrameScheduler(() => {
+      draws.push(Date.now());
+      return draws.length < 2;
+    }, { ...deps, setTimeout: (cb, ms) => {
+      const wait = early ? ms - 8 : ms;
+      early = false;
+      return deps.setTimeout(cb, wait);
+    } });
+    s.setMaxFps(30);
+    s.invalidate();
+    vi.advanceTimersByTime(100);
+    expect(draws).toHaveLength(2);
+    expect(draws[1] - draws[0]).toBeGreaterThanOrEqual(1000 / 30 - 2);
+  });
+
   for (const [hz, cap, low, high] of [
     [60, 120, 55, 61], // a cap over the display's rate is the display's rate
     [120, 120, 112, 121],
@@ -217,6 +276,24 @@ describe("FrameScheduler: render on demand", () => {
     s.setPaused(false);
     vi.advanceTimersByTime(100);
     expect(frame).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the low Take deadline when a briefly hidden stage resumes", () => {
+    const draws: number[] = [];
+    const s = new FrameScheduler(() => {
+      draws.push(Date.now());
+      return true;
+    }, chromiumDeps());
+    s.setMaxFps(30);
+    s.invalidate();
+    vi.advanceTimersByTime(2);
+    s.setPaused(true);
+    vi.advanceTimersByTime(5);
+    s.setPaused(false);
+    vi.advanceTimersByTime(60);
+    s.dispose();
+    expect(draws.length).toBeGreaterThanOrEqual(2);
+    expect(draws[1] - draws[0]).toBeGreaterThanOrEqual(1000 / 30 - 2);
   });
 
   it("stops an animation when paused and picks it up on resume", () => {

@@ -627,8 +627,11 @@ export function useJamSession({
    * and until then nothing of the band is in memory at all.
    */
   const warmedLibraryRef = useRef(false);
+  // Building every saved jam's config uses the UI thread. Keep that work out
+  // of a Session (including its count-in) and away from any running transport.
+  const deferLibraryWarm = view === "session" || isPlaying;
   useEffect(() => {
-    if (IS_MOBILE) return;
+    if (IS_MOBILE || deferLibraryWarm) return;
     if (warmedLibraryRef.current || jams.length === 0) return;
     const timer = setTimeout(() => {
       if (warmedLibraryRef.current) return;
@@ -655,7 +658,7 @@ export function useJamSession({
       if (configs.length > 0) warmJam({ configs });
     }, 2500);
     return () => clearTimeout(timer);
-  }, [jams, lineup]);
+  }, [jams, lineup, deferLibraryWarm]);
 
   /** The whole list, to the store and to the UI, in one place. */
   const commit = useCallback((next: Jam[]) => {

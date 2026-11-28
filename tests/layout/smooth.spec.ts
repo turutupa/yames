@@ -18,12 +18,36 @@ import { installPerf, samplePerf, type PerfSample } from "./perf";
  *   per commit, the lane's frames per frame the page got, and a long task is
  *   looked for in the best of three windows: load can add a long task to a
  *   window, it cannot take one out.
- * - The neck draws on SwiftShader here, which is slow on purpose-built
- *   grounds (`stage.spec.ts`); nothing below reads how fast it drew.
+ * - The running neck is measured twice here. In 3D, as every machine with a
+ *   GPU draws it: SwiftShader draws it on the CPU, which makes any wait the
+ *   page does on the GPU (a shader's first use, a read-back) a long task
+ *   that is easy to see. A GPU pays the same waits, smaller, and ANGLE on
+ *   D3D11 pays a shader compile at first draw. And flat, which is what the
+ *   app itself picks on SwiftShader. `YAMES_TAKE_NECK_CHECK=hardware-3d`
+ *   measures the 3D neck on the machine's GPU instead (D3D11 on Windows,
+ *   Vulkan elsewhere); `forced-software-3d` or `player-software` runs one.
+ *   (fw-neckperf, 2026-11-27: a4f76752 had replaced the 3D run with the flat
+ *   one, which is how a 52 ms long task in it went away. That task was the
+ *   strings' vibration shader linked in the first Take frame that showed it.)
  */
+type NeckRun = "forced-software-3d" | "player-software" | "hardware-3d";
+const NECK_RUNS: Record<string, NeckRun[]> = {
+  software: ["forced-software-3d", "player-software"],
+  "forced-software-3d": ["forced-software-3d"],
+  "player-software": ["player-software"],
+  "hardware-3d": ["hardware-3d"],
+};
+const neckEnv = process.env.YAMES_TAKE_NECK_CHECK ?? "software";
+if (!NECK_RUNS[neckEnv]) throw new Error(`Unknown YAMES_TAKE_NECK_CHECK: ${neckEnv}`);
+const neckRuns = NECK_RUNS[neckEnv];
+const onGpu = neckEnv === "hardware-3d";
 test.use({
   launchOptions: {
-    args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+    args: onGpu
+      ? process.platform === "win32"
+        ? ["--use-gl=angle", "--use-angle=d3d11"]
+        : ["--use-angle=vulkan", "--enable-features=Vulkan", "--ignore-gpu-blocklist"]
+      : ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
   },
 });
 
@@ -44,23 +68,122 @@ function rendersOf(s: PerfSample, name: string): number {
 }
 
 /** Up to three windows of a running scene; the one with the fewest long tasks. */
-async function bestWindow(page: Page): Promise<PerfSample> {
+async function bestWindow(page: Page, during?: () => Promise<void>): Promise<PerfSample> {
   let best: PerfSample | null = null;
   for (let i = 0; i < 3; i++) {
-    const s = await samplePerf(page, WINDOW_MS);
+    const s = await samplePerf(page, WINDOW_MS, during);
     if (!best || s.longTasks < best.longTasks) best = s;
     if (s.longTasks === 0) break;
   }
   return best!;
 }
 
-/** The Take in the scene is running: the big button says so and the engine has reported. */
+/** The Take's big button has switched to End take. */
 async function takeRunning(page: Page) {
   await expect(page.locator('[data-testid="session-take"]')).toHaveAttribute("data-phase", "playing", { timeout: 30_000 });
 }
 
-const TAKES: Array<{ scene: string; phone?: boolean; what: string }> = [
-  { scene: "session-playing", what: "the neck" },
+/** Only song-bar reports advance this count. The tab cursor also moves between reports. */
+async function nextTakeBar(page: Page) {
+  const completed = () => page.evaluate(() => {
+    const bars = document.querySelector('[data-testid="session-take"][data-phase="playing"] [data-testid="session-live-bars"]');
+    return Number.parseInt(bars?.textContent ?? "", 10);
+  });
+  const bar = await completed();
+  expect(bar, "the playing Tab Take shows its completed bar count").toBeGreaterThanOrEqual(0);
+  await expect.poll(completed, {
+    timeout: 12_000, message: "the playing Tab Take receives a later song bar from the engine",
+  }).toBeGreaterThan(bar);
+}
+
+async function expectTakeNeck(page: Page, run: NeckRun) {
+  const stage = page.getByTestId("neck-stage");
+  const canvas = page.locator("canvas.neck-stage-canvas");
+  if (run === "player-software") {
+    await expect(stage).toHaveAttribute("data-mode", "fallback");
+    const board = page.getByTestId("session-take").getByTestId("neck-fallback").locator('svg[role="img"]');
+    await expect(board).toBeVisible();
+    await expect(board.locator('[data-testid="fret-dot"]:visible').first()).toBeVisible();
+    await expect(canvas).toBeHidden();
+    return;
+  }
+  try {
+    await expect(stage).toHaveAttribute("data-mode", "3d");
+  } catch (e) {
+    // Say why: the frame-time guard's verdict, or the engine's error.
+    const why = await page.evaluate(() => {
+      const c = window.__NECK__?.current;
+      return JSON.stringify({ mode: c?.mode, probe: c?.lastProbe ?? null, errors: c?.errors ?? [] });
+    });
+    throw new Error(`the 3D neck is not up during the Take: ${why}\n${String(e)}`);
+  }
+  await expect(canvas).toBeVisible();
+  await expect.poll(() => page.evaluate(() => {
+    const c = window.__NECK__?.current;
+    const slot = c?.getSnapshot().slot?.getBoundingClientRect();
+    if (!c || !slot || c.frames === 0) return false;
+    return c.getSnapshot().notes.some(note => {
+      const dot = c.project(note.string, note.fret);
+      return dot && dot.r > 0 && dot.x >= slot.left && dot.x <= slot.right && dot.y >= slot.top && dot.y <= slot.bottom;
+    });
+  }), "a 3D note projects inside the playing fretboard").toBe(true);
+}
+
+async function neckAdapter(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const board = document.querySelector<HTMLCanvasElement>("canvas.neck-stage-canvas");
+    const gl = (board ?? document.createElement("canvas")).getContext("webgl2");
+    if (!gl) return "unavailable";
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const name = String(gl.getParameter(info?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER));
+    if (!board) gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return name;
+  });
+}
+
+/**
+ * The WebGL calls that wait for a shader program to finish linking: three
+ * makes them the first time a program draws (`onFirstUse`: its logs, its
+ * uniforms). None may come once the stage shows the 3D neck, so none can
+ * fall in a Take frame: the engine draws every program once as it is built
+ * (`StageEngine.warm`). Counted from the moment the stage says "3d", not from
+ * the first window: the Take's first vibrating string can come before that.
+ */
+async function countProgramFirstUse(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __GL_FIRST_USE__: Array<[string, number]>; __NECK_3D_AT__: number | null };
+    w.__GL_FIRST_USE__ = [];
+    w.__NECK_3D_AT__ = null;
+    new MutationObserver(() => {
+      if (w.__NECK_3D_AT__ === null && document.querySelector('[data-testid="neck-stage"][data-mode="3d"]')) w.__NECK_3D_AT__ = performance.now();
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-mode"], childList: true });
+    const proto = WebGL2RenderingContext.prototype as unknown as Record<string, (...a: unknown[]) => unknown>;
+    for (const name of ["getActiveUniform", "getProgramInfoLog", "getShaderInfoLog"]) {
+      const orig = proto[name];
+      proto[name] = function (this: unknown, ...a: unknown[]) {
+        w.__GL_FIRST_USE__.push([name, performance.now()]);
+        return orig.apply(this, a);
+      };
+    }
+  });
+  /** The waits since the stage first said "3d", and how many came before. */
+  return () => page.evaluate(() => {
+    const w = window as unknown as { __GL_FIRST_USE__: Array<[string, number]>; __NECK_3D_AT__: number | null };
+    const at = w.__NECK_3D_AT__;
+    if (at === null) return { before: -1, after: ["the stage never said 3d"] };
+    return { before: w.__GL_FIRST_USE__.filter(([, t]) => t < at).length, after: w.__GL_FIRST_USE__.filter(([, t]) => t >= at).map(([n]) => n) };
+  });
+}
+
+/** A note played, as an onset lights it during a Take: the string vibrates, and a flash goes off. */
+async function playANote(page: Page) {
+  await page.evaluate(() => window.__NECK__?.current?.pluck(3, 5, "now"));
+  await page.waitForTimeout(400);
+  await page.evaluate(() => window.__NECK__?.current?.pluck(1, 3, "tone"));
+}
+
+const TAKES: Array<{ scene: string; phone?: boolean; what: string; neck?: NeckRun }> = [
+  ...neckRuns.map((neck) => ({ scene: "session-playing", what: neck === "player-software" ? "the neck, flat" : "the neck", neck })),
   { scene: "session-runway-playing", what: "the runway" },
   { scene: "session-playing-tab", what: "the tab" },
   { scene: "phone-session-playing", phone: true, what: "the tab, on a phone" },
@@ -73,10 +196,43 @@ for (const build of ["desktop", "phone"] as const) {
     for (const take of TAKES.filter((t) => !!t.phone === (build === "phone"))) {
       test(`${take.scene}: no long task, and nothing redrawn that did not change (${take.what})`, async ({ page }) => {
         test.slow();
+        const neck = take.neck;
+        if (neck && neck !== "forced-software-3d") {
+          // shots/main.tsx enables software 3D for screenshots. Keep the
+          // player's default in this performance check, on either adapter.
+          await page.addInitScript(() => {
+            Object.defineProperty(window, "__YAMES_ALLOW_SOFTWARE_GL__", { get: () => false, set() {} });
+          });
+        }
+        const firstUse = neck && neck !== "player-software" ? await countProgramFirstUse(page) : null;
         await installPerf(page, { countRenders: true });
         await openShot(page, take.scene, take.phone ? PHONE : WIDE);
         await takeRunning(page);
-        const s = await bestWindow(page);
+        if (neck) await expectTakeNeck(page, neck);
+        // A quiet tab can still say End take while the next song report is due.
+        // Keep each timed window open until the player also sees a bar advance.
+        const tab = take.scene === "session-playing-tab" || take.scene === "phone-session-playing";
+        const s = await bestWindow(page, tab ? () => nextTakeBar(page) : firstUse ? () => playANote(page) : undefined);
+        if (tab) await takeRunning(page);
+        if (neck) {
+          await takeRunning(page);
+          await expectTakeNeck(page, neck);
+          const renderer = await neckAdapter(page);
+          if (neck === "hardware-3d") {
+            expect(renderer).toMatch(process.platform === "win32"
+              ? /\b(NVIDIA|AMD|Intel|Qualcomm|Adreno|ATI)\b.*\b(?:Direct3D|D3D)11\b/i
+              : /\b(NVIDIA|AMD|Intel|Qualcomm|Adreno|ATI)\b.*\bVulkan\b/i);
+            expect(renderer).not.toMatch(/SwiftShader|WARP|Basic Render|software/i);
+          } else {
+            expect(renderer).toMatch(/SwiftShader/i);
+          }
+          console.log(`Take neck ${neck}: ${renderer}; ${s.longTasks} long tasks, longest ${s.longTaskMaxMs} ms, ${s.commits} commits`);
+          if (firstUse) {
+            const waits = await firstUse();
+            expect(waits.after, "no shader program is first used once the 3D neck is up (a link wait in a Take frame)").toEqual([]);
+            expect(waits.before, "the engine's programs were linked as it was built").toBeGreaterThan(0);
+          }
+        }
 
         // 1. The main thread is never held for a frame budget three times over.
         expect(s.longTasks, `long tasks in the best of three windows (longest ${s.longTaskMaxMs} ms)`).toBe(0);
@@ -280,6 +436,38 @@ async function windowsInTake(page: Page, most: number): Promise<{ windows: PerfS
   return { windows, ended: false };
 }
 
+/** A memoized component keeps its hook list when React skips its render. */
+async function watchComponentRenders(page: Page, selector: string, name: string) {
+  const probe = await page.locator(selector).evaluateHandle((element, name) => {
+    type Fiber = { type: unknown; return: Fiber | null; alternate: Fiber | null; memoizedState: unknown };
+    const key = Object.keys(element).find(key => key.startsWith("__reactFiber$"));
+    let fiber = key ? (element as unknown as Record<string, Fiber>)[key] : null;
+    const expected = new RegExp(`^${name}\\d*$`);
+    while (fiber && !(typeof fiber.type === "function" && expected.test(fiber.type.name))) fiber = fiber.return;
+    if (!fiber) throw new Error(`Could not find ${name}'s React fiber`);
+    const component = fiber;
+    const original = new Set([component.memoizedState, component.alternate?.memoizedState]);
+    return () => [component.memoizedState, component.alternate?.memoizedState].some(
+      state => state !== undefined && !original.has(state),
+    );
+  }, name);
+  return () => probe.evaluate(changed => changed());
+}
+
+/** Wait for the running drill to light a different beat on screen. */
+async function nextDrillBeat(page: Page) {
+  const active = ".drill-beat-dots .drill-dot.active";
+  const previous = await page.locator(active).elementHandle({ timeout: 12_000 });
+  try {
+    await page.waitForFunction(({ previous, active }) => {
+      const dot = document.querySelector(active);
+      return !!dot && dot !== previous;
+    }, { previous, active }, { timeout: 12_000 });
+  } finally {
+    await previous.dispose();
+  }
+}
+
 test("the open Ask panel on a tool screen does not re-render with the beat", async ({ page }) => {
   test.slow();
   /*
@@ -294,9 +482,21 @@ test("the open Ask panel on a tool screen does not re-render with the beat", asy
   await openShot(page, "drill", WIDE);
   await page.locator(".rail-footer .rail-action").first().click();
   await expect(page.locator(".ask-panel")).toBeVisible();
-  const s = await samplePerf(page, WINDOW_MS);
+  await expect(page.locator(".transport-play.playing")).toBeVisible();
+  await nextDrillBeat(page);
+  const rendered = await watchComponentRenders(page, ".ask-panel", "AskPanel");
+  // A busy browser can deliver two beats more than 2.5 seconds apart. Count
+  // every commit from the start of the sample through two visible advances.
+  const s = await samplePerf(page, WINDOW_MS, async () => {
+    await nextDrillBeat(page);
+    await nextDrillBeat(page);
+  });
   expect(s.commits, "the click is playing: the shell commits as the engine reports").toBeGreaterThan(0);
-  expect(rendersOf(s, "AskPanel"), `AskPanel rendered in ${s.commits} commits`).toBe(0);
+  expect(await rendered(), `AskPanel rendered in ${s.commits} commits`).toBe(false);
+  expect(rendersOf(s, "AskPanel"), `AskPanel counted in ${s.commits} commits`).toBe(0);
+  await page.getByTestId("ask-tab-notebook").click();
+  await expect(page.getByTestId("ask-tab-notebook")).toHaveAttribute("aria-selected", "true");
+  await expect.poll(rendered, { message: "AskPanel renders when its own tab changes" }).toBe(true);
 });
 
 test("the tools' coach under the stage does not re-render with the beat while Listen is on", async ({ page }) => {
@@ -328,21 +528,7 @@ test("the tools' coach under the stage does not re-render with the beat while Li
    * list; one that `memo` bails out of keeps the one it had. So: the hook
    * lists on the fiber pair before the window, and after it.
    */
-  await page.evaluate(() => {
-    type F = { type: unknown; return: F | null; alternate: F | null; memoizedState: unknown };
-    const el = document.querySelector('[data-testid="tool-coach"]')!;
-    const key = Object.keys(el).find((k) => k.startsWith("__reactFiber$"))!;
-    let f: F | null = (el as unknown as Record<string, F>)[key];
-    while (f && !(typeof f.type === "function" && /^ToolCoach\d*$/.test((f.type as { name: string }).name))) f = f.return;
-    const w = window as unknown as { __TC__: { fiber: F; seen: unknown[] } };
-    w.__TC__ = { fiber: f!, seen: [f!.memoizedState, f!.alternate?.memoizedState] };
-  });
-  const rendered = () =>
-    page.evaluate(() => {
-      const { fiber, seen } = (window as unknown as { __TC__: { fiber: { memoizedState: unknown; alternate: { memoizedState: unknown } | null }; seen: unknown[] } }).__TC__;
-      return [fiber.memoizedState, fiber.alternate?.memoizedState].some((s) => s !== undefined && !seen.includes(s));
-    });
-  expect(await page.evaluate(() => !!(window as unknown as { __TC__?: { fiber: unknown } }).__TC__?.fiber), "found ToolCoach's fiber").toBe(true);
+  const rendered = await watchComponentRenders(page, '[data-testid="tool-coach"]', "ToolCoach");
   const s = await samplePerf(page, WINDOW_MS);
   expect(s.commits, "the click is playing: the shell commits as the engine reports").toBeGreaterThan(0);
   expect(await rendered(), `ToolCoach rendered during ${s.commits} commits of the shell`).toBe(false);

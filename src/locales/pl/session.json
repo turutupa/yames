@@ -717,6 +717,7 @@
       "keyHint": "Zmień widok: {{key}}"
     },
     "practice": {
+      "warmupOpeningNotes": "Pierwsze nuty · {{notes}}",
       "next": "następna",
       "finger": "palec {{n}}",
       "start": "zacznij tutaj",
@@ -726,6 +727,9 @@
       "legendShift": "= ręka się przesuwa",
       "watch": "Pokaż",
       "watchStop": "Stop",
+      "playAlong": "Graj z wzorcem (bez oceny)",
+      "playAlongPlain": "Graj z wzorcem",
+      "stopPlayAlong": "Zatrzymaj wzorzec",
       "watchTitle": "Podświetla dźwięki po kolei w tym tempie. Bez dźwięku, bez oceny.",
       "watchAgain": "Pokaż ponownie",
       "watchSoundTitle": "Posłuchaj jednego przebiegu w tym tempie po takcie odliczania, nuty podświetlają się, gdy brzmią. Bez oceniania.",

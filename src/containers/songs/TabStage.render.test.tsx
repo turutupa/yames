@@ -20,6 +20,17 @@ import { importSong } from "../../songs/import";
 import { texBytes } from "../../songs/fixtures";
 import { TabStage } from "./TabStage";
 import type { SongScore } from "../../songs/types";
+import { buildSchedule, wholeSong } from "../../songs/schedule";
+import type { TimingMark } from "./review/marks";
+
+/**
+ * When set, the fake engraves one `<g class="b<beat id>">` per beat and staff
+ * into the host, as alphaTab does, and every `getBBox` notes how many groups
+ * were already lit when it was asked (021b9858: a zoom re-lights hundreds of
+ * beats, and a write between two reads makes the browser lay the page out once
+ * per read).
+ */
+const engraving = { groups: false, litAtRead: [] as number[] };
 
 /** Every `renderScore` this test run has seen, across every api built. */
 const engraved: { tracks: number[] }[] = [];
@@ -34,11 +45,34 @@ vi.mock("@coderline/alphatab", async (importOriginal) => {
     renderer = { boundsLookup: null };
     tickPosition = 0;
     _finished: (() => void) | null = null;
-    constructor() {
+    _host: HTMLElement;
+    constructor(host: HTMLElement) {
       built += 1;
+      this._host = host;
     }
-    renderScore(_score: unknown, tracks: number[]) {
+    renderScore(score: { tracks: { staves: { bars: { voices: { beats: { id: number }[] }[] }[] }[] }[] }, tracks: number[]) {
       engraved.push({ tracks });
+      if (engraving.groups) {
+        const ns = "http://www.w3.org/2000/svg";
+        this._host.querySelector("svg.fake-engraving")?.remove();
+        const svg = document.createElementNS(ns, "svg");
+        svg.setAttribute("class", "fake-engraving");
+        for (const bar of score.tracks[tracks[0]].staves[0].bars)
+          for (const voice of bar.voices)
+            for (const beat of voice.beats)
+              for (const y of [10, 40]) {
+                const group = document.createElementNS(ns, "g");
+                group.setAttribute("class", `b${String(beat.id)}`);
+                Object.defineProperty(group, "getBBox", {
+                  value: () => {
+                    engraving.litAtRead.push(this._host.querySelectorAll("[data-song-light]").length);
+                    return { x: beat.id * 10, y, width: 8, height: 6 };
+                  },
+                });
+                svg.append(group);
+              }
+        this._host.append(svg);
+      }
       this._finished?.();
     }
     destroy() {
@@ -79,6 +113,8 @@ function stage(over: Record<string, unknown> = {}) {
 }
 
 beforeEach(() => {
+  engraving.groups = false;
+  engraving.litAtRead.length = 0;
   engraved.length = 0;
   built = 0;
   SCORE = importSong(BYTES, "four.alphatex", 0).score;
@@ -169,5 +205,29 @@ describe("the score is engraved once, and then left alone", () => {
     };
     act(() => rerender(stage({ score: other })));
     expect(engraved).toHaveLength(2);
+  });
+});
+
+describe("the note lights (021b9858)", () => {
+  it("measures every lit beat before writing any, when a zoom brings a whole pass back", () => {
+    engraving.groups = true;
+    const schedule = buildSchedule(SCORE, wholeSong(SCORE), { loops: false });
+    const lights = new Map<number, TimingMark>(schedule.onsets.map((o) => [o.id, "onTime"]));
+    const { container, rerender } = render(stage({ schedule, lights, view: { notation: true, zoom: 1 } }));
+    expect(engraving.litAtRead.length).toBeGreaterThanOrEqual(2 * schedule.onsets.length);
+    expect(engraving.litAtRead.every((n) => n === 0), "a group was lit between two reads").toBe(true);
+    expect(container.querySelectorAll("[data-song-light]")).toHaveLength(2 * schedule.onsets.length);
+    expect(container.querySelectorAll("text.songs-note-light-glyph")).toHaveLength(schedule.onsets.length);
+
+    // The zoom: a new engraving, every mark painted again, still one batch.
+    engraving.litAtRead.length = 0;
+    act(() => rerender(stage({ schedule, lights, view: { notation: true, zoom: 1.2 } })));
+    expect(engraving.litAtRead.length).toBeGreaterThanOrEqual(2 * schedule.onsets.length);
+    expect(engraving.litAtRead.every((n) => n === 0), "a group was lit between two reads").toBe(true);
+    expect(container.querySelectorAll("text.songs-note-light-glyph")).toHaveLength(schedule.onsets.length);
+
+    // The stop: every mark comes off.
+    act(() => rerender(stage({ schedule, lights: new Map(), view: { notation: true, zoom: 1.2 } })));
+    expect(container.querySelector("[data-song-light], text.songs-note-light-glyph")).toBeNull();
   });
 });

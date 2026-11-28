@@ -659,6 +659,7 @@
       "keyHint": "Ansicht wechseln: {{key}}"
     },
     "practice": {
+      "warmupOpeningNotes": "Erste Noten · {{notes}}",
       "next": "als Nächstes",
       "finger": "Finger {{n}}",
       "start": "hier beginnen",
@@ -668,6 +669,9 @@
       "legendShift": "= die Hand rückt",
       "watch": "Ansehen",
       "watchStop": "Stopp",
+      "playAlong": "Mitspielen (ohne Wertung)",
+      "playAlongPlain": "Mitspielen",
+      "stopPlayAlong": "Mitspielen beenden",
       "watchTitle": "Die Töne der Reihe nach im Tempo aufleuchten lassen. Ohne Ton, ohne Bewertung.",
       "watchAgain": "Nochmal ansehen",
       "watchSoundTitle": "Einmal in diesem Tempo hören, nach einem Takt Einzählen, die Töne leuchten beim Klingen. Nichts wird bewertet.",

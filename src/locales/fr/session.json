@@ -688,6 +688,7 @@
       "keyHint": "Changer de vue : {{key}}"
     },
     "practice": {
+      "warmupOpeningNotes": "Premières notes · {{notes}}",
       "next": "ensuite",
       "finger": "doigt {{n}}",
       "start": "commence ici",
@@ -697,6 +698,9 @@
       "legendShift": "= la main se déplace",
       "watch": "Voir",
       "watchStop": "Arrêter",
+      "playAlong": "Jouer avec le modèle (sans note)",
+      "playAlongPlain": "Jouer avec le modèle",
+      "stopPlayAlong": "Arrêter le modèle",
       "watchTitle": "Allume les notes dans l'ordre à ce tempo. Sans son, sans note.",
       "watchAgain": "Revoir",
       "watchSoundTitle": "Écoute un passage à ce tempo après une mesure de décompte, les notes s'allument quand elles sonnent. Rien n'est noté.",

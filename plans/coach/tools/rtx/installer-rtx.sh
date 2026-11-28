@@ -58,7 +58,7 @@ list="$OUT/inst-$s8.txt"
 
 submit() { # name ram est command...
   local name=$1 ram=$2 est=$3; shift 3
-  if "$J" submit --name "$name" --machine rtx --env any --ram "$ram" --est "$est" --lock "$LOCK" \
+  if "$J" submit --priority low --setenv JOBQ_PROJECT=yames --name "$name" --machine rtx --env any --ram "$ram" --est "$est" --lock "$LOCK" \
       --cwd /mnt/c/yt-coach -- "$@" >/dev/null; then
     echo "$name" >> "$list"; echo "  $name"
   else

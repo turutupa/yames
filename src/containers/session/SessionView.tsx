@@ -68,9 +68,10 @@ import { WatchFooterRow, WatchRow } from "./practice/WatchControls";
 import { hideTipUntilLeft, showTipAgain, usePreviousWordFits } from "./sessionBarParts";
 import { PracticeTab } from "./practice/PracticeTab";
 import { HandLine, handOf } from "./practice/HandLine";
-import { resumeBeats, useWarmupBeat, warmupClockOf } from "./practice/useWarmupBeat";
+import { WarmupOpeningNotes } from "./practice/WarmupOpeningNotes";
+import { warmupClockOf } from "./practice/practiceModel";
+import { useTimedPosition, type PracticeBeat } from "./practice/useTimedPosition";
 import { Key, MetaClock, MetaTempo, PracticeHead, clockText } from "./practice/PracticeChrome";
-import type { PracticeBeat } from "./practice/useWarmupBeat";
 import type { TimingMark } from "../songs/review/marks";
 import type { BeatPosition } from "../../songs/position";
 import type { NeckKind, NeckView } from "../../stage3d/api";
@@ -1553,31 +1554,10 @@ function TimedScreen({
   const finisher = step?.kind === "jam" && !!step.exerciseId;
   const pattern = (warmup || finisher) && take ? take : null;
 
-  // Paused: the picture holds where it was, and a Resume carries on from that
-  // bar after a count-in. A Restart is from the top.
-  const [fromBeats, setFromBeats] = useState(0);
-  const [frozen, setFrozen] = useState<BeatPosition | null>(null);
-  const lastPos = useRef<BeatPosition | null>(null);
-  const warmBeat = useWarmupBeat(warmup ? take : null, beat, live && isPlaying, fromBeats);
-  const livePos = warmup ? warmBeat : finisher ? beat : null;
-  if (live && livePos && !livePos.songCountIn) lastPos.current = livePos;
-  useEffect(() => {
-    if (!paused) return;
-    const at = lastPos.current;
-    setFrozen(at);
-    if (warmup && pattern) {
-      const clock = warmupClockOf(pattern);
-      const barTicks = pattern.score.bars[pattern.range.startBar]?.lengthTicks || clock.perQuarter * 4;
-      setFromBeats(resumeBeats(clock, at, barTicks));
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paused]);
-  useEffect(() => {
-    lastPos.current = null;
-    setFrozen(null);
-    setFromBeats(0);
-  }, [run.restarts, run.stepIndex]);
-  const position = paused ? frozen : livePos;
+  const position = useTimedPosition(
+    pattern, beat, warmup ? step.subdivision : null,
+    paused ? "paused" : live && isPlaying ? "playing" : "stopped",
+  );
   // Watch and Sound before the start, under whichever picture is on (acceptance 5, P1-1).
   const watch = useWatch({
     take: ready ? pattern : null,
@@ -1637,8 +1617,8 @@ function TimedScreen({
   ) : view === "tab" ? (
     <PracticeTab
       take={pattern}
-      running={running}
-      paused={paused || ended}
+      running={running && !ended}
+      paused={paused}
       beat={ended ? null : position}
       playing={live && isPlaying}
       loopTicks={warmup ? warmupClockOf(pattern).passTicks : takeTicks(pattern)}
@@ -1652,6 +1632,7 @@ function TimedScreen({
       take={pattern}
       beat={watch.showing ? watch.beat : position}
       playing={watch.showing ? watch.playing : live && isPlaying}
+      paused={paused}
       lights={NO_LIGHTS}
     />
   ) : (
@@ -1660,6 +1641,7 @@ function TimedScreen({
       running={running}
       beat={position}
       playing={live && isPlaying}
+      paused={paused}
       theory={isTheoryTake(session)}
       className="session-practice-hero"
       watch={ready ? watch : undefined}
@@ -1703,23 +1685,21 @@ function TimedScreen({
       />
       {picture}
       {pattern && view !== "neck" && ready && !watchInFooter && <WatchRow watch={watch} />}
-      {/* The whole pattern under the neck or the runway before the start:
-          learn the sequence before keeping up (owner, beta 5). Paused, the
-          neck holds where it was and the Tab view (V) has every bar marked;
-          an overview here would reframe the camera under the player. */}
+      {/* The whole pattern before the start, so the player can learn the sequence. */}
       {pattern && view !== "tab" && ready && (
         <PracticeTab take={pattern} running={false} beat={null} playing={false} fretStrip={false} compact />
       )}
       <div className="practice-foot">
         {ready ? (
           <span className="practice-note" data-testid="session-timed-how">
+            {pattern && <WarmupOpeningNotes step={step} take={pattern} />}
             {pattern && <HandLine position={handOf(pattern.exercise)} />} {t(timedHowKey(step))}
           </span>
         ) : ended ? (
           <span className="practice-note" data-testid="session-timed-ended">{t("session.practice.endedFoot")}</span>
         ) : paused ? (
           <span className="practice-note">
-            {t(view === "tab" || !pattern ? "session.practice.pausedFoot" : "session.practice.pausedFootNeck", { key: viewKey })}
+            {t("session.practice.pausedFoot")}
           </span>
         ) : (
           <span className="practice-note">
@@ -2325,6 +2305,7 @@ export function SessionView({
         ))}
       {(run.phase === "timedReady" || run.phase === "timed") && (
         <TimedScreen
+          key={`${run.stepIndex}:${run.restarts}`}
           session={session}
           bpmNow={bpmNow}
           beat={beat}

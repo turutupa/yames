@@ -1,5 +1,14 @@
 {
   "notebook": {
+    "warmupNames": {
+      "title": "Notennamen beim Aufwärmen",
+      "letters": "Buchstabennamen (C, D, E)",
+      "fixedDo": "Absolute Solmisation (Do, Re, Mi)",
+      "useFixedDo": "Absolute Solmisation verwenden",
+      "forget": "Diese Einstellung vergessen",
+      "unavailable": "Deine Einstellung für die Notennamen beim Aufwärmen konnte nicht gelesen werden.",
+      "notSaved": "Deine Einstellung für die Notennamen beim Aufwärmen konnte nicht gespeichert werden. Versuch es noch einmal."
+    },
     "noticed": {
       "tempoEvenness": "Bei {{fast}} BPM waren deine Takes zu {{fastScore}} % gleichmäßig; bei {{slow}} BPM zu {{slowScore}} %.",
       "lean": {

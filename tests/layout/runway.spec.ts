@@ -37,6 +37,71 @@ const SCENES: Array<[string, Array<{ width: number; height: number }>]> = [
 const stripX = (page: Page) =>
   page.locator('[data-testid="runway-strip"]').evaluate((el) => new DOMMatrixReadOnly(getComputedStyle(el).transform).m41);
 
+for (const size of [WIDE, NARROW]) {
+  test(`Today Runway centers each quarter note on the click at ${size.width}px`, async ({ page }) => {
+    await page.clock.install();
+    await openShot(page, "today-first", size, "ember", { lng: "en" });
+    await page.getByTestId("today-start").click();
+    await page.getByTestId("practice-view-runway").click();
+    await expect(page.getByTestId("practice-tempo")).toContainText("50");
+    const now = await page.evaluate(() => Date.now());
+    await page.clock.pauseAt(now + 1000);
+    const beatMs = 60_000 / 50;
+
+    // Observe the same mock audio events the app receives. Measure the DOM at
+    // the click itself, before React can correct the lane using the new report.
+    const samples = await page.evaluateHandle(async ({ ipcUrl, beatMs }) => {
+      const { onBeat }: typeof import("../../src/ipc") = await import(ipcUrl);
+      const samples: Array<{ beat: number; early: number; on: number; late: number; radius: number; quarterSpacing: number }> = [];
+      const sideMs = 144;
+      const center = (el: Element) => {
+        const box = el.getBoundingClientRect();
+        return box.left + box.width / 2;
+      };
+      const note = (i: number) => document.querySelector(`.runway-note[data-onset="${i}"]`)!;
+      const offset = (i: number) => center(note(i)) - center(document.querySelector(".runway-hit")!);
+      let early = 0;
+      await onBeat(({ beat, subdivision }) => {
+        if (subdivision !== 0 || beat < 3 || beat > 6) return;
+        const i = beat - 4; // Four count-in clicks, then a note on each beat.
+        if (i >= 0) {
+          const quarterSpacing = center(note(i + 1)) - center(note(i));
+          const radius = note(i).getBoundingClientRect().width / 2;
+          const sample = { beat, early, on: offset(i), late: 0, radius, quarterSpacing };
+          samples.push(sample);
+          setTimeout(() => { sample.late = offset(i); }, sideMs);
+        }
+        setTimeout(() => { early = offset(i + 1); }, beatMs - sideMs);
+      });
+      return samples;
+    }, { ipcUrl: "/src/ipc.ts", beatMs });
+
+    await page.getByTestId("session-big").click({ force: true });
+    await page.clock.runFor(7500);
+    const crossings = await samples.jsonValue();
+    await test.info().attach("note-center-offsets-px", {
+      body: JSON.stringify(crossings),
+      contentType: "application/json",
+    });
+    expect(crossings.map(({ beat }) => beat)).toEqual([4, 5, 6]);
+    for (const { beat, early, on, late, radius, quarterSpacing } of crossings) {
+      // A held frame can leave the center approaching from the right. Limit
+      // the allowed lag to one 30 Hz frame and keep it well inside even the
+      // smallest circle. The DOM is measured here, not the screen: the strip
+      // is placed one display frame ahead (`runwayLeadMs`, at most 20 ms),
+      // because what this frame writes is composited a frame later. So at
+      // the click the DOM may be that far past the line, and no further.
+      const roundingPx = 0.5;
+      const allowedLag = Math.min(quarterSpacing * (1000 / 30) / beatMs + roundingPx, radius / 4);
+      const allowedLead = quarterSpacing * 20 / beatMs + roundingPx;
+      expect(early, `before click ${beat}, in pixels`).toBeGreaterThan(allowedLag);
+      expect(on, `ahead of click ${beat}, in pixels`).toBeGreaterThanOrEqual(-allowedLead);
+      expect(on, `behind click ${beat}, in pixels`).toBeLessThanOrEqual(allowedLag);
+      expect(late, `after click ${beat}, in pixels`).toBeLessThan(-allowedLag);
+    }
+  });
+}
+
 for (const [scene, sizes] of SCENES) {
   for (const size of sizes) {
     test(`${scene} fits at ${size.width}x${size.height}`, async ({ page }) => {

@@ -156,6 +156,7 @@ export type SongEngineInput = {
    * attempt and raise the review.
    */
   startTick: number;
+  onPlayingRangeLoaded?: (startTick: number) => void;
 };
 
 export function useSongEngine({
@@ -167,7 +168,11 @@ export function useSongEngine({
   tempoPercent,
   isPlaying,
   startTick,
+  onPlayingRangeLoaded,
 }: SongEngineInput): SongEngine {
+  const live = useRef({ isPlaying, startTick, onPlayingRangeLoaded });
+  live.current = { isPlaying, startTick, onPlayingRangeLoaded };
+  const restoreStoppedStart = useRef(false);
   const [mixSetting, setMixSetting] = useState<SongMixSetting>(DEFAULT_MIX_SETTING);
   const [band, setBand] = useState<Band | null>(null);
   const [loaded, setLoaded] = useState<SongLoaded | null>(null);
@@ -340,25 +345,29 @@ export function useSongEngine({
     }
 
     const held = heldRef.current;
-    if (held && held.songId === score.id && held.key === settingsKey) return;
+    if (held && held.songId === score.id && held.key === settingsKey && (isPlaying || !restoreStoppedStart.current)) return;
 
     // Only what somebody TYPED waits. A switch and a click go on the next
     // tick, which is still a tick later rather than inside this effect: the
     // send is async and an effect that awaited would be an effect that could
     // not be cancelled.
     const typed = !held || held.songId !== score.id || held.music !== musicKey;
+    let current = true;
     const timer = setTimeout(() => {
       void (async () => {
         try {
           const importer = await importerModule();
+          if (!current) return;
           const sameSong =
             heldRef.current?.songId === score.id && heldRef.current?.band === band;
           heldRef.current = { songId: score.id, key: settingsKey, music: musicKey, band };
+          const playingRangeChange = sameSong && live.current.isPlaying && held?.music !== musicKey;
+          restoreStoppedStart.current = playingRangeChange;
           const options = {
             loops: loop,
             tempoPercent,
-            countInBars: heldStart.countInBars,
-            startTick: heldStart.startTick,
+            countInBars: playingRangeChange ? 0 : heldStart.countInBars,
+            startTick: playingRangeChange ? live.current.startTick : heldStart.startTick,
           };
           const transport = importer.buildTransport(score, range, options);
           // A "Hear it" preview let go as Songs opened: its clear lands first (hear1).
@@ -375,12 +384,17 @@ export function useSongEngine({
                 transport.startTick,
               )
             : await loadSong(transport, band.tracks.length > 0 ? { tracks: band.tracks } : null);
+          if (!current) return;
+          if (playingRangeChange && live.current.isPlaying) {
+            live.current.onPlayingRangeLoaded?.(options.startTick);
+          }
           setLoaded(result ?? null);
           setEngineError(null);
           // The mix is not part of the table, so it has to be said again
           // whenever a new one arrives.
           void setSongMix(engineMix(mixSetting, band.tracks.length)).catch(() => {});
         } catch (err) {
+          if (!current) return;
           heldRef.current = null;
           setLoaded(null);
           const detail =
@@ -390,11 +404,14 @@ export function useSongEngine({
       })();
     }, typed ? REBUILD_DEBOUNCE_MS : 0);
 
-    return () => clearTimeout(timer);
+    return () => {
+      current = false;
+      clearTimeout(timer);
+    };
     // `settingsKey` is every field of the send, in one string; listing them
     // again would be two spellings of one dependency.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onSongs, score, band, settingsKey, reloads]);
+  }, [onSongs, score, band, settingsKey, reloads, isPlaying]);
 
   /** On the way out of the window entirely, the engine still lets go. */
   useEffect(() => {

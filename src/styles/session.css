@@ -3808,6 +3808,7 @@
   bottom: 0;
   width: 0;
   border-left: 2px solid var(--l-amber);
+  transform: translateX(-50%);
   box-shadow: 0 0 14px color-mix(in srgb, var(--l-amber) 70%, transparent);
   z-index: 3;
 }

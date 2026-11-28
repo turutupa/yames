@@ -1,9 +1,23 @@
 /** Whether this webview can give us a WebGL2 context we should use. Checked once, lazily. */
 let cached: boolean | null = null;
+let direct3dHardware = false;
 
 /** A renderer that draws on the CPU: SwiftShader, Mesa's llvmpipe, Microsoft Basic Render. */
 export function isSoftwareRenderer(renderer: string): boolean {
-  return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(renderer);
+  return /SwiftShader|llvmpipe|softpipe|Software|Basic Render|\bWARP\b/i.test(renderer);
+}
+
+/** ANGLE exposes the actual adapter and backend on Windows. An anonymous name needs the frame-time guard. */
+export function isHardwareDirect3D(renderer: string): boolean {
+  return /^ANGLE\s*\(/i.test(renderer)
+    && /\b(?:Direct3D|D3D)(?:11|12)\b/i.test(renderer)
+    && /\b(?:NVIDIA|AMD|ATI|Intel|Qualcomm|Adreno)\b/i.test(renderer)
+    && !isSoftwareRenderer(renderer);
+}
+
+/** Check the current adapter before carrying forward an automatic fallback from an older launch. */
+export function hasHardwareDirect3D(): boolean {
+  return webgl2Available() && direct3dHardware;
 }
 
 declare global {
@@ -27,12 +41,13 @@ export function webgl2Available(): boolean {
   try {
     if (typeof window === "undefined" || !("WebGL2RenderingContext" in window)) return (cached = false);
     const c = document.createElement("canvas");
-    const gl = c.getContext("webgl2") as WebGL2RenderingContext | null;
+    const gl = c.getContext("webgl2", { powerPreference: "high-performance" }) as WebGL2RenderingContext | null;
     let ok = !!gl;
-    if (gl && !window.__YAMES_ALLOW_SOFTWARE_GL__) {
+    if (gl) {
       const info = gl.getExtension("WEBGL_debug_renderer_info");
       const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? "");
-      if (isSoftwareRenderer(renderer)) ok = false;
+      direct3dHardware = isHardwareDirect3D(renderer);
+      if (isSoftwareRenderer(renderer) && !window.__YAMES_ALLOW_SOFTWARE_GL__) ok = false;
     }
     cached = ok;
     gl?.getExtension("WEBGL_lose_context")?.loseContext();

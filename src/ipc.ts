@@ -16,9 +16,10 @@ async function getStore() {
   return _store;
 }
 
-export async function storeSave(key: string, value: unknown): Promise<void> {
+export async function storeSave(key: string, value: unknown, options?: { flush: boolean }): Promise<void> {
   const store = await getStore();
   await store.set(key, value);
+  if (options?.flush) await store.save();
 }
 
 export async function storeLoad<T>(key: string): Promise<T | undefined> {
@@ -147,6 +148,11 @@ export async function setPlaying(playing: boolean): Promise<void> {
   const started = invoke<void>("set_playing", { playing });
   if (playing) soundStarting();
   return started;
+}
+
+/** Hold or release the current timed exercise without ending its transport. */
+export async function setTimedTransportPaused(paused: boolean): Promise<void> {
+  return invoke("set_timed_transport_paused", { paused });
 }
 
 export async function setWidgetMode(mode: "compact" | "comfortable"): Promise<void> {
@@ -940,7 +946,7 @@ export type {
  */
 export async function loadScoreSchedule(
   schedule: ScoreSchedule,
-  passBars?: readonly ScorerPassBar[],
+  passBars?: readonly ScorerPassBar[] | { rangeStartTick: number; startTick: number; quarterMs: number; seekAfterNs?: number },
   notes?: readonly ScorerNotePitch[],
   details?: readonly ScorerNoteDetail[],
 ): Promise<void> {
@@ -949,6 +955,7 @@ export async function loadScoreSchedule(
   // With the written pitches too, a `noteIdentity` bar is checked from the
   // Take's own audio after it (`score/notes.rs`).
   if (!passBars) return invoke("load_score_schedule", { schedule });
+  if ("rangeStartTick" in passBars) return invoke("load_score_schedule", { schedule, songClock: passBars });
   // `details` (length, bend, technique of each note) is for the note verifier
   // (`score/verify.rs`), which confirms the written notes one by one after
   // the Take; it is only worth sending with the pitches.
@@ -1831,6 +1838,7 @@ export type SongLoaded = {
 export async function loadSong(
   transport: SongTransport,
   backing: SongBacking | null = null,
+  preserveTimedPosition = false,
 ): Promise<SongLoaded> {
   // Counted in flight until it answers, either way: no preview starts while a
   // song of someone else's could still land on its slot (hear1d, review M3).
@@ -1838,7 +1846,11 @@ export async function loadSong(
   try {
     const held = hearClaim();
     if (held) await held;
-    return await invoke<SongLoaded>("load_song", { transport, backing });
+    return await invoke<SongLoaded>("load_song", {
+      transport,
+      backing,
+      ...(preserveTimedPosition && { preserveTimedPosition }),
+    });
   } finally {
     settled();
   }
@@ -1914,7 +1926,7 @@ export async function setSongMix(mix: SongMixGains): Promise<void> {
  * everywhere above this (W37 item 1), so the mark on the page, the place the
  * next press of Play begins and what this moves are the same number.
  */
-export async function seekSong(tick: number): Promise<void> {
+export async function seekSong(tick: number): Promise<number> {
   return invoke("seek_song", { tick: Math.max(0, Math.round(tick)) });
 }
 

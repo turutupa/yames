@@ -1,5 +1,14 @@
 {
   "notebook": {
+    "warmupNames": {
+      "title": "Warm-up note names",
+      "letters": "Letter names (C, D, E)",
+      "fixedDo": "Fixed-do solfège (Do, Re, Mi)",
+      "useFixedDo": "Use fixed-do solfège",
+      "forget": "Forget this preference",
+      "unavailable": "Your warm-up note preference couldn’t be read.",
+      "notSaved": "Your warm-up note preference couldn’t be saved. Try again."
+    },
     "noticed": {
       "tempoEvenness": "At {{fast}} BPM your Takes were {{fastScore}}% even; at {{slow}} BPM, {{slowScore}}%.",
       "lean": {

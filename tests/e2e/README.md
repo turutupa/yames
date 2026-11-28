@@ -61,6 +61,7 @@ report a person or an agent can read from top to bottom.
 ```sh
 npm run test:e2e:journeys                                  # build (coach model compiled in, CPU llama.cpp), then all eight
 npm run test:e2e:journeys -- --no-build                    # the binary already built
+npm run test:e2e:journeys -- --no-build --software-gl      # exercise the desktop with CPU rendering
 npm run test:e2e:journeys -- --no-build --only practice-day,3 --out /tmp/j   # some, by name or number
 npm run test:e2e:journeys -- --list                        # what each covers
 ```
@@ -77,8 +78,15 @@ npm run test:e2e:journeys -- --list                        # what each covers
 | 8 | `looks-languages` | Today, a Take's result and Ask in a Session, in Ivory and Ember, in Spanish and Japanese (driven by test ids and digits, never English words); English left on a translated screen is listed | 7 min |
 
 About 45 minutes for all eight on a quiet DGX (the times above, each with its
-own launch and a calibration). Run it through the queue (`job submit ... --ram 6G
+own launch and a calibration). Run it through the queue (`job submit ... --priority low --ram 6G
 --est 60m`; 12G for `ask-model`, which loads the 4B model on the CPU).
+
+For a Linux job with no GPU reservation, use `--software-gl` with a CPU build.
+Xvfb can create a hardware WebGL context on a machine with NVIDIA EGL. The flag
+selects Mesa EGL and GLX for the app and checks that EGL can open a llvmpipe
+context on the private display. It requires Mesa's EGL vendor manifest, the
+llvmpipe driver and `eglinfo` (on Ubuntu, `mesa-utils`). Each journey records
+the observed EGL renderer in its report.
 
 **Never sudo.** The journeys set `--no-sudo` (`YAMES_E2E_NO_SUDO=1`) themselves:
 the harness then never calls sudo, not even to ask whether it may, so the

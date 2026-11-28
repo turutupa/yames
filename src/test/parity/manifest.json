@@ -106,6 +106,7 @@
     "set_sound_type",
     "set_subdivision",
     "set_theme",
+    "set_timed_transport_paused",
     "set_volume",
     "set_widget_always_on_top",
     "set_widget_mode",
@@ -290,6 +291,7 @@
     "set_sound_type",
     "set_subdivision",
     "set_theme",
+    "set_timed_transport_paused",
     "set_volume",
     "set_widget_always_on_top",
     "set_widget_mode",
@@ -520,6 +522,7 @@
     "setSoundType",
     "setSubdivision",
     "setTheme",
+    "setTimedTransportPaused",
     "setVolume",
     "setWidgetAlwaysOnTop",
     "setWidgetMode",
@@ -1759,6 +1762,11 @@
       "written": true
     },
     "coach.lookBacks": {
+      "store": "settings.json",
+      "read": true,
+      "written": true
+    },
+    "coach.warmupNoteNames": {
       "store": "settings.json",
       "read": true,
       "written": true

@@ -598,8 +598,12 @@ test.describe("a click while the song is playing", () => {
       // what the engine was told after the click (a seek, a rebuild, a range).
       await page.evaluate(() => {
         const w = window as unknown as {
-          __TAURI_INTERNALS__?: { invoke: (cmd: string, args?: unknown, o?: unknown) => Promise<unknown> };
+          __TAURI_INTERNALS__?: {
+            invoke: (cmd: string, args?: unknown, o?: unknown) => Promise<unknown>;
+            runCallback: (id: number, message: { event?: string; payload?: { id: number } }) => void;
+          };
           __w36Sent?: string[];
+          __seekGrade?: { tick: number; first: number; ids: number[] };
         };
         // A played tick to its PRINTED bar, the repeat unrolled: the song's
         // ticks count the repeated bars twice, alphaTab's bar list once.
@@ -626,10 +630,23 @@ test.describe("a click while the song is playing", () => {
         const internals = w.__TAURI_INTERNALS__;
         if (!internals || w.__w36Sent) return;
         w.__w36Sent = [];
+        const deliver = internals.runCallback.bind(internals);
+        internals.runCallback = (id, message) => {
+          if (w.__seekGrade && message?.event === "score-onset" && message.payload) {
+            w.__seekGrade.ids.push(message.payload.id);
+          }
+          return deliver(id, message);
+        };
         const inner = internals.invoke.bind(internals);
         internals.invoke = (cmd, args, o) => {
           if (/song|schedule/.test(cmd)) {
             const a = (args ?? {}) as Record<string, unknown>;
+            if (cmd === "load_score_schedule" && a.songClock) {
+              const clock = a.songClock as { startTick: number; rangeStartTick: number };
+              const schedule = a.schedule as { onsets: { id: number; beat: number }[] };
+              const from = (clock.startTick - clock.rangeStartTick) / 960;
+              w.__seekGrade = { tick: clock.startTick, first: schedule.onsets.find(n => n.beat >= from)?.id ?? -1, ids: [] };
+            }
             let keep = ["tick", "range", "loops", "startTick", "countInBars", "tempoPercent"]
               .filter((k) => k in a)
               .map((k) => `${k}=${JSON.stringify(a[k])}`)
@@ -684,6 +701,13 @@ test.describe("a click while the song is playing", () => {
       const drawnIdx = frames.findIndex((f, i) => i >= Math.max(0, tickIdx) && f.docY >= box!.y - 2);
       const sentAfter = sent.filter((s) => Number(s.split(" ")[0]) >= clickedAt - 50);
       const seekTarget = Number(/seek_song tick=(\d+)/.exec(sentAfter.join(" "))?.[1] ?? -1);
+      const grade = await page.evaluate(() => (window as Window & {
+        __seekGrade?: { tick: number; first: number; ids: number[] };
+      }).__seekGrade);
+      expect(grade?.tick).toBe(seekTarget);
+      expect(grade?.first).toBeGreaterThan(0);
+      expect(grade?.ids[0], "first verdict must light the clicked note, without replaying earlier notes").toBe(grade?.first);
+      expect(grade?.ids.every(id => id >= grade.first)).toBe(true);
       // What the old 120 ms window would have counted, and where those frames
       // were, so a run says which of the two clocks was behind.
       const oldBad = frames.filter((f) => f.at > 120 && f.docY < box!.y - 2);

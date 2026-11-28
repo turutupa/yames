@@ -1,5 +1,14 @@
 {
   "ask": {
+    "warmupNames": {
+      "offer": "Isınma çalışmalarında nota adlarını sabit do solfejiyle gösterebilirim.",
+      "remember": "Isınma çalışmalarım için bunu hatırla",
+      "skip": "Atla",
+      "saved": "Isınma çalışmalarında nota adlarını sabit do solfejiyle göstereceğim.",
+      "skipped": "Öneri atlandı.",
+      "saving": "Kaydediliyor…",
+      "already": "Isınma çalışmalarında nota adları zaten sabit do solfejiyle gösteriliyor."
+    },
     "title": "Sor",
     "button": "Sor",
     "close": "Sor'u kapat",

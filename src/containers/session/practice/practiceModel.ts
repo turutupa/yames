@@ -3,7 +3,7 @@
  * 2026-11-17): every view carries WHERE, WHEN and WHAT NEXT on its own.
  *
  * Pure, so the arithmetic is tested without a browser. `NeckInstruction.tsx`
- * draws it; `useWarmupBeat.ts` gives a warm-up the position a Take gets from
+ * draws it; `useTimedPosition.ts` gives a warm-up the position a Take gets from
  * the engine.
  *
  * The neck as the instruction:
@@ -24,6 +24,8 @@ import type { NeckKind, NeckNote, NeckView } from "../../../stage3d/api";
 import type { HandPosition } from "../../../paths/format";
 import { fingerPlan, fingersByPlace, shiftPlaces, type FingerNote } from "../../../paths/fingering";
 import type { BeatPosition } from "../../../songs/position";
+import type { TakePlan } from "../../../session/take";
+import { TICKS_PER_QUARTER } from "../../../songs/types";
 import type { RunwayModel } from "../highway/runwayModel";
 
 type Place = { string: number; fret: number };
@@ -389,6 +391,35 @@ export type WarmupClock = {
   countInBeats: number;
 };
 
+/** One pass of a warm-up's pattern, from its Take. */
+export function warmupClockOf(take: TakePlan): WarmupClock {
+  const score = take.score;
+  const perQuarter = score.ticksPerQuarter > 0 ? score.ticksPerQuarter : TICKS_PER_QUARTER;
+  const first = score.bars[take.range.startBar] ?? score.bars[0];
+  const start = first?.startTick ?? 0;
+  const barTicks = first?.lengthTicks || perQuarter * 4;
+  const own = Math.max(1, take.exercise.bars);
+  const lastBar = score.bars[take.range.endBar] ?? score.bars[score.bars.length - 1];
+  const written = lastBar ? lastBar.startTick + lastBar.lengthTicks - start : barTicks * own;
+  return {
+    start,
+    // The pattern repeats every `exercise.bars` bars, whatever the Take wrote
+    // out; never longer than what is written.
+    passTicks: Math.max(perQuarter, Math.min(written, barTicks * own)),
+    perQuarter,
+    // The click is set to 4/4 for a warm-up (`setBeatGroups([4])`): one bar of it.
+    countInBeats: 4,
+  };
+}
+
+/** Practice can place the cursor inside a count-in even before the first song tick. */
+export type PracticePosition = BeatPosition & { countInTick?: number };
+
+export function practiceReportTick(beat: PracticePosition | null): number | null {
+  if (!beat) return null;
+  return beat.songCountIn ? beat.countInTick ?? null : beat.songTick;
+}
+
 /**
  * The position a click beat puts a warm-up at, in the shape a Take's engine
  * report has, so the neck, the runway and the tab follow it the same way.
@@ -397,12 +428,14 @@ export type WarmupClock = {
  * that first beat). The first `countInBeats` are the count-in; then the
  * pattern runs and wraps on every pass, `songPass` counting the passes.
  */
-export function warmupPosition(clock: WarmupClock, beatsIn: number, fromBeats = 0): BeatPosition {
+export function warmupPosition(clock: WarmupClock, beatsIn: number): PracticePosition {
   if (beatsIn < clock.countInBeats) {
-    return { songBar: null, songTick: 0, songPass: 0, songCountIn: true };
+    return {
+      songBar: null, songTick: 0, songPass: 0, songCountIn: true,
+      countInTick: clock.start + (beatsIn - clock.countInBeats) * clock.perQuarter,
+    };
   }
-  // A Resume counts in again, then carries on from the bar it was paused in.
-  const into = (beatsIn - clock.countInBeats + Math.max(0, fromBeats)) * clock.perQuarter;
+  const into = (beatsIn - clock.countInBeats) * clock.perQuarter;
   const pass = clock.passTicks > 0 ? Math.floor(into / clock.passTicks) : 0;
   const at = clock.passTicks > 0 ? into - pass * clock.passTicks : into;
   return { songBar: 0, songTick: clock.start + at, songPass: pass, songCountIn: false };

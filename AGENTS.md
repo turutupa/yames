@@ -2,6 +2,15 @@
 
 Quick reference for Claude / Wibey / other coding agents working in this repo.
 
+## Yames jobs on the DGX and RTX
+
+Submit every Yames job, including release prerequisites and jobs started by helpers, with
+`job submit --name yames-<task> --priority low --setenv JOBQ_PROJECT=yames`.
+The shared DGX/RTX dispatcher gives other projects' eligible work first access to a
+competing machine or lock, including work submitted later at low priority. Yames jobs
+keep their submission order among themselves. Running jobs keep their slots.
+Use `job deprioritize ID` to lower a queued job to ordinary low priority.
+
 ## Tech stack
 
 - **Frontend**: React 18 + TypeScript + Vite 6

@@ -123,10 +123,10 @@ export function useWatch({
   const toggle = useCallback(() => {
     const { running: isRunning, listen: demo, canWatch: can } = latest.current;
     if (isRunning || !can) return;
-    if (demo?.sound) {
+    if (demo?.playing || demo?.sound) {
       setWatching(false);
       if (demo.playing) demo.stop();
-      else if (!demo.active) demo.start();
+      else demo.start();
       return;
     }
     setWatching((w) => !w);

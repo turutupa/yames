@@ -42,6 +42,7 @@ import { playedOf, type NoticedLine } from "../../coach/tendencies";
 import { getAskState, readNotebookSource, useAskState, type NotebookSource } from "./askStore";
 import { onePress, pressProposal, runAskCall } from "./askTools";
 import { AskToolTurn } from "./AskToolTurn";
+import { WarmupNoteNamesRow } from "./WarmupNoteNamesRow";
 
 /** How long Leave out's Undo is offered (DESIGN 6.6: "a few seconds"). */
 export const LEAVE_OUT_UNDO_MS = 10_000;
@@ -117,6 +118,7 @@ export function Notebook() {
       )}
       <Noticed book={book} lang={i18n.language} played={played} />
       <Goal book={book} lang={i18n.language} offer={book.askGoal && !inSession} />
+      <WarmupNoteNamesRow />
     </div>
   );
 }

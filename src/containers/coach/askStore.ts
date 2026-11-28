@@ -25,6 +25,8 @@ export type AskTurn =
   | { id: string; kind: "tool"; body: ToolBody }
   /** A fact card the app wrote from what it measured (leg c2b1a, `askCards.ts`). */
   | { id: string; kind: "card"; card: CardBody }
+  | { id: string; kind: "warmupScale"; notes: string[] | null; preferenceUnavailable?: true }
+  | { id: string; kind: "warmupNoteNames"; state: "offer" | "saving" | "saved" | "skipped" | "failed" }
   | { id: string; kind: "user"; text: string }
   /** The model's words. `pending` while it is still writing them. */
   | { id: string; kind: "coach"; text: string; pending?: boolean }

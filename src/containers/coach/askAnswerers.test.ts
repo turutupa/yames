@@ -94,6 +94,34 @@ describe("the engine order (en, Today)", () => {
   });
 });
 
+describe("a confirmed warm-up note-name preference", () => {
+  it.each([
+    "I use fixed-do solfège.",
+    "Always give note names in fixed-do solfege",
+    "I use fixed-do solfege. In all my guitar warm-ups, always give note names as Do, Re, Mi instead of letter names like C, D, E.",
+    "Always give note names in fixed-do solfege (Do, Re, Mi) instead of letter names (C, D, E) in my guitar warm-ups.",
+    "Could you please show me note names in fixed-do for my guitar warm-ups?",
+    "For my warmups, I prefer fixed do",
+  ])("offers a scoped confirmation for %s", (request) => {
+    expect(engineFor(request, "en")).toBe("warmupNoteNames");
+    expect(getAskState().turns.at(-1)).toMatchObject({ kind: "warmupNoteNames", state: "offer" });
+    expect(asked).toEqual([]);
+  });
+
+  it.each([
+    "What is fixed-do solfège?",
+    "I don't use fixed-do in my warm-ups",
+    "I use fixed-do solfège for choir",
+    "I use fixed-do solfège. Never use it for my warm-ups.",
+    "I prefer movable-do for warm-ups",
+    "Show me Do, Re, Mi",
+    "I like Do Re Mi",
+    "Show me note names in fixed-do for every song",
+  ])("leaves other questions and contexts to their normal answerer: %s", (text) => {
+    expect(answerByRules(text, () => "en")).not.toBe("warmupNoteNames");
+  });
+});
+
 describe("tuning never reaches search or help", () => {
   it.each(["how do I tune my guitar", "is my guitar in tune", "my low E string sounds flat", "do you have a tuner?"])("'%s' gets the one sentence", (text) => {
     __setAskToolsForTests(fakeHost({ view: "today", paths: en }), toolCtx({ screen: "today", locale: "en" }));

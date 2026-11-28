@@ -1,5 +1,14 @@
 {
   "notebook": {
+    "warmupNames": {
+      "title": "Nazwy nut w rozgrzewkach",
+      "letters": "Nazwy literowe (C, D, E)",
+      "fixedDo": "Solmizacja absolutna (Do, Re, Mi)",
+      "useFixedDo": "Używaj solmizacji absolutnej",
+      "forget": "Usuń to ustawienie",
+      "unavailable": "Nie udało się odczytać ustawienia nazw nut w rozgrzewkach.",
+      "notSaved": "Nie udało się zapisać ustawienia nazw nut w rozgrzewkach. Spróbuj ponownie."
+    },
     "noticed": {
       "tempoEvenness": "Przy {{fast}} BPM twoje podejścia były równe w {{fastScore}}%; przy {{slow}} BPM w {{slowScore}}%.",
       "lean": {

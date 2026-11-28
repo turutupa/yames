@@ -36,7 +36,9 @@ use yames_lib::score::{
     match_attempt, BeatMap, OnsetState, PlayedOnset, ScheduleReport, ScoreSchedule,
 };
 use yames_lib::session::SessionReport;
-use yames_lib::session_log::{match_and_score, DetectedOnset, ExpectedBeat, Xorshift64};
+use yames_lib::session_log::{
+    match_and_score, recompute_matches, Classification, DetectedOnset, ExpectedBeat, Xorshift64,
+};
 use yames_lib::timing::{
     virtual_tick_offsets, BeatTick, GateDecision, RefractoryGate, RhythmInference, TempoContext,
 };
@@ -357,6 +359,7 @@ fn replay(spec: &PlayedSpec, key: RefractoryKey) -> Replay {
     for q in 0..quarters {
         for s in 0..click_total {
             ticks.push(BeatTick {
+                song_position: None,
                 ts_ns: LEAD_NS + q as u64 * quarter_ns + s as u64 * click_step_ns,
                 beat_index: q,
                 is_downbeat: s == 0 && q % 4 == 0,
@@ -984,4 +987,147 @@ fn scheduled_fixtures_hold() {
         "Roadmap-2.4 scheduled-fixture regression(s):\n  - {}",
         failures.join("\n  - "),
     );
+}
+
+// ---------------------------------------------------------------------------
+// g30 — finding (30): one note a beat, read as sextuplets
+// ---------------------------------------------------------------------------
+//
+// `d1_one_note_a_beat/` holds three D1 session logs of the e2e tools
+// journey (tr30, `plans/coach/progress/tr30.md`): the virtual guitarist
+// plays one note a beat over a 120 BPM quarter click, the same take each
+// time, and the detector hears every note 55 to 73 ms after its click.
+// Run 3 (`T24WoF`) locked divisor 6 at 0.69: its notes sat 64 to 73 ms
+// late, inside the tolerance of the sextuplet grid's position 1 (83 ms),
+// so every 83 ms became an expected beat and the run's 28 notes were
+// scored against 135 of them. Runs 1 and 2 sat 52 to 63 ms late, fitted
+// nothing, and never locked.
+//
+// The logs are replayed as the live loop sees them: each quarter's
+// audible tick (the first expected beat of each `index`; the virtual
+// sextuplet positions the analyzer invented are its output, not its
+// input) and each detected onset, in time order, refitting after every
+// one.
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct D1Log {
+    bpm: u16,
+    subdivision: u8,
+    expected_beats: Vec<ExpectedBeat>,
+    detected_onsets: Vec<DetectedOnset>,
+}
+
+#[test]
+fn one_note_a_beat_d1_logs_never_lock_a_finer_grid() {
+    let dir = fixtures_dir().join("d1_one_note_a_beat");
+    let mut paths: Vec<PathBuf> = fs::read_dir(&dir)
+        .unwrap_or_else(|e| panic!("read {}: {e}", dir.display()))
+        .map(|e| e.expect("read dir entry").path())
+        .filter(|p| p.to_str().is_some_and(|s| s.ends_with(".session.json")))
+        .collect();
+    paths.sort();
+    assert_eq!(paths.len(), 3, "the three tr30 logs are not all in {}", dir.display());
+
+    let mut failures = Vec::new();
+    for path in &paths {
+        let name = path.file_name().and_then(|n| n.to_str()).unwrap_or("?").to_string();
+        let raw = fs::read_to_string(path).unwrap_or_else(|e| panic!("read {}: {e}", path.display()));
+        let log: D1Log = serde_json::from_str(&raw).unwrap_or_else(|e| panic!("parse {name}: {e}"));
+        let quarter_ms = 60_000.0 / log.bpm as f64;
+        let click_total = log.subdivision.max(1);
+
+        // The audible quarters: the first expected beat of each index.
+        let mut quarters: Vec<u64> = Vec::new();
+        let mut last_index: Option<u32> = None;
+        for b in &log.expected_beats {
+            if last_index != Some(b.index) {
+                quarters.push(b.timestamp_ms);
+                last_index = Some(b.index);
+            }
+        }
+        let onsets: Vec<u64> = log.detected_onsets.iter().map(|o| o.timestamp_ms).collect();
+
+        let mut inference = RhythmInference::new();
+        let mut locked: Vec<u8> = Vec::new();
+        let (mut qi, mut oi) = (0usize, 0usize);
+        while qi < quarters.len() || oi < onsets.len() {
+            let take_tick = match (quarters.get(qi), onsets.get(oi)) {
+                (Some(&t), Some(&o)) => t <= o,
+                (Some(_), None) => true,
+                _ => false,
+            };
+            if take_tick {
+                inference.update_reference(&BeatTick {
+                    song_position: None,
+                    ts_ns: quarters[qi] * 1_000_000,
+                    beat_index: qi as u32,
+                    is_downbeat: qi % 4 == 0,
+                    expected_interval_ms: quarter_ms,
+                    subdivision_index: 0,
+                    subdivision_total: click_total,
+                    beats_per_bar: 4,
+                    bar_beat: (qi % 4) as u32,
+                });
+                qi += 1;
+            } else {
+                inference.push_onset(onsets[oi] * 1_000_000);
+                oi += 1;
+            }
+            inference.refit();
+            if inference.is_locked() && !locked.contains(&inference.current_divisor()) {
+                locked.push(inference.current_divisor());
+            }
+        }
+        let divisor = inference.current_divisor();
+
+        // Score the run against the grid the inference settled on.
+        let mut positions: Vec<u64> = quarters.iter().map(|&q| q * 1_000_000).collect();
+        let step_ns = (quarter_ms * 1_000_000.0) as u64 / divisor.max(1) as u64;
+        for &q in &quarters {
+            for &j in &virtual_tick_offsets(click_total, divisor) {
+                positions.push(q * 1_000_000 + step_ns * j as u64);
+            }
+        }
+        positions.sort_unstable();
+        let expected: Vec<ExpectedBeat> = positions
+            .iter()
+            .enumerate()
+            .map(|(i, &ts)| ExpectedBeat {
+                index: i as u32,
+                timestamp_ms: ts / 1_000_000,
+                is_accent: true,
+                expected_bpm: log.bpm,
+            })
+            .collect();
+        // Scored by the session end's own matcher (POSTMATCH_1), whose
+        // window at 120 BPM is 80 ms; `match_and_score` is the fixtures'
+        // older baseline and has a narrower one.
+        let decisions = recompute_matches(&log.detected_onsets, &expected);
+        let total = decisions.len() as u32;
+        let hits = decisions
+            .iter()
+            .filter(|m| m.classification != Classification::Miss)
+            .count() as u32;
+        eprintln!(
+            "  [{name}] locked {locked:?}, divisor {divisor}, {} onsets, {hits} hits of {total} expected beats",
+            onsets.len()
+        );
+
+        if locked.iter().any(|&d| d > 1) || divisor != 1 {
+            failures.push(format!(
+                "[{name}] one note a beat locked {locked:?} (divisor {divisor}): {hits} hits of {total}"
+            ));
+        }
+        // Every note was heard 52 to 73 ms after its click, inside the
+        // quarter grid's matching window: against the quarter grid the
+        // run is 27 or 28 hits of its 30 beats, nowhere near the floor.
+        if total != quarters.len() as u32 || hits < 27 {
+            failures.push(format!(
+                "[{name}] scored {hits} hits of {total} expected beats; the run has {} quarters",
+                quarters.len()
+            ));
+        }
+    }
+    assert!(failures.is_empty(), "finding (30):\n  - {}", failures.join("\n  - "));
 }

@@ -24,6 +24,7 @@ if (flag("--help") || flag("--list")) {
   --only <a,b>     run only these journeys (names or their number, e.g. practice-day or 2)
   --no-build       use the binary already built (default: build it first, with the coach's
                    model compiled in: --features coach-llm,detect-tract, CPU llama.cpp)
+  --software-gl    use Mesa llvmpipe for the app's OpenGL on Xvfb (requires eglinfo)
   --app <path>     the app binary (default: $CARGO_TARGET_DIR or src-tauri/target, release/yames)
   --out <dir>      where the report folders go, one per journey (default: a new temp dir)
   --models <dir>   where Qwen3-4B-Q4_K_M.gguf / Qwen3-8B-Q4_K_M.gguf are, for the model journey
@@ -48,6 +49,26 @@ if (!chosen.length) {
 }
 
 const TOOLS = ["Xvfb", "xdpyinfo", "dbus-daemon", "pipewire", "wireplumber", "pipewire-pulse", "pactl", "parec", "pacat", "WebKitWebDriver"];
+const softwareGL = flag("--software-gl");
+const appEnv = {};
+if (softwareGL) {
+  TOOLS.push("eglinfo");
+  const dataDirs = (process.env.XDG_DATA_DIRS || "/usr/local/share:/usr/share").split(":").filter(Boolean);
+  const mesa = ["/etc", ...dataDirs]
+    .map((dir) => join(dir, "glvnd/egl_vendor.d/50_mesa.json")).find(existsSync);
+  if (!mesa) {
+    console.error("--software-gl requires the Mesa EGL vendor manifest (glvnd/egl_vendor.d/50_mesa.json)");
+    process.exit(2);
+  }
+  // LIBGL_ALWAYS_SOFTWARE is a Mesa setting. GLVND can select a different
+  // EGL vendor even under Xvfb, so name the vendor and its software driver.
+  Object.assign(appEnv, {
+    __EGL_VENDOR_LIBRARY_FILENAMES: mesa,
+    __GLX_VENDOR_LIBRARY_NAME: "mesa",
+    LIBGL_ALWAYS_SOFTWARE: "1",
+    GALLIUM_DRIVER: "llvmpipe",
+  });
+}
 const tauriDriver = process.env.TAURI_DRIVER || join(process.env.HOME, ".cargo", "bin", "tauri-driver");
 const missing = TOOLS.filter((t) => spawnSync("sh", ["-c", `command -v ${t}`]).status !== 0);
 if (!existsSync(tauriDriver)) missing.push("tauri-driver (cargo install tauri-driver --locked)");
@@ -82,7 +103,7 @@ const dirty = spawnSync("git", ["-C", repo, "status", "--porcelain", "--", "src"
 const summary = [];
 let exitCode = 0;
 for (const j of chosen) {
-  const world = new AppWorld({ app, tauriDriver });
+  const world = new AppWorld({ app, tauriDriver, appEnv });
   const journey = new Journey({
     name: j.name,
     title: j.title,
@@ -94,6 +115,17 @@ for (const j of chosen) {
   console.log(`\n=== ${j.name}: ${j.title} (profile ${world.env.dirs.root})`);
   try {
     await world.up();
+    if (softwareGL) {
+      const probe = spawnSync("eglinfo", ["-B", "-p", "x11"], {
+        env: world.env.env(appEnv), encoding: "utf8", timeout: 10000,
+      });
+      const renderer = probe.stdout?.split("\n").find((line) => /renderer:.*llvmpipe/i.test(line));
+      if (probe.status !== 0 || !renderer) {
+        const reason = probe.error?.message || probe.stderr?.trim() || "llvmpipe renderer missing from eglinfo";
+        throw new Error(`--software-gl could not open a Mesa llvmpipe EGL context on ${world.env.vars.DISPLAY}: ${reason}`);
+      }
+      journey.note(`Xvfb EGL with --software-gl: ${renderer.trim()}`);
+    }
     journey.meta.rtThreads = world.env.rtThreads;
     journey.meta.calibration = world.calibration?.offsetMs?.toFixed?.(1);
     await j.run(journey, world, { models: opt("--models", process.env.YAMES_E2E_MODELS ?? null), repo });

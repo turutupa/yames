@@ -363,11 +363,39 @@ pub fn set_playing(
                 s.count_in = crate::state::CountIn::default();
             }
             drop(s);
-            tempo_ctx.set_playing(running);
+            // A Play that finds the timed exercise held leaves the hold where
+            // it is (only Resume or Stop end it), and so leaves the onset
+            // detector off with it, as `set_timed_transport_paused` set it.
+            tempo_ctx.set_playing(running && !engine.is_timed_transport_held());
         }
     }
 
     emit_state_changed(&state, &app_handle);
+}
+
+/// Hold the timed exercise's audio clock. The transport still belongs to the
+/// current exercise; a real Stop will release it and reset the next start.
+///
+/// Refused, with `engine::HOLD_REFUSED`, while a graded schedule is loaded or
+/// a take is recording (fw-pause review, F3). The session only holds its
+/// ungraded timed steps, and `useSessionRun`'s queue logs a refusal and goes on.
+#[tauri::command]
+pub fn set_timed_transport_paused(
+    paused: bool,
+    engine_state: State<EngineState>,
+    tempo_ctx: State<SharedTempoContext>,
+    timing_analyzer: State<SharedTimingAnalyzer>,
+) -> Result<(), String> {
+    // Read before the engine is locked, so the two locks are never held together.
+    let graded = paused
+        && timing_analyzer
+            .lock()
+            .map(|ta| ta.has_score_schedule())
+            .unwrap_or(false);
+    let engine = engine_state.0.lock().unwrap();
+    engine.set_timed_transport_paused(paused, graded)?;
+    tempo_ctx.set_playing(!paused && engine.is_running());
+    Ok(())
 }
 
 #[tauri::command]
@@ -1633,6 +1661,7 @@ pub async fn start_evaluation(
         let listener = midi.lock().unwrap();
         listener.set_onset_callback(move |velocity| {
             let onset = crate::onset::Onset {
+                rhythm_ts_ns: None,
                 ts_ns: crate::clock::now_ns(),
                 amplitude: velocity as f32 / 127.0,
                 centroid: 0.0, // no spectral info from MIDI
@@ -2029,12 +2058,17 @@ pub fn get_take_grade(
 #[tauri::command]
 pub fn load_score_schedule(
     schedule: crate::score::ScoreSchedule,
+    song_clock: Option<crate::score::SongScoreClock>,
     pass_bars: Option<Vec<crate::score::PassBar>>,
     notes: Option<Vec<crate::pitch::ScoreNote>>,
     details: Option<Vec<crate::score::verify::NoteDetail>>,
     timing_analyzer: State<SharedTimingAnalyzer>,
     audio_input: State<SharedAudioInput>,
+    engine_state: State<EngineState>,
 ) -> Result<(), String> {
+    // Not graded while a timed exercise is held (fw-pause round 2, R2). The
+    // engine is read and released before the analyzer is locked.
+    engine_state.0.lock().map_err(|e| format!("Lock failed: {e}"))?.refuse_while_held()?;
     // The device's rate sizes the buffer a Take's audio is kept in. Read
     // before the analyzer is locked, so the two locks are never held together.
     let input_rate = audio_input.lock().ok().map(|ai| ai.sample_rate());
@@ -2047,6 +2081,7 @@ pub fn load_score_schedule(
         notes.unwrap_or_default(),
         details.unwrap_or_default(),
         input_rate,
+        song_clock,
     );
     Ok(())
 }
@@ -4673,9 +4708,10 @@ pub async fn load_song(
     app_handle: AppHandle,
     transport: crate::song::SongTransport,
     backing: Option<crate::song::SongBacking>,
+    preserve_timed_position: Option<bool>,
 ) -> Result<SongLoaded, String> {
     tokio::task::spawn_blocking(move || {
-        let loaded = build_and_install_song(&app_handle, &transport, backing.as_ref())?;
+        let loaded = build_and_install_song(&app_handle, &transport, backing.as_ref(), preserve_timed_position == Some(true))?;
         // Kept for `set_song_range`, and only once the compile succeeded: a
         // transport that would not build is not one to rebuild later.
         *app_handle
@@ -4719,6 +4755,7 @@ fn build_and_install_song(
     app_handle: &AppHandle,
     transport: &crate::song::SongTransport,
     backing: Option<&crate::song::SongBacking>,
+    preserve_timed_position: bool,
 ) -> Result<SongLoaded, String> {
     let rate = jam_rate(app_handle);
     // The click's resolution while the song plays. The app's own, taken here
@@ -4801,7 +4838,11 @@ fn build_and_install_song(
         // and the mixer prefers the song — which is the right answer, and
         // still a window where the jam's bar line could fire under it.
         engine.set_jam_table(None);
-        engine.set_song_table(Some(table));
+        if preserve_timed_position {
+            engine.set_retimed_song(table);
+        } else {
+            engine.set_song_table(Some(table));
+        }
     }
     // A drill climbing its own ladder under a song would be two things moving
     // the tempo, and a count-in the metronome armed would be a second one
@@ -4913,7 +4954,7 @@ pub fn clear_song(
 /// played is clamped into it: a click past the end of a portion means the end
 /// of the portion, not silence.
 #[tauri::command]
-pub fn seek_song(tick: u32, engine_state: State<EngineState>) -> Result<(), String> {
+pub fn seek_song(tick: u32, engine_state: State<EngineState>) -> Result<u64, String> {
     let engine = engine_state.0.lock().unwrap();
     let Some(table) = engine.song_table() else {
         return Err("there is no song loaded to seek in".to_string());
@@ -4925,7 +4966,8 @@ pub fn seek_song(tick: u32, engine_state: State<EngineState>) -> Result<(), Stri
     // the two cannot disagree about where bar 34 beat 3 is, whatever the
     // tempo map and the speed did to it.
     engine.seek_song(table.sample_at_tick(tick));
-    Ok(())
+    // A buffer started before this fence may still be waiting for the speakers.
+    Ok(crate::clock::now_ns())
 }
 
 /// Play the song's other parts out of a sound set of the player's own.
@@ -4991,7 +5033,7 @@ pub async fn set_song_range(
         if let Some(tick) = start_tick {
             src.transport.start_tick = tick;
         }
-        match build_and_install_song(&app_handle, &src.transport, src.backing.as_ref()) {
+        match build_and_install_song(&app_handle, &src.transport, src.backing.as_ref(), false) {
             Ok(loaded) => {
                 // AND A COUNT-IN THE CLICK HAD ARMED IS SPENT, exactly as
                 // `load_song` spends one (W37 item 2). A song's count-in is
@@ -5273,6 +5315,9 @@ pub fn start_take(
     let everything = sound == crate::take::TakeSound::Everything;
     let (handoff, out_sr, out_sr_watch, output_latency_us, song, output_device) = {
         let engine = engine_state.0.lock().unwrap();
+        // Not recorded while a timed exercise is held (fw-pause round 2, R2):
+        // the take's sidecar reads its position as start plus elapsed.
+        engine.refuse_while_held()?;
         (
             engine.take_handoff(),
             engine.output_sample_rate(),

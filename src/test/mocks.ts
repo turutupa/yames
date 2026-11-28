@@ -68,6 +68,7 @@ const DEFAULT_INVOKE_MAP: Record<string, InvokeFn> = {
   set_subdivision: () => undefined,
   toggle_playback: () => undefined,
   set_playing: () => undefined,
+  set_timed_transport_paused: () => undefined,
   set_widget_mode: () => undefined,
   set_always_on_top: () => undefined,
   set_widget_always_on_top: () => undefined,
