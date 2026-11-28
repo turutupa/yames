@@ -926,6 +926,23 @@ model stops hearing dead octave strings there is not much left for it.
   acceptable, or the bar is BP-or-better on the suite (then n1m-g's recipe
   needs its GuitarSet seeds fixed).
 
+**Relay calls (2026-11-28, under the owner's standing "follow your
+recommendations"):**
+
+1. The slide-timing cell (24 notes from one Take) is too thin to veto a
+   model. The evidence is widened first: more slide Takes in the fast bench as
+   a NEW cell family (several Takes, every chain, slid-to and slid-from, a few
+   tempos), the old cell and its baseline kept comparable, BP baselines made,
+   and a fresh independent review of the bench addition before it gates.
+   Once merged, the old 24-note cell becomes advisory and the new family
+   gates.
+2. The bar stays strict: a candidate must be at least as good as BP on the
+   dead-string suite (the coach's job includes "that string didn't ring").
+   Work continues on n1m-g's recipe to cut its seed variance. Target: 3 of 4
+   seeds pass all four gates and are 0 worse than BP on the suite.
+3. The octave-onset rule v2 gets a second independent review now; fix what
+   it finds; it stays off by default.
+
 **(a) The octave-onset rule v2** (branch `mvp-ml-octave-onset`, b91f01c3;
 write-up `plans/ml/results/octave-onset-rule.md` there). The review's
 findings are fixed: the partner must lie below (12/24/36; optionally 19/31)
