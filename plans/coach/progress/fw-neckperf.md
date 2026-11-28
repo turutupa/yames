@@ -131,3 +131,29 @@ Nothing blocks a merge. One idea, not done: on adapters where the probe is skipp
 flat on its own; the step-down and the 30 fps fallback are all it gets. A non-blocking probe (GPU timer queries, or the
 step-down running out of steps counting as a slow strike) would cover it, but it changes behaviour on every platform and
 needs measuring first.
+
+## Review round (independent review: MERGE, `fw-neckperf-review.md`)
+
+`99c6efbc` fixes F1, F3 and F4. Each test was run with its fix reverted locally, and it failed:
+
+- **F1:** after a WebGL context restore, `onRestored` warms the programs again before it asks for the next frame.
+  Test: "warms the programs again after a WebGL context restore".
+- **F3:** in the prewarm, the warm-up and the probe's frames now run in separate tasks. Test: "built ahead of need,
+  draws the warm-up and the probe's frames in separate tasks". A timer set during the warm-up must have fired before
+  the probe runs.
+- **F4:** the warm-up frame moved into `engine/warm.ts` (`warmFrame`). It restores visibility, culling, the scissor
+  rect and scissor test, and `autoClear`, even when a draw throws.
+  - `warm.test.ts` checks this with no GPU. It also checks that the spare marker goes back to the pool: a second
+    loan and a `setNotes` add no new marker.
+  - Each restore was removed in turn and its test failed.
+- **F2 is not done.** That is the auto-flat for a weak Windows GPU once the step-down runs out. The coordinator is carding it until R1 is
+  measured on the RTX.
+
+Gates on `e242bd4e`, through the queue (job 4693, load 12-17):
+- tsc: passed.
+- `vitest src/stage3d`: 197 passed (11 files).
+- Playwright smooth, neck and stage: 64 passed, 1 failed.
+  - The one failure: "session-playing … (the neck)" had a 166 ms long task in all three windows. The link-wait check in
+    the same test passed, so the task was not a shader link.
+  - Alone (job 4694, load 30-64), the test passed 6 of 6 on `e242bd4e`, with 0 long tasks. `71a619d4`, from before
+    the review, also passed 6 of 6. I count it as load.
