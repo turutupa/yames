@@ -38,6 +38,7 @@ import {
   minGapPx,
   nextOnsetIndex,
   noteSize,
+  runwayLeadMs,
   runwayModel,
   stripOffset,
   usedStrings,
@@ -220,11 +221,13 @@ export function Runway({ take, beat, playing, paused = false, lights, collapsed 
     const display = new DisplayClock();
     let frame = 0;
     let previous = 0;
+    let frameMs = 0;
     let drawn = -Infinity;
     const step = (now: number) => {
       frame = requestAnimationFrame(step);
       if (previous > 0) {
         const delta = now - previous;
+        frameMs = frameMs > 0 ? frameMs * 0.9 + delta * 0.1 : delta;
         display.sample(delta);
         if (delta < 250) takeRate.sample(delta, display.ms);
       }
@@ -236,8 +239,8 @@ export function Runway({ take, beat, playing, paused = false, lights, collapsed 
       const next = cursorTickAt(take.score, m, now, {
         percent: 100,
         endTick: model.endTick,
-        // The strip transform is written in this frame's paint cycle.
-        leadMs: 0,
+        // Where the strip should be when this frame reaches the screen.
+        leadMs: runwayLeadMs(frameMs),
       });
       motion.current = next.motion;
       place(next.tick);

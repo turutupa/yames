@@ -85,13 +85,17 @@ for (const size of [WIDE, NARROW]) {
     });
     expect(crossings.map(({ beat }) => beat)).toEqual([4, 5, 6]);
     for (const { beat, early, on, late, radius, quarterSpacing } of crossings) {
-      // A held frame can leave the center approaching from the right. It
-      // cannot put it past the line before the click. Limit the allowed lag
-      // to one 30 Hz frame and keep it well inside even the smallest circle.
+      // A held frame can leave the center approaching from the right. Limit
+      // the allowed lag to one 30 Hz frame and keep it well inside even the
+      // smallest circle. The DOM is measured here, not the screen: the strip
+      // is placed one display frame ahead (`runwayLeadMs`, at most 20 ms),
+      // because what this frame writes is composited a frame later. So at
+      // the click the DOM may be that far past the line, and no further.
       const roundingPx = 0.5;
       const allowedLag = Math.min(quarterSpacing * (1000 / 30) / beatMs + roundingPx, radius / 4);
+      const allowedLead = quarterSpacing * 20 / beatMs + roundingPx;
       expect(early, `before click ${beat}, in pixels`).toBeGreaterThan(allowedLag);
-      expect(on, `ahead of click ${beat}, in pixels`).toBeGreaterThanOrEqual(-roundingPx);
+      expect(on, `ahead of click ${beat}, in pixels`).toBeGreaterThanOrEqual(-allowedLead);
       expect(on, `behind click ${beat}, in pixels`).toBeLessThanOrEqual(allowedLag);
       expect(late, `after click ${beat}, in pixels`).toBeLessThan(-allowedLag);
     }
