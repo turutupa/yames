@@ -738,6 +738,82 @@ with BP, not that it is safe. Not fixed in leg 7.
   gates during development (the `gaps` drills cut the leak from 66% to 45%,
   the direction to push).
 
+### Leg 8 (2026-11-27): two routes at the dead-string leak (card #138)
+
+Coordinator brief: no promotion (leg 7 stands: n1i / n1k count 97-102 of 154
+dead octave strings heard, BP 12). The owner wants training to go ahead, on
+the routes most likely to fix the leak: (a) the octave-onset verifier rule,
+off by default, 0 worse with BP and cutting the leak; (b) training data:
+dead-string chords whose muted pitch class rings an octave away, retrain
+from n1b-clean with n1i's settings, 3+ seeds, gated on the dead-string suite
+as well as the four leg-6 gates. New machine rule: every Yames job goes
+through `~/.local/bin/job --priority low` (wrappers `~/projects/.ml8/`).
+
+**Synth fix (card #140, from the T1 track) taken in first.** synth-v1
+rendered slid-to notes as picks (2,437 of 2,580 slide labels) and a slide's
+start as a hammer-on; factory `--synth-rev 3` and set synth-v3 fix it, and
+the bench defaults to `--bench-synth 2` with its own baselines
+(`fast-synth2*.json`). `mvp-ml-t1` is merged into `mvp-ml` (2913c3e8; T1
+flags off). From here: **new N1 data is rendered at synth-rev 3, retrains
+use synth-v3 (not synth-v1), and gates are the bench-synth-2 baselines.**
+The dead-string suite has no slides, so both synths render it alike: its
+version-2 baseline `dead-strings-synth2.json` was made through the queue
+(`run --suite dead-strings --bench-synth 1 --check` 0 / 0 against
+`dead-strings.json`, then `--update-baseline`; the two files' 152 metrics
+are equal). BP fast against `fast-synth2.json`: 0 worse / 0 better (1,653).
+
+**Every earlier N1 fails one cell on bench synth 2** (`~/projects/.ml8/rebench.sh`):
+`good|all|slide_to|verifier_scatter_ms` 5.2 ms (BP) -> n1i-s2 17.6, n1f
+15.8, n1j-c 16.5, n1k-s3 9.0 (n=24, paired). They were trained on synth-v1,
+where a slid-to note was a pick; on audio where it slides, their start time
+for it scatters. Nothing else moves. So n1i-s2's "0 worse" was on the old
+bench; on the corrected one it is 1 worse. Retrains on synth-v3 should fix it
+(n1l-c below is the control).
+
+**(b) Training data: drill `deadoct`, set synth-dead-v1** (1534c8c7).
+`factory/takes.py`: every gap is a STRUCK dead inner string (a thump at the
+strum, labelled no note), 80% an octave (12/24/36) of a sounding string of
+the shape, 20% a fifth above a lower one (7/19, the suite's "plain" leaks
+are of this kind); each shape is played clean then dead (or the reverse) so
+the call is strum by strum on the same chord; the suite's 24 (shape, dead
+string) pairs at the nut are never struck dead (`DEAD_SUITE_HELD_OUT`), so
+the suite stays a test (and it is rendered by a different synth, the
+bench's Rust one). synth-dead-v1: 1,000 drills, synth-rev 3, seed 20261119.
+Runs (config.json): **n1l, n1l-s2, n1l-s3** = n1i's settings with synth-v3
+in place of synth-v1 and synth-dead-v1 at 0.12 (`synth-v3:0.33,
+synth-oct-v1:0.12, synth-dead-v1:0.12, guitarset-v1:0.25, techs-v1:0.18`,
+octave weights on the three synthetic sets); **n1l-c** = n1i's settings on
+synth-v3 alone (seed 20261120): the control for the synth fix. Gates:
+detect:check 0 worse against `fast-synth2.json`, dead chord tone 0 of 14,
+GuitarSet 05 chord tones declined <= 3.9%, Five guitar >= BP, and the suite
+against `dead-strings-synth2.json` (dead octave / plain strings heard; clean
+octave tones confirmed). Results: pending (queued, one at a time).
+
+**(a) The octave-onset rule v2** (branch `mvp-ml-octave-onset`, b91f01c3;
+write-up `plans/ml/results/octave-onset-rule.md` there). The review's
+findings are fixed: the partner must lie below (12/24/36; optionally 19/31)
+and have plainly started (its onset output >= 0.5); the tone's own start is
+the onset output alone, within +-40 ms of the strum; the soft path reads the
+partner capped; the env var is read once. `YAMES_VERIFY_OCTAVE_ONSET=
+own=<t>,ratio=<r>,partner=<p>,nineteen,probe`; `probe` records the evidence
+and changes nothing. Simulated from probe runs (exact for verdicts):
+
+| model | setting | BP-relative fast chord cells worse | dead heard /14 | GS05 chord confirmed | suite dead octave heard /154 | suite dead plain /56 | suite clean octave confirmed |
+|---|---|---|---|---|---|---|---|
+| BP | off / any setting tried | 0 | 0 | 82.7 (82.6 at own=0.5) | 12 | 0 | 57.0 |
+| n1i-s2 | off | 0 | 0 | 88.8 | 102 | 17 | 89.6 |
+| n1i-s2 | own=0.5 | 0 | 0 | 88.5 | 60 | 17 | 76.0 |
+| n1i-s2 | ratio=0.5 | 0 | 0 | 88.6 | 65 | 17 | 78.6 |
+| n1i-s2 | ratio=0.7 | 0 | 0 | 88.2 | 53 | 17 | 69.9 |
+| n1j-c | own=0.5 | 0 | 1 | 88.2 | 32 | 14 | 76.2 |
+| n1j-c | ratio=0.7 | 0 | 1 | 87.9 | 27 | 14 | 71.5 |
+
+v2 is inert with BP at every setting tried (v1 at 0.5 was 3 worse) and cuts
+N1's octave leak by 40-50%, at the price of confirming 14-20 points fewer
+clean octave tones; it cannot touch the plain (fifth) leaks (`nineteen`
+changes nothing: those dead strings' fifth partners are not what the model
+reads). Confirmation runs (real verdicts, Take passes): queued.
+
 ### T1, the technique classifier: trained and measured (leg 2)
 
 Per onset, 46 ms before to 140 ms after, log mel, a CNN (`train/t1.py`, width

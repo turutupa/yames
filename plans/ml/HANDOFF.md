@@ -1,4 +1,27 @@
 # ML track: handoff
+
+## Leg 8 (2026-11-27, account dgx-personal; card #138)
+
+Brief: no promotion; fix the dead-string leak by (a) the octave-onset rule
+(off by default, 0 worse with BP, must cut the leak) and (b) training data
+(dead strings an octave from a sounding string), 3+ seeds, gated on the suite
+too. Every Yames job: `~/.local/bin/job submit --name yames-ml-<x> --priority
+low --setenv JOBQ_PROJECT=yames ...` (no flock/systemd-run, no dgx-mode full).
+Wrappers: `~/projects/.ml8/` (train-eval.sh <run>, rebench.sh, oct-probe.sh,
+oct-confirm.sh, merge-check.sh). Numbers: PROGRESS "Leg 8".
+
+Done: mvp-ml-t1 merged into mvp-ml (bench synth 2 default, synth-rev 3);
+`dead-strings-synth2.json`; old N1 runs are 1 worse on bench synth 2 (slid-to
+timing); drill `deadoct` + set synth-dead-v1; runs n1l/-s2/-s3 (synth-v3 +
+synth-dead-v1) and n1l-c (control) queued as a chain (jobs 4604-4607); rule
+v2 on `mvp-ml-octave-onset` (b91f01c3), inert with BP in simulation, cuts
+n1i-s2's octave leak 102 -> 53-65 of 154; confirmation job 4615.
+
+Next: read n1l* with `train-eval.sh`'s outputs
+(`~/projects/.models/yames-ml/<run>/<run>-final.{bench,gs05}.log`,
+`.detect-bench/ds-<run>-final`; `tools/ml/scripts/ds_summary.py`); Five guitar
+for any run that passes; the rule on the best n1l; second review of rule v2.
+
 # T1-5, resumed 11-21 evening (cards #140, #141): branch `mvp-ml-t1`
 
 The first T1-5 agent stopped at 19:17 (budget). Resumed by a new agent running as the Linux user `dgx-delgado`
