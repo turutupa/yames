@@ -17,25 +17,39 @@
 //!   * it is an acoustic note (a MIDI note carries no audio rig's lag, and
 //!     must not be written under an audio input's name);
 //!   * the detector heard it clearly ([`MIN_ONSET_CONFIDENCE`]);
-//!   * the pairing is the only one possible: the grid being scored is no
-//!     finer than [`MIN_STEP_MS`], so the matching window (80 ms at most)
-//!     reaches no other tick, and no other note was in this tick's window.
+//!   * the pairing is the only one possible: no other note was in this
+//!     tick's window, and the grid being scored is no finer than
+//!     [`MIN_STEP_MS`], so the matching window (80 ms at most) reaches no
+//!     other tick whatever the matcher's calibration was.
+//!
+//! Notes on a finer grid, down to [`FINE_MIN_STEP_MS`], are kept apart
+//! (`LagSource::FineGrid`). Their pairing is only as good as the calibration
+//! the matcher had: one that was a grid step out pairs every note with the
+//! tick next door, tightly. So they can refine a stored lag they agree with,
+//! and nothing else; a session of fast sixteenths keeps a right entry fresh
+//! and cannot make or move one.
 //!
 //! **Notes against the click** ([`LagEvidence::heard`], [`LagEvidence::tick`]):
 //! every acoustic note's distance from the quarter click before it, folded
 //! onto a step of at least [`FOLD_MIN_MS`]. This asks the matcher nothing, so
-//! it still works when the matcher, seeded with a cache that is far off (or
-//! with none on a rig more than its window behind), pairs nothing at all. It
-//! is used only then (`starved`): on a session the matcher can follow, the
-//! matcher's own pairing is the better evidence, because it knows the grid.
-//! Both the count and the notes are taken only while the grid being scored
-//! is a coarse one ([`MIN_STEP_MS`]): on a finer one the matcher's pairings
-//! prove nothing either way, and a figure that sits between the clicks would
-//! fold onto a lag no rig has.
+//! it still works when the matcher, seeded with a cache that is far off,
+//! pairs nothing at all. It is used only then (`starved`): on a session the
+//! matcher can follow, the matcher's own pairing is the better evidence,
+//! because it knows the grid. Both the count and the notes are taken only
+//! while the grid being scored is a coarse one ([`MIN_STEP_MS`]): on a finer
+//! one the matcher's pairings prove nothing either way, and a figure that
+//! sits between the clicks would fold onto a lag no rig has.
 //!
-//! Either kind becomes an estimate the same way ([`estimate_of`]): the median
+//! Each kind becomes an estimate the same way ([`estimate_of`]): the median
 //! after outliers are dropped, refused outright when the notes are too few,
 //! too spread, a mixture, drifting, or outside what a rig can be.
+//!
+//! One thing the estimate inherits from the matcher and does not correct:
+//! the loop scores a tick `window + 30 ms` after the tick itself, wherever
+//! its calibration is, so on a rig some 85 ms behind the latest notes of a
+//! loose player arrive after their tick is gone. The matched notes are then
+//! cut on the late side and their median is a few ms early (the matcher's
+//! own running median is cut the same way).
 
 use std::collections::VecDeque;
 
@@ -49,6 +63,9 @@ pub const WARM_UP_NOTES: usize = 16;
 /// it belongs to that tick and no other. Quarters at any tempo, eighths to
 /// 166 BPM, triplets to 111, sixteenths to 83.
 pub const MIN_STEP_MS: f64 = 180.0;
+/// The finest grid step whose matched notes are kept at all, ms (as
+/// `LagSource::FineGrid`): sixteenths to 150 BPM, sextuplets to 100.
+pub const FINE_MIN_STEP_MS: f64 = 100.0;
 /// The detector's confidence under which a note is not a clear one (its own
 /// "hard to hear you" level, `onset::Onset::confidence`).
 pub const MIN_ONSET_CONFIDENCE: f32 = 0.5;
@@ -60,6 +77,11 @@ pub const FOLD_MIN_MS: f64 = 300.0;
 pub const FOLD_EARLY_MS: f64 = 40.0;
 /// How many notes an estimate needs at the least.
 pub const ESTIMATE_MIN_NOTES: usize = 32;
+/// How many notes a provisional estimate needs: one that is only good for a
+/// rig with nothing stored at all, where the alternative is no entry (the
+/// figure the cache used to be written from had 16 notes too, and they were
+/// the warm-up).
+pub const PROVISIONAL_MIN_NOTES: usize = 16;
 /// The spread past which an estimate is refused, ms: half the notes within
 /// this of their median (the measure `timing::GRID_LAG_EVIDENCE_SPREAD_MS`
 /// uses, and its value). A player on the click who spreads 25 ms is 17;
@@ -83,15 +105,20 @@ pub const SAMPLES_KEPT: usize = 1024;
 /// A session's estimate is handed over again each time this many more notes
 /// are in it, so that a session that never ends cleanly is not lost.
 pub const HAND_OVER_EVERY_NOTES: usize = 64;
-/// The matcher is starved when it paired less than this share of the
-/// acoustic notes heard against the click while a coarse grid was scored.
+/// The matcher is starved when the notes it paired are less than this share
+/// of the clicks that had a note against them, while a coarse grid was
+/// scored. By clicks, not notes: a strummed chord is several onsets and one
+/// pairing.
 pub const STARVED_BELOW: f64 = 0.3;
 
 /// Where an estimate came from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LagSource {
-    /// Notes the matcher paired with a tick.
+    /// Notes the matcher paired with a tick of a coarse grid.
     Matched,
+    /// Notes the matcher paired on a finer grid: good for refining a stored
+    /// lag they agree with, and for nothing else.
+    FineGrid,
     /// Notes against the click, in a session the matcher could not follow.
     Click,
 }
@@ -103,7 +130,8 @@ pub struct LagEstimate {
     pub offset_ms: f64,
     /// Half the notes are within this of the median, ms.
     pub spread_ms: f64,
-    /// The notes it rests on, outliers not counted.
+    /// The notes it rests on, outliers not counted. Under
+    /// [`ESTIMATE_MIN_NOTES`] it is provisional.
     pub notes: u32,
     pub source: LagSource,
 }
@@ -141,7 +169,11 @@ fn median_and_spread(values: &[f64]) -> (f64, f64) {
 /// The estimate a run of `stamp - tick` gives, oldest first, or `None` when
 /// it gives none (the module's last paragraph).
 pub fn estimate_of(offsets_ms: &[f64], source: LagSource) -> Option<LagEstimate> {
-    if offsets_ms.len() < ESTIMATE_MIN_NOTES || offsets_ms.iter().any(|v| !v.is_finite()) {
+    estimate_from(offsets_ms, source, ESTIMATE_MIN_NOTES)
+}
+
+fn estimate_from(offsets_ms: &[f64], source: LagSource, least: usize) -> Option<LagEstimate> {
+    if offsets_ms.len() < least || offsets_ms.iter().any(|v| !v.is_finite()) {
         return None;
     }
     // Outliers: past three standard deviations as the spread reads them
@@ -150,7 +182,7 @@ pub fn estimate_of(offsets_ms: &[f64], source: LagSource) -> Option<LagEstimate>
     let (first_median, first_spread) = median_and_spread(offsets_ms);
     let reach = (3.0 * 1.4826 * first_spread).max(15.0);
     let kept: Vec<f64> = offsets_ms.iter().copied().filter(|v| (v - first_median).abs() <= reach).collect();
-    if kept.len() < ESTIMATE_MIN_NOTES || (kept.len() as f64) < ESTIMATE_MIN_KEPT * offsets_ms.len() as f64 {
+    if kept.len() < least || (kept.len() as f64) < ESTIMATE_MIN_KEPT * offsets_ms.len() as f64 {
         return None;
     }
     let (offset_ms, spread_ms) = median_and_spread(&kept);
@@ -213,6 +245,8 @@ pub struct LagEvidence {
     matched_coarse: usize,
     /// `stamp - tick` of the matched notes that are evidence, oldest first.
     matched: VecDeque<f64>,
+    /// The same on a finer grid.
+    matched_fine: VecDeque<f64>,
     /// The last quarter clicks: time (ns), the quarter's length (ms), and
     /// whether the grid scored from it was a coarse one.
     clicks: VecDeque<(u64, f64, bool)>,
@@ -220,6 +254,9 @@ pub struct LagEvidence {
     unplaced: VecDeque<u64>,
     /// Acoustic notes put against a click while a coarse grid was scored.
     placed: usize,
+    /// Such clicks with at least one note against them, and the last one.
+    clicks_played: usize,
+    last_click_played_ns: u64,
     /// Their distance from that click, folded, oldest first.
     against_click: VecDeque<f64>,
     /// Evidence notes of both kinds counted so far, and that count at the
@@ -241,21 +278,23 @@ impl LagEvidence {
         if !note.acoustic {
             return;
         }
-        if !(note.step_ms >= MIN_STEP_MS) {
-            return;
+        let coarse = note.step_ms >= MIN_STEP_MS;
+        if coarse {
+            self.matched_coarse += 1;
         }
-        self.matched_coarse += 1;
         if self.matched_seen <= WARM_UP_NOTES
             || note.rival
             || note.confidence < MIN_ONSET_CONFIDENCE
+            || !(note.step_ms >= FINE_MIN_STEP_MS)
             || !note.offset_ms.is_finite()
         {
             return;
         }
-        if self.matched.len() == SAMPLES_KEPT {
-            self.matched.pop_front();
+        let kept = if coarse { &mut self.matched } else { &mut self.matched_fine };
+        if kept.len() == SAMPLES_KEPT {
+            kept.pop_front();
         }
-        self.matched.push_back(note.offset_ms);
+        kept.push_back(note.offset_ms);
         self.counted += 1;
     }
 
@@ -272,7 +311,7 @@ impl LagEvidence {
     /// the grid the matcher scores from it (`RhythmInference::
     /// effective_interval_ms`).
     pub fn tick(&mut self, tick_ns: u64, quarter_ms: f64, scored_step_ms: f64) {
-        if !(quarter_ms > 0.0) || self.clicks.back().is_some_and(|&(last, _, _)| tick_ns <= last) {
+        if !(quarter_ms > 0.0 && quarter_ms < 60_000.0) || self.clicks.back().is_some_and(|&(last, _, _)| tick_ns <= last) {
             return;
         }
         if self.clicks.len() == 8 {
@@ -296,7 +335,7 @@ impl LagEvidence {
                 continue;
             };
             let (tick_ns, quarter_ms, coarse) = self.clicks[at];
-            let beat_ends_ns = (tick_ns + (quarter_ms * 1e6) as u64).saturating_sub(early_ns);
+            let beat_ends_ns = tick_ns.saturating_add((quarter_ms * 1e6) as u64).saturating_sub(early_ns);
             if stamp_ns >= beat_ends_ns {
                 if at == last {
                     return;
@@ -309,6 +348,10 @@ impl LagEvidence {
                 continue;
             }
             self.placed += 1;
+            if self.last_click_played_ns != tick_ns {
+                self.last_click_played_ns = tick_ns;
+                self.clicks_played += 1;
+            }
             if self.placed <= WARM_UP_NOTES || quarter_ms < FOLD_MIN_MS {
                 continue;
             }
@@ -327,26 +370,26 @@ impl LagEvidence {
         }
     }
 
-    /// Whether the matcher is not following this session: it has paired
-    /// under [`STARVED_BELOW`] of the acoustic notes heard against the click
-    /// while it scored a coarse grid.
+    /// Whether the matcher is not following this session: while it scored a
+    /// coarse grid, it paired fewer notes than [`STARVED_BELOW`] of the
+    /// clicks that had one.
     pub fn starved(&self) -> bool {
         self.placed >= WARM_UP_NOTES + ESTIMATE_MIN_NOTES
-            && (self.matched_coarse as f64) < STARVED_BELOW * self.placed as f64
+            && (self.matched_coarse as f64) < STARVED_BELOW * self.clicks_played as f64
     }
 
-    /// The session's estimate so far.
+    /// The session's estimate so far. In a session the matcher follows:
+    /// from its coarse-grid notes; failing that from its fine-grid ones; and
+    /// failing that a provisional one from fewer coarse-grid notes.
     pub fn estimate(&self) -> Option<LagEstimate> {
-        let of = |samples: &VecDeque<f64>, source| {
-            let offsets: Vec<f64> = samples.iter().copied().collect();
-            estimate_of(&offsets, source)
-        };
+        let offsets = |samples: &VecDeque<f64>| samples.iter().copied().collect::<Vec<f64>>();
         if self.starved() {
-            let offsets: Vec<f64> = self.against_click.iter().copied().collect();
-            steady_stretches(&offsets)
-        } else {
-            of(&self.matched, LagSource::Matched)
+            return steady_stretches(&offsets(&self.against_click));
         }
+        let coarse = offsets(&self.matched);
+        estimate_of(&coarse, LagSource::Matched)
+            .or_else(|| estimate_of(&offsets(&self.matched_fine), LagSource::FineGrid))
+            .or_else(|| estimate_from(&coarse, LagSource::Matched, PROVISIONAL_MIN_NOTES))
     }
 
     /// The estimate to hand to the cache now, if it is time: `Some(None)` is
@@ -356,7 +399,7 @@ impl LagEvidence {
     /// `closing`.
     pub fn hand_over(&mut self, closing: bool) -> Option<Option<LagEstimate>> {
         let due = match self.handed_over_at {
-            None => self.counted >= ESTIMATE_MIN_NOTES,
+            None => self.counted >= PROVISIONAL_MIN_NOTES,
             // With nothing handed over yet the next few notes may be the
             // ones that make an estimate: look again soon.
             Some(at) => self.counted >= at + if self.handed_over_one { HAND_OVER_EVERY_NOTES } else { 8 },
@@ -409,6 +452,18 @@ mod tests {
     }
 
     #[test]
+    fn sixteen_clear_notes_after_the_warm_up_are_a_provisional_estimate() {
+        let session = |after: usize| evidence_of((0..WARM_UP_NOTES).map(|_| note(70.0)).chain(spread_around(30.0, 6.0, after.max(2)).into_iter().take(after).map(note)));
+        assert_eq!(session(15).estimate(), None);
+        let provisional = session(16).estimate().expect("sixteen tight notes");
+        assert!((provisional.notes as usize) < ESTIMATE_MIN_NOTES);
+        assert!((provisional.offset_ms - 30.0).abs() < 3.0, "{provisional:?}");
+        // Loose ones are not: the same error bar as any estimate.
+        let loose = evidence_of((0..WARM_UP_NOTES).map(|_| note(70.0)).chain(spread_around(30.0, 30.0, 16).into_iter().map(note)));
+        assert_eq!(loose.estimate(), None);
+    }
+
+    #[test]
     fn only_clear_acoustic_notes_with_one_possible_tick_are_evidence() {
         let good = || (0..WARM_UP_NOTES).map(|_| note(30.0)).chain(spread_around(30.0, 10.0, 40).into_iter().map(note));
         assert!(evidence_of(good()).estimate().is_some());
@@ -416,7 +471,9 @@ mod tests {
         assert_eq!(with(|n| MatchedNote { acoustic: false, ..n }), None, "MIDI");
         assert_eq!(with(|n| MatchedNote { confidence: 0.4, ..n }), None, "a faint onset");
         assert_eq!(with(|n| MatchedNote { rival: true, ..n }), None, "two notes in one window");
-        assert_eq!(with(|n| MatchedNote { step_ms: 125.0, ..n }), None, "sixteenths at 120 BPM");
+        let fine = with(|n| MatchedNote { step_ms: 125.0, ..n }).expect("sixteenths at 120 BPM");
+        assert_eq!(fine.source, LagSource::FineGrid, "good for refining only");
+        assert_eq!(with(|n| MatchedNote { step_ms: 90.0, ..n }), None, "sixteenths at 167 BPM");
         assert_eq!(with(|n| MatchedNote { step_ms: f64::NAN, ..n }), None);
         assert!(with(|n| MatchedNote { step_ms: 187.5, ..n }).is_some(), "eighths at 160 BPM");
     }
@@ -507,25 +564,52 @@ mod tests {
 
     #[test]
     fn notes_against_the_click_are_not_asked_while_the_matcher_follows() {
-        // Sixteenths at 120 BPM, all paired, on too fine a grid to be
-        // evidence: the session has no estimate, and the click's reading
-        // (which at this tempo folds sixteenths into two clusters anyway)
-        // is not what it falls back on.
-        let evidence = against_a_click(500, 80, &[0.0, 0.25, 0.5, 0.75], 40, Some(125.0));
+        // Quarters at 100 BPM with a pickup on the "a" of every beat that
+        // the matcher, scoring quarters, does not pair. Against the click
+        // the pickups are a second cluster and the two are a mixture; the
+        // matcher's own quarters say 40, and that is the estimate.
+        let mut evidence = LagEvidence::new();
+        for beat in 0..80u64 {
+            let tick = (10_000 + beat * 600) * MS;
+            evidence.tick(tick, 600.0, 600.0);
+            evidence.heard(tick + 40 * MS);
+            evidence.matched(note(40.0));
+            evidence.heard(tick + 490 * MS);
+        }
         assert!(!evidence.starved());
-        assert_eq!(evidence.estimate(), None);
+        let estimate = evidence.estimate().expect("the matched quarters");
+        assert_eq!(estimate.source, LagSource::Matched);
+        assert!((estimate.offset_ms - 40.0).abs() < 1.0);
+        assert_eq!(steady_stretches(&evidence.against_click.iter().copied().collect::<Vec<_>>()), None, "the setup: the click alone reads a mixture");
         // One note a beat on the "e" at 150 BPM, paired on sixteenths: against
-        // the click alone it is one tight cluster 100 ms past the rig's lag,
-        // a figure a rig could have. It is not asked.
+        // the click alone it would be one tight cluster 100 ms past the
+        // rig's lag, a figure a rig could have. On a fine grid it is not
+        // even gathered.
         let on_the_e = against_a_click(400, 120, &[0.25], 40, Some(100.0));
         assert!(!on_the_e.starved());
-        assert_eq!(on_the_e.estimate(), None);
+        assert!(on_the_e.against_click.is_empty());
+        assert_eq!(on_the_e.estimate().map(|e| e.source), Some(LagSource::FineGrid));
         // The same notes with nothing paired and quarters scored: that is the
         // one figure the click's reading gets wrong (140, for a rig at 40).
-        // The cache treats it as any disagreement, and the next session that
-        // plays on the click measures it back.
+        // The cache treats it as the weak evidence it is.
         let unpaired = against_a_click(400, 120, &[0.25], 40, None).estimate().unwrap();
+        assert_eq!(unpaired.source, LagSource::Click);
         assert!((unpaired.offset_ms - 140.0).abs() < 2.0, "{unpaired:?}");
+    }
+
+    #[test]
+    fn a_strummed_chord_is_one_pairing_not_a_starved_matcher() {
+        // Four onsets a beat (a strum heard string by string), one paired.
+        let mut evidence = LagEvidence::new();
+        for beat in 0..80u64 {
+            let tick = (10_000 + beat * 600) * MS;
+            evidence.tick(tick, 600.0, 600.0);
+            for string in 0..4 {
+                evidence.heard(tick + (40 + 12 * string) * MS);
+            }
+            evidence.matched(MatchedNote { rival: true, ..note(40.0) });
+        }
+        assert!(!evidence.starved(), "a quarter of the onsets paired, and every click");
     }
 
     #[test]
@@ -599,7 +683,7 @@ mod tests {
                 handed.push(estimate.map(|e| e.notes));
             }
         }
-        assert_eq!(handed, vec![Some(32), Some(96)], "at the first estimate and every 64 notes after");
+        assert_eq!(handed, vec![Some(16), Some(80), Some(144)], "at the first (provisional) estimate and every 64 notes after");
         assert_eq!(evidence.hand_over(true).map(|e| e.map(|e| e.notes)), Some(Some(150)));
         assert_eq!(evidence.hand_over(true), None, "nothing new since");
     }
@@ -610,7 +694,7 @@ mod tests {
         for offset in spread_around(40.0, 5.0, WARM_UP_NOTES + 32) {
             evidence.matched(note(offset));
         }
-        assert!(matches!(evidence.hand_over(false), Some(Some(_))));
+        assert!(matches!(evidence.hand_over(false), Some(Some(e)) if e.notes == 32));
         // The rig moves: the session is two halves now.
         for offset in spread_around(90.0, 5.0, 64) {
             evidence.matched(note(offset));

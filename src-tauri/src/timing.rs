@@ -8326,23 +8326,24 @@ mod tests {
     fn the_cache_is_handed_the_sessions_lag_not_the_warm_ups() {
         let lag_of = |note: u32| if note < 16 { 72.0 } else { 42.0 + ((note * 7) % 9) as f64 - 4.0 };
         let estimates = lag_estimates_of_a_session(150.0, &[0.0], 60, &lag_of, None, false);
-        assert!(estimates.len() >= 2, "one as it grew, one at the end: {estimates:?}");
+        assert!(estimates.len() >= 2, "as it grew, and at the end: {estimates:?}");
         for estimate in &estimates {
             let estimate = estimate.expect("never taken back");
             assert_eq!(estimate.source, crate::lag_evidence::LagSource::Matched);
             assert!((estimate.offset_ms - 42.0).abs() <= 2.0, "{estimates:?}");
         }
         let first = estimates[0].unwrap().notes;
-        assert!((32..40).contains(&first), "handed over as soon as there was one: {estimates:?}");
+        assert!((16..24).contains(&first), "handed over as soon as there was a provisional one: {estimates:?}");
         let last = estimates.last().unwrap().unwrap().notes;
         assert!((40..=44).contains(&last), "all the loop scored, less the 16 of the warm-up: {estimates:?}");
     }
 
-    /// A session too short to say anything hands the cache nothing: 40
-    /// quarters are 24 after the warm-up, and 32 are the least.
+    /// A session too short to say anything hands the cache nothing: 28
+    /// quarters are 12 after the warm-up at the most, and 16 are the least
+    /// even a provisional estimate takes.
     #[test]
     fn a_short_session_hands_the_cache_nothing() {
-        let estimates = lag_estimates_of_a_session(150.0, &[0.0], 40, &|_| 42.0, None, false);
+        let estimates = lag_estimates_of_a_session(150.0, &[0.0], 28, &|_| 42.0, None, false);
         assert_eq!(estimates, Vec::new());
     }
 
@@ -8352,6 +8353,24 @@ mod tests {
     #[test]
     fn a_midi_session_hands_the_cache_nothing() {
         let estimates = lag_estimates_of_a_session(150.0, &[0.0], 60, &|_| 3.0, None, true);
+        assert_eq!(estimates, Vec::new());
+    }
+
+    /// The same when the matcher cannot follow it: a MIDI session seeded with
+    /// a lag that is far off pairs nothing, and its notes are not read
+    /// against the click either.
+    #[test]
+    fn a_midi_session_the_matcher_cannot_follow_hands_the_cache_nothing() {
+        let estimates = lag_estimates_of_a_session(150.0, &[0.0], 70, &|_| 3.0, Some(140.0), true);
+        assert_eq!(estimates, Vec::new());
+    }
+
+    /// Two onsets in one tick's window (a note heard twice, 20 ms apart):
+    /// which of them the tick was paired with was a choice, and neither is
+    /// evidence of the rig's lag.
+    #[test]
+    fn two_notes_in_one_window_are_not_evidence() {
+        let estimates = lag_estimates_of_a_session(150.0, &[0.0, 0.05], 60, &|_| 42.0, None, false);
         assert_eq!(estimates, Vec::new());
     }
 

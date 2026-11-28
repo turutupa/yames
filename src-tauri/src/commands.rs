@@ -1020,7 +1020,7 @@ pub fn clear_calibration_cache_entry(
 pub fn list_calibration_cache(
     cal_cache: State<'_, crate::calibration_cache::SharedCalibrationCache>,
 ) -> Vec<crate::calibration_cache::CachedPair> {
-    cal_cache.lock().unwrap().entries.clone()
+    cal_cache.lock().unwrap().believed()
 }
 
 /// Show a file the player just saved, in their own file manager.
