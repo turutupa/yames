@@ -228,7 +228,7 @@ def drill(kind: str, rng: np.random.Generator, idx: int) -> dict:
                 notes.append(_n(s, f, tick, dur, ["dead"] if (s, f) == gap else [], pick="d" if down else "u"))
             tick += dur
             k += 1
-    elif kind == "deadoct":  # leg 8: a STRUCK dead inner string whose pitch class rings elsewhere in the shape
+    elif kind in ("deadoct", "deadocto"):  # leg 8 (deadocto: octaves only, no fifths): a STRUCK dead inner string whose pitch class rings elsewhere in the shape
         # The dead-string suite (detect-bench --suite dead-strings) shows every
         # N1 model counting about 2 in 3 dead strings as played when the same
         # pitch class sounds an octave away on another string (and 1 in 3 when
@@ -255,7 +255,7 @@ def drill(kind: str, rng: np.random.Generator, idx: int) -> dict:
                 held = lambda sf: shift == 0 and (tuple(shape), sf[0]) in DEAD_SUITE_HELD_OUT
                 octs = [sf for sf in inner if rel(sf, (12, 24, 36)) and not held(sf)]
                 fifths = [sf for sf in inner if rel(sf, (7, 19)) and not held(sf)]
-                pool = octs if octs and (rng.random() < 0.8 or not fifths) else fifths
+                pool = octs if kind == "deadocto" or (octs and (rng.random() < 0.8 or not fifths)) else fifths
                 gaps_ = [pool[r(0, len(pool) - 1)]] if pool else []
                 clean_first = rng.random() < 0.5
             dur = pattern[k % len(pattern)]
@@ -299,7 +299,7 @@ _G, _C, _D, _E, _A = (3, 2, 0, 0, 0, 3), (None, 3, 2, 0, 1, 0), (None, None, 0, 
 _AM, _EM, _F, _DM, _BM = (None, 0, 2, 2, 1, 0), (0, 2, 2, 0, 0, 0), (1, 3, 3, 2, 1, 1), (None, None, 0, 2, 3, 1), (None, 2, 4, 4, 3, 2)
 DEAD_SUITE_HELD_OUT = {(_G, 3), (_C, 2), (_D, 3), (_EM, 4), (_AM, 3), (_E, 3), (_F, 4), (_DM, 2), (_A, 2), (_G, 4), (_C, 4), (_BM, 3),
                        (_E, 4), (_A, 4), (_D, 2), (_G, 5), (_AM, 2), (_C, 3), (_EM, 3), (_F, 3), (_BM, 4), (_E, 2), (_A, 3), (_F, 2)}
-EXTRA_DRILLS = {"stacks": 1, "gaps": 1, "deadoct": 1}  # only with `render --kinds` (synth-v1 is drawn from DRILLS alone)
+EXTRA_DRILLS = {"stacks": 1, "gaps": 1, "deadoct": 1, "deadocto": 1}  # only with `render --kinds` (synth-v1 is drawn from DRILLS alone)
 
 
 def technique_class(tech, legato: bool, slid: bool) -> int:
