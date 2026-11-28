@@ -729,6 +729,37 @@ mod tests {
     }
 
     #[test]
+    fn a_session_not_followed_is_read_from_its_steady_stretches_after_the_warm_up() {
+        // Quarters at 100 BPM on a rig 130 ms behind, nothing paired: the
+        // first sixteen notes (the warm-up) 10 ms later, then 64 quarters,
+        // 64 beats of triplets (three clusters on the fold), 64 quarters.
+        let mut evidence = LagEvidence::new();
+        let mut beat = 0u64;
+        let mut play = |evidence: &mut LagEvidence, beats: u64, positions: &[u64], lag_ms: u64| {
+            for _ in 0..beats {
+                let tick = (10_000 + beat * 600) * MS;
+                evidence.tick(tick, 600.0, 600.0);
+                for (i, at) in positions.iter().enumerate() {
+                    let jitter = (beat + i as u64) % 5;
+                    evidence.heard(tick + (at + lag_ms + jitter) * MS);
+                }
+                beat += 1;
+            }
+        };
+        play(&mut evidence, 16, &[0], 140);
+        play(&mut evidence, 64, &[0], 130);
+        play(&mut evidence, 64, &[0, 200, 400], 130);
+        play(&mut evidence, 64, &[0], 130);
+        assert!(!evidence.followed());
+        let estimate = evidence.estimate().expect("the quarters' stretches");
+        assert_eq!(estimate.source, LagSource::Click);
+        assert!((estimate.offset_ms - 132.0).abs() < 2.0, "{estimate:?}");
+        assert!(estimate.notes >= 96, "{estimate:?}");
+        // Not one note of the warm-up is gathered (they are 140 to 144).
+        assert!(evidence.against_click.iter().take(64).all(|v| *v < 136.0), "the warm-up is not gathered");
+    }
+
+    #[test]
     fn a_note_after_the_click_stopped_is_dropped_not_misplaced() {
         let mut evidence = LagEvidence::new();
         evidence.tick(10_000 * MS, 600.0, 600.0);

@@ -629,8 +629,12 @@ fn after_bad_sessions(index: usize, make: fn(&mut Rng) -> (Today, Vec<Stretch>),
 }
 
 /// How many ordinary sessions after bad ones every player's stored lag must
-/// be back within 25 ms by.
-const BACK_WITHIN: usize = 8;
+/// be back within 25 ms by. The slowest are the loosest players (spread 25)
+/// after two sessions of one figure between the clicks: the click's reading
+/// of a loose player is refused more often than not, and a later-reading
+/// figure needs 96 notes over agreeing sessions to be undone at once. At
+/// 600 players the slowest of them takes 12.
+const BACK_WITHIN: usize = 12;
 
 fn bad_cells(v: &[Vec<f64>; 4]) -> String {
     let cells = v.iter().map(|v| format!("{:5.1}({:4.1})", quantile(v, 1.0), quantile(v, 0.9))).collect::<Vec<_>>().join(" ");
