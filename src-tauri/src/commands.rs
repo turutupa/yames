@@ -363,7 +363,10 @@ pub fn set_playing(
                 s.count_in = crate::state::CountIn::default();
             }
             drop(s);
-            tempo_ctx.set_playing(running);
+            // A Play that finds the timed exercise held leaves the hold where
+            // it is (only Resume or Stop end it), and so leaves the onset
+            // detector off with it, as `set_timed_transport_paused` set it.
+            tempo_ctx.set_playing(running && !engine.is_timed_transport_held());
         }
     }
 
@@ -372,15 +375,27 @@ pub fn set_playing(
 
 /// Hold the timed exercise's audio clock. The transport still belongs to the
 /// current exercise; a real Stop will release it and reset the next start.
+///
+/// Refused, with `engine::HOLD_REFUSED`, while a graded schedule is loaded or
+/// a take is recording (fw-pause review, F3). The session only holds its
+/// ungraded timed steps, and `useSessionRun`'s queue logs a refusal and goes on.
 #[tauri::command]
 pub fn set_timed_transport_paused(
     paused: bool,
     engine_state: State<EngineState>,
     tempo_ctx: State<SharedTempoContext>,
-) {
+    timing_analyzer: State<SharedTimingAnalyzer>,
+) -> Result<(), String> {
+    // Read before the engine is locked, so the two locks are never held together.
+    let graded = paused
+        && timing_analyzer
+            .lock()
+            .map(|ta| ta.has_score_schedule())
+            .unwrap_or(false);
     let engine = engine_state.0.lock().unwrap();
-    engine.set_timed_transport_paused(paused);
+    engine.set_timed_transport_paused(paused, graded)?;
     tempo_ctx.set_playing(!paused && engine.is_running());
+    Ok(())
 }
 
 #[tauri::command]
