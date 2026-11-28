@@ -113,7 +113,9 @@ const SOFT_RESCUE_ACT: f32 = 0.4;
 /// ([`Verdict::octave`]) and changes nothing. Read once per process; unset,
 /// empty or nothing parsable: off, and the verifier is unchanged.
 pub const OCTAVE_ONSET_ENV: &str = "YAMES_VERIFY_OCTAVE_ONSET";
-/// Either side of the written strum (lag put in) the rule reads onsets over.
+/// Either side of the strum's attack (the verdict's; on the soft path, the
+/// start it found) the rule reads onsets over, at most half the gap to the
+/// nearest other written onset.
 pub const OCTAVE_WINDOW_S: f64 = 0.04;
 
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -135,28 +137,69 @@ impl OctaveRule {
         self.own.is_some() || self.ratio.is_some()
     }
     pub fn parse(v: &str) -> Self {
+        Self::parse_noting(v).0
+    }
+
+    /// [`OctaveRule::parse`], and what it could not use (an unknown key, a
+    /// value that is not a level).
+    pub fn parse_noting(v: &str) -> (Self, Vec<String>) {
         let mut r = OctaveRule { partner: 0.5, ..Default::default() };
+        let mut unused = Vec::new();
         for part in v.split(',').map(str::trim).filter(|p| !p.is_empty()) {
-            match part.split_once('=') {
-                Some(("own", x)) => r.own = level(x),
-                Some(("ratio", x)) => r.ratio = level(x),
-                Some(("partner", x)) => r.partner = level(x).unwrap_or(0.5),
-                None if part == "nineteen" => r.nineteen = true,
-                None if part == "probe" => r.probe = true,
-                _ => {}
+            let ok = match part.split_once('=') {
+                Some(("own", x)) => {
+                    r.own = level(x);
+                    r.own.is_some()
+                }
+                Some(("ratio", x)) => {
+                    r.ratio = level(x);
+                    r.ratio.is_some()
+                }
+                // 0 is allowed here: any sounding partner below counts as started
+                Some(("partner", x)) => match x.trim().parse::<f32>().ok().filter(|t| t.is_finite() && *t >= 0.0) {
+                    Some(t) => {
+                        r.partner = t;
+                        true
+                    }
+                    None => false,
+                },
+                None if part == "nineteen" => {
+                    r.nineteen = true;
+                    true
+                }
+                None if part == "probe" => {
+                    r.probe = true;
+                    true
+                }
+                _ => false,
+            };
+            if !ok {
+                unused.push(part.to_string());
             }
         }
-        r
+        (r, unused)
     }
 }
 
 /// The octave-onset rule as the environment asked for it, read once.
+/// One rule for the whole process (a bench run measures one setting; two
+/// note models in one process share it). Unit tests never read it: they run
+/// with the rule off whatever the environment says.
 pub fn octave_rule() -> OctaveRule {
+    if cfg!(test) {
+        return OctaveRule::default();
+    }
     static V: std::sync::OnceLock<OctaveRule> = std::sync::OnceLock::new();
     *V.get_or_init(|| {
-        let r = OctaveRule::parse(&std::env::var(OCTAVE_ONSET_ENV).unwrap_or_default());
+        let raw = std::env::var(OCTAVE_ONSET_ENV).unwrap_or_default();
+        let (r, unused) = OctaveRule::parse_noting(&raw);
+        if !unused.is_empty() {
+            eprintln!("verifier: {OCTAVE_ONSET_ENV}: ignored {unused:?} (keys: own=, ratio=, partner=, nineteen, probe)");
+        }
         if r.on() || r.probe {
             eprintln!("verifier: {OCTAVE_ONSET_ENV} prototype {r:?}");
+        } else if !raw.trim().is_empty() {
+            eprintln!("verifier: {OCTAVE_ONSET_ENV}={raw:?} turns nothing on: the rule is off");
         }
         r
     })
@@ -179,7 +222,7 @@ pub struct Evidence {
     pub rise: Vec<f32>,
     /// `frames x NP`: the model's onset output alone (`rise` also counts a
     /// climbing note posterior as a start). Read only by the octave-onset
-    /// rule's `onset:` form.
+    /// rule.
     pub onset: Vec<f32>,
     pub flux: Vec<f32>,
     pub flux_dt: f64,
@@ -293,7 +336,10 @@ pub struct Verdict {
     pub how: How,
     /// The octave-onset rule's evidence (prototype; only with the rule on or
     /// `probe`): own onset output, the highest of a sounding octave partner
-    /// below, of a sounding 19/31 partner below (-1: none).
+    /// below, of a sounding 19/31 partner below (-1: none). Recorded on the
+    /// attack path for every chord tone with such a partner, on the soft path
+    /// only where the tone was heard: not a firing rate for soft notes.
+    #[serde(skip_serializing_if = "Option::is_none")]
     pub octave: Option<[f32; 3]>,
 }
 
@@ -503,8 +549,11 @@ pub fn verify_rules(ev: &Evidence, expected: &[Expected], lag: Option<f64>, soft
             if !e.chord || !(octave.on() || octave.probe) {
                 return (false, None);
             }
-            let j0 = fr(e.t + lag - OCTAVE_WINDOW_S).max(0);
-            let j1 = fr(e.t + lag + OCTAVE_WINDOW_S).min(frames - 1);
+            // centred on the attack the verdict reads (soft path: the start it found),
+            // never reaching halfway to the next or previous written onset
+            let w = OCTAVE_WINDOW_S.min(0.5 * gap);
+            let j0 = fr(t0 - w).max(0);
+            let j1 = fr(t0 + w).min(frames - 1);
             if j1 < j0 {
                 return (false, None);
             }
@@ -1048,6 +1097,47 @@ mod tests {
             ev.act[k * NP + g2] = 0.02;
         }
         assert_eq!(heard(&ev, &exp, rule("own=0.25"))[1], Heard::Yes);
+        // and it is because G2 is no partner, not because the rule did not run
+        let v = verify_rules(&ev, &exp, Some(0.0), None, rule("own=0.25,probe"));
+        assert!(v.verdicts[1].octave.is_none_or(|o| o[1] < 0.0), "{:?}", v.verdicts[1].octave);
+    }
+
+    #[test]
+    fn the_rule_reads_around_the_attack_not_the_written_time() {
+        // a downstrum 30 ms late: G2 at +30 ms, G3 at +44, G4 +58, B3 +72 (written at 1.0)
+        let notes = [(1.030, 2.0, 43, true), (1.044, 2.0, 55, true), (1.058, 2.0, 67, true), (1.072, 2.0, 59, true)];
+        let ev = evidence(3.0, &notes);
+        let exp: Vec<Expected> = notes.iter().enumerate().map(|(i, n)| Expected { chord: true, dur: 1.0, ..want(i as u32, 1.0, n.2) }).collect();
+        assert_eq!(heard(&ev, &exp, rule("own=0.25")), [Heard::Yes; 4], "G3 started 14 ms after G2: its own start is in the window");
+    }
+
+    #[test]
+    fn the_rule_works_with_a_lag_and_on_the_soft_path() {
+        // the whole Take 30 ms late, lag known
+        let notes = [(1.03, 2.0, 43, true), (1.03, 2.0, 55, true), (1.03, 2.0, 67, true), (1.03, 2.0, 59, true)];
+        let mut ev = evidence(3.0, &notes);
+        let c = Evidence::col(55.0);
+        for k in 0..ev.frames {
+            ev.onset[k * NP + c] = ev.onset[k * NP + c].min(0.15);
+            ev.rise[k * NP + c] = ev.rise[k * NP + c].min(0.15);
+        }
+        let exp: Vec<Expected> = notes.iter().enumerate().map(|(i, n)| Expected { chord: true, dur: 1.0, ..want(i as u32, 1.0, n.2) }).collect();
+        let v = |r| verify_rules(&ev, &exp, Some(0.03), None, r).verdicts.iter().map(|v| v.heard).collect::<Vec<_>>();
+        assert_eq!(v(OctaveRule::default())[1], Heard::Yes);
+        assert_eq!(v(rule("own=0.25"))[1], Heard::Unsure);
+        // no attack at all (nothing picked): the soft path, the same call
+        let soft = [(1.0, 2.0, 43, false), (1.0, 2.0, 55, false), (1.0, 2.0, 67, false), (1.0, 2.0, 59, false)];
+        let mut ev = evidence(3.0, &soft);
+        for k in 0..ev.frames {
+            ev.onset[k * NP + c] = ev.onset[k * NP + c].min(0.15);
+            ev.rise[k * NP + c] = ev.rise[k * NP + c].min(0.15);
+        }
+        let exp: Vec<Expected> = soft.iter().enumerate().map(|(i, n)| Expected { chord: true, dur: 1.0, ..want(i as u32, 1.0, n.2) }).collect();
+        let off = verify_rules(&ev, &exp, Some(0.0), None, OctaveRule::default());
+        let on = verify_rules(&ev, &exp, Some(0.0), None, rule("own=0.25"));
+        assert_eq!((off.verdicts[1].heard, off.verdicts[1].how), (Heard::Yes, How::Soft), "{:?}", off.verdicts[1]);
+        assert_eq!(on.verdicts[1].heard, Heard::Unsure);
+        assert_eq!(on.verdicts[0].heard, Heard::Yes, "G2: nothing below it");
     }
 
     #[test]
@@ -1085,6 +1175,10 @@ mod tests {
         let r = OctaveRule::parse(" own=0.25 , ratio=0.4,partner=0.3,nineteen,probe,junk=1 ");
         assert_eq!((r.own, r.ratio, r.partner, r.nineteen, r.probe), (Some(0.25), Some(0.4), 0.3, true, true));
         assert_eq!(OctaveRule::parse("partner=nan").partner, 0.5);
+        assert_eq!(OctaveRule::parse("partner=0").partner, 0.0, "0: any sounding partner below");
+        let (r, unused) = OctaveRule::parse_noting("onset:0.25");
+        assert!(!r.on() && unused == ["onset:0.25"], "v1 syntax is reported, not silently off");
+        assert_eq!(OctaveRule::parse_noting("own=0.3,junk=1,own2").1, ["junk=1", "own2"]);
         for (v, want) in [("0.25", Some(0.25)), ("", None), ("0", None), ("-1", None), ("x", None), ("nan", None), ("inf", None)] {
             assert_eq!(level(v), want, "{v}");
         }

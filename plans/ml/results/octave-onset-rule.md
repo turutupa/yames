@@ -234,3 +234,38 @@ output robust on real audio (GuitarSet octave-partner chord tones confirmed
 57.0 -> 56.2 with BP, 77.0 -> 73.8 with n1i-s2 at own=0.5, in simulation)? Is
 UNSURE on a clean octave tone acceptable for the pass bars of chord
 Exercises (Take passes did not move on the fast bench)?
+
+## Second review (independent, 2026-11-28) and v3
+
+Verdict: safe when off, yes; fit to keep as an opt-in experiment after
+findings 1 and 2. Findings and what was done:
+
+1. **major, fixed**: the +-40 ms window sat on the written strum, not on the
+   attack the verdict reads; a strum 30 ms late would catch the partner's
+   onset and miss the tone's own. Now centred on the attack (soft path: the
+   start it found), at most half the gap to the nearest written onset. Test
+   `the_rule_reads_around_the_attack_not_the_written_time`.
+2. **major, fixed**: the bench stamped the raw env text; a v1 setting
+   (`onset:0.25`) parsed to off silently. Now `about.verifyOctaveOnset` is the
+   parsed rule; unknown keys and settings that turn nothing on are reported on
+   stderr (`OctaveRule::parse_noting`).
+3. **minor, fixed**: `partner=0` is accepted (any sounding partner below).
+4. **minor, fixed in part**: unit tests never read the env (`octave_rule()`
+   returns off under `cfg(test)`); documented as one rule per process. The
+   shipped app still reads it, like the other prototype flags
+   (`YAMES_NOTE_MODEL`, `YAMES_VERIFY_SOFT_RISE`); gating it out of release
+   builds is for the day it is proposed for shipping.
+5. **minor, fixed**: tests for the soft path, a known lag, the late strum, and
+   the probe asserting G2 is no partner (now 19 verifier tests).
+6. **minor, not done**: `Evidence.onset` is allocated when the rule is off
+   (about 1.2 MB for 60 s of audio); left for a shipping proposal.
+7. **minor, documented**: probe coverage on the soft path is only for heard
+   notes (doc comment on `Verdict.octave`).
+8. **nit, fixed**: `Verdict.octave` skips `None` when serialized.
+9. **nit, fixed**: stale `onset:` wording.
+
+Re-measured at `own=0.5` (`~/projects/.ml8/oct-v3.sh`): BP fast 0 worse
+(fast-synth2), GuitarSet 05 3.9 / 82.6, suite 12 of 154; n1i-s2 60 / 17;
+n1j-c 32 / 14; the leg-8 model n1m-g 8 -> 7 of 154 dead octave strings. As
+the review expected, the window move changes nothing on the synthetic bench
+(its strums sit on the grid). Status: off by default; opt-in experiment only.
