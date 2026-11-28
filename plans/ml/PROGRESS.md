@@ -819,6 +819,28 @@ not fixed by fine-tuning on synth-v3 either. Two diagnoses:
   candidate that is to pass the corrected bench must start from a synth-v3
   base, not n1b-clean: the runs that work get repeated from n1b3.
 
+**The loss fix works: `--dead-pitch-neg`** (all from n1b-clean, n1i's
+settings, synth-v3, synth-dead-v1p; `~/projects/.ml8/summary.sh <run>`):
+
+| run | dead-pitch weight / share | fast check vs fast-synth2 | dead /14 | GS05 declined | GS05 confirmed | suite dead octave /154 | plain /56 | clean octave confirmed |
+|---|---|---|---|---|---|---|---|---|
+| BP | - | 0 | 0 | 3.9 | 82.7 | 12 | 0 | 57.0 |
+| n1l, -s2, -s3 | 1 / 12% | 1 (slide_to timing) | 1 | 3.6-3.7 | 88.8-88.9 | 97-98 | 15-16 | 91.0-91.1 |
+| n1m | 10 / 12% | 1 (slide_to timing) | 1 | 3.6 | 88.7 | 84 | 6 | 89.3 |
+| n1m-b | 30 / 12% | 1 (slide_to timing) | 0 | 3.7 | 88.5 | 58 | 4 | 85.4 |
+| n1m-c | 30 / 25% | 1 (phone_mic left-out sweep caught, n=5) | 0 | 3.9 | 88.2 | 44 | 3 | 83.7 |
+| **n1m-d** | **100 / 12%** | **0** | **0** | **3.8** | 88.2 | **18** | **2** | 74.5 |
+
+n1m-d is the first N1 run near Basic Pitch on the suite (18 of 154 dead
+octave strings heard against 12; 2 of 56 against 0) and it passes the fast
+bench on bench synth 2 (0 worse over 1,653, slide timing included), the
+dead chord tone (0 of 14) and GuitarSet 05 (3.8 <= 3.9). Its suite check
+against BP is still 8 worse (pooled dead octave 7.8 -> 11.7%, di_gain and
+phone chains, one clean plain cell on DI 97.6 -> 90.2), so not 0 yet. The
+price: clean octave tones confirmed 89.6 (n1i-s2) -> 74.5 (BP 57.0).
+Queued: n1m-d's seeds (-s2, -s3, -s4), W 300 (n1m-e), the octave-onset rule
+on top of n1m-d, Five guitar.
+
 **(a) The octave-onset rule v2** (branch `mvp-ml-octave-onset`, b91f01c3;
 write-up `plans/ml/results/octave-onset-rule.md` there). The review's
 findings are fixed: the partner must lie below (12/24/36; optionally 19/31)
