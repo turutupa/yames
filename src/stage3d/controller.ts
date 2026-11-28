@@ -494,6 +494,14 @@ export class StageController {
           // The screen that asked may still be settling as the engine lands (review e2fb, 2).
           this.settleRect();
         }
+        // Every shader program linked and first used here, off the Take (the
+        // prewarm runs this on an idle screen). The probe used to do it by
+        // accident, and does not run everywhere (`StageEngine.probe`).
+        try {
+          engine.warm();
+        } catch {
+          /* drawn on first use instead */
+        }
         if (this.deps.probe && !this.passesProbe(engine, canvas)) {
           engine.dispose();
           this.replaceCanvas();

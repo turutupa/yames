@@ -34,6 +34,7 @@ function fakeEngineModule(probeTimes: number[] = [6, 1, 1, 1, 1]): { mod: Engine
           return e.busyFrames-- > 0;
         },
         lowerQuality: () => false,
+        warm: () => e.calls.push("warm"),
         probe: (n) => {
           e.calls.push(`probe:${n}`);
           return probeTimes.slice();
@@ -572,6 +573,38 @@ describe("the frame-time guard and the 3D fretboard setting", () => {
     w.done();
   });
 
+  it("keeps the 3D neck, and neither strikes nor clears a strike, when the engine declines to probe (named Direct3D hardware)", async () => {
+    const fake = fakeEngineModule([]);
+    const orig = fake.mod.createEngine;
+    fake.mod.createEngine = async (opts) => {
+      const e = await orig(opts);
+      e.probe = (n) => (e as FakeEngine).calls.push(`probe:${n}`) && null;
+      return e;
+    };
+    const slow: number[] = [];
+    let fast = 0;
+    const c = new StageController({
+      loadEngine: async () => fake.mod,
+      webgl2: () => true,
+      ready: async () => {},
+      flat: () => wantsFlat(),
+      probe: true,
+      onSlow: (v) => slow.push(v.medianMs),
+      onFast: () => (fast += 1),
+    });
+    c.attach(document.createElement("div"));
+    c.setView({ kind: "whole" }, null);
+    await flush();
+    expect(fake.engines[0].calls).toContain("probe:5");
+    expect(c.mode).toBe("3d");
+    expect(fake.engines[0].disposed).toBe(false);
+    expect(c.lastProbe).toBeNull();
+    expect(slow).toEqual([]);
+    expect(fast).toBe(0);
+    expect(c.errors).toEqual([]);
+    c.detach();
+  });
+
   it("does not probe when the caller did not ask (the shots harness on SwiftShader)", async () => {
     const fake = fakeEngineModule([2500, 400, 400, 400, 400]);
     const c = new StageController({ loadEngine: async () => fake.mod, webgl2: () => true });
@@ -581,5 +614,22 @@ describe("the frame-time guard and the 3D fretboard setting", () => {
     expect(c.mode).toBe("3d");
     expect(fake.engines[0].calls.some((x) => x.startsWith("probe"))).toBe(false);
     c.detach();
+  });
+
+  it("draws the warm-up frame once as the engine is built, before the probe and before any frame of a screen (fw-neckperf)", async () => {
+    for (const probe of [true, false]) {
+      const fake = fakeEngineModule([40, 2, 2, 3, 2]);
+      const c = new StageController({ loadEngine: async () => fake.mod, webgl2: () => true, probe });
+      c.attach(document.createElement("div"));
+      c.setView({ kind: "whole" }, null);
+      await flush();
+      expect(c.mode).toBe("3d");
+      const calls = fake.engines[0].calls;
+      expect(calls.filter((x) => x === "warm")).toHaveLength(1);
+      const at = calls.indexOf("warm");
+      expect(calls.indexOf("frame") === -1 || calls.indexOf("frame") > at).toBe(true);
+      if (probe) expect(calls.indexOf("probe:5")).toBeGreaterThan(at);
+      c.detach();
+    }
   });
 });
