@@ -152,3 +152,33 @@ Around the callback:
   `set_timed_transport_paused`.
 - Plus `commands.rs` `set_timed_transport_paused`, `load_song(preserve_timed_position)`, and its registration in
   `lib.rs`.
+
+## Round 2: the audio-engine review's findings (`fw-pause-audio-review.md`, verdict MERGE)
+
+Commits: `7a75df8e` (the review, committed as asked) and `00dd3f11` (the fixes and their tests).
+
+Gates (queue job `yames-fw-pauserunway-gates`): `cargo check --lib` clean; `cargo test --lib` **1363 passed,
+0 failed, 5 ignored**; layout `runway.spec.ts` + `session.spec.ts` **113 passed**. Revert checks: job
+`yames-fw-pauserunway-rev2`.
+
+| Finding | What was done | Test (fails without the fix) |
+|---|---|---|
+| F1, test gap | Tests that drive the callback by hand for: a click retimed while held; a song retimed in its count-in; a song retimed in pass 1 of a loop; a hold exactly on a loop seam, plain and retimed. Each asserts the exact frame of every following tick, using one-frame callbacks around each tick. | Click retime disabled: `held_click_retimed…` fails ("no single tick on frame 5122"). Song retime disabled: the count-in and loop tests fail. The seam test's retimed half also passes from the top at that spot (both start pass 2 at its first click), so the plain half's sample-for-sample comparison carries it. |
+| F2 | `discard_seek()` in Stop's cleanup now runs only when `!is_playing`. A seek in the same gap as a Stop and a Start belongs to the new run. | `a_seek_posted_with_stop_and_start_between_two_buffers_is_kept` fails with the guard removed ("the seek was dropped"). |
+| F3 | `MetronomeEngine::set_timed_transport_paused(paused, graded)` returns `Err(HOLD_REFUSED)` when holding while a score schedule is loaded (`TimingAnalyzer::has_score_schedule`, read before the engine lock) or a take is recording. Releasing is never refused. The command now returns `Result<(), String>`; `useSessionRun`'s queue already catches and logs a rejection. | `the_hold_is_refused_while_graded_or_recording_and_release_never_is` fails with the refusal removed. |
+| F4 | For the same piece, a retime keeps `song_tick_at`, `song_band_at` and `song_count_in_at` when the new table has the same event counts, and rescales only `song_pos`. Indices are re-derived only when the counts differ. | `a_song_retimed_just_after_a_tick_does_not_play_that_tick_again` (held one frame after the second click, 120 to 300 bpm). With re-derivation it fails with "a tick before frame 9600 (at 0..2048)": the click sounds twice. |
+| F6 | `set_playing(true)` that finds the hold in place keeps the onset detector off (`tempo_ctx.set_playing(running && !held)`). Only Resume or Stop end a hold. | No test: it's a two-line command-layer change, and no command test harness exists for `State<…>`. `is_timed_transport_held` is covered by the F3 test. The other F6 items (no fade on hold, device change while held, seek dropped by a retimed load in a hold, self-end + Start in one buffer) are unchanged, as the review recorded. |
+| F5 | Info only: the review found it on `fixwave` without any pause. Nothing to do. | – |
+
+The end-of-song test now holds with `hold_without_asking`, the internal hold, because the command would now
+refuse a hold while that test's take ring is recording. It still pins how the callback treats a take that
+starts during a hold: `start_take` is not refused while held.
+
+### Callback lines changed in round 2 (`src-tauri/src/engine.rs` at `00dd3f11`)
+
+- 7071-7075: the song pick-up records `RetimedFrom { length, ticks, band, count_in }` instead of only the length.
+- 7328-7351: the retime block keeps the indices when the counts match (count-in: 7336-7339; pass: 7345-7351).
+- 7478-7483: `discard_seek()` only when `!is_playing`.
+- Outside the callback: 5427-5441 (`HOLD_REFUSED`, `RetimedFrom`), 9641-9656 (`set_timed_transport_paused`
+  with the refusal, `is_timed_transport_held`). `commands.rs` `set_playing` (the detector stays off while held)
+  and `set_timed_transport_paused` (analyzer read, `Result`). `timing.rs` `has_score_schedule`.
