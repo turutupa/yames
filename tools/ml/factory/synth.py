@@ -82,9 +82,26 @@ class Timbre:
     click: float = 0.12  # level of the pick's click
     detune_cents: float = 0.0  # the whole guitar
     string_cents: Sequence[float] = (0, 0, 0, 0, 0, 0)
+    # the soft finger (card #137, `render --soft-finger`): a hammer-on and a pull-off excite the string through a
+    # fingertip, not a pick, so their bursts are dark (2nd-order low-pass at these Hz) and `finger_level` of the old
+    # model's. 0: the old model (synth-v1, whose DI hammer-ons are as bright as its picks; results/t1-di-diagnosis.md)
+    finger_cut: float = 0.0
+    finger_drive_cut: float = 0.0
+    pull_cut: float = 0.0
+    finger_level: float = 1.0
 
     @staticmethod
-    def draw(rng: np.random.Generator) -> "Timbre":
+    def draw(rng: np.random.Generator, soft_finger: bool = False) -> "Timbre":
+        t = Timbre._draw(rng)
+        if soft_finger:  # drawn after the old ones, so the rest of a take's timbre is what it always was
+            t.finger_cut = float(rng.uniform(*SOFT["finger_cut"]))
+            t.finger_drive_cut = float(rng.uniform(*SOFT["finger_drive_cut"]))
+            t.pull_cut = float(rng.uniform(*SOFT["pull_cut"]))
+            t.finger_level = float(rng.uniform(*SOFT["finger_level"]))
+        return t
+
+    @staticmethod
+    def _draw(rng: np.random.Generator) -> "Timbre":
         return Timbre(
             sustain=float(rng.uniform(0.6, 2.2)),
             bright=float(rng.uniform(-0.2, 0.3)),
@@ -94,6 +111,21 @@ class Timbre:
             detune_cents=float(rng.normal(0, 6)),
             string_cents=tuple(float(v) for v in rng.normal(0, 3, 6)),
         )
+
+
+# the soft finger's ranges (calibrated against EG-IPT's DI hammer-ons and pull-offs: `scripts/t1_finger_cal.py`)
+# (medians on a DI: hammer jump -0.8 dB, HF +9.7 dB, flux 37; EG-IPT -0.5, +7.9, 31; the old finger +3.2, +27.3, 87)
+SOFT = {"finger_cut": (150.0, 400.0), "finger_drive_cut": (250.0, 700.0), "pull_cut": (300.0, 800.0), "finger_level": (0.2, 0.5)}
+
+
+def _dark_burst(rng: np.random.Generator, n: int, cutoff_hz: float) -> np.ndarray:
+    """A noise burst through a 2nd-order low-pass: a fingertip, not a pick."""
+    x = rng.uniform(-1.0, 1.0, n)
+    if n > 8:
+        b, a = signal.butter(2, min(0.99, cutoff_hz / (SR / 2)))
+        x = signal.lfilter(b, a, x)
+    x -= x.mean()
+    return x / (np.max(np.abs(x)) + 1e-9)
 
 
 @njit(cache=True)
@@ -139,8 +171,19 @@ def _burst(rng: np.random.Generator, n: int, cutoff_hz: float) -> np.ndarray:
     return x / peak
 
 
-def render_strings(notes: Sequence[Note], seconds: float, seed: int = 1, timbre: Optional[Timbre] = None) -> np.ndarray:
-    """The dry sum of the six strings, mono, float64."""
+def render_strings(notes: Sequence[Note], seconds: float, seed: int = 1, timbre: Optional[Timbre] = None, *, rev: int,
+                   per_string: Optional[Dict[int, np.ndarray]] = None) -> np.ndarray:
+    """The dry sum of the six strings, mono, float64.
+
+    `rev` (card #140): 1 is the synth every set before synth-v3 was rendered with. In 1, a note written as the START
+    of a slide whose string still rings took the legato branch (its own `slide` mark counted) and sounded like a
+    hammer-on, while its label says picked; 2 picks it. And in 1 and 2 a slid-TO note (`slide_from`) took the slide
+    branch only with a `slide` mark of its own, which `takes.build_take` does not give it, so 94 to 97% of the
+    synthetic `slide` labels were rendered as picks; 3 slides them (`slide_from` decides, as the label's `slid`
+    does). A note whose start differs from rev 1 still draws rev 1's random numbers from the Take's generator (and
+    drops them) and takes its own noise from its own generator: every other string and every earlier note is the
+    same sample (later notes on its string ring on from a different state).
+    """
     rng = np.random.default_rng(seed)
     tb = timbre or Timbre()
     n = int(seconds * SR)
@@ -217,9 +260,41 @@ def render_strings(notes: Sequence[Note], seconds: float, seed: int = 1, timbre:
             # --- how the note starts
             period = max(2, int(round(SR / f_note)))
             previous_sounding = k > 0 and (mine[k - 1].ring or mine[k - 1].t + mine[k - 1].dur >= note.t - 0.03)
-            legato = bool(tech & {"hammer", "pull", "tap", "slide"}) and previous_sounding
+            finger = bool(tech & {"hammer", "pull", "tap"})
             from_nowhere = bool(tech & {"hammer", "tap"}) and not previous_sounding
-            if legato and "slide" in tech and note.slide_from is not None:
+
+            def branch_of(r: int) -> str:
+                """How the note starts in rev `r` (see `render_strings`)."""
+                if r <= 1:
+                    leg = bool(tech & {"hammer", "pull", "tap", "slide"}) and previous_sounding
+                elif r == 2:  # not a slide's start
+                    leg = (finger or ("slide" in tech and note.slide_from is not None)) and previous_sounding
+                else:  # and a slid-to note is legato whether or not it carries a slide mark of its own
+                    leg = (finger or note.slide_from is not None) and previous_sounding
+                if leg and note.slide_from is not None and (r >= 3 or "slide" in tech):
+                    return "slide"
+                return "legato" if leg else "nowhere" if from_nowhere else "pick"
+
+            branch = branch_of(rev)
+            legato = branch in ("slide", "legato")
+            take_rng = rng
+            old = branch_of(1)
+            if old != branch:
+                # rev 1's draws for this note, dropped; this note's noise from its own generator
+                room = i_next - i0
+                if old == "slide":
+                    rng.uniform(-1, 1, min(room, int(note.slide_ms / 1000.0 * SR)))
+                elif old == "legato":
+                    if "pull" not in tech:
+                        rng.uniform(-1, 1, min(int((0.006 if tb.finger_cut > 0 else 0.004) * SR), room))
+                    rng.uniform(-1, 1, min(period, room))
+                elif old == "nowhere":
+                    rng.uniform(-1, 1, min(period, room))
+                else:
+                    rng.uniform(-1, 1, min(period, room))
+                    rng.uniform(-1, 1, min(int(0.002 * SR), n - i0))
+                rng = np.random.default_rng([seed, 140, s, k])
+            if branch == "slide":
                 # the string keeps sounding; a little friction, a little loss
                 m = min(i_next - i0, int(note.slide_ms / 1000.0 * SR))
                 gain[i0:i0 + m] = min(sustain, 0.994)
@@ -229,9 +304,17 @@ def render_strings(notes: Sequence[Note], seconds: float, seed: int = 1, timbre:
                 keep = int(min(period * 2, i_next - i0))
                 # the string loses energy when its length changes under a finger
                 gain[i0:i0 + keep] = sustain * (0.80 if "pull" not in tech else 0.72)
+                soft = tb.finger_cut > 0
+                if soft:
+                    strength *= tb.finger_level
                 if "pull" in tech:
                     m = min(period, i_next - i0)
-                    exc[i0:i0 + m] += 0.5 * strength * _burst(rng, m, 2500.0)[:m]
+                    exc[i0:i0 + m] += 0.5 * strength * (_dark_burst(rng, m, tb.pull_cut) if soft else _burst(rng, m, 2500.0))[:m]
+                elif soft:
+                    m = min(int(0.006 * SR), i_next - i0)
+                    exc[i0:i0 + m] += 0.9 * strength * _dark_burst(rng, m, tb.finger_cut) * np.hanning(m)
+                    m2 = min(period, i_next - i0)
+                    exc[i0:i0 + m2] += 0.35 * strength * _dark_burst(rng, m2, tb.finger_drive_cut)[:m2]
                 else:
                     m = min(int(0.004 * SR), i_next - i0)
                     thump = _burst(rng, m, 900.0) * np.hanning(m)
@@ -261,5 +344,11 @@ def render_strings(notes: Sequence[Note], seconds: float, seed: int = 1, timbre:
                 gain[i0:i0 + 1] = 0.0  # the pick stops the string for an instant
                 c = min(int(0.002 * SR), n - i0)
                 click[i0:i0 + c] += tb.click * note.vel * rng.uniform(-1, 1, c) * np.linspace(1.0, 0.0, c)
-        mix += _string_loop(f0, exc, gain, lp, SR)
+            rng = take_rng
+        y = _string_loop(f0, exc, gain, lp, SR)
+        if per_string is not None:  # a check's view (`scripts/slide_start_count.py`): each string alone, clicks apart
+            per_string[s] = y
+        mix += y
+    if per_string is not None:
+        per_string[0] = click
     return mix + click

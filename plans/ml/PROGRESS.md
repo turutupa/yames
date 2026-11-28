@@ -27,7 +27,7 @@ All in `~/projects/.datasets/yames-synth/` (never in the repo), one format
 
 ```sh
 PY=~/projects/.venvs/ml/bin/python          # from the repo root
-$PY -m tools.ml.factory.render --name synth-v1 --jobs 16     # 2.5 min, seed 20261119
+YAMES_PACKS=<git archive eb1a5e7128 src/paths/packs> $PY -m tools.ml.factory.render --name synth-v1 --jobs 16 --synth-rev 1     # 2.5 min, seed 20261119
 $PY -m tools.ml.factory.real --set guitarset --jobs 6
 $PY -m tools.ml.factory.real --set techs --jobs 6
 $PY -m tools.ml.scripts.stats synth-v1 guitarset-v1 techs-v1  # manifests + stats.md
@@ -808,6 +808,103 @@ measurement; 1.5 MB ONNX at `~/projects/.models/yames-ml/t1b/t1b.onnx`).
   runs each, load 7 to 9: **A725 (phone mid core) 1.55 ms an onset**, X925
   0.60 ms; load 18 to 22 ms. At 4 onsets a second that is 0.37 s per minute
   of audio on a mid phone, an eighth of Basic Pitch's 2.9 s.
+
+**T1-2 (card #117, 2026-11-20 evening, branch `mvp-ml-t1`): through phones, and wired behind a flag.**
+
+- **t1c** = t1b's weights + 20,000 steps with capture-chain augmentation on the fly (`train/t1.py --aug 0.6`:
+  60% of examples, real EG-IPT bridge/middle and Guitar-TECHS included, go through a random laptop / phone / phone
+  AGC / noisy / reverberant / Bluetooth chain, a quarter of them through a second one on top; 0.5 s of context
+  before the window so rooms and AGC settle). EG-IPT neck and AG-PT-set stay out. 4.4 min on the GB10.
+- **t1d** = t1c + `synth-pl-v1` (new factory style `picked_legato`: 1,075 legato Exercises and drills played
+  picked, 15 h; `factory.render --picked-legato`), the hard negatives for the one claim. 8 min.
+- Evaluation now also puts every held-out / validation DI through each chain with fixed seeds
+  (`via_<kind>` cells) and AG-PT-set through phone AGC and noisy laptop (`agpt_t1.py --chain`). Tables:
+  `results/t1cd.md` (`scripts/t1_gates.py t1b t1c t1d`), `results/t1-bench.md`.
+
+At p >= 0.9 (real legato: EG-IPT neck, 3,588 onsets as recorded, 1,196 per chain):
+
+| | t1b | t1c | t1d |
+|---|---|---|---|
+| legato called picked, EG-IPT neck as recorded | 0 | 1 (0.03%) | 1 (0.03%) |
+| the same, neck DI through the 6 chains (7,176) | 1 | 0 | 1 |
+| picked caught, neck DI via phone mic / AGC / noisy / BT | 26 / 0 / 1 / 0% | 87 / 78 / 69 / 82% | 85 / 76 / 64 / 81% |
+| legato answered (as written), the same four | 22 / 22 / 16 / 21% | 35 / 34 / 24 / 36% | 38 / 37 / 28 / 39% |
+| picked called legato, AG-PT-set (14,884) | 0.013% | **0.007%** | 0.013% |
+| the same through phone AGC / noisy laptop | 0.89 / 4.08% | 0.007 / 0.101% | 0.027 / 0.148% |
+| picked caught, AG-PT-set as recorded / AGC / noisy | 45 / 1 / 1% | 58 / 32 / 21% | 54 / 30 / 20% |
+| synthetic val phone mic / noisy laptop: picked caught | 52 / 44% | 54 / 44% | 57 / 50% |
+| legato played picked (synth-pl val, 13,273): caught | 27% | 24% | **34%** |
+| bench `picked_legato` (bench synth, 84): caught; good legato called picked (354) | 26%; 0 | 17%; 0 | 26%; 0 |
+
+Per class on the neck DI through a phone mic (recall / precision at 0.9 / coverage), t1b to t1c: palm mute
+63/67/4 to 96/100/76, harmonic 17/0/6 to 96/100/58, slide 82/86/32 to 85/100/32 (t1d within 3 points of t1c;
+every chain in `results/t1cd.md`). Guitar-TECHS palm mute recall 61 to 67%.
+
+**Verdict.** On real audio through phone-like chains the gain is large: t1b could say "picked" about 0 to 26% of
+picked notes through a phone, AGC, noise or Bluetooth, t1c 69 to 87%, with no false accusation through any chain
+(0 of 7,176) and 1 of 3,588 as recorded. Synthetic numbers barely move (t1b had already seen chained synthetic
+audio). Gates: legato called picked ~0 (pass, 1 to 2 in 10,764), AG-PT picked called legato <= 0.05% (pass:
+0.007% t1c, 0.013% t1d; through a noisy laptop 0.10 to 0.15%, over, but that error only makes the verifier
+silent). **The weak spot is the claim itself**: a picked note inside a legato line (the string still ringing from
+the note before) is caught only 17 to 34% of the time (bench and synth-pl), the rest unsure; never wrongly.
+t1d is the better verifier for that (34% / 26%) at the cost of one more false accusation in 10,764; **candidate
+for the flag: t1d** (t1c is the most conservative fallback). Both: `~/projects/.models/yames-ml/t1{c,d}/t1{c,d}.nnef.tar`.
+
+**Wiring.** `YAMES_TECH_MODEL=<t1x.nnef.tar>` (`src-tauri/src/detect/technique.rs`, called from
+`score/verify.rs::check_techniques` inside `verify_analysed`): every hammer-on, pull-off and slid-to note the
+verifier heard gets one window at the start it found (lag put back); p(picked) >= 0.9 sets
+`VerifiedNote::playedPicked = true` and counts in `KindTally::picked` (reported, not graded; nothing else
+changes; fields skipped when empty). No shipped build sets it; no UI reads it yet. Bench: new style
+`picked_legato` (legato and slides) and `tech|` cells, only when the flag is on. `detect:check`: 1,704 gated
+metrics, **0 worse / 0 better with the flag off, and the same with t1b, t1c or t1d on**. Cost
+(`taskset -c 3 detect-bench cost`, A725, tract, one thread): **1.6 ms CPU an onset, 0.41 s a minute at 4
+onsets/s if every onset were legato** (0.024 s of it the resample); load 20 ms. Basic Pitch alone is 2.65 s a
+minute on the same core. Review request: `results/t1-wiring-review.md`.
+
+**T1-3 (card #131, 2026-11-21 night, `mvp-ml-t1`): the second review's polish, and the DI experiment.**
+
+- Review polish (f6c7644e): the bench records `techniqueRanTakes` / `techniqueFailedNotes` and the check fails on
+  fewer Takes than an on baseline or any failed note; a different model from an on baseline fails unless
+  `--allow-other-tech-model`; skipped `tech|` cells are not counted; the model is named by the bytes it loaded. With
+  the flag unset no window is cut; no test touches the environment; `npm run test:rust:bench`.
+- DI experiment (`results/t1e.md`): moving the window +5/+10/+15 ms on di/di_gain moves at most 1 of 12 picked
+  notes (the offset is not the cause). **t1e** (t1d + `--jitter 0.020 --clean-di 0.25`): gates better than t1d
+  (legato called picked 0 of 10,764; AG-PT picked called legato 0.007%), 0 of 354 wrong on the bench, but DI picked
+  caught only 0 to 1 of 12 (di), 0 of 12 (di_gain), and legato coverage on real audio 4 to 7 points lower.
+  **Not accepted; t1d stays the candidate.**
+  (Correction, T1-4: that coverage loss is an artefact of the per-class "sure" table; the app's sum gives 92.2% for
+  both, `results/t1f.md`.)
+
+**T1-4 (card #137, 2026-11-21 day, `mvp-ml-t1`): why DI picked notes are not caught, and the soft finger.**
+
+- Diagnosis (`results/t1-di-diagnosis.md`, `detect-bench run --dump-tech`, `scripts/t1_di_diag.py`): the 24 DI
+  notes sit at p(picked) 0.4 to 0.8 (t1d di median 0.69, max 0.82), hammer the runner-up. They are plainly picked
+  (level-jump AUC 1.0 against the same notes as written on di; HF jump and flux 0.92 to 0.99 on di_gain), and the
+  bench truth is fair (one dry Take through every chain). Cause: the factory synth's hammer-on and pull-off are, on
+  a DI, as bright as its picks (HF jump +28 dB; a real EG-IPT one +8).
+- Fix tried (`results/t1f.md`): a calibrated soft finger in the factory (`render --legato --soft-finger`,
+  synth-lg-v2) in place of synth-v1's legato classes. t1f/t1i: bench picked caught 60-61 of 84 (DI 15-16 of 24),
+  real-audio precision as t1d, coverage +2-3 points, AG-PT 0.000%, but 25-31 of 354 bench good legato called
+  picked (the bench synth's own hammer-ons are as bright as the old factory's). t1g/t1h (old finger kept on mic
+  items): 37-43 of 84 (DI 10-11 of 24), 1 of 354. **t1j** (only synth-v1's DI hammer-ons and taps dropped):
+  38 of 84 (DI 8 of 24), **0 of 354**, EG-IPT 1 of 10,764, AG-PT 0.000%, coverage -0.4 points (app's sum),
+  detect:check 0 worse off and on. **t1j replaces t1d as the flag candidate.**
+- Whether the bench's bright hammer-on is a fair precision bar: `results/t1-bench-finger.md` (reviewed; owner
+  decision; nothing changed). On a bench with a soft hammer-on (`--bench-finger soft`) t1f/t1i hold 0 of 280 and
+  catch 56-57 of 84, but that test shares their training family.
+
+**T1-5 (cards #140, #141, 2026-11-21 evening, `mvp-ml-t1`): the slide-start quirk, legato recall, t1k.**
+
+- #140 (`results/t1-slide-start.md`): both synths rendered a slide's start note as a hammer-on (labelled picked);
+  the factory also rendered slid-to notes as picks (labelled slide: 94-97% of synthetic slide labels). Bench synth
+  version 2 (default, baselines `fast-synth2*.json`; v1 and `fast.json` kept), factory `--synth-rev 3`, sets
+  synth-v3 and synth-lg-v3. Reviewed (approve with fixes, applied).
+- #141 (`results/t1-legato-recall.md`): the soft bench's lost hammer-ons are the note model's "sounding" output on
+  quick quiet mic notes, not onsets or the rule; real audio loses little (EG-IPT 96-99.9%, GuitarSet soft path
+  ~10%). `YAMES_VERIFY_SOFT_RISE` (off by default, 0 worse, reviewed) recovers a quarter; not recommended on.
+- **t1k** (t1j's recipe on the rev-3 sets, seeds t1k / t1k-s2): bench 39 / 37 of 84 picked caught (DI 10 / 7 of 24),
+  0 of 354 (v1) and 0 of 357 (v2), detect:check 0 worse on both versions, EG-IPT legato called picked 1 / 0 of
+  10,764, coverage 92.6 / 92.9% (t1j 91.8%), AG-PT 0.007%. **t1k replaces t1j as the flag candidate.**
 
 ## C. Wiring: done
 
