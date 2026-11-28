@@ -40,6 +40,8 @@
 #   --apk F               a ready signed APK built for this version (skips the Android build)
 #   --no-windows / --no-android   leave that platform's feed as it is (beta.yml's rule)
 #   --work DIR            work folder (default ~/projects/.publish/<version>)
+#   --setup-signer        (once) copy this checkout's @tauri-apps/cli 2.x into a private 700 folder
+#                         ($SIGNER_DIR) with a sha-256 manifest; signing only ever runs that copy
 #   --stable              PRODUCTION: attach the ARM64 installer to the stable release that
 #                         release.yml already published (see the doc). Without it, nothing but the
 #                         `beta` pre-release is ever written.
@@ -67,14 +69,21 @@ JDK=${JDK:-/home/dgx-personal/tools/jdk-17.0.21+9}
 APK_CERT_SHA256=${APK_CERT_SHA256:-bddf4e6eab6e561d77c14a35834db5b8a66e0d1b2d33016456520617bbfd8d8f}
 
 here=$(cd "$(dirname "$0")/.." && pwd)
-cd "$here"
+abs() { [ -z "$1" ] || case "$1" in /*) printf '%s' "$1" ;; *) printf '%s/%s' "$PWD" "$1" ;; esac; }
 
 say() { printf '[%(%H:%M:%S)T] %s\n' -1 "$*"; }
-die() { printf '[%(%H:%M:%S)T] REFUSED: %s\n' -1 "$*" >&2; exit 2; }
+die() {
+  printf '[%(%H:%M:%S)T] REFUSED: %s\n' -1 "$*" >&2
+  if [ "${STATE:-nothing written to GitHub yet}" != "nothing written to GitHub yet" ]; then
+    printf '[%(%H:%M:%S)T] GitHub state: %s\n' -1 "$STATE" >&2
+    [ -z "${BACKUP:-}" ] || printf '[%(%H:%M:%S)T] backup of the release before this run: %s\n' -1 "$BACKUP" >&2
+  fi
+  exit 2
+}
 as_build() { sudo -n -u "$BUILD_USER" "$@"; }
 
 # ------------------------------------------------------------------ arguments
-DRY=0; STABLE=0; BETA_N=""; BASE=""; VERSION=""; COMMIT=HEAD; NOTES_FILE=""; WIN_FILE=""; APK_FILE=""
+SETUP_SIGNER=0; DRY=0; STABLE=0; BETA_N=""; BASE=""; VERSION=""; COMMIT=HEAD; NOTES_FILE=""; WIN_FILE=""; APK_FILE=""
 DO_WIN=1; DO_ANDROID=1; WORK=""; ROLLBACK=""; REPUBLISH=0
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -92,10 +101,14 @@ while [ $# -gt 0 ]; do
     --work) WORK=${2:?--work DIR}; shift 2 ;;
     --rollback) ROLLBACK=${2:?--rollback DIR}; shift 2 ;;
     --republish) REPUBLISH=1; shift ;;
+    --setup-signer) SETUP_SIGNER=1; shift ;;
     -h|--help) sed -n '2,/^set -Eeuo/p' "$0" | sed '$d; s/^# \{0,1\}//'; exit 0 ;;
     *) die "unknown option $1 (see --help)" ;;
   esac
 done
+
+for v in NOTES_FILE WIN_FILE APK_FILE WORK ROLLBACK; do printf -v "$v" '%s' "$(abs "${!v}")"; done
+cd "$here"
 
 STATE="nothing written to GitHub yet"
 on_err() {
@@ -103,7 +116,11 @@ on_err() {
   printf '[%(%H:%M:%S)T] FAILED (exit %s) in step: %s\n' -1 "$rc" "${STEP:-?}" >&2
   printf '[%(%H:%M:%S)T] GitHub state: %s\n' -1 "$STATE" >&2
   [ -z "${win_job:-}${apk_job:-}" ] || printf '[%(%H:%M:%S)T] build jobs started by this run (left running; a finished one can be passed back with --windows-file/--apk): %s\n' -1 "${win_job:-} ${apk_job:-}" >&2
-  [ -n "${BACKUP:-}" ] && printf '[%(%H:%M:%S)T] backup of the release before this run: %s (--rollback %s)\n' -1 "$BACKUP" "$BACKUP" >&2
+  if [ -n "${BACKUP:-}" ] && [ -f "$BACKUP/release.json" ]; then
+    printf '[%(%H:%M:%S)T] backup of the release before this run: %s (--rollback %s)\n' -1 "$BACKUP" "$BACKUP" >&2
+  elif [ -n "${BACKUP:-}" ]; then
+    printf '[%(%H:%M:%S)T] there was no release before this run: to undo, gh release delete %s -R %s --cleanup-tag -y\n' -1 "$BETA_TAG" "$REPO_SLUG" >&2
+  fi
   exit "$rc"
 }
 trap on_err ERR
@@ -121,6 +138,33 @@ gh_write() {
   gh "$@"
 }
 
+SIGNER_DIR=${SIGNER_DIR:-$HOME/.local/share/yames-signer}
+private_dir_ok() { # dir: ours, 700, no ACL entry for anyone else
+  [ -d "$1" ] && [ "$(stat -c '%U %a' "$1")" = "$(id -un) 700" ] || return 1
+  ! { command -v getfacl >/dev/null && getfacl -p "$1" 2>/dev/null | grep -qE '^(user|group|default):[a-z]'; }
+}
+signer_manifest() { (cd "$SIGNER_DIR" && find node_modules -type f -print0 | sort -z | xargs -0 sha256sum); }
+check_signer() {
+  private_dir_ok "$SIGNER_DIR" || die "no private signer at $SIGNER_DIR (ours, 700, no ACL): run --setup-signer once"
+  [ -f "$SIGNER_DIR/MANIFEST.sha256" ] || die "$SIGNER_DIR has no manifest: run --setup-signer"
+  [ "$(signer_manifest)" = "$(cat "$SIGNER_DIR/MANIFEST.sha256")" ] || die "the signer in $SIGNER_DIR changed since --setup-signer; refusing to give it the key"
+  [ ! -w /usr/bin/node ] && [ "$(stat -c %U /usr/bin/node)" = root ] || die "/usr/bin/node is not root's"
+}
+if [ "$SETUP_SIGNER" = 1 ]; then
+  src=$(readlink -f "$here/node_modules/@tauri-apps")
+  [ -f "$src/cli/tauri.js" ] || die "no @tauri-apps/cli in $here/node_modules"
+  v=$(node -p 'require(process.argv[1]).version' "$src/cli/package.json")
+  [[ "$v" == 2.* ]] || die "@tauri-apps/cli is $v, not 2.x"
+  rm -rf "$SIGNER_DIR"; mkdir -p "$SIGNER_DIR/node_modules/@tauri-apps"; chmod 700 "$SIGNER_DIR"
+  for d in "$src"/cli "$src"/cli-*; do [ -d "$d" ] && cp -a "$d" "$SIGNER_DIR/node_modules/@tauri-apps/"; done
+  command -v setfacl >/dev/null && setfacl -R -b "$SIGNER_DIR" 2>/dev/null || true
+  chmod -R go-rwx "$SIGNER_DIR"
+  signer_manifest > "$SIGNER_DIR/MANIFEST.sha256"
+  check_signer
+  say "private signer: @tauri-apps/cli $v in $SIGNER_DIR ($(wc -l < "$SIGNER_DIR/MANIFEST.sha256") files pinned)"
+  exit 0
+fi
+
 need() { command -v "$1" >/dev/null || die "$1 is not on PATH"; }
 need gh; need node; need git; need sha256sum; need curl; need flock
 
@@ -128,6 +172,14 @@ STEP="preflight"
 gh_user=$(gh api user --jq .login 2>/dev/null) || die "gh is not logged in"
 [ "$gh_user" = turutupa ] || die "gh is logged in as $gh_user, not turutupa"
 
+# "missing" only on a real 404; any other error stops the run.
+release_state() { # tag -> prints "missing" or the release JSON (isPrerelease,isDraft,...)
+  local out rc=0
+  out=$(gh api "repos/$REPO_SLUG/releases/tags/$1" 2>&1) || rc=$?
+  if [ "$rc" = 0 ]; then printf '%s' "$out"; return 0; fi
+  if printf '%s' "$out" | grep -q 'HTTP 404'; then echo missing; return 0; fi
+  die "could not read release $1 from GitHub: $(printf '%s' "$out" | tail -1)"
+}
 latest_tag() { gh api "repos/$REPO_SLUG/releases/latest" --jq .tag_name; }
 LATEST_BEFORE=$(latest_tag)
 [ -n "$LATEST_BEFORE" ] && [ "$LATEST_BEFORE" != "$BETA_TAG" ] || die "releases/latest is '$LATEST_BEFORE' -- fix that before publishing anything"
@@ -138,14 +190,19 @@ if [ -n "$ROLLBACK" ]; then
   STEP="rollback"
   b=$ROLLBACK
   [ -f "$b/release.json" ] || die "$b has no release.json (a backup made by this script)"
-  exec 9>"$HOME/.cache/yames-publish-beta.lock" 2>/dev/null || { mkdir -p "$HOME/.cache"; exec 9>"$HOME/.cache/yames-publish-beta.lock"; }
+  mkdir -p "$HOME/.cache"; exec 9>"$HOME/.cache/yames-publish-beta.lock"
   flock -n 9 || die "another publish-beta-local.sh holds the lock"
-  live=$(gh release view "$BETA_TAG" -R "$REPO_SLUG" --json isPrerelease --jq .isPrerelease 2>/dev/null || echo missing)
+  node -e 'const r=require(process.argv[1]); if (r.tagName!=="beta"||r.isPrerelease!==true||!Array.isArray(r.assets)||!r.assets.length||!/^[0-9a-f]{40}$/.test(r.targetSha||"")) process.exit(1)' "$b/release.json" \
+    || die "$b/release.json is not a backup of the beta pre-release (tagName beta, isPrerelease, assets, targetSha)"
+  rs=$(release_state "$BETA_TAG")
+  if [ "$rs" = missing ]; then live=missing; else live=$(node -p 'JSON.parse(process.argv[1]).prerelease' "$rs"); fi
   [ "$live" != false ] || die "release $BETA_TAG is NOT a pre-release; not touching it"
   old_sha=$(node -p 'require(process.argv[1]).targetSha' "$b/release.json")
   title=$(node -p 'require(process.argv[1]).name' "$b/release.json")
   node -p 'require(process.argv[1]).body' "$b/release.json" > "$b/body.md"
-  mapfile -t want < <(node -e 'for (const a of require(process.argv[1]).assets) console.log(a.name)' "$b/release.json")
+  names=$(node -e 'for (const a of require(process.argv[1]).assets) console.log(a.name)' "$b/release.json")
+  mapfile -t want <<<"$names"
+  [ ${#want[@]} -gt 0 ] && [ -n "${want[0]}" ] || die "the backup lists no assets"
   for n in "${want[@]}"; do [ -f "$b/assets/$n" ] || die "backup lacks the asset file $n"; done
   say "rollback to: $title (tag at ${old_sha:0:10}), ${#want[@]} assets"
   if [ "$live" = missing ]; then
@@ -190,6 +247,7 @@ if [ "$STABLE" = 1 ]; then
   node -e 'const r=JSON.parse(process.argv[1]); if (r.isPrerelease||r.isDraft) process.exit(1)' "$rel" || die "--stable: $STABLE_TAG is a pre-release or a draft"
   tag_sha=$(gh api "repos/$REPO_SLUG/commits/$STABLE_TAG" --jq .sha)
   [ "$tag_sha" = "$SHA" ] || die "--stable: $STABLE_TAG is at ${tag_sha:0:8}, you asked for $S8 (pass --commit $STABLE_TAG)"
+  [ "$DO_WIN" = 1 ] || die "--stable: only the Windows ARM64 installer is published this way; --no-windows leaves nothing"
   [ "$DO_ANDROID" = 0 ] || die "--stable: the stable APK is signed with the Play upload key by android.yml; pass --no-android"
 else
   [[ "$CONF_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "tauri.conf.json at $S8 is '$CONF_VERSION', not a stable X.Y.Z"
@@ -225,32 +283,51 @@ if ! on_github; then
   say "WARNING: $S8 is not on GitHub yet; a real publish would refuse"
 fi
 
+# one publisher at a time (stable too), and never beside a beta.yml run (both merge latest.json)
+mkdir -p "$HOME/.cache"
+exec 9>"$HOME/.cache/yames-publish-beta.lock"
+flock -n 9 || die "another publish-beta-local.sh holds the lock"
+beta_busy() { gh run list -R "$REPO_SLUG" -w beta.yml -L 5 --json status --jq '[.[] | select(.status != "completed")] | length'; }
 if [ "$STABLE" = 0 ]; then
-  # one publisher at a time, and never beside a beta.yml run (both merge latest.json)
-  mkdir -p "$HOME/.cache"
-  exec 9>"$HOME/.cache/yames-publish-beta.lock"
-  flock -n 9 || die "another publish-beta-local.sh holds the lock"
-  busy=$(gh run list -R "$REPO_SLUG" -w beta.yml -L 5 --json status --jq '[.[] | select(.status != "completed")] | length')
+  busy=$(beta_busy)
   [ "$busy" = 0 ] || die "a beta.yml run is queued or running; publish after it"
 fi
 
-WORK=${WORK:-$HOME/projects/.publish/$VERSION}
+# Private: outside ~/projects (whose default ACL lets another account write), mode 700, no ACL.
+WORK=${WORK:-$HOME/.yames-publish/$VERSION}
 mkdir -p "$WORK"
 WORK=$(cd "$WORK" && pwd)
+chmod 700 "$WORK" "$(dirname "$WORK")" 2>/dev/null || chmod 700 "$WORK"
+command -v setfacl >/dev/null && setfacl -R -b "$WORK" 2>/dev/null || true
+if command -v getfacl >/dev/null && getfacl -p "$WORK" 2>/dev/null | grep -qE '^(user|default):[a-z]'; then die "$WORK carries an ACL for another user; use a private --work folder"; fi
+[ "$(stat -c '%U %a' "$WORK")" = "$(id -un) 700" ] || die "$WORK must be ours, mode 700"
 STAGE="$WORK/stage"; BUILT="$WORK/built"; EXIST="$WORK/existing"
 rm -rf "$BUILT" "$EXIST"; mkdir -p "$STAGE" "$BUILT" "$EXIST"
 say "work folder $WORK"
 
 # The live release, as it is now.
 if [ "$STABLE" = 1 ]; then REL_TAG=$STABLE_TAG; else REL_TAG=$BETA_TAG; fi
-if gh release view "$REL_TAG" -R "$REPO_SLUG" --json isPrerelease,isDraft,name,body,assets,tagName,targetCommitish > "$WORK/live-release.json" 2>/dev/null; then
+snapshot() { # the release as it is: prints the JSON or "missing"
+  local rs; rs=$(release_state "$REL_TAG")
+  if [ "$rs" = missing ]; then echo missing; return; fi
+  gh release view "$REL_TAG" -R "$REPO_SLUG" --json isPrerelease,isDraft,name,body,assets,tagName,targetCommitish
+}
+snapshot > "$WORK/live-release.json"
+if [ "$(cat "$WORK/live-release.json")" != missing ]; then
   EXISTS=1
   if [ "$STABLE" = 0 ]; then
     node -e 'const r=require(process.argv[1]); if(!r.isPrerelease) process.exit(1)' "$WORK/live-release.json" \
       || die "release $BETA_TAG exists and is NOT a pre-release; refusing to touch it"
   fi
-  gh release download "$REL_TAG" -R "$REPO_SLUG" -p latest.json -D "$EXIST" --clobber 2>/dev/null || true
-  [ "$STABLE" = 1 ] || gh release download "$REL_TAG" -R "$REPO_SLUG" -p android-beta.json -D "$EXIST" --clobber 2>/dev/null || true
+  # A feed the release lists MUST download: a failed download read as "no feed" would let the
+  # stale sweep delete the installers that feed still names.
+  for feed in latest.json android-beta.json; do
+    [ "$STABLE" = 0 ] || [ "$feed" = latest.json ] || continue
+    if node -e 'process.exit(require(process.argv[1]).assets.some(a=>a.name===process.argv[2])?0:1)' "$WORK/live-release.json" "$feed"; then
+      gh release download "$REL_TAG" -R "$REPO_SLUG" -p "$feed" -D "$EXIST" --clobber || die "could not download the live $feed"
+      node -e 'JSON.parse(require("fs").readFileSync(process.argv[1]))' "$EXIST/$feed" || die "the live $feed is not JSON"
+    fi
+  done
 else
   EXISTS=0
   [ "$STABLE" = 0 ] || die "release $REL_TAG vanished"
@@ -335,17 +412,17 @@ fi
 if [ -n "$win_job" ]; then
   wait_job "$win_job" 90
   wlog=$(as_build "$BJ" logs "$win_job" -n 400 2>&1)
-  pass=$(printf '%s\n' "$wlog" | grep -E '^PASS installer ' | tail -1)
+  pass=$(grep -E '^PASS installer ' <<<"$wlog" | tail -1 || true)
   [ -n "$pass" ] || die "the RTX build printed no PASS line"
   read -r _ _ bsha bname bbytes bsum _ <<<"$pass"
   [ "${bsha:0:8}" = "$S8" ] || die "the RTX built $bsha, not $SHA"
   [[ "$bname" == "Yames_${VERSION}_arm64-setup_"*.exe ]] || die "the RTX built $bname, not a $VERSION installer"
   # The build log must show the channel this run asked for (the overlay and YAMES_CHANNEL).
   if [ "$STABLE" = 0 ]; then
-    printf '%s\n' "$wlog" | grep -q "overlay: .*$BETA_BASE/latest.json" || die "the RTX build log does not show the beta updater endpoint"
-    printf '%s\n' "$wlog" | grep -q "building $VERSION from .*YAMES_CHANNEL=beta" || die "the RTX build log does not show YAMES_CHANNEL=beta"
+    grep -q "overlay: .*$BETA_BASE/latest.json" <<<"$wlog" || die "the RTX build log does not show the beta updater endpoint"
+    grep -q "building $VERSION from .*YAMES_CHANNEL=beta" <<<"$wlog" || die "the RTX build log does not show YAMES_CHANNEL=beta"
   else
-    printf '%s\n' "$wlog" | grep -q "building $VERSION from .*YAMES_CHANNEL=)" || die "the RTX build log shows a channel on a stable build"
+    grep -q "building $VERSION from .*YAMES_CHANNEL=)" <<<"$wlog" || die "the RTX build log shows a channel on a stable build"
   fi
   say "windows: built $bname ($bbytes bytes, sha256 ${bsum,,})"
   fdir="$FETCH_ROOT/$VERSION-$TAG_SFX"
@@ -374,15 +451,21 @@ if [ "$DO_WIN" = 1 ]; then
   rm -rf "$WORK/bundle"; mkdir -p "$WORK/bundle/nsis"
   cp "$WIN_FILE" "$WORK/bundle/nsis/$WIN_NAME"
   say "sign: $WIN_NAME ($(stat -c %s "$WORK/bundle/nsis/$WIN_NAME") bytes) with the key in $TAURI_KEY_FILE"
-  # The key goes to the signer through its environment, read from the file in this
-  # subshell: never a command-line argument (ps), never echoed, gone when it ends.
+  # The signer is a PRIVATE pinned copy of the Tauri CLI (scripts/publish-beta-local.sh --setup-signer),
+  # never `npx`: node_modules is writable by another account, and the key is the one stable trusts.
+  check_signer
+  # The key goes to the signer through its environment, read from the file in this subshell:
+  # never a command-line argument (ps), never echoed, and the signer gets a clean environment.
   (
+    # a clean environment, made with builtins (an `env -i K=V` would put the key on argv)
+    for v in $(compgen -e); do case "$v" in HOME|LANG) ;; *) unset "$v" 2>/dev/null || true ;; esac; done
+    export PATH=/usr/bin:/bin
     TAURI_SIGNING_PRIVATE_KEY=$(<"$TAURI_KEY_FILE")
     TAURI_SIGNING_PRIVATE_KEY_PASSWORD=$( [ -f "$TAURI_PASS_FILE" ] && cat "$TAURI_PASS_FILE" || true )
     export TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
-    unset TAURI_SIGNING_PRIVATE_KEY_PATH
-    timeout 300 npx tauri signer sign "$WORK/bundle/nsis/$WIN_NAME" </dev/null >"$WORK/sign.log" 2>&1
-  ) || { tail -5 "$WORK/sign.log" | grep -vi 'private' >&2; die "tauri signer sign failed"; }
+    exec timeout 300 /usr/bin/node "$SIGNER_DIR/node_modules/@tauri-apps/cli/tauri.js" signer sign "$WORK/bundle/nsis/$WIN_NAME" \
+      </dev/null >"$WORK/sign.log" 2>&1 9>&-
+  ) || die "the signer failed (its output, which never holds the key, is in $WORK/sign.log)"
   [ -s "$WORK/bundle/nsis/$WIN_NAME.sig" ] || die "the signer wrote no .sig"
   node scripts/beta-feed.mjs verify "$WORK/bundle/nsis/$WIN_NAME" "@$WORK/bundle/nsis/$WIN_NAME.sig" "$PUBKEY" | sed 's/^/    /'
   if [ "$STABLE" = 1 ]; then
@@ -400,12 +483,12 @@ if [ "$DO_ANDROID" = 1 ]; then
   [ "$APK_FILE" = "$STAGE/$APK_NAME" ] || cp "$APK_FILE" "$STAGE/$APK_NAME"
   export QEMU_LD_PREFIX="$SDK/x86_64-root"
   BT="$SDK/build-tools/35.0.0"
-  badging=$("$BT/aapt2" dump badging "$STAGE/$APK_NAME" | head -1)
+  badging=$("$BT/aapt2" dump badging "$STAGE/$APK_NAME" | sed -n 1p)
   code=$(printf '%s' "$badging" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p")
   name=$(printf '%s' "$badging" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
   pkg=$(printf '%s' "$badging" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
   [ "$name" = "$VERSION" ] || die "APK versionName is '$name', expected '$VERSION'"
-  "$BT/aapt2" dump permissions "$STAGE/$APK_NAME" | grep -q REQUEST_INSTALL_PACKAGES || die "the APK does not declare REQUEST_INSTALL_PACKAGES (not a beta build)"
+  grep -q REQUEST_INSTALL_PACKAGES <<<"$("$BT/aapt2" dump permissions "$STAGE/$APK_NAME")" || die "the APK does not declare REQUEST_INSTALL_PACKAGES (not a beta build)"
   cert=$(JAVA_HOME="$JDK" PATH="$JDK/bin:$PATH" "$BT/apksigner" verify --print-certs "$STAGE/$APK_NAME" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
   [ "$cert" = "$APK_CERT_SHA256" ] || die "the APK is signed by $cert, not the test key every beta carries"
   say "android: $pkg $name (versionCode $code), test-key signature OK, REQUEST_INSTALL_PACKAGES present"
@@ -468,6 +551,25 @@ if [ "$STABLE" = 0 ]; then
   say "stale assets that would go: $(tr '\n' ' ' < "$WORK/stale.txt")"
 fi
 
+# The builds took a while: the world must be as it was when this run looked (no CI run since,
+# no other publish, the same assets), or the feeds merged above are stale.
+if [ "$STABLE" = 0 ]; then
+  [ "$(beta_busy)" = 0 ] || die "a beta.yml run started while this one built; nothing written. Re-run after it"
+fi
+snapshot > "$WORK/live-release-now.json"
+same=$(node -e 'const f=(p)=>{const t=require("fs").readFileSync(p,"utf8").trim(); if(t==="missing") return t; const r=JSON.parse(t); return JSON.stringify([r.tagName,r.isPrerelease,r.isDraft,r.assets.map(a=>[a.name,a.digest||a.size,a.updatedAt]).sort()])}; console.log(f(process.argv[1])===f(process.argv[2])?1:0)' "$WORK/live-release.json" "$WORK/live-release-now.json")
+[ "$same" = 1 ] || die "release $REL_TAG changed while this run built (another publish?); nothing written. Re-run to merge with what is there now"
+# --republish (same version): asset names do not change, so a different file under a live name would
+# break the feed that still names it until the new feed lands. Only identical bytes may be re-uploaded.
+if [ "$EXISTS" = 1 ]; then
+  for f in "$BUILT"/*; do
+    n=$(basename "$f"); case "$n" in latest.json|android-beta.json) continue ;; esac
+    live=$(node -e 'const a=require(process.argv[1]).assets.find(a=>a.name===process.argv[2]); console.log(a ? (a.digest||"present") : "")' "$WORK/live-release.json" "$n")
+    [ -n "$live" ] || continue
+    [ "$live" = "sha256:$(sha256sum "$f" | cut -d' ' -f1)" ] || die "$n is already on the release with other bytes ($live): publish a new N instead of replacing a live file"
+  done
+fi
+
 if [ "$DRY" = 0 ]; then
   # Backup first: the release as it is, every asset, so --rollback can put it back.
   BACKUP="$WORK/backup-$(date +%Y%m%d-%H%M%S)"
@@ -486,7 +588,7 @@ fi
 
 if [ "$STABLE" = 1 ]; then
   files=("$BUILT/$WIN_NAME" "$BUILT/$WIN_NAME.sig")
-  gh_write "$STABLE_TAG" release upload "$STABLE_TAG" -R "$REPO_SLUG" "${files[@]}"
+  gh_write "$STABLE_TAG" release upload "$STABLE_TAG" -R "$REPO_SLUG" --clobber "${files[@]}"
   STATE="$STABLE_TAG: ARM64 installer + .sig uploaded, latest.json NOT yet changed (stable users unaffected)"
   gh_write "$STABLE_TAG" release upload "$STABLE_TAG" -R "$REPO_SLUG" --clobber "$BUILT/latest.json"
   STATE="$STABLE_TAG: latest.json now has windows-aarch64"
@@ -504,7 +606,7 @@ else
   # Installers first, the feeds last: a feed never names an asset that is not there yet.
   files=(); for f in "$BUILT"/*; do case "$(basename "$f")" in latest.json|android-beta.json) ;; *) files+=("$f") ;; esac; done
   [ ${#files[@]} -eq 0 ] || gh_write "$BETA_TAG" release upload "$BETA_TAG" -R "$REPO_SLUG" --clobber "${files[@]}"
-  STATE="new installers uploaded; feeds still the old ones (clients unaffected; re-run with --republish to finish)"
+  STATE="new installers uploaded; feeds still the old ones (clients unaffected). To finish: the same command with --windows-file $STAGE/$WIN_NAME$( [ "$DO_ANDROID" = 1 ] && echo " --apk $STAGE/$APK_NAME") (the same bytes)"
   for f in "$BUILT/latest.json" "$BUILT/android-beta.json"; do
     [ -f "$f" ] || continue
     gh_write "$BETA_TAG" release upload "$BETA_TAG" -R "$REPO_SLUG" --clobber "$f"
