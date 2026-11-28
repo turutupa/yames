@@ -174,11 +174,7 @@ export type RunState = {
    * picture stays where it was (owner, beta 5). Only `timed` sets it.
    */
   paused: boolean;
-  /**
-   * Counts the times a timed step's sound was started: its Start, every
-   * Resume and every Restart. The effects hook starts the engine again when it
-   * moves, so a Restart from the top is a new run, not a toggle.
-   */
+  /** A new timed transport for each Start or Restart. Resume keeps the same run. */
   runs: number;
   /** Counts Restarts alone, so the picture knows a run is from the top, not a Resume. */
   restarts: number;
@@ -604,7 +600,7 @@ export function runReducer(state: RunState, event: RunEvent): RunState {
         return state.paused || state.ended ? state : { ...state, paused: true, now: event.now };
       }
       if (event.type === "resume") {
-        return state.paused ? { ...state, paused: false, runs: state.runs + 1, now: event.now } : state;
+        return state.paused ? { ...advancePausedClock(state, event.now), paused: false } : state;
       }
       if (event.type === "restart") {
         return {
@@ -624,11 +620,11 @@ export function runReducer(state: RunState, event: RunEvent): RunState {
         // (acceptance pass 2: the arrows did nothing while one played).
         if (!timedTempoAdjustable(currentStep(state))) return state;
         if (!(state.paused || state.ended) && !timedTempoLive(currentStep(state))) return state;
-        return { ...state, bpm: event.bpm, now: event.now };
+        return { ...(state.paused ? advancePausedClock(state, event.now) : state), bpm: event.bpm, now: event.now };
       }
       // Paused, the clock holds: the step's start moves with the time that passes.
       if (event.type === "tick" && state.paused) {
-        return { ...state, stepStartedAt: state.stepStartedAt + (event.now - state.now), now: event.now };
+        return advancePausedClock(state, event.now);
       }
       if (event.type === "tick") {
         if (state.ended) return { ...state, now: event.now };
@@ -643,6 +639,11 @@ export function runReducer(state: RunState, event: RunEvent): RunState {
     case "recap":
       return event.type === "close" ? IDLE : state;
   }
+}
+
+/** Exclude the entire hold, including time between the last timer tick and a button press. */
+function advancePausedClock(state: RunState, now: number): RunState {
+  return { ...state, stepStartedAt: state.stepStartedAt + now - state.now, now };
 }
 
 /** On to the next step from here; this one is marked skipped if it was not played out. */

@@ -178,3 +178,79 @@ mod tests {
         assert!(!elsewhere);
     }
 }
+
+// ---------------------------------------------------------------------------
+// The lib's own test binary counts too, per thread
+// ---------------------------------------------------------------------------
+//
+// So an engine test that drives the output callback by hand (on its own
+// thread, through `engine::ManualOutput`) can assert the callback body made
+// no allocation and no free. Per thread, so tests running in parallel do not
+// see each other's callbacks. `System` underneath; a const-initialised
+// `Cell` with no destructor, so reading it never allocates.
+#[cfg(test)]
+pub(crate) mod test_counting {
+    use std::alloc::{GlobalAlloc, Layout, System};
+    use std::cell::Cell;
+
+    thread_local! {
+        static CALLBACK_ALLOCS: Cell<u64> = const { Cell::new(0) };
+        static CALLBACK_FREES: Cell<u64> = const { Cell::new(0) };
+    }
+
+    fn bump(counter: &'static std::thread::LocalKey<Cell<u64>>) {
+        if super::in_callback() {
+            let _ = counter.try_with(|c| c.set(c.get() + 1));
+        }
+    }
+
+    pub struct TestAlloc;
+
+    unsafe impl GlobalAlloc for TestAlloc {
+        unsafe fn alloc(&self, layout: Layout) -> *mut u8 {
+            bump(&CALLBACK_ALLOCS);
+            unsafe { System.alloc(layout) }
+        }
+        unsafe fn alloc_zeroed(&self, layout: Layout) -> *mut u8 {
+            bump(&CALLBACK_ALLOCS);
+            unsafe { System.alloc_zeroed(layout) }
+        }
+        unsafe fn realloc(&self, ptr: *mut u8, layout: Layout, new_size: usize) -> *mut u8 {
+            bump(&CALLBACK_ALLOCS);
+            unsafe { System.realloc(ptr, layout, new_size) }
+        }
+        unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout) {
+            bump(&CALLBACK_FREES);
+            unsafe { System.dealloc(ptr, layout) }
+        }
+    }
+
+    #[global_allocator]
+    static ALLOCATOR: TestAlloc = TestAlloc;
+
+    /// `(allocations, frees)` made inside a callback body on THIS thread.
+    pub fn on_this_thread() -> (u64, u64) {
+        (CALLBACK_ALLOCS.with(Cell::get), CALLBACK_FREES.with(Cell::get))
+    }
+}
+
+#[cfg(test)]
+mod test_allocator_tests {
+    use super::test_counting::on_this_thread;
+    use super::Span;
+
+    #[test]
+    fn the_test_allocator_counts_inside_a_callback_span_only() {
+        let before = on_this_thread();
+        let outside = vec![1u8; 64];
+        assert_eq!(on_this_thread(), before, "outside a span nothing is counted");
+        {
+            let _span = Span::new();
+            let inside = std::hint::black_box(vec![2u8; 64]);
+            drop(inside);
+        }
+        let after = on_this_thread();
+        assert_eq!((after.0 - before.0, after.1 - before.1), (1, 1));
+        drop(outside);
+    }
+}

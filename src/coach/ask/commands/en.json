@@ -64,7 +64,7 @@
     "clicks": ["clicks per beat", "clicks a beat", "clicks", "click a beat", "click per beat"]
   },
   "clickRate": {
-    "phrases": ["make the click play # to a beat", "make the click play # per beat", "make the metronome play # to a beat", "# clicks per beat", "# clicks a beat"],
+    "phrases": ["make the click play # to a beat", "make the click play # per beat", "make the metronome play # to a beat", "# clicks per beat", "# clicks a beat", "# click per beat", "# click a beat"],
     "counts": {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
   },
   "nouns": {

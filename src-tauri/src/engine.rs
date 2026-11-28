@@ -2895,6 +2895,9 @@ pub type SharedJam = Arc<JamHandoff>;
 pub struct SongHandoff {
     table: Mutex<Option<Arc<crate::song::SongTable>>>,
     generation: AtomicU64,
+    // Generation of the last new piece. Recompiling a held exercise at another
+    // tempo keeps this unchanged, even if several changes land between buffers.
+    piece_generation: AtomicU64,
     mix: Mutex<crate::song::SongMixGains>,
     mix_generation: AtomicU64,
     retired: Mutex<Vec<Arc<crate::song::SongTable>>>,
@@ -2923,6 +2926,7 @@ impl SongHandoff {
         Self {
             table: Mutex::new(None),
             generation: AtomicU64::new(0),
+            piece_generation: AtomicU64::new(0),
             mix: Mutex::new(crate::song::SongMixGains::default()),
             mix_generation: AtomicU64::new(0),
             retired: Mutex::new(Vec::with_capacity(SONG_RETIRED_CAP)),
@@ -2975,6 +2979,10 @@ impl SongHandoff {
     /// And a seek posted against the old table is forgotten: it was a place
     /// in THAT piece.
     pub fn set(&self, table: Option<Arc<crate::song::SongTable>>) {
+        self.replace(table, false);
+    }
+
+    fn replace(&self, table: Option<Arc<crate::song::SongTable>>, keep_position: bool) {
         // Free what the audio thread has handed back, here, where freeing is
         // allowed.
         self.drain_retired();
@@ -2987,10 +2995,11 @@ impl SongHandoff {
             }
             self.seek.store(0, Ordering::Release);
             *slot = table;
-            // Bumped after the write, so a callback that sees the new
-            // generation is guaranteed to find the new table behind the lock.
-            drop(slot);
-            self.generation.fetch_add(1, Ordering::Release);
+            let next = self.generation.load(Ordering::Relaxed).wrapping_add(1);
+            if !keep_position {
+                self.piece_generation.store(next, Ordering::Relaxed);
+            }
+            self.generation.store(next, Ordering::Release);
         }
     }
 
@@ -5287,9 +5296,124 @@ impl Drop for AudioThreadExit {
 // MetronomeEngine — cpal-direct, sample-accurate timing
 // ---------------------------------------------------------------------------
 
+// The high word identifies the run. The low word counts pause/resume edges:
+// odd is held, even is playing. Two edges between callbacks still tell the
+// next buffer to use any tempo the player set during that pause.
+#[derive(Default)]
+struct TimedTransport(AtomicU64);
+
+impl TimedTransport {
+    fn pause(&self, paused: bool) {
+        // Commands are serialized by the engine mutex; the callback only reads.
+        let state = self.0.load(Ordering::Relaxed);
+        if (state & 1 != 0) != paused {
+            let edges = (state as u32).wrapping_add(1);
+            self.0.store((state & !u64::from(u32::MAX)) | u64::from(edges), Ordering::Release);
+        }
+    }
+
+    fn stop(&self) {
+        let (run, _) = self.read();
+        self.0.store(u64::from(run.wrapping_add(1)) << 32, Ordering::Release);
+    }
+
+    fn read(&self) -> (u32, u32) {
+        let state = self.0.load(Ordering::Acquire);
+        ((state >> 32) as u32, state as u32)
+    }
+}
+
+// The output the audio thread opens. Tests may open none (`ManualOutput`).
+#[cfg(all(not(test), not(target_os = "android")))]
+type OutputDevice = cpal::Device;
+#[cfg(all(not(test), not(target_os = "android")))]
+type OutputStream = cpal::Stream;
+#[cfg(all(test, not(target_os = "android")))]
+type OutputDevice = Option<cpal::Device>;
+#[cfg(all(test, not(target_os = "android")))]
+type OutputStream = Option<cpal::Stream>;
+
+/// `stream.play()` for a test's stream, which is no stream at all when the
+/// test drives the callback by hand.
+#[cfg(all(test, not(target_os = "android")))]
+trait PlayOutput {
+    fn play(&self) -> Result<(), cpal::PlayStreamError>;
+}
+#[cfg(all(test, not(target_os = "android")))]
+impl PlayOutput for Option<cpal::Stream> {
+    fn play(&self) -> Result<(), cpal::PlayStreamError> {
+        match self {
+            Some(s) => StreamTrait::play(s),
+            None => Ok(()),
+        }
+    }
+}
+
+/// Tests: an output with no device behind it. The audio thread's render
+/// closure — the real callback body — is installed here, and the test pulls
+/// buffers of the sizes it chooses, on its own thread, with commands landing
+/// exactly between two buffers.
+#[cfg(test)]
+pub(crate) struct ManualOutput {
+    rate: u32,
+    channels: usize,
+    render: Mutex<Option<Box<dyn FnMut(&mut [f32]) + Send>>>,
+}
+
+#[cfg(test)]
+impl ManualOutput {
+    pub(crate) fn new(rate: u32, channels: usize) -> Arc<Self> {
+        Arc::new(Self {
+            rate,
+            channels,
+            render: Mutex::new(None),
+        })
+    }
+
+    fn install(&self, render: Box<dyn FnMut(&mut [f32]) + Send>) {
+        *self.render.lock().unwrap() = Some(render);
+    }
+
+    /// One callback into a buffer the caller owns.
+    pub(crate) fn pull_into(&self, data: &mut [f32]) {
+        let mut render = self.render.lock().unwrap();
+        (render.as_mut().expect("the audio thread opened no output"))(data);
+    }
+}
+
+/// `set_timed_transport_paused`'s refusal, as the webview sees it.
+pub const HOLD_REFUSED: &str =
+    "a graded Take or a recording is running; it cannot be held (stop it instead)";
+
+/// `refuse_while_held`'s refusal: a graded schedule or a take asked for
+/// while a timed exercise is held.
+pub const HELD_REFUSES: &str =
+    "the timed exercise is held; stop it before a graded Take or a recording";
+
+/// What the callback knew about a song it is about to swap for the same
+/// piece at another tempo: the length its cursor was measured against, and
+/// how many events of each kind it had.
+#[derive(Clone, Copy)]
+struct RetimedFrom {
+    length: u64,
+    ticks: usize,
+    band: usize,
+    count_in: usize,
+}
+
+/// The same musical fraction at another tempo. Used only on an actual tempo change.
+fn retimed_frames(frames: u64, old_length: u64, new_length: u64) -> u64 {
+    if old_length == 0 {
+        return 0;
+    }
+    let frames = frames.min(old_length) as u128;
+    ((frames * new_length as u128 + u128::from(old_length / 2)) / u128::from(old_length)) as u64
+}
+
 pub struct MetronomeEngine {
     alive: Arc<AtomicBool>,
     playing: Arc<AtomicBool>,
+    timed_transport: Arc<TimedTransport>,
     /// The live Oboe stream is gone — closed by the system, or it would not
     /// start again after being parked — and is `android_route`'s to replace.
     /// A fresh `Arc` per spawn, like `alive`, so a report about a stream that
@@ -5399,6 +5523,10 @@ pub struct MetronomeEngine {
     /// check, then fail as a host with no device does.
     #[cfg(test)]
     fake_setup_rate: Option<u32>,
+    /// Tests: no device at all. The audio thread hands its render closure to
+    /// this instead of to cpal, and the test pulls buffers through it.
+    #[cfg(test)]
+    manual_output: Option<Arc<ManualOutput>>,
 }
 
 impl MetronomeEngine {
@@ -5406,6 +5534,7 @@ impl MetronomeEngine {
         Self {
             alive: Arc::new(AtomicBool::new(false)),
             playing: Arc::new(AtomicBool::new(false)),
+            timed_transport: Arc::default(),
             #[cfg(target_os = "android")]
             output_dead: Arc::new(AtomicBool::new(false)),
             next_spawn: SpawnHints::default(),
@@ -5434,6 +5563,8 @@ impl MetronomeEngine {
             setup_delay: None,
             #[cfg(test)]
             fake_setup_rate: None,
+            #[cfg(test)]
+            manual_output: None,
         }
     }
 
@@ -5483,6 +5614,11 @@ impl MetronomeEngine {
     /// directly — it runs the engine headless, with no command surface.
     pub fn set_song_table(&self, table: Option<Arc<crate::song::SongTable>>) {
         self.song.set(table);
+    }
+
+    pub fn set_retimed_song(&self, table: Arc<crate::song::SongTable>) {
+        let (_, pause_edges) = self.timed_transport.read();
+        self.song.replace(Some(table), self.is_running() && pause_edges % 2 != 0);
     }
 
     /// Move the song's faders. Applied on the next buffer; nothing is
@@ -6129,6 +6265,7 @@ impl MetronomeEngine {
         self.stream_channels.store(0, Ordering::Release);
         let alive = self.alive.clone();
         let playing = self.playing.clone();
+        let timed_transport = Arc::clone(&self.timed_transport);
         #[cfg(target_os = "android")]
         let output_dead = self.output_dead.clone();
         let hints = std::mem::take(&mut self.next_spawn);
@@ -6157,6 +6294,8 @@ impl MetronomeEngine {
         let force_setup_failure = self.force_setup_failure;
         #[cfg(test)]
         let (setup_delay, fake_setup_rate) = (self.setup_delay, self.fake_setup_rate);
+        #[cfg(test)]
+        let manual_output = self.manual_output.clone();
         // Rendezvous for the setup outcome. Bounded at 1 and never waited on
         // by the sender, so the audio thread does not block on it even when
         // the receiver is dropped unread (which is what `SetupWait::No` does).
@@ -6217,7 +6356,17 @@ impl MetronomeEngine {
             // value ever says otherwise.
             let requested_pair = output_pair.load(Ordering::Acquire) as u16;
             #[cfg(not(target_os = "android"))]
-            let (device, config, sample_rate, channels) = {
+            #[allow(unused_labels)] // the label is the test-only no-device exit
+            let (device, config, sample_rate, channels): (OutputDevice, cpal::StreamConfig, u32, usize) = 'open: {
+            #[cfg(test)]
+            if let Some(m) = &manual_output {
+                let config = cpal::StreamConfig {
+                    channels: m.channels as u16,
+                    sample_rate: cpal::SampleRate(m.rate),
+                    buffer_size: cpal::BufferSize::Default,
+                };
+                break 'open (None, config, m.rate, m.channels);
+            }
             // ---- cpal setup ----
             let host = cpal::default_host();
             let device = if let Some(ref name) = device_name {
@@ -6359,7 +6508,7 @@ impl MetronomeEngine {
                 }
             }
             let channels = config.channels as usize;
-            (device, config, sample_rate, channels)
+            (device.into(), config, sample_rate, channels)
             };
 
             // Android picks its own output route; there is no per-device open
@@ -6576,6 +6725,10 @@ impl MetronomeEngine {
             // One report per loaded table, not one per tick.
             let mut jam_mismatch_reported = false;
             let mut was_playing = false;
+            let mut previous_control = (0, 0);
+            let mut piece_generation = 0;
+            let mut scheduled_tick_samples = 0;
+            let mut retime_on_resume = false;
             let mut session: u64 = 0;
             // Pre-size so refilling `beat_groups` in the callback never
             // reallocates (validated input is at most MAX_BEAT_GROUPS).
@@ -6691,10 +6844,23 @@ impl MetronomeEngine {
                     // store: no lock, no allocation, no branch.
                     out_latency_pub.store(output_latency_us, Ordering::Relaxed);
 
-                    let is_playing = playing_cb.load(Ordering::Relaxed);
+                    let mut is_playing = playing_cb.load(Ordering::Acquire);
+                    let control = timed_transport.read();
+                    let stopped = control.0 != previous_control.0;
+                    let held = control.1 % 2 != 0;
+                    if stopped {
+                        // Stop lowered playing before it published this generation.
+                        is_playing = playing_cb.load(Ordering::Acquire);
+                        retime_on_resume = false;
+                    } else if !held && control != previous_control {
+                        retime_on_resume = true;
+                    }
+                    previous_control = control;
 
                     // Snapshot params from shared state (non-blocking)
+                    let mut params_fresh = false;
                     if let Ok(s) = state_cb.try_lock() {
+                        params_fresh = true;
                         let eff_bpm = if s.speed_ramp.active {
                             s.speed_ramp.current_bpm
                         } else {
@@ -6840,12 +7006,25 @@ impl MetronomeEngine {
                     // when somebody presses a button, is the whole piece, and
                     // brings its own idea of where every sample sits — there
                     // is nothing to line it up with.
+                    let mut retimed_from = None;
                     let song_gen = song_shared.generation.load(Ordering::Acquire);
                     if song_gen != cached.song_generation {
                         if let Ok(slot) = song_shared.table.try_lock() {
                             let incoming = slot.clone();
+                            // Read the generations while holding the same slot as the
+                            // table. A second compile may have landed since the poll.
+                            let piece = song_shared.piece_generation.load(Ordering::Relaxed);
+                            cached.song_generation = song_shared.generation.load(Ordering::Relaxed);
                             drop(slot);
-                            cached.song_generation = song_gen;
+                            if piece == piece_generation && was_playing && !stopped {
+                                retimed_from = cached.song.as_deref().map(|s| RetimedFrom {
+                                    length: if song_counting_in { s.count_in_samples() } else { s.pass_samples() },
+                                    ticks: s.ticks().len(),
+                                    band: s.band().len(),
+                                    count_in: s.count_in().len(),
+                                });
+                            }
+                            piece_generation = piece;
                             let before = song_bank_id(cached.song.as_deref());
                             let after = song_bank_id(incoming.as_deref());
                             if let Some(old) = cached.song.take() {
@@ -7095,7 +7274,35 @@ impl MetronomeEngine {
                     // buffer of playback.
                     if cached.song_changed {
                         cached.song_changed = false;
-                        song_from_the_top!();
+                        if let (Some(old), Some(song)) = (retimed_from, cached.song.as_deref()) {
+                            // The same exercise at a new tempo. Preserve the pass
+                            // and whether the player is still in the original count-in.
+                            // The event indices say what has already sounded. With the
+                            // same events in the new table they stay as they are and only
+                            // the cursor is rescaled: re-deriving them from the rounded
+                            // cursor could put a tick just played back in front of it.
+                            if song_counting_in {
+                                song_pos = retimed_frames(song_pos, old.length, song.count_in_samples());
+                                if old.count_in != song.count_in().len() {
+                                    song_count_in_at = song.count_in().partition_point(|t| t.sample < song_pos);
+                                }
+                                let start = song.start();
+                                song_tick_at = start.tick_at;
+                                song_band_at = start.band_at;
+                                song_play = start.play;
+                            } else {
+                                song_pos = retimed_frames(song_pos, old.length, song.pass_samples());
+                                if old.ticks != song.ticks().len() {
+                                    song_tick_at = song.ticks().partition_point(|t| t.sample < song_pos);
+                                }
+                                if old.band != song.band().len() {
+                                    song_band_at = song.band().partition_point(|e| e.sample < song_pos);
+                                }
+                                song_play = song_pass as u64 * song.pass_samples() + song_pos;
+                            }
+                        } else {
+                            song_from_the_top!();
+                        }
                         song_stream_begins_again!();
                     }
 
@@ -7161,8 +7368,9 @@ impl MetronomeEngine {
                         return;
                     }
 
-                    // ---- Not playing: silence ----
-                    if !is_playing {
+                    // Run Stop's cleanup even if Stop and Start arrived between
+                    // buffers. Only a transport that is still stopped writes silence.
+                    if !is_playing || stopped {
                         // A bass that was waiting for a bar line that never
                         // came is the right one to start from next time.
                         if let Some(p) = cached.jam_pending.take() {
@@ -7173,28 +7381,19 @@ impl MetronomeEngine {
                             cached.jam_changed = true;
                             cached.count_in_slot = count_in_slot_of(cached.jam.as_deref());
                         }
-                        for s in data.iter_mut() {
-                            *s = 0.0;
-                        }
-                        // A take running while the band is stopped records
-                        // the silence, and has to: the band is the take's
-                        // clock, so a buffer the callback did not report is
-                        // a buffer of mic audio that would slide forward
-                        // against everything after it.
-                        if let Some(ref ring) = cached.take_record {
-                            // AND A TAKE THAT BEGINS HERE BEGINS NOWHERE.
-                            // The transport is stopped, so the first sample
-                            // of the file is at no position in any piece —
-                            // whatever is loaded, the silence in front of the
-                            // count-in could be seconds long. Saying `Free`
-                            // is what makes the sidecar have no position at
-                            // all, which is the truth; the frontend's own
-                            // estimate is the fallback for exactly this.
-                            if cached.take_stamp_pending {
-                                cached.take_stamp_pending = false;
-                                ring.stamp_start(crate::take::TakeTransport::Free);
+                        if !is_playing {
+                            data.fill(0.0);
+                            // Keep a recording's band and microphone aligned
+                            // even when the band is silent.
+                            if let Some(ref ring) = cached.take_record {
+                                // Silence before the run can last any length.
+                                // The recording starts outside the piece.
+                                if cached.take_stamp_pending {
+                                    cached.take_stamp_pending = false;
+                                    ring.stamp_start(crate::take::TakeTransport::Free);
+                                }
+                                ring.push_strided_at(data, channels, take_offset(channels, pair));
                             }
-                            ring.push_strided_at(data, channels, take_offset(channels, pair));
                         }
                         if was_playing {
                             voices.clear();
@@ -7225,14 +7424,20 @@ impl MetronomeEngine {
                         // And a seek that arrived as playback stopped is
                         // spent here, not on the next press of Play, where it
                         // would land after the line above and skip the
-                        // count-in. One store.
-                        song_shared.discard_seek();
+                        // count-in. One store. Only while still stopped: when
+                        // Stop and Start share a gap between buffers, a seek
+                        // in that gap belongs to the new run.
+                        if !is_playing {
+                            song_shared.discard_seek();
+                        }
                         // The usual case for the coach: a stopped metronome
                         // and a tip between exercises. Mixed AFTER the take
                         // ring above, so a take is the band and the player,
                         // never the coaching over the top of them.
-                        mix_in_the_coach!();
-                        return;
+                        if !is_playing {
+                            mix_in_the_coach!();
+                            return;
+                        }
                     }
 
                     // ---- Just started playing ----
@@ -7347,6 +7552,18 @@ impl MetronomeEngine {
                         }
                     }
 
+                    // Freeze before rendering or consuming a single frame. The
+                    // click's subdivision, band voices, count-in, song cursor,
+                    // synth queue and ramp stay at the next sample to be played.
+                    if held {
+                        data.fill(0.0);
+                        if let Some(ref ring) = cached.take_record {
+                            ring.push_strided_at(data, channels, take_offset(channels, pair));
+                        }
+                        mix_in_the_coach!();
+                        return;
+                    }
+
                     // ---- Check for pending chime from event thread ----
                     if let Ok(mut chime) = pending_chime_cb.try_lock() {
                         // Guarded like every other push: a chime that cannot
@@ -7362,6 +7579,15 @@ impl MetronomeEngine {
                     let beat_duration_secs = 60.0 / cached.bpm as f64;
                     let tick_duration_secs = beat_duration_secs / subdivision as f64;
                     let tick_samples = (tick_duration_secs * sr as f64) as u64;
+                    if retime_on_resume && params_fresh {
+                        retime_on_resume = false;
+                        if scheduled_tick_samples != tick_samples {
+                            let remaining = next_beat_sample.saturating_sub(sample_counter);
+                            next_beat_sample = sample_counter
+                                + retimed_frames(remaining, scheduled_tick_samples, tick_samples);
+                            scheduled_tick_samples = tick_samples;
+                        }
+                    }
                     let cap_samples = (tick_samples as f64 * 0.9) as usize;
 
                     // Did the form end inside THIS buffer?
@@ -8377,6 +8603,7 @@ impl MetronomeEngine {
                             }
 
                             next_beat_sample = sample_counter + tick_samples;
+                            scheduled_tick_samples = tick_samples;
                         }
 
                         // ---- Mix all active voices ----
@@ -8579,12 +8806,23 @@ impl MetronomeEngine {
 
             // ---- Build the output stream ----
             #[cfg(not(target_os = "android"))]
-            let stream = {
+            #[allow(unused_labels)] // the label is the test-only no-device exit
+            let stream: OutputStream = 'stream: {
                 // cpal calls the closure below through `&mut`, so the capture
                 // it moves has to be a mutable binding. Oboe takes ownership
                 // of it instead and needs no such thing, hence the rebinding
                 // here rather than a `mut` on the definition.
                 let mut render = render;
+                #[cfg(test)]
+                let device = match device {
+                    Some(d) => d,
+                    None => {
+                        if let Some(m) = &manual_output {
+                            m.install(Box::new(move |data: &mut [f32]| render(data)));
+                        }
+                        break 'stream None;
+                    }
+                };
                 // `render` promotes its own thread first thing (see
                 // `priority` above it), inside the probe's allocation span.
                 let built = device.build_output_stream(
@@ -8596,7 +8834,7 @@ impl MetronomeEngine {
                     None,
                 );
                 match built {
-                    Ok(s) => s,
+                    Ok(s) => s.into(),
                     Err(e) => {
                         // The one observed in the wild: WASAPI answers
                         // AUDCLNT_E_DEVICE_IN_USE (0x8889000A) when the endpoint
@@ -9272,6 +9510,7 @@ impl MetronomeEngine {
         // Before the spawn, not after: the thread can fail and lower this at
         // any moment once `ensure_thread` returns, and a raise running after
         // that correction would put the engine back to claiming playback.
+        self.timed_transport.pause(false);
         self.playing.store(true, Ordering::SeqCst);
         let r = self.ensure_thread(state, Some(app_handle), SetupWait::No);
         #[cfg(target_os = "android")]
@@ -9321,12 +9560,51 @@ impl MetronomeEngine {
     /// stream that never opened. `Err` means no sound is coming out.
     pub fn start_headless(&mut self, state: SharedState) -> Result<(), String> {
         self.ensure_thread(state, None, SetupWait::UpTo(AUDIO_SETUP_TIMEOUT))?;
+        self.timed_transport.pause(false);
         self.playing.store(true, Ordering::SeqCst);
         Ok(())
     }
 
     pub fn stop(&mut self) {
         self.playing.store(false, Ordering::SeqCst);
+        self.timed_transport.stop();
+        // A seek posted for the run that is ending is spent here, on the
+        // command thread, so a Start landing in the same gap between buffers
+        // never inherits it (it would skip the new run's count-in). One store;
+        // `seek_song` is serialized with this by the engine's mutex. The
+        // callback's own discard on a stopped buffer stays.
+        self.song.discard_seek();
+    }
+
+    /// For a command that would make the run graded or recorded (a score
+    /// schedule, a take): refused while the timed exercise is held, the
+    /// other half of `set_timed_transport_paused`'s refusal.
+    pub fn refuse_while_held(&self) -> Result<(), String> {
+        if self.is_timed_transport_held() {
+            Err(HELD_REFUSES.to_string())
+        } else {
+            Ok(())
+        }
+    }
+
+    /// Hold the live timed exercise without turning Stop into Pause for
+    /// other players (including a graded Take, where stopping ends it).
+    ///
+    /// Refused while the run is graded (`graded`: a score schedule is
+    /// loaded) or a take is recording. The scorer reads beats as a steady
+    /// clock and a take's sidecar as "start + elapsed"; a hold inside either
+    /// would stretch one beat by its whole length. Releasing is never refused.
+    pub fn set_timed_transport_paused(&self, paused: bool, graded: bool) -> Result<(), String> {
+        if paused && (graded || self.take.is_recording()) {
+            return Err(HOLD_REFUSED.to_string());
+        }
+        self.timed_transport.pause(paused && self.is_running());
+        Ok(())
+    }
+
+    /// Whether the timed exercise is held right now.
+    pub fn is_timed_transport_held(&self) -> bool {
+        self.timed_transport.read().1 % 2 != 0
     }
 
     /// Fully stop playback and tear down the audio thread.
@@ -12733,6 +13011,764 @@ mod tests {
             perc: kits.perc(0, sr).ok(),
             voices: crate::jam::JamVoices::default(),
         }
+    }
+
+    #[test]
+    fn timed_transport_hold_survives_repeat_requests_and_stop_ends_the_run() {
+        let mut engine = MetronomeEngine::new(crate::timing::create_beat_log());
+        engine.set_timed_transport_paused(true, false).unwrap();
+        assert_eq!(engine.timed_transport.read(), (0, 0));
+        engine.playing.store(true, Ordering::SeqCst);
+        for (paused, edges) in [(true, 1), (true, 1), (false, 2), (false, 2), (true, 3)] {
+            engine.set_timed_transport_paused(paused, false).unwrap();
+            assert_eq!(engine.timed_transport.read(), (0, edges));
+            assert!(engine.is_running());
+        }
+        engine.stop();
+        assert_eq!(engine.timed_transport.read(), (1, 0));
+        assert!(!engine.is_running());
+    }
+
+    #[test]
+    fn timed_transport_keeps_a_pause_and_resume_between_two_callbacks() {
+        let control = TimedTransport::default();
+        let (run, edges) = control.read();
+        control.pause(true);
+        control.pause(false);
+        let (next_run, next_edges) = control.read();
+        assert_eq!(next_run, run);
+        assert_eq!(next_edges, edges + 2);
+        assert_eq!(next_edges % 2, 0, "the next buffer plays at the resumed tempo");
+    }
+
+    #[test]
+    fn timed_transport_retimes_the_fraction_remaining_in_a_subdivision_or_pass() {
+        assert_eq!(retimed_frames(6_000, 24_000, 12_000), 3_000);
+        assert_eq!(retimed_frames(1, 2, 3), 2);
+        assert_eq!(retimed_frames(24_000, 24_000, 12_000), 12_000);
+        assert_eq!(retimed_frames(0, 0, 12_000), 0);
+    }
+
+    // -----------------------------------------------------------------
+    // THE TIMED HOLD, THROUGH THE REAL CALLBACK
+    //
+    // The render closure the audio thread builds is driven by hand
+    // (`ManualOutput`): no device, buffers of a size the test picks, and
+    // every command lands exactly between two buffers. Each case is held to
+    // a reference run of the same engine setup that was never paused, sample
+    // for sample: a hold that lost a frame, played one twice, or let a tail
+    // ring on would not compare equal.
+    // -----------------------------------------------------------------
+
+    /// Frames per hand-driven callback. Deliberately not a divisor of any
+    /// tick length below, so ticks land mid-buffer.
+    const HELD_BUF: usize = 441;
+    const HELD_RATE: u32 = 48_000;
+
+    struct HandDriven {
+        engine: MetronomeEngine,
+        out: Arc<ManualOutput>,
+        probe: Arc<CallbackProbe>,
+        state: SharedState,
+        buf: Vec<f32>,
+    }
+
+    impl HandDriven {
+        fn new() -> Self {
+            let probe = Arc::new(CallbackProbe::new(1 << 15));
+            let mut engine =
+                MetronomeEngine::new_with_probe(crate::timing::create_beat_log(), probe.clone());
+            let out = ManualOutput::new(HELD_RATE, 2);
+            engine.manual_output = Some(out.clone());
+            let state = crate::state::create_shared_state();
+            {
+                let mut s = state.lock().unwrap();
+                s.bpm = 120;
+                s.subdivision = 2;
+            }
+            // Open the output here, with room to decode the sound bank on a
+            // loaded machine (the full suite in parallel overran the app's two
+            // seconds). `start_headless` below then finds it open, as the app
+            // does on every Play after the first.
+            engine
+                .ensure_thread(state.clone(), None, SetupWait::UpTo(Duration::from_secs(120)))
+                .expect("the hand-driven output opens");
+            Self { engine, out, probe, state, buf: vec![0.0; HELD_BUF * 2] }
+        }
+
+        fn start(&mut self) {
+            self.engine
+                .start_headless(self.state.clone())
+                .expect("the hand-driven output opens");
+        }
+
+        /// One callback; its output is appended to `into`. Fails if the
+        /// callback body allocated or freed anything on this thread.
+        fn pull(&mut self, into: &mut Vec<f32>) {
+            let before = crate::alloc_probe::test_counting::on_this_thread();
+            self.out.pull_into(&mut self.buf);
+            let after = crate::alloc_probe::test_counting::on_this_thread();
+            assert_eq!(before, after, "the callback allocated or freed (allocs, frees)");
+            into.extend_from_slice(&self.buf);
+        }
+
+        fn play(&mut self, buffers: usize) -> Vec<f32> {
+            let mut v = Vec::with_capacity(buffers * HELD_BUF * 2);
+            for _ in 0..buffers {
+                self.pull(&mut v);
+            }
+            v
+        }
+
+        /// Buffers while held: every one silent, and the audio clock does not
+        /// move (the probe records the same `sample_pos` and no tick).
+        fn held(&mut self, buffers: usize) {
+            let from = self.probe.snapshot().len();
+            // A transport that already stopped by itself records nothing.
+            let expected = if self.engine.is_running() { buffers } else { 0 };
+            let held = self.play(buffers);
+            assert!(held.iter().all(|&x| x == 0.0), "sound while held");
+            let samples = self.probe.snapshot();
+            let held = &samples[from..];
+            assert_eq!(held.len(), expected);
+            assert!(held.iter().all(|s| s.ticks == 0), "a tick while held: {held:?}");
+            assert!(
+                held.windows(2).all(|w| w[0].sample_pos == w[1].sample_pos),
+                "the audio clock moved while held: {held:?}"
+            );
+        }
+
+        fn ticks(&self) -> u32 {
+            self.probe.snapshot().iter().map(|s| s.ticks).sum()
+        }
+
+        /// One callback of exactly `frames` frames; the ticks it rendered.
+        fn pull_frames(&mut self, frames: usize) -> u32 {
+            let mut data = vec![0.0; frames * 2];
+            let from = self.probe.snapshot().len();
+            let before = crate::alloc_probe::test_counting::on_this_thread();
+            self.out.pull_into(&mut data);
+            let after = crate::alloc_probe::test_counting::on_this_thread();
+            assert_eq!(before, after, "the callback allocated or freed (allocs, frees)");
+            self.probe.snapshot()[from..].iter().map(|s| s.ticks).sum()
+        }
+
+        /// From here, a tick (exactly one) on each of these frames, counted
+        /// from the next frame to be played, and none between them.
+        fn expect_ticks_at(&mut self, frames: &[u64]) {
+            let mut at = 0u64;
+            for &want in frames {
+                assert!(want >= at, "expected ticks must be in order: {frames:?}");
+                while at < want {
+                    let n = (want - at).min(2048) as usize;
+                    assert_eq!(self.pull_frames(n), 0, "a tick before frame {want} (at {at}..{})", at + n as u64);
+                    at += n as u64;
+                }
+                assert_eq!(self.pull_frames(1), 1, "no single tick on frame {want}; expected {frames:?}");
+                at += 1;
+            }
+        }
+
+        /// Play this many frames, whatever sounds; the ticks rendered.
+        fn advance(&mut self, mut frames: u64) -> u32 {
+            let mut ticks = 0;
+            while frames > 0 {
+                let n = frames.min(2048);
+                ticks += self.pull_frames(n as usize);
+                frames -= n;
+            }
+            ticks
+        }
+
+        /// Two bars of 4/4 at one tempo, the shape a timed step's song has.
+        fn song_at(&self, bpm: f64, count_in_bars: u32, loops: bool) -> Arc<SongTable> {
+            let mut source = gate_song();
+            source.range.end_bar = 1;
+            source.count_in_bars = count_in_bars;
+            source.loops = loops;
+            source.tempo_map.truncate(1);
+            source.tempo_map[0].bpm = bpm;
+            Arc::new(
+                crate::song::compile(&source, None, gate_sounds(HELD_RATE), HELD_RATE, 1)
+                    .unwrap(),
+            )
+        }
+
+        fn short_song(&self, count_in_bars: u32) -> Arc<SongTable> {
+            let mut source = gate_song();
+            source.range.end_bar = 1;
+            source.count_in_bars = count_in_bars;
+            Arc::new(
+                crate::song::compile(&source, None, gate_sounds(HELD_RATE), HELD_RATE, 1)
+                    .unwrap(),
+            )
+        }
+    }
+
+    /// A hold the command would refuse (a take is recording), set directly:
+    /// the callback's own behaviour for a take that STARTS during a hold,
+    /// which `start_take` does not refuse.
+    fn hold_without_asking(engine: &MetronomeEngine, paused: bool) {
+        engine.timed_transport.pause(paused && engine.is_running());
+    }
+
+    /// The first frame two interleaved stereo runs differ at, if any.
+    fn first_difference(a: &[f32], b: &[f32]) -> Option<usize> {
+        if a.len() != b.len() {
+            return Some(a.len().min(b.len()) / 2);
+        }
+        a.iter().zip(b).position(|(x, y)| x != y).map(|i| i / 2)
+    }
+
+    #[test]
+    fn held_click_resumes_at_the_sample_it_stopped_on() {
+        // 120 bpm in eighths: a tick every 12 000 frames, a 441-frame buffer.
+        let mut reference = HandDriven::new();
+        reference.start();
+        let whole = reference.play(200);
+        let ref_ticks = reference.ticks();
+        assert!(ref_ticks >= 7, "the reference must actually click ({ref_ticks})");
+        assert!(whole.iter().any(|&x| x != 0.0));
+
+        let mut held = HandDriven::new();
+        held.start();
+        // Paused 37 buffers in: the second tick has sounded and still rings.
+        let mut heard = held.play(37);
+        held.engine.set_timed_transport_paused(true, false).unwrap();
+        held.held(60);
+        held.engine.set_timed_transport_paused(false, false).unwrap();
+        heard.extend(held.play(163));
+        assert_eq!(
+            first_difference(&heard, &whole),
+            None,
+            "the resumed click is not the unpaused one (frame shown)"
+        );
+        assert_eq!(held.ticks(), ref_ticks, "a tick was lost or doubled across the hold");
+
+        // A pause and a resume between the same two callbacks hold nothing.
+        let mut blink = HandDriven::new();
+        blink.start();
+        let mut heard = blink.play(50);
+        blink.engine.set_timed_transport_paused(true, false).unwrap();
+        blink.engine.set_timed_transport_paused(false, false).unwrap();
+        heard.extend(blink.play(150));
+        assert_eq!(first_difference(&heard, &whole), None);
+    }
+
+    #[test]
+    fn stop_and_start_inside_one_buffer_is_a_fresh_start() {
+        let mut reference = HandDriven::new();
+        reference.start();
+        let whole = reference.play(120);
+
+        // Stop, a silent buffer, Start: the run begins again from the top.
+        let mut apart = HandDriven::new();
+        apart.start();
+        apart.play(40);
+        apart.engine.stop();
+        let gap = apart.play(1);
+        assert!(gap.iter().all(|&x| x == 0.0));
+        apart.start();
+        let after_apart = apart.play(120);
+        assert_eq!(first_difference(&after_apart, &whole), None);
+
+        // Stop and Start between the same two callbacks: exactly the same,
+        // with no tail of the old run's tick and no half-way position.
+        let mut together = HandDriven::new();
+        together.start();
+        together.play(40);
+        together.engine.stop();
+        together.start();
+        let after_together = together.play(120);
+        assert_eq!(
+            first_difference(&after_together, &whole),
+            None,
+            "Stop then Start inside one buffer must restart the run, not continue it"
+        );
+
+        // A Stop ends a hold: Start after it plays, from the top.
+        let mut held_stop = HandDriven::new();
+        held_stop.start();
+        held_stop.play(40);
+        held_stop.engine.set_timed_transport_paused(true, false).unwrap();
+        held_stop.held(5);
+        held_stop.engine.stop();
+        held_stop.start();
+        let after_held = held_stop.play(120);
+        assert_eq!(first_difference(&after_held, &whole), None, "a Stop must release the hold");
+    }
+
+    #[test]
+    fn held_song_count_in_resumes_inside_the_count_in() {
+        // A one-bar count-in at 120: 96 000 frames, about 218 buffers.
+        let mut reference = HandDriven::new();
+        reference.engine.set_song_table(Some(reference.short_song(1)));
+        reference.start();
+        let whole = reference.play(400);
+        let ref_ticks = reference.ticks();
+
+        let mut held = HandDriven::new();
+        held.engine.set_song_table(Some(held.short_song(1)));
+        held.start();
+        // Between the second and third count-in clicks.
+        let mut heard = held.play(120);
+        held.engine.set_timed_transport_paused(true, false).unwrap();
+        held.held(80);
+        held.engine.set_timed_transport_paused(false, false).unwrap();
+        heard.extend(held.play(280));
+        assert!(whole[..120 * HELD_BUF * 2].iter().any(|&x| x != 0.0), "the count-in must click");
+        assert_eq!(
+            first_difference(&heard, &whole),
+            None,
+            "the count-in did not resume where it was held (frame shown)"
+        );
+        assert_eq!(held.ticks(), ref_ticks);
+    }
+
+    #[test]
+    fn held_at_the_end_of_a_recorded_song_ends_it_once_and_records_every_buffer() {
+        // Two bars at 120, no count-in: the piece is 192 000 frames, so it
+        // ends inside buffer 436.
+        fn run(pause_at: Option<(usize, usize)>) -> (Vec<f32>, Vec<f32>, usize, bool) {
+            let mut rig = HandDriven::new();
+            rig.engine.set_song_table(Some(rig.short_song(0)));
+            let ring = Arc::new(crate::take::TakeRing::new(1 << 20));
+            rig.engine.take.set_record(Some(ring.clone()));
+            rig.start();
+            let mut heard = Vec::new();
+            let mut pulled = 0;
+            let mut ended_at = None;
+            while pulled < 470 {
+                if let Some((at, len)) = pause_at {
+                    if pulled == at {
+                        hold_without_asking(&rig.engine, true);
+                        rig.held(len);
+                        hold_without_asking(&rig.engine, false);
+                    }
+                }
+                rig.pull(&mut heard);
+                pulled += 1;
+                if ended_at.is_none() && !rig.engine.is_running() {
+                    ended_at = Some(pulled);
+                }
+            }
+            // A resume after the end is not a restart.
+            hold_without_asking(&rig.engine, true);
+            hold_without_asking(&rig.engine, false);
+            let tail = rig.play(20);
+            let restarted = tail.iter().any(|&x| x != 0.0) || rig.engine.is_running();
+            let mut take = Vec::new();
+            ring.drain_into(&mut take);
+            (heard, take, ended_at.expect("the song never ended"), restarted)
+        }
+
+        let (whole, whole_take, end, restarted) = run(None);
+        assert!(!restarted);
+        assert!((430..440).contains(&end), "the piece ended in buffer {end}");
+        // The take is the band, buffer for buffer.
+        let left: Vec<f32> = whole.iter().step_by(2).copied().collect();
+        assert_eq!(&whole_take[..left.len()], &left[..]);
+
+        // Held on the buffer the piece ends in (before it plays), and on the
+        // first buffer after it ended.
+        for (at, len) in [(end - 1, 30), (end, 30)] {
+            let (heard, take, ended, restarted) = run(Some((at, len)));
+            assert_eq!(first_difference(&heard, &whole), None, "held at buffer {at}");
+            assert_eq!(ended, end, "held at buffer {at}: the end moved");
+            assert!(!restarted, "held at buffer {at}: a resume after the end restarted the piece");
+            // Every buffer is in the take, held ones as silence, so the
+            // player's microphone stays lined up with the band.
+            let held_frames = len * HELD_BUF;
+            assert_eq!(take.len(), whole_take.len() + held_frames, "held at buffer {at}");
+            let split = at * HELD_BUF;
+            assert_eq!(&take[..split], &whole_take[..split]);
+            assert!(take[split..split + held_frames].iter().all(|&x| x == 0.0));
+            assert_eq!(&take[split + held_frames..], &whole_take[split..]);
+        }
+    }
+
+    #[test]
+    fn held_click_retimed_to_a_new_tempo_plays_the_rest_of_its_tick_at_that_tempo() {
+        // F1 (a). 120 bpm in eighths, held 16 317 frames in: 7 683 of the
+        // 12 000-frame tick are left. Set to 180 while held, the remaining
+        // fraction is played at 180 and the ticks after it on 180's grid.
+        let old_tick = ((60.0 / 120.0 / 2.0) * HELD_RATE as f64) as u64;
+        let new_tick = ((60.0 / 180.0 / 2.0) * HELD_RATE as f64) as u64;
+        let mut rig = HandDriven::new();
+        rig.start();
+        rig.play(37);
+        let held_at = 37 * HELD_BUF as u64;
+        assert_eq!(rig.ticks(), 2, "ticks at 0 and 12 000 before the hold");
+        rig.engine.set_timed_transport_paused(true, false).unwrap();
+        rig.held(3);
+        rig.state.lock().unwrap().bpm = 180;
+        rig.held(3);
+        rig.engine.set_timed_transport_paused(false, false).unwrap();
+        let first = retimed_frames(2 * old_tick - held_at, old_tick, new_tick);
+        rig.expect_ticks_at(&[first, first + new_tick, first + 2 * new_tick]);
+    }
+
+    #[test]
+    fn held_song_retimed_in_its_count_in_keeps_its_place_in_the_count() {
+        // F1 (b). A one-bar count-in at 120, held between the second and the
+        // third click, recompiled at 150.
+        let mut rig = HandDriven::new();
+        let old = rig.song_at(120.0, 1, false);
+        let new = rig.song_at(150.0, 1, false);
+        assert_eq!(old.count_in().len(), new.count_in().len());
+        rig.engine.set_song_table(Some(old.clone()));
+        rig.start();
+        let held_at = old.count_in()[1].sample + 6_000;
+        let before = rig.advance(held_at);
+        let played = old.count_in().iter().filter(|t| t.sample < held_at).count();
+        assert_eq!(before as usize, played);
+        rig.engine.set_timed_transport_paused(true, false).unwrap();
+        rig.engine.set_retimed_song(new.clone());
+        rig.held(4);
+        rig.engine.set_timed_transport_paused(false, false).unwrap();
+        let pos = retimed_frames(held_at, old.count_in_samples(), new.count_in_samples());
+        // The rest of the count-in at 150, then the piece's first click.
+        let mut want: Vec<u64> = new.count_in()[played..].iter().map(|t| t.sample - pos).collect();
+        let into_piece = new.count_in_samples() - pos;
+        want.extend(new.ticks().iter().take(3).map(|t| into_piece + t.sample - new.start().sample));
+        rig.expect_ticks_at(&want);
+    }
+
+    #[test]
+    fn held_loop_retimed_in_its_second_pass_keeps_the_pass_and_its_seam() {
+        // F1 (b). A looping two bars at 120, held 50 000 frames into pass 1,
+        // recompiled at 90.
+        let mut rig = HandDriven::new();
+        let old = rig.song_at(120.0, 0, true);
+        let new = rig.song_at(90.0, 0, true);
+        rig.engine.set_song_table(Some(old.clone()));
+        rig.start();
+        let into_pass = 50_000;
+        rig.advance(old.pass_samples() + into_pass);
+        rig.engine.set_timed_transport_paused(true, false).unwrap();
+        rig.engine.set_retimed_song(new.clone());
+        rig.held(4);
+        rig.engine.set_timed_transport_paused(false, false).unwrap();
+        let pos = retimed_frames(into_pass, old.pass_samples(), new.pass_samples());
+        let played = old.ticks().iter().filter(|t| t.sample < into_pass).count();
+        // The rest of pass 1 at 90, then pass 2 from its top: the seam lands
+        // where 90's pass ends, which is where `song_play` says it is.
+        let mut want: Vec<u64> = new.ticks()[played..].iter().map(|t| t.sample - pos).collect();
+        let seam = new.pass_samples() - pos;
+        want.extend(new.ticks().iter().take(3).map(|t| seam + t.sample));
+        rig.expect_ticks_at(&want);
+    }
+
+    #[test]
+    fn held_exactly_on_a_loop_seam_wraps_on_the_first_resumed_frame() {
+        // F1 (c). The cursor stopped on the seam itself: the last frame of a
+        // pass played, the wrap not yet taken.
+        let mut reference = HandDriven::new();
+        let song = reference.song_at(120.0, 0, true);
+        let pass = song.pass_samples();
+        reference.engine.set_song_table(Some(song.clone()));
+        reference.start();
+        reference.advance(pass);
+        let whole = reference.play(40);
+        let mut held = HandDriven::new();
+        held.engine.set_song_table(Some(song.clone()));
+        held.start();
+        held.advance(pass);
+        held.engine.set_timed_transport_paused(true, false).unwrap();
+        held.held(10);
+        held.engine.set_timed_transport_paused(false, false).unwrap();
+        let heard = held.play(40);
+        assert_eq!(first_difference(&heard, &whole), None, "the seam moved across the hold");
+
+        // And retimed on the seam: the clamp keeps it on the seam, so pass 2's
+        // first click is the first resumed frame, on 90's grid after it.
+        let mut retimed = HandDriven::new();
+        retimed.engine.set_song_table(Some(song.clone()));
+        retimed.start();
+        retimed.advance(pass);
+        let slower = retimed.song_at(90.0, 0, true);
+        retimed.engine.set_timed_transport_paused(true, false).unwrap();
+        retimed.engine.set_retimed_song(slower.clone());
+        retimed.held(4);
+        retimed.engine.set_timed_transport_paused(false, false).unwrap();
+        let want: Vec<u64> = slower.ticks().iter().take(3).map(|t| t.sample).collect();
+        assert_eq!(want[0], 0);
+        retimed.expect_ticks_at(&want);
+    }
+
+    #[test]
+    fn a_song_retimed_just_after_a_tick_does_not_play_that_tick_again() {
+        // F4. Held one frame after the second click at 120, recompiled at
+        // 300: the rescaled cursor rounds back onto that click's new sample.
+        // Re-deriving the index from the cursor would sound it twice.
+        let mut rig = HandDriven::new();
+        let old = rig.song_at(120.0, 0, false);
+        let new = rig.song_at(300.0, 0, false);
+        rig.engine.set_song_table(Some(old.clone()));
+        rig.start();
+        let k = 1;
+        let held_at = old.ticks()[k].sample + 1;
+        let played = old.ticks().iter().filter(|t| t.sample < held_at).count();
+        assert_eq!(played, k + 1);
+        assert_eq!(rig.advance(held_at) as usize, played);
+        let pos = retimed_frames(held_at, old.pass_samples(), new.pass_samples());
+        assert!(
+            new.ticks()[k].sample >= pos,
+            "the case under test: the played click's new sample is not behind the cursor ({} < {pos})",
+            new.ticks()[k].sample
+        );
+        rig.engine.set_timed_transport_paused(true, false).unwrap();
+        rig.engine.set_retimed_song(new.clone());
+        rig.held(4);
+        rig.engine.set_timed_transport_paused(false, false).unwrap();
+        let want: Vec<u64> = new.ticks()[k + 1..k + 4].iter().map(|t| t.sample - pos).collect();
+        rig.expect_ticks_at(&want);
+    }
+
+    #[test]
+    fn a_seek_posted_with_stop_and_start_between_two_buffers_is_kept() {
+        // F2. Stop, Start, seek: the seek belongs to the new run, as it does
+        // when a buffer passes between Stop and Start.
+        let target = 48_000;
+        let mut apart = HandDriven::new();
+        apart.engine.set_song_table(Some(apart.short_song(0)));
+        apart.start();
+        apart.play(40);
+        apart.engine.stop();
+        apart.play(1);
+        apart.start();
+        apart.engine.seek_song(target);
+        let after_apart = apart.play(120);
+
+        let mut together = HandDriven::new();
+        together.engine.set_song_table(Some(together.short_song(0)));
+        together.start();
+        together.play(40);
+        together.engine.stop();
+        together.start();
+        together.engine.seek_song(target);
+        let after_together = together.play(120);
+        assert_eq!(first_difference(&after_together, &after_apart), None, "the seek was dropped");
+
+        // And it really moved: not the top of the piece.
+        let mut top = HandDriven::new();
+        top.engine.set_song_table(Some(top.short_song(0)));
+        top.start();
+        assert!(first_difference(&top.play(120), &after_apart).is_some());
+    }
+
+    #[test]
+    fn a_seek_posted_before_stop_and_start_in_one_gap_is_spent_with_the_old_run() {
+        // Round 2, R1 (the reviewer's probe). Seek, Stop, Start between two
+        // buffers: the seek belonged to the run that ended, so the restart is
+        // the one a buffer between Stop and Start gives, counted in from the
+        // top. Its twin, a seek AFTER the Start, is kept (F2's test above).
+        let target = 48_000;
+        let mut apart = HandDriven::new();
+        apart.engine.set_song_table(Some(apart.short_song(1)));
+        apart.start();
+        apart.play(40);
+        apart.engine.seek_song(target);
+        apart.engine.stop();
+        apart.play(1);
+        apart.start();
+        let after_apart = apart.play(120);
+
+        let mut together = HandDriven::new();
+        together.engine.set_song_table(Some(together.short_song(1)));
+        together.start();
+        together.play(40);
+        together.engine.seek_song(target);
+        together.engine.stop();
+        together.start();
+        let after_together = together.play(120);
+        assert_eq!(first_difference(&after_together, &after_apart), None, "a stale seek moved the restart");
+
+        // The same with the step held when it is stopped (the device test's
+        // order): Stop releases the hold and spends the seek.
+        let mut held = HandDriven::new();
+        held.engine.set_song_table(Some(held.short_song(1)));
+        held.start();
+        held.play(40);
+        held.engine.set_timed_transport_paused(true, false).unwrap();
+        held.held(2);
+        held.engine.seek_song(target);
+        held.engine.stop();
+        held.start();
+        let after_held = held.play(120);
+        assert_eq!(first_difference(&after_held, &after_apart), None, "a held, seeked, restarted run is not from the top");
+    }
+
+    #[test]
+    fn a_graded_schedule_or_a_take_is_refused_while_held() {
+        // Round 2, R2: the other side of the hold's refusal.
+        let mut rig = HandDriven::new();
+        rig.start();
+        rig.play(2);
+        assert_eq!(rig.engine.refuse_while_held(), Ok(()));
+        rig.engine.set_timed_transport_paused(true, false).unwrap();
+        assert_eq!(rig.engine.refuse_while_held(), Err(HELD_REFUSES.to_string()));
+        rig.engine.set_timed_transport_paused(false, false).unwrap();
+        assert_eq!(rig.engine.refuse_while_held(), Ok(()));
+        // A Stop ends the hold, so a Take after it is never refused.
+        rig.engine.set_timed_transport_paused(true, false).unwrap();
+        rig.engine.stop();
+        assert_eq!(rig.engine.refuse_while_held(), Ok(()));
+    }
+
+    #[test]
+    fn the_hold_is_refused_while_graded_or_recording_and_release_never_is() {
+        // F3. A graded run (a score schedule loaded) or a take recording:
+        // the hold is refused, nothing is held and the clock runs on.
+        let mut rig = HandDriven::new();
+        rig.start();
+        let whole_rig = |rig: &mut HandDriven| {
+            let from = rig.probe.snapshot().len();
+            rig.play(3);
+            let s = rig.probe.snapshot();
+            assert!(s[from..].windows(2).all(|w| w[1].sample_pos > w[0].sample_pos), "the clock stopped");
+        };
+        rig.play(2);
+        assert_eq!(
+            rig.engine.set_timed_transport_paused(true, true),
+            Err(HOLD_REFUSED.to_string())
+        );
+        assert!(!rig.engine.is_timed_transport_held());
+        whole_rig(&mut rig);
+
+        let ring = Arc::new(crate::take::TakeRing::new(1 << 16));
+        rig.engine.take.set_record(Some(ring));
+        assert_eq!(
+            rig.engine.set_timed_transport_paused(true, false),
+            Err(HOLD_REFUSED.to_string())
+        );
+        assert!(!rig.engine.is_timed_transport_held());
+        whole_rig(&mut rig);
+        rig.engine.take.set_record(None);
+
+        // Ungraded and not recording: held, and released even if a schedule
+        // was loaded in the meantime.
+        rig.engine.set_timed_transport_paused(true, false).unwrap();
+        assert!(rig.engine.is_timed_transport_held());
+        rig.held(2);
+        assert_eq!(rig.engine.set_timed_transport_paused(false, true), Ok(()));
+        assert!(!rig.engine.is_timed_transport_held());
+        whole_rig(&mut rig);
+    }
+
+    /// Run on a real output or the DGX virtual Pulse sink. Observe the actual
+    /// callback clock pinned between two beats, the resumed finisher's tick
+    /// and loop pass after a tempo change, and a true restart while held.
+    ///
+    /// Stays `#[ignore]`d: it needs an output device the suite cannot count on
+    /// (CI runners, a laptop with its sound server down), and it steers by the
+    /// wall clock (400 ms holds, 8 s waits, entry times compared across
+    /// buffers), so on a busy machine its windows are a matter of scheduling.
+    /// Every scenario in it has a deterministic twin above, driven through
+    /// `ManualOutput`: the held click and its retime, the song retimed in a
+    /// loop, and seek + Stop + Start while held (`a_seek_posted_before_stop_…`).
+    /// Run it with `--ignored` after touching the hold.
+    #[test]
+    #[ignore = "requires an audio output"]
+    fn timed_transport_holds_and_resumes_inside_the_native_callback() {
+        fn wait_for(mut ready: impl FnMut() -> bool) {
+            let deadline = std::time::Instant::now() + Duration::from_secs(8);
+            while !ready() {
+                assert!(std::time::Instant::now() < deadline, "audio transport timed out");
+                thread::sleep(Duration::from_millis(5));
+            }
+        }
+        let state = crate::state::create_shared_state();
+        let log = crate::timing::create_beat_log();
+        let probe = Arc::new(CallbackProbe::new(65_536));
+        let mut engine = MetronomeEngine::new_with_probe(log.clone(), probe.clone());
+        if let Ok(name) = std::env::var("YAMES_PAUSE_OUTPUT_DEVICE") {
+            engine.set_device_name(Some(name));
+        }
+        {
+            let mut settings = state.lock().unwrap();
+            settings.bpm = 120;
+            settings.subdivision = 2;
+        }
+        engine.start_headless(state.clone()).expect("open audio output");
+        let rate = engine.output_sample_rate().unwrap();
+        wait_for(|| log.lock().unwrap().back().is_some_and(|b| b.beat_index >= 1));
+        thread::sleep(Duration::from_millis(80));
+        engine.set_timed_transport_paused(true, false).unwrap();
+        let click_held = crate::clock::now_ns();
+        state.lock().unwrap().bpm = 240;
+        thread::sleep(Duration::from_millis(400));
+        let click_resume = crate::clock::now_ns();
+        engine.set_timed_transport_paused(false, false).unwrap();
+        thread::sleep(Duration::from_millis(400));
+        let click_done = crate::clock::now_ns();
+        engine.stop();
+        let mut source = gate_song();
+        source.range.end_bar = 0;
+        source.count_in_bars = 1;
+        source.loops = true;
+        source.tempo_map.truncate(1);
+        source.tempo_map[0].bpm = 240.0;
+        let compile = |source: &SongTransport| {
+            Arc::new(crate::song::compile(source, None, gate_sounds(rate), rate, 1).unwrap())
+        };
+        engine.set_song_table(Some(compile(&source)));
+        source.tempo_map[0].bpm = 193.0;
+        let slower = compile(&source);
+        engine.start_headless(state.clone()).unwrap();
+        // The second pass, comfortably inside the bar.
+        wait_for(|| log.lock().unwrap().back().is_some_and(|b| {
+            b.song_position.is_some_and(|(tick, pass, _)| pass > 0 && tick == TICKS_PER_QUARTER)
+        }));
+        engine.set_timed_transport_paused(true, false).unwrap();
+        let hold_started = crate::clock::now_ns();
+        engine.set_retimed_song(slower);
+        thread::sleep(Duration::from_millis(400));
+        let frozen_ticks = log.lock().unwrap().len();
+        let before = log.lock().unwrap().back().unwrap().song_position.unwrap();
+        thread::sleep(Duration::from_millis(350));
+        assert_eq!(log.lock().unwrap().len(), frozen_ticks, "beats emitted while held");
+        let resume_started = crate::clock::now_ns();
+        engine.set_timed_transport_paused(false, false).unwrap();
+        wait_for(|| log.lock().unwrap().len() > frozen_ticks);
+        let after = log.lock().unwrap()[frozen_ticks].song_position.unwrap();
+        let next = before.0 + TICKS_PER_QUARTER;
+        let bar_ticks = 4 * TICKS_PER_QUARTER;
+        assert_eq!((after.0, after.1), (next % bar_ticks, before.1 + next / bar_ticks));
+
+        engine.set_timed_transport_paused(true, false).unwrap();
+        engine.seek_song(u64::from(rate) / 2);
+        engine.stop();
+        let restart_at = crate::clock::now_ns();
+        engine.start_headless(state).unwrap();
+        wait_for(|| log.lock().unwrap().back().is_some_and(|b| {
+            b.song_position.is_some_and(|(tick, pass, at)| at >= restart_at && pass == 0 && tick == 0)
+        }));
+        engine.shutdown();
+        let samples = probe.snapshot();
+        let click_frozen = samples.iter().find(|s| s.entry_ns > click_held + 100_000_000).unwrap().sample_pos;
+        let tick_buffer = samples.iter().find(|s| {
+            s.entry_ns >= click_resume && s.entry_ns < click_done && s.ticks > 0
+        }).unwrap();
+        // At 120 bpm in eighths the tick grid started on sample zero.
+        // Only the fraction left until the next tick is played at 240 bpm.
+        let old_tick = u64::from(rate) / 4;
+        let remaining = (old_tick - click_frozen % old_tick) % old_tick;
+        let expected = click_frozen + retimed_frames(remaining, old_tick, u64::from(rate) / 8);
+        assert!((tick_buffer.sample_pos..tick_buffer.sample_pos + u64::from(tick_buffer.frames)).contains(&expected),
+            "resumed warm-up click should land at {expected}, got {tick_buffer:?}");
+        // Leave a buffer on both sides of the commands. Every callback in
+        // this window still ran, but none advanced even one sample.
+        let settled: Vec<_> = samples.iter().filter(|s| {
+            s.entry_ns > hold_started + 100_000_000 && s.entry_ns < resume_started
+        }).collect();
+        assert!(settled.len() > 2, "output must have delivered held buffers");
+        let frozen = settled[0].sample_pos;
+        assert!(frozen > 0);
+        assert!(settled.iter().all(|s| s.sample_pos == frozen && s.ticks == 0));
+        let first = samples.iter().position(|s| s.entry_ns >= resume_started && s.sample_pos > frozen).unwrap();
+        assert_eq!(samples[first - 1].sample_pos, frozen);
+        assert_eq!(samples[first].sample_pos, frozen + u64::from(samples[first - 1].frames));
     }
 
     /// Where the map says each bar of a range starts, in seconds, worked out

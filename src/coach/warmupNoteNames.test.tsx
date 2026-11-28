@@ -1,5 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import oldSettings from "../test/parity/fixtures/settings.v1.2.2.json";
 
 const file = vi.hoisted(() => ({
   disk: new Map<string, unknown>(),
@@ -65,6 +66,29 @@ describe("remembered warm-up note names", () => {
     screen = await reopen();
     expect(screen.result.current.preference).toBeNull();
     expect(file.sets).toEqual(["fixed-do", null]);
+  });
+
+  it("a settings file from before the preference (v1.2.2) reads as letter names, and save and Forget touch only this key", async () => {
+    const before = Object.entries(oldSettings as Record<string, unknown>);
+    expect(before.length).toBeGreaterThan(5);
+    expect(before.some(([key]) => key === KEY)).toBe(false);
+    for (const [key, value] of before) file.disk.set(key, value);
+    let screen = await reopen();
+    expect(screen.result.current).toEqual({ preference: null, status: "ready", saving: false });
+    expect(file.sets).toEqual([]);
+    await act(async () => { await screen.save("fixed-do"); });
+    screen.unmount();
+
+    screen = await reopen();
+    expect(screen.result.current.preference).toBe("fixed-do");
+    await act(async () => { await screen.save(null); });
+    screen.unmount();
+
+    screen = await reopen();
+    expect(screen.result.current.preference).toBeNull();
+    // Everything the old file held is still there, untouched; Forget leaves the key empty.
+    expect([...file.disk].filter(([key]) => key !== KEY)).toEqual(before);
+    expect(file.disk.get(KEY)).toBeNull();
   });
 
   it("publishes confirmed values only after the flush and applies concurrent presses in order", async () => {

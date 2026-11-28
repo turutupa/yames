@@ -18,17 +18,35 @@ import { installPerf, samplePerf, type PerfSample } from "./perf";
  *   per commit, the lane's frames per frame the page got, and a long task is
  *   looked for in the best of three windows: load can add a long task to a
  *   window, it cannot take one out.
- * - The running neck uses the player's renderer choice. The stage geometry
- *   tests in `stage.spec.ts` also exercise forced 3D on a software adapter.
+ * - The running neck is measured twice here. In 3D, as every machine with a
+ *   GPU draws it: SwiftShader draws it on the CPU, which makes any wait the
+ *   page does on the GPU (a shader's first use, a read-back) a long task
+ *   that is easy to see. A GPU pays the same waits, smaller, and ANGLE on
+ *   D3D11 pays a shader compile at first draw. And flat, which is what the
+ *   app itself picks on SwiftShader. `YAMES_TAKE_NECK_CHECK=hardware-3d`
+ *   measures the 3D neck on the machine's GPU instead (D3D11 on Windows,
+ *   Vulkan elsewhere); `forced-software-3d` or `player-software` runs one.
+ *   (fw-neckperf, 2026-11-27: a4f76752 had replaced the 3D run with the flat
+ *   one, which is how a 52 ms long task in it went away. That task was the
+ *   strings' vibration shader linked in the first Take frame that showed it.)
  */
-const neckCheck = process.env.YAMES_TAKE_NECK_CHECK ?? "player-software";
-if (!["player-software", "hardware-3d", "forced-software-3d"].includes(neckCheck)) {
-  throw new Error(`Unknown YAMES_TAKE_NECK_CHECK: ${neckCheck}`);
-}
+type NeckRun = "forced-software-3d" | "player-software" | "hardware-3d";
+const NECK_RUNS: Record<string, NeckRun[]> = {
+  software: ["forced-software-3d", "player-software"],
+  "forced-software-3d": ["forced-software-3d"],
+  "player-software": ["player-software"],
+  "hardware-3d": ["hardware-3d"],
+};
+const neckEnv = process.env.YAMES_TAKE_NECK_CHECK ?? "software";
+if (!NECK_RUNS[neckEnv]) throw new Error(`Unknown YAMES_TAKE_NECK_CHECK: ${neckEnv}`);
+const neckRuns = NECK_RUNS[neckEnv];
+const onGpu = neckEnv === "hardware-3d";
 test.use({
   launchOptions: {
-    args: neckCheck === "hardware-3d"
-      ? ["--use-gl=angle", "--use-angle=d3d11"]
+    args: onGpu
+      ? process.platform === "win32"
+        ? ["--use-gl=angle", "--use-angle=d3d11"]
+        : ["--use-angle=vulkan", "--enable-features=Vulkan", "--ignore-gpu-blocklist"]
       : ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
   },
 });
@@ -78,10 +96,10 @@ async function nextTakeBar(page: Page) {
   }).toBeGreaterThan(bar);
 }
 
-async function expectTakeNeck(page: Page) {
+async function expectTakeNeck(page: Page, run: NeckRun) {
   const stage = page.getByTestId("neck-stage");
   const canvas = page.locator("canvas.neck-stage-canvas");
-  if (neckCheck === "player-software") {
+  if (run === "player-software") {
     await expect(stage).toHaveAttribute("data-mode", "fallback");
     const board = page.getByTestId("session-take").getByTestId("neck-fallback").locator('svg[role="img"]');
     await expect(board).toBeVisible();
@@ -89,7 +107,16 @@ async function expectTakeNeck(page: Page) {
     await expect(canvas).toBeHidden();
     return;
   }
-  await expect(stage).toHaveAttribute("data-mode", "3d");
+  try {
+    await expect(stage).toHaveAttribute("data-mode", "3d");
+  } catch (e) {
+    // Say why: the frame-time guard's verdict, or the engine's error.
+    const why = await page.evaluate(() => {
+      const c = window.__NECK__?.current;
+      return JSON.stringify({ mode: c?.mode, probe: c?.lastProbe ?? null, errors: c?.errors ?? [] });
+    });
+    throw new Error(`the 3D neck is not up during the Take: ${why}\n${String(e)}`);
+  }
   await expect(canvas).toBeVisible();
   await expect.poll(() => page.evaluate(() => {
     const c = window.__NECK__?.current;
@@ -114,8 +141,49 @@ async function neckAdapter(page: Page): Promise<string> {
   });
 }
 
-const TAKES: Array<{ scene: string; phone?: boolean; what: string }> = [
-  { scene: "session-playing", what: "the neck" },
+/**
+ * The WebGL calls that wait for a shader program to finish linking: three
+ * makes them the first time a program draws (`onFirstUse`: its logs, its
+ * uniforms). None may come once the stage shows the 3D neck, so none can
+ * fall in a Take frame: the engine draws every program once as it is built
+ * (`StageEngine.warm`). Counted from the moment the stage says "3d", not from
+ * the first window: the Take's first vibrating string can come before that.
+ */
+async function countProgramFirstUse(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __GL_FIRST_USE__: Array<[string, number]>; __NECK_3D_AT__: number | null };
+    w.__GL_FIRST_USE__ = [];
+    w.__NECK_3D_AT__ = null;
+    new MutationObserver(() => {
+      if (w.__NECK_3D_AT__ === null && document.querySelector('[data-testid="neck-stage"][data-mode="3d"]')) w.__NECK_3D_AT__ = performance.now();
+    }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-mode"], childList: true });
+    const proto = WebGL2RenderingContext.prototype as unknown as Record<string, (...a: unknown[]) => unknown>;
+    for (const name of ["getActiveUniform", "getProgramInfoLog", "getShaderInfoLog"]) {
+      const orig = proto[name];
+      proto[name] = function (this: unknown, ...a: unknown[]) {
+        w.__GL_FIRST_USE__.push([name, performance.now()]);
+        return orig.apply(this, a);
+      };
+    }
+  });
+  /** The waits since the stage first said "3d", and how many came before. */
+  return () => page.evaluate(() => {
+    const w = window as unknown as { __GL_FIRST_USE__: Array<[string, number]>; __NECK_3D_AT__: number | null };
+    const at = w.__NECK_3D_AT__;
+    if (at === null) return { before: -1, after: ["the stage never said 3d"] };
+    return { before: w.__GL_FIRST_USE__.filter(([, t]) => t < at).length, after: w.__GL_FIRST_USE__.filter(([, t]) => t >= at).map(([n]) => n) };
+  });
+}
+
+/** A note played, as an onset lights it during a Take: the string vibrates, and a flash goes off. */
+async function playANote(page: Page) {
+  await page.evaluate(() => window.__NECK__?.current?.pluck(3, 5, "now"));
+  await page.waitForTimeout(400);
+  await page.evaluate(() => window.__NECK__?.current?.pluck(1, 3, "tone"));
+}
+
+const TAKES: Array<{ scene: string; phone?: boolean; what: string; neck?: NeckRun }> = [
+  ...neckRuns.map((neck) => ({ scene: "session-playing", what: neck === "player-software" ? "the neck, flat" : "the neck", neck })),
   { scene: "session-runway-playing", what: "the runway" },
   { scene: "session-playing-tab", what: "the tab" },
   { scene: "phone-session-playing", phone: true, what: "the tab, on a phone" },
@@ -128,34 +196,42 @@ for (const build of ["desktop", "phone"] as const) {
     for (const take of TAKES.filter((t) => !!t.phone === (build === "phone"))) {
       test(`${take.scene}: no long task, and nothing redrawn that did not change (${take.what})`, async ({ page }) => {
         test.slow();
-        const neck = take.scene === "session-playing";
-        if (neck && neckCheck !== "forced-software-3d") {
+        const neck = take.neck;
+        if (neck && neck !== "forced-software-3d") {
           // shots/main.tsx enables software 3D for screenshots. Keep the
           // player's default in this performance check, on either adapter.
           await page.addInitScript(() => {
             Object.defineProperty(window, "__YAMES_ALLOW_SOFTWARE_GL__", { get: () => false, set() {} });
           });
         }
+        const firstUse = neck && neck !== "player-software" ? await countProgramFirstUse(page) : null;
         await installPerf(page, { countRenders: true });
         await openShot(page, take.scene, take.phone ? PHONE : WIDE);
         await takeRunning(page);
-        if (neck) await expectTakeNeck(page);
+        if (neck) await expectTakeNeck(page, neck);
         // A quiet tab can still say End take while the next song report is due.
         // Keep each timed window open until the player also sees a bar advance.
         const tab = take.scene === "session-playing-tab" || take.scene === "phone-session-playing";
-        const s = await bestWindow(page, tab ? () => nextTakeBar(page) : undefined);
+        const s = await bestWindow(page, tab ? () => nextTakeBar(page) : firstUse ? () => playANote(page) : undefined);
         if (tab) await takeRunning(page);
         if (neck) {
           await takeRunning(page);
-          await expectTakeNeck(page);
+          await expectTakeNeck(page, neck);
           const renderer = await neckAdapter(page);
-          if (neckCheck === "hardware-3d") {
-            expect(renderer).toMatch(/\b(NVIDIA|AMD|Intel|Qualcomm|Adreno|ATI)\b.*\b(?:Direct3D|D3D)11\b/i);
+          if (neck === "hardware-3d") {
+            expect(renderer).toMatch(process.platform === "win32"
+              ? /\b(NVIDIA|AMD|Intel|Qualcomm|Adreno|ATI)\b.*\b(?:Direct3D|D3D)11\b/i
+              : /\b(NVIDIA|AMD|Intel|Qualcomm|Adreno|ATI)\b.*\bVulkan\b/i);
             expect(renderer).not.toMatch(/SwiftShader|WARP|Basic Render|software/i);
           } else {
             expect(renderer).toMatch(/SwiftShader/i);
           }
-          console.log(`Take neck ${neckCheck}: ${renderer}; ${s.longTasks} long tasks, longest ${s.longTaskMaxMs} ms, ${s.commits} commits`);
+          console.log(`Take neck ${neck}: ${renderer}; ${s.longTasks} long tasks, longest ${s.longTaskMaxMs} ms, ${s.commits} commits`);
+          if (firstUse) {
+            const waits = await firstUse();
+            expect(waits.after, "no shader program is first used once the 3D neck is up (a link wait in a Take frame)").toEqual([]);
+            expect(waits.before, "the engine's programs were linked as it was built").toBeGreaterThan(0);
+          }
         }
 
         // 1. The main thread is never held for a frame budget three times over.

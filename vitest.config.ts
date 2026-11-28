@@ -1,8 +1,25 @@
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
+import { realpathSync } from "node:fs";
+
+/*
+ * A worktree's `node_modules` is a link to the main checkout's (CLAUDE.md).
+ * Vite resolves the link to its real folder, which lies outside this root, and
+ * refuses to serve a `?url` import from there ("Denied ID …Bravura.woff2?url"),
+ * so TabStage.render.test.tsx never loaded in a worktree. Allow the real
+ * folder too; in a plain checkout it is inside the root and nothing changes.
+ */
+const realNodeModules = (() => {
+  try {
+    return realpathSync("node_modules");
+  } catch {
+    return null;
+  }
+})();
 
 export default defineConfig({
   plugins: [react()],
+  server: { fs: { allow: [".", ...(realNodeModules ? [realNodeModules] : [])] } },
   // NOTE: no `define` for `__YAMES_MOBILE__` here, on purpose. Baking the
   // constant in would make `src/platform.ts` a literal `false` at transform
   // time and the mobile composition tests could not flip it. Left undefined,

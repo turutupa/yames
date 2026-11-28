@@ -602,6 +602,13 @@ impl TimingAnalyzer {
         self.load_exercise_schedule(schedule, Vec::new());
     }
 
+    /// Is an exercise's expected notes loaded, i.e. is this a graded run?
+    /// The timed hold is refused while one is: the scorer's beat log has no
+    /// notion of a held clock (fw-pause review, F3).
+    pub fn has_score_schedule(&self) -> bool {
+        self.schedule.lock().map(|s| s.is_some()).unwrap_or(false)
+    }
+
     /// [`Self::load_score_schedule`], for an Exercise: the Take's grade is
     /// also judged against its pass bars (`score::pass`).
     pub fn load_exercise_schedule(&self, schedule: ScoreSchedule, pass_bars: Vec<PassBar>) {
