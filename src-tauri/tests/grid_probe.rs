@@ -5,7 +5,9 @@
 //! lag as much as on the playing, so a change to the inference is only
 //! understood once it has been run over the whole range of lags, tempos and
 //! rhythms. This probe is that run. It asserts nothing; it writes one line a
-//! case, and `scripts/grid-probe-table.py` turns two outputs into a table.
+//! case, and `scripts/grid-probe-table.py` turns two outputs into a table
+//! (`grid-probe-bands.py` into one number a band of lags,
+//! `grid-probe-compare.py` into better / same / worse counts).
 //!
 //!   GRID_PROBE_OUT=<file> cargo test --release --test grid_probe -- --ignored
 //!
@@ -29,6 +31,18 @@
 //! to the inference: `none` (the stamp as it is) or `delay` (the stamp minus
 //! the detector's own delay, `Onset::rhythm_ts_ns`: what the analyzer hands
 //! over since the fix wave).
+//!
+//! `GRID_PROBE_CAL` gives the run a calibration cache entry, as a session
+//! on a rig the player has used before has: `exact` (the cached lag is the
+//! rig's raw lag) or a number of ms it is wrong by (`40`, `-30`). Unset: no
+//! entry. The cached lag goes through the analyzer's own `GridLag`; the
+//! matcher, whose matched notes can make it give the cache up, is
+//! modelled here (`Rig::hear`: the median of sixteen, seeded with the cache,
+//! of each stamp against the nearest point of the grid in force inside the
+//! matcher's window, one note a point, none in the first four beats), since
+//! the matcher itself runs only in the live loop. The model is note by note
+//! where the loop is tick by tick, so the note at which a cache is given up
+//! can be up to a beat from the loop's.
 #![allow(dead_code)]
 
 #[path = "pitch_fixtures/synth.rs"]
@@ -44,7 +58,7 @@ use yames_lib::audio_input::RingBuffer;
 use yames_lib::instrument::Instrument;
 use yames_lib::onset::{Onset, OnsetCore, TempoContext};
 use yames_lib::session_log::Xorshift64;
-use yames_lib::timing::{BeatTick, GateDecision, RefractoryGate, RhythmInference};
+use yames_lib::timing::{tempo_aware_window_ms, BeatTick, GateDecision, GridLag, RefractoryGate, RhythmInference};
 
 const RATE: u32 = 48_000;
 const BASE_NS: u64 = 5_000_000_000;
@@ -88,7 +102,15 @@ enum Rhythm {
     /// the lock follow the player there and back?
     QuartersSixteenthsQuarters,
     /// No grid at all: notes at random gaps. Any lock is a false one.
+    /// Its first note is struck on the first click, so at the one raw lag
+    /// the grid takes off exactly (the detector's delay, or any lag with a
+    /// correct cache) every run starts with a note on the grid: that phase
+    /// false-locks more than the others, in every tree.
     Noodle,
+    /// The same, starting anywhere in the first beat, sequence `n`: random
+    /// playing with no phase the grid can prefer. Not in the first probe's
+    /// outputs (`ALL` is what those hold).
+    NoodleFree(u8),
 }
 
 impl Rhythm {
@@ -123,7 +145,12 @@ impl Rhythm {
             Rhythm::SixthOffbeat => "sixth-offbeat",
             Rhythm::QuartersSixteenthsQuarters => "q-16-q",
             Rhythm::Noodle => "noodle",
+            Rhythm::NoodleFree(_) => "noodle-free",
         }
+    }
+
+    fn is_noodle(self) -> bool {
+        matches!(self, Rhythm::Noodle | Rhythm::NoodleFree(_))
     }
 
     /// The grid the player is on in bar `bar`.
@@ -137,7 +164,7 @@ impl Rhythm {
             Rhythm::QuartersSixteenthsQuarters => {
                 if (3..6).contains(&bar) { 4 } else { 1 }
             }
-            Rhythm::Noodle => 0,
+            Rhythm::Noodle | Rhythm::NoodleFree(_) => 0,
         }
     }
 
@@ -157,7 +184,7 @@ impl Rhythm {
             Rhythm::ESixteenths => (0..4).map(|b| b as f64 + 0.25).collect(),
             Rhythm::SixthOffbeat => (0..4).map(|b| b as f64 + 1.0 / 6.0).collect(),
             Rhythm::QuartersSixteenthsQuarters => every(self.expected(bar) as u32),
-            Rhythm::Noodle => Vec::new(),
+            Rhythm::Noodle | Rhythm::NoodleFree(_) => Vec::new(),
         }
     }
 }
@@ -166,11 +193,17 @@ impl Rhythm {
 /// Gaussian spread: a player's hands, not the rig.
 fn struck(rhythm: Rhythm, bpm: u32, jitter_ms: f64, seed: u64) -> Vec<f64> {
     let quarter_ms = 60_000.0 / bpm as f64;
-    let mut rng = Xorshift64::new(seed);
+    let mut rng = Xorshift64::new(match rhythm {
+        Rhythm::NoodleFree(n) => seed ^ (0xF4EE_0000 + n as u64 * 0x9E37),
+        _ => seed,
+    });
     let mut out = Vec::new();
-    if rhythm == Rhythm::Noodle {
+    if rhythm.is_noodle() {
         // Gaps anywhere from a fast sixteenth to a slow half note.
-        let mut t = 0.0;
+        let mut t = match rhythm {
+            Rhythm::NoodleFree(_) => (rng.next_u64() % 1000) as f64 * quarter_ms / 1000.0,
+            _ => 0.0,
+        };
         while t < BARS as f64 * 4.0 * quarter_ms {
             out.push(t);
             t += 110.0 + (rng.next_u64() % 890) as f64;
@@ -196,9 +229,15 @@ struct Seen {
     played: usize,
     heard: usize,
     raw_lags: Vec<f64>,
+    /// The note at which a cached lag was given up (`Rig::hear`).
+    gave_up_at: Option<usize>,
 }
 
 impl Seen {
+    fn gave_up(&self) -> String {
+        self.gave_up_at.map(|n| format!(" gaveup {n}")).unwrap_or_default()
+    }
+
     /// One cell of the table.
     ///   `C`  the right grid locked, and never a wrong one
     ///   `c`  the right grid at the end, after a wrong one on the way
@@ -221,15 +260,16 @@ impl Seen {
             good += usize::from(l && d == w);
             bad += usize::from(l && d != w);
         }
-        if rhythm == Rhythm::Noodle {
+        if rhythm.is_noodle() {
             let verdict = if locked { divisor.to_string() } else { "C".to_string() };
             return format!(
-                "{verdict} good {:.2} bad {:.2} locked {:?} heard {}/{} rawlag 0.0",
+                "{verdict} good {:.2} bad {:.2} locked {:?} heard {}/{} rawlag 0.0{}",
                 1.0 - bad as f64 / total.max(1) as f64,
                 bad as f64 / total.max(1) as f64,
                 self.locked,
                 self.heard,
-                self.played
+                self.played,
+                self.gave_up(),
             );
         }
         let ever_wrong = bad > 0
@@ -244,13 +284,14 @@ impl Seen {
         lags.sort_by(|a, b| a.total_cmp(b));
         let median = lags.get(lags.len() / 2).copied().unwrap_or(f64::NAN);
         format!(
-            "{verdict} good {:.2} bad {:.2} locked {:?} heard {}/{} rawlag {:.1}",
+            "{verdict} good {:.2} bad {:.2} locked {:?} heard {}/{} rawlag {:.1}{}",
             good as f64 / total.max(1) as f64,
             bad as f64 / total.max(1) as f64,
             self.locked,
             self.heard,
             self.played,
             median,
+            self.gave_up(),
         )
     }
 }
@@ -267,10 +308,120 @@ fn shift_ms() -> f64 {
     }
 }
 
-/// Hand one detected onset to the inference: on its stamp, or `shift` ms
-/// before it.
-fn push(inference: &mut RhythmInference, stamp_ns: u64, shift: f64) {
-    inference.push_onset(stamp_ns.saturating_sub((shift * 1e6) as u64));
+/// The cached lag this run starts with, for a rig whose raw lag is `lag_ms`.
+fn cached_lag(lag_ms: f64) -> Option<f64> {
+    match std::env::var("GRID_PROBE_CAL").as_deref() {
+        Err(_) | Ok("") | Ok("none") => None,
+        Ok("exact") => Some(lag_ms),
+        Ok(wrong_by) => Some(lag_ms + wrong_by.parse::<f64>().expect("GRID_PROBE_CAL: exact, or ms the cache is wrong by")),
+    }
+}
+
+/// One session's rig, as the analyzer holds it: what comes off a stamp for
+/// the grid, and the running calibration that can overrule a cached lag.
+struct Rig {
+    shift: f64,
+    grid_lag: GridLag,
+    calibration: std::collections::VecDeque<f64>,
+    calibration_ms: f64,
+    /// When the cache was given up, in notes heard. `None`: never.
+    gave_up_at: Option<usize>,
+    heard: usize,
+    /// The quarter ticks seen: the matcher scores nothing on the first four.
+    quarters: usize,
+    /// The grid point the last matched note was on, and how far from it.
+    last_match: Option<(i64, f64)>,
+}
+
+impl Rig {
+    /// After each refit, as the analysis loop does: a cached lag that has
+    /// locked a finer grid than the notes need without it is given up.
+    fn after_refit(&mut self, inference: &mut RhythmInference) {
+        if !self.grid_lag.uses_cache() {
+            return;
+        }
+        if let Some(later_ns) = self.grid_lag.overruled_by_the_window(inference) {
+            inference.restart_on_a_later_clock(later_ns);
+            inference.refit();
+        }
+        if !self.grid_lag.uses_cache() {
+            self.gave_up_at = Some(self.heard);
+        }
+    }
+
+    fn new(shift: f64, lag_ms: f64) -> Self {
+        let cached = cached_lag(lag_ms);
+        Rig {
+            shift,
+            grid_lag: GridLag::from_cache(cached),
+            calibration: cached.map(|c| std::iter::repeat(c).take(16).collect()).unwrap_or_default(),
+            calibration_ms: cached.unwrap_or(0.0),
+            gave_up_at: None,
+            heard: 0,
+            quarters: 0,
+            last_match: None,
+        }
+    }
+
+    /// Hand one detected onset to the inference: on its stamp (`shift` 0),
+    /// or as the analyzer does, its attack or the cached lag before it. Then
+    /// the matcher's part: the stamp against the nearest point of the grid
+    /// in force, the calibration's median, and the cache's fate.
+    fn hear(&mut self, inference: &mut RhythmInference, stamp_ns: u64, last_quarter_ns: Option<u64>) {
+        self.heard += 1;
+        if self.shift == 0.0 {
+            inference.push_onset(stamp_ns);
+            return;
+        }
+        let onset = Onset {
+            rhythm_ts_ns: Some(stamp_ns.saturating_sub((self.shift * 1e6) as u64)),
+            ts_ns: stamp_ns,
+            amplitude: 0.6,
+            centroid: 0.0,
+            confidence: 1.0,
+        };
+        inference.push_onset(self.grid_lag.grid_ts_ns(&onset));
+        let quarter_ms = inference.last_beat_interval_ms();
+        let Some(quarter_ns) = last_quarter_ns.filter(|_| quarter_ms > 0.0 && self.quarters > 4) else { return };
+        let step_ms = inference.effective_interval_ms(quarter_ms);
+        let from_quarter_ms = (stamp_ns as f64 - quarter_ns as f64) / 1e6;
+        let point_ms = ((from_quarter_ms - self.calibration_ms) / step_ms).round() * step_ms;
+        let raw_offset_ms = from_quarter_ms - point_ms;
+        let distance_ms = (raw_offset_ms - self.calibration_ms).abs();
+        if distance_ms > tempo_aware_window_ms(step_ms) {
+            return;
+        }
+        // One note a grid point, the nearest: a second onset on the same
+        // point (a double trigger) replaces the first only if it is nearer.
+        let point_ns = quarter_ns as i64 + (point_ms * 1e6).round() as i64;
+        let mut replaces = false;
+        if let Some((last_point_ns, last_distance_ms)) = self.last_match {
+            if (point_ns - last_point_ns).abs() < 2_000_000 {
+                if distance_ms >= last_distance_ms {
+                    return;
+                }
+                self.calibration.pop_back();
+                replaces = true;
+            }
+        }
+        self.last_match = Some((point_ns, distance_ms));
+        self.calibration.push_back(raw_offset_ms);
+        while self.calibration.len() > 16 {
+            self.calibration.pop_front();
+        }
+        let mut sorted: Vec<f64> = self.calibration.iter().copied().collect();
+        sorted.sort_by(|a, b| a.total_cmp(b));
+        let mid = sorted.len() / 2;
+        self.calibration_ms = if sorted.len() % 2 == 0 { (sorted[mid - 1] + sorted[mid]) / 2.0 } else { sorted[mid] };
+        // (`GridLag` has heard this point's first onset already; it is told
+        // of one note a point, as the loop tells it.)
+        if !replaces && self.grid_lag.disagrees_with(raw_offset_ms) {
+            if let Some(later_ns) = self.grid_lag.take_restart() {
+                inference.restart_on_a_later_clock(later_ns);
+            }
+            self.gave_up_at = Some(self.heard);
+        }
+    }
 }
 
 fn ns(ms: f64) -> u64 {
@@ -314,12 +465,19 @@ fn run_ts(rhythm: Rhythm, click: u8, bpm: u32, lag_ms: f64, jitter_ms: f64, seed
     let tempo = TempoContext::new(bpm as u16, click);
     let mut gate = RefractoryGate::new();
     let mut inference = RhythmInference::new();
-    let mut seen = Seen { at_quarter: Vec::new(), locked: Vec::new(), played: notes.len(), heard: 0, raw_lags: vec![lag_ms] };
+    let mut seen = Seen { at_quarter: Vec::new(), locked: Vec::new(), played: notes.len(), heard: 0, raw_lags: vec![lag_ms], gave_up_at: None };
+    let mut rig = Rig::new(shift, lag_ms);
+    let mut last_quarter = None;
     for (ts, what) in events {
         match what {
             Some((q, s)) => {
+                if s == 0 {
+                    last_quarter = Some(ts);
+                    rig.quarters += 1;
+                }
                 inference.update_reference(&tick(ts, q, s, click, quarter_ms));
                 inference.refit();
+                rig.after_refit(&mut inference);
                 if s == 0 {
                     seen.at_quarter.push((inference.is_locked(), inference.current_divisor()));
                 }
@@ -329,14 +487,25 @@ fn run_ts(rhythm: Rhythm, click: u8, bpm: u32, lag_ms: f64, jitter_ms: f64, seed
                     gate.admit(ts, 0.6, tempo.detection_interval_ms(), profile.refractory_floor_ms);
                 if decision != GateDecision::Blocked {
                     seen.heard += 1;
-                    push(&mut inference, ts, shift);
+                    rig.hear(&mut inference, ts, last_quarter);
                 }
                 inference.refit();
+                rig.after_refit(&mut inference);
+                if trace() {
+                    let beats = (ts as f64 - ns(lag_ms) as f64) / 1e6 / quarter_ms;
+                    println!(
+                        "note at beat {beats:7.3} {decision:?} -> locked {} divisor {} refractory interval {:.0} ms",
+                        inference.is_locked(),
+                        inference.current_divisor(),
+                        tempo.detection_interval_ms()
+                    );
+                }
             }
         }
         note_lock(&inference, &mut seen.locked);
         publish(&inference, &tempo);
     }
+    seen.gave_up_at = rig.gave_up_at;
     seen
 }
 
@@ -401,7 +570,9 @@ fn run_audio(samples: &[f32], notes: &[f64], bpm: u32, lag_ms: f64, shift: f64) 
     let mut ring = RingBuffer::new(RATE as usize * 4);
     let mut rng = synth::Rng::new(0x5EED_F00D);
     let mut inference = RhythmInference::new();
-    let mut seen = Seen { at_quarter: Vec::new(), locked: Vec::new(), played: notes.len(), heard: 0, raw_lags: Vec::new() };
+    let mut seen = Seen { at_quarter: Vec::new(), locked: Vec::new(), played: notes.len(), heard: 0, raw_lags: Vec::new(), gave_up_at: None };
+    let mut rig = Rig::new(shift, lag_ms);
+    let mut last_quarter = None;
 
     // The click of quarter `q`, on the detector's clock: a note struck on it
     // and stamped at the floor is `lag_ms` after it.
@@ -434,7 +605,7 @@ fn run_audio(samples: &[f32], notes: &[f64], bpm: u32, lag_ms: f64, shift: f64) 
             if nearest.is_finite() {
                 seen.raw_lags.push(nearest - STAMP_FLOOR_MS + lag_ms);
             }
-            push(&mut inference, o.ts_ns, shift);
+            rig.hear(&mut inference, o.ts_ns, last_quarter);
         }
         // The engine logs a tick ahead of its sound; by the time the loop
         // runs, every tick up to now is in the log.
@@ -442,16 +613,20 @@ fn run_audio(samples: &[f32], notes: &[f64], bpm: u32, lag_ms: f64, shift: f64) 
         while next_tick < BARS * 4 && tick_ms(next_tick) <= t {
             let ts = BASE_NS + (tick_ms(next_tick) * 1e6).max(0.0) as u64;
             inference.update_reference(&tick(ts, next_tick, 0, 1, quarter_ms));
+            last_quarter = Some(ts);
+            rig.quarters += 1;
             next_tick += 1;
             anchor = true;
         }
         inference.refit();
+        rig.after_refit(&mut inference);
         if anchor {
             seen.at_quarter.push((inference.is_locked(), inference.current_divisor()));
         }
         note_lock(&inference, &mut seen.locked);
         publish(&inference, &tempo);
     }
+    seen.gave_up_at = rig.gave_up_at;
     seen
 }
 
@@ -513,7 +688,9 @@ fn run_d1(out: &mut String, shift: f64) {
                     inference.update_reference(&tick(t_ns, q, 0, 1, quarter_ms));
                     q += 1;
                 } else {
-                    push(&mut inference, t_ns, shift);
+                    // The logs are replayed at their own lag, moved in time: no
+                    // cache entry is modelled for them.
+                    inference.push_onset(t_ns.saturating_sub((shift * 1e6) as u64));
                 }
                 inference.refit();
                 note_lock(&inference, &mut locked);
@@ -539,6 +716,29 @@ fn run_d1(out: &mut String, shift: f64) {
 
 const TEMPOS: [u32; 8] = [60, 80, 100, 120, 140, 160, 180, 200];
 
+fn trace() -> bool {
+    std::env::var("GRID_PROBE_TRACE").is_ok()
+}
+
+/// One `ts` case, note by note: what the gate did with each note and what
+/// was locked after it.
+///
+///   GRID_PROBE_TRACE="gallop 1 80 10 0 60" cargo test --release --test grid_probe trace -- --ignored --nocapture
+///
+/// (rhythm, click, bpm, jitter ms, seed, raw lag ms; `GRID_PROBE_SHIFT` and
+/// `GRID_PROBE_CAL` as for the probe.)
+#[test]
+#[ignore = "a trace of one probe case: see the comment"]
+fn grid_probe_trace() {
+    let Ok(spec) = std::env::var("GRID_PROBE_TRACE") else { return };
+    let f: Vec<&str> = spec.split_whitespace().collect();
+    let rhythm = Rhythm::ALL.into_iter().find(|r| r.name() == f[0]).expect("a rhythm's name");
+    let (click, bpm, jitter, seed, lag): (u8, u32, f64, u64, f64) =
+        (f[1].parse().unwrap(), f[2].parse().unwrap(), f[3].parse().unwrap(), f[4].parse().unwrap(), f[5].parse().unwrap());
+    let seen = run_ts(rhythm, click, bpm, lag, jitter, 0x9E37_79B9 + seed * 7919 + bpm as u64, shift_ms());
+    println!("{}", seen.cell(rhythm));
+}
+
 #[test]
 #[ignore = "a measurement, not a gate: GRID_PROBE_OUT=<file> cargo test --release --test grid_probe -- --ignored"]
 fn grid_probe() {
@@ -548,7 +748,7 @@ fn grid_probe() {
 
     // ── ts ──────────────────────────────────────────────────────────
     for click in [1u8, 2, 4] {
-        for rhythm in Rhythm::ALL {
+        for rhythm in Rhythm::ALL.into_iter().chain([Rhythm::NoodleFree(0)]) {
             for bpm in TEMPOS {
                 for (jitter, seeds) in [(0.0, 1u64), (10.0, 3)] {
                     for seed in 0..seeds {
@@ -575,7 +775,7 @@ fn grid_probe() {
     if std::env::var("GRID_PROBE_AUDIO").as_deref() != Ok("0") {
         let pluck = pluck_recording();
         let mut cases: Vec<(Source, Rhythm, u32, f64)> = Vec::new();
-        for rhythm in Rhythm::ALL {
+        for rhythm in Rhythm::ALL.into_iter().chain((0..4).map(Rhythm::NoodleFree)) {
             for bpm in TEMPOS {
                 cases.push((Source::Synth, rhythm, bpm, 0.0));
                 cases.push((Source::Synth, rhythm, bpm, 10.0));
@@ -600,9 +800,10 @@ fn grid_probe() {
                                 let seen = run_audio(&samples, &notes, bpm, lag as f64, shift);
                                 writeln!(
                                     lines,
-                                    "audio {} click1 {} bpm{bpm} jit{jitter:.0} seed0 lag{lag} -> {}",
+                                    "audio {} click1 {} bpm{bpm} jit{jitter:.0} seed{} lag{lag} -> {}",
                                     if source == Source::Synth { "synth" } else { "pluck" },
                                     rhythm.name(),
+                                    if let Rhythm::NoodleFree(n) = rhythm { n } else { 0 },
                                     seen.cell(rhythm)
                                 )
                                 .unwrap();
