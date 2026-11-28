@@ -1,4 +1,49 @@
-# Test this build (Sunday 2026-11-22)
+# Test this build (Saturday 2026-11-28)
+
+## THE BUILD TO TEST: the fix wave (2026-11-28)
+
+Use **`Yames_1.3.0-local.2611281116_arm64-setup_4b7f680f0.exe`** in `C:\Users\delgado\Desktop\yames-test`. It replaces delivery 9 (`…65e8c972.exe`) and installs over it. 93,977,230 bytes, SHA-256 `BD57819000754E7A814E9B518AF4B010BBD1140C2950DE7A5C4EC78CAD4B693F`, built from `fixwave` 4b7f680f.
+
+**What this build is.** Every one of the 34 changes Astra made between 24 and 26 Nov was checked: kept with a test that proves it, fixed, or taken out. Checks passed on both the DGX and the PC:
+- 54,804 unit tests;
+- 1,413 Rust tests;
+- every screen test (1,688);
+- the detection bench, unchanged (0 worse).
+
+**What you should notice:**
+- **Rhythm "Tracking" with a guitar.**
+  - The app now reads your notes the way your setup hears them: it uses the delay it has stored for your audio interface.
+  - The first session on a device stores that delay; from the second session on, eighths, triplets and 16ths should lock right away. Without a stored delay, it does as well as before or better.
+  - A late note no longer reads as a faster rhythm when you play one note per beat or every two beats.
+  - A wrongly chosen fast grid lets go after eight notes that fit a slower one.
+- **Pause during a timed exercise** keeps the audio position. Resume carries on exactly where it was. Pause is refused during a graded Take, so a pause never spoils a grade.
+- **Songs.**
+  - Seeking and loops are graded from the bar you are on.
+  - Stopping just after a loop restarts no longer adds an empty pass to your result.
+  - Songs in 6/8, 3/8, 12/8 and 2/2 are now graded against the written positions, so they score much higher than before. Old results for those songs were graded the old way.
+- **The 3D neck** no longer stutters on the first notes of a Take. It used to stall while it got the vibrating strings ready.
+- **Runway.** The beat line runs through the middle of the notes. Before, it sat 1 px to the right.
+- **Ask.** "One click per beat" now works, as well as "1 click per beat".
+- **Kept from delivery 9, each now proven by a test:**
+  - the beginner play-along (ungraded);
+  - Do-Re-Mi warm-up names;
+  - "three clicks per beat";
+  - the tab zoom fix;
+  - the 30 fps limit;
+  - rapid replay with L.
+- **Not in this build:** Astra's re-centring of Today. It went against your 19 Nov layout decision.
+
+**For your hand (about 15 minutes):**
+1. **Rhythm, over two sessions.** With your guitar on your usual interface, turn on **Listen**.
+   - At 120 BPM play quarters, then eighths, then 16ths, about 8 bars each. Repeat at 160 BPM.
+   - Watch the **Tracking** chip. It should name the rhythm you are playing.
+   - Quit Yames, reopen it and do it once more. The second time it should lock faster.
+2. **Pause.** In a timed exercise, pause and resume twice. Check that the click and the backing carry on in time.
+3. **Songs.** Play a few bars, click a bar further on and keep playing. The notes there should be credited. If you have one, try a song in 6/8.
+
+**Known in this build:**
+- **A gallop over a quarter-note click** can still lock eighths (card #150, a detection change for later).
+- **Your stored delay comes from your first notes of a session,** which are usually the warm-up. A better source is on the way (#151).
 
 ## Delivery 9 Windows practice build · 2026-11-25
 
