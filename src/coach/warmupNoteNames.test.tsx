@@ -8,6 +8,8 @@ const file = vi.hoisted(() => ({
   readsFail: false,
   flush: async () => {},
   sets: [] as unknown[],
+  // The 1-based `set` call that rejects (0: none), as when the IPC goes away.
+  failSetOn: 0,
 }));
 const KEY = "coach.warmupNoteNames";
 
@@ -22,6 +24,10 @@ vi.mock("@tauri-apps/plugin-store", () => ({
         return cache.get(key);
       },
       set: async (key: string, value: unknown) => {
+        if (file.sets.length + 1 === file.failSetOn) {
+          file.sets.push(value);
+          throw new Error("ipc gone");
+        }
         file.sets.push(value);
         cache.set(key, value);
       },
@@ -46,6 +52,7 @@ beforeEach(() => {
   file.reads = 0;
   file.sets.length = 0;
   file.readsFail = false;
+  file.failSetOn = 0;
   file.flush = async () => {};
 });
 
@@ -123,6 +130,20 @@ describe("remembered warm-up note names", () => {
     expect(file.sets).toEqual([null, "fixed-do"]);
     await act(async () => { await screen.save(null); });
     expect(file.disk.get(KEY)).toBeNull();
+  });
+
+  it("marks the style unavailable when the rollback after a failed flush also fails, and refuses later edits", async () => {
+    file.disk.set(KEY, "fixed-do");
+    file.flush = vi.fn().mockRejectedValueOnce(new Error("disk full")).mockResolvedValue(undefined);
+    file.failSetOn = 2; // the rollback write
+    const screen = await reopen();
+    await act(async () => { await expect(screen.save(null)).rejects.toThrow("disk full"); });
+    expect(file.sets).toEqual([null, "fixed-do"]);
+    expect(screen.result.current).toEqual({ preference: "fixed-do", status: "unavailable", saving: false });
+    // The in-memory value is unconfirmed now, so nothing more is written until a restart.
+    await act(async () => { await expect(screen.save(null)).rejects.toThrow(); });
+    expect(file.sets).toEqual([null, "fixed-do"]);
+    expect(file.disk.get(KEY)).toBe("fixed-do");
   });
 
   it.each(["read", "mount"])("recovers from a failed first read on a later %s in the same process", async (retry) => {

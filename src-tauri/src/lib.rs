@@ -42,6 +42,9 @@ mod engine;
 // (the review wave wires the IPC), and a private module of unused public
 // functions is a page of dead-code warnings.
 pub mod findings;
+// Tests for the crash-safe settings store in vendor/tauri-plugin-store (#147).
+#[cfg(test)]
+mod settings_store_durability;
 pub mod instrument;
 mod jam;
 mod kit;
