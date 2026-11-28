@@ -993,6 +993,38 @@ from a played one well enough at once on every chain. Next in the queue:
 arch c (attack features) with the dead-pitch recipe (n1r W 150, n1r-b W 100),
 octave-pos 1.5 at W 150 / 200.
 
+**Round 2** (same table; Five guitar only for a run that passes the rest):
+
+| run | change | fast worse | GS05 declined | suite worse vs BP | slide suite worse | dead octave /154 | plain /56 |
+|---|---|---|---|---|---|---|---|
+| n1r | arch c, W 150 | 1 (laptop_noisy left-out) | 4.2 | 3 (clean) | 0 | 8 | 2 |
+| n1r-b | arch c, W 100 | 1 (laptop_noisy left-out) | 4.0 | 7 | 0 | 18 | 2 |
+| n1q-d | W 150, octave-pos 1.5 | 0 | 3.9 | 8 | 0 | 19 | 3 |
+| n1q-e | W 200, octave-pos 1.5 | 0 | 4.0 | 3 | 0 | 11 | 2 |
+| n1t | octave-only dead drills (synth-dead-v2p), W 150, octave-pos 1.5 | 0 | 4.0 | 7 | 0 | 15 | 3 |
+| n1t-b | the same at W 200 | 0 | 4.1 | 1 (plain dead pooled 3/56) | 0 | 9 | 3 |
+| n1m-i | W 135 | 0 | 3.9 | 5 | 0 | 11 | 2 |
+| n1m-h16 | W 120, 16,000 steps | 2 (left-out caught: laptop_noisy 82.2 -> 79.2, phone sweep n=5) | 3.8 | 2 (di_gain dead) | 0 | 11 | 2 |
+| n1m-g16 | W 150, 16,000 steps | 2 (the same two) | 3.9 | 2 (clean, mic chains) | 0 | 8 | 2 |
+| **n1m-i16** | **W 135, 16,000 steps** | 2 (the same two) | **3.8** | **0** | **0** | 8 | 2 |
+| **n1u** | **n1m-i16 + ring-neg 2** | **1 (phone_mic left-out sweep caught, n=5)** | **3.9** | **0** | **0** | 8 | 2 |
+| n1s, n1s-b | width-48 head (base n1b48), W 150 / 120 | 0 / 3 | **3.1** | 10 / 14 | 1 | 25 / 30 | 4 |
+
+Learned: (1) longer training (16k steps) is what moves the curve: at W 135
+the suite is 0 worse against BP for the first time (8 of 154 dead octave
+strings, 2 of 56 others, every clean cell within tolerance), GuitarSet 3.8;
+(2) its cost is the left-out cells the leg-6 n1i also lost (laptop_noisy one
+note past tolerance; five sweep left-outs on phone_mic), and `--ring-neg 2`
+(the onset loss on held/ringing pitches) takes back the first; (3) the
+persistent DI cell `good|di|chord_tone_plain|verifier_yes` (97.6 -> 90.2) was
+clean fifths withheld (the drill's fifth gaps); 16k steps clears it without
+dropping the fifths; octave-only drills clear it but leak plain dead strings;
+(4) arch c and a wider head give other trade points (the width-48 head
+declines far fewer GuitarSet chord tones, 3.1, but hears more dead strings),
+not a better one at 8k steps. Running: n1u's seeds (-s2, -s3, -s4), n1u-c
+(ring-neg 3) and n1u-d (+ restrike-pos 2) for the sweep cell, n1s-c (width
+48, W 250, 16k).
+
 **(a) The octave-onset rule v2** (branch `mvp-ml-octave-onset`, b91f01c3;
 write-up `plans/ml/results/octave-onset-rule.md` there). The review's
 findings are fixed: the partner must lie below (12/24/36; optionally 19/31)
