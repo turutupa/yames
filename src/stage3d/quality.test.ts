@@ -47,42 +47,66 @@ describe("Adaptive", () => {
     expect(a.dprScale).toBeCloseTo(0.62, 5);
   });
 
-  it("once nothing is left, one more slow window calls onSpent, once (review fw-neckperf F2)", () => {
+  it("once nothing is left, three windows in a row under 25 fps call onSpent, once (review fw-neckperf F2)", () => {
     const spent: number[] = [];
     const steps: string[] = [];
-    const a = new Adaptive((step) => (steps.push(step), step === "resolution"), 10, 26, (avg) => spent.push(avg));
-    for (let i = 0; i < 40; i++) a.sample(40); // three resolution steps, then shadows refused
+    const a = new Adaptive((step) => (steps.push(step), step === "resolution"), 10, 26, (m) => spent.push(m));
+    for (let i = 0; i < 40; i++) a.sample(50); // three resolution steps, then shadows refused
     expect(steps).toEqual(["resolution", "resolution", "resolution", "shadows"]);
-    expect(spent).toEqual([]); // the window that found nothing left is not the verdict
-    for (let i = 0; i < 10; i++) a.sample(40);
-    expect(spent).toEqual([40]);
-    for (let i = 0; i < 100; i++) a.sample(40);
-    expect(spent).toEqual([40]);
+    for (let i = 0; i < 20; i++) a.sample(50);
+    expect(spent).toEqual([]); // two windows: not yet
+    for (let i = 0; i < 10; i++) a.sample(50);
+    expect(spent).toEqual([50]);
+    for (let i = 0; i < 100; i++) a.sample(50);
+    expect(spent).toEqual([50]);
     expect(steps.length).toBe(4);
   });
 
-  it("does not call onSpent while frames at the lowest step are on budget, nor before the steps run out", () => {
+  it("a window under the line at the lowest step starts the count again", () => {
     const spent = vi.fn();
     const a = new Adaptive(() => false, 10, 26, spent);
-    for (let i = 0; i < 30; i++) a.sample(40); // resolution x3
+    for (let i = 0; i < 40; i++) a.sample(50); // spent the steps
+    for (let k = 0; k < 20; k++) {
+      for (let i = 0; i < 20; i++) a.sample(50); // two slow windows
+      for (let i = 0; i < 10; i++) a.sample(20); // then a good one
+    }
     expect(spent).not.toHaveBeenCalled();
-    for (let i = 0; i < 10; i++) a.sample(40); // shadows refused
-    for (let i = 0; i < 200; i++) a.sample(20); // fine at the lowest step
+  });
+
+  it("never flattens a steady 30 fps (a capped webview or a 30 Hz display), nor windows with one long hitch each", () => {
+    const spent = vi.fn();
+    const a = new Adaptive(() => false, 45, 26, spent);
+    for (let i = 0; i < 45 * 20; i++) a.sample(33.4);
+    expect(a.dprScale).toBeCloseTo(0.62, 5); // the step-down still did its part
+    for (let i = 0; i < 45 * 20; i++) a.sample(i % 45 === 0 ? 240 : 16.7);
     expect(spent).not.toHaveBeenCalled();
+  });
+
+  it("calls onCalm once after three windows on budget at full quality, never once it has stepped down", () => {
+    const calm = vi.fn();
+    const a = new Adaptive(() => true, 10, 26, undefined, calm);
+    for (let i = 0; i < 20; i++) a.sample(16.7);
+    expect(calm).not.toHaveBeenCalled();
+    for (let i = 0; i < 100; i++) a.sample(16.7);
+    expect(calm).toHaveBeenCalledTimes(1);
+    const b = new Adaptive(() => true, 10, 26, undefined, calm);
+    for (let i = 0; i < 10; i++) b.sample(50); // one step down
+    for (let i = 0; i < 100; i++) b.sample(16.7);
+    expect(calm).toHaveBeenCalledTimes(1);
   });
 
   it("restart puts a new engine back at full quality and watches it again", () => {
     const spent = vi.fn();
     const lower = vi.fn(() => false);
     const a = new Adaptive(lower, 10, 26, spent);
-    for (let i = 0; i < 50; i++) a.sample(40);
+    for (let i = 0; i < 70; i++) a.sample(50);
     expect(spent).toHaveBeenCalledTimes(1);
     a.restart();
     expect(a.dprScale).toBe(1);
     lower.mockClear();
-    for (let i = 0; i < 10; i++) a.sample(40);
+    for (let i = 0; i < 10; i++) a.sample(50);
     expect(lower).toHaveBeenCalledWith("resolution", expect.closeTo(0.86, 5));
-    for (let i = 0; i < 40; i++) a.sample(40);
+    for (let i = 0; i < 60; i++) a.sample(50);
     expect(spent).toHaveBeenCalledTimes(2);
   });
 

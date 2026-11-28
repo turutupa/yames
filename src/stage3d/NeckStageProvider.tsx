@@ -12,7 +12,7 @@
  * overview strip under a zoom, and the whole SVG neck when WebGL2 is not
  * there.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { NeckStageContext } from "./context";
@@ -83,6 +83,7 @@ export function NeckStageHost({ children, controllerFactory }: { children: React
   const is3d = snap.mode === "3d";
   const stage = useMemo(() => controller.facade(is3d), [controller, is3d]);
   const hostRef = useRef<HTMLDivElement>(null);
+  const dismissNotice = useCallback(() => controller.dismissNotice(), [controller]);
 
   useLayoutEffect(() => {
     controller.attach(hostRef.current!);
@@ -121,7 +122,13 @@ export function NeckStageHost({ children, controllerFactory }: { children: React
           </div>,
           target,
         )}
-      {snap.notice === "slow" && createPortal(<SlowNotice onDismiss={() => controller.dismissNotice()} />, document.body)}
+      {createPortal(
+        // The live region is always there, so the line is announced when it is put in it.
+        <div className="neck-notice-region" role="status" data-testid="neck-notice-region">
+          {snap.notice === "slow" && <SlowNotice onDismiss={dismissNotice} />}
+        </div>,
+        document.body,
+      )}
     </NeckStageContext.Provider>
   );
 }
@@ -143,7 +150,7 @@ function SlowNotice({ onDismiss }: { onDismiss: () => void }) {
     return () => clearTimeout(id);
   }, [onDismiss]);
   return (
-    <div className="neck-slow-notice" role="status" data-testid="neck-slow-notice">
+    <div className="neck-slow-notice" data-testid="neck-slow-notice">
       <span className="neck-slow-notice-text">{t("settings.appearance.neck3dSlow")}</span>
       <button type="button" className="neck-slow-notice-dismiss" onClick={onDismiss} aria-label={t("sheet.close")}>
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
