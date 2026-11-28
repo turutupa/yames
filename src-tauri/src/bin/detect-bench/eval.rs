@@ -359,6 +359,18 @@ pub fn advisory_timing(key: &str) -> bool {
         && ((parts[2] == "slide_to" && parts[3] == "verifier_scatter_ms") || (matches!(parts[2], "slide_arrive" | "slide_leave") && parts[1] != "all"))
 }
 
+/// Any cell that never gates (reported as advisory): [`advisory_timing`]'s,
+/// and, from the sweep suite on (relay call, leg 8 round 3), the fast bench's
+/// per-chain left-out sweep cells (`omitted|<chain>|sweep|*`: 5 notes a
+/// chain from one Take; the pooled `omitted|all|sweep|*` still gates) and
+/// the sweep suite's own per-chain cells (`*|<chain>|sweep_wide|*`; its
+/// pooled cells gate).
+pub fn advisory_key(key: &str) -> bool {
+    let parts: Vec<&str> = key.split('|').collect();
+    advisory_timing(key)
+        || (parts.len() == 4 && parts[1] != "all" && (parts[2] == "sweep_wide" || (parts[0] == "omitted" && parts[2] == "sweep")))
+}
+
 /// `verifier_scatter_ms` for the baseline and for this run, each measured over
 /// only the notes both confirm (MEASURE.md, "Paired timing"). Over each
 /// model's own confirmed notes the spread punishes a model for confirming
@@ -857,7 +869,7 @@ pub fn check(now: &BTreeMap<String, Metric>, now_about: &serde_json::Value, base
         };
         // the count the verdict rests on: the smaller side, both shown when they differ
         let count = if over.is_empty() && b.n != m.n { format!("{}->{}", b.n, m.n) } else { m.n.to_string() };
-        let fell = if is_timing(key) && !advisory_timing(key) && base_n >= TIMING_MIN_N && n < TIMING_MIN_N {
+        let fell = if is_timing(key) && !advisory_key(key) && base_n >= TIMING_MIN_N && n < TIMING_MIN_N {
             out.count_fell += 1;
             if over.is_empty() { format!(", count fell below {TIMING_MIN_N}, gated") } else { format!(", baseline {base_n}, count fell below {TIMING_MIN_N}, gated") }
         } else {
@@ -865,7 +877,7 @@ pub fn check(now: &BTreeMap<String, Metric>, now_about: &serde_json::Value, base
         };
         let line = format!("{key}: {} -> {} (n={count}{over}{fell}, tolerance {})", fmt_value(key, b.value), fmt_value(key, m.value), fmt_value(key, tol));
         // the compared count is never above the baseline's own (paired: a subset of its notes)
-        if is_timing(key) && (base_n < TIMING_MIN_N || advisory_timing(key)) {
+        if (is_timing(key) && base_n < TIMING_MIN_N) || advisory_key(key) {
             out.advisory_cells += 1;
             if worse.abs() > tol + 1e-9 {
                 out.advisory.push(line);
@@ -991,6 +1003,10 @@ pub fn markdown(about: &serde_json::Value, metrics: &BTreeMap<String, Metric>, t
         table(&mut s, "A wrong pitch confirmed by the verifier", "Lower is better.", metrics, "wrong", "verifier_yes", &kk, chains);
         table(&mut s, "A wrong pitch caught by the verifier", "Called wrong or not sounded.", metrics, "wrong", "verifier_caught", &kk, chains);
         table(&mut s, "A dead string in a chord confirmed by the verifier", "Lower is better.", metrics, "dead", "verifier_yes", &["chord_tone"], chains);
+        let sw: &[&str] = &["sweep_wide"];
+        table(&mut s, "Sweep suite: correct notes confirmed", "Higher is better.", metrics, "good", "verifier_yes", sw, chains);
+        table(&mut s, "Sweep suite: a left-out note confirmed (credit for a note not played)", "Lower is better. Couldn't-tell is never credit.", metrics, "omitted", "verifier_yes", sw, chains);
+        table(&mut s, "Sweep suite: a left-out note called not sounded", "Higher is better; the pooled row gates, per chain is advisory.", metrics, "omitted", "verifier_caught", sw, chains);
         let sl: &[&str] = &["slide_arrive", "slide_leave"];
         table(&mut s, "Slide suite: confirmed by the verifier", "Higher is better.", metrics, "good", "verifier_yes", sl, chains);
         table(&mut s, "Slide suite: verifier timing scatter, ms", "Slid-to notes on the soft path only, each Take's lag from its picked notes; only the pooled row gates.", metrics, "good", "verifier_scatter_ms", sl, chains);
@@ -1044,6 +1060,21 @@ mod tests {
 
     fn tbase(metrics: &[(&str, Metric)]) -> Baseline {
         Baseline { about: serde_json::Value::Null, metrics: metrics.iter().map(|(k, v)| (k.to_string(), v.clone())).collect(), verifier_times: BTreeMap::new() }
+    }
+
+    #[test]
+    fn the_fast_sweep_left_out_chain_cells_and_the_sweep_suites_chain_cells_are_advisory() {
+        for k in ["omitted|phone_mic|sweep|verifier_caught", "omitted|di|sweep|verifier_yes", "omitted|di|sweep_wide|verifier_caught", "good|phone_mic|sweep_wide|verifier_yes"] {
+            assert!(advisory_key(k), "{k}");
+        }
+        for k in ["omitted|all|sweep|verifier_caught", "omitted|all|sweep_wide|verifier_caught", "good|all|sweep_wide|verifier_yes", "omitted|phone_mic|all|verifier_caught", "good|phone_mic|sweep|verifier_yes"] {
+            assert!(!advisory_key(k), "{k}");
+        }
+        let b = tbase(&[("omitted|phone_mic|sweep|verifier_caught", tm(1.0, 5, Better::Higher))]);
+        let now: BTreeMap<_, _> = [("omitted|phone_mic|sweep|verifier_caught".to_string(), tm(0.4, 5, Better::Higher))].into();
+        let o = check(&now, &off(), &b, None, false);
+        assert!(o.regressions.is_empty());
+        assert_eq!((o.advisory_cells, o.advisory.len()), (1, 1));
     }
 
     #[test]

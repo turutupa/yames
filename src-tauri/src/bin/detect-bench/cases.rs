@@ -511,6 +511,61 @@ pub fn dead_strings(mode: &Mode) -> Vec<Case> {
     cases
 }
 
+/// The sweep suite's Exercises (leg 8, relay call round 3): pack Exercises
+/// from `sweep-picking`, each at its pass tempo and a faster rung.
+const SWEEP_SUITE: &[&str] = &["triads.triad-rolls", "five-strings.am-five", "six-strings.minor-six", "moving-shapes.am-dm"];
+
+/// The sweep suite (`detect-bench run --suite sweeps`): the fast bench's
+/// left-out sweep cells rest on one Take (5 left-out notes a chain). Four
+/// pack sweep Exercises at two tempos each, styles `good` and `omit` (every
+/// sixth single note left out, the rest ringing, as the fast bench's sweep
+/// Takes), every chain: 112 Takes. Own kind (`sweep_wide`, every note of
+/// these Takes) and baseline (`baselines/sweeps-synth2.json`); per-chain
+/// cells advisory, pooled cells gate (`eval::advisory_key`).
+pub fn sweeps(packs: &Path, mode: &Mode) -> Result<Vec<Case>, String> {
+    let pack = load_pack(packs, "sweep-picking")?;
+    let mut cases = Vec::new();
+    let mut idx = 0u64;
+    for id in SWEEP_SUITE {
+        let ex = pack.steps.iter().flat_map(|s| s.exercises.iter()).find(|e| e.id == *id).ok_or_else(|| format!("sweep-picking: no Exercise {id}"))?;
+        let pass = ex.tempo.pass_at_bpm.unwrap_or(90.0);
+        let top = ex.tempo.rungs.iter().map(|r| r.bpm).fold(pass, f64::max);
+        // the pass tempo and the rung nearest 1.25 x it (not above the top)
+        let fast = ex.tempo.rungs.iter().map(|r| r.bpm).filter(|b| *b > pass).min_by(|a, b| (a - 1.25 * pass).abs().total_cmp(&(b - 1.25 * pass).abs())).unwrap_or(top);
+        for bpm in [pass, fast] {
+            for style in ["good", "omit"] {
+                let seed = 900 + idx;
+                let (notes, truth, schedule, seconds, beats_per_bar) = build_take(ex, bpm, style, seed, "sweeps_wide", 12.0);
+                for chain in &mode.chains {
+                    cases.push(Case {
+                        meta: TakeMeta {
+                            name: format!("sw{idx}_sweeps_wide_{style}_{chain}"),
+                            category: "sweeps_wide".into(),
+                            style: style.into(),
+                            chain: chain.clone(),
+                            pack: "sweep-picking".into(),
+                            exercise: ex.id.clone(),
+                            title: ex.title.clone(),
+                            bpm,
+                            beats_per_bar,
+                            lead_s: LEAD_S,
+                            seconds,
+                            flags: ex.detection.flags.clone(),
+                            truth: truth.clone(),
+                            schedule: schedule.clone(),
+                            pass_bars: ex.pass_bars.clone(),
+                            audio: None,
+                        },
+                        source: Source::Synth { notes: notes.clone(), seed },
+                    });
+                }
+            }
+            idx += 1;
+        }
+    }
+    Ok(cases)
+}
+
 /// The slide suite's four phrases (leg 8, relay call 1): (id, tempo, ticks a
 /// note, bars, the pairs). A pair is (string, fret picked, fret slid to): the
 /// first note is picked and marked `slide` (as the app's tab writes it, on the
@@ -719,7 +774,7 @@ fn build_take(ex: &Exercise, bpm: f64, style: &str, seed: u64, category: &str, m
             vibrato = 0.0;
             fault = Some("noVibrato");
         }
-        if style == "ringing" || (category == "sweeps" && style != "good") || category == "chords" || category == "dead_strings" {
+        if style == "ringing" || ((category == "sweeps" || category == "sweeps_wide") && style != "good") || category == "chords" || category == "dead_strings" {
             ring = true;
         }
         notes.push(Note {
@@ -863,6 +918,9 @@ pub fn from_dir(dir: &Path, only: Option<&str>) -> Result<Vec<Case>, String> {
 /// The kind a truth note is tallied under.
 pub fn kind_of(meta: &TakeMeta, n: &TruthNote) -> &'static str {
     let has = |t: &str| n.tech.iter().any(|x| x == t);
+    if meta.category == "sweeps_wide" && n.chord_size <= 1 {
+        return "sweep_wide";
+    }
     if meta.category == "slides_wide" && n.tech.iter().any(|t| t == "slide") {
         // the slide suite's own cells
         return if n.legato { "slide_arrive" } else { "slide_leave" };
@@ -911,6 +969,19 @@ pub fn kind_of(meta: &TakeMeta, n: &TruthNote) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_sweep_suite_has_its_own_cells() {
+        let packs = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().join("src/paths/packs");
+        let cases = sweeps(&packs, &Mode { fast: true, chains: vec!["di".into()] }).unwrap();
+        assert_eq!(cases.len(), 16, "four Exercises, two tempos, two styles");
+        let left_out: usize = cases.iter().map(|c| c.meta.truth.iter().filter(|n| n.fault.as_deref() == Some("omitted")).count()).sum();
+        assert!(left_out >= 20, "{left_out} left-out notes a chain");
+        for c in &cases {
+            assert!(c.meta.truth.iter().all(|n| n.chord_size > 1 || kind_of(&c.meta, n) == "sweep_wide"));
+            assert_eq!(c.meta.style == "good", c.meta.truth.iter().all(|n| n.fault.is_none()), "{}", c.meta.name);
+        }
+    }
 
     #[test]
     fn the_slide_suite_has_its_own_cells() {

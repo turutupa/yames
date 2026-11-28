@@ -307,6 +307,30 @@ YAMES_NOTE_MODEL=<model.nnef.tar> npm run detect:bench -- run --suite slides --c
   next)`), which a real slide would not do. Both are the fast bench's own
   rendering of slides, left as they are so its cells stay comparable.
 
+## The sweep suite (`--suite sweeps`)
+
+The fast bench's left-out sweep cells (`omitted|<chain>|sweep|*`) rest on one
+Take: 5 left-out notes a chain (relay call, leg 8 round 3). The suite: four
+`sweep-picking` pack Exercises (`triads.triad-rolls`, `five-strings.am-five`,
+`six-strings.minor-six`, `moving-shapes.am-dm`), each at its pass tempo and
+the rung nearest 1.25 x it, styles `good` and `omit` (every sixth single note
+left out, the rest left ringing, as the fast bench's sweep Takes), every
+chain: 112 Takes, own seeds (900 + Take). Own kind `sweep_wide` (every single
+note of these Takes, legato ones too), baseline `baselines/sweeps-synth2.json`
+(Basic Pitch).
+
+```sh
+npm run detect:bench -- run --suite sweeps --notes [--check]
+```
+
+What gates: the pooled cells (`<group>|all|sweep_wide|*`) and the suite's
+`all`-kind and `takes` cells as usual; the per-chain `sweep_wide` cells are
+advisory (`eval::advisory_key`). From the merge of this suite on, the fast
+bench's per-chain left-out sweep cells (`omitted|<chain>|sweep|*`) are
+advisory; its pooled `omitted|all|sweep|*` still gates. "Couldn't tell" is
+never credit: `omitted|*|*|verifier_yes` (a left-out note confirmed) gates as
+everywhere; `verifier_caught` is "called not sounded".
+
 ## The other gates around detection
 
 | Gate | Command | Covers |
