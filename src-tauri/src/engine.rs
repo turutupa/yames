@@ -13108,6 +13108,13 @@ mod tests {
                 s.bpm = 120;
                 s.subdivision = 2;
             }
+            // Open the output here, with room to decode the sound bank on a
+            // loaded machine (the full suite in parallel overran the app's two
+            // seconds). `start_headless` below then finds it open, as the app
+            // does on every Play after the first.
+            engine
+                .ensure_thread(state.clone(), None, SetupWait::UpTo(Duration::from_secs(120)))
+                .expect("the hand-driven output opens");
             Self { engine, out, probe, state, buf: vec![0.0; HELD_BUF * 2] }
         }
 
