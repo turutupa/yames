@@ -17,11 +17,19 @@ pub fn attack_ns(stamp_ns: u64, detection_delay_ns: u64) -> u64 {
     stamp_ns.saturating_sub(detection_delay_ns)
 }
 
-/// A detected onset with its attack filled in, as the detector's thread
-/// emits it.
+/// A detected onset with its attack filled in.
 pub(crate) fn with_attack(mut onset: Onset, detection_delay_ns: u64) -> Onset {
     onset.rhythm_ts_ns = Some(attack_ns(onset.ts_ns, detection_delay_ns));
     onset
+}
+
+/// What the detector's thread hands every onset to: `on_onset`, with the
+/// attack filled in. Both detectors emit on aubio's timebase, including a
+/// soft attack held until the primary could claim it, so every stamp is the
+/// same known delay after its attack. The rhythm grid compares the attack
+/// with the logged click; grading and the pitch pass keep the stamp.
+pub(crate) fn emitting_attacks<F: FnMut(Onset)>(detection_delay_ns: u64, mut on_onset: F) -> impl FnMut(Onset) {
+    move |onset| on_onset(with_attack(onset, detection_delay_ns))
 }
 
 /// A detected onset event.
@@ -501,11 +509,7 @@ impl OnsetDetector {
         free_tap.set_rate(sample_rate);
         free_tap.set_detection_delay_ns(core.detection_delay_ns());
         let detection_delay_ns = core.detection_delay_ns();
-        // Both detectors emit on aubio's timebase, including a soft attack
-        // held until the primary could claim it, so every stamp is the same
-        // known delay after its attack. The rhythm grid compares the attack
-        // with the click; grading and the pitch pass keep the stamp.
-        let mut emit = |onset: Onset| on_onset(with_attack(onset, detection_delay_ns));
+        let mut emit = emitting_attacks(detection_delay_ns, |onset: Onset| on_onset(onset));
         let mut in_demo = false;
 
         while alive.load(Ordering::SeqCst) {
@@ -702,7 +706,7 @@ impl OnsetCore {
     /// `h_end`, which is `h_start + hop`. So the attack is `ts_ns - delay`,
     /// to within half a hop.
     ///
-    /// The pitch pass and acoustic rhythm inference apply this separately.
+    /// The pitch pass and the rhythm grid apply this separately.
     /// `ts_ns` stays the moment aubio
     /// called the peak, because everything that times a note is calibrated
     /// against that: the scorer's per-Take lag (`estimate_constant_lag_ms`,
@@ -711,7 +715,7 @@ impl OnsetCore {
     /// shift changes no deviation's spread, so evenness and notes heard
     /// gain nothing from moving it, and every cached offset would be wrong
     /// by this much. The pitch pass uses the attack on the input's own
-    /// samples, and rhythm inference compares that attack with the audible click.
+    /// samples, and the rhythm grid compares that attack with the logged click.
     pub fn detection_delay_ns(&self) -> u64 {
         (self.detector.get_delay() as f64 * 1e9 / self.sample_rate as f64) as u64
     }
@@ -1279,26 +1283,35 @@ mod tests {
         // run 1795546899: 28 notes, one a beat at 120 BPM, each stamped 74
         // to 84 ms after its click. The grid called them sextuplets at
         // confidence 1 (finding 30). Their attacks are the detector's delay
-        // earlier, 50 to 60 ms after the click: late quarters.
+        // earlier, 47 to 57 ms after the click: late quarters.
         let quarters = [574u64,1080,1577,2076,2580,3082,3580,4078,4578,5075,5579,6084,6581,7080,
             7580,8079,8577,9075,9579,10079,10575,11078,11579,12083,12580,13076,13584,14079];
         let delay = OnsetCore::new(&Instrument::ElectricGuitar.profile(), 44_100).detection_delay_ns();
         const MS: u64 = 1_000_000;
-        let mut grid = RhythmInference::new();
-        grid.update_reference(&BeatTick {
-            ts_ns: 1_000 * MS, beat_index: 0, is_downbeat: true,
-            expected_interval_ms: 500.0, subdivision_index: 0,
-            subdivision_total: 1, beats_per_bar: 4, bar_beat: 0, song_position: None,
-        });
-        for ms in quarters {
-            let heard = with_attack(mk_onset((ms + 1_000) * MS, 0.6, 900.0, 1.0), delay);
-            grid.push_onset(heard.rhythm_ts_ns.expect("a detected onset carries its attack"));
-            grid.refit();
-            if grid.is_locked() {
-                assert_eq!(grid.current_divisor(), 1, "at {ms} ms");
+        // The run as recorded, then the same rig's lags under the same notes
+        // at faster clicks: the lag is the rig's and does not shrink with the
+        // beat, and at 200 BPM it is a whole sextuplet.
+        for bpm in [120u64, 140, 160, 180, 200] {
+            let beat_ns = 60_000 * MS / bpm;
+            let mut grid = RhythmInference::new();
+            grid.update_reference(&BeatTick {
+                ts_ns: 1_000 * MS, beat_index: 0, is_downbeat: true,
+                expected_interval_ms: beat_ns as f64 / 1e6, subdivision_index: 0,
+                subdivision_total: 1, beats_per_bar: 4, bar_beat: 0, song_position: None,
+            });
+            for (i, ms) in quarters.into_iter().enumerate() {
+                let lag_ms = ms - 500 * (i as u64 + 1);
+                assert!((74..=84).contains(&lag_ms));
+                let stamp = 1_000 * MS + (i as u64 + 1) * beat_ns + lag_ms * MS;
+                let heard = with_attack(mk_onset(stamp, 0.6, 900.0, 1.0), delay);
+                grid.push_onset(heard.rhythm_ts_ns.expect("a detected onset carries its attack"));
+                grid.refit();
+                if grid.is_locked() {
+                    assert_eq!(grid.current_divisor(), 1, "{bpm} BPM, note {i}");
+                }
             }
+            assert!(grid.is_locked(), "{bpm} BPM");
         }
-        assert!(grid.is_locked());
     }
 
     #[test]
@@ -1598,8 +1611,11 @@ mod tests {
             let mut fresh = warm.clone();
             let mut before = 0;
             let mut after = 0;
-            let mut hear = |o: Onset| {
-                let attack = with_attack(o, delay_ns).rhythm_ts_ns.expect("a detected onset carries its attack");
+            // Through the detector thread's own emitter, so an onset that
+            // stopped carrying its attack fails here.
+            {
+            let mut hear = emitting_attacks(delay_ns, |o: Onset| {
+                let attack = o.rhythm_ts_ns.expect("a detected onset carries its attack");
                 warm.push_onset(attack);
                 warm.refit();
                 if attack < CORE_BASE_NS + 14_250_000_000 {
@@ -1610,13 +1626,14 @@ mod tests {
                     fresh.push_onset(attack);
                     fresh.refit();
                 }
-            };
+            });
             for (i, hop) in samples.chunks_exact(ONSET_HOP_SIZE).enumerate() {
                 core.fresh.extend_from_slice(hop);
                 let end = (i + 1) as u64 * ONSET_HOP_SIZE as u64 * 1_000_000_000 / u64::from(rate);
                 core.process(CORE_BASE_NS + end, &tempo, &mut hear);
             }
             core.finish(&mut hear);
+            }
             assert_eq!((before, after), (28, 36), "heard at phase {offset}/6");
             for grid in [&warm, &fresh] {
                 assert!(grid.is_locked(), "unlocked at phase {offset}/6");
