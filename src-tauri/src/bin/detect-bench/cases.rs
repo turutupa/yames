@@ -730,7 +730,10 @@ fn build_take(ex: &Exercise, bpm: f64, style: &str, seed: u64, category: &str, m
         }
         if style == "omit" && !chord {
             single_count += 1;
-            if single_count % 6 == 3 {
+            // the sweep suite turns the phase each pass, so a loop of 12 or 24
+            // notes does not leave out the same note every time (review of dc8867c0)
+            let phase = if category == "sweeps_wide" { (n.tick / pass_ticks.max(1)) as u32 } else { 0 };
+            if (single_count + phase) % 6 == 3 {
                 present = false;
                 fault = Some("omitted");
             }
@@ -918,8 +921,14 @@ pub fn from_dir(dir: &Path, only: Option<&str>) -> Result<Vec<Case>, String> {
 /// The kind a truth note is tallied under.
 pub fn kind_of(meta: &TakeMeta, n: &TruthNote) -> &'static str {
     let has = |t: &str| n.tech.iter().any(|x| x == t);
-    if meta.category == "sweeps_wide" && n.chord_size <= 1 {
-        return "sweep_wide";
+    let legato_tech = n.tech.iter().any(|t| matches!(t.as_str(), "hammer" | "pull" | "tap" | "slide"));
+    if meta.category == "sweeps_wide" && n.chord_size <= 1 && !legato_tech {
+        // is the same pitch still ringing on this string from its last played note?
+        // (the omit style lets notes ring: a left-out note there is physically heard)
+        let prev = meta.truth.iter().filter(|o| o.string == n.string && o.t_written < n.t_written - 1e-6 && o.t_played.is_some()).max_by(|a, b| a.t_written.total_cmp(&b.t_written));
+        // only the omit style lets notes ring; in good Takes every note is plain `sweep_wide`
+        let rings = meta.style != "good" && prev.is_some_and(|o| o.midi_played.is_some_and(|m| (m - n.midi_written).abs() < 0.5));
+        return if rings { "sweep_wide_rings" } else { "sweep_wide" };
     }
     if meta.category == "slides_wide" && n.tech.iter().any(|t| t == "slide") {
         // the slide suite's own cells
@@ -976,9 +985,15 @@ mod tests {
         let cases = sweeps(&packs, &Mode { fast: true, chains: vec!["di".into()] }).unwrap();
         assert_eq!(cases.len(), 16, "four Exercises, two tempos, two styles");
         let left_out: usize = cases.iter().map(|c| c.meta.truth.iter().filter(|n| n.fault.as_deref() == Some("omitted")).count()).sum();
-        assert!(left_out >= 20, "{left_out} left-out notes a chain");
+        assert_eq!(left_out, 80, "left-out notes a chain");
+        // the omit phase turns each pass: more than one position of each loop is left out
+        let positions: std::collections::BTreeSet<(String, u8, i64)> = cases
+            .iter()
+            .flat_map(|c| c.meta.truth.iter().filter(|n| n.fault.is_some()).map(move |n| (c.meta.exercise.clone(), n.string, (n.midi_written as i64))))
+            .collect();
+        assert!(positions.len() >= 25, "{} distinct left-out notes", positions.len());
         for c in &cases {
-            assert!(c.meta.truth.iter().all(|n| n.chord_size > 1 || kind_of(&c.meta, n) == "sweep_wide"));
+            assert!(c.meta.truth.iter().all(|n| n.chord_size > 1 || n.legato || matches!(kind_of(&c.meta, n), "sweep_wide" | "sweep_wide_rings") || n.tech.iter().any(|t| t == "slide")));
             assert_eq!(c.meta.style == "good", c.meta.truth.iter().all(|n| n.fault.is_none()), "{}", c.meta.name);
         }
     }

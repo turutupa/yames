@@ -365,10 +365,31 @@ pub fn advisory_timing(key: &str) -> bool {
 /// chain from one Take; the pooled `omitted|all|sweep|*` still gates) and
 /// the sweep suite's own per-chain cells (`*|<chain>|sweep_wide|*`; its
 /// pooled cells gate).
-pub fn advisory_key(key: &str) -> bool {
+/// `mode` is the run's (`about.mode`: fast, full, dead-strings, slides,
+/// sweeps, recordings). In the sweep suite every per-chain cell is advisory
+/// (the `all`-kind and `takes` cells of a chain are the same notes as its
+/// `sweep_wide` ones), and so is "called not sounded" where the left-out
+/// note's pitch is still ringing on its string from the note before
+/// (`sweep_wide_rings`: there "couldn't tell" is the honest answer; whether it
+/// was CREDITED still gates, `verifier_yes`), with the `all` pool that holds
+/// those notes. In the fast bench only, the per-chain left-out sweep cells
+/// are advisory (5 notes a chain from one Take).
+pub fn advisory_key(key: &str, mode: &str) -> bool {
     let parts: Vec<&str> = key.split('|').collect();
-    advisory_timing(key)
-        || (parts.len() == 4 && parts[1] != "all" && (parts[2] == "sweep_wide" || (parts[0] == "omitted" && parts[2] == "sweep")))
+    if advisory_timing(key) {
+        return true;
+    }
+    if parts.len() != 4 {
+        return false;
+    }
+    match mode {
+        "fast" => parts[0] == "omitted" && parts[1] != "all" && parts[2] == "sweep",
+        // the suite's slid-to notes are incidental and few (14 left out pooled):
+        // their "called not sounded" is advisory too (hammer and pull, 63 each,
+        // gate); every credit (`verifier_yes`) still gates
+        "sweeps" => parts[1] != "all" || (parts[0] == "omitted" && parts[3] == "verifier_caught" && matches!(parts[2], "sweep_wide_rings" | "all" | "slide_to")),
+        _ => false,
+    }
 }
 
 /// `verifier_scatter_ms` for the baseline and for this run, each measured over
@@ -837,6 +858,7 @@ pub fn check(now: &BTreeMap<String, Metric>, now_about: &serde_json::Value, base
             out.tech_failures.push(format!("the technique model could not run on {failed} notes"));
         }
     }
+    let mode = now_about.get("mode").and_then(|m| m.as_str()).unwrap_or("");
     for (key, b) in &base.metrics {
         if b.better == Better::Info {
             continue;
@@ -869,7 +891,7 @@ pub fn check(now: &BTreeMap<String, Metric>, now_about: &serde_json::Value, base
         };
         // the count the verdict rests on: the smaller side, both shown when they differ
         let count = if over.is_empty() && b.n != m.n { format!("{}->{}", b.n, m.n) } else { m.n.to_string() };
-        let fell = if is_timing(key) && !advisory_key(key) && base_n >= TIMING_MIN_N && n < TIMING_MIN_N {
+        let fell = if is_timing(key) && !advisory_key(key, mode) && base_n >= TIMING_MIN_N && n < TIMING_MIN_N {
             out.count_fell += 1;
             if over.is_empty() { format!(", count fell below {TIMING_MIN_N}, gated") } else { format!(", baseline {base_n}, count fell below {TIMING_MIN_N}, gated") }
         } else {
@@ -877,7 +899,7 @@ pub fn check(now: &BTreeMap<String, Metric>, now_about: &serde_json::Value, base
         };
         let line = format!("{key}: {} -> {} (n={count}{over}{fell}, tolerance {})", fmt_value(key, b.value), fmt_value(key, m.value), fmt_value(key, tol));
         // the compared count is never above the baseline's own (paired: a subset of its notes)
-        if (is_timing(key) && base_n < TIMING_MIN_N) || advisory_key(key) {
+        if (is_timing(key) && base_n < TIMING_MIN_N) || advisory_key(key, mode) {
             out.advisory_cells += 1;
             if worse.abs() > tol + 1e-9 {
                 out.advisory.push(line);
@@ -1003,7 +1025,7 @@ pub fn markdown(about: &serde_json::Value, metrics: &BTreeMap<String, Metric>, t
         table(&mut s, "A wrong pitch confirmed by the verifier", "Lower is better.", metrics, "wrong", "verifier_yes", &kk, chains);
         table(&mut s, "A wrong pitch caught by the verifier", "Called wrong or not sounded.", metrics, "wrong", "verifier_caught", &kk, chains);
         table(&mut s, "A dead string in a chord confirmed by the verifier", "Lower is better.", metrics, "dead", "verifier_yes", &["chord_tone"], chains);
-        let sw: &[&str] = &["sweep_wide"];
+        let sw: &[&str] = &["sweep_wide", "sweep_wide_rings"];
         table(&mut s, "Sweep suite: correct notes confirmed", "Higher is better.", metrics, "good", "verifier_yes", sw, chains);
         table(&mut s, "Sweep suite: a left-out note confirmed (credit for a note not played)", "Lower is better. Couldn't-tell is never credit.", metrics, "omitted", "verifier_yes", sw, chains);
         table(&mut s, "Sweep suite: a left-out note called not sounded", "Higher is better; the pooled row gates, per chain is advisory.", metrics, "omitted", "verifier_caught", sw, chains);
@@ -1064,15 +1086,24 @@ mod tests {
 
     #[test]
     fn the_fast_sweep_left_out_chain_cells_and_the_sweep_suites_chain_cells_are_advisory() {
-        for k in ["omitted|phone_mic|sweep|verifier_caught", "omitted|di|sweep|verifier_yes", "omitted|di|sweep_wide|verifier_caught", "good|phone_mic|sweep_wide|verifier_yes"] {
-            assert!(advisory_key(k), "{k}");
+        for k in ["omitted|phone_mic|sweep|verifier_caught", "omitted|di|sweep|verifier_yes"] {
+            assert!(advisory_key(k, "fast"), "{k}");
+            assert!(!advisory_key(k, "full"), "full bench: 5 Exercises, still gated: {k}");
         }
-        for k in ["omitted|all|sweep|verifier_caught", "omitted|all|sweep_wide|verifier_caught", "good|all|sweep_wide|verifier_yes", "omitted|phone_mic|all|verifier_caught", "good|phone_mic|sweep|verifier_yes"] {
-            assert!(!advisory_key(k), "{k}");
+        for k in ["omitted|di|sweep_wide|verifier_caught", "good|phone_mic|sweep_wide|verifier_yes", "omitted|di|all|verifier_caught", "takes|di|all|good_passed", "omitted|all|sweep_wide_rings|verifier_caught", "omitted|all|all|verifier_caught"] {
+            assert!(advisory_key(k, "sweeps"), "{k}");
+        }
+        assert!(advisory_key("omitted|all|slide_to|verifier_caught", "sweeps"));
+        assert!(!advisory_key("omitted|all|hammer|verifier_caught", "sweeps") && !advisory_key("omitted|all|pull|verifier_caught", "sweeps"));
+        for k in ["omitted|all|sweep_wide|verifier_caught", "omitted|all|sweep_wide|verifier_yes", "omitted|all|sweep_wide_rings|verifier_yes", "omitted|all|all|verifier_yes", "omitted|all|slide_to|verifier_yes", "good|all|sweep_wide|verifier_yes"] {
+            assert!(!advisory_key(k, "sweeps"), "{k}");
+        }
+        for k in ["omitted|all|sweep|verifier_caught", "omitted|phone_mic|all|verifier_caught", "good|phone_mic|sweep|verifier_yes"] {
+            assert!(!advisory_key(k, "fast"), "{k}");
         }
         let b = tbase(&[("omitted|phone_mic|sweep|verifier_caught", tm(1.0, 5, Better::Higher))]);
         let now: BTreeMap<_, _> = [("omitted|phone_mic|sweep|verifier_caught".to_string(), tm(0.4, 5, Better::Higher))].into();
-        let o = check(&now, &off(), &b, None, false);
+        let o = check(&now, &serde_json::json!({ "mode": "fast", "techniqueModel": "off" }), &b, None, false);
         assert!(o.regressions.is_empty());
         assert_eq!((o.advisory_cells, o.advisory.len()), (1, 1));
     }

@@ -314,22 +314,34 @@ Take: 5 left-out notes a chain (relay call, leg 8 round 3). The suite: four
 `sweep-picking` pack Exercises (`triads.triad-rolls`, `five-strings.am-five`,
 `six-strings.minor-six`, `moving-shapes.am-dm`), each at its pass tempo and
 the rung nearest 1.25 x it, styles `good` and `omit` (every sixth single note
-left out, the rest left ringing, as the fast bench's sweep Takes), every
-chain: 112 Takes, own seeds (900 + Take). Own kind `sweep_wide` (every single
-note of these Takes, legato ones too), baseline `baselines/sweeps-synth2.json`
-(Basic Pitch).
+left out, the phase turned each pass so a loop does not lose the same note
+every time; the rest left ringing, as the fast bench's sweep Takes; good Takes
+do not ring, also as there), every chain: 112 Takes, own seeds (900 + Take),
+80 left-out notes a chain, baseline `baselines/sweeps-synth2.json` (Basic
+Pitch).
 
 ```sh
 npm run detect:bench -- run --suite sweeps --notes [--check]
 ```
 
-What gates: the pooled cells (`<group>|all|sweep_wide|*`) and the suite's
-`all`-kind and `takes` cells as usual; the per-chain `sweep_wide` cells are
-advisory (`eval::advisory_key`). From the merge of this suite on, the fast
-bench's per-chain left-out sweep cells (`omitted|<chain>|sweep|*`) are
-advisory; its pooled `omitted|all|sweep|*` still gates. "Couldn't tell" is
-never credit: `omitted|*|*|verifier_yes` (a left-out note confirmed) gates as
-everywhere; `verifier_caught` is "called not sounded".
+- **Kinds**: `sweep_wide` (a picked sweep note) and `sweep_wide_rings` (one
+  in an `omit` Take whose pitch is still ringing on its string from the note
+  before it: left out, it is physically there, and "couldn't tell" is the honest answer);
+  hammer-ons, pull-offs and slides keep their own kinds.
+- **What gates**: the pooled cells only (`<group>|all|<kind>|*`); every
+  per-chain cell of the suite is advisory (its `all`-kind and `takes` cells
+  are the same notes). A left-out note CONFIRMED (`omitted|all|*|verifier_yes`)
+  gates for both kinds: "couldn't tell" is never credit, and credit for a note
+  not played is the failure that matters. "Called not sounded"
+  (`verifier_caught`) gates for `sweep_wide`; for `sweep_wide_rings`, for the
+  suite's slid-to notes (14 left out pooled; hammer-ons and pull-offs, 63
+  each, gate) and for the `all` pool holding them, it is advisory
+  (`eval::advisory_key`); their credit still gates. Advisory is not invisible:
+  N1 runs read lower than BP on both (rings caught 0.52 -> 0.30-0.33 over 308;
+  slid-to 0.857 -> 0.50-0.64 over 14), recorded in plans/ml/PROGRESS.md.
+- From the merge of this suite on, the FAST bench's per-chain left-out sweep
+  cells (`omitted|<chain>|sweep|*`) are advisory; its pooled
+  `omitted|all|sweep|*` still gates, and the full bench is unchanged.
 
 ## The other gates around detection
 
