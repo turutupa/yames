@@ -42,6 +42,24 @@ it would push `windows-aarch64` out of the feed. Before using CI again, make its
 last local one (for example, add an offset in `beta.yml`'s Version step). The local script refuses
 to go backwards: N must be higher than both live feeds' N, or equal with `--republish`.
 
+## Versions above the hand-installed builds (`--base`)
+
+The Windows test installers built by hand (`build-windows-arm64.ps1` without `-BetaVersion`) are
+`1.3.0-local.<stamp>`. Under semver, `beta` sorts below `local`, so a `1.3.0-beta.N` would never be
+offered to them, and an NSIS install of one over them counts as a downgrade. `--base 1.3.1` publishes
+`1.3.1-beta.N` instead, which sorts above every `1.3.0-*`. Every later build must keep `--base 1.3.1`
+(or higher) with a higher N. The script compares the full version with the live feeds (semver, the way
+the updater compares) and refuses to go backwards. Until the next stable release, betas are
+`1.3.1-beta.N`. After stable 1.3.0, the default base becomes 1.4.0, which is higher again.
+
+Those `-local` builds read the **stable** feed, because their endpoint is compiled in. They never
+update from inside the app: the first beta goes on by hand, and only then does it update itself. A
+later hand-built `-local` installer would take that PC off the beta channel again. Build test
+installers as betas (`BETA_VERSION=` in `installer-rtx.sh`, or this script) from now on.
+
+`build-apk.sh` numbers the APK from `tauri.conf.json` (`1.3.0-beta.N`). With a higher `--base`, pass
+`--no-android`, or `--apk` with a file built as the same version.
+
 ## Publish
 
 ```sh
@@ -56,6 +74,11 @@ scripts/publish-beta-local.sh --beta 23 --commit fixwave2 --notes-file notes.txt
 - `--notes-file` defaults to the commit message, with trailers stripped.
 - `--windows-file F` / `--apk F` take ready files and skip the build. `--no-windows` /
   `--no-android` leave that feed as it is.
+- Once per machine: `scripts/publish-beta-local.sh --setup-signer`. This copies `@tauri-apps/cli` into
+  `~/.local/share/yames-signer` (700, no ACL) with a SHA-256 manifest. The key is only ever given to
+  that pinned copy, never through `npx` (node_modules under `~/projects` is writable by another
+  account), and the signer runs with a cleaned environment.
+- The work folder is `~/.yames-publish/<version>` (700, no ACL) and holds the backups.
 - `--dry-run` builds, signs, writes the feeds and checks everything, but writes nothing to GitHub. It
   prints each GitHub command it would run.
 - The whole run takes about as long as the Android job: about an hour, or less with a warm cache.
@@ -78,8 +101,11 @@ The order of the GitHub writes is chosen so that a failure at any point leaves t
    BLAKE2b prehash, key id `2B85AC56CCEE2523`). `releases/latest` must still be what it was before
    the run.
 
-If a step fails, the script names it and says what GitHub was left in. Re-running the same command
-picks it up. Once a feed is already at the new version, add `--republish`.
+If a step fails, the script names it and says what GitHub was left in. Re-run with the files it
+names (`--windows-file`/`--apk` from `<work>/stage`). A live asset may only be re-uploaded with the
+same bytes, so a rebuild of a version that is already up needs a new N. Once a feed is already at the
+new version, add `--republish`. Just before the first write, the script reads the release again. If
+anything changed while it built (a CI run, another publish), it stops and writes nothing.
 
 Guards: the release must be a pre-release or the script will not touch it. No `beta.yml` run may be
 queued or running. One publisher runs at a time (`~/.cache/yames-publish-beta.lock`). gh must be
@@ -91,8 +117,8 @@ function that refuses any target but `beta` unless `--stable` is given.
 **Back to the previous build:**
 
 ```sh
-scripts/publish-beta-local.sh --rollback ~/projects/.publish/1.3.0-beta.23/backup-<stamp> --dry-run
-scripts/publish-beta-local.sh --rollback ~/projects/.publish/1.3.0-beta.23/backup-<stamp>
+scripts/publish-beta-local.sh --rollback ~/.yames-publish/1.3.1-beta.23/backup-<stamp> --dry-run
+scripts/publish-beta-local.sh --rollback ~/.yames-publish/1.3.1-beta.23/backup-<stamp>
 ```
 
 This restores the title, the body, the tag's commit, every asset and both feeds as they were, and
@@ -129,6 +155,20 @@ with `gh api -X PATCH repos/turutupa/yames/git/refs/tags/beta -f sha=<old> -F fo
   (`src/beta/*`) is behind `IS_BETA`, which is folded out of a stable bundle.
 - Nothing in the repository runs on a tag or a release event, so moving `beta` triggers nothing.
   winget and Homebrew are fed only by `release.yml` on a `release …` commit to `main`.
+
+## Known limits
+
+- **Android from a fresh worktree fails** (2026-11-28): `MainActivity.kt: Unresolved reference:
+  TauriActivity`. The shared `CARGO_TARGET_DIR` does not rerun the build script that writes
+  `gen/android/app/src/main/java/.../generated/` (and `proguard-tauri.pro`) into a new worktree.
+  Use `--no-android` until that is fixed. Android betas keep `1.3.0-beta.8`.
+- **`--windows-file` is checked only by name.** The endpoint inside an NSIS installer cannot be read.
+  Pass only a file that this script, or an RTX build with `BETA_VERSION`, produced.
+- **CI is behind.** `beta.yml` would now publish `1.3.0-beta.<run ~9>`, which is older than the
+  local builds, and it would drop `windows-aarch64` from the feed. Don't run it until its version
+  rule accounts for the local builds.
+- The pinned signer is trusted on first use: `--setup-signer` copies what `node_modules` holds at
+  that moment.
 
 ## `--stable` (production, not used yet)
 
