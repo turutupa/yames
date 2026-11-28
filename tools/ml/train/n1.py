@@ -83,6 +83,7 @@ def main():
     ap.add_argument("--dead-pitch-neg", type=float, default=1.0,
                     help="note loss weight at a dead string's fretted pitch for 0.4 s after it was struck (sets whose labels carry dead_midi, e.g. synth-dead-v1p)")
     ap.add_argument("--init", default="")
+    ap.add_argument("--ema", type=float, default=0.0, help="keep an exponential moving average of the head's weights at this decay (e.g. 0.999); the finished checkpoint's head is the average (head_raw: the last weights)")
     ap.add_argument("--sets", default="", help="name:weight,... (default: SETS)")
     ap.add_argument("--octave-attack", type=float, default=1.0,
                     help="onset loss weight on a silent pitch an octave above a labelled start (two frames either side): where a ghost onset peaks")
@@ -115,11 +116,16 @@ def main():
         s = torch.load(str(ckpt), map_location=dev, weights_only=False)
         head.load_state_dict(s["head"]); opt.load_state_dict(s["opt"]); step = s["step"]
         print("resumed at step", step, flush=True)
+    ema = None
+    if a.ema > 0:
+        ema = {k: v.detach().clone().float() for k, v in head.state_dict().items()}
+        if ckpt.exists() and "ema" in s:
+            ema = {k: v.to(dev) for k, v in s["ema"].items()}
     json.dump({**vars(a), "sets": SETS, "shift": SHIFT, "device": dev, "torch": torch.__version__}, open(out / "config.json", "w"), indent=1)
 
     def save():
         tmp = out / "ckpt.tmp"
-        torch.save({"head": head.state_dict(), "opt": opt.state_dict(), "step": step, "arch": a.arch, "width": a.width, "args": vars(a)}, str(tmp))
+        torch.save({"head": head.state_dict(), "opt": opt.state_dict(), "step": step, "arch": a.arch, "width": a.width, "args": vars(a), **({"ema": ema} if ema is not None else {})}, str(tmp))
         os.replace(tmp, ckpt)
 
     stop = {"now": False}
@@ -254,6 +260,10 @@ def main():
             loss.backward()
             torch.nn.utils.clip_grad_norm_(head.parameters(), 5.0)
             opt.step()
+            if ema is not None:
+                with torch.no_grad():
+                    for k, v in head.state_dict().items():
+                        ema[k].mul_(a.ema).add_(v.float(), alpha=1 - a.ema)
             step += 1
             run_loss.append(loss.item())
         save()
@@ -262,6 +272,10 @@ def main():
         log.write(json.dumps(rec) + "\n"); log.flush()
         print(json.dumps(rec), flush=True)
     save()
+    if step >= a.steps and ema is not None:
+        s_ = torch.load(str(ckpt), map_location="cpu", weights_only=False)
+        s_["head_raw"], s_["head"] = s_["head"], {k: v.cpu() for k, v in ema.items()}
+        torch.save(s_, str(ckpt))
     if step >= a.steps:
         n1.export(n1.load_head(ckpt), out / f"{a.run}.onnx", note=f"run {a.run}, step {step}")
         (out / "done").write_text(str(step))
