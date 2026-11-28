@@ -24,6 +24,9 @@ use tauri::{
     AppHandle, Manager, ResourceId, RunEvent, Runtime, State,
 };
 
+// Yames: crash-safe save and load (card #147).
+#[doc(hidden)]
+pub mod durable;
 mod error;
 mod store;
 

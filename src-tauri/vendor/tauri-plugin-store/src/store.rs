@@ -6,7 +6,6 @@ use crate::{ChangePayload, StoreState};
 use serde_json::Value as JsonValue;
 use std::{
     collections::HashMap,
-    fs,
     path::{Path, PathBuf},
     sync::{Arc, Mutex},
     time::Duration,
@@ -268,6 +267,9 @@ struct StoreInner<R: Runtime> {
     defaults: Option<HashMap<String, JsonValue>>,
     serialize_fn: SerializeFn,
     deserialize_fn: DeserializeFn,
+    // Yames: false when the file on disk exists but could not be read, so a
+    // save must not move it into `.bak` (see `durable.rs`).
+    rotate_on_save: bool,
 }
 
 impl<R: Runtime> StoreInner<R> {
@@ -285,15 +287,17 @@ impl<R: Runtime> StoreInner<R> {
             defaults,
             serialize_fn,
             deserialize_fn,
+            rotate_on_save: true,
         }
     }
 
     /// Saves the store to disk at the store's `path`.
-    pub fn save(&self) -> crate::Result<()> {
-        fs::create_dir_all(self.path.parent().expect("invalid store path"))?;
-
+    pub fn save(&mut self) -> crate::Result<()> {
         let bytes = (self.serialize_fn)(&self.cache).map_err(crate::Error::Serialize)?;
-        fs::write(&self.path, bytes)?;
+        // Yames: temp file + fsync + rename, keeping the previous file as .bak
+        // (upstream: `fs::write`, which truncates first).
+        crate::durable::write_atomic(&self.path, &bytes, self.rotate_on_save)?;
+        self.rotate_on_save = true;
 
         Ok(())
     }
@@ -302,19 +306,25 @@ impl<R: Runtime> StoreInner<R> {
     ///
     /// Note: This method loads the data and merges it with the current store
     pub fn load(&mut self) -> crate::Result<()> {
-        let bytes = fs::read(&self.path)?;
-
-        self.cache
-            .extend((self.deserialize_fn)(&bytes).map_err(crate::Error::Deserialize)?);
+        let map = self.read_durable()?;
+        self.cache.extend(map);
 
         Ok(())
     }
 
     /// Load the store from the on-disk state, ignoring defaults
     pub fn load_ignore_defaults(&mut self) -> crate::Result<()> {
-        let bytes = fs::read(&self.path)?;
-        self.cache = (self.deserialize_fn)(&bytes).map_err(crate::Error::Deserialize)?;
+        self.cache = self.read_durable()?;
         Ok(())
+    }
+
+    // Yames: reads the file, or its `.bak` when the file is missing or does not
+    // parse; a file that does not parse is moved aside and the event logged
+    // (upstream: `fs::read` + deserialize, the error ignored by `build_inner`).
+    fn read_durable(&mut self) -> crate::Result<HashMap<String, JsonValue>> {
+        let loaded = crate::durable::read_with_fallback(&self.path, self.deserialize_fn);
+        self.rotate_on_save = loaded.rotate_on_save;
+        loaded.result
     }
 
     /// Inserts a key-value pair into the store.
