@@ -85,6 +85,7 @@ def main():
     ap.add_argument("--dead-pitch-neg", type=float, default=1.0,
                     help="note loss weight at a dead string's fretted pitch for 0.4 s after it was struck (sets whose labels carry dead_midi, e.g. synth-dead-v1p)")
     ap.add_argument("--init", default="")
+    ap.add_argument("--snapshots", action="store_true", help="also keep the head at every evaluation (snap-<step>.pt) for checkpoint selection (scripts/select_ckpt.py)")
     ap.add_argument("--ema", type=float, default=0.0, help="keep an exponential moving average of the head's weights at this decay (e.g. 0.999); the finished checkpoint's head is the average (head_raw: the last weights)")
     ap.add_argument("--sets", default="", help="name:weight,... (default: SETS)")
     ap.add_argument("--octave-attack", type=float, default=1.0,
@@ -272,6 +273,8 @@ def main():
             step += 1
             run_loss.append(loss.item())
         save()
+        if a.snapshots:
+            torch.save({"head": {k: v.detach().cpu().clone() for k, v in head.state_dict().items()}, "step": step, "arch": a.arch, "width": a.width}, str(out / f"snap-{step}.pt"))
         rec = {"step": step, "train_loss": round(float(np.mean(run_loss)), 4) if run_loss else None, "minutes": round((time.time() - t0) / 60, 1),
                "gpu_gb": round(torch.cuda.max_memory_allocated() / 1e9, 2) if dev == "cuda" else 0, "val": evaluate()}
         log.write(json.dumps(rec) + "\n"); log.flush()
