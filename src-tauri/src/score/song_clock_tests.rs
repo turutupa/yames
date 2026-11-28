@@ -665,6 +665,70 @@ fn a_seek_into_the_middle_of_a_loop_grades_the_rest_of_that_pass_then_whole_pass
     }
 }
 
+/// A seek past the last note of a looping portion owes nothing until the loop
+/// comes round. A player who comes in a little early on the next pass's
+/// downbeat is heard once, on that pass, not again as an extra on the empty
+/// one before it (review F1: at 25 ms early the score was 92, not 100).
+#[test]
+fn an_early_downbeat_after_a_seek_past_the_last_note_counts_once() {
+    // Two bars of 4/4 at 100 BPM, quarter notes on beats 0 to 5, the last
+    // two beats empty; the click lands on beat 6.
+    let schedule = ScoreSchedule {
+        onsets: (0..6).map(|id| ExpectedOnset { id, beat: id as f64, note_ids: vec![id], soft: false, accent: false }).collect(),
+        length_beats: 8.0,
+        loops: true,
+    };
+    let piece = Piece { bars: vec![(4, 100.0); 2], schedule };
+    for early in [10.0, 25.0, 0.0] {
+        let fence = 60_000_000_000;
+        let mut timeline = Timeline::starting_at(60_010.0);
+        timeline.play(&piece, 6.0, 8.0, 3, 0);
+        timeline.play(&piece, 0.0, 8.0, 4, 1);
+        let played = Player { lag_ms: -early, ..Player::CLEAN }.play(&timeline, &mut Rng::new(11), &[]);
+        let run = ScheduleRun::new(piece.schedule.clone()).with_song_clock(song_clock(6.0, 600.0, fence));
+        let (_, report) = drive(run, Clock::Song, &timeline.beats, &played);
+        let want: Vec<_> = (0..6).map(|id| (1, id, OnsetState::Hit)).collect();
+        assert_eq!(graded(&report), want, "{early} ms early");
+        assert!(report.extras.is_empty(), "{early} ms early: extras {:?}", report.extras);
+        assert_eq!(report.grade.extra, 0, "{early} ms early");
+        // And it scores as the same pass played from the top: Songs' report
+        // keeps the player's lean in it, so 25 ms early is not 100 there either.
+        let mut from_top = Timeline::starting_at(60_010.0);
+        from_top.play(&piece, 0.0, 8.0, 0, 0);
+        let played_top = Player { lag_ms: -early, ..Player::CLEAN }.play(&from_top, &mut Rng::new(11), &[]);
+        let plain = ScheduleRun::new(piece.schedule.clone()).with_song_clock(song_clock(0.0, 600.0, 1));
+        let (_, plain) = drive(plain, Clock::Song, &from_top.beats, &played_top);
+        assert!((report.score - plain.score).abs() < 1e-3, "{early} ms early: score {} vs {} from the top", report.score, plain.score);
+    }
+}
+
+/// A player who sits out the whole last pass of a loop while the transport
+/// plays it, then stops. Today, as before Astra, that pass is not graded: the
+/// passes run to the player's last note. Pinned here so that a change to it
+/// (review F2, the owner's call) is made on purpose.
+#[test]
+fn a_last_pass_sat_out_entirely_is_not_graded() {
+    let mut piece = sixteen_bars(true);
+    piece.bars.truncate(2);
+    piece.schedule.length_beats = 8.0;
+    piece.schedule.onsets.retain(|o| o.beat < 8.0);
+    let mut timeline = Timeline::starting_at(3000.0);
+    for pass in 0..3 {
+        timeline.play(&piece, 0.0, 8.0, pass, pass);
+    }
+    let sat_out: Vec<(u32, u32)> = piece.schedule.onsets.iter().map(|o| (2, o.id)).collect();
+    let played = DRAGGING.play(&timeline, &mut Rng::new(12), &sat_out);
+    let make = || ScheduleRun::new(piece.schedule.clone()).with_calibration_seed(Some(40.0));
+    let (_, new) = drive(make().with_song_clock(song_clock(0.0, 600.0, 1)), Clock::Song, &timeline.beats, &played);
+    let (_, old) = drive(make(), Clock::Quarters, &timeline.beats, &played);
+    for (name, report) in [("song clock", &new), ("quarter count", &old)] {
+        assert_eq!(report.passes, 2, "{name}");
+        assert!(report.results.iter().all(|r| r.pass < 2 && r.state == OnsetState::Hit), "{name}: {:?}", report.results);
+        assert_eq!(report.results.len(), 2 * piece.schedule.onsets.len(), "{name}");
+        assert_eq!(report.grade.missed, 0, "{name}");
+    }
+}
+
 /// Back from bar 12 to bar 3. The beat log still holds bar 12's beats, which
 /// sound after the seek and carry later ticks than anything after it.
 #[test]

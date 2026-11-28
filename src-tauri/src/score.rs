@@ -1453,6 +1453,15 @@ fn match_attempt_graded(
             // from a tempo.
             break;
         }
+        // A seek past the last note of its pass owes nothing until the loop
+        // comes round. Matching that empty pass would give it a window
+        // ending exactly on the seam, overlapping the next pass's lead, and a
+        // downbeat played a hair early would count in both: a Hit there and
+        // an extra here. Only a seek leaves a pass empty; a play from the top
+        // never does (`first_expected` is 0).
+        if expected.is_empty() && origin < beats.first_expected {
+            continue;
+        }
 
         // The window each expected onset gets, from the tempo where it
         // actually is. Same tempo-aware rule the grid matcher uses, so
