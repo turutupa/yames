@@ -5,7 +5,10 @@ nor any bench Take. For each snapshot of a run (`--snapshots`, snap-<step>.pt fr
   dead:  on synth-dead-v1p's validation split, the share of dead strings an octave from a sounding string whose
          pitch reads p >= 0.4 over 50-300 ms after the strike (dead_diag.py's measure).
 Picks the snapshot with the highest chord - dead, writes <models>/<run>-sel/ (ckpt.pt, done, selection.json).
-  python -m tools.ml.scripts.select_ckpt <run> [--from 8000] [--limit 120]"""
+  python -m tools.ml.scripts.select_ckpt <run> [--from 8000] [--limit 120] [--tag sel]
+Leg 8 round 3: --from 8000 picked a mid-schedule step (10000 of 16000) that was worse on every real-chord
+gate; the snapshots worth choosing between are the last ones, where the cosine schedule has brought the
+learning rate near zero (--from 14000 for a 16k run)."""
 import argparse, json, os, pathlib
 import numpy as np, torch
 from .. import n1
@@ -27,6 +30,7 @@ def windows(rd, items):
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument("run"); ap.add_argument("--from", dest="start", type=int, default=8000)
     ap.add_argument("--limit", type=int, default=120)
+    ap.add_argument("--tag", default="sel", help="the chosen snapshot goes to <run>-<tag>")
     a = ap.parse_args()
     dev = "cuda" if torch.cuda.is_available() else "cpu"
     front = n1.Front().to(dev).eval()
@@ -69,7 +73,7 @@ def main():
     for r in rows:
         r["score"] = r["chord_recall"] - r["dead_heard"]
     best = max(rows, key=lambda r: r["score"])
-    out = M / f"{a.run}-sel"; out.mkdir(exist_ok=True)
+    out = M / f"{a.run}-{a.tag}"; out.mkdir(exist_ok=True)
     d = torch.load(str(M / a.run / f"snap-{best['step']}.pt"), map_location="cpu", weights_only=False)
     torch.save({"head": d["head"], "step": d["step"], "arch": d["arch"], "width": d.get("width", 24), "args": {"selected_from": a.run}}, str(out / "ckpt.pt"))
     json.dump({"run": a.run, "chosen": best, "rows": rows, "gs_items": len(gitems), "dead_items": len(ditems)}, open(out / "selection.json", "w"), indent=1)
