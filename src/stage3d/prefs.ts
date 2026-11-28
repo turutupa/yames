@@ -30,6 +30,12 @@ export const NECK3D_KEY = "stage.neck3d";
 export const FORCE_FLAT_KEY = "stage.forceFlat";
 export const TAKE_FPS_KEY = "stage.takeFps";
 export const SLOW_STRIKES_KEY = "stage.slowStrikes";
+/**
+ * Set once the old Direct3D verdicts below were forgotten on this machine.
+ * After that, a flat neck stored there is a new verdict (the step-down's, or
+ * the probe's), and it is kept.
+ */
+export const D3D_RETRY_DONE_KEY = "stage.d3dRetryDone";
 /** Slow probes on separate launches before the flat neck is remembered. */
 export const STRIKES_TO_REMEMBER = 2;
 let strikes = 0;
@@ -46,13 +52,22 @@ function set(patch: Partial<StagePrefs>) {
 /** Load once from the store; resolves (never rejects) when the prefs are known. */
 export function stagePrefsReady(): Promise<void> {
   if (!loading) {
-    loading = Promise.all([storeLoad<string>(NECK3D_KEY), storeLoad<boolean>(FORCE_FLAT_KEY), storeLoad<number | string>(TAKE_FPS_KEY).catch(() => null), storeLoad<number>(SLOW_STRIKES_KEY).catch(() => null)])
-      .then(([mode, flat, fps, s]) => {
+    loading = Promise.all([
+      storeLoad<string>(NECK3D_KEY),
+      storeLoad<boolean>(FORCE_FLAT_KEY),
+      storeLoad<number | string>(TAKE_FPS_KEY).catch(() => null),
+      storeLoad<number>(SLOW_STRIKES_KEY).catch(() => null),
+      storeLoad<boolean>(D3D_RETRY_DONE_KEY).catch(() => null),
+    ])
+      .then(([mode, flat, fps, s, retried]) => {
         setTakeFpsOverride(fps);
         strikes = typeof s === "number" && Number.isFinite(s) ? s : 0;
         // The old readback guard could remember a slow transfer on Windows
-        // hardware. Forget only that automatic decision on affected adapters.
-        const retry = (flat === true || strikes > 0) && hasHardwareDirect3D();
+        // hardware. Forget only that automatic decision on affected adapters,
+        // once: what is stored after that is a new verdict (review fw-neckperf F2).
+        const d3d = hasHardwareDirect3D() && retried !== true;
+        const retry = (flat === true || strikes > 0) && d3d;
+        if (d3d) void storeSave(D3D_RETRY_DONE_KEY, true).catch(() => {});
         if (retry) {
           noteFastProbe();
           if (flat === true) void storeSave(FORCE_FLAT_KEY, false).catch(() => {});
@@ -92,7 +107,8 @@ export function setForceFlat(on: boolean): void {
 }
 
 /**
- * The frame-time guard judged this launch too slow. Flat for this session; remembered
+ * The frame-time guard judged this launch too slow (the probe, or the quality
+ * step-down with nothing left to give). Flat for this session; remembered
  * only once it has happened on `STRIKES_TO_REMEMBER` launches in a row.
  */
 export function noteSlowProbe(): { remembered: boolean } {

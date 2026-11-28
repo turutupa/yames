@@ -107,3 +107,39 @@
   .neck-strip-win { transition: none; }
   .neck-fallback .neck-fallback-dot.neck-flash { animation: none; }
 }
+
+/* The line that says why the neck just went flat (NeckStageProvider's
+   SlowNotice): the pill of the other notices, top centre under the header. */
+.neck-slow-notice {
+  position: fixed;
+  top: calc(44px + var(--safe-top, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: min(460px, calc(100vw - 24px));
+  padding: 6px 8px 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-card);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.32);
+  font-family: var(--ui-body, inherit);
+}
+.neck-slow-notice-text {
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+.neck-slow-notice-dismiss {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 5px 8px;
+  cursor: pointer;
+}

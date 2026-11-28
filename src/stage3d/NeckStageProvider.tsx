@@ -12,8 +12,9 @@
  * overview strip under a zoom, and the whole SVG neck when WebGL2 is not
  * there.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
+import { useTranslation } from "react-i18next";
 import { NeckStageContext } from "./context";
 import { StageController, footReserve, stripHeight } from "./controller";
 import { FallbackNeck } from "./FallbackNeck";
@@ -59,10 +60,12 @@ export function createStageController(): StageController {
     // The `?shot=` harness and the layout suite run on SwiftShader on purpose; `?probe=1` puts the
     // guard back there, which is a WebKitGTK machine exactly: a renderer whose name says nothing.
     probe: !window.__YAMES_ALLOW_SOFTWARE_GL__ || new URLSearchParams(window.location.search).get("probe") === "1",
-    onSlow: (v) => {
+    onSlow: (v, from) => {
       const { remembered } = noteSlowProbe();
       console.warn(
-        `[stage] ${v.medianMs.toFixed(0)} ms a frame (a GPU takes under ${v.budgetMs.toFixed(0)}): the flat neck ${remembered ? "from now on" : "for this session"}`,
+        from === "frames"
+          ? `[stage] ${v.medianMs.toFixed(0)} ms between frames at the lowest quality (budget ${v.budgetMs.toFixed(0)}): the flat neck ${remembered ? "from now on" : "for this session"}`
+          : `[stage] ${v.medianMs.toFixed(0)} ms a frame (a GPU takes under ${v.budgetMs.toFixed(0)}): the flat neck ${remembered ? "from now on" : "for this session"}`,
       );
     },
     onFast: () => noteFastProbe(),
@@ -80,6 +83,7 @@ export function NeckStageHost({ children, controllerFactory }: { children: React
   const is3d = snap.mode === "3d";
   const stage = useMemo(() => controller.facade(is3d), [controller, is3d]);
   const hostRef = useRef<HTMLDivElement>(null);
+  const dismissNotice = useCallback(() => controller.dismissNotice(), [controller]);
 
   useLayoutEffect(() => {
     controller.attach(hostRef.current!);
@@ -118,7 +122,43 @@ export function NeckStageHost({ children, controllerFactory }: { children: React
           </div>,
           target,
         )}
+      {createPortal(
+        // The live region is always there, so the line is announced when it is put in it.
+        <div className="neck-notice-region" role="status" data-testid="neck-notice-region">
+          {snap.notice === "slow" && <SlowNotice onDismiss={dismissNotice} />}
+        </div>,
+        document.body,
+      )}
     </NeckStageContext.Provider>
+  );
+}
+
+/** How long the line that says why the neck went flat stays, if nobody closes it. */
+export const SLOW_NOTICE_MS = 12_000;
+
+/**
+ * The stage turned the neck flat in front of the player (the quality
+ * step-down ran out and the frames were still slow, review fw-neckperf F2):
+ * one honest line, the same words as Settings > Appearance, where "Try 3D
+ * again" is. The pill of the other notices (top centre, under the header),
+ * never a modal; it goes on its own.
+ */
+function SlowNotice({ onDismiss }: { onDismiss: () => void }) {
+  const { t } = useTranslation();
+  useEffect(() => {
+    const id = setTimeout(onDismiss, SLOW_NOTICE_MS);
+    return () => clearTimeout(id);
+  }, [onDismiss]);
+  return (
+    <div className="neck-slow-notice" data-testid="neck-slow-notice">
+      <span className="neck-slow-notice-text">{t("settings.appearance.neck3dSlow")}</span>
+      <button type="button" className="neck-slow-notice-dismiss" onClick={onDismiss} aria-label={t("sheet.close")}>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
+          <line x1="6" y1="6" x2="18" y2="18" />
+          <line x1="18" y1="6" x2="6" y2="18" />
+        </svg>
+      </button>
+    </div>
   );
 }
 
