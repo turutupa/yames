@@ -568,7 +568,8 @@ const FIGURES: [Bad; 2] = [
 /// column: the largest and the p90 `|stored - truth|` over the players, and
 /// how many have nothing stored. The return also has the furthest any one
 /// bad session moved the stored lag, and how many it moved past 25 ms.
-fn after_bad_sessions(index: usize, make: fn(&mut Rng) -> (Today, Vec<Stretch>), times: usize) -> ([Vec<f64>; 4], [Vec<f64>; 4], (f64, usize), usize) {
+fn after_bad_sessions(index: usize, make: fn(&mut Rng) -> (Today, Vec<Stretch>), times: usize) -> ([Vec<f64>; 4], [Vec<f64>; 4], (f64, usize), usize, usize) {
+    let mut slowest_back = 0usize;
     let mut new: [Vec<f64>; 4] = Default::default();
     let mut old: [Vec<f64>; 4] = Default::default();
     let mut moved_most: (f64, usize) = (0.0, 0);
@@ -599,17 +600,37 @@ fn after_bad_sessions(index: usize, make: fn(&mut Rng) -> (Today, Vec<Stretch>),
             }
         }
         note(&rig, 1);
+        let mut back = rig.stored().is_some_and(|v| (v - truth).abs() <= 25.0).then_some(0);
         for at in 2..4 {
             let stretches = ordinary(&mut rng);
             rig.session(rng.0.next_u64(), &player, Today::default(), rig_ms, &stretches);
             note(&rig, at);
+            if back.is_none() && rig.stored().is_some_and(|v| (v - truth).abs() <= 25.0) {
+                back = Some(at - 1);
+            }
         }
+        // Then on, until it is back within 25 ms (BACK_WITHIN sessions at
+        // the most; one past that is "not back").
+        let mut after = 2;
+        while back.is_none() && after < BACK_WITHIN + 1 {
+            let stretches = ordinary(&mut rng);
+            rig.session(rng.0.next_u64(), &player, Today::default(), rig_ms, &stretches);
+            after += 1;
+            if rig.stored().is_some_and(|v| (v - truth).abs() <= 25.0) {
+                back = Some(after);
+            }
+        }
+        slowest_back = slowest_back.max(back.unwrap_or(BACK_WITHIN + 1));
     }
     for v in new.iter_mut().chain(old.iter_mut()) {
         v.sort_by(|a, b| a.total_cmp(b));
     }
-    (new, old, moved_most, lost)
+    (new, old, moved_most, lost, slowest_back)
 }
+
+/// How many ordinary sessions after bad ones every player's stored lag must
+/// be back within 25 ms by.
+const BACK_WITHIN: usize = 8;
 
 fn bad_cells(v: &[Vec<f64>; 4]) -> String {
     let cells = v.iter().map(|v| format!("{:5.1}({:4.1})", quantile(v, 1.0), quantile(v, 0.9))).collect::<Vec<_>>().join(" ");
@@ -622,13 +643,14 @@ fn one_bad_session_cannot_wreck_the_cache() {
     let mut missed: Vec<String> = Vec::new();
     let head = |out: &mut String, title: &str, what: &str| {
         writeln!(out, "\n## {title}: |stored - truth|, ms: the largest over {} players (p90 in brackets)", players()).unwrap();
-        writeln!(out, "`moved`: the furthest one such session moved any player's stored lag; `>25`: players it moved more than 25 ms; `out`: players still more than 25 ms out at +2").unwrap();
-        writeln!(out, "{what:40} | moved >25 | new: before      after       +1          +2          out | old: before      after       +1          +2          out").unwrap();
+        writeln!(out, "`moved`: the furthest one such session moved any player's stored lag; `>25`: players it moved more than 25 ms; `out`: players still more than 25 ms out at +2; `back`: the most ordinary sessions any player took to be back within 25 ms (0: never left; {} : not within {BACK_WITHIN})", BACK_WITHIN + 1).unwrap();
+        writeln!(out, "{what:40} | moved >25 | new: before      after       +1          +2          out back | old: before      after       +1          +2          out").unwrap();
     };
     head(&mut out, "One sloppy session after six ordinary ones", "the session");
     for (b, (name, make)) in SLOPPY.iter().enumerate() {
-        let (new, old, moved, lost) = after_bad_sessions(b, *make, 1);
-        writeln!(out, "{name:40} | {:5.1} {:3} | {} | {}", moved.0, moved.1, bad_cells(&new), bad_cells(&old)).unwrap();
+        let (new, old, moved, lost, back) = after_bad_sessions(b, *make, 1);
+        writeln!(out, "{name:40} | {:5.1} {:3} | {} {back:4} | {}", moved.0, moved.1, bad_cells(&new), bad_cells(&old)).unwrap();
+        bar!(missed, back <= BACK_WITHIN, "{name}: somebody is not back within 25 ms {BACK_WITHIN} sessions later");
         // The bar: the stored lag moved 7 ms at most (a quarter of the 25 ms
         // that is still near, and the estimate's own error), nobody lost
         // their entry, and two ordinary sessions later nobody is further out
@@ -640,8 +662,9 @@ fn one_bad_session_cannot_wreck_the_cache() {
     head(&mut out, "One off day after six ordinary sessions (and two in a row)", "the session");
     for (b, (name, make)) in OFF_DAY.iter().enumerate() {
         for times in [1, 2] {
-            let (new, old, moved, lost) = after_bad_sessions(50 + b, *make, times);
-            writeln!(out, "{:40} | {:5.1} {:3} | {} | {}", format!("{name} x{times}"), moved.0, moved.1, bad_cells(&new), bad_cells(&old)).unwrap();
+            let (new, old, moved, lost, back) = after_bad_sessions(50 + b, *make, times);
+            writeln!(out, "{:40} | {:5.1} {:3} | {} {back:4} | {}", format!("{name} x{times}"), moved.0, moved.1, bad_cells(&new), bad_cells(&old)).unwrap();
+            bar!(missed, back <= BACK_WITHIN, "{name} x{times}: somebody is not back within 25 ms {BACK_WITHIN} sessions later");
             // The bars: nobody's entry is lost, and two ordinary sessions
             // later nine players in ten are within 10 ms again (15 after
             // two such days in a row). A day 12 ms
@@ -659,8 +682,9 @@ fn one_bad_session_cannot_wreck_the_cache() {
     head(&mut out, "One figure between the clicks all session (and two sessions of it in a row)", "the session");
     for (b, (name, make)) in FIGURES.iter().enumerate() {
         for times in [1, 2] {
-            let (new, old, moved, lost) = after_bad_sessions(100 + b, *make, times);
-            writeln!(out, "{:40} | {:5.1} {:3} | {} | {}", format!("{name} x{times}"), moved.0, moved.1, bad_cells(&new), bad_cells(&old)).unwrap();
+            let (new, old, moved, lost, back) = after_bad_sessions(100 + b, *make, times);
+            writeln!(out, "{:40} | {:5.1} {:3} | {} {back:4} | {}", format!("{name} x{times}"), moved.0, moved.1, bad_cells(&new), bad_cells(&old)).unwrap();
+            bar!(missed, back <= BACK_WITHIN, "{name} x{times}: somebody is not back within 25 ms {BACK_WITHIN} sessions later");
             // The bars: one such session moves nothing. Two in a row can be
             // believed (as two sessions on a slower rig would be); nine
             // players in ten are back within 10 ms two ordinary sessions
@@ -718,6 +742,41 @@ fn a_rig_at_the_matchers_deadline() {
         // matched notes are the early tail and their median is early. That
         // is the matcher's, not the cache's; see the write-up.)
         bar!(missed, new_ok_2 > old_ok_2, "rig {rig_ms}: {new_ok_2} right after two sessions, {old_ok_2} under the old writer");
+    }
+    // The same rigs behind a name that had a 40 ms one: the stored lag is
+    // what the matcher is seeded with, and it is 55 to 110 ms out. The
+    // matcher half follows such a session, or not at all; either way it is
+    // read against the click.
+    writeln!(out, "\nThe same rigs replacing a 40 ms one (six sessions stored): within 8 ms of the new rig after the 1st, 2nd, 3rd and 4th session on it (of {0}); the old writer after the 4th", players()).unwrap();
+    writeln!(out, "rig ms |  1st  2nd  3rd  4th  (4th: signed error p10/p50/p90 ms) | old 4th").unwrap();
+    for rig_ms in [95.0, 110.0, 130.0, 150.0] {
+        let mut ok = [0usize; 4];
+        let mut old_ok = 0usize;
+        let mut errors: Vec<f64> = Vec::new();
+        for p in 0..players() as u64 {
+            let mut rng = Rng::new(7_500_000 + p + rig_ms as u64 * 37);
+            let player = Player::random(&mut rng, rng_spread(p), AS_ASSUMED);
+            let mut rig = Rig::fresh();
+            for _ in 0..6 {
+                let stretches = ordinary(&mut rng);
+                rig.session(rng.0.next_u64(), &player, Today::default(), 40.0, &stretches);
+            }
+            let truth = rig_ms + player.lean;
+            for s in 0..4 {
+                let stretches = ordinary(&mut rng);
+                rig.session(rng.0.next_u64(), &player, Today::default(), rig_ms, &stretches);
+                ok[s] += rig.stored().is_some_and(|v| (v - truth).abs() <= 8.0) as usize;
+            }
+            errors.push(rig.stored().map_or(f64::INFINITY, |v| v - truth));
+            old_ok += rig.old.is_some_and(|v| (v - truth).abs() <= 8.0) as usize;
+        }
+        errors.sort_by(|a, b| a.total_cmp(b));
+        writeln!(out, "{rig_ms:6} | {:4} {:4} {:4} {:4}  ({:6.1} {:6.1} {:6.1}) | {old_ok:4}", ok[0], ok[1], ok[2], ok[3], quantile(&errors, 0.1), quantile(&errors, 0.5), quantile(&errors, 0.9)).unwrap();
+        // The bar: more right after four sessions than under the old writer,
+        // and six in ten at least. (Not nine: where the matcher does follow
+        // such a rig, its deadline cuts the late notes and what it pairs is
+        // early; see the write-up.)
+        bar!(missed, ok[3] > old_ok && ok[3] * 10 >= players() * 6, "a 40 ms rig replaced by a {rig_ms} ms one: {} of {} right after four sessions, {old_ok} under the old writer", ok[3], players());
     }
     emit(&out);
     assert!(missed.is_empty(), "{}", missed.join("\n"));

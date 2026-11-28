@@ -78,7 +78,8 @@ pub struct CalibrationEntry {
     #[serde(default)]
     pub sessions: u32,
     /// A figure that disagrees with `offset_ms`, measured since and not yet
-    /// believed ([`absorb`]).
+    /// believed; or, after a replacement made from one session, the lag it
+    /// replaced, as the figure to come back to ([`absorb`]).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub pending: Option<PendingLag>,
     /// How far this player's sessions have been landing from the stored lag,
@@ -112,6 +113,11 @@ pub struct PendingLag {
     /// session confirms it, that was the player wandering ([`bands`]).
     #[serde(default)]
     pub apart_ms: f64,
+    /// On the lag a one-session replacement replaced (kept as the figure to
+    /// come back to): that entry's wander, the replacing session counted in
+    /// it as one far day. A session that comes back restores it. 0: none.
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub wander_ms: f64,
 }
 
 /// A session's estimate this near the stored lag agrees with it, ms, and
@@ -177,11 +183,13 @@ pub enum Absorbed {
     Noted,
     /// It disagrees, by enough and with enough behind it: it is the entry.
     Replaced,
-    /// The click's reading agrees with the stored lag: nothing to move.
+    /// Evidence that can only confirm (the click's reading, fine-grid notes,
+    /// a provisional estimate) agrees with the stored lag: the entry is kept
+    /// from running out, and not moved.
     Agreed,
-    /// Evidence too weak for what it would have to do (a provisional
-    /// estimate where a lag is stored, fine-grid notes that disagree):
-    /// nothing changed.
+    /// Evidence too weak for what it would have to do (a provisional or
+    /// fine-grid estimate that disagrees with the stored lag, or one where
+    /// only a figure not yet believed is stored): nothing changed.
     Unused,
     /// Not a figure a rig can have: nothing changed.
     Refused,
@@ -222,11 +230,11 @@ pub enum Absorbed {
 ///   agrees. The click's reading never moves the stored lag part of the
 ///   way, and with nothing stored it is only noted (`unconfirmed`) until a
 ///   second session agrees.
-/// * Fine-grid notes (`LagSource::FineGrid`) refine a stored lag they agree
-///   with and do nothing otherwise.
+/// * Fine-grid notes (`LagSource::FineGrid`) keep a stored lag they agree
+///   with from running out, without moving it, and do nothing otherwise.
 /// * A provisional estimate (under `ESTIMATE_MIN_NOTES` notes) is adopted
-///   when nothing at all is stored, as a weak entry, and does nothing
-///   otherwise.
+///   when nothing at all is stored, as a weak entry; where a lag is stored
+///   it does what fine-grid notes do.
 pub fn absorb(
     stored: Option<&CalibrationEntry>,
     estimate: &crate::lag_evidence::LagEstimate,
@@ -325,7 +333,13 @@ pub fn absorb(
         // What is known of how much the player wanders goes with them to
         // the new figure. One session alone may have been the player and
         // not the rig, and counts for what a far day can (12 ms).
-        let wander_ms = if repeats { believed.wander_ms } else { believed.wander_ms.max(apart.abs().min(2.0 * WANDER_MS)) };
+        // Coming back to a figure kept from before restores what was known
+        // there, that one session counted in it as a far day.
+        let wander_ms = match &pending {
+            _ if !repeats => believed.wander_ms.max(apart.abs().min(2.0 * WANDER_MS)),
+            back if back.wander_ms > 0.0 => back.wander_ms,
+            _ => believed.wander_ms,
+        };
         // And the lag it replaced stays on record as the figure to come
         // back to: if the next session is there again, that one session was
         // the player, and it is taken back at once however wide their bands.
@@ -338,6 +352,7 @@ pub fn absorb(
             sessions: 1,
             noted_secs: now_secs,
             apart_ms: 0.0,
+            wander_ms: wander_with(Some(apart)),
         });
         return (
             Some(CalibrationEntry { wander_ms, pending: came_from, ..fresh(pending.offset_ms, pending.sessions) }),
@@ -371,9 +386,10 @@ fn noted(stored: Option<&CalibrationEntry>, estimate: &crate::lag_evidence::LagE
                 sessions: earlier.sessions.saturating_add(1),
                 noted_secs: now_secs,
                 apart_ms: earlier.apart_ms,
+                wander_ms: earlier.wander_ms,
             }
         }
-        None => PendingLag { offset_ms: measured, notes: estimate.notes, sessions: 1, noted_secs: now_secs, apart_ms },
+        None => PendingLag { offset_ms: measured, notes: estimate.notes, sessions: 1, noted_secs: now_secs, apart_ms, wander_ms: 0.0 },
     }
 }
 
@@ -748,7 +764,7 @@ mod tests {
 
     /// A disagreement noted against the 40 ms most of these tests store.
     fn pending(offset_ms: f64, notes: u32, sessions: u32, noted_secs: u64) -> Option<PendingLag> {
-        Some(PendingLag { offset_ms, notes, sessions, noted_secs, apart_ms: offset_ms - 40.0 })
+        Some(PendingLag { offset_ms, notes, sessions, noted_secs, apart_ms: offset_ms - 40.0, wander_ms: 0.0 })
     }
 
     #[test]
@@ -854,7 +870,13 @@ mod tests {
         assert_eq!(bands(&entry).1, 50.0);
         let (back, did) = absorb(Some(&entry), &measured(41.0, 40), 6_000);
         assert_eq!(did, Absorbed::Replaced);
-        assert!((back.unwrap().offset_ms - 40.0).abs() < 1.0);
+        let back = back.unwrap();
+        assert!((back.offset_ms - 40.0).abs() < 1.0);
+        // And the bands with it: the far day counts once in the wander, as a
+        // far day that is not repeated does (6 ms and one day 12 out: 7.9),
+        // not as the 12 ms that doubles them.
+        assert!((back.wander_ms - 63f64.sqrt()).abs() < 0.05, "{back:?}");
+        assert!(bands(&back).1 < 35.0, "{:?}", bands(&back));
         // Back to where the session is, more than to where the entry was.
         let (back, _) = absorb(Some(&entry), &measured(52.0, 200), 6_000);
         assert!((back.unwrap().offset_ms - 49.0).abs() < 1.0);
@@ -968,7 +990,7 @@ mod tests {
         // The next session says something else: the first is forgotten.
         let (other, did) = absorb(Some(&first), &from_the_click(60.0, 80), 6_000);
         assert_eq!(did, Absorbed::Noted);
-        assert_eq!(other.unwrap().pending, Some(PendingLag { offset_ms: 60.0, notes: 80, sessions: 1, noted_secs: 6_000, apart_ms: 0.0 }));
+        assert_eq!(other.unwrap().pending, Some(PendingLag { offset_ms: 60.0, notes: 80, sessions: 1, noted_secs: 6_000, apart_ms: 0.0, wander_ms: 0.0 }));
         // The matcher's own notes, when it can follow, are adopted at once.
         let (adopted, did) = absorb(Some(&first), &measured(45.0, 40), 6_000);
         assert_eq!(did, Absorbed::Adopted);
