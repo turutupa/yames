@@ -253,6 +253,60 @@ YAMES_NOTE_MODEL=<model.nnef.tar> npm run detect:bench -- run --suite dead-strin
   rendering of it; real dead-string chords with labels (the owner corpus,
   card #85) are still the measurement that counts.
 
+## The slide suite (`--suite slides`)
+
+The fast bench's slid-to timing cell (`good|*|slide_to|verifier_scatter_ms`)
+rests on one Take (`05_slides_good_*`: 4 slid-to notes a chain, 24 paired
+over the six chains that confirm them), and a robust spread of four notes a
+Take, each Take's lag removed, moves by several ms when one note's start
+moves by one frame (11.6 ms). The suite measures slides over many more notes
+without touching the fast or full bench (relay call, leg 8 of the ML track):
+
+```sh
+npm run detect:bench -- run --suite slides --notes [--check]     # 28 Takes, seconds
+YAMES_NOTE_MODEL=<model.nnef.tar> npm run detect:bench -- run --suite slides --check --out .detect-bench/sl-<tag>
+```
+
+- **Takes** (`cases.rs::slides`): four phrases written in `cases.rs`, pairs
+  of a picked note marked `slide` and the note it slides to: quarters at 70
+  BPM (middle strings, two or three frets), eighths at 100 and 130, and
+  eighths at 90 on the low strings with five-fret slides; up and down. 8
+  slides a phrase, 32 a chain, style `good`, every chain: 28 Takes, 224 slides.
+  Same synth (bench synth 2, which slides a slid-to note), own seeds (800 +
+  phrase).
+- **Cells**: own kinds, so no name meets a fast-bench cell: `slide_arrive`
+  (the slid-to note) and `slide_leave` (the picked note a slide leaves), with
+  the usual `good|<chain>|<kind>|{onset_heard, verifier_yes, verifier_no,
+  verifier_unsure, verifier_scatter_ms, onset_scatter_ms, ...}`.
+- **How slides are timed here** (review of 384befc8; only this category):
+  each Take's lag is the median over its picked notes only (half its notes
+  are slid-to notes, which the verifier dates on their own clock: a median
+  over both groups falls between them and moves from Take to Take); and a
+  slid-to note's verifier time counts only when the verifier found it on its
+  soft path (the target pitch rising). Its pick path dates some slid-to notes
+  at the glide's start, 60-70 ms earlier: two modes that a robust spread
+  cannot hold. How often that happens is `good|<chain>|slide_arrive|
+  verifier_pick_share`: info per chain, gated pooled (lower), so a model that
+  moved slid-to notes onto the pick path cannot drop them out of the timing
+  cells unseen. The paired check (`verifierTimes`) uses the
+  same notes and lags.
+- **What gates**: the pooled timing cells (`good|all|slide_arrive|*_ms`,
+  `good|all|slide_leave|*_ms`, paired n about 150-180) at the usual 1 ms;
+  per-chain timing cells are advisory (`eval::advisory_timing`: a frame on
+  one of 8 slid-to notes a Take moves a chain's spread past a millisecond).
+  Shares gate per chain as everywhere. **The fast bench's old slid-to timing
+  cell (`good|*|slide_to|verifier_scatter_ms`, one Take) is advisory from the
+  merge of this suite on** (relay call, leg 8); its other cells still gate.
+- **Baseline**: `plans/detection/baselines/slides-synth2.json` (Basic Pitch,
+  bench synth 2). There is no `-no-model` baseline (as for the dead-string
+  suite): the suite is about the verifier.
+- **Known limits**: the synth glides every slide in exactly 70 ms
+  (`slide_ms = min(0.4 x dur, 70)`), whatever the tempo; when a slid-to note's
+  jitter is later than the note it leaves ends, the string is damped for up to
+  36 ms before the glide (`synth.rs` ends the held note at `min(t + dur,
+  next)`), which a real slide would not do. Both are the fast bench's own
+  rendering of slides, left as they are so its cells stay comparable.
+
 ## The other gates around detection
 
 | Gate | Command | Covers |
