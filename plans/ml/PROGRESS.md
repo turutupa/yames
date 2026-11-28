@@ -943,6 +943,56 @@ recommendations"):**
 3. The octave-onset rule v2 gets a second independent review now; fix what
    it finds; it stays off by default.
 
+**Relay call 1 done: the slide suite** (`--suite slides`, merged 1a2ade5c;
+MEASURE.md "The slide suite"). Four phrases (quarters at 70, eighths at 100
+and 130, low strings with five-fret slides at 90), up and down, every chain:
+28 Takes, 224 slides; kinds `slide_arrive` / `slide_leave`; baseline
+`slides-synth2.json`. The independent review (Opus) found it unfit as first
+written: a Take's lag was a median over picked and slid-to notes (half each,
+so it fell between them: BP's 31 ms on di_gain was that), and the verifier
+dates a slid-to note two ways (pick path at the glide's start, soft path at
+its end, 60-70 ms apart). Fixed, for this category only: lag from picked notes,
+slid-to timing from soft-path notes only, the pick-path share its own cell
+(gated pooled, so a model cannot move arrivals out of the timing unseen),
+only the pooled timing cells gate (per-chain are advisory: a frame on one of
+8 notes a Take moves them past 1 ms). Re-review: fit to merge and gate. **From
+the merge on, the fast bench's old `slide_to` timing cell is advisory.**
+BP: pooled slid-to scatter 4.77 ms (n=135), pick share 23.7%, slid-from 1.86
+ms; n1i-s2, n1m-d, n1m-d-s2, n1m-g, n1m-g-s2 are 0 worse on it, and 0 worse
+on the fast bench with the old cell advisory.
+
+**Relay call 3 done: rule v3** (`mvp-ml-octave-onset`, 51c8e098; write-up
+section "Second review"). Safe when off; findings 1 (window on the written
+time, now on the attack and gap-limited) and 2 (raw env stamp, v1 syntax
+silently off; now the parsed rule is stamped and unparsed settings are
+reported) fixed, with the minor ones. Numbers unchanged on the synthetic
+bench (BP 0 worse at own=0.5). Off by default.
+
+**Relay call 2, first round: the gate table under the new rules** (fast check
+with the old slide cell advisory; `~/projects/.ml8/summary2.py`):
+
+| run | fast worse | dead /14 | GS05 declined | dead-string suite worse vs BP | dead octave /154 | plain /56 |
+|---|---|---|---|---|---|---|
+| n1m-d, -s2, -s3, -s4 (W 100) | 0, 0, 0, 0 | 0 | 3.8-3.9 | 8, 7, 8, 7 | 18, 17, 20, 15 | 2 |
+| n1m-h (W 120) | 0 | 0 | 3.9 | 6 (dead on di_gain, phone chains) | 13 | 2 |
+| n1m-g, -s2, -s3, -s4 (W 150) | 0, 0, 1, 2 | 0 | 3.9, 4.0, 4.0, 4.0 | 3, 7, 4, 10 (clean octave tones declined on mic chains) | 8, 10, 9, 6 | 2 |
+| n1o (W 150 + EMA 0.999) | 0 | 0 | 4.0 | 4 | 8 | 2 |
+| soup of n1m-d's 4 seeds | 0 | 0 | 3.9 | 8 | 16 | 2 |
+| soup of n1m-g's 4 seeds | 0 | 0 | 4.0 | 7 | 8 | 2 |
+| n1q (W 150 + octave-pos 3) | 0 | 0 | 3.8 | 15 | 42 | 3 |
+
+With the slide cell advisory, **n1m-d passes the four leg-6 gates on 4 of 4
+seeds**; the strict suite bar is what no run meets yet. The suite failures
+sit on a trade curve: at W 100-120 they are dead strings on the di_gain and
+phone chains, at W 150 they are CLEAN octave tones declined on the mic chains
+(+2 to +5 points over BP) and GuitarSet 05 at 4.0. EMA and soups average the
+seeds but keep the recipe's bias (they do not move it off the curve); a
+counterweight on played octaves (`--octave-pos`) slides back along it (3
+undoes the dead fix). The arch-b head does not separate a dead octave string
+from a played one well enough at once on every chain. Next in the queue:
+arch c (attack features) with the dead-pitch recipe (n1r W 150, n1r-b W 100),
+octave-pos 1.5 at W 150 / 200.
+
 **(a) The octave-onset rule v2** (branch `mvp-ml-octave-onset`, b91f01c3;
 write-up `plans/ml/results/octave-onset-rule.md` there). The review's
 findings are fixed: the partner must lie below (12/24/36; optionally 19/31)
