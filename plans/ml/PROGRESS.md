@@ -787,7 +787,37 @@ synth-v3 alone (seed 20261120): the control for the synth fix. Gates:
 detect:check 0 worse against `fast-synth2.json`, dead chord tone 0 of 14,
 GuitarSet 05 chord tones declined <= 3.9%, Five guitar >= BP, and the suite
 against `dead-strings-synth2.json` (dead octave / plain strings heard; clean
-octave tones confirmed). Results: pending (queued, one at a time).
+octave tones confirmed).
+
+First results (`~/projects/.ml8/train-eval.sh`; suite via `ds_summary.py`):
+
+| run | fast check vs fast-synth2 | dead heard /14 | GS05 chord declined | suite dead octave /154 | plain /56 | clean octave confirmed |
+|---|---|---|---|---|---|---|
+| BP | 0 | 0 | 3.9 | 12 | 0 | 57.0 |
+| n1i-s2 (leg 6) | 1 (slide_to timing) | 0 | 3.6 | 102 | 17 | 89.6 |
+| n1l | 1 (slide_to timing 16.5 ms) | 1 | 3.6 | 97 | 15 | 91.1 |
+| n1l-s2 | 1 (slide_to timing) | 1 | 3.6 | 97 | 16 | 91.0 |
+
+`deadoct` at 12% of the mix does not move the leak, and the slide timing is
+not fixed by fine-tuning on synth-v3 either. Two diagnoses:
+
+- **Not a synth gap.** `tools/ml/scripts/dead_diag.py` reads the note
+  probability at the dead string's pitch 50-300 ms after the strum on
+  synth-dead-v1's own held-out split (the factory synth n1l trained on): dead
+  octave strings heard (p >= 0.4) BP 6%, n1i-s2 52%, n1j-c 38%, **n1l 48%**;
+  other dead strings BP 3%, n1l 24%. The head does not learn it from the data
+  as weighted (octave-neg 3 over 12% of the mix, against a prior from every
+  chord set that an octave partner means the string sounds; the head's
+  octave-dilated layer reads exactly that). So the fix is the loss, not the
+  renderer: factory labels now keep a dead string's fretted pitch
+  (`dead_midi`; set synth-dead-v1p, same audio), and `--dead-pitch-neg W`
+  weights the note loss there for 0.4 s (runs **n1m**, W 10; **n1m-b**, W 30).
+- **The slide timing comes from the base.** n1b3 (n1b-clean's recipe on
+  synth-v3, 24,000 steps) has no slide_to timing cell worse on bench synth 2
+  (its 4 worse are elsewhere: harmony inside precision, laptop_noisy and
+  chord-tone left-outs, dead 3/14; it is a base, not a candidate). Any
+  candidate that is to pass the corrected bench must start from a synth-v3
+  base, not n1b-clean: the runs that work get repeated from n1b3.
 
 **(a) The octave-onset rule v2** (branch `mvp-ml-octave-onset`, b91f01c3;
 write-up `plans/ml/results/octave-onset-rule.md` there). The review's
