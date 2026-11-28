@@ -14,10 +14,10 @@ import {
   readyNeck,
   SPAN_FRETS,
   warmupPosition,
+  warmupClockOf,
   watchIndex,
   windowOver,
 } from "./practiceModel";
-import { warmupClockOf } from "./useWarmupBeat";
 import { fingerPlan } from "../../../paths/fingering";
 
 const exercise = ALT.steps[0].exercises[0];

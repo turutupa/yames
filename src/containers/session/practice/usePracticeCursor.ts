@@ -11,7 +11,7 @@
 import { useEffect, useRef } from "react";
 import { cursorTickAt, onReport, snapTo } from "../../../songs/cursor";
 import type { CursorMotion } from "../../../songs/cursor";
-import type { BeatPosition } from "../../../songs/position";
+import { practiceReportTick, type PracticePosition } from "./practiceModel";
 import type { SongScore } from "../../../songs/types";
 
 export function usePracticeCursor({
@@ -20,24 +20,27 @@ export function usePracticeCursor({
   endTick,
   beat,
   playing,
+  paused = false,
   onTick,
 }: {
   score: SongScore;
   countInTicks: number;
   endTick: number;
-  beat: BeatPosition | null;
+  beat: PracticePosition | null;
   playing: boolean;
+  paused?: boolean;
   onTick: (tick: number) => void;
 }): void {
   const motion = useRef<CursorMotion | null>(null);
   const latest = useRef(onTick);
   latest.current = onTick;
 
-  const reportTick = beat && playing ? (beat.songCountIn ? null : beat.songTick) : null;
+  const reportTick = practiceReportTick(beat);
   const counting = !!beat && playing && beat.songCountIn;
   useEffect(() => {
     if (!playing) {
       motion.current = null;
+      if (paused && reportTick !== null) latest.current(reportTick);
       return;
     }
     const now = performance.now();
@@ -46,7 +49,7 @@ export function usePracticeCursor({
       return;
     }
     motion.current = onReport(score, motion.current, { tick: reportTick, pass: 0, atMs: now }, 100);
-  }, [reportTick, counting, playing, countInTicks, score]);
+  }, [reportTick, counting, playing, paused, countInTicks, score]);
 
   useEffect(() => {
     if (!playing) return;

@@ -150,6 +150,11 @@ export async function setPlaying(playing: boolean): Promise<void> {
   return started;
 }
 
+/** Hold or release the current timed exercise without ending its transport. */
+export async function setTimedTransportPaused(paused: boolean): Promise<void> {
+  return invoke("set_timed_transport_paused", { paused });
+}
+
 export async function setWidgetMode(mode: "compact" | "comfortable"): Promise<void> {
   return invoke("set_widget_mode", { mode });
 }
@@ -1833,6 +1838,7 @@ export type SongLoaded = {
 export async function loadSong(
   transport: SongTransport,
   backing: SongBacking | null = null,
+  preserveTimedPosition = false,
 ): Promise<SongLoaded> {
   // Counted in flight until it answers, either way: no preview starts while a
   // song of someone else's could still land on its slot (hear1d, review M3).
@@ -1840,7 +1846,11 @@ export async function loadSong(
   try {
     const held = hearClaim();
     if (held) await held;
-    return await invoke<SongLoaded>("load_song", { transport, backing });
+    return await invoke<SongLoaded>("load_song", {
+      transport,
+      backing,
+      ...(preserveTimedPosition && { preserveTimedPosition }),
+    });
   } finally {
     settled();
   }

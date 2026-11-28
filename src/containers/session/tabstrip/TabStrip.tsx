@@ -505,7 +505,7 @@ export function TabStrip({
   const [page, setPage] = useState(0);
   const latest = useRef({ model, fl, takeBars, page, follow, reduced });
   latest.current = { model, fl, takeBars, page, follow, reduced };
-  const shown = useRef({ onset: "", page: Number.NaN, countIn: false, dx: Number.NaN });
+  const shown = useRef({ onset: "", page: Number.NaN, countIn: null as boolean | null, dx: Number.NaN });
   const motion = useRef<CursorMotion | null>(null);
 
   /** Mark the note at `tick` current, put the column on it, and turn the page at a segment's end. */
@@ -533,9 +533,9 @@ export function TabStrip({
       return;
     }
     const countIn = tick < 0;
-    if (countIn !== shown.current.countIn) {
+    if (colRef.current && countIn !== shown.current.countIn) {
+      colRef.current.toggleAttribute("data-countin", countIn);
       shown.current.countIn = countIn;
-      if (colRef.current) colRef.current.toggleAttribute("data-countin", countIn);
     }
     const key = now ? `${now.pass}:${now.index}:${want}` : "";
     if (key === shown.current.onset) return;
@@ -570,6 +570,7 @@ export function TabStrip({
     lastPage.current = page;
     shown.current.onset = "";
     shown.current.dx = Number.NaN;
+    shown.current.countIn = null;
     placeAt(motion.current ? motion.current.floor : readPosition());
     if (fl.scroll || !track || before === null || before === page || reduced || Math.abs(page - before) > 1) return;
     const dx = (page - before) * fl.segWidth;

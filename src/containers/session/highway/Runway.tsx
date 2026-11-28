@@ -21,9 +21,9 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { onScoreOnset } from "../../../ipc";
-import { cursorTickAt, leadFromFrame, onReport, snapTo } from "../../../songs/cursor";
+import { cursorTickAt, onReport, snapTo } from "../../../songs/cursor";
 import type { CursorMotion } from "../../../songs/cursor";
-import type { BeatPosition } from "../../../songs/position";
+import { practiceReportTick, type PracticePosition } from "../practice/practiceModel";
 import type { TakePlan } from "../../../session/take";
 import { TAKE_COUNT_IN_BARS } from "../../../session/take";
 import type { TimingMark } from "../../songs/review/marks";
@@ -38,6 +38,7 @@ import {
   minGapPx,
   nextOnsetIndex,
   noteSize,
+  runwayLeadMs,
   runwayModel,
   stripOffset,
   usedStrings,
@@ -53,9 +54,10 @@ declare global {
 
 export type RunwayProps = {
   take: TakePlan;
-  beat: BeatPosition | null;
+  beat: PracticePosition | null;
   /** The Take is running and the engine is playing it. */
   playing: boolean;
+  paused?: boolean;
   /** How each note has gone so far, by onset id (the same lights the neck uses). */
   lights: ReadonlyMap<number, TimingMark>;
   /** One thin lane instead of six: a theory Exercise, where the neck takes the room. */
@@ -124,7 +126,7 @@ const Strip = memo(function Strip({
   );
 });
 
-export function Runway({ take, beat, playing, lights, collapsed = false, onNext }: RunwayProps) {
+export function Runway({ take, beat, playing, paused = false, lights, collapsed = false, onNext }: RunwayProps) {
   const { t } = useTranslation();
   const model = useMemo(() => runwayModel(take, TAKE_COUNT_IN_BARS), [take]);
   const lanes = useMemo(() => usedStrings(model), [model]);
@@ -184,18 +186,19 @@ export function Runway({ take, beat, playing, lights, collapsed = false, onNext 
   // A new Take, or a new width: draw it where it was (or at the count-in).
   useLayoutEffect(() => {
     nextIndex.current = -1;
-    place(playing ? shown.current : model.countInTicks);
+    place(playing || paused ? shown.current : model.countInTicks);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [model, scale, place]);
 
   // A report from the engine: re-anchor on it. Through the count-in, the first
   // report starts the pre-roll at the count-in's first tick; the rest are
   // left to the tempo, since a count-in click says nothing about the song.
-  const reportTick = beat && playing ? (beat.songCountIn ? null : beat.songTick) : null;
+  const reportTick = practiceReportTick(beat);
   const counting = !!beat && playing && beat.songCountIn;
   useEffect(() => {
     if (!playing) {
       motion.current = null;
+      if (paused && reportTick !== null) place(reportTick);
       return;
     }
     const now = performance.now();
@@ -204,7 +207,7 @@ export function Runway({ take, beat, playing, lights, collapsed = false, onNext 
       return;
     }
     motion.current = onReport(take.score, motion.current, { tick: reportTick, pass: 0, atMs: now }, 100);
-  }, [reportTick, counting, playing, model, take.score]);
+  }, [reportTick, counting, playing, paused, place, model, take.score]);
 
   // The frame loop: only while the Take runs.
   useEffect(() => {
@@ -236,8 +239,8 @@ export function Runway({ take, beat, playing, lights, collapsed = false, onNext 
       const next = cursorTickAt(take.score, m, now, {
         percent: 100,
         endTick: model.endTick,
-        // One frame: the transform lands on the next composite.
-        leadMs: leadFromFrame(frameMs) / 2,
+        // Where the strip should be when this frame reaches the screen.
+        leadMs: runwayLeadMs(frameMs),
       });
       motion.current = next.motion;
       place(next.tick);

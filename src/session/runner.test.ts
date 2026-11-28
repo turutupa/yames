@@ -437,9 +437,11 @@ describe("a timed step: pause, resume, restart, tempo, back (owner, beta 5)", ()
     expect(stepRemainingMs(s)).toBe(left);
     expect(s.phase).toBe("timed");
     const runs = s.runs;
-    s = run(s, { type: "resume", now: NOW + 5 * MIN });
+    s = run(s, { type: "setBpm", bpm: 65, now: NOW + 5 * MIN + 75 });
+    expect(stepRemainingMs(s)).toBe(left);
+    s = run(s, { type: "resume", now: NOW + 5 * MIN + 180 });
     expect(s.paused).toBe(false);
-    expect(s.runs).toBe(runs + 1);
+    expect(s.runs).toBe(runs);
     expect(stepRemainingMs(s)).toBe(left);
   });
 

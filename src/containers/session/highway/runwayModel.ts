@@ -15,6 +15,7 @@ import { TICKS_PER_QUARTER } from "../../../songs/types";
 import { strumDirections } from "../tabstrip/tabStripModel";
 import type { Strum } from "../tabstrip/tabStripModel";
 import type { SongScore } from "../../../songs/types";
+import { leadFromFrame } from "../../../songs/cursor";
 
 /** Bars shown ahead of the hit line, and behind it. */
 export const BARS_AHEAD = 2;
@@ -200,6 +201,20 @@ export const MAX_NOTE_PX = 64;
  */
 export function minGapPx(laneWidth: number, laneHeight: number): number {
   return Math.max(MIN_NOTE_PX, Math.min(laneWidth >= 600 ? 72 : 50, laneHeight * 0.34));
+}
+
+/**
+ * How far past the frame's timestamp the strip is placed, in ms.
+ *
+ * The frame loop writes the strip's transform inside a `requestAnimationFrame`
+ * callback, and what it writes reaches the screen on the next composite, one
+ * frame after the timestamp the callback was handed. The position wanted is
+ * the one at that moment, so a note sounds as its centre reaches the line on
+ * screen, not one frame later. One frame and not `leadFromFrame`'s two: those
+ * are for alphaTab, which defers its own cursor by a second frame.
+ */
+export function runwayLeadMs(frameMs: number): number {
+  return leadFromFrame(frameMs) / 2;
 }
 
 /** The strip's x offset that puts `tick` on the hit line. */
