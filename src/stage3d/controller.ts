@@ -10,7 +10,7 @@
 import type { NeckKind, NeckNote, NeckStage, NeckView } from "./api";
 import type { EngineModule, SlotRect, StageEngine } from "./engineTypes";
 import { neckPalette, subscribeNeckPalette } from "./neckTheme";
-import { Adaptive } from "./quality";
+import { ADAPTIVE_BUDGET_MS, Adaptive } from "./quality";
 import { FrameScheduler, type SchedulerDeps } from "./scheduler";
 import { PROBE_FRAMES, judgeProbe, type ProbeVerdict } from "./speed";
 import { TAKE_FPS_MAX, takeRate, type TakeRate } from "./takeRate";
@@ -25,6 +25,12 @@ export type StageSnapshot = {
   readonly notes: readonly NeckNote[];
   /** The last pluck, for the fallback's flash. `seq` changes on every pluck. */
   readonly pluck: { string: number; fret: number; kind: NeckKind; seq: number } | null;
+  /**
+   * Set when the stage itself just turned the neck flat in front of the player
+   * (the step-down ran out, `onFramesSpent`): the provider shows a short line
+   * saying why. Cleared by `dismissNotice` or when the 3D neck comes back.
+   */
+  readonly notice?: "slow" | null;
 };
 
 /** How long a `hidden` waits before it is applied, so that a screen's unmount and the next one's mount do not blink. */
@@ -74,8 +80,12 @@ export type ControllerDeps = {
   flat?: () => boolean;
   /** Time a few frames after the engine compiles and refuse a renderer too slow for a GPU (`speed.ts`). */
   probe?: boolean;
-  /** The probe found the frames too slow: remember it. */
-  onSlow?: (v: ProbeVerdict) => void;
+  /**
+   * The probe found the frames too slow (`from` "probe"), or the quality
+   * step-down had nothing left and the frames were still too slow (`from`
+   * "frames", review fw-neckperf F2): count a strike, remember it.
+   */
+  onSlow?: (v: ProbeVerdict, from: "probe" | "frames") => void;
   /** The probe ran and this renderer is fast enough. */
   onFast?: () => void;
   /**
@@ -118,6 +128,8 @@ export class StageController {
   private flatFallback = false;
   /** The last probe's verdict, for the shot scenes and the e2e. */
   lastProbe: ProbeVerdict | null = null;
+  /** The step-down's verdict when it ran out of steps and turned the neck flat (`onFramesSpent`). */
+  lastSpent: ProbeVerdict | null = null;
   /** The engine being built (`ensureBackend`), settled once it is up, flat or thrown away. */
   private building: Promise<void> | null = null;
   readonly scheduler: FrameScheduler;
@@ -130,7 +142,7 @@ export class StageController {
   constructor(private readonly deps: ControllerDeps) {
     this.scheduler = new FrameScheduler((dt, info) => this.frame(dt, info.gapMs), deps.scheduler);
     this.scheduler.setMaxFps(CALM_FPS);
-    this.adaptive = new Adaptive((step, scale) => this.engine?.lowerQuality(step, scale) ?? false);
+    this.adaptive = new Adaptive((step, scale) => this.engine?.lowerQuality(step, scale) ?? false, undefined, undefined, (avg) => this.onFramesSpent(avg));
     this.rate = deps.takeRate ?? takeRate;
     this.now = deps.scheduler?.now ?? (() => performance.now());
   }
@@ -518,12 +530,13 @@ export class StageController {
           this.replaceCanvas();
           this.flatFallback = true;
           this.set({ mode: "fallback" });
-          if (this.lastProbe) this.deps.onSlow?.(this.lastProbe);
+          if (this.lastProbe) this.deps.onSlow?.(this.lastProbe, "probe");
           return;
         }
         if (this.deps.probe && this.lastProbe) this.deps.onFast?.();
         this.engine = engine;
-        this.set({ mode: "3d" });
+        this.adaptive.restart(); // a new engine starts at full quality
+        this.set({ mode: "3d", notice: null });
         this.scheduler.invalidate();
       })
       .catch((e: unknown) => {
@@ -548,6 +561,33 @@ export class StageController {
     const v = judgeProbe(times, Math.max(1, canvas.width * canvas.height));
     this.lastProbe = v;
     return !v.slow;
+  }
+
+  /**
+   * The quality step-down had nothing left to give, and the frames off a Take
+   * still averaged over its budget (`Adaptive`, review fw-neckperf F2). Where
+   * the frame-time guard is on, that is the same verdict as a slow probe, with
+   * no read-back: the flat neck for this session, remembered after
+   * `STRIKES_TO_REMEMBER` launches (the caller's `onSlow`, `prefs.ts`). It is
+   * what turns a weak GPU flat where the probe does not run (named Direct3D
+   * hardware). Never the player's own "Off": only the probe's flag moves.
+   */
+  private onFramesSpent(avgMs: number) {
+    const engine = this.engine;
+    if (!this.deps.probe || !engine || this.snap.mode !== "3d") return;
+    const v: ProbeVerdict = { slow: true, medianMs: avgMs, budgetMs: ADAPTIVE_BUDGET_MS };
+    this.lastSpent = v;
+    engine.dispose();
+    this.engine = null;
+    this.replaceCanvas();
+    this.flatFallback = true;
+    this.set({ mode: "fallback", notice: "slow" });
+    this.deps.onSlow?.(v, "frames");
+  }
+
+  /** The player read (or closed) the line `onFramesSpent` showed. */
+  dismissNotice(): void {
+    if (this.snap.notice) this.set({ notice: null });
   }
 
   private toFallback(e: unknown) {
@@ -654,6 +694,8 @@ export class StageController {
     // Off a Take, slow frames cost quality (`Adaptive`); in one they cost the rate (`takeRate.ts`).
     if (gapMs !== null && !this.takeRunning) this.adaptive.sample(gapMs);
     else this.adaptive.reset();
+    // The step-down may have just given the engine up (`onFramesSpent`).
+    if (this.engine !== engine) return false;
     try {
       if (!this.takeRunning || gapMs === null) return engine.frame(dt);
       const began = this.now();

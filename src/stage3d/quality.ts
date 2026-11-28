@@ -27,27 +27,38 @@ export function tierSettings(tier: Tier) {
 /** What the adaptive step-down asks the engine to give up, in order. */
 export type QualityStep = "resolution" | "shadows";
 
+/** The average gap between consecutive frames that `Adaptive` lets pass, ms (about 38 fps). */
+export const ADAPTIVE_BUDGET_MS = 26;
+
 /**
  * Watches the gaps between frames that were meant to be back to back (a camera
  * flight, a vibrating string) and steps quality down when they average over
  * `budgetMs`. Gaps from frames that were not consecutive (idle, a 30 fps cap)
  * are not fed in. `lower` returns false when it had nothing left to give.
+ *
+ * Once nothing is left, it keeps watching: one more window over budget at the
+ * lowest quality calls `onSpent` with that window's average, once (review
+ * fw-neckperf F2). The stage counts it as a slow-probe strike, so a GPU that
+ * cannot draw even the lowest step gets the flat neck, with no read-back
+ * needed. `restart` is for a new engine, which starts at full quality.
  */
 export class Adaptive {
   private sum = 0;
   private n = 0;
   private exhausted = false;
+  private spent = false;
   dprScale = 1;
 
   constructor(
     private readonly lower: (step: QualityStep, dprScale: number) => boolean,
     private readonly window = 45,
-    private readonly budgetMs = 26,
+    private readonly budgetMs = ADAPTIVE_BUDGET_MS,
+    private readonly onSpent?: (avgMs: number) => void,
   ) {}
 
   /** One gap between two consecutive frames, in ms. */
   sample(gapMs: number): void {
-    if (this.exhausted) return;
+    if (this.spent) return;
     this.sum += gapMs;
     this.n += 1;
     if (this.n < this.window) return;
@@ -55,6 +66,11 @@ export class Adaptive {
     this.sum = 0;
     this.n = 0;
     if (avg <= this.budgetMs) return;
+    if (this.exhausted) {
+      this.spent = true;
+      this.onSpent?.(avg);
+      return;
+    }
     if (this.dprScale > 0.68) {
       this.dprScale = Math.max(0.62, this.dprScale - 0.14);
       this.lower("resolution", this.dprScale);
@@ -67,5 +83,13 @@ export class Adaptive {
   reset(): void {
     this.sum = 0;
     this.n = 0;
+  }
+
+  /** A new engine, at full quality: start over. */
+  restart(): void {
+    this.reset();
+    this.exhausted = false;
+    this.spent = false;
+    this.dprScale = 1;
   }
 }

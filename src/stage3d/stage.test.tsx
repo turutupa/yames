@@ -6,8 +6,8 @@ import { CALM_FPS, HIDE_DELAY_MS, LOST_GRACE_MS, SETTLE_CHECK_MS, StageControlle
 import { TAKE_FPS_LOW, TAKE_FPS_MAX, TakeRate } from "./takeRate";
 import type { EngineModule, EngineOptions, StageEngine } from "./engineTypes";
 import { fallbackRange, pitchOf } from "./FallbackNeck";
-import { NeckStageHost, NeckStageProvider } from "./NeckStageProvider";
-import { getStagePrefs, resetStagePrefsForTest, setForceFlat, setNeck3d, subscribeStagePrefs, wantsFlat } from "./prefs";
+import { NeckStageHost, NeckStageProvider, SLOW_NOTICE_MS } from "./NeckStageProvider";
+import { getStagePrefs, noteSlowProbe, resetStagePrefsForTest, setForceFlat, setNeck3d, subscribeStagePrefs, wantsFlat } from "./prefs";
 import { webgl2Available } from "./webgl";
 
 type FakeEngine = StageEngine & { calls: string[]; opts: EngineOptions; busyFrames: number; disposed: boolean };
@@ -706,5 +706,143 @@ describe("the frame-time guard and the 3D fretboard setting", () => {
       if (probe) expect(calls.indexOf("probe:5")).toBeGreaterThan(at);
       c.detach();
     }
+  });
+});
+
+describe("the step-down running out turns a slow GPU flat (review fw-neckperf F2)", () => {
+  afterEach(() => {
+    resetStagePrefsForTest();
+    vi.useRealTimers();
+  });
+
+  /** Wired like the provider, on an engine that declines to probe (named Direct3D hardware). */
+  function d3d(opts: { probe?: boolean } = {}) {
+    const fake = fakeEngineModule([]);
+    const orig = fake.mod.createEngine;
+    fake.mod.createEngine = async (o) => {
+      const e = await orig(o);
+      e.probe = () => null;
+      const frame = e.frame;
+      e.frame = (dt) => {
+        if ((e as FakeEngine).disposed) throw new Error("drew on a disposed engine");
+        return frame(dt);
+      };
+      return e;
+    };
+    const from: string[] = [];
+    const c = new StageController({
+      loadEngine: async () => fake.mod,
+      webgl2: () => true,
+      ready: async () => {},
+      flat: () => wantsFlat(),
+      probe: opts.probe ?? true,
+      onSlow: (_v, f) => {
+        from.push(f);
+        noteSlowProbe();
+      },
+    });
+    const unsub = subscribeStagePrefs(() => c.prefsChanged());
+    return { c, fake, from, done: () => (unsub(), c.detach()) };
+  }
+  /** Frames drawn back to back, `gapMs` apart, as the scheduler hands them in. */
+  const frames = (c: StageController, n: number, gapMs: number) => {
+    const f = (c as unknown as { frame(dt: number, gap: number | null): boolean }).frame.bind(c);
+    for (let i = 0; i < n; i++) f(gapMs / 1000, gapMs);
+  };
+  const WINDOW = 45;
+
+  it("a fifth slow window (three resolution steps, nothing left, still slow) is a strike: flat for the session, the player's Auto kept", async () => {
+    const w = d3d();
+    w.c.attach(document.createElement("div"));
+    w.c.setView({ kind: "whole" }, null);
+    await flush();
+    expect(w.c.mode).toBe("3d");
+    frames(w.c, WINDOW * 4, 40);
+    expect(w.c.mode).toBe("3d");
+    frames(w.c, WINDOW, 40);
+    expect(w.c.mode).toBe("fallback");
+    expect(w.fake.engines[0].disposed).toBe(true);
+    expect(w.from).toEqual(["frames"]);
+    expect(w.c.lastSpent).toMatchObject({ slow: true, medianMs: 40 });
+    expect(w.c.getSnapshot().notice).toBe("slow");
+    expect(getStagePrefs()).toEqual({ neck3d: "auto", forceFlat: true });
+    expect(w.c.errors).toEqual([]); // the engine given up was not drawn on again
+    // More frames go nowhere: the engine is gone, and no second strike.
+    frames(w.c, WINDOW * 3, 40);
+    expect(w.from).toEqual(["frames"]);
+    w.done();
+  });
+
+  it("keeps the 3D neck when the frames are on budget at the lowest step, and during a Take", async () => {
+    const w = d3d();
+    w.c.attach(document.createElement("div"));
+    w.c.setView({ kind: "whole" }, null);
+    await flush();
+    frames(w.c, WINDOW * 4, 40);
+    frames(w.c, WINDOW * 10, 18);
+    expect(w.c.mode).toBe("3d");
+    w.c.setTakeRunning(true);
+    frames(w.c, WINDOW * 10, 40);
+    expect(w.c.mode).toBe("3d");
+    expect(w.from).toEqual([]);
+    w.done();
+  });
+
+  it("does nothing where the frame-time guard is off (the shots harness on SwiftShader)", async () => {
+    const w = d3d({ probe: false });
+    w.c.attach(document.createElement("div"));
+    w.c.setView({ kind: "whole" }, null);
+    await flush();
+    frames(w.c, WINDOW * 10, 40);
+    expect(w.c.mode).toBe("3d");
+    expect(w.from).toEqual([]);
+    w.done();
+  });
+
+  it("a second strike on another launch is remembered; Try 3D again starts a fresh step-down", async () => {
+    const w = d3d();
+    w.c.attach(document.createElement("div"));
+    w.c.setView({ kind: "whole" }, null);
+    await flush();
+    noteSlowProbe(); // the strike of an earlier launch
+    setForceFlat(false);
+    await flush();
+    expect(w.c.mode).toBe("3d");
+    frames(w.c, WINDOW * 5, 40);
+    expect(w.c.mode).toBe("fallback");
+    expect(w.from).toEqual(["frames"]);
+    // Settings > Try 3D again: a new engine, the notice gone, all the steps again before any verdict.
+    setForceFlat(false);
+    await flush();
+    expect(w.c.mode).toBe("3d");
+    expect(w.c.getSnapshot().notice).toBeNull();
+    frames(w.c, WINDOW * 4, 40);
+    expect(w.c.mode).toBe("3d");
+    frames(w.c, WINDOW, 40);
+    expect(w.c.mode).toBe("fallback");
+    w.done();
+  });
+
+  it("says why in one line, which can be closed and goes on its own", async () => {
+    const w = d3d();
+    render(<NeckStageHost controllerFactory={() => w.c}>{null}</NeckStageHost>);
+    act(() => w.c.setView({ kind: "whole" }, null));
+    await flush();
+    expect(screen.queryByTestId("neck-slow-notice")).toBeNull();
+    act(() => frames(w.c, WINDOW * 5, 40));
+    expect(screen.getByTestId("neck-slow-notice").textContent).toMatch(/too slowly/);
+    act(() => screen.getByRole("button", { name: /close/i }).click());
+    expect(screen.queryByTestId("neck-slow-notice")).toBeNull();
+
+    vi.useFakeTimers();
+    act(() => setForceFlat(false));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10);
+    });
+    expect(w.c.mode).toBe("3d");
+    act(() => frames(w.c, WINDOW * 5, 40));
+    expect(screen.getByTestId("neck-slow-notice")).toBeTruthy();
+    act(() => vi.advanceTimersByTime(SLOW_NOTICE_MS + 1));
+    expect(screen.queryByTestId("neck-slow-notice")).toBeNull();
   });
 });

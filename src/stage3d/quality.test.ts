@@ -47,6 +47,45 @@ describe("Adaptive", () => {
     expect(a.dprScale).toBeCloseTo(0.62, 5);
   });
 
+  it("once nothing is left, one more slow window calls onSpent, once (review fw-neckperf F2)", () => {
+    const spent: number[] = [];
+    const steps: string[] = [];
+    const a = new Adaptive((step) => (steps.push(step), step === "resolution"), 10, 26, (avg) => spent.push(avg));
+    for (let i = 0; i < 40; i++) a.sample(40); // three resolution steps, then shadows refused
+    expect(steps).toEqual(["resolution", "resolution", "resolution", "shadows"]);
+    expect(spent).toEqual([]); // the window that found nothing left is not the verdict
+    for (let i = 0; i < 10; i++) a.sample(40);
+    expect(spent).toEqual([40]);
+    for (let i = 0; i < 100; i++) a.sample(40);
+    expect(spent).toEqual([40]);
+    expect(steps.length).toBe(4);
+  });
+
+  it("does not call onSpent while frames at the lowest step are on budget, nor before the steps run out", () => {
+    const spent = vi.fn();
+    const a = new Adaptive(() => false, 10, 26, spent);
+    for (let i = 0; i < 30; i++) a.sample(40); // resolution x3
+    expect(spent).not.toHaveBeenCalled();
+    for (let i = 0; i < 10; i++) a.sample(40); // shadows refused
+    for (let i = 0; i < 200; i++) a.sample(20); // fine at the lowest step
+    expect(spent).not.toHaveBeenCalled();
+  });
+
+  it("restart puts a new engine back at full quality and watches it again", () => {
+    const spent = vi.fn();
+    const lower = vi.fn(() => false);
+    const a = new Adaptive(lower, 10, 26, spent);
+    for (let i = 0; i < 50; i++) a.sample(40);
+    expect(spent).toHaveBeenCalledTimes(1);
+    a.restart();
+    expect(a.dprScale).toBe(1);
+    lower.mockClear();
+    for (let i = 0; i < 10; i++) a.sample(40);
+    expect(lower).toHaveBeenCalledWith("resolution", expect.closeTo(0.86, 5));
+    for (let i = 0; i < 40; i++) a.sample(40);
+    expect(spent).toHaveBeenCalledTimes(2);
+  });
+
   it("forgets a partial window on reset", () => {
     const lower = vi.fn(() => true);
     const a = new Adaptive(lower, 10, 26);
