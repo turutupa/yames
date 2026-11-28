@@ -21,49 +21,6 @@ use std::thread;
 use std::time::Duration;
 use tauri::{AppHandle, Emitter};
 
-#[cfg(any(target_os = "linux", test))]
-enum AlsaPlaybackQueue {
-    FirstCallback,
-    Capacity(usize),
-    Unavailable,
-}
-
-#[cfg(any(target_os = "linux", test))]
-impl AlsaPlaybackQueue {
-    fn lead(&mut self, reported: Option<Duration>, writable: usize, rate: u32) -> Option<Duration> {
-        if rate == 0 {
-            *self = Self::Unavailable;
-            return None;
-        }
-        if let Self::FirstCallback = self {
-            // CPAL 0.15's ALSA default requests 100 ms of buffer and passes
-            // *all* writable frames to every callback. Accept capacity only
-            // if the initial empty-buffer fill confirms that negotiation.
-            let requested = (u64::from(rate) + 5) / 10;
-            *self = if writable > 1 && (writable as u64).abs_diff(requested) <= 1 {
-                Self::Capacity(writable)
-            } else {
-                Self::Unavailable
-            };
-        }
-        if matches!(self, Self::Capacity(cap) if writable > *cap) {
-            *self = Self::Unavailable;
-        }
-        match reported {
-            Some(d) if !d.is_zero() => Some(d),
-            Some(_) => match *self {
-                // Several ALSA plugins report no delay. The already queued
-                // frames must precede the first frame we're about to write.
-                Self::Capacity(cap) if writable > 0 && writable < cap => {
-                    Some(Duration::from_nanos((cap - writable) as u64 * 1_000_000_000 / u64::from(rate)))
-                }
-                _ => None,
-            },
-            None => None,
-        }
-    }
-}
-
 // ---------------------------------------------------------------------------
 // CoreAudio output latency query (macOS)
 // ---------------------------------------------------------------------------
@@ -6349,8 +6306,6 @@ impl MetronomeEngine {
         let exit_state = state.clone();
         let exit_sink = app_handle.clone();
         let exit_tempo = self.tempo_ctx.clone();
-        #[cfg(target_os = "linux")]
-        let acoustic_tempo = self.tempo_ctx.clone();
         // The event loop's own handle, for a jam that ends its own form:
         // that is a stop, and a stop takes the onset detector's playing gate
         // down with it.
@@ -6836,13 +6791,7 @@ impl MetronomeEngine {
             // builds the stream, and called inside the probe's allocation
             // span below, so the probe proves it allocates nothing.
             let mut priority = crate::callback_priority::CallbackPriority::new();
-            #[cfg(target_os = "linux")]
-            let mut alsa_queue = AlsaPlaybackQueue::FirstCallback;
-            #[cfg(target_os = "linux")]
-            if let Some(tempo) = &acoustic_tempo {
-                tempo.set_rhythm_output_lead(None, 0);
-            }
-            let render = move |data: &mut [f32], _presentation_lead: Option<std::time::Duration>| {
+            let render = move |data: &mut [f32]| {
                     let frames = data.len() / channels;
 
                     // Which pair of outputs everything this buffer plays
@@ -6890,11 +6839,6 @@ impl MetronomeEngine {
                     // reached the DAC yet).
                     let buffer_us = (frames as u64 * 1_000_000) / sr as u64;
                     let output_latency_us = buffer_us + device_latency_us_cb;
-                    #[cfg(target_os = "linux")]
-                    if let Some(tempo) = &acoustic_tempo {
-                        let lead = alsa_queue.lead(_presentation_lead, frames, sr);
-                        tempo.set_rhythm_output_lead(lead, output_latency_us * 1000);
-                    }
                     // Published for the take writer, which has to know how
                     // late the mic's version of the band is. One relaxed
                     // store: no lock, no allocation, no branch.
@@ -8883,19 +8827,7 @@ impl MetronomeEngine {
                 // `priority` above it), inside the probe's allocation span.
                 let built = device.build_output_stream(
                     &config,
-                    move |data: &mut [f32], _info: &cpal::OutputCallbackInfo| {
-                        // CPAL's ALSA backend reports the device's queued playback
-                        // frames. WASAPI and CoreAudio synthesize this field from
-                        // the buffer length, already accounted for by the engine.
-                        #[cfg(target_os = "linux")]
-                        let lead = {
-                            let ts = _info.timestamp();
-                            ts.playback.duration_since(&ts.callback)
-                        };
-                        #[cfg(not(target_os = "linux"))]
-                        let lead = None;
-                        render(data, lead);
-                    },
+                    move |data: &mut [f32], _info: &cpal::OutputCallbackInfo| render(data),
                     |err| {
                         eprintln!("Audio stream error: {}", err);
                     },
@@ -8917,10 +8849,7 @@ impl MetronomeEngine {
             #[cfg(target_os = "android")]
             let mut stream = match crate::android_audio::open_output_stream(
                 &android_format,
-                {
-                    let mut render = render;
-                    move |data| render(data, None)
-                },
+                render,
                 output_dead.clone(),
             ) {
                 Ok(s) => s,
@@ -9766,25 +9695,6 @@ impl Drop for MetronomeEngine {
 
 #[cfg(test)]
 mod tests {
-    #[test]
-    fn alsa_missing_delay_requires_a_confirmed_prefill_on_this_stream() {
-        use super::{AlsaPlaybackQueue, Duration};
-        let mut clock = AlsaPlaybackQueue::FirstCallback;
-        let missing = Some(Duration::ZERO);
-        assert_eq!(clock.lead(missing, 4410, 44100), None);
-        let queued = Duration::from_nanos(2999 * 1_000_000_000 / 44100);
-        assert_eq!(clock.lead(missing, 1411, 44100), Some(queued));
-        let measured = Some(Duration::from_millis(48));
-        assert_eq!(clock.lead(measured, 1411, 44100), measured);
-        assert_eq!(clock.lead(None, 1411, 44100), None);
-        assert_eq!(clock.lead(missing, 4500, 44100), None);
-        assert_eq!(clock.lead(missing, 1411, 44100), None);
-        let mut reopened = AlsaPlaybackQueue::FirstCallback;
-        assert_eq!(reopened.lead(missing, 1411, 44100), None);
-        assert_eq!(reopened.lead(missing, 4410, 44100), None);
-        assert_eq!(reopened.lead(measured, 1411, 44100), measured);
-    }
-
 
     // ─── Accents ─────────────────────────────────────────────────────────
 
