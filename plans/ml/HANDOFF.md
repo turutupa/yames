@@ -27,13 +27,22 @@ Done (numbers: PROGRESS "Leg 8"):
   and, for W 150, GuitarSet 05 at 4.0.
 - `dead_diag.py`: in-domain check of what a model hears at a dead pitch.
 
-Not promoted. Owner decisions in PROGRESS ("Promotion case, leg 8"): the
-slide-timing cell's weight; n1m-d's trade vs BP-or-better on the suite.
-
-Next (model side): W 100-150 with a fix for GuitarSet's seed spread (e.g.
-the dead-pitch weight only on synth-dead-v1p frames with no octave partner
-labelled sounding, or a lower synth-dead share at W 150); more slide Takes in
-the fast bench (bench side, an owner call); rule v2 second review.
+Relay calls (2026-11-28) and round 2 (PROGRESS "Relay calls", "Round 2"):
+- Slide suite merged (1a2ade5c; two independent reviews): the fast bench's
+  old slide_to timing cell is advisory; `--suite slides` (slides-synth2.json)
+  gates on its pooled timing cells. Every eval now runs it
+  (`~/projects/.ml8/train-eval.sh`, `sl-<run>-final`).
+- Rule v3 (`mvp-ml-octave-onset` 51c8e098): second review's fixes; off by
+  default.
+- Best recipe so far, **n1u** (config.json; W 135, ring-neg 2, 16k steps):
+  dead-string suite 0 worse vs BP on 3 of 4 seeds, slide suite 0, dead 0/14;
+  0 of 4 seeds pass every gate, mostly on `omitted|phone_mic|sweep|
+  verifier_caught` (5 notes, one Take; N1 says "unsure" on 3 left-out sweep
+  notes, BP "not sounded"). Gate table: `python3 ~/projects/.ml8/summary2.py
+  <runs>`; suite cells `~/projects/.ml8/suite_worse.py <runs>`.
+- Next: a decision or a suite for the sweep left-out cell (as for slides);
+  checkpoint selection on a GuitarSet-like validation split; then n1u seeds
+  again.
 
 ## Leg 7, resumed (2026-11-21 evening, account dgx-delgado)
 

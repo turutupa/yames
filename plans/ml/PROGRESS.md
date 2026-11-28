@@ -1021,9 +1021,43 @@ clean fifths withheld (the drill's fifth gaps); 16k steps clears it without
 dropping the fifths; octave-only drills clear it but leak plain dead strings;
 (4) arch c and a wider head give other trade points (the width-48 head
 declines far fewer GuitarSet chord tones, 3.1, but hears more dead strings),
-not a better one at 8k steps. Running: n1u's seeds (-s2, -s3, -s4), n1u-c
-(ring-neg 3) and n1u-d (+ restrike-pos 2) for the sweep cell, n1s-c (width
-48, W 250, 16k).
+not a better one at 8k steps. Then n1u's seeds and two variants for the sweep cell:
+
+| run | fast worse | GS05 declined | suite worse vs BP | slide suite worse | dead octave /154 | plain /56 | all gates |
+|---|---|---|---|---|---|---|---|
+| n1u (seed 1) | 1 (phone_mic left-out sweep caught, n=5) | 3.9 | 0 | 0 | 8 | 2 | no (sweep cell) |
+| n1u-s2 | 1 (the same) | **4.0** | 0 | 0 | 11 | 2 | no |
+| n1u-s3 | 2 (the same; laptop_noisy left-out caught) | 3.9 | 0 | 0 | 8 | 2 | no |
+| n1u-s4 | 1 (laptop_noisy chord tones declined) | 3.9 | 1 | 0 | 7 | 2 | no |
+| n1u-c (ring-neg 3) | 1 (sweep cell) | 3.9 | 0 | 0 | 8 | 2 | no |
+| n1u-d (+ restrike-pos 2) | 1 (sweep cell) | 3.9 | 0 | 0 | 7 | 2 | no |
+| n1s-c (width 48, W 250, 16k) | 3 | 3.2 | 13 | 1 | 11 | 3 | no |
+
+**Round 2 verdict: the target (3 of 4 seeds) is not met; 0 of 4.** The
+dead-string bar itself now holds across seeds: the n1u recipe (n1i's
+settings on synth-v3, synth-dead-v1p at 12%, `--dead-pitch-neg 135`,
+`--ring-neg 2`, 16,000 steps) is 0 worse than BP on the suite on 3 of 4
+seeds (1 worse on the fourth), with 7-11 of 154 dead octave strings heard
+(BP 12) and 2 of 56 others, 0 worse on the slide suite, dead chord tone 0 of
+14 on every seed. What fails is elsewhere, and it is the same cell on most
+seeds: `omitted|phone_mic|sweep|verifier_caught`, five left-out notes in one
+sweep Take through the phone chain. BP calls all five not sounded; the 16k
+runs call 2 not sounded and 3 "couldn't tell" (their note activation at the
+left-out pitch is 0.5-0.6, the sweep's ringing). Those three are never
+counted as played (unsure is not credit), so the player is not wronged; but
+the cell gates (n=5, tolerance 2 notes) and ring-neg 3 or restrike weights do
+not move it. One seed also lands GuitarSet 05 at 4.0 (0.1 over BP), one
+declines a few clean chord tones on laptop_noisy.
+
+What would get to 3 of 4 (next round, in order): (1) the sweep cell is the
+same kind of evidence problem the slide cell was: five notes in one Take on
+one chain. Either widen it (a sweep suite, as for slides and dead strings)
+or accept "unsure" as not-a-regression for left-out notes (an owner/relay
+call: the harm the gate guards against is credit, and these are not
+credited); (2) with that cell out, n1u passes on seeds 1 and 3 (2 of 4), and
+the other two miss by GuitarSet 05 4.0 and one laptop_noisy chord cell:
+checkpoint selection on a validation split with GuitarSet-like chords (the
+relay's idea; not built yet) is the next lever for those.
 
 **(a) The octave-onset rule v2** (branch `mvp-ml-octave-onset`, b91f01c3;
 write-up `plans/ml/results/octave-onset-rule.md` there). The review's
