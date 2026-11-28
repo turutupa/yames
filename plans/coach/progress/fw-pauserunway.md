@@ -182,3 +182,27 @@ starts during a hold: `start_take` is not refused while held.
 - Outside the callback: 5427-5441 (`HOLD_REFUSED`, `RetimedFrom`), 9641-9656 (`set_timed_transport_paused`
   with the refusal, `is_timed_transport_held`). `commands.rs` `set_playing` (the detector stays off while held)
   and `set_timed_transport_paused` (analyzer read, `Result`). `timing.rs` `has_score_schedule`.
+
+## Round 3: the round-2 re-read (`fw-pause-round2-review.md`, FIX FIRST)
+
+Commits: `d3f16f42` (the review, committed as asked) and `6d76c9cf` (the fixes and their tests).
+
+| Finding | What was done | Test (fails without the fix) |
+|---|---|---|
+| R1, a regression from F2 | `MetronomeEngine::stop()` now spends a pending seek on the command thread (`self.song.discard_seek()`). The engine mutex already orders it with `seek_song`. The callback's `if !is_playing` discard stays. So a seek before a Stop is gone, and a seek after a Start is kept. | The reviewer's probe is now a permanent test, `a_seek_posted_before_stop_and_start_in_one_gap_is_spent_with_the_old_run`, with a held variant in the device test's order. It fails with the discard in `stop()` removed ("a stale seek moved the restart"). The F2 test still passes. |
+| Device test | `timed_transport_holds_and_resumes_inside_the_native_callback` with `--ignored` on the DGX null PipeWire sink: **3 of 3 passed**. With R1's line removed it fails ("audio transport timed out"), as the reviewer saw. **It stays `#[ignore]`d**: it needs an output device the suite can't count on, and it steers by the wall clock (400 ms holds, 8 s waits, callback entry times compared across buffers). Its doc comment says so and names the deterministic hand-driven twins of each of its scenarios. | – |
+| R2 | The refusal also runs the other way. `load_score_schedule` and `start_take` return `HELD_REFUSES` while a timed exercise is held (`MetronomeEngine::refuse_while_held`). `load_score_schedule` reads the engine and releases it before locking the analyzer. A Stop ends a hold first, which is what the session does between a timed step and a Take. | `a_graded_schedule_or_a_take_is_refused_while_held` fails with the check removed. The command glue has no test, as before: there's no harness for `State<…>`. |
+| R3 | `useSessionRun.ts`: the hold call is now inside the job's `try`. On a refusal the hook marks the step running again, then dispatches `resume`, but only if it's still the same step. The screen stops saying "paused", no release is sent for a hold that never happened, and a tempo change in the same job still runs. | `useSessionRun.timedPause.test.tsx`: "a hold the engine refuses leaves the step playing, and still applies the tempo change queued with it". With the old hook it fails ("expected true to be false"). |
+
+No callback lines changed this round. `stop()` (engine.rs 9640-9648) and `refuse_while_held` (9650-9658) run on the
+command thread.
+
+Gates (queue job `yames-fw-pauserunway-g3`):
+- `cargo check --lib` clean.
+- `cargo test --lib`: **1365 passed, 0 failed, 5 ignored**.
+- Device test with `--ignored`: **1 passed**. It also passed 3 of 3 in `yames-fw-pauserunway-r3`.
+- `tsc` clean.
+- vitest `src/containers/session` + `src/session`: **93 files, 1262 tests passed**.
+- Layout `runway.spec.ts` + `session.spec.ts`: 112 passed, 1 failed. The failure was a 30 s timeout in "the switch
+  flips the Take screen…", with the machine's load average at 66. On a re-run (`yames-fw-pauserunway-flip`) that
+  test passed 3 of 3 (`--repeat-each 3`), and all of `runway.spec.ts` passed (18 of 18).
