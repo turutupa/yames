@@ -3,7 +3,7 @@
 scored on the right grid (percent), averaged over the band's lags and the
 layer's sources.
 
-    grid-probe-bands.py label=path [label=path ...] [--layer audio|ts] [--click N]
+    grid-probe-bands.py label=path [label=path ...] [--layer audio|ts] [--click N] [--bands 0-25,30-55,...]
 
 Bands of raw lag, ms: 0-25 (below any acoustic rig), 30-55 (a tight rig),
 60-85 (a loose one; the DGX's virtual rig measured 52 to 84), 90-120 (past
@@ -33,6 +33,9 @@ def load(path, layer, click):
     return {k: 100 * sum(v) / len(v) for k, v in acc.items()}
 
 def main():
+    global BANDS
+    if "--bands" in sys.argv:
+        BANDS = [tuple(int(x) for x in b.split("-")) for b in sys.argv[sys.argv.index("--bands") + 1].split(",")]
     args = [a for a in sys.argv[1:] if "=" in a]
     layer = sys.argv[sys.argv.index("--layer") + 1] if "--layer" in sys.argv else "audio"
     click = int(sys.argv[sys.argv.index("--click") + 1]) if "--click" in sys.argv else 1

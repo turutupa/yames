@@ -149,7 +149,7 @@ half notes
 quarters, then three bars of 16ths, then quarters (finding 32)
 60   |  12  27  59  15 |  15  27  59  15 |   0  66  71   0 |   0  45  45   0
 100  |   8  28  60   8 |  13  26  58  13 |   0  68  71   0 |   1  38  38   0
-120  |  22  32  62  18 |  23  40  63  24 |   0  68  71   0 |  15  22  22  10
+120  |  22  32  62  18 |  23  40  63  24 |   0  68  71   0 |  15  22  21  10
 160  |  19  32  59  26 |  31  36  60  32 |   9  49  64   5 |  15  15  15  10
 200  |  27  34  60  38 |  32  42  61  32 |  21  24  73  11 |   1  18  16   1
 
@@ -269,8 +269,8 @@ Songs clock (`song_buffer_ns`, `song_position`). `onset.rs`'s detector thread: t
 - Gallop over a 16th click, 60 to 160 BPM, 30 to 55 ms rig: 77 to 88% to 11 to 45% (table above). Over an
   eighth click the same in a smaller measure.
 - One note a beat on the second sextuplet alone, after the click, at 180 BPM and up: reads as a late quarter.
-  One note a beat on the "e" alone at 180 BPM: 22 to 17% on a 30 to 55 ms rig against Astra's version (base:
-  0%).
+  (One note a beat on the "e" alone at 180 BPM is 22% right on a 30 to 55 ms rig, the same as Astra's version;
+  base: 0%.)
 - Quarters, three bars of 16ths, quarters: where base never locked the 16ths at all it was "right" for the
   quarters by standing still (about 73% in single cells); final follows there and back and is right for 58 to
   73% on average against base's 0 to 32%.
