@@ -44,7 +44,7 @@ SETS = {"synth-v1": 0.55, "guitarset-v1": 0.25, "techs-v1": 0.20}
 # by it, so a trained head keeps the timing the verifier was tuned on. The real
 # sets are later than the synthetic one because their annotations are (Basic
 # Pitch learnt its timing from GuitarSet's).
-SHIFT = {"synth-v1": 0.5, "synth-v3": 0.5, "synth-oct-v1": 0.5, "synth-oct-v2": 0.5, "synth-dead-v1": 0.5, "guitarset-v1": 0.9, "techs-v1": 0.8}
+SHIFT = {"synth-v1": 0.5, "synth-v3": 0.5, "synth-oct-v1": 0.5, "synth-oct-v2": 0.5, "synth-dead-v1": 0.5, "synth-dead-v1p": 0.5, "guitarset-v1": 0.9, "techs-v1": 0.8}
 
 
 def keep(take, item):
@@ -80,6 +80,8 @@ def main():
     ap.add_argument("--restrike-pos", type=float, default=1.0)
     ap.add_argument("--dead-neg", type=float, default=1.0)
     ap.add_argument("--octave-neg", type=float, default=1.0)
+    ap.add_argument("--dead-pitch-neg", type=float, default=1.0,
+                    help="note loss weight at a dead string's fretted pitch for 0.4 s after it was struck (sets whose labels carry dead_midi, e.g. synth-dead-v1p)")
     ap.add_argument("--init", default="")
     ap.add_argument("--sets", default="", help="name:weight,... (default: SETS)")
     ap.add_argument("--octave-attack", type=float, default=1.0,
@@ -208,7 +210,7 @@ def main():
         w = torch.ones_like(yo)
         w = torch.where(ring, torch.full_like(w, a.ring_neg), w)
         w = torch.where(restrike, torch.full_like(w, a.restrike_pos), w)
-        w = torch.where((dead[:, :, None] > 0) & (yo <= 0), torch.maximum(w, torch.full_like(w, a.dead_neg)), w)
+        w = torch.where((dead[:, :, :1] > 0) & (yo <= 0), torch.maximum(w, torch.full_like(w, a.dead_neg)), w)
         if a.octave_neg != 1.0:
             w = torch.where(octave_ghost(yn) & (yo <= 0), torch.maximum(w, scaled(a.octave_neg, on).expand_as(w)), w)
         if a.octave_attack != 1.0:
@@ -232,8 +234,10 @@ def main():
                 lo_loss = F.binary_cross_entropy_with_logits(lo, yo, weight=w, pos_weight=torch.tensor(a.onset_pos, device=dev))
             else:
                 lo_loss = bce(lo, yo, a.onset_pos)
-            if a.octave_neg != 1.0:
+            if a.octave_neg != 1.0 or a.dead_pitch_neg != 1.0:
                 wn = torch.where(octave_ghost(yn), scaled(a.octave_neg, on).expand_as(yn), torch.ones_like(yn))
+                if a.dead_pitch_neg != 1.0:
+                    wn = torch.where(dead[:, :, 1:] > 0, torch.maximum(wn, torch.full_like(wn, a.dead_pitch_neg)), wn)
                 ln_loss = F.binary_cross_entropy_with_logits(ln, yn, weight=wn, pos_weight=torch.tensor(a.note_pos, device=dev))
             else:
                 ln_loss = bce(ln, yn, a.note_pos)

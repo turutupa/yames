@@ -427,7 +427,8 @@ def labels_of(notes: List[gs.Note], seconds: float, timbre: gs.Timbre) -> List[d
             legato = bool(tech & {"hammer", "pull", "tap"}) and prev_sounding
             slid = n.slide_from is not None and prev_sounding
             if "dead" in tech:
-                out.append({"t": n.t, "end": n.t + 0.03, "midi": None, "string": s, "cls": -1, "tech": sorted(tech), "segs": [], "on": [], "vel": n.vel})
+                out.append({"t": n.t, "end": n.t + 0.03, "midi": None, "string": s, "cls": -1, "tech": sorted(tech), "segs": [], "on": [], "vel": n.vel,
+                            "dead_midi": int(round(n.midi))})  # the fretted pitch that did not sound (diagnostics only)
                 continue
             # pitch over time, in semitone steps
             segs = []

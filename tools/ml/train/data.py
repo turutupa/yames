@@ -8,6 +8,7 @@ from ..bp_torch import FRAMES, HOP, MIDI_LOW, PITCHES, RATE, WINDOW
 from ..factory import store
 
 DT = HOP / RATE
+DEAD_PITCH_S = 0.4
 
 
 def frame_labels(notes: list, t0: float, frames: int = FRAMES):
@@ -15,14 +16,18 @@ def frame_labels(notes: list, t0: float, frames: int = FRAMES):
     the model's own frame offset to keep Basic Pitch's timing)."""
     note = np.zeros((frames, PITCHES), np.float32)
     onset = np.zeros((frames, PITCHES), np.float32)
-    dead = np.zeros(frames, np.float32)  # frames at a dead (pitchless) string's attack
+    # column 0: frames at a dead (pitchless) string's attack; 1 + c: frames in DEAD_PITCH_S after it at the pitch
+    # it was fretted at, where the set's labels say (`dead_midi`, factory labels since leg 8), and it is not sounding
+    dead = np.zeros((frames, 1 + PITCHES), np.float32)
     t1 = t0 + frames * DT
     for n in notes:
         if n["end"] < t0 or n["t"] > t1:
             continue
         if n["midi"] is None:
             j = int(round((n["t"] - t0) / DT))
-            dead[max(0, j - 2):max(0, min(frames, j + 4))] = 1.0
+            dead[max(0, j - 2):max(0, min(frames, j + 4)), 0] = 1.0
+            if n.get("dead_midi") is not None and 0 <= n["dead_midi"] - MIDI_LOW < PITCHES:
+                dead[max(0, j):max(0, min(frames, j + int(DEAD_PITCH_S / DT))), 1 + n["dead_midi"] - MIDI_LOW] = 1.0
             continue
         for a, b, m in n["segs"]:
             c = m - MIDI_LOW
@@ -38,6 +43,7 @@ def frame_labels(notes: list, t0: float, frames: int = FRAMES):
                 for d, v in ((0, 1.0), (-1, 0.6), (1, 0.3)):  # Basic Pitch peaks half a frame early
                     if 0 <= j + d < frames:
                         onset[j + d, c] = max(onset[j + d, c], v)
+    dead[:, 1:] *= note < 0.5  # never where the pitch does sound (another string)
     return note, onset, dead
 
 
