@@ -498,6 +498,7 @@ at least one test. Two did not, and are accounted for under the table.
 | `--test dsp_fixtures`, `audio_fixtures`, `pitch_fixtures`, `path_exercises`, `parity_midi`, `parity_store` | 1, 29 (4 ignored), 8, 12 passed and both parity suites; 0 failed |
 | `npm run detect:check` | 1,653 gated metrics: 0 worse, 0 better, 0 missing |
 | Probe, no cache against fw-grid | 0 cases worse of 39,075; random playing 208 of 600, as fw-grid |
+| Merged with fixwave d1b5e152 (a619a4d2, no conflict) | `cargo test --lib` 1,413 passed, 0 failed, 5 ignored; `highbpm_fixtures` 4 passed |
 
 Jobs `yames-fw-grid2-gates-mut3` (gates and mutants on b9ecb370; the final commit adds one assertion and one
 doc line to it) and `yames-fw-grid2-runs-t`. No TypeScript was touched, so no tsc or vitest. Not run: Playwright, anything on
