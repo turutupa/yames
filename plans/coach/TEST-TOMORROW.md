@@ -2,7 +2,7 @@
 
 ## THE BUILD TO TEST: the fix wave (2026-11-28)
 
-Use **`Yames_1.3.0-local.2611281116_arm64-setup_4b7f680f0.exe`** in `C:\Users\delgado\Desktop\yames-test`. It replaces delivery 9 (`…65e8c972.exe`) and installs over it. 93,977,230 bytes, SHA-256 `BD57819000754E7A814E9B518AF4B010BBD1140C2950DE7A5C4EC78CAD4B693F`, built from `fixwave` 4b7f680f.
+Install **`Yames_1.3.1-beta.23_arm64-setup_4b7f680f.exe`** from `C:\Users\delgado\Desktop\yames-test`. It is the same code as the `-local.2611281116` installer beside it, built as a **beta**, so from now on new builds arrive **inside the app**. Install it by hand this once; it installs over any earlier build. 93,972,275 bytes, SHA-256 starts `b08c00a4a343f28c`. Afterwards **Settings → About** reads **Channel: Test build (beta)**. Later updates show as a small notice under the header (at most once a day, never while the metronome plays) and under **Settings → About → Updates**. It's also on GitHub, release `beta`, as `Yames_1.3.1-beta.23_arm64-setup.exe`.
 
 **What this build is.** Every one of the 34 changes Astra made between 24 and 26 Nov was checked: kept with a test that proves it, fixed, or taken out. Checks passed on both the DGX and the PC:
 - 54,804 unit tests;
