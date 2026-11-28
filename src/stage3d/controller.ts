@@ -118,6 +118,8 @@ export class StageController {
   private flatFallback = false;
   /** The last probe's verdict, for the shot scenes and the e2e. */
   lastProbe: ProbeVerdict | null = null;
+  /** The engine being built (`ensureBackend`), settled once it is up, flat or thrown away. */
+  private building: Promise<void> | null = null;
   readonly scheduler: FrameScheduler;
   private readonly adaptive: Adaptive;
   private readonly rate: TakeRate;
@@ -317,8 +319,9 @@ export class StageController {
    * The view stays hidden, so the scheduler stays paused and no frame is drawn
    * beyond the frame-time guard's own.
    */
-  prewarm(): void {
+  prewarm(): Promise<void> {
     if (this.attached && this.snap.mode === "idle") this.ensureBackend(true);
+    return this.building ?? Promise.resolve();
   }
 
   setTakeRunning(on: boolean): void {
@@ -379,7 +382,7 @@ export class StageController {
       pluck: (s, f, k) => this.pluck(s, f, k),
       sweep: () => this.sweep(),
       setTakeRunning: (on) => this.setTakeRunning(on),
-      prewarm: () => this.prewarm(),
+      prewarm: () => void this.prewarm(),
       project: (s, f) => this.project(s, f),
       is3d,
     };
@@ -456,7 +459,7 @@ export class StageController {
     const gen = this.gen;
     const stale = () => gen !== this.gen;
     const ready = this.deps.ready ? this.deps.ready().catch(() => {}) : Promise.resolve();
-    Promise.all([this.deps.loadEngine(), ready])
+    const built = Promise.all([this.deps.loadEngine(), ready])
       .then(([m]) => {
         if (stale()) return null;
         if (this.deps.flat?.()) {
@@ -479,6 +482,22 @@ export class StageController {
           engine.dispose();
           return null;
         }
+        // Every shader program linked and first used here, off the Take (the
+        // prewarm runs this on an idle screen). The probe used to do it by
+        // accident, and does not run everywhere (`StageEngine.probe`). Built
+        // ahead of need, the probe's frames get a task of their own after it.
+        this.warmEngine(engine);
+        return inPieces ? new Promise<StageEngine>((r) => setTimeout(() => r(engine), 0)) : engine;
+      })
+      .then((engine) => {
+        if (!engine) return;
+        if (stale()) {
+          engine.dispose();
+          return;
+        }
+        // What the screens asked for while the engine was being built, read
+        // here, in the task that hands the engine over: a view that arrived
+        // between the prewarm's tasks is applied, not lost.
         // The window was resized while the engine loaded (a window restored
         // or maximised as the app starts): the renderer still has the size
         // it was made at, and nothing else would tell it. Without this the
@@ -493,19 +512,6 @@ export class StageController {
           engine.setView(this.snap.view, this.lastRect, true);
           // The screen that asked may still be settling as the engine lands (review e2fb, 2).
           this.settleRect();
-        }
-        // Every shader program linked and first used here, off the Take (the
-        // prewarm runs this on an idle screen). The probe used to do it by
-        // accident, and does not run everywhere (`StageEngine.probe`). Built
-        // ahead of need, the probe's frames get a task of their own after it.
-        this.warmEngine(engine);
-        return inPieces ? new Promise<StageEngine>((r) => setTimeout(() => r(engine), 0)) : engine;
-      })
-      .then((engine) => {
-        if (!engine) return;
-        if (stale()) {
-          engine.dispose();
-          return;
         }
         if (this.deps.probe && !this.passesProbe(engine, canvas)) {
           engine.dispose();
@@ -523,6 +529,10 @@ export class StageController {
       .catch((e: unknown) => {
         if (!stale()) this.toFallback(e);
       });
+    const building: Promise<void> = built.finally(() => {
+      if (this.building === building) this.building = null;
+    });
+    this.building = building;
   }
 
   /** The frame-time guard (`speed.ts`): false when this renderer is too slow to be a GPU. */

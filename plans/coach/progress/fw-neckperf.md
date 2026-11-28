@@ -157,3 +157,17 @@ Gates on `e242bd4e`, through the queue (job 4693, load 12-17):
     the same test passed, so the task was not a shader link.
   - Alone (job 4694, load 30-64), the test passed 6 of 6 on `e242bd4e`, with 0 long tasks. `71a619d4`, from before
     the review, also passed 6 of 6. I count it as load.
+
+## The RTX vitest failure on fixwave 17164d10 (2026-11-28)
+
+- **The test.** "prewarm builds the engine … and the first view uses it" waited one 5 ms timer. After F3 the prewarm
+  takes three tasks (build the engine, warm-up, hand-over), and on Windows the timers order differently. It now awaits
+  the promise that `StageController.prewarm()` returns, which settles when the build ends (up, flat or thrown away).
+  The `NeckStage` API still returns void.
+- **The app had a real case, and F3 made it.** After F3, the view, the notes, the palette and the size were applied in
+  the warm-up's task. A Session view that arrived between that task and the hand-over was recorded, but never given to
+  the engine: the 3D neck came up with the camera somewhere else. It is a one-task window, for example pressing Start
+  just as Today's prewarm runs.
+  - Fix: the warm-up's task only warms. Everything the screens asked for while the engine was being built is read and
+    applied in the hand-over task, as it was before F3.
+  - Test: "a view that arrives between the prewarm's tasks is the one the engine shows". It fails with the old order.
