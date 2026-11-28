@@ -8818,7 +8818,7 @@ impl MetronomeEngine {
                     Some(d) => d,
                     None => {
                         if let Some(m) = &manual_output {
-                            m.install(Box::new(move |data: &mut [f32]| render(data, None)));
+                            m.install(Box::new(move |data: &mut [f32]| render(data)));
                         }
                         break 'stream None;
                     }
