@@ -2008,6 +2008,7 @@ impl TimingAnalyzer {
                         acoustic: onset.rhythm_ts_ns.is_some(),
                         confidence: onset.confidence,
                         rival: had_rival,
+                        tick_ns: beat.ts_ns,
                     });
 
                     // Deviation after calibration (what the player feels)

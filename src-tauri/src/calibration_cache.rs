@@ -305,7 +305,7 @@ pub fn absorb(
     // Inside "agrees" a session still confirms a noted figure when it is
     // nearer that than the stored lag (which the first session moved).
     let nearer_the_noted = believed.pending.as_ref().is_some_and(|p| (p.offset_ms - measured).abs() < apart.abs());
-    if confirms_only || (apart.abs() <= agrees_ms && !matched) {
+    if confirms_only || (apart.abs() <= agrees_ms && !matched && !(repeats && nearer_the_noted)) {
         // The rig is still where the stored figure says: the entry is kept
         // from running out. It is not moved: the click's reading is the
         // weaker one, fine-grid notes are paired inside a window so narrow
@@ -331,7 +331,10 @@ pub fn absorb(
         // the player, and it is taken back at once however wide their bands.
         let came_from = (!repeats).then(|| PendingLag {
             offset_ms: believed.offset_ms,
-            notes: REPLACE_AFTER_NOTES,
+            // Short of enough by a session's least: any estimate at all
+            // completes it, and the figure gone back to is that session's
+            // as much as the old one.
+            notes: REPLACE_AFTER_NOTES - crate::lag_evidence::ESTIMATE_MIN_NOTES as u32,
             sessions: 1,
             noted_secs: now_secs,
             apart_ms: 0.0,
@@ -852,6 +855,12 @@ mod tests {
         let (back, did) = absorb(Some(&entry), &measured(41.0, 40), 6_000);
         assert_eq!(did, Absorbed::Replaced);
         assert!((back.unwrap().offset_ms - 40.0).abs() < 1.0);
+        // Back to where the session is, more than to where the entry was.
+        let (back, _) = absorb(Some(&entry), &measured(52.0, 200), 6_000);
+        assert!((back.unwrap().offset_ms - 49.0).abs() < 1.0);
+        // The click's reading of the old figure is a return too, not
+        // agreement with the new one (30 ms is "agrees" at these bands).
+        assert_eq!(absorb(Some(&entry), &from_the_click(45.0, 100), 6_000).1, Absorbed::Replaced);
         // It was the rig: the next session agrees, and the old lag is
         // forgotten without counting as the player's wander.
         let (stays, did) = absorb(Some(&entry), &measured(76.0, 40), 6_000);

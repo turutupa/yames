@@ -105,10 +105,10 @@ pub const SAMPLES_KEPT: usize = 1024;
 /// A session's estimate is handed over again each time this many more notes
 /// are in it, so that a session that never ends cleanly is not lost.
 pub const HAND_OVER_EVERY_NOTES: usize = 64;
-/// The matcher is starved when the notes it paired are less than this share
-/// of the clicks that had a note against them, while a coarse grid was
-/// scored. By clicks, not notes: a strummed chord is several onsets and one
-/// pairing.
+/// The matcher is starved when the clicks in whose beat it paired a note are
+/// less than this share of the clicks that had a note against them, while a
+/// coarse grid was scored. By clicks, not notes: a strummed chord is several
+/// onsets and one pairing, and eighths are two pairings a click.
 pub const STARVED_BELOW: f64 = 0.3;
 
 /// The matcher follows a session when it paired a note on this share of the
@@ -153,6 +153,8 @@ pub struct MatchedNote {
     pub confidence: f32,
     /// Another note was inside this tick's window.
     pub rival: bool,
+    /// The tick it was paired with, ns.
+    pub tick_ns: u64,
 }
 
 fn median_of(sorted: &[f64]) -> f64 {
@@ -245,8 +247,10 @@ fn steady_stretches(offsets_ms: &[f64]) -> Option<LagEstimate> {
 pub struct LagEvidence {
     /// Notes the matcher has paired, of any kind.
     matched_seen: usize,
-    /// Acoustic notes the matcher has paired on a coarse grid.
-    matched_coarse: usize,
+    /// Quarter clicks, while a coarse grid was scored, in whose beat the
+    /// matcher paired an acoustic note; and the last such click.
+    clicks_matched: usize,
+    last_click_matched_ns: u64,
     /// `stamp - tick` of the matched notes that are evidence, oldest first.
     matched: VecDeque<f64>,
     /// The same on a finer grid.
@@ -284,7 +288,13 @@ impl LagEvidence {
         }
         let coarse = note.step_ms >= MIN_STEP_MS;
         if coarse {
-            self.matched_coarse += 1;
+            // The click whose beat the tick is in: the last one at or before
+            // it (the loop hands the clicks of a pass over before it pairs).
+            let click_ns = self.clicks.iter().rev().map(|c| c.0).find(|&c| c <= note.tick_ns).unwrap_or(note.tick_ns);
+            if click_ns != self.last_click_matched_ns {
+                self.last_click_matched_ns = click_ns;
+                self.clicks_matched += 1;
+            }
         }
         if self.matched_seen <= WARM_UP_NOTES
             || note.rival
@@ -375,20 +385,20 @@ impl LagEvidence {
     }
 
     /// Whether the matcher is not following this session: while it scored a
-    /// coarse grid, it paired fewer notes than [`STARVED_BELOW`] of the
-    /// clicks that had one.
+    /// coarse grid, it paired a note in fewer than [`STARVED_BELOW`] of the
+    /// beats that had one.
     pub fn starved(&self) -> bool {
         self.placed >= WARM_UP_NOTES + ESTIMATE_MIN_NOTES
-            && (self.matched_coarse as f64) < STARVED_BELOW * self.clicks_played as f64
+            && (self.clicks_matched as f64) < STARVED_BELOW * self.clicks_played as f64
     }
 
     /// Whether the matcher follows this session: while it scored a coarse
-    /// grid it paired a note on [`FOLLOWED_FROM`] of the clicks that had one.
+    /// grid it paired a note in [`FOLLOWED_FROM`] of the beats that had one.
     /// Between starved and followed it pairs some notes and loses others (a
     /// rig at its deadline, where only the early notes arrive in time), and
     /// what it pairs is not a fair sample of anything.
     pub fn followed(&self) -> bool {
-        self.matched_coarse as f64 >= FOLLOWED_FROM * self.clicks_played as f64
+        self.clicks_matched as f64 >= FOLLOWED_FROM * self.clicks_played as f64
     }
 
     /// The session's estimate so far. Starved: from the notes against the
@@ -439,7 +449,7 @@ mod tests {
     use super::*;
 
     fn note(offset_ms: f64) -> MatchedNote {
-        MatchedNote { offset_ms, step_ms: 500.0, acoustic: true, confidence: 1.0, rival: false }
+        MatchedNote { offset_ms, step_ms: 500.0, acoustic: true, confidence: 1.0, rival: false, tick_ns: 0 }
     }
 
     /// Offsets spread evenly `spread` either side of `centre`.
@@ -556,7 +566,7 @@ mod tests {
                 let stamp = tick as i64 + (position * quarter_ms as f64) as i64 * MS as i64 + (lag_ms + jitter) * MS as i64;
                 evidence.heard(stamp as u64);
                 if let Some(step_ms) = paired {
-                    evidence.matched(MatchedNote { step_ms, ..note(lag_ms as f64) });
+                    evidence.matched(MatchedNote { step_ms, tick_ns: tick + (position * quarter_ms as f64) as u64 * MS, ..note(lag_ms as f64) });
                 }
             }
         }
@@ -590,7 +600,7 @@ mod tests {
             let tick = (10_000 + beat * 600) * MS;
             evidence.tick(tick, 600.0, 600.0);
             evidence.heard(tick + 40 * MS);
-            evidence.matched(note(40.0));
+            evidence.matched(MatchedNote { tick_ns: tick, ..note(40.0) });
             evidence.heard(tick + 490 * MS);
         }
         assert!(!evidence.starved());
@@ -623,12 +633,17 @@ mod tests {
         for beat in 0..200u64 {
             let tick = (10_000 + beat * 600) * MS;
             evidence.tick(tick, 600.0, 600.0);
+            // Eighths; in every other beat both arrive too late.
             let late = beat % 2 == 1;
-            evidence.heard(tick + if late { 125 } else { 95 } * MS);
-            if !late {
-                evidence.matched(note(95.0));
+            for eighth in [0, 300] {
+                evidence.heard(tick + (eighth + if late { 125 } else { 95 }) * MS);
+                if !late {
+                    evidence.matched(MatchedNote { step_ms: 300.0, tick_ns: tick + eighth * MS, ..note(95.0) });
+                }
             }
         }
+        // As many notes paired as there were clicks played, and half the
+        // beats with none.
         assert!(!evidence.starved() && !evidence.followed());
         assert_eq!(evidence.estimate(), None);
     }
@@ -655,7 +670,7 @@ mod tests {
             for string in 0..4 {
                 evidence.heard(tick + (40 + 12 * string) * MS);
             }
-            evidence.matched(MatchedNote { rival: true, ..note(40.0) });
+            evidence.matched(MatchedNote { rival: true, tick_ns: tick, ..note(40.0) });
         }
         assert!(!evidence.starved() && evidence.followed(), "a quarter of the onsets paired, and every click");
     }

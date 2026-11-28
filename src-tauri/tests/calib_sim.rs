@@ -283,6 +283,7 @@ fn play(
                     acoustic: true,
                     confidence: if rng.unit() < 0.05 { 0.3 } else { 0.9 },
                     rival,
+                    tick_ns: ns(start_ms + point as f64 * step_ms),
                 });
             }
             if let Some(estimate) = evidence.hand_over(false) {
