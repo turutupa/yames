@@ -170,3 +170,67 @@ YAMES_VERIFY_OCTAVE_ONSET=onset:0.25 YAMES_NOTE_MODEL=<model.nnef.tar> \
   npm run detect:bench -- run --suite dead-strings --check --out .detect-bench/ds-<tag>
 python3 tools/ml/scripts/oct_summary.py <log of /tmp/ml7-oct-dev.sh> octoff-BP octonset:0.25-n1i-s2 ...
 ```
+
+## v2 (leg 8, 2026-11-27): the review's fixes, and measured again
+
+Commit b91f01c3 on this branch (merged with mvp-ml: bench synth 2, the
+soft-rise flag). Findings 1, 3, 6, 7, 8 and the stamp of 5 are fixed:
+
+- trigger: a written tone of the chord 12, 24 or 36 semitones **below**
+  (with `nineteen`, 19 or 31), sounding over the note, that **plainly
+  started** (its onset output >= `partner`, default 0.5);
+- the tone's own start is the **onset output alone**, peak within
+  +-40 ms (`OCTAVE_WINDOW_S`) of the strum, lag in;
+- the soft path reads the partner capped, as the verdict;
+- the env var is read once (`octave_rule()`, `OnceLock`, logged to
+  stderr); `verify_with` keeps mvp-ml's signature with the rule off,
+  `verify_rules` takes it; out-of-range partners are skipped; the bench
+  stamps `about.verifyOctaveOnset`;
+- settings: `YAMES_VERIFY_OCTAVE_ONSET=own=<t>,ratio=<r>,partner=<p>,
+  nineteen,probe` (own: fires under t; ratio: under r x the partner's onset;
+  the larger of the two); `probe` records [own, octave partner, 19 partner]
+  in `Verdict.octave` / `VerifiedNote.octave` / the bench row
+  (`verifierOctave`) and changes nothing;
+- six unit tests (lower tone never doubted, partner must start and sound,
+  ratio, nineteen, probe inert, parsing).
+
+Grid simulated from probe runs (`tools/ml/scripts/oct_sim.py`, table
+`octave-onset-rule-v2-sim.md`; exact for verdicts), three settings confirmed
+with real runs (`~/projects/.ml8/oct-confirm.sh`, tags `oc<setting>-<model>`):
+fast bench against `fast-synth2.json`, GuitarSet 05, suite against
+`dead-strings-synth2.json`.
+
+| setting | model | fast check (worse) | GS05 chord declined / confirmed | suite dead octave heard /154 | dead plain /56 | clean octave confirmed % |
+|---|---|---|---|---|---|---|
+| off | BP | 0 | 3.9 / 82.7 | 12 | 0 | 57.0 |
+| own=0.5 | BP | **0** | 3.9 / 82.6 | 12 | 0 | 57.0 |
+| ratio=0.5 | BP | **0** | 3.9 / 82.7 | 12 | 0 | 57.0 |
+| ratio=0.7 | BP | **0** | 3.9 / 82.7 | 12 | 0 | 57.0 |
+| off | n1i-s2 | 1 (slide_to timing, bench synth 2) | 3.6 / 88.8 | 102 | 17 | 89.6 |
+| own=0.5 | n1i-s2 | 1 (the same) | 3.6 / 88.5 | 60 | 17 | 76.0 |
+| ratio=0.5 | n1i-s2 | 1 | 3.6 / 88.6 | 65 | 17 | 78.6 |
+| ratio=0.7 | n1i-s2 | 1 | 3.6 / 88.2 | 53 | 17 | 69.9 |
+| off | n1j-c | 1 | 3.7 / 88.5 | 70 | 14 | 87.5 |
+| own=0.5 | n1j-c | 1 | 3.7 / 88.2 | 32 | 14 | 76.2 |
+| ratio=0.5 | n1j-c | 1 | 3.7 / 88.4 | 40 | 14 | 78.7 |
+| ratio=0.7 | n1j-c | 1 | 3.7 / 87.9 | 27 | 14 | 71.5 |
+
+Reading: **v2 meets both bars of the brief.** With Basic Pitch it is 0
+worse on the fast bench and the suite at every setting tried, and it does not
+move BP's dead-string numbers (with the partner rule the BP leaks it would
+catch are not there: BP's own G3 reads are weak). With N1 it cuts the octave
+leak 40-60%: n1i-s2 102 -> 53-65, n1j-c 70 -> 27-40 of 154. It does **not**
+close it (BP 12), it does not touch the 14-17 "plain" leaks, and it costs
+11-20 points of clean octave tones confirmed on the suite (89.6 -> 70-79;
+still above BP's 57), while GuitarSet 05 barely moves (88.8 -> 88.2-88.6, no
+more declined: the rule only says "couldn't tell"). The fast-bench "1 worse"
+of the N1 rows is not the rule's: every synth-v1-trained N1 is 1 worse on
+bench synth 2 (slid-to timing), rule on or off.
+
+Best trade, if kept: `own=0.5` (with `ratio=0.7` the stronger, costlier
+alternative). It needs a second review of v2 before going anywhere; it
+remains off by default. Review questions: is `partner=0.5` on the onset
+output robust on real audio (GuitarSet octave-partner chord tones confirmed
+57.0 -> 56.2 with BP, 77.0 -> 73.8 with n1i-s2 at own=0.5, in simulation)? Is
+UNSURE on a clean octave tone acceptable for the pass bars of chord
+Exercises (Take passes did not move on the fast bench)?
