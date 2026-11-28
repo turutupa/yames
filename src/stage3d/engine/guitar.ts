@@ -702,9 +702,29 @@ export function createGuitar({ tier, overlay, palette }: { tier: number; overlay
     return busy;
   }
 
+  /**
+   * A note marker, painted (disc and letter), out of the pool and out of
+   * sight, so the engine's warm-up frame (`StageEngine.warm`) draws every
+   * kind of material a Take can show. The returned function puts it back.
+   */
+  function spareNote(): () => void {
+    const n = pool.pop() ?? makeNote();
+    n.kind = null;
+    placeNote(n, { s: 3, f: 5, kind: "now", t: "5" });
+    styleNote(n, "now", "5");
+    n.o = n.to = 0;
+    n.disc.material.opacity = n.label.material.opacity = n.halo.material.opacity = 0;
+    n.disc.visible = n.label.visible = n.halo.visible = true;
+    return () => {
+      n.disc.visible = n.label.visible = n.halo.visible = false;
+      pool.push(n);
+    };
+  }
+
   return {
     root,
     overlayGroup,
+    spareNote,
     setNotes,
     setPalette,
     pluck,

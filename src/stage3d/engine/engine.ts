@@ -23,6 +23,7 @@ import type { NeckKind, NeckNote } from "../api";
 import { isHardwareDirect3D } from "../webgl";
 import type { EngineOptions, SlotRect, StageEngine, VisibleView } from "../engineTypes";
 import { framingFor } from "../framing";
+import { warmFrame } from "./warm";
 import { pickTier, tierSettings, type QualityStep, type Tier } from "../quality";
 import { neckPalette, type NeckPalette } from "../neckTheme";
 import { NOTE_R, OPEN_K, createGuitar, type Guitar } from "./guitar";
@@ -367,6 +368,11 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
       renderer.render(overlay, camera);
       renderer.autoClear = true;
       return busy;
+    },
+    warm() {
+      if (lost) return;
+      applyRig();
+      warmFrame(renderer, scene, overlay, camera, guitar.spareNote);
     },
     lowerQuality(step: QualityStep, scale: number): boolean {
       if (step === "resolution") {

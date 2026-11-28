@@ -474,10 +474,10 @@ export class StageController {
       })
       .then((engine) => (engine && inPieces ? new Promise<StageEngine>((r) => setTimeout(() => r(engine), 0)) : engine))
       .then((engine) => {
-        if (!engine) return;
+        if (!engine) return null;
         if (stale()) {
           engine.dispose();
-          return;
+          return null;
         }
         // The window was resized while the engine loaded (a window restored
         // or maximised as the app starts): the renderer still has the size
@@ -493,6 +493,19 @@ export class StageController {
           engine.setView(this.snap.view, this.lastRect, true);
           // The screen that asked may still be settling as the engine lands (review e2fb, 2).
           this.settleRect();
+        }
+        // Every shader program linked and first used here, off the Take (the
+        // prewarm runs this on an idle screen). The probe used to do it by
+        // accident, and does not run everywhere (`StageEngine.probe`). Built
+        // ahead of need, the probe's frames get a task of their own after it.
+        this.warmEngine(engine);
+        return inPieces ? new Promise<StageEngine>((r) => setTimeout(() => r(engine), 0)) : engine;
+      })
+      .then((engine) => {
+        if (!engine) return;
+        if (stale()) {
+          engine.dispose();
+          return;
         }
         if (this.deps.probe && !this.passesProbe(engine, canvas)) {
           engine.dispose();
@@ -553,8 +566,20 @@ export class StageController {
     this.lostTimer = null;
     this.lost = false;
     this.updatePaused();
+    // three rebuilds every program after a restore, lazily: link them all now
+    // (review fw-neckperf F1), not in the first Take frame that needs one.
+    if (this.engine) this.warmEngine(this.engine);
     this.scheduler.invalidate();
   };
+
+  /** `StageEngine.warm`; a warm-up that fails leaves the programs to their first use. */
+  private warmEngine(engine: StageEngine) {
+    try {
+      engine.warm();
+    } catch {
+      /* drawn on first use instead */
+    }
+  }
 
   private onVisibility = () => this.updatePaused();
 

@@ -28,6 +28,12 @@ export interface StageEngine {
   frame(dt: number): boolean;
   lowerQuality(step: QualityStep, dprScale: number): boolean;
   /**
+   * Draw one invisible frame with every object the neck can show, so each
+   * shader program is linked and first used now, while the stage is built
+   * (on an idle screen, by the prewarm), rather than in a Take frame.
+   */
+  warm(): void;
+  /**
    * Draw `frames` frames back to back, waiting for each to finish on the GPU
    * (a one-pixel read), and give the time of each in ms. The renderer string
    * can lie (WebKitGTK says "Apple GPU" whatever draws), the clock cannot:
