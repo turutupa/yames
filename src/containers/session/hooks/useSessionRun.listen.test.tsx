@@ -6,7 +6,7 @@
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
-import { DEFAULT_TEST_STATE, mockInvoke, setInvokeResponse } from "../../../test/mocks";
+import { DEFAULT_TEST_STATE, mockInvoke, mockListen, setInvokeResponse } from "../../../test/mocks";
 import { useSessionRun } from "./useSessionRun";
 import type { SessionRunInput } from "./useSessionRun";
 import { LISTEN_SOUND_KEY } from "../../../session/listenDemo";
@@ -116,6 +116,45 @@ describe("useSessionRun — listen first", () => {
     await waitFor(() => expect(h.result.current.prepared).toBe(true));
     expect(h.result.current.run.outcomes).toEqual([]);
     expect(takeLoads().at(-1)![1]).not.toHaveProperty("backing.tracks.0.guide", true);
+  });
+
+  it("a play-along that runs to its end saves and scores nothing; only the player's Start begins a graded Take", async () => {
+    const h = mount();
+    await playOne(h);
+    const inputAsks = h.startInput.mock.calls.length;
+    const schedules = calls("load_score_schedule").length;
+    const pathStates = calls("save_path_state").map(([, a]) => JSON.stringify(a));
+    act(() => h.result.current.listen.start("playAlong"));
+    await waitFor(() => expect(playing(true)).toHaveLength(1));
+    h.set({ isPlaying: true });
+    expect(h.result.current.listen.playingAlong).toBe(true);
+    // Nothing for the scorer while it plays.
+    expect(calls("load_score_schedule")).toHaveLength(schedules);
+    // The song plays to its last note and stops itself, with nobody pressing anything.
+    const ended = mockListen.mock.calls.filter(([event]) => event === "jam-ended").at(-1);
+    expect(ended, "the play-along does not listen for its own end").toBeDefined();
+    act(() => (ended![1] as () => void)());
+    h.set({ isPlaying: false });
+    await waitFor(() => expect(h.result.current.listen.active).toBe(false));
+    await waitFor(() => expect(h.result.current.prepared).toBe(true));
+    // Still the ready screen, its Take loaded again but not started: nothing scored or saved.
+    expect(h.result.current.run.phase).toBe("ready");
+    expect(h.result.current.run.outcomes).toEqual([]);
+    expect(calls("save_attempt")).toHaveLength(0);
+    expect(calls("save_path_take")).toHaveLength(0);
+    expect(calls("save_path_state").map(([, a]) => JSON.stringify(a))).toEqual(pathStates);
+    expect(h.startInput.mock.calls.length).toBe(inputAsks);
+    expect(playing(true)).toHaveLength(1);
+    // The input is the player's again, and only their Start begins a Take, on the Take's own song.
+    expect(gates().at(-1)?.on).toBe(false);
+    act(() => h.result.current.actions.go());
+    await waitFor(() => expect(playing(true)).toHaveLength(2));
+    const order = mockInvoke.mock.calls.map(([c]) => c);
+    expect(order.lastIndexOf("load_score_schedule")).toBeGreaterThan(-1);
+    expect(order.lastIndexOf("load_score_schedule")).toBeLessThan(order.lastIndexOf("set_playing"));
+    expect(takeLoads().at(-1)![1]).not.toHaveProperty("backing.tracks.0.guide", true);
+    h.set({ isPlaying: true });
+    expect(h.result.current.run.phase).toBe("playing");
   });
 
   it.each(["intermediate", "advanced"])("offers only the one-pass demo for a %s exercise", async (level) => {
