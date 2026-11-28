@@ -44,7 +44,7 @@ SETS = {"synth-v1": 0.55, "guitarset-v1": 0.25, "techs-v1": 0.20}
 # by it, so a trained head keeps the timing the verifier was tuned on. The real
 # sets are later than the synthetic one because their annotations are (Basic
 # Pitch learnt its timing from GuitarSet's).
-SHIFT = {"synth-v1": 0.5, "synth-oct-v1": 0.5, "synth-oct-v2": 0.5, "guitarset-v1": 0.9, "techs-v1": 0.8}
+SHIFT = {"synth-v1": 0.5, "synth-v3": 0.5, "synth-oct-v1": 0.5, "synth-oct-v2": 0.5, "synth-dead-v1": 0.5, "guitarset-v1": 0.9, "techs-v1": 0.8}
 
 
 def keep(take, item):
