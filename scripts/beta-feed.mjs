@@ -16,13 +16,20 @@
  * latest.json`), winget and Homebrew never see any of it.
  *
  *   node scripts/beta-feed.mjs version <stableVersion> <runNumber>
- *   node scripts/beta-feed.mjs overlay <betaVersion> <outFile>
- *   node scripts/beta-feed.mjs collect <label> <betaVersion> <bundleDir> <outDir>
+ *   node scripts/beta-feed.mjs overlay <betaVersion> <outFile> [--unsigned]
+ *   node scripts/beta-feed.mjs collect <label> <betaVersion> <bundleDir> <outDir> [--stable]
  *   node scripts/beta-feed.mjs latest <betaVersion> <notesFile> <fragmentsDir> <existingLatest|-> <outFile>
  *   node scripts/beta-feed.mjs android <betaVersion> <versionCode> <apk> <notesFile> <outFile>
  *   node scripts/beta-feed.mjs stale <latest.json|-> <android-beta.json|-> <assetNamesFile>
+ *   node scripts/beta-feed.mjs verify <file> <signature (base64 .sig content) | @sigFile> <pubkey|@tauri.conf.json>
+ *   node scripts/beta-feed.mjs stable-latest <version> <fragmentsDir> <existingLatest> <outFile>
+ *   node scripts/beta-feed.mjs check-feed <latest.json> <betaVersion> [label...]
+ *
+ * `windows-arm64`, `verify`, `stable-latest` and `check-feed` are for
+ * scripts/publish-beta-local.sh (an ARM64 installer built on a PC, signed on
+ * the DGX); beta.yml does not use them.
  */
-import { createHash } from "node:crypto";
+import { createHash, createPublicKey, verify as cryptoVerify } from "node:crypto";
 import {
   copyFileSync,
   existsSync,
@@ -78,12 +85,18 @@ export function betaVersionCode(version) {
   return code;
 }
 
-/** The `--config` overlay a beta build is made with. Stable's file is never edited. */
-export function betaOverlay(version) {
-  return {
+/**
+ * The `--config` overlay a beta build is made with. Stable's file is never edited.
+ * `unsigned`: no updater signature at build time (a local build on a PC
+ * without the key; scripts/publish-beta-local.sh signs the installer after).
+ */
+export function betaOverlay(version, { unsigned = false } = {}) {
+  const overlay = {
     version,
     plugins: { updater: { endpoints: [BETA_LATEST_JSON_URL] } },
   };
+  if (unsigned) overlay.bundle = { createUpdaterArtifacts: false };
+  return overlay;
 }
 
 export function assetUrl(name) {
@@ -102,6 +115,12 @@ const LABELS = {
     dir: "nsis",
     match: (f) => f.endsWith("-setup.exe"),
     keys: ["windows-x86_64-nsis", "windows-x86_64"],
+  },
+  // Built locally (scripts/build-windows-arm64.ps1), not by beta.yml.
+  "windows-arm64": {
+    dir: "nsis",
+    match: (f) => f.endsWith("-setup.exe"),
+    keys: ["windows-aarch64-nsis", "windows-aarch64"],
   },
   linux: {
     dir: "appimage",
@@ -142,7 +161,11 @@ function only(dir, match, what) {
  * latest.json entries for it. The signature is the `.sig` tauri wrote next to
  * the artifact, signed with TAURI_SIGNING_PRIVATE_KEY.
  */
-export function collect(label, version, bundleDir, outDir) {
+export function stableAssetUrl(version, name) {
+  return `https://github.com/${REPO}/releases/download/v${version}/${encodeURIComponent(name)}`;
+}
+
+export function collect(label, version, bundleDir, outDir, { stable = false } = {}) {
   const spec = LABELS[label];
   if (!spec) throw new Error(`unknown desktop label: ${label}`);
   mkdirSync(outDir, { recursive: true });
@@ -158,7 +181,8 @@ export function collect(label, version, bundleDir, outDir) {
   copyFileSync(artifact, join(outDir, name));
   const signature = readFileSync(sigPath, "utf8").trim();
   const platforms = {};
-  for (const key of spec.keys) platforms[key] = { signature, url: assetUrl(name) };
+  const url = stable ? stableAssetUrl(version, name) : assetUrl(name);
+  for (const key of spec.keys) platforms[key] = { signature, url };
   const files = [name];
   if (spec.extra) {
     const extra = only(join(bundleDir, spec.extra.dir), spec.extra.match, `${label} installer`);
@@ -251,6 +275,89 @@ export function staleAssets(assetNames, latest, android) {
   );
 }
 
+/**
+ * Check a tauri updater signature the way tauri-plugin-updater does
+ * (minisign-verify): `signatureB64` is the .sig file's content (base64 of a
+ * minisign signature file), `pubkeyB64` is tauri.conf.json's
+ * plugins.updater.pubkey (base64 of a minisign public key file). Checks the
+ * key id, the signature over the file (BLAKE2b-512 prehashed for "ED") and
+ * the global signature over the trusted comment. Returns { keyId, trusted };
+ * throws on any mismatch.
+ */
+export function verifySignature(fileBytes, signatureB64, pubkeyB64) {
+  const lines = (b64) => Buffer.from(String(b64).trim(), "base64").toString("utf8").split(/\r?\n/);
+  const [, pkLine] = lines(pubkeyB64);
+  const pk = Buffer.from(pkLine || "", "base64");
+  if (pk.length !== 42 || pk.subarray(0, 2).toString() !== "Ed") throw new Error("not a minisign public key");
+  const sl = lines(signatureB64);
+  const sig = Buffer.from(sl[1] || "", "base64");
+  if (sig.length !== 74) throw new Error("not a minisign signature");
+  const alg = sig.subarray(0, 2).toString();
+  if (alg !== "ED" && alg !== "Ed") throw new Error(`unknown signature algorithm ${alg}`);
+  const keyId = (b) => Buffer.from(b).reverse().toString("hex").toUpperCase();
+  if (!sig.subarray(2, 10).equals(pk.subarray(2, 10))) {
+    throw new Error(`signed with key ${keyId(sig.subarray(2, 10))}, the app trusts ${keyId(pk.subarray(2, 10))}`);
+  }
+  const key = createPublicKey({
+    key: Buffer.concat([Buffer.from("302a300506032b6570032100", "hex"), pk.subarray(10)]),
+    format: "der",
+    type: "spki",
+  });
+  const msg = alg === "ED" ? createHash("blake2b512").update(fileBytes).digest() : fileBytes;
+  if (!cryptoVerify(null, msg, key, sig.subarray(10))) throw new Error("the signature does not match the file");
+  const tc = /^trusted comment: (.*)$/.exec(sl[2] || "");
+  if (!tc) throw new Error("no trusted comment");
+  const global = Buffer.from(sl[3] || "", "base64");
+  if (!cryptoVerify(null, Buffer.concat([sig.subarray(10), Buffer.from(tc[1])]), key, global)) {
+    throw new Error("the trusted comment's signature does not match");
+  }
+  return { keyId: keyId(pk.subarray(2, 10)), trusted: tc[1] };
+}
+
+/**
+ * A stable release's latest.json with locally built platforms ADDED (the
+ * ARM64 installer of a release release.yml already published). Never
+ * replaces an entry release.yml wrote, never changes version/notes/pub_date.
+ */
+export function stableMerge({ version, fragments, existing }) {
+  if (!existing || existing.version !== version) {
+    throw new Error(`the release's latest.json is ${existing?.version ?? "missing"}, not ${version}`);
+  }
+  if (/-/.test(version)) throw new Error(`${version} is not a stable version`);
+  const platforms = { ...existing.platforms };
+  for (const f of fragments) {
+    if (f.version !== version) throw new Error(`fragment ${f.label} is ${f.version}, not ${version}`);
+    for (const [k, v] of Object.entries(f.platforms)) {
+      if (platforms[k] && JSON.stringify(platforms[k]) !== JSON.stringify(v)) {
+        throw new Error(`latest.json already has ${k}; refusing to replace what release.yml published`);
+      }
+      platforms[k] = v;
+    }
+  }
+  return { ...existing, platforms };
+}
+
+/**
+ * What a published beta latest.json must look like: the version asked for,
+ * every URL on the rolling beta release, every label's keys present.
+ */
+export function checkBetaFeed(feed, version, labels = []) {
+  const problems = [];
+  if (feed?.version !== version) problems.push(`version is ${feed?.version}, expected ${version}`);
+  if (!/^\d+\.\d+\.\d+-beta\.\d+$/.test(String(feed?.version))) problems.push("not a beta version");
+  if (typeof feed?.pub_date !== "string" || Number.isNaN(Date.parse(feed.pub_date))) problems.push("bad pub_date");
+  for (const [k, v] of Object.entries(feed?.platforms ?? {})) {
+    if (typeof v?.url !== "string" || !v.url.startsWith(BETA_DOWNLOAD_BASE)) problems.push(`${k} url is not on the beta release`);
+    if (typeof v?.signature !== "string" || !v.signature) problems.push(`${k} has no signature`);
+  }
+  for (const label of labels) {
+    for (const key of LABELS[label]?.keys ?? [`<unknown label ${label}>`]) {
+      if (!feed?.platforms?.[key]) problems.push(`no ${key}`);
+    }
+  }
+  return problems;
+}
+
 // ---------------------------------------------------------------------------
 
 function readJsonOrNull(path) {
@@ -285,12 +392,40 @@ function main(argv) {
       console.log(betaVersion(a[0], a[1]));
       return;
     case "overlay":
-      writeFileSync(a[1], JSON.stringify(betaOverlay(a[0]), null, 2) + "\n");
+      writeFileSync(a[1], JSON.stringify(betaOverlay(a[0], { unsigned: a[2] === "--unsigned" }), null, 2) + "\n");
       console.log(readFileSync(a[1], "utf8"));
       return;
     case "collect":
-      console.log(JSON.stringify(collect(a[0], a[1], a[2], a[3]), null, 2));
+      console.log(JSON.stringify(collect(a[0], a[1], a[2], a[3], { stable: a[4] === "--stable" }), null, 2));
       return;
+    case "verify": {
+      const at = (v) => (v.startsWith("@") ? readFileSync(v.slice(1), "utf8") : v);
+      let pub = a[2];
+      if (pub.startsWith("@")) {
+        const raw = readFileSync(pub.slice(1), "utf8");
+        pub = pub.endsWith(".json") ? JSON.parse(raw).plugins.updater.pubkey : raw;
+      }
+      const r = verifySignature(readFileSync(a[0]), at(a[1]), pub);
+      console.log(`signature OK: key ${r.keyId}, ${r.trusted.replace(/\t/g, " ")}`);
+      return;
+    }
+    case "stable-latest": {
+      const [version, fragmentsDir, existingPath, out] = a;
+      const fragments = readdirSync(fragmentsDir)
+        .filter((f) => /^fragment-.*\.json$/.test(f))
+        .map((f) => JSON.parse(readFileSync(join(fragmentsDir, f), "utf8")));
+      const merged = stableMerge({ version, fragments, existing: readJsonOrNull(existingPath) });
+      writeFileSync(out, JSON.stringify(merged, null, 2) + "\n");
+      console.log(JSON.stringify({ ...merged, platforms: Object.keys(merged.platforms) }, null, 2));
+      return;
+    }
+    case "check-feed": {
+      const [path, version, ...labels] = a;
+      const problems = checkBetaFeed(readJsonOrNull(path), version, labels);
+      if (problems.length) throw new Error(`feed ${path}: ${problems.join("; ")}`);
+      console.log(`feed OK: ${version}, ${labels.join(", ") || "no label asked"}`);
+      return;
+    }
     case "latest": {
       const [version, notesFile, fragmentsDir, existingPath, out] = a;
       const fragments = readdirSync(fragmentsDir)

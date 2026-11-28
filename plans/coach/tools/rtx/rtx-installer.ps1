@@ -20,6 +20,10 @@
                  scripts\build-windows-arm64.ps1 of the build clone: -TargetDir C:\yt-coach\tgt-inst,
                  -OutDir <OutDir>, -SkipNpmInstall, -Priority BelowNormal, the Vulkan SDK the probe build used.
                  Lists the drop folder before and after (read-only). Never starts the app.
+                 -BetaVersion X.Y.Z-beta.N / -Stable: the channel build-windows-arm64.ps1 makes (see its header;
+                 scripts/publish-beta-local.sh). -OwnScript: run C:\yt-coach\build-tools\build-windows-arm64.ps1
+                 (the publisher's copy, with its beta-feed.mjs) against the build clone (-Repo) instead of the
+                 build clone's own script, so a commit from before the beta mode can be built as a beta.
   Log: C:\yt-coach\logs\installer\<step>-<sha8>-<HHmmss>.log. Last line:
     PASS installer <sha> <file name> <bytes> <SHA-256> (<minutes> min)   or   FAIL installer <sha> <reason>
 #>
@@ -32,7 +36,10 @@ param(
   [string]$Build = "C:\yt-coach\build-repo",
   [string]$TargetDir = "C:\yt-coach\tgt-inst",
   [string]$OutDir = "C:\Users\delgado\Desktop\yames-test",
-  [string]$VulkanSdk = "C:\Users\delgado\src\yames-tools\VulkanSDK-1.4.313.0"
+  [string]$VulkanSdk = "C:\Users\delgado\src\yames-tools\VulkanSDK-1.4.313.0",
+  [string]$BetaVersion = "",
+  [switch]$Stable,
+  [switch]$OwnScript
 )
 $ErrorActionPreference = "Continue"
 try { (Get-Process -Id $PID).PriorityClass = "BelowNormal" } catch {}
@@ -186,14 +193,25 @@ DropList "before"
 $toolchains = (cmd /c "rustup toolchain list 2>&1") -join " "
 if ($toolchains -match "stable-aarch64-pc-windows-msvc") { $env:RUSTUP_TOOLCHAIN = "stable-aarch64-pc-windows-msvc" }
 $script = Join-Path $Build "scripts\build-windows-arm64.ps1"
+$chan = ""
+if ($BetaVersion) {
+  if ($BetaVersion -notmatch '^\d+\.\d+\.\d+-beta\.\d+$') { Release; Fail "-BetaVersion must be X.Y.Z-beta.N, got [$BetaVersion]" }
+  if ($Stable) { Release; Fail "-BetaVersion and -Stable are exclusive" }
+  $chan = " -BetaVersion $BetaVersion"
+} elseif ($Stable) { $chan = " -Stable" }
+if ($OwnScript) {
+  $script = Join-Path $bt "build-windows-arm64.ps1"
+  foreach ($f in $script, (Join-Path $bt "beta-feed.mjs")) { if (-not (Test-Path $f)) { Release; Fail "-OwnScript: no $f (the tools job copies it)" } }
+  $chan += " -Repo $Build"
+}
 $ps = "C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe"
-Say "start: build-windows-arm64.ps1 -SkipNpmInstall -Priority BelowNormal (hidden)"
-cmd /c "$ps -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File $script -VulkanSdk $VulkanSdk -TargetDir $TargetDir -OutDir $OutDir -SkipNpmInstall -Priority BelowNormal >> $log 2>&1"
+Say "start: $script$chan -SkipNpmInstall -Priority BelowNormal (hidden)"
+cmd /c "$ps -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File $script -VulkanSdk $VulkanSdk -TargetDir $TargetDir -OutDir $OutDir -SkipNpmInstall -Priority BelowNormal$chan >> $log 2>&1"
 $code = $LASTEXITCODE
 Say "build-windows-arm64.ps1 exit $code"
 # what was built, with what, and anything fetched from outside (a few lines, not the log)
 $nComp = @(Select-String -Path $log -Pattern '^\s*Compiling ').Count
-Select-String -Path $log -Pattern 'rustc: |cmake: |building .* with --features|Compiling yames|Finished .release|Download|Bundling|makensis|done in ' |
+Select-String -Path $log -Pattern 'rustc: |cmake: |overlay: |building .* with --features|Compiling yames|Finished .release|Download|Bundling|makensis|done in ' |
   Select-Object -First 25 | ForEach-Object { Write-Output ("  | " + $_.Line.Trim()) }
 Say "crates compiled in this build: $nComp"
 DropList "after"

@@ -22,6 +22,17 @@
     * The updater artifact is not signed (no TAURI_SIGNING_PRIVATE_KEY
       here), so the overlay turns createUpdaterArtifacts off. The version is
       <next minor>-local.<stamp>, which sorts above every -beta.N.
+    * -BetaVersion X.Y.Z-beta.N makes a BETA instead (scripts/publish-beta-local.sh):
+      the version and the updater endpoint of scripts/beta-feed.mjs's overlay
+      (the rolling `beta` release's latest.json), YAMES_CHANNEL=beta for vite,
+      still no signature here. With createUpdaterArtifacts on, NSIS's updater
+      artifact is the -setup.exe itself, so the DGX signs this very file
+      (`tauri signer sign`) and the key never reaches this PC.
+    * -Stable builds the version in tauri.conf.json with its own (stable)
+      endpoint and no YAMES_CHANNEL: the ARM64 installer of a release that
+      release.yml already published (publish-beta-local.sh --stable).
+    * -Repo builds another checkout with this copy of the script (the RTX's
+      installer flow runs the publisher's script against the build clone).
     * The installer is not code-signed: SmartScreen asks once
       ("More info" -> "Run anyway").
 
@@ -49,10 +60,15 @@ param(
   [ValidateSet("Idle","BelowNormal","Normal")]
   [string]$Priority = "BelowNormal",          # Normal = full throttle (owner's call)
   [int]$Jobs = 0,                             # cargo -j; 0 = all cores
-  [switch]$SkipNpmInstall
+  [switch]$SkipNpmInstall,
+  [string]$BetaVersion = "",                  # X.Y.Z-beta.N: a beta-channel build (see above)
+  [switch]$Stable,                            # the stable version and endpoint (see above)
+  [string]$Repo = ""                          # the checkout to build (default: this script's)
 )
 $ErrorActionPreference = "Stop"
-$repo = Split-Path -Parent $PSScriptRoot
+$repo = if ($Repo) { (Resolve-Path $Repo).Path } else { Split-Path -Parent $PSScriptRoot }
+if ($BetaVersion -and $Stable) { throw "-BetaVersion and -Stable are exclusive" }
+if ($BetaVersion -and $BetaVersion -notmatch '^\d+\.\d+\.\d+-beta\.\d+$') { throw "-BetaVersion must be X.Y.Z-beta.N, got '$BetaVersion'" }
 Set-Location $repo
 try { (Get-Process -Id $PID).PriorityClass = $Priority } catch {}
 if ($Jobs -gt 0) { $env:CARGO_BUILD_JOBS = "$Jobs" }
@@ -117,16 +133,31 @@ Step "cmake: $((cmake --version)[0])  ninja: $(ninja --version)  VULKAN_SDK=$env
 # --- frontend deps -----------------------------------------------------------
 if (-not $SkipNpmInstall) { Step "npm install"; npm install --no-audit --no-fund; if ($LASTEXITCODE) { throw "npm install failed" } }
 
-# --- local config overlay: no updater signature, a -local version ------------
+# --- config overlay: no updater signature here; the version per channel ------
 $stable = (Get-Content src-tauri\tauri.conf.json -Raw | ConvertFrom-Json).version
 $v = $stable.Split("-")[0].Split(".")
-$version = "{0}.{1}.0-local.{2}" -f $v[0], ([int]$v[1] + 1), (Get-Date -Format "yyMMddHHmm")
 New-Item -ItemType Directory -Force $TargetDir | Out-Null
 $overlay = Join-Path $TargetDir "local.conf.json"
-@{ version = $version; bundle = @{ createUpdaterArtifacts = $false } } | ConvertTo-Json -Depth 4 |
-  Set-Content -Encoding ascii $overlay
+if ($BetaVersion) {
+  # The beta's version and updater endpoint come from beta-feed.mjs, the same
+  # overlay beta.yml builds with; only the signature is left out. The copy
+  # NEXT TO THIS SCRIPT (with -Repo, the publisher's, not the built commit's).
+  $version = $BetaVersion
+  $env:YAMES_CHANNEL = "beta"
+  node (Join-Path $PSScriptRoot "beta-feed.mjs") overlay $version $overlay --unsigned | Out-Null
+  if ($LASTEXITCODE) { throw "beta-feed.mjs overlay failed ($LASTEXITCODE)" }
+} elseif ($Stable) {
+  $version = $stable
+  Remove-Item Env:YAMES_CHANNEL -ErrorAction SilentlyContinue
+  @{ bundle = @{ createUpdaterArtifacts = $false } } | ConvertTo-Json -Depth 4 | Set-Content -Encoding ascii $overlay
+} else {
+  $version = "{0}.{1}.0-local.{2}" -f $v[0], ([int]$v[1] + 1), (Get-Date -Format "yyMMddHHmm")
+  @{ version = $version; bundle = @{ createUpdaterArtifacts = $false } } | ConvertTo-Json -Depth 4 |
+    Set-Content -Encoding ascii $overlay
+}
+Step "overlay: $((Get-Content $overlay -Raw) -replace '\s+', ' ')"
 $sha = (git rev-parse --short HEAD)
-Step "building $version from $sha with --features $Features"
+Step "building $version from $sha with --features $Features (YAMES_CHANNEL=$env:YAMES_CHANNEL)"
 
 # --- build -------------------------------------------------------------------
 npx tauri build --bundles nsis --config $overlay -- --features $Features

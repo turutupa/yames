@@ -151,3 +151,74 @@ describe("notes for testers", () => {
     expect(script.cleanNotes("Plain notes\nwith two lines")).toBe("Plain notes\nwith two lines");
   });
 });
+
+describe("the local publisher's additions (scripts/publish-beta-local.sh)", () => {
+  // A minisign key pair in tauri's format, made here: the real key never enters a test.
+  function minisignPair() {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { generateKeyPairSync, sign, createHash } = require("node:crypto") as typeof import("node:crypto");
+    const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+    const raw = publicKey.export({ format: "der", type: "spki" }).subarray(12);
+    const id = Buffer.from([1, 2, 3, 4, 5, 6, 7, 8]);
+    const pub = Buffer.from(
+      `untrusted comment: minisign public key\n${Buffer.concat([Buffer.from("Ed"), id, raw]).toString("base64")}\n`,
+    ).toString("base64");
+    const signFile = (bytes: Buffer, alg = "ED") => {
+      const msg = alg === "ED" ? createHash("blake2b512").update(bytes).digest() : bytes;
+      const s = sign(null, msg, privateKey);
+      const trusted = "timestamp:1\tfile:x.exe";
+      const global = sign(null, Buffer.concat([s, Buffer.from(trusted)]), privateKey);
+      const blob = Buffer.concat([Buffer.from(alg), id, s]).toString("base64");
+      return Buffer.from(
+        `untrusted comment: sig\n${blob}\ntrusted comment: ${trusted}\n${global.toString("base64")}\n`,
+      ).toString("base64");
+    };
+    return { pub, signFile };
+  }
+
+  it("checks an updater signature as the plugin does, and refuses a changed file", () => {
+    const { pub, signFile } = minisignPair();
+    const file = Buffer.from("installer bytes");
+    expect(script.verifySignature(file, signFile(file), pub).keyId).toBe("0807060504030201");
+    expect(script.verifySignature(file, signFile(file, "Ed"), pub).trusted).toContain("file:x.exe");
+    expect(() => script.verifySignature(Buffer.from("other"), signFile(file), pub)).toThrow(/does not match/);
+    const other = minisignPair();
+    expect(() => script.verifySignature(file, signFile(file), other.pub)).toThrow(/does not match/);
+  });
+
+  it("the unsigned overlay only adds createUpdaterArtifacts: false", () => {
+    expect(script.betaOverlay("1.3.0-beta.23", { unsigned: true })).toEqual({
+      ...script.betaOverlay("1.3.0-beta.23"),
+      bundle: { createUpdaterArtifacts: false },
+    });
+    expect(script.betaOverlay("1.3.0-beta.23")).not.toHaveProperty("bundle");
+  });
+
+  it("a beta feed must stay on the beta release", () => {
+    const sig = { signature: "x" };
+    const ok = {
+      version: "1.3.0-beta.23",
+      pub_date: new Date().toISOString(),
+      platforms: {
+        "windows-aarch64": { ...sig, url: script.assetUrl("Yames_1.3.0-beta.23_arm64-setup.exe") },
+        "windows-aarch64-nsis": { ...sig, url: script.assetUrl("Yames_1.3.0-beta.23_arm64-setup.exe") },
+      },
+    };
+    expect(script.checkBetaFeed(ok, "1.3.0-beta.23", ["windows-arm64"])).toEqual([]);
+    const stable = { ...ok, platforms: { "windows-aarch64": { ...sig, url: "https://github.com/turutupa/yames/releases/latest/download/x.exe" } } };
+    expect(script.checkBetaFeed(stable, "1.3.0-beta.23", ["windows-arm64"]).join(" ")).toMatch(/not on the beta release.*no windows-aarch64-nsis/);
+    expect(script.checkBetaFeed({ ...ok, version: "1.3.0" }, "1.3.0", []).join(" ")).toMatch(/not a beta version/);
+  });
+
+  it("a stable merge only adds, and never replaces what release.yml wrote", () => {
+    const existing = { version: "1.4.0", notes: "n", pub_date: "d", platforms: { "windows-x86_64": { signature: "a", url: "u" } } };
+    const frag = { label: "windows-arm64", version: "1.4.0", platforms: { "windows-aarch64": { signature: "b", url: "v" } } };
+    expect(Object.keys(script.stableMerge({ version: "1.4.0", fragments: [frag], existing }).platforms)).toEqual([
+      "windows-x86_64",
+      "windows-aarch64",
+    ]);
+    const clash = { ...frag, platforms: { "windows-x86_64": { signature: "b", url: "v" } } };
+    expect(() => script.stableMerge({ version: "1.4.0", fragments: [clash], existing })).toThrow(/refusing to replace/);
+    expect(() => script.stableMerge({ version: "1.5.0", fragments: [frag], existing })).toThrow(/not 1.5.0/);
+  });
+});
