@@ -313,7 +313,7 @@ fn scatter(v: &mut [f64]) -> f64 {
 pub fn verifier_times(rows: &[Row]) -> BTreeMap<String, BTreeMap<u32, f64>> {
     let mut out: BTreeMap<String, BTreeMap<u32, f64>> = BTreeMap::new();
     let mut repeated = std::collections::BTreeSet::new();
-    for r in rows.iter().filter(|r| r.style == "good" && r.fault.is_none() && !r.kind.starts_with("chord_tone")) {
+    for r in rows.iter().filter(|r| r.style == "good" && r.fault.is_none() && !r.kind.starts_with("chord_tone") && verifier_timed(r)) {
         if let (Some(t), Some(truth)) = (r.verifier_t, r.t_played) {
             // a tenth of a millisecond: the file stays small, the spread does not move
             if out.entry(r.take.clone()).or_default().insert(r.note_id, ((t - truth) * 10_000.0).round() / 10.0).is_some() {
@@ -327,6 +327,36 @@ pub fn verifier_times(rows: &[Row]) -> BTreeMap<String, BTreeMap<u32, f64>> {
         out.remove(&take);
     }
     out
+}
+
+/// The slide suite (`--suite slides`, category `slides_wide`) times slid-to
+/// notes differently from the rest of the bench (review of 384befc8):
+/// - a Take's lag is taken from its picked notes only (a slide Take is half
+///   slid-to notes, which the verifier dates on their own clock, and a median
+///   over both groups falls between them);
+/// - a slid-to note's verifier time counts only when the verifier found it on
+///   the soft path (the target pitch rising, how = soft); the pick path dates
+///   some of them at the glide's start instead, a second mode tens of ms away
+///   that a robust spread cannot hold. The share it went that way is its own
+///   cell (`verifier_pick_share`, info).
+/// Nothing outside that category changes.
+fn sets_lag(r: &Row) -> bool {
+    !(r.category == "slides_wide" && r.kind == "slide_arrive")
+}
+
+fn verifier_timed(r: &Row) -> bool {
+    !(r.category == "slides_wide" && r.kind == "slide_arrive" && r.verifier_how != Some(How::Soft))
+}
+
+/// A timing cell that never gates: the fast bench's old slid-to cell (one
+/// Take, 4 notes a chain; relay call, leg 8: the slide suite gates instead),
+/// and the slide suite's per-chain timing cells (8 slid-to notes a Take, a
+/// frame on one moves them past a millisecond; only the pooled cells gate).
+pub fn advisory_timing(key: &str) -> bool {
+    let parts: Vec<&str> = key.split('|').collect();
+    is_timing(key)
+        && parts.len() == 4
+        && ((parts[2] == "slide_to" && parts[3] == "verifier_scatter_ms") || (matches!(parts[2], "slide_arrive" | "slide_leave") && parts[1] != "all"))
 }
 
 /// `verifier_scatter_ms` for the baseline and for this run, each measured over
@@ -347,8 +377,12 @@ pub fn paired_scatter(rows: &[Row], base: &BTreeMap<String, BTreeMap<u32, f64>>)
         if shared.len() < 4 {
             continue;
         }
-        let b_lag = median(&mut shared.iter().map(|s| s.1).collect::<Vec<_>>());
-        let n_lag = median(&mut shared.iter().map(|s| s.2).collect::<Vec<_>>());
+        let lagging: Vec<&(&Row, f64, f64)> = shared.iter().filter(|s| sets_lag(s.0)).collect();
+        if lagging.is_empty() {
+            continue;
+        }
+        let b_lag = median(&mut lagging.iter().map(|s| s.1).collect::<Vec<_>>());
+        let n_lag = median(&mut lagging.iter().map(|s| s.2).collect::<Vec<_>>());
         for (r, b, n) in shared {
             for chain in [r.chain.as_str(), "all"] {
                 let key = format!("good|{chain}|{}|verifier_scatter_ms", r.kind);
@@ -376,12 +410,14 @@ pub fn metrics(rows: &[Row], takes: &[TakeRow], has_verifier: bool) -> BTreeMap<
             let errs: Vec<(&Row, f64)> = rs
                 .iter()
                 .filter(|r| r.style == "good" && r.fault.is_none() && !r.kind.starts_with("chord_tone"))
+                .filter(|r| name != "verifier_scatter_ms" || verifier_timed(r))
                 .filter_map(|r| Some((*r, (get(r)? - r.t_played?) * 1000.0)))
                 .collect();
-            if errs.len() < 4 {
+            let mut lagging: Vec<f64> = errs.iter().filter(|e| sets_lag(e.0)).map(|e| e.1).collect();
+            if errs.len() < 4 || lagging.is_empty() {
                 continue;
             }
-            let lag = median(&mut errs.iter().map(|e| e.1).collect::<Vec<_>>());
+            let lag = median(&mut lagging);
             for (r, e) in errs {
                 for chain in [r.chain.as_str(), "all"] {
                     acc.error(format!("good|{chain}|{}|{name}", r.kind), e - lag);
@@ -512,6 +548,16 @@ pub fn metrics(rows: &[Row], takes: &[TakeRow], has_verifier: bool) -> BTreeMap<
             }
         }
     }
+    // The slide suite: how often the verifier found a slid-to note on its pick
+    // path (dated at the glide's start, left out of the timing cells)
+    for r in rows.iter().filter(|r| r.category == "slides_wide" && r.kind == "slide_arrive" && r.style == "good" && r.verifier == Some(Heard::Yes)) {
+        for chain in [r.chain.as_str(), "all"] {
+            // pooled it gates (lower): a model that moved slid-to notes onto the
+            // pick path would otherwise drop them out of the timing cells unseen
+            let better = if chain == "all" { Better::Lower } else { Better::Info };
+            acc.share(format!("good|{chain}|slide_arrive|verifier_pick_share"), r.verifier_how == Some(How::Pick), better);
+        }
+    }
     // The dead-string suite's two kinds pooled (`--suite dead-strings`)
     for r in rows.iter().filter(|r| r.kind.starts_with("chord_tone_")) {
         let v = r.verifier;
@@ -538,7 +584,7 @@ pub fn metrics(rows: &[Row], takes: &[TakeRow], has_verifier: bool) -> BTreeMap<
     }
     // The technique classifier, only where it ran: written legato that
     // sounded, as played (`good`) and played picked (`pickedLegato`).
-    for r in rows.iter().filter(|r| r.tech_ran && r.verifier == Some(Heard::Yes) && matches!(r.kind, "hammer" | "pull" | "slide_to")) {
+    for r in rows.iter().filter(|r| r.tech_ran && r.verifier == Some(Heard::Yes) && matches!(r.kind, "hammer" | "pull" | "slide_to" | "slide_arrive")) {
         let played = match (r.style.as_str(), r.fault.as_deref()) {
             ("good", None) => "good",
             (_, Some("pickedLegato")) => "picked_legato",
@@ -563,7 +609,7 @@ pub fn metrics(rows: &[Row], takes: &[TakeRow], has_verifier: bool) -> BTreeMap<
     // so a median outside that is a window the model never saw. Split by how
     // the verifier found the start, which is the very thing being classified:
     // a note played picked is found on its attack, a legato one on its pitch.
-    for r in rows.iter().filter(|r| r.tech_ran && r.verifier == Some(Heard::Yes) && matches!(r.kind, "hammer" | "pull" | "slide_to")) {
+    for r in rows.iter().filter(|r| r.tech_ran && r.verifier == Some(Heard::Yes) && matches!(r.kind, "hammer" | "pull" | "slide_to" | "slide_arrive")) {
         let played = match (r.style.as_str(), r.fault.as_deref()) {
             ("good", None) => "good",
             (_, Some("pickedLegato")) => "picked_legato",
@@ -811,7 +857,7 @@ pub fn check(now: &BTreeMap<String, Metric>, now_about: &serde_json::Value, base
         };
         // the count the verdict rests on: the smaller side, both shown when they differ
         let count = if over.is_empty() && b.n != m.n { format!("{}->{}", b.n, m.n) } else { m.n.to_string() };
-        let fell = if is_timing(key) && base_n >= TIMING_MIN_N && n < TIMING_MIN_N {
+        let fell = if is_timing(key) && !advisory_timing(key) && base_n >= TIMING_MIN_N && n < TIMING_MIN_N {
             out.count_fell += 1;
             if over.is_empty() { format!(", count fell below {TIMING_MIN_N}, gated") } else { format!(", baseline {base_n}, count fell below {TIMING_MIN_N}, gated") }
         } else {
@@ -819,7 +865,7 @@ pub fn check(now: &BTreeMap<String, Metric>, now_about: &serde_json::Value, base
         };
         let line = format!("{key}: {} -> {} (n={count}{over}{fell}, tolerance {})", fmt_value(key, b.value), fmt_value(key, m.value), fmt_value(key, tol));
         // the compared count is never above the baseline's own (paired: a subset of its notes)
-        if is_timing(key) && base_n < TIMING_MIN_N {
+        if is_timing(key) && (base_n < TIMING_MIN_N || advisory_timing(key)) {
             out.advisory_cells += 1;
             if worse.abs() > tol + 1e-9 {
                 out.advisory.push(line);
@@ -945,6 +991,10 @@ pub fn markdown(about: &serde_json::Value, metrics: &BTreeMap<String, Metric>, t
         table(&mut s, "A wrong pitch confirmed by the verifier", "Lower is better.", metrics, "wrong", "verifier_yes", &kk, chains);
         table(&mut s, "A wrong pitch caught by the verifier", "Called wrong or not sounded.", metrics, "wrong", "verifier_caught", &kk, chains);
         table(&mut s, "A dead string in a chord confirmed by the verifier", "Lower is better.", metrics, "dead", "verifier_yes", &["chord_tone"], chains);
+        let sl: &[&str] = &["slide_arrive", "slide_leave"];
+        table(&mut s, "Slide suite: confirmed by the verifier", "Higher is better.", metrics, "good", "verifier_yes", sl, chains);
+        table(&mut s, "Slide suite: verifier timing scatter, ms", "Slid-to notes on the soft path only, each Take's lag from its picked notes; only the pooled row gates.", metrics, "good", "verifier_scatter_ms", sl, chains);
+        table(&mut s, "Slide suite: slid-to notes the verifier dated on its pick path", "Information: left out of the timing row above.", metrics, "good", "verifier_pick_share", &["slide_arrive"], chains);
         let ds: &[&str] = &["chord_tone_octave", "chord_tone_plain", "chord_tone_any"];
         table(&mut s, "Dead-string suite: a dead string confirmed by the verifier", "Lower is better. `octave`: another string of the shape sounds this pitch's octave.", metrics, "dead", "verifier_yes", ds, chains);
         table(&mut s, "Dead-string suite: a dead string called not sounded", "The rest are couldn't-tell.", metrics, "dead", "verifier_caught", ds, chains);
@@ -994,6 +1044,21 @@ mod tests {
 
     fn tbase(metrics: &[(&str, Metric)]) -> Baseline {
         Baseline { about: serde_json::Value::Null, metrics: metrics.iter().map(|(k, v)| (k.to_string(), v.clone())).collect(), verifier_times: BTreeMap::new() }
+    }
+
+    #[test]
+    fn the_old_slide_cell_and_the_suites_chain_cells_are_advisory() {
+        for k in ["good|all|slide_to|verifier_scatter_ms", "good|phone_mic|slide_to|verifier_scatter_ms", "good|di|slide_arrive|verifier_scatter_ms", "good|di_gain|slide_leave|onset_scatter_ms"] {
+            assert!(advisory_timing(k), "{k}");
+        }
+        for k in ["good|all|slide_arrive|verifier_scatter_ms", "good|all|slide_leave|verifier_scatter_ms", "good|all|slide_to|onset_scatter_ms", "good|di|picked|verifier_scatter_ms", "good|di|slide_arrive|verifier_yes"] {
+            assert!(!advisory_timing(k), "{k}");
+        }
+        let b = tbase(&[("good|all|slide_to|verifier_scatter_ms", tm(5.2, 24, Better::Lower))]);
+        let now: BTreeMap<_, _> = [("good|all|slide_to|verifier_scatter_ms".to_string(), tm(17.6, 24, Better::Lower))].into();
+        let o = check(&now, &off(), &b, None, false);
+        assert!(o.regressions.is_empty());
+        assert_eq!((o.advisory_cells, o.advisory.len()), (1, 1));
     }
 
     #[test]
@@ -1072,7 +1137,7 @@ mod tests {
 
     #[test]
     fn a_paired_cell_counts_the_notes_both_confirm() {
-        let key = "good|phone_mic|slide_to|verifier_scatter_ms";
+        let key = "good|phone_mic|hammer|verifier_scatter_ms"; // not slide_to: that cell is advisory (advisory_timing)
         let pair = |n: u32| -> (BTreeMap<String, Metric>, BTreeMap<String, Metric>) { ([(key.to_string(), tm(1.0, n, Better::Lower))].into(), [(key.to_string(), tm(6.0, n, Better::Lower))].into()) };
         let now: BTreeMap<_, _> = [(key.to_string(), tm(2.0, 30, Better::Lower))].into();
         // the baseline confirmed 30: gated at any shared count; under 10 shared, the line says the count fell

@@ -277,11 +277,35 @@ YAMES_NOTE_MODEL=<model.nnef.tar> npm run detect:bench -- run --suite slides --c
 - **Cells**: own kinds, so no name meets a fast-bench cell: `slide_arrive`
   (the slid-to note) and `slide_leave` (the picked note a slide leaves), with
   the usual `good|<chain>|<kind>|{onset_heard, verifier_yes, verifier_no,
-  verifier_unsure, verifier_scatter_ms, onset_scatter_ms, ...}`. Per chain a
-  timing cell spreads 8 slid-to notes over each of four Takes (32), pooled 224.
+  verifier_unsure, verifier_scatter_ms, onset_scatter_ms, ...}`.
+- **How slides are timed here** (review of 384befc8; only this category):
+  each Take's lag is the median over its picked notes only (half its notes
+  are slid-to notes, which the verifier dates on their own clock: a median
+  over both groups falls between them and moves from Take to Take); and a
+  slid-to note's verifier time counts only when the verifier found it on its
+  soft path (the target pitch rising). Its pick path dates some slid-to notes
+  at the glide's start, 60-70 ms earlier: two modes that a robust spread
+  cannot hold. How often that happens is `good|<chain>|slide_arrive|
+  verifier_pick_share`: info per chain, gated pooled (lower), so a model that
+  moved slid-to notes onto the pick path cannot drop them out of the timing
+  cells unseen. The paired check (`verifierTimes`) uses the
+  same notes and lags.
+- **What gates**: the pooled timing cells (`good|all|slide_arrive|*_ms`,
+  `good|all|slide_leave|*_ms`, paired n about 150-180) at the usual 1 ms;
+  per-chain timing cells are advisory (`eval::advisory_timing`: a frame on
+  one of 8 slid-to notes a Take moves a chain's spread past a millisecond).
+  Shares gate per chain as everywhere. **The fast bench's old slid-to timing
+  cell (`good|*|slide_to|verifier_scatter_ms`, one Take) is advisory from the
+  merge of this suite on** (relay call, leg 8); its other cells still gate.
 - **Baseline**: `plans/detection/baselines/slides-synth2.json` (Basic Pitch,
-  bench synth 2). Until it has been reviewed and merged, the fast bench's old
-  `slide_to` timing cell keeps gating.
+  bench synth 2). There is no `-no-model` baseline (as for the dead-string
+  suite): the suite is about the verifier.
+- **Known limits**: the synth glides every slide in exactly 70 ms
+  (`slide_ms = min(0.4 x dur, 70)`), whatever the tempo; when a slid-to note's
+  jitter is later than the note it leaves ends, the string is damped for up to
+  36 ms before the glide (`synth.rs` ends the held note at `min(t + dur,
+  next)`), which a real slide would not do. Both are the fast bench's own
+  rendering of slides, left as they are so its cells stay comparable.
 
 ## The other gates around detection
 

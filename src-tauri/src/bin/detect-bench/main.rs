@@ -242,7 +242,7 @@ fn dump_tech_rows(w: &Mutex<std::io::BufWriter<std::fs::File>>, rows: &[eval::Ro
     use yames_lib::detect::technique::window_at;
     let mut lines = Vec::new();
     for r in rows {
-        if !matches!(r.category.as_str(), "legato" | "legato_fast" | "tapping" | "slides" | "picked") || !matches!(r.style.as_str(), "good" | "picked_legato") {
+        if !matches!(r.category.as_str(), "legato" | "legato_fast" | "tapping" | "slides" | "slides_wide" | "picked") || !matches!(r.style.as_str(), "good" | "picked_legato") {
             continue;
         }
         let at_truth = r.t_played.map(|t| window_at(audio, t));
@@ -477,7 +477,7 @@ fn run(mut args: Args) -> Result<ExitCode, String> {
             println!("unpaired {key}: no confirmed note shared with the baseline, timing not compared");
         }
         for line in &outcome.advisory {
-            println!("advisory {line}: the baseline timed fewer than {} notes, not gated", eval::TIMING_MIN_N);
+            println!("advisory {line}: the baseline timed fewer than {} notes, or an advisory slide cell (MEASURE.md), not gated", eval::TIMING_MIN_N);
         }
         if !outcome.tech_skipped.is_empty() {
             println!(
