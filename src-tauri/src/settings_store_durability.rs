@@ -12,8 +12,8 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use serde_json::{json, Value};
 use tauri_plugin_store::durable::{
-    backup_path, is_windows_lock_code, read_with_fallback, recovery_log_path, retry, temp_path,
-    write_atomic, write_atomic_crashing, CrashAt,
+    backup_path, is_windows_lock_code, read_main, read_with_fallback, recovery_log_path, retry,
+    temp_path, write_atomic, write_atomic_crashing, CrashAt, Persist, SavePolicy,
 };
 
 /// The plugin's default deserializer (`lib.rs::default_deserialize`).
@@ -93,8 +93,10 @@ fn a_truncated_main_file_falls_back_to_the_bak() {
     assert!(log.contains("last good copy"), "{log}");
 
     // The next save writes a whole file and leaves the good .bak alone.
+    let bak_before = fs::read(backup_path(&path)).unwrap();
     write_atomic(&path, &bytes(json!({"v": 3})), true).unwrap();
     assert_eq!(load(&path).unwrap()["v"], json!(3));
+    assert_eq!(fs::read(backup_path(&path)).unwrap(), bak_before);
     assert_eq!(fs::read(&kept[0]).unwrap(), torn);
     let _ = fs::remove_dir_all(dir);
 }
@@ -127,6 +129,22 @@ fn a_crash_between_the_two_renames_loads_the_bak() {
     assert!(write_atomic_crashing(&path, &bytes(json!({"v": 2})), CrashAt::AfterBackup).is_err());
     assert!(!path.exists());
     assert_eq!(load(&path).unwrap()["v"], json!(1));
+    // The next save writes the file and keeps the good .bak.
+    write_atomic(&path, &bytes(json!({"v": 3})), true).unwrap();
+    assert_eq!(load(&path).unwrap()["v"], json!(3));
+    assert_eq!(fs::read(backup_path(&path)).unwrap(), bytes(json!({"v": 1})));
+    let _ = fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_failed_final_rename_puts_the_original_back() {
+    let dir = scratch("rollback");
+    let path = dir.join("settings.json");
+    write_atomic(&path, &bytes(json!({"v": 1})), true).unwrap();
+    write_atomic(&path, &bytes(json!({"v": 2})), true).unwrap();
+    assert!(write_atomic_crashing(&path, &bytes(json!({"v": 3})), CrashAt::FinalRenameFails).is_err());
+    assert_eq!(fs::read(&path).unwrap(), bytes(json!({"v": 2})), "the store file is not left missing");
+    assert!(!temp_path(&path).exists(), "an ordinary failure cleans up");
     let _ = fs::remove_dir_all(dir);
 }
 
@@ -184,7 +202,7 @@ fn a_missing_store_is_a_first_launch_and_logs_nothing() {
         Err(tauri_plugin_store::Error::Io(e)) => assert_eq!(e.kind(), std::io::ErrorKind::NotFound),
         other => panic!("expected NotFound as upstream, got {:?}", other.map(|_| ())),
     }
-    assert!(loaded.rotate_on_save);
+    assert_eq!(loaded.policy, SavePolicy::Rotate);
     assert!(!recovery_log_path(&path).exists());
     let _ = fs::remove_dir_all(dir);
 }
@@ -259,8 +277,89 @@ fn renames_retry_a_locked_destination_briefly_then_give_up() {
 #[test]
 fn the_vendored_store_saves_and_loads_through_durable() {
     let src = include_str!("../vendor/tauri-plugin-store/src/store.rs");
-    assert!(src.contains("crate::durable::write_atomic(&self.path"));
-    assert!(src.contains("crate::durable::read_with_fallback(&self.path"));
+    assert!(src.contains("self.persist.prepare(bytes)"));
+    assert!(src.contains("self.persist.load_at_startup("));
+    assert!(src.contains("store_inner.load_at_startup("));
+    assert!(src.contains("job.run()"));
     assert!(!src.contains("fs::write("), "no in-place write left");
     assert!(!src.contains("fs::read("), "no unchecked read left");
+}
+
+#[test]
+fn a_store_file_that_cannot_be_read_is_never_overwritten() {
+    let dir = scratch("unreadable");
+    let path = dir.join("settings.json");
+    // Something at the path that exists and cannot be read as a file.
+    fs::create_dir(&path).unwrap();
+    fs::write(path.join("inside"), b"keep me").unwrap();
+    fs::write(backup_path(&path), bytes(json!({"v": 1}))).unwrap();
+
+    let mut persist = Persist::new(path.clone());
+    // The .bak still gives this run its settings ...
+    assert_eq!(persist.load_at_startup(de).unwrap()["v"], json!(1));
+    assert_eq!(persist.policy(), SavePolicy::Refuse);
+    // ... but no save replaces what could not be read, and the .bak stays.
+    assert!(persist.prepare(bytes(json!({"v": 2}))).run().is_err());
+    assert!(path.is_dir());
+    assert_eq!(fs::read(path.join("inside")).unwrap(), b"keep me");
+    assert_eq!(fs::read(backup_path(&path)).unwrap(), bytes(json!({"v": 1})));
+    let log = fs::read_to_string(recovery_log_path(&path)).unwrap();
+    assert!(log.contains("will not be saved"), "{log}");
+    let _ = fs::remove_dir_all(dir);
+}
+
+#[test]
+fn an_older_snapshot_never_overwrites_a_newer_one() {
+    let dir = scratch("order");
+    let path = dir.join("settings.json");
+    let mut persist = Persist::new(path.clone());
+    let _ = persist.load_at_startup(de);
+    let older = persist.prepare(bytes(json!({"v": 1})));
+    let newer = persist.prepare(bytes(json!({"v": 2})));
+    newer.run().unwrap();
+    older.run().unwrap();
+    assert_eq!(load(&path).unwrap()["v"], json!(2));
+    assert!(!backup_path(&path).exists(), "the dropped job wrote nothing");
+    persist.prepare(bytes(json!({"v": 3}))).run().unwrap();
+    assert_eq!(load(&path).unwrap()["v"], json!(3));
+    assert_eq!(fs::read(backup_path(&path)).unwrap(), bytes(json!({"v": 2})));
+    let _ = fs::remove_dir_all(dir);
+}
+
+#[test]
+fn reload_reads_the_file_alone_and_moves_nothing() {
+    let dir = scratch("reload");
+    let path = dir.join("settings.json");
+    fs::write(&path, b"{\"torn").unwrap();
+    fs::write(backup_path(&path), bytes(json!({"v": 1}))).unwrap();
+    assert!(read_main(&path, de).is_err(), "no fallback mid-run");
+    assert_eq!(fs::read(&path).unwrap(), b"{\"torn");
+    assert!(named(&dir, "corrupt").is_empty());
+    assert!(!recovery_log_path(&path).exists());
+    let _ = fs::remove_dir_all(dir);
+}
+
+/// A damaged file that cannot be moved aside must not become the `.bak`.
+#[cfg(unix)]
+#[test]
+fn a_damaged_file_that_cannot_be_moved_aside_is_not_rotated_into_the_bak() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = scratch("stuck");
+    let path = dir.join("settings.json");
+    fs::write(&path, b"{\"torn").unwrap();
+    fs::write(backup_path(&path), bytes(json!({"v": 1}))).unwrap();
+    // A read-only directory: files can be read, not renamed.
+    fs::set_permissions(&dir, fs::Permissions::from_mode(0o555)).unwrap();
+    let persist = Persist::new(path.clone());
+    let got = persist.load_at_startup(de);
+    let policy = persist.policy();
+    fs::set_permissions(&dir, fs::Permissions::from_mode(0o755)).unwrap();
+    if named(&dir, "corrupt").is_empty() {
+        assert_eq!(got.unwrap()["v"], json!(1));
+        assert_eq!(policy, SavePolicy::Replace);
+    } else {
+        // Running as root: the rename went through anyway; nothing to check.
+        assert_eq!(policy, SavePolicy::Rotate);
+    }
+    let _ = fs::remove_dir_all(dir);
 }

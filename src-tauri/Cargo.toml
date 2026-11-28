@@ -272,9 +272,9 @@ gtk = { version = "0.18" }
 # and on startup silently ignores a file it cannot parse, so a crash or a full
 # disk mid-write reset every setting. The vendored copy writes a temp file,
 # fsyncs it and renames it over the original, keeps the previous good copy as
-# settings.json.bak, and reads the .bak when the main file does not parse.
-# The whole change is `src/durable.rs` plus the save/load calls in `store.rs`
-# (marked "Yames:"). Same version number, so dropping this patch goes back to
+# settings.json.bak, reads the .bak at startup when the main file does not
+# parse, and writes outside the store's lock. The whole change is
+# `src/durable.rs` plus the save/load calls in `store.rs` (marked "Yames:"). Same version number, so dropping this patch goes back to
 # crates.io with no other edit. Card #147.
 [patch.crates-io]
 tauri-plugin-store = { path = "vendor/tauri-plugin-store" }

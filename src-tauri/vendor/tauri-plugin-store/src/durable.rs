@@ -18,8 +18,15 @@
 //   `<name>.corrupt-<unix ms>` so later saves never overwrite it, and the event
 //   is written once to stderr, to `tracing`, and to `<file>.recovery.log` next
 //   to the store.
-// - Renames retry briefly on Windows when the destination is held open by
-//   another process (antivirus, indexer, backup).
+// - Renames and reads retry briefly on Windows when the file is held open by
+//   another process (antivirus, indexer, backup). A store file that exists but
+//   still cannot be read is never overwritten: saves are refused for the rest
+//   of the run, so the next launch can read it.
+// - Only the load at startup falls back to the `.bak`; `reload()` reads the
+//   file alone, as upstream, so it cannot bring older values back mid-run.
+// - The file is written outside the store's mutex (`Persist::prepare` under
+//   the lock, `SaveJob::run` after it), so a `set` from the UI thread never
+//   waits for an fsync. A job older than one already written is dropped.
 //
 // Same code on Linux, Windows, macOS, Android and iOS. Saves run on the
 // thread that calls `Store::save` or on the autosave task, never on the audio
@@ -33,6 +40,10 @@ use std::{
     fs::{self, File, OpenOptions},
     io::{self, Write},
     path::{Path, PathBuf},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc, Mutex,
+    },
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
@@ -69,6 +80,8 @@ pub enum CrashAt {
     BeforeRename,
     /// The old file has become the `.bak`; the temp file is not yet renamed.
     AfterBackup,
+    /// Not a crash: the last rename fails, and the error path runs as it would.
+    FinalRenameFails,
 }
 
 /// Writes `bytes` to `path` crash-safely. `rotate` moves the current file to
@@ -119,14 +132,25 @@ fn write_steps(path: &Path, bytes: &[u8], rotate: bool, crash_at: Option<CrashAt
             Ok(()) => rotated = true,
             // The original is still in place and the rename below replaces it
             // atomically; only the .bak stays one save older.
-            Err(e) => report(path, &format!("could not refresh {}: {e}", bak.display())),
+            Err(e) => {
+                // Once per run: this can repeat on every autosave.
+                static TOLD: AtomicBool = AtomicBool::new(false);
+                if !TOLD.swap(true, Ordering::Relaxed) {
+                    report(path, &format!("could not refresh {}: {e}", bak.display()));
+                }
+            }
         }
     }
     if crash_at == Some(CrashAt::AfterBackup) {
         return Err(crash(CrashAt::AfterBackup));
     }
 
-    if let Err(e) = rename_retrying(&tmp, path) {
+    let last = if crash_at == Some(CrashAt::FinalRenameFails) {
+        Err(io::Error::other("simulated rename failure"))
+    } else {
+        rename_retrying(&tmp, path)
+    };
+    if let Err(e) = last {
         if rotated {
             // Put the old file back so the store file is not left missing.
             let _ = rename_retrying(&bak, path);
@@ -194,6 +218,15 @@ fn rename_retrying(from: &Path, to: &Path) -> io::Result<()> {
     )
 }
 
+fn read_retrying(file: &Path) -> io::Result<Vec<u8>> {
+    retry(
+        RENAME_ATTEMPTS,
+        || fs::read(file),
+        is_transient,
+        |n| std::thread::sleep(Duration::from_millis(5 << (n - 1))),
+    )
+}
+
 fn unix_ms() -> u128 {
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
@@ -238,12 +271,12 @@ enum Read {
     Missing(io::Error),
     /// Unreadable for a reason other than "not found"; left where it is.
     Unreadable(io::Error),
-    /// Read but did not parse; moved aside.
-    Corrupt(crate::Error),
+    /// Read but did not parse; moved aside unless `moved` is false.
+    Corrupt(crate::Error, bool),
 }
 
 fn read_one(file: &Path, store: &Path, deserialize: DeserializeFn) -> Read {
-    let bytes = match fs::read(file) {
+    let bytes = match read_retrying(file) {
         Ok(b) => b,
         Err(e) if e.kind() == io::ErrorKind::NotFound => return Read::Missing(e),
         Err(e) => return Read::Unreadable(e),
@@ -252,6 +285,7 @@ fn read_one(file: &Path, store: &Path, deserialize: DeserializeFn) -> Read {
         Ok(map) => Read::Parsed(map),
         Err(e) => {
             let kept = quarantine(file, store);
+            let moved = kept.is_some();
             let kept = kept.map_or("left in place".to_string(), |p| {
                 format!("kept as {}", p.display())
             });
@@ -259,9 +293,22 @@ fn read_one(file: &Path, store: &Path, deserialize: DeserializeFn) -> Read {
                 store,
                 &format!("{} does not parse ({e}); {kept}", file.display()),
             );
-            Read::Corrupt(crate::Error::Deserialize(e))
+            Read::Corrupt(crate::Error::Deserialize(e), moved)
         }
     }
+}
+
+/// What a save may do with the store file on disk.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SavePolicy {
+    /// Move the current file to `.bak`, then replace it (it is known good, or
+    /// absent).
+    Rotate,
+    /// Replace it without keeping it: it did not parse and could not be moved
+    /// aside, so it must not become the `.bak`.
+    Replace,
+    /// Do not write: it exists but could not be read, and writing would lose it.
+    Refuse,
 }
 
 /// What a load found.
@@ -269,49 +316,139 @@ pub struct Loaded {
     /// The settings, or the error upstream would have returned (a missing file
     /// stays `Io(NotFound)`, as before).
     pub result: crate::Result<HashMap<String, JsonValue>>,
-    /// False when the store file exists but could not be read, so the next save
-    /// must not move it into `.bak`.
-    pub rotate_on_save: bool,
+    pub policy: SavePolicy,
 }
 
 /// Reads the store file, falling back to its `.bak` when the file is missing
 /// or does not parse. Never writes the store file or its `.bak`.
 pub fn read_with_fallback(path: &Path, deserialize: DeserializeFn) -> Loaded {
-    let main_err = match read_one(path, path, deserialize) {
+    let (main_err, policy, main_bad) = match read_one(path, path, deserialize) {
         Read::Parsed(map) => {
             return Loaded {
                 result: Ok(map),
-                rotate_on_save: true,
+                policy: SavePolicy::Rotate,
             }
         }
-        Read::Missing(e) => (crate::Error::Io(e), true, false),
+        Read::Missing(e) => (crate::Error::Io(e), SavePolicy::Rotate, false),
         Read::Unreadable(e) => {
-            report(path, &format!("cannot be read ({e})"));
-            (crate::Error::Io(e), false, true)
+            report(
+                path,
+                &format!("cannot be read ({e}); settings will not be saved until the next launch"),
+            );
+            (crate::Error::Io(e), SavePolicy::Refuse, true)
         }
-        Read::Corrupt(e) => (e, true, true),
+        Read::Corrupt(e, moved) => {
+            let policy = if moved { SavePolicy::Rotate } else { SavePolicy::Replace };
+            (e, policy, true)
+        }
     };
-    let (main_err, rotate_on_save, main_bad) = main_err;
 
     let bak = backup_path(path);
     let result = match read_one(&bak, path, deserialize) {
         Read::Parsed(map) => {
-            let why = if main_bad { "was damaged" } else { "is missing" };
+            let why = if main_bad { "was damaged or unreadable" } else { "is missing" };
             report(
                 path,
                 &format!("the file {why}; loaded the last good copy from {}", bak.display()),
             );
             Ok(map)
         }
-        Read::Missing(_) | Read::Corrupt(_) | Read::Unreadable(_) => {
+        Read::Missing(_) | Read::Corrupt(..) | Read::Unreadable(_) => {
             if main_bad {
                 report(path, "no readable copy left; starting from defaults");
             }
             Err(main_err)
         }
     };
-    Loaded {
-        result,
-        rotate_on_save,
+    Loaded { result, policy }
+}
+
+/// Upstream's load, for `reload()`: the store file alone, no fallback, no
+/// renames.
+pub fn read_main(path: &Path, deserialize: DeserializeFn) -> crate::Result<HashMap<String, JsonValue>> {
+    let bytes = read_retrying(path)?;
+    deserialize(&bytes).map_err(crate::Error::Deserialize)
+}
+
+#[derive(Debug)]
+struct WriterState {
+    /// The newest job written; an older one arriving later is dropped.
+    written: u64,
+    policy: SavePolicy,
+}
+
+/// The store file's persistence state, held by the store.
+#[derive(Debug, Clone)]
+pub struct Persist {
+    path: PathBuf,
+    next: u64,
+    writer: Arc<Mutex<WriterState>>,
+}
+
+impl Persist {
+    pub fn new(path: PathBuf) -> Self {
+        Self {
+            path,
+            next: 0,
+            writer: Arc::new(Mutex::new(WriterState {
+                written: 0,
+                policy: SavePolicy::Rotate,
+            })),
+        }
+    }
+
+    /// The load at startup: falls back to `.bak` and sets what saves may do.
+    pub fn load_at_startup(&self, deserialize: DeserializeFn) -> crate::Result<HashMap<String, JsonValue>> {
+        let loaded = read_with_fallback(&self.path, deserialize);
+        self.writer.lock().unwrap().policy = loaded.policy;
+        loaded.result
+    }
+
+    /// What saves may do now.
+    pub fn policy(&self) -> SavePolicy {
+        self.writer.lock().unwrap().policy
+    }
+
+    /// Takes a snapshot to write. Cheap; call it under the store's lock and
+    /// run the job after releasing it.
+    pub fn prepare(&mut self, bytes: Vec<u8>) -> SaveJob {
+        self.next += 1;
+        SaveJob {
+            path: self.path.clone(),
+            bytes,
+            generation: self.next,
+            writer: self.writer.clone(),
+        }
+    }
+}
+
+/// One snapshot of the store, to be written by [`SaveJob::run`].
+pub struct SaveJob {
+    path: PathBuf,
+    bytes: Vec<u8>,
+    generation: u64,
+    writer: Arc<Mutex<WriterState>>,
+}
+
+impl SaveJob {
+    /// Writes the snapshot, unless a newer one is already on disk. Jobs for one
+    /// file run one at a time.
+    pub fn run(self) -> crate::Result<()> {
+        let mut w = self.writer.lock().unwrap();
+        if w.written >= self.generation {
+            return Ok(());
+        }
+        match w.policy {
+            SavePolicy::Refuse => {
+                return Err(crate::Error::Io(io::Error::other(format!(
+                    "{} could not be read at startup; not overwriting it",
+                    self.path.display()
+                ))))
+            }
+            policy => write_atomic(&self.path, &self.bytes, policy == SavePolicy::Rotate)?,
+        }
+        w.written = self.generation;
+        w.policy = SavePolicy::Rotate;
+        Ok(())
     }
 }

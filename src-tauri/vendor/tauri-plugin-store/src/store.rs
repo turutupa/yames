@@ -215,11 +215,8 @@ impl<R: Runtime> StoreBuilder<R> {
         );
 
         if !self.create_new {
-            if self.override_defaults {
-                let _ = store_inner.load_ignore_defaults();
-            } else {
-                let _ = store_inner.load();
-            }
+            // Yames: the startup load falls back to `.bak` (see `durable.rs`).
+            let _ = store_inner.load_at_startup(self.override_defaults);
         }
 
         let store = Store {
@@ -267,9 +264,8 @@ struct StoreInner<R: Runtime> {
     defaults: Option<HashMap<String, JsonValue>>,
     serialize_fn: SerializeFn,
     deserialize_fn: DeserializeFn,
-    // Yames: false when the file on disk exists but could not be read, so a
-    // save must not move it into `.bak` (see `durable.rs`).
-    rotate_on_save: bool,
+    // Yames: crash-safe writes and what they may do (see `durable.rs`).
+    persist: crate::durable::Persist,
 }
 
 impl<R: Runtime> StoreInner<R> {
@@ -282,31 +278,29 @@ impl<R: Runtime> StoreInner<R> {
     ) -> Self {
         Self {
             app,
+            persist: crate::durable::Persist::new(path.clone()),
             path,
             cache: defaults.clone().unwrap_or_default(),
             defaults,
             serialize_fn,
             deserialize_fn,
-            rotate_on_save: true,
         }
     }
 
-    /// Saves the store to disk at the store's `path`.
-    pub fn save(&mut self) -> crate::Result<()> {
+    /// Yames: takes the snapshot a save writes. Run the job after the store's
+    /// lock is released; it writes a temp file, fsyncs it and renames it over
+    /// the file, keeping the previous one as `.bak` (upstream: `save()` did
+    /// `fs::write`, which truncates first, while holding the lock).
+    fn prepare_save(&mut self) -> crate::Result<crate::durable::SaveJob> {
         let bytes = (self.serialize_fn)(&self.cache).map_err(crate::Error::Serialize)?;
-        // Yames: temp file + fsync + rename, keeping the previous file as .bak
-        // (upstream: `fs::write`, which truncates first).
-        crate::durable::write_atomic(&self.path, &bytes, self.rotate_on_save)?;
-        self.rotate_on_save = true;
-
-        Ok(())
+        Ok(self.persist.prepare(bytes))
     }
 
     /// Update the store from the on-disk state
     ///
     /// Note: This method loads the data and merges it with the current store
     pub fn load(&mut self) -> crate::Result<()> {
-        let map = self.read_durable()?;
+        let map = crate::durable::read_main(&self.path, self.deserialize_fn)?;
         self.cache.extend(map);
 
         Ok(())
@@ -314,17 +308,21 @@ impl<R: Runtime> StoreInner<R> {
 
     /// Load the store from the on-disk state, ignoring defaults
     pub fn load_ignore_defaults(&mut self) -> crate::Result<()> {
-        self.cache = self.read_durable()?;
+        self.cache = crate::durable::read_main(&self.path, self.deserialize_fn)?;
         Ok(())
     }
 
-    // Yames: reads the file, or its `.bak` when the file is missing or does not
-    // parse; a file that does not parse is moved aside and the event logged
-    // (upstream: `fs::read` + deserialize, the error ignored by `build_inner`).
-    fn read_durable(&mut self) -> crate::Result<HashMap<String, JsonValue>> {
-        let loaded = crate::durable::read_with_fallback(&self.path, self.deserialize_fn);
-        self.rotate_on_save = loaded.rotate_on_save;
-        loaded.result
+    // Yames: the load in `build_inner`. Reads the file, or its `.bak` when the
+    // file is missing or does not parse; a file that does not parse is moved
+    // aside and the event logged (upstream: `load()`, its error ignored).
+    fn load_at_startup(&mut self, ignore_defaults: bool) -> crate::Result<()> {
+        let map = self.persist.load_at_startup(self.deserialize_fn)?;
+        if ignore_defaults {
+            self.cache = map;
+        } else {
+            self.cache.extend(map);
+        }
+        Ok(())
     }
 
     /// Inserts a key-value pair into the store.
@@ -556,7 +554,9 @@ impl<R: Runtime> Store<R> {
         if let Some(sender) = self.auto_save_debounce_sender.lock().unwrap().take() {
             let _ = sender.send(AutoSaveMessage::Cancel);
         }
-        self.store.lock().unwrap().save()
+        // Yames: snapshot under the lock, write after it.
+        let job = self.store.lock().unwrap().prepare_save()?;
+        job.run()
     }
 
     /// Removes the store from the resource table
@@ -599,7 +599,12 @@ impl<R: Runtime> Store<R> {
                     }
                     _ = sleep(auto_save_delay) => {
                         auto_save_debounce_sender.lock().unwrap().take();
-                        let _ = store.lock().unwrap().save();
+                        // Yames: snapshot under the lock; the fsync runs on the
+                        // blocking pool, not on this async worker.
+                        let job = store.lock().unwrap().prepare_save();
+                        if let Ok(job) = job {
+                            let _ = tauri::async_runtime::spawn_blocking(move || job.run()).await;
+                        }
                         return;
                     }
                 };
