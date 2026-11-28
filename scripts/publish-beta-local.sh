@@ -134,7 +134,7 @@ gh_write() {
   else
     [ "$target" = "$BETA_TAG" ] || die "internal: refusing a GitHub write to '$target' (only '$BETA_TAG' without --stable)"
   fi
-  if [ "$DRY" = 1 ]; then printf '    [dry-run] gh'; printf ' %q' "$@"; printf '\n'; return 0; fi
+  if [ "$DRY" = 1 ]; then { printf '    [dry-run] gh'; printf ' %q' "$@"; printf '\n'; } >&2; return 0; fi
   gh "$@"
 }
 
@@ -606,7 +606,7 @@ else
   # Installers first, the feeds last: a feed never names an asset that is not there yet.
   files=(); for f in "$BUILT"/*; do case "$(basename "$f")" in latest.json|android-beta.json) ;; *) files+=("$f") ;; esac; done
   [ ${#files[@]} -eq 0 ] || gh_write "$BETA_TAG" release upload "$BETA_TAG" -R "$REPO_SLUG" --clobber "${files[@]}"
-  STATE="new installers uploaded; feeds still the old ones (clients unaffected). To finish: the same command with --windows-file $STAGE/$WIN_NAME$( [ "$DO_ANDROID" = 1 ] && echo " --apk $STAGE/$APK_NAME") (the same bytes)"
+  STATE="new installers uploaded; feeds still the old ones (clients unaffected). To finish: the same command with --windows-file $STAGE/$WIN_NAME$( [ "$DO_ANDROID" = 0 ] || echo " --apk $STAGE/$APK_NAME") (the same bytes)"
   for f in "$BUILT/latest.json" "$BUILT/android-beta.json"; do
     [ -f "$f" ] || continue
     gh_write "$BETA_TAG" release upload "$BETA_TAG" -R "$REPO_SLUG" --clobber "$f"
