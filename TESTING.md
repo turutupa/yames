@@ -215,6 +215,11 @@ without Android leaves the current APK in place, and a run without any desktop
 platform leaves the desktop builds in place. A run with some desktop platforms
 replaces the whole desktop feed, so include every desktop platform testers use.
 
+**A test build from the DGX** (Windows on ARM built on the RTX, Android on the
+DGX, signed on the DGX, published to the same `beta` release):
+`scripts/publish-beta-local.sh --beta <N> --commit <ref> --dry-run`, then
+without `--dry-run`. How it works and how to roll it back: `plans/PUBLISH-LOCAL.md`.
+
 ## 7. The coach's gates (maintainers)
 
 The coach build (2026-11) added these checks beside the usual ones in

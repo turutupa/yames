@@ -134,8 +134,9 @@ Step "cmake: $((cmake --version)[0])  ninja: $(ninja --version)  VULKAN_SDK=$env
 if (-not $SkipNpmInstall) { Step "npm install"; npm install --no-audit --no-fund; if ($LASTEXITCODE) { throw "npm install failed" } }
 
 # --- config overlay: no updater signature here; the version per channel ------
-$stable = (Get-Content src-tauri\tauri.conf.json -Raw | ConvertFrom-Json).version
-$v = $stable.Split("-")[0].Split(".")
+# (not $stable: PowerShell names are case-insensitive, and -Stable is a switch)
+$confVersion = (Get-Content src-tauri\tauri.conf.json -Raw | ConvertFrom-Json).version
+$v = $confVersion.Split("-")[0].Split(".")
 New-Item -ItemType Directory -Force $TargetDir | Out-Null
 $overlay = Join-Path $TargetDir "local.conf.json"
 if ($BetaVersion) {
@@ -147,7 +148,7 @@ if ($BetaVersion) {
   node (Join-Path $PSScriptRoot "beta-feed.mjs") overlay $version $overlay --unsigned | Out-Null
   if ($LASTEXITCODE) { throw "beta-feed.mjs overlay failed ($LASTEXITCODE)" }
 } elseif ($Stable) {
-  $version = $stable
+  $version = $confVersion
   Remove-Item Env:YAMES_CHANNEL -ErrorAction SilentlyContinue
   @{ bundle = @{ createUpdaterArtifacts = $false } } | ConvertTo-Json -Depth 4 | Set-Content -Encoding ascii $overlay
 } else {

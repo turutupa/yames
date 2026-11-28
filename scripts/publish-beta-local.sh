@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Publish a Yames TEST build from the DGX to the rolling `beta` pre-release, the
 # same release .github/workflows/beta.yml publishes, so installed betas update
-# from inside the app. Docs: docs/PUBLISH-LOCAL.md (how to publish, roll back,
+# from inside the app. Docs: plans/PUBLISH-LOCAL.md (how to publish, roll back,
 # and what --stable would do).
 #
 #   scripts/publish-beta-local.sh --beta 23 [--commit <sha|ref>] [--notes-file F] [--dry-run]
@@ -97,6 +97,7 @@ on_err() {
   local rc=$?
   printf '[%(%H:%M:%S)T] FAILED (exit %s) in step: %s\n' -1 "$rc" "${STEP:-?}" >&2
   printf '[%(%H:%M:%S)T] GitHub state: %s\n' -1 "$STATE" >&2
+  [ -z "${win_job:-}${apk_job:-}" ] || printf '[%(%H:%M:%S)T] build jobs started by this run (left running; a finished one can be passed back with --windows-file/--apk): %s\n' -1 "${win_job:-} ${apk_job:-}" >&2
   [ -n "${BACKUP:-}" ] && printf '[%(%H:%M:%S)T] backup of the release before this run: %s (--rollback %s)\n' -1 "$BACKUP" "$BACKUP" >&2
   exit "$rc"
 }
@@ -286,7 +287,10 @@ start_android() {
     as_build git -C "$APK_WT" checkout --quiet --detach --force "$SHA"
   fi
   [ "$(as_build git -C "$APK_WT" rev-parse HEAD)" = "$SHA" ] || die "$APK_WT is not at $SHA"
-  [ -e "$APK_WT/node_modules" ] || as_build ln -s "$common/node_modules" "$APK_WT/node_modules"
+  # This checkout's node_modules (never an npm install); the main checkout's may be older.
+  local nm; nm=$(readlink -f "$here/node_modules")
+  [ -d "$nm/@tauri-apps/cli" ] || die "no node_modules at $here (link the revamp checkout's)"
+  [ "$(readlink -f "$APK_WT/node_modules" 2>/dev/null)" = "$nm" ] || as_build ln -sfn "$nm" "$APK_WT/node_modules"
   apk_job="yames-pub-apk-b$BETA_N-$TAG_SFX"
   say "android: APK of $S8 as $VERSION, job $apk_job (worktree $APK_WT)"
   as_build "$BJ" submit --priority low --setenv JOBQ_PROJECT=yames --name "$apk_job" --ram 24G --est 60m \
