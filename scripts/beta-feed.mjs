@@ -24,6 +24,7 @@
  *   node scripts/beta-feed.mjs verify <file> <signature (base64 .sig content) | @sigFile> <pubkey|@tauri.conf.json>
  *   node scripts/beta-feed.mjs stable-latest <version> <fragmentsDir> <existingLatest> <outFile>
  *   node scripts/beta-feed.mjs check-feed <latest.json> <betaVersion> [label...]
+ *   node scripts/beta-feed.mjs compare <a> <b>     prints -1, 0 or 1 (semver precedence)
  *
  * `windows-arm64`, `verify`, `stable-latest` and `check-feed` are for
  * scripts/publish-beta-local.sh (an ARM64 installer built on a PC, signed on
@@ -315,6 +316,32 @@ export function verifySignature(fileBytes, signatureB64, pubkeyB64) {
 }
 
 /**
+ * Semver precedence (what tauri-plugin-updater's `semver` comparison does):
+ * -1, 0 or 1. Pre-release identifiers: numbers numerically, below words;
+ * words in ASCII order ("beta" < "local"); a release above its pre-releases.
+ */
+export function compareVersions(a, b) {
+  const parse = (v) => {
+    const m = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+.*)?$/.exec(String(v).trim());
+    if (!m) throw new Error(`not a version: ${v}`);
+    return { core: m.slice(1, 4).map(Number), pre: m[4] ? m[4].split(".") : [] };
+  };
+  const x = parse(a), y = parse(b);
+  for (let i = 0; i < 3; i++) if (x.core[i] !== y.core[i]) return x.core[i] < y.core[i] ? -1 : 1;
+  if (!x.pre.length || !y.pre.length) return x.pre.length === y.pre.length ? 0 : x.pre.length ? -1 : 1;
+  for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i++) {
+    const p = x.pre[i], q = y.pre[i];
+    if (p === undefined) return -1;
+    if (q === undefined) return 1;
+    const pn = /^\d+$/.test(p), qn = /^\d+$/.test(q);
+    if (pn && qn) { if (Number(p) !== Number(q)) return Number(p) < Number(q) ? -1 : 1; continue; }
+    if (pn !== qn) return pn ? -1 : 1;
+    if (p !== q) return p < q ? -1 : 1;
+  }
+  return 0;
+}
+
+/**
  * A stable release's latest.json with locally built platforms ADDED (the
  * ARM64 installer of a release release.yml already published). Never
  * replaces an entry release.yml wrote, never changes version/notes/pub_date.
@@ -419,6 +446,9 @@ function main(argv) {
       console.log(JSON.stringify({ ...merged, platforms: Object.keys(merged.platforms) }, null, 2));
       return;
     }
+    case "compare":
+      console.log(compareVersions(a[0], a[1]));
+      return;
     case "check-feed": {
       const [path, version, ...labels] = a;
       const problems = checkBetaFeed(readJsonOrNull(path), version, labels);

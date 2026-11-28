@@ -222,3 +222,14 @@ describe("the local publisher's additions (scripts/publish-beta-local.sh)", () =
     expect(() => script.stableMerge({ version: "1.5.0", fragments: [frag], existing })).toThrow(/not 1.5.0/);
   });
 });
+
+describe("version order, as the updater compares", () => {
+  it("puts 1.3.1-beta.N above the hand-installed 1.3.0-local.* builds", () => {
+    expect(script.compareVersions("1.3.0-beta.23", "1.3.0-local.2611281116")).toBe(-1);
+    expect(script.compareVersions("1.3.1-beta.23", "1.3.0-local.2611281116")).toBe(1);
+    expect(script.compareVersions("1.3.0-beta.10", "1.3.0-beta.9")).toBe(1);
+    expect(script.compareVersions("1.3.0", "1.3.0-beta.99")).toBe(1);
+    expect(script.compareVersions("1.3.1-beta.2", "1.3.1-beta.2")).toBe(0);
+    expect(script.compareVersions("1.2.2", "1.3.1-beta.1")).toBe(-1);
+  });
+});

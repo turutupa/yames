@@ -29,6 +29,10 @@
 #   --beta N | --version X.Y.Z-beta.N   the build number; X.Y.Z is the minor after tauri.conf.json's
 #                         version at <commit> (1.2.2 -> 1.3.0), as beta.yml. N must be above the live
 #                         feeds' N (--republish allows equal: a re-run of the same version)
+#   --base X.Y.Z          the beta's X.Y.Z, when it must be above the default (e.g. 1.3.1 so that
+#                         1.3.1-beta.N sorts above the 1.3.0-local.* builds installed by hand); never below
+#                         the default; Android needs --apk or --no-android with it (build-apk.sh numbers
+#                         from tauri.conf.json)
 #   --commit REF          what to build (default HEAD); must be on GitHub for a real publish
 #   --notes-file F        notes for testers (default: the commit message, trailers stripped)
 #   --dry-run             everything except GitHub writes (it still builds, signs and checks)
@@ -70,13 +74,14 @@ die() { printf '[%(%H:%M:%S)T] REFUSED: %s\n' -1 "$*" >&2; exit 2; }
 as_build() { sudo -n -u "$BUILD_USER" "$@"; }
 
 # ------------------------------------------------------------------ arguments
-DRY=0; STABLE=0; BETA_N=""; VERSION=""; COMMIT=HEAD; NOTES_FILE=""; WIN_FILE=""; APK_FILE=""
+DRY=0; STABLE=0; BETA_N=""; BASE=""; VERSION=""; COMMIT=HEAD; NOTES_FILE=""; WIN_FILE=""; APK_FILE=""
 DO_WIN=1; DO_ANDROID=1; WORK=""; ROLLBACK=""; REPUBLISH=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) DRY=1; shift ;;
     --stable) STABLE=1; shift ;;
     --beta) BETA_N=${2:?--beta N}; shift 2 ;;
+    --base) BASE=${2:?--base X.Y.Z}; shift 2 ;;
     --version) VERSION=${2:?--version V}; shift 2 ;;
     --commit) COMMIT=${2:?--commit REF}; shift 2 ;;
     --notes-file) NOTES_FILE=${2:?--notes-file F}; shift 2 ;;
@@ -188,16 +193,23 @@ if [ "$STABLE" = 1 ]; then
   [ "$DO_ANDROID" = 0 ] || die "--stable: the stable APK is signed with the Play upload key by android.yml; pass --no-android"
 else
   [[ "$CONF_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "tauri.conf.json at $S8 is '$CONF_VERSION', not a stable X.Y.Z"
-  if [ -n "$BETA_N" ]; then
-    V2=$(node scripts/beta-feed.mjs version "$CONF_VERSION" "$BETA_N")
-    [ -z "$VERSION" ] || [ "$VERSION" = "$V2" ] || die "--version $VERSION does not match --beta $BETA_N ($V2)"
-    VERSION=$V2
+  DEF_BASE=$(node scripts/beta-feed.mjs version "$CONF_VERSION" 1); DEF_BASE=${DEF_BASE%-beta.1}
+  if [ -n "$VERSION" ]; then
+    [[ "$VERSION" =~ ^([0-9]+\.[0-9]+\.[0-9]+)-beta\.([0-9]+)$ ]] || die "$VERSION is not X.Y.Z-beta.N (stable needs --stable)"
+    [ -z "$BASE" ] || [ "$BASE" = "${BASH_REMATCH[1]}" ] || die "--version $VERSION does not match --base $BASE"
+    [ -z "$BETA_N" ] || [ "$BETA_N" = "${BASH_REMATCH[2]}" ] || die "--version $VERSION does not match --beta $BETA_N"
+    BASE=${BASH_REMATCH[1]}; BETA_N=${BASH_REMATCH[2]}
   fi
-  [ -n "$VERSION" ] || die "say which build: --beta N (or --version X.Y.Z-beta.N)"
-  [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.([0-9]+)$ ]] || die "$VERSION is not X.Y.Z-beta.N (stable needs --stable)"
-  BETA_N=${BASH_REMATCH[1]}
-  [ "$VERSION" = "$(node scripts/beta-feed.mjs version "$CONF_VERSION" "$BETA_N")" ] \
-    || die "$VERSION is not the beta after $CONF_VERSION (beta.yml's rule: $(node scripts/beta-feed.mjs version "$CONF_VERSION" "$BETA_N"))"
+  [ -n "$BETA_N" ] || die "say which build: --beta N (or --version X.Y.Z-beta.N)"
+  [[ "$BETA_N" =~ ^[1-9][0-9]{0,3}$ ]] || die "--beta must be 1..9999"
+  BASE=${BASE:-$DEF_BASE}
+  [[ "$BASE" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "--base $BASE is not X.Y.Z"
+  # beta.yml's rule is the minor after stable; a higher base is allowed, a lower one never.
+  [ "$(node scripts/beta-feed.mjs compare "$BASE" "$DEF_BASE")" != -1 ] || die "--base $BASE is below $DEF_BASE (the minor after $CONF_VERSION)"
+  VERSION="$BASE-beta.$BETA_N"
+  if [ "$BASE" != "$DEF_BASE" ] && [ "$DO_ANDROID" = 1 ] && [ -z "$APK_FILE" ]; then
+    die "--base $BASE: build-apk.sh would number the APK $DEF_BASE-beta.$BETA_N; pass --no-android (or --apk F built as $VERSION)"
+  fi
 fi
 say "commit $SHA ($(git log -1 --format=%s "$SHA" | cut -c1-70))"
 say "version $VERSION (tauri.conf.json $CONF_VERSION), $([ "$STABLE" = 1 ] && echo "STABLE release $STABLE_TAG" || echo "beta pre-release '$BETA_TAG'")$([ "$DRY" = 1 ] && echo ", DRY RUN")"
@@ -243,13 +255,16 @@ else
   EXISTS=0
   [ "$STABLE" = 0 ] || die "release $REL_TAG vanished"
 fi
-feed_n() { [ -f "$1" ] && node -e 'const v=require(process.argv[1]).version||""; const m=/-beta\.(\d+)$/.exec(v); console.log(m?m[1]:0)' "$1" || echo 0; }
 if [ "$STABLE" = 0 ]; then
-  for f in "$EXIST/latest.json" "$EXIST/android-beta.json"; do
-    n=$(feed_n "$f")
-    say "live $(basename "$f"): $( [ -f "$f" ] && node -p 'require(process.argv[1]).version' "$f" || echo none)"
-    if [ "$n" -gt "$BETA_N" ]; then die "$(basename "$f") is already at beta.$n; beta.$BETA_N would be OLDER (installed betas would never take it)"; fi
-    if [ "$n" = "$BETA_N" ] && [ "$REPUBLISH" = 0 ]; then die "$(basename "$f") is already beta.$n: pass --republish to publish the same version again"; fi
+  # Only the feeds this run replaces must be older than what it publishes (semver, as the updater compares).
+  feeds=(); [ "$DO_WIN" = 0 ] || feeds+=("$EXIST/latest.json"); [ "$DO_ANDROID" = 0 ] || feeds+=("$EXIST/android-beta.json")
+  for f in "${feeds[@]}"; do
+    [ -f "$f" ] || { say "live $(basename "$f"): none"; continue; }
+    lv=$(node -p 'require(process.argv[1]).version' "$f")
+    say "live $(basename "$f"): $lv"
+    c=$(node scripts/beta-feed.mjs compare "$VERSION" "$lv")
+    [ "$c" != -1 ] || die "$(basename "$f") is already at $lv; $VERSION would be OLDER (installed betas would never take it)"
+    [ "$c" != 0 ] || [ "$REPUBLISH" = 1 ] || die "$(basename "$f") is already $lv: pass --republish to publish the same version again"
   done
   [ "$DO_WIN" = 1 ] || [ "$DO_ANDROID" = 1 ] || die "--no-windows and --no-android: nothing to publish"
 fi
