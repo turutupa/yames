@@ -1405,7 +1405,19 @@ fn match_attempt_graded(
         .and_then(|p| beats.beat_at_time(p.time_ms))
         .unwrap_or(0.0);
     let passes = if schedule.loops {
-        let reached = if beats.song_beats.is_empty() { last_beat } else { last_beat.max(beats.last_logged_beat()) };
+        // As far as the player's last note, as it always was: a loop the
+        // player stopped just after its seam owes nothing of the pass the
+        // transport had only begun. The one exception is a seek past the last
+        // note of its pass, which leaves nothing owed until the loop comes
+        // round: that next pass is the first one graded, as pass 0 is on a
+        // play from the top.
+        let owed_in_first = |o: &ExpectedOnset| o.beat >= beats.first_expected && o.beat < length;
+        let first_owed = if beats.first_expected > 0.0 && !schedule.onsets.iter().any(owed_in_first) {
+            length
+        } else {
+            0.0
+        };
+        let reached = last_beat.max(first_owed);
         ((reached / length).floor() as i64 + 1).clamp(1, 4096) as u32
     } else {
         1
@@ -2873,3 +2885,5 @@ pub use pass::{NotesCheck, NotesSource, NotesStatus, PassBar, PassResult, PassVe
 
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod song_clock_tests;
