@@ -105,3 +105,24 @@ extrapolates over them.
   x/8 meters on written eighths); say if either should not ship.
 - Not covered here: the frontend side of 7ebe0bfb (`useSongsSession` / `useSongEngine` push and
   seek ordering) beyond the vitest and layout gates.
+
+## Review round (fw-songs-review.md, MERGE with F1)
+
+Commit `7abdaa4d`.
+- **F1 fixed:** after a seek past the last note of a looping portion, the empty pass 0 is now
+  skipped instead of matched (`score.rs`, `match_attempt_graded`, only when
+  `origin < first_expected`, so a play from the top is untouched). Before, its window ended on
+  the seam and overlapped pass 1's lead, so an early downbeat was a Hit on pass 1 and an extra
+  on pass 0. Test `an_early_downbeat_after_a_seek_past_the_last_note_counts_once`: 10, 25 and
+  0 ms early. Each must have no extras and score the same as that pass played from the top
+  (Songs' report keeps the player's lean, so 25 ms early does not score 100 from the top either).
+  Fails without the fix at 10 ms and at 25 ms.
+- **F4 pinned:** `a_last_pass_sat_out_entirely_is_not_graded`: three passes, the last one sat
+  out. On both clocks: 2 passes graded, all Hit, 0 missed (pre-Astra behaviour). F2 is the
+  owner's call.
+- **F3 for the owner:** songs with /8, /2 or /16 bars were graded on a broken clock before Astra,
+  so their stored attempts and best scores can't be compared with new ones.
+- Gates: `cargo test --lib` 1362 passed and 1 failed. The failure is
+  `harmony::worker::tests::an_input_restarted_under_it_ends_it`, a 10 ms polling wait on a busy
+  machine, in a file this leg doesn't touch. It passed 3 of 3 times alone and passed in the first
+  full run. The songs layout specs passed (262).
