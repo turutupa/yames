@@ -2064,7 +2064,11 @@ pub fn load_score_schedule(
     details: Option<Vec<crate::score::verify::NoteDetail>>,
     timing_analyzer: State<SharedTimingAnalyzer>,
     audio_input: State<SharedAudioInput>,
+    engine_state: State<EngineState>,
 ) -> Result<(), String> {
+    // Not graded while a timed exercise is held (fw-pause round 2, R2). The
+    // engine is read and released before the analyzer is locked.
+    engine_state.0.lock().map_err(|e| format!("Lock failed: {e}"))?.refuse_while_held()?;
     // The device's rate sizes the buffer a Take's audio is kept in. Read
     // before the analyzer is locked, so the two locks are never held together.
     let input_rate = audio_input.lock().ok().map(|ai| ai.sample_rate());
@@ -5311,6 +5315,9 @@ pub fn start_take(
     let everything = sound == crate::take::TakeSound::Everything;
     let (handoff, out_sr, out_sr_watch, output_latency_us, song, output_device) = {
         let engine = engine_state.0.lock().unwrap();
+        // Not recorded while a timed exercise is held (fw-pause round 2, R2):
+        // the take's sidecar reads its position as start plus elapsed.
+        engine.refuse_while_held()?;
         (
             engine.take_handoff(),
             engine.output_sample_rate(),

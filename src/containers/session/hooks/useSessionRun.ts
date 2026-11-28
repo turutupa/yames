@@ -1319,8 +1319,21 @@ export function useSessionRun(input: SessionRunInput) {
     entered.bpm = bpm;
     const finisher = step?.kind === "jam" ? takeRef.current : null;
     void enqueue(async () => {
-      if (holdChanged && paused) await setTimedTransportPaused(true);
       try {
+        if (holdChanged && paused) {
+          try {
+            await setTimedTransportPaused(true);
+          } catch (err) {
+            // The engine refuses a hold while a graded schedule or a take is
+            // armed. The audio plays on, so the screen must not say paused;
+            // marked first so the resume below asks the engine for nothing.
+            console.warn("[yames] the engine would not hold this step", err);
+            if (lastEntered.current === entered && entered.paused) {
+              entered.paused = false;
+              dispatch({ type: "resume", now: Date.now() });
+            }
+          }
+        }
         if (tempoChanged && bpm > 0) {
           if (finisher && finisherLoaded.current) await loadFinisher(finisher, true);
           else await setBpm(bpm);
@@ -1329,7 +1342,7 @@ export function useSessionRun(input: SessionRunInput) {
         if (holdChanged && !paused) await setTimedTransportPaused(false);
       }
     });
-  }, [run.phase, run.stepIndex, run.runs, run.paused, run.ended, run.bpm, step, enqueue, loadFinisher]);
+  }, [run.phase, run.stepIndex, run.runs, run.paused, run.ended, run.bpm, step, enqueue, loadFinisher, dispatch]);
 
   /** Leaving or finishing a timed step releases its transport, even if paused. */
   useEffect(() => {

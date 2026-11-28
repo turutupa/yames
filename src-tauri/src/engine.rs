@@ -5428,6 +5428,11 @@ impl ManualOutput {
 pub const HOLD_REFUSED: &str =
     "a graded Take or a recording is running; it cannot be held (stop it instead)";
 
+/// `refuse_while_held`'s refusal: a graded schedule or a take asked for
+/// while a timed exercise is held.
+pub const HELD_REFUSES: &str =
+    "the timed exercise is held; stop it before a graded Take or a recording";
+
 /// What the callback knew about a song it is about to swap for the same
 /// piece at another tempo: the length its cursor was measured against, and
 /// how many events of each kind it had.
@@ -9634,6 +9639,23 @@ impl MetronomeEngine {
     pub fn stop(&mut self) {
         self.playing.store(false, Ordering::SeqCst);
         self.timed_transport.stop();
+        // A seek posted for the run that is ending is spent here, on the
+        // command thread, so a Start landing in the same gap between buffers
+        // never inherits it (it would skip the new run's count-in). One store;
+        // `seek_song` is serialized with this by the engine's mutex. The
+        // callback's own discard on a stopped buffer stays.
+        self.song.discard_seek();
+    }
+
+    /// For a command that would make the run graded or recorded (a score
+    /// schedule, a take): refused while the timed exercise is held, the
+    /// other half of `set_timed_transport_paused`'s refusal.
+    pub fn refuse_while_held(&self) -> Result<(), String> {
+        if self.is_timed_transport_held() {
+            Err(HELD_REFUSES.to_string())
+        } else {
+            Ok(())
+        }
     }
 
     /// Hold the live timed exercise without turning Stop into Pause for
@@ -13626,6 +13648,65 @@ mod tests {
     }
 
     #[test]
+    fn a_seek_posted_before_stop_and_start_in_one_gap_is_spent_with_the_old_run() {
+        // Round 2, R1 (the reviewer's probe). Seek, Stop, Start between two
+        // buffers: the seek belonged to the run that ended, so the restart is
+        // the one a buffer between Stop and Start gives, counted in from the
+        // top. Its twin, a seek AFTER the Start, is kept (F2's test above).
+        let target = 48_000;
+        let mut apart = HandDriven::new();
+        apart.engine.set_song_table(Some(apart.short_song(1)));
+        apart.start();
+        apart.play(40);
+        apart.engine.seek_song(target);
+        apart.engine.stop();
+        apart.play(1);
+        apart.start();
+        let after_apart = apart.play(120);
+
+        let mut together = HandDriven::new();
+        together.engine.set_song_table(Some(together.short_song(1)));
+        together.start();
+        together.play(40);
+        together.engine.seek_song(target);
+        together.engine.stop();
+        together.start();
+        let after_together = together.play(120);
+        assert_eq!(first_difference(&after_together, &after_apart), None, "a stale seek moved the restart");
+
+        // The same with the step held when it is stopped (the device test's
+        // order): Stop releases the hold and spends the seek.
+        let mut held = HandDriven::new();
+        held.engine.set_song_table(Some(held.short_song(1)));
+        held.start();
+        held.play(40);
+        held.engine.set_timed_transport_paused(true, false).unwrap();
+        held.held(2);
+        held.engine.seek_song(target);
+        held.engine.stop();
+        held.start();
+        let after_held = held.play(120);
+        assert_eq!(first_difference(&after_held, &after_apart), None, "a held, seeked, restarted run is not from the top");
+    }
+
+    #[test]
+    fn a_graded_schedule_or_a_take_is_refused_while_held() {
+        // Round 2, R2: the other side of the hold's refusal.
+        let mut rig = HandDriven::new();
+        rig.start();
+        rig.play(2);
+        assert_eq!(rig.engine.refuse_while_held(), Ok(()));
+        rig.engine.set_timed_transport_paused(true, false).unwrap();
+        assert_eq!(rig.engine.refuse_while_held(), Err(HELD_REFUSES.to_string()));
+        rig.engine.set_timed_transport_paused(false, false).unwrap();
+        assert_eq!(rig.engine.refuse_while_held(), Ok(()));
+        // A Stop ends the hold, so a Take after it is never refused.
+        rig.engine.set_timed_transport_paused(true, false).unwrap();
+        rig.engine.stop();
+        assert_eq!(rig.engine.refuse_while_held(), Ok(()));
+    }
+
+    #[test]
     fn the_hold_is_refused_while_graded_or_recording_and_release_never_is() {
         // F3. A graded run (a score schedule loaded) or a take recording:
         // the hold is refused, nothing is held and the clock runs on.
@@ -13668,6 +13749,15 @@ mod tests {
     /// Run on a real output or the DGX virtual Pulse sink. Observe the actual
     /// callback clock pinned between two beats, the resumed finisher's tick
     /// and loop pass after a tempo change, and a true restart while held.
+    ///
+    /// Stays `#[ignore]`d: it needs an output device the suite cannot count on
+    /// (CI runners, a laptop with its sound server down), and it steers by the
+    /// wall clock (400 ms holds, 8 s waits, entry times compared across
+    /// buffers), so on a busy machine its windows are a matter of scheduling.
+    /// Every scenario in it has a deterministic twin above, driven through
+    /// `ManualOutput`: the held click and its retime, the song retimed in a
+    /// loop, and seek + Stop + Start while held (`a_seek_posted_before_stop_…`).
+    /// Run it with `--ignored` after touching the hold.
     #[test]
     #[ignore = "requires an audio output"]
     fn timed_transport_holds_and_resumes_inside_the_native_callback() {
