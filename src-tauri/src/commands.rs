@@ -1501,16 +1501,18 @@ pub async fn start_evaluation(
             .lookup(&ta_instrument, &device_key)
             .map(|e| e.offset_ms)
     };
-    // Write-back path: when the analyzer's session reaches convergence
-    // (buffer full of REAL on-device samples) it fires the callback
-    // once. We persist to the in-memory cache and to the store. The
-    // store write happens on the timing-analysis thread but it's a
-    // best-effort no-op on failure — the user already has the in-memory
-    // value, so a transient FS error doesn't break the session.
+    // Write-back path: the analyzer hands over the session's own estimate
+    // of the rig's lag as it grows and when it ends (`lag_evidence`); the
+    // writer folds it into the entry this session began with
+    // (`calibration_cache::SessionWriter`). The store write happens on the
+    // timing-analysis thread, a few times a session, and is best-effort.
     let cache_shared_for_callback = cal_cache.inner().clone();
     let app_for_cal = app_handle.clone();
-    let instrument_for_cal = ta_instrument.clone();
-    let device_for_cal = device_key.clone();
+    let cal_writer = Mutex::new(crate::calibration_cache::SessionWriter::new(
+        &cal_cache.lock().unwrap(),
+        &ta_instrument,
+        &device_key,
+    ));
 
     let app_for_segment = app_handle.clone();
     let session_for_segment = session_acc.inner().clone();
@@ -1570,19 +1572,11 @@ pub async fn start_evaluation(
                 acc.push_segment(crate::session_log::PracticeSegment::from_segment_end(&segment_end));
             }
         },
-        move |converged_offset_ms| {
-            // Per-instrument calibration cache write-back. Fires once
-            // per session, after the buffer fully refills with real
-            // device samples (confidence == 1.0). Persist with the
-            // explicit 1.0 confidence — the cache only persists at the
-            // PERSIST_CONFIDENCE_THRESHOLD or above, which 1.0 clears.
-            if let Ok(mut cache) = cache_shared_for_callback.lock() {
-                cache.insert(
-                    instrument_for_cal.clone(),
-                    device_for_cal.clone(),
-                    converged_offset_ms,
-                    1.0,
-                );
+        move |estimate| {
+            let (Ok(mut cache), Ok(mut writer)) = (cache_shared_for_callback.lock(), cal_writer.lock()) else {
+                return;
+            };
+            if writer.hand_over(&mut cache, estimate.as_ref()) {
                 crate::calibration_cache::persist_to_store(&cache, &app_for_cal);
             }
         },
