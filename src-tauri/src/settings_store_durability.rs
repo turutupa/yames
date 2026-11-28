@@ -294,7 +294,7 @@ fn a_store_file_that_cannot_be_read_is_never_overwritten() {
     fs::write(path.join("inside"), b"keep me").unwrap();
     fs::write(backup_path(&path), bytes(json!({"v": 1}))).unwrap();
 
-    let mut persist = Persist::new(path.clone());
+    let persist = Persist::new(path.clone());
     // The .bak still gives this run its settings ...
     assert_eq!(persist.load_at_startup(de).unwrap()["v"], json!(1));
     assert_eq!(persist.policy(), SavePolicy::Refuse);
@@ -312,7 +312,7 @@ fn a_store_file_that_cannot_be_read_is_never_overwritten() {
 fn an_older_snapshot_never_overwrites_a_newer_one() {
     let dir = scratch("order");
     let path = dir.join("settings.json");
-    let mut persist = Persist::new(path.clone());
+    let persist = Persist::new(path.clone());
     let _ = persist.load_at_startup(de);
     let older = persist.prepare(bytes(json!({"v": 1})));
     let newer = persist.prepare(bytes(json!({"v": 2})));
@@ -361,5 +361,21 @@ fn a_damaged_file_that_cannot_be_moved_aside_is_not_rotated_into_the_bak() {
         // Running as root: the rename went through anyway; nothing to check.
         assert_eq!(policy, SavePolicy::Rotate);
     }
+    let _ = fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_store_reopened_while_its_last_write_is_pending_shares_one_writer() {
+    let dir = scratch("reopen");
+    let path = dir.join("settings.json");
+    let first = Persist::new(path.clone());
+    let _ = first.load_at_startup(de);
+    let stale = first.prepare(bytes(json!({"v": 1})));
+    // The store is closed and opened again; the new object saves first.
+    let second = Persist::new(path.clone());
+    let _ = second.load_at_startup(de);
+    second.prepare(bytes(json!({"v": 2}))).run().unwrap();
+    stale.run().unwrap();
+    assert_eq!(load(&path).unwrap()["v"], json!(2), "the older object's snapshot is dropped");
     let _ = fs::remove_dir_all(dir);
 }

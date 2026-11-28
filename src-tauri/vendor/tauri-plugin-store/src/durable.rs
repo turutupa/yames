@@ -27,6 +27,7 @@
 // - The file is written outside the store's mutex (`Persist::prepare` under
 //   the lock, `SaveJob::run` after it), so a `set` from the UI thread never
 //   waits for an fsync. A job older than one already written is dropped.
+//   Writes to one path are serialized process-wide, across store objects.
 //
 // Same code on Linux, Windows, macOS, Android and iOS. Saves run on the
 // thread that calls `Store::save` or on the autosave task, never on the audio
@@ -41,8 +42,8 @@ use std::{
     io::{self, Write},
     path::{Path, PathBuf},
     sync::{
-        atomic::{AtomicBool, Ordering},
-        Arc, Mutex,
+        atomic::{AtomicU64, Ordering},
+        Arc, Mutex, OnceLock,
     },
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
@@ -87,20 +88,28 @@ pub enum CrashAt {
 /// Writes `bytes` to `path` crash-safely. `rotate` moves the current file to
 /// `.bak` first; pass false when the current file is not known to be good.
 pub fn write_atomic(path: &Path, bytes: &[u8], rotate: bool) -> io::Result<()> {
-    write_steps(path, bytes, rotate, None)
+    write_steps(path, bytes, rotate, None, &mut false)
 }
 
 /// [`write_atomic`] that stops at `at` as if the process died there.
 #[doc(hidden)]
 pub fn write_atomic_crashing(path: &Path, bytes: &[u8], at: CrashAt) -> io::Result<()> {
-    write_steps(path, bytes, true, Some(at))
+    write_steps(path, bytes, true, Some(at), &mut false)
 }
 
 fn crash(at: CrashAt) -> io::Error {
     io::Error::other(format!("simulated crash at {at:?}"))
 }
 
-fn write_steps(path: &Path, bytes: &[u8], rotate: bool, crash_at: Option<CrashAt>) -> io::Result<()> {
+/// `told_bak`: a failed `.bak` refresh was already reported for this file; it
+/// can repeat on every autosave, so it is reported once.
+fn write_steps(
+    path: &Path,
+    bytes: &[u8],
+    rotate: bool,
+    crash_at: Option<CrashAt>,
+    told_bak: &mut bool,
+) -> io::Result<()> {
     let dir = path.parent().expect("invalid store path");
     fs::create_dir_all(dir)?;
     let tmp = temp_path(path);
@@ -133,9 +142,7 @@ fn write_steps(path: &Path, bytes: &[u8], rotate: bool, crash_at: Option<CrashAt
             // The original is still in place and the rename below replaces it
             // atomically; only the .bak stays one save older.
             Err(e) => {
-                // Once per run: this can repeat on every autosave.
-                static TOLD: AtomicBool = AtomicBool::new(false);
-                if !TOLD.swap(true, Ordering::Relaxed) {
+                if !std::mem::replace(told_bak, true) {
                     report(path, &format!("could not refresh {}: {e}", bak.display()));
                 }
             }
@@ -375,49 +382,76 @@ struct WriterState {
     /// The newest job written; an older one arriving later is dropped.
     written: u64,
     policy: SavePolicy,
+    /// A failed `.bak` refresh was already reported for this file.
+    told_bak: bool,
+}
+
+/// One per file for the whole process, so every store object for a path (a
+/// store closed and opened again while its last write is still running)
+/// shares one writer and one generation count, and two writes never share the
+/// temp file at once.
+#[derive(Debug)]
+struct Shared {
+    next: AtomicU64,
+    writer: Mutex<WriterState>,
+}
+
+fn shared_for(path: &Path) -> Arc<Shared> {
+    static FILES: OnceLock<Mutex<HashMap<PathBuf, Arc<Shared>>>> = OnceLock::new();
+    FILES
+        .get_or_init(Default::default)
+        .lock()
+        .unwrap()
+        .entry(path.to_path_buf())
+        .or_insert_with(|| {
+            Arc::new(Shared {
+                next: AtomicU64::new(0),
+                writer: Mutex::new(WriterState {
+                    written: 0,
+                    policy: SavePolicy::Rotate,
+                    told_bak: false,
+                }),
+            })
+        })
+        .clone()
 }
 
 /// The store file's persistence state, held by the store.
 #[derive(Debug, Clone)]
 pub struct Persist {
     path: PathBuf,
-    next: u64,
-    writer: Arc<Mutex<WriterState>>,
+    shared: Arc<Shared>,
 }
 
 impl Persist {
     pub fn new(path: PathBuf) -> Self {
-        Self {
-            path,
-            next: 0,
-            writer: Arc::new(Mutex::new(WriterState {
-                written: 0,
-                policy: SavePolicy::Rotate,
-            })),
-        }
+        let shared = shared_for(&path);
+        Self { path, shared }
     }
 
     /// The load at startup: falls back to `.bak` and sets what saves may do.
+    /// Waits for a write already running for this file, so it never reads
+    /// between that write's two renames.
     pub fn load_at_startup(&self, deserialize: DeserializeFn) -> crate::Result<HashMap<String, JsonValue>> {
+        let mut w = self.shared.writer.lock().unwrap();
         let loaded = read_with_fallback(&self.path, deserialize);
-        self.writer.lock().unwrap().policy = loaded.policy;
+        w.policy = loaded.policy;
         loaded.result
     }
 
     /// What saves may do now.
     pub fn policy(&self) -> SavePolicy {
-        self.writer.lock().unwrap().policy
+        self.shared.writer.lock().unwrap().policy
     }
 
-    /// Takes a snapshot to write. Cheap; call it under the store's lock and
-    /// run the job after releasing it.
-    pub fn prepare(&mut self, bytes: Vec<u8>) -> SaveJob {
-        self.next += 1;
+    /// Takes a snapshot to write. Cheap and never waits for a write; call it
+    /// under the store's lock and run the job after releasing it.
+    pub fn prepare(&self, bytes: Vec<u8>) -> SaveJob {
         SaveJob {
             path: self.path.clone(),
             bytes,
-            generation: self.next,
-            writer: self.writer.clone(),
+            generation: self.shared.next.fetch_add(1, Ordering::SeqCst) + 1,
+            shared: self.shared.clone(),
         }
     }
 }
@@ -427,14 +461,14 @@ pub struct SaveJob {
     path: PathBuf,
     bytes: Vec<u8>,
     generation: u64,
-    writer: Arc<Mutex<WriterState>>,
+    shared: Arc<Shared>,
 }
 
 impl SaveJob {
     /// Writes the snapshot, unless a newer one is already on disk. Jobs for one
     /// file run one at a time.
     pub fn run(self) -> crate::Result<()> {
-        let mut w = self.writer.lock().unwrap();
+        let mut w = self.shared.writer.lock().unwrap();
         if w.written >= self.generation {
             return Ok(());
         }
@@ -445,7 +479,13 @@ impl SaveJob {
                     self.path.display()
                 ))))
             }
-            policy => write_atomic(&self.path, &self.bytes, policy == SavePolicy::Rotate)?,
+            policy => write_steps(
+                &self.path,
+                &self.bytes,
+                policy == SavePolicy::Rotate,
+                None,
+                &mut w.told_bak,
+            )?,
         }
         w.written = self.generation;
         w.policy = SavePolicy::Rotate;

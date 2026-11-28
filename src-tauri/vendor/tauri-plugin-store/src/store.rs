@@ -291,7 +291,7 @@ impl<R: Runtime> StoreInner<R> {
     /// lock is released; it writes a temp file, fsyncs it and renames it over
     /// the file, keeping the previous one as `.bak` (upstream: `save()` did
     /// `fs::write`, which truncates first, while holding the lock).
-    fn prepare_save(&mut self) -> crate::Result<crate::durable::SaveJob> {
+    fn prepare_save(&self) -> crate::Result<crate::durable::SaveJob> {
         let bytes = (self.serialize_fn)(&self.cache).map_err(crate::Error::Serialize)?;
         Ok(self.persist.prepare(bytes))
     }
