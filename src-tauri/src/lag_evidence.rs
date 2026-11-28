@@ -111,6 +111,10 @@ pub const HAND_OVER_EVERY_NOTES: usize = 64;
 /// pairing.
 pub const STARVED_BELOW: f64 = 0.3;
 
+/// The matcher follows a session when it paired a note on this share of the
+/// clicks that had one, while a coarse grid was scored.
+pub const FOLLOWED_FROM: f64 = 0.7;
+
 /// Where an estimate came from.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LagSource {
@@ -378,18 +382,31 @@ impl LagEvidence {
             && (self.matched_coarse as f64) < STARVED_BELOW * self.clicks_played as f64
     }
 
-    /// The session's estimate so far. In a session the matcher follows:
-    /// from its coarse-grid notes; failing that from its fine-grid ones; and
-    /// failing that a provisional one from fewer coarse-grid notes.
+    /// Whether the matcher follows this session: while it scored a coarse
+    /// grid it paired a note on [`FOLLOWED_FROM`] of the clicks that had one.
+    /// Between starved and followed it pairs some notes and loses others (a
+    /// rig at its deadline, where only the early notes arrive in time), and
+    /// what it pairs is not a fair sample of anything.
+    pub fn followed(&self) -> bool {
+        self.matched_coarse as f64 >= FOLLOWED_FROM * self.clicks_played as f64
+    }
+
+    /// The session's estimate so far. Starved: from the notes against the
+    /// click. Followed: from the matcher's coarse-grid notes; failing that a
+    /// provisional one from fewer of them; failing that from its fine-grid
+    /// ones. Neither: none.
     pub fn estimate(&self) -> Option<LagEstimate> {
         let offsets = |samples: &VecDeque<f64>| samples.iter().copied().collect::<Vec<f64>>();
         if self.starved() {
             return steady_stretches(&offsets(&self.against_click));
         }
+        if !self.followed() {
+            return None;
+        }
         let coarse = offsets(&self.matched);
         estimate_of(&coarse, LagSource::Matched)
-            .or_else(|| estimate_of(&offsets(&self.matched_fine), LagSource::FineGrid))
             .or_else(|| estimate_from(&coarse, LagSource::Matched, PROVISIONAL_MIN_NOTES))
+            .or_else(|| estimate_of(&offsets(&self.matched_fine), LagSource::FineGrid))
     }
 
     /// The estimate to hand to the cache now, if it is time: `Some(None)` is
@@ -598,6 +615,37 @@ mod tests {
     }
 
     #[test]
+    fn a_session_the_matcher_half_follows_is_no_estimate() {
+        // A rig at the matcher's deadline: the early half of the notes are
+        // paired, the late half arrive after their tick is gone. The paired
+        // ones are tight, and 15 ms early.
+        let mut evidence = LagEvidence::new();
+        for beat in 0..200u64 {
+            let tick = (10_000 + beat * 600) * MS;
+            evidence.tick(tick, 600.0, 600.0);
+            let late = beat % 2 == 1;
+            evidence.heard(tick + if late { 125 } else { 95 } * MS);
+            if !late {
+                evidence.matched(note(95.0));
+            }
+        }
+        assert!(!evidence.starved() && !evidence.followed());
+        assert_eq!(evidence.estimate(), None);
+    }
+
+    #[test]
+    fn a_few_plain_notes_count_before_any_number_of_fast_ones() {
+        // Twenty quarters after the warm-up, then sixteenths: the session's
+        // estimate stays the provisional one from the quarters. (Were it the
+        // fine-grid one, a rig with nothing stored would lose the entry the
+        // quarters had just given it.)
+        let quarters = (0..WARM_UP_NOTES + 20).map(|i| note(40.0 + (i % 5) as f64));
+        let sixteenths = (0..200).map(|i| MatchedNote { step_ms: 125.0, ..note(44.0 + (i % 5) as f64) });
+        let estimate = evidence_of(quarters.chain(sixteenths)).estimate().unwrap();
+        assert_eq!((estimate.source, estimate.notes), (LagSource::Matched, 20));
+    }
+
+    #[test]
     fn a_strummed_chord_is_one_pairing_not_a_starved_matcher() {
         // Four onsets a beat (a strum heard string by string), one paired.
         let mut evidence = LagEvidence::new();
@@ -609,7 +657,7 @@ mod tests {
             }
             evidence.matched(MatchedNote { rival: true, ..note(40.0) });
         }
-        assert!(!evidence.starved(), "a quarter of the onsets paired, and every click");
+        assert!(!evidence.starved() && evidence.followed(), "a quarter of the onsets paired, and every click");
     }
 
     #[test]

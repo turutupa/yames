@@ -256,12 +256,13 @@ fn play(
                 }
                 // The matcher: the nearest point of the scored grid to the
                 // note as the calibration reads it, inside the window, and
-                // not after the loop has scored that point (`window + 30 ms`
-                // after the point itself, wherever the calibration is).
+                // not after the loop has scored that point (the quarter's
+                // window and 30 ms after the point itself, wherever the
+                // calibration is).
                 let from_start_ms = stamp_ms - start_ms;
                 let point = ((from_start_ms - calibration_ms) / step_ms).round() as i64;
                 let raw_ms = from_start_ms - point as f64 * step_ms;
-                if (raw_ms - calibration_ms).abs() >= window_ms || raw_ms > window_ms + 30.0 || last_point == Some(point) {
+                if (raw_ms - calibration_ms).abs() >= window_ms || raw_ms > tempo_aware_window_ms(quarter_ms) + 30.0 || last_point == Some(point) {
                     continue;
                 }
                 last_point = Some(point);
@@ -460,8 +461,8 @@ fn a_change_of_rig_is_followed() {
     let mut missed: Vec<String> = Vec::new();
     writeln!(out, "\n## A change of rig behind the same name: how far out the 2nd, 3rd and 4th session after it is seeded, ms").unwrap();
     writeln!(out, "(median and p90 over {} players; the 1st session after a change is seeded with the old rig's lag under either writer)", players()).unwrap();
-    for assumed in [AS_ASSUMED, Assumed { lean_by_day: 8.0, warm_up: true }] {
-        writeln!(out, "\nthe day's lean moves sd {} ms", assumed.lean_by_day).unwrap();
+    for assumed in [AS_ASSUMED, Assumed { lean_by_day: 4.0, warm_up: false }, Assumed { lean_by_day: 8.0, warm_up: true }] {
+        writeln!(out, "\nthe day's lean moves sd {} ms; warm-up {}", assumed.lean_by_day, if assumed.warm_up { "assumed" } else { "not assumed" }).unwrap();
         writeln!(out, "change ms | new: 2nd       3rd       4th      | old: 2nd       3rd       4th").unwrap();
         for change in [-90.0, -60.0, -40.0, -30.0, -20.0, -10.0, 10.0, 20.0, 30.0, 40.0, 55.0] {
             let mut new: [Vec<f64>; 3] = Default::default();
@@ -504,7 +505,7 @@ fn a_change_of_rig_is_followed() {
             // once for half the players at least, and for nine in ten by
             // the third session. A small one slowly: within 15 ms by the
             // third session, nine in ten. And nobody is left with nothing.
-            if assumed.lean_by_day == 4.0 {
+            if assumed.lean_by_day == 4.0 && assumed.warm_up {
                 let p90 = |v: &Vec<f64>| quantile(v, 0.9);
                 if change.abs() >= 40.0 {
                     bar!(missed, p90(&new[0]) <= 12.0, "a change of {change} ms: the second session is seeded {:.1} ms out (p90)", p90(&new[0]));
@@ -641,10 +642,14 @@ fn one_bad_session_cannot_wreck_the_cache() {
             let (new, old, moved, lost) = after_bad_sessions(50 + b, *make, times);
             writeln!(out, "{:40} | {:5.1} {:3} | {} | {}", format!("{name} x{times}"), moved.0, moved.1, bad_cells(&new), bad_cells(&old)).unwrap();
             // The bars: nobody's entry is lost, and two ordinary sessions
-            // later nine players in ten are within 10 ms again. A day 12 ms
-            // out moves nobody's entry as a rig would have.
+            // later nine players in ten are within 10 ms again (15 after
+            // two such days in a row). A day 12 ms
+            // out moves at most one entry in fifty as a rig would have.
             bar!(missed, lost == 0, "{name} x{times}: {lost} entries lost");
-            bar!(missed, quantile(&new[3], 0.9) <= 10.0, "{name} x{times}: p90 {:.1} ms out two sessions later", quantile(&new[3], 0.9));
+            // (Two days in a row are, by the rule, where the player is now:
+            // coming back from them takes a session longer.)
+            let within = if times == 1 { 10.0 } else { 15.0 };
+            bar!(missed, quantile(&new[3], 0.9) <= within, "{name} x{times}: p90 {:.1} ms out two sessions later", quantile(&new[3], 0.9));
             if name.contains("12 ms") && times == 1 {
                 bar!(missed, moved.1 * 50 <= players(), "{name}: {} players' entries replaced", moved.1);
             }

@@ -264,11 +264,14 @@ pub fn absorb(
             }
         };
     };
-    if provisional {
-        return unused();
-    }
     let apart = measured - believed.offset_ms;
     let (agrees_ms, near_ms) = bands(believed);
+    // Evidence that can only say "still here": a provisional estimate, and
+    // fine-grid notes. Agreeing, it keeps the entry from running out.
+    let confirms_only = provisional || estimate.source == LagSource::FineGrid;
+    if confirms_only && apart.abs() > agrees_ms {
+        return unused();
+    }
     let pending = noted(stored, estimate, now_secs, apart);
     // A disagreement noted before that this session does not repeat was not
     // the rig: it was the player, and counts towards their wander (unless it
@@ -278,7 +281,7 @@ pub fn absorb(
         .as_ref()
         .filter(|_| pending.sessions == 1)
         .map(|p| p.apart_ms)
-        .filter(|a| a.abs() <= NEAR_MS * BANDS_WIDEN_TO);
+        .filter(|a| *a != 0.0 && a.abs() <= NEAR_MS * BANDS_WIDEN_TO);
     let wander_with = |also: Option<f64>| {
         let mut squared = if believed.wander_ms > 0.0 { believed.wander_ms } else { WANDER_MS }.powi(2);
         for out in [unrepeated, also].into_iter().flatten() {
@@ -302,27 +305,41 @@ pub fn absorb(
     // Inside "agrees" a session still confirms a noted figure when it is
     // nearer that than the stored lag (which the first session moved).
     let nearer_the_noted = believed.pending.as_ref().is_some_and(|p| (p.offset_ms - measured).abs() < apart.abs());
-    if apart.abs() <= agrees_ms && !(matched && repeats && nearer_the_noted && pending.notes >= REPLACE_AFTER_NOTES) {
-        return match estimate.source {
-            LagSource::Matched => (Some(CalibrationEntry { wander_ms: wander_with(Some(apart)), ..moved() }), Absorbed::Refined),
-            // The rig has confirmed the stored figure: whatever disagreed
-            // with it before is forgotten, and the entry is kept from
-            // running out. It is not moved: the click's reading is the
-            // weaker one, and fine-grid notes are paired inside a window so
-            // narrow that their median leans.
-            LagSource::Click | LagSource::FineGrid => (
-                Some(CalibrationEntry { pending: None, last_updated_secs: now_secs, wander_ms: wander_with(None), ..believed.clone() }),
-                Absorbed::Agreed,
-            ),
-        };
+    if confirms_only || (apart.abs() <= agrees_ms && !matched) {
+        // The rig is still where the stored figure says: the entry is kept
+        // from running out. It is not moved: the click's reading is the
+        // weaker one, fine-grid notes are paired inside a window so narrow
+        // that their median leans, and a provisional estimate is a few
+        // notes. A noted figure this is nearer to than to the stored one
+        // stays noted; any other is forgotten.
+        let kept = believed.pending.clone().filter(|_| nearer_the_noted);
+        let wander_ms = if kept.is_some() { believed.wander_ms } else { wander_with(None) };
+        return (Some(CalibrationEntry { pending: kept, last_updated_secs: now_secs, wander_ms, ..believed.clone() }), Absorbed::Agreed);
     }
-    if estimate.source == LagSource::FineGrid {
-        return unused();
+    if apart.abs() <= agrees_ms && !(repeats && nearer_the_noted) {
+        return (Some(CalibrationEntry { wander_ms: wander_with(Some(apart)), ..moved() }), Absorbed::Refined);
     }
     let large = apart.abs() > near_ms;
     let could_be_a_figure = apart > 0.0 && (!matched || apart > MATCHER_WINDOW_MS);
     if pending.notes >= REPLACE_AFTER_NOTES && (repeats || (large && !could_be_a_figure)) {
-        return (Some(fresh(pending.offset_ms, pending.sessions)), Absorbed::Replaced);
+        // What is known of how much the player wanders goes with them to
+        // the new figure. One session alone may have been the player and
+        // not the rig, and counts for what a far day can (12 ms).
+        let wander_ms = if repeats { believed.wander_ms } else { believed.wander_ms.max(apart.abs().min(2.0 * WANDER_MS)) };
+        // And the lag it replaced stays on record as the figure to come
+        // back to: if the next session is there again, that one session was
+        // the player, and it is taken back at once however wide their bands.
+        let came_from = (!repeats).then(|| PendingLag {
+            offset_ms: believed.offset_ms,
+            notes: REPLACE_AFTER_NOTES,
+            sessions: 1,
+            noted_secs: now_secs,
+            apart_ms: 0.0,
+        });
+        return (
+            Some(CalibrationEntry { wander_ms, pending: came_from, ..fresh(pending.offset_ms, pending.sessions) }),
+            Absorbed::Replaced,
+        );
     }
     let entry = if matched && !large {
         CalibrationEntry { pending: Some(pending), wander_ms: wander_with(None), ..moved() }
@@ -495,7 +512,12 @@ impl CalibrationCache {
     /// entry that only carries a figure not yet believed is not a
     /// calibration, and a reader of this list cannot tell it from one.
     pub fn believed(&self) -> Vec<CachedPair> {
-        self.entries.iter().filter(|p| !p.entry.unconfirmed).cloned().collect()
+        let now = now_secs();
+        self.entries
+            .iter()
+            .filter(|p| !p.entry.unconfirmed && now.saturating_sub(p.entry.last_updated_secs) < CALIBRATION_TTL_SECS)
+            .cloned()
+            .collect()
     }
 
     /// Forget the cached calibration for a specific `(instrument, device)`
@@ -767,8 +789,11 @@ mod tests {
         assert_eq!(did, Absorbed::Adopted);
         assert_eq!(entry, Some(CalibrationEntry { last_updated_secs: 5_000, ..stored(42.0, 0) }), "a weak entry");
         // Where anything is stored it does nothing: not refine, not note.
-        for there in [stored(40.0, 3), stored(90.0, 3), stored(40.0, 0)] {
-            assert_eq!(absorb(Some(&there), &measured(42.0, 20), 5_000), (Some(there.clone()), Absorbed::Unused));
+        assert_eq!(absorb(Some(&stored(90.0, 3)), &measured(42.0, 20), 5_000), (Some(stored(90.0, 3)), Absorbed::Unused));
+        // Agreeing with what is stored, it says "still here" and no more.
+        for there in [stored(40.0, 3), stored(40.0, 0)] {
+            let kept = CalibrationEntry { last_updated_secs: 5_000, ..there.clone() };
+            assert_eq!(absorb(Some(&there), &measured(42.0, 20), 5_000), (Some(kept), Absorbed::Agreed));
         }
         let (noted, _) = absorb(None, &from_the_click(130.0, 80), 5_000);
         assert_eq!(absorb(noted.as_ref(), &measured(42.0, 20), 6_000), (noted.clone(), Absorbed::Unused));
@@ -818,7 +843,22 @@ mod tests {
         // Another interface behind the same name: 35 ms slower.
         let (entry, did) = absorb(Some(&stored(40.0, 6)), &measured(75.0, 96), 5_000);
         assert_eq!(did, Absorbed::Replaced);
-        assert_eq!(entry, Some(CalibrationEntry { last_updated_secs: 5_000, ..stored(75.0, 1) }));
+        let entry = entry.unwrap();
+        assert_eq!((entry.offset_ms, entry.sessions, entry.last_updated_secs), (75.0, 1, 5_000));
+        // It was the player after all: the next session is back at 40, and
+        // so is the entry, at once, though 35 ms is no longer "large" for a
+        // player who has just been 35 ms out.
+        assert_eq!(bands(&entry).1, 50.0);
+        let (back, did) = absorb(Some(&entry), &measured(41.0, 40), 6_000);
+        assert_eq!(did, Absorbed::Replaced);
+        assert!((back.unwrap().offset_ms - 40.0).abs() < 1.0);
+        // It was the rig: the next session agrees, and the old lag is
+        // forgotten without counting as the player's wander.
+        let (stays, did) = absorb(Some(&entry), &measured(76.0, 40), 6_000);
+        assert_eq!(did, Absorbed::Refined);
+        let stays = stays.unwrap();
+        assert_eq!(stays.pending, None);
+        assert!(stays.wander_ms < 12.0, "{stays:?}");
         // And 35 ms faster.
         assert_eq!(absorb(Some(&stored(75.0, 6)), &measured(40.0, 96), 5_000).1, Absorbed::Replaced);
         // Not over fewer notes: noted, the stored lag where it was.
@@ -989,12 +1029,28 @@ mod tests {
         // One that the next session repeats was the rig, and is not.
         let (rig, did) = absorb(out.as_ref(), &measured(61.0, 200), 6_000);
         assert_eq!((did, rig.unwrap().wander_ms), (Absorbed::Replaced, 0.0));
+        // Short sessions that repeat it add up, and are not taken for
+        // agreement with the stored lag the first of them moved.
+        let (first, _) = absorb(Some(&stored(40.0, 6)), &measured(58.0, 40), 5_000);
+        let (second, did) = absorb(first.as_ref(), &measured(57.0, 40), 6_000);
+        assert_eq!(did, Absorbed::Noted);
+        assert_eq!(second.as_ref().unwrap().pending.as_ref().map(|p| (p.notes, p.sessions)), Some((80, 2)));
+        assert_eq!(absorb(second.as_ref(), &measured(57.0, 40), 7_000).1, Absorbed::Replaced);
+        // Fine-grid notes nearer the noted figure do not erase it either.
+        let (kept, did) = absorb(first.as_ref(), &on_a_fine_grid(57.0, 400), 6_000);
+        assert_eq!(did, Absorbed::Agreed);
+        assert_eq!(kept.unwrap().pending, first.as_ref().unwrap().pending);
         // 28 ms out agrees, for the one, and is refined.
         assert_eq!(absorb(Some(&wanderer), &measured(68.0, 500), 5_000).1, Absorbed::Refined);
-        // Past 50 it is a rig for anybody, and the new entry starts steady.
+        // Past 50 it is a rig for anybody; the player is the same player on
+        // it, and their bands go with them.
         let (entry, did) = absorb(Some(&wanderer), &measured(95.0, 500), 5_000);
         assert_eq!(did, Absorbed::Replaced);
-        assert_eq!(entry.unwrap().wander_ms, 0.0);
+        assert_eq!(entry.unwrap().wander_ms, 14.0);
+        // A steady player replaced from one session is not taken for quite
+        // so steady after it: that session may have been them.
+        let (entry, _) = absorb(Some(&stored(40.0, 6)), &measured(75.0, 500), 5_000);
+        assert_eq!(bands(&entry.unwrap()), (30.0, 50.0));
         // However wild, the bands stop at twice their width.
         assert_eq!(bands(&CalibrationEntry { wander_ms: 40.0, ..stored(40.0, 6) }), (30.0, 50.0));
     }
@@ -1030,6 +1086,16 @@ mod tests {
             serde_json::to_string(&plain).unwrap(),
             r#"{"entries":[{"instrument_id":"bass","device_name":"Scarlett","entry":{"offset_ms":40.0,"confidence":1.0,"last_updated_secs":1000,"sessions":3}}]}"#
         );
+    }
+
+    #[test]
+    fn the_listing_shows_what_a_session_would_be_seeded_with() {
+        let mut cache = CalibrationCache::default();
+        cache.put("guitar", "Scarlett", CalibrationEntry { last_updated_secs: now_secs(), ..stored(40.0, 3) });
+        cache.put("guitar", "old", CalibrationEntry { last_updated_secs: now_secs() - CALIBRATION_TTL_SECS - 60, ..stored(40.0, 3) });
+        cache.put("guitar", "default", absorb(None, &from_the_click(130.0, 80), now_secs()).0.unwrap());
+        let listed: Vec<String> = cache.believed().into_iter().map(|p| p.device_name).collect();
+        assert_eq!(listed, vec!["Scarlett".to_string()]);
     }
 
     #[test]
