@@ -343,7 +343,8 @@
       "leadNext": "選一個，或點「下一步」繼續{{path}}。",
       "allPaths": "自己選一條路線",
       "pathTitle": "選一條路線",
-      "levelLead": "選一個，或點「下一步」從{{level}}開始。"
+      "levelLead": "選一個，或點「下一步」從{{level}}開始。",
+      "pathLead": "先選一個方向，再選一條路線。"
     }
   },
   "whatsNew": {

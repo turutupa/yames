@@ -17,7 +17,7 @@ import { MOBILE_URL, openShot } from "./fits";
  * font size (its text zoom). The largest step of the font-size setting before
  * Android 14 is 1.3x. It is applied here as the WebView does it: every text's
  * size and line height in the wizard times 1.3, the boxes left to grow round
- * them. The same checks hold on the two taller phones. (Android 14's
+ * them. The same checks hold at every size. (Android 14's
  * non-linear scaling up to 2x is not covered: no four-answer step fits a
  * 640 px phone at 2x.)
  */
@@ -39,10 +39,7 @@ const SIZES = [
   { width: 390, height: 844 },
   { width: 412, height: 915 },
 ];
-const LARGE_TEXT = [
-  { width: 390, height: 844 },
-  { width: 412, height: 915 },
-];
+const LARGE_TEXT = SIZES;
 /** A status bar above and a gesture bar below, as the phone reports them. */
 const INSETS = { top: 24, bottom: 16 };
 
@@ -55,7 +52,10 @@ async function withInsets(page: Page, textZoom = 1) {
       if (textZoom === 1) return;
       // Read every size first, then write: a write would change what the
       // next element inherits.
-      const els = [...document.querySelectorAll<HTMLElement>(".onboarding-overlay, .onboarding-overlay *")];
+      // Elements already scaled keep their size (a tab press re-renders some).
+      const els = [...document.querySelectorAll<HTMLElement>(".onboarding-overlay, .onboarding-overlay *")].filter(
+        (el) => el.dataset.textZoomed === undefined,
+      );
       const sizes = els.map((el) => {
         const cs = getComputedStyle(el);
         return { fs: parseFloat(cs.fontSize), lh: cs.lineHeight.endsWith("px") ? parseFloat(cs.lineHeight) : null };
@@ -63,6 +63,7 @@ async function withInsets(page: Page, textZoom = 1) {
       els.forEach((el, i) => {
         el.style.fontSize = `${sizes[i].fs * textZoom}px`;
         if (sizes[i].lh !== null) el.style.lineHeight = `${sizes[i].lh! * textZoom}px`;
+        el.dataset.textZoomed = "";
       });
     },
     { ...INSETS, textZoom },
@@ -72,6 +73,18 @@ async function withInsets(page: Page, textZoom = 1) {
 }
 
 /** What overflows: the step's scroller, the page, the card's edges, any cut label. */
+/** The Paths screen shows one track at a time: every track must fit, the longest above all. */
+async function eachTrack(page: Page, check: (where: string) => Promise<void>, textZoom = 1) {
+  const tabs = page.locator("[data-track]");
+  const n = await tabs.count();
+  if (n === 0) return check("");
+  for (let i = 0; i < n; i++) {
+    await tabs.nth(i).click();
+    await withInsets(page, textZoom);
+    await check(` (${await tabs.nth(i).getAttribute("data-track")})`);
+  }
+}
+
 async function overflow(page: Page) {
   return page.evaluate(() => {
     const body = document.querySelector<HTMLElement>(".onboarding-body")!;
@@ -106,12 +119,14 @@ test.describe("the first run on a phone never scrolls", () => {
           test.slow();
           await openShot(page, `phone-${scene}`, size, theme);
           await withInsets(page);
-          const o = await overflow(page);
-          expect(o.stepScrolls, "the step scrolls").toBeLessThanOrEqual(1);
-          expect(o.pageScrolls, "the page scrolls").toBeLessThanOrEqual(1);
-          expect(o.pageSideways, "the page scrolls sideways").toBeLessThanOrEqual(1);
-          expect(o.cardOut, "the card leaves the window").toBe(false);
-          expect(o.cut, "cut labels").toEqual([]);
+          await eachTrack(page, async (track) => {
+            const o = await overflow(page);
+            expect(o.stepScrolls, `the step scrolls${track}`).toBeLessThanOrEqual(1);
+            expect(o.pageScrolls, `the page scrolls${track}`).toBeLessThanOrEqual(1);
+            expect(o.pageSideways, `the page scrolls sideways${track}`).toBeLessThanOrEqual(1);
+            expect(o.cardOut, `the card leaves the window${track}`).toBe(false);
+            expect(o.cut, `cut labels${track}`).toEqual([]);
+          }, 1);
         });
       }
       for (const size of LARGE_TEXT) {
@@ -119,11 +134,14 @@ test.describe("the first run on a phone never scrolls", () => {
           test.slow();
           await openShot(page, `phone-${scene}`, size, theme);
           await withInsets(page, 1.3);
-          const o = await overflow(page);
-          expect(o.stepScrolls, "the step scrolls").toBeLessThanOrEqual(1);
-          expect(o.pageScrolls, "the page scrolls").toBeLessThanOrEqual(1);
-          expect(o.pageSideways, "the page scrolls sideways").toBeLessThanOrEqual(1);
-          expect(o.cut, "cut labels").toEqual([]);
+          await eachTrack(page, async (track) => {
+            const o = await overflow(page);
+            expect(o.stepScrolls, `the step scrolls${track}`).toBeLessThanOrEqual(1);
+            expect(o.pageScrolls, `the page scrolls${track}`).toBeLessThanOrEqual(1);
+            expect(o.pageSideways, `the page scrolls sideways${track}`).toBeLessThanOrEqual(1);
+            expect(o.cardOut, `the card leaves the window${track}`).toBe(false);
+            expect(o.cut, `cut labels${track}`).toEqual([]);
+          }, 1.3);
         });
       }
     }

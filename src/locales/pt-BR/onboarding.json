@@ -343,7 +343,8 @@
       "leadNext": "Escolha uma, ou toque em Avançar para continuar em {{path}}.",
       "allPaths": "Escolher uma Trilha eu mesmo",
       "pathTitle": "Escolha uma Trilha",
-      "levelLead": "Escolha um, ou toque em Avançar para começar no {{level}}."
+      "levelLead": "Escolha um, ou toque em Avançar para começar no {{level}}.",
+      "pathLead": "Escolha uma área e depois uma Trilha."
     }
   },
   "whatsNew": {

@@ -343,7 +343,8 @@
       "leadNext": "Birini seç ya da {{path}} ile devam etmek için İleri'ye bas.",
       "allPaths": "Kendim bir Yol seçeyim",
       "pathTitle": "Bir Yol seç",
-      "levelLead": "Birini seç ya da {{level}} ile başlamak için İleri'ye bas."
+      "levelLead": "Birini seç ya da {{level}} ile başlamak için İleri'ye bas.",
+      "pathLead": "Önce bir alan, sonra bir Yol seç."
     }
   },
   "whatsNew": {

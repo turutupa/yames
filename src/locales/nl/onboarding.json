@@ -343,7 +343,8 @@
       "leadNext": "Kies er een, of tik op Volgende om bij {{path}} te blijven.",
       "allPaths": "Zelf een leerpad kiezen",
       "pathTitle": "Kies een leerpad",
-      "levelLead": "Kies er een, of tik op Volgende om te beginnen op {{level}}."
+      "levelLead": "Kies er een, of tik op Volgende om te beginnen op {{level}}.",
+      "pathLead": "Kies een richting, dan een leerpad."
     }
   },
   "whatsNew": {

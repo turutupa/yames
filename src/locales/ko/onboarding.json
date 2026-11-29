@@ -343,7 +343,8 @@
       "leadNext": "하나를 고르거나, 다음을 눌러 {{path}}을(를) 이어 가세요.",
       "allPaths": "직접 코스 고르기",
       "pathTitle": "코스 고르기",
-      "levelLead": "하나를 고르거나, 다음을 눌러 {{level}}부터 시작하세요."
+      "levelLead": "하나를 고르거나, 다음을 눌러 {{level}}부터 시작하세요.",
+      "pathLead": "분야를 고른 다음 코스를 고르세요."
     }
   },
   "whatsNew": {

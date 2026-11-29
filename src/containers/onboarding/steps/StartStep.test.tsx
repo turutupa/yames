@@ -195,11 +195,13 @@ describe("Step A — what you want most: one question", () => {
 });
 
 describe("Step B — your Level in that Path: one question", () => {
-  it("with no answer: Rhythm Foundations, its first Level pressed, each Level saying where it starts; Next starts it", () => {
+  it("with no answer: Rhythm Foundations, no Level pressed but the default named, each saying where it starts; Next starts it", () => {
     const { events, startPath } = mount();
     press(next());
     expect(title()).toBe("Level in Rhythm Foundations");
-    expect(levelButton("beginner")).toHaveAttribute("aria-pressed", "true");
+    // A default is named, not checked: nothing is pressed that the player did not press.
+    expect(document.querySelectorAll('[data-level][aria-pressed="true"]')).toHaveLength(0);
+    expect(screen.getByText("Pick one, or press Next to start at Beginner.")).toBeInTheDocument();
     expect(screen.getByTestId("onboarding-start-about")).toHaveTextContent(/Starts at Step 1/);
     expect(document.querySelectorAll("[data-level] .onboarding-start-goal-paths")).toHaveLength(3);
     expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
@@ -256,6 +258,13 @@ describe("Step B — your Level in that Path: one question", () => {
     expect(goal("harmony")).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("says it is loading, rather than showing nothing, until the Paths arrive", () => {
+    mount(NO_PROGRESS, []);
+    press(next());
+    expect(title()).toBe("Level");
+    expect(screen.getByRole("status")).toHaveTextContent("Loading the Paths");
+  });
+
   it("a re-run that changed nothing writes nothing", () => {
     const { startPath } = mount({
       ...NO_PROGRESS,
@@ -302,8 +311,12 @@ describe("Choose a Path — a screen of its own", () => {
       "first-chords",
     ]);
     expect(pathCard("rhythm-foundations")).toHaveAttribute("aria-pressed", "true");
-    // Not a dot of its own: it is a detour from step A.
-    expect(document.querySelector(".onboarding-dot.active")).toBeNull();
+    // Not a dot of its own: a detour from step A, which keeps its dot lit,
+    // and the progress says step A's number.
+    const dots = [...document.querySelectorAll(".onboarding-dot")];
+    expect(dots.findIndex((d) => d.classList.contains("active"))).toBe(1);
+    expect(screen.getByRole("group", { name: /^Step 2 of / })).toBeInTheDocument();
+    expect(screen.getByText("Pick a track, then a Path.")).toBeInTheDocument();
     press(back());
     expect(title()).toBe("Where do you start?");
   });

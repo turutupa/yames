@@ -343,7 +343,8 @@
       "leadNext": "Chọn một, hoặc bấm Tiếp để tiếp tục {{path}}.",
       "allPaths": "Tự chọn Lộ trình",
       "pathTitle": "Chọn một Lộ trình",
-      "levelLead": "Chọn một, hoặc bấm Tiếp để bắt đầu ở {{level}}."
+      "levelLead": "Chọn một, hoặc bấm Tiếp để bắt đầu ở {{level}}.",
+      "pathLead": "Chọn một nhóm, rồi chọn một Lộ trình."
     }
   },
   "whatsNew": {

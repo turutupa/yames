@@ -260,6 +260,8 @@ export function StartPathStep(_props: WizardStepProps) {
       <h2 className="onboarding-step-title" id="onboarding-title">
         {t("onboarding.start.pathTitle")}
       </h2>
+      <p className="onboarding-step-subtitle">{t("onboarding.start.pathLead")}</p>
+      {/* The tracks are a filter, drawn as tabs, not as answers. */}
       <div className="onboarding-start-tracks" role="group" aria-label={t("onboarding.start.pathTitle")}>
         {tracks.map((tr) => (
           <button
@@ -312,6 +314,10 @@ export function StartLevelStep(_props: WizardStepProps) {
   const { staged, chosen, path, goal } = useStaged(levelId);
   const levels = path ? levelsOf(path) : [];
   const level = levels.find((l) => l.id === staged?.levelId) ?? levels[0] ?? null;
+  // Pressed only when it is a choice: this run's press, or the Level a re-run
+  // follows the Path at. A first run's default is named in the lead line, not
+  // checked (the wiz1 rule, as on step A and the instrument cards).
+  const chosenLevel = levelId ?? (path ? chosenLevelOf(progress, path)?.id ?? null : null);
 
   const following = progress.states.filter((s) => isSubscribed(progress, s.pathId)).length;
   const fresh = chosen.filter((p) => !isSubscribed(progress, p.id));
@@ -350,10 +356,15 @@ export function StartLevelStep(_props: WizardStepProps) {
           {t("onboarding.start.levelLead", { level: t(`session.paths.levelName.${level.id}`) })}
         </p>
       )}
+      {!path && (
+        <p className="onboarding-start-loading" role="status">
+          {t("onboarding.start.loading")}
+        </p>
+      )}
       {path && (
         <div className="onboarding-start-levels" role="group" aria-labelledby="onboarding-title">
           {levels.map((l) => {
-            const on = l.id === level?.id;
+            const on = l.id === chosenLevel;
             const entry = levelEntryStep(progress, path, l);
             return (
               <button
@@ -367,7 +378,7 @@ export function StartLevelStep(_props: WizardStepProps) {
                 <span className="onboarding-start-goal-text">
                   <span className="onboarding-start-goal-name">{t(`session.paths.levelName.${l.id}`)}</span>
                   {entry && (
-                    <span className="onboarding-start-goal-paths" data-testid={on ? "onboarding-start-about" : undefined}>
+                    <span className="onboarding-start-goal-paths" data-testid={l.id === level?.id ? "onboarding-start-about" : undefined}>
                       {t("session.paths.levelStartsAt", { n: entry.order, title: entry.title })}
                     </span>
                   )}

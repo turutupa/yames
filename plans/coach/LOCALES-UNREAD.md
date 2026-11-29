@@ -20,6 +20,7 @@ listed here, not fixed in a leg.
 | `onboarding:onboarding.start.lead` (new, changed in fw-wizard 2) | pending | fw-wizard | "Pick one, or press Next to start with {{path}}." |
 | `onboarding:onboarding.start.leadNext` (new, changed in fw-wizard 2) | pending | fw-wizard | "Pick one, or press Next to keep {{path}}." |
 | `onboarding:onboarding.start.pathTitle` (new) | pending | fw-wizard 2 | "Choose a Path" (the title of the screen "Choose a Path yourself" opens) |
+| `onboarding:onboarding.start.pathLead` (new) | pending | fw-wizard 2 | "Pick a track, then a Path." (the line under "Choose a Path"; "track" is the Paths screen's group: Foundations, Technique...) |
 | `onboarding:onboarding.start.levelLead` (new) | pending | fw-wizard 2 | "Pick one, or press Next to start at {{level}}." |
 | `onboarding:onboarding.start.allPaths` (new) | pending | fw-wizard | "Choose a Path yourself" |
 | `onboarding:onboarding.welcome.look` (new) | pending | fw-wizard | "Theme: {{name}}" (the old `soundLook.themeHeading` + a colon) |

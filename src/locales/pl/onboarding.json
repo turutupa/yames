@@ -343,7 +343,8 @@
       "leadNext": "Wybierz jedną albo naciśnij Dalej, by zostać przy ścieżce {{path}}.",
       "allPaths": "Wybierz ścieżkę samodzielnie",
       "pathTitle": "Wybierz ścieżkę",
-      "levelLead": "Wybierz jeden albo naciśnij Dalej, by zacząć od poziomu {{level}}."
+      "levelLead": "Wybierz jeden albo naciśnij Dalej, by zacząć od poziomu {{level}}.",
+      "pathLead": "Wybierz dział, potem ścieżkę."
     }
   },
   "whatsNew": {

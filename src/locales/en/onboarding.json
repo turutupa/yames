@@ -343,7 +343,8 @@
       "leadNext": "Pick one, or press Next to keep {{path}}.",
       "allPaths": "Choose a Path yourself",
       "pathTitle": "Choose a Path",
-      "levelLead": "Pick one, or press Next to start at {{level}}."
+      "levelLead": "Pick one, or press Next to start at {{level}}.",
+      "pathLead": "Pick a track, then a Path."
     }
   },
   "whatsNew": {

@@ -224,7 +224,17 @@ export function OnboardingWizard({
       ),
     [steps, state.context],
   );
-  const dotIndex = dotted.findIndex((s) => s.id === current);
+  // A step with no dot of its own ("Choose a Path", a detour from "Where do
+  // you start?") shows the dot of the step it was entered from.
+  const dotIndex = (() => {
+    const at = steps.findIndex((s) => s.id === current);
+    for (let i = at; i >= 0; i--) {
+      const d = dotted.findIndex((s) => s.id === steps[i].id);
+      if (d >= 0) return d;
+    }
+    return -1;
+  })();
+  const ownDot = dotted.some((s) => s.id === current);
   // Every step a JUMP can actually reach on this run (W7 summary rows).
   const availableSteps = useMemo(
     () =>
@@ -237,7 +247,7 @@ export function OnboardingWizard({
   const rerun = !!state.context.rerun;
   // Back on the first step returns to W0 (never a dead end), so it is never
   // disabled — the ← key does the same thing.
-  const isLastStep = dotIndex === dotted.length - 1;
+  const isLastStep = ownDot && dotIndex === dotted.length - 1;
 
   // --- Selection is not navigation -----------------------------------------
   // House rule (owner, 2026-09-02): choosing something inside a step only
@@ -386,7 +396,9 @@ export function OnboardingWizard({
         const first = items[0];
         const last = items[items.length - 1];
         const active = document.activeElement as HTMLElement | null;
-        if (!card.contains(active)) {
+        // The dialog itself holds focus after a tap or click: Tab and
+        // Shift+Tab go to its first and last controls, never out of it.
+        if (!card.contains(active) || active === card) {
           e.preventDefault();
           (e.shiftKey ? last : first).focus();
           return;

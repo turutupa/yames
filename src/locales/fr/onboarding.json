@@ -343,7 +343,8 @@
       "leadNext": "Choisis-en un, ou appuie sur Suivant pour garder {{path}}.",
       "allPaths": "Choisir un Parcours moi-même",
       "pathTitle": "Choisis un Parcours",
-      "levelLead": "Choisis-en un, ou appuie sur Suivant pour commencer au niveau {{level}}."
+      "levelLead": "Choisis-en un, ou appuie sur Suivant pour commencer au niveau {{level}}.",
+      "pathLead": "Choisis une famille, puis un Parcours."
     }
   },
   "whatsNew": {

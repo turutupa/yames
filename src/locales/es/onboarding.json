@@ -343,7 +343,8 @@
       "leadNext": "Elige una, o pulsa Siguiente para seguir con {{path}}.",
       "allPaths": "Elegir una Ruta yo mismo",
       "pathTitle": "Elige una Ruta",
-      "levelLead": "Elige uno, o pulsa Siguiente para empezar en {{level}}."
+      "levelLead": "Elige uno, o pulsa Siguiente para empezar en {{level}}.",
+      "pathLead": "Elige un bloque y luego una Ruta."
     }
   },
   "whatsNew": {

@@ -205,6 +205,18 @@ describe("wizard shell", () => {
     expect(document.activeElement).toBe(container.querySelector(".onboarding-card"));
   });
 
+  it("with the dialog itself focused (after a click), Tab and Shift+Tab stay inside it", () => {
+    const { container } = setup({ state: stateAt("ready", ["welcome", "instrument", "ready"]) });
+    const card = container.querySelector(".onboarding-card") as HTMLElement;
+    const items = [...card.querySelectorAll<HTMLElement>("button")];
+    act(() => card.focus());
+    fireEvent.keyDown(document.activeElement!, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(items[items.length - 1]);
+    act(() => card.focus());
+    fireEvent.keyDown(document.activeElement!, { key: "Tab" });
+    expect(document.activeElement).toBe(items[0]);
+  });
+
   it("reports the outcome once when the machine reaches done", () => {
     const onFinish = vi.fn();
     const { rerender, props } = setup({ onFinish });

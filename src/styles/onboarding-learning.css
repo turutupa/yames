@@ -207,17 +207,20 @@
   gap: 12px;
 }
 .onboarding-start-tracks {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 14px;
+  border-bottom: 1px solid var(--border);
 }
 .onboarding-start-track-tab {
   min-width: 0;
-  min-height: 40px;
-  padding: 6px 8px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: transparent;
+  min-height: 36px;
+  padding: 4px 2px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
   color: var(--text-secondary);
   font: inherit;
   font-size: 0.8125rem;
@@ -225,9 +228,8 @@
   cursor: pointer;
 }
 .onboarding-start-track-tab.selected {
-  border-color: var(--text-primary);
   color: var(--text-primary);
-  background: var(--bg-card);
+  border-bottom-color: var(--accent);
 }
 .onboarding-start-paths {
   display: grid;

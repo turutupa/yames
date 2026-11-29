@@ -343,7 +343,8 @@
       "leadNext": "ひとつ選ぶか、「次へ」で{{path}}を続けましょう。",
       "allPaths": "自分でコースを選ぶ",
       "pathTitle": "コースを選ぶ",
-      "levelLead": "ひとつ選ぶか、「次へ」で{{level}}から始めましょう。"
+      "levelLead": "ひとつ選ぶか、「次へ」で{{level}}から始めましょう。",
+      "pathLead": "分野を選んでから、コースを選びましょう。"
     }
   },
   "whatsNew": {

@@ -343,7 +343,8 @@
       "leadNext": "Wähle eins, oder tippe auf Weiter und bleib bei {{path}}.",
       "allPaths": "Selbst einen Pfad wählen",
       "pathTitle": "Wähle einen Pfad",
-      "levelLead": "Wähle eins, oder tippe auf Weiter und starte bei {{level}}."
+      "levelLead": "Wähle eins, oder tippe auf Weiter und starte bei {{level}}.",
+      "pathLead": "Wähle einen Bereich, dann einen Pfad."
     }
   },
   "whatsNew": {
