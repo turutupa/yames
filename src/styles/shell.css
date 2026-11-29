@@ -3758,6 +3758,175 @@ body[data-sheet-maximized] .rail {
   height: 48px;
 }
 
+/* ── The bar stays, and is lighter (fw-phonebar, owner 2026-11-28) ─────────
+ *
+ * "Top bar should be better, maybe make it sticky?" On Today, Paths, Progress
+ * and the Tools list the scroll is `.main-content` itself and the bar is its
+ * first row, so it went up with the page and took the volume, the input and
+ * Ask with it. Sticky, at the top of that scroll: it stays in the flow, so
+ * nothing jumps when the page starts to move, and the window's `--safe-top`
+ * padding is outside the scroll, so it stays under the status bar. On the
+ * tools (Metronome, Settings) the scroll is the view inside, under the bar,
+ * and sticky changes nothing there.
+ *
+ * At rest the bar and the page are one surface: no fill, no edge. Once the
+ * page scrolls under it, the page's colour, a hairline and a soft shade fade
+ * in over the first 16px of scroll, driven by the scroll itself rather than a
+ * listener (nothing in JS runs per scroll); a page too short to scroll has
+ * no timeline and keeps the bar at rest. A webview that cannot do any of
+ * that gets the filled bar and its hairline all the time.
+ */
+.main-window.is-mobile {
+  --phone-bar-h: 48px;
+  /* The one edge both bars draw, the bar's underside and Start's dock's top
+     (session.css): the ink at 12%, which is a line on paper and on black
+     alike (`--border` is 6% white on Obsidian, which is not). The shade is
+     black: a shade of the ink on a dark theme is a glow. */
+  --phone-edge: color-mix(in srgb, var(--text-primary) 12%, transparent);
+  --phone-shade: rgb(0 0 0 / 0.45);
+}
+[data-theme-group="light"] .main-window.is-mobile {
+  --phone-shade: rgb(0 0 0 / 0.1);
+}
+.main-window.is-mobile .main-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+.main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) {
+  /* What a focus move or `scrollIntoView` lands on is not put under the bar. */
+  scroll-padding-top: calc(var(--phone-bar-h) + 8px);
+}
+/* Edge to edge (the learning pages took its gutters away, session.css), so
+   its fill reaches both sides of the screen; the last glyph's edge sits on
+   the page's gutter. */
+.main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) > .main-header {
+  margin: 0 calc(-14px - var(--safe-right, 0px)) 0 calc(-14px - var(--safe-left, 0px));
+  padding: 0 calc(14px + var(--safe-right, 0px)) 0 calc(14px + var(--safe-left, 0px));
+  background: transparent;
+  border-bottom-color: transparent;
+}
+/* The fill, the hairline and the shade are one layer under the controls, and
+   only its opacity follows the scroll: the compositor can run that without
+   repainting the bar every frame. */
+.main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) > .main-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--bg-solid, var(--bg-primary));
+  border-bottom: 1px solid var(--phone-edge);
+  box-shadow: 0 6px 12px -8px var(--phone-shade);
+  opacity: 0;
+}
+@supports not (animation-timeline: scroll()) {
+  .main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) > .main-header::before {
+    opacity: 1;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) > .main-header::before {
+    animation: phone-bar-under linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: 0 16px;
+  }
+}
+@keyframes phone-bar-under {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* While the click runs the bar recedes (the rule above this section), but a
+   bar that stays over the page cannot fade as a whole: at 55% its fill let
+   the page through it. On a phone the controls recede and the fill does not;
+   a control with focus brings them back, as before. */
+.main-window.is-mobile[data-playing="true"] .main-header {
+  opacity: 1;
+}
+.main-window.is-mobile[data-playing="true"] .main-header > * {
+  opacity: 0.55;
+  transition: opacity 0.45s ease;
+}
+.main-window.is-mobile[data-playing="true"] .main-header:focus-within > * {
+  opacity: 1;
+  transition: opacity 0.12s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .main-window.is-mobile[data-playing="true"] .main-header > * {
+    transition: none;
+  }
+}
+
+/* The page is the theme's own colour behind everything, on a phone.
+ *
+ * The learning pages are transparent so the neck stage (a fixed layer under
+ * the window) can show, and the stage paints the theme's page; but on Today,
+ * Paths and Progress the stage is off, so what showed was the webview's own
+ * default: #121212 in a dark theme, white in a light one (the owner's
+ * Obsidian Today measures 18,18,18 where Obsidian's page is 10,10,10). The
+ * bar and Start's dock are the page's colour and have to match it. The
+ * root's background paints under the stage, so the neck still shows where it
+ * is on. */
+:root:has(.main-window.is-mobile) {
+  background: var(--bg-solid, var(--bg-primary));
+}
+
+/* The controls: glyphs on the bar, not four filled pills. Each is still a
+   44px square to the thumb; only the fill is gone. Pressed, or with its menu
+   open, a control takes the tint back, so a tap still answers. Ask keeps its
+   word and the accent: it is the one control here that is a place to go.
+   And the input, when it is off, says so in words: a crossed microphone on
+   its own read as a status light, not as the way to set the input up (the
+   review panel's guitarist). Only the learning pages carry that chip on a
+   phone, and the bar's left half is empty there. */
+.main-window.is-mobile .main-header .context-chip {
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-secondary);
+}
+/* The spacing is the learning pages' only: on the tools the bar also carries
+   the stage's name and Save, and is measured to the pixel at 360px
+   (phone-header.spec), so their chips keep the touch pass's sizes. */
+.main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) > .main-header .header-actions {
+  gap: 4px;
+}
+.main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) > .main-header .context-chip {
+  min-width: 44px;
+  justify-content: center;
+  padding: 0 10px;
+}
+.main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) > .main-header .context-chip-icon {
+  width: 44px;
+  padding: 0;
+}
+.main-window.is-mobile .main-header button.context-chip:active,
+.main-window.is-mobile .main-header .context-chip-open {
+  background: var(--btn-tint);
+  color: var(--btn-tint-ink);
+  box-shadow: none;
+}
+.main-window.is-mobile .main-header .header-ask {
+  color: var(--btn-tint-ink);
+}
+.main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) > .main-header .context-chip-volume {
+  padding: 0 4px 0 10px;
+}
+.main-window.is-mobile .main-header button.context-chip-input[data-off] {
+  gap: 6px;
+}
+.main-window.is-mobile .main-header button.context-chip-input[data-off] .context-chip-label {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+
 /* Save, as the icon it already carries.
  *
  * With no preset loaded the bar is "Unsaved metronome" and a Save button, and

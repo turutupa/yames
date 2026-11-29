@@ -5,8 +5,11 @@
       "tagline": "Một huấn luyện viên guitar biết lắng nghe. Chọn một Lộ trình, mỗi buổi tập vừa với số phút bạn có.",
       "taglineMobile": "Luyện guitar biết lắng nghe. Chọn một Lộ trình, mỗi buổi tập vừa với số phút bạn có.",
       "setup": "Thiết lập (khoảng hai phút)",
+      "setupMobile": "Thiết lập",
       "skip": "Chỉ cần tiếng click",
-      "footer": "Miễn phí · cục bộ · mã nguồn mở · v{{version}}"
+      "footer": "Miễn phí · cục bộ · mã nguồn mở · v{{version}}",
+      "look": "Giao diện: {{name}}",
+      "moreLooks": "Thêm giao diện trong Cài đặt"
     },
     "back": "Quay lại",
     "next": "Tiếp",
@@ -15,15 +18,6 @@
     "chip": {
       "label": "Hoàn tất thiết lập",
       "dismiss": "Đóng"
-    },
-    "soundLook": {
-      "title": "Âm thanh và giao diện",
-      "subtitle": "Di chuột lên một thẻ để nghe tiếng click hoặc xem giao diện. Giao diện khoác lên Hôm nay, các Lộ trình và cần đàn.",
-      "subtitleTouch": "Chạm vào một thẻ để nghe tiếng gõ hoặc thử giao diện. Giao diện khoác lên Hôm nay, các Lộ trình và cần đàn.",
-      "soundHeading": "Âm thanh click",
-      "themeHeading": "Giao diện",
-      "moreThemes": "Thêm giao diện trong Cài đặt",
-      "current": "Đang dùng: {{name}}. Chọn một thẻ khác để đổi."
     },
     "handsFree": {
       "title": "Tay vẫn ở trên nhạc cụ",
@@ -132,7 +126,7 @@
           "guidance": "Interface hoặc bộ chuyển cổng tai nghe tốt hơn, nhưng micro điện thoại vẫn được: đặt gần nhạc cụ, đừng để trong túi."
         }
       },
-      "noInterface":"Không tìm thấy sound card. Cắm vào là nó hiện trong danh sách bên dưới, hoặc dùng micro.",
+      "noInterface": "Không tìm thấy sound card. Cắm vào là nó hiện trong danh sách bên dưới, hoặc dùng micro.",
       "device": "Thiết bị đầu vào",
       "guidance": {
         "electric-guitar": "Cắm vào sound card, hoặc chơi trước micro laptop — micro vẫn được, sound card thì tốt hơn.",
@@ -195,34 +189,12 @@
     },
     "ready": {
       "title": "Đã sẵn sàng",
-      "subtitle": "Buổi tập đầu tiên đã sẵn sàng ở Hôm nay. Thay đổi tại đây, hoặc sau này trong Cài đặt.",
-      "notificationNote": "Lần đầu bạn nhấn phát, điện thoại sẽ hỏi Yames có được hiện thông báo không — hãy đồng ý để tiếng gõ vẫn chạy khi tắt màn hình.",
-      "rows": {
-        "path": "Lộ trình",
-        "instrument": "Nhạc cụ",
-        "sound": "Âm thanh click",
-        "theme": "Giao diện",
-        "control": "Điều khiển",
-        "input": "Đầu vào âm thanh",
-        "grading": "Chấm điểm"
-      },
-      "controlKeyboard": "Bàn phím",
-      "controlFootswitch": "Bàn đạp",
-      "coachTiming": "Tắt: trả lời từ các lượt và Lộ trình của bạn",
-      "inputNone": "Chưa thiết lập",
-      "instrumentNone": "Chưa chọn",
-      "asNow": "{{name}}, như hiện tại",
-      "alwaysOnTop": "Luôn ở trên cùng",
       "start": "Đến Hôm nay",
       "tour": "Dẫn tôi đi xem",
       "moreOnToday": "Thêm {{count}} mục ở Hôm nay",
-      "subtitleNext": "Buổi tập tiếp theo đã sẵn sàng ở Hôm nay. Thay đổi tại đây, hoặc sau này trong Cài đặt.",
       "nextSession": "Buổi tập tiếp theo của bạn",
-      "grading": {
-        "on": "Chấm điểm phần chơi của tôi",
-        "off": "Chỉ chơi, không chấm điểm",
-        "ask": "Hỏi mỗi buổi"
-      }
+      "lead": "Buổi tập đầu tiên đã sẵn sàng ở Hôm nay.",
+      "leadNext": "Buổi tập tiếp theo đã sẵn sàng ở Hôm nay."
     },
     "hints": {
       "dismiss": "Đã hiểu",
@@ -352,12 +324,7 @@
     },
     "start": {
       "title": "Bạn bắt đầu từ đâu?",
-      "subtitle": "Chọn một Lộ trình và cấp độ. Hôm nay sẽ dựng buổi tập đầu tiên từ đó; đổi cả hai trong trang Lộ trình.",
-      "pathHeading": "Lộ trình",
       "loading": "Đang tải các Lộ trình…",
-      "subtitleNext": "Chọn một Lộ trình và cấp độ. Hôm nay sẽ dựng buổi tập tiếp theo từ đó; đổi cả hai trong trang Lộ trình.",
-      "goalQuestion": "Lúc này bạn muốn gì nhất?",
-      "goalOptional": "không bắt buộc",
       "levelFor": "Cấp độ trong {{path}}",
       "goals": {
         "basics": "Tôi mới chơi: phần cơ bản, đúng nhịp",
@@ -371,7 +338,13 @@
         "harmony": "Hợp âm và giọng bắt đầu từ các nốt trên cần đàn, rồi đến âm giai, hợp âm ba, hợp âm trong một giọng và rải hợp âm theo vòng hợp âm.",
         "technique": "Gảy đều và sạch là nền của mọi câu nhạc nhanh.",
         "speed": "Kỹ thuật của bạn đã vững, nên bạn đi thẳng vào tốc độ."
-      }
+      },
+      "lead": "Chọn một, hoặc bấm Tiếp để bắt đầu với {{path}}.",
+      "leadNext": "Chọn một, hoặc bấm Tiếp để tiếp tục {{path}}.",
+      "allPaths": "Tự chọn Lộ trình",
+      "pathTitle": "Chọn một Lộ trình",
+      "levelLead": "Chọn một, hoặc bấm Tiếp để bắt đầu ở {{level}}.",
+      "pathLead": "Chọn một nhóm, rồi chọn một Lộ trình."
     }
   },
   "whatsNew": {

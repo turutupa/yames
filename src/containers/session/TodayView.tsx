@@ -496,29 +496,35 @@ export function TodayView({
           {/* Mock 12: on a phone the line sits under the title, above the minutes. */}
           {IS_MOBILE && reminder}
           {IS_MOBILE && coachLine}
-          {noPaths ? (
-            <button
-              className="session-big session-rise"
-              style={rise(3)}
-              onClick={onOpenPaths}
-              data-testid="today-choose-path"
-              data-tour="today-start"
-            >
-              {t("session.today.choosePath")}
-            </button>
-          ) : (
-            <button
-              className="session-big session-today-start session-rise"
-              style={rise(3)}
-              onClick={actions.startToday}
-              disabled={steps.length === 0 || removeBusy || chosenPending}
-              data-testid="today-start"
-              data-tour="today-start"
-            >
-              <span className="session-today-start-word">{t("session.today.start")}</span>
-              {steps[0] && <small className="session-today-start-next">{stepTitle(steps[0], t)}</small>}
-            </button>
-          )}
+          {/* The dock (fw-phonebar): on a phone, Start sits in a bar of the
+              page's own colour stuck to the bottom of the scroll, so nothing
+              shows through or around it. Elsewhere it is `display: contents`
+              and the button is the hero's child as it always was. */}
+          <div className="session-today-dock" data-testid="today-dock">
+            {noPaths ? (
+              <button
+                className="session-big session-rise"
+                style={rise(3)}
+                onClick={onOpenPaths}
+                data-testid="today-choose-path"
+                data-tour="today-start"
+              >
+                {t("session.today.choosePath")}
+              </button>
+            ) : (
+              <button
+                className="session-big session-today-start session-rise"
+                style={rise(3)}
+                onClick={actions.startToday}
+                disabled={steps.length === 0 || removeBusy || chosenPending}
+                data-testid="today-start"
+                data-tour="today-start"
+              >
+                <span className="session-today-start-word">{t("session.today.start")}</span>
+                {steps[0] && <small className="session-today-start-next">{stepTitle(steps[0], t)}</small>}
+              </button>
+            )}
+          </div>
           {!noPaths && (
             <>
               <div className="session-today-seg-label" id="session-minutes-label" data-tour="today-start">

@@ -1300,6 +1300,11 @@ export function installShotMock(shot: Shot, theme: string): void {
     store.delete("onboarding.version");
     store.delete("onboarding.completedAt");
     store.delete("presets");
+    // The first-load theme (Ember) is a fresh install's alone. Every other
+    // first-run scene is pictured in the theme it asks for, so its store says
+    // the first load has been and gone.
+    if (shot.firstRun.fresh) store.delete("theme");
+    else store.set("onboarding.firstRunTheme", true);
   }
   if (shot.instrument) store.set("instrument", shot.instrument);
   // `?instrument=<id>` (rem2c): any scene with another stored instrument (the reminder's line names it).

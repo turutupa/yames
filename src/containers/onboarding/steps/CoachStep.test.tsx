@@ -463,36 +463,3 @@ describe("W4 — the download bar in the footer", () => {
     expect(screen.queryByTestId("onboarding-download-bar")).toBeNull();
   });
 });
-
-describe("W7 — the coach row goes live once the step is registered", () => {
-  it("links back to W4 and reflects the chosen tier", async () => {
-    const { dispatch } = harness({ state: stateAt("ready", { coachTier: "standard" }) });
-    await act(async () => {
-      render(
-        <OnboardingWizard
-          state={stateAt("ready", { coachTier: "standard" })}
-          dispatch={dispatch as never}
-          appVersion="1.0.4"
-          instrument="electric-guitar"
-          instrumentChosen
-          onInstrumentChange={vi.fn()}
-          soundType="wood"
-          themeId="obsidian"
-          coachTier="standard"
-          alwaysOnTop
-          onAlwaysOnTopChange={vi.fn()}
-          startSoftClick={vi.fn()}
-          stopSoftClick={vi.fn()}
-          softClickPlaying={false}
-          onFinish={vi.fn()}
-        />,
-      );
-    });
-    // "Coach model", Settings' word, with the tier's name (2026-11-18).
-    const row = screen.getByText("Coach model").closest("button");
-    expect(row).not.toBeNull();
-    expect(within(row!).getByText("Standard")).toBeInTheDocument();
-    await click(row!);
-    expect(dispatch).toHaveBeenCalledWith({ type: "JUMP", stepId: "coach" });
-  });
-});

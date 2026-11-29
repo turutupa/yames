@@ -5,8 +5,11 @@
       "tagline": "Dinleyen bir gitar koçu. Bir Yol seç; her seans elindeki dakikalara sığsın.",
       "taglineMobile": "Dinleyen gitar çalışması. Bir Yol seç; her seans elindeki dakikalara sığsın.",
       "setup": "Kur (yaklaşık iki dakika)",
+      "setupMobile": "Kur",
       "skip": "Sadece klik yeter",
-      "footer": "Ücretsiz · yerel · açık kaynak · v{{version}}"
+      "footer": "Ücretsiz · yerel · açık kaynak · v{{version}}",
+      "look": "Tema: {{name}}",
+      "moreLooks": "Ayarlar'da daha fazla tema"
     },
     "back": "Geri",
     "next": "İleri",
@@ -15,15 +18,6 @@
     "chip": {
       "label": "Kurulumu tamamla",
       "dismiss": "Kapat"
-    },
-    "soundLook": {
-      "title": "Ses ve görünüm",
-      "subtitle": "Bir kartın üzerine gelerek klik sesini duy ya da temayı gör. Tema Bugün'ü, Yolları ve sapı giydirir.",
-      "subtitleTouch": "Tıkı duymak ya da temayı denemek için bir karta dokun. Tema Bugün'ü, Yolları ve sapı giydirir.",
-      "soundHeading": "Klik sesi",
-      "themeHeading": "Tema",
-      "moreThemes": "Ayarlar'da daha fazla tema",
-      "current": "Şu an kullanımda: {{name}}. Değiştirmek için başka bir kart seç."
     },
     "handsFree": {
       "title": "Eller çalgının üzerinde kalır",
@@ -132,7 +126,7 @@
           "guidance": "Arabirim ya da kulaklık adaptörü daha iyidir ama telefonun mikrofonu da çalışır: cebine değil, enstrümana yakın koy."
         }
       },
-      "noInterface":"Ses kartı bulunamadı. Takarsan aşağıdaki listede görünür; ya da mikrofonu kullan.",
+      "noInterface": "Ses kartı bulunamadı. Takarsan aşağıdaki listede görünür; ya da mikrofonu kullan.",
       "device": "Giriş aygıtı",
       "guidance": {
         "electric-guitar": "Bir arayüze bağlan ya da dizüstünün mikrofonunun önünde çal — mikrofon iş görür, arayüz daha iyidir.",
@@ -195,34 +189,12 @@
     },
     "ready": {
       "title": "Hazırsın",
-      "subtitle": "İlk seansın Bugün'de hazır. Buradan ya da sonra Ayarlar'dan değiştirebilirsin.",
-      "notificationNote": "Çalmaya ilk kez bastığında telefonun Yames’in bildirim gösterip gösteremeyeceğini soracak — izin ver, ekran kapalıyken de tık çalmaya devam etsin.",
-      "rows": {
-        "path": "Yol",
-        "instrument": "Enstrüman",
-        "sound": "Klik sesi",
-        "theme": "Tema",
-        "control": "Kontrol",
-        "input": "Ses girişi",
-        "grading": "Değerlendirme"
-      },
-      "controlKeyboard": "Klavye",
-      "controlFootswitch": "Pedal",
-      "coachTiming": "Kapalı: denemelerinden ve yollarından yanıtlar",
-      "inputNone": "Ayarlanmadı",
-      "instrumentNone": "Henüz seçilmedi",
-      "asNow": "{{name}}, şu anki haliyle",
-      "alwaysOnTop": "Her zaman üstte",
       "start": "Bugün'e git",
       "tour": "Etrafı gezdir",
       "moreOnToday": "Bugün'de {{count}} tane daha",
-      "subtitleNext": "Sıradaki seansın Bugün'de hazır. Buradan ya da sonra Ayarlar'dan değiştirebilirsin.",
       "nextSession": "Sıradaki seansın",
-      "grading": {
-        "on": "Çalışımı değerlendirir",
-        "off": "Sadece çal, değerlendirme yok",
-        "ask": "Her oturumda sor"
-      }
+      "lead": "İlk seansın Bugün'de hazır.",
+      "leadNext": "Sıradaki seansın Bugün'de hazır."
     },
     "hints": {
       "dismiss": "Anlaşıldı",
@@ -352,12 +324,7 @@
     },
     "start": {
       "title": "Nereden başlıyorsun?",
-      "subtitle": "Bir Yol ve seviyeni seç. Bugün ilk seansını buradan kurar; ikisini de Yol sayfasında değiştirebilirsin.",
-      "pathHeading": "Yol",
       "loading": "Yollar yükleniyor…",
-      "subtitleNext": "Bir Yol ve seviyeni seç. Bugün sıradaki seansını buradan kurar; ikisini de Yol sayfasında değiştirebilirsin.",
-      "goalQuestion": "Şu an en çok ne istiyorsun?",
-      "goalOptional": "isteğe bağlı",
       "levelFor": "{{path}} seviyesi",
       "goals": {
         "basics": "Yeniyim: temeller, zamanında",
@@ -371,7 +338,13 @@
         "harmony": "Akorlar ve tonlar klavyedeki notalarla başlar, sonra diziler, üçlü akorlar, bir tondaki akorlar ve akor değişimleri üzerinde arpejler gelir.",
         "technique": "Düzenli, temiz pena her hızlı cümlenin temelidir.",
         "speed": "Tekniğin zaten sağlam, o yüzden doğrudan hıza geçiyorsun."
-      }
+      },
+      "lead": "Birini seç ya da {{path}} ile başlamak için İleri'ye bas.",
+      "leadNext": "Birini seç ya da {{path}} ile devam etmek için İleri'ye bas.",
+      "allPaths": "Kendim bir Yol seçeyim",
+      "pathTitle": "Bir Yol seç",
+      "levelLead": "Birini seç ya da {{level}} ile başlamak için İleri'ye bas.",
+      "pathLead": "Önce bir alan, sonra bir Yol seç."
     }
   },
   "whatsNew": {

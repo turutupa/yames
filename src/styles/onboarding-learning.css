@@ -1,109 +1,50 @@
 /* ============ The wizard's learning-side pieces (2026-11-18) ============
  *
- * "Where do you start?", W2's theme preview and W7's first Session. Kept out
- * of onboarding.css so the selectable cards' shared rules there stay one
- * owner's. Every colour here is a theme token, read through from `:root`
- * like the rest of the wizard (onboarding.css), except inside
- * `.onboarding-theme-preview`, which wears the previewed theme's tokens inline.
+ * "Where do you start?" and W7's first Session. Kept out of onboarding.css so
+ * the selectable cards' shared rules there stay one owner's. Every colour and
+ * face here is a theme token, read through from `:root` like the rest of the
+ * wizard (onboarding.css).
  */
 
-/* ---- Where do you start? ---- */
+/* ---- Where do you start? (reworked 2026-11-28) ----
+ * One question, four answers in one column, each naming the Path it starts;
+ * under them, what Next starts and at which Level, in one card; every Path,
+ * by track, behind one press. An answer is a row a thumb can hit, and a
+ * chosen one is unmistakable: the accent's border, its tint, and a filled
+ * check, so it never depends on colour alone. */
 .onboarding-start {
   display: flex;
   flex-direction: column;
+  gap: 12px;
+  /* The result card's edge clears the footer's rule when scrolled to the end. */
+  padding-bottom: 8px;
 }
-.onboarding-start-group {
+.onboarding-overlay .onboarding-card[data-step="start"] {
+  max-width: 560px;
+}
+
+.onboarding-start-goals {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 14px;
 }
-/* Fourteen Paths as compact names (2026-11-18): the goal of each is its
-   tooltip, and the goal of the chosen one, or why it was recommended, is the
-   line under them. */
-.onboarding-start-paths {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-}
-.onboarding-start-path {
+.onboarding-start-goal {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 3px;
+  align-items: center;
+  gap: 12px;
   min-width: 0;
-  min-height: 44px;
-  padding: 7px 11px;
+  min-height: 56px;
+  padding: 10px 14px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-sm, 10px);
   background: var(--bg-card);
-  color: var(--text-secondary);
+  color: var(--text-primary);
   font: inherit;
   text-align: left;
   cursor: pointer;
   transition:
     border-color 120ms ease,
     background 120ms ease;
-}
-/* Five cards in two columns: the last one spans both, so no hole is left. */
-/* Five Paths in pairs: the first, the one everybody starts on, takes the top
-   row on its own when the count is odd, so no card sits alone at the bottom
-   (acceptance P2-16). */
-@media (hover: hover) {
-  .onboarding-start-path:hover {
-    border-color: var(--accent);
-  }
-}
-/* Keyboard focus is the ink ring inside the card, as on every setup card
-   (onboarding.css, SET-8): the accent is what a chosen card wears. */
-.onboarding-start-path:focus-visible,
-.onboarding-start-level:focus-visible {
-  outline: 2px solid var(--text-primary);
-  outline-offset: -4px;
-}
-.onboarding-start-path.selected {
-  border-color: var(--accent);
-  background: var(--accent-subtle);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-.onboarding-start-path-title {
-  font: 600 16px/1.15 var(--l-display, inherit);
-  letter-spacing: 0.02em;
-  color: var(--text-primary);
-}
-.onboarding-start-path.selected .onboarding-start-path-title {
-  color: var(--accent);
-}
-.onboarding-overlay .onboarding-card[data-step="start"] {
-  max-width: 720px;
-}
-
-/* "What do you want most right now?": four plain answers, optional. */
-.onboarding-start-optional {
-  text-transform: none;
-  letter-spacing: 0;
-  font-weight: 500;
-}
-.onboarding-start-goals {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 6px;
-}
-.onboarding-start-goal {
-  min-width: 0;
-  min-height: 44px;
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg-card);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 0.875rem;
-  line-height: 1.3;
-  text-align: left;
-  cursor: pointer;
-  text-wrap: pretty;
 }
 @media (hover: hover) {
   .onboarding-start-goal:hover {
@@ -119,68 +60,52 @@
   background: var(--accent-subtle);
   box-shadow: inset 0 0 0 1px var(--accent);
 }
-/* What is staged and why, in one line. */
-.onboarding-start-why {
-  margin: 2px 0 0;
-  font-size: 0.8125rem;
-  line-height: 1.45;
-  color: var(--text-secondary);
-  text-wrap: pretty;
-}
-.onboarding-start-why b {
-  color: var(--text-primary);
-  font-weight: 600;
-}
-
-.onboarding-start-levels {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg-card);
-}
-.onboarding-start-level {
+.onboarding-start-goal-text {
+  flex: 1 1 auto;
   min-width: 0;
-  padding: 8px 6px;
-  border: none;
-  border-radius: 7px;
-  background: transparent;
-  color: var(--text-secondary);
-  font: 600 16px/1.1 var(--l-display, inherit);
-  letter-spacing: 0.03em;
-  cursor: pointer;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-@media (hover: hover) {
-  .onboarding-start-level:hover {
-    color: var(--text-primary);
-  }
-}
-/* The chosen Level, as every segmented control ("B · Tonal"). */
-.onboarding-start-level.selected {
-  background: var(--btn-sel);
-  color: var(--btn-tint-ink);
-  box-shadow: var(--btn-sel-ring);
-}
-.onboarding-start-about {
-  margin: 0;
   display: flex;
   flex-direction: column;
   gap: 2px;
+}
+.onboarding-start-goal-name {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+.onboarding-start-goal-paths {
   font-size: 0.8125rem;
-  line-height: 1.45;
+  line-height: 1.35;
   color: var(--text-secondary);
 }
-.onboarding-start-about-who {
-  color: var(--text-primary);
+/* The check: an empty ring, filled with the accent and its ink when chosen. */
+.onboarding-start-check {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
 }
+.onboarding-start-goal.selected .onboarding-start-check {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.onboarding-start-goal.selected .onboarding-start-check::after {
+  content: "";
+  width: 9px;
+  height: 5px;
+  margin-top: -2px;
+  border-left: 2px solid var(--accent-text);
+  border-bottom: 2px solid var(--accent-text);
+  transform: rotate(-45deg);
+}
+
 .onboarding-start-loading,
 .onboarding-start-cap {
-  margin: 14px 0 0;
+  margin: 0;
   font-size: 0.8125rem;
   line-height: 1.45;
   color: var(--text-secondary);
@@ -189,137 +114,175 @@
   color: var(--l-clash, var(--text-primary));
 }
 
-/* A short window (1024x700): the Level's own lines sat cut off under the
-   footer (acceptance pass 2, P2-7). The step tightens to fit; the body still
-   scrolls if a language runs longer. */
-@media (max-height: 760px) and (min-width: 561px) {
-  .onboarding-overlay .onboarding-card[data-step="start"] {
-    padding-top: 18px;
-    gap: 12px;
-  }
-  .onboarding-start-group {
-    margin-top: 8px;
-    gap: 6px;
-  }
-  .onboarding-start-path {
-    padding: 5px 11px;
-  }
-  .onboarding-start-level {
-    padding: 6px;
-  }
-}
-
-@media (max-width: 520px) {
-  .onboarding-start-paths {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* W7's Path row: what was picked, and why under it in one line. */
-.onboarding-summary-value:has(.onboarding-summary-why) {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 2px;
-  min-width: 0;
-  text-align: right;
-}
-.onboarding-summary-why {
-  font-size: 0.75rem;
-  font-weight: 400;
-  line-height: 1.35;
-  color: var(--text-secondary);
-}
-@media (pointer: coarse) {
-  .onboarding-start-path,
-  .onboarding-start-level {
-    min-height: 44px;
-  }
-}
-
-/* ---- W2: what the theme does to the learning side ---- */
-.onboarding-theme-preview {
+/* Step B: three Levels as the answers above are, one column, a thumb tall,
+   each with the one line that says where it starts. */
+.onboarding-start-levels {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-top: 4px;
-  padding: 10px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  font-family: var(--font-body, inherit);
-  overflow: hidden;
-  transition: background 160ms ease;
 }
-.onboarding-theme-preview-today {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 8px 10px;
-  border-radius: var(--radius-sm, 8px);
-  border: 1px solid var(--border);
-  background: var(--bg-card-solid, var(--bg-card));
-}
-.onboarding-theme-preview-kick {
-  font: 600 10px/1.1 var(--font-display, inherit);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-}
-.onboarding-theme-preview-row {
+.onboarding-start-level {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  line-height: 1.2;
-  color: var(--text-primary);
+  gap: 12px;
   min-width: 0;
-}
-.onboarding-theme-preview-row span:nth-child(2) {
-  flex: 1 1 auto;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.onboarding-theme-preview-dot {
-  flex: 0 0 auto;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font: 600 11px/1 var(--font-num, inherit);
+  min-height: 56px;
+  padding: 10px 14px;
   border: 1px solid var(--border);
-  color: var(--text-secondary);
+  border-radius: var(--radius-sm, 10px);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background 120ms ease;
 }
-.onboarding-theme-preview-row[data-first] .onboarding-theme-preview-dot {
-  background: var(--accent);
+@media (hover: hover) {
+  .onboarding-start-level:hover {
+    border-color: var(--accent);
+  }
+}
+.onboarding-start-level.selected {
   border-color: var(--accent);
+  background: var(--accent-subtle);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.onboarding-start-level.selected .onboarding-start-check {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.onboarding-start-level.selected .onboarding-start-check::after {
+  content: "";
+  width: 9px;
+  height: 5px;
+  margin-top: -2px;
+  border-left: 2px solid var(--accent-text);
+  border-bottom: 2px solid var(--accent-text);
+  transform: rotate(-45deg);
+}
+.onboarding-start-path:focus-visible,
+.onboarding-start-level:focus-visible,
+.onboarding-start-track-tab:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: -4px;
+}
+
+/* "Choose a Path yourself": a quiet link under the answers. */
+.onboarding-start-all-toggle {
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: none;
+  background: none;
+  font-family: inherit;
+  color: var(--accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+.onboarding-start-all-toggle::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+.onboarding-start-all-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* "Choose a Path": one track at a time, so the screen never scrolls. */
+.onboarding-start-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.onboarding-start-tracks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 14px;
+  border-bottom: 1px solid var(--border);
+}
+.onboarding-start-track-tab {
+  min-width: 0;
+  min-height: 36px;
+  padding: 4px 2px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.onboarding-start-track-tab.selected {
+  color: var(--text-primary);
+  border-bottom-color: var(--accent);
+}
+.onboarding-start-paths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.onboarding-start-path {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 52px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 10px);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    background 120ms ease;
+}
+@media (hover: hover) {
+  .onboarding-start-path:hover {
+    border-color: var(--accent);
+  }
+}
+.onboarding-start-path.selected {
+  border-color: var(--accent);
+  background: var(--accent);
   color: var(--accent-text);
 }
-.onboarding-theme-preview-min {
-  flex: 0 0 auto;
-  font: 600 12px/1 var(--font-num, inherit);
-  color: var(--text-secondary);
-}
-.onboarding-theme-preview-neck {
-  height: 86px;
-}
-.onboarding-theme-preview-neck .neck-fallback {
-  width: 100%;
-  height: 100%;
+@media (pointer: coarse) {
+  .onboarding-start-track-tab {
+    min-height: 44px;
+    min-width: 44px;
+  }
 }
 
 /* ---- W7: the first Session, as Today will show it ---- */
+.onboarding-overlay .onboarding-card[data-step="ready"] {
+  max-width: 460px;
+}
 .onboarding-first-session {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  margin-top: 12px;
-  padding: 12px 14px;
-  border-radius: 12px;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm, 12px);
   border: 1px solid var(--border);
   background: var(--bg-card);
 }
@@ -330,15 +293,26 @@
   gap: 12px;
 }
 .onboarding-first-session-title {
-  font: 600 13px/1.1 var(--l-display, inherit);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--text-secondary);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--text-primary);
 }
 .onboarding-first-session-total {
-  font: 600 15px/1.1 var(--l-display, inherit);
+  font-size: 0.9375rem;
+  font-weight: 600;
   color: var(--accent);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.onboarding-first-session-path {
+  margin: -4px 0 2px;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: var(--text-secondary);
+  text-align: center;
+}
+.onboarding-first-session .onboarding-first-session-path {
+  text-align: left;
 }
 .onboarding-first-session ol {
   list-style: none;
@@ -346,25 +320,25 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
 }
 .onboarding-first-session li {
   display: flex;
   align-items: center;
   gap: 10px;
   min-width: 0;
-  font-size: 0.8125rem;
   color: var(--text-primary);
 }
 .onboarding-first-session-dot {
   flex: 0 0 auto;
-  width: 20px;
-  height: 20px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   border: 1px solid var(--border);
-  font: 600 12px/1 var(--l-display, inherit);
+  font-size: 0.75rem;
+  font-weight: 600;
   color: var(--text-secondary);
 }
 .onboarding-first-session li:first-child .onboarding-first-session-dot {
@@ -372,15 +346,33 @@
   border-color: var(--accent);
   color: var(--accent-text);
 }
+/* The Step's name over its role, each on one line of its own: nothing is cut
+   mid-word to fit both on one (the owner's phone, 2026-11-28). */
 .onboarding-first-session-name {
   flex: 1 1 auto;
   min-width: 0;
-  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.onboarding-first-session-step {
+  font-size: 0.875rem;
+  line-height: 1.3;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.onboarding-first-session-role {
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--text-tertiary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .onboarding-first-session-min {
   flex: 0 0 auto;
+  font-size: 0.8125rem;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
@@ -388,6 +380,29 @@
   margin: 0;
   font-size: 0.75rem;
   color: var(--text-tertiary);
+}
+/* "Show me around": a quiet link under the one button that matters. */
+.onboarding-ready-tour {
+  align-self: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .onboarding-ready-tour:hover {
+    text-decoration: underline;
+  }
+}
+.onboarding-ready-tour:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 /* ---- W3: getting around, one quiet line under the cards ---- */
@@ -410,7 +425,4 @@
 }
 .onboarding-hf-nav-sep {
   margin-right: 4px;
-}
-.onboarding-first-session-role {
-  color: var(--text-tertiary);
 }

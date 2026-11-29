@@ -16,7 +16,10 @@ export type StepId =
   | "instrument"
   /** "Where do you start?": the first Path and its Level. */
   | "start"
-  | "sound-look"
+  /** "Choose a Path": every Path, by track, on a screen of its own (2026-11-28). */
+  | "start-path"
+  /** Your Level in the Path staged (2026-11-28: its own question). */
+  | "start-level"
   | "hands-free"
   | "coach"
   | "audio-input"
@@ -52,6 +55,10 @@ export type OnboardingContext = {
   startPathIds?: string[];
   /** The answer to "What do you want most right now?", when there was one: W7 says why. */
   startGoal?: "basics" | "harmony" | "technique" | "speed";
+  /** The player opened "Choose a Path yourself": the "start-path" screen is in the run. */
+  startChoosing?: boolean;
+  /** The Path picked on that screen, staged for the Level step (beats an answer). */
+  startPickedPathId?: string;
   /**
    * The click sound and the theme the player PRESSED on "Sound & look" in
    * this run (finding 8). What was already in effect is not a choice: W2

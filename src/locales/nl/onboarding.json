@@ -5,8 +5,11 @@
       "tagline": "Een gitaarcoach die luistert. Kies een leerpad, en elke sessie past in de minuten die je hebt.",
       "taglineMobile": "Gitaar oefenen dat luistert. Kies een leerpad, en elke sessie past in de minuten die je hebt.",
       "setup": "Stel me in (ongeveer twee minuten)",
+      "setupMobile": "Stel me in",
       "skip": "Geef me gewoon de klik",
-      "footer": "Gratis · lokaal · open source · v{{version}}"
+      "footer": "Gratis · lokaal · open source · v{{version}}",
+      "look": "Thema: {{name}}",
+      "moreLooks": "Meer thema's in Instellingen"
     },
     "back": "Terug",
     "next": "Volgende",
@@ -15,15 +18,6 @@
     "chip": {
       "label": "Installatie afronden",
       "dismiss": "Sluiten"
-    },
-    "soundLook": {
-      "title": "Geluid en uiterlijk",
-      "subtitle": "Beweeg over een kaart om de klik te horen of het thema te zien. Het thema kleedt Vandaag, de leerpaden en de hals.",
-      "subtitleTouch": "Tik op een kaart om de klik te horen of het thema te proberen. Het thema kleedt Vandaag, de leerpaden en de hals.",
-      "soundHeading": "Klikgeluid",
-      "themeHeading": "Thema",
-      "moreThemes": "Meer thema's in Instellingen",
-      "current": "Nu in gebruik: {{name}}. Kies een andere kaart om te wisselen."
     },
     "handsFree": {
       "title": "Je handen blijven op het instrument",
@@ -132,7 +126,7 @@
           "guidance": "Een interface of jack-adapter is beter, maar de microfoon van de telefoon werkt: leg hem dicht bij het instrument, niet in je zak."
         }
       },
-      "noInterface":"Geen audio-interface gevonden. Sluit hem aan en hij verschijnt in de lijst hieronder, of gebruik de microfoon.",
+      "noInterface": "Geen audio-interface gevonden. Sluit hem aan en hij verschijnt in de lijst hieronder, of gebruik de microfoon.",
       "device": "Invoerapparaat",
       "guidance": {
         "electric-guitar": "Sluit aan op een interface of speel voor de laptopmicrofoon — de microfoon werkt, een interface is beter.",
@@ -195,34 +189,12 @@
     },
     "ready": {
       "title": "Je bent klaar",
-      "subtitle": "Je eerste sessie staat klaar op Vandaag. Wijzig hier iets, of later in Instellingen.",
-      "notificationNote": "De eerste keer dat je op afspelen drukt, vraagt je telefoon of Yames een melding mag tonen — zeg ja en de klik loopt door met het scherm uit.",
-      "rows": {
-        "path": "Leerpad",
-        "instrument": "Instrument",
-        "sound": "Klikgeluid",
-        "theme": "Thema",
-        "control": "Bediening",
-        "input": "Audio-invoer",
-        "grading": "Beoordeling"
-      },
-      "controlKeyboard": "Toetsenbord",
-      "controlFootswitch": "Voetschakelaar",
-      "coachTiming": "Uit: antwoorden vanuit takes en leerpaden",
-      "inputNone": "Niet ingesteld",
-      "instrumentNone": "Nog niet gekozen",
-      "asNow": "{{name}}, zoals het nu is",
-      "alwaysOnTop": "Altijd op voorgrond",
       "start": "Naar Vandaag",
       "tour": "Laat me rondkijken",
       "moreOnToday": "+{{count}} meer op Vandaag",
-      "subtitleNext": "Je volgende sessie staat klaar op Vandaag. Wijzig hier iets, of later in Instellingen.",
       "nextSession": "Je volgende sessie",
-      "grading": {
-        "on": "Beoordeelt mijn spel",
-        "off": "Gewoon spelen, niet beoordeeld",
-        "ask": "Elke sessie vragen"
-      }
+      "lead": "Je eerste sessie staat klaar op Vandaag.",
+      "leadNext": "Je volgende sessie staat klaar op Vandaag."
     },
     "hints": {
       "dismiss": "Duidelijk",
@@ -352,12 +324,7 @@
     },
     "start": {
       "title": "Waar begin je?",
-      "subtitle": "Kies een leerpad en je niveau. Vandaag bouwt daar je eerste sessie mee; beide wijzig je op de pagina van het leerpad.",
-      "pathHeading": "Leerpad",
       "loading": "Leerpaden laden…",
-      "subtitleNext": "Kies een leerpad en je niveau. Vandaag bouwt daar je volgende sessie mee; beide wijzig je op de pagina van het leerpad.",
-      "goalQuestion": "Wat wil je nu het liefst?",
-      "goalOptional": "optioneel",
       "levelFor": "Niveau in {{path}}",
       "goals": {
         "basics": "Ik ben nieuw: de basis, in de maat",
@@ -371,7 +338,13 @@
         "harmony": "Akkoorden en toonsoorten beginnen bij de noten op de hals, dan toonladders, drieklanken, de akkoorden van een toonsoort en arpeggio's over de wisselingen.",
         "technique": "Gelijkmatig, schoon aanslaan is waar elke snelle lijn op rust.",
         "speed": "Je techniek zit al goed, dus je gaat meteen voor snelheid."
-      }
+      },
+      "lead": "Kies er een, of tik op Volgende om te beginnen met {{path}}.",
+      "leadNext": "Kies er een, of tik op Volgende om bij {{path}} te blijven.",
+      "allPaths": "Zelf een leerpad kiezen",
+      "pathTitle": "Kies een leerpad",
+      "levelLead": "Kies er een, of tik op Volgende om te beginnen op {{level}}.",
+      "pathLead": "Kies een richting, dan een leerpad."
     }
   },
   "whatsNew": {

@@ -24,6 +24,7 @@ import { installShotMock } from "./mockIpc";
 import { installRouterShot } from "./routerRow";
 import { shotById, SHOTS, SHOT_THEMES } from "./scenarios";
 import { RUNNABLE_PATH_IDS } from "../session/packs";
+import { IS_MOBILE } from "../platform";
 import { CHOSEN_VARIANT } from "../containers/session/hooks/useSessionRun";
 import { stageDebug } from "../stage3d/controller";
 import { __setAdviceOfferedForTests } from "../coach/ask/advice/advice";
@@ -220,8 +221,9 @@ async function drive() {
       );
     await until("the wizard", () => !!overlay());
     if (stop !== "welcome") {
-      await until("Set me up", () => !!button(i18n.t("onboarding.welcome.setup")));
-      button(i18n.t("onboarding.welcome.setup"))!.click();
+      const setup = i18n.t(IS_MOBILE ? "onboarding.welcome.setupMobile" : "onboarding.welcome.setup");
+      await until("Set me up", () => !!button(setup));
+      button(setup)!.click();
       await until("the instrument cards", () => !!document.querySelector(".instrument-picker-card"));
     }
     if (stop !== "welcome" && stop !== "instrument") {
@@ -230,14 +232,32 @@ async function drive() {
       button(i18n.t("onboarding.next"))!.click();
       // "Where do you start?": the Paths load, Rhythm Foundations is staged
       // (or what the answer recommends), Next starts it.
-      await until("the Paths to start on", () => !!document.querySelector(".onboarding-start-path.selected"), 20000);
+      await until("the Paths to start on", () => !!document.querySelector("[data-goal]"), 20000);
       const { goal } = shot!.firstRun;
       if (goal) {
         document.querySelector<HTMLButtonElement>(`[data-goal="${goal}"]`)!.click();
         await until("the answer", () => document.querySelector(`[data-goal="${goal}"]`)?.getAttribute("aria-pressed") === "true");
       }
-      if (stop !== "start") {
+      // Next, once the step has said it may be pressed (a click on a
+      // disabled button is lost, and the scene then waits forever).
+      const nextReady = () => !!button(i18n.t("onboarding.next")) && !button(i18n.t("onboarding.next"))!.disabled;
+      if (stop === "startPath") {
+        // "Choose a Path yourself" opens its own screen (2026-11-28).
+        document.querySelector<HTMLButtonElement>(".onboarding-start-all-toggle")!.click();
+        await until("the Paths screen", () => !!document.querySelector('[data-testid="onboarding-start-pick"]'));
+      } else if (stop !== "start") {
+        // Step B, the Level, then on.
+        await until("Next", nextReady);
+        await pressUntil("the Level step", () => button(i18n.t("onboarding.next"))?.click(), () => !!document.querySelector('[data-testid="onboarding-start-level"]'));
+      }
+      if (stop !== "start" && stop !== "startPath" && stop !== "startLevel") {
+        await until("Next", nextReady);
         button(i18n.t("onboarding.next"))!.click();
+        const start = () => button(i18n.t("onboarding.ready.start"));
+        if (IS_MOBILE && stop === "ready") {
+          // A phone goes from "Where do you start?" straight to Ready (2026-11-28).
+          await until("Ready", () => !!start(), 20000);
+        } else {
         await until("the input step", () => !!document.querySelector('[data-step="audio-input"]'));
         const at = (id: string) => () => !!document.querySelector(`[data-step="${id}"]`);
         // The input step has no footer Skip, only its own "Skip, I'll set this up later".
@@ -256,12 +276,11 @@ async function drive() {
           await until("Next", () => !!button(i18n.t("onboarding.next")) && !button(i18n.t("onboarding.next"))!.disabled);
           button(i18n.t("onboarding.next"))!.click();
           await until("the coach step", () => !!document.querySelector('[data-testid="coach-tier-off"]'), 20000);
-        } else if (stop === "soundLook" || stop === "handsFree") {
+        } else if (stop === "handsFree") {
           answer("no");
           await until("Next", () => !!button(i18n.t("onboarding.next")) && !button(i18n.t("onboarding.next"))!.disabled);
           button(i18n.t("onboarding.next"))!.click();
-          const id = stop === "soundLook" ? "sound-look" : "hands-free";
-          await pressUntil(`Skip to ${id}`, skip, at(id), 20000);
+          await pressUntil("Skip to hands-free", skip, at("hands-free"), 20000);
         } else if (stop === "input" || stop === "ready") {
           answer("yes");
           await until("the guitar heard", () => !!document.querySelector(".onboarding-input-gate.proven"), 20000);
@@ -271,8 +290,8 @@ async function drive() {
         }
         if (stop === "ready") {
           button(i18n.t("onboarding.next"))!.click();
-          const start = () => button(i18n.t("onboarding.ready.start"));
           await pressUntil("Skip to the summary", skip, () => !!start(), 20000);
+        }
         }
       }
     }

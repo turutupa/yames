@@ -224,7 +224,17 @@ export function OnboardingWizard({
       ),
     [steps, state.context],
   );
-  const dotIndex = dotted.findIndex((s) => s.id === current);
+  // A step with no dot of its own ("Choose a Path", a detour from "Where do
+  // you start?") shows the dot of the step it was entered from.
+  const dotIndex = (() => {
+    const at = steps.findIndex((s) => s.id === current);
+    for (let i = at; i >= 0; i--) {
+      const d = dotted.findIndex((s) => s.id === steps[i].id);
+      if (d >= 0) return d;
+    }
+    return -1;
+  })();
+  const ownDot = dotted.some((s) => s.id === current);
   // Every step a JUMP can actually reach on this run (W7 summary rows).
   const availableSteps = useMemo(
     () =>
@@ -237,7 +247,7 @@ export function OnboardingWizard({
   const rerun = !!state.context.rerun;
   // Back on the first step returns to W0 (never a dead end), so it is never
   // disabled — the ← key does the same thing.
-  const isLastStep = dotIndex === dotted.length - 1;
+  const isLastStep = ownDot && dotIndex === dotted.length - 1;
 
   // --- Selection is not navigation -----------------------------------------
   // House rule (owner, 2026-09-02): choosing something inside a step only
@@ -309,7 +319,11 @@ export function OnboardingWizard({
   // Chromium draws the keyboard ring on a control focused by script unless the
   // last input was a pointer press *on the element that had focus*; a click on
   // Next that unmounts its step does not count, so it has to be tracked here.
-  const lastInputRef = useRef<"pointer" | "keyboard">("keyboard");
+  // A touch screen starts as "pointer": the first screen a phone shows must
+  // not open with a ring round its button (2026-11-28, the owner's shots).
+  const lastInputRef = useRef<"pointer" | "keyboard">(
+    typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches ? "pointer" : "keyboard",
+  );
   useEffect(() => {
     if (!open) return;
     const onPointer = () => {
@@ -334,7 +348,11 @@ export function OnboardingWizard({
     // P2-6).
     const card = cardRef.current;
     if (!card) return;
-    const chosen = [...card.querySelectorAll<HTMLElement>(SELECTED)].find((el) => el.matches(FOCUSABLE));
+    // W0's pressed swatch is the theme in use, not an answer to this screen:
+    // the welcome screen opens on "Set me up", its first control.
+    const chosen = isWelcome
+      ? undefined
+      : [...card.querySelectorAll<HTMLElement>(SELECTED)].find((el) => el.matches(FOCUSABLE));
     // Finding 8: with nothing chosen, the option marked as current (what is in
     // effect, W2) before the first control, so a keyboard or screen-reader
     // player lands on what is in use. After a pointer press the rule below
@@ -345,8 +363,12 @@ export function OnboardingWizard({
     // a ring on that card after a mouse click reads as "this one is selected".
     // Then the card itself takes focus (tabIndex -1, no ring), and Tab still
     // goes to the first option. A keyboard player keeps the ring on it.
-    const optionFirst = !chosen && !!first?.matches("[aria-pressed]");
-    if (optionFirst && lastInputRef.current === "pointer") {
+    // After a tap or a click, the step's controls take no focus at all, not
+    // only its option cards: a script focus there draws the keyboard ring
+    // (a double ring round "Go to Today" and "Back" on a phone, 2026-11-28).
+    // Focus rings are for the keyboard; Tab from the card reaches the first
+    // control, which then draws its own.
+    if (lastInputRef.current === "pointer") {
       card.focus({ preventScroll: true });
       return;
     }
@@ -374,7 +396,9 @@ export function OnboardingWizard({
         const first = items[0];
         const last = items[items.length - 1];
         const active = document.activeElement as HTMLElement | null;
-        if (!card.contains(active)) {
+        // The dialog itself holds focus after a tap or click: Tab and
+        // Shift+Tab go to its first and last controls, never out of it.
+        if (!card.contains(active) || active === card) {
           e.preventDefault();
           (e.shiftKey ? last : first).focus();
           return;
@@ -602,8 +626,12 @@ export function OnboardingWizard({
               <>
                 {/* "How will I hear you?" says "Skip, I'll set this up
                     later" in its own body; a second Skip beside it made
-                    three ways out (acceptance pass 2, P2-11). */}
-                {current !== "audio-input" && (
+                    three ways out (acceptance pass 2, P2-11). "Where do you
+                    start?" (its three screens) needs none either: with no answer, Next starts
+                    where most players do, and a Skip beside it read as a
+                    different, unexplained outcome (review panel,
+                    2026-11-28). */}
+                {current !== "audio-input" && !current?.startsWith("start") && (
                   <button
                     type="button"
                     className="onboarding-btn onboarding-btn-ghost onboarding-skip"

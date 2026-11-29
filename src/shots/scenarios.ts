@@ -452,13 +452,15 @@ export interface Shot {
       | "instrument"
       /** "Where do you start?": Rhythm Foundations staged, or what `goal` recommends. */
       | "start"
+      /** "Choose a Path", opened from it (2026-11-28). */
+      | "startPath"
+      /** The Level in the Path staged (2026-11-28). */
+      | "startLevel"
       /** W5's question, "Should Yames listen to your playing and grade it?" (2026-11-18). */
       | "inputAsk"
       | "input"
       | "inputSilent"
       | "inputNone"
-      /** W2, reached by skipping the steps before it. */
-      | "soundLook"
       /** W3, reached by skipping the steps before it. */
       | "handsFree"
       /** W4, the coach's one question (leg c6a): reached by answering W5's question "No". */
@@ -466,6 +468,11 @@ export interface Shot {
       | "ready";
     /** "What do you want most right now?", answered on the start step (`startRecommendation.ts`). */
     goal?: "basics" | "harmony" | "technique" | "speed";
+    /**
+     * A fresh install's store: no `theme` key, so the first run puts the app
+     * in its first-load theme (Ember), whatever `?theme=` asked for.
+     */
+    fresh?: boolean;
   };
 
   /**
@@ -938,7 +945,7 @@ export const SHOTS: Shot[] = [
     settleMs: 300,
   },
   // The first run (MVP). Not on the site: the layout suite opens them.
-  ...(["welcome", "instrument", "start", "inputAsk", "input", "inputSilent", "inputNone", "soundLook", "handsFree", "coach", "ready"] as const).map(
+  ...(["welcome", "instrument", "start", "startPath", "startLevel", "inputAsk", "input", "inputSilent", "inputNone", "handsFree", "coach", "ready"] as const).map(
     (stop): Shot => ({
       id: `firstrun-${stop.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
       suffix: `firstrun-${stop.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
@@ -949,6 +956,16 @@ export const SHOTS: Shot[] = [
       settleMs: 300,
     }),
   ),
+  // A fresh install's first screen: no theme stored, so it opens in Ember.
+  {
+    id: "firstrun-welcome-fresh",
+    suffix: "firstrun-welcome-fresh",
+    window: "main",
+    firstRun: { stop: "welcome", fresh: true },
+    width: 1400,
+    height: 900,
+    settleMs: 300,
+  },
   // The start step answered, and the summary it leads to, for three players:
   // a beginner, one who wants harmony, one who wants cleaner picking.
   ...(["basics", "harmony", "technique"] as const).flatMap((goal): Shot[] => [
@@ -957,6 +974,15 @@ export const SHOTS: Shot[] = [
       suffix: `firstrun-start-${goal}`,
       window: "main",
       firstRun: { stop: "start", goal },
+      width: 1400,
+      height: 900,
+      settleMs: 300,
+    },
+    {
+      id: `firstrun-start-level-${goal}`,
+      suffix: `firstrun-start-level-${goal}`,
+      window: "main",
+      firstRun: { stop: "startLevel", goal },
       width: 1400,
       height: 900,
       settleMs: 300,
@@ -2541,11 +2567,15 @@ export const SHOTS: Shot[] = [
  */
 export const PHONE_LEARNING_SCENES = [
   "firstrun-welcome",
+  "firstrun-welcome-fresh",
   "firstrun-instrument",
   "firstrun-start",
-  "firstrun-input",
-  "firstrun-sound-look",
+  "firstrun-start-harmony",
+  "firstrun-start-path",
+  "firstrun-start-level",
+  "firstrun-start-level-harmony",
   "firstrun-ready",
+  "firstrun-ready-harmony",
   "today-first",
   "today-drums",
   "today-returning",

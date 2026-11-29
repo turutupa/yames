@@ -864,11 +864,13 @@ impl TimingAnalyzer {
     /// device)` pair skips the ~8-beat warmup convergence period
     /// (DSP plan §"Per-instrument calibration cache"). When `None`
     /// the analyzer starts cold and learns the offset from scratch.
-    /// `on_calibration_converged` fires AT MOST ONCE per session, the
-    /// first beat after the live calibration window fully refills with
-    /// real samples (confidence == 1.0). The callee writes the value
-    /// back to the cache. It does not fire when the cached pre-seed is
-    /// what filled the buffer — only genuine on-device learning counts.
+    /// `on_lag_estimate` is handed the session's own estimate of the
+    /// rig's lag (`lag_evidence`): first when there is one, again each
+    /// time it has grown by `HAND_OVER_EVERY_NOTES` notes, and once more
+    /// as the session ends. `None` takes back an estimate handed over
+    /// earlier. The callee folds it into the cache
+    /// (`calibration_cache::SessionWriter`). A session with too few clear
+    /// notes, or too loose a spread, hands over nothing.
     ///
     /// `on_score_onset` (`plans/SONGS.md` A7) fires once per expected
     /// onset of a LOADED schedule, as soon as that onset's matching
@@ -885,13 +887,13 @@ impl TimingAnalyzer {
         coach_mode: CoachMode,
         on_feedback: F,
         on_segment_end: G,
-        on_calibration_converged: H,
+        on_lag_estimate: H,
         on_inferred_grid: I,
         on_score_onset: J,
     ) where
         F: Fn(BeatFeedback) + Send + 'static,
         G: Fn(PracticeSegmentEnded, bool) + Send + 'static,
-        H: Fn(f64) + Send + 'static,
+        H: Fn(Option<crate::lag_evidence::LagEstimate>) + Send + 'static,
         I: Fn(InferredGridChanged) + Send + 'static,
         J: Fn(LiveOnset) + Send + 'static,
     {
@@ -943,7 +945,7 @@ impl TimingAnalyzer {
                 coach_mode,
                 on_feedback,
                 on_segment_end,
-                on_calibration_converged,
+                on_lag_estimate,
                 on_inferred_grid,
                 on_score_onset,
             );
@@ -999,13 +1001,13 @@ impl TimingAnalyzer {
         coach_mode: CoachMode,
         on_feedback: F,
         on_segment_end: G,
-        on_calibration_converged: H,
+        on_lag_estimate: H,
         on_inferred_grid: I,
         on_score_onset: J,
     ) where
         F: Fn(BeatFeedback) + Send + 'static,
         G: Fn(PracticeSegmentEnded, bool) + Send + 'static,
-        H: Fn(f64) + Send + 'static,
+        H: Fn(Option<crate::lag_evidence::LagEstimate>) + Send + 'static,
         I: Fn(InferredGridChanged) + Send + 'static,
         J: Fn(LiveOnset) + Send + 'static,
     {
@@ -1044,14 +1046,10 @@ impl TimingAnalyzer {
         // the detector's own delay otherwise (`GridLag`). Read once, here;
         // it follows nothing during the session, and can only be given up.
         let mut grid_lag = GridLag::from_cache(initial_calibration_offset_ms);
-        // Convergence callback gating. Fires once per session, after
-        // ≥`calibration_window` REAL onset offsets have entered the
-        // buffer. With no cache seed that's "buffer first becomes
-        // full"; with a seed it's "real samples have fully replaced
-        // the seed". Either way the persisted value reflects what the
-        // session actually learned from this device + instrument.
-        let mut converged_callback_fired = false;
-        let mut real_offsets_seen: usize = 0;
+        // What this session can say about the rig's lag, for the cache
+        // (`lag_evidence`). It reads the matcher's pairings and the notes
+        // against the click, and feeds nothing back into either.
+        let mut lag_evidence = crate::lag_evidence::LagEvidence::new();
 
         // Track previous onset time for interval analysis
         let mut prev_onset_ns: Option<u64> = None;
@@ -1238,6 +1236,12 @@ impl TimingAnalyzer {
         loop {
             thread::sleep(Duration::from_millis(5));
             let stopping = !alive.load(Ordering::SeqCst);
+            // The session's estimate of the rig's lag, when it has grown
+            // enough since it was last handed over. Here, not at the bottom:
+            // a pass does not always reach it.
+            if let Some(estimate) = lag_evidence.hand_over(false) {
+                on_lag_estimate(estimate);
+            }
 
             // Roadmap 2.4 — pick up a schedule that was loaded or
             // cleared since the last pass. The version counter keeps
@@ -1430,6 +1434,9 @@ impl TimingAnalyzer {
                         rhythm_inference.refit();
                     }
                     rhythm_inference.push_onset(grid_lag.grid_ts_ns(&onset));
+                    if onset.rhythm_ts_ns.is_some() {
+                        lag_evidence.heard(onset.ts_ns);
+                    }
                     // D3b — count every observed onset against the
                     // active segment. Matched ones are bumped on the
                     // matching path; the difference is "spurious".
@@ -1545,6 +1552,15 @@ impl TimingAnalyzer {
             if let Some(later_ns) = grid_lag.overruled_by_the_window(&rhythm_inference) {
                 rhythm_inference.restart_on_a_later_clock(later_ns);
                 rhythm_inference.refit();
+            }
+            // The clicks of this pass, and the grid scored from them, for
+            // the session's evidence of the rig's lag (`lag_evidence`).
+            for click in beats.iter().filter(|b| b.subdivision_index == 0) {
+                lag_evidence.tick(
+                    click.ts_ns,
+                    click.expected_interval_ms,
+                    rhythm_inference.effective_interval_ms(click.expected_interval_ms),
+                );
             }
 
             // Roadmap 1.3 — tell the onset detector what the player is
@@ -1874,6 +1890,11 @@ impl TimingAnalyzer {
 
                 if let Some(idx) = best_idx {
                     let (onset, onset_tel_idx) = pending_onsets.remove(idx);
+                    // Whether another note was in this tick's window: the
+                    // pairing was then a choice (`lag_evidence`).
+                    let had_rival = pending_onsets
+                        .iter()
+                        .any(|(other, _)| other.ts_ns.abs_diff(calibrated_beat_ns) < beat_window_ns);
 
                     // D4c — capture gap state BEFORE reset.
                     // `had_gap` is true when at least one missed beat
@@ -1971,7 +1992,6 @@ impl TimingAnalyzer {
                         calibration_offsets.pop_front();
                     }
                     calibration_offset_ms = running_median(&calibration_offsets);
-                    real_offsets_seen = real_offsets_seen.saturating_add(1);
                     // When the session's own matched notes say the cached lag
                     // is too high (`GridLag::disagrees_with`), the grid goes
                     // back to the detector's delay for the rest of the
@@ -1980,20 +2000,16 @@ impl TimingAnalyzer {
                     // waits for the end of this pass, which is being scored
                     // against the lock it began with.
                     grid_lag.disagrees_with(raw_offset_ms);
-                    // Convergence callback. Two preconditions:
-                    //  1. Buffer is full → confidence saturated to 1.0.
-                    //  2. `calibration_window` REAL samples have flowed
-                    //     through, displacing any cache seed entirely.
-                    // The seed isn't worth re-persisting (we'd just be
-                    // writing back what we read); only genuine on-device
-                    // learning triggers the write-back.
-                    if !converged_callback_fired
-                        && calibration_offsets.len() == calibration_window
-                        && real_offsets_seen >= calibration_window
-                    {
-                        converged_callback_fired = true;
-                        on_calibration_converged(calibration_offset_ms);
-                    }
+                    // The pairing as evidence of the rig's lag, for the
+                    // cache. Nothing here reads it back.
+                    lag_evidence.matched(crate::lag_evidence::MatchedNote {
+                        offset_ms: raw_offset_ms,
+                        step_ms: effective_interval_ms,
+                        acoustic: onset.rhythm_ts_ns.is_some(),
+                        confidence: onset.confidence,
+                        rival: had_rival,
+                        tick_ns: beat.ts_ns,
+                    });
 
                     // Deviation after calibration (what the player feels)
                     let deviation_ms = raw_offset_ms - calibration_offset_ms;
@@ -2607,6 +2623,11 @@ impl TimingAnalyzer {
             if stopping {
                 break;
             }
+        }
+        // The session's last word on the rig's lag (both ways out of the
+        // loop come here).
+        if let Some(estimate) = lag_evidence.hand_over(true) {
+            on_lag_estimate(estimate);
         }
 
         // ─── Session-end segment close ───────────────────────────────
@@ -8215,6 +8236,158 @@ mod tests {
         analyzer.stop();
         let grids = grids.lock().unwrap().clone();
         grids
+    }
+
+    /// What a session hands the calibration cache: every estimate the loop
+    /// gave `on_lag_estimate`, in order. Quarters at `bpm`, `positions` of
+    /// each played; `lag_of(note)` is how far behind the click the n-th note
+    /// is stamped, ms; `midi` notes carry no attack.
+    fn lag_estimates_of_a_session(
+        bpm: f64,
+        positions: &[f64],
+        quarters: u32,
+        lag_of: &dyn Fn(u32) -> f64,
+        cached_lag_ms: Option<f64>,
+        midi: bool,
+    ) -> Vec<Option<crate::lag_evidence::LagEstimate>> {
+        let quarter_ms = 60_000.0 / bpm;
+        let quarter_ns = (quarter_ms * 1_000_000.0) as u64;
+        let beat_log = create_beat_log();
+        let mut analyzer = TimingAnalyzer::new(beat_log.clone());
+        let (tick_tx, tick_rx) = std::sync::mpsc::channel::<u32>();
+        let estimates = Arc::new(Mutex::new(Vec::new()));
+        let handed = estimates.clone();
+        analyzer.start(
+            crate::instrument::Instrument::ElectricGuitar.profile(),
+            "test".to_string(),
+            None,
+            cached_lag_ms,
+            CoachMode::Default,
+            move |fb| {
+                let _ = tick_tx.send(fb.beat_index);
+            },
+            |_seg, _emit_ui| {},
+            move |estimate| handed.lock().unwrap().push(estimate),
+            |_| {},
+            |_| {},
+        );
+        let span_ns = quarter_ns * (quarters as u64 + 2);
+        let base_ns = crate::clock::now_ns().saturating_sub(span_ns + 1_000_000_000);
+        let mut note = 0u32;
+        for q in 0..quarters {
+            let anchor = base_ns + q as u64 * quarter_ns;
+            for position in positions {
+                let stamp = anchor + (position * quarter_ns as f64) as u64 + (lag_of(note) * 1_000_000.0) as u64;
+                note += 1;
+                analyzer.log_onset(Onset {
+                    rhythm_ts_ns: (!midi).then(|| stamp - 24_500_000),
+                    ts_ns: stamp,
+                    amplitude: 0.6,
+                    centroid: 900.0,
+                    confidence: 1.0,
+                });
+            }
+            wait_for_onsets_taken(&analyzer);
+            beat_log.lock().unwrap().push_back(BeatTick {
+                song_position: None,
+                ts_ns: anchor,
+                beat_index: q,
+                is_downbeat: q % 4 == 0,
+                expected_interval_ms: quarter_ms,
+                subdivision_index: 0,
+                subdivision_total: 1,
+                beats_per_bar: 4,
+                bar_beat: q % 4,
+            });
+            let deadline = std::time::Instant::now() + std::time::Duration::from_secs(10);
+            loop {
+                match tick_rx.recv_timeout(std::time::Duration::from_millis(200)) {
+                    Ok(index) if index == q => break,
+                    Ok(_) => {}
+                    Err(_) if std::time::Instant::now() >= deadline => {
+                        panic!("the analysis loop never scored quarter {q}")
+                    }
+                    Err(_) => {}
+                }
+            }
+        }
+        std::thread::sleep(std::time::Duration::from_millis(60));
+        analyzer.stop();
+        let estimates = estimates.lock().unwrap().clone();
+        estimates
+    }
+
+    /// The cache is written from the session, not from its warm-up. Quarters
+    /// at 150 BPM on a rig 42 ms behind; the first sixteen notes are the
+    /// warm-up, 30 ms later still. What the loop used to hand the cache was
+    /// the median of exactly those sixteen (72). What it hands over now is
+    /// the session's: 42, first when 32 notes after the warm-up are in, and
+    /// again when the session ends.
+    #[test]
+    fn the_cache_is_handed_the_sessions_lag_not_the_warm_ups() {
+        let lag_of = |note: u32| if note < 16 { 72.0 } else { 42.0 + ((note * 7) % 9) as f64 - 4.0 };
+        let estimates = lag_estimates_of_a_session(150.0, &[0.0], 60, &lag_of, None, false);
+        assert!(estimates.len() >= 2, "as it grew, and at the end: {estimates:?}");
+        for estimate in &estimates {
+            let estimate = estimate.expect("never taken back");
+            assert_eq!(estimate.source, crate::lag_evidence::LagSource::Matched);
+            assert!((estimate.offset_ms - 42.0).abs() <= 2.0, "{estimates:?}");
+        }
+        let first = estimates[0].unwrap().notes;
+        assert!((16..24).contains(&first), "handed over as soon as there was a provisional one: {estimates:?}");
+        let last = estimates.last().unwrap().unwrap().notes;
+        assert!((40..=44).contains(&last), "all the loop scored, less the 16 of the warm-up: {estimates:?}");
+    }
+
+    /// A session too short to say anything hands the cache nothing: 28
+    /// quarters are 12 after the warm-up at the most, and 16 are the least
+    /// even a provisional estimate takes.
+    #[test]
+    fn a_short_session_hands_the_cache_nothing() {
+        let estimates = lag_estimates_of_a_session(150.0, &[0.0], 28, &|_| 42.0, None, false);
+        assert_eq!(estimates, Vec::new());
+    }
+
+    /// A MIDI session writes nothing: the cache's key is an audio input, and
+    /// a keyboard's 3 ms stored under it would be the next guitar session's
+    /// seed, and the lag its Take is scored from.
+    #[test]
+    fn a_midi_session_hands_the_cache_nothing() {
+        let estimates = lag_estimates_of_a_session(150.0, &[0.0], 60, &|_| 3.0, None, true);
+        assert_eq!(estimates, Vec::new());
+    }
+
+    /// The same when the matcher cannot follow it: a MIDI session seeded with
+    /// a lag that is far off pairs nothing, and its notes are not read
+    /// against the click either.
+    #[test]
+    fn a_midi_session_the_matcher_cannot_follow_hands_the_cache_nothing() {
+        let estimates = lag_estimates_of_a_session(150.0, &[0.0], 70, &|_| 3.0, Some(140.0), true);
+        assert_eq!(estimates, Vec::new());
+    }
+
+    /// Two onsets in one tick's window (a note heard twice, 20 ms apart):
+    /// which of them the tick was paired with was a choice, and neither is
+    /// evidence of the rig's lag.
+    #[test]
+    fn two_notes_in_one_window_are_not_evidence() {
+        let estimates = lag_estimates_of_a_session(150.0, &[0.0, 0.05], 60, &|_| 42.0, None, false);
+        assert_eq!(estimates, Vec::new());
+    }
+
+    /// A cache that is far off can be measured back. Seeded with 180 ms on a
+    /// rig that is 40 behind, the matcher pairs nothing at all (every note is
+    /// 140 ms from where it looks, and its window is 80), so it has no notes
+    /// of its own to offer, in this session or any other: that was the cache
+    /// that could never correct itself. The notes against the click still
+    /// say 40.
+    #[test]
+    fn a_session_the_matcher_cannot_follow_still_hands_over_the_rigs_lag() {
+        let lag_of = |note: u32| 40.0 + ((note * 7) % 9) as f64 - 4.0;
+        let estimates = lag_estimates_of_a_session(150.0, &[0.0], 70, &lag_of, Some(180.0), false);
+        let last = estimates.last().copied().flatten().expect("an estimate from the click");
+        assert_eq!(last.source, crate::lag_evidence::LagSource::Click, "{estimates:?}");
+        assert!((last.offset_ms - 40.0).abs() <= 2.0, "{estimates:?}");
     }
 
     fn last_lock(grids: &[InferredGridChanged]) -> Option<u8> {

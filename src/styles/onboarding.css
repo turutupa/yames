@@ -165,6 +165,8 @@
 
 .onboarding-logo {
   color: var(--accent);
+  border-radius: 15px;
+  box-shadow: 0 10px 28px var(--accent-glow, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -174,6 +176,87 @@
 
 .onboarding-logo.pulsing {
   transform: scale(1.12);
+}
+/* The Yames mark in the theme's colours: its accent tile, its ink Y. */
+.onboarding-logo-tile {
+  fill: var(--accent);
+}
+.onboarding-logo-y {
+  stroke: var(--accent-text);
+}
+
+/* The look, on the first screen: six swatches, the one in use ringed and
+   named. Each swatch is the theme's page with its accent as a dot. */
+.onboarding-look {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.onboarding-look-label {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+.onboarding-look-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.onboarding-look-swatch {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(128, 128, 128, 0.45);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+.onboarding-look-swatch-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: currentColor;
+}
+/* The one in use: a thick ring in the theme's own ink, which stands off its
+   card in every theme (an accent ring all but vanished in Mono). */
+.onboarding-look-swatch.selected {
+  box-shadow:
+    0 0 0 2px var(--bg-secondary),
+    0 0 0 5px var(--text-primary);
+}
+@media (hover: hover) {
+  .onboarding-look-swatch:hover {
+    transform: scale(1.08);
+  }
+}
+.onboarding-look-swatch:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 4px;
+}
+.onboarding-look-more {
+  min-height: 32px;
+  padding: 0 8px;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 0.75rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.onboarding-look-more:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .onboarding-welcome-title {
@@ -246,182 +329,17 @@
   margin-top: 6px;
 }
 
-/* ---- W2 sound & look (O2) ----
-   Two columns on a normal window, stacked at the 480px minimum. Cards are
-   the instrument picker's card, shrunk: same border, same hover, same
-   selected state, so W1 → W2 doesn't read as two different designs. */
-.onboarding-sound-look {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  align-items: start;
-}
-
-.onboarding-choice-col {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 0;
-}
-
+/* A small heading inside a step (the Level, a track of Paths). In the
+   theme's heading face, as a word, not a letter-spaced capital label: on a
+   phone a stack of those read as a form (the owner, 2026-11-28). */
 .onboarding-choice-heading {
   margin: 0;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-muted, var(--text-secondary));
-}
-
-.onboarding-sound-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 8px;
-}
-
-.onboarding-sound-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 10px 6px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  /* `--bg` is not a token: this tile has been drawing transparent since it
-     was written, next to a line that named `--text-primary` correctly. */
-  background: var(--bg-card);
-  color: var(--text-primary);
-  font-family: inherit;
-  transition:
-    border-color 120ms ease,
-    background 120ms ease;
-}
-
-.onboarding-sound-card:focus-visible {
-  border-color: var(--accent);
-  background: var(--bg-secondary);
-}
-
-@media (hover: hover) {
-  .onboarding-sound-card:hover {
-    border-color: var(--accent);
-    background: var(--bg-secondary);
-  }
-}
-
-.onboarding-sound-card:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* Selected reads as accent *type*, focus as an accent *ring* — otherwise a
-   focused card and the chosen one look the same (the theme cards next to it
-   already colour their name when active). */
-.onboarding-sound-card.selected {
-  border-color: var(--accent);
-  background: var(--accent-subtle);
-  box-shadow: inset 0 0 0 1px var(--accent);
-}
-
-.onboarding-sound-card.selected .onboarding-sound-name {
-  color: var(--accent);
-  font-weight: 600;
-}
-
-/* Finding 8: what is in effect but was not pressed is CURRENT, not chosen.
-   A dashed border, no fill, no accent type: not the selected look. The line
-   under the column says it in words ("In use now: …"), and the card points a
-   screen reader at that line (aria-describedby). */
-.onboarding-sound-card.current,
-.onboarding-theme-card.current {
-  border-style: dashed;
-}
-/* The muted colour only at rest: hover and focus still light the border. */
-.onboarding-sound-card.current:not(:hover):not(:focus-visible),
-.onboarding-theme-card.current:not(:hover):not(:focus-visible) {
-  border-color: var(--text-muted, var(--text-secondary));
-}
-
-.onboarding-current-note {
-  margin: 2px 0 0;
-  font-size: 0.75rem;
-  line-height: 1.4;
-  color: var(--text-muted, var(--text-secondary));
-}
-
-.onboarding-sound-icon {
-  font-size: 1.125rem;
-  line-height: 1;
-  color: var(--accent);
-}
-
-.onboarding-sound-name {
+  font-family: var(--font-heading, inherit);
   font-size: 0.8125rem;
-  font-weight: 500;
-}
-
-.onboarding-theme-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-/* The Settings theme card, one per row and with a readable name. */
-.onboarding-theme-card {
-  flex-direction: row;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border: 1px solid var(--border);
-  font-family: inherit;
-}
-
-.onboarding-theme-card:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.onboarding-theme-card .theme-card-preview {
-  width: 52px;
-  height: 22px;
-  flex: 0 0 auto;
-}
-
-.onboarding-theme-card .theme-card-name {
-  font-size: 0.75rem;
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--text-primary);
-}
-
-.onboarding-more-themes {
-  align-self: flex-start;
-  margin-top: 2px;
-  padding: 4px 0;
-  border: none;
-  background: transparent;
+  font-weight: 600;
   color: var(--text-secondary);
-  font-family: inherit;
-  font-size: 0.75rem;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  transition: color 120ms ease;
 }
 
-@media (hover: hover) {
-  .onboarding-more-themes:hover {
-    color: var(--accent);
-  }
-}
-
-.onboarding-more-themes:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* ---- W3 hands-free ----
-   Three stacked cards (keyboard / MIDI / gamepad). The card body scrolls, so
-   this stays inside the 480x780 minimum window without its own breakpoint. */
 .onboarding-cards {
   display: flex;
   flex-direction: column;
@@ -964,80 +882,19 @@
   justify-content: center;
 }
 
-/* ---- W7 summary ---- */
-/* The notification heads-up on the mobile ready step. Smaller than the
-   subtitle and set apart from the summary rows above it, because it is not a
-   setting you can change here -- it describes something the phone will do. */
-.onboarding-ready-note {
-  margin: 0;
-  font-size: 0.75rem;
-  line-height: 1.45;
-  text-align: center;
-  color: var(--text-secondary);
-}
-
-.onboarding-summary {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.onboarding-summary-row {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 12px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: var(--bg-card);
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 0.8125rem;
-  text-align: left;
-  transition:
-    border-color 120ms ease,
-    background 120ms ease;
-}
-
-@media (hover: hover) {
-  button.onboarding-summary-row:hover {
-    border-color: var(--accent);
-  }
-}
-
-/* Rows that lead nowhere yet: no hover, no pointer, no button affordance. */
-.onboarding-summary-static {
-  cursor: default;
-  background: transparent;
-  border-color: var(--border);
-}
-
-/* W7's own actions run the full width of the summary above them, so the
-   primary button lines up with the rows instead of floating mid-card. */
+/* ---- W7 ---- */
+/* W7's own actions: the one button the full width of the Session card above
+   it, and "Show me around" as a link under it. */
 .onboarding-ready-actions {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 4px;
   width: 100%;
   margin-top: 4px;
 }
 
 .onboarding-ready-actions .onboarding-btn {
   width: 100%;
-}
-
-.onboarding-summary-label {
-  color: var(--text-secondary);
-}
-
-.onboarding-summary-value {
-  font-weight: 500;
-  color: var(--text-primary);
 }
 
 /* ---- "Finish setup" chip ---- */
@@ -1158,12 +1015,6 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
-  /* W2: one column under the other rather than two narrow ones. */
-  .onboarding-sound-look {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-
   /* W6: ring above the sentence rather than beside it. */
   .onboarding-hiw-result {
     flex-direction: column;
@@ -1222,8 +1073,8 @@
      surface a step off the panel, in the theme's own colours. */
   --bg-tertiary: var(--bg-card-solid, #20170f);
 
-  /* The window shows through, dimmed in the theme's own page colour, so W2's
-     preview is seen behind the card as well as on it. */
+  /* The window shows through, dimmed in the theme's own page colour, so a
+     new theme picked on W0 is seen behind the card as well as on it. */
   background: radial-gradient(
     90% 70% at 60% 45%,
     color-mix(in srgb, var(--l-bg) 78%, transparent) 0,
@@ -1297,8 +1148,7 @@
 .onboarding-overlay .onboarding-dot.active {
   background: var(--l-amber);
 }
-.onboarding-overlay .onboarding-input-label,
-.onboarding-overlay .onboarding-summary-label {
+.onboarding-overlay .onboarding-input-label {
   font: 600 13px/1.1 var(--l-display);
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -1401,10 +1251,16 @@
 /* See the note at the foot of shell.css. */
 @media (pointer: coarse) {
   .onboarding-btn,
-  .onboarding-theme-card,
-  .onboarding-sound-card,
-  .onboarding-more-themes {
+  .onboarding-look-swatch,
+  .onboarding-look-more {
     min-height: 44px;
+  }
+  /* A thumb's 44 px, six to a row on a 360 px phone. */
+  .onboarding-look-swatch {
+    width: 44px;
+  }
+  .onboarding-look-swatches {
+    gap: 4px;
   }
 }
 
@@ -1419,14 +1275,10 @@
   outline: 2px solid var(--text-primary);
   outline-offset: 3px;
 }
-.onboarding-overlay .onboarding-sound-card:focus-visible:not(.selected) {
-  border-color: var(--border);
-  background: var(--bg-card);
-}
 /* Cards draw their ring inside their own edge: their rows clip anything
    outside, and an inner ring cannot be mistaken for the selected border. */
 .onboarding-overlay
-  :is(.instrument-picker-card, .onboarding-sound-card, .onboarding-theme-card, .onboarding-coach-card, .onboarding-input-mode, .onboarding-start-path, .onboarding-start-level):focus-visible {
+  :is(.instrument-picker-card, .onboarding-coach-card, .onboarding-input-mode, .onboarding-start-goal, .onboarding-start-level):focus-visible {
   outline-offset: -4px;
 }
 /* wiz1: the wizard's card itself (tabIndex -1) takes focus only from script,

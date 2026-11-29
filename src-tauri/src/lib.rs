@@ -6,7 +6,8 @@ pub mod alloc_probe;
 mod app_probe;
 pub mod audio_input;
 mod callback_priority;
-mod calibration_cache;
+pub mod calibration_cache;
+pub mod lag_evidence;
 // Android (M7, the MVP): the phone runs the same grading as a desktop — the
 // mic, the onset detector, the timing analyzer, the scorer and the store are
 // all compiled for it. What it does not compile is what cannot build there or
@@ -42,6 +43,9 @@ mod engine;
 // (the review wave wires the IPC), and a private module of unused public
 // functions is a page of dead-code warnings.
 pub mod findings;
+// Tests for the crash-safe settings store in vendor/tauri-plugin-store (#147).
+#[cfg(test)]
+mod settings_store_durability;
 pub mod instrument;
 mod jam;
 mod kit;

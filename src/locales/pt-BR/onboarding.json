@@ -5,8 +5,11 @@
       "tagline": "Um coach de guitarra que escuta. Escolha uma Trilha, e cada sessão cabe nos minutos que você tem.",
       "taglineMobile": "Prática de guitarra que escuta. Escolha uma Trilha, e cada sessão cabe nos minutos que você tem.",
       "setup": "Configurar (cerca de dois minutos)",
+      "setupMobile": "Configurar",
       "skip": "Só me dê o clique",
-      "footer": "Grátis · local · código aberto · v{{version}}"
+      "footer": "Grátis · local · código aberto · v{{version}}",
+      "look": "Tema: {{name}}",
+      "moreLooks": "Mais temas em Configurações"
     },
     "back": "Voltar",
     "next": "Avançar",
@@ -15,15 +18,6 @@
     "chip": {
       "label": "Concluir configuração",
       "dismiss": "Dispensar"
-    },
-    "soundLook": {
-      "title": "Som e aparência",
-      "subtitle": "Passe o mouse sobre um cartão para ouvir o clique ou ver o tema. O tema veste Hoje, as Trilhas e o braço.",
-      "subtitleTouch": "Toque em um cartão para ouvir o clique ou testar o tema. O tema veste Hoje, as Trilhas e o braço.",
-      "soundHeading": "Som do clique",
-      "themeHeading": "Tema",
-      "moreThemes": "Mais temas em Configurações",
-      "current": "Em uso agora: {{name}}. Escolha outro cartão para mudar."
     },
     "handsFree": {
       "title": "As mãos ficam no instrumento",
@@ -132,7 +126,7 @@
           "guidance": "Uma interface ou um adaptador de fone é melhor, mas o microfone do celular funciona: deixe-o perto do instrumento, não no bolso."
         }
       },
-      "noInterface":"Nenhuma interface de áudio encontrada. Conecte-a e ela aparece na lista abaixo, ou use o microfone.",
+      "noInterface": "Nenhuma interface de áudio encontrada. Conecte-a e ela aparece na lista abaixo, ou use o microfone.",
       "device": "Dispositivo de entrada",
       "guidance": {
         "electric-guitar": "Ligue numa interface ou toque na frente do microfone do notebook — o microfone serve, a interface é melhor.",
@@ -195,34 +189,12 @@
     },
     "ready": {
       "title": "Tudo pronto",
-      "subtitle": "Sua primeira sessão está pronta em Hoje. Mude o que quiser aqui, ou depois em Configurações.",
-      "notificationNote": "Na primeira vez que você tocar em play, o telefone vai perguntar se o Yames pode mostrar uma notificação — diga que sim e o clique continua com a tela apagada.",
-      "rows": {
-        "path": "Trilha",
-        "instrument": "Instrumento",
-        "sound": "Som do clique",
-        "theme": "Tema",
-        "control": "Controle",
-        "input": "Entrada de áudio",
-        "grading": "Avaliação"
-      },
-      "controlKeyboard": "Teclado",
-      "controlFootswitch": "Pedal",
-      "coachTiming": "Desligado: respostas das tomadas e trilhas",
-      "inputNone": "Não configurada",
-      "instrumentNone": "Ainda não escolhido",
-      "asNow": "{{name}}, como está agora",
-      "alwaysOnTop": "Sempre visível",
       "start": "Ir para Hoje",
       "tour": "Me mostre",
       "moreOnToday": "+{{count}} em Hoje",
-      "subtitleNext": "Sua próxima sessão está pronta em Hoje. Mude o que quiser aqui, ou depois em Configurações.",
       "nextSession": "Sua próxima sessão",
-      "grading": {
-        "on": "Avalia meu toque",
-        "off": "Só tocar, sem avaliação",
-        "ask": "Perguntar em cada sessão"
-      }
+      "lead": "Sua primeira sessão está pronta em Hoje.",
+      "leadNext": "Sua próxima sessão está pronta em Hoje."
     },
     "hints": {
       "dismiss": "Entendi",
@@ -352,12 +324,7 @@
     },
     "start": {
       "title": "Por onde você começa?",
-      "subtitle": "Escolha uma Trilha e seu nível. Hoje monta sua primeira sessão a partir daí; dá para mudar os dois na página da Trilha.",
-      "pathHeading": "Trilha",
       "loading": "Carregando as Trilhas…",
-      "subtitleNext": "Escolha uma Trilha e seu nível. Hoje monta sua próxima sessão a partir daí; dá para mudar os dois na página da Trilha.",
-      "goalQuestion": "O que você mais quer agora?",
-      "goalOptional": "opcional",
       "levelFor": "Nível em {{path}}",
       "goals": {
         "basics": "Sou iniciante: o básico, no tempo",
@@ -371,7 +338,13 @@
         "harmony": "Acordes e tons começam pelas notas no braço, depois escalas, tríades, os acordes de um tom e arpejos sobre as mudanças.",
         "technique": "Uma palhetada regular e limpa é a base de toda frase rápida.",
         "speed": "Sua técnica já é sólida, então você vai direto para a velocidade."
-      }
+      },
+      "lead": "Escolha uma, ou toque em Avançar para começar com {{path}}.",
+      "leadNext": "Escolha uma, ou toque em Avançar para continuar em {{path}}.",
+      "allPaths": "Escolher uma Trilha eu mesmo",
+      "pathTitle": "Escolha uma Trilha",
+      "levelLead": "Escolha um, ou toque em Avançar para começar no {{level}}.",
+      "pathLead": "Escolha uma área e depois uma Trilha."
     }
   },
   "whatsNew": {

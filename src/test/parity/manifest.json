@@ -1770,6 +1770,16 @@
       "store": "settings.json",
       "read": true,
       "written": true
+    },
+    "stage.d3dRetryDone": {
+      "store": "settings.json",
+      "read": true,
+      "written": true
+    },
+    "onboarding.firstRunTheme": {
+      "store": "settings.json",
+      "read": true,
+      "written": true
     }
   },
   "tools": [

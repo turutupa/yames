@@ -5,8 +5,11 @@
       "tagline": "Un coach di chitarra che ascolta. Scegli un Percorso e ogni sessione sta nei minuti che hai.",
       "taglineMobile": "Pratica di chitarra che ascolta. Scegli un Percorso e ogni sessione sta nei minuti che hai.",
       "setup": "Configurami (circa due minuti)",
+      "setupMobile": "Configurami",
       "skip": "Dammi solo il click",
-      "footer": "Gratuito · locale · open source · v{{version}}"
+      "footer": "Gratuito · locale · open source · v{{version}}",
+      "look": "Tema: {{name}}",
+      "moreLooks": "Altri temi nelle Impostazioni"
     },
     "back": "Indietro",
     "next": "Avanti",
@@ -15,15 +18,6 @@
     "chip": {
       "label": "Completa la configurazione",
       "dismiss": "Nascondi"
-    },
-    "soundLook": {
-      "title": "Suono e aspetto",
-      "subtitle": "Passa sopra una scheda per sentire il click o vedere il tema. Il tema veste Oggi, i Percorsi e il manico.",
-      "subtitleTouch": "Tocca una scheda per sentire il clic o provare il tema. Il tema veste Oggi, i Percorsi e il manico.",
-      "soundHeading": "Suono del click",
-      "themeHeading": "Tema",
-      "moreThemes": "Altri temi nelle Impostazioni",
-      "current": "In uso ora: {{name}}. Scegli un'altra scheda per cambiarlo."
     },
     "handsFree": {
       "title": "Le mani restano sullo strumento",
@@ -132,7 +126,7 @@
           "guidance": "Un'interfaccia o un adattatore jack è meglio, ma il microfono del telefono funziona: mettilo vicino allo strumento, non in tasca."
         }
       },
-      "noInterface":"Nessuna interfaccia audio trovata. Collegala e comparirà nell'elenco qui sotto, oppure usa il microfono.",
+      "noInterface": "Nessuna interfaccia audio trovata. Collegala e comparirà nell'elenco qui sotto, oppure usa il microfono.",
       "device": "Dispositivo di ingresso",
       "guidance": {
         "electric-guitar": "Collegati a un'interfaccia o suona davanti al microfono del portatile: il microfono va bene, l'interfaccia è meglio.",
@@ -195,34 +189,12 @@
     },
     "ready": {
       "title": "Tutto pronto",
-      "subtitle": "La tua prima sessione ti aspetta in Oggi. Cambia quello che vuoi qui, o più tardi nelle Impostazioni.",
-      "notificationNote": "La prima volta che premi play, il telefono ti chiederà se Yames può mostrare una notifica: rispondi di sì e il click continua anche a schermo spento.",
-      "rows": {
-        "path": "Percorso",
-        "instrument": "Strumento",
-        "sound": "Suono del click",
-        "theme": "Tema",
-        "control": "Controllo",
-        "input": "Ingresso audio",
-        "grading": "Valutazione"
-      },
-      "controlKeyboard": "Tastiera",
-      "controlFootswitch": "Pedale",
-      "coachTiming": "Disattivato: risposte dai tuoi take e dai tuoi percorsi",
-      "inputNone": "Non configurato",
-      "instrumentNone": "Non ancora scelto",
-      "asNow": "{{name}}, come adesso",
-      "alwaysOnTop": "Sempre in primo piano",
       "start": "Vai a Oggi",
       "tour": "Mostrami in giro",
       "moreOnToday": "+{{count}} in Oggi",
-      "subtitleNext": "La tua prossima sessione ti aspetta in Oggi. Cambia quello che vuoi qui, o più tardi nelle Impostazioni.",
       "nextSession": "La tua prossima sessione",
-      "grading": {
-        "on": "Valuta come suono",
-        "off": "Suona e basta, senza voto",
-        "ask": "Chiedi a ogni sessione"
-      }
+      "lead": "La tua prima sessione ti aspetta in Oggi.",
+      "leadNext": "La tua prossima sessione ti aspetta in Oggi."
     },
     "hints": {
       "dismiss": "Ho capito",
@@ -352,12 +324,7 @@
     },
     "start": {
       "title": "Da dove parti?",
-      "subtitle": "Scegli un Percorso e il tuo livello. Oggi ci costruisce la tua prima sessione; puoi cambiarli entrambi nella pagina del Percorso.",
-      "pathHeading": "Percorso",
       "loading": "Caricamento dei Percorsi…",
-      "subtitleNext": "Scegli un Percorso e il tuo livello. Oggi ci costruisce la tua prossima sessione; puoi cambiarli entrambi nella pagina del Percorso.",
-      "goalQuestion": "Cosa vuoi di più in questo momento?",
-      "goalOptional": "facoltativo",
       "levelFor": "Livello in {{path}}",
       "goals": {
         "basics": "Sono nuovo: le basi, a tempo",
@@ -371,7 +338,13 @@
         "harmony": "Accordi e tonalità iniziano dalle note sul manico, poi scale, triadi, accordi di una tonalità e arpeggi sui cambi.",
         "technique": "Una plettrata regolare e pulita è la base di ogni frase veloce.",
         "speed": "La tua tecnica è già solida, quindi vai dritto alla velocità."
-      }
+      },
+      "lead": "Scegline una, oppure premi Avanti per iniziare con {{path}}.",
+      "leadNext": "Scegline una, oppure premi Avanti per restare su {{path}}.",
+      "allPaths": "Scegli tu un Percorso",
+      "pathTitle": "Scegli un Percorso",
+      "levelLead": "Scegline uno, oppure premi Avanti per iniziare da {{level}}.",
+      "pathLead": "Scegli un'area, poi un Percorso."
     }
   },
   "whatsNew": {

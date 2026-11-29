@@ -386,6 +386,11 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
     probe(frames: number): number[] | null {
       // ANGLE/D3D readPixels includes a GPU → CPU transfer. On a real RTX this
       // exceeded the software guard's budget even though the neck ran at 60 Hz.
+      // Measured (fw-gpu R1, RTX Spark N1X, D3D11, tests/layout/gpu-probe.spec.ts):
+      // the first probe after the stage comes up has a median of about 5.5 ms
+      // whatever the canvas (a fixed cost), over the 4.9 ms budget at 620x780;
+      // later probes 1.2 to 1.8 ms. So the probe stays off here, and a weak
+      // Direct3D GPU is caught by the step-down instead (`Adaptive`'s `onSpent`).
       if (isHardwareDirect3D(gpu)) return null;
       const gl = renderer.getContext();
       const px = new Uint8Array(4);

@@ -7,14 +7,16 @@
  * nothing. `startPath` is a spy standing in for `useSessionRun`'s.
  */
 import { beforeAll, describe, expect, it, vi } from "vitest";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { useReducer } from "react";
+import { act, cleanup, render, screen, within } from "@testing-library/react";
 import type { PathDoc } from "../../../paths/format";
 import { FIRST_PATH_ID, isRunnable, loadAllPacks } from "../../../session/packs";
 import { START_HERE_PATH_ID, pathTracks } from "../../../session/tracks";
 import { playerPaths } from "../../session/hooks/useSessionRun";
 import { NO_PROGRESS, type PlayerProgress } from "../../../session/progress";
 import { OnboardingWizard } from "../OnboardingWizard";
-import type { OnboardingState } from "../onboardingMachine";
+import { onboardingReducer, type OnboardingEvent, type OnboardingState } from "../onboardingMachine";
+import { ONBOARDING_STEPS, stepGates } from ".";
 import type { WizardLearningEnv } from "../WizardContext";
 import { defaultStart, stagedStart, startablePaths } from "./StartStep";
 import { recommendStart } from "./startRecommendation";
@@ -30,13 +32,34 @@ const AT_START: OnboardingState = {
   context: { skipped: [], visited: ["welcome", "instrument", "start"] },
 };
 
-function mount(progress: PlayerProgress = NO_PROGRESS, paths: PathDoc[] = PATHS) {
-  const dispatch = vi.fn();
-  const startPath = vi.fn<WizardLearningEnv["startPath"]>(() => null);
-  render(
+/**
+ * The real machine behind the shell, so Next, Back and "Choose a Path
+ * yourself" move between the three screens "Where do you start?" is now
+ * (2026-11-28). `events` records every event the shell sent.
+ */
+function Flow({
+  progress,
+  paths,
+  startPath,
+  events,
+}: {
+  progress: PlayerProgress;
+  paths: PathDoc[];
+  startPath: WizardLearningEnv["startPath"];
+  events: OnboardingEvent[];
+}) {
+  const gates = stepGates(ONBOARDING_STEPS);
+  const [state, dispatch] = useReducer(
+    (st: OnboardingState, e: OnboardingEvent) => onboardingReducer(st, e, gates),
+    AT_START,
+  );
+  return (
     <OnboardingWizard
-      state={AT_START}
-      dispatch={dispatch}
+      state={state}
+      dispatch={(e) => {
+        events.push(e);
+        dispatch(e);
+      }}
       appVersion="1.0.0"
       instrument="electric-guitar"
       instrumentChosen
@@ -51,14 +74,28 @@ function mount(progress: PlayerProgress = NO_PROGRESS, paths: PathDoc[] = PATHS)
       softClickPlaying={false}
       onFinish={vi.fn()}
       learning={{ paths, progress, plan: null, startPath }}
-    />,
+    />
   );
-  return { dispatch, startPath };
+}
+
+function mount(progress: PlayerProgress = NO_PROGRESS, paths: PathDoc[] = PATHS) {
+  const events: OnboardingEvent[] = [];
+  const startPath = vi.fn<WizardLearningEnv["startPath"]>(() => null);
+  const view = render(<Flow progress={progress} paths={paths} startPath={startPath} events={events} />);
+  const rerenderWith = (p: PlayerProgress) =>
+    view.rerender(<Flow progress={p} paths={paths} startPath={startPath} events={events} />);
+  return { events, startPath, rerenderWith };
 }
 
 const next = () => screen.getByRole("button", { name: "Next" });
+const back = () => screen.getByRole("button", { name: "Back" });
+const goal = (id: string) => document.querySelector<HTMLButtonElement>(`[data-goal="${id}"]`)!;
 const pathCard = (id: string) => document.querySelector<HTMLButtonElement>(`[data-path="${id}"]`)!;
 const levelButton = (id: string) => document.querySelector<HTMLButtonElement>(`[data-level="${id}"]`)!;
+const title = () => screen.getByRole("heading", { level: 2 }).textContent;
+const press = (el: HTMLElement) => act(() => el.click());
+const contexts = (events: OnboardingEvent[]) =>
+  events.filter((e): e is Extract<OnboardingEvent, { type: "SET_CONTEXT" }> => e.type === "SET_CONTEXT").map((e) => e.patch);
 
 describe("Where do you start? — what it offers", () => {
   it("offers the Paths in the Paths screen's order: Foundations, How harmony works, Technique, Styles", () => {
@@ -91,214 +128,239 @@ describe("Where do you start? — what it offers", () => {
     expect(defaultStart(PATHS, NO_PROGRESS)?.pathId).toBe(START_HERE_PATH_ID);
   });
 
-  it("stages Rhythm Foundations at its first Level on a first run with no answer, not Shred", () => {
-    mount();
-    expect(pathCard("rhythm-foundations")).toHaveAttribute("aria-pressed", "true");
-    expect(pathCard("shred")).toHaveAttribute("aria-pressed", "false");
-    expect(levelButton("beginner")).toHaveAttribute("aria-pressed", "true");
-    expect(next()).toBeEnabled();
-    // What is staged and why, in one line.
-    expect(screen.getByTestId("onboarding-start-why")).toHaveTextContent(
-      "Rhythm Foundations · Where most players start: time, the click and clean notes.",
-    );
-    // The Level's own words and where it starts, as the Path page says them.
-    const about = screen.getByTestId("onboarding-start-about");
-    expect(about.textContent).toMatch(/Starts at Step 1/);
-  });
-
-  it("starts a re-run on the Path the player follows, at their Level", () => {
+  it("defaultStart: a re-run starts on the Path the player follows, at their Level", () => {
     const progress: PlayerProgress = {
       ...NO_PROGRESS,
       states: [{ pathId: "blues-pentatonics", level: "intermediate", startedAt: 1, updatedAt: 1 }],
     };
     expect(defaultStart(PATHS, progress)).toEqual({ pathId: "blues-pentatonics", levelId: "intermediate" });
-    // A Path this run started comes first, once it is followed.
     const both: PlayerProgress = {
       ...progress,
       states: [...progress.states, { pathId: "sweep-picking", startedAt: 2, updatedAt: 2 }],
     };
     expect(defaultStart(PATHS, both, "sweep-picking")).toEqual({ pathId: "sweep-picking", levelId: "beginner" });
     expect(defaultStart(PATHS, progress, "sweep-picking")?.pathId).toBe("blues-pentatonics");
-    mount(progress);
-    expect(pathCard("blues-pentatonics")).toHaveAttribute("aria-pressed", "true");
-    expect(levelButton("intermediate")).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("says it is loading until the Paths arrive, and lets the player on", () => {
+  it("says it is loading until the Paths arrive", () => {
     mount(NO_PROGRESS, []);
     expect(screen.getByRole("status")).toHaveTextContent("Loading the Paths");
-    expect(next()).toBeEnabled();
   });
 });
 
-describe("Where do you start? — selection is not navigation", () => {
-  it("picking a Path and a Level only selects them; Next starts the Path there", () => {
-    const { dispatch, startPath } = mount();
-    fireEvent.click(pathCard("classic-rock"));
-    fireEvent.click(levelButton("advanced"));
-    expect(dispatch).not.toHaveBeenCalled();
-    expect(startPath).not.toHaveBeenCalled();
-    expect(pathCard("classic-rock")).toHaveAttribute("aria-pressed", "true");
-    act(() => next().click());
-    expect(startPath).toHaveBeenCalledTimes(1);
-    const [path, level] = startPath.mock.calls[0];
-    expect(path.id).toBe("classic-rock");
-    expect(level).toBe("advanced");
-    // W7 and a Back here show this Path, whatever else the player follows.
-    expect(dispatch).toHaveBeenCalledWith({
-      type: "SET_CONTEXT",
-      patch: { startPathId: "classic-rock", startPathIds: ["classic-rock"], startGoal: undefined },
-    });
-    expect(dispatch).toHaveBeenCalledWith({ type: "NEXT" });
-  });
-
-  it("a new Path starts at its own first Level", () => {
+describe("Step A — what you want most: one question", () => {
+  it("asks it with four answers, none chosen, each naming what it starts, and names the default", () => {
     mount();
-    fireEvent.click(levelButton("advanced"));
-    fireEvent.click(pathCard("sweep-picking"));
-    expect(levelButton("beginner")).toHaveAttribute("aria-pressed", "true");
-  });
-
-  it("Skip writes nothing, which leaves today's default", () => {
-    const { dispatch, startPath } = mount();
-    fireEvent.click(pathCard("blues-pentatonics"));
-    act(() => screen.getByRole("button", { name: "Skip" }).click());
-    expect(startPath).not.toHaveBeenCalled();
-    expect(dispatch).toHaveBeenCalledWith({ type: "SKIP_STEP" });
-  });
-
-  it("Next on a re-run that changed nothing writes nothing", () => {
-    const progress: PlayerProgress = {
-      ...NO_PROGRESS,
-      states: [{ pathId: "shred", level: "intermediate", currentStepId: "x", startedAt: 1, updatedAt: 1 }],
-    };
-    const { startPath } = mount(progress);
-    act(() => next().click());
-    expect(startPath).not.toHaveBeenCalled();
-  });
-
-  it("at the cap, a new Path is refused with the Path page's words and Next waits", () => {
-    const ids = ["shred", "alternate-picking", "sweep-picking", "classic-rock"];
-    const progress: PlayerProgress = {
-      ...NO_PROGRESS,
-      states: ids.map((pathId) => ({ pathId, startedAt: 1, updatedAt: 1 })),
-    };
-    mount(progress);
-    fireEvent.click(pathCard("blues-pentatonics"));
-    expect(screen.getByTestId("onboarding-start-cap")).toBeInTheDocument();
-    expect(next()).toBeDisabled();
-    fireEvent.click(pathCard("shred"));
-    expect(screen.queryByTestId("onboarding-start-cap")).toBeNull();
-    expect(next()).toBeEnabled();
-  });
-});
-
-describe("Where do you start? — the step's place", () => {
-  it("is a dot of its own in the progress bar", () => {
-    mount();
-    const dots = document.querySelectorAll(".onboarding-dot");
-    // instrument, start, audio-input, coach, sound-look, hands-free, ready.
-    expect(dots).toHaveLength(7);
-    expect(dots[1]).toHaveClass("active");
-    expect(within(screen.getByRole("dialog")).getByText("Where do you start?")).toBeInTheDocument();
-  });
-});
-
-const goal = (id: string) => document.querySelector<HTMLButtonElement>(`[data-goal="${id}"]`)!;
-const pressed = () =>
-  [...document.querySelectorAll<HTMLButtonElement>(".onboarding-start-path")]
-    .filter((b) => b.getAttribute("aria-pressed") === "true")
-    .map((b) => b.dataset.path);
-
-describe("Where do you start? — the recommendation from what the player wants", () => {
-  it("asks one optional question with four plain answers, none chosen", () => {
-    mount();
-    expect(screen.getByText("What do you want most right now?")).toBeInTheDocument();
+    expect(title()).toBe("Where do you start?");
+    expect(screen.getByTestId("onboarding-start-lead")).toHaveTextContent(
+      "Pick one, or press Next to start with Rhythm Foundations.",
+    );
     const answers = [...document.querySelectorAll("[data-goal]")];
-    expect(answers.map((a) => a.textContent)).toEqual([
+    expect(answers.map((a) => a.querySelector(".onboarding-start-goal-name")?.textContent)).toEqual([
       "I'm new: the basics, in time",
       "Understand chords and keys",
       "Cleaner, faster picking",
       "Speed: my technique is solid",
     ]);
+    expect(answers.map((a) => a.querySelector(".onboarding-start-goal-paths")?.textContent)).toEqual([
+      "Rhythm Foundations and First Chords and Strumming",
+      "Know the Neck",
+      "Alternate Picking",
+      "Shred",
+    ]);
     expect(answers.every((a) => a.getAttribute("aria-pressed") === "false")).toBe(true);
+    // Nothing else on the screen: no Level, no Path list, no Skip.
+    expect(document.querySelector("[data-level]")).toBeNull();
+    expect(document.querySelector("[data-path]")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
+    expect(next()).toBeEnabled();
   });
 
-  it("a beginner gets Rhythm Foundations and First Chords and Strumming, and Next starts both", () => {
-    const { dispatch, startPath } = mount();
-    fireEvent.click(goal("basics"));
-    expect(pressed()).toEqual(["rhythm-foundations", "first-chords"]);
-    expect(screen.getByTestId("onboarding-start-why")).toHaveTextContent(
-      "Rhythm Foundations and First Chords and Strumming · New to the guitar",
-    );
-    // The Level is the first Path's, and says so.
-    expect(screen.getByText("Level in Rhythm Foundations")).toBeInTheDocument();
-    fireEvent.click(levelButton("intermediate"));
-    expect(pressed()).toEqual(["rhythm-foundations", "first-chords"]);
-    act(() => next().click());
+  it("an answer only selects; again on it is no answer", () => {
+    const { events, startPath } = mount();
+    press(goal("technique"));
+    press(goal("speed"));
+    expect(goal("technique")).toHaveAttribute("aria-pressed", "false");
+    expect(goal("speed")).toHaveAttribute("aria-pressed", "true");
+    press(goal("speed"));
+    expect(goal("speed")).toHaveAttribute("aria-pressed", "false");
+    expect(events).toEqual([]);
+    expect(startPath).not.toHaveBeenCalled();
+  });
+
+  it("on a re-run, the default it names is the Path the player follows", () => {
+    mount({ ...NO_PROGRESS, states: [{ pathId: "legato", level: "beginner", startedAt: 1, updatedAt: 1 }] });
+    expect(screen.getByTestId("onboarding-start-lead")).toHaveTextContent("Pick one, or press Next to keep Legato.");
+  });
+});
+
+describe("Step B — your Level in that Path: one question", () => {
+  it("with no answer: Rhythm Foundations, no Level pressed but the default named, each saying where it starts; Next starts it", () => {
+    const { events, startPath } = mount();
+    press(next());
+    expect(title()).toBe("Level in Rhythm Foundations");
+    // A default is named, not checked: nothing is pressed that the player did not press.
+    expect(document.querySelectorAll('[data-level][aria-pressed="true"]')).toHaveLength(0);
+    expect(screen.getByText("Pick one, or press Next to start at Beginner.")).toBeInTheDocument();
+    expect(screen.getByTestId("onboarding-start-about")).toHaveTextContent(/Starts at Step 1/);
+    expect(document.querySelectorAll("[data-level] .onboarding-start-goal-paths")).toHaveLength(3);
+    expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
+    expect(startPath).not.toHaveBeenCalled();
+    press(next());
+    expect(startPath.mock.calls.map(([p, l]) => [p.id, l])).toEqual([["rhythm-foundations", "beginner"]]);
+    expect(contexts(events)).toContainEqual({
+      startPathId: "rhythm-foundations",
+      startPathIds: ["rhythm-foundations"],
+      startGoal: undefined,
+    });
+  });
+
+  it("a beginner: Rhythm Foundations at the Level chosen, and First Chords and Strumming from its start", () => {
+    const { startPath, events } = mount();
+    press(goal("basics"));
+    press(next());
+    expect(title()).toBe("Level in Rhythm Foundations");
+    press(levelButton("intermediate"));
+    expect(startPath).not.toHaveBeenCalled();
+    press(next());
     expect(startPath.mock.calls.map(([p, l]) => [p.id, l])).toEqual([
       ["rhythm-foundations", "intermediate"],
       ["first-chords", "beginner"],
     ]);
-    expect(dispatch).toHaveBeenCalledWith({
-      type: "SET_CONTEXT",
-      patch: { startPathId: "rhythm-foundations", startPathIds: ["rhythm-foundations", "first-chords"], startGoal: "basics" },
+    expect(contexts(events)).toContainEqual({
+      startPathId: "rhythm-foundations",
+      startPathIds: ["rhythm-foundations", "first-chords"],
+      startGoal: "basics",
     });
   });
 
-  it("harmony starts the route at Know the Neck and names the route", () => {
-    const { startPath } = mount();
-    fireEvent.click(goal("harmony"));
-    expect(pressed()).toEqual(["know-the-neck"]);
-    expect(screen.getByTestId("onboarding-start-why")).toHaveTextContent(/scales, triads, chords in a key and arpeggios over the changes/);
-    act(() => next().click());
-    expect(startPath.mock.calls.map(([p]) => p.id)).toEqual(["know-the-neck"]);
+  it("harmony is Know the Neck; technique Alternate Picking; speed Shred", () => {
+    for (const [g, name] of [
+      ["harmony", "Know the Neck"],
+      ["technique", "Alternate Picking"],
+      ["speed", "Shred"],
+    ] as const) {
+      const view = mount();
+      press(goal(g));
+      press(next());
+      expect(title()).toBe(`Level in ${name}`);
+      cleanup();
+      void view;
+    }
   });
 
-  it("technique is Alternate Picking; Shred only for a player who says their technique is solid", () => {
+  it("Back returns to the answer, still chosen", () => {
     mount();
-    fireEvent.click(goal("technique"));
-    expect(pressed()).toEqual(["alternate-picking"]);
-    fireEvent.click(goal("speed"));
-    expect(pressed()).toEqual(["shred"]);
-    expect(goal("technique")).toHaveAttribute("aria-pressed", "false");
-    // Again on the chosen answer: no answer, back to the one start.
-    fireEvent.click(goal("speed"));
-    expect(pressed()).toEqual(["rhythm-foundations"]);
+    press(goal("harmony"));
+    press(next());
+    press(back());
+    expect(title()).toBe("Where do you start?");
+    expect(goal("harmony")).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("any Path can be picked instead; the line is then that Path's own goal", () => {
-    const { startPath } = mount();
-    fireEvent.click(goal("basics"));
-    fireEvent.click(pathCard("legato"));
-    expect(pressed()).toEqual(["legato"]);
-    const legato = PATHS.find((p) => p.id === "legato")!;
-    expect(screen.getByTestId("onboarding-start-why")).toHaveTextContent(`Legato · ${legato.goal}`);
-    // The answer stays lit: it is what the player said, not what was picked.
-    expect(goal("basics")).toHaveAttribute("aria-pressed", "true");
-    act(() => next().click());
-    expect(startPath.mock.calls.map(([p]) => p.id)).toEqual(["legato"]);
+  it("says it is loading, rather than showing nothing, until the Paths arrive", () => {
+    mount(NO_PROGRESS, []);
+    press(next());
+    expect(title()).toBe("Level");
+    expect(screen.getByRole("status")).toHaveTextContent("Loading the Paths");
+  });
+
+  it("a re-run that changed nothing writes nothing", () => {
+    const { startPath } = mount({
+      ...NO_PROGRESS,
+      states: [{ pathId: "shred", level: "intermediate", currentStepId: "x", startedAt: 1, updatedAt: 1 }],
+    });
+    press(next());
+    expect(title()).toBe("Level in Shred");
+    expect(levelButton("intermediate")).toHaveAttribute("aria-pressed", "true");
+    press(next());
+    expect(startPath).not.toHaveBeenCalled();
   });
 
   it("a recommendation of two that the cap has no room for is refused, and Next waits", () => {
     const ids = ["shred", "alternate-picking", "sweep-picking"];
     mount({ ...NO_PROGRESS, states: ids.map((pathId) => ({ pathId, startedAt: 1, updatedAt: 1 })) });
-    fireEvent.click(goal("basics"));
+    press(goal("basics"));
+    press(next());
     expect(screen.getByTestId("onboarding-start-cap")).toBeInTheDocument();
     expect(next()).toBeDisabled();
-    fireEvent.click(goal("harmony"));
-    expect(screen.queryByTestId("onboarding-start-cap")).toBeNull();
   });
 
   it("a Path already followed in a recommendation is not started again", () => {
-    const progress: PlayerProgress = {
+    const { startPath } = mount({
       ...NO_PROGRESS,
       states: [{ pathId: "first-chords", level: "beginner", startedAt: 1, updatedAt: 1 }],
-    };
-    const { startPath } = mount(progress);
-    fireEvent.click(goal("basics"));
-    act(() => next().click());
+    });
+    press(goal("basics"));
+    press(next());
+    press(next());
     expect(startPath.mock.calls.map(([p]) => p.id)).toEqual(["rhythm-foundations"]);
+  });
+});
+
+describe("Choose a Path — a screen of its own", () => {
+  it("opens from step A, one track at a time, the staged Path pressed, and Back returns", () => {
+    mount();
+    press(screen.getByRole("button", { name: "Choose a Path yourself" }));
+    expect(title()).toBe("Choose a Path");
+    const tabs = [...document.querySelectorAll<HTMLButtonElement>("[data-track]")];
+    expect(tabs.map((b) => b.textContent)).toEqual(["Foundations", "How harmony works", "Technique", "Styles"]);
+    expect(tabs[0]).toHaveAttribute("aria-pressed", "true");
+    expect([...document.querySelectorAll("[data-path]")].map((b) => (b as HTMLElement).dataset.path)).toEqual([
+      "rhythm-foundations",
+      "first-chords",
+    ]);
+    expect(pathCard("rhythm-foundations")).toHaveAttribute("aria-pressed", "true");
+    // Not a dot of its own: a detour from step A, which keeps its dot lit,
+    // and the progress says step A's number.
+    const dots = [...document.querySelectorAll(".onboarding-dot")];
+    expect(dots.findIndex((d) => d.classList.contains("active"))).toBe(1);
+    expect(screen.getByRole("group", { name: /^Step 2 of / })).toBeInTheDocument();
+    expect(screen.getByText("Pick a track, then a Path.")).toBeInTheDocument();
+    press(back());
+    expect(title()).toBe("Where do you start?");
+  });
+
+  it("a Path picked there is the one step B and Next start, at the Level chosen", () => {
+    const { startPath } = mount();
+    press(goal("basics"));
+    press(screen.getByRole("button", { name: "Choose a Path yourself" }));
+    press(document.querySelector<HTMLButtonElement>('[data-track="style"]')!);
+    press(pathCard("classic-rock"));
+    expect(pathCard("classic-rock")).toHaveAttribute("aria-pressed", "true");
+    press(next());
+    expect(title()).toBe("Level in Classic Rock");
+    press(levelButton("advanced"));
+    press(next());
+    expect(startPath.mock.calls.map(([p, l]) => [p.id, l])).toEqual([["classic-rock", "advanced"]]);
+  });
+
+  it("an answer after a pick wins again, and the Paths screen leaves the flow", () => {
+    mount();
+    press(screen.getByRole("button", { name: "Choose a Path yourself" }));
+    press(document.querySelector<HTMLButtonElement>('[data-track="technique"]')!);
+    press(pathCard("legato"));
+    press(next());
+    expect(title()).toBe("Level in Legato");
+    press(back());
+    expect(title()).toBe("Choose a Path");
+    press(back());
+    press(goal("harmony"));
+    press(next());
+    expect(title()).toBe("Level in Know the Neck");
+    press(back());
+    expect(title()).toBe("Where do you start?");
+  });
+});
+
+describe("Where do you start? — the steps' place", () => {
+  it("is two dots in the progress bar, the Paths screen none", () => {
+    mount();
+    const dots = document.querySelectorAll(".onboarding-dot");
+    // instrument, start, start-level, audio-input, coach, hands-free, ready.
+    expect(dots).toHaveLength(7);
+    expect(dots[1]).toHaveClass("active");
+    expect(within(screen.getByRole("dialog")).getByText("Where do you start?")).toBeInTheDocument();
   });
 });
 
@@ -334,8 +396,8 @@ describe("Where do you start? — the pure parts", () => {
   });
 });
 
-describe("You're ready — the Path row says what and why", () => {
-  it("names both Paths of a beginner's start, and why, in one row", () => {
+describe("You're ready — one line, the first Session, one button", () => {
+  it("names both Paths of a beginner's start on one line, and recaps no setting", () => {
     const progress: PlayerProgress = {
       ...NO_PROGRESS,
       states: [
@@ -373,8 +435,13 @@ describe("You're ready — the Path row says what and why", () => {
         learning={{ paths: PATHS, progress, plan: null, startPath: vi.fn(() => null) }}
       />,
     );
-    const why = screen.getByTestId("onboarding-summary-why-path");
-    expect(why.parentElement).toHaveTextContent("Rhythm Foundations and First Chords and Strumming");
-    expect(why).toHaveTextContent("New to the guitar: time and clean notes, and your first chords, so it sounds like music from the first week.");
+    expect(screen.getByTestId("onboarding-ready-path")).toHaveTextContent(
+      "Rhythm Foundations and First Chords and Strumming",
+    );
+    expect(screen.getByText("Your first Session is waiting on Today.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Go to Today" })).toBeInTheDocument();
+    for (const label of ["Instrument", "Click sound", "Theme", "Grading", "Audio input", "Always on top"]) {
+      expect(screen.queryByText(label)).toBeNull();
+    }
   });
 });

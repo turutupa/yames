@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import "../../i18n";
 import { WarmupNoteNamesOffer } from "./WarmupNoteNamesOffer";
-import { __resetAskStoreForTests, appendAskTurn, useAskState, type AskTurn } from "./askStore";
+import { __resetAskStoreForTests, appendAskTurn, getAskState, setAskTakeGate, useAskState, type AskTurn } from "./askStore";
 import { askPrompt } from "./askContext";
 
 const save = vi.hoisted(() => vi.fn());
@@ -21,7 +21,10 @@ beforeEach(() => {
   __resetAskStoreForTests();
   appendAskTurn({ id: "preference", kind: "warmupNoteNames", state: "offer" });
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  setAskTakeGate(() => false);
+});
 
 it("skips the offer without writing a setting", () => {
   render(<Offer />);
@@ -44,6 +47,15 @@ it("acknowledges a save only when it finishes, with retry after a failure", asyn
   await act(async () => finish());
   expect(screen.getByRole("status")).toHaveTextContent(/I’ll use fixed-do/);
   expect(save.mock.calls).toEqual([["fixed-do"], ["fixed-do"]]);
+});
+
+it("ignores Remember while a Take is running", () => {
+  setAskTakeGate(() => true);
+  render(<Offer />);
+  fireEvent.click(screen.getByRole("button", { name: "Remember this for my warm-ups" }));
+  expect(save).not.toHaveBeenCalled();
+  expect(getAskState().turns[0]).toMatchObject({ kind: "warmupNoteNames", state: "offer" });
+  expect(screen.getByRole("button", { name: "Remember this for my warm-ups" })).toBeEnabled();
 });
 
 it("keeps the preference exchange out of an unrelated model prompt", () => {

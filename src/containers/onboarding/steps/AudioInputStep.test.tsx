@@ -333,50 +333,6 @@ describe("W5/W6 — the isEnabled matrix", () => {
     expect(gate("hear-it-work")(ctx(patch))).toBe(expected);
   });
 
-  // O1 built W7's rows against `availableSteps`, so registering W5 is all it
-  // takes for the "Audio input" row to become a live link. Verified rather
-  // than assumed — it is the one deliverable of this task nobody wrote code
-  // for.
-  it("W7's audio-input row goes live now that the step is registered", () => {
-    const dispatch = vi.fn();
-    render(
-      <OnboardingWizard
-        state={{
-          status: "step",
-          stepId: "ready",
-          context: {
-            skipped: [],
-            visited: ["welcome", "ready"],
-            coachTier: "standard",
-            inputConfigured: true,
-          },
-        }}
-        dispatch={dispatch as never}
-        appVersion="1.0.4"
-        instrument="electric-guitar"
-        instrumentChosen
-        onInstrumentChange={vi.fn()}
-        soundType="wood"
-        themeId="obsidian"
-        coachTier="standard"
-        inputDeviceName="Scarlett 2i2"
-        alwaysOnTop
-        onAlwaysOnTopChange={vi.fn()}
-        startSoftClick={vi.fn()}
-        stopSoftClick={vi.fn()}
-        softClickPlaying={false}
-        onFinish={vi.fn()}
-      />,
-    );
-    const row = screen.getByText("Audio input").closest("button");
-    expect(row).not.toBeNull();
-    expect(row).toHaveTextContent("Scarlett 2i2");
-    act(() => {
-      row!.click();
-    });
-    expect(dispatch).toHaveBeenCalledWith({ type: "JUMP", stepId: "audio-input" });
-  });
-
   // MVP, 2026-11-16: hearing the guitar comes straight after the instrument,
   // before the steps that only tune the tools.
   // 2026-11-18: "Where do you start?" sits between the guitar and the input.
@@ -385,10 +341,11 @@ describe("W5/W6 — the isEnabled matrix", () => {
       "welcome",
       "instrument",
       "start",
+      "start-path",
+      "start-level",
       "audio-input",
       "hear-it-work",
       "coach",
-      "sound-look",
       "hands-free",
       "ready",
     ]);

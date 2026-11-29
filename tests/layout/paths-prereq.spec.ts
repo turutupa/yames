@@ -191,38 +191,60 @@ test.describe("on a phone", () => {
       await shot(page, `path-offer-390-${theme}`);
     });
   }
-  test("phone-firstrun-start-basics at 390: the question, the Paths, the why line inside the card", async ({ page }) => {
+  test("phone-firstrun-start-basics at 390: the four answers and the way to every Path inside the card", async ({ page }) => {
     await openShot(page, "phone-firstrun-start-basics", PHONE);
     await landed(page);
     await allInside(page, ".onboarding-start-goal", ".onboarding-card", "phone start", 4);
-    await allInside(page, ".onboarding-start-path", ".onboarding-card", "phone start", 15);
-    await allInside(page, '[data-testid="onboarding-start-why"]', ".onboarding-card", "phone start");
+    await allInside(page, ".onboarding-start-all-toggle", ".onboarding-card", "phone start");
     await shot(page, "wizard-start-basics-390-ember");
+  });
+  test("phone-firstrun-start-path at 390: Choose a Path, four tracks, every Path of each inside the card", async ({ page }) => {
+    await openShot(page, "phone-firstrun-start-path", PHONE);
+    await landed(page);
+    await allInside(page, ".onboarding-start-track-tab", ".onboarding-card", "phone paths", 4);
+    let seen = 0;
+    for (const track of ["foundations", "harmony", "technique", "style"]) {
+      await page.locator(`[data-track="${track}"]`).click();
+      await allInside(page, ".onboarding-start-path", ".onboarding-card", `phone paths ${track}`, 2);
+      seen += await page.locator(".onboarding-start-path").count();
+      await contrastIn(page, ".onboarding-start-pick", `phone paths ${track}`);
+    }
+    expect(seen, "every Path, across the tracks").toBeGreaterThanOrEqual(15);
+    await shot(page, "wizard-start-path-390-ember");
   });
 });
 
-// The first run for three players: the answer staged on the start step, and
-// the summary it leads to, saying what was picked and why in one row.
+// The first run for three players: the answer staged on the start step, its
+// Level on the next, and the Ready step they lead to, whose first Session
+// names the Paths it is built from.
 for (const goal of ["basics", "harmony", "technique"] as const) {
   for (const theme of goal === "basics" ? ["ember", "ivory"] : ["ember"]) {
-    test(`firstrun-start-${goal} in ${theme}: staged, the why line inside the card`, async ({ page }) => {
+    test(`firstrun-start-${goal} in ${theme}: the answer chosen, inside the card, readable`, async ({ page }) => {
       await openShot(page, `firstrun-start-${goal}`, { width: 1400, height: 900 }, theme);
       await landed(page);
       await expect(page.locator(`[data-goal="${goal}"]`)).toHaveAttribute("aria-pressed", "true");
       await allInside(page, ".onboarding-start-goal", ".onboarding-card", `start ${goal}`, 4);
-      await allInside(page, ".onboarding-start-path", ".onboarding-card", `start ${goal}`, 15);
-      await allInside(page, '[data-testid="onboarding-start-why"]', ".onboarding-card", `start ${goal}`);
       await contrastIn(page, ".onboarding-start", `start ${goal} ${theme}`);
       await shot(page, `wizard-start-${goal}-1400-${theme}`);
     });
+    test(`firstrun-start-level-${goal} in ${theme}: three Levels, each saying where it starts, readable`, async ({ page }) => {
+      await openShot(page, `firstrun-start-level-${goal}`, { width: 1400, height: 900 }, theme);
+      await landed(page);
+      await allInside(page, ".onboarding-start-level", ".onboarding-card", `level ${goal}`, 3);
+      // A first run's default is named in the lead, not checked (2026-11-28).
+      await expect(page.locator('.onboarding-start-level[aria-pressed="true"]')).toHaveCount(0);
+      await expect(page.locator("#onboarding-start-level-lead")).toContainText("Beginner");
+      await contrastIn(page, ".onboarding-start-level-step", `level ${goal} ${theme}`);
+      await shot(page, `wizard-start-level-${goal}-1400-${theme}`);
+    });
   }
-  test(`firstrun-ready-${goal}: the Path row says what and why`, async ({ page }) => {
+  test(`firstrun-ready-${goal}: the first Session names the Paths it is built from`, async ({ page }) => {
     test.slow();
     await openShot(page, `firstrun-ready-${goal}`, { width: 1400, height: 900 });
     await landed(page);
-    const why = page.getByTestId("onboarding-summary-why-path");
-    await expect(why).toBeVisible();
-    await allInside(page, '[data-testid="onboarding-summary-why-path"]', ".onboarding-summary-row", `ready ${goal}`);
+    const path = page.getByTestId("onboarding-ready-path");
+    await expect(path).toBeVisible();
+    await allInside(page, '[data-testid="onboarding-ready-path"]', ".onboarding-first-session", `ready ${goal}`);
     await shot(page, `wizard-ready-${goal}-1400-ember`);
   });
 }
