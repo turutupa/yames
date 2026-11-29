@@ -27,6 +27,19 @@ Done (numbers: PROGRESS "Leg 8"):
   and, for W 150, GuitarSet 05 at 4.0.
 - `dead_diag.py`: in-domain check of what a model hears at a dead pitch.
 
+Round 3 (relay call: sweep suite + checkpoint selection; PROGRESS "Round 3"):
+- Sweep suite merged (4429db9f, two independent reviews); the fast bench's
+  per-chain left-out sweep cells are advisory; `train-eval.sh` runs it
+  (`swp-<run>-final.check.log`); `~/projects/.ml8/suites-only.sh <runs>` adds
+  the slide and sweep suites to finished runs.
+- Checkpoint selection (`select_ckpt.py`, `--snapshots`) built and measured:
+  it does not help (mid-schedule picks decline more chord tones; late picks =
+  the final).
+- n1u's recipe: 1 of 4 seeds passes every gate (seed 1; Five guitar measured).
+  The other three miss on GuitarSet 05 4.0, one laptop_noisy left-out note,
+  and laptop_noisy chord tones (n=24) plus one dead-string suite cell.
+- Not promoted; nothing pushed.
+
 Relay calls (2026-11-28) and round 2 (PROGRESS "Relay calls", "Round 2"):
 - Slide suite merged (1a2ade5c; two independent reviews): the fast bench's
   old slide_to timing cell is advisory; `--suite slides` (slides-synth2.json)

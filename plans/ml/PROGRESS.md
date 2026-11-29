@@ -1096,6 +1096,43 @@ tell" instead, never credit), and slid-to left-outs (0.857 -> 0.50-0.64 over
 left-outs; with the positions spread, every credit cell is within BP's
 tolerance.
 
+**Round 3, part 2: checkpoint selection** (`tools/ml/scripts/select_ckpt.py`,
+trainer `--snapshots`). The validation split: GuitarSet's own validation
+items (players 00-04, comping: recall of labelled notes in frames with three
+or more sounding, at the verifier's 0.4), and synth-dead-v1p's validation
+split (dead strings an octave from a sounding one heard at 0.4); score =
+recall - dead heard; never GuitarSet player 05 nor any bench Take. n1v x4 =
+n1u's four seeds with snapshots every 1,000 steps (the finals reproduce
+n1u's, as the table shows), each with its selected snapshot (`-sel`):
+
+| run | fast worse | dead /14 | GS05 declined | dead-string suite worse | slide suite | sweep suite | dead octave /154 | plain /56 | all gates |
+|---|---|---|---|---|---|---|---|---|---|
+| **n1v / n1u (seed 1)** | 0 | 0 | 3.9 | 0 | 0 | 0 | 8 | 2 | **yes** (Five guitar 87.2 / 86.8 against BP's DI, BP 86.9 / 86.2; own DI 91.2 / 91.3) |
+| n1v-s2 / n1u-s2 | 0 | 0 | **4.0** | 0 | 0 | 0 | 11 | 2 | no |
+| n1v-s3 / n1u-s3 | 1 (laptop_noisy left-out caught, 82.2 -> 79.2, n=101) | 0 | 3.9 | 0 | 0 | 0 | 8-9 | 2 | no |
+| n1v-s4 / n1u-s4 | 1 (laptop_noisy chord tones declined, n=24) | 0 | 3.9 | 1 | 0 | 0 | 7-8 | 2 | no |
+| n1v-sel (step 10000) | 5 (chord tones declined) | 0 | 4.0 | 13 | 0 | 0 | 4 | 2 | no |
+| n1v-s2-sel | 6 (chord tones declined) | 0 | 4.0+ | - | 0 | 0 | - | - | no |
+| n1v-s3-sel (step 8000) | 4 | 0 | 3.7 | 15 | 0 | 0 | 2 | 3 | no |
+| n1v-s4-sel (step 11000) | 4 | 0 | 3.7 | 6 | 0 | 0 | 5 | 2 | no |
+
+**Round 3 verdict: target not met; 1 of 4 seeds passes every gate** (seed 1,
+reproduced twice: n1u and n1v are the same model). Selection does not help:
+the validation score picks mid-schedule snapshots (steps 8,000-11,000 of
+16,000) that hear fewer dead strings on the validation split but decline more
+correctly played chord tones on the bench and the suite (4-6 fast cells
+worse); restricted to the last snapshots (>= 14,000, the schedule's learning
+rate near zero) it picks the final step on both seeds tried, i.e. the final
+model. The validation chord recall barely moves between snapshots (0.834 to
+0.850), so it cannot see what the gates see. With the slide and sweep cells
+now on wide evidence, what separates the seeds is three narrow real-chord
+cells: GuitarSet 05 chord tones declined (4.0 against 3.9 on seed 2),
+laptop_noisy left-out notes caught (one note past tolerance on seed 3) and
+laptop_noisy correctly played chord tones declined (n=24, seed 4, with one
+dead-string suite cell). Every seed is 0 worse on the slide and sweep suites
+and on the dead chord tone; 3 of 4 are 0 worse than BP on the dead-string
+suite.
+
 **(a) The octave-onset rule v2** (branch `mvp-ml-octave-onset`, b91f01c3;
 write-up `plans/ml/results/octave-onset-rule.md` there). The review's
 findings are fixed: the partner must lie below (12/24/36; optionally 19/31)
