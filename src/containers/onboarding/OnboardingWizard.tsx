@@ -606,8 +606,12 @@ export function OnboardingWizard({
               <>
                 {/* "How will I hear you?" says "Skip, I'll set this up
                     later" in its own body; a second Skip beside it made
-                    three ways out (acceptance pass 2, P2-11). */}
-                {current !== "audio-input" && (
+                    three ways out (acceptance pass 2, P2-11). "Where do you
+                    start?" needs none either: with no answer, Next starts
+                    where most players do, and a Skip beside it read as a
+                    different, unexplained outcome (review panel,
+                    2026-11-28). */}
+                {current !== "audio-input" && current !== "start" && (
                   <button
                     type="button"
                     className="onboarding-btn onboarding-btn-ghost onboarding-skip"

@@ -23,7 +23,7 @@
  * Level they chose, and Next with nothing changed writes nothing, so a player
  * who walked past this step keeps the Step they were on.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PathDoc } from "../../../paths/format";
 import { FIRST_PATH_ID, isRunnable } from "../../../session/packs";
@@ -182,6 +182,12 @@ export function StartStep(_props: WizardStepProps) {
     !!path &&
     (path.id === FIRST_PATH_ID || START_GOALS.some((g) => recommendStart(g, offered)?.pathIds[0] === path.id));
   const [allOpen, setAllOpen] = useState(() => !!pickedPathId || (!!path && !stagedByAnswer));
+  // A re-run's progress can arrive after the first render: open the list then
+  // too, unless the player has already folded or unfolded it themselves.
+  const toggledRef = useRef(false);
+  useEffect(() => {
+    if (!toggledRef.current && path && !stagedByAnswer) setAllOpen(true);
+  }, [path, stagedByAnswer]);
 
   return (
     <div className="onboarding-step onboarding-start" data-testid="onboarding-start">
@@ -227,57 +233,6 @@ export function StartStep(_props: WizardStepProps) {
             })}
           </div>
 
-          {/* What Next starts: the Path(s), why, and the Level, in one card. */}
-          {path && (
-            <section className="onboarding-start-result" aria-labelledby="onboarding-start-level">
-              <p className="onboarding-start-why" data-testid="onboarding-start-why">
-                <b>{names}</b>
-                {" · "}
-                {staged?.whyKey ? t(staged.whyKey) : path.goal}
-              </p>
-              {level && (
-                <>
-                  <h3 className="onboarding-choice-heading" id="onboarding-start-level">
-                    {chosen.length > 1
-                      ? t("onboarding.start.levelFor", { path: path.title })
-                      : t("session.paths.level")}
-                  </h3>
-                  <div className="onboarding-start-levels" role="group" aria-labelledby="onboarding-start-level">
-                    {levels.map((l) => (
-                      <button
-                        key={l.id}
-                        type="button"
-                        className={`onboarding-start-level${l.id === level.id ? " selected" : ""}`}
-                        aria-pressed={l.id === level.id}
-                        data-level={l.id}
-                        onClick={() => {
-                          // The Paths staged stay staged: only the Level changes.
-                          setLevelId(l.id);
-                        }}
-                      >
-                        {t(`session.paths.levelName.${l.id}`)}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="onboarding-start-about" data-testid="onboarding-start-about">
-                    <span className="onboarding-start-about-who">{levelSubtitle(level)}</span>
-                    {entry && (
-                      <span className="onboarding-start-about-at">
-                        {t("session.paths.levelStartsAt", { n: entry.order, title: entry.title })}
-                      </span>
-                    )}
-                  </p>
-                </>
-              )}
-            </section>
-          )}
-
-          {refused && (
-            <p className="onboarding-start-cap" role="alert" data-testid="onboarding-start-cap">
-              {t("session.paths.subscribeCap", { cap: SUBSCRIPTION_CAP })}
-            </p>
-          )}
-
           {/* Every Path, by track, for a player who knows what they want.
               Folded with `hidden` (display: none), so a folded list is not
               laid out at all, not merely not painted. */}
@@ -287,7 +242,10 @@ export function StartStep(_props: WizardStepProps) {
               className="onboarding-start-all-toggle"
               aria-expanded={allOpen}
               aria-controls="onboarding-start-all-list"
-              onClick={() => setAllOpen((v) => !v)}
+              onClick={() => {
+                toggledRef.current = true;
+                setAllOpen((v) => !v);
+              }}
             >
               {t("onboarding.start.allPaths")}
             </button>
@@ -322,6 +280,59 @@ export function StartStep(_props: WizardStepProps) {
               ))}
             </div>
           </div>
+
+          {/* What Next starts: the Path(s), why, and the Level, in one card. */}
+          {path && (
+            <section className="onboarding-start-result" aria-labelledby="onboarding-start-level">
+              <p className="onboarding-start-why" data-testid="onboarding-start-why">
+                <b>{names}</b>
+                {" · "}
+                {staged?.whyKey ? t(staged.whyKey) : path.goal}
+              </p>
+              {level && (
+                <>
+                  <h3 className="onboarding-choice-heading" id="onboarding-start-level">
+                    {/* Your Level in this Path, not at the guitar (review panel,
+                        2026-11-28: a five-year player read "Beginner" as theirs). */}
+                    {t("onboarding.start.levelFor", { path: path.title })}
+                  </h3>
+                  <div className="onboarding-start-levels" role="group" aria-labelledby="onboarding-start-level">
+                    {levels.map((l) => (
+                      <button
+                        key={l.id}
+                        type="button"
+                        className={`onboarding-start-level${l.id === level.id ? " selected" : ""}`}
+                        aria-pressed={l.id === level.id}
+                        data-level={l.id}
+                        onClick={() => {
+                          // The Paths staged stay staged: only the Level changes.
+                          setLevelId(l.id);
+                        }}
+                      >
+                        {t(`session.paths.levelName.${l.id}`)}
+                      </button>
+                    ))}
+                  </div>
+                  {/* Where this Level starts, in one line: what the Level
+                      means for this Path, without its own description. */}
+                  {entry && (
+                    <p className="onboarding-start-about" data-testid="onboarding-start-about">
+                      <span className="onboarding-start-about-at" title={levelSubtitle(level)}>
+                        {t("session.paths.levelStartsAt", { n: entry.order, title: entry.title })}
+                      </span>
+                    </p>
+                  )}
+                </>
+              )}
+            </section>
+          )}
+
+          {refused && (
+            <p className="onboarding-start-cap" role="alert" data-testid="onboarding-start-cap">
+              {t("session.paths.subscribeCap", { cap: SUBSCRIPTION_CAP })}
+            </p>
+          )}
+
         </>
       )}
     </div>

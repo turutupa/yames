@@ -30,6 +30,30 @@ const AT_START: OnboardingState = {
   context: { skipped: [], visited: ["welcome", "instrument", "start"] },
 };
 
+/** The step in the shell, re-renderable with new progress (a store that answers late). */
+function StartHarness({ progress }: { progress: PlayerProgress }) {
+  return (
+    <OnboardingWizard
+      state={AT_START}
+      dispatch={vi.fn()}
+      appVersion="1.0.0"
+      instrument="electric-guitar"
+      instrumentChosen
+      onInstrumentChange={vi.fn()}
+      soundType="click"
+      themeId="obsidian"
+      coachTier="off"
+      alwaysOnTop={false}
+      onAlwaysOnTopChange={vi.fn()}
+      startSoftClick={vi.fn()}
+      stopSoftClick={vi.fn()}
+      softClickPlaying={false}
+      onFinish={vi.fn()}
+      learning={{ paths: PATHS, progress, plan: null, startPath: () => null }}
+    />
+  );
+}
+
 function mount(progress: PlayerProgress = NO_PROGRESS, paths: PathDoc[] = PATHS) {
   const dispatch = vi.fn();
   const startPath = vi.fn<WizardLearningEnv["startPath"]>(() => null);
@@ -159,12 +183,12 @@ describe("Where do you start? — selection is not navigation", () => {
     expect(levelButton("beginner")).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("Skip writes nothing, which leaves today's default", () => {
-    const { dispatch, startPath } = mount();
-    fireEvent.click(pathCard("blues-pentatonics"));
-    act(() => screen.getByRole("button", { name: "Skip" }).click());
-    expect(startPath).not.toHaveBeenCalled();
-    expect(dispatch).toHaveBeenCalledWith({ type: "SKIP_STEP" });
+  it("has no Skip: with no answer, Next starts where most players do (review panel, 2026-11-28)", () => {
+    const { startPath } = mount();
+    expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
+    act(() => next().click());
+    expect(startPath).toHaveBeenCalledTimes(1);
+    expect(startPath.mock.calls[0][0].id).toBe(FIRST_PATH_ID);
   });
 
   it("Next on a re-run that changed nothing writes nothing", () => {
@@ -247,6 +271,16 @@ describe("Where do you start? — the recommendation from what the player wants"
       ),
     );
     expect(all.querySelectorAll("[data-path]")).toHaveLength(startablePaths(PATHS).length);
+  });
+
+  it("opens the list when a re-run's progress arrives after the step mounts", () => {
+    const { rerender } = render(<StartHarness progress={NO_PROGRESS} />);
+    const toggle = () => screen.getByRole("button", { name: "Choose a Path yourself" });
+    expect(toggle()).toHaveAttribute("aria-expanded", "false");
+    rerender(
+      <StartHarness progress={{ ...NO_PROGRESS, states: [{ pathId: "legato", level: "beginner", startedAt: 1, updatedAt: 1 }] }} />,
+    );
+    expect(toggle()).toHaveAttribute("aria-expanded", "true");
   });
 
   it("opens the list on a re-run whose Path is none of the answers' (Legato, say)", () => {

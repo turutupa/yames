@@ -226,10 +226,12 @@
   border-radius: 50%;
   background: currentColor;
 }
+/* The one in use: a thick ring in the theme's own ink, which stands off its
+   card in every theme (an accent ring all but vanished in Mono). */
 .onboarding-look-swatch.selected {
   box-shadow:
     0 0 0 2px var(--bg-secondary),
-    0 0 0 4px var(--accent);
+    0 0 0 5px var(--text-primary);
 }
 @media (hover: hover) {
   .onboarding-look-swatch:hover {

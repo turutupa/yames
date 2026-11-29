@@ -9,6 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useEffect, useState } from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { mockInvoke } from "../../test/mocks";
+import { NO_PROGRESS } from "../../session/progress";
 import { engineTick } from "../../test/engineTicks";
 import { useWizardEnv } from "./WizardContext";
 import { FinishSetupChip } from "./FinishSetupChip";
@@ -540,6 +541,28 @@ describe("W7 — ready", () => {
     }
     // The way back to change an answer is Back, as on every step.
     expect(screen.getByRole("button", { name: "Back" })).toBeInTheDocument();
+  });
+
+  it("names a Step that comes back by what it does the second time, not by the same title twice", () => {
+    const plan = {
+      minutes: 10,
+      steps: [
+        { kind: "metronome", title: "One note a click", minutes: 2, why: { code: "warmUp" } },
+        { kind: "exercise", role: "placement", title: "One note a click", minutes: 8, why: { code: "placement" } },
+      ],
+    } as unknown as NonNullable<OnboardingWizardProps["learning"]>["plan"];
+    const { container } = setup({
+      ...ready,
+      learning: { paths: [], progress: NO_PROGRESS, plan, startPath: () => null },
+    });
+    const rows = [...container.querySelectorAll(".onboarding-first-session li")].map((li) => [
+      li.querySelector(".onboarding-first-session-step")?.textContent,
+      li.querySelector(".onboarding-first-session-role")?.textContent,
+    ]);
+    expect(rows).toEqual([
+      ["One note a click", "Warm-up · not graded"],
+      ["Find your level", "One note a click"],
+    ]);
   });
 
   it("'Go to Today' closes the wizard", () => {

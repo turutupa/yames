@@ -167,7 +167,12 @@ describe("where the wizard lands (ONB-08)", () => {
           fireEvent.click(await screen.findByRole("radio", { name: new RegExp(i18n.t("onboarding.audioInput.ask.no")) }));
         });
         await click(i18n.t("onboarding.next"));
-      } else await click(i18n.t("onboarding.skip"));
+      } else {
+        // "Where do you start?" has no Skip (2026-11-28): its Next with no
+        // answer is the default a skip left.
+        const skip = screen.queryByRole("button", { name: i18n.t("onboarding.skip") });
+        await click(skip ? i18n.t("onboarding.skip") : i18n.t("onboarding.next"));
+      }
     }
     await click(i18n.t("onboarding.ready.start"));
     await waitFor(() => expect(wizard()).toBeNull());
@@ -325,7 +330,12 @@ describe("a fallback from before inst1, after a later wizard run", () => {
           fireEvent.click(await screen.findByRole("radio", { name: new RegExp(i18n.t("onboarding.audioInput.ask.no")) }));
         });
         await click(i18n.t("onboarding.next"));
-      } else await click(i18n.t("onboarding.skip"));
+      } else {
+        // "Where do you start?" has no Skip (2026-11-28): its Next with no
+        // answer is the default a skip left.
+        const skip = screen.queryByRole("button", { name: i18n.t("onboarding.skip") });
+        await click(skip ? i18n.t("onboarding.skip") : i18n.t("onboarding.next"));
+      }
     }
     await click(i18n.t("onboarding.ready.start"));
     await waitFor(() => expect(wizard()).toBeNull());

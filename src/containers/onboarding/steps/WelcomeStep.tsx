@@ -134,7 +134,7 @@ export function WelcomeStep({ isActive }: WizardStepProps) {
                 data-theme-id={id}
                 style={{ background: theme.preview[0], color: theme.preview[2] }}
                 onClick={() => {
-                  if (!on) void setTheme(id);
+                  if (!on) setTheme(id).catch(() => {});
                 }}
               >
                 <span className="onboarding-look-swatch-dot" aria-hidden="true" />

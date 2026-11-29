@@ -154,11 +154,12 @@
     color: var(--text-primary);
   }
 }
-/* The chosen Level, as every segmented control ("B · Tonal"). */
+/* The chosen Level, filled with the accent like the chosen answer's check:
+   the segmented control's tonal outline was too quiet here (review panel,
+   2026-11-28). */
 .onboarding-start-level.selected {
-  background: var(--btn-sel);
-  color: var(--btn-tint-ink);
-  box-shadow: var(--btn-sel-ring);
+  background: var(--accent);
+  color: var(--accent-text);
 }
 .onboarding-start-path:focus-visible,
 .onboarding-start-level:focus-visible {

@@ -35,7 +35,7 @@
  */
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { listPresets, setTheme, storeLoad, storeSave } from "../../ipc";
-import { FIRST_RUN_THEME_ID } from "../../themes";
+import { FIRST_RUN_THEME_ID, applyTheme, getThemeById } from "../../themes";
 import { getSessionHistory } from "../../ipc.desktop";
 import { IS_MOBILE } from "../../platform";
 import {
@@ -179,6 +179,9 @@ export function useOnboarding(
         // Case 1 — true first run, in the app's own colours.
         const theme = firstRunTheme(true, storedTheme, !!themeApplied);
         if (theme) {
+          // Paint it now: the backend's answer comes back as a state event a
+          // round trip later, and the wizard opens on this tick.
+          applyTheme(getThemeById(theme));
           await setTheme(theme).catch(() => {});
           await storeSave(FIRST_RUN_THEME_KEY, true).catch(() => {});
           if (cancelled) return;

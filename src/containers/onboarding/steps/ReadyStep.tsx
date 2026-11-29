@@ -52,6 +52,15 @@ export function ReadyStep(_props: WizardStepProps) {
   // (acceptance P2-15: "Run setup again" said so to a returning player).
   const returning = learning.progress.takes.length > 0;
   const planSteps = plan?.steps ?? [];
+  const rows = planSteps.slice(0, FIRST_SESSION_ROWS).map((step, i, shown) => {
+    const title = stepTitle(step, t);
+    return {
+      step,
+      title,
+      role: t(roleKey(step)),
+      repeated: shown.slice(0, i).some((s) => stepTitle(s, t) === title),
+    };
+  });
 
   return (
     <div className="onboarding-step onboarding-ready">
@@ -76,14 +85,18 @@ export function ReadyStep(_props: WizardStepProps) {
             </p>
           )}
           <ol>
-            {planSteps.slice(0, FIRST_SESSION_ROWS).map((step, i) => (
+            {rows.map(({ step, title, role, repeated }, i) => (
               <li key={i}>
                 <span className="onboarding-first-session-dot" aria-hidden="true">
                   {i + 1}
                 </span>
+                {/* A Step that comes back (a warm-up, then "Find your level" on
+                    the same Step) is named by what it does the second time:
+                    two rows reading "One note a click" looked like a bug
+                    (review panel, 2026-11-28). */}
                 <span className="onboarding-first-session-name">
-                  <span className="onboarding-first-session-step">{stepTitle(step, t)}</span>
-                  <span className="onboarding-first-session-role">{t(roleKey(step))}</span>
+                  <span className="onboarding-first-session-step">{repeated ? role : title}</span>
+                  <span className="onboarding-first-session-role">{repeated ? title : role}</span>
                 </span>
                 <span className="onboarding-first-session-min">
                   {t("session.today.minutes", { minutes: step.minutes })}
