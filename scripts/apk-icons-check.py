@@ -70,18 +70,21 @@ def main():
             elif src.endswith(".xml"):
                 tree = subprocess.run([aapt2, "dump", "xmltree", "--file", path, apk], check=True,
                                       capture_output=True, text=True).stdout
-                refs = sorted(set(re.findall(r"@mipmap/(\w+)", open(src).read())))
-                got = []
-                for r in refs:
-                    rid = re.search(r"0x[0-9a-f]+(?= mipmap/" + re.escape(r) + r"$)", dump, re.M)
-                    if rid and (rid.group(0) in tree or f"@mipmap/{r}" in tree):
-                        got.append(r)
-                if "adaptive-icon" not in tree or got != refs:
-                    problems.append(f"mipmap/{name} ({cfg}) {path}: not the commit's adaptive icon (refs {refs}, found {got})")
+                # by role: the commit's <foreground>/<background> must name the same mipmap as the APK's
+                text = open(src).read()
+                want_roles = dict(re.findall(r"<(foreground|background)\b[^>]*android:drawable=\"@mipmap/(\w+)\"", text))
+                ids = {m.group(2): m.group(1) for m in re.finditer(r"resource (0x[0-9a-f]+) mipmap/(\w+)$", dump, re.M)}
+                got_roles = {}
+                for m in re.finditer(r"E: (foreground|background)\b.*?\n\s*A: \S*:drawable\(0x[0-9a-f]+\)=@(0x[0-9a-f]+)", tree):
+                    got_roles[m.group(1)] = next((n for n, i in ids.items() if i == m.group(2)), m.group(2))
+                if "adaptive-icon" not in tree or set(want_roles) != {"foreground", "background"} or got_roles != want_roles:
+                    problems.append(f"mipmap/{name} ({cfg}) {path}: not the commit's adaptive icon (commit {want_roles}, APK {got_roles})")
                 else:
-                    print(f"ok  mipmap/{name} ({cfg}) = adaptive-icon over {', '.join(refs)}")
-                for r in refs:
+                    print(f"ok  mipmap/{name} ({cfg}) = adaptive-icon, foreground {want_roles['foreground']}, background {want_roles['background']}")
+                for r in want_roles.values():
                     check(r)
+            else:
+                problems.append(f"mipmap/{name} ({cfg}): the commit's {os.path.relpath(src, res)} is neither PNG nor XML")
 
     check("ic_launcher")
     for p in problems:

@@ -38,7 +38,7 @@
 #   --windows-file F      a ready ARM64 -setup.exe built for this version (skips the RTX build)
 #   --apk F               a ready signed APK built for this version (skips the Android build)
 #   --no-windows / --no-android   leave that platform's feed as it is (beta.yml's rule)
-#   --work DIR            work folder (default ~/projects/.publish/<version>)
+#   --work DIR            work folder (default ~/.yames-publish/<version>; 700, its parent must be private)
 #   --setup-signer        (once) copy this checkout's @tauri-apps/cli 2.x into a private 700 folder
 #                         ($SIGNER_DIR) with a sha-256 manifest; signing only ever runs that copy
 #   --stable              PRODUCTION: attach the ARM64 installer to the stable release that
@@ -227,6 +227,7 @@ if [ -n "$ROLLBACK" ]; then
     gh_write "$BETA_TAG" release create "$BETA_TAG" -R "$REPO_SLUG" --prerelease --latest=false --target "$old_sha" --title "$title" --notes-file "$b/body.md"
   else
     gh_write "$BETA_TAG" api -X PATCH "repos/$REPO_SLUG/git/refs/tags/$BETA_TAG" -f sha="$old_sha" -F force=true
+    STATE="rollback in progress: tag '$BETA_TAG' moved back to ${old_sha:0:10}; title, notes and assets not yet restored (re-run the rollback)"
     gh_write "$BETA_TAG" release edit "$BETA_TAG" -R "$REPO_SLUG" --prerelease --latest=false --draft=false --title "$title" --notes-file "$b/body.md"
   fi
   STATE="rollback in progress: release metadata restored, assets not yet"
@@ -378,15 +379,16 @@ if [ "$STABLE" = 0 ]; then
   done
   if [ "$DO_ANDROID" = 1 ]; then
     # Android takes an APK as an update only with a strictly higher versionCode.
-    floor=$APK_MIN_CODE
+    # Always strictly above APK_MIN_CODE (a hand-installed beta); above the live feed's, or equal to it
+    # only with --republish (the same version again).
+    [ "$APK_CODE" -gt "$APK_MIN_CODE" ] || die "versionCode $APK_CODE ($VERSION) is not above APK_MIN_CODE $APK_MIN_CODE (a hand-installed beta): Android would refuse it"
     if [ -f "$EXIST/android-beta.json" ]; then
       lc=$(node -p 'require(process.argv[1]).versionCode' "$EXIST/android-beta.json")
       [[ "$lc" =~ ^[0-9]+$ ]] || die "the live android-beta.json has no numeric versionCode ($lc)"
-      [ "$lc" -le "$floor" ] || floor=$lc
+      if [ "$REPUBLISH" = 1 ]; then [ "$APK_CODE" -ge "$lc" ] || die "versionCode $APK_CODE ($VERSION) is below the live feed's $lc"
+      else [ "$APK_CODE" -gt "$lc" ] || die "versionCode $APK_CODE ($VERSION) is not above the live feed's $lc: Android would refuse it"; fi
     fi
-    if [ "$REPUBLISH" = 1 ]; then [ "$APK_CODE" -ge "$floor" ] || die "versionCode $APK_CODE ($VERSION) is below $floor"
-    else [ "$APK_CODE" -gt "$floor" ] || die "versionCode $APK_CODE ($VERSION) is not above $floor (the live feed's or a hand-installed beta's, APK_MIN_CODE): Android would refuse it"; fi
-    say "android versionCode $APK_CODE (above $floor)"
+    say "android versionCode $APK_CODE (above APK_MIN_CODE $APK_MIN_CODE${lc:+ and the live feed at $lc})"
   fi
   [ "$DO_WIN" = 1 ] || [ "$DO_ANDROID" = 1 ] || die "--no-windows and --no-android: nothing to publish"
 fi
@@ -437,7 +439,8 @@ start_android() {
   apk_job="yames-pub-apk-b$BETA_N-$TAG_SFX"
   say "android: APK of $S8 as $VERSION (versionCode $APK_CODE), job $apk_job (worktree $APK_WT)"
   as_build "$BJ" submit --priority low --setenv JOBQ_PROJECT=yames --name "$apk_job" --ram 24G --est 90m \
-    --cwd "$APK_WT" --setenv WT="$APK_WT" --setenv YAMES_BETA_VERSION="$VERSION" -- bash "$APK_BUILDER" | sed 's/^/    /'
+    --cwd "$APK_WT" --setenv WT="$APK_WT" --setenv YAMES_BETA_VERSION="$VERSION" \
+    --setenv APK_OUT="$APK_OUT" --setenv REAL_SDK="$SDK" --setenv JAVA_HOME="$JDK" -- bash "$APK_BUILDER" | sed 's/^/    /'
 }
 
 wait_job() { # name timeout-minutes
@@ -548,7 +551,7 @@ if [ "$DO_ANDROID" = 1 ]; then
   # The launcher icon is the commit's (mipmap/ic_launcher, every density, the adaptive icon's layers).
   rm -rf "$WORK/res"; mkdir -p "$WORK/res"
   git archive "$SHA" src-tauri/gen/android/app/src/main/res | tar -x -C "$WORK/res"
-  python3 -I "$here/scripts/apk-icons-check.py" "$STAGE/$APK_NAME" "$BT/aapt2" "$WORK/res/src-tauri/gen/android/app/src/main/res" > "$WORK/icons.log" \
+  python3 -I "$here/scripts/apk-icons-check.py" "$STAGE/$APK_NAME" "$BT/aapt2" "$WORK/res/src-tauri/gen/android/app/src/main/res" > "$WORK/icons.log" 2>&1 \
     || { sed 's/^/    /' "$WORK/icons.log" >&2; die "the APK's launcher icon is not the one at $S8"; }
   say "android: launcher icon matches $S8 ($(grep -c '^ok' "$WORK/icons.log") files)"
   grep -q REQUEST_INSTALL_PACKAGES <<<"$("$BT/aapt2" dump permissions "$STAGE/$APK_NAME")" || die "the APK does not declare REQUEST_INSTALL_PACKAGES (not a beta build)"
@@ -670,7 +673,13 @@ else
   fi
   STATE="release '$BETA_TAG' retitled $VERSION and its tag moved to $S8; feeds still the old ones (clients unaffected)"
   # Installers first, the feeds last: a feed never names an asset that is not there yet.
-  files=(); for f in "$BUILT"/*; do case "$(basename "$f")" in latest.json|android-beta.json) ;; *) files+=("$f") ;; esac; done
+  # One already live with our bytes (a --republish) is left alone: --clobber deletes before it
+  # uploads, so re-uploading it would take a file a live feed names away for the upload's length.
+  files=(); for f in "$BUILT"/*; do
+    n=$(basename "$f"); case "$n" in latest.json|android-beta.json) continue ;; esac
+    live=$(node -e 'const a=require(process.argv[1]).assets; const x=Array.isArray(a)&&a.find(a=>a.name===process.argv[2]); console.log(x ? (x.digest||"") : "")' "$WORK/live-release-now.json" "$n" 2>/dev/null || true)
+    if [ -n "$live" ] && [ "$live" = "sha256:$(sha256sum "$f" | cut -d' ' -f1)" ]; then say "  $n: already live with these bytes, not uploaded again"; else files+=("$f"); fi
+  done
   [ ${#files[@]} -eq 0 ] || gh_write "$BETA_TAG" release upload "$BETA_TAG" -R "$REPO_SLUG" --clobber "${files[@]}"
   finish="the same command with$( [ "$DO_WIN" = 0 ] || echo " --windows-file $WIN_FILE")$( [ "$DO_ANDROID" = 0 ] || echo " --apk $STAGE/$APK_NAME") (the same bytes; add --republish once a feed is at $VERSION), or --rollback ${BACKUP:-<backup>}"
   STATE="new installers uploaded; feeds still the old ones (clients unaffected). To finish: $finish"

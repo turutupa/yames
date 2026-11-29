@@ -135,7 +135,8 @@ The order of the GitHub writes is chosen so that a failure at any point leaves t
 
 If a step fails, the script names it and says what GitHub was left in. Re-run with the files it
 names (`--windows-file`/`--apk` from `<work>/stage`). A live asset may only be re-uploaded with the
-same bytes, so a rebuild of a version that is already up needs a new N. Once a feed is already at the
+same bytes, so a rebuild of a version that is already up needs a new N (and one already live with
+those bytes is not uploaded again). Once a feed is already at the
 new version, add `--republish`. Just before the first write, the script reads the release again. If
 anything changed while it built (a CI run, another publish), it stops and writes nothing.
 

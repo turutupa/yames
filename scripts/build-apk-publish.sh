@@ -21,7 +21,7 @@
 set -euo pipefail
 
 BASE=${APK_BASE:-/home/dgx-delgado/scratch/yames-android}
-REAL_SDK=${REAL_SDK:-/home/dgx-personal/android-sdk}
+REAL_SDK=${REAL_SDK:-/home/dgx-personal/android-sdk}   # publish-beta-local.sh passes REAL_SDK, APK_OUT, JAVA_HOME
 WT=${WT:?WT=<worktree>}
 : "${YAMES_BETA_VERSION:?YAMES_BETA_VERSION=X.Y.Z-beta.N}"
 [[ "$YAMES_BETA_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.([1-9][0-9]{0,3})$ ]] || { echo "YAMES_BETA_VERSION '$YAMES_BETA_VERSION' is not X.Y.Z-beta.N" >&2; exit 2; }
@@ -87,7 +87,7 @@ if ! have_gen; then
   # Its build script last ran for another worktree (or never): make cargo run it again.
   n=$(find "$CARGO_TARGET_DIR" \( -path '*/build/tauri/*/fingerprint/run-build-script-build-script-build*' \
         -o -regextype posix-extended -regex '.*/\.fingerprint/tauri-[0-9a-f]{16}/run-build-script-build-script-build.*' \) \
-        -print -delete 2>/dev/null | wc -l)
+        -print -delete | wc -l) || fail "could not remove tauri's build-script fingerprints in $CARGO_TARGET_DIR"
   say "the generated Tauri files are not in this worktree: $n run fingerprint(s) of tauri's build script removed"
 fi
 
@@ -96,7 +96,8 @@ t0=$(date +%s)
 bash "$runner"
 
 have_gen || fail "the build did not write $gen/proguard-tauri.pro and generated/TauriActivity.kt"
-apk=$(ls -t "$OUT_DIR"/Yames_"$YAMES_BETA_VERSION"_arm64_"$(git rev-parse --short HEAD)".apk | head -1)
+apk=$(ls -t "$OUT_DIR"/Yames_"$YAMES_BETA_VERSION"_arm64_"$(git rev-parse --short HEAD)".apk | head -1) || fail "no APK for $YAMES_BETA_VERSION in $OUT_DIR"
+[ -n "$apk" ] || fail "no APK for $YAMES_BETA_VERSION in $OUT_DIR"
 export QEMU_LD_PREFIX="$X86_ROOT"
 say "APK $apk"
 say "size $(stat -c %s "$apk") bytes, sha256 $(sha256sum "$apk" | cut -d' ' -f1)"
