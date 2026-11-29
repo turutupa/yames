@@ -172,7 +172,7 @@ test.describe("the learning side on a phone", () => {
         expect(recap.length, "no recap rows").toBeGreaterThan(0);
         expect(recap.every((r) => r.textWide && r.apart && r.inside), JSON.stringify(recap)).toBe(true);
 
-        await openShot(page, "phone-firstrun-input", size, "ember", { lng });
+        await openShot(page, "phone-firstrun-start", size, "ember", { lng });
         const out = await page.evaluate(() => {
           const footer = document.querySelector(".onboarding-footer")!.getBoundingClientRect();
           return [...document.querySelectorAll<HTMLElement>(".onboarding-footer .onboarding-btn")]

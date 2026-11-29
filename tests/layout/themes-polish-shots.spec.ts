@@ -28,7 +28,7 @@ const SCENES: Record<string, string> = {
   "session-result": ".session-page",
   "settings-update": ".main-content",
   "firstrun-welcome": ".onboarding-overlay",
-  "firstrun-sound-look": ".onboarding-overlay",
+  "firstrun-start": ".onboarding-overlay",
   metronome: ".main-content",
 };
 

@@ -5,8 +5,11 @@
       "tagline": "Trener gitary, który słucha. Wybierz ścieżkę, a każda sesja zmieści się w minutach, które masz.",
       "taglineMobile": "Ćwiczenie na gitarze, które słucha. Wybierz ścieżkę, a każda sesja zmieści się w minutach, które masz.",
       "setup": "Skonfiguruj mnie (około dwóch minut)",
+      "setupMobile": "Skonfiguruj mnie",
       "skip": "Chcę tylko klik",
-      "footer": "Darmowy · lokalny · open source · v{{version}}"
+      "footer": "Darmowy · lokalny · open source · v{{version}}",
+      "look": "Motyw: {{name}}",
+      "moreLooks": "Więcej motywów w Ustawieniach"
     },
     "back": "Wstecz",
     "next": "Dalej",
@@ -15,15 +18,6 @@
     "chip": {
       "label": "Dokończ konfigurację",
       "dismiss": "Ukryj"
-    },
-    "soundLook": {
-      "title": "Dźwięk i wygląd",
-      "subtitle": "Najedź na kartę, aby usłyszeć klik lub zobaczyć motyw. Motyw ubiera Dzisiaj, Ścieżki i gryf.",
-      "subtitleTouch": "Dotknij karty, aby usłyszeć klik albo wypróbować motyw. Motyw ubiera Dzisiaj, Ścieżki i gryf.",
-      "soundHeading": "Dźwięk kliknięcia",
-      "themeHeading": "Motyw",
-      "moreThemes": "Więcej motywów w Ustawieniach",
-      "current": "Teraz używane: {{name}}. Wybierz inną kartę, aby to zmienić."
     },
     "handsFree": {
       "title": "Ręce zostają na instrumencie",
@@ -132,7 +126,7 @@
           "guidance": "Interfejs lub adapter jack jest lepszy, ale mikrofon telefonu działa: połóż go blisko instrumentu, nie w kieszeni."
         }
       },
-      "noInterface":"Nie znaleziono interfejsu audio. Podłącz go, a pojawi się na liście poniżej, albo użyj mikrofonu.",
+      "noInterface": "Nie znaleziono interfejsu audio. Podłącz go, a pojawi się na liście poniżej, albo użyj mikrofonu.",
       "device": "Urządzenie wejściowe",
       "guidance": {
         "electric-guitar": "Podłącz się do interfejsu albo graj przed mikrofonem laptopa — mikrofon wystarczy, interfejs jest lepszy.",
@@ -195,34 +189,12 @@
     },
     "ready": {
       "title": "Wszystko gotowe",
-      "subtitle": "Twoja pierwsza sesja czeka w Dzisiaj. Zmień coś tutaj albo później w Ustawieniach.",
-      "notificationNote": "Przy pierwszym naciśnięciu odtwarzania telefon zapyta, czy Yames może pokazywać powiadomienie — zgódź się, a klik będzie grał dalej przy wygaszonym ekranie.",
-      "rows": {
-        "path": "Ścieżka",
-        "instrument": "Instrument",
-        "sound": "Dźwięk kliknięcia",
-        "theme": "Motyw",
-        "control": "Sterowanie",
-        "input": "Wejście audio",
-        "grading": "Ocena"
-      },
-      "controlKeyboard": "Klawiatura",
-      "controlFootswitch": "Przełącznik nożny",
-      "coachTiming": "Wyłączone: odpowiedzi z podejść i ścieżek",
-      "inputNone": "Nie skonfigurowano",
-      "instrumentNone": "Jeszcze nie wybrano",
-      "asNow": "{{name}}, obecne ustawienie",
-      "alwaysOnTop": "Zawsze na wierzchu",
       "start": "Przejdź do Dzisiaj",
       "tour": "Oprowadź mnie",
       "moreOnToday": "+{{count}} więcej w Dzisiaj",
-      "subtitleNext": "Twoja następna sesja czeka w Dzisiaj. Zmień coś tutaj albo później w Ustawieniach.",
       "nextSession": "Twoja następna sesja",
-      "grading": {
-        "on": "Ocenia moją grę",
-        "off": "Po prostu graj, bez oceny",
-        "ask": "Pytaj w każdej sesji"
-      }
+      "lead": "Twoja pierwsza sesja czeka w Dzisiaj.",
+      "leadNext": "Twoja następna sesja czeka w Dzisiaj."
     },
     "hints": {
       "dismiss": "Jasne",
@@ -352,12 +324,7 @@
     },
     "start": {
       "title": "Od czego zaczynasz?",
-      "subtitle": "Wybierz ścieżkę i swój poziom. Dzisiaj ułoży z tego pierwszą sesję; oba zmienisz na stronie ścieżki.",
-      "pathHeading": "Ścieżka",
       "loading": "Wczytywanie ścieżek…",
-      "subtitleNext": "Wybierz ścieżkę i swój poziom. Dzisiaj ułoży z tego następną sesję; oba zmienisz na stronie ścieżki.",
-      "goalQuestion": "Czego teraz chcesz najbardziej?",
-      "goalOptional": "opcjonalnie",
       "levelFor": "Poziom w {{path}}",
       "goals": {
         "basics": "Jestem nowy: podstawy, w rytmie",
@@ -371,7 +338,10 @@
         "harmony": "Akordy i tonacje zaczynają się od dźwięków na gryfie, potem skale, trójdźwięki, akordy w tonacji i arpeggia na zmianach akordów.",
         "technique": "Równe, czyste kostkowanie to podstawa każdej szybkiej frazy.",
         "speed": "Twoja technika jest już solidna, więc od razu przechodzisz do szybkości."
-      }
+      },
+      "lead": "Wybierz, czego chcesz najbardziej, albo naciśnij Dalej i zacznij tam, gdzie zaczyna większość.",
+      "leadNext": "Wybierz, czego chcesz najbardziej, albo naciśnij Dalej i zostań na swojej ścieżce.",
+      "allPaths": "Wybierz ścieżkę samodzielnie"
     }
   },
   "whatsNew": {

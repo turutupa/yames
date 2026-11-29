@@ -16,7 +16,6 @@ export type StepId =
   | "instrument"
   /** "Where do you start?": the first Path and its Level. */
   | "start"
-  | "sound-look"
   | "hands-free"
   | "coach"
   | "audio-input"

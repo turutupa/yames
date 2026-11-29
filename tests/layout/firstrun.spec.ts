@@ -22,13 +22,15 @@ async function shot(page: Page, name: string) {
 const SCENES: Record<string, string> = {
   "firstrun-welcome": ".onboarding-welcome-actions .onboarding-btn-primary",
   "firstrun-instrument": ".onboarding-footer .onboarding-btn-primary",
+  "firstrun-welcome-fresh": ".onboarding-welcome-actions .onboarding-btn-primary",
   "firstrun-start": ".onboarding-footer .onboarding-btn-primary",
-  "firstrun-sound-look": ".onboarding-footer .onboarding-btn-primary",
+  "firstrun-start-harmony": ".onboarding-footer .onboarding-btn-primary",
   "firstrun-hands-free": ".onboarding-footer .onboarding-btn-primary",
   "firstrun-input": ".onboarding-footer .onboarding-btn-primary",
   "firstrun-input-silent": '[data-testid="audio-input-skip"]',
   "firstrun-input-none": '[data-testid="audio-input-skip"]',
   "firstrun-ready": ".onboarding-ready-actions .onboarding-btn-primary",
+  "firstrun-ready-harmony": ".onboarding-ready-actions .onboarding-btn-primary",
 };
 
 const SIZES = [
@@ -52,9 +54,11 @@ for (const [scene, next] of Object.entries(SCENES)) {
 }
 
 /**
- * Finding 8 (the owner, 2026-11-22): "Sound & look" changes nothing by being
- * opened. On a first run's Mono the window stays Mono, nothing is pressed, and
- * the line that names what is in effect fits the card at all four widths.
+ * The look, on the first screen (fw-wizard, 2026-11-28). A fresh install
+ * opens in Ember (no theme stored); a first run whose store holds Mono and
+ * has had its first load stays Mono, as every returning player's does. The
+ * swatches sit on one row inside the card at all four widths, the one in use
+ * ringed and named.
  */
 const LOOK_SIZES = [
   { width: 1400, height: 900 },
@@ -63,19 +67,22 @@ const LOOK_SIZES = [
   { width: 620, height: 780 },
 ];
 for (const size of LOOK_SIZES) {
-  test(`finding 8: Sound & look arrives without a repaint and says what is current at ${size.width}px`, async ({ page }) => {
-    await openShot(page, "firstrun-sound-look", size, "mono");
+  test(`W0 shows the theme in use, on one row of swatches, at ${size.width}px`, async ({ page }) => {
+    await openShot(page, "firstrun-welcome-fresh", size, "mono");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "ember");
+    await expect(page.locator('.onboarding-look-swatch[aria-pressed="true"]')).toHaveAttribute("data-theme-id", "ember");
+    await expect(page.locator(".onboarding-look-label")).toHaveText("Theme: Ember");
+    const tops = await page.$$eval(".onboarding-look-swatch", (els) => els.map((el) => Math.round(el.getBoundingClientRect().top)));
+    expect(new Set(tops).size, "the swatches wrapped").toBe(1);
+    for (const el of [".onboarding-look-swatches", ".onboarding-look-more"]) {
+      await insideViewport(page, el, `${el} at ${size.width}px`, size);
+    }
+    await noSidewaysScroll(page, `welcome at ${size.width}px`);
+    await shot(page, `wizlook-welcome-${size.width}`);
+
+    await openShot(page, "firstrun-welcome", size, "mono");
     await page.waitForTimeout(300);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "mono");
-    await expect(page.locator('.onboarding-card [aria-pressed="true"]')).toHaveCount(0);
-    for (const note of ['[data-testid="onboarding-sound-current"]', '[data-testid="onboarding-theme-current"]']) {
-      await page.locator(note).scrollIntoViewIfNeeded();
-      await expect(page.locator(note)).toBeVisible();
-      await insideViewport(page, note, `${note} at ${size.width}px`, size);
-    }
-    await expect(page.locator('[data-testid="onboarding-theme-current"]')).toContainText("Mono");
-    await noSidewaysScroll(page, `sound-look at ${size.width}px`);
-    await shot(page, `wizlook-sound-look-${size.width}`);
   });
 }
 
@@ -143,6 +150,10 @@ test("W1 reached by a mouse click shows no focus ring on any card", async ({ pag
   await expect(cards).toHaveCount(3);
   await noneChecked(page);
   await expect(page.locator(".instrument-picker-card:focus-visible")).toHaveCount(0);
+  // The pointer off the cards: since the look moved onto W0 (2026-11-28) the
+  // welcome card is taller, and "Set me up" sits right where W1's first card
+  // lands, so the pointer left there is a hover, which is not the question.
+  await page.mouse.move(2, 2);
   // Let the card's transitions settle before reading its look.
   await page.waitForTimeout(400);
   const ring = (i: number) =>
@@ -201,14 +212,14 @@ test("the input step says the guitar is heard, with Next open", async ({ page })
 });
 
 /**
- * The wizard wears the current theme, and W2's choice restyles it live
+ * The wizard wears the current theme, and W0's choice restyles it live
  * (owner, 2026-11-18: "everything should follow the current set theme").
  *
  * The bug the earlier version of these tests guarded still matters: with
  * Ivory picked on W2 the sound cards once went beige under ink meant for a
  * dark card, because half the wizard followed the theme and half did not.
  * Now all of it follows, so after the switch every card has moved and its
- * label still reads.
+ * label still reads (W2 left on 2026-11-28; the look is W0's).
  */
 type Rgba = [number, number, number, number];
 
@@ -225,8 +236,8 @@ function contrast(a: Rgba, b: Rgba): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/** Every unselected sound card's background, ink and icon, as RGBA. */
-async function soundCards(page: import("@playwright/test").Page) {
+/** Every unchosen answer on "Where do you start?": its background and its name's ink, as RGBA. */
+async function goalCards(page: import("@playwright/test").Page) {
   // Off the cards, so none is in its hover state, and past the 120 ms
   // background transition, so none is measured half-way.
   await page.mouse.move(5, 5);
@@ -237,30 +248,33 @@ async function soundCards(page: import("@playwright/test").Page) {
       const m = s.match(/[\d.]+/g)!.map(Number);
       return [m[0], m[1], m[2], m[3] ?? 1];
     };
-    return [...document.querySelectorAll<HTMLElement>(".onboarding-sound-card:not(.selected)")].map((card) => ({
+    return [...document.querySelectorAll<HTMLElement>(".onboarding-start-goal:not(.selected)")].map((card) => ({
       bg: rgba(getComputedStyle(card).backgroundColor),
-      ink: rgba(getComputedStyle(card.querySelector(".onboarding-sound-name")!).color),
-      icon: rgba(getComputedStyle(card.querySelector(".onboarding-sound-icon")!).color),
+      ink: rgba(getComputedStyle(card.querySelector(".onboarding-start-goal-name")!).color),
+      sub: rgba(getComputedStyle(card.querySelector(".onboarding-start-goal-paths")!).color),
     }));
   });
 }
 
-test("W2 restyles the wizard itself when Ivory is picked, and its cards stay readable", async ({ page }) => {
-  await openShot(page, "firstrun-sound-look", { width: 1400, height: 900 }, "obsidian");
-  const before = await soundCards(page);
+test("W0's Ivory restyles the wizard itself, and the next steps' cards stay readable", async ({ page }) => {
+  await openShot(page, "firstrun-start", { width: 1400, height: 900 }, "obsidian");
+  const before = await goalCards(page);
+  await openShot(page, "firstrun-welcome", { width: 1400, height: 900 }, "obsidian");
   const panel = () => page.locator(".onboarding-card").evaluate((el) => getComputedStyle(el).backgroundColor);
   const darkPanel = await panel();
-  const ivory = page.locator(".onboarding-theme-card").nth(2);
-  await ivory.hover();
-  await ivory.click();
+  await page.locator('.onboarding-look-swatch[data-theme-id="ivory"]').click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "ivory");
-  const after = await soundCards(page);
-  expect(after.length).toBeGreaterThan(0);
   expect(await panel(), "the wizard's card did not follow the theme").not.toEqual(darkPanel);
+  await page.locator(".onboarding-welcome-actions .onboarding-btn-primary").click();
+  await page.locator(".instrument-picker-card").first().click();
+  await page.locator(".onboarding-footer .onboarding-btn-primary").click();
+  await expect(page.locator(".onboarding-start-goal")).toHaveCount(4);
+  const after = await goalCards(page);
+  expect(after.length).toBe(before.length);
   for (const [i, card] of after.entries()) {
-    expect(card.bg, `sound card ${i} did not follow the theme`).not.toEqual(before[i].bg);
-    expect(contrast(card.ink, card.bg), `sound card ${i} label contrast`).toBeGreaterThanOrEqual(4.5);
-    expect(contrast(card.icon, card.bg), `sound card ${i} icon contrast`).toBeGreaterThanOrEqual(3);
+    expect(card.bg, `answer ${i} did not follow the theme`).not.toEqual(before[i].bg);
+    expect(contrast(card.ink, card.bg), `answer ${i} name contrast`).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(card.sub, card.bg), `answer ${i} Paths contrast`).toBeGreaterThanOrEqual(4.5);
   }
 });
 

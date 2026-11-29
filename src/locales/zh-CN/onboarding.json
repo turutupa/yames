@@ -5,8 +5,11 @@
       "tagline": "会倾听的吉他教练。选一条路线，每天的课程都刚好装进你有的那几分钟。",
       "taglineMobile": "会倾听的吉他练习。选一条路线，每天的课程都刚好装进你有的那几分钟。",
       "setup": "帮我设置（约两分钟）",
+      "setupMobile": "帮我设置",
       "skip": "只要节拍声",
-      "footer": "免费 · 本地 · 开源 · v{{version}}"
+      "footer": "免费 · 本地 · 开源 · v{{version}}",
+      "look": "主题：{{name}}",
+      "moreLooks": "更多主题在设置中"
     },
     "back": "上一步",
     "next": "下一步",
@@ -15,15 +18,6 @@
     "chip": {
       "label": "完成设置",
       "dismiss": "关闭"
-    },
-    "soundLook": {
-      "title": "音色与外观",
-      "subtitle": "把鼠标移到卡片上即可试听节拍音、预览主题。主题决定「今天」、路线和指板的样子。",
-      "subtitleTouch": "点按卡片试听节拍声或预览主题。主题决定「今天」、路线和指板的样子。",
-      "soundHeading": "节拍音",
-      "themeHeading": "主题",
-      "moreThemes": "更多主题在设置中",
-      "current": "当前使用：{{name}}。选择其他卡片即可更换。"
     },
     "handsFree": {
       "title": "双手一直留在乐器上",
@@ -132,7 +126,7 @@
           "guidance": "声卡或耳机孔转接器更好，但手机麦克风也能用：放在乐器旁边，别放在口袋里。"
         }
       },
-      "noInterface":"没有找到声卡。接上后它会出现在下面的列表里，也可以用麦克风。",
+      "noInterface": "没有找到声卡。接上后它会出现在下面的列表里，也可以用麦克风。",
       "device": "输入设备",
       "guidance": {
         "electric-guitar": "接入声卡，或者对着笔记本麦克风弹——麦克风能用，声卡更稳。",
@@ -195,34 +189,12 @@
     },
     "ready": {
       "title": "准备就绪",
-      "subtitle": "你的第一节课已在「今天」准备好。可以在这里修改，也可以稍后在设置中修改。",
-      "notificationNote": "第一次按下播放时，手机会询问 Yames 是否可以显示通知——同意后，关掉屏幕节拍声也会继续。",
-      "rows": {
-        "path": "路线",
-        "instrument": "乐器",
-        "sound": "节拍音",
-        "theme": "主题",
-        "control": "控制方式",
-        "input": "音频输入",
-        "grading": "评分"
-      },
-      "controlKeyboard": "键盘",
-      "controlFootswitch": "踏板开关",
-      "coachTiming": "关闭：根据你的每一遍和路线回答",
-      "inputNone": "未设置",
-      "instrumentNone": "尚未选择",
-      "asNow": "{{name}}（保持当前设置）",
-      "alwaysOnTop": "总在最前",
       "start": "前往今天",
       "tour": "带我看看",
       "moreOnToday": "「今天」里还有 {{count}} 项",
-      "subtitleNext": "你的下一节课已在「今天」准备好。可以在这里修改，也可以稍后在设置中修改。",
       "nextSession": "你的下一节课",
-      "grading": {
-        "on": "为我的演奏评分",
-        "off": "直接弹，不评分",
-        "ask": "每次练习时询问"
-      }
+      "lead": "你的第一节课已在「今天」准备好。",
+      "leadNext": "你的下一节课已在「今天」准备好。"
     },
     "hints": {
       "dismiss": "知道了",
@@ -352,12 +324,7 @@
     },
     "start": {
       "title": "从哪里开始？",
-      "subtitle": "选一条路线和你的级别。「今天」会据此排好你的第一节课；两者都可以在路线页面修改。",
-      "pathHeading": "路线",
       "loading": "正在加载路线…",
-      "subtitleNext": "选一条路线和你的级别。「今天」会据此排好你的下一节课；两者都可以在路线页面修改。",
-      "goalQuestion": "你现在最想要什么？",
-      "goalOptional": "可选",
       "levelFor": "{{path}}的级别",
       "goals": {
         "basics": "我是新手：跟着节奏打基础",
@@ -371,7 +338,10 @@
         "harmony": "和弦与调从指板上的音开始，然后是音阶、三和弦、调内和弦，以及跟着和弦进行的琶音。",
         "technique": "均匀干净的拨弦是所有快速乐句的基础。",
         "speed": "你的技术已经扎实，直接练速度。"
-      }
+      },
+      "lead": "选出你最想要的，或者点「下一步」，从大多数人开始的地方开始。",
+      "leadNext": "选出你最想要的，或者点「下一步」，继续你现在的路线。",
+      "allPaths": "自己选一条路线"
     }
   },
   "whatsNew": {

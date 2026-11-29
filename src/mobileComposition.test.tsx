@@ -295,17 +295,18 @@ describe("SettingsView on a phone", () => {
 });
 
 describe("the onboarding wizard on a phone", () => {
-  it("asks for the guitar, but not for a coach model or a footswitch", () => {
-    // M7: the Session grades from the guitar on a phone too, so the
-    // instrument and the input are back. The coach's model tiers and the
-    // footswitch (MIDI, keyboard) are not part of a phone build.
+  it("asks only what the first Session needs: the guitar and where to start", () => {
+    // M7 put the instrument and the input in the phone's run; the coach's
+    // model tiers and the footswitch were never in a phone build. The rework
+    // of 2026-11-28 (the owner: "All screens are too busy, wizard needs entire
+    // rework at least on phone") cut the rest: the theme is on the welcome
+    // screen, the click sound is a default, and grading is asked by the first
+    // Session itself ("ask", the value a run that never set it leaves), with
+    // the microphone asked for at that moment.
     expect(ONBOARDING_STEPS.map((s) => s.id)).toEqual([
       "welcome",
       "instrument",
       "start",
-      "audio-input",
-      "hear-it-work",
-      "sound-look",
       "ready",
     ]);
   });
@@ -342,7 +343,7 @@ describe("the onboarding wizard on a phone", () => {
     expect(screen.queryByText(/footswitch/i)).toBeNull();
   });
 
-  it("warns on the last step that the first Play raises a permission prompt", async () => {
+  it("ends on one line, the first Session and one button: no recap of settings, no permission note", async () => {
     render(
       <OnboardingWizard
         state={{
@@ -367,11 +368,14 @@ describe("the onboarding wizard on a phone", () => {
       />,
     );
 
-    // Not the wording, which is copy and will be reworded — that the phone
-    // says what it is about to ask for before it asks, rather than raising the
-    // prompt unannounced a second after the first Play (M04 findings).
-    expect(
-      await screen.findByText(/ask if Yames can show a notification/i),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Go to Today" })).toBeInTheDocument();
+    expect(screen.getByText("Your first Session is waiting on Today.")).toBeInTheDocument();
+    // The notification prompt is the system's, asked after the click was
+    // needed in the background (YamesMobilePlugin.kt), never on the first
+    // Play; the note that said otherwise is gone with the recap.
+    expect(screen.queryByText(/notification/i)).toBeNull();
+    for (const label of ["Instrument", "Click sound", "Theme", "Grading", "Audio input"]) {
+      expect(screen.queryByText(label)).toBeNull();
+    }
   });
 });

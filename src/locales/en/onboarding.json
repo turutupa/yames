@@ -5,8 +5,11 @@
       "tagline": "A guitar coach that listens. Choose a Path, and each day's Session fits the minutes you have.",
       "taglineMobile": "Guitar practice that listens. Choose a Path, and each day's Session fits the minutes you have.",
       "setup": "Set me up (about two minutes)",
+      "setupMobile": "Set me up",
       "skip": "Just give me the click",
-      "footer": "Free · local · open source · v{{version}}"
+      "footer": "Free · local · open source · v{{version}}",
+      "look": "Theme: {{name}}",
+      "moreLooks": "More themes in Settings"
     },
     "back": "Back",
     "next": "Next",
@@ -15,15 +18,6 @@
     "chip": {
       "label": "Finish setup",
       "dismiss": "Dismiss"
-    },
-    "soundLook": {
-      "title": "Sound & look",
-      "subtitle": "Hover a card to hear the click or see the theme. The theme dresses Today, the Paths and the neck.",
-      "subtitleTouch": "Tap a card to hear the click or try the theme. The theme dresses Today, the Paths and the neck.",
-      "soundHeading": "Click sound",
-      "themeHeading": "Theme",
-      "moreThemes": "More themes in Settings",
-      "current": "In use now: {{name}}. Press a card to change it."
     },
     "handsFree": {
       "title": "Hands stay on the instrument",
@@ -195,34 +189,12 @@
     },
     "ready": {
       "title": "You're ready",
-      "subtitle": "Your first Session is ready on Today. Change anything here, or later in Settings.",
-      "notificationNote": "The first time you press play, your phone will ask if Yames can show a notification — say yes and the click keeps going with the screen off.",
-      "rows": {
-        "path": "Path",
-        "instrument": "Instrument",
-        "sound": "Click sound",
-        "theme": "Theme",
-        "control": "Control",
-        "input": "Audio input",
-        "grading": "Grading"
-      },
-      "controlKeyboard": "Keyboard",
-      "controlFootswitch": "Footswitch",
-      "coachTiming": "Off: answers from your Takes and Paths",
-      "inputNone": "Not set up",
-      "instrumentNone": "Not chosen yet",
-      "asNow": "{{name}}, as it is now",
-      "alwaysOnTop": "Always on top",
       "start": "Go to Today",
       "tour": "Show me around",
       "moreOnToday": "+{{count}} more on Today",
-      "subtitleNext": "Your next Session is ready on Today. Change anything here, or later in Settings.",
       "nextSession": "Your next session",
-      "grading": {
-        "on": "Grades my playing",
-        "off": "Just play, not graded",
-        "ask": "Ask each Session"
-      }
+      "lead": "Your first Session is waiting on Today.",
+      "leadNext": "Your next Session is waiting on Today."
     },
     "hints": {
       "dismiss": "Got it",
@@ -352,12 +324,7 @@
     },
     "start": {
       "title": "Where do you start?",
-      "subtitle": "Pick a Path and your Level. Today builds your first Session from there; change either on the Path page.",
-      "pathHeading": "Path",
       "loading": "Loading the Paths…",
-      "subtitleNext": "Pick a Path and your Level. Today builds your next Session from there; change either on the Path page.",
-      "goalQuestion": "What do you want most right now?",
-      "goalOptional": "optional",
       "levelFor": "Level in {{path}}",
       "goals": {
         "basics": "I'm new: the basics, in time",
@@ -371,7 +338,10 @@
         "harmony": "Chords and keys start with the notes on the neck, then scales, triads, chords in a key and arpeggios over the changes.",
         "technique": "Even, clean picking is what every fast line is built on.",
         "speed": "Your technique is already solid, so you go straight to speed."
-      }
+      },
+      "lead": "Pick what you want most, or press Next to start where most players do.",
+      "leadNext": "Pick what you want most, or press Next to keep the Path you are on.",
+      "allPaths": "Choose a Path yourself"
     }
   },
   "whatsNew": {

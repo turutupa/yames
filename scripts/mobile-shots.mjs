@@ -374,7 +374,7 @@ const SCREENS = [
   // ── zen ──────────────────────────────────────────────────────────────────
   { id: "zen", shot: "zen", root: ".fullscreen-view", settleMs: 2600 },
 
-  // ── onboarding: three steps on a phone (M03d cut the instrument step) ───
+  // ── onboarding: four screens on a phone (2026-11-28: welcome, instrument, start, ready) ───
   {
     id: "onboarding-welcome",
     shot: "metronome",
@@ -382,7 +382,7 @@ const SCREENS = [
     steps: [...OPEN_SETTINGS, clickText(".setting-row .toggle-btn", "Open"), wait(".onboarding-overlay"), settle(300)],
   },
   {
-    id: "onboarding-sound-look",
+    id: "onboarding-instrument",
     shot: "metronome",
     root: ".onboarding-overlay",
     steps: [
@@ -391,7 +391,7 @@ const SCREENS = [
       wait(".onboarding-overlay"),
       settle(300),
       clickText(".onboarding-btn", "Set me up"),
-      wait(".onboarding-sound-look"),
+      wait(".instrument-picker-card"),
       settle(300),
     ],
   },
@@ -405,10 +405,13 @@ const SCREENS = [
       wait(".onboarding-overlay"),
       settle(300),
       clickText(".onboarding-btn", "Set me up"),
-      wait(".onboarding-sound-look"),
+      wait(".instrument-picker-card"),
+      tap(".instrument-picker-card"),
+      clickText(".onboarding-btn", "Next"),
+      wait(".onboarding-start-goals"),
       settle(200),
       clickText(".onboarding-btn", "Next"),
-      wait(".onboarding-summary"),
+      wait(".onboarding-ready"),
       settle(300),
     ],
   },

@@ -334,7 +334,11 @@ export function OnboardingWizard({
     // P2-6).
     const card = cardRef.current;
     if (!card) return;
-    const chosen = [...card.querySelectorAll<HTMLElement>(SELECTED)].find((el) => el.matches(FOCUSABLE));
+    // W0's pressed swatch is the theme in use, not an answer to this screen:
+    // the welcome screen opens on "Set me up", its first control.
+    const chosen = isWelcome
+      ? undefined
+      : [...card.querySelectorAll<HTMLElement>(SELECTED)].find((el) => el.matches(FOCUSABLE));
     // Finding 8: with nothing chosen, the option marked as current (what is in
     // effect, W2) before the first control, so a keyboard or screen-reader
     // player lands on what is in use. After a pointer press the rule below
@@ -602,8 +606,12 @@ export function OnboardingWizard({
               <>
                 {/* "How will I hear you?" says "Skip, I'll set this up
                     later" in its own body; a second Skip beside it made
-                    three ways out (acceptance pass 2, P2-11). */}
-                {current !== "audio-input" && (
+                    three ways out (acceptance pass 2, P2-11). "Where do you
+                    start?" needs none either: with no answer, Next starts
+                    where most players do, and a Skip beside it read as a
+                    different, unexplained outcome (review panel,
+                    2026-11-28). */}
+                {current !== "audio-input" && current !== "start" && (
                   <button
                     type="button"
                     className="onboarding-btn onboarding-btn-ghost onboarding-skip"

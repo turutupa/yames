@@ -82,6 +82,26 @@ async function allInside(page: Page, sel: string, within: string, where: string,
   }
 }
 
+/**
+ * Every match sits across the card, edge to edge, though the card's body may
+ * have to scroll down to it: the Paths list, opened under the answers, is
+ * below the fold on a short window, and that is the body's own scroll.
+ */
+async function allAcross(page: Page, sel: string, within: string, where: string, atLeast = 1) {
+  const found = await page.$$eval(
+    sel,
+    (els, within) =>
+      els.map((el) => {
+        const r = el.getBoundingClientRect();
+        const box = el.closest(within)!.getBoundingClientRect();
+        return { id: el.textContent, ok: r.width > 0 && r.left >= box.left - 1 && r.right <= box.right + 1 };
+      }),
+    within,
+  );
+  expect(found.length, `${where}: fewer than ${atLeast} ${sel}`).toBeGreaterThanOrEqual(atLeast);
+  expect(found.filter((f) => !f.ok), `${where}: ${sel} out of ${within} across`).toEqual([]);
+}
+
 async function contrastIn(page: Page, root: string, where: string) {
   await page.waitForTimeout(250);
   const hits = await textContrast(page, root);
@@ -195,14 +215,16 @@ test.describe("on a phone", () => {
     await openShot(page, "phone-firstrun-start-basics", PHONE);
     await landed(page);
     await allInside(page, ".onboarding-start-goal", ".onboarding-card", "phone start", 4);
-    await allInside(page, ".onboarding-start-path", ".onboarding-card", "phone start", 15);
     await allInside(page, '[data-testid="onboarding-start-why"]', ".onboarding-card", "phone start");
+    // Every Path is one press away (2026-11-28), and inside the card once shown.
+    await page.locator(".onboarding-start-all-toggle").click();
+    await allAcross(page, ".onboarding-start-path", ".onboarding-card", "phone start", 15);
     await shot(page, "wizard-start-basics-390-ember");
   });
 });
 
 // The first run for three players: the answer staged on the start step, and
-// the summary it leads to, saying what was picked and why in one row.
+// the Ready step it leads to, whose first Session names the Paths it is built from.
 for (const goal of ["basics", "harmony", "technique"] as const) {
   for (const theme of goal === "basics" ? ["ember", "ivory"] : ["ember"]) {
     test(`firstrun-start-${goal} in ${theme}: staged, the why line inside the card`, async ({ page }) => {
@@ -210,19 +232,30 @@ for (const goal of ["basics", "harmony", "technique"] as const) {
       await landed(page);
       await expect(page.locator(`[data-goal="${goal}"]`)).toHaveAttribute("aria-pressed", "true");
       await allInside(page, ".onboarding-start-goal", ".onboarding-card", `start ${goal}`, 4);
-      await allInside(page, ".onboarding-start-path", ".onboarding-card", `start ${goal}`, 15);
       await allInside(page, '[data-testid="onboarding-start-why"]', ".onboarding-card", `start ${goal}`);
       await contrastIn(page, ".onboarding-start", `start ${goal} ${theme}`);
       await shot(page, `wizard-start-${goal}-1400-${theme}`);
+      // Every Path by track, one press away (2026-11-28): inside the card and
+      // readable once shown, the staged ones as well.
+      await page.locator(".onboarding-start-all-toggle").click();
+      await allAcross(page, ".onboarding-start-path", ".onboarding-card", `start ${goal}`, 15);
+      // One track at a time, scrolled into the card's view: the card's body
+      // scrolls, and text under its fold is not what a player reads.
+      await page.mouse.move(2, 2);
+      const tracks = page.locator(".onboarding-start-track");
+      for (let i = 0; i < (await tracks.count()); i++) {
+        await tracks.nth(i).scrollIntoViewIfNeeded();
+        await contrastIn(page, `.onboarding-start-track:nth-child(${i + 1})`, `start ${goal} ${theme}, track ${i + 1}`);
+      }
     });
   }
-  test(`firstrun-ready-${goal}: the Path row says what and why`, async ({ page }) => {
+  test(`firstrun-ready-${goal}: the first Session names the Paths it is built from`, async ({ page }) => {
     test.slow();
     await openShot(page, `firstrun-ready-${goal}`, { width: 1400, height: 900 });
     await landed(page);
-    const why = page.getByTestId("onboarding-summary-why-path");
-    await expect(why).toBeVisible();
-    await allInside(page, '[data-testid="onboarding-summary-why-path"]', ".onboarding-summary-row", `ready ${goal}`);
+    const path = page.getByTestId("onboarding-ready-path");
+    await expect(path).toBeVisible();
+    await allInside(page, '[data-testid="onboarding-ready-path"]', ".onboarding-first-session", `ready ${goal}`);
     await shot(page, `wizard-ready-${goal}-1400-ember`);
   });
 }

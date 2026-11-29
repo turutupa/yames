@@ -17,6 +17,13 @@ listed here, not fixed in a leg.
 | `session:session.practice.playAlong` | c3a28c88 | beginner play-along | "Play along (ungraded)" |
 | `session:session.practice.stopPlayAlong` | c3a28c88 | beginner play-along | "Stop play-along" |
 | `session:session.practice.playAlongPlain` | pending | beginner play-along | "Play along" on an already ungraded Ready screen |
+| `onboarding:onboarding.start.lead` (new) | pending | fw-wizard | "Pick what you want most, or press Next to start where most players do." |
+| `onboarding:onboarding.start.leadNext` (new) | pending | fw-wizard | "Pick what you want most, or press Next to keep the Path you are on." |
+| `onboarding:onboarding.start.allPaths` (new) | pending | fw-wizard | "Choose a Path yourself" |
+| `onboarding:onboarding.welcome.look` (new) | pending | fw-wizard | "Theme: {{name}}" (the old `soundLook.themeHeading` + a colon) |
+| `onboarding:onboarding.welcome.moreLooks` (moved) | pending | fw-wizard | "More themes in Settings" (the old `soundLook.moreThemes`, unchanged) |
+| `onboarding:onboarding.welcome.setupMobile` (new) | pending | fw-wizard | "Set me up" (the old `welcome.setup` without its "(about two minutes)", on a phone) |
+| `onboarding:onboarding.ready.lead` / `leadNext` (new) | pending | fw-wizard | "Your first/next Session is waiting on Today." (the first sentence of the old `ready.subtitle` / `subtitleNext` outside English) |
 
 Legs of the same night with no new or changed key: cpuchk, router, flaky.
 

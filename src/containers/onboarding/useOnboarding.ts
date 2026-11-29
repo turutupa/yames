@@ -27,9 +27,15 @@
  * into a store that has no instrument yet (`commands.rs::persist_state` /
  * `should_persist_instrument`), but the detection here is correct on its own
  * even against an older store poisoned by the old behaviour.
+ *
+ * The first-load theme (fw-wizard, 2026-11-28): case 1, and only case 1, puts
+ * a fresh install in `FIRST_RUN_THEME_ID` (Ember) instead of the backend's
+ * Mono, before the wizard opens, so the first screen a player sees is in the
+ * app's own colours. See `firstRunTheme` for exactly when.
  */
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { listPresets, storeLoad, storeSave } from "../../ipc";
+import { listPresets, setTheme, storeLoad, storeSave } from "../../ipc";
+import { FIRST_RUN_THEME_ID, applyTheme, getThemeById } from "../../themes";
 import { getSessionHistory } from "../../ipc.desktop";
 import { IS_MOBILE } from "../../platform";
 import {
@@ -71,6 +77,33 @@ export function hasPriorUse(
 ): boolean {
   const chosenInstrument = !!instrument && instrument !== UNCHOSEN_INSTRUMENT;
   return chosenInstrument || sessionCount > 0 || presetCount > 0;
+}
+
+/** Set once the first-load theme has been applied, so it is applied once. */
+export const FIRST_RUN_THEME_KEY = "onboarding.firstRunTheme";
+
+/**
+ * The theme to put a true first run (case 1) in, or null to leave it alone.
+ *
+ * - Only on case 1. A player who has run Yames before (case 2 or 3) keeps
+ *   their theme, including Mono by default with no `theme` key at all: what
+ *   an absent key means for them does not change.
+ * - Only over the backend's default: no `theme` stored yet, or Mono (a
+ *   settings command can write the whole state, Mono included, before the
+ *   wizard opens). A first run already on another theme keeps it.
+ * - Only once: a player who quits mid-wizard meets case 1 again on the next
+ *   launch, and a Mono they picked on the first one stays Mono.
+ *
+ * Pure so the rule is testable as one expression.
+ */
+export function firstRunTheme(
+  trueFirstRun: boolean,
+  storedTheme: string | undefined,
+  alreadyApplied: boolean,
+): string | null {
+  if (!trueFirstRun || alreadyApplied) return null;
+  if (storedTheme !== undefined && storedTheme !== "mono") return null;
+  return FIRST_RUN_THEME_ID;
 }
 
 export type UseOnboardingResult = {
@@ -122,7 +155,7 @@ export function useOnboarding(
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [version, instrument, completedAt, dismissed, sessions, presets] =
+      const [version, instrument, completedAt, dismissed, sessions, presets, storedTheme, themeApplied] =
         await Promise.all([
           storeLoad<number>("onboarding.version"),
           storeLoad<string>("instrument"),
@@ -135,13 +168,32 @@ export function useOnboarding(
           // there a chosen instrument or a saved preset is the whole signal.
           IS_MOBILE ? [] : getSessionHistory().catch(() => []),
           listPresets().catch(() => []),
+          storeLoad<string>("theme").catch(() => undefined),
+          storeLoad<boolean>(FIRST_RUN_THEME_KEY).catch(() => undefined),
         ]);
       if (cancelled) return;
       dismissCountRef.current = dismissed ?? 0;
       const priorUse = hasPriorUse(instrument, sessions.length, presets.length);
 
       if (version == null && !priorUse) {
-        // Case 1 — true first run.
+        // Case 1 — true first run, in the app's own colours.
+        const theme = firstRunTheme(true, storedTheme, !!themeApplied);
+        if (theme) {
+          // Paint it now: the backend's answer comes back as a state event a
+          // round trip later, and the wizard opens on this tick.
+          applyTheme(getThemeById(theme));
+          const saved = await setTheme(theme).then(
+            () => true,
+            () => false,
+          );
+          if (saved) {
+            await storeSave(FIRST_RUN_THEME_KEY, true).catch(() => {});
+          } else {
+            // The backend kept its theme: show that one again, and try again next launch.
+            applyTheme(getThemeById(storedTheme ?? "mono"));
+          }
+          if (cancelled) return;
+        }
         setFirstRun(true);
         rawDispatch({ type: "START_SETUP" });
       } else if (version == null) {

@@ -27,8 +27,7 @@ async function strangers(page: Page, root: string) {
     let seen = 0;
     for (const r of document.querySelectorAll(root)) {
       for (const el of r.querySelectorAll<HTMLElement>("*")) {
-        // W2's preview wears the previewed theme on purpose.
-        if (el.closest("svg, canvas, .onboarding-theme-preview, .theme-card-preview")) continue;
+        if (el.closest("svg, canvas, .theme-card-preview")) continue;
         if (![...el.childNodes].some((n) => n.nodeType === 3 && /[\p{L}\p{N}]/u.test(n.textContent ?? ""))) continue;
         const box = el.getBoundingClientRect();
         if (box.width < 1 || box.height < 1 || getComputedStyle(el).visibility !== "visible") continue;
@@ -72,19 +71,20 @@ for (const theme of FACE_THEMES) {
   });
 }
 
-test("picking Aurora on W2 restyles the wizard's own titles, buttons and card", async ({ page }) => {
-  // W2 offers Obsidian, Aurora and Ivory; Ivory's serifs and Aurora's Inter
-  // cannot be mistaken for each other, nor Ivory's paper for Aurora's night.
-  await openShot(page, "firstrun-sound-look", SIZE, "ivory");
+test("picking Aurora on W0 restyles the wizard's own titles, buttons and card", async ({ page }) => {
+  // The look is on the first screen now (2026-11-28). Ivory's serifs and
+  // Aurora's Inter cannot be mistaken for each other, nor Ivory's paper for
+  // Aurora's night.
+  await openShot(page, "firstrun-welcome", SIZE, "ivory");
   const look = () =>
     page.evaluate(() => ({
-      title: getComputedStyle(document.querySelector(".onboarding-step-title")!).fontFamily,
-      button: getComputedStyle(document.querySelector(".onboarding-footer .onboarding-btn-primary")!).fontFamily,
+      title: getComputedStyle(document.querySelector(".onboarding-welcome-tagline")!).fontFamily,
+      button: getComputedStyle(document.querySelector(".onboarding-welcome-actions .onboarding-btn-primary")!).fontFamily,
       card: getComputedStyle(document.querySelector(".onboarding-card")!).backgroundColor,
     }));
   const before = await look();
   expect(before.title.toLowerCase()).toContain("fraunces");
-  await page.locator(".onboarding-theme-card", { hasText: "Aurora" }).click();
+  await page.locator('.onboarding-look-swatch[data-theme-id="aurora"]').click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "aurora");
   const after = await look();
   expect(after.title.toLowerCase()).toMatch(/^"?inter/);
@@ -100,7 +100,6 @@ const WIZARD = [
   "firstrun-start",
   "firstrun-input",
   "firstrun-input-none",
-  "firstrun-sound-look",
   "firstrun-hands-free",
   "firstrun-ready",
 ];

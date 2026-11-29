@@ -9,11 +9,13 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { load } from "@tauri-apps/plugin-store";
-import { setInvokeResponse } from "../../test/mocks";
+import { mockInvoke, setInvokeResponse } from "../../test/mocks";
 import { ONBOARDING_STEPS } from "./steps";
 import {
   CHIP_DISMISS_LIMIT,
+  FIRST_RUN_THEME_KEY,
   ONBOARDING_VERSION,
+  firstRunTheme,
   hasPriorUse,
   useOnboarding,
 } from "./useOnboarding";
@@ -72,6 +74,66 @@ describe("hasPriorUse", () => {
     // Even the default instrument is prior use once real data exists.
     expect(hasPriorUse("other", 3, 0)).toBe(true);
     expect(hasPriorUse("other", 0, 2)).toBe(true);
+  });
+});
+
+/** Themes the hook asked the backend for, in order. */
+const themeCalls = () =>
+  mockInvoke.mock.calls.filter(([cmd]) => cmd === "set_theme").map(([, a]) => (a as { theme: string }).theme);
+
+describe("the first-load theme (fw-wizard, 2026-11-28)", () => {
+  it("firstRunTheme: Ember only for a true first run over the backend's default, once", () => {
+    expect(firstRunTheme(true, undefined, false)).toBe("ember");
+    expect(firstRunTheme(true, "mono", false)).toBe("ember");
+    // A first run already on another theme keeps it.
+    expect(firstRunTheme(true, "aurora", false)).toBeNull();
+    // Once: a Mono picked after the first launch stays Mono.
+    expect(firstRunTheme(true, undefined, true)).toBeNull();
+    expect(firstRunTheme(true, "mono", true)).toBeNull();
+    // Never a player who has run Yames before, on Mono by default or by choice.
+    expect(firstRunTheme(false, undefined, false)).toBeNull();
+    expect(firstRunTheme(false, "mono", false)).toBeNull();
+  });
+
+  it("a fresh install opens in Ember, and says so in the store, before the wizard", async () => {
+    const { result } = await mount();
+    await waitFor(() => expect(result.current.state.status).toBe("welcome"));
+    expect(themeCalls()).toEqual(["ember"]);
+    expect(values.get(FIRST_RUN_THEME_KEY)).toBe(true);
+  });
+
+  it("a backend that refuses the theme leaves the page in its theme, unstamped, to try again", async () => {
+    setInvokeResponse("set_theme", () => {
+      throw new Error("backend down");
+    });
+    const { result } = await mount();
+    await waitFor(() => expect(result.current.state.status).toBe("welcome"));
+    expect(document.documentElement.dataset.theme).toBe("mono");
+    expect(values.get(FIRST_RUN_THEME_KEY)).toBeUndefined();
+  });
+
+  it("an existing player with no theme key (Mono by default) keeps Mono", async () => {
+    values.set("instrument", "bass");
+    const { result } = await mount();
+    await waitFor(() => expect(result.current.migratedExistingUser).toBe(true));
+    expect(themeCalls()).toEqual([]);
+    expect(values.get(FIRST_RUN_THEME_KEY)).toBeUndefined();
+  });
+
+  it("an existing player on a stamped store, on Mono, keeps Mono", async () => {
+    values.set("onboarding.version", ONBOARDING_VERSION);
+    values.set("theme", "mono");
+    const { result } = await mount();
+    await waitFor(() => expect(result.current.hydrated).toBe(true));
+    expect(themeCalls()).toEqual([]);
+  });
+
+  it("a second launch of an unfinished first run does not move a theme again", async () => {
+    values.set(FIRST_RUN_THEME_KEY, true);
+    values.set("theme", "mono");
+    const { result } = await mount();
+    await waitFor(() => expect(result.current.state.status).toBe("welcome"));
+    expect(themeCalls()).toEqual([]);
   });
 });
 

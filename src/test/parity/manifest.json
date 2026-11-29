@@ -1775,6 +1775,11 @@
       "store": "settings.json",
       "read": true,
       "written": true
+    },
+    "onboarding.firstRunTheme": {
+      "store": "settings.json",
+      "read": true,
+      "written": true
     }
   },
   "tools": [

@@ -218,8 +218,10 @@ describe("steps", () => {
     expect(s.status).toBe("step");
   });
 
-  it("JUMP to a step O2–O5 have not registered yet is a no-op", () => {
-    const s = reduce(instrument, { type: "JUMP", stepId: "sound-look" });
+  it("JUMP to a step this registry does not have is a no-op", () => {
+    // "hands-free" is a real id that the O1 registry above does not list, as a
+    // phone's registry does not (2026-11-28).
+    const s = reduce(instrument, { type: "JUMP", stepId: "hands-free" });
     expect(s).toBe(instrument);
   });
 
