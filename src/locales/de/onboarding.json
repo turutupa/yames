@@ -339,9 +339,12 @@
         "technique": "Gleichmäßiger, sauberer Anschlag ist die Basis jeder schnellen Linie.",
         "speed": "Deine Technik sitzt schon, also geht es direkt ums Tempo."
       },
-      "lead": "Wähle, was du am meisten willst, oder tippe auf Weiter und starte dort, wo die meisten anfangen.",
-      "leadNext": "Wähle, was du am meisten willst, oder tippe auf Weiter und bleib auf deinem Pfad.",
-      "allPaths": "Selbst einen Pfad wählen"
+      "lead": "Wähle eins, oder tippe auf Weiter und starte mit {{path}}.",
+      "leadNext": "Wähle eins, oder tippe auf Weiter und bleib bei {{path}}.",
+      "allPaths": "Selbst einen Pfad wählen",
+      "pathTitle": "Wähle einen Pfad",
+      "levelLead": "Wähle eins, oder tippe auf Weiter und starte bei {{level}}.",
+      "pathLead": "Wähle einen Bereich, dann einen Pfad."
     }
   },
   "whatsNew": {

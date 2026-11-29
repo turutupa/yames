@@ -374,7 +374,7 @@ const SCREENS = [
   // ── zen ──────────────────────────────────────────────────────────────────
   { id: "zen", shot: "zen", root: ".fullscreen-view", settleMs: 2600 },
 
-  // ── onboarding: four screens on a phone (2026-11-28: welcome, instrument, start, ready) ───
+  // ── onboarding: five screens on a phone (2026-11-28: welcome, instrument, start, level, ready) ───
   {
     id: "onboarding-welcome",
     shot: "metronome",
@@ -409,6 +409,9 @@ const SCREENS = [
       tap(".instrument-picker-card"),
       clickText(".onboarding-btn", "Next"),
       wait(".onboarding-start-goals"),
+      settle(200),
+      clickText(".onboarding-btn", "Next"),
+      wait('[data-testid="onboarding-start-level"]'),
       settle(200),
       clickText(".onboarding-btn", "Next"),
       wait(".onboarding-ready"),

@@ -186,6 +186,37 @@ describe("wizard shell", () => {
     expect(card.contains(document.activeElement)).toBe(true);
   });
 
+  it("on a touch screen, focuses the dialog itself, so no control wears a ring it was not tabbed to", () => {
+    const real = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ matches: q === "(pointer: coarse)", media: q, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
+    try {
+      const { container } = setup({ state: stateAt("ready", ["welcome", "instrument", "ready"]) });
+      const card = container.querySelector(".onboarding-card") as HTMLElement;
+      expect(document.activeElement).toBe(card);
+    } finally {
+      window.matchMedia = real;
+    }
+  });
+
+  it("after a click, the next step's controls take no focus (the dialog does)", () => {
+    const { container, rerender, props } = setup({ state: stateAt("instrument", ["welcome", "instrument"]) });
+    fireEvent.pointerDown(document.body);
+    rerender(<OnboardingWizard {...props} state={stateAt("ready", ["welcome", "instrument", "ready"])} />);
+    expect(document.activeElement).toBe(container.querySelector(".onboarding-card"));
+  });
+
+  it("with the dialog itself focused (after a click), Tab and Shift+Tab stay inside it", () => {
+    const { container } = setup({ state: stateAt("ready", ["welcome", "instrument", "ready"]) });
+    const card = container.querySelector(".onboarding-card") as HTMLElement;
+    const items = [...card.querySelectorAll<HTMLElement>("button")];
+    act(() => card.focus());
+    fireEvent.keyDown(document.activeElement!, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(items[items.length - 1]);
+    act(() => card.focus());
+    fireEvent.keyDown(document.activeElement!, { key: "Tab" });
+    expect(document.activeElement).toBe(items[0]);
+  });
+
   it("reports the outcome once when the machine reaches done", () => {
     const onFinish = vi.fn();
     const { rerender, props } = setup({ onFinish });

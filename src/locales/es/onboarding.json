@@ -339,9 +339,12 @@
         "technique": "Una púa pareja y limpia es la base de cualquier frase rápida.",
         "speed": "Tu técnica ya es sólida, así que vas directo a la velocidad."
       },
-      "lead": "Elige lo que más quieres, o pulsa Siguiente para empezar donde empieza la mayoría.",
-      "leadNext": "Elige lo que más quieres, o pulsa Siguiente para seguir en tu Ruta.",
-      "allPaths": "Elegir una Ruta yo mismo"
+      "lead": "Elige una, o pulsa Siguiente para empezar con {{path}}.",
+      "leadNext": "Elige una, o pulsa Siguiente para seguir con {{path}}.",
+      "allPaths": "Elegir una Ruta yo mismo",
+      "pathTitle": "Elige una Ruta",
+      "levelLead": "Elige uno, o pulsa Siguiente para empezar en {{level}}.",
+      "pathLead": "Elige un bloque y luego una Ruta."
     }
   },
   "whatsNew": {

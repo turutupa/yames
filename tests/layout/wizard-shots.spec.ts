@@ -18,6 +18,9 @@ const STEPS: Record<string, string> = {
   "firstrun-instrument": ".onboarding-footer .onboarding-btn-primary",
   "firstrun-start": ".onboarding-footer .onboarding-btn-primary",
   "firstrun-start-harmony": ".onboarding-footer .onboarding-btn-primary",
+  "firstrun-start-path": ".onboarding-footer .onboarding-btn-primary",
+  "firstrun-start-level": ".onboarding-footer .onboarding-btn-primary",
+  "firstrun-start-level-harmony": ".onboarding-footer .onboarding-btn-primary",
   "firstrun-input": ".onboarding-footer .onboarding-btn-primary",
   "firstrun-coach": ".onboarding-footer .onboarding-btn-primary",
   "firstrun-hands-free": ".onboarding-footer .onboarding-btn-primary",
@@ -26,6 +29,8 @@ const STEPS: Record<string, string> = {
 };
 /** Steps a phone does not have (2026-11-28: the phone asks only what the first Session needs). */
 const DESKTOP_ONLY = new Set<string>(["firstrun-input", "firstrun-coach", "firstrun-hands-free"]);
+/** Scenes the desktop harness has no id for. */
+const PHONE_ONLY = new Set<string>(["firstrun-start-level-harmony"]);
 
 /**
  * A fresh install (no theme stored) opens in Ember whatever the harness asked
@@ -47,9 +52,11 @@ async function shot(page: Page, name: string) {
   if (SHOTS_DIR) await page.screenshot({ path: `${SHOTS_DIR}/${name}.png` });
 }
 
-test.describe("the first run on a phone, 360 px", () => {
+test.describe("the first run on a phone, 360x640", () => {
   test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
-  const size = { width: 360, height: 800 };
+  // The small-phone floor (2026-11-28): every step fits it without scrolling
+  // (wizard-fit.spec.ts holds that); these are its pictures.
+  const size = { width: 360, height: 640 };
   for (const [scene, next] of Object.entries(STEPS)) {
     if (DESKTOP_ONLY.has(scene)) continue;
     for (const theme of THEMES) {
@@ -63,6 +70,8 @@ test.describe("the first run on a phone, 360 px", () => {
         await expect(page.locator(next)).toBeVisible();
         await insideViewport(page, next, `${scene} at 360px`, size);
         await nothingCut(page, `${scene} at 360px in ${theme}`);
+        // A phone's step is never focused with a ring after a tap (2026-11-28).
+        expect(await page.locator(".onboarding-overlay :focus-visible:not(.onboarding-card)").count(), "a focus ring on a phone").toBe(0);
         await page.locator(".onboarding-body").evaluate((el) => el.scrollTo(0, 0));
         await shot(page, `phone-${scene}-${theme}`);
       });
@@ -73,6 +82,7 @@ test.describe("the first run on a phone, 360 px", () => {
 test.describe("the first run on a computer, 1280 px", () => {
   const size = { width: 1280, height: 800 };
   for (const [scene, next] of Object.entries(STEPS)) {
+    if (PHONE_ONLY.has(scene)) continue;
     for (const theme of THEMES) {
       test(`${scene} in ${theme}`, async ({ page }) => {
         test.slow();

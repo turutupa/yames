@@ -339,9 +339,12 @@
         "technique": "Un aller-retour régulier et propre est la base de toute phrase rapide.",
         "speed": "Ta technique est déjà solide, alors tu passes directement à la vitesse."
       },
-      "lead": "Choisis ce que tu veux le plus, ou appuie sur Suivant pour commencer là où commencent la plupart des joueurs.",
-      "leadNext": "Choisis ce que tu veux le plus, ou appuie sur Suivant pour garder ton Parcours.",
-      "allPaths": "Choisir un Parcours moi-même"
+      "lead": "Choisis-en un, ou appuie sur Suivant pour commencer avec {{path}}.",
+      "leadNext": "Choisis-en un, ou appuie sur Suivant pour garder {{path}}.",
+      "allPaths": "Choisir un Parcours moi-même",
+      "pathTitle": "Choisis un Parcours",
+      "levelLead": "Choisis-en un, ou appuie sur Suivant pour commencer au niveau {{level}}.",
+      "pathLead": "Choisis une famille, puis un Parcours."
     }
   },
   "whatsNew": {

@@ -339,9 +339,12 @@
         "technique": "Una plettrata regolare e pulita è la base di ogni frase veloce.",
         "speed": "La tua tecnica è già solida, quindi vai dritto alla velocità."
       },
-      "lead": "Scegli ciò che vuoi di più, oppure premi Avanti per partire da dove partono quasi tutti.",
-      "leadNext": "Scegli ciò che vuoi di più, oppure premi Avanti per restare sul tuo Percorso.",
-      "allPaths": "Scegli tu un Percorso"
+      "lead": "Scegline una, oppure premi Avanti per iniziare con {{path}}.",
+      "leadNext": "Scegline una, oppure premi Avanti per restare su {{path}}.",
+      "allPaths": "Scegli tu un Percorso",
+      "pathTitle": "Scegli un Percorso",
+      "levelLead": "Scegline uno, oppure premi Avanti per iniziare da {{level}}.",
+      "pathLead": "Scegli un'area, poi un Percorso."
     }
   },
   "whatsNew": {

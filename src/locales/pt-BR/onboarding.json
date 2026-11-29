@@ -339,9 +339,12 @@
         "technique": "Uma palhetada regular e limpa é a base de toda frase rápida.",
         "speed": "Sua técnica já é sólida, então você vai direto para a velocidade."
       },
-      "lead": "Escolha o que você mais quer, ou toque em Avançar para começar onde a maioria começa.",
-      "leadNext": "Escolha o que você mais quer, ou toque em Avançar para continuar na sua Trilha.",
-      "allPaths": "Escolher uma Trilha eu mesmo"
+      "lead": "Escolha uma, ou toque em Avançar para começar com {{path}}.",
+      "leadNext": "Escolha uma, ou toque em Avançar para continuar em {{path}}.",
+      "allPaths": "Escolher uma Trilha eu mesmo",
+      "pathTitle": "Escolha uma Trilha",
+      "levelLead": "Escolha um, ou toque em Avançar para começar no {{level}}.",
+      "pathLead": "Escolha uma área e depois uma Trilha."
     }
   },
   "whatsNew": {

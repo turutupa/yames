@@ -339,9 +339,12 @@
         "technique": "Gelijkmatig, schoon aanslaan is waar elke snelle lijn op rust.",
         "speed": "Je techniek zit al goed, dus je gaat meteen voor snelheid."
       },
-      "lead": "Kies wat je het liefst wilt, of tik op Volgende om te beginnen waar de meeste spelers beginnen.",
-      "leadNext": "Kies wat je het liefst wilt, of tik op Volgende om op je leerpad te blijven.",
-      "allPaths": "Zelf een leerpad kiezen"
+      "lead": "Kies er een, of tik op Volgende om te beginnen met {{path}}.",
+      "leadNext": "Kies er een, of tik op Volgende om bij {{path}} te blijven.",
+      "allPaths": "Zelf een leerpad kiezen",
+      "pathTitle": "Kies een leerpad",
+      "levelLead": "Kies er een, of tik op Volgende om te beginnen op {{level}}.",
+      "pathLead": "Kies een richting, dan een leerpad."
     }
   },
   "whatsNew": {

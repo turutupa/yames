@@ -23,7 +23,7 @@
  * Level they chose, and Next with nothing changed writes nothing, so a player
  * who walked past this step keeps the Step they were on.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { PathDoc } from "../../../paths/format";
 import { FIRST_PATH_ID, isRunnable } from "../../../session/packs";
@@ -110,18 +110,18 @@ export function stagedStart(
   return rec ? plan(rec.pathIds, rec.whyKey) : null;
 }
 
-export function StartStep(_props: WizardStepProps) {
-  const { t, i18n } = useTranslation();
-  const { learning, setStepCommit, setNextEnabled, setMachineContext, machineContext } = useWizardEnv();
-  const { paths, progress, startPath } = learning;
+/**
+ * The Paths and the Level a run stages, from the answers kept in the machine
+ * context: the goal (step A), a Path picked by hand (the "Choose a Path"
+ * screen), and the Level (step B, local to it). Shared by the three screens so
+ * each shows exactly what Next on step B will start.
+ */
+function useStaged(levelId: string | null) {
+  const { learning, machineContext } = useWizardEnv();
+  const { paths, progress } = learning;
   const offered = useMemo(() => startablePaths(paths), [paths]);
-
-  // Nothing staged by hand until the player picks: the default follows the
-  // store as it loads, so a re-run whose progress arrives a moment late still
-  // starts on their Path. A Back to this step finds what was answered.
-  const [goal, setGoal] = useState<StartGoal | null>(machineContext.startGoal ?? null);
-  const [pickedPathId, setPickedPathId] = useState<string | null>(null);
-  const [levelId, setLevelId] = useState<string | null>(null);
+  const goal = machineContext.startGoal ?? null;
+  const pickedPathId = machineContext.startPickedPathId ?? null;
   const startedNow = machineContext.startPathId;
   const staged = useMemo(
     () => stagedStart(paths, progress, { goal, pickedPathId, levelId, startedNow }),
@@ -131,9 +131,193 @@ export function StartStep(_props: WizardStepProps) {
     () => (staged?.pathIds ?? []).map((id) => offered.find((p) => p.id === id)).filter((p): p is PathDoc => !!p),
     [staged, offered],
   );
-  const path = chosen[0] ?? null;
+  return { offered, staged, chosen, path: chosen[0] ?? null, goal };
+}
+
+/**
+ * Step A — "Where do you start?": what the player wants most, one question.
+ *
+ * Four answers, each naming the Path it starts, and a quiet "Choose a Path
+ * yourself" that opens its own screen. No answer is an answer: the lead line
+ * names the Path Next starts with then (Rhythm Foundations, or on a re-run the
+ * Path the player follows). Choosing is selection only; Next keeps the answer
+ * in the machine context, where step B reads it. Nothing is written to the
+ * store until step B's Next.
+ */
+export function StartStep(_props: WizardStepProps) {
+  const { t, i18n } = useTranslation();
+  const { learning, setStepCommit, setNextEnabled, setMachineContext, machineContext, jumpTo } = useWizardEnv();
+  const { paths, progress } = learning;
+  const offered = useMemo(() => startablePaths(paths), [paths]);
+  // A Back to this step finds what was answered.
+  const [goal, setGoal] = useState<StartGoal | null>(machineContext.startGoal ?? null);
+  // What Next starts with no answer: the Path followed, else the map's start.
+  const fallback = useMemo(
+    () => stagedStart(paths, progress, { goal: null, pickedPathId: null, levelId: null, startedNow: machineContext.startPathId }),
+    [paths, progress, machineContext.startPathId],
+  );
+  const fallbackTitle = offered.find((p) => p.id === fallback?.pathIds[0])?.title ?? "";
+  const follows = progress.states.some((s) => isSubscribed(progress, s.pathId));
+
+  useEffect(() => {
+    // Open while the Paths load too: step B then starts what loads.
+    setNextEnabled(true);
+    setStepCommit(() =>
+      setMachineContext({ startGoal: goal ?? undefined, startPickedPathId: undefined, startChoosing: false }),
+    );
+  }, [goal, setMachineContext, setNextEnabled, setStepCommit]);
+
+  // Each answer says what it starts, in the Paths' own names.
+  const goalPaths = (g: StartGoal) =>
+    joinTitles(
+      (recommendStart(g, offered)?.pathIds ?? [])
+        .map((id) => offered.find((p) => p.id === id)?.title)
+        .filter((x): x is string => !!x),
+      i18n.language,
+    );
+
+  return (
+    <div className="onboarding-step onboarding-start" data-testid="onboarding-start">
+      <h2 className="onboarding-step-title" id="onboarding-title">
+        {t("onboarding.start.title")}
+      </h2>
+      <p className="onboarding-step-subtitle" id="onboarding-start-goal" data-testid="onboarding-start-lead">
+        {offered.length > 0 && t(follows ? "onboarding.start.leadNext" : "onboarding.start.lead", { path: fallbackTitle })}
+      </p>
+
+      {offered.length === 0 ? (
+        <p className="onboarding-start-loading" role="status">
+          {t("onboarding.start.loading")}
+        </p>
+      ) : (
+        <>
+          <div className="onboarding-start-goals" role="group" aria-labelledby="onboarding-start-goal">
+            {START_GOALS.map((g) => {
+              const on = g === goal;
+              return (
+                <button
+                  key={g}
+                  type="button"
+                  className={`onboarding-start-goal${on ? " selected" : ""}`}
+                  aria-pressed={on}
+                  data-goal={g}
+                  // Again on the chosen answer: no answer.
+                  onClick={() => setGoal(on ? null : g)}
+                >
+                  <span className="onboarding-start-goal-text">
+                    <span className="onboarding-start-goal-name">{t(`onboarding.start.goals.${g}`)}</span>
+                    <span className="onboarding-start-goal-paths">{goalPaths(g)}</span>
+                  </span>
+                  <span className="onboarding-start-check" aria-hidden="true" />
+                </button>
+              );
+            })}
+          </div>
+          {/* Every Path, on a screen of its own (2026-11-28: no list that
+              grows the step). Navigation, not selection: it opens the screen. */}
+          <button
+            type="button"
+            className="onboarding-start-all-toggle"
+            onClick={() => {
+              setMachineContext({ startChoosing: true });
+              jumpTo("start-path");
+            }}
+          >
+            {t("onboarding.start.allPaths")}
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+/**
+ * "Choose a Path": every Path, one track at a time, so the screen never
+ * scrolls (2026-11-28). The track tabs are the Paths screen's four; the Path
+ * staged now is pressed from the start, so Next always works. Its own Back
+ * (the footer's) returns to step A.
+ */
+export function StartPathStep(_props: WizardStepProps) {
+  const { t } = useTranslation();
+  const { setStepCommit, setNextEnabled, setMachineContext } = useWizardEnv();
+  const { offered, path } = useStaged(null);
+  const tracks = useMemo(() => pathTracks(offered), [offered]);
+  const [picked, setPicked] = useState<string | null>(null);
+  const pickedId = picked ?? path?.id ?? null;
+  const trackOfPick = tracks.find((tr) => tr.paths.some((p) => p.id === pickedId))?.id ?? tracks[0]?.id ?? null;
+  const [trackId, setTrackId] = useState<string | null>(null);
+  const shown = tracks.find((tr) => tr.id === (trackId ?? trackOfPick)) ?? tracks[0] ?? null;
+
+  useEffect(() => {
+    setNextEnabled(!!pickedId);
+    setStepCommit(
+      pickedId ? () => setMachineContext({ startPickedPathId: pickedId, startGoal: undefined }) : null,
+    );
+  }, [pickedId, setMachineContext, setNextEnabled, setStepCommit]);
+
+  return (
+    <div className="onboarding-step onboarding-start-pick" data-testid="onboarding-start-pick">
+      <h2 className="onboarding-step-title" id="onboarding-title">
+        {t("onboarding.start.pathTitle")}
+      </h2>
+      <p className="onboarding-step-subtitle">{t("onboarding.start.pathLead")}</p>
+      {/* The tracks are a filter, drawn as tabs, not as answers. */}
+      <div className="onboarding-start-tracks" role="group" aria-label={t("onboarding.start.pathTitle")}>
+        {tracks.map((tr) => (
+          <button
+            key={tr.id}
+            type="button"
+            className={`onboarding-start-track-tab${tr.id === shown?.id ? " selected" : ""}`}
+            aria-pressed={tr.id === shown?.id}
+            data-track={tr.id}
+            onClick={() => setTrackId(tr.id)}
+          >
+            {t(`session.paths.tracks.${tr.id}`)}
+          </button>
+        ))}
+      </div>
+      {shown && (
+        <div className="onboarding-start-paths" role="group" aria-label={t(`session.paths.tracks.${shown.id}`)}>
+          {shown.paths.map((p) => {
+            const on = p.id === pickedId;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                className={`onboarding-start-path${on ? " selected" : ""}`}
+                aria-pressed={on}
+                data-path={p.id}
+                onClick={() => setPicked(p.id)}
+              >
+                <span className="onboarding-start-path-title">{p.title}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Step B — your Level in that Path: three answers, each with where it starts.
+ * The Level staged (the Path's first, or the one a re-run chose) is pressed
+ * from the start, so Next always works. Next writes the choice through
+ * `startPath`, as the Path page does: the first Path at this Level, and the
+ * second of a recommendation at its own first Level.
+ */
+export function StartLevelStep(_props: WizardStepProps) {
+  const { t } = useTranslation();
+  const { learning, setStepCommit, setNextEnabled, setMachineContext } = useWizardEnv();
+  const { progress, startPath } = learning;
+  const [levelId, setLevelId] = useState<string | null>(null);
+  const { staged, chosen, path, goal } = useStaged(levelId);
   const levels = path ? levelsOf(path) : [];
   const level = levels.find((l) => l.id === staged?.levelId) ?? levels[0] ?? null;
+  // Pressed only when it is a choice: this run's press, or the Level a re-run
+  // follows the Path at. A first run's default is named in the lead line, not
+  // checked (the wiz1 rule, as on step A and the instrument cards).
+  const chosenLevel = levelId ?? (path ? chosenLevelOf(progress, path)?.id ?? null : null);
 
   const following = progress.states.filter((s) => isSubscribed(progress, s.pathId)).length;
   const fresh = chosen.filter((p) => !isSubscribed(progress, p.id));
@@ -149,7 +333,6 @@ export function StartStep(_props: WizardStepProps) {
       path && !refused
         ? () => {
             if (!unchanged) startPath(path, level?.id ?? null);
-            // The second of a recommendation, at its own first Level.
             for (const other of chosen.slice(1)) {
               if (!isSubscribed(progress, other.id)) startPath(other, levelFor(other, progress));
             }
@@ -163,176 +346,53 @@ export function StartStep(_props: WizardStepProps) {
     );
   }, [path, chosen, level, refused, unchanged, goal, progress, startPath, setNextEnabled, setStepCommit, setMachineContext]);
 
-  const entry = path && level ? levelEntryStep(progress, path, level) : null;
-  const names = joinTitles(chosen.map((p) => p.title), i18n.language);
-
-  // Each answer says what it starts, in the Paths' own names.
-  const goalPaths = (g: StartGoal) =>
-    joinTitles(
-      (recommendStart(g, offered)?.pathIds ?? [])
-        .map((id) => offered.find((p) => p.id === id)?.title)
-        .filter((x): x is string => !!x),
-      i18n.language,
-    );
-  // The whole list, by track, behind one press: open from the start only when
-  // what is staged is not one of the four answers (a re-run on Legato, say).
-  const tracks = useMemo(() => pathTracks(offered), [offered]);
-  const stagedByAnswer =
-    !!path &&
-    (path.id === FIRST_PATH_ID || START_GOALS.some((g) => recommendStart(g, offered)?.pathIds[0] === path.id));
-  const [allOpen, setAllOpen] = useState(() => !!pickedPathId || (!!path && !stagedByAnswer));
-  // A re-run's progress can arrive after the first render: open the list then
-  // too, unless the player has already folded or unfolded it themselves.
-  const toggledRef = useRef(false);
-  useEffect(() => {
-    if (!toggledRef.current && path && !stagedByAnswer) setAllOpen(true);
-  }, [path, stagedByAnswer]);
-
   return (
-    <div className="onboarding-step onboarding-start" data-testid="onboarding-start">
+    <div className="onboarding-step onboarding-start-level-step" data-testid="onboarding-start-level">
       <h2 className="onboarding-step-title" id="onboarding-title">
-        {t("onboarding.start.title")}
+        {path ? t("onboarding.start.levelFor", { path: path.title }) : t("session.paths.level")}
       </h2>
-      <p className="onboarding-step-subtitle" id="onboarding-start-goal">
-        {t(progress.takes.length > 0 ? "onboarding.start.leadNext" : "onboarding.start.lead")}
-      </p>
-
-      {offered.length === 0 ? (
+      {level && (
+        <p className="onboarding-step-subtitle" id="onboarding-start-level-lead">
+          {t("onboarding.start.levelLead", { level: t(`session.paths.levelName.${level.id}`) })}
+        </p>
+      )}
+      {!path && (
         <p className="onboarding-start-loading" role="status">
           {t("onboarding.start.loading")}
         </p>
-      ) : (
-        <>
-          {/* One question, four answers, one column: what the player wants.
-              No answer is an answer too: Rhythm Foundations, where most start. */}
-          <div className="onboarding-start-goals" role="group" aria-labelledby="onboarding-start-goal">
-            {START_GOALS.map((g) => {
-              const on = g === goal;
-              return (
-                <button
-                  key={g}
-                  type="button"
-                  className={`onboarding-start-goal${on ? " selected" : ""}`}
-                  aria-pressed={on}
-                  data-goal={g}
-                  // Again on the chosen answer: no answer.
-                  onClick={() => {
-                    setGoal(on ? null : g);
-                    setPickedPathId(null);
-                    setLevelId(null);
-                  }}
-                >
-                  <span className="onboarding-start-goal-text">
-                    <span className="onboarding-start-goal-name">{t(`onboarding.start.goals.${g}`)}</span>
-                    <span className="onboarding-start-goal-paths">{goalPaths(g)}</span>
-                  </span>
-                  <span className="onboarding-start-check" aria-hidden="true" />
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Every Path, by track, for a player who knows what they want.
-              Folded with `hidden` (display: none), so a folded list is not
-              laid out at all, not merely not painted. */}
-          <div className="onboarding-start-all" data-open={allOpen ? "" : undefined}>
-            <button
-              type="button"
-              className="onboarding-start-all-toggle"
-              aria-expanded={allOpen}
-              aria-controls="onboarding-start-all-list"
-              onClick={() => {
-                toggledRef.current = true;
-                setAllOpen((v) => !v);
-              }}
-            >
-              {t("onboarding.start.allPaths")}
-            </button>
-            <div id="onboarding-start-all-list" hidden={!allOpen}>
-              {tracks.map((track) => (
-                <div key={track.id} className="onboarding-start-track" role="group" aria-labelledby={`onboarding-start-track-${track.id}`}>
-                  <h3 className="onboarding-choice-heading" id={`onboarding-start-track-${track.id}`}>
-                    {t(`session.paths.tracks.${track.id}`)}
-                  </h3>
-                  <div className="onboarding-start-paths">
-                    {track.paths.map((p) => {
-                      const on = chosen.some((c) => c.id === p.id);
-                      return (
-                        <button
-                          key={p.id}
-                          type="button"
-                          className={`onboarding-start-path${on ? " selected" : ""}`}
-                          aria-pressed={on}
-                          data-path={p.id}
-                          title={p.goal}
-                          onClick={() => {
-                            setPickedPathId(p.id);
-                            setLevelId(null);
-                          }}
-                        >
-                          <span className="onboarding-start-path-title">{p.title}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* What Next starts: the Path(s), why, and the Level, in one card. */}
-          {path && (
-            <section className="onboarding-start-result" aria-labelledby="onboarding-start-level">
-              <p className="onboarding-start-why" data-testid="onboarding-start-why">
-                <b>{names}</b>
-                {" · "}
-                {staged?.whyKey ? t(staged.whyKey) : path.goal}
-              </p>
-              {level && (
-                <>
-                  <h3 className="onboarding-choice-heading" id="onboarding-start-level">
-                    {/* Your Level in this Path, not at the guitar (review panel,
-                        2026-11-28: a five-year player read "Beginner" as theirs). */}
-                    {t("onboarding.start.levelFor", { path: path.title })}
-                  </h3>
-                  <div className="onboarding-start-levels" role="group" aria-labelledby="onboarding-start-level">
-                    {levels.map((l) => (
-                      <button
-                        key={l.id}
-                        type="button"
-                        className={`onboarding-start-level${l.id === level.id ? " selected" : ""}`}
-                        aria-pressed={l.id === level.id}
-                        data-level={l.id}
-                        onClick={() => {
-                          // The Paths staged stay staged: only the Level changes.
-                          setLevelId(l.id);
-                        }}
-                      >
-                        {t(`session.paths.levelName.${l.id}`)}
-                      </button>
-                    ))}
-                  </div>
-                  {/* Where this Level starts, in one line: what the Level
-                      means for this Path, without its own description. */}
+      )}
+      {path && (
+        <div className="onboarding-start-levels" role="group" aria-labelledby="onboarding-title">
+          {levels.map((l) => {
+            const on = l.id === chosenLevel;
+            const entry = levelEntryStep(progress, path, l);
+            return (
+              <button
+                key={l.id}
+                type="button"
+                className={`onboarding-start-level${on ? " selected" : ""}`}
+                aria-pressed={on}
+                data-level={l.id}
+                onClick={() => setLevelId(l.id)}
+              >
+                <span className="onboarding-start-goal-text">
+                  <span className="onboarding-start-goal-name">{t(`session.paths.levelName.${l.id}`)}</span>
                   {entry && (
-                    <p className="onboarding-start-about" data-testid="onboarding-start-about">
-                      <span className="onboarding-start-about-at">
-                        {t("session.paths.levelStartsAt", { n: entry.order, title: entry.title })}
-                      </span>
-                    </p>
+                    <span className="onboarding-start-goal-paths" data-testid={l.id === level?.id ? "onboarding-start-about" : undefined}>
+                      {t("session.paths.levelStartsAt", { n: entry.order, title: entry.title })}
+                    </span>
                   )}
-                </>
-              )}
-            </section>
-          )}
-
-          {refused && (
-            <p className="onboarding-start-cap" role="alert" data-testid="onboarding-start-cap">
-              {t("session.paths.subscribeCap", { cap: SUBSCRIPTION_CAP })}
-            </p>
-          )}
-
-        </>
+                </span>
+                <span className="onboarding-start-check" aria-hidden="true" />
+              </button>
+            );
+          })}
+        </div>
+      )}
+      {refused && (
+        <p className="onboarding-start-cap" role="alert" data-testid="onboarding-start-cap">
+          {t("session.paths.subscribeCap", { cap: SUBSCRIPTION_CAP })}
+        </p>
       )}
     </div>
   );

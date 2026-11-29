@@ -339,9 +339,12 @@
         "technique": "Równe, czyste kostkowanie to podstawa każdej szybkiej frazy.",
         "speed": "Twoja technika jest już solidna, więc od razu przechodzisz do szybkości."
       },
-      "lead": "Wybierz, czego chcesz najbardziej, albo naciśnij Dalej i zacznij tam, gdzie zaczyna większość.",
-      "leadNext": "Wybierz, czego chcesz najbardziej, albo naciśnij Dalej i zostań na swojej ścieżce.",
-      "allPaths": "Wybierz ścieżkę samodzielnie"
+      "lead": "Wybierz jedną albo naciśnij Dalej, by zacząć od ścieżki {{path}}.",
+      "leadNext": "Wybierz jedną albo naciśnij Dalej, by zostać przy ścieżce {{path}}.",
+      "allPaths": "Wybierz ścieżkę samodzielnie",
+      "pathTitle": "Wybierz ścieżkę",
+      "levelLead": "Wybierz jeden albo naciśnij Dalej, by zacząć od poziomu {{level}}.",
+      "pathLead": "Wybierz dział, potem ścieżkę."
     }
   },
   "whatsNew": {

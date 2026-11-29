@@ -372,3 +372,82 @@ body:has(.main-window.is-mobile .session-body:is([data-testid="session-result"],
   left: auto;
   right: 0;
 }
+
+/* The first run never scrolls on a phone (the owner, 2026-11-28: "The wizard
+   should not be something a user has to scroll"). The welcome screen is the
+   tallest; on a phone it drops the version line (Settings › About has it) and
+   sets its mark, wordmark and line a size down, so it fits a 360x640 screen
+   with the system's bars and Android's largest text. wizard-fit.spec.ts holds
+   every step to that. */
+.onboarding-overlay[data-mobile] .onboarding-welcome {
+  gap: 10px;
+  padding: 0;
+}
+.onboarding-overlay[data-mobile] .onboarding-welcome-footer {
+  display: none;
+}
+.onboarding-overlay[data-mobile] .onboarding-logo svg {
+  width: 44px;
+  height: 44px;
+}
+.onboarding-overlay[data-mobile] .onboarding-welcome-title {
+  font-size: clamp(36px, min(7.5vh, 14vw), 64px);
+}
+.onboarding-overlay[data-mobile] .onboarding-welcome-tagline {
+  font-size: 15px;
+}
+.onboarding-overlay[data-mobile] .onboarding-welcome-actions {
+  margin-top: 0;
+}
+.onboarding-overlay[data-mobile] .onboarding-welcome-actions .onboarding-btn-primary {
+  font-size: 19px;
+  padding: 11px 18px;
+}
+.onboarding-overlay[data-mobile] .onboarding-look {
+  margin-top: 2px;
+  padding-top: 10px;
+  gap: 4px;
+}
+/* The steps' answers a little tighter on a phone: four of them, and the way
+   to every Path, fit under the question at the largest text. */
+.onboarding-overlay[data-mobile] .onboarding-start-goals,
+.onboarding-overlay[data-mobile] .onboarding-start-levels {
+  gap: 6px;
+}
+.onboarding-overlay[data-mobile] :is(.onboarding-start-goal, .onboarding-start-level) {
+  min-height: 52px;
+  padding: 8px 12px;
+}
+.onboarding-overlay[data-mobile] .onboarding-step {
+  gap: 10px;
+}
+
+/* A short phone (the 640 px floor, or less once the system's bars and large
+   text take their share): the card keeps closer to the edges and its parts
+   closer together, so "Where do you start?", its four answers and the way to
+   every Path still fit at Android's largest text without a scroll. */
+@media (max-height: 700px) {
+  .onboarding-overlay[data-mobile] {
+    padding-top: calc(8px + var(--safe-top));
+    padding-bottom: calc(8px + var(--safe-bottom));
+    padding-left: calc(12px + var(--safe-left));
+    padding-right: calc(12px + var(--safe-right));
+  }
+  .onboarding-overlay[data-mobile] .onboarding-card {
+    padding: 14px 14px 10px;
+    gap: 10px;
+  }
+  .onboarding-overlay[data-mobile] .onboarding-step {
+    gap: 8px;
+  }
+  .onboarding-overlay[data-mobile] .onboarding-step-title {
+    font-size: calc(24px * var(--heading-scale, 1));
+  }
+  .onboarding-overlay[data-mobile] :is(.onboarding-start-goal, .onboarding-start-level) {
+    min-height: 48px;
+    padding: 6px 12px;
+  }
+  .onboarding-overlay[data-mobile] .onboarding-start-all-toggle {
+    min-height: 44px;
+  }
+}

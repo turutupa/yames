@@ -339,9 +339,12 @@
         "technique": "Düzenli, temiz pena her hızlı cümlenin temelidir.",
         "speed": "Tekniğin zaten sağlam, o yüzden doğrudan hıza geçiyorsun."
       },
-      "lead": "En çok istediğini seç ya da çoğu oyuncunun başladığı yerden başlamak için İleri'ye bas.",
-      "leadNext": "En çok istediğini seç ya da Yolunda kalmak için İleri'ye bas.",
-      "allPaths": "Kendim bir Yol seçeyim"
+      "lead": "Birini seç ya da {{path}} ile başlamak için İleri'ye bas.",
+      "leadNext": "Birini seç ya da {{path}} ile devam etmek için İleri'ye bas.",
+      "allPaths": "Kendim bir Yol seçeyim",
+      "pathTitle": "Bir Yol seç",
+      "levelLead": "Birini seç ya da {{level}} ile başlamak için İleri'ye bas.",
+      "pathLead": "Önce bir alan, sonra bir Yol seç."
     }
   },
   "whatsNew": {
