@@ -372,3 +372,52 @@ body:has(.main-window.is-mobile .session-body:is([data-testid="session-result"],
   left: auto;
   right: 0;
 }
+
+/* The first run never scrolls on a phone (the owner, 2026-11-28: "The wizard
+   should not be something a user has to scroll"). The welcome screen is the
+   tallest; on a phone it drops the version line (Settings › About has it) and
+   sets its mark, wordmark and line a size down, so it fits a 360x640 screen
+   with the system's bars and Android's largest text. wizard-fit.spec.ts holds
+   every step to that. */
+.onboarding-overlay[data-mobile] .onboarding-welcome {
+  gap: 10px;
+  padding: 0;
+}
+.onboarding-overlay[data-mobile] .onboarding-welcome-footer {
+  display: none;
+}
+.onboarding-overlay[data-mobile] .onboarding-logo svg {
+  width: 44px;
+  height: 44px;
+}
+.onboarding-overlay[data-mobile] .onboarding-welcome-title {
+  font-size: clamp(36px, min(7.5vh, 14vw), 64px);
+}
+.onboarding-overlay[data-mobile] .onboarding-welcome-tagline {
+  font-size: 15px;
+}
+.onboarding-overlay[data-mobile] .onboarding-welcome-actions {
+  margin-top: 0;
+}
+.onboarding-overlay[data-mobile] .onboarding-welcome-actions .onboarding-btn-primary {
+  font-size: 19px;
+  padding: 11px 18px;
+}
+.onboarding-overlay[data-mobile] .onboarding-look {
+  margin-top: 2px;
+  padding-top: 10px;
+  gap: 4px;
+}
+/* The steps' answers a little tighter on a phone: four of them, and the way
+   to every Path, fit under the question at the largest text. */
+.onboarding-overlay[data-mobile] .onboarding-start-goals,
+.onboarding-overlay[data-mobile] .onboarding-start-levels {
+  gap: 6px;
+}
+.onboarding-overlay[data-mobile] :is(.onboarding-start-goal, .onboarding-start-level) {
+  min-height: 52px;
+  padding: 8px 12px;
+}
+.onboarding-overlay[data-mobile] .onboarding-step {
+  gap: 10px;
+}

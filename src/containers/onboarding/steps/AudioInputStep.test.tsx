@@ -341,6 +341,8 @@ describe("W5/W6 — the isEnabled matrix", () => {
       "welcome",
       "instrument",
       "start",
+      "start-path",
+      "start-level",
       "audio-input",
       "hear-it-work",
       "coach",

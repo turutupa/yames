@@ -85,11 +85,13 @@ describe("MetronomeView on desktop", () => {
 });
 
 describe("the onboarding wizard on desktop", () => {
-  it("is eight steps: \"Sound & look\" left on 2026-11-28 (the theme is on the welcome screen)", () => {
+  it("\"Sound & look\" left on 2026-11-28 (the theme is on the welcome screen); where to start is two questions and a Paths screen", () => {
     expect(ONBOARDING_STEPS.map((s) => s.id)).toEqual([
       "welcome",
       "instrument",
       "start",
+      "start-path",
+      "start-level",
       "audio-input",
       "hear-it-work",
       "coach",

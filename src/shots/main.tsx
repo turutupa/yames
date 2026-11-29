@@ -232,13 +232,26 @@ async function drive() {
       button(i18n.t("onboarding.next"))!.click();
       // "Where do you start?": the Paths load, Rhythm Foundations is staged
       // (or what the answer recommends), Next starts it.
-      await until("the Paths to start on", () => !!document.querySelector('[data-testid="onboarding-start-why"]'), 20000);
+      await until("the Paths to start on", () => !!document.querySelector("[data-goal]"), 20000);
       const { goal } = shot!.firstRun;
       if (goal) {
         document.querySelector<HTMLButtonElement>(`[data-goal="${goal}"]`)!.click();
         await until("the answer", () => document.querySelector(`[data-goal="${goal}"]`)?.getAttribute("aria-pressed") === "true");
       }
-      if (stop !== "start") {
+      // Next, once the step has said it may be pressed (a click on a
+      // disabled button is lost, and the scene then waits forever).
+      const nextReady = () => !!button(i18n.t("onboarding.next")) && !button(i18n.t("onboarding.next"))!.disabled;
+      if (stop === "startPath") {
+        // "Choose a Path yourself" opens its own screen (2026-11-28).
+        document.querySelector<HTMLButtonElement>(".onboarding-start-all-toggle")!.click();
+        await until("the Paths screen", () => !!document.querySelector('[data-testid="onboarding-start-pick"]'));
+      } else if (stop !== "start") {
+        // Step B, the Level, then on.
+        await until("Next", nextReady);
+        await pressUntil("the Level step", () => button(i18n.t("onboarding.next"))?.click(), () => !!document.querySelector('[data-testid="onboarding-start-level"]'));
+      }
+      if (stop !== "start" && stop !== "startPath" && stop !== "startLevel") {
+        await until("Next", nextReady);
         button(i18n.t("onboarding.next"))!.click();
         const start = () => button(i18n.t("onboarding.ready.start"));
         if (IS_MOBILE && stop === "ready") {

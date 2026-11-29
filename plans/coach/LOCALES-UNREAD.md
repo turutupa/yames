@@ -17,8 +17,10 @@ listed here, not fixed in a leg.
 | `session:session.practice.playAlong` | c3a28c88 | beginner play-along | "Play along (ungraded)" |
 | `session:session.practice.stopPlayAlong` | c3a28c88 | beginner play-along | "Stop play-along" |
 | `session:session.practice.playAlongPlain` | pending | beginner play-along | "Play along" on an already ungraded Ready screen |
-| `onboarding:onboarding.start.lead` (new) | pending | fw-wizard | "Pick what you want most, or press Next to start where most players do." |
-| `onboarding:onboarding.start.leadNext` (new) | pending | fw-wizard | "Pick what you want most, or press Next to keep the Path you are on." |
+| `onboarding:onboarding.start.lead` (new, changed in fw-wizard 2) | pending | fw-wizard | "Pick one, or press Next to start with {{path}}." |
+| `onboarding:onboarding.start.leadNext` (new, changed in fw-wizard 2) | pending | fw-wizard | "Pick one, or press Next to keep {{path}}." |
+| `onboarding:onboarding.start.pathTitle` (new) | pending | fw-wizard 2 | "Choose a Path" (the title of the screen "Choose a Path yourself" opens) |
+| `onboarding:onboarding.start.levelLead` (new) | pending | fw-wizard 2 | "Pick one, or press Next to start at {{level}}." |
 | `onboarding:onboarding.start.allPaths` (new) | pending | fw-wizard | "Choose a Path yourself" |
 | `onboarding:onboarding.welcome.look` (new) | pending | fw-wizard | "Theme: {{name}}" (the old `soundLook.themeHeading` + a colon) |
 | `onboarding:onboarding.welcome.moreLooks` (moved) | pending | fw-wizard | "More themes in Settings" (the old `soundLook.moreThemes`, unchanged) |

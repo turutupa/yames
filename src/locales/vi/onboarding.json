@@ -339,9 +339,11 @@
         "technique": "Gảy đều và sạch là nền của mọi câu nhạc nhanh.",
         "speed": "Kỹ thuật của bạn đã vững, nên bạn đi thẳng vào tốc độ."
       },
-      "lead": "Chọn điều bạn muốn nhất, hoặc bấm Tiếp để bắt đầu ở nơi hầu hết người chơi bắt đầu.",
-      "leadNext": "Chọn điều bạn muốn nhất, hoặc bấm Tiếp để giữ Lộ trình hiện tại.",
-      "allPaths": "Tự chọn Lộ trình"
+      "lead": "Chọn một, hoặc bấm Tiếp để bắt đầu với {{path}}.",
+      "leadNext": "Chọn một, hoặc bấm Tiếp để tiếp tục {{path}}.",
+      "allPaths": "Tự chọn Lộ trình",
+      "pathTitle": "Chọn một Lộ trình",
+      "levelLead": "Chọn một, hoặc bấm Tiếp để bắt đầu ở {{level}}."
     }
   },
   "whatsNew": {

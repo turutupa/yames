@@ -309,7 +309,11 @@ export function OnboardingWizard({
   // Chromium draws the keyboard ring on a control focused by script unless the
   // last input was a pointer press *on the element that had focus*; a click on
   // Next that unmounts its step does not count, so it has to be tracked here.
-  const lastInputRef = useRef<"pointer" | "keyboard">("keyboard");
+  // A touch screen starts as "pointer": the first screen a phone shows must
+  // not open with a ring round its button (2026-11-28, the owner's shots).
+  const lastInputRef = useRef<"pointer" | "keyboard">(
+    typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches ? "pointer" : "keyboard",
+  );
   useEffect(() => {
     if (!open) return;
     const onPointer = () => {
@@ -349,8 +353,12 @@ export function OnboardingWizard({
     // a ring on that card after a mouse click reads as "this one is selected".
     // Then the card itself takes focus (tabIndex -1, no ring), and Tab still
     // goes to the first option. A keyboard player keeps the ring on it.
-    const optionFirst = !chosen && !!first?.matches("[aria-pressed]");
-    if (optionFirst && lastInputRef.current === "pointer") {
+    // After a tap or a click, the step's controls take no focus at all, not
+    // only its option cards: a script focus there draws the keyboard ring
+    // (a double ring round "Go to Today" and "Back" on a phone, 2026-11-28).
+    // Focus rings are for the keyboard; Tab from the card reaches the first
+    // control, which then draws its own.
+    if (lastInputRef.current === "pointer") {
       card.focus({ preventScroll: true });
       return;
     }
@@ -607,11 +615,11 @@ export function OnboardingWizard({
                 {/* "How will I hear you?" says "Skip, I'll set this up
                     later" in its own body; a second Skip beside it made
                     three ways out (acceptance pass 2, P2-11). "Where do you
-                    start?" needs none either: with no answer, Next starts
+                    start?" (its three screens) needs none either: with no answer, Next starts
                     where most players do, and a Skip beside it read as a
                     different, unexplained outcome (review panel,
                     2026-11-28). */}
-                {current !== "audio-input" && current !== "start" && (
+                {current !== "audio-input" && !current?.startsWith("start") && (
                   <button
                     type="button"
                     className="onboarding-btn onboarding-btn-ghost onboarding-skip"

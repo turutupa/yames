@@ -452,6 +452,10 @@ export interface Shot {
       | "instrument"
       /** "Where do you start?": Rhythm Foundations staged, or what `goal` recommends. */
       | "start"
+      /** "Choose a Path", opened from it (2026-11-28). */
+      | "startPath"
+      /** The Level in the Path staged (2026-11-28). */
+      | "startLevel"
       /** W5's question, "Should Yames listen to your playing and grade it?" (2026-11-18). */
       | "inputAsk"
       | "input"
@@ -941,7 +945,7 @@ export const SHOTS: Shot[] = [
     settleMs: 300,
   },
   // The first run (MVP). Not on the site: the layout suite opens them.
-  ...(["welcome", "instrument", "start", "inputAsk", "input", "inputSilent", "inputNone", "handsFree", "coach", "ready"] as const).map(
+  ...(["welcome", "instrument", "start", "startPath", "startLevel", "inputAsk", "input", "inputSilent", "inputNone", "handsFree", "coach", "ready"] as const).map(
     (stop): Shot => ({
       id: `firstrun-${stop.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
       suffix: `firstrun-${stop.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
@@ -970,6 +974,15 @@ export const SHOTS: Shot[] = [
       suffix: `firstrun-start-${goal}`,
       window: "main",
       firstRun: { stop: "start", goal },
+      width: 1400,
+      height: 900,
+      settleMs: 300,
+    },
+    {
+      id: `firstrun-start-level-${goal}`,
+      suffix: `firstrun-start-level-${goal}`,
+      window: "main",
+      firstRun: { stop: "startLevel", goal },
       width: 1400,
       height: 900,
       settleMs: 300,
@@ -2558,6 +2571,9 @@ export const PHONE_LEARNING_SCENES = [
   "firstrun-instrument",
   "firstrun-start",
   "firstrun-start-harmony",
+  "firstrun-start-path",
+  "firstrun-start-level",
+  "firstrun-start-level-harmony",
   "firstrun-ready",
   "firstrun-ready-harmony",
   "today-first",

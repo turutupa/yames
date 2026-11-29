@@ -339,9 +339,11 @@
         "technique": "Even, clean picking is what every fast line is built on.",
         "speed": "Your technique is already solid, so you go straight to speed."
       },
-      "lead": "Pick what you want most, or press Next to start where most players do.",
-      "leadNext": "Pick what you want most, or press Next to keep the Path you are on.",
-      "allPaths": "Choose a Path yourself"
+      "lead": "Pick one, or press Next to start with {{path}}.",
+      "leadNext": "Pick one, or press Next to keep {{path}}.",
+      "allPaths": "Choose a Path yourself",
+      "pathTitle": "Choose a Path",
+      "levelLead": "Pick one, or press Next to start at {{level}}."
     }
   },
   "whatsNew": {

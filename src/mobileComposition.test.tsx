@@ -307,6 +307,8 @@ describe("the onboarding wizard on a phone", () => {
       "welcome",
       "instrument",
       "start",
+      "start-path",
+      "start-level",
       "ready",
     ]);
   });

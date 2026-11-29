@@ -98,6 +98,8 @@ const WIZARD = [
   "firstrun-welcome",
   "firstrun-instrument",
   "firstrun-start",
+  "firstrun-start-path",
+  "firstrun-start-level",
   "firstrun-input",
   "firstrun-input-none",
   "firstrun-hands-free",
