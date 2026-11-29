@@ -63,6 +63,17 @@ async function withInsets(page: Page, textZoom = 1) {
       const root = document.documentElement;
       root.style.setProperty("--safe-top", `${top}px`);
       root.style.setProperty("--safe-bottom", `${bottom}px`);
+      // Ivory's body face is Georgia, which this Linux does not have: it set
+      // Liberation Serif (Times' metrics, narrow), while Windows sets Georgia
+      // and an Android phone Noto Serif, both much wider, and the answers
+      // wrapped there (the RTX gate, 2026-11-29). DejaVu Serif, wider than
+      // either, stands in for them here; where Georgia exists it is used.
+      if (root.dataset.theme === "ivory") {
+        const wide = "'Georgia', 'DejaVu Serif', 'Noto Serif', serif";
+        root.style.setProperty("--font-family", wide);
+        root.style.setProperty("--font-body", wide);
+        document.body.style.fontFamily = wide;
+      }
       if (textZoom === 1) return;
       // Read every size first, then write: a write would change what the
       // next element inherits.

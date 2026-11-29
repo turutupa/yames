@@ -422,11 +422,11 @@ body:has(.main-window.is-mobile .session-body:is([data-testid="session-result"],
   gap: 10px;
 }
 
-/* A short phone (the 640 px floor, or less once the system's bars and large
-   text take their share): the card keeps closer to the edges and its parts
+/* A short or narrow phone (the 640 px floor, or less once the system's bars
+   and large text take their share; or 360 px wide, where large text wraps): the card keeps closer to the edges and its parts
    closer together, so "Where do you start?", its four answers and the way to
    every Path still fit at Android's largest text without a scroll. */
-@media (max-height: 700px) {
+@media (max-height: 700px), (max-width: 380px) {
   .onboarding-overlay[data-mobile] {
     padding-top: calc(4px + var(--safe-top));
     padding-bottom: calc(4px + var(--safe-bottom));
@@ -446,8 +446,21 @@ body:has(.main-window.is-mobile .session-body:is([data-testid="session-result"],
   .onboarding-overlay[data-mobile] :is(.onboarding-start-goals, .onboarding-start-levels) {
     gap: 4px;
   }
+  .onboarding-overlay[data-mobile] .onboarding-start-goal-name {
+    font-size: 0.875rem;
+    line-height: 1.2;
+  }
   .onboarding-overlay[data-mobile] .onboarding-start-goal-paths {
     font-size: 0.75rem;
+    line-height: 1.25;
+  }
+  .onboarding-overlay[data-mobile] .onboarding-step-subtitle {
+    line-height: 1.35;
+  }
+  /* The empty ring of an unchosen answer gives its width back to the words
+     (fewer of them wrap); the chosen answer keeps its filled check. */
+  .onboarding-overlay[data-mobile] :is(.onboarding-start-goal, .onboarding-start-level):not(.selected) .onboarding-start-check {
+    display: none;
   }
   .onboarding-overlay[data-mobile] .onboarding-step-title {
     font-size: calc(24px * var(--heading-scale, 1));
