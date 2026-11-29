@@ -182,8 +182,16 @@ export function useOnboarding(
           // Paint it now: the backend's answer comes back as a state event a
           // round trip later, and the wizard opens on this tick.
           applyTheme(getThemeById(theme));
-          await setTheme(theme).catch(() => {});
-          await storeSave(FIRST_RUN_THEME_KEY, true).catch(() => {});
+          const saved = await setTheme(theme).then(
+            () => true,
+            () => false,
+          );
+          if (saved) {
+            await storeSave(FIRST_RUN_THEME_KEY, true).catch(() => {});
+          } else {
+            // The backend kept its theme: show that one again, and try again next launch.
+            applyTheme(getThemeById(storedTheme ?? "mono"));
+          }
           if (cancelled) return;
         }
         setFirstRun(true);

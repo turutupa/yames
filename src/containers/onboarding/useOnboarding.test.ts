@@ -102,6 +102,16 @@ describe("the first-load theme (fw-wizard, 2026-11-28)", () => {
     expect(values.get(FIRST_RUN_THEME_KEY)).toBe(true);
   });
 
+  it("a backend that refuses the theme leaves the page in its theme, unstamped, to try again", async () => {
+    setInvokeResponse("set_theme", () => {
+      throw new Error("backend down");
+    });
+    const { result } = await mount();
+    await waitFor(() => expect(result.current.state.status).toBe("welcome"));
+    expect(document.documentElement.dataset.theme).toBe("mono");
+    expect(values.get(FIRST_RUN_THEME_KEY)).toBeUndefined();
+  });
+
   it("an existing player with no theme key (Mono by default) keeps Mono", async () => {
     values.set("instrument", "bass");
     const { result } = await mount();

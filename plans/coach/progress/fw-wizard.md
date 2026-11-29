@@ -86,8 +86,49 @@ those needs the decision in Rust (an empty store restores as Ember in memory, un
   Path list opening when a re-run's progress arrives late, a `.catch` on the swatch tap, a machine test that jumped to
   the removed step id. Noted: the case-1 player from an older build (above).
 
-The fixes were re-read by the same three reviewers (verdicts below).
+The fixes were re-read by the same three reviewers:
 
-## Gates
+- **Designer: ship.** Busyness now welcome 3, start 3, ready 2. Optional: drop the why line above the Level (kept:
+  it says why this Path), the Ivory swatches' dark discs (each swatch is its theme's own page colour, by design).
+- **Guitarist: good to go.** Optional: a few px under the result card at 360 px (done: 8 px), the two button names
+  (the owner's call, card #162).
+- **Tech: approve.** Nits done in the last commit: the Level's description, left only as a `title`, is gone with its
+  dead CSS; a backend that refuses the first-load theme leaves the page in its theme and the stamp unwritten, so the
+  next launch tries again (test, mutation-checked).
 
-See the report at the end of this file.
+## Commits
+
+1. `f3efd2f9` feat(wizard): the rework and the first-load theme.
+2. `fc20506f` fix(wizard): the panel's fixes.
+3. the last commit: the tech re-read's nits and the 8 px.
+
+Every behaviour change has a test that fails without it (mutation-checked by reverting each fix locally): the
+first-load rule and its stamp (`useOnboarding.test.ts`), W0's swatches, focus and persistence, W7's single line and
+repeated rows (`OnboardingWizard.test.tsx`), the phone's four steps and Ready (`mobileComposition.test.tsx`), the
+start step's lead, answers, track list, late progress and no Skip (`StartStep.test.tsx`).
+
+## Gates (through the queue, on the last commit's code)
+
+- `tsc --noEmit`: clean.
+- Full vitest: 575 files passed, 1 skipped; 54802 tests passed, 20 skipped.
+- Layout: `wizard-shots` (new: every step, phone 360 and desktop 1280, Ember/Mono/Ivory, fresh install opens in
+  Ember, nothing cut), `firstrun`, `settings`, `phone-header`, `phone-learning`, `phone-tabs`, `phone-transport`,
+  `theme-faces`, `themes-polish-shots` (skipped without `THEME_SHOTS_OUT`, as always), `tour`, `paths-prereq`,
+  `coach-settings`: 435 passed, 143 skipped, 0 failed.
+- No vitest snapshot or Playwright golden covers these screens; the pictures are in `fw-shots/wizard/`.
+- Locales: every new or moved string in all 15 locales, listed in `plans/coach/LOCALES-UNREAD.md`; removed keys in
+  `DELIBERATELY_REMOVED` (`src/test/parity/localeKeys.test.ts`); the new store key in `manifest.json`.
+
+## Pictures
+
+`/home/dgx-personal/projects/fw-shots/wizard/`: `owner/` (the owner's two), `before/` and `after/` (each step,
+`phone-*` at 360 and `desktop-*` at 1280, in ember, mono and ivory; `*-welcome-fresh-*` is a fresh install),
+`review/` (the strips the panel read).
+
+## Left for the owner
+
+- The first frames of a fresh install are still Mono until the store is read (card #161: decide it in Rust; needs
+  the settings-store reviewer).
+- Desktop's Coach and Footswitch steps are still the busiest screens; "Go to Today" and "Just give me the click"
+  could be clearer (card #162, ideas).
+- Not checked on a real phone: the pictures are the phone build in Chromium at 360 px.

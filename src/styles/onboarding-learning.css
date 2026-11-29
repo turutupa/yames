@@ -16,6 +16,8 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  /* The result card's edge clears the footer's rule when scrolled to the end. */
+  padding-bottom: 8px;
 }
 .onboarding-overlay .onboarding-card[data-step="start"] {
   max-width: 560px;
@@ -174,9 +176,6 @@
   font-size: 0.75rem;
   line-height: 1.45;
   color: var(--text-secondary);
-}
-.onboarding-start-about-who {
-  color: var(--text-primary);
 }
 .onboarding-start-loading,
 .onboarding-start-cap {

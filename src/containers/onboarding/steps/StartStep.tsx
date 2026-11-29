@@ -32,7 +32,6 @@ import type { PlayerProgress } from "../../../session/progress";
 import { SUBSCRIPTION_CAP } from "../../../session/rotation";
 import { pathTracks } from "../../../session/tracks";
 import { levelsOf } from "../../../session/variants";
-import { levelSubtitle } from "../../session/PathsView";
 import { useWizardEnv } from "../WizardContext";
 import type { WizardStepProps } from "./types";
 import { START_GOALS, recommendStart } from "./startRecommendation";
@@ -317,7 +316,7 @@ export function StartStep(_props: WizardStepProps) {
                       means for this Path, without its own description. */}
                   {entry && (
                     <p className="onboarding-start-about" data-testid="onboarding-start-about">
-                      <span className="onboarding-start-about-at" title={levelSubtitle(level)}>
+                      <span className="onboarding-start-about-at">
                         {t("session.paths.levelStartsAt", { n: entry.order, title: entry.title })}
                       </span>
                     </p>
