@@ -355,20 +355,18 @@
   flex-direction: column;
   gap: 1px;
 }
+/* Wrapped, never cut: at large text a Step's name runs to two lines rather
+   than end in "…" (2026-11-29). */
 .onboarding-first-session-step {
   font-size: 0.875rem;
   line-height: 1.3;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 .onboarding-first-session-role {
   font-size: 0.75rem;
   line-height: 1.3;
   color: var(--text-tertiary);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
 }
 .onboarding-first-session-min {
   flex: 0 0 auto;
