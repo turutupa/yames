@@ -428,24 +428,33 @@ body:has(.main-window.is-mobile .session-body:is([data-testid="session-result"],
    every Path still fit at Android's largest text without a scroll. */
 @media (max-height: 700px) {
   .onboarding-overlay[data-mobile] {
-    padding-top: calc(8px + var(--safe-top));
-    padding-bottom: calc(8px + var(--safe-bottom));
+    padding-top: calc(4px + var(--safe-top));
+    padding-bottom: calc(4px + var(--safe-bottom));
     padding-left: calc(12px + var(--safe-left));
     padding-right: calc(12px + var(--safe-right));
   }
   .onboarding-overlay[data-mobile] .onboarding-card {
-    padding: 14px 14px 10px;
-    gap: 10px;
+    padding: 12px 14px 8px;
+    gap: 8px;
   }
   .onboarding-overlay[data-mobile] .onboarding-step {
-    gap: 8px;
+    gap: 6px;
+  }
+  /* Windows sets these faces a little taller than Linux at large text (the
+     RTX gate, 2026-11-29): the answers' second line a step smaller and the
+     answers closer, so "Where do you start?" keeps room to spare. */
+  .onboarding-overlay[data-mobile] :is(.onboarding-start-goals, .onboarding-start-levels) {
+    gap: 4px;
+  }
+  .onboarding-overlay[data-mobile] .onboarding-start-goal-paths {
+    font-size: 0.75rem;
   }
   .onboarding-overlay[data-mobile] .onboarding-step-title {
     font-size: calc(24px * var(--heading-scale, 1));
   }
   .onboarding-overlay[data-mobile] :is(.onboarding-start-goal, .onboarding-start-level) {
     min-height: 48px;
-    padding: 6px 12px;
+    padding: 4px 12px;
   }
   .onboarding-overlay[data-mobile] .onboarding-start-all-toggle {
     min-height: 44px;
