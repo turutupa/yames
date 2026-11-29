@@ -3776,6 +3776,18 @@ body[data-sheet-maximized] .rail {
  * no timeline and keeps the bar at rest. A webview that cannot do any of
  * that gets the filled bar and its hairline all the time.
  */
+.main-window.is-mobile {
+  --phone-bar-h: 48px;
+  /* The one edge both bars draw, the bar's underside and Start's dock's top
+     (session.css): the ink at 12%, which is a line on paper and on black
+     alike (`--border` is 6% white on Obsidian, which is not). The shade is
+     black: a shade of the ink on a dark theme is a glow. */
+  --phone-edge: color-mix(in srgb, var(--text-primary) 12%, transparent);
+  --phone-shade: rgb(0 0 0 / 0.45);
+}
+[data-theme-group="light"] .main-window.is-mobile {
+  --phone-shade: rgb(0 0 0 / 0.1);
+}
 .main-window.is-mobile .main-header {
   position: sticky;
   top: 0;
@@ -3783,24 +3795,38 @@ body[data-sheet-maximized] .rail {
 }
 .main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) {
   /* What a focus move or `scrollIntoView` lands on is not put under the bar. */
-  scroll-padding-top: 56px;
+  scroll-padding-top: calc(var(--phone-bar-h) + 8px);
 }
 /* Edge to edge (the learning pages took its gutters away, session.css), so
-   its fill reaches both sides of the screen. */
+   its fill reaches both sides of the screen; the last glyph's edge sits on
+   the page's gutter. */
 .main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) > .main-header {
-  margin: 0 calc(-14px - var(--safe-right)) 0 calc(-14px - var(--safe-left));
-  padding: 0 calc(8px + var(--safe-right)) 0 calc(14px + var(--safe-left));
+  margin: 0 calc(-14px - var(--safe-right, 0px)) 0 calc(-14px - var(--safe-left, 0px));
+  padding: 0 calc(14px + var(--safe-right, 0px)) 0 calc(14px + var(--safe-left, 0px));
   background: transparent;
   border-bottom-color: transparent;
 }
+/* The fill, the hairline and the shade are one layer under the controls, and
+   only its opacity follows the scroll: the compositor can run that without
+   repainting the bar every frame. */
+.main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) > .main-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--bg-solid, var(--bg-primary));
+  border-bottom: 1px solid var(--phone-edge);
+  box-shadow: 0 6px 12px -8px var(--phone-shade);
+  opacity: 0;
+}
 @supports not (animation-timeline: scroll()) {
-  .main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) > .main-header {
-    background: var(--bg-solid, var(--bg-primary));
-    border-bottom-color: var(--border);
+  .main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) > .main-header::before {
+    opacity: 1;
   }
 }
 @supports (animation-timeline: scroll()) {
-  .main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) > .main-header {
+  .main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) > .main-header::before {
     animation: phone-bar-under linear both;
     animation-timeline: scroll(nearest block);
     animation-range: 0 16px;
@@ -3808,14 +3834,31 @@ body[data-sheet-maximized] .rail {
 }
 @keyframes phone-bar-under {
   from {
-    background-color: transparent;
-    border-bottom-color: transparent;
-    box-shadow: 0 10px 14px -14px transparent;
+    opacity: 0;
   }
   to {
-    background-color: var(--bg-solid);
-    border-bottom-color: var(--border);
-    box-shadow: 0 10px 14px -14px color-mix(in srgb, var(--text-primary) 35%, transparent);
+    opacity: 1;
+  }
+}
+
+/* While the click runs the bar recedes (the rule above this section), but a
+   bar that stays over the page cannot fade as a whole: at 55% its fill let
+   the page through it. On a phone the controls recede and the fill does not;
+   a control with focus brings them back, as before. */
+.main-window.is-mobile[data-playing="true"] .main-header {
+  opacity: 1;
+}
+.main-window.is-mobile[data-playing="true"] .main-header > * {
+  opacity: 0.55;
+  transition: opacity 0.45s ease;
+}
+.main-window.is-mobile[data-playing="true"] .main-header:focus-within > * {
+  opacity: 1;
+  transition: opacity 0.12s ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .main-window.is-mobile[data-playing="true"] .main-header > * {
+    transition: none;
   }
 }
 
@@ -3836,9 +3879,13 @@ body[data-sheet-maximized] .rail {
 /* The controls: glyphs on the bar, not four filled pills. Each is still a
    44px square to the thumb; only the fill is gone. Pressed, or with its menu
    open, a control takes the tint back, so a tap still answers. Ask keeps its
-   word and the accent: it is the one control here that is a place to go. */
+   word and the accent: it is the one control here that is a place to go.
+   And the input, when it is off, says so in words: a crossed microphone on
+   its own read as a status light, not as the way to set the input up (the
+   review panel's guitarist). Only the learning pages carry that chip on a
+   phone, and the bar's left half is empty there. */
 .main-window.is-mobile .main-header .header-actions {
-  gap: 2px;
+  gap: 4px;
 }
 .main-window.is-mobile .main-header .context-chip {
   min-width: 44px;
@@ -3864,6 +3911,16 @@ body[data-sheet-maximized] .rail {
 }
 .main-window.is-mobile .main-header .context-chip-volume {
   padding: 0 4px 0 10px;
+}
+.main-window.is-mobile .main-header button.context-chip-input[data-off] {
+  gap: 6px;
+}
+.main-window.is-mobile .main-header button.context-chip-input[data-off] .context-chip-label {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
 }
 
 /* Save, as the icon it already carries.

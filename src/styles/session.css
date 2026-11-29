@@ -1414,30 +1414,75 @@
   display: contents;
 }
 .main-window.is-mobile .session-today-dock {
+  /* The page's two gutters: the scroll's 14px and the page's own (14px, 26px
+     past 980px wide). */
+  --dock-bleed: 28px;
   order: 7;
   display: block;
   position: sticky;
   bottom: 0;
   z-index: 4;
   /* With a short plan it still sits on the bottom edge, not under the plan. */
-  margin: auto calc(-28px - var(--safe-right, 0px)) 0 calc(-28px - var(--safe-left, 0px));
-  padding: 10px calc(28px + var(--safe-right, 0px)) 10px calc(28px + var(--safe-left, 0px));
+  margin: auto calc(-1 * var(--dock-bleed) - var(--safe-right, 0px)) 0 calc(-1 * var(--dock-bleed) - var(--safe-left, 0px));
+  padding: 8px calc(var(--dock-bleed) + var(--safe-right, 0px)) 8px calc(var(--dock-bleed) + var(--safe-left, 0px));
   /* The page's colour, the one the bar at the top takes (shell.css). */
   background: var(--bg-solid, var(--l-bg));
-  border-top: 1px solid var(--l-line);
+}
+@media (min-width: 981px) {
+  .main-window.is-mobile .session-today-dock {
+    --dock-bleed: 40px;
+  }
+}
+/* Its edge, mirrored from the top bar's: there while the plan is passing
+   under the dock, gone over the last 16px of the scroll, where nothing is
+   under it any more (and absent on a plan too short to scroll). */
+.main-window.is-mobile .session-today-dock::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-top: 1px solid var(--phone-edge);
+  box-shadow: 0 -6px 12px -8px var(--phone-shade);
+  opacity: 0;
+}
+@supports not (animation-timeline: scroll()) {
+  .main-window.is-mobile .session-today-dock::before {
+    opacity: 1;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .main-window.is-mobile .session-today-dock::before {
+    animation: phone-dock-over linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: calc(100% - 16px) 100%;
+  }
+}
+@keyframes phone-dock-over {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
 }
 .main-window.is-mobile .session-today-dock > .session-big {
   flex-direction: row;
-  flex-wrap: wrap;
+  /* One line: the word keeps its size and what follows it is cut, so the
+     dock's height never changes with a step's name or a language. */
+  flex-wrap: nowrap;
   align-items: baseline;
   column-gap: 10px;
   min-height: 56px;
   font-size: 26px;
   box-shadow: none;
 }
+.main-window.is-mobile .session-today-dock .session-today-start-word {
+  flex: none;
+}
 /* ...and what a focus move scrolls to is not put under the dock either. */
 .main-window.is-mobile .main-content[data-view="today"] {
-  scroll-padding-bottom: 88px;
+  scroll-padding-bottom: 80px;
 }
 /* What Start plays first, in the page's reading face: the display face's
    letter-spaced caps (a monospace one in Obsidian) beside the word Start were
@@ -1489,6 +1534,14 @@
 /* The page scrolls under a Start bar that already says there is more. */
 .main-window.is-mobile .session-plan-more {
   display: none;
+}
+/* "Here for the tools? Open Tools": one line, the link's 44px box centred on
+   the question rather than its baseline dropped under it. */
+.main-window.is-mobile .session-page .session-today-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
 }
 .main-window.is-mobile .session-page .session-today-tools .session-link {
   display: inline-flex;

@@ -60,12 +60,13 @@ test.describe("Today's bars on a phone", () => {
           const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
           return { what: (n.getAttribute("class") ?? n.tagName).slice(0, 40), w: b.width, h: b.height, onTop: !!hit && bar.contains(hit) };
         });
-        return { top: r.top, bg: getComputedStyle(bar).backgroundColor, controls };
+        return { top: r.top, fill: Number(getComputedStyle(bar, "::before").opacity), bg: getComputedStyle(bar, "::before").backgroundColor, controls };
       });
       expect(Math.round(after.top), "the bar went up with the page").toBe(Math.round(before.top));
       expect(after.top, "the bar is under the status bar").toBeGreaterThanOrEqual(32);
       // Scrolled, it has a floor of its own: the page does not show through it.
-      expect(after.bg, "the bar is see-through with the page under it").not.toMatch(/rgba\(.*, 0\)$/);
+      expect(after.fill, "the bar's fill is not up with the page under it").toBeGreaterThan(0.99);
+      expect(after.bg, "the bar's fill is see-through").not.toMatch(/rgba\(.*, 0\)$/);
       expect(after.controls.length).toBeGreaterThanOrEqual(3);
       for (const c of after.controls) {
         expect(c.onTop, `${c.what} is covered by the page`).toBe(true);
@@ -73,6 +74,46 @@ test.describe("Today's bars on a phone", () => {
         expect(Math.round(c.w), `${c.what} is narrower than a thumb`).toBeGreaterThanOrEqual(44);
         expect(Math.round(c.h), `${c.what} is shorter than a thumb`).toBeGreaterThanOrEqual(44);
       }
+    });
+
+    test(`the bar has no fill at rest, at ${size.width}px`, async ({ page }) => {
+      await openShot(page, "today-first", size, "obsidian");
+      await phoneInsets(page);
+      const rest = await page.evaluate(() => {
+        const bar = document.querySelector(".main-header")!;
+        return { own: getComputedStyle(bar).backgroundColor, fill: Number(getComputedStyle(bar, "::before").opacity) };
+      });
+      expect(rest.own).toMatch(/rgba\(.*, 0\)$|transparent/);
+      expect(rest.fill, "the bar is a filled strip before anything is under it").toBeLessThan(0.01);
+    });
+
+    test(`the bar stays solid while the click runs, at ${size.width}px`, async ({ page }) => {
+      // The click's fade took the whole bar to 55%, fill and all: with the
+      // page scrolled under a sticky bar, that let the page through it.
+      await openShot(page, "today-first", size, "obsidian");
+      await phoneInsets(page);
+      await scrollTo(page, -1);
+      await page.evaluate(() => document.querySelector(".main-window")!.setAttribute("data-playing", "true"));
+      await page.waitForTimeout(600);
+      const m = await page.evaluate(() => {
+        const bar = document.querySelector(".main-header")!;
+        return {
+          bar: Number(getComputedStyle(bar).opacity),
+          fill: Number(getComputedStyle(bar, "::before").opacity),
+          controls: Number(getComputedStyle(bar.querySelector(".header-actions")!).opacity),
+        };
+      });
+      expect(m.bar * m.fill, "the bar's fill fades with the click and the page shows through").toBeGreaterThan(0.99);
+      expect(m.controls, "the controls no longer recede while the click runs").toBeLessThan(0.9);
+    });
+
+    test(`Paths keeps its bar too, at ${size.width}px`, async ({ page }) => {
+      await openShot(page, "paths", size, "ivory");
+      await phoneInsets(page);
+      const top = await page.evaluate(() => document.querySelector(".main-header")!.getBoundingClientRect().top);
+      await scrollTo(page, 600);
+      const after = await page.evaluate(() => document.querySelector(".main-header")!.getBoundingClientRect().top);
+      expect(Math.round(after)).toBe(Math.round(top));
     });
 
     test(`no empty band between the bar and the title, at ${size.width}px`, async ({ page }) => {
@@ -159,6 +200,26 @@ test.describe("Today's bars on a phone", () => {
         return { sameLine: Math.abs(word.bottom - n.bottom) < 12, spacing: getComputedStyle(next).letterSpacing };
       });
       expect(m.sameLine, "what Start plays first went under the word").toBe(true);
+
+      // And a name far too long for it is cut, not wrapped: the dock keeps
+      // its height whatever the step is called or the language is.
+      const h0 = await page.evaluate(() => document.querySelector('[data-testid="today-dock"]')!.getBoundingClientRect().height);
+      await page.$eval(".session-today-start-next", (el) => {
+        el.textContent = "Alternate picking across three strings with string skipping, slowly";
+      });
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const long = await page.evaluate(() => {
+        const next = document.querySelector(".session-today-start-next")!;
+        const word = document.querySelector(".session-today-start-word")!.getBoundingClientRect();
+        return {
+          h: document.querySelector('[data-testid="today-dock"]')!.getBoundingClientRect().height,
+          cut: next.scrollWidth > next.clientWidth + 1,
+          sameLine: Math.abs(word.bottom - next.getBoundingClientRect().bottom) < 12,
+        };
+      });
+      expect(long.sameLine, "a long name went under the word").toBe(true);
+      expect(long.cut, "a long name is not cut with an ellipsis").toBe(true);
+      expect(Math.round(long.h), "the dock grew with a long name").toBe(Math.round(h0));
       // The reading face, not the display face's letter-spaced caps.
       expect(m.spacing === "normal" || m.spacing === "0px", `letter-spacing ${m.spacing}`).toBe(true);
     });
