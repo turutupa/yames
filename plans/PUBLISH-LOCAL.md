@@ -8,11 +8,15 @@ the builds come from:
 - **Windows on ARM.** A native `aarch64` NSIS installer, built on the RTX by hidden jobq jobs
   (`plans/coach/tools/rtx/installer-rtx.sh`, as `dgx-delgado`, lock `coach-rtx-build`), then
   fetched back to the DGX by one more hidden job (`scp.exe -B` to `dgx:`).
-- **Android.** The arm64 APK, built on the DGX by `~dgx-delgado/scratch/yames-android/build-apk.sh`
-  as a jobq job, signed with the TEST key (the same certificate as every CI beta, so each one
-  updates the last).
-- **Signing.** The updater signature is made **on the DGX** with `npx tauri signer sign` and the
-  key in `~/secrets/tauri-updater.key`. The key never goes to the RTX.
+- **Android.** The arm64 APK, built on the DGX by this checkout's `scripts/build-apk-publish.sh` as a
+  low-priority jobq job (as `dgx-delgado`, in the worktree `~/projects/yames-publish-apk`), signed
+  with the TEST key (the same certificate as every CI beta and the hand-installed relay builds, so
+  each one updates the last). It runs the commit's own `scripts/build-android-local.sh` with the
+  version given whole (`X.Y.Z-beta.N`, so `--base` applies to Android too) and a cargo target of its
+  own (`~dgx-delgado/scratch/yames-target-publish-apk`); see "Android build" below.
+- **Signing.** The updater signature is made **on the DGX** by a pinned private copy of the Tauri
+  CLI's `signer sign` (`--setup-signer`, never `npx`), with the key in `~/secrets/tauri-updater.key`.
+  The key never goes to the RTX.
 
 ## What it publishes
 
@@ -57,15 +61,42 @@ update from inside the app: the first beta goes on by hand, and only then does i
 later hand-built `-local` installer would take that PC off the beta channel again. Build test
 installers as betas (`BETA_VERSION=` in `installer-rtx.sh`, or this script) from now on.
 
-`build-apk.sh` numbers the APK from `tauri.conf.json` (`1.3.0-beta.N`). With a higher `--base`, pass
-`--no-android`, or `--apk` with a file built as the same version.
+The APK is built as the same version. Its versionCode is `(X*10000 + Y*100 + Z)*10000 + N`
+(`build.gradle.kts`, `betaVersionCode`): `1.3.1-beta.24` is `103010024`, above `1.3.0-beta.22`'s
+`103000022`. The script refuses an APK whose code is not above both the live `android-beta.json`'s
+and `APK_MIN_CODE` (default `103000022`, the highest build installed by hand), because Android only
+takes a strictly higher code as an update.
+
+## Android build
+
+`scripts/build-apk-publish.sh` (run by the script, never by hand) does what
+`~dgx-delgado/scratch/yames-android/build-apk.sh` does for the relay lanes, plus two things:
+
+- **The version.** A copy of the commit's `build-android-local.sh` (in the worktree's ignored `build/`)
+  has its `VERSION=` line replaced by `YAMES_BETA_VERSION`. It stops if that line is not found.
+- **Tauri's generated files.** `tauri`'s build script writes
+  `gen/android/app/src/main/java/com/yames/metronome/generated/TauriActivity.kt` and
+  `app/proguard-tauri.pro` into the worktree. It has no `rerun-if-env-changed` for the project path,
+  so a cargo target shared with another worktree never writes them into a new one, and
+  `MainActivity.kt` fails with `Unresolved reference: TauriActivity` (2026-11-28). The publish worktree
+  has its own target (the first build there is cold), and if the files are missing anyway, the
+  builder removes tauri's `run-build-script` fingerprint so cargo runs it again. After the build it
+  checks both files exist.
+
+The script then checks the APK: versionName, versionCode, package, `REQUEST_INSTALL_PACKAGES`, the
+test certificate, the beta bundle (`check-mobile-bundle.mjs --beta`), and the launcher icon
+(`scripts/apk-icons-check.py`: every density of `mipmap/ic_launcher` and the adaptive icon's layers
+have the commit's pixels; aapt2 renames the files and clears fully transparent pixels). It writes
+`android-beta.json` (`{version, versionCode, url, sha256, size, notes}`, what `BetaUpdate.kt` reads;
+under 64 KiB) and, after the upload, downloads both the feed and the APK again and compares the
+sha-256.
 
 ## Publish
 
 ```sh
 cd ~/projects/yames-publish            # any checkout with this script, its tools committed
-scripts/publish-beta-local.sh --beta 23 --commit fixwave2 --notes-file notes.txt --dry-run   # first
-scripts/publish-beta-local.sh --beta 23 --commit fixwave2 --notes-file notes.txt             # then
+scripts/publish-beta-local.sh --beta 24 --base 1.3.1 --commit fixwave2 --notes-file notes.txt --dry-run   # first
+scripts/publish-beta-local.sh --beta 24 --base 1.3.1 --commit fixwave2 --notes-file notes.txt             # then
 ```
 
 - `--commit` is what gets built. It must be on GitHub for a real publish, because the tag is moved to
@@ -78,7 +109,8 @@ scripts/publish-beta-local.sh --beta 23 --commit fixwave2 --notes-file notes.txt
   `~/.local/share/yames-signer` (700, no ACL) with a SHA-256 manifest. The key is only ever given to
   that pinned copy, never through `npx` (node_modules under `~/projects` is writable by another
   account), and the signer runs with a cleaned environment.
-- The work folder is `~/.yames-publish/<version>` (700, no ACL) and holds the backups.
+- The work folder is `~/.yames-publish/<version>` (700, no ACL) and holds the backups. Only the work
+  folder itself is chmod'ed; a `--work` whose parent another account can write is refused.
 - `--dry-run` builds, signs, writes the feeds and checks everything, but writes nothing to GitHub. It
   prints each GitHub command it would run.
 - The whole run takes about as long as the Android job: about an hour, or less with a warm cache.
@@ -122,7 +154,9 @@ scripts/publish-beta-local.sh --rollback ~/.yames-publish/1.3.1-beta.23/backup-<
 ```
 
 This restores the title, the body, the tag's commit, every asset and both feeds as they were, and
-removes the assets the backup does not have. **No installed app goes down a version.** A tester
+removes the assets the backup does not have. Each backup file is checked against the digest the
+release had, and an asset already live with those bytes is not uploaded again. It refuses while a
+`beta.yml` run is queued or running. **No installed app goes down a version.** A tester
 already on the new build stays on it until a newer one is published. To get them off it, publish a
 fixed build with a higher N.
 
@@ -158,10 +192,9 @@ with `gh api -X PATCH repos/turutupa/yames/git/refs/tags/beta -f sha=<old> -F fo
 
 ## Known limits
 
-- **Android from a fresh worktree fails** (2026-11-28): `MainActivity.kt: Unresolved reference:
-  TauriActivity`. The shared `CARGO_TARGET_DIR` does not rerun the build script that writes
-  `gen/android/app/src/main/java/.../generated/` (and `proguard-tauri.pro`) into a new worktree.
-  Use `--no-android` until that is fixed. Android betas keep `1.3.0-beta.8`.
+- **gh's `--clobber` deletes before it uploads.** If a feed's upload fails, that feed is missing until
+  a re-run or `--rollback`; the failure message says which. Installed apps fail their check quietly
+  meanwhile. Rollback skips any asset already live with the backup's bytes.
 - **`--windows-file` is checked only by name.** The endpoint inside an NSIS installer cannot be read.
   Pass only a file that this script, or an RTX build with `BETA_VERSION`, produced.
 - **CI is behind.** `beta.yml` would now publish `1.3.0-beta.<run ~9>`, which is older than the

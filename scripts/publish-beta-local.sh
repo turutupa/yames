@@ -13,9 +13,9 @@
 # state GitHub was left in):
 #   1. preflight   commit, version, the beta release as it is now, the key file, gh, locks
 #   2. build       Windows ARM64 installer on the RTX (hidden jobq jobs, installer-rtx.sh as
-#                  dgx-delgado) and the arm64 APK on the DGX (build-apk.sh job) -- in parallel;
+#                  dgx-delgado) and the arm64 APK on the DGX (scripts/build-apk-publish.sh job) -- in parallel;
 #                  or take given files (--windows-file / --apk), or skip one (--no-windows / --no-android)
-#   3. sign        `tauri signer sign` of the -setup.exe ON THE DGX (the key never leaves it),
+#   3. sign        the pinned `tauri signer sign` of the -setup.exe ON THE DGX (the key never leaves it),
 #                  then verified against the pubkey the app at <commit> trusts
 #   4. feed        latest.json (scripts/beta-feed.mjs latest, merged with the live one exactly as
 #                  beta.yml merges it) and android-beta.json (beta-feed.mjs android)
@@ -31,8 +31,7 @@
 #                         feeds' N (--republish allows equal: a re-run of the same version)
 #   --base X.Y.Z          the beta's X.Y.Z, when it must be above the default (e.g. 1.3.1 so that
 #                         1.3.1-beta.N sorts above the 1.3.0-local.* builds installed by hand); never below
-#                         the default; Android needs --apk or --no-android with it (build-apk.sh numbers
-#                         from tauri.conf.json)
+#                         the default; the APK is built as the same X.Y.Z-beta.N
 #   --commit REF          what to build (default HEAD); must be on GitHub for a real publish
 #   --notes-file F        notes for testers (default: the commit message, trailers stripped)
 #   --dry-run             everything except GitHub writes (it still builds, signs and checks)
@@ -59,7 +58,8 @@ TAURI_PASS_FILE=${TAURI_PASS_FILE:-$HOME/secrets/tauri-updater.pass}
 # The account that owns the build tooling (jobq on the RTX, the Android SDK view, the scratch dirs).
 BUILD_USER=${BUILD_USER:-dgx-delgado}
 BJ=${BUILD_JOB:-/home/$BUILD_USER/.local/bin/job}
-APK_BUILDER=${APK_BUILDER:-/home/$BUILD_USER/scratch/yames-android/build-apk.sh}
+# The APK builder is this checkout's (committed, like the Windows tools); it runs as $BUILD_USER.
+APK_BUILDER=${APK_BUILDER:-}
 APK_OUT=${APK_OUT:-/home/$BUILD_USER/scratch/yames-test-out}
 FETCH_ROOT=${FETCH_ROOT:-/home/$BUILD_USER/scratch/yames-publish}
 INST_OUT=${INST_OUT:-/home/$BUILD_USER/scratch/yt-coach/rtx}
@@ -67,8 +67,12 @@ SDK=${ANDROID_SDK:-/home/dgx-personal/android-sdk}
 JDK=${JDK:-/home/dgx-personal/tools/jdk-17.0.21+9}
 # The TEST key's certificate (CN=Yames test builds): every beta APK carries it, so each updates the last.
 APK_CERT_SHA256=${APK_CERT_SHA256:-bddf4e6eab6e561d77c14a35834db5b8a66e0d1b2d33016456520617bbfd8d8f}
+# The highest versionCode installed by hand (1.3.0-beta.22, the relay's APK): a new APK must be above it
+# and above the live android-beta.json's, or Android refuses it as an update.
+APK_MIN_CODE=${APK_MIN_CODE:-103000022}
 
 here=$(cd "$(dirname "$0")/.." && pwd)
+APK_BUILDER=${APK_BUILDER:-$here/scripts/build-apk-publish.sh}
 abs() { [ -z "$1" ] || case "$1" in /*) printf '%s' "$1" ;; *) printf '%s/%s' "$PWD" "$1" ;; esac; }
 
 say() { printf '[%(%H:%M:%S)T] %s\n' -1 "$*"; }
@@ -166,7 +170,7 @@ if [ "$SETUP_SIGNER" = 1 ]; then
 fi
 
 need() { command -v "$1" >/dev/null || die "$1 is not on PATH"; }
-need gh; need node; need git; need sha256sum; need curl; need flock
+need gh; need node; need git; need sha256sum; need curl; need flock; need python3
 
 STEP="preflight"
 gh_user=$(gh api user --jq .login 2>/dev/null) || die "gh is not logged in"
@@ -192,6 +196,8 @@ if [ -n "$ROLLBACK" ]; then
   [ -f "$b/release.json" ] || die "$b has no release.json (a backup made by this script)"
   mkdir -p "$HOME/.cache"; exec 9>"$HOME/.cache/yames-publish-beta.lock"
   flock -n 9 || die "another publish-beta-local.sh holds the lock"
+  rb_busy=$(gh run list -R "$REPO_SLUG" -w beta.yml -L 5 --json status --jq '[.[] | select(.status != "completed")] | length')
+  [ "$rb_busy" = 0 ] || die "a beta.yml run is queued or running; roll back after it"
   node -e 'const r=require(process.argv[1]); if (r.tagName!=="beta"||r.isPrerelease!==true||!Array.isArray(r.assets)||!r.assets.length||!/^[0-9a-f]{40}$/.test(r.targetSha||"")) process.exit(1)' "$b/release.json" \
     || die "$b/release.json is not a backup of the beta pre-release (tagName beta, isPrerelease, assets, targetSha)"
   rs=$(release_state "$BETA_TAG")
@@ -203,7 +209,19 @@ if [ -n "$ROLLBACK" ]; then
   names=$(node -e 'for (const a of require(process.argv[1]).assets) console.log(a.name)' "$b/release.json")
   mapfile -t want <<<"$names"
   [ ${#want[@]} -gt 0 ] && [ -n "${want[0]}" ] || die "the backup lists no assets"
-  for n in "${want[@]}"; do [ -f "$b/assets/$n" ] || die "backup lacks the asset file $n"; done
+  # Each backup file must be the bytes the release had (release.json's digest), not just present.
+  for n in "${want[@]}"; do
+    [ -f "$b/assets/$n" ] || die "backup lacks the asset file $n"
+    d=$(node -e 'const a=require(process.argv[1]).assets.find(a=>a.name===process.argv[2]); console.log(a.digest||"")' "$b/release.json" "$n")
+    [ -n "$d" ] || die "release.json gives no digest for $n; cannot check the backup"
+    [ "$d" = "sha256:$(sha256sum "$b/assets/$n" | cut -d' ' -f1)" ] || die "the backup's $n is not the file the release had ($d)"
+  done
+  # What is live now, by digest: an asset already live with the backup's bytes is left alone
+  # (--clobber deletes before it uploads, so re-uploading it would take it away for the upload's length).
+  if [ "$rs" = missing ]; then live_assets='[]'; else live_assets=$(node -e 'console.log(JSON.stringify((JSON.parse(process.argv[1]).assets||[]).map(a=>[a.name,a.digest||""])))' "$rs"); fi
+  needs_upload() { # name -> 0 if missing or different live
+    node -e 'const l=JSON.parse(process.argv[1]), r=require(process.argv[2]); const b=r.assets.find(a=>a.name===process.argv[3]); const x=l.find(a=>a[0]===process.argv[3]); process.exit(x && x[1] && x[1]===b.digest ? 1 : 0)' "$live_assets" "$b/release.json" "$1"
+  }
   say "rollback to: $title (tag at ${old_sha:0:10}), ${#want[@]} assets"
   if [ "$live" = missing ]; then
     gh_write "$BETA_TAG" release create "$BETA_TAG" -R "$REPO_SLUG" --prerelease --latest=false --target "$old_sha" --title "$title" --notes-file "$b/body.md"
@@ -212,9 +230,16 @@ if [ -n "$ROLLBACK" ]; then
     gh_write "$BETA_TAG" release edit "$BETA_TAG" -R "$REPO_SLUG" --prerelease --latest=false --draft=false --title "$title" --notes-file "$b/body.md"
   fi
   STATE="rollback in progress: release metadata restored, assets not yet"
-  files=(); for n in "${want[@]}"; do case "$n" in latest.json|android-beta.json) ;; *) files+=("$b/assets/$n") ;; esac; done
+  files=(); for n in "${want[@]}"; do
+    case "$n" in latest.json|android-beta.json) continue ;; esac
+    if needs_upload "$n"; then files+=("$b/assets/$n"); else say "  $n: live with the backup's bytes, left as it is"; fi
+  done
   [ ${#files[@]} -eq 0 ] || gh_write "$BETA_TAG" release upload "$BETA_TAG" -R "$REPO_SLUG" --clobber "${files[@]}"
-  for n in latest.json android-beta.json; do [ -f "$b/assets/$n" ] && gh_write "$BETA_TAG" release upload "$BETA_TAG" -R "$REPO_SLUG" --clobber "$b/assets/$n"; done
+  STATE="rollback in progress: installers restored; the feeds next (if one upload fails after --clobber's delete, that feed is missing: re-run the rollback)"
+  for n in latest.json android-beta.json; do
+    [ -f "$b/assets/$n" ] || continue
+    if needs_upload "$n"; then gh_write "$BETA_TAG" release upload "$BETA_TAG" -R "$REPO_SLUG" --clobber "$b/assets/$n"; else say "  $n: live with the backup's bytes, left as it is"; fi
+  done
   STATE="rollback: backup's assets and feeds uploaded; extra assets may remain"
   if [ "$live" != missing ]; then
     while IFS= read -r n; do
@@ -265,9 +290,7 @@ else
   # beta.yml's rule is the minor after stable; a higher base is allowed, a lower one never.
   [ "$(node scripts/beta-feed.mjs compare "$BASE" "$DEF_BASE")" != -1 ] || die "--base $BASE is below $DEF_BASE (the minor after $CONF_VERSION)"
   VERSION="$BASE-beta.$BETA_N"
-  if [ "$BASE" != "$DEF_BASE" ] && [ "$DO_ANDROID" = 1 ] && [ -z "$APK_FILE" ]; then
-    die "--base $BASE: build-apk.sh would number the APK $DEF_BASE-beta.$BETA_N; pass --no-android (or --apk F built as $VERSION)"
-  fi
+  APK_CODE=$(node -e 'import("./scripts/beta-feed.mjs").then(m=>console.log(m.betaVersionCode(process.argv[1])))' "$VERSION")
 fi
 say "commit $SHA ($(git log -1 --format=%s "$SHA" | cut -c1-70))"
 say "version $VERSION (tauri.conf.json $CONF_VERSION), $([ "$STABLE" = 1 ] && echo "STABLE release $STABLE_TAG" || echo "beta pre-release '$BETA_TAG'")$([ "$DRY" = 1 ] && echo ", DRY RUN")"
@@ -294,10 +317,20 @@ if [ "$STABLE" = 0 ]; then
 fi
 
 # Private: outside ~/projects (whose default ACL lets another account write), mode 700, no ACL.
-WORK=${WORK:-$HOME/.yames-publish/$VERSION}
+if [ -z "$WORK" ]; then
+  mkdir -p "$HOME/.yames-publish"; chmod 700 "$HOME/.yames-publish"   # our own folder: safe to tighten
+  WORK=$HOME/.yames-publish/$VERSION
+fi
 mkdir -p "$WORK"
 WORK=$(cd "$WORK" && pwd)
-chmod 700 "$WORK" "$(dirname "$WORK")" 2>/dev/null || chmod 700 "$WORK"
+# Only WORK itself is chmod'ed (a --work ~/x must never chmod $HOME). Its parent must not let another
+# account swap the folder out: ours or root's, and not group/other-writable.
+wp=$(dirname "$WORK")
+wp_owner=$(stat -c '%U' "$wp"); wp_mode=$(stat -c '%a' "$wp")
+{ [ "$wp_owner" = "$(id -un)" ] || [ "$wp_owner" = root ]; } && [ $(( 0$wp_mode & 022 )) = 0 ] \
+  || die "$wp (the parent of the work folder: $wp_owner, $wp_mode) is writable by another account; use a --work folder under a private one"
+if command -v getfacl >/dev/null && getfacl -p "$wp" 2>/dev/null | grep -qE '^(user|group):[a-z][^:]*:.w'; then die "$wp carries an ACL that lets another account write; use a --work folder under a private one"; fi
+chmod 700 "$WORK"
 command -v setfacl >/dev/null && setfacl -R -b "$WORK" 2>/dev/null || true
 if command -v getfacl >/dev/null && getfacl -p "$WORK" 2>/dev/null | grep -qE '^(user|default):[a-z]'; then die "$WORK carries an ACL for another user; use a private --work folder"; fi
 [ "$(stat -c '%U %a' "$WORK")" = "$(id -un) 700" ] || die "$WORK must be ours, mode 700"
@@ -343,6 +376,18 @@ if [ "$STABLE" = 0 ]; then
     [ "$c" != -1 ] || die "$(basename "$f") is already at $lv; $VERSION would be OLDER (installed betas would never take it)"
     [ "$c" != 0 ] || [ "$REPUBLISH" = 1 ] || die "$(basename "$f") is already $lv: pass --republish to publish the same version again"
   done
+  if [ "$DO_ANDROID" = 1 ]; then
+    # Android takes an APK as an update only with a strictly higher versionCode.
+    floor=$APK_MIN_CODE
+    if [ -f "$EXIST/android-beta.json" ]; then
+      lc=$(node -p 'require(process.argv[1]).versionCode' "$EXIST/android-beta.json")
+      [[ "$lc" =~ ^[0-9]+$ ]] || die "the live android-beta.json has no numeric versionCode ($lc)"
+      [ "$lc" -le "$floor" ] || floor=$lc
+    fi
+    if [ "$REPUBLISH" = 1 ]; then [ "$APK_CODE" -ge "$floor" ] || die "versionCode $APK_CODE ($VERSION) is below $floor"
+    else [ "$APK_CODE" -gt "$floor" ] || die "versionCode $APK_CODE ($VERSION) is not above $floor (the live feed's or a hand-installed beta's, APK_MIN_CODE): Android would refuse it"; fi
+    say "android versionCode $APK_CODE (above $floor)"
+  fi
   [ "$DO_WIN" = 1 ] || [ "$DO_ANDROID" = 1 ] || die "--no-windows and --no-android: nothing to publish"
 fi
 
@@ -383,10 +428,16 @@ start_android() {
   local nm; nm=$(readlink -f "$here/node_modules")
   [ -d "$nm/@tauri-apps/cli" ] || die "no node_modules at $here (link the revamp checkout's)"
   [ "$(readlink -f "$APK_WT/node_modules" 2>/dev/null)" = "$nm" ] || as_build ln -sfn "$nm" "$APK_WT/node_modules"
+  # The builder runs from this checkout, committed (as the Windows tools are).
+  if [ "$APK_BUILDER" = "$here/scripts/build-apk-publish.sh" ]; then
+    git diff --quiet HEAD -- scripts/build-apk-publish.sh scripts/apk-icons-check.py \
+      || die "commit the Android build tools first: scripts/build-apk-publish.sh scripts/apk-icons-check.py"
+  fi
+  as_build test -r "$APK_BUILDER" || die "$BUILD_USER cannot read $APK_BUILDER"
   apk_job="yames-pub-apk-b$BETA_N-$TAG_SFX"
-  say "android: APK of $S8 as $VERSION, job $apk_job (worktree $APK_WT)"
-  as_build "$BJ" submit --priority low --setenv JOBQ_PROJECT=yames --name "$apk_job" --ram 24G --est 60m \
-    --cwd "$APK_WT" --setenv BETA_N="$BETA_N" --setenv WT="$APK_WT" -- bash "$APK_BUILDER" | sed 's/^/    /'
+  say "android: APK of $S8 as $VERSION (versionCode $APK_CODE), job $apk_job (worktree $APK_WT)"
+  as_build "$BJ" submit --priority low --setenv JOBQ_PROJECT=yames --name "$apk_job" --ram 24G --est 90m \
+    --cwd "$APK_WT" --setenv WT="$APK_WT" --setenv YAMES_BETA_VERSION="$VERSION" -- bash "$APK_BUILDER" | sed 's/^/    /'
 }
 
 wait_job() { # name timeout-minutes
@@ -434,12 +485,15 @@ if [ -n "$win_job" ]; then
 fi
 if [ -n "$apk_job" ]; then
   wait_job "$apk_job" 180
+  alog=$(as_build "$BJ" logs "$apk_job" -n 2000 2>&1)
+  grep -qF "building $VERSION from ${S8:0:7}" <<<"$alog" || die "the APK build log does not show 'building $VERSION from $S8'"
   src=$(as_build bash -c 'ls -t "$1"/Yames_"$2"_arm64_"$3"*.apk 2>/dev/null | head -1' _ "$APK_OUT" "$VERSION" "$S8")
   [ -n "$src" ] || die "no APK for $VERSION at $S8 in $APK_OUT"
   as_build cat "$src" > "$STAGE/$APK_NAME"
   APK_FILE="$STAGE/$APK_NAME"
   # the vite bundle the APK was made from: the beta's in-app updater is in, the store's cut holds
-  node "$APK_WT/scripts/check-mobile-bundle.mjs" --beta "$APK_WT/dist" | tail -3 | sed 's/^/    /'
+  # run as $BUILD_USER: the worktree is theirs, so none of its code runs as us
+  as_build bash -c 'cd "$1" && node scripts/check-mobile-bundle.mjs --beta dist' _ "$APK_WT" | tail -3 | sed 's/^/    /'
 fi
 
 # ------------------------------------------------------------------ 3. sign (Windows)
@@ -460,6 +514,7 @@ if [ "$DO_WIN" = 1 ]; then
     # a clean environment, made with builtins (an `env -i K=V` would put the key on argv)
     for v in $(compgen -e); do case "$v" in HOME|LANG) ;; *) unset "$v" 2>/dev/null || true ;; esac; done
     export PATH=/usr/bin:/bin
+    cd "$WORK"   # private: the signer never runs in a folder another account can write
     TAURI_SIGNING_PRIVATE_KEY=$(<"$TAURI_KEY_FILE")
     TAURI_SIGNING_PRIVATE_KEY_PASSWORD=$( [ -f "$TAURI_PASS_FILE" ] && cat "$TAURI_PASS_FILE" || true )
     export TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
@@ -488,6 +543,14 @@ if [ "$DO_ANDROID" = 1 ]; then
   name=$(printf '%s' "$badging" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")
   pkg=$(printf '%s' "$badging" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
   [ "$name" = "$VERSION" ] || die "APK versionName is '$name', expected '$VERSION'"
+  [ "$code" = "$APK_CODE" ] || die "APK versionCode is '$code', $VERSION should be $APK_CODE"
+  [ "$pkg" = com.yames.metronome ] || die "APK package is '$pkg', not com.yames.metronome"
+  # The launcher icon is the commit's (mipmap/ic_launcher, every density, the adaptive icon's layers).
+  rm -rf "$WORK/res"; mkdir -p "$WORK/res"
+  git archive "$SHA" src-tauri/gen/android/app/src/main/res | tar -x -C "$WORK/res"
+  python3 -I "$here/scripts/apk-icons-check.py" "$STAGE/$APK_NAME" "$BT/aapt2" "$WORK/res/src-tauri/gen/android/app/src/main/res" > "$WORK/icons.log" \
+    || { sed 's/^/    /' "$WORK/icons.log" >&2; die "the APK's launcher icon is not the one at $S8"; }
+  say "android: launcher icon matches $S8 ($(grep -c '^ok' "$WORK/icons.log") files)"
   grep -q REQUEST_INSTALL_PACKAGES <<<"$("$BT/aapt2" dump permissions "$STAGE/$APK_NAME")" || die "the APK does not declare REQUEST_INSTALL_PACKAGES (not a beta build)"
   cert=$(JAVA_HOME="$JDK" PATH="$JDK/bin:$PATH" "$BT/apksigner" verify --print-certs "$STAGE/$APK_NAME" | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')
   [ "$cert" = "$APK_CERT_SHA256" ] || die "the APK is signed by $cert, not the test key every beta carries"
@@ -517,6 +580,8 @@ else
   fi
   if [ "$DO_ANDROID" = 1 ]; then
     node scripts/beta-feed.mjs android "$VERSION" "$code" "$BUILT/$APK_NAME" "$WORK/notes.txt" "$BUILT/android-beta.json" > "$WORK/android-feed.log"
+    # The app reads at most 64 KiB of it (BetaUpdate.kt FEED_LIMIT); long notes would break every check.
+    [ "$(stat -c %s "$BUILT/android-beta.json")" -lt 60000 ] || die "android-beta.json is over 60 KB (the notes): the app refuses a feed over 64 KiB"
   fi
 fi
 rm -f "$BUILT"/fragment-*.json
@@ -596,6 +661,7 @@ else
   if [ "$EXISTS" = 1 ]; then
     # Move the tag without deleting it (deleting a published release's tag makes it a draft).
     gh_write "$BETA_TAG" api -X PATCH "repos/$REPO_SLUG/git/refs/tags/$BETA_TAG" -f sha="$SHA" -F force=true >/dev/null
+    STATE="tag '$BETA_TAG' moved to $S8; the release's title and notes are still the old ones, the feeds too (clients unaffected)"
     gh_write "$BETA_TAG" release edit "$BETA_TAG" -R "$REPO_SLUG" --prerelease --latest=false --draft=false \
       --title "Yames test build ${VERSION}" --notes-file "$WORK/body.md" >/dev/null
   else
@@ -606,11 +672,16 @@ else
   # Installers first, the feeds last: a feed never names an asset that is not there yet.
   files=(); for f in "$BUILT"/*; do case "$(basename "$f")" in latest.json|android-beta.json) ;; *) files+=("$f") ;; esac; done
   [ ${#files[@]} -eq 0 ] || gh_write "$BETA_TAG" release upload "$BETA_TAG" -R "$REPO_SLUG" --clobber "${files[@]}"
-  STATE="new installers uploaded; feeds still the old ones (clients unaffected). To finish: the same command with --windows-file $STAGE/$WIN_NAME$( [ "$DO_ANDROID" = 0 ] || echo " --apk $STAGE/$APK_NAME") (the same bytes)"
+  finish="the same command with$( [ "$DO_WIN" = 0 ] || echo " --windows-file $WIN_FILE")$( [ "$DO_ANDROID" = 0 ] || echo " --apk $STAGE/$APK_NAME") (the same bytes; add --republish once a feed is at $VERSION), or --rollback ${BACKUP:-<backup>}"
+  STATE="new installers uploaded; feeds still the old ones (clients unaffected). To finish: $finish"
   for f in "$BUILT/latest.json" "$BUILT/android-beta.json"; do
     [ -f "$f" ] || continue
+    # --clobber deletes the live feed BEFORE it uploads: if this upload fails, that feed is gone
+    # (installed apps then fail their check quietly) until a re-run or a rollback puts one back.
+    prev=$STATE
+    STATE="$prev; uploading $(basename "$f"): if this failed, the old $(basename "$f") may be GONE from the release. To fix: $finish"
     gh_write "$BETA_TAG" release upload "$BETA_TAG" -R "$REPO_SLUG" --clobber "$f"
-    STATE="$STATE; $(basename "$f") now $VERSION"
+    STATE="$prev; $(basename "$f") now $VERSION"
   done
   STATE="feeds published at $VERSION; old assets may remain"
   while IFS= read -r n; do
