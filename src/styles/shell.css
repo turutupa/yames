@@ -3884,19 +3884,23 @@ body[data-sheet-maximized] .rail {
    its own read as a status light, not as the way to set the input up (the
    review panel's guitarist). Only the learning pages carry that chip on a
    phone, and the bar's left half is empty there. */
-.main-window.is-mobile .main-header .header-actions {
-  gap: 4px;
-}
 .main-window.is-mobile .main-header .context-chip {
-  min-width: 44px;
-  min-height: 44px;
-  justify-content: center;
-  padding: 0 10px;
   border-color: transparent;
   background: transparent;
   color: var(--text-secondary);
 }
-.main-window.is-mobile .main-header .context-chip-icon {
+/* The spacing is the learning pages' only: on the tools the bar also carries
+   the stage's name and Save, and is measured to the pixel at 360px
+   (phone-header.spec), so their chips keep the touch pass's sizes. */
+.main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) > .main-header .header-actions {
+  gap: 4px;
+}
+.main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) > .main-header .context-chip {
+  min-width: 44px;
+  justify-content: center;
+  padding: 0 10px;
+}
+.main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) > .main-header .context-chip-icon {
   width: 44px;
   padding: 0;
 }
@@ -3909,7 +3913,7 @@ body[data-sheet-maximized] .rail {
 .main-window.is-mobile .main-header .header-ask {
   color: var(--btn-tint-ink);
 }
-.main-window.is-mobile .main-header .context-chip-volume {
+.main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) > .main-header .context-chip-volume {
   padding: 0 4px 0 10px;
 }
 .main-window.is-mobile .main-header button.context-chip-input[data-off] {

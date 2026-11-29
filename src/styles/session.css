@@ -1442,8 +1442,9 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  border-top: 1px solid var(--phone-edge);
-  box-shadow: 0 -6px 12px -8px var(--phone-shade);
+  /* The bar's edge and shade (shell.css), so the two bars match. */
+  border-top: 1px solid var(--phone-edge, var(--l-line));
+  box-shadow: 0 -6px 12px -8px var(--phone-shade, transparent);
   opacity: 0;
 }
 @supports not (animation-timeline: scroll()) {
