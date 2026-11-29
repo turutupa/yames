@@ -334,7 +334,11 @@ export function OnboardingWizard({
     // P2-6).
     const card = cardRef.current;
     if (!card) return;
-    const chosen = [...card.querySelectorAll<HTMLElement>(SELECTED)].find((el) => el.matches(FOCUSABLE));
+    // W0's pressed swatch is the theme in use, not an answer to this screen:
+    // the welcome screen opens on "Set me up", its first control.
+    const chosen = isWelcome
+      ? undefined
+      : [...card.querySelectorAll<HTMLElement>(SELECTED)].find((el) => el.matches(FOCUSABLE));
     // Finding 8: with nothing chosen, the option marked as current (what is in
     // effect, W2) before the first control, so a keyboard or screen-reader
     // player lands on what is in use. After a pointer press the rule below

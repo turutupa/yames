@@ -12,7 +12,6 @@ import { mockInvoke } from "../../test/mocks";
 import { engineTick } from "../../test/engineTicks";
 import { useWizardEnv } from "./WizardContext";
 import { FinishSetupChip } from "./FinishSetupChip";
-import { PREVIEW_DEBOUNCE_MS } from "./steps/SoundLookStep";
 import { OnboardingWizard, type OnboardingWizardProps } from "./OnboardingWizard";
 import { ONBOARDING_STEPS } from "./steps";
 import {
@@ -458,478 +457,89 @@ describe("W1 — instrument (guitar first)", () => {
   });
 });
 
-describe("W2 — sound & look", () => {
-  const at = { state: stateAt("sound-look", ["welcome", "instrument", "sound-look"]) };
+/** ids passed to `set_theme`, in call order. */
+function themeCalls(): string[] {
+  return mockInvoke.mock.calls
+    .filter(([cmd]) => cmd === "set_theme")
+    .map(([, args]) => String((args as Record<string, string>).theme));
+}
 
-  /** ids passed to a Tauri setter, in call order. */
-  function calls(command: "set_sound_type" | "set_theme"): string[] {
-    return mockInvoke.mock.calls
-      .filter(([cmd]) => cmd === command)
-      .map(([, args]) =>
-        String(
-          (args as Record<string, string>)[
-            command === "set_theme" ? "theme" : "soundType"
-          ],
-        ),
-      );
-  }
-
-  /** Let the preview debounce elapse. */
-  function settle() {
-    act(() => {
-      vi.advanceTimersByTime(PREVIEW_DEBOUNCE_MS + 10);
-    });
-  }
-
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
-
-  it("offers every engine sound and the three curated themes", () => {
-    setup(at);
-    for (const name of ["Click", "Wood", "Beep", "Drum"]) {
-      expect(screen.getByRole("button", { name })).toBeInTheDocument();
-    }
-    for (const name of ["Obsidian", "Aurora", "Ivory"]) {
-      expect(screen.getByRole("button", { name })).toBeInTheDocument();
-    }
-    // Curated, not the full grid — the other eight live in Settings.
-    expect(screen.queryByRole("button", { name: "Lavender" })).toBeNull();
+/**
+ * The look, on the first screen (fw-wizard, 2026-11-28). "Sound & look" was
+ * the sixth screen on a computer and the fifth on a phone; the theme in use
+ * is now on W0, named and ringed, and a tap changes it for the whole app.
+ */
+describe("W0 — the look", () => {
+  it("shows six swatches, rings and names the theme in use, and opens on Set me up", () => {
+    setup({ themeId: "ember" });
+    const swatches = [...document.querySelectorAll<HTMLButtonElement>(".onboarding-look-swatch")];
+    expect(swatches.map((b) => b.getAttribute("aria-label"))).toEqual([
+      "Ember", "Obsidian", "Aurora", "Velvet", "Ivory", "Mono",
+    ]);
+    expect(swatches.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.dataset.themeId)).toEqual(["ember"]);
+    expect(screen.getByText("Theme: Ember")).toBeInTheDocument();
+    // The ringed swatch is what is in use, not this screen's answer: focus
+    // stays on the way forward.
+    expect(screen.getByRole("button", { name: "Set me up (about two minutes)" })).toHaveFocus();
   });
 
-  it("finding 8: what is in effect is marked as current, in words, and not as chosen", () => {
-    const { container } = setup(at);
-    // Nothing is pressed until the player presses it.
-    expect(container.querySelectorAll('[aria-pressed="true"]')).toHaveLength(0);
-    expect(container.querySelector(".onboarding-sound-card.selected")).toBeNull();
-    expect(container.querySelector(".onboarding-theme-card.active")).toBeNull();
-    // The sound and theme in effect carry the "current" mark and point a
-    // screen reader at the line that says so.
-    const wood = screen.getByRole("button", { name: "Wood" });
-    const obsidian = screen.getByRole("button", { name: "Obsidian" });
-    expect(wood).toHaveClass("current");
-    expect(obsidian).toHaveClass("current");
-    expect(wood).toHaveAccessibleDescription("In use now: Wood. Press a card to change it.");
-    expect(obsidian).toHaveAccessibleDescription("In use now: Obsidian. Press a card to change it.");
-    expect(screen.getByTestId("onboarding-sound-current")).toHaveTextContent("In use now: Wood.");
-    expect(screen.getByTestId("onboarding-theme-current")).toHaveTextContent("In use now: Obsidian.");
+  it("puts a theme in use that is not one of the six first, so it is always shown", () => {
+    setup({ themeId: "lavender" });
+    const first = document.querySelector<HTMLButtonElement>(".onboarding-look-swatch")!;
+    expect(first.dataset.themeId).toBe("lavender");
+    expect(first).toHaveAttribute("aria-pressed", "true");
+    expect(document.querySelectorAll(".onboarding-look-swatch")).toHaveLength(7);
   });
 
-  it("finding 8: arrival on a first run (Mono, never chosen) applies and writes nothing", () => {
-    const { container } = setup({ ...at, themeId: "mono", soundType: "click" });
-    settle();
-    // No repaint, no click change, no store write: not one setter is called.
-    const writes = mockInvoke.mock.calls
-      .map(([cmd]) => String(cmd))
-      .filter((cmd) => cmd.startsWith("set_") || cmd.includes("store|set") || cmd.includes("save"));
-    expect(writes).toEqual([]);
-    expect(container.querySelectorAll('[aria-pressed="true"]')).toHaveLength(0);
-    // Mono is not one of the three cards: the line names it all the same.
-    expect(screen.getByTestId("onboarding-theme-current")).toHaveTextContent("In use now: Mono.");
-    expect(container.querySelector(".onboarding-theme-card.current")).toBeNull();
-    expect(screen.getByRole("button", { name: "Click" })).toHaveClass("current");
-  });
-
-  it("finding 8: a press records the choice in the run's context and turns current into chosen", () => {
-    const { dispatch } = setup(at);
-    const beep = screen.getByRole("button", { name: "Beep" });
-    fireEvent.click(beep);
-    fireEvent.click(screen.getByRole("button", { name: "Obsidian" }));
-    expect(dispatch).toHaveBeenCalledWith({ type: "SET_CONTEXT", patch: { soundPicked: "beep" } });
-    expect(dispatch).toHaveBeenCalledWith({ type: "SET_CONTEXT", patch: { themePicked: "obsidian" } });
-    expect(beep).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "Wood" })).not.toHaveClass("current");
-    expect(screen.queryByTestId("onboarding-sound-current")).toBeNull();
-    expect(screen.queryByTestId("onboarding-theme-current")).toBeNull();
-    // Pressing what was already in effect still makes it a choice.
-    expect(screen.getByRole("button", { name: "Obsidian" })).toHaveAttribute("aria-pressed", "true");
-  });
-
-  it("finding 8: Back then Next keeps a press a press, and never makes current into chosen", () => {
-    // Pressed Drum earlier in this run, still in effect: pressed again on return.
-    // Pressed Aurora earlier, but Ivory is in effect now (Settings): Ivory is current.
-    const { container, unmount } = setup({
-      state: {
-        status: "step",
-        stepId: "sound-look",
-        context: {
-          skipped: [],
-          visited: ["welcome", "instrument", "sound-look", "hands-free"],
-          soundPicked: "drum",
-          themePicked: "aurora",
-        },
-      },
-      soundType: "drum",
-      themeId: "ivory",
-    });
-    expect(screen.getByRole("button", { name: "Drum" })).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByRole("button", { name: "Aurora" })).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByRole("button", { name: "Ivory" })).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByRole("button", { name: "Ivory" })).toHaveClass("current");
-    expect(container.querySelectorAll('[aria-pressed="true"]')).toHaveLength(1);
-    // A relaunch is a fresh context: nothing pressed, whatever the store holds.
-    unmount();
-    const fresh = setup({ ...at, soundType: "drum", themeId: "ivory" });
-    expect(fresh.container.querySelectorAll('[aria-pressed="true"]')).toHaveLength(0);
-  });
-
-  it("keeps the click audible even when W0 was never shown", () => {
-    const startSoftClick = vi.fn();
-    setup({ ...at, startSoftClick });
-    expect(startSoftClick).toHaveBeenCalled();
-  });
-
-  it("opens with the chosen sound focused, not the first card (acceptance 5, P2-6)", () => {
-    // Chosen = pressed earlier in this run (finding 8), then Back to the step.
-    setup({
-      ...at,
-      state: {
-        ...at.state,
-        context: { ...at.state.context, soundPicked: "wood" },
-      },
-    });
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Wood" }));
-  });
-
-  it("finding 8: with nothing pressed, a keyboard arrival lands on the current sound, and previews nothing", () => {
-    setup(at);
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Wood" }));
-    settle();
-    expect(calls("set_sound_type")).toEqual([]);
-  });
-
-  it("the opening-focus guard does not eat the player's own first focus", () => {
-    // Arrived by a pointer press with nothing pressed: the shell focuses the
-    // step card, not a sound card, so the player's first focus is their own.
-    const { rerender, props } = setup({ state: stateAt("ready", ["welcome", "instrument", "ready"]) });
-    fireEvent.pointerDown(document.body);
-    act(() => {
-      rerender(<OnboardingWizard {...props} state={at.state} />);
-    });
-    settle();
-    fireEvent.focus(screen.getByRole("button", { name: "Beep" }));
-    settle();
-    expect(calls("set_sound_type")).toEqual(["beep"]);
-  });
-
-  it("the shell's opening focus does not change the user's sound", () => {
-    setup(at);
-    settle();
-    expect(calls("set_sound_type")).toEqual([]);
-  });
-
-  it("focusing a sound card previews it, debounced", () => {
-    setup(at);
-    fireEvent.focus(screen.getByRole("button", { name: "Beep" }));
-    expect(calls("set_sound_type")).toEqual([]); // not yet — debounced
-    settle();
-    expect(calls("set_sound_type")).toEqual(["beep"]);
-    // A preview is not a choice: nothing is pressed, Wood is still the current one.
-    expect(screen.getByRole("button", { name: "Beep" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
-    expect(screen.getByRole("button", { name: "Wood" })).toHaveClass("current");
-  });
-
-  it("a fast sweep across cards only reaches the engine once", () => {
-    setup(at);
-    fireEvent.focus(screen.getByRole("button", { name: "Beep" }));
-    fireEvent.focus(screen.getByRole("button", { name: "Drum" }));
-    fireEvent.focus(screen.getByRole("button", { name: "Click" }));
-    settle();
-    expect(calls("set_sound_type")).toEqual(["click"]);
-  });
-
-  it("leaving a card puts the confirmed sound back", () => {
-    setup(at);
-    const beep = screen.getByRole("button", { name: "Beep" });
-    fireEvent.focus(beep);
-    settle();
-    fireEvent.blur(beep);
-    settle();
-    expect(calls("set_sound_type")).toEqual(["beep", "wood"]);
-  });
-
-  it("hovering previews too, and un-hovering rolls back", () => {
-    setup(at);
-    const drum = screen.getByRole("button", { name: "Drum" });
-    fireEvent.mouseEnter(drum);
-    settle();
-    expect(calls("set_sound_type")).toEqual(["drum"]);
-    fireEvent.mouseLeave(drum);
-    settle();
-    expect(calls("set_sound_type")).toEqual(["drum", "wood"]);
-  });
-
-  it("moving from a sound card onto a theme card still rolls the sound back", () => {
-    // The two columns debounce independently: a shared timer let the theme
-    // hover swallow the sound's pending rollback and strand the click on a
-    // preview (caught driving the real app).
-    setup(at);
-    const beep = screen.getByRole("button", { name: "Beep" });
-    fireEvent.mouseEnter(beep);
-    settle();
-    fireEvent.mouseLeave(beep);
-    fireEvent.mouseEnter(screen.getByRole("button", { name: "Aurora" }));
-    settle();
-    expect(calls("set_sound_type")).toEqual(["beep", "wood"]);
-    expect(calls("set_theme")).toEqual(["aurora"]);
-  });
-
-  it("focusing a theme card restyles the window behind the overlay", () => {
-    setup(at);
-    fireEvent.focus(screen.getByRole("button", { name: "Aurora" }));
-    settle();
-    expect(calls("set_theme")).toEqual(["aurora"]);
-  });
-
-  it("picking persists immediately, exactly like the Settings controls", () => {
-    setup(at);
-    fireEvent.click(screen.getByRole("button", { name: "Beep" }));
+  it("a tap persists the theme at once, like the Settings grid, and never navigates", () => {
+    const { dispatch } = setup({ themeId: "ember" });
     fireEvent.click(screen.getByRole("button", { name: "Ivory" }));
-    // No timer needed: a pick is not a preview.
-    expect(calls("set_sound_type")).toEqual(["beep"]);
-    expect(calls("set_theme")).toEqual(["ivory"]);
-    expect(screen.getByRole("button", { name: "Beep" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-    expect(screen.getByRole("button", { name: "Ivory" })).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
-  });
-
-  it("picking a card never advances the step — only Next does", () => {
-    const { dispatch } = setup(at);
-    fireEvent.click(screen.getByRole("button", { name: "Beep" }));
-    fireEvent.click(screen.getByRole("button", { name: "Aurora" }));
-    // A press only records itself in the run's context (finding 8): no navigation.
-    const navigation = () =>
-      dispatch.mock.calls.map(([event]) => event).filter((event) => event.type !== "SET_CONTEXT");
-    expect(navigation()).toEqual([]);
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
-    expect(navigation()).toEqual([{ type: "NEXT" }]);
-  });
-
-  it("Esc/Back restores the previously confirmed sound and theme", () => {
-    const { rerender, props } = setup(at);
-    fireEvent.focus(screen.getByRole("button", { name: "Drum" }));
-    fireEvent.focus(screen.getByRole("button", { name: "Aurora" }));
-    settle();
-    expect(calls("set_sound_type")).toEqual(["drum"]);
-    expect(calls("set_theme")).toEqual(["aurora"]);
-    // Esc skips the step: the shell moves on and W2 unmounts mid-preview.
-    act(() => {
-      rerender(<OnboardingWizard {...props} state={stateAt("ready")} />);
-    });
-    expect(calls("set_sound_type")).toEqual(["drum", "wood"]);
-    expect(calls("set_theme")).toEqual(["aurora", "obsidian"]);
-  });
-
-  it("what was picked survives Next", () => {
-    const { rerender, props } = setup(at);
-    fireEvent.click(screen.getByRole("button", { name: "Drum" }));
-    fireEvent.click(screen.getByRole("button", { name: "Aurora" }));
-    act(() => {
-      rerender(<OnboardingWizard {...props} state={stateAt("ready")} />);
-    });
-    expect(calls("set_sound_type")).toEqual(["drum"]);
-    expect(calls("set_theme")).toEqual(["aurora"]);
-  });
-
-  it("finding 8: no Obsidian preselection any more: Mono stays, and a hover goes back to it", () => {
-    const { rerender, props } = setup({ ...at, themeId: "mono" });
-    expect(calls("set_theme")).toEqual([]);
-    expect(screen.getByRole("button", { name: "Obsidian" })).toHaveAttribute(
-      "aria-pressed",
-      "false",
-    );
-    const aurora = screen.getByRole("button", { name: "Aurora" });
-    fireEvent.mouseEnter(aurora);
-    settle();
-    fireEvent.mouseLeave(aurora);
-    settle();
-    expect(calls("set_theme")).toEqual(["aurora", "mono"]);
-    // Leaving with nothing pressed leaves the app as it was.
-    act(() => {
-      rerender(<OnboardingWizard {...props} state={stateAt("ready")} />);
-    });
-    expect(calls("set_theme")).toEqual(["aurora", "mono"]);
-  });
-
-  it("never hijacks a theme the user already chose", () => {
-    const { container } = setup({ ...at, themeId: "lavender" });
-    expect(calls("set_theme")).toEqual([]);
-    expect(container.querySelector(".onboarding-theme-card.active")).toBeNull();
-  });
-
-  it("a hover over a theme the user did not have goes back to theirs (Lavender, say)", () => {
-    // A theme outside the three is never "confirmed" by W2, so the rollback
-    // had nothing to return to and the preview stuck (found 2026-11-18).
-    const { rerender, props } = setup({ ...at, themeId: "lavender" });
-    const ivory = screen.getByRole("button", { name: "Ivory" });
-    fireEvent.mouseEnter(ivory);
-    settle();
-    fireEvent.mouseLeave(ivory);
-    settle();
-    expect(calls("set_theme")).toEqual(["ivory", "lavender"]);
-    fireEvent.mouseEnter(ivory);
-    settle();
-    act(() => {
-      rerender(<OnboardingWizard {...props} state={stateAt("ready")} />);
-    });
-    expect(calls("set_theme")).toEqual(["ivory", "lavender", "ivory", "lavender"]);
-  });
-
-  it("shows the learning side in the hovered theme, then the chosen one", () => {
-    setup(at);
-    const preview = () => screen.getByTestId("onboarding-theme-preview");
-    expect(preview()).toHaveAttribute("data-theme-preview", "obsidian");
-    // The neck is the real graphic neck, at a small size.
-    expect(preview().querySelector('[data-testid="neck-fallback"]')).not.toBeNull();
-    const aurora = screen.getByRole("button", { name: "Aurora" });
-    fireEvent.mouseEnter(aurora);
-    expect(preview()).toHaveAttribute("data-theme-preview", "aurora");
-    // The preview wears the theme's tokens itself; the wizard keeps its own.
-    expect(preview().style.getPropertyValue("--bg-primary")).not.toBe("");
-    fireEvent.mouseLeave(aurora);
-    expect(preview()).toHaveAttribute("data-theme-preview", "obsidian");
+    expect(themeCalls()).toEqual(["ivory"]);
+    // The theme in use again: nothing to write.
+    fireEvent.click(screen.getByRole("button", { name: "Ember" }));
+    expect(themeCalls()).toEqual(["ivory"]);
+    expect(dispatch).not.toHaveBeenCalled();
   });
 
   it("'More themes in Settings' is hidden until the app wires the detour", () => {
-    setup(at);
+    setup();
     expect(screen.queryByRole("button", { name: /More themes/ })).toBeNull();
     const onOpenThemeSettings = vi.fn();
-    setup({ ...at, onOpenThemeSettings });
+    setup({ onOpenThemeSettings });
     fireEvent.click(screen.getByRole("button", { name: "More themes in Settings" }));
     expect(onOpenThemeSettings).toHaveBeenCalled();
   });
 
-  it("hiding the wizard for the Settings detour keeps the confirmed setup", () => {
-    const { container, rerender, props } = setup(at);
-    fireEvent.click(screen.getByRole("button", { name: "Ivory" }));
+  it("hiding the wizard for the Settings detour keeps the theme picked", () => {
+    const { container, rerender, props } = setup({ themeId: "ember" });
+    fireEvent.click(screen.getByRole("button", { name: "Aurora" }));
     act(() => {
       rerender(<OnboardingWizard {...props} hidden />);
     });
     expect(container.querySelector(".onboarding-overlay")).toBeNull();
-    expect(calls("set_theme")).toEqual(["ivory"]);
+    expect(themeCalls()).toEqual(["aurora"]);
+  });
+
+  it("draws the Yames mark, a Y, in the theme's accent and ink", () => {
+    const { container } = setup();
+    expect(container.querySelector(".onboarding-logo .onboarding-logo-tile")).not.toBeNull();
+    expect(container.querySelector(".onboarding-logo .onboarding-logo-y")).not.toBeNull();
   });
 });
 
 describe("W7 — ready", () => {
   const ready = { state: stateAt("ready", ["welcome", "instrument", "ready"]) };
 
-  it("summarises the setup, including steps O2–O5 will own", () => {
+  it("is one line and one button: no recap of the settings, no rows to jump from", () => {
     const { container } = setup({ ...ready, instrument: "bass", instrumentChosen: true, soundType: "wood" });
-    const rows = container.querySelectorAll(".onboarding-summary-row");
-    expect(rows).toHaveLength(7); // 6 summary rows + the always-on-top row
-    expect(screen.getByText("Bass")).toBeInTheDocument();
-    // Finding 8: not pressed on W2 in this run, so worded as what is in effect.
-    expect(screen.getByText("Wood, as it is now")).toBeInTheDocument();
-    expect(screen.getByText("Obsidian, as it is now")).toBeInTheDocument();
-    expect(screen.getByText("Keyboard")).toBeInTheDocument();
-    // Leg c6a: the coach row says what Off is now, as the coach step does.
-    expect(screen.getByText("Off: answers from your Takes and Paths")).toBeInTheDocument();
-    expect(screen.getByText("Not set up")).toBeInTheDocument();
-  });
-
-  it("finding 8: the summary lists a sound or theme as a choice only when it was pressed and is in effect", () => {
-    setup({
-      state: {
-        status: "step",
-        stepId: "ready",
-        context: {
-          skipped: [],
-          visited: ["welcome", "instrument", "sound-look", "ready"],
-          soundPicked: "beep",
-          // Pressed, then changed in Settings: Lavender is in effect, not a W2 choice.
-          themePicked: "aurora",
-        },
-      },
-      soundType: "beep",
-      themeId: "lavender",
-    });
-    expect(screen.getByText("Beep")).toBeInTheDocument();
-    expect(screen.queryByText("Beep, as it is now")).toBeNull();
-    expect(screen.getByText("Lavender, as it is now")).toBeInTheDocument();
-    expect(screen.queryByText("Aurora")).toBeNull();
-  });
-
-  it("finding 8: the first-run summary never calls the untouched Mono and Click a choice", () => {
-    setup({ ...ready, soundType: "click", themeId: "mono" });
-    expect(screen.getByText("Click, as it is now")).toBeInTheDocument();
-    expect(screen.getByText("Mono, as it is now")).toBeInTheDocument();
-    expect(screen.queryByText("Mono")).toBeNull();
-  });
-
-  it("inst1: the wizard's fallback is not shown as the player's instrument (Skip on W1)", () => {
-    setup({ ...ready, instrument: "electric-guitar", instrumentChosen: false });
-    expect(screen.getByText("Not chosen yet")).toBeInTheDocument();
-    expect(screen.queryByText("Electric Guitar")).toBeNull();
-  });
-
-  it("a row for a registered step is a button that jumps there", () => {
-    const { dispatch } = setup(ready);
-    const row = screen.getByText("Instrument").closest("button");
-    expect(row).not.toBeNull();
-    fireEvent.click(row!);
-    expect(dispatch).toHaveBeenCalledWith({ type: "JUMP", stepId: "instrument" });
-  });
-
-  it("the sound and theme rows went live when O2 registered its step", () => {
-    const { dispatch } = setup(ready);
-    for (const label of ["Click sound", "Theme"]) {
-      const row = screen.getByText(label).closest("button");
-      expect(row, `${label} row should jump to W2`).not.toBeNull();
-      fireEvent.click(row!);
+    expect(screen.getByRole("heading", { name: "You're ready" })).toBeInTheDocument();
+    expect(screen.getByText("Your first Session is waiting on Today.")).toBeInTheDocument();
+    expect(container.querySelectorAll(".onboarding-summary-row")).toHaveLength(0);
+    for (const gone of ["Bass", "Wood", "Obsidian", "Keyboard", "Not set up", "Always on top"]) {
+      expect(screen.queryByText(new RegExp(gone)), gone).toBeNull();
     }
-    expect(dispatch).toHaveBeenCalledWith({ type: "JUMP", stepId: "sound-look" });
-    expect(dispatch).toHaveBeenCalledTimes(2);
-  });
-
-  it("the control row went live when O3 registered its step", () => {
-    const { dispatch } = setup(ready);
-    const row = screen.getByText("Control").closest("button");
-    expect(row, "Control row should jump to W3").not.toBeNull();
-    fireEvent.click(row!);
-    expect(dispatch).toHaveBeenCalledExactlyOnceWith({
-      type: "JUMP",
-      stepId: "hands-free",
-    });
-  });
-
-  it("a row is a button exactly when its step is registered", () => {
-    setup(ready);
-    const reachable = reachableSteps(ready.state.context);
-    const rowTargets: [string, StepId][] = [
-      ["Click sound", "sound-look"],
-      ["Theme", "sound-look"],
-      ["Control", "hands-free"],
-      ["Coach model", "coach"],
-      ["Audio input", "audio-input"],
-    ];
-    for (const [label, target] of rowTargets) {
-      const row = screen.getByText(label).closest(".onboarding-summary-row");
-      expect(row, label).not.toBeNull();
-      if (reachable.has(target)) {
-        expect(row!.tagName, label).toBe("BUTTON");
-      } else {
-        // A clickable-looking row that leads nowhere is worse than plain text.
-        expect(row!.tagName, label).toBe("DIV");
-        expect(row, label).toHaveClass("onboarding-summary-static");
-      }
-    }
-  });
-
-  it("toggles always-on-top through the existing setter", () => {
-    const onAlwaysOnTopChange = vi.fn();
-    const { container } = setup({ ...ready, onAlwaysOnTopChange });
-    const row = container.querySelector(".onboarding-summary-toggle") as HTMLElement;
-    const toggle = within(row).getByRole("button");
-    expect(toggle).toHaveAttribute("aria-pressed", "true");
-    fireEvent.click(toggle);
-    expect(onAlwaysOnTopChange).toHaveBeenCalledWith(false);
+    // The way back to change an answer is Back, as on every step.
+    expect(screen.getByRole("button", { name: "Back" })).toBeInTheDocument();
   });
 
   it("'Go to Today' closes the wizard", () => {

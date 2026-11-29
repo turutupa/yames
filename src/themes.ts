@@ -863,6 +863,21 @@ export const THEMES: Theme[] = [
   ivory, arctic, sand, lavender, prism, manuscript,
 ];
 
+/**
+ * The theme a fresh install opens in (fw-wizard, 2026-11-28). The owner, on a
+ * fresh install: "This is a bad welcome wizard, it should also show some other
+ * theme on first load". Ember is the Yames mark's own colours: a burnt orange
+ * on a warm brown-black, the mark's orange Y on its dark ink, in a face (Barlow
+ * Condensed over Outfit) that reads as designed without the letter-spaced
+ * monospace that made Obsidian's screens heavy.
+ *
+ * Only a true first run gets it (`firstRunTheme` in
+ * containers/onboarding/useOnboarding.ts). The backend's default stays Mono, so
+ * an absent `theme` key still means Mono for every player who has run Yames
+ * before, and nobody who is on Mono now is moved.
+ */
+export const FIRST_RUN_THEME_ID = "ember";
+
 export function getThemeById(id: string): Theme {
   return THEMES.find((t) => t.id === id) ?? mono;
 }

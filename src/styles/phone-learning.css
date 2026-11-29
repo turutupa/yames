@@ -61,10 +61,6 @@
   inset: 0 -7px;
 }
 
-/* The first run's summary rows are buttons (they jump back to that step). */
-.onboarding-overlay[data-mobile] .onboarding-summary-row {
-  min-height: 44px;
-}
 
 /* The input dropdown in the first run and in Settings › Devices: the one
    control on that step a player must get right, so it is the easiest to hit. */

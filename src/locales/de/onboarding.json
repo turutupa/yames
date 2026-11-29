@@ -5,8 +5,11 @@
       "tagline": "Ein Gitarren-Coach, der zuhört. Wähle einen Pfad, und jede Session passt in die Minuten, die du hast.",
       "taglineMobile": "Gitarre üben, das zuhört. Wähle einen Pfad, und jede Session passt in die Minuten, die du hast.",
       "setup": "Einrichten (etwa zwei Minuten)",
+      "setupMobile": "Einrichten",
       "skip": "Nur den Klick, bitte",
-      "footer": "Kostenlos · lokal · Open Source · v{{version}}"
+      "footer": "Kostenlos · lokal · Open Source · v{{version}}",
+      "look": "Design: {{name}}",
+      "moreLooks": "Mehr Designs in den Einstellungen"
     },
     "back": "Zurück",
     "next": "Weiter",
@@ -15,15 +18,6 @@
     "chip": {
       "label": "Einrichtung abschließen",
       "dismiss": "Ausblenden"
-    },
-    "soundLook": {
-      "title": "Klang & Aussehen",
-      "subtitle": "Fahre über eine Karte, um den Klick zu hören oder das Design zu sehen. Das Design kleidet Heute, die Pfade und das Griffbrett.",
-      "subtitleTouch": "Tippe auf eine Karte, um den Klick zu hören oder das Design zu testen. Das Design kleidet Heute, die Pfade und das Griffbrett.",
-      "soundHeading": "Klick-Sound",
-      "themeHeading": "Design",
-      "moreThemes": "Mehr Designs in den Einstellungen",
-      "current": "Gerade aktiv: {{name}}. Wähle eine andere Karte, um zu wechseln."
     },
     "handsFree": {
       "title": "Die Hände bleiben am Instrument",
@@ -132,7 +126,7 @@
           "guidance": "Ein Interface oder ein Klinkenadapter ist besser, aber das Mikrofon des Handys geht auch: leg es nah an das Instrument, nicht in die Tasche."
         }
       },
-      "noInterface":"Kein Audio-Interface gefunden. Schließ es an, dann erscheint es in der Liste unten, oder nimm das Mikrofon.",
+      "noInterface": "Kein Audio-Interface gefunden. Schließ es an, dann erscheint es in der Liste unten, oder nimm das Mikrofon.",
       "device": "Eingabegerät",
       "guidance": {
         "electric-guitar": "Über ein Interface anschließen oder vor dem Laptop-Mikrofon spielen — das Mikro geht, ein Interface ist besser.",
@@ -195,34 +189,12 @@
     },
     "ready": {
       "title": "Alles bereit",
-      "subtitle": "Deine erste Session wartet unter Heute. Ändere hier etwas – oder später in den Einstellungen.",
-      "notificationNote": "Wenn du zum ersten Mal auf Start drückst, fragt dein Telefon, ob Yames eine Benachrichtigung anzeigen darf — sag ja, dann läuft der Klick auch bei ausgeschaltetem Bildschirm weiter.",
-      "rows": {
-        "path": "Pfad",
-        "instrument": "Instrument",
-        "sound": "Klick-Sound",
-        "theme": "Design",
-        "control": "Steuerung",
-        "input": "Audioeingang",
-        "grading": "Bewertung"
-      },
-      "controlKeyboard": "Tastatur",
-      "controlFootswitch": "Fußschalter",
-      "coachTiming": "Aus: Antworten aus deinen Takes und Pfaden",
-      "inputNone": "Nicht eingerichtet",
-      "instrumentNone": "Noch nicht gewählt",
-      "asNow": "{{name}}, wie bisher",
-      "alwaysOnTop": "Immer im Vordergrund",
       "start": "Weiter zu Heute",
       "tour": "Zeig mir alles",
       "moreOnToday": "+{{count}} weitere unter Heute",
-      "subtitleNext": "Deine nächste Session wartet unter Heute. Ändere hier etwas – oder später in den Einstellungen.",
       "nextSession": "Deine nächste Session",
-      "grading": {
-        "on": "Bewertet mein Spiel",
-        "off": "Einfach spielen, ohne Bewertung",
-        "ask": "In jeder Session fragen"
-      }
+      "lead": "Deine erste Session wartet unter Heute.",
+      "leadNext": "Deine nächste Session wartet unter Heute."
     },
     "hints": {
       "dismiss": "Verstanden",
@@ -352,12 +324,7 @@
     },
     "start": {
       "title": "Wo fängst du an?",
-      "subtitle": "Wähle einen Pfad und dein Level. Heute baut daraus deine erste Session; beides änderst du auf der Seite des Pfads.",
-      "pathHeading": "Pfad",
       "loading": "Pfade werden geladen…",
-      "subtitleNext": "Wähle einen Pfad und dein Level. Heute baut daraus deine nächste Session; beides änderst du auf der Seite des Pfads.",
-      "goalQuestion": "Was willst du gerade am meisten?",
-      "goalOptional": "optional",
       "levelFor": "Niveau in {{path}}",
       "goals": {
         "basics": "Ich bin neu: die Grundlagen, im Timing",
@@ -371,7 +338,10 @@
         "harmony": "Akkorde und Tonarten beginnen mit den Tönen auf dem Griffbrett, dann Tonleitern, Dreiklänge, die Akkorde einer Tonart und Arpeggios über die Wechsel.",
         "technique": "Gleichmäßiger, sauberer Anschlag ist die Basis jeder schnellen Linie.",
         "speed": "Deine Technik sitzt schon, also geht es direkt ums Tempo."
-      }
+      },
+      "lead": "Wähle, was du am meisten willst, oder tippe auf Weiter und starte dort, wo die meisten anfangen.",
+      "leadNext": "Wähle, was du am meisten willst, oder tippe auf Weiter und bleib auf deinem Pfad.",
+      "allPaths": "Selbst einen Pfad wählen"
     }
   },
   "whatsNew": {

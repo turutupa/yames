@@ -94,6 +94,43 @@ const DELIBERATELY_REMOVED: readonly string[] = [
   "onboarding.handsFree.tools.title",
   "onboarding.ready.rows.coach",
   "onboarding.ready.coachOn",
+  // The wizard's rework (fw-wizard, 2026-11-28; the owner: "All screens are
+  // too busy"). "Sound & look" left the wizard (the theme is on the first
+  // screen, the click sound is a default), "You're ready" stopped recapping
+  // every setting and lost the stale notification note, and "Where do you
+  // start?" asks its one question as the subtitle, with the Paths by track.
+  "onboarding.ready.alwaysOnTop",
+  "onboarding.ready.asNow",
+  "onboarding.ready.coachTiming",
+  "onboarding.ready.controlFootswitch",
+  "onboarding.ready.controlKeyboard",
+  "onboarding.ready.grading.ask",
+  "onboarding.ready.grading.off",
+  "onboarding.ready.grading.on",
+  "onboarding.ready.inputNone",
+  "onboarding.ready.instrumentNone",
+  "onboarding.ready.notificationNote",
+  "onboarding.ready.rows.control",
+  "onboarding.ready.rows.grading",
+  "onboarding.ready.rows.input",
+  "onboarding.ready.rows.instrument",
+  "onboarding.ready.rows.path",
+  "onboarding.ready.rows.sound",
+  "onboarding.ready.rows.theme",
+  "onboarding.ready.subtitle",
+  "onboarding.ready.subtitleNext",
+  "onboarding.soundLook.current",
+  "onboarding.soundLook.moreThemes",
+  "onboarding.soundLook.soundHeading",
+  "onboarding.soundLook.subtitle",
+  "onboarding.soundLook.subtitleTouch",
+  "onboarding.soundLook.themeHeading",
+  "onboarding.soundLook.title",
+  "onboarding.start.goalOptional",
+  "onboarding.start.goalQuestion",
+  "onboarding.start.pathHeading",
+  "onboarding.start.subtitle",
+  "onboarding.start.subtitleNext",
   // The neck's numbers are fingers everywhere (acceptance pass 4, P1-1,
   // 2026-11-18): "next" no longer says "then 8, 7", frets the player read as
   // fingers. It says "next" alone.
