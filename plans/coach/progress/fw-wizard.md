@@ -132,3 +132,37 @@ start step's lead, answers, track list, late progress and no Skip (`StartStep.te
 - Desktop's Coach and Footswitch steps are still the busiest screens; "Go to Today" and "Just give me the click"
   could be clearer (card #162, ideas).
 - Not checked on a real phone: the pictures are the phone build in Chromium at 360 px.
+
+## Second pass (2026-11-28 evening): no scroll, one question per screen
+
+The owner, after the first pass was merged: "The wizard should not be something a user has to scroll, it should be
+super obvious and easy to follow/answer". Branch `fw-wizard` (fixwave2 fast-forwarded in first).
+
+- **Phone flow:** welcome → instrument → "Where do you start?" (four answers, a quiet "Choose a Path yourself", the
+  default named in the lead: "Pick one, or press Next to start with Rhythm Foundations") → "Level in <Path>" (three
+  answers, each with "Starts at Step N: …"; the default named, not checked; a re-run's chosen Level checked) →
+  "You're ready". "Choose a Path yourself" opens a screen of its own (`start-path`): text tabs for the four tracks,
+  one track's Paths at a time, Back to the question. It is not a dot of its own; it shows the question's dot.
+- **Staged answers** live in the machine context (`startGoal`, `startChoosing`, `startPickedPathId`); nothing is
+  written before the Level step's Next, which writes through `startPath` as before. No Skip on the three screens.
+- **Fit:** the phone welcome a size down without the version line; a short phone (max-height 700px) keeps the card
+  closer to the edges. `tests/layout/wizard-fit.spec.ts` holds every phone step (and every track of the Paths
+  screen) at 360x640, 360x800, 390x844 and 412x915, with 24/16 px insets, in Ember and Ivory, at 1x and at 1.3x text
+  (Android's largest before 14, applied as text-only zoom): neither the step nor the page scrolls, the card is in
+  the window, no label is cut. 160 checks. Android 14's non-linear text up to 2x is not covered.
+- **Focus rings:** after a tap or a click, and on a touch screen from the start, a step focuses the dialog (no ring);
+  Tab and Shift+Tab from it go to its first and last controls and never leave it. Keyboard users keep the ring.
+
+Review panel, round 2 (same three, the owner's quote, shots at 360x640):
+- Designer: ship with fixes; "no scroll, one question per screen" confirmed for every screen, Choose a Path pending
+  its other tabs. Busyness: welcome 2.5, instrument 2, start 2.5, Choose a Path 3, Level 2, ready 2. Fixed: every
+  tab checked by the fit spec; tracks as text tabs; Level default not checked; progress on Choose a Path. Not taken:
+  the Ivory welcome's dark swatches (each swatch is its theme's own page colour).
+- Guitarist: good to go. Fixed: tabs read as answers, a lead line on Choose a Path, the progress there. Checked by
+  test rather than shot: an Intermediate pick is what the Level step writes (`StartStep.test.tsx`), and Ready reads
+  the Path and Level from the progress it writes.
+- Tech: approve with fixes. Fixed: Shift+Tab out of the dialog from the focused card, "Step 0 of N" on the Paths
+  screen, the Level step blank while Paths load, large text at 360 px and the card-in-window check.
+
+Pictures at 360x640, every phone step: `fw-shots/wizard/after2/phone-firstrun-*-{ember,mono,ivory}.png`; strips in
+`fw-shots/wizard/review2/`.

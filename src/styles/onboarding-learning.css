@@ -269,6 +269,7 @@
 @media (pointer: coarse) {
   .onboarding-start-track-tab {
     min-height: 44px;
+    min-width: 44px;
   }
 }
 

@@ -231,7 +231,9 @@ for (const goal of ["basics", "harmony", "technique"] as const) {
       await openShot(page, `firstrun-start-level-${goal}`, { width: 1400, height: 900 }, theme);
       await landed(page);
       await allInside(page, ".onboarding-start-level", ".onboarding-card", `level ${goal}`, 3);
-      await expect(page.locator('.onboarding-start-level[aria-pressed="true"]')).toHaveCount(1);
+      // A first run's default is named in the lead, not checked (2026-11-28).
+      await expect(page.locator('.onboarding-start-level[aria-pressed="true"]')).toHaveCount(0);
+      await expect(page.locator("#onboarding-start-level-lead")).toContainText("Beginner");
       await contrastIn(page, ".onboarding-start-level-step", `level ${goal} ${theme}`);
       await shot(page, `wizard-start-level-${goal}-1400-${theme}`);
     });
