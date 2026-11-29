@@ -3758,6 +3758,114 @@ body[data-sheet-maximized] .rail {
   height: 48px;
 }
 
+/* ── The bar stays, and is lighter (fw-phonebar, owner 2026-11-28) ─────────
+ *
+ * "Top bar should be better, maybe make it sticky?" On Today, Paths, Progress
+ * and the Tools list the scroll is `.main-content` itself and the bar is its
+ * first row, so it went up with the page and took the volume, the input and
+ * Ask with it. Sticky, at the top of that scroll: it stays in the flow, so
+ * nothing jumps when the page starts to move, and the window's `--safe-top`
+ * padding is outside the scroll, so it stays under the status bar. On the
+ * tools (Metronome, Settings) the scroll is the view inside, under the bar,
+ * and sticky changes nothing there.
+ *
+ * At rest the bar and the page are one surface: no fill, no edge. Once the
+ * page scrolls under it, the page's colour, a hairline and a soft shade fade
+ * in over the first 16px of scroll, driven by the scroll itself rather than a
+ * listener (nothing in JS runs per scroll); a page too short to scroll has
+ * no timeline and keeps the bar at rest. A webview that cannot do any of
+ * that gets the filled bar and its hairline all the time.
+ */
+.main-window.is-mobile .main-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+}
+.main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) {
+  /* What a focus move or `scrollIntoView` lands on is not put under the bar. */
+  scroll-padding-top: 56px;
+}
+/* Edge to edge (the learning pages took its gutters away, session.css), so
+   its fill reaches both sides of the screen. */
+.main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) > .main-header {
+  margin: 0 calc(-14px - var(--safe-right)) 0 calc(-14px - var(--safe-left));
+  padding: 0 calc(8px + var(--safe-right)) 0 calc(14px + var(--safe-left));
+  background: transparent;
+  border-bottom-color: transparent;
+}
+@supports not (animation-timeline: scroll()) {
+  .main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) > .main-header {
+    background: var(--bg-solid, var(--bg-primary));
+    border-bottom-color: var(--border);
+  }
+}
+@supports (animation-timeline: scroll()) {
+  .main-window.is-mobile .main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"], [data-view="tools"]) > .main-header {
+    animation: phone-bar-under linear both;
+    animation-timeline: scroll(nearest block);
+    animation-range: 0 16px;
+  }
+}
+@keyframes phone-bar-under {
+  from {
+    background-color: transparent;
+    border-bottom-color: transparent;
+    box-shadow: 0 10px 14px -14px transparent;
+  }
+  to {
+    background-color: var(--bg-solid);
+    border-bottom-color: var(--border);
+    box-shadow: 0 10px 14px -14px color-mix(in srgb, var(--text-primary) 35%, transparent);
+  }
+}
+
+/* The page is the theme's own colour behind everything, on a phone.
+ *
+ * The learning pages are transparent so the neck stage (a fixed layer under
+ * the window) can show, and the stage paints the theme's page; but on Today,
+ * Paths and Progress the stage is off, so what showed was the webview's own
+ * default: #121212 in a dark theme, white in a light one (the owner's
+ * Obsidian Today measures 18,18,18 where Obsidian's page is 10,10,10). The
+ * bar and Start's dock are the page's colour and have to match it. The
+ * root's background paints under the stage, so the neck still shows where it
+ * is on. */
+:root:has(.main-window.is-mobile) {
+  background: var(--bg-solid, var(--bg-primary));
+}
+
+/* The controls: glyphs on the bar, not four filled pills. Each is still a
+   44px square to the thumb; only the fill is gone. Pressed, or with its menu
+   open, a control takes the tint back, so a tap still answers. Ask keeps its
+   word and the accent: it is the one control here that is a place to go. */
+.main-window.is-mobile .main-header .header-actions {
+  gap: 2px;
+}
+.main-window.is-mobile .main-header .context-chip {
+  min-width: 44px;
+  min-height: 44px;
+  justify-content: center;
+  padding: 0 10px;
+  border-color: transparent;
+  background: transparent;
+  color: var(--text-secondary);
+}
+.main-window.is-mobile .main-header .context-chip-icon {
+  width: 44px;
+  padding: 0;
+}
+.main-window.is-mobile .main-header button.context-chip:active,
+.main-window.is-mobile .main-header .context-chip-open {
+  background: var(--btn-tint);
+  color: var(--btn-tint-ink);
+  box-shadow: none;
+}
+.main-window.is-mobile .main-header .header-ask {
+  color: var(--btn-tint-ink);
+}
+.main-window.is-mobile .main-header .context-chip-volume {
+  padding: 0 4px 0 10px;
+}
+
 /* Save, as the icon it already carries.
  *
  * With no preset loaded the bar is "Unsaved metronome" and a Save button, and
