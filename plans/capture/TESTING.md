@@ -64,12 +64,12 @@ Take's grade felt wrong.
 ## Sessions that send themselves (test builds, card #123)
 
 Once per device, then nothing to copy ever again. The inbox runs on the DGX
-(`https://dgx-delgado.taildf6572.ts.net:8646`, tailnet only).
+(`https://<your-inbox-host>:8646`, tailnet only).
 
 1. **Tailscale on the phone** (and on the RTX if it is not there yet): install
    the Tailscale app from the Play Store, log in with the same account as the
    DGX, and leave it connected. Check: the phone's browser opens
-   `https://dgx-delgado.taildf6572.ts.net:8646/v1/ping` and answers
+   `https://<your-inbox-host>:8646/v1/ping` and answers
    `{"error": "unauthorized"}` (that is right: it needs the token).
 2. **A pairing code**: on the DGX, `npm run inbox:pair` (or ask for one). It
    prints a code (`ABCDE-12345`, one use, 24 h) and a link with the code in it.

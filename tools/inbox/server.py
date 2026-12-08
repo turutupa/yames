@@ -601,6 +601,22 @@ def default_ingest_cmd() -> list[str]:
     return ["nice", "-n", "10", "npm", "run", "--silent", "corpus:ingest", "--"]
 
 
+def default_inbox_url() -> str:
+    """The address phones reach this inbox at: YAMES_INBOX_URL, else this machine's tailnet name, else localhost."""
+    env = os.environ.get("YAMES_INBOX_URL")
+    if env:
+        return env
+    try:
+        import subprocess
+        out = subprocess.run(["tailscale", "status", "--json"], capture_output=True, text=True, timeout=5).stdout
+        name = (json.loads(out).get("Self") or {}).get("DNSName", "").rstrip(".")
+        if name:
+            return f"https://{name}:8646"
+    except Exception:
+        pass
+    return "https://localhost:8646"
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="yames-inbox")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -618,7 +634,7 @@ def main(argv=None) -> int:
     pr = sub.add_parser("pair", help="make a one-time pairing code (24 h)")
     pr.add_argument("--pair-file", type=pathlib.Path, default=DEFAULT_PAIR_FILE)
     pr.add_argument("--token-file", type=pathlib.Path, default=DEFAULT_TOKEN_FILE)
-    pr.add_argument("--url", default=os.environ.get("YAMES_INBOX_URL", "https://dgx-delgado.taildf6572.ts.net:8646"))
+    pr.add_argument("--url", default=default_inbox_url())
     a = ap.parse_args(argv)
     if a.cmd == "pair":
         load_token(a.token_file)  # make it if it is not there yet, so pairing can hand it out
