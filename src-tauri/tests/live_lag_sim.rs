@@ -990,7 +990,8 @@ fn what_needs_no_note_runs_at_the_release() {
 /// still waiting to be paired (until +175). It is paired first, with the
 /// note that has arrived (at +105), into the segment that closes; and no
 /// stray one-note segment opens after it (a second close 500 ms later
-/// finds nothing to close).
+/// finds nothing to close). Every note is 5 ms early, so it has arrived by
+/// the release on any loop: wave3 passes this too.
 #[test]
 fn a_close_keeps_the_ticks_waiting_to_be_paired() {
     const PATTERN: Pattern = Pattern { name: "e140", bpm: 140.0, click: 2, played: TWO, quarters: 12 };
@@ -1000,9 +1001,7 @@ fn a_close_keeps_the_ticks_waiting_to_be_paired() {
         15.0,
         || {
             let extras = Extras { close_after_ms: Some(150.0), extra_onsets: Vec::new() };
-            // The last note 5 ms early, so it has arrived (at +105) by the
-            // release (+110) on any loop.
-            drive(PATTERN, 110.0, Some(110.0), true, 0.0, extras, |q, s| Some(if q == 11 && s == 1 { -5.0 } else { 0.0 }))
+            drive(PATTERN, 110.0, Some(110.0), true, 0.0, extras, |_, _| Some(-5.0))
         },
         |run| {
             // The grace skips the ticks of the first four quarters up to the
