@@ -266,7 +266,7 @@ class InboxTest(unittest.TestCase):
         self.assertIn("not a zip", server.check_zip(self._write(b"PK\3\4 garbage" * 10), "20261120-120000", 10**9))
 
     def test_it_never_listens_beyond_this_machine(self):
-        for host in ("0.0.0.0", "::", "100.72.194.66", ""):
+        for host in ("0.0.0.0", "::", "100.64.0.1", ""):
             with self.assertRaises(SystemExit):
                 server.build(host, 0, TOKEN, self.inbox, self.pair_file, self.tmp, self.tmp, None, 10, 10)
         self.assertEqual(self.srv.server_address[0], "127.0.0.1")
