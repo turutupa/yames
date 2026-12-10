@@ -2382,6 +2382,17 @@ export function installShotMock(shot: Shot, theme: string): void {
       return { width: window.innerWidth, height: window.innerHeight };
     }
     if (cmd === "plugin:window|scale_factor") return window.devicePixelRatio || 1;
+    // The player's zoom (`settings/uiZoom.ts`). A browser has no webview zoom
+    // to set, so the harness records the call and shows something like it
+    // with CSS `zoom` — close, not the same (vw, vh and the media queries do
+    // not follow it the way they follow the real thing).
+    if (cmd === "plugin:webview|set_webview_zoom") {
+      const value = Number(a?.value) || 1;
+      const w = window as unknown as { __yamesZoomCalls?: number[] };
+      (w.__yamesZoomCalls ??= []).push(value);
+      document.documentElement.style.zoom = value === 1 ? "" : String(value);
+      return null;
+    }
     if (cmd.startsWith("plugin:")) return null;
 
     // `?inputFail=1`: no input device, so Listen is on and says "Input off".

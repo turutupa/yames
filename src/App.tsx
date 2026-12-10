@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { storeLoad } from "./ipc";
 import { whenThemePainted } from "./themes";
 import { IS_MOBILE } from "./platform";
+import { applyStoredUiZoom } from "./settings/uiZoom";
 import i18n from "./i18n";
 import { MainWindow } from "./containers/main-window/MainWindow";
 import { FloatingWidget } from "./containers/floating-widget/FloatingWidget";
@@ -21,18 +22,20 @@ export default function App() {
 
   useEffect(() => {
     // Signal Rust that the frontend is ready. app_ready() sets the
-    // final window position and calls show(). The backend's theme is
-    // painted first (by useMetronome, once the backend has answered), so the
-    // window's first frame is in it: a fresh install opens in Ember, not in
-    // Mono then Ember (card #161). One IPC round trip before the show, and
-    // never more than THEME_WAIT_MS.
+    // final window position and calls show(). Two things happen first, each
+    // capped so a slow backend cannot hold the window back: the backend's
+    // theme is painted (useMetronome, once the backend answers), so a fresh
+    // install opens in Ember, not Mono then Ember (card #161, THEME_WAIT_MS);
+    // and the main window puts the player's zoom back, so it never shows at
+    // 100% and then jumps (`settings/uiZoom.ts`).
     let shown = false;
     const show = () => {
       if (shown) return;
       shown = true;
       invoke("app_ready").catch(console.error);
     };
-    void whenThemePainted().then(show);
+    const zoomed = !IS_MOBILE && windowLabel === "main" ? applyStoredUiZoom() : Promise.resolve();
+    void Promise.all([whenThemePainted(), zoomed.catch(console.error)]).then(show);
     const late = window.setTimeout(show, THEME_WAIT_MS);
     return () => window.clearTimeout(late);
   }, []);

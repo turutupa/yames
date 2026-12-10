@@ -620,7 +620,8 @@
     "startRouterDownload",
     "pauseRouterDownload",
     "discardRouterDownload",
-    "removeRouter"
+    "removeRouter",
+    "setWebviewZoom"
   ],
   "ipcWrappersWithoutCaller": [
     "clearSessionLogs",
@@ -1789,6 +1790,11 @@
       "store": "settings.json",
       "read": true,
       "written": false
+    },
+    "uiZoom": {
+      "store": "settings.json",
+      "read": true,
+      "written": true
     },
     "updates.beta": {
       "store": "settings.json",

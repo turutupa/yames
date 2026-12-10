@@ -27,6 +27,19 @@ export async function storeLoad<T>(key: string): Promise<T | undefined> {
   return store.get<T>(key);
 }
 
+/**
+ * The main window's zoom (`src/settings/uiZoom.ts`): 1 is 100%. The same call
+ * `getCurrentWebview().setZoom` makes (`@tauri-apps/api` 2.10, webview.js),
+ * aimed at the main window by name so the floating widget never zooms, and
+ * through `invoke` so a test or the shot harness can see it. Needs
+ * `core:webview:allow-set-webview-zoom` (capabilities/default.json). A phone
+ * has no such thing.
+ */
+export async function setWebviewZoom(factor: number): Promise<void> {
+  if (IS_MOBILE) return;
+  await invoke("plugin:webview|set_webview_zoom", { label: "main", value: factor });
+}
+
 export async function openUrl(url: string): Promise<void> {
   // The desktop `open_url` command spawns `open` / `start` / `xdg-open`, and
   // there is no process to spawn on a phone, so a phone routes links through

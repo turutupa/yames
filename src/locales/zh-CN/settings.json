@@ -27,6 +27,10 @@
       },
       "neck3dSlow": "这台电脑绘制 3D 琴颈太慢，因此 Yames 显示平面琴颈。",
       "neck3dRetry": "重新尝试 3D",
+      "zoom": "缩放",
+      "zoomHint": "在这台电脑上放大或缩小窗口中的所有内容",
+      "zoomKeys": "在 Yames 的任何地方按 <k>{{mod}} +</k> / <k>{{mod}} −</k>，或按住 <k>{{mod}}</k> 滚动鼠标滚轮。<k>{{mod}} 0</k> 恢复到 {{base}}。",
+      "zoomToastBack": "<k>{{mod}} 0</k> 恢复到 {{base}}",
       "transitions": {
         "off": "关闭",
         "subtle": "细腻",

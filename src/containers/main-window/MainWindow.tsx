@@ -4,6 +4,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useDrag } from "../../hooks/useDrag";
+import { useUiZoomKeys } from "../../settings/uiZoom";
+import { ZoomToast } from "../../settings/ZoomToast";
 import {
   formatGamepadButton,
   useGamepad,
@@ -266,6 +268,8 @@ export function MainWindow() {
   // constant, so the hook order never varies at runtime — see platform.ts.
   // The window has no drag regions on a phone; it is the whole screen.
   if (!IS_MOBILE) useDrag();
+  // Ctrl/⌘ +, −, 0 and Ctrl+wheel zoom the whole window (settings/uiZoom.ts).
+  if (!IS_MOBILE) useUiZoomKeys();
   const { state, currentBeat } = useMetronome();
   // Practice Coach model + voice state (must come before useEvaluation so
   // coachMode is available when wiring the startEvaluation IPC call).
@@ -2577,6 +2581,10 @@ export function MainWindow() {
           animate={!reducedMotion}
         />
       )}
+
+      {/* "80% · Ctrl 0 back to 100%" after a zoom by the keys or the wheel
+          (settings/ZoomToast.tsx); under the tour offer when that is up. */}
+      {!IS_MOBILE && <ZoomToast />}
 
       {/* W4 left the voice unchosen on purpose; the download that finished is
           what makes the question answerable (O4). Never over the wizard or

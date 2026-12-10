@@ -27,6 +27,10 @@
       },
       "neck3dSlow": "Deze computer tekende de 3D-hals te traag, dus Yames toont de platte.",
       "neck3dRetry": "3D opnieuw proberen",
+      "zoom": "Zoom",
+      "zoomHint": "Maak alles in het venster groter of kleiner, op deze computer",
+      "zoomKeys": "<k>{{mod}} +</k> / <k>{{mod}} −</k> of <k>{{mod}}</k> + muiswiel, overal in Yames. <k>{{mod}} 0</k> zet het terug op {{base}}.",
+      "zoomToastBack": "<k>{{mod}} 0</k> terug naar {{base}}",
       "transitions": {
         "off": "Uit",
         "subtle": "Subtiel",
