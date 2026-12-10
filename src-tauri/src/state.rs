@@ -207,3 +207,52 @@ pub type SharedState = Arc<Mutex<AppState>>;
 pub fn create_shared_state() -> SharedState {
     Arc::new(Mutex::new(AppState::default()))
 }
+
+/// The theme a fresh install opens in, the same id as `FIRST_RUN_THEME_ID` in
+/// `src/themes.ts` (held together by `src/themes.firstFrame.test.tsx`).
+pub const FIRST_RUN_THEME: &str = "ember";
+
+/// Written by startup when `settings.json` held nothing at all, so the page can
+/// tell a store Rust started in Ember from one where a player chose Ember
+/// (`useOnboarding`'s existing-player case puts the former back on Mono).
+pub const FRESH_STORE_KEY: &str = "onboarding.freshStore";
+
+/// The theme startup restores, given whether `settings.json` held nothing at all
+/// and the `theme` it holds (card #161).
+///
+/// A stored theme always wins. With none, an empty store is a fresh install: it
+/// starts in Ember here, in the backend's own state, so the first frame the window
+/// shows is already Ember instead of Mono and then Ember once the wizard's
+/// first-run check comes back. A store holding anything else keeps `AppState`'s
+/// Mono default (`None`): every player who has run Yames before has keys in it
+/// (`persist_state` writes on any settings change, the wizard stamps
+/// `onboarding.version`), and an absent `theme` key still means Mono for them.
+pub fn restored_theme(store_is_empty: bool, stored: Option<&str>) -> Option<String> {
+    match stored {
+        Some(theme) => Some(theme.to_string()),
+        None if store_is_empty => Some(FIRST_RUN_THEME.to_string()),
+        None => None,
+    }
+}
+
+#[cfg(test)]
+mod first_run_theme_tests {
+    use super::*;
+
+    #[test]
+    fn a_fresh_store_starts_in_ember() {
+        assert_eq!(restored_theme(true, None).as_deref(), Some("ember"));
+    }
+
+    #[test]
+    fn a_stored_theme_always_wins() {
+        assert_eq!(restored_theme(true, Some("mono")).as_deref(), Some("mono"));
+        assert_eq!(restored_theme(false, Some("ivory")).as_deref(), Some("ivory"));
+    }
+
+    #[test]
+    fn a_used_store_without_a_theme_keeps_the_mono_default() {
+        assert_eq!(restored_theme(false, None), None);
+        assert_eq!(AppState::default().theme, "mono");
+    }
+}

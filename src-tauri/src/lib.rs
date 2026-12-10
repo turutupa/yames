@@ -361,6 +361,8 @@ pub fn run() {
             // Restore saved settings from store
             {
                 let store = app.store("settings.json")?;
+                // Read before anything below writes to it (the instrument migration does).
+                let fresh_store = store.is_empty();
                 let mut s = shared_state.lock().unwrap();
                 if let Some(v) = store.get("bpm").and_then(|v| v.as_u64()) {
                     s.bpm = (v as u16).clamp(20, 300);
@@ -383,8 +385,12 @@ pub fn run() {
                 if let Some(v) = store.get("accentColor").and_then(|v| v.as_str().map(String::from)) {
                     s.accent_color = v;
                 }
-                if let Some(v) = store.get("theme").and_then(|v| v.as_str().map(String::from)) {
+                let stored_theme = store.get("theme").and_then(|v| v.as_str().map(String::from));
+                if let Some(v) = crate::state::restored_theme(fresh_store, stored_theme.as_deref()) {
                     s.theme = v;
+                }
+                if fresh_store {
+                    store.set(crate::state::FRESH_STORE_KEY, serde_json::json!(true));
                 }
                 if let Some(v) = store.get("volume").and_then(|v| v.as_f64()) {
                     let vol = (v as f32).clamp(0.0, 1.0);
