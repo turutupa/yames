@@ -74,6 +74,31 @@ describe("a heard note lights its marker, not the board or the string", () => {
   });
 });
 
+describe("a heard note's flash is on its marker", () => {
+  it("lights a stepped-aside marker where it is drawn, with no second glow at the fret", () => {
+    const { g } = guitar();
+    // NOW on the G string and NEXT on the D string at one fret: the D string's steps aside toward the nut.
+    g.setNotes([
+      { s: 3, f: 2, kind: "now", t: "3" },
+      { s: 4, f: 2, kind: "next", t: "3" },
+    ], 0);
+    g.update(0.016);
+    const before = glows(g.root).length;
+    g.pluck(4, 2, "tone");
+    g.update(0.016);
+    const lit = glows(g.root);
+    // One more glow at most (the marker's own halo), and every glow sits on a marker.
+    expect(lit.length).toBeLessThanOrEqual(before + 1);
+    const at = g.notePoint(4, 2);
+    expect(lit.some((m) => Math.abs(m.getWorldPosition(new THREE.Vector3()).x - at.x) < 1e-6)).toBe(true);
+    for (const m of lit) {
+      const p = m.getWorldPosition(new THREE.Vector3());
+      const onMarker = [g.notePoint(3, 2), at].some((q) => Math.hypot(q.x - p.x, q.z - p.z) < 1e-6);
+      expect(onMarker, `a glow at x ${p.x.toFixed(3)} that is on no marker`).toBe(true);
+    }
+  });
+});
+
 describe("the fret numbers", () => {
   const sprites = (overlay: THREE.Object3D) => {
     const out: THREE.Sprite[] = [];

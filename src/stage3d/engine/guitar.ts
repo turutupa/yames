@@ -590,7 +590,13 @@ export function createGuitar({ tier, overlay, palette }: { tier: number; overlay
     // markers on every heard note. The verdict is the marker's own flash.
     st.amp = reduce ? 0 : Math.max(st.amp, amp);
     const n = active.get(s + ":" + f);
-    if (n) n.flash = 1;
+    // A marker there flashes itself (its own halo, wherever it was stepped
+    // aside to); only a place with no marker gets a flash of its own, so no
+    // second glow lands beside a marker that moved (w3-neck).
+    if (n) {
+      n.flash = 1;
+      return;
+    }
     const F = flashes[fi++ % flashes.length];
     const z = strZ(s, x);
     F.m.position.set(x, crown(z) + 0.003, z);

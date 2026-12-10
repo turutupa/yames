@@ -221,7 +221,8 @@ export function paletteFrom(read: (name: string) => string, light: boolean): Nec
     inlay: mix(board, ink, dark ? 0.16 : 0.12),
     num: ink,
     numFaint: faint,
-    stringName: reach(bg, ink, 0.6, 4.5),
+    // 5:1 against the page's flat colour, so a gradient or a card under it still leaves 4.5.
+    stringName: reach(bg, ink, 0.6, 5),
     accent,
     accentInk,
     nowEdge: dark ? ink : bg,
