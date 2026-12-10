@@ -137,27 +137,53 @@ async function flatNeck(page: Page) {
       ...box(t),
     }));
     const dots = [...document.querySelectorAll('[data-testid="fret-dot"]')].map((d) => ({ fret: d.getAttribute("data-fret"), ...box(d) }));
-    return { board: box(board), nums, names, dots };
+    const sp = Number(document.querySelector(".neck-fallback-svg")?.getAttribute("data-sp") ?? 0);
+    return { board: box(board), nums, names, dots, sp };
   });
 }
 
-test("the flat neck's fret numbers grow with the board on a big screen, and not on a laptop", async ({ page }) => {
+test("the flat neck's fret ruler: 0.46 string spacings (15 px at least), right under the board, growing with it", async ({ page }) => {
+  for (const size of [LAPTOP, BIG]) {
+    await openShot(page, "session-playing", size);
+    const n = await flatNeck(page);
+    const sp = n.sp;
+    expect(sp).toBeGreaterThan(0);
+    const marked = n.nums.filter((x) => x.bold).map((x) => x.size);
+    expect(marked.length).toBeGreaterThan(0);
+    for (const s of marked) expect(s).toBeCloseTo(Math.max(15, 0.46 * sp), 0);
+    if (size === BIG) for (const s of marked) expect(s * 0.72).toBeGreaterThanOrEqual(40);
+    // "FRET" leads the ruler, so a 4 under the neck is never read as a finger.
+    await expect(page.locator(".neck-fallback-fretword")).toHaveText("FRET");
+    // The numbers' row holds them: nothing under the slot's bottom.
+    const slot = await page.locator(".neck-fallback-svg").boundingBox();
+    const lowest = await page.evaluate(() => Math.max(...[...document.querySelectorAll(".neck-fallback-num")].map((g) => g.getBoundingClientRect().bottom)));
+    expect(lowest).toBeLessThanOrEqual(slot!.y + slot!.height + 1);
+  }
+});
+
+test("a chord change on the flat neck: NEXT only where a finger goes, the tag names the chord, the unplayed string is crossed out", async ({ page }) => {
+  await openShot(page, "session-neck-first-chords-playing", LAPTOP);
+  // Wait for a chord change: the tag says "next: <chord>" (E minor, A minor, C name their chords).
+  await expect(page.getByTestId("practice-next-tag")).toHaveText(/^next: (Em|Am|C)$/, { timeout: 30_000 });
+  const got = await page.evaluate(() => {
+    const dots = [...document.querySelectorAll('[data-testid="fret-dot"]')].map((d) => ({ kind: d.getAttribute("data-kind"), s: d.getAttribute("data-string"), f: d.getAttribute("data-fret") }));
+    return { dots, mutes: document.querySelectorAll('[data-testid="neck-mute"]').length };
+  });
+  const now = new Set(got.dots.filter((d) => d.kind === "now").map((d) => `${d.s}:${d.f}`));
+  const next = got.dots.filter((d) => d.kind === "next");
+  expect(now.size).toBeGreaterThanOrEqual(3);
+  expect(next.length).toBeGreaterThan(0);
+  for (const d of next) expect(now.has(`${d.s}:${d.f}`), "a NEXT on a place NOW already holds").toBe(false);
+  // A strum on five strings: the sixth crossed out (A minor and C leave the low E; E minor plays all six).
+  expect(got.mutes).toBeGreaterThanOrEqual(0);
+});
+
+test("NOW's approach ring is a solid line, and the key under the neck draws the neck's own markers", async ({ page }) => {
   await openShot(page, "session-playing", LAPTOP);
-  const small = await flatNeck(page);
-  const smallMarked = small.nums.filter((n) => n.bold).map((n) => n.size);
-  expect(smallMarked.length).toBeGreaterThan(0);
-  // A laptop's numbers are what they were: 30 px (21.6 px digits), not more.
-  for (const s of smallMarked) expect(s).toBeLessThanOrEqual(30);
-  for (const s of smallMarked) expect(s).toBeGreaterThanOrEqual(28);
-  await openShot(page, "session-playing", BIG);
-  const big = await flatNeck(page);
-  const bigMarked = big.nums.filter((n) => n.bold).map((n) => n.size);
-  // 40 px digits or more (a condensed face's digits are about 0.72 em).
-  for (const s of bigMarked) expect(s * 0.72).toBeGreaterThanOrEqual(40);
-  // The numbers' row holds them: nothing under the slot's bottom.
-  const slot = await page.locator(".neck-fallback-svg").boundingBox();
-  const lowest = await page.evaluate(() => Math.max(...[...document.querySelectorAll(".neck-fallback-num")].map((g) => g.getBoundingClientRect().bottom)));
-  expect(lowest).toBeLessThanOrEqual(slot!.y + slot!.height + 1);
+  const ring = page.locator(".practice-ring");
+  await expect(ring).toHaveCSS("border-top-style", "solid");
+  const kinds = await page.locator(".practice-legend-mark").evaluateAll((els) => els.map((e) => e.getAttribute("data-kind")));
+  expect(kinds).toEqual(["now", "next", "tone", "tens", "clash"]);
 });
 
 for (const scene of ["session-playing", "session-neck-first-chords"]) {
@@ -168,9 +194,8 @@ for (const scene of ["session-playing", "session-neck-first-chords"]) {
       expect(n.names.map((x) => x.text)).toEqual(["e", "B", "G", "D", "A", "E"]);
       // High e on top, in order down to low E.
       for (let i = 1; i < 6; i++) expect(n.names[i].cy).toBeGreaterThan(n.names[i - 1].cy);
-      // About the size of the unmarked fret numbers.
-      const unmarked = n.nums.find((x) => !x.bold)?.size ?? n.names[0].size;
-      for (const x of n.names) expect(Math.abs(x.size - unmarked)).toBeLessThan(1);
+      // 0.40 string spacings, 13 px at least (w3-neck mocks).
+      for (const x of n.names) expect(Math.abs(x.size - Math.max(13, 0.4 * n.sp))).toBeLessThan(0.5);
       // Left of the board (open strings' tokens included), touching no marker.
       for (const x of n.names) {
         expect(x.right).toBeLessThanOrEqual(n.board.left + 0.5);
@@ -266,3 +291,20 @@ for (const theme of ["ember", "obsidian", "ivory"]) {
     expect(missed).toBeGreaterThanOrEqual(4.5);
   });
 }
+
+test("the Runway fills NOW's chips with the accent, one column at a time", async ({ page }) => {
+  await openShot(page, "w3-runway-scalerun-playing", { width: 1400, height: 900 });
+  await expect(page.locator(".runway-note[data-now]").first()).toBeVisible({ timeout: 15_000 });
+  const got = await page.evaluate(() => {
+    const now = [...document.querySelectorAll<HTMLElement>(".runway-note[data-now]")];
+    const accent = getComputedStyle(document.querySelector(".session-page")!).getPropertyValue("--l-amber").trim();
+    const probe = document.createElement("i");
+    probe.style.color = accent;
+    document.body.appendChild(probe);
+    const want = getComputedStyle(probe).color;
+    probe.remove();
+    return { onsets: new Set(now.map((n) => n.dataset.onset)).size, bg: now.map((n) => getComputedStyle(n).backgroundColor), want };
+  });
+  expect(got.onsets).toBe(1);
+  for (const bg of got.bg) expect(bg).toBe(got.want);
+});

@@ -37,6 +37,8 @@ describe("the Realistic neck setting (the 3D neck, an opt-in since w3-neck)", ()
     await act(async () => {});
     expect(row.textContent).toContain("Realistic neck");
     expect(row.textContent).toContain("Draws the neck in 3D. The flat neck is easier to read.");
+    // At full strength: the shared hint's 0.6 opacity is 4.0:1 on Ivory's card (w3-neck mocks).
+    expect(screen.getByTestId("neck3d-hint").style.opacity).toBe("1");
     expect(screen.getByRole("button", { name: "Off", pressed: true })).toBeTruthy();
     expect(storeSave).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "On", pressed: false }));

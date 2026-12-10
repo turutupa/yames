@@ -3702,19 +3702,20 @@
      which fill a note rather than outline it. */
   --lane-1: #d59bff;
   --lane-2: #ffd36b;
-  --lane-3: #ff9f5a;
+  /* A light peach, away from the accent orange NOW is filled with (w3-neck). */
+  --lane-3: color-mix(in oklab, #ff9f5a 55%, #fff);
   --lane-4: #f1e3c4;
   --lane-5: #7fd6d0;
   --lane-6: #ff8fa3;
 }
 /* On paper the same six hues, taken down toward the ink until they read as lines and labels. */
 :root[data-theme-group="light"] .session-body[data-view="runway"] {
-  --lane-1: color-mix(in oklab, #b45ee8 70%, var(--text-primary));
-  --lane-2: color-mix(in oklab, #b88600 70%, var(--text-primary));
-  --lane-3: color-mix(in oklab, #d4621a 70%, var(--text-primary));
-  --lane-4: color-mix(in oklab, #8a7a58 70%, var(--text-primary));
-  --lane-5: color-mix(in oklab, #1f8f86 70%, var(--text-primary));
-  --lane-6: color-mix(in oklab, #d0405e 70%, var(--text-primary));
+  --lane-1: color-mix(in oklab, #b45ee8 67%, var(--text-primary));
+  --lane-2: color-mix(in oklab, #b88600 67%, var(--text-primary));
+  --lane-3: color-mix(in oklab, #d4621a 67%, var(--text-primary));
+  --lane-4: color-mix(in oklab, #8a7a58 67%, var(--text-primary));
+  --lane-5: color-mix(in oklab, #1f8f86 67%, var(--text-primary));
+  --lane-6: color-mix(in oklab, #d0405e 67%, var(--text-primary));
 }
 .session-body[data-view="runway"] > .session-slot {
   flex: 45 1 0;
@@ -3837,7 +3838,8 @@
   top: 0;
   bottom: 0;
   left: 0;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--l-bg) 55%, transparent), color-mix(in srgb, var(--l-bg) 15%, transparent));
+  /* A light shade, so results stay readable (w3-neck mocks: .38 to .06). */
+  background: linear-gradient(90deg, color-mix(in srgb, var(--l-bg) 38%, transparent), color-mix(in srgb, var(--l-bg) 6%, transparent));
   pointer-events: none;
   z-index: 2;
 }
@@ -3882,18 +3884,32 @@
   border-color: var(--l-tens);
   color: var(--l-on-tens);
 }
-/* A missed note: the red ring, and its number in the ink on the miss's own
-   tint, which reads at 4.5:1 or more (w3-neck: the red digit on the page
-   was 2.2 to 2.6:1 under the past's shade). */
+/* A missed note (w3-neck mocks, item 10): solid red, its number in the ink a
+   red carries (`inkOn`); a missed strum is the whole column, its cross once, on
+   the column's top chip. */
 .runway-note[data-state="clash"] {
-  background: var(--l-miss-fill);
+  background: var(--l-clash);
   border-color: var(--l-clash);
-  color: var(--l-ink);
+  color: color-mix(in srgb, var(--l-clash) 14%, #000);
 }
-/* On paper the past's shade is the page's light: a paler tint keeps the dark
-   number clear of it. */
 :root[data-theme-group="light"] .runway-note[data-state="clash"] {
-  background: color-mix(in srgb, var(--l-clash) 12%, var(--l-bg));
+  color: #fff;
+}
+.runway-note[data-state="clash"][data-top]::after {
+  content: "";
+  position: absolute;
+  left: calc(50% + var(--note, 32px) * 0.37);
+  top: calc(50% - var(--note, 32px) * 0.37);
+  width: max(10px, calc(var(--note, 32px) * 0.34));
+  height: max(10px, calc(var(--note, 32px) * 0.34));
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: max(1.5px, calc(var(--note, 32px) * 0.048)) solid var(--l-clash);
+  background:
+    linear-gradient(45deg, transparent 43%, var(--l-clash) 43% 57%, transparent 57%) center / 60% 60% no-repeat,
+    linear-gradient(-45deg, transparent 43%, var(--l-clash) 43% 57%, transparent 57%) center / 60% 60% no-repeat,
+    color-mix(in srgb, var(--l-bg) 92%, var(--l-panel-solid));
 }
 /* Early/late: a dot under the note, left for early, right for late. */
 .runway-dot {
@@ -6438,4 +6454,212 @@ button.session-input-chip:hover {
 .session-runway-notes > .session-how-more {
   flex-basis: 100%;
   margin-top: 0;
+}
+
+/* ── w3-neck: the neck's overlay, its key, the Runway and the view switch,
+   as the panel-approved mocks draw them (fw-shots/w3-neck/mocks) ─────────── */
+/* NOW's approach ring: a solid thin accent line (dashed means early or late). */
+.session-page .practice-neck-over .practice-ring,
+.session-page .practice-neck-over .practice-ring[data-ready] {
+  border: 2px solid var(--l-amber);
+  box-shadow: none;
+  opacity: 0.9;
+}
+/* The chord tag: "next: C" on a pill of the page, edged in the accent, a fixed
+   minimum width so the words can change without a measure; placed by its
+   top-left corner (NeckInstruction). */
+.session-page .practice-neck-over .practice-next-tag {
+  transform: none;
+  box-sizing: border-box;
+  min-width: 5.6em;
+  height: 1.44em;
+  padding: 0 0.6em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 var(--tag-fs, 13px) / 1 var(--l-body);
+  color: var(--l-ink);
+  background: var(--l-bg);
+  border-radius: 0.72em;
+  box-shadow: 0 0 0 1.5px var(--l-amber);
+  text-shadow: none;
+}
+.session-page .practice-neck-over .practice-next-tag b {
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* The key under the neck: the neck's own markers, small, with their words. */
+.session-page .practice-legend {
+  font-size: var(--legend-fs, 14px);
+  gap: 0.5em 1.1em;
+  align-items: center;
+  color: var(--l-quiet);
+}
+.session-page .practice-legend > span:not([data-k="shift"])::before {
+  display: none;
+}
+.session-page .practice-legend > span {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.practice-legend-mark {
+  flex: none;
+  width: 1.45em;
+  height: 1.45em;
+  margin-right: 0.35em;
+  overflow: visible;
+}
+.session-page .practice-legend [data-k="fingers"] {
+  color: var(--l-ink);
+  font-weight: 600;
+}
+.practice-legend-narrow {
+  display: none;
+}
+@media (max-width: 700px) {
+  .practice-legend-wide {
+    display: none;
+  }
+  .practice-legend-narrow {
+    display: inline;
+  }
+}
+
+/* The Runway: chips sized from the lanes (`--note`), string names that grow
+   with them, a light hit line on a static band, NOW's chips filled. */
+.runway {
+  --names-fs: clamp(15px, calc(var(--note, 32px) * 0.42), 34px);
+  --strum-mark: calc(var(--note, 32px) * var(--strum-k, 0.46));
+}
+.runway .runway-names {
+  width: calc(var(--names-fs) * 1.5 + 14px);
+}
+.runway .runway-names span,
+.runway .runway-names span[data-context] {
+  font: 700 var(--names-fs) / 1 var(--l-display);
+}
+.runway .runway-note {
+  border-width: max(2.5px, calc(var(--note, 32px) * 0.075));
+  font-size: calc(var(--note, 32px) * 0.56);
+}
+.runway .runway-note[data-now] {
+  background: var(--l-amber);
+  border-color: var(--text-primary, var(--l-ink));
+  border-width: max(2px, calc(var(--note, 32px) * 0.05));
+  color: var(--l-amber-ink);
+}
+:root[data-theme-group="light"] .runway .runway-note[data-now] {
+  border-color: var(--l-bg);
+  box-shadow: 0 0 0 1.8px var(--l-amber);
+}
+/* In the glyph's 10-unit box: 0.06 of a chip at a mark 0.46 chips wide, 2 px at the smallest. */
+.runway .runway-strum svg {
+  stroke-width: 1.35;
+}
+.runway .runway-strum {
+  top: calc(var(--chip-mid, 50%) - var(--note, 32px) / 2 - var(--note, 32px) * 0.12);
+}
+.runway .runway-strum[data-single] {
+  --strum-k: 0.38;
+}
+.runway .runway-chord {
+  position: absolute;
+  top: calc(var(--chip-mid, 50%) - var(--note, 32px) / 2 - var(--note, 32px) * 0.12);
+  transform: translate(calc(var(--strum-mark) / 2 + var(--note, 32px) * 0.14), -100%);
+  font: 700 max(14px, calc(var(--note, 32px) * 0.42)) / 1 var(--l-display);
+  color: var(--l-ink);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 1;
+}
+.runway .runway-hit {
+  width: calc(var(--note, 32px) * 1.1);
+  border-left: 0;
+  box-shadow: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--l-amber) 16%, transparent), transparent);
+}
+:root[data-theme-group="light"] .runway .runway-hit {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--l-amber) 10%, transparent), transparent);
+}
+.runway .runway-hit::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: max(3px, calc(var(--note, 32px) * 0.05));
+  transform: translateX(-50%);
+  background: var(--l-amber);
+}
+.runway .runway-legend {
+  font-size: clamp(13px, calc(var(--note, 32px) * 0.22), 20px);
+  color: var(--l-quiet);
+  gap: 1em;
+}
+.runway .runway-legend .runway-strumkey svg {
+  width: 0.9em;
+  height: 0.9em;
+}
+
+/* The view switch (item 24): a Runway a theory Take has not got is struck
+   through, and while the switch is live the reason is said under it, out of
+   the header's flow; locked, the lit view keeps the ink. */
+.session-viewswitch {
+  position: relative;
+}
+.session-viewswitch button {
+  position: relative;
+}
+.session-viewswitch button:focus-visible {
+  outline: 2px solid var(--l-amber);
+  outline-offset: 2px;
+}
+.session-viewswitch button[aria-disabled="true"] {
+  opacity: 0.42;
+}
+.session-viewswitch-strike {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: 50%;
+  border-top: 1.5px solid var(--l-quiet);
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+.session-viewswitch-why {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  font: 500 13px/1.3 var(--l-body);
+  color: var(--l-quiet);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.session-viewswitch[data-locked] button[data-on] {
+  color: var(--l-ink);
+  background: color-mix(in srgb, var(--l-ink) 10%, transparent);
+  box-shadow: inset 0 0 0 1px var(--l-line2);
+  opacity: 1;
+}
+.session-viewswitch[data-locked] button:not([data-on]) {
+  opacity: 0.6;
+}
+.session-viewswitch[data-locked] button[aria-disabled="true"]:not([data-on]) {
+  opacity: 0.42;
+}
+/* The neck's foot on a desktop: the beat a third of the way in, the key on
+   the right, in one row that never overlaps (the key is wider with its markers). */
+@media (min-width: 701px) {
+  .session-page .practice-neck-foot {
+    justify-content: flex-start;
+  }
+  .session-page .practice-neck-foot > .practice-beats-label {
+    margin-left: max(0px, calc(36% - 120px));
+  }
+  .session-page .practice-foot-end {
+    position: static;
+    margin-left: auto;
+  }
 }

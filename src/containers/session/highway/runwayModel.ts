@@ -91,7 +91,16 @@ export type RunwayModel = {
    * Onsets in time order: when each is due, the places it asks for, and, on a
    * strum, which way it goes (the Tab view's marks, `strumDirections`).
    */
-  onsets: { id: number; tick: number; places: { string: number; fret: number }[]; strum?: Strum }[];
+  onsets: {
+    id: number;
+    tick: number;
+    places: { string: number; fret: number }[];
+    strum?: Strum;
+    /** A single note's pick direction, where the Exercise wrote one (never inferred; w3-neck item 27). */
+    pick?: Strum;
+    /** The chord this strum starts, on the first strum of each chord (the Exercise's `chords`, one per bar). */
+    chord?: string;
+  }[];
   /** Every bar line, in ticks. */
   barTicks: number[];
   /** The first bar's length: the unit the lane's window is measured in. */
@@ -118,24 +127,44 @@ export function usedStrings(model: Pick<RunwayModel, "notes">): number[] {
 export type LaneBand = { string: number; top: number; height: number; used: boolean };
 
 /**
- * The lanes as bands (acceptance 2, P1-8). Every string keeps a lane, so a
- * one-string Exercise still reads as a guitar and its string sits where it
- * sits on the neck; but the strings it plays take the room: three times a
- * quiet one's height with one or two strings, twice with three to five. The
- * quiet ones are drawn dimmed, as context. All six played: six even lanes.
+ * The lanes as bands (acceptance 2, P1-8; w3-neck mocks, item 20). Every
+ * string keeps a lane, so a one-string Exercise still reads as a guitar and its
+ * string sits where it sits on the neck. All six played: six even lanes,
+ * under `padTop` of room for the strums' pick marks. Otherwise a played lane
+ * is 2.8 chips tall and a quiet one 1.2, the block centred; `chip` is the
+ * chip's share of the runway's height (absent: what fits).
  */
-export function laneBands(used: readonly number[]): LaneBand[] {
+export function laneBands(used: readonly number[], chip?: number, padTop = 0): LaneBand[] {
   const set = new Set(used);
   const all = set.size === 0 || set.size >= 6;
-  const weight = all ? 1 : set.size <= 2 ? 3.2 : 2;
-  const w = [1, 2, 3, 4, 5, 6].map((s) => (all || set.has(s) ? weight : 1));
-  const total = w.reduce((a, b) => a + b, 0);
-  let top = 0;
-  return w.map((wi, i) => {
-    const band = { string: i + 1, top: top / total, height: wi / total, used: all || set.has(i + 1) };
-    top += wi;
+  if (all) {
+    const h = (1 - padTop) / 6;
+    return [1, 2, 3, 4, 5, 6].map((s, i) => ({ string: s, top: padTop + i * h, height: h, used: true }));
+  }
+  const n = set.size;
+  const c = chip && chip > 0 ? chip : 1 / (2.8 * n + 1.2 * (6 - n) + 0.6);
+  const total = (2.8 * n + 1.2 * (6 - n)) * c;
+  const k = Math.min(1, (1 - 0.6 * c) / total);
+  let top = (1 - total * k) / 2;
+  return [1, 2, 3, 4, 5, 6].map((s) => {
+    const height = (set.has(s) ? 2.8 : 1.2) * c * k;
+    const band = { string: s, top, height, used: set.has(s) };
+    top += height;
     return band;
   });
+}
+
+/**
+ * The Runway's chip, in px (w3-neck mocks, item 20): half a lane when all six
+ * strings play (under 0.8 chips of room for pick marks over strums), a played
+ * lane of 2.8 chips and quiet ones of 1.2 otherwise, never above
+ * max(64, 3.4% of the window's width) nor under `MIN_NOTE_PX`.
+ */
+export function runwayChip(height: number, used: readonly number[], strums: boolean, windowWidth: number): number {
+  const cap = Math.max(64, 0.034 * windowWidth);
+  const n = new Set(used).size;
+  const fit = n === 0 || n >= 6 ? height / (12 + (strums ? 0.8 : 0)) : height / (2.8 * n + 1.2 * (6 - n) + 0.6);
+  return Math.round(Math.max(MIN_NOTE_PX, Math.min(cap, fit)));
 }
 
 /** The closest two circles may sit, centre to centre, before the lane zooms in. */
@@ -156,7 +185,13 @@ export function runwayModel(take: TakePlan, countInBars = 1): RunwayModel {
   const onsets: RunwayModel["onsets"] = [];
   // The strums are the pattern's, by its own tick: the Take repeats it.
   const strums = strumDirections(take.exercise.notes, TICKS);
-  const passTicks = barLengthTicks(take.exercise.meter) * Math.max(1, take.exercise.bars);
+  const barTicksLen = barLengthTicks(take.exercise.meter);
+  const passTicks = barTicksLen * Math.max(1, take.exercise.bars);
+  // Pick directions the Exercise wrote on single notes (and double stops), by the pattern's tick.
+  const picks = new Map<number, Strum>();
+  for (const n of take.exercise.notes) if (n.pick && !picks.has(n.tick)) picks.set(n.tick, n.pick);
+  const names = take.exercise.chords ?? [];
+  let lastChord: string | null = null;
   for (const onset of schedule.onsets) {
     const tick = start + Math.round(onset.beat * tpq);
     const places: { string: number; fret: number }[] = [];
@@ -168,7 +203,15 @@ export function runwayModel(take: TakePlan, countInBars = 1): RunwayModel {
     }
     const inPattern = passTicks > 0 ? ((Math.round(onset.beat * TICKS) % passTicks) + passTicks) % passTicks : -1;
     const strum = strums.size > 0 ? strums.get(inPattern) : undefined;
-    onsets.push(strum ? { id: onset.id, tick, places, strum } : { id: onset.id, tick, places });
+    const entry: RunwayModel["onsets"][number] = { id: onset.id, tick, places };
+    if (strum) entry.strum = strum;
+    else if (picks.has(inPattern)) entry.pick = picks.get(inPattern);
+    if (strum && names.length && barTicksLen > 0) {
+      const name = names[Math.floor(inPattern / barTicksLen)] ?? null;
+      if (name && name !== lastChord) entry.chord = name;
+      lastChord = name;
+    }
+    onsets.push(entry);
   }
   onsets.sort((a, b) => a.tick - b.tick);
   let minGap = 0;

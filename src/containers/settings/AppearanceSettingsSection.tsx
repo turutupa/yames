@@ -121,7 +121,13 @@ function Neck3dRow() {
     <div className="setting-row" data-testid="setting-neck3d">
       <div className="setting-label">
         <label>{t("settings.appearance.neck3d")}</label>
-        <span className="setting-hint">
+        {/* At full strength (w3-neck mocks: the shared hint's 0.6 opacity is 4.0:1 on Ivory's card). */}
+        <span className="setting-hint" style={{ opacity: 1, color: "var(--text-secondary)" }} data-testid="neck3d-hint">
+          {slow && (
+            <span aria-hidden="true" style={{ color: "var(--feedback-ok)", marginRight: 6 }}>
+              ●
+            </span>
+          )}
           {slow ? t("settings.appearance.neck3dSlow") : t("settings.appearance.neck3dHint")}
         </span>
       </div>
