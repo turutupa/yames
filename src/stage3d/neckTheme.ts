@@ -19,6 +19,7 @@
  * | wound strings   | plain mixed 35% toward the accent  |                                  |
  * | inlays          | mix(board, text-primary, 16%)      | the same at 12%                  |
  * | fret numbers    | marker frets text-primary, bold, an accent dot under; others text-faint |
+ * | string names    | text-primary over the page, at least 4.5:1 (the flat neck, w3-neck)  |
  * | now / next      | accent fill / accent ring on the board colour                         |
  * | played on time  | --neck-hit (defaults to --feedback-perfect)                            |
  * | played off      | --neck-miss (a real red: --feedback-miss is a grey in every theme)     |
@@ -48,6 +49,8 @@ export type NeckPalette = {
   num: string;
   /** The other fret numbers. */
   numFaint: string;
+  /** The strings' names beside the flat neck, on the page: text, 4.5:1 on its background. */
+  stringName: string;
   accent: string;
   accentInk: string;
   /** NOW's edge: the ink on a dark theme, the paper on a light one. */
@@ -218,6 +221,7 @@ export function paletteFrom(read: (name: string) => string, light: boolean): Nec
     inlay: mix(board, ink, dark ? 0.16 : 0.12),
     num: ink,
     numFaint: faint,
+    stringName: reach(bg, ink, 0.6, 4.5),
     accent,
     accentInk,
     nowEdge: dark ? ink : bg,

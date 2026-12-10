@@ -52,3 +52,14 @@ describe("the 3D neck's fret numbers in a Take (w3-neck)", () => {
     expect(numGapPx(800)).toBeGreaterThanOrEqual(3);
   });
 });
+
+describe("the flat neck's fret numbers (w3-neck)", () => {
+  it("stay at 30 px on a laptop's board and grow with a 32-inch screen's", async () => {
+    const { fretNumberSize } = await import("./FallbackNeck");
+    // A 1280x800 Take: strings about 49 px apart.
+    expect(fretNumberSize(48.7)).toBe(30);
+    expect(fretNumberSize(30)).toBeCloseTo(18.6, 5);
+    // 2560x1440: about 145 px apart; 40 px digits or more (0.72 em).
+    expect(fretNumberSize(145) * 0.72).toBeGreaterThanOrEqual(40);
+  });
+});

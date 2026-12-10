@@ -1,0 +1,228 @@
+import { test, expect, type Page } from "@playwright/test";
+import { openShot } from "./fits";
+
+/**
+ * What a player who never chose sees (wave 3, w3-neck, 2026-12-09): the
+ * Runway on a desktop, the flat neck in the Neck view (the 3D neck is an
+ * opt-in, "Realistic neck"), and on the flat neck the strings' names and fret
+ * numbers that grow with the board. Nothing here opts in to the 3D neck: this
+ * is the true default.
+ */
+const LAPTOP = { width: 1280, height: 800 };
+const BIG = { width: 2560, height: 1440 };
+
+/** Requests for the 3D engine's chunk (three.js and the stage's engine), from the moment the page opens. */
+function engineRequests(page: Page): string[] {
+  const seen: string[] = [];
+  page.on("request", (r) => {
+    const u = r.url();
+    if (/stage3d\/engine\/|\/three(\.module)?\.js|node_modules\/\.vite\/deps\/three/.test(u)) seen.push(u);
+  });
+  return seen;
+}
+
+test("a player who never chose a view gets the Runway", async ({ page }) => {
+  await openShot(page, "w3-default-ready", { width: 1400, height: 900 });
+  await expect(page.locator('[data-testid="session-take"][data-view="runway"]')).toBeVisible();
+  await expect(page.getByTestId("practice-view-runway")).toHaveAttribute("aria-checked", "true");
+});
+
+test("a theory Take with the Runway chosen shows the Neck, and the switch says why", async ({ page }) => {
+  await openShot(page, "w3-runway-scale-playing", { width: 1400, height: 900 });
+  const take = page.getByTestId("session-take");
+  await expect(take).toBeVisible();
+  await expect(take).not.toHaveAttribute("data-view", "runway");
+  await expect(page.getByTestId("practice-neck")).toBeVisible();
+  await expect(page.getByTestId("practice-view-neck")).toHaveAttribute("aria-checked", "true");
+  const runway = page.getByTestId("practice-view-runway");
+  await expect(runway).toHaveAttribute("aria-checked", "false");
+  await expect(runway).toHaveAttribute("aria-disabled", "true");
+  await expect(runway).toHaveAttribute("title", "This Exercise has no Runway");
+});
+
+for (const size of [LAPTOP, BIG]) {
+  test(`the Neck view is the flat neck, with no 3D engine loaded, at ${size.width}`, async ({ page }) => {
+    const engine = engineRequests(page);
+    await openShot(page, "session-playing", size);
+    await expect(page.getByTestId("neck-fallback")).toBeVisible();
+    expect(await page.evaluate(() => window.__NECK__?.current?.mode)).toBe("fallback");
+    await expect(page.getByTestId("neck-stage")).toHaveAttribute("data-mode", "fallback");
+    expect(engine, "the 3D engine's code was fetched for a player who never asked for it").toEqual([]);
+  });
+}
+
+test("Today's prewarm loads no 3D engine for a player who never asked for it", async ({ page }) => {
+  const engine = engineRequests(page);
+  await openShot(page, "today-returning", { width: 1400, height: 900 });
+  // The prewarm runs 1.2 s after the screen settles, in an idle callback (useNeckPrewarm).
+  await page.waitForTimeout(3500);
+  expect(engine).toEqual([]);
+});
+
+/**
+ * Each element's own colour (an SVG text's fill, or the CSS colour) against
+ * what is painted around its box, read off a screenshot. `contrast.ts` leaves
+ * out single letters and SVG text, which is all a string name is.
+ */
+async function letterContrast(page: Page, selector: string): Promise<{ text: string; ratio: number; fg: string; bg: string }[]> {
+  const png = await page.screenshot({ type: "png" });
+  return page.evaluate(
+    async ({ b64, selector }) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const cv = document.createElement("canvas");
+      cv.width = img.naturalWidth;
+      cv.height = img.naturalHeight;
+      const g = cv.getContext("2d", { willReadFrequently: true })!;
+      g.drawImage(img, 0, 0);
+      const sx = img.naturalWidth / window.innerWidth;
+      const one = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+      const rgb = (c: string) => {
+        one.clearRect(0, 0, 1, 1);
+        one.fillStyle = c;
+        one.fillRect(0, 0, 1, 1);
+        return [...one.getImageData(0, 0, 1, 1).data].slice(0, 3);
+      };
+      const lin = (c: number) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+      const lum = (c: number[]) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+      const hex = (c: number[]) => "#" + c.map((x) => Math.round(x).toString(16).padStart(2, "0")).join("");
+      return [...document.querySelectorAll(selector)].map((el) => {
+        const cs = getComputedStyle(el);
+        const fg = rgb(el instanceof SVGElement ? cs.fill : cs.color);
+        const b = el.getBoundingClientRect();
+        // The most common colour on a ring 3 to 5 px outside the box.
+        const counts = new Map<string, { n: number; c: number[] }>();
+        const X0 = Math.floor((b.left - 5) * sx), X1 = Math.ceil((b.right + 5) * sx);
+        const Y0 = Math.floor((b.top - 5) * sx), Y1 = Math.ceil((b.bottom + 5) * sx);
+        const data = g.getImageData(X0, Y0, X1 - X0, Y1 - Y0).data;
+        for (let y = Y0; y < Y1; y++) {
+          for (let x = X0; x < X1; x++) {
+            const inner = x >= (b.left - 3) * sx && x < (b.right + 3) * sx && y >= (b.top - 3) * sx && y < (b.bottom + 3) * sx;
+            if (inner) continue;
+            const i = ((y - Y0) * (X1 - X0) + (x - X0)) * 4;
+            const c = [data[i], data[i + 1], data[i + 2]];
+            const k = c.map((v) => v >> 3).join(",");
+            const e = counts.get(k) ?? { n: 0, c };
+            e.n += 1;
+            counts.set(k, e);
+          }
+        }
+        const bg = [...counts.values()].sort((a, z) => z.n - a.n)[0].c;
+        const [hi, lo] = [lum(fg), lum(bg)].sort((x, y) => y - x);
+        return { text: (el.textContent ?? "").trim(), ratio: Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100, fg: hex(fg), bg: hex(bg) };
+      });
+    },
+    { b64: png.toString("base64"), selector },
+  );
+}
+
+/** The flat neck's fret numbers, string names, board and dots, in one read. */
+async function flatNeck(page: Page) {
+  return page.evaluate(() => {
+    const box = (el: Element) => {
+      const b = el.getBoundingClientRect();
+      return { left: b.left, right: b.right, top: b.top, bottom: b.bottom, cx: (b.left + b.right) / 2, cy: (b.top + b.bottom) / 2 };
+    };
+    const board = document.querySelector(".neck-fallback-svg > rect")!;
+    const nums = [...document.querySelectorAll(".neck-fallback-num text")].map((t) => ({
+      text: t.textContent,
+      size: parseFloat(t.getAttribute("font-size") ?? "0"),
+      bold: t.getAttribute("font-weight") === "700",
+    }));
+    const names = [...document.querySelectorAll(".neck-fallback-string")].map((t) => ({
+      text: t.textContent,
+      string: Number(t.getAttribute("data-string")),
+      size: parseFloat(t.getAttribute("font-size") ?? "0"),
+      ...box(t),
+    }));
+    const dots = [...document.querySelectorAll('[data-testid="fret-dot"]')].map((d) => ({ fret: d.getAttribute("data-fret"), ...box(d) }));
+    return { board: box(board), nums, names, dots };
+  });
+}
+
+test("the flat neck's fret numbers grow with the board on a big screen, and not on a laptop", async ({ page }) => {
+  await openShot(page, "session-playing", LAPTOP);
+  const small = await flatNeck(page);
+  const smallMarked = small.nums.filter((n) => n.bold).map((n) => n.size);
+  expect(smallMarked.length).toBeGreaterThan(0);
+  // A laptop's numbers are what they were: 30 px (21.6 px digits), not more.
+  for (const s of smallMarked) expect(s).toBeLessThanOrEqual(30);
+  for (const s of smallMarked) expect(s).toBeGreaterThanOrEqual(28);
+  await openShot(page, "session-playing", BIG);
+  const big = await flatNeck(page);
+  const bigMarked = big.nums.filter((n) => n.bold).map((n) => n.size);
+  // 40 px digits or more (a condensed face's digits are about 0.72 em).
+  for (const s of bigMarked) expect(s * 0.72).toBeGreaterThanOrEqual(40);
+  // The numbers' row holds them: nothing under the slot's bottom.
+  const slot = await page.locator(".neck-fallback-svg").boundingBox();
+  const lowest = await page.evaluate(() => Math.max(...[...document.querySelectorAll(".neck-fallback-num")].map((g) => g.getBoundingClientRect().bottom)));
+  expect(lowest).toBeLessThanOrEqual(slot!.y + slot!.height + 1);
+});
+
+for (const scene of ["session-playing", "session-neck-first-chords"]) {
+  for (const size of [LAPTOP, BIG]) {
+    test(`${scene} at ${size.width}: the strings are named left of the board, clear of every marker`, async ({ page }) => {
+      await openShot(page, scene, size);
+      const n = await flatNeck(page);
+      expect(n.names.map((x) => x.text)).toEqual(["e", "B", "G", "D", "A", "E"]);
+      // High e on top, in order down to low E.
+      for (let i = 1; i < 6; i++) expect(n.names[i].cy).toBeGreaterThan(n.names[i - 1].cy);
+      // About the size of the unmarked fret numbers.
+      const unmarked = n.nums.find((x) => !x.bold)?.size ?? n.names[0].size;
+      for (const x of n.names) expect(Math.abs(x.size - unmarked)).toBeLessThan(1);
+      // Left of the board (open strings' tokens included), touching no marker.
+      for (const x of n.names) {
+        expect(x.right).toBeLessThanOrEqual(n.board.left + 0.5);
+        for (const d of n.dots) {
+          const apart = x.right <= d.left || x.left >= d.right || x.bottom <= d.top || x.top >= d.bottom;
+          expect(apart, `${x.text} overlaps the marker at fret ${d.fret}`).toBe(true);
+        }
+      }
+    });
+  }
+}
+
+for (const theme of ["ember", "obsidian", "ivory"]) {
+  test(`the flat neck's string names read at 4.5:1 in ${theme}`, async ({ page }) => {
+    await openShot(page, "session-neck-first-chords", LAPTOP, theme);
+    const hits = await letterContrast(page, ".neck-fallback-string");
+    expect(hits.length).toBe(6);
+    for (const h of hits) expect(h.ratio, JSON.stringify(h)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  test(`the Runway's quiet string names are full size and 3:1, its missed note's number 4.5:1, in ${theme}`, async ({ page }) => {
+    await openShot(page, "w3-runway-scalerun-playing", { width: 1400, height: 900 }, theme);
+    const sizes = await page.evaluate(() =>
+      [...document.querySelectorAll(".runway-names > span")].map((s) => ({ quiet: s.hasAttribute("data-context"), size: parseFloat(getComputedStyle(s).fontSize) })),
+    );
+    expect(sizes.some((s) => s.quiet)).toBe(true);
+    const used = sizes.find((s) => !s.quiet)!.size;
+    for (const s of sizes) expect(s.size).toBe(used);
+    const quiet = await letterContrast(page, ".runway-names > span[data-context]");
+    expect(quiet.length).toBeGreaterThanOrEqual(5);
+    for (const h of quiet) expect(h.ratio, JSON.stringify(h)).toBeGreaterThanOrEqual(3);
+    // A missed note: its ink on its fill, the fill laid over the page where it sits.
+    const missed = await page.evaluate(() => {
+      const note = document.querySelector(".runway-note")!;
+      note.setAttribute("data-state", "clash");
+      const cs = getComputedStyle(note);
+      const rgba = (c: string) => {
+        const cv = document.createElement("canvas").getContext("2d")!;
+        cv.fillStyle = c;
+        cv.fillRect(0, 0, 1, 1);
+        return [...cv.getImageData(0, 0, 1, 1).data];
+      };
+      const page = rgba(getComputedStyle(document.querySelector(".session-page")!).getPropertyValue("--l-bg"));
+      const fill = rgba(cs.backgroundColor);
+      const a = fill[3] / 255;
+      const under = [0, 1, 2].map((i) => fill[i] * a + page[i] * (1 - a));
+      const ink = rgba(cs.color);
+      const lin = (c: number) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+      const lum = (c: number[]) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+      const [hi, lo] = [lum(ink), lum(under)].sort((x, y) => y - x);
+      return (hi + 0.05) / (lo + 0.05);
+    });
+    expect(missed).toBeGreaterThanOrEqual(4.5);
+  });
+}

@@ -115,6 +115,13 @@ describe("live: the palette follows the theme", () => {
   });
 });
 
+describe("the flat neck's string names (w3-neck)", () => {
+  it.each(THEMES.map((t) => t.id))("%s: text on the page, at 4.5:1 or more", (id) => {
+    const p = paletteOf(id);
+    expect(contrast(p.stringName, p.bg)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
 describe("the 3D neck's markers on its board, every theme (w3-neck)", () => {
   it.each(THEMES.map((t) => t.id))("%s: a resting outline and a missed note at 3:1 or more", (id) => {
     const p = paletteOf(id);

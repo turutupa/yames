@@ -3882,10 +3882,13 @@
   border-color: var(--l-tens);
   color: var(--l-on-tens);
 }
+/* A missed note: the red ring, and its number in the ink on the miss's own
+   tint, which reads at 4.5:1 or more (w3-neck: the red digit on the page
+   was 2.2 to 2.6:1 under the past's shade). */
 .runway-note[data-state="clash"] {
-  background: transparent;
+  background: var(--l-miss-fill);
   border-color: var(--l-clash);
-  color: var(--l-clash);
+  color: var(--l-ink);
 }
 /* Early/late: a dot under the note, left for early, right for late. */
 .runway-dot {
@@ -5534,9 +5537,10 @@
   border-top-color: color-mix(in srgb, var(--lane) 16%, transparent);
   border-top-style: dashed;
 }
+/* A string the Exercise does not play: the same size as a played one's name
+   (w3-neck: 12 px before), quieter, in the page's quiet ink at 3:1 or more. */
 .runway-names span[data-context] {
-  font-size: 12px;
-  opacity: 0.45;
+  color: var(--l-faint);
 }
 .runway-lane:not([data-context]) {
   border-top-width: 2px;

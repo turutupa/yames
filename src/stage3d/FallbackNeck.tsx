@@ -39,6 +39,18 @@ const STR_K = [0.04, 0.05, 0.064, 0.082, 0.1, 0.118];
 /** NOW and NEXT are larger, as on the 3D neck. */
 const SCALE: Partial<Record<NeckKind, number>> = MARKER_SCALE;
 const fx = (n: number) => 1 - Math.pow(2, -n / 12);
+/** The strings' names, string 1 (high e) first: the runway's lanes' (`runwayModel.STRING_NAMES`, not imported: a session module). */
+const STRING_NAMES = ["e", "B", "G", "D", "A", "E"] as const;
+
+/**
+ * The marked fret numbers' font size for a string spacing `sp`: 0.62 of it up
+ * to 30 px (a laptop's), then growing with the board at 0.4 of it, so a
+ * 32-inch screen's numbers are not the laptop's few millimetres under a board
+ * twice the size (w3-neck: 30 px, 21.6 px digits, at 2560 before).
+ */
+export function fretNumberSize(sp: number): number {
+  return Math.max(12, Math.min(sp * 0.62, Math.max(30, sp * 0.4)));
+}
 
 
 export function FallbackNeck({
@@ -88,7 +100,8 @@ export function FallbackNeck({
   // happy-dom lays nothing out: draw at a nominal size there, the viewBox scales it.
   const W = size.w || 800;
   const H = size.h || 300;
-  const numH = Math.max(18, Math.min(46, H * 0.16));
+  // The numbers' row grows with a tall slot (a 32-inch screen), so their size can (w3-neck).
+  const numH = Math.max(18, Math.min(H * 0.16, Math.max(46, H * 0.075)));
   const pad = 4;
   const bh = Math.max(24, Math.min(H - numH - 2 * pad, W * (whole ? 0.115 : 0.45)));
   const bT = pad + Math.max(0, (H - numH - 2 * pad - bh) / 2);
@@ -99,19 +112,24 @@ export function FallbackNeck({
   const inset = sp * 0.65;
   const S = (s: number) => bT + inset + (s - 1) * sp;
   const R = sp * 0.46;
-  const mL = whole || a === 0 ? Math.max(14, R * 2.6) : 0;
+  const fsMark = fretNumberSize(sp);
+  const fsOther = fsMark * 0.68;
+  // The strings' names (e B G D A E, high e on top, as on the runway) in a
+  // gutter left of the board, so they never meet an open string's token by
+  // the nut. A Take's zoom only: the whole neck on Today is a picture.
+  const names = !whole;
+  const nameW = names ? fsOther * 1.1 : 0;
+  const mL = (whole || a === 0 ? Math.max(14, R * 2.6) : 0) + nameW;
   const mR = whole ? 14 + W * 0.012 : 0;
   const X = (f: number) => mL + ((fx(f) - fx(a)) / (fx(b) - fx(a))) * (W - mL - mR);
   // A stub of board before the nut, just room for an open string's token
   // (the 3D neck's OPEN_K: two thirds of a marker, "0", by the nut; acceptance 2, P1-3).
-  const xL = a === 0 ? Math.max(0, X(0) - R * 2.3) : 0;
+  const xL = a === 0 ? Math.max(nameW, X(0) - R * 2.3) : nameW;
   const xR = whole ? X(24) + (X(24) - X(23)) * 0.6 : W;
   const fretW = Math.max(1, sp * 0.065);
   const nutW = Math.max(3, sp * 0.16);
   const noteX = (f: number) => (f <= 0 ? X(0) - nutW - R * 1.45 * OPEN_K - 2 : X(f) - Math.min(0.3 * (X(f) - X(f - 1)), R * 1.5));
   const kOf = (f: number) => (f <= 0 ? OPEN_K : 1);
-  const fsMark = Math.max(12, Math.min(30, sp * 0.62));
-  const fsOther = fsMark * 0.68;
   const numY = bB + numH * 0.62;
 
   const frets: number[] = [];
@@ -169,6 +187,24 @@ export function FallbackNeck({
           const w = Math.max(0.8, sp * STR_K[s - 1]);
           return <rect key={s} x={xL} y={S(s) - w / 2} width={xR - xL} height={w} fill={s >= 4 ? P.wound : P.string} />;
         })}
+        {names &&
+          [1, 2, 3, 4, 5, 6].map((s) => (
+            <text
+              key={`name${s}`}
+              className="neck-fallback-string"
+              data-string={s}
+              x={xL - nameW * 0.18}
+              y={S(s)}
+              textAnchor="end"
+              dominantBaseline="central"
+              fontFamily={P.numFont}
+              fontWeight={600}
+              fontSize={fsOther}
+              fill={P.stringName}
+            >
+              {STRING_NAMES[s - 1]}
+            </text>
+          ))}
         {/* Fret numbers: the marker frets bold in the ink with an accent dot, the rest quiet. */}
         {cells.map((f) => {
           const m = MARK.includes(f);
