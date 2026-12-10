@@ -201,7 +201,17 @@ for (const theme of FIX_THEMES) {
         await expect(page.locator('[data-testid="notebook"]')).toBeVisible();
         await fixShot(page, `nb-heading-default-${w}-${theme}`);
 
-        await openShot(page, "jam", size, theme);
+        // The first-visit hint ("Set up changes the band; Cheat sheet has
+        // the chords.") is part of the picture. It is closed by any click
+        // outside it, and the harness presses Play once the jam is in: when
+        // the hint lands before that press, it is gone (the Ember shots had
+        // none). Built again until it lands after.
+        for (let tries = 0; tries < 6; tries++) {
+          await openShot(page, "jam", size, theme);
+          const landed = await page.locator(".hint-card").first().waitFor({ state: "visible", timeout: 2000 }).then(() => true, () => false);
+          if (landed) break;
+        }
+        await expect(page.locator(".hint-card"), "the jam's first-visit hint").toBeVisible();
         await fixShot(page, `jam-band-default-${w}-${theme}`);
         await openShot(page, "songs", size, theme);
         await fixShot(page, `songs-whole-whole-${w}-${theme}`);
