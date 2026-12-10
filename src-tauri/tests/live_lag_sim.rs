@@ -29,7 +29,8 @@
 //! `cargo test --release --test live_lag_sim -- --ignored --nocapture`
 //! prints the table; `LAG_SIM_OUT=<file>` writes it there too,
 //! `LAG_SIM_JOBS` sets how many cells run at once (48), `LAG_SIM_RETRIES`
-//! how often a cell the driver was late in is run again (4). The two tests that
+//! how often a cell the driver was late in is run again (4), `LAG_SIM_ONLY`
+//! which cells run (`player/lag/pattern/stored;...`, all by default). The two tests that
 //! are not ignored are short and always run.
 
 use std::sync::mpsc;
@@ -474,6 +475,12 @@ fn live_lag_table() {
                 }
             }
         }
+    }
+    // `LAG_SIM_ONLY=player/lag/pattern/stored;...` runs those cells alone
+    // (a cell the driver was late in, again on a quieter machine).
+    if let Ok(only) = std::env::var("LAG_SIM_ONLY") {
+        let wanted: Vec<String> = only.split(';').map(|c| c.trim().to_string()).filter(|c| !c.is_empty()).collect();
+        cells.retain(|(p, lag, pat, st, _)| wanted.contains(&format!("{}/{}/{}/{}", p.name, lag, pat.name, st.name())));
     }
     // Longest first, so the pool ends together.
     cells.sort_by(|a, b| {
