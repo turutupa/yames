@@ -2870,11 +2870,15 @@
   font-size: 20px;
 }
 .session-exercise-purpose {
+  margin-bottom: 2px;
+}
+/* Two lines and a tooltip on a computer. A phone has no hover to read the
+   rest by, so there the purpose shows whole (w3-polish ph-step-purpose). */
+.main-window:not(.is-mobile) .session-exercise-purpose {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  margin-bottom: 2px;
 }
 .session-exercise-tempo {
   color: var(--l-ink);
