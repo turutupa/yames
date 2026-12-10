@@ -745,3 +745,18 @@
 .main-window.is-mobile .tools-page {
   padding: 12px 0 24px;
 }
+
+/* A wide window (wave 3, leg `scale`: "a large window shows more, not
+   bigger"): all five in one row, each about the size it is at 1440–1600 px,
+   instead of three and two stretched to ~750 px cards around the same small
+   picture. Held at 480 px a card, so a zoomed-out window does not stretch
+   them again; the row starts where the title does. Phones never reach it. */
+@container (min-width: 1800px) {
+  .main-window:not(.is-mobile) .tools-grid {
+    grid-template-columns: repeat(5, minmax(0, 480px));
+  }
+  .main-window:not(.is-mobile) .tools-grid > .tools-card,
+  .main-window:not(.is-mobile) .tools-grid > .tools-card:nth-child(n + 4) {
+    grid-column: auto;
+  }
+}

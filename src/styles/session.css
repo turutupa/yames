@@ -1256,21 +1256,27 @@
  * A wide, tall window (2000x1000 and up, acceptance P2-14): the pair grows
  * with the window instead of sitting as a small island in the middle of it.
  * Both columns widen, the gap between them opens, and the type steps up one
- * size, so the plan reads from across the room; past ~2400 px it stops.
+ * size, so the plan reads from across the room.
+ *
+ * It stops growing at what a 1920x1080 window shows (wave 3, the owner on a
+ * 32-inch QHD: "it was too zoomed in ... fit more stuff on screen"). A large
+ * window shows more, not bigger: past ~1920 the title, the minutes and both
+ * columns hold their size, so a 2560x1440 or a zoomed-out 3840 window draws
+ * Today at the size a 24-inch 1080p one does, physically the same on a desk.
  */
 @media (min-width: 1700px) and (min-height: 860px) {
   .session-today {
-    --today-hero: clamp(340px, 22vw, 520px);
-    --today-plan: clamp(640px, 44vw, 1040px);
+    --today-hero: clamp(340px, 22vw, 440px);
+    --today-plan: clamp(640px, 44vw, 880px);
     grid-template-columns:
-      minmax(0, 1fr) minmax(280px, var(--today-hero)) clamp(56px, 4.5vw, 110px)
+      minmax(0, 1fr) minmax(280px, var(--today-hero)) clamp(56px, 4.5vw, 88px)
       minmax(0, var(--today-plan)) minmax(0, 1fr);
   }
   .session-today .session-mega {
-    font-size: calc(clamp(88px, 10.5vh, 124px) * var(--heading-scale, 1));
+    font-size: calc(clamp(88px, 10.5vh, 108px) * var(--heading-scale, 1));
   }
   .session-today-minutes {
-    font-size: clamp(48px, 5.6vh, 64px);
+    font-size: clamp(48px, 5.6vh, 58px);
   }
   .session-today-from {
     font-size: 16px;
@@ -6427,4 +6433,92 @@ button.session-input-chip:hover {
 .session-runway-notes > .session-how-more {
   flex-basis: 100%;
   margin-top: 0;
+}
+
+/* ── A large window shows more, not bigger (wave 3, leg `scale`) ─────────
+   The owner, on a 32-inch QHD (2560x1440 at ~92 ppi, the same pixel size as
+   a 24-inch 1080p): "it was too zoomed in. I wanted to be able to see more
+   from further away. Fit more stuff on screen." Type keeps its size; what
+   changes on a wide window is the layout, which uses the width instead of
+   stretching one column across it, and stops at a cap so a zoomed-out
+   window (67% of 2560 is ~3840 CSS px) is not one long line either.
+   Only for a computer's window: every rule is behind a width a phone never
+   has and `.main-window:not(.is-mobile)`, and none applies with Ask docked
+   beside the page (`.main-body[data-ask]`), which takes the width back. */
+
+/* Progress: the summary beside the Paths, and from 2400 px the tools' runs
+   beside them too, instead of one 980 px column pinned to the left with
+   the rest of the window empty. */
+@media (min-width: 1800px) {
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page {
+    display: grid;
+    grid-template-columns: minmax(380px, 520px) minmax(0, 1fr);
+    /* Header, then up to three summary blocks, then a row that takes
+       whatever height the Paths column has beyond them. */
+    grid-template-rows: auto auto auto auto minmax(0, 1fr);
+    column-gap: 16px;
+    row-gap: 12px;
+    align-items: start;
+    align-content: start;
+    max-width: 2500px;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > * {
+    grid-column: 1;
+    max-width: none;
+    min-width: 0;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > .session-rise:first-child {
+    grid-column: 1 / -1;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > :is(.session-prog-paths, .session-prog-empty) {
+    grid-column: 2;
+    grid-row: 2 / -1;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > .session-prog-empty {
+    margin-top: 0;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > .tool-runs {
+    margin-top: 0;
+  }
+}
+@media (min-width: 2400px) {
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page {
+    grid-template-columns: minmax(380px, 500px) minmax(0, 1fr) minmax(400px, 560px);
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > .tool-runs {
+    grid-column: 3;
+    grid-row: 2 / -1;
+  }
+}
+
+/* A Step: the Exercises two by two on a wide window, rather than four rows
+   1900 px long with a line of words running the whole width; the page is
+   held to a width past which the two would only spread apart. */
+@media (min-width: 2200px) {
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-stepgrid {
+    max-width: 2300px;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-step-main {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-step-main > :not(.session-exercise) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A Session: the neck's slot is held to the height a 1920x1080 window gives
+   it. The camera fits the six strings to the slot's height, so a taller slot
+   only drew fewer, larger frets (2–12 with 110 px finger numbers at
+   2560x1440); held, the same width shows more of the neck at the size a
+   1080p window draws it. The room under it goes below the coach's words and
+   the actions stay at the foot of the window. */
+@media (min-width: 1700px) {
+  .main-window:not(.is-mobile) .session-body > .practice-neck {
+    max-height: 500px;
+  }
+  .main-window:not(.is-mobile) .session-body:has(> .practice-neck) > .session-actions {
+    margin-top: auto;
+  }
 }
