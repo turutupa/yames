@@ -8,7 +8,7 @@
  * spies standing in for MainWindow's single `useCoachDownload`.
  */
 import { describe, expect, it, vi } from "vitest";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ModelStatus } from "../../../ipc.desktop";
 import { setInvokeResponse } from "../../../test/mocks";
 import { OnboardingWizard } from "../OnboardingWizard";
@@ -163,25 +163,65 @@ const click = async (el: HTMLElement) => {
 const next = () => screen.getByRole("button", { name: "Next" });
 const skip = () => screen.getByRole("button", { name: "Skip" });
 
+/** W4's folded explanation, opened as a player opens it: a press on its summary. */
+const openMore = () => {
+  const more = screen.getByTestId("coach-more");
+  fireEvent.click(within(more).getByText("What changes with a model?"));
+  if (!more.hasAttribute("open")) more.setAttribute("open", "");
+  return more;
+};
+
 describe("W4 — what the screen says", () => {
   it("states what the coach does and one true privacy line", async () => {
     await mount();
     // Leg c6a: what the coach does now (it reads Takes and Paths; it no longer
     // "listens through your audio input"), the one question, and what Off keeps.
-    expect(screen.getByText(/reads your Takes and your Paths/i)).toBeInTheDocument();
+    expect(screen.getByTestId("coach-lead")).toHaveTextContent(
+      "The coach reads your Takes and your Paths, and answers when you ask.",
+    );
+    expect(screen.getByTestId("coach-lead")).toBeVisible();
     expect(screen.queryByText(/listens through your audio input/i)).toBeNull();
     expect(screen.getByTestId("coach-question")).toHaveTextContent(
       "Should a model also put some of the coach's notes in its own words?",
     );
-    expect(
-      screen.getByText("Off still gives you the line, the note, the tools and answers from your Takes and Paths."),
-    ).toBeInTheDocument();
-    // Both halves of the privacy promise: nothing leaves, nothing is recorded.
+    // Both halves of the privacy promise: nothing leaves, nothing is recorded,
+    // and it is on screen without opening anything.
     expect(
       screen.getByText(
         "Everything runs on this machine. Your audio never leaves it, and release builds never record it.",
       ),
-    ).toBeInTheDocument();
+    ).toBeVisible();
+    // What Off keeps and the coach's full job are one press away.
+    const off = screen.getByText(
+      "Off still gives you the line, the note, the tools and answers from your Takes and Paths.",
+    );
+    const full = screen.getByText(/gives you Today's line, a note after a Take/);
+    expect(off).not.toBeVisible();
+    expect(full).not.toBeVisible();
+    openMore();
+    expect(off).toBeVisible();
+    expect(full).toBeVisible();
+  });
+
+  // w3-polish (2026-12-09, "a wall of text"): by default the step is the
+  // title, one line, the question, the privacy line and three one-line
+  // choices; the long explanation waits behind one closed disclosure.
+  it("shows the choice at a glance and folds the explanation, closed by default", async () => {
+    await mount();
+    const more = screen.getByTestId("coach-more");
+    expect(more.tagName).toBe("DETAILS");
+    expect(more).not.toHaveAttribute("open");
+    expect(within(more).getByText("What changes with a model?")).toBeVisible();
+    expect(screen.getByTestId("coach-model-buys")).not.toBeVisible();
+    // Each choice is one line: the specs, not the sentence after them.
+    expect(within(card("standard")).getByText("~2.5 GB download · ~4 GB RAM while running")).toBeVisible();
+    expect(within(card("full")).getByText("~5 GB download · ~8 GB RAM")).toBeVisible();
+    expect(card("standard")).not.toHaveTextContent(/Runs on the CPU/);
+    expect(card("full")).not.toHaveTextContent(/Larger and slower/);
+    // Nothing lost: those sentences are in the disclosure.
+    openMore();
+    expect(more).toHaveTextContent("Standard model: Qwen3 4B. Runs on the CPU if you have no GPU.");
+    expect(more).toHaveTextContent("Studio model: Qwen3 8B. Larger and slower than Standard, for the same notes.");
   });
 
   // Review c6a M1, then c3cc: Ask's prose ships off (`PROSE_ENABLED`), so the
@@ -192,6 +232,9 @@ describe("W4 — what the screen says", () => {
   it("says under the tiers what a model buys today, and promises no advice", async () => {
     await mount();
     const buys = screen.getByTestId("coach-model-buys");
+    expect(buys).not.toBeVisible();
+    openMore();
+    expect(buys).toBeVisible();
     expect(buys).toHaveTextContent(
       "With a model, the tools' note when a Listen run stops and the summary when Listen goes off may be in the model's own words, and in English so may the tips while you play. A Session's notes and Ask's answers stay the app's own, and everything measured comes from the app either way.",
     );
@@ -208,6 +251,73 @@ describe("W4 — what the screen says", () => {
   });
 });
 
+// The approved mocks (fw-shots/w3-polish/mocks wiz-coach-*, panel decisions
+// 2026-12-10): the privacy promise under the choices, behind a lock; what
+// Next does said inside the chosen card; the model names in the disclosure's
+// lines, not on the cards; the disclosure's body behind its own rule.
+describe("W4 — laid out as the mocks", () => {
+  const follows = (a: Node, b: Node) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  it("puts the privacy line after the choices and before the disclosure, behind a lock", async () => {
+    await mount();
+    const privacy = screen.getByTestId("coach-privacy");
+    expect(follows(screen.getByTestId("coach-tiers"), privacy)).toBe(true);
+    expect(follows(privacy, screen.getByTestId("coach-more"))).toBe(true);
+    expect(follows(privacy, screen.getByTestId("coach-question"))).toBe(false);
+    expect(screen.getByTestId("coach-tiers").contains(privacy)).toBe(false);
+    expect(privacy.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    expect(privacy).toHaveTextContent(
+      "Everything runs on this machine. Your audio never leaves it, and release builds never record it.",
+    );
+  });
+
+  it("keeps the reason for the recommendation between the choices and the privacy line", async () => {
+    // A Studio already on disk, on a machine that runs it: the reason (already
+    // downloaded) is under the cards while Off is the card chosen.
+    await mount({ modelStatus: installed("full") });
+    await click(card("off"));
+    const reason = screen.getByTestId("coach-recommendation-reason");
+    expect(follows(screen.getByTestId("coach-tiers"), reason)).toBe(true);
+    expect(follows(reason, screen.getByTestId("coach-privacy"))).toBe(true);
+  });
+
+  it("says inside the chosen card that the download starts on Next, and nowhere else", async () => {
+    await mount();
+    const note = "The download starts when you continue and keeps running in the background.";
+    expect(within(card("standard")).getByText(note)).toBeVisible();
+    expect(screen.getAllByText(note)).toHaveLength(1);
+    // Choosing Off: no download, no note on any card.
+    await click(card("off"));
+    expect(screen.queryByText(note)).toBeNull();
+    // Studio chosen: the note follows the choice.
+    await click(card("full"));
+    expect(within(card("full")).getByText(note)).toBeVisible();
+    expect(within(card("standard")).queryByText(note)).toBeNull();
+  });
+
+  it("names no model on the cards; the disclosure's lines name them, led by a bold label", async () => {
+    await mount();
+    for (const tier of ["off", "standard", "full"] as const) expect(card(tier)).not.toHaveTextContent(/Qwen/);
+    const more = openMore();
+    const standard = within(more).getByTestId("coach-note-standard");
+    const studio = within(more).getByTestId("coach-note-studio");
+    expect(standard).toHaveTextContent("Qwen3 4B");
+    expect(studio).toHaveTextContent("Qwen3 8B");
+    expect(standard.querySelector("b")).toHaveTextContent("Standard model:");
+    expect(studio.querySelector("b")).toHaveTextContent("Studio model:");
+  });
+
+  it("keeps what the coach does in the disclosure, indented in its own body", async () => {
+    await mount();
+    const more = openMore();
+    const body = more.querySelector(".onboarding-more-body") as HTMLElement;
+    expect(body).not.toBeNull();
+    expect(body.firstElementChild).toHaveTextContent(/gives you Today's line, a note after a Take/);
+    expect(body).toContainElement(screen.getByTestId("coach-model-buys"));
+    expect(body).toContainElement(screen.getByTestId("coach-note-standard"));
+  });
+});
+
 describe("W4 — recommendation is preselected", () => {
   it("preselects Standard on a capable machine", async () => {
     await mount();
@@ -216,34 +326,37 @@ describe("W4 — recommendation is preselected", () => {
     expect(card("off")).toHaveAttribute("aria-pressed", "false");
   });
 
-  it("preselects timing-only on a build with no LLM, and says why", async () => {
+  // w3-polish: with every model greyed, each card already gives the reason on
+  // its own line, so it is not said a third time under the cards.
+  it("preselects timing-only on a build with no LLM, and says why once per card", async () => {
     await mount({ llmCompiled: false });
     expect(card("off")).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByTestId("coach-recommendation-reason")).toHaveTextContent(
-      "This build can't run a model",
-    );
     expect(card("standard")).toBeDisabled();
     expect(card("full")).toBeDisabled();
-    // The cards carry the short label; the long reason is stated once.
-    expect(within(card("standard")).getByText("Not available in this build.")).toBeInTheDocument();
+    expect(within(card("standard")).getByText("Not available in this build.")).toBeVisible();
+    expect(within(card("full")).getByText("Not available in this build.")).toBeVisible();
+    expect(screen.queryByTestId("coach-recommendation-reason")).toBeNull();
+    expect(screen.queryByText(/This build can't run a model/)).toBeNull();
   });
 
   it("preselects timing-only on a machine below the Standard floor", async () => {
     await mount({ systemMemoryMb: 4 * GB, gates: TOO_SMALL });
     expect(card("off")).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByTestId("coach-recommendation-reason")).toHaveTextContent(
-      "This machine has 4 GB of RAM",
-    );
     // Settings gained the same gate in T04c; the card says so here too.
     expect(card("standard")).toBeDisabled();
+    expect(card("standard")).toHaveTextContent("The Standard model needs at least 8 GB of RAM — this machine has 4 GB.");
+    expect(card("full")).toHaveTextContent("this machine has 4 GB");
+    expect(screen.queryByTestId("coach-recommendation-reason")).toBeNull();
   });
 
-  it("preselects the brain that is already downloaded", async () => {
+  // The mocks (2026-12-10): "already downloaded" is said inside the chosen
+  // card, and once: the reason line under the cards does not repeat it.
+  it("preselects the brain that is already downloaded, and says so once, in its card", async () => {
     await mount({ modelStatus: installed("standard") });
     expect(card("standard")).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByTestId("coach-recommendation-reason")).toHaveTextContent(
-      "Already downloaded",
-    );
+    expect(within(card("standard")).getByTestId("coach-card-note")).toHaveTextContent("Already downloaded");
+    expect(screen.getAllByText(/Already downloaded/)).toHaveLength(1);
+    expect(screen.queryByTestId("coach-recommendation-reason")).toBeNull();
   });
 });
 

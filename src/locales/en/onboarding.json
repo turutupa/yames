@@ -6,7 +6,7 @@
       "taglineMobile": "Guitar practice that listens. Choose a Path, and each day's Session fits the minutes you have.",
       "setup": "Set me up (about two minutes)",
       "setupMobile": "Set me up",
-      "skip": "Just give me the click",
+      "skip": "Just the metronome",
       "footer": "Free · local · open source · v{{version}}",
       "look": "Theme: {{name}}",
       "moreLooks": "More themes in Settings"
@@ -22,6 +22,8 @@
     "handsFree": {
       "title": "Hands stay on the instrument",
       "subtitle": "In a Session these keys already work. One footswitch can run a Session too, and it still plays and stops the tools.",
+      "allKeys": "All keys",
+      "devicesNone": "A MIDI footswitch or a gamepad works too: map it in Settings → Hotkeys.",
       "cancel": "Cancel",
       "keyboard": {
         "hint": "Every key is remappable in Settings → Hotkeys."
@@ -52,8 +54,7 @@
         "watch": "Watch the notes light up in order on the {{neck}}, before a Take"
       },
       "pedal": {
-        "title": "One footswitch",
-        "tools": "Outside a Session, a tap plays and stops the tools."
+        "title": "One footswitch"
       },
       "nav": {
         "learning": "Learning screens",
@@ -62,11 +63,13 @@
     },
     "coach": {
       "title": "Practice coach",
+      "lead": "The coach reads your Takes and your Paths, and answers when you ask.",
       "what1": "The coach reads your Takes and your Paths: it gives you Today's line, a note after a Take, and answers when you ask.",
       "question": "Should a model also put some of the coach's notes in its own words?",
       "withoutModel": "Off still gives you the line, the note, the tools and answers from your Takes and Paths.",
       "modelBuys": "With a model, the tools' note when a Listen run stops and the summary when Listen goes off may be in the model's own words, and in English so may the tips while you play. A Session's notes and Ask's answers stay the app's own, and everything measured comes from the app either way.",
       "privacy": "Everything runs on this machine. Your audio never leaves it, and release builds never record it.",
+      "more": "What changes with a model?",
       "recommended": "Recommended",
       "off": {
         "title": "Off",
@@ -74,11 +77,13 @@
       },
       "standard": {
         "title": "Standard model",
-        "desc": "Qwen3 4B · ~2.5 GB download · ~4 GB RAM while running. Runs on the CPU if you have no GPU."
+        "desc": "~2.5 GB download · ~4 GB RAM while running",
+        "note": "Qwen3 4B. Runs on the CPU if you have no GPU."
       },
       "studio": {
         "title": "Studio model",
-        "desc": "Qwen3 8B · ~5 GB download · ~8 GB RAM. Larger and slower than Standard, for the same notes."
+        "desc": "~5 GB download · ~8 GB RAM",
+        "note": "Qwen3 8B. Larger and slower than Standard, for the same notes."
       },
       "studioNeedsRam": "Studio needs at least 16 GB of RAM — this machine has {{gb}} GB.",
       "standardNeedsRam": "The Standard model needs at least 8 GB of RAM — this machine has {{gb}} GB.",
@@ -189,7 +194,7 @@
     },
     "ready": {
       "title": "You're ready",
-      "start": "Go to Today",
+      "start": "Go to my Session",
       "tour": "Show me around",
       "moreOnToday": "+{{count}} more on Today",
       "nextSession": "Your next session",
@@ -220,7 +225,7 @@
         "action": "Open Hotkeys"
       },
       "jamSheets": {
-        "body": "Set up changes the band; Chords is your cheat sheet."
+        "body": "Set up changes the band; Cheat sheet has the chords."
       },
       "jamLive": {
         "body": "Everything here changes at the next bar."

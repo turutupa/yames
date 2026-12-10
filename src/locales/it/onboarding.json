@@ -6,7 +6,7 @@
       "taglineMobile": "Pratica di chitarra che ascolta. Scegli un Percorso e ogni sessione sta nei minuti che hai.",
       "setup": "Configurami (circa due minuti)",
       "setupMobile": "Configurami",
-      "skip": "Dammi solo il click",
+      "skip": "Solo il metronomo",
       "footer": "Gratuito · locale · open source · v{{version}}",
       "look": "Tema: {{name}}",
       "moreLooks": "Altri temi nelle Impostazioni"
@@ -22,6 +22,8 @@
     "handsFree": {
       "title": "Le mani restano sullo strumento",
       "subtitle": "In una Sessione questi tasti funzionano già. Un pedale può guidare anche una Sessione, e continua ad avviare e fermare gli strumenti.",
+      "allKeys": "Tutti i tasti",
+      "devicesNone": "Va bene anche un pedale MIDI o un controller: assegnalo in Impostazioni → Scorciatoie.",
       "cancel": "Annulla",
       "keyboard": {
         "hint": "Ogni tasto si può cambiare in Impostazioni → Scorciatoie."
@@ -52,8 +54,7 @@
         "watch": "Prima di un take, guarda le note in ordine ({{neck}})"
       },
       "pedal": {
-        "title": "Un solo pedale",
-        "tools": "Fuori da una Sessione, un tocco avvia e ferma gli strumenti."
+        "title": "Un solo pedale"
       },
       "nav": {
         "learning": "Schermate di studio",
@@ -62,11 +63,13 @@
     },
     "coach": {
       "title": "Coach di studio",
+      "lead": "Il coach legge i tuoi take e i tuoi percorsi, e risponde quando chiedi.",
       "what1": "Il coach legge i tuoi take e i tuoi percorsi: ti dà la riga di Oggi, una nota dopo un take e risposte quando chiedi.",
       "question": "Un modello deve anche mettere alcune note del coach con parole sue?",
       "withoutModel": "Disattivato ti dà comunque la riga, la nota, gli strumenti e risposte dai tuoi take e dai tuoi percorsi.",
       "modelBuys": "Con un modello, la nota degli strumenti quando si ferma un'esecuzione con Ascolta e il riepilogo quando Ascolta si spegne possono essere riscritti con parole del modello, e in inglese anche i suggerimenti mentre suoni. Le note di una sessione e le risposte di Chiedi restano quelle proprie dell'app, e tutto ciò che viene misurato arriva comunque dall'app.",
       "privacy": "Tutto gira su questa macchina. Il tuo audio non esce mai e le build di rilascio non lo registrano.",
+      "more": "Cosa cambia con un modello?",
       "recommended": "Consigliato",
       "off": {
         "title": "Disattivato",
@@ -74,11 +77,13 @@
       },
       "standard": {
         "title": "Modello standard",
-        "desc": "Qwen3 4B · ~2,5 GB di download · ~4 GB di RAM in esecuzione. Va su CPU se non hai GPU."
+        "desc": "~2,5 GB di download · ~4 GB di RAM in esecuzione",
+        "note": "Qwen3 4B. Va su CPU se non hai GPU."
       },
       "studio": {
         "title": "Modello Studio",
-        "desc": "Qwen3 8B · ~5 GB di download · ~8 GB di RAM. Più grande e più lento di Standard, per le stesse note."
+        "desc": "~5 GB di download · ~8 GB di RAM",
+        "note": "Qwen3 8B. Più grande e più lento di Standard, per le stesse note."
       },
       "studioNeedsRam": "Studio richiede almeno 16 GB di RAM: questa macchina ne ha {{gb}}.",
       "standardNeedsRam": "Il modello Standard richiede almeno 8 GB di RAM: questa macchina ne ha {{gb}}.",
@@ -189,7 +194,7 @@
     },
     "ready": {
       "title": "Tutto pronto",
-      "start": "Vai a Oggi",
+      "start": "Vai alla mia sessione",
       "tour": "Mostrami in giro",
       "moreOnToday": "+{{count}} in Oggi",
       "nextSession": "La tua prossima sessione",
@@ -220,7 +225,7 @@
         "action": "Apri scorciatoie"
       },
       "jamSheets": {
-        "body": "Impostazioni cambia la band; Accordi è il tuo bigliettino."
+        "body": "Impostazioni cambia la band; il Bigliettino ha gli accordi."
       },
       "jamLive": {
         "body": "Tutto qui cambia alla battuta successiva."

@@ -9,7 +9,7 @@
 // nothing, is not a cosmetic problem — it is a score engraved to the wrong
 // width with a cursor walking off the side of it.
 import { test, expect } from "@playwright/test";
-import { openShot, fitsOnOneLine, insideViewport, noSidewaysScroll, onlyTheseScroll, IN_ENGLISH, LAYOUT_LOCALE } from "./fits";
+import { openShot, fitsOnOneLine, insideViewport, noSidewaysScroll, onlyTheseScroll, IN_ENGLISH, LAYOUT_LOCALE, MOBILE_URL } from "./fits";
 
 /**
  * The four widths jam.spec uses, and for the same reasons: the narrow window
@@ -499,6 +499,64 @@ test.describe("the chosen portion, on the tab", () => {
   });
 
   /**
+   * "Whole song" with nothing to clear is drawn disabled, with the app's own
+   * disabled tokens (w3-polish songs-whole): it was the live tonal chip, a
+   * button that looked pressable and did nothing.
+   */
+  for (const theme of ["ember", "ivory"]) {
+    test(`draws the idle "Whole song" chip as a disabled button, ${theme}`, async ({ page }) => {
+      const tokens = async () =>
+        page.evaluate(() => {
+          const probe = document.createElement("span");
+          probe.style.background = "var(--btn-disabled-bg)";
+          probe.style.color = "var(--btn-disabled-ink)";
+          document.querySelector(".main-content")!.appendChild(probe);
+          const cs = getComputedStyle(probe);
+          const out = { bg: cs.backgroundColor, ink: cs.color };
+          probe.remove();
+          return out;
+        });
+      const drawn = () =>
+        page.locator(".songs-portion-clear").evaluate((el) => {
+          const cs = getComputedStyle(el);
+          return { bg: cs.backgroundColor, ink: cs.color, cursor: cs.cursor };
+        });
+
+      await openShot(page, "songs", { width: 1440, height: 900 }, theme);
+      await expect(page.locator(".songs-portion-clear")).toBeDisabled();
+      const want = await tokens();
+      expect(await drawn()).toEqual({ ...want, cursor: "default" });
+
+      await openShot(page, "songs-portion", { width: 1440, height: 900 }, theme);
+      await expect(page.locator(".songs-portion-clear")).toBeEnabled();
+      expect((await drawn()).bg, "the live chip is drawn disabled").not.toBe(want.bg);
+
+      // Final panel, fix 7: that chip only. Another songs chip, disabled,
+      // keeps the look it had (the rule restyled Record, the Takes opener
+      // and every other disabled songs chip).
+      const other = await page.evaluate(() => {
+        const chip = [...document.querySelectorAll<HTMLButtonElement>(".songs-chip")].find(
+          (el) => !el.classList.contains("songs-portion-clear") && !el.disabled && !el.hasAttribute("data-active") && el.getAttribute("aria-pressed") !== "true",
+        );
+        if (!chip) return null;
+        const look = () => {
+          const cs = getComputedStyle(chip);
+          return { bg: cs.backgroundColor, ink: cs.color, cursor: cs.cursor };
+        };
+        chip.style.transition = "none";
+        const before = look();
+        chip.disabled = true;
+        const after = look();
+        chip.disabled = false;
+        return { what: chip.className, before, after };
+      });
+      expect(other, "no other songs chip in the scene").not.toBeNull();
+      expect(other!.after.bg, `${other!.what}: disabled, drawn with the Whole song chip's tokens`).not.toBe(want.bg);
+      expect(other!.after.bg, `${other!.what}: disabled, its fill changed`).toBe(other!.before.bg);
+    });
+  }
+
+  /**
    * One chip lights for one set of bars (W22 item 4).
    *
    * The shot's saved portion is "The chorus" over bars 5–8, which is exactly
@@ -974,6 +1032,51 @@ test.describe("the band", () => {
 });
 
 test.describe("the empty state", () => {
+  // w3-polish songs-pick: with songs in the library and none open, the title
+  // points at the library first. "Bring in a song you already have" read as
+  // if the list beside it were not there.
+  test("with songs in the library, the title says to pick one or bring another", async ({ page }) => {
+    await openShot(page, "songs-library", { width: 1440, height: 900 });
+    await expect(page.locator(".preset-sidebar-item.song-item").first()).toBeVisible();
+    const title = page.locator(".songs-empty-title");
+    if (IN_ENGLISH) await expect(title).toHaveText("Pick a song, or bring in another");
+    await expect(title).not.toHaveText("Bring in a song you already have");
+  });
+
+  test.describe("on a phone", () => {
+    test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
+    test("keeps \"Bring in a song you already have\"", async ({ page }) => {
+      // "songs-empty" has one song in the library and none open (the phone
+      // has no library rail to build "songs-library" from).
+      await openShot(page, "songs-empty", { width: 412, height: 915 });
+      if (IN_ENGLISH) await expect(page.locator(".songs-empty-title")).toHaveText("Bring in a song you already have");
+    });
+
+    // Final panel, fix 8: at 412 the title wrapped with "have" alone on its
+    // second line. Balanced, no line of it is a single word.
+    test("never leaves one word alone on a line of the empty title", async ({ page }) => {
+      await openShot(page, "songs-empty", { width: 412, height: 915 });
+      const lines = await page.locator(".songs-empty-title").evaluate((el) => {
+        const text = el.firstChild!;
+        const words: { top: number; word: string }[] = [];
+        const re = /\S+/g;
+        let m: RegExpExecArray | null;
+        while ((m = re.exec(text.textContent!))) {
+          const range = document.createRange();
+          range.setStart(text, m.index);
+          range.setEnd(text, m.index + m[0].length);
+          words.push({ top: Math.round(range.getBoundingClientRect().top), word: m[0] });
+        }
+        const rows = new Map<number, string[]>();
+        for (const w of words) rows.set(w.top, [...(rows.get(w.top) ?? []), w.word]);
+        return [...rows.values()].map((r) => r.join(" "));
+      });
+      if (lines.length > 1) {
+        for (const line of lines) expect(line.split(" ").length, `"${line}" alone on its line (${JSON.stringify(lines)})`).toBeGreaterThan(1);
+      }
+    });
+  });
+
   for (const size of WIDTHS) {
     test(`fits at ${size.name} (${size.width}px)`, async ({ page }) => {
       await openShot(page, "songs-empty", size);

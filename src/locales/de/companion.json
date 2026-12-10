@@ -29,8 +29,8 @@
       "movedNew": "erstes sauberes Tempo: {{to}}",
       "movedRisen": "jetzt {{to}}, ein neues sauberes Tempo",
       "milestone": "{{exercise}}: sauber von {{from}} auf {{to}} BPM seit {{date}}.",
-      "foot": "Diese Woche: Sessions {{sessions}} · Minuten {{minutes}} · Takes {{takes}}",
-      "footLeftOut": "Diese Woche, ohne deine eigenen Übungen und als nicht fair markierte Takes: Sessions {{sessions}} · Minuten {{minutes}} · Takes {{takes}}"
+      "foot": "Diese Woche: Sessions {{sessions}} · Takes {{takes}} · Minuten {{minutes}}",
+      "footLeftOut": "Diese Woche, ohne deine eigenen Übungen und als nicht fair markierte Takes: Sessions {{sessions}} · Takes {{takes}} · Minuten {{minutes}}"
     },
     "plateau": {
       "label": "Eine Frage vom Coach",

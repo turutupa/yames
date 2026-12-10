@@ -6,7 +6,7 @@
       "taglineMobile": "Dinleyen gitar çalışması. Bir Yol seç; her seans elindeki dakikalara sığsın.",
       "setup": "Kur (yaklaşık iki dakika)",
       "setupMobile": "Kur",
-      "skip": "Sadece klik yeter",
+      "skip": "Sadece metronom",
       "footer": "Ücretsiz · yerel · açık kaynak · v{{version}}",
       "look": "Tema: {{name}}",
       "moreLooks": "Ayarlar'da daha fazla tema"
@@ -22,6 +22,8 @@
     "handsFree": {
       "title": "Eller çalgının üzerinde kalır",
       "subtitle": "Bir Seansta bu tuşlar zaten çalışır. Tek bir ayak pedalı da Seansı yönetebilir ve araçlarda çalmayı başlatıp durdurmaya devam eder.",
+      "allKeys": "Tüm tuşlar",
+      "devicesNone": "MIDI pedalı ya da oyun kumandası da olur: Ayarlar → Kısayollar'dan ata.",
       "cancel": "İptal",
       "keyboard": {
         "hint": "Her tuş Ayarlar → Kısayollar'dan değiştirilebilir."
@@ -52,8 +54,7 @@
         "watch": "Bir Take’ten önce notaları sırayla izle ({{neck}})"
       },
       "pedal": {
-        "title": "Tek pedal",
-        "tools": "Seans dışında bir dokunuş araçları başlatır ve durdurur."
+        "title": "Tek pedal"
       },
       "nav": {
         "learning": "Öğrenme ekranları",
@@ -62,11 +63,13 @@
     },
     "coach": {
       "title": "Çalışma koçu",
+      "lead": "Koç denemelerini ve yollarını okur, sorduğunda yanıt verir.",
       "what1": "Koç denemelerini ve yollarını okur: sana Bugün'ün satırını, her denemeden sonra bir not verir ve sorduğunda yanıt verir.",
       "question": "Bir model koçun notlarının bir kısmını kendi sözleriyle de yazsın mı?",
       "withoutModel": "Kapalıyken de satırı, notu, araçları ve denemelerine ve yollarına dayanan yanıtları alırsın.",
       "modelBuys": "Bir modelle, araçların Dinle çalışması durduğunda verdiği not ve Dinle kapatıldığında verdiği özet modelin kendi sözleriyle yazılabilir; İngilizcede çalarken verilen ipuçları da öyle. Bir oturumun notları ve Sor'un yanıtları uygulamanın kendi kurallarından gelir ve ölçülen her şey her iki durumda da uygulamadan gelir.",
       "privacy": "Her şey bu bilgisayarda çalışır. Sesin dışarı çıkmaz, yayın sürümleri kayıt yapmaz.",
+      "more": "Model ile ne değişir?",
       "recommended": "Önerilen",
       "off": {
         "title": "Kapalı",
@@ -74,11 +77,13 @@
       },
       "standard": {
         "title": "Standart model",
-        "desc": "Qwen3 4B · ~2,5 GB indirme · çalışırken ~4 GB RAM. GPU yoksa CPU'da çalışır."
+        "desc": "~2,5 GB indirme · çalışırken ~4 GB RAM",
+        "note": "Qwen3 4B. GPU yoksa CPU'da çalışır."
       },
       "studio": {
         "title": "Studio modeli",
-        "desc": "Qwen3 8B · ~5 GB indirme · ~8 GB RAM. Standart'tan daha büyük ve yavaş, notlar aynı."
+        "desc": "~5 GB indirme · ~8 GB RAM",
+        "note": "Qwen3 8B. Standart'tan daha büyük ve yavaş, notlar aynı."
       },
       "studioNeedsRam": "Studio en az 16 GB RAM ister — bu bilgisayarda {{gb}} GB var.",
       "standardNeedsRam": "Standart model en az 8 GB RAM ister — bu bilgisayarda {{gb}} GB var.",
@@ -189,7 +194,7 @@
     },
     "ready": {
       "title": "Hazırsın",
-      "start": "Bugün'e git",
+      "start": "Seansa git",
       "tour": "Etrafı gezdir",
       "moreOnToday": "Bugün'de {{count}} tane daha",
       "nextSession": "Sıradaki seansın",
@@ -220,7 +225,7 @@
         "action": "Kısayolları aç"
       },
       "jamSheets": {
-        "body": "Kurulum grubu değiştirir; Akorlar senin kopya kâğıdın."
+        "body": "Kurulum grubu değiştirir; akorlar Kopya kâğıdında."
       },
       "jamLive": {
         "body": "Buradaki her şey bir sonraki ölçüde devreye girer."

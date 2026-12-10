@@ -103,6 +103,7 @@ import { printedBarNumber, songPosition } from "../../songs/position";
 import { clickOn } from "../../songs/songEngine";
 import type { SongsSession } from "../main-window/hooks/useSongsSession";
 import type { BeatEvent } from "../../types";
+import { IS_MOBILE } from "../../platform";
 import "../../styles/songs.css";
 
 export interface SongsViewProps {
@@ -972,7 +973,12 @@ export function SongsView({ session, currentBeat, isPlaying, themeId, listening 
 
       {!score || !source ? (
         <div className="songs-empty">
-          <h2 className="songs-empty-title">{t("songs.empty.title")}</h2>
+          {/* With songs in the library and none open, the title says the
+              library is the first way in (w3-polish songs-pick). The desktop
+              only: the phone keeps its title. */}
+          <h2 className="songs-empty-title">
+            {t(!IS_MOBILE && session.songFiles.length > 0 ? "songs.empty.titlePick" : "songs.empty.title")}
+          </h2>
           {/* Said in fewer words (2026-09-21, the owner: "this screen is too
               busy"). It was a title, a paragraph, the button, two separate
               promises about the file, a search box and a caption under it —

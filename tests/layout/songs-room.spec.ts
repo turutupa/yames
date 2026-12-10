@@ -250,6 +250,26 @@ test.describe("the room the tab gets", () => {
   });
 
   /**
+   * w3-polish sound-chip: the click-sound chip is only where the click plays,
+   * the Metronome and Drill. It sat on Settings, Jam and Setlist too, a "Drum"
+   * chip on a screen that plays no click of its own.
+   */
+  test("shows the click-sound picker on Metronome and Drill only", async ({ page }) => {
+    const chip = page.locator(".main-header .header-sound-wrap");
+    for (const [scene, count] of [
+      ["metronome", 1],
+      ["drill", 1],
+      ["jam", 0],
+      ["setlist-jam", 0],
+      ["settings-update", 0],
+    ] as const) {
+      await openShot(page, scene, { width: 1440, height: 900 });
+      await expect(page.locator(".main-header").first()).toBeVisible();
+      await expect(chip, `the sound chip on ${scene}`).toHaveCount(count);
+    }
+  });
+
+  /**
    * What the bar sheds, and where it goes (W36 item 2).
    *
    * The brief's order is facts, then artist, then zoom — and nothing of the

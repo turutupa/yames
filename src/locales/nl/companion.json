@@ -29,8 +29,8 @@
       "movedNew": "eerste schone tempo: {{to}}",
       "movedRisen": "nu {{to}}, een nieuw schoon tempo",
       "milestone": "{{exercise}}: schoon van {{from}} tot {{to}} BPM sinds {{date}}.",
-      "foot": "Die week: sessies {{sessions}} · minuten {{minutes}} · takes {{takes}}",
-      "footLeftOut": "Die week, zonder je eigen oefeningen en takes die je als niet eerlijk hebt gemarkeerd: sessies {{sessions}} · minuten {{minutes}} · takes {{takes}}"
+      "foot": "Die week: sessies {{sessions}} · takes {{takes}} · minuten {{minutes}}",
+      "footLeftOut": "Die week, zonder je eigen oefeningen en takes die je als niet eerlijk hebt gemarkeerd: sessies {{sessions}} · takes {{takes}} · minuten {{minutes}}"
     },
     "plateau": {
       "label": "Een vraag van de coach",

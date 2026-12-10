@@ -121,20 +121,23 @@ export function PresetSaveBar({
               is the loaded preset's so the two states sit on the same line
               at the same size — what changes between them is the words.
 
-              On a phone it is one word. "Unsaved metronome" needs 150px and
-              the bar has 110, so at 360 it read "Unsaved metr…" — a sentence
-              the screen cut in half to tell you which mode you were in, on a
-              screen whose lit tab already says so. The tab carries the noun;
-              the bar carries the state. */}
-          <span className="preset-active-name preset-active-name--unsaved">
-            {t(
-              IS_MOBILE
-                ? "presets.unsaved"
-                : view === "drill"
-                  ? "presets.unsavedDrill"
-                  : "presets.unsavedMetronome",
-            )}
-          </span>
+              On a phone it is the tool's name, "Metronome" or "Drill" (w3-polish
+              ph-toolname). It used to be the one word "Unsaved", which read as a
+              warning about a problem that does not exist: a fresh tool has
+              nothing to lose, and Save beside it is the door. The name may
+              ellipsize in a long locale at 360, so it carries a `title`. */}
+          {IS_MOBILE ? (
+            <span
+              className="preset-active-name preset-active-name--tool"
+              title={t(view === "drill" ? "nav.drill" : "nav.metronome")}
+            >
+              {t(view === "drill" ? "nav.drill" : "nav.metronome")}
+            </span>
+          ) : (
+            <span className="preset-active-name preset-active-name--unsaved">
+              {t(view === "drill" ? "presets.unsavedDrill" : "presets.unsavedMetronome")}
+            </span>
+          )}
 
           <button
             className="preset-save-btn preset-save-btn--save"

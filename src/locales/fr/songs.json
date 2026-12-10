@@ -59,6 +59,7 @@
     },
     "empty": {
       "title": "Apporte un morceau que tu as déjà",
+      "titlePick": "Choisis un morceau, ou apportes-en un autre",
       "body": "Ouvre un fichier Guitar Pro ou MusicXML et Yames t'affiche la tablature, tient le temps et te suit. Dépose le fichier n'importe où sur cet écran, ou choisis-en un.",
       "private": "Le fichier reste sur cet appareil. Rien n'est envoyé.",
       "bodyShort": "Guitar Pro ou MusicXML. Dépose le fichier n'importe où sur cet écran, ou choisis-en un.",

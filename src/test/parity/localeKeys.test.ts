@@ -215,6 +215,25 @@ const DELIBERATELY_REMOVED: readonly string[] = [
   "session.recap.statStreak",
   "session.recap.statStreak_other",
   "session.progress.statStreak",
+  // W3's footswitch card said "Outside a Session, a tap plays and stops the
+  // tools." under the gestures, the second half of the step's own subtitle
+  // ("…and it still plays and stops the tools"). Said once now (w3-polish,
+  // 2026-12-09): the feature stays, the repeat went.
+  "onboarding.handsFree.pedal.tools",
+  // Ready's button has one label for a new and a returning player, "Go to my
+  // Session" (w3-polish mocks, panel 2026-12-10): it says where it goes, not
+  // which Session it is, so "My next Session" went.
+  "onboarding.ready.startNext",
+  // A phone's tool bar names the tool ("Metronome", "Drill") where it said
+  // "Unsaved", a warning about nothing (w3-polish ph-toolname, 2026-12-10).
+  "presets.unsaved",
+  // The Notebook's goal block repeated its kicker as a question line ("What
+  // you're working toward" / "What are you working toward?"); the kicker
+  // stays (w3-polish nb-heading).
+  "notebook.ui.goalQuestion",
+  // Jam's band header said "drums alone until you ask", wrong whenever Bass or
+  // Keys was on; the lanes' switches say who plays (w3-polish jam-band).
+  "jam.band.lead",
 ];
 
 function englishKeys(): string[] {
