@@ -277,3 +277,8 @@ What the merge broke in our area, fixed in tests only: scale.spec's three neck t
 so they now opt in (`optInNeck3d`, the flat neck being the default) and read the engine's drawn diameter
 `d`; neck-default.spec's "ruler grows at 2560" check now expects the held board (cap ≥ 4 mm at 0.277 mm/px)
 instead of 40 px.
+
+Gates on the merged head (job queue, low priority): `yames-w3-neck-final5` (da39cf96): tsc 0; vitest 599 files
+passed / 1 skipped, 55029 tests passed / 20 skipped; built 43 passed; shots 78 passed; layout list (incl.
+scale, zoom, settings-switch-contrast) 691 passed / 5 skipped / 4 failed (the four tests above); smooth.spec
+one worker 18 passed. `yames-w3-neck-final6` (10e0257a): scale.spec + neck-default.spec 40 passed.
