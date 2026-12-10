@@ -142,6 +142,7 @@ import {
   tempoNudges,
   learnsBelowLadder,
   leanOfDeviations,
+  nextTakeBpm,
   pedalActionFor,
   tempoCaption,
   tryLine,
@@ -2158,6 +2159,7 @@ export function useSessionRun(input: SessionRunInput) {
     [run, exercise, step, progress, rememberedTempo],
   );
   const nudgesNow = useMemo(() => tempoNudges(run, exercise), [run, exercise]);
+  const nextBpmNow = useMemo(() => nextTakeBpm(run, exercise), [run, exercise]);
 
   /**
    * "Not yet" twice on this Exercise's ungraded Takes (DESIGN 4.4): the loop
@@ -2919,6 +2921,12 @@ export function useSessionRun(input: SessionRunInput) {
     rememberedTempo,
     /** The line under the stepper, as data (`tempoCaption`); the words are the screen's. */
     tempoCaption: captionNow,
+    /**
+     * The tempo the next Take will play: what the stepper shows (`nextTakeBpm`).
+     * On a result whose big action is "again", that action's tempo; else `run.bpm`.
+     * − / + step from it.
+     */
+    nextTakeBpm: nextBpmNow,
     /** What − / + can do now, and why one is off (`tempoNudges`, under the ladder on ordinary steps). */
     nudges: nudgesNow,
     /** "Loop the first bar", when it is offered here, and whether it leads the tonal row. */

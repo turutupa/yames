@@ -16,6 +16,7 @@ import {
   eyesOffer,
   leanOfDeviations,
   loopOffer,
+  nextTakeBpm,
   pedalActionFor,
   runReducer,
   tempoCaption,
@@ -287,5 +288,37 @@ describe("the pedal", () => {
       expect(pedalActionFor(s, "double")).toBe("slower");
       expect(pedalActionFor(s, "hold")).toBe("restart");
     }
+  });
+});
+
+describe("the stepper shows the next Take's tempo (nextTakeBpm)", () => {
+  /** A ladder of 80, 90, 95, passing at 95. */
+  const LADDER = onLadder([80, 90, 95], 95);
+
+  it("a pass at 80: the stepper shows 90; − goes to ready at 80, + to 95", () => {
+    const s = whole(at("focus", 80), "passed");
+    expect(nextTakeBpm(s, LADDER)).toBe(90);
+    expect(tempoNudges(s, LADDER)).toMatchObject({ slower: true, faster: true });
+    expect(run(s, { type: "slower", exercise: LADDER, now: NOW })).toMatchObject({ phase: "ready", bpm: 80 });
+    expect(run(s, { type: "faster", exercise: LADDER, now: NOW })).toMatchObject({ phase: "ready", bpm: 95 });
+    expect(tempoCaption(s, LADDER, 80, null)).toMatchObject({ kind: "below", passAt: 95 });
+  });
+
+  it("below the bar: the stepper shows the Take's tempo, and slower steps from it as before", () => {
+    const s = whole(at("focus", 90), "belowBar");
+    expect(nextTakeBpm(s, LADDER)).toBe(90);
+    expect(run(s, { type: "slower", exercise: LADDER, now: NOW })).toMatchObject({ phase: "ready", bpm: 80 });
+  });
+
+  it("under the ladder: a pass at 60 shows 70, and − goes to 65", () => {
+    const s = whole(at("focus", 60), "passed");
+    expect(nextTakeBpm(s, LADDER)).toBe(70);
+    expect(run(s, { type: "slower", exercise: LADDER, now: NOW })).toMatchObject({ phase: "ready", bpm: 65 });
+    expect(tempoCaption(s, LADDER, null, null)).toMatchObject({ kind: "learning" });
+  });
+
+  it("anywhere but a result: the step's tempo", () => {
+    expect(nextTakeBpm(at("focus", 80), LADDER)).toBe(80);
+    expect(nextTakeBpm(run(at("focus", 80), start), LADDER)).toBe(80);
   });
 });

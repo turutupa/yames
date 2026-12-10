@@ -246,7 +246,7 @@ const setTempo = defineConfirmTool<SetTempo>({
     const guard = argNumber(args, "at");
     if (inSession(ctx) || host.sessionActive()) {
       // The undo of a nudge: absolute, and only from the rung the nudge left (review finding 5).
-      if (guard !== undefined && ctx.run?.bpm !== guard) return gone("the tempo moved since");
+      if (guard !== undefined && stepperBpm(ctx) !== guard) return gone("the tempo moved since");
       return proposeRung(bpm, direction, host, ctx);
     }
     if (!TEMPO_SCREENS.has(host.view())) return refuse("notNow", "coachTools.why.notNow.here", { tool: "set_tempo" });
@@ -260,7 +260,7 @@ const setTempo = defineConfirmTool<SetTempo>({
   },
   commit(resolved, host, ctx): ToolResult {
     if (resolved.mode === "nudge") {
-      if (ctx.run?.bpm !== resolved.from || !betweenTakes(ctx)) return gone("the tempo moved");
+      if (stepperBpm(ctx) !== resolved.from || !betweenTakes(ctx)) return gone("the tempo moved");
       const can = host.nudges();
       if (can === "notWiredYet") return notWiredYet("set_tempo");
       if (!can[resolved.direction]) return gone("that way is closed now");
@@ -290,6 +290,10 @@ const setTempo = defineConfirmTool<SetTempo>({
  * one step away is a nudge (the only door the Session has); further away is
  * `notNow` with the rungs a step away as choices.
  */
+function stepperBpm(ctx: CoachContext): number | undefined {
+  return ctx.run?.nextBpm ?? ctx.run?.bpm;
+}
+
 function proposeRung(
   bpm: number | undefined,
   direction: "slower" | "faster" | undefined,
@@ -298,7 +302,8 @@ function proposeRung(
 ): ProposeResult<SetTempo> {
   const exercise = ctx.exercise;
   const run = ctx.run;
-  const now = run?.bpm;
+  // The tempo the stepper shows: on a result, the next Take's (`nextTakeBpm`), as the buttons step from.
+  const now = stepperBpm(ctx);
   if (!exercise || !run || now === undefined || !betweenTakes(ctx)) return refuse("notNow", "coachTools.why.notNow.here", { tool: "set_tempo" });
   const can = host.nudges();
   if (can === "notWiredYet") return notWiredYet("set_tempo");
@@ -313,8 +318,8 @@ function proposeRung(
   const to = snapToRung(exercise, bpm ?? now);
   if (to === null) return refuse("notFound", "coachTools.why.notFound.rung", { bpm: bpm ?? now });
   if (to === now) return refuse("notNow", "coachTools.why.notNow.alreadyAt", { bpm: now });
-  const below = tempoStep(run, exercise, "slower");
-  const above = tempoStep(run, exercise, "faster");
+  const below = tempoStep({ ...run, bpm: now }, exercise, "slower");
+  const above = tempoStep({ ...run, bpm: now }, exercise, "faster");
   if (can.faster && to === above) return nudge("faster");
   if (can.slower && to === below) return nudge("slower");
   // No door for "again at a rung": the tempos a press away, as choices.

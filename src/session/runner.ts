@@ -570,10 +570,11 @@ export function runReducer(state: RunState, event: RunEvent): RunState {
       switch (event.type) {
         case "again":
           return { ...atTempo(state, event.bpm ?? state.bpm, event.now), phase: "ready" };
+        // From the tempo the stepper shows: the next Take's (`nextTakeBpm`), not the one just played.
         case "slower":
-          return { ...atTempo(state, tempoStep(state, event.exercise, "slower"), event.now), phase: "ready" };
+          return { ...atTempo(state, tempoStep(atNextTake(state, event.exercise), event.exercise, "slower"), event.now), phase: "ready" };
         case "faster":
-          return { ...atTempo(state, tempoStep(state, event.exercise, "faster"), event.now), phase: "ready" };
+          return { ...atTempo(state, tempoStep(atNextTake(state, event.exercise), event.exercise, "faster"), event.now), phase: "ready" };
         case "next": {
           const plan = state.plan;
           const marked = { ...state, ...leaving(state) };
@@ -1205,8 +1206,10 @@ export function tempoNudges(state: RunState, exercise: Exercise | null) {
   const locked = step?.kind === "exercise" && step.role === "test";
   const can = !locked && (state.phase === "ready" || state.phase === "result");
   const learning = learnsBelowLadder(step);
-  const below = !!exercise && (learning ? hasTempoBelow(exercise, state.bpm) : hasRungBelow(exercise, state.bpm));
-  const above = !!exercise && (learning ? hasTempoAbove(exercise, state.bpm) : hasRungAbove(exercise, state.bpm));
+  // From the tempo the stepper shows (on a result, the next Take's).
+  const from = exercise ? nextTakeBpm(state, exercise) : state.bpm;
+  const below = !!exercise && (learning ? hasTempoBelow(exercise, from) : hasRungBelow(exercise, from));
+  const above = !!exercise && (learning ? hasTempoAbove(exercise, from) : hasRungAbove(exercise, from));
   return {
     slower: can && below,
     faster: can && above,
@@ -1274,6 +1277,24 @@ export function tempoStep(
   return way === "slower" ? Math.min(state.bpm, rungBelow(exercise, state.bpm)) : rungAbove(exercise, state.bpm);
 }
 
+/**
+ * The tempo the next Take will play, which is what the stepper shows (the
+ * mock panel's rule): on a result whose big action is `again`, that action's
+ * tempo (90 after a pass at 80; +10 under the ladder); anywhere else the
+ * step's tempo. On a result − / + step from this, not from the Take played.
+ */
+export function nextTakeBpm(state: RunState, exercise: Exercise | null): number {
+  if (state.phase !== "result") return state.bpm;
+  const action = bigAction(state, exercise);
+  return action.kind === "again" ? action.bpm : state.bpm;
+}
+
+/** The state as the stepper sees it: at the next Take's tempo. */
+function atNextTake(state: RunState, exercise: Exercise): RunState {
+  const bpm = nextTakeBpm(state, exercise);
+  return bpm === state.bpm ? state : { ...state, bpm };
+}
+
 /** Tries stopped at one tempo before the line offers a slower one (design v2 §5). */
 export const TRIES_BEFORE_SLOWER = 3;
 
@@ -1305,6 +1326,7 @@ export type TryLine =
 export function tryLine(state: RunState, exercise: Exercise | null): TryLine | null {
   if (state.phase !== "ready") return null;
   if (state.tries >= TRIES_BEFORE_SLOWER && exercise && tempoNudges(state, exercise).slower) {
+    // Only on `ready`, where the next Take's tempo is the step's.
     return { kind: "suggestSlower", bpm: state.bpm, to: tempoStep(state, exercise, "slower"), tries: state.tries };
   }
   const last = state.lastTry;
@@ -1337,9 +1359,11 @@ export function tempoCaption(
   if (step?.kind !== "exercise" || !exercise) return null;
   const passAt = exercise.tempo.passAtBpm;
   if (passAt === null) return null;
-  const mine = remembered !== null && remembered === state.bpm ? remembered : null;
-  if (state.bpm < firstRung(exercise)) return { kind: "learning", passAt, remembered: mine };
-  if (state.bpm < passAt) return { kind: "below", passAt, clean: cleanTempo, remembered: mine };
+  // The tempo the stepper shows: on a result, the next Take's.
+  const bpm = nextTakeBpm(state, exercise);
+  const mine = remembered !== null && remembered === bpm ? remembered : null;
+  if (bpm < firstRung(exercise)) return { kind: "learning", passAt, remembered: mine };
+  if (bpm < passAt) return { kind: "below", passAt, clean: cleanTempo, remembered: mine };
   return { kind: "passTempo", clean: cleanTempo, remembered: mine };
 }
 
