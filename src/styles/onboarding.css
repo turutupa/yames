@@ -580,7 +580,9 @@
 /* The privacy line is load-bearing copy, not fine print: same weight as the
    two lines above it, only smaller. `--text-muted` was too faint to read on
    the dark themes. Under the choices, left-aligned with them behind a lock
-   (the mocks, 2026-12-10); balanced, so Ember's line does not end on "it." */
+   (the mocks, 2026-12-10). It runs the card's whole width in every theme:
+   `balance` halved it in Ember, whose face needs two lines, and left a gap
+   on the right (final panel). `pretty` still keeps "it." from ending alone. */
 .onboarding-coach-privacy {
   margin: 0;
   display: flex;
@@ -592,7 +594,9 @@
   color: var(--text-secondary);
 }
 .onboarding-coach-privacy > span {
-  text-wrap: balance;
+  flex: 1 1 auto;
+  min-width: 0;
+  text-wrap: pretty;
 }
 .onboarding-coach-privacy-lock {
   flex: none;

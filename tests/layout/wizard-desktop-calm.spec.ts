@@ -88,6 +88,33 @@ for (const [scene, limit] of Object.entries(SCENES)) {
           const privacy = await page.locator('[data-testid="coach-privacy"]').boundingBox();
           expect(Math.abs(privacy!.x - tiers!.x), `${where}: the privacy line's left edge`).toBeLessThanOrEqual(1);
           expect(privacy!.y, `${where}: the privacy line under the choices`).toBeGreaterThanOrEqual(tiers!.y + tiers!.height);
+          // Final panel, fix 5: it runs the cards' whole width in every
+          // theme. Balanced, Ember's two lines stopped at half the card.
+          expect(Math.abs(privacy!.x + privacy!.width - (tiers!.x + tiers!.width)), `${where}: the privacy line's right edge`).toBeLessThanOrEqual(1);
+          const lines = await page.locator('[data-testid="coach-privacy"] > span').evaluate((span) => {
+            const range = document.createRange();
+            range.selectNodeContents(span);
+            const rows = new Map<number, { left: number; right: number }>();
+            for (const r of range.getClientRects()) {
+              if (r.width === 0) continue;
+              const key = Math.round(r.top);
+              const row = rows.get(key);
+              rows.set(key, row ? { left: Math.min(row.left, r.left), right: Math.max(row.right, r.right) } : { left: r.left, right: r.right });
+            }
+            const box = span.getBoundingClientRect();
+            const clone = span.cloneNode(true) as HTMLElement;
+            clone.style.cssText = "position:absolute;visibility:hidden;white-space:nowrap;width:auto";
+            span.parentElement!.appendChild(clone);
+            const natural = clone.getBoundingClientRect().width;
+            clone.remove();
+            const widths = [...rows.entries()].sort((a, b) => a[0] - b[0]).map(([, r]) => r.right - r.left);
+            return { widths, room: box.width, natural };
+          });
+          if (lines.natural <= lines.room) {
+            expect(lines.widths.length, `${where}: the privacy line fits on one line`).toBe(1);
+          } else {
+            expect(lines.widths[0], `${where}: the privacy line's first line fills the width (${JSON.stringify(lines)})`).toBeGreaterThanOrEqual(lines.room * 0.8);
+          }
         } else {
           // "Every key is remappable" is folded with all the keys.
           await expect(page.locator('[data-testid="hands-free-remap"]')).toBeHidden();
