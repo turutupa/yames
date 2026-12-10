@@ -27,6 +27,11 @@
       },
       "neck3dSlow": "Questo computer disegnava il manico 3D troppo lentamente, quindi Yames mostra quello piatto.",
       "neck3dRetry": "Riprova il 3D",
+      "zoom": "Zoom",
+      "zoomHint": "Ingrandisce o rimpicciolisce tutto nella finestra, su questo computer",
+      "zoomIn": "Ingrandisci",
+      "zoomOut": "Riduci",
+      "zoomReset": "Ripristina",
       "transitions": {
         "off": "Nessuno",
         "subtle": "Sottile",

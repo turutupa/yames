@@ -27,6 +27,11 @@
       },
       "neck3dSlow": "Máy tính này vẽ cần đàn 3D quá chậm, nên Yames hiển thị cần đàn phẳng.",
       "neck3dRetry": "Thử lại 3D",
+      "zoom": "Thu phóng",
+      "zoomHint": "Phóng to hoặc thu nhỏ mọi thứ trong cửa sổ, trên máy tính này",
+      "zoomIn": "Phóng to",
+      "zoomOut": "Thu nhỏ",
+      "zoomReset": "Đặt lại",
       "transitions": {
         "off": "Tắt",
         "subtle": "Tinh tế",

@@ -27,6 +27,11 @@
       },
       "neck3dSlow": "Ten komputer rysował gryf 3D zbyt wolno, więc Yames pokazuje płaski.",
       "neck3dRetry": "Spróbuj 3D ponownie",
+      "zoom": "Powiększenie",
+      "zoomHint": "Powiększ lub pomniejsz wszystko w oknie na tym komputerze",
+      "zoomIn": "Powiększ",
+      "zoomOut": "Pomniejsz",
+      "zoomReset": "Resetuj",
       "transitions": {
         "off": "Wyłączone",
         "subtle": "Dyskretne",

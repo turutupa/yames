@@ -27,6 +27,11 @@
       },
       "neck3dSlow": "Bu bilgisayar 3D sapı çok yavaş çizdi, bu yüzden Yames düz sapı gösteriyor.",
       "neck3dRetry": "3D'yi yeniden dene",
+      "zoom": "Yakınlaştırma",
+      "zoomHint": "Penceredeki her şeyi bu bilgisayarda büyütün veya küçültün",
+      "zoomIn": "Yakınlaştır",
+      "zoomOut": "Uzaklaştır",
+      "zoomReset": "Sıfırla",
       "transitions": {
         "off": "Kapalı",
         "subtle": "Hafif",

@@ -27,6 +27,11 @@
       },
       "neck3dSlow": "Cet ordinateur dessinait le manche 3D trop lentement, Yames affiche donc le manche plat.",
       "neck3dRetry": "Réessayer la 3D",
+      "zoom": "Zoom",
+      "zoomHint": "Agrandit ou réduit tout le contenu de la fenêtre, sur cet ordinateur",
+      "zoomIn": "Zoom avant",
+      "zoomOut": "Zoom arrière",
+      "zoomReset": "Réinitialiser",
       "transitions": {
         "off": "Désactivées",
         "subtle": "Subtiles",

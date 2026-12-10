@@ -27,6 +27,11 @@
       },
       "neck3dSlow": "Deze computer tekende de 3D-hals te traag, dus Yames toont de platte.",
       "neck3dRetry": "3D opnieuw proberen",
+      "zoom": "Zoom",
+      "zoomHint": "Maak alles in het venster groter of kleiner, op deze computer",
+      "zoomIn": "Inzoomen",
+      "zoomOut": "Uitzoomen",
+      "zoomReset": "Herstellen",
       "transitions": {
         "off": "Uit",
         "subtle": "Subtiel",

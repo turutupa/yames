@@ -27,6 +27,11 @@
       },
       "neck3dSlow": "Este ordenador dibujaba el mástil 3D demasiado despacio, así que Yames muestra el plano.",
       "neck3dRetry": "Probar 3D otra vez",
+      "zoom": "Zoom",
+      "zoomHint": "Agranda o reduce todo lo que hay en la ventana, en este ordenador",
+      "zoomIn": "Acercar",
+      "zoomOut": "Alejar",
+      "zoomReset": "Restablecer",
       "transitions": {
         "off": "Ninguna",
         "subtle": "Sutil",

@@ -1,6 +1,8 @@
 import { useEffect, type Dispatch, type SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import { storeSave } from "../../ipc";
+import { IS_MOBILE } from "../../platform";
+import { MAX_ZOOM, MIN_ZOOM, resetZoom, useUiZoom, zoomIn, zoomOut } from "../../settings/uiZoom";
 import { setForceFlat, setNeck3d, stagePrefsReady, useStagePrefs } from "../../stage3d/prefs";
 import { THEMES } from "../../themes";
 
@@ -53,6 +55,7 @@ export function AppearanceSettingsSection({
           </button>
         ))}
       </div>
+      {!IS_MOBILE && <ZoomRow />}
       <div className="setting-row">
         <div className="setting-label">
           <label>{t("settings.appearance.viewAnimations")}</label>
@@ -138,6 +141,52 @@ function Neck3dRow() {
             {t("settings.appearance.neck3dRetry")}
           </button>
         )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * "Zoom": how big everything in the window is, on this computer
+ * (`settings/uiZoom.ts`). The same steps as Ctrl/⌘ + and −. Desktop only.
+ */
+function ZoomRow() {
+  const { t, i18n } = useTranslation();
+  const zoom = useUiZoom();
+  const percent = new Intl.NumberFormat(i18n.language, { style: "percent", maximumFractionDigits: 0 }).format(zoom);
+  return (
+    <div className="setting-row" data-testid="setting-zoom">
+      <div className="setting-label">
+        <label id="setting-zoom-label">{t("settings.appearance.zoom")}</label>
+        <span className="setting-hint">{t("settings.appearance.zoomHint")}</span>
+      </div>
+      <div className="toggle-group" role="group" aria-labelledby="setting-zoom-label">
+        <button
+          className="toggle-btn"
+          data-testid="zoom-out"
+          aria-label={t("settings.appearance.zoomOut")}
+          title={t("settings.appearance.zoomOut")}
+          disabled={zoom <= MIN_ZOOM}
+          onClick={zoomOut}
+        >
+          −
+        </button>
+        <span className="toggle-btn active" data-testid="zoom-value" aria-live="polite">
+          {percent}
+        </span>
+        <button
+          className="toggle-btn"
+          data-testid="zoom-in"
+          aria-label={t("settings.appearance.zoomIn")}
+          title={t("settings.appearance.zoomIn")}
+          disabled={zoom >= MAX_ZOOM}
+          onClick={zoomIn}
+        >
+          +
+        </button>
+        <button className="toggle-btn" data-testid="zoom-reset" disabled={zoom === 1} onClick={resetZoom}>
+          {t("settings.appearance.zoomReset")}
+        </button>
       </div>
     </div>
   );

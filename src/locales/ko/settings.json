@@ -27,6 +27,11 @@
       },
       "neck3dSlow": "이 컴퓨터에서 3D 넥이 너무 느리게 그려져 평면 넥을 표시합니다.",
       "neck3dRetry": "3D 다시 시도",
+      "zoom": "확대/축소",
+      "zoomHint": "이 컴퓨터에서 창 안의 모든 것을 크게 또는 작게 표시합니다",
+      "zoomIn": "확대",
+      "zoomOut": "축소",
+      "zoomReset": "초기화",
       "transitions": {
         "off": "끔",
         "subtle": "은은",

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useDrag } from "../../hooks/useDrag";
+import { useUiZoomKeys } from "../../settings/uiZoom";
 import {
   formatGamepadButton,
   useGamepad,
@@ -263,6 +264,8 @@ export function MainWindow() {
   // constant, so the hook order never varies at runtime — see platform.ts.
   // The window has no drag regions on a phone; it is the whole screen.
   if (!IS_MOBILE) useDrag();
+  // Ctrl/⌘ +, −, 0 and Ctrl+wheel zoom the whole window (settings/uiZoom.ts).
+  if (!IS_MOBILE) useUiZoomKeys();
   const { state, currentBeat } = useMetronome();
   // Practice Coach model + voice state (must come before useEvaluation so
   // coachMode is available when wiring the startEvaluation IPC call).

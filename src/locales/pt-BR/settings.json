@@ -27,6 +27,11 @@
       },
       "neck3dSlow": "Este computador desenhou o braço 3D devagar demais, então o Yames mostra o plano.",
       "neck3dRetry": "Tentar 3D de novo",
+      "zoom": "Zoom",
+      "zoomHint": "Aumenta ou diminui tudo na janela, neste computador",
+      "zoomIn": "Aumentar zoom",
+      "zoomOut": "Diminuir zoom",
+      "zoomReset": "Redefinir",
       "transitions": {
         "off": "Desligado",
         "subtle": "Sutil",

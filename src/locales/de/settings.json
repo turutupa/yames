@@ -27,6 +27,11 @@
       },
       "neck3dSlow": "Dieser Computer hat den 3D-Hals zu langsam gezeichnet, deshalb zeigt Yames den flachen.",
       "neck3dRetry": "3D erneut versuchen",
+      "zoom": "Zoom",
+      "zoomHint": "Alles im Fenster größer oder kleiner darstellen, auf diesem Computer",
+      "zoomIn": "Vergrößern",
+      "zoomOut": "Verkleinern",
+      "zoomReset": "Zurücksetzen",
       "transitions": {
         "off": "Aus",
         "subtle": "Dezent",

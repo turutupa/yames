@@ -27,6 +27,11 @@
       },
       "neck3dSlow": "This computer drew the 3D neck too slowly, so Yames shows the flat one.",
       "neck3dRetry": "Try 3D again",
+      "zoom": "Zoom",
+      "zoomHint": "Make everything in the window bigger or smaller, on this computer",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "zoomReset": "Reset",
       "transitions": {
         "off": "Off",
         "subtle": "Subtle",

@@ -616,7 +616,8 @@
     "startRouterDownload",
     "pauseRouterDownload",
     "discardRouterDownload",
-    "removeRouter"
+    "removeRouter",
+    "setWebviewZoom"
   ],
   "ipcWrappersWithoutCaller": [
     "clearSessionLogs",
@@ -1777,6 +1778,11 @@
       "written": true
     },
     "onboarding.firstRunTheme": {
+      "store": "settings.json",
+      "read": true,
+      "written": true
+    },
+    "uiZoom": {
       "store": "settings.json",
       "read": true,
       "written": true
