@@ -6663,3 +6663,10 @@ button.session-input-chip:hover {
     margin-left: auto;
   }
 }
+/* The hit line runs behind the chips (w3-neck mocks), so NOW's digit is never crossed by it. */
+.runway .runway-lanes {
+  isolation: isolate;
+}
+.runway .runway-hit {
+  z-index: -1;
+}

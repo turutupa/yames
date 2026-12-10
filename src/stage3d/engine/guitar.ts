@@ -42,10 +42,12 @@ const DOUBLE = (f: number) => f === 12 || f === 24;
 // the board and the strings barely widen: 0.525 to 0.555 (0.95), the strings
 // 0.4 to 0.44, and they keep a margin to the edges wide enough that NOW's
 // larger disc on an outer string stays on the board (0.08 each side).
-const span = (x: number) => (0.4 + (0.04 * x) / L) * NW;
+// No taper since the w3-neck mocks: the straight-on neck's strings run parallel, as the flat neck's do
+// (a taper read as strings sloping across a zoom stretched to its slot). `x` kept for the callers.
+const span = (_x: number) => 0.4 * NW;
 export const strZ = (s: number, x: number) => ((s - 3.5) * span(x)) / 5;
 export const XEND = fretX(24) + 0.14;
-export const boardW = (x: number) => (0.525 + ((0.555 - 0.525) * Math.max(0, x)) / XEND) * NW;
+export const boardW = (_x: number) => 0.525 * NW;
 const crown = (z: number) => (-z * z) / (2 * RAD);
 const strH = (x: number) => 0.05 + (0.018 * x) / L;
 /** Each string's drawn width, high e to low E: the mock's 2.2 to 6.6 px at the practice zoom. */

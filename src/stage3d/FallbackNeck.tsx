@@ -122,16 +122,20 @@ export function FallbackNeck({
   const names = !whole;
   const nameFs = Math.max(13, sp * 0.4);
   const gutter = names ? Math.max(0.66 * sp, 22) : 0;
-  const stub = a === 0 ? 1.0 * sp : 0;
+  const nutW = Math.max(3, sp * 0.16);
+  // An open string's token sits 0.48 spacings left of the nut, or further when the 13 px floor makes it
+  // bigger (a phone): the stub of board before the nut holds it clear of the string names.
+  const tokR = markerPx("now", sp, true, P.numFont).d / 2;
+  const tokOff = Math.max(0.48 * sp, tokR + 2);
+  const stub = a === 0 ? Math.max(1.0 * sp, nutW + tokOff + tokR + 3) : 0;
   const mL = whole ? Math.max(14, sp * 1.2) : gutter + stub;
   const mR = whole ? 14 + W * 0.012 : 0;
   const X = (f: number) => mL + ((fx(f) - fx(a)) / (fx(b) - fx(a))) * (W - mL - mR);
   const xL = whole ? Math.max(0, X(0) - sp) : gutter;
   const xR = whole ? X(24) + (X(24) - X(23)) * 0.6 : W;
   const fretW = Math.max(1.5, sp * 0.065);
-  const nutW = Math.max(3, sp * 0.16);
   // A marker sits 0.6 of the way along its fret's cell, toward the fret wire; an open string's token left of the nut.
-  const noteX = (f: number) => (f <= 0 ? X(0) - nutW - 0.48 * sp : X(f - 1) + 0.6 * (X(f) - X(f - 1)));
+  const noteX = (f: number) => (f <= 0 ? X(0) - nutW - tokOff : X(f - 1) + 0.6 * (X(f) - X(f - 1)));
   const fsMark = fretNumberSize(sp);
   const fsOther = Math.max(12, sp * 0.34);
   const numTop = bB + 0.16 * sp;

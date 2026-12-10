@@ -182,3 +182,22 @@ describe("the flat neck's markers on the 3D neck (w3-neck mocks)", () => {
     expect(badges[0].position.x).toBeGreaterThan(fretX(1));
   });
 });
+
+describe("a Take's zoom filling its slot (w3-neck mocks, item 4)", () => {
+  it("draws the neck wider along its length, the markers still round and on their places", () => {
+    const { g } = guitar(true);
+    g.setNotes([{ s: 3, f: 5, kind: "now", t: "2" }], 0);
+    g.update(0.016);
+    const before = g.notePoint(3, 5).x;
+    g.setStretch(1.8);
+    expect(g.root.scale.x).toBe(1.8);
+    // The marker moves with its place (project goes through notePoint), and stays a circle.
+    expect(g.notePoint(3, 5).x).toBeCloseTo(before * 1.8, 6);
+    const discs: THREE.Mesh[] = [];
+    g.overlayGroup.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh && o.renderOrder === 2) discs.push(o as THREE.Mesh);
+    });
+    for (const d of discs) expect(d.scale.x).toBeCloseTo(d.scale.z, 9);
+    expect(discs.some((d) => Math.abs(d.position.x - before * 1.8) < 1e-6)).toBe(true);
+  });
+});
