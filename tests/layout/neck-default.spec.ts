@@ -202,27 +202,67 @@ for (const theme of ["ember", "obsidian", "ivory"]) {
     const quiet = await letterContrast(page, ".runway-names > span[data-context]");
     expect(quiet.length).toBeGreaterThanOrEqual(5);
     for (const h of quiet) expect(h.ratio, JSON.stringify(h)).toBeGreaterThanOrEqual(3);
-    // A missed note: its ink on its fill, the fill laid over the page where it sits.
-    const missed = await page.evaluate(() => {
-      const note = document.querySelector(".runway-note")!;
-      note.setAttribute("data-state", "clash");
-      const cs = getComputedStyle(note);
-      const rgba = (c: string) => {
-        const cv = document.createElement("canvas").getContext("2d")!;
-        cv.fillStyle = c;
-        cv.fillRect(0, 0, 1, 1);
-        return [...cv.getImageData(0, 0, 1, 1).data];
-      };
-      const page = rgba(getComputedStyle(document.querySelector(".session-page")!).getPropertyValue("--l-bg"));
-      const fill = rgba(cs.backgroundColor);
-      const a = fill[3] / 255;
-      const under = [0, 1, 2].map((i) => fill[i] * a + page[i] * (1 - a));
-      const ink = rgba(cs.color);
-      const lin = (c: number) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-      const lum = (c: number[]) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
-      const [hi, lo] = [lum(ink), lum(under)].sort((x, y) => y - x);
-      return (hi + 0.05) / (lo + 0.05);
+    // A missed note as it is judged: the last note behind the hit line, made a
+    // miss, with the lane held still; its number against its own fill, read
+    // off the screen (the past's shade over it included).
+    await page.evaluate(() => {
+      window.requestAnimationFrame = () => 0;
     });
+    await page.waitForTimeout(100);
+    const placed = await page.evaluate(() => {
+      const hit = document.querySelector(".runway-hit")!.getBoundingClientRect().left;
+      const past = [...document.querySelectorAll<HTMLElement>(".runway-note")]
+        .map((n) => ({ n, b: n.getBoundingClientRect() }))
+        .filter(({ n, b }) => b.right < hit - 2 && (n.textContent ?? "").trim().length > 0)
+        .sort((a, z) => z.b.left - a.b.left)[0];
+      if (!past) return null;
+      // A copy laid over it, so the Runway's own renders cannot take the miss back.
+      const miss = past.n.cloneNode(true) as HTMLElement;
+      miss.setAttribute("data-state", "clash");
+      miss.removeAttribute("data-timed");
+      past.n.parentElement!.appendChild(miss);
+      const b = miss.getBoundingClientRect();
+      return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 };
+    });
+    expect(placed, "a note behind the hit line").not.toBeNull();
+    await page.waitForTimeout(100);
+    const png = await page.screenshot({ type: "png" });
+    const missed = await page.evaluate(
+      async ({ b64, at }) => {
+        const img = new Image();
+        img.src = `data:image/png;base64,${b64}`;
+        await img.decode();
+        const cv = document.createElement("canvas");
+        cv.width = img.naturalWidth;
+        cv.height = img.naturalHeight;
+        const g = cv.getContext("2d", { willReadFrequently: true })!;
+        g.drawImage(img, 0, 0);
+        const lin = (c: number) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+        const lum = (c: number[]) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+        const cr = (a: number[], b: number[]) => {
+          const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+          return (hi + 0.05) / (lo + 0.05);
+        };
+        const ring = (r0: number, r1: number) => {
+          const out: number[][] = [];
+          const R = Math.ceil(at.r * r1);
+          const d = g.getImageData(Math.floor(at.x - R), Math.floor(at.y - R), 2 * R + 1, 2 * R + 1).data;
+          for (let y = 0; y <= 2 * R; y++)
+            for (let x = 0; x <= 2 * R; x++) {
+              const k = Math.hypot(x - R, y - R) / at.r;
+              if (k >= r0 && k <= r1) out.push([...d.slice((y * (2 * R + 1) + x) * 4, (y * (2 * R + 1) + x) * 4 + 3)]);
+            }
+          return out;
+        };
+        // The fill: the median of a ring between the number and the outline.
+        const fillPx = ring(0.55, 0.72);
+        const med = [0, 1, 2].map((i) => fillPx.map((p) => p[i]).sort((a, z) => a - z)[fillPx.length >> 1]);
+        // The number: its strongest ink (97th percentile, so one stray pixel does not decide it).
+        const inner = ring(0, 0.5).sort((a, z) => cr(a, med) - cr(z, med));
+        return cr(inner[Math.floor(inner.length * 0.97)], med);
+      },
+      { b64: png.toString("base64"), at: placed! },
+    );
     expect(missed).toBeGreaterThanOrEqual(4.5);
   });
 }

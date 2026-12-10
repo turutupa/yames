@@ -3890,6 +3890,11 @@
   border-color: var(--l-clash);
   color: var(--l-ink);
 }
+/* On paper the past's shade is the page's light: a paler tint keeps the dark
+   number clear of it. */
+:root[data-theme-group="light"] .runway-note[data-state="clash"] {
+  background: color-mix(in srgb, var(--l-clash) 12%, var(--l-bg));
+}
 /* Early/late: a dot under the note, left for early, right for late. */
 .runway-dot {
   position: absolute;
