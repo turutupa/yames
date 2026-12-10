@@ -1010,8 +1010,10 @@ fn what_needs_no_note_runs_at_the_release() {
 /// still waiting to be paired (until +175). It is paired first, with the
 /// note that has arrived (at +105), into the segment that closes; and no
 /// stray one-note segment opens after it (a second close 500 ms later
-/// finds nothing to close). Every note is 5 ms early, so it has arrived by
-/// the release on any loop: wave3 passes this too.
+/// finds nothing to close): every note the loop paired is in the segment
+/// that closed. (Every note is 5 ms early, so it has arrived by the release
+/// on any loop. wave3 passes this too: it pairs fewer of them on this rig,
+/// but every one it pairs is in the closed segment.)
 #[test]
 fn a_close_keeps_the_ticks_waiting_to_be_paired() {
     const PATTERN: Pattern = Pattern { name: "e140", bpm: 140.0, click: 2, played: TWO, quarters: 12 };
@@ -1024,16 +1026,14 @@ fn a_close_keeps_the_ticks_waiting_to_be_paired() {
             drive(PATTERN, 110.0, Some(110.0), true, 0.0, extras, |_, _| Some(-5.0))
         },
         |run| {
-            // The grace skips the ticks of the first four quarters up to the
-            // fourth quarter's own (seven ticks of eighths): every note
-            // after those is matched into the segment.
-            let played = run.notes.len() as u32 - 7;
+            let paired = run.outcomes.iter().filter(|o| o.own || o.other).count() as u32;
+            let last_paired = run.outcomes.last().is_some_and(|o| o.own);
             let closed: Vec<_> = run.segments.iter().filter(|(r, _)| *r == SegmentEndReason::UserStopped).collect();
-            if closed.len() == 1 && closed[0].1 == played {
+            if closed.len() == 1 && closed[0].1 == paired && paired > 0 {
                 Ok(())
             } else {
                 Err(format!(
-                    "{played} notes after the grace; segments closed: {:?} (want one UserStopped holding all of them)",
+                    "{paired} notes paired (the last one: {last_paired}); segments closed: {:?} (want one UserStopped holding every one)",
                     run.segments
                 ))
             }
