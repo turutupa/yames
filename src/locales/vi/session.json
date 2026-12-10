@@ -654,7 +654,8 @@
       "runway": "Đường băng",
       "between": "Đổi chế độ xem giữa các lượt chơi",
       "tab": "Tab",
-      "keyHint": "Đổi chế độ xem: {{key}}"
+      "keyHint": "Đổi chế độ xem: {{key}}",
+      "noRunway": "Bài tập này không có đường băng"
     },
     "practice": {
       "warmupOpeningNotes": "Các nốt đầu · {{notes}}",

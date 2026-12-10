@@ -654,7 +654,8 @@
       "runway": "跑道",
       "between": "请在两次录制之间切换视图",
       "tab": "六线谱",
-      "keyHint": "切换视图：{{key}}"
+      "keyHint": "切换视图：{{key}}",
+      "noRunway": "这个练习没有跑道"
     },
     "practice": {
       "warmupOpeningNotes": "开头的音符 · {{notes}}",

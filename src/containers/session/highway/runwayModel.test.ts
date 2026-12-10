@@ -13,6 +13,9 @@ import {
   laneScale,
   nextOnsetIndex,
   nextPracticeView,
+  DEFAULT_PRACTICE_VIEW,
+  shownPracticeView,
+  takeHasRunway,
   runwayModel,
   stripOffset,
 } from "./runwayModel";
@@ -128,6 +131,26 @@ describe("dotOffset and the setting", () => {
     expect(nextPracticeView("neck")).toBe("runway");
     expect(nextPracticeView("runway")).toBe("tab");
     expect(nextPracticeView("tab")).toBe("neck");
+  });
+
+  it("the Runway is the desktop's default (w3-neck; the tests run a desktop build)", () => {
+    expect(DEFAULT_PRACTICE_VIEW).toBe("runway");
+  });
+
+  it("a Take with no runway (theory) shows the neck for a stored Runway, and V skips it", () => {
+    const paths = [
+      { id: "scales-and-modes", kind: "theory" as const },
+      { id: "alternate-picking", kind: "mechanics" as const },
+    ];
+    expect(takeHasRunway(paths, "scales-and-modes")).toBe(false);
+    expect(takeHasRunway(paths, "alternate-picking")).toBe(true);
+    expect(shownPracticeView("runway", false)).toBe("neck");
+    expect(shownPracticeView("runway", true)).toBe("runway");
+    expect(shownPracticeView("tab", false)).toBe("tab");
+    // Shown the neck for a stored runway: V goes on to the tab, never to a runway that is not there.
+    expect(nextPracticeView("runway", false)).toBe("tab");
+    expect(nextPracticeView("neck", false)).toBe("tab");
+    expect(nextPracticeView("tab", false)).toBe("neck");
   });
 });
 

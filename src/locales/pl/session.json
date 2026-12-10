@@ -714,7 +714,8 @@
       "runway": "Pas",
       "between": "Zmieniaj widok między podejściami",
       "tab": "Tabulatura",
-      "keyHint": "Zmień widok: {{key}}"
+      "keyHint": "Zmień widok: {{key}}",
+      "noRunway": "To ćwiczenie nie ma pasa"
     },
     "practice": {
       "warmupOpeningNotes": "Pierwsze nuty · {{notes}}",

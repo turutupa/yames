@@ -654,7 +654,8 @@
       "runway": "런웨이",
       "between": "테이크 사이에 보기를 바꾸세요",
       "tab": "타브",
-      "keyHint": "보기 전환: {{key}}"
+      "keyHint": "보기 전환: {{key}}",
+      "noRunway": "이 연습에는 런웨이가 없어요"
     },
     "practice": {
       "warmupOpeningNotes": "첫 음들 · {{notes}}",

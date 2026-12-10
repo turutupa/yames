@@ -15,6 +15,7 @@
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import type { Shot, TakeRecipe } from "./scenarios";
 import { RUNNABLE_PATH_IDS } from "../session/packs";
+import { IS_MOBILE } from "../platform";
 import { storedFocus } from "../session/focus";
 import { dayKey } from "../session/swap";
 import { CHOSEN_TODAY_KEY } from "../session/chosenToday";
@@ -1322,6 +1323,7 @@ export function installShotMock(shot: Shot, theme: string): void {
   }
   if (shot.session?.minutes) store.set("session.minutes", shot.session.minutes);
   if (shot.session?.practiceView) store.set("practiceView", shot.session.practiceView);
+  else if (shot.session?.deskView && !IS_MOBILE) store.set("practiceView", shot.session.deskView);
   // Settings → Practice → "Grade my playing" (owner, 2026-11-18). A scene
   // that does not say is a graded player, as every scene was before the choice;
   // a first run has not been asked yet.

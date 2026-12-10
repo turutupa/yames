@@ -9,6 +9,8 @@
  */
 import type { NeckNote } from "../../../stage3d/api";
 import { IS_MOBILE } from "../../../platform";
+import { kindOfPath } from "../../../session/kind";
+import type { PathDoc } from "../../../paths/format";
 import type { TakePlan } from "../../../session/take";
 import { TICKS, barLengthTicks } from "../../../paths/format";
 import { TICKS_PER_QUARTER } from "../../../songs/types";
@@ -32,20 +34,44 @@ export const STRING_NAMES = ["e", "B", "G", "D", "A", "E"] as const;
 export type PracticeView = "neck" | "runway" | "tab";
 export const PRACTICE_VIEWS: readonly PracticeView[] = ["neck", "runway", "tab"];
 /**
- * The neck on a desktop; the tab on a phone (PHONE-2), where the neck is a
- * strip a few pixels a fret and its markers sit on one another. Only the
- * default: a view the player picked is stored and wins on either.
+ * The runway on a desktop (wave 3, 2026-12-09: the owner and both reviewers
+ * found it, and the flat neck, easier to read than the 3D neck that was the
+ * default); the tab on a phone (PHONE-2), where the neck is a strip a few
+ * pixels a fret and its markers sit on one another. Only the default: a view
+ * the player picked is stored and wins on either. An absent `practiceView`
+ * key, or one this build does not know, means the player never chose.
  */
-export const DEFAULT_PRACTICE_VIEW: PracticeView = IS_MOBILE ? "tab" : "neck";
+export const DEFAULT_PRACTICE_VIEW: PracticeView = IS_MOBILE ? "tab" : "runway";
 
 export function isPracticeView(v: unknown): v is PracticeView {
   return v === "neck" || v === "runway" || v === "tab";
 }
 
-/** The view after `view`, round the three: what V does. */
-export function nextPracticeView(view: PracticeView): PracticeView {
-  const i = PRACTICE_VIEWS.indexOf(view);
-  return PRACTICE_VIEWS[(i + 1) % PRACTICE_VIEWS.length];
+/**
+ * Whether a Take has a runway. A theory Path's Exercise is about where the
+ * notes are, not when (`RunwayTake.isTheoryTake`): it has none.
+ */
+export function takeHasRunway(paths: readonly Pick<PathDoc, "id" | "kind">[], pathId: string | null | undefined): boolean {
+  return kindOfPath(paths, pathId) !== "theory";
+}
+
+/**
+ * The view a screen shows for the stored choice: the neck where the runway
+ * was chosen but this Take has none. The choice itself is kept, so the next
+ * Take that has a runway shows it again.
+ */
+export function shownPracticeView(view: PracticeView, hasRunway: boolean): PracticeView {
+  return view === "runway" && !hasRunway ? "neck" : view;
+}
+
+/** The view after `view`, round the three (the runway left out where there is none): what V does. */
+export function nextPracticeView(view: PracticeView, hasRunway = true): PracticeView {
+  let i = PRACTICE_VIEWS.indexOf(shownPracticeView(view, hasRunway));
+  for (let k = 0; k < PRACTICE_VIEWS.length; k++) {
+    i = (i + 1) % PRACTICE_VIEWS.length;
+    if (hasRunway || PRACTICE_VIEWS[i] !== "runway") break;
+  }
+  return PRACTICE_VIEWS[i];
 }
 
 /** One fret-number circle on a lane. Several share an onset in a chord. */

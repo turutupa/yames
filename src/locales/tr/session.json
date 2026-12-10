@@ -655,7 +655,8 @@
       "runway": "Pist",
       "between": "Görünümü kayıtlar arasında değiştir",
       "tab": "Tab",
-      "keyHint": "Görünümü değiştir: {{key}}"
+      "keyHint": "Görünümü değiştir: {{key}}",
+      "noRunway": "Bu alıştırmanın pisti yok"
     },
     "practice": {
       "warmupOpeningNotes": "İlk notalar · {{notes}}",

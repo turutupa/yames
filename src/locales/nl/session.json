@@ -656,7 +656,8 @@
       "runway": "Baan",
       "between": "Wissel van weergave tussen takes",
       "tab": "Tab",
-      "keyHint": "Weergave wisselen: {{key}}"
+      "keyHint": "Weergave wisselen: {{key}}",
+      "noRunway": "Deze oefening heeft geen baan"
     },
     "practice": {
       "warmupOpeningNotes": "Eerste noten · {{notes}}",

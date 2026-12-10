@@ -656,7 +656,8 @@
       "runway": "Runway",
       "between": "Switch views between Takes",
       "tab": "Tab",
-      "keyHint": "Switch views: {{key}}"
+      "keyHint": "Switch views: {{key}}",
+      "noRunway": "This Exercise has no Runway"
     },
     "practice": {
       "warmupOpeningNotes": "Opening notes · {{notes}}",

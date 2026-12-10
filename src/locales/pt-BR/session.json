@@ -685,7 +685,8 @@
       "runway": "Pista",
       "between": "Troque a visualização entre os takes",
       "tab": "Tablatura",
-      "keyHint": "Trocar de visualização: {{key}}"
+      "keyHint": "Trocar de visualização: {{key}}",
+      "noRunway": "Este exercício não tem pista"
     },
     "practice": {
       "warmupOpeningNotes": "Primeiras notas · {{notes}}",

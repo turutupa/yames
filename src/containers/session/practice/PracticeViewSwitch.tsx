@@ -6,6 +6,10 @@
  * timed block it stays live while the click runs, and V goes round it; in a
  * graded Take it locks once the Take starts, so each Take has one view.
  * Whatever is chosen is kept as the default for the next screen.
+ *
+ * A Take with no runway (a theory Path's: `takeHasRunway`) shows the neck
+ * where the runway was chosen; the switch says so: Neck is the lit segment and
+ * Runway is greyed out, with a word of why. The stored choice is not changed.
  */
 import { useTranslation } from "react-i18next";
 import { PRACTICE_VIEWS } from "../highway/runwayModel";
@@ -37,6 +41,7 @@ export function PracticeViewSwitch({
   onChange,
   locked,
   keyLabel,
+  noRunway = false,
 }: {
   view: PracticeView;
   onChange: (next: PracticeView) => void;
@@ -44,6 +49,8 @@ export function PracticeViewSwitch({
   locked: boolean;
   /** The key that goes round the views (V unless remapped), for the tooltip. */
   keyLabel?: string;
+  /** This Take has no runway: the Runway segment cannot be chosen (`view` is then the shown one, never "runway"). */
+  noRunway?: boolean;
 }) {
   const { t } = useTranslation();
   return (
@@ -64,21 +71,31 @@ export function PracticeViewSwitch({
           <path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2" fill="none" stroke="currentColor" strokeWidth="1.6" />
         </svg>
       )}
-      {PRACTICE_VIEWS.map((v) => (
-        <button
-          key={v}
-          role="radio"
-          aria-checked={view === v}
-          data-on={view === v ? "" : undefined}
-          disabled={locked}
-          onClick={() => onChange(v)}
-          title={locked ? undefined : t(`session.view.${v}`)}
-          data-testid={`practice-view-${v}`}
-        >
-          {ICONS[v]}
-          <span>{t(`session.view.${v}`)}</span>
-        </button>
-      ))}
+      {PRACTICE_VIEWS.map((v) => {
+        const off = noRunway && v === "runway";
+        const shown = noRunway && view === "runway" ? "neck" : view;
+        return (
+          <button
+            key={v}
+            role="radio"
+            aria-checked={shown === v}
+            data-on={shown === v ? "" : undefined}
+            data-off={off ? "" : undefined}
+            // Not `disabled`: a disabled button shows no tooltip, and the why is the point.
+            disabled={locked}
+            aria-disabled={off || undefined}
+            aria-description={off ? t("session.view.noRunway") : undefined}
+            onClick={() => {
+              if (!off) onChange(v);
+            }}
+            title={off ? t("session.view.noRunway") : locked ? undefined : t(`session.view.${v}`)}
+            data-testid={`practice-view-${v}`}
+          >
+            {ICONS[v]}
+            <span>{t(`session.view.${v}`)}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

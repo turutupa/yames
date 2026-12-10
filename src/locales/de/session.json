@@ -656,7 +656,8 @@
       "runway": "Laufband",
       "between": "Ansicht zwischen den Takes wechseln",
       "tab": "Tab",
-      "keyHint": "Ansicht wechseln: {{key}}"
+      "keyHint": "Ansicht wechseln: {{key}}",
+      "noRunway": "Diese Übung hat kein Laufband"
     },
     "practice": {
       "warmupOpeningNotes": "Erste Noten · {{notes}}",

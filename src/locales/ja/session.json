@@ -654,7 +654,8 @@
       "runway": "ランウェイ",
       "between": "表示はテイクの合間に切り替えられます",
       "tab": "タブ譜",
-      "keyHint": "表示の切り替え: {{key}}"
+      "keyHint": "表示の切り替え: {{key}}",
+      "noRunway": "この練習にはランウェイがありません"
     },
     "practice": {
       "warmupOpeningNotes": "最初の音 · {{notes}}",

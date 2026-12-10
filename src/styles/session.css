@@ -3673,14 +3673,16 @@
   text-transform: uppercase;
   cursor: pointer;
 }
-.session-viewswitch button:hover:not([data-on], :disabled) {
+.session-viewswitch button:hover:not([data-on], :disabled, [aria-disabled="true"]) {
   color: var(--l-ink);
   background: color-mix(in srgb, var(--l-wash) 6%, transparent);
 }
-.session-viewswitch button:disabled {
+.session-viewswitch button:disabled,
+.session-viewswitch button[aria-disabled="true"] {
   cursor: default;
 }
-.session-viewswitch button:disabled:not([data-on]) {
+.session-viewswitch button:disabled:not([data-on]),
+.session-viewswitch button[aria-disabled="true"] {
   opacity: 0.45;
 }
 .session-viewswitch[data-locked] {
