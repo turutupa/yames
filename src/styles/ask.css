@@ -903,6 +903,18 @@
   overflow: visible;
   clip-path: none;
 }
+/* The phone's Songs bar is a mode bar, and shell.css's "shed the words
+   sooner" rule (`.main-header[data-mode-bar] .context-chip-label`, below
+   1440px) has the same weight as the rule above and comes later, so on
+   Songs the phone's Ask lost its word (w3-polish ph-ask-songs). The phone
+   only: a desktop Songs bar between 1024 and 1439 keeps its title room. */
+.main-window.is-mobile .main-header .header-ask .context-chip-label {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
 .main-header .header-ask .ask-glyph {
   color: var(--accent-2);
 }
