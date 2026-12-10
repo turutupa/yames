@@ -54,8 +54,7 @@
         "watch": "Bir Take’ten önce notaları sırayla izle ({{neck}})"
       },
       "pedal": {
-        "title": "Tek pedal",
-        "tools": "Seans dışında bir dokunuş araçları başlatır ve durdurur."
+        "title": "Tek pedal"
       },
       "nav": {
         "learning": "Öğrenme ekranları",
@@ -195,8 +194,8 @@
     },
     "ready": {
       "title": "Hazırsın",
-      "start": "İlk seansıma git",
-      "startNext": "Sıradaki seansıma git",
+      "start": "İlk seansım",
+      "startNext": "Sıradaki seansım",
       "tour": "Etrafı gezdir",
       "moreOnToday": "Bugün'de {{count}} tane daha",
       "nextSession": "Sıradaki seansın",

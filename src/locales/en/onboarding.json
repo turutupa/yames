@@ -54,8 +54,7 @@
         "watch": "Watch the notes light up in order on the {{neck}}, before a Take"
       },
       "pedal": {
-        "title": "One footswitch",
-        "tools": "Outside a Session, a tap plays and stops the tools."
+        "title": "One footswitch"
       },
       "nav": {
         "learning": "Learning screens",
@@ -195,8 +194,8 @@
     },
     "ready": {
       "title": "You're ready",
-      "start": "Go to my first Session",
-      "startNext": "Go to my next Session",
+      "start": "My first Session",
+      "startNext": "My next Session",
       "tour": "Show me around",
       "moreOnToday": "+{{count}} more on Today",
       "nextSession": "Your next session",

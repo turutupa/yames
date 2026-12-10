@@ -54,8 +54,7 @@
         "watch": "Przed nagraniem zobacz dźwięki po kolei ({{neck}})"
       },
       "pedal": {
-        "title": "Jeden przełącznik nożny",
-        "tools": "Poza sesją stuknięcie uruchamia i zatrzymuje narzędzia."
+        "title": "Jeden przełącznik nożny"
       },
       "nav": {
         "learning": "Ekrany nauki",
@@ -195,8 +194,8 @@
     },
     "ready": {
       "title": "Wszystko gotowe",
-      "start": "Przejdź do pierwszej sesji",
-      "startNext": "Przejdź do następnej sesji",
+      "start": "Moja pierwsza sesja",
+      "startNext": "Moja następna sesja",
       "tour": "Oprowadź mnie",
       "moreOnToday": "+{{count}} więcej w Dzisiaj",
       "nextSession": "Twoja następna sesja",

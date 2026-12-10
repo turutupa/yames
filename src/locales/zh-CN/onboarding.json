@@ -54,8 +54,7 @@
         "watch": "Take 之前，按顺序看各音（{{neck}}）"
       },
       "pedal": {
-        "title": "一个脚踏开关",
-        "tools": "在练习课之外，踩一下即可播放或停止工具。"
+        "title": "一个脚踏开关"
       },
       "nav": {
         "learning": "学习页面",
@@ -195,8 +194,8 @@
     },
     "ready": {
       "title": "准备就绪",
-      "start": "前往我的第一节课",
-      "startNext": "前往我的下一节课",
+      "start": "我的第一节课",
+      "startNext": "我的下一节课",
       "tour": "带我看看",
       "moreOnToday": "「今天」里还有 {{count}} 项",
       "nextSession": "你的下一节课",

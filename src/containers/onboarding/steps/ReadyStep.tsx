@@ -14,8 +14,8 @@
  * at the moment it is asked.
  *
  * What stays: the Paths the first Session is built from, at their Level, as
- * the Session card's subtitle; the Session's first rows; "Go to my first
- * Session" (it lands on Today); and
+ * the Session card's subtitle; the Session's first rows; "My first Session"
+ * (it lands on Today); and
  * "Show me around" as a quiet link under it.
  */
 import { useTranslation } from "react-i18next";
@@ -127,7 +127,9 @@ export function ReadyStep(_props: WizardStepProps) {
         >
           {/* Named by what it opens (w3-polish, 2026-12-09): a new player
               does not know "Today" yet. It closes the wizard onto Today, where
-              the Session waits behind its own start button; it plays nothing. */}
+              the Session waits behind its own start button; it plays nothing.
+              Short on purpose: "Go to my first Session" wrapped on a 360 px
+              phone in Ivory at 1.3x text (wizard-fit). */}
           {t(returning ? "onboarding.ready.startNext" : "onboarding.ready.start")}
         </button>
         {/* "Show me around": the learning tour (card #50), on a phone too. */}

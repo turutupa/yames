@@ -54,8 +54,7 @@
         "watch": "Trước một lượt, xem các nốt theo thứ tự ({{neck}})"
       },
       "pedal": {
-        "title": "Một bàn đạp",
-        "tools": "Ngoài Buổi tập, nhấn một lần để phát hoặc dừng công cụ."
+        "title": "Một bàn đạp"
       },
       "nav": {
         "learning": "Màn hình học",
@@ -195,8 +194,8 @@
     },
     "ready": {
       "title": "Đã sẵn sàng",
-      "start": "Đến buổi tập đầu tiên",
-      "startNext": "Đến buổi tập tiếp theo",
+      "start": "Buổi tập đầu tiên",
+      "startNext": "Buổi tập tiếp theo",
       "tour": "Dẫn tôi đi xem",
       "moreOnToday": "Thêm {{count}} mục ở Hôm nay",
       "nextSession": "Buổi tập tiếp theo của bạn",

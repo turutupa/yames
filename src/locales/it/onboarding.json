@@ -54,8 +54,7 @@
         "watch": "Prima di un take, guarda le note in ordine ({{neck}})"
       },
       "pedal": {
-        "title": "Un solo pedale",
-        "tools": "Fuori da una Sessione, un tocco avvia e ferma gli strumenti."
+        "title": "Un solo pedale"
       },
       "nav": {
         "learning": "Schermate di studio",
@@ -195,8 +194,8 @@
     },
     "ready": {
       "title": "Tutto pronto",
-      "start": "Vai alla mia prima sessione",
-      "startNext": "Vai alla mia prossima sessione",
+      "start": "La mia prima sessione",
+      "startNext": "La mia prossima sessione",
       "tour": "Mostrami in giro",
       "moreOnToday": "+{{count}} in Oggi",
       "nextSession": "La tua prossima sessione",

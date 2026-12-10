@@ -601,10 +601,10 @@ describe("W7 — ready", () => {
   // w3-polish (2026-12-09): a new player does not know "Today" yet, so the
   // button names what it opens. It only closes the wizard (Today, where the
   // Session has its own start button): it promises no playing.
-  it("'Go to my first Session' closes the wizard", () => {
+  it("'My first Session' closes the wizard", () => {
     const { dispatch } = setup(ready);
     expect(screen.queryByRole("button", { name: "Go to Today" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Go to my first Session" }));
+    fireEvent.click(screen.getByRole("button", { name: "My first Session" }));
     expect(dispatch).toHaveBeenCalledWith({ type: "CLOSE" });
     expect(dispatch).toHaveBeenCalledTimes(1);
   });
@@ -613,8 +613,8 @@ describe("W7 — ready", () => {
     const progress = { ...NO_PROGRESS, takes: [{}] } as unknown as typeof NO_PROGRESS;
     setup({ ...ready, learning: { paths: [], progress, plan: null, startPath: () => null } });
     expect(screen.getByText("Your next Session is waiting on Today.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Go to my next Session" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Go to my first Session" })).toBeNull();
+    expect(screen.getByRole("button", { name: "My next Session" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "My first Session" })).toBeNull();
   });
 
   it("hides the tour button until the shell wires one up, and it is Show me around", () => {
@@ -692,8 +692,8 @@ describe("step commit contract", () => {
         state={stateAt("ready", ["instrument", "ready"])}
       />,
     );
-    expect(screen.getByRole("button", { name: "Go to my first Session" })).toBeEnabled();
-    fireEvent.click(screen.getByRole("button", { name: "Go to my first Session" }));
+    expect(screen.getByRole("button", { name: "My first Session" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "My first Session" }));
     expect(commitSpy).not.toHaveBeenCalled();
   });
 });

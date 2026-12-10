@@ -54,8 +54,7 @@
         "watch": "테이크 전에 음 순서 보기 ({{neck}})"
       },
       "pedal": {
-        "title": "풋스위치 하나",
-        "tools": "세션 밖에서는 한 번 누르면 도구가 재생되거나 멈춰요."
+        "title": "풋스위치 하나"
       },
       "nav": {
         "learning": "학습 화면",
@@ -195,8 +194,8 @@
     },
     "ready": {
       "title": "준비됐습니다",
-      "start": "첫 세션으로 가기",
-      "startNext": "다음 세션으로 가기",
+      "start": "첫 세션으로",
+      "startNext": "다음 세션으로",
       "tour": "둘러보기",
       "moreOnToday": "오늘에 {{count}}개 더",
       "nextSession": "다음 세션",

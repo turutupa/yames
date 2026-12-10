@@ -54,8 +54,7 @@
         "watch": "Avant une prise, voir les notes dans l’ordre ({{neck}})"
       },
       "pedal": {
-        "title": "Une seule pédale",
-        "tools": "Hors Session, un appui lance et arrête les outils."
+        "title": "Une seule pédale"
       },
       "nav": {
         "learning": "Écrans d'apprentissage",
@@ -195,8 +194,8 @@
     },
     "ready": {
       "title": "Tout est prêt",
-      "start": "Aller à ma première séance",
-      "startNext": "Aller à ma prochaine séance",
+      "start": "Ma première séance",
+      "startNext": "Ma prochaine séance",
       "tour": "Faites-moi visiter",
       "moreOnToday": "+{{count}} de plus dans Aujourd'hui",
       "nextSession": "Ta prochaine séance",

@@ -54,8 +54,7 @@
         "watch": "Vor einem Take die Töne der Reihe nach sehen ({{neck}})"
       },
       "pedal": {
-        "title": "Ein Fußschalter",
-        "tools": "Außerhalb einer Session startet und stoppt ein Tippen die Werkzeuge."
+        "title": "Ein Fußschalter"
       },
       "nav": {
         "learning": "Lernseiten",
@@ -195,8 +194,8 @@
     },
     "ready": {
       "title": "Alles bereit",
-      "start": "Zu meiner ersten Session",
-      "startNext": "Zu meiner nächsten Session",
+      "start": "Meine erste Session",
+      "startNext": "Meine nächste Session",
       "tour": "Zeig mir alles",
       "moreOnToday": "+{{count}} weitere unter Heute",
       "nextSession": "Deine nächste Session",

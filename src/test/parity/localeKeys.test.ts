@@ -215,6 +215,11 @@ const DELIBERATELY_REMOVED: readonly string[] = [
   "session.recap.statStreak",
   "session.recap.statStreak_other",
   "session.progress.statStreak",
+  // W3's footswitch card said "Outside a Session, a tap plays and stops the
+  // tools." under the gestures, the second half of the step's own subtitle
+  // ("…and it still plays and stops the tools"). Said once now (w3-polish,
+  // 2026-12-09): the feature stays, the repeat went.
+  "onboarding.handsFree.pedal.tools",
 ];
 
 function englishKeys(): string[] {

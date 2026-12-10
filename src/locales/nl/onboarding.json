@@ -54,8 +54,7 @@
         "watch": "Vóór een take de noten op volgorde zien ({{neck}})"
       },
       "pedal": {
-        "title": "Eén voetschakelaar",
-        "tools": "Buiten een sessie start en stopt een tik de tools."
+        "title": "Eén voetschakelaar"
       },
       "nav": {
         "learning": "Leerschermen",
@@ -195,8 +194,8 @@
     },
     "ready": {
       "title": "Je bent klaar",
-      "start": "Naar mijn eerste sessie",
-      "startNext": "Naar mijn volgende sessie",
+      "start": "Mijn eerste sessie",
+      "startNext": "Mijn volgende sessie",
       "tour": "Laat me rondkijken",
       "moreOnToday": "+{{count}} meer op Vandaag",
       "nextSession": "Je volgende sessie",
