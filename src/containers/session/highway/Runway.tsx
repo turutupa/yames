@@ -37,6 +37,7 @@ import {
   laneScale,
   nextOnsetIndex,
   runwayChip,
+  chordNamePlace,
   runwayLeadMs,
   runwayModel,
   stripOffset,
@@ -71,12 +72,17 @@ const Strip = memo(function Strip({
   ppt,
   collapsed,
   bands,
+  chip,
+  height,
 }: {
   model: RunwayModel;
   ppt: number;
   collapsed: boolean;
   /** Each string's lane, high e first. */
   bands: readonly LaneBand[];
+  /** The chip and the lane's height, in px: where a chord's name has room. */
+  chip: number;
+  height: number;
 }) {
   const left = (tick: number) => (tick - model.countInTicks) * ppt;
   const tops = new Map(model.onsets.map((o) => [o.id, Math.min(...o.places.map((p) => p.string))]));
@@ -108,10 +114,21 @@ const Strip = memo(function Strip({
       ))}
       {/* Which way each strum goes, over its column of chips: the Tab's marks
           (card #78), on strums alone. */}
-      {model.onsets.map((o) => {
+      {model.onsets.map((o, i) => {
         const stroke = o.strum ?? o.pick;
         if (!stroke) return null;
         const chipMid = collapsed ? "50%" : `${mid(Math.min(...o.places.map((p) => p.string))) * 100}%`;
+        const mark = chip * (o.strum ? 0.46 : 0.38);
+        const named =
+          o.chord &&
+          chordNamePlace({
+            gap: i + 1 < model.onsets.length ? (model.onsets[i + 1].tick - o.tick) * ppt : Infinity,
+            chip,
+            mark,
+            chars: o.chord.length,
+            // Above the mark: the lane's room over the column's top chip, its mark and a gap.
+            above: (collapsed ? 0.5 : mid(Math.min(...o.places.map((p) => p.string)))) * height - chip / 2 - 0.12 * chip - mark - 2,
+          });
         return (
           <span key={`s${o.id}`}>
             <span
@@ -123,8 +140,13 @@ const Strip = memo(function Strip({
             >
               <StrumGlyph strum={stroke} />
             </span>
-            {o.chord && (
-              <span className="runway-chord" data-testid="runway-chord" style={{ left: left(o.tick), ["--chip-mid" as string]: chipMid }}>
+            {named && (
+              <span
+                className="runway-chord"
+                data-testid="runway-chord"
+                data-above={named === "above" ? "" : undefined}
+                style={{ left: left(o.tick), ["--chip-mid" as string]: chipMid }}
+              >
                 {o.chord}
               </span>
             )}
@@ -147,9 +169,11 @@ export function Runway({ take, beat, playing, paused = false, lights, collapsed 
   const stripRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [height, setHeight] = useState(0);
+  // The window's width, for the chip's cap: read with the lane's size, never in render.
+  const [winW, setWinW] = useState(1440);
   // The chip, and the lanes from it (w3-neck mocks, item 20): worked out on a resize only.
   const strums = model.onsets.some((o) => o.strum);
-  const chip = collapsed ? 22 : runwayChip(height, lanes, strums, typeof window === "undefined" ? 1440 : window.innerWidth);
+  const chip = collapsed ? 22 : runwayChip(height, lanes, strums, winW);
   const all = lanes.length >= 6;
   const bands = useMemo(
     () => laneBands(lanes, height > 0 ? chip / height : undefined, all && strums && height > 0 ? Math.min(0.2, (0.8 * chip) / height) : 0),
@@ -167,6 +191,7 @@ export function Runway({ take, beat, playing, paused = false, lights, collapsed 
       const r = lane.getBoundingClientRect();
       setWidth(Math.round(r.width));
       setHeight(Math.round(r.height));
+      setWinW(window.innerWidth);
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
@@ -367,7 +392,7 @@ export function Runway({ take, beat, playing, paused = false, lights, collapsed 
           ))}
         <div className="runway-past" style={{ width: scale.hitX }} aria-hidden="true" />
         <div className="runway-strip" ref={stripRef} data-testid="runway-strip">
-          {width > 0 && <Strip model={model} ppt={scale.ppt} collapsed={collapsed} bands={bands} />}
+          {width > 0 && <Strip model={model} ppt={scale.ppt} collapsed={collapsed} bands={bands} chip={chip} height={height} />}
         </div>
         <i className="runway-hit" style={{ left: scale.hitX }} aria-hidden="true" />
         <span className="runway-legend" aria-hidden="true">

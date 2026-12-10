@@ -19,6 +19,8 @@ import {
   takeHasRunway,
   runwayModel,
   stripOffset,
+  chordOfOnset,
+  chordNamePlace,
 } from "./runwayModel";
 
 const exercise = ALT.steps[0].exercises[0];
@@ -209,5 +211,40 @@ describe("the Runway's chord names and pick marks (w3-neck mocks, items 19 and 2
     expect(run.onsets.some((o) => o.pick)).toBe(false);
     const picked = runwayModel(buildTake(ALT, { ...exercise, notes: exercise.notes.map((n, i) => ({ ...n, pick: i % 2 ? "u" : "d" })) } as typeof exercise, 80, null), 1);
     expect(picked.onsets.some((o) => o.pick === "d")).toBe(true);
+  });
+});
+
+describe("one strum definition, one chord name (w3-neck final panel T4, T5)", () => {
+  const chord = (tick: number, pick?: "d" | "u") =>
+    [1, 2, 3].map((s) => ({ string: s, fret: 0, midi: 60, tick, dur: 240, tech: [], ...(pick ? { pick } : {}) }));
+  it("a chord off the strum grid, with no direction written, is still named, and never takes a pick mark", () => {
+    // 100 ticks in: on no beat grid and no direction written, so no strum mark.
+    // (A direction written on a chord makes it a strum mark, never a pick: strumDirections.)
+    const ex = { ...exercise, bars: 1, chords: ["Em"], notes: [...chord(100)] };
+    const m = runwayModel(buildTake(ALT, ex as typeof exercise, 80, null), 1);
+    const first = m.onsets.find((o) => o.places.length >= 3)!;
+    expect(first.strum).toBeUndefined();
+    expect(first.pick).toBeUndefined();
+    expect(first.chord).toBe("Em");
+  });
+  it("the Neck reads the same name the Runway shows, a one-bar Exercise included", () => {
+    const ex = { ...exercise, bars: 1, chords: ["Em"], notes: [...chord(0), ...chord(960)] };
+    const m = runwayModel(buildTake(ALT, ex as typeof exercise, 80, null), 1);
+    const i = m.onsets.findIndex((o) => o.chord);
+    expect(m.onsets[i].chord).toBe("Em");
+    expect(chordOfOnset(m, ex.chords, ex.bars, i)).toBe("Em");
+    expect(chordOfOnset(m, ex.chords, ex.bars, i + 1)).toBe("Em");
+  });
+});
+
+describe("a chord's name on the Runway (w3-neck final panel D4)", () => {
+  it("goes right of its mark where the gap holds it, above where it does not, else nowhere", () => {
+    // Desktop: chips of 80 px, 1.14 chips apart at the least: "Am" fits right.
+    expect(chordNamePlace({ gap: 160, chip: 80, mark: 37, chars: 2, above: 120 })).toBe("right");
+    // Phone: 40 px apart, a 32 px chip: no room right; room above.
+    expect(chordNamePlace({ gap: 40, chip: 32, mark: 15, chars: 2, above: 30 })).toBe("above");
+    // No room above either: left out, never over the next mark.
+    expect(chordNamePlace({ gap: 40, chip: 32, mark: 15, chars: 2, above: 8 })).toBeNull();
+    expect(chordNamePlace({ gap: Infinity, chip: 32, mark: 15, chars: 4, above: 0 })).toBe("right");
   });
 });

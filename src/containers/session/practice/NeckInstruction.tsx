@@ -38,7 +38,7 @@ import type { TakePlan } from "../../../session/take";
 import { TAKE_COUNT_IN_BARS } from "../../../session/take";
 import type { TimingMark } from "../../songs/review/marks";
 import { kindOfMark, neckNotesOf, useNeckTake } from "../hooks/useNeck";
-import { nextOnsetIndex, runwayModel } from "../highway/runwayModel";
+import { chordOfOnset, nextOnsetIndex, runwayModel } from "../highway/runwayModel";
 import {
   barAt,
   barShapes,
@@ -167,12 +167,11 @@ export function NeckInstruction({
   }, [notes, model, take.exercise.bars, position]);
   /** The chord a strum at onset `index` belongs to, by name, where the Exercise names its chords (one per bar). */
   const chordNames = take.exercise.chords;
+  // The Runway's own reading (`chordOfOnset`), so the two views always name
+  // the same chord, a one-bar Exercise included (final panel T5).
   const chordAt = useCallback(
-    (index: number): string | null => {
-      if (!chords || !chordNames?.length) return null;
-      return chordNames[chords.barOf(index)] ?? null;
-    },
-    [chords, chordNames],
+    (index: number): string | null => chordOfOnset(model, chordNames, take.exercise.bars, index),
+    [model, chordNames, take.exercise.bars],
   );
   /** The quiet shape and its fingers while onset `index` is NOW. */
   const shapeAt = useCallback(
@@ -389,11 +388,15 @@ export function NeckInstruction({
           const pick = tries.find((t2) => clear(t2.x, t2.y));
           // Said on the tag, so the layout gates can ask whether it found room.
           nt.toggleAttribute("data-clear", !!pick);
-          const at = pick ?? (right + w <= W - 2 ? tries[0] : tries[1]);
           nt.removeAttribute("data-below");
-          nt.style.left = `${at.x}px`;
-          nt.style.top = `${at.y}px`;
-          nt.style.visibility = "visible";
+          // No clear spot: no tag (as wave3), never one on a dot. The NEXT
+          // rings still show where the fingers go.
+          if (!pick) hide(nt);
+          else {
+            nt.style.left = `${pick.x}px`;
+            nt.style.top = `${pick.y}px`;
+            nt.style.visibility = "visible";
+          }
         }
       }
     },

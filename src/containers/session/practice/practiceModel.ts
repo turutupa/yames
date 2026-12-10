@@ -255,7 +255,7 @@ export function barShapes<N extends { string: number; fret: number; tick?: numbe
 ): BarShapes<N> | null {
   const count = Math.max(1, Math.floor(barCount));
   if (!(barLength > 0) || count < 2) return null;
-  if (!onsets.some((o) => o.places.length >= 3)) return null;
+  if (!onsets.some((o) => isStrum(o.places))) return null;
   const bars: N[][] = Array.from({ length: count }, () => []);
   for (const n of notes) {
     const b = Math.floor((n.tick ?? 0) / barLength);

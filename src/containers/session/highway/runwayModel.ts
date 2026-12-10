@@ -14,7 +14,7 @@ import type { PathDoc } from "../../../paths/format";
 import type { TakePlan } from "../../../session/take";
 import { TICKS, barLengthTicks } from "../../../paths/format";
 import { TICKS_PER_QUARTER } from "../../../songs/types";
-import { strumDirections } from "../tabstrip/tabStripModel";
+import { isStrum, strumDirections } from "../tabstrip/tabStripModel";
 import type { Strum } from "../tabstrip/tabStripModel";
 import type { SongScore } from "../../../songs/types";
 import { leadFromFrame } from "../../../songs/cursor";
@@ -190,8 +190,6 @@ export function runwayModel(take: TakePlan, countInBars = 1): RunwayModel {
   // Pick directions the Exercise wrote on single notes (and double stops), by the pattern's tick.
   const picks = new Map<number, Strum>();
   for (const n of take.exercise.notes) if (n.pick && !picks.has(n.tick)) picks.set(n.tick, n.pick);
-  const names = take.exercise.chords ?? [];
-  let lastChord: string | null = null;
   for (const onset of schedule.onsets) {
     const tick = start + Math.round(onset.beat * tpq);
     const places: { string: number; fret: number }[] = [];
@@ -205,12 +203,9 @@ export function runwayModel(take: TakePlan, countInBars = 1): RunwayModel {
     const strum = strums.size > 0 ? strums.get(inPattern) : undefined;
     const entry: RunwayModel["onsets"][number] = { id: onset.id, tick, places };
     if (strum) entry.strum = strum;
-    else if (picks.has(inPattern)) entry.pick = picks.get(inPattern);
-    if (strum && names.length && barTicksLen > 0) {
-      const name = names[Math.floor(inPattern / barTicksLen)] ?? null;
-      if (name && name !== lastChord) entry.chord = name;
-      lastChord = name;
-    }
+    // A pick mark is a single note's (or a double stop's): never on a chord
+    // (one strum definition, `isStrum`; w3-neck final panel T4).
+    else if (picks.has(inPattern) && !isStrum(places)) entry.pick = picks.get(inPattern);
     onsets.push(entry);
   }
   onsets.sort((a, b) => a.tick - b.tick);
@@ -223,6 +218,15 @@ export function runwayModel(take: TakePlan, countInBars = 1): RunwayModel {
   const barTicks = bars.map((b) => b.startTick);
   const last = bars[bars.length - 1];
   const barLength = first?.lengthTicks || tpq * 4;
+  // Each chord named on its first strum: every chord (`isStrum`), on the grid
+  // or off it, by the bar the Neck reads its name from (`chordOfOnset`).
+  let lastChord: string | null = null;
+  for (let i = 0; i < onsets.length; i++) {
+    if (!isStrum(onsets[i].places)) continue;
+    const name = chordOfOnset({ onsets, barTicks, barLength }, take.exercise.chords, take.exercise.bars, i);
+    if (name && name !== lastChord) onsets[i].chord = name;
+    lastChord = name;
+  }
   return {
     notes,
     onsets,
@@ -232,6 +236,41 @@ export function runwayModel(take: TakePlan, countInBars = 1): RunwayModel {
     endTick: last ? last.startTick + last.lengthTicks : start,
     minGap,
   };
+}
+
+/**
+ * The chord onset `index` belongs to, by name: the Exercise's `chords`, one per
+ * bar of its pattern, the Take's later passes wrapping. The Runway names its
+ * chips by it and the Neck's "next: <chord>" reads it, so the two always agree
+ * (w3-neck final panel T5; a one-bar Exercise included).
+ */
+export function chordOfOnset(
+  model: Pick<RunwayModel, "onsets" | "barTicks" | "barLength">,
+  names: readonly string[] | undefined,
+  bars: number,
+  index: number,
+): string | null {
+  const o = model.onsets[index];
+  if (!o || !names?.length || !(model.barLength > 0)) return null;
+  const span = Math.max(1, Math.floor(bars)) * model.barLength;
+  const rel = (((o.tick - (model.barTicks[0] ?? 0)) % span) + span) % span;
+  return names[Math.floor(rel / model.barLength)] ?? null;
+}
+
+/**
+ * Where a chord's name goes (w3-neck final panel D4): right of its column's
+ * mark where the gap to the next column holds it; else centred above the mark
+ * where the lane has the room; else nowhere. Never over the next mark, never
+ * out of the lane. All in px; `gap` is the centre-to-centre distance to the
+ * next onset (Infinity for the last).
+ */
+export function chordNamePlace(o: { gap: number; chip: number; mark: number; chars: number; above: number }): "right" | "above" | null {
+  const fs = Math.max(14, 0.42 * o.chip);
+  const w = o.chars * fs * 0.6;
+  const room = o.gap - o.mark / 2 - 0.14 * o.chip - o.mark / 2 - 4;
+  if (w <= room) return "right";
+  if (o.above >= fs + 2) return "above";
+  return null;
 }
 
 /**
