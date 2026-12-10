@@ -248,3 +248,32 @@ board shading; the neck's foot keeps the built strum key; the harness's moments 
 | 3D marked digits, 1280 / 2560 | 12-16 / 26-42 | 14-17 / 39-45 | the mocks' 0.46 sp (15 px at least): smaller at 1280 than the first round's 22 |
 | flat marked digits, 1280 / 2560 | 20-22 / 21-22 | 0.46 sp / 43-46 | |
 | Runway missed digit vs its fill (deep in the past) | 2.6 | 3.3 / 3.4 / 3.7 | solid red with the ink a red carries, under the lighter past shade; at the hit line (neck-default.spec) ≥ 4.5 in all three themes |
+
+## After wave3 merged in (da39cf96): the scale leg's 720 px neck slot
+
+The scale leg holds `.session-body > .practice-neck` to 720 px from 1800x1000 up. Measured on the merged
+code with the mocks' marker scale, session-playing, flat and 3D (fw-shots/w3-neck/cap/):
+
+| window | slot | string spacing | NOW | NEXT | resting / played | resting digit (font / cap) |
+|---|---|---|---|---|---|---|
+| 1920x1080 | 720, not held (as before the merge) | 90.7 | 74 px | 63 (3D 67) | 60-62 | 39 / ~28 px = 7.7 mm at 0.277 mm/px |
+| 2560x1440 | 720, held | 90.7 | 74 (3D 73) | 63 (67) | 60-62 | the same, 7.7 mm |
+| 3840x2160 | 720, held | 90.7 | 74 (73) | 63 (66) | 61 | the same px, 5.1 mm at 0.18 mm/px |
+| mocks at 2560 (no cap) | ~990 | 139 | 120 | 108 | 100 | 64 px |
+
+**Decision: the cap stays 720 px, unchanged.** The held slot keeps every dot between the guitarist's bounds
+(46 px too small, 110-143 too big) and every digit's cap over 4 mm; 1920x1080 is untouched. The mocks'
+uncapped 2560 board (120 / 100 px) is what the scale leg's guitarist found too big. Recorded in
+fw-shots/w3-neck/compare/DIFFS.md as a deliberate difference: at 2560 the board is ~570 px tall against
+the mocks' ~880. Checked held: ruler, FRET, string names, key and chord tag stay attached; the 3D
+slot-filling zoom frames frets 4-9 inside the held slot, as flat.
+
+Re-captured on the merged head: built 43 passed, shots 78 passed; compare sheets rebuilt, every 2560 sheet
+and a sample of the rest looked at. Measurements unchanged except 3D fret numbers at 2560 (the held board):
+gap 16-17 px, marked digits 28-29 px, unmarked 20-21 px. Contrast rows as above (NOW vs around
+3.26 / 3.37 / 5.45, outline 3.05 / 3.05 / 2.99, missed 4.67 / 4.46 / 5.22).
+
+What the merge broke in our area, fixed in tests only: scale.spec's three neck tests read the 3D camera,
+so they now opt in (`optInNeck3d`, the flat neck being the default) and read the engine's drawn diameter
+`d`; neck-default.spec's "ruler grows at 2560" check now expects the held board (cap ≥ 4 mm at 0.277 mm/px)
+instead of 40 px.

@@ -142,7 +142,7 @@ async function flatNeck(page: Page) {
   });
 }
 
-test("the flat neck's fret ruler: 0.46 string spacings (15 px at least), right under the board, growing with it", async ({ page }) => {
+test("the flat neck's fret ruler: 0.46 string spacings (15 px at least), right under the board, growing with the board", async ({ page }) => {
   for (const size of [LAPTOP, BIG]) {
     await openShot(page, "session-playing", size);
     const n = await flatNeck(page);
@@ -151,7 +151,10 @@ test("the flat neck's fret ruler: 0.46 string spacings (15 px at least), right u
     const marked = n.nums.filter((x) => x.bold).map((x) => x.size);
     expect(marked.length).toBeGreaterThan(0);
     for (const s of marked) expect(s).toBeCloseTo(Math.max(15, 0.46 * sp), 0);
-    if (size === BIG) for (const s of marked) expect(s * 0.72).toBeGreaterThanOrEqual(40);
+    // At 2560 the slot is held to 720 px (scale leg), so the board and its
+    // ruler stay at 1920's size: a marked number's cap stays over 4 mm even
+    // at 0.277 mm/px.
+    if (size === BIG) for (const s of marked) expect(s * 0.72).toBeGreaterThanOrEqual(4 / 0.277);
     // "FRET" leads the ruler, so a 4 under the neck is never read as a finger.
     await expect(page.locator(".neck-fallback-fretword")).toHaveText("FRET");
     // The numbers' row holds them: nothing under the slot's bottom.
