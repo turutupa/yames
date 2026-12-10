@@ -3950,11 +3950,26 @@ body[data-sheet-maximized] .rail {
   white-space: nowrap;
 }
 
+/* The approved mock (ph-toolname): a 34x34 tonal square, radius 10, in a
+   44px tap box. The 5px margin keeps the 44px the bar laid out before, and
+   ::before carries the taps that land in it. */
 .main-window.is-mobile .preset-save-btn {
   position: relative;
-  min-width: 44px;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  margin: 5px;
+  border-radius: 10px;
   justify-content: center;
   padding: 0;
+}
+
+/* -6 from the padding box: 5px past the 1px border, so 44 in all. */
+.main-window.is-mobile .preset-save-btn::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
 }
 
 /* And the name takes what that gives back. It is the first thing in the bar

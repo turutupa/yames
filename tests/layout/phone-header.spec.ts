@@ -67,6 +67,45 @@ test.describe("the phone's top bar", () => {
     });
   }
 
+  // Final panel, fix 3: the save square is the mock's 34x34 (radius 10), and
+  // a fingertip still has 44px to land in.
+  test("draws Save as a 34px square with a 44px tap box", async ({ page }) => {
+    await openShot(page, "metronome", { width: 412, height: 915 });
+    const save = page.locator(".main-header .preset-save-btn").first();
+    await expect(save).toBeVisible();
+    const r = await save.evaluate((el) => {
+      const b = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      const at = (x: number, y: number) => {
+        const hit = document.elementFromPoint(x, y);
+        return !!hit && (hit === el || el.contains(hit));
+      };
+      const o = 4.5;
+      const cx = b.left + b.width / 2;
+      const cy = b.top + b.height / 2;
+      return {
+        w: b.width,
+        h: b.height,
+        radius: parseFloat(cs.borderTopLeftRadius),
+        hits: {
+          left: at(b.left - o, cy),
+          right: at(b.right + o, cy),
+          top: at(cx, b.top - o),
+          bottom: at(cx, b.bottom + o),
+        },
+      };
+    });
+    expect(Math.round(r.w), "painted width").toBe(34);
+    expect(Math.round(r.h), "painted height").toBe(34);
+    expect(r.radius).toBe(10);
+    expect(r.hits, "a tap just outside the painted square still reaches Save").toEqual({
+      left: true,
+      right: true,
+      top: true,
+      bottom: true,
+    });
+  });
+
   test("shows the jam's name rather than fragments of a chip", async ({ page }) => {
     // At 360 the jam bar was a JAM badge, a vibe chip and a name squeezed to
     // nothing, with clipped letters of both showing between the volume and
