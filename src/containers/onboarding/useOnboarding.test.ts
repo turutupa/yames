@@ -14,6 +14,7 @@ import { ONBOARDING_STEPS } from "./steps";
 import {
   CHIP_DISMISS_LIMIT,
   FIRST_RUN_THEME_KEY,
+  FRESH_STORE_KEY,
   ONBOARDING_VERSION,
   firstRunTheme,
   hasPriorUse,
@@ -118,6 +119,25 @@ describe("the first-load theme (fw-wizard, 2026-11-28)", () => {
     await waitFor(() => expect(result.current.migratedExistingUser).toBe(true));
     expect(themeCalls()).toEqual([]);
     expect(values.get(FIRST_RUN_THEME_KEY)).toBeUndefined();
+  });
+
+  // #161: Rust starts an empty store in Ember and marks it (FRESH_STORE_KEY).
+  // A player whose only trace is saved sessions (SQLite) is an existing one.
+  it("an existing player Rust started in Ember is put back on Mono, even once Ember was saved", async () => {
+    setInvokeResponse("get_session_history", () => [{ id: 1 }]);
+    values.set(FRESH_STORE_KEY, true);
+    values.set("theme", "ember"); // a settings write since startup saved the whole state
+    const { result } = await mount();
+    await waitFor(() => expect(result.current.migratedExistingUser).toBe(true));
+    expect(themeCalls()).toEqual(["mono"]);
+  });
+
+  it("an existing player who chose Ember keeps it", async () => {
+    setInvokeResponse("get_session_history", () => [{ id: 1 }]);
+    values.set("theme", "ember");
+    const { result } = await mount();
+    await waitFor(() => expect(result.current.migratedExistingUser).toBe(true));
+    expect(themeCalls()).toEqual([]);
   });
 
   it("an existing player on a stamped store, on Mono, keeps Mono", async () => {

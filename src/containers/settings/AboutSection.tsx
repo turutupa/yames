@@ -6,6 +6,8 @@ import { NO_ANDROID_BETA, type AndroidBetaUpdate } from "../../beta/useAndroidBe
 
 import type { UpdateStatus } from "../main-window/hooks/useAppUpdates";
 import { NEVER_NEWER, type NewerVersion } from "../main-window/hooks/useNewerVersion";
+import { SwitchFace } from "./SwitchFace";
+import { BETA_UPDATES_DEFAULT } from "../../settings/updateChannel";
 
 const LICENSE_URL = "https://github.com/turutupa/yames/blob/main/LICENSE";
 
@@ -28,6 +30,9 @@ export function AboutSection({
   androidBeta = NO_ANDROID_BETA,
   onInstallUpdate,
   onCheckUpdate,
+  betaUpdates = BETA_UPDATES_DEFAULT,
+  betaUpdatesKnown = true,
+  onBetaUpdates,
 }: {
   appVersion: string;
   updateStatus: UpdateStatus;
@@ -38,8 +43,25 @@ export function AboutSection({
   androidBeta?: AndroidBetaUpdate;
   onInstallUpdate: () => void;
   onCheckUpdate: () => void;
+  /** "Get beta updates" (card #156): which feed the updater reads. */
+  betaUpdates?: boolean;
+  /** False until the setting has been read from the store. */
+  betaUpdatesKnown?: boolean;
+  /** Absent where there is no switch to show. */
+  onBetaUpdates?: (on: boolean) => void;
 }) {
   const { t } = useTranslation();
+  // The Android test build checks and offers only with the switch on, and
+  // only once it is known to be on.
+  const androidBetaOn = betaUpdates && betaUpdatesKnown;
+  // Not while the setting is unread (it may be about to flip), nor while an
+  // update is downloading or installing (the switch would pull the feed out
+  // from under it).
+  const switchLocked =
+    !betaUpdatesKnown ||
+    updateStatus === "downloading" ||
+    androidBeta.status === "downloading" ||
+    androidBeta.status === "installing";
   return (
     <section className="settings-section about-section" id="settings-about">
       <h2>{t("settings.about.title")}</h2>
@@ -99,7 +121,17 @@ export function AboutSection({
           </div>
         {/* The Android test build updates itself from the beta feed; a store
             build has the store, and the website's build the line above. */}
-        {IS_BETA && IS_MOBILE && (
+        {/* Switched off ("Get beta updates" below): a quiet line at the
+            row's height, so the card and the switch stay where they are
+            (mocks: fw-shots/small/mocks, v3). */}
+        {IS_BETA && IS_MOBILE && !androidBetaOn && (
+          <div className="about-summary-update" data-testid="about-beta-updates-off">
+            <span className="about-update-line">
+              <span className="update-status update-status-off">{t("settings.about.betaUpdatesOff")}</span>
+            </span>
+          </div>
+        )}
+        {IS_BETA && IS_MOBILE && androidBetaOn && (
           <div className="about-summary-update" data-testid="about-beta-updates">
             <span className="about-update-line">
               {androidBeta.status === "checking" && (
@@ -224,6 +256,38 @@ export function AboutSection({
         </div>
         {!IS_MOBILE && <TechnicalDetails appVersion={appVersion} />}
       </div>
+      {/* Updates (card #156): the feed is the player's to pick. A desktop
+          build has both feeds; on Android only the test build has an in-app
+          updater (a store build is kept current by the store, the website's
+          build by the line above), and there is no stable feed for it to
+          read instead, which the note says. */}
+      {onBetaUpdates && (!IS_MOBILE || IS_BETA) && (
+        <>
+          <h3 className="settings-subhead">{t("settings.about.updates")}</h3>
+          <div className="setting-row" data-testid="about-updates">
+            <div className="setting-label">
+              <label id="about-beta-updates-label">{t("settings.about.betaUpdates")}</label>
+              <span className="setting-hint" data-testid="about-beta-updates-note">
+                {t(IS_MOBILE ? "settings.about.betaUpdatesNoteAndroid" : "settings.about.betaUpdatesNote")}
+              </span>
+            </div>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={betaUpdates}
+              aria-labelledby="about-beta-updates-label"
+              aria-disabled={switchLocked || undefined}
+              data-testid="beta-updates-switch"
+              className={`toggle-btn setting-switch ${betaUpdates ? "active" : ""}`}
+              onClick={() => {
+                if (!switchLocked) onBetaUpdates(!betaUpdates);
+              }}
+            >
+              <SwitchFace label={betaUpdates ? t("common.on") : t("common.off")} />
+            </button>
+          </div>
+        </>
+      )}
       <h3 className="settings-subhead">{t("settings.about.credits")}</h3>
       <p className="about-license">
         {t("settings.about.license")}{" "}
