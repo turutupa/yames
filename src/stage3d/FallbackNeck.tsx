@@ -118,7 +118,7 @@ export function FallbackNeck({
   // gutter left of the board, so they never meet an open string's token by
   // the nut. A Take's zoom only: the whole neck on Today is a picture.
   const names = !whole;
-  const nameW = names ? fsOther * 1.1 : 0;
+  const nameW = names ? fsOther * 1.2 : 0;
   const mL = (whole || a === 0 ? Math.max(14, R * 2.6) : 0) + nameW;
   const mR = whole ? 14 + W * 0.012 : 0;
   const X = (f: number) => mL + ((fx(f) - fx(a)) / (fx(b) - fx(a))) * (W - mL - mR);
@@ -193,7 +193,7 @@ export function FallbackNeck({
               key={`name${s}`}
               className="neck-fallback-string"
               data-string={s}
-              x={xL - nameW * 0.18}
+              x={xL - fsOther * 0.42}
               y={S(s)}
               textAnchor="end"
               dominantBaseline="central"
