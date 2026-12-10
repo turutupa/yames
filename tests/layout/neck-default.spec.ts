@@ -163,12 +163,18 @@ test("the flat neck's fret ruler: 0.46 string spacings (15 px at least), right u
 
 test("a chord change on the flat neck: NEXT only where a finger goes, the tag names the chord, the unplayed string is crossed out", async ({ page }) => {
   await openShot(page, "session-neck-first-chords-playing", LAPTOP);
-  // Wait for a chord change: the tag says "next: <chord>" (E minor, A minor, C name their chords).
-  await expect(page.getByTestId("practice-next-tag")).toHaveText(/^next: (Em|Am|C)$/, { timeout: 30_000 });
-  const got = await page.evaluate(() => {
-    const dots = [...document.querySelectorAll('[data-testid="fret-dot"]')].map((d) => ({ kind: d.getAttribute("data-kind"), s: d.getAttribute("data-string"), f: d.getAttribute("data-fret") }));
-    return { dots, mutes: document.querySelectorAll('[data-testid="neck-mute"]').length };
-  });
+  // A chord change, read in one task with the tag: it says "next: <chord>" (E minor, A minor, C name their chords).
+  const handle = await page.waitForFunction(
+    () => {
+      const tag = document.querySelector('[data-testid="practice-next-tag"]') as HTMLElement | null;
+      if (!tag || getComputedStyle(tag).visibility !== "visible" || !/^next: (Em|Am|C)$/.test((tag.textContent ?? "").trim())) return false;
+      const dots = [...document.querySelectorAll('[data-testid="fret-dot"]')].map((d) => ({ kind: d.getAttribute("data-kind"), s: d.getAttribute("data-string"), f: d.getAttribute("data-fret") }));
+      return { dots, mutes: document.querySelectorAll('[data-testid="neck-mute"]').length };
+    },
+    undefined,
+    { timeout: 30_000, polling: "raf" },
+  );
+  const got = (await handle.jsonValue()) as { dots: { kind: string | null; s: string | null; f: string | null }[]; mutes: number };
   const now = new Set(got.dots.filter((d) => d.kind === "now").map((d) => `${d.s}:${d.f}`));
   const next = got.dots.filter((d) => d.kind === "next");
   expect(now.size).toBeGreaterThanOrEqual(3);
