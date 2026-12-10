@@ -29,8 +29,8 @@
       "movedNew": "premier tempo propre : {{to}}",
       "movedRisen": "maintenant {{to}}, un nouveau tempo propre",
       "milestone": "{{exercise}} : propre de {{from}} à {{to}} BPM depuis le {{date}}.",
-      "foot": "Cette semaine-là : séances {{sessions}} · minutes {{minutes}} · prises {{takes}}",
-      "footLeftOut": "Cette semaine-là, sans tes propres exercices ni les prises notées comme pas justes : séances {{sessions}} · minutes {{minutes}} · prises {{takes}}"
+      "foot": "Cette semaine-là : séances {{sessions}} · prises {{takes}} · minutes {{minutes}}",
+      "footLeftOut": "Cette semaine-là, sans tes propres exercices ni les prises notées comme pas justes : séances {{sessions}} · prises {{takes}} · minutes {{minutes}}"
     },
     "plateau": {
       "label": "Une question du coach",

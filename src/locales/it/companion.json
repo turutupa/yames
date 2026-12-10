@@ -29,8 +29,8 @@
       "movedNew": "primo tempo pulito: {{to}}",
       "movedRisen": "ora {{to}}, un nuovo tempo pulito",
       "milestone": "{{exercise}}: pulito da {{from}} a {{to}} BPM dal {{date}}.",
-      "foot": "Quella settimana: sessioni {{sessions}} · minuti {{minutes}} · take {{takes}}",
-      "footLeftOut": "Quella settimana, esclusi i tuoi esercizi e i take segnati come non giusti: sessioni {{sessions}} · minuti {{minutes}} · take {{takes}}"
+      "foot": "Quella settimana: sessioni {{sessions}} · take {{takes}} · minuti {{minutes}}",
+      "footLeftOut": "Quella settimana, esclusi i tuoi esercizi e i take segnati come non giusti: sessioni {{sessions}} · take {{takes}} · minuti {{minutes}}"
     },
     "plateau": {
       "label": "Una domanda del coach",
