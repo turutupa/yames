@@ -225,6 +225,9 @@ struct Run {
     graded: bool,
     /// The base the ticks were laid from.
     base_ns: u64,
+    /// How late a thread asking to sleep 5 ms at a time woke, all run, ms,
+    /// sorted: what the machine did to a thread like the loop's.
+    canary_late_ms: Vec<f64>,
 }
 
 /// Which close a run asks for.
@@ -314,6 +317,21 @@ fn drive(
     );
     // The tempo context, watched every millisecond until the stop.
     let watching = Arc::new(std::sync::atomic::AtomicBool::new(true));
+    // A canary: a thread that sleeps 5 ms at a time, as the loop does, and
+    // notes how late it woke.
+    let canary = {
+        let watching = watching.clone();
+        std::thread::spawn(move || {
+            let mut late = Vec::new();
+            while watching.load(std::sync::atomic::Ordering::SeqCst) {
+                let t0 = now_ns();
+                std::thread::sleep(Duration::from_millis(5));
+                late.push((now_ns().saturating_sub(t0) as f64 / 1e6 - 5.0).max(0.0));
+            }
+            late.sort_by(f64::total_cmp);
+            late
+        })
+    };
     let watcher = tempo_ctx.clone().map(|ctx| {
         let watching = watching.clone();
         std::thread::spawn(move || {
@@ -441,6 +459,7 @@ fn drive(
     analyzer.stop();
     watching.store(false, std::sync::atomic::Ordering::SeqCst);
     let tempo_changes = watcher.map(|w| w.join().unwrap()).unwrap_or_default();
+    let canary_late_ms = canary.join().unwrap();
     let graded = analyzer.take_grade_slot().lock().unwrap().is_some();
     let tel = analyzer.drain_telemetry();
     let feedback = feedback.lock().unwrap().clone();
@@ -542,6 +561,7 @@ fn drive(
         tempo_changes,
         graded,
         base_ns,
+        canary_late_ms,
     }
 }
 
@@ -828,8 +848,8 @@ fn live_lag_table() {
 // driver putting a tick or a note in late (a note late is a slower rig than
 // the test says), and the loop pairing ticks late (a starved loop, which
 // lets a late note in). A run is CLEAN when no event went in more than
-// 10 ms late and the pairings were on time: p95 within the test's slack of
-// what the test expects, and of the run's own median. Each test runs until
+// 10 ms late, a canary thread woke on time, and the pairings were on time
+// (`is_clean`). Each test runs until
 // a clean run decides it, up to `LAG_SIM_TRIES` (10) times. A run that is
 // not clean decides nothing when it passes; when it fails its assertion,
 // and no clean run comes, the test fails with THAT assertion. Only when no
@@ -844,12 +864,19 @@ fn tries() -> u32 {
 /// tick, ms.
 type Expect<'a> = &'a dyn Fn(u32) -> f64;
 
-/// Whether a run can be read: see above.
+/// Whether a run can be read: see above. Three things, all needed: the
+/// driver on time (no event more than 10 ms late); a canary thread that
+/// sleeps 5 ms at a time, as the loop does, woken on time (p99 within 8 ms:
+/// a starved machine, measured apart from the code under test, so a loop
+/// starved all run long cannot read clean); and the pairings on time, p95
+/// within the slack of the LATEST the test expects and of the run's own
+/// median (ticks paired early never count against a run).
 fn is_clean(run: &Run, quarter_ms: f64, expect: Expect, slack_ms: f64) -> bool {
     let driver_ok = run.push_late_ns.iter().all(|&l| l <= 10_000_000);
+    let canary_ok = percentile(&run.canary_late_ms, 0.99) <= 8.0;
     let late = lateness_against(run, quarter_ms, expect);
     let p95 = percentile(&late, 0.95);
-    driver_ok && p95 <= slack_ms && p95 - percentile(&late, 0.5) <= slack_ms
+    driver_ok && canary_ok && p95 <= slack_ms && p95 - percentile(&late, 0.5) <= slack_ms
 }
 
 /// Run `f` until a clean run, and give it to `check`: see above.
@@ -882,14 +909,15 @@ fn on_a_clean_run(
         }
         busy.push((
             run.push_late_ns.iter().max().copied().unwrap_or(0) / 1_000_000,
+            percentile(&run.canary_late_ms, 0.99).round(),
             percentile(&late, 0.95).round(),
             (percentile(&late, 0.95) - percentile(&late, 0.5)).round(),
         ));
     }
     if let Some((_, why)) = failed_unclean {
-        panic!("{why} (no run was clean; per run: driver's latest push ms, pairing p95 over expected, over median: {busy:?})");
+        panic!("{why} (no run was clean; per run: driver's latest push ms, canary p99 ms, pairing p95 over expected, over median: {busy:?})");
     }
-    panic!("no clean run: the machine was too busy (per run: driver's latest push ms, pairing p95 over expected ms, p95 over median ms): {busy:?}");
+    panic!("no clean run: the machine was too busy (per run: driver's latest push ms, canary p99 ms, pairing p95 over expected ms, p95 over median ms): {busy:?}");
 }
 
 fn flat(ms: f64) -> impl Fn(u32) -> f64 {
@@ -1042,8 +1070,9 @@ fn rests_on(bpm: f64, lag: f64, stored: Option<f64>, midi_then_guitar: bool) -> 
     let pattern = Pattern { name: "rest", bpm, click: 1, played: ONE, quarters: 24 };
     let quarter_ms = 60_000.0 / bpm;
     let quarter_ns = (quarter_ms * 1e6) as u64;
+    // The latest wait any tick may have (ticks paired earlier never count).
     let wait = expected_extra_ms(stored);
-    let expect = move |q: u32| if midi_then_guitar && q <= 10 { 0.0 } else { wait };
+    let expect = move |_: u32| wait;
     let rested = std::cell::Cell::new(None);
     on_a_clean_run(
         quarter_ms,
@@ -1119,10 +1148,9 @@ fn a_midi_note_scored_before_the_wait_is_not_compensated() {
 #[test]
 fn midi_notes_never_lower_the_wait() {
     const PATTERN: Pattern = Pattern { name: "q120", bpm: 120.0, click: 1, played: ONE, quarters: 30 };
-    let expect = |q: u32| if q < 2 { 0.0 } else { 30.0 };
     on_a_clean_run(
         500.0,
-        &expect,
+        &flat(30.0),
         15.0,
         || {
             let mut extras = Extras::default();
@@ -1413,10 +1441,9 @@ fn a_stale_stored_lag_stops_delaying_a_rig_that_has_become_fast() {
         rel.sort_by(f64::total_cmp);
         rel
     };
-    let high = |q: u32| if q <= 21 { 65.0 } else { 20.0 };
     on_a_clean_run(
         500.0,
-        &high,
+        &flat(65.0),
         15.0,
         || drive(PATTERN, 45.0, Some(110.0), true, 0.0, Extras::default(), |_, _| Some(0.0)),
         |high| {
@@ -1458,10 +1485,9 @@ fn a_stale_stored_lag_stops_delaying_a_rig_that_has_become_fast() {
 #[test]
 fn a_tick_logged_before_a_close_pairs_at_its_release() {
     const PATTERN: Pattern = Pattern { name: "q120", bpm: 120.0, click: 1, played: ONE, quarters: 10 };
-    let expect = |q: u32| if q >= 9 { 0.0 } else { 105.0 };
     on_a_clean_run(
         500.0,
-        &expect,
+        &flat(105.0),
         15.0,
         || {
             let extras = Extras { close: Some((Close::User, 50.0)), ..Extras::default() };
