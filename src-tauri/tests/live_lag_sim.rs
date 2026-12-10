@@ -742,16 +742,21 @@ fn tries() -> u32 {
     std::env::var("LAG_SIM_TRIES").ok().and_then(|s| s.parse().ok()).unwrap_or(10)
 }
 
-/// Whether a run can be read: see above. Starvation is ticks paired late
-/// against the run's own other ticks (p95 over the median), not against
-/// what the test expects: a wait that has moved for every tick is the
-/// code's doing, and the test's own assertions are what must catch it. (A
-/// test whose ticks wait two different times by design keeps the longer
-/// group the larger, so its median is in it.)
+/// Whether a run can be read: see above. Starved means ticks paired late
+/// both against what the test expects (p95 over the expected time) and
+/// against the run's own other ticks (p95 over the median). Either alone is
+/// not starvation: a wait that has moved for every tick is the code's doing,
+/// and so is one that moved for some ticks only (invented ones, say); the
+/// test's own assertions are what must catch those. The cost: on wave3,
+/// whose pairing comes before the expected time, a loop starved by less
+/// than the expected wait reads as clean; the slow-rig tests' notes arrive
+/// 15 to 20 ms after wave3's pairing, so only such a starved run would let
+/// them in there.
 fn is_clean(run: &Run, quarter_ms: f64, stored: Option<f64>, slack_ms: f64) -> bool {
     let driver_ok = run.push_late_ns.iter().all(|&l| l <= 10_000_000);
     let late = pairing_lateness_ms(run, quarter_ms, stored);
-    driver_ok && percentile(&late, 0.95) - percentile(&late, 0.5) <= slack_ms
+    let p95 = percentile(&late, 0.95);
+    driver_ok && (p95 <= slack_ms || p95 - percentile(&late, 0.5) <= slack_ms)
 }
 
 /// Run `f` until a clean run, and give it to `check`; `check` returning
