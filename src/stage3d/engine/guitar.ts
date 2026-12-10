@@ -15,7 +15,7 @@
  */
 import * as THREE from "three";
 import type { NeckKind } from "../api";
-import { MARKER_SCALE, markerExtent, noteLook, type NeckPalette } from "../neckTheme";
+import { MARKER_SCALE, markerExtent, noteLook, noteLook3d, type NeckPalette } from "../neckTheme";
 import * as T from "./textures";
 
 export const L = 6.5;
@@ -63,6 +63,9 @@ const EDGE_W = 0.0032;
 const INLAY_R = 0.019;
 /** How close a note's centre may come to an inlay's before the inlay steps aside. */
 const INLAY_CLEAR = NOTE_R * 1.45 + INLAY_R + 0.014;
+
+/** The widest a marker's halo (NOW's tint, a heard note's flash) reaches, in the marker's radii. */
+export const HALO_MAX = 1.15;
 
 /** NOW is drawn larger than the rest, so the eye lands on it first (`MARKER_SCALE`). */
 const NOTE_SCALE = MARKER_SCALE;
@@ -447,20 +450,28 @@ export function createGuitar({ tier, overlay, palette }: { tier: number; overlay
     n.halo.position.set(x, y + 0.0028, z);
     n.label.position.set(x, top, z);
   }
-  const GLOW_SCALE = 0.36;
+  /**
+   * NOW's tint and a heard note's flash stay on the marker (w3-neck,
+   * 2026-12-09): a halo no wider than `HALO_MAX` of the marker's own radius.
+   * The 0.36-wide glow (2.8 markers) washed the board around NOW to its
+   * colour, and a played note's neighbours with it: NOW's fill stood 1.87:1
+   * against what was around it on Ember and Obsidian.
+   */
+  const haloScale = (sc: number) => 2 * HALO_MAX * NOTE_R * 0.94 * sc;
   /** Paint a note for its kind and text in the current palette. `force` repaints after a theme change. */
   /** `text` carries the shift mark as a trailing "\u0001" (`labelOf`), so a mark change repaints. */
   function styleNote(n: Note, kind: NeckKind, text: string, force = false) {
     if (force || n.kind !== kind) {
       const open = n.disc.position.x < 0;
       n.kind = kind;
-      const look = noteLook(kind, P);
+      const look = noteLook3d(kind, P);
       n.disc.material.map = T.noteDisc(look);
       n.disc.material.needsUpdate = true;
       n.halo.material.color.set(look.fill);
       const sc = (NOTE_SCALE[kind] ?? 1) * (open ? OPEN_K : 1);
       n.disc.scale.setScalar(sc);
       n.label.scale.setScalar(0.118 * sc);
+      n.halo.scale.setScalar(haloScale(sc));
       n.text = "\u0000";
     }
     if (n.text !== text) {
@@ -522,7 +533,6 @@ export function createGuitar({ tier, overlay, palette }: { tier: number; overlay
       const glow = n.kind === "now";
       n.halo.material.opacity = (glow ? v * P.glowA : 0) + n.flash * 0.6 * P.flashA;
       n.halo.visible = n.halo.material.opacity > 0.004;
-      n.halo.scale.setScalar(GLOW_SCALE + (n.flash > 0 ? (1 - n.flash) * 0.12 : 0));
       if (n.o <= 0 && n.to === 0) {
         n.disc.visible = n.halo.visible = n.label.visible = false;
         active.delete(k);
@@ -533,24 +543,26 @@ export function createGuitar({ tier, overlay, palette }: { tier: number; overlay
   }
 
   // Fret numbers along the low-E edge, centred on the fret spaces: the marker frets bold in the
-  // ink with an accent dot under them, the others quiet.
-  const NUM_Z = (x: number) => boardW(x) / 2 + 0.092;
-  const numSprites: Array<{ sp: THREE.Sprite; f: number; marked: boolean }> = [];
-  const numberMap = (f: number, marked: boolean) =>
-    marked ? T.noteLabel(String(f), P.num, 700, P.accent) : T.noteLabel(String(f), P.numFaint, 500);
+  // ink with an accent dot under them, the others quiet. Each hangs from the top of its digits
+  // (`T.fretNumber`), so it sits right under the board's edge (`setNumberScale`'s gap), never
+  // floating below it (w3-neck: 90 px under the board at 2560 before).
+  const numSprites: Array<{ sp: THREE.Sprite; f: number; marked: boolean; x: number }> = [];
+  const numberMap = (f: number, marked: boolean) => T.fretNumber(String(f), marked ? P.num : P.numFaint, marked ? 700 : 500, marked ? P.accent : null);
   for (let f = 1; f <= 24; f++) {
     const x = (fretX(f - 1) + fretX(f)) / 2;
     const marked = INLAY_FRETS.includes(f);
-    if (!marked && f > 12) continue; // Up where the frets get tight, only the marked ones.
     const sp = new THREE.Sprite(
       new THREE.SpriteMaterial({ map: numberMap(f, marked), transparent: true, opacity: marked ? 1 : 0.8, depthTest: false, depthWrite: false, toneMapped: false }),
     );
-    sp.position.set(x, 0.001, NUM_Z(x));
+    sp.center.set(0.5, T.FRET_NUMBER_TOP);
+    sp.position.set(x, 0.001, boardW(x) / 2 + 0.01);
     sp.userData.base = marked ? 0.122 : 0.084;
     sp.scale.setScalar(sp.userData.base);
     sp.renderOrder = 1;
+    // Up where the frets get tight, the whole neck shows only the marked ones (`setNumberScale`).
+    sp.visible = marked || f <= 12;
     overlayGroup.add(sp);
-    numSprites.push({ sp, f, marked });
+    numSprites.push({ sp, f, marked, x });
   }
 
   // Transient flashes on the board, for notes with no resting disc.
@@ -572,12 +584,10 @@ export function createGuitar({ tier, overlay, palette }: { tier: number; overlay
     const col = kindColor(kind);
     const x = noteX(f);
     st.u.uF.value = f > 0 ? fretX(f) / XEND : 0;
+    // The string moves; it is not recoloured (w3-neck): the whole string
+    // taking the note's colour, and the glow beside it, drew the eye off the
+    // markers on every heard note. The verdict is the marker's own flash.
     st.amp = reduce ? 0 : Math.max(st.amp, amp);
-    st.glow = Math.min(1.1, st.glow + 1);
-    st.pulse = 0;
-    st.pulseA = 1;
-    st.u.uGC.value.set(col);
-    st.rib.visible = true;
     const n = active.get(s + ":" + f);
     if (n) n.flash = 1;
     const F = flashes[fi++ % flashes.length];
@@ -586,7 +596,7 @@ export function createGuitar({ tier, overlay, palette }: { tier: number; overlay
     F.m.material.color.set(col);
     F.v = 0.6 * P.flashA;
     F.m.visible = true;
-    F.m.scale.setScalar(0.3);
+    F.m.scale.setScalar(2 * HALO_MAX * NOTE_R * 0.94 * (f > 0 ? 1 : OPEN_K));
   }
 
   // A soft band of the accent that runs along the frets: arrivals and results.
@@ -694,7 +704,6 @@ export function createGuitar({ tier, overlay, palette }: { tier: number; overlay
         busy = true;
         F.v = Math.max(0, F.v - dt * 1.8);
         F.m.material.opacity = F.v;
-        F.m.scale.setScalar(0.3 + (0.6 - F.v) * 0.25);
         if (F.v === 0) F.m.visible = false;
       }
     });
@@ -732,7 +741,18 @@ export function createGuitar({ tier, overlay, palette }: { tier: number; overlay
     windowPoints,
     notePoint,
     update,
-    setNumberScale: (k: number) => numSprites.forEach(({ sp }) => sp.scale.setScalar(sp.userData.base * k)),
+    /**
+     * The fret numbers' size (`k` times their base) and their gap under the
+     * board, in world units. `every`: a number on every fret (a Take's zoom,
+     * where a gap in the count reads as a missing fret); otherwise the marked
+     * ones above the 12th only (the whole neck, where the frets get tight).
+     */
+    setNumberScale: (k: number, gap = 0.01, every = false) =>
+      numSprites.forEach(({ sp, x, f, marked }) => {
+        sp.scale.setScalar(sp.userData.base * k);
+        sp.position.z = boardW(x) / 2 + gap;
+        sp.visible = every || marked || f <= 12;
+      }),
   };
 }
 

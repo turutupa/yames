@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyTheme, getThemeById, THEMES } from "../themes";
-import { hue, luminance, mix, neckPalette, noteLook, paletteFrom, readNeckPalette, solid, subscribeNeckPalette } from "./neckTheme";
+import { hue, luminance, mix, neckPalette, noteLook, noteLook3d, paletteFrom, readNeckPalette, solid, subscribeNeckPalette } from "./neckTheme";
 
 const paletteOf = (id: string) => {
   const t = getThemeById(id);
@@ -112,5 +112,17 @@ describe("live: the palette follows the theme", () => {
     applyTheme(getThemeById("ember")); // does not
     expect(document.documentElement.style.getPropertyValue("--neck-hit")).toBe("");
     expect(readNeckPalette().hit).toBe(getThemeById("ember").vars["--feedback-perfect"]);
+  });
+});
+
+describe("the 3D neck's markers on its board, every theme (w3-neck)", () => {
+  it.each(THEMES.map((t) => t.id))("%s: a resting outline and a missed note at 3:1 or more", (id) => {
+    const p = paletteOf(id);
+    expect(contrast(noteLook("box", p).stroke!, p.board)).toBeGreaterThanOrEqual(3);
+    // On the 3D neck a step stronger, and thicker: a filtered ring loses colour on screen.
+    expect(contrast(noteLook3d("box", p).stroke!, p.board)).toBeGreaterThanOrEqual(3.6);
+    expect(contrast(noteLook3d("dim", p).stroke!, p.board)).toBeGreaterThanOrEqual(3.4);
+    expect(noteLook3d("box", p).strokeW).toBeCloseTo(noteLook("box", p).strokeW * 2, 6);
+    expect(contrast(noteLook("clash", p).fill, p.board)).toBeGreaterThanOrEqual(3);
   });
 });

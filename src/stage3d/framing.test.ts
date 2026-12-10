@@ -40,3 +40,15 @@ describe("framingFor", () => {
     expect(isPortrait({ width: 100, height: 108 })).toBe(false);
   });
 });
+
+describe("the 3D neck's fret numbers in a Take (w3-neck)", () => {
+  it("are at least the flat neck's size on a laptop and grow on a 32-inch screen", async () => {
+    const { numDigitPx, numGapPx } = await import("./framing");
+    expect(numDigitPx(800)).toBeGreaterThanOrEqual(21.6);
+    expect(numDigitPx(1440)).toBeGreaterThanOrEqual(40);
+    // Unmarked at their base's 0.69: 14 px or more on a laptop.
+    expect(numDigitPx(800) * (0.084 / 0.122)).toBeGreaterThanOrEqual(14);
+    expect(numGapPx(1440)).toBeLessThanOrEqual(12);
+    expect(numGapPx(800)).toBeGreaterThanOrEqual(3);
+  });
+});

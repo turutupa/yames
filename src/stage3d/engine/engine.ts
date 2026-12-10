@@ -22,7 +22,7 @@ import * as THREE from "three";
 import type { NeckKind, NeckNote } from "../api";
 import { isHardwareDirect3D } from "../webgl";
 import type { EngineOptions, SlotRect, StageEngine, VisibleView } from "../engineTypes";
-import { framingFor } from "../framing";
+import { framingFor, numDigitPx, numGapPx } from "../framing";
 import { warmFrame } from "./warm";
 import { pickTier, tierSettings, type QualityStep, type Tier } from "../quality";
 import { neckPalette, type NeckPalette } from "../neckTheme";
@@ -32,6 +32,8 @@ import { cloneRig, createRigFlight, type Rig } from "./rig";
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const GUITAR_Y = 0.62;
+/** A fret number's digits' height as a share of its sprite (118 px of 192, a condensed face's 0.72 em). */
+const NUM_INK = (118 / 192) * 0.72;
 
 
 type Shot = {
@@ -235,11 +237,43 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
     return s;
   }
 
+  /** Screen pixels per world unit across the board, where a rig looks (the scale the fret numbers are sized at). */
+  const numCam = new THREE.PerspectiveCamera();
+  function pxPerWorld(r: Rig): number {
+    numCam.position.copy(r.pos);
+    numCam.fov = r.fov;
+    numCam.aspect = W / H;
+    numCam.near = camera.near;
+    numCam.far = camera.far;
+    numCam.lookAt(r.tgt);
+    numCam.setViewOffset(W, H, -r.ox, -r.oy, W, H);
+    numCam.updateProjectionMatrix();
+    numCam.updateMatrixWorld(true);
+    v3.copy(r.tgt).project(numCam);
+    const ay = v3.y;
+    v3.copy(r.tgt).add(V(0, 0, 0.1)).project(numCam);
+    return (Math.abs(v3.y - ay) * 0.5 * H) / 0.1;
+  }
+
+  /**
+   * The fret numbers for a shot (w3-neck): in a Take's zoom at least as big
+   * as the flat neck's (`NUM_DIGIT_PX`, growing with the window), on every
+   * fret, a few pixels under the board.
+   */
+  function numbersFor(view: VisibleView, shot: Shot, r: Rig) {
+    const ppw = pxPerWorld(r);
+    if (!(ppw > 0) || !Number.isFinite(ppw)) return guitar.setNumberScale(shot.numScale);
+    const zoom = view.kind === "zoom";
+    const floor = zoom ? numDigitPx(H) / (0.122 * NUM_INK * ppw) : 0;
+    guitar.setNumberScale(Math.max(shot.numScale, floor), numGapPx(H) / ppw, zoom);
+  }
+
   function go(view: VisibleView, rect: SlotRect, instant: boolean) {
     current = { view, rect };
     const shot = shotFor(view, rect, guitar);
-    guitar.setNumberScale(shot.numScale);
-    rig.fly(target(shot, rect), shot.dur, shot.lift, instant || reduced);
+    const to = target(shot, rect);
+    numbersFor(view, shot, to);
+    rig.fly(to, shot.dur, shot.lift, instant || reduced);
   }
 
   function applyRig() {
@@ -275,7 +309,10 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
     renderer.setPixelRatio(dpr());
     renderer.setSize(W, H, false);
     if (current) {
-      rig.retarget(target(shotFor(current.view, current.rect, guitar), current.rect));
+      const shot = shotFor(current.view, current.rect, guitar);
+      const to = target(shot, current.rect);
+      numbersFor(current.view, shot, to);
+      rig.retarget(to);
     }
   }
 
@@ -298,7 +335,10 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
     refit(rect: SlotRect) {
       if (!current) return;
       current = { view: current.view, rect };
-      rig.retarget(target(shotFor(current.view, rect, guitar), rect));
+      const shot = shotFor(current.view, rect, guitar);
+      const to = target(shot, rect);
+      numbersFor(current.view, shot, to);
+      rig.retarget(to);
     },
     setNotes(notes: NeckNote[], fade: number) {
       guitar.setNotes(

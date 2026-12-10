@@ -61,6 +61,13 @@ export type NeckPalette = {
   ghostInk: string;
   /** Even quieter: places that are only context. */
   dim: string;
+  /**
+   * The same two outlines on the 3D neck, a step stronger: a texture's thin
+   * ring, filtered down to a few pixels, loses some of its colour to the fill
+   * either side (w3-neck: 2.3 to 2.8:1 measured on screen for a 3:1 colour).
+   */
+  ghost3d: string;
+  dim3d: string;
   /** NOW's glow, as an alpha of the accent. */
   glowA: number;
   /**
@@ -224,6 +231,8 @@ export function paletteFrom(read: (name: string) => string, light: boolean): Nec
     ghost: reach(board, ink, 0.35, 3),
     ghostInk: reach(board, ink, 0.7, 4.5),
     dim: reach(board, ink, 0.2, 3),
+    ghost3d: reach(board, ink, 0.35, 3.6),
+    dim3d: reach(board, ink, 0.2, 3.4),
     glowA: dark ? 0.45 : 0.1,
     flashA: dark ? 1 : 0.45,
     poolA: dark ? 0.08 : 0.05,
@@ -305,6 +314,13 @@ export function noteLook(kind: NeckKind, p: NeckPalette): NoteLook {
     default:
       return { fill: p.board, stroke: p.ghost, strokeW: 0.11, ink: p.ghostInk, size: QUIET_SIZE, glow: false };
   }
+}
+
+/** How a marker looks on the 3D neck: `noteLook`, with the quiet outlines stronger and twice as thick (`ghost3d`). */
+export function noteLook3d(kind: NeckKind, p: NeckPalette): NoteLook {
+  const look = noteLook(kind, p);
+  if (kind === "box" || kind === "dim") return { ...look, stroke: kind === "dim" ? p.dim3d : p.ghost3d, strokeW: look.strokeW * 2 };
+  return look;
 }
 
 // ─── live: the palette as an external store ───

@@ -112,6 +112,47 @@ export function noteLabel(text: string, color: string, weight = 700, dot: string
   return t;
 }
 
+/**
+ * Where a fret number's digits start, from the bottom of its texture (a
+ * sprite's `center.y`): the sprite hangs from the top of its digits, so its
+ * position is where the digits begin.
+ */
+export const FRET_NUMBER_TOP = 1 - 8 / 192;
+
+/**
+ * A fret number: the digits from the top of the texture down (`FRET_NUMBER_TOP`),
+ * and an accent dot under the marked frets'. The same face and sizes as
+ * `noteLabel`.
+ */
+export function fretNumber(text: string, color: string, weight: number, dot: string | null): THREE.Texture {
+  const face = numFace();
+  const k = `fret\u0000${text}\u0000${color}\u0000${weight}\u0000${dot}\u0000${face}`;
+  const hit = labelCache.get(k);
+  if (hit) return hit;
+  const S = 192;
+  const c = canvas(S, S);
+  const g = c.getContext("2d")!;
+  g.fillStyle = color;
+  g.textAlign = "center";
+  g.textBaseline = "alphabetic";
+  const size = text.length > 1 ? 96 : 118;
+  g.font = `${weight} ${size}px ${face}`;
+  // The digits' ink top at 8 px: their ascent, measured, or a condensed face's 0.72 em.
+  const m = g.measureText(text);
+  const ascent = m.actualBoundingBoxAscent > 0 ? m.actualBoundingBoxAscent : size * 0.72;
+  const base = 8 + ascent;
+  g.fillText(text, S / 2, base);
+  if (dot) {
+    g.fillStyle = dot;
+    g.beginPath();
+    g.arc(S / 2, Math.min(S - 10, base + 24), 9, 0, 7);
+    g.fill();
+  }
+  const t = tex(c);
+  labelCache.set(k, t);
+  return t;
+}
+
 /** Drop every cached disc and label (on unmount, after a lost context, and on a theme change). */
 export function clearCaches(): void {
   labelCache.forEach((t) => t.dispose());

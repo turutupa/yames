@@ -38,3 +38,19 @@ export function framingFor(view: VisibleView, rect: { width: number; height: num
   }
   return { dir: [0, 1, FLAT_TILT], fov: FLAT_FOV, numScale: view.flat ? 0.6 : 0.66, pool: 0.9 };
 }
+
+/**
+ * The marked fret numbers' digit height in a Take's zoom, in pixels, for a
+ * window `h` pixels tall (w3-neck): never smaller than the flat neck's at
+ * 1280x800 (21.6 px), and growing with the window (40 at 1440 tall), so a
+ * 32-inch screen does not get the same few millimetres a laptop does. The
+ * other numbers are drawn at about 0.69 of it (their base size).
+ */
+export function numDigitPx(h: number): number {
+  return Math.max(22, 0.028 * h);
+}
+
+/** The gap between the board's edge and the top of the fret numbers' digits, in pixels. */
+export function numGapPx(h: number): number {
+  return Math.max(3, 0.005 * h);
+}
