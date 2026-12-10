@@ -62,6 +62,7 @@
   "coachModel": {
     "label": "Модель тренера",
     "button": "Модель тренера: {{choice}}, {{state}}",
+    "chip": "<k>{{label}}:</k> {{choice}}",
     "entry": "{{tier}} · {{model}} · {{size}}",
     "name": "{{tier}} · {{model}}",
     "offHint": "Языковая модель не загружена. Тренер по-прежнему работает по своим правилам.",

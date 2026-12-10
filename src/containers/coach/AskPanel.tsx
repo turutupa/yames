@@ -179,7 +179,7 @@ export const AskPanel = memo(function AskPanel({ lookingAt, onClose, place = "" 
       {head}
       {body}
       <div className="ask-foot">
-        <CoachModelSelector />
+        <CoachModelSelector labelled />
         <AskFooter tab={tab} />
       </div>
     </aside>

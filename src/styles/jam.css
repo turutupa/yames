@@ -877,12 +877,6 @@
   gap: 12px;
 }
 
-.jam-band-lead {
-  font-size: 0.74rem;
-  font-weight: 500;
-  color: var(--text-faint);
-}
-
 /* A GRID, NOT A FLEX ROW (2026-09-17). Every lane is the same five columns,
    so the volume and the switch sit at the same x in every row and cannot be
    pushed off the end by what is to their left. They were: the bass and keys

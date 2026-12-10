@@ -1204,9 +1204,24 @@
     transform: none;
   }
 }
-.session-page .session-today-tools .session-link {
+/* "Here for the tools? Open Tools": one line, one size, one baseline
+   (w3-polish today-tools-link). The footnote's link rule further down
+   (`.session-page .session-footnote .session-link`: 13.5 px, a 40 px box, and
+   44 under `(pointer: coarse)`) has the same weight and comes later, so it
+   won, and the link sat a size up and a line down. One more class wins it on
+   every pointer. The phone's 44 px tap box (`.is-mobile`, below) still wins
+   this, centred on the line. */
+/* And a word space between them, not the footnote's 10 px column gap (the
+   space typed between them is trimmed inside a flex line). */
+.session-page .session-footnote.session-today-tools {
+  column-gap: 0.3em;
+}
+.session-page .session-footnote.session-today-tools .session-link {
   display: inline;
+  min-height: 0;
   padding: 0;
+  font-size: inherit;
+  line-height: inherit;
   vertical-align: baseline;
 }
 @media (max-width: 980px) {
@@ -2870,11 +2885,15 @@
   font-size: 20px;
 }
 .session-exercise-purpose {
+  margin-bottom: 2px;
+}
+/* Two lines and a tooltip on a computer. A phone has no hover to read the
+   rest by, so there the purpose shows whole (w3-polish ph-step-purpose). */
+.main-window:not(.is-mobile) .session-exercise-purpose {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  margin-bottom: 2px;
 }
 .session-exercise-tempo {
   color: var(--l-ink);

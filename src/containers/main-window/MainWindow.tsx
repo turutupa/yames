@@ -2740,7 +2740,8 @@ export function MainWindow() {
              shell's question, so it is answered here. */
           inputChip={!(sessionRun.grading === "off" && isLearnTab(view))}
           levelMeter={sessionRun.grading !== "off"}
-          soundPicker={view !== "songs" && !isLearnTab(view)}
+          /* w3-polish sound-chip: only the Metronome and Drill play the click. */
+          soundPicker={view === "beat" || view === "drill"}
           modeBar={view === "songs"}
           soundOpen={soundOpen}
           setSoundOpen={setSoundOpen}

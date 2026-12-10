@@ -161,6 +161,17 @@ describe("the panel", () => {
     expect(foot.querySelector(".ask-footer")).toHaveTextContent(t("help.ui.footer.local"));
   });
 
+  it("the foot's model chip says what it is: \"Coach model: Off\" (w3-polish ask-model-chip)", () => {
+    openAsk();
+    render(<AskPanel lookingAt={null} onClose={() => {}} />);
+    const button = document.querySelector<HTMLElement>(".ask-foot .coach-model-button")!;
+    expect(button).toHaveAttribute("data-labelled");
+    expect(button.querySelector(".coach-model-button-name")!.textContent).toBe(
+      `${t("coachModel.label")}: ${t("common.off")}`,
+    );
+    expect(button.querySelector(".coach-model-button-key")).toHaveTextContent(`${t("coachModel.label")}:`);
+  });
+
   it("says honestly what it can do with no model (the rules and search answer, leg c2cb), and fakes no answer", () => {
     openAsk();
     render(<AskPanel lookingAt={null} onClose={() => {}} />);

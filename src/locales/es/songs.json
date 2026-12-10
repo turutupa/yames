@@ -59,6 +59,7 @@
     },
     "empty": {
       "title": "Trae una canción que ya tengas",
+      "titlePick": "Elige una canción o trae otra",
       "body": "Abre un archivo de Guitar Pro o MusicXML y Yames te enseña la tablatura, lleva el tiempo y te sigue. Suelta el archivo en cualquier parte de esta pantalla, o elige uno.",
       "private": "El archivo se queda en este dispositivo. No se sube nada.",
       "bodyShort": "Guitar Pro o MusicXML. Suelta el archivo en cualquier parte de esta pantalla, o elige uno.",

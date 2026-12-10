@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { brainTierLabelKey } from "../../coach/brainTiers";
 import { gbDoneText, gbText } from "../../coach/brainDisk";
@@ -184,8 +184,15 @@ function selectable(row: CoachModelRow): boolean {
  * `placement`: "up" (the default) at a panel's foot; "down" in the phone
  * sheet's head (leg c2a1), where the foot is under the keyboard. Down, the
  * menu takes the room under the button inside the same bounds.
+ *
+ * `labelled`: the desktop Ask dock's foot says what the chip is, "Coach model:
+ * Off", and shows Off's ring (w3-polish ask-model-chip). A bare "Off" there
+ * read as the coach being off. The phone sheet's head keeps the bare chip.
  */
-export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "down" } = {}) {
+export function CoachModelSelector({
+  placement = "up",
+  labelled = false,
+}: { placement?: "up" | "down"; labelled?: boolean } = {}) {
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
   const snap = useCoachModel();
@@ -811,6 +818,7 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
         type="button"
         className="coach-model-button"
         data-state={buttonDataState}
+        data-labelled={labelled || undefined}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
@@ -820,7 +828,17 @@ export function CoachModelSelector({ placement = "up" }: { placement?: "up" | "d
         onKeyDown={onButtonKey}
       >
         <span className="coach-model-mark" data-state={markState} aria-hidden="true" />
-        <span className="coach-model-button-name">{choiceName}</span>
+        <span className="coach-model-button-name">
+          {labelled ? (
+            <Trans
+              i18nKey="coachModel.chip"
+              values={{ label: t("coachModel.label"), choice: choiceName }}
+              components={{ k: <span className="coach-model-button-key" /> }}
+            />
+          ) : (
+            choiceName
+          )}
+        </span>
         {/* "Off off" says one thing twice: the word only when it adds one. */}
         {(buttonDataState !== "off" || running) && (
           <span className="coach-model-button-state" aria-hidden="true">{stateText}</span>

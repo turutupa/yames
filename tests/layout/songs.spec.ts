@@ -9,7 +9,7 @@
 // nothing, is not a cosmetic problem — it is a score engraved to the wrong
 // width with a cursor walking off the side of it.
 import { test, expect } from "@playwright/test";
-import { openShot, fitsOnOneLine, insideViewport, noSidewaysScroll, onlyTheseScroll, IN_ENGLISH, LAYOUT_LOCALE } from "./fits";
+import { openShot, fitsOnOneLine, insideViewport, noSidewaysScroll, onlyTheseScroll, IN_ENGLISH, LAYOUT_LOCALE, MOBILE_URL } from "./fits";
 
 /**
  * The four widths jam.spec uses, and for the same reasons: the narrow window
@@ -499,6 +499,41 @@ test.describe("the chosen portion, on the tab", () => {
   });
 
   /**
+   * "Whole song" with nothing to clear is drawn disabled, with the app's own
+   * disabled tokens (w3-polish songs-whole): it was the live tonal chip, a
+   * button that looked pressable and did nothing.
+   */
+  for (const theme of ["ember", "ivory"]) {
+    test(`draws the idle "Whole song" chip as a disabled button, ${theme}`, async ({ page }) => {
+      const tokens = async () =>
+        page.evaluate(() => {
+          const probe = document.createElement("span");
+          probe.style.background = "var(--btn-disabled-bg)";
+          probe.style.color = "var(--btn-disabled-ink)";
+          document.querySelector(".main-content")!.appendChild(probe);
+          const cs = getComputedStyle(probe);
+          const out = { bg: cs.backgroundColor, ink: cs.color };
+          probe.remove();
+          return out;
+        });
+      const drawn = () =>
+        page.locator(".songs-portion-clear").evaluate((el) => {
+          const cs = getComputedStyle(el);
+          return { bg: cs.backgroundColor, ink: cs.color, cursor: cs.cursor };
+        });
+
+      await openShot(page, "songs", { width: 1440, height: 900 }, theme);
+      await expect(page.locator(".songs-portion-clear")).toBeDisabled();
+      const want = await tokens();
+      expect(await drawn()).toEqual({ ...want, cursor: "default" });
+
+      await openShot(page, "songs-portion", { width: 1440, height: 900 }, theme);
+      await expect(page.locator(".songs-portion-clear")).toBeEnabled();
+      expect((await drawn()).bg, "the live chip is drawn disabled").not.toBe(want.bg);
+    });
+  }
+
+  /**
    * One chip lights for one set of bars (W22 item 4).
    *
    * The shot's saved portion is "The chorus" over bars 5–8, which is exactly
@@ -974,6 +1009,27 @@ test.describe("the band", () => {
 });
 
 test.describe("the empty state", () => {
+  // w3-polish songs-pick: with songs in the library and none open, the title
+  // points at the library first. "Bring in a song you already have" read as
+  // if the list beside it were not there.
+  test("with songs in the library, the title says to pick one or bring another", async ({ page }) => {
+    await openShot(page, "songs-library", { width: 1440, height: 900 });
+    await expect(page.locator(".preset-sidebar-item.song-item").first()).toBeVisible();
+    const title = page.locator(".songs-empty-title");
+    if (IN_ENGLISH) await expect(title).toHaveText("Pick a song, or bring in another");
+    await expect(title).not.toHaveText("Bring in a song you already have");
+  });
+
+  test.describe("on a phone", () => {
+    test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
+    test("keeps \"Bring in a song you already have\"", async ({ page }) => {
+      // "songs-empty" has one song in the library and none open (the phone
+      // has no library rail to build "songs-library" from).
+      await openShot(page, "songs-empty", { width: 412, height: 915 });
+      if (IN_ENGLISH) await expect(page.locator(".songs-empty-title")).toHaveText("Bring in a song you already have");
+    });
+  });
+
   for (const size of WIDTHS) {
     test(`fits at ${size.name} (${size.width}px)`, async ({ page }) => {
       await openShot(page, "songs-empty", size);

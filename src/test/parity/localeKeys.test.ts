@@ -224,6 +224,16 @@ const DELIBERATELY_REMOVED: readonly string[] = [
   // Session" (w3-polish mocks, panel 2026-12-10): it says where it goes, not
   // which Session it is, so "My next Session" went.
   "onboarding.ready.startNext",
+  // A phone's tool bar names the tool ("Metronome", "Drill") where it said
+  // "Unsaved", a warning about nothing (w3-polish ph-toolname, 2026-12-10).
+  "presets.unsaved",
+  // The Notebook's goal block repeated its kicker as a question line ("What
+  // you're working toward" / "What are you working toward?"); the kicker
+  // stays (w3-polish nb-heading).
+  "notebook.ui.goalQuestion",
+  // Jam's band header said "drums alone until you ask", wrong whenever Bass or
+  // Keys was on; the lanes' switches say who plays (w3-polish jam-band).
+  "jam.band.lead",
 ];
 
 function englishKeys(): string[] {

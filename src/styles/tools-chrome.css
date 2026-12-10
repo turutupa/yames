@@ -323,6 +323,17 @@
   box-shadow: var(--btn-sel-ring);
 }
 
+/* A chip with nothing to do ("Whole song" while the whole song is what plays)
+   is drawn as every other disabled button: the app's disabled tokens, no
+   hover, no pointer (w3-polish songs-whole). It was the tonal live chip. */
+.main-content:is([data-view="beat"], [data-view="setlist"], [data-view="drill"], [data-view="jam"], [data-view="songs"]) .songs-chip:disabled,
+.main-content:is([data-view="beat"], [data-view="setlist"], [data-view="drill"], [data-view="jam"], [data-view="songs"]) .songs-chip:disabled:hover {
+  background: var(--btn-disabled-bg);
+  color: var(--btn-disabled-ink);
+  box-shadow: none;
+  cursor: default;
+}
+
 /* Add a step / Add a jam: an offer, so dashed; the secondary button's type. */
 .main-content:is([data-view="beat"], [data-view="setlist"], [data-view="drill"], [data-view="jam"], [data-view="songs"]) .setlist-add-row {
   border-color: var(--tk-line-strong);

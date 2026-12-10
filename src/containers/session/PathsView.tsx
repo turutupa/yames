@@ -853,7 +853,10 @@ function ExerciseRow({
           <span>{exercise.title}</span>
           {passed && <span className="session-tag" data-met="">{t("session.paths.passed")}</span>}
         </div>
-        <div className="session-why session-exercise-purpose" title={exercise.purpose}>
+        <div
+          className="session-why session-exercise-purpose"
+          title={IS_MOBILE ? undefined : exercise.purpose}
+        >
           {exercise.purpose}
         </div>
         {range && (
