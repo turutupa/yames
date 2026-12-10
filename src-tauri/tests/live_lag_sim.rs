@@ -510,6 +510,10 @@ struct CellResult {
     verdict: [f64; 2],
     release_med_ms: f64,
     pairing_late_p95_ms: f64,
+    /// Ticks paired more than 5 ms before the stored figure's wait says
+    /// (the running calibration lowered it), of `ticks`.
+    lowered: usize,
+    ticks: usize,
     push_late_over_5ms: usize,
     push_late_max_ms: f64,
     grid: String,
@@ -576,6 +580,8 @@ fn run_cell_once(player: Player, lag_ms: f64, pattern: Pattern, stored: Stored, 
         verdict: [percentile(&verdicts, 0.5), percentile(&verdicts, 0.95)],
         release_med_ms: percentile(&rel, 0.5),
         pairing_late_p95_ms: percentile(&late_pairing, 0.95),
+        lowered: late_pairing.iter().filter(|&&l| l < -5.0).count(),
+        ticks: late_pairing.len(),
         push_late_over_5ms: late.iter().filter(|&&l| l > 5.0).count(),
         push_late_max_ms: late.iter().copied().fold(0.0, f64::max),
         grid,
@@ -678,10 +684,10 @@ fn live_lag_table() {
     });
 
     let mut out = String::new();
-    out.push_str("player\tlag\tpattern\tstored\tarrival\tplayed\town\tother\tmissed_in_window\tunscored\tphantom_miss\tdev_p10\tdev_p50\tdev_p90\tverdict_p50\tverdict_p95\trelease_p50\tpairing_late_p95\tpush>5\tpush_max\tgrid\tattempts\n");
+    out.push_str("player\tlag\tpattern\tstored\tarrival\tplayed\town\tother\tmissed_in_window\tunscored\tphantom_miss\tdev_p10\tdev_p50\tdev_p90\tverdict_p50\tverdict_p95\trelease_p50\tpairing_late_p95\tlowered\tticks\tpush>5\tpush_max\tgrid\tattempts\n");
     for r in &results {
         out.push_str(&format!(
-            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{}\t{:.1}\t{}\t{}\n",
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{}\t{}\t{}\t{:.1}\t{}\t{}\n",
             r.player,
             r.lag_ms,
             r.pattern,
@@ -700,6 +706,8 @@ fn live_lag_table() {
             r.verdict[1],
             r.release_med_ms,
             r.pairing_late_p95_ms,
+            r.lowered,
+            r.ticks,
             r.push_late_over_5ms,
             r.push_late_max_ms,
             r.grid,
