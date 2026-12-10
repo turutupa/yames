@@ -46,7 +46,22 @@ Branch `w3-zoomfix` (from `wave3` 68a6f0fe, which has w3-scale's zoom).
 - playwright tests/layout/zoom.spec.ts + scale.spec.ts: 28/28.
 
 ## 2. Windows WebView2 (RTX)
-See the section below (filled when the RTX gate ran).
+- Submitted through the queue as dgx-delgado (branch fetched into ~dgx-delgado/yames-coach-build as
+  `w3-zoomfix`): `gates-rtx.sh w3-zoomfix --no-node zoom scale`. `coach-rtx-37ed1d32-sync` PASS (2 s).
+  `coach-rtx-37ed1d32-layout` was **still queued after an hour**: the dispatcher holds Yames behind another
+  project's RTX job (#8410 needs 16 GB of 12; then #9349). Not cancelled, not reordered. Read it with
+  `sudo -n -u dgx-delgado bash /home/dgx-delgado/yames-coach-build/plans/coach/tools/rtx/gates-rtx.sh --summary 37ed1d32`.
+- **What that gate can prove, even when it passes:** the layout harness is Playwright's headless Chromium
+  on Windows ARM64, with the mocked IPC, where "zoom" is CSS `zoom` on the root (`mockIpc.ts`). It proves
+  the Settings row, the keys/wheel handling and the page's layout at the scaled sizes on Windows fonts. It
+  does **not** run WebView2, Tauri's `set_webview_zoom`, WebView2's `SetZoomFactor`, or the 3D neck's
+  devicePixelRatio under a real zoom.
+- **What is known about WebView2 from source:** wry 0.54.4 `webview2/mod.rs` zooms with
+  `ICoreWebView2Controller::SetZoomFactor` (a supported API on every WebView2 runtime), and WebView2's zoom
+  is Edge's page zoom: CSS viewport and devicePixelRatio follow it. Not observed in a running app here.
+- **The owner's manual check** (installed beta, Windows): Ctrl +, Ctrl −, Ctrl 0 and Ctrl+wheel each step
+  the whole window and show the toast; open a Session at 67% and at 150% and check the 3D neck is sharp
+  (not blurry, not pixelated) and fills its slot; Settings > Appearance > Zoom shows the same step.
 
 ## Shared files touched
 `src-tauri/src/lib.rs` (mod + handler, 4 lines), `src/ipc.ts` (+`uiZoomSupported`),
