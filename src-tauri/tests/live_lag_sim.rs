@@ -28,7 +28,8 @@
 //!
 //! `cargo test --release --test live_lag_sim -- --ignored --nocapture`
 //! prints the table; `LAG_SIM_OUT=<file>` writes it there too,
-//! `LAG_SIM_JOBS` sets how many cells run at once (64). The two tests that
+//! `LAG_SIM_JOBS` sets how many cells run at once (48), `LAG_SIM_RETRIES`
+//! how often a cell the driver was late in is run again (4). The two tests that
 //! are not ignored are short and always run.
 
 use std::sync::mpsc;
@@ -363,11 +364,13 @@ struct CellResult {
     dev: [f64; 3],
     verdict: [f64; 2],
     release_med_ms: f64,
+    release_p95_ms: f64,
     push_late_over_5ms: usize,
+    attempts: u32,
     push_late_max_ms: f64,
 }
 
-fn run_cell(player: Player, lag_ms: f64, pattern: Pattern, stored: Stored, seed: u64) -> CellResult {
+fn run_cell_once(player: Player, lag_ms: f64, pattern: Pattern, stored: Stored, seed: u64) -> CellResult {
     let mut rng = Xorshift64::new(seed);
     for _ in 0..8 {
         rng.next_u64();
@@ -412,18 +415,44 @@ fn run_cell(player: Player, lag_ms: f64, pattern: Pattern, stored: Stored, seed:
         dev: [percentile(&devs, 0.1), percentile(&devs, 0.5), percentile(&devs, 0.9)],
         verdict: [percentile(&verdicts, 0.5), percentile(&verdicts, 0.95)],
         release_med_ms: percentile(&rel, 0.5),
+        release_p95_ms: percentile(&rel, 0.95),
         push_late_over_5ms: late.iter().filter(|&&l| l > 5.0).count(),
         push_late_max_ms: late.iter().copied().fold(0.0, f64::max),
+        attempts: 1,
     }
 }
 
+/// [`run_cell_once`] again, the same notes, while the driver put a tick or
+/// a note in more than 5 ms late (a busy machine: a note put in late is a
+/// slower rig than the cell says), up to `LAG_SIM_RETRIES` (4) times in
+/// all. The cleanest attempt is kept, and the table says how clean it was.
+fn run_cell(player: Player, lag_ms: f64, pattern: Pattern, stored: Stored, seed: u64) -> CellResult {
+    let tries: u32 = std::env::var("LAG_SIM_RETRIES").ok().and_then(|s| s.parse().ok()).unwrap_or(4);
+    let mut best: Option<CellResult> = None;
+    for attempt in 1..=tries.max(1) {
+        let mut r = run_cell_once(player, lag_ms, pattern, stored, seed);
+        r.attempts = attempt;
+        let clean = r.push_late_over_5ms == 0;
+        let better = best
+            .as_ref()
+            .is_none_or(|b| (r.push_late_over_5ms, r.push_late_max_ms) < (b.push_late_over_5ms, b.push_late_max_ms));
+        if better {
+            best = Some(r);
+        }
+        if clean {
+            break;
+        }
+    }
+    best.unwrap()
+}
+
 /// The whole table, before and after alike (the loop under test is
-/// whichever the crate was built with). Slow: about 5 h of music, run 64
+/// whichever the crate was built with). Slow: about 5 h of music, run 48
 /// cells at a time.
 #[test]
 #[ignore]
 fn live_lag_table() {
-    let jobs: usize = std::env::var("LAG_SIM_JOBS").ok().and_then(|s| s.parse().ok()).unwrap_or(64);
+    let jobs: usize = std::env::var("LAG_SIM_JOBS").ok().and_then(|s| s.parse().ok()).unwrap_or(48);
     let mut cells = Vec::new();
     for (pi, &player) in PLAYERS.iter().enumerate() {
         for &lag in &LAGS_MS {
@@ -474,11 +503,11 @@ fn live_lag_table() {
 
     let mut out = String::new();
     out.push_str(
-        "player\tlag\tpattern\tstored\tplayed\tpaired\tmissed_in_window\tdev_p10\tdev_p50\tdev_p90\tverdict_p50\tverdict_p95\trelease_p50\tpush>5\tpush_max\n",
+        "player\tlag\tpattern\tstored\tplayed\tpaired\tmissed_in_window\tdev_p10\tdev_p50\tdev_p90\tverdict_p50\tverdict_p95\trelease_p50\trelease_p95\tpush>5\tpush_max\tattempts\n",
     );
     for (_, r) in &results {
         out.push_str(&format!(
-            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{}\t{:.1}\n",
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{}\t{:.1}\t{}\n",
             r.player,
             r.lag_ms,
             r.pattern,
@@ -492,8 +521,10 @@ fn live_lag_table() {
             r.verdict[0],
             r.verdict[1],
             r.release_med_ms,
+            r.release_p95_ms,
             r.push_late_over_5ms,
             r.push_late_max_ms,
+            r.attempts,
         ));
     }
     print!("{out}");
