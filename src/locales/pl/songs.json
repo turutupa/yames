@@ -64,6 +64,7 @@
     },
     "empty": {
       "title": "Wciągnij utwór, który już masz",
+      "titlePick": "Wybierz utwór albo wciągnij kolejny",
       "body": "Otwórz plik Guitar Pro albo MusicXML, a Yames pokaże ci tabulaturę, będzie trzymał czas i śledził, gdzie jesteś. Upuść plik w dowolnym miejscu tego ekranu albo wybierz go z dysku.",
       "private": "Plik zostaje na tym urządzeniu. Nic nie jest wysyłane.",
       "bodyShort": "Guitar Pro lub MusicXML. Upuść plik w dowolnym miejscu tego ekranu albo wybierz go z dysku.",

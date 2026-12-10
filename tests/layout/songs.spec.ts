@@ -9,7 +9,7 @@
 // nothing, is not a cosmetic problem — it is a score engraved to the wrong
 // width with a cursor walking off the side of it.
 import { test, expect } from "@playwright/test";
-import { openShot, fitsOnOneLine, insideViewport, noSidewaysScroll, onlyTheseScroll, IN_ENGLISH, LAYOUT_LOCALE } from "./fits";
+import { openShot, fitsOnOneLine, insideViewport, noSidewaysScroll, onlyTheseScroll, IN_ENGLISH, LAYOUT_LOCALE, MOBILE_URL } from "./fits";
 
 /**
  * The four widths jam.spec uses, and for the same reasons: the narrow window
@@ -1009,6 +1009,25 @@ test.describe("the band", () => {
 });
 
 test.describe("the empty state", () => {
+  // w3-polish songs-pick: with songs in the library and none open, the title
+  // points at the library first. "Bring in a song you already have" read as
+  // if the list beside it were not there.
+  test("with songs in the library, the title says to pick one or bring another", async ({ page }) => {
+    await openShot(page, "songs-library", { width: 1440, height: 900 });
+    await expect(page.locator(".preset-sidebar-item.song-item").first()).toBeVisible();
+    const title = page.locator(".songs-empty-title");
+    if (IN_ENGLISH) await expect(title).toHaveText("Pick a song, or bring in another");
+    await expect(title).not.toHaveText("Bring in a song you already have");
+  });
+
+  test.describe("on a phone", () => {
+    test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
+    test("keeps \"Bring in a song you already have\"", async ({ page }) => {
+      await openShot(page, "songs-library", { width: 412, height: 915 });
+      if (IN_ENGLISH) await expect(page.locator(".songs-empty-title")).toHaveText("Bring in a song you already have");
+    });
+  });
+
   for (const size of WIDTHS) {
     test(`fits at ${size.name} (${size.width}px)`, async ({ page }) => {
       await openShot(page, "songs-empty", size);

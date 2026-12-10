@@ -54,6 +54,7 @@
     },
     "empty": {
       "title": "Elinde zaten olan bir şarkıyı getir",
+      "titlePick": "Bir şarkı seç ya da başka birini getir",
       "body": "Bir Guitar Pro ya da MusicXML dosyası aç; Yames sana tabı gösterir, zamanı tutar ve nerede olduğunu takip eder. Dosyayı bu ekranın herhangi bir yerine bırak ya da birini seç.",
       "private": "Dosya bu cihazda kalır. Hiçbir şey yüklenmez.",
       "bodyShort": "Guitar Pro veya MusicXML. Dosyayı bu ekranın herhangi bir yerine bırak ya da birini seç.",
