@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openShot } from "./fits";
+import { MOBILE_URL, openShot } from "./fits";
 
 /**
  * What a player who never chose sees (wave 3, w3-neck, 2026-12-09): the
@@ -217,6 +217,75 @@ for (const scene of ["session-playing", "session-neck-first-chords"]) {
   }
 }
 
+/**
+ * A result chip's number against its own fill, read off the screen: a copy of
+ * a note behind the hit line (`near`: the last one; `deep`: the oldest whole
+ * one) laid over it in `state`, so the Runway's renders cannot take it back.
+ * The lane must be held still first.
+ */
+async function chipContrast(page: Page, which: "near" | "deep", state: string): Promise<number> {
+  const placed = await page.evaluate(
+    ({ which, state }) => {
+      const lanes = document.querySelector(".runway-lanes")!.getBoundingClientRect();
+      const hit = document.querySelector(".runway-hit")!.getBoundingClientRect().left;
+      const past = [...document.querySelectorAll<HTMLElement>(".runway-note:not([data-probe])")]
+        .map((n) => ({ n, b: n.getBoundingClientRect() }))
+        .filter(({ n, b }) => b.right < hit - 2 && b.left > lanes.left + 1 && (n.textContent ?? "").trim().length > 0)
+        .sort((a, z) => (which === "near" ? z.b.left - a.b.left : a.b.left - z.b.left))[0];
+      if (!past) return null;
+      document.querySelectorAll("[data-probe]").forEach((e) => e.remove());
+      const copy = past.n.cloneNode(true) as HTMLElement;
+      copy.setAttribute("data-state", state);
+      copy.setAttribute("data-probe", "");
+      copy.removeAttribute("data-timed");
+      copy.removeAttribute("data-now");
+      past.n.parentElement!.appendChild(copy);
+      const b = copy.getBoundingClientRect();
+      return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 };
+    },
+    { which, state },
+  );
+  expect(placed, `a ${which} note behind the hit line`).not.toBeNull();
+  await page.waitForTimeout(100);
+  const png = await page.screenshot({ type: "png" });
+  return page.evaluate(
+    async ({ b64, at }) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const cv = document.createElement("canvas");
+      cv.width = img.naturalWidth;
+      cv.height = img.naturalHeight;
+      const g = cv.getContext("2d", { willReadFrequently: true })!;
+      g.drawImage(img, 0, 0);
+      const lin = (c: number) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+      const lum = (c: number[]) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+      const cr = (a: number[], b: number[]) => {
+        const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+        return (hi + 0.05) / (lo + 0.05);
+      };
+      const ring = (r0: number, r1: number) => {
+        const out: number[][] = [];
+        const R = Math.ceil(at.r * r1);
+        const d = g.getImageData(Math.floor(at.x - R), Math.floor(at.y - R), 2 * R + 1, 2 * R + 1).data;
+        for (let y = 0; y <= 2 * R; y++)
+          for (let x = 0; x <= 2 * R; x++) {
+            const k = Math.hypot(x - R, y - R) / at.r;
+            if (k >= r0 && k <= r1) out.push([...d.slice((y * (2 * R + 1) + x) * 4, (y * (2 * R + 1) + x) * 4 + 3)]);
+          }
+        return out;
+      };
+      // The fill: the median of a ring between the number and the outline.
+      const fillPx = ring(0.55, 0.72);
+      const med = [0, 1, 2].map((i) => fillPx.map((p) => p[i]).sort((a, z) => a - z)[fillPx.length >> 1]);
+      // The number: its strongest ink (97th percentile, so one stray pixel does not decide it).
+      const inner = ring(0, 0.5).sort((a, z) => cr(a, med) - cr(z, med));
+      return cr(inner[Math.floor(inner.length * 0.97)], med);
+    },
+    { b64: png.toString("base64"), at: placed! },
+  );
+}
+
 for (const theme of ["ember", "obsidian", "ivory"]) {
   test(`the flat neck's string names read at 4.5:1 in ${theme}`, async ({ page }) => {
     await openShot(page, "session-neck-first-chords", LAPTOP, theme);
@@ -225,7 +294,7 @@ for (const theme of ["ember", "obsidian", "ivory"]) {
     for (const h of hits) expect(h.ratio, JSON.stringify(h)).toBeGreaterThanOrEqual(4.5);
   });
 
-  test(`the Runway's quiet string names are full size and 3:1, its missed note's number 4.5:1, in ${theme}`, async ({ page }) => {
+  test(`the Runway's quiet string names are full size and 3:1, a missed or played note's number 4.5:1 at the line and deep in the past, in ${theme}`, async ({ page }) => {
     await openShot(page, "w3-runway-scalerun-playing", { width: 1400, height: 900 }, theme);
     const sizes = await page.evaluate(() =>
       [...document.querySelectorAll(".runway-names > span")].map((s) => ({ quiet: s.hasAttribute("data-context"), size: parseFloat(getComputedStyle(s).fontSize) })),
@@ -238,66 +307,21 @@ for (const theme of ["ember", "obsidian", "ivory"]) {
     for (const h of quiet) expect(h.ratio, JSON.stringify(h)).toBeGreaterThanOrEqual(3);
     // A missed note as it is judged: the last note behind the hit line, made a
     // miss, with the lane held still; its number against its own fill, read
-    // off the screen (the past's shade over it included).
+    // off the screen (the past's shade included, where it reaches).
     await page.evaluate(() => {
       window.requestAnimationFrame = () => 0;
     });
     await page.waitForTimeout(100);
-    const placed = await page.evaluate(() => {
-      const hit = document.querySelector(".runway-hit")!.getBoundingClientRect().left;
-      const past = [...document.querySelectorAll<HTMLElement>(".runway-note")]
-        .map((n) => ({ n, b: n.getBoundingClientRect() }))
-        .filter(({ n, b }) => b.right < hit - 2 && (n.textContent ?? "").trim().length > 0)
-        .sort((a, z) => z.b.left - a.b.left)[0];
-      if (!past) return null;
-      // A copy laid over it, so the Runway's own renders cannot take the miss back.
-      const miss = past.n.cloneNode(true) as HTMLElement;
-      miss.setAttribute("data-state", "clash");
-      miss.removeAttribute("data-timed");
-      past.n.parentElement!.appendChild(miss);
-      const b = miss.getBoundingClientRect();
-      return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 };
-    });
-    expect(placed, "a note behind the hit line").not.toBeNull();
-    await page.waitForTimeout(100);
-    const png = await page.screenshot({ type: "png" });
-    const missed = await page.evaluate(
-      async ({ b64, at }) => {
-        const img = new Image();
-        img.src = `data:image/png;base64,${b64}`;
-        await img.decode();
-        const cv = document.createElement("canvas");
-        cv.width = img.naturalWidth;
-        cv.height = img.naturalHeight;
-        const g = cv.getContext("2d", { willReadFrequently: true })!;
-        g.drawImage(img, 0, 0);
-        const lin = (c: number) => ((c /= 255) <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-        const lum = (c: number[]) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
-        const cr = (a: number[], b: number[]) => {
-          const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
-          return (hi + 0.05) / (lo + 0.05);
-        };
-        const ring = (r0: number, r1: number) => {
-          const out: number[][] = [];
-          const R = Math.ceil(at.r * r1);
-          const d = g.getImageData(Math.floor(at.x - R), Math.floor(at.y - R), 2 * R + 1, 2 * R + 1).data;
-          for (let y = 0; y <= 2 * R; y++)
-            for (let x = 0; x <= 2 * R; x++) {
-              const k = Math.hypot(x - R, y - R) / at.r;
-              if (k >= r0 && k <= r1) out.push([...d.slice((y * (2 * R + 1) + x) * 4, (y * (2 * R + 1) + x) * 4 + 3)]);
-            }
-          return out;
-        };
-        // The fill: the median of a ring between the number and the outline.
-        const fillPx = ring(0.55, 0.72);
-        const med = [0, 1, 2].map((i) => fillPx.map((p) => p[i]).sort((a, z) => a - z)[fillPx.length >> 1]);
-        // The number: its strongest ink (97th percentile, so one stray pixel does not decide it).
-        const inner = ring(0, 0.5).sort((a, z) => cr(a, med) - cr(z, med));
-        return cr(inner[Math.floor(inner.length * 0.97)], med);
-      },
-      { b64: png.toString("base64"), at: placed! },
-    );
-    expect(missed).toBeGreaterThanOrEqual(4.5);
+    const near = await chipContrast(page, "near", "clash");
+    const deepMiss = await chipContrast(page, "deep", "clash");
+    const deepPlayed = await chipContrast(page, "deep", "tone");
+    console.log(`[w3-contrast] ${theme} missed near ${near.toFixed(2)}, missed deep ${deepMiss.toFixed(2)}, played deep ${deepPlayed.toFixed(2)}`);
+    expect(near, "missed, at the hit line").toBeGreaterThanOrEqual(4.5);
+    // Deep in the past (the oldest whole chip on screen): the shade is drawn
+    // under the chips, so a played or missed result reads as it did at the
+    // line (w3-neck final panel D3; it was 4.0:1 played, 3.3-3.7 missed).
+    expect(deepMiss, "missed, deep in the past").toBeGreaterThanOrEqual(4.5);
+    expect(deepPlayed, "played, deep in the past").toBeGreaterThanOrEqual(4.5);
   });
 }
 
@@ -316,4 +340,61 @@ test("the Runway fills NOW's chips with the accent, one column at a time", async
   });
   expect(got.onsets).toBe(1);
   for (const bg of got.bg) expect(bg).toBe(got.want);
+});
+
+// The locked switch as the mocks draw it (§3; final panel D1): a dashed edge, no
+// track fill, the lit view in the ink on a wash inside a 1 px ring.
+for (const theme of ["ember", "ivory"]) {
+  test(`the locked view switch: dashed edge, no track, the lit view in the ink, in ${theme}`, async ({ page }) => {
+    await openShot(page, "session-playing", LAPTOP, theme);
+    const sw = page.locator('[data-testid="practice-view"]');
+    await expect(sw).toHaveAttribute("data-locked", "");
+    const st = await sw.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      const on = el.querySelector("button[data-on]")!;
+      const ocs = getComputedStyle(on);
+      const probe = document.createElement("i");
+      probe.style.color = "var(--l-ink)";
+      el.appendChild(probe);
+      const ink = getComputedStyle(probe).color;
+      probe.remove();
+      return { edge: cs.borderTopStyle, track: cs.backgroundColor, lit: ocs.color, ink, ring: ocs.boxShadow };
+    });
+    expect(st.edge).toBe("dashed");
+    expect(st.track).toBe("rgba(0, 0, 0, 0)");
+    expect(st.lit).toBe(st.ink);
+    expect(st.ring).toMatch(/inset/);
+    expect(st.ring).toMatch(/0px 0px 0px 1px/);
+  });
+}
+
+// A chord's name on the Runway never covers the next column's mark or a chip:
+// on a phone, where the columns are close, it goes above its mark or is left
+// out (final panel D4). Checked on the moving lane, several frames apart.
+test.describe("the Runway's chord names on a phone", () => {
+  test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
+  test("a chord's name touches no mark and no chip at 412", async ({ page }) => {
+    await openShot(page, "w3-runway-chords-playing", { width: 412, height: 915 });
+    await expect(page.locator(".runway-note").first()).toBeVisible();
+    let seen = 0;
+    for (let k = 0; k < 8; k++) {
+      const hits = await page.evaluate(() => {
+        const lane = document.querySelector(".runway-lanes")!.getBoundingClientRect();
+        const box = (el: Element) => el.getBoundingClientRect();
+        const inLane = (b: DOMRect) => b.right > lane.left && b.left < lane.right;
+        const names = [...document.querySelectorAll(".runway-chord")].map(box).filter(inLane);
+        const others = [...document.querySelectorAll(".runway-strum, .runway-note")].map(box).filter(inLane);
+        const out: string[] = [];
+        for (const n of names)
+          for (const o of others)
+            if (n.left < o.right - 0.5 && n.right > o.left + 0.5 && n.top < o.bottom - 0.5 && n.bottom > o.top + 0.5)
+              out.push(`${Math.round(n.left)},${Math.round(n.top)} over ${Math.round(o.left)},${Math.round(o.top)}`);
+        return { n: names.length, out };
+      });
+      seen += hits.n;
+      expect(hits.out).toEqual([]);
+      await page.waitForTimeout(400);
+    }
+    console.log(`[w3-d4] names seen over 8 frames: ${seen}`);
+  });
 });

@@ -92,6 +92,7 @@
   --l-mech: var(--accent-2, #8cc2ff);
   --l-on-tone: color-mix(in srgb, var(--l-tone) 14%, #000);
   --l-on-tens: color-mix(in srgb, var(--l-tens) 14%, #000);
+  --l-on-clash: color-mix(in srgb, var(--l-clash) 14%, #000);
   /* Shadows: black on a dark theme, a soft ink on a light one (below). */
   --l-shade: #000;
   /* The 1 px highlight along a filled button's top edge. */
@@ -160,6 +161,7 @@
   --l-shade: color-mix(in srgb, var(--text-primary) 40%, transparent);
   --l-on-tone: #fff;
   --l-on-tens: #fff;
+  --l-on-clash: #fff;
   --l-tone-text: color-mix(in oklab, var(--l-tone) 72%, var(--text-primary));
 }
 /* Ember is the learning side's own palette, kept to the value: the theme this
@@ -185,6 +187,7 @@
   --l-mech: #8cc2ff;
   --l-on-tone: #06170d;
   --l-on-tens: #06162a;
+  --l-on-clash: #240b11;
   --l-panel-on: rgba(50, 35, 18, 0.84);
   --l-met-fill: rgba(22, 84, 52, 0.88);
   --l-miss-fill: rgba(100, 28, 38, 0.9);
@@ -3913,10 +3916,7 @@
 .runway-note[data-state="clash"] {
   background: var(--l-clash);
   border-color: var(--l-clash);
-  color: color-mix(in srgb, var(--l-clash) 14%, #000);
-}
-:root[data-theme-group="light"] .runway-note[data-state="clash"] {
-  color: #fff;
+  color: var(--l-on-clash);
 }
 .runway-note[data-state="clash"][data-top]::after {
   content: "";
@@ -6585,6 +6585,10 @@ button.session-input-chip:hover {
   pointer-events: none;
   z-index: 1;
 }
+/* No room right of the mark (a phone): centred above it (final panel D4). */
+.runway .runway-chord[data-above] {
+  transform: translate(-50%, calc(-100% - var(--strum-mark) - 2px));
+}
 .runway .runway-hit {
   width: calc(var(--note, 32px) * 1.1);
   border-left: 0;
@@ -6648,7 +6652,18 @@ button.session-input-chip:hover {
   white-space: nowrap;
   pointer-events: none;
 }
-.session-viewswitch[data-locked] button[data-on] {
+/* Locked (w3-neck mocks §3; final panel D1): a dashed edge and no track
+   fill, the lit view in the ink on a 10% wash inside a 1 px line ring. As
+   specific as the segmented control's own rules, which drew a solid edge on
+   the card's fill over these. */
+.session-viewswitch[data-locked],
+.session-page .session-viewswitch[data-locked] {
+  border-style: dashed;
+  border-color: var(--l-line2);
+  background: transparent;
+}
+.session-viewswitch[data-locked] button[data-on],
+.session-page .session-viewswitch[data-locked] button[data-on] {
   color: var(--l-ink);
   background: color-mix(in srgb, var(--l-ink) 10%, transparent);
   box-shadow: inset 0 0 0 1px var(--l-line2);
@@ -6680,6 +6695,14 @@ button.session-input-chip:hover {
 }
 .runway .runway-hit {
   z-index: -1;
+}
+/* The past's shade is drawn under the chips (w3-neck final panel D3): it
+   quiets the lanes behind the line, never a result's number. */
+.runway .runway-past {
+  z-index: 0;
+}
+.runway .runway-strip {
+  z-index: 1;
 }
 
 /* A how-to's further lines (a variant's key and frets among them): under the
