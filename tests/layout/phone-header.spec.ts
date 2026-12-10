@@ -112,6 +112,7 @@ test.describe("the phone's top bar", () => {
   });
 
   test("says what is on the stage rather than which tab you are on", async ({ page }) => {
+    test.slow(); // three scenes, two languages
     /*
      * M12, then w3-polish ph-toolname (2026-12-10). At 360 the bar said
      * "Unsaved metr…", then the one word "Unsaved", which read as a warning

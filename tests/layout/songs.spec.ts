@@ -1023,7 +1023,9 @@ test.describe("the empty state", () => {
   test.describe("on a phone", () => {
     test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
     test("keeps \"Bring in a song you already have\"", async ({ page }) => {
-      await openShot(page, "songs-library", { width: 412, height: 915 });
+      // "songs-empty" has one song in the library and none open (the phone
+      // has no library rail to build "songs-library" from).
+      await openShot(page, "songs-empty", { width: 412, height: 915 });
       if (IN_ENGLISH) await expect(page.locator(".songs-empty-title")).toHaveText("Bring in a song you already have");
     });
   });
