@@ -29,6 +29,7 @@
       "neck3dRetry": "Tentar 3D de novo",
       "zoom": "Zoom",
       "zoomHint": "Aumenta ou diminui tudo na janela, neste computador",
+      "zoomNeedsMacos11": "O zoom requer o macOS 11 ou posterior.",
       "zoomKeys": "<k>{{mod}} +</k> / <k>{{mod}} −</k> ou <k>{{mod}}</k> + roda do mouse, em qualquer lugar do Yames. <k>{{mod}} 0</k> volta para {{base}}.",
       "zoomToastBack": "<k>{{mod}} 0</k> volta para {{base}}",
       "transitions": {
