@@ -161,6 +161,54 @@ test.describe("the section index's highlight (w3-polish settings-rail)", () => {
     }
     expect(wrong, "the rail lit another section than the one clicked").toEqual([]);
   });
+
+  // Final panel, fix 2: a click, then scrolling on to another section during
+  // the smooth scroll. The release at the scroll's end looked at nothing and
+  // the clicked tick stayed lit over a section no longer in view.
+  test("a click followed by scrolling on lights the section the scroll reached", async ({ page }) => {
+    test.slow();
+    await openShot(page, "settings-update", { width: 1440, height: 900 });
+    const ticks = page.locator(".settings-timeline .stl-tick");
+    expect(await ticks.count(), "no rail").toBeGreaterThan(3);
+    const clicked = 1;
+    const top = () => page.evaluate(() => document.querySelector<HTMLElement>(".view-transition-wrapper")!.scrollTop);
+    const before = await top();
+    await ticks.nth(clicked).click({ force: true });
+    // Straight on, once the smooth scroll is moving: the player scrolls on,
+    // well past the clicked section. (Headless Chromium lets the click's
+    // smooth scroll swallow page.mouse.wheel's deltas, so the onward scroll
+    // is a smooth scrollBy: the same events, scroll steps and one scrollend,
+    // all while the click still holds.)
+    await expect.poll(top, { timeout: 2000, intervals: [16] }).not.toBe(before);
+    await page.evaluate(() => {
+      document.querySelector<HTMLElement>(".view-transition-wrapper")!.scrollBy({ top: 2400, behavior: "smooth" });
+    });
+    const expected = await page.evaluate(async () => {
+      const c = document.querySelector<HTMLElement>(".view-transition-wrapper")!;
+      let last = -1;
+      let still = 0;
+      while (still < 4) {
+        await new Promise((r) => setTimeout(r, 100));
+        still = c.scrollTop === last ? still + 1 : 0;
+        last = c.scrollTop;
+      }
+      await new Promise((r) => setTimeout(r, 700));
+      // The rail's own rule: the last section whose top has passed 30 % of
+      // the view, or the last one at the sheet's end.
+      const r = c.getBoundingClientRect();
+      const line = r.top + r.height * 0.3;
+      const els = [...c.querySelectorAll("section.settings-section, section.hotkeys-section")];
+      let best = 0;
+      els.forEach((el, i) => {
+        if (el.getBoundingClientRect().top <= line) best = i;
+      });
+      if (c.scrollTop + c.clientHeight >= c.scrollHeight - 2) best = els.length - 1;
+      return best;
+    });
+    expect(expected, "the onward scroll did not carry the sheet past the clicked section").not.toBe(clicked);
+    const lit = await ticks.evaluateAll((els) => els.findIndex((e) => e.classList.contains("stl-active")));
+    expect(lit).toBe(expected);
+  });
 });
 
 /*

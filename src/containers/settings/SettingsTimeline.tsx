@@ -75,6 +75,9 @@ export default function SettingsTimeline({ sections, containerRef }: SettingsTim
   // never let a short last section win at all.
   const clickHoldRef = useRef<number | null>(null);
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The last clicked section, kept lit after the hold only while it is still
+  // where the click put it (final panel, fix 2).
+  const clickedRef = useRef<number | null>(null);
   const tickRefs = useRef<(HTMLDivElement | null)[]>([]);
   const tipRefs = useRef<(HTMLDivElement | null)[]>([]);
   const railRef = useRef<HTMLDivElement | null>(null);
@@ -144,6 +147,7 @@ export default function SettingsTimeline({ sections, containerRef }: SettingsTim
       const viewBottom = containerRect.bottom - 56;
       const line = viewTop + containerRect.height * 0.3;
       const atEnd = container.scrollTop + container.clientHeight >= container.scrollHeight - 2;
+      let clickedHere = false;
       sectionEls.forEach((el, i) => {
         const rect = el.getBoundingClientRect();
 
@@ -161,19 +165,34 @@ export default function SettingsTimeline({ sections, containerRef }: SettingsTim
         }
 
         if (rect.top <= line) best = i;
+        // The clicked section stays lit while its top sits between the view's
+        // top and the 30 % line, or the sheet is at its end with it in view.
+        if (i === clickedRef.current) {
+          clickedHere = (rect.top >= viewTop - 2 && rect.top <= line) || (atEnd && overlap > 0);
+        }
       });
       if (atEnd) best = sectionEls.length - 1;
 
-      if (clickHoldRef.current === null) setActiveIdx(best);
+      if (clickHoldRef.current !== null) return;
+      if (clickedHere && clickedRef.current !== null) {
+        setActiveIdx(clickedRef.current);
+      } else {
+        clickedRef.current = null;
+        setActiveIdx(best);
+      }
     };
 
     const releaseHold = () => {
+      const held = clickHoldRef.current !== null;
       // An update queued by the scroll's last step would run after the
       // release and relight whatever is passing the line; drop it.
-      if (clickHoldRef.current !== null) cancelAnimationFrame(rafId);
+      if (held) cancelAnimationFrame(rafId);
       if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
       holdTimerRef.current = null;
       clickHoldRef.current = null;
+      // Then look once: the player may have scrolled on (a wheel during the
+      // smooth scroll) and the clicked section is no longer the one in view.
+      if (held) update();
     };
 
     const onScroll = () => {
@@ -207,7 +226,9 @@ export default function SettingsTimeline({ sections, containerRef }: SettingsTim
       window.removeEventListener("resize", measure);
       container.removeEventListener("scroll", onScroll);
       container.removeEventListener("scrollend", releaseHold);
-      releaseHold();
+      if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+      clickHoldRef.current = null;
       cancelAnimationFrame(rafId);
       cancelAnimationFrame(initId);
       clearTimeout(initTimer);
@@ -222,6 +243,7 @@ export default function SettingsTimeline({ sections, containerRef }: SettingsTim
       const sectionEls = container.querySelectorAll("section.settings-section, section.hotkeys-section");
       if (sectionEls[idx]) {
         clickHoldRef.current = idx;
+        clickedRef.current = idx;
         setActiveIdx(idx);
         // Released by the scroll's end; this covers a click that scrolls
         // nothing (the section is already where it would go).
