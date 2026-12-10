@@ -12,8 +12,10 @@ import { installSettings, type FakeStore } from "../test/parity/store";
 import {
   applyStoredUiZoom,
   getUiZoom,
+  getUiZoomSupported,
   installZoomInput,
   resetUiZoomForTest,
+  resetUiZoomSupportForTest,
   setUiZoom,
   subscribeZoomToast,
   takeRunning,
@@ -24,6 +26,7 @@ import {
   UI_ZOOM_KEY,
   ZOOM_STEPS,
   zoomKeyAction,
+  zoomSupport,
 } from "./uiZoom";
 
 const ZOOM_CMD = "plugin:webview|set_webview_zoom";
@@ -35,7 +38,11 @@ let uninstall: () => void = () => {};
 
 beforeEach(async () => {
   resetUiZoomForTest();
+  resetUiZoomSupportForTest();
   store = await installSettings();
+  // The app has answered "this computer can zoom" (the mocks' default), as
+  // it has long before the player's first key in the real app.
+  await zoomSupport();
 });
 afterEach(() => {
   uninstall();
@@ -395,5 +402,62 @@ describe("the tech review's fixes", () => {
     expect(takeRunning()).toBe(true);
     expect(document.querySelector(TAKE_RUNNING)).toBe(body);
     page.remove();
+  });
+});
+
+describe("a Mac older than macOS 11 (card #178)", () => {
+  // Its WKWebView has no `setPageZoom:`: the webview's zoom call would crash
+  // the app (src-tauri/src/ui_zoom.rs). Nothing may reach the webview there.
+  beforeEach(() => {
+    resetUiZoomSupportForTest();
+    setInvokeResponse("ui_zoom_supported", false);
+    mockInvoke.mockClear();
+  });
+
+  it("never calls the webview's zoom: not at start-up, not from Settings, the keys or the wheel", async () => {
+    store.values.set(UI_ZOOM_KEY, 1.25);
+    await applyStoredUiZoom();
+    setUiZoom(0.8, "settings");
+    uninstall = installZoomInput(window, true);
+    await flush();
+    const k = key({ key: "=", code: "Equal", metaKey: true });
+    const w = wheel({ deltaY: -100, ctrlKey: true });
+    await flush();
+    await flush();
+    expect(zoomCalls()).toEqual([]);
+    expect(getUiZoom()).toBe(1);
+    // The keys and the wheel are left to the page, not taken for a zoom that is not there.
+    expect(k.defaultPrevented).toBe(false);
+    expect(w.defaultPrevented).toBe(false);
+    expect(getUiZoomSupported()).toBe(false);
+  });
+
+  it("a zoom chosen before the app has answered is never sent to the webview", async () => {
+    let answer: (v: boolean) => void = () => {};
+    setInvokeResponse("ui_zoom_supported", () => new Promise<boolean>((r) => (answer = r)));
+    setUiZoom(1.25, "settings");
+    await flush();
+    expect(zoomCalls()).toEqual([]);
+    answer(false);
+    await flush();
+    await flush();
+    expect(zoomCalls()).toEqual([]);
+  });
+
+  it("a failed question is a no, and so is anything but a plain yes", async () => {
+    setInvokeResponse("ui_zoom_supported", () => Promise.reject(new Error("no such command")));
+    expect(await zoomSupport()).toBe(false);
+    resetUiZoomSupportForTest();
+    setInvokeResponse("ui_zoom_supported", "true");
+    expect(await zoomSupport()).toBe(false);
+  });
+
+  it("asks the app once, whatever the number of calls", async () => {
+    setInvokeResponse("ui_zoom_supported", true);
+    await Promise.all([zoomSupport(), zoomSupport(), applyStoredUiZoom()]);
+    setUiZoom(1.1, "settings");
+    await flush();
+    expect(mockInvoke.mock.calls.filter(([c]) => c === "ui_zoom_supported")).toHaveLength(1);
+    expect(zoomCalls()).toEqual([{ label: "main", value: 1.1 }]);
   });
 });

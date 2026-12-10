@@ -60,6 +60,8 @@ export const DEFAULT_TEST_STATE: AppState = {
 type InvokeFn = (args?: Record<string, unknown>) => unknown | Promise<unknown>;
 
 const DEFAULT_INVOKE_MAP: Record<string, InvokeFn> = {
+  // The player's zoom: this computer can zoom (settings/uiZoom.ts).
+  ui_zoom_supported: () => true,
   // App state
   get_state: () => DEFAULT_TEST_STATE,
   // The phone's microphone prompt (M7): allowed, unless a test says not.
