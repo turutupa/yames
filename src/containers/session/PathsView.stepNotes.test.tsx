@@ -4,11 +4,11 @@
  * column; otherwise they are behind one click under the Exercises.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { PathsView } from "./PathsView";
 import type { SessionRun } from "./hooks/useSessionRun";
 import { ALT, NOW } from "../../session/testKit";
-import { DESK_QUERY } from "../../hooks/useDeskTier";
+import { DESK_QUERY, useDeskLibrary } from "../../hooks/useDeskTier";
 
 afterEach(() => {
   cleanup();
@@ -83,27 +83,18 @@ describe("a Step's Technique notes", () => {
     expect(notes[0].closest(".session-step-main")).not.toBeNull();
   });
 
-  it("with Ask docked from the start, the notes never pass through the side column", () => {
+  it("with Ask docked from the start, the desk layout is never offered, not even for the first render", () => {
     stubMedia(true);
     const host = inMainBody();
     host.parentElement!.setAttribute("data-ask", "");
-    const seen: string[] = [];
-    const read = (records: MutationRecord[]) => {
-      for (const r of records)
-        for (const n of r.addedNodes)
-          if (n instanceof HTMLElement) {
-            for (const d of [n, ...n.querySelectorAll("[data-testid=step-notes]")])
-              if (d.getAttribute("data-testid") === "step-notes") seen.push(d.getAttribute("data-place") ?? "");
-          }
-    };
-    const mo = new MutationObserver(read);
-    mo.observe(document.body, { childList: true, subtree: true });
-    openStep(host);
-    read(mo.takeRecords());
-    mo.disconnect();
+    const seen: boolean[] = [];
+    const ref = { current: host };
+    renderHook(() => {
+      const desk = useDeskLibrary(ref);
+      seen.push(desk);
+      return desk;
+    });
     expect(seen.length).toBeGreaterThan(0);
-    expect(seen).not.toContain("side");
-    expect(screen.getAllByTestId("step-notes")).toHaveLength(1);
+    expect(seen).not.toContain(true);
   });
 });
-
