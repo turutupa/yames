@@ -27,6 +27,10 @@ listed here, not fixed in a leg.
 | `onboarding:onboarding.welcome.moreLooks` (moved) | pending | fw-wizard | "More themes in Settings" (the old `soundLook.moreThemes`, unchanged) |
 | `onboarding:onboarding.welcome.setupMobile` (new) | pending | fw-wizard | "Set me up" (the old `welcome.setup` without its "(about two minutes)", on a phone) |
 | `onboarding:onboarding.ready.lead` / `leadNext` (new) | pending | fw-wizard | "Your first/next Session is waiting on Today." (the first sentence of the old `ready.subtitle` / `subtitleNext` outside English) |
+| `session:session.view.noRunway` (new) | pending | w3-neck | "This Exercise has no Runway" (the greyed Runway segment's tooltip on a theory Take) |
+| `settings:settings.appearance.neck3d` (changed) | pending | w3-neck | "Realistic neck" (was "3D fretboard") |
+| `settings:settings.appearance.neck3dHint` (changed) | pending | w3-neck | "Draws the neck in 3D. The flat neck is easier to read." |
+| `settings:settings.appearance.neck3dModes.on` (new; `.auto` removed) | pending | w3-neck | "On" (the row is Off / On now, Off the default) |
 
 Legs of the same night with no new or changed key: cpuchk, router, flaky.
 

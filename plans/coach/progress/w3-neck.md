@@ -1,0 +1,173 @@
+# w3-neck: the Take's neck views (wave 3, 2026-12-09)
+
+Branch `w3-neck`, off `wave3` at 202c2fde. Merges cleanly into `wave3` as it
+stands now (2142ee00, after w3-small): `git merge-tree` reports no conflict.
+
+The owner, on Windows with a 32-inch 2560x1440 monitor: "the realistic neck I
+didn't really like at all. It was not very readable. The other 2 views were
+better." The designer and the guitarist reviewer decided: the flat neck by
+default, the 3D neck as an opt-in, the Runway as the default view.
+
+Pictures and numbers: `~/projects/fw-shots/w3-neck/` (`before/`, `after/`,
+`measure.py` from the baseline step; `numbers2.py` measures the fret numbers
+off the pictures, `table.py` makes the table below).
+
+## Commits
+
+| commit | what | verdict |
+|---|---|---|
+| 68c2e89e | test: the readability study's 10 `w3-*` scenes and `w3-neck-shots.spec.ts` (pictures, skipped unless `W3_NECK_SHOTS_DIR`) | KEPT (the baseline's tooling) |
+| ddd59ce9 | A. Runway is the desktop default for a player who never chose; a theory Take shows the Neck, Runway greyed out with "This Exercise has no Runway", V skips it; the stored choice is kept | FIXED (default was the Neck; a theory Take said "Runway" over a straight-on neck whose digits changed meaning) |
+| b088406d | B. the flat neck by default everywhere; "Realistic neck" Off/On in Settings; no three.js fetched for a flat player; harness opt-in for the 3D specs | FIXED |
+| ea2e1dc1 | C. the 3D neck: halos at most 1.15 of a marker, no string recolouring, thicker and stronger quiet outlines, fret numbers under the board at the flat neck's size, every fret | FIXED |
+| 859f03ec | D. flat neck fret numbers grow at 2560, strings named; Runway missed number on its tint, quiet string names full size | FIXED |
+| 2458436c | test: the stage scenes take the opt-in; theory Takes in runway/short-window specs are the Neck view; `today-returning` pins the Neck | FIXED (specs followed the change, none weakened) |
+| ec2a3296 | D. Runway's missed number on paper (12% tint on light themes); its layout check reads a real miss off the screen | FIXED (the first check measured a green note: React put the state back) |
+| b0dc0fea | C. two-digit fret numbers as tall as one-digit ones | FIXED (18 px "12" beside 22 px "9" at 1280) |
+| 193c5470 | C/D. numbers sized by the face's own figure height (Ivory's serif); flat 0.43 of the spacing past 30 px | FIXED (Ivory 20 / 37-39 px) |
+| 76397633 | C. a pluck flashes the marker's own halo, not a glow at the fret beside a stepped-aside marker; string names 5:1 on the page | FIXED (seen in the chord shot; Ivory names 4.47) |
+| 64f1b137 | D. a clear gap between the names and the open strings' tokens | FIXED (4 px at 1280) |
+
+## A. The default view
+
+- `DEFAULT_PRACTICE_VIEW` = "runway" on a desktop, "tab" on a phone. An absent
+  or unknown `practiceView` is "never chose"; neck/runway/tab stored is kept.
+- Nothing writes the key but a choice: `setPracticeView` (the switch, V,
+  Settings, the coach's `set_setting`). The read had no `.catch`; a failing
+  read now keeps the in-memory default and writes nothing. Tested.
+- Flash: the stored view is read when the learning side opens (Today), long
+  before a Session screen shows, so a Neck chooser sees no Runway first in
+  practice. A Session opened straight from a cold start before the store
+  answers would show the Runway for that moment; not changed (it would need a
+  "not known yet" state in `useSessionRun`, a shared file).
+- The one-time "Switch views any time" hint (`ViewHint`) is not rendered
+  anywhere today; nothing to change.
+- Frozen and left alone: `src/coach/ask/choicePrompt.ts`, coach eval/train
+  (`evalWorld.ts` keeps `practiceView: "neck"` as its world default).
+- Theory: `takeHasRunway`/`shownPracticeView` (runwayModel.ts). SessionView
+  routes a theory Take with the Runway chosen to the ordinary Neck screen;
+  the switch lights Neck, Runway is `aria-disabled` (not `disabled`, so its
+  tooltip shows), Tab stays selectable. `RunwayTake`'s theory branches are now
+  unreachable; left in place.
+
+## B. The 3D neck is an opt-in
+
+- `stage.neck3d`: absent/unknown/"off" = flat; "auto" (only ever written by
+  switching the old row off and on again) and "on" (written from now on) =
+  3D. `readNeck3d` is the one reader; `wantsFlat` = not "on", or forceFlat.
+- `prefsKnown`: until the store answers the stage does not decide; the
+  engine's chunk is fetched only once a player is known to want 3D. A 3D
+  player whose prefs are already known loads chunk and prefs together as
+  before. The prefs are read when the stage controller is created, so the
+  prewarm on Today knows. Layout check: no request for `stage3d/engine` or
+  three on Today (prewarm) or in a Take for a player who never asked.
+- Slow-machine guard, Direct3D retry, Try 3D again: unchanged; none can turn
+  3D on for someone who did not ask (prefs.test). Settings offers the retry
+  only to a player who opted in.
+- Take rate: a 3D player's engine gives its tier as before. A flat player has
+  no engine; the stage now gives the tier the GPU's name would get
+  (`pickTier` on `webglRenderer()`), so a software renderer still holds the
+  runway and the tab to 30. takeRate.ts not touched.
+- Today/Paths/Progress carry no `data-neck3d` now (what slow machines always
+  had): their own backdrop. Looked at in Ember and Ivory: fine.
+- Harness: absent = the true default. `optInNeck3d(page)` (fits.ts, an init
+  script) or `?neck3d=on` or a scene's `neck3d` opts in. Specs about the 3D
+  engine opt in: stage, neck, neck-after, smooth, smooth-measure, gpu-probe,
+  chords. `?nogl=1` unchanged. Take scenes written while the Neck was the
+  default pin it for a desktop (`deskView: "neck"`, 15 scenes and
+  `today-returning`).
+
+## C. The 3D neck during a Take
+
+Done: halos, no string recolouring, quiet outlines, fret numbers (place,
+size, every fret, two digits, the face's figure height), a flash on the
+marker itself. Sizing work happens per view change, never per frame;
+nothing new per frame, no postprocessing; draw-on-demand and the scheduler
+tests unchanged.
+
+Skipped (risk to the framing and rig tests and to other pages' views):
+4, framing only the frets in use (the fast passage frames frets 4 to 18 for
+notes on 8 to 12, so its markers are small at 1280); 5, squaring the camera
+(the slight tilt also makes the numbers' gap vary from about 7 to 15 px
+across the width at 2560). Both are the next things to do for the 3D neck
+if the owner wants it better still.
+
+## D. The default pictures
+
+- Flat neck numbers: 0.62 of the string spacing up to 30 px (a laptop's, unchanged), then 0.43 of it.
+- Flat neck string names: e B G D A E in a gutter left of the board, the size of the unmarked numbers, `stringName` (ink toward 5:1 on the page).
+- Runway: missed number in the ink on `--l-miss-fill` (12% on light themes) in its red ring; quiet string names full size in `--l-faint`.
+
+## Before / after (fw-shots/w3-neck/before vs after; min over the shots of each theme)
+
+| target | theme | before | after | goal |
+|---|---|---|---|---|
+| 3D NOW fill vs around | ember | 1.32 | 5.53 | 4.5 |
+| 3D NOW fill vs around | obsidian | 1.36 | 5.99 | 4.5 |
+| 3D NOW fill vs around | ivory | 2.96 | 5.40 | 3.5 |
+| 3D resting outline vs around | ember / obsidian / ivory | 1.64 / 1.71 / 2.04 | 3.23 / 3.27 / 3.44 | 3 |
+| 3D missed marker vs around | ember / obsidian / ivory | 1.98 / 1.95 / 3.79 | 4.57 / 4.32 / 5.17 | 3 |
+| 3D strings recoloured green, chord shot | ember, obsidian, ivory x 1280, 2560 | 6, 6, 6, 5, 0, 4 | 0 in all six | 0 |
+| 3D fret numbers' gap under the board, px | 1280 / 2560 | about 35 / 90 | 2-9 / 7-15 (typ. 5 / 11) | <= 12 at 2560 |
+| 3D marked fret number digits, px | 1280 / 2560 | 12-16 / 26-42 | 21-23 / 38-42 | >= 21 / grow |
+| 3D unmarked digits, px (Ember, Obsidian) | 1280 / 2560 | 8-10 / about 28 | 14-15 / 27-29 | >= 14 |
+| 3D fret numbers in the fast passage | | 12 then 15 | every fret, 4 to 18 | no gaps |
+| flat marked fret number digits, px | 1280 / 2560 | 20-22 / 21-22 | 19-22 (unchanged) / 40-46 | 40 at 2560 |
+| flat string names | | none | e B G D A E, >= 4.5:1 (neck-default.spec, 3 themes) | 4.5 |
+| Runway missed number vs its fill, just behind the line (scalerun) | ember / obsidian / ivory | 3.65 / 3.54 / 3.65 | 8.04 / 6.98 / 6.17 | 4.5 |
+| same, deep in the past shade (fast) | ember / obsidian / ivory | 2.58 / 2.51 / 2.63 | 5.46 / 4.74 / 3.61 | 4.5 |
+| Runway quiet string names | | 12 px at 45% | the used names' size, >= 3:1 (spec) | same size, 3:1 |
+
+Ivory's figures are old-style in its number face, so its unmarked digits
+measure 10-15 px depending on the figure. The Runway's missed number on
+Ivory far into the past (3.6:1) is held down by the past's shade itself (a
+light overlay up to 55% over everything left of the line): no pair of
+colours reaches 4.5 under it on paper. Changing the shade is a Runway
+design decision, not made here.
+
+## Evidence that each fix's test fails without it
+
+- A: default back to "neck": 5 tests fail (view test 3, runwayModel 1); the
+  switch without `aria-disabled`/guard: its test fails.
+- B: `readNeck3d` reading absent as 3D: 3 prefs tests fail; `prefsKnown`
+  ignored: the opted-in prewarm test fails (no chunk loaded).
+- C: wave3's guitar.ts under guitar.markers.test: 3 of 4 fail (halo extent,
+  string recolour, numbers' anchor/every fret); the marker-flash fix: its
+  test fails with the early `return` removed.
+- D: names off: the names test fails; quiet names CSS back: fails (12 vs 22
+  px); missed-note CSS back: fails at 1.9 / 2.2 / 3.5:1.
+- Not covered by a test that can fail: `fretNumberInk` (the face's measured
+  figure height; happy-dom has no 2D canvas) and the flat player's GPU-name
+  tier. Evidence for the first is the pixel measure above.
+
+## Gates (job queue, low priority; the DGX at load 70-110 throughout)
+
+- `npx tsc --noEmit`: clean (direct, nice).
+- vitest, full: `yames-w3-neck-vitest2` 578 files, 54863 passed. After the
+  last C/D commits: `yames-w3-neck-vitest3` 5 failures, all waitFor/timing
+  under load (useSessionRun hearHold/input/loop/preview first-load waits,
+  choicePrompt's 500 ms bound); the same 5 files re-run: 56/56 pass. The
+  stage, settings, highway, view and parity files on the final commit: 650
+  passed.
+- Layout, `yames-w3-neck-final2`: 630 passed, 3 failed, 5 skipped (stage,
+  neck, neck-after, runway, runway-align-shots, session, session-contrast,
+  session-polish, settings, phone-bar, phone-header, phone-learning,
+  phone-tabs, phone-transport, short-window, chords, gpu-probe, neck-default,
+  listen, tour). The 3: Ivory's string names at 4.47 (fixed in 76397633),
+  `session-between` in ja (the harness timed out waiting for the Take) and
+  the tour's phone result button (90 s timeout); re-run: 6/6 pass.
+- smooth.spec, `--workers=1`: 17 of 18; the runway's long task (84 ms) did
+  not hold: the same test three times on wave3 and on this branch, queued
+  side by side (`yames-w3-neck-smooth-runway-base`, `-mine`): 6/6 both.
+- After the last commit (`yames-w3-neck-after3`): neck-default and stage, 31 passed.
+- Pictures: `yames-w3-neck-final2` (78, one flaky retry), re-shot after the
+  flash and name fixes (`-after2`, `-after3`).
+
+## Seen, for other legs
+
+- Tab does not grow at 2560 (27.9 px numbers at 2560 against 27.1 at 1280): sizing leg.
+- Chord changes: markers of the next chord overlap and the "next" tag sits on
+  the open strings' tokens (chord shots, both necks): Take content.
+- The flat neck's own NOW glow (3.5 marker radii) is unchanged; it reads (flat NOW 3.8-10:1) but is the same kind of halo C removed from the 3D neck.
+- The Runway's past shade caps contrast on paper (above).
+- Phone: the flat default applies to phones too (as the brief says); the phone keeps the Tab as its default view.
