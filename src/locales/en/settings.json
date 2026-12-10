@@ -29,7 +29,7 @@
       "neck3dRetry": "Try 3D again",
       "zoom": "Zoom",
       "zoomHint": "Make everything in the window bigger or smaller, on this computer",
-      "zoomKeys": "<k>{{mod}} +</k> / <k>{{mod}} −</k> or {{mod}} + mouse wheel, anywhere in Yames. <k>{{mod}} 0</k> goes back to {{base}}.",
+      "zoomKeys": "<k>{{mod}} +</k> / <k>{{mod}} −</k> or <k>{{mod}}</k> + mouse wheel, anywhere in Yames. <k>{{mod}} 0</k> goes back to {{base}}.",
       "zoomToastBack": "<k>{{mod}} 0</k> back to {{base}}",
       "transitions": {
         "off": "Off",

@@ -29,7 +29,7 @@
       "neck3dRetry": "重新嘗試 3D",
       "zoom": "縮放",
       "zoomHint": "在這台電腦上放大或縮小視窗中的所有內容",
-      "zoomKeys": "在 Yames 的任何地方按 <k>{{mod}} +</k> / <k>{{mod}} −</k>，或按住 {{mod}} 捲動滑鼠滾輪。<k>{{mod}} 0</k> 回到 {{base}}。",
+      "zoomKeys": "在 Yames 的任何地方按 <k>{{mod}} +</k> / <k>{{mod}} −</k>，或按住 <k>{{mod}}</k> 捲動滑鼠滾輪。<k>{{mod}} 0</k> 回到 {{base}}。",
       "zoomToastBack": "<k>{{mod}} 0</k> 回到 {{base}}",
       "transitions": {
         "off": "關閉",

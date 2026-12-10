@@ -60,7 +60,7 @@ describe("the Zoom row", () => {
     mount();
     const keys = screen.getByTestId("zoom-keys");
     expect(keys.textContent).toBe("Ctrl + / Ctrl − or Ctrl + mouse wheel, anywhere in Yames. Ctrl 0 goes back to 100%.");
-    expect([...keys.querySelectorAll("kbd")].map((k) => k.textContent)).toEqual(["Ctrl +", "Ctrl −", "Ctrl 0"]);
+    expect([...keys.querySelectorAll("kbd")].map((k) => k.textContent)).toEqual(["Ctrl +", "Ctrl −", "Ctrl", "Ctrl 0"]);
   });
 
   it("a click zooms the window to that step in one go, keeps it, and checks only it", async () => {
