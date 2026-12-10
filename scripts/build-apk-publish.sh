@@ -91,6 +91,12 @@ if ! have_gen; then
   say "the generated Tauri files are not in this worktree: $n run fingerprint(s) of tauri's build script removed"
 fi
 
+# --- gradle's old APKs ---------------------------------------------------------
+# Gradle leaves an up-to-date APK as it is. When this version was built before, that APK is older
+# than the run's overlay and build-android-local.sh's `find -newer "$overlay"` rejects it
+# ("no signed APK found"). Start every build from an empty outputs folder.
+rm -rf "$gen/build/outputs/apk"
+
 say "worktree $WT at $(git rev-parse --short HEAD), version $YAMES_BETA_VERSION, target $CARGO_TARGET_DIR"
 t0=$(date +%s)
 bash "$runner"
