@@ -389,17 +389,29 @@ export function OnboardingWizard({
     // asked for on mount): until then its body holds only the summary. When
     // a chosen option turns up and focus is still where this put it, it
     // moves there, as it would have had the option been there at once.
+    // Only while the player has not acted: the first key or pointer press
+    // after this ends the follow. Enter on a <summary> leaves focus where it
+    // was, so "focus is still here" alone let a late answer (Coach cards
+    // after the disclosure was opened, a pedal connecting on Hands-free)
+    // pull focus from under the player.
     const placed = document.activeElement;
+    const stop = () => {
+      observer.disconnect();
+      document.removeEventListener("keydown", stop, true);
+      document.removeEventListener("pointerdown", stop, true);
+    };
     const observer = new MutationObserver(() => {
       const late = [...body.querySelectorAll<HTMLElement>(SELECTED)].find((el) => el.matches(FOCUSABLE));
       if (!late) return;
-      observer.disconnect();
+      stop();
       if (document.activeElement === placed && lastInputRef.current === "keyboard") {
         late.focus({ preventScroll: true });
       }
     });
     observer.observe(body, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-pressed", "disabled"] });
-    return () => observer.disconnect();
+    document.addEventListener("keydown", stop, true);
+    document.addEventListener("pointerdown", stop, true);
+    return stop;
   }, [open, current]);
 
   // --- Keyboard ------------------------------------------------------------

@@ -211,6 +211,70 @@ describe("wizard shell", () => {
     expect(document.activeElement).toBe(off);
   });
 
+  // Final panel, fix 1: the follow ends once the player acts. Enter on a
+  // <summary> leaves focus where it was, so a late answer (a pedal connecting
+  // on Hands-free, the Coach cards after the disclosure was opened) must not
+  // pull focus from under the player.
+  it("a chosen option that turns up after the player pressed a key does not take focus", async () => {
+    let press: () => void = () => {};
+    function LateStep() {
+      const [pressed, setPressed] = useState(false);
+      useEffect(() => {
+        press = () => setPressed(true);
+      }, []);
+      return (
+        <div className="onboarding-step">
+          <details>
+            <summary>More</summary>
+            <p>text</p>
+          </details>
+          <button type="button" aria-pressed={pressed}>Pedal</button>
+        </div>
+      );
+    }
+    const steps = ONBOARDING_STEPS.map((s) => (s.id === "hands-free" ? { ...s, Component: LateStep } : s));
+    setup({ state: stateAt("hands-free", ["welcome", "instrument", "hands-free"]), steps });
+    const summary = screen.getByText("More");
+    expect(document.activeElement).toBe(summary);
+    fireEvent.keyDown(summary, { key: "Enter" });
+    await act(async () => press());
+    expect(screen.getByRole("button", { name: "Pedal" })).toHaveAttribute("aria-pressed", "true");
+    expect(document.activeElement).toBe(summary);
+  });
+
+  it("the coach cards arriving after the player pressed a key leave focus where the player is", async () => {
+    setup({ state: stateAt("coach", ["welcome", "instrument", "coach"]) });
+    const placed = document.activeElement as HTMLElement;
+    fireEvent.keyDown(placed, { key: "Enter" });
+    const off = await screen.findByTestId("coach-tier-off");
+    await act(async () => {});
+    expect(off).toHaveAttribute("aria-pressed", "true");
+    expect(document.activeElement).toBe(placed);
+  });
+
+  it("with the player idle, a chosen option that turns up late still takes focus", async () => {
+    let press: () => void = () => {};
+    function LateStep() {
+      const [pressed, setPressed] = useState(false);
+      useEffect(() => {
+        press = () => setPressed(true);
+      }, []);
+      return (
+        <div className="onboarding-step">
+          <details>
+            <summary>More</summary>
+          </details>
+          <button type="button" aria-pressed={pressed}>Pedal</button>
+        </div>
+      );
+    }
+    const steps = ONBOARDING_STEPS.map((s) => (s.id === "hands-free" ? { ...s, Component: LateStep } : s));
+    setup({ state: stateAt("hands-free", ["welcome", "instrument", "hands-free"]), steps });
+    expect(document.activeElement).toBe(screen.getByText("More"));
+    await act(async () => press());
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Pedal" }));
+  });
+
   it("on a touch screen, focuses the dialog itself, so no control wears a ring it was not tabbed to", () => {
     const real = window.matchMedia;
     window.matchMedia = ((q: string) => ({ matches: q === "(pointer: coarse)", media: q, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
