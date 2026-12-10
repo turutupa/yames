@@ -9,13 +9,13 @@ describe("markers at one fret on neighbouring strings", () => {
     expect(steppedAside([{ s: 2, f: 5, kind: "now" }, { s: 3, f: 5, kind: "box" }]).size).toBe(0);
   });
 
-  it("step aside only where two would touch, and never both of a pair", () => {
+  it("at the flat neck's sizes no two touch on neighbouring strings (w3-neck mocks: two NOWs keep 0.14 spacings apart)", () => {
     const touching = [
       { s: 2, f: 5, kind: "now" as const },
-      { s: 3, f: 5, kind: "next" as const },
-      { s: 4, f: 5, kind: "box" as const },
+      { s: 3, f: 5, kind: "now" as const },
+      { s: 4, f: 5, kind: "next" as const },
     ];
-    expect([...steppedAside(touching)]).toEqual(["3:5"]);
+    expect([...steppedAside(touching)]).toEqual([]);
     // Open strings are tokens by the nut, never moved.
     expect(steppedAside([{ s: 1, f: 0, kind: "now" }, { s: 2, f: 0, kind: "next" }]).size).toBe(0);
   });

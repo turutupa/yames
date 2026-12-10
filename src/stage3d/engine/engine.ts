@@ -22,11 +22,11 @@ import * as THREE from "three";
 import type { NeckKind, NeckNote } from "../api";
 import { isHardwareDirect3D } from "../webgl";
 import type { EngineOptions, SlotRect, StageEngine, VisibleView } from "../engineTypes";
-import { framingFor, numDigitPx, numGapPx } from "../framing";
+import { framingFor } from "../framing";
 import { warmFrame } from "./warm";
 import { pickTier, tierSettings, type QualityStep, type Tier } from "../quality";
-import { neckPalette, type NeckPalette } from "../neckTheme";
-import { NOTE_R, OPEN_K, createGuitar, type Guitar } from "./guitar";
+import { MIN_DIGIT_PX, digitShare, neckPalette, type NeckPalette } from "../neckTheme";
+import { HEAD, NOTE_R, OPEN_K, SP, XEND, boardW, createGuitar, fretX, type Guitar } from "./guitar";
 import * as T from "./textures";
 import { cloneRig, createRigFlight, type Rig } from "./rig";
 
@@ -48,6 +48,7 @@ type Shot = {
 function shotFor(view: VisibleView, rect: SlotRect, guitar: Guitar): Shot {
   const f = framingFor(view, rect);
   if (view.kind === "whole") {
+    guitar.setStretch(1);
     return {
       points: () => guitar.windowPoints(0, 24),
       dir: f.dir,
@@ -60,6 +61,11 @@ function shotFor(view: VisibleView, rect: SlotRect, guitar: Guitar): Shot {
   }
   const lo = Math.max(0, Math.min(24, Math.round(Math.min(view.from, view.to))));
   const hi = Math.max(lo + 1, Math.min(24, Math.round(Math.max(view.from, view.to))));
+  // The frets framed fill the slot's width, as on the flat neck (w3-neck mocks, item 4): the neck is
+  // drawn wider along its length when the slot is wider than those frets are at the board's height.
+  const along = (hi >= 24 ? XEND + 0.02 : fretX(hi)) - (lo <= 1 ? HEAD - 0.02 : fretX(lo - 1));
+  const across = boardW(fretX(hi)) + 0.11;
+  guitar.setStretch(rect.height > 0 ? Math.max(1, Math.min(3, ((rect.width / rect.height) * across) / along)) : 1);
   return {
     points: () => guitar.windowPoints(lo, hi),
     dir: f.dir,
@@ -104,6 +110,9 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
   const scene = new THREE.Scene();
   const overlay = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(26, W / H, 0.1, 120);
+  // Straight on (w3-neck mocks, item 9): looking down the y axis, so "up" on screen is -z, the high-e side.
+  const UP = new THREE.Vector3(0, 0, -1);
+  camera.up.copy(UP);
   let palette: NeckPalette = neckPalette();
 
   // The fonts the fret numbers and note letters are drawn in. Not worth waiting long for.
@@ -167,6 +176,7 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
   const R = rig.shown;
   let current: { view: VisibleView; rect: SlotRect } | null = null;
   const solverCam = new THREE.PerspectiveCamera();
+  solverCam.up.copy(UP);
   const v3 = V();
 
   function bbox(cam: THREE.PerspectiveCamera, pts: THREE.Vector3[], w: number, h: number) {
@@ -237,6 +247,7 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
 
   /** Screen pixels per world unit across the board, where a rig looks (the scale the fret numbers are sized at). */
   const numCam = new THREE.PerspectiveCamera();
+  numCam.up.copy(UP);
   function pxPerWorld(r: Rig): number {
     numCam.position.copy(r.pos);
     numCam.fov = r.fov;
@@ -254,16 +265,24 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
   }
 
   /**
-   * The fret numbers for a shot (w3-neck): in a Take's zoom at least as big
-   * as the flat neck's (`NUM_DIGIT_PX`, growing with the window), on every
-   * fret, a few pixels under the board.
+   * The fret numbers and the smallest disc for a shot (w3-neck mocks): in a
+   * Take's zoom the flat neck's ruler (marker frets 0.46 string spacings, at
+   * least 15 px; the others 0.34, at least 12 px; 0.16 under the board) on
+   * every fret, and every marker big enough to hold a 13 px digit. Worked out
+   * when the view or the window changes, never per frame.
    */
   function numbersFor(view: VisibleView, shot: Shot, r: Rig) {
     const ppw = pxPerWorld(r);
-    if (!(ppw > 0) || !Number.isFinite(ppw)) return guitar.setNumberScale(shot.numScale);
     const zoom = view.kind === "zoom";
-    const floor = zoom ? numDigitPx(H) / (0.122 * T.fretNumberInk() * ppw) : 0;
-    guitar.setNumberScale(Math.max(shot.numScale, floor), numGapPx(H) / ppw, zoom);
+    if (zoom && ppw > 0 && Number.isFinite(ppw)) {
+      const spPx = SP * ppw;
+      guitar.setNumbers(Math.max(15, 0.46 * spPx) / ppw, Math.max(12, 0.34 * spPx) / ppw, 0.16 * SP, true);
+      guitar.setMinDisc(MIN_DIGIT_PX / digitShare(palette.numFont) / ppw);
+    } else {
+      const em = (0.122 * shot.numScale * 118) / 192;
+      guitar.setNumbers(em, (em * 0.084) / 0.122, 0.01, false);
+      guitar.setMinDisc(0);
+    }
   }
 
   function go(view: VisibleView, rect: SlotRect, instant: boolean) {
@@ -324,8 +343,9 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
     /* compiled on first use instead */
   }
 
-  const KINDS: ReadonlySet<string> = new Set(["aim", "tone", "tens", "clash", "box", "dim", "now", "next"]);
+  const KINDS: ReadonlySet<string> = new Set(["aim", "tone", "tens", "clash", "box", "dim", "now", "next", "mute"]);
   const projCam = new THREE.PerspectiveCamera();
+  projCam.up.copy(UP);
   const pv = V();
   const engine: StageEngine = {
     tier,
@@ -342,7 +362,7 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
       guitar.setNotes(
         notes
           .filter((n) => n.string >= 1 && n.string <= 6 && n.fret >= 0 && n.fret <= 24)
-          .map((n) => ({ s: n.string, f: Math.round(n.fret), kind: KINDS.has(n.kind) ? n.kind : "box", t: n.label ?? "", sh: !!n.shift && !!n.label })),
+          .map((n) => ({ s: n.string, f: Math.round(n.fret), kind: KINDS.has(n.kind) ? n.kind : "box", t: n.label ?? "", sh: !!n.shift && !!n.label, b: n.badge })),
         Math.max(0, fade),
       );
     },
@@ -373,9 +393,12 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
       const x = (pv.x * 0.5 + 0.5) * W;
       const y = (-pv.y * 0.5 + 0.5) * H;
       // The marker's radius on screen: one radius along the string axis, projected.
-      pv.copy(at).add(V(0, 0, NOTE_R * (f <= 0 ? OPEN_K : 1))).project(projCam);
+      const unit = NOTE_R * (f <= 0 ? OPEN_K : 1);
+      pv.copy(at).add(V(0, 0, unit)).project(projCam);
       const r = Math.hypot((pv.x * 0.5 + 0.5) * W - x, (-pv.y * 0.5 + 0.5) * H - y);
-      return { x, y, r };
+      // The diameter the marker there is drawn at (grown to hold its digit), for the layout gates.
+      const drawn = guitar.drawnD(s, Math.round(f));
+      return drawn ? { x, y, r, d: (r / unit) * drawn } : { x, y, r };
     },
     resize,
     setPalette(p: NeckPalette) {

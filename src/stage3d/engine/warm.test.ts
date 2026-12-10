@@ -9,7 +9,9 @@ vi.mock("./textures", () => ({
   fretNumber: () => new THREE.Texture(),
   FRET_NUMBER_TOP: 1 - 8 / 192,
   fretNumberAspect: () => 1,
-  fretNumberInk: () => 0.44,
+  muteCross: () => new THREE.Texture(),
+  fingerBadge: () => new THREE.Texture(),
+  DISC_K: 0.36,
   clearCaches: () => {},
 }));
 

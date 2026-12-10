@@ -35,29 +35,138 @@ export function radial(stops: Array<[number, string]>, size = 256): THREE.Textur
   return tex(c);
 }
 
-/** A flat note disc: one fill, an optional outline drawn inside the edge. */
+/**
+ * The disc's radius as a share of its texture's width: the quad is wider than
+ * the disc, so a miss's cross on the rim, NOW's hairline and the drop under
+ * the marker fit inside it (w3-neck mocks).
+ */
+export const DISC_K = 0.36;
+
+/**
+ * A marker, as the flat neck draws it (`noteLook`): the fill, its ring inside
+ * the edge (dashed for early or late), NOW's hairline on paper, a miss's cross,
+ * and, on the 3D neck, a soft hard-edged drop under it. Made once per look and
+ * palette; nothing per frame.
+ */
 const discCache = new Map<string, THREE.Texture>();
-export function noteDisc(look: NoteLook): THREE.Texture {
-  const k = `${look.fill}|${look.stroke}|${look.strokeW}|${look.size}`;
+export function noteDisc(look: NoteLook, drop = 0, board = "#000000"): THREE.Texture {
+  const k = `${look.fill}|${look.stroke}|${look.ringW}|${look.dashed}|${look.cross}|${look.hairline}|${drop}|${board}`;
   const hit = discCache.get(k);
   if (hit) return hit;
-  const S = 192;
+  const S = 256;
   const c = canvas(S, S);
   const g = c.getContext("2d")!;
   const m = S / 2;
-  const R = S * 0.47 * look.size;
-  const lw = look.stroke ? R * look.strokeW : 0;
-  g.fillStyle = look.fill;
-  g.beginPath();
-  g.arc(m, m, R - lw / 2, 0, 7);
-  g.fill();
+  const R = S * DISC_K;
+  const D = 2 * R;
+  if (drop > 0) {
+    g.fillStyle = `rgba(0,0,0,${drop})`;
+    g.beginPath();
+    g.arc(m, m + D * 0.06, R, 0, 7);
+    g.fill();
+  }
+  const lw = look.stroke ? D * Math.max(look.ringW, 0.04) : 0;
+  if (look.fill !== "transparent") {
+    g.fillStyle = look.fill;
+    g.beginPath();
+    g.arc(m, m, R - lw / 2, 0, 7);
+    g.fill();
+  }
   if (look.stroke && lw > 0) {
     g.strokeStyle = look.stroke;
     g.lineWidth = lw;
+    if (look.dashed) g.setLineDash([D * 0.16, D * 0.1]);
     g.beginPath();
     g.arc(m, m, R - lw / 2, 0, 7);
     g.stroke();
+    g.setLineDash([]);
   }
+  if (look.hairline) {
+    // NOW on paper: an accent hairline just outside the paper edge.
+    g.strokeStyle = look.fill;
+    g.lineWidth = Math.max(2, D * 0.035);
+    g.beginPath();
+    g.arc(m, m, R + D * 0.03, 0, 7);
+    g.stroke();
+  }
+  if (look.cross) {
+    const bx = m + R * 0.87;
+    const by = m - R * 0.5;
+    const br = D * 0.19;
+    const a = br * 0.42;
+    g.fillStyle = board;
+    g.strokeStyle = look.fill;
+    g.lineWidth = br * 0.28;
+    g.beginPath();
+    g.arc(bx, by, br, 0, 7);
+    g.fill();
+    g.stroke();
+    g.lineWidth = br * 0.3;
+    g.lineCap = "round";
+    g.beginPath();
+    g.moveTo(bx - a, by - a);
+    g.lineTo(bx + a, by + a);
+    g.moveTo(bx + a, by - a);
+    g.lineTo(bx - a, by + a);
+    g.stroke();
+  }
+  const t = tex(c);
+  discCache.set(k, t);
+  return t;
+}
+
+/** A strummed NOW's muted string: a quiet cross, arms 0.3 of the texture either side of its centre. */
+export function muteCross(color: string): THREE.Texture {
+  const k = `mute|${color}`;
+  const hit = discCache.get(k);
+  if (hit) return hit;
+  const S = 128;
+  const c = canvas(S, S);
+  const g = c.getContext("2d")!;
+  const a = S * 0.3;
+  g.strokeStyle = color;
+  g.lineWidth = S * 0.104;
+  g.lineCap = "round";
+  g.beginPath();
+  g.moveTo(S / 2 - a, S / 2 - a);
+  g.lineTo(S / 2 + a, S / 2 + a);
+  g.moveTo(S / 2 + a, S / 2 - a);
+  g.lineTo(S / 2 - a, S / 2 + a);
+  g.stroke();
+  const t = tex(c);
+  discCache.set(k, t);
+  return t;
+}
+
+/** The "→n" tab beside NOW's disc (a finger that stays but changes): a pill 1.45 times as wide as tall. */
+export function fingerBadge(text: string, board: string, accent: string): THREE.Texture {
+  const face = numFace();
+  const k = `badge|${text}|${board}|${accent}|${face}`;
+  const hit = discCache.get(k);
+  if (hit) return hit;
+  const Hh = 96;
+  const Ww = Math.round(Hh * 1.45);
+  const c = canvas(Ww, Hh);
+  const g = c.getContext("2d")!;
+  const lw = Hh * 0.12;
+  const r = (Hh - lw) / 2;
+  g.fillStyle = board;
+  g.strokeStyle = accent;
+  g.lineWidth = lw;
+  g.beginPath();
+  g.moveTo(lw / 2 + r, lw / 2);
+  g.lineTo(Ww - lw / 2 - r, lw / 2);
+  g.arc(Ww - lw / 2 - r, Hh / 2, r, -Math.PI / 2, Math.PI / 2);
+  g.lineTo(lw / 2 + r, Hh - lw / 2);
+  g.arc(lw / 2 + r, Hh / 2, r, Math.PI / 2, (3 * Math.PI) / 2);
+  g.closePath();
+  g.fill();
+  g.stroke();
+  g.fillStyle = accent;
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.font = `700 ${Math.round(Hh * 0.72)}px ${face}`;
+  g.fillText(`→${text}`, Ww / 2, Hh / 2 + 3);
   const t = tex(c);
   discCache.set(k, t);
   return t;
@@ -119,32 +228,6 @@ export function noteLabel(text: string, color: string, weight = 700, dot: string
  */
 export const FRET_NUMBER_TOP = 1 - 8 / 192;
 
-/**
- * The height of a fret number's digits as a share of its texture's, in the
- * theme's number face: what the engine sizes them by, so a face with short
- * figures (Ivory's serif) is drawn as tall on screen as a condensed one.
- */
-const inkCache = new Map<string, number>();
-export function fretNumberInk(): number {
-  const face = numFace();
-  const hit = inkCache.get(face);
-  if (hit) return hit;
-  let ink = (118 / 192) * 0.72;
-  try {
-    const g = canvas(8, 8).getContext("2d");
-    if (g) {
-      g.font = `700 118px ${face}`;
-      const m = g.measureText("0123456789");
-      const h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
-      if (h > 20 && h < 192) ink = h / 192;
-    }
-  } catch {
-    /* the condensed face's share */
-  }
-  inkCache.set(face, ink);
-  return ink;
-}
-
 /** A fret number's texture is this many times as wide as it is tall: wider for two digits. */
 export function fretNumberAspect(text: string): number {
   return text.length > 1 ? 1.5 : 1;
@@ -187,7 +270,6 @@ export function fretNumber(text: string, color: string, weight: number, dot: str
 
 /** Drop every cached disc and label (on unmount, after a lost context, and on a theme change). */
 export function clearCaches(): void {
-  inkCache.clear();
   labelCache.forEach((t) => t.dispose());
   labelCache.clear();
   discCache.forEach((t) => t.dispose());

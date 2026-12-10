@@ -25,10 +25,9 @@ describe("framingFor", () => {
       const f = framingFor({ kind: "zoom", from: 3, to: 9, flat: true }, rect);
       // No sideways component: the neck runs left to right like the runway under it.
       expect(f.dir[0]).toBe(0);
-      // Tilted towards +z (the low-E side), so -z (string 1, high e) is the top of the picture.
-      expect(f.dir[2]).toBeGreaterThan(0);
+      // Straight on, no tilt (w3-neck mocks, item 9): the engine's camera keeps -z (high e) up.
+      expect(f.dir[2]).toBe(0);
       expect(f.dir[2]).toBe(FLAT_TILT);
-      expect(Math.atan2(f.dir[2], f.dir[1])).toBeLessThan(0.1);
       // A narrower lens than the hero zoom: less perspective, strings evenly spaced.
       expect(f.fov).toBeLessThan(22);
     }
@@ -41,25 +40,13 @@ describe("framingFor", () => {
   });
 });
 
-describe("the 3D neck's fret numbers in a Take (w3-neck)", () => {
-  it("are at least the flat neck's size on a laptop and grow on a 32-inch screen", async () => {
-    const { numDigitPx, numGapPx } = await import("./framing");
-    expect(numDigitPx(800)).toBeGreaterThanOrEqual(21.6);
-    expect(numDigitPx(1440)).toBeGreaterThanOrEqual(40);
-    // Unmarked at their base's 0.69: 14 px or more on a laptop.
-    expect(numDigitPx(800) * (0.084 / 0.122)).toBeGreaterThanOrEqual(14);
-    expect(numGapPx(1440)).toBeLessThanOrEqual(12);
-    expect(numGapPx(800)).toBeGreaterThanOrEqual(3);
-  });
-});
-
 describe("the flat neck's fret numbers (w3-neck)", () => {
-  it("stay at 30 px on a laptop's board and grow with a 32-inch screen's", async () => {
+  it("are 0.46 of the string spacing, never under 15 px", async () => {
     const { fretNumberSize } = await import("./FallbackNeck");
     // A 1280x800 Take: strings about 49 px apart.
-    expect(fretNumberSize(48.7)).toBe(30);
-    expect(fretNumberSize(30)).toBeCloseTo(18.6, 5);
-    // 2560x1440: about 145 px apart; 40 px digits or more (0.72 em).
-    expect(fretNumberSize(145) * 0.72).toBeGreaterThanOrEqual(40);
+    // 0.46 of the string spacing, at least 15 px (w3-neck mocks): 29 px at 1440 (sp 63), 64 at 2560 (sp 139).
+    expect(fretNumberSize(63.2)).toBeCloseTo(29.1, 1);
+    expect(fretNumberSize(139)).toBeCloseTo(63.9, 1);
+    expect(fretNumberSize(20)).toBe(15);
   });
 });

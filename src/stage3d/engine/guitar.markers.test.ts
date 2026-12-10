@@ -10,14 +10,27 @@ import { paletteFrom } from "../neckTheme";
 // Canvas textures need a 2D context happy-dom does not have: a plain texture stands in.
 vi.mock("./textures", () => {
   const t = () => new THREE.Texture();
-  return { radial: t, noteDisc: t, noteLabel: t, fretNumber: t, clearCaches: () => {}, FRET_NUMBER_TOP: 1 - 8 / 192, fretNumberAspect: (s: string) => (s.length > 1 ? 1.5 : 1), fretNumberInk: () => 0.44 };
+  return {
+    radial: t,
+    noteDisc: t,
+    noteLabel: t,
+    fretNumber: t,
+    muteCross: t,
+    fingerBadge: t,
+    clearCaches: () => {},
+    DISC_K: 0.36,
+    FRET_NUMBER_TOP: 1 - 8 / 192,
+    fretNumberAspect: (s: string) => (s.length > 1 ? 1.5 : 1),
+  };
 });
 
-const { createGuitar, HALO_MAX, NOTE_R, boardW, fretX } = await import("./guitar");
+const { createGuitar, HALO_MAX, NOTE_R, SP, boardW, fretX } = await import("./guitar");
+const { HALO_K, MARKER_D } = await import("../neckTheme");
 
-function guitar() {
+/** A guitar in a palette: a light theme by default (no halo under NOW), a dark one with `dark`. */
+function guitar(dark = false) {
   const overlay = new THREE.Scene();
-  const g = createGuitar({ tier: 2, overlay, palette: paletteFrom(() => "", false) });
+  const g = createGuitar({ tier: 2, overlay, palette: paletteFrom(() => "", !dark) });
   return { g, overlay };
 }
 
@@ -32,18 +45,23 @@ function glows(root: THREE.Object3D) {
   return out;
 }
 
-/** The drawn radius of NOW's marker on the board (`markerExtent("now")`). */
-const NOW_R = NOTE_R * 1.3 * 0.94;
+/** The drawn radius of NOW's marker on the board: 0.43 string spacings, as on the flat neck. */
+const NOW_R = (MARKER_D.now / 2) * SP;
 
 describe("a heard note lights its marker, not the board or the string", () => {
-  it("NOW's tint reaches no further than 1.15 of its marker", () => {
-    const { g } = guitar();
-    g.setNotes([{ s: 3, f: 5, kind: "now", t: "2" }], 0);
-    g.update(0.016);
-    const lit = glows(g.root);
-    expect(lit.length).toBeGreaterThan(0);
+  it("NOW is the flat neck's size, and its halo is the mocks' static one: 1.75 of its radius, on a dark theme only", () => {
+    const dark = guitar(true);
+    dark.g.setNotes([{ s: 3, f: 5, kind: "now", t: "2" }], 0);
+    dark.g.update(0.016);
+    expect(dark.g.drawnD(3, 5)).toBeCloseTo(2 * NOW_R, 6);
+    const lit = glows(dark.g.root);
+    expect(lit).toHaveLength(1);
     // The glow plane is 1 world unit wide at scale 1, fading to nothing at its edge.
-    for (const m of lit) expect(m.scale.x / 2).toBeLessThanOrEqual(HALO_MAX * NOW_R + 1e-9);
+    expect(lit[0].scale.x / 2).toBeCloseTo(HALO_K * NOW_R, 6);
+    const light = guitar(false);
+    light.g.setNotes([{ s: 3, f: 5, kind: "now", t: "2" }], 0);
+    light.g.update(0.016);
+    expect(glows(light.g.root)).toHaveLength(0);
   });
 
   it("a pluck flashes the marker's own place, and leaves the string its colour", () => {
@@ -55,7 +73,7 @@ describe("a heard note lights its marker, not the board or the string", () => {
     g.update(0.016);
     const lit = glows(g.root);
     expect(lit.length).toBeGreaterThan(0);
-    for (const m of lit) expect(m.scale.x / 2).toBeLessThanOrEqual(HALO_MAX * NOTE_R * 0.94 + 1e-9);
+    for (const m of lit) expect(m.scale.x / 2).toBeLessThanOrEqual(HALO_MAX * NOTE_R + 1e-9);
     // No string takes the note's colour, along its length or in the glow beside it.
     const ribs: THREE.Mesh[] = [];
     g.root.traverse((o) => {
@@ -110,16 +128,17 @@ describe("the fret numbers", () => {
 
   it("hang from the top of their digits a gap under the board, one on every fret of a Take's zoom", () => {
     const { g, overlay } = guitar();
-    g.setNumberScale(1.5, 0.008, true);
+    g.setNumbers(0.05, 0.035, 0.008, true);
     const nums = sprites(overlay);
     expect(nums).toHaveLength(24);
     for (const sp of nums) {
       expect(sp.visible).toBe(true);
       expect(sp.center.y).toBeCloseTo(1 - 8 / 192, 6);
       expect(sp.position.z).toBeCloseTo(boardW(sp.position.x) / 2 + 0.008, 6);
-      // As tall for two digits as for one (a wider sprite, not a smaller numeral).
-      expect(sp.scale.y).toBeCloseTo(sp.userData.base * 1.5, 6);
-      expect(sp.scale.x).toBeCloseTo(sp.userData.base * 1.5 * (sp.position.x > fretX(9) ? 1.5 : 1), 6);
+      // The marked frets' em, the others' smaller; as tall for two digits as for one (a wider sprite).
+      const em = sp.userData.base === 0.122 ? 0.05 : 0.035;
+      expect(sp.scale.y).toBeCloseTo((em * 192) / 118, 6);
+      expect(sp.scale.x).toBeCloseTo(((em * 192) / 118) * (sp.position.x > fretX(9) ? 1.5 : 1), 6);
     }
     // Every fret, 13 to 24 included: the fast passage's numbers no longer jump 12 to 15.
     const xs = nums.map((sp) => sp.position.x).sort((a, b) => a - b);
@@ -128,8 +147,38 @@ describe("the fret numbers", () => {
 
   it("on the whole neck, only the marked ones above the 12th", () => {
     const { g, overlay } = guitar();
-    g.setNumberScale(1.55);
+    g.setNumbers(0.07, 0.05, 0.01);
     const shown = sprites(overlay).filter((sp) => sp.visible);
     expect(shown).toHaveLength(12 + 5);
+  });
+});
+
+describe("the flat neck's markers on the 3D neck (w3-neck mocks)", () => {
+  it("draws each kind at the flat neck's diameter, grown to hold a 13 px digit, a strum's muted strings as crosses, and the next finger's tab", () => {
+    const { g, overlay } = guitar(true);
+    g.setNotes(
+      [
+        { s: 4, f: 2, kind: "now", t: "3", b: "2" },
+        { s: 5, f: 3, kind: "next", t: "3" },
+        { s: 3, f: 2, kind: "clash", t: "3" },
+        { s: 2, f: 1, kind: "box", t: "1" },
+        { s: 6, f: 0, kind: "mute", t: "" },
+      ],
+      0,
+    );
+    g.update(0.016);
+    for (const [s0, f0, kind] of [[4, 2, "now"], [5, 3, "next"], [3, 2, "clash"], [2, 1, "box"]] as const) {
+      expect(g.drawnD(s0, f0), kind).toBeCloseTo(MARKER_D[kind] * SP, 6);
+    }
+    // A zoom where 13 px needs more: every disc grows to hold it.
+    g.setMinDisc(0.12);
+    expect(g.drawnD(2, 1)).toBeCloseTo(0.12, 6);
+    // The tab: one mesh more in the overlay, visible, beside NOW.
+    const badges: THREE.Object3D[] = [];
+    overlay.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh && o.renderOrder === 4 && o.visible) badges.push(o);
+    });
+    expect(badges).toHaveLength(1);
+    expect(badges[0].position.x).toBeGreaterThan(fretX(1));
   });
 });
