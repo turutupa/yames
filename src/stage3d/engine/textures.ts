@@ -119,6 +119,32 @@ export function noteLabel(text: string, color: string, weight = 700, dot: string
  */
 export const FRET_NUMBER_TOP = 1 - 8 / 192;
 
+/**
+ * The height of a fret number's digits as a share of its texture's, in the
+ * theme's number face: what the engine sizes them by, so a face with short
+ * figures (Ivory's serif) is drawn as tall on screen as a condensed one.
+ */
+const inkCache = new Map<string, number>();
+export function fretNumberInk(): number {
+  const face = numFace();
+  const hit = inkCache.get(face);
+  if (hit) return hit;
+  let ink = (118 / 192) * 0.72;
+  try {
+    const g = canvas(8, 8).getContext("2d");
+    if (g) {
+      g.font = `700 118px ${face}`;
+      const m = g.measureText("0123456789");
+      const h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
+      if (h > 20 && h < 192) ink = h / 192;
+    }
+  } catch {
+    /* the condensed face's share */
+  }
+  inkCache.set(face, ink);
+  return ink;
+}
+
 /** A fret number's texture is this many times as wide as it is tall: wider for two digits. */
 export function fretNumberAspect(text: string): number {
   return text.length > 1 ? 1.5 : 1;
@@ -161,6 +187,7 @@ export function fretNumber(text: string, color: string, weight: number, dot: str
 
 /** Drop every cached disc and label (on unmount, after a lost context, and on a theme change). */
 export function clearCaches(): void {
+  inkCache.clear();
   labelCache.forEach((t) => t.dispose());
   labelCache.clear();
   discCache.forEach((t) => t.dispose());

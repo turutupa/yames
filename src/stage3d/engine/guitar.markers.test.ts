@@ -10,7 +10,7 @@ import { paletteFrom } from "../neckTheme";
 // Canvas textures need a 2D context happy-dom does not have: a plain texture stands in.
 vi.mock("./textures", () => {
   const t = () => new THREE.Texture();
-  return { radial: t, noteDisc: t, noteLabel: t, fretNumber: t, clearCaches: () => {}, FRET_NUMBER_TOP: 1 - 8 / 192, fretNumberAspect: (s: string) => (s.length > 1 ? 1.5 : 1) };
+  return { radial: t, noteDisc: t, noteLabel: t, fretNumber: t, clearCaches: () => {}, FRET_NUMBER_TOP: 1 - 8 / 192, fretNumberAspect: (s: string) => (s.length > 1 ? 1.5 : 1), fretNumberInk: () => 0.44 };
 });
 
 const { createGuitar, HALO_MAX, NOTE_R, boardW, fretX } = await import("./guitar");

@@ -44,12 +44,12 @@ const STRING_NAMES = ["e", "B", "G", "D", "A", "E"] as const;
 
 /**
  * The marked fret numbers' font size for a string spacing `sp`: 0.62 of it up
- * to 30 px (a laptop's), then growing with the board at 0.4 of it, so a
+ * to 30 px (a laptop's), then growing with the board at 0.43 of it, so a
  * 32-inch screen's numbers are not the laptop's few millimetres under a board
  * twice the size (w3-neck: 30 px, 21.6 px digits, at 2560 before).
  */
 export function fretNumberSize(sp: number): number {
-  return Math.max(12, Math.min(sp * 0.62, Math.max(30, sp * 0.4)));
+  return Math.max(12, Math.min(sp * 0.62, Math.max(30, sp * 0.43)));
 }
 
 

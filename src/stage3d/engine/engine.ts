@@ -32,8 +32,6 @@ import { cloneRig, createRigFlight, type Rig } from "./rig";
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const GUITAR_Y = 0.62;
-/** A fret number's digits' height as a share of its sprite (118 px of 192, a condensed face's 0.72 em). */
-const NUM_INK = (118 / 192) * 0.72;
 
 
 type Shot = {
@@ -264,7 +262,7 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
     const ppw = pxPerWorld(r);
     if (!(ppw > 0) || !Number.isFinite(ppw)) return guitar.setNumberScale(shot.numScale);
     const zoom = view.kind === "zoom";
-    const floor = zoom ? numDigitPx(H) / (0.122 * NUM_INK * ppw) : 0;
+    const floor = zoom ? numDigitPx(H) / (0.122 * T.fretNumberInk() * ppw) : 0;
     guitar.setNumberScale(Math.max(shot.numScale, floor), numGapPx(H) / ppw, zoom);
   }
 
