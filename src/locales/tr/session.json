@@ -287,7 +287,8 @@
       "newFromSiblingNoClean": "Yeni. {{sibling}} üzerindeki kayıtlarından hesaplanan {{bpm}} BPM'den başlar.",
       "focusChosen": "Bugün için {{path}} yolunu seçtin, oturumun tamamı oradan.",
       "chosenToday": "Kendi alıştırmalarından biri, bugünkü oturuma senin eklediğin.",
-      "playedUngraded": "Kaldığın yerden: {{bpm}} BPM."
+      "playedUngraded": "Kaldığın yerden: {{bpm}} BPM.",
+      "yourTempo": "Geçen sefer {{bpm}} BPM'e ayarlamıştın, oradan başlıyor."
     },
     "bar": {
       "summary": "Çıta: {{bpm}} BPM'de %{{even}} düzgünlük ve notaların %{{heard}} kadarı duyulmuş."

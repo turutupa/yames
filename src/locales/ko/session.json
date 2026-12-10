@@ -286,7 +286,8 @@
       "newFromSiblingNoClean": "새 연습입니다. {{sibling}}에서의 테이크를 바탕으로 정한 {{bpm}} BPM에서 시작합니다.",
       "focusChosen": "오늘은 {{path}}을(를) 골랐으니 세션 전체가 여기서 나옵니다.",
       "chosenToday": "직접 만든 과제 중 하나로, 오늘 세션에 직접 추가했어요.",
-      "playedUngraded": "지난번 그대로: {{bpm}} BPM."
+      "playedUngraded": "지난번 그대로: {{bpm}} BPM.",
+      "yourTempo": "지난번에 {{bpm}} BPM으로 맞춰 두었으니 거기서 시작해요."
     },
     "bar": {
       "summary": "통과 기준: {{bpm}} BPM에서 고르기 {{even}}%, 들린 음 {{heard}}%."

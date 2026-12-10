@@ -286,7 +286,8 @@
       "newFromSiblingNoClean": "Mới. Bắt đầu ở {{bpm}} BPM, tính từ các lượt của bạn ở {{sibling}}.",
       "focusChosen": "Hôm nay bạn chọn {{path}}, nên cả buổi tập đều lấy từ đó.",
       "chosenToday": "Một bài của riêng bạn, do bạn thêm vào buổi tập hôm nay.",
-      "playedUngraded": "Tiếp từ chỗ bạn dừng: {{bpm}} BPM."
+      "playedUngraded": "Tiếp từ chỗ bạn dừng: {{bpm}} BPM.",
+      "yourTempo": "Lần trước bạn đã chọn {{bpm}} BPM, nên bắt đầu từ đó."
     },
     "bar": {
       "summary": "Mức đạt: đều {{even}}% và nghe được {{heard}}% số nốt, ở {{bpm}} BPM."

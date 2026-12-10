@@ -288,7 +288,8 @@
       "newFromSiblingNoClean": "Nieuw. Hij begint op {{bpm}} BPM, berekend uit je takes op {{sibling}}.",
       "focusChosen": "Je koos vandaag {{path}}, dus de hele sessie komt daaruit.",
       "chosenToday": "Een van je eigen oefeningen, door jou aan de sessie van vandaag toegevoegd.",
-      "playedUngraded": "Waar je was gebleven: {{bpm}} BPM."
+      "playedUngraded": "Waar je was gebleven: {{bpm}} BPM.",
+      "yourTempo": "Vorige keer zette je hem op {{bpm}} BPM, dus daar begint het."
     },
     "bar": {
       "summary": "De lat: {{even}}% gelijkmatig en {{heard}}% van de noten gehoord, op {{bpm}} BPM."

@@ -312,7 +312,8 @@
       "newFromSiblingNoClean": "Nowe. Zaczyna się od {{bpm}} BPM, wyliczone z twoich podejść w {{sibling}}.",
       "focusChosen": "Na dziś wybrano {{path}}, więc cała sesja pochodzi z tej ścieżki.",
       "chosenToday": "Jedno z twoich własnych ćwiczeń, dodane przez ciebie do dzisiejszej sesji.",
-      "playedUngraded": "Tam, gdzie skończyłeś: {{bpm}} BPM."
+      "playedUngraded": "Tam, gdzie skończyłeś: {{bpm}} BPM.",
+      "yourTempo": "Ostatnio ustawiłeś {{bpm}} BPM, więc zaczynamy od tego tempa."
     },
     "bar": {
       "summary": "Poprzeczka: {{even}}% równości i {{heard}}% usłyszanych nut, przy {{bpm}} BPM."

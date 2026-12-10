@@ -300,7 +300,8 @@
       "newFromSiblingNoClean": "Novo. Começa em {{bpm}} BPM, calculado a partir dos seus takes em {{sibling}}.",
       "focusChosen": "Você escolheu {{path}} para hoje, então a sessão inteira vem dele.",
       "chosenToday": "Um dos seus próprios exercícios, adicionado por você à sessão de hoje.",
-      "playedUngraded": "De onde você parou: {{bpm}} BPM."
+      "playedUngraded": "De onde você parou: {{bpm}} BPM.",
+      "yourTempo": "Da última vez você ajustou para {{bpm}} BPM, então começa daí."
     },
     "bar": {
       "summary": "A meta: {{even}}% de regularidade e {{heard}}% das notas ouvidas, a {{bpm}} BPM."

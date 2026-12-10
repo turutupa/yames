@@ -286,7 +286,8 @@
       "newFromSiblingNoClean": "新しい課題です。{{sibling}}でのテイクから割り出した{{bpm}} BPMから始めます。",
       "focusChosen": "今日は{{path}}を選んだので、セッションはすべてそこから組まれます。",
       "chosenToday": "自作の課題の 1 つで、あなたが今日のセッションに追加しました。",
-      "playedUngraded": "前回の続きから：{{bpm}} BPM。"
+      "playedUngraded": "前回の続きから：{{bpm}} BPM。",
+      "yourTempo": "前回{{bpm}} BPMに設定したので、そこから始めます。"
     },
     "bar": {
       "summary": "合格ライン：{{bpm}} BPM で均等さ {{even}}%、聞き取れた音 {{heard}}%。"

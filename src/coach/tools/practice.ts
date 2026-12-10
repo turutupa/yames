@@ -16,13 +16,16 @@
  * real door would need is in `plans/coach/progress/t1a2.md`.
  */
 
-import { gradedRungs, rungAbove, rungBelow } from "../../session/ladder";
+import { gradedRungs } from "../../session/ladder";
 import { edgeStep, testOutSteps } from "../../session/planner";
-import { isGradable, lastCaughtTake, takesOf } from "../../session/progress";
+import { isGradable } from "../../session/progress";
 import { findExercise } from "../../session/packs";
 import type { Exercise, PathDoc } from "../../paths/format";
 import type { PlayerProgress } from "../../session/progress";
+import { tempoStep } from "../../session/runner";
 import type { LoopRefusal } from "../../session/runner";
+import { loadChosenTempos, playStartTempo } from "../../session/chosenTempo";
+import type { ChosenTempos } from "../../session/chosenTempo";
 import type { CoachContext } from "../context";
 import { MAX_STEP, MAX_QUERY, outsideSession, resolveStepCall, sessionOpen } from "./go";
 import type { CoachToolHost } from "./host";
@@ -108,11 +111,18 @@ export function resolveExerciseCall(tool: string, args: ToolArgs, host: CoachToo
 
 /**
  * Where the Step page's Play starts an Exercise (`useSessionRun.playExercise`):
- * the tempo of the last Take heard on it, else its first rung, else 60.
- * `practice.test.ts` holds the two to the same rule.
+ * a tempo the player set and has not played a whole Take at since
+ * (`chosenTempo.ts`), else the tempo of the last Take heard on it, else its
+ * first rung, else 60. Both read `playStartTempo`; `practice.test.ts` holds
+ * the two to the same rule.
  */
-export function playStartBpm(progress: PlayerProgress, pathId: string, exercise: Exercise): number {
-  return lastCaughtTake(takesOf(progress, pathId, exercise.id))?.bpm ?? exercise.tempo.rungs[0]?.bpm ?? 60;
+export function playStartBpm(
+  progress: PlayerProgress,
+  pathId: string,
+  exercise: Exercise,
+  chosen: ChosenTempos = loadChosenTempos(),
+): number {
+  return playStartTempo(progress, pathId, exercise, chosen).bpm;
 }
 
 const exerciseArgs = [
@@ -287,12 +297,14 @@ function proposeRung(
   ctx: CoachContext,
 ): ProposeResult<SetTempo> {
   const exercise = ctx.exercise;
-  const now = ctx.run?.bpm;
-  if (!exercise || now === undefined || !betweenTakes(ctx)) return refuse("notNow", "coachTools.why.notNow.here", { tool: "set_tempo" });
+  const run = ctx.run;
+  const now = run?.bpm;
+  if (!exercise || !run || now === undefined || !betweenTakes(ctx)) return refuse("notNow", "coachTools.why.notNow.here", { tool: "set_tempo" });
   const can = host.nudges();
   if (can === "notWiredYet") return notWiredYet("set_tempo");
   const nudge = (way: "slower" | "faster") => {
-    const to = way === "slower" ? rungBelow(exercise, now) : rungAbove(exercise, now);
+    // The runner's own step (`tempoStep`): under the ladder on an ordinary step, as the stepper goes.
+    const to = tempoStep({ ...run, bpm: now }, exercise, way);
     return { ok: true as const, line: line("coachTools.propose.nudgeTempo", { direction: way, from: now, to }), resolved: { mode: "nudge" as const, direction: way, from: now, to } };
   };
   if (direction !== undefined) {
@@ -301,12 +313,14 @@ function proposeRung(
   const to = snapToRung(exercise, bpm ?? now);
   if (to === null) return refuse("notFound", "coachTools.why.notFound.rung", { bpm: bpm ?? now });
   if (to === now) return refuse("notNow", "coachTools.why.notNow.alreadyAt", { bpm: now });
-  if (can.faster && to === rungAbove(exercise, now)) return nudge("faster");
-  if (can.slower && to === rungBelow(exercise, now)) return nudge("slower");
-  // No door for "again at a rung": the rungs a press away, as choices.
+  const below = tempoStep(run, exercise, "slower");
+  const above = tempoStep(run, exercise, "faster");
+  if (can.faster && to === above) return nudge("faster");
+  if (can.slower && to === below) return nudge("slower");
+  // No door for "again at a rung": the tempos a press away, as choices.
   const choices: ToolChoice[] = [];
-  if (can.slower) choices.push({ label: line("coachTools.choice.rung", { bpm: rungBelow(exercise, now) }), call: { tool: "set_tempo", args: { direction: "slower" } } });
-  if (can.faster) choices.push({ label: line("coachTools.choice.rung", { bpm: rungAbove(exercise, now) }), call: { tool: "set_tempo", args: { direction: "faster" } } });
+  if (can.slower) choices.push({ label: line("coachTools.choice.rung", { bpm: below }), call: { tool: "set_tempo", args: { direction: "slower" } } });
+  if (can.faster) choices.push({ label: line("coachTools.choice.rung", { bpm: above }), call: { tool: "set_tempo", args: { direction: "faster" } } });
   return refuse("notNow", "coachTools.why.notNow.rungFar", { asked: to, bpm: now, rungs: gradedRungs(exercise).length }, { choices });
 }
 

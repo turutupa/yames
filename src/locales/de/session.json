@@ -288,7 +288,8 @@
       "newFromSiblingNoClean": "Neu. Sie beginnt bei {{bpm}} BPM, berechnet aus deinen Takes bei {{sibling}}.",
       "focusChosen": "Du hast heute {{path}} gewählt, also kommt die ganze Session daraus.",
       "chosenToday": "Eine deiner eigenen Übungen, von dir zur heutigen Session hinzugefügt.",
-      "playedUngraded": "Da, wo du aufgehört hast: {{bpm}} BPM."
+      "playedUngraded": "Da, wo du aufgehört hast: {{bpm}} BPM.",
+      "yourTempo": "Beim letzten Mal hast du {{bpm}} BPM eingestellt, also geht es dort weiter."
     },
     "bar": {
       "summary": "Die Messlatte: {{even}} % gleichmäßig und {{heard}} % der Töne gehört, bei {{bpm}} BPM."

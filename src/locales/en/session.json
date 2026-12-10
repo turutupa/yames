@@ -288,7 +288,8 @@
       "newFromSiblingNoClean": "New. It starts at {{bpm}} BPM, worked out from your Takes on {{sibling}}.",
       "focusChosen": "You chose {{path}} for today, so the whole Session comes from it.",
       "chosenToday": "One of your own exercises, added to today's Session by you.",
-      "playedUngraded": "Where you left it: {{bpm}} BPM."
+      "playedUngraded": "Where you left it: {{bpm}} BPM.",
+      "yourTempo": "You set {{bpm}} BPM last time, so it starts there."
     },
     "bar": {
       "summary": "The pass mark: {{even}}% even and {{heard}}% of the notes heard, at {{bpm}} BPM."

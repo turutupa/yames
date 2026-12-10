@@ -286,7 +286,8 @@
       "newFromSiblingNoClean": "新練習。從 {{bpm}} BPM 開始，根據你在「{{sibling}}」上的練習推算而來。",
       "focusChosen": "今天你選了{{path}}，整節練習都從這裡來。",
       "chosenToday": "你自己的練習之一，由你加進了今天這次練習。",
-      "playedUngraded": "從你上次停下的地方：{{bpm}} BPM。"
+      "playedUngraded": "從你上次停下的地方：{{bpm}} BPM。",
+      "yourTempo": "你上次設為{{bpm}} BPM，就從這個速度開始。"
     },
     "bar": {
       "summary": "及格線：{{bpm}} BPM 時均勻度 {{even}}%，聽到 {{heard}}% 的音。"
