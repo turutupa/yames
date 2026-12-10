@@ -364,7 +364,8 @@ export function Goal({ book, lang, offer }: { book: Book; lang: string; offer: b
     const asking = !editing;
     body = (
       <form className="nb-goal-form" onSubmit={save} data-testid={asking ? "nb-goal-offer" : "nb-goal-edit"}>
-        {asking && <p className="nb-question">{t("notebook.ui.goalQuestion")}</p>}
+        {/* No question line: the kicker above already asks it ("What you're
+            working toward"), so the hint follows it directly (w3-polish nb-heading). */}
         <p className="nb-empty">{t("notebook.ui.goalHint")}</p>
         {asking && (
           <div className="nb-starters">

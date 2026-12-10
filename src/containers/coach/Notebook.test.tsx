@@ -420,12 +420,14 @@ describe("what you're working toward", () => {
     expect(screen.queryByTestId("nb-goal-offer")).toBeNull();
   });
 
-  it("asked once the first Take is a week old: the question, its starters and Not now", async () => {
+  it("asked once the first Take is a week old: the hint under the kicker, its starters and Not now", async () => {
     source(tempoHistory(3 * DAY));
     render(<Notebook />);
     await loaded();
     const offer = screen.getByTestId("nb-goal-offer");
-    expect(offer).toHaveTextContent(t("notebook.ui.goalQuestion"));
+    // The kicker asks the question; the block does not repeat it (w3-polish nb-heading).
+    expect(offer).not.toHaveTextContent("What are you working toward?");
+    expect(offer.firstElementChild).toHaveTextContent(t("notebook.ui.goalHint"));
     expect(offer.querySelectorAll("[data-starter]")).toHaveLength(4);
     expect(store.saves).toEqual([]);
   });
