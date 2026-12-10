@@ -279,6 +279,8 @@ export function isTypingTarget(target: EventTarget | null): boolean {
  *  - The Session's big button IS the Session action, and its click is not
  *    the key's (a key pauses a running warm-up; see `goKey`), so the key
  *    stays the Session's there.
+ *    So do the buttons of the transport cluster (`.session-transport button`:
+ *    the stepper, Next / Restart, the play slot), even reached by keyboard.
  */
 export function focusedControlTakesKey(
   e: KeyboardEvent,
@@ -299,7 +301,11 @@ export function focusedControlTakesKey(
   // A checkbox or radio toggles on Space only; Enter there is still a hotkey.
   if (e.key === "Enter" && el.matches('input[type="checkbox"], input[type="radio"]')) return false;
   if (LEARNING_VIEWS.has(view)) return true;
-  if (el.closest(".session-big")) return false;
+  // The transport cluster (w3-attempt): the stepper's − / +, Next / Restart and
+  // the play slot carry `.session-transport` on their container. A press there
+  // leaves focus on a button, and Space / Enter must go on being the Session's
+  // action, never that button again (design v2 §1).
+  if (el.closest(".session-big, .session-transport button")) return false;
   return focusedByKeyboard(el);
 }
 
