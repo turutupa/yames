@@ -220,6 +220,9 @@ const DELIBERATELY_REMOVED: readonly string[] = [
   // ("…and it still plays and stops the tools"). Said once now (w3-polish,
   // 2026-12-09): the feature stays, the repeat went.
   "onboarding.handsFree.pedal.tools",
+  // A phone's tool bar names the tool ("Metronome", "Drill") where it said
+  // "Unsaved", a warning about nothing (w3-polish ph-toolname, 2026-12-10).
+  "presets.unsaved",
 ];
 
 function englishKeys(): string[] {

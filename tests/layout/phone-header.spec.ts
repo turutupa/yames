@@ -113,19 +113,32 @@ test.describe("the phone's top bar", () => {
 
   test("says what is on the stage rather than which tab you are on", async ({ page }) => {
     /*
-     * M12. At 360 the metronome tab's bar said "Unsaved metr…" — a sentence
-     * cut in half to name the mode, on a screen whose lit tab names it. The
-     * phone build says one word; the noun stays on the desktop, which has the
-     * room for it.
+     * M12, then w3-polish ph-toolname (2026-12-10). At 360 the bar said
+     * "Unsaved metr…", then the one word "Unsaved", which read as a warning
+     * about a problem that does not exist. It names the tool now. In a long
+     * locale the name may ellipsize at 360, so it carries its whole self in
+     * `title`, and it never pushes the right half of the bar off the screen.
      */
     await openShot(page, "metronome", { width: 360, height: 800 });
-    const name = await page.waitForSelector(".preset-save-area .preset-active-name");
-    // One word in every language ("Unsaved", "Ungespeichert"): the word itself
-    // only in an English run (the suite also runs with YAMES_LAYOUT_LOCALE).
+    const name = page.locator(".preset-save-area .preset-active-name");
     const word = (await name.textContent())?.trim() ?? "";
-    if (IN_ENGLISH) expect(word, "the bar still names the mode").toBe("Unsaved");
-    expect(word, "the bar still names the mode").toMatch(/^\S+$/);
+    if (IN_ENGLISH) expect(word, "the bar names the tool").toBe("Metronome");
+    expect(word, "the bar does not say Unsaved").not.toBe("Unsaved");
     expect(await isClipped(page, ".preset-save-area .preset-active-name")).toBe(false);
+
+    if (IN_ENGLISH) {
+      await openTool(page, "drill");
+      await expect(name).toHaveText("Drill");
+    }
+
+    // Russian: "Метроном" and the long "Темповая тренировка".
+    await openShot(page, "metronome", { width: 360, height: 800 }, "ember", { lng: "ru" });
+    await expect(name).toHaveText("Метроном");
+    await expect(name).toHaveAttribute("title", "Метроном");
+    await expectBarIntact(page, "ru metronome at 360");
+    await openTool(page, "drill");
+    await expect(name).toHaveAttribute("title", "Темповая тренировка");
+    await expectBarIntact(page, "ru drill at 360");
   });
 
   test("gives the routine's name the room the badge and the caption took", async ({ page }) => {

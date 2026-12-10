@@ -3972,6 +3972,16 @@ body[data-sheet-maximized] .rail {
   font-size: 15px;
 }
 
+/* With nothing saved, a phone's bar names the tool, "Metronome" or "Drill"
+   (w3-polish ph-toolname), in the heading's ink and size: it is the title of
+   the screen, not a muted placeholder. A label, not a door, so no hover. */
+.main-window.is-mobile .preset-save-area .preset-active-name--tool,
+.main-window.is-mobile .preset-save-area .preset-active-name--tool:hover {
+  font-size: 19px;
+  color: var(--text-primary);
+  cursor: default;
+}
+
 /* ── What is left of the bar's left half on a phone (M12) ──────────────────
  *
  * Measured at 360 on the merged branch, the setlist tab's bar read
