@@ -1,45 +1,101 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { openShot } from "./fits";
 
 /**
- * Settings > Appearance > Zoom (`src/settings/uiZoom.ts`): −, the percent, +
- * and Reset sit on one line inside the Appearance panel, beside the label
- * rather than over it, at a desktop width and a narrow window's.
+ * Settings > Appearance > Zoom (`src/settings/uiZoom.ts`, PANEL-1): one
+ * segmented control of the eight steps, a radiogroup with exactly one checked.
+ * Beside the label on a desktop width; on its own line under the label when
+ * the row is too narrow for both (a 700 px window, or 1280x800 at 150% =
+ * 853x533 CSS px), its segments sharing the width. No segment clipped or
+ * outside the panel, and the label never under 200 px.
+ *
+ * And the zoom toast the keys show: top centre of the page area, no pointer
+ * events, never on the tour offer.
  */
+async function zoomRow(page: Page) {
+  const row = page.getByTestId("setting-zoom");
+  if (!(await row.isVisible())) await page.getByRole("button", { name: "Appearance", exact: true }).first().click();
+  await row.scrollIntoViewIfNeeded();
+  return row;
+}
+
 test.describe("the Zoom row", () => {
   for (const size of [
     { width: 1280, height: 900 },
+    { width: 853, height: 533 },
     { width: 700, height: 900 },
   ]) {
-    test(`fits on one line at ${size.width}px`, async ({ page }) => {
+    test(`the eight steps fit at ${size.width}x${size.height}`, async ({ page }) => {
       await openShot(page, "settings-update", size);
-      const row = page.getByTestId("setting-zoom");
-      if (!(await row.isVisible())) await page.getByRole("button", { name: "Appearance", exact: true }).first().click();
-      await row.scrollIntoViewIfNeeded();
+      const row = await zoomRow(page);
       const m = await row.evaluate((el) => {
         const panel = el.closest("section.settings-section")!.getBoundingClientRect();
-        const group = el.querySelector(".toggle-group")!;
+        const group = el.querySelector('[role="radiogroup"]')!;
         return {
           panel: { left: panel.left, right: panel.right },
           label: el.querySelector(".setting-label")!.getBoundingClientRect().toJSON() as DOMRect,
           group: group.getBoundingClientRect().toJSON() as DOMRect,
-          parts: [...group.children].map((c) => {
+          parts: [...group.querySelectorAll('[role="radio"]')].map((c) => {
             const r = c.getBoundingClientRect();
-            return { text: c.textContent, left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width };
+            return {
+              text: c.textContent,
+              checked: c.getAttribute("aria-checked"),
+              left: r.left,
+              right: r.right,
+              top: r.top,
+              width: r.width,
+              clipped: c.scrollWidth - c.clientWidth,
+            };
           }),
         };
       });
-      expect(m.parts.map((p) => p.text)).toEqual(["−", "100%", "+", "Reset"]);
+      const where = `${size.width}x${size.height}`;
+      expect(m.parts.map((p) => p.text)).toEqual(["67%", "75%", "80%", "90%", "100%", "110%", "125%", "150%"]);
+      expect(m.parts.filter((p) => p.checked === "true").map((p) => p.text), `${where}: exactly one checked`).toEqual(["100%"]);
       const top = m.parts[0].top;
       for (const p of m.parts) {
-        expect(p.width, `${p.text} has no size`).toBeGreaterThan(10);
-        expect(Math.abs(p.top - top), `${p.text} wrapped to another line`).toBeLessThan(2);
-        expect(p.left, `${p.text} starts outside its panel`).toBeGreaterThanOrEqual(m.panel.left - 0.5);
-        expect(p.right, `${p.text} ends outside its panel`).toBeLessThanOrEqual(m.panel.right + 0.5);
+        expect(p.width, `${where}: ${p.text} has no size`).toBeGreaterThan(30);
+        expect(p.clipped, `${where}: ${p.text}'s words are cut`).toBeLessThanOrEqual(0);
+        expect(Math.abs(p.top - top), `${where}: ${p.text} wrapped to another line`).toBeLessThan(2);
+        expect(p.left, `${where}: ${p.text} starts outside its panel`).toBeGreaterThanOrEqual(m.panel.left - 0.5);
+        expect(p.right, `${where}: ${p.text} ends outside its panel`).toBeLessThanOrEqual(m.panel.right + 0.5);
       }
+      expect(m.label.width, `${where}: the label's width`).toBeGreaterThanOrEqual(200);
       const sideBySide = m.label.right <= m.group.left + 0.5;
       const stacked = m.label.bottom <= m.group.top + 0.5;
-      expect(sideBySide || stacked, "the controls overlap the label").toBe(true);
+      expect(sideBySide || stacked, `${where}: the control overlaps the label`).toBe(true);
+      if (stacked) {
+        // On its own line the segments share the row's width.
+        expect(m.group.width, `${where}: the control takes the row`).toBeGreaterThanOrEqual(m.label.width - 1);
+      }
     });
   }
+});
+
+test.describe("the zoom toast", () => {
+  // Ctrl+0 at 100%: the toast shows and the page keeps its zoom. The harness
+  // can only imitate the webview's zoom with CSS `zoom` (mockIpc.ts), which
+  // fires no resize and would skew the geometry this measures.
+  test("after Ctrl+0: top centre of the page area, no pointer events, clear of the tour offer", async ({ page }) => {
+    await openShot(page, "today-returning", { width: 1440, height: 900 }, "ember", { tourOffer: "1" });
+    await expect(page.getByTestId("tour-offer")).toBeVisible();
+    await page.keyboard.press("Control+Digit0");
+    const toast = page.getByTestId("zoom-toast");
+    await expect(toast).toBeVisible();
+    await expect(toast).toContainText("100%");
+    await expect(toast).toContainText("Ctrl 0");
+    const m = await page.evaluate(() => {
+      const r = (s: string) => document.querySelector(s)!.getBoundingClientRect().toJSON() as DOMRect;
+      const t = document.querySelector('[data-testid="zoom-toast"]')!;
+      return { toast: r('[data-testid="zoom-toast"]'), offer: r('[data-testid="tour-offer"]'), content: r(".main-content"), pe: getComputedStyle(t).pointerEvents, live: t.getAttribute("aria-live") };
+    });
+    expect(m.pe).toBe("none");
+    expect(m.live).toBe("polite");
+    const apart = m.toast.top >= m.offer.bottom || m.toast.bottom <= m.offer.top || m.toast.left >= m.offer.right || m.toast.right <= m.offer.left;
+    expect(apart, `the toast ${JSON.stringify(m.toast)} sits on the tour offer ${JSON.stringify(m.offer)}`).toBe(true);
+    const centre = m.toast.left + m.toast.width / 2;
+    expect(Math.abs(centre - (m.content.left + m.content.width / 2)), "centred over the page area").toBeLessThanOrEqual(2);
+    // Gone after its 1.6 s.
+    await expect(toast).toHaveCount(0, { timeout: 4000 });
+  });
 });

@@ -1,8 +1,11 @@
-import { useEffect, type Dispatch, type SetStateAction } from "react";
-import { useTranslation } from "react-i18next";
+import { useEffect, useRef, type Dispatch, type KeyboardEvent, type SetStateAction } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { storeSave } from "../../ipc";
 import { IS_MOBILE } from "../../platform";
-import { MAX_ZOOM, MIN_ZOOM, resetZoom, useUiZoom, zoomIn, zoomOut } from "../../settings/uiZoom";
+import { getUiZoom, setUiZoom, useUiZoom, ZOOM_STEPS } from "../../settings/uiZoom";
+import { formatZoom, zoomMod } from "../../settings/ZoomToast";
+import { keepUnderPointer } from "../../settings/zoomAnchor";
+import "../../styles/zoom.css";
 import { setForceFlat, setNeck3d, stagePrefsReady, useStagePrefs } from "../../stage3d/prefs";
 import { THEMES } from "../../themes";
 
@@ -148,45 +151,74 @@ function Neck3dRow() {
 
 /**
  * "Zoom": how big everything in the window is, on this computer
- * (`settings/uiZoom.ts`). The same steps as Ctrl/⌘ + and −. Desktop only.
+ * (`settings/uiZoom.ts`). One segmented control of every step (a radiogroup:
+ * one click to any of them, the percent is the value), and the keys that do
+ * the same anywhere in Yames said under the hint. Desktop only.
+ *
+ * A click re-zooms the page under the pointer, so the row is put back where
+ * it was on the screen once the window has re-laid out (`zoomAnchor.ts`):
+ * the next click lands on the segment the player is looking at.
  */
 function ZoomRow() {
   const { t, i18n } = useTranslation();
   const zoom = useUiZoom();
-  const percent = new Intl.NumberFormat(i18n.language, { style: "percent", maximumFractionDigits: 0 }).format(zoom);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const groupRef = useRef<HTMLDivElement>(null);
+  const choose = (value: number) => {
+    const before = getUiZoom();
+    if (rowRef.current && value !== before) keepUnderPointer(rowRef.current, before, value);
+    setUiZoom(value, "settings");
+  };
+  // Arrow keys move the choice, as in any radiogroup; the focus follows it.
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const dir = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+    const at = ZOOM_STEPS.indexOf(zoom as (typeof ZOOM_STEPS)[number]);
+    const to = e.key === "Home" ? 0 : e.key === "End" ? ZOOM_STEPS.length - 1 : dir ? Math.min(ZOOM_STEPS.length - 1, Math.max(0, at + dir)) : -1;
+    if (to < 0) return;
+    e.preventDefault();
+    choose(ZOOM_STEPS[to]);
+    groupRef.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[to]?.focus();
+  };
   return (
-    <div className="setting-row" data-testid="setting-zoom">
-      <div className="setting-label">
-        <label id="setting-zoom-label">{t("settings.appearance.zoom")}</label>
-        <span className="setting-hint">{t("settings.appearance.zoomHint")}</span>
-      </div>
-      <div className="toggle-group" role="group" aria-labelledby="setting-zoom-label">
-        <button
-          className="toggle-btn"
-          data-testid="zoom-out"
-          aria-label={t("settings.appearance.zoomOut")}
-          title={t("settings.appearance.zoomOut")}
-          disabled={zoom <= MIN_ZOOM}
-          onClick={zoomOut}
+    <div className="setting-row zoom-row" data-testid="setting-zoom" ref={rowRef}>
+      <div className="zoom-row-inner">
+        <div className="setting-label">
+          <label id="setting-zoom-label">{t("settings.appearance.zoom")}</label>
+          <span className="setting-hint">{t("settings.appearance.zoomHint")}</span>
+          <span className="zoom-keys" data-testid="zoom-keys">
+            <Trans
+              i18nKey="settings.appearance.zoomKeys"
+              t={t}
+              values={{ mod: zoomMod(), base: formatZoom(1, i18n.language) }}
+              components={{ k: <kbd className="zoom-key" /> }}
+            />
+          </span>
+        </div>
+        <div
+          className="toggle-group zoom-seg"
+          role="radiogroup"
+          aria-labelledby="setting-zoom-label"
+          ref={groupRef}
+          onKeyDown={onKeyDown}
         >
-          −
-        </button>
-        <span className="toggle-btn active" data-testid="zoom-value" aria-live="polite">
-          {percent}
-        </span>
-        <button
-          className="toggle-btn"
-          data-testid="zoom-in"
-          aria-label={t("settings.appearance.zoomIn")}
-          title={t("settings.appearance.zoomIn")}
-          disabled={zoom >= MAX_ZOOM}
-          onClick={zoomIn}
-        >
-          +
-        </button>
-        <button className="toggle-btn" data-testid="zoom-reset" disabled={zoom === 1} onClick={resetZoom}>
-          {t("settings.appearance.zoomReset")}
-        </button>
+          {ZOOM_STEPS.map((step) => {
+            const on = step === zoom;
+            return (
+              <button
+                key={step}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                tabIndex={on ? 0 : -1}
+                className={`toggle-btn${on ? " active" : ""}`}
+                data-testid={`zoom-${Math.round(step * 100)}`}
+                onClick={() => choose(step)}
+              >
+                {formatZoom(step, i18n.language)}
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );

@@ -29,9 +29,8 @@
       "neck3dRetry": "3D'yi yeniden dene",
       "zoom": "Yakınlaştırma",
       "zoomHint": "Penceredeki her şeyi bu bilgisayarda büyütün veya küçültün",
-      "zoomIn": "Yakınlaştır",
-      "zoomOut": "Uzaklaştır",
-      "zoomReset": "Sıfırla",
+      "zoomKeys": "Yames'in her yerinde <k>{{mod}} +</k> / <k>{{mod}} −</k> veya {{mod}} + fare tekerleği. <k>{{mod}} 0</k> yeniden {{base}} yapar.",
+      "zoomToastBack": "<k>{{mod}} 0</k> ile {{base}} değerine dön",
       "transitions": {
         "off": "Kapalı",
         "subtle": "Hafif",

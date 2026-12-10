@@ -25,6 +25,13 @@
  *   which is also how the binding recorder keeps them.
  * - A phone has none of it (`IS_MOBILE`): no keys, no wheel, no Settings row,
  *   no call to the webview.
+ * - Every change says where it came from (`ZoomSource`). One from the keys or
+ *   the wheel is announced by the zoom toast (`ZoomToast.tsx`): Ctrl+wheel is
+ *   easy to hit by accident, and a window that suddenly got smaller must say
+ *   why and how back. One from Settings is not: its control already shows it.
+ * - The keys and the wheel do nothing while a Take is counting in or running
+ *   (`takeRunning`): a re-layout mid-Take re-frames the neck under the
+ *   player's hands.
  */
 import { useEffect, useSyncExternalStore } from "react";
 import { IS_MAC } from "../hotkeys";
@@ -74,8 +81,27 @@ export function useUiZoom(): number {
   return useSyncExternalStore(subscribeUiZoom, getUiZoom, getUiZoom);
 }
 
-/** Zoom the main window to `value` (snapped to a step), and keep it. */
-export function setUiZoom(value: number): void {
+/** Where a change of zoom came from: only the keys and the wheel show the toast. */
+export type ZoomSource = "settings" | "keys" | "wheel";
+
+/** What the zoom toast is told: the zoom now, and a serial so a repeat restarts it. */
+export type ZoomToastEvent = { value: number; serial: number };
+
+const toastListeners = new Set<(e: ZoomToastEvent) => void>();
+let toastSerial = 0;
+
+/** The zoom toast's feed: one event per change from the keys or the wheel. */
+export function subscribeZoomToast(fn: (e: ZoomToastEvent) => void): () => void {
+  toastListeners.add(fn);
+  return () => toastListeners.delete(fn);
+}
+
+/**
+ * Zoom the main window to `value` (snapped to a step), and keep it. From the
+ * keys or the wheel the toast says so, even at an end where nothing changed
+ * (the press did something visible: it said "150%").
+ */
+export function setUiZoom(value: number, source: ZoomSource = "settings"): void {
   if (IS_MOBILE) return;
   const next = snapZoom(value);
   if (next !== zoom) {
@@ -84,18 +110,32 @@ export function setUiZoom(value: number): void {
   }
   void setWebviewZoom(next).catch(() => {});
   void storeSave(UI_ZOOM_KEY, next).catch(() => {});
+  if (source !== "settings") {
+    const event = { value: next, serial: ++toastSerial };
+    toastListeners.forEach((fn) => fn(event));
+  }
 }
 
-export function zoomIn(): void {
-  setUiZoom(stepZoom(zoom, 1));
+export function zoomIn(source: ZoomSource = "settings"): void {
+  setUiZoom(stepZoom(zoom, 1), source);
 }
 
-export function zoomOut(): void {
-  setUiZoom(stepZoom(zoom, -1));
+export function zoomOut(source: ZoomSource = "settings"): void {
+  setUiZoom(stepZoom(zoom, -1), source);
 }
 
-export function resetZoom(): void {
-  setUiZoom(1);
+export function resetZoom(source: ZoomSource = "settings"): void {
+  setUiZoom(1, source);
+}
+
+/**
+ * Whether a Take is counting in or running: the Session's take screen says
+ * so on its body (`data-phase="playing"`, SessionView.tsx; the runner's
+ * "playing" is "a Take is running, count-in included"). Read from the page,
+ * so the zoom needs nothing from the Session's components.
+ */
+export function takeRunning(doc: Document = document): boolean {
+  return !!doc.querySelector('.session-run .session-body[data-phase="playing"]');
 }
 
 /**
@@ -145,7 +185,7 @@ export function zoomKeyAction(e: ZoomKeyEvent, mac: boolean = IS_MAC): ZoomKeyAc
   return null;
 }
 
-const ACT: Record<ZoomKeyAction, () => void> = { in: zoomIn, out: zoomOut, reset: resetZoom };
+const ACT: Record<ZoomKeyAction, (source: ZoomSource) => void> = { in: zoomIn, out: zoomOut, reset: resetZoom };
 
 /** How much wheel makes one step: one notch of a mouse wheel is 100 px. */
 const WHEEL_STEP_PX = 50;
@@ -166,8 +206,10 @@ export function installZoomInput(target: Window = window, mac: boolean = IS_MAC)
     if (e.defaultPrevented) return;
     const action = zoomKeyAction(e, mac);
     if (!action) return;
+    // Taken either way, so the webview's own zoom never applies instead.
     e.preventDefault();
-    ACT[action]();
+    if (takeRunning(target.document)) return;
+    ACT[action]("keys");
   };
   let acc = 0;
   let lastWheel = 0;
@@ -176,7 +218,7 @@ export function installZoomInput(target: Window = window, mac: boolean = IS_MAC)
     if (e.defaultPrevented) return;
     // Always, so the webview's own zoom never applies on top of ours.
     e.preventDefault();
-    if (e.deltaY === 0) return;
+    if (e.deltaY === 0 || takeRunning(target.document)) return;
     const now = e.timeStamp || Date.now();
     if (now - lastWheel > 400 || Math.sign(acc) !== Math.sign(e.deltaY)) acc = 0;
     lastWheel = now;
@@ -185,8 +227,8 @@ export function installZoomInput(target: Window = window, mac: boolean = IS_MAC)
     acc += e.deltaMode === 0 ? e.deltaY : Math.sign(e.deltaY) * WHEEL_STEP_PX;
     if (Math.abs(acc) < WHEEL_STEP_PX) return;
     acc = 0;
-    if (e.deltaY < 0) zoomIn();
-    else zoomOut();
+    if (e.deltaY < 0) zoomIn("wheel");
+    else zoomOut("wheel");
   };
   target.addEventListener("keydown", onKey);
   target.addEventListener("wheel", onWheel, { passive: false });

@@ -1,0 +1,153 @@
+/*
+ * The player's zoom (wave 3, leg `scale`): the toast the keys and Ctrl+wheel
+ * show (`settings/ZoomToast.tsx`) and the key chips it shares with the Zoom
+ * row in Settings > Appearance. Theme tokens only.
+ */
+.zoom-key {
+  display: inline-block;
+  padding: 3px 6px;
+  border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 18%, transparent);
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  color: var(--text-primary);
+  font: 600 11.5px/1 var(--font-family);
+  white-space: nowrap;
+}
+
+/* Top centre of the page area (its left is set from `.main-content`), under
+   the title bar; under the tour offer when that is up. Never in the way of a
+   click: it takes no pointer events. */
+.zoom-toast {
+  position: fixed;
+  z-index: 250;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 24px);
+  padding: 9px 16px 9px 18px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--text-primary) 16%, transparent);
+  background: color-mix(in srgb, var(--bg-raised-solid, var(--bg-card)) 96%, transparent);
+  box-shadow: 0 10px 30px color-mix(in srgb, #000 35%, transparent);
+  color: var(--text-secondary);
+  font: 500 13px/1 var(--font-family);
+  white-space: nowrap;
+  pointer-events: none;
+  /* In, held, then out over its last 0.2 s: 1.6 s in all (ZOOM_TOAST_MS). */
+  animation: zoom-toast-life 1.6s ease both;
+}
+.zoom-toast-value {
+  font: 700 20px/1 var(--font-display, var(--font-family));
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+.zoom-toast-sep {
+  width: 1px;
+  height: 18px;
+  background: color-mix(in srgb, var(--text-primary) 18%, transparent);
+}
+.zoom-toast .zoom-key {
+  margin-right: 3px;
+  font-size: 11px;
+}
+@keyframes zoom-toast-life {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -4px);
+  }
+  8%,
+  87% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .zoom-toast {
+    animation: none;
+  }
+}
+
+/* Settings > Appearance > Zoom: the label (with the hint and the keys) and,
+   beside it, one segmented control of the eight steps, on the app's track
+   (the selected segment as every segmented control, `.toggle-btn.active`).
+   Too narrow for both side by side (a 700 px window, or 1280x800 at 150%),
+   the control takes its own line under the label and the eight segments
+   share its width; the label never drops under 200 px. */
+.setting-row.zoom-row {
+  display: block;
+  container-type: inline-size;
+  padding: 14px 0 12px;
+}
+.zoom-row-inner {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) auto;
+  align-items: start;
+  gap: 10px 16px;
+}
+.zoom-row .setting-label {
+  min-width: 200px;
+  padding-top: 4px;
+}
+.zoom-keys {
+  margin-top: 6px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.9;
+}
+.zoom-keys .zoom-key {
+  margin: 0 1px;
+}
+.toggle-group.zoom-seg {
+  gap: 2px;
+  padding: 3px;
+  border-radius: calc(var(--radius-sm) + 3px);
+  background: var(--bg-secondary);
+}
+.zoom-seg .toggle-btn {
+  min-width: 58px;
+  padding: 8px;
+  background: transparent;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-transform: none;
+}
+.zoom-seg .toggle-btn:hover:not(.active) {
+  color: var(--text-primary);
+}
+.zoom-seg .toggle-btn.active {
+  background: var(--btn-sel);
+}
+@container (max-width: 720px) {
+  .zoom-row-inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .toggle-group.zoom-seg {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+  .zoom-seg .toggle-btn {
+    min-width: 0;
+    padding: 8px 2px;
+  }
+}
+/* A very narrow row (a 700 px window): eight segments of ~37 px. The
+   numbers step down a little rather than be cut. */
+@container (max-width: 400px) {
+  .toggle-group.zoom-seg {
+    gap: 1px;
+    padding: 2px;
+  }
+  .zoom-seg .toggle-btn {
+    padding: 8px 0;
+    font-size: 12px;
+    letter-spacing: -0.01em;
+  }
+}

@@ -29,9 +29,8 @@
       "neck3dRetry": "もう一度3Dを試す",
       "zoom": "ズーム",
       "zoomHint": "このパソコンで、ウィンドウ内のすべてを大きく、または小さく表示します",
-      "zoomIn": "拡大",
-      "zoomOut": "縮小",
-      "zoomReset": "リセット",
+      "zoomKeys": "Yames のどこでも <k>{{mod}} +</k> / <k>{{mod}} −</k>、または {{mod}} + マウスホイール。<k>{{mod}} 0</k> で {{base}} に戻ります。",
+      "zoomToastBack": "<k>{{mod}} 0</k> で {{base}} に戻る",
       "transitions": {
         "off": "オフ",
         "subtle": "控えめ",

@@ -13,6 +13,10 @@ import {
   getUiZoom,
   installZoomInput,
   resetUiZoomForTest,
+  setUiZoom,
+  subscribeZoomToast,
+  takeRunning,
+  type ZoomToastEvent,
   snapZoom,
   stepZoom,
   UI_ZOOM_KEY,
@@ -254,5 +258,75 @@ describe("the call itself", () => {
   it("leaves the webview's own zoom keys off, so the value stays on our steps", () => {
     const conf = fs.readFileSync("src-tauri/tauri.conf.json", "utf8");
     expect(conf).not.toContain("zoomHotkeysEnabled");
+  });
+});
+
+describe("the toast's feed (ZoomToast.tsx)", () => {
+  it("is told of a change by the keys and by the wheel, never of one from Settings", async () => {
+    const seen: ZoomToastEvent[] = [];
+    const off = subscribeZoomToast((e) => seen.push(e));
+    uninstall = installZoomInput(window, false);
+    setUiZoom(0.8, "settings");
+    setUiZoom(0.9);
+    expect(seen).toEqual([]);
+    key({ key: "-", code: "Minus", ctrlKey: true });
+    wheel({ deltaY: -100, ctrlKey: true });
+    off();
+    expect(seen.map((e) => e.value)).toEqual([0.8, 0.9]);
+    // Each a new event, so the toast restarts its clock.
+    expect(seen[1].serial).toBeGreaterThan(seen[0].serial);
+  });
+
+  it("a key at an end still says where the zoom is", () => {
+    const seen: number[] = [];
+    const off = subscribeZoomToast((e) => seen.push(e.value));
+    resetUiZoomForTest(1.5);
+    uninstall = installZoomInput(window, false);
+    key({ key: "=", code: "Equal", ctrlKey: true });
+    off();
+    expect(seen).toEqual([1.5]);
+  });
+});
+
+describe("during a Take", () => {
+  function takeScreen(phase: string) {
+    const page = document.createElement("div");
+    page.className = "session-page session-run";
+    const body = document.createElement("div");
+    body.className = "session-body";
+    body.dataset.phase = phase;
+    page.appendChild(body);
+    document.body.appendChild(page);
+    return page;
+  }
+
+  it("a Take counting in or running is seen on the page; ready, a result or a loop is not", () => {
+    for (const [phase, running] of [["playing", true], ["ready", false], ["result", false], ["looping", false], ["listening", false]] as const) {
+      const page = takeScreen(phase);
+      expect(takeRunning(), phase).toBe(running);
+      page.remove();
+    }
+    expect(takeRunning()).toBe(false);
+  });
+
+  it("the keys and the wheel do nothing to the zoom, and the webview's own zoom does not run either", async () => {
+    const page = takeScreen("playing");
+    const seen: number[] = [];
+    const off = subscribeZoomToast((e) => seen.push(e.value));
+    uninstall = installZoomInput(window, false);
+    const k = key({ key: "=", code: "Equal", ctrlKey: true });
+    const w = wheel({ deltaY: -100, ctrlKey: true });
+    await flush();
+    expect(k.defaultPrevented).toBe(true);
+    expect(w.defaultPrevented).toBe(true);
+    expect(zoomCalls()).toEqual([]);
+    expect(getUiZoom()).toBe(1);
+    expect(seen).toEqual([]);
+    // The Take ends: the keys work again.
+    page.remove();
+    key({ key: "=", code: "Equal", ctrlKey: true });
+    await flush();
+    off();
+    expect(zoomCalls()).toEqual([{ label: "main", value: 1.1 }]);
   });
 });

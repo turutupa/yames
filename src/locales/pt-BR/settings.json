@@ -29,9 +29,8 @@
       "neck3dRetry": "Tentar 3D de novo",
       "zoom": "Zoom",
       "zoomHint": "Aumenta ou diminui tudo na janela, neste computador",
-      "zoomIn": "Aumentar zoom",
-      "zoomOut": "Diminuir zoom",
-      "zoomReset": "Redefinir",
+      "zoomKeys": "<k>{{mod}} +</k> / <k>{{mod}} −</k> ou {{mod}} + roda do mouse, em qualquer lugar do Yames. <k>{{mod}} 0</k> volta para {{base}}.",
+      "zoomToastBack": "<k>{{mod}} 0</k> volta para {{base}}",
       "transitions": {
         "off": "Desligado",
         "subtle": "Sutil",
