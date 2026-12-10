@@ -103,6 +103,10 @@ pub mod capture_outbox;
 mod take_video;
 pub mod timing;
 mod tts;
+// "Get beta updates": the updater's feed chosen at run time (card #156). A
+// phone has the two commands too, refusing (no desktop updater there).
+mod update_channel;
+use update_channel::{update_check, update_install};
 mod voices;
 
 /// Everything `src/bin/click-jitter-probe.rs` needs, and nothing more.
@@ -336,7 +340,8 @@ pub fn run() {
             commands::announce_opened_paths(app, &argv, std::path::Path::new(&cwd));
         }))
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(tauri_plugin_process::init());
+        .plugin(tauri_plugin_process::init())
+        .manage(update_channel::PendingUpdate::default());
 
     let builder = builder
         .plugin(tauri_plugin_store::Builder::default().build())
@@ -892,6 +897,8 @@ pub fn run() {
             set_instrument,
             set_volume,
             app_ready,
+            update_check,
+            update_install,
             show_main,
             show_floating,
             save_window_position,

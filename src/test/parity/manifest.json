@@ -184,7 +184,9 @@
     "heard_take",
     "stop_hear_take",
     "list_attempt_times_since",
-    "set_coach_hold"
+    "set_coach_hold",
+    "update_check",
+    "update_install"
   ],
   "ipcCommands": [
     "analyze_attempt",
@@ -369,7 +371,9 @@
     "heard_take",
     "stop_hear_take",
     "list_attempt_times_since",
-    "set_coach_hold"
+    "set_coach_hold",
+    "update_check",
+    "update_install"
   ],
   "commandsInvokedOutsideIpc": [
     "app_ready",
@@ -1777,6 +1781,16 @@
       "written": true
     },
     "onboarding.firstRunTheme": {
+      "store": "settings.json",
+      "read": true,
+      "written": true
+    },
+    "onboarding.freshStore": {
+      "store": "settings.json",
+      "read": true,
+      "written": false
+    },
+    "updates.beta": {
       "store": "settings.json",
       "read": true,
       "written": true

@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 import { storeLoad, storeSave } from "../../../ipc";
 import { checkForUpdate } from "../../../ipc.desktop";
 import { IS_MOBILE } from "../../../platform";
+import { BETA_UPDATES_KEY, BETA_UPDATES_DEFAULT, betaUpdatesFrom } from "../../../settings/updateChannel";
 import {
   WHATS_NEW_NOTES_KEY,
   type PendingNotes,
@@ -36,6 +37,14 @@ function cacheReleaseNotes(version: string, notes: string | undefined) {
  *                            `UpdateBanner` component.
  *   - `doUpdateCheck()`    — manual "Check now" callback that the Settings
  *                            section binds to its button.
+ *   - `betaUpdates`        — "Get beta updates" (card #156): which feed the
+ *                            check and the install read. Absent from the
+ *                            store, it follows the build (on for a test
+ *                            build). `betaUpdatesKnown` is false until the
+ *                            store has been read, so nothing checks a feed
+ *                            the player turned off.
+ *   - `setBetaUpdates(on)` — saves the choice and, on a desktop, checks the
+ *                            chosen feed again at once.
  *
  * On mount: load the persisted `autoCheckUpdates` flag, fetch the app
  * version, and (if the flag is on, or unset → default true) hit the update
@@ -64,6 +73,9 @@ export interface AppUpdates {
   updateStatus: UpdateStatus;
   setUpdateStatus: Dispatch<SetStateAction<UpdateStatus>>;
   doUpdateCheck: () => Promise<void>;
+  betaUpdates: boolean;
+  betaUpdatesKnown: boolean;
+  setBetaUpdates: (on: boolean) => void;
 }
 
 export function useAppUpdates(): AppUpdates {
@@ -71,32 +83,88 @@ export function useAppUpdates(): AppUpdates {
   const [appVersion, setAppVersion] = useState("0.0.0");
   const [latestVersion, setLatestVersion] = useState("");
   const [updateStatus, setUpdateStatus] = useState<UpdateStatus>("idle");
+  const [betaUpdates, setBetaUpdatesState] = useState<boolean>(BETA_UPDATES_DEFAULT);
+  const [betaUpdatesKnown, setBetaUpdatesKnown] = useState(false);
+  // The channel the newest check was asked of: an answer from the other one,
+  // arriving after the switch moved, is dropped.
+  const channelRef = useRef<boolean>(BETA_UPDATES_DEFAULT);
+  // A choice made while the store was still being read wins over what it held.
+  const userSetRef = useRef(false);
+
+  const checkChannel = useCallback(
+    async (beta: boolean, ver: string, manual: boolean) => {
+      // Stores update apps. Nothing on a phone asks this, and the guard is
+      // what keeps the desktop updater's commands out of the mobile bundle.
+      if (IS_MOBILE) return;
+      if (manual) setUpdateStatus("checking");
+      try {
+        const result = await checkForUpdate(ver, beta);
+        if (channelRef.current !== beta) return;
+        if (result.hasUpdate) {
+          cacheReleaseNotes(result.latestVersion, result.notes);
+          setLatestVersion(result.latestVersion);
+          setUpdateStatus("available");
+        } else if (manual) {
+          setUpdateStatus("up-to-date");
+        }
+      } catch {
+        if (manual && channelRef.current === beta) setUpdateStatus("idle");
+      }
+    },
+    [],
+  );
+
+  // Resolves once the stored channel is read: a manual check before that
+  // would ask the build's default feed, which the player may have turned off.
+  const readRef = useRef<{ done: Promise<void>; resolve: () => void } | null>(null);
+  if (readRef.current === null) {
+    let resolve: () => void = () => {};
+    const done = new Promise<void>((r) => (resolve = r));
+    readRef.current = { done, resolve };
+  }
 
   const doUpdateCheck = useCallback(async () => {
-    // Stores update apps. Nothing on a phone asks this, and the guard is
-    // what keeps `tauri-plugin-updater` out of the mobile bundle.
     if (IS_MOBILE) return;
     setUpdateStatus("checking");
-    try {
-      const ver = appVersion === "0.0.0" ? await getVersion() : appVersion;
-      const result = await checkForUpdate(ver);
-      if (result.hasUpdate) {
-        cacheReleaseNotes(result.latestVersion, result.notes);
-        setLatestVersion(result.latestVersion);
-        setUpdateStatus("available");
-      } else {
-        setUpdateStatus("up-to-date");
-      }
-    } catch {
-      setUpdateStatus("idle");
-    }
-  }, [appVersion]);
+    await readRef.current!.done;
+    const ver = appVersion === "0.0.0" ? await getVersion() : appVersion;
+    await checkChannel(channelRef.current, ver, true);
+  }, [appVersion, checkChannel]);
 
-  // Mount: hydrate pref, fetch version, optionally auto-check.
+  const setBetaUpdates = useCallback(
+    (on: boolean) => {
+      userSetRef.current = true;
+      channelRef.current = on;
+      setBetaUpdatesState(on);
+      setBetaUpdatesKnown(true);
+      storeSave(BETA_UPDATES_KEY, on).catch(() => {});
+      if (IS_MOBILE) return;
+      // What the other feed offered is not on offer any more: ask this one.
+      setLatestVersion("");
+      setUpdateStatus("idle");
+      void (async () => {
+        const ver = appVersion === "0.0.0" ? await getVersion() : appVersion;
+        await checkChannel(on, ver, true);
+      })();
+    },
+    [appVersion, checkChannel],
+  );
+
+  // Mount: hydrate prefs, fetch version, optionally auto-check.
   useEffect(() => {
     (async () => {
-      const acu = await storeLoad<boolean>("autoCheckUpdates");
+      const [acu, beta] = await Promise.all([
+        storeLoad<boolean>("autoCheckUpdates").catch(() => undefined),
+        storeLoad<unknown>(BETA_UPDATES_KEY).catch(() => undefined),
+      ]);
       if (acu !== undefined) setAutoCheckUpdates(acu);
+      if (!userSetRef.current) {
+        channelRef.current = betaUpdatesFrom(beta);
+        setBetaUpdatesState(channelRef.current);
+        setBetaUpdatesKnown(true);
+      }
+      const channel = channelRef.current;
+      readRef.current!.resolve();
 
       const ver = await getVersion();
       setAppVersion(ver);
@@ -104,16 +172,9 @@ export function useAppUpdates(): AppUpdates {
       // The version itself is still wanted on a phone — What's New and the
       // About section read it. Only the check is cut.
       const shouldAutoCheck = !IS_MOBILE && (acu !== undefined ? acu : true);
-      if (shouldAutoCheck) {
-        const result = await checkForUpdate(ver);
-        if (result.hasUpdate) {
-          cacheReleaseNotes(result.latestVersion, result.notes);
-          setLatestVersion(result.latestVersion);
-          setUpdateStatus("available");
-        }
-      }
+      if (shouldAutoCheck) await checkChannel(channel, ver, false);
     })();
-  }, []);
+  }, [checkChannel]);
 
   return {
     autoCheckUpdates,
@@ -125,5 +186,8 @@ export function useAppUpdates(): AppUpdates {
     updateStatus,
     setUpdateStatus,
     doUpdateCheck,
+    betaUpdates,
+    betaUpdatesKnown,
+    setBetaUpdates,
   };
 }

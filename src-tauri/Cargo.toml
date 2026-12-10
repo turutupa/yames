@@ -170,6 +170,8 @@ detect-ort = ["dep:ort"]
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-global-shortcut = "2"
 tauri-plugin-updater = "2"
+# update_channel.rs: the "only ever up" rule, in the updater's own version type.
+semver = "1"
 tauri-plugin-process = "2"
 tauri-plugin-decorum = "1"
 midir = "0.10"
