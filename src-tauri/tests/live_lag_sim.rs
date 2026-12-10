@@ -155,6 +155,8 @@ struct Run {
     classifications: Vec<String>,
     /// The quarter (from 0) the loop first went from active to resting on.
     rested_on_quarter: Option<u32>,
+    /// Every activity transition, and the quarter it was on.
+    transitions: Vec<(String, u32)>,
 }
 
 /// Drive the real loop with `notes` on a click of `pattern`, each tick and
@@ -295,6 +297,11 @@ fn drive(
         .iter()
         .find(|t| t.transition == "active→resting")
         .map(|t| ((tick_of_wall(t.timestamp_ms) - base_ns) / quarter_ns) as u32);
+    let transitions: Vec<(String, u32)> = tel
+        .activity_transitions
+        .iter()
+        .map(|t| (t.transition.clone(), ((tick_of_wall(t.timestamp_ms).saturating_sub(base_ns)) / quarter_ns) as u32))
+        .collect();
     let mut outcomes = vec![NoteOutcome::default(); notes.len()];
     let mut releases_ns = Vec::new();
     let mut fb_iter = feedback.iter();
@@ -329,6 +336,7 @@ fn drive(
         window_ms: tempo_aware_window_ms(quarter_ms / click as f64),
         classifications: feedback.iter().map(|f| f.classification.clone()).collect(),
         rested_on_quarter,
+        transitions,
     }
 }
 
@@ -733,8 +741,10 @@ fn an_early_note_waits_for_its_tick_on_the_slowest_rig() {
 /// which a stored lag holds later. Quarters at 180 BPM (333 ms), the player
 /// stops after ten: on a 30 ms rig the second silent tick (quarter 11) is
 /// 556 ms after the last note was scored, and the loop rests there; on a
-/// 110 ms rig with its lag stored it is 476 ms unless the extra wait is
-/// taken back off, and the rest comes a tick late.
+/// 100 ms rig with its lag stored it is 486 ms unless the extra wait is
+/// taken back off, and the rest comes a tick late. (100, not 110: over
+/// `GRID_LAG_MAX_MS` the grid reads these notes 85 ms after the click,
+/// a sixteenth at 180 BPM, and locks sixteenths, before and after alike.)
 #[test]
 fn a_slow_rig_rests_when_a_fast_one_does() {
     let pattern = Pattern { name: "q180", bpm: 180.0, divisor: 1, quarters: 16 };
@@ -743,7 +753,9 @@ fn a_slow_rig_rests_when_a_fast_one_does() {
         // as less silence): three runs, the earliest kept.
         let mut earliest: Option<u32> = None;
         for _ in 0..3 {
-            let q = drive(pattern, lag, stored, true, |q, _| (q < 10).then_some(0.0)).rested_on_quarter;
+            let run = drive(pattern, lag, stored, true, |q, _| (q < 10).then_some(0.0));
+            eprintln!("lag {lag} stored {stored:?}: {:?} {:?}", run.classifications, run.transitions);
+            let q = run.rested_on_quarter;
             earliest = match (earliest, q) {
                 (Some(e), Some(q)) => Some(e.min(q)),
                 (e, q) => e.or(q),
@@ -756,5 +768,5 @@ fn a_slow_rig_rests_when_a_fast_one_does() {
     };
     let fast = rested(30.0, None);
     assert_eq!(fast, Some(11), "a fast rig rests on the second silent tick");
-    assert_eq!(rested(110.0, Some(110.0)), fast, "a slow rig with its lag stored rests later than a fast one");
+    assert_eq!(rested(100.0, Some(100.0)), fast, "a slow rig with its lag stored rests later than a fast one");
 }
