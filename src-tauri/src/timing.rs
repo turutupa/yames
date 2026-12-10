@@ -1159,6 +1159,7 @@ impl TimingAnalyzer {
         // We buffer beats here instead of consuming them immediately.
         // Each loop iteration moves only the beats whose
         // `ts_ns + matching_window + onset_pipeline_latency` deadline
+        // (`tick_release_ns`, which a stored lag over 30 ms extends)
         // has passed — by which point any onset the user intended for
         // that beat has reached `pending_onsets`.
         let mut held_beats: Vec<BeatTick> = Vec::with_capacity(8);
@@ -1172,14 +1173,18 @@ impl TimingAnalyzer {
         // whose grid has since been abandoned can be dropped instead of
         // scored against a rhythm nobody is playing any more.
         let mut held_virtual: Vec<(BeatTick, u8)> = Vec::with_capacity(8);
-        // Headroom above the per-beat matching window. Covers the
-        // worst-case onset-detector pipeline latency: FFT hop = 10ms
-        // (50% overlap of 1024-sample FFT at 48kHz) + 1–2 hops of
-        // decision smoothing + audio driver buffering. 30ms is a
-        // conservative cap that still leaves plenty of room for the
-        // matcher to react before the next beat arrives (smallest
-        // realistic interval at 200 BPM 16ths = 75ms).
-        const ONSET_PIPELINE_LATENCY_NS: u64 = 30_000_000;
+        // Headroom above the per-beat matching window
+        // (`ONSET_PIPELINE_LATENCY_NS`, 30 ms), and on a rig whose stored
+        // lag is over that, the rest of its lag too (card #158,
+        // `stored_lag_extra_wait_ns`). The extra is taken up at the first
+        // acoustic note: a session that only ever hears MIDI (no lag of a
+        // rig applies to it) keeps today's wait. It never goes down again
+        // within a session, so ticks still leave in time order, and it
+        // does not follow `GridLag` giving the cache up: that only says the
+        // figure is too high, and a wait too long costs a verdict's delay,
+        // bounded, where one too short costs notes.
+        let stored_extra_wait_ns = stored_lag_extra_wait_ns(initial_calibration_offset_ms);
+        let mut extra_wait_ns: u64 = 0;
 
         // ─── Grid correlation ──────────────────────────────────────
         // Track recent onset timestamps to measure alignment with the
@@ -1436,6 +1441,8 @@ impl TimingAnalyzer {
                     rhythm_inference.push_onset(grid_lag.grid_ts_ns(&onset));
                     if onset.rhythm_ts_ns.is_some() {
                         lag_evidence.heard(onset.ts_ns);
+                        // An acoustic note: the rig's stored lag applies.
+                        extra_wait_ns = stored_extra_wait_ns;
                     }
                     // D3b — count every observed onset against the
                     // active segment. Matched ones are bumped on the
@@ -1479,12 +1486,7 @@ impl TimingAnalyzer {
             let now_ns = crate::clock::now_ns();
             let mut beats: Vec<BeatTick> = Vec::with_capacity(held_beats.len());
             held_beats.retain(|b| {
-                let window_ns =
-                    (tempo_aware_window_ms(b.expected_interval_ms) * 1_000_000.0) as u64;
-                let deadline_ns = b
-                    .ts_ns
-                    .saturating_add(window_ns)
-                    .saturating_add(ONSET_PIPELINE_LATENCY_NS);
+                let deadline_ns = tick_release_ns(b, extra_wait_ns);
                 // On stop, force-flush every remaining beat so the
                 // last 1–2 beats of a session aren't silently dropped
                 // (their deadline may sit a few tens of ms in the
@@ -1503,12 +1505,7 @@ impl TimingAnalyzer {
             // have refreshed the inference.
             let mut virtual_due: Vec<(BeatTick, u8)> = Vec::new();
             held_virtual.retain(|(b, d)| {
-                let window_ns =
-                    (tempo_aware_window_ms(b.expected_interval_ms) * 1_000_000.0) as u64;
-                let deadline_ns = b
-                    .ts_ns
-                    .saturating_add(window_ns)
-                    .saturating_add(ONSET_PIPELINE_LATENCY_NS);
+                let deadline_ns = tick_release_ns(b, extra_wait_ns);
                 if stopping || now_ns >= deadline_ns {
                     virtual_due.push((b.clone(), *d));
                     false
@@ -2333,9 +2330,16 @@ impl TimingAnalyzer {
                                 // transitions every ~2s in a continuous playing session.
                                 let beat_wall_ms =
                                     ts_ns_to_wall_ms(beat.ts_ns, beat_base_wall_ms, beat_base_ns);
+                                // `last_onset_wall_ms` is when that note was
+                                // scored, which a stored lag holds later
+                                // (`extra_wait_ns`); taken back off here, so a
+                                // slow rig rests when a fast one does.
                                 let silence_ms = segment
                                     .as_ref()
-                                    .map(|seg| beat_wall_ms.saturating_sub(seg.last_onset_wall_ms))
+                                    .map(|seg| {
+                                        (beat_wall_ms + extra_wait_ns / 1_000_000)
+                                            .saturating_sub(seg.last_onset_wall_ms)
+                                    })
                                     .unwrap_or(u64::MAX);
                                 if silence_ms >= RESTING_DEBOUNCE_MS {
                                     activity = Activity::Resting;
@@ -2584,6 +2588,10 @@ impl TimingAnalyzer {
             // Prune old onsets that are too far in the past to match
             // any future beat. D3b — record the pruned ones as
             // spurious so onset_efficiency can penalize noodly play.
+            // The cutoff is 200 ms before the latest tick SCORED, and
+            // every tick still held is later than that one (ticks leave
+            // in time order, `tick_release_ns`), so however long the wait
+            // (card #158), a note is never pruned ahead of its own tick.
             if let Some(latest_beat) = beats.last() {
                 let cutoff = latest_beat.ts_ns.saturating_sub(match_window_ns);
                 // Collect telemetry indices for the pruned (spurious)
@@ -3670,6 +3678,62 @@ pub use crate::onset::REFRACTORY_SUBDIVISION_FACTOR;
 /// it reads it through. A fixture that reimplemented either would prove
 /// nothing about what ships.
 pub use crate::onset::{GateDecision, RefractoryGate, TempoContext};
+
+/// How long the live loop holds a tick past its matching window before it
+/// scores it, so that the notes meant for it have reached the loop. Covers
+/// the fastest acoustic rig there is (24.5 ms of detector delay, plus the
+/// input buffer and the loop's poll) and leaves room before the next tick
+/// (200 BPM sixteenths are 75 ms apart). A rig with a stored lag over this
+/// gets more ([`stored_lag_extra_wait_ns`]); no rig gets less.
+pub const ONSET_PIPELINE_LATENCY_NS: u64 = 30_000_000;
+/// The largest stored lag the loop's wait follows, ms (card #158). The
+/// slowest rigs seen (Bluetooth, a big buffer) are 85 to 150 ms; a figure
+/// past this is clamped to it, so no stored figure can hold a tick more
+/// than 120 ms past today's wait.
+pub const STORED_LAG_WAIT_MAX_MS: f64 = 150.0;
+
+/// What the loop waits for a tick's notes beyond [`ONSET_PIPELINE_LATENCY_NS`]
+/// on a rig whose lag the calibration cache holds, ns (card #158).
+///
+/// A note's stamp is its rig's whole lag after it was played, and it is
+/// paired against `tick + calibration` inside the window: a note played `d`
+/// late on a rig `L` behind reaches the loop at `tick + L + d`, and the
+/// window takes it up to `d < window`. Released at `tick + window + 30 ms`,
+/// the tick is gone before any note with `L + d > window + 30` arrives: on an
+/// 85 to 150 ms rig, a loose player's latest notes were scored as missed.
+/// With the wait at `window + 30 + (L - 30)` a slow rig's notes arrive as
+/// early, relative to the tick's release, as a 30 ms rig's always have.
+///
+/// The figure is the cache's (the one the session was started with), not
+/// the running 16-note median, which moves with the player. `None`, a figure
+/// of 30 ms or under, or one that is not a number: nothing extra, today's
+/// wait exactly. Over [`STORED_LAG_WAIT_MAX_MS`]: that much. Not bounded by
+/// tempo: the wait follows what the rig is behind, which is the same at any
+/// tempo, and a shorter bound at a fast tempo would lose exactly the notes
+/// this is for. Nothing in the loop needs a tick scored before the next one
+/// arrives (they are kept in order, by time).
+pub fn stored_lag_extra_wait_ns(stored_lag_ms: Option<f64>) -> u64 {
+    let Some(ms) = stored_lag_ms.filter(|ms| ms.is_finite()) else {
+        return 0;
+    };
+    let extra_ms = ms.min(STORED_LAG_WAIT_MAX_MS) - ONSET_PIPELINE_LATENCY_NS as f64 / 1e6;
+    if extra_ms > 0.0 {
+        (extra_ms * 1e6) as u64
+    } else {
+        0
+    }
+}
+
+/// When the live loop lets a held tick go to be scored, ns: its window,
+/// [`ONSET_PIPELINE_LATENCY_NS`] and `extra_wait_ns`
+/// ([`stored_lag_extra_wait_ns`]) after it. Real ticks and invented ones alike.
+pub fn tick_release_ns(tick: &BeatTick, extra_wait_ns: u64) -> u64 {
+    let window_ns = (tempo_aware_window_ms(tick.expected_interval_ms) * 1_000_000.0) as u64;
+    tick.ts_ns
+        .saturating_add(window_ns)
+        .saturating_add(ONSET_PIPELINE_LATENCY_NS)
+        .saturating_add(extra_wait_ns)
+}
 
 /// D3a — tempo-aware matching window in ms. The "right" window
 /// shrinks as beats get shorter so windows don't overlap at fast
@@ -8051,6 +8115,76 @@ mod tests {
             "the match list fell out of step with the expected beats"
         );
         notes
+    }
+
+    // ── Card #158: the held tick's wait follows the stored lag ──────
+    // The live, real-time halves of these rules are in
+    // `tests/live_lag_sim.rs` (a slow rig keeps its late and early notes,
+    // on real and invented ticks; a fast rig and a MIDI session are let go
+    // when they always were).
+
+    fn tick_at(ts_ns: u64, quarter_ms: f64) -> BeatTick {
+        BeatTick {
+            song_position: None,
+            ts_ns,
+            beat_index: 0,
+            is_downbeat: false,
+            expected_interval_ms: quarter_ms,
+            subdivision_index: 0,
+            subdivision_total: 1,
+            beats_per_bar: 4,
+            bar_beat: 0,
+        }
+    }
+
+    /// The wait follows the stored lag: what it is over 30 ms, on top.
+    #[test]
+    fn the_wait_follows_a_stored_lag_over_30_ms() {
+        assert_eq!(stored_lag_extra_wait_ns(Some(110.0)), 80_000_000);
+        assert_eq!(stored_lag_extra_wait_ns(Some(85.0)), 55_000_000);
+        assert_eq!(stored_lag_extra_wait_ns(Some(30.5)), 500_000);
+        let tick = tick_at(10_000_000_000, 500.0);
+        assert_eq!(
+            tick_release_ns(&tick, stored_lag_extra_wait_ns(Some(110.0))),
+            10_000_000_000 + 80_000_000 + 30_000_000 + 80_000_000
+        );
+    }
+
+    /// A rig at 30 ms or under, or no stored figure: today's release to the
+    /// nanosecond, `ts + window + 30 ms`, at every tempo, written out the
+    /// way the loop wrote it before card #158.
+    #[test]
+    fn a_fast_rig_or_no_stored_lag_is_released_exactly_as_before() {
+        for stored in [None, Some(30.0), Some(29.9), Some(24.5), Some(0.0)] {
+            assert_eq!(stored_lag_extra_wait_ns(stored), 0, "stored {stored:?}");
+            for quarter_ms in [1500.0, 750.0, 545.454, 428.57, 300.0, 187.5, 75.0, 0.0] {
+                let tick = tick_at(7_123_456_789, quarter_ms);
+                let before = tick
+                    .ts_ns
+                    .saturating_add((tempo_aware_window_ms(quarter_ms) * 1_000_000.0) as u64)
+                    .saturating_add(30_000_000);
+                assert_eq!(tick_release_ns(&tick, stored_lag_extra_wait_ns(stored)), before);
+            }
+        }
+    }
+
+    /// Honoured up to 150 ms; nothing past it can hold a tick longer.
+    #[test]
+    fn the_wait_is_bounded_at_a_150_ms_lag() {
+        assert_eq!(stored_lag_extra_wait_ns(Some(150.0)), 120_000_000);
+        for absurd in [150.001, 151.0, 400.0, 5_000.0, 1e12, f64::MAX] {
+            assert_eq!(stored_lag_extra_wait_ns(Some(absurd)), 120_000_000, "stored {absurd}");
+        }
+        let tick = tick_at(u64::MAX - 1, 500.0);
+        assert_eq!(tick_release_ns(&tick, 120_000_000), u64::MAX, "saturates, never wraps");
+    }
+
+    /// A figure that is not a lag (negative, not a number) adds nothing.
+    #[test]
+    fn a_garbage_stored_lag_adds_nothing() {
+        for garbage in [-5.0, -1e9, f64::NAN, f64::INFINITY, f64::NEG_INFINITY, f64::MIN] {
+            assert_eq!(stored_lag_extra_wait_ns(Some(garbage)), 0, "stored {garbage}");
+        }
     }
 
     /// The analyzer hands the grid a guitar note's attack, not its stamp
