@@ -667,6 +667,17 @@
     min-height: 44px;
     min-width: 52px;
   }
+
+  /* The keyboard ring rings the track, as the mock does, not the 52x44 tap
+     pad round it, which drew an oval (final panel). */
+  .main-content[data-view="settings"] .toggle-btn.setting-switch:focus-visible {
+    outline: none;
+  }
+
+  .main-content[data-view="settings"] .setting-switch:focus-visible .setting-switch-track {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 }
 
 /* ── The section index down the right edge ───────────────────────────── */

@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { openShot, settleAnimations } from "./fits";
+import { openShot, settleAnimations, MOBILE_URL } from "./fits";
 
 /**
  * The Off switch in Settings, measured on the rendered pixels in every theme
@@ -192,3 +192,39 @@ for (const scale of [1, 1.5]) {
     }
   });
 }
+
+// Final panel, fix 9: on a touch screen the keyboard ring went round the
+// 52x44 tap pad, an oval. It rings the track, 2px of accent 2px out.
+test.describe("a switch's keyboard ring on a phone", () => {
+  test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
+  test("rings the track, not the tap pad", async ({ page }) => {
+    await openShot(page, "phone-today-returning", { width: 412, height: 915 });
+    await page.click('.mobile-tab[data-tab="settings"]');
+    const sw = page.locator(".main-content[data-view='settings'] .toggle-btn.setting-switch").first();
+    await sw.scrollIntoViewIfNeeded();
+    // A key first, so the focus that follows is a keyboard focus.
+    await page.keyboard.press("Shift");
+    await sw.focus();
+    const ring = await sw.evaluate((el) => {
+      const track = el.querySelector(".setting-switch-track")!;
+      const probe = document.createElement("span");
+      probe.style.color = "var(--accent)";
+      el.appendChild(probe);
+      const accent = getComputedStyle(probe).color;
+      probe.remove();
+      const b = getComputedStyle(el);
+      const t = getComputedStyle(track);
+      return {
+        coarse: matchMedia("(pointer: coarse)").matches,
+        focusVisible: el.matches(":focus-visible"),
+        button: b.outlineStyle,
+        track: { style: t.outlineStyle, width: t.outlineWidth, offset: t.outlineOffset, color: t.outlineColor },
+        accent,
+      };
+    });
+    expect(ring.coarse, "the phone project is a coarse pointer").toBe(true);
+    expect(ring.focusVisible).toBe(true);
+    expect(ring.button, "the tap pad wears no ring").toBe("none");
+    expect(ring.track).toEqual({ style: "solid", width: "2px", offset: "2px", color: ring.accent });
+  });
+});
