@@ -1020,7 +1020,7 @@ export const HOTKEYS: HotkeyEntry[] = [
     id: "session-pedal",
     action: "One pedal",
     key: "",
-    desc: "For a single footswitch. Tap: the next thing. Double tap: slower. Hold: next step",
+    desc: "For a single footswitch. Tap: the next thing. Double tap: slower. Hold: again from the top. While a Take runs: tap restarts it, hold stops it",
     group: "session",
   },
   // Escape leaves a Session the way Exit does. A `session-` action, so by the
@@ -1049,14 +1049,14 @@ export const HOTKEYS: HotkeyEntry[] = [
     action: "Pause",
     // K, as a video player pauses: P is a common rebinding of Play.
     key: "K",
-    desc: "In a warm-up or a timed block: pause it, or carry on",
+    desc: "In a warm-up or a jam: pause it, or carry on. During a Take: stop it (a practice try, nothing is saved)",
     group: "session",
   },
   {
     id: "session-restart",
     action: "Go again",
     key: "R",
-    desc: "In a warm-up or a timed block: from the top. After a Take: the same Take again",
+    desc: "Again from the top, whatever is on screen: starts the Take, restarts a running one straight into the count-in, or plays a warm-up from the start",
     group: "session",
   },
   // The order, played on the neck without sound before a Take starts (the
