@@ -104,6 +104,7 @@ import {
   levelOfStep,
   levelStartIndex,
   nextStepAfterPass,
+  raisesCleanTempo,
   shownCleanTempoOf,
   takesOf,
   withHeardIt,
@@ -1573,8 +1574,7 @@ export function useSessionRun(input: SessionRunInput) {
     const metric = grade.headline?.metric;
     const cleanBefore = cleanTempoOf(progress, path.id, exercise.id);
     const now = Date.now();
-    const raised =
-      grade.cleanBpm !== null && (cleanBefore === null || grade.cleanBpm > cleanBefore);
+    const raised = raisesCleanTempo(cleanBefore, grade.cleanBpm);
     // Where it sat in time per bar of the pattern, for tomorrow's line (DESIGN 9.3).
     const lean = takeLean(attempt.review, exercise.bars);
     const facts: TakeFacts = {
