@@ -6444,18 +6444,6 @@ button.session-input-chip:hover {
   font-size: 15px;
 }
 
-/* A how-to's further lines (a variant's key and frets among them): under the
-   first, whole, a step quieter (card #79). */
-.session-how-more {
-  margin-top: 4px;
-  color: var(--l-quiet);
-  font-size: 0.94em;
-}
-.session-runway-notes > .session-how-more {
-  flex-basis: 100%;
-  margin-top: 0;
-}
-
 /* ── w3-neck: the neck's overlay, its key, the Runway and the view switch,
    as the panel-approved mocks draw them (fw-shots/w3-neck/mocks) ─────────── */
 /* NOW's approach ring: a solid thin accent line (dashed means early or late). */
@@ -6669,4 +6657,16 @@ button.session-input-chip:hover {
 }
 .runway .runway-hit {
   z-index: -1;
+}
+
+/* A how-to's further lines (a variant's key and frets among them): under the
+   first, whole, a step quieter (card #79). */
+.session-how-more {
+  margin-top: 4px;
+  color: var(--l-quiet);
+  font-size: 0.94em;
+}
+.session-runway-notes > .session-how-more {
+  flex-basis: 100%;
+  margin-top: 0;
 }
