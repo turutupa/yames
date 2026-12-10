@@ -1051,6 +1051,30 @@ test.describe("the empty state", () => {
       await openShot(page, "songs-empty", { width: 412, height: 915 });
       if (IN_ENGLISH) await expect(page.locator(".songs-empty-title")).toHaveText("Bring in a song you already have");
     });
+
+    // Final panel, fix 8: at 412 the title wrapped with "have" alone on its
+    // second line. Balanced, no line of it is a single word.
+    test("never leaves one word alone on a line of the empty title", async ({ page }) => {
+      await openShot(page, "songs-empty", { width: 412, height: 915 });
+      const lines = await page.locator(".songs-empty-title").evaluate((el) => {
+        const text = el.firstChild!;
+        const words: { top: number; word: string }[] = [];
+        const re = /\S+/g;
+        let m: RegExpExecArray | null;
+        while ((m = re.exec(text.textContent!))) {
+          const range = document.createRange();
+          range.setStart(text, m.index);
+          range.setEnd(text, m.index + m[0].length);
+          words.push({ top: Math.round(range.getBoundingClientRect().top), word: m[0] });
+        }
+        const rows = new Map<number, string[]>();
+        for (const w of words) rows.set(w.top, [...(rows.get(w.top) ?? []), w.word]);
+        return [...rows.values()].map((r) => r.join(" "));
+      });
+      if (lines.length > 1) {
+        for (const line of lines) expect(line.split(" ").length, `"${line}" alone on its line (${JSON.stringify(lines)})`).toBeGreaterThan(1);
+      }
+    });
   });
 
   for (const size of WIDTHS) {
