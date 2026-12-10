@@ -227,6 +227,9 @@ const DELIBERATELY_REMOVED: readonly string[] = [
   // you're working toward" / "What are you working toward?"); the kicker
   // stays (w3-polish nb-heading).
   "notebook.ui.goalQuestion",
+  // Jam's band header said "drums alone until you ask", wrong whenever Bass or
+  // Keys was on; the lanes' switches say who plays (w3-polish jam-band).
+  "jam.band.lead",
 ];
 
 function englishKeys(): string[] {
