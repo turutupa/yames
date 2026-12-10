@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { applyTheme, getThemeById, THEMES } from "../themes";
-import { hue, luminance, mix, neckPalette, noteLook, paletteFrom, readNeckPalette, solid, subscribeNeckPalette } from "./neckTheme";
+import { MARKER_D, hue, luminance, markerPx, mix, neckPalette, noteLook, paletteFrom, readNeckPalette, solid, subscribeNeckPalette } from "./neckTheme";
 
 const paletteOf = (id: string) => {
   const t = getThemeById(id);
@@ -112,5 +112,63 @@ describe("live: the palette follows the theme", () => {
     applyTheme(getThemeById("ember")); // does not
     expect(document.documentElement.style.getPropertyValue("--neck-hit")).toBe("");
     expect(readNeckPalette().hit).toBe(getThemeById("ember").vars["--feedback-perfect"]);
+  });
+});
+
+describe("the flat neck's string names (w3-neck)", () => {
+  it.each(THEMES.map((t) => t.id))("%s: text on the page, at 4.5:1 or more", (id) => {
+    const p = paletteOf(id);
+    expect(contrast(p.stringName, p.bg)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("the markers, every theme (w3-neck mocks, shared by the flat and the 3D neck)", () => {
+  it.each(THEMES.map((t) => t.id))("%s: the quiet disc's ring 3:1 and its digit 4.5:1 on that disc; a played note's ink 4.5:1 on its tint; a miss 3:1 on the board", (id) => {
+    const p = paletteOf(id);
+    const rest = noteLook("box", p);
+    expect(rest.fill).toBe(p.restFill);
+    expect(contrast(rest.stroke!, p.restFill)).toBeGreaterThanOrEqual(3);
+    expect(contrast(rest.ink, p.restFill)).toBeGreaterThanOrEqual(4.5);
+    for (const kind of ["tone", "tens"] as const) {
+      const look = noteLook(kind, p);
+      expect(contrast(look.ink, look.fill), `${kind} digit`).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(look.stroke!, p.board), `${kind} ring`).toBeGreaterThanOrEqual(3);
+    }
+    expect(noteLook("tens", p).dashed).toBe(true);
+    expect(noteLook("tone", p).dashed).toBe(false);
+    const miss = noteLook("clash", p);
+    expect(contrast(miss.fill, p.board)).toBeGreaterThanOrEqual(3);
+    expect(miss.cross).toBe(true);
+    expect(noteLook("tens", p).cross).toBe(false);
+    expect(contrast(p.mute, p.board)).toBeGreaterThanOrEqual(3);
+    // NOW is the accent itself (Ivory's built NOW was a lighter flash of it), with a halo on dark and a hairline on paper.
+    const now = noteLook("now", p);
+    expect(now.fill).toBe(p.accent);
+    expect(now.glow).toBe(p.dark);
+    expect(now.hairline).toBe(!p.dark);
+    // NEXT on an open string (final panel G3): a hairline ring and a lighter digit on the board,
+    // never NOW's solid look; elsewhere NEXT keeps its thick ring.
+    const nextOpen = noteLook("next", p, true);
+    const next = noteLook("next", p);
+    expect(nextOpen.fill).toBe(p.board);
+    expect(nextOpen.ringW).toBeLessThan(next.ringW * 0.6);
+    expect(nextOpen.ringMin).toBeLessThan(next.ringMin);
+    expect(nextOpen.weight).toBeLessThan(now.weight);
+    expect(contrast(nextOpen.stroke!, p.board)).toBeGreaterThanOrEqual(3);
+    expect(noteLook("now", p, true)).toEqual(now);
+  });
+
+  it("sizes: NOW 0.86 spacings, NEXT and a miss 0.78, the rest 0.72; a digit is never under 13 px", () => {
+    expect(MARKER_D.now).toBe(0.86);
+    expect(MARKER_D.next).toBe(0.78);
+    expect(MARKER_D.clash).toBe(0.78);
+    expect(MARKER_D.tone).toBe(0.72);
+    expect(MARKER_D.box).toBe(0.72);
+    // The phone: sp 35, an open token 0.74 of a resting marker; the disc grows to hold 13 px.
+    const small = markerPx("box", 35, true, "Barlow Condensed");
+    expect(small.digit).toBeGreaterThanOrEqual(13);
+    expect(small.d).toBeCloseTo(13 / 0.64, 6);
+    expect(markerPx("now", 63.2, false, "Barlow Condensed").d).toBeCloseTo(54.4, 1);
+    expect(markerPx("now", 63.2, false, '"Source Serif 4"').digit).toBeCloseTo(0.6 * 54.35, 1);
   });
 });

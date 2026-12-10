@@ -110,8 +110,11 @@ export function AppearanceSettingsSection({
 }
 
 /**
- * "3D fretboard: Auto / Off" (`stage3d/prefs.ts`). When the frame-time guard
- * found this machine too slow, Auto says so and offers to measure again.
+ * "Realistic neck: Off / On" (`stage3d/prefs.ts`): the 3D neck, an opt-in
+ * since wave 3 (w3-neck). Off, the default, is the flat neck. When the
+ * frame-time guard found this machine too slow for the 3D neck a player asked
+ * for, the row says so and offers to measure again; to a player who never
+ * asked for it there is nothing to retry.
  */
 function Neck3dRow() {
   const { t } = useTranslation();
@@ -119,21 +122,28 @@ function Neck3dRow() {
   useEffect(() => {
     void stagePrefsReady();
   }, []);
-  const slow = prefs.neck3d === "auto" && prefs.forceFlat;
+  const slow = prefs.neck3d === "on" && prefs.forceFlat;
   return (
     <div className="setting-row" data-testid="setting-neck3d">
       <div className="setting-label">
         <label>{t("settings.appearance.neck3d")}</label>
-        <span className="setting-hint">
+        {/* At full strength (w3-neck mocks: the shared hint's 0.6 opacity is 4.0:1 on Ivory's card). */}
+        <span className="setting-hint" style={{ opacity: 1, color: "var(--text-secondary)" }} data-testid="neck3d-hint">
+          {slow && (
+            <span aria-hidden="true" style={{ color: "var(--feedback-ok)", marginRight: 6 }}>
+              ●
+            </span>
+          )}
           {slow ? t("settings.appearance.neck3dSlow") : t("settings.appearance.neck3dHint")}
         </span>
       </div>
       <div className="toggle-group">
-        {(["auto", "off"] as const).map((mode) => (
+        {(["off", "on"] as const).map((mode) => (
           <button
             key={mode}
             className={`toggle-btn ${prefs.neck3d === mode ? "active" : ""}`}
             aria-pressed={prefs.neck3d === mode}
+            data-testid={`neck3d-${mode}`}
             onClick={() => setNeck3d(mode)}
           >
             {t(`settings.appearance.neck3dModes.${mode}`)}

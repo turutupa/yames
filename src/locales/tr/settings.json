@@ -19,10 +19,10 @@
       "viewAnimationsHint": "Görünümler arasında geçerken animasyon göster",
       "animationStyle": "Animasyon stili",
       "animationStyleHint": "Görünüm geçişlerinde kullanılan efekt",
-      "neck3d": "3D klavye",
-      "neck3dHint": "Otomatik, bilgisayarın grafiği kaldırabiliyorsa 3D sapı çizer; Kapalı her zaman düz sapı çizer",
+      "neck3d": "Gerçekçi sap",
+      "neck3dHint": "Sapı 3D çizer. Düz sap daha kolay okunur.",
       "neck3dModes": {
-        "auto": "Otomatik",
+        "on": "Açık",
         "off": "Kapalı"
       },
       "neck3dSlow": "Bu bilgisayar 3D sapı çok yavaş çizdi, bu yüzden Yames düz sapı gösteriyor.",

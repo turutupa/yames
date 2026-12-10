@@ -654,7 +654,8 @@
       "runway": "Đường băng",
       "between": "Đổi chế độ xem giữa các lượt chơi",
       "tab": "Tab",
-      "keyHint": "Đổi chế độ xem: {{key}}"
+      "keyHint": "Đổi chế độ xem: {{key}}",
+      "noRunway": "Bài tập này không có đường băng"
     },
     "practice": {
       "warmupOpeningNotes": "Các nốt đầu · {{notes}}",
@@ -677,6 +678,11 @@
       "soundTitle": "Xem sẽ phát các nốt thành tiếng. Tắt: chỉ làm sáng các nốt.",
       "demoPlaying": "Đang chơi cho bạn nghe. Bắt đầu lượt khi bạn sẵn sàng.",
       "legendPlayed": "vừa chơi",
+      "fretWord": "PHÍM",
+      "legendEarlyLate": "sớm / muộn",
+      "legendMissed": "bỏ lỡ",
+      "legendFingersOpen": "1–4 trên chấm = ngón · 0 = dây buông",
+      "nextChord": "tiếp: {{chord}}",
       "beats": "Các phách của ô nhịp",
       "beatLabel": "phách",
       "hand": "Tay: ngón trỏ ở phím {{fret}}, mỗi ngón một phím.",

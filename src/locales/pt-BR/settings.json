@@ -19,10 +19,10 @@
       "viewAnimationsHint": "Anima os elementos ao trocar de tela",
       "animationStyle": "Estilo de animação",
       "animationStyleHint": "Efeito usado ao trocar de tela",
-      "neck3d": "Braço 3D",
-      "neck3dHint": "Auto desenha o braço em 3D quando o vídeo do computador aguenta; Desligado sempre desenha o plano",
+      "neck3d": "Braço realista",
+      "neck3dHint": "Desenha o braço em 3D. O braço plano é mais fácil de ler.",
       "neck3dModes": {
-        "auto": "Auto",
+        "on": "Ligado",
         "off": "Desligado"
       },
       "neck3dSlow": "Este computador desenhou o braço 3D devagar demais, então o Yames mostra o plano.",

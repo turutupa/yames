@@ -19,10 +19,10 @@
       "viewAnimationsHint": "Animeer elementen bij het wisselen van schermen",
       "animationStyle": "Animatiestijl",
       "animationStyleHint": "Effect dat bij het wisselen van schermen wordt gebruikt",
-      "neck3d": "3D-toets",
-      "neck3dHint": "Auto toont de 3D-hals als de grafische kaart het aankan; Uit toont altijd de platte",
+      "neck3d": "Realistische hals",
+      "neck3dHint": "Tekent de hals in 3D. De platte hals is makkelijker te lezen.",
       "neck3dModes": {
-        "auto": "Auto",
+        "on": "Aan",
         "off": "Uit"
       },
       "neck3dSlow": "Deze computer tekende de 3D-hals te traag, dus Yames toont de platte.",

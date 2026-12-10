@@ -1,6 +1,12 @@
 /** Whether this webview can give us a WebGL2 context we should use. Checked once, lazily. */
 let cached: boolean | null = null;
 let direct3dHardware = false;
+let rendererName = "";
+
+/** The renderer's name `webgl2Available` read ("" before it ran, or when there is none). */
+export function webglRenderer(): string {
+  return rendererName;
+}
 
 /** A renderer that draws on the CPU: SwiftShader, Mesa's llvmpipe, Microsoft Basic Render. */
 export function isSoftwareRenderer(renderer: string): boolean {
@@ -46,6 +52,7 @@ export function webgl2Available(): boolean {
     if (gl) {
       const info = gl.getExtension("WEBGL_debug_renderer_info");
       const renderer = String(gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER) ?? "");
+      rendererName = renderer;
       direct3dHardware = isHardwareDirect3D(renderer);
       if (isSoftwareRenderer(renderer) && !window.__YAMES_ALLOW_SOFTWARE_GL__) ok = false;
     }

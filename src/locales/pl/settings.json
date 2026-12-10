@@ -19,10 +19,10 @@
       "viewAnimationsHint": "Animuj elementy przy przełączaniu widoków",
       "animationStyle": "Styl animacji",
       "animationStyleHint": "Efekt używany przy przełączaniu widoków",
-      "neck3d": "Gryf 3D",
-      "neck3dHint": "Auto rysuje gryf w 3D, jeśli grafika komputera daje radę; Wył. zawsze rysuje płaski",
+      "neck3d": "Realistyczny gryf",
+      "neck3dHint": "Rysuje gryf w 3D. Płaski gryf łatwiej odczytać.",
       "neck3dModes": {
-        "auto": "Auto",
+        "on": "Wł.",
         "off": "Wył."
       },
       "neck3dSlow": "Ten komputer rysował gryf 3D zbyt wolno, więc Yames pokazuje płaski.",

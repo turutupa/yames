@@ -685,7 +685,8 @@
       "runway": "Piste",
       "between": "Change de vue entre deux prises",
       "tab": "Tablature",
-      "keyHint": "Changer de vue : {{key}}"
+      "keyHint": "Changer de vue : {{key}}",
+      "noRunway": "Cet exercice n'a pas de piste"
     },
     "practice": {
       "warmupOpeningNotes": "Premières notes · {{notes}}",
@@ -708,6 +709,11 @@
       "soundTitle": "Voir joue les notes à voix haute. Désactivé : il les allume seulement.",
       "demoPlaying": "Je te le joue. Lance la prise quand tu es prêt.",
       "legendPlayed": "vient d'être jouée",
+      "fretWord": "CASE",
+      "legendEarlyLate": "tôt / tard",
+      "legendMissed": "manquée",
+      "legendFingersOpen": "1–4 sur une pastille = doigt · 0 = à vide",
+      "nextChord": "suivant : {{chord}}",
       "beats": "Les temps de la mesure",
       "beatLabel": "temps",
       "hand": "Main : index sur la case {{fret}}, un doigt par case.",

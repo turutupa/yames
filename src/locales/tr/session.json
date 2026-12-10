@@ -655,7 +655,8 @@
       "runway": "Pist",
       "between": "Görünümü kayıtlar arasında değiştir",
       "tab": "Tab",
-      "keyHint": "Görünümü değiştir: {{key}}"
+      "keyHint": "Görünümü değiştir: {{key}}",
+      "noRunway": "Bu alıştırmanın pisti yok"
     },
     "practice": {
       "warmupOpeningNotes": "İlk notalar · {{notes}}",
@@ -678,6 +679,11 @@
       "soundTitle": "İzle notaları sesli çalar. Kapalı: yalnızca yakar.",
       "demoPlaying": "Senin için çalıyorum. Hazır olduğunda denemeyi başlat.",
       "legendPlayed": "az önce çalındı",
+      "fretWord": "PERDE",
+      "legendEarlyLate": "erken / geç",
+      "legendMissed": "kaçırıldı",
+      "legendFingersOpen": "noktada 1–4 = parmak · 0 = açık",
+      "nextChord": "sonraki: {{chord}}",
       "beats": "Ölçünün vuruşları",
       "beatLabel": "vuruş",
       "hand": "El: işaret parmağı {{fret}}. perdede, her perdeye bir parmak.",

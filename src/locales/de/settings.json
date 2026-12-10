@@ -19,10 +19,10 @@
       "viewAnimationsHint": "Elemente beim Ansichtswechsel animieren",
       "animationStyle": "Animationsstil",
       "animationStyleHint": "Effekt beim Ansichtswechsel",
-      "neck3d": "3D-Griffbrett",
-      "neck3dHint": "Auto zeigt den 3D-Hals, wo die Grafik deines Computers es schafft; Aus zeigt immer den flachen",
+      "neck3d": "Realistischer Hals",
+      "neck3dHint": "Zeichnet den Hals in 3D. Der flache Hals ist leichter zu lesen.",
       "neck3dModes": {
-        "auto": "Auto",
+        "on": "An",
         "off": "Aus"
       },
       "neck3dSlow": "Dieser Computer hat den 3D-Hals zu langsam gezeichnet, deshalb zeigt Yames den flachen.",

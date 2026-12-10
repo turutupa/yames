@@ -20,12 +20,12 @@ export function isPortrait(rect: { width: number; height: number }): boolean {
 }
 
 /**
- * The straight-on neck (the runway's): nearly overhead, a narrow lens so the
- * six strings sit evenly spaced and the frets do not fan, high e on top as in
- * tab. The same in a portrait slot: the runway under it runs left to right, so
+ * The straight-on neck: overhead with no tilt (w3-neck mocks, item 9; the
+ * camera's "up" is -z, so high e is on top as in tab), a narrow lens so the six
+ * strings sit evenly spaced and the frets do not fan. The same in a portrait slot: the runway under it runs left to right, so
  * the neck must too.
  */
-export const FLAT_TILT = 0.06;
+export const FLAT_TILT = 0;
 export const FLAT_FOV = 12;
 
 export function framingFor(view: VisibleView, rect: { width: number; height: number }): Framing {

@@ -4,6 +4,7 @@ import { buildTake } from "../../../session/take";
 import type { NeckNote } from "../../../stage3d/api";
 import {
   laneBands,
+  runwayChip,
   BARS_AHEAD,
   BARS_BEHIND,
   MIN_NOTE_PX,
@@ -13,8 +14,13 @@ import {
   laneScale,
   nextOnsetIndex,
   nextPracticeView,
+  DEFAULT_PRACTICE_VIEW,
+  shownPracticeView,
+  takeHasRunway,
   runwayModel,
   stripOffset,
+  chordOfOnset,
+  chordNamePlace,
 } from "./runwayModel";
 
 const exercise = ALT.steps[0].exercises[0];
@@ -129,6 +135,26 @@ describe("dotOffset and the setting", () => {
     expect(nextPracticeView("runway")).toBe("tab");
     expect(nextPracticeView("tab")).toBe("neck");
   });
+
+  it("the Runway is the desktop's default (w3-neck; the tests run a desktop build)", () => {
+    expect(DEFAULT_PRACTICE_VIEW).toBe("runway");
+  });
+
+  it("a Take with no runway (theory) shows the neck for a stored Runway, and V skips it", () => {
+    const paths = [
+      { id: "scales-and-modes", kind: "theory" as const },
+      { id: "alternate-picking", kind: "mechanics" as const },
+    ];
+    expect(takeHasRunway(paths, "scales-and-modes")).toBe(false);
+    expect(takeHasRunway(paths, "alternate-picking")).toBe(true);
+    expect(shownPracticeView("runway", false)).toBe("neck");
+    expect(shownPracticeView("runway", true)).toBe("runway");
+    expect(shownPracticeView("tab", false)).toBe("tab");
+    // Shown the neck for a stored runway: V goes on to the tab, never to a runway that is not there.
+    expect(nextPracticeView("runway", false)).toBe("tab");
+    expect(nextPracticeView("neck", false)).toBe("tab");
+    expect(nextPracticeView("tab", false)).toBe("neck");
+  });
 });
 
 describe("lane bands (acceptance 2, P1-8)", () => {
@@ -138,14 +164,87 @@ describe("lane bands (acceptance 2, P1-8)", () => {
     const a = one.find((b) => b.string === 5)!;
     const quiet = one.filter((b) => !b.used);
     expect(quiet).toHaveLength(5);
-    expect(a.height).toBeGreaterThan(quiet[0].height * 3);
-    expect(one.reduce((t, b) => t + b.height, 0)).toBeCloseTo(1, 6);
+    // A played lane 2.8 chips tall, a quiet one 1.2 (w3-neck mocks, item 20), the block centred.
+    expect(a.height / quiet[0].height).toBeCloseTo(2.8 / 1.2, 6);
+    const total = one.reduce((t, b) => t + b.height, 0);
+    expect(total).toBeLessThanOrEqual(1);
+    expect(one[0].top).toBeCloseTo((1 - total) / 2, 6);
     // In order, high e on top, no gaps.
-    one.forEach((b, i) => expect(b.top).toBeCloseTo(i === 0 ? 0 : one[i - 1].top + one[i - 1].height, 6));
+    one.forEach((b, i) => i > 0 && expect(b.top).toBeCloseTo(one[i - 1].top + one[i - 1].height, 6));
+    // With the chip known: its lanes in chips, shrunk only if they would not fit.
+    const sized = laneBands([5], 0.08);
+    expect(sized.find((b) => b.string === 5)!.height).toBeCloseTo(2.8 * 0.08, 6);
   });
-  it("is six even lanes when every string plays", () => {
+  it("sizes the chip from the lanes, capped by the window (w3-neck mocks)", () => {
+    // Six lanes, strums: half a lane under 0.8 chips of room; never above max(64, 3.4% of the width).
+    expect(runwayChip(640, [1, 2, 3, 4, 5, 6], true, 1440)).toBe(50);
+    expect(runwayChip(2000, [1, 2, 3, 4, 5, 6], true, 2560)).toBe(87);
+    // One string: 2.8 + 5 × 1.2 + 0.6 chips tall.
+    expect(runwayChip(580, [5], false, 1440)).toBe(62);
+    expect(runwayChip(100, [5], false, 1440)).toBe(32);
+  });
+  it("is six even lanes when every string plays, under the pick marks' room", () => {
     const all = laneBands([1, 2, 3, 4, 5, 6]);
     expect(new Set(all.map((b) => b.height.toFixed(6))).size).toBe(1);
     expect(all.every((b) => b.used)).toBe(true);
+    const padded = laneBands([1, 2, 3, 4, 5, 6], 0.1, 0.08);
+    expect(padded[0].top).toBeCloseTo(0.08, 6);
+    expect(padded[5].top + padded[5].height).toBeCloseTo(1, 6);
+  });
+});
+
+describe("the Runway's chord names and pick marks (w3-neck mocks, items 19 and 27)", () => {
+  it("names each chord on its first strum, and draws a single note's pick only where the Exercise wrote one", () => {
+    const strum = (tick: number) => [1, 2, 3].map((s) => ({ string: s, fret: 0, midi: 60, tick, dur: 960, tech: [] }));
+    const ex = {
+      ...exercise,
+      bars: 2,
+      chords: ["Em", "Am"],
+      notes: [...strum(0), ...strum(960), ...strum(3840), ...strum(4800)],
+    };
+    const take = buildTake(ALT, ex as typeof exercise, 80, null);
+    const m = runwayModel(take, 1);
+    const named = m.onsets.filter((o) => o.chord).map((o) => o.chord);
+    expect(named.slice(0, 2)).toEqual(["Em", "Am"]);
+    // No pick written on a single note: none drawn.
+    const run = runwayModel(buildTake(ALT, { ...exercise, notes: exercise.notes.map((n) => ({ ...n, pick: undefined })) } as typeof exercise, 80, null), 1);
+    expect(run.onsets.some((o) => o.pick)).toBe(false);
+    const picked = runwayModel(buildTake(ALT, { ...exercise, notes: exercise.notes.map((n, i) => ({ ...n, pick: i % 2 ? "u" : "d" })) } as typeof exercise, 80, null), 1);
+    expect(picked.onsets.some((o) => o.pick === "d")).toBe(true);
+  });
+});
+
+describe("one strum definition, one chord name (w3-neck final panel T4, T5)", () => {
+  const chord = (tick: number, pick?: "d" | "u") =>
+    [1, 2, 3].map((s) => ({ string: s, fret: 0, midi: 60, tick, dur: 240, tech: [], ...(pick ? { pick } : {}) }));
+  it("a chord off the strum grid, with no direction written, is still named, and never takes a pick mark", () => {
+    // 100 ticks in: on no beat grid and no direction written, so no strum mark.
+    // (A direction written on a chord makes it a strum mark, never a pick: strumDirections.)
+    const ex = { ...exercise, bars: 1, chords: ["Em"], notes: [...chord(100)] };
+    const m = runwayModel(buildTake(ALT, ex as typeof exercise, 80, null), 1);
+    const first = m.onsets.find((o) => o.places.length >= 3)!;
+    expect(first.strum).toBeUndefined();
+    expect(first.pick).toBeUndefined();
+    expect(first.chord).toBe("Em");
+  });
+  it("the Neck reads the same name the Runway shows, a one-bar Exercise included", () => {
+    const ex = { ...exercise, bars: 1, chords: ["Em"], notes: [...chord(0), ...chord(960)] };
+    const m = runwayModel(buildTake(ALT, ex as typeof exercise, 80, null), 1);
+    const i = m.onsets.findIndex((o) => o.chord);
+    expect(m.onsets[i].chord).toBe("Em");
+    expect(chordOfOnset(m, ex.chords, ex.bars, i)).toBe("Em");
+    expect(chordOfOnset(m, ex.chords, ex.bars, i + 1)).toBe("Em");
+  });
+});
+
+describe("a chord's name on the Runway (w3-neck final panel D4)", () => {
+  it("goes right of its mark where the gap holds it, above where it does not, else nowhere", () => {
+    // Desktop: chips of 80 px, 1.14 chips apart at the least: "Am" fits right.
+    expect(chordNamePlace({ gap: 160, chip: 80, mark: 37, chars: 2, above: 120 })).toBe("right");
+    // Phone: 40 px apart, a 32 px chip: no room right; room above.
+    expect(chordNamePlace({ gap: 40, chip: 32, mark: 15, chars: 2, above: 30 })).toBe("above");
+    // No room above either: left out, never over the next mark.
+    expect(chordNamePlace({ gap: 40, chip: 32, mark: 15, chars: 2, above: 8 })).toBeNull();
+    expect(chordNamePlace({ gap: Infinity, chip: 32, mark: 15, chars: 4, above: 0 })).toBe("right");
   });
 });

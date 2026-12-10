@@ -215,6 +215,9 @@ const DELIBERATELY_REMOVED: readonly string[] = [
   "session.recap.statStreak",
   "session.recap.statStreak_other",
   "session.progress.statStreak",
+  // The 3D neck is an opt-in since w3-neck (2026-12-09): the Appearance row is
+  // "Realistic neck: Off / On", and "Auto" (the 3D neck by default) went.
+  "settings.appearance.neck3dModes.auto",
   // W3's footswitch card said "Outside a Session, a tap plays and stops the
   // tools." under the gestures, the second half of the step's own subtitle
   // ("…and it still plays and stops the tools"). Said once now (w3-polish,

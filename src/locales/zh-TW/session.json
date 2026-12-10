@@ -654,7 +654,8 @@
       "runway": "跑道",
       "between": "請在兩次錄製之間切換檢視",
       "tab": "六線譜",
-      "keyHint": "切換檢視：{{key}}"
+      "keyHint": "切換檢視：{{key}}",
+      "noRunway": "這個練習沒有跑道"
     },
     "practice": {
       "warmupOpeningNotes": "開頭的音符 · {{notes}}",
@@ -677,6 +678,11 @@
       "soundTitle": "觀看時把音符彈出來。關閉：只亮起音符。",
       "demoPlaying": "正在為你演奏。準備好後開始這一遍。",
       "legendPlayed": "剛彈過",
+      "fretWord": "品",
+      "legendEarlyLate": "早 / 晚",
+      "legendMissed": "漏掉",
+      "legendFingersOpen": "圓點上 1–4 = 手指 · 0 = 空弦",
+      "nextChord": "下一個：{{chord}}",
       "beats": "這一小節的拍子",
       "beatLabel": "拍",
       "hand": "手：食指在第 {{fret}} 格，一指一格。",
