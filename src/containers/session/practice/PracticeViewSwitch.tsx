@@ -93,9 +93,17 @@ export function PracticeViewSwitch({
           >
             {ICONS[v]}
             <span>{t(`session.view.${v}`)}</span>
+            {off && <i className="session-viewswitch-strike" aria-hidden="true" />}
           </button>
         );
       })}
+      {/* Said in words while the switch is live (a tooltip shows on no touch screen and at no glance),
+          under the switch and out of the header's flow (w3-neck mocks, item 24). */}
+      {noRunway && !locked && (
+        <span className="session-viewswitch-why" data-testid="practice-view-why">
+          {t("session.view.noRunway")}
+        </span>
+      )}
     </div>
   );
 }

@@ -28,5 +28,14 @@ describe("the view switch", () => {
     // The Tab is still there to choose.
     fireEvent.click(screen.getByTestId("practice-view-tab"));
     expect(onChange).toHaveBeenCalledWith("tab");
+    // Struck through, and the reason said in words under the switch while it is live (w3-neck mocks, item 24).
+    expect(runway.querySelector(".session-viewswitch-strike")).not.toBeNull();
+    expect(screen.getByTestId("practice-view-why").textContent).toBe("This Exercise has no Runway");
+  });
+
+  it("while a Take runs, the reason is a tooltip only: nothing is added under the switch", () => {
+    render(<PracticeViewSwitch view="neck" onChange={vi.fn()} locked noRunway />);
+    expect(screen.queryByTestId("practice-view-why")).toBeNull();
+    expect(screen.getByTestId("practice-view-runway").querySelector(".session-viewswitch-strike")).not.toBeNull();
   });
 });

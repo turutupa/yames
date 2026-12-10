@@ -114,7 +114,7 @@ export const OverviewStrip = memo(function OverviewStrip({
             );
           })}
           {notes
-            .filter((n) => n.kind !== "box" && n.kind !== "dim" && n.fret >= 0 && n.fret <= 24)
+            .filter((n) => n.kind !== "box" && n.kind !== "dim" && n.kind !== "mute" && n.fret >= 0 && n.fret <= 24)
             .map((n) => {
               const x = X(n.fret) - 3;
               const y = cy + ((n.string - 3.5) / 2.5) * hw(x) * 0.84;

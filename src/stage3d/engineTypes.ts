@@ -18,7 +18,7 @@ export interface StageEngine {
   setNotes(notes: NeckNote[], fade: number): void;
   pluck(string: number, fret: number, kind: NeckKind): void;
   /** A place's marker on screen (viewport px), framed where the camera is going. */
-  project(string: number, fret: number): { x: number; y: number; r: number } | null;
+  project(string: number, fret: number): { x: number; y: number; r: number; d?: number } | null;
   sweep(): void;
   /** The theme changed: recolour the neck (nothing is rebuilt). */
   setPalette(p: NeckPalette): void;

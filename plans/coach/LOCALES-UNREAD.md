@@ -31,6 +31,12 @@ listed here, not fixed in a leg.
 | `settings:settings.appearance.neck3d` (changed) | pending | w3-neck | "Realistic neck" (was "3D fretboard") |
 | `settings:settings.appearance.neck3dHint` (changed) | pending | w3-neck | "Draws the neck in 3D. The flat neck is easier to read." |
 | `settings:settings.appearance.neck3dModes.on` (new; `.auto` removed) | pending | w3-neck | "On" (the row is Off / On now, Off the default) |
+| `session:session.practice.fretWord` (new) | pending | w3-neck mocks | "FRET" (leads the fret ruler under the flat neck) |
+| `session:session.practice.legendEarlyLate` (new) | pending | w3-neck mocks | "early / late" (the key under the neck) |
+| `session:session.practice.legendMissed` (new) | pending | w3-neck mocks | "missed" |
+| `session:session.practice.legendFingersOpen` (new) | pending | w3-neck mocks | "1–4 on a dot = finger · 0 = open" (desktop key; the phone keeps `legendFingers`) |
+| `session:session.practice.nextChord` (new) | pending | w3-neck mocks | "next: {{chord}}" (the tag at a chord change) |
+| `session:session.practice.legendPlayed` (English changed) | pending | w3-neck mocks | "played" (was "just played"; other locales unchanged) |
 
 Legs of the same night with no new or changed key: cpuchk, router, flaky.
 

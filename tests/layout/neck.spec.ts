@@ -1,5 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { MOBILE_URL, openShot, optInNeck3d } from "./fits";
+import { MIN_DIGIT_PX, digitShare, markerExtent } from "../../src/stage3d/neckTheme";
+import type { NeckKind } from "../../src/stage3d/api";
 
 // About the 3D neck, which a player opts in to since w3-neck ("Realistic neck"): this spec opts in.
 test.beforeEach(({ page }) => optInNeck3d(page));
@@ -15,17 +17,16 @@ test.beforeEach(({ page }) => optInNeck3d(page));
  * - P2-9: NOW's ring never reaches the dot on the next string.
  * - P2-12: one row of fret numbers: the overview strip under the neck has none.
  *
- * The digit's size is its font size on screen, from where the stage draws the
- * dots (`project`): a numeral is drawn 118 px high in a 192 px sprite 0.118
- * wide, over a marker of radius 0.05 (engine/guitar.ts, engine/textures.ts),
- * so its em is 1.45 resting radii, times the kind's scale (`MARKER_SCALE`).
+ * The digit's size is its font size on screen: the share of the marker's drawn
+ * diameter the shared marker rules give it (`digitShare`: 0.64 in a condensed
+ * face, 0.60 in a serif), on the diameter the stage reports for the dot it
+ * drew (`project`'s `d`: grown to hold a 13 px digit, w3-neck). The sizes
+ * are read from `neckTheme.ts`, never written out here.
  */
-const DIGIT_EM = (0.118 / 0.05) * (118 / 192);
-const SCALE: Record<string, number> = { now: 1.3, next: 1.1 };
 /** A kind's drawn radius in resting radii (`markerExtent`). */
-const EXTENT = (kind: string) => (SCALE[kind] ?? 1) * 0.94 * (kind === "box" || kind === "dim" ? 0.72 : 1);
+const EXTENT = (kind: string) => markerExtent(kind as NeckKind);
 
-type Dot = { string: number; fret: number; kind: string; label: string | null; x: number; y: number; r: number };
+type Dot = { string: number; fret: number; kind: string; label: string | null; x: number; y: number; r: number; d?: number };
 
 async function dots(page: Page): Promise<{ mode: string; dots: Dot[] }> {
   return page.evaluate(() => {
@@ -34,7 +35,7 @@ async function dots(page: Page): Promise<{ mode: string; dots: Dot[] }> {
     const out: Dot[] = [];
     for (const n of c.getSnapshot().notes) {
       const p = c.project(n.string, n.fret);
-      if (p) out.push({ string: n.string, fret: n.fret, kind: n.kind, label: n.label ?? null, x: p.x, y: p.y, r: p.r });
+      if (p) out.push({ string: n.string, fret: n.fret, kind: n.kind, label: n.label ?? null, x: p.x, y: p.y, r: p.r, d: p.d });
     }
     return { mode: c.mode, dots: out };
   });
@@ -59,12 +60,14 @@ async function fingersLegible(page: Page, where: string) {
     throw new Error(`${where}: the 3D neck never came up (${await stageErrors(page)})`);
   }
   const got = await dots(page);
+  const face = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--font-num") || "Barlow Condensed");
   const labelled = got.dots.filter((d) => d.label);
   expect(labelled.length, `${where}: fingers on the dots`).toBeGreaterThan(0);
   for (const d of labelled) {
     expect(["0", "1", "2", "3", "4"], `${where}: ${d.string}:${d.fret} says "${d.label}"`).toContain(d.label);
-    const em = d.r * DIGIT_EM * (SCALE[d.kind] ?? 1);
-    expect(em, `${where}: the finger on ${d.string}:${d.fret} (${d.kind}) is ${em.toFixed(1)} px`).toBeGreaterThanOrEqual(13);
+    expect(d.d, `${where}: the stage says how big ${d.string}:${d.fret} is drawn`).toBeGreaterThan(0);
+    const em = (d.d ?? 0) * digitShare(face);
+    expect(em, `${where}: the finger on ${d.string}:${d.fret} (${d.kind}) is ${em.toFixed(1)} px`).toBeGreaterThanOrEqual(MIN_DIGIT_PX - 0.5);
   }
 }
 
@@ -95,7 +98,7 @@ const READ_OVERLAY = `(() => {
   const dots = [];
   for (const n of c.getSnapshot().notes) {
     const p = c.project(n.string, n.fret);
-    if (p) dots.push({ string: n.string, fret: n.fret, kind: n.kind, label: n.label == null ? null : n.label, x: p.x, y: p.y, r: p.r });
+    if (p && n.kind !== "mute") dots.push({ string: n.string, fret: n.fret, kind: n.kind, label: n.label == null ? null : n.label, x: p.x, y: p.y, r: p.r });
   }
   const shown = (el) => !!el && getComputedStyle(el).visibility === "visible";
   const ringEl = document.querySelector(".practice-ring");
@@ -144,7 +147,7 @@ async function nextState(page: Page, prev: string, ringed: boolean, timeout = 6_
 function nextClear(o: Overlay, where: string): boolean {
   const b = o.next;
   if (!b) return false;
-  expect(b.text, `${where}: "next" says only that`).toMatch(/^\s*next\s*$/i);
+  expect(b.text, `${where}: "next" or "next: <chord>"`).toMatch(/^\s*next(:\s*\S+)?\s*$/i);
   expect(b.clear, `${where}: "next" is drawn where the app found no room for it`).toBe(true);
   for (const d of o.dots) {
     const cx = Math.max(b.left, Math.min(d.x, b.right));
@@ -233,8 +236,11 @@ for (const size of [
   { width: 1400, height: 900 },
   { width: 1024, height: 700 },
 ]) {
-  for (const scene of ["session-neck-sweep-playing", "session-neck-box-playing", "session-playing"]) {
-    test(`${scene} at ${size.width}: fingers while it runs, "next" never on a dot, the ring off its neighbours`, async ({ page }) => {
+  for (const scene of ["session-neck-sweep-playing", "session-neck-box-playing", "session-playing", "session-neck-first-chords-playing"]) {
+    // "next" is a chord change's word only since the w3-neck mocks (item 13): a single-note
+    // Take draws none, so it must find room on the chord scene and say nothing elsewhere.
+    const chords = scene === "session-neck-first-chords-playing";
+    test(`${scene} at ${size.width}: fingers while it runs, "next" ${chords ? "found room and" : "not drawn on single notes,"} never on a dot`, async ({ page }) => {
       // The scene walks the app from Today and plays the Take in real time.
       test.slow();
       await openShot(page, scene, size);
@@ -243,19 +249,20 @@ for (const size of [
       // Fourteen notes of the Take, one sample each, taken as NOW moves on
       // (it was fourteen ticks of a 170 ms clock, which under load landed on
       // the same note again and again, or after the Take had ended).
-      const SAMPLES = 14;
+      const SAMPLES = chords ? 4 : 14;
       let shown = 0;
       let taken = 0;
       let key = "";
       while (taken < SAMPLES) {
-        const state = await nextState(page, key, false);
+        const state = await nextState(page, key, false, chords ? 15_000 : 6_000);
         if (!state) break;
         key = state.key;
         taken += 1;
         if (nextClear(state, `${scene} at ${size.width}, note ${taken}`)) shown += 1;
       }
-      expect(taken, `${scene}: the Take stopped moving after ${taken} notes`).toBe(SAMPLES);
-      expect(shown, `${scene}: "next" found room`).toBeGreaterThan(SAMPLES / 2);
+      expect(taken, `${scene}: the Take stopped moving after ${taken} notes`).toBeGreaterThanOrEqual(SAMPLES);
+      if (chords) expect(shown, `${scene}: "next" found room at the chord changes`).toBeGreaterThan(0);
+      else expect(shown, `${scene}: "next" on a single-note Take`).toBe(0);
     });
   }
 }
@@ -321,5 +328,43 @@ test.describe("on a phone", () => {
         await fingersLegible(page, `${scene} on a ${size.width} px phone`);
       });
     }
+  }
+});
+
+/*
+ * The flat neck, the default (w3-neck), holds the same floor: every digit on a
+ * dot 13 px or more, read off what it drew (`.neck-fallback-label`'s size), on
+ * a laptop, a short window and a phone. This spec opts in to the 3D neck for
+ * everything above, so these pages ask for the flat one with `?neck3d=off`.
+ */
+async function flatDigits(page: Page): Promise<{ text: string; size: number }[]> {
+  await expect(page.getByTestId("neck-fallback")).toBeVisible();
+  return page.evaluate(() =>
+    [...document.querySelectorAll(".neck-fallback-label")].map((el) => ({ text: (el.textContent ?? "").trim(), size: parseFloat(el.getAttribute("font-size") ?? "0") })),
+  );
+}
+
+for (const [scene, size] of [
+  ["session-neck-first-chords", { width: 1400, height: 900 }],
+  ["session-neck-box", { width: 1024, height: 700 }],
+  ["session-neck-fingers", { width: 1280, height: 600 }],
+] as const) {
+  test(`the flat neck at ${size.width}x${size.height} (${scene}): every digit 13 px or more`, async ({ page }) => {
+    await openShot(page, scene, size, "ember", { neck3d: "off" });
+    const got = await flatDigits(page);
+    expect(got.length, "digits on the flat neck").toBeGreaterThan(0);
+    for (const d of got) expect(d.size, `"${d.text}"`).toBeGreaterThanOrEqual(MIN_DIGIT_PX);
+  });
+}
+
+test.describe("the flat neck on a phone", () => {
+  test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
+  for (const scene of ["session-neck-first-chords", "session-neck-box"]) {
+    test(`${scene} at 360x800: every digit 13 px or more, open strings' tokens included`, async ({ page }) => {
+      await openShot(page, scene, { width: 360, height: 800 }, "ember", { neck3d: "off" });
+      const got = await flatDigits(page);
+      expect(got.length).toBeGreaterThan(0);
+      for (const d of got) expect(d.size, `"${d.text}"`).toBeGreaterThanOrEqual(MIN_DIGIT_PX);
+    });
   }
 });

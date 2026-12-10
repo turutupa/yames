@@ -358,7 +358,7 @@ export class StageController {
    * flying to; on the SVG fallback it is the centre of that place's dot, which
    * the fallback draws inside the slot.
    */
-  project(string: number, fret: number): { x: number; y: number; r: number } | null {
+  project(string: number, fret: number): { x: number; y: number; r: number; d?: number } | null {
     if (this.snap.view.kind === "hidden") return null;
     if (this.engine) {
       try {
@@ -388,9 +388,9 @@ export class StageController {
     }
     const b = dot.getBoundingClientRect();
     if (b.width === 0 && b.height === 0) return null;
-    // The resting marker's radius, as the 3D neck reports it, not this dot's drawn size.
+    // The resting marker's radius, as the 3D neck reports it, and the diameter this dot is drawn at.
     const rest = Number(dot.getAttribute("data-r"));
-    return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: rest > 0 ? rest : b.width / 2 };
+    return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: rest > 0 ? rest : b.width / 2, d: b.width };
   }
 
   get isTakeRunning(): boolean {

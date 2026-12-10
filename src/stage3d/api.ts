@@ -20,7 +20,7 @@ import { NeckStageContext } from "./context";
  * instruction (2026-11-17): the note to play now, solid amber with its fret
  * number, and the one after it, an amber outline.
  */
-export type NeckKind = "aim" | "tone" | "tens" | "clash" | "box" | "dim" | "now" | "next";
+export type NeckKind = "aim" | "tone" | "tens" | "clash" | "box" | "dim" | "now" | "next" | "mute";
 
 /** String 1 is high E, 6 is low E (as in the packs). Fret 0 is the open string. */
 export type NeckNote = {
@@ -35,6 +35,12 @@ export type NeckNote = {
    * (acceptance 5, P2-4).
    */
   shift?: boolean;
+  /**
+   * NEXT on a place NOW already holds, with another finger (a chord change
+   * where a finger stays but changes, Em to Am's D2): the next finger, shown
+   * as a "→n" tab beside NOW's disc (w3-neck).
+   */
+  badge?: string;
 };
 
 export type NeckView =
@@ -63,7 +69,7 @@ export interface NeckStage {
    * `r` is the radius of a resting marker there, in px, so an overlay can be
    * sized to the note it rings.
    */
-  project(string: number, fret: number): { x: number; y: number; r: number } | null;
+  project(string: number, fret: number): { x: number; y: number; r: number; d?: number } | null;
   /**
    * Get the 3D engine ready while nothing is asked of it (a learning screen
    * with no neck on it): the chunk loaded, the context made, the frame-time
