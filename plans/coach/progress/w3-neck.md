@@ -171,3 +171,80 @@ design decision, not made here.
 - The flat neck's own NOW glow (3.5 marker radii) is unchanged; it reads (flat NOW 3.8-10:1) but is the same kind of halo C removed from the 3D neck.
 - The Runway's past shade caps contrast on paper (above).
 - Phone: the flat default applies to phones too (as the brief says); the phone keeps the Tab as its default view.
+
+## Designer first (the owner's rule of 2026-12-09): the code brought to the mocks
+
+The owner: "we always get much better results in UX UI if we always have everything run first by a UI UX
+designer and generate the mocks ... and then we implement." The code above stays; it was changed to match
+the panel-approved mocks.
+
+- **Mocks:** `~/projects/fw-shots/w3-neck/mocks/` (36 PNGs, `ANNOTATIONS.md`: sizes as fractions of the
+  string spacing and the chip, tokens, contrast, diff list 1 to 27, panel rounds 1 and 2; sources in
+  `mocks/src`, measurements in `mocks/metrics`). Round 2's one change (NOW's approach ring solid, never
+  dashed) is built.
+- **Built:** `~/projects/fw-shots/w3-neck/built/` (tests/layout/w3-neck-built.spec.ts, the mocks' names,
+  1440x900, 2560x1440, 412x915, Ember and Ivory, Obsidian at 1440 as an extra).
+- **Side by side:** `~/projects/fw-shots/w3-neck/compare/` (`compare.py`), and `compare/DIFFS.md`: every
+  sheet, what remains and why it is accepted.
+
+### Diff list, as built
+
+| item | built | where |
+|---|---|---|
+| 1 NEXT only where it changes; "→n" | yes | `nowNextNeck` (+ the next chord's fingers), `NeckNote.badge` (in useNeck's notes key), FallbackNeck tab, 3D tab texture |
+| 2 marker diameters | yes, both necks | `MARKER_D`, `markerExtent` |
+| 3 13 px digit floor, disc grows | yes, both necks, open tokens | `markerPx`; 3D `setMinDisc` per view; neck.spec reads `project`'s drawn `d` |
+| 4 NOW halo 1.75, dark only; paper hairline | yes | `noteLook`, FallbackNeck, 3D halo texture |
+| 5, 6, 17 played tint, early/late dashed, miss solid + cross | yes | `noteLook`, both necks |
+| 7 Ivory NOW = the accent | yes | the flash no longer brightens |
+| 8 the key's markers | yes (desktop); the phone keeps its fingers key | `LegendMarker`, `--legend-fs` |
+| 9 3D straight on, the flat neck's looks | yes; also frets filling the slot (item 4 of the first brief, now possible), parallel strings | engine/guitar |
+| 10 missed strum, whole column, one cross | yes | session.css, `data-top` |
+| 11 pick marks 0.46/0.38 c | yes | session.css |
+| 12 Runway names and gutter | yes | session.css |
+| 13 (26) the chord tag | yes, "next: C" from `exercise.chords` (the running Take carries them) | NeckInstruction |
+| 14 muted strings | yes, neck only | `mutesFor`, FallbackNeck, 3D texture |
+| 15 solid approach ring, 0.57 to 0.43 sp, single notes | yes | NeckInstruction, session.css |
+| 16 the fret ruler | yes, both necks ("FRET" on the flat neck only) | FallbackNeck, 3D numbers |
+| 18 NOW chips filled | yes, an attribute swap per onset | Runway `place` |
+| 19 chord names on the Runway | yes | `runwayModel` (`onset.chord`), Runway Strip |
+| 20 lanes and chip | yes | `laneBands`, `runwayChip` |
+| 21 hit line on a static band | yes (behind the chips) | session.css |
+| 22 past shade .38 to .06 | yes | session.css |
+| 23 lane hues | yes | session.css |
+| 24 the switch | yes (strike, reason line out of flow, locked ink, focus ring) | PracticeViewSwitch, session.css |
+| 25 Runway legend type | yes | session.css |
+| 27 single-note picks only where written | yes | `runwayModel` (`onset.pick`) |
+
+Deferred as the brief says: the phone legend with all states, moving the Runway legend, lane hues as tokens,
+the switch's size, any tilt (the 3D neck is straight on), per-string strum results, more than two results.
+
+Deliberate differences (recorded in DIFFS.md): the 3D neck has no string names, "FRET" or gutter, and no
+board shading; the neck's foot keeps the built strum key; the harness's moments (verdicts) are its own.
+
+### Tech conditions
+
+1. One strum: `isStrum` (tabStripModel, three strings or more) for the Tab's marks, the muted strings, the
+   tag and the ring. 2. "next found room" moved to the chord scene (neck.spec); single-note scenes assert
+   no tag. 3. The 13 px floor: digit = max(13, 0.64 / 0.60 of the disc), the disc grows; neck.spec reads
+   `markerExtent`/`digitShare`/`MIN_DIGIT_PX` from neckTheme and the drawn `d`; a flat-neck gate (laptop,
+   short window, phone). 4. `tens` = heard but early/late (dashed, not red, no cross); `clash` = missed;
+   a missed strum is the column; chord names from `exercise.chords`; "next: <chord>" with a 5.6 em
+   minimum, plain "next" without names, none on single notes; `NeckNote.badge` in the notes key.
+   5. One `noteLook`/`MARKER_D` for both necks; the 3D dashed ring and cross are textures made once per
+   look and palette; the played digit is 4.6:1 in every theme (vitest over all 13). 6. Nothing per
+   frame: the Runway's NOW fill is an attribute swap per onset, the chip and lanes on a resize, the 3D
+   sizes and stretch per view; smooth.spec 18/18, scheduler and warm-up tests green, takeRate.ts untouched.
+
+### Measurements on the new pictures (fw-shots/w3-neck/after-mocks, `measure2.py` = measure.py with the new marker extents)
+
+| target | before | after (mocks) | note |
+|---|---|---|---|
+| 3D NOW fill vs around, Ember / Obsidian / Ivory | 1.32 / 1.36 / 2.96 | 3.26 / 3.42 / 5.45 | the mocks' static halo (1.75 radii, α .30) is what is around NOW on dark themes; NOW vs the board is 6.2:1 (Ember). The earlier 5.5:1 was with a 1.15 halo the mocks replaced |
+| 3D resting outline vs around | 1.64 / 1.71 / 2.04 | 3.05 / 3.05 / 2.99 | the ring is derived on the faint disc, as mocked |
+| 3D missed marker vs around | 1.98 / 1.95 / 3.79 | 4.67 / 4.46 / 5.22 | |
+| 3D strings recoloured green (chord shots) | 6, 6, 6, 5, 0, 4 | 0 everywhere | |
+| 3D fret numbers' gap under the board | ~35 / ~90 px | 8-12 / 26 px (1280 / 2560) | the mocks' 0.16 spacings (22 px at 2560): the 12 px goal of the first brief gave way to the mock |
+| 3D marked digits, 1280 / 2560 | 12-16 / 26-42 | 14-17 / 39-45 | the mocks' 0.46 sp (15 px at least): smaller at 1280 than the first round's 22 |
+| flat marked digits, 1280 / 2560 | 20-22 / 21-22 | 0.46 sp / 43-46 | |
+| Runway missed digit vs its fill (deep in the past) | 2.6 | 3.3 / 3.4 / 3.7 | solid red with the ink a red carries, under the lighter past shade; at the hit line (neck-default.spec) ≥ 4.5 in all three themes |

@@ -111,7 +111,9 @@ export function nowNextNeck(
     const [s, f] = k.split(":").map(Number);
     if (s >= 1 && s <= 6) out.push({ string: s as NeckNote["string"], fret: f, kind: v.kind, label: v.label, ...(v.badge ? { badge: v.badge } : {}) });
   }
-  return [...out, ...mutesFor(onsets[index]?.places)];
+  // A muted string whose open token is already drawn (NEXT's open string: the next chord rings it) keeps the token.
+  const drawnAt = new Set(out.filter((n) => n.kind === "now" || n.kind === "next").map((n) => `${n.string}:${n.fret}`));
+  return [...out, ...mutesFor(onsets[index]?.places).filter((m) => !drawnAt.has(`${m.string}:0`))];
 }
 
 /**

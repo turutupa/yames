@@ -341,4 +341,12 @@ describe("a chord change on the neck (w3-neck mocks, items 1 and 14)", () => {
     expect(mutesFor([{ string: 2, fret: 5 }, { string: 3, fret: 5 }])).toEqual([]);
     expect(mutesFor(am).map((n) => n.string)).toEqual([6]);
   });
+
+  it("never draws a cross and a NEXT on the same open string: the next chord's open string wins", () => {
+    // A minor now (low E muted), E minor next (low E open): one marker at 6:0, the NEXT.
+    const out = nowNextNeck([], [{ id: 1, tick: 0, places: am }, { id: 2, tick: 960, places: em }], 0);
+    const at60 = out.filter((n) => n.string === 6 && n.fret === 0);
+    expect(at60).toHaveLength(1);
+    expect(at60[0].kind).toBe("next");
+  });
 });
