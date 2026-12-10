@@ -73,9 +73,16 @@ function messageOf(e: unknown): string {
 export function useAndroidBetaUpdate({
   appVersion,
   isPlaying,
+  enabled = true,
 }: {
   appVersion: string;
   isPlaying: boolean;
+  /**
+   * "Get beta updates" (card #156). Off: nothing is asked of the feed and
+   * nothing is offered; `null` while the setting is still being read, so a
+   * check the player turned off never starts on the way in.
+   */
+  enabled?: boolean | null;
 }): AndroidBetaUpdate {
   const [status, setStatus] = useState<AndroidBetaStatus>("idle");
   const [feed, setFeed] = useState<AndroidBetaFeed | null>(null);
@@ -93,6 +100,9 @@ export function useAndroidBetaUpdate({
   }, []);
 
   const installed = appVersion === "0.0.0" ? null : betaVersionCode(appVersion);
+  // Read inside a check that was already under way when the switch went off.
+  const enabledRef = useRef(enabled);
+  enabledRef.current = enabled;
 
   const ask = useCallback(
     async (manual: boolean) => {
@@ -109,7 +119,7 @@ export function useAndroidBetaUpdate({
           notes: probe.notes,
         };
         await storeSave(BETA_FEED_KEY, answer);
-        if (!live.current) return;
+        if (!live.current || enabledRef.current === false) return;
         if (offerable(answer, probe.installedVersionCode)) {
           setFeed(answer);
           setStatus("available");
@@ -118,7 +128,7 @@ export function useAndroidBetaUpdate({
           setStatus(manual ? "up-to-date" : "idle");
         }
       } catch (e) {
-        if (!live.current) return;
+        if (!live.current || enabledRef.current === false) return;
         // A failed automatic check says nothing; a failed manual one says so.
         if (manual) {
           setError(messageOf(e));
@@ -129,9 +139,19 @@ export function useAndroidBetaUpdate({
     [],
   );
 
+  // Turned off: whatever the feed offered is not on offer any more.
+  useEffect(() => {
+    if (enabled !== false) return;
+    // On again later: ask (or offer what is remembered) as on open.
+    autoAsked.current = false;
+    setFeed(null);
+    setError(null);
+    setStatus("idle");
+  }, [enabled]);
+
   // Once a day, on open, never over the click.
   useEffect(() => {
-    if (installed === null || isPlaying || autoAsked.current) return;
+    if (enabled !== true || installed === null || isPlaying || autoAsked.current) return;
     autoAsked.current = true;
     (async () => {
       const [checkedAt, remembered] = await Promise.all([
@@ -142,17 +162,18 @@ export function useAndroidBetaUpdate({
         await ask(false);
         return;
       }
-      if (live.current && offerable(remembered, installed)) {
+      if (live.current && enabledRef.current === true && offerable(remembered, installed)) {
         setFeed(remembered);
         setStatus("available");
       }
     })().catch(() => {});
-  }, [installed, isPlaying, ask]);
+  }, [enabled, installed, isPlaying, ask]);
 
   const check = useCallback(() => {
+    if (enabled !== true) return;
     setError(null);
     void ask(true);
-  }, [ask]);
+  }, [ask, enabled]);
 
   const update = useCallback(() => {
     const target = feed;

@@ -29,8 +29,8 @@
       "movedNew": "primeiro andamento limpo: {{to}}",
       "movedRisen": "agora {{to}}, um novo andamento limpo",
       "milestone": "{{exercise}}: limpo de {{from}} a {{to}} BPM desde {{date}}.",
-      "foot": "Nessa semana: sessões {{sessions}} · minutos {{minutes}} · tomadas {{takes}}",
-      "footLeftOut": "Nessa semana, sem contar seus próprios exercícios e as tomadas marcadas como não justas: sessões {{sessions}} · minutos {{minutes}} · tomadas {{takes}}"
+      "foot": "Nessa semana: sessões {{sessions}} · tomadas {{takes}} · minutos {{minutes}}",
+      "footLeftOut": "Nessa semana, sem contar seus próprios exercícios e as tomadas marcadas como não justas: sessões {{sessions}} · tomadas {{takes}} · minutos {{minutes}}"
     },
     "plateau": {
       "label": "Uma pergunta do coach",

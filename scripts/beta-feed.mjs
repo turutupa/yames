@@ -21,6 +21,8 @@
  *   node scripts/beta-feed.mjs latest <betaVersion> <notesFile> <fragmentsDir> <existingLatest|-> <outFile>
  *   node scripts/beta-feed.mjs android <betaVersion> <versionCode> <apk> <notesFile> <outFile>
  *   node scripts/beta-feed.mjs stale <latest.json|-> <android-beta.json|-> <assetNamesFile>
+ *   node scripts/beta-feed.mjs newer <betaVersion> <live latest.json|-> <live android-beta.json|->
+ *                                      fails unless betaVersion is above both live feeds' versions
  */
 import { createHash } from "node:crypto";
 import {
@@ -179,12 +181,22 @@ export function collect(label, version, bundleDir, outDir) {
  * older version is dropped: the manifest has one `version`, and pointing it
  * at an older installer would have that platform reinstall the same build
  * on every check.
+ *
+ * The exception is a platform this workflow never builds (KEPT_KEYS: the
+ * Windows ARM64 installer, built on a PC by scripts/publish-beta-local.sh).
+ * Its live entry is carried over rather than dropped from the feed, until a
+ * local publish replaces it. Until then that entry points at an older build
+ * than the feed's `version` (card #155).
  */
+export const KEPT_KEYS = ["windows-aarch64-nsis", "windows-aarch64"];
+
 export function mergeLatest({ version, notes, fragments, existing, now = new Date() }) {
   if (!fragments.length) throw new Error("no desktop platform was built");
   const platforms = {};
   if (existing && existing.version === version && existing.platforms) {
     Object.assign(platforms, existing.platforms);
+  } else if (existing?.platforms) {
+    for (const key of KEPT_KEYS) if (existing.platforms[key]) platforms[key] = existing.platforms[key];
   }
   for (const f of fragments) {
     if (f.version !== version) {
@@ -251,6 +263,48 @@ export function staleAssets(assetNames, latest, android) {
   );
 }
 
+/**
+ * Semver precedence (what tauri-plugin-updater's `semver` comparison does):
+ * -1, 0 or 1. Pre-release identifiers: numbers numerically, below words;
+ * words in ASCII order ("beta" < "local"); a release above its pre-releases.
+ */
+export function compareVersions(a, b) {
+  const parse = (v) => {
+    const m = /^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+.*)?$/.exec(String(v).trim());
+    if (!m) throw new Error(`not a version: ${v}`);
+    return { core: m.slice(1, 4).map(Number), pre: m[4] ? m[4].split(".") : [] };
+  };
+  const x = parse(a), y = parse(b);
+  for (let i = 0; i < 3; i++) if (x.core[i] !== y.core[i]) return x.core[i] < y.core[i] ? -1 : 1;
+  if (!x.pre.length || !y.pre.length) return x.pre.length === y.pre.length ? 0 : x.pre.length ? -1 : 1;
+  for (let i = 0; i < Math.max(x.pre.length, y.pre.length); i++) {
+    const p = x.pre[i], q = y.pre[i];
+    if (p === undefined) return -1;
+    if (q === undefined) return 1;
+    const pn = /^\d+$/.test(p), qn = /^\d+$/.test(q);
+    if (pn && qn) { if (Number(p) !== Number(q)) return Number(p) < Number(q) ? -1 : 1; continue; }
+    if (pn !== qn) return pn ? -1 : 1;
+    if (p !== q) return p < q ? -1 : 1;
+  }
+  return 0;
+}
+
+/**
+ * A run may only publish a version strictly above what the live feeds carry:
+ * an updater never offers a lower one, so a lower feed strands every tester
+ * on the build they have (and a local beta, 1.3.1-beta.24, sorts above the
+ * CI numbering 1.3.0-beta.N). Throws with the reason; a missing feed is fine.
+ */
+export function assertNewer(version, liveLatest, liveAndroid) {
+  for (const [name, feed] of [["latest.json", liveLatest], [ANDROID_FEED_NAME, liveAndroid]]) {
+    const live = feed?.version;
+    if (live == null) continue;
+    if (compareVersions(version, live) <= 0) {
+      throw new Error(`refusing to publish ${version}: the live ${name} is already at ${live}, and a feed must only go up`);
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 
 function readJsonOrNull(path) {
@@ -304,6 +358,10 @@ function main(argv) {
       });
       writeFileSync(out, JSON.stringify(merged, null, 2) + "\n");
       console.log(JSON.stringify({ ...merged, platforms: Object.keys(merged.platforms) }, null, 2));
+      const carried = KEPT_KEYS.filter((k) => merged.platforms[k] && !fragments.some((f) => f.platforms?.[k]));
+      if (carried.length) {
+        console.log(`::warning::kept ${carried.join(", ")} from the live feed: this workflow does not build it, so it still points at an older build than ${version}; republish it with scripts/publish-beta-local.sh`);
+      }
       return;
     }
     case "android": {
@@ -323,6 +381,16 @@ function main(argv) {
     case "stale": {
       const names = readFileSync(a[2], "utf8").split(/\r?\n/).map((n) => n.trim()).filter(Boolean);
       for (const n of staleAssets(names, readJsonOrNull(a[0]), readJsonOrNull(a[1]))) console.log(n);
+      return;
+    }
+    case "newer": {
+      const [version, latestPath, androidPath] = a;
+      const read = (p) => {
+        if (!p || p === "-" || !existsSync(p)) return null;
+        return JSON.parse(readFileSync(p, "utf8")); // a live feed that is not JSON is an error, not "no feed"
+      };
+      assertNewer(version, read(latestPath), read(androidPath));
+      console.log(`${version} is above the live feeds`);
       return;
     }
     default:

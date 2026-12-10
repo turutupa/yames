@@ -2362,21 +2362,13 @@ export function installShotMock(shot: Shot, theme: string): void {
       }
       return null;
     }
-    // The updater. `check()` turns whatever comes back here into an
-    // `Update`, or into null when it is null — so a shot that asked for a
-    // pending version gets the real banner, in its real place, rendered by
-    // the real component.
-    if (cmd === "plugin:updater|check") {
+    // The updater as the app calls it since "Get beta updates" (card #156):
+    // Rust's own check, with the feed named.
+    if (cmd === "update_check") {
       if (shot.settings?.update !== "available") return null;
-      return {
-        rid: 1,
-        currentVersion: APP_VERSION,
-        version: "1.2.2",
-        date: null,
-        body: "- A much smaller download, and the same band",
-        rawJson: {},
-      };
+      return { version: "1.2.2", notes: "- A much smaller download, and the same band", beta: !!a?.beta };
     }
+    if (cmd === "update_install") return null;
     // The running version. It used to fall through to the catch-all below,
     // so About's "Version" row photographed empty in every shot and nothing
     // that compares against the running version could be photographed at all.
@@ -2395,6 +2387,17 @@ export function installShotMock(shot: Shot, theme: string): void {
       return { width: window.innerWidth, height: window.innerHeight };
     }
     if (cmd === "plugin:window|scale_factor") return window.devicePixelRatio || 1;
+    // The player's zoom (`settings/uiZoom.ts`). A browser has no webview zoom
+    // to set, so the harness records the call and shows something like it
+    // with CSS `zoom` — close, not the same (vw, vh and the media queries do
+    // not follow it the way they follow the real thing).
+    if (cmd === "plugin:webview|set_webview_zoom") {
+      const value = Number(a?.value) || 1;
+      const w = window as unknown as { __yamesZoomCalls?: number[] };
+      (w.__yamesZoomCalls ??= []).push(value);
+      document.documentElement.style.zoom = value === 1 ? "" : String(value);
+      return null;
+    }
     if (cmd.startsWith("plugin:")) return null;
 
     // `?inputFail=1`: no input device, so Listen is on and says "Input off".

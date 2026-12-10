@@ -45,6 +45,8 @@ interface SettingsViewProps {
   // Update banner / about
   updateStatus: UpdateStatus;
   setUpdateStatus: Dispatch<SetStateAction<UpdateStatus>>;
+  /** Why the last manual check failed, for About's "Couldn't check" row. */
+  updateCheckError?: string | null;
   latestVersion: string;
   appVersion: string;
   doUpdateCheck: () => void;
@@ -57,6 +59,10 @@ interface SettingsViewProps {
   androidBeta?: AndroidBetaUpdate;
   /** Absent on a phone: the in-app updater is desktop-only. */
   downloadAndInstallUpdate?: () => Promise<void>;
+  /** "Get beta updates" (About → Updates, card #156). */
+  betaUpdates?: boolean;
+  betaUpdatesKnown?: boolean;
+  setBetaUpdates?: (on: boolean) => void;
 
   // General
   autoCheckUpdates: boolean;
@@ -167,10 +173,14 @@ interface SettingsViewProps {
 export function SettingsView({
   updateStatus,
   setUpdateStatus,
+  updateCheckError = null,
   latestVersion,
   appVersion,
   doUpdateCheck,
   downloadAndInstallUpdate,
+  betaUpdates,
+  betaUpdatesKnown,
+  setBetaUpdates,
   newerVersion = NEVER_NEWER,
   androidBeta = NO_ANDROID_BETA,
   autoCheckUpdates,
@@ -419,9 +429,13 @@ export function SettingsView({
         newerVersion={newerVersion}
         androidBeta={androidBeta}
         updateStatus={updateStatus}
+        updateCheckError={updateCheckError}
         latestVersion={latestVersion}
         onInstallUpdate={handleInstallUpdate}
         onCheckUpdate={doUpdateCheck}
+        betaUpdates={betaUpdates}
+        betaUpdatesKnown={betaUpdatesKnown}
+        onBetaUpdates={setBetaUpdates}
       />
     </>
   );

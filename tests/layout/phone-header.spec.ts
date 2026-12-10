@@ -67,6 +67,45 @@ test.describe("the phone's top bar", () => {
     });
   }
 
+  // Final panel, fix 3: the save square is the mock's 34x34 (radius 10), and
+  // a fingertip still has 44px to land in.
+  test("draws Save as a 34px square with a 44px tap box", async ({ page }) => {
+    await openShot(page, "metronome", { width: 412, height: 915 });
+    const save = page.locator(".main-header .preset-save-btn").first();
+    await expect(save).toBeVisible();
+    const r = await save.evaluate((el) => {
+      const b = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      const at = (x: number, y: number) => {
+        const hit = document.elementFromPoint(x, y);
+        return !!hit && (hit === el || el.contains(hit));
+      };
+      const o = 4.5;
+      const cx = b.left + b.width / 2;
+      const cy = b.top + b.height / 2;
+      return {
+        w: b.width,
+        h: b.height,
+        radius: parseFloat(cs.borderTopLeftRadius),
+        hits: {
+          left: at(b.left - o, cy),
+          right: at(b.right + o, cy),
+          top: at(cx, b.top - o),
+          bottom: at(cx, b.bottom + o),
+        },
+      };
+    });
+    expect(Math.round(r.w), "painted width").toBe(34);
+    expect(Math.round(r.h), "painted height").toBe(34);
+    expect(r.radius).toBe(10);
+    expect(r.hits, "a tap just outside the painted square still reaches Save").toEqual({
+      left: true,
+      right: true,
+      top: true,
+      bottom: true,
+    });
+  });
+
   test("shows the jam's name rather than fragments of a chip", async ({ page }) => {
     // At 360 the jam bar was a JAM badge, a vibe chip and a name squeezed to
     // nothing, with clipped letters of both showing between the volume and
@@ -112,20 +151,40 @@ test.describe("the phone's top bar", () => {
   });
 
   test("says what is on the stage rather than which tab you are on", async ({ page }) => {
+    test.slow(); // three scenes, two languages
     /*
-     * M12. At 360 the metronome tab's bar said "Unsaved metr…" — a sentence
-     * cut in half to name the mode, on a screen whose lit tab names it. The
-     * phone build says one word; the noun stays on the desktop, which has the
-     * room for it.
+     * M12, then w3-polish ph-toolname (2026-12-10). At 360 the bar said
+     * "Unsaved metr…", then the one word "Unsaved", which read as a warning
+     * about a problem that does not exist. It names the tool now. In a long
+     * locale, and at 360 even in English (the bar's left half is 99 px there:
+     * "Metronome" at the heading's 19 px is 74, and Save's tap box is 44), the
+     * name ellipsizes, so it carries its whole self in `title`, and it never
+     * pushes the right half of the bar off the screen. At 412 it is whole.
      */
-    await openShot(page, "metronome", { width: 360, height: 800 });
-    const name = await page.waitForSelector(".preset-save-area .preset-active-name");
-    // One word in every language ("Unsaved", "Ungespeichert"): the word itself
-    // only in an English run (the suite also runs with YAMES_LAYOUT_LOCALE).
+    await openShot(page, "metronome", { width: 412, height: 915 });
+    const name = page.locator(".preset-save-area .preset-active-name");
     const word = (await name.textContent())?.trim() ?? "";
-    if (IN_ENGLISH) expect(word, "the bar still names the mode").toBe("Unsaved");
-    expect(word, "the bar still names the mode").toMatch(/^\S+$/);
-    expect(await isClipped(page, ".preset-save-area .preset-active-name")).toBe(false);
+    if (IN_ENGLISH) expect(word, "the bar names the tool").toBe("Metronome");
+    expect(word, "the bar does not say Unsaved").not.toBe("Unsaved");
+    expect(await isClipped(page, ".preset-save-area .preset-active-name"), "whole at 412").toBe(false);
+
+    await openShot(page, "metronome", { width: 360, height: 800 });
+    await expect(name).toHaveAttribute("title", word);
+    await expectBarIntact(page, "metronome at 360");
+
+    if (IN_ENGLISH) {
+      await openTool(page, "drill");
+      await expect(name).toHaveText("Drill");
+    }
+
+    // Russian: "Метроном" and the long "Темповая тренировка".
+    await openShot(page, "metronome", { width: 360, height: 800 }, "ember", { lng: "ru" });
+    await expect(name).toHaveText("Метроном");
+    await expect(name).toHaveAttribute("title", "Метроном");
+    await expectBarIntact(page, "ru metronome at 360");
+    await openTool(page, "drill");
+    await expect(name).toHaveAttribute("title", "Темповая тренировка");
+    await expectBarIntact(page, "ru drill at 360");
   });
 
   test("gives the routine's name the room the badge and the caption took", async ({ page }) => {
@@ -169,9 +228,10 @@ test.describe("the phone's top bar", () => {
         await switchLanguage(page, locale);
 
         // The placeholder first: it is the one string in this bar the locale
-        // decides, and in German it is three times the length of the English.
+        // decides. On a phone it is the tool's name since w3-polish
+        // (ph-toolname), "Metronom", "Метроном", "メトロノーム".
         const placeholder = await page.waitForSelector(
-          ".preset-save-area .preset-active-name--unsaved",
+          ".preset-save-area .preset-active-name--tool",
         );
         expect((await placeholder.textContent())?.trim().length, "no placeholder").toBeGreaterThan(0);
         await expectBarIntact(page, `${locale} @ ${size.width}, placeholder`);

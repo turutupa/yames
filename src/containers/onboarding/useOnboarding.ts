@@ -34,7 +34,7 @@
  * app's own colours. See `firstRunTheme` for exactly when.
  */
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { listPresets, setTheme, storeLoad, storeSave } from "../../ipc";
+import { getState, listPresets, setTheme, storeLoad, storeSave } from "../../ipc";
 import { FIRST_RUN_THEME_ID, applyTheme, getThemeById } from "../../themes";
 import { getSessionHistory } from "../../ipc.desktop";
 import { IS_MOBILE } from "../../platform";
@@ -78,6 +78,12 @@ export function hasPriorUse(
   const chosenInstrument = !!instrument && instrument !== UNCHOSEN_INSTRUMENT;
   return chosenInstrument || sessionCount > 0 || presetCount > 0;
 }
+
+/**
+ * Set by Rust when startup found `settings.json` empty and started it in
+ * Ember (src-tauri/src/state.rs `FRESH_STORE_KEY`, card #161).
+ */
+export const FRESH_STORE_KEY = "onboarding.freshStore";
 
 /** Set once the first-load theme has been applied, so it is applied once. */
 export const FIRST_RUN_THEME_KEY = "onboarding.firstRunTheme";
@@ -155,7 +161,7 @@ export function useOnboarding(
   useEffect(() => {
     let cancelled = false;
     (async () => {
-      const [version, instrument, completedAt, dismissed, sessions, presets, storedTheme, themeApplied] =
+      const [version, instrument, completedAt, dismissed, sessions, presets, storedTheme, themeApplied, freshStore] =
         await Promise.all([
           storeLoad<number>("onboarding.version"),
           storeLoad<string>("instrument"),
@@ -170,6 +176,7 @@ export function useOnboarding(
           listPresets().catch(() => []),
           storeLoad<string>("theme").catch(() => undefined),
           storeLoad<boolean>(FIRST_RUN_THEME_KEY).catch(() => undefined),
+          storeLoad<boolean>(FRESH_STORE_KEY).catch(() => undefined),
         ]);
       if (cancelled) return;
       dismissCountRef.current = dismissed ?? 0;
@@ -189,8 +196,13 @@ export function useOnboarding(
           if (saved) {
             await storeSave(FIRST_RUN_THEME_KEY, true).catch(() => {});
           } else {
-            // The backend kept its theme: show that one again, and try again next launch.
-            applyTheme(getThemeById(storedTheme ?? "mono"));
+            // The backend kept its theme: show that one again (it is Ember
+            // already when Rust started an empty store), and try again next launch.
+            const kept = await getState().then(
+              (s) => s.theme,
+              () => storedTheme ?? "mono",
+            );
+            applyTheme(getThemeById(kept));
           }
           if (cancelled) return;
         }
@@ -201,6 +213,13 @@ export function useOnboarding(
         // wizard, and stamp completedAt so the chip never offers itself.
         await storeSave("onboarding.version", ONBOARDING_VERSION);
         await storeSave("onboarding.completedAt", new Date().toISOString());
+        // Rust starts an empty settings store in Ember and says so
+        // (`FRESH_STORE_KEY`, state.rs `restored_theme`). An existing player
+        // with an empty store (saved sessions live in SQLite) was on Mono:
+        // put them back, whether or not a setting has been saved since.
+        if (freshStore === true && !themeApplied) {
+          await setTheme("mono").catch(() => {});
+        }
         if (cancelled) return;
         setMigratedExistingUser(true);
       } else if (!completedAt && dismissCountRef.current < CHIP_DISMISS_LIMIT) {

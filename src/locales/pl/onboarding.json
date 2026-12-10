@@ -6,7 +6,7 @@
       "taglineMobile": "Ćwiczenie na gitarze, które słucha. Wybierz ścieżkę, a każda sesja zmieści się w minutach, które masz.",
       "setup": "Skonfiguruj mnie (około dwóch minut)",
       "setupMobile": "Skonfiguruj mnie",
-      "skip": "Chcę tylko klik",
+      "skip": "Tylko metronom",
       "footer": "Darmowy · lokalny · open source · v{{version}}",
       "look": "Motyw: {{name}}",
       "moreLooks": "Więcej motywów w Ustawieniach"
@@ -22,6 +22,8 @@
     "handsFree": {
       "title": "Ręce zostają na instrumencie",
       "subtitle": "W sesji te klawisze już działają. Jeden przełącznik nożny też poprowadzi sesję, a w narzędziach nadal uruchamia i zatrzymuje granie.",
+      "allKeys": "Wszystkie klawisze",
+      "devicesNone": "Przełącznik nożny MIDI lub pad też działa: przypisz go w Ustawieniach → Skróty klawiszowe.",
       "cancel": "Anuluj",
       "keyboard": {
         "hint": "Każdy klawisz zmienisz w Ustawieniach → Skróty klawiszowe."
@@ -52,8 +54,7 @@
         "watch": "Przed nagraniem zobacz dźwięki po kolei ({{neck}})"
       },
       "pedal": {
-        "title": "Jeden przełącznik nożny",
-        "tools": "Poza sesją stuknięcie uruchamia i zatrzymuje narzędzia."
+        "title": "Jeden przełącznik nożny"
       },
       "nav": {
         "learning": "Ekrany nauki",
@@ -62,11 +63,13 @@
     },
     "coach": {
       "title": "Trener ćwiczeń",
+      "lead": "Trener czyta twoje podejścia i ścieżki, i odpowiada, gdy zapytasz.",
       "what1": "Trener czyta twoje podejścia i ścieżki: daje ci wiersz na Dzisiaj, notatkę po podejściu i odpowiada, gdy zapytasz.",
       "question": "Czy model ma też ujmować niektóre notatki trenera własnymi słowami?",
       "withoutModel": "Po wyłączeniu nadal dostajesz wiersz, notatkę, narzędzia i odpowiedzi z twoich podejść i ścieżek.",
       "modelBuys": "Z modelem notatka narzędzi po zatrzymaniu przebiegu ze Słuchaj i podsumowanie po wyłączeniu Słuchaj mogą być ujęte słowami modelu, a po angielsku także wskazówki w trakcie gry. Notatki sesji i odpowiedzi Zapytaj zostają własne aplikacji, a wszystko, co zmierzone, tak czy inaczej pochodzi z aplikacji.",
       "privacy": "Wszystko działa na tym komputerze. Dźwięk nigdy go nie opuszcza, a wydania nie nagrywają go.",
+      "more": "Co zmienia model?",
       "recommended": "Zalecane",
       "off": {
         "title": "Wyłączone",
@@ -74,11 +77,13 @@
       },
       "standard": {
         "title": "Model standardowy",
-        "desc": "Qwen3 4B · ~2,5 GB pobierania · ~4 GB RAM w czasie pracy. Działa na CPU, gdy nie ma GPU."
+        "desc": "~2,5 GB pobierania · ~4 GB RAM w czasie pracy",
+        "note": "Qwen3 4B. Działa na CPU, gdy nie ma GPU."
       },
       "studio": {
         "title": "Model Studio",
-        "desc": "Qwen3 8B · ~5 GB pobierania · ~8 GB RAM. Większy i wolniejszy niż Standard, dla tych samych notatek."
+        "desc": "~5 GB pobierania · ~8 GB RAM",
+        "note": "Qwen3 8B. Większy i wolniejszy niż Standard, dla tych samych notatek."
       },
       "studioNeedsRam": "Studio wymaga co najmniej 16 GB RAM — ten komputer ma {{gb}} GB.",
       "standardNeedsRam": "Model Standard wymaga co najmniej 8 GB RAM — ten komputer ma {{gb}} GB.",
@@ -189,7 +194,7 @@
     },
     "ready": {
       "title": "Wszystko gotowe",
-      "start": "Przejdź do Dzisiaj",
+      "start": "Do mojej sesji",
       "tour": "Oprowadź mnie",
       "moreOnToday": "+{{count}} więcej w Dzisiaj",
       "nextSession": "Twoja następna sesja",
@@ -220,7 +225,7 @@
         "action": "Otwórz skróty"
       },
       "jamSheets": {
-        "body": "Ustawienia zmieniają zespół; Akordy to twoja ściąga."
+        "body": "Ustawienia zmieniają zespół; Ściąga ma akordy."
       },
       "jamLive": {
         "body": "Wszystko tutaj zmienia się od następnego taktu."

@@ -62,6 +62,7 @@
   "coachModel": {
     "label": "Coachmodel",
     "button": "Coachmodel: {{choice}}, {{state}}",
+    "chip": "<k>{{label}}:</k> {{choice}}",
     "entry": "{{tier}} · {{model}} · {{size}}",
     "name": "{{tier}} · {{model}}",
     "offHint": "Geen taalmodel geladen. De coach werkt nog steeds met zijn eigen regels.",

@@ -54,6 +54,7 @@
     },
     "empty": {
       "title": "Mang vào một bài bạn đã có sẵn",
+      "titlePick": "Chọn một bài, hoặc mang vào bài khác",
       "body": "Mở một tệp Guitar Pro hoặc MusicXML, Yames sẽ hiện bản tab, giữ nhịp và bám theo chỗ bạn đang chơi. Thả tệp vào bất cứ đâu trên màn hình này, hoặc chọn một tệp.",
       "private": "Tệp ở lại trên thiết bị này. Không có gì được tải lên.",
       "bodyShort": "Guitar Pro hoặc MusicXML. Thả tệp vào bất cứ đâu trên màn hình này, hoặc chọn một tệp.",

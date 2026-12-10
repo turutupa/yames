@@ -71,6 +71,33 @@ function rectOf(el: Element): Rect {
   return { x: r.left, y: r.top, width: r.width, height: r.height };
 }
 
+/**
+ * How far down the window the page is covered at the top: the bottom of the
+ * phone's sticky top bar (fw-phonebar), which the page scrolls under on Today,
+ * Paths, Progress and the Tools list. 0 when nothing is pinned there, or when
+ * the target is in the bar itself.
+ */
+export function coveredTop(target: Element): number {
+  if (typeof document === "undefined") return 0;
+  const bar = document.querySelector(".main-window.is-mobile .main-header");
+  if (!bar || bar.contains(target)) return 0;
+  const position = getComputedStyle(bar).position;
+  if (position !== "sticky" && position !== "fixed") return 0;
+  return Math.max(0, bar.getBoundingClientRect().bottom);
+}
+
+/** How far under the phone's bar a target is put when the tour moves it clear. */
+const TOUR_CLEAR_PX = 12;
+
+/** The nearest ancestor that scrolls vertically, or null. */
+function scrollParentOf(el: Element): Element | null {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const y = getComputedStyle(p).overflowY;
+    if ((y === "auto" || y === "scroll") && p.scrollHeight > p.clientHeight) return p;
+  }
+  return null;
+}
+
 /** Every element a stop spotlights. */
 function targetsOf(stop: TourStop | string): Element[] {
   if (typeof document === "undefined") return [];
@@ -229,7 +256,15 @@ export function Tour({
       if (found && !scrolled) {
         scrolled = true;
         const r = found.getBoundingClientRect();
-        if (r.top < 0 || r.bottom > window.innerHeight) {
+        const covered = coveredTop(found);
+        if (covered > 0 && r.top < covered) {
+          // Under the phone's sticky bar (card #163): on screen by the
+          // window's measure, hidden by the bar, and the spotlight would sit
+          // on the bar. `scrollIntoView` does not move it clear: "nearest"
+          // reads a tall target as visible enough, so the page is moved by
+          // hand, to just under the bar.
+          scrollParentOf(found)?.scrollBy({ top: r.top - covered - TOUR_CLEAR_PX, behavior: "auto" });
+        } else if (r.top < 0 || r.bottom > window.innerHeight) {
           found.scrollIntoView?.({ block: "nearest", behavior: "auto" });
         }
       }

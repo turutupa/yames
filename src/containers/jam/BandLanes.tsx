@@ -198,8 +198,9 @@ export function BandLanes({
   return (
     <section className="jam-band" aria-label={t("jam.band.label")}>
       <div className="jam-band-head">
+        {/* THE BAND alone: "drums alone until you ask" was wrong whenever Bass
+            or Keys was on, and each lane's switch says who plays (w3-polish jam-band). */}
         <span className="stage-label">{t("jam.band.label")}</span>
-        <span className="jam-band-lead">{t("jam.band.lead")}</span>
       </div>
 
       {lanes.map((lane) => {

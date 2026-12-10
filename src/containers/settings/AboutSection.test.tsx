@@ -19,11 +19,12 @@ import { AboutSection } from "./AboutSection";
 
 afterEach(cleanup);
 
-const view = (updateStatus: UpdateStatus, onCheckUpdate = vi.fn()) => {
+const view = (updateStatus: UpdateStatus, onCheckUpdate = vi.fn(), updateCheckError: string | null = null) => {
   render(
     <AboutSection
       appVersion="1.2.1"
       updateStatus={updateStatus}
+      updateCheckError={updateCheckError}
       latestVersion="1.2.2"
       onInstallUpdate={vi.fn()}
       onCheckUpdate={onCheckUpdate}
@@ -38,7 +39,7 @@ const checkButton = () => document.querySelector(".update-check-btn");
 describe("asking for updates again", () => {
   // The three answers a check can land on. Every one of them is a dead end
   // without a way back to the updater.
-  for (const status of ["idle", "up-to-date", "failed"] as const) {
+  for (const status of ["idle", "up-to-date", "failed", "check-failed"] as const) {
     it(`offers the check when the last answer was "${status}"`, () => {
       const onCheck = view(status);
       const button = checkButton();
@@ -74,5 +75,24 @@ describe("asking for updates again", () => {
     view("up-to-date");
     expect(screen.getByText(/Up to date/)).toBeTruthy();
     expect(screen.getByText("Check again")).toBeTruthy();
+  });
+});
+
+describe("a check that got no answer (owner, 2026-12-10)", () => {
+  it("says it could not check, offers Try again, and never says Up to date", () => {
+    const onCheck = view("check-failed", vi.fn(), "error sending request");
+    const words = screen.getByText("Couldn't check. Are you online?");
+    expect(words.getAttribute("title")).toBe("error sending request");
+    expect(words.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+    expect(screen.queryByText(/Up to date/)).toBeNull();
+    const retry = screen.getByRole("button", { name: "Try again" });
+    expect(retry.className).toBe("update-check-btn"); // tonal: Install stays the only solid
+    fireEvent.click(retry);
+    expect(onCheck).toHaveBeenCalledTimes(1);
+  });
+
+  it("the row is a polite live region, so the answer is heard", () => {
+    view("check-failed");
+    expect(document.querySelector(".about-update-line")!.getAttribute("aria-live")).toBe("polite");
   });
 });
