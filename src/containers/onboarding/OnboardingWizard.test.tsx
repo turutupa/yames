@@ -266,9 +266,11 @@ describe("W0 — welcome", () => {
     expect(dispatch).toHaveBeenCalledWith({ type: "START_SETUP" });
   });
 
-  it("'Just give me the click' dispatches SKIP_ALL", () => {
+  // w3-polish (2026-12-09): named by where it lands, the Metronome.
+  it("'Just the metronome' dispatches SKIP_ALL", () => {
     const { dispatch } = setup();
-    fireEvent.click(screen.getByRole("button", { name: "Just give me the click" }));
+    expect(screen.queryByRole("button", { name: "Just give me the click" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Just the metronome" }));
     expect(dispatch).toHaveBeenCalledWith({ type: "SKIP_ALL" });
   });
 
@@ -596,10 +598,23 @@ describe("W7 — ready", () => {
     ]);
   });
 
-  it("'Go to Today' closes the wizard", () => {
+  // w3-polish (2026-12-09): a new player does not know "Today" yet, so the
+  // button names what it opens. It only closes the wizard (Today, where the
+  // Session has its own start button): it promises no playing.
+  it("'Go to my first Session' closes the wizard", () => {
     const { dispatch } = setup(ready);
-    fireEvent.click(screen.getByRole("button", { name: "Go to Today" }));
+    expect(screen.queryByRole("button", { name: "Go to Today" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Go to my first Session" }));
     expect(dispatch).toHaveBeenCalledWith({ type: "CLOSE" });
+    expect(dispatch).toHaveBeenCalledTimes(1);
+  });
+
+  it("names the next Session, not the first, for a player with Takes behind them", () => {
+    const progress = { ...NO_PROGRESS, takes: [{}] } as unknown as typeof NO_PROGRESS;
+    setup({ ...ready, learning: { paths: [], progress, plan: null, startPath: () => null } });
+    expect(screen.getByText("Your next Session is waiting on Today.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Go to my next Session" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Go to my first Session" })).toBeNull();
   });
 
   it("hides the tour button until the shell wires one up, and it is Show me around", () => {
@@ -677,8 +692,8 @@ describe("step commit contract", () => {
         state={stateAt("ready", ["instrument", "ready"])}
       />,
     );
-    expect(screen.getByRole("button", { name: "Go to Today" })).toBeEnabled();
-    fireEvent.click(screen.getByRole("button", { name: "Go to Today" }));
+    expect(screen.getByRole("button", { name: "Go to my first Session" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Go to my first Session" }));
     expect(commitSpy).not.toHaveBeenCalled();
   });
 });

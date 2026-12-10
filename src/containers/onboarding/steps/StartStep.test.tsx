@@ -439,7 +439,7 @@ describe("You're ready — one line, the first Session, one button", () => {
       "Rhythm Foundations and First Chords and Strumming",
     );
     expect(screen.getByText("Your first Session is waiting on Today.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Go to Today" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Go to my first Session" })).toBeInTheDocument();
     for (const label of ["Instrument", "Click sound", "Theme", "Grading", "Audio input", "Always on top"]) {
       expect(screen.queryByText(label)).toBeNull();
     }

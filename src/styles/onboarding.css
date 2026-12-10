@@ -657,11 +657,69 @@
   font-style: italic;
 }
 
-/* The step's one question (leg c6a). */
+/* The step's one question (leg c6a), centred with the lines round it. */
 .onboarding-coach-question {
   margin: 0;
   font-weight: 600;
+  text-align: center;
   color: var(--text-primary);
+}
+
+/* A step's folded explanation (w3-polish, 2026-12-09): W4's "What changes
+   with a model?" and W3's "All keys". A native <details>, closed by default:
+   one quiet accent line with a chevron that turns when it opens. */
+.onboarding-more {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.onboarding-more > summary {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+}
+.onboarding-more > summary::-webkit-details-marker {
+  display: none;
+}
+.onboarding-more > summary::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 120ms ease;
+}
+.onboarding-more[open] > summary::before {
+  transform: rotate(45deg);
+}
+/* A <details> does not lay its content out as flex in every engine, so the
+   rhythm inside it is margins. */
+.onboarding-more[open] > summary {
+  margin-bottom: 8px;
+}
+.onboarding-more > :not(summary) + :not(summary) {
+  margin-top: 6px;
+}
+/* W3's getting-around line, inside "All keys": with the rows, left-aligned. */
+.onboarding-more > .onboarding-hf-nav {
+  justify-content: flex-start;
+}
+.onboarding-more > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .onboarding-more > summary:hover {
+    text-decoration: underline;
+  }
 }
 
 /* The background download, as a hairline above the footer. It is informative

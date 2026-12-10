@@ -6,7 +6,7 @@
       "taglineMobile": "Luyện guitar biết lắng nghe. Chọn một Lộ trình, mỗi buổi tập vừa với số phút bạn có.",
       "setup": "Thiết lập (khoảng hai phút)",
       "setupMobile": "Thiết lập",
-      "skip": "Chỉ cần tiếng click",
+      "skip": "Chỉ máy đếm nhịp",
       "footer": "Miễn phí · cục bộ · mã nguồn mở · v{{version}}",
       "look": "Giao diện: {{name}}",
       "moreLooks": "Thêm giao diện trong Cài đặt"
@@ -22,6 +22,8 @@
     "handsFree": {
       "title": "Tay vẫn ở trên nhạc cụ",
       "subtitle": "Trong Buổi tập, các phím này đã dùng được. Một bàn đạp cũng điều khiển được Buổi tập, và vẫn bật/tắt phát trong các công cụ.",
+      "allKeys": "Tất cả phím",
+      "devicesNone": "Pedal MIDI hoặc tay cầm cũng dùng được: gán trong Cài đặt → Phím tắt.",
       "cancel": "Hủy",
       "keyboard": {
         "hint": "Mọi phím đều đổi được trong Cài đặt → Phím tắt."
@@ -62,11 +64,13 @@
     },
     "coach": {
       "title": "Huấn luyện viên luyện tập",
+      "lead": "Huấn luyện viên đọc các lượt và Lộ trình của bạn, và trả lời khi bạn hỏi.",
       "what1": "Huấn luyện viên đọc các lượt và Lộ trình của bạn: đưa ra dòng của Hôm nay, một ghi chú sau mỗi lượt, và trả lời khi bạn hỏi.",
       "question": "Có nên để một mô hình diễn đạt một số ghi chú của huấn luyện viên bằng lời của riêng nó không?",
       "withoutModel": "Tắt vẫn cho bạn dòng đó, ghi chú, các công cụ và câu trả lời từ các lượt và Lộ trình của bạn.",
       "modelBuys": "Với một mô hình, ghi chú của các công cụ khi một lần Nghe dừng và phần tóm tắt khi tắt Nghe có thể được diễn đạt bằng lời của mô hình, và bằng tiếng Anh thì các gợi ý trong lúc bạn chơi cũng vậy. Ghi chú của một buổi tập và câu trả lời của Hỏi vẫn do ứng dụng tự viết, và mọi thứ đã đo đều đến từ ứng dụng trong cả hai trường hợp.",
       "privacy": "Mọi thứ chạy trên máy này. Âm thanh của bạn không bao giờ rời máy, và bản phát hành không ghi âm.",
+      "more": "Có mô hình thì khác gì?",
       "recommended": "Khuyên dùng",
       "off": {
         "title": "Tắt",
@@ -74,11 +78,13 @@
       },
       "standard": {
         "title": "Mô hình tiêu chuẩn",
-        "desc": "Qwen3 4B · tải ~2,5 GB · ~4 GB RAM khi chạy. Chạy trên CPU nếu bạn không có GPU."
+        "desc": "Qwen3 4B · tải ~2,5 GB · ~4 GB RAM khi chạy",
+        "note": "Chạy trên CPU nếu bạn không có GPU."
       },
       "studio": {
         "title": "Mô hình Studio",
-        "desc": "Qwen3 8B · tải ~5 GB · ~8 GB RAM. Lớn hơn và chậm hơn Tiêu chuẩn, cho cùng các ghi chú."
+        "desc": "Qwen3 8B · tải ~5 GB · ~8 GB RAM",
+        "note": "Lớn hơn và chậm hơn Tiêu chuẩn, cho cùng các ghi chú."
       },
       "studioNeedsRam": "Studio cần ít nhất 16 GB RAM — máy này có {{gb}} GB.",
       "standardNeedsRam": "Mô hình Tiêu chuẩn cần ít nhất 8 GB RAM — máy này có {{gb}} GB.",
@@ -189,7 +195,8 @@
     },
     "ready": {
       "title": "Đã sẵn sàng",
-      "start": "Đến Hôm nay",
+      "start": "Đến buổi tập đầu tiên",
+      "startNext": "Đến buổi tập tiếp theo",
       "tour": "Dẫn tôi đi xem",
       "moreOnToday": "Thêm {{count}} mục ở Hôm nay",
       "nextSession": "Buổi tập tiếp theo của bạn",

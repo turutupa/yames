@@ -6,7 +6,7 @@
       "taglineMobile": "Práctica de guitarra que escucha. Elige una Ruta y cada Sesión cabe en los minutos que tienes.",
       "setup": "Configurarlo (unos dos minutos)",
       "setupMobile": "Configurarlo",
-      "skip": "Solo dame el clic",
+      "skip": "Solo el metrónomo",
       "footer": "Gratis · local · código abierto · v{{version}}",
       "look": "Tema: {{name}}",
       "moreLooks": "Más temas en Ajustes"
@@ -22,6 +22,8 @@
     "handsFree": {
       "title": "Las manos siguen en el instrumento",
       "subtitle": "En una Sesión estas teclas ya funcionan. Un pedal también puede llevar una Sesión, y sigue iniciando y deteniendo las herramientas.",
+      "allKeys": "Todas las teclas",
+      "devicesNone": "También sirve un pedal MIDI o un mando: asígnalo en Ajustes → Atajos.",
       "cancel": "Cancelar",
       "keyboard": {
         "hint": "Puedes reasignar cualquier tecla en Ajustes → Atajos."
@@ -62,11 +64,13 @@
     },
     "coach": {
       "title": "Entrenador de práctica",
+      "lead": "El coach lee tus tomas y tus rutas, y responde cuando preguntas.",
       "what1": "El coach lee tus tomas y tus rutas: te da la línea de Hoy, una nota tras una toma y respuestas cuando preguntas.",
       "question": "¿Quieres que un modelo ponga también algunas notas del coach en sus propias palabras?",
       "withoutModel": "Desactivado te sigue dando la línea, la nota, las herramientas y respuestas a partir de tus tomas y rutas.",
       "modelBuys": "Con un modelo, la nota de las herramientas cuando termina una pasada con Escuchar y el resumen cuando se apaga Escuchar pueden ir en las palabras del propio modelo, y en inglés también los consejos mientras tocas. Las notas de una sesión y las respuestas de Preguntar siguen siendo las propias de la app, y todo lo medido sale de la app en cualquier caso.",
       "privacy": "Todo funciona en este equipo. Tu audio nunca sale de él y las versiones publicadas no lo graban.",
+      "more": "¿Qué cambia con un modelo?",
       "recommended": "Recomendado",
       "off": {
         "title": "Desactivado",
@@ -74,11 +78,13 @@
       },
       "standard": {
         "title": "Modelo estándar",
-        "desc": "Qwen3 4B · ~2,5 GB de descarga · ~4 GB de RAM en uso. Funciona en CPU si no tienes GPU."
+        "desc": "Qwen3 4B · ~2,5 GB de descarga · ~4 GB de RAM en uso",
+        "note": "Funciona en CPU si no tienes GPU."
       },
       "studio": {
         "title": "Modelo Studio",
-        "desc": "Qwen3 8B · ~5 GB de descarga · ~8 GB de RAM. Más grande y más lento que Estándar, para las mismas notas."
+        "desc": "Qwen3 8B · ~5 GB de descarga · ~8 GB de RAM",
+        "note": "Más grande y más lento que Estándar, para las mismas notas."
       },
       "studioNeedsRam": "Studio necesita al menos 16 GB de RAM; este equipo tiene {{gb}} GB.",
       "standardNeedsRam": "El modelo Estándar necesita al menos 8 GB de RAM; este equipo tiene {{gb}} GB.",
@@ -189,7 +195,8 @@
     },
     "ready": {
       "title": "Todo listo",
-      "start": "Ir a Hoy",
+      "start": "Ir a mi primera Sesión",
+      "startNext": "Ir a mi próxima Sesión",
       "tour": "Enséñame",
       "moreOnToday": "+{{count}} más en Hoy",
       "nextSession": "Tu próxima sesión",

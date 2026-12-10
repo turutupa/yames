@@ -145,6 +145,11 @@ export function CoachStep(_props: WizardStepProps) {
         },
       ]
     : [];
+  // Every model greyed (no LLM in this build, or too little RAM): the cards
+  // already give the reason, one line each.
+  const everyModelDisabled =
+    options.length > 0 &&
+    options.filter((o) => o.tier !== "off").every((o) => o.disabledReason !== null);
 
   // --- The commit ----------------------------------------------------------
   // Runs once, on Next, and never on Skip or Back (the shell guarantees it).
@@ -198,14 +203,14 @@ export function CoachStep(_props: WizardStepProps) {
       <h2 className="onboarding-step-title" id="onboarding-title">
         {t("onboarding.coach.title")}
       </h2>
-      {/* One question (DESIGN 8; leg c6a): what the coach does, the question,
-          what works without a model, then the privacy line — one block so the
-          step's 12px rhythm does not spread short paragraphs over half the
-          card at the 480x780 minimum window. */}
+      {/* One question (DESIGN 8; leg c6a), read at a glance (w3-polish,
+          2026-12-09: a review panel called the step "a wall of text"): one
+          line of what the coach is, the question, the privacy promise. The
+          rest of what used to stack here is under "What changes with a
+          model?" below the choices, closed until asked for. */}
       <div className="onboarding-coach-intro">
-        <p className="onboarding-step-subtitle">{t("onboarding.coach.what1")}</p>
+        <p className="onboarding-step-subtitle" data-testid="coach-lead">{t("onboarding.coach.lead")}</p>
         <p className="onboarding-coach-question" data-testid="coach-question">{t("onboarding.coach.question")}</p>
-        <p className="onboarding-step-subtitle">{t("onboarding.coach.withoutModel")}</p>
         <p className="onboarding-coach-privacy">{t("onboarding.coach.privacy")}</p>
       </div>
 
@@ -243,22 +248,34 @@ export function CoachStep(_props: WizardStepProps) {
         })}
       </div>
 
-      {/* What a download buys today (review c6a M1): with a model ready, a
-          typed question nothing in the app answers goes to it (`answerAsk`),
-          and its prose is labelled general advice; everything measured comes
-          from the app with or without one. */}
-      <p className="onboarding-coach-note" data-testid="coach-model-buys">
-        {t("onboarding.coach.modelBuys")}
-      </p>
-
       {/* Why the recommendation is what it is. Only shown when there is
           something to explain — a plain "Standard on a capable machine" needs
-          no defence, but "we are not recommending the AI" always does. */}
-      {recommendation?.reasonKey && (
+          no defence, but "we are not recommending the AI" always does — and
+          only when the cards do not already say it: with every model greyed,
+          each card carries the same reason on its own line. */}
+      {recommendation?.reasonKey && !everyModelDisabled && (
         <p className="onboarding-coach-reason" data-testid="coach-recommendation-reason">
           {t(recommendation.reasonKey, { gb: gb ?? 0 })}
         </p>
       )}
+
+      {/* What a download buys today (review c6a M1): with a model ready, the
+          tools' notes may be in its words; everything measured comes from the
+          app with or without one. Folded with the rest of the explanation (the
+          coach's full job, what Off keeps, what each model costs to run) so the
+          choice reads at a glance; nothing in it is needed to choose. */}
+      <details className="onboarding-more" data-testid="coach-more">
+        <summary>{t("onboarding.coach.more")}</summary>
+        <p className="onboarding-coach-note">{t("onboarding.coach.what1")}</p>
+        <p className="onboarding-coach-note">{t("onboarding.coach.withoutModel")}</p>
+        <p className="onboarding-coach-note" data-testid="coach-model-buys">
+          {t("onboarding.coach.modelBuys")}
+        </p>
+        <p className="onboarding-coach-note">
+          {t("onboarding.coach.standard.title")}: {t("onboarding.coach.standard.note")}{" "}
+          {t("onboarding.coach.studio.title")}: {t("onboarding.coach.studio.note")}
+        </p>
+      </details>
 
       {pending && !alreadyHere && (
         <p className="onboarding-coach-note">{t("onboarding.coach.downloadNote")}</p>

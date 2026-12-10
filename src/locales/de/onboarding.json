@@ -6,7 +6,7 @@
       "taglineMobile": "Gitarre üben, das zuhört. Wähle einen Pfad, und jede Session passt in die Minuten, die du hast.",
       "setup": "Einrichten (etwa zwei Minuten)",
       "setupMobile": "Einrichten",
-      "skip": "Nur den Klick, bitte",
+      "skip": "Nur das Metronom",
       "footer": "Kostenlos · lokal · Open Source · v{{version}}",
       "look": "Design: {{name}}",
       "moreLooks": "Mehr Designs in den Einstellungen"
@@ -22,6 +22,8 @@
     "handsFree": {
       "title": "Die Hände bleiben am Instrument",
       "subtitle": "In einer Session funktionieren diese Tasten schon. Ein Fußschalter kann eine Session auch steuern und startet und stoppt weiterhin die Werkzeuge.",
+      "allKeys": "Alle Tasten",
+      "devicesNone": "Ein MIDI-Fußschalter oder ein Gamepad geht auch: unter Einstellungen → Tastenkürzel zuweisen.",
       "cancel": "Abbrechen",
       "keyboard": {
         "hint": "Jede Taste lässt sich unter Einstellungen → Tastenkürzel ändern."
@@ -62,11 +64,13 @@
     },
     "coach": {
       "title": "Übungscoach",
+      "lead": "Der Coach liest deine Takes und deine Pfade und antwortet, wenn du fragst.",
       "what1": "Der Coach liest deine Takes und deine Pfade: Er gibt dir die Zeile für Heute, eine Notiz nach einem Take und antwortet, wenn du fragst.",
       "question": "Soll ein Modell einige Notizen des Coachs auch mit eigenen Worten formulieren?",
       "withoutModel": "Aus gibt dir trotzdem die Zeile, die Notiz, die Werkzeuge und Antworten aus deinen Takes und Pfaden.",
       "modelBuys": "Mit einem Modell können die Notiz der Werkzeuge, wenn ein Lauf mit Zuhören endet, und die Zusammenfassung, wenn Zuhören ausgeschaltet wird, in den eigenen Worten des Modells stehen, auf Englisch auch die Tipps während des Spielens. Die Notizen einer Session und die Antworten von Fragen bleiben die eigenen der App, und alles Gemessene kommt in jedem Fall aus der App.",
       "privacy": "Alles läuft auf diesem Rechner. Dein Audio verlässt ihn nie, und Release-Builds nehmen nichts auf.",
+      "more": "Was ändert sich mit einem Modell?",
       "recommended": "Empfohlen",
       "off": {
         "title": "Aus",
@@ -74,11 +78,13 @@
       },
       "standard": {
         "title": "Standard-Modell",
-        "desc": "Qwen3 4B · ~2,5 GB Download · ~4 GB RAM im Betrieb. Läuft auch ohne GPU auf der CPU."
+        "desc": "Qwen3 4B · ~2,5 GB Download · ~4 GB RAM im Betrieb",
+        "note": "Läuft auch ohne GPU auf der CPU."
       },
       "studio": {
         "title": "Studio-Modell",
-        "desc": "Qwen3 8B · ~5 GB Download · ~8 GB RAM. Größer und langsamer als Standard, für dieselben Notizen."
+        "desc": "Qwen3 8B · ~5 GB Download · ~8 GB RAM",
+        "note": "Größer und langsamer als Standard, für dieselben Notizen."
       },
       "studioNeedsRam": "Studio braucht mindestens 16 GB RAM – dieser Rechner hat {{gb}} GB.",
       "standardNeedsRam": "Das Standard-Modell braucht mindestens 8 GB RAM – dieser Rechner hat {{gb}} GB.",
@@ -189,7 +195,8 @@
     },
     "ready": {
       "title": "Alles bereit",
-      "start": "Weiter zu Heute",
+      "start": "Zu meiner ersten Session",
+      "startNext": "Zu meiner nächsten Session",
       "tour": "Zeig mir alles",
       "moreOnToday": "+{{count}} weitere unter Heute",
       "nextSession": "Deine nächste Session",

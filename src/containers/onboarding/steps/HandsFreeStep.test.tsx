@@ -7,7 +7,7 @@
  * `ipc.ts` → `useMidi` → `set_midi_binding`, not a stubbed component.
  */
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { load } from "@tauri-apps/plugin-store";
 import { HOTKEYS, platformKey, splitCombo } from "../../../hotkeys";
 import { useMidi } from "../../../hooks/useMidi";
@@ -103,9 +103,46 @@ function keysOn(card: HTMLElement, label: string): string[] {
 const keysFor = (id: string) =>
   splitCombo(HOTKEYS.find((h) => h.id === id)!.key).map(platformKey);
 
+/** "All keys", opened as a player opens it: a press on its summary. */
+function openAllKeys() {
+  const all = screen.getByTestId("hands-free-all-keys");
+  fireEvent.click(within(all).getByText("All keys"));
+  if (!all.hasAttribute("open")) all.setAttribute("open", "");
+  return all;
+}
+
+/** The labels of the key rows a player can see. */
+const visibleRows = (card: HTMLElement) =>
+  Array.from(card.querySelectorAll<HTMLElement>(".onboarding-hf-key-row"))
+    .filter((row) => {
+      const details = row.closest("details");
+      return !details || details.hasAttribute("open");
+    })
+    .map((row) => row.dataset.row);
+
 describe("W3 — the Session leads", () => {
+  // w3-polish (2026-12-09, "a shortcut table"): the four keys a first Session
+  // needs show; the other five and the getting-around line fold under "All keys".
+  it("shows the first Session's four keys and folds the rest under All keys", async () => {
+    await mount();
+    const card = screen.getByTestId("hands-free-keyboard");
+    expect(visibleRows(card)).toEqual(["go", "restart", "tempo", "exit"]);
+    const all = screen.getByTestId("hands-free-all-keys");
+    expect(all.tagName).toBe("DETAILS");
+    expect(all).not.toHaveAttribute("open");
+    expect(within(card).getByText("Next step")).not.toBeVisible();
+    expect(screen.getByTestId("hands-free-nav")).not.toBeVisible();
+    // The remap line stays in view, outside the fold.
+    expect(within(card).getByText("Every key is remappable in Settings → Hotkeys.")).toBeVisible();
+    openAllKeys();
+    expect(visibleRows(card)).toHaveLength(9);
+    expect(within(card).getByText("Next step")).toBeVisible();
+    expect(screen.getByTestId("hands-free-nav")).toBeVisible();
+  });
+
   it("comes first, with the Session's real keys", async () => {
     await mount();
+    openAllKeys();
     const cards = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
     expect(cards[0]).toBe("In a Session");
     const card = screen.getByTestId("hands-free-keyboard");
@@ -145,7 +182,7 @@ describe("W3 — the Session leads", () => {
     ]);
   });
 
-  it("shows the pedal's tap, double and hold, and what a tap does in the tools", async () => {
+  it("shows the pedal's tap, double and hold, and says what a tap does in the tools once", async () => {
     await mount();
     const legend = screen.getByTestId("hands-free-legend");
     for (const [gesture, does] of [
@@ -156,11 +193,10 @@ describe("W3 — the Session leads", () => {
       expect(within(legend).getByText(gesture)).toBeInTheDocument();
       expect(within(legend).getByText(does)).toBeInTheDocument();
     }
-    expect(
-      within(screen.getByTestId("hands-free-pedal")).getByText(
-        "Outside a Session, a tap plays and stops the tools.",
-      ),
-    ).toBeInTheDocument();
+    // The subtitle says it ("…and it still plays and stops the tools"); the
+    // card no longer repeats it.
+    expect(screen.getByText(/it still plays and stops the tools/)).toBeVisible();
+    expect(screen.queryByText("Outside a Session, a tap plays and stops the tools.")).toBeNull();
   });
 
   it("puts the learning screens' and the tools' keys on one quiet line", async () => {
@@ -192,31 +228,29 @@ describe("W3 — the Session leads", () => {
   });
 });
 
+const NO_DEVICE = "A MIDI footswitch or a gamepad works too: map it in Settings → Hotkeys.";
+
 describe("W3 — MIDI card", () => {
-  it("shows the calm no-device line and offers nothing to press", async () => {
+  // w3-polish: with nothing plugged in, MIDI and the gamepad are one line.
+  it("shows one calm no-device line and offers nothing to press", async () => {
     setInvokeResponse("list_midi_devices", []);
     await mount();
-    await waitFor(() =>
-      expect(
-        within(midiCard()).getByText(
-          "Plug one in any time — Yames will offer to map it.",
-        ),
-      ).toBeInTheDocument(),
-    );
-    expect(
-      within(midiCard()).queryByRole("button", { name: "Map the pedal" }),
-    ).toBeNull();
+    await waitFor(() => expect(screen.getByTestId("hands-free-devices-none")).toHaveTextContent(NO_DEVICE));
+    expect(screen.queryByTestId("hands-free-midi")).toBeNull();
+    expect(screen.queryByTestId("hands-free-gamepad")).toBeNull();
+    expect(screen.queryByText(/Plug one in any time/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "Map the pedal" })).toBeNull();
   });
 
   it("picks up a device plugged in while the step is open", async () => {
     setInvokeResponse("list_midi_devices", []);
     await mount();
-    await waitFor(() =>
-      expect(within(midiCard()).getByText(/Plug one in any time/)).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByTestId("hands-free-devices-none")).toBeInTheDocument());
     plugIn([PEDAL]);
     expect(await within(midiCard()).findByText("FCB1010")).toBeInTheDocument();
-    expect(within(midiCard()).queryByText(/Plug one in any time/)).toBeNull();
+    expect(screen.queryByTestId("hands-free-devices-none")).toBeNull();
+    // The gamepad keeps its own line beside a MIDI device.
+    expect(within(screen.getByTestId("hands-free-gamepad")).getByText(/Connect a controller any time/)).toBeInTheDocument();
   });
 
   it("maps the pressed pedal to the Session's one-pedal action and confirms it", async () => {
@@ -311,12 +345,9 @@ describe("W3 — the cards never navigate", () => {
 
 describe("W3 — gamepad card", () => {
   it("stays calm when no pad is connected", async () => {
+    setInvokeResponse("list_midi_devices", []);
     await mount();
-    const card = screen.getByTestId("hands-free-gamepad");
-    expect(
-      within(card).getByText(
-        "Connect a controller any time — press a button and Yames will see it.",
-      ),
-    ).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId("hands-free-devices-none")).toHaveTextContent(/gamepad/));
+    expect(screen.queryByText(/Connect a controller any time/)).toBeNull();
   });
 });

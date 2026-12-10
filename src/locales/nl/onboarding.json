@@ -6,7 +6,7 @@
       "taglineMobile": "Gitaar oefenen dat luistert. Kies een leerpad, en elke sessie past in de minuten die je hebt.",
       "setup": "Stel me in (ongeveer twee minuten)",
       "setupMobile": "Stel me in",
-      "skip": "Geef me gewoon de klik",
+      "skip": "Alleen de metronoom",
       "footer": "Gratis · lokaal · open source · v{{version}}",
       "look": "Thema: {{name}}",
       "moreLooks": "Meer thema's in Instellingen"
@@ -22,6 +22,8 @@
     "handsFree": {
       "title": "Je handen blijven op het instrument",
       "subtitle": "In een sessie werken deze toetsen al. Eén voetschakelaar kan ook een sessie bedienen, en start en stopt nog steeds de tools.",
+      "allKeys": "Alle toetsen",
+      "devicesNone": "Een MIDI-voetschakelaar of een gamepad kan ook: koppel hem in Instellingen → Sneltoetsen.",
       "cancel": "Annuleren",
       "keyboard": {
         "hint": "Elke toets is aan te passen in Instellingen → Sneltoetsen."
@@ -62,11 +64,13 @@
     },
     "coach": {
       "title": "Oefencoach",
+      "lead": "De coach leest je takes en je leerpaden, en antwoordt als je iets vraagt.",
       "what1": "De coach leest je takes en je leerpaden: hij geeft je de regel van Vandaag, een notitie na een take en antwoorden als je iets vraagt.",
       "question": "Moet een model sommige notities van de coach ook in eigen woorden zetten?",
       "withoutModel": "Uit geeft je nog steeds de regel, de notitie, de tools en antwoorden vanuit je takes en leerpaden.",
       "modelBuys": "Met een model kunnen de notitie van de tools als een Luister-run stopt en de samenvatting als Luister uitgaat in de eigen woorden van het model staan, en in het Engels ook de tips terwijl je speelt. De notities van een sessie en de antwoorden van Vraag blijven die van de app zelf, en alles wat gemeten is komt hoe dan ook uit de app.",
       "privacy": "Alles draait op deze computer. Je audio verlaat hem nooit en releasebuilds nemen niets op.",
+      "more": "Wat verandert er met een model?",
       "recommended": "Aanbevolen",
       "off": {
         "title": "Uit",
@@ -74,11 +78,13 @@
       },
       "standard": {
         "title": "Standaardmodel",
-        "desc": "Qwen3 4B · ~2,5 GB download · ~4 GB RAM tijdens gebruik. Draait op de CPU als je geen GPU hebt."
+        "desc": "Qwen3 4B · ~2,5 GB download · ~4 GB RAM tijdens gebruik",
+        "note": "Draait op de CPU als je geen GPU hebt."
       },
       "studio": {
         "title": "Studio-model",
-        "desc": "Qwen3 8B · ~5 GB download · ~8 GB RAM. Groter en trager dan Standaard, voor dezelfde notities."
+        "desc": "Qwen3 8B · ~5 GB download · ~8 GB RAM",
+        "note": "Groter en trager dan Standaard, voor dezelfde notities."
       },
       "studioNeedsRam": "Studio heeft minstens 16 GB RAM nodig — deze computer heeft {{gb}} GB.",
       "standardNeedsRam": "Het Standaard-model heeft minstens 8 GB RAM nodig — deze computer heeft {{gb}} GB.",
@@ -189,7 +195,8 @@
     },
     "ready": {
       "title": "Je bent klaar",
-      "start": "Naar Vandaag",
+      "start": "Naar mijn eerste sessie",
+      "startNext": "Naar mijn volgende sessie",
       "tour": "Laat me rondkijken",
       "moreOnToday": "+{{count}} meer op Vandaag",
       "nextSession": "Je volgende sessie",
