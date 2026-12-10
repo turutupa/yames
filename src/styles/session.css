@@ -1211,6 +1211,11 @@
    won, and the link sat a size up and a line down. One more class wins it on
    every pointer. The phone's 44 px tap box (`.is-mobile`, below) still wins
    this, centred on the line. */
+/* And a word space between them, not the footnote's 10 px column gap (the
+   space typed between them is trimmed inside a flex line). */
+.session-page .session-footnote.session-today-tools {
+  column-gap: 0.3em;
+}
 .session-page .session-footnote.session-today-tools .session-link {
   display: inline;
   min-height: 0;
