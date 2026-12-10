@@ -174,7 +174,7 @@ import type { InputFailure } from "../../../session/inputStart";
 import { TAKE_COUNT_IN_BARS, buildLoop, buildTake } from "../../../session/take";
 import { GUITAR_BAND, bandVolumeFor, buildTakeBand, readBandVolume, takeMix } from "../../../session/takeBand";
 import type { SongBacking } from "../../../songs/types";
-import { DEFAULT_PRACTICE_VIEW, isPracticeView, nextPracticeView } from "../highway/runwayModel";
+import { DEFAULT_PRACTICE_VIEW, isPracticeView, nextPracticeView, takeHasRunway } from "../highway/runwayModel";
 import type { PracticeView } from "../highway/runwayModel";
 import type { TakePlan } from "../../../session/take";
 import {
@@ -454,6 +454,8 @@ export function useSessionRun(input: SessionRunInput) {
     [publishing],
   );
   const [paths, setPaths] = useState<PathDoc[]>([]);
+  const pathsRef = useRef(paths);
+  pathsRef.current = paths;
   /** The document of the custom Exercise last played (`playExercise`), or null. */
   const [customPath, setCustomPath] = useState<PathDoc | null>(null);
   /**
@@ -658,10 +660,13 @@ export function useSessionRun(input: SessionRunInput) {
     void storeLoad<number>(MINUTES_KEY).then((saved) => {
       if (PLAN_MINUTES.includes(saved as PlanMinutes)) setMinutesState(saved as PlanMinutes);
     });
-    void storeLoad<string>(PRACTICE_VIEW_KEY).then((saved) => {
-      // "tab" is new (2026-11-17); a value this build does not know keeps the default.
-      if (isPracticeView(saved)) setPracticeViewState(saved);
-    });
+    void storeLoad<string>(PRACTICE_VIEW_KEY)
+      .then((saved) => {
+        // "tab" is new (2026-11-17); a value this build does not know keeps the default.
+        // Nothing is written back: only the player's own choice is stored (w3-neck).
+        if (isPracticeView(saved)) setPracticeViewState(saved);
+      })
+      .catch(() => {});
     void storeLoad<boolean>(VIEW_HINT_KEY).then((seen) => {
       if (seen === true) setViewHintSeen(true);
     });
@@ -2755,7 +2760,9 @@ export function useSessionRun(input: SessionRunInput) {
   const cycleView = useCallback(() => {
     const phase = runRef.current.phase;
     if (phase !== "ready" && phase !== "timedReady" && phase !== "timed") return;
-    setPracticeView(nextPracticeView(practiceViewRef.current));
+    // The runway is skipped on a Take that has none (a theory Path's).
+    const runway = phase !== "ready" || takeHasRunway(pathsRef.current, takeRef.current?.pathId);
+    setPracticeView(nextPracticeView(practiceViewRef.current, runway));
   }, [setPracticeView]);
 
   const [leaveAsked, setLeaveAsked] = useState(false);

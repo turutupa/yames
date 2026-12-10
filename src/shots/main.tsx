@@ -38,6 +38,12 @@ declare global {
     __SHOT_MANIFEST__?: { themes: readonly string[]; shots: readonly unknown[] };
     /** The language this scene was actually built in. See `?lng=` below. */
     __SHOT_LOCALE__?: string;
+    /**
+     * `stage.neck3d` for the scene's store, set by a layout spec before the
+     * page loads (`optInNeck3d` in tests/layout/fits.ts): the specs about the
+     * 3D neck opt in to it, as a player does (w3-neck). `?neck3d=` does the same.
+     */
+    __YAMES_NECK3D__?: string;
   }
 }
 

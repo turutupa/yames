@@ -19,16 +19,17 @@
       "viewAnimationsHint": "Görünümler arasında geçerken animasyon göster",
       "animationStyle": "Animasyon stili",
       "animationStyleHint": "Görünüm geçişlerinde kullanılan efekt",
-      "neck3d": "3D klavye",
-      "neck3dHint": "Otomatik, bilgisayarın grafiği kaldırabiliyorsa 3D sapı çizer; Kapalı her zaman düz sapı çizer",
+      "neck3d": "Gerçekçi sap",
+      "neck3dHint": "Sapı 3D çizer. Düz sap daha kolay okunur.",
       "neck3dModes": {
-        "auto": "Otomatik",
+        "on": "Açık",
         "off": "Kapalı"
       },
       "neck3dSlow": "Bu bilgisayar 3D sapı çok yavaş çizdi, bu yüzden Yames düz sapı gösteriyor.",
       "neck3dRetry": "3D'yi yeniden dene",
       "zoom": "Yakınlaştırma",
       "zoomHint": "Penceredeki her şeyi bu bilgisayarda büyütün veya küçültün",
+      "zoomNeedsMacos11": "Yakınlaştırma için macOS 11 veya üstü gerekir.",
       "zoomKeys": "Yames'in her yerinde <k>{{mod}} +</k> / <k>{{mod}} −</k> veya <k>{{mod}}</k> + fare tekerleği. <k>{{mod}} 0</k> yeniden {{base}} yapar.",
       "zoomToastBack": "<k>{{mod}} 0</k> ile {{base}} değerine dön",
       "transitions": {

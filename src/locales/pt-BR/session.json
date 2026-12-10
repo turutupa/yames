@@ -686,7 +686,8 @@
       "runway": "Pista",
       "between": "Troque a visualização entre os takes",
       "tab": "Tablatura",
-      "keyHint": "Trocar de visualização: {{key}}"
+      "keyHint": "Trocar de visualização: {{key}}",
+      "noRunway": "Este exercício não tem pista"
     },
     "practice": {
       "warmupOpeningNotes": "Primeiras notas · {{notes}}",
@@ -709,6 +710,11 @@
       "soundTitle": "Ver toca as notas em voz alta. Desligado: só as acende.",
       "demoPlaying": "Tocando para você. Comece a tomada quando estiver pronto.",
       "legendPlayed": "acabou de tocar",
+      "fretWord": "CASA",
+      "legendEarlyLate": "adiantada / atrasada",
+      "legendMissed": "perdida",
+      "legendFingersOpen": "1–4 no ponto = dedo · 0 = solta",
+      "nextChord": "próximo: {{chord}}",
       "beats": "Os tempos do compasso",
       "beatLabel": "tempo",
       "hand": "Mão: indicador na casa {{fret}}, um dedo por casa.",

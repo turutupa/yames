@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openShot, settleAnimations, notHitTestable, noSidewaysScroll, MOBILE_URL } from "./fits";
+import { openShot, settleAnimations, notHitTestable, noSidewaysScroll, MOBILE_URL, openTool } from "./fits";
 
 /**
  * Ask, the one coach panel (leg c2a1; DESIGN 3.2, 3.3; mocks 02, 08, 11, 15).
@@ -285,6 +285,18 @@ test.describe("Ask on a phone", () => {
       await expect(sheet).toHaveCount(0);
     });
   }
+
+  test("the Songs bar keeps the word Ask (w3-polish ph-ask-songs)", async ({ page }) => {
+    // Songs' bar is a mode bar, and its "shed the words below 1440" rule
+    // used to reach the phone's Ask: the glyph alone, on that one screen.
+    await openShot(page, "phone-today-returning", { width: 412, height: 915 });
+    await openTool(page, "songs");
+    await expect(page.locator(".main-header[data-mode-bar]")).toBeVisible();
+    const label = page.locator('[data-testid="header-ask"] .context-chip-label');
+    await expect(label).toHaveText("Ask");
+    const box = (await label.boundingBox())!;
+    expect(box.width, "the word is drawn, not clipped to a pixel").toBeGreaterThan(12);
+  });
 
   test("in landscape it is the 360 px drawer", async ({ page }) => {
     await openShot(page, "phone-today-returning", { width: 844, height: 390 });

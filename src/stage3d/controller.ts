@@ -76,8 +76,15 @@ export type ControllerDeps = {
   forcedTier?: number | null;
   /** The player's prefs (`prefs.ts`) are known. Awaited before the engine is built. */
   ready?: () => Promise<void>;
-  /** The flat neck is wanted (Settings said Off, or an earlier probe found this machine too slow). */
+  /** The flat neck is wanted (the player has not asked for 3D, or an earlier probe found this machine too slow). */
   flat?: () => boolean;
+  /**
+   * Whether `flat` is the player's answer yet (the store has been read). Until
+   * it is, the engine's chunk is not even loaded: the flat neck is the
+   * default, and a flat player must not pay for three.js (w3-neck). Absent:
+   * always known.
+   */
+  prefsKnown?: () => boolean;
   /** Time a few frames after the engine compiles and refuse a renderer too slow for a GPU (`speed.ts`). */
   probe?: boolean;
   /**
@@ -351,7 +358,7 @@ export class StageController {
    * flying to; on the SVG fallback it is the centre of that place's dot, which
    * the fallback draws inside the slot.
    */
-  project(string: number, fret: number): { x: number; y: number; r: number } | null {
+  project(string: number, fret: number): { x: number; y: number; r: number; d?: number } | null {
     if (this.snap.view.kind === "hidden") return null;
     if (this.engine) {
       try {
@@ -381,9 +388,9 @@ export class StageController {
     }
     const b = dot.getBoundingClientRect();
     if (b.width === 0 && b.height === 0) return null;
-    // The resting marker's radius, as the 3D neck reports it, not this dot's drawn size.
+    // The resting marker's radius, as the 3D neck reports it, and the diameter this dot is drawn at.
     const rest = Number(dot.getAttribute("data-r"));
-    return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: rest > 0 ? rest : b.width / 2 };
+    return { x: b.left + b.width / 2, y: b.top + b.height / 2, r: rest > 0 ? rest : b.width / 2, d: b.width };
   }
 
   get isTakeRunning(): boolean {
@@ -460,7 +467,8 @@ export class StageController {
    */
   private ensureBackend(inPieces = false) {
     if (this.snap.mode !== "idle" || !this.canvas || !this.attached) return;
-    if (this.deps.flat?.()) {
+    const known = this.deps.prefsKnown?.() ?? true;
+    if (known && this.deps.flat?.()) {
       this.flatFallback = true;
       this.set({ mode: "fallback" });
       return;
@@ -475,10 +483,18 @@ export class StageController {
     const gen = this.gen;
     const stale = () => gen !== this.gen;
     const ready = this.deps.ready ? this.deps.ready().catch(() => {}) : Promise.resolve();
-    const built = Promise.all([this.deps.loadEngine(), ready])
+    // Prefs known (and not flat, above): the chunk and the prefs together, as
+    // always. Not known yet: the prefs first, and the chunk only for a player
+    // who asked for 3D.
+    const loaded: Promise<[EngineModule | null, unknown]> = known
+      ? Promise.all([this.deps.loadEngine(), ready])
+      : ready.then<[EngineModule | null, unknown]>(() =>
+          stale() || this.deps.flat?.() ? [null, null] : Promise.all([this.deps.loadEngine(), null]),
+        );
+    const built = loaded
       .then(([m]) => {
         if (stale()) return null;
-        if (this.deps.flat?.()) {
+        if (!m || this.deps.flat?.()) {
           this.flatFallback = true;
           this.set({ mode: "fallback" });
           return null;

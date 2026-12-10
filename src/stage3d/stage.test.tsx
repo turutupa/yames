@@ -526,7 +526,8 @@ describe("the stage with an engine", () => {
   });
 });
 
-describe("the frame-time guard and the 3D fretboard setting", () => {
+describe("the frame-time guard and the Realistic neck setting (a player who opted in)", () => {
+  beforeEach(() => resetStagePrefsForTest({ neck3d: "on" }));
   afterEach(() => resetStagePrefsForTest());
 
   /** A controller wired to the real prefs, the way the provider wires it. */
@@ -581,14 +582,14 @@ describe("the frame-time guard and the 3D fretboard setting", () => {
     w.done();
   });
 
-  it("Off draws the SVG neck without loading three.js, and Auto brings the 3D neck back", async () => {
+  it("Off draws the SVG neck without loading three.js, and On brings the 3D neck back", async () => {
     resetStagePrefsForTest({ neck3d: "off" });
     const w = wired([5, 1, 1, 1, 1]);
     w.c.setView({ kind: "zoom", from: 3, to: 7 }, null);
     await flush();
     expect(w.c.mode).toBe("fallback");
     expect(w.fake.engines.length).toBe(0);
-    setNeck3d("auto");
+    setNeck3d("on");
     await flush();
     expect(w.c.mode).toBe("3d");
     setNeck3d("off");
@@ -710,6 +711,7 @@ describe("the frame-time guard and the 3D fretboard setting", () => {
 });
 
 describe("the step-down running out turns a slow GPU flat (review fw-neckperf F2)", () => {
+  beforeEach(() => resetStagePrefsForTest({ neck3d: "on" }));
   afterEach(() => {
     resetStagePrefsForTest();
     vi.useRealTimers();
@@ -761,7 +763,7 @@ describe("the step-down running out turns a slow GPU flat (review fw-neckperf F2
   /** Then three windows in a row under 25 fps. */
   const VERDICT = 3;
 
-  it("three slow windows once the step-down has nothing left are a strike: flat for the session, the player's Auto kept", async () => {
+  it("three slow windows once the step-down has nothing left are a strike: flat for the session, the player's On kept", async () => {
     const w = d3d();
     w.c.attach(document.createElement("div"));
     w.c.setView({ kind: "whole" }, null);
@@ -776,7 +778,7 @@ describe("the step-down running out turns a slow GPU flat (review fw-neckperf F2
     expect(w.remembered).toEqual([false]);
     expect(w.c.lastSpent).toMatchObject({ slow: true, medianMs: 50 });
     expect(w.c.getSnapshot().notice).toBe("slow");
-    expect(getStagePrefs()).toEqual({ neck3d: "auto", forceFlat: true });
+    expect(getStagePrefs()).toEqual({ neck3d: "on", forceFlat: true });
     expect(w.c.errors).toEqual([]); // the engine given up was not drawn on again
     frames(w.c, WINDOW * 5, 50);
     expect(w.from).toEqual(["frames"]);
@@ -892,5 +894,119 @@ describe("the step-down running out turns a slow GPU flat (review fw-neckperf F2
     }
     act(() => vi.advanceTimersByTime(1));
     expect(screen.queryByTestId("neck-slow-notice")).toBeNull();
+  });
+});
+
+describe("the flat neck is the default: a player who never asked for 3D pays nothing for it (w3-neck)", () => {
+  afterEach(() => resetStagePrefsForTest());
+
+  /** Wired like the provider, with the store's answer held until `answer` is called. */
+  function provider() {
+    const fake = fakeEngineModule([]);
+    let loads = 0;
+    let answer!: (neck3d: "on" | "off" | null) => void;
+    const answered = new Promise<void>((r) => {
+      answer = (neck3d) => {
+        // Through the store's own setter, so the subscription below hears it
+        // (a reset would clear the listeners and skip prefsChanged).
+        known = true;
+        if (neck3d) setNeck3d(neck3d);
+        r();
+      };
+    });
+    let known = false;
+    const c = new StageController({
+      loadEngine: async () => {
+        loads += 1;
+        return fake.mod;
+      },
+      webgl2: () => true,
+      ready: () => answered,
+      flat: () => wantsFlat(),
+      prefsKnown: () => known,
+    });
+    c.attach(document.createElement("div"));
+    let heard = 0;
+    const unsub = subscribeStagePrefs(() => {
+      heard += 1;
+      c.prefsChanged();
+    });
+    return { c, fake, loads: () => loads, heard: () => heard, answer, done: () => (unsub(), c.detach()) };
+  }
+
+  it("the prewarm on Today loads no engine for a player who never chose", async () => {
+    const w = provider();
+    void w.c.prewarm();
+    await flush();
+    expect(w.loads()).toBe(0); // the store has not answered: the chunk is not even fetched
+    w.answer(null);
+    await flush();
+    expect(w.loads()).toBe(0);
+    expect(w.fake.engines.length).toBe(0);
+    w.c.setView({ kind: "zoom", from: 3, to: 7 }, null);
+    await flush();
+    expect(w.c.mode).toBe("fallback");
+    expect(w.loads()).toBe(0);
+    w.done();
+  });
+
+  it("a player who opted in gets the 3D neck from the prewarm, as before", async () => {
+    const w = provider();
+    const warmed = w.c.prewarm();
+    await flush();
+    expect(w.loads()).toBe(0);
+    w.answer("on");
+    await act(async () => {
+      await warmed;
+    });
+    expect(w.heard(), "the opt-in reached the stage through its subscription").toBe(1);
+    expect(w.loads()).toBe(1);
+    expect(w.fake.engines.length).toBe(1);
+    expect(w.fake.engines[0].calls).toContain("warm");
+    w.c.setView({ kind: "zoom", from: 3, to: 7 }, null);
+    await flush();
+    expect(w.c.mode).toBe("3d");
+    w.done();
+  });
+
+  it("a flat player who turns the Realistic neck on in Settings gets it on the open screen, through the subscription", async () => {
+    const w = provider();
+    w.answer(null);
+    await flush();
+    w.c.setView({ kind: "zoom", from: 3, to: 7 }, null);
+    await flush();
+    expect(w.c.mode).toBe("fallback");
+    expect(w.loads()).toBe(0);
+    act(() => setNeck3d("on"));
+    await flush();
+    expect(w.heard()).toBe(1);
+    expect(w.loads()).toBe(1);
+    expect(w.c.mode).toBe("3d");
+    w.done();
+  });
+
+  it("once the prefs are known, a flat player's stage goes flat at once and a 3D player's loads in parallel, as before", async () => {
+    resetStagePrefsForTest({ neck3d: "on" });
+    const fake = fakeEngineModule([]);
+    let loads = 0;
+    const c = new StageController({
+      loadEngine: async () => (loads++, fake.mod),
+      webgl2: () => true,
+      ready: () => new Promise<void>(() => {}), // never answers again: known already
+      flat: () => wantsFlat(),
+      prefsKnown: () => true,
+    });
+    c.attach(document.createElement("div"));
+    c.setView({ kind: "whole" }, null);
+    expect(c.mode).toBe("loading");
+    expect(loads).toBe(1);
+    c.detach();
+    resetStagePrefsForTest();
+    const d = new StageController({ loadEngine: async () => (loads++, fake.mod), webgl2: () => true, flat: () => wantsFlat(), prefsKnown: () => true });
+    d.attach(document.createElement("div"));
+    d.setView({ kind: "whole" }, null);
+    expect(d.mode).toBe("fallback");
+    expect(loads).toBe(1);
+    d.detach();
   });
 });

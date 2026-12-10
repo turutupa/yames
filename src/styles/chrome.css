@@ -46,6 +46,10 @@
   --ui-panel: color-mix(in srgb, var(--bg-card-solid) 62%, var(--bg-solid));
   --ui-well: color-mix(in srgb, var(--bg-solid) 72%, var(--bg-card-solid));
   --ui-raised: color-mix(in srgb, var(--bg-raised-solid) 60%, var(--bg-card-solid));
+  /* The edge of an Off control: 3:1 or more against the card in every theme
+     (the light ones are the tight ones; Sand lands at 3.7). It used to be the
+     muted ink at 45% alpha, 2.3 to 3.2:1 (owner, 2026-12-10). */
+  --ui-control-edge: color-mix(in srgb, var(--text-primary) 60%, var(--ui-panel));
 }
 
 /* ── The page ─────────────────────────────────────────────────────────── */
@@ -227,8 +231,9 @@
   width: 40px;
   height: 24px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--text-muted) 22%, var(--ui-well));
-  border: 1px solid color-mix(in srgb, var(--text-muted) 45%, transparent);
+  /* Off is hollow: a ring on the recessed well; On is filled (below). */
+  background: var(--ui-well);
+  border: 1.5px solid var(--ui-control-edge);
   transition:
     background 0.18s ease,
     border-color 0.18s ease;
@@ -236,13 +241,18 @@
 
 .main-content[data-view="settings"] .setting-switch-thumb {
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 18px;
-  height: 18px;
+  /* Centred on whatever the border snaps to: Chromium draws 1.5px as 1 device
+     pixel at scale 1 and 2 at 1.5, so a fixed 2.5px inset left the knob a
+     pixel low. The track is always 16px wider than tall (40x24, both less
+     the same border), so 50% - 16px across equals 50% - 8px down, and the
+     16px travel stays exact. 16px leaves a ring of well round the knob. */
+  top: calc(50% - 8px);
+  left: calc(50% - 16px);
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
-  background: var(--text-secondary);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  background: var(--ui-control-edge);
+  box-shadow: none;
   transition:
     transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
     background 0.18s ease;
@@ -256,6 +266,18 @@
 .main-content[data-view="settings"] .setting-switch.active .setting-switch-thumb {
   transform: translateX(16px);
   background: var(--accent-text, #fff);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+/* Disabled, both kinds (a Recording session that is starting uses
+   `disabled`, the beta switch while an update downloads `aria-disabled`):
+   the same drawing, faded. No grayscale (settings.css .toggle-btn:disabled),
+   so a disabled On still reads On. */
+.main-content[data-view="settings"] .toggle-btn.setting-switch:is(:disabled, [aria-disabled="true"]) {
+  opacity: 0.45;
+  filter: none;
+  cursor: not-allowed;
+  pointer-events: auto;
 }
 
 /* The word is the button's name; the switch already shows it. */
@@ -269,7 +291,7 @@
 }
 
 @media (hover: hover) {
-  .main-content[data-view="settings"] .setting-switch:hover:not(.active) .setting-switch-track {
+  .main-content[data-view="settings"] .setting-switch:hover:not(.active, :disabled, [aria-disabled="true"]) .setting-switch-track {
     border-color: color-mix(in srgb, var(--accent) 55%, var(--text-muted));
   }
 }
@@ -644,6 +666,17 @@
   .main-content[data-view="settings"] .toggle-btn.setting-switch {
     min-height: 44px;
     min-width: 52px;
+  }
+
+  /* The keyboard ring rings the track, as the mock does, not the 52x44 tap
+     pad round it, which drew an oval (final panel). */
+  .main-content[data-view="settings"] .toggle-btn.setting-switch:focus-visible {
+    outline: none;
+  }
+
+  .main-content[data-view="settings"] .setting-switch:focus-visible .setting-switch-track {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 }
 
@@ -1205,6 +1238,26 @@
 .main-content[data-view="settings"] .update-status {
   color: var(--text-secondary);
   font: 500 13px/1.3 var(--ui-body);
+}
+
+/* A check that got no answer: one step louder than the quiet statuses, and a
+   circle-! in --feedback-miss, Settings' own "this failed" (the coach model's
+   row). No red: no theme has a warning hue, and --feedback-ok is red in Sand. */
+.main-content[data-view="settings"] .update-status.update-status-failed {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-primary);
+}
+
+.main-content[data-view="settings"] .update-status.update-status-failed svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: var(--feedback-miss);
+  stroke-width: 1.9;
+  stroke-linecap: round;
 }
 
 /* Technical details: folded away, one click and a copy button. */

@@ -14,7 +14,8 @@
  * at the moment it is asked.
  *
  * What stays: the Paths the first Session is built from, at their Level, as
- * the Session card's subtitle; the Session's first rows; "Go to Today"; and
+ * the Session card's subtitle; the Session's first rows; "Go to my Session"
+ * (it lands on Today); and
  * "Show me around" as a quiet link under it.
  */
 import { useTranslation } from "react-i18next";
@@ -124,6 +125,12 @@ export function ReadyStep(_props: WizardStepProps) {
           className="onboarding-btn onboarding-btn-primary"
           onClick={finish}
         >
+          {/* Named by where it goes (w3-polish, 2026-12-09; one label since
+              the mocks' panel, 2026-12-10): "Go to my Session" closes the
+              wizard onto Today, where the Session waits behind its own start
+              button; it plays nothing, and it reads the same for a new and a
+              returning player. Each locale's is no longer than its old "My
+              first Session", which fits a 360 px phone at 1.3x (wizard-fit). */}
           {t("onboarding.ready.start")}
         </button>
         {/* "Show me around": the learning tour (card #50), on a phone too. */}

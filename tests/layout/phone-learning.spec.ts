@@ -240,6 +240,24 @@ test.describe("the learning side on a phone", () => {
     await expect(page.locator(".mobile-tabs")).toBeVisible();
   });
 
+  test("phone-step-detail: each exercise's purpose shows whole (w3-polish ph-step-purpose)", async ({ page }) => {
+    // A phone has no hover to read a clamped line's tooltip by, so the
+    // purpose is never cut at two lines there.
+    await openShot(page, "phone-step-detail", { width: 412, height: 915 });
+    const purposes = page.locator(".session-exercise-purpose");
+    expect(await purposes.count(), "no purpose to measure").toBeGreaterThan(0);
+    const cut = await purposes.evaluateAll((els) =>
+      els
+        .filter((el) => el.scrollHeight > el.clientHeight + 1 || el.hasAttribute("title"))
+        .map((el) => el.textContent?.slice(0, 40)),
+    );
+    expect(cut, "purposes cut at two lines, or leaning on a tooltip").toEqual([]);
+    const lines = await purposes.evaluateAll((els) =>
+      Math.max(...els.map((el) => Math.round(el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)))),
+    );
+    expect(lines, "the scene has no purpose longer than two lines to show").toBeGreaterThan(2);
+  });
+
   for (const size of WIDTHS) {
     // #1: the Step page's first card's buttons, under the neck's slot.
     test(`phone-step-detail: every button takes a tap, nothing overlaps, at ${size.width}px`, async ({ page }) => {

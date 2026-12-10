@@ -1,6 +1,6 @@
 /**
  * Settings → Coach on a phone (leg c6a, judgement call 28): Answers (the
- * selector's rows, "not on this device", nothing to press), Suggestions (with
+ * one sentence since w3-polish; the tier rows went), Suggestions (with
  * the practice reminder) and Notebook. No Voice, no In the tools.
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -34,13 +34,12 @@ describe("Settings → Coach on a phone", () => {
     expect(document.querySelector(".experimental-badge")?.textContent).toBe(t("settings.coach.beta"));
   });
 
-  it("each model's row says it is not on this device, with nothing to press", () => {
+  it("Answers is one sentence: no tier rows saying 'Not on this device' (w3-polish ph-coach-tiers)", () => {
     render(<CoachSettingsPhone />);
-    const tiers = screen.getByTestId("coach-phone-tiers");
-    const rows = tiers.querySelectorAll("li");
-    expect(rows).toHaveLength(2);
-    for (const row of Array.from(rows)) expect(row.textContent).toContain(t("coachModel.why.phone"));
+    expect(screen.queryByTestId("coach-phone-tiers")).toBeNull();
     const answers = document.querySelector('[data-coach-group="answers"]')!;
+    expect(answers.textContent).not.toContain(t("coachModel.why.phone"));
+    expect(answers.querySelectorAll("li")).toHaveLength(0);
     expect(answers.querySelectorAll("button")).toHaveLength(0);
     expect(screen.getByTestId("coach-answers-line").textContent).toBe(t("settings.coach.answersRuleMade"));
   });

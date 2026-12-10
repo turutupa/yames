@@ -657,7 +657,8 @@
       "runway": "Laufband",
       "between": "Ansicht zwischen den Takes wechseln",
       "tab": "Tab",
-      "keyHint": "Ansicht wechseln: {{key}}"
+      "keyHint": "Ansicht wechseln: {{key}}",
+      "noRunway": "Diese Übung hat kein Laufband"
     },
     "practice": {
       "warmupOpeningNotes": "Erste Noten · {{notes}}",
@@ -680,6 +681,11 @@
       "soundTitle": "Ansehen spielt die Töne hörbar. Aus: sie leuchten nur.",
       "demoPlaying": "Ich spiele es dir vor. Starte den Take, wenn du so weit bist.",
       "legendPlayed": "gerade gespielt",
+      "fretWord": "BUND",
+      "legendEarlyLate": "früh / spät",
+      "legendMissed": "verpasst",
+      "legendFingersOpen": "1–4 auf einem Punkt = Finger · 0 = leer",
+      "nextChord": "nächster: {{chord}}",
       "beats": "Die Schläge des Takts",
       "beatLabel": "Schlag",
       "hand": "Hand: Zeigefinger am {{fret}}. Bund, ein Finger pro Bund.",

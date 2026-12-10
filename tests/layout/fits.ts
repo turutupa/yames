@@ -48,6 +48,18 @@ export const MOBILE_URL = MOBILE_ORIGIN;
  * that measured the page before the fonts arrived would be measuring the
  * fallback stack, which is a different set of widths.
  */
+/**
+ * The 3D neck for every scene this page opens, as a player who switched on
+ * "Realistic neck" has it (w3-neck: the flat neck is the default). The specs
+ * about the 3D engine call it in a `beforeEach`; everything else sees the
+ * true default.
+ */
+export async function optInNeck3d(page: Page) {
+  await page.addInitScript(() => {
+    window.__YAMES_NECK3D__ = "on";
+  });
+}
+
 export async function openShot(
   page: Page,
   shot: string,
@@ -465,6 +477,9 @@ export async function overlapping(page: Page, root = ".session-page"): Promise<s
         const a = els[i];
         const b = els[j];
         if (a.contains(b) || b.contains(a)) continue;
+        // The neck's foot (the beat, the key) is drawn in the room its slot keeps for it (FOOT_PX).
+        const footOf = (x: HTMLElement, y: HTMLElement) => x.matches(".session-slot[data-neck-foot]") && !!y.closest(".practice-neck-foot") && x.parentElement === y.closest(".practice-neck")?.querySelector(".practice-neck-slot")?.parentElement;
+        if (footOf(a, b) || footOf(b, a)) continue;
         const ra = drawn(a);
         const rb = drawn(b);
         const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);

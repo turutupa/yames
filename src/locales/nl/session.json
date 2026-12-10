@@ -657,7 +657,8 @@
       "runway": "Baan",
       "between": "Wissel van weergave tussen takes",
       "tab": "Tab",
-      "keyHint": "Weergave wisselen: {{key}}"
+      "keyHint": "Weergave wisselen: {{key}}",
+      "noRunway": "Deze oefening heeft geen baan"
     },
     "practice": {
       "warmupOpeningNotes": "Eerste noten · {{notes}}",
@@ -680,6 +681,11 @@
       "soundTitle": "Bekijk speelt de noten hoorbaar. Uit: ze lichten alleen op.",
       "demoPlaying": "Ik speel het je voor. Start de take als je klaar bent.",
       "legendPlayed": "net gespeeld",
+      "fretWord": "FRET",
+      "legendEarlyLate": "vroeg / laat",
+      "legendMissed": "gemist",
+      "legendFingersOpen": "1–4 op een stip = vinger · 0 = open",
+      "nextChord": "volgende: {{chord}}",
       "beats": "De tellen van de maat",
       "beatLabel": "tel",
       "hand": "Hand: wijsvinger op fret {{fret}}, één vinger per fret.",

@@ -56,6 +56,16 @@ export type Strum = "d" | "u";
  * quarter-note strums is all down. A strum off that grid (a triplet) gets no
  * mark rather than a guess. A pattern with no strum has none.
  */
+/**
+ * A strum is three strings or more sounding at once: the one definition the
+ * Tab's marks, the Runway's pick marks, the neck's muted strings and its
+ * approach ring all go by (w3-neck, tech review condition 1).
+ */
+export const STRUM_STRINGS = 3;
+export function isStrum(places: readonly { string: number }[] | undefined): boolean {
+  return new Set((places ?? []).map((p) => p.string)).size >= STRUM_STRINGS;
+}
+
 export function strumDirections(
   notes: readonly Pick<TabStripNoteInput, "string" | "tick" | "pick">[],
   beatTicks: number = TICKS,
@@ -69,7 +79,7 @@ export function strumDirections(
     strings.get(n.tick)!.add(n.string);
     if (n.pick && !written.has(n.tick)) written.set(n.tick, n.pick);
   }
-  const strums = [...strings].filter(([, set]) => set.size >= 3).map(([tick]) => tick);
+  const strums = [...strings].filter(([, set]) => set.size >= STRUM_STRINGS).map(([tick]) => tick);
   if (strums.length === 0 || !(beatTicks > 0)) return out;
   const on = (grid: number) => strums.every((tick) => tick % grid === 0);
   const grid = on(beatTicks) ? beatTicks : on(beatTicks / 2) ? beatTicks / 2 : on(beatTicks / 4) ? beatTicks / 4 : 0;

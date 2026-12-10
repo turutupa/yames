@@ -107,6 +107,9 @@ mod tts;
 // phone has the two commands too, refusing (no desktop updater there).
 mod update_channel;
 use update_channel::{update_check, update_install};
+// The player's zoom: may this computer's webview zoom (no on macOS < 11).
+mod ui_zoom;
+use ui_zoom::ui_zoom_supported;
 mod voices;
 
 /// Everything `src/bin/click-jitter-probe.rs` needs, and nothing more.
@@ -1084,6 +1087,7 @@ pub fn run() {
             tts_voice_diagnostics,
             start_voice_repair,
             callback_probe_report,
+            ui_zoom_supported,
         ]);
 
     // Window events are the window manager's: saving the main window's size

@@ -19,16 +19,17 @@
       "viewAnimationsHint": "切换视图时播放动画",
       "animationStyle": "动画样式",
       "animationStyleHint": "切换视图时使用的效果",
-      "neck3d": "3D 指板",
-      "neck3dHint": "自动：显卡能胜任时显示 3D 琴颈；关闭：始终显示平面琴颈",
+      "neck3d": "写实琴颈",
+      "neck3dHint": "以 3D 绘制琴颈。平面琴颈更易读。",
       "neck3dModes": {
-        "auto": "自动",
+        "on": "开启",
         "off": "关闭"
       },
       "neck3dSlow": "这台电脑绘制 3D 琴颈太慢，因此 Yames 显示平面琴颈。",
       "neck3dRetry": "重新尝试 3D",
       "zoom": "缩放",
       "zoomHint": "在这台电脑上放大或缩小窗口中的所有内容",
+      "zoomNeedsMacos11": "缩放需要 macOS 11 或更高版本。",
       "zoomKeys": "在 Yames 的任何地方按 <k>{{mod}} +</k> / <k>{{mod}} −</k>，或按住 <k>{{mod}}</k> 滚动鼠标滚轮。<k>{{mod}} 0</k> 恢复到 {{base}}。",
       "zoomToastBack": "<k>{{mod}} 0</k> 恢复到 {{base}}",
       "transitions": {

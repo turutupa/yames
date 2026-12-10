@@ -186,6 +186,95 @@ describe("wizard shell", () => {
     expect(card.contains(document.activeElement)).toBe(true);
   });
 
+  // The mocks' panel (2026-12-10): W3 and W4 opened with the ring on the
+  // footer's Back, as their bodies hold no button at first. A keyboard player
+  // lands on a control of the step instead, never on Back.
+  it("opens Hands-free on a control of its own, not on Back", () => {
+    const { container } = setup({ state: stateAt("hands-free", ["welcome", "instrument", "hands-free"]) });
+    const body = container.querySelector(".onboarding-body") as HTMLElement;
+    const back = screen.getByRole("button", { name: "Back" });
+    expect(document.activeElement).not.toBe(back);
+    expect(body.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).toBe(within(screen.getByTestId("hands-free-all-keys")).getByText("All keys"));
+  });
+
+  it("opens the coach step on a control of its own, and on the chosen card once the cards are in", async () => {
+    const { container } = setup({ state: stateAt("coach", ["welcome", "instrument", "coach"]) });
+    const body = container.querySelector(".onboarding-body") as HTMLElement;
+    const back = screen.getByRole("button", { name: "Back" });
+    expect(document.activeElement).not.toBe(back);
+    expect(body.contains(document.activeElement)).toBe(true);
+    // The machine answers (this build: no model), Off is chosen, and focus follows it.
+    const off = await screen.findByTestId("coach-tier-off");
+    await act(async () => {});
+    expect(off).toHaveAttribute("aria-pressed", "true");
+    expect(document.activeElement).toBe(off);
+  });
+
+  // Final panel, fix 1: the follow ends once the player acts. Enter on a
+  // <summary> leaves focus where it was, so a late answer (a pedal connecting
+  // on Hands-free, the Coach cards after the disclosure was opened) must not
+  // pull focus from under the player.
+  it("a chosen option that turns up after the player pressed a key does not take focus", async () => {
+    let press: () => void = () => {};
+    function LateStep() {
+      const [pressed, setPressed] = useState(false);
+      useEffect(() => {
+        press = () => setPressed(true);
+      }, []);
+      return (
+        <div className="onboarding-step">
+          <details>
+            <summary>More</summary>
+            <p>text</p>
+          </details>
+          <button type="button" aria-pressed={pressed}>Pedal</button>
+        </div>
+      );
+    }
+    const steps = ONBOARDING_STEPS.map((s) => (s.id === "hands-free" ? { ...s, Component: LateStep } : s));
+    setup({ state: stateAt("hands-free", ["welcome", "instrument", "hands-free"]), steps });
+    const summary = screen.getByText("More");
+    expect(document.activeElement).toBe(summary);
+    fireEvent.keyDown(summary, { key: "Enter" });
+    await act(async () => press());
+    expect(screen.getByRole("button", { name: "Pedal" })).toHaveAttribute("aria-pressed", "true");
+    expect(document.activeElement).toBe(summary);
+  });
+
+  it("the coach cards arriving after the player pressed a key leave focus where the player is", async () => {
+    setup({ state: stateAt("coach", ["welcome", "instrument", "coach"]) });
+    const placed = document.activeElement as HTMLElement;
+    fireEvent.keyDown(placed, { key: "Enter" });
+    const off = await screen.findByTestId("coach-tier-off");
+    await act(async () => {});
+    expect(off).toHaveAttribute("aria-pressed", "true");
+    expect(document.activeElement).toBe(placed);
+  });
+
+  it("with the player idle, a chosen option that turns up late still takes focus", async () => {
+    let press: () => void = () => {};
+    function LateStep() {
+      const [pressed, setPressed] = useState(false);
+      useEffect(() => {
+        press = () => setPressed(true);
+      }, []);
+      return (
+        <div className="onboarding-step">
+          <details>
+            <summary>More</summary>
+          </details>
+          <button type="button" aria-pressed={pressed}>Pedal</button>
+        </div>
+      );
+    }
+    const steps = ONBOARDING_STEPS.map((s) => (s.id === "hands-free" ? { ...s, Component: LateStep } : s));
+    setup({ state: stateAt("hands-free", ["welcome", "instrument", "hands-free"]), steps });
+    expect(document.activeElement).toBe(screen.getByText("More"));
+    await act(async () => press());
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Pedal" }));
+  });
+
   it("on a touch screen, focuses the dialog itself, so no control wears a ring it was not tabbed to", () => {
     const real = window.matchMedia;
     window.matchMedia = ((q: string) => ({ matches: q === "(pointer: coarse)", media: q, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
@@ -266,9 +355,11 @@ describe("W0 — welcome", () => {
     expect(dispatch).toHaveBeenCalledWith({ type: "START_SETUP" });
   });
 
-  it("'Just give me the click' dispatches SKIP_ALL", () => {
+  // w3-polish (2026-12-09): named by where it lands, the Metronome.
+  it("'Just the metronome' dispatches SKIP_ALL", () => {
     const { dispatch } = setup();
-    fireEvent.click(screen.getByRole("button", { name: "Just give me the click" }));
+    expect(screen.queryByRole("button", { name: "Just give me the click" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Just the metronome" }));
     expect(dispatch).toHaveBeenCalledWith({ type: "SKIP_ALL" });
   });
 
@@ -596,10 +687,25 @@ describe("W7 — ready", () => {
     ]);
   });
 
-  it("'Go to Today' closes the wizard", () => {
+  // w3-polish (2026-12-09): a new player does not know "Today" yet, so the
+  // button names where it goes. It only closes the wizard (Today, where the
+  // Session has its own start button): it promises no playing. One label
+  // since the mocks' panel (2026-12-10): "Go to my Session".
+  it("'Go to my Session' closes the wizard", () => {
     const { dispatch } = setup(ready);
-    fireEvent.click(screen.getByRole("button", { name: "Go to Today" }));
+    expect(screen.queryByRole("button", { name: "Go to Today" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "My first Session" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Go to my Session" }));
     expect(dispatch).toHaveBeenCalledWith({ type: "CLOSE" });
+    expect(dispatch).toHaveBeenCalledTimes(1);
+  });
+
+  it("says the same 'Go to my Session' to a player with Takes behind them; the lead names the next Session", () => {
+    const progress = { ...NO_PROGRESS, takes: [{}] } as unknown as typeof NO_PROGRESS;
+    setup({ ...ready, learning: { paths: [], progress, plan: null, startPath: () => null } });
+    expect(screen.getByText("Your next Session is waiting on Today.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Go to my Session" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "My next Session" })).toBeNull();
   });
 
   it("hides the tour button until the shell wires one up, and it is Show me around", () => {
@@ -677,8 +783,8 @@ describe("step commit contract", () => {
         state={stateAt("ready", ["instrument", "ready"])}
       />,
     );
-    expect(screen.getByRole("button", { name: "Go to Today" })).toBeEnabled();
-    fireEvent.click(screen.getByRole("button", { name: "Go to Today" }));
+    expect(screen.getByRole("button", { name: "Go to my Session" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Go to my Session" }));
     expect(commitSpy).not.toHaveBeenCalled();
   });
 });
