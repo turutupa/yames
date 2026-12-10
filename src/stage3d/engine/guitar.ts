@@ -322,8 +322,11 @@ const MARKER_GAP = 0.004;
  * another that is not quiet). The old stagger zig-zagged every box shape and
  * read as different frets (acceptance 5, P2-10).
  */
-export function steppedAside(list: readonly { s: number; f: number; kind: NeckKind }[]): Set<string> {
+export function steppedAside(list: readonly { s: number; f: number; kind: NeckKind }[], minDisc = 0): Set<string> {
   const out = new Set<string>();
+  // The drawn radius: the kind's, or the 13 px digit's floor where a small
+  // slot grows the discs (`setMinDisc`): only then can two really touch now.
+  const rOf = (kind: NeckKind) => Math.max(markerR(kind), minDisc / 2);
   const kindAt = new Map(list.map((d) => [d.s + ":" + d.f, d.kind] as const));
   for (const d of [...list].sort((a, b) => a.s - b.s)) {
     if (d.f <= 0) continue;
@@ -331,7 +334,7 @@ export function steppedAside(list: readonly { s: number; f: number; kind: NeckKi
     const up = kindAt.get(above);
     if (up === undefined || out.has(above)) continue;
     const x = noteX(d.f);
-    if (markerR(d.kind) + markerR(up) + MARKER_GAP > Math.abs(strZ(d.s, x) - strZ(d.s - 1, x))) out.add(d.s + ":" + d.f);
+    if (rOf(d.kind) + rOf(up) + MARKER_GAP > Math.abs(strZ(d.s, x) - strZ(d.s - 1, x))) out.add(d.s + ":" + d.f);
   }
   return out;
 }
@@ -489,7 +492,7 @@ export function createGuitar({ tier, overlay, palette }: { tier: number; overlay
     if (force || n.kind !== kind) {
       const open = n.disc.position.x < 0;
       n.kind = kind;
-      const look = noteLook(kind, P);
+      const look = noteLook(kind, P, open);
       const k = digitShare(P.numFont);
       if (kind === "mute") {
         n.disc.material.map = T.muteCross(P.mute);
@@ -512,7 +515,7 @@ export function createGuitar({ tier, overlay, palette }: { tier: number; overlay
       n.text = text;
       const mark = text.endsWith("\u0001");
       const digits = mark ? text.slice(0, -1) : text;
-      const look = noteLook(kind, P);
+      const look = noteLook(kind, P, n.disc.position.x < 0);
       n.label.material.map = digits && kind !== "mute" ? T.noteLabel(digits, look.ink, look.weight, null, mark) : null;
       n.label.material.needsUpdate = true;
     }
@@ -537,7 +540,7 @@ export function createGuitar({ tier, overlay, palette }: { tier: number; overlay
   }
   function setNotes(list: GuitarNote[], fade = 0.25) {
     const keep = new Set<string>();
-    const next = steppedAside(list);
+    const next = steppedAside(list, minDisc);
     const moved = [...next].some((k) => !crowded.has(k)) || [...crowded].some((k) => !next.has(k));
     crowded = next;
     list.forEach((d) => {

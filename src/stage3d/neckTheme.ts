@@ -368,7 +368,11 @@ const look = (o: Partial<NoteLook> & Pick<NoteLook, "fill" | "ink">): NoteLook =
  * the hit colour, its ring, the ink digit), dashed when it was early or late;
  * a miss solid red with a cross; the rest of the shape a faint disc.
  */
-export function noteLook(kind: NeckKind, p: NeckPalette): NoteLook {
+export function noteLook(kind: NeckKind, p: NeckPalette, open = false): NoteLook {
+  // NEXT on an open string, beside NOW's solid open tokens (final panel G3):
+  // a hairline ring and a lighter digit, so "next" never reads as "open now"
+  // on the smallest thing on screen. Its digit keeps the 13 px floor.
+  if (open && kind === "next") return look({ fill: p.board, stroke: p.accent, ringW: 0.06, ringMin: 1.5, ink: p.accent, weight: 600 });
   switch (kind) {
     case "now":
       return look({ fill: p.accent, stroke: p.nowEdge, ringW: 0.05, ringMin: 2, ink: p.accentInk, hairline: !p.dark, glow: p.dark });

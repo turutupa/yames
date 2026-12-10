@@ -146,6 +146,16 @@ describe("the markers, every theme (w3-neck mocks, shared by the flat and the 3D
     expect(now.fill).toBe(p.accent);
     expect(now.glow).toBe(p.dark);
     expect(now.hairline).toBe(!p.dark);
+    // NEXT on an open string (final panel G3): a hairline ring and a lighter digit on the board,
+    // never NOW's solid look; elsewhere NEXT keeps its thick ring.
+    const nextOpen = noteLook("next", p, true);
+    const next = noteLook("next", p);
+    expect(nextOpen.fill).toBe(p.board);
+    expect(nextOpen.ringW).toBeLessThan(next.ringW * 0.6);
+    expect(nextOpen.ringMin).toBeLessThan(next.ringMin);
+    expect(nextOpen.weight).toBeLessThan(now.weight);
+    expect(contrast(nextOpen.stroke!, p.board)).toBeGreaterThanOrEqual(3);
+    expect(noteLook("now", p, true)).toEqual(now);
   });
 
   it("sizes: NOW 0.86 spacings, NEXT and a miss 0.78, the rest 0.72; a digit is never under 13 px", () => {

@@ -276,7 +276,7 @@ export function FallbackNeck({
             ))}
         {/* The markers. */}
         {sorted.map((n) => {
-          const look = noteLook(n.kind, P);
+          const look = noteLook(n.kind, P, n.fret <= 0);
           const { d } = sizeOf(n);
           const r = d / 2;
           const lw = look.stroke ? Math.max(look.ringMin, look.ringW * d) : 0;
@@ -310,7 +310,7 @@ export function FallbackNeck({
           {sorted
             .filter((n) => n.label)
             .map((n) => {
-              const look = noteLook(n.kind, P);
+              const look = noteLook(n.kind, P, n.fret <= 0);
               const { digit } = sizeOf(n);
               return (
                 <text
@@ -332,7 +332,7 @@ export function FallbackNeck({
           {sorted
             .filter((n) => n.label && n.shift)
             .map((n) => {
-              const look = noteLook(n.kind, P);
+              const look = noteLook(n.kind, P, n.fret <= 0);
               const r = sizeOf(n).d / 2;
               // The shift mark: a short bar under the number.
               return (

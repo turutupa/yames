@@ -907,8 +907,10 @@ describe("the flat neck is the default: a player who never asked for 3D pays not
     let answer!: (neck3d: "on" | "off" | null) => void;
     const answered = new Promise<void>((r) => {
       answer = (neck3d) => {
-        if (neck3d) resetStagePrefsForTest({ neck3d });
+        // Through the store's own setter, so the subscription below hears it
+        // (a reset would clear the listeners and skip prefsChanged).
         known = true;
+        if (neck3d) setNeck3d(neck3d);
         r();
       };
     });
@@ -924,8 +926,12 @@ describe("the flat neck is the default: a player who never asked for 3D pays not
       prefsKnown: () => known,
     });
     c.attach(document.createElement("div"));
-    const unsub = subscribeStagePrefs(() => c.prefsChanged());
-    return { c, fake, loads: () => loads, answer, done: () => (unsub(), c.detach()) };
+    let heard = 0;
+    const unsub = subscribeStagePrefs(() => {
+      heard += 1;
+      c.prefsChanged();
+    });
+    return { c, fake, loads: () => loads, heard: () => heard, answer, done: () => (unsub(), c.detach()) };
   }
 
   it("the prewarm on Today loads no engine for a player who never chose", async () => {
@@ -953,11 +959,28 @@ describe("the flat neck is the default: a player who never asked for 3D pays not
     await act(async () => {
       await warmed;
     });
+    expect(w.heard(), "the opt-in reached the stage through its subscription").toBe(1);
     expect(w.loads()).toBe(1);
     expect(w.fake.engines.length).toBe(1);
     expect(w.fake.engines[0].calls).toContain("warm");
     w.c.setView({ kind: "zoom", from: 3, to: 7 }, null);
     await flush();
+    expect(w.c.mode).toBe("3d");
+    w.done();
+  });
+
+  it("a flat player who turns the Realistic neck on in Settings gets it on the open screen, through the subscription", async () => {
+    const w = provider();
+    w.answer(null);
+    await flush();
+    w.c.setView({ kind: "zoom", from: 3, to: 7 }, null);
+    await flush();
+    expect(w.c.mode).toBe("fallback");
+    expect(w.loads()).toBe(0);
+    act(() => setNeck3d("on"));
+    await flush();
+    expect(w.heard()).toBe(1);
+    expect(w.loads()).toBe(1);
     expect(w.c.mode).toBe("3d");
     w.done();
   });
