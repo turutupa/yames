@@ -87,6 +87,17 @@ jobs:
           echo "Stable $STABLE -> beta $VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
+      # Before any build: a run whose version is not above the live feed's
+      # (a local beta is 1.3.1-beta.N, this numbering 1.3.0-beta.N) would
+      # publish a feed no tester's updater ever takes. The publish job checks
+      # again, against the feed as it is then.
+      - name: Above the live feed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: bash scripts/ci/beta-live-feed.sh live && node scripts/beta-feed.mjs newer "$VERSION" live/latest.json live/android-beta.json
+
       - name: Platforms
         id: p
         env:
@@ -395,10 +406,10 @@ jobs:
       - name: Merge the feeds
         run: |
           set -euo pipefail
-          mkdir -p existing
-          if [ "$EXISTS" = 1 ]; then
-            gh release download beta -p latest.json -p android-beta.json -D existing --clobber || true
-          fi
+          # A failed download is fatal: merging without the live feed would
+          # skip the version check and drop the platforms it keeps.
+          bash scripts/ci/beta-live-feed.sh existing
+          node scripts/beta-feed.mjs newer "$VERSION" existing/latest.json existing/android-beta.json
           printf '%s' "$NOTES" > "$RUNNER_TEMP/notes.txt"
           if [ "$HAS_DESKTOP" = true ]; then
             node scripts/beta-feed.mjs latest "$VERSION" "$RUNNER_TEMP/notes.txt" built existing/latest.json built/latest.json

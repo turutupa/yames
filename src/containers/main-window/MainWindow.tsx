@@ -254,6 +254,9 @@ const JAM_PREVIEW_CORNERS: readonly PreviewCorner[] = ["bottomLeft", "bottomRigh
 
 /** Onboarding preview click: soft, slow, and the tempo W7 hands over at. */
 
+/** A phone's stand-in for the desktop install: it has no desktop updater. */
+const noUpdate = (): Promise<void> => Promise.resolve();
+
 export function MainWindow() {
   const { t, i18n } = useTranslation();
   // A phone has one fullscreen webview, so there is nothing to keep on top
@@ -1314,7 +1317,15 @@ export function MainWindow() {
     updateStatus,
     setUpdateStatus,
     doUpdateCheck,
+    betaUpdates,
+    betaUpdatesKnown,
+    setBetaUpdates,
   } = useAppUpdates();
+  // The install reads the feed the player chose ("Get beta updates", #156).
+  // The `? … :` form folds away on a phone, which has no desktop updater.
+  const installUpdate = IS_MOBILE
+    ? noUpdate
+    : useCallback(() => downloadAndInstallUpdate(betaUpdates), [betaUpdates]);
 
   // "Version 1.3.0 is out" — the website's phone build only (M11). A store
   // keeps its own apps current and refuses an app that points at its own
@@ -1332,7 +1343,11 @@ export function MainWindow() {
   // in a stable build, as the newer-version hook does.
   const androidBeta =
     IS_BETA && IS_MOBILE
-      ? useAndroidBetaUpdate({ appVersion, isPlaying: state.isPlaying })
+      ? useAndroidBetaUpdate({
+          appVersion,
+          isPlaying: state.isPlaying,
+          enabled: betaUpdatesKnown ? betaUpdates : null,
+        })
       : NO_ANDROID_BETA;
   // Test builds: send finished recording sessions to the tester's computer
   // when they turned that on (card #123, `src/settings/testInbox.ts`).
@@ -1346,11 +1361,14 @@ export function MainWindow() {
     : updateStatus === "downloading";
   const betaPrompt = IS_BETA
     ? useBetaPrompt({
+        // "Test build X is ready" is about the test feed: not said of a
+        // stable release once the player turned beta updates off.
         available:
           betaBusy ||
-          (IS_MOBILE
-            ? androidBeta.status === "available" || androidBeta.status === "needs-permission"
-            : updateStatus === "available"),
+          (betaUpdates &&
+            (IS_MOBILE
+              ? androidBeta.status === "available" || androidBeta.status === "needs-permission"
+              : updateStatus === "available")),
         isPlaying: state.isPlaying,
       })
     : NO_BETA_PROMPT;
@@ -1362,8 +1380,8 @@ export function MainWindow() {
     setUpdateStatus("downloading");
     // The updater exits the app and NSIS (passive) relaunches it; a failure
     // lands in the Settings banner, which says why.
-    downloadAndInstallUpdate().catch(() => setUpdateStatus("failed"));
-  }, [androidBeta, setUpdateStatus]);
+    installUpdate().catch(() => setUpdateStatus("failed"));
+  }, [androidBeta, setUpdateStatus, installUpdate]);
 
   // Motion gate (O8): the OS `prefers-reduced-motion` setting OR the app's own
   // `viewTransitions === "off"`. One value, passed to every animated overlay,
@@ -3071,9 +3089,10 @@ export function MainWindow() {
             newerVersion={newerVersion}
             androidBeta={androidBeta}
             doUpdateCheck={doUpdateCheck}
-            downloadAndInstallUpdate={
-              IS_MOBILE ? undefined : downloadAndInstallUpdate
-            }
+            downloadAndInstallUpdate={IS_MOBILE ? undefined : installUpdate}
+            betaUpdates={betaUpdates}
+            betaUpdatesKnown={betaUpdatesKnown}
+            setBetaUpdates={setBetaUpdates}
             autoCheckUpdates={autoCheckUpdates}
             setAutoCheckUpdates={setAutoCheckUpdates}
             alwaysOnTop={state.alwaysOnTop}

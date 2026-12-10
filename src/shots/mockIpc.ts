@@ -2357,21 +2357,13 @@ export function installShotMock(shot: Shot, theme: string): void {
       }
       return null;
     }
-    // The updater. `check()` turns whatever comes back here into an
-    // `Update`, or into null when it is null — so a shot that asked for a
-    // pending version gets the real banner, in its real place, rendered by
-    // the real component.
-    if (cmd === "plugin:updater|check") {
+    // The updater as the app calls it since "Get beta updates" (card #156):
+    // Rust's own check, with the feed named.
+    if (cmd === "update_check") {
       if (shot.settings?.update !== "available") return null;
-      return {
-        rid: 1,
-        currentVersion: APP_VERSION,
-        version: "1.2.2",
-        date: null,
-        body: "- A much smaller download, and the same band",
-        rawJson: {},
-      };
+      return { version: "1.2.2", notes: "- A much smaller download, and the same band", beta: !!a?.beta };
     }
+    if (cmd === "update_install") return null;
     // The running version. It used to fall through to the catch-all below,
     // so About's "Version" row photographed empty in every shot and nothing
     // that compares against the running version could be photographed at all.

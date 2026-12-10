@@ -1386,3 +1386,19 @@
     --settings-gutter: 230px;
   }
 }
+
+/* About → Updates, "Get beta updates" (card #156, mocks in fw-shots/small/mocks).
+ * The row sits 22px from the rule on both sides of the group, its label 14px
+ * under the UPDATES kicker as Credits' text is. */
+.main-content[data-view="settings"] .about-section > .setting-row {
+  padding: 10px 0 0;
+}
+/* The Android test build with beta updates off: a quiet line where the update
+ * row was, at that row's height, so the card and the switch do not move under
+ * the thumb that just turned it off. */
+.main-content[data-view="settings"] .update-status-off {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px; /* the Check again button it stands in for */
+  color: var(--text-muted);
+}
