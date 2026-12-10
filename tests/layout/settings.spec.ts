@@ -128,6 +128,39 @@ test.describe("the section index", () => {
   }
 });
 
+test.describe("About's update button in a light theme (final panel, fix 4)", () => {
+  // "Check for updates" (and its "Try again" / "Check again") wore the light
+  // themes' text-primary: global.css's light-theme button rule out-specified
+  // the Settings tonal rule. It wears the tonal ink, as its neighbours do.
+  test("wears the same ink as the Settings tonal buttons in ivory", async ({ page }) => {
+    await openShot(page, "coach-model-olderCopy", { width: 1440, height: 900 }, "ivory");
+    const inks = await page.evaluate(() => {
+      const probe = document.createElement("span");
+      probe.style.color = "var(--btn-tint-ink)";
+      document.querySelector(".main-content")!.appendChild(probe);
+      const tint = getComputedStyle(probe).color;
+      probe.remove();
+      const check = document.querySelector<HTMLElement>("#settings-about .update-check-btn");
+      if (!check) return null;
+      const bg = getComputedStyle(check).backgroundColor;
+      // The tonal row buttons beside it ("Open", "Start", "Reset"…): the
+      // same rule, the same fill.
+      const neighbours = [
+        ...document.querySelectorAll<HTMLElement>(
+          ".main-content[data-view='settings'] .setting-row > .toggle-btn:not(.setting-switch)",
+        ),
+      ]
+        .filter((el) => getComputedStyle(el).backgroundColor === bg)
+        .map((el) => getComputedStyle(el).color);
+      return { tint, check: getComputedStyle(check).color, neighbours };
+    });
+    expect(inks, "no Check for updates button in the scene").not.toBeNull();
+    expect(inks!.neighbours.length, "no neighbouring tonal button to compare with").toBeGreaterThan(0);
+    expect(inks!.neighbours[0], "the neighbour wears the tonal ink").toBe(inks!.tint);
+    expect(inks!.check).toBe(inks!.neighbours[0]);
+  });
+});
+
 test.describe("the section index's highlight (w3-polish settings-rail)", () => {
   // The owner clicked PRACTICE and the rail lit DEVICES: the smooth scroll's
   // own updates relit whichever section was passing, by largest overlap, and
