@@ -33,6 +33,18 @@ describe("the view switch", () => {
     expect(screen.getByTestId("practice-view-why").textContent).toBe("This Exercise has no Runway");
   });
 
+  it("with no Runway, pressing the lit Neck keeps the player's stored Runway (no change is sent)", () => {
+    const onChange = vi.fn();
+    render(<PracticeViewSwitch view="runway" onChange={onChange} locked={false} noRunway />);
+    fireEvent.click(screen.getByTestId("practice-view-neck"));
+    expect(onChange).not.toHaveBeenCalled();
+    cleanup();
+    // SessionView passes the view it shows; the lit segment is a no-op there too.
+    render(<PracticeViewSwitch view="neck" onChange={onChange} locked={false} noRunway />);
+    fireEvent.click(screen.getByTestId("practice-view-neck"));
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it("while a Take runs, the reason is a tooltip only: nothing is added under the switch", () => {
     render(<PracticeViewSwitch view="neck" onChange={vi.fn()} locked noRunway />);
     expect(screen.queryByTestId("practice-view-why")).toBeNull();

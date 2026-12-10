@@ -86,7 +86,9 @@ export function PracticeViewSwitch({
             aria-disabled={off || undefined}
             aria-description={off ? t("session.view.noRunway") : undefined}
             onClick={() => {
-              if (!off) onChange(v);
+              // The lit view is a no-op: on a Take with no Runway the lit Neck
+              // stands in for a stored Runway, which a press must not overwrite.
+              if (!off && v !== shown) onChange(v);
             }}
             title={off ? t("session.view.noRunway") : locked ? undefined : t(`session.view.${v}`)}
             data-testid={`practice-view-${v}`}
