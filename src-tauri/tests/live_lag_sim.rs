@@ -408,18 +408,21 @@ fn drive(
         let fb = fb_iter.next().expect("a feedback per scored tick");
         assert_eq!(fb.beat_index, m.beat_index, "feedback and matches out of step");
         let position = position_of_wall(beat.timestamp_ms);
+        let mut meant = false;
         if let Some(p) = position {
             releases.push((p, fb.at_ns.saturating_sub(p)));
-            let mut meant = false;
             for (n, o) in notes.iter().zip(outcomes.iter_mut()) {
                 if n.position_ns == p {
                     o.calibration_ms = Some(fb.calibration_ms);
                     meant = true;
                 }
             }
-            if !meant && p >= grace_end_ns && fb.classification == "miss" {
-                phantom_misses += 1;
-            }
+        }
+        // A tick no note was meant for (an invented position the player
+        // does not play, or a click tick between the notes) called a miss.
+        let at = mono_of_wall(beat.timestamp_ms);
+        if !meant && at >= grace_end_ns as i128 && fb.classification == "miss" {
+            phantom_misses += 1;
         }
         if let Some(&i) = m.onset_indices.first() {
             if let Some(Some(n)) = onset_order.get(i as usize) {
