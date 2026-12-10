@@ -1,67 +1,136 @@
-// Pictures of the main screens at desk-monitor sizes, for a person to look at
-// (wave 3, the `scale` leg: "on the 32-inch it was too zoomed in").
+// Pictures of the main screens at laptop and desk-monitor sizes, for a person
+// to look at beside the designer's mocks (wave 3, the `scale` leg: "on the
+// 32-inch it was too zoomed in"). Named as the mocks are,
+// `<screen>-<size>-<theme>.png`, so a sheet can put the two side by side.
 //
 // Not a gate: it only runs when asked for, with a folder to write to.
 //
 //   YAMES_SCALE_SHOTS=/some/folder npx playwright test tests/layout/scale-shots.spec.ts
 //
-// `YAMES_SCALE_ZOOM=0.8` takes the same pictures as the user zoom would show
-// them: a webview zoom of z is a viewport of size/z drawn at z device pixels
-// per CSS pixel, which is exactly what the two numbers below ask Chromium for.
-import { test, expect } from "@playwright/test";
+// `YAMES_SCALE_SCENES=today,progress` takes only those screens (the names
+// below, or a harness scene id), `YAMES_SCALE_SIZES=1440,2560` only those sizes. `YAMES_SCALE_ZOOM=0.8` takes them as the user
+// zoom would show them: a webview zoom of z is a viewport of size/z drawn at z
+// device pixels per CSS pixel, which is exactly what the two numbers below ask
+// Chromium for.
+import { test, expect, type Page } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
 
 const OUT = process.env.YAMES_SCALE_SHOTS;
 const ZOOM = Number(process.env.YAMES_SCALE_ZOOM ?? "1") || 1;
 
-const SCENES = (process.env.YAMES_SCALE_SCENES ??
-  "today-returning,today-three-paths,paths,step-detail,progress,tools,metronome,session-ready,session-playing,session-runway-playing,session-playing-tab,session-result,songs,songs-playing,songs-library,settings-update,jam"
-).split(",");
+/** The mock's screen name and the harness scene that draws it. */
+const SCREENS: Array<[string, string]> = [
+  ["today", "today-returning"],
+  ["today-three-paths", "today-three-paths"],
+  ["paths", "paths"],
+  ["step-detail", "step-detail"],
+  ["progress", "progress-week"],
+  ["tools", "tools"],
+  ["session-ready", "session-ready"],
+  ["session-take", "session-playing"],
+  ["session-result", "session-result"],
+  ["settings-appearance", "settings-update"],
+  ["settings-zoom-toast", "today-returning"],
+  ["metronome", "metronome"],
+  ["songs", "songs"],
+];
+const ONLY = process.env.YAMES_SCALE_SCENES?.split(",");
+const PICK = SCREENS.filter(([s, scene]) => !ONLY || ONLY.includes(s) || ONLY.includes(scene));
 
-/** name, CSS width, CSS height, device pixels per CSS pixel. */
-const SIZES: Array<[string, number, number, number]> = [
-  ["1280x800", 1280, 800, 1],
-  ["1920x1080", 1920, 1080, 1],
-  ["2560x1440", 2560, 1440, 1],
+/** name, CSS width, CSS height, device pixels per CSS pixel, themes. */
+const SIZES: Array<[string, number, number, number, string[]]> = [
+  ["1280", 1280, 800, 1, ["ember"]],
+  ["1440", 1440, 900, 1, ["ember", "ivory"]],
+  ["1920", 1920, 1080, 1, ["ember"]],
+  ["2560", 2560, 1440, 1, ["ember", "ivory"]],
   // A 3840×2160 panel at Windows' 150%: 2560×1440 CSS pixels, 1.5 each.
-  ["4k-150", 2560, 1440, 1.5],
+  ["4k150", 2560, 1440, 1.5, ["ember"]],
 ];
 
 test.skip(!OUT, "set YAMES_SCALE_SHOTS to a folder to take the pictures");
 test.slow();
 
-for (const [name, width, height, dpr] of SIZES) {
-  test.describe(name, () => {
-    test.use({
-      viewport: { width: Math.round(width / ZOOM), height: Math.round(height / ZOOM) },
-      deviceScaleFactor: dpr * ZOOM,
-    });
-    for (const scene of SCENES) {
-      test(scene, async ({ page }) => {
-        fs.mkdirSync(OUT!, { recursive: true });
-        await page.goto(`/shots.html?shot=${scene}&theme=ember&window=main&lng=en`);
-        await page.waitForFunction(
-          () => window.__SHOT_READY__ === true || typeof window.__SHOT_ERROR__ === "string",
-          undefined,
-          { timeout: 90_000 },
-        );
-        expect(await page.evaluate(() => window.__SHOT_ERROR__), "the scene did not build").toBeUndefined();
-        await page.evaluate(
-          () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
-        );
-        // The screens fade in; a picture taken on the second frame is a
-        // picture of a page at 10% opacity. Wait for every animation that ends.
-        await page.evaluate(() =>
-          Promise.all(
-            document
-              .getAnimations()
-              .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime as number))
-              .map((a) => a.finished.catch(() => undefined)),
-          ),
-        );
-        await page.screenshot({ path: path.join(OUT!, `${scene}-${name}.png`) });
+async function ready(page: Page) {
+  await page.waitForFunction(
+    () => window.__SHOT_READY__ === true || typeof window.__SHOT_ERROR__ === "string",
+    undefined,
+    { timeout: 90_000 },
+  );
+  expect(await page.evaluate(() => window.__SHOT_ERROR__), "the scene did not build").toBeUndefined();
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  // The screens fade in; a picture taken on the second frame is a picture of
+  // a page at 10% opacity. Wait for every animation that ends.
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => Number.isFinite(a.effect?.getComputedTiming().endTime as number))
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
+}
+
+/** Settings scrolled so the Appearance section's Zoom row is in view. */
+async function showZoomRow(page: Page) {
+  const row = page.getByTestId("setting-zoom");
+  if (!(await row.isVisible())) await page.getByRole("button", { name: "Appearance", exact: true }).first().click();
+  await row.evaluate((el) => el.closest("section")!.scrollIntoView({ block: "start" }));
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+}
+
+/** The toast as the keys show it, held still for the picture. */
+async function showToast(page: Page) {
+  await page.keyboard.press("Control+Digit0");
+  await page.getByTestId("zoom-toast").waitFor();
+  await page.evaluate(() => document.getAnimations().forEach((a) => a.pause()));
+  await page.evaluate(() =>
+    document.getAnimations().forEach((a) => {
+      if ((a as CSSAnimation).animationName === "zoom-toast-life") a.currentTime = 600;
+    }),
+  );
+}
+
+const SIZES_ONLY = process.env.YAMES_SCALE_SIZES?.split(",");
+
+for (const [size, width, height, dpr, themes] of SIZES.filter(([s]) => !SIZES_ONLY || SIZES_ONLY.includes(s))) {
+  for (const theme of themes) {
+    test.describe(`${size} ${theme}`, () => {
+      test.use({
+        viewport: { width: Math.round(width / ZOOM), height: Math.round(height / ZOOM) },
+        deviceScaleFactor: dpr * ZOOM,
       });
-    }
+      for (const [screen, scene] of PICK) {
+        test(screen, async ({ page }) => {
+          fs.mkdirSync(OUT!, { recursive: true });
+          await page.goto(`/shots.html?shot=${scene}&theme=${theme}&window=main&lng=en`);
+          await ready(page);
+          if (screen === "settings-appearance") await showZoomRow(page);
+          if (screen === "settings-zoom-toast") await showToast(page);
+          await page.screenshot({ path: path.join(OUT!, `${screen}-${size}-${theme}.png`) });
+        });
+      }
+    });
+  }
+}
+
+// The Zoom row where it has to wrap: a 700 px window and 1280x800 at 150%.
+for (const [size, width, height] of [
+  ["700", 700, 900],
+  ["853", 853, 533],
+] as const) {
+  test.describe(`narrow ${size}`, () => {
+    test.use({ viewport: { width, height } });
+    test("settings-appearance", async ({ page }) => {
+      test.skip(!!ONLY && !ONLY.includes("settings-appearance"), "not asked for");
+      fs.mkdirSync(OUT!, { recursive: true });
+      // Built at 1440 as the layout tests do (`openShot`), then narrowed.
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(`/shots.html?shot=settings-update&theme=ember&window=main&lng=en`);
+      await ready(page);
+      await page.setViewportSize({ width, height });
+      await showZoomRow(page);
+      await page.screenshot({ path: path.join(OUT!, `settings-appearance-${size}-ember.png`) });
+    });
   });
 }

@@ -2,30 +2,31 @@
  * A large window shows more, not bigger (wave 3, leg `scale`).
  *
  * The owner, on a 32-inch QHD monitor: "it was too zoomed in. I wanted to be
- * able to see more from further away. Fit more stuff on screen." 2560x1440 at
- * ~92 ppi is the same pixel size as a 24-inch 1080p, so type keeps its size;
- * what is measured here is what used to GROW with the window and the layouts
- * that left most of a wide one empty:
+ * able to see more from further away. Fit more stuff on screen." The approved
+ * spec is the designer's (fw-shots/w3-scale/mocks, PANEL-1.md): text keeps its
+ * laptop size, pages add columns at the desk tier and every column has a cap.
  *
- * - Today's title and minutes stop growing past what 1920x1080 draws;
- * - Progress is more than one 980 px column pinned to the left;
- * - Tools shows its five cards in one row, none wider than ~520 px;
- * - a Step lays its Exercises two by two instead of 1900 px rows;
- * - Paths puts more cards in a row at 2560 than at 1280;
- * - a Session's neck slot holds the height 1920x1080 gives it, so the same
- *   width shows more frets at the same size instead of fewer, larger ones;
- * - nothing scrolls sideways at 1280, 1920, 2560 or 3840 (the user zoom at
- *   67% makes a 2560 window ~3840 CSS px wide);
- * - and 1280x800 and 1440x900 lay out as they did before this pass.
+ *   L  everything below D: beta.24, unchanged (1280x800, 1440x900, 1700x900,
+ *      2000x900, 1152x720 = 1440x900 at 125%).
+ *   D  (min-width: 1800px) and (min-height: 1000px): 1920x1032 (a maximised
+ *      1080p window), 2560x1440, 3820x2149 (2560 at 67%).
+ *   W  D and 2400 wide.  T  D and 1300 tall.
+ *
+ * The library pages fall back to L with Ask docked (checked at 2560).
  */
 import { test, expect, type Page } from "@playwright/test";
 import { openShot, noSidewaysScroll, settleAnimations } from "./fits";
 
 const LAPTOP = { width: 1280, height: 800 };
 const LAPTOP_L = { width: 1440, height: 900 };
-const HD = { width: 1920, height: 1080 };
+const MID = { width: 1700, height: 900 };
+const HD = { width: 1920, height: 1032 };
+const WIDE_SHORT = { width: 2000, height: 900 };
 const QHD = { width: 2560, height: 1440 };
-const UHD = { width: 3840, height: 2160 };
+const ZOOM67 = { width: 3820, height: 2149 };
+const ZOOM125 = { width: 1152, height: 720 };
+const ALL = [LAPTOP, LAPTOP_L, MID, HD, WIDE_SHORT, QHD, ZOOM67, ZOOM125];
+const name = (s: { width: number; height: number }) => `${s.width}x${s.height}`;
 
 type Rect = { left: number; top: number; right: number; bottom: number; width: number; height: number };
 
@@ -87,153 +88,218 @@ function firstRow(boxes: Rect[]) {
   return boxes.filter((b) => Math.abs(b.top - top) < 6);
 }
 
+/** Ask docked beside the page, as the rail's "Ask the coach" does. */
+async function dockAsk(page: Page) {
+  await page.evaluate(async () => {
+    const mod = await import("/src/containers/coach/askStore.ts");
+    mod.openAsk();
+  });
+  await expect(page.locator(".main-body[data-ask]")).toHaveCount(1);
+  await settle(page);
+}
+
+/** The Ember heading scale (themes.ts): "Today" is 98 x 1.06 at most from D up. */
+const HS = 1.06;
+
 test.describe("a large window shows more, not bigger", () => {
   test.slow();
 
-  test("Today: the title and the minutes stop growing past 1920x1080, and the plan shows every row", async ({ page }) => {
+  test("Today at D: the type at its D size and no larger, the pair held to its caps", async ({ page }) => {
     await openShot(page, "today-returning", HD);
-    await settle(page);
-    const fontAt = () => page.$eval(".session-today .session-mega", (el) => parseFloat(getComputedStyle(el).fontSize));
-    const minutesAt = () => page.$eval(".session-today-minutes", (el) => parseFloat(getComputedStyle(el).fontSize));
-    const hd = await fontAt();
-    const hdMinutes = await minutesAt();
-    for (const size of [QHD, UHD]) {
+    for (const size of [HD, QHD, ZOOM67]) {
       await at(page, size);
-      const where = `today at ${size.width}x${size.height}`;
-      const title = await fontAt();
-      // 131 px at 2560x1440 before this pass (120 at 1920x1080).
-      expect(title, `${where}: the title's size`).toBeLessThanOrEqual(120);
-      expect(title, `${where}: the title is no bigger than at 1920x1080`).toBeLessThanOrEqual(hd * 1.02);
-      expect(await minutesAt(), `${where}: the minutes are no bigger than at 1920x1080`).toBeLessThanOrEqual(hdMinutes * 1.02);
-      // The two columns hold their width too: the plan was 1040 px, the hero 520.
-      expect((await one(page, ".session-today-plan")).width, `${where}: the plan's width`).toBeLessThanOrEqual(900);
-      expect((await one(page, ".session-today-hero")).width, `${where}: the hero's width`).toBeLessThanOrEqual(450);
+      const where = `today at ${name(size)}`;
+      const mega = await page.$eval(".session-today .session-mega", (el) => parseFloat(getComputedStyle(el).fontSize));
+      expect(mega, `${where}: the title`).toBeLessThanOrEqual(98 * HS + 0.5);
+      expect(mega, `${where}: the title`).toBeGreaterThanOrEqual(98 * HS - 0.5);
+      expect(await page.$eval(".session-today-minutes", (el) => parseFloat(getComputedStyle(el).fontSize)), `${where}: the minutes`).toBe(56);
+      const hero = await one(page, ".session-today-hero");
+      const plan = await one(page, ".session-today-plan");
+      const wide = size.width >= 2400;
+      expect(hero.width, `${where}: the hero's width`).toBeCloseTo(wide ? 440 : 420, 0);
+      expect(plan.width, `${where}: the plan's width`).toBeCloseTo(wide ? 900 : 860, 0);
+      expect(plan.left - hero.right, `${where}: the gap`).toBeCloseTo(wide ? 88 : 72, 0);
       // Every row of the plan in view, none clipped by the list's scroll.
       const list = await one(page, ".session-today-plan .session-plan-list");
-      const rows = await rects(page, ".session-today-plan .session-plan-item");
-      expect(rows.length, `${where}: the plan's rows`).toBeGreaterThanOrEqual(3);
-      for (const [i, r] of rows.entries()) {
+      for (const [i, r] of (await rects(page, ".session-today-plan .session-plan-item")).entries()) {
         expect(r.bottom, `${where}: plan row ${i + 1} is inside the list`).toBeLessThanOrEqual(list.bottom + 1);
         expect(r.bottom, `${where}: plan row ${i + 1} is inside the window`).toBeLessThanOrEqual(size.height);
       }
     }
   });
 
-  test("Progress: the summary, the Paths and the tools' runs side by side on a wide window", async ({ page }) => {
-    await openShot(page, "progress-week", QHD);
-    for (const size of [QHD, UHD]) {
+  test("Today on a tall window: the block sits at an offset from the window's height, the same for every plan", async ({ page }) => {
+    const tops: Array<{ scene: string; top: number; rows: number }> = [];
+    for (const scene of ["today-returning", "today-three-paths", "today-finisher"]) {
+      await openShot(page, scene, QHD);
+      await settle(page);
+      if ((await page.locator(".session-today-hero").count()) === 0) continue;
+      const today = await one(page, ".session-today");
+      const hero = await one(page, ".session-today-hero");
+      const rows = (await rects(page, ".session-today-plan .session-plan-item")).length;
+      // (1440 - 94 - 700) / 2 = 323 below the top of Today's box.
+      expect(hero.top - today.top, `${scene}: the hero's offset`).toBeCloseTo(323, 0);
+      tops.push({ scene, top: hero.top, rows });
+    }
+    expect(tops.length, "scenes with Today's pair").toBeGreaterThanOrEqual(2);
+    expect(new Set(tops.map((t) => t.rows)).size, "plans of different lengths").toBeGreaterThanOrEqual(2);
+    for (const t of tops) expect(Math.abs(t.top - tops[0].top), `${t.scene}: the hero did not move with the plan`).toBeLessThanOrEqual(1);
+  });
+
+  test("Today in between: 1700x900 and 2000x900 are drawn as beta.24 drew them", async ({ page }) => {
+    // beta.24's block for (min-width: 1700px) and (min-height: 860px): hero
+    // clamp(340, 22vw, 520), gap clamp(56, 4.5vw, 110), plan clamp(640, 44vw,
+    // 1040), the title clamp(88, 10.5vh, 124) x the heading scale.
+    await openShot(page, "today-returning", MID);
+    for (const size of [MID, WIDE_SHORT]) {
       await at(page, size);
-      const where = `progress at ${size.width}x${size.height}`;
-      const box = await contentBox(page, ".session-progress-page");
+      const where = `today at ${name(size)}`;
+      const vw = size.width / 100;
+      const hero = await one(page, ".session-today-hero");
+      const plan = await one(page, ".session-today-plan");
+      expect(hero.width, `${where}: the hero`).toBeCloseTo(Math.min(520, Math.max(340, 22 * vw)), 0);
+      expect(plan.width, `${where}: the plan`).toBeCloseTo(Math.min(1040, Math.max(640, 44 * vw)), 0);
+      expect(plan.left - hero.right, `${where}: the gap`).toBeCloseTo(Math.min(110, Math.max(56, 4.5 * vw)), 0);
+      const mega = await page.$eval(".session-today .session-mega", (el) => parseFloat(getComputedStyle(el).fontSize));
+      expect(mega, `${where}: the title`).toBeCloseTo(Math.min(124, Math.max(88, 10.5 * (size.height / 100))) * HS, 0);
+    }
+  });
+
+  test("Progress: totals beside the title and two columns at D, three at W, one below D or with Ask docked", async ({ page }) => {
+    await openShot(page, "progress-week", HD);
+    for (const size of [HD, QHD, ZOOM67]) {
+      await at(page, size);
+      const where = `progress at ${name(size)}`;
+      const h1 = await one(page, ".session-progress-page h1");
       const stats = await one(page, ".session-stat-row");
       const paths = await one(page, ".session-prog-paths");
       const runs = await one(page, ".tool-runs");
-      // Two columns at least: the Paths beside the totals, not under them.
-      expect(paths.left, `${where}: the Paths start right of the totals`).toBeGreaterThanOrEqual(stats.right);
-      expect(paths.top, `${where}: the Paths start level with the summary`).toBeLessThan(stats.top);
-      // From 2400 px, the tools' runs in a third column.
-      expect(runs.left, `${where}: the tools' runs beside the Paths`).toBeGreaterThanOrEqual(paths.right);
-      // What it uses of the page: 980 of 2254 px (43%) before this pass.
-      const used = Math.max(stats.right, paths.right, runs.right) - box.left;
-      const cap = 2500 - 52; // the page's cap, less its padding
-      expect(used, `${where}: the width the page's blocks use`).toBeGreaterThanOrEqual(Math.min(0.85 * box.width, 0.95 * cap));
-      expect(used, `${where}: held to the cap`).toBeLessThanOrEqual(cap + 2);
-    }
-  });
-
-  test("Tools: all five cards in one row, none wider than 520 px", async ({ page }) => {
-    await openShot(page, "tools", QHD);
-    for (const size of [QHD, UHD]) {
-      await at(page, size);
-      const where = `tools at ${size.width}x${size.height}`;
-      const cards = await rects(page, ".tools-card");
-      expect(cards.length, `${where}: the cards`).toBe(5);
-      expect(firstRow(cards).length, `${where}: cards in the first row`).toBe(5);
-      for (const [i, c] of cards.entries()) {
-        // 742 and 1120 px at 2560x1440 before this pass.
-        expect(c.width, `${where}: card ${i + 1}'s width`).toBeLessThanOrEqual(520);
-        expect(c.width, `${where}: card ${i + 1} keeps its 1440-wide size or more`).toBeGreaterThanOrEqual(340);
+      const week = await one(page, ".session-progress-page > .companion-card, .session-progress-page > :nth-child(2)");
+      expect(stats.top, `${where}: the totals start level with the title`).toBeLessThanOrEqual(h1.bottom);
+      expect(stats.left, `${where}: the totals right of the title`).toBeGreaterThanOrEqual(h1.right);
+      expect(stats.width, `${where}: three 150 px totals`).toBeCloseTo(3 * 150 + 2 * 12, 0);
+      expect(paths.left, `${where}: the Paths beside the week`).toBeGreaterThanOrEqual(week.right);
+      expect(paths.top, `${where}: level with it`).toBeCloseTo(week.top, 0);
+      if (size.width >= 2400) {
+        expect(runs.left, `${where}: the tools' runs a third column`).toBeGreaterThanOrEqual(paths.right);
+      } else {
+        expect(runs.right, `${where}: the tools' runs under the week`).toBeLessThanOrEqual(paths.left);
+        expect(runs.top, `${where}: under the week`).toBeGreaterThanOrEqual(week.bottom);
       }
-      const box = await contentBox(page, ".tools-page");
-      const used = Math.max(...cards.map((c) => c.right)) - box.left;
-      expect(used, `${where}: the row uses the page, or stops at its cap`).toBeGreaterThanOrEqual(Math.min(0.85 * box.width, 5 * 480 + 4 * 14 - 2));
+      const page0 = await one(page, ".session-progress-page");
+      expect(page0.width, `${where}: the page's cap`).toBeLessThanOrEqual(2400.5);
     }
+    // Below D, and with Ask docked: one column, the totals under the title.
+    const oneColumn = async (where: string) => {
+      const h1 = await one(page, ".session-progress-page h1");
+      const stats = await one(page, ".session-stat-row");
+      const paths = await one(page, ".session-prog-paths");
+      expect(stats.top, `${where}: the totals under the title`).toBeGreaterThan(h1.bottom);
+      expect(Math.abs(paths.left - stats.left), `${where}: one column`).toBeLessThanOrEqual(1);
+      expect(paths.top, `${where}: the Paths under the totals`).toBeGreaterThan(stats.bottom);
+    };
+    for (const size of [WIDE_SHORT, LAPTOP_L, ZOOM125]) {
+      await at(page, size);
+      await oneColumn(`progress at ${name(size)}`);
+    }
+    await at(page, QHD);
+    await dockAsk(page);
+    await oneColumn("progress at 2560x1440 with Ask docked");
   });
 
-  test("a Step: the Exercises two by two, at a reading width", async ({ page }) => {
-    await openShot(page, "step-detail", QHD);
-    for (const size of [QHD, UHD]) {
+  test("a Step at D: two by two, the notes open in a 440 px side column, capped at 2304, descriptions whole", async ({ page }) => {
+    await openShot(page, "step-detail", HD);
+    for (const size of [HD, QHD, ZOOM67]) {
       await at(page, size);
-      const where = `step-detail at ${size.width}x${size.height}`;
+      const where = `step-detail at ${name(size)}`;
       const rows = await rects(page, ".session-exercise");
       expect(rows.length, `${where}: the Exercises`).toBeGreaterThanOrEqual(4);
       expect(firstRow(rows).length, `${where}: Exercises side by side`).toBe(2);
-      for (const [i, r] of rows.entries()) {
-        // 1926 px rows at 2560x1440 before this pass.
-        expect(r.width, `${where}: Exercise ${i + 1}'s width`).toBeLessThanOrEqual(1150);
-      }
-      const box = await contentBox(page, '[data-testid="step-detail"]');
+      for (const [i, r] of rows.entries()) expect(r.width, `${where}: Exercise ${i + 1}'s width`).toBeLessThanOrEqual(900.5);
       const side = await one(page, ".session-step-side");
-      const used = side.right - box.left;
-      expect(used, `${where}: the Step uses the page, or stops at its cap`).toBeGreaterThanOrEqual(Math.min(0.85 * box.width, 2300 - 2));
-      expect(used, `${where}: held to the cap`).toBeLessThanOrEqual(2302);
+      expect(side.width, `${where}: the side column`).toBeCloseTo(440, 0);
+      expect(await page.locator('[data-testid="step-notes"]').count(), `${where}: the notes, once`).toBe(1);
+      const notes = page.locator('.session-step-side [data-testid="step-notes"]');
+      await expect(notes, `${where}: the notes in the side column`).toHaveCount(1);
+      expect(await notes.evaluate((el) => (el as HTMLDetailsElement).open), `${where}: open`).toBe(true);
+      const box = await one(page, '[data-testid="step-detail"]');
+      expect(box.width, `${where}: the page's cap`).toBeLessThanOrEqual(2304.5);
+      const clipped = await page.$$eval(".session-exercise-purpose", (els) =>
+        els
+          .map((el) => ({ text: el.textContent ?? "", over: el.scrollHeight - el.clientHeight, lines: el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight) }))
+          .filter((e) => e.over > 1),
+      );
+      expect(clipped, `${where}: no description cut short`).toEqual([]);
+    }
+    // Below D: one per row, the notes under them, closed.
+    for (const size of [WIDE_SHORT, LAPTOP_L]) {
+      await at(page, size);
+      const where = `step-detail at ${name(size)}`;
+      expect(firstRow(await rects(page, ".session-exercise")).length, `${where}: one per row`).toBe(1);
+      await expect(page.locator('.session-step-main [data-testid="step-notes"]'), `${where}: the notes under the Exercises`).toHaveCount(1);
+      expect(await page.locator('[data-testid="step-notes"]').count(), `${where}: once`).toBe(1);
     }
   });
 
-  test("Paths: more cards in a row at 2560 than at 1280", async ({ page }) => {
+  test("Tools: five in a row at D, none wider than 480; three over two on a wide, short window", async ({ page }) => {
+    await openShot(page, "tools", HD);
+    for (const size of [HD, QHD, ZOOM67]) {
+      await at(page, size);
+      const where = `tools at ${name(size)}`;
+      const cards = await rects(page, ".tools-card");
+      expect(cards.length, `${where}: the cards`).toBe(5);
+      expect(firstRow(cards).length, `${where}: cards in the first row`).toBe(5);
+      for (const [i, c] of cards.entries()) expect(c.width, `${where}: card ${i + 1}'s width`).toBeLessThanOrEqual(480.5);
+    }
+    for (const size of [WIDE_SHORT, LAPTOP_L]) {
+      await at(page, size);
+      expect(firstRow(await rects(page, ".tools-card")).length, `tools at ${name(size)}: three over two`).toBe(3);
+    }
+  });
+
+  test("Paths: more cards in a row at 2560 than at 1280, and the page stops at 2560", async ({ page }) => {
     await openShot(page, "paths", LAPTOP);
     await settle(page);
-    const narrow = firstRow(await rects(page, ".session-path-card:not(:only-child)"));
-    const perRow = async () => {
-      const all = await rects(page, ".session-pathgroup-cards");
-      // The widest group's row: the group with the most cards side by side.
-      const counts = await page.$$eval(".session-pathgroup-cards", (groups) =>
-        groups.map((g) => {
-          const cards = [...g.children].map((c) => c.getBoundingClientRect().top);
-          const top = Math.min(...cards);
-          return cards.filter((t) => Math.abs(t - top) < 6).length;
-        }),
+    const perRow = () =>
+      page.$$eval(".session-pathgroup-cards", (groups) =>
+        Math.max(
+          ...groups.map((g) => {
+            const cards = [...g.children].map((c) => c.getBoundingClientRect().top);
+            const top = Math.min(...cards);
+            return cards.filter((t) => Math.abs(t - top) < 6).length;
+          }),
+        ),
       );
-      expect(all.length).toBeGreaterThan(0);
-      return Math.max(...counts);
-    };
     const at1280 = await perRow();
-    expect(narrow.length).toBeGreaterThan(0);
     await at(page, QHD);
-    const at2560 = await perRow();
-    expect(at2560, "Paths: cards in a row at 2560 against 1280").toBeGreaterThan(at1280);
-    for (const c of await rects(page, ".session-path-card")) {
-      expect(c.width, "Paths: a card at 2560 is no wider than at 1280").toBeLessThanOrEqual(500);
-    }
+    expect(await perRow(), "Paths: cards in a row at 2560 against 1280").toBeGreaterThan(at1280);
+    await at(page, ZOOM67);
+    expect((await one(page, '[data-testid="paths"]')).width, "Paths at 3820: the page's cap").toBeLessThanOrEqual(2560.5);
   });
 
-  test("a Session: the neck's slot holds the height 1920x1080 gives it, and Start stays in the window", async ({ page }) => {
+  test("a Session: the neck's slot is held to 500 px and the primary button is in the window", async ({ page }) => {
     await openShot(page, "session-ready", HD);
-    await settle(page);
-    const hd = await one(page, ".session-body > .practice-neck");
-    for (const size of [QHD, UHD]) {
+    for (const size of [HD, QHD, ZOOM67]) {
       await at(page, size);
-      const where = `session-ready at ${size.width}x${size.height}`;
+      const where = `session-ready at ${name(size)}`;
       const neck = await one(page, ".session-body > .practice-neck");
-      // 843 px at 2560x1440 before this pass: the camera fits the strings to
-      // the slot's height, so the taller slot drew frets 2–12 at twice the size.
-      expect(neck.height, `${where}: the neck's slot height`).toBeLessThanOrEqual(520);
-      expect(neck.height, `${where}: no taller than at 1920x1080`).toBeLessThanOrEqual(hd.height + 30);
+      expect(neck.height, `${where}: the neck's slot height`).toBeLessThanOrEqual(500.5);
       expect(neck.width, `${where}: the neck still runs the window's width`).toBeGreaterThanOrEqual(size.width - 80);
       const go = await one(page, ".session-actions");
       expect(go.bottom, `${where}: the actions are in the window`).toBeLessThanOrEqual(size.height);
-      // At the window's foot, where they are on every other size.
-      expect(size.height - go.bottom, `${where}: the actions sit at the foot`).toBeLessThanOrEqual(40);
+      expect(go.top, `${where}: the actions are under the neck`).toBeGreaterThanOrEqual(neck.bottom - 1);
     }
   });
 
-  const SCREENS = ["today-returning", "paths", "progress", "tools", "step-detail", "settings-update", "session-ready", "songs", "metronome"];
+  const SCREENS = ["today-returning", "paths", "progress-week", "tools", "step-detail", "settings-update", "session-ready", "songs", "metronome"];
   for (const scene of SCREENS) {
-    test(`no sideways scroll: ${scene} at 1280, 1920, 2560 and 3840`, async ({ page }) => {
+    test(`no sideways scroll: ${scene} at every size`, async ({ page }) => {
       await openShot(page, scene, LAPTOP);
-      for (const size of [LAPTOP, HD, QHD, UHD]) {
+      for (const size of ALL) {
         await at(page, size);
-        await noSidewaysScroll(page, `${scene} at ${size.width}x${size.height}`);
+        await noSidewaysScroll(page, `${scene} at ${name(size)}`);
+        const inner = await page.$eval(".main-content", (el) => el.scrollWidth - el.clientWidth);
+        expect(inner, `${scene} at ${name(size)}: the page scrolls ${inner}px sideways`).toBeLessThanOrEqual(1);
       }
     });
   }

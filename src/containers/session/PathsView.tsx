@@ -54,6 +54,7 @@ import { PathSuggestion } from "../coach/PathSuggestion";
 import { HearItChip } from "../coach/HearItChip";
 import { withVariant } from "../../session/take";
 import { useIsProposalTarget } from "../coach/proposalTarget";
+import { useDeskLibrary } from "../../hooks/useDeskTier";
 import "../../styles/session.css";
 
 /*
@@ -963,8 +964,45 @@ function StepDetail({
     [progress, session.paths, path.id, step, grading],
   );
   const coachSaid = coachLineOfStep ? t(coachLineOfStep.key, coachLineOfStep.values) : null;
+  // The desk tier (a window 1800x1000 and up, Ask not docked): the notes are
+  // open in the side column, the Step's prose at a reading measure. Otherwise
+  // behind one click under the Exercises. Rendered once either way.
+  const pageRef = useRef<HTMLDivElement>(null);
+  const desk = useDeskLibrary(pageRef);
+  const notes = (
+    // The reading: why the Step, how, what you'll hear.
+    <details
+      className="session-notes session-glass session-rise"
+      data-testid="step-notes"
+      data-place={desk ? "side" : "main"}
+      open={desk || undefined}
+    >
+      <summary>
+        <span className="session-kick">{t("session.paths.techniqueNotes")}</span>
+        <span className="session-quiet">{t("session.paths.techniqueNotesHint")}</span>
+      </summary>
+      <div className="session-notes-body">
+        <div className="session-kick">{t("session.paths.why")}</div>
+        <div className="session-why">{step.why}</div>
+        <div className="session-kick">{t("session.paths.howTo")}</div>
+        {step.howTo.map((line) => (
+          <div className="session-why" key={line}>
+            {line}
+          </div>
+        ))}
+        <div className="session-kick">{t("session.paths.payoff")}</div>
+        <div className="session-why">{step.payoff}</div>
+      </div>
+    </details>
+  );
   return (
-    <div className="session-page" data-testid="step-detail" data-neck3d={neck3d}>
+    <div
+      ref={pageRef}
+      className="session-page session-step-page"
+      data-testid="step-detail"
+      data-neck3d={neck3d}
+      data-desk={desk ? "" : undefined}
+    >
       <div className="session-rise">
         <button className="session-back" onClick={onBack} data-testid="paths-back">
           <span aria-hidden="true">‹</span> {path.title}
@@ -1015,25 +1053,7 @@ function StepDetail({
               style={rise(i + 1)}
             />
           ))}
-          {/* The reading, behind one click: why the Step, how, what you'll hear. */}
-          <details className="session-notes session-glass session-rise" data-testid="step-notes">
-            <summary>
-              <span className="session-kick">{t("session.paths.techniqueNotes")}</span>
-              <span className="session-quiet">{t("session.paths.techniqueNotesHint")}</span>
-            </summary>
-            <div className="session-notes-body">
-              <div className="session-kick">{t("session.paths.why")}</div>
-              <div className="session-why">{step.why}</div>
-              <div className="session-kick">{t("session.paths.howTo")}</div>
-              {step.howTo.map((line) => (
-                <div className="session-why" key={line}>
-                  {line}
-                </div>
-              ))}
-              <div className="session-kick">{t("session.paths.payoff")}</div>
-              <div className="session-why">{step.payoff}</div>
-            </div>
-          </details>
+          {!desk && notes}
         </div>
         <aside className="session-col session-step-side">
           {runnable && (
@@ -1078,6 +1098,7 @@ function StepDetail({
               {t(honest)}
             </div>
           )}
+          {desk && notes}
         </aside>
       </div>
     </div>
