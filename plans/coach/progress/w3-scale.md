@@ -52,3 +52,15 @@ Commits bcce47338b (layout), 0a70458c48 (zoom), 2 test commits.
   scale.spec asserts the neck drawn in its slot at 1440 and 2560. Laptop proof: compare/LAPTOP-PROOF.md (0 differing
   pixels in every picture below D except a running Take caught on different notes).
 - Proof of failure: fw-shots/w3-scale/proof/round2-without-fix.txt.
+
+## Final gates (2026-12-10, on 17119f95e5, clean tree)
+
+- `tsc --noEmit` and full vitest: 54868 passed (queue job by the implementer after the last code commit).
+- Full layout suite, three shards, each with its own `--output` folder: 662 + 664 + 653 passed, 3 failed
+  (`songs-seek` "keeps your place in the music when the zoom changes", and `tour` "the result's big button on a
+  phone" at 360 and 390, both timeouts). The machine's load average was about 90 during the run. The same two
+  spec files run alone afterwards: 20 of 20 passed. On the untouched base the same specs are green.
+- An earlier three-shard run reported 61 failures. They were the shards deleting each other's `test-results/`
+  (`browserContext.close: ENOENT`), not the code: never run shards of this suite in one checkout without a
+  separate `--output` each.
+- Not verified on hardware: the real WebView2 zoom on Windows, macOS, WebKitGTK (card #178).
