@@ -128,6 +128,41 @@ test.describe("the section index", () => {
   }
 });
 
+test.describe("the section index's highlight (w3-polish settings-rail)", () => {
+  // The owner clicked PRACTICE and the rail lit DEVICES: the smooth scroll's
+  // own updates relit whichever section was passing, by largest overlap, and
+  // a short section under a tall one never won. A click now holds its tick
+  // until the scroll ends.
+  test("the clicked section is the lit one after the scroll, for every section", async ({ page }) => {
+    test.slow();
+    await openShot(page, "settings-update", { width: 1440, height: 900 });
+    const ticks = page.locator(".settings-timeline .stl-tick");
+    const n = await ticks.count();
+    expect(n, "no rail").toBeGreaterThan(3);
+    const wrong: string[] = [];
+    // Down the sheet, then back up, so both directions are walked.
+    const order = [...Array(n).keys(), ...[...Array(n).keys()].reverse().slice(1)];
+    for (const i of order) {
+      await ticks.nth(i).click({ force: true });
+      // Wait for the scroll to stop, then past the 600 ms fallback.
+      await page.evaluate(async () => {
+        const c = document.querySelector<HTMLElement>(".view-transition-wrapper")!;
+        let last = -1;
+        let still = 0;
+        while (still < 4) {
+          await new Promise((r) => setTimeout(r, 100));
+          still = c.scrollTop === last ? still + 1 : 0;
+          last = c.scrollTop;
+        }
+        await new Promise((r) => setTimeout(r, 700));
+      });
+      const lit = await ticks.evaluateAll((els) => els.findIndex((e) => e.classList.contains("stl-active")));
+      if (lit !== i) wrong.push(`clicked ${i} (${await ticks.nth(i).textContent()}), lit ${lit}`);
+    }
+    expect(wrong, "the rail lit another section than the one clicked").toEqual([]);
+  });
+});
+
 /*
  * Acceptance 4, P2-3: at 1400 the column was 718px, held by a gutter kept on
  * both sides for an index that is only on the right, and the Support page's
