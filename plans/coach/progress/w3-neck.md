@@ -328,3 +328,7 @@ Gates on the final head: `yames-w3-neck-final7` (7e32807a): tsc 0; vitest 599 fi
 settings-switch-contrast) 698 passed / 5 skipped / 0 failed; smooth.spec one worker 20 passed (18 + the two
 "[default]"). `yames-w3-neck-final8b` (a9d7ac24, the 4 px tweak): tsc 0; neck-default, runway,
 runway-align-shots, short-window 128 passed / 2 skipped; the runway built shots 12 passed; sheets rebuilt.
+
+## Merged head (2026-12-10)
+
+wave3 (zoomfix and later legs, 4f163289) merged again as 22b64910, no conflicts. Gates on that head, job `yames-w3-neck-final9`: tsc exit 0; vitest 599 files / 55041 tests passed; built shots 43; readability shots 78; layout list 699 passed, 5 skipped, 0 failed; smooth.spec (one worker) 20 passed. Follow-up cards: #182 (string letters on the 3D neck), #183 (panel ideas), #184 (items for the sizing/layout legs).
