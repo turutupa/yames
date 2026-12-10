@@ -373,7 +373,7 @@ for (const theme of ["ember", "ivory"]) {
 // out (final panel D4). Checked on the moving lane, several frames apart.
 test.describe("the Runway's chord names on a phone", () => {
   test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
-  test("a chord's name touches no mark and no chip at 412", async ({ page }) => {
+  test("a chord's name keeps 2 px off every mark and chip at 412", async ({ page }) => {
     await openShot(page, "w3-runway-chords-playing", { width: 412, height: 915 });
     await expect(page.locator(".runway-note").first()).toBeVisible();
     let seen = 0;
@@ -387,7 +387,8 @@ test.describe("the Runway's chord names on a phone", () => {
         const out: string[] = [];
         for (const n of names)
           for (const o of others)
-            if (n.left < o.right - 0.5 && n.right > o.left + 0.5 && n.top < o.bottom - 0.5 && n.bottom > o.top + 0.5)
+            // 2 px of clearance: a name that only touches the next mark reads as part of it.
+            if (n.left < o.right + 2 && n.right > o.left - 2 && n.top < o.bottom + 2 && n.bottom > o.top - 2)
               out.push(`${Math.round(n.left)},${Math.round(n.top)} over ${Math.round(o.left)},${Math.round(o.top)}`);
         return { n: names.length, out };
       });

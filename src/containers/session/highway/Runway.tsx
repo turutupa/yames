@@ -127,7 +127,7 @@ const Strip = memo(function Strip({
             mark,
             chars: o.chord.length,
             // Above the mark: the lane's room over the column's top chip, its mark and a gap.
-            above: (collapsed ? 0.5 : mid(Math.min(...o.places.map((p) => p.string)))) * height - chip / 2 - 0.12 * chip - mark - 2,
+            above: (collapsed ? 0.5 : mid(Math.min(...o.places.map((p) => p.string)))) * height - chip / 2 - 0.12 * chip - mark - 4,
           });
         return (
           <span key={`s${o.id}`}>

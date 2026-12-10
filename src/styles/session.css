@@ -6587,7 +6587,7 @@ button.session-input-chip:hover {
 }
 /* No room right of the mark (a phone): centred above it (final panel D4). */
 .runway .runway-chord[data-above] {
-  transform: translate(-50%, calc(-100% - var(--strum-mark) - 2px));
+  transform: translate(-50%, calc(-100% - var(--strum-mark) - 4px));
 }
 .runway .runway-hit {
   width: calc(var(--note, 32px) * 1.1);
