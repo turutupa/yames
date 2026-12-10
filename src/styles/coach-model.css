@@ -40,6 +40,12 @@
   font-weight: 600;
   white-space: nowrap;
 }
+/* "Coach model:" before the choice, on the desktop dock's foot (w3-polish
+   ask-model-chip): the quiet half of the chip, the choice stays the loud one. */
+.coach-model-button-key {
+  font-weight: 500;
+  color: var(--text-muted);
+}
 .coach-model-button-state {
   min-width: 0;
   overflow: hidden;
@@ -68,6 +74,10 @@
 }
 .coach-model-mark[data-state="off"] {
   display: none;
+}
+/* Labelled, Off keeps its hollow ring: it marks the state by shape. */
+.coach-model-button[data-labelled] .coach-model-mark[data-state="off"] {
+  display: inline-block;
 }
 .coach-model-mark[data-state="ready"] {
   background: currentColor;
