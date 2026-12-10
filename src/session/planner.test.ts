@@ -19,7 +19,7 @@ import { RUNNABLE_PATH_IDS, findExercise, isRunnable, laterWhyKey } from "./pack
 import { buildTake, takeSecondsOf } from "./take";
 import { isGradable } from "./progress";
 import { NO_PROGRESS } from "./progress";
-import { ALT, DAY, NOW, SWEEP, ceiling, missed, passed, progress, state, take } from "./testKit";
+import { ALT, DAY, NOW, SWEEP, ceiling, missed, onLadder, passed, progress, state, take } from "./testKit";
 
 const OPEN = "even-eighths.open-string";
 const FOUR = "even-eighths.four-fingers";
@@ -317,6 +317,41 @@ describe("the tempo", () => {
     const t = tempoFor(ALT, ex, progress({ takes: [take(OPEN, { bpm: 80 })] }));
     expect(t.bpm).toBe(80);
     expect(t.why.values.value).toBeUndefined();
+  });
+});
+
+describe("the tempo under the ladder (w3-attempt)", () => {
+  // The same Exercise (OPEN), its ladder starting at 80: 60 and 75 are learning tempos.
+  const EIGHTY = onLadder([80, 90, 100, 110], 100);
+  const onEighty: PathDoc = {
+    ...ALT,
+    steps: ALT.steps.map((s, i) => (i === 0 ? { ...s, exercises: [EIGHTY, ...s.exercises.slice(1)] } : s)),
+  };
+
+  it("a pass at a learning tempo climbs 10, not onto a rung 20 or 30 away", () => {
+    const t = tempoFor(ALT, EIGHTY, progress({ takes: [passed(OPEN, 60, 0.87)] }));
+    expect(t).toMatchObject({ bpm: 70, why: { code: "climb" } });
+  });
+
+  it("cleared by a distance it is still 10, and never past the first rung", () => {
+    expect(tempoFor(ALT, EIGHTY, progress({ takes: [passed(OPEN, 60, 0.95)] }))).toMatchObject({
+      bpm: 70,
+      why: { code: "climbFast" },
+    });
+    expect(tempoFor(ALT, EIGHTY, progress({ takes: [passed(OPEN, 75, 0.87)] })).bpm).toBe(80);
+    expect(tempoFor(ALT, EIGHTY, progress({ takes: [passed(OPEN, 75, 0.95)] })).bpm).toBe(80);
+  });
+
+  it("a miss at a learning tempo stays there: no easing below it, no jump up to the ladder", () => {
+    const t = tempoFor(ALT, EIGHTY, progress({ takes: [missed(OPEN, 60, 0.5), missed(OPEN, 60, 0.5, 2 * DAY)] }));
+    expect(t).toMatchObject({ bpm: 60, why: { code: "belowBar" } });
+  });
+
+  it("back after a break from a learning tempo: eased, never faster than where it was", () => {
+    const p = progress({ takes: [missed(OPEN, 60, 0.8, 20 * DAY)] });
+    const steps = exerciseSteps(plan(5, p, [onEighty]));
+    expect(steps[0].exerciseId).toBe(OPEN);
+    expect(steps[0].bpm).toBeLessThanOrEqual(60);
   });
 });
 

@@ -43,7 +43,18 @@
  */
 import type { Exercise } from "../paths/format";
 import { takeBarsOf, type TakeGrade } from "./grade";
-import { hasRungAbove, hasRungBelow, rungAbove, rungBelow } from "./ladder";
+import {
+  climbFrom,
+  firstRung,
+  hasRungAbove,
+  hasRungBelow,
+  hasTempoAbove,
+  hasTempoBelow,
+  rungAbove,
+  rungBelow,
+  tempoAbove,
+  tempoBelow,
+} from "./ladder";
 import type { LoopStep, PlanStep, SessionPlan } from "./planner";
 import type { TakeMeasures } from "./takeMeasures";
 import { withVariant } from "./take";
@@ -209,6 +220,33 @@ export type RunState = {
    * ready screen's one line about it. Gone when the next Take starts.
    */
   afterLoop: { loop: LoopStep; heard: LoopHeard | null } | null;
+  /**
+   * The last practice try on this step (w3-attempt): a Take the player
+   * stopped before the end, dropped, never saved. What the quiet line above
+   * the transport says. Null when there was none, when it was stopped in the
+   * count-in or bar 1, once the next Take starts, and on another step.
+   */
+  lastTry: LastTry | null;
+  /**
+   * Practice tries stopped at the current tempo on this step, in a row: back
+   * to 0 on another step, another tempo, and a Take played to its end.
+   * Counted in the Session only, never saved (`tryLine`).
+   */
+  tries: number;
+};
+
+/** A practice try, as the line after it says it (`takeAbandoned`). */
+export type LastTry = {
+  /** The bar it was stopped in, from 1 (count-in excluded). Always 2 or more here. */
+  bar: number;
+  /** Bars in the whole Take. */
+  of: number;
+  /** Share of the notes so far that were heard, 0..1; null when nothing was scored. */
+  heardPct: number | null;
+  /** Where the live dots sat, when they leaned one way. */
+  lean: "early" | "late" | null;
+  /** The tempo it was played at. */
+  bpm: number;
 };
 
 /** A warm-up's or a jam's tempo, one press of - or +: not graded, so any tempo is fine. */
@@ -255,7 +293,21 @@ export type RunEvent =
   | { type: "takeStarted"; now: number }
   /** A timed step's Start was pressed: its clock begins now. */
   | { type: "timedStart"; now: number }
+  /** The engine played the Take to its end: it is scored (`listening`). */
   | { type: "takeStopped"; now: number }
+  /**
+   * The player stopped the Take before its end, count-in included (w3-attempt):
+   * a practice try. Back to `ready`; nothing is scored, saved or counted.
+   * `bars`: the bar it stopped in, from 1, 0 in the count-in.
+   */
+  | {
+      type: "takeAbandoned";
+      bars: number;
+      totalBars: number;
+      heardPct?: number | null;
+      lean?: "early" | "late" | null;
+      now: number;
+    }
   | { type: "takeResult"; outcome: TakeOutcome; now: number }
   /** Go again, at the tempo the result proposes. */
   | { type: "again"; bpm?: number; now: number }
@@ -320,6 +372,8 @@ export const IDLE: RunState = {
   untimed: false,
   loop: null,
   afterLoop: null,
+  lastTry: null,
+  tries: 0,
 };
 
 export function currentStep(state: RunState): PlanStep | null {
@@ -344,6 +398,8 @@ function enter(state: RunState, index: number, now: number): RunState {
     ended: false,
     loop: null,
     afterLoop: null,
+    lastTry: null,
+    tries: 0,
   };
   if (step.kind === "exercise") return { ...base, phase: "ready", bpm: step.bpm };
   return {
@@ -464,13 +520,13 @@ export function runReducer(state: RunState, event: RunEvent): RunState {
     case "ready":
       switch (event.type) {
         case "takeStarted":
-          return { ...state, phase: "playing", afterLoop: null, now: event.now };
+          return { ...state, phase: "playing", afterLoop: null, lastTry: null, now: event.now };
         case "loop":
           return startLoop(state, event.loop, event.now);
         case "slower":
-          return { ...state, bpm: rungBelow(event.exercise, state.bpm), now: event.now };
+          return atTempo(state, tempoStep(state, event.exercise, "slower"), event.now);
         case "faster":
-          return { ...state, bpm: rungAbove(event.exercise, state.bpm), now: event.now };
+          return atTempo(state, tempoStep(state, event.exercise, "faster"), event.now);
         case "next":
           // Skip this. With `insert`, that step is played next (from a Step's
           // page, the next Exercise there: UX audit TODAY-2).
@@ -491,7 +547,9 @@ export function runReducer(state: RunState, event: RunEvent): RunState {
       }
 
     case "playing":
-      if (event.type === "takeStopped") return { ...state, phase: "listening", now: event.now };
+      // Played to the end: scored. A whole Take ends the run of tries.
+      if (event.type === "takeStopped") return { ...state, phase: "listening", lastTry: null, tries: 0, now: event.now };
+      if (event.type === "takeAbandoned") return abandoned(state, event);
       if (event.type === "tick") return { ...state, now: event.now };
       return state;
 
@@ -511,26 +569,11 @@ export function runReducer(state: RunState, event: RunEvent): RunState {
     case "result":
       switch (event.type) {
         case "again":
-          return {
-            ...state,
-            phase: "ready",
-            bpm: event.bpm ?? state.bpm,
-            now: event.now,
-          };
+          return { ...atTempo(state, event.bpm ?? state.bpm, event.now), phase: "ready" };
         case "slower":
-          return {
-            ...state,
-            phase: "ready",
-            bpm: rungBelow(event.exercise, state.bpm),
-            now: event.now,
-          };
+          return { ...atTempo(state, tempoStep(state, event.exercise, "slower"), event.now), phase: "ready" };
         case "faster":
-          return {
-            ...state,
-            phase: "ready",
-            bpm: rungAbove(event.exercise, state.bpm),
-            now: event.now,
-          };
+          return { ...atTempo(state, tempoStep(state, event.exercise, "faster"), event.now), phase: "ready" };
         case "next": {
           const plan = state.plan;
           const marked = { ...state, ...leaving(state) };
@@ -641,6 +684,28 @@ export function runReducer(state: RunState, event: RunEvent): RunState {
   }
 }
 
+/** The tempo moved (or not): another tempo starts the count of tries again. */
+function atTempo(state: RunState, bpm: number, now: number): RunState {
+  return { ...state, bpm, tries: bpm === state.bpm ? state.tries : 0, now };
+}
+
+/** A practice try: back to the ready screen, nothing counted (w3-attempt, design §1). */
+function abandoned(state: RunState, event: Extract<RunEvent, { type: "takeAbandoned" }>): RunState {
+  // The count-in is not a try at all; bar 1 is one, but says nothing worth a line.
+  const tried = event.bars >= 1;
+  const lastTry: LastTry | null =
+    event.bars >= 2
+      ? {
+          bar: Math.min(event.bars, Math.max(1, event.totalBars)),
+          of: event.totalBars,
+          heardPct: event.heardPct ?? null,
+          lean: event.lean ?? null,
+          bpm: state.bpm,
+        }
+      : null;
+  return { ...state, phase: "ready", lastTry, tries: tried ? state.tries + 1 : state.tries, now: event.now };
+}
+
 /** Exclude the entire hold, including time between the last timer tick and a button press. */
 function advancePausedClock(state: RunState, now: number): RunState {
   return { ...state, stepStartedAt: state.stepStartedAt + now - state.now, now };
@@ -725,7 +790,9 @@ function loopStepOf(
   bars: { fromBar: number; toBar: number },
 ): LoopStep {
   let bpm = state.bpm;
-  for (let i = 0; i < LOOP_RUNGS_DOWN; i += 1) bpm = rungBelow(exercise, bpm);
+  // Under the ladder `rungBelow` answers the first rung, faster than the Take:
+  // a loop is never faster than the Take it comes from (w3-attempt).
+  for (let i = 0; i < LOOP_RUNGS_DOWN; i += 1) bpm = Math.min(bpm, rungBelow(exercise, bpm));
   return {
     kind: "loop",
     id: `${step.id}#loop`,
@@ -1012,7 +1079,7 @@ function edgeAction(state: RunState, exercise: Exercise | null, onward: () => Bi
     case "belowBar": {
       if (!timeLeft || edgeOf(state, exercise).done) return onward();
       return last.grade.verdict === "passed" && exercise
-        ? { kind: "again", bpm: rungAbove(exercise, state.bpm), up: true }
+        ? { kind: "again", bpm: climbFrom(exercise, state.bpm), up: true }
         : { kind: "again", bpm: state.bpm };
     }
   }
@@ -1108,7 +1175,8 @@ export function bigAction(state: RunState, exercise: Exercise | null): BigAction
     case "passed": {
       if (last.grade.passesExercise || !timeLeft || !exercise) return onward();
       if (!hasRungAbove(exercise, state.bpm)) return onward();
-      const up = rungAbove(exercise, state.bpm);
+      // A pass under the ladder: 10 up, never past the first rung (w3-attempt).
+      const up = climbFrom(exercise, state.bpm);
       // P1, once more here (owner, 2026-11-20): a pass that still held the
       // bar that slipped the Take before stays at this tempo once. Once: a
       // pass here already, and the next one goes up as it always did.
@@ -1136,14 +1204,16 @@ export function tempoNudges(state: RunState, exercise: Exercise | null) {
   const step = currentStep(state);
   const locked = step?.kind === "exercise" && step.role === "test";
   const can = !locked && (state.phase === "ready" || state.phase === "result");
-  const below = !!exercise && hasRungBelow(exercise, state.bpm);
-  const above = !!exercise && hasRungAbove(exercise, state.bpm);
+  const learning = learnsBelowLadder(step);
+  const below = !!exercise && (learning ? hasTempoBelow(exercise, state.bpm) : hasRungBelow(exercise, state.bpm));
+  const above = !!exercise && (learning ? hasTempoAbove(exercise, state.bpm) : hasRungAbove(exercise, state.bpm));
   return {
     slower: can && below,
     faster: can && above,
     /**
      * Why one is off, so a disabled button can say (UX audit SES-13):
-     * "locked" on a Test out, "floor" or "ceiling" at the ladder's ends.
+     * "locked" on a Test out, "floor" or "ceiling" at the ends: on an
+     * ordinary step the floor is `LEARN_FLOOR` under the ladder (w3-attempt).
      */
     slowerWhy: locked ? ("locked" as const) : can && !below ? ("floor" as const) : null,
     fasterWhy: locked ? ("locked" as const) : can && !above ? ("ceiling" as const) : null,
@@ -1170,4 +1240,125 @@ export function eventForBigAction(action: BigAction, now: number): RunEvent | nu
     case "none":
       return null;
   }
+}
+
+// --- w3-attempt: the stepper, practice tries, the caption, the pedal ------
+
+/**
+ * The roles that climb and come down on their own: an ordinary Exercise step
+ * (`focus`, `next`, `recap`). Only these go under the ladder (the learning
+ * tempos) and remember a tempo the player sets. Test out is locked; a
+ * review, a benchmark, placement and Find my edge keep to the rungs.
+ */
+export function learnsBelowLadder(step: PlanStep | null | undefined): boolean {
+  return step?.kind === "exercise" && (step.role === "focus" || step.role === "next" || step.role === "recap");
+}
+
+/**
+ * The tempo one press of − or + goes to from here: under the ladder too on an
+ * ordinary step (`tempoBelow` / `tempoAbove`), the rungs alone on the other
+ * roles. What the runner's `slower` / `faster` move to, and what Ask's
+ * `set_tempo` proposes, so the two never disagree. Whether the press is
+ * allowed at all is `tempoNudges`.
+ */
+export function tempoStep(
+  state: Pick<RunState, "bpm" | "stepIndex"> & { plan?: SessionPlan | null },
+  exercise: Exercise,
+  way: "slower" | "faster",
+): number {
+  const step = state.plan?.steps[state.stepIndex] ?? null;
+  if (learnsBelowLadder(step)) {
+    return way === "slower" ? tempoBelow(exercise, state.bpm) : tempoAbove(exercise, state.bpm);
+  }
+  // `rungBelow` under the ladder answers the first rung: never a "slower" that is faster.
+  return way === "slower" ? Math.min(state.bpm, rungBelow(exercise, state.bpm)) : rungAbove(exercise, state.bpm);
+}
+
+/** Tries stopped at one tempo before the line offers a slower one (design v2 §5). */
+export const TRIES_BEFORE_SLOWER = 3;
+
+/** The live dots lean one way when their mean is past this many ms, over this many notes. */
+export const TRY_LEAN_MS = 15;
+export const TRY_LEAN_MIN_NOTES = 6;
+
+/** "mostly early" / "mostly late" from the live strip's deviations (negative is early), or null. */
+export function leanOfDeviations(deviations: readonly number[]): "early" | "late" | null {
+  if (deviations.length < TRY_LEAN_MIN_NOTES) return null;
+  const mean = deviations.reduce((sum, d) => sum + d, 0) / deviations.length;
+  if (mean <= -TRY_LEAN_MS) return "early";
+  if (mean >= TRY_LEAN_MS) return "late";
+  return null;
+}
+
+/**
+ * The quiet line above the transport after a practice try, on the ready
+ * screen only (design v2 §4-5):
+ * - `suggestSlower`: three tries or more stopped at `bpm`, and a slower tempo
+ *   exists (`to`): "Three tries at 80 · try 75?";
+ * - `try`: "Practice try · stopped in bar 3 of 10 · 83% of notes heard · not counted".
+ * Null: nothing to say (no try, stopped in the count-in or bar 1, a Take started since).
+ */
+export type TryLine =
+  | { kind: "suggestSlower"; bpm: number; to: number; tries: number }
+  | { kind: "try"; bar: number; of: number; heardPct: number | null; lean: "early" | "late" | null };
+
+export function tryLine(state: RunState, exercise: Exercise | null): TryLine | null {
+  if (state.phase !== "ready") return null;
+  if (state.tries >= TRIES_BEFORE_SLOWER && exercise && tempoNudges(state, exercise).slower) {
+    return { kind: "suggestSlower", bpm: state.bpm, to: tempoStep(state, exercise, "slower"), tries: state.tries };
+  }
+  const last = state.lastTry;
+  if (!last) return null;
+  return { kind: "try", bar: last.bar, of: last.of, heardPct: last.heardPct, lean: last.lean };
+}
+
+/**
+ * The one line under the stepper (design v2 §7), as data; the words are the
+ * screen's:
+ * - `learning`: under the first rung, "Learning tempo · passes at {passAt} BPM";
+ * - `below`: on the ladder under the pass tempo, "Passes at {passAt} BPM · clean so far {clean}";
+ * - `passTempo`: at or over it, "Pass tempo · clean so far {clean}".
+ * `remembered`: the step started at a tempo the player set last time and is
+ * still at it ("You set 60 last time"); null otherwise. Null when there is no
+ * Exercise step or no pass tempo.
+ */
+export type TempoCaption =
+  | { kind: "learning"; passAt: number; remembered: number | null }
+  | { kind: "below"; passAt: number; clean: number | null; remembered: number | null }
+  | { kind: "passTempo"; clean: number | null; remembered: number | null };
+
+export function tempoCaption(
+  state: RunState,
+  exercise: Exercise | null,
+  cleanTempo: number | null,
+  remembered: number | null,
+): TempoCaption | null {
+  const step = currentStep(state);
+  if (step?.kind !== "exercise" || !exercise) return null;
+  const passAt = exercise.tempo.passAtBpm;
+  if (passAt === null) return null;
+  const mine = remembered !== null && remembered === state.bpm ? remembered : null;
+  if (state.bpm < firstRung(exercise)) return { kind: "learning", passAt, remembered: mine };
+  if (state.bpm < passAt) return { kind: "below", passAt, clean: cleanTempo, remembered: mine };
+  return { kind: "passTempo", clean: cleanTempo, remembered: mine };
+}
+
+/** What one gesture of the single footswitch does (`session-pedal`). */
+export type PedalAction = "goKey" | "slower" | "restart" | "stop" | "none";
+
+/**
+ * The pedal (design v2 §2). While a Take runs (count-in included): tap
+ * restarts it into the count-in (what a fluff wants), hold stops it.
+ * Everywhere else as before: tap is the accented action (Space), double is
+ * slower, hold is "again from the top".
+ */
+export function pedalActionFor(state: RunState, gesture: "tap" | "double" | "hold"): PedalAction {
+  if (state.phase === "playing") {
+    if (gesture === "tap") return "restart";
+    if (gesture === "hold") return "stop";
+    return "none";
+  }
+  if (gesture === "tap") return "goKey";
+  if (gesture === "double") return "slower";
+  return "restart";
 }

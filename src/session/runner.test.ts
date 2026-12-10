@@ -270,16 +270,23 @@ describe("the one big next action", () => {
 });
 
 describe("tempo between Takes", () => {
-  it("moves one rung, and only when there is one", () => {
+  it("moves one rung on the ladder, then 5 at a time under it, down to the floor", () => {
     let s = afterTake(atFocus(), "belowBar");
     s = run(s, { type: "faster", exercise: EX, now: NOW });
     expect(s).toMatchObject({ phase: "ready", bpm: 70 });
     s = run(s, { type: "slower", exercise: EX, now: NOW });
     expect(s.bpm).toBe(60);
-    expect(tempoNudges(s, EX)).toMatchObject({ slower: false, faster: true });
+    // The first rung is no longer the floor (w3-attempt): the learning tempos are under it.
+    expect(tempoNudges(s, EX)).toMatchObject({ slower: true, faster: true, slowerWhy: null });
+    s = run(s, { type: "slower", exercise: EX, now: NOW });
+    expect(s.bpm).toBe(55);
+    for (let i = 0; i < 10; i += 1) s = run(s, { type: "slower", exercise: EX, now: NOW });
+    expect(s.bpm).toBe(40);
     // At the floor, Slower says why it is off (UX audit SES-13).
-    expect(tempoNudges(s, EX)).toMatchObject({ slowerWhy: "floor", fasterWhy: null });
-    expect(run(s, { type: "slower", exercise: EX, now: NOW }).bpm).toBe(60);
+    expect(tempoNudges(s, EX)).toMatchObject({ slower: false, faster: true, slowerWhy: "floor", fasterWhy: null });
+    expect(run(s, { type: "slower", exercise: EX, now: NOW }).bpm).toBe(40);
+    s = run(s, { type: "faster", exercise: EX, now: NOW });
+    expect(s.bpm).toBe(45);
   });
 
   it("cannot change while a Take runs", () => {
