@@ -32,3 +32,23 @@ differences: `~/projects/fw-shots/w3-scale/compare/` (`DIFFS.md`).
 - The neck's height-first 430 px drawing in the 500 px slot is the neck leg's camera.
 - The Take guard reads `.session-run .session-body[data-phase="playing"]`; if the attempt leg renames that
   attribute, `uiZoom.test.ts` "during a Take" still passes (it builds its own DOM): keep the attribute.
+
+## Final panel round (2026-12-10)
+Commits bcce47338b (layout), 0a70458c48 (zoom), 2 test commits.
+- A. Neck slot: cap only at D, 500 -> 720. Measured with `__NECK__.project` (diameter = 2r x 0.94 for a resting dot,
+  x1.3 for the note to play), session-playing: 1920x1080 720 px slot, 70 / 91 px (unchanged: unheld is 720);
+  2560x1440 720, 70 / 91 (500: 46 / 60; unheld 1079: 110 / 143); 3820x2149 720, 70 / 91 (unheld 1788: 187 / 244);
+  1700x900 and 2000x900 546, 51 / 67, as wave3. Data: fw-shots/w3-scale/proof/measure-1.jsonl.
+- B. Tools: no vertical centring; `safe center` on the row. C. Step two-up only from W. D. Progress header takes
+  the free width, totals 150-180 px with one-line labels. E. Keys line across the row. F. Today rows 100 px (16/16
+  padding), Swap 52 at D; remaining offsets recorded in compare/DIFFS.md.
+- G. Arrow keys stop at the radiogroup; one pending re-anchor (cancelled on a new click and on unmount); late stored
+  zoom never overwrites; webview calls chained; wheel zooms on Ctrl only; one live region; Ask dock read before the
+  first render; TAKE_RUNNING (lets `data-paused` through; Takes have no pause attribute on this branch, the
+  attempt leg's pause should add `data-paused` to the take body) with a source contract test and a browser check.
+  macOS 10.15 `setPageZoom`: no cheap guard found (no OS plugin; WebKit's user agent is frozen at 10_15_7, so JS
+  cannot tell 10.15 from later); it needs the owner's call on minimumSystemVersion or a Rust-side version check.
+- H. scale-shots waits for the neck's frames (the empty slots were capture timing: at 1440 the cap does not apply);
+  scale.spec asserts the neck drawn in its slot at 1440 and 2560. Laptop proof: compare/LAPTOP-PROOF.md (0 differing
+  pixels in every picture below D except a running Take caught on different notes).
+- Proof of failure: fw-shots/w3-scale/proof/round2-without-fix.txt.
