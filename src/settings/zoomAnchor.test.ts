@@ -79,3 +79,16 @@ describe("keeping the row under the pointer", () => {
     expect(scrollBy.mock.calls[0][0].top).toBeCloseTo(380);
   });
 });
+
+describe("the cancel", () => {
+  it("a cancelled anchor never scrolls, even when its resize or fallback comes", () => {
+    vi.useFakeTimers();
+    const { row, scrollBy, zoomed } = setup(400, 700);
+    const cancel = keepUnderPointer(row, 1, 1.25, window, 300);
+    zoomed();
+    cancel();
+    window.dispatchEvent(new Event("resize"));
+    vi.advanceTimersByTime(1000);
+    expect(scrollBy).not.toHaveBeenCalled();
+  });
+});

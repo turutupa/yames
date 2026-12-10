@@ -8,7 +8,7 @@
  * - Never for a change made in Settings: its control already shows the value
  *   (`uiZoom.ts` only feeds the toast from the keys and the wheel).
  * - One at a time: a new step replaces it and restarts its 1.6 s.
- * - No pointer events, `aria-live="polite"`, themed with the app's tokens, no
+ * - No pointer events; announced through one live region that stays mounted; themed with the app's tokens, no
  *   motion under prefers-reduced-motion (`zoom.css`).
  * - Never on the tour offer (top 44 px, centred, `tour.css`): it sits under it
  *   when that toast is up.
@@ -63,27 +63,39 @@ export function ZoomToast() {
       window.removeEventListener("resize", again);
     };
   }, [serial]);
-  if (IS_MOBILE || !shown) return null;
+  if (IS_MOBILE) return null;
+  const values = { mod: zoomMod(), base: formatZoom(1, i18n.language) };
+  // What a screen reader says: one live region, always mounted, whose words
+  // change (a region mounted fresh with its words is often not announced).
+  const said = shown
+    ? `${formatZoom(shown.value, i18n.language)} · ${String(t("settings.appearance.zoomToastBack", values)).replace(/<\/?k>/g, "")}`
+    : "";
   return (
-    <div
-      // Keyed on the serial, so a new step restarts its fade.
-      key={shown.serial}
-      className="zoom-toast"
-      data-testid="zoom-toast"
-      role="status"
-      aria-live="polite"
-      style={shown.style}
-    >
-      <b className="zoom-toast-value">{formatZoom(shown.value, i18n.language)}</b>
-      <span className="zoom-toast-sep" aria-hidden="true" />
-      <span className="zoom-toast-back">
-        <Trans
-          i18nKey="settings.appearance.zoomToastBack"
-          t={t}
-          values={{ mod: zoomMod(), base: formatZoom(1, i18n.language) }}
-          components={{ k: <kbd className="zoom-key" /> }}
-        />
-      </span>
-    </div>
+    <>
+      <div className="zoom-toast-live" data-testid="zoom-toast-live" role="status" aria-live="polite">
+        {said}
+      </div>
+      {shown && (
+        <div
+          // Keyed on the serial, so a new step restarts its fade.
+          key={shown.serial}
+          className="zoom-toast"
+          data-testid="zoom-toast"
+          aria-hidden="true"
+          style={shown.style}
+        >
+          <b className="zoom-toast-value">{formatZoom(shown.value, i18n.language)}</b>
+          <span className="zoom-toast-sep" />
+          <span className="zoom-toast-back">
+            <Trans
+              i18nKey="settings.appearance.zoomToastBack"
+              t={t}
+              values={values}
+              components={{ k: <kbd className="zoom-key" /> }}
+            />
+          </span>
+        </div>
+      )}
+    </>
   );
 }

@@ -82,4 +82,28 @@ describe("a Step's Technique notes", () => {
     expect(notes).toHaveLength(1);
     expect(notes[0].closest(".session-step-main")).not.toBeNull();
   });
+
+  it("with Ask docked from the start, the notes never pass through the side column", () => {
+    stubMedia(true);
+    const host = inMainBody();
+    host.parentElement!.setAttribute("data-ask", "");
+    const seen: string[] = [];
+    const read = (records: MutationRecord[]) => {
+      for (const r of records)
+        for (const n of r.addedNodes)
+          if (n instanceof HTMLElement) {
+            for (const d of [n, ...n.querySelectorAll("[data-testid=step-notes]")])
+              if (d.getAttribute("data-testid") === "step-notes") seen.push(d.getAttribute("data-place") ?? "");
+          }
+    };
+    const mo = new MutationObserver(read);
+    mo.observe(document.body, { childList: true, subtree: true });
+    openStep(host);
+    read(mo.takeRecords());
+    mo.disconnect();
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen).not.toContain("side");
+    expect(screen.getAllByTestId("step-notes")).toHaveLength(1);
+  });
 });
+

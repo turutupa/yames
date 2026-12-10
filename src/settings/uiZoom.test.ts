@@ -6,7 +6,8 @@
  */
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import fs from "node:fs";
-import { mockInvoke } from "../test/mocks";
+import { load } from "@tauri-apps/plugin-store";
+import { mockInvoke, setInvokeResponse } from "../test/mocks";
 import { installSettings, type FakeStore } from "../test/parity/store";
 import {
   applyStoredUiZoom,
@@ -16,6 +17,7 @@ import {
   setUiZoom,
   subscribeZoomToast,
   takeRunning,
+  TAKE_RUNNING,
   type ZoomToastEvent,
   snapZoom,
   stepZoom,
@@ -328,5 +330,70 @@ describe("during a Take", () => {
     await flush();
     off();
     expect(zoomCalls()).toEqual([{ label: "main", value: 1.1 }]);
+  });
+});
+
+describe("the tech review's fixes", () => {
+  it("one webview call at a time, in order: key repeat cannot end on a stale step", async () => {
+    const pending: Array<() => void> = [];
+    setInvokeResponse(ZOOM_CMD, () => new Promise<void>((r) => pending.push(r)));
+    setUiZoom(0.9, "keys");
+    setUiZoom(0.8, "keys");
+    setUiZoom(0.75, "keys");
+    await flush();
+    // The first is in flight; the rest wait for it.
+    expect(zoomCalls().map((a) => (a as { value: number }).value)).toEqual([0.9]);
+    while (pending.length) {
+      pending.shift()!();
+      await flush();
+    }
+    expect(zoomCalls().map((a) => (a as { value: number }).value)).toEqual([0.9, 0.8, 0.75]);
+  });
+
+  it("a stored zoom that arrives late never overwrites one the player chose meanwhile", async () => {
+    store.values.set(UI_ZOOM_KEY, 1.5);
+    let release: () => void = () => {};
+    const gate = new Promise<void>((r) => (release = r));
+    const raw = (await load("settings.json")) as unknown as { get: (k: string) => Promise<unknown> };
+    const get = raw.get;
+    raw.get = async (k: string) => {
+      await gate;
+      return get(k);
+    };
+    const startup = applyStoredUiZoom(10_000);
+    setUiZoom(0.8, "keys");
+    release();
+    await startup;
+    await flush();
+    expect(getUiZoom()).toBe(0.8);
+    expect(zoomCalls().map((a) => (a as { value: number }).value)).toEqual([0.8]);
+  });
+
+  it("the wheel zooms with Ctrl only: ⌘ and the wheel scrolls on a Mac, Ctrl+wheel (a pinch) zooms there", async () => {
+    uninstall = installZoomInput(window, true);
+    const cmdWheel = wheel({ deltaY: -100, metaKey: true });
+    await flush();
+    expect(cmdWheel.defaultPrevented).toBe(false);
+    expect(zoomCalls()).toEqual([]);
+    const pinch = wheel({ deltaY: -100, ctrlKey: true });
+    await flush();
+    expect(pinch.defaultPrevented).toBe(true);
+    expect(zoomCalls()).toEqual([{ label: "main", value: 1.1 }]);
+  });
+
+  it("a paused Take (a body marked data-paused) lets the zoom through", () => {
+    const page = document.createElement("div");
+    page.className = "session-page session-run";
+    const body = document.createElement("div");
+    body.className = "session-body";
+    body.dataset.phase = "playing";
+    body.setAttribute("data-paused", "");
+    page.appendChild(body);
+    document.body.appendChild(page);
+    expect(takeRunning()).toBe(false);
+    body.removeAttribute("data-paused");
+    expect(takeRunning()).toBe(true);
+    expect(document.querySelector(TAKE_RUNNING)).toBe(body);
+    page.remove();
   });
 });

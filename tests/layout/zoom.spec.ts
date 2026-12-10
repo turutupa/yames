@@ -77,6 +77,35 @@ test.describe("the Zoom row", () => {
   }
 });
 
+test.describe("the keys line", () => {
+  for (const size of [
+    { width: 1920, height: 1080 },
+    { width: 2560, height: 1440 },
+  ]) {
+    test(`at most two lines, never "100%." alone, at ${size.width}x${size.height}`, async ({ page }) => {
+      await openShot(page, "settings-update", size);
+      const row = await zoomRow(page);
+      const m = await row.evaluate((el) => {
+        const keys = el.querySelector('[data-testid="zoom-keys"]')!;
+        const range = document.createRange();
+        range.selectNodeContents(keys);
+        const tops = [...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top));
+        const lines = [...new Set(tops)].sort((a, b) => a - b);
+        // Merge tops within a few px (a chip sits a little higher than the text beside it).
+        const merged = lines.filter((t, i) => i === 0 || t - lines[i - 1] > 8);
+        const last = [...range.getClientRects()].filter((r) => r.width > 0).filter((r) => Math.round(r.top) >= merged[merged.length - 1] - 8);
+        const width = (el.querySelector(".zoom-row-inner") as HTMLElement).getBoundingClientRect().width;
+        const keysWidth = keys.getBoundingClientRect().width;
+        return { lines: merged.length, lastWidth: last.reduce((w, r) => w + r.width, 0), width, keysWidth };
+      });
+      const where = `${size.width}x${size.height}`;
+      expect(m.lines, `${where}: lines of the keys line`).toBeLessThanOrEqual(2);
+      if (m.lines === 2) expect(m.lastWidth, `${where}: the second line is more than a word`).toBeGreaterThan(80);
+      expect(m.keysWidth, `${where}: the keys line runs the row's width`).toBeGreaterThanOrEqual(m.width - 1);
+    });
+  }
+});
+
 test.describe("the zoom toast", () => {
   // Ctrl+0 at 100%: the toast shows and the page keeps its zoom. The harness
   // can only imitate the webview's zoom with CSS `zoom` (mockIpc.ts), which
@@ -92,7 +121,7 @@ test.describe("the zoom toast", () => {
     const m = await page.evaluate(() => {
       const r = (s: string) => document.querySelector(s)!.getBoundingClientRect().toJSON() as DOMRect;
       const t = document.querySelector('[data-testid="zoom-toast"]')!;
-      return { toast: r('[data-testid="zoom-toast"]'), offer: r('[data-testid="tour-offer"]'), content: r(".main-content"), pe: getComputedStyle(t).pointerEvents, live: t.getAttribute("aria-live") };
+      return { toast: r('[data-testid="zoom-toast"]'), offer: r('[data-testid="tour-offer"]'), content: r(".main-content"), pe: getComputedStyle(t).pointerEvents, live: document.querySelector('[data-testid="zoom-toast-live"]')!.getAttribute("aria-live") };
     });
     expect(m.pe).toBe("none");
     expect(m.live).toBe("polite");

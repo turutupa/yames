@@ -67,6 +67,19 @@ export function stepZoom(current: number, dir: 1 | -1): number {
 
 let zoom = 1;
 const listeners = new Set<() => void>();
+/** Bumped by every change the player makes, so a late start-up read never overwrites one. */
+let changes = 0;
+
+/**
+ * The webview's zoom, one call at a time and in order: key repeat sends a
+ * step per repeat, and calls that overlap could land in any order and leave
+ * the window on a stale step. Each waits for the one before it.
+ */
+let applying: Promise<void> = Promise.resolve();
+function applyZoom(value: number): Promise<void> {
+  applying = applying.then(() => setWebviewZoom(value)).catch(() => {});
+  return applying;
+}
 
 export function getUiZoom(): number {
   return zoom;
@@ -104,11 +117,12 @@ export function subscribeZoomToast(fn: (e: ZoomToastEvent) => void): () => void 
 export function setUiZoom(value: number, source: ZoomSource = "settings"): void {
   if (IS_MOBILE) return;
   const next = snapZoom(value);
+  changes++;
   if (next !== zoom) {
     zoom = next;
     listeners.forEach((fn) => fn());
   }
-  void setWebviewZoom(next).catch(() => {});
+  void applyZoom(next);
   void storeSave(UI_ZOOM_KEY, next).catch(() => {});
   if (source !== "settings") {
     const event = { value: next, serial: ++toastSerial };
@@ -132,10 +146,16 @@ export function resetZoom(source: ZoomSource = "settings"): void {
  * Whether a Take is counting in or running: the Session's take screen says
  * so on its body (`data-phase="playing"`, SessionView.tsx; the runner's
  * "playing" is "a Take is running, count-in included"). Read from the page,
- * so the zoom needs nothing from the Session's components.
+ * so the zoom needs nothing from the Session's components. A body marked
+ * `data-paused` (the timed blocks have it; a paused Take, if it gets one) is
+ * not running: the zoom is allowed there.
+ *
+ * SessionView.tsx must keep these names: `SessionView.zoomContract.test.ts`
+ * and scale.spec.ts fail if they go. Change TAKE_RUNNING with them.
  */
+export const TAKE_RUNNING = '.session-run .session-body[data-phase="playing"]:not([data-paused])';
 export function takeRunning(doc: Document = document): boolean {
-  return !!doc.querySelector('.session-run .session-body[data-phase="playing"]');
+  return !!doc.querySelector(TAKE_RUNNING);
 }
 
 /**
@@ -145,15 +165,18 @@ export function takeRunning(doc: Document = document): boolean {
  */
 export async function applyStoredUiZoom(capMs = 400): Promise<void> {
   if (IS_MOBILE) return;
+  const before = changes;
   const work = (async () => {
     const stored = await storeLoad<number>(UI_ZOOM_KEY);
     if (stored === undefined || stored === null) return;
+    // The player already chose a zoom while the store was answering: theirs stands.
+    if (changes !== before) return;
     const value = snapZoom(stored);
     if (value !== zoom) {
       zoom = value;
       listeners.forEach((fn) => fn());
     }
-    await setWebviewZoom(value);
+    await applyZoom(value);
   })().catch(() => {});
   await Promise.race([work, new Promise<void>((r) => setTimeout(r, capMs))]);
 }
@@ -161,6 +184,7 @@ export async function applyStoredUiZoom(capMs = 400): Promise<void> {
 /** For tests: back to 100% with nobody listening to a stale value. */
 export function resetUiZoomForTest(value = 1): void {
   zoom = value;
+  applying = Promise.resolve();
   listeners.forEach((fn) => fn());
 }
 
@@ -213,8 +237,10 @@ export function installZoomInput(target: Window = window, mac: boolean = IS_MAC)
   };
   let acc = 0;
   let lastWheel = 0;
+  // Ctrl only, on every OS: ⌘ and the wheel scrolls on a Mac, and a
+  // trackpad's pinch arrives as Ctrl+wheel there.
   const onWheel = (e: WheelEvent) => {
-    if (!(mac ? e.metaKey || e.ctrlKey : e.ctrlKey)) return;
+    if (!e.ctrlKey) return;
     if (e.defaultPrevented) return;
     // Always, so the webview's own zoom never applies on top of ours.
     e.preventDefault();

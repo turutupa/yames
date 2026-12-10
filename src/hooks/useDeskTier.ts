@@ -12,7 +12,7 @@
  * has `data-ask`): the dock takes ~420 px back and the page falls back to the
  * laptop layout. Always no on a phone.
  */
-import { useEffect, useState, type RefObject } from "react";
+import { useLayoutEffect, useState, type RefObject } from "react";
 import { IS_MOBILE } from "../platform";
 import { useMediaQuery } from "./useMediaQuery";
 
@@ -22,8 +22,12 @@ export const DESK_QUERY = "(min-width: 1800px) and (min-height: 1000px)";
 /** Whether the page holding `ref` gets the desk layout. */
 export function useDeskLibrary(ref: RefObject<HTMLElement | null>): boolean {
   const desk = useMediaQuery(DESK_QUERY);
-  const [askDocked, setAskDocked] = useState(false);
-  useEffect(() => {
+  // Read before the first render, so the notes start where they belong
+  // rather than render in the side column for a frame and move.
+  const [askDocked, setAskDocked] = useState(
+    () => typeof document !== "undefined" && !!document.querySelector(".main-body[data-ask]"),
+  );
+  useLayoutEffect(() => {
     const body = ref.current?.closest(".main-body");
     if (!body) return;
     const read = () => setAskDocked(body.hasAttribute("data-ask"));

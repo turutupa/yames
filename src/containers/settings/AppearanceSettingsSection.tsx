@@ -164,9 +164,16 @@ function ZoomRow() {
   const zoom = useUiZoom();
   const rowRef = useRef<HTMLDivElement>(null);
   const groupRef = useRef<HTMLDivElement>(null);
+  // The anchor still waiting for its resize: a second click inside its
+  // fallback replaces it (both would scroll), and leaving Settings drops it.
+  const cancelAnchor = useRef<(() => void) | null>(null);
+  useEffect(() => () => cancelAnchor.current?.(), []);
   const choose = (value: number) => {
     const before = getUiZoom();
-    if (rowRef.current && value !== before) keepUnderPointer(rowRef.current, before, value);
+    if (rowRef.current && value !== before) {
+      cancelAnchor.current?.();
+      cancelAnchor.current = keepUnderPointer(rowRef.current, before, value);
+    }
     setUiZoom(value, "settings");
   };
   // Arrow keys move the choice, as in any radiogroup; the focus follows it.
@@ -176,6 +183,8 @@ function ZoomRow() {
     const to = e.key === "Home" ? 0 : e.key === "End" ? ZOOM_STEPS.length - 1 : dir ? Math.min(ZOOM_STEPS.length - 1, Math.max(0, at + dir)) : -1;
     if (to < 0) return;
     e.preventDefault();
+    // Taken here: the window's hotkeys would also read ↑ / ↓ as tempo up / down.
+    e.stopPropagation();
     choose(ZOOM_STEPS[to]);
     groupRef.current?.querySelectorAll<HTMLButtonElement>('[role="radio"]')[to]?.focus();
   };
@@ -185,15 +194,17 @@ function ZoomRow() {
         <div className="setting-label">
           <label id="setting-zoom-label">{t("settings.appearance.zoom")}</label>
           <span className="setting-hint">{t("settings.appearance.zoomHint")}</span>
-          <span className="zoom-keys" data-testid="zoom-keys">
-            <Trans
-              i18nKey="settings.appearance.zoomKeys"
-              t={t}
-              values={{ mod: zoomMod(), base: formatZoom(1, i18n.language) }}
-              components={{ k: <kbd className="zoom-key" /> }}
-            />
-          </span>
         </div>
+        {/* Under the label and the control, across the row: one line on a
+            desktop width, never "100%." alone on a second. */}
+        <span className="zoom-keys" data-testid="zoom-keys">
+          <Trans
+            i18nKey="settings.appearance.zoomKeys"
+            t={t}
+            values={{ mod: zoomMod(), base: formatZoom(1, i18n.language) }}
+            components={{ k: <kbd className="zoom-key" /> }}
+          />
+        </span>
         <div
           className="toggle-group zoom-seg"
           role="radiogroup"

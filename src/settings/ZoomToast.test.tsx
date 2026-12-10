@@ -36,9 +36,24 @@ describe("the zoom toast", () => {
     press("-", "Minus");
     const toast = screen.getByTestId("zoom-toast");
     expect(toast.textContent).toBe("90%Ctrl 0 back to 100%");
-    expect(toast.getAttribute("aria-live")).toBe("polite");
+    expect(toast.getAttribute("aria-hidden")).toBe("true");
     expect(toast.querySelector("kbd")?.textContent).toBe("Ctrl 0");
     expect(toast.className).toBe("zoom-toast");
+  });
+
+  it("is announced through one live region that stays mounted and changes its words", () => {
+    render(<ZoomToast />);
+    const live = screen.getByTestId("zoom-toast-live");
+    expect(live.getAttribute("aria-live")).toBe("polite");
+    expect(live.textContent).toBe("");
+    press("-", "Minus");
+    expect(screen.getByTestId("zoom-toast-live")).toBe(live);
+    expect(live.textContent).toBe("90% · Ctrl 0 back to 100%");
+    press("-", "Minus");
+    expect(screen.getByTestId("zoom-toast-live")).toBe(live);
+    expect(live.textContent).toBe("80% · Ctrl 0 back to 100%");
+    act(() => vi.advanceTimersByTime(ZOOM_TOAST_MS));
+    expect(screen.getByTestId("zoom-toast-live")).toBe(live);
   });
 
   it("one at a time: a new step replaces it and restarts its 1.6 s", () => {

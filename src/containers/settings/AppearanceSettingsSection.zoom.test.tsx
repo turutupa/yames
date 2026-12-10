@@ -118,4 +118,40 @@ describe("the Zoom row", () => {
     expect(keep).toHaveBeenCalledWith(row, 1, 0.8);
     keep.mockRestore();
   });
+
+  it("two clicks inside one re-anchor: the first is cancelled, so only the last scrolls; leaving Settings cancels it too", () => {
+    const cancels: Array<ReturnType<typeof vi.fn>> = [];
+    const keep = vi.spyOn(anchor, "keepUnderPointer").mockImplementation(() => {
+      const c = vi.fn();
+      cancels.push(c);
+      return c;
+    });
+    const { unmount } = render(
+      <AppearanceSettingsSection themeId="default" setTheme={vi.fn()} viewTransitions="smooth" setViewTransitions={vi.fn()} animationStyle="fade" setAnimationStyle={vi.fn()} />,
+    );
+    fireEvent.click(within(group()).getByRole("radio", { name: "80%" }));
+    fireEvent.click(within(group()).getByRole("radio", { name: "67%" }));
+    expect(cancels).toHaveLength(2);
+    expect(cancels[0]).toHaveBeenCalledTimes(1);
+    expect(cancels[1]).not.toHaveBeenCalled();
+    unmount();
+    expect(cancels[1]).toHaveBeenCalledTimes(1);
+    keep.mockRestore();
+  });
+
+  it("the arrow keys stay in the control: the window's hotkeys (tempo up / down) never see them", () => {
+    mount();
+    const seen: string[] = [];
+    const onDoc = (e: KeyboardEvent) => seen.push(e.key);
+    document.addEventListener("keydown", onDoc);
+    window.addEventListener("keydown", onDoc);
+    fireEvent.keyDown(group(), { key: "ArrowDown" });
+    fireEvent.keyDown(group(), { key: "ArrowUp" });
+    fireEvent.keyDown(group(), { key: "Home" });
+    // A key the control does not use still goes on.
+    fireEvent.keyDown(group(), { key: "a" });
+    document.removeEventListener("keydown", onDoc);
+    window.removeEventListener("keydown", onDoc);
+    expect(seen).toEqual(["a", "a"]);
+  });
 });

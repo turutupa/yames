@@ -89,15 +89,27 @@
 .zoom-row-inner {
   display: grid;
   grid-template-columns: minmax(200px, 1fr) auto;
+  grid-template-areas:
+    "label seg"
+    "keys keys";
   align-items: start;
-  gap: 10px 16px;
+  gap: 6px 16px;
+}
+.zoom-row-inner > .setting-label {
+  grid-area: label;
+}
+.zoom-row-inner > .zoom-seg {
+  grid-area: seg;
+}
+.zoom-row-inner > .zoom-keys {
+  grid-area: keys;
 }
 .zoom-row .setting-label {
   min-width: 200px;
   padding-top: 4px;
 }
 .zoom-keys {
-  margin-top: 6px;
+  margin-top: 0;
   color: var(--text-secondary);
   font-size: 13px;
   line-height: 1.9;
@@ -122,6 +134,10 @@
 @container (max-width: 720px) {
   .zoom-row-inner {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "label"
+      "keys"
+      "seg";
   }
   .setting-row.zoom-row .toggle-group.zoom-seg {
     display: grid;
@@ -138,4 +154,14 @@
   .setting-row.zoom-row .toggle-group.zoom-seg {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+}
+
+/* The toast's words for a screen reader: always there, never seen. */
+.zoom-toast-live {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
