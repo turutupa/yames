@@ -103,6 +103,10 @@ pub mod capture_outbox;
 mod take_video;
 pub mod timing;
 mod tts;
+// "Get beta updates": the updater's feed chosen at run time (card #156). A
+// phone has the two commands too, refusing (no desktop updater there).
+mod update_channel;
+use update_channel::{update_check, update_install};
 mod voices;
 
 /// Everything `src/bin/click-jitter-probe.rs` needs, and nothing more.
@@ -336,7 +340,8 @@ pub fn run() {
             commands::announce_opened_paths(app, &argv, std::path::Path::new(&cwd));
         }))
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(tauri_plugin_process::init());
+        .plugin(tauri_plugin_process::init())
+        .manage(update_channel::PendingUpdate::default());
 
     let builder = builder
         .plugin(tauri_plugin_store::Builder::default().build())
@@ -361,6 +366,8 @@ pub fn run() {
             // Restore saved settings from store
             {
                 let store = app.store("settings.json")?;
+                // Read before anything below writes to it (the instrument migration does).
+                let fresh_store = store.is_empty();
                 let mut s = shared_state.lock().unwrap();
                 if let Some(v) = store.get("bpm").and_then(|v| v.as_u64()) {
                     s.bpm = (v as u16).clamp(20, 300);
@@ -383,8 +390,12 @@ pub fn run() {
                 if let Some(v) = store.get("accentColor").and_then(|v| v.as_str().map(String::from)) {
                     s.accent_color = v;
                 }
-                if let Some(v) = store.get("theme").and_then(|v| v.as_str().map(String::from)) {
+                let stored_theme = store.get("theme").and_then(|v| v.as_str().map(String::from));
+                if let Some(v) = crate::state::restored_theme(fresh_store, stored_theme.as_deref()) {
                     s.theme = v;
+                }
+                if fresh_store {
+                    store.set(crate::state::FRESH_STORE_KEY, serde_json::json!(true));
                 }
                 if let Some(v) = store.get("volume").and_then(|v| v.as_f64()) {
                     let vol = (v as f32).clamp(0.0, 1.0);
@@ -886,6 +897,8 @@ pub fn run() {
             set_instrument,
             set_volume,
             app_ready,
+            update_check,
+            update_install,
             show_main,
             show_floating,
             save_window_position,

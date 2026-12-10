@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { storeLoad } from "./ipc";
+import { whenThemePainted } from "./themes";
 import { IS_MOBILE } from "./platform";
 import i18n from "./i18n";
 import { MainWindow } from "./containers/main-window/MainWindow";
@@ -12,13 +13,28 @@ function getWindowLabel(): string {
   return params.get("window") || "main";
 }
 
+/** The longest the hidden window waits for its theme before it is shown anyway. */
+const THEME_WAIT_MS = 1000;
+
 export default function App() {
   const [windowLabel] = useState(getWindowLabel);
 
   useEffect(() => {
     // Signal Rust that the frontend is ready. app_ready() sets the
-    // final window position and calls show().
-    invoke("app_ready").catch(console.error);
+    // final window position and calls show(). The backend's theme is
+    // painted first (by useMetronome, once the backend has answered), so the
+    // window's first frame is in it: a fresh install opens in Ember, not in
+    // Mono then Ember (card #161). One IPC round trip before the show, and
+    // never more than THEME_WAIT_MS.
+    let shown = false;
+    const show = () => {
+      if (shown) return;
+      shown = true;
+      invoke("app_ready").catch(console.error);
+    };
+    void whenThemePainted().then(show);
+    const late = window.setTimeout(show, THEME_WAIT_MS);
+    return () => window.clearTimeout(late);
   }, []);
 
   useEffect(() => {

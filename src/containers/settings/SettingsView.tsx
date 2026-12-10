@@ -57,6 +57,10 @@ interface SettingsViewProps {
   androidBeta?: AndroidBetaUpdate;
   /** Absent on a phone: the in-app updater is desktop-only. */
   downloadAndInstallUpdate?: () => Promise<void>;
+  /** "Get beta updates" (About → Updates, card #156). */
+  betaUpdates?: boolean;
+  betaUpdatesKnown?: boolean;
+  setBetaUpdates?: (on: boolean) => void;
 
   // General
   autoCheckUpdates: boolean;
@@ -171,6 +175,9 @@ export function SettingsView({
   appVersion,
   doUpdateCheck,
   downloadAndInstallUpdate,
+  betaUpdates,
+  betaUpdatesKnown,
+  setBetaUpdates,
   newerVersion = NEVER_NEWER,
   androidBeta = NO_ANDROID_BETA,
   autoCheckUpdates,
@@ -422,6 +429,9 @@ export function SettingsView({
         latestVersion={latestVersion}
         onInstallUpdate={handleInstallUpdate}
         onCheckUpdate={doUpdateCheck}
+        betaUpdates={betaUpdates}
+        betaUpdatesKnown={betaUpdatesKnown}
+        onBetaUpdates={setBetaUpdates}
       />
     </>
   );

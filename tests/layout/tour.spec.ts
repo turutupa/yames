@@ -193,6 +193,55 @@ test.describe("Show me around, on a phone", () => {
 });
 
 /**
+ * A target just under the phone's sticky top bar (card #163, fw-phonebar): the
+ * page scrolls under the bar, so a target whose top is a little above the bar's
+ * bottom is on screen by the window's measure and hidden by the bar. The tour
+ * must scroll it clear, as it does one above the window.
+ */
+test.describe("Show me around, under the phone's top bar", () => {
+  test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
+  test("scrolls a target out from under the sticky bar", async ({ page }) => {
+    test.slow();
+    // Short, so Today has room to scroll.
+    await openShot(page, "tour-learn", { width: 390, height: 560 });
+    await page.evaluate(() => {
+      document.documentElement.style.setProperty("--safe-top", "32px");
+      document.documentElement.style.setProperty("--safe-bottom", "24px");
+    });
+    const plan = targetOf(LEARN_STOPS[0]);
+    expect(LEARN_STOPS[0].view).toBe("today");
+    expect(LEARN_STOPS[1].view).toBe("today");
+    await stopSettled(page, 0);
+    await page.locator(".tour-btn-primary").click();
+    await stopSettled(page, 1);
+    // Put the first stop's target 24px under the bar's bottom edge, then go back to it.
+    const placed = await page.evaluate((sel) => {
+      const scroller = document.querySelector(".main-content")!;
+      const bar = document.querySelector(".main-header")!.getBoundingClientRect();
+      const el = [...document.querySelectorAll(sel)].find((n) => n.getBoundingClientRect().height > 0)!;
+      const want = scroller.scrollTop + el.getBoundingClientRect().top - (bar.bottom - 24);
+      scroller.scrollTop = want;
+      return { want, got: scroller.scrollTop, top: el.getBoundingClientRect().top, barBottom: bar.bottom };
+    }, plan);
+    expect(Math.round(placed.got), `Today cannot scroll that far: ${JSON.stringify(placed)}`).toBe(Math.round(placed.want));
+    expect(placed.top, "the target is not under the bar").toBeLessThan(placed.barBottom);
+    expect(placed.top, "the target is above the window, which the tour already handled").toBeGreaterThanOrEqual(0);
+    await page.locator(".tour-card-nav .tour-btn-ghost").click();
+    await stopSettled(page, 0);
+    await expect(async () => {
+      const m = await page.evaluate((sel) => {
+        const bar = document.querySelector(".main-header")!.getBoundingClientRect();
+        const el = [...document.querySelectorAll(sel)].find((n) => n.getBoundingClientRect().height > 0)!;
+        const r = el.getBoundingClientRect();
+        return { top: r.top, barBottom: bar.bottom, ring: document.querySelector(".tour-ring")!.getBoundingClientRect().top };
+      }, plan);
+      expect(m.top, `the target is still under the bar ${JSON.stringify(m)}`).toBeGreaterThanOrEqual(m.barBottom - 0.5);
+      expect(m.ring, `the spotlight is still on the bar ${JSON.stringify(m)}`).toBeGreaterThanOrEqual(m.barBottom - 12);
+    }).toPass({ timeout: 6_000, intervals: [150, 350, 700] });
+  });
+});
+
+/**
  * The result on a phone, in every theme (owner, 2026-11-18): the big button on
  * one line ("Go again, up to 90 BPM" took two in Aurora at 390 px), the
  * number inside its column (Neon's "87%" ran off the screen), and Slower,
