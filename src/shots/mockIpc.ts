@@ -2396,6 +2396,8 @@ export function installShotMock(shot: Shot, theme: string): void {
     // to set, so the harness records the call and shows something like it
     // with CSS `zoom` — close, not the same (vw, vh and the media queries do
     // not follow it the way they follow the real thing).
+    // `?zoomUnsupported=1`: a Mac older than macOS 11 (card #178).
+    if (cmd === "ui_zoom_supported") return !new URLSearchParams(location.search).has("zoomUnsupported");
     if (cmd === "plugin:webview|set_webview_zoom") {
       const value = Number(a?.value) || 1;
       const w = window as unknown as { __yamesZoomCalls?: number[] };

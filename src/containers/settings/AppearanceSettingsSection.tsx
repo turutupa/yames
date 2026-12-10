@@ -2,7 +2,7 @@ import { useEffect, useRef, type Dispatch, type KeyboardEvent, type SetStateActi
 import { Trans, useTranslation } from "react-i18next";
 import { storeSave } from "../../ipc";
 import { IS_MOBILE } from "../../platform";
-import { getUiZoom, setUiZoom, useUiZoom, ZOOM_STEPS } from "../../settings/uiZoom";
+import { getUiZoom, setUiZoom, useUiZoom, useUiZoomSupported, ZOOM_STEPS } from "../../settings/uiZoom";
 import { formatZoom, zoomMod } from "../../settings/ZoomToast";
 import { keepUnderPointer } from "../../settings/zoomAnchor";
 import "../../styles/zoom.css";
@@ -58,7 +58,7 @@ export function AppearanceSettingsSection({
           </button>
         ))}
       </div>
-      {!IS_MOBILE && <ZoomRow />}
+      {!IS_MOBILE && <ZoomSetting />}
       <div className="setting-row">
         <div className="setting-label">
           <label>{t("settings.appearance.viewAnimations")}</label>
@@ -154,6 +154,27 @@ function Neck3dRow() {
             {t("settings.appearance.neck3dRetry")}
           </button>
         )}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * On a Mac older than macOS 11 the webview has no zoom (card #178,
+ * `src-tauri/src/ui_zoom.rs`): the row says so plainly instead of offering a
+ * control that would do nothing. While the app has not answered yet (a few
+ * milliseconds after start-up) the control shows.
+ */
+function ZoomSetting() {
+  const { t } = useTranslation();
+  if (useUiZoomSupported() !== false) return <ZoomRow />;
+  return (
+    <div className="setting-row" data-testid="setting-zoom">
+      <div className="setting-label">
+        <label>{t("settings.appearance.zoom")}</label>
+        <span className="setting-hint" data-testid="zoom-unsupported">
+          {t("settings.appearance.zoomNeedsMacos11")}
+        </span>
       </div>
     </div>
   );

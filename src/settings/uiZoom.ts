@@ -25,6 +25,11 @@
  *   which is also how the binding recorder keeps them.
  * - A phone has none of it (`IS_MOBILE`): no keys, no wheel, no Settings row,
  *   no call to the webview.
+ * - Neither has a Mac older than macOS 11 (card #178): its webview has no
+ *   zoom, and the call would crash the app (`src-tauri/src/ui_zoom.rs`).
+ *   The app asks once (`zoomSupport`); every call to the webview waits for a
+ *   "yes" first, the keys and the wheel stand aside until then, and Settings
+ *   says "Zoom needs macOS 11 or later" instead of the control.
  * - Every change says where it came from (`ZoomSource`). One from the keys or
  *   the wheel is announced by the zoom toast (`ZoomToast.tsx`): Ctrl+wheel is
  *   easy to hit by accident, and a window that suddenly got smaller must say
@@ -35,7 +40,7 @@
  */
 import { useEffect, useSyncExternalStore } from "react";
 import { IS_MAC } from "../hotkeys";
-import { setWebviewZoom, storeLoad, storeSave } from "../ipc";
+import { setWebviewZoom, storeLoad, storeSave, uiZoomSupported } from "../ipc";
 import { IS_MOBILE } from "../platform";
 
 export const UI_ZOOM_KEY = "uiZoom";
@@ -77,8 +82,50 @@ let changes = 0;
  */
 let applying: Promise<void> = Promise.resolve();
 function applyZoom(value: number): Promise<void> {
-  applying = applying.then(() => setWebviewZoom(value)).catch(() => {});
+  // Never without a "yes" from `zoomSupport`: on macOS 10.15 the call crashes.
+  applying = applying
+    .then(async () => {
+      if (await zoomSupport()) await setWebviewZoom(value);
+    })
+    .catch(() => {});
   return applying;
+}
+
+// ── Whether this computer can zoom at all ────────────────────────────────
+
+/** Unknown until the app has answered; then the answer, for good. */
+let supported: boolean | null = null;
+let supportAsked: Promise<boolean> | null = null;
+
+/**
+ * Whether the webview can be zoomed here, asked of the app once. No on a
+ * phone, on a Mac older than macOS 11, and when the question fails.
+ */
+export function zoomSupport(): Promise<boolean> {
+  if (IS_MOBILE) return Promise.resolve(false);
+  // Through `then`, so even a throw before the call's promise is a "no".
+  supportAsked ??= Promise.resolve()
+    .then(() => uiZoomSupported())
+    .catch(() => false)
+    .then((yes) => {
+      supported = yes;
+      listeners.forEach((fn) => fn());
+      return yes;
+    });
+  return supportAsked;
+}
+
+/** The answer so far: null while the app has not said. */
+export function getUiZoomSupported(): boolean | null {
+  return supported;
+}
+
+/** Settings: the control when this computer can zoom, a note when it cannot. */
+export function useUiZoomSupported(): boolean | null {
+  useEffect(() => {
+    void zoomSupport();
+  }, []);
+  return useSyncExternalStore(subscribeUiZoom, getUiZoomSupported, getUiZoomSupported);
 }
 
 export function getUiZoom(): number {
@@ -115,7 +162,7 @@ export function subscribeZoomToast(fn: (e: ZoomToastEvent) => void): () => void 
  * (the press did something visible: it said "150%").
  */
 export function setUiZoom(value: number, source: ZoomSource = "settings"): void {
-  if (IS_MOBILE) return;
+  if (IS_MOBILE || supported === false) return;
   const next = snapZoom(value);
   changes++;
   if (next !== zoom) {
@@ -167,6 +214,7 @@ export async function applyStoredUiZoom(capMs = 400): Promise<void> {
   if (IS_MOBILE) return;
   const before = changes;
   const work = (async () => {
+    if (!(await zoomSupport())) return;
     const stored = await storeLoad<number>(UI_ZOOM_KEY);
     if (stored === undefined || stored === null) return;
     // The player already chose a zoom while the store was answering: theirs stands.
@@ -186,6 +234,12 @@ export function resetUiZoomForTest(value = 1): void {
   zoom = value;
   applying = Promise.resolve();
   listeners.forEach((fn) => fn());
+}
+
+/** For tests: the app has not been asked yet whether this computer can zoom. */
+export function resetUiZoomSupportForTest(): void {
+  supported = null;
+  supportAsked = null;
 }
 
 // ── The keys and the wheel ───────────────────────────────────────────────
@@ -226,8 +280,11 @@ const WHEEL_STEP_PX = 50;
  */
 export function installZoomInput(target: Window = window, mac: boolean = IS_MAC): () => void {
   if (IS_MOBILE) return () => {};
+  // Asked now, so the answer is in long before the first press. Until it is
+  // a "yes" the keys and the wheel are not the zoom's (macOS 10.15: never).
+  void zoomSupport();
   const onKey = (e: KeyboardEvent) => {
-    if (e.defaultPrevented) return;
+    if (e.defaultPrevented || supported !== true) return;
     const action = zoomKeyAction(e, mac);
     if (!action) return;
     // Taken either way, so the webview's own zoom never applies instead.
@@ -241,7 +298,7 @@ export function installZoomInput(target: Window = window, mac: boolean = IS_MAC)
   // trackpad's pinch arrives as Ctrl+wheel there.
   const onWheel = (e: WheelEvent) => {
     if (!e.ctrlKey) return;
-    if (e.defaultPrevented) return;
+    if (e.defaultPrevented || supported !== true) return;
     // Always, so the webview's own zoom never applies on top of ours.
     e.preventDefault();
     if (e.deltaY === 0 || takeRunning(target.document)) return;

@@ -133,3 +133,27 @@ test.describe("the zoom toast", () => {
     await expect(toast).toHaveCount(0, { timeout: 4000 });
   });
 });
+
+/**
+ * A Mac older than macOS 11 (card #178): its webview has no zoom, and the
+ * call would crash the app (`src-tauri/src/ui_zoom.rs`). `?zoomUnsupported=1`
+ * is the harness's answer "no" to `ui_zoom_supported`.
+ */
+test.describe("on a Mac older than macOS 11", () => {
+  test("the row says so, and the keys and the wheel never reach the webview", async ({ page }) => {
+    await openShot(page, "settings-update", { width: 1280, height: 900 }, "ember", { zoomUnsupported: "1" });
+    const row = await zoomRow(page);
+    await expect(row.getByTestId("zoom-unsupported")).toHaveText("Zoom needs macOS 11 or later.");
+    await expect(row.getByRole("radiogroup")).toHaveCount(0);
+    await page.keyboard.press("Control+Equal");
+    await page.keyboard.press("Meta+Equal");
+    await page.mouse.move(400, 300);
+    await page.keyboard.down("Control");
+    await page.mouse.wheel(0, -100);
+    await page.keyboard.up("Control");
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const calls = await page.evaluate(() => (window as unknown as { __yamesZoomCalls?: number[] }).__yamesZoomCalls ?? []);
+    expect(calls, "no webview zoom call at all").toEqual([]);
+    await expect(page.getByTestId("zoom-toast")).toHaveCount(0);
+  });
+});

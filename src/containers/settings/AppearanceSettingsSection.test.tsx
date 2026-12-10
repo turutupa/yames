@@ -9,6 +9,7 @@ import { AppearanceSettingsSection } from "./AppearanceSettingsSection";
 vi.mock("../../ipc", () => ({
   storeLoad: vi.fn(() => Promise.resolve(undefined)),
   storeSave: vi.fn(() => Promise.resolve()),
+  uiZoomSupported: vi.fn(() => Promise.resolve(true)),
 }));
 
 function mount() {

@@ -29,6 +29,7 @@
       "neck3dRetry": "Thử lại 3D",
       "zoom": "Thu phóng",
       "zoomHint": "Phóng to hoặc thu nhỏ mọi thứ trong cửa sổ, trên máy tính này",
+      "zoomNeedsMacos11": "Thu phóng cần macOS 11 trở lên.",
       "zoomKeys": "<k>{{mod}} +</k> / <k>{{mod}} −</k> hoặc <k>{{mod}}</k> + con lăn chuột, ở bất kỳ đâu trong Yames. <k>{{mod}} 0</k> trở về {{base}}.",
       "zoomToastBack": "<k>{{mod}} 0</k> để về {{base}}",
       "transitions": {
