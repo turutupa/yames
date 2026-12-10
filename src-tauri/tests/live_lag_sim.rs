@@ -742,10 +742,12 @@ fn tries() -> u32 {
     std::env::var("LAG_SIM_TRIES").ok().and_then(|s| s.parse().ok()).unwrap_or(10)
 }
 
-/// Whether a run can be read: see above. Starvation is a tick paired late
+/// Whether a run can be read: see above. Starvation is ticks paired late
 /// against the run's own other ticks (p95 over the median), not against
-/// what the test expects: a wait that has moved is the code's doing, and
-/// the test's own assertions are what must catch it.
+/// what the test expects: a wait that has moved for every tick is the
+/// code's doing, and the test's own assertions are what must catch it. (A
+/// test whose ticks wait two different times by design keeps the longer
+/// group the larger, so its median is in it.)
 fn is_clean(run: &Run, quarter_ms: f64, stored: Option<f64>, slack_ms: f64) -> bool {
     let driver_ok = run.push_late_ns.iter().all(|&l| l <= 10_000_000);
     let late = pairing_lateness_ms(run, quarter_ms, stored);
@@ -767,10 +769,13 @@ fn on_a_clean_run(quarter_ms: f64, stored: Option<f64>, slack_ms: f64, mut f: im
         let late = pairing_lateness_ms(&run, quarter_ms, stored);
         busy.push((
             run.push_late_ns.iter().max().copied().unwrap_or(0) / 1_000_000,
+            percentile(&late, 0.95).round(),
             (percentile(&late, 0.95) - percentile(&late, 0.5)).round(),
         ));
     }
-    panic!("no clean run: the machine was too busy (per run: driver's latest push ms, pairing p95 over median ms): {busy:?}");
+    panic!(
+        "no clean run: the machine was too busy (per run: driver's latest push ms, pairing p95 over expected ms, p95 over median ms): {busy:?}"
+    );
 }
 
 /// A 100 ms rig with that lag stored (the pairing waits 55 ms more), a
@@ -893,7 +898,10 @@ fn an_early_note_waits_for_its_tick_on_the_slowest_rig() {
 /// MIDI, and one acoustic onset (a bleed through the microphone) comes
 /// between the ticks after the stop.
 fn rests_on(bpm: f64, lag: f64, stored: Option<f64>, midi_bleed: bool) -> Option<u32> {
-    let pattern = Pattern { name: "rest", bpm, click: 1, played: ONE, quarters: 18 };
+    // 24 quarters: after a bleed at 10.5, the ticks paired with the wait
+    // (11 to 23) outnumber those paired without it, so the run's median is
+    // theirs (`is_clean`).
+    let pattern = Pattern { name: "rest", bpm, click: 1, played: ONE, quarters: 24 };
     let quarter_ms = 60_000.0 / bpm;
     let quarter_ns = (quarter_ms * 1e6) as u64;
     let rested = std::cell::Cell::new(None);
