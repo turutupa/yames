@@ -19,10 +19,10 @@
       "viewAnimationsHint": "Chạy hiệu ứng khi chuyển trang",
       "animationStyle": "Kiểu hiệu ứng",
       "animationStyleHint": "Hiệu ứng dùng khi chuyển trang",
-      "neck3d": "Cần đàn 3D",
-      "neck3dHint": "Tự động vẽ cần đàn 3D nếu card đồ họa đủ sức; Tắt luôn vẽ cần đàn phẳng",
+      "neck3d": "Cần đàn thực tế",
+      "neck3dHint": "Vẽ cần đàn dạng 3D. Cần đàn phẳng dễ đọc hơn.",
       "neck3dModes": {
-        "auto": "Tự động",
+        "on": "Bật",
         "off": "Tắt"
       },
       "neck3dSlow": "Máy tính này vẽ cần đàn 3D quá chậm, nên Yames hiển thị cần đàn phẳng.",

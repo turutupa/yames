@@ -104,8 +104,11 @@ export function AppearanceSettingsSection({
 }
 
 /**
- * "3D fretboard: Auto / Off" (`stage3d/prefs.ts`). When the frame-time guard
- * found this machine too slow, Auto says so and offers to measure again.
+ * "Realistic neck: Off / On" (`stage3d/prefs.ts`): the 3D neck, an opt-in
+ * since wave 3 (w3-neck). Off, the default, is the flat neck. When the
+ * frame-time guard found this machine too slow for the 3D neck a player asked
+ * for, the row says so and offers to measure again; to a player who never
+ * asked for it there is nothing to retry.
  */
 function Neck3dRow() {
   const { t } = useTranslation();
@@ -113,7 +116,7 @@ function Neck3dRow() {
   useEffect(() => {
     void stagePrefsReady();
   }, []);
-  const slow = prefs.neck3d === "auto" && prefs.forceFlat;
+  const slow = prefs.neck3d === "on" && prefs.forceFlat;
   return (
     <div className="setting-row" data-testid="setting-neck3d">
       <div className="setting-label">
@@ -123,11 +126,12 @@ function Neck3dRow() {
         </span>
       </div>
       <div className="toggle-group">
-        {(["auto", "off"] as const).map((mode) => (
+        {(["off", "on"] as const).map((mode) => (
           <button
             key={mode}
             className={`toggle-btn ${prefs.neck3d === mode ? "active" : ""}`}
             aria-pressed={prefs.neck3d === mode}
+            data-testid={`neck3d-${mode}`}
             onClick={() => setNeck3d(mode)}
           >
             {t(`settings.appearance.neck3dModes.${mode}`)}

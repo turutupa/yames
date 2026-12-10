@@ -4,8 +4,9 @@ import { test, expect, type Page } from "@playwright/test";
 
 /**
  * Pictures, not a gate: the readability study of the Take's three pictures
- * (wave 3, w3-neck). The same moment of a Take on the 3D neck, the flat neck
- * (`?nogl=1`), the Runway and the Tab, for a scale, a chord change and a fast
+ * (wave 3, w3-neck). The same moment of a Take on the 3D neck (an opt-in
+ * since w3-neck: `?neck3d=on`), the flat neck (the true default, what a new
+ * player sees), the Runway and the Tab, for a scale, a chord change and a fast
  * passage, at 1280x800 and at 2560x1440 (deviceScaleFactor 1: the owner's
  * 32-inch monitor), in Ember, Obsidian and Ivory.
  *
@@ -132,6 +133,7 @@ async function measure(page: Page) {
     }));
     out.flatLabels = [...document.querySelectorAll(".neck-fallback-label")].map((el) => ({ kind: el.getAttribute("data-kind"), ...textInfo(el) }));
     out.flatNums = [...document.querySelectorAll(".neck-fallback-num text")].map(textInfo);
+    out.flatNames = [...document.querySelectorAll(".neck-fallback-string")].map(textInfo);
     const fb = document.querySelector(".neck-fallback-svg rect");
     out.flatBoard = fb ? { rect: r(fb), fill: fb.getAttribute("fill") } : null;
     // The Runway.
@@ -165,9 +167,9 @@ async function measure(page: Page) {
  * as the Take is live, and everything after (the harness's own last frames,
  * the resize, the beats up to the photograph) runs on the paused clock.
  */
-async function openPaused(page: Page, shot: string, size: { width: number; height: number }, theme: string, nogl: boolean) {
+async function openPaused(page: Page, shot: string, size: { width: number; height: number }, theme: string, neck3d: boolean) {
   await page.setViewportSize({ width: 1440, height: Math.max(size.height, 900) });
-  await page.goto(`/shots.html?shot=${shot}&theme=${theme}&window=main&lng=en${nogl ? "&nogl=1" : ""}`);
+  await page.goto(`/shots.html?shot=${shot}&theme=${theme}&window=main&lng=en${neck3d ? "&neck3d=on" : ""}`);
   await page.waitForFunction(
     () => !!document.querySelector('[data-testid="session-live"]') || typeof window.__SHOT_ERROR__ === "string",
     undefined,
@@ -202,7 +204,7 @@ for (const view of VIEWS) {
           test.slow();
           fs.mkdirSync(dir!, { recursive: true });
           await page.clock.install();
-          await openPaused(page, scene(view, ex), size, theme, view === "neckflat");
+          await openPaused(page, scene(view, ex), size, theme, view === "neck3d");
           await page.evaluate(async ({ ipcUrl }) => {
             const { onBeat }: typeof import("../../src/ipc") = await import(ipcUrl);
             const w = window as unknown as { __W3_BEAT__: unknown };
@@ -229,7 +231,7 @@ for (const view of VIEWS) {
             const gl = (m.canvases as { rect: { w: number }; w: number }[]).filter((c) => c.rect.w > 0);
             expect(gl.map((c) => c.w), `${name}: the 3D canvas never took the window's size`).toEqual(gl.map((c) => c.rect.w));
           }
-          if (view === "neckflat") expect(m.mode, `${name}: the flat neck`).not.toBe("3d");
+          if (view === "neckflat") expect(m.mode, `${name}: the flat neck, the default`).toBe("fallback");
           await page.screenshot({ path: path.join(dir!, `${name}.png`) });
           fs.writeFileSync(path.join(dir!, `${name}.json`), JSON.stringify({ name, view, ex, theme, size, beat, ...m }, null, 1));
         });

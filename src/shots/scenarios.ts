@@ -145,6 +145,11 @@ export interface Shot {
      */
     deskView?: "neck" | "runway" | "tab";
     /**
+     * Seed `stage.neck3d` (the player's opt-in to the 3D neck, `stage3d/prefs.ts`).
+     * The neck is flat unless asked for; `?neck3d=on` on any scene does the same.
+     */
+    neck3d?: "on" | "off" | "auto";
+    /**
      * Play this Path's first Exercise from its Step page instead of starting
      * Today's plan. The harness makes it runnable for the scene, so a Theory
      * Take can be photographed before any Theory Path ships as runnable.

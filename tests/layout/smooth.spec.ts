@@ -1,6 +1,9 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openShot, MOBILE_URL } from "./fits";
+import { openShot, MOBILE_URL, optInNeck3d } from "./fits";
 import { installPerf, samplePerf, type PerfSample } from "./perf";
+
+// About the 3D neck, which a player opts in to since w3-neck ("Realistic neck"): this spec opts in.
+test.beforeEach(({ page }) => optInNeck3d(page));
 
 /**
  * Smoothness, held (the pass of 2026-11-19; the survey behind it is

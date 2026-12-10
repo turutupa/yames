@@ -1,4 +1,4 @@
-/** Settings > Appearance: the "3D fretboard: Auto / Off" row (stage3d/prefs.ts). */
+/** Settings > Appearance: the "Realistic neck: Off / On" row (stage3d/prefs.ts). */
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import "../../i18n";
@@ -31,19 +31,24 @@ afterEach(() => {
   vi.mocked(storeSave).mockClear();
 });
 
-describe("the 3D fretboard setting", () => {
-  it("offers Auto and Off, and saves the choice", () => {
+describe("the Realistic neck setting (the 3D neck, an opt-in since w3-neck)", () => {
+  it("is off for a player who never chose, says why, and saves an opt-in as on", async () => {
     const row = mount();
-    expect(row.textContent).toContain("3D fretboard");
-    const off = screen.getByRole("button", { name: "Off", pressed: false });
-    fireEvent.click(off);
-    expect(getStagePrefs().neck3d).toBe("off");
-    expect(storeSave).toHaveBeenCalledWith("stage.neck3d", "off");
+    await act(async () => {});
+    expect(row.textContent).toContain("Realistic neck");
+    expect(row.textContent).toContain("Draws the neck in 3D. The flat neck is easier to read.");
     expect(screen.getByRole("button", { name: "Off", pressed: true })).toBeTruthy();
+    expect(storeSave).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "On", pressed: false }));
+    expect(getStagePrefs().neck3d).toBe("on");
+    expect(storeSave).toHaveBeenCalledWith("stage.neck3d", "on");
+    expect(screen.getByRole("button", { name: "On", pressed: true })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Off", pressed: false }));
+    expect(storeSave).toHaveBeenLastCalledWith("stage.neck3d", "off");
   });
 
-  it("says when the machine was too slow, and Try 3D again clears it", () => {
-    resetStagePrefsForTest({ forceFlat: true });
+  it("says when the machine was too slow for a player who opted in, and Try 3D again clears it", () => {
+    resetStagePrefsForTest({ neck3d: "on", forceFlat: true });
     const row = mount();
     expect(row.textContent).toContain("too slowly");
     fireEvent.click(screen.getByTestId("neck3d-retry"));
@@ -52,5 +57,12 @@ describe("the 3D fretboard setting", () => {
     expect(screen.queryByTestId("neck3d-retry")).toBeNull();
     act(() => setForceFlat(true));
     expect(screen.getByTestId("neck3d-retry")).toBeTruthy();
+  });
+
+  it("offers no retry to a player who never asked for the 3D neck, even on a machine judged slow", () => {
+    resetStagePrefsForTest({ forceFlat: true });
+    const row = mount();
+    expect(row.textContent).not.toContain("too slowly");
+    expect(screen.queryByTestId("neck3d-retry")).toBeNull();
   });
 });

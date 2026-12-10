@@ -1,6 +1,9 @@
 import { inflateSync } from "node:zlib";
 import { test, expect, type Page } from "@playwright/test";
-import { openShot, noSidewaysScroll } from "./fits";
+import { openShot, noSidewaysScroll, optInNeck3d } from "./fits";
+
+// About the 3D neck, which a player opts in to since w3-neck ("Realistic neck"): this spec opts in.
+test.beforeEach(({ page }) => optInNeck3d(page));
 
 /**
  * The neck stage (src/stage3d), drawn for real.

@@ -1,5 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
-import { MOBILE_URL, openShot } from "./fits";
+import { MOBILE_URL, openShot, optInNeck3d } from "./fits";
+
+// About the 3D neck, which a player opts in to since w3-neck ("Realistic neck"): this spec opts in.
+test.beforeEach(({ page }) => optInNeck3d(page));
 
 /*
  * The neck as the instruction, measured (acceptance pass 4, 2026-11-18).

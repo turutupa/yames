@@ -48,6 +48,18 @@ export const MOBILE_URL = MOBILE_ORIGIN;
  * that measured the page before the fonts arrived would be measuring the
  * fallback stack, which is a different set of widths.
  */
+/**
+ * The 3D neck for every scene this page opens, as a player who switched on
+ * "Realistic neck" has it (w3-neck: the flat neck is the default). The specs
+ * about the 3D engine call it in a `beforeEach`; everything else sees the
+ * true default.
+ */
+export async function optInNeck3d(page: Page) {
+  await page.addInitScript(() => {
+    window.__YAMES_NECK3D__ = "on";
+  });
+}
+
 export async function openShot(
   page: Page,
   shot: string,

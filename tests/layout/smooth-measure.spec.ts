@@ -1,8 +1,11 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "@playwright/test";
-import { openShot, MOBILE_URL } from "./fits";
+import { openShot, MOBILE_URL, optInNeck3d } from "./fits";
 import { installPerf, loadPerf, samplePerf, type PerfSample } from "./perf";
+
+// About the 3D neck, which a player opts in to since w3-neck ("Realistic neck"): this spec opts in.
+test.beforeEach(({ page }) => optInNeck3d(page));
 
 /**
  * The frame-time survey behind the smoothness pass (2026-11-19). Not a gate:

@@ -215,6 +215,9 @@ const DELIBERATELY_REMOVED: readonly string[] = [
   "session.recap.statStreak",
   "session.recap.statStreak_other",
   "session.progress.statStreak",
+  // The 3D neck is an opt-in since w3-neck (2026-12-09): the Appearance row is
+  // "Realistic neck: Off / On", and "Auto" (the 3D neck by default) went.
+  "settings.appearance.neck3dModes.auto",
 ];
 
 function englishKeys(): string[] {

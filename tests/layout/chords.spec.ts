@@ -1,5 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openShot, settleAnimations, MOBILE_URL } from "./fits";
+import { openShot, settleAnimations, MOBILE_URL, optInNeck3d } from "./fits";
+
+// About the 3D neck, which a player opts in to since w3-neck ("Realistic neck"): this spec opts in.
+test.beforeEach(({ page }) => optInNeck3d(page));
 
 /**
  * A chord Path on the screen (card #74).
