@@ -104,50 +104,43 @@
 .zoom-keys .zoom-key {
   margin: 0 1px;
 }
-.toggle-group.zoom-seg {
-  gap: 2px;
-  padding: 3px;
-  border-radius: calc(var(--radius-sm) + 3px);
-  background: var(--bg-secondary);
+/* The settings page draws every .toggle-group as its well (chrome.css); the
+   zoom's control is that well, with fixed-width, tabular segments. Its
+   selectors out-rank chrome.css's so the narrow steps below hold. */
+.setting-row.zoom-row .toggle-group.zoom-seg {
+  flex-shrink: 0;
 }
-.zoom-seg .toggle-btn {
+.setting-row.zoom-row .toggle-group.zoom-seg .toggle-btn {
   min-width: 58px;
-  padding: 8px;
-  background: transparent;
+  padding: 7px 8px;
   text-align: center;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   text-transform: none;
 }
-.zoom-seg .toggle-btn:hover:not(.active) {
-  color: var(--text-primary);
-}
-.zoom-seg .toggle-btn.active {
-  background: var(--btn-sel);
-}
 @container (max-width: 720px) {
   .zoom-row-inner {
     grid-template-columns: minmax(0, 1fr);
   }
-  .toggle-group.zoom-seg {
+  .setting-row.zoom-row .toggle-group.zoom-seg {
     display: grid;
     grid-template-columns: repeat(8, minmax(0, 1fr));
   }
-  .zoom-seg .toggle-btn {
+  .setting-row.zoom-row .toggle-group.zoom-seg .toggle-btn {
     min-width: 0;
-    padding: 8px 2px;
+    padding: 7px 2px;
   }
 }
-/* A very narrow row (a 700 px window): eight segments of ~37 px. The
-   numbers step down a little rather than be cut. */
-@container (max-width: 400px) {
-  .toggle-group.zoom-seg {
+/* A very narrow row (a 700 px window): eight segments of ~36 px. The
+   numbers step down rather than be cut. */
+@container (max-width: 420px) {
+  .setting-row.zoom-row .toggle-group.zoom-seg {
     gap: 1px;
     padding: 2px;
   }
-  .zoom-seg .toggle-btn {
-    padding: 8px 0;
-    font-size: 12px;
-    letter-spacing: -0.01em;
+  .setting-row.zoom-row .toggle-group.zoom-seg .toggle-btn {
+    padding: 7px 0;
+    font-size: 11.5px;
+    letter-spacing: -0.02em;
   }
 }
