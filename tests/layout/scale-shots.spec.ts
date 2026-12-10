@@ -36,7 +36,16 @@ const SCREENS: Array<[string, string]> = [
   ["songs", "songs"],
 ];
 const ONLY = process.env.YAMES_SCALE_SCENES?.split(",");
-const PICK = SCREENS.filter(([s, scene]) => !ONLY || ONLY.includes(s) || ONLY.includes(scene));
+/**
+ * `YAMES_SCALE_RAW=1`: the harness scenes as they open, named
+ * `<scene>-<size>-<theme>.png`, nothing scrolled or pressed. For a pixel
+ * comparison against another checkout (the laptop proof), which may not
+ * have the Zoom row or the toast at all.
+ */
+const RAW = !!process.env.YAMES_SCALE_RAW;
+const PICK: Array<[string, string]> = RAW
+  ? (ONLY ?? []).map((scene) => [scene, scene])
+  : SCREENS.filter(([s, scene]) => !ONLY || ONLY.includes(s) || ONLY.includes(scene));
 
 /** name, CSS width, CSS height, device pixels per CSS pixel, themes. */
 const SIZES: Array<[string, number, number, number, string[]]> = [
@@ -69,6 +78,27 @@ async function ready(page: Page) {
         .map((a) => a.finished.catch(() => undefined)),
     ),
   );
+  await neckDrawn(page);
+}
+
+/**
+ * A screen with the neck: wait until the 3D stage has drawn it (its engine
+ * loads after the page, and a busy machine takes seconds), then for the
+ * camera to land (the overlay is placed again 1.5 s after a new view).
+ * Without it a picture can catch the slot empty.
+ */
+async function neckDrawn(page: Page) {
+  if ((await page.locator(".practice-neck").count()) === 0) return;
+  await page.waitForFunction(
+    () => {
+      const c = (window as unknown as { __NECK__?: { current: { mode: string; frames: number } | null } }).__NECK__?.current;
+      return !!c && ((c.mode === "3d" && c.frames > 2) || c.mode === "fallback");
+    },
+    undefined,
+    { timeout: 60_000, polling: 200 },
+  );
+  await page.waitForTimeout(1800);
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 }
 
 /** Settings scrolled so the Appearance section's Zoom row is in view. */
@@ -104,6 +134,11 @@ async function showToast(page: Page) {
 }
 
 const SIZES_ONLY = process.env.YAMES_SCALE_SIZES?.split(",");
+// `YAMES_SCALE_EXTRA_SIZES=1760x900,1920x960`: more window sizes, Ember, named as given.
+for (const extra of process.env.YAMES_SCALE_EXTRA_SIZES?.split(",") ?? []) {
+  const [w, h] = extra.split("x").map(Number);
+  if (w && h) SIZES.push([extra, w, h, 1, ["ember"]]);
+}
 
 for (const [size, width, height, dpr, themes] of SIZES.filter(([s]) => !SIZES_ONLY || SIZES_ONLY.includes(s))) {
   for (const theme of themes) {
@@ -117,8 +152,8 @@ for (const [size, width, height, dpr, themes] of SIZES.filter(([s]) => !SIZES_ON
           fs.mkdirSync(OUT!, { recursive: true });
           await page.goto(`/shots.html?shot=${scene}&theme=${theme}&window=main&lng=en`);
           await ready(page);
-          if (screen === "settings-appearance") await showZoomRow(page);
-          if (screen === "settings-zoom-toast") await showToast(page);
+          if (!RAW && screen === "settings-appearance") await showZoomRow(page);
+          if (!RAW && screen === "settings-zoom-toast") await showToast(page);
           await page.screenshot({ path: path.join(OUT!, `${screen}-${size}-${theme}.png`) });
         });
       }
@@ -134,7 +169,7 @@ for (const [size, width, height] of [
   test.describe(`narrow ${size}`, () => {
     test.use({ viewport: { width, height } });
     test("settings-appearance", async ({ page }) => {
-      test.skip(!!ONLY && !ONLY.includes("settings-appearance"), "not asked for");
+      test.skip(RAW || (!!ONLY && !ONLY.includes("settings-appearance")), "not asked for");
       fs.mkdirSync(OUT!, { recursive: true });
       // Built at 1440 as the layout tests do (`openShot`), then narrowed.
       await page.setViewportSize({ width: 1440, height: 900 });

@@ -177,7 +177,14 @@ test.describe("a large window shows more, not bigger", () => {
       const week = await one(page, ".session-progress-page > .companion-card, .session-progress-page > :nth-child(2)");
       expect(stats.top, `${where}: the totals start level with the title`).toBeLessThanOrEqual(h1.bottom);
       expect(stats.left, `${where}: the totals right of the title`).toBeGreaterThanOrEqual(h1.right);
-      expect(stats.width, `${where}: three 150 px totals`).toBeCloseTo(3 * 150 + 2 * 12, 0);
+      expect(stats.width, `${where}: three totals of 150-180 px`).toBeGreaterThanOrEqual(3 * 150 + 2 * 12 - 0.5);
+      expect(stats.width, `${where}: three totals of 150-180 px`).toBeLessThanOrEqual(3 * 180 + 2 * 12);
+      // The title block takes the row's free width: its line does not wrap early.
+      const intro = await one(page, '[data-testid="progress-intro"]');
+      const lineHeight = await page.$eval('[data-testid="progress-intro"]', (el) => parseFloat(getComputedStyle(el).lineHeight));
+      expect(intro.height, `${where}: the line under the title on one line`).toBeLessThan(lineHeight * 1.5);
+      const labels = await page.$$eval(".session-stat-row .session-stat-label", (els) => els.map((el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight)));
+      for (const l of labels) expect(l, `${where}: a total's label on one line`).toBeLessThan(1.5);
       expect(paths.left, `${where}: the Paths beside the week`).toBeGreaterThanOrEqual(week.right);
       expect(paths.top, `${where}: level with it`).toBeCloseTo(week.top, 0);
       if (size.width >= 2400) {
@@ -207,15 +214,15 @@ test.describe("a large window shows more, not bigger", () => {
     await oneColumn("progress at 2560x1440 with Ask docked");
   });
 
-  test("a Step at D: two by two, the notes open in a 440 px side column, capped at 2304, descriptions whole", async ({ page }) => {
+  test("a Step at D: the notes open in a 440 px side column, capped at 2304, descriptions whole; two by two from W", async ({ page }) => {
     await openShot(page, "step-detail", HD);
     for (const size of [HD, QHD, ZOOM67]) {
       await at(page, size);
       const where = `step-detail at ${name(size)}`;
       const rows = await rects(page, ".session-exercise");
       expect(rows.length, `${where}: the Exercises`).toBeGreaterThanOrEqual(4);
-      expect(firstRow(rows).length, `${where}: Exercises side by side`).toBe(2);
-      for (const [i, r] of rows.entries()) expect(r.width, `${where}: Exercise ${i + 1}'s width`).toBeLessThanOrEqual(900.5);
+      expect(firstRow(rows).length, `${where}: Exercises in a row`).toBe(size.width >= 2400 ? 2 : 1);
+      if (size.width >= 2400) for (const [i, r] of rows.entries()) expect(r.width, `${where}: Exercise ${i + 1}'s width`).toBeLessThanOrEqual(900.5);
       const side = await one(page, ".session-step-side");
       expect(side.width, `${where}: the side column`).toBeCloseTo(440, 0);
       expect(await page.locator('[data-testid="step-notes"]').count(), `${where}: the notes, once`).toBe(1);
@@ -277,18 +284,101 @@ test.describe("a large window shows more, not bigger", () => {
     expect((await one(page, '[data-testid="paths"]')).width, "Paths at 3820: the page's cap").toBeLessThanOrEqual(2560.5);
   });
 
-  test("a Session: the neck's slot is held to 500 px and the primary button is in the window", async ({ page }) => {
+  /** The neck's slot and the drawn size of the Exercise's dots (`project`, as neck.spec.ts reads them). */
+  async function neckNow(page: Page) {
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __NECK__?: { current: { mode: string; frames: number } | null } }).__NECK__?.current?.mode), { timeout: 30_000 })
+      .toBe("3d");
+    // The camera lands on the page's own timer after a resize.
+    await page.waitForTimeout(1800);
+    return page.evaluate(() => {
+      const c = (window as unknown as { __NECK__: { current: { getSnapshot(): { notes: Array<{ string: number; fret: number }> }; project(s: number, f: number): { r: number } | null } } }).__NECK__.current;
+      const slot = document.querySelector(".session-body > .practice-neck")!.getBoundingClientRect();
+      const rs = c.getSnapshot().notes.map((n) => c.project(n.string, n.fret)?.r ?? 0).filter((r) => r > 0);
+      // A resting dot is drawn 0.94 of its radius (neck.spec.ts EXTENT).
+      return { slot: slot.height, width: slot.width, dot: rs.length ? 2 * Math.max(...rs) * 0.94 : 0 };
+    });
+  }
+  /** The same with the slot's cap taken off: what wave3 drew. */
+  async function uncapped(page: Page) {
+    const tag = await page.addStyleTag({ content: ".main-window:not(.is-mobile) .session-body > .practice-neck { max-height: none !important; }" });
+    await settle(page);
+    const m = await neckNow(page);
+    await tag.evaluate((el) => el.remove());
+    await settle(page);
+    return m;
+  }
+
+  // Measured on the ready screen: the slot and the camera are the same as in
+  // a running Take (fw-shots/w3-scale/proof/measure-1.jsonl), and a Take in
+  // the harness ends before the window has been through every size.
+  test("a Session at D: the neck's slot is held to 720 px, its dots 64-80 px at 2560 and 3820, nothing smaller at 1920x1080", async ({ page }) => {
     await openShot(page, "session-ready", HD);
-    for (const size of [HD, QHD, ZOOM67]) {
+    for (const size of [{ width: 1920, height: 1080 }, QHD, ZOOM67]) {
       await at(page, size);
       const where = `session-ready at ${name(size)}`;
-      const neck = await one(page, ".session-body > .practice-neck");
-      expect(neck.height, `${where}: the neck's slot height`).toBeLessThanOrEqual(500.5);
-      expect(neck.width, `${where}: the neck still runs the window's width`).toBeGreaterThanOrEqual(size.width - 80);
+      const m = await neckNow(page);
+      const was = await uncapped(page);
+      expect(m.slot, `${where}: the slot's height`).toBeLessThanOrEqual(720.5);
+      expect(m.slot, `${where}: no smaller than wave3 drew it`).toBeGreaterThanOrEqual(Math.min(was.slot, 720) - 1);
+      expect(m.width, `${where}: the neck still runs the window's width`).toBeGreaterThanOrEqual(size.width - 80);
+      if (size.width >= 2400) {
+        expect(m.dot, `${where}: a dot's diameter`).toBeGreaterThanOrEqual(64);
+        expect(m.dot, `${where}: a dot's diameter`).toBeLessThanOrEqual(80);
+      } else {
+        expect(m.dot, `${where}: a dot no smaller than wave3's`).toBeGreaterThanOrEqual(was.dot - 1);
+      }
       const go = await one(page, ".session-actions");
       expect(go.bottom, `${where}: the actions are in the window`).toBeLessThanOrEqual(size.height);
-      expect(go.top, `${where}: the actions are under the neck`).toBeGreaterThanOrEqual(neck.bottom - 1);
     }
+  });
+
+  test("a Session below D: 1700x900 and 2000x900 draw the neck as wave3 did", async ({ page }) => {
+    await openShot(page, "session-ready", MID);
+    for (const size of [MID, WIDE_SHORT, LAPTOP_L]) {
+      await at(page, size);
+      const where = `session-ready at ${name(size)}`;
+      const m = await neckNow(page);
+      const was = await uncapped(page);
+      expect(Math.abs(m.slot - was.slot), `${where}: the slot as wave3 (${m.slot} against ${was.slot})`).toBeLessThanOrEqual(1);
+      const go = await one(page, ".session-actions");
+      expect(go.bottom, `${where}: the actions are in the window`).toBeLessThanOrEqual(size.height);
+    }
+  });
+
+  test("a Session: the neck is drawn in its slot at 1440x900 and 2560x1440, not left empty", async ({ page }) => {
+    await openShot(page, "session-ready", LAPTOP_L);
+    for (const size of [LAPTOP_L, QHD]) {
+      await at(page, size);
+      const where = `session-ready at ${name(size)}`;
+      await expect
+        .poll(() => page.evaluate(() => (window as unknown as { __NECK__?: { current: { mode: string } | null } }).__NECK__?.current?.mode), { timeout: 30_000 })
+        .toBe("3d");
+      const m = await page.evaluate(() => {
+        const c = (window as unknown as { __NECK__: { current: { frames: number; getSnapshot(): { notes: Array<{ string: number; fret: number }> }; project(s: number, f: number): { x: number; y: number; r: number } | null } } }).__NECK__.current;
+        const slot = document.querySelector(".session-body > .practice-neck")!.getBoundingClientRect();
+        const canvas = [...document.querySelectorAll("canvas")].map((el) => el.getBoundingClientRect()).find((r) => r.width > 0 && r.height > 0);
+        const notes = c.getSnapshot().notes.map((n) => c.project(n.string, n.fret)).filter((p): p is { x: number; y: number; r: number } => !!p);
+        const inside = notes.filter((p) => p.x >= slot.left && p.x <= slot.right && p.y >= slot.top && p.y <= slot.bottom);
+        return { frames: c.frames, slotH: slot.height, canvas: canvas ? { w: canvas.width, h: canvas.height } : null, notes: notes.length, inside: inside.length };
+      });
+      expect(m.slotH, `${where}: the slot has a height`).toBeGreaterThan(100);
+      expect(m.canvas, `${where}: a canvas with a size`).not.toBeNull();
+      expect(m.frames, `${where}: frames drawn`).toBeGreaterThan(0);
+      expect(m.notes, `${where}: the Exercise's notes on the neck`).toBeGreaterThan(0);
+      expect(m.inside, `${where}: drawn inside the slot`).toBe(m.notes);
+    }
+  });
+
+  test("the zoom's Take guard sees a running Take on the real take screen (uiZoom.ts TAKE_RUNNING)", async ({ page }) => {
+    await openShot(page, "session-playing", LAPTOP_L);
+    const running = await page.evaluate(async () => {
+      const mod = await import("/src/settings/uiZoom.ts");
+      return mod.takeRunning();
+    });
+    expect(running, "session-playing: the guard's selector matches the take screen; if not, SessionView renamed it").toBe(true);
+    await openShot(page, "session-ready", LAPTOP_L);
+    expect(await page.evaluate(async () => (await import("/src/settings/uiZoom.ts")).takeRunning()), "session-ready: no Take running").toBe(false);
   });
 
   const SCREENS = ["today-returning", "paths", "progress-week", "tools", "step-detail", "settings-update", "session-ready", "songs", "metronome"];

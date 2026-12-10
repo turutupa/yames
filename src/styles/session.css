@@ -6506,6 +6506,11 @@ button.session-input-chip:hover {
   .main-window:not(.is-mobile) .session-today-plan .session-plan-mins {
     font-size: 26px;
   }
+  /* Swap, a step up with the rows: 52 px square (48 at L). */
+  .main-window:not(.is-mobile) .session-today-plan .session-swap-btn {
+    min-width: 52px;
+    min-height: 52px;
+  }
 }
 @media (min-width: 2400px) and (min-height: 1000px) {
   .main-window:not(.is-mobile) .session-today {
@@ -6556,8 +6561,12 @@ button.session-input-chip:hover {
     grid-column: 1 / -1;
     grid-row: 1;
     align-self: end;
-    /* Clear of the totals beside it. */
-    padding-inline-end: calc(3 * 150px + 2 * 12px + 24px);
+    min-width: 0;
+    /* Clear of the totals beside it (three tiles of 150-180 px). */
+    padding-inline-end: calc(3 * 180px + 2 * 12px + 24px);
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > .session-rise:first-child .session-why {
+    max-width: none;
   }
   .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > .session-stat-row {
     grid-column: 1 / -1;
@@ -6566,7 +6575,10 @@ button.session-input-chip:hover {
     align-self: end;
     width: auto;
     display: grid;
-    grid-template-columns: repeat(3, 150px);
+    grid-template-columns: repeat(3, minmax(150px, max-content));
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > .session-stat-row .session-stat-label {
+    white-space: nowrap;
   }
   .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > .session-stat-row .session-stat-tile {
     padding: 12px 14px 10px;
@@ -6598,11 +6610,11 @@ button.session-input-chip:hover {
   }
 }
 
-/* A Step at D: the Exercises two by two (each at most 900 px), the side
-   column 440 px with the Technique notes open in it (PathsView.tsx moves
-   them there: useDeskLibrary), the page capped at 2304 px and centred. An
-   Exercise's description is read in full in the narrower two-up card (the
-   guitarist on the panel: no "..." cutting off what it asks). */
+/* A Step at D: the side column 440 px with the Technique notes open in it
+   (PathsView.tsx moves them there: useDeskLibrary), the page capped at
+   2304 px and centred, an Exercise's description read in full (the
+   guitarist on the panel: no "..." cutting off what it asks). Two by two
+   only at W, below. */
 @media (min-width: 1800px) and (min-height: 1000px) {
   .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-step-page {
     max-width: 2304px;
@@ -6611,16 +6623,6 @@ button.session-input-chip:hover {
   .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-step-page .session-stepgrid {
     grid-template-columns: minmax(0, 1fr) 440px;
     column-gap: 32px;
-  }
-  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-step-page .session-step-main {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 900px));
-    gap: 12px;
-    align-items: stretch;
-    align-content: start;
-  }
-  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-step-page .session-step-main > :not(.session-exercise) {
-    grid-column: 1 / -1;
   }
   .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-step-page .session-exercise-purpose {
     display: block;
@@ -6645,14 +6647,36 @@ button.session-input-chip:hover {
   }
 }
 
-/* A Session: the neck's slot is held to 500 px (its beat row and map
-   included). The camera fits the six strings to the slot's height, so a
-   taller slot only drew fewer, larger frets (2-12 with 110 px finger numbers
-   at 2560x1440); held, the same width shows more of the neck at the size a
-   1080p window draws it. Nothing else in a Session moves here: where the
-   actions sit is the `attempt` leg's (the deck is a proposal to it). */
-@media (min-width: 1700px) {
+/* A Step at W: the Exercises two by two (each at most 900 px). At D they
+   stay one to a row beside the notes: two-up at 1920 left each card's words
+   a 260 px column (the panel's guitarist: nine lines, the PASSED badge
+   dropping, "Find my edge" alone on a line). */
+@media (min-width: 2400px) and (min-height: 1000px) {
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-step-page .session-step-main {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 900px));
+    gap: 12px;
+    align-items: stretch;
+    align-content: start;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-step-page .session-step-main > :not(.session-exercise) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A Session at D: the neck's slot is held to 720 px (its beat row and map
+   included). The camera fits the six strings to the slot's height, so an
+   unheld slot drew fewer, larger frets as the window grew: at 2560x1440 the
+   notes of a Take were 110 px dots (143 px for the one to play), at a 67%
+   zoom 187 px. Held at 720, a Take's dots are 70 px (91 px for the one to
+   play) at 2560x1440 and at 3820x2149 alike, and 1920x1080 keeps exactly
+   what it had (its slot is 720 px unheld). The designer's 500 px drew 46 px
+   dots, too small to read from the guitar (the panel's guitarist): it waits
+   for the neck leg's exercise-framed camera. Below D nothing changes.
+   Nothing else in a Session moves here: where the actions sit is the
+   `attempt` leg's (the deck is a proposal to it). */
+@media (min-width: 1800px) and (min-height: 1000px) {
   .main-window:not(.is-mobile) .session-body > .practice-neck {
-    max-height: 500px;
+    max-height: 720px;
   }
 }
