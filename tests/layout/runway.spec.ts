@@ -110,7 +110,18 @@ for (const [scene, sizes] of SCENES) {
       await expect(page.locator('[data-testid="session-big"]')).toBeVisible();
       await insideViewport(page, '[data-testid="session-big"]', `${scene} at ${size.width}px`, size);
       const runwayShown = scene === "session-runway-playing" || scene === "session-runway-phone";
-      const neckShown = scene === "session-runway-ready" || scene === "session-runway-theory";
+      const neckShown = scene === "session-runway-ready";
+      // A theory Take has no runway (w3-neck): with the Runway chosen it is the
+      // ordinary Neck view, and the switch says so.
+      if (scene === "session-runway-theory") {
+        await expect(page.getByTestId("practice-neck"), "the Neck view's neck").toBeVisible();
+        const neck = await page.getByTestId("practice-neck").boundingBox();
+        expect(neck!.height).toBeGreaterThan(150);
+        await expect(page.locator('[data-testid="runway"]'), "no runway on a theory Take").toHaveCount(0);
+        await expect(page.locator("[data-runway-neck]")).toHaveCount(0);
+        await expect(page.getByTestId("practice-view-neck")).toHaveAttribute("aria-checked", "true");
+        await expect(page.getByTestId("practice-view-runway")).toHaveAttribute("aria-disabled", "true");
+      }
       if (runwayShown) {
         const lane = await page.locator('[data-testid="runway"]').boundingBox();
         expect(lane, "the runway is on the screen").not.toBeNull();

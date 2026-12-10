@@ -1046,7 +1046,8 @@ export const SHOTS: Shot[] = [
     id: "today-returning",
     suffix: "today-returning",
     window: "main",
-    session: { seed: "returning", minutes: 15, stop: "today" },
+    // The Session its Start opens is on the Neck, as when this scene was written (w3-neck).
+    session: { seed: "returning", minutes: 15, stop: "today", deskView: "neck" },
     width: 1400,
     height: 900,
     settleMs: 300,
