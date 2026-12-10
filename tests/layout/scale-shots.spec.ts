@@ -105,7 +105,12 @@ async function neckDrawn(page: Page) {
 async function showZoomRow(page: Page) {
   const row = page.getByTestId("setting-zoom");
   if (!(await row.isVisible())) await page.getByRole("button", { name: "Appearance", exact: true }).first().click();
-  await row.evaluate((el) => el.closest("section")!.scrollIntoView({ block: "start" }));
+  // The section from its top, unless that leaves the row below the window
+  // (a short one, 1280x800 at 150%): then the row at the window's foot.
+  await row.evaluate((el) => {
+    el.closest("section")!.scrollIntoView({ block: "start" });
+    if (el.getBoundingClientRect().bottom > window.innerHeight) el.scrollIntoView({ block: "end" });
+  });
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 }
 
