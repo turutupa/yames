@@ -325,9 +325,11 @@
 
 /* A chip with nothing to do ("Whole song" while the whole song is what plays)
    is drawn as every other disabled button: the app's disabled tokens, no
-   hover, no pointer (w3-polish songs-whole). It was the tonal live chip. */
-.main-content:is([data-view="beat"], [data-view="setlist"], [data-view="drill"], [data-view="jam"], [data-view="songs"]) .songs-chip:disabled,
-.main-content:is([data-view="beat"], [data-view="setlist"], [data-view="drill"], [data-view="jam"], [data-view="songs"]) .songs-chip:disabled:hover {
+   hover, no pointer (w3-polish songs-whole). It was the tonal live chip.
+   That chip only: Record, the Takes opener and the other songs chips keep
+   their own disabled look (final panel). */
+.main-content:is([data-view="beat"], [data-view="setlist"], [data-view="drill"], [data-view="jam"], [data-view="songs"]) .songs-chip.songs-portion-clear:disabled,
+.main-content:is([data-view="beat"], [data-view="setlist"], [data-view="drill"], [data-view="jam"], [data-view="songs"]) .songs-chip.songs-portion-clear:disabled:hover {
   background: var(--btn-disabled-bg);
   color: var(--btn-disabled-ink);
   box-shadow: none;

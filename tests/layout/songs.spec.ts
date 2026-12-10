@@ -530,6 +530,29 @@ test.describe("the chosen portion, on the tab", () => {
       await openShot(page, "songs-portion", { width: 1440, height: 900 }, theme);
       await expect(page.locator(".songs-portion-clear")).toBeEnabled();
       expect((await drawn()).bg, "the live chip is drawn disabled").not.toBe(want.bg);
+
+      // Final panel, fix 7: that chip only. Another songs chip, disabled,
+      // keeps the look it had (the rule restyled Record, the Takes opener
+      // and every other disabled songs chip).
+      const other = await page.evaluate(() => {
+        const chip = [...document.querySelectorAll<HTMLButtonElement>(".songs-chip")].find(
+          (el) => !el.classList.contains("songs-portion-clear") && !el.disabled && !el.hasAttribute("data-active") && el.getAttribute("aria-pressed") !== "true",
+        );
+        if (!chip) return null;
+        const look = () => {
+          const cs = getComputedStyle(chip);
+          return { bg: cs.backgroundColor, ink: cs.color, cursor: cs.cursor };
+        };
+        chip.style.transition = "none";
+        const before = look();
+        chip.disabled = true;
+        const after = look();
+        chip.disabled = false;
+        return { what: chip.className, before, after };
+      });
+      expect(other, "no other songs chip in the scene").not.toBeNull();
+      expect(other!.after.bg, `${other!.what}: disabled, drawn with the Whole song chip's tokens`).not.toBe(want.bg);
+      expect(other!.after.bg, `${other!.what}: disabled, its fill changed`).toBe(other!.before.bg);
     });
   }
 
