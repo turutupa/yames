@@ -1316,6 +1316,7 @@ export function MainWindow() {
     latestVersion,
     updateStatus,
     setUpdateStatus,
+    updateCheckError,
     doUpdateCheck,
     betaUpdates,
     betaUpdatesKnown,
@@ -3085,6 +3086,7 @@ export function MainWindow() {
           <SettingsView
             updateStatus={updateStatus}
             setUpdateStatus={setUpdateStatus}
+            updateCheckError={updateCheckError}
             latestVersion={latestVersion}
             appVersion={appVersion}
             newerVersion={newerVersion}

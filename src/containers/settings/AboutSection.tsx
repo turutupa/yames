@@ -12,6 +12,20 @@ import { BETA_UPDATES_DEFAULT } from "../../settings/updateChannel";
 const LICENSE_URL = "https://github.com/turutupa/yames/blob/main/LICENSE";
 
 /**
+ * "Something to look at", by shape and not by colour alone: a circle with a
+ * "!" (mocks: fw-shots/w3-polish/mocks, update-failed). The ink is the CSS's.
+ */
+function CheckFailedGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7.5v5.5" />
+      <path d="M12 16.4v.1" strokeWidth="2.6" />
+    </svg>
+  );
+}
+
+/**
  * About (settings polish, 2026-11-18): a summary card — the name, the version,
  * the channel and the updater — then the diagnostics folded away behind
  * "Technical details" with a copy button, then credits and licences.
@@ -25,6 +39,7 @@ const LICENSE_URL = "https://github.com/turutupa/yames/blob/main/LICENSE";
 export function AboutSection({
   appVersion,
   updateStatus,
+  updateCheckError = null,
   latestVersion,
   newerVersion = NEVER_NEWER,
   androidBeta = NO_ANDROID_BETA,
@@ -36,6 +51,8 @@ export function AboutSection({
 }: {
   appVersion: string;
   updateStatus: UpdateStatus;
+  /** Why the last manual check failed: the "Couldn't check" line's title. */
+  updateCheckError?: string | null;
   latestVersion: string;
   /** Empty on every build but the phone one from yames.app (M11). */
   newerVersion?: NewerVersion;
@@ -133,7 +150,7 @@ export function AboutSection({
         )}
         {IS_BETA && IS_MOBILE && androidBetaOn && (
           <div className="about-summary-update" data-testid="about-beta-updates">
-            <span className="about-update-line">
+            <span className="about-update-line" aria-live="polite">
               {androidBeta.status === "checking" && (
                 <span className="update-status">{t("settings.about.checking")}</span>
               )}
@@ -156,7 +173,8 @@ export function AboutSection({
                 <span className="update-status up-to-date">{t("settings.about.upToDate")}</span>
               )}
               {androidBeta.status === "check-failed" && (
-                <span className="update-status" title={androidBeta.error ?? undefined}>
+                <span className="update-status update-status-failed" title={androidBeta.error ?? undefined}>
+                  <CheckFailedGlyph />
                   {t("settings.about.betaCheckFailed")}
                 </span>
               )}
@@ -175,12 +193,15 @@ export function AboutSection({
                 )}
               {(androidBeta.status === "idle" ||
                 androidBeta.status === "up-to-date" ||
+                androidBeta.status === "check-failed" ||
                 (androidBeta.status === "failed" && !androidBeta.version)) && (
                 <button className="update-check-btn" onClick={androidBeta.check}>
                   {t(
                     androidBeta.status === "idle"
                       ? "settings.about.checkUpdates"
-                      : "settings.about.checkAgain",
+                      : androidBeta.status === "check-failed"
+                        ? "updateBanner.retry"
+                        : "settings.about.checkAgain",
                   )}
                 </button>
               )}
@@ -190,7 +211,10 @@ export function AboutSection({
         {/* The store updates a phone app; there is no in-app check. */}
         {!IS_MOBILE && (
           <div className="about-summary-update">
-            <span className="about-update-line">
+            {/* Polite: a screen reader hears the check's answer, which
+                used to change silently. On the wrapper that is always
+                there, so the change inside it is what gets read. */}
+            <span className="about-update-line" aria-live="polite">
               {/*
                 The row says what is known, and — unless something is actually
                 in flight — offers the check again.
@@ -229,9 +253,19 @@ export function AboutSection({
               {updateStatus === "failed" && (
                 <span className="update-status">{t("settings.about.failed")}</span>
               )}
+              {/* A manual check that got no answer. It used to read "Up to
+                  date" (owner, 2026-12-10). Tonal "Try again": Install stays
+                  the row's only solid button. */}
+              {updateStatus === "check-failed" && (
+                <span className="update-status update-status-failed" title={updateCheckError ?? undefined}>
+                  <CheckFailedGlyph />
+                  {t("settings.about.betaCheckFailed")}
+                </span>
+              )}
               {(updateStatus === "idle" ||
                 updateStatus === "up-to-date" ||
-                updateStatus === "failed") && (
+                updateStatus === "failed" ||
+                updateStatus === "check-failed") && (
                 <button
                   className="update-check-btn"
                   onClick={onCheckUpdate}
@@ -239,7 +273,9 @@ export function AboutSection({
                   {t(
                     updateStatus === "idle"
                       ? "settings.about.checkUpdates"
-                      : "settings.about.checkAgain",
+                      : updateStatus === "check-failed"
+                        ? "updateBanner.retry"
+                        : "settings.about.checkAgain",
                   )}
                 </button>
               )}

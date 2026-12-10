@@ -64,4 +64,17 @@ describe("the Android test build's About", () => {
     view({ status: "downloading", version: "1.3.0-beta.58", progress: 0.42 });
     expect(screen.getByTestId("about-beta-updates").textContent).toMatch(/42/);
   });
+
+  // The twin of the desktop row: a failed check on the phone was a dead end,
+  // with the words and no button (owner, 2026-12-10).
+  it("a failed check says so and offers Try again", () => {
+    const b = view({ status: "check-failed", error: "offline" });
+    const words = screen.getByText("Couldn't check. Are you online?");
+    expect(words.getAttribute("title")).toBe("offline");
+    expect(words.className).toContain("update-status-failed");
+    expect(words.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+    expect(screen.queryByText(/Up to date/)).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Try again" }));
+    expect(b.check).toHaveBeenCalledTimes(1);
+  });
 });

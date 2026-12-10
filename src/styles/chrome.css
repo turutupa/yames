@@ -1207,6 +1207,26 @@
   font: 500 13px/1.3 var(--ui-body);
 }
 
+/* A check that got no answer: one step louder than the quiet statuses, and a
+   circle-! in --feedback-miss, Settings' own "this failed" (the coach model's
+   row). No red: no theme has a warning hue, and --feedback-ok is red in Sand. */
+.main-content[data-view="settings"] .update-status.update-status-failed {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--text-primary);
+}
+
+.main-content[data-view="settings"] .update-status.update-status-failed svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: var(--feedback-miss);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+
 /* Technical details: folded away, one click and a copy button. */
 .main-content[data-view="settings"] .about-tech {
   border-radius: 12px;

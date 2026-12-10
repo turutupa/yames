@@ -61,7 +61,11 @@ export type UpdateStatus =
   // An install that did not happen. Without this the banner went back to
   // "available" on any failure, which looks exactly like the click doing
   // nothing at all — and left the user guessing at the cause. (It was a VPN.)
-  | "failed";
+  | "failed"
+  // A manual check that did not get an answer (offline, the feed down). It
+  // used to read "Up to date" (owner, 2026-12-10). Not "failed", which is the
+  // install and drives the banner. The launch check never sets it.
+  | "check-failed";
 
 export interface AppUpdates {
   autoCheckUpdates: boolean;
@@ -72,6 +76,8 @@ export interface AppUpdates {
   setLatestVersion: Dispatch<SetStateAction<string>>;
   updateStatus: UpdateStatus;
   setUpdateStatus: Dispatch<SetStateAction<UpdateStatus>>;
+  /** Why the last manual check failed ("check-failed"); null otherwise. */
+  updateCheckError: string | null;
   doUpdateCheck: () => Promise<void>;
   betaUpdates: boolean;
   betaUpdatesKnown: boolean;
@@ -83,6 +89,7 @@ export function useAppUpdates(): AppUpdates {
   const [appVersion, setAppVersion] = useState("0.0.0");
   const [latestVersion, setLatestVersion] = useState("");
   const [updateStatus, setUpdateStatus] = useState<UpdateStatus>("idle");
+  const [updateCheckError, setUpdateCheckError] = useState<string | null>(null);
   const [betaUpdates, setBetaUpdatesState] = useState<boolean>(BETA_UPDATES_DEFAULT);
   const [betaUpdatesKnown, setBetaUpdatesKnown] = useState(false);
   // The channel the newest check was asked of: an answer from the other one,
@@ -96,7 +103,10 @@ export function useAppUpdates(): AppUpdates {
       // Stores update apps. Nothing on a phone asks this, and the guard is
       // what keeps the desktop updater's commands out of the mobile bundle.
       if (IS_MOBILE) return;
-      if (manual) setUpdateStatus("checking");
+      if (manual) {
+        setUpdateCheckError(null);
+        setUpdateStatus("checking");
+      }
       try {
         const result = await checkForUpdate(ver, beta);
         if (channelRef.current !== beta) return;
@@ -107,8 +117,12 @@ export function useAppUpdates(): AppUpdates {
         } else if (manual) {
           setUpdateStatus("up-to-date");
         }
-      } catch {
-        if (manual && channelRef.current === beta) setUpdateStatus("idle");
+      } catch (e) {
+        // Said only when asked: the launch check stays silent.
+        if (manual && channelRef.current === beta) {
+          setUpdateCheckError(e instanceof Error ? e.message : String(e));
+          setUpdateStatus("check-failed");
+        }
       }
     },
     [],
@@ -185,6 +199,7 @@ export function useAppUpdates(): AppUpdates {
     setLatestVersion,
     updateStatus,
     setUpdateStatus,
+    updateCheckError,
     doUpdateCheck,
     betaUpdates,
     betaUpdatesKnown,

@@ -440,26 +440,27 @@ interface UpdateOffer {
  * stable `latest.json`. Rust only ever offers a version strictly above the
  * running one, so turning beta off on a beta build offers nothing until a
  * newer stable release.
+ *
+ * A failed check (offline, the feed unreachable) rejects. It used to be
+ * swallowed into `hasUpdate: false`, so an offline manual check read "Up to
+ * date" (owner, 2026-12-10). The caller decides what a failure says: a manual
+ * check says it failed, the launch check stays silent.
  */
 export async function checkForUpdate(currentVersion: string, beta: boolean): Promise<UpdateInfo> {
   const releaseUrl = beta
     ? "https://github.com/turutupa/yames/releases/tag/beta"
     : "https://github.com/turutupa/yames/releases/latest";
-  try {
-    const offer = await invoke<UpdateOffer | null>("update_check", { beta });
-    if (offer) {
-      return {
-        hasUpdate: true,
-        currentVersion,
-        latestVersion: offer.version,
-        releaseUrl,
-        notes: offer.notes ?? undefined,
-      };
-    }
-    return { hasUpdate: false, currentVersion, latestVersion: currentVersion, releaseUrl };
-  } catch {
-    return { hasUpdate: false, currentVersion, latestVersion: currentVersion, releaseUrl };
+  const offer = await invoke<UpdateOffer | null>("update_check", { beta });
+  if (offer) {
+    return {
+      hasUpdate: true,
+      currentVersion,
+      latestVersion: offer.version,
+      releaseUrl,
+      notes: offer.notes ?? undefined,
+    };
   }
+  return { hasUpdate: false, currentVersion, latestVersion: currentVersion, releaseUrl };
 }
 
 /**

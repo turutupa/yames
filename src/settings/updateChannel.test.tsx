@@ -182,3 +182,55 @@ describe("About → Updates on a stable desktop build", () => {
     expect(flip).toHaveBeenCalledWith(true);
   });
 });
+
+/**
+ * A check that gets no answer (offline, the feed down) says so when it was
+ * asked for, and only then. It used to be swallowed into "nothing newer", so
+ * an offline manual check read "Up to date" (owner, 2026-12-10).
+ */
+describe("a check that fails", () => {
+  const offline = () => {
+    throw new Error("error sending request: dns error");
+  };
+
+  it("rejects instead of answering 'nothing newer'", async () => {
+    setInvokeResponse("update_check", offline);
+    await expect(checkForUpdate("1.3.0", false)).rejects.toThrow(/dns error/);
+  });
+
+  it("the launch check stays silent", async () => {
+    await storeWith({});
+    setInvokeResponse("update_check", offline);
+    const { result } = renderHook(() => useAppUpdates());
+    await waitFor(() => expect(checks()).toEqual([false]));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(result.current.updateStatus).toBe("idle");
+    expect(result.current.updateCheckError).toBeNull();
+  });
+
+  it("a manual check ends 'check-failed', with the reason kept", async () => {
+    await storeWith({});
+    const { result } = renderHook(() => useAppUpdates());
+    await waitFor(() => expect(checks()).toEqual([false]));
+    setInvokeResponse("update_check", offline);
+    await act(() => result.current.doUpdateCheck());
+    expect(result.current.updateStatus).toBe("check-failed");
+    expect(result.current.updateCheckError).toMatch(/dns error/);
+
+    // Online again: the next check answers and the reason is gone.
+    setInvokeResponse("update_check", () => null);
+    await act(() => result.current.doUpdateCheck());
+    expect(result.current.updateStatus).toBe("up-to-date");
+    expect(result.current.updateCheckError).toBeNull();
+  });
+
+  it("turning beta updates on while offline ends 'check-failed'", async () => {
+    await storeWith({});
+    const { result } = renderHook(() => useAppUpdates());
+    await waitFor(() => expect(checks()).toEqual([false]));
+    setInvokeResponse("update_check", offline);
+    act(() => result.current.setBetaUpdates(true));
+    await waitFor(() => expect(result.current.updateStatus).toBe("check-failed"));
+    expect(checks()).toEqual([false, true]);
+  });
+});
