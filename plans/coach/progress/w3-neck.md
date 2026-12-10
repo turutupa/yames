@@ -282,3 +282,49 @@ Gates on the merged head (job queue, low priority): `yames-w3-neck-final5` (da39
 passed / 1 skipped, 55029 tests passed / 20 skipped; built 43 passed; shots 78 passed; layout list (incl.
 scale, zoom, settings-switch-contrast) 691 passed / 5 skipped / 4 failed (the four tests above); smooth.spec
 one worker 18 passed. `yames-w3-neck-final6` (10e0257a): scale.spec + neck-default.spec 40 passed.
+
+## Final panel (designer, guitarist, tech), 2026-12-10
+
+Verdicts: all three APPROVE WITH FIXES, no blockers. What was done, item by item:
+
+| item | outcome | test (fails without the fix) |
+|---|---|---|
+| T1 lit segment overwrote a stored Runway | fixed: a press on the shown view sends nothing. V cycles on purpose (a choice, not a leak); Settings' row shows the stored view, not the shown one | PracticeViewSwitch.test "pressing the lit Neck keeps the player's stored Runway" (fails reverted) |
+| T2 next tag drawn with no clear spot | fixed: hidden when no spot is clear, as wave3. Measured over 40 s of the chord Take, flat and 3D, 1024x700 / 1280x720 / 1400x900 / 2560x1440: 15-19 changes, tag found room at every one (3D at 2560: 5 of 5, fewer states drawn under load), never drawn without room, before or after the fix: the hide is a guard no current size reaches. neck.spec chord scene back to 14 samples (`toBe`), and now "next at every chord change" (`shown === changes`, at least 3) instead of "> 0 of 4" | no size reaches the no-room case, so no layout test can fail without it (probe: fw-shots/w3-neck/zz-t2-probe.spec.ts, t2-*.jsonl) |
+| T3 smooth lost the default pictures | fixed: two entries without the opt-in, "[default]": the Runway Take, and the Neck view's flat neck (0 long tasks, 37 commits) | new gate |
+| T4 strum definition | fixed: `isStrum` in barShapes and in the Runway's names and pick marks. (A direction written on a chord makes it a strum mark, so the pick-on-chord case cannot be reached; the chord off the grid with nothing written now gets its name) | chordNeck.test, runwayModel.test (fail reverted) |
+| T5 chord name parity | fixed: `chordOfOnset` is the one reading; the Neck's tag uses it | runwayModel.test (one-bar Exercise) |
+| T6 `--l-on-clash` | done beside `--l-on-tens` in the three blocks (Ember #240b11 = the old mix, light #fff) | refactor; contrast gates unchanged |
+| T7 prewarm test | the answer goes through `setNeck3d`, the test counts the subscription's calls; a second test turns 3D on mid-screen through it | fails with the old reset (checked) |
+| T8 a pair that really touches | `steppedAside` takes the 13 px floor's disc (`minDisc`): at the rule sizes two NOWs keep 0.14 sp, so only a slot that grows the discs past one spacing (about 150 px tall) touches; that case steps aside | guitar.test (minDisc = SP) |
+| T9 innerWidth in render | read with the lane's size in the resize handler | nit, no behaviour change |
+| D1 locked switch | fixed: dashed edge, no track, lit view in the ink on a 10% wash with a 1 px ring. The segmented control's `.session-page` rules out-ranked ours; the polish leg's "switch contrast" is Settings' Off switch, not this one, so nothing to reconcile | neck-default "the locked view switch" (fails reverted) |
+| D2 stray half pick mark | no change: the mark is clipped by the lane with its chip (crop: half "⊓" over the half chip at the lane's edge, not on the names gutter) | - |
+| D3 past shade over chips | fixed: the shade is under the chips. Played deep in the past 9.57 / 7.82 / 7.00 (Ember / Obsidian / Ivory; panel saw 4.0), missed deep 5.89 / 6.17 / 6.80 (was 3.3-3.7), missed at the line the same | neck-default contrast test, now also deep (fails reverted) |
+| D4 phone chord name | fixed: right of the mark where the gap holds it, else centred above the mark, else none (`chordNamePlace`). A name clipped at the lane's left edge as its column scrolls out is clipped like the chips; holding it back would be per-frame work | runwayModel.test + neck-default phone test (fails reverted) |
+| D5 fragments / seams | the "• ⌒" was the tempo's digits under the clip: the parts shot now clips 10 px below a locked switch. The 3D string seams are the plucked strings' vibration (a sub-pixel bend while a string rings, D and A were just played), not geometry: recorded | - |
+| G1 string letters and FRET on the 3D neck | **not done**, see below | - |
+| G2 first strum an unlit outline | the harness: the mock said each note's verdict on its own beat, so the Take's first note went out on the first beat after the count-in and was never lit. The engine says a note after its window and holds the first ones until the lag is known (score.rs LIVE_HOLD), so a player sees it lit. The mock now says a note once the cursor is past it; the sheet's first Em is green | probe g2.json: onset 0 tone (was unlit) |
+| G3 NEXT at the nut read as "open now" | fixed: NEXT on an open string is a hairline ring (0.06 of its disc, 1.5 px min) with a 600 digit on the board; 13 px floor kept. Crops: fw-shots/w3-neck/compare/g3-next-open-before-after.png | neckTheme.test |
+
+G1, why not in this pass: the 3D board runs the slot's whole width (the zoom fills it, `setStretch`), so the
+letters have nowhere to go but on the board's first fret space. That space holds the open-string tokens and,
+framed one fret either side, NEXT and the shape's rest markers: letters there collide with them. A gutter means
+insetting the 3D slot, which is a second framing (camera, `project`, the overlay's tags and ring, scale.spec's
+measured dots all move). What it would take: a `gutter` in `framing.ts` (frame the frets into slot width minus
+max(0.66 sp, 22 px), the canvas unchanged), the letters and "FRET" as an HTML layer placed from `project()` on
+`setView`/resize only (no per-frame cost), and the specs re-measured. About a day with its gates.
+
+Ideas recorded for cards (not done, as the panel said): the current chord's name on the neck; an × in muted
+Runway lanes; collapsing repeated strums; the inlay fret numbers' weight; Obsidian's slashed zero.
+
+Reverted checks (queue): `yames-w3-neck-final7` with the D1/D3 stylesheet and the D4 Runway placement taken
+out: 4 failed (the locked switch in Ember and Ivory; the deep-past contrast in Ember 3.98 missed and Obsidian
+4.38 missed, Ivory 4.66 played at the edge). `yames-w3-neck-final8b` with Runway.tsx before D4: the phone test
+fails ("336,379 over 355,377": the name on the next mark).
+
+Gates on the final head: `yames-w3-neck-final7` (7e32807a): tsc 0; vitest 599 files passed / 1 skipped,
+55036 tests passed / 20 skipped; built 43 passed; shots 78 passed; layout list (incl. scale, zoom,
+settings-switch-contrast) 698 passed / 5 skipped / 0 failed; smooth.spec one worker 20 passed (18 + the two
+"[default]"). `yames-w3-neck-final8b` (a9d7ac24, the 4 px tweak): tsc 0; neck-default, runway,
+runway-align-shots, short-window 128 passed / 2 skipped; the runway built shots 12 passed; sheets rebuilt.
