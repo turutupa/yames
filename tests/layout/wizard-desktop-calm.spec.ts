@@ -32,9 +32,10 @@ const SCENES: Record<string, { card: number; blocks: number; rows?: number; more
   // the two greyed ones, + the Recommended badge), the disclosure's summary:
   // 14 text blocks (before: 17, three of them paragraphs of two to four lines).
   "firstrun-coach": { card: 600, blocks: 14, more: '[data-testid="coach-more"]' },
-  // Title, subtitle, "In a Session", four rows, "All keys", the remap line,
-  // "One footswitch", three gestures (two lines each), the device line.
-  "firstrun-hands-free": { card: 640, blocks: 19, rows: 4, more: '[data-testid="hands-free-all-keys"]' },
+  // Title, subtitle, "In a Session", four rows, "All keys", "One footswitch",
+  // three gestures (two lines each), the device line: 18 (the remap line went
+  // inside "All keys" with the mocks, 2026-12-10).
+  "firstrun-hands-free": { card: 640, blocks: 18, rows: 4, more: '[data-testid="hands-free-all-keys"]' },
 };
 
 /** The step's body: its own scroller, and how far it would scroll. */
@@ -76,6 +77,22 @@ for (const [scene, limit] of Object.entries(SCENES)) {
           expect(rows, `${where}: key rows before "All keys"`).toBe(limit.rows);
         }
 
+        // The mocks (2026-12-10): the step opens on a control of its own, not
+        // on the footer's Back.
+        const focused = page.locator(".onboarding-overlay :focus");
+        await expect(focused).toHaveCount(1);
+        expect(await focused.evaluate((el) => !!el.closest(".onboarding-body")), `${where}: first focus is in the step`).toBe(true);
+        if (limit.rows === undefined) {
+          // The privacy line sits under the choices, its left edge on theirs.
+          const tiers = await page.locator('[data-testid="coach-tiers"]').boundingBox();
+          const privacy = await page.locator('[data-testid="coach-privacy"]').boundingBox();
+          expect(Math.abs(privacy!.x - tiers!.x), `${where}: the privacy line's left edge`).toBeLessThanOrEqual(1);
+          expect(privacy!.y, `${where}: the privacy line under the choices`).toBeGreaterThanOrEqual(tiers!.y + tiers!.height);
+        } else {
+          // "Every key is remappable" is folded with all the keys.
+          await expect(page.locator('[data-testid="hands-free-remap"]')).toBeHidden();
+        }
+
         // The fold is closed by default, and opens on a press.
         const more = page.locator(limit.more);
         await expect(more).not.toHaveAttribute("open", /.*/);
@@ -85,6 +102,10 @@ for (const [scene, limit] of Object.entries(SCENES)) {
           await expect(page.locator(".onboarding-hf-key-row")).toHaveCount(9);
           for (const row of await page.locator(".onboarding-hf-key-row").all()) await expect(row).toBeVisible();
           await expect(page.locator('[data-testid="hands-free-nav"]')).toBeVisible();
+          await expect(page.locator('[data-testid="hands-free-remap"]')).toBeVisible();
+          // A hairline between the main four and the extra rows.
+          const extra = page.locator('[data-testid="hands-free-more-keys"]');
+          expect(await extra.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe("1px");
         } else {
           await expect(page.locator('[data-testid="coach-model-buys"]')).toBeVisible();
         }

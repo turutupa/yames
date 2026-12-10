@@ -77,13 +77,13 @@
       },
       "standard": {
         "title": "Standart model",
-        "desc": "Qwen3 4B · ~2,5 GB indirme · çalışırken ~4 GB RAM",
-        "note": "GPU yoksa CPU'da çalışır."
+        "desc": "~2,5 GB indirme · çalışırken ~4 GB RAM",
+        "note": "Qwen3 4B. GPU yoksa CPU'da çalışır."
       },
       "studio": {
         "title": "Studio modeli",
-        "desc": "Qwen3 8B · ~5 GB indirme · ~8 GB RAM",
-        "note": "Standart'tan daha büyük ve yavaş, notlar aynı."
+        "desc": "~5 GB indirme · ~8 GB RAM",
+        "note": "Qwen3 8B. Standart'tan daha büyük ve yavaş, notlar aynı."
       },
       "studioNeedsRam": "Studio en az 16 GB RAM ister — bu bilgisayarda {{gb}} GB var.",
       "standardNeedsRam": "Standart model en az 8 GB RAM ister — bu bilgisayarda {{gb}} GB var.",
@@ -194,8 +194,7 @@
     },
     "ready": {
       "title": "Hazırsın",
-      "start": "İlk seansım",
-      "startNext": "Sıradaki seansım",
+      "start": "Seansa git",
       "tour": "Etrafı gezdir",
       "moreOnToday": "Bugün'de {{count}} tane daha",
       "nextSession": "Sıradaki seansın",

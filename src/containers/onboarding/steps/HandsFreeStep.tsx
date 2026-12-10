@@ -261,27 +261,32 @@ export function HandsFreeStep({ isActive }: WizardStepProps) {
           {renderRows(sessionRows.filter((row) => FIRST_ROWS.has(row.key)))}
           <details className="onboarding-more" data-testid="hands-free-all-keys">
             <summary>{t("onboarding.handsFree.allKeys")}</summary>
-            {renderRows(sessionRows.filter((row) => !FIRST_ROWS.has(row.key)))}
-            {/* ---- Getting around: one quiet line, the rail's keys ---- */}
-            <p className="onboarding-hf-nav" data-testid="hands-free-nav">
-              {navGroups.map((group, g) => (
-                <span key={group.key} className="onboarding-hf-nav-group" data-group={group.key}>
-                  {g > 0 && <span className="onboarding-hf-nav-sep" aria-hidden="true">·</span>}
-                  <span className="onboarding-hf-nav-label">{group.label}</span>
-                  {group.keys.map((keys, c) => (
-                    <span key={c} className="onboarding-hf-key-alt">
-                      {keys.map((k, i) => (
-                        <kbd key={i} className="onboarding-hf-kbd">
-                          {k}
-                        </kbd>
-                      ))}
-                    </span>
-                  ))}
-                </span>
-              ))}
-            </p>
+            {/* The extra keys behind a hairline, then how to get around and
+                that every key can be changed: all of it only once asked for
+                (the mocks, 2026-12-10). */}
+            <div className="onboarding-more-extra" data-testid="hands-free-more-keys">
+              {renderRows(sessionRows.filter((row) => !FIRST_ROWS.has(row.key)))}
+              {/* ---- Getting around: one quiet line, the rail's keys ---- */}
+              <p className="onboarding-hf-nav" data-testid="hands-free-nav">
+                {navGroups.map((group, g) => (
+                  <span key={group.key} className="onboarding-hf-nav-group" data-group={group.key}>
+                    {g > 0 && <span className="onboarding-hf-nav-sep" aria-hidden="true">·</span>}
+                    <span className="onboarding-hf-nav-label">{group.label}</span>
+                    {group.keys.map((keys, c) => (
+                      <span key={c} className="onboarding-hf-key-alt">
+                        {keys.map((k, i) => (
+                          <kbd key={i} className="onboarding-hf-kbd">
+                            {k}
+                          </kbd>
+                        ))}
+                      </span>
+                    ))}
+                  </span>
+                ))}
+              </p>
+              <p className="onboarding-hf-hint" data-testid="hands-free-remap">{t("onboarding.handsFree.keyboard.hint")}</p>
+            </div>
           </details>
-          <p className="onboarding-hf-hint">{t("onboarding.handsFree.keyboard.hint")}</p>
         </section>
 
         {/* ---- One footswitch ---- */}

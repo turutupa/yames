@@ -77,13 +77,13 @@
       },
       "standard": {
         "title": "Mô hình tiêu chuẩn",
-        "desc": "Qwen3 4B · tải ~2,5 GB · ~4 GB RAM khi chạy",
-        "note": "Chạy trên CPU nếu bạn không có GPU."
+        "desc": "tải ~2,5 GB · ~4 GB RAM khi chạy",
+        "note": "Qwen3 4B. Chạy trên CPU nếu bạn không có GPU."
       },
       "studio": {
         "title": "Mô hình Studio",
-        "desc": "Qwen3 8B · tải ~5 GB · ~8 GB RAM",
-        "note": "Lớn hơn và chậm hơn Tiêu chuẩn, cho cùng các ghi chú."
+        "desc": "tải ~5 GB · ~8 GB RAM",
+        "note": "Qwen3 8B. Lớn hơn và chậm hơn Tiêu chuẩn, cho cùng các ghi chú."
       },
       "studioNeedsRam": "Studio cần ít nhất 16 GB RAM — máy này có {{gb}} GB.",
       "standardNeedsRam": "Mô hình Tiêu chuẩn cần ít nhất 8 GB RAM — máy này có {{gb}} GB.",
@@ -194,8 +194,7 @@
     },
     "ready": {
       "title": "Đã sẵn sàng",
-      "start": "Buổi tập đầu tiên",
-      "startNext": "Buổi tập tiếp theo",
+      "start": "Vào buổi tập",
       "tour": "Dẫn tôi đi xem",
       "moreOnToday": "Thêm {{count}} mục ở Hôm nay",
       "nextSession": "Buổi tập tiếp theo của bạn",

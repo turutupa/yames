@@ -220,6 +220,10 @@ const DELIBERATELY_REMOVED: readonly string[] = [
   // ("…and it still plays and stops the tools"). Said once now (w3-polish,
   // 2026-12-09): the feature stays, the repeat went.
   "onboarding.handsFree.pedal.tools",
+  // Ready's button has one label for a new and a returning player, "Go to my
+  // Session" (w3-polish mocks, panel 2026-12-10): it says where it goes, not
+  // which Session it is, so "My next Session" went.
+  "onboarding.ready.startNext",
 ];
 
 function englishKeys(): string[] {

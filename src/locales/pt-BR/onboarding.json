@@ -77,13 +77,13 @@
       },
       "standard": {
         "title": "Modelo padrão",
-        "desc": "Qwen3 4B · ~2,5 GB de download · ~4 GB de RAM em execução",
-        "note": "Roda na CPU se você não tiver GPU."
+        "desc": "~2,5 GB de download · ~4 GB de RAM em execução",
+        "note": "Qwen3 4B. Roda na CPU se você não tiver GPU."
       },
       "studio": {
         "title": "Modelo Studio",
-        "desc": "Qwen3 8B · ~5 GB de download · ~8 GB de RAM",
-        "note": "Maior e mais lento que Padrão, para as mesmas notas."
+        "desc": "~5 GB de download · ~8 GB de RAM",
+        "note": "Qwen3 8B. Maior e mais lento que Padrão, para as mesmas notas."
       },
       "studioNeedsRam": "O Studio precisa de pelo menos 16 GB de RAM — esta máquina tem {{gb}} GB.",
       "standardNeedsRam": "O modelo Padrão precisa de pelo menos 8 GB de RAM — esta máquina tem {{gb}} GB.",
@@ -194,8 +194,7 @@
     },
     "ready": {
       "title": "Tudo pronto",
-      "start": "Minha primeira sessão",
-      "startNext": "Minha próxima sessão",
+      "start": "Ir para minha sessão",
       "tour": "Me mostre",
       "moreOnToday": "+{{count}} em Hoje",
       "nextSession": "Sua próxima sessão",

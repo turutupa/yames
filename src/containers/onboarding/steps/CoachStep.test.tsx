@@ -214,14 +214,14 @@ describe("W4 — what the screen says", () => {
     expect(within(more).getByText("What changes with a model?")).toBeVisible();
     expect(screen.getByTestId("coach-model-buys")).not.toBeVisible();
     // Each choice is one line: the specs, not the sentence after them.
-    expect(within(card("standard")).getByText("Qwen3 4B · ~2.5 GB download · ~4 GB RAM while running")).toBeVisible();
-    expect(within(card("full")).getByText("Qwen3 8B · ~5 GB download · ~8 GB RAM")).toBeVisible();
+    expect(within(card("standard")).getByText("~2.5 GB download · ~4 GB RAM while running")).toBeVisible();
+    expect(within(card("full")).getByText("~5 GB download · ~8 GB RAM")).toBeVisible();
     expect(card("standard")).not.toHaveTextContent(/Runs on the CPU/);
     expect(card("full")).not.toHaveTextContent(/Larger and slower/);
     // Nothing lost: those sentences are in the disclosure.
     openMore();
-    expect(more).toHaveTextContent("Standard model: Runs on the CPU if you have no GPU.");
-    expect(more).toHaveTextContent("Studio model: Larger and slower than Standard, for the same notes.");
+    expect(more).toHaveTextContent("Standard model: Qwen3 4B. Runs on the CPU if you have no GPU.");
+    expect(more).toHaveTextContent("Studio model: Qwen3 8B. Larger and slower than Standard, for the same notes.");
   });
 
   // Review c6a M1, then c3cc: Ask's prose ships off (`PROSE_ENABLED`), so the
@@ -248,6 +248,73 @@ describe("W4 — what the screen says", () => {
   it("offers exactly three choices", async () => {
     await mount();
     expect(within(screen.getByTestId("coach-tiers")).getAllByRole("button")).toHaveLength(3);
+  });
+});
+
+// The approved mocks (fw-shots/w3-polish/mocks wiz-coach-*, panel decisions
+// 2026-12-10): the privacy promise under the choices, behind a lock; what
+// Next does said inside the chosen card; the model names in the disclosure's
+// lines, not on the cards; the disclosure's body behind its own rule.
+describe("W4 — laid out as the mocks", () => {
+  const follows = (a: Node, b: Node) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+
+  it("puts the privacy line after the choices and before the disclosure, behind a lock", async () => {
+    await mount();
+    const privacy = screen.getByTestId("coach-privacy");
+    expect(follows(screen.getByTestId("coach-tiers"), privacy)).toBe(true);
+    expect(follows(privacy, screen.getByTestId("coach-more"))).toBe(true);
+    expect(follows(privacy, screen.getByTestId("coach-question"))).toBe(false);
+    expect(screen.getByTestId("coach-tiers").contains(privacy)).toBe(false);
+    expect(privacy.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    expect(privacy).toHaveTextContent(
+      "Everything runs on this machine. Your audio never leaves it, and release builds never record it.",
+    );
+  });
+
+  it("keeps the reason for the recommendation between the choices and the privacy line", async () => {
+    // A Studio already on disk, on a machine that runs it: the reason (already
+    // downloaded) is under the cards while Off is the card chosen.
+    await mount({ modelStatus: installed("full") });
+    await click(card("off"));
+    const reason = screen.getByTestId("coach-recommendation-reason");
+    expect(follows(screen.getByTestId("coach-tiers"), reason)).toBe(true);
+    expect(follows(reason, screen.getByTestId("coach-privacy"))).toBe(true);
+  });
+
+  it("says inside the chosen card that the download starts on Next, and nowhere else", async () => {
+    await mount();
+    const note = "The download starts when you continue and keeps running in the background.";
+    expect(within(card("standard")).getByText(note)).toBeVisible();
+    expect(screen.getAllByText(note)).toHaveLength(1);
+    // Choosing Off: no download, no note on any card.
+    await click(card("off"));
+    expect(screen.queryByText(note)).toBeNull();
+    // Studio chosen: the note follows the choice.
+    await click(card("full"));
+    expect(within(card("full")).getByText(note)).toBeVisible();
+    expect(within(card("standard")).queryByText(note)).toBeNull();
+  });
+
+  it("names no model on the cards; the disclosure's lines name them, led by a bold label", async () => {
+    await mount();
+    for (const tier of ["off", "standard", "full"] as const) expect(card(tier)).not.toHaveTextContent(/Qwen/);
+    const more = openMore();
+    const standard = within(more).getByTestId("coach-note-standard");
+    const studio = within(more).getByTestId("coach-note-studio");
+    expect(standard).toHaveTextContent("Qwen3 4B");
+    expect(studio).toHaveTextContent("Qwen3 8B");
+    expect(standard.querySelector("b")).toHaveTextContent("Standard model:");
+    expect(studio.querySelector("b")).toHaveTextContent("Studio model:");
+  });
+
+  it("keeps what the coach does in the disclosure, indented in its own body", async () => {
+    await mount();
+    const more = openMore();
+    const body = more.querySelector(".onboarding-more-body") as HTMLElement;
+    expect(body).not.toBeNull();
+    expect(body.firstElementChild).toHaveTextContent(/gives you Today's line, a note after a Take/);
+    expect(body).toContainElement(screen.getByTestId("coach-model-buys"));
+    expect(body).toContainElement(screen.getByTestId("coach-note-standard"));
   });
 });
 
@@ -282,12 +349,14 @@ describe("W4 — recommendation is preselected", () => {
     expect(screen.queryByTestId("coach-recommendation-reason")).toBeNull();
   });
 
-  it("preselects the brain that is already downloaded", async () => {
+  // The mocks (2026-12-10): "already downloaded" is said inside the chosen
+  // card, and once: the reason line under the cards does not repeat it.
+  it("preselects the brain that is already downloaded, and says so once, in its card", async () => {
     await mount({ modelStatus: installed("standard") });
     expect(card("standard")).toHaveAttribute("aria-pressed", "true");
-    expect(screen.getByTestId("coach-recommendation-reason")).toHaveTextContent(
-      "Already downloaded",
-    );
+    expect(within(card("standard")).getByTestId("coach-card-note")).toHaveTextContent("Already downloaded");
+    expect(screen.getAllByText(/Already downloaded/)).toHaveLength(1);
+    expect(screen.queryByTestId("coach-recommendation-reason")).toBeNull();
   });
 });
 

@@ -566,21 +566,45 @@
    Three full-width option cards (they carry a paragraph each, so the W2 grid
    would squeeze them), plus the privacy line, the recommendation reason and
    the optional "try the listening feature" branch. */
+/* The step's own rhythm (12) between the lead and the question, and 4 more
+   before the choices (the mocks, 2026-12-10). */
 .onboarding-coach-intro {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 12px;
+}
+.onboarding-coach-intro + .onboarding-cards {
+  margin-top: 4px;
 }
 
 /* The privacy line is load-bearing copy, not fine print: same weight as the
    two lines above it, only smaller. `--text-muted` was too faint to read on
-   the dark themes. */
+   the dark themes. Under the choices, left-aligned with them behind a lock
+   (the mocks, 2026-12-10); balanced, so Ember's line does not end on "it." */
 .onboarding-coach-privacy {
   margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   font-size: 0.75rem;
   line-height: 1.45;
-  text-align: center;
+  text-align: left;
   color: var(--text-secondary);
+}
+.onboarding-coach-privacy > span {
+  text-wrap: balance;
+}
+.onboarding-coach-privacy-lock {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--text-tertiary, var(--text-muted));
 }
 
 .onboarding-coach-card {
@@ -657,6 +681,14 @@
   font-style: italic;
 }
 
+/* What Next does with the chosen card: a download that starts, or none needed. */
+.onboarding-coach-card-note {
+  margin-top: 2px;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
 /* The step's one question (leg c6a), centred with the lines round it. */
 .onboarding-coach-question {
   margin: 0;
@@ -667,11 +699,15 @@
 
 /* A step's folded explanation (w3-polish, 2026-12-09): W4's "What changes
    with a model?" and W3's "All keys". A native <details>, closed by default:
-   one quiet accent line with a chevron that turns when it opens. */
+   one quiet line in the tinted controls' ink (as every other tinted control;
+   Ivory's is deeper than its accent) with a chevron that turns when it opens. */
 .onboarding-more {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+}
+/* W3's fold sits 2 px further from the rows above it (the mocks). */
+.onboarding-hf-card > .onboarding-more {
+  margin-top: 2px;
 }
 .onboarding-more > summary {
   align-self: flex-start;
@@ -683,7 +719,7 @@
   border-radius: 6px;
   font-size: 0.75rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--btn-tint-ink, var(--accent));
 }
 .onboarding-more > summary::-webkit-details-marker {
   display: none;
@@ -708,9 +744,37 @@
 .onboarding-more > :not(summary) + :not(summary) {
   margin-top: 6px;
 }
+/* W4's opened explanation: indented behind a rule, so it reads as the
+   summary's (the mocks). Each model's line is led by its name in bold. */
+.onboarding-more-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-left: 2px solid var(--border);
+}
+.onboarding-more-body b {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+/* W3's extra keys: a hairline under the four main ones, then the rows, the
+   getting-around line and the remap line. */
+.onboarding-more-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
 /* W3's getting-around line, inside "All keys": with the rows, left-aligned. */
-.onboarding-more > .onboarding-hf-nav {
+.onboarding-more-extra > .onboarding-hf-nav {
   justify-content: flex-start;
+  gap: 4px 6px;
+  margin-top: 4px;
+  color: var(--text-muted, var(--text-tertiary));
+}
+.onboarding-more-extra > .onboarding-hf-nav .onboarding-hf-kbd {
+  font-size: 0.6875rem;
 }
 .onboarding-more > summary:focus-visible {
   outline: 2px solid var(--accent);

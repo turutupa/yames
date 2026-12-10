@@ -142,7 +142,7 @@ export default {
           await d.clickText(/^Next$/);
         });
       } else if (screen === "ready") {
-        await J.step("wizard-ready", { press: "Read the summary", expect: "\"You're ready\": Path, Instrument (\"Not chosen yet\"), sound, theme, control, input (\"Not set up\"), grading; My first Session" }, async (s) => {
+        await J.step("wizard-ready", { press: "Read the summary", expect: "\"You're ready\": Path, Instrument (\"Not chosen yet\"), sound, theme, control, input (\"Not set up\"), grading; Go to my Session" }, async (s) => {
           const t = await d.text();
           s.check("the summary does not call the fallback instrument a choice", /Not chosen yet/.test(t) || !/Electric guitar/i.test(linesFrom(t, /Instrument/, 2)), linesFrom(t, /Instrument/, 2));
           s.check("grading reads as chosen", /Grades my playing/.test(t), linesFrom(t, /Grading/, 2));
@@ -157,10 +157,10 @@ export default {
     }
 
     await J.step("today-first", {
-      press: "My first Session",
+      press: "Go to my Session",
       expect: "Today: \"Your first session\", the line \"Your first Session finds where you start. Nothing to prepare.\", the minutes, the plan (\"Find your level\"); no \"What do you play?\" yet (it needs the reminder)",
     }, async (s) => {
-      await d.clickText(/^My first Session$/);
+      await d.clickText(/^Go to my Session$/);
       const text = await d.waitText(/How long have you got/, 30000).then(() => w.settle());
       s.check("Today says it is the first session", /first session/i.test(text), linesFrom(text, /first session/i, 2));
       s.check("the line says what the first Session does", /Your first Session finds where you start/i.test(text), linesFrom(text, /finds where you start/i, 1));

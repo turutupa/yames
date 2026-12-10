@@ -77,13 +77,13 @@
       },
       "standard": {
         "title": "Standaardmodel",
-        "desc": "Qwen3 4B · ~2,5 GB download · ~4 GB RAM tijdens gebruik",
-        "note": "Draait op de CPU als je geen GPU hebt."
+        "desc": "~2,5 GB download · ~4 GB RAM tijdens gebruik",
+        "note": "Qwen3 4B. Draait op de CPU als je geen GPU hebt."
       },
       "studio": {
         "title": "Studio-model",
-        "desc": "Qwen3 8B · ~5 GB download · ~8 GB RAM",
-        "note": "Groter en trager dan Standaard, voor dezelfde notities."
+        "desc": "~5 GB download · ~8 GB RAM",
+        "note": "Qwen3 8B. Groter en trager dan Standaard, voor dezelfde notities."
       },
       "studioNeedsRam": "Studio heeft minstens 16 GB RAM nodig — deze computer heeft {{gb}} GB.",
       "standardNeedsRam": "Het Standaard-model heeft minstens 8 GB RAM nodig — deze computer heeft {{gb}} GB.",
@@ -194,8 +194,7 @@
     },
     "ready": {
       "title": "Je bent klaar",
-      "start": "Mijn eerste sessie",
-      "startNext": "Mijn volgende sessie",
+      "start": "Naar mijn sessie",
       "tour": "Laat me rondkijken",
       "moreOnToday": "+{{count}} meer op Vandaag",
       "nextSession": "Je volgende sessie",

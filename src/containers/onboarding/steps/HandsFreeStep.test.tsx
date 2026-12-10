@@ -132,12 +132,31 @@ describe("W3 — the Session leads", () => {
     expect(all).not.toHaveAttribute("open");
     expect(within(card).getByText("Next step")).not.toBeVisible();
     expect(screen.getByTestId("hands-free-nav")).not.toBeVisible();
-    // The remap line stays in view, outside the fold.
-    expect(within(card).getByText("Every key is remappable in Settings → Hotkeys.")).toBeVisible();
+    // The remap line is about all the keys, so it is folded with them (the
+    // mocks, 2026-12-10): closed, the card ends at "All keys".
+    expect(within(card).getByText("Every key is remappable in Settings → Hotkeys.")).not.toBeVisible();
     openAllKeys();
     expect(visibleRows(card)).toHaveLength(9);
     expect(within(card).getByText("Next step")).toBeVisible();
     expect(screen.getByTestId("hands-free-nav")).toBeVisible();
+    expect(within(card).getByText("Every key is remappable in Settings → Hotkeys.")).toBeVisible();
+  });
+
+  // The mocks (2026-12-10): opened, a hairline separates the five extra rows
+  // from the main four, and the getting-around and remap lines follow them.
+  it("puts the extra keys, the getting-around line and the remap line in one block behind a hairline", async () => {
+    await mount();
+    const all = openAllKeys();
+    const extra = within(all).getByTestId("hands-free-more-keys");
+    expect(extra).toHaveClass("onboarding-more-extra");
+    const rows = Array.from(extra.querySelectorAll<HTMLElement>(".onboarding-hf-key-row")).map((r) => r.dataset.row);
+    expect(rows).toHaveLength(5);
+    expect(rows).not.toContain("go");
+    expect(extra).toContainElement(screen.getByTestId("hands-free-nav"));
+    const remap = screen.getByTestId("hands-free-remap");
+    expect(extra.lastElementChild).toBe(remap);
+    // Nothing of the card's follows the fold.
+    expect(screen.getByTestId("hands-free-keyboard").lastElementChild).toBe(all);
   });
 
   it("comes first, with the Session's real keys", async () => {

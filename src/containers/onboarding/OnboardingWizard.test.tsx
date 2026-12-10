@@ -186,6 +186,31 @@ describe("wizard shell", () => {
     expect(card.contains(document.activeElement)).toBe(true);
   });
 
+  // The mocks' panel (2026-12-10): W3 and W4 opened with the ring on the
+  // footer's Back, as their bodies hold no button at first. A keyboard player
+  // lands on a control of the step instead, never on Back.
+  it("opens Hands-free on a control of its own, not on Back", () => {
+    const { container } = setup({ state: stateAt("hands-free", ["welcome", "instrument", "hands-free"]) });
+    const body = container.querySelector(".onboarding-body") as HTMLElement;
+    const back = screen.getByRole("button", { name: "Back" });
+    expect(document.activeElement).not.toBe(back);
+    expect(body.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).toBe(within(screen.getByTestId("hands-free-all-keys")).getByText("All keys"));
+  });
+
+  it("opens the coach step on a control of its own, and on the chosen card once the cards are in", async () => {
+    const { container } = setup({ state: stateAt("coach", ["welcome", "instrument", "coach"]) });
+    const body = container.querySelector(".onboarding-body") as HTMLElement;
+    const back = screen.getByRole("button", { name: "Back" });
+    expect(document.activeElement).not.toBe(back);
+    expect(body.contains(document.activeElement)).toBe(true);
+    // The machine answers (this build: no model), Off is chosen, and focus follows it.
+    const off = await screen.findByTestId("coach-tier-off");
+    await act(async () => {});
+    expect(off).toHaveAttribute("aria-pressed", "true");
+    expect(document.activeElement).toBe(off);
+  });
+
   it("on a touch screen, focuses the dialog itself, so no control wears a ring it was not tabbed to", () => {
     const real = window.matchMedia;
     window.matchMedia = ((q: string) => ({ matches: q === "(pointer: coarse)", media: q, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia;
@@ -599,22 +624,24 @@ describe("W7 — ready", () => {
   });
 
   // w3-polish (2026-12-09): a new player does not know "Today" yet, so the
-  // button names what it opens. It only closes the wizard (Today, where the
-  // Session has its own start button): it promises no playing.
-  it("'My first Session' closes the wizard", () => {
+  // button names where it goes. It only closes the wizard (Today, where the
+  // Session has its own start button): it promises no playing. One label
+  // since the mocks' panel (2026-12-10): "Go to my Session".
+  it("'Go to my Session' closes the wizard", () => {
     const { dispatch } = setup(ready);
     expect(screen.queryByRole("button", { name: "Go to Today" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "My first Session" }));
+    expect(screen.queryByRole("button", { name: "My first Session" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Go to my Session" }));
     expect(dispatch).toHaveBeenCalledWith({ type: "CLOSE" });
     expect(dispatch).toHaveBeenCalledTimes(1);
   });
 
-  it("names the next Session, not the first, for a player with Takes behind them", () => {
+  it("says the same 'Go to my Session' to a player with Takes behind them; the lead names the next Session", () => {
     const progress = { ...NO_PROGRESS, takes: [{}] } as unknown as typeof NO_PROGRESS;
     setup({ ...ready, learning: { paths: [], progress, plan: null, startPath: () => null } });
     expect(screen.getByText("Your next Session is waiting on Today.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "My next Session" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "My first Session" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Go to my Session" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "My next Session" })).toBeNull();
   });
 
   it("hides the tour button until the shell wires one up, and it is Show me around", () => {
@@ -692,8 +719,8 @@ describe("step commit contract", () => {
         state={stateAt("ready", ["instrument", "ready"])}
       />,
     );
-    expect(screen.getByRole("button", { name: "My first Session" })).toBeEnabled();
-    fireEvent.click(screen.getByRole("button", { name: "My first Session" }));
+    expect(screen.getByRole("button", { name: "Go to my Session" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Go to my Session" }));
     expect(commitSpy).not.toHaveBeenCalled();
   });
 });

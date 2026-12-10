@@ -77,13 +77,13 @@
       },
       "standard": {
         "title": "標準モデル",
-        "desc": "Qwen3 4B・約2.5 GBのダウンロード・実行時 約4 GBのRAM",
-        "note": "GPUがなくてもCPUで動きます。"
+        "desc": "約2.5 GBのダウンロード・実行時 約4 GBのRAM",
+        "note": "Qwen3 4B。GPUがなくてもCPUで動きます。"
       },
       "studio": {
         "title": "Studioモデル",
-        "desc": "Qwen3 8B・約5 GBのダウンロード・約8 GBのRAM",
-        "note": "スタンダードより大きく遅く、メモは同じです。"
+        "desc": "約5 GBのダウンロード・約8 GBのRAM",
+        "note": "Qwen3 8B。スタンダードより大きく遅く、メモは同じです。"
       },
       "studioNeedsRam": "Studioには16 GB以上のRAMが必要です。この端末は{{gb}} GBです。",
       "standardNeedsRam": "スタンダードのモデルには8 GB以上のRAMが必要です。この端末は{{gb}} GBです。",
@@ -194,8 +194,7 @@
     },
     "ready": {
       "title": "準備完了",
-      "start": "最初のセッションへ",
-      "startNext": "次のセッションへ",
+      "start": "セッションへ進む",
       "tour": "案内してもらう",
       "moreOnToday": "ほか{{count}}件は「今日」で",
       "nextSession": "次のセッション",

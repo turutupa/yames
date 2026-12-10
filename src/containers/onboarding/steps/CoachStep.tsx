@@ -205,13 +205,12 @@ export function CoachStep(_props: WizardStepProps) {
       </h2>
       {/* One question (DESIGN 8; leg c6a), read at a glance (w3-polish,
           2026-12-09: a review panel called the step "a wall of text"): one
-          line of what the coach is, the question, the privacy promise. The
-          rest of what used to stack here is under "What changes with a
-          model?" below the choices, closed until asked for. */}
+          line of what the coach is and the question. The privacy promise
+          follows the choices (the approved mocks, 2026-12-10), and the rest
+          is under "What changes with a model?", closed until asked for. */}
       <div className="onboarding-coach-intro">
         <p className="onboarding-step-subtitle" data-testid="coach-lead">{t("onboarding.coach.lead")}</p>
         <p className="onboarding-coach-question" data-testid="coach-question">{t("onboarding.coach.question")}</p>
-        <p className="onboarding-coach-privacy">{t("onboarding.coach.privacy")}</p>
       </div>
 
       <div className="onboarding-cards" data-testid="coach-tiers">
@@ -219,6 +218,15 @@ export function CoachStep(_props: WizardStepProps) {
           const selected = staged === option.tier;
           const recommended = recommendation?.tier === option.tier;
           const disabled = option.disabledReason !== null;
+          // What Next will do with this choice, said inside the card that is
+          // chosen (the mocks, 2026-12-10): a download that starts, or none.
+          const cardNote = !selected
+            ? null
+            : pending && !alreadyHere
+              ? "onboarding.coach.downloadNote"
+              : alreadyHere
+                ? "onboarding.coach.reasonInstalled"
+                : null;
           return (
             <button
               key={option.tier}
@@ -243,6 +251,11 @@ export function CoachStep(_props: WizardStepProps) {
                   {t(option.disabledReason!, { gb: gb ?? 0 })}
                 </span>
               )}
+              {cardNote && (
+                <span className="onboarding-coach-card-note" data-testid="coach-card-note">
+                  {t(cardNote)}
+                </span>
+              )}
             </button>
           );
         })}
@@ -252,12 +265,23 @@ export function CoachStep(_props: WizardStepProps) {
           something to explain — a plain "Standard on a capable machine" needs
           no defence, but "we are not recommending the AI" always does — and
           only when the cards do not already say it: with every model greyed,
-          each card carries the same reason on its own line. */}
-      {recommendation?.reasonKey && !everyModelDisabled && (
+          each card carries the same reason on its own line. Nor when the
+          chosen card already says it ("Already downloaded"). */}
+      {recommendation?.reasonKey && !everyModelDisabled && !(alreadyHere && recommendation.reasonKey === "onboarding.coach.reasonInstalled") && (
         <p className="onboarding-coach-reason" data-testid="coach-recommendation-reason">
           {t(recommendation.reasonKey, { gb: gb ?? 0 })}
         </p>
       )}
+
+      {/* The privacy promise, under the choices it is about, left-aligned
+          behind a lock (the mocks, 2026-12-10). */}
+      <p className="onboarding-coach-privacy" data-testid="coach-privacy">
+        <svg className="onboarding-coach-privacy-lock" viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="5" y="11" width="14" height="10" rx="2" />
+          <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+        </svg>
+        <span>{t("onboarding.coach.privacy")}</span>
+      </p>
 
       {/* What a download buys today (review c6a M1): with a model ready, the
           tools' notes may be in its words; everything measured comes from the
@@ -266,23 +290,23 @@ export function CoachStep(_props: WizardStepProps) {
           choice reads at a glance; nothing in it is needed to choose. */}
       <details className="onboarding-more" data-testid="coach-more">
         <summary>{t("onboarding.coach.more")}</summary>
-        <p className="onboarding-coach-note">{t("onboarding.coach.what1")}</p>
-        <p className="onboarding-coach-note">{t("onboarding.coach.withoutModel")}</p>
-        <p className="onboarding-coach-note" data-testid="coach-model-buys">
-          {t("onboarding.coach.modelBuys")}
-        </p>
-        <p className="onboarding-coach-note">
-          {t("onboarding.coach.standard.title")}: {t("onboarding.coach.standard.note")}{" "}
-          {t("onboarding.coach.studio.title")}: {t("onboarding.coach.studio.note")}
-        </p>
+        {/* Indented behind a rule so it reads as the summary's (the mocks).
+            Each model's line is led by its name, and carries the model the
+            card no longer names (panel, 2026-12-10). */}
+        <div className="onboarding-more-body">
+          <p className="onboarding-coach-note">{t("onboarding.coach.what1")}</p>
+          <p className="onboarding-coach-note">{t("onboarding.coach.withoutModel")}</p>
+          <p className="onboarding-coach-note" data-testid="coach-model-buys">
+            {t("onboarding.coach.modelBuys")}
+          </p>
+          <p className="onboarding-coach-note" data-testid="coach-note-standard">
+            <b>{t("onboarding.coach.standard.title")}:</b> {t("onboarding.coach.standard.note")}
+          </p>
+          <p className="onboarding-coach-note" data-testid="coach-note-studio">
+            <b>{t("onboarding.coach.studio.title")}:</b> {t("onboarding.coach.studio.note")}
+          </p>
+        </div>
       </details>
-
-      {pending && !alreadyHere && (
-        <p className="onboarding-coach-note">{t("onboarding.coach.downloadNote")}</p>
-      )}
-      {alreadyHere && (
-        <p className="onboarding-coach-note">{t("onboarding.coach.reasonInstalled")}</p>
-      )}
     </div>
   );
 }

@@ -77,13 +77,13 @@
       },
       "standard": {
         "title": "標準模型",
-        "desc": "Qwen3 4B · 約 2.5 GB 下載 · 執行時約 4 GB 記憶體",
-        "note": "沒有 GPU 也能在 CPU 上執行。"
+        "desc": "約 2.5 GB 下載 · 執行時約 4 GB 記憶體",
+        "note": "Qwen3 4B。沒有 GPU 也能在 CPU 上執行。"
       },
       "studio": {
         "title": "Studio 模型",
-        "desc": "Qwen3 8B · 約 5 GB 下載 · 約 8 GB 記憶體",
-        "note": "比「標準」更大、更慢，筆記相同。"
+        "desc": "約 5 GB 下載 · 約 8 GB 記憶體",
+        "note": "Qwen3 8B。比「標準」更大、更慢，筆記相同。"
       },
       "studioNeedsRam": "Studio 至少需要 16 GB 記憶體，本機只有 {{gb}} GB。",
       "standardNeedsRam": "標準模型至少需要 8 GB 記憶體，本機只有 {{gb}} GB。",
@@ -194,8 +194,7 @@
     },
     "ready": {
       "title": "準備就緒",
-      "start": "我的第一節課",
-      "startNext": "我的下一節課",
+      "start": "去上我的課",
       "tour": "帶我看看",
       "moreOnToday": "「今天」裡還有 {{count}} 項",
       "nextSession": "你的下一節課",
