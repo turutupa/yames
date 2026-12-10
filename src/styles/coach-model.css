@@ -43,6 +43,7 @@
 /* "Coach model:" before the choice, on the desktop dock's foot (w3-polish
    ask-model-chip): the quiet half of the chip, the choice stays the loud one. */
 .coach-model-button-key {
+  margin-right: 3px;
   font-weight: 500;
   color: var(--text-muted);
 }
