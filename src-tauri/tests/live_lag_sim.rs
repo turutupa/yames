@@ -510,6 +510,7 @@ struct CellResult {
     verdict: [f64; 2],
     release_med_ms: f64,
     pairing_late_p95_ms: f64,
+    pairing_late_p50_ms: f64,
     /// Ticks paired more than 5 ms before the stored figure's wait says
     /// (the running calibration lowered it), of `ticks`.
     lowered: usize,
@@ -580,6 +581,7 @@ fn run_cell_once(player: Player, lag_ms: f64, pattern: Pattern, stored: Stored, 
         verdict: [percentile(&verdicts, 0.5), percentile(&verdicts, 0.95)],
         release_med_ms: percentile(&rel, 0.5),
         pairing_late_p95_ms: percentile(&late_pairing, 0.95),
+        pairing_late_p50_ms: percentile(&late_pairing, 0.5),
         lowered: late_pairing.iter().filter(|&&l| l < -5.0).count(),
         ticks: late_pairing.len(),
         push_late_over_5ms: late.iter().filter(|&&l| l > 5.0).count(),
@@ -590,9 +592,10 @@ fn run_cell_once(player: Player, lag_ms: f64, pattern: Pattern, stored: Stored, 
 }
 
 /// A cell is clean when the driver put nothing in more than 5 ms late and
-/// the loop paired no tick (p95) more than 15 ms after it was due.
+/// the loop paired no tick (p95) more than 15 ms later than its median.
 fn dirt(r: &CellResult) -> (usize, i64) {
-    let starved = if r.pairing_late_p95_ms.is_finite() { (r.pairing_late_p95_ms - 15.0).max(0.0) as i64 } else { 0 };
+    let spread = r.pairing_late_p95_ms - r.pairing_late_p50_ms;
+    let starved = if spread.is_finite() { (spread - 15.0).max(0.0) as i64 } else { 0 };
     (r.push_late_over_5ms, starved)
 }
 
@@ -736,11 +739,14 @@ fn tries() -> u32 {
     std::env::var("LAG_SIM_TRIES").ok().and_then(|s| s.parse().ok()).unwrap_or(10)
 }
 
-/// Whether a run can be read: see above.
+/// Whether a run can be read: see above. Starvation is a tick paired late
+/// against the run's own other ticks (p95 over the median), not against
+/// what the test expects: a wait that has moved is the code's doing, and
+/// the test's own assertions are what must catch it.
 fn is_clean(run: &Run, quarter_ms: f64, stored: Option<f64>, slack_ms: f64) -> bool {
     let driver_ok = run.push_late_ns.iter().all(|&l| l <= 10_000_000);
     let late = pairing_lateness_ms(run, quarter_ms, stored);
-    driver_ok && percentile(&late, 0.95) <= slack_ms
+    driver_ok && percentile(&late, 0.95) - percentile(&late, 0.5) <= slack_ms
 }
 
 /// Run `f` until a clean run, and give it to `check`; `check` returning
@@ -756,9 +762,12 @@ fn on_a_clean_run(quarter_ms: f64, stored: Option<f64>, slack_ms: f64, mut f: im
             return;
         }
         let late = pairing_lateness_ms(&run, quarter_ms, stored);
-        busy.push((run.push_late_ns.iter().max().copied().unwrap_or(0) / 1_000_000, percentile(&late, 0.95).round()));
+        busy.push((
+            run.push_late_ns.iter().max().copied().unwrap_or(0) / 1_000_000,
+            (percentile(&late, 0.95) - percentile(&late, 0.5)).round(),
+        ));
     }
-    panic!("no clean run: the machine was too busy (per run: driver's latest push ms, pairing lateness p95 ms): {busy:?}");
+    panic!("no clean run: the machine was too busy (per run: driver's latest push ms, pairing p95 over median ms): {busy:?}");
 }
 
 /// A 100 ms rig with that lag stored (the pairing waits 55 ms more), a
