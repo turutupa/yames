@@ -1435,6 +1435,26 @@ export const SHOTS: Shot[] = [
     height: 900,
     settleMs: 1800,
   },
+  // The view switch on a theory Exercise before its Take: Runway struck through, the reason said under it (w3-neck mocks).
+  {
+    id: "w3-theory-ready",
+    suffix: "w3-theory-ready",
+    window: "main",
+    session: { seed: "returning", stop: "ready", practiceView: "runway", path: "scales-and-modes", exercise: "movable-major.two-octaves" },
+    width: 1400,
+    height: 900,
+    settleMs: 1800,
+  },
+  // The four-finger run with no view chosen: the Runway on a desktop, the Tab on a phone (the mocks' tab-default).
+  {
+    id: "w3-default-run-playing",
+    suffix: "w3-default-run-playing",
+    window: "main",
+    session: { seed: "returning", stop: "playing", path: "alternate-picking", exercise: "even-eighths.four-fingers" },
+    width: 1400,
+    height: 900,
+    settleMs: 1800,
+  },
   // The Runway is never drawn on a theory Path (a scale from Scales and Modes
   // shows the Neck view instead, the switch saying so), so the study's Runway
   // also takes the nearest technique run, the four-finger one.
