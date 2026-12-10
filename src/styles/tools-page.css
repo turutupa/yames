@@ -770,3 +770,13 @@
     }
   }
 }
+/* A tall window (T): the title and the row are one block in the page's
+   optical middle, not a band at its top. */
+@media (min-width: 1800px) and (min-height: 1300px) {
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .tools-page {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-bottom: 8vh;
+  }
+}

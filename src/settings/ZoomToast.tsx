@@ -23,8 +23,8 @@ import "../styles/zoom.css";
 
 /** How long the toast stays, in ms. */
 export const ZOOM_TOAST_MS = 1600;
-/** Its top edge when nothing is in the way: under the title bar. */
-const TOP = 52;
+/** Its top edge: under the page's header, clear of the tour offer (top 44, centred). */
+const TOP = 108;
 
 /** The zoom key's modifier as the player's keyboard says it. */
 export function zoomMod(mac: boolean = IS_MAC): string {

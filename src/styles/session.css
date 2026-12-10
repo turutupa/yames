@@ -6459,7 +6459,7 @@ button.session-input-chip:hover {
    (T) the block sits at an offset computed from the window's height only,
    never from the plan's length: a longer plan grows downward and the hero
    never moves (owner, 2026-11-19: "the list on the right shouldn't move the
-   content on the left"). 700 is the block with a three-part plan, 94 the
+   content on the left"). 540 is the hero beside a three-part plan, 94 the
    title bar and the header above the page. */
 @media (min-width: 1800px) and (min-height: 1000px) {
   .main-window:not(.is-mobile) .session-today {
@@ -6518,7 +6518,7 @@ button.session-input-chip:hover {
 }
 @media (min-width: 1800px) and (min-height: 1300px) {
   .main-window:not(.is-mobile) .session-today {
-    padding-top: clamp(120px, calc((100vh - 94px - 700px) / 2), 520px);
+    padding-top: clamp(120px, calc((100vh - 94px - 540px) / 2), 520px);
   }
 }
 
@@ -6581,6 +6581,11 @@ button.session-input-chip:hover {
   }
   .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > .tool-runs {
     margin-top: 0;
+  }
+  /* No tool runs yet: one line, not a column of instructions (the
+     guitarist on the panel). The intro and "Nothing here yet." stay. */
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page .tool-runs-empty p + p {
+    display: none;
   }
 }
 @media (min-width: 2400px) and (min-height: 1000px) {

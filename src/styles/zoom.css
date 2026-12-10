@@ -15,12 +15,13 @@
 }
 
 /* Top centre of the page area (its left is set from `.main-content`), under
-   the title bar; under the tour offer when that is up. Never in the way of a
+   the page's header and so under the tour offer (top 44 px); lower still if
+   the offer ever reaches further down. Never in the way of a
    click: it takes no pointer events. */
 .zoom-toast {
   position: fixed;
   z-index: 250;
-  top: 52px;
+  top: 108px;
   left: 50%;
   transform: translateX(-50%);
   display: flex;
@@ -131,16 +132,10 @@
     padding: 7px 2px;
   }
 }
-/* A very narrow row (a 700 px window): eight segments of ~36 px. The
-   numbers step down rather than be cut. */
-@container (max-width: 420px) {
+/* A very narrow row (a 700 px window): four segments a line, two lines,
+   rather than eight numbers cut to fit. */
+@container (max-width: 380px) {
   .setting-row.zoom-row .toggle-group.zoom-seg {
-    gap: 1px;
-    padding: 2px;
-  }
-  .setting-row.zoom-row .toggle-group.zoom-seg .toggle-btn {
-    padding: 7px 0;
-    font-size: 11.5px;
-    letter-spacing: -0.02em;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

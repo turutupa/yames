@@ -6,7 +6,8 @@ import { openShot } from "./fits";
  * segmented control of the eight steps, a radiogroup with exactly one checked.
  * Beside the label on a desktop width; on its own line under the label when
  * the row is too narrow for both (a 700 px window, or 1280x800 at 150% =
- * 853x533 CSS px), its segments sharing the width. No segment clipped or
+ * 853x533 CSS px), its segments sharing the width, four a line when even
+ * that is too narrow. No segment clipped or
  * outside the panel, and the label never under 200 px.
  *
  * And the zoom toast the keys show: top centre of the page area, no pointer
@@ -52,11 +53,15 @@ test.describe("the Zoom row", () => {
       const where = `${size.width}x${size.height}`;
       expect(m.parts.map((p) => p.text)).toEqual(["67%", "75%", "80%", "90%", "100%", "110%", "125%", "150%"]);
       expect(m.parts.filter((p) => p.checked === "true").map((p) => p.text), `${where}: exactly one checked`).toEqual(["100%"]);
-      const top = m.parts[0].top;
-      for (const p of m.parts) {
+      // One line of eight, or (a very narrow row) two lines of four.
+      const lines = [...new Set(m.parts.map((p) => Math.round(p.top)))];
+      expect([1, 2], `${where}: lines of segments`).toContain(lines.length);
+      const perLine = 8 / lines.length;
+      for (const [i, p] of m.parts.entries()) {
+        const top = m.parts[i - (i % perLine)].top;
         expect(p.width, `${where}: ${p.text} has no size`).toBeGreaterThan(30);
         expect(p.clipped, `${where}: ${p.text}'s words are cut`).toBeLessThanOrEqual(0);
-        expect(Math.abs(p.top - top), `${where}: ${p.text} wrapped to another line`).toBeLessThan(2);
+        expect(Math.abs(p.top - top), `${where}: ${p.text} is off its line`).toBeLessThan(2);
         expect(p.left, `${where}: ${p.text} starts outside its panel`).toBeGreaterThanOrEqual(m.panel.left - 0.5);
         expect(p.right, `${where}: ${p.text} ends outside its panel`).toBeLessThanOrEqual(m.panel.right + 0.5);
       }

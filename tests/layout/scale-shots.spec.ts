@@ -79,9 +79,21 @@ async function showZoomRow(page: Page) {
   await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 }
 
-/** The toast as the keys show it, held still for the picture. */
+/**
+ * The toast as the keys show it, naming the zoom the picture is drawn at,
+ * held still for the picture. The zoom is set one step above, then Ctrl+−
+ * comes down to it; the harness's stand-in for the webview's zoom (CSS zoom
+ * on the root) is taken off again, since the viewport already is the zoom.
+ */
 async function showToast(page: Page) {
-  await page.keyboard.press("Control+Digit0");
+  await page.evaluate(async (z) => {
+    const mod = await import("/src/settings/uiZoom.ts");
+    mod.resetUiZoomForTest(mod.stepZoom(z, 1));
+  }, ZOOM);
+  await page.keyboard.press("Control+Minus");
+  await page.evaluate(() => {
+    document.documentElement.style.zoom = "";
+  });
   await page.getByTestId("zoom-toast").waitFor();
   await page.evaluate(() => document.getAnimations().forEach((a) => a.pause()));
   await page.evaluate(() =>

@@ -71,16 +71,17 @@ describe("the zoom toast", () => {
     expect(screen.queryByTestId("zoom-toast")).toBeNull();
   });
 
-  it("sits under the tour offer when that is up, and under the title bar when not", () => {
+  it("sits under the page header, and under the tour offer when that reaches lower", () => {
     render(<ZoomToast />);
     press("-", "Minus");
-    expect(screen.getByTestId("zoom-toast").style.top).toBe("52px");
+    expect(screen.getByTestId("zoom-toast").style.top).toBe("108px");
     const offer = document.createElement("div");
     offer.className = "tour-offer";
-    offer.getBoundingClientRect = () => ({ top: 44, bottom: 80, height: 36, left: 600, right: 900, width: 300, x: 600, y: 44, toJSON: () => ({}) }) as DOMRect;
+    // An offer reaching further down than usual (a wrapped line): the toast goes under it.
+    offer.getBoundingClientRect = () => ({ top: 44, bottom: 120, height: 76, left: 600, right: 900, width: 300, x: 600, y: 44, toJSON: () => ({}) }) as DOMRect;
     document.body.appendChild(offer);
     press("-", "Minus");
-    expect(screen.getByTestId("zoom-toast").style.top).toBe("88px");
+    expect(screen.getByTestId("zoom-toast").style.top).toBe("128px");
   });
 
   it("⌘ on a Mac", () => {

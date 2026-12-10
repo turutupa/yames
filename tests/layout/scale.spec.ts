@@ -137,8 +137,8 @@ test.describe("a large window shows more, not bigger", () => {
       const today = await one(page, ".session-today");
       const hero = await one(page, ".session-today-hero");
       const rows = (await rects(page, ".session-today-plan .session-plan-item")).length;
-      // (1440 - 94 - 700) / 2 = 323 below the top of Today's box.
-      expect(hero.top - today.top, `${scene}: the hero's offset`).toBeCloseTo(323, 0);
+      // (1440 - 94 - 540) / 2 = 403 below the top of Today's box.
+      expect(hero.top - today.top, `${scene}: the hero's offset`).toBeCloseTo(403, 0);
       tops.push({ scene, top: hero.top, rows });
     }
     expect(tops.length, "scenes with Today's pair").toBeGreaterThanOrEqual(2);
