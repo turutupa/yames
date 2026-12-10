@@ -8,6 +8,7 @@ vi.mock("./textures", () => ({
   noteLabel: () => new THREE.Texture(),
   fretNumber: () => new THREE.Texture(),
   FRET_NUMBER_TOP: 1 - 8 / 192,
+  fretNumberAspect: () => 1,
   clearCaches: () => {},
 }));
 

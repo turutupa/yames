@@ -119,6 +119,11 @@ export function noteLabel(text: string, color: string, weight = 700, dot: string
  */
 export const FRET_NUMBER_TOP = 1 - 8 / 192;
 
+/** A fret number's texture is this many times as wide as it is tall: wider for two digits. */
+export function fretNumberAspect(text: string): number {
+  return text.length > 1 ? 1.5 : 1;
+}
+
 /**
  * A fret number: the digits from the top of the texture down (`FRET_NUMBER_TOP`),
  * and an accent dot under the marked frets'. The same face and sizes as
@@ -130,22 +135,23 @@ export function fretNumber(text: string, color: string, weight: number, dot: str
   const hit = labelCache.get(k);
   if (hit) return hit;
   const S = 192;
-  const c = canvas(S, S);
+  // Two digits are as tall as one (w3-neck: "12" was drawn smaller than "9"), on a wider texture.
+  const c = canvas(Math.round(S * fretNumberAspect(text)), S);
   const g = c.getContext("2d")!;
   g.fillStyle = color;
   g.textAlign = "center";
   g.textBaseline = "alphabetic";
-  const size = text.length > 1 ? 96 : 118;
+  const size = 118;
   g.font = `${weight} ${size}px ${face}`;
   // The digits' ink top at 8 px: their ascent, measured, or a condensed face's 0.72 em.
   const m = g.measureText(text);
   const ascent = m.actualBoundingBoxAscent > 0 ? m.actualBoundingBoxAscent : size * 0.72;
   const base = 8 + ascent;
-  g.fillText(text, S / 2, base);
+  g.fillText(text, c.width / 2, base);
   if (dot) {
     g.fillStyle = dot;
     g.beginPath();
-    g.arc(S / 2, Math.min(S - 10, base + 24), 9, 0, 7);
+    g.arc(c.width / 2, Math.min(S - 10, base + 24), 9, 0, 7);
     g.fill();
   }
   const t = tex(c);

@@ -557,7 +557,8 @@ export function createGuitar({ tier, overlay, palette }: { tier: number; overlay
     sp.center.set(0.5, T.FRET_NUMBER_TOP);
     sp.position.set(x, 0.001, boardW(x) / 2 + 0.01);
     sp.userData.base = marked ? 0.122 : 0.084;
-    sp.scale.setScalar(sp.userData.base);
+    sp.userData.aspect = T.fretNumberAspect(String(f));
+    sp.scale.set(sp.userData.base * sp.userData.aspect, sp.userData.base, 1);
     sp.renderOrder = 1;
     // Up where the frets get tight, the whole neck shows only the marked ones (`setNumberScale`).
     sp.visible = marked || f <= 12;
@@ -749,7 +750,7 @@ export function createGuitar({ tier, overlay, palette }: { tier: number; overlay
      */
     setNumberScale: (k: number, gap = 0.01, every = false) =>
       numSprites.forEach(({ sp, x, f, marked }) => {
-        sp.scale.setScalar(sp.userData.base * k);
+        sp.scale.set(sp.userData.base * k * sp.userData.aspect, sp.userData.base * k, 1);
         sp.position.z = boardW(x) / 2 + gap;
         sp.visible = every || marked || f <= 12;
       }),

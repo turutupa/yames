@@ -10,7 +10,7 @@ import { paletteFrom } from "../neckTheme";
 // Canvas textures need a 2D context happy-dom does not have: a plain texture stands in.
 vi.mock("./textures", () => {
   const t = () => new THREE.Texture();
-  return { radial: t, noteDisc: t, noteLabel: t, fretNumber: t, clearCaches: () => {}, FRET_NUMBER_TOP: 1 - 8 / 192 };
+  return { radial: t, noteDisc: t, noteLabel: t, fretNumber: t, clearCaches: () => {}, FRET_NUMBER_TOP: 1 - 8 / 192, fretNumberAspect: (s: string) => (s.length > 1 ? 1.5 : 1) };
 });
 
 const { createGuitar, HALO_MAX, NOTE_R, boardW, fretX } = await import("./guitar");
@@ -92,7 +92,9 @@ describe("the fret numbers", () => {
       expect(sp.visible).toBe(true);
       expect(sp.center.y).toBeCloseTo(1 - 8 / 192, 6);
       expect(sp.position.z).toBeCloseTo(boardW(sp.position.x) / 2 + 0.008, 6);
-      expect(sp.scale.x).toBeCloseTo(sp.userData.base * 1.5, 6);
+      // As tall for two digits as for one (a wider sprite, not a smaller numeral).
+      expect(sp.scale.y).toBeCloseTo(sp.userData.base * 1.5, 6);
+      expect(sp.scale.x).toBeCloseTo(sp.userData.base * 1.5 * (sp.position.x > fretX(9) ? 1.5 : 1), 6);
     }
     // Every fret, 13 to 24 included: the fast passage's numbers no longer jump 12 to 15.
     const xs = nums.map((sp) => sp.position.x).sort((a, b) => a - b);
