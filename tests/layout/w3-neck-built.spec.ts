@@ -120,7 +120,9 @@ for (const theme of ["ember", "ivory"]) {
       const box = (await el.boundingBox())!;
       await page.screenshot({
         path: path.join(dir!, "parts", `${theme}-${label}.png`),
-        clip: { x: Math.max(0, box.x - 12), y: Math.max(0, box.y - 10), width: box.width + 24, height: box.height + 34 },
+        // Room under the switch only where it says why (unlocked on a theory Take): elsewhere
+        // the extra caught the tempo's digits under it (final panel D5).
+        clip: { x: Math.max(0, box.x - 12), y: Math.max(0, box.y - 10), width: box.width + 24, height: box.height + (label === "2-theory-unlocked" ? 34 : 20) },
       });
     };
     await part("w3-default-ready", "1-runway-chosen", '[data-testid="practice-view"]');

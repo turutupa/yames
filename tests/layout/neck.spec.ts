@@ -249,20 +249,36 @@ for (const size of [
       // Fourteen notes of the Take, one sample each, taken as NOW moves on
       // (it was fourteen ticks of a 170 ms clock, which under load landed on
       // the same note again and again, or after the Take had ended).
-      const SAMPLES = chords ? 4 : 14;
+      // On the chord scene a state is a strum or a change (NOW and NEXT's key):
+      // "next" shows at each chord change, where NEXT rings the fingers that
+      // move. Measured (final panel T2, 40 s of the Take, flat and 3D at
+      // 1024-2560): 15-19 changes, the tag found room at every one, and it was
+      // never drawn without room (it is hidden then, as wave3 did).
+      const SAMPLES = 14;
       let shown = 0;
+      let changes = 0;
       let taken = 0;
       let key = "";
       while (taken < SAMPLES) {
-        const state = await nextState(page, key, false, chords ? 15_000 : 6_000);
+        let state = await nextState(page, key, false, chords ? 15_000 : 6_000);
         if (!state) break;
         key = state.key;
         taken += 1;
+        const change = state.dots.some((d) => d.kind === "next");
+        if (change) changes += 1;
+        if (chords && change && !state.next) {
+          // The tag is placed in the frame after the neck's notes: read that frame.
+          await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+          const again = (await page.evaluate(READ_OVERLAY)) as Overlay;
+          if (again.key === key) state = again;
+        }
         if (nextClear(state, `${scene} at ${size.width}, note ${taken}`)) shown += 1;
       }
-      expect(taken, `${scene}: the Take stopped moving after ${taken} notes`).toBeGreaterThanOrEqual(SAMPLES);
-      if (chords) expect(shown, `${scene}: "next" found room at the chord changes`).toBeGreaterThan(0);
-      else expect(shown, `${scene}: "next" on a single-note Take`).toBe(0);
+      expect(taken, `${scene}: the Take stopped moving after ${taken} notes`).toBe(SAMPLES);
+      if (chords) {
+        expect(changes, `${scene}: chord changes among ${SAMPLES} states`).toBeGreaterThanOrEqual(3);
+        expect(shown, `${scene}: "next" found room at every chord change (${shown} of ${changes})`).toBe(changes);
+      } else expect(shown, `${scene}: "next" on a single-note Take`).toBe(0);
     });
   }
 }

@@ -2,8 +2,9 @@ import { test, expect, type Page } from "@playwright/test";
 import { openShot, MOBILE_URL, optInNeck3d } from "./fits";
 import { installPerf, samplePerf, type PerfSample } from "./perf";
 
-// About the 3D neck, which a player opts in to since w3-neck ("Realistic neck"): this spec opts in.
-test.beforeEach(({ page }) => optInNeck3d(page));
+// About the 3D neck, which a player opts in to since w3-neck ("Realistic neck"): this spec opts in,
+// except where a title says "[default]": the picture a player who never chose gets (final panel T3).
+test.beforeEach(({ page }, info) => (info.title.includes("[default]") ? undefined : optInNeck3d(page)));
 
 /**
  * Smoothness, held (the pass of 2026-11-19; the survey behind it is
@@ -187,6 +188,9 @@ async function playANote(page: Page) {
 
 const TAKES: Array<{ scene: string; phone?: boolean; what: string; neck?: NeckRun }> = [
   ...neckRuns.map((neck) => ({ scene: "session-playing", what: neck === "player-software" ? "the neck, flat" : "the neck", neck })),
+  // The default picture, no opt-in (w3-neck): the Runway, and the Neck view's flat neck.
+  { scene: "session-runway-playing", what: "the runway [default]" },
+  { scene: "session-playing", what: "the neck flat, never opted in [default]", neck: "player-software" },
   { scene: "session-runway-playing", what: "the runway" },
   { scene: "session-playing-tab", what: "the tab" },
   { scene: "phone-session-playing", phone: true, what: "the tab, on a phone" },

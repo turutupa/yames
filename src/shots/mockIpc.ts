@@ -1609,7 +1609,12 @@ export function installShotMock(shot: Shot, theme: string): void {
     }
     while (onsetsSaid < schedule.onsets.length) {
       const onset = schedule.onsets[onsetsSaid];
-      if (onset.beat > beatInRange) return;
+      // Said once the cursor is past it, as the engine says a note after its
+      // window (and holds the first ones until the lag is known). Said on its
+      // own beat, the Take's first note went out on the first beat after the
+      // count-in and was never lit: an unlit outline no player sees (w3-neck
+      // final panel G2).
+      if (onset.beat >= beatInRange) return;
       const deviationMs = ONSET_DEVIATIONS[onsetsSaid % ONSET_DEVIATIONS.length];
       emit("score-onset", {
         id: onset.id,
