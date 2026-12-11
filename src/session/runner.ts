@@ -329,7 +329,7 @@ export type RunEvent =
   | { type: "pause"; now: number }
   /** A paused timed step: on from where it was. */
   | { type: "resume"; now: number }
-  /** A running or paused timed step: from the top, its clock full again. */
+  /** A running or paused timed step: from the top, its clock full again. A loop: from its first bar. */
   | { type: "restart"; now: number }
   /** A timed step, ready or paused: play it at this tempo. */
   | { type: "setBpm"; bpm: number; now: number }
@@ -616,6 +616,10 @@ export function runReducer(state: RunState, event: RunEvent): RunState {
             now: event.now,
           };
         }
+        case "restart":
+          // From its first bar again (R, the pedal's hold): the same loop, handed back anew,
+          // so whatever plays it (`useSessionRun`'s loop effect) starts it over.
+          return state.loop ? { ...state, loop: { ...state.loop }, now: event.now } : state;
         case "setBpm":
           // The loop's own tempo, never the Take's.
           return state.loop ? { ...state, loop: { ...state.loop, bpm: timedBpm(event.bpm, 0) }, now: event.now } : state;

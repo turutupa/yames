@@ -44,9 +44,19 @@ function mount() {
     stopInput: async () => {},
     jams: [],
   });
-  const hook = renderHook((p: SessionRunInput) => useSessionRun(p), { initialProps: base() });
+  /** Every phase a render of the hook showed, in order. */
+  const seen: string[] = [];
+  const hook = renderHook(
+    (p: SessionRunInput) => {
+      const r = useSessionRun(p);
+      if (seen[seen.length - 1] !== r.run.phase) seen.push(r.run.phase);
+      return r;
+    },
+    { initialProps: base() },
+  );
   return {
     ...hook,
+    seen,
     set(next: Partial<typeof props>) {
       props = { ...props, ...next };
       hook.rerender(base());
@@ -184,6 +194,138 @@ describe("useSessionRun: a Take counts when it is played to the end", () => {
     await engineStops(h, stops);
     await waitFor(() => expect(playing(true).length).toBe(starts + 1), { timeout: 4000 });
     expect(calls("save_path_take")).toHaveLength(0);
+  });
+});
+
+/** The scorer's answer for a Take that held every pass bar (a silent Take: no segment). */
+function passingGrade(exercise: { passBars: Array<{ metric: string; overBars: number; min?: number; max?: number }> }, bpm: number) {
+  return {
+    verdict: "graded",
+    score: 90,
+    evenness: 0.95,
+    evennessSigmaMs: 4,
+    due: 64,
+    heard: 64,
+    missed: 0,
+    extra: 0,
+    notReached: 0,
+    heardRatio: 1,
+    confidence: 0.9,
+    calibration: { offsetMs: 0, source: "none" },
+    bpm,
+    bars: [],
+    pass: {
+      verdict: "passed",
+      windowBars: 4,
+      finishedBars: 8,
+      heldBars: 8,
+      heldFromBar: 0,
+      countsForCleanTempo: true,
+      windowFromBar: 0,
+      checks: exercise.passBars.map((bar) => ({ ...bar, measured: bar.max === undefined ? 0.95 : 0, held: true })),
+      notAssessed: [],
+    },
+  };
+}
+
+describe("useSessionRun: round 3 (no in-between screen, Esc, stay at a tempo, the floor, the loop)", () => {
+  beforeEach(() => {
+    mockInvoke.mockClear();
+    localStorage.clear();
+  });
+
+  it("a stop goes playing → ready, never through listening", async () => {
+    const h = mount();
+    await playOne(h);
+    await startTake(h);
+    const from = h.seen.length - 1;
+    const stops = playing(false).length;
+    act(() => h.result.current.actions.go());
+    await engineStops(h, stops);
+    await waitFor(() => expect(h.result.current.prepared).toBe(true), { timeout: 4000 });
+    expect(h.seen.slice(from)).toEqual(["playing", "ready"]);
+  });
+
+  it("while a Take played out is scored: listening, working, nothing to press, the stepper still", async () => {
+    const h = mount();
+    await playOne(h);
+    await startTake(h);
+    h.set({ isPlaying: false });
+    const r = h.result.current;
+    expect(r.run.phase).toBe("listening");
+    expect(r.working).toBe(true);
+    expect(r.big).toEqual({ kind: "none" });
+    expect(r.nudges).toMatchObject({ slower: false, faster: false });
+    expect(r.nextTakeBpm).toBe(r.run.bpm);
+    expect(r.tryLine).toBeNull();
+    await waitFor(() => expect(h.result.current.run.phase).toBe("result"), { timeout: 4000 });
+  });
+
+  it("Esc during Hear it first stops the demo and stays; the next Esc leaves", async () => {
+    const h = mount();
+    await playOne(h);
+    act(() => h.result.current.listen.start());
+    expect(h.result.current.listen.active).toBe(true);
+    const stops = playing(false).length;
+    act(() => h.result.current.actions.escape());
+    expect(h.result.current.leaveAsked).toBe(false);
+    expect(h.result.current.run.phase).toBe("ready");
+    await waitFor(() => expect(playing(false).length).toBeGreaterThan(stops));
+    await waitFor(() => expect(h.result.current.listen.active).toBe(false), { timeout: 4000 });
+    act(() => h.result.current.actions.escape());
+    expect(h.result.current.run.phase).toBe("idle");
+  });
+
+  it("Esc during a loop stops the loop, back to the ready screen; R restarts a loop from its first bar", async () => {
+    const h = mount();
+    await playOne(h);
+    act(() => void h.result.current.actions.startLoop({ fromBar: 1, toBar: 1 }));
+    expect(h.result.current.run.phase).toBe("looping");
+    const loop = h.result.current.run.loop;
+    act(() => h.result.current.actions.restart());
+    expect(h.result.current.run.phase).toBe("looping");
+    expect(h.result.current.run.loop).toEqual(loop);
+    expect(h.result.current.run.loop).not.toBe(loop);
+    // Space is the big action there: stop the loop.
+    expect(h.result.current.big).toEqual({ kind: "endLoop" });
+    act(() => h.result.current.actions.escape());
+    expect(h.result.current.run.phase).toBe("ready");
+    expect(h.result.current.leaveAsked).toBe(false);
+  });
+
+  it("a brand-new exercise on its first rung: Slower goes under it, 5 at a time, to the floor", async () => {
+    const h = mount();
+    await playOne(h);
+    expect(h.result.current.run.bpm).toBe(60);
+    expect(h.result.current.nudges).toMatchObject({ slower: true, slowerWhy: null });
+    act(() => h.result.current.actions.slower());
+    expect(h.result.current.run.bpm).toBe(55);
+    for (let i = 0; i < 3; i += 1) act(() => h.result.current.actions.slower());
+    expect(h.result.current.run.bpm).toBe(40);
+    expect(h.result.current.nudges).toMatchObject({ slower: false, slowerWhy: "floor", faster: true });
+  });
+
+  it("after a pass, even at the slowest tempo: the suggestion, and Stay keeps the Take's tempo", async () => {
+    const h = mount();
+    await playOne(h);
+    for (let i = 0; i < 4; i += 1) act(() => h.result.current.actions.slower());
+    expect(h.result.current.run.bpm).toBe(40);
+    const exercise = h.result.current.exercise!;
+    setInvokeResponse("get_take_grade", () => passingGrade(exercise, 40));
+    await waitFor(() => expect(h.result.current.prepared).toBe(true), { timeout: 4000 });
+    await startTake(h);
+    h.set({ isPlaying: false });
+    await waitFor(() => expect(h.result.current.run.phase).toBe("result"), { timeout: 4000 });
+    expect(h.result.current.run.outcomes[0].grade.verdict).toBe("passed");
+    expect(h.result.current.nextTakeBpm).toBe(50);
+    expect(h.result.current.suggested).toEqual({ from: 40, to: 50 });
+    const starts = playing(true).length;
+    act(() => h.result.current.actions.stayAtTempo());
+    expect(h.result.current.run).toMatchObject({ phase: "ready", bpm: 40 });
+    expect(h.result.current.suggested).toBeNull();
+    // No count-in by itself.
+    await waitFor(() => expect(h.result.current.prepared).toBe(true), { timeout: 4000 });
+    expect(playing(true).length).toBe(starts);
   });
 });
 

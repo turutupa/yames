@@ -2165,6 +2165,11 @@ export function useSessionRun(input: SessionRunInput) {
   );
   const nudgesNow = useMemo(() => tempoNudges(run, exercise), [run, exercise]);
   const nextBpmNow = useMemo(() => nextTakeBpm(run, exercise), [run, exercise]);
+  /** On a result: the app suggests another tempo for the next Take (after a pass, the climb). Null: none. */
+  const suggested = useMemo(
+    () => (run.phase === "result" && nextBpmNow !== run.bpm ? { from: run.bpm, to: nextBpmNow } : null),
+    [run.phase, run.bpm, nextBpmNow],
+  );
 
   /**
    * "Not yet" twice on this Exercise's ungraded Takes (DESIGN 4.4): the loop
@@ -2584,6 +2589,9 @@ export function useSessionRun(input: SessionRunInput) {
       endTake();
       // Answered by the ready screen the drop goes back to, once the Take is loaded again.
       autoStart.current = true;
+    } else if (state.phase === "looping") {
+      // The loop from its first bar: the runner hands it back anew, and the loop's effect loads it again.
+      dispatch({ type: "restart", now: Date.now() });
     }
   }, [go, endTake]);
 
@@ -2602,6 +2610,19 @@ export function useSessionRun(input: SessionRunInput) {
     if (state.phase === "timed" && !state.ended) return togglePause();
     go();
   }, [go, togglePause]);
+
+  /**
+   * "Stay at 80" beside the suggested tempo (`suggested`): from a result, to
+   * the ready screen at the Take's own tempo, as − / + go to the ready screen
+   * at theirs. No count-in by itself, and not remembered: the player did not
+   * set a tempo, they declined a change.
+   */
+  const stayAtTempo = useCallback(() => {
+    const state = runRef.current;
+    if (state.phase !== "result") return;
+    autoStart.current = false;
+    dispatch({ type: "again", bpm: state.bpm, now: Date.now() });
+  }, []);
 
   /**
    * The single footswitch (`useSessionPedal`'s gestures), by `pedalActionFor`:
@@ -2783,12 +2804,18 @@ export function useSessionRun(input: SessionRunInput) {
    * leaves at once.
    */
   const escape = useCallback(() => {
-    const phase = runRef.current.phase;
+    const state = runRef.current;
+    const phase = state.phase;
+    // Whatever is sounding stops first (w3-attempt, UXR F13); leaving is the next press.
     if (phase === "playing") return endTake();
     if (phase === "listening") return;
-    if (!leaveNeedsAsking(runRef.current)) return exit();
+    if (phase === "looping") return endLoop();
+    if (listen.active) return listen.stop({ tail: false });
+    if (hear.active) return hear.stop({ tail: false });
+    if (phase === "timed" && !state.ended && !state.paused) return togglePause();
+    if (!leaveNeedsAsking(state)) return exit();
     setLeaveAsked(true);
-  }, [endTake, exit]);
+  }, [endTake, endLoop, listen, hear, togglePause, exit]);
 
   /** The Exit button: the same question as Escape, by the same rule (acceptance P2-2). */
   const requestExit = useCallback(() => {
@@ -2934,6 +2961,12 @@ export function useSessionRun(input: SessionRunInput) {
      * − / + step from it.
      */
     nextTakeBpm: nextBpmNow,
+    /**
+     * On a result, the tempo change the app suggests for the next Take
+     * (`{ from: the Take's tempo, to: nextTakeBpm }`), for "Stay at {from}"
+     * (`actions.stayAtTempo`). Null when the next Take is at the same tempo.
+     */
+    suggested,
     /** What − / + can do now, and why one is off (`tempoNudges`, under the ladder on ordinary steps). */
     nudges: nudgesNow,
     /** "Loop the first bar", when it is offered here, and whether it leads the tonal row. */
@@ -2995,6 +3028,7 @@ export function useSessionRun(input: SessionRunInput) {
       restart,
       /** One gesture of the single footswitch (MainWindow's `useSessionPedal`). */
       pedal,
+      stayAtTempo,
       back,
       findEdgeFromHere,
       findEdge,
