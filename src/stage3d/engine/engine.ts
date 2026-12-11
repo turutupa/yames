@@ -456,33 +456,33 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
       // A clipped view draws inside its slot only (acceptance P1-2). The canvas
       // still clears whole, so nothing is left behind outside it.
       const clip = current && current.view.kind === "zoom" && current.view.clip ? current.rect : null;
-      // A Take's gutter is the page's (w3-neck2 B): the wood starts at its edge, as the flat neck's board
-      // does. The accent's pool is drawn whole first, so it runs on under the names with no seam; then
-      // the neck inside the board's side only (one more draw of the one full-screen quad, nothing else).
+      // A zoom's gutter is the page's (w3-neck2 B): the wood starts at its edge, as the flat neck's board
+      // does. The frame is drawn as ever; then the gutter alone is cleared and given the accent's pool
+      // back (the one full-screen quad, the neck hidden), so the pool runs on under the names with no
+      // seam; the overlay is held to the board's side. Nothing else is drawn twice.
+      if (clip) {
+        renderer.setScissorTest(false);
+        renderer.clear();
+        renderer.setScissor(clip.left, H - clip.top - clip.height, clip.width, clip.height);
+        renderer.setScissorTest(true);
+      } else renderer.setScissorTest(false);
+      renderer.autoClear = true;
+      renderer.render(scene, camera);
       const gut = gutter && current ? gutter : null;
       if (gut) {
         const r = clip ?? { left: 0, top: 0, width: W, height: H };
-        const left = Math.max(r.left, gut.rect.left + gut.g);
-        renderer.setScissorTest(false);
-        renderer.clear();
-        renderer.autoClear = false;
-        guitar.root.visible = false;
-        renderer.render(scene, camera);
-        guitar.root.visible = true;
-        backdrop.visible = false;
-        renderer.setScissor(left, H - r.top - r.height, Math.max(0, r.left + r.width - left), r.height);
-        renderer.setScissorTest(true);
-        renderer.render(scene, camera);
-        backdrop.visible = true;
-      } else {
-        if (clip) {
-          renderer.setScissorTest(false);
-          renderer.clear();
-          renderer.setScissor(clip.left, H - clip.top - clip.height, clip.width, clip.height);
+        const edge = Math.max(r.left, gut.rect.left + gut.g);
+        if (edge > r.left) {
+          renderer.setScissor(r.left, H - r.top - r.height, edge - r.left, r.height);
           renderer.setScissorTest(true);
-        } else renderer.setScissorTest(false);
-        renderer.autoClear = true;
-        renderer.render(scene, camera);
+          renderer.clear();
+          renderer.autoClear = false;
+          guitar.root.visible = false;
+          renderer.render(scene, camera);
+          guitar.root.visible = true;
+        }
+        renderer.setScissor(edge, H - r.top - r.height, Math.max(0, r.left + r.width - edge), r.height);
+        renderer.setScissorTest(true);
       }
       renderer.autoClear = false;
       renderer.clearDepth();
