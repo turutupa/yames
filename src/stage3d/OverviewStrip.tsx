@@ -25,6 +25,7 @@ export const OverviewStrip = memo(function OverviewStrip({
   notes,
   height,
   numbers = true,
+  numPx = 12,
 }: {
   from: number;
   to: number;
@@ -32,6 +33,8 @@ export const OverviewStrip = memo(function OverviewStrip({
   height: number;
   /** The marker frets' numbers under it. Off under the 3D neck, which numbers its own frets (one row, acceptance 4 P2-12). */
   numbers?: boolean;
+  /** The numbers' size (w3-neck2 A2: 20 px under a 2560 Tab). */
+  numPx?: number;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -53,7 +56,7 @@ export const OverviewStrip = memo(function OverviewStrip({
   const H = height;
   const pad = 8;
   const X = (f: number) => pad + (fx(f) / fx(24)) * (W - 2 * pad - 7);
-  const numH = numbers ? 15 : 0;
+  const numH = numbers ? numPx + 3 : 0;
   const cy = (H - numH) / 2;
   // A flat bar, as in the mock: the same half-height nut to 24.
   const hw0 = cy * 0.8;
@@ -106,7 +109,7 @@ export const OverviewStrip = memo(function OverviewStrip({
                   <circle key={dy} cx={x} cy={cy + dy} r={r} fill={P.inlay} />
                 ))}
                 {numbers && (
-                  <text x={x} y={H - 2} textAnchor="middle" fontSize={12} fontWeight={600} fill={P.numFaint} style={{ fontFamily: "var(--font-num, 'Barlow Condensed', 'Arial Narrow', sans-serif)" }}>
+                  <text x={x} y={H - 2} textAnchor="middle" fontSize={numPx} fontWeight={600} fill={P.numFaint} style={{ fontFamily: "var(--font-num, 'Barlow Condensed', 'Arial Narrow', sans-serif)" }}>
                     {f}
                   </text>
                 )}
