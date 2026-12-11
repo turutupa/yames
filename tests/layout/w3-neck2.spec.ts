@@ -130,6 +130,20 @@ test.describe("A3: a phone's Take", () => {
     });
   }
 
+  for (const scene of ["w3-neck-chords-playing", "w3-runway-chords-playing"]) {
+    test(`at 360x640 the switch in the bar reads its three words whole (${scene})`, async ({ page }) => {
+      await openShot(page, scene, { width: 360, height: 640 });
+      await expect(page.locator('[data-testid="session-bar"] [data-testid="practice-view"]')).toBeVisible();
+      const cut = await page.evaluate(() =>
+        [...document.querySelectorAll('[data-testid="session-bar"] [data-testid="practice-view"] button')]
+          .flatMap((b) => [b, ...b.querySelectorAll("span")])
+          .filter((e) => (e as HTMLElement).scrollWidth > (e as HTMLElement).clientWidth + 0.5)
+          .map((e) => e.textContent),
+      );
+      expect(cut, "words cut short").toEqual([]);
+    });
+  }
+
   test("the flat neck grows in a portrait slot (412x915)", async ({ page }) => {
     await openShot(page, "w3-neck-chords-playing", { width: 412, height: 915 });
     await expect(page.locator("svg[data-sp]").first()).toBeVisible();

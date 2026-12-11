@@ -603,3 +603,10 @@ body:has(.main-window.is-mobile .session-body:is([data-testid="session-result"],
 .main-window.is-mobile .runway .runway-nowchord {
   transform: translate(-50%, calc(-100% - var(--strum-mark) - 4px));
 }
+/* Under 400 px the switch's three words need the clock's room (final panel): the bars counter says how
+   far the Take is; the clock is back on the ready screen. */
+@media (max-width: 399px) {
+  .main-window.is-mobile .session-page .session-bar:has(> .session-bar-switch:not(:empty)) > .session-bar-left {
+    display: none;
+  }
+}
