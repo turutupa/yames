@@ -119,7 +119,10 @@ describe("beta.yml", () => {
   });
 });
 
-describe("scripts/ci/beta-live-feed.sh", () => {
+// The script only ever runs on the Linux CI runners. On Windows, `bash` is usually WSL's
+// launcher, which strips the backslashes from a Windows path and does not see the stub `gh`
+// this test puts on PATH, so the cases cannot run there (RTX gate, wave3 34bc12ea: exit 127).
+describe.skipIf(process.platform === "win32")("scripts/ci/beta-live-feed.sh", () => {
   const dirs: string[] = [];
   afterEach(() => {
     for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
