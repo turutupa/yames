@@ -7116,6 +7116,10 @@ button.session-input-chip:hover {
 .runway .runway-nowchord[hidden] {
   display: none;
 }
+/* On a phone the pinned chord sits over its mark, as the columns' names do there (final panel D4). */
+.main-window.is-mobile .runway .runway-nowchord {
+  transform: translate(-50%, calc(-100% - var(--strum-mark) - 4px));
+}
 /* Lanes under 44 px (a 360 px phone): the per-chip early/late dot touches the next lane; the header's
    strip has the timing (w3-neck2 A3). */
 .runway[data-tight] .runway-dot {

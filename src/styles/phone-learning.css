@@ -599,10 +599,6 @@ body:has(.main-window.is-mobile .session-body:is([data-testid="session-result"],
 .main-window.is-mobile .session-page .session-body[data-view="runway"][data-phase="playing"] .session-compact-coach {
   font-size: 14px;
 }
-/* On a phone the pinned chord sits over its mark, as the columns' names do there (final panel D4). */
-.main-window.is-mobile .runway .runway-nowchord {
-  transform: translate(-50%, calc(-100% - var(--strum-mark) - 4px));
-}
 /* Under 400 px the switch's three words need the clock's room (final panel): the bars counter says how
    far the Take is; the clock is back on the ready screen. */
 @media (max-width: 399px) {
