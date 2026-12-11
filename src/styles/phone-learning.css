@@ -473,3 +473,136 @@ body:has(.main-window.is-mobile .session-body:is([data-testid="session-result"],
     min-height: 44px;
   }
 }
+
+/* ── A running Take on a phone (w3-neck2 mocks, A3) ─────────────────────────
+   Three header rows instead of five: [Exit][Neck · Runway · Tab][clock][input] (the switch moved up into
+   the bar by `InSessionBar`, still a thumb tall), the title on one line, then the Take's numbers and the
+   early/late strip on one row. The pips and the breadcrumb wait for the ready screen; the picture gets
+   the room (412x915: about 590 px, from 394). */
+.main-window.is-mobile .session-page .session-bar-switch:empty {
+  display: none;
+}
+.main-window.is-mobile .session-page .session-bar:has(> .session-bar-switch:not(:empty)) {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.main-window.is-mobile .session-page .session-bar:has(> .session-bar-switch:not(:empty)) > .session-pips {
+  display: none;
+}
+.main-window.is-mobile .session-page .session-bar:has(> .session-bar-switch:not(:empty)) > .session-exit {
+  order: 0;
+}
+.main-window.is-mobile .session-page .session-bar > .session-bar-switch:not(:empty) {
+  order: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+}
+.main-window.is-mobile .session-page .session-bar:has(> .session-bar-switch:not(:empty)) > .session-bar-left {
+  order: 2;
+  margin-left: 0;
+  max-width: 52px;
+  font-size: 11.5px;
+}
+.main-window.is-mobile .session-page .session-bar:has(> .session-bar-switch:not(:empty)) > .session-input-chip {
+  order: 3;
+}
+.main-window.is-mobile .session-page .session-bar-switch > .session-viewswitch {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+}
+.main-window.is-mobile .session-page .session-bar-switch > .session-viewswitch > button {
+  min-height: 42px;
+  padding: 2px 4px;
+  font-size: 13px;
+}
+/* Under 250 px of switch the words keep the room, as under 400 px of window. */
+@media (max-width: 439px) {
+  .main-window.is-mobile .session-page .session-bar-switch > .session-viewswitch > button > svg {
+    display: none;
+  }
+}
+.main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-kick {
+  display: none;
+}
+.main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-title {
+  font-size: 19px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-head-text {
+  min-width: 0;
+}
+.main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-meta {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-meta .practice-num {
+  font-size: 26px;
+  white-space: nowrap;
+}
+.main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-meta .practice-num small {
+  font-size: 12px;
+}
+.main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-live {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-live {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+/* The strip beside the numbers where the row holds it, else on its own line under them. */
+.main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-live .session-strip {
+  flex: 1 1 120px;
+  min-width: 120px;
+  height: 40px;
+}
+.main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-live .session-strip-labels {
+  font-size: 12px;
+}
+/* The tempo is the stepper's once the transport cluster shows one (the attempt leg): never twice. */
+.main-window.is-mobile .session-page:has([data-testid="session-tempo-stepper"]) .session-body[data-phase="playing"] .practice-tempo {
+  display: none;
+}
+/* The Runway's own head, the same way: no kicker, the title on one line, the numbers a size down. */
+.main-window.is-mobile .session-page .session-body[data-view="runway"][data-phase="playing"] .session-takeinfo .session-kick {
+  display: none;
+}
+.main-window.is-mobile .session-page .session-body[data-view="runway"][data-phase="playing"] .session-takeinfo .session-h3 {
+  font-size: 19px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.main-window.is-mobile .session-page .session-body[data-view="runway"][data-phase="playing"] .session-takeinfo-text,
+.main-window.is-mobile .session-page .session-body[data-view="runway"][data-phase="playing"] .practice-title-row {
+  min-width: 0;
+}
+.main-window.is-mobile .session-page .session-body[data-view="runway"][data-phase="playing"] .session-compact {
+  min-height: 0;
+  row-gap: 2px;
+}
+.main-window.is-mobile .session-page .session-body[data-view="runway"][data-phase="playing"] .session-compact-stat b {
+  font-size: 26px;
+}
+.main-window.is-mobile .session-page .session-body[data-view="runway"][data-phase="playing"] .session-compact-coach {
+  font-size: 14px;
+}
+/* Under 400 px the switch's three words need the clock's room (final panel): the bars counter says how
+   far the Take is; the clock is back on the ready screen. */
+@media (max-width: 399px) {
+  .main-window.is-mobile .session-page .session-bar:has(> .session-bar-switch:not(:empty)) > .session-bar-left {
+    display: none;
+  }
+}

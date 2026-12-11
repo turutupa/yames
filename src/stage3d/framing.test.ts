@@ -50,3 +50,14 @@ describe("the flat neck's fret numbers (w3-neck)", () => {
     expect(fretNumberSize(20)).toBe(15);
   });
 });
+
+describe("the 3D neck's gutter (w3-neck2 mocks, B)", () => {
+  it("is the flat neck's: 0.66 of a string spacing, at least 22 px", async () => {
+    const { gutterPx, insetForGutter } = await import("./framing");
+    expect(gutterPx(20)).toBe(22);
+    expect(gutterPx(100)).toBeCloseTo(66, 5);
+    expect(insetForGutter({ left: 10, top: 5, width: 1000, height: 400 }, 66)).toEqual({ left: 76, top: 5, width: 934, height: 400 });
+    // Never more than a quarter of a narrow slot.
+    expect(insetForGutter({ left: 0, top: 0, width: 80, height: 400 }, 66).width).toBe(60);
+  });
+});

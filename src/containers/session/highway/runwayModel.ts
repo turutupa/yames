@@ -100,6 +100,13 @@ export type RunwayModel = {
     pick?: Strum;
     /** The chord this strum starts, on the first strum of each chord (the Exercise's `chords`, one per bar). */
     chord?: string;
+    /**
+     * A strum of the same shape as the strum before it, in the same bar (w3-neck2 mocks, C3; card #183):
+     * drawn as dots on its strings and a stem, the bar's first strum keeping the full chips.
+     */
+    repeat?: true;
+    /** A full strum's lanes it leaves silent (the Exercise's strings it does not strike), for a quiet x (C2). */
+    mutes?: number[];
   }[];
   /** Every bar line, in ticks. */
   barTicks: number[];
@@ -227,6 +234,7 @@ export function runwayModel(take: TakePlan, countInBars = 1): RunwayModel {
     if (name && name !== lastChord) onsets[i].chord = name;
     lastChord = name;
   }
+  markRepeats(onsets, barTicks, usedStrings({ notes }));
   return {
     notes,
     onsets,
@@ -236,6 +244,44 @@ export function runwayModel(take: TakePlan, countInBars = 1): RunwayModel {
     endTick: last ? last.startTick + last.lengthTicks : start,
     minGap,
   };
+}
+
+/** The same strings at the same frets, in any order. */
+function sameShape(a: readonly { string: number; fret: number }[], b: readonly { string: number; fret: number }[]): boolean {
+  if (a.length !== b.length) return false;
+  const key = (p: readonly { string: number; fret: number }[]) => p.map((x) => `${x.string}:${x.fret}`).sort().join(",");
+  return key(a) === key(b);
+}
+
+/**
+ * C3 and C2 (w3-neck2 mocks): a strum that repeats the shape of the strum before it, in the same bar, is a
+ * `repeat`; every other strum is drawn whole, with an x on the Exercise's strings it leaves silent. The bar
+ * a tick is in is read off the bar lines (a tick before the first is in no bar of the Take).
+ */
+export function markRepeats(
+  onsets: RunwayModel["onsets"],
+  barTicks: readonly number[],
+  used: readonly number[],
+): void {
+  const barOf = (tick: number) => {
+    let b = -1;
+    for (let i = 0; i < barTicks.length && barTicks[i] <= tick; i++) b = i;
+    return b;
+  };
+  let prev: RunwayModel["onsets"][number] | null = null;
+  for (const o of onsets) {
+    if (!isStrum(o.places)) {
+      prev = null;
+      continue;
+    }
+    if (prev && barOf(prev.tick) === barOf(o.tick) && sameShape(prev.places, o.places)) o.repeat = true;
+    else {
+      const hit = new Set(o.places.map((p) => p.string));
+      const mutes = used.filter((s) => !hit.has(s));
+      if (mutes.length) o.mutes = mutes;
+    }
+    prev = o;
+  }
 }
 
 /**

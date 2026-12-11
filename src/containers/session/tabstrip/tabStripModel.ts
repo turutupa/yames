@@ -346,12 +346,21 @@ export function fretPxFor(viewWidth: number): number {
 export const FOLLOW_TOP_PX = 26;
 
 /** The largest numbers, no larger than `fretPx`, whose staff fits `height` (never under 18). */
-export function followFretPx(fretPx: number, height: number): number {
+export function followFretPx(fretPx: number, height: number, lineK?: number): number {
   if (!(height > 0)) return fretPx;
   let f = fretPx;
-  while (f > 18 && staffGeometry(f).height + FOLLOW_TOP_PX > height) f -= 1;
+  while (f > 18 && staffGeometry(f, lineK ? lineK * f : undefined).height + FOLLOW_TOP_PX > height) f -= 1;
   return f;
 }
+
+/**
+ * A large window's follow view (w3-neck2 mocks, A2): the numbers up to `maxFretPx` (42 at D, 56 from
+ * 2400 px wide, the neck's own resting digits there) and the strings `lineK` numbers apart (1.6, from
+ * 1.35: at 70-90 cm the five spaces need air). A dense bar takes these sizes, largest first, before it
+ * is split.
+ */
+export type FollowSize = { maxFretPx: number; lineK: number };
+export const DESK_FRET_SIZES = [56, 48, 42, 34] as const;
 
 /** The closest two neighbouring numbers may sit, centre to centre: about twice a number (65 px at 34). */
 export function minGapPxFor(fretPx: number): number {
@@ -453,14 +462,20 @@ export function followLayout(
    * numbers off at the panel's foot. Unknown (0): by the width alone.
    */
   viewHeight = 0,
+  /** A large window's sizes (`FollowSize`); none: the laptop's, as always. */
+  desk?: FollowSize,
 ): FollowLayout {
-  const base = followFretPx(fretPxFor(viewWidth), viewHeight);
+  const lineK = desk?.lineK;
+  const top = desk ? Math.max(fretPxFor(viewWidth), desk.maxFretPx) : fretPxFor(viewWidth);
+  const base = followFretPx(top, viewHeight, lineK);
   // Never much smaller than the width allows: a dense bar splits instead.
-  const sizes = base - 4 >= 18 ? [base, base - 4] : [base];
+  const sizes = desk
+    ? [base, ...DESK_FRET_SIZES.filter((f) => f < base && f >= FRET_PX)]
+    : base - 4 >= 18 ? [base, base - 4] : [base];
   let last: FollowLayout | null = null;
   for (const split of SEGMENT_SPLITS) {
     for (const fretPx of sizes) {
-      const geo = staffGeometry(fretPx);
+      const geo = staffGeometry(fretPx, lineK ? lineK * fretPx : undefined);
       const segTicks = model.barTicks / split;
       const segWidth = Math.max(1, (viewWidth - geo.letters) / FOLLOW_SEGMENTS);
       const ppt = segmentPpt(segWidth, segTicks, geo);
@@ -606,8 +621,17 @@ export function scrollLayout(
   viewHeight: number,
 ): ScrollLayout {
   // Not the two-page view's size: nothing here has to fit two bars across,
-  // so the numbers stay a size a phone on a stand reads (22 px at 390).
-  const fretPx = Math.round(Math.min(28, Math.max(20, viewWidth * 0.075)));
+  // so the numbers are a size a phone on a stand reads: 0.094 of the width,
+  // 20 to 32 px (w3-neck2 mocks, A3: 32 px at 412, from 0.075 and 28).
+  // Two caps (the panel's tech review): the notes keep 1.4 beats in sight
+  // right of the column at their closest spacing (1.45 numbers), and the
+  // staff with its beat row fits the panel's height. Never under 18 px.
+  const wide = Math.round(Math.min(32, Math.max(20, viewWidth * 0.094)));
+  const ahead = (w: number, f: number) => (Math.max(1, w - Math.round(f * 1.25 + 8)) * (1 - SCROLL_AT));
+  const density = (f: number) => (ahead(viewWidth, f) * gapTicksOf(model)) / (1.45 * 1.4 * model.beatTicks);
+  let fretPx = wide;
+  while (fretPx > 18 && fretPx > density(fretPx)) fretPx -= 1;
+  while (fretPx > 18 && viewHeight > 0 && staffGeometry(fretPx).height + 24 > viewHeight) fretPx -= 1;
   const base = staffGeometry(fretPx);
   // The height without the five gaps, and what the gaps may then take.
   const rest = base.height - 5 * base.gap;

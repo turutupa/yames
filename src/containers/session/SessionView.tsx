@@ -72,7 +72,7 @@ import { HandLine, handOf } from "./practice/HandLine";
 import { WarmupOpeningNotes } from "./practice/WarmupOpeningNotes";
 import { warmupClockOf } from "./practice/practiceModel";
 import { useTimedPosition, type PracticeBeat } from "./practice/useTimedPosition";
-import { Key, MetaClock, MetaTempo, PracticeHead, clockText } from "./practice/PracticeChrome";
+import { InSessionBar, Key, MetaClock, MetaTempo, PracticeHead, clockText } from "./practice/PracticeChrome";
 import type { TimingMark } from "../songs/review/marks";
 import type { BeatPosition } from "../../songs/position";
 import type { NeckKind, NeckView } from "../../stage3d/api";
@@ -161,6 +161,8 @@ function SessionBar({
       <button className="session-exit" onClick={actions.requestExit} data-testid="session-exit">
         {t("session.run.exit")}
       </button>
+      {/* A phone's running Take puts its view switch here (w3-neck2 A3, `InSessionBar`). */}
+      <span className="session-bar-switch" data-testid="session-bar-switch" />
       {/* One step is no progress to show: its single pip, lit, read as a
           full bar over a clock counting up (acceptance pass 2). The empty row
           keeps the clock where it was. Each block is a button (owner,
@@ -699,13 +701,15 @@ function TakeScreen({
           )
         }
         aside={
-          <PracticeViewSwitch
-            view={shownView}
-            onChange={session.setPracticeView}
-            locked={running}
-            keyLabel={viewKey}
-            noRunway={noRunway}
-          />
+          <InSessionBar when={IS_MOBILE && running}>
+            <PracticeViewSwitch
+              view={shownView}
+              onChange={session.setPracticeView}
+              locked={running}
+              keyLabel={viewKey}
+              noRunway={noRunway}
+            />
+          </InSessionBar>
         }
         meta={
           <>
