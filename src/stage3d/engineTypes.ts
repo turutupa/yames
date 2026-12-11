@@ -9,6 +9,13 @@ import type { QualityStep } from "./quality";
 export type SlotRect = { left: number; top: number; width: number; height: number };
 export type VisibleView = Exclude<NeckView, { kind: "hidden" }>;
 
+/**
+ * A Take's 3D zoom keeps a gutter left of the board for the string names and "FRET" (w3-neck2 B), in px
+ * from the framed rect's top-left: `x` the gutter's width (the board starts there), `ys` the six strings'
+ * rows (high e first), `numTop` the fret ruler's digits' top, `numPx` their size, `sp` the string spacing.
+ */
+export type NeckGutter = { x: number; sp: number; ys: number[]; numTop: number; numPx: number };
+
 export interface StageEngine {
   readonly tier: number;
   /** Frame `view` into `rect` (viewport CSS px). `instant` cuts; otherwise the camera flies. */
@@ -19,6 +26,8 @@ export interface StageEngine {
   pluck(string: number, fret: number, kind: NeckKind): void;
   /** A place's marker on screen (viewport px), framed where the camera is going. */
   project(string: number, fret: number): { x: number; y: number; r: number; d?: number } | null;
+  /** The string names' gutter of the view in force, or null (the whole neck, no view yet). */
+  gutter?(): NeckGutter | null;
   sweep(): void;
   /** The theme changed: recolour the neck (nothing is rebuilt). */
   setPalette(p: NeckPalette): void;

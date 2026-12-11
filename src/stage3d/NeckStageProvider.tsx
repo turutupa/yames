@@ -19,6 +19,7 @@ import { NeckStageContext } from "./context";
 import { StageController, footReserve, stripHeight } from "./controller";
 import { FallbackNeck } from "./FallbackNeck";
 import { OverviewStrip } from "./OverviewStrip";
+import { NeckGutterNames } from "./NeckGutterNames";
 import { getStagePrefs, noteFastProbe, noteSlowProbe, stagePrefsLoaded, stagePrefsReady, subscribeStagePrefs, wantsFlat } from "./prefs";
 import { webgl2Available, webglRenderer } from "./webgl";
 import { pickTier } from "./quality";
@@ -139,6 +140,7 @@ export function NeckStageHost({ children, controllerFactory }: { children: React
                 <FallbackNeck view={snap.view} notes={snap.notes} pluck={snap.pluck} />
               </div>
             )}
+            {is3d && zoom && snap.gutter && <NeckGutterNames gutter={snap.gutter} />}
             {showStrip && sH > 0 && zoom && <OverviewStrip from={zoom.from} to={zoom.to} notes={snap.notes} height={sH} numbers={false} />}
           </div>,
           target,

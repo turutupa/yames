@@ -144,3 +144,11 @@
   padding: 5px 8px;
   cursor: pointer;
 }
+/* The 3D neck's string names, in the gutter left of the board (w3-neck2 B). */
+.neck-gutter {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
+}
