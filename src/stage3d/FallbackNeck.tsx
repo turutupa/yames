@@ -44,6 +44,24 @@ const STRING_NAMES = ["e", "B", "G", "D", "A", "E"] as const;
  * 0.46 sp, at least 15 px): they grow with the board, so a 32-inch screen's
  * are not a laptop's few millimetres under a board twice the size.
  */
+/**
+ * A Take's zoom: the string spacing. A wide slot keeps the board within 0.45 of its width (the laptop's
+ * picture, unchanged). A slot taller than 0.7 of its width (a phone held upright, w3-neck2 mocks A3) is
+ * no longer held to that: the board grows with the height until the note to play (0.86 sp) would take
+ * 80% of the narrowest fret on show (sp <= 0.93 x that cell), the gutter and the nut's stub counted
+ * (two passes: they grow with sp).
+ */
+export function zoomSpacing(W: number, H: number, a: number, b: number): number {
+  const byHeight = H / 7.12;
+  if (!(H > W * 0.7) || b <= a) return Math.max(6, Math.min(byHeight, (W * 0.45) / 6.3));
+  const share = (fx(b) - fx(b - 1)) / (fx(b) - fx(a));
+  const left = (sp: number) => Math.max(0.66 * sp, 22) + (a === 0 ? sp : 0);
+  let sp = Math.min(byHeight, 0.93 * share * W);
+  for (let i = 0; i < 2; i++) sp = Math.min(byHeight, 0.93 * share * Math.max(0, W - left(sp)));
+  // Never smaller than the wide slot's rule would draw it.
+  return Math.max(6, sp, Math.min(byHeight, (W * 0.45) / 6.3));
+}
+
 export function fretNumberSize(sp: number): number {
   return Math.max(15, sp * 0.46);
 }
@@ -111,9 +129,12 @@ export function FallbackNeck({
   const H = size.h || 300;
   // Every size is a fraction of the string spacing (w3-neck mocks, ANNOTATIONS §2): a Take's zoom is
   // 7.12 spacings tall (the board 6.3, the fret ruler under it); the whole neck keeps its picture's proportions.
-  const sp = whole ? Math.max(24, Math.min(H - 30, W * 0.115)) / 6.3 : Math.max(6, Math.min(H / 7.12, (W * 0.45) / 6.3));
+  const sp = whole ? Math.max(24, Math.min(H - 30, W * 0.115)) / 6.3 : zoomSpacing(W, H, a, b);
   const bh = 6.3 * sp;
-  const bT = whole ? Math.max(4, (H - 0.85 * sp - bh) / 2) : Math.max(2, (H - 7.12 * sp) / 2);
+  // A portrait slot's board sits at the slot's foot, by its beat row and map (w3-neck2 A3): the room it
+  // cannot use goes above it, between the header and the picture, not between the board and its foot.
+  const portraitZoom = !whole && H > W * 0.7 && H - 7.12 * sp > 4;
+  const bT = whole ? Math.max(4, (H - 0.85 * sp - bh) / 2) : portraitZoom ? Math.max(2, H - 7.12 * sp - 2) : Math.max(2, (H - 7.12 * sp) / 2);
   const bB = bT + bh;
   const S = (s: number) => bT + 0.65 * sp + (s - 1) * sp;
   const R = (REST_D / 2) * sp;

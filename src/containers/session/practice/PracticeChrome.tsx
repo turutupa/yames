@@ -17,7 +17,8 @@
  * slow down to learn the pattern.
  */
 import { useTranslation } from "react-i18next";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import type { ReactNode, RefObject } from "react";
 
 /** The head row's column gap (session.css `.practice-head-row`). */
@@ -206,4 +207,17 @@ export function MetaTempo({
 export function Key({ k }: { k: string }) {
   if (!k) return null;
   return <kbd className="practice-key">{k}</kbd>;
+}
+
+/**
+ * A phone's running Take (w3-neck2 mocks, A3): the view switch goes up into the Session bar's first row,
+ * between Exit and the input, so the header is three rows and the picture gets their room. Rendered in
+ * place everywhere else, and in place until the bar's slot is found.
+ */
+export function InSessionBar({ when, children }: { when: boolean; children: ReactNode }) {
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    setSlot(when ? document.querySelector<HTMLElement>(".session-bar-switch") : null);
+  }, [when]);
+  return when && slot ? createPortal(children, slot) : <>{children}</>;
 }
