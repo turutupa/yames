@@ -1,0 +1,139 @@
+import { test, expect, type Page } from "@playwright/test";
+import { MOBILE_URL, openShot, optInNeck3d } from "./fits";
+
+/**
+ * w3-neck2 (fw-shots/w3-neck2/mocks, panel approved): the Take's picture on a 32-inch window and on a
+ * phone, the Tab's size, the 3D neck's string names, the chord by name and the Runway's repeated strums.
+ * Each test fails on wave3 before the leg (checked by reverting its fix).
+ */
+const QHD = { width: 2560, height: 1440 };
+const HD = { width: 1920, height: 1080 };
+
+async function box(page: Page, sel: string) {
+  const b = await page.locator(sel).first().boundingBox();
+  expect(b, `${sel} is on the page`).not.toBeNull();
+  return b!;
+}
+
+test.describe("A1: the neck's slot at D", () => {
+  test("at 2560x1440 the slot grows to about 900 px and sits in the middle of the free height", async ({ page }) => {
+    await openShot(page, "w3-neck-scale-playing", QHD);
+    await expect(page.getByTestId("neck-fallback")).toBeVisible();
+    const slot = await box(page, ".session-body > .practice-neck");
+    expect(slot.height, "the slot's height").toBeGreaterThanOrEqual(880);
+    expect(slot.height).toBeLessThanOrEqual(900.5);
+    const head = await box(page, '[data-testid="practice-head"]');
+    const below = await page.evaluate(() => {
+      const neck = document.querySelector(".session-body > .practice-neck")!;
+      let n = neck.nextElementSibling as HTMLElement | null;
+      while (n && n.getBoundingClientRect().height === 0) n = n.nextElementSibling as HTMLElement | null;
+      return n ? n.getBoundingClientRect().top : window.innerHeight;
+    });
+    const above = slot.y - (head.y + head.height);
+    const under = below - (slot.y + slot.height);
+    expect(Math.abs(above - under), `the free height split: ${above.toFixed(0)} above, ${under.toFixed(0)} under`).toBeLessThanOrEqual(16);
+    // The beat dots follow the spacing (13 px on a laptop).
+    const dot = await box(page, '[data-testid="practice-beats"] i');
+    expect(dot.width).toBeGreaterThanOrEqual(17);
+  });
+
+  test("at 1920x1080 the slot keeps the 720 px it had", async ({ page }) => {
+    await openShot(page, "w3-neck-scale-playing", HD);
+    const slot = await box(page, ".session-body > .practice-neck");
+    expect(slot.height).toBeLessThanOrEqual(720.5);
+    expect(slot.height).toBeGreaterThanOrEqual(700);
+  });
+});
+
+test.describe("A2: the Tab on a large window", () => {
+  test("at 2560x1440 the numbers are the neck's digits' size and the strings spread", async ({ page }) => {
+    await openShot(page, "w3-tab-chords-playing", QHD);
+    const strip = page.locator('[data-testid="practice-tab"] .tabstrip').first();
+    await expect(strip).toBeVisible();
+    const fret = await strip.evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue("--ts-fret")));
+    expect(fret, "the tab's number size").toBeGreaterThanOrEqual(50);
+    const panel = await box(page, '[data-testid="practice-tab"]');
+    expect(panel.height, "the panel holds the larger staff").toBeGreaterThanOrEqual(600);
+  });
+
+  test("at 1440x900 the Tab is as it was", async ({ page }) => {
+    await openShot(page, "w3-tab-chords-playing", { width: 1440, height: 900 });
+    const strip = page.locator('[data-testid="practice-tab"] .tabstrip').first();
+    const fret = await strip.evaluate((el) => parseFloat(getComputedStyle(el).getPropertyValue("--ts-fret")));
+    expect(fret).toBeLessThanOrEqual(34);
+  });
+});
+
+test.describe("B: the 3D neck's string names", () => {
+  test("e B G D A E and FRET sit in a gutter left of the board, one per string", async ({ page }) => {
+    await optInNeck3d(page);
+    await openShot(page, "w3-neck-scale-playing", { width: 1440, height: 900 });
+    await expect.poll(() => page.evaluate(() => window.__NECK__?.current?.mode), { timeout: 30_000 }).toBe("3d");
+    const names = page.locator('[data-testid="neck-gutter"] .neck-gutter-string');
+    await expect(names).toHaveCount(6);
+    const m = await page.evaluate(() => {
+      const c = (window as unknown as { __NECK__: { current: { getSnapshot(): { view: { from: number; to: number } }; project(s: number, f: number): { x: number; y: number; r: number } | null } } }).__NECK__.current;
+      const v = c.getSnapshot().view;
+      const lo = Math.max(1, Math.round(Math.min(v.from, v.to)));
+      const rows = [1, 2, 3, 4, 5, 6].map((s) => c.project(s, lo)!);
+      const letters = [...document.querySelectorAll('[data-testid="neck-gutter"] .neck-gutter-string')].map((e) => e.getBoundingClientRect());
+      return { rows, letters };
+    });
+    for (let i = 0; i < 6; i++) {
+      const l = m.letters[i];
+      expect(Math.abs(l.y + l.height / 2 - m.rows[i].y), `string ${i + 1}'s name on its row`).toBeLessThanOrEqual(8);
+      expect(l.right, `string ${i + 1}'s name left of the board's first fret`).toBeLessThan(m.rows[i].x - m.rows[i].r);
+    }
+    await expect(page.locator('[data-testid="neck-gutter"] .neck-gutter-fretword')).toHaveText("FRET");
+  });
+});
+
+test.describe("C: chords by name, repeated strums", () => {
+  test("the neck's foot names the chord being played", async ({ page }) => {
+    await openShot(page, "w3-neck-chords-playing", { width: 1440, height: 900 });
+    const name = page.getByTestId("practice-chord-name");
+    await expect(name).toHaveText(/^(Em|Am|C)$/, { timeout: 15_000 });
+  });
+
+  test("a single-note Exercise has no chord cell", async ({ page }) => {
+    await openShot(page, "w3-neck-scale-playing", { width: 1440, height: 900 });
+    await expect(page.getByTestId("practice-neck")).toBeVisible();
+    await expect(page.getByTestId("practice-chord")).toHaveCount(0);
+  });
+
+  test("the Runway draws a repeated strum as dots, marks a chord's silent lane, and pins the chord at the line", async ({ page }) => {
+    await openShot(page, "w3-runway-chords-playing", { width: 1440, height: 900 });
+    await expect(page.getByTestId("runway")).toBeVisible();
+    // E minor, A minor, C, a strum a beat: three repeats a bar.
+    expect(await page.locator(".runway-note[data-repeat]").count()).toBeGreaterThan(0);
+    expect(await page.locator(".runway-stem").count()).toBeGreaterThan(0);
+    const repeat = page.locator(".runway-note[data-repeat]").first();
+    expect((await repeat.textContent())?.trim(), "a repeat's dot has no number").toBe("");
+    // A minor and C leave the low E silent.
+    expect(await page.getByTestId("runway-mute").count()).toBeGreaterThan(0);
+    await expect(page.getByTestId("runway-nowchord")).toHaveText(/^(Em|Am|C)$/, { timeout: 15_000 });
+  });
+});
+
+test.describe("A3: a phone's Take", () => {
+  test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
+  for (const scene of ["w3-neck-chords-playing", "w3-runway-chords-playing"]) {
+    test(`the view switch is in the bar's first row and the picture gets the room (${scene}, 412x915)`, async ({ page }) => {
+      await openShot(page, scene, { width: 412, height: 915 });
+      const bar = await box(page, '[data-testid="session-bar"]');
+      const sw = await box(page, '[data-testid="practice-view"]');
+      expect(sw.y, "the switch in the bar").toBeGreaterThanOrEqual(bar.y - 1);
+      expect(sw.y + sw.height).toBeLessThanOrEqual(bar.y + bar.height + 1);
+      expect(sw.height, "a thumb tall").toBeGreaterThanOrEqual(43);
+      const picture = await box(page, scene.includes("runway") ? '[data-testid="runway"]' : ".session-body > .practice-neck");
+      expect(picture.height, "the picture's height").toBeGreaterThanOrEqual(480);
+    });
+  }
+
+  test("the flat neck grows in a portrait slot (412x915)", async ({ page }) => {
+    await openShot(page, "w3-neck-chords-playing", { width: 412, height: 915 });
+    await expect(page.locator("svg[data-sp]").first()).toBeVisible();
+    const sp = Number(await page.locator("svg[data-sp]").first().getAttribute("data-sp"));
+    expect(sp, "the string spacing").toBeGreaterThanOrEqual(38);
+  });
+});

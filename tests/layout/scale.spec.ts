@@ -313,7 +313,10 @@ test.describe("a large window shows more, not bigger", () => {
   // Measured on the ready screen: the slot and the camera are the same as in
   // a running Take (fw-shots/w3-scale/proof/measure-1.jsonl), and a Take in
   // the harness ends before the window has been through every size.
-  test("a Session at D: the neck's slot is held to 720 px, its dots 64-80 px at 2560 and 3820, nothing smaller at 1920x1080", async ({ page }) => {
+  // w3-neck2 (A1): the held slot grows with the window's height, clamp(720, 100vh - 540, 900): 720 at
+  // 1920x1080, 900 from 1440 tall (the ready screen's own content may leave it less), so the dots are
+  // 76-100 px at 2560 and 3820 (the guitarist's 46-110 range), where 720 drew 64-80.
+  test("a Session at D: the neck's slot is held to 720-900 px, its dots 64-100 px at 2560 and 3820, nothing smaller at 1920x1080", async ({ page }) => {
     // The flat neck is the default (w3-neck); these read the 3D camera.
     await optInNeck3d(page);
     await openShot(page, "session-ready", HD);
@@ -322,12 +325,12 @@ test.describe("a large window shows more, not bigger", () => {
       const where = `session-ready at ${name(size)}`;
       const m = await neckNow(page);
       const was = await uncapped(page);
-      expect(m.slot, `${where}: the slot's height`).toBeLessThanOrEqual(720.5);
+      expect(m.slot, `${where}: the slot's height`).toBeLessThanOrEqual(Math.min(900, Math.max(720, size.height - 540)) + 0.5);
       expect(m.slot, `${where}: no smaller than wave3 drew it`).toBeGreaterThanOrEqual(Math.min(was.slot, 720) - 1);
       expect(m.width, `${where}: the neck still runs the window's width`).toBeGreaterThanOrEqual(size.width - 80);
       if (size.width >= 2400) {
         expect(m.dot, `${where}: a dot's diameter`).toBeGreaterThanOrEqual(64);
-        expect(m.dot, `${where}: a dot's diameter`).toBeLessThanOrEqual(80);
+        expect(m.dot, `${where}: a dot's diameter`).toBeLessThanOrEqual(100);
       } else {
         expect(m.dot, `${where}: a dot no smaller than wave3's`).toBeGreaterThanOrEqual(was.dot - 1);
       }
