@@ -8,7 +8,7 @@
  * the canvas is drawn only when something changed or is still settling.
  */
 import type { NeckKind, NeckNote, NeckStage, NeckView } from "./api";
-import type { EngineModule, SlotRect, StageEngine } from "./engineTypes";
+import type { EngineModule, NeckGutter, SlotRect, StageEngine } from "./engineTypes";
 import { neckPalette, subscribeNeckPalette } from "./neckTheme";
 import { Adaptive, SPENT_MEDIAN_MS } from "./quality";
 import { FrameScheduler, type SchedulerDeps } from "./scheduler";
@@ -31,6 +31,8 @@ export type StageSnapshot = {
    * saying why. Cleared by `dismissNotice` or when the 3D neck comes back.
    */
   readonly notice?: "slow" | null;
+  /** A 3D zoom's string-name gutter (w3-neck2 B), from the framed rect's top-left; changes on a view change or resize only. */
+  readonly gutter?: NeckGutter | null;
 };
 
 /** How long a `hidden` waits before it is applied, so that a screen's unmount and the next one's mount do not blink. */
@@ -283,6 +285,7 @@ export class StageController {
     if (this.engine) {
       this.lastRect = this.frameRect();
       this.engine.setView(view, this.lastRect, instant);
+      this.publishGutter();
       this.scheduler.invalidate();
       this.queueRectCheck();
       this.settleRect();
@@ -557,6 +560,7 @@ export class StageController {
         this.engine = engine;
         this.adaptive.restart(); // a new engine starts at full quality
         this.set({ mode: "3d", notice: null });
+        this.publishGutter();
         this.scheduler.invalidate();
       })
       .catch((e: unknown) => {
@@ -660,6 +664,19 @@ export class StageController {
     }
   }
 
+  /**
+   * The 3D zoom's gutter for the provider's names layer (w3-neck2 B): read after a view change or a
+   * refit, never per frame, and published only when it moved by half a pixel or more.
+   */
+  private publishGutter() {
+    const g = this.engine && this.snap.view.kind === "zoom" ? (this.engine.gutter?.() ?? null) : null;
+    const was = this.snap.gutter ?? null;
+    const near = (a: number, b: number) => Math.abs(a - b) < 0.5;
+    if (!g && !was) return;
+    if (g && was && near(g.x, was.x) && near(g.numTop, was.numTop) && near(g.sp, was.sp) && g.ys.every((y, i) => near(y, was.ys[i]))) return;
+    this.set({ gutter: g });
+  }
+
   private onVisibility = () => this.updatePaused();
 
   private onResize = () => {
@@ -699,6 +716,7 @@ export class StageController {
       if (l && Math.abs(l.left - r.left) < 0.5 && Math.abs(l.top - r.top) < 0.5 && Math.abs(l.width - r.width) < 0.5 && Math.abs(l.height - r.height) < 0.5) return;
       this.lastRect = r;
       this.engine.refit(r);
+      this.publishGutter();
       this.scheduler.invalidate();
     });
   }

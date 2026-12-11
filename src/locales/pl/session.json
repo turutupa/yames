@@ -746,6 +746,7 @@
       "nextChord": "następny: {{chord}}",
       "beats": "Miary taktu",
       "beatLabel": "miara",
+      "chordLabel": "akord",
       "hand": "Ręka: palec wskazujący na progu {{fret}}, jeden palec na próg.",
       "handShifts": "Ręka: zacznij palcem wskazującym na progu {{fret}}; przesuwa się wzdłuż gryfu.",
       "handOpen": "Ręka: pozycja otwarta, palec wskazujący nad progiem 1.",

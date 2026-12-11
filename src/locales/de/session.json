@@ -688,6 +688,7 @@
       "nextChord": "nächster: {{chord}}",
       "beats": "Die Schläge des Takts",
       "beatLabel": "Schlag",
+      "chordLabel": "Akkord",
       "hand": "Hand: Zeigefinger am {{fret}}. Bund, ein Finger pro Bund.",
       "handShifts": "Hand: Zeigefinger zuerst am {{fret}}. Bund; sie wandert den Hals entlang.",
       "handOpen": "Hand: offene Lage, Zeigefinger über dem 1. Bund.",

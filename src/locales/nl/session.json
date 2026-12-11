@@ -688,6 +688,7 @@
       "nextChord": "volgende: {{chord}}",
       "beats": "De tellen van de maat",
       "beatLabel": "tel",
+      "chordLabel": "akkoord",
       "hand": "Hand: wijsvinger op fret {{fret}}, één vinger per fret.",
       "handShifts": "Hand: begin met de wijsvinger op fret {{fret}}; hij schuift langs de hals.",
       "handOpen": "Hand: open positie, wijsvinger boven fret 1.",

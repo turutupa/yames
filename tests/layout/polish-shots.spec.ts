@@ -5,10 +5,13 @@ import { MOBILE_URL, openShot, noSidewaysScroll, settleAnimations } from "./fits
 /**
  * The player-eye walk (w3-polish, 2026-12-09): the screens outside the Take,
  * on the owner's two machines, a wide desktop window and an Android phone.
- * Pictures only when `YAMES_SHOT_DIR` names a folder; the one check that runs
- * either way is that nothing scrolls sideways.
+ * A picture-making spec, so it is opt-in: skipped unless `YAMES_SHOT_DIR`
+ * names a folder (the way themes-polish-shots uses THEME_SHOTS_OUT). In the
+ * normal suite its long walks timed out at 1.5 min (wave3 gate, 2026-12-10).
+ *   YAMES_SHOT_DIR=~/projects/fw-shots/x npx playwright test tests/layout/polish-shots.spec.ts --workers=3
  */
 const SHOTS_DIR = process.env.YAMES_SHOT_DIR;
+test.skip(!SHOTS_DIR, "set YAMES_SHOT_DIR to take the pictures");
 const THEMES = (process.env.YAMES_POLISH_THEMES ?? "ember").split(",");
 const DESKTOP = { width: 1440, height: 900 };
 const PHONE = { width: 412, height: 915 };
