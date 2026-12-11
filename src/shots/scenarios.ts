@@ -1445,6 +1445,44 @@ export const SHOTS: Shot[] = [
     height: 900,
     settleMs: 1800,
   },
+  // The ready screen's neck against the Take's (w3-neck2 D, a user review): the four-finger run and the
+  // E minor string check, the Neck view chosen.
+  {
+    id: "w3-ready-fourfingers",
+    suffix: "w3-ready-fourfingers",
+    window: "main",
+    session: { seed: "returning", stop: "ready", practiceView: "neck", path: "alternate-picking", exercise: "even-eighths.four-fingers" },
+    width: 1440,
+    height: 900,
+    settleMs: 1800,
+  },
+  {
+    id: "w3-ready-emstrings",
+    suffix: "w3-ready-emstrings",
+    window: "main",
+    session: { seed: "returning", stop: "ready", practiceView: "neck", path: "first-chords", exercise: "e-minor.em-strings" },
+    width: 1440,
+    height: 900,
+    settleMs: 1800,
+  },
+  {
+    id: "w3-playing-fourfingers",
+    suffix: "w3-playing-fourfingers",
+    window: "main",
+    session: { seed: "returning", stop: "playing", practiceView: "neck", path: "alternate-picking", exercise: "even-eighths.four-fingers" },
+    width: 1440,
+    height: 900,
+    settleMs: 1800,
+  },
+  {
+    id: "w3-playing-emstrings",
+    suffix: "w3-playing-emstrings",
+    window: "main",
+    session: { seed: "returning", stop: "playing", practiceView: "neck", path: "first-chords", exercise: "e-minor.em-strings" },
+    width: 1440,
+    height: 900,
+    settleMs: 1800,
+  },
   // The four-finger run with no view chosen: the Runway on a desktop, the Tab on a phone (the mocks' tab-default).
   {
     id: "w3-default-run-playing",

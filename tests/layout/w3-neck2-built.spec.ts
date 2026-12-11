@@ -23,6 +23,14 @@ const STATES: State[] = [
   { state: "tab-fast", scene: "w3-tab-fast-playing", beat: 7, widths: [1440, 2560] },
   { state: "neck3d-scale", scene: "w3-neck-scale-playing", beat: 7, neck3d: true, widths: [1440, 2560, 412] },
   { state: "neck3d-chords", scene: "w3-neck-chords-playing", beat: 11, neck3d: true, widths: [1440, 2560] },
+  { state: "ready-four", scene: "w3-ready-fourfingers", beat: -1, widths: [1440, 2560] },
+  { state: "ready3d-four", scene: "w3-ready-fourfingers", beat: -1, neck3d: true, widths: [1440, 2560] },
+  { state: "ready-em", scene: "w3-ready-emstrings", beat: -1, widths: [1440] },
+  { state: "ready3d-em", scene: "w3-ready-emstrings", beat: -1, neck3d: true, widths: [1440] },
+  { state: "playing-four", scene: "w3-playing-fourfingers", beat: 7, widths: [1440, 2560] },
+  { state: "playing3d-four", scene: "w3-playing-fourfingers", beat: 7, neck3d: true, widths: [1440, 2560] },
+  { state: "playing-em", scene: "w3-playing-emstrings", beat: 7, widths: [1440] },
+  { state: "playing3d-em", scene: "w3-playing-emstrings", beat: 7, neck3d: true, widths: [1440] },
 ];
 const HEIGHT: Record<number, number> = { 1440: 900, 2560: 1440, 412: 915, 360: 640, 1920: 1080 };
 const PHONE = (w: number) => w < 600;
@@ -81,8 +89,17 @@ function shots(phone: boolean) {
           test.slow();
           fs.mkdirSync(dir!, { recursive: true });
           await page.clock.install();
-          await openPaused(page, s.scene, { width, height: HEIGHT[width] }, theme, !!s.neck3d);
-          await toBeat(page, s.beat, name);
+          if (s.beat < 0) {
+            // A ready screen: no Take to pause, the neck settled.
+            await page.setViewportSize({ width: Math.max(width, 1440), height: Math.max(HEIGHT[width], 900) });
+            await page.goto(`/shots.html?shot=${s.scene}&theme=${theme}&window=main&lng=en${s.neck3d ? "&neck3d=on" : ""}`);
+            await page.waitForFunction(() => window.__SHOT_READY__ === true || typeof window.__SHOT_ERROR__ === "string", undefined, { timeout: 60_000 });
+            await page.setViewportSize({ width, height: HEIGHT[width] });
+            await page.waitForTimeout(2500);
+          } else {
+            await openPaused(page, s.scene, { width, height: HEIGHT[width] }, theme, !!s.neck3d);
+            await toBeat(page, s.beat, name);
+          }
           if (s.neck3d) expect(await page.evaluate(() => window.__NECK__?.current?.mode)).toBe("3d");
           await page.screenshot({ path: path.join(dir!, `${name}.png`) });
         });
