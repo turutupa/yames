@@ -45,6 +45,56 @@ test.describe("A1: the neck's slot at D", () => {
   });
 });
 
+test.describe("D: the ready screen's neck is the Take's (a user review)", () => {
+  // Guards (pass on wave3 since w3-neck; the review was of an older build): the ready screen frames the
+  // frets the Take opens on, and a pattern at the nut starts at the slot's left, flat and 3D.
+  for (const neck3d of [false, true]) {
+    for (const [ready, playing] of [["w3-ready-fourfingers", "w3-playing-fourfingers"], ["w3-ready-emstrings", "w3-playing-emstrings"]]) {
+      test(`the ready screen frames the frets the Take opens on (${ready}, ${neck3d ? "3D" : "flat"})`, async ({ page }) => {
+        if (neck3d) await optInNeck3d(page);
+        const viewOf = async (scene: string) => {
+          await openShot(page, scene, { width: 1440, height: 900 });
+          await expect(page.getByTestId("practice-neck")).toBeVisible();
+          if (neck3d) await expect.poll(() => page.evaluate(() => window.__NECK__?.current?.mode), { timeout: 30_000 }).toBe("3d");
+          return page.evaluate(() => {
+            const v = (window.__NECK__!.current as unknown as { getSnapshot(): { view: { kind: string; from?: number; to?: number } } }).getSnapshot().view;
+            return { kind: v.kind, from: v.from, to: v.to };
+          });
+        };
+        const a = await viewOf(ready);
+        const b = await viewOf(playing);
+        expect(a.kind).toBe("zoom");
+        expect(a, "the ready screen's frets against the Take's").toEqual(b);
+        if (ready.includes("em") && neck3d) {
+          const nut = await page.evaluate(() => (window.__NECK__!.current as unknown as { project(s: number, f: number): { x: number } | null }).project(6, 0)!.x);
+          const slot = await box(page, ".session-body > .practice-neck");
+          expect(nut - slot.x, "the open strings at the slot's left").toBeLessThan(slot.width * 0.15);
+        }
+      });
+    }
+  }
+
+  for (const [ready, playing] of [["w3-ready-fourfingers", "w3-playing-fourfingers"], ["w3-ready-emstrings", "w3-playing-emstrings"]]) {
+    // The frets already match (cameraPlan frames the ready window). The box does not yet: the ready
+    // screen's coach card, hand line, How and actions take height under the neck (843-872 against 900 px
+    // at 2560, ~240 against ~395 px board at 1440). The approved design (fw-shots/w3-neck2/mocks d-*,
+    // ANNOTATIONS "D") moves them into the bottom band beside the attempt leg's cluster: theirs to build
+    // (card #187). Un-fixme this when it lands.
+    test.fixme(`at 2560x1440 the ready slot and the Take's are one box (${ready})`, async ({ page }) => {
+      const slotOf = async (scene: string) => {
+        await openShot(page, scene, QHD);
+        await expect(page.getByTestId("practice-neck")).toBeVisible();
+        await page.waitForTimeout(600);
+        return box(page, ".session-body > .practice-neck");
+      };
+      const a = await slotOf(ready);
+      const b = await slotOf(playing);
+      // The frets framed are the same (cameraPlan = the ready window when the pattern fits); the box:
+      expect(Math.abs(a.height - b.height), "the slot's height, ready against the Take").toBeLessThanOrEqual(2);
+    });
+  }
+});
+
 test.describe("A2: the Tab on a large window", () => {
   test("at 2560x1440 the numbers are the neck's digits' size and the strings spread", async ({ page }) => {
     await openShot(page, "w3-tab-chords-playing", QHD);
