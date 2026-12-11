@@ -990,14 +990,14 @@ export const HOTKEYS: HotkeyEntry[] = [
     id: "session-slower",
     action: "Slower",
     key: "↓",
-    desc: "Between Takes: one rung slower",
+    desc: "Between Takes: one tempo step slower (below the first rung, 5 BPM at a time, down to 40)",
     group: "session",
   },
   {
     id: "session-faster",
     action: "Faster",
     key: "↑",
-    desc: "Between Takes: one rung faster",
+    desc: "Between Takes: one tempo step faster (below the first rung, 5 BPM at a time)",
     group: "session",
   },
   {
