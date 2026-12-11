@@ -128,6 +128,8 @@ export function NeckInstruction({
   const slot = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLElement>(null);
   const nowTag = useRef<HTMLSpanElement>(null);
+  /** The chord being played, by name, in the foot (w3-neck2 C1): written when NOW moves, never per frame. */
+  const chordNow = useRef<HTMLSpanElement>(null);
   const nextTag = useRef<HTMLSpanElement>(null);
   const dots = useRef<HTMLDivElement>(null);
   const foot = useRef<HTMLDivElement>(null);
@@ -417,6 +419,11 @@ export function NeckInstruction({
         const text = name ? t("session.practice.nextChord", { chord: name }) : t("session.practice.next");
         if (label.textContent !== text) label.textContent = text;
       }
+      // The chord under the hand (w3-neck2 C1), by the same reading as the tag.
+      if (chordNow.current) {
+        const name = latest.current.chordAt(index) ?? "";
+        if (chordNow.current.textContent !== name) chordNow.current.textContent = name;
+      }
       // The finger is on the dot itself now; the tag under NOW says nothing.
       if (nowTag.current && nowTag.current.textContent) nowTag.current.textContent = "";
       const strum = m.onsets[index]?.strum;
@@ -530,6 +537,8 @@ export function NeckInstruction({
       // The key's type follows the neck (w3-neck mocks: clamp(14, 0.22 sp, 22)); written on a resize only.
       const sp = Math.max(0, h - FOOT_PX - (s ? s + 6 : 0)) / 7.12;
       foot.current.style.setProperty("--legend-fs", `${Math.round(Math.max(14, Math.min(22, sp * 0.22)))}px`);
+      // The beat dots follow the spacing at D (w3-neck2 A1, session.css); the CSS clamps them.
+      foot.current.style.setProperty("--neck-sp", `${Math.round(sp * 10) / 10}px`);
     }
   }, []);
   useLayoutEffect(placeFoot, [placeFoot]);
@@ -605,6 +614,14 @@ export function NeckInstruction({
         </span>
       </div>
       <div className="practice-neck-foot" ref={foot}>
+        {running && chordNames && chordNames.length > 0 && (
+          <span className="practice-chord" data-testid="practice-chord">
+            <span className="practice-chord-label" aria-hidden="true">
+              {t("session.practice.chordLabel")}
+            </span>
+            <b className="practice-chord-name" ref={chordNow} data-testid="practice-chord-name" />
+          </span>
+        )}
         <span className="practice-beats-label" aria-hidden="true">
           {t("session.practice.beatLabel")}
         </span>

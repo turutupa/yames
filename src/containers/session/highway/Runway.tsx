@@ -30,6 +30,7 @@ import type { TimingMark } from "../../songs/review/marks";
 import { DisplayClock, dueAt, takeRate } from "../../../stage3d/takeRate";
 import { kindOfMark } from "../hooks/useNeck";
 import { StrumGlyph } from "../tabstrip/TabStrip";
+import { isStrum } from "../tabstrip/tabStripModel";
 import {
   STRING_NAMES,
   dotOffset,
@@ -38,6 +39,7 @@ import {
   nextOnsetIndex,
   runwayChip,
   chordNamePlace,
+  chordOfOnset,
   runwayLeadMs,
   runwayModel,
   stripOffset,
@@ -86,6 +88,8 @@ const Strip = memo(function Strip({
 }) {
   const left = (tick: number) => (tick - model.countInTicks) * ppt;
   const tops = new Map(model.onsets.map((o) => [o.id, Math.min(...o.places.map((p) => p.string))]));
+  // A repeated strum (w3-neck2 C3) is dots and a stem, its chips' numbers said by the strum before it.
+  const repeats = new Set(model.onsets.filter((o) => o.repeat).map((o) => o.id));
   const mid = (s: number) => {
     const b = bands.find((x) => x.string === s);
     return b ? b.top + b.height / 2 : 0.5;
@@ -103,15 +107,39 @@ const Strip = memo(function Strip({
           data-string={n.string}
           // The column's top chip: where a missed strum's one cross goes.
           data-top={tops.get(n.onsetId) === n.string ? "" : undefined}
+          data-repeat={repeats.has(n.onsetId) ? "" : undefined}
           style={{
             left: left(n.tick),
             top: collapsed ? "50%" : `${mid(n.string) * 100}%`,
           }}
         >
-          {n.fret}
+          {repeats.has(n.onsetId) ? null : n.fret}
           <i className="runway-dot" />
         </span>
       ))}
+      {/* A repeat's stem, top dot to bottom dot, coloured with its dots (NOW, played, missed). */}
+      {!collapsed &&
+        model.onsets.map((o) => {
+          if (!o.repeat) return null;
+          const ss = o.places.map((p) => p.string);
+          const a = mid(Math.min(...ss));
+          const b = mid(Math.max(...ss));
+          return (
+            <i
+              key={`st${o.id}`}
+              className="runway-stem"
+              data-onset={o.id}
+              style={{ left: left(o.tick), top: `${a * 100}%`, height: `${(b - a) * 100}%` }}
+            />
+          );
+        })}
+      {/* The strings a full strum leaves silent: a quiet x in their lanes (w3-neck2 C2, with C3). */}
+      {!collapsed &&
+        model.onsets.flatMap((o) =>
+          (o.mutes ?? []).map((s) => (
+            <i key={`m${o.id}:${s}`} className="runway-mute" data-testid="runway-mute" style={{ left: left(o.tick), top: `${mid(s) * 100}%` }} />
+          )),
+        )}
       {/* Which way each strum goes, over its column of chips: the Tab's marks
           (card #78), on strums alone. */}
       {model.onsets.map((o, i) => {
@@ -208,8 +236,12 @@ export function Runway({ take, beat, playing, paused = false, lights, collapsed 
   const els = useRef(new Map<number, HTMLElement[]>());
   const shown = useRef(model.countInTicks);
   const nextIndex = useRef(-1);
-  const latest = useRef({ model, scale, onNext });
-  latest.current = { model, scale, onNext };
+  const chordNames = take.exercise.chords;
+  const chordBars = take.exercise.bars;
+  const latest = useRef({ model, scale, onNext, bands, collapsed, chordNames, chordBars });
+  latest.current = { model, scale, onNext, bands, collapsed, chordNames, chordBars };
+  // The chord under the hand, pinned at the hit line while its repeats go by (w3-neck2 C3a).
+  const nowChord = useRef<HTMLSpanElement>(null);
 
   /** Put the strip at `tick` and tell the neck what is next. */
   const place = useCallback((tick: number) => {
@@ -229,6 +261,19 @@ export function Runway({ take, beat, playing, paused = false, lights, collapsed 
       const is = m.onsets[index]?.id;
       if (is !== undefined && playingRef.current) for (const el of els.current.get(is) ?? []) el.setAttribute("data-now", "");
       nextIndex.current = index;
+      const pin = nowChord.current;
+      if (pin) {
+        // Named on its own column when it is the chord's first: the pin says it only between.
+        const o = m.onsets[index];
+        const { bands: bs, collapsed: c, chordNames: cn, chordBars: cb } = latest.current;
+        const name = o && !o.chord && isStrum(o.places) && !c ? chordOfOnset(m, cn, cb, index) : null;
+        if (name) {
+          const top = bs.find((b) => b.string === Math.min(...o.places.map((p) => p.string)));
+          pin.textContent = name;
+          if (top) pin.style.setProperty("--chip-mid", `${(top.top + top.height / 2) * 100}%`);
+          pin.hidden = false;
+        } else if (!pin.hidden) pin.hidden = true;
+      }
       next?.(index, m);
     }
   }, []);
@@ -302,7 +347,7 @@ export function Runway({ take, beat, playing, paused = false, lights, collapsed 
 
   useLayoutEffect(() => {
     const map = new Map<number, HTMLElement[]>();
-    stripRef.current?.querySelectorAll<HTMLElement>(".runway-note").forEach((el) => {
+    stripRef.current?.querySelectorAll<HTMLElement>(".runway-note, .runway-stem").forEach((el) => {
       const id = Number(el.dataset.onset);
       map.set(id, [...(map.get(id) ?? []), el]);
     });
@@ -354,6 +399,8 @@ export function Runway({ take, beat, playing, paused = false, lights, collapsed 
       data-collapsed={collapsed ? "" : undefined}
       data-moving={playing ? "" : undefined}
       data-lanes={lanes.length}
+      // Lanes under 44 px apart: no per-chip early/late dot (w3-neck2 A3).
+      data-tight={!collapsed && height > 0 && height / Math.max(1, lanes.length) < 44 ? "" : undefined}
       data-bands=""
       style={{ ["--lanes" as string]: lanes.length, ["--note" as string]: `${note}px` }}
       role="img"
@@ -395,6 +442,9 @@ export function Runway({ take, beat, playing, paused = false, lights, collapsed 
           {width > 0 && <Strip model={model} ppt={scale.ppt} collapsed={collapsed} bands={bands} chip={chip} height={height} />}
         </div>
         <i className="runway-hit" style={{ left: scale.hitX }} aria-hidden="true" />
+        {!collapsed && chordNames && chordNames.length > 0 && (
+          <span className="runway-chord runway-nowchord" ref={nowChord} data-testid="runway-nowchord" style={{ left: scale.hitX }} hidden aria-hidden="true" />
+        )}
         <span className="runway-legend" aria-hidden="true">
           {strumKinds.map((strum) => (
             <span key={strum} className="runway-strumkey" data-strum={strum}>

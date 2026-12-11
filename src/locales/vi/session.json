@@ -685,6 +685,7 @@
       "nextChord": "tiếp: {{chord}}",
       "beats": "Các phách của ô nhịp",
       "beatLabel": "phách",
+      "chordLabel": "hợp âm",
       "hand": "Tay: ngón trỏ ở phím {{fret}}, mỗi ngón một phím.",
       "handShifts": "Tay: bắt đầu với ngón trỏ ở phím {{fret}}; tay di chuyển dọc cần đàn.",
       "handOpen": "Tay: thế bấm mở, ngón trỏ trên phím 1.",
