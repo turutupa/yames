@@ -251,6 +251,22 @@ describe("the Path page's big button plays (w3-polish2 #179 item 3)", () => {
     expect(actions.playExercise).not.toHaveBeenCalled();
     expect(screen.getByTestId("step-detail")).toBeInTheDocument();
   });
+
+  it("the list card's fallback too: Open Step N, no second line, opens the Step page (final panel, tech #5)", () => {
+    const ungraded = {
+      ...ALT,
+      steps: ALT.steps.map((s, i) => (i === 0 ? { ...s, exercises: s.exercises.map((e) => ({ ...e, tempo: { ...e.tempo, passAtBpm: null } })) } : s)),
+    } as typeof ALT;
+    const { actions } = fake(started);
+    const session = { paths: [ungraded], progress: started, actions } as unknown as SessionRun;
+    render(<PathsView session={session} />);
+    const go = screen.getByTestId(`path-continue-${ALT.id}`);
+    expect(go).toHaveTextContent(/^Open Step 1$/);
+    expect(screen.queryByTestId(`path-continue-what-${ALT.id}`)).toBeNull();
+    fireEvent.click(go);
+    expect(actions.playExercise).not.toHaveBeenCalled();
+    expect(screen.getByTestId("step-detail")).toBeInTheDocument();
+  });
 });
 
 function nextOf(progress: PlayerProgress, step: (typeof ALT)["steps"][number]) {
